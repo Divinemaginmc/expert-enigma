@@ -1,145 +1,149 @@
-# 任务：多段引用并批注（annotated quote）
+# Tasks: multi-passage quotes with annotations (annotated quote)
 
-> **实施依据**：`openspec/changes/feat-annotated-quote/design.md`（D1–D6），本计划逐条对应。
-> **分支**：以 #1436（左滑引用）的 head 为起点（`refs/pull/1436/head`），新建特性分支；#1436 不单独合并，与本特性一起做完、一起测。独立 worktree，不动 main。
-> **执行方式**：TDD，先写失败测试再实现；每个任务独立可测、独立提交；中文提交信息。
+> **Implementation basis**: `openspec/changes/feat-annotated-quote/design.md` (D1-D6); this plan maps to them one by one.
+> **Branch**: `worktree-annotated-quote` (separate worktree; do not touch main). **One shot, no phasing** — #1436 is folded in and not merged separately (the relationship is in the design doc).
+> Tasks are ordered by dependency; each task is independently testable and independently committed; TDD (write the failing test first, then implement).
 
-## 全局约定
+## Review Focus (each one pinned by its own task's test)
 
-- 纯文本存储：新格式原样存 `Turn.userText`，不加字段、不动历史与提示词缓存（D6 反目标）。
-- 向后兼容：旧单条引用格式（无编号）照常解析与显示；新编号格式只在「多段」或「有批注」时出现（D2）。
-- 引文累计上限 `MAX_CHARS = 1000`；单段引文 ≤ 500 字、单条批注 ≤ 200 字（D2，实现时可调）。
-- 测试命令：core `./gradlew :core:test`；app `./gradlew :app:testDebugUnitTest`。
-- 中文提交信息，每个任务单独 commit。
-
-## Review Focus（spec 没说、但最容易咬到人的输入，每条由归属任务的测试钉住）
-
-1. **旧格式别解析坏**：历史消息里的单条引用（无编号）必须照旧显示、剥离（任务 1、4 测试）。
-2. **空批注不留空行**：`note` 为空的条目，compose 不得输出 `批注：` 行，否则 compose→parse 往返对不上（任务 1 测试）。
-3. **引文带换行/编号**：多行引文、引文首行以「1. 」开头时，parse 不得误判成新条目（任务 1 测试）。
-4. **选区为空/读不到**：选中内容为空或读不到时，不得往列表追加空条目（任务 5 测试）。
-5. **空列表不发送**：列表为空且无自由文本、无附件时，发送照旧返回 false（任务 2 测试）。
+1. **Annotated text leaks into userText**: annotations are part of the "quote" header block, stripped when deriving the user's own words / title / plain text / for model input — if this is not nailed, the model will mistake the user's notes for what they said (task 2).
+2. **Old single-quote text no longer parses**: format is backward compatible — old-format quoted text parses into one quote without annotation (task 2).
+3. **Selecting text "can't quote"**: in "select text" mode the system toolbar must offer "quote and annotate" (task 4).
+4. **Selecting "can't find which passage it was"**: the pending list shows the fragment + annotation + delete (task 5).
+5. **Quoting several and asking them one by one**: the send path composes the whole list into one message (task 6).
+6. **Two quote UIs running in parallel**: the old single quote must be the list's single-item form, with no second UI set (task 5 / task 7).
 
 ---
 
-### Task 0：Spike——确认系统选区可捕获选中文字（不 TDD，产出决策）
+## English commit message conventions
 
-**Files:** 临时分支试，不落正式提交；结论写回 design.md 的 D4。
+Each task's commit message is written in English (precedent: this feature's own commits, such as `feat(chat): swipe left a reply to quote it (whole message), shown above the input`); use conventional commits (`feat`, `refactor`, `test`, `build`, `docs`, `chore`), one line per task, English subject + English body.
 
-- [ ] 在「选择文字」模式（`MessageArea` 的 `SelectionContainer`）外提供 `LocalTextToolbar`，加一个「引用」动作，从工具栏状态读 `TextRange`，用 `MessageTarget.text` 切片出选中文字，`Log` 打出来。
-- [ ] 真机验证：选中一段文字 → 点「引用」→ 日志是选中的那一段（不是全文）。
-- [ ] 结论二选一，写回 design D4：可行 → 后续用自定义选区工具栏；不可行（拿不到 `TextRange`）→ 改用「选择文字模式下选区旁浮动『引用这段』按钮」，读 `SelectionRegistrar` 的选区。
+---
 
-### Task 1：core 多段类型 + compose/parseQuotes（纯 Kotlin，TDD）
+### Task 0: fold #1436 into this feature branch
 
 **Files:**
-- Modify: `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/agent/QuoteMessage.kt`
-- Test: `core/src/test/kotlin/com/wangzan101/vexia_zovex/core/agent/QuoteMessageTest.kt`
+- Reference: `docs/worktrees.md` (`worktree-annotated-quote` instructions)
+- Inheriting from #1436's branch: `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/chat/QuoteSwipe.kt` (the whole-message swipe-left quote gesture), `MessageMenuHost.kt` (quote callback), `ChatSendOps.quote()` / `ChatUi.quote: QuoteMessage.Quote?` (the single-quote base), the corresponding tests and screenshot tests
+
+- [ ] **0.1** Bring in #1436's changes on this branch (rebase/merge, keeping its commit history); no separate merge of #1436 to main.
+- [ ] **0.2** Build + tests: `./gradlew :core:test :app:testDebugUnitTest` pass, confirming no regression from the inherited changes.
+- [ ] **0.3** Commit: `chore(quote): fold in #1436 (swipe-left whole-message quote) as the base for multi-passage quotes`.
+
+---
+
+### Task 1: multi-passage data model and format (core)
+
+**Files:**
+- Modify: `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/chat/QuoteMessage.kt`
+- Test: `core/src/test/kotlin/com/wangzan101/vexia_zovex/core/chat/QuoteMessageMultiTest.kt` (new file; the old `QuoteMessageTest` still passes)
 
 **Interfaces:**
-- Consumes: 现有 `From`、`MAX_CHARS`、`clip`。
-- Produces:
-  - `data class AnnotatedQuote(val text: String, val note: String = "")`
-  - `data class Quotes(val from: From, val items: List<AnnotatedQuote>)`
-  - `fun compose(quotes: Quotes, words: String, max: Int = MAX_CHARS): String`
-  - `data class ParsedQuotes(val quotes: Quotes?, val words: String)`
-  - `fun parseQuotes(text: String): ParsedQuotes`
-- 格式（编号块，仅当「多段」或「有批注」；单段无批注走旧单条格式）：
-  ```
-  > [Quoting your earlier reply]
-  > 1. 明天上午有小雨……
-  >    批注：这里的“明天”指哪天？
-  > 2. 建议带伞，午后转晴。
-  >
-  那要带伞吗
-  ```
-  标记：条目行 `> N. `；多行引文的续行 `> ` + 3 空格 + 文本；批注行 `> ` + 3 空格 + `批注：`（空批注整行省略）。
+- Produces (used by later tasks): the `AnnotatedQuote` / `Quotes` types and `compose(quotes: Quotes, words: String): String?` of design D1; the numbering / Note format of D2 (total <= 1000, single quote <= 500, annotation <= 200, tunable at implementation)
 
-- [ ] **1.1 写失败测试**（`QuoteMessageTest` 追加）：单条无批注的 `compose(Quotes(Vexia Zovex,[AnnotatedQuote("明天…")]), words)` 与旧 `compose(Quote(Vexia Zovex,"明天…"), words)` 字节相等；多条 round-trip `parseQuotes(compose(q, words))` 还原 `q` 与 `words`；空批注不产生 `批注：` 行；多行引文/首行以 `1. ` 开头的条目 round-trip 不串行；累计超 1000 字按 `clip` 截断；`parseQuotes` 读旧单条格式 → `Quotes(from,[AnnotatedQuote(text)])`；`parseQuotes("查天气")` → `quotes==null, words=="查天气"`。
-- [ ] **1.2 跑测试确认失败**。Run：`./gradlew :core:test --tests "*QuoteMessageTest"`，期望 FAIL（类型不存在）。
-- [ ] **1.3 实现** `AnnotatedQuote`/`Quotes`/`compose`/`parseQuotes` 于 `QuoteMessage.kt`；旧 `Quote`/`compose(Quote,…)`/`parse` 原样保留（旧消费者不动）。
-- [ ] **1.4 跑测试确认通过**。
-- [ ] **1.5 提交**：`feat(quote): 多段引用与批注的消息类型、组合与解析`
+- [ ] **1.1 Write the failing test**: `compose/parse` round-trip for three cases — (a) multi-passage, some with annotation, some without; (b) single passage (degenerates to today's single-quote form); (c) old-format string (no numbering) parses into one quote with `note == ""`. Multi-passage `compose` output is asserted **line by line** for the D2 example (header + `> 1. `, continuation-line `> ` prefix, `>    Note:` line, blank line + free text); an empty annotation omits the note line; free text / title / plain text derived from the composed text strips the numbering and note lines (Review Focus #1).
+- [ ] **1.2 Run the test and confirm it fails**.
+- [ ] **1.3 Implement**: the types and format rules above; reuse the existing clip logic (`MAX_CHARS = 1000`, `clip()`), adding per-fragment budgeting; keep `parse` accepting the old format.
+- [ ] **1.4 Run the test and confirm it passes** (including the old `QuoteMessageTest`).
+- [ ] **1.5 Commit**: `feat(quote): multi-passage data model and numbered format (backward compatible)`.
 
-### Task 2：状态迁移 ChatUi.quote → Quotes? 与发送（app，TDD）
+---
+
+### Task 2: sending and wiring (app: ChatSendOps / ChatUi)
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatUiState.kt`（`:266`、`:274`、`:282`、`:287`、`:330`）
-- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatSendOps.kt`（`quote`/`clearQuote`/`send` 及编辑路径里所有 `quote`）
-- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatViewModel.kt`（`:518`）
-- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatComposer.kt`、`ChatScreen.kt`、`ChatDraftOps.kt`（所有 `quote` 引用，`rg "\.quote\b"` 定位）
-- Test: `app/src/test/java/com/wangzan101/vexia_zovex/chat/ui/` 下 `ChatSendOps` 相关测试（若已有则追加）
+- Modify: `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/chat/ChatSendOps.kt` (or the app-side sending layer in `VexiaZovexApp.kt`)
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/ui/chat/ChatUi.kt`
+- Test: `app/src/test/java/com/wangzan101/vexia_zovex/ui/chat/ChatQuoteSendTest.kt` (new file)
 
 **Interfaces:**
-- `ChatUi.quote`、`ComposerDraft.quote` 类型改为 `Quotes?`（`applyTo`/`draft()`/`rebuildForConversation` 跟着改）。
-- `ChatSendOps` 改为对列表操作：
-  - `fun quote(from: From, text: String)` → 追加 `AnnotatedQuote(text)` 到现有列表（沿用旧签名，左滑/长按「引用」都走它）；空文本不追加。
-  - `fun addAnnotated(from: From, text: String, note: String = "")` → 追加带批注条目（选区入口用）。
-  - `fun removeQuote(index: Int)`、`fun updateNote(index: Int, note: String)`、`fun clearQuote()`（清空列表）。
-- 发送：`send` 里 `QuoteMessage.compose(ui.quote, words)` 改为 `compose(ui.quotes, words)`；`ui.quote != null` 判断改为「列表非空」。
-- 编辑路径（`parts.quote`，来自 `ChatBranch`）：v1 把多段引用在编辑时**压平为组合后的文本**（保留内容、丢结构），不新增编辑多段的 UI。
+- Consumes: task 1's `QuoteMessage.compose(Quotes, ...)`
+- Produces (used by later tasks): `ChatUi.quote`'s type changes to `Quotes?` (pending list), kept with the conversation draft as today; the three actions `addQuote`, `removeQuote`, `setQuoteNote` (append a fragment / delete / set an annotation); the send path (new tasks / interjection / reply) composes the whole list into the message (design D3) — the existing `quote()`'s responsibility grows with list append/remove/note; empty list + no free text -> do not send (same as today's rule)
 
-- [ ] **2.1 写失败测试**：`ChatSendOps` 单测——追加/删除/改批注/清空；空文本不追加；空列表且无输入发送返回 false；发送后 `userText` 等于 `compose(quotes, words)` 的编号文本。
-- [ ] **2.2 跑测试确认失败**。Run：`./gradlew :app:testDebugUnitTest --tests "*ChatSendOps*"`，期望 FAIL。
-- [ ] **2.3 实现** 上述类型与函数，`rg "\.quote\b"` 逐个改引用，确保 app 编译通过。
-- [ ] **2.4 跑测试确认通过**。
-- [ ] **2.5 提交**：`feat(quote): 引用状态从单条扩成待发列表并接入发送`
+- [ ] **2.1 Write the failing test**: append several fragments in order -> pending list becomes N items (order preserved, empty note = plain quote); one item's annotation can be written/cleared; delete removes just that item; on send the composed text contains all N blocks in order; empty list + no free text -> do not send.
+- [ ] **2.2 Run the test and confirm it fails**.
+- [ ] **2.3 Implement**: `ChatUi.quote` goes single -> list; `ChatSendOps` gets the three actions and composes on send (delegating to `QuoteMessage.compose`); keep the draft persistence contract (the pending list is saved with the conversation draft as today).
+- [ ] **2.4 Run the test and confirm it passes** (old single-quote send tests still pass).
+- [ ] **2.5 Commit**: `feat(quote): pending list (several fragments + annotations) and send composing`.
 
-### Task 3：输入区列表 UI（QuoteChip → QuoteList，app）
+---
+
+### Task 3: the "quote and annotate" action in "select text" mode
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/MessageMenu.kt`（`QuoteChip` `:187`）
-- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatComposer.kt`（渲染 `QuoteChip` 处）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/ui/chat/ChatUi.kt` (the selection branch and `MessageTarget`)
+- Test: `app/src/test/java/com/wangzan101/vexia_zovex/ui/chat/ChatQuoteSelectTest.kt` (new file)
 
 **Interfaces:**
-- `@Composable fun QuoteList(quotes: Quotes, onRemove: (Int) -> Unit, onNote: (Int, String) -> Unit, modifier: Modifier = Modifier)`
-- 每条：左侧竖线 + 引文摘要（`maxLines = 2`）+ 单行批注输入框（`TextField`）+ 删除 ✕；单条且无批注时视觉退化为现有 `QuoteChip`（复用其布局）。
-- 测试 tag：列表 `quote-list`、每条 `quote-item-$index`、批注框 `quote-note-$index`、删除 `quote-remove-$index`。
+- Consumes: task 2's `addQuote`
+- Produces (used by task 4): reading the selected text: in "select text" mode (`selecting == key`), read `LocalSelectionRegistrar.current.subselections` + `Selection.toTextRange()` to get the selected range -> slice out the selected text (`MessageTarget.text`) -> the "quote and annotate" action appends `AnnotatedQuote(selected text, note = "")` to the list and exits selection mode (D4)
 
-- [ ] **3.1 写失败测试**（若 repo 有 chat UI 单测/真机测试目录则加，否则用 `testTag` 的真机测试）：渲染 2 条 → 两个 `quote-item`；点删除 → 回调 `onRemove(0)`。
-- [ ] **3.2 跑测试确认失败**。
-- [ ] **3.3 实现** `QuoteList`，替换 `ChatComposer` 里的 `QuoteChip` 调用。
-- [ ] **3.4 跑测试确认通过**。
-- [ ] **3.5 提交**：`feat(quote): 输入区待发引用列表（片段 + 批注 + 删除）`
+- [ ] **3.1 Write the failing test**: in "select text" mode, after selecting a fragment, the "quote and annotate" action appears in the selection toolbar (Review Focus #3); tap it -> the fragment is appended to the list and selection mode exits; tapping copy / select all keeps today's behavior (not broken by the custom toolbar).
+- [ ] **3.2 Run the test and confirm it fails**.
+- [ ] **3.3 Implement** (per D4): `LocalSelectionRegistrar.subselections` reads the selection, slices the text, taps to append; in "select text" mode, a floating "quote and annotate" button appears next to the selection (design D4 spike conclusion).
+- [ ] **3.4 Run the test and confirm it passes**; on-device smoke: long-press a Vexia Zovex reply -> select text -> select a fragment -> "quote and annotate" floats up -> tap -> the fragment lands in the list above the input box (evidence saved to `evidence/`).
+- [ ] **3.5 Commit**: `feat(quote): "quote and annotate" action in the selection mode`.
 
-### Task 4：发送侧显示（SentQuote 渲染多段，app）
+---
+
+### Task 4: the pending-list UI above the input box
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/MessageMenu.kt`（`SentQuote` `:214`）
-- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatTurn.kt`（`:242`，`parse` → `parseQuotes`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/ui/chat/ChatUi.kt` (the pending strip)
+- Modify: `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/ui/components/EmptyInputBox.kt` (if the input container needs an anchor)
+- Screenshot tests: `core/src/test/kotlin/com/wangzan101/vexia_zovex/screenshot/test/ScreenshotsTest.kt` (add cases), snapshots under `core/src/test/snapshots/`
+- Test: `app/src/test/java/com/wangzan101/vexia_zovex/ui/chat/ChatQuoteListUiTest.kt` (new file)
 
 **Interfaces:**
-- `@Composable fun SentQuote(quotes: Quotes, maxWidth: Dp)`：气泡上方淡色块，逐条渲染「引文（`maxLines=2`）+ 批注（有则一行小字）」；单条无批注时视觉与现在一致。
-- `ChatTurn` 用 `QuoteMessage.parseQuotes(…).quotes` 取列表传给 `SentQuote`。
+- Consumes: task 2's list state; the existing "one small strip" UI (blue left bar + ✕ + swipe right to send) of the single quote
+- Produces (used by task 5): above the input box, a pending list (each item: fragment summary up to 2 lines + single-line scrolling annotation input + ✕ delete), with vertical scrolling for many items; a single item with no annotation degrades visually to today's "one small strip" (no second UI set, Review Focus #4/#6)
 
-- [ ] **4.1 写失败测试**：单条无批注的多段消息显示同现状；两条带批注显示两个块。
-- [ ] **4.2 跑测试确认失败**。
-- [ ] **4.3 实现** `SentQuote(quotes)` 并改 `ChatTurn`。
-- [ ] **4.4 跑测试确认通过**。
-- [ ] **4.5 提交**：`feat(quote): 气泡上方渲染多段引用与批注`
+- [ ] **4.1 Write the failing test**: two items -> two rows, each row shows the fragment + annotation input + delete; annotation input scrolls with long text; many items -> the list scrolls without pushing the input box off-screen; a single item with no annotation renders as today's "one small strip" (not a second UI).
+- [ ] **4.2 Run the test and confirm it fails**.
+- [ ] **4.3 Implement** the pending list UI.
+- [ ] **4.4 Run the test and confirm it passes**; screenshot tests: add pending-list cases (1 item / several items) to `ScreenshotsTest`, then run the screenshot test command and generate snapshots (snapshots are committed with the change).
+- [ ] **4.5 Commit**: `feat(quote): pending-list UI above the input box`.
 
-### Task 5：选区入口（自定义选区工具栏 + 引用并批注，app）
+---
+
+### Task 5: sending several + asking once (end-to-end)
 
 **Files:**
-- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/MessageMenu.kt`（选择文字模式提供 `LocalTextToolbar`）
-- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/chat/ui/ChatScreen.kt`（动作回调到 `vm.addAnnotated`）
+- Modify: `app/src/main/java/com/wangzan101/vexia_zovex/ui/chat/ChatUi.kt`
+- Test: `app/src/test/java/com/wangzan101/vexia_zovex/ui/chat/ChatQuoteSendTest.kt` (extend task 2's tests) + `ChatQuoteListUiTest.kt`
+- Reference: `docs/zh_CN/worktrees.md` `worktree-annotated-quote` on-device checklist
 
 **Interfaces:**
-- 按 Task 0 结论：自定义 `TextToolbar`（或浮动按钮）加「引用并批注」动作；动作从 `TextRange` + `MessageTarget.text` 切片得到选中文字，调 `addAnnotated(from, 选中文字, note = "")` 追加后退出选择模式。
-- 选中文字 trim 后为空 → 不追加（Review Focus 4）。
+- Consumes: tasks 1-4
+- Produces: full path — select text -> several quotes land in the list -> annotations are written -> type free text / none -> one "send" composes **one** message containing all blocks (design D3); the composed text goes into `Turn.userText` and into the conversation history as today (no new fields)
 
-- [ ] **5.1 写失败测试**：选中文字 → 触发动作 → 列表多一条、内容等于选中片段；选中空 → 列表不变。
-- [ ] **5.2 跑测试确认失败**。
-- [ ] **5.3 实现** 入口与切片逻辑。
-- [ ] **5.4 跑测试确认通过**（真机验证选中一段 → 「引用并批注」→ 列表出现该段）。
-- [ ] **5.5 提交**：`feat(quote): 选择文字后引用并批注进待发列表`
+- [ ] **5.1 Write the failing test**: selecting and appending fragments three times -> 3 items; annotations on some of them (one left blank); on send, the composed text = the D2 example's structure; afterwards `Turn.userText` contains all blocks and free text, with no new fields added.
+- [ ] **5.2 Run the test and confirm it fails**.
+- [ ] **5.3 Implement** (if there are missing seams in the send path from task 2, fill them here).
+- [ ] **5.4 Run the test and confirm it passes**; on-device smoke: long-press a Vexia Zovex reply -> select text -> select a passage -> tap "quote and annotate" -> append 2 more passages -> write an annotation on one of them -> send with no free text -> the message sent is one message with three quoted blocks + one annotation (evidence saved to `evidence/`).
+- [ ] **5.5 Commit**: `feat(quote): several quotes, one message`.
 
-### Task 6：文档与收尾
+---
+
+### Task 6: legacy compatibility + regression
 
 **Files:**
-- Modify: `docs/dev/ui.md`（引用一节，补「选文字引用并批注、多段一次发出」）
-- 检查 `docs/features.md`/`features.md` 是否要补一句（与现有引用措辞一致）
+- Modify/Confirm: `core/src/main/kotlin/com/wangzan101/vexia_zovex/core/chat/QuoteMessage.kt` (old-format parsing in task 1)
+- Inherited from #1436, still green: `ChatQuoteSwipeTest` / `ChatQuoteSendTest` / `ChatQuoteErrorTest` / `ChatQuotePreviewTest` / `ChatQuoteHistoryTest` / `ChatQuotePreviewHistoryTest` / `ChatQuoteMessageMenuTest` / `ChatQuoteLongPressTest` (the `ChatQuote*Test` suite) + `core/src/test/kotlin/com/wangzan101/vexia_zovex/core/chat/QuoteSwipeTest.kt`
+- Screenshot snapshots: `core/src/test/snapshots/ChatQuote*` (old single-quote cases stay green + new pending-list cases)
 
-- [ ] **6.1 更新 `docs/dev/ui.md`** 引用段，按现状写：左滑/长按引整条，选文字「引用并批注」引部分、多段攒在输入框上方一次发出。
-- [ ] **6.2 全量测试**：`./gradlew :core:test :app:testDebugUnitTest`，期望全绿。
-- [ ] **6.3 提交**：`docs(dev): 引用改为多段并可批注`
+- [ ] **6.1 Write the failing test**: `ChatQuoteLegacyTest` — a message already stored in the old single-passage format parses into one quote with no annotation, displays as the old "one small strip", and on send (as a "quote the whole message" item) goes through `compose` and becomes the single-block form (no legacy code path is lost).
+- [ ] **6.2 Run the test and confirm it fails**.
+- [ ] **6.3 Implement**: old-format parsing falls into task 1's `parse`; the old single-quote UI's display is unified onto task 4's "single item = one small strip" (no second UI set, Review Focus #6).
+- [ ] **6.4 Run the test and confirm it passes**; **full regression**: `./gradlew :core:test :app:testDebugUnitTest` (including all `ChatQuote*Test`), confirming old single-quote tests and new multi-passage tests are green together (Review Focus #5).
+- [ ] **6.5 Commit**: `test(quote): legacy single-quote compatibility + full regression`.
+
+---
+
+## Wrap-up
+
+- [ ] Full regression: `./gradlew :core:test :app:testDebugUnitTest` + screenshot snapshot tests all pass.
+- [ ] Evidence collected into `evidence/` (from tasks 3/5/6 on-device smokes, screenshots, etc.).
+- [ ] Commit history in English, one per task; `openspec/changes/feat-annotated-quote/` has all three of proposal/design/tasks.
+- [ ] #1436 is merged into this feature and no longer has its own merge.

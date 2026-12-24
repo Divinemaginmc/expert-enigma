@@ -1,41 +1,41 @@
-# 屏图：每个 App 一张可点击的页面结构图，随 APP.md 给模型
+# Screen map: one clickable page-structure diagram per app, given to the model with APP.md
 
 ## Why
 
-Vexia Zovex 现在能把办成过的做法记成「路线」，并在任务开头不调模型地逐步回放（`core/learn/replay`）。但路线是一条条**平铺的线性路径**：每步的「前后屏锚点」是现算现扔的，没有一个跨任务存活的「屏」概念。后果：
+Vexia Zovex can already record proven ways of doing things as "routes" and replay them step by step without model calls at task start (`core/learn/replay`). But a route is a **flat linear path**: each step's "before/after screen anchors" are computed on the fly and thrown away, and there is no concept of a "screen" that survives across tasks. Consequences:
 
-- 换一条没完整走过的路线，即使中间大部分屏都走过，也整条从头再规划。
-- 回放落错屏只报「第 N 步对不上」，说不出「现在落在哪个屏、从这屏还能怎么走」。
-- 屏身份只有一个「包名 + 最多 3 段稳定文字」的粗指纹，没有「这屏到底是不是我以为的那屏」的置信度。
+- Switching to a route never walked end-to-end re-plans the whole thing from scratch, even when most of the screens in the middle were visited before.
+- A replay landing on the wrong screen only reports "step N mismatched" and cannot say "which screen am I on now, and how can I get from here".
+- Screen identity is only a coarse fingerprint of "package name + up to 3 stable text segments", with no confidence about "is this really the screen I think it is".
 
-更根本地：很多 App **页面结构固定、变化的只是内容文字**。这个固定结构（有哪些页、点哪去哪）是模型每次都要从零摸一遍的东西——它应该被沉淀成一张图，随 `APP.md` 一起给模型。
+More fundamentally: many apps have **a fixed page structure where only the content text changes**. That fixed structure (which pages exist, where a tap goes) is something the model has to feel out from zero every time — it should be distilled into a map and given to the model together with `APP.md`.
 
-一句话：**越来越聪明（知道自己在哪、能从此到彼、看得见 App 的结构地图）、干活越来越稳（已知路径不翻车、落错屏能识别并重试）。**
+In one sentence: **get smarter over time (know where you are, that you can get from here to there, and see the app's structure map) and work more steadily (known paths never derail, wrong landings are recognized and retried).**
 
 ## What Changes
 
-- 新增**每 App 一张可点击的屏图**：节点 = 结构页（名字 + 锚点 + 层级 + 转移边），边 = 点击导航（在 A 屏点 X → 到 B 屏）。图由**重放运行记录**自学习长出来，确定性、可整体重建。
-- 认屏（身份）：用「骨架锚点 + 覆盖 + 稀有度」排序取代现在「取前 3 段稳定文字」的粗匹配；低于置信度说「不知道」，不猜。**只认固定骨架，不认内容文字**（内容每次变，骨架不变）。
-- 屏图随 `APP.md` 一起注入模型：`APP.md` 是文字说明解释，屏图是页面结构；模型进 App 拿到「说明 + 地图」，认出现在在哪屏后还能拿到「从这屏出发怎么走」。
-- 回放接图：每步认屏、落错屏重试一次；对不上交还「落在屏 X + 从这屏出发的路」，而不是只说「第 N 步失败」。
-- 相对导航：当前屏 → 目标屏在图里找路径、裁公共前缀，没完整走过的目标也能拼段。
+- New **clickable screen map per app**: nodes = structural pages (name + anchors + level + transition edges), edges = tap navigation (tap X on screen A -> screen B). The map grows by **replaying run records**, deterministic and rebuildable in full.
+- Screen identification (identity): replace today's coarse "first 3 stable text segments" matching with ranking by "skeleton anchors + coverage + rarity"; below confidence say "don't know", never guess. **Only the fixed skeleton is trusted, never content text** (content changes every time, the skeleton does not).
+- The screen map is injected with `APP.md`: `APP.md` is prose explanation, the screen map is page structure; the model entering an app gets "explanation + map", and once it recognizes the current screen it also gets "how to walk from here".
+- Replay connects to the map: identify the screen each step, retry once on a wrong landing; on mismatch hand back "you are on screen X + routes from here" instead of only "step N failed".
+- Relative navigation: current screen -> target screen finds a path in the map and trims the shared prefix, so targets never walked end-to-end can be composed from segments.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `screen-map`：屏图——屏实体存储、从运行记录确定性重建、认屏（骨架锚点 + 稀有度 + 置信度）、转移记账、相对导航、merge gate 自检。
+- `screen-map`: the screen map — screen entity storage, deterministic rebuild from run records, screen identification (skeleton anchors + rarity + confidence), transition accounting, relative navigation, merge-gate self-check.
 
 ### Modified Capabilities
 
-- `replay`：回放从「沿固定路线」改为「沿图走」——每步认屏、落错屏重试、对不上交还「当前屏 + 可用路径」。
-- 知识注入（进入 App 时注入 `APP.md` 的那一步）：一并注入屏图（页面结构），与 `APP.md`（说明）互补。
-- 运行记录 `RunEvent.ActionTarget` 已有的 before/after 锚点继续作为建图原料（是否扩展捕获更多屏指纹见 design D4）。
+- `replay`: replay changes from "follow a fixed route" to "walk the map" — identify each screen, retry a wrong landing, hand back "current screen + available routes" on mismatch.
+- Knowledge injection (the step that injects `APP.md` on entering an app): also injects the screen map (page structure), complementing `APP.md` (explanation).
+- The run record's existing `RunEvent.ActionTarget` before/after anchors continue as map-building raw material (whether to extend capture with more screen fingerprints is design D4).
 
 ## Impact
 
-- core：新增 `screenmap` 模块（屏实体、图、认屏、重建、导航）；`Replayer`/`RouteReplay` 接入认屏与落屏校验；`RunLearning` 收尾时重放运行记录长图；`RouteAnchors` 的稳定骨架文字抽取复用于认屏；知识注入路径增加屏图段。
-- app：屏图落盘（可写知识区 `files/knowledge/apps/<x>/`，与 `APP.md` 同级互补），原子写 + revision 校验。
-- 行为变化：任务结束后的后台学习多一步「长图」；进入 App 的上下文多一段「页面结构地图」；回放对不上时的交还文案从「第 N 步失败」变成「落在屏 X，可从这里走」。
+- core: new `screenmap` module (screen entities, map, identification, rebuild, navigation); `Replayer`/`RouteReplay` wired to identification and landing checks; `RunLearning` replays run records at task end to grow the map; `RouteAnchors`'s stable skeleton text extraction is reused for identification; the knowledge injection path gains a screen-map block.
+- app: screen map persistence (writable knowledge area `files/knowledge/apps/<x>/`, sibling and complement to `APP.md`), atomic write + revision check.
+- Behaviour changes: background learning after a task gains a "grow the map" step; the context on entering an app gains a "page structure map" block; a replay mismatch's hand-back changes from "step N failed" to "you are on screen X, walkable from here".
 
-Non-Goals 与反目标见 design。
+Non-Goals and anti-goals are in the design doc.
