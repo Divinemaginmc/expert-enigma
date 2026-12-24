@@ -99,7 +99,7 @@
     </plurals>
     <string name="models_used_by">used as %1$s</string>
 
-    <!-- 用 ChatGPT 登录 -->
+    <!-- Sign in with ChatGPT -->
     <string name="chatgpt_use_plan_title">Use your ChatGPT plan</string>
     <string name="chatgpt_use_plan_body">Uses the usage in your ChatGPT Go / Plus / Pro / Business plan. Mika doesn’t charge anything extra.</string>
     <string name="chatgpt_continue">Continue with ChatGPT</string>

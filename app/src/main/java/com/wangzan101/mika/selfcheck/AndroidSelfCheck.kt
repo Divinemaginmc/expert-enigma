@@ -639,9 +639,8 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
             }
         }
         val w = built.getOrElse { return CheckOutcome.fail("browser could not start (${it.javaClass.simpleName})", Advice.WebFailed) }
-        val isArabic = AppLanguage.resources(app).configuration.locales[0].language == "ar"
-        val pageUrl = if (isArabic) WEB_PAGE_AR else WEB_PAGE
-        val clickedText = if (isArabic) WEB_CLICKED_AR else WEB_CLICKED
+        val pageUrl = WEB_PAGE
+        val clickedText = WEB_CLICKED
         val nav = w.screen.navigate(pageUrl, newTab = false)
         if (!nav.loaded) return CheckOutcome.fail("local page did not load (${nav.netError ?: "not loaded"})", Advice.WebFailed)
         val read = w.screen.readPage(MAX_CHARS, 0, scrollLazy = false).text
@@ -882,11 +881,9 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         const val SEEN_CHARS = 24
 
         const val WEB_PAGE = "https://appassets.androidplatform.net/assets/selfcheck/page.html"
-        const val WEB_PAGE_AR = "https://appassets.androidplatform.net/assets/selfcheck/page-ar.html"
         const val WEB_MARKER = "SELFCHECK-READ-OK"
         const val WEB_BUTTON = "#selfcheck-button"
         const val WEB_CLICKED = "Clicked 1"
-        const val WEB_CLICKED_AR = "عدد النقرات: 1"
     }
 }
 

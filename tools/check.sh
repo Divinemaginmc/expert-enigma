@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# CI 和本地共用的检查命令：CI 的每个 job 调一段，本地不带参数跑全部。
-#   tools/check.sh            # 全部
-#   tools/check.sh core cli   # 只跑这几段：core | cli | app | relay
-# 需要：core、app 要 JDK 17；app 另要 Android SDK 和 Go（APK 里带 companions/tailscale 编出的程序）；cli 要 Python 3.10+；relay 要 Go。
+# Checks shared by CI and local runs: each CI job runs one segment; locally run everything with no arguments.
+#   tools/check.sh            # everything
+#   tools/check.sh core cli   # only these segments: core | cli | app | relay
+# Requires: core and app need JDK 17; app also needs the Android SDK and Go (the APK embeds programs built
+# from companions/tailscale); cli needs Python 3.10+; relay needs Go.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-python3}"
@@ -44,6 +45,6 @@ steps=("$@")
 for s in "${steps[@]}"; do
   case "$s" in
     core|cli|app|relay) echo "== $s"; "$s" ;;
-    *) echo "未知的检查段：$s（可选 core、cli、app、relay）" >&2; exit 2 ;;
+    *) echo "unknown check segment: $s (choose from core, cli, app, relay)" >&2; exit 2 ;;
   esac
 done

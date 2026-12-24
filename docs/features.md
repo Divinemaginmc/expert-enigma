@@ -1,245 +1,242 @@
-# Mika 能做什么：详细说明
+# What Mika can do, in detail
 
-简体中文 | [English](features.en.md)
+Tell Mika what you want in one sentence, and it gets it done on your phone. This page has the details behind each item under "What it can do" in the [README](../README.md).
 
-你用一句话交代一件事，Mika 在手机上替你办。这里是 [README](readme/README.zh-CN.md) 里「能做什么」每一项的细节。
+## Saved tasks
 
-## 常用任务
+- Long-press one of your text messages and choose “Save as task”, then edit its title and instructions. You can also add tasks in Sidebar › Saved tasks; tapping one there starts a new chat with it in the composer for you to send, and Edit (top right) lets you change, delete, or reorder them.
+- Tap “＋” beside the composer, open “Saved tasks”, and choose one. It fills the current composer for editing before sending. Existing text requires confirmation before replacement.
+- While editing, place the cursor where the text should vary and choose “Blank to fill each time”, then name it (for example, “Contact” or “Time range”). Selected text can also be replaced by a field. Choosing this task asks for those values before filling the composer. Repeated names share one value, with up to 12 distinct fields.
+- You can still edit before sending. Cancelling the form or draft replacement leaves the original input untouched. Entered values do not change the saved task and are requested afresh next time.
+- Tasks are stored locally, preserving the previous recommended-task list. Existing tasks remain literal until a blank to fill is added. Saving, filling and selecting tasks do not call a model or execute a task.
 
-- 长按自己发过的文字消息，选择「存为常用任务」，编辑标题和任务内容后保存；也可以在「侧栏 › 常用任务」手动添加；在那里点一条就开一个新对话、填进输入框，看过再发，点右上「编辑」改、删、调顺序。
-- 点输入框旁的「＋」，进「常用任务」，选一条，只把内容填入当前输入框，改好后再发送；已有文字草稿时会先询问是否替换。
-- 编辑时，把光标放到每次要变化的位置，点「每次要填的空」，输入「联系人」「时间范围」等名称；也可以先选中要替换的文字再添加。编辑框和列表里只显示名称，不露花括号。调用时先填写这些内容，再填入当前输入框。同名项只填一次，最多 12 个不同项。
-- 填写后仍可修改再发送；取消填写或取消替换草稿，都不会覆盖原输入。具体填写值不写回常用任务，下次使用重新填写。
-- 列表保存在本机，沿用原来的推荐任务数据。旧任务保持原样，加了「每次要填的空」后才启用填写功能。保存、填写和调用不请求模型，也不会自动执行任务。
+## Mini apps
 
-## 小应用
+- Tell Mika "build me a mini app for tracking expenses" and it makes a small tool you can keep using, with its own data and its own page. Open, create or import them in Sidebar › More › Mini apps.
+- Looking, tapping and filling in a mini app never calls a model. Mika can also record into it and look things up from the chat (for example "lunch 35" goes into the expense tracker), and what it records can be undone.
+- Add data sources (scheduled, web condition, notification) to record things automatically. Every change makes a new version you can go back to; the change log shows who changed what.
+- Add one to the home screen or pin it to the floating capsule. Export it as a file to share, without data by default; others can import it and use it. Actions written as scripts need the Linux sandbox and only work on arm64 phones.
 
-- 跟 Mika 说「帮我做一个记账的小应用」，它会做出一个能长期用的小工具：有自己的数据和界面。在「侧栏 › 更多 › 小应用」里打开、新建或导入。
-- 在小应用里看、点、填都不调模型。Mika 也能在对话里往里记、从里查（比如「午饭 35」记进账本），它记的可以撤销。
-- 可以加数据来源（定时、网页条件、通知），自动往里记。每次修改是一个新版本，可以回到旧版本；「变化记录」里看谁改了什么。
-- 可以放到桌面、钉到悬浮胶囊；可以导出成文件分享，默认不带数据，别人导入后就能用。写成脚本的动作要用 Linux 沙箱，只在 arm64 手机上能用。
+## Operates any app without taking over your screen
 
-## 操作任何 App，不占你的屏幕
+Any app installed on your phone works, with no per-app integration: Mika looks at the screen, finds buttons, taps and types like a person would. If it can see it, it can operate it.
 
-手机上装的 App 都能操作，不用事先适配：Mika 像人一样看屏幕、找按钮、点击输入，看得到就能操作。
+- Opens apps on a separate background screen and reads, taps, types and scrolls there while you keep using your phone. A small live view in the chat shows what it is doing; you can close it for the current task, leaving a small button at the bottom right that turns orange when Mika needs you.
+- When two tasks need the same app, the later one can wait until the other is done with it (up to a few minutes; it shows “Waiting for another task to finish with …”). Two tasks waiting on each other are caught at once instead of hanging.
+- Reads long lists and chat histories screen by screen, e.g. "summarize what my group chat talked about today".
+- Works even with apps whose UI cannot be read directly (custom-drawn UI, unlabeled controls): Mika reads on-screen text with the text recognition bundled in the APK, and with a vision-capable model it can also find buttons and input fields from screenshots.
+- Can share a piece of text straight into an app (to send a message or save a note); Mika still picks the recipient and taps send on that page itself.
+- Recognizes the system asking "open with which app", a dual-installed app asking "which one", and one app opening another (e.g. jumping to a payment page). It carries on when it can, and stops to let you act on screen when you need to choose or handle it yourself.
+- Things only you should do (logging in, verification codes, payment) trigger a notification asking you to take over: the app moves to your main screen, you finish and hand it back, and Mika re-checks before continuing.
+- "Do this on this page …": Mika moves the app open on your screen onto the background screen and carries on from the page you were looking at, freeing your screen. When it is done it asks whether to put the app back on your screen. If the app cannot be moved, Mika opens the same app on the background screen as usual.
+- When you open an app yourself and it shows a splash ad, Mika taps "Skip". Turn this on or off in Settings › Phone control › Skip splash ads; it is on by default and uses Mika's accessibility service.
+- When a task is done, the apps Mika opened stay in the background on the page where it finished: you find them in recent apps, and the next time Mika opens one it continues from there. They never jump in front of what you are doing. An app that is playing sound or video at that moment is closed; say "keep the music playing" or "close it when you're done" and Mika does that instead.
 
-- 在一块单独的后台屏上打开 App、读界面、点击、输入、滚动，你照常用手机；对话页上的小画面实时显示它在做什么；不想看可以把这个任务的小画面关掉，只留右下角一个小按钮，要你处理时它会变橙色。
-- 两个任务要用同一个 App 时，后来的那个可以等前一个用完再接着做（最多等几分钟，界面上写「等另一个任务用完某 App」），两个任务互相等的情况会当场认出来，不会一直卡着。
-- 能逐屏读长列表和聊天记录，比如「帮我总结一下某个群今天都聊了些啥」。
-- 界面读不出来的 App（自己画界面、控件没有名字）也能用：Mika 用随 APK 自带的文字识别读屏上的字；配了能看图的模型时，还能看图找按钮和输入框。
-- 能把一段文字直接分享进某个 App（发消息、记笔记），收件人和发送仍由 Mika 在那一页上点。
-- 系统问「用哪个 App 打开」、装了两份的 App 问「打开哪一个」、一个 App 打开另一个 App（比如跳到付款页）时，Mika 认得出来：能处理的接着做，要你选或要你亲手处理的，会停下来请你在屏幕上操作。
-- 需要你亲手处理的事（登录、验证码、付款）会发通知请你接管：App 挪到主屏，你处理完交还，Mika 重新核实再继续。
-- 「帮我在这个页面……」：Mika 把你屏幕上正开着的 App 接到后台屏上，停在你看的那一页接着做，你的屏幕腾出来照常用。做完后它会问你要不要把 App 放回你的屏幕。接不过来时，就照常在后台屏上打开同一个 App。
-- 你自己打开 App 碰到开屏广告时，Mika 自动点「跳过」。在「设置 › 手机操作 › 自动跳过开屏广告」开关，默认打开，要用到 Mika 的无障碍。
-- 做完以后，Mika 打开的 App 默认留在后台、停在它做完的那一页：在最近任务里能找到，下次 Mika 再打开它也接着这一页，不会跳到你眼前。做完时正在放声音或视频的 App 会关掉；你说「让音乐接着放」或「做完就关掉」，Mika 照你说的办。
+## Read and write phone data directly
 
-## 直接读写手机数据
+Without opening an app, Mika reads and writes SMS (verification codes included), call logs, contacts, calendar, health data, photos and files, notifications, the clipboard, location, screen time and system settings. It can turn Wi-Fi, Bluetooth, mobile data and Do Not Disturb on or off, manage apps (force stop, clear data, disable, uninstall), send SMS, and record the audio the phone is playing.
 
-不用打开 App，Mika 直接读写短信（验证码也能读）、通话记录、联系人、日历、健康数据、照片和文件、通知栏、剪贴板、位置、使用时长和系统设置；能开关 Wi-Fi、蓝牙、移动数据、勿扰，管理 App（停止、清数据、停用、卸载），发短信，录手机正在放的声音。
+- Once the built-in helper is connected, Mika has it grant these permissions in one go; you don't need to tap anything. Sending SMS and deleting are done directly; uninstalling and clearing data ask you first.
+- A permission that can't be granted doesn't break anything: Mika opens the matching app and works there as before. See [phone data](dev/phone-data.md).
 
-- 内置助手一连上，Mika 就经它把这些权限一次授好，不用你点。发短信、删除直接做；卸载、清数据先问你。
-- 授不上的权限不影响原来的用法：Mika 照旧打开对应的 App 去操作。详见[手机数据](dev/phone-data.md)。
+## Built-in browser
 
-## 内置浏览器
+- Opens any website in the background and operates the page with real clicks and keyboard input. Pages open in desktop mode by default.
+- Reads the page text as well as the data the page itself receives; supports downloads and uploads.
+- Logins persist. You can browse yourself from "Browser" (浏览器) in the side drawer, and sites you log into there are available to Mika too.
+- Paces itself: consecutive page loads on the same site are spaced out, longer on sites that limit browsing speed. It recognizes anti-bot block pages and hands them to you instead of forcing through.
 
-- 任何网站都能打开：在后台打开网页，用真实的点击和键盘输入操作页面，默认按电脑版网页打开。
-- 能读页面正文，也能读页面自己收到的数据；支持下载、上传。
-- 登录过的网站保持登录；侧栏「浏览器」里可以自己浏览，在这里登录的网站 Mika 办事时也能直接用。
-- 翻页快慢跟着「操作节奏」：默认「快」只等页面加载完；选了「标准」「像人」时同一个网站连着换页会停一停，对限制浏览快慢的网站停得更久。认得出风控拦截页，交给你处理而不是硬闯。
+## Mika's own pages
 
-## Mika 自己的页面
+- Mika can open its Settings, Browser, Memory, Scheduled tasks and other pages for you. It can also open a report, image or PDF from the workspace in Mika's built-in viewer, post a notification, or put a piece of text on the clipboard.
+- After you approve it, it can also put a link or search results in your visible browser; for a site that needs a sign-in, it can open the "sign in for Mika" page so you can sign in yourself and then carry on.
+- Mika never taps its own UI and cannot change its permissions, model or budget; it only opens the page, and you still do the operating.
 
-- Mika 可以把设置、浏览器、记忆、定时任务等页面打开给你看；也可以把工作区里的报告、图片、PDF 用 App 内查看器打开，发一条通知，或把一段文字放进剪贴板。
-- 它也可以在你点头后，把链接或搜索结果放到你眼前的浏览器里；需要登录的网站，它能先打开「给 Mika 登录」页让你自己登录，再继续办事。
-- Mika 不会点自己的界面，也不会给自己改权限、模型或预算；它只能打开页面，操作仍由你来做。
+## The screen you are looking at
 
-## 此刻的屏幕
+- While you are in another app, a floating Mika capsule at the screen edge shows background task progress, things that need you, and results.
+- **Tap the capsule** and an arc of shortcuts opens along the capsule's edge. From top to bottom:
+  - "See progress" / "See result": only while a task is running or just finished. Tap it to open that task's card, where you can add a message, stop it or read the result. While a background page is running, or there are new reminders, it becomes "See background page" or "See reminders".
+  - "Ask about this screen": tap it to attach the screen you are looking at to the card, add a line such as "how should I reply to this" or "note this down", and send. Long-press it to select a region first, optionally add mosaic, boxes, circles, arrows and text, then attach it; nothing is sent automatically. Long-pressing the camera in the typing card does the same region capture.
+  - "Talk": tap to start listening; it sends when you stop talking. Not shown when voice input is off.
+  - "Type": opens the card ready for typing.
+  - "Saved tasks": lists your saved tasks. Tap one to send it right away; a task with blanks opens a form in the card so you fill them in first.
+  - "Hide": turns the capsule off. Turn it back on in Settings › Floating capsule, or from the Quick Settings tile if you have turned on "Available in Quick Settings" and added the tile. An open card also has "Turn off capsule" at the bottom.
+- Tap a blank spot in the arc, or where the capsule was, to close it; that tap does not reach the app underneath. While a task is running, Ask about this screen, Talk, Type and Saved tasks start a new chat instead of interrupting that task.
+- When something needs you (a confirmation, an answer, taking over, or a quick step on the phone), the capsule turns into an orange one-line reminder. Tap it to go straight to that card, without the arc. When Mika hands the phone to you, the capsule is the bar at the top of the screen, and it does not open the arc either. If any of these happens while the arc is open, the arc closes.
+- In Settings › Floating capsule › Capsule shortcuts, drag the middle four shortcuts to reorder them, or swap any of them for New chat, Voice call, Teach Mika, Open Mika or one of your saved tasks. The status shortcut at the top and Hide at the bottom are marked "Shows up on its own" and cannot be swapped or removed. The same page has the "Hold capsule to talk" switch.
+- After dragging the capsule to an edge, it fades into a half circle while idle; tap to restore it, and tap again to open the arc. Add the Floating capsule tile in Android Quick Settings to switch it on or off. Settings › Floating capsule has optional fullscreen hiding. The expanded chat preview supports pinch resizing and size/reset buttons. See [capsule controls](dev/capsule-controls.md).
 
-- 你在别的 App 里时，屏幕边上有一颗 Mika 悬浮胶囊，显示后台任务的进展、要你处理的事和结果。
-- **点一下胶囊**，沿胶囊所在那一边展开一圈扇形入口，从上到下是：
-  - 「看进度」「看结果」：有任务在跑或刚办完时才出现，点了打开那件事的卡片，可以插话、停止或看结果；后台网页在跑、有新提醒时换成「看后台网页」「看提醒」。
-  - 「问这一屏」：点一下把你正在看的这一屏挂到卡片里，补一句「这个怎么回」「帮我记下来」再发。长按可以先框选一块区域，按需做马赛克、方框、圆圈、箭头和文字后再挂上，不自动发出。打字卡片里长按相机也是同样的区域截图。
-  - 「说话」：点一下开始听，说完自动发出。没开语音输入时不显示。
-  - 「打字」：打开卡片，直接打字。
-  - 「常用任务」：列出你的常用任务，点一条直接发出；要先填空的，在卡片里填好再发。
-  - 「隐藏」：关掉胶囊，之后可在「设置 › 悬浮胶囊」重新打开；打开了「允许添加到快捷设置」并放好磁贴时，也可以点快捷设置磁贴。打开的卡片底部也有「关闭悬浮胶囊」。
-- 点扇形里的空白处，或再点胶囊那儿，扇形收起；这一下不会点到下面的 App。有任务在跑时，问这一屏、说话、打字、常用任务都另开一个新对话，不打断那件事。
-- 有事要你处理（要确认、要回答、要你接管、要你在手机上动一下手）时，胶囊变成橙色的一行提醒，点它直接打开那件事的卡片，不经过扇形；把手机交给你时，胶囊是屏幕顶上那一条，也不出扇形。扇形开着时来了这几种事，扇形自己收起。
-- 在「设置 › 悬浮胶囊 › 点开胶囊后的入口」可以拖动调整中间四个入口的顺序，也可以把任意一个换成新对话、语音通话、教 Mika、打开 Mika 或某一条常用任务；最上面的状态入口和最下面的隐藏标着「自动出现」，不能换也不能删。这一页还有「长按胶囊直接说话」开关。
-- 拖动胶囊贴边后，静置会缩成半圆并变淡，点按恢复，再点展开扇形；可添加安卓快捷设置「悬浮胶囊」磁贴快速开关。在「设置 › 悬浮胶囊」可选全屏时自动隐藏，退出全屏后恢复。展开的对话页小画面支持双指缩放，也有大小和恢复按钮。详见[胶囊控制](dev/capsule-controls.md)。
+## AI phone calls
 
-## AI 接打电话
+- "AI calls" in the side menu opens the calls page with three tabs, "Answer", "Dial" and "History". When a call comes in you can let Mika answer it, or turn on "Answer incoming calls automatically"; under "Dial", say what the call is for and Mika places it on the SIM you choose and talks for you; "History" has the transcript of every call.
+- If the other side asks something only you can answer, Mika sends a notification, "The caller is waiting for your answer". Reply in the notification and Mika passes it on.
+- The gear at the top right opens "Phone settings": call voice, default outgoing SIM (dual-SIM phones only), call summaries and recording, and turning AI calls off. When something still needs setting up, the call page shows it at the top; tap it to open the setup checklist.
+- "When it answers" on the "Answer" tab has three rows: "Greeting" is the first thing said on pickup; "Instructions for the AI" says how the AI should handle calls for now (each can expire; anything you wrote in the old "Purpose and instructions" became one instruction that never expires); "Call persona" picks the voice it speaks in. Each AI call lasts at most 10 minutes, set by Mika.
+- Pick the call mode under Settings › Model › Voice › Call mode; in-app voice calls and AI phone calls share it, and phone calls can have their own under Phone settings › Call voice:
+  - **Standard** (Recommended): listen → think → speak. The other side's words are transcribed, the chat model works out a reply, and it is spoken back; each reply takes a few seconds. For phone calls, "Listen" needs a provider's recognition model, or a voice pack fast enough for a call (SenseVoice, Dolphin), because the phone's built-in recognition can't hear call audio.
+  - **Realtime (advanced)**: one realtime voice model listens and speaks. Faster and can be interrupted any time; only a few services have one. For example, once an OpenAI API key with Realtime access is added under Models, you can pick `gpt-realtime-2.1` directly as the "Realtime model"; the default voice is `marin`. Call audio goes to the service and may incur API usage charges.
+- In "Call persona", pick a persona card and Mika speaks as it; the first choice, "No persona", is its usual way of speaking. "What to call you" and "Your details" stay on this phone, only the details you switch on are given to the model, and only on calls you place yourself. Chinese-language calls only. With a persona, a standard outgoing call with a task writes the purpose and likely replies while dialing (needs the decision service set up), so a line can play as soon as the other side finishes, and a standard call responds only to what is clearly said to Mika about this call. Asked seriously whether it is a robot, Mika says truthfully that it is an AI.
+- For calls you make often, "Call templates" each save what the call is for, with an optional kind of call (restaurant, hair salon, hotel, …) and a saved number; they stay on this phone and there are no built-in templates. The "Template" row under the goal on the "Dial" tab creates, picks and manages them: pick one and its task fills in the goal, then adjust it for this call; you can also just ask Mika to call with a template. "Choose from contacts" next to the number opens the system contact picker and needs no contacts permission.
+- Once "Answer incoming calls automatically" is on, Mika answers unknown numbers by default (numbers not saved in contacts; Mika needs permission to read contacts). Under "Who AI answers" you can switch to listed numbers only, all calls, or certain kinds of calls.
+- No test call is needed first: after the first AI call ends, Mika asks once in a notification whether both sides could hear each other. Answer "No" and auto-answer turns off; the call page then points you to "Phone call audio" in the setup checklist to try the other route, then turn it back on.
 
-- 侧栏「AI 电话」打开电话页，分「接听」「拨打」「记录」三栏：来电时可以让 Mika 接听，也可以打开「自动接听来电」；在「拨打」里交代要办的事，Mika 打出去替你说（双卡手机可以选用哪张卡）；「记录」里看每通电话的文字记录。
-- 通话中对方问到只有你能答的事，Mika 会发通知「通话对方在等你回复」，你在通知里回一句，它转告对方。
-- 右上角齿轮是「电话设置」：通话语音、默认拨号 SIM（双卡手机才有）、通话摘要和录音，以及停用 AI 电话。还缺什么没准备好时，电话页顶上会提示，点进去是准备清单。
-- 「接听」栏「接起来怎么说」有三项：「开场白」是接起来先说的一句；「给 AI 交代」写这段时间要 AI 怎么应对（可设有效期，以前写在「通话目的与说明」里的内容已转成一条一直有效的交代）；「通话人设」选用什么口吻说。AI 每通电话最长 10 分钟，由 Mika 定。
-- 通话方式在「设置 › 模型 › 语音 › 通话方式」里选，应用内语音通话和 AI 电话共用；电话也可以在「侧栏 › 更多 › AI 电话」右上角的电话设置 › 通话语音里单独设：
-  - **标准**（推荐）：听 → 想 → 说。先把对方的话识别成文字，用聊天模型想好回复，再合成成声音，每句要等几秒。电话里的「听」要选服务商的识别模型，或者跟得上通话的语音包（SenseVoice、Dolphin）；手机自带识别听不到通话里的声音。
-  - **实时（高级）**：一个实时语音模型直接听和说，反应快、能随时打断，只有少数服务商有。比如在「模型」里接了 OpenAI 的 API Key（要有 Realtime 权限），就能在「实时模型」里直接选 `gpt-realtime-2.1`，默认音色 `marin`。通话音频会发给服务商，可能产生 API 用量费用。
-- 「通话人设」里选一张人设卡，Mika 就按它说话；第一张「不用人设」就是平常的说法。「怎么称呼你」和「机主资料」存在本机，机主资料只把打开的项告诉模型，而且只在你自己拨出的电话里用。只用于中文电话。用人设时，外拨带任务的标准通话会在拨号时先写好来意和常见回应（要先配好决策服务），对方说完直接选一句播；标准通话只接明显是对 Mika 说、和这件事有关的话。被认真问是不是机器人时，Mika 会如实说自己是 AI。
-- 常打的电话可以在「通话模板」里各存一份要办的事，可带电话类别（餐厅、理发、酒店等）和预存号码；存在本机，没有内置模板。「拨打」栏目标下面的「通话模板」一行可以新建、选用和管理模板：选一个，任务就填进目标，再按这次的情况改；也可以直接让 Mika 用某个模板打电话。号码栏的「从通讯录选」用系统联系人选择器选号码，不需要通讯录权限。
-- 「自动接听来电」打开后默认接陌生号码（通讯录里没存的号码，要允许 Mika 读取通讯录），在「接哪些来电」里也可以改成只接名单内号码、所有来电或某几类来电。
-- 不用先打测试电话：第一次 AI 接打完电话后，Mika 会发通知问一次「双方声音正常吗？」，选「不正常」就自动关掉自动接听，电话页顶上会提示去准备清单里的「手机通话音频」换一种接法，换好再打开。
+## Follow up after an AI call
 
-## 电话结束后的跟进
+Turn on "Generate call summaries, tasks and message drafts" in the Records group of Phone settings. After an AI call, the selected main model summarizes the available transcript and drafts a short WeChat follow-up in the same request. Calls without a transcript do not trigger generation; small talk, a refusal to be contacted or no useful follow-up may produce no draft.
 
-- 在「电话设置」的「记录」一组打开「生成通话摘要、待办和消息草稿」后，AI 电话结束时会用当前主模型整理已有转写，并在同一次请求里起草一条微信跟进消息。没有转写时不生成；只有寒暄、拒绝联系或没有可跟进内容时可以没有草稿。
-- 打开这通电话的记录，可查看摘要和「跟进消息草稿」，编辑保存后再复制到微信。草稿和通话记录一起保存在本机；不会查找联系人、打开微信或自动发送。
-- 生成失败时可以在原通话记录里重试摘要。已有摘要但没有草稿时，可点「写跟进消息」手动补写；无需再次调用模型，也不会批量发送历史转写。草稿需要你核对，特别是日期、价格和双方的承诺。
+Open the call record to review, edit, save and copy the draft. It is saved with the call history. This does not find contacts, open WeChat or send messages. Failed summaries can be retried from the call record; existing summaries without a draft offer “Write follow-up message” to compose one locally, without another model request. Review facts and commitments before using a draft.
 
-## 定时与条件任务
+## Scheduled and conditional tasks
 
-- 「明早 9 点提醒我」「每天早上看看天气，下雨才告诉我」「每周五做某件事」。
-- 条件可以和上次比：「降价超过 50 块告诉我」比的是上次条件触发任务时的价格；「每次下雨都告诉我」连着几天下雨每天都说；也可以说「一天最多提醒一次」。
-- 到点在原对话里执行，结果送回来；定时任务页可以新建、编辑、暂停、立即执行、删除：开着的排在上面，关着的和没成功的一次性任务排在下面；每行写做什么、什么时候、上次结果。新建时默认只填做什么和什么时候，下面一句写明什么时候运行；条件、运行时段、时区、空闲时再运行、允许直接拨打一个号码收在「更多选项」里。熄屏、锁屏时能不能准时运行：「亮屏和解锁」在 设置 › 手机操作 的「熄屏和锁屏时」一组里，电池不受限制、精确闹钟在 设置 › 权限 里；有没设好的，定时任务页底会出一行「熄屏时可能不准时」，点了直接过去。每天或每周的同一条计划可以有多个时刻（如 `08:00, 12:30, 20:00`），点时刻旁边的按钮用选择器增删，也可以直接输入；首次执行从日历选日期、再用时间滚轮选时刻。统一暂停与管理。在创建它的对话里也可直接要求修改内容、条件、提醒或重复规则。
-- 点开一条定时任务，选择「执行记录」，可查看最近 10 次的触发时间和状态。
-- 在菜单里选择「复制一份」，可以沿用任务内容、条件和重复规则，改好时间后保存；结果会回到同一个对话。
+- "Remind me at 9 tomorrow morning", "check the weather every morning and tell me only if it will rain", "do X every Friday".
+- Conditions can compare with last time: "tell me when it drops by more than 50" compares with the price from the last time the condition started the task; "tell me every time it rains" speaks up on each rainy day; you can also say "at most once a day".
+- Runs at the scheduled time in the original conversation and sends the result back. The scheduled tasks page lets you create, edit, pause, run now or delete: tasks that are on come first, then the ones that are off and one-time tasks that did not succeed; each row says what, when and the last result. A new task asks only what to do and when, with one line saying when it will run; condition, time window, time zone, wait until idle and allow calling one number sit under "More options". Whether tasks run on time with the screen off or locked: "Wake and unlock" is in the "Screen off and locked" group under Settings › Phone control, unrestricted battery and exact alarms are under Settings › Permissions; when something there needs fixing, the bottom of the page shows "May not run on time with the screen off", which takes you there. A daily or weekly plan can use several local times (e.g. `08:00, 12:30, 20:00`) under one identity and pause switch; add, change or remove them with the pickers next to the times, or type them directly. For the first run, pick a date in the calendar and then a time on the wheels. In its original conversation, you can also ask to edit its content, condition, reminder or recurrence.
+- Open a scheduled task's menu and select **Run history** to see the times and statuses of its last 10 recorded runs.
+- Choose **Make a copy** from a task's menu to reuse its content, condition, and recurrence. Adjust the time and save; results go to the same conversation.
 
-## 边聊边办：随时插话、随时停
+## Talk while it works: interrupt or stop anytime
 
-- 在对话页和语音通话里，直接跟 Mika 说就行。能马上答的，Mika 马上答；要动手的事（开 App、上网查、操作手机、发消息），Mika 说一声就去办，办着的时候可以接着聊别的。
-- 在办的事看输入框上方的进度条：收起时一行，展开看每件事的每一步和用时，可以停止，也可以查看详细过程。
-- 办着的时候直接说：补充或更正要求、问「办到哪了」、回答 Mika 问你的问题、说不办了，Mika 都照着做；问进度时照实情说，不编。Mika 办的是你说的那一整句原话，不改写；你没开口，它不会自己替你开始、回答或停掉一件事。
-- 要你处理时，对话里出一张卡片，就在卡片上办：要你选的，点选项；要你同意一次的，点「允许这一次」或「拒绝」（不花钱的还能点「本次任务内都允许」，这次任务里对同一个对象的同类操作不再问）；要你接管的，点「我来处理」，在手机上办完点「处理好了」。
-- 办好了，结果完整写在对话里；没办成，Mika 说清原因和下一步能怎么做。
-- 一句话可以同时办几件。要操作手机 App 的任务各用一块后台屏，超过同时操作手机的名额（一般 2 个，安卓 14 以下或低内存设备 1 个）的排队，前面的办完自动开始；只聊天、查网页的任务不占名额。
-- 离开对话页时，办好的结果和没办成的原因照样写回这条对话；办完、没办成、要你处理都会发通知。
-- Mika 回话用哪个模型，在「设置 › 模型 › 语音 › 通话方式」的「想」里选，聊天和通话都按这里来。「模型来源」可以选使用自定模型、使用主模型或使用轻量模型；没配轻量模型时用主模型。自定模型可以加「备援模型」，主用模型失败时按顺序接手；用主模型或轻量模型时，打开「同时使用其备援链」就沿用它在「模型」里设的备援。
-- 在对话里点「＋」：「换模型」给这个对话单独选主模型，「思考程度」单独调思考强度（当前主模型有档位时才有）。只影响这个对话的下一次任务，正在跑的任务不变。
-- 在一件事的详细过程里打字，是直接补给这件事：Mika 在下一步之前读到。
-- 详细过程里的每一步都能点开，看这一步具体点了什么、输入了什么、结果怎样。
-- 还在办也能进「运行过程」，每一步按时间往下长。
-- 长按办事过程中已发送、模型还没处理的消息，可以撤回或取回编辑；编辑会保留原来的引用，输入框已有草稿时不提供编辑；带着屏幕或网页上选中文字的消息不提供编辑。
-- 按停止后，Mika 会补几行交代：做了什么、看到了什么、发出了几次、哪些没做完。下次说「继续」它知道从哪接着做。
+- In the chat and in voice calls, just talk to Mika. What it can answer right away, it answers right away; anything that needs doing (opening an app, looking something up online, operating the phone, sending a message), Mika says so and gets on with it, and you can keep talking about something else meanwhile.
+- What Mika is working on shows in the progress bar above the composer: one line when collapsed; expand it to see each step and how long it took, stop it, or open the full details.
+- While Mika works, just say it: add to or correct your request, ask how it is going, answer a question Mika asked, or say to stop, and Mika does that. Progress answers come from what is really happening, never guessed. Mika works from your whole sentence as you said it, never reworded, and never starts, answers or stops anything on its own without you asking.
+- When Mika needs you, a card shows in the conversation and you handle it right there: tap an option when it asks you to choose, "Allow this once" or "Refuse" when it needs your OK once (for the ones that don't spend money you can also tap "Allow for this task", and the same kind of action on the same target is not asked about again for the rest of the task), or "I’ll handle it" and then "Done" when it needs you on the phone.
+- When something is done, the result is written in full in the conversation; when it did not work out, Mika says why and what you can do next.
+- One message can start several things. Tasks that operate phone apps each use a background screen; beyond the number Mika runs at once (usually 2; 1 below Android 14 or on low-memory devices) they wait in line and start when the earlier ones finish. Chat and web-only tasks don't count toward the limit.
+- When you leave the chat, results and the reasons things did not work out are still written back to the conversation; finishing, failing and needing you also send a notification.
+- Choose the model Mika replies with under "Settings › Model › Voice › Call mode", in "Think"; chat and calls both follow it. Under "Model source" pick Own model, Use Main model or Use Light model; without a light model it uses the main model. An own model can have "Backup models" that take over in order if the primary fails; with the main or light model, turn on "Use failover chain too" to use the fallbacks set for it in Models.
+- Tap "＋" in a chat: "Change model" picks a main model just for this chat, and "Thinking effort" sets its effort (only when the current main model has levels). It applies to the next task in this chat; a running task keeps its model.
+- Typing in the full details of one thing adds to that thing directly: Mika reads it before its next step.
+- Every step in the details can be opened to see exactly what it tapped or typed and how that turned out.
+- "How it went" works while Mika is still at it; new steps keep arriving as it goes.
+- Long-press a message sent while Mika is working to withdraw or edit it before the model picks it up. Editing restores its quote too and is available when the composer has no draft; a message that carries a screen or text selected on a web page cannot be edited.
+- When you press stop, Mika adds a short wrap-up: what it did, what it saw, how many times it sent something, and what is left. Say "continue" next time and it knows where to pick up.
 
-## 按住说话
+## Hold to talk
 
-- 对话页输入框没在打字时，按住说话，松开后字填进输入框，改了再发，不会自动发出；任务在跑时发出去就是插话。想说完直接发，按着往上滑进「在听」卡片，变绿写「松开 发送」时松开，字接在输入框已有的字后面一起发出。再往上滑过卡片到「松开 取消」再松开，这段就不要了。
-- 在别的 App 里，长按悬浮胶囊说话，松开直接发给 Mika（任务在跑时是插话，它在问你时是回答）；松在「改一改」上会打开卡片，字放在输入框里给你改。不想要长按说话，在「设置 › 悬浮胶囊 › 点开胶囊后的入口」关掉「长按胶囊直接说话」，之后长按胶囊什么都不做，扇形里的「说话」照常能用。
-- 默认用手机自带的语音识别，边说边出字，不花钱。手机没有、或认不准时，在「设置 › 模型 › 语音 › 语音输入」选一个服务商的语音模型；也可以在同一页下载离线语音包，不联网也能转文字，声音不离开手机。见[模型与登录](models.md#语音转文字)。
+- When you are not typing, hold the chat input to speak. When you let go the words land in the input for you to edit; nothing is sent by itself. While a task runs, sending it adds to the task. To send right away, slide up into the "Listening" card; when it turns green and says "Let go to send", let go and the words are sent together with anything already in the input. Slide further up past the card until it says "Let go to cancel" and let go to throw that take away.
+- In other apps, long-press the floating capsule to speak and let go to send it straight to Mika (it adds to a running task, or answers when Mika is asking you). Let go on "Edit" to open the card with the words in its input. If you do not want hold-to-talk, turn off "Hold capsule to talk" in Settings › Floating capsule › Capsule shortcuts; holding the capsule then does nothing, and Talk in the arc still works.
+- By default it uses the phone's built-in speech recognition, which shows words as you speak and costs nothing. If the phone has none, or it is not accurate enough, pick a provider's speech model under Settings › Model › Voice › Voice input. On the same page you can also download an offline voice pack, which turns speech into text without a network and keeps your voice on the phone. See [models and sign-in](models.md#speech-to-text).
 
-## 朗读回答
+## Read replies aloud
 
-- 在「设置 › 模型 › 朗读回答」选朗读用的声音：手机自带的系统语音合成，或已接服务商里能朗读的模型；选中的那一行点「听一下」试听，音色、语速就在它下面。不想让 Mika 出声就选最上面的「不用」，它就不读回答、也不主动说话。
-- 长按一条已经写完的回答，点「朗读」就只读这一条。换一条朗读时，上一条会停下。准备声音或朗读期间，点聊天页顶部的「停止朗读」，或在通知栏、锁屏上点「停止」。
-- 「每条回答自动朗读」默认关闭。在聊天页右上角的「⋯」里点「本对话自动朗读」，选「开启」或「关闭」只影响这个对话。选「跟随默认」就沿用全局设置。回答多长都会读完，能边合成边读的模型自动边合成边读。
-- 朗读的模型出错时换哪个，在「设置 › 模型 › 高级设置 › 备用模型」里设。
+- Under Settings › Model › Read replies aloud, pick the voice: the phone's system text-to-speech, or a model from a connected provider that can read aloud. Tap "Listen" on the selected row to try it; its voice and speed are right below it. Pick "None" at the top if you don't want Mika to make any sound: it then neither reads replies nor speaks on its own.
+- Turn on "Read every answer aloud" and Mika reads each answer once it is written; it is off by default. Replies are read to the end however long they are, and models that can stream start speaking while the rest is still being made.
+- Which model takes over when the read-aloud model fails is set under Settings › Model › Advanced settings › Backup models.
 
-## 自主 / 询问
+## Autonomous / Ask
 
-- 默认是**自主**：事情直接做完，付款前的确认、打电话、卸载或清数据也不先问。在 设置 › 手机操作 的「做事时」里关掉「自主模式」就是**询问**：只有花钱（真要付钱的下单、付款）、打电话、卸载或清数据先问你，发消息、发短信、提交、删除这些照样直接做完。详见[自主与询问](modes.md)。
+- By default Mika is **Autonomous**: it just finishes the job, without checking first even before paying, placing calls, or uninstalling or clearing app data. Turn off "Autonomous mode" under "While working" in Settings › Phone control for **Ask**: then only spending money (orders and payments that actually charge you), placing calls, and uninstalling or clearing app data are confirmed with you first; sending messages and SMS, submitting and deleting are still done directly. See [Autonomous and Ask](modes.md).
 
-## 记忆
+## Memory
 
-- 记住你明确说过的事实、偏好和做事方式（列在记忆页的「关于你」「偏好」「做法」里），可以查看、修改，不要的点那一条删掉；只从你自己说的话里记；你明确让它记的照记，比如「记住我家 Wi-Fi 密码是……」。记忆保存在手机上，换手机时随安卓的备份和设备迁移带走。
-- 办过的事 Mika 也会各记一条摘要，你说「照上次那样」时它自己去查；这些不在记忆页列出。
+- Remembers facts, preferences and ways of doing things that you state explicitly (listed under About you, Preferences and How-tos on the Memory page). You can view and edit them, and delete any you don't want one by one. It only learns from what you yourself say; what you explicitly ask it to remember is kept, such as "remember my home Wi-Fi password…". Memory is saved on the phone; when you switch phones, Android backup and device transfer carry it over.
+- Mika also keeps a short summary of each job it did, and looks them up itself when you say "do it like last time"; these aren't listed on the Memory page.
 
-## 外观
+## Appearance
 
-- 「设置 › 语言与外观」里可以选跟随系统、一直浅色或一直深色，换强调色，从相册选一张背景图片（不想要了，点「背景图片」下面的「换回纯色背景」）；还能在单独一组里把 Logo 换成自己的图，悬浮胶囊和 App 里的 logo 跟着换，桌面图标不变，「恢复默认 logo」换回来。
+- Settings › Language & appearance lets you follow the system or always use light or dark, change the accent color and pick a background image from your photos (to give it up, tap "Use the plain background" under "Background image"). A separate group holds the Logo: replace it with your own picture — the floating capsule and the logo inside the app change, the home-screen icon does not — and "Use the default logo" brings the original back.
 
-## 在微信、Telegram、Discord、Slack 里使用
+## Use it from WeChat, Telegram, Discord or Slack
 
-- 「设置 › 消息渠道」里可以连接微信、Telegram、Discord 或 Slack，在任何设备上给 Mika 发消息、远程派任务，它在手机上办完把文字和图片结果发回来。
-- 每个渠道都用你自己的账号或机器人直连，不经过共享中继服务器；默认只认你配对的那个账号的私聊，Telegram、Discord、Slack 可以在渠道页面里逐级打开群聊（别人默认只能聊天，不能替你用手机）。
-- 微信扫码绑定；Telegram、Discord、Slack 用你自己建的机器人，填令牌后在私聊里配对。各渠道怎么配置见[消息渠道](channels.md)。
+- Under Settings › Messaging channels you can connect WeChat, Telegram, Discord or Slack, message Mika from any device and run tasks remotely; it does the work on the phone and sends text and image results back.
+- Each channel connects directly with your own account or bot, with no shared relay server. By default only private chats from your paired account are accepted; Telegram, Discord and Slack can be opened up to groups step by step from the channel page (other people can chat, but can't use your phone unless you allow it).
+- WeChat links by QR code; Telegram, Discord and Slack use a bot you create yourself, paired in a private chat after you enter its token. See [Messaging channels](channels.md) for each channel's setup.
 
-## 读取通知：从通知里挑出值得提醒的
+## Read notifications: flag the ones worth a look
 
-- 在「设置 › 读取通知」打开后，Mika 读取你勾选的 App 的通知，交给你在模型页选好的模型（有轻量模型就用轻量模型；打开时不另外确认），挑出「值得提醒」的几条显示在悬浮胶囊上。点开后，这几条写成对话里 Mika 的一条消息，你直接回复想处理哪一条就行。默认关闭，需要授予通知使用权：点「授权」时，内置助手能用就由它代为打开，用不了再去系统设置。
-- 每个 App 只有一个勾：读或不读，勾上的既读通知也从中归纳。第一次打开时先替你选好默认短信 App，之后收到消息类通知（按安卓的通知类别和会话样式认）的 App 也自动勾上，直到你自己改名单。
-- 任务里可以问通知：Mika 把选了的 App 的通知原文加密留在手机上最多 2 天，归纳成每天、每周、每月的归纳，任务里可以问「今天谁找过我」。任务不会自动附上这些，要用时才去查。健康、财务、宗教、政治、性取向和伴侣关系这类推断一概不留。归纳出的话题、联系人和各级归纳不在界面上列出，由 Mika 自己用；想知道就在对话里问。
-- Mika 内部控制每天用的 Token。Mika 不会不等你开口就自己说话，也不会替你回复。关掉开关就不再读取和发送，读过的都不留：没处理完的通知、存着的通知原文，和归纳出的话题、联系人、各级归纳一起删掉；系统里的通知使用权要你自己在系统设置里收回。
+- Turn it on under Settings › Read notifications. Mika reads notifications from the apps you pick, sends them to the model picked on the Models page (the light model if you have one; turning it on asks for nothing else), and shows the few worth a look on the floating capsule. Tap them and they become one message from Mika in a conversation; just reply with the one you want handled. Off by default; it needs notification access: tap "Grant" and Mika's built-in helper grants it when it can, otherwise system settings open.
+- Each app has one check: read or not. Checked apps are read and gathered from. The first time you turn it on, your default SMS app is picked for you, and apps that then post message notifications (recognised by Android's notification category and messaging style) are checked too, until you change the list yourself.
+- Tasks can ask about notifications: Mika keeps the notification text from the chosen apps encrypted on the phone for up to 2 days and builds daily, weekly and monthly digests, so a task can ask "who messaged me today?". Tasks don't get these attached automatically; they look them up when needed. Sensitive inferences (health, finances, religion, politics, sexuality, whether a contact is your partner) are never kept. Topics, contacts and digests are not listed anywhere in the app; Mika uses them itself — ask in the conversation if you want to know.
+- Mika keeps its own daily token limit. Mika never speaks up unasked or replies for you. Turning it off stops reading and sending, and everything it read is deleted: unhandled notifications, stored notification text, and the gathered topics, contacts and digests; notification access itself stays until you revoke it in system settings.
 
-## 模型组
+## Model groups
 
-- 把几个模型（可以来自不同服务商）放进一个组，在选主模型、看图模型、轻量模型的地方当作一个模型来选。在「设置 › 模型 › 高级设置 › 模型组」新建：起名字、选策略、添加成员并排好顺序。
-- 默认策略「按顺序切换」：前一个成员失败（限流、出错、鉴权失败等）才用下一个，不会把同一个请求并行发给几家。也可以选「按对话轮流」或「近期最快」。默认「同一对话固定一个模型」，只在失败时切换，避免频繁换前缀、保护缓存。
-- 主模型组里只能放支持工具调用的模型，看图组至少要有一个能看图的模型。成员失败时，这次请求（包括截图）可能发给组内另一个服务商。详见[模型与登录](models.md#模型组)。
+- Put several models, from different providers if you like, into a group and pick the group like a single model for the main, vision or light role. Create one under Settings › Model › Advanced settings › Model groups: give it a name, pick a strategy, add members and order them.
+- The default strategy, "Switch in order", uses the next member only when the previous one fails (rate limits, errors, failed sign-in and so on); the same request is never sent to several providers in parallel. You can also pick "Rotate by conversation" or "Fastest recently". "Keep one model per conversation" is on by default, switching only on failure to avoid changing the prompt prefix.
+- A main-model group can only hold models that can call tools; a vision group needs at least one model that can see images. If a member fails, that request (screenshots included) may go to another provider in the group. See [Models and sign-in](models.md#model-groups).
 
-## 导出对话
+## Export a conversation
 
-- 在对话页右上角「⋯」或侧栏长按一条对话，选「导出对话」。可以逐条勾选要导出的消息，格式选 Markdown、JSON、HTML 或 PDF（PDF 会打开系统的打印界面，在里面选「另存为 PDF」）。
-- 可以选是否带上工具步骤、附件、屏幕截图、时间和模型名；密钥一类的信息总会隐去，还可以再选「同时隐藏手机号、邮箱和路径」。带附件或截图时导出为 zip。导出前可以预览，文件存到你选的位置。
+- In a chat, tap "⋯" at the top right, or long-press a conversation in the side panel, and choose "Export conversation". Tick the messages you want and choose Markdown, JSON, HTML or PDF (PDF opens Android's print screen; choose "Save as PDF" there).
+- Choose whether to include tool steps, attachments, screenshots, times and model names. Secrets are always hidden, and you can also turn on "Also hide phone numbers, emails and paths". With attachments or screenshots the export is a zip. You can preview before exporting and save the file wherever you choose.
 
-## 熟悉的 App 和网站，做得更快更稳
+## Faster and steadier on familiar apps and websites
 
-没有任何说明，Mika 也能看着屏幕把事办成。有些 App 和网站另外写了使用知识（入口在哪、常见做法、要注意什么），Mika 用到时自动查阅，少走弯路。比如进了聊天 App 直接知道怎么找联系人、翻聊天记录；打开招聘网站知道怎么筛岗位、打招呼。另有几类事情的通用做法。
+Even without any instructions, Mika can get things done by looking at the screen. For some apps and websites there is extra usage knowledge (where things are, common ways to do things, what to watch out for), which Mika looks up automatically when it needs it, so it takes fewer wrong turns. For example, in a chat app it already knows how to find a contact and scroll through chat history; on a job site it knows how to filter jobs and greet recruiters. There are also general how-to skills for a few kinds of tasks.
 
-已经写了使用知识的 App 和网站，清单见 [README](readme/README.zh-CN.md) 里「能做什么」下面的折叠段（没写到的照样能用）。知识持续增加，人人可以补充：它们是放在 [`core/src/main/resources/knowledge/`](../core/src/main/resources/knowledge/) 和 [`core/src/main/resources/skills/`](../core/src/main/resources/skills/) 下的纯文本文件，[欢迎补充](../.github/CONTRIBUTING.zh-CN.md)。
+The apps and websites that already have usage knowledge are listed in the collapsed section under "What it can do" in the [README](../README.md) (anything not listed still works). The knowledge keeps growing and anyone can add to it: it is plain text under [`core/src/main/resources/knowledge/`](../core/src/main/resources/knowledge/) and [`core/src/main/resources/skills/`](../core/src/main/resources/skills/). [Contributions welcome](../.github/CONTRIBUTING.md).
 
-## 技能
+## Skills
 
-- 技能是 Mika 办某类事的做法说明。在「设置 › 技能」里查看、启用或停用、编辑全文、分享（带附件的发 zip，只有文字的发全文）、恢复上一版和删除；有来源的技能可以检查更新。
-- Mika 会从办成的事里整理出新技能，直接放进「我的技能」先试用：用它办成过事就转为正式，不灵就自动停用；不想要就关掉开关或删掉。你在对话里让它写下的做法也会存成技能。
-- Mika 还会自己记下各个 App 的操作经验和办成过的操作路线，下次做得更快、更稳。这些由它自己记、自己用、对不上自己停用，不在设置里出现。
-- 「我的技能」最后两行：「教 Mika」打开和侧栏同一个教学页，你在手机上做一遍，Mika 看着学成技能；「导入技能」：粘贴 GitHub 链接（owner/repo 也行）、SKILL.md 或 zip 文件的链接、技能全文，或者选本地的文件、文件夹，加入后直接试用。
+- A skill is Mika's write-up of how to do a kind of job. Under Settings › Skills you can view, enable or pause, edit the full text, share (as text or zip), restore the previous version and delete; skills that came from a source can check for updates.
+- Mika turns jobs it finished into new skills that go straight into My skills on trial: one that gets a job done becomes regular, one that keeps failing is turned off; switch it off or delete it if you don't want it. A way of working you ask Mika to write down is saved as a skill too.
+- Mika also keeps its own notes on how each app works and the tap routes that got jobs done, so it gets faster and steadier next time. It records, uses and retires these itself; they don't appear in Settings.
+- The last two rows under My skills: "Teach Mika" opens the same teaching page as the sidebar — do it once on your phone and Mika learns it as a skill; "Import a skill": paste a GitHub link (owner/repo works too), a link to a SKILL.md or zip file, or the full text of a skill, or pick a local file or folder; it goes straight to trial.
 
-## 插件与环境变量
+## Plugins and environment variables
 
-- 在「设置 › 高级」的「扩展 › 插件」里点「安装插件」，选一个插件 zip 安装，可以给 Mika 增加它能读的技能。每个插件可以单独启用或停用，查看它带的技能和权限，卸载插件不影响对话和记忆。
-- 只带技能的插件只是文字，读不到你的数据。有的插件还带脚本工具，或者会改写系统提示词：这些脚本在手机上以 Mika 的身份运行（不进 Linux 沙箱），能读到对话、记忆和模型密钥，也能改动 Mika 的数据和设置。这类插件装好后会弹窗写明它能做什么并提醒这一点，只装你信得过的。
-- 「设置 › 高级 › 插件 › 环境变量」保存「名字 = 值」，比如插件需要的 API Key，插件脚本和提示词钩子运行时会收到这些变量。值在界面上默认隐藏。
+- Under Settings › Advanced › Extensions › Plugins, tap "Install plugin" and pick a plugin zip to add skills Mika can read. Each plugin can be enabled or disabled on its own, and you can see its skills and permissions; uninstalling a plugin leaves conversations and memory alone.
+- A plugin that only brings skills is just text and cannot read your data. Some plugins also bring script tools or rewrite the system prompt: those scripts run on the phone as Mika (not inside the Linux sandbox), so they can read your conversations, memory and model keys, and change Mika's data and settings. For those, a dialog after installing says what the plugin can do and points this out, so only install ones you trust.
+- Settings › Advanced › Plugins › Environment variables stores name = value pairs, such as an API key a plugin needs; plugin scripts and prompt hooks receive them when they run. Values are hidden on screen by default.
 
-## 成批的事
+## Batch jobs
 
-- 成批做事（比如逐个打招呼、投递）直接开始，不用先跟你确认名单；每两次之间隔开一段随机时间，做到网站自己说「到上限了」就停下告诉你。
+- Batch work (e.g. greeting or applying one by one) starts right away without asking you to confirm the list first. It waits a random interval between items, and stops and tells you when the site itself says you have hit a limit.
 
-## 过程可查
+## Everything is traceable
 
-- 回答下面列出来源（读过的页面、截图）；每次任务都有可回看的过程记录。
-- 每次任务一行小结：总用时、和模型来回几次、用了多少 Token、多久看到第一次反馈；设置里的「Token 用量」按天、按服务商、按模型统计。
+- Answers list their sources (pages read, screenshots), and every task has a step-by-step record you can review.
+- Each task ends with a one-line summary: total time, model round trips, tokens used, and time to first feedback. "Token usage" (Token 用量) in Settings breaks usage down by day, provider and model.
 
-## Linux 沙箱
+## Linux sandbox
 
-- 每个对话一个工作区，可以跑 Python、Node 和 shell 命令，处理你发来的文件，把结果放进对话里(内容多的写成文档,对话里只说结论和要点),你要时再存到手机的「下载/Mika」。
-- 在其他 App 里分享单个或多个文件时，选择 Mika 就能把 PDF、文档、音频或图片等附件放进对话草稿。你可以补充说明后发送。一次最多 9 个文件，每个文件最大 200 MiB。
-- 长按对话选「终端」，或在设置 › 高级 › 运行环境里点工作区那一行、选「打开终端」，就能在这个对话的工作区里自己运行命令。它和 Mika 跑脚本用的是同一个工作区、同一套联网设置；Mika 看不到终端里的内容，终端里的命令也不进对话和运行记录。
-- 「侧栏 › 文件」集中查看各会话消息里的附件和导出文件，可按名称、会话、来源和类型筛选，打开、分享或加入会话草稿。类型按文件扩展名分为图片、PDF、音频、视频和其他文件。多选后可以一次把多个文件加入同一个会话的待发栏，也可以一次分享给其他 App。打开时默认筛选当前对话。文件库不备份文件，原文件被删除或失去访问权限时会显示不可用。
-- 默认联网，不需要时在「设置 › 高级 › 运行环境」关闭「允许脚本联网」。只支持 arm64 设备；其他设备照常安装，沙箱显示「此设备不支持」，对话里不能附图片和文件，输入框旁的「＋」照常有，换模型、教 Mika、技能、常用任务、剪贴板都能用。
-- 联网时这些命令也走「设置 › 高级 › 网络代理」（和 Mika 自己调模型、下更新、内置浏览器用的是同一个，见[模型与登录](models.md#网络代理)）。
-- 同一页能看到沙箱占了多少空间，按对话清理工作区里的文件；有任务在跑的对话不清。
+- Each conversation gets a workspace that can run Python, Node and shell commands, process files you send, and hand results to you in the conversation (long material as a document, with the key points in the reply); save one to your phone's Download/Mika folder when you want it there.
+- To share PDFs, documents, audio clips, images or other files, select Mika in the Android share sheet. The files appear in a chat draft where you can add a message before sending. You can share up to 9 files at a time, up to 200 MiB each.
+- Sidebar › Files collects attachments and exported files from all conversations. Filter by name, conversation, source and file type, then open, share or add a file to a conversation's draft. File types are determined by extension: images, PDFs, audio, video and other files. Select several files to add them to one conversation's draft at once, or share them to another app together. It opens filtered to the current conversation. The file library does not back up files; when the original is deleted or access is lost, it shows as unavailable.
+- Long-press a conversation and choose "Terminal", or open Settings › Advanced › "Runtime" tap a workspace row and choose "Open terminal", to run commands yourself in that conversation's workspace. It uses the same workspace and network setting as Mika's scripts; Mika cannot see what is in the terminal, and terminal commands do not go into the conversation or run records.
+- Online by default; turn off "Allow scripts to go online" (允许脚本联网) under Settings › Advanced › "Runtime" (运行环境) if you don't need it. arm64 devices only; on other devices the app installs normally and the sandbox shows "not supported on this device"; photos and files can't be attached in chat, but the "＋" beside the composer is still there for model, Teach Mika, skills, saved tasks and clipboard.
+- When it is online these commands also use **Settings › Advanced › Network proxy** (the same proxy Mika uses for model calls, updates and the in-app browser; see [Models and sign-in](models.md#network-proxy)).
+- The same page shows how much space the sandbox uses and lets you clear a conversation's workspace files; conversations with a running task are skipped.
 
-## 电脑上的 AI 工具也能用（CLI / MCP）
+## AI tools on your computer can use it (CLI / MCP)
 
-电脑上的 AI 工具可以通过 **CLI + Skill 或 MCP** 把任务交给 Mika、查进度并拿回结果，通常选一种即可，无需两套都配置；需要同时接入不同客户端时，也可以并用。手机 APK 是两者的共同前提，两种入口共用手机任务服务。怎么选、怎么连见[从电脑使用 Mika](computer.md)。
+Computer AI tools can use **CLI + Skill or MCP** to hand Mika tasks, check progress and get results. Normally choose one; you don't need both, though you can use both to connect different clients. Both require the phone APK and use the same phone task service. For how to choose and connect, see [Use Mika from a computer](computer.md).
 
-- **CLI + Skill**：适合支持 Skill、能执行命令的电脑 Agent。Skill 自带 CLI 脚本，无需另装全局 CLI 或配置 MCP；只在终端或脚本里使用时，单独装 CLI 即可。安装、升级和卸载见[电脑端 CLI / Skill 指南](computer-install.md)。
-- **MCP**：有 USB 快速连接（经 ADB 转发并使用令牌验证），需要在手机上另行开启的 Wi-Fi／私有网络连接，以及经 Tailscale（不用服务器）或自托管网关从外网连接，见[电脑连接说明](mcp.md)。付款这类确认仍只能在手机上处理。
+- **CLI + Skill** suits computer agents that support Skills and can run commands. The Skill includes its own CLI script, so you do not need a separate global CLI installation or MCP configuration. For terminal or script use alone, install just the CLI. See the [computer CLI / Skill guide](computer-install.md) for installation, updates and removal.
+- **MCP** offers a quick USB connection (ADB forwarding with token authentication) direct Wi-Fi / private-network access, which must be enabled separately on the phone, and access from outside through Tailscale (no server needed) or a self-hosted gateway; see the [computer access guide](mcp.md). Confirmations such as payments still have to be handled on the phone.
 
-### 让电脑上的 AI 助手帮你安装
+### Let an AI agent on your computer install Mika
 
-手机用数据线连上电脑，在手机上打开 USB 调试（开发者选项里别的开关不要动，除非 AI 助手请你打开；有的会清除手机数据），然后把下面这句话发给电脑上能执行命令的 AI 助手：
+Connect the phone to your computer with a USB cable, turn on USB debugging on the phone (don't change other switches in Developer options unless the agent asks you to: some can erase the phone), and send this sentence to an AI agent on the computer that can run commands:
 
 ```
-请按 https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.md 的步骤，帮我把 Mika 安装到通过 USB 连着的安卓手机上。
+Follow https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.md to install Mika on the Android phone connected over USB.
 ```
 
-它会检查手机、下载安装、打开需要的权限，需要你在手机上点的时候会停下来告诉你。API Key 由你自己在 Mika 里填，不经过它。如果你也要求电脑访问，AI 助手会按你选择的接入方式继续配置。步骤见[用电脑上的 AI 助手安装](install-with-agent.md)。
+It checks the phone, downloads and installs Mika, turns on the permissions it needs, and stops to tell you whenever something needs a tap on the phone. You enter your API key in Mika yourself; it never goes through the agent. If you also ask for computer access, the agent configures the access method you choose. The steps are in [Installing Mika with an AI agent](install-with-agent.md).
 
-## 系统要求
+## Requirements
 
-| 项目 | 要求 |
+| Item | Requirement |
 |---|---|
-| 安装、聊天、网页与沙箱任务 | 安卓 10 及以上（沙箱仅支持 arm64） |
-| 操作手机 App | 安卓 12 及以上；安卓 12、13 上后台操作可能影响主屏焦点 |
-| 推荐 | 安卓 14 及以上：后台屏有自己的焦点，不影响你在主屏打字；不同对话的任务同时进行也需要它 |
-| Linux 沙箱 | 仅 arm64 设备；其他设备照常安装，沙箱显示「此设备不支持」 |
-| 模型 | 支持工具调用的模型，可通过服务商 API、本地服务或账号登录配置，见[模型与登录](models.md) |
+| Install, chat, web and sandbox tasks | Android 10 or later (sandbox requires arm64) |
+| Phone app control | Android 12 or later; background work may affect main-screen focus on Android 12–13 |
+| Recommended | Android 14 or later: the background screen has its own focus, so it does not interfere with your typing on the main screen; running tasks from different conversations at the same time also needs it |
+| Linux sandbox | arm64 devices only; on other devices the app installs normally and the sandbox shows "not supported on this device" |
+| Model | A model that supports tool calling, configured through a provider API, a local service or account sign-in; see [Models and sign-in](models.md) |
 
-操作手机 App 要先在「设置手机操作」向导里配对一次无线调试（也可以用电脑经 USB 启动手机助手），每一步见[手机操作设置指南](setup-guide.md)。无障碍不用手动去开：配对成功后 Mika 会自己把它打开；从 GitHub 下载安装的 App，手动打开无障碍时常被系统拦下（提示「受限制的设置」），让 Mika 自己开能省掉这个麻烦。
+Phone app control needs wireless debugging paired once in the "Set up phone control" (设置手机操作) wizard (or the phone helper started from a computer over USB); every step is in the [phone control setup guide](setup-guide.md). You don't need to turn on accessibility by hand: once pairing succeeds, Mika turns it on by itself. For apps installed from GitHub rather than an app store, Android often blocks turning accessibility on manually ("Restricted setting"), and letting Mika do it avoids that.
 
-## 试一试
+## Try it
 
-空对话页正中是一句问候，下面三条示例：先是给 Mika 点 star、关注作者这几条推广，点过的以后让给挑过的案例（只出手机上装了的 App，场景错开）。点一条，这句话会填进输入框，改了再发。点输入框开始打字时示例收起，只留问候；一收键盘就回来。也可以这样说：
+An empty conversation shows a greeting in the middle of the screen and three examples under it: first a few about Mika itself (star it on GitHub, follow the author); once you have tapped one, its place goes to a hand-picked example for an app you have installed, each from a different kind of task. Tap one to put that sentence in the input, edit it and send. When you start typing the examples step aside and only the greeting stays; they come back as soon as the keyboard closes. Or try something like:
 
-- 「帮我总结一下微信群今天都聊了些啥」
-- 「打开小红书，帮我总结一下某个博主最近发的内容」
-- 「帮我订明天早上 9:40、9:50、10:00 的闹钟」
-- 「每天早上 8 点看看天气，下雨才告诉我」
+- "Summarize what my WeChat group talked about today"
+- "Open Xiaohongshu and summarize what this creator posted recently"
+- "Set alarms for 9:40, 9:50 and 10:00 tomorrow morning"
+- "Check the weather at 8 every morning and tell me only if it will rain"
 
-## 常见问题
+## FAQ
 
-常见问题单独放在了[常见问题](faq.md)里。手机操作方面的问题，见[手机操作设置指南的「遇到问题」](setup-guide.md#遇到问题)。
+The FAQ now has its own page: [FAQ](faq.md). For phone control, see [Troubleshooting](setup-guide.md#troubleshooting) in the setup guide.

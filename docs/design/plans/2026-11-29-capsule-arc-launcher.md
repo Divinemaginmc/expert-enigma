@@ -316,7 +316,7 @@ git commit -m "feat(capsule): 扇形入口没法换 → 设置里加「点开胶
 ### Task 7: 文档与整体验证
 
 **Files:**
-- Modify: `docs/features.md`、`docs/features.en.md`（胶囊那段改成扇形入口）、`docs/dev/capsule-controls.md`（双击那句删掉，加扇形和入口设置）
+- Modify: `docs/features.md`、`docs/features.md`（胶囊那段改成扇形入口）、`docs/dev/capsule-controls.md`（双击那句删掉，加扇形和入口设置）
 
 - [ ] **Step 1: 更新三份文档**
 
@@ -341,6 +341,6 @@ Expected: 全部 PASS / BUILD SUCCESSFUL。
 - [ ] **Step 4: 提交**
 
 ```bash
-git add docs/features.md docs/features.en.md docs/dev/capsule-controls.md
+git add docs/features.md docs/features.md docs/dev/capsule-controls.md
 git commit -m "docs(capsule): 文档还写着双击和展开卡片 → 改成扇形入口和入口设置"
 ```

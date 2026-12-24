@@ -15,14 +15,14 @@ func TestOAuthPathsAreForwardedToV3Phone(t *testing.T) {
 	go func() {
 		defer close(done)
 		in := readFrame(t, c)
-		if in.Path != "/oauth/authorize" || in.Method != "POST" || in.Headers["accept-language"] != "zh-CN" || in.Headers["origin"] == "" {
+		if in.Path != "/oauth/authorize" || in.Method != "POST" || in.Headers["accept-language"] != "fr-FR" || in.Headers["origin"] == "" {
 			t.Errorf("unexpected request %+v", in)
 		}
 		sendFrame(t, c, frame{Type: "response", ID: in.ID, Status: 302, Headers: map[string]string{"location": "https://claude.ai/api/mcp/auth_callback?code=x"}})
 	}()
 	req, _ := http.NewRequest("POST", f.server.URL+"/oauth/authorize", strings.NewReader("action=allow&code=123456"))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("Accept-Language", "zh-CN")
+	req.Header.Set("Accept-Language", "fr-FR")
 	req.Header.Set("Origin", f.server.URL)
 	r, err := f.client.Do(req)
 	if err != nil {

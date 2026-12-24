@@ -1,74 +1,72 @@
-# 电脑连接（MCP）：让电脑上和网页版的 AI 跟 Mika 说话
+# Computer access (MCP): let AIs on your computer and the web talk to Mika
 
-简体中文 | [English](mcp.en.md)
+> Using Mika from a computer? Start with [Use Mika from a computer](computer.md): how to choose between CLI + Skill and MCP, and how to connect. For terminal or Skill-based use, see [CLI and Skill](cli.md).
 
-> 从电脑使用 Mika，先看[从电脑使用 Mika](computer.md)：怎么在 CLI + Skill 和 MCP 之间选、怎么连。想在终端或通过 Skill 使用，见 [CLI 与 Skill](cli.md)。
+With "Computer access" on, Mika is an MCP server: an AI on your computer or on the web (an MCP client) can talk to Mika the way you do, passing on your own words. Mika does the work on the phone its own way (operating apps, using the built-in browser, working with files), and the AI sees the progress and the results and tells you as they are. Mika on the phone decides how.
 
-打开「电脑连接」后，Mika 就是一个 MCP 服务器：电脑上或网页版的 AI（MCP 客户端）可以像你一样跟 Mika 说话，把你的原话交给它；Mika 在手机上用自己的方式去做（操作 App、用内置浏览器、处理文件），做的过程和结果它都看得到，原样告诉你。怎么做由手机上的 Mika 决定。
+All of this lives on the "Use from other AIs" page on the phone: the top row of the sidebar, also in Settings.
 
-这些都在手机上「让 AI 用 Mika」那一页：侧栏最上面一行，设置里也有同一行。
+There are two ways to connect. Each has its own switch and token, and both can be on at once:
 
-有两种连法，各有各的开关和令牌，可以都开：
+- **Over USB (recommended)**: with the phone on a cable and USB debugging on, one command on the computer turns it on, without touching the phone. It listens on the phone itself only, so it can't be reached over Wi-Fi.
+- **Over Wi-Fi or a private network**: turned on in the phone's settings, off by default. When the computer and the phone are on the same Wi-Fi, or in the same private VPN network (a virtual LAN made by a mesh networking tool), they can connect without any port forwarding on your router. This is also how you use Mika remotely.
 
-- **经 USB（推荐）**：手机用数据线连着电脑、开着 USB 调试，电脑上一条命令就能打开，不用碰手机。只在手机本机上监听，Wi-Fi 上连不到。
-- **经 Wi-Fi 或私有网络**：在手机的设置里打开，默认关着。电脑和手机在同一个 Wi-Fi，或在同一个私有 VPN 网络（组网工具建的虚拟局域网）里就能连上，不用路由器端口转发；这也是远程使用 Mika 的办法。
+## Connecting over USB (recommended)
 
-## 经 USB 连接（推荐）
+You need adb on the computer, the phone listed in `adb devices`, and Mika opened at least once (that's when it writes the script onto the phone).
 
-前提：电脑上有 adb，`adb devices` 里有这台手机；Mika 至少打开过一次（它要把脚本写到手机上）。
-
-1. 在电脑上运行：
+1. On the computer, run:
 
    ```
    adb shell sh /sdcard/Android/data/com.wangzan101.mika/files/connect-computer.sh
    ```
 
-   它先启动 Mika 的手机助手（和「用电脑启动」一样，已经在运行就跳过），再打开 USB 方式，最后打印连接信息，形如：
+   It first starts Mika's phone helper (the same as "Start from a computer"; skipped if it's already running), then turns USB mode on, and finally prints the connection info, like this:
 
    ```json
    {
        "transport": "streamable-http",
        "url": "http://127.0.0.1:8765/mcp",
        "headers": {
-           "Authorization": "Bearer <令牌>"
+           "Authorization": "Bearer <token>"
        },
-       "token": "<令牌>",
+       "token": "<token>",
        "port": 8765,
        "forward": "adb forward tcp:8765 tcp:8765",
        "boot": "17"
    }
    ```
 
-2. 把电脑上的 8765 端口转到手机上：
+2. Forward port 8765 on the computer to the phone:
 
    ```
    adb forward tcp:8765 tcp:8765
    ```
 
-3. 在 MCP 客户端里添加一个 Streamable HTTP（也叫「HTTP」）类型的服务器：地址 `http://127.0.0.1:8765/mcp`，请求头 `Authorization: Bearer <令牌>`。配置文件的写法见下面「经 Wi-Fi 或私有网络连接」里的例子，把地址换成 `http://127.0.0.1:8765/mcp` 即可。
+3. In your MCP client, add a server of type Streamable HTTP (also called "HTTP"): URL `http://127.0.0.1:8765/mcp`, header `Authorization: Bearer <token>`. See the config example under "Connecting over Wi-Fi or a private network" below; just use `http://127.0.0.1:8765/mcp` as the URL.
 
-之后想再看连接信息：
+To see the connection info again later:
 
 ```
 adb shell cat /sdcard/Android/data/com.wangzan101.mika/files/mcp-usb.json
 ```
 
-打开以后：
+Once it's on:
 
-- 通知栏里常驻一条「Mika 正在运行」；Mika 退到后台也一直开着。远程连接没开时，手机上 设置 › 让 AI 用 Mika 顶部的卡片写着「只在身边能连」。
-- **拔插数据线**（或电脑上的 adb 重启过）之后，要再运行一次 `adb forward tcp:8765 tcp:8765`。令牌不变。
-- 已经开着时再运行第 1 步的命令，令牌不变，已经配好的客户端照常能用。
-- **重启手机后自动关掉**，要再运行一次第 1 步的命令；这时令牌会换新的，客户端配置里的令牌也要换上。
+- A "Mika is running" notification stays in the shade, and it stays on while Mika is in the background. While remote connection is off, the card at the top of Settings › Use from other AIs on the phone says "Only reachable nearby".
+- **After you unplug and replug the cable** (or adb on the computer restarts), run `adb forward tcp:8765 tcp:8765` again. The token stays the same.
+- Running the command in step 1 again while it's on keeps the token, so clients you already set up keep working.
+- **It turns off when the phone restarts.** Run the command in step 1 again; the token is new then, so update it in your client config.
 
-关掉（任一种都行，关掉后旧令牌立即作废，连接信息文件也删掉；下次打开换一个新令牌）：
+To turn it off (any of these; the old token stops working at once and the connection info file is deleted; the next time you turn it on you get a new token):
 
 ```
 adb shell sh /sdcard/Android/data/com.wangzan101.mika/files/connect-computer.sh off
 ```
 
-或者在手机 设置 › 让 AI 用 Mika › 其他连接方式 里关掉「经 USB 连接」，或者点通知上的「关闭」（Wi-Fi 那种开着的话也一起关）。
+Or switch off "Connect through USB" in Settings › Use from other AIs › Other ways to connect on the phone, or tap "Turn off" on the notification (which also turns off the Wi-Fi mode if it's on).
 
-脚本做的事也可以直接用命令做（打开后等一两秒连接信息文件才写好）：
+What the script does can also be done with plain commands (after turning it on, the connection info file takes a second or two to appear):
 
 ```
 adb shell am start-foreground-service -n com.wangzan101.mika/.mcp.McpService -a com.wangzan101.mika.mcp.USB_ON
@@ -76,30 +74,30 @@ adb shell cat /sdcard/Android/data/com.wangzan101.mika/files/mcp-usb.json
 adb shell am start-foreground-service -n com.wangzan101.mika/.mcp.McpService -a com.wangzan101.mika.mcp.USB_OFF
 ```
 
-## 经 Wi-Fi 或私有网络连接
+## Connecting over Wi-Fi or a private network
 
-### 打开
+### Turning it on
 
-1. 打开 Mika 的 设置 › 让 AI 用 Mika › 其他连接方式，在「电脑在身边」里打开「经 Wi-Fi 连接」。网络访问默认关闭。
-2. 打开后通知栏里会常驻一条「Mika 正在运行」，表示 Mika 在后台监听；要关就回到上一步的开关关掉。
-3. 打开后，「经 Wi-Fi 连接」下面列出手机的地址（如 `http://192.168.1.5:8765`），点电脑能访问的那一个复制；再回到 让 AI 用 Mika 页，在「接一个新的 AI」的「填地址和令牌」里复制「请求头的值」（或者直接复制整段「MCP 配置」）。在 MCP 客户端里添加：地址后面加 `/mcp`，请求头 `Authorization: Bearer <令牌>`，例如
+1. In Mika, open Settings › Use from other AIs › Other ways to connect and turn on "Connect through Wi-Fi" under "Computer nearby". Network access is off by default.
+2. While it is on, a "Mika is running" notification stays in the shade to show Mika is listening in the background; to switch it off, turn off the switch from the previous step.
+3. Once it is on, the phone's addresses (such as `http://192.168.1.5:8765`) are listed under "Connect through Wi-Fi"; tap the one the computer can reach to copy it, then go back to the Use from other AIs page and copy "Header value" under "Enter the address and token" in "Connect a new AI" (or copy the whole "MCP config"). In your MCP client, add the address with `/mcp` appended and the header `Authorization: Bearer <token>`, for example
 
    ```json
-   {"mcpServers": {"mika": {"url": "http://192.168.1.5:8765/mcp", "headers": {"Authorization": "Bearer <令牌>"}}}}
+   {"mcpServers": {"mika": {"url": "http://192.168.1.5:8765/mcp", "headers": {"Authorization": "Bearer <token>"}}}}
    ```
-4. 在客户端里连接或刷新工具，能列出 Mika 的工具就是连上了。
+4. Connect or refresh tools in the client; once it lists Mika's tools, it is connected.
 
-连别的 AI 都在 让 AI 用 Mika 页的「接一个新的 AI」里，页顶一段话列出能接的 AI，下面三种接法选一种（块与块之间写「或」，不是三步），按那个 AI 要你填什么来选，每样右边一个「复制」：**填地址和令牌**——AI 的 MCP 设置能填网址和请求头、或能粘一段 JSON 的（WorkBuddy、豆包工作、Cursor，Claude Code、Codex 的配置文件），分别复制服务器网址、请求头名称 `Authorization` 和请求头的值 `Bearer <令牌>`，传输类型选 HTTP，要粘整段的就复制分隔线下面的「MCP 配置（JSON）」；**只填网址，授权页输授权码**——只有一个网址框、填不了请求头的网页版 AI（claude.ai、Claude Desktop、Today），复制网址，在授权页里输入授权码，见下面「网页版 AI」；**发一段话，让它自己连**——会自己动手配置的 Agent（Manus、Claude Code、Codex），复制连接说明发给它，它自己选 Skill、CLI 还是 MCP 并连上。说明里带着访问令牌（远程就绪时还写明就连这台手机的公网地址、不走数据线），不用再单独给令牌，只发给你自己的 AI。授权码那种要先打开远程连接（没开时那一块只有「去打开」）；填地址和令牌开了远程连接或「经 Wi-Fi 连接」就能用。每次复制连接说明、请求头的值、MCP 配置或命令行的访问令牌，带出去的都是一个新令牌，一个 AI 一个；复制了没人用的令牌 7 天后失效。远程就绪后 让 AI 用 Mika 页顶上只剩「远程连接 · 已就绪」一行，下面是「接一个新的 AI」「和 Mika 的对话」，再下面「已接入的 AI」把所有连进来的 AI 列在一起（授权码接入的、凭令牌接入的、经数据线的），名字后面的小标签写经远程、Wi-Fi 还是 USB，下面写最近什么时候用过。点一个进去看它怎么接的、它交来的对话，最下面「移除」：它的令牌或授权当场作废，交来的对话留着。经数据线的拔线就断，不在这里移除。以前版本大家共用的那个访问令牌照样能用，用它连进来的也列出来，移除其中一个会换掉这个共用令牌，用它的一起断开（页上会先说清）。「其他连接方式」里是经 USB、经 Wi-Fi 的开关，还有「自建网关」和「命令行和 Skill」；「命令行和 Skill」页有访问令牌和「安装和命令文档」（打开[命令行说明](cli.md)）。使用 CLI 时网络方式用 HTTP 根地址和令牌文件（`mika connect --url http://地址:8765 --token-file …`），不需要 MCP 配置。常驻通知不想看到时，长按它在系统里关掉这一类通知，电脑连接照常可用。
+Every way of connecting another AI is under "Connect a new AI" on the Use from other AIs page; a paragraph at the top lists the AIs that can connect, and below it are three ways to pick one from (the cards are separated by "or"; they are not steps), chosen by what that AI asks you to fill in, each item with **Copy** on the right. **Enter the address and token**: for AIs whose MCP settings take a URL and a header or a pasted JSON (WorkBuddy, Doubao, Cursor, the config files of Claude Code and Codex); copy the server URL, the header name `Authorization` and the header value `Bearer <token>`, choose HTTP as the transport, or copy the whole "MCP config (JSON)" below the divider. **Just the URL, then a code on its sign-in page**: for web AIs that only have a URL box and cannot set headers (claude.ai, Claude Desktop, Today); copy the URL and enter the code on its authorization page, see Web AIs below. **Send it a message to connect itself**: for agents that set things up themselves (Manus, Claude Code, Codex); copy the setup instructions and send them, and the AI picks the Skill, CLI or MCP itself and connects. The instructions carry the access token (and, once remote connection is ready, this phone's public address with a note not to use a USB cable), so there is no separate token to hand over; send them only to your own AI. The code way needs remote connection turned on (until then that card only offers to turn it on); the address-and-token way works once remote connection or "Connect through Wi-Fi" is on. Each time you copy the setup message, the header value, the MCP config or the command-line access token, it carries a new token, one per AI; a copied token nobody uses stops working after 7 days. Once remote connection is ready, the top of the Use from other AIs page is a single "Remote connection · Ready" row, followed by "Connect a new AI" and "Conversations with Mika", then "Connected AIs" lists every AI that has connected (signed in with a code, connected with a token, or over a USB cable), with a small tag after the name for remote, Wi-Fi or USB and when it was last used underneath. Tap one to see how it connected and its conversations, with "Remove" at the bottom: its token or sign-in stops working at once, and its conversations stay. AIs on a USB cable disconnect when unplugged and are not removed here. The access token that earlier versions shared still works; AIs that use it are listed too, and removing one of them replaces that shared token, disconnecting the others that use it (the page says so first). "Other ways to connect" holds the USB and Wi-Fi switches, "Self-hosted gateway" and "Command line and Skill"; the "Command line and Skill" page has the access token and "Install and command docs" (opens the [command-line guide](cli.md)). With the CLI, network mode uses the HTTP origin and a token file (`mika connect --url http://ADDRESS:8765 --token-file …`), without MCP configuration. To hide the persistent notification, long-press it and turn that kind of notification off in the system; computer access keeps working.
 
-令牌和服务商的 API Key 一样加密存在手机上。关掉开关，端口就关了（USB 那种还开着的话，只留本机上的监听）。默认端口 8765 被手机上其他服务占用时，页面上会写「没能开启：…」，点「换个端口」换一个（1024–65535），改完立即生效；电脑上的 `connect` 和 `adb forward` 都以手机上显示的端口为准。
+The token is stored encrypted on the phone, the same way as provider API keys. Turning the switch off closes the port (if USB mode is still on, only the listener on the phone itself stays). If the default port 8765 is taken by another service on the phone, the page says "Couldn’t start: …"; tap "Change port" to pick another (1024–65535); it applies immediately, and `connect` and `adb forward` on the computer follow the port shown on the phone.
 
-### 从电脑连接
+### Connecting from a computer
 
-- **同一个 Wi-Fi**：用列表里那个 Wi-Fi 地址（通常是 `192.168.*.*` 或 `10.*.*.*`）。
-- **私有 VPN 网络**：手机和电脑都加入同一个网络后，用列表里那个网络的地址（这类网络常用 `100.64.*.*` 到 `100.127.*.*` 一段）。
-- 手机走移动数据、或者对方是公网地址时，Mika 不接受连接。
+- **Same Wi-Fi**: use the Wi-Fi address from the list (usually `192.168.*.*` or `10.*.*.*`).
+- **Private VPN network**: once the phone and the computer are in the same network, use that network's address from the list (these networks often use the `100.64.*.*` to `100.127.*.*` range).
+- When the phone is on mobile data, or the other side has a public address, Mika refuses the connection.
 
-在 MCP 客户端里添加一个「HTTP」（也叫 Streamable HTTP）类型的服务器，填地址，并加上请求头 `Authorization: Bearer <令牌>`。不同客户端的配置文件写法略有不同，大多是这个样子：
+In your MCP client, add a server of type "HTTP" (also called Streamable HTTP), enter the address, and add the header `Authorization: Bearer <token>`. Each client words its config file a little differently; most look like this:
 
 ```json
 {
@@ -107,94 +105,94 @@ adb shell am start-foreground-service -n com.wangzan101.mika/.mcp.McpService -a 
     "mika": {
       "type": "http",
       "url": "http://192.168.1.23:8765/mcp",
-      "headers": { "Authorization": "Bearer <令牌>" }
+      "headers": { "Authorization": "Bearer <token>" }
     }
   }
 }
 ```
 
-也可以先用命令行试一下（把地址和令牌换成自己的）：
+You can also try it from a terminal first (use your own address and token):
 
 ```sh
 curl -s http://192.168.1.23:8765/mcp \
-  -H "Authorization: Bearer <令牌>" \
+  -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}'
 ```
 
-## 远程连接
+## Remote access
 
-远程连接在 设置 › 让 AI 用 Mika 顶部的卡片上打开，卡片写着它现在的状态。默认 **用 Tailscale**（不用服务器）；要换成 **自建网关**，在「其他连接方式 › 自建网关」点「用自己的服务器（自建网关）」（Tailscale 开着时要先退出 Tailscale 才能点），网关配对前点「改用 Tailscale」换回来。两种都由手机鉴权：每个请求要访问令牌或网页版 AI 的授权，和 Wi-Fi 连接共用一个访问令牌。
+Remote connection is turned on from the card at the top of Settings › Use from other AIs, which shows its current state. It uses **Tailscale** (no server) by default; to switch to a **self-hosted gateway**, open "Other ways to connect › Self-hosted gateway" and tap **Use your own server (self-hosted gateway)** (while Tailscale is on, sign out of Tailscale first), and **Use Tailscale instead** switches back before the gateway is paired. Either way the phone authenticates every request: it needs the access token (shared with Wi-Fi access) or a web AI authorization.
 
-### 用 Tailscale（不用服务器）
+### Use Tailscale (no server)
 
-Mika 在手机里跑一个 Tailscale 节点，用你自己的免费 Tailscale 账号拿到一个公网 https 地址（`https://mika.<你的网络名>.ts.net`），claude.ai、ChatGPT 和任何地方的电脑都能连。不会自动开启，点了才开始：
+Mika runs a Tailscale node on the phone and, with your own free Tailscale account, gets a public HTTPS address (`https://mika.<your-tailnet>.ts.net`) that claude.ai, ChatGPT and computers anywhere can reach. Nothing starts on its own; nothing runs until you tap:
 
-1. 在顶部卡片点「登录 Tailscale」，再点「去登录」，在浏览器里登录或注册 Tailscale（可用 GitHub、Google、Microsoft 账号）。
-2. 卡片写着「还差一步」时点「去开启」，在打开的网页上点「Enable Funnel」（同时打开 HTTPS 证书和公网权限，只做一次）。
-3. 卡片变成「已就绪 · 在哪都能连」，下面是 MCP 地址（`https://….ts.net/mcp`），点「复制」。接 AI 都在「接一个新的 AI」里：能填请求头或配置的用「填地址和令牌」；claude.ai、Claude Desktop、Today 用「只填网址，授权页输授权码」，见下面「网页版 AI」；Manus、Claude Code、Codex 也可以用「发一段话，让它自己连」，远程就绪时说明里已带上手机的公网地址。
+1. On the top card, tap **Sign in to Tailscale**, then **Sign in**, and sign in or sign up to Tailscale in the browser (GitHub, Google and Microsoft accounts work).
+2. When the card says **One step left**, tap **Turn on** and choose **Enable Funnel** on the page that opens (it turns on HTTPS certificates and the Funnel permission together; once only).
+3. The card changes to **Ready · reachable from anywhere** with the MCP address (`https://….ts.net/mcp`) below; tap **Copy**. Connect AIs under "Connect a new AI": AIs that take a header or config use "Enter the address and token"; claude.ai, Claude Desktop and Today use "Just the URL, then a code on its sign-in page", see Web AIs below; Manus, Claude Code and Codex can also use "Send it a message to connect itself", whose text includes the phone's public address once remote connection is ready.
 
-加密在手机上才解开，Tailscale 的中转服务器看不到内容；第一次就绪前手机要申请证书，大约半分钟。这个地址是公开的（证书记录可查），会有扫描请求，没有令牌或授权一律拒绝。点就绪的卡片进「远程连接」页，那里的「退出 Tailscale」让这台手机离开你的 Tailscale 网络、关掉远程连接，并撤销网页版 AI 的授权。只有 arm64 手机带这个功能，别的手机只有自建网关。
+Traffic is decrypted only on the phone; Tailscale's relays cannot read it. Before the first ready state the phone obtains a certificate, which takes about half a minute. The address is public (certificate logs list it) and gets scanned; requests without a token or authorization are refused. Tap the ready card to open the **Remote connection** page; **Sign out of Tailscale** there removes the phone from your tailnet, turns remote connection off and revokes web AI authorizations. Only arm64 phones include this; other phones offer the self-hosted gateway only.
 
-### 自建网关
+### Self-hosted gateway
 
-公网远程连接也可使用自托管网关：在「其他连接方式 › 自建网关」换成自建网关、配对后打开「允许远程访问」，用「复制 MCP 地址」「复制 MCP 配置」把 HTTPS 配置给支持 Authorization 请求头的客户端。手机主动连接，不需要同一 Wi-Fi 或 VPN。CLI / Skill 用 `mika connect --url <网关地址> --token-file <令牌文件>` 连，共用手机的局域网访问令牌，由手机鉴权；网关不管理访问令牌。首版为单用户、单设备，部署见[自托管远程 CLI / MCP](dev/remote-mcp.md)。网关终止 HTTPS，可读取转发内容，请使用可信网关。
+For public remote access you can also deploy the optional self-hosted gateway. In "Other ways to connect › Self-hosted gateway", switch to the self-hosted gateway, pair, turn on **Allow remote access**, then use **Copy MCP address** / **Copy MCP config** for a client supporting Authorization headers. The CLI / Skill connects with `mika connect --url <gateway address> --token-file <token file>`, using the same gateway and phone LAN access token. The phone authenticates requests; the gateway manages pairing and forwards requests, without access-token management. No shared Wi-Fi or VPN is required. The first version is single-owner, single-device. See the [deployment guide](../companions/relay/README.md). HTTPS ends at the gateway, which can read forwarded contents; use one you trust.
 
-### 网页版 AI（claude.ai、Claude Desktop、Today 等）
+### Web AIs (claude.ai, Claude Desktop, Today and others)
 
-这类 AI 跑在别人的服务器上，配置里填不了请求头，只认授权登录（OAuth）。远程访问就绪后（Tailscale 出现了地址，或网关配好、打开了「允许远程访问」）：
+These AIs run on someone else's servers, cannot take a custom header and only support sign-in authorization (OAuth). Once remote access is ready (Tailscale shows an address, or the gateway is paired and **Allow remote access** is on):
 
-1. 在手机 设置 › 让 AI 用 Mika › 接一个新的 AI 的「只填网址，授权页输授权码」里复制网址（`https://….ts.net/mcp` 或 `https://你的域名/mcp`），下面是授权码。
-2. 在 AI 的「添加连接器」（名字因产品而异）里粘贴这个地址，点连接。
-3. 弹出的授权页由手机上的 Mika 提供（经 Tailscale 或网关转发）。核对授权完要跳回的网站，输入手机上显示的 6 位授权码，点「允许」。
+1. On the phone, open **Settings › Use from other AIs › Connect a new AI** and copy the URL (`https://….ts.net/mcp` or `https://your-domain/mcp`) under "Just the URL, then a code on its sign-in page"; the authorization code is below it.
+2. Paste it into the AI's "add connector" screen (the name varies by product) and connect.
+3. The authorization page comes from Mika on the phone, forwarded by Tailscale or the gateway. Check the site you will return to, enter the 6-digit code shown on the phone and choose **Allow**.
 
-授权码用一次就换，也可以点「换一个」；全局连错 5 次先锁一分钟。授权过的 AI 和别的 AI 一起列在「已接入的 AI」里，点进去可以单个「移除」，取消配对网关、退出 Tailscale 时也一并撤销。拿到的令牌和访问令牌权限一样（同样的对话、同样看手机上的「亮屏和解锁」开关），只是一小时一换、可以单独收回。要求手机和网关都是这个版本或更新；旧网关照常转发 MCP，只是网页版 AI 连不进来。
+The code changes after each use, or on **New code**; five wrong codes in a row lock authorization for a minute. Authorized AIs are listed with the others under **Connected AIs**; tap one to **Remove** it. Unpairing the gateway or signing out of Tailscale revokes them too. Their tokens carry the same access as an access token (the same conversations, and the same "Wake and unlock" switch on the phone), but rotate hourly and can be withdrawn one by one. Both the phone and the gateway must run this version or newer; an older gateway still forwards MCP, but web AIs cannot connect.
 
-## 工具
+## Tools
 
-连上之后，电脑或网页版 AI 只有三件工具。它们像你一样跟 Mika 说话：你的原话交给 Mika，由 Mika 自己决定是直接回答、开始在手机上做事，还是接着处理已经在办的事。别的 AI 和你在 Mika 里打字走的是同一条路，看到的也是同一段对话。
+Once connected, a computer or web AI has three tools. They talk to Mika the way you do: your own words go to Mika, and Mika decides whether to answer, start work on the phone, or follow up on work in progress. The other AI and you typing in Mika take the same path and see the same conversation.
 
-| 工具 | 参数 | 做什么 |
+| Tool | Arguments | What it does |
 | --- | --- | --- |
-| `mika_send` | `text`（必填，你的原话）、`conversation`、`new`、`attachments`（可选） | 把一句话交给 Mika，等 Mika 回完这一句再返回（通常几秒；回得久时先返回 `replying: true`）。返回这段对话里新的内容和游标 `cursor`。回答 Mika 的问题、补一句要求、让它停下，都是再发一句话。没带 `conversation` 时接着这个 AI 最近的那段对话；你说了要开新对话，它传 `new: true`。`attachments` 是 `mika_file` 传完的上传编号，带附件的一句和在 Mika 里一样直接开始做。 |
-| `mika_read` | `conversation`、`cursor`（可选） | 看 `cursor` 之后的新内容：Mika 说的话、在办的事走过的每一步、在等你回答的问题、结果和文件。Mika 说了话、要你回答或处理、做完了时马上返回；普通的进展不单独返回，随下一次一起给，一步不少。不带 `conversation` 时列出最近的对话，包括你在手机上开的。 |
-| `mika_file` | 传：先 `name`、`size`，再 `upload_id`、`offset`、`data`（Base64，每块最多 128 KiB），放弃用 `upload_id`、`discard: true`；取：`conversation`、`file_id`、`offset` | 把电脑上的文件传给 Mika（每次最多 9 件、合计 200 MiB），或取走对话里的文件。图片直接作为图片返回，AI 能看、能给你看；别的文件按 Base64 分块读。 |
+| `mika_send` | `text` (required, your words), `conversation`, `new`, `attachments` (optional) | Passes one message to Mika and returns once Mika has replied to it (usually seconds; when that takes a while, earlier with `replying: true`), with what is new in the conversation and a `cursor`. Answering Mika's question, adding a requirement or telling it to stop are all just another message. Without `conversation` it continues this AI's latest conversation; when you ask for a new one it passes `new: true`. `attachments` are upload ids from `mika_file`; a message with files goes straight to work, as in Mika. |
+| `mika_read` | `conversation`, `cursor` (optional) | What is new after `cursor`: Mika's replies, every step of work in progress, questions waiting on you, results and files. Returns at once when Mika speaks, needs you, or finishes; plain progress comes along with the next return, every step of it. Without `conversation` it lists recent conversations, including ones you started on the phone. |
+| `mika_file` | send: `name` and `size` first, then `upload_id`, `offset`, `data` (base64, at most 128 KiB a call); drop with `upload_id` and `discard: true`; fetch: `conversation`, `file_id`, `offset` | Sends files from the computer to Mika (up to 9 at a time, 200 MiB in all), or fetches a file from a conversation. Images come back as images the AI can look at and show you; other files are read in base64 chunks. |
 
-返回的文字就是这段对话此刻的样子，一行一项：谁说了什么（经别的 AI 说的标「via …」）、Mika 说了什么、派出的事、带的文件（每个带 `file_id`），最后是「In progress」下在办的事：状态、走过的每一步、在等什么（问题原文和选项）。长结果在 Mika 交给你的文档里，回话里是结论和要点。
+The text it returns is the conversation as it stands, one item per line: who said what (messages through another AI are marked "via …"), what Mika said, work it started, files (each with a `file_id`), and under "In progress" the work under way: its state, every step so far, and what it is waiting on (the question and its options, word for word). Long results are in a document Mika hands over; the reply gives the conclusion and key points.
 
-- **等多久**：由手机定，AI 不用填。一次调用手机最多等 20 秒；各家 AI 等一次调用的上限不同，手机记下每个 AI 实际在多久时放弃，之后只等到那之前的四分之三。`mika_send` 到时间还没回完时返回 `replying: true`，用 `mika_read` 接着拿，不丢不重；就算某次被 AI 那头掐断，Mika 照常做，下次看从游标接上。
-- **接哪段对话**：带了 `conversation` 就接那段；没带就接这个 AI 最近说过话的那段，不论隔了多久。那段在手机上删了时开一段新的，返回里的 `note` 会说明。
-- **在手机上接着说**：别的 AI 开的对话就是普通对话，手机上打开就能接着说，是同一段对话、同一件事；它下次 `mika_read` 看得到你在手机上说的。
-- **能做的事和手机上一样**：授权过的 AI 就是你本人，交给 Mika 的事和在手机上打字一样，包括建定时、读你授权的文件夹、生成图片和音视频、操作手机上的 App。付款、确认、交给你亲手做的一步仍只能在手机上做。
-- **通知**：AI 正用 `mika_read` 跟着时，做完了它会告诉你，手机上不另发通知；它没在跟时照常通知。要你在手机上确认或接手的，总会通知。
-- **出错时**：返回一句能原样转给你的话，比如「Mika 还没设置模型，请在手机上打开 Mika 设置」。
+- **How long to wait**: the phone decides; the AI sets nothing. A call is held at most 20 s; AI apps give up on a call after different times, so the phone remembers when each one actually gave up and from then on holds only three quarters of that. If Mika hasn't finished replying in time, `mika_send` returns `replying: true`; follow with `mika_read`, nothing lost or repeated. Even if the AI's side cuts a call off, Mika keeps working and the next read picks up from the cursor.
+- **Which conversation**: with `conversation` it continues that one; without, the AI's latest one, however long ago. If that one was deleted on the phone, a new one starts and `note` says so.
+- **Carry on on the phone**: a conversation started by another AI is an ordinary conversation; open it on the phone and keep talking. It is the same conversation and the same work, and the AI sees what you said there on its next `mika_read`.
+- **Same abilities as on the phone**: an authorized AI is you. What you hand Mika through it works as if typed on the phone, including schedules, reading folders you granted, making images, audio and video, and operating apps on the phone. Payments, confirmations and steps handed to you stay on the phone.
+- **Notifications**: while the AI follows with `mika_read`, it tells you when work finishes and the phone doesn't notify again; when it isn't following, the phone notifies as usual. Anything you must confirm or take over on the phone always notifies.
+- **When something is wrong**: you get one sentence to pass on as is, such as "Mika has no model set up yet. Please open Mika on the phone and set one in Settings."
 
-连上时，Mika 会告诉对方它在手机上能做什么（和 Mika 自己看的是同一份能力清单），并请对方把 Mika 的话原样给你看，尤其是问题、选项和要你在手机上做的那一步。
+On connecting, Mika tells the AI what it can do on the phone (the same list Mika itself works from) and asks it to show Mika's words to you as they are, especially questions, options and any step you must take on the phone.
 
-亮屏和解锁、打电话、小应用这些，也是直接跟 Mika 说，比如「把手机解锁」「给 138… 打个电话问营业时间」「在记账本里记一笔 30 元午饭」。亮屏和解锁看手机 设置 › 手机操作 里的「亮屏和解锁」（默认开），和 Mika 自己的任务、定时任务、聊天软件共用这一个开关。
+Waking and unlocking the phone, phone calls and mini apps are also just things you ask Mika for: "unlock the phone", "call 138… and ask about opening hours", "log a 30 yuan lunch in my expenses app". Waking and unlocking follow the single "Wake and unlock" switch under Settings › Phone control (on by default), shared with Mika's own tasks, schedules and chat apps.
 
-## 安全
+## Security
 
-- **默认关闭**，打开后才监听；关掉立即停止。
-- **USB 方式只在本机（127.0.0.1）上监听**，Wi-Fi 和别的网络上连不到，电脑经 adb 的端口转发进来。手机上别的 App 也能连本机端口，所以照样要令牌，而且 USB 的令牌只认本机来的连接。
-- **只有电脑能打开 USB 方式、拿到它的令牌**：Mika 的这个服务只接受持有 `INTERACT_ACROSS_USERS_FULL` 权限的调用方，adb shell 有，普通 App 拿不到（这个权限也没法用 adb 授给别的 App）。令牌写在 Mika 的外部文件目录里（`/sdcard/Android/data/com.wangzan101.mika/files/mcp-usb.json`），安卓 11 起别的 App 读不到这个目录，只有 Mika 和 adb shell 读得到。
-- **每个请求都要带令牌**。令牌是 32 字节的随机数，按常量时间比较；同一个地址一分钟内错 5 次，就先封一分钟。
-- **不接受浏览器的请求**：带 `Origin` 请求头的一律拒绝，网页没法借你的浏览器碰到这个端口。
-- **只接受私有网络**：两端都必须是局域网、私有 VPN 网络或本机的地址，公网地址来的连接当场断开。
-- **连上的就是你本人**：持有令牌或授权过的 AI 能做的事和你在手机上一样，能看到、接着说你在手机上开的对话，所以令牌别给别人，授权页只在自己的 AI 上点「允许」。
-- **花钱和确认只能在手机上**：付款、需要你同意的操作、交给你亲手处理的一步，只能在手机上做，别的 AI 替你答不了。
-- 经别的 AI 说的话在对话里标着是从哪来的（「经 Claude」）。
-- 传输是明文 HTTP，只适合在自己信任的网络里用；令牌别发给别人，怀疑泄露就在「已接入的 AI」里移除用它的那个 AI，再给它复制一份新的。
+- **Off by default**; it listens only while on and stops at once when turned off.
+- **USB mode listens on the phone itself (127.0.0.1) only**; it can't be reached over Wi-Fi or any other network, and the computer comes in through adb's port forwarding. Other apps on the phone can reach that port too, so the token is still required, and the USB token is only accepted from the phone itself.
+- **Only the computer can turn USB mode on and get its token**: Mika's service only accepts callers holding the `INTERACT_ACROSS_USERS_FULL` permission. The adb shell has it; ordinary apps can't get it (and adb can't grant it to other apps). The token is written in Mika's external files folder (`/sdcard/Android/data/com.wangzan101.mika/files/mcp-usb.json`); since Android 11 other apps can't read that folder, only Mika and the adb shell can.
+- **Every request needs the token.** The token is 32 random bytes and is compared in constant time; 5 wrong tries from one address within a minute lock that address out for a minute.
+- **No browser requests**: anything carrying an `Origin` header is refused, so web pages can't reach the port through your browser.
+- **Private networks only**: both ends must be on a LAN, a private VPN network, or the phone itself; connections from public addresses are dropped immediately.
+- **Whoever connects is you**: a token holder or an authorized AI can do what you can on the phone and can see and continue conversations you started there, so don't share the token, and only tap Allow on the authorization page for your own AI.
+- **Spending and confirmations stay on the phone**: payments, actions that need your approval and steps handed to you can only be done on the phone; another AI cannot answer them for you.
+- Messages that came through another AI are marked in the conversation ("via Claude").
+- The transport is plain HTTP, so use it only on networks you trust. Don't share the token; if you think it leaked, remove the AI that uses it under "Connected AIs" and copy a fresh one for it.
 
-## 用不了时
+## When it doesn't work
 
-- **列表里没有地址**：手机没连 Wi-Fi，也没连私有 VPN 网络。
-- **状态写「没能开启」**：端口可能被别的 App 占了；关掉再打开试试。
-- **USB 方式的脚本提示文件不存在**：先打开一次 Mika，等几秒再试；还是没有的话，手机上的 Mika 版本还不带这个功能。
-- **经 USB 连不上**（`curl` 报连接被拒或断开）：再运行一次 `adb forward tcp:8765 tcp:8765`；手机重启过的话，先再运行一次打开的命令。
-- **电脑上 8765 端口被别的程序占了**（转发报 `cannot bind`，或者连上后返回的不是 Mika 的内容）：电脑这边换一个空闲端口，比如 `adb forward tcp:18765 tcp:8765`，再把配置里的地址改成 `http://127.0.0.1:18765/mcp`。手机那边不用改。
-- **返回 429**：同一个地址错的令牌试了太多次，等一分钟再试。经 USB 时手机上所有连本机端口的都算同一个地址。
-- **电脑连不上**：确认两边在同一个网络；有的 Wi-Fi（比如访客网络）不让设备之间互相访问。
-- **事情没开始**（Mika 说开始了，过一会儿说没做成）：打开一下手机上的 Mika 再试。安卓有时不让后台的 App 自己开始干活，打开过 Mika 之后就好了。
-- **一直停在等解锁**：多半是手机锁屏了。在手机上解锁，或在 设置 › 手机操作 里开着「亮屏和解锁」时跟 Mika 说「把手机解锁」。
+- **No address in the list**: the phone isn't on Wi-Fi or a private VPN network.
+- **Status says "Couldn't start"**: another app may be using the port; turn the switch off and on again.
+- **The USB script says the file doesn't exist**: open Mika once, wait a few seconds, and try again. If it's still missing, the Mika on the phone doesn't have this feature yet.
+- **Can't connect over USB** (`curl` reports connection refused or reset): run `adb forward tcp:8765 tcp:8765` again; if the phone restarted, run the command that turns it on again first.
+- **Port 8765 is already used on the computer** (the forward fails with `cannot bind`, or you get a response that isn't from Mika): pick another free port on the computer, e.g. `adb forward tcp:18765 tcp:8765`, and use `http://127.0.0.1:18765/mcp` in the config. Nothing changes on the phone.
+- **HTTP 429**: too many wrong tokens from one address; wait a minute. Over USB, everything on the phone that connects to the local port counts as the same address.
+- **The computer can't connect**: make sure both are on the same network; some Wi-Fi networks (guest networks, for example) block devices from reaching each other.
+- **Work never starts** (Mika says it started, then later that it couldn't): open Mika on the phone and try again. Android sometimes stops a background app from starting work on its own; once you've opened Mika it works.
+- **It keeps waiting for an unlock**: the phone is most likely locked. Unlock it on the phone, or, with "Wake and unlock" on under Settings › Phone control, ask Mika to unlock the phone.

@@ -17,7 +17,7 @@ var webFiles embed.FS
 var webPage = template.Must(template.ParseFS(webFiles, "web/page.html"))
 var translations = func() map[string]map[string]string {
 	result := map[string]map[string]string{}
-	for _, lang := range []string{"en", "fa", "zh-Hans", "zh-Hant"} {
+	for _, lang := range []string{"en"} {
 		b, err := webFiles.ReadFile("web/" + lang + ".json")
 		if err != nil {
 			panic(err)
@@ -44,26 +44,7 @@ func normalizeLanguage(tag string) string {
 	if parts[0] == "en" {
 		return "en"
 	}
-	if parts[0] == "fa" {
-		return "fa"
-	}
-	if parts[0] != "zh" {
-		return ""
-	}
-	for _, part := range parts[1:] {
-		if part == "hant" {
-			return "zh-Hant"
-		}
-		if part == "hans" {
-			return "zh-Hans"
-		}
-	}
-	for _, part := range parts[1:] {
-		if part == "tw" || part == "hk" || part == "mo" {
-			return "zh-Hant"
-		}
-	}
-	return "zh-Hans"
+	return ""
 }
 func pageLanguage(r *http.Request) string {
 	if c, err := r.Cookie("mika_language"); err == nil && translations[c.Value] != nil {
@@ -235,9 +216,6 @@ func oauthUnavailable(w http.ResponseWriter, r *http.Request, status int, code s
 		body = words["oauthUpdateBody"]
 	}
 	dir := "ltr"
-	if lang == "fa" {
-		dir = "rtl"
-	}
 	page := `<!DOCTYPE html><html lang="` + lang + `" dir="` + dir + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
 		`<title>` + template.HTMLEscapeString(words["oauthOfflineTitle"]) + `</title><style>` +
 		`body{margin:0;font-family:-apple-system,"PingFang SC","Noto Sans SC",Roboto,sans-serif;background:#F2F2F5;color:#1C1C1E;line-height:1.5}` +

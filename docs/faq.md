@@ -1,71 +1,69 @@
-# 常见问题
+# FAQ
 
-简体中文 | [English](faq.en.md)
+The README keeps only the most common questions; this page has all of them. For specific errors at each step of phone-control setup, see [Troubleshooting](setup-guide.md#troubleshooting) in the setup guide.
 
-README 里只放了最常被问到的几条，这里是完整的问答。手机操作设置中每一步的具体报错，见[设置指南的「遇到问题」](setup-guide.md#遇到问题)。
+## Installing and getting started
 
-## 安装与上手
+**Do I need to pair wireless debugging if I only want to chat, browse and work with files?**
+No. Pairing wireless debugging is only needed to operate phone apps. Chat, the built-in browser and working with files in the sandbox work as soon as the app is installed and a model is added, on Android 10 and 11 as well (the sandbox needs an arm64 phone).
 
-**只想聊天、上网、处理文件，也要配对无线调试吗？**
-不用。配对无线调试只是为了操作手机 App；只聊天、用内置浏览器、在沙箱里处理文件，装好、连上模型就能用，安卓 10、11 也行（沙箱要 arm64 的手机）。
+**Why recommend Android 14? What about older systems?**
+Mika operates apps on a separate background screen. Phone control is available from Android 12, but background work can affect main-screen focus on Android 12–13. From Android 14 the background screen has its own focus and does not interfere with your typing on the main screen, so it is recommended. Web, sandbox and chat also work on Android 10 and 11.
 
-**为什么推荐安卓 14？旧系统能用吗？**
-Mika 在一块单独的后台屏上操作 App，安卓 12 起可以使用手机操作能力；安卓 12、13 上操作后台屏可能影响主屏焦点。安卓 14 起后台屏有自己的焦点，不会影响你在主屏打字，所以更推荐。只用网页、沙箱和聊天，安卓 10、11 也能用。
+**Not sure whether your phone works?**
+Run Settings › Phone control › Compatibility self-check. It takes about a minute, and you can send the result to us with one tap as a [device report](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml).
 
-**不确定自己的手机行不行？**
-设置 › 手机操作 › 兼容性自检，一分钟跑完，结果可以一键用[设备报告](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml)反馈给我们。
+**Google Play Protect or Samsung blocks the install ("harmful app", "suspected malicious app") with only an OK button?**
+This is the system blocking apps installed from browsers, messaging apps or file managers; it does not mean Mika contains malicious code. Mika uses sensitive permissions such as accessibility and notification access to operate the phone, and Google's enhanced fraud protection (in some countries and regions) and Samsung's Auto Blocker block sideloaded apps that request them, without an "Install anyway" option. To install:
+- Make sure the APK comes from this repository's [GitHub Releases](https://github.com/wangzan101/Mika/releases).
+- Samsung: turn off Settings › Security and privacy › Auto Blocker, install, then turn it back on if you like.
+- Install from a computer: enable USB debugging, connect the phone and run `adb install Mika-xxx.apk`. Installs from a computer are outside these blocks (on Samsung, turn off Auto Blocker first, since it also blocks USB commands).
 
-**安装时被 Google Play Protect 或三星拦下，提示「可能有害」「疑似恶意应用」，只有一个「确定」？**
-这是系统对「从网页、聊天软件、文件管理器装的 App」的拦截，不代表 Mika 里有恶意代码。Mika 要用无障碍、通知读取这类敏感权限来操作手机，部分国家和地区的 Google 防诈骗保护，以及三星的「自动拦截」，会直接拦下申请这些权限的侧载 App，而且不给「仍要安装」。可以这样装：
-- 先确认 APK 来自本仓库的 [GitHub Releases](https://github.com/wangzan101/Mika/releases)。
-- 三星：设置 › 安全和隐私 › 自动拦截，关掉后再装，装好可以再打开。
-- 用电脑装：手机开 USB 调试，连上电脑后运行 `adb install Mika-xxx.apk`。电脑安装不在这类拦截的范围内（三星需先关掉「自动拦截」，它也会拦 USB 命令）。
+**Where do APK updates come from?**
+Only from this repository's [GitHub Releases](https://github.com/wangzan101/Mika/releases). Each release's notes list what changed. In the app, About › Check for updates can also download and install it directly.
 
-**APK 更新从哪来？**
-只从本仓库的 [GitHub Releases](https://github.com/wangzan101/Mika/releases) 发布。每个版本改了什么，都写在那个版本的发布说明里。App 里「关于 › 检查更新」也能直接下载安装。
+## Phone control
 
-## 手机操作
+**Wireless debugging turned itself off?**
+Stock Android turns off wireless debugging when Wi-Fi disconnects or the phone reboots. When needed, Mika turns it on and reconnects (this requires allowing Mika to modify system settings). The first time on a given Wi-Fi network, the system asks for permission; turn it on manually once and check "Always allow on this network". If it still cannot connect, go back to the "Set up phone control" (设置手机操作) wizard in Settings and pair again.
 
-**无线调试自己关掉了？**
-安卓原版在 Wi-Fi 断开、手机重启后会关掉无线调试。需要时 Mika 会自己打开它再连接（要你允许 Mika 修改系统设置）。第一次在某个 Wi-Fi 上，系统会问是否允许，请手动打开一次并勾选「始终允许使用此网络」。如果还是连不上，回到设置里的「设置手机操作」向导重新配对即可。
+**Can't find wireless debugging on my phone?**
+Some phone systems leave it out. You can start the phone helper from a computer with adb over a USB cable instead; see [Start it from a computer](setup-guide.md#another-way-start-it-from-a-computer-usb-cable) in the setup guide.
 
-**系统里找不到无线调试？**
-有的手机系统去掉了这一项。可以用一台装了 adb 的电脑，经 USB 数据线启动手机助手，见[设置指南的「用电脑启动」](setup-guide.md#另一种办法用电脑启动usb-数据线)。
+**The accessibility service got turned off?**
+The system sometimes stops accessibility services (e.g. after the process is cleaned up). Mika turns it back on by itself; if that fails, the Settings page prompts you to turn it on manually. If you turned it off yourself in system settings, that does not apply: Mika remembers you did and stops turning it back on (handy for using banking or payment apps that check); turn it on yourself once and the automatic repair resumes.
 
-**无障碍服务被关掉了？**
-系统有时会停掉无障碍服务（比如进程被清理后）。Mika 会自己把它重新打开；修不好时设置页会提示你手动打开。你自己在系统设置里关掉的不算：Mika 会记下是你关的，不再自动打开（这样临时用银行、支付类 App 就不会被检测到）；你自己再打开一次，就恢复自动修复。
+**Can scheduled or remote tasks run while the phone is locked?**
+From Android 13 on, yes: keep "Wake and unlock" (亮屏和解锁) on in "Screen off and locked" under Settings › Phone control (设置 › 手机操作) — it is on by default and is the one switch for Mika's own tasks, scheduled tasks, chat-app tasks and tasks from computers — and save your screen lock PIN or password on the same row; Mika wakes and unlocks the phone when a task needs it. On Android 12 the system does not give the background screen "trusted" status and Mika cannot enter a PIN or password on the lock screen, so a phone with a screen lock PIN or password cannot run on its own while locked. The settings page says so and does not let you save a credential that cannot be used; phone steps wait until you unlock, while reminder, web and sandbox steps are not affected. Phones with swipe or no screen lock are not affected. Pattern locks cannot be unlocked automatically on any version yet.
 
-**锁屏时能自动运行定时任务、远程任务吗？**
-安卓 13 起可以：在 设置 › 手机操作 的「熄屏和锁屏时」里打开「亮屏和解锁」（默认打开，Mika 自己的任务、定时任务、聊天软件和电脑交来的任务共用这一个开关），在同一行存好锁屏 PIN 或密码，到点 Mika 会亮屏、解锁再操作。安卓 12 上系统不给后台屏「可信」身份，Mika 也没法在锁屏上输入 PIN 或密码，所以设了锁屏密码的手机锁屏时不能自动运行，设置页会直接写明、不让存用不上的凭据；手机步骤会等你手动解锁后再做，提醒、网页、沙箱步骤不受影响。滑动解锁或没设锁屏的手机不受此限。图案锁目前在各版本上都不能自动解锁。
+**Some app screens cannot be read or captured?**
+Some screens (e.g. payment or password entry) block screenshots, so Mika cannot see them and will not try to read text on them. You need to take over on those screens and hand back to Mika when done.
 
-**有的 App 页面读不到、截不到？**
-有些页面（比如付款、输密码）禁止截屏，Mika 看不到画面，也不会去识别上面的字。这类页面需要你接管处理，处理好交还给 Mika。
+**WeChat shows a security warning after Mika operates it?**
+WeChat has its own risk controls. When it detects automated operation it may show a security warning or even restrict login. When using Mika with WeChat, keep the pace moderate and avoid many actions in a short time; be careful with your main or other important accounts. If a warning appears, stop the automation first and follow the steps WeChat shows.
 
-**用 Mika 操作微信，微信提示安全风险？**
-微信有自己的风控，检测到自动操作时可能提示安全风险，甚至限制登录。用 Mika 操作微信时控制频率，不要短时间里连续做大量操作；日常用的主账号、重要账号谨慎使用。遇到提示先停下自动操作，按微信页面的提示处理。
+**Only one side can be heard on AI calls?**
+Built-in automatic call recording or AI call assistants can take the call audio first, so Mika can only hear or only speak in one direction. Turn them off and try again. On Xiaomi, Redmi and POCO phones: in the Phone app settings, turn off automatic call recording and the AI call assistant (Xiao Ai calls). If you said the sound was wrong after a call, the setup checklist at the top of the AI calls page gains a "Phone call audio" step; that page and call records that look one-way show this tip too.
 
-**AI 电话只有一方听得到？**
-手机自带的通话自动录音、AI 通话助手这类功能会先占住通话音频，Mika 就只能听到或只能说一个方向。关掉它们再试。小米、红米、POCO 手机：在系统「电话」的设置里关掉「通话录音」中的自动录音，以及「小爱通话」（AI 通话助手）。通话后说声音不正常时，AI 电话页顶上的准备清单里会多出「手机通话音频」一步，那一页和疑似单向的通话记录里也有这条提示。
+## Models
 
-## 模型
+**Can I use a model running on my own computer or LAN?**
+Yes: pick "Custom" as the provider and enter its address on your local network; see [Models and sign-in](models.md#models-on-your-own-computer-or-lan).
 
-**能用自己电脑或局域网里跑的模型吗？**
-可以，服务商选「自定义」，填局域网地址即可，见[模型与登录](models.md#用自己电脑或局域网里跑的模型)。
+**Can I use Mika without an API key?**
+Yes, sign in with a ChatGPT (Go / Plus / Pro / Business), xAI / Grok or OpenRouter account; see [Models and sign-in](models.md#sign-in-with-an-account-no-key-needed).
 
-**没有 API Key 能用吗？**
-可以用 ChatGPT（Go / Plus / Pro / Business）、xAI / Grok、OpenRouter 账号登录，见[模型与登录](models.md#用账号登录不用填-key)。
+## Using it from a computer
 
-## 电脑上使用
+**Can I hand tasks to Mika from my computer?**
+Yes. AI tools on your computer can use either CLI + Skill or MCP; normally you pick one. See [Use Mika from a computer](computer.md).
 
-**能从电脑上给 Mika 派任务吗？**
-可以，电脑上的 AI 工具通过 CLI + Skill 或 MCP 都行，通常选一种，见[从电脑使用 Mika](computer.md)。
+## Language
 
-## 语言
+**Is the app in English?**
+Yes. The app UI comes in English, Simplified Chinese, Traditional Chinese and a number of other languages; the full list is in Settings › Language & appearance › Language. By default it follows your system language (English when your system language isn't one of them), and you can switch it there. The built-in app and website knowledge is written in Chinese, but that doesn't limit you: the model reads it fine, and you can talk to Mika in your own language.
 
-**App 有哪些语言？**
-界面有简体中文、繁體中文、英文和其他多种语言，完整列表在 设置 › 语言与外观 › 语言 里；默认跟随系统语言（系统语言不在其中时用英文），也可以在那里切换。内置的 App、网站知识用中文写成，不影响用别的语言和 Mika 说话。
+## Privacy
 
-## 隐私
-
-**我的数据发到哪？**
-没有 Mika 服务器：你的话、屏幕内容只发给你自己配置的模型服务商；API Key 加密保存在手机上，记忆、对话、运行记录只存在本机。详见[免责声明与数据隐私](disclaimer.md)。
+**Where does my data go?**
+There is no Mika server: what you say and what's on your screen go only to the model provider you set up. API keys are stored encrypted on the phone; memories, conversations and run records stay on the device. See the [disclaimer and data privacy](disclaimer.md).

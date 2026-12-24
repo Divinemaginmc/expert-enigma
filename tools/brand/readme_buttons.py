@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Mika authors
-"""生成 README 里的按钮图,每种语言一对亮/暗主题 SVG,放在 docs/media/readme/:
+"""Generate the README button images, one light/dark SVG pair per language, into docs/media/readme/:
 
-  download.<语言>.<light|dark>.svg    顶部「下载安卓版」大按钮(主按钮,实心)
-  star.<语言>.<light|dark>.svg        下载按钮旁边的 Star 按钮(次按钮,描边)
-  star-card.<语言>.<light|dark>.svg   Star History 上方的「点个 Star」卡片
+  download.<lang>.<light|dark>.svg    the big "Download for Android" button at the top (primary, filled)
+  star.<lang>.<light|dark>.svg        the Star button next to it (secondary, outlined)
+  star-card.<lang>.<light|dark>.svg   the "give it a star" card above Star History
 
-light 给 GitHub 亮色主题,dark 给暗色主题。颜色取自标志(build_icons.py 的 BACKGROUND / MARK),
-下载用安卓绿,Star 用金色。README 里这样用:
-  <picture><source media="(prefers-color-scheme: dark)" srcset="….dark.svg" /><img src="….light.svg" /></picture>
-GitHub 没有「点一下就 star」的链接,Star 按钮和卡片都链到仓库首页,文案也说明去页面顶部点 Star。
-文件名里的语言段让 ReadmeTranslationsTest 把各语言的同一种按钮当成同一张图。
-加语言或改文案只改下面几张表,再跑一遍:python3 tools/brand/readme_buttons.py
+light suits GitHub's light theme, dark the dark theme. Colors come from the logo (BACKGROUND / MARK in
+build_icons.py); downloads use Android green, Star uses gold. Use in the README like:
+  <picture><source media="(prefers-color-scheme: dark)" srcset="...dark.svg" /><img src="...light.svg" /></picture>
+GitHub has no "click to star" link, so the Star button and card both link to the repository home page and
+the copy explains to scroll to the top and click Star.
+The language segment in file names groups the same button across languages as one image.
+To add a language or change the copy, edit the tables below and run again: python3 tools/brand/readme_buttons.py
 """
 
 from __future__ import annotations
@@ -34,70 +35,20 @@ FONT = ("-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino San
 
 RTL = {"ar", "fa", "ug"}
 
-# 下载按钮:语言 -> (上面的小字, 大字);大字后面统一跟一个弱化的 APK
+# Download button: language -> (small text above, big text); a subdued "APK" follows the big text
 DOWNLOAD = {
     "en": ("DOWNLOAD FOR", "Android"),
-    "zh-CN": ("免费下载", "安卓版"),
-    "zh-Hant": ("免費下載", "Android 版"),
-    "ja": ("無料ダウンロード", "Android 版"),
-    "ko": ("무료 다운로드", "Android용"),
-    "es": ("DESCARGAR PARA", "Android"),
-    "pt": ("BAIXAR PARA", "Android"),
-    "tr": ("ÜCRETSİZ İNDİR", "Android"),
-    "vi": ("TẢI VỀ CHO", "Android"),
-    "ru": ("СКАЧАТЬ ДЛЯ", "Android"),
-    "id": ("UNDUH UNTUK", "Android"),
-    "ar": ("تنزيل مجاني", "Android"),
-    "fa": ("دانلود رایگان", "Android"),
-    "ug": ("ھەقسىز چۈشۈرۈش", "Android"),
-    "ug-Latn": ("HEQSIZ CHÜSHÜRÜSH", "Android"),
 }
 
-# Star 按钮上面的小字;大字统一是 Star(GitHub 按钮上就是这个词)
+# Small text above the Star button; the big text is always "Star" (the word on the GitHub button)
 STAR = {
     "en": "ENJOY IT?",
-    "zh-CN": "觉得好用",
-    "zh-Hant": "覺得好用",
-    "ja": "気に入ったら",
-    "ko": "마음에 들면",
-    "es": "¿TE GUSTA?",
-    "pt": "GOSTOU?",
-    "tr": "BEĞENDİN Mİ?",
-    "vi": "THẤY HAY?",
-    "ru": "НРАВИТСЯ?",
-    "id": "SUKA?",
-    "ar": "أعجبك؟",
-    "fa": "خوشت آمد؟",
-    "ug": "ياقتىمۇ؟",
-    "ug-Latn": "YAQTIMU?",
 }
 
-# Star 卡片:语言 -> (标题, 说明)
+# Star card: language -> (title, subtitle)
 CARD = {
     "en": ("If Mika saves you time, give it a star",
            "Tap ★ Star at the top of the repo page so more people can find it"),
-    "zh-CN": ("如果 Mika 帮你省了时间，点个 Star 吧", "点仓库页顶部的 ★ Star，让更多人找到它"),
-    "zh-Hant": ("如果 Mika 幫你省了時間，點個 Star 吧", "點儲存庫頁面頂端的 ★ Star，讓更多人找到它"),
-    "ja": ("Mika が役に立ったら、Star をお願いします", "リポジトリ上部の ★ Star を押すと、もっと多くの人に届きます"),
-    "ko": ("Mika가 시간을 아껴 줬다면 Star를 눌러 주세요", "저장소 페이지 위쪽의 ★ Star를 누르면 더 많은 사람이 찾을 수 있어요"),
-    "es": ("Si Mika te ahorra tiempo, dale una estrella",
-           "Pulsa ★ Star arriba en la página del repositorio para que más gente lo encuentre"),
-    "pt": ("Se o Mika economiza seu tempo, dê uma estrela",
-           "Toque em ★ Star no topo da página do repositório para mais gente encontrá-lo"),
-    "tr": ("Mika sana zaman kazandırıyorsa bir yıldız ver", "Depo sayfasının üstündeki ★ Star'a dokun, daha çok kişi bulsun"),
-    "vi": ("Nếu Mika giúp bạn tiết kiệm thời gian, hãy cho một sao",
-           "Bấm ★ Star ở đầu trang kho mã để nhiều người biết đến hơn"),
-    "ru": ("Если Mika экономит вам время, поставьте звезду",
-           "Нажмите ★ Star вверху страницы репозитория — так его найдёт больше людей"),
-    "id": ("Jika Mika menghemat waktu Anda, beri bintang",
-           "Ketuk ★ Star di bagian atas halaman repositori agar lebih banyak orang menemukannya"),
-    "ar": ("إن وفّر عليك Mika وقتًا، فامنحه نجمة", "اضغط ★ Star أعلى صفحة المستودع ليكتشفه مزيد من الناس"),
-    "fa": ("اگر Mika به کارتان آمد، به آن ستاره بدهید",
-           "روی ★ Star بالای صفحهٔ مخزن بزنید تا افراد بیشتری پیدایش کنند"),
-    "ug": ("مۇكا ۋاقتىڭىزنى تېجىگەن بولسا، بىر Star بېرىڭ",
-           "ئامبار بېتىنىڭ ئۈستىدىكى ★ Star نى چېكىڭ، تېخىمۇ كۆپ كىشى ئۇنى تاپالىسۇن"),
-    "ug-Latn": ("Muka waqtingizni tëjigen bolsa, bir Star bëring",
-                "Ambar bëtining üstidiki ★ Star ni chëking, tëximu köp kishi uni tapalisun"),
 }
 
 
@@ -106,7 +57,7 @@ def esc(text: str) -> str:
 
 
 def text_width(text: str, size: float, bold: bool = False, spacing: float = 0) -> float:
-    """粗估文字宽度(没有字体可量):全角字 1em,大写 0.68em,其余 0.55em,粗体再宽一点。"""
+    """Rough text-width estimate (nothing to measure with): full-width glyphs 1em, uppercase 0.68em, the rest 0.55em, bold a bit wider."""
     em = 0.0
     for ch in text:
         if unicodedata.east_asian_width(ch) in ("W", "F"):
@@ -121,12 +72,12 @@ def text_width(text: str, size: float, bold: bool = False, spacing: float = 0) -
 
 
 def spacing_for(lang: str) -> float:
-    """小字的字距:拉丁、西里尔大写拉开;中日韩稍拉;阿拉伯、波斯文拉开会断开连写,不拉。"""
+    """Letter spacing for the small text: Latin/Cyrillic caps get more, CJK a little, Arabic and Persian none (spacing would break their ligatures)."""
     return 0 if lang in RTL else 1 if lang in ("zh-CN", "zh-Hant", "ja", "ko") else 1.6
 
 
 def bidi(lang: str) -> str:
-    """阿拉伯、波斯文按从右到左排,文字左缘仍在给定的 x 上。"""
+    """Arabic and Persian lay out right-to-left; the text's left edge still sits at the given x."""
     return ' direction="rtl" text-anchor="end"' if lang in RTL else ""
 
 
@@ -141,7 +92,7 @@ def star_path(cx: float, cy: float, outer: float, inner: float | None = None) ->
 
 
 def gold_star(cx: float, cy: float, outer: float, round_by: float) -> str:
-    """金色渐变五角星,同色描边把角磨圆。"""
+    """Gold-gradient five-pointed star; a same-color stroke rounds the points."""
     return (f'<path d="{star_path(cx, cy, outer)}" fill="url(#gold)" stroke="url(#gold)" '
             f'stroke-width="{round_by}" stroke-linejoin="round"/>')
 
@@ -151,7 +102,7 @@ GOLD_DEFS = (f'<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offse
 
 
 def arrow_out(cx: float, cy: float, color: str, s: float = 5) -> str:
-    """↗:去页面顶部点 Star。"""
+    """↗: go to the top of the page to click Star."""
     return (f'<path fill="none" stroke="{color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" '
             f'd="M{cx - s},{cy + s} L{cx + s},{cy - s} M{cx - s + 3},{cy - s} H{cx + s} V{cy + s - 3}"/>')
 
@@ -161,7 +112,7 @@ def shadow_filter(color: str, opacity: str, dy: str, blur: str) -> str:
             f'stdDeviation="{blur}" flood-color="{color}" flood-opacity="{opacity}"/></filter>')
 
 
-# ---------- 下载按钮 ----------
+# ---------- Download button ----------
 
 DOWNLOAD_THEMES = {
     "light": dict(top="#26262C", bottom="#0E0E11", edge="rgba(255,255,255,.14)", sheen=".10",
@@ -174,7 +125,7 @@ DOWNLOAD_THEMES = {
 
 
 def robot(cx: float, cy: float, color: str, eye: str) -> str:
-    """简笔安卓机器人头:半圆脑袋、两根天线、两只眼。"""
+    """Simple Android robot head: half-circle dome, two antennae, two eyes."""
     r = 15
     return (f'<path fill="{color}" d="M{cx - r},{cy + 6} a{r},{r} 0 0 1 {2 * r},0 z"/>'
             f'<path stroke="{color}" stroke-width="2.4" stroke-linecap="round" '
@@ -186,8 +137,8 @@ def robot(cx: float, cy: float, color: str, eye: str) -> str:
 def download_button(lang: str, theme: str) -> str:
     t = DOWNLOAD_THEMES[theme]
     small, big = DOWNLOAD[lang]
-    width, height = 400, 120                 # 画布,给阴影留边
-    x, y, w, h = 16, 10, 368, 88             # 按钮本体
+    width, height = 400, 120                 # canvas, margin left for the shadow
+    x, y, w, h = 16, 10, 368, 88             # button body
     cy = y + h / 2
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img">
   <title>{esc(small)} {esc(big)} APK</title>
@@ -209,7 +160,7 @@ def download_button(lang: str, theme: str) -> str:
 """
 
 
-# ---------- Star 按钮 ----------
+# ---------- Star button ----------
 
 STAR_THEMES = {
     "light": dict(fill="#FFFFFF", edge="#D1D9E0", text=INK, sub_opacity=".55", chip="#FFF4D6",
@@ -220,7 +171,7 @@ STAR_THEMES = {
 
 
 def star_button(lang: str, theme: str) -> str:
-    """和下载按钮一样高的描边次按钮;宽度随小字长短变,README 里按高度缩放。"""
+    """Outlined secondary button as tall as the download button; its width follows the small text and the README scales by height."""
     t = STAR_THEMES[theme]
     small = STAR[lang]
     sp = spacing_for(lang)
@@ -241,7 +192,7 @@ def star_button(lang: str, theme: str) -> str:
 """
 
 
-# ---------- Star 卡片 ----------
+# ---------- Star card ----------
 
 CARD_THEMES = {
     "light": dict(top="#FFFBF0", bottom="#FBF3DF", edge="#F0E3BF", text=INK, sub="#57534A",
@@ -252,7 +203,7 @@ CARD_THEMES = {
 
 
 def split_two(text: str) -> list[str]:
-    """把说明拆成差不多长的两行:中间附近有逗号、顿号就在那断,否则在离中间最近的空格断,都没有就从中间断。"""
+    """Split the subtitle into two lines of similar length: break at a comma or ideographic comma near the middle, otherwise at the space closest to the middle, otherwise in the middle."""
     middle = len(text) / 2
     marks = [i + 1 for i, ch in enumerate(text) if ch in "，、," and abs(i - middle) < len(text) * .3]
     spaces = [i for i, ch in enumerate(text) if ch == " "]
@@ -267,8 +218,8 @@ def star_card(lang: str, theme: str) -> str:
     x, y, w, h = 10, 10, 740, 124
     cy = y + h / 2
     left = x + 136
-    right = x + w - 150 - 18                     # 阿拉伯、波斯文右对齐到这里,靠着胶囊
-    room = (w - 136 - 150 - 18) * .9    # 文字从星星右边到胶囊左边;宽度是估的,留一成余量
+    right = x + w - 150 - 18                     # right-aligned here for Arabic and Persian, against the capsule
+    room = (w - 136 - 150 - 18) * .9    # text area from the right of the star to the left of the capsule; width is estimated, keep a 10% margin
     title_size = 22.0
     while text_width(title, title_size, True) > room and title_size > 17:
         title_size -= .5

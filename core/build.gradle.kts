@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.protobuf)
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
-    // 沙箱路径契约测试放在 testFixtures,app 的 AndroidSandbox 也跑同一套
+    // Sandbox path-contract tests live in testFixtures; app's AndroidSandbox runs the same suite
     `java-test-fixtures`
 }
 
@@ -35,24 +35,24 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.commons.compress)
-    // 导入别家技能时解析 SKILL.md 头部的 YAML(块文本、嵌套 metadata、多行列表)
+    // Parses the YAML in a SKILL.md header when importing skills from elsewhere (block text, nested metadata, multi-line lists)
     implementation(libs.snakeyaml.engine)
-    // web_fetch 直接取页面时把 HTML 转成可读文字(标题、正文、链接)
+    // Turns HTML into readable text when web_fetch fetches a page directly (title, body, links)
     implementation(libs.jsoup)
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
-    // 测试里的 TLS 1.3 与导出密钥:用和 Android 平台同源的 TLS 实现,只进测试类路径
+    // TLS 1.3 and exported keys in tests: a TLS implementation shared with the Android platform, on the test classpath only
     testImplementation(libs.conscrypt.openjdk.uber)
     testFixturesImplementation(libs.junit)
-    // 小应用的库在 JVM 上用 sqlite-jdbc 代替安卓的 SQLite;JdbcSqlDb 在 testFixtures 里,app 的测试也能用
+    // Mini-app storage uses sqlite-jdbc on the JVM instead of Android's SQLite; JdbcSqlDb lives in testFixtures so app tests can use it too
     testImplementation(libs.sqlite.jdbc)
     testFixturesImplementation(libs.sqlite.jdbc)
-    // 样板小应用（MiniAppSamples）从内置技能的例子 JSON 里取清单和界面；和 core 用的是同一个库
+    // Sample mini-apps (MiniAppSamples) take their lists and UI from the example JSON of built-in skills; the same library core uses
     testFixturesImplementation(libs.kotlinx.serialization.json)
 }
 
-// 运行时列不了资源目录:构建时扫 knowledge/apps、knowledge/sites、skills 的头部,校验后生成索引资源;校验不过构建失败
+// The runtime cannot list resource directories: at build time the headers of knowledge/apps, knowledge/sites and skills are scanned, validated, and baked into an index resource; invalid input fails the build
 val knowledgeIndex by tasks.registering(JavaExec::class) {
     val resources = file("src/main/resources")
     val out = layout.buildDirectory.dir("generated/knowledge-index")
@@ -67,18 +67,18 @@ val knowledgeIndex by tasks.registering(JavaExec::class) {
 }
 sourceSets.main { resources.srcDir(knowledgeIndex) }
 
-// README 里会变的清单(内置知识、服务商预设)从源头重新生成,见 testFixtures 里的 ReadmeSections;ReadmeSectionsTest 守着两边一致
+// The changeable lists in README (built-in knowledge, provider presets) are regenerated from source; see ReadmeSections in testFixtures, and ReadmeSectionsTest keeps the two in sync
 val updateReadme by tasks.registering(JavaExec::class) {
     group = "documentation"
-    description = "重新生成 README.md、docs/readme/README.zh-CN.md 里 generated 标记之间的段落"
+    description = "Regenerate the blocks between generated markers in README.md"
     classpath = sourceSets["testFixtures"].runtimeClasspath
     mainClass.set("com.wangzan101.mika.core.docs.ReadmeSections")
     args(rootProject.projectDir.absolutePath)
     outputs.upToDateWhen { false }
 }
 
-// 桌面上对着 OpenAI 真实服务走一遍「用 ChatGPT 登录」(登录、列模型、Responses、工具调用、换新令牌),见 docs/dev/chatgpt-signin-check.md。
-// 单独的源码集:不进 core 的产物,也不进 app
+// Runs a real "Sign in with ChatGPT" flow against OpenAI on the desktop (sign-in, listing models, Responses, tool calls, token refresh); see docs/dev/chatgpt-signin-check.md.
+// Separate source set: not part of the core artifact and not part of app
 val chatgptCheck by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output
     runtimeClasspath += sourceSets.main.get().output
@@ -88,7 +88,7 @@ configurations[chatgptCheck.runtimeOnlyConfigurationName].extendsFrom(configurat
 
 val chatgptSignInCheck by tasks.registering(JavaExec::class) {
     group = "verification"
-    description = "用 App 的登录代码对着 OpenAI 走一遍 ChatGPT 登录;-Ptimeout=<秒> -Pmodel=<slug> -Pkeep"
+    description = "Exercise the app's ChatGPT sign-in code against OpenAI; -Ptimeout=<seconds> -Pmodel=<slug> -Pkeep"
     classpath = chatgptCheck.runtimeClasspath
     mainClass.set("com.wangzan101.mika.core.model.chatgpt.check.ChatGptSignInCheckKt")
     args(listOfNotNull(
@@ -99,13 +99,12 @@ val chatgptSignInCheck by tasks.registering(JavaExec::class) {
     outputs.upToDateWhen { false }
 }
 
-// 读 core 以外仓库文件(文档、README、app 源码与资源、评测任务集)的测试。单独成一个任务,只有它挂这些输入:
-// 只改 app 或文档时 core 的其余测试保持 UP-TO-DATE,不必整套重跑。test 依赖它,./gradlew :core:test 照样全跑。
+// Tests that read repository files outside core (docs, README, app sources and resources, the eval task set).
+// Kept as their own task with these inputs so changing only app or docs leaves the rest of core's tests UP-TO-DATE; ./gradlew :core:test still runs everything via test.
 val repoTestClasses = listOf(
     "**/core/DocsConsistencyTest*",
     "**/core/RepoRulesTest*",
     "**/docs/ReadmeSectionsTest*",
-    "**/docs/ReadmeTranslationsTest*",
     "**/docs/UiPagesDocumentedTest*",
     "**/capability/PackageDependencyTest*",
     "**/action/SingleEntryTest*",
@@ -117,43 +116,43 @@ val repoTestClasses = listOf(
 
 val repoTest by tasks.registering(Test::class) {
     group = "verification"
-    description = "读仓库文档、README、app 源码和评测任务集的一致性测试"
+    description = "Consistency tests over repository docs, README, app sources and the eval task set"
     testClassesDirs = sourceSets.test.get().output.classesDirs
-    // testFixtures 会把 core 的 jar 放到测试类路径前面;让目录排在前面,按目录读资源的测试才找得到文件
+    // testFixtures puts core's jar ahead of the test classpath; directory-first ordering lets directory-reading tests find their files
     classpath = sourceSets.main.get().output + sourceSets.test.get().runtimeClasspath
     include(repoTestClasses)
-    // TaskSetTest 读仓库根目录的评测任务集
+    // TaskSetTest reads the eval task set at the repository root
     inputs.dir(rootProject.file("eval")).withPropertyName("evalTasks")
-    // DocsConsistencyTest、ReadmeTranslationsTest、UiPagesDocumentedTest 读仓库的文档(根目录 README.md,docs/readme/ 下各语言的译文在 docs 里),并对照 app 的源码和清单;文档或 app 源码变了要重跑
+    // DocsConsistencyTest and UiPagesDocumentedTest read the repository docs (README.md and everything under docs/) and check them against app sources and the catalogs; re-run when docs or app sources change
     inputs.files(rootProject.file("README.md"), rootProject.file("tools/sandbox/README.md")).withPropertyName("docsFiles")
     inputs.dir(rootProject.file("docs")).withPropertyName("docsDir")
     inputs.dir(rootProject.file("app/src")).withPropertyName("appSources")
-    // RepoRulesTest 还读 core 源码、app 的命名空间、第三方署名、配套程序与工具目录,以及受 git 管的文件清单
+    // RepoRulesTest also reads core sources, the app namespace, third-party notices, companion and tools directories, and the git-tracked file list
     inputs.dir(file("src/main/kotlin")).withPropertyName("coreSources")
     inputs.file(rootProject.file("app/build.gradle.kts")).withPropertyName("appBuildScript")
     inputs.dir(rootProject.file("licenses")).withPropertyName("licenses")
     inputs.files(fileTree(rootProject.projectDir) { include("companions/**", "tools/**", "plugins/**"); exclude("**/build/**", "**/node_modules/**", "**/__pycache__/**") })
         .withPropertyName("otherSources")
     rootProject.file(".git/index").takeIf { it.isFile }?.let { inputs.file(it).withPropertyName("gitIndex") }
-    // updateReadme 先改写 README,同一次构建里测试要读改写后的
+    // updateReadme rewrites README first; tests in the same build must read the rewritten copy
     mustRunAfter(updateReadme)
 }
 
 tasks.test {
-    // 跨语言 CLI 契约由 cliTest 显式运行;纯 JVM 测试不要求电脑安装 Python。
+    // The cross-language CLI contract runs explicitly in cliTest; pure JVM tests do not require Python on the machine.
     exclude("**/RemoteCliContractTest*")
-    // 真网关跨语言测试显式运行,普通 JVM 测试不要求安装 Go。
+    // The real-gateway cross-language tests run explicitly; plain JVM tests do not require Go.
     exclude("**/RelayGatewayIntegrationTest*")
-    // 读仓库文件的测试归 repoTest(见上)
+    // Tests that read repository files belong to repoTest (see above)
     exclude(repoTestClasses)
     dependsOn(repoTest)
-    // testFixtures 会把 core 的 jar 放到测试类路径前面;让目录排在前面,按目录读资源的测试才找得到文件
+    // testFixtures puts core's jar ahead of the test classpath; directory-first ordering lets directory-reading tests find their files
     classpath = sourceSets.main.get().output + classpath
-    // updateReadme 先改写 README,同一次构建里测试要读改写后的
+    // updateReadme rewrites README first; tests in the same build must read the rewritten copy
     mustRunAfter(updateReadme)
-    // 循环场景的消息序列金样;-PupdateSnapshots 时重新生成(见 LoopSnapshot)
+    // Golden message sequences for loop scenarios; regenerate with -PupdateSnapshots (see LoopSnapshot)
     systemProperty("mika.snapshotDir", file("src/test/resources/loop-snapshots").absolutePath)
-    // 提示词表面(系统提示词、工具定义、反馈文字)的金样;同样用 -PupdateSnapshots 重新生成(见 PromptSurface)
+    // Golden prompt surface (system prompt, tool definitions, feedback copy); regenerate the same way with -PupdateSnapshots (see PromptSurface)
     systemProperty("mika.promptSurfaceDir", file("src/test/resources/prompt-surface").absolutePath)
     val updateSnapshots = project.hasProperty("updateSnapshots")
     inputs.property("updateSnapshots", updateSnapshots)
@@ -165,7 +164,7 @@ tasks.test {
 
 val relayGatewayBinary = tasks.register<Exec>("relayGatewayBinary") {
     group = "verification"
-    description = "构建自托管远程 MCP 网关,供跨语言集成测试使用"
+    description = "Build the self-hosted remote MCP gateway used by the cross-language integration tests"
     val output = layout.buildDirectory.file("relay-check/mika-relay")
     workingDir(rootProject.file("companions/relay"))
     inputs.files(fileTree(rootProject.file("companions/relay")) { include("*.go", "go.mod", "go.sum", "web/**") })
@@ -177,7 +176,7 @@ val relayGatewayBinary = tasks.register<Exec>("relayGatewayBinary") {
 
 tasks.register<Test>("relayTest") {
     group = "verification"
-    description = "真实 Go 网关连接 Kotlin 手机隧道,验证远程 CLI / MCP 全链路"
+    description = "Real Go gateway plus the Kotlin phone tunnel, verifying the remote CLI / MCP path end to end"
     dependsOn(relayGatewayBinary)
     inputs.file(layout.buildDirectory.file("relay-check/mika-relay")).withPropertyName("relayGatewayBinary")
     testClassesDirs = sourceSets.test.get().output.classesDirs
@@ -188,7 +187,7 @@ tasks.register<Test>("relayTest") {
 
 val cliContractTest by tasks.registering(Test::class) {
     group = "verification"
-    description = "真实 Python CLI 对接 Kotlin 任务 API,核对只走 /api/v1"
+    description = "Real Python CLI against the Kotlin task API, checking that only /api/v1 is used"
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.main.get().output + sourceSets.test.get().runtimeClasspath
     include("**/RemoteCliContractTest*")
@@ -197,10 +196,10 @@ val cliContractTest by tasks.registering(Test::class) {
     systemProperty("mika.python", providers.gradleProperty("mikaPython").getOrElse("python3"))
 }
 
-// 要 Python 3.10+,不挂在 check 上;需要时显式运行 ./gradlew :core:cliTest
+// Needs Python 3.10+; not wired into check. Run explicitly with ./gradlew :core:cliTest when needed
 val cliTest by tasks.registering(Exec::class) {
     group = "verification"
-    description = "CLI 进程、假 ADB、独立 Skill 与真实 HTTP 契约测试 (Python 3.10+)"
+    description = "CLI process, fake ADB, standalone Skill and real HTTP contract tests (Python 3.10+)"
     dependsOn(cliContractTest)
     workingDir(rootProject.projectDir)
     commandLine(providers.gradleProperty("mikaPython").getOrElse("python3"), "-m", "unittest", "discover", "-s", "companions/mika/tests", "-v")

@@ -148,7 +148,7 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
         },
         openConversation = onOpenConversation,
         openDocs = {
-            val doc = if (java.util.Locale.getDefault().language == "zh") "cli.md" else "cli.en.md"
+            val doc = "cli.md"
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DOCS_BASE + doc)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         },
     )

@@ -1,42 +1,40 @@
-# Mika 文档
+# Mika documentation
 
-简体中文 | [English](README.en.md)
+All of Mika's documentation lives here. If you're new, reading the "Getting started" docs in order is enough; look up the rest when you need it.
 
-这里是 Mika 的全部文档。第一次用，按「上手」的顺序读就够了；其余的遇到再查。
+## Getting started (in order)
 
-## 上手（按顺序）
-
-| 文档 | 讲什么 | 什么时候看 |
+| Doc | What it covers | When to read it |
 | --- | --- | --- |
-| [模型与登录](models.md) | 添加模型服务商、用账号登录、思考强度、用自己电脑或局域网里的模型 | 装好以后第一件事 |
-| [设置手机操作](setup-guide.md) | 配对无线调试、无障碍、用电脑经 USB 启动，一步一步来 | 要 Mika 操作手机 App 时；只聊天、上网、处理文件可以跳过 |
-| [自主与询问](modes.md) | 自主模式（默认开）和关掉后哪些步骤先问你 | 开始让它办正事之前 |
+| [Models and sign-in](models.md) | Adding a model provider, signing in with an account, reasoning effort, models on your own computer or LAN | First thing after installing |
+| [Setting up phone control](setup-guide.md) | Pairing wireless debugging, accessibility, starting from a computer over USB, step by step | When you want Mika to operate phone apps; skip it if you only chat, browse and work with files |
+| [Autonomous and Ask](modes.md) | Autonomous mode (on by default) and which steps Mika checks with you first when it's off | Before you hand it real work |
 
-## 用起来
+## Using it
 
-| 文档 | 讲什么 |
+| Doc | What it covers |
 | --- | --- |
-| [功能详细说明](features.md) | README 里「能做什么」每一项的细节：后台屏、浏览器、此刻的屏幕、定时、插话、记忆、沙箱等 |
-| [常见问题](faq.md) | 安装、手机操作、模型、电脑、语言、隐私方面的问答 |
-| [给 AI 助手：帮用户写人格](persona-writing.md) | 写给 AI 助手看的人格编写要求：人格能改什么、选项怎么选、指令怎么写、怎么交付 |
-| [免责声明与数据隐私](disclaimer.md) | Beta 说明、使用风险、数据存在哪、发给谁 |
-| [使用系统授权的手机文件夹](granted-folders.md) | 授权手机上的文件夹后，让 Mika 在里面查找、导入和读写文件 |
-| [备份与数据](backup-export-import.md) | 导出全部数据到 ZIP、在新安装上导入：包含什么、不包含什么、大小和版本限制 |
+| [Features in detail](features.md) | The details behind each item under "What it can do" in the README: background screen, browser, the screen you're looking at, schedules, interrupting, memory, sandbox and more |
+| [FAQ](faq.md) | Questions about installing, phone control, models, computers, language and privacy |
+| [For AI assistants: writing a persona](persona-writing.md) | Persona-writing rules for an AI assistant: what a persona can change, picking options, writing instructions, how to deliver |
+| [Disclaimer, data and privacy](disclaimer.md) | Beta notes, risks of use, where your data is stored and where it goes |
+| [Using phone folders granted through the system (Chinese)](granted-folders.md) | Granting phone folders so Mika can find, import, read and write files in them |
+| [Backup & data](backup-export-import.md) | Exporting everything to a ZIP and importing it on a new install: what is and isn't included, size and version limits |
 
-## 从电脑使用
+## Using it from a computer
 
-先读[从电脑使用 Mika](computer.md)：选 CLI + Skill 还是 MCP、经 USB 还是 Wi-Fi / VPN 连接。选好以后按下面对应的一份做。
+Start with [Use Mika from a computer](computer.md): pick CLI + Skill or MCP, and USB or Wi-Fi / VPN. Then follow the matching doc below.
 
-| 文档 | 讲什么 |
+| Doc | What it covers |
 | --- | --- |
-| [Agent 快速路径](agent-quickstart.md) | 写给电脑上的 AI Agent：按固定步骤安装 Mika 并连接手机 |
-| [CLI / Skill：安装、升级和卸载](computer-install.md) | 在电脑上装 `mika` 命令或 Agent 用的 Skill |
-| [CLI 与 Skill：连接与任务命令](cli.md) | 连接手机、派任务、查进度、追问和插话的命令 |
-| [消息渠道](channels.md) | 在微信、Telegram、Discord、Slack 里给 Mika 发消息派任务：各渠道怎么配置、配对和远程解锁 |
-| [飞书机器人](feishu.md) | 扫码新建、关联已有应用、私聊派任务与收取结果 |
-| [电脑连接（MCP）](mcp.md) | 让 MCP 客户端把任务交给 Mika：USB、Wi-Fi / VPN、工具、安全 |
-| [用电脑上的 AI 助手安装](install-with-agent.md) | 写给电脑上的 AI 助手看的安装步骤：手机经 USB 连着电脑时，把这份交给它，它替你装好 |
+| [Agent quick path](agent-quickstart.md) | For AI agents on your computer: fixed steps to install Mika and connect the phone |
+| [CLI / Skill: install, update and remove](computer-install.md) | Installing the `mika` command or the Skill for your agent |
+| [CLI and Skill: connection and task commands](cli.md) | Commands to connect to the phone, submit tasks, check progress, answer questions and add instructions |
+| [Messaging channels](channels.md) | Message Mika from WeChat, Telegram, Discord or Slack: setup, pairing and remote unlock for each channel |
+| [Feishu bot](feishu.md) | QR creation, linking an existing app, private-message tasks and results |
+| [Computer access (MCP)](mcp.md) | Letting an MCP client hand tasks to Mika: USB, Wi-Fi / VPN, tools, security |
+| [Install with an AI agent on your computer](install-with-agent.md) | Installation steps written for an AI agent on your computer: with the phone on USB, hand it this doc and it sets things up for you |
 
-## 参与开发
+## Developing Mika
 
-想贡献代码、补 App 和网站的使用知识，先读[贡献指南](../.github/CONTRIBUTING.zh-CN.md)，再看[开发文档](dev/README.md)（架构、知识格式、路线图等）。
+To contribute code or add usage knowledge for apps and websites, read the [contributing guide](../.github/CONTRIBUTING.md) first, then the [developer docs](dev/README.md) (architecture, knowledge format, roadmap and more).

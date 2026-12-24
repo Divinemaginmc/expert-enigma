@@ -138,7 +138,7 @@
 
 **Files:**
 - Modify: `docs/dev/ui.md`（引用一节，补「选文字引用并批注、多段一次发出」）
-- 检查 `docs/features.md`/`features.en.md` 是否要补一句（与现有引用措辞一致）
+- 检查 `docs/features.md`/`features.md` 是否要补一句（与现有引用措辞一致）
 
 - [ ] **6.1 更新 `docs/dev/ui.md`** 引用段，按现状写：左滑/长按引整条，选文字「引用并批注」引部分、多段攒在输入框上方一次发出。
 - [ ] **6.2 全量测试**：`./gradlew :core:test :app:testDebugUnitTest`，期望全绿。

@@ -1,100 +1,98 @@
-# 在微信、Telegram、Discord、Slack 里使用 Mika
+# Use Mika from WeChat, Telegram, Discord and Slack
 
-简体中文 | [English](channels.en.md)
+Mika has four built-in messaging channels: WeChat, Telegram, Discord and Slack. Once one is connected, you can message Mika from any device; it gets the work done on this Android phone and sends text and image results back. Go to Settings › Messaging channels; each channel has its own page.
 
-Mika 内置四个消息渠道：微信、Telegram、Discord、Slack。连上以后，在任何设备上给它发消息，它就在这台安卓手机上办事，再把文字和图片结果发回来。入口是「设置 › 消息渠道」，每个渠道一页。
+What all channels have in common:
 
-几点所有渠道都一样：
+- Each channel connects directly with your own account or bot, with no shared relay server. Bot tokens and binding details are stored only on the phone.
+- By default private chats only, and only with the account you paired or linked; group chats, channels and other people are ignored. Telegram, Discord and Slack can be opened up to groups from their own page (see "Use Mika in groups" below); WeChat and Feishu stay private-chat only.
+- Each channel page has a "Receive … messages" switch. Turn it off to pause that channel, on to resume.
+- Tasks keep running while the phone is locked as long as "Wake and unlock" under Settings › Phone control is on (on by default; all channels share this one switch); your lock-screen PIN or password is saved on the same row. Only tasks you send from your own private chat unlock the phone.
+- Direct messages sent to Discord or Slack while Mika was offline (no network, or the app was stopped) are picked up after it reconnects, including replies inside active Slack DM threads and open follow-up questions; older unrelated Slack threads and @mentions in groups or channels are not. WeChat and Telegram are polled, so offline messages arrive as usual.
+- Long replies are split into several messages to fit each channel's limit, preferably at paragraph and sentence breaks. Formatting in replies (bold, headings, links, lists, code) is converted per channel: Discord shows it as is, Slack gets its own format, WeChat and Telegram get plain text with the markup removed (links become "text (URL)").
+- Only text and images are handled for now. For other kinds of messages Mika replies that it can't handle them yet.
+- On the phone you can say "send the result to my WeChat / Telegram / Discord / Slack" and Mika delivers the result to that chat; without naming one it uses the bound channel you used most recently. Once any channel is bound, scheduled reminders and call summaries are also pushed there (the phone notification stays).
+- You can also ask Mika to schedule tasks from a channel (e.g. "send me the weather every morning at 8"); each run's result goes back to the channel that created it.
 
-- 每个渠道都用你自己的账号或机器人直连，不经过任何共享中继服务器；机器人令牌和绑定信息只存在手机上。
-- 默认只认私聊，只认你配对或绑定的那个账号，群聊、频道和其他人发来的消息一律忽略。Telegram、Discord、Slack 可以在各自的页面里打开群聊（见下文「在群里 @Mika」）；微信和飞书目前只有私聊。
-- 每个渠道页都有「接收 … 消息」开关，关掉就暂停这个渠道，打开即恢复。
-- 手机锁着屏时任务照样办，看的是「设置 › 手机操作」里的「亮屏和解锁」（默认打开，所有渠道共用这一个开关），锁屏 PIN 或密码也存在那一行。只有你本人在私聊里交来的任务会解锁。
-- Discord 和 Slack 断线期间（手机没网、Mika 被系统停掉）发来的私信，重新连上后会补收（Slack 私信中追问及近期活跃消息列里的回复也会一并补回）；更早的历史消息列、群和频道里 @ 它的消息补不到。微信和 Telegram 本来就是拉取，离线的消息连上后照常收到。
-- 长回复按各渠道的单条上限自动分成几条，优先在段落、句子处断开。回复里的格式（加粗、标题、链接、列表、代码）按渠道转换：Discord 原样显示，Slack 转成它的格式，微信和 Telegram 去掉标记只留文字（链接写成「文字 (网址)」）。
-- 目前只处理文字和图片，其他类型的消息 Mika 会回一句「这类消息暂不支持，请发文字或图片」。
-- 在手机上说「把结果发到我的微信 / Telegram / Discord / Slack」，Mika 会把结果发到那个渠道；没说哪个就发到你最近用过的已绑定渠道。绑定了任一渠道后，定时提醒和通话总结也会推一份过去（手机通知照旧）。
-- 在渠道里也可以让 Mika 建定时任务（如「每天早上 8 点把天气发我」），到点的结果会发回建它的那个渠道。
+## WeChat
 
-## 微信
+No token needed: link by scanning a QR code.
 
-不用填令牌，扫码绑定即可。
+1. Open Settings › Messaging channels › WeChat and tap "Scan QR code to connect".
+2. Scan the code in WeChat and confirm. The code is only for this binding; if it expires, tap "Get a new QR code".
+3. Then open the bot's private chat in WeChat and send text or images.
 
-1. 打开「设置 › 消息渠道 › 微信」，点「扫码绑定」。
-2. 用微信扫描二维码并确认授权。二维码只用于这次绑定，过期了点「重新获取二维码」。
-3. 绑定后，在微信里打开这个 Bot 的私聊，发送文字或图片。
-
-- 消息范围是「仅本人私聊」。
-- 首版支持：私聊文字、图片与真实任务；Mika 的追问、任务结果与通知。付款确认和接管手机只能在手机上处理。语音、文件、群聊、多账号以后再做。
-- 每条消息最多 10 张图片，每张不超过 10 MiB（设置里的附件大小上限更小时按它算）。
-- 只有你本人绑定的微信私聊任务会尝试唤醒并解锁手机（按「亮屏和解锁」开关）。它不会使用微信消息里发来的凭据。
-- 「解除绑定」会停止接收新消息、删除本机保存的绑定信息。
-- 消息仍经过微信后端，云端模型按你现有的配置联网。
+- Message scope is "Only you, in private chat".
+- First version supports private text, images and real tasks, plus Mika's questions, results and notices. Payment confirmations and phone takeover are handled on the phone only. Voice, files, groups and multiple accounts come later.
+- Up to 10 images per message, at most 10 MiB each (or the attachment size limit in settings, if smaller).
+- Only tasks from your own linked WeChat private chat try to wake and unlock the phone (following the "Wake and unlock" switch). It never uses credentials sent in WeChat messages.
+- "Unlink" stops receiving new messages and removes the saved binding from the phone.
+- Messages still pass through WeChat's servers; cloud models use your existing network settings.
 
 ## Telegram
 
-用你自己的 Telegram 机器人，默认在私聊里用；也能在群里 @ 它（见下文「在群里 @Mika」）。
+Uses your own Telegram bot, in a private chat by default; you can also @mention it in groups (see "Use Mika in groups" below).
 
-1. 打开「设置 › 消息渠道 › Telegram」。点第 1 步的「打开」（会自动复制 `/newbot`），发给 @BotFather，先起一个显示名称，再起一个以 `_bot` 结尾的唯一用户名（例如 `my_mika_bot`）。
-2. 复制 @BotFather 回复的 HTTP API 令牌，粘贴到「机器人令牌」里，点「验证并配对」。
-3. 配对你的 Telegram 账号：点「在 Telegram 中打开」（或用另一台设备扫码），再点 Start。之后这个机器人默认只认你的账号，配好后机器人会回一句「已连接 Mika！」。
+1. Open Settings › Messaging channels › Telegram. In step 1 tap "Open" (it copies `/newbot` for you), send it to @BotFather, pick a display name, then a unique username ending in `_bot` (for example `my_mika_bot`).
+2. Copy the HTTP API token @BotFather replies with, paste it into "Bot token", and tap "Verify & pair".
+3. Pair your Telegram account: tap "Open in Telegram" (or scan the QR code from another device) and press Start. From then on the bot answers only your account by default; it greets you with "Connected to Mika!".
 
-- 支持：文本任务与追问回复、收发图片、超长回复自动分段、手机自动化与远程解锁。
-- 页面上可以「发送测试消息」「打开对话」；「解绑机器人」会移除保存的令牌并解绑当前账号，之后可以随时重新配对。
+- Supported: text tasks and follow-up replies, sending and receiving images, auto-splitting long replies, phone automation and remote unlock.
+- The page also has "Send test" and "Open chat". "Unbind bot" removes the saved token and unpairs your account; you can pair again anytime.
 
 ## Discord
 
-用你自己的 Discord 机器人，默认在私信里和 Mika 对话；也能在服务器频道里 @ 它（见下文「在群里 @Mika」）。
+Uses your own Discord bot in private DMs by default; you can also @mention it in server channels (see "Use Mika in groups" below).
 
-第 1 步 · 创建并验证机器人：
+Step 1 · Create & verify bot:
 
-1. 点「打开开发者后台」并登录，点 New Application 起个名字，进入 Bot 页面，点 Reset Token 并复制令牌。
-2. 把令牌粘贴到「机器人令牌」里，点「验证令牌」。私聊不需要勾选任何服务器权限。
+1. Tap "Open Developer Portal", sign in, click New Application (give it a name), open the Bot tab, and tap Reset Token → Copy.
+2. Paste the token into "Bot Token" and tap "Verify Bot Token". No server permissions are needed for DMs.
 
-第 2 步 · 配对你的 Discord 私聊：
+Step 2 · Pair your Discord DM:
 
-1. 先把机器人加到一个私人服务器：Discord 要求共处同一服务器或先授权应用才允许私聊。点「添加机器人」，选一个私人服务器，点 Authorize。
-2. 复制页面上的配对指令（形如 `!pair` 加一次性配对码）。
-3. 打开和机器人的私聊，粘贴并发送。配对成功后机器人会回复「已与 Mika 配对成功！」。
+1. Add the bot to a private server first: Discord blocks DMs until you share a server or authorize the app. Tap "Add bot", pick a private server, and tap Authorize.
+2. Copy the pairing code shown on the page (`!pair` followed by a one-time code).
+3. Open the bot DM, paste and send it. The bot replies "Paired with Mika!" when done.
 
-- 支持：文字消息与多轮回复、图片收发与截图、长回复自动分段、远程控制手机任务。
-- 「接收 Discord 消息」打开时，Mika 在后台保持和 Discord 的连接。
-- Discord 拒绝令牌时页面会提示「令牌无效」，到开发者后台核对或重新生成，再点「更换令牌」。
+- Supported: text messages and follow-up replies, images and screenshots, auto-split long replies, remote phone tasks.
+- While "Receive Discord messages" is on, Mika keeps the Discord connection open in the background.
+- If Discord rejects the token, the page says so; check or regenerate it in the Developer Portal and change the token.
 
 ## Slack
 
-用你自己的 Slack 应用，走 Socket Mode，不需要任何公网服务器。
+Uses your own Slack app over Socket Mode, so no public server is needed.
 
-第 1 步 · 创建并验证 Slack 应用：
+Step 1 · Create & verify Slack app:
 
-1. 点「复制应用配置」，一键复制预设好的应用配置清单，不用手动勾选权限。
-2. 点「打开 Slack 后台」→ Create New App → From a manifest，选择工作区、粘贴配置，点 Install to Workspace。
-3. 粘贴两个令牌：在 Basic Information → App-Level Tokens 生成一个带 `connections:write` 权限的 `xapp-` 令牌，填进「App-Level Token」；在 OAuth & Permissions 复制 `xoxb-` 开头的 Bot Token，填进「Bot Token」。点「验证令牌」。
+1. Tap "Copy setup config" to copy a ready-made app manifest, so you don't have to set permissions by hand.
+2. Tap "Open Slack Apps" → Create New App → From a manifest, pick your workspace, paste the config, and click Install to Workspace.
+3. Paste your two tokens: under Basic Information → App-Level Tokens, create an `xapp-` token with `connections:write` and paste it into "App-Level Token"; under OAuth & Permissions, copy the `xoxb-` Bot Token into "Bot Token". Tap "Verify Tokens".
 
-第 2 步 · 配对你的 Slack 私聊：
+Step 2 · Pair your Slack DM:
 
-1. 复制页面上的配对指令（形如 `!pair` 加一次性配对码）。
-2. 打开和 Mika 应用的私聊，粘贴并发送。
+1. Copy the pairing code shown on the page (`!pair` followed by a one-time code).
+2. Open your Mika app DM in Slack, paste and send it.
 
-- 支持：文字消息与多轮回复、图片收发、长回复自动分段、远程控制手机任务。
-- 提示要开启 Socket Mode 时，到 Slack 应用后台的 Settings → Socket Mode 打开它，Mika 会自己重新连上。
+- Supported: text messages and follow-up replies, sending and receiving images, auto-split long replies, remote phone tasks.
+- If the page asks you to enable Socket Mode, turn it on under Settings → Socket Mode in your Slack app; Mika reconnects by itself.
 
-## 在群里 @Mika（Telegram、Discord、Slack）
+## Use Mika in groups (Telegram, Discord, Slack)
 
-这三个渠道默认只认你的私聊。想在群里用，到该渠道的页面（配对之后）打开「服务器与群聊」一节里的开关。三个开关逐级放开，上一级关掉时下一级跟着关：
+By default these three channels only answer your private chat. To use one in a group, turn on the switches under "Servers & groups" on that channel's page (shown after pairing). The three switches open up step by step; turning an upper one off turns the lower ones off too.
 
-- 「允许服务器与群聊 @ 回复」：打开后，群里或服务器频道里有人 @ 它时才回复，没 @ 的消息不看、不存；回复就回在那个群或频道里。Slack 的回复挂在 @ 它的那条消息下面（消息列里），Discord 的回复引用那条消息。群里每个人各有一条对话，别人插话、说「停」只影响他自己那条，碰不到你的任务。
-- 「允许群里任何人 @ 使用」：默认只有你能在群里叫它。打开后，群里任何人 @ 它都能聊天、让它上网查资料；它不会替别人用你的手机，也不会用你的个人信息。
-- 「允许他人控制手机执行任务」：打开后，别人也能像你一样让它用你的手机办事。打开前有一句确认：群里任何 @ 它的人都能让你的手机打开应用、执行任务并看到结果，Mika 也可能为他们用到你存下的信息。只在信得过的小群里打开。
+- "Allow server & group mentions": Mika answers in a group or server channel only when someone @mentions it. Messages that don't mention it are neither read nor saved, and the reply goes back to that group or channel. On Slack the reply goes into the thread under the message that mentioned it; on Discord it quotes that message. Each person in the group has their own conversation, so someone else's follow-up or "stop" only affects their own line, never your task.
+- "Allow anyone on mention": by default only you can call Mika in a group. With this on, anyone in the group can chat with it and have it look things up on the web; it won't use your phone or your personal info for them.
+- "Allow phone tasks for others": with this on, other people can have Mika use your phone, just like you. There is a confirmation first: anyone in the group who @mentions Mika will be able to open apps and run tasks on your phone and see the results, and Mika can use your saved info for them. Only turn this on in small groups you trust.
 
-群消息永远不会解锁你的屏幕：亮屏和解锁只对你自己的私聊生效。付款确认仍然只能在手机上处理。
+Group messages never unlock your screen: wake and unlock only works from your own private chat. Payment confirmations still have to be handled on the phone.
 
-各平台的准备步骤（页面里也列了同样的步骤）：
+What to set up on each platform (the same steps are listed on the page):
 
-- Telegram：把机器人拉进群（群名 → 添加成员）。Telegram 的隐私模式默认开着，机器人看不到群里的 @，要给 @BotFather 发 /setprivacy，选这个机器人，再选 Disable；或者把机器人设为群管理员。之后在群里发「@你的机器人 + 要办的事」，或者直接回复它的消息。
-- Discord：用配对时的「添加机器人」链接把机器人加进服务器；机器人要能看到那个频道、能在里面发消息（频道设置 → 权限），大多数服务器默认就可以。在那个频道发「@你的机器人 + 要办的事」。
-- Slack：用 Mika 提供的配置新建的应用已经能收到 @；更早建的应用要在 Slack 应用后台的 OAuth & Permissions 里加上 app_mentions:read、在 Event Subscriptions 里订阅 app_mention，再重新安装到工作区。在频道里发 /invite @你的应用名 把它邀请进来，然后发「@Mika + 要办的事」。
+- Telegram: add the bot to the group (tap the group name → Add members). With Telegram's privacy mode on by default the bot can't see @mentions in groups, so send /setprivacy to @BotFather, pick your bot and choose Disable, or make the bot an admin of the group instead. Then write "@your_bot + what you need" in the group, or reply to one of its messages.
+- Discord: add the bot to the server with the same "Add bot" link as when pairing. The bot needs to see the channel and send messages there (channel settings → Permissions); most servers allow this already. In that channel, write "@your_bot + what you need".
+- Slack: apps created from Mika's setup config can already see @mentions. For an older app, add app_mentions:read under OAuth & Permissions in the Slack app settings and subscribe to app_mention under Event Subscriptions, then install it to the workspace again. In the channel, send /invite @your_app_name to invite it, then write "@Mika + what you need".
 
-## 飞书
+## Feishu
 
-飞书不在 App 里配置，而是在电脑上运行连接器 `companions/mika-feishu`，经局域网或私有组网把任务交给手机上的 Mika。步骤见[飞书](feishu.md)。
+Feishu is not set up inside the app. A connector runs on your computer (`companions/mika-feishu`) and hands tasks to Mika on the phone over your local or private network. See [Feishu](feishu.md).
