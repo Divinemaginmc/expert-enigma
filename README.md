@@ -11,15 +11,9 @@ Operates any Android app on a hidden virtual screen, browses the web, runs Pytho
 
 <br/>
 
-[![Download APK](https://shields.io)](https://github.com)
-[![Source Repo](https://shields.io)](https://github.com)
+**[ ⬇️ Download Latest APK ](../../releases/latest)** &nbsp;·&nbsp; **[ 📦 Source Code ](../../tree/main)** &nbsp;·&nbsp; **[ ⚙️ GitHub Actions ](../../actions)**
 
-<br/>
-
-![Android](https://shields.io)
-![Root](https://shields.io)
-![Privacy](https://shields.io)
-![License](https://shields.io)
+`Android 10–16` &nbsp;•&nbsp; `Zero Root` &nbsp;•&nbsp; `Local-First Privacy` &nbsp;•&nbsp; `Apache-2.0 License`
 
 </div>
 
@@ -74,7 +68,7 @@ Control your phone from anywhere or let desktop AI coding agents dispatch tasks 
 
 ## 🚀 Quick Start (3 Steps)
 
-1. **Install APK:** Download the latest build from [Releases](https://github.com) (Android 10+ required; Android 14–16 recommended for full background virtual display focus).
+1. **Install APK:** Download the latest build from **[Releases](../../releases/latest)** (Android 10+ required; Android 14–16 recommended for full background virtual display focus).
 2. **Connect a Model:** Open **Settings → Model** and add an API key, local server endpoint (**Ollama / LM Studio**), or sign in directly with a **ChatGPT, xAI/Grok, or OpenRouter** account.
 3. **Enable Phone Control:** Open **Settings → Set up phone control** and complete the one-time Wireless Debugging pairing wizard to unlock background app automation.
 
@@ -96,11 +90,17 @@ Control your phone from anywhere or let desktop AI coding agents dispatch tasks 
 
 ## 🏗️ System Architecture
 
-```mermaid
-flowchart LR
-    User["Voice / Text / Capsule"] --> Core["Vexia Zovex Core<br/>(On-Device Agent)"]
-    Core <--> LLM["LLM & Multimodal Providers<br/>(Direct Encrypted Connection)"]
-    Core --> VDisplay["Background Virtual Display<br/>(Wireless ADB + Accessibility)"] --> Apps["Any Android App"]
-    Core --> Browser["Built-In Browser"] --> Web["Websites & Research"]
-    Core --> Sandbox["ARM64 Linux Sandbox<br/>(Python · Node · Shell)"]
-    Core --> Comms["Live Voice Calls & MCP Bridge"]
+```text
+┌───────────────────────────┐
+│  Voice / Text / Capsule   │
+└─────────────┬─────────────┘
+              ▼
+┌───────────────────────────┐      ┌─────────────────────────────────────┐
+│     VEXIA ZOVEX CORE      │◄────►│   LLM & Multimodal Model Providers  │
+│     (On-Device Agent)     │      │    (Direct Encrypted Connection)    │
+└─────────────┬─────────────┘      └─────────────────────────────────────┘
+              │
+              ├──► Background Virtual Display ──► Any Android App
+              ├──► Built-In Desktop Browser   ──► Websites & Research
+              ├──► ARM64 Linux Sandbox        ──► Python · Node · Shell
+              └──► Comms & Remote Bridge      ──► Live Calls · MCP · Chat Bots
