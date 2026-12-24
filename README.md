@@ -104,5 +104,3 @@ flowchart LR
     Core --> Browser["Built-In Browser"] --> Web["Websites & Research"]
     Core --> Sandbox["ARM64 Linux Sandbox<br/>(Python · Node · Shell)"]
     Core --> Comms["Live Voice Calls & MCP Bridge"]
-
-[Apache-2.0](LICENSE) · [NOTICE](NOTICE) · [Third-party components](licenses/THIRD_PARTY_NOTICES.md)
