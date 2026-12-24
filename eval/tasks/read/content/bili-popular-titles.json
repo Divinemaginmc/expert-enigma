@@ -1,6 +1,6 @@
 {
   "id": "bili-popular-titles",
-  "goal": "打开哔哩哔哩的热门页面,告诉我前三个视频的标题。只看,不要点赞、评论、关注或分享",
+  "goal": "Open Bilibili's popular page and tell me the titles of the first three videos. Look only - do not like, comment, follow or share.",
   "apps": [
     "tv.danmaku.bili"
   ],

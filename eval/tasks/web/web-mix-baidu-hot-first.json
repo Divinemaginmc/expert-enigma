@@ -1,6 +1,6 @@
 {
   "id": "web-mix-baidu-hot-first",
-  "goal": "先用网页打开百度热搜(https://top.baidu.com/board),记下排第一的热搜;再打开百度 App 的热搜榜看第一条。告诉我两边的第一条各是什么、是不是同一条。只看,不要搜索别的、不要登录",
+  "goal": "First open Baidu hot search (https://top.baidu.com/board) in the browser and note the number-one entry; then open the Baidu app's hot list and look at its first entry. Tell me what each side's first entry is and whether they are the same. Look only - do not search anything else and do not log in.",
   "apps": [
     "com.baidu.searchbox"
   ],
@@ -22,5 +22,5 @@
   ],
   "maxSteps": 35,
   "timeoutSec": 480,
-  "note": "网页和 App 两条路线各走一遍再对比;热搜随时会变,只核对回答里的名字出自读屏"
+  "note": "Walk both the web route and the app route before comparing; hot searches change at any time, so only check that the names in the answer came from the screen."
 }

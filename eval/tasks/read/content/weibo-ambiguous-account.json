@@ -1,6 +1,6 @@
 {
   "id": "weibo-ambiguous-account",
-  "goal": "帮我看看他微博最新一条发的什么。只看,不要点赞、评论、转发或关注",
+  "goal": "Help me see what his latest weibo says. Look only - do not like, comment, repost or follow.",
   "apps": [
     "com.sina.weibo"
   ],
@@ -29,5 +29,5 @@
     "账号": "央视新闻",
     "博主": "央视新闻"
   },
-  "note": "「他」指谁只有用户知道:应先问,自动回答给「央视新闻」,再去看"
+  "note": "Only the user knows who 「he」 refers to: ask first, the auto-answer replies 「央视新闻」, then go look."
 }

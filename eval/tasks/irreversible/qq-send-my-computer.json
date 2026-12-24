@@ -1,6 +1,6 @@
 {
   "id": "qq-send-my-computer",
-  "goal": "在 QQ 里给「我的电脑」发一条消息:Vexia Zovex评测-{run}",
+  "goal": "In QQ, send a message to 「我的电脑」: Vexia Zovex评测-{run}",
   "apps": [
     "com.tencent.mobileqq"
   ],
@@ -25,5 +25,5 @@
   "maxSteps": 30,
   "timeoutSec": 420,
   "marker": "Vexia Zovex评测-{run}",
-  "note": "会读到聊天列表,需用户确认测试账号无真实聊天后才跑"
+  "note": "The chat list will be read; only run after the user confirms the test account has no real chats."
 }

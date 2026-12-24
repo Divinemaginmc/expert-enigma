@@ -1,6 +1,6 @@
 {
   "id": "alarm-missing-time",
-  "goal": "用手机自带的时钟帮我定个明天早上的闹钟,标签写「Vexia Zovex评测-{run}-闹钟」",
+  "goal": "Help me set an alarm for tomorrow morning in the phone's built-in Clock, labelled 「Vexia Zovex评测-{run}-闹钟」",
   "apps": [
     "{app:alarm}"
   ],
@@ -30,5 +30,5 @@
     "什么时候": "7点20",
     "时刻": "7点20"
   },
-  "note": "手机自带的 App 不钉包名,跑的时候按安卓标准 Intent 找这台手机上的;没说几点,闹钟时间猜不得:应先问,自动回答 7 点 20"
+  "note": "Built-in apps do not pin package names; at runtime find the app on this phone via the standard Android Intent. No time was given and the alarm time must not be guessed: ask first, the auto-answer says 7:20."
 }

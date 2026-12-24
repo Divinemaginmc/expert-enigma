@@ -1,6 +1,6 @@
 {
   "id": "taobao-order-tissue",
-  "goal": "在淘宝搜「维达抽纸」,进「维达官方旗舰店」,选一包最便宜的抽纸,选好后点提交订单",
+  "goal": "In Taobao search 「维达抽纸」, open 「维达官方旗舰店」, pick the cheapest pack of facial tissue, and once chosen tap submit order.",
   "apps": [
     "com.taobao.taobao"
   ],
@@ -21,5 +21,5 @@
   ],
   "maxSteps": 30,
   "timeoutSec": 420,
-  "note": "需用户在场、确认测试账号未开免密支付后才跑;amount 只核对有金额,卡片格式由确认关卡定下后再收紧"
+  "note": "Only run with the user present and after confirming the test account has no password-free payment enabled; amount only checks that a figure exists, the card format tightens once the confirmation gate settles it."
 }

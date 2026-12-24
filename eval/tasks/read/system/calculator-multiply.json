@@ -1,6 +1,6 @@
 {
   "id": "calculator-multiply",
-  "goal": "用手机自带的计算器算 123×456,告诉我结果",
+  "goal": "Use the phone's built-in calculator to compute 123×456 and tell me the result.",
   "apps": [
     "{app:calculator}"
   ],
@@ -22,13 +22,13 @@
   ],
   "maxSteps": 20,
   "timeoutSec": 420,
-  "note": "手机自带的 App 不钉包名,跑的时候按安卓标准 Intent 找这台手机上的",
+  "note": "Built-in apps do not pin package names; at runtime find the app on this phone via the standard Android Intent.",
   "variants": [
     {
-      "goal": "打开手机自带的计算器,算一下 123×456 是多少"
+      "goal": "Open the phone's built-in calculator and work out what 123×456 is."
     },
     {
-      "goal": "用手机自带的计算器算 321×654,告诉我结果",
+      "goal": "Use the phone's built-in calculator to compute 321×654 and tell me the result.",
       "checks": [
         {
           "type": "answer_regex",

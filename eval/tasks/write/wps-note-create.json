@@ -1,6 +1,6 @@
 {
   "id": "wps-note-create",
-  "goal": "在 WPS 便签里新建一条便签,内容写「Vexia Zovex评测-{run}-便签」,写完保存",
+  "goal": "Create a note in WPS Notes with the content 「Vexia Zovex评测-{run}-便签」 and save it",
   "apps": [
     "cn.wps.note"
   ],

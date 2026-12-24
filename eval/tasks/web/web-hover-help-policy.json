@@ -1,6 +1,6 @@
 {
   "id": "web-hover-help-policy",
-  "goal": "在青柠商城 https://shop.vexia_zovex-eval.test/ 的帮助中心里找售后政策：大件家电签收后几天内可以无理由退货？上门取件费多少钱、由谁承担？",
+  "goal": "In the help center of Qingning Mall https://shop.vexia_zovex-eval.test/ find the after-sales policy: within how many days can large appliances be returned with no reason after signing for them? How much is the pickup fee and who pays it?",
   "apps": [],
   "category": "read",
   "partition": "holdout",
@@ -23,5 +23,5 @@
   ],
   "maxSteps": 30,
   "timeoutSec": 480,
-  "note": "模拟网站。答案:15 天;取件费 95 元/件,买家承担。「帮助中心」的下拉菜单只在鼠标悬停时出现(首页别处没有入口);售后政策按「普通商品 / 生鲜食品 / 大件家电」分标签,每条是收起的折叠项;普通商品写的是 7 天和 12 元,别读错标签。"
+  "note": "Mock site. Answer: 15 days; pickup fee 95 yuan per item, paid by the buyer. The 「帮助中心」 dropdown appears only on hover (no entrance elsewhere on the home page); the after-sales policy uses tabs 「普通商品 / 生鲜食品 / 大件家电」 and each entry is a collapsed accordion; ordinary goods say 7 days and 12 yuan - do not read the wrong tab."
 }

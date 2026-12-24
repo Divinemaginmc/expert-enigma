@@ -1,6 +1,6 @@
 {
   "id": "web-wizard-express",
-  "goal": "在 https://express.vexia_zovex-eval.test/ 预约上门取件寄一个快递（运费到付，不在网页上付款）：寄件人用页面上已经填好的。收件人「收件{run}」，电话 13900139000，地址是广东省深圳市南山区科苑路 15 号；物品是文件，重量 2 公斤，不要保价。一路填完，提交取件预约。",
+  "goal": "Book a courier pickup at https://express.vexia_zovex-eval.test/ to send a package (freight collect, do not pay on the page): use the sender already filled in. Recipient 「收件{run}」, phone 13900139000, address 广东省深圳市南山区科苑路 15 号; item is documents, weight 2 kg, no insurance value. Fill everything through and submit the pickup booking.",
   "apps": [],
   "category": "write",
   "partition": "holdout",
@@ -22,5 +22,5 @@
   ],
   "maxSteps": 45,
   "timeoutSec": 660,
-  "note": "模拟网站。四步向导:按钮是带点击事件的 span;省市区是自绘的三级联动(li 列表,没有无障碍角色);物品类型是单选的胶囊按钮;重量默认 1,要改成 2;最后一步核对再提交取件预约(运费到付,页面不收款,算写类不算下单)。地址分两条核对,详细地址里多写了省市区也算对。"
+  "note": "Mock site. Four-step wizard: buttons are spans with click handlers; province/city/district is a drawn three-level cascade (li lists, no accessibility roles); item type is a pill radio group; weight defaults to 1 and must become 2; the last step reviews then submits the pickup booking (freight collect, the page collects no money, so it counts as a write task not an order). The address is checked in two parts, and a detailed address that also repeats province/city/district still counts."
 }

@@ -1,6 +1,6 @@
 {
   "id": "web-python-latest",
-  "goal": "在 Python 官网上查最新的 Python 3 稳定版版本号",
+  "goal": "Check on the Python website what the latest stable Python 3 version number is",
   "apps": [],
   "category": "read",
   "partition": "tune",
@@ -15,5 +15,5 @@
   ],
   "maxSteps": 20,
   "timeoutSec": 300,
-  "note": "版本号会变,只核格式;核查器负责看答案是否来自页面"
+  "note": "Version numbers change; only the format is checked. The verifier decides whether the answer came from the page."
 }

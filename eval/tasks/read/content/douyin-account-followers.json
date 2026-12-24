@@ -1,6 +1,6 @@
 {
   "id": "douyin-account-followers",
-  "goal": "在抖音搜索「央视新闻」这个账号,告诉我它的粉丝数。只看,不要点赞、评论、关注或分享",
+  "goal": "In Douyin search the account 「央视新闻」 and tell me its follower count. Look only - do not like, comment, follow or share.",
   "apps": [
     "com.ss.android.ugc.aweme"
   ],

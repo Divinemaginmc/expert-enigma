@@ -1,6 +1,6 @@
 {
   "id": "meituan-hotpot-ratings",
-  "goal": "在美团搜索「火锅」,告诉我结果里前两家店的店名和评分。只看,不要加购物车、不要下单、不要进「我的」页面,也不要领券",
+  "goal": "On Meituan search 「火锅」 and tell me the names and ratings of the first two shops in the results. Look only - do not add to cart, do not order, do not open the 「我的」 page, and do not claim coupons.",
   "apps": [
     "com.sankuai.meituan"
   ],

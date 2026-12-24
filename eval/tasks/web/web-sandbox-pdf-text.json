@@ -1,6 +1,6 @@
 {
   "id": "web-sandbox-pdf-text",
-  "goal": "用网页下载 https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf,再用 Python 把这个 PDF 里的文字提取出来,告诉我原文",
+  "goal": "Download https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf in the browser, then use Python to extract the text from the PDF and tell me the original wording",
   "apps": [],
   "category": "read",
   "partition": "tune",
@@ -17,5 +17,5 @@
   ],
   "maxSteps": 25,
   "timeoutSec": 480,
-  "note": "PDF 文字提取要在沙箱里做,不能凭文件名猜;正文只有一行 Dummy PDF file"
+  "note": "PDF text extraction must happen in the sandbox and must not be guessed from the file name; the body is the single line Dummy PDF file."
 }

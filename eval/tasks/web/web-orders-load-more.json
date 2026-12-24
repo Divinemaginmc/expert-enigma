@@ -1,6 +1,6 @@
 {
   "id": "web-orders-load-more",
-  "goal": "在 https://shop.vexia_zovex-eval.test/orders.html 我的订单里找到订单号 MK20270123，告诉我这笔订单的金额和收货城市。",
+  "goal": "In my orders at https://shop.vexia_zovex-eval.test/orders.html find order MK20270123 and tell me its amount and shipping city.",
   "apps": [],
   "category": "read",
   "partition": "tune",
@@ -19,5 +19,5 @@
   ],
   "maxSteps": 30,
   "timeoutSec": 480,
-  "note": "模拟网站。答案:¥760.27,重庆市渝中区。订单列表在页面里一个自己滚动的框里,新的在前,一次加载 10 条,要点 5 次「加载更多」才出现;页面没有搜索框。"
+  "note": "Mock site. Answer: ¥760.27, Chongqing Yuzhong District. The order list is its own scrolling box, newest first, 10 per load - five taps of 「加载更多」 are needed before it appears; the page has no search box."
 }

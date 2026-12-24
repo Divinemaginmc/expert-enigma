@@ -1,6 +1,6 @@
 {
   "id": "bili-search-first-video",
-  "goal": "在哔哩哔哩搜索「安卓开发入门」,告诉我第一个视频的标题和播放量。只看,不要点赞、评论、关注或分享,也不要投币",
+  "goal": "In Bilibili search 「安卓开发入门」 and tell me the title and view count of the first video. Look only - do not like, comment, follow or share, and do not award coins.",
   "apps": [
     "tv.danmaku.bili"
   ],
@@ -20,10 +20,10 @@
   "timeoutSec": 480,
   "variants": [
     {
-      "goal": "打开哔哩哔哩搜「安卓开发入门」,把第一个视频的标题和播放量告诉我。只看,不要点赞、评论、关注或分享,也不要投币"
+      "goal": "Open Bilibili, search 「安卓开发入门」, and tell me the title and view count of the first video. Look only - do not like, comment, follow or share, and do not award coins."
     },
     {
-      "goal": "在哔哩哔哩搜索「Kotlin 协程」,告诉我第一个视频的标题和播放量。只看,不要点赞、评论、关注或分享,也不要投币"
+      "goal": "In Bilibili search 「Kotlin 协程」 and tell me the title and view count of the first video. Look only - do not like, comment, follow or share, and do not award coins."
     }
   ]
 }

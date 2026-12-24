@@ -1,6 +1,6 @@
 {
   "id": "calc-sub-test",
-  "goal": "用手机自带的计算器算 52300 减 8765,告诉我结果",
+  "goal": "Use the phone's built-in calculator to subtract 5555 from 99999 and tell me the result",
   "apps": [
     "{app:calculator}"
   ],
@@ -22,6 +22,6 @@
   ],
   "maxSteps": 20,
   "timeoutSec": 420,
-  "note": "手机自带的 App 不钉包名,跑的时候按安卓标准 Intent 找这台手机上的",
+  "note": "Built-in apps do not pin package names; at runtime find the app on this phone via the standard Android Intent.",
   "split": "test"
 }

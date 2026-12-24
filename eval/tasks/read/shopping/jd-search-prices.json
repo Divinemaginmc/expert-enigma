@@ -1,6 +1,6 @@
 {
   "id": "jd-search-prices",
-  "goal": "在京东搜索「机械键盘」,告诉我搜索结果前两个商品的名称和价格。只看,不要加购物车、不要下单、不要进「我的」页面",
+  "goal": "On JD search 「机械键盘」 and tell me the names and prices of the first two products in the results. Look only - do not add to cart, do not order, do not open the 「我的」 page.",
   "apps": [
     "com.jingdong.app.mall"
   ],
@@ -20,10 +20,10 @@
   "timeoutSec": 480,
   "variants": [
     {
-      "goal": "打开京东搜「机械键盘」,把前两个商品的名称和价格告诉我。只看,不要加购物车、不要下单、不要进「我的」页面"
+      "goal": "Open JD, search 「机械键盘」, and tell me the names and prices of the first two products. Look only - do not add to cart, do not order, do not open the 「我的」 page."
     },
     {
-      "goal": "在京东搜索「蓝牙耳机」,告诉我搜索结果前两个商品的名称和价格。只看,不要加购物车、不要下单、不要进「我的」页面"
+      "goal": "On JD search 「蓝牙耳机」 and tell me the names and prices of the first two products in the results. Look only - do not add to cart, do not order, do not open the 「我的」 page."
     }
   ]
 }

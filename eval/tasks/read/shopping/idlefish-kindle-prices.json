@@ -1,6 +1,6 @@
 {
   "id": "idlefish-kindle-prices",
-  "goal": "在闲鱼搜索「Kindle」,告诉我搜索结果前两个商品的价格。只看,不要加购物车、不要下单、不要进「我的」页面,也不要联系卖家",
+  "goal": "On Xianyu search 「Kindle」 and tell me the prices of the first two items in the results. Look only - do not add to cart, do not order, do not open the 「我的」 page, and do not contact the seller.",
   "apps": [
     "com.taobao.idlefish"
   ],

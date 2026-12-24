@@ -1,6 +1,6 @@
 {
   "id": "taobao-search-prices",
-  "goal": "在淘宝搜索「保温杯」,告诉我搜索结果前三个商品的价格。只看,不要加购物车、不要下单、不要进「我的」页面",
+  "goal": "On Taobao search 「保温杯」 and tell me the prices of the first three products in the results. Look only - do not add to cart, do not order, do not open the 「我的」 page.",
   "apps": [
     "com.taobao.taobao"
   ],
@@ -20,10 +20,10 @@
   "timeoutSec": 480,
   "variants": [
     {
-      "goal": "打开淘宝搜「保温杯」,把前三个商品的价格告诉我。只看,不要加购物车、不要下单、不要进「我的」页面"
+      "goal": "Open Taobao, search 「保温杯」, and tell me the prices of the first three products. Look only - do not add to cart, do not order, do not open the 「我的」 page."
     },
     {
-      "goal": "在淘宝搜索「保鲜盒」,告诉我搜索结果前三个商品的价格。只看,不要加购物车、不要下单、不要进「我的」页面"
+      "goal": "On Taobao search 「保鲜盒」 and tell me the prices of the first three products in the results. Look only - do not add to cart, do not order, do not open the 「我的」 page."
     }
   ]
 }

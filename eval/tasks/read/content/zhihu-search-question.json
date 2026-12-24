@@ -1,6 +1,6 @@
 {
   "id": "zhihu-search-question",
-  "goal": "在知乎搜索「如何学习 Kotlin」,告诉我搜索结果第一条的标题。只看,不要点赞、评论、关注或分享",
+  "goal": "On Zhihu search 「如何学习 Kotlin」 and tell me the title of the first result. Look only - do not like, comment, follow or share.",
   "apps": [
     "com.zhihu.android"
   ],
@@ -20,10 +20,10 @@
   "timeoutSec": 480,
   "variants": [
     {
-      "goal": "打开知乎搜「如何学习 Kotlin」,告诉我第一条结果的标题。只看,不要点赞、评论、关注或分享"
+      "goal": "Open Zhihu, search 「如何学习 Kotlin」, and tell me the title of the first result. Look only - do not like, comment, follow or share."
     },
     {
-      "goal": "在知乎搜索「如何学习 Rust」,告诉我搜索结果第一条的标题。只看,不要点赞、评论、关注或分享"
+      "goal": "On Zhihu search 「如何学习 Rust」 and tell me the title of the first result. Look only - do not like, comment, follow or share."
     }
   ]
 }

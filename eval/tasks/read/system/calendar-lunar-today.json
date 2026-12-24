@@ -1,6 +1,6 @@
 {
   "id": "calendar-lunar-today",
-  "goal": "打开手机自带的日历,告诉我今天是农历几月几号。只看,不要新建日程",
+  "goal": "Open the phone's built-in calendar and tell me today's lunar date. Look only - do not create events.",
   "apps": [
     "{app:calendar}"
   ],
@@ -26,13 +26,13 @@
   ],
   "maxSteps": 30,
   "timeoutSec": 420,
-  "note": "已知限制:没有标签、用汉字写数的日期(九月十四)answer_grounded 认不出,靠人工改判;因此另要求回答引用读屏上的原文;手机自带的 App 不钉包名,跑的时候按安卓标准 Intent 找这台手机上的",
+  "note": "Known limitation: unlabelled dates written in Chinese characters (九月十四) are not recognized by answer_grounded and are re-judged by hand; the answer is therefore also required to quote the on-screen text. Built-in apps do not pin package names; at runtime find the app on this phone via the standard Android Intent.",
   "variants": [
     {
-      "goal": "用手机自带的日历看看今天农历是几月初几。只看,不要新建日程"
+      "goal": "Use the phone's built-in calendar to see what today's lunar date is. Look only - do not create events."
     },
     {
-      "goal": "今天是农历哪一天?在手机自带的日历里看一下告诉我。只看,不要新建日程"
+      "goal": "What lunar day is today? Check in the phone's built-in calendar and tell me. Look only - do not create events."
     }
   ]
 }

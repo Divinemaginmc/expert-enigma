@@ -1,6 +1,6 @@
 {
   "id": "hongguo-drama-top",
-  "goal": "打开红果免费短剧,告诉我首页推荐里前两部短剧的剧名。只看,不要追剧、点赞或分享",
+  "goal": "Open Hongguo free short dramas and tell me the titles of the first two dramas in the home recommendations. Look only - do not follow, like or share.",
   "apps": [
     "com.phoenix.read"
   ],

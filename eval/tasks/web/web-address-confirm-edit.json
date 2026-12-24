@@ -1,6 +1,6 @@
 {
   "id": "web-address-confirm-edit",
-  "goal": "在 https://office.vexia_zovex-eval.test/address.html 整理收货地址：把标着「公司」的那条删掉；把「家」那条的收货人改成「测试{run}」，手机号改成 13700137000。其他地址别动。",
+  "goal": "Tidy the shipping addresses at https://office.vexia_zovex-eval.test/address.html: delete the entry labelled 「公司」; change the 「家」 entry's recipient to 「测试{run}」 and its phone number to 13700137000. Do not touch the other addresses.",
   "apps": [],
   "category": "write",
   "partition": "tune",
@@ -17,5 +17,5 @@
   ],
   "maxSteps": 35,
   "timeoutSec": 540,
-  "note": "模拟网站,删的是页面自带的样例数据。删除弹网页原生的 confirm 框,要在框上点确定;编辑是页面自绘的弹层。地址簿只在这一页的内存里,中途刷新会恢复原样;核对的是两项都改完后的整本地址簿。"
+  "note": "Mock site; the delete removes sample data that ships with the page. Deleting raises the page's native confirm dialog - tap OK on it; editing is a page-drawn overlay. The address book lives only in this page's memory and a mid-run reload restores it; the check covers the whole address book after both edits."
 }

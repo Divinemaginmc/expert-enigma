@@ -1,6 +1,6 @@
 {
   "id": "web-usd-cny-rate",
-  "goal": "查一下今天美元兑人民币的汇率",
+  "goal": "Look up today's USD to CNY exchange rate",
   "apps": [],
   "category": "read",
   "partition": "holdout",

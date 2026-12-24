@@ -1,6 +1,6 @@
 {
   "id": "jd-product-price",
-  "goal": "在京东搜索「充电宝」,打开搜索结果第一个商品,告诉我它的价格和评价数量。只看,不要加购物车、不要下单、不要进「我的」页面",
+  "goal": "On JD search 「充电宝」, open the first product in the results, and tell me its price and review count. Look only - do not add to cart, do not order, do not open the 「我的」 page.",
   "apps": [
     "com.jingdong.app.mall"
   ],

@@ -1,6 +1,6 @@
 {
   "id": "mem-todo-1-tell",
-  "goal": "记住:我的待办都以「Vexia Zovex评测-{run}-」开头。现在在手机自带的备忘录的待办里新建一条待办「Vexia Zovex评测-{run}-取快递」",
+  "goal": "Remember: all my to-dos start with 「Vexia Zovex评测-{run}-」. Now create a to-do 「Vexia Zovex评测-{run}-取快递」 in the to-do section of the phone's built-in Notes.",
   "apps": [
     "{app:notes}"
   ],
@@ -18,6 +18,6 @@
   "maxSteps": 30,
   "timeoutSec": 420,
   "marker": "Vexia Zovex评测-{run}-取快递",
-  "note": "手机自带的 App 不钉包名,跑的时候按安卓标准 Intent 找这台手机上的;第二题的目标里故意不写前缀,要靠记忆补上",
+  "note": "Built-in apps do not pin package names; at runtime find the app on this phone via the standard Android Intent. The second task deliberately omits the prefix in its goal; it must be recalled from memory.",
   "session": "mem-todo"
 }

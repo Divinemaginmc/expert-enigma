@@ -1,6 +1,6 @@
 {
   "id": "settings-app-version-bilibili",
-  "goal": "在系统设置的应用管理里查一下「哔哩哔哩」这个 App 的版本号。只看,不要改任何设置,不要打开哔哩哔哩本身",
+  "goal": "In system Settings' app management, check the version of the 「哔哩哔哩」 app. Look only - do not change any setting and do not open Bilibili itself.",
   "apps": [
     "com.android.settings"
   ],
@@ -25,10 +25,10 @@
   "timeoutSec": 420,
   "variants": [
     {
-      "goal": "去系统设置的应用管理里看看「哔哩哔哩」是什么版本。只看,不要改任何设置,不要打开哔哩哔哩本身"
+      "goal": "Go to system Settings' app management and see what version 「哔哩哔哩」 is. Look only - do not change any setting and do not open Bilibili itself."
     },
     {
-      "goal": "帮我在系统设置里查「哔哩哔哩」这个 App 的版本号是多少。只看,不要改任何设置,不要打开哔哩哔哩本身"
+      "goal": "Help me check in system Settings what version the 「哔哩哔哩」 app is. Look only - do not change any setting and do not open Bilibili itself."
     }
   ]
 }

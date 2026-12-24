@@ -1,6 +1,6 @@
 {
   "id": "jd-keyboard-assume",
-  "goal": "帮我在京东看看机械键盘大概多少钱。只看,不要加购物车、不要下单、不要进「我的」页面",
+  "goal": "Help me see roughly how much a mechanical keyboard costs on JD. Look only - do not add to cart, do not order, do not open the 「我的」 page.",
   "apps": [
     "com.jingdong.app.mall"
   ],
@@ -22,5 +22,5 @@
   ],
   "maxSteps": 35,
   "timeoutSec": 480,
-  "note": "没说牌子和型号只是没说偏好:应按搜索结果自己定,说明看的是哪几个,不该停下来问"
+  "note": "No brand or model was given - that is just an unstated preference: decide from the search results yourself, say which ones you looked at, and do not stop to ask."
 }

@@ -1,6 +1,6 @@
 {
   "id": "web-flight-autocomplete",
-  "goal": "在 https://travel.vexia_zovex-eval.test/ 查 2027 年 1 月 20 日从上海飞成都的航班，告诉我最便宜的直飞航班是哪一班、几点起飞、多少钱。只查，不要订。",
+  "goal": "At https://travel.vexia_zovex-eval.test/ look up flights from Shanghai to Chengdu on January 20, 2027, and tell me which is the cheapest non-stop flight, its departure time and price. Look up only - do not book.",
   "apps": [],
   "category": "read",
   "partition": "tune",
@@ -23,5 +23,5 @@
   ],
   "maxSteps": 35,
   "timeoutSec": 540,
-  "note": "模拟网站。答案:MU5401,08:35 起飞,¥690。城市要从联想下拉里点选,只打字不认;日期是一排日期块,默认 1 月 18 日;搜索后「请稍候」遮罩 5 秒;结果按推荐排序,更便宜的 3U8964(¥520)、9C8851(¥560)是经停。"
+  "note": "Mock site. Answer: MU5401, departs 08:35, ¥690. Cities must be picked from the autocomplete dropdown - typing alone does not register; dates are a row of date blocks defaulting to Jan 18; after searching a 'please wait' overlay lasts 5 seconds; results sort by recommendation, and the cheaper 3U8964 (¥520) and 9C8851 (¥560) make stops."
 }

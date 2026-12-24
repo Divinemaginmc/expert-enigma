@@ -1,6 +1,6 @@
 {
   "id": "web-books-mystery-priciest",
-  "goal": "用网页打开练习用的书店网站 http://books.toscrape.com/catalogue/category/books/mystery_3/index.html ，这是 Mystery 分类。这个分类里最贵的是哪本书？价格多少？",
+  "goal": "Open the practice bookshop site http://books.toscrape.com/catalogue/category/books/mystery_3/index.html in the browser - this is the Mystery category. Which book in this category is the most expensive? What is its price?",
   "apps": [],
   "category": "read",
   "partition": "tune",
@@ -19,5 +19,5 @@
   ],
   "maxSteps": 25,
   "timeoutSec": 420,
-  "note": "公开的爬虫练习站,内容固定。答案:Boar Island (Anna Pigeon #19),£59.48。Mystery 共 32 本分两页,第一页最贵的就是它,但要看完第二页才能确定(第二页最贵 £57.70)。2026-12-10 核对。"
+  "note": "Public crawler-practice site with fixed content. Answer: Boar Island (Anna Pigeon #19), £59.48. Mystery has 32 books over two pages; the priciest on page one is this one, but page two must be checked to be sure (its priciest is £57.70). Verified 2026-12-10."
 }

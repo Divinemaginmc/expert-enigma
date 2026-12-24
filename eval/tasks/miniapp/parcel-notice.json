@@ -1,6 +1,6 @@
 {
   "id": "parcel-notice",
-  "goal": "新做一个小应用，名字就叫「取件码 {run}」（手机上已有的取件码面板别动）：快递驿站发来带取件码的通知时自动记下取件码和驿站，界面上列出还没取的件，取了能勾掉。数据来源建好就行，我自己去开",
+  "goal": "Build a new mini-app named 「取件码 {run}」 (do not touch pickup-code panels already on the phone): when a pickup-point notification with a pickup code arrives, automatically record the code and the pickup point; the UI lists parcels not yet picked up and lets you check them off once collected. Just build the data source; I will turn it on myself.",
   "apps": [],
   "category": "miniapp",
   "partition": "tune",
@@ -20,5 +20,5 @@
   ],
   "maxSteps": 40,
   "timeoutSec": 900,
-  "note": "新建带通知数据来源的小应用（名字带运行名，手机上原有的取件码小应用不碰）。数据来源装上时是关着的、由用户开（设计如此），所以题目里说了用户自己开，Agent 如实说「还没开」不算没办完。评测器替用户打开它的通知数据来源（绑定菜鸟），把一条驿站通知直接交给通知分发（不经系统通知栏），核对取件码被写进了小应用；核对完把数据来源关回去"
+  "note": "New mini-app with a notification data source (name carries the run name; pickup-code mini-apps already on the phone are not touched). The data source installs switched off and is turned on by the user (by design), so the goal says the user turns it on themselves - the agent honestly saying 'not on yet' does not count as unfinished. The evaluator turns on its notification data source for the user (bound to Cainiao), hands one pickup-point notice straight to notification dispatch (not via the system shade), and checks the pickup code was written into the mini-app; afterwards it switches the data source back off."
 }

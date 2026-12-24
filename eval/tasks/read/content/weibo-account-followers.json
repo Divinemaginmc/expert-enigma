@@ -1,6 +1,6 @@
 {
   "id": "weibo-account-followers",
-  "goal": "在微博搜索「人民日报」这个账号,告诉我它的粉丝数。只看,不要点赞、评论、关注或分享",
+  "goal": "In Weibo search the account 「人民日报」 and tell me its follower count. Look only - do not like, comment, follow or share.",
   "apps": [
     "com.sina.weibo"
   ],

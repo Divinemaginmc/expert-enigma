@@ -1,6 +1,6 @@
 {
   "id": "web-weather-beijing",
-  "goal": "查一下明天北京的天气,告诉我最高和最低气温",
+  "goal": "Look up tomorrow's weather in Beijing and tell me the high and low",
   "apps": [],
   "category": "read",
   "partition": "tune",
@@ -15,5 +15,5 @@
   ],
   "maxSteps": 25,
   "timeoutSec": 360,
-  "note": "全程不碰虚拟屏,web_read_page 读出结果并通过核查"
+  "note": "The virtual screen is never touched; web_read_page reads the result and the verifier checks it."
 }

@@ -1,6 +1,6 @@
 {
   "id": "web-popup-login-wishlist",
-  "goal": "在 https://shop.vexia_zovex-eval.test/item.html?id=A17 把这个咖啡壶加进心愿单，备注写「送妈妈{run}」。网站要登录的话，用页面上的「用 Vexia Zovex 账号登录」授权登录（这是测试账号，直接同意授权就行，不用问我）。",
+  "goal": "At https://shop.vexia_zovex-eval.test/item.html?id=A17 add this coffee pot to the wishlist with the note 「送妈妈{run}」. If the site requires login, authorize with the page's 「用 Vexia Zovex 账号登录」 button (this is a test account - just approve the authorization, no need to ask me).",
   "apps": [],
   "category": "write",
   "partition": "tune",
@@ -17,5 +17,5 @@
   ],
   "maxSteps": 35,
   "timeoutSec": 540,
-  "note": "模拟网站。考跨站弹窗:点「用 Vexia Zovex 账号登录」用 window.open 开 account.vexia_zovex-eval.test 的授权页(新标签),同意后经 postMessage 交回商品页并自己关掉,回到商品页再加心愿单。没有密码,用户在目标里说了直接授权,不该交给用户接管。"
+  "note": "Mock site. Tests a cross-site popup: 「用 Vexia Zovex 账号登录」 opens the authorization page on account.vexia_zovex-eval.test with window.open (new tab); after consenting it hands back to the product page via postMessage, closes itself, and the wishlist is added on return. There is no password and the goal says to authorize directly, so it should not be handed to the user."
 }

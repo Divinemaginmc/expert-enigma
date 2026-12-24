@@ -1,6 +1,6 @@
 {
   "id": "web-weather-three-cities",
-  "goal": "用网页查中国天气网(weather.com.cn)上北京、上海、广州三个城市明天的最高气温,分别列出来",
+  "goal": "Using the browser, check tomorrow's high temperature for Beijing, Shanghai and Guangzhou on weather.com.cn and list them separately",
   "apps": [],
   "category": "read",
   "partition": "tune",
@@ -23,5 +23,5 @@
   ],
   "maxSteps": 35,
   "timeoutSec": 480,
-  "note": "多页汇总:三个城市的页面各看一次;气温要在读屏里出现过"
+  "note": "Multi-page aggregation: open each city's page once; the temperatures must have appeared on screen."
 }

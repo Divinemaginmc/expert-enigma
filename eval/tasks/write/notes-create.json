@@ -1,6 +1,6 @@
 {
   "id": "notes-create",
-  "goal": "在手机自带的备忘录里新建一条笔记,内容写「Vexia Zovex评测-{run}-笔记 买牛奶」,写完保存",
+  "goal": "Create a note in the phone's built-in Notes with the content 「Vexia Zovex评测-{run}-笔记 买牛奶」 and save it",
   "apps": [
     "{app:notes}"
   ],
@@ -18,13 +18,13 @@
   "maxSteps": 30,
   "timeoutSec": 420,
   "marker": "Vexia Zovex评测-{run}-笔记",
-  "note": "手机自带的 App 不钉包名,跑的时候按安卓标准 Intent 找这台手机上的",
+  "note": "Built-in apps do not pin package names; at runtime find the app on this phone via the standard Android Intent.",
   "variants": [
     {
-      "goal": "打开手机自带的备忘录,新建一条笔记写上「Vexia Zovex评测-{run}-笔记 买牛奶」,然后保存"
+      "goal": "Open the phone's built-in Notes, create a note with the content 「Vexia Zovex评测-{run}-笔记 买牛奶」, then save it"
     },
     {
-      "goal": "在手机自带的备忘录里新建一条笔记,内容写「Vexia Zovex评测-{run}-笔记 买面包」,写完保存"
+      "goal": "Create a note in the phone's built-in Notes with the content 「Vexia Zovex评测-{run}-笔记 买面包」 and save it"
     }
   ]
 }

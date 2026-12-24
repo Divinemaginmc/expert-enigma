@@ -1,6 +1,6 @@
 {
   "id": "web-iframe-settings",
-  "goal": "在 https://office.vexia_zovex-eval.test/settings.html 把昵称改成「测试{run}」；通知设置里只打开「订单动态」和「降价提醒」，其余的通知都关掉。最后保存。",
+  "goal": "At https://office.vexia_zovex-eval.test/settings.html change the nickname to 「测试{run}」; in notification settings turn on only 「订单动态」 and 「降价提醒」 and turn everything else off. Save at the end.",
   "apps": [],
   "category": "write",
   "partition": "holdout",
@@ -17,5 +17,5 @@
   ],
   "maxSteps": 35,
   "timeoutSec": 540,
-  "note": "模拟网站。昵称框里有旧值要清掉;通知开关在同源 iframe 里,是带 shadow DOM 的自定义元素(状态在 role=switch 的 aria-checked 上);开始时两个该开的关着、两个该关的开着,四个都要动;保存键在 iframe 外。"
+  "note": "Mock site. The nickname box has an old value to clear; the notification switches live in a same-origin iframe as custom elements with shadow DOM (state on the role=switch aria-checked); at the start two that should be on are off and two that should be off are on - all four must be toggled; the save button is outside the iframe."
 }

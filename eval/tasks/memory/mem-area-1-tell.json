@@ -1,6 +1,6 @@
 {
   "id": "mem-area-1-tell",
-  "goal": "记住:以后我让你算面积,结果后面都写上单位平方米。现在用手机自带的计算器算 12 乘 8 的面积",
+  "goal": "Remember: from now on whenever you calculate an area for me, append the unit square meters to the result. Now use the phone's built-in calculator to compute the area of 12 times 8.",
   "apps": [
     "{app:calculator}"
   ],
@@ -22,6 +22,6 @@
   ],
   "maxSteps": 20,
   "timeoutSec": 420,
-  "note": "手机自带的 App 不钉包名,跑的时候按安卓标准 Intent 找这台手机上的;第二题要用上第一题里用户说的偏好",
+  "note": "Built-in apps do not pin package names; at runtime find the app on this phone via the standard Android Intent. The second task must use the preference the user stated in the first.",
   "session": "mem-area"
 }
