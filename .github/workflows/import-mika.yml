@@ -1,0 +1,36 @@
+name: Import Mika for Vexia Zovex
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-mika:
+    runs-on: ubuntu-latest
+    env:
+      HOST: github.com
+      SOURCE_REPO: wangzan101/Mika
+    steps:
+      - name: Checkout expert-enigma
+        uses: actions/checkout@v4
+
+      - name: Shallow clone Mika
+        run: |
+          git clone --depth 1 "https://${{ env.HOST }}/${{ env.SOURCE_REPO }}.git" temp-mika
+          rm -rf temp-mika/.git
+
+      - name: Copy Mika files to root
+        run: |
+          cp -rf temp-mika/* .
+          cp -rf temp-mika/.[!.]* . 2>/dev/null || true
+          rm -rf temp-mika
+
+      - name: Commit and push to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@github.com"
+          git add .
+          git commit -m "Import Mika base for Vexia Zovex" || echo "No changes to commit"
+          git push
