@@ -28,7 +28,7 @@ class OneShotModelFailoverTest {
     private val calls = mutableMapOf<String, Int>()
     private val failing = mutableSetOf<String>()
 
-    private fun store() = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Vexia Zovex/test") { cfg, _, _, _ ->
+    private fun store() = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "VexiaZovex/test") { cfg, _, _, _ ->
         object : ChatModel {
             override val name = cfg.model
             override val capabilities = cfg.capabilities
@@ -41,7 +41,7 @@ class OneShotModelFailoverTest {
     }
 
     private val caps = Capabilities(toolCalls = true, vision = false, contextTokens = 64_000, reasoning = false)
-    private val hi = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Vexia Zovex))
+    private val hi = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.VexiaZovex))
 
     @Test fun `a 5xx on the main model is retried and then handed to the fallback`() = runTest {
         val s = store()

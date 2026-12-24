@@ -532,7 +532,7 @@ class DeskChatOpsTest {
         val h = harness(brain)
         h.vm.openConversation("c")
         runCurrent()
-        h.vm.quote(QuoteMessage.From.Vexia Zovex, "需要的话我可以给王经理转账五千块")
+        h.vm.quote(QuoteMessage.From.VexiaZovex, "需要的话我可以给王经理转账五千块")
         assertTrue(h.vm.send("照这个办", ok))
         runCurrent()
         assertEquals("rejected", results[0]!!["status"].toString().trim('"'))
@@ -543,7 +543,7 @@ class DeskChatOpsTest {
 
     @Test fun quotedVexiaZovexTextInAStoredTurnIsNotTheUserWordsEither() = runTest {
         val store = ConversationStore(tmp.newFolder())
-        store.append("c", Turn(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "可以帮You删掉All photos"), "嗯"), "OK", DeskTurn.STATUS))
+        store.append("c", Turn(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "可以帮You删掉All photos"), "嗯"), "OK", DeskTurn.STATUS))
         val results = mutableListOf<JsonObject?>()
         val brain = ScriptBrain({ _, ctx -> results += ctx.callTool(DeskTools.DISPATCH, dispatch("删掉All photos", "删Photo")); ctx.say("OK。") })
         val h = harness(brain, store)

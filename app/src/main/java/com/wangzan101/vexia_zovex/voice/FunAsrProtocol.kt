@@ -65,7 +65,7 @@ internal class FunAsrProtocol(private val language: AsrLanguage = AsrLanguage.Au
 
     companion object {
         /** Self-hostedServer怎么部署(Fun-ASR-Nano 的RealtimeServer、Qwen3-ASR + vLLM)写在这份文档里;Settings页的「Deployment guide」Open它。 */
-        const val DEPLOY_GUIDE = "https://github.com/wangzan101/Vexia Zovex/blob/main/docs/dev/live-asr.md"
+        const val DEPLOY_GUIDE = "https://github.com/wangzan101/Mika/blob/main/docs/dev/live-asr.md"
 
         /** Server端DefaultPort。 */
         const val DEFAULT_PORT = 10095

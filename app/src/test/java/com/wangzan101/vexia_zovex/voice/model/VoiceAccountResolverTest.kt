@@ -27,7 +27,7 @@ class VoiceAccountResolverTest {
         override fun hasKey(id: String): Boolean = id in keys
         override fun keyRevision(id: String): Long = revisions[id] ?: 0L
         override fun headers(provider: Provider): Map<String, String> =
-            mapOf("User-Agent" to "Vexia Zovex/test", "X-Session" to "session-${provider.id}")
+            mapOf("User-Agent" to "VexiaZovex/test", "X-Session" to "session-${provider.id}")
 
         fun add(provider: Provider, key: String? = null) {
             accounts[provider.id] = provider
@@ -86,7 +86,7 @@ class VoiceAccountResolverTest {
 
         val account = resolved as ResolvedAccount.ExistingProvider
         assertEquals("active-key", account.credentials.apiKey)
-        assertEquals("Vexia Zovex/test", account.headers["User-Agent"])
+        assertEquals("VexiaZovex/test", account.headers["User-Agent"])
         assertEquals("session-p1", account.headers["X-Session"])
         assertEquals(1, providers.activeKeyReads)
         assertTrue(account.credentialsConfigured)

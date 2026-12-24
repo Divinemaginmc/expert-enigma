@@ -40,7 +40,7 @@ internal class ReplyCalls(parts: List<Part>, accept: (CompletionPlanBlock.Extrac
                 put("message", Feedback["parallel_call_skipped"])
             }.toString(), isError = true)
         }
-        return Message(Role.Tool, results, Author.Vexia Zovex)
+        return Message(Role.Tool, results, Author.VexiaZovex)
     }
 
     /** Reply被OutputUp限截断:参数可能只写了一半,一个Calls也不执行,每个动作Calls回一条截断错误让Model重来。 */
@@ -50,7 +50,7 @@ internal class ReplyCalls(parts: List<Part>, accept: (CompletionPlanBlock.Extrac
             put("error", TRUNCATED_CALL)
             put("message", Feedback["truncated_call"])
         }.toString(), isError = true)
-    }, Author.Vexia Zovex)
+    }, Author.VexiaZovex)
 
     companion object {
         const val TRUNCATED_CALL = "truncated_tool_call"

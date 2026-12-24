@@ -200,7 +200,7 @@ class AgentLoopTest {
             Part.ToolResult("c", """{"ok":true,"screen":"${HistoryPruner.OMITTED}"}""", false),
             Part.ToolResult("d", """{"ok":true,"snapshotId":"s4","elements":[]}""", false),
         )
-        val h = calls.zip(results).flatMap { (c, r) -> listOf(Message(Role.Assistant, listOf(c), Author.Vexia Zovex), Message(Role.Tool, listOf(r), Author.Vexia Zovex)) }
+        val h = calls.zip(results).flatMap { (c, r) -> listOf(Message(Role.Assistant, listOf(c), Author.VexiaZovex), Message(Role.Tool, listOf(r), Author.VexiaZovex)) }
         assertEquals(setOf("s2", "s4"), visibleReads(h))
     }
 

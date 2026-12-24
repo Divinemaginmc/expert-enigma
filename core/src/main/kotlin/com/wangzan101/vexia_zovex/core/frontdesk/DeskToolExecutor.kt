@@ -80,7 +80,7 @@ class DeskToolExecutor(
     private fun withResult(words: String, args: JsonObject): Pair<String, String?> {
         val ref = args.scalar(DeskTools.RESULT_OF)?.trim()?.ifEmpty { null } ?: return words to null
         val full = ref.takeIf { ledger.get(it) != null }?.let(::result) ?: return words to "not_found"
-        return QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, full), words, max = Int.MAX_VALUE) to "attached"
+        return QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, full), words, max = Int.MAX_VALUE) to "attached"
     }
 
     private fun withResultStatus(result: JsonObject, passed: String?): JsonObject =

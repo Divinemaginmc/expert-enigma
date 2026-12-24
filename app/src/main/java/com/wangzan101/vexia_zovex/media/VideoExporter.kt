@@ -13,7 +13,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.InputStream
 
-/** 把一段VideoSave to phone的「影片/Vexia Zovex」(MediaStore.Video,不需要存储Permissions)。 */
+/** 把一段VideoSave to phone的「影片/VexiaZovex」(MediaStore.Video,不需要存储Permissions)。 */
 class VideoExporter(private val context: Context) {
     suspend fun save(input: InputStream, mime: String, name: String): SavedVideo = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
@@ -76,6 +76,6 @@ class VideoExporter(private val context: Context) {
     }
 
     private companion object {
-        const val DIRECTORY = "Movies/Vexia Zovex"
+        const val DIRECTORY = "Movies/VexiaZovex"
     }
 }

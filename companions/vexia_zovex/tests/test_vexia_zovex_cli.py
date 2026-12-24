@@ -216,7 +216,7 @@ else:
         self.assertEqual(1, len(result.stdout.splitlines()))
 
     def test_submit_unicode_from_stdin_once_without_mcp(self):
-        text = '查询版本\n保留 "引号"、$符号和 emoji 👋'
+        text = 'check version\nkeep "quotes", $ signs and emoji 👋'
         with api() as server:
             result, body = self.invoke("task", "run", "--goal-file", "-", server=server, stdin=text)
             self.assertEqual(0, result.returncode)
@@ -225,7 +225,7 @@ else:
 
     def test_unicode_is_utf8_even_when_the_console_code_page_is_not(self):
         # Windows pipes default to the locale code page; the CLI must not depend on it.
-        text = "查询电量 👋"
+        text = "check battery 👋"
         reply = (201, {**SNAPSHOT, "goal": text}, {})
         with api(lambda method, path, body: reply if method == "POST" else None) as server:
             result, body = self.invoke("task", "run", "--goal-file", "-", server=server, stdin=text,
@@ -310,7 +310,7 @@ else:
             self.assertEqual("t1", body["error"]["task_id"])
 
     def test_steer_sends_unicode_once_and_returns_message_id(self):
-        text = '补充要求\n只读，不发送 "消息" 👋'
+        text = 'extra instructions\nread-only, do not send "messages" 👋'
         ack = {"task_id": "t1", "message_id": "s1", "accepted": True}
         for file_input in [False, True]:
             with self.subTest(file_input=file_input), api(lambda method, path, body: (202, ack, {}) if path.endswith("/steer") else None) as server:
@@ -887,7 +887,7 @@ else:
 
     def test_screen_quotes_the_apk_path_for_the_phone_shell(self):
         with api() as server:
-            apk = "/data/app/Vexia Zovex's build/base.apk"
+            apk = "/data/app/VexiaZovex's build/base.apk"
             adb, env, _, calls = self.fake_adb(server, apk_path="package:" + apk)
             result, body = self.invoke("screen", "--adb", str(adb), env=env)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
@@ -951,7 +951,7 @@ else:
                     self.assertEqual(1 if first == 1 else 2, read.call_count)
 
     def test_export_larger_than_one_reply_is_read_in_chunks_and_reassembled(self):
-        big = {**EXPORT, "events": [{"type": "note", "text": "中" * 4000} for _ in range(400)]}  # ~4.8 MB UTF-8
+        big = {**EXPORT, "events": [{"type": "note", "text": "x" * 12000} for _ in range(400)]}  # ~4.8 MB UTF-8
         whole = json.dumps(big, ensure_ascii=False).encode()
         digest = hashlib.sha256(whole).hexdigest()
         step = 512 * 1024

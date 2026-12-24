@@ -29,7 +29,7 @@ POSIX:
 ```sh
 curl -L -o vexia_zovex.zip https://github.com/wangzan101/Mika/archive/refs/tags/<tag>.zip
 unzip -q vexia_zovex.zip -d vexia_zovex-src
-mkdir -p <skills-directory> && cp -R vexia_zovex-src/Vexia Zovex-<ver>/companions/vexia_zovex <skills-directory>/vexia_zovex
+mkdir -p <skills-directory> && cp -R vexia_zovex-src/Mika-<ver>/companions/vexia_zovex <skills-directory>/vexia_zovex
 python3 <skills-directory>/vexia_zovex/scripts/vexia_zovex_cli.py --version
 ```
 
@@ -39,7 +39,7 @@ Windows PowerShell:
 Invoke-WebRequest https://github.com/wangzan101/Mika/archive/refs/tags/<tag>.zip -OutFile vexia_zovex.zip
 Expand-Archive vexia_zovex.zip -DestinationPath vexia_zovex-src
 New-Item -ItemType Directory -Force "<skills-directory>" | Out-Null
-Copy-Item -Recurse vexia_zovex-src\Vexia Zovex-<ver>\companions\vexia_zovex "<skills-directory>\vexia_zovex"
+Copy-Item -Recurse vexia_zovex-src\Mika-<ver>\companions\vexia_zovex "<skills-directory>\vexia_zovex"
 py -3 "<skills-directory>\vexia_zovex\scripts\vexia_zovex_cli.py" --version
 ```
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Main-window background matches the UI token page background so startup does not flash white; dark theme lives in values-night -->
-    <style name="Theme.Vexia Zovex" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.VexiaZovex" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/vexia_zovex_bg</item>
     </style>
     <color name="vexia_zovex_bg">#F7F7F8</color>

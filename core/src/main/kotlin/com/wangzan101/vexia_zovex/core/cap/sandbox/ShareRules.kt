@@ -6,7 +6,7 @@ import java.nio.file.LinkOption
 import com.wangzan101.vexia_zovex.core.workspace.SandboxError
 import com.wangzan101.vexia_zovex.core.workspace.SandboxPaths
 
-/** 存到「Download/Vexia Zovex」的规则;share_file Tools和Sandbox里的 `vexia_zovex share` 共用,两条路一样严。 */
+/** 存到「Download/VexiaZovex」的规则;share_file Tools和Sandbox里的 `vexia_zovex share` 共用,两条路一样严。 */
 object ShareRules {
     const val MAX_BYTES = 100L shl 20
 

@@ -13,7 +13,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
 
-/** 把一段AudioSave to phone的「音乐/Vexia Zovex」(MediaStore.Audio,不需要存储Permissions)。 */
+/** 把一段AudioSave to phone的「音乐/VexiaZovex」(MediaStore.Audio,不需要存储Permissions)。 */
 class AudioExporter(private val context: Context) {
     suspend fun save(bytes: ByteArray, mime: String, name: String): SavedAudio = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
@@ -76,6 +76,6 @@ class AudioExporter(private val context: Context) {
     }
 
     private companion object {
-        const val DIRECTORY = "Music/Vexia Zovex"
+        const val DIRECTORY = "Music/VexiaZovex"
     }
 }

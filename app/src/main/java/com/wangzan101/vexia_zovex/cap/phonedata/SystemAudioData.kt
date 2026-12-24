@@ -15,7 +15,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 录Phone正在放的Sound:Built-in helper以 shell 身份录(见 ShellSystemAudio),这里把 WAV 存进「音乐/Vexia Zovex」,
+ * 录Phone正在放的Sound:Built-in helper以 shell 身份录(见 ShellSystemAudio),这里把 WAV 存进「音乐/VexiaZovex」,
  * Model再用 copy_media_to_workspace 拷进Workspace去转写。助手不在时如实报Unavailable,不影响别的。
  */
 internal class SystemAudioData(private val context: Context, private val broker: ShellBroker) {
@@ -31,12 +31,12 @@ internal class SystemAudioData(private val context: Context, private val broker:
         val values = ContentValues().apply {
             put(MediaStore.Audio.Media.DISPLAY_NAME, name)
             put(MediaStore.Audio.Media.MIME_TYPE, "audio/wav")
-            put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/Vexia Zovex")
+            put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/VexiaZovex")
             put(MediaStore.Audio.Media.IS_PENDING, 1)
         }
         val resolver = context.contentResolver
         val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
-            ?: return@withContext failResult("save_failed", "Could not create the audio file in Music/Vexia Zovex.").also { fd.close() }
+            ?: return@withContext failResult("save_failed", "Could not create the audio file in Music/VexiaZovex.").also { fd.close() }
         val bytes = ParcelFileDescriptor.AutoCloseInputStream(fd).use { input ->
             resolver.openOutputStream(uri)!!.use { out -> input.copyTo(out) }
         }

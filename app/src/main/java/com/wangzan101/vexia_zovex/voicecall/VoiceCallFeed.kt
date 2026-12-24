@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * 通话页Conversations流里的一条:一句话(You/Vexia Zovex,Speak到一半的是 partial),or一张办事步骤卡。
+ * 通话页Conversations流里的一条:一句话(You/VexiaZovex,Speak到一半的是 partial),or一张办事步骤卡。
  * 通话页只放这一通里的;整条Conversations在Chat页,之前的通话在「通话Records」里。
  */
 sealed interface VoiceCallFeedItem {
@@ -56,10 +56,10 @@ class VoiceCallFeed(private val maxItems: Int = MAX_ITEMS) {
 
     fun onUser(text: String, isFinal: Boolean) = said(VoiceCallFeedItem.Speaker.User, text, partial = !isFinal)
 
-    fun onAssistantDraft(text: String) = said(VoiceCallFeedItem.Speaker.Vexia Zovex, text, partial = true)
+    fun onAssistantDraft(text: String) = said(VoiceCallFeedItem.Speaker.VexiaZovex, text, partial = true)
 
     /** 助手一段话落定;被打断的也落定,Speak到哪算哪。 */
-    fun onAssistant(text: String) = said(VoiceCallFeedItem.Speaker.Vexia Zovex, text, partial = false)
+    fun onAssistant(text: String) = said(VoiceCallFeedItem.Speaker.VexiaZovex, text, partial = false)
 
     /**
      * 前台这次Conversations的任务板:每件任务一张卡(按任务编号),第一次出现时排到Conversations流末尾,

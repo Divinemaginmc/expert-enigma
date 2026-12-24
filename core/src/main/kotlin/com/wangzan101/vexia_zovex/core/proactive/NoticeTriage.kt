@@ -81,7 +81,7 @@ class NoticeTriage(
         require(items.map { it.record.packageName }.distinct().size == 1) { "one app per batch" }
         val ids = items.indices.map(::idOf)
         val input = buildInput(items, language)
-        val messages = listOf(Message(Role.User, listOf(Part.Text(input)), Author.Vexia Zovex))
+        val messages = listOf(Message(Role.User, listOf(Part.Text(input)), Author.VexiaZovex))
         val reply = try {
             withTimeoutOrNull(timeoutMs) { model.complete(Prompts.role(PROMPT), messages, emptyList()) }
                 ?: return TriageResult.Failed(unanswered = true)

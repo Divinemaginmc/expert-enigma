@@ -64,7 +64,7 @@ class InterruptedReplyTest {
     }
 
     private fun List<Message>.vexia_zovexTexts() =
-        filter { it.role == Role.Assistant && it.author == Author.Vexia Zovex }.map { m -> m.parts.filterIsInstance<Part.Text>().joinToString("") { it.text } }
+        filter { it.role == Role.Assistant && it.author == Author.VexiaZovex }.map { m -> m.parts.filterIsInstance<Part.Text>().joinToString("") { it.text } }
 
     @Test fun keepsTheTextTheUserSawRightBeforeTheSteer() = runTest {
         val events = Events()

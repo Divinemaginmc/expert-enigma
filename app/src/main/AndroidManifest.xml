@@ -180,7 +180,7 @@
             android:enableOnBackInvokedCallback="true"
             android:exported="true"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.Vexia Zovex"
+            android:theme="@style/Theme.VexiaZovex"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -238,7 +238,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Vexia Zovex" />
+            android:theme="@style/Theme.VexiaZovex" />
 
         <!-- Mini-apps: only entered from inside the app (sidebar, cards and launcher shortcuts all use the app's own intents), never exported. Each mini-app gets its own slot in recents:
                           intents are distinguished by mini-app id (setIdentifier) and documentLaunchMode returns the same mini-app to its existing slot; rotation and dark mode do not recreate it -->
@@ -252,7 +252,7 @@
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.skydive"
             android:resizeableActivity="true"
-            android:theme="@style/Theme.Vexia Zovex" />
+            android:theme="@style/Theme.VexiaZovex" />
 
         <activity
             android:name=".miniapp.MiniAppActivity"
@@ -260,7 +260,7 @@
             android:documentLaunchMode="intoExisting"
             android:exported="false"
             android:taskAffinity="${applicationId}.miniapp"
-            android:theme="@style/Theme.Vexia Zovex"
+            android:theme="@style/Theme.VexiaZovex"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Add mini-apps (design doc §12.2): .vexia_zovexapp files from other apps' "open with" and "share", plus in-app import, directory download and conversation attachments.
@@ -271,7 +271,7 @@
             android:exported="true"
             android:label="@string/miniapp_import_title"
             android:taskAffinity="${applicationId}.miniapp"
-            android:theme="@style/Theme.Vexia Zovex">
+            android:theme="@style/Theme.VexiaZovex">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -297,7 +297,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Vexia Zovex" />
+            android:theme="@style/Theme.VexiaZovex" />
 
         <!-- Web takeover: brings a background web tab (the same WebView) to the main screen for the user to handle -->
         <activity

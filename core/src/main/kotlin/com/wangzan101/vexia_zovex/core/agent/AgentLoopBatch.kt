@@ -57,7 +57,7 @@ internal suspend fun AgentLoop.batch(
     // 批做完(orStop)后再给Model一份Current元素表；只有元素信息不足才附画面。
     if (steps != null && ranAnyStep(exec.content)) {
         tools.lookNow()?.let { v ->
-            history += Message(Role.User, listOfNotNull(Part.Text(batchViewNote(ScreenElementTable.text(v.content, flags.tablesAtBirth))), v.image?.let { tools.modelImage(it, v.imageId) }), Author.Vexia Zovex)
+            history += Message(Role.User, listOfNotNull(Part.Text(batchViewNote(ScreenElementTable.text(v.content, flags.tablesAtBirth))), v.image?.let { tools.modelImage(it, v.imageId) }), Author.VexiaZovex)
         }
     }
     recordReply(BatchRunner.redactArgs(first.argsJson))

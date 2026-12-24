@@ -277,7 +277,7 @@ object AdbPublicKey {
     }
 }
 
-/** 最Small的自签名 X.509 v3 证书(NoneExtensions):CN=Vexia Zovex,1970-01-01 到 2099-12-31,SHA256withRSA。 */
+/** 最Small的自签名 X.509 v3 证书(NoneExtensions):CN=VexiaZovex,1970-01-01 到 2099-12-31,SHA256withRSA。 */
 internal object SelfSignedCertificate {
     private val SHA256_WITH_RSA = byteArrayOf(0x2a, 0x86.toByte(), 0x48, 0x86.toByte(), 0xf7.toByte(), 0x0d, 0x01, 0x01, 0x0b)
     private val COMMON_NAME = byteArrayOf(0x55, 0x04, 0x03)

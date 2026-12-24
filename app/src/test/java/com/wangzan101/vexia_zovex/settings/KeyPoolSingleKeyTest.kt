@@ -52,7 +52,7 @@ class KeyPoolSingleKeyTest {
     )
 
     /** 每个用例一个独立的Directory:ProviderStore 会把Providers和Roles写进Files,共用Directory会让Previous match用例的Choose漏到Next match。 */
-    private fun store() = ProviderStore(tmp.newFolder(), AesGcmKeyCipher { aes }, userAgent = "Vexia Zovex/1.2.3")
+    private fun store() = ProviderStore(tmp.newFolder(), AesGcmKeyCipher { aes }, userAgent = "VexiaZovex/1.2.3")
 
     private fun connected(
         s: ProviderStore, name: String, kind: ProviderConfig.Kind, baseUrl: String, keys: String,

@@ -220,4 +220,4 @@ private fun copy(context: Context, text: String) {
 }
 
 /** 文档所在的Directory。 */
-private const val DOCS_BASE = "https://github.com/wangzan101/Vexia Zovex/blob/main/docs/"
+private const val DOCS_BASE = "https://github.com/wangzan101/Mika/blob/main/docs/"

@@ -144,11 +144,11 @@ class MeteredHttpTest {
         val base = server.url("/").toString().trimEnd('/')
         val endpoint = "$base/v1/messages"
         val history = listOf(
-            Message(Role.User, listOf(Part.Text("go")), Author.Vexia Zovex),
+            Message(Role.User, listOf(Part.Text("go")), Author.VexiaZovex),
             Message(Role.Assistant, listOf(
                 Part.Thinking("Think", SignedThinking.signed(endpoint, "sig")), Part.ToolCall("t1", "phone_tap", "{}"),
-            ), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.Vexia Zovex),
+            ), Author.VexiaZovex),
+            Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.VexiaZovex),
         )
         server.enqueue(MockResponse().setResponseCode(400).setBody("bound to a different conversation"))
         server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(

@@ -504,7 +504,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
             frame.recycle()
         }
         if (blank) return CheckOutcome.fail("tree ok; screenshot is blank or black", Advice.BlankFrames)
-        return CheckOutcome.pass("${content.elements.size} Vexia Zovex-window elements, all expected found; screenshot not blank")
+        return CheckOutcome.pass("${content.elements.size} VexiaZovex-window elements, all expected found; screenshot not blank")
     }
 
     // ---------- 7 动作 ----------

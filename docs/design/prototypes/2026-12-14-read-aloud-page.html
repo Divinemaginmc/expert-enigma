@@ -225,7 +225,7 @@ class App{
   b+='<div class="gap"></div>'+this.advCard(MODELS[this.s.sel].stream);
   return{title:'高级设置',body:b}}
  advCard(stream){return card(...(stream?[row({a:'stream',t:'流式播放',s:'需要服务商支持流式音频，语速为 1.0。',right:sw(this.stream)})]:[]),
-   row({a:'save',t:'允许把音频存进音乐库',s:'默认关闭。保存写入 Music/Vexia Zovex',right:sw(this.save)}),
+   row({a:'save',t:'允许把音频存进音乐库',s:'默认关闭。保存写入 Music/VexiaZovex',right:sw(this.save)}),
    row({a:'ask',t:'每次保存音频前先问我',dis:!this.save,right:sw(this.ask)}),
    row({a:'max',t:'单次最长字数',v:this.max,chev:true}))+foot('不改这里的设置，Vexia Zovex 也能正常工作。')}
 

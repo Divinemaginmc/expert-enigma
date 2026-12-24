@@ -12,7 +12,7 @@ import org.junit.Test
 class AboutCopyTest {
     @get:Rule val texts = EnglishTexts()
 
-    private val r020 = ReleaseInfo("0.2.0", "Vexia Zovex 0.2.0", "- New", "2026-11-05", "https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.2.0", null)
+    private val r020 = ReleaseInfo("0.2.0", "Vexia Zovex 0.2.0", "- New", "2026-11-05", "https://github.com/wangzan101/Mika/releases/tag/v0.2.0", null)
     private val r010 = r020.copy(version = "0.1.0")
 
     @Test

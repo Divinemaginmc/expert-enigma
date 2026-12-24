@@ -102,7 +102,7 @@ class NoticeLearn(
         require(events.all { it.packageName == packageName }) { "one app per batch" }
         val shown = existing.take(LearnTuning.EXISTING_MAX)
         val input = buildInput(packageName, events, shown, language, sensitiveAllowed, contactsAllowed)
-        val messages = listOf(Message(Role.User, listOf(Part.Text(input)), Author.Vexia Zovex))
+        val messages = listOf(Message(Role.User, listOf(Part.Text(input)), Author.VexiaZovex))
         val reply = try {
             withTimeoutOrNull(timeoutMs) { model.complete(Prompts.role(PROMPT), messages, emptyList()) }
                 ?: return LearnResult.Failed()

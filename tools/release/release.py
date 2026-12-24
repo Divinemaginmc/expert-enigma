@@ -28,7 +28,7 @@ GRADLE_FILE = REPO_ROOT / "app" / "build.gradle.kts"
 APK_DIR = REPO_ROOT / "app" / "build" / "outputs" / "apk" / "release"
 GITHUB_REPO = "wangzan101/Mika"
 PACKAGE = "com.wangzan101.vexia_zovex"
-# certificate fingerprint of the release key (CN=Vexia Zovex, O=wangzan101); a different signing certificate means local signing is misconfigured and existing users cannot install the update
+# certificate fingerprint of the release key (CN=VexiaZovex, O=wangzan101); a different signing certificate means local signing is misconfigured and existing users cannot install the update
 RELEASE_CERT_SHA256 = "83a8dbc6ba68887997fe1842529e879eb68b1c2c39482ced4e3455e0596f27d2"
 SIGNING_PROPS = ["vexia_zovexReleaseStoreFile", "vexia_zovexReleaseStorePassword", "vexia_zovexReleaseKeyAlias", "vexia_zovexOldStoreFile"]
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
@@ -66,7 +66,7 @@ def bump(gradle: str, version: str) -> tuple[str, int]:
 
 
 def apk_names(version: str) -> list[str]:
-    return [f"Vexia Zovex-v{version}.apk", f"Vexia Zovex-v{version}-arm64.apk"]
+    return [f"VexiaZovex-v{version}.apk", f"VexiaZovex-v{version}-arm64.apk"]
 
 
 def parse_badging(text: str) -> dict:

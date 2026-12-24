@@ -27,7 +27,7 @@ class GeminiModelTest {
         server.url("/").toString().trimEnd('/'), "gk", "gemini-x",
         Capabilities(true, vision, 1000000, false), OkHttpClient(), reasoningEffort = reasoningEffort,
     )
-    private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Vexia Zovex))
+    private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.VexiaZovex))
     private fun ok(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
     private fun JsonObject.arr(k: String) = this[k]!!.jsonArray
     private fun JsonObject.obj(k: String) = this[k]!!.jsonObject
@@ -133,10 +133,10 @@ class GeminiModelTest {
     @Test fun toolResultAsFunctionResponse() = runTest {
         server.enqueue(ok(cand("""[]""")))
         val history = listOf(
-            Message(Role.User, listOf(Part.Text("go")), Author.Vexia Zovex),
-            Message(Role.Assistant, listOf(Part.Thinking("t"), Part.Text("a"), Part.ToolCall("gemini-0-phone_tap", "phone_tap", """{"ref":"x"}""")), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("gemini-0-phone_tap", "done", false)), Author.Vexia Zovex),
-            Message(Role.User, listOf(Part.Text("next")), Author.Vexia Zovex),
+            Message(Role.User, listOf(Part.Text("go")), Author.VexiaZovex),
+            Message(Role.Assistant, listOf(Part.Thinking("t"), Part.Text("a"), Part.ToolCall("gemini-0-phone_tap", "phone_tap", """{"ref":"x"}""")), Author.VexiaZovex),
+            Message(Role.Tool, listOf(Part.ToolResult("gemini-0-phone_tap", "done", false)), Author.VexiaZovex),
+            Message(Role.User, listOf(Part.Text("next")), Author.VexiaZovex),
         )
         model().complete("s", history, emptyList())
         val c = sentBody().arr("contents")
@@ -156,8 +156,8 @@ class GeminiModelTest {
     @Test fun errorToolResultFlagged() = runTest {
         server.enqueue(ok(cand("""[]""")))
         val history = listOf(
-            Message(Role.Assistant, listOf(Part.ToolCall("c", "phone_tap", "{}")), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("c", "boom", true)), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.ToolCall("c", "phone_tap", "{}")), Author.VexiaZovex),
+            Message(Role.Tool, listOf(Part.ToolResult("c", "boom", true)), Author.VexiaZovex),
         )
         model().complete("s", history, emptyList())
         val fr = sentBody().arr("contents")[1].jsonObject.arr("parts")[0].jsonObject.obj("functionResponse")
@@ -165,7 +165,7 @@ class GeminiModelTest {
     }
 
     @Test fun imagesOnlyWhenVision() = runTest {
-        val msgs = listOf(Message(Role.User, listOf(Part.Image("B64")), Author.Vexia Zovex))
+        val msgs = listOf(Message(Role.User, listOf(Part.Image("B64")), Author.VexiaZovex))
         server.enqueue(ok(cand("""[]""")))
         model(vision = true).complete("s", msgs, emptyList())
         val inline = sentBody().arr("contents")[0].jsonObject.arr("parts")[0].jsonObject.obj("inlineData")
@@ -177,7 +177,7 @@ class GeminiModelTest {
     }
 
     @Test fun sendsJpegMime() = runTest {
-        val msgs = listOf(Message(Role.User, listOf(Part.Image("B64", mime = "image/jpeg")), Author.Vexia Zovex))
+        val msgs = listOf(Message(Role.User, listOf(Part.Image("B64", mime = "image/jpeg")), Author.VexiaZovex))
         server.enqueue(ok(cand("""[]""")))
         model(vision = true).complete("s", msgs, emptyList())
         val inline = sentBody().arr("contents")[0].jsonObject.arr("parts")[0].jsonObject.obj("inlineData")
@@ -248,7 +248,7 @@ class GeminiModelTest {
         assertEquals("SIG==", calls[0].opaque); assertEquals(null, calls[1].opaque)
         server.takeRequest()
         server.enqueue(ok(cand("""[]""")))
-        model().complete("s", user + Message(Role.Assistant, r.parts, Author.Vexia Zovex), emptyList())
+        model().complete("s", user + Message(Role.Assistant, r.parts, Author.VexiaZovex), emptyList())
         val mp = sentBody().arr("contents")[1].jsonObject.arr("parts")
         assertEquals("SIG==", mp[0].jsonObject.str("thoughtSignature"))
         assertFalse(mp[1].jsonObject.containsKey("thoughtSignature"))
@@ -257,7 +257,7 @@ class GeminiModelTest {
     // 别的Model产生的Calls(None签名):一轮里第一个Calls发Skipped校验的占位签名,其余照旧Don’t send
     @Test fun foreignCallGetsSkipSignature() = runTest {
         server.enqueue(ok(cand("""[]""")))
-        val foreign = Message(Role.Assistant, listOf(Part.Text("Take a look"), Part.ToolCall("c1", "phone_tap", "{}"), Part.ToolCall("c2", "phone_back", "{}")), Author.Vexia Zovex)
+        val foreign = Message(Role.Assistant, listOf(Part.Text("Take a look"), Part.ToolCall("c1", "phone_tap", "{}"), Part.ToolCall("c2", "phone_back", "{}")), Author.VexiaZovex)
         model().complete("s", user + foreign, emptyList())
         val mp = sentBody().arr("contents")[1].jsonObject.arr("parts")
         assertEquals("skip_thought_signature_validator", mp[1].jsonObject.str("thoughtSignature"))

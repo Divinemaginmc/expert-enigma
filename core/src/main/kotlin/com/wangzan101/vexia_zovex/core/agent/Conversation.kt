@@ -100,7 +100,7 @@ object Conversation {
             body = render(recent, room / 3)
             if (TokenEstimate.of(header + body) > maxTokens) body = TokenEstimate.clip(body, room, "…")
         }
-        return Message(Role.User, listOf(Part.Text("$HEADER\n$body")), Author.Vexia Zovex)
+        return Message(Role.User, listOf(Part.Text("$HEADER\n$body")), Author.VexiaZovex)
     }
 
     private fun line(n: Int, t: Turn, clip: Int): String {

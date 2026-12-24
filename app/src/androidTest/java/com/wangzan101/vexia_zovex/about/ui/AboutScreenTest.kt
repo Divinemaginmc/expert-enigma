@@ -44,7 +44,7 @@ class AboutScreenTest {
 
     private val r020 = ReleaseInfo(
         "0.2.0", "Vexia Zovex 0.2.0", "### New增\n- Attachments面板", "2026-11-05",
-        "https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.2.0", "https://github.com/x/vexia_zovex-0.2.0.apk",
+        "https://github.com/wangzan101/Mika/releases/tag/v0.2.0", "https://github.com/x/vexia_zovex-0.2.0.apk",
     )
 
     private class Calls {

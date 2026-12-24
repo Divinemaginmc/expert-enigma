@@ -18,4 +18,4 @@ internal fun List<Message>.contextBodies(vararg kinds: ContextKind): List<String
 /** 一次请求里的运行时Status正文,按出现顺序。 */
 internal fun List<Message>.runtimeStates(): List<String> = flatMap { it.parts }.filterIsInstance<Part.Text>()
     .filter { ContextBuilder.kindOf(it.text) == ContextKind.RuntimeState }
-    .map { ContextBuilder.bodyOf(com.wangzan101.vexia_zovex.core.model.Message(com.wangzan101.vexia_zovex.core.model.Role.User, listOf(it), com.wangzan101.vexia_zovex.core.model.Author.Vexia Zovex))!! }
+    .map { ContextBuilder.bodyOf(com.wangzan101.vexia_zovex.core.model.Message(com.wangzan101.vexia_zovex.core.model.Role.User, listOf(it), com.wangzan101.vexia_zovex.core.model.Author.VexiaZovex))!! }

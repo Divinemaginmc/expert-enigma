@@ -59,7 +59,7 @@
 - `Vexia Zovex started working on it`（替换 "handed it to a background task"）
 - `Vexia Zovex told the user: …`
 
-`ContextBuilder.kt:131` 回话层补充说明的来源标签 `"front desk"` 改成 `"Vexia Zovex's notes"`。信任级别（`Trust.Vexia Zovex`）不变，仍然不当作用户原话。
+`ContextBuilder.kt:131` 回话层补充说明的来源标签 `"front desk"` 改成 `"Vexia Zovex's notes"`。信任级别（`Trust.VexiaZovex`）不变，仍然不当作用户原话。
 
 ## B 记忆连续：Vexia Zovex 记得自己刚给出的结果
 

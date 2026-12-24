@@ -27,8 +27,8 @@ class ToolArgsTest {
 
     private fun history(args: String) = listOf(
         Message(Role.User, listOf(Part.Text("hi")), Author.User),
-        Message(Role.Assistant, listOf(Part.ToolCall("c1", "phone_tap", args)), Author.Vexia Zovex),
-        Message(Role.Tool, listOf(Part.ToolResult("c1", "bad args", isError = true)), Author.Vexia Zovex),
+        Message(Role.Assistant, listOf(Part.ToolCall("c1", "phone_tap", args)), Author.VexiaZovex),
+        Message(Role.Tool, listOf(Part.ToolResult("c1", "bad args", isError = true)), Author.VexiaZovex),
     )
 
     @Test fun stringProtocolsSendEmptyObjectForBrokenArgs() = runTest {

@@ -227,7 +227,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
 
     /** ModelConfiguring与 Key;建出的Model都套Up计量,记到 [usage]。 */
     override val providers: ProviderStore by lazy {
-        ProviderStore.create(this, usage, "Vexia Zovex/${BuildConfig.VERSION_NAME}",
+        ProviderStore.create(this, usage, "VexiaZovex/${BuildConfig.VERSION_NAME}",
             proactiveUsage = usage::proactiveTokensToday,
             proactiveCalls = usage::proactiveCallsToday,
             externalConfigReferences = {

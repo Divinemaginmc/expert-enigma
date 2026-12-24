@@ -210,9 +210,9 @@ class ToolDispatcherSandboxTest {
         assertEquals("笔记.txt", shared.s("shown"))
         assertEquals(null, shared["savedAs"])
         assertEquals(File(ws, "out/notes.txt").canonicalFile, sb.shared.single().first.canonicalFile)
-        // User要Save to phone时才存进「Download/Vexia Zovex」
+        // User要Save to phone时才存进「Download/VexiaZovex」
         val saved = d.execute(call("share_file", buildJsonObject { put("path", "out/notes.txt"); put("download", true) })).content
-        assertEquals("Download/Vexia Zovex/notes.txt", saved.s("savedAs"))
+        assertEquals("Download/VexiaZovex/notes.txt", saved.s("savedAs"))
         assertEquals(listOf(false, true), sb.downloaded)
     }
 

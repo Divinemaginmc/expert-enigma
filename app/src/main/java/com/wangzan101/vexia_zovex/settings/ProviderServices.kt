@@ -302,7 +302,7 @@ suspend fun ProviderStore.probe(
         headers(sessionHeader, session, providerId), PROBE_MAX_TOKENS, promptCacheKey = session.id,
     ))
     return try {
-        val reply = m.complete(PROBE_SYSTEM, listOf(Message(Role.User, listOf(Part.Text(PROBE_TEXT)), Author.Vexia Zovex)), listOf(PROBE_TOOL))
+        val reply = m.complete(PROBE_SYSTEM, listOf(Message(Role.User, listOf(Part.Text(PROBE_TEXT)), Author.VexiaZovex)), listOf(PROBE_TOOL))
         if (reply.parts.any { it is Part.ToolCall }) ProbeResult.ToolCalled else ProbeResult.NoToolCall
     } catch (e: ModelError) {
         ProbeResult.Failed(e)

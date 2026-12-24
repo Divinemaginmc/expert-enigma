@@ -358,7 +358,7 @@ internal fun SteerSupplement(text: String) {
 internal fun AnswerArea(key: String, answer: String, modifier: Modifier, content: @Composable () -> Unit) {
     val plain = remember(answer) { MarkdownModel.toPlainText(answer) }
     MessageArea(
-        key, QuoteMessage.From.Vexia Zovex, plain, "selectable-answer", modifier,
+        key, QuoteMessage.From.VexiaZovex, plain, "selectable-answer", modifier,
         lifted = {
             LiftedMessage(VexiaZovexShapes.AnswerBubble, VexiaZovexTheme.colors.surface) {
                 MarkdownText(answer, AnswerText.copy(color = VexiaZovexTheme.colors.ink), Modifier.padding(horizontal = 14.dp, vertical = 12.dp), streaming = false)

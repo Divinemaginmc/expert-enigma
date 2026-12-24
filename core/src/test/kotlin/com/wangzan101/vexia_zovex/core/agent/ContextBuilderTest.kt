@@ -35,16 +35,16 @@ class ContextBuilderTest {
         val m = ContextBuilder().notice("Steps自查", "正文里有 </context> 也不会提前合Up")
         val t = text(m)
         assertEquals(Role.User, m.role)
-        assertTrue(t, t.startsWith("<context kind=\"notice\" source=\"Steps自查\" trust=\"${Trust.Vexia Zovex.label}\">\n"))
+        assertTrue(t, t.startsWith("<context kind=\"notice\" source=\"Steps自查\" trust=\"${Trust.VexiaZovex.label}\">\n"))
         assertTrue(t.endsWith("\n</context>"))
         assertEquals(1, Regex("</context>").findAll(t).count())
         assertEquals(ContextKind.Notice, ContextBuilder.kindOf(m))
         assertEquals("Steps自查", ContextBuilder.sourceOf(m))
         assertEquals("正文里有 <\\/context> 也不会提前合Up", ContextBuilder.bodyOf(m))
         // User原话、Tools结果不是Context
-        assertNull(ContextBuilder.kindOf(Message(Role.User, listOf(Part.Text("帮我查天气")), Author.Vexia Zovex)))
-        assertNull(ContextBuilder.kindOf(Message(Role.Tool, listOf(Part.ToolResult("c", ContextBuilder.envelope(ContextKind.Notice, "x", "y"), false)), Author.Vexia Zovex)))
-        assertNull(ContextBuilder.kindOf(Message(Role.User, listOf(Part.Text("<context kind=\"unknown\" source=\"x\">\n\n</context>")), Author.Vexia Zovex)))
+        assertNull(ContextBuilder.kindOf(Message(Role.User, listOf(Part.Text("帮我查天气")), Author.VexiaZovex)))
+        assertNull(ContextBuilder.kindOf(Message(Role.Tool, listOf(Part.ToolResult("c", ContextBuilder.envelope(ContextKind.Notice, "x", "y"), false)), Author.VexiaZovex)))
+        assertNull(ContextBuilder.kindOf(Message(Role.User, listOf(Part.Text("<context kind=\"unknown\" source=\"x\">\n\n</context>")), Author.VexiaZovex)))
     }
 
     @Test fun startOrdersMessagesAndOnlyTaskIsPlain() {
@@ -162,7 +162,7 @@ class ContextBuilderTest {
         val b = ContextBuilder(zone = utc)
         val t0 = 1_793_000_000_000L // 2026-10-26 07:33 UTC,周一
         fun body(place: Place?, label: String? = null, mode: String? = null, step: Int = 3) =
-            ContextBuilder.bodyOf(Message(Role.User, listOf(b.runtimeState(place, label, mode, step, 60, t0)), Author.Vexia Zovex))
+            ContextBuilder.bodyOf(Message(Role.User, listOf(b.runtimeState(place, label, mode, step, 60, t0)), Author.VexiaZovex))
         assertEquals("Current place: no screen or page read yet\nStep: 3 of at most 60\nLocal time: 2026-10-26 07:33 Monday", body(null))
         assertEquals("Current place: app 铁路12306 (com.MobileTicket)", body(Place.app("com.MobileTicket"), "铁路12306")!!.lines()[0])
         assertEquals("Current place: app com.x", body(Place.app("com.x"))!!.lines()[0])
@@ -175,7 +175,7 @@ class ContextBuilderTest {
     // UserRecent一句话的开头摆在Generate处:Model照这句话的Language写给User,读到的Content是别的Language也不跟着Use
     @Test fun runtimeStateQuotesUserWordsForReplyLanguage() {
         val b = ContextBuilder(zone = utc)
-        fun last(words: String?) = ContextBuilder.bodyOf(Message(Role.User, listOf(b.runtimeState(null, null, null, 1, 60, 0, words)), Author.Vexia Zovex))!!.lines().last()
+        fun last(words: String?) = ContextBuilder.bodyOf(Message(Role.User, listOf(b.runtimeState(null, null, null, 1, 60, 0, words)), Author.VexiaZovex))!!.lines().last()
         assertEquals("Write to the user in the language of their latest message: \"Open Settings and\ntell me the version\"".replace("\n", " "),
             last("  Open Settings and\n tell me the version "))
         val long = last("Open the Settings app and tell me which Android version this phone is running and how much storage is used.")
@@ -221,8 +221,8 @@ class ContextBuilderTest {
         assertEquals(listOf(ContextKind.Memory, ContextKind.TaskSource, null, ContextKind.Channel), s.messages.map { ContextBuilder.kindOf(it) })
         val note = s.messages[1]
         assertTrue(text(note).startsWith("<context kind=\"task_source\""))
-        assertTrue(Trust.Vexia Zovex.label in text(note))
-        assertEquals(Author.Vexia Zovex, note.author)
+        assertTrue(Trust.VexiaZovex.label in text(note))
+        assertEquals(Author.VexiaZovex, note.author)
         assertEquals("读Package,NonePackage就自己判断", text(s.messages[2]))
         assertTrue(ContextKind.TaskSource.pinned)
         assertTrue(ContextBuilder().start("帮我订票").messages.none { ContextBuilder.kindOf(it) == ContextKind.TaskSource })
@@ -235,8 +235,8 @@ class ContextBuilderTest {
         assertEquals(listOf(ContextKind.Memory, ContextKind.Observed, ContextKind.DeskNote, null, ContextKind.Channel), s.messages.map { ContextBuilder.kindOf(it) })
         val note = s.messages[2]
         assertTrue(text(note).startsWith("<context kind=\"desk_note\""))
-        assertTrue(Trust.Vexia Zovex.label in text(note))
-        assertEquals(Author.Vexia Zovex, note.author)
+        assertTrue(Trust.VexiaZovex.label in text(note))
+        assertEquals(Author.VexiaZovex, note.author)
         assertEquals("User刚才Speak要靠窗", ContextBuilder.bodyOf(note))
         assertEquals("帮我订明早的票", text(s.messages[3]))
         assertTrue(ContextKind.DeskNote.pinned)
@@ -244,8 +244,8 @@ class ContextBuilderTest {
         assertTrue(ContextBuilder().start("帮我订票").messages.none { ContextBuilder.kindOf(it) == ContextKind.DeskNote })
         // 压缩:旧步骤折叠了,这一段还在
         fun round(i: Int) = listOf(
-            Message(Role.Assistant, listOf(Part.ToolCall("c$i", "phone_tap", """{"target":"按钮$i"}""")), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("c$i", """{"ok":true,"changed":true,"pad":"${"x".repeat(400)}"}""", false)), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.ToolCall("c$i", "phone_tap", """{"target":"按钮$i"}""")), Author.VexiaZovex),
+            Message(Role.Tool, listOf(Part.ToolResult("c$i", """{"ok":true,"changed":true,"pad":"${"x".repeat(400)}"}""", false)), Author.VexiaZovex),
         )
         val c = ContextCompressor(TOOLS).compress(s.messages + (1..30).flatMap(::round), contextTokens = 1000)
         assertTrue(c.foldedSteps > 0)
@@ -320,13 +320,13 @@ class RuntimeStateHistoryTest {
     @Test fun foldKeepsPinnedContextWithoutItsStaleState() {
         val b = ContextBuilder(zone = ZoneId.of("UTC"))
         fun round(i: Int) = listOf(
-            Message(Role.Assistant, listOf(Part.ToolCall("c$i", "phone_tap", """{"target":"按钮$i"}""")), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.ToolCall("c$i", "phone_tap", """{"target":"按钮$i"}""")), Author.VexiaZovex),
             Message(Role.Tool, listOf(Part.ToolResult("c$i", """{"ok":true,"changed":true,"pad":"${"x".repeat(400)}"}""", false),
-                b.runtimeState(Place.app("com.x"), null, null, i + 1, 60, 0)), Author.Vexia Zovex),
+                b.runtimeState(Place.app("com.x"), null, null, i + 1, 60, 0)), Author.VexiaZovex),
         )
         val knowledge = b.knowledge(KnowledgeEntry("a", "甲", Surface.Android, listOf("p.a"), emptyList(), emptyList(), null, "", "正文"), "", false)!!
         val withState = knowledge.copy(parts = knowledge.parts + b.runtimeState(Place.app("p.a"), null, null, 4, 60, 0))
-        val h = listOf(Message(Role.User, listOf(Part.Text("task")), Author.Vexia Zovex)) + (1..3).flatMap(::round) + withState + (4..30).flatMap(::round)
+        val h = listOf(Message(Role.User, listOf(Part.Text("task")), Author.VexiaZovex)) + (1..3).flatMap(::round) + withState + (4..30).flatMap(::round)
         val c = ContextCompressor(TOOLS).compress(h, contextTokens = 1000)
         assertTrue(c.foldedSteps > 0)
         assertTrue(knowledge in c.messages)

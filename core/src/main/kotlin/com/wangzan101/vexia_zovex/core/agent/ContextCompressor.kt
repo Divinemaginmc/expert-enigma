@@ -283,7 +283,7 @@ class ContextCompressor(
 
     private fun summary(lines: List<String>) = notice((listOf(HEADER, SUMMARY_REMINDER) + lines).joinToString("\n"))
 
-    private fun notice(text: String) = Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.Notice, SUMMARY_SOURCE, text))), Author.Vexia Zovex)
+    private fun notice(text: String) = Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.Notice, SUMMARY_SOURCE, text))), Author.VexiaZovex)
 
     /** Model这一轮Speak的话。 */
     private fun said(round: List<Message>): String? =

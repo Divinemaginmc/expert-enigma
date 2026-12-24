@@ -22,7 +22,7 @@ class QuoteListTest {
     @Test fun rendersOneItemPerQuoteAndRemovesByIndex() {
         val removed = mutableListOf<Int>()
         val quotes = QuoteMessage.Quotes(
-            QuoteMessage.From.Vexia Zovex,
+            QuoteMessage.From.VexiaZovex,
             listOf(
                 QuoteMessage.AnnotatedQuote("第一段", "批注一"),
                 QuoteMessage.AnnotatedQuote("第二段"),

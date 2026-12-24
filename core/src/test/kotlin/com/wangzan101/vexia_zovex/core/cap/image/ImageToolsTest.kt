@@ -50,7 +50,7 @@ class ImageToolsTest {
         override suspend fun saveToGallery(path: String, name: String?): SavedImage {
             savedPath = path
             savedName = name
-            return SavedImage("Pictures/Vexia Zovex/test.png", "content://vexia_zovex/test", 4)
+            return SavedImage("Pictures/VexiaZovex/test.png", "content://vexia_zovex/test", 4)
         }
     }
 
@@ -108,7 +108,7 @@ class ImageToolsTest {
         val d = dispatcher(port, save = true, ask = false)
         val r = d.execute(call("image_save", """{"path":"/workspace/out/images/a.png","name":"cat.png"}"""), ActionPass()).content
         assertEquals("true", r.s("ok"))
-        assertEquals("Pictures/Vexia Zovex/test.png", r.s("savedAs"))
+        assertEquals("Pictures/VexiaZovex/test.png", r.s("savedAs"))
         assertEquals("/workspace/out/images/a.png", port.savedPath)
         assertEquals("cat.png", port.savedName)
     }

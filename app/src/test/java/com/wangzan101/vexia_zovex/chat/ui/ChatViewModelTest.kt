@@ -234,7 +234,7 @@ class ChatViewModelTest {
         runCurrent()
         vm.openConversation("a")
         vm.input("draft A")
-        vm.quote(QuoteMessage.From.Vexia Zovex, "answer A")
+        vm.quote(QuoteMessage.From.VexiaZovex, "answer A")
         vm.attach(listOf("content://files/a.pdf"))
         runCurrent()
         vm.openConversation("b")
@@ -1470,7 +1470,7 @@ class ChatViewModelTest {
         val oldImage = SharedDraftAttachment("old.jpg", "old.jpg", 1)
         assertTrue(vm.openSharedDraft(SharedDraft("", "原有草稿", oldImage), inCurrentConversation = true))
         val currentId = vm.ui.value.conversationId!!
-        vm.quote(QuoteMessage.From.Vexia Zovex, "被Quoted的Reply")
+        vm.quote(QuoteMessage.From.VexiaZovex, "被Quoted的Reply")
 
         // 已有草稿时收到BackgroundShare:先挂入 pendingSharedDraft 等UserChoose,原草稿不动。
         val cancelledImage = SharedDraftAttachment("cancelled.jpg", "cancelled.jpg", 1)
@@ -2144,7 +2144,7 @@ class ChatViewModelTest {
         val vm = ChatViewModel(backgroundScope, state, stage, actions, store, sharedFiles = files, shownTask = shown, activeConversations = active).also { runCurrent() }
         vm.send("Export表格", ok)
         emit(TaskState.Running(1, "Edit"))
-        val f = com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("表.xlsx", 5000, "Download/Vexia Zovex/表.xlsx", "content://media/1")
+        val f = com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("表.xlsx", 5000, "Download/VexiaZovex/表.xlsx", "content://media/1")
         files.value = listOf(f)
         runCurrent()
         assertEquals(listOf(f), vm.ui.value.exchanges.last().files)
@@ -2534,12 +2534,12 @@ class ChatViewModelTest {
         active.value = listOf("a", "b")
         vm.switchTo("a")
         show("a", TaskState.Running(1, "Edit"))
-        val mine = com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("a.csv", 1, "Download/Vexia Zovex/a.csv", "content://media/1")
+        val mine = com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("a.csv", 1, "Download/VexiaZovex/a.csv", "content://media/1")
         files.value = listOf(mine)
         runCurrent()
         assertEquals(listOf(mine), vm.ui.value.exchanges.last().files)
         show("b", TaskState.Running(1, "查Delivery"))
-        files.value = listOf(com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("b.csv", 1, "Download/Vexia Zovex/b.csv", "content://media/2"))
+        files.value = listOf(com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("b.csv", 1, "Download/VexiaZovex/b.csv", "content://media/2"))
         runCurrent()
         assertEquals(listOf(mine), vm.ui.value.exchanges.last().files)
     }
@@ -2635,7 +2635,7 @@ class ChatViewModelTest {
     // 那一问一答的原话、步骤(Package括切走期间的)、Files都要在,不能另起一条空原话的
     @Test fun switchingBackRestoresTheRunningExchange() = runTest {
         val runStates = mapOf("a" to MutableStateFlow<TaskState>(TaskState.Running(0, "")), "b" to MutableStateFlow<TaskState>(TaskState.Running(0, "")))
-        val fileA = com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("a.csv", 1, "Download/Vexia Zovex/a.csv", "content://media/1")
+        val fileA = com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("a.csv", 1, "Download/VexiaZovex/a.csv", "content://media/1")
         val runFiles = mapOf("a" to listOf(fileA), "b" to emptyList())
         val goals = mapOf("a" to "第一个任务", "b" to "第二个任务")
         val files = MutableStateFlow<List<com.wangzan101.vexia_zovex.cap.sandbox.SharedFile>>(emptyList())
@@ -2749,14 +2749,14 @@ class ChatViewModelTest {
         val vm = vm()
         vm.send("Current任务", ok)
         emit(TaskState.Running(1, "在做"))
-        val quote = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "Tomorrow有雨")
+        val quote = QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "Tomorrow有雨")
         steerFlow.value = listOf(SteerNote("s1", QuoteMessage.compose(quote, "Change这句话"), SteerState.Pending))
         runCurrent()
         vm.quote(QuoteMessage.From.You, "正在写的Quoted")
         assertNull(vm.editSteer("s1"))
         vm.clearQuote()
         assertEquals("Change这句话", vm.editSteer("s1"))
-        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("Tomorrow有雨"))), vm.ui.value.quote)
+        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.VexiaZovex, listOf(QuoteMessage.AnnotatedQuote("Tomorrow有雨"))), vm.ui.value.quote)
         assertEquals(SteerState.Withdrawn, vm.ui.value.exchanges.single().steers.single().state)
     }
 
@@ -2813,7 +2813,7 @@ class ChatViewModelTest {
         assertEquals(listOf(SteerState.Received, SteerState.Withdrawn), vm.ui.value.exchanges.single().steers.map { it.state })
         // 只有字和Quoted的照旧能Edit
         assertTrue(editableSteer("Change这句话"))
-        assertTrue(editableSteer(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "Tomorrow有雨"), "Change这句话")))
+        assertTrue(editableSteer(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "Tomorrow有雨"), "Change这句话")))
     }
 
     // 任务在跑时别处插的话(Floating capsule等)挂在这一问一答Down面;去向由Server报回来
@@ -2948,8 +2948,8 @@ class ChatViewModelTest {
     // Quoted随Down一句话Send去,发完就清掉;只有Quoted没写话时不发
     @Test fun quoteGoesWithTheNextMessage() = runTest {
         val vm = vm()
-        vm.quote(QuoteMessage.From.Vexia Zovex, "  Tomorrow有Small雨 ")
-        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("Tomorrow有Small雨"))), vm.ui.value.quote)
+        vm.quote(QuoteMessage.From.VexiaZovex, "  Tomorrow有Small雨 ")
+        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.VexiaZovex, listOf(QuoteMessage.AnnotatedQuote("Tomorrow有Small雨"))), vm.ui.value.quote)
         assertFalse(vm.send("  ", ok))
         assertTrue(calls.isEmpty())
 
@@ -2961,7 +2961,7 @@ class ChatViewModelTest {
 
         // Remove quote:照常只发话
         emit(TaskState.Succeeded("要带"))
-        vm.quote(QuoteMessage.From.Vexia Zovex, "x")
+        vm.quote(QuoteMessage.From.VexiaZovex, "x")
         vm.clearQuote()
         vm.send("再Fast一点", ok)
         assertEquals("start:再Fast一点", calls.last())
@@ -2970,7 +2970,7 @@ class ChatViewModelTest {
     // 批注框每敲一个字都回写一次:Input时原样存,不然受控的Input框会把刚敲的空格当场删掉(拼进Messages时才去首尾空白)
     @Test fun quoteNoteKeepsWhatWasTypedWhileTyping() = runTest {
         val vm = vm()
-        vm.quote(QuoteMessage.From.Vexia Zovex, "Tomorrow有Small雨")
+        vm.quote(QuoteMessage.From.VexiaZovex, "Tomorrow有Small雨")
         vm.updateNote(0, "what ")
         assertEquals("what ", vm.ui.value.quote?.items?.single()?.note)
     }
@@ -2981,10 +2981,10 @@ class ChatViewModelTest {
         val id = store.newConversation()
         store.append(id, Turn("查天气", "晴", "succeeded"))
         val vm = vm(store)
-        vm.quote(QuoteMessage.From.Vexia Zovex, "晴")
+        vm.quote(QuoteMessage.From.VexiaZovex, "晴")
         vm.openConversation(id)
         assertNull(vm.ui.value.quote)
-        vm.quote(QuoteMessage.From.Vexia Zovex, "晴")
+        vm.quote(QuoteMessage.From.VexiaZovex, "晴")
         vm.newConversation()
         assertNull(vm.ui.value.quote)
     }
@@ -2992,12 +2992,12 @@ class ChatViewModelTest {
     // Edit带Quoted的旧Messages时也能给Quoted写批注:存Down的话要能按多段Format读回来,不能让引文变成自己的正文
     @Test fun editingAQuotedMessageAndAddingANoteKeepsTheQuoteReadable() = runTest {
         val store = ConversationStore(tmp.newFolder())
-        val quoted = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "Tomorrow有Small雨"), "那要带伞吗")
+        val quoted = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "Tomorrow有Small雨"), "那要带伞吗")
         val vm = editingVm(Turn(quoted, "要带", "succeeded"), store = store)
         vm.updateNote(0, "这里的Tomorrow指哪天")
         assertTrue(vm.saveEditOnly())
         val saved = QuoteMessage.parseQuotes(store.turns(vm.ui.value.conversationId!!).single().userText)
-        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("Tomorrow有Small雨", "这里的Tomorrow指哪天"))), saved.quotes)
+        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.VexiaZovex, listOf(QuoteMessage.AnnotatedQuote("Tomorrow有Small雨", "这里的Tomorrow指哪天"))), saved.quotes)
         assertEquals("那要带伞吗", saved.words)
     }
 
@@ -3005,7 +3005,7 @@ class ChatViewModelTest {
         val store = ConversationStore(tmp.newFolder())
         val first = QuoteMessage.AnnotatedQuote("Tomorrow有Small雨", "哪一天？")
         val second = QuoteMessage.AnnotatedQuote("建议带伞", "为什么？")
-        val quotes = QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(first, second))
+        val quotes = QuoteMessage.Quotes(QuoteMessage.From.VexiaZovex, listOf(first, second))
         val goal = QuoteMessage.compose(quotes, "Resume")
         val vm = editingVm(Turn(goal, "OK", "succeeded"), store = store)
         assertEquals(quotes, vm.ui.value.quote)
@@ -3021,7 +3021,7 @@ class ChatViewModelTest {
     @Test fun quotedTurnsSurviveReopening() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val id = store.newConversation()
-        val quoted = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "晴"), "那后天呢")
+        val quoted = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "晴"), "那后天呢")
         store.append(id, Turn("查天气", "晴", "succeeded"))
         store.append(id, Turn(quoted, "多Cloud", "succeeded", steers = listOf(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.You, "查天气"), "顺便看风"))))
         val vm = vm(store)
@@ -3029,7 +3029,7 @@ class ChatViewModelTest {
         val (old, new) = vm.ui.value.exchanges
         assertNull(QuoteMessage.parse(old.goal).quote)
         assertEquals("查天气", QuoteMessage.parse(old.goal).words)
-        assertEquals(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "晴"), QuoteMessage.parse(new.goal).quote)
+        assertEquals(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "晴"), QuoteMessage.parse(new.goal).quote)
         assertEquals("那后天呢", QuoteMessage.parse(new.goal).words)
         assertEquals("顺便看风", QuoteMessage.parse(new.steers.single().text).words)
         assertEquals("查天气", ChatCopy.title(vm.ui.value.exchanges))
@@ -3038,10 +3038,10 @@ class ChatViewModelTest {
     // 多段Quoted:同一条Reply里的多段攒在Input框Up方,一次Send;每条可删、可Change批注
     @Test fun multipleQuotesAccumulateAndSendTogether() = runTest {
         val vm = vm()
-        vm.addAnnotated(QuoteMessage.From.Vexia Zovex, "TomorrowUp午有Small雨", "这里的Tomorrow指哪天？")
-        vm.quote(QuoteMessage.From.Vexia Zovex, "建议带伞，午后转晴")
+        vm.addAnnotated(QuoteMessage.From.VexiaZovex, "TomorrowUp午有Small雨", "这里的Tomorrow指哪天？")
+        vm.quote(QuoteMessage.From.VexiaZovex, "建议带伞，午后转晴")
         val q = vm.ui.value.quote!!
-        assertEquals(QuoteMessage.From.Vexia Zovex, q.from)
+        assertEquals(QuoteMessage.From.VexiaZovex, q.from)
         assertEquals(listOf("TomorrowUp午有Small雨", "建议带伞，午后转晴"), q.items.map { it.text })
         assertEquals(listOf("这里的Tomorrow指哪天？", ""), q.items.map { it.note })
 
@@ -3054,7 +3054,7 @@ class ChatViewModelTest {
         assertTrue(vm.send("那要带伞吗", ok))
         val goal = QuoteMessage.compose(
             QuoteMessage.Quotes(
-                QuoteMessage.From.Vexia Zovex,
+                QuoteMessage.From.VexiaZovex,
                 listOf(QuoteMessage.AnnotatedQuote("建议带伞，午后转晴", "Down午真的转晴吗")),
             ),
             "那要带伞吗",
@@ -3065,12 +3065,12 @@ class ChatViewModelTest {
 
     @Test fun emptyQuoteTextIsNotAppendedAndEmptyListAloneDoesNotSend() = runTest {
         val vm = vm()
-        vm.quote(QuoteMessage.From.Vexia Zovex, "   ")
+        vm.quote(QuoteMessage.From.VexiaZovex, "   ")
         assertNull(vm.ui.value.quote)
-        vm.addAnnotated(QuoteMessage.From.Vexia Zovex, "", "note")
+        vm.addAnnotated(QuoteMessage.From.VexiaZovex, "", "note")
         assertNull(vm.ui.value.quote)
         // 只有Quoted、没写话:不发
-        vm.quote(QuoteMessage.From.Vexia Zovex, "Tomorrow有Small雨")
+        vm.quote(QuoteMessage.From.VexiaZovex, "Tomorrow有Small雨")
         assertFalse(vm.send("", ok))
         assertTrue(calls.isEmpty())
         // 删掉Last一条,列表空了、也没字:不发
@@ -3082,7 +3082,7 @@ class ChatViewModelTest {
 
     @Test fun quotingFromADifferentSourceReplacesThePendingList() = runTest {
         val vm = vm()
-        vm.quote(QuoteMessage.From.Vexia Zovex, "Vexia Zovex 的话")
+        vm.quote(QuoteMessage.From.VexiaZovex, "Vexia Zovex 的话")
         vm.quote(QuoteMessage.From.You, "我自己Speak过的话")
         val q = vm.ui.value.quote!!
         assertEquals(QuoteMessage.From.You, q.from)
@@ -3551,7 +3551,7 @@ class ChatViewModelTest {
         val live = SharedFile("report.md", diskFile.length(), uri = "content://$authority/kept/$kept")
         val missing = SharedFile("lost.pdf", uri = "content://$authority/kept/deleted/3fb01ee9-222e-4e8d-a145-5eb6e6fce2eb/lost.pdf")
         val outside = missing.copy(name = "outside.pdf", uri = missing.uri.replace("lost.pdf", "outside.pdf"))
-        val public = SharedFile("public.txt", 5, "Download/Vexia Zovex/public.txt", "content://media/external/downloads/42")
+        val public = SharedFile("public.txt", 5, "Download/VexiaZovex/public.txt", "content://media/external/downloads/42")
         val path = "/workspace/inbox/input.txt"
         val question = com.wangzan101.vexia_zovex.core.agent.AttachmentLines.compose("二", listOf(path to "8 B"))
         store.append(source, Turn("一", "甲", "succeeded"), listOf(live, missing, public))

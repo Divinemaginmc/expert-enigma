@@ -627,7 +627,7 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 ### CLEAN-15 `lint-baseline.xml` 过期
 
 - **位置**：`app/lint-baseline.xml`，共 381 条。
-- **证据**：4 条指向已删除的文件（`proactive/ProactiveLearnScreen.kt` ×2、`strings_checklists.xml`、`strings_pause.xml`）；16 条带个人 worktree 路径（`:1189` 起，`$HOME/coding-projects/Vexia Zovex/.claude/worktrees/agent-a3702b…`）；`:139,150` 留着已删代码的条目；3 条 UnusedResources 里 `mcp_servers_help` 现在已有引用。
+- **证据**：4 条指向已删除的文件（`proactive/ProactiveLearnScreen.kt` ×2、`strings_checklists.xml`、`strings_pause.xml`）；16 条带个人 worktree 路径（`:1189` 起，`$HOME/coding-projects/VexiaZovex/.claude/worktrees/agent-a3702b…`）；`:139,150` 留着已删代码的条目；3 条 UnusedResources 里 `mcp_servers_help` 现在已有引用。
 - **改法**：做完 CLEAN-14 后重新生成一次基线。
 - **风险**：无。**把握**：高。
 

@@ -64,7 +64,7 @@ class DeskBrainTest {
         LlmBrain(model, "rules", emptyList()).notice("Task A finished: booked", ctx)
         val last = model.seen.single().last()
         assertEquals(Role.User, last.role)
-        assertEquals(Author.Vexia Zovex, last.author)
+        assertEquals(Author.VexiaZovex, last.author)
         assertTrue(last.text().startsWith("[update] "))
         assertEquals("[update] Task A finished: booked", last.text())
         assertEquals("订OK了，七点。", ctx.said.toString())
@@ -181,7 +181,7 @@ class DeskBrainTest {
         // 摘要排在完整历史之后、带 uncached Mark:它每轮都在变,不能让历史本身跟着缓存失效
         val summary = messages.last()
         assertEquals(Role.User, summary.role)
-        assertEquals(Author.Vexia Zovex, summary.author)
+        assertEquals(Author.VexiaZovex, summary.author)
         assertTrue(summary.text(), summary.uncached)
         assertEquals(ContextKind.PriorTurns, ContextBuilder.kindOf(summary))
         val text = summary.text()
@@ -222,7 +222,7 @@ class DeskBrainTest {
         // 第一轮的四条(User的话、带着Calls的那条、Tools结果、Vexia Zovex 回的话)都已被截掉,历史里只剩这次的一句;摘要跟在它后面
         val messages = seen.last()
         assertEquals(listOf(Role.User, Role.User), messages.map { it.role })
-        assertEquals(listOf(Author.User, Author.Vexia Zovex), messages.map { it.author })
+        assertEquals(listOf(Author.User, Author.VexiaZovex), messages.map { it.author })
         val summary = messages.last()
         assertTrue(summary.text(), summary.uncached)
         assertEquals(ContextKind.PriorTurns, ContextBuilder.kindOf(summary))
@@ -328,7 +328,7 @@ class DeskBrainTest {
         model.seen.forEachIndexed { i, messages ->
             val last = messages.last()
             assertEquals(Role.User, last.role)
-            assertEquals(Author.Vexia Zovex, last.author)
+            assertEquals(Author.VexiaZovex, last.author)
             assertTrue(last.uncached)
             assertTrue(last.text().startsWith(LlmBrain.BACKGROUND_PREFIX))
             assertTrue(last.text().endsWith("BOARD v${i + 1}"))
@@ -506,7 +506,7 @@ class DeskBrainTest {
         LlmBrain(model, "rules", deskTools, judge = Judge("STARTED_NOTHING")).reply("Open它把Up面的事做了", ctx)
         assertEquals(listOf(DeskTools.DISPATCH), ctx.calls)
         val note = model.seen[1].last()
-        assertEquals(Author.Vexia Zovex, note.author)
+        assertEquals(Author.VexiaZovex, note.author)
         assertEquals(LlmBrain.NOT_STARTED_NOTE, note.text())
         assertEquals("OK，我这就Turn on它处理。", ctx.said.toString())
     }

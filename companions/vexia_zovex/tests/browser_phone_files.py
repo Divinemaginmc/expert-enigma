@@ -56,7 +56,7 @@ def run(serial, evidence=None, dev_install=False, script=SCRIPT):
     if dev_install:
         pkg += ".dev"
     driver_id = str(uuid.uuid4())
-    payload = "SKU,数量\n".encode() * 40_000
+    payload = "SKU,quantity\n".encode() * 40_000
     png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNwyzvxHwAE9gJ8c7jPEgAAAABJRU5ErkJggg=="
     with tempfile.TemporaryFile(mode="w+") as log:
         instrument = subprocess.Popen(adb + ["shell", "am", "instrument", "-w", "-e", "class", test, "-e",
@@ -68,13 +68,13 @@ def run(serial, evidence=None, dev_install=False, script=SCRIPT):
                 page.goto(url.geturl())
                 page.locator("#new-chat").click()
                 expect(page.locator("#attach-file")).to_be_visible(timeout=90000)
-                page.locator("#file-picker").set_input_files({"name": "清单.csv", "mimeType": "text/csv", "buffer": payload})
+                page.locator("#file-picker").set_input_files({"name": "list.csv", "mimeType": "text/csv", "buffer": payload})
                 page.locator("#goal").evaluate("""(field, png) => {
                     const clip = new DataTransfer();
-                    clip.items.add(new File([Uint8Array.from(atob(png), c => c.charCodeAt(0))], "样例.png", {type:"image/png"}));
+                    clip.items.add(new File([Uint8Array.from(atob(png), c => c.charCodeAt(0))], "sample.png", {type:"image/png"}));
                     field.dispatchEvent(new ClipboardEvent("paste", {clipboardData:clip, bubbles:true, cancelable:true}));
                 }""", png)
-                page.locator("#goal").fill("请将这份清单作为结果文件返回。\n" + driver_id)
+                page.locator("#goal").fill("Return this list as a result file.\n" + driver_id)
                 expect(page.locator("#attachments .file-chip")).to_have_count(2)
                 if evidence:
                     page.screenshot(path=evidence / "desktop-input.png")

@@ -54,7 +54,7 @@ class NoticeNotes(private val model: ChatModel, private val language: String, pr
     suspend fun note(packageName: String, entries: List<NoticeEntry>, zone: ZoneId): NotesResult {
         require(entries.isNotEmpty() && entries.size <= LearnTuning.NOTES_BATCH_MAX) { "batch size ${entries.size}" }
         require(entries.all { it.packageName == packageName }) { "one app per batch" }
-        val messages = listOf(Message(Role.User, listOf(Part.Text(buildInput(packageName, entries, language, zone))), Author.Vexia Zovex))
+        val messages = listOf(Message(Role.User, listOf(Part.Text(buildInput(packageName, entries, language, zone))), Author.VexiaZovex))
         val reply = try {
             withTimeoutOrNull(timeoutMs) { model.complete(Prompts.role(PROMPT), messages, emptyList()) }
                 ?: return NotesResult.Failed()

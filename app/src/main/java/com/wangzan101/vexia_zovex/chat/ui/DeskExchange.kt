@@ -58,7 +58,7 @@ internal fun LazyListScope.deskExchange(
         JumpHighlight(highlightKey == "r$index", reduceMotion) { DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove) }
     }
     deskTaskCards(cards, highlightKey, reduceMotion, vm, onTaskDetail)
-    // 汇报那一行带着Background任务Export的Files(存到「Download/Vexia Zovex」的),和任务卡片Down面一样出Files卡片
+    // 汇报那一行带着Background任务Export的Files(存到「Download/VexiaZovex」的),和任务卡片Down面一样出Files卡片
     // 汇报那一行带着Background任务建的、写进的Mini apps：和任务卡片Down面一样出Mini apps卡片和「已记进… · Undo」
     // 汇报里的图和音Video从任务子会话的Workspace读。正文里已Quoted的图和Video不再画一遍。
     val owner = ex.deskRef ?: conversationId

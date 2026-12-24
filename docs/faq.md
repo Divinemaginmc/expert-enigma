@@ -17,7 +17,7 @@ Run Settings › Phone control › Compatibility self-check. It takes about a mi
 This is the system blocking apps installed from browsers, messaging apps or file managers; it does not mean Vexia Zovex contains malicious code. Vexia Zovex uses sensitive permissions such as accessibility and notification access to operate the phone, and Google's enhanced fraud protection (in some countries and regions) and Samsung's Auto Blocker block sideloaded apps that request them, without an "Install anyway" option. To install:
 - Make sure the APK comes from this repository's [GitHub Releases](https://github.com/wangzan101/Mika/releases).
 - Samsung: turn off Settings › Security and privacy › Auto Blocker, install, then turn it back on if you like.
-- Install from a computer: enable USB debugging, connect the phone and run `adb install Vexia Zovex-xxx.apk`. Installs from a computer are outside these blocks (on Samsung, turn off Auto Blocker first, since it also blocks USB commands).
+- Install from a computer: enable USB debugging, connect the phone and run `adb install VexiaZovex-xxx.apk`. Installs from a computer are outside these blocks (on Samsung, turn off Auto Blocker first, since it also blocks USB commands).
 
 **Where do APK updates come from?**
 Only from this repository's [GitHub Releases](https://github.com/wangzan101/Mika/releases). Each release's notes list what changed. In the app, About › Check for updates can also download and install it directly.

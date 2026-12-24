@@ -133,7 +133,7 @@ class TailscaleNodeTest {
         waitFor("env") { log.readText().contains("VEXIA_ZOVEX_TS_SECRET") }
         val env = log.readLines().associate { it.substringBefore('=') to it.substringAfter('=') }
         val c = URI("http://${env.getValue("VEXIA_ZOVEX_TS_UPSTREAM")}/mcp").toURL().openConnection() as HttpURLConnection
-        c.setRequestProperty("X-Vexia Zovex-Tailscale", env.getValue("VEXIA_ZOVEX_TS_SECRET"))
+        c.setRequestProperty("X-VexiaZovex-Tailscale", env.getValue("VEXIA_ZOVEX_TS_SECRET"))
         assertEquals(200, c.responseCode)
         assertEquals("{\"path\":\"/mcp\"}", c.inputStream.readBytes().decodeToString())
         node.stop()

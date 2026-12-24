@@ -185,7 +185,7 @@ class TakeoverTest {
     private fun lastToolResult(history: List<Message>): String {
         val i = history.indexOfLast { it.role == Role.Tool }
         assertTrue("no tool result: " + history.map { "${it.role}/${it.author}:" + it.parts.joinToString("|") { p -> p.toString().take(120) } }, i >= 0)
-        assertTrue(history.drop(i + 1).toString(), history.drop(i + 1).all { it.author == Author.Vexia Zovex })
+        assertTrue(history.drop(i + 1).toString(), history.drop(i + 1).all { it.author == Author.VexiaZovex })
         return history[i].parts.filterIsInstance<Part.ToolResult>().single().content
     }
 

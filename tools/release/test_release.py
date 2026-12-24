@@ -32,7 +32,7 @@ class ReleaseTest(unittest.TestCase):
     def test_parse_badging_and_certs(self):
         badging = "package: name='com.wangzan101.vexia_zovex' versionCode='56' versionName='0.1.55' platformBuildVersionName='16'"
         self.assertEqual(release.parse_badging(badging), {"package": "com.wangzan101.vexia_zovex", "code": 56, "name": "0.1.55"})
-        certs = "Signer #1 certificate DN: CN=Vexia Zovex\nSigner #1 certificate SHA-256 digest: " + "a" * 64 + "\n"
+        certs = "Signer #1 certificate DN: CN=VexiaZovex\nSigner #1 certificate SHA-256 digest: " + "a" * 64 + "\n"
         self.assertEqual(release.parse_certs(certs), ["a" * 64])
 
     def test_read_properties_skips_comments_and_keeps_equals_in_values(self):
@@ -40,7 +40,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(props, {"vexia_zovexReleaseStorePassword": "ab=c", "sdk.dir": "/sdk"})
 
     def test_apk_names_match_the_published_assets(self):
-        self.assertEqual(release.apk_names("0.1.55"), ["Vexia Zovex-v0.1.55.apk", "Vexia Zovex-v0.1.55-arm64.apk"])
+        self.assertEqual(release.apk_names("0.1.55"), ["VexiaZovex-v0.1.55.apk", "VexiaZovex-v0.1.55-arm64.apk"])
 
 
 if __name__ == "__main__":

@@ -405,7 +405,7 @@ class LoopScenarioTest {
 
     // 引了 Vexia Zovex 之前的一段英文Answer、再打一句短Chinese:按整句算会判成Use了Language;引的那段不算User的话,LanguageNotes引打的字,ChineseAnswer不退回
     @Test fun quotedReplyFollowsTheUserWords() = runTest {
-        val goal = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, ENGLISH_REPLY), "那哪个更Value")
+        val goal = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, ENGLISH_REPLY), "那哪个更Value")
         assertNotNull(ReplyLanguage.mismatch(goal, HEADPHONES_ANSWER))
         val main = fakeModel("main") { answer(HEADPHONES_ANSWER) }
         val end = loop(main, toolDispatcher(FakeScreen())).run(goal)
@@ -417,7 +417,7 @@ class LoopScenarioTest {
 
     // 插话里引了那段英文Answer:一样只看插话里打的字
     @Test fun quotedSteerFollowsTheUserWords() = runTest {
-        val steer = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, ENGLISH_REPLY), "那哪个更Value")
+        val steer = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, ENGLISH_REPLY), "那哪个更Value")
         assertNotNull(ReplyLanguage.mismatch(steer, HEADPHONES_ANSWER))
         val main = fakeModel("main") { answer(HEADPHONES_ANSWER) }
         val inbox = RunInbox().apply { send(RunInput.Steer("m1", steer)) }

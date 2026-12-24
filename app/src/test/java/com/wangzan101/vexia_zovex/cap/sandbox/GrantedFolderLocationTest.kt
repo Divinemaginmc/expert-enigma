@@ -8,8 +8,8 @@ class GrantedFolderLocationTest {
     @Test fun sameNameOnDifferentVolumesOrProvidersHasDistinctLabels() {
         val external = "com.android.externalstorage.documents"
         val labels = setOf(
-            folderLocation(external, "primary:Documents/Vexia Zovex", "/folders/a"),
-            folderLocation(external, "ABCD-1234:Documents/Vexia Zovex", "/folders/b"),
+            folderLocation(external, "primary:Documents/VexiaZovex", "/folders/a"),
+            folderLocation(external, "ABCD-1234:Documents/VexiaZovex", "/folders/b"),
             folderLocation("example.cloud", "opaque", "/folders/c"),
             folderLocation("example.cloud", "other", "/folders/d"),
         )

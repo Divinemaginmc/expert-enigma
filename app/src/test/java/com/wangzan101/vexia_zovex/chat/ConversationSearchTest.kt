@@ -59,7 +59,7 @@ class ConversationSearchTest {
         val store = ConversationStore(tmp.newFolder())
         val withFile = AttachmentLines.compose("Take a look这份合同", listOf("/workspace/inbox/合同.pdf" to "2 KB"))
         val onPage = AttachedPage.compose(AttachedPage.Page("https://example.com/a", "某页", "选Medium的那段"), "这页Speak的是什么")
-        val quoting = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "TomorrowDown午有雨"), "那后天呢")
+        val quoting = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "TomorrowDown午有雨"), "那后天呢")
         store.append("a", Turn(withFile, "OK", "succeeded", result = "done"))
         store.append("b", Turn(onPage, "讲的是天气", "succeeded"))
         store.append("c", Turn("查天气", "晴", "succeeded", steers = listOf(quoting)))

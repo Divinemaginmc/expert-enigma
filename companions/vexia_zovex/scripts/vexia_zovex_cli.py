@@ -39,8 +39,9 @@ MAX_RESPONSE = 4 * 1024 * 1024
 FILE_CHUNK = 128 * 1024
 MAX_ATTACH_BYTES = 200 * 1024 * 1024
 MAX_ATTACH_FILES = 9
-# 下载单个结果文件时 CLI 自己的上限。手机能导出更大的文件(任务共享额度 500 MiB),
-# 所以超过这里不是手机给的尺寸不合法,是 CLI 不肯读——报错要说清是哪一边的上限。
+# The CLI's own limit when downloading a single result file. The phone can export
+# larger files (500 MiB shared across a task), so exceeding this is not an invalid
+# size from the phone but the CLI refusing to read it - the error must say whose limit it is.
 DOWNLOAD_LIMIT = 100 * 1024 * 1024
 # Only the statuses that end a task or need a person are known here; any other status,
 # including ones a newer phone adds, means the task is still in progress.
@@ -103,7 +104,7 @@ class Client:
         req = urllib.request.Request(self.base + path, data=data, method=method, headers={
             "Authorization": "Bearer " + self.token,
             "Accept": accept, "Content-Type": "application/json",
-            "X-Vexia Zovex-Client": "vexia_zovex-cli/" + VERSION,
+            "X-VexiaZovex-Client": "vexia_zovex-cli/" + VERSION,
         })
         try:
             with self.opener.open(req, timeout=timeout or self.timeout) as response:

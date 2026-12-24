@@ -28,7 +28,7 @@ class VexiaZovexLinksTest {
     @Test
     fun issueUrlOpensBugTemplateEncoded() {
         val url = VexiaZovexLinks.issueUrl(device)
-        assertTrue(url.startsWith("https://github.com/wangzan101/Vexia Zovex/issues/new?template=bug_report.yml&"))
+        assertTrue(url.startsWith("https://github.com/wangzan101/Mika/issues/new?template=bug_report.yml&"))
         val query = url.substringAfter('?')
         assertFalse("no raw spaces or newlines", query.any { it == ' ' || it == '\n' || it == '+' })
         URI(url)

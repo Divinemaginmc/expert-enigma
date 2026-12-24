@@ -15,7 +15,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.nio.file.Files
 
-/** Export到「Download/Vexia Zovex」:经 MediaStore 查得到、LargeSmall一致;超限、Workspace外、链接一律不导。 */
+/** Export到「Download/VexiaZovex」:经 MediaStore 查得到、LargeSmall一致;超限、Workspace外、链接一律不导。 */
 @RunWith(AndroidJUnit4::class)
 class ShareExporterDeviceTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -41,16 +41,16 @@ class ShareExporterDeviceTest {
         val card = export(f.name, name)
         exported += card.uri
         val saved = card.savedAs
-        assertTrue(saved, saved.startsWith("Download/Vexia Zovex/"))
+        assertTrue(saved, saved.startsWith("Download/VexiaZovex/"))
         assertEquals(f.length(), card.size)
         context.contentResolver.query(
             MediaStore.Downloads.EXTERNAL_CONTENT_URI,
             arrayOf(MediaStore.Downloads.SIZE, MediaStore.Downloads.RELATIVE_PATH),
-            "${MediaStore.Downloads.DISPLAY_NAME} = ?", arrayOf(saved.removePrefix("Download/Vexia Zovex/")), null,
+            "${MediaStore.Downloads.DISPLAY_NAME} = ?", arrayOf(saved.removePrefix("Download/VexiaZovex/")), null,
         )!!.use { c ->
             assertTrue("not found in MediaStore", c.moveToFirst())
             assertEquals(f.length(), c.getLong(0))
-            assertTrue(c.getString(1), c.getString(1).trimEnd('/').endsWith("Download/Vexia Zovex"))
+            assertTrue(c.getString(1), c.getString(1).trimEnd('/').endsWith("Download/VexiaZovex"))
         }
     }
 
@@ -105,7 +105,7 @@ class ShareExporterDeviceTest {
         val apkName = "vexia_zovex-test-$suffix.apk"
         val apkCard = export(apk.name, apkName)
         exported += apkCard.uri
-        assertEquals("Download/Vexia Zovex/$apkName", apkCard.savedAs)
+        assertEquals("Download/VexiaZovex/$apkName", apkCard.savedAs)
         assertEquals(apk.length(), apkCard.size)
         assertEquals("PK", context.contentResolver.openInputStream(android.net.Uri.parse(apkCard.uri))!!.bufferedReader().use { it.readText() })
 
@@ -113,7 +113,7 @@ class ShareExporterDeviceTest {
         val aabName = "vexia_zovex-test-$suffix.aab"
         val aabCard = export("out.txt", aabName)
         exported += aabCard.uri
-        assertEquals("Download/Vexia Zovex/$aabName", aabCard.savedAs)
+        assertEquals("Download/VexiaZovex/$aabName", aabCard.savedAs)
         assertEquals("a", context.contentResolver.openInputStream(android.net.Uri.parse(aabCard.uri))!!.bufferedReader().use { it.readText() })
     }
 }

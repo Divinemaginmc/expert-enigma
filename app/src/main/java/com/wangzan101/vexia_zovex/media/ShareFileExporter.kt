@@ -14,7 +14,7 @@ import java.io.ByteArrayInputStream
 import java.io.InputStream
 
 /**
- * Share前把Workspace里的一个Files(Images、Video)Copy到「Download/Vexia Zovex/share」:MediaStore 的 content URI 可以被Other party App Read,
+ * Share前把Workspace里的一个Files(Images、Video)Copy到「Download/VexiaZovex/share」:MediaStore 的 content URI 可以被Other party App Read,
  * 不需要 FileProvider,也不需要存储Permissions。Copy出来的是独立的一份,任务Until、Workspace被Clear后Other party仍能读。
  */
 class ShareFileExporter(private val context: Context) {
@@ -69,7 +69,7 @@ class ShareFileExporter(private val context: Context) {
     private fun extensionOf(mime: String): String = shareExtension(mime)
 
     private companion object {
-        const val DIRECTORY = "Download/Vexia Zovex/share"
+        const val DIRECTORY = "Download/VexiaZovex/share"
     }
 }
 

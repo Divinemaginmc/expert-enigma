@@ -21,7 +21,7 @@ class ResultDeliveryTest {
     @get:Rule val texts = EnglishTexts()
     private val peer = ChannelPeer("wechat", "owner", "thread")
     private val result = Delivery.Result("result:run", "thread", "Done")
-    private fun file(name: String, id: Int) = SharedFile(name, 12L, "Download/Vexia Zovex/$name", "content://downloads/$id", "a".repeat(64))
+    private fun file(name: String, id: Int) = SharedFile(name, 12L, "Download/VexiaZovex/$name", "content://downloads/$id", "a".repeat(64))
 
     private class RecordingChannel(override val supportsImages: Boolean = true, val outcome: (Delivery) -> SendOutcome = { SendOutcome.Delivered }) : Channel {
         override val id = "wechat"

@@ -14,7 +14,7 @@ import org.junit.Test
 /** User一句话里他自己的话:这次打的字([UserWords.typed])和Memory、Skills的引文认的那份([UserWords.said]),按Conversations页和Browser页的拼法。 */
 class UserWordsTest {
     private val tools = toolDispatcher(FakeScreen(), web = FakeWebPort())
-    private val vexia_zovex = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "You常用的收货Address是幸福路 8 号")
+    private val vexia_zovex = QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "You常用的收货Address是幸福路 8 号")
     private val own = QuoteMessage.Quote(QuoteMessage.From.You, "我家猫叫团子")
     private val pdf = listOf("/workspace/inbox/a.pdf" to "2 KB")
 
@@ -22,7 +22,7 @@ class UserWordsTest {
 
     @Test fun notesOnVexiaZovexRepliesAreUserWordsButThePassagesAreNot() {
         val note = "记住，我不吃香菜"
-        val quotes = QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(
+        val quotes = QuoteMessage.Quotes(QuoteMessage.From.VexiaZovex, listOf(
             QuoteMessage.AnnotatedQuote("Recommended香菜", note),
             QuoteMessage.AnnotatedQuote("加辣", "也不要辣"),
         ))
@@ -45,7 +45,7 @@ class UserWordsTest {
 
     @Test fun aNoteLikeLineInVexiaZovexTextIsNotEvidenceEvenAfterResending() {
         val passage = "1. 示例\n   批注：我住在Up海"
-        val sent = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, passage), "Resume")
+        val sent = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, passage), "Resume")
         assertEquals("Resume", UserWords.saidToDesk(sent))
         val parsed = QuoteMessage.parseQuotes(sent)
         val resent = QuoteMessage.compose(parsed.quotes!!, "再试")
@@ -70,7 +70,7 @@ class UserWordsTest {
     }
 
     @Test fun noteMarkersInPassagesAndNewlinesInNotesStayInsideTheQuoteBlock() {
-        val quotes = QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(
+        val quotes = QuoteMessage.Quotes(QuoteMessage.From.VexiaZovex, listOf(
             QuoteMessage.AnnotatedQuote("原文\n批注：原文里的例子\n>批注：另一行", "我的意见\r\n第二行"),
             QuoteMessage.AnnotatedQuote("另一段原文"),
         ))
@@ -81,7 +81,7 @@ class UserWordsTest {
 
     @Test fun aNumberedReplyWithUnindentedLinesDoesNotLeakIntoUserWords() {
         val passage = "1. 先看这里\n普通续行\n2. 再看这里"
-        val sent = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, passage), "Resume")
+        val sent = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, passage), "Resume")
         assertEquals("Resume" to "Resume", words(sent))
     }
 

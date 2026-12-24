@@ -14,7 +14,7 @@ import com.wangzan101.vexia_zovex.chat.ui.ScreenCopy
 class QuoteMessageTest {
     @get:Rule val texts = EnglishTexts()
 
-    private val vexia_zovex = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "TomorrowUp午有Small雨\nDown午转晴")
+    private val vexia_zovex = QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "TomorrowUp午有Small雨\nDown午转晴")
 
     // Quoted加Attachments:Attachments行接在话后面,拆的时候各归各
     @Test fun quotesAndAttachmentsTogether() {

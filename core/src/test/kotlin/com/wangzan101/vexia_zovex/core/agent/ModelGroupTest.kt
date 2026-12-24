@@ -417,10 +417,10 @@ class ModelCallerGroupTest {
         val caller = ModelCaller(pool, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF, RetryPolicy.NONE, {}, { 0 })
         caller.reset("system")
         val first = caller.ask(emptyList(), emptyList(), 1).parts
-        val firstMessage = Message(Role.Assistant, first, com.wangzan101.vexia_zovex.core.model.Author.Vexia Zovex)
+        val firstMessage = Message(Role.Assistant, first, com.wangzan101.vexia_zovex.core.model.Author.VexiaZovex)
         caller.noteReply(firstMessage, a, Usage(1, 1))
         val privatePart = Part.Thinking("private")
-        val withPrivate = Message(Role.Assistant, listOf(privatePart, Part.Text("a2")), com.wangzan101.vexia_zovex.core.model.Author.Vexia Zovex)
+        val withPrivate = Message(Role.Assistant, listOf(privatePart, Part.Text("a2")), com.wangzan101.vexia_zovex.core.model.Author.VexiaZovex)
         caller.noteReply(withPrivate, a, null)
         // a Down一次Error,b 接答:b 收到的历史里不能有 a 的思考Content
         val answer = caller.ask(listOf(firstMessage, withPrivate), emptyList(), 2)
@@ -491,7 +491,7 @@ class StripForeignPrivateTest {
     @Test
     fun removesThinkingAndOpaqueButKeepsText() {
         val call = Part.ToolCall("id", "x", "{}", "opaque")
-        val m = Message(Role.Assistant, listOf(Part.Thinking("t"), Part.Text("hello"), call), com.wangzan101.vexia_zovex.core.model.Author.Vexia Zovex)
+        val m = Message(Role.Assistant, listOf(Part.Thinking("t"), Part.Text("hello"), call), com.wangzan101.vexia_zovex.core.model.Author.VexiaZovex)
         val stripped = stripForeignPrivate(listOf(m)).single()
         assertEquals(2, stripped.parts.size)
         assertTrue(stripped.parts.none { it is Part.Thinking })

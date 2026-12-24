@@ -75,8 +75,8 @@ object ModelJson {
         val first = model.complete(system, messages, emptyList())
         val firstText = first.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
         parse(firstText)?.let { return it }
-        val retry = messages + Message(Role.Assistant, listOf(Part.Text(firstText.ifBlank { "(空)" })), Author.Vexia Zovex) +
-            Message(Role.User, listOf(Part.Text(JSON_ONLY)), Author.Vexia Zovex)
+        val retry = messages + Message(Role.Assistant, listOf(Part.Text(firstText.ifBlank { "(空)" })), Author.VexiaZovex) +
+            Message(Role.User, listOf(Part.Text(JSON_ONLY)), Author.VexiaZovex)
         val second = model.complete(system, retry, emptyList())
         return parse(second.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
     }

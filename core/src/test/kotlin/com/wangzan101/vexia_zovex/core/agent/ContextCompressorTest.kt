@@ -22,15 +22,15 @@ class ContextCompressorTest {
     private var seq = 0
     private val pad = "x".repeat(400)
     private val head = listOf(
-        Message(Role.User, listOf(Part.Text("帮我查天气")), Author.Vexia Zovex),
-        Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.Memory, "Memory", "1. 喜欢摄氏度"))), Author.Vexia Zovex),
+        Message(Role.User, listOf(Part.Text("帮我查天气")), Author.VexiaZovex),
+        Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.Memory, "Memory", "1. 喜欢摄氏度"))), Author.VexiaZovex),
     )
 
     private fun round(name: String, args: String = "{}", result: String = """{"ok":true,"changed":true,"pad":"$pad"}"""): List<Message> {
         val id = "c${++seq}"
         return listOf(
-            Message(Role.Assistant, listOf(Part.ToolCall(id, name, args)), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult(id, result, isError = false)), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.ToolCall(id, name, args)), Author.VexiaZovex),
+            Message(Role.Tool, listOf(Part.ToolResult(id, result, isError = false)), Author.VexiaZovex),
         )
     }
 
@@ -147,11 +147,11 @@ class ContextCompressorTest {
             Message(Role.Assistant, listOf(
                 Part.ToolCall("p1", "task_progress", """{"updates":[]}"""),
                 Part.ToolCall("a1", "ask_user", """{"question":"Continue?"}"""),
-            ), Author.Vexia Zovex),
+            ), Author.VexiaZovex),
             Message(Role.Tool, listOf(
                 Part.ToolResult("p1", """{"ok":true}""", isError = false),
                 Part.ToolResult("a1", """{"answer":"yes"}""", isError = false),
-            ), Author.Vexia Zovex),
+            ), Author.VexiaZovex),
         )
         val h = head + taps(30) + ask + taps(20)
         val c = ContextCompressor(TOOLS).compress(h, contextTokens = justOver(h))
@@ -206,7 +206,7 @@ class ContextCompressorTest {
         // 字符数不是 token 数:这份开局原文约 8K 字符;假Server端报 972 Input token,旧逻辑会把增量估算压到Down限 0.5。
         val opening = listOf(Message(Role.User, listOf(Part.Text("x".repeat(8_000))), Author.User))
         caller.ask(opening, emptyList(), step = 1)
-        val reply = Message(Role.Assistant, first.parts, Author.Vexia Zovex)
+        val reply = Message(Role.Assistant, first.parts, Author.VexiaZovex)
         caller.noteReply(reply, transport, first.usage)
 
         val elements = (1..400).joinToString(",") { i ->
@@ -221,7 +221,7 @@ class ContextCompressorTest {
             "test fixture must reproduce the old trigger bypass",
             972 + 20 + UsageMeter.estimate(TokenEstimate.of(screen), 0.5) < ContextLimits.of(32_768).trigger,
         )
-        val history = opening + reply + Message(Role.Tool, listOf(Part.ToolResult("open_settings", screen, false)), Author.Vexia Zovex)
+        val history = opening + reply + Message(Role.Tool, listOf(Part.ToolResult("open_settings", screen, false)), Author.VexiaZovex)
         caller.ask(history, emptyList(), step = 2)
 
         val sent = transport.requests[1]
@@ -255,9 +255,9 @@ class ContextCompressorTest {
     }
 
     @Test fun pinnedMessagesKept() {
-        val knowledge = Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.AppKnowledge, "天气 App", "…"))), Author.Vexia Zovex)
+        val knowledge = Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.AppKnowledge, "天气 App", "…"))), Author.VexiaZovex)
         val inputRound = round("ask_user", """{"prompt":"哪个城市?"}""", """{"ok":true}""") +
-            Message(Role.User, listOf(Part.Text("Beijing")), Author.Vexia Zovex)
+            Message(Role.User, listOf(Part.Text("Beijing")), Author.VexiaZovex)
         // 追问的Answer也可能直接作为Tools结果
         val inputAsResult = round("ask_user", """{"prompt":"哪天?"}""", """{"ok":true,"answer":"Tomorrow"}""")
         val confirmRound = round("request_confirmation", """{"action":"send"}""", """{"ok":true,"approved":true}""")
@@ -276,7 +276,7 @@ class ContextCompressorTest {
     @Test fun domainKnowledgeAfterWebRoundStaysPinned() {
         val nav = round("web_navigate", """{"url":"https://shop.example.com/"}""",
             """{"ok":true,"surface":"web","tabId":"t1","url":"https://shop.example.com/","pad":"$pad"}""")
-        val siteKnowledge = Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.SiteKnowledge, "OK店", "WebHow-tos…"))), Author.Vexia Zovex)
+        val siteKnowledge = Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.SiteKnowledge, "OK店", "WebHow-tos…"))), Author.VexiaZovex)
         val h = head + taps(2) + nav + siteKnowledge + taps(20)
         val c = ContextCompressor(TOOLS).compress(h, contextTokens = 1000)
         assertTrue(c.foldedSteps > 0)
@@ -287,14 +287,14 @@ class ContextCompressorTest {
     @Test fun pairingIntactAfterFold() {
         val skipped = Part.ToolCall("p2", "phone_tap", "{}")
         val parallel = listOf(
-            Message(Role.Assistant, listOf(Part.ToolCall("p1", "phone_observe", "{}"), skipped), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.ToolCall("p1", "phone_observe", "{}"), skipped), Author.VexiaZovex),
             Message(Role.Tool, listOf(Part.ToolResult("p1", """{"ok":true,"elements":[]}""", false),
-                Part.ToolResult("p2", """{"ok":false,"error":"parallel_tool_call_skipped"}""", true)), Author.Vexia Zovex),
-            Message(Role.User, listOf(Part.Text("Current phone screenshot"), Part.Image("aaa")), Author.Vexia Zovex),
+                Part.ToolResult("p2", """{"ok":false,"error":"parallel_tool_call_skipped"}""", true)), Author.VexiaZovex),
+            Message(Role.User, listOf(Part.Text("Current phone screenshot"), Part.Image("aaa")), Author.VexiaZovex),
         )
         val h = head + taps(3) + parallel + taps(3) + parallel.map { m ->
             Message(m.role, m.parts.map { p -> when (p) {
-                is Part.ToolCall -> p.copy(id = p.id + "b"); is Part.ToolResult -> p.copy(callId = p.callId + "b"); else -> p } }, Author.Vexia Zovex)
+                is Part.ToolCall -> p.copy(id = p.id + "b"); is Part.ToolResult -> p.copy(callId = p.callId + "b"); else -> p } }, Author.VexiaZovex)
         } + taps(12)
         for (aggressive in listOf(false, true)) {
             val out = ContextCompressor(TOOLS).compress(h, contextTokens = 1000, aggressive = aggressive).messages
@@ -327,7 +327,7 @@ class ContextCompressorTest {
             round("phone_launch_app", """{"package":"com.x"}""", """{"ok":false,"error":"app_not_found","message":"…"}""") +
             round("phone_back") +
             round("phone_type_text", """{"text":"${"天气".repeat(30)}"}""", """{"ok":true}""") +
-            listOf(Message(Role.Assistant, listOf(Part.Text("我ThinkThink")), Author.Vexia Zovex), Message(Role.User, listOf(Part.Text("nudge")), Author.Vexia Zovex)) +
+            listOf(Message(Role.Assistant, listOf(Part.Text("我ThinkThink")), Author.VexiaZovex), Message(Role.User, listOf(Part.Text("nudge")), Author.VexiaZovex)) +
             round("phone_observe", "{}", """{"ok":true,"elements":[]}""") +
             taps(12)
         val s = ContextCompressor(TOOLS).compress(h, contextTokens = 100).let { summary(it.messages)!! }
@@ -373,8 +373,8 @@ class ContextCompressorTest {
     @Test fun resultOutcomes() {
         fun one(result: Part.ToolResult?): String {
             val id = "r${++seq}"
-            val r = listOf(Message(Role.Assistant, listOf(Part.ToolCall(id, "phone_tap", "{}")), Author.Vexia Zovex)) +
-                listOfNotNull(result?.let { Message(Role.Tool, listOf(it.copy(callId = id)), Author.Vexia Zovex) })
+            val r = listOf(Message(Role.Assistant, listOf(Part.ToolCall(id, "phone_tap", "{}")), Author.VexiaZovex)) +
+                listOfNotNull(result?.let { Message(Role.Tool, listOf(it.copy(callId = id)), Author.VexiaZovex) })
             val h = head + r + taps(12)
             return summary(ContextCompressor(TOOLS).compress(h, contextTokens = 100).messages)!!.lines()[2].substringAfter(" → ")
         }
@@ -447,8 +447,8 @@ class ContextCompressorTest {
         fun page(n: Int): List<Message> {
             val id = "p$n"
             return listOf(
-                Message(Role.Assistant, listOf(Part.Text("Remember第 $n 页"), Part.ToolCall(id, "web_read_page", """{"url":"https://shop.example.com/?p=$n"}""")), Author.Vexia Zovex),
-                Message(Role.Tool, listOf(Part.ToolResult(id, """{"ok":true,"snapshotId":"s$n","text":"商品$n 价格 ${n}9 元"}""", false)), Author.Vexia Zovex),
+                Message(Role.Assistant, listOf(Part.Text("Remember第 $n 页"), Part.ToolCall(id, "web_read_page", """{"url":"https://shop.example.com/?p=$n"}""")), Author.VexiaZovex),
+                Message(Role.Tool, listOf(Part.ToolResult(id, """{"ok":true,"snapshotId":"s$n","text":"商品$n 价格 ${n}9 元"}""", false)), Author.VexiaZovex),
             )
         }
         val s = summary(ContextCompressor(TOOLS).compress(head + (1..5).flatMap(::page) + taps(6), contextTokens = 1_000_000, aggressive = true).messages)!!

@@ -137,12 +137,12 @@ class LlmBrain(
     }
 
     override suspend fun lateResult(name: String, result: JsonObject, ctx: ReplyContext) {
-        addUser(lateResultNote(name, result.toString()), Author.Vexia Zovex)
+        addUser(lateResultNote(name, result.toString()), Author.VexiaZovex)
         run(ctx)
     }
 
     override suspend fun notice(text: String, ctx: ReplyContext) {
-        addUser(UPDATE_PREFIX + text, Author.Vexia Zovex)
+        addUser(UPDATE_PREFIX + text, Author.VexiaZovex)
         run(ctx)
     }
 
@@ -159,7 +159,7 @@ class LlmBrain(
                 // 和外部入口看到的同一套写法(DeskTranscript):别的 AI 转来的话标明从哪来;
                 // 写回会话的结果原样给,不截;一件任务的汇报带Up它的编号,追问细节时前台用它整篇读结果和文档
                 if (turn.userText.isNotBlank()) seeded.addText(Role.User, DeskTranscript.user(turn), Author.User)
-                if (turn.outcome.isNotBlank() && seeded.isNotEmpty()) seeded.addText(Role.Assistant, DeskTranscript.vexia_zovex(turn), Author.Vexia Zovex)
+                if (turn.outcome.isNotBlank() && seeded.isNotEmpty()) seeded.addText(Role.Assistant, DeskTranscript.vexia_zovex(turn), Author.VexiaZovex)
             }
             seeded.forEach(::add)
         }
@@ -181,7 +181,7 @@ class LlmBrain(
     override fun remember(assistantText: String) {
         synchronized(lock) {
             if (history.isEmpty()) opening.append(assistantText).append('\n')
-            else history += Message(Role.Assistant, listOf(Part.Text(assistantText)), Author.Vexia Zovex)
+            else history += Message(Role.Assistant, listOf(Part.Text(assistantText)), Author.VexiaZovex)
         }
     }
 
@@ -197,13 +197,13 @@ class LlmBrain(
             if (round > 0) ctx.nextRound()
             val reply = complete(ctx, step = round + 1)
             val calls = reply.filterIsInstance<Part.ToolCall>()
-            add(Message(Role.Assistant, reply.filterNot { it is Part.Thinking }.ifEmpty { listOf(Part.Text("")) }, Author.Vexia Zovex))
+            add(Message(Role.Assistant, reply.filterNot { it is Part.Thinking }.ifEmpty { listOf(Part.Text("")) }, Author.VexiaZovex))
             if (calls.isEmpty()) {
                 if (userText == null || calledTool || sentBack || round == maxToolRounds - 1) return
                 val said = reply.filterIsInstance<Part.Text>().joinToString("") { it.text }
                 if (!promisedWithoutStarting(userText, said)) return
                 sentBack = true
-                addUser(NOT_STARTED_NOTE, Author.Vexia Zovex)
+                addUser(NOT_STARTED_NOTE, Author.VexiaZovex)
                 return@repeat
             }
             calledTool = true
@@ -221,7 +221,7 @@ class LlmBrain(
                     calls.filter { it.id !in answered }.forEach {
                         results += Part.ToolResult(it.id, """{"status":"interrupted"}""", isError = true)
                     }
-                    add(Message(Role.Tool, results, Author.Vexia Zovex))
+                    add(Message(Role.Tool, results, Author.VexiaZovex))
                 }
             }
         }
@@ -236,7 +236,7 @@ class LlmBrain(
         val messages = background?.let { source ->
             val lastUserText = past.lastOrNull { it.role == Role.User && it.author == Author.User }
                 ?.parts?.filterIsInstance<Part.Text>()?.joinToString("") { it.text }.orEmpty()
-            renderBackground(source, lastUserText)?.let { past + Message(Role.User, listOf(Part.Text(BACKGROUND_PREFIX + it)), Author.Vexia Zovex, uncached = true) }
+            renderBackground(source, lastUserText)?.let { past + Message(Role.User, listOf(Part.Text(BACKGROUND_PREFIX + it)), Author.VexiaZovex, uncached = true) }
         } ?: past
         val requestContext: CoroutineContext =
             if (recordRequest && currentCoroutineContext()[ConversationMeter] != null) ConversationMeter.MainRequest(step)
@@ -424,7 +424,7 @@ class LlmBrain(
         return Message(
             Role.User,
             listOf(Part.Text(ContextBuilder.envelope(ContextKind.PriorTurns, FOLDED_SOURCE, body))),
-            Author.Vexia Zovex,
+            Author.VexiaZovex,
             uncached = true,
         )
     }

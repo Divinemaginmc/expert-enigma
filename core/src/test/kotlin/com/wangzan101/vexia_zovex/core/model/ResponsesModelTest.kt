@@ -74,7 +74,7 @@ class ResponsesModelTest {
     @Test fun requestKeepsOnlyAllowedFieldsAndPutsSystemPromptInInstructions() = runTest {
         server.enqueue(stream(completed()))
         val history = listOf(
-            Message(Role.System, listOf(Part.Text("备注")), Author.Vexia Zovex),
+            Message(Role.System, listOf(Part.Text("备注")), Author.VexiaZovex),
             Message(Role.User, listOf(Part.Text("View image"), Part.Image("QUJD", "image/jpeg")), Author.User),
         )
         model().complete("You是 Vexia Zovex", history, listOf(tool))
@@ -141,8 +141,8 @@ class ResponsesModelTest {
         server.enqueue(stream(completed()))
         val reasoning = """[{"type":"reasoning","summary":[],"encrypted_content":"ENC"}]"""
         val history = user + listOf(
-            Message(Role.Assistant, listOf(Part.Thinking("Think一Down"), Part.Text("先点"), Part.ToolCall("call_1", "phone_tap", "{}", reasoning)), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("call_1", "OK了", isError = false)), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.Thinking("Think一Down"), Part.Text("先点"), Part.ToolCall("call_1", "phone_tap", "{}", reasoning)), Author.VexiaZovex),
+            Message(Role.Tool, listOf(Part.ToolResult("call_1", "OK了", isError = false)), Author.VexiaZovex),
         )
         model().complete("s", history, listOf(tool))
         val input = sentBody()["input"]!!.jsonArray.map { it.jsonObject }

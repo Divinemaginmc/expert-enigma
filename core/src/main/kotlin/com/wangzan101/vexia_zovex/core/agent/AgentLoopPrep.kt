@@ -152,7 +152,7 @@ internal suspend fun AgentLoop.appendRuntimeState(history: MutableList<Message>,
     val state = ctx.runtimeState(place, place?.name?.let(labels::get), mode, step, maxSteps, now(), latestWords,
         listOfNotNull(pending, stages?.hint()).takeIf { it.isNotEmpty() }?.joinToString("\n"))
     val last = history.lastOrNull()
-    if (last == null || last.role == Role.Assistant) history += Message(Role.User, listOf(state), Author.Vexia Zovex)
+    if (last == null || last.role == Role.Assistant) history += Message(Role.User, listOf(state), Author.VexiaZovex)
     else history[history.lastIndex] = last.copy(parts = last.parts + state)
 }
 

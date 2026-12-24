@@ -204,7 +204,7 @@ internal class AuthenticatedBrowserDownloads(context: Context) {
     }
 
     private companion object {
-        val DIRECTORY = "${Environment.DIRECTORY_DOWNLOADS}/Vexia Zovex Browser/"
+        val DIRECTORY = "${Environment.DIRECTORY_DOWNLOADS}/VexiaZovex Browser/"
         /** 写入分块的LargeSmall:块与块之间让协程检查Cancel。 */
         const val SAVE_CHUNK = 64 * 1024
         val COLUMNS = arrayOf(MediaColumns._ID, MediaColumns.DISPLAY_NAME, MediaColumns.SIZE, MediaColumns.MIME_TYPE, MediaColumns.DATE_ADDED)

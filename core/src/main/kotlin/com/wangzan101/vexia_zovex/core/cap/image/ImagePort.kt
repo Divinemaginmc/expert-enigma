@@ -26,7 +26,7 @@ interface ImagePort {
     /** 把一张图写进Workspace `/workspace/out/images/`，Back最终路径和字节数；写入经Workspace gate，不覆盖、不跟随链接。 */
     suspend fun store(image: GeneratedImage, nameHint: String?, prompt: String): StoredImage
 
-    /** 把Workspace里的一张图存进Photos `Pictures/Vexia Zovex`，BackPhotos路径和 content URI。 */
+    /** 把Workspace里的一张图存进Photos `Pictures/VexiaZovex`，BackPhotos路径和 content URI。 */
     suspend fun saveToGallery(path: String, name: String?): SavedImage
 }
 

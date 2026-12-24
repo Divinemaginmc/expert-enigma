@@ -111,7 +111,7 @@ class ChatBranchTest {
     @Test fun editableMessagePartsKeepEachPassageAndNote() {
         val first = QuoteMessage.AnnotatedQuote("Tomorrow有Small雨", "哪一天？")
         val second = QuoteMessage.AnnotatedQuote("建议带伞", "为什么？")
-        val quotes = QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(first, second))
+        val quotes = QuoteMessage.Quotes(QuoteMessage.From.VexiaZovex, listOf(first, second))
         val parts = EditableMessageParts.parse(QuoteMessage.compose(quotes, "Resume"))
         assertEquals(quotes, parts.quote)
         assertEquals("Resume", parts.words)
@@ -119,7 +119,7 @@ class ChatBranchTest {
 
     @Test fun editingOnlyTheBodyKeepsAmbiguousQuoteLinesOutOfUserWords() {
         for (passage in listOf("1. 甲\nSpeak明\n2. 乙", "4. 甲\n5. 乙", "1. 甲\n   批注：乙\n   批注：丙")) {
-            val quote = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, passage)
+            val quote = QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, passage)
             val raw = QuoteMessage.compose(quote, "Resume")
             val parts = EditableMessageParts.parse(raw)
             assertEquals("Resume", parts.words)
@@ -142,7 +142,7 @@ class ChatBranchTest {
 
     @Test fun editableMessagePartsRoundTripsMetadataWhenEditingWordsAndQuote() {
         val page = AttachedPage.Page("https://example.com/doc", "Docs", "selected")
-        val quote = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "earlier answer")
+        val quote = QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "earlier answer")
         val quotes = QuoteMessage.Quotes(quote.from, listOf(QuoteMessage.AnnotatedQuote(quote.text)))
         val inner = com.wangzan101.vexia_zovex.core.agent.AttachmentLines.compose(
             com.wangzan101.vexia_zovex.core.screen.user.UserScreenMessage.compose("s1", "old question"),
@@ -180,7 +180,7 @@ class ChatBranchTest {
     }
 
     @Test fun editingTheBodyAndResendingPreserveUserNoteEvidence() {
-        val quotes = QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(
+        val quotes = QuoteMessage.Quotes(QuoteMessage.From.VexiaZovex, listOf(
             QuoteMessage.AnnotatedQuote("原文一", "不吃香菜"),
             QuoteMessage.AnnotatedQuote("原文二", "不要辣"),
         ))

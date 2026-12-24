@@ -272,7 +272,7 @@ fun CallThinkScreen(
                                 runCatching {
                                     model.complete(
                                         system = "Reply with OK.",
-                                        messages = listOf(Message(Role.User, listOf(Part.Text("OK")), Author.Vexia Zovex)),
+                                        messages = listOf(Message(Role.User, listOf(Part.Text("OK")), Author.VexiaZovex)),
                                         tools = emptyList(),
                                     )
                                 }

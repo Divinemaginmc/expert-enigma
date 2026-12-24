@@ -32,7 +32,7 @@ class AnthropicModelTest {
         reasoningEffort = reasoningEffort, thinkingTypes = thinkingTypes,
     )
     private val endpoint get() = server.url("/").toString().trimEnd('/') + "/v1/messages"
-    private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Vexia Zovex))
+    private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.VexiaZovex))
     private fun ok(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
     private fun JsonObject.arr(k: String) = this[k]!!.jsonArray
     private fun JsonObject.str(k: String) = this[k]!!.jsonPrimitive.content
@@ -125,14 +125,14 @@ class AnthropicModelTest {
     }
 
     private fun signedHistory(endpoint: String) = listOf(
-        Message(Role.User, listOf(Part.Text("go")), Author.Vexia Zovex),
+        Message(Role.User, listOf(Part.Text("go")), Author.VexiaZovex),
         Message(Role.Assistant, listOf(
             Part.Thinking("Think", SignedThinking.signed(endpoint, "sig-1")), Part.Thinking("", SignedThinking.redacted(endpoint, "xyz")),
             // 别的Providers留Down的思考不能被当成本家的签名Send去
             Part.Thinking("旧", """{"endpoint":"https://other.test","via":"reasoning"}"""),
             Part.Text("a"), Part.ToolCall("t1", "phone_tap", "{}"),
-        ), Author.Vexia Zovex),
-        Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.Vexia Zovex),
+        ), Author.VexiaZovex),
+        Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.VexiaZovex),
     )
 
     private fun sentAssistantBlocks() = sentBody().arr("messages")[1].jsonObject.arr("content").map { it.jsonObject }
@@ -166,12 +166,12 @@ class AnthropicModelTest {
     @Test fun replaysBlocksInTheOrderReceived() = runTest {
         server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         val history = listOf(
-            Message(Role.User, listOf(Part.Text("go")), Author.Vexia Zovex),
+            Message(Role.User, listOf(Part.Text("go")), Author.VexiaZovex),
             Message(Role.Assistant, listOf(
                 Part.Thinking("Think", SignedThinking.signed(endpoint, "sig-1")), Part.Text("先OpenSettings"),
                 Part.Thinking("", SignedThinking.signed(endpoint, "sig-2")), Part.ToolCall("t1", "phone_launch_app", "{}"),
-            ), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.Vexia Zovex),
+            ), Author.VexiaZovex),
+            Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.VexiaZovex),
         )
         model().complete("s", history, emptyList())
         val asst = sentAssistantBlocks()
@@ -194,8 +194,8 @@ class AnthropicModelTest {
         assertEquals(StopReason.ToolUse, reply.stopReason)
 
         server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
-        val next = signedHistory(endpoint) + Message(Role.Assistant, reply.parts, Author.Vexia Zovex) +
-            Message(Role.Tool, listOf(Part.ToolResult("t2", "done", false)), Author.Vexia Zovex)
+        val next = signedHistory(endpoint) + Message(Role.Assistant, reply.parts, Author.VexiaZovex) +
+            Message(Role.Tool, listOf(Part.ToolResult("t2", "done", false)), Author.VexiaZovex)
         m.complete("s", next, emptyList())
         val sent = sentBody().arr("messages").map { msg -> msg.jsonObject.arr("content").map { it.jsonObject } }
         assertEquals(listOf("text", "tool_use"), sent[1].map { it.str("type") })
@@ -353,12 +353,12 @@ class AnthropicModelTest {
     @Test fun marksCacheOnLastUserMessage() = runTest {
         val first = listOf(
             Message(Role.User, listOf(Part.Text("goal")), Author.User),
-            Message(Role.Assistant, listOf(Part.ToolCall("t1", "a", "{}")), Author.Vexia Zovex),
-            Message(Role.User, listOf(Part.ToolResult("t1", "r1", false), Part.Text("state 1")), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.ToolCall("t1", "a", "{}")), Author.VexiaZovex),
+            Message(Role.User, listOf(Part.ToolResult("t1", "r1", false), Part.Text("state 1")), Author.VexiaZovex),
         )
         val second = first + listOf(
-            Message(Role.Assistant, listOf(Part.ToolCall("t2", "a", "{}")), Author.Vexia Zovex),
-            Message(Role.User, listOf(Part.ToolResult("t2", "r2", false), Part.Text("state 2")), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.ToolCall("t2", "a", "{}")), Author.VexiaZovex),
+            Message(Role.User, listOf(Part.ToolResult("t2", "r2", false), Part.Text("state 2")), Author.VexiaZovex),
         )
         repeat(2) { server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}""")) }
         model().complete("SYS", first, emptyList())
@@ -381,10 +381,10 @@ class AnthropicModelTest {
     @Test fun requestShapeWithoutUncachedIsUnchanged() = runTest {
         val history = listOf(
             Message(Role.User, listOf(Part.Text("goal")), Author.User),
-            Message(Role.Assistant, listOf(Part.Text("ok"), Part.ToolCall("t1", "a", "{}")), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("t1", "r1", false)), Author.Vexia Zovex),
-            Message(Role.User, listOf(Part.Text("state 1")), Author.Vexia Zovex),
-            Message(Role.Assistant, listOf(Part.Text("done")), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.Text("ok"), Part.ToolCall("t1", "a", "{}")), Author.VexiaZovex),
+            Message(Role.Tool, listOf(Part.ToolResult("t1", "r1", false)), Author.VexiaZovex),
+            Message(Role.User, listOf(Part.Text("state 1")), Author.VexiaZovex),
+            Message(Role.Assistant, listOf(Part.Text("done")), Author.VexiaZovex),
         )
         val tools = listOf(ToolSpec("a", "d", """{"type":"object"}"""), ToolSpec("b", "d", """{"type":"object"}"""))
         server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
@@ -397,10 +397,10 @@ class AnthropicModelTest {
     @Test fun trailingUncachedMessageShiftsMarkToPrecedingBlock() = runTest {
         val history = listOf(
             Message(Role.User, listOf(Part.Text("goal")), Author.User),
-            Message(Role.Assistant, listOf(Part.ToolCall("t1", "a", "{}")), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("t1", "r1", false)), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.ToolCall("t1", "a", "{}")), Author.VexiaZovex),
+            Message(Role.Tool, listOf(Part.ToolResult("t1", "r1", false)), Author.VexiaZovex),
         )
-        val note = Message(Role.User, listOf(Part.Text("board v1")), Author.Vexia Zovex, uncached = true)
+        val note = Message(Role.User, listOf(Part.Text("board v1")), Author.VexiaZovex, uncached = true)
         val tools = listOf(ToolSpec("a", "d", """{"type":"object"}"""))
         repeat(2) { server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}""")) }
         model().complete("SYS", history + note, tools)
@@ -416,7 +416,7 @@ class AnthropicModelTest {
         assertEquals(3, j.toString().split("cache_control").size - 1)
 
         // 只有 uncached 前面一条 user 时,标在那条Up;多条末尾 uncached 都Skipped
-        val notes = listOf(note, Message(Role.User, listOf(Part.Text("memory")), Author.Vexia Zovex, uncached = true))
+        val notes = listOf(note, Message(Role.User, listOf(Part.Text("memory")), Author.VexiaZovex, uncached = true))
         model().complete("SYS", listOf(Message(Role.User, listOf(Part.Text("hi")), Author.User)) + notes, emptyList())
         val b = sentBody().arr("messages")
         assertEquals(listOf(0 to 0), marked(b))
@@ -426,10 +426,10 @@ class AnthropicModelTest {
     @Test fun toolResultIsUserMessageAndRolesAlternate() = runTest {
         server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         val history = listOf(
-            Message(Role.User, listOf(Part.Text("go")), Author.Vexia Zovex),
-            Message(Role.Assistant, listOf(Part.Thinking("t"), Part.Text("a"), Part.ToolCall("t1", "phone_tap", """{"ref":"x"}""")), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.Vexia Zovex),
-            Message(Role.User, listOf(Part.Text("then")), Author.Vexia Zovex),
+            Message(Role.User, listOf(Part.Text("go")), Author.VexiaZovex),
+            Message(Role.Assistant, listOf(Part.Thinking("t"), Part.Text("a"), Part.ToolCall("t1", "phone_tap", """{"ref":"x"}""")), Author.VexiaZovex),
+            Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.VexiaZovex),
+            Message(Role.User, listOf(Part.Text("then")), Author.VexiaZovex),
         )
         model().complete("s", history, emptyList())
         val msgs = sentBody().arr("messages")
@@ -446,7 +446,7 @@ class AnthropicModelTest {
     }
 
     @Test fun imagesOnlyWhenVision() = runTest {
-        val m = listOf(Message(Role.User, listOf(Part.Text("look"), Part.Image("QUJD")), Author.Vexia Zovex))
+        val m = listOf(Message(Role.User, listOf(Part.Text("look"), Part.Image("QUJD")), Author.VexiaZovex))
         server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model(vision = true).complete("s", m, emptyList())
         val img = sentBody().arr("messages")[0].jsonObject.arr("content")[1].jsonObject
@@ -461,7 +461,7 @@ class AnthropicModelTest {
     }
 
     @Test fun sendsJpegMime() = runTest {
-        val m = listOf(Message(Role.User, listOf(Part.Image("QUJD", mime = "image/jpeg")), Author.Vexia Zovex))
+        val m = listOf(Message(Role.User, listOf(Part.Image("QUJD", mime = "image/jpeg")), Author.VexiaZovex))
         server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model(vision = true).complete("s", m, emptyList())
         val img = sentBody().arr("messages")[0].jsonObject.arr("content")[0].jsonObject
@@ -470,7 +470,7 @@ class AnthropicModelTest {
 
     @Test fun systemMessagesMergeIntoSystemText() = runTest {
         server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
-        model().complete("S1", listOf(Message(Role.System, listOf(Part.Text("S2")), Author.Vexia Zovex), user[0]), emptyList())
+        model().complete("S1", listOf(Message(Role.System, listOf(Part.Text("S2")), Author.VexiaZovex), user[0]), emptyList())
         val j = sentBody()
         assertEquals("S1\n\nS2", j.arr("system")[0].jsonObject.str("text"))
         assertEquals(1, j.arr("messages").size)

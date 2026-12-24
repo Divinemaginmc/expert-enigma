@@ -126,7 +126,7 @@ class RetryingChatModelTest {
     fun backupSeesStrippedHistoryAndStreamIsReset() = runBlocking {
         val history = listOf(
             Message(Role.User, listOf(Part.Text("hi")), Author.User),
-            Message(Role.Assistant, listOf(Part.Thinking("t", opaque = "sig"), Part.ToolCall("c1", "tool", "{}", opaque = "x")), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.Thinking("t", opaque = "sig"), Part.ToolCall("c1", "tool", "{}", opaque = "x")), Author.VexiaZovex),
         )
         var primarySaw: List<Message>? = null
         var backupSaw: List<Message>? = null

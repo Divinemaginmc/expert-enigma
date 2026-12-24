@@ -249,7 +249,7 @@ class ModelCallerChainTest {
         val backup = Recorder("backup", null, null)
         val caller = caller(main, listOf(backup))
         val first = caller.ask(history, emptyList(), step = 1)
-        val h2 = history + Message(Role.Assistant, first.parts, Author.Vexia Zovex)
+        val h2 = history + Message(Role.Assistant, first.parts, Author.VexiaZovex)
             .also { caller.noteReply(it, caller.lastMainUsed, first.usage) }
         caller.ask(h2, emptyList(), step = 2)
         assertSame(backup, caller.lastMainUsed)
@@ -263,7 +263,7 @@ class ModelCallerChainTest {
         val main = Recorder("main", richReply, null)
         val caller = caller(main, emptyList())
         val first = caller.ask(history, emptyList(), step = 1)
-        val h2 = history + Message(Role.Assistant, first.parts, Author.Vexia Zovex)
+        val h2 = history + Message(Role.Assistant, first.parts, Author.VexiaZovex)
             .also { caller.noteReply(it, caller.lastMainUsed, first.usage) }
         caller.ask(h2, emptyList(), step = 2)
         val sent = main.seen.single { it.role == Role.Assistant }
@@ -277,7 +277,7 @@ class ModelCallerChainTest {
         val main = Recorder("main", null, ModelError.QuotaExceeded())
         val backup = Recorder("backup", null, null)
         val caller = caller(main, listOf(backup))
-        val h = history + Message(Role.Assistant, richReply.parts, Author.Vexia Zovex)
+        val h = history + Message(Role.Assistant, richReply.parts, Author.VexiaZovex)
         caller.ask(h, emptyList(), step = 1)
         assertSame(backup, caller.lastMainUsed)
         val sent = backup.seen.single { it.role == Role.Assistant }
@@ -293,7 +293,7 @@ class ModelCallerChainTest {
         val light = Recorder("light", null, null)
         val caller = ModelCaller(main, toolDispatcher(FakeScreen()), ModelRouter(main, light),
             SpeedFlags.OFF, RetryPolicy.NONE, {}, { 0 }).also { it.reset("") }
-        val h = history + Message(Role.Assistant, richReply.parts, Author.Vexia Zovex)
+        val h = history + Message(Role.Assistant, richReply.parts, Author.VexiaZovex)
         caller.ask(h, emptyList(), step = 1, using = light)
         val sent = light.seen.single { it.role == Role.Assistant }
         assertEquals(false, sent.parts.any { it is Part.Thinking })

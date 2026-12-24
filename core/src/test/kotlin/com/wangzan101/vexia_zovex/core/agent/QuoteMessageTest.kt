@@ -9,7 +9,7 @@ import org.junit.Test
 
 /** Quoted前面的Messages:写进话里给Model的Look、截断、拆回来,旧的话照原样;存Down的轮次带着Quoted。 */
 class QuoteMessageTest {
-    private val vexia_zovex = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "TomorrowUp午有Small雨\nDown午转晴")
+    private val vexia_zovex = QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "TomorrowUp午有Small雨\nDown午转晴")
 
     @Test fun theModelSeesWhoIsQuotedAndWhat() {
         assertEquals(
@@ -23,13 +23,13 @@ class QuoteMessageTest {
         // 引的Content里的空行写成单独一个「>」,整块仍连在一起
         assertEquals(
             "> [Quoting your earlier reply]\n> 第一段\n>\n> 第二段\n\nResume",
-            QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "第一段\n\n第二段"), "Resume"),
+            QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "第一段\n\n第二段"), "Resume"),
         )
     }
 
     @Test fun noQuoteLeavesTheWordsAlone() {
         assertEquals("查天气", QuoteMessage.compose(null, "查天气"))
-        assertEquals("查天气", QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "  "), "查天气"))
+        assertEquals("查天气", QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "  "), "查天气"))
     }
 
     @Test fun longQuotesAreClipped() {
@@ -38,7 +38,7 @@ class QuoteMessageTest {
         assertEquals(QuoteMessage.MAX_CHARS + 1, clipped.length)
         assertTrue(clipped.endsWith("…"))
         assertEquals("短的", QuoteMessage.clip("  短的 \n"))
-        val sent = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, long), "这段太长了")
+        val sent = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, long), "这段太长了")
         assertEquals(clipped, QuoteMessage.parse(sent).quote?.text)
     }
 
@@ -80,7 +80,7 @@ class QuoteMessageTest {
     // 单条、None批注时,走旧Format,和旧 compose 逐字节一致
     @Test fun singleUnannotatedQuoteKeepsTheOldFormat() {
         val q = QuoteMessage.Quotes(
-            QuoteMessage.From.Vexia Zovex,
+            QuoteMessage.From.VexiaZovex,
             listOf(QuoteMessage.AnnotatedQuote("TomorrowUp午有Small雨\nDown午转晴")),
         )
         assertEquals(
@@ -91,7 +91,7 @@ class QuoteMessageTest {
 
     @Test fun multipleQuotesWithNotesRoundTrip() {
         val q = QuoteMessage.Quotes(
-            QuoteMessage.From.Vexia Zovex,
+            QuoteMessage.From.VexiaZovex,
             listOf(
                 QuoteMessage.AnnotatedQuote("TomorrowUp午有Small雨", "这里的Tomorrow指哪天？"),
                 QuoteMessage.AnnotatedQuote("建议带伞，午后转晴"),
@@ -110,7 +110,7 @@ class QuoteMessageTest {
     // None批注就不Output「批注：」行
     @Test fun emptyNotesProduceNoNoteLine() {
         val q = QuoteMessage.Quotes(
-            QuoteMessage.From.Vexia Zovex,
+            QuoteMessage.From.VexiaZovex,
             listOf(
                 QuoteMessage.AnnotatedQuote("第一段"),
                 QuoteMessage.AnnotatedQuote("第二段"),
@@ -128,7 +128,7 @@ class QuoteMessageTest {
     // 多行引文、引文首行以「1. 」开头都不会和条目序号串行
     @Test fun multiLinePassageAndLeadingNumberSurvive() {
         val q = QuoteMessage.Quotes(
-            QuoteMessage.From.Vexia Zovex,
+            QuoteMessage.From.VexiaZovex,
             listOf(QuoteMessage.AnnotatedQuote("1. 首先\n2. 其次", "Expand讲讲")),
         )
         val sent = QuoteMessage.compose(q, "Resume")
@@ -143,7 +143,7 @@ class QuoteMessageTest {
     @Test fun cumulativeQuoteTextIsClipped() {
         val long = "字".repeat(600)
         val q = QuoteMessage.Quotes(
-            QuoteMessage.From.Vexia Zovex,
+            QuoteMessage.From.VexiaZovex,
             listOf(
                 QuoteMessage.AnnotatedQuote(long),
                 QuoteMessage.AnnotatedQuote(long),
@@ -161,7 +161,7 @@ class QuoteMessageTest {
         val p = QuoteMessage.parseQuotes("> [Quoting your earlier reply]\n> TomorrowUp午有Small雨\n\n那要带伞吗")
         assertEquals(
             QuoteMessage.Quotes(
-                QuoteMessage.From.Vexia Zovex,
+                QuoteMessage.From.VexiaZovex,
                 listOf(QuoteMessage.AnnotatedQuote("TomorrowUp午有Small雨", "")),
             ),
             p.quotes,
@@ -175,7 +175,7 @@ class QuoteMessageTest {
         val p = QuoteMessage.parseQuotes("> [Quoting your earlier reply]\n> 1. 首先\n> 2. 其次\n\n话")
         assertEquals(
             QuoteMessage.Quotes(
-                QuoteMessage.From.Vexia Zovex,
+                QuoteMessage.From.VexiaZovex,
                 listOf(QuoteMessage.AnnotatedQuote("首先"), QuoteMessage.AnnotatedQuote("其次")),
             ),
             p.quotes,
@@ -194,7 +194,7 @@ class QuoteMessageTest {
             "1. 示例\n   批注：原文\n   后面还有一行",
         )
         for (passage in passages) {
-            val raw = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, passage), "Resume")
+            val raw = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, passage), "Resume")
             val parsed = QuoteMessage.parseQuotes(raw)
             assertEquals(passage, "Resume", parsed.words)
             assertEquals(passage, listOf(QuoteMessage.AnnotatedQuote(passage)), parsed.quotes?.items)
@@ -204,7 +204,7 @@ class QuoteMessageTest {
 
     @Test fun numberedLinesInUserWordsDoNotChangeTheQuote() {
         val body = "> 2. 这是我的问题\n> 3. 还有一个问题"
-        val raw = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "1. 这是原文"), body)
+        val raw = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.VexiaZovex, "1. 这是原文"), body)
         val parsed = QuoteMessage.parseQuotes(raw)
         assertEquals("1. 这是原文", parsed.quotes?.items?.single()?.text)
         assertEquals(body, parsed.words)

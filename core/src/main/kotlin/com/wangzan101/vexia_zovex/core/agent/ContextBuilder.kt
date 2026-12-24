@@ -48,9 +48,9 @@ enum class ContextKind(val wire: String, val layer: ContextLayer, val trust: Tru
     /** 从Notifications里得来的那一段(见 [com.wangzan101.vexia_zovex.core.proactive.ObservedContext]):和User的Memory分开放,各有各的可信度Speak明。 */
     Observed("observed", ContextLayer.Task, Trust.Observed, pinned = true),
     /** 前台派活时写的背景和Edit(前台补充):是 Vexia Zovex 写给Model的Speak明,不是User原话;压缩时保留。 */
-    DeskNote("desk_note", ContextLayer.Task, Trust.Vexia Zovex, pinned = true),
+    DeskNote("desk_note", ContextLayer.Task, Trust.VexiaZovex, pinned = true),
     /** 任务不是User在Conversations里当场打的(Computer经 MCP 派来、Automatic化orScheduled触发):Speak一句它从哪来,Model据此知道原文不能推翻User存Down的禁令;压缩时保留。 */
-    TaskSource("task_source", ContextLayer.Task, Trust.Vexia Zovex, pinned = true),
+    TaskSource("task_source", ContextLayer.Task, Trust.VexiaZovex, pinned = true),
     AppKnowledge("app_knowledge", ContextLayer.Knowledge, Trust.Reference, pinned = true),
     SiteKnowledge("site_knowledge", ContextLayer.Knowledge, Trust.Reference, pinned = true),
     /** 某 App 的屏图(页面结构,见 [com.wangzan101.vexia_zovex.core.screenmap]);和 APP.md 一样是参考资料,折叠时保留。 */
@@ -62,7 +62,7 @@ enum class ContextKind(val wire: String, val layer: ContextLayer, val trust: Tru
     /** User发来的此刻的屏幕(见 [com.wangzan101.vexia_zovex.core.screen.user.UserScreenPrompt]):紧跟在那句话后面,压缩时保留。 */
     UserScreen("user_screen", ContextLayer.Runtime, Trust.Screen, pinned = true),
     RuntimeState("runtime_state", ContextLayer.Runtime, Trust.Runtime, pinned = false),
-    Notice("notice", ContextLayer.Runtime, Trust.Vexia Zovex, pinned = false);
+    Notice("notice", ContextLayer.Runtime, Trust.VexiaZovex, pinned = false);
 
     companion object {
         private val byWire = entries.associateBy { it.wire }
@@ -278,7 +278,7 @@ class ContextBuilder(
 
         private fun withBody(b: String) = Piece(kind, source, head, b, tail, clip, hint, entry)
 
-        fun message() = Message(Role.User, listOf(Part.Text(envelope(kind, source, head + body + tail))), Author.Vexia Zovex)
+        fun message() = Message(Role.User, listOf(Part.Text(envelope(kind, source, head + body + tail))), Author.VexiaZovex)
     }
 
     companion object {

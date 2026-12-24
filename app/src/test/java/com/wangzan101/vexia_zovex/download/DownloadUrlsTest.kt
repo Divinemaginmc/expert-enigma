@@ -8,12 +8,12 @@ import java.io.File
 
 class DownloadUrlsTest {
     private val mirrors = listOf(UpdateMirror("m", "GhFast", "https://ghfast.top/"))
-    private val release = "https://github.com/wangzan101/Vexia Zovex/releases/download/voice-models-v1/sensevoice-small-int8--tokens.txt"
+    private val release = "https://github.com/wangzan101/Mika/releases/download/voice-models-v1/sensevoice-small-int8--tokens.txt"
     private val upstream = "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/base-tokens.txt"
 
     /** 和Update原来的规则一模一样:官方Attachments,or「镜像前缀 + 官方Address」,都得是 .apk。 */
     @Test fun apkRulesUnchanged() {
-        val official = "https://github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk"
+        val official = "https://github.com/wangzan101/Mika/releases/download/v0.2.0/VexiaZovex.apk"
         DownloadUrls.requireTrusted(official, official, mirrors, ".apk")
         DownloadUrls.requireTrusted("https://ghfast.top/$official", official, mirrors, ".apk")
         DownloadUrls.requireTrusted(official.replace(".apk", ".APK"), official.replace(".apk", ".APK"), mirrors, ".apk")
@@ -23,19 +23,19 @@ class DownloadUrlsTest {
             "https://evil.test/$official" to mirrors,
             "https://ghfast.top/$official?x=1" to mirrors,
             "https://user:pass@ghfast.top/$official" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/other.apk" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.2.0" to mirrors,
+            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/download/v0.2.0/other.apk" to mirrors,
+            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/tag/v0.2.0" to mirrors,
         )) rejects { DownloadUrls.requireTrusted(url, official, allowed, ".apk") }
         for (url in listOf(
-            "http://github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk",
-            "https://github.com.evil.test/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk",
-            "https://github.com/other/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk",
-            "https://github.com/wangzan101/Vexia Zovex/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
-            "https://github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.zip",
-            "https://user:pass@github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk",
-            "https://github.com:8443/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk",
+            "http://github.com/wangzan101/Mika/releases/download/v0.2.0/VexiaZovex.apk",
+            "https://github.com.evil.test/wangzan101/Mika/releases/download/v0.2.0/VexiaZovex.apk",
+            "https://github.com/other/VexiaZovex/releases/download/v0.2.0/VexiaZovex.apk",
+            "https://github.com/wangzan101/Mika/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
+            "https://github.com/wangzan101/Mika/releases/download/v0.2.0/VexiaZovex.zip",
+            "https://user:pass@github.com/wangzan101/Mika/releases/download/v0.2.0/VexiaZovex.apk",
+            "https://github.com:8443/wangzan101/Mika/releases/download/v0.2.0/VexiaZovex.apk",
             // Voice packs的Up游主机不能拿来当UpdatePackage的官方Address。
-            "https://huggingface.co/x/y/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/Vexia Zovex.apk",
+            "https://huggingface.co/x/y/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/VexiaZovex.apk",
         )) rejects { DownloadUrls.requireTrusted(url, url, mirrors, ".apk") }
     }
 
@@ -62,12 +62,12 @@ class DownloadUrlsTest {
             "https://evil.test/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/base-tokens.txt",
             "http://huggingface.co/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/base-tokens.txt",
             "https://user@huggingface.co/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/base-tokens.txt",
-            "https://user:pass@github.com/wangzan101/Vexia Zovex/releases/download/voice-models-v1/x",
+            "https://user:pass@github.com/wangzan101/Mika/releases/download/voice-models-v1/x",
             "https://huggingface.co:8443/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/base-tokens.txt",
             "https://huggingface.co.evil.test/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/base-tokens.txt",
             // Up游只认固定Submit,不认会变的分支。
             "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-base/resolve/main/base-tokens.txt",
-            "https://github.com/other/Vexia Zovex/releases/download/voice-models-v1/x",
+            "https://github.com/other/VexiaZovex/releases/download/voice-models-v1/x",
             "https://raw.githubusercontent.com/openai/whisper/main/LICENSE",
         )) rejects { DownloadUrls.requireTrusted(url, url, mirrors, null) }
         for ((url, official, allowed) in listOf(

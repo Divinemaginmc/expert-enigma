@@ -42,7 +42,7 @@ class BridgeDeviceTest {
             Files.exists(File(SandboxDirs(context).rootfs, "usr/bin/python3").toPath(), LinkOption.NOFOLLOW_LINKS))
     }
 
-    // Export到「Download/Vexia Zovex」的TestFiles删掉,不留在User的DownloadDirectory里
+    // Export到「Download/VexiaZovex」的TestFiles删掉,不留在User的DownloadDirectory里
     @After fun deleteExported() {
         for (f in shared) runCatching { context.contentResolver.delete(Uri.parse(f.uri), null, null) }
         SandboxDirs(context).workspace(WorkspaceKey.Conversation("bridge-ws")).deleteRecursively()
@@ -58,11 +58,11 @@ class BridgeDeviceTest {
         // Name带随机串,DownloadDirectory里不会撞名;Workspace外的Files先被路径规则拒掉
         val name = "vexia_zovex-bridge-test-${UUID.randomUUID().toString().take(8)}.txt"
         val r = sh("echo hi > $name; vexia_zovex share $name; echo rc=$?; vexia_zovex share /etc/passwd; echo rc=$?")
-        assertTrue(r.output, r.output.contains("\"savedAs\":\"Download/Vexia Zovex/$name\""))
+        assertTrue(r.output, r.output.contains("\"savedAs\":\"Download/VexiaZovex/$name\""))
         assertTrue(r.output, r.output.contains("rc=0"))
         assertTrue(r.output, r.output.contains("path_outside_workspace"))
         assertEquals(r.output, 1, Regex("rc=1").findAll(r.output).count())
-        assertEquals(listOf("Download/Vexia Zovex/$name"), shared.map { it.savedAs })
+        assertEquals(listOf("Download/VexiaZovex/$name"), shared.map { it.savedAs })
     }
 
     @Test fun bridgeWorksWithNetOff() {

@@ -108,9 +108,9 @@ class AndroidSandbox internal constructor(
     /** 每次运行开一个桥会话;JVM Test里None安卓套接字,传 false。 */
     private val bridges: Boolean = false,
     private val version: String = "",
-    /** 存到「Download/Vexia Zovex」:(已过关口核实的Files, Save名) → Export的Files;为空时不能Export。 */
+    /** 存到「Download/VexiaZovex」:(已过关口核实的Files, Save名) → Export的Files;为空时不能Export。 */
     private val exporter: (suspend (GatedFile, String) -> SharedFile)? = null,
-    /** 放进Conversations:(已过关口核实的Files, Save名) → Conversations里的Files;为空(NoneConversations)时Hand over file一律存到「Download/Vexia Zovex」。 */
+    /** 放进Conversations:(已过关口核实的Files, Save名) → Conversations里的Files;为空(NoneConversations)时Hand over file一律存到「Download/VexiaZovex」。 */
     private val keeper: (suspend (GatedFile, String) -> SharedFile)? = null,
     /** ExportOK后告诉任务(Files卡片)。 */
     private val onShared: (SharedFile) -> Unit = {},
@@ -134,7 +134,7 @@ class AndroidSandbox internal constructor(
 ) : SandboxPort {
     override val tree get() = dirs.tree
 
-    /** [keeper] 把交给User的Files放进任务所在的Conversations;不给时存到「Download/Vexia Zovex」。 */
+    /** [keeper] 把交给User的Files放进任务所在的Conversations;不给时存到「Download/VexiaZovex」。 */
     constructor(
         context: Context, state: SandboxState,
         keeper: (suspend (GatedFile, String) -> SharedFile)? = null,
@@ -502,7 +502,7 @@ class AndroidSandbox internal constructor(
         onProgress = onProgress,
         onShare = { path, name ->
             val (f, n) = withContext(Dispatchers.IO) { ShareRules.check(this@AndroidSandbox, workspace, path, name) }
-            // `vexia_zovex share` 照旧存到「Download/Vexia Zovex」(Script和Skills按这个写的)
+            // `vexia_zovex share` 照旧存到「Download/VexiaZovex」(Script和Skills按这个写的)
             share(f, n, download = true)
         },
         info = {

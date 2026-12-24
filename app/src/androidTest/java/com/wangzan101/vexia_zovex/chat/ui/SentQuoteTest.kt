@@ -22,7 +22,7 @@ class SentQuoteTest {
     @Test fun singleUnannotatedQuoteShowsItsText() {
         compose.setContent {
             VexiaZovexTheme {
-                SentQuote(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("Up海Today晴"))), 240.dp)
+                SentQuote(QuoteMessage.Quotes(QuoteMessage.From.VexiaZovex, listOf(QuoteMessage.AnnotatedQuote("Up海Today晴"))), 240.dp)
             }
         }
         compose.onNodeWithTag("sent-quote").assertExists()
@@ -34,7 +34,7 @@ class SentQuoteTest {
             VexiaZovexTheme {
                 SentQuote(
                     QuoteMessage.Quotes(
-                        QuoteMessage.From.Vexia Zovex,
+                        QuoteMessage.From.VexiaZovex,
                         listOf(QuoteMessage.AnnotatedQuote("第一段", "批注一"), QuoteMessage.AnnotatedQuote("第二段")),
                     ),
                     240.dp,

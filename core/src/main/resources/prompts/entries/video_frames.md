@@ -1,1 +1,1 @@
-Look at a workspace video by sampling frames; video_info reads metadata and video_save puts the video in Movies/Vexia Zovex.
+Look at a workspace video by sampling frames; video_info reads metadata and video_save puts the video in Movies/VexiaZovex.

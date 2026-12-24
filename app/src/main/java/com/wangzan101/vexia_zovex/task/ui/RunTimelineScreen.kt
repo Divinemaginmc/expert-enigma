@@ -131,7 +131,7 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
                         VexiaZovexLog.snapshotLogcat()
                         val crashes = runCatching { CrashGuard.records(context.applicationContext as android.app.Application).list().map { it.file } }.getOrDefault(emptyList())
                         val dir = java.io.File(context.cacheDir, "report-share").apply { mkdirs() }
-                        val file = java.io.File(dir, "Vexia Zovex-run-${vm.runId}.zip")
+                        val file = java.io.File(dir, "VexiaZovex-run-${vm.runId}.zip")
                         file.outputStream().use { vm.exportRecord(java.io.File(context.cacheDir, "run-export"), it, VexiaZovexLog.files(), crashes) }
                         FileProvider.getUriForFile(context, "${context.packageName}.reportfiles", file)
                     }.onFailure { VexiaZovexLog.w("VexiaZovexTimeline", "could not export run ${vm.runId}", it) }.getOrNull()

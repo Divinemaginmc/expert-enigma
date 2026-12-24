@@ -372,7 +372,7 @@ class DiscordApi(
         /** 雪花编号按数Value比先后(位数多的Update,同位数按字典序)。 */
         val SNOWFLAKE_ORDER: Comparator<DiscordMessage> = compareBy({ it.id.length }, { it.id })
         const val MAX_DOWNLOAD_BYTES = 20L * 1024L * 1024L
-        private const val USER_AGENT = "DiscordBot (https://github.com/wangzan101/Vexia Zovex, 1.0)"
+        private const val USER_AGENT = "DiscordBot (https://github.com/wangzan101/Mika, 1.0)"
         private val TOKEN_PATTERN = Regex("^[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{4,}\\.[A-Za-z0-9_-]{20,}$")
 
         fun sanitizeToken(raw: String): String {

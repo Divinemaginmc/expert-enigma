@@ -25,7 +25,7 @@ import java.io.File
 
 /**
  * ImagesCapabilities的Phone实现:Model calls直接用 [model];产物经WorkspaceFiles闸门写进 `out/images/`;
- * 存Photos走 [ImageExporter](MediaStore Pictures/Vexia Zovex,不需要存储Permissions)。
+ * 存Photos走 [ImageExporter](MediaStore Pictures/VexiaZovex,不需要存储Permissions)。
  * [onGenerated]/[onSaved] 把结果交给任务,Chat里据此出现Photo格子与「已存入Photos」卡片。
  */
 class AndroidImagePort(

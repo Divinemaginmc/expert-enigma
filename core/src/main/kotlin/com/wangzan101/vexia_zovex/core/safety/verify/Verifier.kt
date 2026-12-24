@@ -163,7 +163,7 @@ class Verifier(
         return try {
             withTimeoutOrNull(timeoutMs(body.length, if (image != null) 1 else 0)) {
                 // Reply走容错解析;读不出来时再问一次、只要 JSON;还不行才算解析不了
-                ModelJson.completeParsed(model, PROMPT, listOf(Message(Role.User, parts, Author.Vexia Zovex)), ::parse).also { unparsed = it == null }
+                ModelJson.completeParsed(model, PROMPT, listOf(Message(Role.User, parts, Author.VexiaZovex)), ::parse).also { unparsed = it == null }
             }?.let { Asked.Done(it) } ?: if (unparsed) Asked.Failed("Check器的ReplyNone法解析") else Asked.TimedOut
         } catch (e: CancellationException) {
             throw e

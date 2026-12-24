@@ -34,7 +34,7 @@ def desk(*args, env=None, script=SCRIPT):
 
 def request(url, data=None, *, path="/desk", headers=None):
     origin = "http://" + url.netloc
-    request_headers = {"Origin": origin, "X-Vexia Zovex-Desk": url.fragment, "Content-Type": "application/json"}
+    request_headers = {"Origin": origin, "X-VexiaZovex-Desk": url.fragment, "Content-Type": "application/json"}
     request_headers.update(headers or {})
     conn = http.client.HTTPConnection(url.hostname, url.port, timeout=5)
     try:
@@ -79,10 +79,10 @@ class DeskTest(unittest.TestCase):
             self.assertEqual([SNAPSHOT], overview["tasks"])
             self.assertIn("task_steer", overview["capabilities"])
             self.assertEqual({}, overview["device"])
-            self.assertEqual((200, SNAPSHOT), request(url, {"action": "run", "goal": "中文任务"}))
+            self.assertEqual((200, SNAPSHOT), request(url, {"action": "run", "goal": "English task"}))
             self.assertEqual((200, SNAPSHOT), request(url, {"action": "status", "task_id": "t1"}))
             for action in ["answer", "steer", "cancel"]:
-                fields = {} if action == "cancel" else {"text": "补充"}
+                fields = {} if action == "cancel" else {"text": "more"}
                 code, receipt = request(url, {"action": action, "task_id": "t1", **fields})
                 self.assertEqual(200, code)
                 self.assertTrue(receipt["accepted"])
@@ -119,7 +119,7 @@ class DeskTest(unittest.TestCase):
     def test_browser_session_origin_host_and_command_allowlist(self):
         with api() as phone, self.launch(phone) as url:
             command = {"action": "run", "goal": "no"}
-            for headers in [{"X-Vexia Zovex-Desk": ""}, {"Origin": "https://other.invalid"}, {"Origin": "null"},
+            for headers in [{"X-VexiaZovex-Desk": ""}, {"Origin": "https://other.invalid"}, {"Origin": "null"},
                             {"Host": "other.invalid"}, {"Content-Type": "text/plain"}]:
                 self.assertIn(request(url, command, headers=headers)[0], (403, 415))
             for data in [{**command, "url": "http://other.invalid"}, {**command, "goal_file": "/etc/hosts"},
@@ -133,19 +133,19 @@ class DeskTest(unittest.TestCase):
         with api() as phone, self.launch(phone) as url:
             # No endpoint hands out the secret, and a guessed one is refused without contacting the phone.
             for path in ["/session", "/desk"]:
-                self.assertEqual(403, request(url, {}, path=path, headers={"X-Vexia Zovex-Desk": "open"})[0])
-            self.assertEqual(403, request(url, {"action": "overview"}, headers={"X-Vexia Zovex-Desk": url.fragment[:-1]})[0])
+                self.assertEqual(403, request(url, {}, path=path, headers={"X-VexiaZovex-Desk": "open"})[0])
+            self.assertEqual(403, request(url, {"action": "overview"}, headers={"X-VexiaZovex-Desk": url.fragment[:-1]})[0])
             self.assertEqual([], phone.calls)
         result = subprocess.run([sys.executable, str(SCRIPT), "ui", "--no-open", "--port", "18765"],
                                 capture_output=True, text=True, timeout=10)
         self.assertEqual(2, result.returncode)
 
-    def test_every_text_has_chinese_and_english(self):
+    def test_every_text_is_english(self):
         desk_dir = SCRIPT.parent / "vexia_zovex_desk"
         script = (desk_dir / "desk.js").read_text(encoding="utf-8")
         table = script[script.index("const STRINGS = {"):script.index("\n};", script.index("const STRINGS = {"))]
-        strings = dict(re.findall(r'^  (\w+): \["([^"]+)", "[^"]+"\],$', table, re.M))
-        self.assertEqual(len(strings), table.count("\n  "), "every entry needs non-empty Chinese and English text")
+        strings = dict(re.findall(r'^  (\w+): "([^"]*)",$', table, re.M))
+        self.assertEqual(len(strings), table.count("\n  "), "every entry needs English text")
         used = set(re.findall(r'\bt\("(\w+)"', script + (desk_dir / "notifications.js").read_text(encoding="utf-8")))
         used |= set(re.findall(r'data-i18n(?:-placeholder|-label)?="(\w+)"', (desk_dir / "index.html").read_text(encoding="utf-8")))
         used |= set(re.findall(r'"(err[A-Z]\w*)"', script))
@@ -154,6 +154,7 @@ class DeskTest(unittest.TestCase):
         self.assertEqual(2, len(known))
         self.assertEqual(set(), {s for k in known for s in json.loads(k)} - strings.keys())
         self.assertIsNone(re.search(r"[\u4e00-\u9fff]", script.replace(table, "")), "Chinese text outside the table")
+        self.assertIsNone(re.search(r"[\u4e00-\u9fff]", table), "Chinese text in the table")
 
     def test_lost_write_is_not_retried_and_old_phones_cannot_steer(self):
         def respond(method, path, body):

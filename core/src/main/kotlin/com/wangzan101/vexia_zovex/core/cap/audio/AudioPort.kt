@@ -20,7 +20,7 @@ interface AudioPort {
     /** 把合成结果写进Workspace `/workspace/out/audio/`，Back最终路径；写入经Workspace gate。 */
     suspend fun store(response: TtsResponse, nameHint: String?, text: String): StoredAudio
 
-    /** 把Workspace里的Audio存进 `Music/Vexia Zovex`（MediaStore.Audio）。 */
+    /** 把Workspace里的Audio存进 `Music/VexiaZovex`（MediaStore.Audio）。 */
     suspend fun saveToMusic(path: String, name: String?): SavedAudio
 
     /** 合成并在本机Play一段话（不落Workspace、不Send）；Error时抛同样的错误。 */

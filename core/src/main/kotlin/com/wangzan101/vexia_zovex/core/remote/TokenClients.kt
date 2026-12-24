@@ -11,7 +11,7 @@ import java.util.Base64
 
 /**
  * 凭令牌连进来的一个 AI。
- * [name] 是它自己报的Name(MCP 握手的 clientInfo、Command line的 X-Vexia Zovex-Client,去掉Versions号),没报为空;
+ * [name] 是它自己报的Name(MCP 握手的 clientInfo、Command line的 X-VexiaZovex-Client,去掉Versions号),没报为空;
  * [kind] Speak它用的是哪种令牌,决定能不能单个Remove;[source] 是发给它的令牌当时是从哪Copy的(Setup instructions、Request headers、Configuring、Command line)。
  */
 data class TokenClientInfo(

@@ -14,7 +14,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
 
-/** 把一张ImagesSave to phone的「Photos/Vexia Zovex」(MediaStore,不需要存储Permissions)。 */
+/** 把一张ImagesSave to phone的「Photos/VexiaZovex」(MediaStore,不需要存储Permissions)。 */
 class ImageExporter(private val context: Context) {
     /** [name] 是Think要的Files名;系统重名时Automatic加序号。BackPhotos里的实际Name和 content URI。 */
     suspend fun save(bytes: ByteArray, mime: String, name: String): SavedImage = withContext(Dispatchers.IO) {
@@ -49,7 +49,7 @@ class ImageExporter(private val context: Context) {
         SavedImage("$DIRECTORY/$actual", uri.toString(), bytes.size.toLong())
     }
 
-    /** 删掉本 App 在「Photos/Vexia Zovex」里留Down的、没写完的条目(写到一半进程被杀会留Down IS_PENDING 的空壳)。启动时Calls。 */
+    /** 删掉本 App 在「Photos/VexiaZovex」里留Down的、没写完的条目(写到一半进程被杀会留Down IS_PENDING 的空壳)。启动时Calls。 */
     fun cleanPending() {
         val resolver = context.contentResolver
         val args = Bundle().apply {
@@ -77,6 +77,6 @@ class ImageExporter(private val context: Context) {
     }
 
     private companion object {
-        const val DIRECTORY = "Pictures/Vexia Zovex"
+        const val DIRECTORY = "Pictures/VexiaZovex"
     }
 }

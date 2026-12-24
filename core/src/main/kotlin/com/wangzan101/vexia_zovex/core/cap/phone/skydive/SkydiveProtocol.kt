@@ -35,7 +35,7 @@ object SkydiveProtocol {
      */
     const val CLIENT_VERSION = "26.1217.1002610"
     /** 仓库里记着Current客户端Versions号的Files:`{"client_version":"…"}`。 */
-    const val CLIENT_VERSION_URL = "https://raw.githubusercontent.com/wangzan101/Vexia Zovex/main/docs/skydive-client.json"
+    const val CLIENT_VERSION_URL = "https://raw.githubusercontent.com/wangzan101/Mika/main/docs/skydive-client.json"
     const val DEFAULT_MODEL = "sd-fast"
     const val FAST_MODEL = "sd-ultrafast"
 

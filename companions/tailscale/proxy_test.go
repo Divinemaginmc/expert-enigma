@@ -28,8 +28,8 @@ func TestProxyAddsSecretAndCallerAndDropsSpoofedHeaders(t *testing.T) {
 	defer front.Close()
 
 	req, _ := http.NewRequest("POST", front.URL+"/oauth/token?x=1", strings.NewReader("a=b"))
-	req.Header.Set("X-Vexia Zovex-Tailscale", "forged")
-	req.Header.Set("X-Vexia Zovex-Caller", "127.0.0.1")
+	req.Header.Set("X-VexiaZovex-Tailscale", "forged")
+	req.Header.Set("X-VexiaZovex-Caller", "127.0.0.1")
 	req.Header.Set("Authorization", "Bearer t")
 	req.Header.Set("Accept-Language", "zh-CN")
 	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
@@ -46,10 +46,10 @@ func TestProxyAddsSecretAndCallerAndDropsSpoofedHeaders(t *testing.T) {
 	if path != "/oauth/token?x=1" {
 		t.Fatalf("path %q", path)
 	}
-	if v := got.Values("X-Vexia Zovex-Tailscale"); len(v) != 1 || v[0] != strings.Repeat("s", 43) {
+	if v := got.Values("X-VexiaZovex-Tailscale"); len(v) != 1 || v[0] != strings.Repeat("s", 43) {
 		t.Fatalf("secret %q", v)
 	}
-	if v := got.Values("X-Vexia Zovex-Caller"); len(v) != 1 || v[0] != "203.0.113.7" {
+	if v := got.Values("X-VexiaZovex-Caller"); len(v) != 1 || v[0] != "203.0.113.7" {
 		t.Fatalf("caller %q", v)
 	}
 	if got.Get("Authorization") != "Bearer t" || got.Get("Accept-Language") != "zh-CN" {

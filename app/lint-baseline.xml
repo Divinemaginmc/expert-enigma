@@ -997,7 +997,7 @@
         errorLine1="agp = &quot;8.7.3&quot;"
         errorLine2="      ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="4"
             column="7"/>
     </issue>
@@ -1008,7 +1008,7 @@
         errorLine1="agp = &quot;8.7.3&quot;"
         errorLine2="      ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="4"
             column="7"/>
     </issue>
@@ -1019,7 +1019,7 @@
         errorLine1="agp = &quot;8.7.3&quot;"
         errorLine2="      ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="4"
             column="7"/>
     </issue>
@@ -1030,7 +1030,7 @@
         errorLine1="composeBom = &quot;2024.12.01&quot;"
         errorLine2="             ~~~~~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="5"
             column="14"/>
     </issue>
@@ -1041,7 +1041,7 @@
         errorLine1="composeBom = &quot;2024.12.01&quot;"
         errorLine2="             ~~~~~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="5"
             column="14"/>
     </issue>
@@ -1052,7 +1052,7 @@
         errorLine1="composeBom = &quot;2024.12.01&quot;"
         errorLine2="             ~~~~~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="5"
             column="14"/>
     </issue>
@@ -1063,7 +1063,7 @@
         errorLine1="activityCompose = &quot;1.9.3&quot;"
         errorLine2="                  ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="6"
             column="19"/>
     </issue>
@@ -1074,7 +1074,7 @@
         errorLine1="activityCompose = &quot;1.9.3&quot;"
         errorLine2="                  ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="6"
             column="19"/>
     </issue>
@@ -1085,7 +1085,7 @@
         errorLine1="activityCompose = &quot;1.9.3&quot;"
         errorLine2="                  ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="6"
             column="19"/>
     </issue>
@@ -1096,7 +1096,7 @@
         errorLine1="window = &quot;1.3.0&quot;"
         errorLine2="         ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="7"
             column="10"/>
     </issue>
@@ -1107,7 +1107,7 @@
         errorLine1="window = &quot;1.3.0&quot;"
         errorLine2="         ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="7"
             column="10"/>
     </issue>
@@ -1118,7 +1118,7 @@
         errorLine1="window = &quot;1.3.0&quot;"
         errorLine2="         ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="7"
             column="10"/>
     </issue>
@@ -1129,7 +1129,7 @@
         errorLine1="webkit = &quot;1.12.1&quot;"
         errorLine2="         ~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="17"
             column="10"/>
     </issue>
@@ -1140,7 +1140,7 @@
         errorLine1="webkit = &quot;1.12.1&quot;"
         errorLine2="         ~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="17"
             column="10"/>
     </issue>
@@ -1151,7 +1151,7 @@
         errorLine1="webkit = &quot;1.12.1&quot;"
         errorLine2="         ~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Vexia Zovex/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/VexiaZovex/gradle/libs.versions.toml"
             line="17"
             column="10"/>
     </issue>

@@ -15,7 +15,7 @@ from vexia_zovex_feishu.bridge import Bridge, ReplyError, normalize
 from vexia_zovex_feishu.store import Store
 
 
-def event(mid="om_1", text="查询天气", user="ou_owner", chat_type="p2p"):
+def event(mid="om_1", text="check weather", user="ou_owner", chat_type="p2p"):
     return {"event": {"sender": {"sender_type": "user", "sender_id": {"open_id": user}},
                       "message": {"message_id": mid, "chat_id": "oc_chat", "chat_type": chat_type,
                                   "message_type": "text", "create_time": str(int(time.time() * 1000)),
@@ -63,7 +63,7 @@ class BridgeTests(unittest.TestCase):
         self.store.db.close()
         self.tmp.cleanup()
 
-    def deliver(self, text="查询天气", mid="om_1"):
+    def deliver(self, text="check weather", mid="om_1"):
         self.assertTrue(self.bridge.receive(event(mid, text)))
         self.bridge.work_once()
 
@@ -164,7 +164,7 @@ class BridgeTests(unittest.TestCase):
     def test_lost_post_response_blocks_future_tasks(self):
         self.api.error = ApiError("timeout", uncertain=True)
         self.deliver()
-        self.deliver("再试一次", "om_2")
+        self.deliver("try again", "om_2")
         self.assertEqual(len(self.api.writes), 1)
         self.assertEqual(self.store.session("oc_chat:ou_owner")["uncertain"], 1)
 
@@ -182,7 +182,7 @@ class BridgeTests(unittest.TestCase):
         self.api.status.update(status="waiting_for_answer", question="Which city?")
         self.bridge.poll_once()
         self.deliver("Shanghai", "om_3")
-        self.assertEqual(self.api.writes, [("start", "查询天气", None), ("answer", "Shanghai")])
+        self.assertEqual(self.api.writes, [("start", "check weather", None), ("answer", "Shanghai")])
 
     def test_lost_status_reply_does_not_block_later_writes(self):
         self.deliver()
@@ -206,7 +206,7 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(self.bridge.receive(event()))
         with self.assertRaises(ReplyError):
             self.bridge.work_once()
-        self.deliver("再试一次", "om_2")
+        self.deliver("try again", "om_2")
         self.assertEqual(len(self.api.writes), 1)
         self.assertEqual(self.store.session("oc_chat:ou_owner")["uncertain"], 1)
         self.assertIn("An operation is uncertain.", self.sent[-1][1])
@@ -252,12 +252,12 @@ class BridgeTests(unittest.TestCase):
     def test_questions_answered_but_phone_approvals_cannot_be_answered(self):
         self.deliver()
         self.api.status.update(status="waiting_on_phone")
-        self.deliver("/answer 同意", "om_2")
+        self.deliver("/answer agree", "om_2")
         self.assertEqual(len(self.api.writes), 1)
-        self.api.status.update(status="waiting_for_answer", question="哪个城市？")
+        self.api.status.update(status="waiting_for_answer", question="Which city?")
         self.bridge.poll_once()
-        self.deliver("上海", "om_3")
-        self.assertEqual(self.api.writes[-1], ("answer", "上海"))
+        self.deliver("Shanghai", "om_3")
+        self.assertEqual(self.api.writes[-1], ("answer", "Shanghai"))
 
     def test_poll_does_not_send_the_replaced_tasks_question(self):
         peer = "oc_chat:ou_owner"
@@ -316,20 +316,20 @@ class BridgeTests(unittest.TestCase):
             self.bridge.poll_once()
             self.assertTrue(self.bridge.work_once())
             self.assertTrue(self.bridge.work_once())
-        self.assertEqual(self.api.writes, [("start", "查询天气", None)])
+        self.assertEqual(self.api.writes, [("start", "check weather", None)])
         with patch("vexia_zovex_feishu.bridge.time.time", return_value=now + 3):
             self.deliver("/answer Beijing", "fresh")
         self.assertEqual(self.api.writes[-1], ("answer", "Beijing"))
 
     def test_terminal_notifications_sent_once_and_resume_same_conversation(self):
         self.deliver()
-        self.api.status.update(status="done", answer="今天晴天")
+        self.api.status.update(status="done", answer="sunny today")
         self.bridge.poll_once()
         count = len(self.sent)
         self.bridge.poll_once()
         self.assertEqual(len(self.sent), count)
-        self.deliver("明天呢", "om_2")
-        self.assertEqual(self.api.writes[-1], ("start", "明天呢", "mcp-test"))
+        self.deliver("what about tomorrow", "om_2")
+        self.assertEqual(self.api.writes[-1], ("start", "what about tomorrow", "mcp-test"))
 
     def test_question_shown_by_status_is_not_pushed_again(self):
         self.deliver()
@@ -344,7 +344,7 @@ class BridgeTests(unittest.TestCase):
 
     def test_final_result_shown_by_status_is_not_pushed_again(self):
         self.deliver()
-        self.api.status.update(status="done", answer="今天晴天")
+        self.api.status.update(status="done", answer="sunny today")
         self.deliver("/status", "om_2")
         shown = len(self.sent)
         self.bridge.poll_once()
@@ -413,7 +413,7 @@ class BridgeTests(unittest.TestCase):
         # A wrong code typed with non-ASCII characters must be ignored exactly like an ASCII
         # wrong code. Raising here escapes receive() and runtime.incoming() re-raises on purpose,
         # so the SDK would never acknowledge the event and the connector would crash on it.
-        self.assertFalse(bridge.receive(event("om_bad", "/pair 密码")))
+        self.assertFalse(bridge.receive(event("om_bad", "/pair password")))
         self.assertEqual(bridge.owners(), set())
         # The pairing window is still open, and the real code still pairs.
         self.assertTrue(bridge.receive(event("om_ok", "/pair " + code)))
@@ -422,7 +422,7 @@ class BridgeTests(unittest.TestCase):
     def test_unknown_status_does_not_start_another_task(self):
         self.deliver()
         self.api.status["status"] = "future_status"
-        self.deliver("又一件事", "om_2")
+        self.deliver("another thing", "om_2")
         self.assertEqual(len(self.api.writes), 1)
 
     def test_queued_submission_is_tracked_and_not_uncertain(self):
@@ -444,9 +444,9 @@ class BridgeTests(unittest.TestCase):
         self.api.status.update(status="running")
         self.bridge.poll_once()
         self.assertEqual(len(self.sent), shown)
-        self.api.status.update(status="done", answer="今天晴天")
+        self.api.status.update(status="done", answer="sunny today")
         self.bridge.poll_once()
-        self.assertIn("今天晴天", self.sent[-1][1])
+        self.assertIn("sunny today", self.sent[-1][1])
         self.assertEqual(len(self.sent), shown + 1)
         self.bridge.poll_once()
         self.assertEqual(len(self.sent), shown + 1)
@@ -491,8 +491,8 @@ class BridgeTests(unittest.TestCase):
     def test_steer_is_still_limited_to_running_tasks(self):
         self.deliver()
         self.api.status.update(status="queued")
-        self.deliver("/steer 改成明天", "om_2")
-        self.assertEqual(self.api.writes, [("start", "查询天气", None)])
+        self.deliver("/steer change to tomorrow", "om_2")
+        self.assertEqual(self.api.writes, [("start", "check weather", None)])
         self.assertIn("Only a running task accepts additional instructions.", self.sent[-1][1])
 
     def test_stale_events_ignored(self):
@@ -574,8 +574,8 @@ class ContractTests(unittest.TestCase):
         self.thread.join()
 
     def test_bearer_and_versioned_task_payload(self):
-        self.api.start("总结今天的消息")
-        self.assertEqual(self.calls[-1], ("POST", "/api/v1/tasks", {"goal": "总结今天的消息"}, "Bearer test-token"))
+        self.api.start("summarize today’s messages")
+        self.assertEqual(self.calls[-1], ("POST", "/api/v1/tasks", {"goal": "summarize today’s messages"}, "Bearer test-token"))
 
     def test_future_api_version_prevents_writes(self):
         self.version = 2
@@ -586,7 +586,7 @@ class ContractTests(unittest.TestCase):
     def test_feature_detection_prevents_unsupported_steer(self):
         self.caps = ["tasks"]
         with self.assertRaises(ApiError):
-            self.api.action("task_1", "steer", "追加")
+            self.api.action("task_1", "steer", "add more")
         self.assertEqual([c[0] for c in self.calls], ["GET"])
 
     def test_lost_response_not_retried(self):

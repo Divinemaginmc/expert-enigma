@@ -200,7 +200,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.headers.get("Host") != self.server.host or self.headers.get("Origin") != self.server.origin:
             return self.send(403, b"Invalid source")
-        header = self.headers.get("X-Vexia Zovex-Desk", "")
+        header = self.headers.get("X-VexiaZovex-Desk", "")
         if not secrets.compare_digest(header.encode(), self.server.key.encode()):
             return self.send(403, b"Invalid desk session")
         if self.path == "/desk/upload":
@@ -241,7 +241,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(415, b"Expected a file")
         try:
             size = int(self.headers["Content-Length"])
-            name = unquote(self.headers["X-Vexia Zovex-Filename"], errors="strict")
+            name = unquote(self.headers["X-VexiaZovex-Filename"], errors="strict")
             if not name or len(name) > 255:
                 raise ValueError
         except (KeyError, ValueError, TypeError):

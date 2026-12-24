@@ -81,7 +81,7 @@ object FileViewer {
         start(context, chooser, tr(R.string.viewer_no_share_app))
     }
 
-    /** Save to phone:Make a copy进「Download/Vexia Zovex」,别的 App 也能Open;完了Notes一句。 */
+    /** Save to phone:Make a copy进「Download/VexiaZovex」,别的 App 也能Open;完了Notes一句。 */
     fun saveToPhone(context: Context, uri: Uri, name: String) {
         val app = context.applicationContext
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main).launch {

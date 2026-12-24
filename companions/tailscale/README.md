@@ -12,13 +12,13 @@ as a child process while remote access via Tailscale is on.
 ## Protocol with Vexia Zovex
 
 - Environment: `VEXIA_ZOVEX_TS_DIR` (node state), `VEXIA_ZOVEX_TS_UPSTREAM` (`127.0.0.1:port` of Vexia Zovex's endpoint),
-  `VEXIA_ZOVEX_TS_SECRET` (sent as `X-Vexia Zovex-Tailscale` on every forwarded request), `VEXIA_ZOVEX_TS_HOSTNAME` (default `vexia_zovex`).
+  `VEXIA_ZOVEX_TS_SECRET` (sent as `X-VexiaZovex-Tailscale` on every forwarded request), `VEXIA_ZOVEX_TS_HOSTNAME` (default `vexia_zovex`).
 - stdin, one JSON object per line: `{"net":{"ifaces":[{"name":"wlan0","addrs":["192.168.1.10/24"]}],"default":"wlan0","dns":["192.168.1.1"]}}`
   (the first line must carry the network), `{"logout":true}`. Closing stdin stops the process.
 - stdout, one JSON object per line: `{"state":"login","url":…}`, `{"state":"funnel","url":…,"user":…}`,
   `{"state":"ready","url":"https://….ts.net","user":…}`, `{"state":"error","message":…}`, `{"state":"loggedOut"}`.
-- Forwarded requests carry `X-Vexia Zovex-Caller`: the real client address (for Funnel, the address on the internet).
-  Callers' own `X-Vexia Zovex-Tailscale*` / `X-Vexia Zovex-Caller` headers are dropped.
+- Forwarded requests carry `X-VexiaZovex-Caller`: the real client address (for Funnel, the address on the internet).
+  Callers' own `X-VexiaZovex-Tailscale*` / `X-VexiaZovex-Caller` headers are dropped.
 
 ## Development
 

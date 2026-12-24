@@ -4,15 +4,15 @@ import java.net.URLEncoder
 
 /** Vexia Zovex 对外的Address都在这里:仓库、问题、Check for updates用的两个Source。UseAddress只Change这一处。 */
 object VexiaZovexLinks {
-    const val REPO = "https://github.com/wangzan101/Vexia Zovex"
-    const val REPO_LABEL = "github.com/wangzan101/Vexia Zovex"
+    const val REPO = "https://github.com/wangzan101/Mika"
+    const val REPO_LABEL = "github.com/wangzan101/Mika"
     const val README = "$REPO#readme"
     const val RELEASES = "$REPO/releases"
     const val NEW_ISSUE = "$REPO/issues/new"
     const val X = "https://x.com/wangzan101"
     const val X_HANDLE = "@wangzan101"
     /** Check for updates只问 GitHub 发布页(不Sign in,Hourly有次数限制)。 */
-    const val LATEST_RELEASE_API = "https://api.github.com/repos/wangzan101/Vexia Zovex/releases/latest"
+    const val LATEST_RELEASE_API = "https://api.github.com/repos/wangzan101/Mika/releases/latest"
 
     /** 反馈时预先填进问题模板的Device与Versions信息。 */
     data class Device(

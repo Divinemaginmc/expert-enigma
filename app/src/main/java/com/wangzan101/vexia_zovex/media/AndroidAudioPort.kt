@@ -19,7 +19,7 @@ import java.io.File
 
 /**
  * AudioCapabilities的Phone实现:Model calls直接用 [model];合成结果经WorkspaceFiles闸门写进 `out/audio/`;
- * 存音乐库走 [AudioExporter](MediaStore Music/Vexia Zovex,不需要存储Permissions)。
+ * 存音乐库走 [AudioExporter](MediaStore Music/VexiaZovex,不需要存储Permissions)。
  */
 class AndroidAudioPort(
     private val context: Context,

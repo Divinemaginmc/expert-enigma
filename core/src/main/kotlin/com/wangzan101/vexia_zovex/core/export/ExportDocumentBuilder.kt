@@ -197,7 +197,7 @@ class ExportDocumentBuilder(
         var text = PageValues.plain(raw)
         val page = AttachedPage.parse(text).let { p -> p.page?.also { text = p.words } }
         val quote = QuoteMessage.parse(text).let { p ->
-            p.quote?.also { text = p.words }?.let { q -> (if (q.from == QuoteMessage.From.Vexia Zovex) QuoteSource.Vexia Zovex else QuoteSource.User) to q.text }
+            p.quote?.also { text = p.words }?.let { q -> (if (q.from == QuoteMessage.From.VexiaZovex) QuoteSource.VexiaZovex else QuoteSource.User) to q.text }
         }
         val screens = UserScreenMessage.parse(text).let { p -> p.screens.also { if (it.isNotEmpty()) text = p.words } }
         val attachments = AttachmentLines.parse(text).let { p -> p.files.also { text = p.words } }

@@ -38,7 +38,7 @@ object Releases {
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * 发布里除了全架构的 `Vexia Zovex-v<Versions>.apk`,还可能有只带某个架构原生库的Package,Name以 `-<后缀>.apk` 结尾。
+     * 发布里除了全架构的 `VexiaZovex-v<Versions>.apk`,还可能有只带某个架构原生库的Package,Name以 `-<后缀>.apk` 结尾。
      * 键是 Android 的 ABI 名,Value是Attachments名后缀。
      */
     private val ABI_APK_SUFFIX = mapOf("arm64-v8a" to "arm64")
@@ -82,7 +82,7 @@ object Releases {
             notes = "",
             date = null,
             pageUrl = "$base/tag/$tag",
-            apkUrl = apk?.url ?: if (assets == null) "$base/download/$tag/Vexia Zovex-$tag.apk" else null,
+            apkUrl = apk?.url ?: if (assets == null) "$base/download/$tag/VexiaZovex-$tag.apk" else null,
             apkSize = apk?.size,
             apkDigest = apk?.digest,
             apkListKnown = assets != null,

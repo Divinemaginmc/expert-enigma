@@ -134,10 +134,10 @@ class AndroidSandboxRunTest {
         var fail: Exception? = null
         val sb = AndroidSandbox(dirs, { SandboxStatus.Ready(false) }, { emptyList() }, exporter = { g, n ->
             // 交给Export的是过了关口的句柄:Content从它读
-            calls += String(g.read(0, 100)) to n; fail?.let { throw it }; com.wangzan101.vexia_zovex.cap.sandbox.SharedFile(n, g.size, "Download/Vexia Zovex/$n", "content://x")
+            calls += String(g.read(0, 100)) to n; fail?.let { throw it }; com.wangzan101.vexia_zovex.cap.sandbox.SharedFile(n, g.size, "Download/VexiaZovex/$n", "content://x")
         })
         val f = sb.hostPath("c1", "out/a.txt", forWrite = true)!!.apply { parentFile?.mkdirs(); writeText("a") }
-        assertEquals("Download/Vexia Zovex/a.txt", sb.share(f, "a.txt"))
+        assertEquals("Download/VexiaZovex/a.txt", sb.share(f, "a.txt"))
         assertEquals("a" to "a.txt", calls.single())
         // Workspace里的硬链接(可能链着 Vexia Zovex 的私有Files)不Export
         val private = File(tmp, "s2/private.db").apply { writeText("secret") }

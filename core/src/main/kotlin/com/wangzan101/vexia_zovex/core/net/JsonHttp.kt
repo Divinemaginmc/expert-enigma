@@ -20,7 +20,7 @@ import java.io.IOException
 internal object JsonHttp {
     private const val MAX_RESPONSE_CHARS = 1_000_000
     private val JSON_TYPE = "application/json".toMediaType()
-    private const val USER_AGENT = "Vexia Zovex (+https://github.com/wangzan101/Vexia Zovex)"
+    private const val USER_AGENT = "Vexia Zovex (+https://github.com/wangzan101/Mika)"
 
     /** 一次Calls没成的原因;由Calls方Use成自己的Error类型。 */
     data class Failure(val code: String, val message: String, val retryAfterSeconds: Long? = null)

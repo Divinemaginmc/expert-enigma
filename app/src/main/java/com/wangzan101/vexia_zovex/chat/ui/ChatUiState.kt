@@ -115,7 +115,7 @@ data class Exchange(
     val usedMemory: List<String> = emptyList(),
     /** 结果卡片Down的SkillsNotes(Learned / Recent不灵先停用了)。 */
     val skillNotes: List<SkillNote> = emptyList(),
-    /** 这一轮Export到「Download/Vexia Zovex」的Files,Show成Files卡片。 */
+    /** 这一轮Export到「Download/VexiaZovex」的Files,Show成Files卡片。 */
     val files: List<SharedFile> = emptyList(),
     /** 这一轮 Vexia Zovex Generate并留在Workspace里的Audio,Show成Audio卡片。 */
     val audios: List<com.wangzan101.vexia_zovex.core.agent.GeneratedAudio> = emptyList(),

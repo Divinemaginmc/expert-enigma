@@ -19,8 +19,8 @@ import com.wangzan101.vexia_zovex.core.testing.TOOLS
 /** Reading the screen以外的Large结果(Read web page、命令Output、Read file……)按同一条裁剪线裁:线前的只剩短字段。 */
 class HistoryPrunerBigReadsTest {
     private fun round(id: String, tool: String, content: String) = listOf(
-        Message(Role.Assistant, listOf(Part.ToolCall(id, tool, "{}")), Author.Vexia Zovex),
-        Message(Role.Tool, listOf(Part.ToolResult(id, content, false)), Author.Vexia Zovex),
+        Message(Role.Assistant, listOf(Part.ToolCall(id, tool, "{}")), Author.VexiaZovex),
+        Message(Role.Tool, listOf(Part.ToolResult(id, content, false)), Author.VexiaZovex),
     )
 
     private fun page(i: Int, chars: Int, filler: String) = buildJsonObject {
@@ -30,7 +30,7 @@ class HistoryPrunerBigReadsTest {
     private fun results(ms: List<Message>) = ms.flatMap { it.parts }.filterIsInstance<Part.ToolResult>()
 
     @Test fun fivePageReadsOf30kFitA64kBudget() {
-        val history = listOf(Message(Role.User, listOf(Part.Text("task")), Author.Vexia Zovex)) +
+        val history = listOf(Message(Role.User, listOf(Part.Text("task")), Author.VexiaZovex)) +
             (1..5).flatMap { round("c$it", "web_read_page", page(it, 30_000, "Web正文Content")) }
         assertTrue(TokenEstimate.of(history) > 64_000)
         val out = ContextCompressor(TOOLS).compress(history, contextTokens = 64_000).messages
@@ -48,7 +48,7 @@ class HistoryPrunerBigReadsTest {
 
     @Test fun sameRuleForEveryReadingToolAndReferenceIsKept() {
         val big = "x".repeat(10_000)
-        val history = listOf(Message(Role.User, listOf(Part.Text("task")), Author.Vexia Zovex)) +
+        val history = listOf(Message(Role.User, listOf(Part.Text("task")), Author.VexiaZovex)) +
             round("a", "knowledge_read", buildJsonObject { put("content", big) }.toString()) +
             round("b", "run_command", buildJsonObject { put("output", big); put("exitCode", 0) }.toString()) +
             round("c", "read_file", buildJsonObject { put("content", big); put("path", "/workspace/a.txt"); put("nextOffset", 10) }.toString()) +
@@ -65,7 +65,7 @@ class HistoryPrunerBigReadsTest {
         assertEquals(HistoryPruner.OMITTED_READ, rs["e"]!!.content)
         assertEquals(results(history).first { it.callId == "f" }.content, rs["f"]!!.content)
         // Small结果不动
-        val small = listOf(Message(Role.User, listOf(Part.Text("t")), Author.Vexia Zovex)) + (1..9).flatMap { round("s$it", "run_command", "{\"output\":\"ok\"}") }
+        val small = listOf(Message(Role.User, listOf(Part.Text("t")), Author.VexiaZovex)) + (1..9).flatMap { round("s$it", "run_command", "{\"output\":\"ok\"}") }
         assertEquals(small, HistoryPruner.prune(small, TOOLS, HistoryPruner.Cut(2)))
     }
 }

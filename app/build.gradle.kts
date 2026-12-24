@@ -200,7 +200,7 @@ androidComponents {
 // 发布包签名:assembleRelease 出包后接着用发布密钥签,并带上从旧证书(早期版本用的本机调试证书)换到发布密钥的
 // 证明 signing/vexia_zovex.lineage,装着旧版的手机能直接覆盖升级。密钥和密码只放在本机 ~/.gradle/gradle.properties
 // (vexia_zovexReleaseStoreFile / vexia_zovexReleaseStorePassword / vexia_zovexReleaseKeyAlias / vexia_zovexOldStoreFile),缺了就跳过,
-// 产物仍只是 *-unsigned.apk。签好的包:outputs/apk/release/Vexia Zovex-v<版本>.apk、Vexia Zovex-v<版本>-arm64.apk。说明见 docs/dev/release.md
+// 产物仍只是 *-unsigned.apk。签好的包:outputs/apk/release/VexiaZovex-v<版本>.apk、VexiaZovex-v<版本>-arm64.apk。说明见 docs/dev/release.md
 val releaseSigning: Map<String, String?> =
     listOf("vexia_zovexReleaseStoreFile", "vexia_zovexReleaseStorePassword", "vexia_zovexReleaseKeyAlias", "vexia_zovexOldStoreFile")
         .associateWith { providers.gradleProperty(it).orNull }
@@ -213,7 +213,7 @@ val signReleaseApks by tasks.registering {
     val apksigner = android.sdkDirectory.resolve("build-tools/${android.buildToolsVersion}/apksigner")
     doLast {
         val out = dir.get().asFile
-        mapOf("universal" to "Vexia Zovex-v$version.apk", "arm64-v8a" to "Vexia Zovex-v$version-arm64.apk").forEach { (abi, name) ->
+        mapOf("universal" to "VexiaZovex-v$version.apk", "arm64-v8a" to "VexiaZovex-v$version-arm64.apk").forEach { (abi, name) ->
             val signed = out.resolve(name)
             val process = ProcessBuilder(
                 apksigner.path, "sign",

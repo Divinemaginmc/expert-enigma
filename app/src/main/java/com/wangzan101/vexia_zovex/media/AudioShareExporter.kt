@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
 
 /**
- * Share前把Workspace里的AudioCopy到「Download/Vexia Zovex/share」:MediaStore 的 content URI 可以被Other party App Read,
+ * Share前把Workspace里的AudioCopy到「Download/VexiaZovex/share」:MediaStore 的 content URI 可以被Other party App Read,
  * 不需要 FileProvider or存储Permissions。Copy出来的是独立的一份,任务Until、Workspace被Clear后Other party仍能读。
  */
 class AudioShareExporter(private val context: Context) {
@@ -72,6 +72,6 @@ class AudioShareExporter(private val context: Context) {
     }
 
     private companion object {
-        const val DIRECTORY = "Download/Vexia Zovex/share"
+        const val DIRECTORY = "Download/VexiaZovex/share"
     }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Vexia Zovex" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="Theme.VexiaZovex" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/vexia_zovex_bg</item>
     </style>
     <color name="vexia_zovex_bg">#0E0E10</color>

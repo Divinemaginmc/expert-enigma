@@ -259,7 +259,7 @@ class DeskToolExecutorTest {
         val second = run(DeskTools.DISPATCH, "words" to "按这个做表", "title" to "做表", DeskTools.RESULT_OF to "t1")
         assertEquals("attached", second.str(DeskTools.RESULT_OF))
         val sent = port.dispatched.last().words
-        assertTrue(sent.startsWith(com.wangzan101.vexia_zovex.core.agent.QuoteMessage.From.Vexia Zovex.header))
+        assertTrue(sent.startsWith(com.wangzan101.vexia_zovex.core.agent.QuoteMessage.From.VexiaZovex.header))
         assertTrue(sent.endsWith("\n\n按这个做表"))
         assertEquals(full, com.wangzan101.vexia_zovex.core.agent.QuoteMessage.parse(sent).quote!!.text)
         assertEquals("按这个做表", ledger.get("t2")!!.words)

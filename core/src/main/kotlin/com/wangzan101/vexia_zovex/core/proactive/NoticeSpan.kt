@@ -29,7 +29,7 @@ class NoticeSpan(private val model: ChatModel, private val language: String, pri
     /** [start] 是这一周的周一、这个月的一号(纪元日)。结果的Look和当日归纳一样([DayResult])。 */
     suspend fun digest(kind: SpanKind, start: Long, input: List<SpanInput>, appLabel: (String) -> String): DayResult {
         require(input.isNotEmpty()) { "empty input" }
-        val messages = listOf(Message(Role.User, listOf(Part.Text(buildInput(kind, start, input, language, appLabel))), Author.Vexia Zovex))
+        val messages = listOf(Message(Role.User, listOf(Part.Text(buildInput(kind, start, input, language, appLabel))), Author.VexiaZovex))
         val reply = try {
             withTimeoutOrNull(timeoutMs) { model.complete(Prompts.role(prompt(kind)), messages, emptyList()) }
                 ?: return DayResult.Failed()

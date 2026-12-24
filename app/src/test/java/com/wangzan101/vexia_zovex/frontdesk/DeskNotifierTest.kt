@@ -136,9 +136,9 @@ class DeskNotifierTest {
     @Test fun reportRowCarriesTheTasksLatestFiles() = runBlocking {
         val store = ConversationStore(tmp.newFolder())
         store.append("p", Turn("Export账单和发票", "OK", "desk", deskTasks = listOf("c1", "c2")),
-            listOf(SharedFile("p.txt", 3, "Download/Vexia Zovex/p.txt", "content://p")))
-        store.append("c1", Turn("Export账单", "ExportOK了", "succeeded"), listOf(SharedFile("a.xlsx", 1, "Download/Vexia Zovex/a.xlsx", "content://x")))
-        store.append("c2", Turn("Export发票", "没网", "failed"), listOf(SharedFile("b.pdf", 2, "Download/Vexia Zovex/b.pdf", "content://y")))
+            listOf(SharedFile("p.txt", 3, "Download/VexiaZovex/p.txt", "content://p")))
+        store.append("c1", Turn("Export账单", "ExportOK了", "succeeded"), listOf(SharedFile("a.xlsx", 1, "Download/VexiaZovex/a.xlsx", "content://x")))
+        store.append("c2", Turn("Export发票", "没网", "failed"), listOf(SharedFile("b.pdf", 2, "Download/VexiaZovex/b.pdf", "content://y")))
         val notifier = DeskNotifier(store) { }
 
         notifier.record("p", DeskReport(DeskEvent.Succeeded("c1", "ExportOK了"), "Export账单"))
@@ -152,7 +152,7 @@ class DeskNotifierTest {
     // 任务Recent一轮NoneExportFiles时汇报行Don’t sendFiles:Earlier一轮Export的不算。
     @Test fun reportRowHasNoFilesWhenTheLatestTurnExportedNone() = runBlocking {
         val store = ConversationStore(tmp.newFolder())
-        store.append("c1", Turn("Export账单", "ExportOK了", "succeeded"), listOf(SharedFile("a.xlsx", 1, "Download/Vexia Zovex/a.xlsx", "content://x")))
+        store.append("c1", Turn("Export账单", "ExportOK了", "succeeded"), listOf(SharedFile("a.xlsx", 1, "Download/VexiaZovex/a.xlsx", "content://x")))
         store.append("c1", Turn("账单一共几笔?", "12 笔", "succeeded"))
         DeskNotifier(store) { }.record("p", DeskReport(DeskEvent.Succeeded("c1", "12 笔"), "数账单"))
         val (turn, files) = store.records("p").last()

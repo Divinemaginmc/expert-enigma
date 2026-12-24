@@ -548,7 +548,7 @@ class AgentLoop(
             acceptProgress(parsed, step)
             val text = parsed.text
             val cleanParts = cleanReplyParts(reply.parts, text)
-            history += Message(Role.Assistant, cleanParts, Author.Vexia Zovex).also { caller.noteReply(it, used, reply.usage) }
+            history += Message(Role.Assistant, cleanParts, Author.VexiaZovex).also { caller.noteReply(it, used, reply.usage) }
             val calls = ReplyCalls(reply.parts) { acceptProgress(it, step) }
             note = text.ifEmpty { calls.action?.name ?: note }
             val tool = calls.action?.name
@@ -866,7 +866,7 @@ class AgentLoop(
             if (exec.images.isNotEmpty()) {
                 // 读到的ImagesFiles不是屏幕画面,Don’t send screenshotId
                 history += Message(Role.User, listOf(Part.Text(NoticePolicy.imageNote(verb, offScreen))) +
-                    exec.images.mapIndexed { i, img -> tools.modelImage(img, if (offScreen) null else exec.imageIds.getOrNull(i)) }, Author.Vexia Zovex)
+                    exec.images.mapIndexed { i, img -> tools.modelImage(img, if (offScreen) null else exec.imageIds.getOrNull(i)) }, Author.VexiaZovex)
             }
             for (lookup in NoticePolicy.knowledgeAfter(verb, exec.place, !isError)) when (lookup) {
                 is KnowledgeLookup.App -> injectKnowledge(history, knowledge?.byPackage(lookup.pkg), lookup.pkg)

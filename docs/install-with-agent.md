@@ -69,19 +69,19 @@ adb shell getprop ro.product.cpu.abi
 
 ## Step 2: Download the latest APK
 
-Ask the GitHub API for the latest release, pick the all-architecture asset named like `Vexia Zovex-v0.1.N.apk`, and download its `browser_download_url`:
+Ask the GitHub API for the latest release, pick the all-architecture asset named like `VexiaZovex-v0.1.N.apk`, and download its `browser_download_url`:
 
 ```
 URL=$(curl -fsSL https://api.github.com/repos/wangzan101/Mika/releases/latest \
-  | grep -o '"browser_download_url": *"[^"]*/Vexia Zovex-v[0-9.]*\.apk"' \
+  | grep -o '"browser_download_url": *"[^"]*/VexiaZovex-v[0-9.]*\.apk"' \
   | sed 's/.*"\(https[^"]*\)"/\1/' | head -n 1)
 echo "$URL"
-curl -fL -o Vexia Zovex.apk "$URL"
+curl -fL -o VexiaZovex.apk "$URL"
 ```
 
-Success: `$URL` looks like `https://github.com/wangzan101/Mika/releases/download/v0.1.N/Vexia Zovex-v0.1.N.apk`, `curl` reports no error, and `Vexia Zovex.apk` is in the current folder.
+Success: `$URL` looks like `https://github.com/wangzan101/Mika/releases/download/v0.1.N/VexiaZovex-v0.1.N.apk`, `curl` reports no error, and `VexiaZovex.apk` is in the current folder.
 
-If jq is available, parsing the JSON with it is more robust; the idea is the same: take the entry in `assets` whose name matches `Vexia Zovex-v0.1.N.apk`.
+If jq is available, parsing the JSON with it is more robust; the idea is the same: take the entry in `assets` whose name matches `VexiaZovex-v0.1.N.apk`.
 
 If step 1.4 printed `arm64-v8a`, you can take the asset ending in `-arm64.apk` instead (replace `[0-9.]*\.apk` above with `[0-9.]*-arm64\.apk`): it carries native libraries for that one architecture only, so it is smaller and works the same.
 
@@ -90,7 +90,7 @@ If GitHub cannot be reached: ask the user to open [Releases](https://github.com/
 ## Step 3: Install
 
 ```
-adb install -r Vexia Zovex.apk
+adb install -r VexiaZovex.apk
 ```
 
 Success: the last line is `Success`.

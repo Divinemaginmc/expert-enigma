@@ -20,12 +20,12 @@ import java.security.MessageDigest
 
 class FileTooLarge(val bytes: Long) : Exception("file is larger than ${ShareRules.MAX_BYTES shr 20} MB")
 
-/** 把Workspace里的FilesSave to phone的「Download/Vexia Zovex」(MediaStore,不需要存储Permissions)。 */
+/** 把Workspace里的FilesSave to phone的「Download/VexiaZovex」(MediaStore,不需要存储Permissions)。 */
 class ShareExporter(private val context: Context) {
     /**
      * [file] 已过关口核实(不跟随链接Open一次,按句柄确认在它自己的Workspace里、是普通Files、只有一个硬链接);
      * 这里再看LargeSmall不超过 100 MB,然后从这同一个句柄Copy。检查之后被Use成链接or别的Files也读不到外面的东西。
-     * BackExport的Files,其Medium savedAs 是 "Download/Vexia Zovex/<实际Name>"(重名时系统加序号);不会把 Vexia Zovex 的私有路径交出去。
+     * BackExport的Files,其Medium savedAs 是 "Download/VexiaZovex/<实际Name>"(重名时系统加序号);不会把 Vexia Zovex 的私有路径交出去。
      */
     suspend fun export(file: GatedFile, requestedName: String): SharedFile = withContext(Dispatchers.IO) {
         if (!ShareRules.plainName(requestedName)) throw SandboxError("invalid_arguments", "name: must be a plain file name", recoverable = true)
@@ -34,7 +34,7 @@ class ShareExporter(private val context: Context) {
         copyOut(file.input(), name)
     }
 
-    /** User点「Save to phone」:把 Vexia Zovex 里的一个Files(Conversations里放着的)Copy进「Download/Vexia Zovex」。 */
+    /** User点「Save to phone」:把 Vexia Zovex 里的一个Files(Conversations里放着的)Copy进「Download/VexiaZovex」。 */
     suspend fun exportUri(uri: Uri, requestedName: String): SharedFile = withContext(Dispatchers.IO) {
         val name = ShareRules.fitName(requestedName.takeIf(ShareRules::plainName) ?: "file")
         val input = context.contentResolver.openInputStream(uri) ?: throw IllegalStateException("cannot open $uri")
@@ -45,7 +45,7 @@ class ShareExporter(private val context: Context) {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
-            put(MediaStore.Downloads.RELATIVE_PATH, "${android.os.Environment.DIRECTORY_DOWNLOADS}/Vexia Zovex/")
+            put(MediaStore.Downloads.RELATIVE_PATH, "${android.os.Environment.DIRECTORY_DOWNLOADS}/VexiaZovex/")
             mimeOf(name)?.let { put(MediaStore.Downloads.MIME_TYPE, it) }
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
@@ -74,18 +74,18 @@ class ShareExporter(private val context: Context) {
             throw e
         }
         val actual = displayName(uri) ?: name
-        return SharedFile(actual, size, "Download/Vexia Zovex/$actual", uri.toString(), digest.digest().joinToString("") { "%02x".format(it) })
+        return SharedFile(actual, size, "Download/VexiaZovex/$actual", uri.toString(), digest.digest().joinToString("") { "%02x".format(it) })
     }
 
     /**
-     * 删掉本 App 在「Download/Vexia Zovex」里留Down的、没写完的条目(写到一半进程被杀会留Down IS_PENDING 的空壳)。启动时Calls。
+     * 删掉本 App 在「Download/VexiaZovex」里留Down的、没写完的条目(写到一半进程被杀会留Down IS_PENDING 的空壳)。启动时Calls。
      */
     fun cleanPending() {
         val resolver = context.contentResolver
         val args = Bundle().apply {
             putString(ContentResolver.QUERY_ARG_SQL_SELECTION,
                 "${MediaStore.MediaColumns.IS_PENDING} = 1 AND ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? AND ${MediaStore.MediaColumns.OWNER_PACKAGE_NAME} = ?")
-            putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf("${android.os.Environment.DIRECTORY_DOWNLOADS}/Vexia Zovex/%", context.packageName))
+            putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf("${android.os.Environment.DIRECTORY_DOWNLOADS}/VexiaZovex/%", context.packageName))
             putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
         }
         val ids = resolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.MediaColumns._ID), args, null)?.use { c ->

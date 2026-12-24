@@ -11,8 +11,8 @@ import (
 
 // Headers Vexia Zovex trusts only from this process. Whatever a caller sends under these names is dropped.
 const (
-	headerSecret = "X-Vexia Zovex-Tailscale"
-	headerCaller = "X-Vexia Zovex-Caller"
+	headerSecret = "X-VexiaZovex-Tailscale"
+	headerCaller = "X-VexiaZovex-Caller"
 )
 
 // newProxy forwards every request unchanged to Vexia Zovex's loopback endpoint, adding the shared secret and

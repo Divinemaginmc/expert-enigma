@@ -22,9 +22,9 @@ import org.junit.Test
 class ClientHeadersTest {
     private lateinit var server: MockWebServer
     private val caps = Capabilities(toolCalls = true, vision = false, contextTokens = 64_000, reasoning = false)
-    private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Vexia Zovex))
+    private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.VexiaZovex))
     private val session = ModelSession.of("conversation-1")
-    private val headers = ClientHeaders.of("Vexia Zovex/9.9.9", "x-test-session", session)
+    private val headers = ClientHeaders.of("VexiaZovex/9.9.9", "x-test-session", session)
 
     @Before fun setUp() { server = MockWebServer().also { it.start() } }
     @After fun tearDown() { server.shutdown() }
@@ -35,7 +35,7 @@ class ClientHeadersTest {
         .setBody(events.joinToString("") { "data: $it\n\n" })
 
     private fun RecordedRequest.assertCarries() {
-        assertEquals("Vexia Zovex/9.9.9", getHeader("User-Agent"))
+        assertEquals("VexiaZovex/9.9.9", getHeader("User-Agent"))
         assertEquals(session.id, getHeader("x-test-session"))
     }
 
@@ -47,9 +47,9 @@ class ClientHeadersTest {
     }
 
     @Test fun noSessionHeaderUnlessDeclared() {
-        assertEquals(mapOf("User-Agent" to "Vexia Zovex/1"), ClientHeaders.of("Vexia Zovex/1", null, session))
-        assertEquals(mapOf("User-Agent" to "Vexia Zovex/1"), ClientHeaders.of("Vexia Zovex/1", " ", session))
-        assertEquals(session.id, ClientHeaders.of("Vexia Zovex/1", "x-s", session)["x-s"])
+        assertEquals(mapOf("User-Agent" to "VexiaZovex/1"), ClientHeaders.of("VexiaZovex/1", null, session))
+        assertEquals(mapOf("User-Agent" to "VexiaZovex/1"), ClientHeaders.of("VexiaZovex/1", " ", session))
+        assertEquals(session.id, ClientHeaders.of("VexiaZovex/1", "x-s", session)["x-s"])
     }
 
     @Test fun chatCompletionsCarriesHeaders() = runTest {

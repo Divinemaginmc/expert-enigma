@@ -74,8 +74,8 @@ interface SandboxPort {
 
     /**
      * 把Files交给User:Default放进这段Conversations(Files卡片,在 Vexia Zovex 里Open),BackFiles名;
-     * [download] 为真(User要Save to phone)时存到「Download/Vexia Zovex」,Back "Download/Vexia Zovex/<Name>"。
-     * NoneConversations可放(比如Terminal里)时也存到「Download/Vexia Zovex」。
+     * [download] 为真(User要Save to phone)时存到「Download/VexiaZovex」,Back "Download/VexiaZovex/<Name>"。
+     * NoneConversations可放(比如Terminal里)时也存到「Download/VexiaZovex」。
      */
     suspend fun share(file: File, name: String, download: Boolean = false): String
 

@@ -31,9 +31,9 @@ class VoiceCallFeedTest {
         feed.onUser("天气", isFinal = true)
         feed.onAssistantDraft("OK,")
         feed.onAssistantDraft("OK,我看")
-        assertEquals(Triple(Speaker.Vexia Zovex, "OK,我看", true), feed.said().last())
+        assertEquals(Triple(Speaker.VexiaZovex, "OK,我看", true), feed.said().last())
         feed.onAssistant("OK,我看")
-        assertEquals(Triple(Speaker.Vexia Zovex, "OK,我看", false), feed.said().last())
+        assertEquals(Triple(Speaker.VexiaZovex, "OK,我看", false), feed.said().last())
         feed.onAssistantDraft("Tomorrow多Cloud")
         assertEquals("被打断后的New一段另起一条", 3, feed.items.value.size)
     }

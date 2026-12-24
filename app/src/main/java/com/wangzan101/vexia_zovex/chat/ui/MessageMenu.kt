@@ -272,7 +272,7 @@ internal fun copyMessage(context: Context, text: String) {
 /** Quoted怎么念给Reading the screen:「Quoted Vexia Zovex:……」「QuotedYou的话:……」。 */
 @Composable
 private fun quoteDescription(q: QuoteMessage.Quote): String =
-    stringResource(if (q.from == QuoteMessage.From.Vexia Zovex) R.string.chat_quoting_vexia_zovex else R.string.chat_quoting_you, q.text)
+    stringResource(if (q.from == QuoteMessage.From.VexiaZovex) R.string.chat_quoting_vexia_zovex else R.string.chat_quoting_you, q.text)
 
 /** Input框Up方待发的Quoted列表:每条一道竖线、引文摘要(最多两行)、单行批注Input框、Right侧 × 删掉。 */
 @Composable
