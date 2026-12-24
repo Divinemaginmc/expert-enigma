@@ -92,13 +92,13 @@ class TaskPlaybackActionsTest {
             com.wangzan101.vexia_zovex.core.learn.replay.Anchors(null, emptyList()),
             com.wangzan101.vexia_zovex.core.learn.replay.Anchors(null, emptyList()), true, callId = call)
         val r = report(listOf(
-            action(14, "other", " ""{"x":746,"y":97}" ""),
-            action(14, "open", " ""{"ref":"@e423","snapshotId":"p11"}" ""),
-            action(15, "open", " ""{"x":746,"y":97}" ""),
+            action(14, "other", """{"x":746,"y":97}"""),
+            action(14, "open", """{"ref":"@e423","snapshotId":"p11"}"""),
+            action(15, "open", """{"x":746,"y":97}"""),
             RunEvent.TaskPlayback(2, 14, "phone_tap", "open", 33, 34, PlaybackMark("tap", 746, 97)),
-            action(16, "point", " ""{"x":250,"y":750}" ""),
+            action(16, "point", """{"x":250,"y":750}"""),
             RunEvent.TaskPlayback(3, 16, "phone_tap", "point", 35, 36, PlaybackMark("tap", 250, 750)),
-            action(17, "visual", " ""{"ref":"@v12","snapshotId":"p12"}" ""),
+            action(17, "visual", """{"ref":"@v12","snapshotId":"p12"}"""),
             RunEvent.TaskPlayback(4, 17, "phone_tap", "visual", 37, 38, PlaybackMark("tap", 300, 400)),
         ), (33..38).associateWith { "frame $it" })
         assertTrue(r.playback[0].elementClick)
@@ -121,7 +121,7 @@ class TaskPlaybackActionsTest {
 
     @Test fun errorsMatchExactStepToolAndCallRatherThanAdjacentBatchAction() {
         fun result(step: Int, id: String, code: String) = RunEvent.ToolResult(step.toLong(), step, "phone_type_text",
-            " ""{"ok":false,"error":"$code"}" "", false, null, callId = id)
+            """{"ok":false,"error":"$code"}""", false, null, callId = id)
         val events = listOf(
             result(1, "same", "ref_expired"),
             result(2, "neighbor", "operation_failed"),
@@ -137,10 +137,10 @@ class TaskPlaybackActionsTest {
     }
 
     @Test fun errorsUseKnownTranslationThenMessageThenCodeAndTolerateTruncation() {
-        assertEquals("Error：Text didn’t go in", RunTimelineViewModel.failureLabel(" ""{"ok":false,"error":"action_not_applied","message":"truncated" ""))
-        assertEquals("Error：Connection已经断开", RunTimelineViewModel.failureLabel(" ""{"ok":false,"error":"custom_failure","message":"Connection已经断开"}" ""))
-        assertEquals("Error：custom_failure", RunTimelineViewModel.failureLabel(" ""{"ok":false,"error":"custom_failure"}" ""))
-        assertNull(RunTimelineViewModel.failureLabel(" ""{"ok":true,"nested":{"ok":false,"error":"custom_failure"}}" ""))
+        assertEquals("Error：Text didn’t go in", RunTimelineViewModel.failureLabel("""{"ok":false,"error":"action_not_applied","message":"truncated"""))
+        assertEquals("Error：Connection已经断开", RunTimelineViewModel.failureLabel("""{"ok":false,"error":"custom_failure","message":"Connection已经断开"}"""))
+        assertEquals("Error：custom_failure", RunTimelineViewModel.failureLabel("""{"ok":false,"error":"custom_failure"}"""))
+        assertNull(RunTimelineViewModel.failureLabel("""{"ok":true,"nested":{"ok":false,"error":"custom_failure"}}"""))
         assertNull(RunTimelineViewModel.failureLabel("broken record"))
     }
 }

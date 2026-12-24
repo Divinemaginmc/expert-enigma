@@ -39,7 +39,7 @@ class AppAccessScreenTest {
         return AppAccessStore(file)
     }
 
-    /** 只有Speak明", "Search和列表:Refresh", "Recommended禁用", "AllAllow都None了。 */
+    /** 只有Speak明、Search和列表:Refresh、Recommended禁用、AllAllow都None了。 */
     @Test fun pageHasOnlySearchAndList() {
         compose.setContent { VexiaZovexTheme { AppAccessScreen(onBack = {}, store = tempStore()) } }
         compose.onNodeWithText("App access").assertIsDisplayed()

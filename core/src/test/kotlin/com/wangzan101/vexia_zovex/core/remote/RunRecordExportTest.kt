@@ -39,7 +39,7 @@ class RunRecordExportTest {
         assertEquals("media", events.last().jsonObject["type"]!!.jsonPrimitive.content)
         assertEquals("1", events.last().jsonObject["mediaId"]!!.jsonPrimitive.content)
         val result = events[1].jsonObject["resultJson"]!!.jsonPrimitive.content
-        assertTrue(result, result.contains("\"password\":\"***\" "))
+        assertTrue(result, result.contains("\"password\":\"***\""))
         val lines = payload.jsonl.trimEnd().lines()
         assertEquals(1 + events.size, lines.size)
         assertFalse(Json.parseToJsonElement(lines[0]).jsonObject.containsKey("events"))
@@ -47,8 +47,8 @@ class RunRecordExportTest {
     }
 
     @Test fun malformedAndNestedJsonTextAreRedactedWithoutDroppingStructure() {
-        val nested = " ""[{"password":"hunter2"},{"deep":{"token":"$key"}}]" ""
-        val malformed = " ""{"password":"hunter2","unterminated":" ""
+        val nested = """[{"password":"hunter2"},{"deep":{"token":"$key"}}]"""
+        val malformed = """{"password":"hunter2","unterminated":"""
         val value = buildJsonObject {
             put("argsJson", nested)
             put("resultJson", malformed)
@@ -57,7 +57,7 @@ class RunRecordExportTest {
         val text = RunRecordExport.redact(value).toString()
         assertFalse(text, text.contains("hunter2"))
         assertFalse(text, text.contains(key))
-        assertTrue(text.contains("\\\"deep\\\" "))
+        assertTrue(text.contains("\\\"deep\\\""))
     }
 
     @Test fun inProgressExportIsPartialAndAFinishedRunIsNot() {
@@ -101,7 +101,7 @@ class RunRecordExportTest {
         )
         val events = listOf(
             RunEvent.TaskStarted(10, "OpenSettings $key", "main", "mcp"),
-            RunEvent.ToolResult(20, 1, "phone_type_text", " ""{"password":"hunter2","note":"$key"}" "", null, 7),
+            RunEvent.ToolResult(20, 1, "phone_type_text", """{"password":"hunter2","note":"$key"}""", null, 7),
             RunEvent.Media(21, 1, 1, "Settings"),
         ) + if (ended) listOf(RunEvent.TaskEnded(30, "succeeded", "OK了")) else emptyList()
         return RunExportRecord("t1", conversation, runId, summary, events)

@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 「让 AI 用 Vexia Zovex」主页顶Up那张卡Speak什么", "「填Configuring」用哪个Address:Remote优先,Remote没开才看身边的路。 */
+/** 「让 AI 用 Vexia Zovex」主页顶Up那张卡Speak什么、「填Configuring」用哪个Address:Remote优先,Remote没开才看身边的路。 */
 class ConnectAiUiTest {
     private val off = ConnectAiUi(McpServerState.Off, usb = false, wifi = false, port = 8765)
     private val ready = off.copy(tailscaleOn = true, tailscale = TailscaleNode.State.Ready("https://m.ts.net", "me"), publicBase = "https://m.ts.net")

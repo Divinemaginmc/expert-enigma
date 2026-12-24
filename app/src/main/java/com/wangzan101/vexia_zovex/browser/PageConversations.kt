@@ -25,7 +25,7 @@ object PageConversations {
             ?: fromPages.firstOrNull { host != null && it.page!!.host == host && now - it.updatedAt in 0..SAME_SITE_MS }
     }
 
-    /** 这一页记成Conversations的来处:URL", "主机名", "Title;不是WebAddress为 null。 */
+    /** 这一页记成Conversations的来处:URL、主机名、Title;不是WebAddress为 null。 */
     fun origin(url: String, title: String): PageOrigin? {
         val host = WebUrlPolicy.host(url)?.takeIf { url.startsWith("http", ignoreCase = true) } ?: return null
         return PageOrigin(url, host, title.trim())

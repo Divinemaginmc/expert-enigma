@@ -34,8 +34,8 @@ import com.wangzan101.vexia_zovex.task.TaskEnvironment
 import com.wangzan101.vexia_zovex.ui.MainActivity
 
 /**
- * 真机:ScriptModel跑一个 3 步任务(OpenSettings", "Look at screen", "交结果),在结果卡片Up点「See how it went」,
- * Time线Up应有 3 行,点有画面的那行能看到当时的缩略图。需要Built-in helper在运行", "Vexia Zovex Accessibility serviceOn。
+ * 真机:ScriptModel跑一个 3 步任务(OpenSettings、Look at screen、交结果),在结果卡片Up点「See how it went」,
+ * Time线Up应有 3 行,点有画面的那行能看到当时的缩略图。需要Built-in helper在运行、Vexia Zovex Accessibility serviceOn。
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -71,11 +71,11 @@ class RunTimelineDeviceTest {
     fun opensFromTaskCard() {
         compose.runOnUiThread { assertTrue(vm.send("Settings首页有什么", Prerequisites.Check(emptyList()))) }
         model.awaitCall()
-        model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "", say = "先Open系统Settings")
+        model.feed("phone_launch_app", """{"package":"$SETTINGS"}""", say = "先Open系统Settings")
         model.awaitCall()
         model.feed("phone_observe", say = "Take a lookSettings首页")
         model.awaitCall()
-        model.answer("Script演示:Settings首页有网络", "电池等。")
+        model.answer("Script演示:Settings首页有网络、电池等。")
         assertNotNull(pollUntil(15_000) { DeviceTaskState.state.value as? TaskState.Succeeded })
         assertNotNull(pollUntil(15_000) { DeviceTaskState.busy.value.takeIf { !it } })
 

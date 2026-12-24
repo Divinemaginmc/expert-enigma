@@ -28,14 +28,14 @@ class NoticeAllowStoreTest {
         val f = tempFile()
         f.parentFile.mkdirs()
         assertEquals(true, NoticeAllowStore(f).readable)
-        for (bad in listOf("{not json", " ", " ""{"version":2,"allowed":["a"]}" "")) {
+        for (bad in listOf("{not json", "", """{"version":2,"allowed":["a"]}""")) {
             f.writeText(bad)
             val store = NoticeAllowStore(f)
             assertEquals(bad, emptySet<String>(), store.current())
             assertEquals(bad, false, store.readable)
         }
         // 真的是空的:读得出来
-        f.writeText(" ""{"version":1,"allowed":[]}" "")
+        f.writeText("""{"version":1,"allowed":[]}""")
         assertEquals(true, NoticeAllowStore(f).readable)
         // UserChange了名单:照常写,之后读得出来
         f.writeText("{not json")
@@ -141,7 +141,7 @@ class NoticeAllowStoreTest {
         AllowEdits.set(store, revokes, "com.chat", true)
         breakWrites(f)
         assertFalse(AllowEdits.set(store, revokes, "com.chat", false))
-        // 还写不Down去:加不回来,仍然不读", "仍然记着
+        // 还写不Down去:加不回来,仍然不读、仍然记着
         assertFalse(AllowEdits.set(store, revokes, "com.chat", true))
         assertEquals(emptySet<String>(), store.current())
         assertEquals(setOf("com.chat"), revokes.allowRevoked)

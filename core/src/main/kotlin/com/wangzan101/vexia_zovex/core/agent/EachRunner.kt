@@ -8,7 +8,7 @@ import kotlinx.serialization.json.JsonObject
  * 是 suspend + 走 ActionExecutor，这里用纯回调把语义钉清楚。
  *
  * Q3 Conclusion：就地循环（不Open条目，就地ChangeStatus/Remove）与「Open→做→Back」对执行器**None区别**——
- * 执行器只关心「这条做没做成」；就地Remove时列表Move up", "但 contentKey 不变，游标照常去重。
+ * 执行器只关心「这条做没做成」；就地Remove时列表Move up、但 contentKey 不变，游标照常去重。
  *
  * Q4 Conclusion：Error语义 = 做不成就停（Stop，安全Default，留Down可Retry）还是SkippedResume（Skip，投递类常用，
  * Error也记 done 免得Down一轮又撞Up同一条）。

@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * 判定要用的", "App 别处的东西,都由 VexiaZovexApp 经 lambda 给:判定关着时一样都不碰(ProvidersConfiguring", "用量账本)。
+ * 判定要用的、App 别处的东西,都由 VexiaZovexApp 经 lambda 给:判定关着时一样都不碰(ProvidersConfiguring、用量账本)。
  * [target] 是Now会用的Providers和Model(不建Model,给界面和门口的检查);[model] 建Model,连同建它用的那个目标
  * (同一次读Configuring,发请求前对着它查Approve);[busy] 是「有任务在跑」。
  */
@@ -52,18 +52,18 @@ enum class TriageStatus {
     Locked,
     /** 有任务在跑,等它Until。 */
     Busy,
-    /** 判定那份 Token Today用完了(or请求时被拒", "按 Token 算):TomorrowResume。 */
+    /** 判定那份 Token Today用完了(or请求时被拒、按 Token 算):TomorrowResume。 */
     TokensUsedUp,
     /** 判定那份请求次数Today用完了:TomorrowResume。 */
     CallsUsedUp,
-    /** 有待判定的在等这个 App 凑一批,or判过的Notifications有了NewContent", "在等冷却到点。 */
+    /** 有待判定的在等这个 App 凑一批,or判过的Notifications有了NewContent、在等冷却到点。 */
     Waiting,
     Sending,
     Idle,
 }
 
 /**
- * 给界面的:Now的Status", "各条的结果(按Notifications键;SendTime对Up的是这次的结果,比Records旧的是冷却前那次的结果)", "几个数。
+ * 给界面的:Now的Status、各条的结果(按Notifications键;SendTime对Up的是这次的结果,比Records旧的是冷却前那次的结果)、几个数。
  */
 data class TriageState(
     val status: TriageStatus = TriageStatus.Off,
@@ -74,8 +74,8 @@ data class TriageState(
 /**
  * 判定的调度:在 [ProactiveRuntime] 那条串行协程Up跑,只在看守期间([watch])活着。
  *
- * 省电:不轮询。收件箱变了", "锁屏Status变了", "[TriageHooks.busy] 变了", "外部Change了开关or预算([poke])时才看一遍([evaluate]);
- * 计时(凑批", "判过or判Error的Notifications冷却到点)只在解锁时才有,一看到锁着就Cancel,锁着时到点的解锁后再看;锁着时正在发的请求也Cancel,那一批照旧待判定(不算Error),解锁后再发。
+ * 省电:不轮询。收件箱变了、锁屏Status变了、[TriageHooks.busy] 变了、外部Change了开关or预算([poke])时才看一遍([evaluate]);
+ * 计时(凑批、判过or判Error的Notifications冷却到点)只在解锁时才有,一看到锁着就Cancel,锁着时到点的解锁后再看;锁着时正在发的请求也Cancel,那一批照旧待判定(不算Error),解锁后再发。
  * 一次只发一批,一批只有一个 App。不AutomaticRetry:Error的那批记成Error,按连续Error的次数停一段,停着期间的Update不发,
  * 停完有NewContent才再判;NoneNewContent就等User点「Try again」([retryFailed])才再发一次。
  * 预算用完(请求时被拒,or账本那边已到Up限)就当天安静Stop。
@@ -103,14 +103,14 @@ internal class TriageRunner(
     private var inFlight: Job? = null
 
     /**
-     * 连不UpModel(网络不通", "代理不通),or连Up了却等到超时也没回应时,整个停一阵,不是只停这一批的那几条Notifications:这和Notifications的ContentNone关,
-     * 只按会话各自冷却的话,每来一个New会话都会再连一次(New会话不在冷却里),来得多的时候就是不停地重连", "白耗请求次数。
-     * 连续连不Up几次停得越久([TriagePlanner.failureHoldMs])。判成一批", "User点了Retry", "Use了ProvidersorModel", "重NewFrom看守,都清掉。
+     * 连不UpModel(网络不通、代理不通),or连Up了却等到超时也没回应时,整个停一阵,不是只停这一批的那几条Notifications:这和Notifications的ContentNone关,
+     * 只按会话各自冷却的话,每来一个New会话都会再连一次(New会话不在冷却里),来得多的时候就是不停地重连、白耗请求次数。
+     * 连续连不Up几次停得越久([TriagePlanner.failureHoldMs])。判成一批、User点了Retry、Use了ProvidersorModel、重NewFrom看守,都清掉。
      * 没连Up的那一批照旧待判定,不算Error;超时的那一批算Error(可能是这一批本身的问题,不AutomaticResend,User可以手动再试)。
      */
     private var unreachable = 0
     private var unreachableUntilMs = 0L
-    /** Stop时用的是哪一家的哪个Model:Use了就不再停。By provider id 和Model name认(和Approve一样),不看Show名", "不比对象。 */
+    /** Stop时用的是哪一家的哪个Model:Use了就不再停。By provider id 和Model name认(和Approve一样),不看Show名、不比对象。 */
     private var unreachableTarget: TriageConsent? = null
 
     private fun reachableAgain() {
@@ -124,7 +124,7 @@ internal class TriageRunner(
     internal val requestActive: Boolean get() = inFlight?.isActive == true
 
     /**
-     * 看守期间一直跑;被Cancel(锁屏不Cancel它,关掉功能", "Turn off Vexia Zovex 才Cancel)时计时和请求随之Cancel,正在发的那批照旧待判定。
+     * 看守期间一直跑;被Cancel(锁屏不Cancel它,关掉功能、Turn off Vexia Zovex 才Cancel)时计时和请求随之Cancel,正在发的那批照旧待判定。
      * [readLocked] 每次从系统读一次锁屏Status(发请求前也读一次,不只看 [locked] 的旧Value)。
      */
     suspend fun watch(locked: StateFlow<Boolean>, readLocked: () -> Boolean) {
@@ -139,7 +139,7 @@ internal class TriageRunner(
                 inFlight = null
                 slot.release(this@TriageRunner)
                 planner.abort()
-                // 重NewFrom看守(开关关了又开", "回到前台):Up一次因为连不Up而停着的不接着停
+                // 重NewFrom看守(开关关了又开、回到前台):Up一次因为连不Up而停着的不接着停
                 reachableAgain()
                 host = this
                 slot.listen(this@TriageRunner) { evaluate() }
@@ -164,7 +164,7 @@ internal class TriageRunner(
         }
     }
 
-    /** 开关", "Approve", "预算之类变了:重New看一遍。要在串行协程Up调。 */
+    /** 开关、Approve、预算之类变了:重New看一遍。要在串行协程Up调。 */
     fun poke() {
         if (host != null) evaluate() else publish(if (on()) TriageStatus.Paused else TriageStatus.Off)
     }
@@ -204,7 +204,7 @@ internal class TriageRunner(
     }
 
     /**
-     * 看一遍Now该做什么。用到的外部东西(ModelConfiguring", "用量账本)抛了异常也不能带垮看守(它和锁屏的看守在同一个作业里):
+     * 看一遍Now该做什么。用到的外部东西(ModelConfiguring、用量账本)抛了异常也不能带垮看守(它和锁屏的看守在同一个作业里):
      * Remember类别,当作这次什么都不做。
      */
     private fun evaluate() {
@@ -214,10 +214,10 @@ internal class TriageRunner(
             throw e
         } catch (e: Exception) {
             log("triage evaluate failed: ${e.javaClass.simpleName}")
-            // 已开了一批", "请求却没Send去:算这批Error,免得一直卡在「正在发」
+            // 已开了一批、请求却没Send去:算这批Error,免得一直卡在「正在发」
             if (inFlight == null && planner.inFlightNow) planner.fail(clock())
             // 已经在发的请求不动:读一DownConfiguringError不Speak明它该停(停了它已经算过钱,回头还得再发一遍)。只是这一回不发New的。
-            // 但只在确实没锁屏时才留着:锁屏Status读不出来", "or锁着,照旧停——锁屏不发是硬规矩
+            // 但只在确实没锁屏时才留着:锁屏Status读不出来、or锁着,照旧停——锁屏不发是硬规矩
             val unlocked = try { !readLocked() } catch (e: CancellationException) { throw e } catch (e: Exception) { false }
             if (inFlight != null && unlocked) publish(TriageStatus.Sending) else stopAndPublish(TriageStatus.Idle)
         }
@@ -236,7 +236,7 @@ internal class TriageRunner(
             TriageGate.NeedsConsent -> return stopAndPublish(TriageStatus.NeedsConsent)
             else -> {}
         }
-        // 连不UpModel", "正停着:到点再看(钟被往回拨了", "剩Down的比最长的一级还长的不算;Use了ProvidersorModel的不再停)
+        // 连不UpModel、正停着:到点再看(钟被往回拨了、剩Down的比最长的一级还长的不算;Use了ProvidersorModel的不再停)
         if (unreachable > 0 && unreachableTarget?.isFor(hooks.target()) != true) reachableAgain()
         val offlineFor = unreachableUntilMs - now
         if (unreachable > 0 && offlineFor > 0 && offlineFor <= TriagePlanner.BACKOFF_MS.last()) {
@@ -296,7 +296,7 @@ internal class TriageRunner(
         publish(TriageStatus.Sending)
         // 先Remember作业再From跑:请求体里要拿它和 inFlight 比
         val job = scope.launch(start = CoroutineStart.LAZY) {
-            // 这里抛出去会带垮整个看守(锁屏", "归纳都在里面):读Reply时出了意外也只算这批Error
+            // 这里抛出去会带垮整个看守(锁屏、归纳都在里面):读Reply时出了意外也只算这批Error
             val result = try {
                 NoticeTriage(model, lang).triage(items)
             } catch (e: CancellationException) {
@@ -325,7 +325,7 @@ internal class TriageRunner(
                     is TriageResult.Failed -> {
                         // 没连Up:和这一批的ContentNone关,这一批照旧待判定。别的Error记在这一批Up
                         if (result.unreachable) planner.abort() else planner.fail(now)
-                        // 没连Up", "or等到超时也没回应:整个停一阵再试(见 unreachable)
+                        // 没连Up、or等到超时也没回应:整个停一阵再试(见 unreachable)
                         if (result.unreachable || result.unanswered) {
                             unreachable++
                             unreachableUntilMs = now + TriagePlanner.failureHoldMs(unreachable)
@@ -336,7 +336,7 @@ internal class TriageRunner(
                 }
                 // Error的写明是哪一种(没连Up / Reply读不懂),只有这几个字,NoneContent
                 val why = (result as? TriageResult.Failed)
-                    ?.let { if (it.unreachable) " unreachable" else if (it.unanswered) " unanswered" else if (it.unreadable) " unreadable" else " " }.orEmpty()
+                    ?.let { if (it.unreachable) " unreachable" else if (it.unanswered) " unanswered" else if (it.unreadable) " unreadable" else "" }.orEmpty()
                 log("triage batch: ${result.javaClass.simpleName}$why, ${items.size} items")
             } catch (e: CancellationException) {
                 throw e
@@ -360,7 +360,7 @@ internal class TriageRunner(
         ProactiveBudget.triageExhausted(hooks.tokensToday(), hooks.callsToday(), budgetLimit())
 
     /**
-     * Stop是因为哪一项:先看判定那份;那份还有", "却是请求时被拒(当天记着,别的Roles把整份用完了)的,看整份里哪项用完;
+     * Stop是因为哪一项:先看判定那份;那份还有、却是请求时被拒(当天记着,别的Roles把整份用完了)的,看整份里哪项用完;
      * 都看不出(账本还没跟Up)按 Token 算。
      */
     private fun budgetStatus(): TriageStatus {
@@ -370,7 +370,7 @@ internal class TriageRunner(
         return if (limit == ProactiveBudget.Limit.Calls) TriageStatus.CallsUsedUp else TriageStatus.TokensUsedUp
     }
 
-    /** Cancel正在发的请求(锁屏", "关掉", "Use了Providers):那一批照旧待判定。 */
+    /** Cancel正在发的请求(锁屏、关掉、Use了Providers):那一批照旧待判定。 */
     private fun stopRequest() {
         val job = inFlight ?: return
         inFlight = null

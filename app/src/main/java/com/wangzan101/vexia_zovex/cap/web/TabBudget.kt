@@ -7,7 +7,7 @@ package com.wangzan101.vexia_zovex.cap.web
 class TabBudget(val max: Int = DEFAULT_MAX) {
     interface Member {
         fun tabCount(): Int
-        /** 最久没用", "可以关掉的标签(编号, Last used的时刻);锁住的(接管Medium)和 [except] 不算。None为 null。 */
+        /** 最久没用、可以关掉的标签(编号, Last used的时刻);锁住的(接管Medium)和 [except] 不算。None为 null。 */
         fun oldestSpare(except: String?): Pair<String, Long>?
         /** 因为全局Up限关掉它(发「limit」事件)。 */
         fun evictForBudget(tabId: String)
@@ -30,7 +30,7 @@ class TabBudget(val max: Int = DEFAULT_MAX) {
 
     fun full(): Boolean = total() >= max
 
-    /** 关掉所有任务里最久没用", "可以关的那个标签;None可关的Back false。 */
+    /** 关掉所有任务里最久没用、可以关的那个标签;None可关的Back false。 */
     fun evictOldest(except: String?): Boolean {
         val victim = snapshot().mapNotNull { m -> m.oldestSpare(except)?.let { m to it } }.minByOrNull { it.second.second } ?: return false
         victim.first.evictForBudget(victim.second.first)

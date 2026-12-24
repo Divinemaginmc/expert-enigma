@@ -55,8 +55,8 @@ internal fun mcpPromptDescriptor(o: JsonObject): McpPromptDescriptor = McpPrompt
 )
 
 /**
- * 结果里的二进制(Images", "Audio", "资源 blob)统一收集成Attachments,Text里只留带编号的占位;
- * 落盘", "给ModelView image由 mcpExecution 统一处理,不把 base64 塞进Context。
+ * 结果里的二进制(Images、Audio、资源 blob)统一收集成Attachments,Text里只留带编号的占位;
+ * 落盘、给ModelView image由 mcpExecution 统一处理,不把 base64 塞进Context。
  */
 internal class McpAttachments {
     val list = mutableListOf<McpAttachment>()
@@ -79,7 +79,7 @@ internal class McpAttachments {
     }
 }
 
-/** MIME 的类型部分(去掉 `; charset=…` 这类参数", "去空白", "转Small写),和落盘时的Extensions名解析同一个口径。 */
+/** MIME 的类型部分(去掉 `; charset=…` 这类参数、去空白、转Small写),和落盘时的Extensions名解析同一个口径。 */
 internal fun mcpMediaType(mime: String): String = mime.substringBefore(';').trim().lowercase()
 
 internal fun mcpAttachmentKind(mime: String?): String {
@@ -124,7 +124,7 @@ internal fun mcpPromptResult(result: JsonObject): McpResult {
         .joinToString("\n"), attachments = attachments.list)
 }
 
-/** tools/call 的 content[]", "structuredContent 和成本;三种传输共用。 */
+/** tools/call 的 content[]、structuredContent 和成本;三种传输共用。 */
 internal fun mcpToolResult(result: JsonObject): McpResult {
     val isError = (result["isError"] as? JsonPrimitive)?.booleanOrNull == true
     val content = result["content"] as? kotlinx.serialization.json.JsonArray
@@ -149,7 +149,7 @@ internal fun mcpToolResult(result: JsonObject): McpResult {
         }
     }?.joinToString("\n").orEmpty()
     val structured = result["structuredContent"]
-    // 只有占位Speak明(Images", "Audio", "资源链接)时,structuredContent 也一并给Model
+    // 只有占位Speak明(Images、Audio、资源链接)时,structuredContent 也一并给Model
     val full = when {
         text.isEmpty() -> structured?.toString().orEmpty()
         hasText || structured == null -> text

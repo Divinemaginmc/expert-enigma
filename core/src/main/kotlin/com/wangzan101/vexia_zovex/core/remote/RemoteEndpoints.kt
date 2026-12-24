@@ -19,7 +19,7 @@ interface ProtocolEndpoint {
 }
 
 /**
- * HTTP 与 MCP 每次请求都从同一个已认证归属构造任务Server,避免某条协议路径绕过任务", "FilesorExportPermissions。
+ * HTTP 与 MCP 每次请求都从同一个已认证归属构造任务Server,避免某条协议路径绕过任务、FilesorExportPermissions。
  * Read only Web 控制台([RemoteCompanion])与任务 API 并列,同样走这里的认证入口。
  */
 class RemoteEndpoints(
@@ -31,7 +31,7 @@ class RemoteEndpoints(
     private val records: RunExportSource? = null,
     private val calls: com.wangzan101.vexia_zovex.core.calls.PhoneCallPort? = null,
     private val companion: RemoteCompanion? = null,
-    /** Remote任务Records:Computer开的每个任务记一条(经哪条路", "从哪来", "要做什么)。 */
+    /** Remote任务Records:Computer开的每个任务记一条(经哪条路、从哪来、要做什么)。 */
     private val log: RemoteTaskLog? = null,
     /** Mini apps（设计稿 §13）：每次请求现取，总开关关着时给 null，vexia_zovex_miniapp_* Tools就都不出现。 */
     private val miniapps: () -> com.wangzan101.vexia_zovex.core.miniapp.MiniAppPort? = { null },
@@ -85,7 +85,7 @@ class RemoteEndpoints(
             known
         }
         // 凭令牌来的(Web版 AI 的Grant另有Records)记进「Connected AIs」:自己的令牌按令牌记;
-        // 共用令牌", "USB 的按Name记,Name还不知道的(Phone重启后Other party没再握手)这次不记
+        // 共用令牌、USB 的按Name记,Name还不知道的(Phone重启后Other party没再握手)这次不记
         if (req.accessClient == null && req.accessOwner != null)
             // 自己的令牌本身就认得是哪个 AI:只用这次请求自己报的Name,不拿同一Source猜的Name覆盖它Remember的
             tokenClients?.seen(if (req.accessGrant != null) name else known, RemoteTaskLog.origin(req).first, req.accessGrant,

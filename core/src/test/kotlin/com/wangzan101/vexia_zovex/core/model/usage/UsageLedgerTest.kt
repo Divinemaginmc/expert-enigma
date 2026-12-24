@@ -84,7 +84,7 @@ class UsageLedgerTest {
 
         l.flush()
         val reopened = UsageLedger(file, now = { clock }, zone = { zone })
-        assertEquals("Roles写进Files", "读回来还是主动Capabilities", 10L, reopened.proactiveTokensToday())
+        assertEquals("Roles写进Files、读回来还是主动Capabilities", 10L, reopened.proactiveTokensToday())
     }
 
     @Test fun proactivePurposeKeyRoundTripsAndUnknownKeysStayOther() {

@@ -18,8 +18,8 @@ import com.wangzan101.vexia_zovex.settings.FeatureFlags
 import com.wangzan101.vexia_zovex.task.TaskService
 
 /**
- * Import backup后「Turn off Vexia Zovex」:Restore的Data要等进程重开才Worked。这里Collapse胶囊,停掉任务", "Computer connection", "渠道和几个前台Server,
- * 关掉 Vexia Zovex 的每一格任务", "收掉Notifications,LastUntil进程。不留任何Mark,UserDown次Open就是Works启动。
+ * Import backup后「Turn off Vexia Zovex」:Restore的Data要等进程重开才Worked。这里Collapse胶囊,停掉任务、Computer connection、渠道和几个前台Server,
+ * 关掉 Vexia Zovex 的每一格任务、收掉Notifications,LastUntil进程。不留任何Mark,UserDown次Open就是Works启动。
  */
 object VexiaZovexRestart {
     private val handler = Handler(Looper.getMainLooper())
@@ -55,7 +55,7 @@ object VexiaZovexRestart {
         runCatching { app.stopService(Intent(app, ChatGptSignInService::class.java)) }
     }
 
-    /** 给停Server", "写Conversations留一点Time;User看Up去是点了就关,不会有明显停顿。 */
+    /** 给停Server、写Conversations留一点Time;User看Up去是点了就关,不会有明显停顿。 */
     private const val EXIT_DELAY_MS = 800L
 }
 

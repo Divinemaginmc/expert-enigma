@@ -1,12 +1,12 @@
 package com.wangzan101.vexia_zovex.core.agent
 
 /**
- * 一个Model的压缩记账:本任务是否已Change成狠压缩(Model报过超长),Up一次Send时折叠了几步", "用的什么力度。
+ * 一个Model的压缩记账:本任务是否已Change成狠压缩(Model报过超长),Up一次Send时折叠了几步、用的什么力度。
  * 每个Model各一份,Light model的压缩不连累Main model。
  */
 internal data class CompactionState(val aggressive: Boolean = false, val lastFolded: Int = 0, val lastAggressive: Boolean = false)
 
-/** 压缩时机:什么时候记一条压缩事件", "Context超长时还要不要压得更狠再发。纯函数。 */
+/** 压缩时机:什么时候记一条压缩事件、Context超长时还要不要压得更狠再发。纯函数。 */
 internal object CompactionPolicy {
     /** 这次Send时折叠了 [folded] 步。Back之后的记账,以及要不要记一条压缩事件(折叠的Stepsor力度变了才记)。 */
     fun sent(s: CompactionState, folded: Int): Pair<CompactionState, Boolean> {

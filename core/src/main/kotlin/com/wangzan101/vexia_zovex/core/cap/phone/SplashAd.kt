@@ -21,13 +21,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * 开屏广告:App 刚Open那几秒里屏Up的「Skipped」按钮。Open app 之后", "把界面交给Model之前,本地认出来直接点掉,
- * 省一步Model calls和广告倒计时。只在刚Open的这段Time里看,别处的「Skipped」(Steer页", "Video片头)不归它管。
+ * 开屏广告:App 刚Open那几秒里屏Up的「Skipped」按钮。Open app 之后、把界面交给Model之前,本地认出来直接点掉,
+ * 省一步Model calls和广告倒计时。只在刚Open的这段Time里看,别处的「Skipped」(Steer页、Video片头)不归它管。
  *
  * 找法(安卓通用,不分品牌):不读整棵树,让系统按字和控件 id 定向查([ScreenPort.skipScan]),只拿回命Medium的几个控件。
- * 认法:Textor描述是「Skipped」「Skipped 3」「3s Skipped」「Skip Ad」「Turn off广告」一类;or者没Text", "id 里带 skip 的Small按钮。
- * 按钮得Small(不到半屏宽", "八分之一屏High),整页元素不多(开屏页就那么几个)。
- * 控件树里读不到(广告画Drawing布orWeb里)", "整页又几乎没东西时,用本机识字找同样的字,按Location点。
+ * 认法:Textor描述是「Skipped」「Skipped 3」「3s Skipped」「Skip Ad」「Turn off广告」一类;or者没Text、id 里带 skip 的Small按钮。
+ * 按钮得Small(不到半屏宽、八分之一屏High),整页元素不多(开屏页就那么几个)。
+ * 控件树里读不到(广告画Drawing布orWeb里)、整页又几乎没东西时,用本机识字找同样的字,按Location点。
  */
 object SplashAd {
     /** 一个要点的「Skipped」:像素坐标,[how] 是认出来的途径(tree / ocr)。 */
@@ -45,7 +45,7 @@ object SplashAd {
     const val OCR_PAGE_ELEMENTS = 10
 
     fun isSkipText(raw: String): Boolean {
-        val t = raw.replace(PUNCT, " ").lowercase()
+        val t = raw.replace(PUNCT, "").lowercase()
         if (t.isEmpty() || t.length > 12) return false
         return SKIP_TEXT.matches(t) || CLOSE_AD_TEXT.matches(t)
     }
@@ -76,7 +76,7 @@ object SplashAd {
 
 /**
  * Open [pkg] 之后跑一遍:界面一变就定向查一次(便宜,不读整棵树;No change时每 [POLL_MS] 也查),出了「Skipped」就点,接连有第二个也点;
- * 已经是Works页面", "or等够了就停。None定向查找的Port直接Back。
+ * 已经是Works页面、or等够了就停。None定向查找的Port直接Back。
  * 识字(一秒多)放在旁边跑,不挡着查找和Tap;识字Error当作没认到,不算OpenError。
  */
 object SplashAdSkipper {
@@ -105,7 +105,7 @@ object SplashAdSkipper {
     /** 点完等界面有反应最多这么久;同一处还在就Switch手势再点一次。 */
     const val TAP_SETTLE_MS = 500L
 
-    /** 识字一次要一秒多:一次Open最多识这么多次,而且页面读得到", "连着这么久几乎没东西才识。 */
+    /** 识字一次要一秒多:一次Open最多识这么多次,而且页面读得到、连着这么久几乎没东西才识。 */
     const val MAX_OCR = 2
     const val OCR_AFTER_SPARSE_MS = 1_000L
     const val OCR_TIMEOUT_MS = 1_500L
@@ -117,7 +117,7 @@ object SplashAdSkipper {
     const val WATCH_POLL_MS = 200L
     const val WATCH_TAPS = 2
 
-    /** 盯广告要的那几样:定向查找", "点控件", "按坐标点", "点完等一Down。Vexia Zovex 的屏和User自己的屏各有一份。 */
+    /** 盯广告要的那几样:定向查找、点控件、按坐标点、点完等一Down。Vexia Zovex 的屏和User自己的屏各有一份。 */
     interface Port {
         suspend fun skipScan(thorough: Boolean, ids: List<String>): SkipScan?
         val memory: SplashMemory
@@ -150,14 +150,14 @@ object SplashAdSkipper {
     }
 
     /**
-     * 记住点掉过的按钮:Open时取出这个 App 记住的 id 交给每轮查找;点了带 id 的按钮之后,Down一次查找还在同一个 App", "
+     * 记住点掉过的按钮:Open时取出这个 App 记住的 id 交给每轮查找;点了带 id 的按钮之后,Down一次查找还在同一个 App、
      * 那个 id 不见了,就算点掉了,Remember来。点完跳去别的 App(点到了广告)不记。
      */
     internal class Recall(private val memory: SplashMemory, private val pkg: String) {
         private val known = memory.ids(pkg)
         private var pending: String? = null
 
-        /** 这一轮要先查的 id:记住的,加Up刚点过", "还没核实的那个(不查它就看不出它还在不在)。 */
+        /** 这一轮要先查的 id:记住的,加Up刚点过、还没核实的那个(不查它就看不出它还在不在)。 */
         fun ids(): List<String> = pending?.let { (known + it).distinct() } ?: known
 
         fun tapped(node: SkipNode?) { pending = node?.id?.takeIf { it.contains(":id/") } }
@@ -183,7 +183,7 @@ object SplashAdSkipper {
 
     /**
      * 在 [scope] 里盯 [ms]:界面一变就做一次便宜的定向查找,出了「Skipped」就点,点了调 [onTap]。
-     * Use成别的 App", "屏没了", "点够了", "查找orTap时PortError(比如前台Use成了User禁用的 App)就停。在 Vexia Zovex 的屏Up时Model可能也在Actions,广告盖在页面Up它本来也点不了别处。
+     * Use成别的 App、屏没了、点够了、查找orTap时PortError(比如前台Use成了User禁用的 App)就停。在 Vexia Zovex 的屏Up时Model可能也在Actions,广告盖在页面Up它本来也点不了别处。
      */
     fun watch(scope: CoroutineScope, port: Port, pkg: String, ms: Long, onTap: (SplashAd.Target) -> Unit = {}): Job = scope.launch {
         val clock = kotlin.time.TimeSource.Monotonic.markNow()
@@ -258,7 +258,7 @@ object SplashAdSkipper {
                     if (sameApp && n >= LOADED_ELEMENTS) loadedAt = now()
                 }
                 if (loadedAt != null && now() - loadedAt >= LINGER_MS) break
-                // 窗口读得到", "却几乎没东西(广告画Drawing布orWeb里,控件树读不出):旁边识一次字。窗口还读不到时多半是白屏,不识
+                // 窗口读得到、却几乎没东西(广告画Drawing布orWeb里,控件树读不出):旁边识一次字。窗口还读不到时多半是白屏,不识
                 sparseSince = if (scan.packageName == pkg && n in 0..SplashAd.OCR_PAGE_ELEMENTS) sparseSince ?: at else null
                 val pending = ocr
                 if (pending != null && pending.isCompleted) {

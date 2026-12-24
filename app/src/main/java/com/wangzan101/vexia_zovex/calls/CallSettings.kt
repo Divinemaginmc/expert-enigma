@@ -167,7 +167,7 @@ class CallSettings(
             audioCheckFailed = prefs.getBoolean("audio_check_failed", false),
             greeting = CallPolicy.migrateDefaultGreeting(prefs.getString("greeting", defaults.greeting).orEmpty())
                 .take(CallPolicy.MAX_GREETING_CHARS),
-            systemPrompt = prefs.getString("prompt", " ").orEmpty().take(CallPolicy.MAX_PROMPT_CHARS),
+            systemPrompt = prefs.getString("prompt", "").orEmpty().take(CallPolicy.MAX_PROMPT_CHARS),
             speaker = prefs.getString("speaker", defaults.speaker).orEmpty().take(CallPolicy.MAX_SPEAKER_CHARS),
             activeVoiceProfileId = prefs.getString("active_voice_profile_id", defaults.activeVoiceProfileId)
                 .takeIf { it?.matches(Regex("[A-Za-z0-9_-]{1,100}")) == true } ?: defaults.activeVoiceProfileId,

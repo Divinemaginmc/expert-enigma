@@ -4,19 +4,19 @@ import com.wangzan101.vexia_zovex.core.net.UrlHost
 import kotlin.random.Random
 
 /**
- * 对外动作之间的Interval(纯逻辑,不碰时钟和界面):不可逆判定认出的Send", "Submit(联系别人", "投申请)", "Delete", "Place order,
+ * 对外动作之间的Interval(纯逻辑,不碰时钟和界面):不可逆判定认出的Send、Submit(联系别人、投申请)、Delete、Place order,
  * 在同一个网站or App 里连着做时,两次之Interval一段随机的Time,Human-like一条条处理,不连着秒点。
  * 不管Medium间有NoneUse页:Use页的停留另由Web的节奏管。Phone和Web同一套,因为判定是同一个。
  *
  * - 一个网站(App)里的第一次不等;
  * - 之后每次和Up一次至少隔 [Limits.firstGapMs] 里随机取的一段,这个窗口里做得越多,UpDown限各加一截([Limits.perActionMs]),
  *   都不超过 [Limits.maxGapMs];
- * - Interval从Up一次做完算起,Medium间读页面", "ThinkNext花掉的Time都算在内,只补不够的部分;
- * - Web按可注册域名认(www.example.com 和 m.example.com 是同一个),Phone按Package名;别的网站", "App 各算各的。
+ * - Interval从Up一次做完算起,Medium间读页面、ThinkNext花掉的Time都算在内,只补不够的部分;
+ * - Web按可注册域名认(www.example.com 和 m.example.com 是同一个),Phone按Package名;别的网站、App 各算各的。
  *
- * - 只在User选了慢一些的Operating pace的网站", "App 里等([pacedAt] 为真;「Fast」的不等,见 [com.wangzan101.vexia_zovex.core.cap.phone.AppPacePlan.outwardPacing])。
+ * - 只在User选了慢一些的Operating pace的网站、App 里等([pacedAt] 为真;「Fast」的不等,见 [com.wangzan101.vexia_zovex.core.cap.phone.AppPacePlan.outwardPacing])。
  *
- * [Off] 从不Wait(Test", "不需要节奏的Calls方用它)。
+ * [Off] 从不Wait(Test、不需要节奏的Calls方用它)。
  */
 class OutwardPacing(
     private val random: Random?,
@@ -28,7 +28,7 @@ class OutwardPacing(
     data class Limits(
         /** 第二次和第一次之间的Interval范围。 */
         val firstGapMs: LongRange = 8_000L..20_000L,
-        /** 之后每多做一次,UpDown限各加多少(Down限", "Up限)。 */
+        /** 之后每多做一次,UpDown限各加多少(Down限、Up限)。 */
         val perActionMs: Pair<Long, Long> = 500L to 1_000L,
         /** Interval的Up限。 */
         val maxGapMs: Long = 30_000L,

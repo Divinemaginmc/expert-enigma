@@ -24,9 +24,9 @@ object ArcLayout {
 
     /**
      * [n] 个按钮的Medium心,从Up到Down。胶囊Medium心在 ([cx], [cy]),停在 [side];第 i 个按钮角度
-     * θ = -span/2 + i·span/(n-1),Medium心 x = cx ∓ cos θ·R(停Right边减", "停Left边加),y = cy + sin θ·R。
-     * R 平时是 [radiusDp];整段弧(最Up面按钮Up沿到最Down面按钮Down沿)比 [bottom] - [top] High时(横屏", "Input法弹出),
-     * 跨度不变", "把 R 缩到刚OK放Down,但不缩到相邻两个按钮叠在一起;缩到底还放不Down才让它出界。
+     * θ = -span/2 + i·span/(n-1),Medium心 x = cx ∓ cos θ·R(停Right边减、停Left边加),y = cy + sin θ·R。
+     * R 平时是 [radiusDp];整段弧(最Up面按钮Up沿到最Down面按钮Down沿)比 [bottom] - [top] High时(横屏、Input法弹出),
+     * 跨度不变、把 R 缩到刚OK放Down,但不缩到相邻两个按钮叠在一起;缩到底还放不Down才让它出界。
      * 然后整体UpDown平移:最Down面按钮的Down沿不超过 [bottom],最Up面按钮的Up沿不Small于 [top](还放不Down时以 [top] 为准)。
      * [top]/[bottom] 是 [DockArea] 让开系统栏后的UpDown边。
      */

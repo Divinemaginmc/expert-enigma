@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.JsonObject
 
-/** 假Background:每派一件开一个 t1", "t2…,Status由TestChange;Remember派单", "补充", "Answer", "Cancel。 */
+/** 假Background:每派一件开一个 t1、t2…,Status由TestChange;Remember派单、补充、Answer、Cancel。 */
 internal class FakeDeskPort : DeskTaskPort {
     val states = LinkedHashMap<String, MutableStateFlow<TaskState>>()
     val dispatched = mutableListOf<Triple<String, String, String>>()

@@ -53,12 +53,12 @@ class McpPresetConnectionTest {
 
     private fun scriptTools(server: MockWebServer, vararg tools: String) {
         server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-            " ""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","serverInfo":{"name":"demo"}}}" ""
+            """{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","serverInfo":{"name":"demo"}}}"""
         ))
         server.enqueue(MockResponse().setResponseCode(202))
         server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-            " ""{"jsonrpc":"2.0","id":2,"result":{"tools":[" "" +
-                tools.joinToString(",") { " ""{"name":"$it","description":" ","inputSchema":{"type":"object"}}" "" } + "]}}"
+            """{"jsonrpc":"2.0","id":2,"result":{"tools":[""" +
+                tools.joinToString(",") { """{"name":"$it","description":"","inputSchema":{"type":"object"}}""" } + "]}}"
         ))
     }
 
@@ -158,7 +158,7 @@ class McpPresetConnectionTest {
             officialSource = "https://example.com/docs",
         )
         val s = store(catalog(preset))
-        s.connectPreset("dead", emptyMap(), mapOf("token" to "real", "nope" to "x", " " to " "))
+        s.connectPreset("dead", emptyMap(), mapOf("token" to "real", "nope" to "x", "" to ""))
         val saved = s.servers.value.single()
         assertEquals("real", s.secret(saved.id, "token"))
         assertNull(s.secret(saved.id, "nope"))

@@ -12,7 +12,7 @@ import kotlin.math.ceil
  * - 有锚点(同一ModelRecent一条带真实用量的Reply):那次请求的Input token(Providers报的,已含当时的Notes词和Tools定义)
  *   + 这条Reply里会再Send去的Output(Output减去Providers单独报出的思考 token,思考不算Context增长)
  *   + 其后Messages的估算 + 固定开销自那次以来的变化(Expand了一组Tools之类)的估算。
- * - None锚点(第一步", "Use了Model", "刚压缩过):Messages + 固定开销,All估算。
+ * - None锚点(第一步、Use了Model、刚压缩过):Messages + 固定开销,All估算。
  *
  * 估算一律是 [TokenEstimate] 乘同一个校准比Value [scale](见 [ContextCompressor.scale])。
  */

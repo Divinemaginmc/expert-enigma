@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.device
 
-/** 生物Speech input优先的锁屏页(NonePassword框", "也None数字键盘)需要一次「用Password解锁」的回退Tap。 */
+/** 生物Speech input优先的锁屏页(NonePassword框、也None数字键盘)需要一次「用Password解锁」的回退Tap。 */
 internal object KeyguardReveal {
     data class Bounds(val left: Int, val top: Int, val right: Int, val bottom: Int) {
         val width get() = right - left

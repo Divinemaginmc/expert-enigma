@@ -60,10 +60,10 @@ class RemoteTaskRecoveryDeviceTest {
         val task = RemoteTask("files", "mcp-files", "original goal", now, null)
         try {
             app.openOrCreateDatabase(name, 0, null).use { db ->
-                db.execSQL(" ""CREATE TABLE receipts (id TEXT PRIMARY KEY NOT NULL, conversation TEXT, goal TEXT,
-                    started INTEGER NOT NULL, new_chat INTEGER NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, result TEXT, steers TEXT)" "")
+                db.execSQL("""CREATE TABLE receipts (id TEXT PRIMARY KEY NOT NULL, conversation TEXT, goal TEXT,
+                    started INTEGER NOT NULL, new_chat INTEGER NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, result TEXT, steers TEXT)""")
                 db.execSQL("INSERT INTO receipts(id,conversation,goal,started,new_chat,result) VALUES(?,?,?,?,?,?)",
-                    arrayOf("legacy", "mcp-old", "old goal", now, 1, " ""{"type":"cancelled"}" ""))
+                    arrayOf("legacy", "mcp-old", "old goal", now, 1, """{"type":"cancelled"}"""))
                 db.version = 1
             }
             RemoteTaskReceipts(app, name).use { store ->
@@ -138,7 +138,7 @@ class RemoteTaskRecoveryDeviceTest {
         } finally { app.deleteDatabase(db) }
     }
 
-    // 收尾的和删Conversations留Down的占位按条数", "按Time清;没收尾的不清,清掉的编号再来就当New请求
+    // 收尾的和删Conversations留Down的占位按条数、按Time清;没收尾的不清,清掉的编号再来就当New请求
     @Test fun finishedReceiptsAndPlaceholdersArePrunedUnfinishedKept() {
         val db = "receipts-test-" + UUID.randomUUID()
         var now = 10 * RemoteTaskReceipts.KEEP_MS
@@ -203,8 +203,8 @@ class RemoteTaskRecoveryDeviceTest {
             if (driver == null) {
                 // Make exactly this receipt write fail until the ordinary phone turn has been saved.
                 app.openOrCreateDatabase("remote-tasks.db", 0, null).use { db ->
-                    db.execSQL(" ""CREATE TRIGGER reject_test_result BEFORE UPDATE OF result ON receipts
-                        WHEN NEW.id='$id' BEGIN SELECT RAISE(ABORT,'test write failure'); END" "")
+                    db.execSQL("""CREATE TRIGGER reject_test_result BEFORE UPDATE OF result ON receipts
+                        WHEN NEW.id='$id' BEGIN SELECT RAISE(ABORT,'test write failure'); END""")
                     try {
                         model.answer("Recovered answer")
                         ui.waitUntil(30_000) { app.conversations.turns(conversation).any { it.userText == goal } }

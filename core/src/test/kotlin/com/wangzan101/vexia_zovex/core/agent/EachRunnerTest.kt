@@ -54,7 +54,7 @@ class EachRunnerTest {
         assertEquals(listOf("ViewGroup|A", "ViewGroup|B"), summary.perItem.map { it.contentKey })
     }
 
-    /** Q4 Skip：Error也记 done", "Resume做后面的，投递类「一条Error不挡一屏」用这个。 */
+    /** Q4 Skip：Error也记 done、Resume做后面的，投递类「一条Error不挡一屏」用这个。 */
     @Test
     fun skipContinuesPastFailure() = runBlocking {
         val items = listOf("A", "B", "C", "D", "E")

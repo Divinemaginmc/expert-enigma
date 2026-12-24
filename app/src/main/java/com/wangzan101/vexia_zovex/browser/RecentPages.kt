@@ -14,12 +14,12 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.File
 
-/** Recently opened的一页:URL", "Title(读不到时为空)", "Open的Time。 */
+/** Recently opened的一页:URL、Title(读不到时为空)、Open的Time。 */
 data class RecentPage(val url: String, val title: String, val openedAtMs: Long)
 
 /**
  * Browser页的History:User在 Vexia Zovex 的Browser页里Open过的Web,Recent的在前,至多 [limit] 条。
- * 同一URL(不计 # 后面的部分)只留一条,再Open时挪到最前", "TitleUse成New的。
+ * 同一URL(不计 # 后面的部分)只留一条,再Open时挪到最前、TitleUse成New的。
  * Start page只列Recent [START_LIMIT] 条,历史页列All。
  * 存在 App 私有Directory的一个 JSON Files里;Files坏了就从空表重NewFrom。
  */

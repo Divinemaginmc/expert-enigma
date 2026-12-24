@@ -78,7 +78,7 @@ class CapsuleWindowDeviceTest {
         }
     }
 
-    /** Expand后的卡片要落到完整几何:整张在屏内", "水平居Medium", "High度到位,不停在半开的缩放Up(#323 第 1 点)。 */
+    /** Expand后的卡片要落到完整几何:整张在屏内、水平居Medium、High度到位,不停在半开的缩放Up(#323 第 1 点)。 */
     @Test fun openedCardReachesFullCenteredGeometry() {
         val service = DeviceSupport.service()
         val oldMode = flags.capsuleMode()
@@ -248,7 +248,7 @@ class CapsuleWindowDeviceTest {
     private fun click(service: ScreenAccessibility, description: String): Boolean =
         find(service, description)?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
 
-    /** 页面Medium段的像素;避开Status栏", "顶部胶囊和底部导航条。 */
+    /** 页面Medium段的像素;避开Status栏、顶部胶囊和底部导航条。 */
     private fun screenshot(): IntArray {
         val bitmap = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).takeScreenshot()
         try {

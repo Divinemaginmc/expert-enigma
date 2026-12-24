@@ -12,15 +12,15 @@ data class RestoreWish(val revive: Boolean, val accessibility: Boolean) {
         const val REVIVE = 1
         const val ACCESSIBILITY = 2
 
-        /** 助手刚起来", "Vexia Zovex 还没交来心愿时:什么都不做。 */
+        /** 助手刚起来、Vexia Zovex 还没交来心愿时:什么都不做。 */
         val NONE = RestoreWish(revive = false, accessibility = false)
 
         fun fromFlags(flags: Int) = RestoreWish(flags and REVIVE != 0, flags and ACCESSIBILITY != 0)
 
         /**
-         * 异常死亡时RestoreUser还In use的Capabilities:胶囊Always", "任务在跑", "orAccessibility serviceOn。
+         * 异常死亡时RestoreUser还In use的Capabilities:胶囊Always、任务在跑、orAccessibility serviceOn。
          * Last一种也把ServerGrantRestore回来,不能只在常驻胶囊or有任务时才修。
-         * Accessibility service只在User没在 Vexia Zovex 里关掉「替我Turn on accessibility」([accessibilityWanted])", "
+         * Accessibility service只在User没在 Vexia Zovex 里关掉「替我Turn on accessibility」([accessibilityWanted])、
          * 而且此刻系统列表里确实有 Vexia Zovex([accessibilityOn])时才写回:User趁 Vexia Zovex 活着在系统Settings里关掉的,不替他Open。
          */
         fun of(
@@ -61,13 +61,13 @@ class RestoreWishSender<T : Any>(private val send: (T, RestoreWish) -> Boolean) 
     }
 }
 
-/** 助手在交接时告诉 Vexia Zovex 的:Up次把它拉起来的Time", "Recent窗口内拉了几次", "Up次因为拉得太勤而作罢的Time(墙Up时钟毫秒,0 表示None)。 */
+/** 助手在交接时告诉 Vexia Zovex 的:Up次把它拉起来的Time、Recent窗口内拉了几次、Up次因为拉得太勤而作罢的Time(墙Up时钟毫秒,0 表示None)。 */
 data class HelperRestoreReport(val lastRestoredAtMs: Long, val recent: Int, val gaveUpAtMs: Long) {
     val empty: Boolean get() = lastRestoredAtMs == 0L && gaveUpAtMs == 0L
 }
 
 /**
- * 助手一侧:Vexia Zovex 的进程没了", "过了 [GRACE_MS] 还没回来时,决定要不要把它拉起来。
+ * 助手一侧:Vexia Zovex 的进程没了、过了 [GRACE_MS] 还没回来时,决定要不要把它拉起来。
  * 只看 Vexia Zovex Last交来的 [RestoreWish] 和系统是否把Package标成强停;[windowMs] 里最多拉 [maxAttempts] 次,拉起来又马Up死掉就停手,等窗口过去。
  */
 class HelperRestorePolicy(
@@ -76,7 +76,7 @@ class HelperRestorePolicy(
 ) {
     enum class Decision {
         Restore,
-        /** Vexia Zovex 没要(User明确退出了,orNone还In use", "需要Restore的Capabilities)。 */
+        /** Vexia Zovex 没要(User明确退出了,orNone还In use、需要Restore的Capabilities)。 */
         NotWanted,
         /** User在系统里强行Stop了 Vexia Zovex;这次死亡不能像异常死亡一样Automatic拉回。 */
         ForceStopped,

@@ -23,8 +23,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * 「Worth a look」的入口:胶囊Up的条数从这里取;点胶囊Up的数字", "or主动Capabilities页那一行,就把那几条写成Conversations里 Vexia Zovex 的一条Messages([openTalk])。
- * 不调Model", "不触发Notifications自带的TaporReply;写进Conversations之后的事(User回一句", "任务From)和别的Conversations一样。
+ * 「Worth a look」的入口:胶囊Up的条数从这里取;点胶囊Up的数字、or主动Capabilities页那一行,就把那几条写成Conversations里 Vexia Zovex 的一条Messages([openTalk])。
+ * 不调Model、不触发Notifications自带的TaporReply;写进Conversations之后的事(User回一句、任务From)和别的Conversations一样。
  */
 object NoticeHintList {
     /** 还没看的条数;主动Capabilities开关关着时是 0,也不去建主动Capabilities(见 [FeatureFlags.proactiveChanges])。不计时,只跟着变化。 */
@@ -34,7 +34,7 @@ object NoticeHintList {
     }.distinctUntilChanged()
 
     /**
-     * User点开了提醒:见 [ProactiveRuntime.openHintTalk]。Back提醒Conversations的 id(已设为CurrentConversations);None可开的", "出了错为 null。
+     * User点开了提醒:见 [ProactiveRuntime.openHintTalk]。Back提醒Conversations的 id(已设为CurrentConversations);None可开的、出了错为 null。
      * 只在看得到提醒的地方调(那时主动Capabilities开着)。
      */
     suspend fun openTalk(context: Context): String? = try {
@@ -50,7 +50,7 @@ object NoticeHintList {
 }
 
 /**
- * 主动Capabilities页Up的那一行(胶囊Show不了提醒时的入口:开关不是「Always」", "or人在 Vexia Zovex 里):「Worth a look (N)」,
+ * 主动Capabilities页Up的那一行(胶囊Show不了提醒时的入口:开关不是「Always」、or人在 Vexia Zovex 里):「Worth a look (N)」,
  * Down面两个数是看过的和没看就处理了的条数;点开是同一个提醒Conversations,在 Vexia Zovex 里Open。
  */
 @Composable

@@ -4,11 +4,11 @@ import com.wangzan101.vexia_zovex.core.run.record.RunEvent
 
 /**
  * merge gate 自检（design D7）：两道必须为 0 的关卡，作为 `screen-map` 的自检/Test用，不是运行指标。
- * 拦「合错」这一向（两个不同的页被当成一个", "or屏归错了 App）；「拆」的方向不设门槛（D9）。
+ * 拦「合错」这一向（两个不同的页被当成一个、or屏归错了 App）；「拆」的方向不设门槛（D9）。
  */
 object ScreenMapMergeGate {
     /**
-     * 两个标了不同语义名", "却被 [ScreenRecognizer.identify] 认成同一屏的屏 → 合错的嫌疑。
+     * 两个标了不同语义名、却被 [ScreenRecognizer.identify] 认成同一屏的屏 → 合错的嫌疑。
      * Back (被认错的屏 id, 被认成了谁) 的对；[labeled] 缺名（空/不标）时不判（本版屏不标名，天然为空）。
      */
     fun wrongMerge(nodes: List<ScreenNode>, labeled: Map<String, String>): List<Pair<String, String>> {

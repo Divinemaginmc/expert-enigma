@@ -64,12 +64,12 @@ class UpdateProbeTest {
     @Test fun readsReleaseFromGitHubApi() = runTest {
         server.dispatcher = dispatcher {
             MockResponse().setBody(
-                " ""{"tag_name":"v0.3.0","name":"Vexia Zovex 0.3.0","body":"- New东西","published_at":"2026-11-01T00:00:00Z",
+                """{"tag_name":"v0.3.0","name":"Vexia Zovex 0.3.0","body":"- New东西","published_at":"2026-11-01T00:00:00Z",
                    "html_url":"https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.3.0",
-                   "assets":[{"name":"Vexia Zovex-v0.3.0.apk","browser_download_url":"https://github.com/wangzan101/Vexia Zovex/releases/download/v0.3.0/Vexia Zovex-v0.3.0.apk","size":123,"digest":"$digest"}]}" "",
+                   "assets":[{"name":"Vexia Zovex-v0.3.0.apk","browser_download_url":"https://github.com/wangzan101/Vexia Zovex/releases/download/v0.3.0/Vexia Zovex-v0.3.0.apk","size":123,"digest":"$digest"}]}""",
             )
         }
-        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), " ", api, releases, emptyList(), "Vexia Zovex/test")
+        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), "", api, releases, emptyList(), "Vexia Zovex/test")
         assertNotNull(found)
         assertEquals("0.3.0", found!!.version)
         assertEquals("https://github.com/wangzan101/Vexia Zovex/releases/download/v0.3.0/Vexia Zovex-v0.3.0.apk", found.apkUrl)
@@ -78,7 +78,7 @@ class UpdateProbeTest {
     }
 
     @Test fun rejectsOversizedMetadataWithoutAContentLength() = runTest {
-        val metadata = " ""{"tag_name":"v0.3.0","assets":[]}" ""
+        val metadata = """{"tag_name":"v0.3.0","assets":[]}"""
         server.enqueue(MockResponse().setChunkedBody(metadata.padEnd(2 * 1024 * 1024 + 1), 8192))
         val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, emptyList(), "Vexia Zovex/test")
         assertNull(found)
@@ -86,7 +86,7 @@ class UpdateProbeTest {
     }
 
     @Test fun rejectsOversizedReleaseAndAssetPages() = runTest {
-        val releasePage = " ""<a href="/releases/tag/v0.3.0">latest</a>" ""
+        val releasePage = """<a href="/releases/tag/v0.3.0">latest</a>"""
         server.dispatcher = dispatcher { path ->
             when {
                 path.endsWith("/api") -> MockResponse().setResponseCode(403)
@@ -187,7 +187,7 @@ class UpdateProbeTest {
             requests++
             MockResponse().setResponseCode(500)
         }
-        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), " ", api, releases, emptyList(), "Vexia Zovex/test"))
+        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), "", api, releases, emptyList(), "Vexia Zovex/test"))
         assertEquals(1, requests)
     }
 
@@ -202,7 +202,7 @@ class UpdateProbeTest {
                 else -> MockResponse().setResponseCode(404)
             }
         }
-        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), " ", api, releases, emptyList(), "Vexia Zovex/test")
+        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), "", api, releases, emptyList(), "Vexia Zovex/test")
         assertEquals("0.6.0", found?.version)
         assertNull(found?.apkDigest)
     }
@@ -214,10 +214,10 @@ class UpdateProbeTest {
                 headersReceived.countDown()
             }
         }).build()
-        server.enqueue(MockResponse().setBody(" ""{"tag_name":"v0.3.0","assets":[]}" "")
+        server.enqueue(MockResponse().setBody("""{"tag_name":"v0.3.0","assets":[]}""")
             .setBodyDelay(3, TimeUnit.SECONDS))
         val job = launch(Dispatchers.IO) {
-            UpdateProbe.fetch(client, " ", api, releases, emptyList(), "Vexia Zovex/test")
+            UpdateProbe.fetch(client, "", api, releases, emptyList(), "Vexia Zovex/test")
         }
         assertTrue(withContext(Dispatchers.IO) { headersReceived.await(2, TimeUnit.SECONDS) })
         delay(200) // 响应头已到,响应体仍在Wait,让Read进入阻塞Status。

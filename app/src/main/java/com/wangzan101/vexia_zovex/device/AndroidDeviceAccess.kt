@@ -27,15 +27,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** App 级唯一实例:Settings页与经过认证的 MCP 共用,不经过Model", "屏幕ToolsorRun records。 */
+/** App 级唯一实例:Settings页与经过认证的 MCP 共用,不经过Model、屏幕ToolsorRun records。 */
 class AndroidDeviceAccess(context: Context, helper: () -> IVexiaZovexShell?) {
     val settings = DeviceAccessSettings(File(context.filesDir, "settings"), KeystoreKeyCipher("vexia_zovex-device-access"))
     val access = DeviceAccess(AndroidDeviceAccessPort(context, helper), settings)
 }
 
 /**
- * 锁屏Up输Credentials(读Credentials页", "往 SystemUI 定向注入)要安卓 13 起才有的可信Virtual display和逐屏None障碍窗口。
- * Earlier的系统设了 PIN", "Password锁屏时锁屏不能Automatic运行;Swipe解锁or没设锁屏的照常 dismiss。Settings页按这里如实Show。
+ * 锁屏Up输Credentials(读Credentials页、往 SystemUI 定向注入)要安卓 13 起才有的可信Virtual display和逐屏None障碍窗口。
+ * Earlier的系统设了 PIN、Password锁屏时锁屏不能Automatic运行;Swipe解锁or没设锁屏的照常 dismiss。Settings页按这里如实Show。
  */
 object CredentialUnlock {
     fun supported(sdk: Int = Build.VERSION.SDK_INT): Boolean = sdk >= Build.VERSION_CODES.TIRAMISU
@@ -83,7 +83,7 @@ internal class AndroidDeviceAccessPort(context: Context, private val helper: () 
             false
         }
 
-    /** SystemUI 锁屏窗口里唯一可见", "Ready", "带Up滚or前Scroll作的锁屏面板,以及要发的动作。 */
+    /** SystemUI 锁屏窗口里唯一可见、Ready、带Up滚or前Scroll作的锁屏面板,以及要发的动作。 */
     private fun lockscreenPanel(service: ScreenAccessibility, focusedOnly: Boolean): Pair<AccessibilityNodeInfo, Int>? {
         val panels = keyguardRoots(service).roots.filter { !focusedOnly || it.focused }.flatMap { keyguardRoot ->
             keyguardRoot.root.findAccessibilityNodeInfosByViewId(NOTIFICATION_PANEL).orEmpty().filter { node ->
@@ -107,7 +107,7 @@ internal class AndroidDeviceAccessPort(context: Context, private val helper: () 
     }
 
     /**
-     * Up滑后仍是生物Speech input优先页", "NoneCredentials框时,点 SystemUI 里最Large的可点非数字目标一次(「用Password解锁」这类Large按钮)。
+     * Up滑后仍是生物Speech input优先页、NoneCredentials框时,点 SystemUI 里最Large的可点非数字目标一次(「用Password解锁」这类Large按钮)。
      * 只认Large面积目标,「Cancel」「紧急呼叫」等SmallText链接被排除;None符合条件的就不点。
      * 先定向Tap;被系统Refuse时(None事件落Down)SwitchNone障碍Tap同一节点,不会点两次。
      */
@@ -148,7 +148,7 @@ internal class AndroidDeviceAccessPort(context: Context, private val helper: () 
     }
 
     /**
-     * 只认主屏 SystemUI Medium唯一", "类型匹配的Password框。SIM PIN/None法Speech input的页面不尝试。
+     * 只认主屏 SystemUI Medium唯一、类型匹配的Password框。SIM PIN/None法Speech input的页面不尝试。
      * NonePassword节点时,完整且布局一致的数字键盘可作为 PIN Input目标;普通Password和图案页不降级。
      * CredentialsPress key要只投给 SystemUI 的窗口,靠安卓 13 起的定向注入;Earlier的系统在占位之前就报Not supported,不留DownPause。
      * Input框没拿到焦点时先请它聚焦,不行再点它一Down;纯数字键盘不Tap容器,只接受已聚焦的 SystemUI 窗口。

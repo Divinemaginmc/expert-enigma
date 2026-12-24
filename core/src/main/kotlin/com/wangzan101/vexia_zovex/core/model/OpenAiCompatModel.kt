@@ -23,8 +23,8 @@ import okhttp3.Request
 /**
  * OpenAI Chat Completions 兼容端点(DeepSeek/Qwen/Kimi/GLM/OpenRouter/本地Server等)。差异只放在 [capabilities]。
  *
- * 思考Content各家放的地方不同:`reasoning_content`", "`reasoning`,or者 `content` 是分块数组", "思考在 `thinking` 块里。
- * 收到的思考Remember从哪个Address", "哪个Location来的([ReasoningVia],存在 [Part.Thinking.opaque]),带Tools的请求原样放回原处:
+ * 思考Content各家放的地方不同:`reasoning_content`、`reasoning`,or者 `content` 是分块数组、思考在 `thinking` 块里。
+ * 收到的思考Remember从哪个Address、哪个Location来的([ReasoningVia],存在 [Part.Thinking.opaque]),带Tools的请求原样放回原处:
  * 有的Providers要求Tool calling前后的思考接着回传,不回传就Refuse。只回传从这个Address收到的,别家给的思考不发
  * (不认这个字段的Providers不会收到它)。[reasoningField] 是Model list里写明的思考字段(`reasoning_content` or
  * `reasoning`):写明了的,来历不明的思考(旧Versions存Down的历史)也按它回传。
@@ -34,7 +34,7 @@ import okhttp3.Request
  * (o 系列只认 `max_completion_tokens`,有的Providers有自己的Up限)。Calls方每轮只执行一个Tool calling时([SingleToolCall])
  * 带Tools的请求发 `parallel_tool_calls: false`,不少非官方Providers不认。这类可有可None的字段([OPTIONAL_FIELDS])Server端回 400(or 422,如 Mistral 不收多余字段)
  * 点了名时去掉再发一次,这个Model之后都Don’t send(见 [withoutRejectedFields]),不会因为它们让请求Error。
- * 给了 [promptCacheKey](Conversations的会话号)时发 `prompt_cache_key`,OpenAI 一系据此把同一段Conversations的请求路由到一处", "命MediumNotes词缓存;
+ * 给了 [promptCacheKey](Conversations的会话号)时发 `prompt_cache_key`,OpenAI 一系据此把同一段Conversations的请求路由到一处、命MediumNotes词缓存;
  * 它也是可选字段,不认的Providers照Up面去掉。
  */
 class OpenAiCompatModel(
@@ -44,7 +44,7 @@ class OpenAiCompatModel(
     override val capabilities: Capabilities,
     private val http: OkHttpClient,
     reasoningField: String? = null,
-    /** 每个请求都带的头(客户端标识", "Providers要的会话号等,见 [ClientHeaders]);Key 的头由适配器自己加。 */
+    /** 每个请求都带的头(客户端标识、Providers要的会话号等,见 [ClientHeaders]);Key 的头由适配器自己加。 */
     private val headers: Map<String, String> = emptyMap(),
     /** User选的Thinking effort(`reasoning_effort`);null 不发。 */
     private val reasoningEffort: String? = null,
@@ -77,7 +77,7 @@ class OpenAiCompatModel(
         const val MAX_TOKENS = "max_tokens"
         const val PARALLEL_TOOL_CALLS = "parallel_tool_calls"
         const val PROMPT_CACHE_KEY = "prompt_cache_key"
-        /** 不发也能用", "Server端不认时可以去掉的字段。 */
+        /** 不发也能用、Server端不认时可以去掉的字段。 */
         val OPTIONAL_FIELDS = listOf(MAX_TOKENS, PARALLEL_TOOL_CALLS, PROMPT_CACHE_KEY)
     }
 
@@ -101,7 +101,7 @@ class OpenAiCompatModel(
         }
         val (status, retryAfter, text) = response
         if (status !in 200..299) throw mapError(status, retryAfter, text)
-        // 有的兼容端点不守 OpenAI 的DefaultValue:没让流式也照样回 SSE(本地", "局域网Up的Self-hostedServer常见)。按流读完再拼,别把 `data:` 当成坏 JSON。
+        // 有的兼容端点不守 OpenAI 的DefaultValue:没让流式也照样回 SSE(本地、局域网Up的Self-hostedServer常见)。按流读完再拼,别把 `data:` 当成坏 JSON。
         if (!looksLikeEvents(text)) return parse(text)
         val stream = OpenAiStream({}, ::parseUsage, ::thinking)
         response.replay(eventsOf(text), stream::accept)
@@ -131,13 +131,13 @@ class OpenAiCompatModel(
             // 两条路都不成,直接报错,别在两者之间来回Resend
             if (status == 400 && text.contains("stream", ignoreCase = true) && !streamForToolCalls.get()) {
                 return complete(system, messages, tools).also {
-                    it.parts.filterIsInstance<Part.Text>().joinToString(" ") { part -> part.text }.takeIf(String::isNotEmpty)?.let(onText)
+                    it.parts.filterIsInstance<Part.Text>().joinToString("") { part -> part.text }.takeIf(String::isNotEmpty)?.let(onText)
                 }
             }
             throw mapError(status, retryAfter, text)
         }
         if (text.isNotEmpty()) return parse(text).also { reply ->
-            reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.takeIf(String::isNotEmpty)?.let(onText)
+            reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.takeIf(String::isNotEmpty)?.let(onText)
         }
         return stream.finish()
     }
@@ -272,7 +272,7 @@ class OpenAiCompatModel(
     private fun textOf(p: Part): String = when (p) {
         is Part.Text -> p.text
         is Part.Image -> "[screenshot omitted: the current model cannot see images]"
-        else -> " "
+        else -> ""
     }
 
     /** 收到的一段思考:Remember这个Address和收到它的Location,回放时认得。 */
@@ -282,9 +282,9 @@ class OpenAiCompatModel(
     private fun replayable(m: Message): Pair<String, ReasoningVia>? {
         val parts = m.parts.filterIsInstance<Part.Thinking>()
         val own = parts.mapNotNull { p -> ReasoningVia.of(p.opaque, endpoint)?.let { p.text to it } }
-        if (own.isNotEmpty()) return own.joinToString(" ") { it.first } to own.first().second
+        if (own.isNotEmpty()) return own.joinToString("") { it.first } to own.first().second
         val declared = declaredVia ?: return null
-        val untagged = parts.filter { it.opaque == null }.joinToString(" ") { it.text }
+        val untagged = parts.filter { it.opaque == null }.joinToString("") { it.text }
         return if (untagged.isEmpty()) null else untagged to declared
     }
 
@@ -499,7 +499,7 @@ private class OpenAiStream(
 }
 
 /**
- * 兼容API type把思考放在哪:[field] 是助手MessagesUp的字段名;[ThinkingChunks] 是 `content` 为分块数组", "思考在 `thinking` 块里。
+ * 兼容API type把思考放在哪:[field] 是助手MessagesUp的字段名;[ThinkingChunks] 是 `content` 为分块数组、思考在 `thinking` 块里。
  * 记在 [Part.Thinking.opaque] 里的是 `{"endpoint":…,"via":…}`。
  */
 internal enum class ReasoningVia(val wire: String, val field: String?) {
@@ -515,7 +515,7 @@ internal enum class ReasoningVia(val wire: String, val field: String?) {
 
         fun ofField(name: String?): ReasoningVia? = fields.firstOrNull { it.field == name }
 
-        /** [opaque] 是从 [endpoint] 收到的思考时给出它的Location;别处来的", "认不出的为 null。 */
+        /** [opaque] 是从 [endpoint] 收到的思考时给出它的Location;别处来的、认不出的为 null。 */
         fun of(opaque: String?, endpoint: String): ReasoningVia? {
             val o = opaque?.let { runCatching { Json.parseToJsonElement(it) as? JsonObject }.getOrNull() } ?: return null
             if ((o["endpoint"] as? JsonPrimitive)?.contentOrNull != endpoint) return null

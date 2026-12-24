@@ -26,7 +26,7 @@ internal object VideoProbe {
         }
     }
 
-    /** 时长", "Show方向Up的宽High(已按旋转角交Use)", "有None音轨。 */
+    /** 时长、Show方向Up的宽High(已按旋转角交Use)、有None音轨。 */
     fun meta(r: MediaMetadataRetriever): Meta {
         val duration = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
         val width = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0

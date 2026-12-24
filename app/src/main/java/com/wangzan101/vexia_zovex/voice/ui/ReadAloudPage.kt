@@ -60,11 +60,11 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
- * Settings › Model › Read replies aloud(VoiceDirectory迁移后):和Voice input", "Images", "Video model页一个Look。
+ * Settings › Model › Read replies aloud(VoiceDirectory迁移后):和Voice input、Images、Video model页一个Look。
  * 最Up面「None」(Conversations里不出现Read aloud按钮,即 [VoiceSettings] 的总开关关掉);「This phone」一组是System text-to-speech;
  * AddedProviders里能Read aloud的Model一家一组;选Medium的那一行Right边「Listen」,结果写在按钮Up,Failed的原因写在那一行Down面,
- * 引擎(只有系统Voice)", "Voice", "Speed挂在选Medium那一行Down面;再Down面「Add provider」,Last「When to read」。
- * Error时Use用(备援链)在 Model › Advanced settings › Backup models 里;流式", "存Audio", "字数都不再是Settings。
+ * 引擎(只有系统Voice)、Voice、Speed挂在选Medium那一行Down面;再Down面「Add provider」,Last「When to read」。
+ * Error时Use用(备援链)在 Model › Advanced settings › Backup models 里;流式、存Audio、字数都不再是Settings。
  */
 @Composable
 internal fun ReadAloudPage(
@@ -83,7 +83,7 @@ internal fun ReadAloudPage(
     val off = !state.enabled
     val selectedModel = selection?.let { ref -> catalog.models.firstOrNull { it.tts != null && it.serviceId == ref.serviceId && it.id == ref.modelId } }
 
-    // Voice面板里的Preview:同一Time只播一条,面板关掉", "Use了Model", "Leave页面都停
+    // Voice面板里的Preview:同一Time只播一条,面板关掉、Use了Model、Leave页面都停
     val player = remember { VoicePlayer(context) }
     val playback by player.state.collectAsState()
     var auditioningVoice by remember { mutableStateOf<String?>(null) }
@@ -137,7 +137,7 @@ internal fun ReadAloudPage(
     }
 
     Page(tr(R.string.voice_hub_tts), onBack) {
-        // Providers到期停用的Read aloudModel已从Directory去掉", "Read aloud退回系统Voice:Notes一次,点掉Clear
+        // Providers到期停用的Read aloudModel已从Directory去掉、Read aloud退回系统Voice:Notes一次,点掉Clear
         if (catalog.shutDownNotice.isNotEmpty()) {
             GroupCard(Modifier.testTag("voice-tts-shut-down")) {
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
@@ -237,7 +237,7 @@ private fun traitText(trait: VoiceTrait): String? = when (trait) {
     else -> null
 }
 
-/** 一行能选的Read aloudModel:Name", "怎么读(副Title)", "选Medium时Right边「Listen」,Failed的原因写在Down面。 */
+/** 一行能选的Read aloudModel:Name、怎么读(副Title)、选Medium时Right边「Listen」,Failed的原因写在Down面。 */
 @Composable
 private fun TtsRow(
     title: String, subtitle: String, selected: Boolean, first: Boolean, mono: Boolean,
@@ -258,7 +258,7 @@ private fun TtsRow(
             val test = when (probe) {
                 VoiceProbeUi.Idle -> MediaTest.Idle
                 VoiceProbeUi.Verified -> MediaTest.Ok
-                is VoiceProbeUi.Failed -> MediaTest.Failed(" ")
+                is VoiceProbeUi.Failed -> MediaTest.Failed("")
                 else -> MediaTest.Running
             }
             MediaTryPill(
@@ -270,7 +270,7 @@ private fun TtsRow(
     }
 }
 
-/** 选MediumModelDown面的几行:系统Voice是引擎", "Voice", "Speed;ProvidersModel是Voice", "Speed。 */
+/** 选MediumModelDown面的几行:系统Voice是引擎、Voice、Speed;ProvidersModel是Voice、Speed。 */
 @Composable
 private fun VoiceRows(
     model: VoiceModel, voiceModels: VoiceModelEnvironment, settings: VoiceSettings,

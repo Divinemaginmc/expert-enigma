@@ -18,22 +18,22 @@ class OperationGuardsTest {
     private fun obj(s: String) = Json.parseToJsonElement(s).jsonObject
 
     @Test fun coordinateBucketing() {
-        // 坐标按 50 取整", "Ignore reason 和键顺序", "Swipe只记方向。
+        // 坐标按 50 取整、Ignore reason 和键顺序、Swipe只记方向。
         assertEquals(
-            actionSignature("phone_tap", obj(" ""{"x":101,"y":149,"reason":"one"}" "")),
-            actionSignature("phone_tap", obj(" ""{"reason":"two","y":145,"x":105}" "")),
+            actionSignature("phone_tap", obj("""{"x":101,"y":149,"reason":"one"}""")),
+            actionSignature("phone_tap", obj("""{"reason":"two","y":145,"x":105}""")),
         )
         assertEquals(
-            actionSignature("phone_swipe", obj(" ""{"startX":10,"startY":90,"endX":15,"endY":10}" "")),
-            actionSignature("phone_swipe", obj(" ""{"startX":30,"startY":70,"endX":31,"endY":20}" "")),
+            actionSignature("phone_swipe", obj("""{"startX":10,"startY":90,"endX":15,"endY":10}""")),
+            actionSignature("phone_swipe", obj("""{"startX":30,"startY":70,"endX":31,"endY":20}""")),
         )
         assertNotEquals(
-            actionSignature("phone_tap", obj(" ""{"x":149,"y":100}" "")),
-            actionSignature("phone_tap", obj(" ""{"x":150,"y":100}" "")),
+            actionSignature("phone_tap", obj("""{"x":149,"y":100}""")),
+            actionSignature("phone_tap", obj("""{"x":150,"y":100}""")),
         )
         assertNotEquals(
-            actionSignature("phone_swipe", obj(" ""{"startX":10,"startY":90,"endX":15,"endY":10}" "")),
-            actionSignature("phone_swipe", obj(" ""{"startX":10,"startY":10,"endX":15,"endY":90}" "")),
+            actionSignature("phone_swipe", obj("""{"startX":10,"startY":90,"endX":15,"endY":10}""")),
+            actionSignature("phone_swipe", obj("""{"startX":10,"startY":10,"endX":15,"endY":90}""")),
         )
     }
 
@@ -164,7 +164,7 @@ class OperationGuardsTest {
     @Test fun cycleStopFollowsTheStepBudget() {
         val g = OperationGuards(stepBudget = 30)
         g.frame("s0", 1L)
-        // budget 30 → 梯 [3, 4, max(6, 30/5)=6]:第 5 帧(rounds 3)", "第 7 帧(rounds 4)提醒,第 11 帧(rounds 6)叫停
+        // budget 30 → 梯 [3, 4, max(6, 30/5)=6]:第 5 帧(rounds 3)、第 7 帧(rounds 4)提醒,第 11 帧(rounds 6)叫停
         var stopAt = 0
         val warnAt = mutableListOf<Int>()
         for (i in 1..11) {
@@ -245,7 +245,7 @@ class OperationGuardsTest {
     }
 
     @Test fun failureCircuit() {
-        val fail = obj(" ""{"ok":false,"error":"action_failed","recoverable":true}" "")
+        val fail = obj("""{"ok":false,"error":"action_failed","recoverable":true}""")
         val g = OperationGuards()
         assertTrue(g.result("phone_tap", fail).isEmpty())
         val counts = (2..8).map { g.result("phone_tap", fail) }
@@ -259,13 +259,13 @@ class OperationGuardsTest {
         // OKor counts_as_failure=false 清零。
         val g2 = OperationGuards()
         g2.result("phone_tap", fail)
-        g2.result("phone_tap", obj(" ""{"ok":true}" ""))
+        g2.result("phone_tap", obj("""{"ok":true}"""))
         assertTrue(g2.result("phone_tap", fail).isEmpty())
-        g2.result("end_not_done", obj(" ""{"ok":false,"counts_as_failure":false}" ""))
+        g2.result("end_not_done", obj("""{"ok":false,"counts_as_failure":false}"""))
         assertTrue(g2.result("phone_tap", fail).isEmpty())
     }
     @Test fun unrecoverableFailureWarnsOnceStopsAtThree() {
-        val denied = obj(" ""{"ok":false,"error":"denied","recoverable":false}" "")
+        val denied = obj("""{"ok":false,"error":"denied","recoverable":false}""")
         val g = OperationGuards()
         val v = (1..3).map { g.result("phone_tap", denied).single() }
         assertEquals(listOf(Severity.Warn, Severity.Warn, Severity.Stop), v.map { it.severity })
@@ -275,13 +275,13 @@ class OperationGuardsTest {
 
     @Test fun verdictJsonForModel() {
         val v = GuardVerdict(GuardCode.NoProgress, Severity.Warn, JsonObject(emptyMap()))
-        assertEquals(" ""{"code":"no_progress","severity":"warn","evidence":{}}" "", v.toJson().toString())
+        assertEquals("""{"code":"no_progress","severity":"warn","evidence":{}}""", v.toJson().toString())
         // 写进Records的码原样认回;不认得的为 null
         assertEquals(GuardCode.entries, GuardCode.entries.map { GuardCode.of(it.wire) })
         assertNull(GuardCode.of("repeating_action"))
     }
 
-    // 页面没变", "Use着Tools和参数反复读:读不出New东西,5", "8 次提醒,12 次停;读到NewContent", "画面变了都从头算
+    // 页面没变、Use着Tools和参数反复读:读不出New东西,5、8 次提醒,12 次停;读到NewContent、画面变了都从头算
     @Test fun rereadingAnUnchangedPageWarnsThenStops() {
         val g = OperationGuards()
         assertTrue(g.firstSeen(1L))

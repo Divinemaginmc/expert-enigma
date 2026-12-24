@@ -22,7 +22,7 @@ import java.io.File
 /** 送达账本持久化；Attempting 在进程重启后是结果不明，不能AutomaticResend。 */
 class FileOutboxStore(
     private val file: File,
-    /** 已有结果（送达", "Error", "不明）的Records最多保留的条数；待发", "SendMedium的一律保留。 */
+    /** 已有结果（送达、Error、不明）的Records最多保留的条数；待发、SendMedium的一律保留。 */
     private val maxEnded: Int = LEDGER_MAX_ENDED,
     /** 裁剪时None论如何都留着的Records：还没了结的运行善后时要查的那些（见 [RunRecovery.receiptsToKeep]）。 */
     private val kept: () -> Set<String> = { emptySet() },

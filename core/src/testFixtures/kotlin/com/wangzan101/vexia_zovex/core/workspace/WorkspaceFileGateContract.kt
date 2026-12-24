@@ -24,7 +24,7 @@ abstract class WorkspaceFileGateContract {
     protected val secret by lazy { File(tmp, "secret").apply { mkdirs(); File(this, "key.txt").writeText("private") } }
     protected val gate by lazy { WorkspaceFileGate(sys) }
 
-    protected fun code(block: () -> Unit): String = try { block(); fail("expected a refusal"); " " } catch (e: SandboxError) { e.code }
+    protected fun code(block: () -> Unit): String = try { block(); fail("expected a refusal"); "" } catch (e: SandboxError) { e.code }
     protected fun link(at: File, to: File) { Files.createSymbolicLink(at.toPath(), to.toPath()) }
     /** 系统不让建硬链接时Skipped这条Test。 */
     protected fun hardLink(at: File, to: File) {
@@ -73,7 +73,7 @@ abstract class WorkspaceFileGateContract {
     }
 
     @Test fun creatingBuildsAMissingRootFolder() {
-        // New chat还没用过Sandbox时WorkspaceDirectory本身还不存在:New", "编号New", "写入", "建Directory都先把根Directory建OK
+        // New chat还没用过Sandbox时WorkspaceDirectory本身还不存在:New、编号New、写入、建Directory都先把根Directory建OK
         val fresh = File(tmp, "fresh/ws")
         gate.createNew(fresh, "out/image/a.png").use { it.write("1".toByteArray()) }
         assertEquals("1", File(fresh, "out/image/a.png").readText())
@@ -156,7 +156,7 @@ abstract class WorkspaceFileGateContract {
         assertTrue(File(ws, "docs").list()!!.none { it.startsWith(".vexia_zovex-new-") })
     }
 
-    /** Rename chat这一步Error(磁盘满", "进程被杀前的Last一次系统Calls):replace 报错,原Files原样,临时Files删掉。 */
+    /** Rename chat这一步Error(磁盘满、进程被杀前的Last一次系统Calls):replace 报错,原Files原样,临时Files删掉。 */
     @Test fun replaceFailureLeavesTheOriginalAndNoTempFile() {
         File(ws, "docs").mkdirs()
         File(ws, "docs/a.txt").writeText("original")

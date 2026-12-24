@@ -45,10 +45,10 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * 一个Web标签:一个 WebView 加它的加载Status。DefaultOpen桌面版Web,按站点可Switch to mobile version(见 [WebDevtools])。
  * 必须在主线程创建;[assetLoaders] 只给本地夹具这类 App 自带的Web用(每个域名一个)。
- * 系统Supported多Configuring时用名为 vexia_zovex 的独立WebConfiguring(Cookie", "存储与系统里别的 WebView 分开)。
- * 页面的Permissions申请(定位", "Camera", "Microphone", "MIDI", "受保护媒体)Default静默Refuse;User自己看的标签由界面问User。
+ * 系统Supported多Configuring时用名为 vexia_zovex 的独立WebConfiguring(Cookie、存储与系统里别的 WebView 分开)。
+ * 页面的Permissions申请(定位、Camera、Microphone、MIDI、受保护媒体)Default静默Refuse;User自己看的标签由界面问User。
  * 跳 App 的链接不跳;Download暂不接收。
- * 页面弹框(alert/confirm/prompt", "Leave页面确认)不弹系统Conversations框,记进 [dialogs] 等 Agent(orUser自己用的Browser页)回话。
+ * 页面弹框(alert/confirm/prompt、Leave页面确认)不弹系统Conversations框,记进 [dialogs] 等 Agent(orUser自己用的Browser页)回话。
  */
 @SuppressLint("SetJavaScriptEnabled")
 class WebTab(
@@ -68,11 +68,11 @@ class WebTab(
         fun onCreateWindow(tab: WebTab, isUserGesture: Boolean, resultMsg: Message): Boolean = false
         /** 页面要关掉自己这个窗口(window.close())。 */
         fun onCloseWindow(tab: WebTab) {}
-        /** 页面触发了Download(只Save,不Open", "不安装)。 */
+        /** 页面触发了Download(只Save,不Open、不安装)。 */
         fun onDownload(tab: WebTab, url: String, userAgent: String, contentDisposition: String?, mime: String?) {}
-        /** 页面Address", "Titleor加载进度变了(给看得见的标签RefreshAddress栏和进度条)。 */
+        /** 页面Address、Titleor加载进度变了(给看得见的标签RefreshAddress栏和进度条)。 */
         fun onPageChanged(tab: WebTab) {}
-        /** 主文档FromUse到New的一页(不只是Address变化", "页内跳转)。 */
+        /** 主文档FromUse到New的一页(不只是Address变化、页内跳转)。 */
         fun onNavigationStarted(tab: WebTab) {}
         /** 页面弹了框,记在 [dialogs] 里等回话。 */
         fun onDialog(tab: WebTab) {}
@@ -80,7 +80,7 @@ class WebTab(
         fun onIcon(tab: WebTab, icon: Bitmap) {}
         /** User自己看的标签要Choose file:由界面弹系统Choose器,[callback] 收到选OKFiles(Cancel为 null)。Back true 表示接Down。 */
         fun onFileChooser(tab: WebTab, callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean = false
-        /** User自己看的标签要Camera", "Microphone等:由界面问User,[request] 由界面ApproveorRefuse。Back true 表示接Down。 */
+        /** User自己看的标签要Camera、Microphone等:由界面问User,[request] 由界面ApproveorRefuse。Back true 表示接Down。 */
         fun onPermissionRequest(tab: WebTab, request: PermissionRequest): Boolean = false
         fun onPermissionRequestCanceled(tab: WebTab, request: PermissionRequest) {}
         /** User自己看的标签要定位:由界面问User,[callback] 由界面回话。Back true 表示接Down。 */
@@ -93,16 +93,16 @@ class WebTab(
     }
 
     /**
-     * web_upload 先放在这里的", "要交给页面FilesChoose框的Files(WorkspaceFiles的 content:// Address);
+     * web_upload 先放在这里的、要交给页面FilesChoose框的Files(WorkspaceFiles的 content:// Address);
      * Choose框弹出时取走一次。None待交的Files时Choose框直接Cancel。只在主线程读写。
      */
     var pendingUpload: List<Uri>? = null
 
-    /** 页面弹了Choose框", "却None待交的Files(被Cancel)的次数。 */
+    /** 页面弹了Choose框、却None待交的Files(被Cancel)的次数。 */
     var choosersRefused: Int = 0
         private set
 
-    /** 这个标签属于哪个任务(User自己的Browser页是它自己的编号);User关掉借给任务的页面", "任务收Down它时Change成那个任务。 */
+    /** 这个标签属于哪个任务(User自己的Browser页是它自己的编号);User关掉借给任务的页面、任务收Down它时Change成那个任务。 */
     var ownerTaskId: String = ownerTaskId
         internal set
 
@@ -195,7 +195,7 @@ class WebTab(
 
             override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url.toString()
-                // 跳 App 的链接(intent:", "Custom协议", "Apply商店)不跳;只有主文档的才告诉标签池(子框架里的静默拦Down)
+                // 跳 App 的链接(intent:、Custom协议、Apply商店)不跳;只有主文档的才告诉标签池(子框架里的静默拦Down)
                 WebUrlPolicy.external(url)?.let { link ->
                     if (request.isForMainFrame) {
                         lastExternalLink = link
@@ -358,7 +358,7 @@ class WebTab(
             }
         }
         // Download暂不接收,由Download模块接手
-        // Download交给标签池(落到Workspace);Files不Open", "不安装
+        // Download交给标签池(落到Workspace);Files不Open、不安装
         view.setDownloadListener { url, userAgent, contentDisposition, mimetype, _ ->
             val l = listener
             if (l == null) Log.i(TAG, "download ignored on tab $id: ${url.take(80)}")
@@ -396,7 +396,7 @@ class WebTab(
         armed = false
     }
 
-    /** Open URL并等主文档加载完;超时", "主文档Erroror HTTP 4xx/5xx Back false。只接受 http/https URL。 */
+    /** Open URL并等主文档加载完;超时、主文档Erroror HTTP 4xx/5xx Back false。只接受 http/https URL。 */
     suspend fun load(url: String, timeoutMs: Long = 20_000): Boolean = withContext(Dispatchers.Main) {
         if (crashed) return@withContext false
         WebUrlPolicy.checkNavigable(url)?.let {
@@ -416,7 +416,7 @@ class WebTab(
         pending = done
         loading = true
         // Vexia Zovex Turn on一个URL,要的是这一刻的页面:主文档像Browser「Refresh」一样先问Server器(没Change过回 304,照用缓存),
-        // 不把没写明Valid for的旧副本直接当New的;页面里的Images", "Script照常走缓存
+        // 不把没写明Valid for的旧副本直接当New的;页面里的Images、Script照常走缓存
         view.loadUrl(url, REVALIDATE)
         val ok = withTimeoutOrNull(timeoutMs) { done.await() }
         lastLoadFinished = ok != null
@@ -429,8 +429,8 @@ class WebTab(
     }
 
     /**
-     * 让页面里的Video", "AudioPause:主文档和同源 iframe 里的都Pause(跨源的 iframe 进不去它的文档)。
-     * 标签还留着", "界面Up却None地方关它的Sound时用(LeaveBrowser页);回来后不会自己接着播,要User再点。主线程Calls。
+     * 让页面里的Video、AudioPause:主文档和同源 iframe 里的都Pause(跨源的 iframe 进不去它的文档)。
+     * 标签还留着、界面Up却None地方关它的Sound时用(LeaveBrowser页);回来后不会自己接着播,要User再点。主线程Calls。
      */
     fun pauseMedia() {
         if (destroyed) return
@@ -452,7 +452,7 @@ class WebTab(
     companion object {
         private const val TAG = "VexiaZovexWebTab"
         private const val PROFILE = "vexia_zovex"
-        /** 让页面里的Video", "AudioPause:主文档和同源 iframe,至多往Down 4 层;跨源的读 document 会抛,接住就回来。 */
+        /** 让页面里的Video、AudioPause:主文档和同源 iframe,至多往Down 4 层;跨源的读 document 会抛,接住就回来。 */
         private const val PAUSE_MEDIA = "(function(){function p(w,d){var m,i,f;try{m=w.document.querySelectorAll('video,audio')}catch(e){return}" +
             "for(i=0;i<m.length;i++){try{m[i].pause()}catch(e){}}if(d<=0)return;" +
             "f=w.document.querySelectorAll('iframe');for(i=0;i<f.length;i++){try{if(f[i].contentWindow)p(f[i].contentWindow,d-1)}catch(e){}}}" +
@@ -470,7 +470,7 @@ class WebTab(
                 CookieManager.getInstance()
             }
 
-        /** 和 [cookieManager] 同一个Configuring的Web存储(localStorage", "IndexedDB 等)。主线程Calls。 */
+        /** 和 [cookieManager] 同一个Configuring的Web存储(localStorage、IndexedDB 等)。主线程Calls。 */
         fun webStorage(): WebStorage =
             if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
                 ProfileStore.getInstance().getOrCreateProfile(PROFILE).webStorage

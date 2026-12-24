@@ -5,12 +5,12 @@ import com.wangzan101.vexia_zovex.core.model.PromptCaching
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
- * Add model时的常用Providers模板:只预填API type类型", "Base URL 和Capabilities的初始勾选,
+ * Add model时的常用Providers模板:只预填API type类型、Base URL 和Capabilities的初始勾选,
  * Model name和 Key 由User填,Capabilities也可以Change。
  * [sessionHeader] 是Providers要求放Conversations会话号的Request headers名(见 [com.wangzan101.vexia_zovex.core.model.ModelSession]);不要的为 null。
  * [selfHosted] 是User自己机器Up跑的Server:[baseUrl] 只是本机的DefaultPort,表单里让UserChange成那台机器的Address,Key 可以不填。
  * [familyTokens] 是这家自己的Model name里都有的词(Small写):Key Down列出的还有别家的Model时,Default先试自家的(见 [ModelOptions.candidates]);
- * 托管多家Model的", "自己跑的不给。
+ * 托管多家Model的、自己跑的不给。
  */
 data class ProviderPreset(
     val label: String,
@@ -33,7 +33,7 @@ object ProviderPresets {
     private fun caps(vision: Boolean = false, context: Int = 64_000, caching: PromptCaching = PromptCaching.Implicit) =
         Capabilities(toolCalls = true, vision = vision, contextTokens = context, reasoning = false, promptCaching = caching)
 
-    /** Base URL 对得Up的模板(Add时选了别的模板", "orTest里直接给Address时,按Address补UpCapabilities的初始Value);None为 null。 */
+    /** Base URL 对得Up的模板(Add时选了别的模板、orTest里直接给Address时,按Address补UpCapabilities的初始Value);None为 null。 */
     fun forBaseUrl(url: String): ProviderPreset? {
         val raw = url.trim().trimEnd('/')
         val normalized = Provider.cleanBaseUrl(url) ?: raw
@@ -77,8 +77,8 @@ object ProviderPresets {
             familyTokens = listOf("deepseek"), reasoningLevels = listOf("none", "low", "high", "max")),
         // 这家的 OpenAI-compatibleAPI typeUp,不少Model(如 qwen3.5 系列)只有显式缓存:不标就从不复用
         ProviderPreset("通义千问", ProviderConfig.Kind.OpenAiCompat, "https://dashscope.aliyuncs.com/compatible-mode/v1", caps(caching = PromptCaching.Explicit), familyTokens = listOf("qwen")),
-        // 百炼 Token Plan(订阅套餐):Key 是 sk-sp- 开头,和按量计费的 Key", "Address互不通用,必须PairingUse;
-        // OpenAI-compatibleAddress见百炼 Token Plan Fast速入门。一个 Key 能用千问", "DeepSeek", "Kimi", "GLM 等,Model列不出时Typed in(如 qwen3.7-plus)
+        // 百炼 Token Plan(订阅套餐):Key 是 sk-sp- 开头,和按量计费的 Key、Address互不通用,必须PairingUse;
+        // OpenAI-compatibleAddress见百炼 Token Plan Fast速入门。一个 Key 能用千问、DeepSeek、Kimi、GLM 等,Model列不出时Typed in(如 qwen3.7-plus)
         ProviderPreset("Alibaba Cloud Bailian Token Plan", ProviderConfig.Kind.OpenAiCompat, "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1", caps(), familyTokens = listOf("qwen")),
         ProviderPreset("Kimi", ProviderConfig.Kind.OpenAiCompat, "https://api.moonshot.cn/v1", caps(), familyTokens = listOf("kimi", "moonshot")),
         ProviderPreset("智谱", ProviderConfig.Kind.OpenAiCompat, "https://open.bigmodel.cn/api/paas/v4", caps(), familyTokens = listOf("glm")),
@@ -88,8 +88,8 @@ object ProviderPresets {
         ProviderPreset("硅基流动", ProviderConfig.Kind.OpenAiCompat, "https://api.siliconflow.cn/v1", caps()),
         // 豆Package:Model name填Model ID orReasoning接入点 ID(ep-…);这家不一定提供列ModelAPI type,列不出时Typed in
         ProviderPreset("火山方舟", ProviderConfig.Kind.OpenAiCompat, "https://ark.cn-beijing.volces.com/api/v3", caps(vision = true, context = 128_000), familyTokens = listOf("doubao")),
-        // 火山方舟的两种订阅套餐,Address和Up面按量计费的分开(填成 /api/v3 不扣套餐额度", "另外计费)。
-        // Coding Plan 用方舟 API key;Agent Plan 是它的升级版(多了生图", "Video", "Voice),用套餐页里的专属 Key,两种 Key 不通用。
+        // 火山方舟的两种订阅套餐,Address和Up面按量计费的分开(填成 /api/v3 不扣套餐额度、另外计费)。
+        // Coding Plan 用方舟 API key;Agent Plan 是它的升级版(多了生图、Video、Voice),用套餐页里的专属 Key,两种 Key 不通用。
         // OpenAI-compatibleAddress见火山方舟文档「Coding Plan / Agent Plan 接入OtherTools」。官方没写列ModelAPI type,列不出时Typed in(如 ark-code-latest)
         ProviderPreset("火山方舟 Coding Plan", ProviderConfig.Kind.OpenAiCompat, "https://ark.cn-beijing.volces.com/api/coding/v3", caps(context = 128_000), familyTokens = listOf("doubao")),
         ProviderPreset("火山方舟 Agent Plan", ProviderConfig.Kind.OpenAiCompat, "https://ark.cn-beijing.volces.com/api/plan/v3", caps(context = 128_000), familyTokens = listOf("doubao")),
@@ -101,7 +101,7 @@ object ProviderPresets {
         // Key 是控制台Generate的 bce-v3/… 那一串,照 Bearer 发
         ProviderPreset("Baidu千帆", ProviderConfig.Kind.OpenAiCompat, "https://qianfan.baidubce.com/v2", caps(), familyTokens = listOf("ernie")),
         ProviderPreset("OpenRouter", ProviderConfig.Kind.OpenAiCompat, "https://openrouter.ai/api/v1", caps()),
-        // 订阅制,一个 Key 用多家Model;各Model走哪种协议", "哪个Address由Model list逐个写明,这里的API type类型只是没写明时的退路。
+        // 订阅制,一个 Key 用多家Model;各Model走哪种协议、哪个Address由Model list逐个写明,这里的API type类型只是没写明时的退路。
         // 每个请求都要带Conversations的会话号,Don’t send就Refuse(HTTP 400)
         ProviderPreset("OpenCode Go", ProviderConfig.Kind.OpenAiCompat, "https://opencode.ai/zen/go/v1", caps(), sessionHeader = "x-opencode-session"),
         ProviderPreset("Anthropic", ProviderConfig.Kind.Anthropic, "https://api.anthropic.com", caps(vision = true, context = 200_000), familyTokens = listOf("claude")),
@@ -109,7 +109,7 @@ object ProviderPresets {
         // 官方 API 走 Responses:New的主力Model callsTools必须用 Responses,Chat Completions 带Tools会被拒。列Model同样是 GET /models
         ProviderPreset("OpenAI", ProviderConfig.Kind.OpenAiResponses, "https://api.openai.com/v1", caps(vision = true, context = 400_000), familyTokens = listOf("gpt")),
         ProviderPreset("xAI", ProviderConfig.Kind.OpenAiCompat, "https://api.x.ai/v1", caps(vision = true, context = 256_000), familyTokens = listOf("grok"), sessionHeader = "x-grok-conv-id"),
-        // 列ModelAPI type写明每个Model能不能CallsTools", "View image和Context长度
+        // 列ModelAPI type写明每个Model能不能CallsTools、View image和Context长度
         ProviderPreset("Mistral", ProviderConfig.Kind.OpenAiCompat, "https://api.mistral.ai/v1", caps(vision = true, context = 128_000), familyTokens = listOf("mistral")),
         ProviderPreset("Groq", ProviderConfig.Kind.OpenAiCompat, "https://api.groq.com/openai/v1", caps(context = 128_000)),
         // Cloudflare Workers AI: OpenAI-compatible端点,AddressMedium的 {account_id} 需替Use为User的 Cloudflare Account ID
@@ -117,7 +117,7 @@ object ProviderPresets {
         // 自己机器Up跑的:Address是本机的DefaultPort,跑在ComputerUp时Change成Computer的局域网Address;不要 Key
         ProviderPreset("Ollama", ProviderConfig.Kind.OpenAiCompat, "http://127.0.0.1:11434/v1", caps(), selfHosted = true),
         ProviderPreset("LM Studio", ProviderConfig.Kind.OpenAiCompat, "http://127.0.0.1:1234/v1", caps(), selfHosted = true),
-        ProviderPreset("Custom", ProviderConfig.Kind.OpenAiCompat, " ", caps()),
+        ProviderPreset("Custom", ProviderConfig.Kind.OpenAiCompat, "", caps()),
     )
 
     val custom: ProviderPreset get() = all.last()

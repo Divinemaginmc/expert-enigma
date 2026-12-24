@@ -27,15 +27,15 @@ import com.wangzan101.vexia_zovex.core.screen.user.UserScreenMessage
 enum class StepState { Ok, Run, Wait, Dim }
 
 /**
- * 一步里的一个动作:做了什么([label],Tools的界面Speak法,不是Tools名)", "对什么", "结果如何(Run records里的 effect)。
- * 点开这一步时逐条列出来——一行Title写的是汇总,Think看它到底点了什么", "打了什么字,看这里。
+ * 一步里的一个动作:做了什么([label],Tools的界面Speak法,不是Tools名)、对什么、结果如何(Run records里的 effect)。
+ * 点开这一步时逐条列出来——一行Title写的是汇总,Think看它到底点了什么、打了什么字,看这里。
  */
 
 /**
  * 执行过程里的一行,From实际做过的事(运行事件里的活动):[title] 是做了什么(Read类合并成「看了WeChat的Chat列表」),
  * [reason] 是Model给那一步写的用意(没写时为空),[subtitle] 是Failed时的Speak明,平时为空。
  */
-data class StepRow(val step: Int, val title: String, val subtitle: String, val state: StepState, val reason: String = " ") {
+data class StepRow(val step: Int, val title: String, val subtitle: String, val state: StepState, val reason: String = "") {
     /** 这一步在界面Up的Speak法:Model自己的话,None时用Tools的Speak法。 */
     val text: String get() = if (shouldHideRawReason(reason)) title else reason.ifEmpty { title }
 
@@ -64,7 +64,7 @@ sealed interface ExchangeStatus {
     ) : ExchangeStatus
     data class NeedsInput(val prompt: String, val options: List<String>?) : ExchangeStatus
     /**
-     * 等UserApprove一次要花钱的Actions(只能Approve这一次);[title]「Needed your OK:<动作>」,[body] 一行一个字段(App", "对象", "完整Content", "金额)。
+     * 等UserApprove一次要花钱的Actions(只能Approve这一次);[title]「Needed your OK:<动作>」,[body] 一行一个字段(App、对象、完整Content、金额)。
      * [key] 是这次申报的编号,按钮带着它,点在旧卡片Up不算数。
      */
     /** [taskWide] 时卡片多给「这次任务内同类都Allow」。 */
@@ -75,7 +75,7 @@ sealed interface ExchangeStatus {
     data class Queued(val why: String) : ExchangeStatus
     /**
      * [verified] 为 false 表示办完了但Couldn’t verify,[note] 是原因;这时不打绿勾。[unconfirmed] 是Answer里核对后仍没找到出处的几处,
-     * 卡片Up逐条列出。[reviewed] 为 false 是什么也没核对(Chat", "Answer里None可核对的Value):不打任何标。[evidence] 只有旧Records里Model自己写的「依据:」段才有;New的AnswerSource从Run records里取(见 [SourceScreen])。
+     * 卡片Up逐条列出。[reviewed] 为 false 是什么也没核对(Chat、Answer里None可核对的Value):不打任何标。[evidence] 只有旧Records里Model自己写的「依据:」段才有;New的AnswerSource从Run records里取(见 [SourceScreen])。
      */
     data class Done(
         val answer: String, val evidence: String?, val verified: Boolean = true, val note: String? = null,
@@ -89,14 +89,14 @@ sealed interface ExchangeStatus {
     }
     data class Failed(val reason: String) : ExchangeStatus
     /**
-     * UserStop了。[summary] 是Stop后补Up的交代(做过什么", "哪些没做完),当作这一轮的Answer;还没写OK", "没什么可交代时为 null。
+     * UserStop了。[summary] 是Stop后补Up的交代(做过什么、哪些没做完),当作这一轮的Answer;还没写OK、没什么可交代时为 null。
      * [summarizing] 时交代还在写(「Wrapping up what was done…」)。
      */
     data class Cancelled(val summary: String? = null, val summarizing: Boolean = false) : ExchangeStatus
 }
 
 /**
- * 一问一答:User的一句话", "执行过程", "此刻的Statusor结果。[live] 表示是这次Open app 后跑的任务(带步骤)。
+ * 一问一答:User的一句话、执行过程、此刻的Statusor结果。[live] 表示是这次Open app 后跑的任务(带步骤)。
  * [runId] 是任务Until后可以View的Run records;在跑orNoneRecords时为 null。
  */
 data class Exchange(
@@ -123,7 +123,7 @@ data class Exchange(
     val photos: List<com.wangzan101.vexia_zovex.core.agent.GeneratedPhoto> = emptyList(),
     /** 这一轮 Vexia Zovex Generate并留在Workspace里的Video,Show成Video卡片。 */
     val videos: List<com.wangzan101.vexia_zovex.core.agent.GeneratedVideo> = emptyList(),
-    /** 这一轮 Vexia Zovex 存的Mini apps", "往Mini apps里写的几批,Show成Mini apps卡片和「已记进…」那一行。 */
+    /** 这一轮 Vexia Zovex 存的Mini apps、往Mini apps里写的几批,Show成Mini apps卡片和「已记进…」那一行。 */
     val miniapps: List<com.wangzan101.vexia_zovex.core.miniapp.MiniAppMark> = emptyList(),
     /** 这次Open app 后From跟的时刻(毫秒);不知道时为 0。 */
     val startedAt: Long = 0L,
@@ -134,7 +134,7 @@ data class Exchange(
     /** Model给各步写的话(Progress notesorCalls用意),按步号。 */
     val notes: Map<Int, String> = emptyMap(),
     /** 此刻在做什么:Model这一步的话,or不经Model连做几步时的进度;None时为空。 */
-    val line: String = " ",
+    val line: String = "",
     /** 在等Phone座位时占着Phone的那个Conversations([line] 写的是等它);点那一行Open它。不在等座位or不知道是谁时为 null。 */
     val seatHolder: String? = null,
     /** 任务RunningUser在这里插的话和它们的去向。 */
@@ -152,7 +152,7 @@ data class Exchange(
     val deskReply: String? = null,
     /** 前台这一轮派出(or汇报所指)的任务编号,按先后;每件在这一问一答Down面画一张任务卡片。 */
     val deskTasks: List<String> = emptyList(),
-    /** 前台这一轮给已有任务补话", "回话orCancel时的一枚Small标签(只在这次Open时Show,不落盘)。 */
+    /** 前台这一轮给已有任务补话、回话orCancel时的一枚Small标签(只在这次Open时Show,不落盘)。 */
     val deskTool: String? = null,
     /** 这一轮是哪一通Voice call里Speak的([com.wangzan101.vexia_zovex.core.agent.Turn.callId]);Type聊的为 null。 */
     val callId: String? = null,
@@ -163,10 +163,10 @@ data class Exchange(
 )
 
 /**
- * 有Run records可看的那次运行。Notifications提醒([NoticeTurn])", "固定提醒,以及Scheduled task「未能启动」「Result needs checking」的Speak明轮,都是 Vexia Zovex 直接写进Conversations的,
- * 没跑过任务,它的编号只是用来认它的:界面Up「See how it went」", "Source", "重NewFrom都按这个给,那一轮就都None(不然点进去只会Speak「Records已过期」)。
+ * 有Run records可看的那次运行。Notifications提醒([NoticeTurn])、固定提醒,以及Scheduled task「未能启动」「Result needs checking」的Speak明轮,都是 Vexia Zovex 直接写进Conversations的,
+ * 没跑过任务,它的编号只是用来认它的:界面Up「See how it went」、Source、重NewFrom都按这个给,那一轮就都None(不然点进去只会Speak「Records已过期」)。
  * 「任务Interrupt」那一轮是 RunRecovery 补写的,编号前面挂着真实运行的编号:Records在,给那一次的。
- * 认轮次", "和存Down的那份对Up([ChatViewModel] 里按 [Exchange.runId])照旧用原来的编号。
+ * 认轮次、和存Down的那份对Up([ChatViewModel] 里按 [Exchange.runId])照旧用原来的编号。
  */
 val Exchange.recordedRun: String? get() = runId?.removePrefix(RunRecovery.INTERRUPTED_RUN_PREFIX)?.takeUnless {
     it.startsWith(NoticeTurn.RUN_PREFIX) || it.startsWith(DeskChatOps.RUN_PREFIX) || it.startsWith(REMINDER_RUN_PREFIX) ||
@@ -182,12 +182,12 @@ val Exchange.deskCards: List<String> get() = if (goal.isEmpty()) deskTasks.drop(
 /** 前台汇报那一行汇报的是哪件;不是汇报为 null。 */
 val Exchange.deskRef: String? get() = if (goal.isEmpty()) deskTasks.firstOrNull() else null
 
-/** 前台这一行画不画字:还Thinking(三个点)", "Speak了话", "or没回成都画;Done却一句没Speak(只派了单)不画空气泡。 */
+/** 前台这一行画不画字:还Thinking(三个点)、Speak了话、or没回成都画;Done却一句没Speak(只派了单)不画空气泡。 */
 internal fun deskReplyShown(ex: Exchange): Boolean =
     ex.deskReply != null && (ex.status == ExchangeStatus.Working || ex.deskReply.isNotBlank() || ex.status is ExchangeStatus.Failed)
 
 /**
- * 前台没回成时写给User看的原因;没Error", "没记原因的为 null。
+ * 前台没回成时写给User看的原因;没Error、没记原因的为 null。
  * 带Attachments的一句不经前台Model,Remember的是派单的内部原因(`files_not_ready` 一类),不给User看。
  */
 internal fun deskFailureReason(ex: Exchange): String? =
@@ -203,13 +203,13 @@ fun steerLabel(state: SteerState, paused: Boolean = false): String? = when (stat
 }
 
 /**
- * 插话能不能取回Edit。Floating capsule插的带着屏幕", "Browser页Up选了字插的带着页面Speak明,取回来时Input框开头是
+ * 插话能不能取回Edit。Floating capsule插的带着屏幕、Browser页Up选了字插的带着页面Speak明,取回来时Input框开头是
  * `[[screen:…]]` 那一行or几行页面Speak明原文,删掉就丢了屏幕和页面,Change坏就认不出页面,这两种不给Edit。
  */
 internal fun editableSteer(text: String): Boolean = !UserScreenMessage.has(text) && AttachedPage.parse(text).page == null
 
 /**
- * 选OK", "等着随Down一句话Send去的Attachments:ContentAddress([uri])", "Name和LargeSmall;Send时才Copy进Conversation workspaces。
+ * 选OK、等着随Down一句话Send去的Attachments:ContentAddress([uri])、Name和LargeSmall;Send时才Copy进Conversation workspaces。
  * [photo] 的在Input框Up方是缩略图,其余是FilesSmall卡片。
  */
 data class PendingAttachment(
@@ -224,7 +224,7 @@ data class PendingAttachment(
 enum class PipMode { Running, NeedsYou, Done }
 
 /**
- * 画Medium画只放画面:Status只靠边框光(绿色Working", "橙色呼吸Needs you),要You做的事在Conversations卡片里。
+ * 画Medium画只放画面:Status只靠边框光(绿色Working、橙色呼吸Needs you),要You做的事在Conversations卡片里。
  * [closed]:User把这个任务的Small画面关掉了,只剩RightDown角一个Small按钮(点它再Open;Needs you时它变橙色)。
  * 关掉只管这一个任务,Next match任务照常出Small画面。
  */
@@ -258,14 +258,14 @@ data class ChatUi(
     val blocked: List<Problem>? = null,
     val pip: PipUi = PipUi(),
     val composer: ComposerMode = ComposerMode.Idle,
-    /** 这个Conversations明确Queue", "Not started yet的Down一件(按先后);FromorCancel后从这里拿掉。 */
+    /** 这个Conversations明确Queue、Not started yet的Down一件(按先后);FromorCancel后从这里拿掉。 */
     val queued: List<QueuedFollowUp> = emptyList(),
     /** 这条会话前台派过的任务和各自阶段(按派单先后);On it的Show在Input框Up方的「On it」条里,每件对应Conversations里的一张卡片。 */
     val deskTasks: List<com.wangzan101.vexia_zovex.core.frontdesk.DeskTaskView> = emptyList(),
     val takeoverStage: Takeover.Stage = Takeover.Stage.None,
     /** Sandbox就绪时Input框旁才有Attachments按钮。 */
     val attachEnabled: Boolean = false,
-    val input: String = " ",
+    val input: String = "",
     val attachments: List<PendingAttachment> = emptyList(),
     /** 正在把AttachmentsCopy进Workspace(Send时)。 */
     val importing: Boolean = false,
@@ -277,14 +277,14 @@ data class ChatUi(
     val sharedDraft: SharedDraft? = null,
     /** Current conversation已有草稿时,Background收到的系统Share先挂在这里,等User确认替UseorCancel。 */
     val pendingSharedDraft: SharedDraft? = null,
-    /** Input框Up方要随Down一句话Send去的Quoted(SwipeMessages", "Long-pressing选「Quoted」or选Text「Quote & annotate」);None为 null。随会话草稿保留。 */
+    /** Input框Up方要随Down一句话Send去的Quoted(SwipeMessages、Long-pressing选「Quoted」or选Text「Quote & annotate」);None为 null。随会话草稿保留。 */
     val quote: QuoteMessage.Quotes? = null,
     /** Active in-place edit session for a previously sent user message (`u<turn>`). */
     val editing: EditingMessage? = null,
 )
 
 data class ComposerDraft(
-    val input: String = " ",
+    val input: String = "",
     val attachments: List<PendingAttachment> = emptyList(),
     val quote: QuoteMessage.Quotes? = null,
     val sharedDraft: SharedDraft? = null,
@@ -321,7 +321,7 @@ internal fun ChatUi.rebuildForConversation(
     conversationId: String?,
     exchanges: List<Exchange> = emptyList(),
     takeoverStage: Takeover.Stage = Takeover.Stage.None,
-    input: String = " ",
+    input: String = "",
     sharedDraft: SharedDraft? = null,
     attachments: List<PendingAttachment> = emptyList(),
     projectId: String? = null,

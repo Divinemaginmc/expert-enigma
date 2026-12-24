@@ -19,7 +19,7 @@ class ActivityQueryTest {
 
     @Test
     fun parsesComponentsAndExpandsShortNames() {
-        val out = " ""
+        val out = """
             2 activities found:
               Activity #0:
                 priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true
@@ -27,7 +27,7 @@ class ActivityQueryTest {
               Activity #1:
                 priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true
                 a.b/c.d.SaveUI
-        " "".trimIndent()
+        """.trimIndent()
         assertEquals(listOf("a.b" to "a.b.ui.ShareUI", "a.b" to "c.d.SaveUI"), ActivityQuery.parse(out))
     }
 

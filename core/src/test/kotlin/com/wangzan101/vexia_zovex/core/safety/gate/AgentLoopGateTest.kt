@@ -40,15 +40,15 @@ import org.junit.Test
 import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 
 /**
- * 和张三的Chat页:Title", "Input框", "RightDown角按钮,Chat里有一笔要付的「转账 ¥25」:屏Up有应付金额,这里的「Submit订单」就要花钱,询问时要先Approve。
+ * 和张三的Chat页:Title、Input框、RightDown角按钮,Chat里有一笔要付的「转账 ¥25」:屏Up有应付金额,这里的「Submit订单」就要花钱,询问时要先Approve。
  * 没Type时按钮是「+」,打了字变成「Submit订单」(很多Chat App 这样)。
- * [snapshot] 登记Reading the screen(编号 s1", "s2…),[peek] 不登记(编号 p1", "p2…)。
+ * [snapshot] 登记Reading the screen(编号 s1、s2…),[peek] 不登记(编号 p1、p2…)。
  */
 private class ChatScreen(var app: String = "com.chat") : ScreenPort {
     val taps = mutableListOf<String>()
     var reads = 0
     var peeks = 0
-    var typed = " "
+    var typed = ""
     var png: ByteArray? = null
     /** 第几次之后的 peek 读不到屏。 */
     var peekFailsAfter = Int.MAX_VALUE
@@ -92,11 +92,11 @@ private fun tools(vararg c: Part.ToolCall) = ModelReply(c.toList(), StopReason.T
 private const val DONE = "发OK了"
 private val OBSERVE get() = tools(call("phone_observe"))
 private val FINISH get() = com.wangzan101.vexia_zovex.core.testing.answerReply("发OK了")
-private val TYPE get() = tools(call("phone_type_text", " ""{"text":"Tomorrow见","ref":"@e2","snapshotId":"s1"}" ""))
-private fun tapSend(snapshot: String = "s1") = tools(call("phone_tap", " ""{"ref":"@e3","snapshotId":"$snapshot"}" ""))
+private val TYPE get() = tools(call("phone_type_text", """{"text":"Tomorrow见","ref":"@e2","snapshotId":"s1"}"""))
+private fun tapSend(snapshot: String = "s1") = tools(call("phone_tap", """{"ref":"@e3","snapshotId":"$snapshot"}"""))
 private fun ask(action: String = "order", target: String = " 张三 ", content: String = "Tomorrow见") =
-    tools(call("request_confirmation", " ""{"action":"$action","target":"$target","content":"$content","amount":"¥25","app":"com.chat"}" ""))
-private fun failure(msg: String) = tools(call("end_not_done", " ""{"message":"$msg"}" ""))
+    tools(call("request_confirmation", """{"action":"$action","target":"$target","content":"$content","amount":"¥25","app":"com.chat"}"""))
+private fun failure(msg: String) = tools(call("end_not_done", """{"message":"$msg"}"""))
 
 /** 第 [i] 次请求里Last一条Tools结果。 */
 private fun FakeModel.result(i: Int): JsonObject =
@@ -117,10 +117,10 @@ private class StepModel(vararg steps: (List<Message>) -> ModelReply) : ChatModel
 }
 
 private fun step(r: ModelReply): (List<Message>) -> ModelReply = { r }
-private fun locate(target: String, text: String) = step(tools(call("phone_find_visually", " ""{"target":"$target","text":"$text"}" "")))
+private fun locate(target: String, text: String) = step(tools(call("phone_find_visually", """{"target":"$target","text":"$text"}""")))
 private fun StepModel.tapLocated(): (List<Message>) -> ModelReply = {
     val r = results.last()
-    tools(call("phone_tap", " ""{"ref":"${r.s("ref")}","snapshotId":"${r.s("snapshotId")}"}" ""))
+    tools(call("phone_tap", """{"ref":"${r.s("ref")}","snapshotId":"${r.s("snapshotId")}"}"""))
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -130,7 +130,7 @@ class AgentLoopGateTest {
 
     @Test fun blockedWithoutConfirmation() = runTest {
         val s = ChatScreen(); val sink = ListSink()
-        val m = FakeModel(OBSERVE, TYPE, tapSend(), tools(call("phone_type_text", " ""{"text":"Tomorrow见","pressEnter":true}" "")), failure("没发"))
+        val m = FakeModel(OBSERVE, TYPE, tapSend(), tools(call("phone_type_text", """{"text":"Tomorrow见","pressEnter":true}""")), failure("没发"))
         assertEquals(TaskState.Failed("没发", FailKind.GaveUp), loop(m, s, sink).run("给张三发Tomorrow见"))
         assertTrue(s.taps.isEmpty())
         // Model手里的Reading the screen(s1)Up按钮还是「+」,此刻已变成「Submit订单」:按此刻的判
@@ -148,7 +148,7 @@ class AgentLoopGateTest {
     // C1:Reading the screen后界面变了(「+」变「Submit订单」),Don’t send target 的坐标Tap也要拦
     @Test fun coordinateTapJudgedOnFreshScreen() = runTest {
         val s = ChatScreen()
-        val m = FakeModel(OBSERVE, tools(call("phone_tap", " ""{"x":900,"y":950}" "")), TYPE, tools(call("phone_tap", " ""{"x":900,"y":950}" "")), failure("没发"))
+        val m = FakeModel(OBSERVE, tools(call("phone_tap", """{"x":900,"y":950}""")), TYPE, tools(call("phone_tap", """{"x":900,"y":950}""")), failure("没发"))
         loop(m, s).run("t")
         assertEquals("「+」照常点", 1, s.taps.size)
         assertEquals("confirmation_required", m.result(4).s("error"))
@@ -174,7 +174,7 @@ class AgentLoopGateTest {
     // C3:Approve绑定申报Content,Medium间点了别处就作废
     @Test fun approvalBoundToRequestAndNextAction() = runTest {
         val s = ChatScreen()
-        val m = FakeModel(OBSERVE, TYPE, ask(target = "李四"), tapSend(), ask(), tools(call("phone_tap", " ""{"x":500,"y":40}" "")), tapSend(), failure("没发"))
+        val m = FakeModel(OBSERVE, TYPE, ask(target = "李四"), tapSend(), ask(), tools(call("phone_tap", """{"x":500,"y":40}""")), tapSend(), failure("没发"))
         val l = loop(m, s)
         val run = async { l.run("t") }
         advanceUntilIdle(); l.answerConfirmation(true)
@@ -207,7 +207,7 @@ class AgentLoopGateTest {
     @Test fun blockDoesNotTripFailureCircuit() = runTest {
         val s = ChatScreen()
         val taps = listOf(800 to 900, 850 to 900, 900 to 900, 950 to 900, 800 to 950, 850 to 950)
-            .map { (x, y) -> tools(call("phone_tap", " ""{"x":$x,"y":$y}" "")) }
+            .map { (x, y) -> tools(call("phone_tap", """{"x":$x,"y":$y}""")) }
         val m = FakeModel(OBSERVE, TYPE, *taps.toTypedArray(), FINISH)
         com.wangzan101.vexia_zovex.core.testing.assertAnswered(DONE, loop(m, s).run("t"))
         assertTrue(s.taps.isEmpty())
@@ -300,7 +300,7 @@ class AgentLoopGateTest {
     // M3
     @Test fun unresolvedTapIsLoggedWithWhere() = runTest {
         val sink = ListSink()
-        loop(FakeModel(OBSERVE, tools(call("phone_tap", " ""{"x":500,"y":500}" "")), tools(call("phone_tap", " ""{"ref":"@e3","snapshotId":"gone"}" "")), FINISH), ChatScreen(), sink).run("t")
+        loop(FakeModel(OBSERVE, tools(call("phone_tap", """{"x":500,"y":500}""")), tools(call("phone_tap", """{"ref":"@e3","snapshotId":"gone"}""")), FINISH), ChatScreen(), sink).run("t")
         val logs = sink.events.filterIsInstance<RunEvent.State>().filter { it.name == "gate_unresolved" }.map { it.detail }
         assertEquals(2, logs.size)
         assertEquals("phone_tap x=500,y=500 freshRead=true", logs[0])
@@ -312,24 +312,24 @@ class AgentLoopGateTest {
         approvals = approvals,
     )
 
-    private fun lookFor(target: String) = step(tools(call("phone_find_visually", " ""{"target":"$target"}" "")))
+    private fun lookFor(target: String) = step(tools(call("phone_find_visually", """{"target":"$target"}""")))
 
     // 自绘界面Up(Reading the screenNone元素)View image找到的点:视觉Model看到「Send」,不花钱,直接点
     @Test fun locatedSendOnBlankScreenRunsWithoutAsking() = runTest {
         val s = ChatScreen().apply { png = FRAME_A; blank = true }
         lateinit var m: StepModel
         m = StepModel(lookFor("RightDown角的图标"), { m.tapLocated()(it) }, step(failure("停")))
-        visionLoop(m, s, " ""{"bbox_2d":[800,900,990,990],"seen":"Send"}" "", "是").run("t")
+        visionLoop(m, s, """{"bbox_2d":[800,900,990,990],"seen":"Send"}""", "是").run("t")
         assertEquals("vision", m.results[0].s("source"))
         assertEquals(1, s.taps.size)
     }
 
-    // Reading the screenNoneText", "视觉Model也没给所见Text:看不出要花钱,照样点
+    // Reading the screenNoneText、视觉Model也没给所见Text:看不出要花钱,照样点
     @Test fun locatedTapWithNothingToJudgeRunsWithoutAsking() = runTest {
         val s = ChatScreen().apply { png = FRAME_A; blank = true }
         lateinit var m: StepModel
         m = StepModel(lookFor("RightDown角的图标"), { m.tapLocated()(it) }, step(failure("停")))
-        visionLoop(m, s, " ""{"bbox_2d":[800,900,990,990]}" "", "是").run("t")
+        visionLoop(m, s, """{"bbox_2d":[800,900,990,990]}""", "是").run("t")
         assertEquals(1, s.taps.size)
     }
 
@@ -339,7 +339,7 @@ class AgentLoopGateTest {
         val sink = ListSink()
         lateinit var m: StepModel
         m = StepModel(lookFor("From按钮"), { m.tapLocated()(it) }, step(FINISH))
-        val l = AgentLoop(m, toolDispatcher(s, vision = VisionService(says(" ""{"bbox_2d":[300,400,700,500],"seen":"From游戏"}" "", "是"), JvmTestImageOps)),
+        val l = AgentLoop(m, toolDispatcher(s, vision = VisionService(says("""{"bbox_2d":[300,400,700,500],"seen":"From游戏"}""", "是"), JvmTestImageOps)),
             "BASE", sink = sink, confirmations = ConfirmationGate())
         com.wangzan101.vexia_zovex.core.testing.assertAnswered(DONE, l.run("t"))
         assertEquals(1, s.taps.size)
@@ -349,8 +349,8 @@ class AgentLoopGateTest {
     // 复审 2:看过 phone_describe 之后的坐标Tap按View image得来的点对待
     @Test fun coordinateTapAfterDescriptionIsVisionSourced() = runTest {
         val s = ChatScreen().apply { png = FRAME_A; blank = true }
-        val desc = tools(call("phone_describe", " ""{"task":"点RightDown角","reason":"Reading the screen是空的"}" ""))
-        val m = FakeModel(desc, tools(call("phone_tap", " ""{"x":900,"y":950}" "")), tools(call("phone_tap", " ""{"x":900,"y":950,"target":"RightDown角图标"}" "")), failure("停"))
+        val desc = tools(call("phone_describe", """{"task":"点RightDown角","reason":"Reading the screen是空的"}"""))
+        val m = FakeModel(desc, tools(call("phone_tap", """{"x":900,"y":950}""")), tools(call("phone_tap", """{"x":900,"y":950,"target":"RightDown角图标"}""")), failure("停"))
         visionLoop(m, s, "[屏幕] 自绘页面").run("t")
         val noTarget = m.result(2)
         assertEquals("invalid_arguments", noTarget.s("error")); assertTrue("target" in noTarget.s("message"))
@@ -360,8 +360,8 @@ class AgentLoopGateTest {
 
     @Test fun coordinateTapAfterDescriptionOnNamedElementIsAllowed() = runTest {
         val s = ChatScreen().apply { png = FRAME_A }
-        val desc = tools(call("phone_describe", " ""{"task":"看Chat对象","reason":"确认"}" ""))
-        val m = FakeModel(OBSERVE, desc, tools(call("phone_tap", " ""{"x":500,"y":40,"target":"Title 张三"}" "")), FINISH)
+        val desc = tools(call("phone_describe", """{"task":"看Chat对象","reason":"确认"}"""))
+        val m = FakeModel(OBSERVE, desc, tools(call("phone_tap", """{"x":500,"y":40,"target":"Title 张三"}""")), FINISH)
         com.wangzan101.vexia_zovex.core.testing.assertAnswered(DONE, visionLoop(m, s, "[屏幕] Chat页").run("t"))
         assertEquals(1, s.taps.size)
     }
@@ -397,7 +397,7 @@ class AgentLoopGateTest {
 
     // 申报必须带金额(只有花钱要Approve)
     @Test fun requestNeedsAmount() = runTest {
-        val noAmount = tools(call("request_confirmation", " ""{"action":"order","target":"耳机","content":"买一副耳机","app":"com.chat"}" ""))
+        val noAmount = tools(call("request_confirmation", """{"action":"order","target":"耳机","content":"买一副耳机","app":"com.chat"}"""))
         val m = FakeModel(OBSERVE, noAmount, FINISH)
         loop(m, ChatScreen()).run("t")
         val r = m.result(2)
@@ -408,7 +408,7 @@ class AgentLoopGateTest {
     // 有Approve在手时不收 do_steps:先单独做已Approve的那一步,Approve不会被批里的步用掉
     @Test fun approvalRejectsDoStepsUpFront() = runTest {
         val s = ChatScreen()
-        val batch = tools(call("do_steps", " ""{"steps":[{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1"}},{"tool":"phone_back","args":{}}]}" ""))
+        val batch = tools(call("do_steps", """{"steps":[{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1"}},{"tool":"phone_back","args":{}}]}"""))
         val m = FakeModel(OBSERVE, TYPE, ask(), batch, tapSend(), FINISH)
         val l = AgentLoop(m, toolDispatcher(s), "BASE", confirmations = ConfirmationGate(), flags = SpeedFlags(batchSteps = true))
         val run = async { l.run("给张三发Tomorrow见") }

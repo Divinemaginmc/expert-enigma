@@ -62,7 +62,7 @@ import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.io.File
 
-/** Conversations页的Attachments:「＋」的回调", "Photos页", "Input框Up方待发的那一排", "Send去的Messages怎么画。 */
+/** Conversations页的Attachments:「＋」的回调、Photos页、Input框Up方待发的那一排、Send去的Messages怎么画。 */
 @RunWith(AndroidJUnit4::class)
 class ChatAttachmentsTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -74,7 +74,7 @@ class ChatAttachmentsTest {
 
     private fun composer(
         attachments: List<PendingAttachment> = emptyList(),
-        text: String = " ",
+        text: String = "",
         mode: ComposerMode = ComposerMode.Idle,
         rejected: List<AttachmentFailure> = emptyList(),
         onSend: () -> Unit = {},
@@ -311,7 +311,7 @@ class ChatAttachmentsTest {
         return file to PendingAttachment(uri, "recent-preview.png", file.length(), photo = true)
     }
 
-    /** 等某个标签出现。View页刚起步", "两个界面都还没注册的一瞬间查不到任何界面,这时接着等。 */
+    /** 等某个标签出现。View页刚起步、两个界面都还没注册的一瞬间查不到任何界面,这时接着等。 */
     private fun waitForKey(tag: String) = compose.waitUntil(5_000) {
         try {
             compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
@@ -351,7 +351,7 @@ class ChatAttachmentsTest {
         val previewed = mutableListOf<String>()
         recentRow(recent, selected = listOf(recent[0]), onToggle = { toggled += it.uri }, onPreview = { previewed += it.uri })
         val cells = compose.onAllNodesWithTag("recent-photo")
-        // Long-pressing已选Medium的第 1 张:只Preview,还是选Medium的", "序号不变
+        // Long-pressing已选Medium的第 1 张:只Preview,还是选Medium的、序号不变
         cells[0].performTouchInput { longClick() }
         assertEquals(listOf("content://m/1"), previewed)
         cells[0].assertIsSelected()

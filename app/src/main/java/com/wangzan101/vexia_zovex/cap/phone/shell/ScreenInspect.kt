@@ -35,7 +35,7 @@ import kotlin.system.exitProcess
  *
  * 只在 shell 身份(uid 2000)Down运行。`UiAutomation` 一律用 [UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES] Connection:
  * Default的Connection(flags = 0,也就是系统自带的 `uiautomator dump`)会把 Vexia Zovex 等OtherAccessibility service断开。
- * 拿不到带 flags 的Connection时报 `unsupported`,绝不退回DefaultConnection。不Tap", "不Input", "不Change a setting;
+ * 拿不到带 flags 的Connection时报 `unsupported`,绝不退回DefaultConnection。不Tap、不Input、不Change a setting;
  * Password框不OutputText和描述,控件数和深度有Up限(见 [ScreenInspectTree])。整个过程不超过 [WATCHDOG_MS]。
  * 不写日志:屏幕Content只出Now这一行Output里。
  */
@@ -51,7 +51,7 @@ object ScreenInspect {
             finish(failure("shell_required"), 2)
         }
         val done = AtomicBoolean(false)
-        // binder Calls卡住(系统忙", "Apply不回话)时也按时退出,不留进程
+        // binder Calls卡住(系统忙、Apply不回话)时也按时退出,不留进程
         Thread {
             try {
                 Thread.sleep(WATCHDOG_MS)
@@ -102,7 +102,7 @@ object ScreenInspect {
             val budget = InspectBudget()
             val displays = windowsByDisplay(automation)
             val windows = buildJsonArray {
-                // 获得焦点的", "活动的窗口先读,总预算不够时截掉的是其余窗口
+                // 获得焦点的、活动的窗口先读,总预算不够时截掉的是其余窗口
                 val all = displays.flatMap { (displayId, list) -> list.map { displayId to it } }
                 for ((displayId, window) in ScreenInspectTree.windowOrder(all, { it.second.isFocused }, { it.second.isActive })) {
                     add(window(displayId, window, budget))
@@ -166,7 +166,7 @@ object ScreenInspect {
 /**
  * 在 shell 进程里建一个 [UiAutomation] 并带 flags 连Up。系统None给 shell 进程的公开构造方法,
  * 这几处都是Hide API,逐个按Capabilities探测,缺了就整个Unavailable(由Calls方报 `unsupported`),不Change走别的Connection:
- * - `android.app.UiAutomationConnection` None参构造", "`android.app.IUiAutomationConnection`:安卓 4.3(API 18)起;
+ * - `android.app.UiAutomationConnection` None参构造、`android.app.IUiAutomationConnection`:安卓 4.3(API 18)起;
  * - `UiAutomation(Looper, IUiAutomationConnection)`:API 18 起,AOSP 里 `uiautomator` 的 shell Package装就这样建(安卓 10–15 的源码里都在,
  *   各Versions真机仍需验收);找不到时试安卓 14(API 34)加的 `UiAutomation(Context, IUiAutomationConnection)`,
  *   Context 的主线程Use成我们的 [Looper](Connection回调排在这条线程Up,不能用没在转的主线程);

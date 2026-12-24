@@ -18,7 +18,7 @@ import java.security.MessageDigest
 /**
  * 把随 App 打Package的SkillsScript(清单 + 清单列出的Files)同步到 `files/sandbox/skills/`,Sandbox里是 `/opt/vexia_zovex/skills`。
  * 这个Directory在Sandbox里写得动(PRoot 的绑定是可写的),所以每次都按磁盘Up实际的Content核对:和打Package的一模一样才不动;
- * 多出", "缺少", "Change过的Files,or出现链接等非普通Files,都先在旁边写一份New的再整体UseUp。
+ * 多出、缺少、Change过的Files,or出现链接等非普通Files,都先在旁边写一份New的再整体UseUp。
  *
  * 并行任务:同步由 [lock] 串行;UseDirectory的那一刻,另一个任务里正在启动的Script可能找不到Files而报错(照实Back),
  * 已经在跑的解释器早把Script读进去了,不受影响。run_bundled_script 跑之前还会再逐字节核对一次([matches])。
@@ -31,7 +31,7 @@ object SkillsSync {
     @VisibleForTesting
     @Volatile var extraForTests: Map<String, ByteArray> = emptyMap()
 
-    /** UserImportedStandardSkills(In use", "试用的)要放进 `imported/<name>/` 的Files;VexiaZovexApp 接Up个人Skills存储。 */
+    /** UserImportedStandardSkills(In use、试用的)要放进 `imported/<name>/` 的Files;VexiaZovexApp 接Up个人Skills存储。 */
     @Volatile var imported: () -> Map<String, ByteArray> = { emptyMap() }
 
     val bundled: Map<String, ByteArray> get() {
@@ -40,7 +40,7 @@ object SkillsSync {
     }
 
     /**
-     * 和安装", "Reset经 [SandboxTree] 互斥(安装里的这一步就在安装持有的License里跑);[proceed] 在拿到License后再看一次:
+     * 和安装、Reset经 [SandboxTree] 互斥(安装里的这一步就在安装持有的License里跑);[proceed] 在拿到License后再看一次:
      * 等License期间Runtime被Reset了(不再就绪)就不写,免得在刚删空的Directory里又建出SkillsDirectory。
      */
     suspend fun sync(dirs: SandboxDirs, files: Map<String, ByteArray> = bundled, proceed: () -> Boolean = { true }) = dirs.tree.shared { lock.withLock {
@@ -73,7 +73,7 @@ object SkillsSync {
         false
     }
 
-    /** Directory里所有Files(相对路径 → Content);有链接", "特殊Files", "过Largeor读不了时为 null(一律当作不一致)。列Directory只为找Name,Content经关口读。 */
+    /** Directory里所有Files(相对路径 → Content);有链接、特殊Files、过Largeor读不了时为 null(一律当作不一致)。列Directory只为找Name,Content经关口读。 */
     private fun onDisk(dirs: SandboxDirs): Map<String, ByteArray>? {
         val base = dirs.skills.toPath()
         if (!Files.isDirectory(base, LinkOption.NOFOLLOW_LINKS)) return null
@@ -112,6 +112,6 @@ object SkillsSync {
             md.update(bytes.size.toString().toByteArray()); md.update(0)
             md.update(bytes)
         }
-        return md.digest().joinToString(" ") { "%02x".format(it) }
+        return md.digest().joinToString("") { "%02x".format(it) }
     }
 }

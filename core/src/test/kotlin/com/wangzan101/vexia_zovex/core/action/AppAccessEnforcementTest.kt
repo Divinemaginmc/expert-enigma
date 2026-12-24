@@ -34,7 +34,7 @@ class AppAccessEnforcementTest {
         assertTrue(blocked is ActionOutcome.Refused)
         assertEquals("app_blocked", (blocked as ActionOutcome.Refused).code)
         assertEquals(0, reads)
-        val shell = executor.run(Part.ToolCall("shell", "phone_system_command", " ""{"command":"id"}" ""), Origin.Model(2))
+        val shell = executor.run(Part.ToolCall("shell", "phone_system_command", """{"command":"id"}"""), Origin.Model(2))
         assertTrue("$shell", shell is ActionOutcome.Ran)
         assertEquals(1, commands)
         assertEquals(0, reads)
@@ -58,7 +58,7 @@ class AppAccessEnforcementTest {
             packages = { listOf(pkg) })
         val executor = ActionExecutor(toolDispatcher(screen), OperationGuards(), null, gate = {},
             recorder = ActionRecorder(com.wangzan101.vexia_zovex.core.run.record.RunSink.NONE), autonomous = true)
-        val outcome = executor.run(Part.ToolCall("launch", "phone_launch_app", " ""{"package":"com.allowed"}" ""), Origin.Model(1))
+        val outcome = executor.run(Part.ToolCall("launch", "phone_launch_app", """{"package":"com.allowed"}"""), Origin.Model(1))
         assertTrue("$outcome", outcome is ActionOutcome.Ran)
         assertEquals("com.allowed", pkg)
         assertEquals(0, blockedReads)
@@ -76,7 +76,7 @@ class AppAccessEnforcementTest {
             packages = { listOf(pkg) })
         val executor = ActionExecutor(toolDispatcher(screen), OperationGuards(), null, gate = {},
             recorder = ActionRecorder(com.wangzan101.vexia_zovex.core.run.record.RunSink.NONE), autonomous = true)
-        val outcome = executor.run(Part.ToolCall("tap", "phone_tap", " ""{"x":100,"y":100}" ""), Origin.Model(1))
+        val outcome = executor.run(Part.ToolCall("tap", "phone_tap", """{"x":100,"y":100}"""), Origin.Model(1))
         assertTrue("$outcome", outcome is ActionOutcome.Refused)
         assertEquals("app_blocked", (outcome as ActionOutcome.Refused).code)
     }
@@ -107,7 +107,7 @@ class AppAccessEnforcementTest {
         assertTrue("$end", end is TaskState.Succeeded)
         assertEquals(0, reads)
         assertEquals(2, calls)
-        assertEquals(true, toolResult?.contains("\"error\":\"app_blocked\" "))
+        assertEquals(true, toolResult?.contains("\"error\":\"app_blocked\""))
         assertEquals(true, toolResult?.contains("disabled by the user"))
     }
 }

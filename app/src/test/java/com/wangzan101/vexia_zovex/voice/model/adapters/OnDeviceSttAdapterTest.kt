@@ -302,7 +302,7 @@ class OnDeviceSttAdapterTest {
         val wrapped = VoiceModelError.OnDeviceFailed("x", RuntimeException(ModelError.Network()))
         assertTrue(generateSequence<Throwable>(wrapped) { it.cause }.none { it is ModelError })
     }
-    /** 真正的原生解码会占住线程", "Cancel不了:到点要立刻UseNext match,原生Model等解码Until才关。 */
+    /** 真正的原生解码会占住线程、Cancel不了:到点要立刻UseNext match,原生Model等解码Until才关。 */
     @Test fun blockingDecodeIsBoundedByBudgetAndEngineOutlivesIt() = runBlocking {
         val entry = testPackEntry()
         installTestPack(root, entry)

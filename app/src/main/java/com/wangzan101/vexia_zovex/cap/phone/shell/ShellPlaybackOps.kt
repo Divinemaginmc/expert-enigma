@@ -80,7 +80,7 @@ private fun AudioPlaybackConfiguration.piid(): Int = CONFIG.getMethod("getPlayer
 
 /**
  * 经 PlayerProxy 给Play器套一条音量恒为 [volume] 的 VolumeShaper,编号固定为 [SHAPER_ID](系统保留段里没被占用的一个),
- * 再套同一编号时替Use前一条。API type拿不到", "Play器已释放时Back false。
+ * 再套同一编号时替Use前一条。API type拿不到、Play器已释放时Back false。
  */
 private fun applyShaper(c: AudioPlaybackConfiguration, volume: Float): Boolean = runCatching {
     val proxy = CONFIG.getMethod("getPlayerProxy").invoke(c) ?: return false
@@ -94,6 +94,6 @@ private fun applyShaper(c: AudioPlaybackConfiguration, volume: Float): Boolean =
     true
 }.onFailure { VexiaZovexLog.w(TAG, "cannot apply volume shaper", it) }.getOrDefault(false)
 
-/** 系统 VolumeShaper 编号是 0..15(1 压Low别的 App", "2 淡出", "3", "4 也有用处);取一个没用Up的。 */
+/** 系统 VolumeShaper 编号是 0..15(1 压Low别的 App、2 淡出、3、4 也有用处);取一个没用Up的。 */
 private const val SHAPER_ID = 13
 private const val SHAPER_MS = 50L

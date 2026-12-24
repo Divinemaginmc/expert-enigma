@@ -315,13 +315,13 @@ class ShellCallAudioTest {
         assertEquals(0L, stats.playbackHeadFrames)
     }
 
-    /** Error原因里的Device摘要:类型码", "Device名", "Supported的采样率;还没路由到Device时明Speak。 */
+    /** Error原因里的Device摘要:类型码、Device名、Supported的采样率;还没路由到Device时明Speak。 */
     @Test
     fun routeDeviceNamesTypeNameAndRates() {
         assertEquals("type ${AudioDeviceInfo.TYPE_TELEPHONY} 'Telephony Tx' 44100/48000Hz",
             ShellCallAudio.routeDevice(AudioDeviceInfo.TYPE_TELEPHONY, " Telephony Tx ", intArrayOf(44100, 48000)))
         assertEquals("type ${AudioDeviceInfo.TYPE_BUILTIN_SPEAKER} any rate",
-            ShellCallAudio.routeDevice(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, " ", intArrayOf()))
+            ShellCallAudio.routeDevice(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, "", intArrayOf()))
         assertEquals("none", ShellCallAudio.routeDevice(null, null, null))
     }
 }

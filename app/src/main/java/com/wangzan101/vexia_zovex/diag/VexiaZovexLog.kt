@@ -9,7 +9,7 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
- * 进程内的环形日志:警告和错误照常进 logcat,同时留Recent [CAPACITY] 条在内存里;定期", "崩溃时", "收DiagnosticsorExportRecords时
+ * 进程内的环形日志:警告和错误照常进 logcat,同时留Recent [CAPACITY] 条在内存里;定期、崩溃时、收DiagnosticsorExportRecords时
  * 落到 `files/logs/recent.log`。进程起来时把Up次的 recent.log Rename chat成 previous.log,崩溃前那一段留得住。
  * App 里的警告和错误都经这里([w] / [e],参数和 `Log.w` / `Log.e` 一样),不直接调 `android.util.Log.w/e`(LogRuleTest 守着);
  * `Log.i` / `Log.d` 只进 logcat,不经这里。
@@ -98,7 +98,7 @@ object VexiaZovexLog {
         }.getOrNull()
     }
 
-    /** 落盘的日志Files(recent", "previous", "logcat 里有的)。 */
+    /** 落盘的日志Files(recent、previous、logcat 里有的)。 */
     fun files(): List<File> {
         val d = dir ?: return emptyList()
         return listOf(RECENT, PREVIOUS, LOGCAT).map { File(d, it) }.filter { it.isFile }

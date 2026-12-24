@@ -29,10 +29,10 @@ import kotlin.random.Random
 
 /**
  * App 里的节奏接在执行入口Up:单步和一批里的每一步都在动作之前补足停留,停了多久记成这次Calls的Wait;
- * 「Fast」不停;限制浏览Fast慢的 App Use屏到了Up限就不做", "报 page_limit,Type照常,User答话后接着做;停留里轻轻滚过只进Run records。
+ * 「Fast」不停;限制浏览Fast慢的 App Use屏到了Up限就不做、报 page_limit,Type照常,User答话后接着做;停留里轻轻滚过只进Run records。
  */
 class AppDwellTest {
-    /** 一个 App:每TappingUse一整屏(六条不同的Content);Remember点", "Type", "轻轻滚了几Down。 */
+    /** 一个 App:每TappingUse一整屏(六条不同的Content);Remember点、Type、轻轻滚了几Down。 */
     private class Pages(private val pkg: String = "com.slow") : ScreenPort by FakeScreen() {
         var page = 0
         val calls = mutableListOf<String>()
@@ -54,7 +54,7 @@ class AppDwellTest {
 
     private suspend fun ActionExecutor.tap(t: ToolDispatcher): ToolExecution {
         val sid = t.execute(Part.ToolCall("o", "phone_observe", "{}")).content["snapshotId"]!!.jsonPrimitive.content
-        return run(Part.ToolCall("t", "phone_tap", " ""{"ref":"@e2","snapshotId":"$sid"}" ""), Origin.Model(1)).execution()
+        return run(Part.ToolCall("t", "phone_tap", """{"ref":"@e2","snapshotId":"$sid"}"""), Origin.Model(1)).execution()
     }
 
     private fun ToolExecution.error() = (content["error"] as? JsonPrimitive)?.content
@@ -92,7 +92,7 @@ class AppDwellTest {
         assertTrue(currentTime - before >= second.waitMs)
         // 一批里的每一步同样经执行入口停
         val sid = t.execute(Part.ToolCall("o", "phone_observe", "{}")).content["snapshotId"]!!.jsonPrimitive.content
-        val typed = ex.run(Part.ToolCall("b1", "phone_type_text", " ""{"ref":"@e1","snapshotId":"$sid","text":"YouOK"}" ""), Origin.Batch(2)).execution()
+        val typed = ex.run(Part.ToolCall("b1", "phone_type_text", """{"ref":"@e1","snapshotId":"$sid","text":"YouOK"}"""), Origin.Batch(2)).execution()
         assertTrue("${typed.waitMs}", typed.waitMs > 0)
     }
 
@@ -114,7 +114,7 @@ class AppDwellTest {
         assertEquals(3, screen.page)
         // Type照常
         val sid = t.execute(Part.ToolCall("o", "phone_observe", "{}")).content["snapshotId"]!!.jsonPrimitive.content
-        assertEquals(JsonPrimitive(true), ex.run(Part.ToolCall("y", "phone_type_text", " ""{"ref":"@e1","snapshotId":"$sid","text":"a"}" ""), Origin.Model(1)).execution().content["ok"])
+        assertEquals(JsonPrimitive(true), ex.run(Part.ToolCall("y", "phone_type_text", """{"ref":"@e1","snapshotId":"$sid","text":"a"}"""), Origin.Model(1)).execution().content["ok"])
         // User答过话:接着做
         t.noteUserAnswer("还要接着看吗?", "Resume")
         assertEquals(JsonPrimitive(true), ex.tap(t).content["ok"])

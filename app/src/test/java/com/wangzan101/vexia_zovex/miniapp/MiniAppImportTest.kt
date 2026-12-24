@@ -25,7 +25,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.time.ZoneOffset
 
-/** Imported两步：给人看（再清一遍绑定", "清单问题", "Data能不能用）和装（不当自己的", "Data坏了照样装", "Data source一律关着）。 */
+/** Imported两步：给人看（再清一遍绑定、清单问题、Data能不能用）和装（不当自己的、Data坏了照样装、Data source一律关着）。 */
 class MiniAppImportTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -53,7 +53,7 @@ class MiniAppImportTest {
         val checked = mutableListOf<MiniAppManifest>()
         val bytes = MiniAppPackage.export(content(data = byteArrayOf(1, 2, 3)))
         val p = MiniAppTransfer.previewOf(bytes) { d, m -> checked += m; assertEquals(3, d.size); DataCheck.Usable(mapOf("parcels" to 2)) }.getOrThrow()
-        // Package里带着的绑定不认：给人看的", "拿去核对Data的都是清过的清单
+        // Package里带着的绑定不认：给人看的、拿去核对Data的都是清过的清单
         assertEquals(listOf(emptyList<String>()), apps(p.content.manifest))
         assertEquals(listOf(emptyList<String>()), checked.map(::apps).flatten())
         assertEquals(emptyList<String>(), p.issues)

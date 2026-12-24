@@ -4,8 +4,8 @@ import com.wangzan101.vexia_zovex.calls.VolcRealtimeClient
 import kotlin.math.sin
 
 /**
- * 接通Notes音:本地合成的 [FIRST_TONE_HZ]Hz", "[SECOND_TONE_HZ]Hz 正弦各 [TONE_MS] 毫秒,
- * 线性淡入淡出避免爆音。直接写Play轨,不进Play队列", "不计入电平。
+ * 接通Notes音:本地合成的 [FIRST_TONE_HZ]Hz、[SECOND_TONE_HZ]Hz 正弦各 [TONE_MS] 毫秒,
+ * 线性淡入淡出避免爆音。直接写Play轨,不进Play队列、不计入电平。
  */
 object VoiceCallTone {
     const val TONE_MS = 65

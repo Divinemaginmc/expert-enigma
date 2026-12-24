@@ -15,7 +15,7 @@ class LearnBufferTest {
         assertTrue(b.capture(rec("a")))
         assertFalse(b.capture(rec("a", at = 5)))
         assertTrue(b.capture(rec("a", text = "changed")))
-        assertFalse(b.capture(rec("b", title = " ", text = " ")))
+        assertFalse(b.capture(rec("b", title = " ", text = "")))
         assertEquals(LearnBuffer.Summary(2, 2), b.state.value)
     }
 
@@ -29,7 +29,7 @@ class LearnBufferTest {
             dedup.admit(r)?.let { b.capture(r, it.newMessages) }
         }
         // 正文是空的,话在Messages列表里
-        post(100, " ", "Tomorrow三点开会" to 90)
+        post(100, "", "Tomorrow三点开会" to 90)
         // 锁屏期间来了两句,Notifications的正文只有Last一句
         post(200, "OK", "Tomorrow三点开会" to 90, "带Up合同" to 150, "OK" to 190)
         val batch = b.begin("com.chat")
@@ -43,12 +43,12 @@ class LearnBufferTest {
     @Test fun manyNewMessagesAreCappedKeepingTheNewest() {
         val b = LearnBuffer()
         val many = (1..9).map { NoticeMessage("A", "m$it", it.toLong()) }
-        assertTrue(b.capture(NoticeRecord("chat", "com.chat", 100, "Alice", " ", conversation = true, messages = many), many))
+        assertTrue(b.capture(NoticeRecord("chat", "com.chat", 100, "Alice", "", conversation = true, messages = many), many))
         val text = b.begin("com.chat").single().text
         assertEquals((9 - LearnTuning.NEW_LINES_MAX + 1..9).joinToString(" / ") { "A: m$it" }, text)
         val long = (1..3).map { NoticeMessage("A", "$it" + "x".repeat(120), it.toLong()) }
         val c = LearnBuffer()
-        c.capture(NoticeRecord("chat", "com.chat", 100, "Alice", " ", conversation = true, messages = long), long)
+        c.capture(NoticeRecord("chat", "com.chat", 100, "Alice", "", conversation = true, messages = long), long)
         val kept = c.begin("com.chat").single().text
         assertTrue(kept.length <= LearnTuning.TEXT_MAX)
         assertTrue(kept.startsWith("A: 3"))
@@ -59,7 +59,7 @@ class LearnBufferTest {
     }
 
     // 每来一句把同一条Notifications原样Resend一遍的 App:同样的Text隔得不久只记一次,跨过零点几分钟的Resend也不算第二天的;
-    // 但第二天真的又发来的同一句话是New的一次(话题", "联系人要靠它攒「出现了几天」)——归纳完了的也一样
+    // 但第二天真的又发来的同一句话是New的一次(话题、联系人要靠它攒「出现了几天」)——归纳完了的也一样
     @Test fun theSameTextCountsAgainOnlyAfterALongGap() {
         val day = 24 * 3_600_000L
         val b = LearnBuffer()
@@ -199,7 +199,7 @@ class LearnBufferTest {
         assertEquals(listOf(true, false), b.begin("com.shop").map { it.titleIsSpeaker })
     }
 
-    // 被认成StatusShow的那条Notifications之后被划掉:它的事件已经去掉了,不往回找同一个键UpEarlier的", "不相干的那条算反馈
+    // 被认成StatusShow的那条Notifications之后被划掉:它的事件已经去掉了,不往回找同一个键UpEarlier的、不相干的那条算反馈
     @Test fun dismissingAWithdrawnStatusDisplayDoesNotReachAnOlderEventOfTheKey() {
         val b = LearnBuffer()
         b.capture(rec("shared", at = 1_000, text = "一Small时前的WorksNotifications"))

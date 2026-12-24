@@ -20,7 +20,7 @@ class RunRecordZipTest {
     private val key = "sk-" + "a1B2c3D4e5F6g7H8i9J0k1L2"
     private val runId = "20261207-033700-abc123"
 
-    /** 打出来的 zip 有脱敏后的Records", "日志和崩溃Records,Don’t sendScreenshot,里面不再有 Key;临时Directory用完删掉。 */
+    /** 打出来的 zip 有脱敏后的Records、日志和崩溃Records,Don’t sendScreenshot,里面不再有 Key;临时Directory用完删掉。 */
     @Test fun zipCarriesRedactedRecordLogsAndCrashes() {
         val files = tmp.root.resolve("files")
         val dir = files.resolve("runs/$runId").also { it.mkdirs() }

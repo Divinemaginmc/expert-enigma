@@ -17,7 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Model页的Text:Roles卡", "Providers一行", "DeleteNotes,以及列表排序。 */
+/** Model页的Text:Roles卡、Providers一行、DeleteNotes,以及列表排序。 */
 class ModelsCopyTest {
     @get:Rule val texts = EnglishTexts()
 

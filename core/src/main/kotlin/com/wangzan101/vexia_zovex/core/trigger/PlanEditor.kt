@@ -33,9 +33,9 @@ enum class PlanValidation {
 private val CALL_NUMBER_SEPARATORS = Regex("[ ().-]")
 private val CALL_NUMBER = Regex("\\+?[0-9]{7,15}")
 
-/** 预Approved number的规范写法:去掉空格", "括号", "点和横线后是 7–15 位数字(可带开头的 +);不是号码时为 null。 */
+/** 预Approved number的规范写法:去掉空格、括号、点和横线后是 7–15 位数字(可带开头的 +);不是号码时为 null。 */
 fun normalizedCallNumber(value: String): String? =
-    value.trim().replace(CALL_NUMBER_SEPARATORS, " ").takeIf(CALL_NUMBER::matches)
+    value.trim().replace(CALL_NUMBER_SEPARATORS, "").takeIf(CALL_NUMBER::matches)
 
 class PlanValidationException(val reason: PlanValidation) : IllegalArgumentException(reason.name)
 
@@ -43,7 +43,7 @@ class PlanValidationException(val reason: PlanValidation) : IllegalArgumentExcep
 data class PlanDraft(
     val content: String,
     val reminder: Boolean = false,
-    val condition: String = " ",
+    val condition: String = "",
     val repeat: PlanRepeat = PlanRepeat.Once,
     val firstAt: String,
     val intervalMinutes: String = "60",
@@ -54,11 +54,11 @@ data class PlanDraft(
     val whenIdle: Boolean = false,
     val enabled: Boolean = true,
     val notifyWhen: ConditionNotify = ConditionNotify.BecomesMet,
-    val cooldownMinutes: String = " ",
+    val cooldownMinutes: String = "",
     val executionWindow: PlanExecutionWindow = PlanExecutionWindow.Anytime,
     val windowStart: String = "22:00",
     val windowEnd: String = "02:00",
-    val preauthorizedCallNumber: String = " ",
+    val preauthorizedCallNumber: String = "",
     /** Copy的首次执行恰OK是回拨后重复的钟点时，保留它的偏移；Time框Text和Time zone没Change过就按这个精确时刻Save，跟重复方式None关。 */
     val copiedFirstAt: ZonedDateTime? = null,
 )
@@ -84,19 +84,19 @@ private val PLAN_CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm",
 
 /** Edit框里的当地时刻;只要有一条填错就Back null,页面Resume让UserChange原文。 */
 fun planClockEntries(text: String): List<LocalTime>? = runCatching {
-    normalizedCalendarTimes(text.split(',', '，', '", "', ';', '；', '،', '\n')).map(LocalTime::parse)
+    normalizedCalendarTimes(text.split(',', '，', '、', ';', '；', '،', '\n')).map(LocalTime::parse)
 }.getOrNull()
 
 fun formatPlanClock(time: LocalTime): String = PLAN_CLOCK.format(time)
 
-/** TimeChoose器写回Edit框:补零", "去重", "排序,和Save时的钟点规则一致。 */
+/** TimeChoose器写回Edit框:补零、去重、排序,和Save时的钟点规则一致。 */
 fun normalizedClockText(times: List<LocalTime>): String =
     times.map(::formatPlanClock).distinct().sorted().joinToString(", ")
 
 fun newPlanDraft(nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): PlanDraft {
     val first = Instant.ofEpochMilli(nowMs).atZone(zone).plusHours(1).withSecond(0).withNano(0)
     return PlanDraft(
-        content = " ",
+        content = "",
         firstAt = EDIT_TIME.format(first),
         zone = zone.id,
         weekdays = setOf(first.dayOfWeek.value),
@@ -178,7 +178,7 @@ private fun PlanDraft.withCopiedFirstAt(atMs: Long): PlanDraft {
 }
 
 /**
- * 把表单变成可持久化的计划。Edit时只替Use表单负责的字段，保留 ID", "Conversations和执行账本；
+ * 把表单变成可持久化的计划。Edit时只替Use表单负责的字段，保留 ID、Conversations和执行账本；
  * 条件语义Change变后旧Value不能Resume作为New条件的比较基线。
  */
 fun editedTrigger(
@@ -250,7 +250,7 @@ fun editedTrigger(
                 invalid(PlanValidation.InvalidWeekdays)
             }
             val clocks = try {
-                normalizedCalendarTimes(draft.clock.split(',', '，', '", "', ';', '；', '،', '\n'))
+                normalizedCalendarTimes(draft.clock.split(',', '，', '、', ';', '；', '،', '\n'))
             } catch (e: Exception) {
                 invalid(PlanValidation.InvalidClock)
             }

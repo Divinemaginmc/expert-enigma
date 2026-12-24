@@ -16,7 +16,7 @@ import kotlinx.serialization.json.JsonObject
 /**
  * 这次运行照着做了哪几份个人Skills。用 `skill_read` 读过只Speak明看过,结果要记到真照着做了的SkillsUp(#569):
  *
- * 1. 读完之后OK动过手(点", "Input", "Open app", "开Web", "跑命令……,见 [ACTION_VERBS]);读完就AnswerorDiscard的不算。
+ * 1. 读完之后OK动过手(点、Input、Open app、开Web、跑命令……,见 [ACTION_VERBS]);读完就AnswerorDiscard的不算。
  * 2. Skills头部写了 App or网站时,同一次OK动作的结果必须能确认它在其Medium一个地方执行。
  *
  * 都按Run records里实际发生的算,不要Model自己申报。宁可少认:没认出来只是这次不记,认错了会让OKSkills被停用。

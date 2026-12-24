@@ -10,14 +10,14 @@ import java.time.ZoneId
 
 /**
  * 一个任务里User发来的屏幕:读出Speak明和Screenshot,把带屏幕的那句话Use成给Model的Look(见 [UserScreenPrompt])。
- * 这一句(开局原话", "插话)里的屏幕给全:那句话", "Screenshot([seesImages] 时)", "Details;之前几轮里的只剩一行。
+ * 这一句(开局原话、插话)里的屏幕给全:那句话、Screenshot([seesImages] 时)、Details;之前几轮里的只剩一行。
  * None [source](这个入口NoneUser屏幕)时那一行原样留着。
  */
 internal class UserScreenTurns(
     private val source: UserScreenSource?,
     private val zone: ZoneId,
     private val seesImages: Boolean,
-    /** 能问Vision model(有 view_user_screen 又有Vision model", "Main model看不到图)时Details里Speak一声。 */
+    /** 能问Vision model(有 view_user_screen 又有Vision model、Main model看不到图)时Details里Speak一声。 */
     private val canAskVision: Boolean,
     private val image: (ByteArray) -> Part,
     /** 这一句里给全的一屏(记进证据账本)。 */
@@ -25,7 +25,7 @@ internal class UserScreenTurns(
 ) {
     /**
      * UseOK一句:[said] 是User这句话(给Model的原话),[images] 接在它里面,[details] 是紧跟着的Details(Source → 正文);
-     * [words] 是User自己打的字(Memory引文", "意图判断", "LanguageNotes和Answer的Language检查只看它)。
+     * [words] 是User自己打的字(Memory引文、意图判断、LanguageNotes和Answer的Language检查只看它)。
      */
     class Rendered(val said: String, val images: List<Part>, val details: List<Pair<String, String>>, val words: String)
 
@@ -37,7 +37,7 @@ internal class UserScreenTurns(
         if (!p.hasScreen) return null
         val screens = p.screens.map { it to load(it) }
         screens.forEach { (_, s) -> s?.let(seen) }
-        val said = screens.mapIndexed { i, (id, s) -> UserScreenPrompt.said(id, s, if (i == screens.lastIndex) p.words else " ", zone) }
+        val said = screens.mapIndexed { i, (id, s) -> UserScreenPrompt.said(id, s, if (i == screens.lastIndex) p.words else "", zone) }
             .joinToString("\n")
         val images = if (!seesImages) emptyList() else screens.mapNotNull { (id, s) ->
             if (s == null || s.blocked) null else read { source?.image(id) }?.let(image)

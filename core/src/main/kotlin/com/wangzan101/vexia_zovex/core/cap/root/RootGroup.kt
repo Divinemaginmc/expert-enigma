@@ -34,7 +34,7 @@ private const val DEFAULT_TIMEOUT_SEC = 30
 private const val MAX_TIMEOUT_SEC = 300
 
 /**
- * 以 root 跑一条 Android shell 命令(经 su,uid 0),Back退出码", "StandardOutput与Standard错误(长的留头尾)。
+ * 以 root 跑一条 Android shell 命令(经 su,uid 0),Back退出码、StandardOutput与Standard错误(长的留头尾)。
  * Read only的命令(见 [RootCommandClass])直接跑;其余按参数声明成要问的一步:询问时先给User看这条命令,Approve了才跑。
  * 不动屏幕,进动作清单。
  */

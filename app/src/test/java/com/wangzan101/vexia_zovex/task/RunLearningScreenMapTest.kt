@@ -61,7 +61,7 @@ class RunLearningScreenMapTest {
 
     @Test fun writeFailureDoesNotThrow() {
         val store = MemStore().apply { failSave = true }
-        // 不抛", "结局照旧(learn Back notes)
+        // 不抛、结局照旧(learn Back notes)
         val notes = learn(store, listOf(tapEvent(listOf("首页"), listOf("Settings"))))
         assertEquals("run-1", notes.runId)
     }

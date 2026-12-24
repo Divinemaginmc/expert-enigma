@@ -19,7 +19,7 @@ data class RecentItem(val url: String, val title: String, val subtitle: String, 
 /** Input时Down面的一条联Think:[search] 为真是用CurrentSearch engine搜Input的这句,否则Open [url]。 */
 data class Suggestion(val title: String, val subtitle: String, val url: String, val search: Boolean, val host: String?)
 
-/** Start pageUp的排法:Recently opened", "Input联Think", "相对Time。都是纯函数,Name由Calls方按主机名给(见 [SiteLooks.face])。 */
+/** Start pageUp的排法:Recently opened、Input联Think、相对Time。都是纯函数,Name由Calls方按主机名给(见 [SiteLooks.face])。 */
 object StartPageModel {
     val RECENT_SOURCE: String get() = tr(R.string.browser_recent_source)
     /** 联Think里Recently opened的至多几条。 */

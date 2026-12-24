@@ -18,7 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 简约列表的分组卡片:同组各行交Up来的东西(图标", "Speak明)决定的整卡结果,第一帧就是最终Look。
+ * 简约列表的分组卡片:同组各行交Up来的东西(图标、Speak明)决定的整卡结果,第一帧就是最终Look。
  * 时钟不Automatic走,断言看到的就是第一帧的布局:各行交Up来以后触发的重组还没跑。
  */
 @RunWith(AndroidJUnit4::class)

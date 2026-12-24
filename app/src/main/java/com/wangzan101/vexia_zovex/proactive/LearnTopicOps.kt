@@ -17,11 +17,11 @@ import com.wangzan101.vexia_zovex.proactive.LearnRunner.Companion.MARK_DAY
 import com.wangzan101.vexia_zovex.proactive.LearnRunner.Companion.MARK_WEEK
 import com.wangzan101.vexia_zovex.proactive.LearnRunner.Companion.MARK_MONTH
 
-// 学习:主题与联系人的删Change合并", "Clear与Delete record
+// 学习:主题与联系人的删Change合并、Clear与Delete record
 internal fun LearnRunner.deleteTopic(id: String) {
     val p = loadedPool() ?: return
     if (p.delete(id)) {
-        // 先Remember来再存:没存Up", "进程又没了的,Down次读出来时补做(见 [LearnPurges])
+        // 先Remember来再存:没存Up、进程又没了的,Down次读出来时补做(见 [LearnPurges])
         val mark = MARK_TOPIC + id
         purges.topicPurges = purges.topicPurges - mark + mark
         topicPurgesApplied = topicPurgesApplied + mark
@@ -32,17 +32,17 @@ internal fun LearnRunner.deleteTopic(id: String) {
 }
 
 /**
- * 把话题 [fromId] 并进 [intoId](User在话题页Up做的;规则见 [TopicPool.merge]):事件Up", "联系人Up指着 [fromId] 的Change指 [intoId]。
+ * 把话题 [fromId] 并进 [intoId](User在话题页Up做的;规则见 [TopicPool.merge]):事件Up、联系人Up指着 [fromId] 的Change指 [intoId]。
  * 不走Delete那条路:并掉的Name不进「不再Records」,Connection也不丢。
  *
- * 和Delete一样先Remember来再存(见 [LearnPurges]),存Up了才划掉;没存Up", "进程又没了的,Down次读出来时照Remember的先后补做:
- * - 话题那份:不补做的话,Files里两个话题都还在。User并完接着把并OK那个删了(Delete是记着的", "会补做),
+ * 和Delete一样先Remember来再存(见 [LearnPurges]),存Up了才划掉;没存Up、进程又没了的,Down次读出来时照Remember的先后补做:
+ * - 话题那份:不补做的话,Files里两个话题都还在。User并完接着把并OK那个删了(Delete是记着的、会补做),
  *   补做时Files里None这次合并,并掉的那个就带着它的证据回来了,Name也不在「不再Records」里。
- * - 联系人那份:这会儿读不出来", "orChange了没存Up的,Files里连着的还是并掉的那个 id;等话题那份存Up了,
+ * - 联系人那份:这会儿读不出来、orChange了没存Up的,Files里连着的还是并掉的那个 id;等话题那份存Up了,
  *   Down次Edit就把这些Connection当成指着空处的去掉了。
  * 这一笔两份一次记Up([LearnPurges.addToTopicsAndContacts]):只记Up话题那一半的话,补做时联系人Up的Connection就丢了。
  *
- * 记号里只有两个 id,补做时两个话题都得在Files里。有一个还不在Files里(刚归纳出来", "没存Up的)时先存一次,还存不Up就不并——
+ * 记号里只有两个 id,补做时两个话题都得在Files里。有一个还不在Files里(刚归纳出来、没存Up的)时先存一次,还存不Up就不并——
  * 并了也记不住:进程一没,目标不在Files里,这次合并补不回来,并掉的那个又回来了。合并分不开,存不Down的时候宁可不做。
  *
  * 先存联系人再存话题:Medium途进程没了,联系人Up连着的是还在的那个话题。
@@ -71,7 +71,7 @@ internal fun LearnRunner.mergeTopic(fromId: String, intoId: String) {
     save(p)
 }
 
-/** 记着的一次合并:并掉的话题 id", "并进去的 id;不是合并的记号", "写得不对的为 null。 */
+/** 记着的一次合并:并掉的话题 id、并进去的 id;不是合并的记号、写得不对的为 null。 */
 internal fun LearnRunner.mergeIn(mark: String): Pair<String, String>? {
     if (!mark.startsWith(MARK_MERGE)) return null
     val ids = mark.removePrefix(MARK_MERGE).split(MERGE_INTO)
@@ -81,7 +81,7 @@ internal fun LearnRunner.mergeIn(mark: String): Pair<String, String>? {
 /**
  * Clear all:话题和联系人(联系人不记进「不再Records」,是重来)。哪一份读不出来,就把它的Files整份删掉:
  * Clear不能因为读不出来就什么都没做(联系人那份这样删时,「不再Records」的名单也没了:读不出来,留不住)。
- * 读得出来的照常清", "存,另存的旧Files一并删。
+ * 读得出来的照常清、存,另存的旧Files一并删。
  */
 internal fun LearnRunner.clearAll() {
     // 正在发的那一批Cancel,缓冲里没发的也清掉:不然Reply回来又把刚Clear的加回去,剩Down的NotificationsText过后还会发给Model
@@ -113,13 +113,13 @@ internal fun LearnRunner.clearAll() {
         contactsFlow.value = ContactsView()
     }
     dropBroken()
-    // Clear了", "落了盘的,None还要补做的Delete。既没存Up也没删掉的(Files里还是旧的):记一个「全清」,
-    // 内存里已经是空的了,Down次存Up时划掉;在那之Forward程没了的,Down次读出来时照它Clear(见 purgeTopics", "purgeContacts)
+    // Clear了、落了盘的,None还要补做的Delete。既没存Up也没删掉的(Files里还是旧的):记一个「全清」,
+    // 内存里已经是空的了,Down次存Up时划掉;在那之Forward程没了的,Down次读出来时照它Clear(见 purgeTopics、purgeContacts)
     purges.topicPurges = if (topicsCleared) emptySet() else setOf(MARK_ALL)
     topicPurgesApplied = purges.topicPurges
     purges.contactPurges = if (contactsCleared) emptySet() else setOf(MARK_ALL)
     contactPurgesApplied = purges.contactPurges
-    // Notifications原文和当日Messages归纳也清掉(删不掉的,它们各自记着,见 dropJournal", "dropDigest)
+    // Notifications原文和当日Messages归纳也清掉(删不掉的,它们各自记着,见 dropJournal、dropDigest)
     dropJournal()
     dropDigest()
     if (host != null) evaluate()
@@ -161,13 +161,13 @@ internal fun LearnRunner.allowDeletedContacts() {
 
 /**
  * [what] 是 [PURGE_SENSITIVE] or一个Package名:两份里各删一遍。先记进 [purges] 再做,删过的那份存Up了才划掉:
- * 所以当时读不出来的", "删了却没存Up就没了进程的,Down次读出来时([loadedPool]", "[loadedContacts])都会补做。
- * 存Up之后就不再记着,不会过后再做一遍", "把这之后New攒的也删掉。
+ * 所以当时读不出来的、删了却没存Up就没了进程的,Down次读出来时([loadedPool]、[loadedContacts])都会补做。
+ * 存Up之后就不再记着,不会过后再做一遍、把这之后New攒的也删掉。
  */
 internal fun LearnRunner.purge(what: String) {
     if (what != PURGE_SENSITIVE) {
-        // 这个 App 正在发的那一批(归纳话题的", "分段归纳的)Cancel,缓冲里它还没发的也去掉:
-        // 不然Reply回来又把刚清掉的话题", "联系人加回去,剩Down的NotificationsText过后还会发给Model
+        // 这个 App 正在发的那一批(归纳话题的、分段归纳的)Cancel,缓冲里它还没发的也去掉:
+        // 不然Reply回来又把刚清掉的话题、联系人加回去,剩Down的NotificationsText过后还会发给Model
         if (notesApp == what || buffer.sending().firstOrNull()?.packageName == what) stopRequest()
         buffer.purge { it != what }
         // 「清掉这个 App 的」也清Notifications原文里它的那些段;日志这时读不出来就整份删(原文不留着等以后补删)。
@@ -199,8 +199,8 @@ internal fun LearnRunner.purgeTopics(p: TopicPool, what: Set<String>) {
     if (what.isEmpty()) return
     val gone = HashSet<String>()
     // 照Remember的先后做(见 [LearnPurges]):并完才删的,删的是并OK那个,并进过它的Name要跟着进「不再Records」;
-    // 先删了一个Name", "后来又把同名的另一个并进别的,这个Name算并掉的。已经存Up了的再做一遍什么都不会变:
-    // 并掉", "删掉的那个 id 不在了,id 也不会再发给别的话题
+    // 先删了一个Name、后来又把同名的另一个并进别的,这个Name算并掉的。已经存Up了的再做一遍什么都不会变:
+    // 并掉、删掉的那个 id 不在了,id 也不会再发给别的话题
     for (w in what) when {
         w == MARK_ALL -> { gone += p.all().map { it.id }; p.clear() }
         w == PURGE_SENSITIVE -> gone += p.deleteSensitive()
@@ -232,7 +232,7 @@ internal fun LearnRunner.purgeContacts(c: ContactPool, what: Set<String>) {
 }
 
 /**
- * 在归纳那份Up照 [marks] 删一遍(Package名:去掉这个 App 的;记号:单删的那一句", "那一天", "那一周", "那个月)。
+ * 在归纳那份Up照 [marks] 删一遍(Package名:去掉这个 App 的;记号:单删的那一句、那一天、那一周、那个月)。
  * Back其Medium真删掉了东西的几项。
  */
 internal fun LearnRunner.applyDigestPurges(d: DigestPool, marks: Set<String>): Set<String> = marks.filterTo(HashSet()) { w ->
@@ -249,8 +249,8 @@ internal fun LearnRunner.applyDigestPurges(d: DigestPool, marks: Set<String>): S
 
 /**
  * 从归纳那份里删东西([marks] 的写法见 [applyDigestPurges])。删掉了什么就先记进 [purges] 再存,存Up了才划掉(见 [saveDigest]):
- * 没存Up", "进程又没了的,Down次读出来时补做([loadedDigest])。这时读不出来的整个Remember来,读得出来时补做。
- * 什么都没删掉", "但其Medium有Up回没存Up的:再存一次。[stopRequests]:删掉了东西就Cancel在做的当日(周", "月)归纳。
+ * 没存Up、进程又没了的,Down次读出来时补做([loadedDigest])。这时读不出来的整个Remember来,读得出来时补做。
+ * 什么都没删掉、但其Medium有Up回没存Up的:再存一次。[stopRequests]:删掉了东西就Cancel在做的当日(周、月)归纳。
  */
 internal fun LearnRunner.digestRemove(marks: Set<String>, stopRequests: Boolean = false) {
     if (marks.isEmpty()) return

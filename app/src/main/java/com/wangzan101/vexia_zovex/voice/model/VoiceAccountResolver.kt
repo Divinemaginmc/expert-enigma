@@ -21,7 +21,7 @@ interface VoiceProviderAccountSource {
     fun activeApiKey(id: String): String?
     fun hasKey(id: String): Boolean
     fun keyRevision(id: String): Long
-    fun headerToken(id: String): String = " "
+    fun headerToken(id: String): String = ""
     fun headers(provider: Provider): Map<String, String>
     /** 这家密钥池里有几把密钥;只有一把时没得轮Use。 */
     fun keyCount(id: String): Int = 1
@@ -54,7 +54,7 @@ sealed interface ResolvedAccount {
         val headers: Map<String, String>,
         val keyRevision: Long,
         override val credentialsConfigured: Boolean = credentials.configured,
-        private val headerToken: String = " ",
+        private val headerToken: String = "",
     ) : ResolvedAccount {
         override val configurationFingerprint: String
             get() = VoiceFingerprints.provider(provider, keyRevision, headerToken)
@@ -138,7 +138,7 @@ class VoiceAccountResolver(
         (model.account as? ResolvedAccount.ExistingProvider)?.let { providers.keyCount(it.provider.id) > 1 } == true
 
     /**
-     * 用 [model] 的Account发一次请求。借用ConversationsProvidersAccount的,走那家的密钥池,和ConversationsModel共用同一份密钥", "同一个轮询", "
+     * 用 [model] 的Account发一次请求。借用ConversationsProvidersAccount的,走那家的密钥池,和ConversationsModel共用同一份密钥、同一个轮询、
      * 同一份冷却:每次请求向池里现取一把,被拒(429/401/403,见 [keyRejectionOf])就照Conversations那边记账,Use池里Down一把Resend,
      * 每把最多一次([withKeyRotation])。[mayRetry] 为 false 时(比如流式Read aloud已经交出了Sound)不再Use密钥Resend。
      * 自带密钥的Voice services原样发一次。
@@ -152,7 +152,7 @@ class VoiceAccountResolver(
         val providerId = account.provider.id
         val resolvedKey = account.credentials.apiKey.ifBlank { null }
         val result = withKeyRotation(
-            // 和ConversationsModel的 keySupplier 一样每次请求现取:轮询", "Skipped冷却Medium的密钥都在池里做
+            // 和ConversationsModel的 keySupplier 一样每次请求现取:轮询、Skipped冷却Medium的密钥都在池里做
             nextKey = { providers.activeApiKey(providerId) ?: resolvedKey },
             ledger = providers.keyLedger(providerId),
             rejectionOf = { outcome: Result<T> ->
@@ -229,5 +229,5 @@ private object VoiceFingerprints {
 
     private fun sha256(value: String): String =
         MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
-            .joinToString(" ") { "%02x".format(it) }
+            .joinToString("") { "%02x".format(it) }
 }

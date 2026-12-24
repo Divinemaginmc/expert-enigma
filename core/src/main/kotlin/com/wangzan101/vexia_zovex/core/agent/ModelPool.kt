@@ -19,11 +19,11 @@ import com.wangzan101.vexia_zovex.core.net.ProxyFailure
 import kotlinx.coroutines.CancellationException
 import kotlin.random.Random
 
-/** 一次Calls的Error该不该UseMembers", "这个Members该冷却多久。 */
+/** 一次Calls的Error该不该UseMembers、这个Members该冷却多久。 */
 object FailoverPolicy {
     /**
-     * UseMembers能不能解决问题。限流", "5xx", "网络", "鉴权", "额度", "Model不存在/Unavailable", "Not supportedTools", "Sign in失效都Use;
-     * ContentRefuse", "Context超长", "请求本身不对", "整份Reply解析Error不Use(流式途Medium的坏ContentUse,同流断开)(见 [ModelErrors.transient] 的Retry分类)。
+     * UseMembers能不能解决问题。限流、5xx、网络、鉴权、额度、Model不存在/Unavailable、Not supportedTools、Sign in失效都Use;
+     * ContentRefuse、Context超长、请求本身不对、整份Reply解析Error不Use(流式途Medium的坏ContentUse,同流断开)(见 [ModelErrors.transient] 的Retry分类)。
      */
     fun canFailover(e: Throwable): Boolean = when (e) {
         is ModelError.RateLimited, is ModelError.Network, is ModelError.StreamCut -> true
@@ -65,7 +65,7 @@ data class MemberHealth(
     }
 }
 
-/** 每个Members的健康Status,按 [MemberKey] 共享:同一Providers的同一Model不管被几条Configuring", "几个组Quoted,冷却一次就够。 */
+/** 每个Members的健康Status,按 [MemberKey] 共享:同一Providers的同一Model不管被几条Configuring、几个组Quoted,冷却一次就够。 */
 class ModelHealthRegistry(private val now: () -> Long = System::currentTimeMillis) {
     private val states = HashMap<MemberKey, MemberHealth>()
 
@@ -91,7 +91,7 @@ class ModelHealthRegistry(private val now: () -> Long = System::currentTimeMilli
     fun noteFailure(key: MemberKey, error: Throwable) {
         val old = states[key] ?: MemberHealth()
         val unhealthy = FailoverPolicy.canFailover(error)
-        // ContentRefuse", "Context超长", "请求本身不对不代表这个Members坏了:只记次数,不计入连续Error/冷却/延迟评分
+        // ContentRefuse、Context超长、请求本身不对不代表这个Members坏了:只记次数,不计入连续Error/冷却/延迟评分
         val failures = if (unhealthy) old.consecutiveFailures + 1 else old.consecutiveFailures
         val cooldown = if (unhealthy) now() + FailoverPolicy.cooldownMs(error, failures) else old.cooldownUntilMs
         states[key] = old.copy(
@@ -140,7 +140,7 @@ data class PoolMember(
     val weight: Int = 1,
     val costRank: Int? = null,
     /** Providers在界面Up的Name;只用于Run records,不参与Choose。 */
-    val providerName: String = " ",
+    val providerName: String = "",
 ) {
     /** Run records里的Nickname:Providers · Model。 */
     val label: String get() = if (providerName.isEmpty()) key.model else "$providerName · ${key.model}"
@@ -148,7 +148,7 @@ data class PoolMember(
 
 /**
  * 一次Calls可以选的一组Model。单Model也Package成池(只有一个Members),这样 ModelCaller 只有一条路径;
- * [GroupPool] 是多个Members", "带健康和粘性的实现。
+ * [GroupPool] 是多个Members、带健康和粘性的实现。
  */
 interface ModelPool {
     val members: List<PoolMember>
@@ -169,7 +169,7 @@ interface ModelPool {
 
 /** 单Members池:行为和加组之前完全一样。 */
 class SingleMemberPool(override val members: List<PoolMember>) : ModelPool {
-    constructor(model: ChatModel) : this(listOf(PoolMember(MemberKey(" ", model.name), model)))
+    constructor(model: ChatModel) : this(listOf(PoolMember(MemberKey("", model.name), model)))
 
     override val groupName: String? = null
     override val capabilities: Capabilities get() = members.first().model.capabilities
@@ -194,7 +194,7 @@ class GroupWeights {
 
 /**
  * 一个Model groups建出来的池。除了 [ModelPool],还实现 [ChatModel]/[StreamingChatModel],给不经过 [ModelCaller]
- * 的旁路Calls(起Title", "分类", "Check", "View image)用;那条路径自己做一次轻量转移,不参与Context压缩。
+ * 的旁路Calls(起Title、分类、Check、View image)用;那条路径自己做一次轻量转移,不参与Context压缩。
  *
  * [stickyKey] 是「组 + Conversations」的键;为 null 时不做粘性(一次性Calls)。[weightedWeights] 由 [GroupWeights] 按组给出。
  */
@@ -320,7 +320,7 @@ class GroupPool(
                 } else {
                     member.model.complete(system, view, tools).also { r ->
                         if (onText != null) {
-                            r.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+                            r.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
                                 .takeIf { it.isNotEmpty() }?.let(onText)
                         }
                     }
@@ -332,7 +332,7 @@ class GroupPool(
             } catch (e: Exception) {
                 noteResult(member, now() - started, e)
                 last = e
-                onText?.invoke(" ")
+                onText?.invoke("")
                 if (!FailoverPolicy.canFailover(e) || index == candidates.lastIndex) throw e
             }
         }

@@ -29,7 +29,7 @@ internal object RouteSlots {
         // 固定片段的空白写法不同就Hand back原Model,不猜哪些空白属于参数。
         if (!goal.startsWith(parts.first())) return null
         if (parts.drop(1).dropLast(1).any(String::isBlank)) return null
-        val slots = MutableList(route.slots) { " " }
+        val slots = MutableList(route.slots) { "" }
         val matches = mutableListOf<List<String>>()
         var searched = 0
         var exhausted = false

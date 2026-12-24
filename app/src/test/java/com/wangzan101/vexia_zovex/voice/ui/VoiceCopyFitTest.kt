@@ -9,7 +9,7 @@ class VoiceCopyFitTest {
 
     @Test fun shortTextIsUntouched() {
         assertEquals("YouOK。" to "Open", VoiceCopy.fitHeard("YouOK。", "Open", fits(20)))
-        assertEquals(" " to " ", VoiceCopy.fitHeard(" ", " ", fits(0)))
+        assertEquals("" to "", VoiceCopy.fitHeard("", "", fits(0)))
     }
 
     @Test fun finishedSentencesAreDroppedFromTheFrontOneByOne() {
@@ -25,7 +25,7 @@ class VoiceCopyFitTest {
     // 还在Speak的那句自己就很长:留它的末尾
     @Test fun aLongCurrentSentenceKeepsItsEnd() {
         assertEquals("…" to "五六七八", VoiceCopy.fitHeard("Speak完了。", "一二三四五六七八", fits(5)))
-        assertEquals("…" to " ", VoiceCopy.fitHeard("Speak完了。", "一二三", fits(1)))
+        assertEquals("…" to "", VoiceCopy.fitHeard("Speak完了。", "一二三", fits(1)))
     }
 
     // None句号可断时(一整段还没切句)直接留末尾

@@ -7,8 +7,8 @@ import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.job
 
-// 学习:主题池与联系人池的读写", "额度与Status发布
-/** 话题池没读出来时读一次;读不出来(密钥库一时Unavailable", "IO)为 null,Down次再试,绝不拿空池去盖Files。 */
+// 学习:主题池与联系人池的读写、额度与Status发布
+/** 话题池没读出来时读一次;读不出来(密钥库一时Unavailable、IO)为 null,Down次再试,绝不拿空池去盖Files。 */
 internal fun LearnRunner.loadedPool(): TopicPool? {
     pool?.let { return it }
     return try {

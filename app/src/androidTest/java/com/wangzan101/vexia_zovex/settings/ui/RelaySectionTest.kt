@@ -49,7 +49,7 @@ class RelaySectionTest {
         compose.onNodeWithTag("relay-pair").performScrollTo().performClick()
         assertEquals("https://relay.example" to "example-pairing-code", paired)
         assertTrue(changes.isEmpty())
-        compose.onNodeWithTag("relay-code").assertTextEquals(" ")
+        compose.onNodeWithTag("relay-code").assertTextEquals("")
     }
 
     @Test fun pairedSettingsKeepTokensHiddenAndRequireExplicitEnableAndUnpair() {
@@ -89,7 +89,7 @@ class RelaySectionTest {
         compose.onNodeWithText("The gateway rejected this pairing code. It may be wrong, expired or already used. Create a new code on the gateway and try again.").assertDoesNotExist()
     }
 
-    /** 网关限流:只Notes等一分钟,不SpeakPairing code被拒,也不让人去查Address", "网络和Pairing code。 */
+    /** 网关限流:只Notes等一分钟,不SpeakPairing code被拒,也不让人去查Address、网络和Pairing code。 */
     @Test fun rateLimitedPairingAsksToWaitInstead() {
         page()
         compose.runOnIdle { failure.value = RelayFailure.PairingRateLimited }

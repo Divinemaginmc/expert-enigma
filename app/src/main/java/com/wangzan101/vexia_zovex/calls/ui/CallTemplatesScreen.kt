@@ -55,7 +55,7 @@ import kotlinx.coroutines.withContext
 
 /** 模板存的号码怎么Show:「张三 138…」or只有号码;没存为空。 */
 internal fun templateNumberLabel(t: CallTemplate): String =
-    if (t.number.isBlank()) " " else listOf(t.contact, "\u2066${t.number}\u2069").filter { it.isNotBlank() }.joinToString(" ")
+    if (t.number.isBlank()) "" else listOf(t.contact, "\u2066${t.number}\u2069").filter { it.isNotBlank() }.joinToString(" ")
 
 @Composable
 internal fun sceneLabel(scene: PhoneCallScene?): String =
@@ -63,7 +63,7 @@ internal fun sceneLabel(scene: PhoneCallScene?): String =
 
 // ---------------------------------------------------------------- 外拨页里的Choose行
 
-/** 外拨页目标Down面一行:从模板里Choose,任务填进目标", "类别随之带Up;一个模板都None时点它Create。 */
+/** 外拨页目标Down面一行:从模板里Choose,任务填进目标、类别随之带Up;一个模板都None时点它Create。 */
 @Composable
 internal fun CallTemplatePickerRow(store: CallTemplateStore, draft: CallTaskDraft, enabled: Boolean, onManage: () -> Unit) {
     val templates by store.items.collectAsState()
@@ -94,7 +94,7 @@ internal fun CallTemplatePickerRow(store: CallTemplateStore, draft: CallTaskDraf
                     val parts = listOfNotNull(t.name, t.sceneKind?.let(sceneNames::getValue), templateNumberLabel(t).ifEmpty { null })
                     add(SheetAction(parts.joinToString(" · ")) { pick(t) })
                 }
-                if (scene != null) add(SheetAction(noneLabel, searchable = false) { draft.scene = " " })
+                if (scene != null) add(SheetAction(noneLabel, searchable = false) { draft.scene = "" })
                 add(SheetAction(manageLabel, VexiaZovexIcons.Gear, searchable = false) { onManage() })
             },
             searchHint = stringResource(R.string.calls_task_template_search),
@@ -166,7 +166,7 @@ internal fun CallTemplatesScreen(store: CallTemplateStore, onBack: () -> Unit) {
     PageScaffold(stringResource(R.string.call_templates_title), onBack, Modifier.testTag("call-templates").imePadding()) {
         PageIntro(stringResource(R.string.call_templates_intro))
         if (loadFailed) NoticeBanner(stringResource(R.string.call_templates_load_failed), Modifier.padding(bottom = 12.dp))
-        VexiaZovexButton(stringResource(R.string.call_templates_add), { editorError = null; draft = CallTemplate(" ", " ", " ") },
+        VexiaZovexButton(stringResource(R.string.call_templates_add), { editorError = null; draft = CallTemplate("", "", "") },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-template-add"),
             enabled = !loadFailed && templates.size < CallTemplateStore.MAX_TEMPLATES)
         if (templates.isNotEmpty()) GroupCard(Modifier.testTag("call-template-list")) {

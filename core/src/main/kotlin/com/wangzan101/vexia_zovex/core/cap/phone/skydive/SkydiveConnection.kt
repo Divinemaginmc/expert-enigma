@@ -7,7 +7,7 @@ import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Closeable
 
-/** 从ConnectionUp收到的一件事,已经按「要做什么」分OK;用法不同的会话([SkydiveSession]", "[SkydiveLive])只管各自怎么反应。 */
+/** 从ConnectionUp收到的一件事,已经按「要做什么」分OK;用法不同的会话([SkydiveSession]、[SkydiveLive])只管各自怎么反应。 */
 internal sealed interface Inbound {
     data class Commands(val commands: List<Pending>) : Inbound
     data class Said(val text: String) : Inbound
@@ -25,7 +25,7 @@ internal sealed interface Connected {
 }
 
 /**
- * 一条连OK Skydive Connection:握手", "收Messages", "执行Instructions并回执都在这里,任务里的一次性会话和Realtime操控页共用。
+ * 一条连OK Skydive Connection:握手、收Messages、执行Instructions并回执都在这里,任务里的一次性会话和Realtime操控页共用。
  */
 internal class SkydiveConnection private constructor(
     val sessionId: String,
@@ -33,7 +33,7 @@ internal class SkydiveConnection private constructor(
     val driver: SkydiveDriver,
     private val now: () -> Long,
 ) : Closeable {
-    /** 收到过的", "没处理的事件类型(看Server端还发了什么)。 */
+    /** 收到过的、没处理的事件类型(看Server端还发了什么)。 */
     val otherEvents = linkedSetOf<String>()
 
     fun say(text: String): Boolean = link.send(SkydiveProtocol.textAppend(text))
@@ -67,7 +67,7 @@ internal class SkydiveConnection private constructor(
 
     /**
      * 按顺序执行一批Instructions并回执;Back这批里有None「Done」(computer.stop)。
-     * [skip] 每条执行前问一次:给出原因就不执行,原因写进回执。[before]", "[after] 只对真的执行了的调。
+     * [skip] 每条执行前问一次:给出原因就不执行,原因写进回执。[before]、[after] 只对真的执行了的调。
      */
     suspend fun execute(
         commands: List<Pending>,
@@ -105,7 +105,7 @@ internal class SkydiveConnection private constructor(
             var opened = false
             try {
                 val creds = port.credentials()
-                // Phone屏还没建时先建起来(任务第一步就用 Skydive 时会这样;peek 只看", "不建),再读一次拿到屏幕LargeSmall
+                // Phone屏还没建时先建起来(任务第一步就用 Skydive 时会这样;peek 只看、不建),再读一次拿到屏幕LargeSmall
                 val ready = screen.ensureDisplay()
                 if (ready is ActionResult.Failed) return Connected.Failed(SkydiveEnd.Failed, ready.reason, screenFailure = ready)
                 val snap = screen.peek()

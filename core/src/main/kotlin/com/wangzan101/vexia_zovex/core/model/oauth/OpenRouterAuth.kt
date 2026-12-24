@@ -25,7 +25,7 @@ data class OpenRouterAttempt(val state: String, val verifier: String, val callba
 /**
  * Sign in with OpenRouter:OpenRouter 官方给第三方Apply的 OAuth PKCE。在Browser里OpenGrant页,UserApprove后带着 `code`
  * 回到本机回调,再用 `code` 和校验串Use一把属于这个User的 API key。Use到的就是普通的 OpenRouter Key,
- * 之后和填 Key 的 OpenRouter Providers一样用(列Model", "Calls都走 [API_BASE])。
+ * 之后和填 Key 的 OpenRouter Providers一样用(列Model、Calls都走 [API_BASE])。
  * Key 不进日志;异常Text里只有类别和错误代码。
  */
 class OpenRouterAuth(
@@ -37,7 +37,7 @@ class OpenRouterAuth(
 
     fun newAttempt(callbackUrl: String) = OpenRouterAttempt(Pkce.state(), Pkce.verifier(), callbackUrl)
 
-    /** Grant页Address:回调Address", "S256 校验", "Key 的Name(预填,User可Change)", "state。 */
+    /** Grant页Address:回调Address、S256 校验、Key 的Name(预填,User可Change)、state。 */
     fun authorizeUrl(attempt: OpenRouterAttempt): String = authUrl.toHttpUrl().newBuilder()
         .addQueryParameter("callback_url", attempt.callbackUrl)
         .addQueryParameter("code_challenge", attempt.challenge)
@@ -47,7 +47,7 @@ class OpenRouterAuth(
         .build().toString()
 
     /**
-     * 本机回调收不收这一次:state 对得Up的收;没带 state", "没带 code", "带了 `error` 的(User在Grant页Refuse时 OpenRouter Don’t send state)也收,
+     * 本机回调收不收这一次:state 对得Up的收;没带 state、没带 code、带了 `error` 的(User在Grant页Refuse时 OpenRouter Don’t send state)也收,
      * 当作没Approve。别的(带 code 却Noneor对不Up state,or什么都没带)不收:不是这次发起的,回 400 接着等。
      */
     fun accepts(params: Map<String, String>, attempt: OpenRouterAttempt): Boolean {
@@ -67,7 +67,7 @@ class OpenRouterAuth(
     }
 
     /**
-     * 用 `code` 和校验串Use Key(`POST /api/v1/auth/keys`)。400 是校验方式对不Up,403 是 code or校验串不对", "or code 过期(10 分钟)。
+     * 用 `code` 和校验串Use Key(`POST /api/v1/auth/keys`)。400 是校验方式对不Up,403 是 code or校验串不对、or code 过期(10 分钟)。
      * Error时只带回Status码,Don’t send响应正文。
      */
     suspend fun exchange(code: String, attempt: OpenRouterAttempt): String {

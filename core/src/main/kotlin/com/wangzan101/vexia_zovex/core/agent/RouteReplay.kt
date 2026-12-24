@@ -30,7 +30,7 @@ private val REPLAY_NO_SCREEN: String get() = Feedback["replay_no_screen"]
 
 /**
  * 经验回放:第一次Model calls之前,有合适的路线就先照着做,做完or对不Up都Hand backModel;任务Until后按结局Update路线的计数。
- * 路线出了问题(匹配", "读写路线)都不影响任务。每个任务From时 [reset]。
+ * 路线出了问题(匹配、读写路线)都不影响任务。每个任务From时 [reset]。
  */
 internal class RouteReplay(
     private val routes: RouteMatcher,
@@ -40,7 +40,7 @@ internal class RouteReplay(
     private val show: (TaskState.Running) -> Unit,
     private val emit: (RunEvent) -> Unit,
     private val clock: () -> Long,
-    /** 屏图（有则回放时接图核对", "Hand back时给「落在哪屏 + 从这走」）。 */
+    /** 屏图（有则回放时接图核对、Hand back时给「落在哪屏 + 从这走」）。 */
     private val screenMaps: ScreenMapStore? = null,
 ) {
     /** 本次任务回放过的路线与结果。 */
@@ -52,7 +52,7 @@ internal class RouteReplay(
     private val dumpTool: String get() = tools.index.nameOf(Verb.ListElements, tools.surface)!!
 
     /**
-     * 找路线并回放;回放过就把经过(做了哪几步", "在哪对不Up)和一份Current全量Reading the screen交给Model,BackReading the screen里的前台 App。
+     * 找路线并回放;回放过就把经过(做了哪几步、在哪对不Up)和一份Current全量Reading the screen交给Model,BackReading the screen里的前台 App。
      */
     suspend fun run(task: String, history: MutableList<Message>, executor: ActionExecutor, ctx: ContextBuilder, track: StepTrack): Place? {
         val choice = try {
@@ -88,8 +88,8 @@ internal class RouteReplay(
         update(choice.route.id) { r ->
             when (out) {
                 is ReplayOutcome.Diverged -> {
-                    // 因为环境原因没执行or没能判断的那一步(User正用着这个 App", "读不到屏……)不算对不Up,单独计数:
-                    // 偶尔一次不影响;同一步连续卡住到 [ROUTE_BLOCKED_TO_DISABLE] 次(如页面一直在动", "Reading the screen一直Error)也停用
+                    // 因为环境原因没执行or没能判断的那一步(User正用着这个 App、读不到屏……)不算对不Up,单独计数:
+                    // 偶尔一次不影响;同一步连续卡住到 [ROUTE_BLOCKED_TO_DISABLE] 次(如页面一直在动、Reading the screen一直Error)也停用
                     if (out.blocked) {
                         val blocked = if (r.blockedStep == out.done) r.consecutiveBlocked + 1 else 1
                         val off = blocked >= ROUTE_BLOCKED_TO_DISABLE
@@ -145,7 +145,7 @@ internal class RouteReplay(
         return looked?.place
     }
 
-    /** 回放走完且这次运行算Done([LearnGate],[outcome] 是交出Answer后判的结局):OK计数 +1", "清掉连续失误。 */
+    /** 回放走完且这次运行算Done([LearnGate],[outcome] 是交出Answer后判的结局):OK计数 +1、清掉连续失误。 */
     suspend fun noteResult(end: TaskState, outcome: RunOutcome) {
         val (route, out) = replayed ?: return
         if (out !is ReplayOutcome.Completed || !LearnGate.done(end, outcome)) return

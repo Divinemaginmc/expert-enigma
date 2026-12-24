@@ -18,7 +18,7 @@ class FakeSandbox(var status: SandboxStatus = SandboxStatus.Ready(network = fals
     val runs = mutableListOf<Run>()
     var phoneHandler: PhoneCommandHandler? = null
     val shared = mutableListOf<Pair<File, String>>()
-    var next: (Run) -> CommandResult = { CommandResult(0, false, false, 10, " ", 0, false) }
+    var next: (Run) -> CommandResult = { CommandResult(0, false, false, 10, "", 0, false) }
     var free: Long = 10L shl 30
     var used: Long = 0
     var workspaceMax: Long = SANDBOX_WORKSPACE_MAX_BYTES

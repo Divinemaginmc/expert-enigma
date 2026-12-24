@@ -3,11 +3,11 @@ package com.wangzan101.vexia_zovex.voice
 import com.wangzan101.vexia_zovex.settings.Provider
 
 /**
- * PhoneSpeech input的Capabilities:系统Speak有None([available])", "是不是在本机UpSpeech input(Offline)", "
- * 以及在This phoneUp试过时理不理我们([responsive];系统Speak有", "请求发过去却一个回调都不给,就记成 false)。
+ * PhoneSpeech input的Capabilities:系统Speak有None([available])、是不是在本机UpSpeech input(Offline)、
+ * 以及在This phoneUp试过时理不理我们([responsive];系统Speak有、请求发过去却一个回调都不给,就记成 false)。
  */
 data class SystemCapability(val available: Boolean, val onDevice: Boolean, val responsive: Boolean = true) {
-    /** 真能拿来Listen写:系统有", "而且没被记成不响应。 */
+    /** 真能拿来Listen写:系统有、而且没被记成不响应。 */
     val usable get() = available && responsive
 }
 
@@ -17,7 +17,7 @@ sealed interface SpeechEngineSpec {
     data class Provider(val provider: com.wangzan101.vexia_zovex.settings.Provider, val model: String, val method: TranscribeMethod) : SpeechEngineSpec
     data class Doubao(val resourceId: String) : SpeechEngineSpec
     data class FunAsr(val url: String, val language: AsrLanguage = AsrLanguage.Auto) : SpeechEngineSpec
-    data class Bailian(val model: String, val region: BailianRegion, val workspace: String = " ", val language: AsrLanguage = AsrLanguage.Auto) : SpeechEngineSpec
+    data class Bailian(val model: String, val region: BailianRegion, val workspace: String = "", val language: AsrLanguage = AsrLanguage.Auto) : SpeechEngineSpec
     /** A vendor's own recognition API (upload per utterance). */
     data class Vendor(val model: String) : SpeechEngineSpec
     /** 本机离线Speech input,用Installed的Voice packs [packId]。 */
@@ -35,7 +35,7 @@ sealed interface SpeechEngineSpec {
     }
 }
 
-/** 把User的Choose", "PhoneCapabilities和现有Providers对起来,得出这次用哪个引擎。纯函数,不碰系统。 */
+/** 把User的Choose、PhoneCapabilities和现有Providers对起来,得出这次用哪个引擎。纯函数,不碰系统。 */
 object SpeechResolver {
     /**
      * [autoPack] 是「Automatic」可以退到的InstalledVoice packs(见 [com.wangzan101.vexia_zovex.voice.ondevice.OnDeviceAuto]);
@@ -53,7 +53,7 @@ object SpeechResolver {
         is SpeechChoice.FunAsr -> SpeechEngineSpec.FunAsr(choice.url, choice.language)
         // 有None存 Key 由 VoiceInput 开会话时再看(Key 不进Choose),这里只按Choose给
         is SpeechChoice.Bailian -> SpeechEngineSpec.Bailian(choice.model, choice.region, choice.workspace, choice.language)
-        // 自带Speech input能用就用它(能Text as you speak);不能Time taken退到装OKVoice packs;都None就照实Speak", "指Set up,
+        // 自带Speech input能用就用它(能Text as you speak);不能Time taken退到装OKVoice packs;都None就照实Speak、指Set up,
         // 不悄悄Switch要花钱的ProvidersModel
         SpeechChoice.Auto -> when {
             system.usable -> SpeechEngineSpec.System(system.onDevice)

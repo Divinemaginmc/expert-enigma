@@ -16,12 +16,12 @@ class LocalPortScanTest {
         assertEquals(40000..40000, LocalPortScan.parseRange(" 40000 40000 "))
         val fallback = LocalPortScan.FALLBACK_RANGE
         assertEquals(30000..65535, fallback)
-        for (bad in listOf(null, " ", "abc", "32768", "1 2 3", "60999 32768", "80 9000", "32768 70000")) {
+        for (bad in listOf(null, "", "abc", "32768", "1 2 3", "60999 32768", "80 9000", "32768 70000")) {
             assertEquals(bad, fallback, LocalPortScan.parseRange(bad))
         }
     }
 
-    /** 每次扫描", "核对都让假时钟往前走:用完预算就停,不扫Next matchAddress", "不核对剩Down的Port。 */
+    /** 每次扫描、核对都让假时钟往前走:用完预算就停,不扫Next matchAddress、不核对剩Down的Port。 */
     private class SlowScanner(val clock: LongArray, val sweepMs: Long, val probeMs: Long, val open: List<Int>) : LocalPortScanner {
         val swept = mutableListOf<String>()
         val probed = mutableListOf<Int>()
@@ -70,7 +70,7 @@ class LocalPortScanTest {
         val scanner = SlowScanner(clock, sweepMs = 1, probeMs = 1, open = listOf(40001, 40002, 40003))
         val scan = LocalPortScan(scanner, { listOf("127.0.0.1") }, range = { 32768..60999 }, ownPorts = { setOf(40002) }, now = { clock[0] })
         scan.scan(setOf(40001))
-        // 分段扫,各段首尾相接", "不重不漏,正OK盖住给定的范围
+        // 分段扫,各段首尾相接、不重不漏,正OK盖住给定的范围
         assertEquals((32768..60999).toList(), scanner.ranges.flatMap { it.toList() })
         assertTrue(scanner.ranges.all { it.count() <= LocalPortScan.PORT_BATCH_SIZE })
         assertEquals(setOf(40001, 40002), scanner.skip)

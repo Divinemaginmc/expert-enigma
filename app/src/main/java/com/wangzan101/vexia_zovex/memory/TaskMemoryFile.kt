@@ -16,7 +16,7 @@ import java.security.ProviderException
 
 /**
  * 跨会话任务摘要存成 `task_memory/task_memory.bin`,经 [cipher] 读写;正式用 `PlainData.codec("vexia_zovex-memory")`(明文)。
- * 和MemoryFiles同一套How-tos:写临时Files后原子Rename chat,解不开(密钥丢了)orContent坏了不覆盖", "Rename chat另存", "从空From。
+ * 和MemoryFiles同一套How-tos:写临时Files后原子Rename chat,解不开(密钥丢了)orContent坏了不覆盖、Rename chat另存、从空From。
  * 这是机器写的经验缓存,坏了静默从空From,不弹Notes。
  */
 class TaskMemoryFile(

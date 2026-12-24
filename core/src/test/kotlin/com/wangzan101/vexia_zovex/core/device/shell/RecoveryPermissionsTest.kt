@@ -33,7 +33,7 @@ class RecoveryPermissionsTest {
             // 写OK的列表照实留Down,之后再读就是New的
             if (code == 0 && bare.startsWith(PUT_LIST)) a11y = bare.removePrefix(PUT_LIST).trim('\'')
             if (code == 0 && bare == DELETE_LIST) a11y = null
-            return (if (code == 0) " " else "Exception occurred\n") + PermissionCommands.EXIT_MARK + code + "\n"
+            return (if (code == 0) "" else "Exception occurred\n") + PermissionCommands.EXIT_MARK + code + "\n"
         }
     }
 
@@ -59,7 +59,7 @@ class RecoveryPermissionsTest {
         // 列表空了:删掉这一项并关掉总开关,不留空字符串
         assertEquals(
             listOf("settings delete secure enabled_accessibility_services", "settings put secure accessibility_enabled 0"),
-            PermissionCommands.writeAccessibility(" "),
+            PermissionCommands.writeAccessibility(""),
         )
     }
 
@@ -147,7 +147,7 @@ class RecoveryPermissionsTest {
         assertEquals(RecoveryConsent(declined = setOf(restore)), store.consent.value)
     }
 
-    /** Error时带着哪条命令", "系统怎么Speak(去掉退出码Mark和Calls栈),拨开关和Automatic补Up两条路都一样。 */
+    /** Error时带着哪条命令、系统怎么Speak(去掉退出码Mark和Calls栈),拨开关和Automatic补Up两条路都一样。 */
     @Test
     fun failureCarriesTheCommandAndTheSystemReason() = runTest {
         val shell = ShellCommandRunner { cmd ->
@@ -291,7 +291,7 @@ class RecoveryPermissionsTest {
 
     @Test
     fun unpairLeavesAloneWhatVexiaZovexNeverTurnedOn() = runTest {
-        // User自己在系统里开的None障碍", "自己加的电池白名单,不是这里给的,解除Pairing不去动
+        // User自己在系统里开的None障碍、自己加的电池白名单,不是这里给的,解除Pairing不去动
         val shell = FakeShell(a11y = "$vexia_zovex:$other")
         val p = RecoveryPermissions({ shell }, Store(), pkg)
         p.revokeAll()
@@ -331,7 +331,7 @@ class RecoveryPermissionsTest {
 
     @Test
     fun consentHelpers() {
-        // 什么都没记:每项都Default要", "都还没Worked
+        // 什么都没记:每项都Default要、都还没Worked
         val fresh = RecoveryConsent()
         assertTrue(RecoveryCapability.entries.all(fresh::wants))
         assertEquals(RecoveryCapability.entries, fresh.pending)
@@ -363,7 +363,7 @@ class RecoveryPermissionsTest {
     fun restartAccessibilityWhenVexiaZovexIsTheOnlyService() = runTest {
         val shell = FakeShell(a11y = vexia_zovex)
         assertEquals(PermissionResult.Done, RecoveryPermissions({ shell }, Store(), pkg).restartAccessibility(0))
-        assertEquals(PermissionCommands.writeAccessibility(" ") + PermissionCommands.writeAccessibility(vexia_zovex), shell.ran)
+        assertEquals(PermissionCommands.writeAccessibility("") + PermissionCommands.writeAccessibility(vexia_zovex), shell.ran)
     }
 
     @Test
@@ -383,7 +383,7 @@ class RecoveryPermissionsTest {
 
     @Test
     fun restartAccessibilityRestoresTheListWhenAddingBackFails() = runTest {
-        // 去掉OK(第 1", "2 条),加回时第 3 条Error:把原来的列表连同总开关写回,结果仍报Error
+        // 去掉OK(第 1、2 条),加回时第 3 条Error:把原来的列表连同总开关写回,结果仍报Error
         val shell = FakeShell(a11y = "$other:$vexia_zovex", failAt = 3)
         assertTrue(RecoveryPermissions({ shell }, Store(), pkg).restartAccessibility(0) is PermissionResult.Failed)
         assertEquals(

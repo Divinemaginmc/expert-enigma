@@ -11,8 +11,8 @@ import java.util.Base64
 
 /**
  * 凭令牌连进来的一个 AI。
- * [name] 是它自己报的Name(MCP 握手的 clientInfo", "Command line的 X-Vexia Zovex-Client,去掉Versions号),没报为空;
- * [kind] Speak它用的是哪种令牌,决定能不能单个Remove;[source] 是发给它的令牌当时是从哪Copy的(Setup instructions", "Request headers", "Configuring", "Command line)。
+ * [name] 是它自己报的Name(MCP 握手的 clientInfo、Command line的 X-Vexia Zovex-Client,去掉Versions号),没报为空;
+ * [kind] Speak它用的是哪种令牌,决定能不能单个Remove;[source] 是发给它的令牌当时是从哪Copy的(Setup instructions、Request headers、Configuring、Command line)。
  */
 data class TokenClientInfo(
     val id: String, val name: String, val via: RemoteTransport, val firstAt: Long, val lastAt: Long,
@@ -20,7 +20,7 @@ data class TokenClientInfo(
 )
 
 enum class TokenKind {
-    /** 自己的令牌:CopySetup instructions", "Request headers", "Configuring时发的,一个 AI 一个,Remove就作废。 */
+    /** 自己的令牌:CopySetup instructions、Request headers、Configuring时发的,一个 AI 一个,Remove就作废。 */
     Own,
     /** 以前Large家共用的那个Access token;Remove就Use掉它,用它的一起断开。 */
     Shared,
@@ -30,9 +30,9 @@ enum class TokenKind {
 
 /**
  * 凭令牌(不是Web版 AI 的Grant)连进来的 AI,「让 AI 用 Vexia Zovex」页照着列出来,每个能单独Remove。
- * 每次CopySetup instructions", "Header value", "MCP config", "Command line令牌,都 [issue] 一个New令牌(只存摘要):拿着它连进来的就是一个 AI,
- * 第一次Time takenRemember它报的Name", "经哪条路,Remove就是让这个令牌作废。Copy了没人用的令牌 [UNUSED_MS] 后失效,不让看不见的令牌一直有效。
- * 以前共用的Access token", "Via USB 的令牌连进来的,按Name一个一条。
+ * 每次CopySetup instructions、Header value、MCP config、Command line令牌,都 [issue] 一个New令牌(只存摘要):拿着它连进来的就是一个 AI,
+ * 第一次Time takenRemember它报的Name、经哪条路,Remove就是让这个令牌作废。Copy了没人用的令牌 [UNUSED_MS] 后失效,不让看不见的令牌一直有效。
+ * 以前共用的Access token、Via USB 的令牌连进来的,按Name一个一条。
  * Name是Other party自己报的,只用来让人认出是谁,不参与鉴权。用过的Time十分钟写一次盘,界面Up的列表每次都Update。
  */
 class TokenClients(
@@ -42,8 +42,8 @@ class TokenClients(
     private val random: SecureRandom = SecureRandom(),
 ) {
     @Serializable private data class Entry(
-        val name: String = " ", val via: String? = null, val firstAt: Long? = null, val lastAt: Long? = null,
-        val id: String = " ", val kind: String = " ", val source: String? = null, val hash: String? = null, val createdAt: Long = 0,
+        val name: String = "", val via: String? = null, val firstAt: Long? = null, val lastAt: Long? = null,
+        val id: String = "", val kind: String = "", val source: String? = null, val hash: String? = null, val createdAt: Long = 0,
     )
     @Serializable private data class Stored(val clients: List<Entry> = emptyList())
 
@@ -75,7 +75,7 @@ class TokenClients(
         persist(now)
     }
 
-    /** 这个令牌是哪个 AI 的(它的编号);不是Send去的令牌,or已Remove", "没人用过期了,为 null。 */
+    /** 这个令牌是哪个 AI 的(它的编号);不是Send去的令牌,or已Remove、没人用过期了,为 null。 */
     @Synchronized fun grantFor(token: String): String? {
         val now = clock()
         val h = hash(token)
@@ -85,7 +85,7 @@ class TokenClients(
         return found
     }
 
-    /** 记一笔:凭自己的令牌来的按 [grant] 记(Name还不知道也记);共用令牌", "USB 的要有Name才记。 */
+    /** 记一笔:凭自己的令牌来的按 [grant] 记(Name还不知道也记);共用令牌、USB 的要有Name才记。 */
     @Synchronized fun seen(rawName: String?, via: RemoteTransport, grant: String? = null, usb: Boolean = false) {
         val name = normalize(rawName)
         val now = clock()
@@ -97,7 +97,7 @@ class TokenClients(
             it.copy(name = name.ifEmpty { it.name }, via = via.name, firstAt = it.firstAt ?: now, lastAt = now)
         }
         map[id] = next
-        // 第一次来的", "Use了Nameor路的马Up存;只是又用了一次的十分钟存一次
+        // 第一次来的、Use了Nameor路的马Up存;只是又用了一次的十分钟存一次
         if (old?.lastAt == null || old.via != via.name || old.name != next.name || now - lastSaved > SAVE_EVERY_MS) persist(now) else publish()
     }
 
@@ -141,7 +141,7 @@ class TokenClients(
         const val UNUSED_MS = 7 * 24 * 60 * 60_000L
         private const val MAX_UNUSED = 50
 
-        /** 从哪Copy的:Setup instructions", "Header value", "MCP config", "Command line。 */
+        /** 从哪Copy的:Setup instructions、Header value、MCP config、Command line。 */
         const val FROM_MESSAGE = "message"
         const val FROM_HEADER = "header"
         const val FROM_CONFIG = "config"

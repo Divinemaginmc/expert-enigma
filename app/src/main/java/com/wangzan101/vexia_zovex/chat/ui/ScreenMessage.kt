@@ -53,7 +53,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 
-/** User发来的屏幕在界面Up的Speak法(Conversations页", "卡片", "截屏按钮共用)。 */
+/** User发来的屏幕在界面Up的Speak法(Conversations页、卡片、截屏按钮共用)。 */
 object ScreenCopy {
     val TAG: String get() = tr(R.string.screen_tag)
     val BLOCKED: String get() = tr(R.string.screen_blocked)
@@ -70,7 +70,7 @@ object ScreenCopy {
     fun detail(screen: UserScreen): String = "${screen.app} · ${clock(screen.takenAt)}"
 
     /**
-     * 用这句话NicknameConversations", "写在列表里:附言;只发了屏幕时是「Your screen right now」。Quoted的那几行([QuoteMessage])和WebSpeak明([AttachedPage])不算。
+     * 用这句话NicknameConversations、写在列表里:附言;只发了屏幕时是「Your screen right now」。Quoted的那几行([QuoteMessage])和WebSpeak明([AttachedPage])不算。
      * Don’t send屏幕的原样Back。
      */
     fun plain(raw: String): String {
@@ -119,7 +119,7 @@ fun screenThumbnail(bytes: ByteArray): ImageBitmap? = runCatching {
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
 }.getOrNull()
 
-/** 读一屏(在Background);还没读到", "读不到时为 null。 */
+/** 读一屏(在Background);还没读到、读不到时为 null。 */
 @Composable
 fun rememberShownScreen(conversationId: String?, id: String): ShownScreen? {
     val context = LocalContext.current

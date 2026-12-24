@@ -9,7 +9,7 @@ import com.wangzan101.vexia_zovex.core.workspace.SandboxPaths
  * stdio Package的安装与缓存:安装到Workspace受控缓存,Back安装后可执行Files所在Directory的 argv 前缀,
  * 不执行 MCP Server本身。Calls方把前缀与预设声明的 argv 拼成最终命令。
  *
- * 安全:未确认or未缓存时不Download;安装只在 [confirmed] 时进行;OK后原子写入OKMark,Interrupt/Error不留Mark", "
+ * 安全:未确认or未缓存时不Download;安装只在 [confirmed] 时进行;OK后原子写入OKMark,Interrupt/Error不留Mark、
  * 可Retry;秘密只经 Task 5 的Environment variables进进程,绝不进入这里Generate的 argv。
  */
 interface McpPackageProvisioner {
@@ -77,7 +77,7 @@ class McpPackageManager(
     )
 
     private fun cacheDir(spec: McpPackageSpec): String {
-        val safe = spec.name.map { if (it.isLetterOrDigit() || it == '.' || it == '-' || it == '_') it else '_' }.joinToString(" ")
+        val safe = spec.name.map { if (it.isLetterOrDigit() || it == '.' || it == '-' || it == '_') it else '_' }.joinToString("")
         return "${SandboxPaths.MCP_CACHE}/${spec.ecosystem}-$safe-${spec.version}"
     }
 

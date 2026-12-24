@@ -19,13 +19,13 @@ internal object PhoneAutomationEngine {
             val clickRef = if (node.clickable) node.ref ?: clickableParent else clickableParent
             val editRef = if (node.editable) node.ref ?: editableParent else editableParent
             val own = listOfNotNull(node.text.takeUnless { node.secret }, node.description, node.hintText).filter(String::isNotBlank).joinToString(" ")
-            // text 匹配只看节点自身Text(叶子文本节点命Medium", "actionRef 指向可点祖先);resourceId/role 命Medium容器时才需要后代Text补 name。
+            // text 匹配只看节点自身Text(叶子文本节点命Medium、actionRef 指向可点祖先);resourceId/role 命Medium容器时才需要后代Text补 name。
             val hit = (query.text == null || own.contains(query.text, ignoreCase = true)) &&
                 (query.resourceId == null || node.resourceId?.contains(query.resourceId, ignoreCase = true) == true) &&
                 (query.role == null || node.role.contains(query.role, ignoreCase = true))
             if (hit) {
-                // 可访问名:点按的容器(tile/列表项)常把可见Text放在子节点Up", "自身 text/description/hintText 都空;和元素表一致,从后代取Name。
-                val name = own.ifBlank { if (node.clickable) descendantLabel(node) else " " }
+                // 可访问名:点按的容器(tile/列表项)常把可见Text放在子节点Up、自身 text/description/hintText 都空;和元素表一致,从后代取Name。
+                val name = own.ifBlank { if (node.clickable) descendantLabel(node) else "" }
                 total++
                 if (matches.size < limit) matches += buildJsonObject {
                     node.ref?.let { put("ref", it) }
@@ -105,10 +105,10 @@ internal object PhoneAutomationEngine {
     }
 
     // Chat室里同一条气泡的「已读」和Time,两屏读出来的先后可能不一样(按纵坐标排,气泡挪了Location就Use序),
-    // 整行比对找不到重叠 → 第二屏整段接Up,Medium间一段Messages出现两次,数条数", "找Last一条都会错。
-    // 整行比对为 0 时才退一步:去掉Status行(空白 / 零宽", "hh:mm", "2 字以内如「已读」)只比Content行,连续至少 2 行Content相同才算重叠;其余照旧。
+    // 整行比对找不到重叠 → 第二屏整段接Up,Medium间一段Messages出现两次,数条数、找Last一条都会错。
+    // 整行比对为 0 时才退一步:去掉Status行(空白 / 零宽、hh:mm、2 字以内如「已读」)只比Content行,连续至少 2 行Content相同才算重叠;其余照旧。
     private fun statusLine(s: String): Boolean {
-        val t = s.replace("\u200B", " ").trim()
+        val t = s.replace("\u200B", "").trim()
         return t.length <= 2 || CLOCK.matches(t)
     }
 
@@ -135,6 +135,6 @@ internal object PhoneAutomationEngine {
         return page.take(cut) + accumulated
     }
 
-    private val CLOCK = Regex(" ""\d{1,2}:\d{2}" "")
+    private val CLOCK = Regex("""\d{1,2}:\d{2}""")
     private const val MIN_CONTENT_OVERLAP = 2
 }

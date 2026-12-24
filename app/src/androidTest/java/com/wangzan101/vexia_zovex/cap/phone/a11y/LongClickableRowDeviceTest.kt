@@ -18,7 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机Test:只能Long-pressing的行(自己没字", "Text在子节点Up)Reading the screen时拿得到编号,元素表里也有它这一行。
+ * 真机Test:只能Long-pressing的行(自己没字、Text在子节点Up)Reading the screen时拿得到编号,元素表里也有它这一行。
  * 用系统给的窗口树跑一遍Reading the screen,不依赖Phone助手和 App 的Accessibility service。
  */
 @RunWith(AndroidJUnit4::class)

@@ -7,13 +7,13 @@ import org.junit.Test
 
 class ScriptManifestTest {
     @Test fun parsesAndPicksInterpreter() {
-        val list = ScriptManifest.parse(" ""[
+        val list = ScriptManifest.parse("""[
             {"file":"scripts/palettes.py","runnable":true,"needs":["apk:py3-pillow"],"extra":1},
             {"file":"scripts/fetch.mjs","runnable":true,"network":true},
             {"file":"scripts/login.py","runnable":false,"reason":"需要AccountGrant"},
             {"file":"../../etc/passwd","runnable":true},
             {"file":"/bin/sh","runnable":true}
-        ]" "")
+        ]""")
         assertEquals(listOf("scripts/palettes.py", "scripts/fetch.mjs", "scripts/login.py"), list.map { it.file })
         assertEquals(listOf("apk:py3-pillow"), list[0].needs)
         assertEquals("/usr/bin/python3", ScriptManifest.interpreterFor("scripts/palettes.py"))
@@ -22,7 +22,7 @@ class ScriptManifestTest {
         assertEquals("/bin/sh", ScriptManifest.interpreterFor("run.sh"))
         assertNull(ScriptManifest.interpreterFor("tool.rb"))
         assertTrue(ScriptManifest.parse("not json").isEmpty())
-        assertTrue(ScriptManifest.parse(" ""{"file":"x"}" "").isEmpty())
+        assertTrue(ScriptManifest.parse("""{"file":"x"}""").isEmpty())
     }
 
     @Test fun networkScriptBlockedWhenOffline() {

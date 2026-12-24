@@ -35,7 +35,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 这个Conversations单独选了Model(or选的已失效", "回退了)时,Input框里「＋」旁边的Small标签:点了重选,× 回到Default。用DefaultModel时不出现。 */
+/** 这个Conversations单独选了Model(or选的已失效、回退了)时,Input框里「＋」旁边的Small标签:点了重选,× 回到Default。用DefaultModel时不出现。 */
 @Composable
 fun MainModelChip(ui: MainModelUi, onClick: () -> Unit, onReset: () -> Unit, modifier: Modifier = Modifier) {
     if (!ui.available || (ui.override == null && !ui.fallback)) return

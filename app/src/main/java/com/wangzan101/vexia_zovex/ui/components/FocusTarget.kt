@@ -86,7 +86,7 @@ fun Modifier.focusHighlightTarget(id: String): Modifier {
         } else null
         requester.bringIntoView(rect)
         if (reduceMotion) {
-            // 系统关了动画:直接亮起", "停留后直接熄灭,不做淡入淡出
+            // 系统关了动画:直接亮起、停留后直接熄灭,不做淡入淡出
             highlight.snapTo(1f)
             delay(650L)
             highlight.snapTo(0f)

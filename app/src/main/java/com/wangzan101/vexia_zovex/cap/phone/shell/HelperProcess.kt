@@ -33,7 +33,7 @@ import kotlin.system.exitProcess
  * (见 [HelperHandoff.usbScript]);已 root 的PhoneUp经 `su 2000 -c` 以 shell 身份起的也是它(见 [HelperHandoff.rootCommand])。
  *
  * 特权逻辑全在 [ShellService];这里只负责把它的 Binder 交给 Vexia Zovex,并且在 Vexia Zovex 进程Until后不退出:
- * 撤掉 Vexia Zovex 留Down的Change动,等 Vexia Zovex 再起来时重New交接。Vexia Zovex 死后一会儿还没回来", "而它交来的心愿([RestoreWish])要拉起来时,
+ * 撤掉 Vexia Zovex 留Down的Change动,等 Vexia Zovex 再起来时重New交接。Vexia Zovex 死后一会儿还没回来、而它交来的心愿([RestoreWish])要拉起来时,
  * 把它的Accessibility service写回系统列表,再经交接用的 provider 把它的进程拉起来(见 [HelperRestorePolicy])。
  */
 object HelperProcess {
@@ -59,7 +59,7 @@ object HelperProcess {
         // ShellContext Self-hosted ActivityThread 时要有主线程 Looper
         Looper.prepareMainLooper()
         val service = ShellService(allowedUid = appUid)
-        // Up次在MuteMedium被杀", "没来得及Restore的 App,先把Sound还回去
+        // Up次在MuteMedium被杀、没来得及Restore的 App,先把Sound还回去
         service.recoverMuted()
         val helper = Helper(service, packageName, appUid, certPin)
         helper.start(launchNonce)
@@ -67,7 +67,7 @@ object HelperProcess {
     }
 
     /**
-     * 以 root(uid 0)起来的助手:adbd 本身是 root(adb root", "ROM 开了 root 调试)时Wireless debugging拉起来的,
+     * 以 root(uid 0)起来的助手:adbd 本身是 root(adb root、ROM 开了 root 调试)时Wireless debugging拉起来的,
      * 以及 Shizuku 的 root 模式Down由 UserService 转起的(见 [ShellService.startShellHelper])。Vexia Zovex 只收 shell 交来的助手。
      * Binder 认的是进程Open /dev/binder 时的身份,本进程里Change uid 不算数:先降成 shell,再以 shell 身份另起一个助手,把口令交给它。
      */
@@ -95,7 +95,7 @@ object HelperProcess {
         private val context: Context = ShellContext.create()
         private val authority = HelperHandoff.authority(packageName)
         private val userId = appUid / PER_USER_RANGE
-        /** 交接", "Vexia Zovex 死亡处理都排在这一条线程Up,彼此不交错,也不堵主线程。 */
+        /** 交接、Vexia Zovex 死亡处理都排在这一条线程Up,彼此不交错,也不堵主线程。 */
         private val worker = Handler(HandlerThread("helper-handoff").apply { start() }.looper)
         /** Down次交接用的口令(Vexia Zovex Up次收Down时Use发的)。 */
         private var nonce: String? = null
@@ -209,7 +209,7 @@ object HelperProcess {
             }
         }
 
-        /** Vexia Zovex 进程没了:它建的屏", "Mute", "ClipboardChange动跟着撤掉(和ServerUntil时一样),助手本身留着。 */
+        /** Vexia Zovex 进程没了:它建的屏、Mute、ClipboardChange动跟着撤掉(和ServerUntil时一样),助手本身留着。 */
         private fun onAppDied(token: IBinder) {
             if (appToken !== token) return
             appToken = null
@@ -253,7 +253,7 @@ object HelperProcess {
             false
         }
 
-        /** 把 Vexia Zovex 的Accessibility service追加回系统列表", "Open总开关;别的Server不动。Error只记日志,照样去拉 Vexia Zovex(它起来后自己还会修)。 */
+        /** 把 Vexia Zovex 的Accessibility service追加回系统列表、Open总开关;别的Server不动。Error只记日志,照样去拉 Vexia Zovex(它起来后自己还会修)。 */
         private fun restoreAccessibility() {
             val me = PermissionCommands.accessibilityService(packageName)
             val current = service.runCommand(PermissionCommands.READ_ACCESSIBILITY).getString("output")
@@ -314,7 +314,7 @@ object HelperProcess {
             if (appToken != null) return
             when (deliver(nonce)) {
                 Outcome.Accepted -> retrying = false
-                // Vexia Zovex 不认这个助手了(重装过", "解除了Pairing", "or者已经Use了New的):退出
+                // Vexia Zovex 不认这个助手了(重装过、解除了Pairing、or者已经Use了New的):退出
                 Outcome.Rejected -> exitProcess(0)
                 Outcome.Failed -> {
                     retrying = attempt + 1 < RETRY_DELAYS_MS.size
@@ -323,7 +323,7 @@ object HelperProcess {
             }
         }
 
-        /** Now装着的 [packageName] 仍是这个 uid", "签名证书指纹与启动时 Vexia Zovex 给的一致。看不清一律当不一致。 */
+        /** Now装着的 [packageName] 仍是这个 uid、签名证书指纹与启动时 Vexia Zovex 给的一致。看不清一律当不一致。 */
         @SuppressLint("DiscouragedPrivateApi")
         private fun signedAsPinned(): Boolean = runCatching {
             val pm = context.packageManager

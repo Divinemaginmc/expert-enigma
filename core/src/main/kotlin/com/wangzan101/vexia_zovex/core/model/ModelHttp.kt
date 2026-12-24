@@ -24,7 +24,7 @@ object ModelHttp {
         HttpSupport.execute(http, request).let { Reply(it.status, it.retryAfter, it.body) }
 
     /**
-     * OpenAI-compatibleAPI type(Conversations", "转写同一套)的错误映射。[model] 是请求的Model name。
+     * OpenAI-compatibleAPI type(Conversations、转写同一套)的错误映射。[model] 是请求的Model name。
      * None更具体Speak法的 HTTP 错误(>= 400)一律归 [ModelError.Server](MK-1 第 2 批:分类依Status码,不依 body 能否解析,
      * 备援链接得住);只有 HTTP 200 的Content解析不了才是 [ModelError.BadResponse]。
      */
@@ -65,14 +65,14 @@ object ModelHttp {
         return when (type) {
             "rate_limit_error", "rate_limit_exceeded" -> ModelError.RateLimited(null)
             "overloaded_error" -> ModelError.Server(529, detail)
-            // OpenAI-compatible的 server_error", "Anthropic 的 api_error 都是偶发的Up游故障,和 HTTP 5xx 一样可Retry。
+            // OpenAI-compatible的 server_error、Anthropic 的 api_error 都是偶发的Up游故障,和 HTTP 5xx 一样可Retry。
             "server_error", "api_error" -> ModelError.Server(500, detail)
             else -> if (saysContextTooLong(error.toString())) ModelError.ContextTooLong()
             else ModelError.BadResponse(error.toString().take(200))
         }
     }
 
-    /** HTTP 400 的报错Speak请求超出了Model的Context(见 [saysContextTooLong])。OpenAI-compatible", "Responses", "Anthropic 三种API type共用;本机跑的Server三种API type都可能开。 */
+    /** HTTP 400 的报错Speak请求超出了Model的Context(见 [saysContextTooLong])。OpenAI-compatible、Responses、Anthropic 三种API type共用;本机跑的Server三种API type都可能开。 */
     fun contextTooLong(status: Int, body: String): Boolean = status == 400 && saysContextTooLong(body)
 
     /** HTTP 400 明确指出Thinking effort参数None效。只认参数名or完整的协议字段,不从任意“unsupported”Text猜。 */
@@ -89,17 +89,17 @@ object ModelHttp {
     }
 
     /**
-     * 报错ContentSpeak请求超出了Model的Context。各家原话不同(`context_length_exceeded`", "「maximum context length」", "
-     * 「exceeds the available context size」", "「is longer than the model's context length」", "「exceeds the context window」", "
-     * 「is greater than the context length」", "带图时的「is longer than the maximum model length」…):
-     * 认「超出 / 长于 / Large于 / max」后面不远处(同一句里)跟着Context的长度", "LargeSmall", "Up限", "窗口orModel长度,不分LargeSmall写;
-     * 原来认的 `context_length`", "「maximum context」照旧;另认一个本机Server旧版的「loaded with context length of only」。
+     * 报错ContentSpeak请求超出了Model的Context。各家原话不同(`context_length_exceeded`、「maximum context length」、
+     * 「exceeds the available context size」、「is longer than the model's context length」、「exceeds the context window」、
+     * 「is greater than the context length」、带图时的「is longer than the maximum model length」…):
+     * 认「超出 / 长于 / Large于 / max」后面不远处(同一句里)跟着Context的长度、LargeSmall、Up限、窗口orModel长度,不分LargeSmall写;
+     * 原来认的 `context_length`、「maximum context」照旧;另认一个本机Server旧版的「loaded with context length of only」。
      * 只提到「context window」这类词不算:报错里可能回显了请求里的话。
      */
     internal fun saysContextTooLong(text: String): Boolean = CONTEXT_TOO_LONG.containsMatchIn(text)
 
     private val CONTEXT_TOO_LONG = Regex(
-        " ""(?:exceed|longer than|larger than|greater than|max)[^.\n]{0,40}?(?:context[ _](?:length|size|limit|window)|model[ _]length)|context_length|maximum context|context length of only" "",
+        """(?:exceed|longer than|larger than|greater than|max)[^.\n]{0,40}?(?:context[ _](?:length|size|limit|window)|model[ _]length)|context_length|maximum context|context length of only""",
         RegexOption.IGNORE_CASE,
     )
 
@@ -108,7 +108,7 @@ object ModelHttp {
     /**
      * Gemini 对失效的 Key 回 HTTP 400(INVALID_ARGUMENT),原因写在Content里:`error.details[*].reason` 是
      * `API_KEY_INVALID`,or `error.message` 明Speak「API key not valid」。只有这两种才算 Key 失效;
-     * 别的 400(参数非法", "Model name写错", "Content被拒等)不能被误判成鉴权问题。
+     * 别的 400(参数非法、Model name写错、Content被拒等)不能被误判成鉴权问题。
      */
     fun isGeminiInvalidKey(status: Int, body: String): Boolean {
         if (status != 400) return false

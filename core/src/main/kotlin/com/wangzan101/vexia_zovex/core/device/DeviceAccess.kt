@@ -17,7 +17,7 @@ data class CredentialProbe(val ready: Boolean, val detectedKind: CredentialKind?
     val diagnostics: List<String> = emptyList())
 
 /** Credentials只在本机Confirm性流程内短暂存在;不提供带原文的 toString。用完擦除。 */
-class DeviceCredential(val kind: CredentialKind, val value: CharArray, val revision: String = " ") : AutoCloseable {
+class DeviceCredential(val kind: CredentialKind, val value: CharArray, val revision: String = "") : AutoCloseable {
     override fun close() { value.fill('\u0000') }
     override fun toString() = "DeviceCredential($kind, redacted)"
 
@@ -29,7 +29,7 @@ class DeviceCredential(val kind: CredentialKind, val value: CharArray, val revis
     }
 }
 
-/** 平台适配:唤醒", "Show系统Credentials页", "确认Input目标", "Input。绝不Change变系统Credential。 */
+/** 平台适配:唤醒、Show系统Credentials页、确认Input目标、Input。绝不Change变系统Credential。 */
 interface DeviceAccessPort {
     suspend fun state(): DeviceState
     /** 尽力Send亮屏请求。BackValue只反映请求是否Send,屏幕是否亮起由Calls方读 [state] 判断。 */
@@ -43,7 +43,7 @@ interface DeviceAccessPort {
     suspend fun revealCredentialFromLockscreen(afterWake: Boolean, authorized: () -> Boolean): Boolean = false
     /** 安全锁屏还停在Notifications/指纹页时,尝试一次通用的系统导航来露出Credentials页;不Speech inputText,不InputCredentials。 */
     suspend fun revealCredential(): Boolean = false
-    /** Up滑后仍是生物Speech input优先页", "NoneCredentials框时,做一次通用的回退Tap(点最Large的可点目标);找不到目标就不动。 */
+    /** Up滑后仍是生物Speech input优先页、NoneCredentials框时,做一次通用的回退Tap(点最Large的可点目标);找不到目标就不动。 */
     suspend fun revealCredentialFallback(): Boolean = false
     /** Read only:锁屏Up已经Show着能认出的CredentialsInput区(User自己调出了Password页等)。这时不做任何导航,免得把它切走。 */
     suspend fun credentialShowing(): Boolean = false
@@ -77,7 +77,7 @@ data class DeviceAccessResult(val status: String, val state: DeviceState?, val e
     val credentialConfigured: Boolean, val attemptBlocked: Boolean,
     val storedKind: CredentialKind? = null, val detectedKind: CredentialKind? = null,
     val keyguardDiagnostics: List<String> = emptyList(),
-    /** 这次流程真的把Phone从熄屏/锁屏带到Ready(唤醒", "Up滑or注入Credentials);UserMedium途自己解开的不算。 */
+    /** 这次流程真的把Phone从熄屏/锁屏带到Ready(唤醒、Up滑or注入Credentials);UserMedium途自己解开的不算。 */
     val performedUnlock: Boolean = false)
 
 /** 整个进程共用一份。并发Calls串行化,OK依据系统Status,不依据Press keyor命令的Back码。 */
@@ -107,7 +107,7 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
     /** 本机任务(界面发起/Scheduled)的解锁:只认本机开关,与Remote开关互不影响。 */
     suspend fun unlockLocal(authorized: () -> Boolean = { true }): DeviceAccessResult = unlockUsing(local = true, authorized)
 
-    /** SourceGrant只能进一步收窄对应开关；Wait锁和系统界面后", "每次Actions前都重New核对。 */
+    /** SourceGrant只能进一步收窄对应开关；Wait锁和系统界面后、每次Actions前都重New核对。 */
     private suspend fun unlockUsing(local: Boolean, authorized: () -> Boolean): DeviceAccessResult = mutex.withLock {
         fun allowed() = (if (local) store.localEnabled else store.enabled) && authorized()
         prepare(local, authorized)?.let { return@withLock it }
@@ -151,7 +151,7 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
         now = await(budget, now) { !allowed() || it.ready || it.secure && it.keyguardShowing }
             ?: return@withLock result("device_unavailable")
         if (!allowed()) return@withLock result("disabled", now)
-        // 非安全锁屏由这次流程Up滑解开", "or这次流程唤醒了熄屏:算这次解的;安全锁屏没InputCredentials就开了是User同时自己解的
+        // 非安全锁屏由这次流程Up滑解开、or这次流程唤醒了熄屏:算这次解的;安全锁屏没InputCredentials就开了是User同时自己解的
         if (now.ready) return@withLock result("unlocked", now, performedUnlock = woke || !wasSecure)
         if (!now.secure) return@withLock result("unlock_failed", now)
         // Remote分流在加载Credentials前先看占位,省一次解密;本机分流的独立占位在Input前由 beginLocalAttempt 原子检查
@@ -163,7 +163,7 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
             // 认不出Credentials页时按顺序各试一次,每步之后给一个轮询周期再扫:
             // 补Up开头Skipped的 dismiss → 不经触摸注入的面板动作(dismiss 在 AOSP 屏Down指纹机UpUse成只等指纹的页,
             // 它直接拉出Password页;锁屏把触摸同步给动态壁纸时定向触摸会被拒)→ 通用Up滑 → 回退Tap。
-            // 某步没Send去(找不到目标", "注入被拒)就当场试Next,不白等。
+            // 某步没Send去(找不到目标、注入被拒)就当场试Next,不白等。
             // 开头就认出了Credentials页时一步都不导航:认不准焦点or类型时报原因,不把User调出的页切走。
             val navigation = ArrayDeque<Pair<String, suspend () -> Boolean>>()
             if (!alreadyShowing) navigation.apply {
@@ -217,7 +217,7 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
             if (!allowed()) return@withLock result("disabled", read())
             val reserved = if (local) store.beginLocalAttempt() else store.beginAttempt(it)
             if (!reserved) return@withLock result("attempt_blocked", read())
-            // 从此刻起Interrupt也保留占位,不重复Input。只有系统已解锁", "orPress key被系统Refuse(一个键都没进去)才清掉。
+            // 从此刻起Interrupt也保留占位,不重复Input。只有系统已解锁、orPress key被系统Refuse(一个键都没进去)才清掉。
             if (!allowed()) return@withLock result("disabled", read())
             if (!port.enter(it)) {
                 val after = read()

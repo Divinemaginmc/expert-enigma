@@ -14,8 +14,8 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * 原始 TCP Server:收Down请求", "发完事件流的响应头后按 [script] 逐段写正文;写完保持Connection,直到客户端Turn off。
- * 给「Server端一直发保活", "不出Data」这类停滞场景用。一次请求一个Connection。
+ * 原始 TCP Server:收Down请求、发完事件流的响应头后按 [script] 逐段写正文;写完保持Connection,直到客户端Turn off。
+ * 给「Server端一直发保活、不出Data」这类停滞场景用。一次请求一个Connection。
  */
 internal class KeepAliveSseServer(private val script: Sink.() -> Unit) : Closeable {
     /** 写正文的一端;客户端已经断开时各个写法Back false,Script据此收场。 */
@@ -32,10 +32,10 @@ internal class KeepAliveSseServer(private val script: Sink.() -> Unit) : Closeab
         fun comment(): Boolean = line(": OPENROUTER PROCESSING")
 
         /** Data为空白的事件:有的网关用空的 `data:` 行保活;[spaced] 为真时写成 `data: `(带一个空格)。 */
-        fun blankEvent(spaced: Boolean = false): Boolean = line(if (spaced) "data: " else "data:") && line(" ")
+        fun blankEvent(spaced: Boolean = false): Boolean = line(if (spaced) "data: " else "data:") && line("")
 
         /** 一件事件:每个元素是一行 `data:` 的Content,Last加一个空行。 */
-        fun event(vararg data: String): Boolean = data.fold(true) { ok, text -> ok && line("data: $text") } && line(" ")
+        fun event(vararg data: String): Boolean = data.fold(true) { ok, text -> ok && line("data: $text") } && line("")
 
         fun pause(ms: Long) = Thread.sleep(ms)
     }

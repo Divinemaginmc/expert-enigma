@@ -45,7 +45,7 @@ class KnowledgeIndexTest {
         assertError("terms 只有Skills能写", siteMd("a.com").let { (p, t) -> p to t.replace("mode: desktop\n", "mode: desktop\nterms: [购物]\n") })
         assertError("description 超过", appMd("a", listOf("p.a")).let { (p, t) -> p to t.replace("description: a 的Speak明", "description: " + "长".repeat(61)) })
         assertError("超过 2500", appMd("a", listOf("p.a"), body = "字".repeat(2501)))
-        assertError("mode 只能是", siteMd("a.com").let { (p, t) -> p to t.replace("mode: desktop\n", " ") })
+        assertError("mode 只能是", siteMd("a.com").let { (p, t) -> p to t.replace("mode: desktop\n", "") })
         // pace:App 和网站能写,只认 careful;Skills不能写
         assertError("pace 只能是", siteMd("a.com").let { (p, t) -> p to t.replace("mode: desktop\n", "mode: desktop\npace: slow\n") })
         assertError("pace 只能是", appMd("a", listOf("p.a"), extra = "pace: slow\n"))
@@ -77,7 +77,7 @@ class KnowledgeIndexTest {
         // 点名另一个条目时到那个条目里找
         assertTrue(errors(appMd("a", listOf("p.a"), body = "读 `skill:s` 的 `references/x.md`"), skillMd("s"), "skills/s/references/x.md" to "x").isEmpty())
         assertError("提到的 skill:t 不存在", appMd("a", listOf("p.a"), body = "见 skill:t"))
-        assertError("可运行的 scripts/run.py 不存在", skillMd("s"), "skills/s/scripts/manifest.json" to " ""[{"file":"scripts/run.py","runnable":true}]" "")
+        assertError("可运行的 scripts/run.py 不存在", skillMd("s"), "skills/s/scripts/manifest.json" to """[{"file":"scripts/run.py","runnable":true}]""")
     }
 
     @Test fun localPathsRejectedExceptLicenseFiles() {

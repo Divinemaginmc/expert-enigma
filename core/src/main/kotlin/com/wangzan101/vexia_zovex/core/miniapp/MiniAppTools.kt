@@ -33,12 +33,12 @@ internal object MiniAppGroup {
 
 /** 读一个Package内Files时最多给这么多 token，超出截断并Speak明。 */
 private const val FILE_MAX_TOKENS = 8_000
-/** 开局索引", "列表里 forVexiaZovex 截到这么多字（设计稿 §10.2）。 */
+/** 开局索引、列表里 forVexiaZovex 截到这么多字（设计稿 §10.2）。 */
 private const val FOR_VEXIA_ZOVEX_CHARS = 60
 
 private const val ID_DESC = "Mini app id, e.g. ledger-3f9a (from miniapp_open without id)."
 
-/** 列出All", "读名片", "读一个Files；入口，Calls后Expand这一组。 */
+/** 列出All、读名片、读一个Files；入口，Calls后Expand这一组。 */
 internal object MiniAppOpen : AgentTool {
     override val capability: String get() = MINIAPP
     override val verb = Verb.MiniAppOpen
@@ -100,7 +100,7 @@ internal object MiniAppOpen : AgentTool {
             Untrusted.wrap(listOfNotNull(app.name, forVexiaZovex).joinToString(" · "), "miniapp:${app.id}")
     }
 
-    /** 别人写的Mini apps，它的名片", "Files原文套Up不可信Mark；自己的原样给。 */
+    /** 别人写的Mini apps，它的名片、Files原文套Up不可信Mark；自己的原样给。 */
     private fun foreign(cap: MiniAppCapability, id: String, text: String): String =
         if (cap.foreign(id)) Untrusted.wrap(text, "miniapp:$id") else text
 
@@ -240,7 +240,7 @@ internal object MiniAppSave : AgentTool {
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val cap = ctx[MiniAppCapability.KEY]!!
-        // 设计稿 §11.3：confirmDestructive 只在要删Data的Save被拒", "之后User答过话时算数；没问就带Up的不算，照样拒
+        // 设计稿 §11.3：confirmDestructive 只在要删Data的Save被拒、之后User答过话时算数；没问就带Up的不算，照样拒
         val claimed = a.bool("confirmDestructive", false)
         val agreed = claimed && cap.lossAgreed()
         val req = SaveRequest(
@@ -269,7 +269,7 @@ internal object MiniAppSave : AgentTool {
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
         target(o) ?: (r.content["id"] as? JsonPrimitive)?.content
 
-    /** files 的每一项按 [FileChange] 读；写错了字段名", "类型时点名是第几项。 */
+    /** files 的每一项按 [FileChange] 读；写错了字段名、类型时点名是第几项。 */
     private fun fileChanges(arr: JsonArray): List<FileChange> = arr.mapIndexed { i, e ->
         try {
             MiniAppJson.decodeFromJsonElement(FileChange.serializer(), e)
@@ -288,8 +288,8 @@ private fun outOfScope(cap: MiniAppCapability, id: String): ToolExecution? =
         fail("miniapp_out_of_scope", Feedback.format("miniapp.out_of_scope", "scope" to scope, "id" to id))
     }
 
-/** 写入", "查询的结果给Model的Look（和 MCP 同一个Look，见 [MiniAppResults]）。 */
-/** 记进orUndo成了一批([ActionResult.Wrote])才算把Change动落定;读", "被拒", "暂缓都不算。 */
+/** 写入、查询的结果给Model的Look（和 MCP 同一个Look，见 [MiniAppResults]）。 */
+/** 记进orUndo成了一批([ActionResult.Wrote])才算把Change动落定;读、被拒、暂缓都不算。 */
 private fun outcome(cap: MiniAppCapability, id: String, r: ActionResult): ToolExecution =
     ToolExecution(MiniAppResults.outcome(id, r, { cap.nameOf(id) }, untrusted(id)), committed = r is ActionResult.Wrote)
 

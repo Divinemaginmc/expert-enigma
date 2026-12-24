@@ -95,7 +95,7 @@ class InputPacingTest {
             TypingRuns.split("hello@Example.com"),
         )
         assertEquals(listOf(TypingRuns.Run("Beijing", false),TypingRuns.Run(" 2 ", true), TypingRuns.Run("\n", false)), TypingRuns.split("Beijing 2 \n"))
-        assertTrue(TypingRuns.split(" ").isEmpty())
+        assertTrue(TypingRuns.split("").isEmpty())
     }
 
     // ---------- 事件序列 ----------

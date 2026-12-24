@@ -7,7 +7,7 @@ import java.io.File
 import java.util.UUID
 
 /**
- * WebUp传的Medium转区:Workspace里的Files经 [gate] Open一次", "在句柄Up核实,从这个句柄Copy到 [root]/<随机>/ Down。
+ * WebUp传的Medium转区:Workspace里的Files经 [gate] Open一次、在句柄Up核实,从这个句柄Copy到 [root]/<随机>/ Down。
  * [root] 在 App 私有的缓存Directory里,Sandbox碰不到;交给页面的只有这份副本,检查之后Workspace里再怎么UseFiles也影响不到。
  */
 class UploadStaging(
@@ -21,7 +21,7 @@ class UploadStaging(
 
     sealed interface Result {
         class Ok(val staged: Staged) : Result
-        /** [error]:path_outside_workspace", "file_not_found", "linked_file", "file_too_large。 */
+        /** [error]:path_outside_workspace、file_not_found、linked_file、file_too_large。 */
         class Refused(val error: String, val path: String) : Result
     }
 

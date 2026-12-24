@@ -9,7 +9,7 @@ import java.io.File
 import com.wangzan101.vexia_zovex.core.testing.BATCHABLE
 import com.wangzan101.vexia_zovex.core.assembly.allTools
 
-/** prompts/ 的分层规矩(见 prompts/README.md):High层不点Tools名", "每个Tools一份Speak明", "None多余的Files", "反馈自成一体;各层LargeSmall写进金样。 */
+/** prompts/ 的分层规矩(见 prompts/README.md):High层不点Tools名、每个Tools一份Speak明、None多余的Files、反馈自成一体;各层LargeSmall写进金样。 */
 class PromptLayoutTest {
     private val root = File("src/main/resources/prompts")
     private fun files(layer: String) = File(root, layer).listFiles().orEmpty().filter { it.isFile }.map { it.name }.toSet()
@@ -70,7 +70,7 @@ class PromptLayoutTest {
         assertEquals(setOf("README.md"), root.listFiles().orEmpty().filter { it.isFile }.map { it.name }.toSet())
     }
 
-    /** 写出来给User看的东西(Skills", "App 知识", "Memory)要跟着User的Language:这几份角色Speak明是Chinese,得明Speak,否则Model照着写Chinese。 */
+    /** 写出来给User看的东西(Skills、App 知识、Memory)要跟着User的Language:这几份角色Speak明是Chinese,得明Speak,否则Model照着写Chinese。 */
     @Test fun learnedTextFollowsTheUsersLanguage() {
         listOf("skill_draft", "teach_skill", "app_knowledge", "memory_extract").forEach {
             assertTrue("$it None写明用User的Language", Prompts.role(it).contains("所用的Language写"))
@@ -80,7 +80,7 @@ class PromptLayoutTest {
     /** 反馈Directory里的每个键都有代码In use(按错误码的Speak明整段按前缀取)。 */
     @Test fun noOrphanFeedbackKeys() {
         val code = File("src/main/kotlin").walk().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
-        val unused = Feedback.keys.filter { k -> "\"$k\" " !in code && !(k.startsWith("failure.") && "\"failure.\" " in code) }
+        val unused = Feedback.keys.filter { k -> "\"$k\"" !in code && !(k.startsWith("failure.") && "\"failure.\"" in code) }
         assertTrue("feedback keys not used by any code: $unused", unused.isEmpty())
     }
 
@@ -95,17 +95,17 @@ class PromptLayoutTest {
         val problems = mutableListOf<String>()
         for (file in File("src/main/kotlin").walk().filter { it.extension == "kt" }) {
             val s = file.readText()
-            for (m in Regex(" ""Feedback(\[|\.format\()" "").findAll(s)) {
+            for (m in Regex("""Feedback(\[|\.format\()""").findAll(s)) {
                 val end = closing(s, m.range.last)
                 val before = s.substring(0, m.range.first).trimEnd()
                 val after = s.substring(end + 1).trimStart()
                 if (before.endsWith("+") || after.startsWith("+") || before.endsWith("\${")) problems += "${file.name}: ${s.substring(m.range.first, end + 1).take(60)}"
             }
-            // 取反馈的Name(val X get() = Feedback…", "fun x(…) = Feedback.format…)也不能拿去拼
-            val names = Regex(" ""val ([A-Z_0-9]+): String get\(\) = Feedback" "").findAll(s).map { it.groupValues[1] } +
-                Regex(" ""fun ([a-zA-Z0-9]+)\([^)]*\) = Feedback\.format" "").findAll(s).map { it.groupValues[1] }
+            // 取反馈的Name(val X get() = Feedback…、fun x(…) = Feedback.format…)也不能拿去拼
+            val names = Regex("""val ([A-Z_0-9]+): String get\(\) = Feedback""").findAll(s).map { it.groupValues[1] } +
+                Regex("""fun ([a-zA-Z0-9]+)\([^)]*\) = Feedback\.format""").findAll(s).map { it.groupValues[1] }
             for (n in names.toSet()) {
-                val used = Regex(" ""(\+\s*$n\b)|(\b$n\s*\+)|(\$$n\b)|(\$\{$n\b)" "")
+                val used = Regex("""(\+\s*$n\b)|(\b$n\s*\+)|(\$$n\b)|(\$\{$n\b)""")
                 // 别的Files也可能用
                 File("src/main/kotlin").walk().filter { it.extension == "kt" }.forEach { g ->
                     used.find(g.readText())?.let { problems += "${g.name}: ${it.value} concatenates feedback $n" }

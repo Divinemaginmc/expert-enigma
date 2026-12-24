@@ -8,9 +8,9 @@ import java.io.IOException
 
 /**
  * 归纳出来的联系人,整份存成 `proactive/contacts.bin`(明文,正式用 `PlainData.codec("vexia_zovex-proactive-contacts")`),
- * 和话题池([TopicPoolFile])分开放", "各用各的密钥。里面有别人的Show名(NotificationsTitle)", "类型和关系的票", "日子", "连着的话题 id,
+ * 和话题池([TopicPoolFile])分开放、各用各的密钥。里面有别人的Show名(NotificationsTitle)、类型和关系的票、日子、连着的话题 id,
  * 还有删掉后「不再Records」的身份 id;NoneMessages原文。照 [com.wangzan101.vexia_zovex.memory.EncryptedMemoryFile] 的How-tos:
- * 写临时Files后原子Rename chat;确实坏了就Rename chat另存,从空From;这会儿读不了的(密钥库忙", "取钥Error)照常抛出,Files不动(哪些算坏见 [StoreCodec])。
+ * 写临时Files后原子Rename chat;确实坏了就Rename chat另存,从空From;这会儿读不了的(密钥库忙、取钥Error)照常抛出,Files不动(哪些算坏见 [StoreCodec])。
  * 另存的旧Files和 [TopicPoolFile] 的一样,User删东西时一并删掉。
  */
 class ContactPoolFile(dir: File, private val cipher: KeyCipher, private val clock: () -> Long = System::currentTimeMillis) : ContactPoolStore {
@@ -42,7 +42,7 @@ class ContactPoolFile(dir: File, private val cipher: KeyCipher, private val cloc
         poolDir.listFiles { f -> f.name.startsWith("$FILE.broken-") }.orEmpty().forEach(::delete)
     }
 
-    /** 整份删掉:Files", "临时Files", "另存的旧Files。 */
+    /** 整份删掉:Files、临时Files、另存的旧Files。 */
     @Synchronized
     override fun wipe() {
         delete(file)
@@ -59,7 +59,7 @@ class ContactPoolFile(dir: File, private val cipher: KeyCipher, private val cloc
     }
 
     companion object {
-        /** 这份存盘Now的写法是第几版;读到Update的就不碰(见 [StoreCodec])。Change了写法", "旧代码读了会Erroror丢东西时加一。 */
+        /** 这份存盘Now的写法是第几版;读到Update的就不碰(见 [StoreCodec])。Change了写法、旧代码读了会Erroror丢东西时加一。 */
         const val VERSION = 1
         const val FILE = "contacts.bin"
         const val KEY_ALIAS = "vexia_zovex-proactive-contacts"

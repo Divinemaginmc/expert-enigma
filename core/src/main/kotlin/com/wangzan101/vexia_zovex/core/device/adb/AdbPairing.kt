@@ -41,7 +41,7 @@ class AdbPeerInfo(val type: Int, val data: String)
  * Wireless debugging的Pairing codePairing(客户端)。流程:
  * TLS 1.3 → Export 64 字节密钥("adb-label\0")→ 口令 = Pairing code + Export密钥 → 交Use SPAKE2 Messages →
  * 用协商出的 AES-GCM 互Use 8192 字节的 PeerInfo(我们发 adb 公钥,Device回 GUID)。
- * 每个Package前有 6 字节头:Versions(1)", "类型(0=SPAKE2,1=PEER_INFO)", "负载长度(Large端 uint32)。
+ * 每个Package前有 6 字节头:Versions(1)、类型(0=SPAKE2,1=PEER_INFO)、负载长度(Large端 uint32)。
  */
 class AdbPairing(private val tls: AdbTls) {
     /** 与本机DevicePairing;校验结果同时就是实际ConnectionAddress,不再解析原 host。 */

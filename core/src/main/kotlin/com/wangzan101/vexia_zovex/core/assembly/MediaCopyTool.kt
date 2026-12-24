@@ -9,7 +9,7 @@ import com.wangzan101.vexia_zovex.core.tool.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.*
 
-/** Photos里的Photo", "Video", "Files直接Copy进本Chat workspaces,None开图库", "Files管理器。 */
+/** Photos里的Photo、Video、Files直接Copy进本Chat workspaces,None开图库、Files管理器。 */
 internal object CopyMediaToWorkspace : AgentTool {
     override val capability get() = PHONE_DATA
     override val offScreen get() = true

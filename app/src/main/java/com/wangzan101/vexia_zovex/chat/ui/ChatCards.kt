@@ -61,7 +61,7 @@ import com.wangzan101.vexia_zovex.settings.ui.StatusCopy
 import com.wangzan101.vexia_zovex.ui.MarkdownText
 
 /**
- * 要You动手的几张卡片(接管", "Approve一次", "Pause)Up按钮落到哪件任务:Chat页自己的一问一答用 [of],
+ * 要You动手的几张卡片(接管、Approve一次、Pause)Up按钮落到哪件任务:Chat页自己的一问一答用 [of],
  * 正On it的一件事(按它的编号)由主Chat的问题卡给,点了只作用于那一件。
  */
 internal class NeedOps(
@@ -75,7 +75,7 @@ internal class NeedOps(
     }
 }
 
-/** 接管", "Approve一次", "Pause这三张卡片;[title] 给了就盖过DefaultTitle(主Chat的问题卡带Up这件事的Name)。其余Status不画。 */
+/** 接管、Approve一次、Pause这三张卡片;[title] 给了就盖过DefaultTitle(主Chat的问题卡带Up这件事的Name)。其余Status不画。 */
 @Composable
 internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: NeedOps, title: String? = null) {
     when (status) {
@@ -84,7 +84,7 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
             val heading = title ?: if (label != null) stringResource(R.string.takeover_title_reason, stringResource(label)) else stringResource(R.string.takeover_title)
             val handedOver = stage == Takeover.Stage.HandedOver
             val text = if (handedOver) stringResource(R.string.takeover_handed_over_hint) else status.message
-            // Pay的商品", "金额", "Address单独成行:这张卡片就是Pay前的确认
+            // Pay的商品、金额、Address单独成行:这张卡片就是Pay前的确认
             val body = listOfNotNull(text, StatusCopy.paymentLines(status.item, status.amount, status.address)).joinToString("\n")
             NeedCard(heading, body, footer = { TextLink(stringResource(R.string.action_cancel_task), ops.cancel) }) {
                 if (handedOver) {
@@ -121,9 +121,9 @@ fun takeoverReasonLabel(reason: String): Int? = when (reason) {
 }
 
 /**
- * 一轮直接开跑的任务办完后的回话(和前台的回话同一种灰块,None头", "None尾部按钮,短的贴字宽):Done是Answer,
+ * 一轮直接开跑的任务办完后的回话(和前台的回话同一种灰块,None头、None尾部按钮,短的贴字宽):Done是Answer,
  * Could not finish it是原因,Stop是补Up的交代(还在写时一行Small字)。On it时不画:进度和Needs you的事都在任务卡片里([TaskCard])。
- * Long-pressing整块Answer弹Menu;Copy", "Quoted的只是Answer的字。
+ * Long-pressing整块Answer弹Menu;Copy、Quoted的只是Answer的字。
  */
 @Composable
 internal fun TurnReply(
@@ -170,7 +170,7 @@ internal fun TurnReply(
     }
 }
 
-/** 这一轮Generate的Audio:Name/稿子开头", "时长", "Play/Stop;点整张卡Play,再点Stop。 */
+/** 这一轮Generate的Audio:Name/稿子开头、时长、Play/Stop;点整张卡Play,再点Stop。 */
 @Composable
 internal fun GeneratedAudioCards(audios: List<com.wangzan101.vexia_zovex.core.agent.GeneratedAudio>, vm: ChatViewModel, owner: String? = null) {
     val playback by vm.voice.collectAsState()
@@ -205,7 +205,7 @@ internal fun GeneratedAudioCards(audios: List<com.wangzan101.vexia_zovex.core.ag
     }
 }
 
-/** 这一轮Generate的Video:首帧封面", "时长", "点开用系统Play器。Files在 [owner] 那条Chat workspaces里(null 为CurrentConversations)。 */
+/** 这一轮Generate的Video:首帧封面、时长、点开用系统Play器。Files在 [owner] 那条Chat workspaces里(null 为CurrentConversations)。 */
 @Composable
 internal fun GeneratedVideoCards(videos: List<com.wangzan101.vexia_zovex.core.agent.GeneratedVideo>, vm: ChatViewModel, owner: String? = null) {
     val c = VexiaZovexTheme.colors
@@ -257,8 +257,8 @@ private fun secondsLabel(ms: Long): String {
 internal val LocalNeedInline = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /**
- * 「需要You」卡片(Needs you", "提问", "确认", "Pause", "锁屏", "被拦Down):白卡,Title前一个橙色圆点,Down面Speak明;
- * [options] 是一列可点的答案;按钮并排,次要的在Left(浅色)", "主要的在Right(Blue);[footer] 在最Down面。
+ * 「需要You」卡片(Needs you、提问、确认、Pause、锁屏、被拦Down):白卡,Title前一个橙色圆点,Down面Speak明;
+ * [options] 是一列可点的答案;按钮并排,次要的在Left(浅色)、主要的在Right(Blue);[footer] 在最Down面。
  */
 @Composable
 internal fun NeedCard(
@@ -308,7 +308,7 @@ internal fun TextLink(text: String, onClick: () -> Unit) {
     Text(text, Modifier.clip(VexiaZovexShapes.Pill).clickable(onClick = onClick).padding(4.dp), style = VexiaZovexType.Caption, color = VexiaZovexTheme.colors.ink3)
 }
 
-/** 任务交给User的Files:Small卡片,Name", "LargeSmall,存到了Phone的再写存放处;点了能看的在 App 里Open([FileViewer]),其余交给系统里能Open它的 App。 */
+/** 任务交给User的Files:Small卡片,Name、LargeSmall,存到了Phone的再写存放处;点了能看的在 App 里Open([FileViewer]),其余交给系统里能Open它的 App。 */
 @Composable
 internal fun FileCards(files: List<SharedFile>) {
     val context = LocalContext.current
@@ -329,7 +329,7 @@ internal fun FileCards(files: List<SharedFile>) {
                     Text(f.name, style = FileName, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         // 放在Conversations里的(Couldn\'t save to the phone)只写LargeSmall
-                        listOf(ChatViewModel.sizeLabel(f.size), f.savedAs.substringBeforeLast('/', " ")).filter { it.isNotEmpty() }.joinToString(" · "),
+                        listOf(ChatViewModel.sizeLabel(f.size), f.savedAs.substringBeforeLast('/', "")).filter { it.isNotEmpty() }.joinToString(" · "),
                         style = FileMeta, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }

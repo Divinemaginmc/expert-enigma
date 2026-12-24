@@ -67,5 +67,5 @@ object VoiceVoices {
         return match.groupValues[2].replaceFirstChar { it.uppercase() }
     }
 
-    private val VOLC_ID = Regex(" ""zh_(female|male)_([a-z]+)_(?:jupiter|uranus|moon|mars)_bigtts" "")
+    private val VOLC_ID = Regex("""zh_(female|male)_([a-z]+)_(?:jupiter|uranus|moon|mars)_bigtts""")
 }

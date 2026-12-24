@@ -118,8 +118,8 @@ class DeskTurnsTest {
         val sink = object : DeskTurnSink { override suspend fun said(now: String) { live += now } }
         suspend fun turn(id: String, vararg rounds: String) =
             line.queue.withLock { line.reply(RoundsBrain(rounds.toList()), "看Down我的主页", id, 1L, sink) }.spoken
-        assertEquals("已经From了:点「我」进主页,读昵称和Data。", turn("d1", "我来接着Actions。", " ", "已经From了:点「我」进主页,读昵称和Data。"))
-        assertEquals("OK,我去查。", turn("d2", "OK,我去查。", " "))
+        assertEquals("已经From了:点「我」进主页,读昵称和Data。", turn("d1", "我来接着Actions。", "", "已经From了:点「我」进主页,读昵称和Data。"))
+        assertEquals("OK,我去查。", turn("d2", "OK,我去查。", ""))
         assertEquals("已经From了:点「我」进主页,读昵称和Data。", store.turns("c").single { it.runId == "d1" }.outcome)
         // Chat页Up同样是Use掉,不是接在后面
         assertEquals("已经From了:点「我」进主页,读昵称和Data。", live[1])

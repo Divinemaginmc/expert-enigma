@@ -64,7 +64,7 @@ class MainScreenSpillTest {
     }
 
     @Test fun userActivityJustBeforeTheActionIsConservative() {
-        // 动作From前User刚在主屏Up动过手(两次动作之间点的,只有计数", "None具体时刻):归属Speak不清,不拉回", "报成UserIn use
+        // 动作From前User刚在主屏Up动过手(两次动作之间点的,只有计数、None具体时刻):归属Speak不清,不拉回、报成UserIn use
         val a = arrival(at = since + 900)
         assertEquals(listOf(InUse(a)), decide(a, userActiveBefore = true))
         // 动作之前没动过手:照常拉回
@@ -138,10 +138,10 @@ class MainScreenSpillTest {
     @Test fun systemQuestionIsLeftForTheUserAndNothingElseIs() {
         val leave = MainScreenSpill.Handling.LeaveForUser
         val move = MainScreenSpill.Handling.Move
-        // 系统的Choose器,or系统Package的窗口里的选项对得Up装了两份的 App:留给User选,从不挪", "从不重开
+        // 系统的Choose器,or系统Package的窗口里的选项对得Up装了两份的 App:留给User选,从不挪、从不重开
         assertEquals(leave, MainScreenSpill.handling(systemPackage = true, systemPicker = true, optionsMatch = false))
         assertEquals(leave, MainScreenSpill.handling(systemPackage = true, systemPicker = false, optionsMatch = true))
-        // 系统Settings一类的普通系统页面", "普通 App:挪回
+        // 系统Settings一类的普通系统页面、普通 App:挪回
         assertEquals(move, MainScreenSpill.handling(systemPackage = true, systemPicker = false, optionsMatch = false))
         assertEquals(move, MainScreenSpill.handling(systemPackage = false, systemPicker = false, optionsMatch = true))
     }
@@ -173,13 +173,13 @@ class MainScreenSpillTest {
 
     @Test fun accountServiceWithoutLauncherIsAUserStep() {
         val auth = setOf("com.example.accounts", "com.example.chat")
-        // 系统的AccountSign inServer:登记了认证器", "None桌面图标,冒到主屏Up的加Account", "CAPTCHA页整屏", "NonePassword框也留给User
+        // 系统的AccountSign inServer:登记了认证器、None桌面图标,冒到主屏Up的加Account、CAPTCHA页整屏、NonePassword框也留给User
         assertTrue(MainScreenSpill.authenticatorUi("com.example.accounts", auth, hasLauncher = false))
     }
 
     @Test fun authenticatorAppWithLauncherIsMovedBackAsBefore() {
         val auth = setOf("com.example.accounts", "com.example.chat")
-        // Chat App 为同步联系人登记了认证器,但它有桌面图标:会话", "Share页冒到主屏Up照常挪回,不因认证器留Down
+        // Chat App 为同步联系人登记了认证器,但它有桌面图标:会话、Share页冒到主屏Up照常挪回,不因认证器留Down
         assertFalse(MainScreenSpill.authenticatorUi("com.example.chat", auth, hasLauncher = true))
         // 不是认证器的Package,None桌面图标也不算
         assertFalse(MainScreenSpill.authenticatorUi("com.example.helper", auth, hasLauncher = false))
@@ -192,7 +192,7 @@ class MainScreenSpillTest {
         assertEquals(listOf(PullBack(chooser), PullBack(again)), decide(again, first, chooser))
     }
 
-    private fun starter(pkg: String, from: String) = " ""
+    private fun starter(pkg: String, from: String) = """
 ACTIVITY MANAGER STARTER (dumpsys activity starter)
 mLastHomeActivityStartRecord:
   packageName=com.home processName=com.home
@@ -203,14 +203,14 @@ mLastStarter:
     packageName=$pkg processName=$pkg
     launchedFromUid=10100 launchedFromPackage=$from launchedFromFeature=null userId=0
     Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=$pkg/.Main bnds=[10,20][30,40] }
-" ""
+"""
 
     @Test
     fun appTheUserOpenedFromALaunchSurfaceIsNotPulledBack() {
         val surfaces = launchers + "com.android.systemui"
         assertTrue(MainScreenSpill.userLaunched("com.chat", MainScreenSpill.lastStart(starter("com.chat", "com.home")), surfaces))
         assertTrue(MainScreenSpill.userLaunched("com.chat", MainScreenSpill.lastStart(starter("com.chat", "com.android.systemui")), surfaces))
-        // 任务(助手", "别的 App)启动的", "Last一次启动不是它的", "读不出的:照旧按动作开的算
+        // 任务(助手、别的 App)启动的、Last一次启动不是它的、读不出的:照旧按动作开的算
         assertFalse(MainScreenSpill.userLaunched("com.chat", MainScreenSpill.lastStart(starter("com.chat", "com.android.shell")), surfaces))
         assertFalse(MainScreenSpill.userLaunched("com.chat", MainScreenSpill.lastStart(starter("com.mail", "com.home")), surfaces))
         assertFalse(MainScreenSpill.userLaunched("com.chat", MainScreenSpill.lastStart("no starter"), surfaces))

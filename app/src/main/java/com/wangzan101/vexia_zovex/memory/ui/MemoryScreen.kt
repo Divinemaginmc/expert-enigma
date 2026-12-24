@@ -58,13 +58,13 @@ import com.wangzan101.vexia_zovex.skills.ui.SkillImportScreen
 import com.wangzan101.vexia_zovex.skills.ui.SkillsSection
 
 
-/** Memory页按类别分组的顺序和SmallTitle:About you", "Preferences。How-tos是「怎么做一件事」,在Skills页。 */
+/** Memory页按类别分组的顺序和SmallTitle:About you、Preferences。How-tos是「怎么做一件事」,在Skills页。 */
 // How-tos(User要求「以后都这样做」)也是Memory,放在PreferencesDown面
 private val MEMORY_KINDS get() = listOf(MemoryKind.fact to tr(R.string.memory_about_you), MemoryKind.preference to tr(R.string.memory_preferences),
     MemoryKind.procedure to tr(R.string.memory_procedures))
 
 
-/** Memory页", "Skills页的 VM 只在这里构造(两页共用)。Memory和个人Skills的首次加载会读盘解密。 */
+/** Memory页、Skills页的 VM 只在这里构造(两页共用)。Memory和个人Skills的首次加载会读盘解密。 */
 @Composable
 internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewModel?> {
     val scope = rememberCoroutineScope()
@@ -83,7 +83,7 @@ internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewMo
     }
 }
 
-/** Settings里的两页:Memory(Vexia Zovex 知道You什么)", "Skills(Vexia Zovex 会做什么)。同一个 VM,各看各的部分。 */
+/** Settings里的两页:Memory(Vexia Zovex 知道You什么)、Skills(Vexia Zovex 会做什么)。同一个 VM,各看各的部分。 */
 enum class MemoryPart { Memory, Skills }
 
 /** Memory页orSkills页。 */
@@ -102,8 +102,8 @@ fun MemoryDataScreen(
 }
 
 /**
- * Settings › Data与隐私 › Memory:Vexia Zovex 记住的You。About you", "Preferences", "How-tos,Last一行Write one yourself;点一条Edit", "Pin", "Delete。
- * None开关", "NoneAllClear;办过的任务是 Vexia Zovex 自己查的,不在这里列。
+ * Settings › Data与隐私 › Memory:Vexia Zovex 记住的You。About you、Preferences、How-tos,Last一行Write one yourself;点一条Edit、Pin、Delete。
+ * None开关、NoneAllClear;办过的任务是 Vexia Zovex 自己查的,不在这里列。
  */
 @Composable
 fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
@@ -112,7 +112,7 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
     var searching by rememberSaveable { mutableStateOf(false) }
     SubPage(
         stringResource(R.string.memory_memory), onBack,
-        right = { BarIconButton(VexiaZovexIcons.Search, stringResource(R.string.search), { searching = !searching; if (!searching) vm.search(" ") }) },
+        right = { BarIconButton(VexiaZovexIcons.Search, stringResource(R.string.search), { searching = !searching; if (!searching) vm.search("") }) },
     ) {
         ui.brokenNotice?.let {
             GroupCard { Text(stringResource(R.string.memory_unreadable), Modifier.padding(16.dp), style = VexiaZovexType.Caption, color = VexiaZovexTheme.colors.warn) }
@@ -127,7 +127,7 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
 
 /**
  * Settings › Skills:Vexia Zovex 会做什么。只有My skills(Last一行Import skills);Vexia Zovex 自己起草的Skills直接进来试用。
- * How-tos在Memory页;App 知识和Actions路线是 Vexia Zovex 自己的经验,自己记", "自己用,不在这里出现。
+ * How-tos在Memory页;App 知识和Actions路线是 Vexia Zovex 自己的经验,自己记、自己用,不在这里出现。
  */
 @Composable
 fun SkillsScreen(
@@ -167,7 +167,7 @@ internal fun MemoryEntries(
         }
     }
     if (showEmpty && shown.isEmpty()) {
-        GroupLabel(" ")
+        GroupLabel("")
         EmptyNote(if (ui.query.isBlank()) stringResource(R.string.memory_empty) else stringResource(R.string.not_found))
     }
     kinds.forEach { (kind, label) ->
@@ -198,7 +198,7 @@ internal fun MemoryEntries(
         EditDialog(stringResource(R.string.edit_it), r.content, onDismiss = { editing = null }) { content, kind -> vm.save(r.id, kind, content, r.keywords) }
     }
     if (adding) {
-        EditDialog(stringResource(R.string.memory_add), " ", onDismiss = { adding = false }, kinds = kinds) { content, kind -> vm.save(null, kind, content, emptyList()) }
+        EditDialog(stringResource(R.string.memory_add), "", onDismiss = { adding = false }, kinds = kinds) { content, kind -> vm.save(null, kind, content, emptyList()) }
     }
 }
 
@@ -212,7 +212,7 @@ internal fun MemoryMessage(vm: MemoryViewModel, message: String?) {
 @Composable
 private fun MemoryRow(r: Row, first: Boolean, onClick: (() -> Unit)?) {
     val subtitle = listOfNotNull(
-        (if (r.pinned) stringResource(R.string.memory_pinned_prefix) else " ") + r.source,
+        (if (r.pinned) stringResource(R.string.memory_pinned_prefix) else "") + r.source,
         r.replaces?.let { stringResource(R.string.memory_was, it) },
     ).joinToString("\n")
     androidx.compose.foundation.layout.Box(Modifier.testTag("memory-row")) {

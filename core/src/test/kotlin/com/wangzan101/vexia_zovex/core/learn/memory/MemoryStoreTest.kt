@@ -143,7 +143,7 @@ class MemoryStoreTest {
         s.clearAll(); assertEquals(7, p.saves)
         assertEquals(s.items.value, p.stored)
         // 被拒的写入不落盘
-        s.add(MemoryKind.fact, " ", emptyList(), said)
+        s.add(MemoryKind.fact, "", emptyList(), said)
         assertEquals(7, p.saves)
         // 重开时从落盘Content读回
         val p2 = FakePersistence()
@@ -191,7 +191,7 @@ class MemoryStoreTest {
         now = 9_000L
         s.markUsed(listOf(a.item.id))
         s.setPinned(a.item.id, true)
-        assertTrue(s.undo(upd.undoToken)) // 用过", "Pin不算又被Change过
+        assertTrue(s.undo(upd.undoToken)) // 用过、Pin不算又被Change过
         val cur = s.items.value.single()
         assertEquals("甲", cur.content)
         assertEquals(1, cur.useCount)
@@ -231,7 +231,7 @@ class MemoryStoreTest {
     /** Input框里Show的字数按存进去的Look算:多打的空白不算数,和能不能存得进去对得Up。 */
     @Test fun storedLengthCountsWhatGetsSaved() {
         assertEquals(0, MemoryStore.storedLength("   "))
-        // Use行和连续空白压成一个空格", "首尾空白不算数
+        // Use行和连续空白压成一个空格、首尾空白不算数
         assertEquals(10, MemoryStore.storedLength("  User住在\n浦东   张江 "))
         // 200 个字加首尾多余的空白:Show 200,存得进去
         assertEquals(200, MemoryStore.storedLength("  " + "字".repeat(200) + "  \n"))

@@ -33,7 +33,7 @@ internal class AllowanceQuery internal constructor(source: AllowanceSource?) {
 }
 
 /**
- * 挂在组合Up查一遍这家Providers的额度:Open所在界面才跑,Key Versions([revision])变了作废重来;列表和密钥可能已Update", "界面还没来得及重组时,结果经 [ProviderStore.matchesAllowanceConnection]
+ * 挂在组合Up查一遍这家Providers的额度:Open所在界面才跑,Key Versions([revision])变了作废重来;列表和密钥可能已Update、界面还没来得及重组时,结果经 [ProviderStore.matchesAllowanceConnection]
  * 核对后才落地。None查询源([source] 为 null)不跑,loading 保持 false。
  */
 @Composable

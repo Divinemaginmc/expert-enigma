@@ -9,7 +9,7 @@ import org.junit.Test
 class RefStabilizerTest {
     private var port = 0
 
-    /** Port每次Reading the screen都从 @e1 重New编号", "snapshotId 随机,和真Port一样。 */
+    /** Port每次Reading the screen都从 @e1 重New编号、snapshotId 随机,和真Port一样。 */
     private fun shot(vararg els: Triple<String, Int, Int>, pkg: String = "com.x", width: Int = 1000, height: Int = 2000, list: Boolean = false,
                      rid: (String) -> String? = { null }): ScreenSnapshot {
         port++
@@ -17,7 +17,7 @@ class RefStabilizerTest {
             UiElement("@e${i + 1}", "button", name, x, y, listOf(0, 0, 10, 10), rid(name), true, false, false)
         }
         // list:顶部以Down是一个可Scroll列表,顶部(y < 100 像素)的元素不在列表里
-        val pane = UiElement("@e${items.size + 1}", "list", " ", width / 2, height / 2, listOf(0, 100, 999, 999), null, false, false, true)
+        val pane = UiElement("@e${items.size + 1}", "list", "", width / 2, height / 2, listOf(0, 100, 999, 999), null, false, false, true)
         return ScreenSnapshot("port$port", pkg, if (list) items + pane else items, width, height)
     }
 
@@ -77,7 +77,7 @@ class RefStabilizerTest {
         assertTrue(b.refs("关注").none { it in old })
         assertEquals(2, b.refs("关注").toSet().size)
         assertEquals(a.ref("Title"), b.ref("Title"))
-        // 一边唯一", "另一边重复,也不沿用
+        // 一边唯一、另一边重复,也不沿用
         val c = st.next(shot(el("关注", 800, 300)))
         assertTrue(c.ref("关注") !in b.refs("关注"))
         val d = st.next(shot(el("关注", 800, 300), el("关注", 800, 600)))
@@ -86,8 +86,8 @@ class RefStabilizerTest {
 
     @Test fun unnamedElementsWithoutResourceIdNeverKeepRefs() {
         val st = RefStabilizer()
-        val a = st.next(shot(el(" ", 500, 500)))
-        val b = st.next(shot(el(" ", 500, 500)))
+        val a = st.next(shot(el("", 500, 500)))
+        val b = st.next(shot(el("", 500, 500)))
         assertNotEquals(a.elements.single().ref, b.elements.single().ref)
     }
 
@@ -169,7 +169,7 @@ class RefStabilizerTest {
         val a = st.next(shot(el("Title", 500, 50), el("Search", 900, 50), el("关注", 800, 500), list = true))
         val b = st.next(shot(el("Title", 500, 50), el("Search", 900, 50), el("关注", 800, 500), list = true))
         assertEquals(a.ref("关注"), b.ref("关注"))
-        // Context相同", "挪了不到 15%,但在列表里:可能已经滚到另一行,不沿用
+        // Context相同、挪了不到 15%,但在列表里:可能已经滚到另一行,不沿用
         val c = st.next(shot(el("Title", 500, 50), el("Search", 900, 50), el("关注", 800, 600), list = true))
         assertNotEquals(b.ref("关注"), c.ref("关注"))
         assertEquals(b.ref("Title"), c.ref("Title"))
@@ -197,7 +197,7 @@ class RefStabilizerTest {
     }
 
     @Test fun shiftLimitUsesShortSide() {
-        // 横屏:宽 2000", "High 1000,Up限是 150 而不是 300
+        // 横屏:宽 2000、High 1000,Up限是 150 而不是 300
         val st = RefStabilizer()
         val a = st.next(shot(el("Confirm", 500, 300), width = 2000, height = 1000))
         val b = st.next(shot(el("Confirm", 500, 500), width = 2000, height = 1000))

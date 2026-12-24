@@ -42,7 +42,7 @@ class ModelCallerStallFallbackTest {
             val backup = Answerer("backup")
             val events = mutableListOf<RunEvent>()
             val caller = ModelCaller(main, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF, RetryPolicy.NONE, events::add, { 0 }, fallbacks = listOf(backup))
-                .also { it.reset(" ") }
+                .also { it.reset("") }
             val reply = withTimeout(10_000) { caller.ask(history, emptyList(), step = 1, onText = {}) }
             assertEquals(listOf(Part.Text("ok-backup")), reply.parts)
             assertSame(backup, caller.lastMainUsed)

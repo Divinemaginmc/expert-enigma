@@ -49,7 +49,7 @@ class NoticeDedupTest {
 
     @Test fun garbageDecodesToEmpty() {
         for (s in listOf(
-            null, " ", "not json", "[[1]]", "{\"a\":1}", "[[\"k\",\"x\",1]]",
+            null, "", "not json", "[[1]]", "{\"a\":1}", "[[\"k\",\"x\",1]]",
             "{\"v\":2,\"seen\":[[\"k\",1,1]]}", // id 不像 id
             "{\"v\":2,\"seen\":[[1234567890123456,1,1]]}", // id 不是字符串
             "{\"v\":3,\"seen\":[]}",
@@ -103,7 +103,7 @@ class NoticeDedupTest {
         assertFalse("9999999" in d.encode())
     }
 
-    // 都填 0", "几条挤在同一毫秒:NewMessages照样算New;原样Resend的(SendTime变了)不算
+    // 都填 0、几条挤在同一毫秒:NewMessages照样算New;原样Resend的(SendTime变了)不算
     @Test fun zeroAndSameMillisecondTimesStillShowNewMessages() {
         val zero = NoticeDedup()
         assertTrue(zero.accept(chat(100, "one" to 0)))
@@ -151,7 +151,7 @@ class NoticeDedupTest {
     // 存着的水位比Notifications的SendTime还晚(被 App 填的将来Time弄坏的):不可能是真的,当None
     @Test fun aSavedWatermarkFromTheFutureIsIgnored() {
         val id = NoticeDedup.idOf("chat")
-        val poisoned = NoticeDedup.decode(" ""{"v":2,"seen":[["$id",100,9999999]]}" "")
+        val poisoned = NoticeDedup.decode("""{"v":2,"seen":[["$id",100,9999999]]}""")
         assertTrue(poisoned.accept(chat(200, "one" to 150)))
         assertFalse(poisoned.accept(chat(210, "one" to 150)))
         assertTrue(poisoned.accept(chat(220, "one" to 150, "two" to 215)))
@@ -167,10 +167,10 @@ class NoticeDedupTest {
         assertTrue(d.accept(chat(130, "one" to 0, "two" to 0)))
     }
 
-    // 存Down来的还是原来的Look:键的 id", "SendTime", "最NewMessagesTime;NoneContent的指纹
+    // 存Down来的还是原来的Look:键的 id、SendTime、最NewMessagesTime;NoneContent的指纹
     @Test fun encodedFormIsUnchanged() {
         val d = NoticeDedup()
         d.accept(chat(100, "one" to 10, "two" to 20))
-        assertEquals(" ""{"v":2,"seen":[["${NoticeDedup.idOf("chat")}",100,20]]}" "", d.encode())
+        assertEquals("""{"v":2,"seen":[["${NoticeDedup.idOf("chat")}",100,20]]}""", d.encode())
     }
 }

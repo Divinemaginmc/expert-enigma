@@ -28,7 +28,7 @@ import org.junit.runner.RunWith
 import com.wangzan101.vexia_zovex.shell.IVexiaZovexShell
 
 /**
- * 真机Test:Built-in helper经Wireless debugging起来", "交接 Binder", "在自己的Virtual displayUp注入Tap,解绑后助手留着", "再绑定直接Ready。
+ * 真机Test:Built-in helper经Wireless debugging起来、交接 Binder、在自己的Virtual displayUp注入Tap,解绑后助手留着、再绑定直接Ready。
  * 前提:安卓 12+,Wireless debugging开着。Pairing二选一:
  * - 带 `-e pairingCode <6 位码>`(可加 `-e pairingPort <Port>`),此时系统的「使Pair with a code」窗口要开着;
  * - 已经用 Vexia Zovex 的钥匙Pairing过:带 `-e assumePaired true`。
@@ -137,7 +137,7 @@ class BuiltinHelperDeviceTest {
             val oldProtocol = shell.setDeviceFilePolicy(1, session, 3, true)
             assertEquals("invalid", oldProtocol.getString("status"))
             assertEquals(2, oldProtocol.getInt("protocol"))
-            assertEquals("invalid", shell.setDeviceFilePolicy(2, " ", 3, true).getString("status"))
+            assertEquals("invalid", shell.setDeviceFilePolicy(2, "", 3, true).getString("status"))
             assertEquals("invalid", shell.setDeviceFilePolicy(2, session, -1, true).getString("status"))
             assertEquals("ok", set(3, true).getString("status"))
             assertTrue(name in shell.listFiles(null, 128).getStringArrayList("names")!!)

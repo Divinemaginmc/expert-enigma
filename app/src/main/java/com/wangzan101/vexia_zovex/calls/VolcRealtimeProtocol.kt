@@ -15,12 +15,12 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 data class VolcRealtimeConfig(
-    val systemPrompt: String = " ",
+    val systemPrompt: String = "",
     val speaker: String = DEFAULT_SPEAKER,
     val model: String = MODEL,
     /** Tools are enabled only for an owned carrier call, never a briefing or connection test. */
     val enablePhoneDtmf: Boolean = false,
-    /** Apply内Voice call:ModelCurrent台,带前台的UserTools(派单", "补充", "Answer", "Cancel),[systemPrompt] 只放开场时的任务板。 */
+    /** Apply内Voice call:ModelCurrent台,带前台的UserTools(派单、补充、Answer、Cancel),[systemPrompt] 只放开场时的任务板。 */
     val agentTools: Boolean = false,
     val protocol: CallVoiceProtocol = CallVoiceProtocol.VOLC_DUPLEX,
     /** [agentTools] 时前台Speak明用的Persona(Nickname和Persona层),和Chat里的前台同一套。 */
@@ -143,7 +143,7 @@ internal object VolcRealtimeProtocol {
                         put("pattern", "^[0-9*#]{1,32}$")
                         put("minLength", 1)
                         put("maxLength", MAX_DTMF_DIGITS)
-                        put("description", if (chinese) "按顺序Send的PhonePress key，只能含0-9", "*", "#，最多32个。" else "Sequential telephone keypad digits to send; only 0-9, *, and # are allowed, up to 32 characters.")
+                        put("description", if (chinese) "按顺序Send的PhonePress key，只能含0-9、*、#，最多32个。" else "Sequential telephone keypad digits to send; only 0-9, *, and # are allowed, up to 32 characters.")
                     }
                 }
                 put("required", JsonArray(listOf(JsonPrimitive("digits"))))

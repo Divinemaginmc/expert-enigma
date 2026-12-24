@@ -20,7 +20,7 @@ import kotlinx.serialization.json.put
 import com.wangzan101.vexia_zovex.core.screen.uistate.lastSnapshot
 
 /**
- * 页面Script:自己不动页面,Script里的每个动作经执行入口回来(守卫", "关卡", "不可逆判定", "Records照常);
+ * 页面Script:自己不动页面,Script里的每个动作经执行入口回来(守卫、关卡、不可逆判定、Records照常);
  * 不过锁屏关卡,也不能作为Read onlyCalls。
  */
 internal object WebScriptTool : WebTool {

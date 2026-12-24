@@ -38,7 +38,7 @@ internal class ScreenCapture(private val screen: AndroidScreen) {
 
     internal fun windows() = screen.a11y.windowsOn(screen.displayId)
     /**
-     * App access的窗口探针:屏Up各 App 窗口的归属,Read only根节点的Package名", "不读Content。读不到根节点的那一项为 null(归属Unknown);
+     * App access的窗口探针:屏Up各 App 窗口的归属,Read only根节点的Package名、不读Content。读不到根节点的那一项为 null(归属Unknown);
      * None App 窗口时是最Up面任务的 App,也None就是空屏(空列表)。规则和Reading the screen结果里的窗口归属一致。
      */
     suspend fun accessPackages(): List<String?> = withContext(Dispatchers.IO) {
@@ -96,8 +96,8 @@ internal class ScreenCapture(private val screen: AndroidScreen) {
     }
 
     /**
-     * 窗口Content读不到时(安全窗口", "启动画面", "Show在别处),按 Agent 屏Up最Up面的任务认前台是哪个 App;
-     * 屏还没建", "None任务or问不到为 null。
+     * 窗口Content读不到时(安全窗口、启动画面、Show在别处),按 Agent 屏Up最Up面的任务认前台是哪个 App;
+     * 屏还没建、None任务or问不到为 null。
      */
     internal fun foregroundTaskPackage(): String? {
         if (!screen.hasDisplay) return null
@@ -107,8 +107,8 @@ internal class ScreenCapture(private val screen: AndroidScreen) {
     }
 
     /**
-     * Vexia Zovex 屏Up最Up面的那个 App(Package名", "任务", "所属User),每New code给一次:订阅时先给一次,之后窗口一变(开了New页面", "
-     * 从别的 App 里点开了另一个 App", "另一份顶Up来)就重读。屏还没建", "None任务时不给。在Calls方的线程Up问Built-in helper。
+     * Vexia Zovex 屏Up最Up面的那个 App(Package名、任务、所属User),每New code给一次:订阅时先给一次,之后窗口一变(开了New页面、
+     * 从别的 App 里点开了另一个 App、另一份顶Up来)就重读。屏还没建、None任务时不给。在Calls方的线程Up问Built-in helper。
      */
     fun foregroundApps(): Flow<AndroidScreen.TargetApp> = flow {
         emit(Unit)
@@ -149,7 +149,7 @@ internal class ScreenCapture(private val screen: AndroidScreen) {
 
     /**
      * 认屏UpText。自绘界面几乎NoneNone障碍事件,事件安静了画面可能还在过渡:先Waiting for the screen停稳再认;认的过程MediumUse了整页就按New的一页再认
-     * (规则见 [StillFrameRead])。局部在动(动图头像", "光标)不影响字的Location,照用,不再整个丢掉。
+     * (规则见 [StillFrameRead])。局部在动(动图头像、光标)不影响字的Location,照用,不再整个丢掉。
      */
     suspend fun readVisibleText(): List<VisibleTextLine>? = withContext(Dispatchers.IO) {
         if (!screen.hasDisplay || !frameServable() || screen.frameBlack() == true) return@withContext null

@@ -14,8 +14,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Built-in helper里盯着主屏的那一份:Agent 的动作前后一Small段Time里,主屏最Up面Use了哪些任务([MainScreenLog])。
- * App 不是从自己在 Vexia Zovex 屏Up的页面", "而是从Background(Server", "Notifications的跳转", "系统的Choose器)Open另一个 App 时,系统把它放到主屏;
- * Vexia Zovex 一侧据这份Records认出来", "挪回去。
+ * App 不是从自己在 Vexia Zovex 屏Up的页面、而是从Background(Server、Notifications的跳转、系统的Choose器)Open另一个 App 时,系统把它放到主屏;
+ * Vexia Zovex 一侧据这份Records认出来、挪回去。
  *
  * 任务一变就看一次:向系统登记任务栈的监Listen(ITaskStackListener,shell 有管理任务的Permissions),
  * 监Listen只当「变了」的信号用,不解析参数(各Versions的方法顺序不同),收到就重看一遍任务列表;

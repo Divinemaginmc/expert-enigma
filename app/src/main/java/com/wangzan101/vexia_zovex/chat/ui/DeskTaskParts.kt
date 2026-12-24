@@ -63,7 +63,7 @@ internal fun trayOrder(tasks: List<DeskTaskView>): List<DeskTaskView> =
 
 /**
  * Input栏Up方的一行玻璃Notes:前台On it的事的卡片([deskTaskCards])滚出了屏幕时才出现,[hidden] 是这时看不到卡片的那几件。
- * 一件时:Status点", "Name", "此刻这一步", "Time taken;几件时:「N 件On it · M 件等You」。点它滚回那张卡片(有等You的先回等You的那张)。
+ * 一件时:Status点、Name、此刻这一步、Time taken;几件时:「N 件On it · M 件等You」。点它滚回那张卡片(有等You的先回等You的那张)。
  */
 @Composable
 internal fun DeskPill(hidden: List<DeskTaskView>, reduceMotion: Boolean, haze: HazeState?, onOpen: (String) -> Unit) {

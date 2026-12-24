@@ -22,9 +22,9 @@ import kotlinx.coroutines.selects.select
 import com.wangzan101.vexia_zovex.core.agent.AgentLoop.Companion.VERIFYING_NOTE
 import com.wangzan101.vexia_zovex.core.agent.AgentLoop.Companion.UNCONFIRMED_NOTE
 
-// Agent 循环:Until", "Interrupt", "Change道与收尾轮
+// Agent 循环:Until、Interrupt、Change道与收尾轮
 /**
- * Don’t sendCalls的Reply已经记进历史", "也Show出来了,这时有插话:接Up插话接着做(Back true)。
+ * Don’t sendCalls的Reply已经记进历史、也Show出来了,这时有插话:接Up插话接着做(Back true)。
  * 屏幕Up那段Reply要留着:Next一From界面Up的Live transcript就清掉了,所以发 `reply_finished_before_steer` 把它挂到插话Up方。
  * None插话Back false,什么也不动。
  */
@@ -60,7 +60,7 @@ internal suspend fun AgentLoop.routedOrRedirect(
 
 /**
  * 插话撤掉了第 [step] 步的请求:User已经看到的那段字(界面Up的 preview)作为一条只有Text的Reply记进历史,
- * 接着才是插话,ModelDown一次看到的和User看到的一样。没看到字", "orNone插话时什么也不记。
+ * 接着才是插话,ModelDown一次看到的和User看到的一样。没看到字、orNone插话时什么也不记。
  * 思考Content和半截Tool calling本来就不在 preview 里。界面Up的那段字在这里清掉,Change由 `reply_interrupted` 事件挂到插话Up方。
  */
 internal suspend fun AgentLoop.keepInterrupted(history: MutableList<Message>, inbox: RunInbox?, step: Int) {
@@ -77,7 +77,7 @@ internal suspend fun AgentLoop.keepInterrupted(history: MutableList<Message>, in
 }
 
 /**
- * UserApprove了", "还没用掉的那次Actions,orAnswer了的追问([answered] 是那个问题,之后又做了别的就是 null):Answer交出前还欠着的Down文;
+ * UserApprove了、还没用掉的那次Actions,orAnswer了的追问([answered] 是那个问题,之后又做了别的就是 null):Answer交出前还欠着的Down文;
  * 都None为 null。
  */
 internal fun AgentLoop.owedFollowUp(answered: String?): String? {
@@ -90,11 +90,11 @@ internal fun AgentLoop.owedFollowUp(answered: String?): String? {
 
 /**
  * 第 [step] 步的Reply没调Tools,Text [reply] 就是最终Answer:按风险核对([AnswerReview]),Source由代码找。
- * 核对没对Up:能退回([history] 不为 null,而且本任务还没退回过)就提醒Model一次", "Back null 接着做;
+ * 核对没对Up:能退回([history] 不为 null,而且本任务还没退回过)就提醒Model一次、Back null 接着做;
  * 否则照样交出,没对Up的几处标成未确认。[facts] 是核对要看的任务情况(见 [ReviewFacts])。
  */
 internal suspend fun AgentLoop.conclude(task: String, reply: String, step: Int, facts: ReviewFacts, history: MutableList<Message>?): TaskState? {
-    // 正文写在了Up一次Calls旁边", "Answer里只剩一句「如Up」:接回来一起交出(见 [AnswerCarry])
+    // 正文写在了Up一次Calls旁边、Answer里只剩一句「如Up」:接回来一起交出(见 [AnswerCarry])
     val answer = AnswerCarry.merge(carriedBody, reply)
     if (!reviewFinalAnswer) {
         val sources = review.sourcesOnly(task, answer, media)
@@ -114,7 +114,7 @@ internal suspend fun AgentLoop.conclude(task: String, reply: String, step: Int, 
     if (missing.isNotEmpty()) emit(RunEvent.Unconfirmed(now(), step, missing.map(::detail)))
     if (r.sources.isNotEmpty()) emit(RunEvent.Sources(now(), r.sources))
     return if (missing.isEmpty()) TaskState.Succeeded(answer, r.verified, r.note, r.sources, reviewed = r.reviewed)
-    else TaskState.Succeeded(answer, verified = false, note = UNCONFIRMED_NOTE + missing.joinToString("", ""), sources = r.sources, unconfirmed = missing)
+    else TaskState.Succeeded(answer, verified = false, note = UNCONFIRMED_NOTE + missing.joinToString("、"), sources = r.sources, unconfirmed = missing)
 }
 
 /**
@@ -130,7 +130,7 @@ internal suspend fun AgentLoop.finalTurn(
     repeat(3) { attempt ->
         appendSteers(history, inbox)
         appendRuntimeState(history, place, labels, step, progress.pending(step))
-        _state.value = TaskState.Running(step, " ", progress = progress.state(step))
+        _state.value = TaskState.Running(step, "", progress = progress.state(step))
         val asked = now()
         val (reply, used) = try {
             caller.askRouted(history, TurnPolicy.finalTools(specs, tools::verb), step, onText = previewFor(step))
@@ -139,7 +139,7 @@ internal suspend fun AgentLoop.finalTurn(
         } catch (e: Exception) {
             return StopRules.closeoutFailed(closeout, maxSteps)
         }
-        val rawText = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.trim()
+        val rawText = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.trim()
         val parsed = CompletionPlanBlock.extract(rawText)
         parsed.stage?.let { stages?.reported(it) }
         acceptProgress(parsed)

@@ -29,7 +29,7 @@ internal interface InspectNode {
 }
 
 /**
- * 一次Reading the screen的Up限:控件总数", "树的深度", "每段Text的长度,以及整次Output的Large致字符数([maxOutput],
+ * 一次Reading the screen的Up限:控件总数、树的深度、每段Text的长度,以及整次Output的Large致字符数([maxOutput],
  * 每个控件按 [ScreenInspectTree.NODE_OVERHEAD] 个字符的字段开销加Up各段Text算)。超出哪一项就记进 [truncatedBy]。
  */
 internal class InspectBudget(
@@ -41,7 +41,7 @@ internal class InspectBudget(
     var nodes = 0
     /** 已经写出的Large致字符数。 */
     var output = 0L
-    /** 因为哪几项Up限截断了:`nodes`", "`depth`", "`text`", "`output`(按先后)。 */
+    /** 因为哪几项Up限截断了:`nodes`、`depth`、`text`、`output`(按先后)。 */
     val truncatedBy = LinkedHashSet<String>()
     val truncated: Boolean get() = truncatedBy.isNotEmpty()
 
@@ -68,14 +68,14 @@ internal object ScreenInspectTree {
     const val MAX_TEXT = 1_000
     /** 整次Output的字符Up限;CLI 最多收 4 MiB,按 UTF-8 每字符最多 3 字节留出余量。 */
     const val MAX_OUTPUT = 1_000_000L
-    /** 一个控件除Text外的字段(键名", "布尔", "坐标", "括号)Large约占的字符数。 */
+    /** 一个控件除Text外的字段(键名、布尔、坐标、括号)Large约占的字符数。 */
     const val NODE_OVERHEAD = 220L
     const val CUT_NODES = "nodes"
     const val CUT_DEPTH = "depth"
     const val CUT_TEXT = "text"
     const val CUT_OUTPUT = "output"
 
-    /** [node] 由这里Hand back;超出总数", "深度orOutputUp限时Back null。 */
+    /** [node] 由这里Hand back;超出总数、深度orOutputUp限时Back null。 */
     fun node(node: InspectNode, budget: InspectBudget, depth: Int = 0, inSecret: Boolean = false): JsonObject? {
         try {
             if (budget.nodes >= budget.maxNodes) { budget.cut(CUT_NODES); return null }
@@ -126,7 +126,7 @@ internal object ScreenInspectTree {
         return JsonPrimitive(s.substring(0, end))
     }
 
-    /** 窗口的Read顺序:获得焦点的在前,其次是活动的,其余按Show屏", "系统给的顺序;预算先给前面的。 */
+    /** 窗口的Read顺序:获得焦点的在前,其次是活动的,其余按Show屏、系统给的顺序;预算先给前面的。 */
     fun <W> windowOrder(windows: List<W>, focused: (W) -> Boolean, active: (W) -> Boolean): List<W> =
         windows.withIndex().sortedWith(
             compareBy<IndexedValue<W>>({ if (focused(it.value)) 0 else 1 }, { if (active(it.value)) 0 else 1 }, { it.index }),

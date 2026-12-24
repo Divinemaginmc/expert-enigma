@@ -22,14 +22,14 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import javax.crypto.KeyGenerator
 
-/** 用量面板「the current model」区的解析:具体Model", "Model groups与没Choose main model各走哪条路;本Conversations单独指定Main model时跟着Conversations走。 */
+/** 用量面板「the current model」区的解析:具体Model、Model groups与没Choose main model各走哪条路;本Conversations单独指定Main model时跟着Conversations走。 */
 class CurrentModelAllowanceTest {
     @get:Rule val tmp = TemporaryFolder()
     private val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
 
     private fun caps(tools: Boolean = true) = Capabilities(toolCalls = tools, vision = false, contextTokens = 64_000, reasoning = false)
     private fun provider(id: String, name: String = id) = Provider(id = id, name = name, kind = ProviderConfig.Kind.OpenAiCompat, baseUrl = "https://$id.example.com")
-    private fun config(id: String, providerId: String, name: String = " ", model: String = "$id-model") =
+    private fun config(id: String, providerId: String, name: String = "", model: String = "$id-model") =
         ProviderConfig(id = id, kind = ProviderConfig.Kind.OpenAiCompat, baseUrl = "https://$providerId.example.com", model = model, capabilities = caps(), name = name, providerId = providerId)
 
     private val providers = listOf(provider("p1", "DeepSeek"), provider("p2", "Kimi"), provider("p3", "智谱"))
@@ -53,7 +53,7 @@ class CurrentModelAllowanceTest {
                 GroupMember("missing", enabled = true),
             ),
         )
-        // c1", "c2 同属 p1,去重成一家;c3 是 p2;禁用的 c4(p3)与找不到Configuring的Members不算
+        // c1、c2 同属 p1,去重成一家;c3 是 p2;禁用的 c4(p3)与找不到Configuring的Members不算
         val info = currentModelAllowance(
             RoleChoices(mainGroup = "g1"),
             listOf(config("c1", "p1"), config("c2", "p1"), config("c3", "p2"), config("c4", "p3")),
@@ -125,7 +125,7 @@ class CurrentModelAllowanceTest {
         assertTrue(s.use(ModelRole.Main, global.id, "m-a", caps()))
         val (_, noTools) = ownModel(s, "Not supportedTools的", "notools", "m-c", tools = false)
 
-        // 指向的Configuring已经不在了(删了 Key", "清掉了Configuring)", "组已不存在", "or那个Model当不了Main model:
+        // 指向的Configuring已经不在了(删了 Key、清掉了Configuring)、组已不存在、or那个Model当不了Main model:
         // 这个ConversationsDown一次任务实际会用全局Main model,面板Show的也必须是它
         val expected = CurrentModelAllowance("m-a", listOf(global))
         assertEquals(expected, currentModelAllowance(s, ModelChoice.Model("gone")))

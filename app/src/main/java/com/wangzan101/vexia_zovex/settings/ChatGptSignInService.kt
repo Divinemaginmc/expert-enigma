@@ -21,9 +21,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * Sign in with ChatGPT期间的前台Server:Vexia Zovex 退到Background", "User在Browser里Sign in时撑住进程,系统不冻结它,
- * 本机回调才有人接", "Use令牌不被耽误。只挂一条安静的Notifications,Up面能「Cancel」这次Sign in。
- * 不自己做事:Sign in跑在 [ChatGptSignIns] 里,这里看着它的 running,Sign in一Until(OK", "Error", "Cancel", "超时)就停。
+ * Sign in with ChatGPT期间的前台Server:Vexia Zovex 退到Background、User在Browser里Sign in时撑住进程,系统不冻结它,
+ * 本机回调才有人接、Use令牌不被耽误。只挂一条安静的Notifications,Up面能「Cancel」这次Sign in。
+ * 不自己做事:Sign in跑在 [ChatGptSignIns] 里,这里看着它的 running,Sign in一Until(OK、Error、Cancel、超时)就停。
  */
 class ChatGptSignInService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -76,7 +76,7 @@ class ChatGptSignInService : Service() {
     companion object {
         private const val TAG = "VexiaZovexChatGpt"
         private const val ACTION_CANCEL = "com.wangzan101.vexia_zovex.chatgpt.CANCEL_SIGN_IN"
-        /** 和任务", "Computer connection的Notifications错开。 */
+        /** 和任务、Computer connection的Notifications错开。 */
         internal const val NOTIFICATION_ID = 30_002
 
         /** Sign inFrom时调(User刚点了Sign in,Vexia Zovex 在前台,可以开前台Server);开不了抛出,由Calls方Remember。 */

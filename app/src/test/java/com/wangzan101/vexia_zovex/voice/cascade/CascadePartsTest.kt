@@ -143,7 +143,7 @@ class LlmBrainTest {
             override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
                 seen += messages
                 return if (messages.last().role == Role.User) {
-                    ModelReply(listOf(Part.ToolCall("t1", "send_dtmf", " ""{"digits":"1"}" "")), StopReason.ToolUse, null)
+                    ModelReply(listOf(Part.ToolCall("t1", "send_dtmf", """{"digits":"1"}""")), StopReason.ToolUse, null)
                 } else ModelReply(listOf(Part.Text("Pressed one.")), StopReason.EndTurn, null)
             }
         }

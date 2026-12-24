@@ -20,7 +20,7 @@ import javax.crypto.SecretKey
 import javax.net.ssl.SSLException
 
 internal fun adbPairingName(applicationId: String, model: String): String {
-    val suffix = applicationId.substringAfter("com.wangzan101.vexia_zovex.", " ")
+    val suffix = applicationId.substringAfter("com.wangzan101.vexia_zovex.", "")
     return if (suffix.isEmpty()) "vexia_zovex@$model" else "vexia_zovex-$suffix@$model"
 }
 

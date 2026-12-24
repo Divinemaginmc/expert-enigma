@@ -33,7 +33,7 @@ class LaunchChooserTest {
         // Permissions框的Speak明Text提到 App 名,按钮Don’t send:不是在问Open哪一个
         val permission = listOf(el(1, "要Allow Chat SendNotifications吗?", clickable = false), el(2, "Allow"), el(3, "不Allow"))
         assertNull(LaunchChooser.options("Chat", permission, emptyList()))
-        assertNull(LaunchChooser.options(" ", listOf(el(1, "Chat")), emptyList()))
+        assertNull(LaunchChooser.options("", listOf(el(1, "Chat")), emptyList()))
     }
 
     @Test fun parsesUsersAndPackages() {
@@ -43,7 +43,7 @@ class LaunchChooserTest {
         val clone = users[1]
         assertEquals(mapOf("com.example.chat" to listOf("分身Apply")),
             AppProfiles.alsoIn(mapOf(clone to setOf("com.example.chat"))))
-        assertEquals(listOf("user 11"), AppProfiles.alsoIn(mapOf(UserProfile(11, " ", true) to setOf("a.b")))["a.b"])
+        assertEquals(listOf("user 11"), AppProfiles.alsoIn(mapOf(UserProfile(11, "", true) to setOf("a.b")))["a.b"])
     }
 
     @Test fun launchWithChooserIsSuccessWithTheChoice() = runTest {
@@ -51,7 +51,7 @@ class LaunchChooserTest {
         val screen = object : ScreenPort by FakeScreen() {
             override suspend fun openApp(packageName: String, cold: Boolean) = ActionResult.Ok(chooser = choice)
         }
-        val r = toolDispatcher(screen).execute(Part.ToolCall("l", "phone_launch_app", " ""{"package":"com.example.chat"}" ""))
+        val r = toolDispatcher(screen).execute(Part.ToolCall("l", "phone_launch_app", """{"package":"com.example.chat"}"""))
         assertEquals("true", r.content["ok"]!!.jsonPrimitive.content)
         val c = r.content["chooser"]!!.jsonObject
         assertEquals("android", c["package"]!!.jsonPrimitive.content)

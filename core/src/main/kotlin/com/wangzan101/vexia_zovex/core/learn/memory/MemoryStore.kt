@@ -24,7 +24,7 @@ class MemoryRejected(val code: String) : Exception(code)
 
 /**
  * Memory的唯一写入口。所有写方法共用一把锁:并行任务的写入串行化。
- * User没开口让记的(Automatic提取)写入前过 [SensitiveFilter];User亲口让记", "让Change的([userAsked])照存——User的要求就是依据。
+ * User没开口让记的(Automatic提取)写入前过 [SensitiveFilter];User亲口让记、让Change的([userAsked])照存——User的要求就是依据。
  * 每次变更整份落盘;Undo令牌只在内存里保留Recent [UNDO_KEEP] 个。
  */
 class MemoryStore(
@@ -33,7 +33,7 @@ class MemoryStore(
     private val ids: () -> String,
     val limit: Int = 500,
     /**
-     * User让 Vexia Zovex 记一件事", "而Content里有User自己没Speak过的具体Value时:false(Default)不收;true 照存,Source记成 `inferred`
+     * User让 Vexia Zovex 记一件事、而Content里有User自己没Speak过的具体Value时:false(Default)不收;true 照存,Source记成 `inferred`
      * (见 [MemorySource])。由「Memory与Skills」里的开关定,每次Save时现读。
      */
     val inferenceAllowed: () -> Boolean = { false },
@@ -47,7 +47,7 @@ class MemoryStore(
     /** MemoryFiles这次读到了None;false 时写入一律Refuse(`unavailable`),[reloadIfNeeded] Down次再试。 */
     val available: Boolean get() = loaded
 
-    /** 之前没读出来就再读一次(每个任务From", "每次写入前Calls);读到Back true。 */
+    /** 之前没读出来就再读一次(每个任务From、每次写入前Calls);读到Back true。 */
     fun reloadIfNeeded(): Boolean = synchronized(lock) {
         if (loaded) return true
         val got = tryLoad() ?: return false
@@ -118,7 +118,7 @@ class MemoryStore(
     }
 
     /**
-     * 令牌Unknown", "过期or已用过 → false。Undo只在条目仍是这次Change后的Look时才做(之后又被Change过/忘掉 → false),
+     * 令牌Unknown、过期or已用过 → false。Undo只在条目仍是这次Change后的Look时才做(之后又被Change过/忘掉 → false),
      * 免得把后来的Change动一并抹掉;New增的Undo也一样,条目在New增之后被Change过就不整条删掉。落盘Error时抛出,令牌保留可Retry。
      */
     fun undo(token: String): Boolean = synchronized(lock) {
@@ -126,14 +126,14 @@ class MemoryStore(
         val cur = _items.value
         val next = when (change) {
             is Change.Added -> {
-                // New增之后又被Change过(批准后又被ModelChange成待批准", "User在Settings里Change了Content)就不删:删了会把这些Change动
+                // New增之后又被Change过(批准后又被ModelChange成待批准、User在Settings里Change了Content)就不删:删了会把这些Change动
                 // 连同原来批准过的How-tos一起抹掉;只看和 [Change.Updated] 同样的字段
                 val now = cur.find { it.id == change.item.id }
                 if (now != null && (now.content != change.item.content || now.keywords != change.item.keywords || now.source != change.item.source)) return false
                 cur.filter { it.id != change.item.id }
             }
             is Change.Updated -> {
-                // 只看这次Change动的字段;之后的Use计数", "Pin不算「又被Change过」,Restore时也保留
+                // 只看这次Change动的字段;之后的Use计数、Pin不算「又被Change过」,Restore时也保留
                 val now = cur.find { it.id == change.item.id }
                 if (now == null || now.content != change.item.content || now.keywords != change.item.keywords || now.source != change.item.source) return false
                 val restored = change.before.copy(useCount = now.useCount, lastUsedAt = now.lastUsedAt, pinned = now.pinned)
@@ -198,7 +198,7 @@ class MemoryStore(
         const val UNDO_KEEP = 50
         private val WHITESPACE = Regex("\\s+")
 
-        // Use行", "连续空白压成一个空格:Memory块按行编号,Content里不能有Use行
+        // Use行、连续空白压成一个空格:Memory块按行编号,Content里不能有Use行
         private fun clean(content: String) = WHITESPACE.replace(content.trim(), " ")
 
         /** Input框里的字数按存进去的Look算([clean] 之后),免得和实际能不能存对不Up。 */

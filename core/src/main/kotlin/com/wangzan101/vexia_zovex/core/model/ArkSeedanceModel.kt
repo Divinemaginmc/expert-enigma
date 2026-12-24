@@ -33,8 +33,8 @@ import java.util.Base64
  * - Submit不AutomaticResend(关掉 OkHttp 的Connection failedRetry);请求Send后Connection断了抛 [VideoModelError.Unconfirmed],不让Up层当作没Submit。
  * - 请求里带 `execution_expires_after`(文档Allow的最SmallValue 1 Small时):本地Discard了的任务,Queue太久会被Providers自己终止,不会隔几天才跑。
  * - 轮询有总时限 [timeoutMs];偶发的网络 / 5xx / 限流容忍 [MAX_POLL_ERRORS] 次,不因一次抖动丢Down已在计费的任务。
- * - Submit之后因Cancel", "超时orError不再等时,尽力发一次 DELETE:文档写明只有 queued 的任务能Cancel(不再计费),
- *   running 的Cancel不了", "Providers那边会跑完;终态任务的 DELETE 只删Records。DELETE Error不影响原来的结果。
+ * - Submit之后因Cancel、超时orError不再等时,尽力发一次 DELETE:文档写明只有 queued 的任务能Cancel(不再计费),
+ *   running 的Cancel不了、Providers那边会跑完;终态任务的 DELETE 只删Records。DELETE Error不影响原来的结果。
  */
 class ArkSeedanceModel(
     baseUrl: String,
@@ -61,7 +61,7 @@ class ArkSeedanceModel(
 
     override suspend fun generate(request: VideoRequest, onProgress: suspend (VideoJobStage) -> Unit): VideoOutput {
         check(request)
-        // 任务建OK之后查询", "Cancel都用Submit时那把密钥:Use一把去查,Providers认的不是同一个任务
+        // 任务建OK之后查询、Cancel都用Submit时那把密钥:Use一把去查,Providers认的不是同一个任务
         val submitted = submit(request)
         val jobId = submitted.jobId
         val outcome = try {
@@ -108,7 +108,7 @@ class ArkSeedanceModel(
     }
 
     /**
-     * Submit:密钥池里的一把被拒(429/401/403)时记账并UseDown一把Resend;网络断开", "Submit结果不Confirm([VideoModelError.Unconfirmed])
+     * Submit:密钥池里的一把被拒(429/401/403)时记账并UseDown一把Resend;网络断开、Submit结果不Confirm([VideoModelError.Unconfirmed])
      * 不是密钥的事,照旧抛,不让Up层当作没Submit而Resend。
      */
     private suspend fun submit(request: VideoRequest): Submitted = withKeyRotationOnFailure(::resolveKey, keyLedger) { key ->
@@ -118,7 +118,7 @@ class ArkSeedanceModel(
         val submitted = try {
             HttpSupport.execute(submitHttp, req)
         } catch (e: ModelError.Network) {
-            // 连不Up(域名", "RefuseConnection", "None路由)Speak明请求没Send去;别的断开(超时", "读到一半)不知道Providers建没建任务
+            // 连不Up(域名、RefuseConnection、None路由)Speak明请求没Send去;别的断开(超时、读到一半)不知道Providers建没建任务
             if (e.cause.isNotSent()) throw e
             throw VideoModelError.Unconfirmed(e)
         }
@@ -169,7 +169,7 @@ class ArkSeedanceModel(
         }
     }
 
-    /** 尽力Cancel:不等太久", "不被Cancel打断", "Error也不抛。 */
+    /** 尽力Cancel:不等太久、不被Cancel打断、Error也不抛。 */
     private suspend fun abandon(jobId: String, key: String) {
         withContext(NonCancellable) {
             withTimeoutOrNull(CANCEL_TIMEOUT_MS) { runCatching { HttpSupport.execute(http, task(jobId).delete().build().withHeaders(headers, key)) } }

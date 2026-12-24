@@ -15,7 +15,7 @@ import org.junit.Test
 
 /**
  * Mini apps绑定的Conversations（设计稿 §11.2）在前台Conversations里：Mini apps绑在建它的那个子ConversationsUp，「Edit」Open的是它所属的前台Conversations，
- * User在那里Speak的话由前台再开一个New的子Conversations去办。那个New的子Conversations也要按绑定的Conversations开局（预先Expand", "带名片）。
+ * User在那里Speak的话由前台再开一个New的子Conversations去办。那个New的子Conversations也要按绑定的Conversations开局（预先Expand、带名片）。
  */
 class MiniAppBoundConversationTest {
     private fun entry(id: String, conversation: String?) = MiniAppEntry(id, id, 1, 0L, 0L, 0L, AppOrigin.Own, conversation)
@@ -26,7 +26,7 @@ class MiniAppBoundConversationTest {
     @Test fun aNewDeskChildFindsTheAppBoundToItsSibling() {
         val entries = listOf(entry("ledger-3f9a", "child-1"))
         assertEquals("ledger-3f9a", MiniApps.boundInDesk(entries, "child-2", parents::get))
-        // 前台Conversations自己（「派 Vexia Zovex 去办」", "建议的「OK」直接在绑定的Conversations里开任务时）也认
+        // 前台Conversations自己（「派 Vexia Zovex 去办」、建议的「OK」直接在绑定的Conversations里开任务时）也认
         assertEquals("ledger-3f9a", MiniApps.boundInDesk(entries, "desk", parents::get))
     }
 

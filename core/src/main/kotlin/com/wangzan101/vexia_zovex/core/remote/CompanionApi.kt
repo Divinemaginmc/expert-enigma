@@ -11,7 +11,7 @@ import java.net.URLDecoder
 
 /**
  * 普通 HTTP/JSON 的Read only Web 控制台入口,和任务 API 并列挂在 [RemoteTaskApi.ROOT] Down。
- * 认证由Calls方统一Done(局域网 [RemoteHost]", "出站隧道 [RelayClient]),这里只管路由", "分页和截断。
+ * 认证由Calls方统一Done(局域网 [RemoteHost]、出站隧道 [RelayClient]),这里只管路由、分页和截断。
  */
 class CompanionApi(private val companion: RemoteCompanion) {
 

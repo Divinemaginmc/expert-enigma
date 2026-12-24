@@ -14,8 +14,8 @@ class RawNoticeTest {
     @Test fun bigTextWinsOverText() {
         assertEquals("Expand的长文", raw.copy(bigText = "Expand的长文").toRecord().text)
         assertEquals("一行", raw.copy(bigText = "  ").toRecord().text)
-        assertEquals(" ", raw.copy(text = null).toRecord().text)
-        assertEquals(" ", raw.copy(title = null).toRecord().title)
+        assertEquals("", raw.copy(text = null).toRecord().text)
+        assertEquals("", raw.copy(title = null).toRecord().title)
     }
 
     @Test fun usesSystemPostTime() = assertEquals(42L, raw.toRecord().postedAtMs)
@@ -32,7 +32,7 @@ class RawNoticeTest {
         assertFalse(plain.groupSummary || plain.foregroundService || plain.ongoing)
     }
 
-    // 会话名", "是不是群:只有带会话样式的才往Down传
+    // 会话名、是不是群:只有带会话样式的才往Down传
     @Test fun conversationNameAndGroupOnlyComeFromMessagingStyle() {
         val styled = raw.copy(messagingStyle = true, title = "爬山群: 张三", conversationTitle = "爬山群", groupConversation = true).toRecord()
         assertEquals("爬山群", styled.conversationTitle)

@@ -30,10 +30,10 @@ class SherpaOnnxBackendTest {
     fun senseVoiceMapsModelAndTokensByRole() {
         val m = SherpaOnnxBackend.modelConfig(installed("sensevoice-small-int8"), EngineOptions(3))
         assertEquals("/packs/sensevoice-small-int8/1/model.int8.onnx", m.senseVoice.model)
-        assertEquals(" ", m.senseVoice.language)
+        assertEquals("", m.senseVoice.language)
         assertEquals("/packs/sensevoice-small-int8/1/tokens.txt", m.tokens)
         assertEquals(3, m.numThreads)
-        assertEquals(" ", m.whisper.encoder)
+        assertEquals("", m.whisper.encoder)
     }
 
     @Test
@@ -41,7 +41,7 @@ class SherpaOnnxBackendTest {
         val m = SherpaOnnxBackend.modelConfig(installed("whisper-base-int8"), EngineOptions(2))
         assertEquals("/packs/whisper-base-int8/1/base-encoder.int8.onnx", m.whisper.encoder)
         assertEquals("/packs/whisper-base-int8/1/base-decoder.int8.onnx", m.whisper.decoder)
-        assertEquals(" ", m.whisper.language)
+        assertEquals("", m.whisper.language)
         assertEquals("transcribe", m.whisper.task)
         assertEquals("/packs/whisper-base-int8/1/base-tokens.txt", m.tokens)
     }
@@ -51,7 +51,7 @@ class SherpaOnnxBackendTest {
         val m = SherpaOnnxBackend.modelConfig(installed("dolphin-base-ctc-int8"), EngineOptions(4))
         assertEquals("/packs/dolphin-base-ctc-int8/1/model.int8.onnx", m.dolphin.model)
         assertEquals("/packs/dolphin-base-ctc-int8/1/tokens.txt", m.tokens)
-        assertEquals(" ", m.senseVoice.model)
+        assertEquals("", m.senseVoice.model)
     }
 
     @Test

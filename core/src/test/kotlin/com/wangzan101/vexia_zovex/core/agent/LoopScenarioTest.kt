@@ -45,7 +45,7 @@ import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 
 /**
  * 用假Model驱动真的 AgentLoop 跑典型场景:断言结局,并把每次发给Model的Messages序列和金样比对,
- * 重构(执行入口", "Tools注册表", "CapabilitiesAPI type", "主循环瘦身)前后Model所见不变。
+ * 重构(执行入口、Tools注册表、CapabilitiesAPI type、主循环瘦身)前后Model所见不变。
  * 金样重NewGenerate:./gradlew :core:test --tests '*LoopScenarioTest' -PupdateSnapshots
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -149,7 +149,7 @@ class LoopScenarioTest {
         val end = loop(main, toolDispatcher(screen)).run("点Search")
         assertTrue("$end", end is TaskState.Succeeded)
         assertTrue("ref_expired" in main.lastResult(2))
-        assertTrue(main.lastResult(2), "\"cause\":\"element_lost\" " in main.lastResult(2))
+        assertTrue(main.lastResult(2), "\"cause\":\"element_lost\"" in main.lastResult(2))
         snapshot("d_ref_expired", end, "main" to main)
     }
 
@@ -212,7 +212,7 @@ class LoopScenarioTest {
             b.call("tap", buildJsonObject { put("ref", "@e1") })
             b.call("snapshot", JsonObject(emptyMap()))
             b.call("tap", buildJsonObject { put("ref", "@e2") })
-            ScriptRun.Done("\"unreachable\" ")
+            ScriptRun.Done("\"unreachable\"")
         }
         val main = fakeModel("main") {
             call("web_navigate", "url" to "https://shop.example.com/")
@@ -226,7 +226,7 @@ class LoopScenarioTest {
         snapshot("g_browser_script_gated", end, "main" to main)
     }
 
-    // (h) ServerError:限流", "网络", "5xx 都是一时的故障,Resend同一个请求(Model看到的Content不变),接着做完
+    // (h) ServerError:限流、网络、5xx 都是一时的故障,Resend同一个请求(Model看到的Content不变),接着做完
     @Test fun providerErrors() = runTest {
         val main = fakeModel("main") {
             rateLimited(retryAfterMs = 500)
@@ -323,7 +323,7 @@ class LoopScenarioTest {
         snapshot("m_irreversible_verified", end, "main" to main, "verifier" to checker)
     }
 
-    // (n) 英文问", "Answer漂成Chinese:交出前退回一次,让Model整段Change写成User的Language;Change写OK英文Answer照常交出
+    // (n) 英文问、Answer漂成Chinese:交出前退回一次,让Model整段Change写成User的Language;Change写OK英文Answer照常交出
     @Test fun answerInOtherLanguageIsNudgedOnce() = runTest {
         val screen = ScriptedScreen(listOf(Screen(SETTINGS, listOf(label("@e1", "关于Phone", 80), label("@e2", "Android Versions 14", 300),
             label("@e3", "已Use 250.53 GB / 512 GB", 400)))))
@@ -372,7 +372,7 @@ class LoopScenarioTest {
         assertEquals(answer, (end as TaskState.Succeeded).answer)
         assertEquals(2, main.requests.size)
         val hint = main.requests[0].messages.runtimeState()
-        assertTrue(hint, "latest message: \"这页里 700 以内的挑一个\" " in hint)
+        assertTrue(hint, "latest message: \"这页里 700 以内的挑一个\"" in hint)
     }
 
     // Browser页Up插话带着New选Medium的字:LanguageNotes引插话里打的字,ChineseAnswer不退回
@@ -380,9 +380,9 @@ class LoopScenarioTest {
         browserPageSteer("就看选Medium的这个", quoted = "就看选Medium的这个")
     }
 
-    // 插话只选了字", "没Type:LanguageNotes沿用开局那句,ChineseAnswer不退回
+    // 插话只选了字、没Type:LanguageNotes沿用开局那句,ChineseAnswer不退回
     @Test fun selectionOnlySteerKeepsTheOpeningWords() = runTest {
-        browserPageSteer(" ", quoted = "这页里 700 以内的挑一个")
+        browserPageSteer("", quoted = "这页里 700 以内的挑一个")
     }
 
     /** 在英文Title的页面Up用Chinese开局,插话带着New选Medium的字和 [words];Model直接给ChineseAnswer。 */
@@ -400,10 +400,10 @@ class LoopScenarioTest {
         assertEquals(answer, (end as TaskState.Succeeded).answer)
         assertEquals(1, main.requests.size)
         val hint = main.requests[0].messages.runtimeState()
-        assertTrue(hint, "latest message: \"$quoted\" " in hint)
+        assertTrue(hint, "latest message: \"$quoted\"" in hint)
     }
 
-    // 引了 Vexia Zovex 之前的一段英文Answer", "再打一句短Chinese:按整句算会判成Use了Language;引的那段不算User的话,LanguageNotes引打的字,ChineseAnswer不退回
+    // 引了 Vexia Zovex 之前的一段英文Answer、再打一句短Chinese:按整句算会判成Use了Language;引的那段不算User的话,LanguageNotes引打的字,ChineseAnswer不退回
     @Test fun quotedReplyFollowsTheUserWords() = runTest {
         val goal = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, ENGLISH_REPLY), "那哪个更Value")
         assertNotNull(ReplyLanguage.mismatch(goal, HEADPHONES_ANSWER))
@@ -412,7 +412,7 @@ class LoopScenarioTest {
         assertEquals(HEADPHONES_ANSWER, (end as TaskState.Succeeded).answer)
         assertEquals(1, main.requests.size)
         val hint = main.requests[0].messages.runtimeState()
-        assertTrue(hint, "latest message: \"那哪个更Value\" " in hint)
+        assertTrue(hint, "latest message: \"那哪个更Value\"" in hint)
     }
 
     // 插话里引了那段英文Answer:一样只看插话里打的字
@@ -425,10 +425,10 @@ class LoopScenarioTest {
         assertEquals(HEADPHONES_ANSWER, (end as TaskState.Succeeded).answer)
         assertEquals(1, main.requests.size)
         val hint = main.requests[0].messages.runtimeState()
-        assertTrue(hint, "latest message: \"那哪个更Value\" " in hint)
+        assertTrue(hint, "latest message: \"那哪个更Value\"" in hint)
     }
 
-    // 话很短", "Attachments名是长英文:按整句算会判成Use了Language;Attachments那几行不算User的话,ChineseAnswer不退回
+    // 话很短、Attachments名是长英文:按整句算会判成Use了Language;Attachments那几行不算User的话,ChineseAnswer不退回
     @Test fun attachedFileFollowsTheUserWords() = runTest {
         val goal = AttachmentLines.compose("总结一Down", listOf("/workspace/inbox/Quarterly_Financial_Report_Final_v2.pdf" to "2 KB"))
         assertNotNull(ReplyLanguage.mismatch(goal, REPORT_ANSWER))
@@ -437,7 +437,7 @@ class LoopScenarioTest {
         assertEquals(REPORT_ANSWER, (end as TaskState.Succeeded).answer)
         assertEquals(1, main.requests.size)
         val hint = main.requests[0].messages.runtimeState()
-        assertTrue(hint, "latest message: \"总结一Down\" " in hint)
+        assertTrue(hint, "latest message: \"总结一Down\"" in hint)
     }
 
     // (o) Tool calling漏成了Text(Server端没解析成Calls):不当Answer,退回一次;Model经ToolsAPI type重NewCalls后照常做完
@@ -518,7 +518,7 @@ class LoopScenarioTest {
         assertTrue((seen[kept + 1].parts.first() as Part.Text).text.startsWith(AgentLoop.STEER_MARKER))
         // LanguageNotes引的是插话里User打的字,Don’t send插话Mark
         val hint = seen.runtimeState()
-        assertTrue(hint, "latest message: \"不是 WLAN,是蓝牙\" " in hint)
+        assertTrue(hint, "latest message: \"不是 WLAN,是蓝牙\"" in hint)
         snapshot("p_steer_keeps_interrupted_reply", end, "main" to main)
     }
 

@@ -14,12 +14,12 @@ import java.io.ByteArrayInputStream
 
 /**
  * Share前把Workspace里的AudioCopy到「Download/Vexia Zovex/share」:MediaStore 的 content URI 可以被Other party App Read,
- * 不需要 FileProvider or存储Permissions。Copy出来的是独立的一份,任务Until", "Workspace被Clear后Other party仍能读。
+ * 不需要 FileProvider or存储Permissions。Copy出来的是独立的一份,任务Until、Workspace被Clear后Other party仍能读。
  */
 class AudioShareExporter(private val context: Context) {
     suspend fun save(bytes: ByteArray, mime: String, name: String): ShareableFile = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
-        val display = if (name.substringAfterLast('.', " ").isEmpty()) "$name.${extensionOf(mime)}" else name
+        val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, display)
             put(MediaStore.Downloads.RELATIVE_PATH, "$DIRECTORY/")
@@ -48,7 +48,7 @@ class AudioShareExporter(private val context: Context) {
         ShareableFile(uri, mime)
     }
 
-    /** 删掉Up次进程留Down的", "没写完的Share副本;启动时Calls。 */
+    /** 删掉Up次进程留Down的、没写完的Share副本;启动时Calls。 */
     fun cleanPending() {
         val resolver = context.contentResolver
         val args = Bundle().apply {
@@ -63,7 +63,7 @@ class AudioShareExporter(private val context: Context) {
         for (id in ids) runCatching { resolver.delete(ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id), null, null) }
     }
 
-    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', " ").lowercase()) {
+    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', "").lowercase()) {
         "mpeg", "mp3" -> "mp3"
         "ogg", "opus" -> "ogg"
         "aac" -> "aac"

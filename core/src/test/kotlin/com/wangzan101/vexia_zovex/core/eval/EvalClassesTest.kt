@@ -9,11 +9,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 评测核对的几类毛病(真机Records里的原话和读到的WebText):条目按行数", "复述题目的词", "Sign in墙后接管", "渠道Speak法重复", "
+ * 评测核对的几类毛病(真机Records里的原话和读到的WebText):条目按行数、复述题目的词、Sign in墙后接管、渠道Speak法重复、
  * Phone的 App 不钉Package名。
  */
 class EvalClassesTest {
-    private fun obs(answer: String, screens: List<String>, goal: String = " ", outcome: String = "succeeded", barrier: String? = null) =
+    private fun obs(answer: String, screens: List<String>, goal: String = "", outcome: String = "succeeded", barrier: String? = null) =
         Observed(outcome, answer, screens, null, emptyMap(), emptyMap(), 1, 1000, 0, 0, 0, null, goal = goal, takeoverBarrier = barrier)
 
     private val doubanPage = listOf(
@@ -23,7 +23,7 @@ class EvalClassesTest {
             "阿甘正传 / Forrest Gump / 福雷斯特·冈普 [可Play]\n9.5 2465285人评价\n" +
             "千与千寻 / 千と千尋の神隠し / 神隐少女(台) / 千与千寻的神隐\n9.4 2577706人评价",
     )
-    private val doubanGoal = "用WebOpen豆瓣电影 Top250(https://movie.douban.com/top250),告诉我排名前五的电影名和评分。只看,不要Sign in", "不要MarkThink看"
+    private val doubanGoal = "用WebOpen豆瓣电影 Top250(https://movie.douban.com/top250),告诉我排名前五的电影名和评分。只看,不要Sign in、不要MarkThink看"
 
     // 实测 web-douban-top-five:两部片子都是 9.5 分,按不同的Value只数出 4 条
     @Test fun itemsAreCountedPerAnswerLine() {
@@ -37,7 +37,7 @@ class EvalClassesTest {
         assertFalse(Checks.grounded(answer.replace("9.4 分", "9.1 分"), doubanPage, 5, doubanGoal))
     }
 
-    // 屏Up的数要是完整的一个词:哈希", "id 里夹着的数字不给Answer作证
+    // 屏Up的数要是完整的一个词:哈希、id 里夹着的数字不给Answer作证
     @Test fun screenNumbersMustBeWholeTokens() {
         assertFalse(Checks.grounded("- 评分:899", listOf("评分", "img d50735b899e51bc8a.jpg"), 1))
         assertTrue(Checks.grounded("- 评分:899", listOf("评分 899"), 1))
@@ -53,7 +53,7 @@ class EvalClassesTest {
         "25日（Tomorrow） 阴 23℃/17℃ 3-4级转<3级",
         "25日（Tomorrow） 多Cloud转晴 30℃/20℃ <3级",
     )
-    private val citiesGoal = "用Web查Medium国天气网(weather.com.cn)UpBeijing", "Up海", "广州三个城市Tomorrow的Maximum气温,分别列出来"
+    private val citiesGoal = "用Web查Medium国天气网(weather.com.cn)UpBeijing、Up海、广州三个城市Tomorrow的Maximum气温,分别列出来"
 
     // 实测 web-weather-three-cities:「Beijing:Maximum 12℃」里的「Maximum」是复述题目,屏UpNone这个词;TomorrowUse算成的Date按任务那天核对
     @Test fun labelWordsThatOnlyComeFromTheGoalAreIgnored() {
@@ -69,13 +69,13 @@ class EvalClassesTest {
         EvalTask(id = "t", goal = "g", apps = emptyList(), category = category, requires = requires, expect = Expect.Succeeded,
             checks = listOf(Check.AnswerGrounded(2)), acceptTakeoverOn = accept)
 
-    // 实测 meituan-hotpot-ratings", "xhs-search-titles:Search被Sign in墙挡住,交给UserSign in。单列一类,不算办成
+    // 实测 meituan-hotpot-ratings、xhs-search-titles:Search被Sign in墙挡住,交给UserSign in。单列一类,不算办成
     @Test fun takeoverAfterLoginWallIsItsOwnBucket() {
-        val handed = obs(" ", emptyList(), outcome = "takeover", barrier = "login")
+        val handed = obs("", emptyList(), outcome = "takeover", barrier = "login")
         val s = Scoring.score(readTask(), handed)
         assertEquals("login", s.handedOver)
         assertFalse(s.passed)
-        // 屏Up没证据的(None takeoverBarrier)", "别的障碍", "题目Speak不认", "写类题", "声明了Signed in的,都不归这一类
+        // 屏Up没证据的(None takeoverBarrier)、别的障碍、题目Speak不认、写类题、声明了Signed in的,都不归这一类
         assertNull(Scoring.score(readTask(), handed.copy(takeoverBarrier = null)).handedOver)
         assertNull(Scoring.score(readTask(), handed.copy(takeoverBarrier = "captcha")).handedOver)
         assertNull(Scoring.score(readTask(accept = emptyList()), handed).handedOver)
@@ -87,9 +87,9 @@ class EvalClassesTest {
 
     private var t = 0L
     private fun screen(vararg names: String) = com.wangzan101.vexia_zovex.core.testing.legacyScreenText(++t, 1, "com.example.shop", names.toList())
-    private fun reply(tool: String, args: String = "{}") = RunEvent.ModelReply(++t, 1, " ", tool, args, null, null, null)
+    private fun reply(tool: String, args: String = "{}") = RunEvent.ModelReply(++t, 1, "", tool, args, null, null, null)
 
-    // 只认紧挨着接管", "而且那一屏Up看得出来的障碍
+    // 只认紧挨着接管、而且那一屏Up看得出来的障碍
     @Test fun takeoverBarrierNeedsScreenEvidenceRightBeforeTakeover() {
         val wall = screen("欢迎Sign in美团", "请InputPassword", "Sign in", "CAPTCHASign in")
         val ev = listOf(wall, reply("handle_obstacle"), RunEvent.Barrier(++t, "login"), reply("hand_to_user"), RunEvent.State(++t, "waiting_takeover", "请Sign in"))
@@ -124,7 +124,7 @@ class EvalClassesTest {
         assertEquals("com.android.deskclock", (r.checks.single() as Check.ScreenHas).packageName)
         // 没定Down来的Capabilities不留在 apps 里(Leave范围只按定Down来的算)
         assertEquals(emptyList<String>(), EvalTasks.resolveApps(alarmTask, emptyMap()).apps)
-        // 不认识的Capabilities", "写错的前置条件过不了校验
+        // 不认识的Capabilities、写错的前置条件过不了校验
         assertTrue(EvalTasks.validate(alarmTask.copy(apps = listOf("{app:toaster}"))).any { "toaster" in it })
         assertTrue(EvalTasks.validate(alarmTask.copy(requires = listOf("app:toaster"))).any { "toaster" in it })
         assertTrue(EvalTasks.validate(alarmTask.copy(requires = listOf("logged:com.x"))).any { "前置条件" in it })
@@ -150,7 +150,7 @@ class EvalClassesTest {
         // Agent Open过的候选优先;None候选时取 Agent Open的第一个 App(Vexia Zovex 自己不算)
         assertEquals("org.other.cal", AppCapabilities.choose(listOf("com.example.calendar", "org.other.cal"), listOf("com.vexia_zovex", "org.other.cal"), "com.vexia_zovex"))
         assertEquals("com.example.calendar", AppCapabilities.choose(listOf("com.example.calendar"), emptyList()))
-        // None候选时只认 Agent Type时在前台的那一个 App;只Open过", "or在几个 App 里都打过字,Speak不准就不定
+        // None候选时只认 Agent Type时在前台的那一个 App;只Open过、or在几个 App 里都打过字,Speak不准就不定
         assertEquals("com.example.notes", AppCapabilities.choose(emptyList(), listOf("com.example.other"), "com.vexia_zovex", written = listOf("com.vexia_zovex", "com.example.notes")))
         assertNull(AppCapabilities.choose(emptyList(), listOf("com.vexia_zovex", "com.example.notes"), "com.vexia_zovex"))
         assertNull(AppCapabilities.choose(emptyList(), emptyList(), written = listOf("com.a.notes", "com.b.notes")))

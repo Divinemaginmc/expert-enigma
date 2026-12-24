@@ -15,7 +15,7 @@ import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 真安装(解自带的Runtime,Offline);装OK后在Sandbox里跑 Python", "Node 与 `vexia_zovex`。 */
+/** 真安装(解自带的Runtime,Offline);装OK后在Sandbox里跑 Python、Node 与 `vexia_zovex`。 */
 @RunWith(AndroidJUnit4::class)
 class InstallDeviceTest {
     private val sb = AndroidSandbox(context, SandboxState.get(context))
@@ -44,7 +44,7 @@ class InstallDeviceTest {
             assertEquals(r.output, SANDBOX_PACKAGES.toSet(), r.output.lines().filter(String::isNotBlank).toSet())
         }
         // Go online关着时 apk 会在Standard错误抱怨读不到软件源缓存,只看StandardOutput
-        // Unpacking器Don’t sendExtensions属性(设计如此),所以只差Extensions属性的条目(代码 x)不算;Content", "Permissions", "属主有差仍然算
+        // Unpacking器Don’t sendExtensions属性(设计如此),所以只差Extensions属性的条目(代码 x)不算;Content、Permissions、属主有差仍然算
         sh("apk audit --system 2>/dev/null").let { r ->
             assertEquals(r.output, 0, r.exitCode)
             val drift = r.output.lines().map(String::trim).filter { it.isNotEmpty() && !it.startsWith("x ") }

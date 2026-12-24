@@ -61,7 +61,7 @@ class NavSlideStateTest {
 
     @Test
     fun sameTopWithDifferentStackKeepsThePage() {
-        // Down面的页被抽掉", "最Up面不变:不重演Use页", "不出现两份同名页
+        // Down面的页被抽掉、最Up面不变:不重演Use页、不出现两份同名页
         var stack by mutableStateOf(listOf("root", "call", "settings"))
         compose.setContent {
             VexiaZovexTheme {

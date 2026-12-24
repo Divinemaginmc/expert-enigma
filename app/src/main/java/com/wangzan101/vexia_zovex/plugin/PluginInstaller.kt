@@ -135,7 +135,7 @@ class PluginInstaller(
         }
     }
 
-    /** Refuse绝对路径", "反斜杠", "盘符", "`.`/`..` 段;Back去掉结尾 `/` 的相对路径。 */
+    /** Refuse绝对路径、反斜杠、盘符、`.`/`..` 段;Back去掉结尾 `/` 的相对路径。 */
     private fun checkName(raw: String): String {
         if (raw.isEmpty() || raw.startsWith("/") || raw.startsWith("\\")) {
             throw PluginInstallException(PluginErrors.UNSAFE_PATH, "absolute path: $raw")

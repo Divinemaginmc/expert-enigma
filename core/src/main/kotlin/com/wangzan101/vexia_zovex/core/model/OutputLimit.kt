@@ -1,14 +1,14 @@
 package com.wangzan101.vexia_zovex.core.model
 
 /**
- * 一次Reply最多给多少 token:四个Conversations适配器的ReplyUp限", "Context给Output的预留([com.wangzan101.vexia_zovex.core.agent.ContextLimits])
- * 都从这里取同一个数,主任务和旁路Calls(判意图", "判结局", "摘要…)走的是同一批适配器,也就同一个数。
+ * 一次Reply最多给多少 token:四个Conversations适配器的ReplyUp限、Context给Output的预留([com.wangzan101.vexia_zovex.core.agent.ContextLimits])
+ * 都从这里取同一个数,主任务和旁路Calls(判意图、判结局、摘要…)走的是同一批适配器,也就同一个数。
  *
  * - Model资料写明了Up限([Capabilities.maxOutputTokens])的用它;不知道的用 [DEFAULT]。
  * - 都不超过 [CAP],也不超过Context窗口的四分之一:ReplyUp限越Large,能给Input的窗口越Small(多数Server端要求Input + ReplyUp限不超过窗口),
- *   [CAP] 已经足够一次写Down整个Files", "存一个Mini apps,思考开着时思考也占这份额度。
+ *   [CAP] 已经足够一次写Down整个Files、存一个Mini apps,思考开着时思考也占这份额度。
  *
- * 协议Up必须给数的(Anthropic 的 `max_tokens` 必填)用 [of];可以不给的(Chat Completions", "generateContent", "Responses)
+ * 协议Up必须给数的(Anthropic 的 `max_tokens` 必填)用 [of];可以不给的(Chat Completions、generateContent、Responses)
  * 只在资料写明了Up限时用 [known] Send,没写明的按Server端Default,免得超过某个Model的Up限被拒。
  */
 object OutputLimit {

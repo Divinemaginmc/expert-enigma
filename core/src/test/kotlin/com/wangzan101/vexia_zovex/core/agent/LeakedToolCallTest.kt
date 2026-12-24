@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LeakedToolCallTest {
-    // 和真实Tools列表一样,把 wait", "find 这种也是常用词的Tools名排在前面
+    // 和真实Tools列表一样,把 wait、find 这种也是常用词的Tools名排在前面
     private val tools = listOf("wait", "find", "ask_user", "web_read_page", "phone_observe")
 
     /** XML 写法的Calls,Server端没解析,原样成了正文。 */
@@ -34,7 +34,7 @@ class LeakedToolCallTest {
         assertNull(LeakedToolCall.find("我用 phone_observe 看过屏幕,安卓Versions是 14。", tools))
     }
 
-    /** Mark前面的话里出现和Tools同名的常用词(wait", "find)不算:报的是Mark后面真正被Calls的那个Tools。 */
+    /** Mark前面的话里出现和Tools同名的常用词(wait、find)不算:报的是Mark后面真正被Calls的那个Tools。 */
     @Test fun toolNameIsTakenAfterTheMarker() {
         val text = "Wait, let me find the page first.\n<tool_call>\n<function=web_read_page>\n</function>\n</tool_call>"
         assertEquals("web_read_page", LeakedToolCall.find(text, tools))

@@ -3,26 +3,26 @@ package com.wangzan101.vexia_zovex.core.learn.skills
 import com.wangzan101.vexia_zovex.core.learn.knowledge.FrontMatter
 
 /**
- * 别人Share来的一份 SKILL.md 变成待收Down的草稿(#165)。不经过Model,也不直接进试用:要User在「Unknown」里看过", "收Down才用。
- * 出处由代码写成Import([PersonalSkill.SOURCE_IMPORTED]),自学用的几行去掉;Format", "LargeSmall", "敏感Content过和自学草稿同一道校验
+ * 别人Share来的一份 SKILL.md 变成待收Down的草稿(#165)。不经过Model,也不直接进试用:要User在「Unknown」里看过、收Down才用。
+ * 出处由代码写成Import([PersonalSkill.SOURCE_IMPORTED]),自学用的几行去掉;Format、LargeSmall、敏感Content过和自学草稿同一道校验
  * ([SkillDrafter.validate])。Built inSkills的Name不能用;同名的个人Skills已有时成为它的Update草稿,收Down前能看到Change了哪几行。
  */
 object SkillImport {
     sealed interface Result {
         /** 放进待收Down时用的编号和草稿。 */
         data class Ready(val id: String, val skill: PersonalSkill) : Result
-        /** 不收:[problem] 是 [SkillDrafter.validate] 的码,or `builtin_name`", "`draft_pending`。 */
+        /** 不收:[problem] 是 [SkillDrafter.validate] 的码,or `builtin_name`、`draft_pending`。 */
         data class Rejected(val problem: String) : Result
     }
 
-    /** 本机才有意义的几行(出处", "学自哪次运行", "Update指向);Share出去时去掉,Import时由代码重写。 */
+    /** 本机才有意义的几行(出处、学自哪次运行、Update指向);Share出去时去掉,Import时由代码重写。 */
     private val LOCAL_FIELDS = listOf("updates", "learned_from", "source")
 
     /** Share出去的全文:去掉 [LOCAL_FIELDS],其余原样。 */
     fun shareable(markdown: String): String =
         LOCAL_FIELDS.fold(markdown.replace("\r\n", "\n")) { m, k -> PersonalSkills.withoutField(m, k) }
 
-    /** Standard SKILL.md 头部认的字段;Vexia Zovex 多出来的(display", "aliases……)Export时挪进 `metadata`。 */
+    /** Standard SKILL.md 头部认的字段;Vexia Zovex 多出来的(display、aliases……)Export时挪进 `metadata`。 */
     private val STANDARD_FIELDS = setOf("name", "description", "license", "compatibility", "allowed-tools", "metadata")
 
     /** Export给别家用的全文:Vexia Zovex 自己的头部字段挪进 `metadata`,正文原样。 */
@@ -60,7 +60,7 @@ object SkillImport {
 
 /**
  * Import找到的Skills([SkillDiscovery])变成要存的个人Skills:别家StandardFormat的原样存整个Directory(SKILL.md 一个字不Change),
- * Source和Import时的修正写进 [SkillOrigin];本来就是 Vexia Zovex Format的(过得了 [SkillDrafter.validate]", "NoneAttachments)照旧按 Vexia Zovex 的Skills存。
+ * Source和Import时的修正写进 [SkillOrigin];本来就是 Vexia Zovex Format的(过得了 [SkillDrafter.validate]、NoneAttachments)照旧按 Vexia Zovex 的Skills存。
  */
 object SkillImporter {
     /** 加入时用的Name和它和已有Skills的关系。 */

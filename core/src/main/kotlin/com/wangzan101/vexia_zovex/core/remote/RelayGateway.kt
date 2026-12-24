@@ -46,7 +46,7 @@ class RelayGateway(val url: HttpUrl, private val http: OkHttpClient) {
     }
 
     private fun read(response: Response, acceptRevoked: Boolean): String {
-        if (acceptRevoked && response.code == 401) return " "
+        if (acceptRevoked && response.code == 401) return ""
         if (!response.isSuccessful || (response.body?.contentLength() ?: 0) > 16_384) {
             val code = gatewayError(response)
             throw Failure(unauthorized = code == REJECTED_PAIRING_CODE, rateLimited = code == ACCESS_DENIED)
@@ -59,8 +59,8 @@ class RelayGateway(val url: HttpUrl, private val http: OkHttpClient) {
     }
 
     /**
-     * 网关RefusePairing时回 401/403 加 JSON 正文,`error` Speak明原因:Pairing codeNone效 `invalid_pairing_code`", "Pairing太频繁 `access_denied`。
-     * Medium间Device拦Down来的页面", "空正文", "别的错误码都不是网关对Pairing的Speak法,给 null。Reply正文不进异常。
+     * 网关RefusePairing时回 401/403 加 JSON 正文,`error` Speak明原因:Pairing codeNone效 `invalid_pairing_code`、Pairing太频繁 `access_denied`。
+     * Medium间Device拦Down来的页面、空正文、别的错误码都不是网关对Pairing的Speak法,给 null。Reply正文不进异常。
      */
     private fun gatewayError(response: Response): String? {
         if (response.code !in listOf(401, 403)) return null

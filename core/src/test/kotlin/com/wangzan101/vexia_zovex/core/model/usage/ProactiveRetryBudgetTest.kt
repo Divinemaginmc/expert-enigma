@@ -25,9 +25,9 @@ import org.junit.Test
 class ProactiveRetryBudgetTest {
     private val limit = ProactiveBudget.DEFAULT_DAILY_LIMIT
     private val cap = ProactiveBudget.callLimit(limit)
-    private val ok = "data: " + " ""{"type":"response.output_text.delta","delta":"ok"}" "" + "\n\n" +
-        "data: " + " ""{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":1,"output_tokens":1}}}" "" + "\n\n"
-    private val rejectsInclude = " ""{"error":{"param":"include","message":"reasoning.encrypted_content unsupported"}}" ""
+    private val ok = "data: " + """{"type":"response.output_text.delta","delta":"ok"}""" + "\n\n" +
+        "data: " + """{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":1,"output_tokens":1}}}""" + "\n\n"
+    private val rejectsInclude = """{"error":{"param":"include","message":"reasoning.encrypted_content unsupported"}}"""
 
     private class Run(val server: MockWebServer, var calls: Long, limit: Long) {
         var checks = 0

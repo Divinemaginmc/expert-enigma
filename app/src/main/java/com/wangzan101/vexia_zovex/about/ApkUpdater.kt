@@ -26,8 +26,8 @@ data class ApkDownloadState(
 }
 
 /**
- * 手动直连Download交给系统;Save任务编号,进程重启后仍能查询", "Cancelor安装。方法在 IO 线程Calls。
- * Files放在本Apply的外部专属Directory(别的 App 读写不到),同一Time只留一个;UseVersions", "Delete", "装OK后都清掉。
+ * 手动直连Download交给系统;Save任务编号,进程重启后仍能查询、Cancelor安装。方法在 IO 线程Calls。
+ * Files放在本Apply的外部专属Directory(别的 App 读写不到),同一Time只留一个;UseVersions、Delete、装OK后都清掉。
  * AutomaticDownload和经代理的手动Download由 Vexia Zovex 在进程里执行,以便绑定 Wi-Fi orUseApply代理([ProxiedApkDownload])。
  */
 class ApkUpdater(
@@ -83,7 +83,7 @@ class ApkUpdater(
         cancel()
         val folder = directory
         check(folder.mkdirs() || folder.isDirectory)
-        // 进程被杀", "Records丢了时留Down的旧Files也一并清掉,Directory里只留这一次的。
+        // 进程被杀、Records丢了时留Down的旧Files也一并清掉,Directory里只留这一次的。
         folder.listFiles()?.forEach { it.delete() }
         // remove 的BackgroundClear可能晚于Down一次Download,不能复用旧任务的Files名。
         val target = File(folder, "update-${UUID.randomUUID()}.apk")
@@ -119,7 +119,7 @@ class ApkUpdater(
         check(prefs.edit().clear().commit())
     }
 
-    /** 已经装Up(or装了Update的Versions)后,DownOK安装Package没用了:启动时清掉。Downloading", "Pause", "Error的留给关于页处理。 */
+    /** 已经装Up(or装了Update的Versions)后,DownOK安装Package没用了:启动时清掉。Downloading、Pause、Error的留给关于页处理。 */
     @Synchronized
     fun dropInstalled() {
         val target = file ?: return
@@ -130,7 +130,7 @@ class ApkUpdater(
     }
 
     /**
-     * 只接受本Apply", "更HighVersions", "同一签名的完整Attachments;没Pass就删掉Files并抛 [ApkRejected]。
+     * 只接受本Apply、更HighVersions、同一签名的完整Attachments;没Pass就删掉Files并抛 [ApkRejected]。
      * 系统安装器之后还会再验签名并要求User确认。
      */
     @Synchronized

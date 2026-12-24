@@ -55,7 +55,7 @@ import com.wangzan101.vexia_zovex.memory.ui.SkillRow
 import com.wangzan101.vexia_zovex.memory.ui.SkillsUi
 
 /**
- * Skills页的Content:My skills(每个Skills一个开关,点开有全文", "Edit", "Share", "Check for updates", "Restore previous version", "Delete),卡片Last一行「Import skills」。
+ * Skills页的Content:My skills(每个Skills一个开关,点开有全文、Edit、Share、Check for updates、Restore previous version、Delete),卡片Last一行「Import skills」。
  * Vexia Zovex 自己起草的Skills直接进来试用,不等确认。
  */
 @Composable
@@ -157,13 +157,13 @@ internal fun SkillsSection(
     }
 }
 
-/** Skills行Down面:Update草稿Change了哪几行,Expand时再加全文(Imported另列Source", "Attachments和Import时的修正)。 */
+/** Skills行Down面:Update草稿Change了哪几行,Expand时再加全文(Imported另列Source、Attachments和Import时的修正)。 */
 @Composable
 private fun SkillBody(r: SkillRow, expanded: Boolean) = ChangesAndText(r.changedLines, expanded) {
     val body = remember(r.markdown) { if (r.standard) SkillMeta.of(r.markdown).body.ifBlank { r.markdown } else skillPreviewBody(r.markdown) }
     val notes = listOfNotNull(
         r.origin?.let { stringResource(R.string.skill_import_from, it) },
-        r.files.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skill_import_files) + ": " + it.take(20).joinToString(", ") + if (it.size > 20) " …" else " " },
+        r.files.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skill_import_files) + ": " + it.take(20).joinToString(", ") + if (it.size > 20) " …" else "" },
         r.fixes.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skill_import_fixes) + ": " + it.joinToString(", ", transform = ::fixLabel) },
     )
     notes.forEach { Text(it, Modifier.padding(top = 4.dp), style = VexiaZovexType.Hint, color = VexiaZovexTheme.colors.ink3) }

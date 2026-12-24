@@ -103,7 +103,7 @@ internal class AudioSave(private val ask: Boolean) : AgentTool {
     /** Save是Change到音乐库的一步:Default每次都要User这一次的Approve。 */
     override fun approvalRisk(args: JsonObject): ApprovalRisk = if (ask) {
         ApprovalRisk(ActionRisk.Change, ask = ConfirmationRequest(
-            IrrevAction.other, " ", "Save audio到音乐库:${nameOf(args)}", null, MUSIC_CONFIRM_APP,
+            IrrevAction.other, "", "Save audio到音乐库:${nameOf(args)}", null, MUSIC_CONFIRM_APP,
         ))
     } else {
         ApprovalRisk(ActionRisk.Change)

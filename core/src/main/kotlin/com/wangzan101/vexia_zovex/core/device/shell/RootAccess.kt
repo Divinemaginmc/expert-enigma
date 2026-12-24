@@ -6,7 +6,7 @@ package com.wangzan101.vexia_zovex.core.device.shell
  */
 enum class SuAnswer { Granted, Denied, NoAnswer, WrongUid }
 
-/** 找 su", "读它的答复:只按Capabilities判断(有None这个Files", "跑出来的 uid 是多少),不认是哪家的 root。 */
+/** 找 su、读它的答复:只按Capabilities判断(有None这个Files、跑出来的 uid 是多少),不认是哪家的 root。 */
 object SuProbe {
     /** su 常见的Location:系统 PATH 里的几处,和 root 方案常放的几处。PATH 里另有的也会找。 */
     val DIRS = listOf("/system/bin", "/system/xbin", "/sbin", "/su/bin", "/system/sbin", "/vendor/bin", "/odm/bin", "/debug_ramdisk")
@@ -16,7 +16,7 @@ object SuProbe {
         (path.orEmpty().split(':').map { it.trim().trimEnd('/') }.filter { it.startsWith("/") } + DIRS)
             .distinct().map { "$it/su" }.firstOrNull(exists)
 
-    private val UID = Regex(" ""uid=(\d+)" "")
+    private val UID = Regex("""uid=(\d+)""")
 
     /** `id` or `id -u` 的Output里的 uid;读不出为 null。su 前面可能多打几行Notes,所以逐行找。 */
     fun uid(output: String): Int? =
@@ -49,14 +49,14 @@ object SuProbe {
 
 /**
  * 「AutomaticStart the phone helper with root」此刻能不能用。[Off]:User没请求过,orNone yet明确Grant结果;
- * [Ready]:User请求过", "有 su", "并且 su 已确认能切到 shell 身份;其余是Grant后用不了,各自给User一句话。
+ * [Ready]:User请求过、有 su、并且 su 已确认能切到 shell 身份;其余是Grant后用不了,各自给User一句话。
  * [Gone] PhoneUp已经None su;[Denied] su Refuse了;[NoAnswer] su 没回话;[NoShellUid] su 切不到 shell 身份。
  * 后三种都要User点Retry才再去问 su(不反复弹Grant框)。
  */
 enum class RootStart {
     Off, Ready, Gone, Denied, NoAnswer, NoShellUid;
 
-    /** Open了却用不了时Status里报的Error;[Off]", "[Ready] 为 null。 */    val failure: BuiltinShellFailure?
+    /** Open了却用不了时Status里报的Error;[Off]、[Ready] 为 null。 */    val failure: BuiltinShellFailure?
         get() = when (this) {
             Off, Ready -> null
             Gone -> BuiltinShellFailure.RootUnavailable

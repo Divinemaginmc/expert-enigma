@@ -34,7 +34,7 @@ class VoiceCallTranscriptTest {
     }
 
     @Test
-    fun `聚合问", "答", "Time`() {
+    fun `聚合问、答、Time`() {
         val h = Harness()
         h.transcript.onUser("Tomorrow天气怎么样")
         h.now = 2_000L
@@ -67,13 +67,13 @@ class VoiceCallTranscriptTest {
     fun `助手在User开口前Speak的话聚成空问轮`() {
         val h = Harness()
         h.transcript.onAssistant("YouOK，我Listening")
-        assertEquals(listOf(VoiceCallTranscript.Turn(" ", "YouOK，我Listening", 1_000L)), h.transcript.turns())
+        assertEquals(listOf(VoiceCallTranscript.Turn("", "YouOK，我Listening", 1_000L)), h.transcript.turns())
     }
 
     @Test
     fun `空白文本不进门`() {
         val h = Harness()
-        h.transcript.onUser(" ")
+        h.transcript.onUser("")
         h.transcript.onAssistant("   ")
         assertTrue(h.transcript.turns().isEmpty())
     }
@@ -224,7 +224,7 @@ class VoiceCallTranscriptTest {
     }
 
     @Test
-    fun `接通记一条没Until的通话,Hang up补UpUntil", "原因和Speak没Talk`() = runTest {
+    fun `接通记一条没Until的通话,Hang up补UpUntil、原因和Speak没Talk`() = runTest {
         val recorded = mutableListOf<ConversationCall>()
         var now = 5_000L
         val transcript = VoiceCallTranscript(

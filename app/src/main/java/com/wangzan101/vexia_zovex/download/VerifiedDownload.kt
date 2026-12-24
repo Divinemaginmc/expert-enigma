@@ -21,7 +21,7 @@ import java.io.IOException
 import kotlin.coroutines.coroutineContext
 
 /**
- * 任务里的一个Files:按 [sources] 的顺序Down到 [target],每个SourceDown完都先过 [verify](LargeSmall", "摘要等),
+ * 任务里的一个Files:按 [sources] 的顺序Down到 [target],每个SourceDown完都先过 [verify](LargeSmall、摘要等),
  * 不Pass就当这个SourceError。[size] 是事先知道的字节数(清单里写着),用来算整个任务的进度;不知道为 -1。
  */
 data class DownloadFile(
@@ -44,8 +44,8 @@ data class DownloadProgress(
  *
  * - 一个任务按顺序Down一组Files;每个Files各自按Source顺序尝试,不要求整组从同一个SourceDown完。
  * - 每个Files先写到 `<目标>.part`,Down完整才Rename chat成目标,**然后**才过校验;From时目标已在且校验Pass的Files直接Skipped。
- * - 目标Files以最终Name存在**不等于**校验过:校验Running", "校验没过还没来得及删", "Up次被打断时都可能是这样。
- *   Calls方(比如Voice packs安装)只能在 [start] 的 `onComplete` 里", "or自己重New校验之后Use这些Files。
+ * - 目标Files以最终Name存在**不等于**校验过:校验Running、校验没过还没来得及删、Up次被打断时都可能是这样。
+ *   Calls方(比如Voice packs安装)只能在 [start] 的 `onComplete` 里、or自己重New校验之后Use这些Files。
  * - 某个Files所有Source都Error(or `onComplete` Error),整个任务Error,这个任务的目标Files一个都不留,
  *   Package括From时因为已经校验Pass而Skipped的那些。Cancel只清掉正在Down的那个Files,已校验的留着,Retry时Skipped。
  * - 任务按 key 区分:同一个 key 同时只有一个任务,不同 key 互不Cancel。
@@ -61,13 +61,13 @@ class VerifiedDownload(
         @Volatile var current: File? = null
         /** 任务Error的原因;为空且任务没WorksUntil就是被Cancel。 */
         @Volatile var failure: Throwable? = null
-        /** 每个Files的已Down字节和总字节;总字节先取 [DownloadFile.size],Downloading拿到响应长度", "Down完拿到实际长度时Update。 */
+        /** 每个Files的已Down字节和总字节;总字节先取 [DownloadFile.size],Downloading拿到响应长度、Down完拿到实际长度时Update。 */
         val done = LongArray(files.size)
         val sizes = LongArray(files.size) { files[it].size }
     }
 
     private val runs = mutableMapOf<String, Run>()
-    /** 每个 key Recent的一个任务;同 key 的New任务等它彻底Until(Connection断开", "半截Files清掉)才From。 */
+    /** 每个 key Recent的一个任务;同 key 的New任务等它彻底Until(Connection断开、半截Files清掉)才From。 */
     private val last = mutableMapOf<String, Job>()
     private val flows = mutableMapOf<String, MutableStateFlow<DownloadProgress>>()
 
@@ -76,9 +76,9 @@ class VerifiedDownload(
      * [client] 为空时用构造时给的 [http](走Apply代理);All checks passed后先跑 [onComplete](比如把Files挪到安装Location),
      * 它也OK才算 [DownloadPhase.Ready],它抛错算Error。
      *
-     * [prepare] 在任务里", "Down第一个Files之前跑(比如在Background线程Up建空的目标Directory),抛错算Error。
-     * [onEnd] 在任务彻底Until后调一次,不论OK", "Error", "Cancel,也不论 scope 在任务开跑前就Cancelled;
-     * 它先于进度变成最终Status,Calls方在里面Clear自己的东西(Discard staging", "放开锁)。它不该抛错,抛了也只吞掉。
+     * [prepare] 在任务里、Down第一个Files之前跑(比如在Background线程Up建空的目标Directory),抛错算Error。
+     * [onEnd] 在任务彻底Until后调一次,不论OK、Error、Cancel,也不论 scope 在任务开跑前就Cancelled;
+     * 它先于进度变成最终Status,Calls方在里面Clear自己的东西(Discard staging、放开锁)。它不该抛错,抛了也只吞掉。
      */
     @Synchronized
     fun start(
@@ -129,7 +129,7 @@ class VerifiedDownload(
     @Synchronized
     private fun finish(key: String, run: Run, cause: Throwable?) {
         if (last[key] === run.job) last.remove(key)
-        // 被 [cancel] 停掉时已经摘掉", "发过 Idle 了。
+        // 被 [cancel] 停掉时已经摘掉、发过 Idle 了。
         if (runs[key] !== run) return
         runs.remove(key)
         val failure = run.failure
@@ -144,7 +144,7 @@ class VerifiedDownload(
     fun progress(key: String): StateFlow<DownloadProgress> = flow(key).asStateFlow()
 
     /**
-     * 等 [key] Recent的任务彻底Until(Package括 [cancel] 之后Connection断开", "半截Files清掉", "`onComplete` 跑完);None就立刻Back。
+     * 等 [key] Recent的任务彻底Until(Package括 [cancel] 之后Connection断开、半截Files清掉、`onComplete` 跑完);None就立刻Back。
      * Calls方要在任务Until后Clear自己的东西(比如Voice packs的 staging)时用它,不能只See progress:Cancel时进度立刻回到 Idle,任务可能还没停。
      */
     suspend fun join(key: String) {
@@ -242,7 +242,7 @@ class VerifiedDownload(
     companion object {
         private const val PART = ".part"
 
-        /** 把 [url] Down到 [file]:边Down边报进度(已Down", "总共,不知道总共为 -1);不是 2xx", "or没Down完整就抛错,不留目标Files。 */
+        /** 把 [url] Down到 [file]:边Down边报进度(已Down、总共,不知道总共为 -1);不是 2xx、or没Down完整就抛错,不留目标Files。 */
         suspend fun fetch(http: OkHttpClient, url: String, file: File, onCall: (Call) -> Unit = {}, progress: (Long, Long) -> Unit) {
             val part = File(file.path + PART)
             try {

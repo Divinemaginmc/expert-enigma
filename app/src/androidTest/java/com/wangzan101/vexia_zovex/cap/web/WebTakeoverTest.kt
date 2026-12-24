@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
 import java.util.Collections
 import kotlin.coroutines.resume
 
-/** 真机Test:Web接管把同一个 WebView 拿到主屏", "再放回Background宿主,页面Status不丢。 */
+/** 真机Test:Web接管把同一个 WebView 拿到主屏、再放回Background宿主,页面Status不丢。 */
 @RunWith(AndroidJUnit4::class)
 class WebTakeoverTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -124,11 +124,11 @@ class WebTakeoverTest {
         openForm()
         showTask()
         awaitOnMain()
-        assertEquals("\"填了一半\" ", js("document.getElementById('plain').value"))
+        assertEquals("\"填了一半\"", js("document.getElementById('plain').value"))
         click("Done")
         awaitBackHome()
         assertEquals(listOf(WebHandover.Action.HandBack), actions.toList())
-        assertEquals("\"填了一半\" ", js("document.getElementById('plain').value"))
+        assertEquals("\"填了一半\"", js("document.getElementById('plain').value"))
         assertNull(WebHandover.session.value)
     }
 

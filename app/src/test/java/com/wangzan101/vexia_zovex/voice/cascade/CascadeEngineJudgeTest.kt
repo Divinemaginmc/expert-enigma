@@ -29,27 +29,27 @@ class CascadeEngineJudgeTest {
     )
     private val deskTools = listOf(ToolSpec(DeskTools.DISPATCH, "start work", "{}"))
     private val promise = listOf(Part.Text("OK，我这就Turn on它处理。"))
-    private val dispatch = listOf(Part.ToolCall("c1", DeskTools.DISPATCH, " ""{"words":"Open它","title":"处理"}" ""))
+    private val dispatch = listOf(Part.ToolCall("c1", DeskTools.DISPATCH, """{"words":"Open它","title":"处理"}"""))
 
-    // Apply内通话里思考Model只承诺", "没派单:判词向Light model要;思考Model被问的三轮(承诺", "退回后派出", "派出后收尾)都不是来要判词的
+    // Apply内通话里思考Model只承诺、没派单:判词向Light model要;思考Model被问的三轮(承诺、退回后派出、派出后收尾)都不是来要判词的
     @Test fun promiseWithoutStartingIsJudgedByTheLightModel() = runBlocking {
-        val think = Scripted(promise, dispatch, listOf(Part.Text(" ")))
+        val think = Scripted(promise, dispatch, listOf(Part.Text("")))
         val light = Judge("STARTED_NOTHING")
         engine.standardBrain(think, "rules", deskTools, background = null, judge = light, recordRequest = true)
             .reply("Open它把Up面的事做了", ToolRecorder())
         assertEquals(1, light.asked)
         assertEquals(3, think.seen.size)
-        assertEquals(LlmBrain.NOT_STARTED_NOTE, think.seen[1].last().parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text })
+        assertEquals(LlmBrain.NOT_STARTED_NOTE, think.seen[1].last().parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
     }
 
-    // 没配Light model:思考Model自己判,和Change动前一样(承诺", "判词", "派出", "收尾四轮)
+    // 没配Light model:思考Model自己判,和Change动前一样(承诺、判词、派出、收尾四轮)
     @Test fun withoutALightModelTheThinkModelJudgesItself() = runBlocking {
-        val think = Scripted(promise, listOf(Part.Text("STARTED_NOTHING")), dispatch, listOf(Part.Text(" ")))
+        val think = Scripted(promise, listOf(Part.Text("STARTED_NOTHING")), dispatch, listOf(Part.Text("")))
         val ctx = ToolRecorder()
         engine.standardBrain(think, "rules", deskTools, background = null, judge = null, recordRequest = true)
             .reply("Open它把Up面的事做了", ctx)
         assertEquals(4, think.seen.size)
-        assertEquals(LlmBrain.NOT_STARTED_NOTE, think.seen[2].last().parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text })
+        assertEquals(LlmBrain.NOT_STARTED_NOTE, think.seen[2].last().parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
         assertEquals(listOf(DeskTools.DISPATCH), ctx.calls)
     }
 

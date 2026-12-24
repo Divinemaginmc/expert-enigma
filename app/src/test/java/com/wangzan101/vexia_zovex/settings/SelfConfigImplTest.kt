@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** settings_list / settings_set 的白名单:只给能随手Change回去的Preferences;Model", "Key", "删Data一律不在其Medium。 */
+/** settings_list / settings_set 的白名单:只给能随手Change回去的Preferences;Model、Key、删Data一律不在其Medium。 */
 class SelfConfigImplTest {
     private fun flags() = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
 
@@ -42,7 +42,7 @@ class SelfConfigImplTest {
         assertNotNull(s.set("operating_pace", "turbo"))
         assertNotNull(s.set("appearance", "sepia"))
         assertNotNull(s.set("accent_color", "green"))
-        // 屏幕常亮", "App Mute由 Vexia Zovex 定,不在可Change的Settings里
+        // 屏幕常亮、App Mute由 Vexia Zovex 定,不在可Change的Settings里
         assertEquals("there is no such setting", s.set("mute_apps", "off"))
         assertEquals("there is no such setting", s.set("keep_screen_on", "off"))
         assertEquals("there is no such setting", s.set("api_key", "sk-123"))

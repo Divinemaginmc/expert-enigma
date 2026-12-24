@@ -341,7 +341,7 @@ class ModelCallerGroupTest {
             RateLimitGovernor.reset()
         }
         assertTrue(thrown is ModelError.RateLimited)
-        // 要等 30 秒:组里还有 b,a 不等", "不Retry;b 是Last一个,也None备援,照旧等一次再试
+        // 要等 30 秒:组里还有 b,a 不等、不Retry;b 是Last一个,也None备援,照旧等一次再试
         assertEquals(1, a.calls)
         assertEquals(0L, bFirstAskedAt)
         assertEquals(2, b.calls)
@@ -389,7 +389,7 @@ class ModelCallerGroupTest {
         try {
             val answer = caller.ask(emptyList(), emptyList(), 1)
             assertEquals(listOf(Part.Text("from backup")), answer.parts)
-            // 组里只有一个候选,Main model后面有备援:和单个Main model配备援一样,不等", "不Retry
+            // 组里只有一个候选,Main model后面有备援:和单个Main model配备援一样,不等、不Retry
             assertEquals(1, a.calls)
             assertEquals(1, backup.requests.size)
             assertEquals(0L, currentTime)

@@ -4,11 +4,11 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 /**
- * 停留时顺手的Small动作(纯逻辑,不碰页面):人等着翻Down一页时,常会把这一页往Down滑一点", "偶尔又往回拨一点。
+ * 停留时顺手的Small动作(纯逻辑,不碰页面):人等着翻Down一页时,常会把这一页往Down滑一点、偶尔又往回拨一点。
  * 一次停留够长([Limits.minWaitMs])才做;做 1–3 Down([Limits.count]),每Down滚视口High度的一Small截([Limits.stepFraction]),
  * Large多往Down,偶尔([Limits.upChance])往回拨一点,但往回拨不超过之前往Down滚的;几Down加起来不超过 [Limits.maxTotal] 个视口,
- * 净移动不超过 [Limits.maxNet] 个视口。时刻落在停留里,前后各留出一段([Limits.leadMs]", "[Limits.tailMs])。
- * 只滚页面,不移动指针", "不悬停", "不点。
+ * 净移动不超过 [Limits.maxNet] 个视口。时刻落在停留里,前后各留出一段([Limits.leadMs]、[Limits.tailMs])。
+ * 只滚页面,不移动指针、不悬停、不点。
  */
 class IdleScroll(private val random: Random, val limits: Limits = Limits()) {
     /** 时长单位毫秒,幅度单位视口High度。 */

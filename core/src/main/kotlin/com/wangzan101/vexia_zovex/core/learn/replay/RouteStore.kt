@@ -10,7 +10,7 @@ interface RouteStore {
     fun clear()
     fun count(): Int
 
-    /** 读出 [id] 那条", "Change写", "写回;[change] Back null 不Change。并发Use的实现要整体加锁,读和写之间不能插进别的Change动。 */
+    /** 读出 [id] 那条、Change写、写回;[change] Back null 不Change。并发Use的实现要整体加锁,读和写之间不能插进别的Change动。 */
     fun update(id: String, change: (Route) -> Route?) {
         all().firstOrNull { it.id == id }?.let(change)?.let(::put)
     }
@@ -32,7 +32,7 @@ const val ROUTE_DISABLED_STATE = "route_disabled"
 /** 同一个模板:按原字比(Mini apps页面Value带着一对看不见的Mark,见 [PageValues])。 */
 fun sameTemplate(a: Route, b: Route): Boolean = PageValues.plain(a.template) == PageValues.plain(b.template)
 
-/** 同一条路:每步的Tools", "参数", "目标都一样(锚点每次Reading the screen略有出入,不算)。 */
+/** 同一条路:每步的Tools、参数、目标都一样(锚点每次Reading the screen略有出入,不算)。 */
 fun samePath(a: Route, b: Route): Boolean =
     a.steps.size == b.steps.size && a.steps.zip(b.steps).all { (x, y) -> x.tool == y.tool && x.argsJson == y.argsJson && x.target == y.target }
 

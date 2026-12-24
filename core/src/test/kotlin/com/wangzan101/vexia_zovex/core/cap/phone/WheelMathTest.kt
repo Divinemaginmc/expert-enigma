@@ -15,7 +15,7 @@ class WheelMathTest {
         assertEquals(40, WheelMath.number("４０"))
         assertEquals(3, WheelMath.number("第3周"))
         assertNull(WheelMath.number("Up午"))
-        assertNull(WheelMath.number(" "))
+        assertNull(WheelMath.number(""))
         assertNull(WheelMath.number(null))
     }
 
@@ -52,7 +52,7 @@ class WheelMathTest {
         assertEquals(null, WheelMath.clean(null))
     }
 
-    /** 真机Up的时钟:24 hours的时", "分两个滚轮都循环,选Medium项叫「已选Medium，21」,UpDown是 20", "22。 */
+    /** 真机Up的时钟:24 hours的时、分两个滚轮都循环,选Medium项叫「已选Medium，21」,UpDown是 20、22。 */
     @Test fun stepsFromASelectedLabelWithStatePrefix() {
         val near = listOf("20", "已选Medium，21", "22")
         // 看不出循环时按数差走(往回 14 格,循环的滚轮也到得了)
@@ -74,7 +74,7 @@ class WheelMathTest {
     }
 
     /**
-     * 原版数字滚轮有时只报UpDown两格(39", "41),Medium间那一格没报出来:不能拿离Medium线Recent的邻居(39)当选Medium的,
+     * 原版数字滚轮有时只报UpDown两格(39、41),Medium间那一格没报出来:不能拿离Medium线Recent的邻居(39)当选Medium的,
      * 那样停在 40 也读成 39。各项带着High度时只认盖住Medium线的;None就按UpDown两项推出Medium间的。
      */
     @Test fun missingCenterItemIsNotReplacedByANeighbour() {
@@ -162,7 +162,7 @@ class WheelMathTest {
         assertEquals(31, WheelMath.stepsTo(listOf("07", "08", "09", "10", "11"), 2, "40"))
         assertEquals(-19, WheelMath.stepsTo(listOf("58", "59", "00", "01", "02"), 2, "41"))
         assertEquals(-31, WheelMath.stepsTo(listOf("07", "08", "09", "10", "11"), 2, "40", increasingForward = false))
-        // Text列表", "目标不在眼前:不知道
+        // Text列表、目标不在眼前:不知道
         assertNull(WheelMath.stepsTo(listOf("Beijing", "天津", "Up海"), 1, "广州"))
         assertNull(WheelMath.stepsTo(listOf("07"), 5, "9"))
     }
@@ -186,7 +186,7 @@ class WheelMathTest {
         fun items(vararg t: String, x: Int = 500, gap: Int = 100) = t.mapIndexed { i, s -> WheelMath.Item(s, x, 200 + i * gap) }
         assertTrue(WheelMath.looksLikeWheel(items("08", "09", "10", "11", "12"), 400, 600))
         assertTrue(WheelMath.looksLikeWheel(items("Up午", "Down午", "晚Up"), 400, 600))
-        // 靠Left排的Settings项", "太长的Text", "重复的", "太少的", "间距乱的都不算
+        // 靠Left排的Settings项、太长的Text、重复的、太少的、间距乱的都不算
         assertFalse(WheelMath.looksLikeWheel(items("Wi-Fi", "蓝牙", "Show", x = 120), 0, 1000))
         assertFalse(WheelMath.looksLikeWheel(items("TodayDown午三点开会别忘了", "OK", "收到"), 400, 600))
         assertFalse(WheelMath.looksLikeWheel(items("1", "1", "1"), 400, 600))
@@ -199,7 +199,7 @@ class WheelMathTest {
         val before = listOf("59", "00", "01")
         assertEquals(false, WheelMath.adopted(before, 1, listOf("59", "40", "01"), 1))
         assertEquals(true, WheelMath.adopted(before, 1, listOf("39", "40", "41"), 1))
-        // 没写进去", "or看不到邻居:不在这里DownConclusion
+        // 没写进去、or看不到邻居:不在这里DownConclusion
         assertEquals(true, WheelMath.adopted(before, 1, before, 1))
         assertEquals(true, WheelMath.adopted(listOf("00"), 0, listOf("40"), 0))
         assertEquals(false, WheelMath.adopted(listOf("Up海", "Beijing", "广州"), 1, listOf("Up海", "深圳", "广州"), 1))

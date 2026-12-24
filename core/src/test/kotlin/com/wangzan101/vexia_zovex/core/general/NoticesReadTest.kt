@@ -51,7 +51,7 @@ class NoticesReadTest {
         // 固定的「Now」:TodayDown午三点
         override fun now() = today + 15 * hour
         override fun appLabel(packageName: String) =
-            mapOf("com.chat" to "WeChat", "com.shop" to "淘宝", "com.odd" to " ""Bob's Shop: "Deals" <b>" "")[packageName] ?: packageName
+            mapOf("com.chat" to "WeChat", "com.shop" to "淘宝", "com.odd" to """Bob's Shop: "Deals" <b>""")[packageName] ?: packageName
         override suspend fun read(fromMs: Long, toMs: Long): NoticeView? {
             asked += fromMs to toMs
             if (!readable) return null
@@ -81,7 +81,7 @@ class NoticesReadTest {
 
     private fun call(s: NoticeSource, args: String) = runBlocking { tools(s).execute(Part.ToolCall("n", NOTICES_READ, args), ActionPass()) }
 
-    // 没给Source", "不是User在PhoneUp发起的", "Read only运行:都不出现
+    // 没给Source、不是User在PhoneUp发起的、Read only运行:都不出现
     @Test fun offeredOnlyToTasksTheUserStartedOnThePhone() {
         fun offered(notices: NoticeSource?, spec: RunSpec) = NOTICES_READ in tools(notices, spec).definitions().map { it.name }
         val ui = RunSpec(RunId("now"), "x", "thread")
@@ -112,14 +112,14 @@ class NoticesReadTest {
         for (field in listOf("chat", "text")) assertTrue(note[field]!!.jsonPrimitive.content.startsWith(Untrusted.OPEN))
         assertFalse("items" in r)
         // Yesterday
-        val y = call(source(), " ""{"day":"yesterday"}" "").content
+        val y = call(source(), """{"day":"yesterday"}""").content
         assertEquals(listOf("淘宝"), (y["apps"] as JsonArray).map { (it as JsonObject)["app"]!!.jsonPrimitive.content })
         assertEquals(1, (y["notes"] as JsonArray).size)
     }
 
-    // 原文:由旧到New;Talk的人", "会话名", "正文各自套着不可信Mark,里面自带的Mark是坏的;是群还是私聊是我们给的
+    // 原文:由旧到New;Talk的人、会话名、正文各自套着不可信Mark,里面自带的Mark是坏的;是群还是私聊是我们给的
     @Test fun messagesAreWrappedPieceByPiece() {
-        val items = (call(source(), " ""{"view":"messages"}" "").content["items"] as JsonArray).map { it as JsonObject }
+        val items = (call(source(), """{"view":"messages"}""").content["items"] as JsonArray).map { it as JsonObject }
         assertEquals(listOf(0, 1, 2), items.map { it["n"]!!.jsonPrimitive.int })
         assertEquals(listOf("09:00", "09:01", "10:00"), items.map { it["time"]!!.jsonPrimitive.content })
         assertEquals("group chat", items[0]["kind"]!!.jsonPrimitive.content)
@@ -137,7 +137,7 @@ class NoticesReadTest {
     // emoji 占两个单元:切点落在它Medium间时不留半个(Model读到的是问号),退一格
     @Test fun aLongMessageIsNotCutInsideAnEmoji() {
         val entry = NoticeEntry("com.chat", today + 9 * hour, "字".repeat(78) + "🎉群", "字".repeat(78) + "🎉老师", "字".repeat(298) + "🎉后面还有", group = true)
-        val item = (call(Fake(today - hour, listOf(entry), emptyList()), " ""{"view":"messages"}" "").content["items"] as JsonArray).single() as JsonObject
+        val item = (call(Fake(today - hour, listOf(entry), emptyList()), """{"view":"messages"}""").content["items"] as JsonArray).single() as JsonObject
         // 套Up不可信Mark之前的那一段
         fun bare(field: String) = item[field]!!.jsonPrimitive.content.let { it.removePrefix(Untrusted.OPEN + "\n").removeSuffix("\n" + Untrusted.CLOSE) }
         assertEquals("字".repeat(78) + "…", bare("chat"))
@@ -146,18 +146,18 @@ class NoticesReadTest {
     }
 
     @Test fun messagesCanBeNarrowedAndPaged() {
-        val byApp = call(source(), " ""{"view":"messages","app":"淘宝"}" "").content
+        val byApp = call(source(), """{"view":"messages","app":"淘宝"}""").content
         assertEquals(1, byApp["total"]!!.jsonPrimitive.int)
-        assertEquals(1, call(source(), " ""{"view":"messages","app":"com.SHOP"}" "").content["total"]!!.jsonPrimitive.int)
-        assertEquals(1, call(source(), " ""{"view":"messages","query":"家长会"}" "").content["total"]!!.jsonPrimitive.int)
-        assertEquals(1, call(source(), " ""{"view":"messages","query":"王老师"}" "").content["total"]!!.jsonPrimitive.int)
-        assertEquals(0, call(source(), " ""{"view":"messages","query":"None这句"}" "").content["total"]!!.jsonPrimitive.int)
+        assertEquals(1, call(source(), """{"view":"messages","app":"com.SHOP"}""").content["total"]!!.jsonPrimitive.int)
+        assertEquals(1, call(source(), """{"view":"messages","query":"家长会"}""").content["total"]!!.jsonPrimitive.int)
+        assertEquals(1, call(source(), """{"view":"messages","query":"王老师"}""").content["total"]!!.jsonPrimitive.int)
+        assertEquals(0, call(source(), """{"view":"messages","query":"None这句"}""").content["total"]!!.jsonPrimitive.int)
         // 很多条:一页Large约 PAGE_CHARS 字,带 nextOffset 接着读,读完为止
         val many = Fake(today - hour, (0 until 60).map { NoticeEntry("com.chat", today + it * 60_000L, "群", "甲", "话".repeat(280) + it) }, emptyList())
         var offset = 0
         val seen = ArrayList<Int>()
         while (true) {
-            val r = call(many, " ""{"view":"messages","offset":$offset}" "").content
+            val r = call(many, """{"view":"messages","offset":$offset}""").content
             val items = (r["items"] as JsonArray).map { (it as JsonObject)["n"]!!.jsonPrimitive.int }
             assertTrue(items.isNotEmpty() && items.size < 60)
             seen += items
@@ -166,16 +166,16 @@ class NoticesReadTest {
         assertEquals((0 until 60).toList(), seen)
     }
 
-    // Records是Today半道才From的:Speak明从几点起", "不全
+    // Records是Today半道才From的:Speak明从几点起、不全
     @Test fun saysWhenTheRecordStartedAndThatItIsIncomplete() {
         val r = call(source(since = today + 8 * hour), "{}").content
         assertEquals(JsonPrimitive(true), r["incomplete"])
         assertTrue(r["recordedSince"]!!.jsonPrimitive.content.endsWith(" 08:00"))
     }
 
-    // 不作为观察记进账本;进Run records前Text遮掉,Time", "App", "条数照记
+    // 不作为观察记进账本;进Run records前Text遮掉,Time、App、条数照记
     @Test fun nothingReadIsKeptInTheRunRecord() {
-        val exec = call(source(), " ""{"view":"messages"}" "")
+        val exec = call(source(), """{"view":"messages"}""")
         assertTrue(exec.observations.isEmpty())
         val stored = Redactor.result(Verb.NoticesRead, exec.content)
         val items = (stored["items"] as JsonArray).map { it as JsonObject }
@@ -189,17 +189,17 @@ class NoticesReadTest {
         assertEquals(2, ((summary["apps"] as JsonArray)[0] as JsonObject)["notifications"]!!.jsonPrimitive.int)
     }
 
-    // 读不出来(刚被关掉", "等太久", "存着的那份读不出):报错,不是一份空的「Today什么都None」
+    // 读不出来(刚被关掉、等太久、存着的那份读不出):报错,不是一份空的「Today什么都None」
     @Test fun aFailedReadIsAnErrorNotAnEmptyDay() {
         val r = call(Fake(today, emptyList(), emptyList(), readable = false), "{}").content
         assertEquals(JsonPrimitive(false), r["ok"])
         assertEquals("notices_unavailable", r["error"]!!.jsonPrimitive.content)
         assertFalse("apps" in r)
-        val m = call(Fake(today, emptyList(), emptyList(), readable = false), " ""{"view":"messages"}" "").content
+        val m = call(Fake(today, emptyList(), emptyList(), readable = false), """{"view":"messages"}""").content
         assertEquals("notices_unavailable", m["error"]!!.jsonPrimitive.content)
     }
 
-    // 分段归纳多了也分页:不悄悄丢掉前面的;总数", "接着读的Location都给
+    // 分段归纳多了也分页:不悄悄丢掉前面的;总数、接着读的Location都给
     // 分段归纳那份读不出来:Notifications条数照给,另Speak明句子这会儿读不出来——不是「TodayNone归纳」
     @Test fun unreadableNotesAreReportedNotShownAsNone() {
         val entry = NoticeEntry("com.chat", today + hour, "家长群", "王老师", "Tomorrow开家长会")
@@ -213,17 +213,17 @@ class NoticesReadTest {
         assertNull(call(Fake(today, listOf(entry), listOf(note)), "{}").content["notesUnavailable"])
     }
 
-    // App 的Name收过一遍再给Model(搭不出Mark);User照原来的NameSpeak", "照收过的NameSpeak,都筛得到它
+    // App 的Name收过一遍再给Model(搭不出Mark);User照原来的NameSpeak、照收过的NameSpeak,都筛得到它
     @Test fun appNamesAreNarrowedAndStillSelectable() {
         val odd = NoticeEntry("com.odd", today + hour, "到货", null, "You的订单到了")
         val other = NoticeEntry("com.chat", today + hour, "家长群", "王老师", "Tomorrow开家长会")
         val s = Fake(today, listOf(odd, other), emptyList())
-        val all = call(s, " ""{"view":"messages"}" "").content
+        val all = call(s, """{"view":"messages"}""").content
         val shown = (all["items"] as JsonArray).map { (it as JsonObject)["app"]!!.jsonPrimitive.content }
         assertTrue(shown.toString(), "Bob s Shop Deals b" in shown)
         assertTrue(shown.none { '<' in it || '"' in it || ':' in it })
-        for (asked in listOf("Bob's Shop", "Bob s Shop", "com.odd", " ""Shop: \"Deals\" "" ")) {
-            val picked = call(s, " ""{"view":"messages","app":"$asked"}" "").content
+        for (asked in listOf("Bob's Shop", "Bob s Shop", "com.odd", """Shop: \"Deals\"""")) {
+            val picked = call(s, """{"view":"messages","app":"$asked"}""").content
             assertEquals(asked, 1, (picked["items"] as JsonArray).size)
         }
     }
@@ -235,7 +235,7 @@ class NoticesReadTest {
         val seen = ArrayList<Int>()
         var pages = 0
         while (true) {
-            val r = call(s, " ""{"offset":$offset}" "").content
+            val r = call(s, """{"offset":$offset}""").content
             assertEquals(80, r["notesTotal"]!!.jsonPrimitive.int)
             val page = (r["notes"] as JsonArray).map { it as JsonObject }
             assertTrue(page.isNotEmpty())
@@ -248,15 +248,15 @@ class NoticesReadTest {
         assertTrue(pages > 1)
     }
 
-    // 有Notifications", "但Source档位不够格没给出来的 App:Speak有几个(两种读法都Speak)
+    // 有Notifications、但Source档位不够格没给出来的 App:Speak有几个(两种读法都Speak)
     @Test fun saysHowManyAppsWereWithheld() {
         val s = Fake(today - hour, emptyList(), emptyList(), withheld = 3)
         assertEquals(3, call(s, "{}").content["appsWithheld"]!!.jsonPrimitive.int)
-        assertEquals(3, call(s, " ""{"view":"messages"}" "").content["appsWithheld"]!!.jsonPrimitive.int)
+        assertEquals(3, call(s, """{"view":"messages"}""").content["appsWithheld"]!!.jsonPrimitive.int)
     }
 
     // 走真的一整条:Model调Tools → 执行 → Run records。活动那条的Name就是Tools名(RunLearning 靠它认「这次读过Notifications」);
-    // 交给Model的结果里有原文,Run records里的", "跟踪里的None
+    // 交给Model的结果里有原文,Run records里的、跟踪里的None
     @Test fun aRealRunRecordsTheCallButNotTheText() {
         val events = ArrayList<com.wangzan101.vexia_zovex.core.run.record.RunEvent>()
         val sink = object : com.wangzan101.vexia_zovex.core.run.record.RunSink {
@@ -265,10 +265,10 @@ class NoticesReadTest {
         }
         val canary = "TomorrowDown午三点开家长会"
         val model = com.wangzan101.vexia_zovex.core.agent.FakeModel(
-            com.wangzan101.vexia_zovex.core.model.ModelReply(listOf(Part.ToolCall("c1", NOTICES_READ, " ""{"view":"messages"}" "")), com.wangzan101.vexia_zovex.core.model.StopReason.ToolUse, null),
+            com.wangzan101.vexia_zovex.core.model.ModelReply(listOf(Part.ToolCall("c1", NOTICES_READ, """{"view":"messages"}""")), com.wangzan101.vexia_zovex.core.model.StopReason.ToolUse, null),
             com.wangzan101.vexia_zovex.core.model.ModelReply(listOf(Part.ToolCall("c2", NOTICES_READ, "{}")), com.wangzan101.vexia_zovex.core.model.StopReason.ToolUse, null),
-            // 按人名筛:这个人名是从Notifications里来的,Calls参数", "活动的对象里都不能留
-            com.wangzan101.vexia_zovex.core.model.ModelReply(listOf(Part.ToolCall("c3", NOTICES_READ, " ""{"view":"messages","query":"王老师","app":"WeChat"}" "")), com.wangzan101.vexia_zovex.core.model.StopReason.ToolUse, null),
+            // 按人名筛:这个人名是从Notifications里来的,Calls参数、活动的对象里都不能留
+            com.wangzan101.vexia_zovex.core.model.ModelReply(listOf(Part.ToolCall("c3", NOTICES_READ, """{"view":"messages","query":"王老师","app":"WeChat"}""")), com.wangzan101.vexia_zovex.core.model.StopReason.ToolUse, null),
             com.wangzan101.vexia_zovex.core.testing.answerReply("Today有三条"),
         )
         runBlocking { com.wangzan101.vexia_zovex.core.agent.AgentLoop(model, tools(source()), "BASE", sink = sink).run("Today收到了什么") }
@@ -294,7 +294,7 @@ class NoticesReadTest {
                 put("messages", JsonArray(listOf(
                     buildJsonObject { put("role", "assistant"); put("tool_calls", JsonArray(listOf(buildJsonObject {
                         put("id", r.callId); put("type", "function")
-                        put("function", buildJsonObject { put("name", NOTICES_READ); put("arguments", " ""{"view":"messages","query":"王老师"}" "") })
+                        put("function", buildJsonObject { put("name", NOTICES_READ); put("arguments", """{"view":"messages","query":"王老师"}""") })
                     }))) },
                     buildJsonObject { put("role", "tool"); put("tool_call_id", r.callId); put("content", r.content) },
                 )))
@@ -318,10 +318,10 @@ class NoticesReadTest {
             lines = listOf(DigestViewLine("十月Use了工作", listOf("com.chat")))))),
     )
 
-    // 存着的各天", "各周", "各月的归纳:一句一项,New的那份在前;写着是哪一段的(Date是我们的)", "是不是还没过完时做的;句子套着不可信Mark
+    // 存着的各天、各周、各月的归纳:一句一项,New的那份在前;写着是哪一段的(Date是我们的)、是不是还没过完时做的;句子套着不可信Mark
     @Test fun storedDigestsCanBeReadByLevel() {
         val s = Fake(today, emptyList(), emptyList(), stored = storedDigests())
-        val days = call(s, " ""{"view":"days"}" "").content
+        val days = call(s, """{"view":"days"}""").content
         assertEquals(JsonPrimitive(true), days["ok"])
         assertEquals("days", days["view"]!!.jsonPrimitive.content)
         assertEquals(2, days["stored"]!!.jsonPrimitive.int)
@@ -333,7 +333,7 @@ class NoticesReadTest {
         assertNull(items[1]["soFarAsOf"])
         assertNull(items[1]["inputsLeftOut"])
         // 做的时候有几句放不Down的那一份:Speak出来(这一份None照着那段Time的All写)
-        val week = (call(s, " ""{"view":"weeks"}" "").content["items"] as JsonArray).map { it as JsonObject }
+        val week = (call(s, """{"view":"weeks"}""").content["items"] as JsonArray).map { it as JsonObject }
         assertEquals(JsonPrimitive(3), week[0]["inputsLeftOut"])
         assertEquals(listOf("WeChat", "淘宝"), (items[2]["apps"] as JsonArray).map { it.jsonPrimitive.content })
         for (item in items) {
@@ -343,38 +343,38 @@ class NoticesReadTest {
         }
         // 不看Notifications原文那一份:None recordedSince 这些
         assertFalse("recordedSince" in days || "apps" in days)
-        val weeks = call(s, " ""{"view":"weeks"}" "").content
+        val weeks = call(s, """{"view":"weeks"}""").content
         assertEquals("2026-11-02 to 2026-11-08", ((weeks["items"] as JsonArray).single() as JsonObject)["period"]!!.jsonPrimitive.content)
         assertNull(weeks["linesWithheld"])
         // 月归纳管的是Until在这个月的几周:月份和实际管到的日子都写
-        val months = call(s, " ""{"view":"months"}" "").content
+        val months = call(s, """{"view":"months"}""").content
         assertEquals("2026-10 (2026-09-28 to 2026-10-25)", ((months["items"] as JsonArray).single() as JsonObject)["period"]!!.jsonPrimitive.content)
-        // 可以按 App", "按一段字筛;筛完None和一份都没存分得清
-        assertEquals(2, call(s, " ""{"view":"days","app":"淘宝"}" "").content["total"]!!.jsonPrimitive.int)
-        val none = call(s, " ""{"view":"days","query":"None这句"}" "").content
+        // 可以按 App、按一段字筛;筛完None和一份都没存分得清
+        assertEquals(2, call(s, """{"view":"days","app":"淘宝"}""").content["total"]!!.jsonPrimitive.int)
+        val none = call(s, """{"view":"days","query":"None这句"}""").content
         assertEquals(0, none["total"]!!.jsonPrimitive.int)
         assertEquals(2, none["stored"]!!.jsonPrimitive.int)
-        assertEquals(1, call(s, " ""{"view":"days","query":"张三"}" "").content["total"]!!.jsonPrimitive.int)
-        assertEquals(0, call(Fake(today, emptyList(), emptyList()), " ""{"view":"weeks"}" "").content["stored"]!!.jsonPrimitive.int)
+        assertEquals(1, call(s, """{"view":"days","query":"张三"}""").content["total"]!!.jsonPrimitive.int)
+        assertEquals(0, call(Fake(today, emptyList(), emptyList()), """{"view":"weeks"}""").content["stored"]!!.jsonPrimitive.int)
         // 读不出来是报错
-        assertEquals("notices_unavailable", call(Fake(today, emptyList(), emptyList(), readable = false), " ""{"view":"months"}" "").content["error"]!!.jsonPrimitive.content)
+        assertEquals("notices_unavailable", call(Fake(today, emptyList(), emptyList(), readable = false), """{"view":"months"}""").content["error"]!!.jsonPrimitive.content)
     }
 
-    // 归纳多了也分页,读得完;进Run records前句子遮掉,哪一段", "哪些 App", "几句照记
+    // 归纳多了也分页,读得完;进Run records前句子遮掉,哪一段、哪些 App、几句照记
     @Test fun storedDigestsArePagedAndMaskedInTheRecord() {
         val lines = (0 until 60).map { DigestViewLine("句".repeat(280) + it, listOf("com.chat")) }
         val s = Fake(today, emptyList(), emptyList(), stored = mapOf(DigestLevel.Week to DigestsView(listOf(DigestView(monday - 7, monday - 1, today, false, lines)))))
         var offset = 0
         val seen = ArrayList<Int>()
         while (true) {
-            val r = call(s, " ""{"view":"weeks","offset":$offset}" "").content
+            val r = call(s, """{"view":"weeks","offset":$offset}""").content
             val page = (r["items"] as JsonArray).map { (it as JsonObject)["n"]!!.jsonPrimitive.int }
             assertTrue(page.isNotEmpty() && page.size < 60)
             seen += page
             offset = r["nextOffset"]?.jsonPrimitive?.int ?: break
         }
         assertEquals((0 until 60).toList(), seen)
-        val stored = Redactor.result(Verb.NoticesRead, call(Fake(today, emptyList(), emptyList(), stored = storedDigests()), " ""{"view":"days"}" "").content)
+        val stored = Redactor.result(Verb.NoticesRead, call(Fake(today, emptyList(), emptyList(), stored = storedDigests()), """{"view":"days"}""").content)
         assertTrue(stored.toString(), "家长会" !in stored.toString() && "张三" !in stored.toString() && "Delivery" !in stored.toString())
         val first = (stored["items"] as JsonArray)[0] as JsonObject
         assertEquals("2026-11-11", first["period"]!!.jsonPrimitive.content)

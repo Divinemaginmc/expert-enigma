@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.core.device.CredentialKind
 internal object KeyguardDiagnostics {
     fun name(value: CharSequence?): String = value?.toString().orEmpty().take(160).map { c ->
         if (c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c in "_.\$:/-") c else '_'
-    }.joinToString(" ").ifEmpty { "unknown" }
+    }.joinToString("").ifEmpty { "unknown" }
 
     fun window(
         index: Int,

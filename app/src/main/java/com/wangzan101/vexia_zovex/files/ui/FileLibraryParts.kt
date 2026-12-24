@@ -41,7 +41,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.wangzan101.vexia_zovex.memory.ui.Row
 
-/** Files库顶栏:和其它页面一样,Left边Back", "Title居Medium", "Right边「Select」。 */
+/** Files库顶栏:和其它页面一样,Left边Back、Title居Medium、Right边「Select」。 */
 @Composable
 internal fun LibraryTopBar(canSelect: Boolean, working: Boolean, onBack: () -> Unit, onSelect: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -68,7 +68,7 @@ internal fun LibraryTopBar(canSelect: Boolean, working: Boolean, onBack: () -> U
     }
 }
 
-/** Select顶栏:Left边Cancel", "Medium间已选数量", "Right边Select all / Clear selection。 */
+/** Select顶栏:Left边Cancel、Medium间已选数量、Right边Select all / Clear selection。 */
 @Composable
 internal fun LibrarySelectionTopBar(
     count: Int,
@@ -160,7 +160,7 @@ internal fun LibraryFilter(
     }
 }
 
-/** 筛选Menu里的一行:选Medium时浅强调底", "TextAccent color", "Right端一个勾。 */
+/** 筛选Menu里的一行:选Medium时浅强调底、TextAccent color、Right端一个勾。 */
 @Composable
 internal fun FilterMenuItem(label: String, selected: Boolean, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -201,7 +201,7 @@ internal fun dayLabel(at: Long?): String {
 }
 
 /**
- * Files行:Left边类型块(Select时Use成勾选框),Medium间Name", "类型/LargeSmall/Source", "会话,
+ * Files行:Left边类型块(Select时Use成勾选框),Medium间Name、类型/LargeSmall/Source、会话,
  * Right边「…」MoreActions(Select时是「Preview」)。Long-pressing进入Select。
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -339,9 +339,9 @@ internal fun FileTypeTile(name: String) {
     }
 }
 
-/** Files块的图形和Extensions名;Images", "代码", "文档各一种图形。 */
+/** Files块的图形和Extensions名;Images、代码、文档各一种图形。 */
 internal fun fileBadge(name: String): Pair<ImageVector, String> {
-    val ext = name.substringAfterLast('.', " ").uppercase(Locale.ROOT)
+    val ext = name.substringAfterLast('.', "").uppercase(Locale.ROOT)
     val icon = if (LibraryFileType.of(name) == LibraryFileType.Image) VexiaZovexIcons.Photo else when (ext) {
         "HTML", "HTM", "CSS", "JS", "JSX", "TS", "TSX", "JSON", "KT", "KTS", "JAVA", "PY", "SH",
         "XML", "YAML", "YML", "TOML", "GO", "RS", "RB", "C", "CPP", "H" -> VexiaZovexIcons.Code

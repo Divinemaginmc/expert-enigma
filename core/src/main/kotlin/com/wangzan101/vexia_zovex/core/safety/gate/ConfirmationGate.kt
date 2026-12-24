@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.UiElement
 import java.math.BigDecimal
 import kotlin.math.abs
 
-/** Model申报的一次要花钱的Actions;字段已去首尾空白", "截短,界面Up照此Show。[app] 是Package名。 */
+/** Model申报的一次要花钱的Actions;字段已去首尾空白、截短,界面Up照此Show。[app] 是Package名。 */
 data class ConfirmationRequest(val action: IrrevAction, val target: String, val content: String, val amount: String?, val app: String)
 
 sealed interface DeclareResult {
@@ -30,10 +30,10 @@ sealed interface Permit {
 }
 
 /**
- * User对一次要问的Actions(花钱", "拨号", "ResetClear)的Approve:放行它给的那一个匹配Actions。
- * Approve绑定申报Content:同一前台 App", "同类动作", "对象出Now屏Up(Send时在Title栏),Send时要发的字与申报相等,
- * 应付Context里申报的金额在屏Up;普通页面Up的价格", "待遇和区间不是应付金额,不参与核对;
- * Down一次要问的ActionsNone论对不对得Up都用掉它。Medium间点别处", "Swipe", "Back都不作废它(Approve的是那一步本身)。
+ * User对一次要问的Actions(花钱、拨号、ResetClear)的Approve:放行它给的那一个匹配Actions。
+ * Approve绑定申报Content:同一前台 App、同类动作、对象出Now屏Up(Send时在Title栏),Send时要发的字与申报相等,
+ * 应付Context里申报的金额在屏Up;普通页面Up的价格、待遇和区间不是应付金额,不参与核对;
+ * Down一次要问的ActionsNone论对不对得Up都用掉它。Medium间点别处、Swipe、Back都不作废它(Approve的是那一步本身)。
  * 只能Approve这一次;只在一次任务内有效,任务From和Until时 [reset]。
  * 例外:能「这次任务内同类都Allow」的确认(见 [com.wangzan101.vexia_zovex.core.action.Risk.taskWide])User这样选了之后,
  * 同类([sameKind])的Next不再问([allowsForTask]),同样到任务Until为止。
@@ -112,7 +112,7 @@ class ConfirmationGate {
         }
     }
 
-    /** Reading the screen里一个带字的元素都None(自绘界面", "画布)。 */
+    /** Reading the screen里一个带字的元素都None(自绘界面、画布)。 */
     private fun textless(s: ScreenSnapshot) = s.elements.none { it.name.isNotBlank() }
 
     /** 申报的对象出Now复看确认过的所见Text里(至少两个字)。 */
@@ -121,10 +121,10 @@ class ConfirmationGate {
         return t.length >= 2 && seen.any { t in norm(it) }
     }
 
-    /** 有一次已Approve", "还没用掉的Actions。 */
+    /** 有一次已Approve、还没用掉的Actions。 */
     val hasGrant: Boolean @Synchronized get() = grant != null
 
-    /** UserApprove了", "还没被用掉的那次Actions;None为 null。 */
+    /** UserApprove了、还没被用掉的那次Actions;None为 null。 */
     val granted: ConfirmationRequest? @Synchronized get() = grant
 
     @Synchronized fun reset() {
@@ -159,8 +159,8 @@ class ConfirmationGate {
     }
 
     /**
-     * 金额是否参与这次核对,和风险分类Use同一个应付Context。明确Place order", "Tools声明的金额动作始终要金额;
-     * 普通Submit", "Delete只有屏Up有合计orPay面板时才要,避免把页面里的区间or待遇当成Pay并反复要权。
+     * 金额是否参与这次核对,和风险分类Use同一个应付Context。明确Place order、Tools声明的金额动作始终要金额;
+     * 普通Submit、Delete只有屏Up有合计orPay面板时才要,避免把页面里的区间or待遇当成Pay并反复要权。
      */
     private fun amountBinds(hit: Irreversible, s: ScreenSnapshot): Boolean = when (hit.action) {
         IrrevAction.order, IrrevAction.pay, IrrevAction.other -> true
@@ -169,10 +169,10 @@ class ConfirmationGate {
     }
 
     /**
-     * 申报的金额只和屏Up带币种(¥/￥", "元", "$)的数比:「已售25件」「满25减3」不算;Input框和Notes语里的不算;
-     * 紧挨着优惠", "减", "抵扣", "运费", "券", "红Package", "已省(or带负号)的金额不算。
+     * 申报的金额只和屏Up带币种(¥/￥、元、$)的数比:「已售25件」「满25减3」不算;Input框和Notes语里的不算;
+     * 紧挨着优惠、减、抵扣、运费、券、红Package、已省(or带负号)的金额不算。
      * 有合计/实付/应付/总计时:可Scroll区外的每个合计都要等于申报的金额;都在Scroll区里时看离按钮Recent的那个;
-     * 合计字样在", "金额读不出(同一行后面几段拼起来也读不出)时不放行。
+     * 合计字样在、金额读不出(同一行后面几段拼起来也读不出)时不放行。
      * None合计时要等于可Scroll区之外最Large的那个金额。申报里None数字不放行。
      */
     private fun amountShown(amount: String?, s: ScreenSnapshot, button: String): Boolean {
@@ -202,7 +202,7 @@ class ConfirmationGate {
         return after(Hant.fold(label.name)) ?: after(Hant.fold(IrreversibleDetector.rowText(label, shown)))
     }
 
-    private fun currencyFree(t: String) = t.replace(THOUSANDS, " ")
+    private fun currencyFree(t: String) = t.replace(THOUSANDS, "")
 
     /** 带币种的金额,去掉紧挨着优惠一类字样or带负号的。 */
     private fun amounts(name: String): List<BigDecimal> {
@@ -224,7 +224,7 @@ class ConfirmationGate {
 
     private fun norm(s: String) = s.filterNot { it.isWhitespace() }.lowercase()
 
-    /** 「同类」:同一种动作", "同一个 App(orCapabilities)", "同一个对象;Content不算(每次存的Files名", "发的字可以不同)。 */
+    /** 「同类」:同一种动作、同一个 App(orCapabilities)、同一个对象;Content不算(每次存的Files名、发的字可以不同)。 */
     data class SameKind(val action: IrrevAction, val app: String, val target: String)
 
     companion object {

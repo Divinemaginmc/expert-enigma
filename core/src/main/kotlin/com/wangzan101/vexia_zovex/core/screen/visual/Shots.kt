@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.core.tool.refExpired
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Recent [RECALL_KEEP] 次Reading the screen,供 view_past_screens 回看;受保护页面", "Pay页不留图。 */
+/** Recent [RECALL_KEEP] 次Reading the screen,供 view_past_screens 回看;受保护页面、Pay页不留图。 */
 internal class Recall(val id: Int, val step: Int, val app: String?, val png: ByteArray?, val elementsText: String)
 
 /**

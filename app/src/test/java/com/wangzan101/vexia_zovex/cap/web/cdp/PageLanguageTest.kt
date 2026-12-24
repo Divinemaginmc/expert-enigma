@@ -13,7 +13,7 @@ import org.junit.Test
 class PageLanguageTest {
     private val engine = listOf(Brand("Chromium", "152", "152.0.7977.64"), Brand("Android WebView", "152", "152.0.7977.64"))
     private val mobileUa = "Mozilla/5.0 (Linux; Android 14; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/152.0.7977.64 Mobile Safari/537.36"
-    private val mobileMeta = DesktopProfile.metadata(engine, "152.0.7977.64", "Android", "14.0.0", " ", "K", mobile = true, bitness = " ", wow64 = false)
+    private val mobileMeta = DesktopProfile.metadata(engine, "152.0.7977.64", "Android", "14.0.0", "", "K", mobile = true, bitness = "", wow64 = false)
 
     @Test fun headerComesFromTheTag() {
         assertEquals("en-US,en", PageLanguage.acceptLanguage("en-Latn-US"))
@@ -36,10 +36,10 @@ class PageLanguageTest {
 
     @Test fun mobileFollowingTheSystemClearsTheOverride() {
         val o = PageLanguage.mobileOverride(mobileUa, mobileMeta, null)
-        assertEquals(" ", o["userAgent"]!!.jsonPrimitive.content)
+        assertEquals("", o["userAgent"]!!.jsonPrimitive.content)
         assertEquals(setOf("userAgent"), o.keys)
         // 拿不到Default UA 时也不去造一个
-        assertEquals(" ", PageLanguage.mobileOverride(" ", mobileMeta, "en-US,en")["userAgent"]!!.jsonPrimitive.content)
+        assertEquals("", PageLanguage.mobileOverride("", mobileMeta, "en-US,en")["userAgent"]!!.jsonPrimitive.content)
     }
 
     @Test fun mobileWithAChosenLanguageKeepsTheDefaultIdentity() {

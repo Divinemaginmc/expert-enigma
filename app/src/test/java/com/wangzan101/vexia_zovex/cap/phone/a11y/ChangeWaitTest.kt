@@ -8,7 +8,7 @@ import org.junit.Test
 class ChangeWaitTest {
     private val before = IntArray(288) { 200 }
     private val after = IntArray(288) { 20 }
-    /** 每 50 ms 画面都不一样的Medium间态(还Drawing", "在Play)。 */
+    /** 每 50 ms 画面都不一样的Medium间态(还Drawing、在Play)。 */
     private fun moving(t: Long) = IntArray(288) { ((t / 50 * 37 + it * 11) % 256).toInt() }
 
     /** 假时钟:sleep 推进Time;frameAt/lastEventAt 按Time给出画面与Recent一次事件时刻。 */
@@ -44,7 +44,7 @@ class ChangeWaitTest {
     }
 
     @Test fun normalPageChangeReturnsSoonAfterEventsQuiet() = runTest {
-        // 普通翻页:事件持续到 100 ms,控件树和画面都变了", "画面停稳:安静短门槛就Back
+        // 普通翻页:事件持续到 100 ms,控件树和画面都变了、画面停稳:安静短门槛就Back
         val f = Fake(frameAt = { t -> if (t < 100) before else after }, lastEventAt = { t -> minOf(t, 100) }, treeChangedAt = 50)
         assertTrue(f.run(before))
         assertTrue("returned at ${f.now}", f.now in 100 + ChangeWait.SETTLED_QUIET_MS..100 + ChangeWait.SETTLED_QUIET_MS + ChangeWait.POLL_MS)
@@ -58,7 +58,7 @@ class ChangeWaitTest {
     }
 
     @Test fun neverStillPageWithTreeChangeReturnsFast() = runTest {
-        // Video", "直播:画面一直在动,但事件安静了", "控件树变了,NoneWaiting for the screen停
+        // Video、直播:画面一直在动,但事件安静了、控件树变了,NoneWaiting for the screen停
         val f = Fake(frameAt = ::moving, treeChangedAt = 0)
         assertTrue(f.run(before))
         assertTrue("returned at ${f.now}", f.now <= ChangeWait.POLL_MS)

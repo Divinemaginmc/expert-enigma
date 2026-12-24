@@ -4,10 +4,10 @@ package com.wangzan101.vexia_zovex.calls
  * Accepts only an unambiguous closing from a caller's or assistant's final utterance. No transcript is retained.
  *
  * Chinese和OtherLanguage分两条路径各判各的,任一条认Down就算:Chinese路径的规则和切分与原来逐字相同(只多认繁体字形),
- * OtherLanguage的词表", "否定和转述规则都不影响Chinese。
+ * OtherLanguage的词表、否定和转述规则都不影响Chinese。
  */
 internal object CallFarewellPolicy {
-    // --- Chinese(简体", "繁体) ---
+    // --- Chinese(简体、繁体) ---
     private const val ZH_THANKS = "[谢謝]{2}(?:You|您)?(?:啊|了)?|多[谢謝]|辛苦了"
     private const val ZH_COURTESY = "OK(?:的|吧|啊)?|行(?:吧|啊)?|嗯{1,3}|那(?:OK吧?)?|$ZH_THANKS"
     private const val ZH_CLOSING_CONTEXT = "(?:那)?就(?:先)?[这這][样樣]吧|(?:我[这這][边邊]|我)?[没沒](?:有)?[别別]的事了|不打[扰擾]了|(?:Change天|回[头頭])再聊"
@@ -69,7 +69,7 @@ internal object CallFarewellPolicy {
             "tạm\\s+biệt|chào\\s+tạm\\s+biệt|hẹn\\s+gặp\\s+lại|" +
             "ลาก่อน|บ๊ายบาย|tot\\s+ziens|doei|do\\s+widzenia"
 
-    // Hang up只认自述(我要挂了)or请Other party挂(You可以挂了);光一个动词「colgar」「hang up」可能是在问", "在转述,不算
+    // Hang up只认自述(我要挂了)or请Other party挂(You可以挂了);光一个动词「colgar」「hang up」可能是在问、在转述,不算
     private const val MULTI_HANGUP =
         "(?:i(?:'m|\\s+am)\\s+)?hanging\\s+up(?:\\s+now)?|" +
             "(?:i(?:'ll|\\s+will)|i(?:'m|\\s+am)\\s+going\\s+to|i(?:'m|\\s+am)\\s+gonna|let\\s+me|you\\s+can|you\\s+may|please|go\\s+ahead\\s+and)\\s+" +
@@ -89,7 +89,7 @@ internal object CallFarewellPolicy {
 
     private val spaces = Regex("[ \\t\\r\\n　]+")
 
-    private val zhSplitClause = Regex("[,，", "。.!！；;]+")
+    private val zhSplitClause = Regex("[,，、。.!！；;]+")
     private val zhClosing = Regex("(?:$ZH_COURTESY){0,4}(?:(?:$ZH_GOODBYE){1,2}|$ZH_SELF_HANGUP|$ZH_REQUEST_HANGUP)(?:$ZH_THANKS)?")
     private val zhBefore = Regex("(?:$ZH_COURTESY)|(?:$ZH_CLOSING_CONTEXT)")
     private val zhAfter = Regex(ZH_THANKS)
@@ -108,8 +108,8 @@ internal object CallFarewellPolicy {
             "(?:那|OK|OK|OK呀|行)?(?:$ZH_GOODBYE){1,2}",
     )
 
-    // --- OtherLanguage:按Small写", "保留单词间空格匹配 ---
-    private val multiSplitClause = Regex("[,，", "。.!！；;।،·~～…]+")
+    // --- OtherLanguage:按Small写、保留单词间空格匹配 ---
+    private val multiSplitClause = Regex("[,，、。.!！；;।،·~～…]+")
     private val boundaryQuote = Regex("(?:^|[\\s:：,，(（])['’]|['’](?:$|[\\s,，.。!！)）])")
     private val alwaysQuoteOrQuestion = "?？¿؟\"“”「」『』《》〈〉＂"
 
@@ -156,7 +156,7 @@ internal object CallFarewellPolicy {
     private fun zhAssistantClosing(text: String): Boolean {
         if (zhCallerFarewell(text)) return true
         if (text.length !in 1..180 || text.any { it in zhQuoteOrQuestion }) return false
-        val normalized = text.replace(spaces, " ")
+        val normalized = text.replace(spaces, "")
         if (zhReportedSpeech.containsMatchIn(normalized)) return false
         val ending = normalized.split(zhSplitClause).lastOrNull(String::isNotEmpty) ?: return false
         return zhSettledEnding.matches(ending)
@@ -164,7 +164,7 @@ internal object CallFarewellPolicy {
 
     private fun zhCallerFarewell(text: String): Boolean {
         if (text.length !in 1..100 || text.any { it in zhQuoteOrQuestion }) return false
-        val clauses = text.split(zhSplitClause).map { it.replace(spaces, " ") }.filter(String::isNotEmpty)
+        val clauses = text.split(zhSplitClause).map { it.replace(spaces, "") }.filter(String::isNotEmpty)
         if (clauses.size !in 1..8) return false
 
         var foundClosing = false
@@ -184,7 +184,7 @@ internal object CallFarewellPolicy {
 
     // 「¡」只标出感叹句的开头,先去掉;不当分句符,前面还有话的「se dice ¡adiós!」就不会只剩道别
     private fun multiClauses(text: String): List<String> =
-        text.replace("¡", " ").split(multiSplitClause).map { it.replace(spaces, " ").trim().lowercase() }.filter(String::isNotEmpty)
+        text.replace("¡", "").split(multiSplitClause).map { it.replace(spaces, " ").trim().lowercase() }.filter(String::isNotEmpty)
 
     private fun multiAssistantClosing(text: String): Boolean {
         if (multiCallerFarewell(text)) return true

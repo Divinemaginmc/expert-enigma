@@ -37,8 +37,8 @@ sealed interface Decision {
 }
 
 /**
- * 不可逆判定", "审批与Approve核对。整个代码库里只有这里Calls [IrreversibleDetector] 的判定和 [ConfirmationGate.permits]
- * (有Test守着),各Source只在 [OriginPolicy] 里写明哪里不同;问不问由 [ApprovalPolicy.decide] 定(Pay和Tools声明要问的拨号", "ResetClear问)。
+ * 不可逆判定、审批与Approve核对。整个代码库里只有这里Calls [IrreversibleDetector] 的判定和 [ConfirmationGate.permits]
+ * (有Test守着),各Source只在 [OriginPolicy] 里写明哪里不同;问不问由 [ApprovalPolicy.decide] 定(Pay和Tools声明要问的拨号、ResetClear问)。
  */
 class ConfirmDecision(
     private val tools: ToolDispatcher,
@@ -49,11 +49,11 @@ class ConfirmDecision(
     private val provenance: RunProvenance = RunProvenance(),
     /** 开工就是自主执行(None确认关卡):Pay也不问,界面目标猜测也不阻断动作;Medium途Use成自主看 [ApprovalSettings.autonomous]。 */
     private val autonomous: Boolean = false,
-    /** Vexia Zovex 自己的Package名:作用在它Up面的写Actions一律不做(不自己给自己点Approve", "Change a setting)。 */
+    /** Vexia Zovex 自己的Package名:作用在它Up面的写Actions一律不做(不自己给自己点Approve、Change a setting)。 */
     private val selfPackage: String? = null,
 ) {
     /**
-     * 刚判过的这一步是对外动作(Send", "Submit:判定命Medium", "放行后要做的)时它所在的网站or App(见 [OutwardPacing.siteOf]),
+     * 刚判过的这一步是对外动作(Send、Submit:判定命Medium、放行后要做的)时它所在的网站or App(见 [OutwardPacing.siteOf]),
      * 执行入口据此和Up一次对外动作隔开;不是为 null。自主执行时也认(By model手里那一屏判,不另Reading the screen),节奏不因此失效。
      */
     var outwardSite: String? = null
@@ -82,7 +82,7 @@ class ConfirmDecision(
         if (confirmations == null && !policy.judgeWithoutGate) return Decision.Clear
         val verb = tools.verb(tool)
         val typing = if (verb == Verb.TypeText) (args["text"] as? JsonPrimitive)?.contentOrNull else null
-        // None可判的不可逆字样的动作(一般Change动", "界面间移动)不花钱,None问
+        // None可判的不可逆字样的动作(一般Change动、界面间移动)不花钱,None问
         if (!IrreversibleDetector.needsCheck(target, args)) return Decision.Clear
         val snap = aim.aimed
         val fresh = aim.now()
@@ -97,7 +97,7 @@ class ConfirmDecision(
         return if (policy.refuseUnresolved) Decision.Unresolved else Decision.Traced(unresolvedDetail(args, aim.readAgeMs, fresh != null))
     }
 
-    /** 命Medium的是Send", "Submit时this screen的网站or App。 */
+    /** 命Medium的是Send、Submit时this screen的网站or App。 */
     private fun outward(hit: Irreversible?, screen: ScreenSnapshot?): String? =
         if (hit?.action == IrrevAction.send || hit?.action == IrrevAction.submit) OutwardPacing.siteOf(screen?.packageName, screen?.web != null) else null
 
@@ -118,7 +118,7 @@ class ConfirmDecision(
         // 没命Medium不可逆判定的(Tools自己声明的风险):有申报按申报记,否则按动作落在的元素记成「Other」
         val asked = hit ?: risk.ask?.let { Irreversible(it.action, it.content) } ?: Irreversible(IrrevAction.other,
             screen?.let { ClassifiedRisk.target(tools.verb(tool), checked, it) }?.name?.trim()?.takeIf { it.isNotEmpty() } ?: tool)
-        // 对外", "要花钱和没放行的都Remember;界面Up的Change动不记
+        // 对外、要花钱和没放行的都Remember;界面Up的Change动不记
         fun audit(decision: String) {
             if (decision != "allowed" || risk.level.outward || risk.payment) recorder?.approval(origin, tool, asked, risk, decision)
         }
@@ -139,7 +139,7 @@ class ConfirmDecision(
         }
     }
 
-    /** 留痕:点的是哪个编号", "那次Reading the screen多久以前,or点的坐标。 */
+    /** 留痕:点的是哪个编号、那次Reading the screen多久以前,or点的坐标。 */
     private fun unresolvedDetail(args: JsonObject, readAgeMs: Long?, freshRead: Boolean): String {
         fun arg(k: String) = args[k]?.let { (it as? JsonPrimitive)?.contentOrNull ?: it.toString() }
         val ref = arg("ref")
@@ -151,7 +151,7 @@ class ConfirmDecision(
 
     companion object {
         /**
-         * 不Reading the screen的预判(LargeSmallModel分工用):按Up一次Reading the screen,这一步可能是不可逆的,or不知道点的是什么(View image得来", "找不到元素);
+         * 不Reading the screen的预判(LargeSmallModel分工用):按Up一次Reading the screen,这一步可能是不可逆的,or不知道点的是什么(View image得来、找不到元素);
          * 这样的一步交Main model做。
          */
         fun mayBeIrreversible(tools: ToolDispatcher, tool: String, args: JsonObject): Boolean {

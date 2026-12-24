@@ -19,7 +19,7 @@ data class VideoTarget(val id: String, val baseUrl: String, val backend: VideoBa
 
 /**
  * 存着的VideoChoose和Now的Providers对不对得Up。
- * 对不Up([Stale])时不清掉Choose(User把AddressChange回来就能接着用),但任务里不建GeneratePort", "Settings页Speak明原因,绝不把请求发给不Speak这种协议的Address。
+ * 对不Up([Stale])时不清掉Choose(User把AddressChange回来就能接着用),但任务里不建GeneratePort、Settings页Speak明原因,绝不把请求发给不Speak这种协议的Address。
  */
 sealed interface VideoSelection {
     /** 还没选Providers。 */
@@ -41,7 +41,7 @@ sealed interface VideoSelection {
     }
 }
 
-/** 按 [VideoBackends] 的声明筛Providers", "核对存着的Choose;纯函数,不碰存储。 */
+/** 按 [VideoBackends] 的声明筛Providers、核对存着的Choose;纯函数,不碰存储。 */
 object VideoProviders {
     fun compatible(providers: List<Provider>): List<VideoProvider> =
         providers.mapNotNull { p -> VideoBackends.forBaseUrl(p.baseUrl)?.let { VideoProvider(p, it) } }

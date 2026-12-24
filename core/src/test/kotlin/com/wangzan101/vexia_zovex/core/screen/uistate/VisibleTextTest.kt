@@ -12,7 +12,7 @@ class VisibleTextTest {
     @Test fun keepsOnlyVisibleTextMissingFromTreeAndNeverReturnsPasswordField() {
         val screen = ScreenSnapshot("p1", "com.example", listOf(
             UiElement("@e1", "TextView", "Search", 500, 80, listOf(450, 50, 550, 100), null, true, false, false),
-            UiElement("@e2", "EditText", " ", 500, 900, listOf(100, 850, 900, 950), null, false, true, false, secret = true),
+            UiElement("@e2", "EditText", "", 500, 900, listOf(100, 850, 900, 950), null, false, true, false, secret = true),
         ), 1080, 2400)
         val lines = VisibleText.missing(screen, listOf(
             VisibleTextLine("Search", listOf(460, 60, 540, 95)),

@@ -189,7 +189,7 @@ class StdioMcpClientTest {
         val failed = raw.call("search", buildJsonObject {})
         assertTrue(failed.isError)
         raw.close()
-        // 任务里用的Connection:Down一次Calls先重New启动", "握手,再发
+        // 任务里用的Connection:Down一次Calls先重New启动、握手,再发
         val first = connect()
         val endpoint = ResilientMcpEndpoint(first) { connect() }
         try {
@@ -204,9 +204,9 @@ class StdioMcpClientTest {
 
     @Test fun parsesCommandLineWithoutShell() {
         assertEquals(listOf("python3", "/root/server.py", "--flag", "a b"),
-            parseStdioCommand("python3 /root/server.py --flag \"a b\" "))
+            parseStdioCommand("python3 /root/server.py --flag \"a b\""))
         assertEquals(listOf("a b", "c"), parseStdioCommand("a\\ b c"))
-        assertEquals(listOf(" "), parseStdioCommand("\"\" "))
+        assertEquals(listOf(""), parseStdioCommand("\"\""))
         assertThrows(McpClientException::class.java) { parseStdioCommand("\"unclosed") }
     }
 

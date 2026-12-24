@@ -14,7 +14,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.math.roundToInt
 
-/** 两张Screenshot的哈希距离不超过它就算同一画面(控件树与画面同步", "@v 编号仍有效)。 */
+/** 两张Screenshot的哈希距离不超过它就算同一画面(控件树与画面同步、@v 编号仍有效)。 */
 const val LOCATE_SCREEN_CHANGE = 8
 
 sealed interface LocateResult {
@@ -28,17 +28,17 @@ sealed interface LocateResult {
         val seen: String?,
         val source: String,
         val note: String?,
-        /** 只靠View image", "None佐证(this screen的树不能用,没东西可对照):点完要看效果。 */
+        /** 只靠View image、None佐证(this screen的树不能用,没东西可对照):点完要看效果。 */
         val unverified: Boolean = false,
     ) : LocateResult
 
     data class NotFound(val reason: String, val message: String) : LocateResult
 }
 
-/** 画面拿不到or不能给视觉Model看;[reason] 是 protected_content", "no_app_open 等。 */
+/** 画面拿不到or不能给视觉Model看;[reason] 是 protected_content、no_app_open 等。 */
 class ScreenUnavailable(val reason: String, message: String) : Exception(message)
 
-/** 找不到", "看不了时给Model的Speak明;点名的是这块屏那一套Tools。 */
+/** 找不到、看不了时给Model的Speak明;点名的是这块屏那一套Tools。 */
 private class LocateMessages(f: ScreenFamily) {
     private val describe = f.tool("describe")
     private val dump = f.tool("list_elements")
@@ -62,14 +62,14 @@ private class LocateMessages(f: ScreenFamily) {
 private val BBOX_2D = Regex("\"?bbox_2d\"?\\s*:\\s*\\[\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*]")
 private val BARE_BOX = Regex("^\\[\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*]$")
 private val FOUR_NUMBERS = Regex("\\[\\s*\\d+(?:\\.\\d+)?\\s*,\\s*\\d+(?:\\.\\d+)?\\s*,\\s*\\d+(?:\\.\\d+)?\\s*,\\s*\\d+(?:\\.\\d+)?\\s*]")
-private val SEEN = Regex("\"seen\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\" ")
+private val SEEN = Regex("\"seen\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
 private val YES = Regex("^(是|yes(?![A-Za-z0-9_]))", RegexOption.IGNORE_CASE)
 private const val MAX_SEEN = 120
 
 /** 视觉定位一共尝试几次(一次Error再Retry一次):Model框选/复看会抖,别把一次抖动判成任务None进展。 */
 private const val VISION_ATTEMPTS = 2
 
-/** 视觉定位里Value得Retry的瞬态Error;环境类Error(防截屏", "没开 App", "截不到屏)和「找到了但不对/没佐证」(name_mismatch", "unverified_grounding)不Retry。 */
+/** 视觉定位里Value得Retry的瞬态Error;环境类Error(防截屏、没开 App、截不到屏)和「找到了但不对/没佐证」(name_mismatch、unverified_grounding)不Retry。 */
 private val TRANSIENT_VISION = setOf("not_found", "not_confirmed", "vision_unavailable")
 
 private val PROMPTS: Pair<String, String> by lazy {
@@ -80,10 +80,10 @@ private val DESCRIBE_PROMPT: String by lazy { Prompts.role("describe") }
 
 /**
  * 在屏Up找一个元素:有原文且控件树和画面同步时先在控件树里找唯一的精确匹配,
- * 否则让视觉Model框出来,再核对Name", "画红框复看确认。找到的点登记进 [registry]。
+ * 否则让视觉Model框出来,再核对Name、画红框复看确认。找到的点登记进 [registry]。
  * 受保护的页面(系统防截屏)的画面一律不交给视觉Model。
  *
- * 定位准度没Verify过的Model还要一份佐证,按便宜到贵取第一个拿得到的:框Medium心的元素Name就是要找的字", "
+ * 定位准度没Verify过的Model还要一份佐证,按便宜到贵取第一个拿得到的:框Medium心的元素Name就是要找的字、
  * 框和树里一个能Actions的控件互相咬住,都None才再问一次Vision model。所以一次定位通常是两次View imageCalls,
  * 只有树里那一点Up什么都None时才到三次。
  */
@@ -113,8 +113,8 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
     }
 
     /**
-     * 视觉定位(框选 + 复看确认)本身会抖:Model非Confirm,瞬态Error(框选没给", "复看没确认", "Name对不Up", "
-     * 视觉CallsError", "佐证没过)Retry一次再Discard,不把一次抖动直接判成任务None进展。环境类Error在 [locate] 里已经拦掉,不会走到这。
+     * 视觉定位(框选 + 复看确认)本身会抖:Model非Confirm,瞬态Error(框选没给、复看没确认、Name对不Up、
+     * 视觉CallsError、佐证没过)Retry一次再Discard,不把一次抖动直接判成任务None进展。环境类Error在 [locate] 里已经拦掉,不会走到这。
      */
     private suspend fun locateByVision(target: String, text: String?, elements: List<UiElement>?, synced: Boolean, shot: Shot.Ok): LocateResult {
         val (locatePrompt, confirmPrompt) = PROMPTS
@@ -160,8 +160,8 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
 
         val nameChecked = text != null && occupant != null && occupant.name.isNotBlank()
         // 定位准度没Verify过的Model:只靠View image的框要有佐证。佐证按便宜到贵取第一个拿得到的——
-        // 框Medium心的元素就是要找的字(Up面已核过Name);框和一个能点", "能填的控件互相咬住([coincide]);都None才再问一次Vision model。
-        // 树不能用", "or缺了一块而要找的不在树里时,None东西可对照:照样交出去,标明没佐证,点完由效果Talk
+        // 框Medium心的元素就是要找的字(Up面已核过Name);框和一个能点、能填的控件互相咬住([coincide]);都None才再问一次Vision model。
+        // 树不能用、or缺了一块而要找的不在树里时,None东西可对照:照样交出去,标明没佐证,点完由效果Talk
         val corroborated = nameChecked || (occupant != null && occupant.actionable && coincide(box, occupant))
         val visionOnly = !located.groundingVerified && !corroborated && nothingToCheckAgainst(text)
         if (!located.groundingVerified && !corroborated && !visionOnly) {
@@ -180,7 +180,7 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
 
     /**
      * this screenNone能给View image的框作佐证的东西:树不能用;or缺了一块,而要找的字([text])不在树里(没给字时按不在算)。
-     * 树够用", "判不准", "读不到屏时都不算:照旧要佐证。
+     * 树够用、判不准、读不到屏时都不算:照旧要佐证。
      */
     private suspend fun nothingToCheckAgainst(text: String?): Boolean {
         val s = peekOrNull() ?: return false
@@ -192,7 +192,7 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
     }
 
     /**
-     * 同一张图再框一次:两次的框互相Package住Other party的Medium心", "看到的字一致(都要有),才算佐证。
+     * 同一张图再框一次:两次的框互相Package住Other party的Medium心、看到的字一致(都要有),才算佐证。
      * 第一个框已经画红框复看确认过,第二个框又和它互相咬住,再复看一次问的是同一个东西,不再问。
      */
     private suspend fun secondLook(target: String, text: String?, first: Box, png: ByteArray, locatePrompt: String): Boolean {
@@ -211,7 +211,7 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
      */
     private fun coincide(b: Box, e: UiElement) = contains(b, mid(e.bounds[0], e.bounds[2]), mid(e.bounds[1], e.bounds[3]))
 
-    /** 能点", "能填", "能按住的才算控件;纯Text块落在框里不算佐证。 */
+    /** 能点、能填、能按住的才算控件;纯Text块落在框里不算佐证。 */
     private val UiElement.actionable: Boolean get() = clickable || editable || longClickable
 
     /** CurrentScreenshot和「我现Thinking做的事」交给视觉Model,原样Back描述。画面拿不到抛 [ScreenUnavailable],ModelError抛 ModelError。 */
@@ -223,7 +223,7 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
 
     /**
      * Current画面能不能交给视觉Model:能为 null;不能时是原因
-     * (protected_content", "读不到屏时 vision_unavailable)。
+     * (protected_content、读不到屏时 vision_unavailable)。
      */
     internal suspend fun visionBlocker(): String? = clearForVision()?.reason
 
@@ -272,7 +272,7 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
     private suspend fun peekOrNull(): ScreenSnapshot? =
         try { screen.peek() } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
 
-    /** Nameor资源 ID(去空白", "Small写)恰OK等于 [text] 的唯一元素;嵌套or同Medium心的算同一个,多个为 null。 */
+    /** Nameor资源 ID(去空白、Small写)恰OK等于 [text] 的唯一元素;嵌套or同Medium心的算同一个,多个为 null。 */
     private fun exactMatch(elements: List<UiElement>, text: String): UiElement? {
         val want = norm(text)
         val hits = elements.filter { e -> onScreen(e) && (norm(e.name) == want || e.resourceId?.let { norm(it) == want } == true) }
@@ -280,7 +280,7 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
         return distinct.singleOrNull()
     }
 
-    /** 那一点Up面积最Small", "且不到半屏的元素。 */
+    /** 那一点Up面积最Small、且不到半屏的元素。 */
     private fun elementAt(elements: List<UiElement>, x: Int, y: Int): UiElement? = elements.filter { e ->
         val b = e.bounds
         b.size == 4 && x in b[0]..b[2] && y in b[1]..b[3] && area(e) < 999L * 999 / 2
@@ -301,7 +301,7 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
     }
 
     private fun unescape(raw: String): String =
-        try { (Json.parseToJsonElement("\"$raw\" ") as JsonPrimitive).content } catch (e: Exception) { raw }
+        try { (Json.parseToJsonElement("\"$raw\"") as JsonPrimitive).content } catch (e: Exception) { raw }
 
     private fun disagree(a: String, b: String): Boolean {
         val x = norm(a); val y = norm(b)

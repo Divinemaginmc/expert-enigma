@@ -26,7 +26,7 @@ class AgentLoopActionTargetTest {
         val screen = FakeScreen().also { it.result = result }
         val m = FakeModel(
             reply(call("phone_observe")),
-            reply(call("phone_tap", " ""{"ref":"@e1","snapshotId":"snap1"}" "")),
+            reply(call("phone_tap", """{"ref":"@e1","snapshotId":"snap1"}""")),
             com.wangzan101.vexia_zovex.core.testing.answerReply("OK了"),
         )
         val got = mutableListOf<RunEvent>()
@@ -58,7 +58,7 @@ class AgentLoopActionTargetTest {
     @Test fun batchSubStepsEmitActionTargetsAndFrames() {
         val m = FakeModel(
             reply(call("phone_observe")),
-            reply(Part.ToolCall("b", "do_steps", " ""{"steps":[{"tool":"phone_tap","args":{"ref":"@e1","snapshotId":"p1"}},{"tool":"phone_back","args":{}},{"tool":"wait","args":{"seconds":0.2}}]}" "")),
+            reply(Part.ToolCall("b", "do_steps", """{"steps":[{"tool":"phone_tap","args":{"ref":"@e1","snapshotId":"p1"}},{"tool":"phone_back","args":{}},{"tool":"wait","args":{"seconds":0.2}}]}""")),
             com.wangzan101.vexia_zovex.core.testing.answerReply("OK了"),
         )
         val got = mutableListOf<RunEvent>()

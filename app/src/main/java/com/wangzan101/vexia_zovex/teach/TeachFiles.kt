@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.core.learn.teach.TeachTrace
 import com.wangzan101.vexia_zovex.core.workspace.AtomicFiles
 import java.io.File
 
-/** 一份示范轨迹，只留合并后的步骤。Discard", "Refuse", "Deleteor收Down后整个Directory删掉。 */
+/** 一份示范轨迹，只留合并后的步骤。Discard、Refuse、Deleteor收Down后整个Directory删掉。 */
 class TeachFiles(dir: File) {
     private val root = File(dir, "teach")
     private val file = File(root, "session.json")

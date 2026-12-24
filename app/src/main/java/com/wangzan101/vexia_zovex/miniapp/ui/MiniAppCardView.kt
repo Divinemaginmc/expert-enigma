@@ -65,7 +65,7 @@ internal fun miniAppChatItems(marks: List<MiniAppMark>): List<MiniAppChatItem> {
 }
 
 /**
- * AnswerDown面的Mini apps卡片(设计稿 §8.4):`miniapp_save` 存OK画成一张卡片(图标", "Name,点了Open);`miniapp_run` 写进去的
+ * AnswerDown面的Mini apps卡片(设计稿 §8.4):`miniapp_save` 存OK画成一张卡片(图标、Name,点了Open);`miniapp_run` 写进去的
  * 画成「已记进<Name> · Undo」一行,点NameOpen,点Undo在Background撤掉那一批,撤掉后Use成「Undone」,不能再点。
  */
 @Composable
@@ -145,6 +145,6 @@ private fun WroteLine(item: MiniAppChatItem.Wrote) {
     }
 }
 
-/** Undo的结果算不算「Undone」:撤掉了,or者之前已经撤过(别处撤的", "重开Conversations后再点的)。 */
+/** Undo的结果算不算「Undone」:撤掉了,or者之前已经撤过(别处撤的、重开Conversations后再点的)。 */
 internal fun undoneBy(r: ActionResult?): Boolean =
     r is ActionResult.Wrote || (r is ActionResult.Rejected && r.code == "already_undone")

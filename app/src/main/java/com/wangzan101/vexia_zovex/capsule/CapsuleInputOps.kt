@@ -26,7 +26,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import com.wangzan101.vexia_zovex.capsule.CapsuleController.Companion.IME_GONE_MS
 import com.wangzan101.vexia_zovex.capsule.CapsuleController.Companion.IME_POLL_MS
 
-// 胶囊:Input框", "Send与截屏附图
+// 胶囊:Input框、Send与截屏附图
 /** 点了Input框:这时才让浮层能接收键盘,Input法对着它弹出。 */
 internal fun CapsuleController.openInput() {
     if (inputUi.open) return
@@ -58,11 +58,11 @@ internal fun CapsuleController.zoom(on: Boolean) {
 }
 
 /**
- * SendInput框里的话,和在Conversations页里发的走同一条路(都记进那个Conversations):在跑", "等条件时插话给它,
+ * SendInput框里的话,和在Conversations页里发的走同一条路(都记进那个Conversations):在跑、等条件时插话给它,
  * Vexia Zovex 问You时作为Answer,办完后在同一个Conversations里接着Speak,空闲时接着Recent的Conversationsor开New chat;后两种之后卡片跟着那个Conversations的任务看Answer。
  */
 internal fun CapsuleController.send() {
-    // 在教 Vexia Zovex:Input框里的话原样留着,不清掉", "不发
+    // 在教 Vexia Zovex:Input框里的话原样留着,不清掉、不发
     if (sendBlocked()) return
     val text = inputUi.draft.trim()
     val shot = inputUi.screen?.shot
@@ -127,8 +127,8 @@ internal fun CapsuleController.deliver(c: CardView, kind: CardInputKind, shot: C
 
 /**
  * Reading the screen的「Send屏幕」Actions:Expand [expand] 会Open的那张卡片,把此刻的屏幕挂到现有Input框的PreviewUp。
- * 这里只截屏和填 [PendingScreen],不Save进Conversations", "不Submit;User检查Preview后按现有Send键,才由 [send] 调 [deliver]。
- * 那张卡片NoneInput框(要You接管", "Approve)时None地方Preview,就和 [expand] 一样只Expand。
+ * 这里只截屏和填 [PendingScreen],不Save进Conversations、不Submit;User检查Preview后按现有Send键,才由 [send] 调 [deliver]。
+ * 那张卡片NoneInput框(要You接管、Approve)时None地方Preview,就和 [expand] 一样只Expand。
  * 扇形的「Ask about this screen」给了 [into]:就是那张Chat卡片(有任务在进行时是New chat,见 [launchTarget]),不再按 [CapsuleCards.of] 挑。
  */
 internal fun CapsuleController.previewScreen(into: CardView.Chat? = null) {
@@ -164,7 +164,7 @@ internal fun CapsuleController.captureForCard() {
 /**
  * 藏起 Vexia Zovex 自己的All浮层后截Down主屏。普通截屏截完就把浮层放回来;
  * Capture a region要拿着这一帧去框选,[keepHidden] 时由Back的 [FreshShot.conceal] 负责Restore。
- * 前台是 Vexia Zovex 自己", "没Grant", "截不到时为 null,浮层已经Restore。
+ * 前台是 Vexia Zovex 自己、没Grant、截不到时为 null,浮层已经Restore。
  */
 internal suspend fun CapsuleController.takeFreshShot(keepHidden: Boolean): FreshShot? {
     val service = windowOn ?: return null
@@ -186,7 +186,7 @@ internal suspend fun CapsuleController.takeFreshShot(keepHidden: Boolean): Fresh
         // 扇形刚Collapse时可能还在屏幕Up;conceal 把还Show的窗口藏起来后,等它们真的Down去再截
         awaitOverlaysGone(listOf(arcWindow, window, cardWindow, panelWindow))
         service.overlays().awaitFrames()
-        // 禁用了 App 时,截之前", "截之后各核对一次窗口没Use", "仍然可以Share;没禁用就None核对
+        // 禁用了 App 时,截之前、截之后各核对一次窗口没Use、仍然可以Share;没禁用就None核对
         fun changed() = strict && (MainScreenCapture.sourcePackages(service, true) != sources || sources.any { !store.current().canShare(it) })
         if (changed()) return null
         val (shot, read) = MainScreenCapture.shoot(service)
@@ -203,8 +203,8 @@ internal suspend fun CapsuleController.takeFreshShot(keepHidden: Boolean): Fresh
 }
 
 /**
- * 截DownUser此刻的屏幕:Input框开着先Collapse(等Input法Down去),浮层藏起来", "真的从屏幕UpDown去了再截,截完马Up出来", "一颗Up闪一Down;
- * 再在BackgroundEdit屏Up的字。前台是 Vexia Zovex 自己", "截不到时为 null。
+ * 截DownUser此刻的屏幕:Input框开着先Collapse(等Input法Down去),浮层藏起来、真的从屏幕UpDown去了再截,截完马Up出来、一颗Up闪一Down;
+ * 再在BackgroundEdit屏Up的字。前台是 Vexia Zovex 自己、截不到时为 null。
  */
 internal suspend fun CapsuleController.captureScreen(): CapturedScreen? {
     val service = windowOn ?: return null

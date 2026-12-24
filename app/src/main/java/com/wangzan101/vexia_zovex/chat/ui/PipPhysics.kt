@@ -8,7 +8,7 @@ import kotlin.math.pow
 /**
  * 画Medium画Small窗的手势物理,单位是像素和秒,与界面None关以便Test。
  * 松手时按速度投射落点(像列表惯性Scroll减速到停),再找Recent的角;
- * 归位用临界阻尼弹簧(阻尼比 1", "响应 0.4 秒):不回弹,并能从Current速度接着走,随时可打断。
+ * 归位用临界阻尼弹簧(阻尼比 1、响应 0.4 秒):不回弹,并能从Current速度接着走,随时可打断。
  */
 object PipPhysics {
     enum class Corner { TopStart, TopEnd, BottomStart, BottomEnd }

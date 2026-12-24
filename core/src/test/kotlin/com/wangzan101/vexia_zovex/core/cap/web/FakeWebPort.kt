@@ -30,7 +30,7 @@ class FakeWebPort : WebPort {
     var downloadList = listOf(DownloadInfo("/workspace/downloads/a.pdf", 1234, "application/pdf", "done", null))
     var reads = 0
     var check: ScreenCheck? = null
-    /** Current标签正交给User:读页", "执行Script", "Open URL", "切Use标签都报 handed_over。 */
+    /** Current标签正交给User:读页、执行Script、Open URL、切Use标签都报 handed_over。 */
     var handedOver = false
     var downloadsAvailable = true
     /** null:Not supported切UseMobile/桌面版(用API type的Default实现)。 */
@@ -39,7 +39,7 @@ class FakeWebPort : WebPort {
     var devtools = false
     var captured: List<CapturedResponse> = emptyList()
     var waitOutcome = WaitOutcome(true, 120, url)
-    /** 页面弹出", "等回话的弹框;Reading the screen里带Up。 */
+    /** 页面弹出、等回话的弹框;Reading the screen里带Up。 */
     var dialog: PageDialog? = null
     override suspend fun answerDialog(accept: Boolean, text: String?): ActionResult {
         if (dialog == null) return ActionResult.Failed(NO_DIALOG)
@@ -83,14 +83,14 @@ class FakeWebPort : WebPort {
     }
     override suspend fun readPage(maxChars: Int, offset: Int, scrollLazy: Boolean): PageText {
         if (handedOver) throw WebTabHandedOver(tabId)
-        calls += "readPage $maxChars $offset" + if (scrollLazy) " " else " noscroll"; return page
+        calls += "readPage $maxChars $offset" + if (scrollLazy) "" else " noscroll"; return page
     }
     /** web_read_page 的质量信号;Background读URL时 [readUrlError] 不为空就当打不开。 */
     var quality: ReadQuality? = null
     var readUrlError: String? = null
     override suspend fun read(req: PageRead): PageText {
         if (req.url == null) return readPage(req.maxChars, req.offset, req.lazy).copy(quality = quality)
-        calls += "readUrl ${req.url}" + if (req.unfold) " unfold" else " "
+        calls += "readUrl ${req.url}" + if (req.unfold) " unfold" else ""
         return page.copy(url = req.url, quality = quality, netError = readUrlError)
     }
     /** Recent一次读Script收到的参数(站点命令的 args)。 */

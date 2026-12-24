@@ -22,7 +22,7 @@ private class NotesScreen(private val inner: FakeScreen = FakeScreen()) : Screen
         el("@e2", "button", "New", listOf(800, 900, 999, 999), clickable = true, rid = "n:id/new"),
         el("@e3", "text", "12:30", listOf(0, 60, 200, 100)),
         el("@e4", "text", "All笔记", listOf(0, 100, 999, 160)),
-        el("@e5", "list", " ", listOf(0, 160, 999, 900)),
+        el("@e5", "list", "", listOf(0, 160, 999, 900)),
         el("@e6", "button", "购物清单", listOf(0, 200, 999, 260), clickable = true),
         el("@e7", "button", "¥ 25.00", listOf(0, 300, 999, 360), clickable = true),
     )
@@ -37,10 +37,10 @@ class ToolDispatcherActionTargetTest {
     @Test fun tapByRefCapturesSelectorAndAnchors() = runTest {
         val s = NotesScreen(); val d = toolDispatcher(s).also { it.captureTargets = true }
         d.execute(call("phone_observe"))
-        d.execute(call("phone_tap", " ""{"ref":"@e2","snapshotId":"s1"}" ""))
+        d.execute(call("phone_tap", """{"ref":"@e2","snapshotId":"s1"}"""))
         val (target, before) = d.interfaces.lastActionTarget()!!
         assertEquals(Selector("button", "New", "n:id/new", listOf(800, 900, 999, 999), 0, uniqueAtRecord = true), target)
-        // Time样式的字", "目标自己", "列表里的条目都不当锚点
+        // Time样式的字、目标自己、列表里的条目都不当锚点
         assertEquals(Anchors("com.notes", listOf("备忘录", "All笔记")), before)
     }
 
@@ -48,7 +48,7 @@ class ToolDispatcherActionTargetTest {
         val s = NotesScreen(); val d = toolDispatcher(s).also { it.captureTargets = true }
         d.execute(call("phone_observe"))
         // 落在列表(Large)和「购物清单」(Small)里:取最Small的那个
-        d.execute(call("phone_tap", " ""{"x":500,"y":230}" ""))
+        d.execute(call("phone_tap", """{"x":500,"y":230}"""))
         val (target, before) = d.interfaces.lastActionTarget()!!
         assertEquals(Selector("button", "购物清单", null, listOf(0, 200, 999, 260), 0, uniqueAtRecord = true), target)
         // 有资源 ID 的排前面
@@ -58,7 +58,7 @@ class ToolDispatcherActionTargetTest {
     @Test fun nothingCapturedWhenOff() = runTest {
         val d = toolDispatcher(NotesScreen())
         d.execute(call("phone_observe"))
-        d.execute(call("phone_tap", " ""{"ref":"@e2","snapshotId":"s1"}" ""))
+        d.execute(call("phone_tap", """{"ref":"@e2","snapshotId":"s1"}"""))
         assertNull(d.interfaces.lastActionTarget())
     }
 
@@ -70,17 +70,17 @@ class ToolDispatcherActionTargetTest {
             el("@e3", "button", "Delete 3 条", listOf(0, 200, 999, 300), clickable = true, rid = "n:id/del"),
         )
         d.execute(call("phone_observe"))
-        d.execute(call("phone_type_text", " ""{"ref":"@e1","snapshotId":"s1","text":"x"}" ""))
-        assertEquals(Selector("edit", " ", "n:id/body", listOf(0, 0, 999, 100), 0, uniqueAtRecord = true), d.interfaces.lastActionTarget()!!.first)
-        d.execute(call("phone_type_text", " ""{"ref":"@e2","snapshotId":"s1","text":"x"}" ""))
+        d.execute(call("phone_type_text", """{"ref":"@e1","snapshotId":"s1","text":"x"}"""))
+        assertEquals(Selector("edit", "", "n:id/body", listOf(0, 0, 999, 100), 0, uniqueAtRecord = true), d.interfaces.lastActionTarget()!!.first)
+        d.execute(call("phone_type_text", """{"ref":"@e2","snapshotId":"s1","text":"x"}"""))
         assertEquals("Search笔记", d.interfaces.lastActionTarget()!!.first!!.name)
-        d.execute(call("phone_tap", " ""{"ref":"@e3","snapshotId":"s1"}" ""))
-        assertEquals(Selector("button", " ", "n:id/del", listOf(0, 200, 999, 300), 0, uniqueAtRecord = true), d.interfaces.lastActionTarget()!!.first)
+        d.execute(call("phone_tap", """{"ref":"@e3","snapshotId":"s1"}"""))
+        assertEquals(Selector("button", "", "n:id/del", listOf(0, 200, 999, 300), 0, uniqueAtRecord = true), d.interfaces.lastActionTarget()!!.first)
     }
 
     @Test fun nonWriteHasNoTarget() = runTest {
         val d = toolDispatcher(NotesScreen()).also { it.captureTargets = true }
-        d.execute(call("phone_tap", " ""{"ref":"@e2","snapshotId":"s1"}" ""))
+        d.execute(call("phone_tap", """{"ref":"@e2","snapshotId":"s1"}"""))
         d.execute(call("phone_observe"))
         assertNull(d.interfaces.lastActionTarget())
     }
@@ -97,7 +97,7 @@ class ToolDispatcherActionTargetTest {
     @Test fun afterAnchorsAreNewlyAppearedTexts() = runTest {
         val s = NotesScreen(); val d = toolDispatcher(s).also { it.captureTargets = true }
         d.execute(call("phone_observe"))
-        d.execute(call("phone_tap", " ""{"ref":"@e2","snapshotId":"s1"}" ""))
+        d.execute(call("phone_tap", """{"ref":"@e2","snapshotId":"s1"}"""))
         s.current = listOf(
             el("@e1", "text", "备忘录", listOf(0, 0, 999, 60)),
             el("@e8", "text", "New笔记", listOf(0, 60, 999, 120)),

@@ -8,9 +8,9 @@ import android.widget.LinearLayout;
 
 /**
  * Tapping按钮,交给另一个进程里的Server({@link SpillLaunchService})带 NEW_TASK Open {@link #EXTRA_TARGET} 那个 App 的启动页:
- * 和 App 经Background的进程(Server", "SDK", "跳转)Open另一个 App 一样,发起的进程在 Vexia Zovex 的屏UpNone页面,系统按Default放到主屏。
+ * 和 App 经Background的进程(Server、SDK、跳转)Open另一个 App 一样,发起的进程在 Vexia Zovex 的屏UpNone页面,系统按Default放到主屏。
  * 用来重现「开到User主屏Up」。(同一进程里从ApplyContextOpen时,安卓按这个进程最Up面页面所在的屏放,不会外溢。)
- * Test APK 的页面运行在TestPackage自己的进程里", "Don’t send Kotlin Standard库,所以用 Java 写。
+ * Test APK 的页面运行在TestPackage自己的进程里、Don’t send Kotlin Standard库,所以用 Java 写。
  */
 public class SpillTestActivity extends Activity {
     public static final String EXTRA_TARGET = "target";

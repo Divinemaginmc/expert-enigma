@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import com.wangzan101.vexia_zovex.core.tool.Verb
 
 /**
- * 动作的Run records:Tools结果", "确认关卡", "画面。Screenshot编号在这里统一发(循环自己存的画面也从这里取号)。
+ * 动作的Run records:Tools结果、确认关卡、画面。Screenshot编号在这里统一发(循环自己存的画面也从这里取号)。
  * RecordsError不影响任务。[saveScreen] 为 null 时子步画面不存(编号也不发)。
  */
 class ActionRecorder(
@@ -41,7 +41,7 @@ class ActionRecorder(
         event(RunEvent.Confirmation(clock(), hit.action.name, RunEvent.clip(Redactor.text(hit.matched)), null, null, decision))
 
     /**
-     * Recent一次Change了Status的动作(界面UpChange东西", "对外", "不可逆,orSandbox里的写Actions;报了Error", "也没Speak界面变了的不算)执行之前证据账本的Location;
+     * Recent一次Change了Status的动作(界面UpChange东西、对外、不可逆,orSandbox里的写Actions;报了Error、也没Speak界面变了的不算)执行之前证据账本的Location;
      * 之后None重New读过,Answer交出前要另请Check(见 AnswerReview)。None yet这样的动作为 null。
      */
     var lastChangeMark: Int? = null
@@ -49,7 +49,7 @@ class ActionRecorder(
 
     fun noteChange(ledgerMark: Int) { lastChangeMark = ledgerMark }
 
-    /** 本任务里放行了几个对外or不可逆的动作(Send", "Submit", "Place order", "Delete……);Answer交出前据此决定要不要请CheckModel。 */
+    /** 本任务里放行了几个对外or不可逆的动作(Send、Submit、Place order、Delete……);Answer交出前据此决定要不要请CheckModel。 */
     var outwardActs = 0
         private set
 

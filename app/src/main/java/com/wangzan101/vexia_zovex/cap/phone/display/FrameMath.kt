@@ -42,7 +42,7 @@ object FrameMath {
         return a.indices.count { abs(a[it] - b[it]) > CELL_DELTA } >= MIN_CELLS
     }
 
-    /** 至少 [PAGE_SHARE] 的格子变了:Use了一整页(or整屏在动),不是头像动图", "光标", "进度圈这类局部变化。 */
+    /** 至少 [PAGE_SHARE] 的格子变了:Use了一整页(or整屏在动),不是头像动图、光标、进度圈这类局部变化。 */
     fun pageChanged(a: IntArray?, b: IntArray?): Boolean {
         if (a == null || b == null || a.size != b.size) return false
         return a.indices.count { abs(a[it] - b[it]) > CELL_DELTA } >= a.size * PAGE_SHARE
@@ -60,7 +60,7 @@ object FrameMath {
         return dark * 1000 >= total * 995
     }
 
-    /** 以 (x, y) 为Medium心", "边长为画面短边 1/20 的一Small块里取 5×5 个点的亮度。 */
+    /** 以 (x, y) 为Medium心、边长为画面短边 1/20 的一Small块里取 5×5 个点的亮度。 */
     fun spot(width: Int, height: Int, pixel: (Int, Int) -> Int, x: Int, y: Int): IntArray {
         val half = maxOf(2, minOf(width, height) / 20 / 2)
         val out = IntArray(SPOT_SAMPLES * SPOT_SAMPLES)
@@ -78,7 +78,7 @@ object FrameMath {
         return a.indices.count { abs(a[it] - b[it]) > CELL_DELTA } >= SPOT_MIN_POINTS
     }
 
-    /** 动作后两次取样都和动作前不同", "两次之间又一样:变化留Down来了,不是光标在闪。 */
+    /** 动作后两次取样都和动作前不同、两次之间又一样:变化留Down来了,不是光标在闪。 */
     fun spotSettled(before: IntArray?, first: IntArray?, second: IntArray?): Boolean =
         spotDiffers(before, first) && spotDiffers(before, second) && !spotDiffers(first, second)
 

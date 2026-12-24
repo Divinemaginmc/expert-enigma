@@ -10,7 +10,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 /**
- * PhoneUp的 su:找它", "问它", "经它跑进程。只按Capabilities判断(找得到 su Files", "跑出来的 uid),不认是哪种 root。
+ * PhoneUp的 su:找它、问它、经它跑进程。只按Capabilities判断(找得到 su Files、跑出来的 uid),不认是哪种 root。
  * 所有方法都会阻塞(su 可能正弹着Grant框等User),只在 IO 线程Up调。
  */
 object RootShell {
@@ -28,7 +28,7 @@ object RootShell {
         val out = collect(p.inputStream)
         val exited = p.waitFor(timeoutMs, TimeUnit.MILLISECONDS)
         if (!exited) p.destroyForcibly()
-        val text = runCatching { out.get(1, TimeUnit.SECONDS) }.getOrDefault(" ")
+        val text = runCatching { out.get(1, TimeUnit.SECONDS) }.getOrDefault("")
         return SuProbe.answer(text, timedOut = !exited, expectUid = uid)
     }
 
@@ -36,7 +36,7 @@ object RootShell {
     fun start(args: List<String>): Process = ProcessBuilder(args).redirectErrorStream(true).start()
 
     /**
-     * 读进程Output,直到读到一行 uid(Back它)", "流Until(null:su 没跑命令就退出了)or到 [timeoutMs](抛 java.util.concurrent.TimeoutException)。
+     * 读进程Output,直到读到一行 uid(Back它)、流Until(null:su 没跑命令就退出了)or到 [timeoutMs](抛 java.util.concurrent.TimeoutException)。
      * 超时由Calls方Until进程。
      */
     fun readUid(p: Process, timeoutMs: Long): Int? {

@@ -25,7 +25,7 @@ fun deskModel(
     session: ModelSession = ModelSession.fresh(),
     mainOverride: ModelChoice? = null,
     mainEffort: String? = null,
-    /** 把每个RolesLast的思考档位过一遍(AI calls用 [phoneEffortCap]);自定Model", "Main model", "Light model都Worked。 */
+    /** 把每个RolesLast的思考档位过一遍(AI calls用 [phoneEffortCap]);自定Model、Main model、Light model都Worked。 */
     effortCap: ((String?) -> String?)? = null,
 ): ChatModel? {
     val selections = VoiceModelEnvironment.get(context).catalog.state.value.selections
@@ -34,7 +34,7 @@ fun deskModel(
 }
 
 /**
- * AI calls的思考档位:Other party在线Up等着,一句ReplyThinkOK几秒就冷场了。比 low 慢的档位(含没设档位", "走ProvidersDefault的)
+ * AI calls的思考档位:Other party在线Up等着,一句ReplyThinkOK几秒就冷场了。比 low 慢的档位(含没设档位、走ProvidersDefault的)
  * 都按 low 请求,已经是 none / minimal / low 的不动;Model不认 low 时照旧Don’t send档位。
  */
 val phoneEffortCap: (String?) -> String? = { effort -> if (effort in FAST_EFFORTS) effort else "low" }

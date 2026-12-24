@@ -114,7 +114,7 @@ fun VexiaZovexSwitch(
         animationSpec = if (reduce) snap() else spring(dampingRatio = 0.8f, stiffness = 600f),
         label = "switch-stretch",
     )
-    // 简约列表里Open是黑色(深色Down反过来:浅色底", "深色圆钮),NoneAccent color
+    // 简约列表里Open是黑色(深色Down反过来:浅色底、深色圆钮),NoneAccent color
     val plain = LocalPlainList.current
     val on = if (plain) c.ink else c.accent
     // 关着时底色比一般的浅灰块深一倍:白圆钮在白卡片Up也看得出是个关着的开关
@@ -167,7 +167,7 @@ fun VexiaZovexSwitch(
 
 enum class PillTone { Ok, Warn, Neutral, Accent }
 
-/** Status胶囊:Ready", "需要You", "Paused;Accent color的标明「In use」(例如Model在给哪个Roles干活)。 */
+/** Status胶囊:Ready、需要You、Paused;Accent color的标明「In use」(例如Model在给哪个Roles干活)。 */
 @Composable
 fun StatusPill(text: String, tone: PillTone = PillTone.Neutral, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
@@ -192,7 +192,7 @@ private val PillText = VexiaZovexType.Hint.copy(fontWeight = FontWeight.SemiBold
 
 // ---------- 按钮 ----------
 
-/** 主按钮(强调蓝实底)", "浅色次按钮(白底蓝字)", "浅填充按钮", "Text按钮。 */
+/** 主按钮(强调蓝实底)、浅色次按钮(白底蓝字)、浅填充按钮、Text按钮。 */
 enum class ButtonKind { Primary, Secondary, Tonal, Text }
 
 /** Large:页面底部 52;Medium:卡片里并排 42;Small:行内 32 的胶囊。 */
@@ -202,7 +202,7 @@ enum class ButtonSize(val height: Dp, val shape: RoundedCornerShape, val text: T
     Small(32.dp, VexiaZovexShapes.Card, VexiaZovexType.Caption.copy(fontWeight = FontWeight.SemiBold), 14.dp),
 }
 
-/** 按钮。宽度由 [modifier] 定(铺满", "按权重分orPackage住Text)。 */
+/** 按钮。宽度由 [modifier] 定(铺满、按权重分orPackage住Text)。 */
 @Composable
 fun VexiaZovexButton(
     text: String,
@@ -218,7 +218,7 @@ fun VexiaZovexButton(
     val shape = size.shape
     val interactionSource = remember { MutableInteractionSource() }
     val (targetBg, targetFg) = when (kind) {
-        // 按钮一律黑白:主按钮黑底白字(深色模式反过来),Accent color只留给Conversations里的Send", "选Medium和进度
+        // 按钮一律黑白:主按钮黑底白字(深色模式反过来),Accent color只留给Conversations里的Send、选Medium和进度
         ButtonKind.Primary -> c.ink to c.surface
         ButtonKind.Secondary -> c.surface to c.ink
         ButtonKind.Tonal -> c.fill to c.ink
@@ -298,9 +298,9 @@ fun DirectionalIcon(icon: ImageVector, contentDescription: String?, modifier: Mo
 
 /**
  * 圆形图标按钮,40dp,顶栏和列表行末尾的Actions都用它。[glass] 为真时是浮在ContentUp的白色玻璃圆。
- * [badge] 为真时RightUp角一个Accent colorSmall圆点(有别的事在进行);[enabled] 为假时变淡", "不可点。
- * 行内SmallActions(Edit", "Delete", "Move up)把 [iconSize] 设成 [VexiaZovexSize.TileIcon] or [VexiaZovexSize.SmallIcon];
- * [tint] Default正文色,危险Actions传 `c.bad`", "次要Actions传 `c.ink3`。
+ * [badge] 为真时RightUp角一个Accent colorSmall圆点(有别的事在进行);[enabled] 为假时变淡、不可点。
+ * 行内SmallActions(Edit、Delete、Move up)把 [iconSize] 设成 [VexiaZovexSize.TileIcon] or [VexiaZovexSize.SmallIcon];
+ * [tint] Default正文色,危险Actions传 `c.bad`、次要Actions传 `c.ink3`。
  */
 @Composable
 fun BarIconButton(
@@ -341,7 +341,7 @@ fun TopBar(
     title: String,
     left: ImageVector? = null,
     onLeft: () -> Unit = {},
-    leftLabel: String = " ",
+    leftLabel: String = "",
     /** Left边按钮Up的Small圆点,见 [BarIconButton]。 */
     leftBadge: Boolean = false,
     right: (@Composable RowScope.() -> Unit)? = null,
@@ -376,7 +376,7 @@ fun TopBar(
 
 // ---------- Choose胶囊 ----------
 
-/** 可选的胶囊(Providers", "API type类型):34 High,白卡底;选Medium时深色实底", "反色字。[small] 是行内的Small号。 */
+/** 可选的胶囊(Providers、API type类型):34 High,白卡底;选Medium时深色实底、反色字。[small] 是行内的Small号。 */
 @Composable
 fun SelectChip(
     text: String,
@@ -435,7 +435,7 @@ private val SmallChipText = VexiaZovexType.Hint.copy(fontWeight = FontWeight.Med
 
 enum class TagTone { Neutral, Accent }
 
-/** CapabilitiesSmall标签(Tool calling", "View image", "64K):11 / 600,圆角 7。 */
+/** CapabilitiesSmall标签(Tool calling、View image、64K):11 / 600,圆角 7。 */
 @Composable
 fun CapabilityTag(text: String, tone: TagTone = TagTone.Neutral) {
     val c = VexiaZovexTheme.colors

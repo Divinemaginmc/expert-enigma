@@ -19,7 +19,7 @@ import java.util.UUID
 
 /**
  * 一个 GitHub Download镜像。[prefix] 形如 `https://ghfast.top/`,完整Address是 prefix + 官方AttachmentsAddress。
- * User可Rename chat", "ChangeAddress", "调顺序", "增删;GitHub official始终排在Last兜底,不在这个列表里。
+ * User可Rename chat、ChangeAddress、调顺序、增删;GitHub official始终排在Last兜底,不在这个列表里。
  */
 @Serializable
 data class UpdateMirror(val id: String, val name: String, val prefix: String)
@@ -38,7 +38,7 @@ enum class UpdateMirrorError { InvalidName, InvalidPrefix, Duplicate, TooMany, S
 /**
  * User可管理的Update镜像列表。镜像DownloadDefaultOpen。Files还不存在时写入 [UpdateMirrors.PRESETS] 一次;
  * 旧Versions存Down的Files(None [DEFAULT_ON_KEY])读到时把开关Open一次并Remember,之后User再关就一直关着。
- * 之后User的增删Change", "排序就是这份列表本身,升级 App 不会把UserChange过的顺序盖掉。
+ * 之后User的增删Change、排序就是这份列表本身,升级 App 不会把UserChange过的顺序盖掉。
  * 读不出来时不覆盖原Files,要等User明确Use default。
  */
 class UpdateMirrorStore(
@@ -228,14 +228,14 @@ class UpdateMirrorStore(
     }
 }
 
-/** 镜像Address的规则", "预设,以及一次Update要尝试的完整Address列表。 */
+/** 镜像Address的规则、预设,以及一次Update要尝试的完整Address列表。 */
 object UpdateMirrors {
     /** 再多会让一次检查同时打出去太多请求。 */
     const val MAX = 8
     const val NAME_MAX = 40
 
     /**
-     * 预设:2026-11-15 实测能Download Vexia Zovex 发布Attachments的Server。Address只保留协议", "主机和路径,末尾补斜杠;
+     * 预设:2026-11-15 实测能Download Vexia Zovex 发布Attachments的Server。Address只保留协议、主机和路径,末尾补斜杠;
      * 完整DownloadAddress是 `prefix + https://github.com/...`。前两个还能用于Check for updates(一个走 API,一个走发布页)。
      */
     val PRESETS = listOf(
@@ -246,7 +246,7 @@ object UpdateMirrors {
 
     /**
      * 把UserInput的镜像Address规范成 `https://主机[:Port][/路径]/`:
-     * 只接受 HTTPS,Don’t sendAccountPassword", "查询串和片段;不合法时Back空。
+     * 只接受 HTTPS,Don’t sendAccountPassword、查询串和片段;不合法时Back空。
      */
     fun normalizePrefix(raw: String): String? {
         val url = raw.trim().toHttpUrlOrNull() ?: return null

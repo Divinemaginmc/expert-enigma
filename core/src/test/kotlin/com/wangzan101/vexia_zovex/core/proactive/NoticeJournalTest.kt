@@ -13,7 +13,7 @@ class NoticeJournalTest {
     private fun plain(key: String, text: String, at: Long = now, title: String = "T", pkg: String = "com.chat") =
         NoticeRecord(key, pkg, at, title, text)
 
-    // 收件箱里的Notifications被点开", "划掉之后就没了;日志里的还在,而且同一条Notifications先后的每一段Text都在
+    // 收件箱里的Notifications被点开、划掉之后就没了;日志里的还在,而且同一条Notifications先后的每一段Text都在
     @Test fun keepsEveryDistinctTextOfANotificationInOrder() {
         val j = journal()
         assertEquals(1, j.add(plain("k", "[1条]A: 在吗", at = now + 1)))
@@ -24,7 +24,7 @@ class NoticeJournalTest {
         assertEquals(listOf("[1条]A: 在吗", "[2条]A: Tomorrow来吗", "Delivery到了"), j.between(0, Long.MAX_VALUE).map { it.text })
         assertEquals(listOf("com.chat", "com.chat", "com.mail"), j.between(0, Long.MAX_VALUE).map { it.packageName })
         // 都是空的不记
-        assertEquals(0, j.add(plain("e", " ", title = " ")))
+        assertEquals(0, j.add(plain("e", "", title = "")))
     }
 
     // 带会话样式的Notifications每次Resend都带着前面的Messages:每条Messages只记一次,带着是谁Speak的和它自己的Time
@@ -41,7 +41,7 @@ class NoticeJournalTest {
         val said = now
         assertEquals(listOf("a", "Aa", said).hashCode(), listOf("a", "BB", said).hashCode())
         val styled = journal()
-        fun chat(at: Long, vararg texts: String) = NoticeRecord("c", "com.chat", at, "T", " ", conversation = true,
+        fun chat(at: Long, vararg texts: String) = NoticeRecord("c", "com.chat", at, "T", "", conversation = true,
             messages = texts.map { NoticeMessage("a", it, said) })
         assertEquals(1, styled.add(chat(now + 1, "Aa")))
         assertEquals(1, styled.add(chat(now + 2, "Aa", "BB")))
@@ -108,7 +108,7 @@ class NoticeJournalTest {
         assertEquals(1, j.add(plain("b", "y", pkg = "com.mail")))
     }
 
-    // 存Down来再读回(重启):Content", "从什么时候From记都接着Up次的
+    // 存Down来再读回(重启):Content、从什么时候From记都接着Up次的
     @Test fun dataRoundTripKeepsEntriesAndSince() {
         val j = journal()
         val since = j.sinceMs
@@ -124,7 +124,7 @@ class NoticeJournalTest {
         assertEquals(NoticeDedup.idOf("a"), back.data().entries.first().keyId)
     }
 
-    // 重启之后同一条Notifications原样Resend", "or带着前面几条MessagesResend:只记New的那一段
+    // 重启之后同一条Notifications原样Resend、or带着前面几条MessagesResend:只记New的那一段
     @Test fun repostsAfterRestartAreNotRecordedAgain() {
         val j = journal()
         val m1 = NoticeMessage("Alice", "hi", now + 1); val m2 = NoticeMessage("Bob", "hello", now + 2)
@@ -162,7 +162,7 @@ class NoticeJournalTest {
         assertFalse(j.removeBefore(now + 50))
     }
 
-    // 分段归纳要用的:哪个 App 到期", "它nothing learned yet的是哪些;做过的(成没成都算)不再出现,存Down来之后也一样
+    // 分段归纳要用的:哪个 App 到期、它nothing learned yet的是哪些;做过的(成没成都算)不再出现,存Down来之后也一样
     @Test fun pendingDueAndNoted() {
         val j = journal()
         (1..3).forEach { j.add(plain("a$it", "a$it", at = now + it, pkg = "com.a")) }
@@ -196,7 +196,7 @@ class NoticeJournalTest {
         assertEquals(0, j.size)
     }
 
-    // 条数满了挤掉过旧的:「从什么时候起是全的」跟着往后挪(不然Notifications最多的那天反而被当成全的),存Down来", "读回来还在;Clear后重New算
+    // 条数满了挤掉过旧的:「从什么时候起是全的」跟着往后挪(不然Notifications最多的那天反而被当成全的),存Down来、读回来还在;Clear后重New算
     @Test fun completeSinceMovesWhenTheCapEvicts() {
         val j = journal(capacity = 3)
         val started = j.sinceMs
@@ -218,7 +218,7 @@ class NoticeJournalTest {
         assertEquals(now, back.completeSinceMs)
     }
 
-    // 一句分段归纳是照着哪些Notifications写的:按 App", "会话名", "起止Time(都含)找;会话名按存句子时同样的办法算(去掉未读条数)
+    // 一句分段归纳是照着哪些Notifications写的:按 App、会话名、起止Time(都含)找;会话名按存句子时同样的办法算(去掉未读条数)
     @Test fun aroundFindsOneChatsEntriesInsideTheWindow() {
         val j = NoticeJournal(clock = { 10_000L })
         fun rec(key: String, pkg: String, at: Long, title: String, text: String) = NoticeRecord(key, pkg, at, title, text)

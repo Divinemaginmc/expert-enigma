@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.about
 import android.content.Context
 
 /**
- * 「求 Star」弹窗在本机的Records:有None点过 Star", "Up次在哪个VersionsNotes过。
+ * 「求 Star」弹窗在本机的Records:有None点过 Star、Up次在哪个VersionsNotes过。
  * 只在升级时弹;第一次全New安装不弹。点过 Star 以后再也不弹。
  */
 class StarPromptState(context: Context) {

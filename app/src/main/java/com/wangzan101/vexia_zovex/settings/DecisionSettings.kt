@@ -31,7 +31,7 @@ class DecisionSettings(
     private val dir: File,
     private val cipher: KeyCipher,
     private val usage: UsageSink = UsageSink { _, _ -> },
-    /** 借用 Gemini Providers密钥池时:现取一把", "被拒记账UseDown一把;没接池的(自己填的 Key)为 null。 */
+    /** 借用 Gemini Providers密钥池时:现取一把、被拒记账UseDown一把;没接池的(自己填的 Key)为 null。 */
     private val geminiKeyRotation: () -> ProviderKeyRotation? = { null },
     private val geminiKeyProvider: () -> String? = { null },
 ) {
@@ -41,14 +41,14 @@ class DecisionSettings(
 
     @Synchronized fun apiKey(): String = runCatching {
         read()?.takeIf { it.first == state.value }?.second.orEmpty()
-    }.getOrDefault(" ")
+    }.getOrDefault("")
 
-    fun storedGeminiApiKey(): String = runCatching { geminiKeyProvider()?.trim().orEmpty() }.getOrDefault(" ")
+    fun storedGeminiApiKey(): String = runCatching { geminiKeyProvider()?.trim().orEmpty() }.getOrDefault("")
 
     private fun effectiveApiKey(config: DecisionConfig, explicitKey: String): String {
         val trimmed = explicitKey.trim()
         if (trimmed.isNotEmpty()) return trimmed
-        return if (config.protocol == DecisionProtocol.Google) storedGeminiApiKey() else " "
+        return if (config.protocol == DecisionProtocol.Google) storedGeminiApiKey() else ""
     }
 
     fun canSave(config: DecisionConfig, apiKey: String): Boolean = valid(config, effectiveApiKey(config, apiKey))
@@ -105,7 +105,7 @@ class DecisionSettings(
         val endpoint = normalized.endpoint.trim()
         val model = normalized.model.trim()
         // 自己填的 Key 也可能是逗号/分号连起来的几把:只发其Medium一把,按池轮Use,两种协议一样;
-        // 这个池和Providers的池同一套记账(被拒标出来", "用OKRestore", "可在Settings页Enable again)。Google 没自己填就借 Gemini Providers的密钥池
+        // 这个池和Providers的池同一套记账(被拒标出来、用OKRestore、可在Settings页Enable again)。Google 没自己填就借 Gemini Providers的密钥池
         val explicitKeys = KeyPoolManager.shared.parseKeys(apiKey)
         val key = explicitKeys.firstOrNull() ?: resolvedKey
         val pool = when {
@@ -130,7 +130,7 @@ class DecisionSettings(
     }
 
     /**
-     * 自己填的 Key 单独成一个池,和Providers的池同一套记账:现取一把,被拒(429 冷却", "401/403 耗尽)UseDown一把,用OK了RestoreReady;
+     * 自己填的 Key 单独成一个池,和Providers的池同一套记账:现取一把,被拒(429 冷却、401/403 耗尽)UseDown一把,用OK了RestoreReady;
      * 池里NoneReady的就落回第一把如实报错。
      */
     private fun explicitKeyRotation(keys: List<String>): ProviderKeyRotation {
@@ -145,7 +145,7 @@ class DecisionSettings(
     fun explicitKeys(): List<String> = KeyPoolManager.shared.parseKeys(apiKey())
 
     /**
-     * 自己填的 Key 里被Up游Refuse过(401/403)", "这次运行里不再参与轮Use的那几把,和ProvidersDetails同一个Source([KeyPoolManager.rejected]);
+     * 自己填的 Key 里被Up游Refuse过(401/403)、这次运行里不再参与轮Use的那几把,和ProvidersDetails同一个Source([KeyPoolManager.rejected]);
      * 借用 Gemini Providers密钥时被拒的标在那家ProvidersDetails里。
      */
     val rejectedKeys: Flow<Set<String>> = KeyPoolManager.shared.rejected.map { it[EXPLICIT_KEY_POOL].orEmpty() }

@@ -13,7 +13,7 @@ import java.util.Locale
 
 data class Time12Hour(val hour12: Int, val minute: Int, val isPm: Boolean)
 
-/** 距离Down一次还有多久,拆成天", "Small时", "分钟(分钟向Up取整;满一天后不再写分钟),由界面按Language拼成Text。 */
+/** 距离Down一次还有多久,拆成天、Small时、分钟(分钟向Up取整;满一天后不再写分钟),由界面按Language拼成Text。 */
 data class DurationParts(val days: Long, val hours: Long, val minutes: Long)
 
 /**
@@ -78,7 +78,7 @@ internal object PlanTimeFormat {
     }
 
     /**
-     * Choose器里可选的Time zone:地理区域Down的 IANA 编号和 UTC,不列 Etc/", "SystemV/", "US/ 这类别名;按此刻偏移", "再按城市排。
+     * Choose器里可选的Time zone:地理区域Down的 IANA 编号和 UTC,不列 Etc/、SystemV/、US/ 这类别名;按此刻偏移、再按城市排。
      * 城市名由 [cityName] 给(安卓Up用 ICU 的本地化城市名);整份在Background线程建一次,Search只在这份里筛。
      */
     fun zoneIndex(
@@ -102,8 +102,8 @@ internal object PlanTimeFormat {
         .toList()
 
     /**
-     * 按编号", "城市", "Time zone名筛;Input的是偏移(「+8」「GMT+8」「UTC+5:30」「+08:00」)时按偏移精确筛,
-     * 「+1」不会把 +10", "+11 也带出来。Current选Medium的排第一。
+     * 按编号、城市、Time zone名筛;Input的是偏移(「+8」「GMT+8」「UTC+5:30」「+08:00」)时按偏移精确筛,
+     * 「+1」不会把 +10、+11 也带出来。Current选Medium的排第一。
      */
     fun searchZones(index: List<ZoneEntry>, query: String, preferredZoneId: String): List<ZoneEntry> {
         val q = query.trim().lowercase(Locale.ROOT)
@@ -121,7 +121,7 @@ internal object PlanTimeFormat {
         "Africa/", "America/", "Antarctica/", "Arctic/", "Asia/", "Atlantic/", "Australia/", "Europe/", "Indian/", "Pacific/",
     )
 
-    private val OFFSET_QUERY = Regex(" ""^(?:gmt|utc)?\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?$" "")
+    private val OFFSET_QUERY = Regex("""^(?:gmt|utc)?\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?$""")
 
     /** 「+8」「gmt-5」「utc+5:30」「+0545」→ 偏移秒数;不像偏移的Back null。 */
     internal fun parseOffsetQuery(query: String): Int? {

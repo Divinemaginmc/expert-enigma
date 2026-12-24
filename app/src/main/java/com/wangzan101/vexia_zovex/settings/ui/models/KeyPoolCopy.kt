@@ -12,7 +12,7 @@ object KeyPoolCopy {
     /** 「N keys」;带数量的OtherSpeak法都Quoted它,各Language按自己的复数规则变化。 */
     fun keys(count: Int): String = trPlural(R.plurals.model_keys_count, count)
 
-    /** ProvidersDetails里密钥区的Title:没配 Key", "一把", "多把各一种。 */
+    /** ProvidersDetails里密钥区的Title:没配 Key、一把、多把各一种。 */
     fun sectionTitle(count: Int): String = when (count) {
         0 -> tr(R.string.model_keys_title)
         1 -> tr(R.string.model_keys_pool_one)
@@ -44,7 +44,7 @@ object KeyPoolCopy {
         if (count > 1) tr(R.string.model_provider_line_pool, line, keys(count)) else line
 
     /**
-     * Providers入口的副Title:没连Providers", "池里有多把 Key", "只有Providers数三种。
+     * Providers入口的副Title:没连Providers、池里有多把 Key、只有Providers数三种。
      * Providers数量按CurrentLanguage的复数规则Speak,只有一家但池里有多把时不再写成「1 providers」。
      */
     fun providersSubtitle(providers: Int, keysInPool: Int): String {

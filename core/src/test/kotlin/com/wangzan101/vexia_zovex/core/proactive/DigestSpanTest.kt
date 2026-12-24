@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 周归纳(第 3 级)", "月归纳(第 4 级)在 [DigestPool] 里的那部分:该做哪一份", "Input", "Remember", "Delete往Up传", "留多久。 */
+/** 周归纳(第 3 级)、月归纳(第 4 级)在 [DigestPool] 里的那部分:该做哪一份、Input、Remember、Delete往Up传、留多久。 */
 class DigestSpanTest {
     private val utc = ZoneOffset.UTC
     private val dayMs = LearnTuning.DAY_MS
@@ -61,7 +61,7 @@ class DigestSpanTest {
         assertEquals(nov, DigestPool.monthOfWeek(day(2024, 10, 28)))
     }
 
-    // 该做哪一周:已经过完", "有完整的当日归纳", "None yet完整周归纳的最早一周;里面还欠着当日归纳的日子先等它
+    // 该做哪一周:已经过完、有完整的当日归纳、None yet完整周归纳的最早一周;里面还欠着当日归纳的日子先等它
     @Test fun dueWeekIsTheEarliestFinishedWeekWhoseDaysAreDone() {
         val p = pool()
         dayWith(p, mon, "周一的事")
@@ -131,7 +131,7 @@ class DigestSpanTest {
         val perDay = input.groupBy { it.from }.mapValues { it.value.size }
         assertEquals((0 until 7).map { mon + it }.toSet(), perDay.keys)
         assertTrue(perDay.toString(), perDay.values.max() - perDay.values.min() <= 1)
-        // Daily留Down的是排在前面的,按天", "按原来的次序排
+        // Daily留Down的是排在前面的,按天、按原来的次序排
         assertEquals(input.map { it.from }, input.map { it.from }.sorted())
         assertTrue(input.filter { it.from == mon }.mapIndexed { i, l -> l.line.text.startsWith("0-$i") }.all { it })
         // 不长的时候全放
@@ -140,7 +140,7 @@ class DigestSpanTest {
         assertEquals(3, q.spanInput(SpanKind.Week, mon, withPartial = false).size)
     }
 
-    // 周归纳的每句往Down记到底:哪几天", "哪些分段归纳", "哪些 App。指不Up依据的", "依据已经不在了的整句不要
+    // 周归纳的每句往Down记到底:哪几天、哪些分段归纳、哪些 App。指不Up依据的、依据已经不在了的整句不要
     @Test fun weekLinesKeepTheirGroundsAllTheWayDown() {
         val p = pool()
         val a = dayWith(p, mon, "周一Chat的事")
@@ -161,7 +161,7 @@ class DigestSpanTest {
         assertEquals(listOf("只有周一"), p.span(SpanKind.Week, mon)!!.lines.map { it.text })
     }
 
-    /** 两周", "各有周归纳,再合成十月的月归纳(每句周归纳一句)。 */
+    /** 两周、各有周归纳,再合成十月的月归纳(每句周归纳一句)。 */
     private fun twoWeeksAndAMonth(p: DigestPool): Pair<List<DigestNote>, List<DigestNote>> {
         val first = dayWith(p, mon, "第一周Chat的事") + dayWith(p, mon + 1, "第一周邮件的事", pkg = "com.mail")
         val second = dayWith(p, nextMon, "第二周Chat的事")
@@ -173,7 +173,7 @@ class DigestSpanTest {
         return first to second
     }
 
-    // 月归纳:Input是Until在这个月的各周的周归纳;每句记着哪几周", "哪几天", "哪些分段归纳", "哪些 App
+    // 月归纳:Input是Until在这个月的各周的周归纳;每句记着哪几周、哪几天、哪些分段归纳、哪些 App
     @Test fun monthLinesAreBuiltFromTheWeeksThatEndInTheMonth() {
         val p = pool()
         val (first, second) = twoWeeksAndAMonth(p)
@@ -188,7 +188,7 @@ class DigestSpanTest {
         assertEquals(p.data(), pool(p.data()).data())
     }
 
-    // 该做哪个月:已经过完", "有完整的周归纳", "None yet完整月归纳的最早一个月;它里面还欠着周归纳的周先等
+    // 该做哪个月:已经过完、有完整的周归纳、None yet完整月归纳的最早一个月;它里面还欠着周归纳的周先等
     @Test fun dueMonthWaitsForItsWeeks() {
         val p = pool()
         dayWith(p, mon, "第一周的事")
@@ -202,7 +202,7 @@ class DigestSpanTest {
         assertNull(p.dueMonth(nov, noWait) { it == oct })
         week(p, nextMon, at = (nextMon + 7) * dayMs)
         assertEquals(oct, p.dueMonth(nov, waitIfOwed, noSkip))
-        // 这个月里有一周只有句子", "连当日归纳都还没做:也等(做完之后那一周就要做周归纳了)
+        // 这个月里有一周只有句子、连当日归纳都还没做:也等(做完之后那一周就要做周归纳了)
         notes(p, nextMon + 7, "第三周的事")
         assertNull(p.dueMonth(nov, waitIfOwed, noSkip))
         assertEquals(oct, p.dueMonth(nov, noWait, noSkip))
@@ -227,7 +227,7 @@ class DigestSpanTest {
         assertNull(p.dueMonth(nov + 31, waitIfOwed, noSkip))
     }
 
-    // 删掉一天的当日归纳:周", "月归纳里依据过这一天的句子去掉;删掉一周的周归纳:月归纳里依据过它的去掉
+    // 删掉一天的当日归纳:周、月归纳里依据过这一天的句子去掉;删掉一周的周归纳:月归纳里依据过它的去掉
     @Test fun deletingADayOrAWeekRemovesTheLinesAbove() {
         val p = pool()
         twoWeeksAndAMonth(p)
@@ -293,9 +293,9 @@ class DigestSpanTest {
         assertTrue(p.todayStale(mon))
     }
 
-    // 旧Versions存Down来的(None周", "月,句子UpNone days", "weeks):照样读得出来
+    // 旧Versions存Down来的(None周、月,句子UpNone days、weeks):照样读得出来
     @Test fun olderFilesStillDecode() {
-        val old = " ""{"version":1,"notes":[],"days":[{"day":$mon,"madeAtMs":5,"lines":[{"text":"旧的一句","notes":["d1"],"apps":["com.chat"]}],"noteCount":1}]}" ""
+        val old = """{"version":1,"notes":[],"days":[{"day":$mon,"madeAtMs":5,"lines":[{"text":"旧的一句","notes":["d1"],"apps":["com.chat"]}],"noteCount":1}]}"""
         val data = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString(DigestData.serializer(), old)
         val p = pool(data)
         assertEquals(DigestLine("旧的一句", listOf("d1"), listOf("com.chat")), p.day(mon)!!.lines.single())
@@ -335,7 +335,7 @@ class DigestSpanTest {
 
     // ---- 删了就不再Automatic做 ----
 
-    // 删掉一天的当日归纳:读的人看不到它;它还有句子", "之后又补收到New句子,都不再Automatic做;存Down来读回来还是这样
+    // 删掉一天的当日归纳:读的人看不到它;它还有句子、之后又补收到New句子,都不再Automatic做;存Down来读回来还是这样
     @Test fun aDeletedDayIsNotMadeAgain() {
         val p = pool()
         dayWith(p, mon, "周一的事")
@@ -346,7 +346,7 @@ class DigestSpanTest {
         assertTrue(p.dayRemoved(mon))
         assertEquals(1, p.notes(mon).size)
         assertNull(p.dueDay(mon + 1) { true })
-        // 之后又补收到这一天的Notifications", "写成了句子
+        // 之后又补收到这一天的Notifications、写成了句子
         notes(p, mon, "后来补收到的", madeAt = (mon + 1) * dayMs + 5)
         assertNull(p.dueDay(mon + 1) { true })
         val back = pool(p.data())
@@ -361,7 +361,7 @@ class DigestSpanTest {
         assertEquals(mon, p.dueDay(mon + 1) { true })
     }
 
-    // 删掉的那一天对周归纳来Speak就是不在:不当Input,不因为它重做,只剩它的那一周也不会被记成「做过了", "没东西」
+    // 删掉的那一天对周归纳来Speak就是不在:不当Input,不因为它重做,只剩它的那一周也不会被记成「做过了、没东西」
     @Test fun aDeletedDayIsInvisibleToItsWeek() {
         val p = pool()
         dayWith(p, mon, "周一的事")
@@ -413,7 +413,7 @@ class DigestSpanTest {
         assertEquals(listOf("周:重做的周一"), p.span(SpanKind.Week, mon)!!.lines.map { it.text })
     }
 
-    // 删掉的那一周对月归纳来Speak就是不在:月归纳不等它", "不拿它当Input", "不因为它重做;删掉的月归纳也不再Automatic做
+    // 删掉的那一周对月归纳来Speak就是不在:月归纳不等它、不拿它当Input、不因为它重做;删掉的月归纳也不再Automatic做
     @Test fun aDeletedWeekIsInvisibleToItsMonthAndADeletedMonthStaysDeleted() {
         val p = pool()
         twoWeeksAndAMonth(p)
@@ -430,7 +430,7 @@ class DigestSpanTest {
         q.deleteSpan(SpanKind.Week, nextMon)
         assertEquals(oct, q.dueMonth(nov, waitIfOwed, noSkip))
         assertEquals(listOf("周:第一周的事"), q.spanInput(SpanKind.Month, oct, withPartial = false).map { it.line.text })
-        // 一个月里唯一的一周被删了:这个月None可做的,不会被记成「做过了", "没东西」
+        // 一个月里唯一的一周被删了:这个月None可做的,不会被记成「做过了、没东西」
         val r = pool()
         dayWith(r, mon, "第一周的事")
         week(r, mon, at = nextMon * dayMs)
@@ -446,7 +446,7 @@ class DigestSpanTest {
         assertTrue(p.spans(SpanKind.Month).isEmpty())
     }
 
-    // Today的当日归纳被删了:要This week", "This month到Now的,不顺带把它做回来;记号和那一级留得一样久,Clear all时一起清掉
+    // Today的当日归纳被删了:要This week、This month到Now的,不顺带把它做回来;记号和那一级留得一样久,Clear all时一起清掉
     @Test fun deletedMarkersDoNotDragTodayBackAndExpireWithTheirLevel() {
         val p = pool()
         dayWith(p, mon, "Today的事", partial = true)
@@ -466,7 +466,7 @@ class DigestSpanTest {
     }
 
 
-    // 周", "月归纳的概述:Remember;删掉它依据的一天(一周)", "清掉一个 App 时,去掉了句子的那一份一并清掉
+    // 周、月归纳的概述:Remember;删掉它依据的一天(一周)、清掉一个 App 时,去掉了句子的那一份一并清掉
     @Test fun spanBriefsAreStoredAndClearedWithTheLinesTheyDescribed() {
         fun fresh() = pool().also { p ->
             dayWith(p, mon, "周一的事")
@@ -481,37 +481,37 @@ class DigestSpanTest {
             assertEquals("这个月两件事", p.span(SpanKind.Month, oct)!!.brief)
             assertEquals("这一周两件事", pool(p.data()).span(SpanKind.Week, mon)!!.brief)
         }
-        // 删掉一天的当日归纳:周", "月里依据过它的句子去掉,概述清掉
+        // 删掉一天的当日归纳:周、月里依据过它的句子去掉,概述清掉
         fresh().let { p ->
             assertTrue(p.deleteDay(mon))
             assertEquals(listOf("周:周二的事"), p.span(SpanKind.Week, mon)!!.lines.map { it.text })
-            assertEquals(" ", p.span(SpanKind.Week, mon)!!.brief)
-            assertEquals(" ", p.span(SpanKind.Month, oct)!!.brief)
+            assertEquals("", p.span(SpanKind.Week, mon)!!.brief)
+            assertEquals("", p.span(SpanKind.Month, oct)!!.brief)
         }
         // 删掉周归纳:月归纳里依据过它的句子去掉,概述清掉
         fresh().let { p ->
             assertTrue(p.deleteSpan(SpanKind.Week, mon))
-            assertEquals(" ", p.span(SpanKind.Month, oct)!!.brief)
+            assertEquals("", p.span(SpanKind.Month, oct)!!.brief)
         }
         // 清掉一个 App
         fresh().let { p ->
             assertTrue(p.removePackages { it != "com.mail" })
-            assertEquals(" ", p.span(SpanKind.Week, mon)!!.brief)
-            assertEquals(" ", p.span(SpanKind.Month, oct)!!.brief)
+            assertEquals("", p.span(SpanKind.Week, mon)!!.brief)
+            assertEquals("", p.span(SpanKind.Month, oct)!!.brief)
         }
-        // 删一句分段归纳:管着那一天的周", "月概述都清掉,哪怕None句子因此被去掉(分段归纳已经到期", "句子Up不再记着它的时候)
+        // 删一句分段归纳:管着那一天的周、月概述都清掉,哪怕None句子因此被去掉(分段归纳已经到期、句子Up不再记着它的时候)
         fresh().let { p ->
             val extra = notes(p, mon + 2, "没进当日归纳的一句").single()
             assertTrue(p.delete(extra.id))
             assertEquals(2, p.span(SpanKind.Week, mon)!!.lines.size)
-            assertEquals(" ", p.span(SpanKind.Week, mon)!!.brief)
-            assertEquals(" ", p.span(SpanKind.Month, oct)!!.brief)
+            assertEquals("", p.span(SpanKind.Week, mon)!!.brief)
+            assertEquals("", p.span(SpanKind.Month, oct)!!.brief)
         }
         // 收Down的句子比给的少:不留
         fresh().let { p ->
             val w = p.spanInput(SpanKind.Week, mon, withPartial = false)
             p.setSpan(SpanKind.Week, mon, w, listOf(NoteSignal(listOf(0), "只有一句"), NoteSignal(listOf(9), "没依据")), (mon + 9) * dayMs, partial = false, brief = "两件事")
-            assertEquals(" ", p.span(SpanKind.Week, mon)!!.brief)
+            assertEquals("", p.span(SpanKind.Week, mon)!!.brief)
         }
     }
 }

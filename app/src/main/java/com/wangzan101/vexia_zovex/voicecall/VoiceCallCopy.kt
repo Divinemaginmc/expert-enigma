@@ -8,8 +8,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * 通话页的文案映射:每类错误", "每种Until原因各占一条独立Speak法;RESUMED 超时落的
- * Ended(Background) 在这里翻成「请回到前台」。前台的汇报", "Type直接派单的结果也在这里变成本地Speak法。
+ * 通话页的文案映射:每类错误、每种Until原因各占一条独立Speak法;RESUMED 超时落的
+ * Ended(Background) 在这里翻成「请回到前台」。前台的汇报、Type直接派单的结果也在这里变成本地Speak法。
  */
 
 fun voiceCallErrorText(error: VoiceCallError): String = tr(

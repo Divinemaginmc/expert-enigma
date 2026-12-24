@@ -37,9 +37,9 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * Settings › Model › Image model:AddedProviders里能Images的,一家一组,合并Built inRecommended与Providers已拉取/可Refresh的ModelDirectory直接单选;
- * 选Medium的那一行Right边「Try」。以前在这页单独加的ImagesServer照旧列成一组,能RefreshModel", "能选", "能删,不再能New加(Medium转站在Directory的「Custom endpoint」里接)。
+ * 选Medium的那一行Right边「Try」。以前在这页单独加的ImagesServer照旧列成一组,能RefreshModel、能选、能删,不再能New加(Medium转站在Directory的「Custom endpoint」里接)。
  * 一家能Images的都没接时列「Can do this, not added yet」的几家;最Down面总是「Add provider」。
- * 不在 [com.wangzan101.vexia_zovex.core.model.ModelRole] 里:Image model不参与Conversations", "Tool calling和Context。
+ * 不在 [com.wangzan101.vexia_zovex.core.model.ModelRole] 里:Image model不参与Conversations、Tool calling和Context。
  */
 @Composable
 fun ImageModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit = {}) {

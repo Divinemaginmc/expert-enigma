@@ -14,7 +14,7 @@ private const val DEFAULT_MAX_ELEMENTS = 200
 /**
  * 两屏之间的差异(按稳定编号对齐),给写Operation result的 `screen` 字段:
  * `{"snapshotId","base","currentApp","full":false,"added":[元素],"removed":[{ref,name,role}],"changed":[元素+"was"],"unchanged":N}`。
- * None base", "[baseVisible] 为假(Model已看不到差异要依赖的Reading the screen)", "前台 App 变了", "or差异Text超过全量的一半时发全量:
+ * None base、[baseVisible] 为假(Model已看不到差异要依赖的Reading the screen)、前台 App 变了、or差异Text超过全量的一半时发全量:
  * `{"snapshotId","currentApp","full":true,"elements":[…],"truncated"}`。
  * 差异按两屏的完整元素列表算,Output时 added/changed 合计不超过 [maxElements] 个,超出的标 truncated。
  * PhoneFast照有窗口树时,全量结果带 tree,差异结果带 treeChanges;Calls方给Phone传完整元素数。
@@ -44,7 +44,7 @@ object InterfaceUpdate {
             val old = before[ref(e)] ?: return@mapNotNull null
             if (old == e) return@mapNotNull null
             val was = (old as JsonObject)["name"]
-            if (was != (e as JsonObject)["name"]) JsonObject(e + ("was" to (was ?: JsonPrimitive(" ")))) else e
+            if (was != (e as JsonObject)["name"]) JsonObject(e + ("was" to (was ?: JsonPrimitive("")))) else e
         }
         val diffChars = JsonArray(added).toString().length + JsonArray(removed).toString().length + JsonArray(changed).toString().length
         if (diffChars > all.toString().length * MAX_DIFF_RATIO) return full()

@@ -9,7 +9,7 @@ data class Capabilities(
      * View image定位(在ScreenshotUp框出元素)的准度已经过Verify。没Verify的Model框出来的点,find_visually 要另有佐证才交出去。
      */
     val groundingVerified: Boolean = false,
-    /** Server端怎样复用相同的Notes词开头(省钱", "提速);由适配器按它决定请求里带Don’t send缓存Mark。 */
+    /** Server端怎样复用相同的Notes词开头(省钱、提速);由适配器按它决定请求里带Don’t send缓存Mark。 */
     val promptCaching: PromptCaching = PromptCaching.Implicit,
     /** Providers明确公布的一次请求ImagesUp限;Unknown时不猜。 */
     val maxImages: Int = Int.MAX_VALUE,

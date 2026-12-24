@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.memory.MemoryRuntime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Settings首页「Memory」「Skills」两行Line end的数:记了几条(About you", "Preferences", "How-tos),有几个Skills。 */
+/** Settings首页「Memory」「Skills」两行Line end的数:记了几条(About you、Preferences、How-tos),有几个Skills。 */
 data class MemorySummary(val memories: Int, val skills: Int)
 
 /** 进页面时(和 [refresh] 变了时)在Background读一次;读出之前是 null。 */

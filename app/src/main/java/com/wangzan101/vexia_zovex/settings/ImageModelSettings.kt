@@ -19,7 +19,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-/** ImagesServer的API type形态。存Name，只能往后加", "不能Rename chator删，旧Settings才读得回来。 */
+/** ImagesServer的API type形态。存Name，只能往后加、不能Rename chator删，旧Settings才读得回来。 */
 enum class ImageProtocol(val wire: String) {
     /** OpenAI Images：`/images/generations` 与 `/images/edits`。 */
     OpenAiImages("openai-images"),
@@ -56,21 +56,21 @@ enum class ImageProtocol(val wire: String) {
 data class ImageChoice(val providerId: String, val model: String, val protocol: ImageProtocol)
 
 /**
- * 以前只为ImagesAdd的Server：只做生图的Server", "Medium转站。不进ConversationsProviders列表，Key 加密后单独存。
- * Now不再New加，老Data照样读", "能删；id 以 `image-service-` 开头，和Providers id 分得开。
+ * 以前只为ImagesAdd的Server：只做生图的Server、Medium转站。不进ConversationsProviders列表，Key 加密后单独存。
+ * Now不再New加，老Data照样读、能删；id 以 `image-service-` 开头，和Providers id 分得开。
  */
 data class ImageService(val id: String, val name: String, val baseUrl: String, val protocol: ImageProtocol)
 
 /**
- * Images相关的Settings，存在 [FeatureFlags] 那份Settings里，一个键", "一段 JSON；读不出来一律当DefaultValue。
- * 选了Server", "填了Model就会Generate image；[choice] 为 null 是「Don’t use」。
- * Change图一直提供", "每个任务最多 [MAX_PER_TASK] 张", "存Photos由User在Conversations里Speak，都不再是Settings。
+ * Images相关的Settings，存在 [FeatureFlags] 那份Settings里，一个键、一段 JSON；读不出来一律当DefaultValue。
+ * 选了Server、填了Model就会Generate image；[choice] 为 null 是「Don’t use」。
+ * Change图一直提供、每个任务最多 [MAX_PER_TASK] 张、存Photos由User在Conversations里Speak，都不再是Settings。
  */
 data class ImageSettingsState(
     val choice: ImageChoice? = null,
     val services: List<ImageService> = emptyList(),
 ) {
-    /** 选了Server", "填了Model。 */
+    /** 选了Server、填了Model。 */
     val active: Boolean get() = choice != null && choice.model.isNotBlank()
 
     companion object {
@@ -158,7 +158,7 @@ class ImageModelSettings(private val prefs: SharedPreferences, private val ciphe
 
     companion object {
         private const val KEY = "image_settings"
-        /** 「Server id → Key 密文」的 JSON，备份按 [com.wangzan101.vexia_zovex.backup.BackupPrefs] 的登记逐项解密", "重加密。 */
+        /** 「Server id → Key 密文」的 JSON，备份按 [com.wangzan101.vexia_zovex.backup.BackupPrefs] 的登记逐项解密、重加密。 */
         internal const val KEYS_KEY = "image_service_keys"
 
         fun get(context: Context) = ImageModelSettings(

@@ -76,7 +76,7 @@ import com.wangzan101.vexia_zovex.browser.ui.findActivity
 import com.wangzan101.vexia_zovex.ui.LocalAdaptiveLayout
 
 /**
- * Conversations页和它的Sidebar:LeftUp角Menu从Left边滑出Sidebar,外面一层遮罩;点遮罩", "往Left滑", "按Back都关Up。
+ * Conversations页和它的Sidebar:LeftUp角Menu从Left边滑出Sidebar,外面一层遮罩;点遮罩、往Left滑、按Back都关Up。
  * Conversations列表在Background预热和Refresh。进了别的页面再回来,按 [reopen] 当场RestoreSidebar。[content] 拿到「OpenSidebar」放到Menu按钮Up。
  */
 @Composable
@@ -170,7 +170,7 @@ fun ChatWithDrawer(
         }
     }
     /** Search框里的字和已经拿到的结果;Sidebar关掉就Clear。 */
-    var query by remember { mutableStateOf(" ") }
+    var query by remember { mutableStateOf("") }
     var searchOutcome by remember { mutableStateOf<SearchOutcome?>(null) }
     /** Search results的Archive筛选;Sidebar关掉回到「All」。 */
     var searchFilter by remember { mutableStateOf(SearchArchiveFilter.All) }
@@ -219,7 +219,7 @@ fun ChatWithDrawer(
     }
     LaunchedEffect(open, search) {
         if (!open) {
-            query = " "
+            query = ""
             searchOutcome = null
             searchFilter = SearchArchiveFilter.All
             exitSelection()
@@ -231,7 +231,7 @@ fun ChatWithDrawer(
         }
     }
     // Back先退出Select/Archive/Search,再CollapseSidebar。关着时交回系统,不把Back当作OpenMenu。
-    // Conversations页里面板", "画Medium画等自己的Back在内层,先于这里处理。
+    // Conversations页里面板、画Medium画等自己的Back在内层,先于这里处理。
     val activity = LocalContext.current.findActivity()
     val context = LocalContext.current
     val nestedDrawerView = selecting || archivedView || query.isNotEmpty()
@@ -239,7 +239,7 @@ fun ChatWithDrawer(
         when {
             selecting -> exitSelection()
             archivedView -> archivedView = false
-            query.isNotEmpty() -> query = " "
+            query.isNotEmpty() -> query = ""
             else -> close()
         }
     }
@@ -280,7 +280,7 @@ fun ChatWithDrawer(
             if (reduceMotion) lift.snapTo(1f) else lift.animateTo(1f, tween(MENU_IN_MS, easing = VexiaZovexMotion.Decelerate))
         }
     }
-    /** CollapseMenu:倒着放一遍出现的动画,放完再清掉;[then] 当场做(Rename chat", "Delete的弹窗None等Menu收完)。 */
+    /** CollapseMenu:倒着放一遍出现的动画,放完再清掉;[then] 当场做(Rename chat、Delete的弹窗None等Menu收完)。 */
     fun closeMenu(then: () -> Unit = {}) {
         then()
         scope.launch {
@@ -310,7 +310,7 @@ fun ChatWithDrawer(
             confirmingMany = null
             archiveBatch = null
             archiveUndo = null
-            query = " "
+            query = ""
             searchOutcome = null
             searchFilter = SearchArchiveFilter.All
             drawer.snapTo(DrawerValue.Closed)
@@ -353,7 +353,7 @@ fun ChatWithDrawer(
                 }
                 val last = ui.exchanges.lastOrNull()
                 val busy = vm.busy()
-                // 前台派出去的事算在这条Chat名Down:Chat本身闲着", "派出去的事还On it,它也在「Running」
+                // 前台派出去的事算在这条Chat名Down:Chat本身闲着、派出去的事还On it,它也在「Running」
                 val deskLine = deskWorkLine(ui.conversationId, runningByShown, vm::runningGoal)
                 val running = busy || deskLine != null
                 val current = CurrentConversation(
@@ -361,7 +361,7 @@ fun ChatWithDrawer(
                     stored ?: ChatCopy.title(ui.exchanges),
                     if (busy) ChatCopy.subtitle(last, last?.let(vm::livePlace))?.first.orEmpty() else deskLine.orEmpty(),
                 )
-                // Search候选:TitleUse成Sidebar里Show的Look(去掉Attachments行", "WebSpeak明),和行Up看到的一致;再按ArchiveStatus筛。
+                // Search候选:TitleUse成Sidebar里Show的Look(去掉Attachments行、WebSpeak明),和行Up看到的一致;再按ArchiveStatus筛。
                 val candidates = remember(all, deleted, searchFilter) { drawerSearchCandidates(all, deleted, searchFilter) }
                 val engine = search
                 LaunchedEffect(open, query, revision, candidates, engine) {
@@ -393,7 +393,7 @@ fun ChatWithDrawer(
                     DrawerSearch(
                         outcome.hits.mapNotNull { hit ->
                             val s = byId[hit.id] ?: return@mapNotNull null
-                            val time = if (s.updatedAt != 0L) conversationTime(s.updatedAt, now) else " "
+                            val time = if (s.updatedAt != 0L) conversationTime(s.updatedAt, now) else ""
                             drawerEntry(
                                 s, ui.conversationId, running = hit.id in runningIds,
                                 time = time, subtitle = hit.snippet.orEmpty(), target = hit.target,
@@ -419,7 +419,7 @@ fun ChatWithDrawer(
                         .map { s ->
                             drawerEntry(
                                 s, current.id, running = s.id in runningIds,
-                                time = if (s.updatedAt != 0L) conversationTime(s.updatedAt, now) else " ",
+                                time = if (s.updatedAt != 0L) conversationTime(s.updatedAt, now) else "",
                                 subtitle = s.archivedAt?.let { archivedAgo(it, now) }.orEmpty(),
                                 projectName = s.projectId?.let(projectNames::get),
                             )
@@ -554,7 +554,7 @@ fun ChatWithDrawer(
                         reveal * (1f - backProgress.value)
                     },
                     onDismiss = { close() },
-                    // Conversations页Up从Left往Right划拉出Sidebar(拖着跟手);能LeftRight滚的Content(宽表格", "代码块等)先自己滚。
+                    // Conversations页Up从Left往Right划拉出Sidebar(拖着跟手);能LeftRight滚的Content(宽表格、代码块等)先自己滚。
                     // 屏幕边缘保留给系统Back;Sidebar开着时BackCollapseSidebar,关着时交回系统。
                     gesturesEnabled = !menuOpen,
                 ) { detail() }
@@ -656,7 +656,7 @@ fun ChatWithDrawer(
     if (creatingProject) {
         ProjectNameDialog(
             title = stringResource(R.string.drawer_project_new_title),
-            initial = " ",
+            initial = "",
             confirmTag = "confirm-create-project",
             description = stringResource(R.string.drawer_project_new_desc),
             placeholder = stringResource(R.string.drawer_project_name_example),
@@ -718,7 +718,7 @@ fun ChatWithDrawer(
         )
     }
     confirmingMany?.let { ids ->
-        // 弹窗里要写几条任务会停", "几条Scheduled task保留;Open时算一次就够
+        // 弹窗里要写几条任务会停、几条Scheduled task保留;Open时算一次就够
         val impacts = remember(ids) { ids.map(vm::deleteImpact) }
         DeleteManyConversationsDialog(
             count = ids.size,

@@ -28,10 +28,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
-/** 一格的归属:哪个Providers", "哪个Model", "哪个Roles。 */
+/** 一格的归属:哪个Providers、哪个Model、哪个Roles。 */
 data class UsageKey(val providerId: String, val model: String, val purpose: UsagePurpose)
 
-/** 一格里累计的数:Input(含Cache hits)", "Output", "Cache hits的 token,实际 HTTP 请求次数,其MediumNone对应最终用量的次数。 */
+/** 一格里累计的数:Input(含Cache hits)、Output、Cache hits的 token,实际 HTTP 请求次数,其MediumNone对应最终用量的次数。 */
 data class UsageCounts(
     val input: Long = 0,
     val output: Long = 0,
@@ -108,7 +108,7 @@ class UsageLedger(
     override fun record(source: UsageSource, usage: Usage?) = record(source, usage, httpAttempts = 1)
 
     override fun record(source: UsageSource, usage: Usage?, httpAttempts: Int) {
-        // 本地组Package就Error", "从未发请求时,Run records仍算逻辑Calls,但用量账本None可计的次数or token。
+        // 本地组Package就Error、从未发请求时,Run records仍算逻辑Calls,但用量账本None可计的次数or token。
         if (httpAttempts <= 0 && usage == null) return
         val at = now()
         val hour = Math.floorDiv(at, HOUR_MS)
@@ -139,10 +139,10 @@ class UsageLedger(
     /** 主动Capabilities在Current本地日历日实际Send的请求数,各Providers合计;Providers不报用量时 Token 数是 0,靠它兜底。 */
     fun proactiveCallsToday(): Long = today({ it.purpose == UsagePurpose.Proactive }) { it.calls }
 
-    /** Current本地日历日里", "[key] 选Medium的格子的Input加Output。 */
+    /** Current本地日历日里、[key] 选Medium的格子的Input加Output。 */
     private fun tokensToday(key: (UsageKey) -> Boolean): Long = today(key) { it.input + it.output }
 
-    /** Current本地日历日里", "[key] 选Medium的格子各取 [amount] 再合计。 */
+    /** Current本地日历日里、[key] 选Medium的格子各取 [amount] 再合计。 */
     private fun today(key: (UsageKey) -> Boolean, amount: (UsageCounts) -> Long): Long {
         val z = zone()
         val today = Instant.ofEpochMilli(now()).atZone(z).toLocalDate()

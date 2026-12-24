@@ -9,7 +9,7 @@ class DrawerScrollTest {
     private fun row(id: String) = DrawerConversation(
         id = id,
         title = "Conversations $id",
-        subtitle = " ",
+        subtitle = "",
         running = false,
         current = false,
         enabled = true,

@@ -39,7 +39,7 @@ class CapsuleControlsTest {
             hideAtEdge, edgeHidden, kind, pill, needs, expanded, arcOpen, dragging, talking, note)
 
     @Test fun tappingOutsideATuckedBallChangesNothing() {
-        // 已经是半圆:点外面不Collapse", "也不醒
+        // 已经是半圆:点外面不Collapse、也不醒
         assertFalse(tucksOutside(edgeHidden = true))
     }
 
@@ -48,12 +48,12 @@ class CapsuleControlsTest {
         assertTrue(tucksOutside(kind = CapsuleKind.Running))
         // 没开贴边Hide时什么都不做
         assertFalse(tucksOutside(hideAtEdge = false))
-        // 有急事", "待办or App 已交到You手Up时不Collapse
+        // 有急事、待办or App 已交到You手Up时不Collapse
         for (kind in CapsuleKind.entries.filter { it.needsYou }) assertFalse(tucksOutside(kind = kind))
         assertFalse(tucksOutside(kind = CapsuleKind.HandedOver))
         assertFalse(tucksOutside(pill = true))
         assertFalse(tucksOutside(needs = 1))
-        // 卡片", "扇形", "拖动", "Talk", "闪一句时也不Collapse
+        // 卡片、扇形、拖动、Talk、闪一句时也不Collapse
         assertFalse(tucksOutside(expanded = true))
         assertFalse(tucksOutside(arcOpen = true))
         assertFalse(tucksOutside(dragging = true))

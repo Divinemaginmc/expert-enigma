@@ -45,7 +45,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * Mini apps页Menu里的一项。Versions", "Data source", "Change log", "Export", "Add to home screen", "Pin to capsule", "Delete（设计稿 §8.1）
+ * Mini apps页Menu里的一项。Versions、Data source、Change log、Export、Add to home screen、Pin to capsule、Delete（设计稿 §8.1）
  * 由后面的任务各自加进 [com.wangzan101.vexia_zovex.miniapp.MiniAppActivity] 的Menu列表；一项都None时不Show ⋯。
  * [destructive] 为真时（Delete）Text和图标用Error红。
  */
@@ -58,7 +58,7 @@ data class MiniAppMenuItem(
 )
 
 /**
- * Mini apps页的外框（设计稿 §8.1", "§11.5）：顶栏是Name", "「问 Vexia Zovex」「Edit」和Menu；
+ * Mini apps页的外框（设计稿 §8.1、§11.5）：顶栏是Name、「问 Vexia Zovex」「Edit」和Menu；
  * 有待看的Change进建议时一条「Vexia Zovex 建议：…」带「OK」「None」；Down面是页面。
  */
 @Composable
@@ -125,7 +125,7 @@ private fun MoreMenu(items: List<MiniAppMenuItem>) {
 }
 
 /**
- * 管理页（Data source", "Versions", "Change log）共用的底部面板：顶Up一行Title，Down面的Content在面板里UpDown滑，Title不动。
+ * 管理页（Data source、Versions、Change log）共用的底部面板：顶Up一行Title，Down面的Content在面板里UpDown滑，Title不动。
  * [tag] 是面板Content的Test标签。
  */
 @OptIn(ExperimentalMaterial3Api::class)

@@ -41,14 +41,14 @@ class PhoneHistoryTest {
     }
 
     @Test fun deskRepliesAndReportsReachTheRemoteHistoryAsDone() {
-        // 前台回的话", "前台的汇报都是办完了的回话;汇报那一轮NoneUser的话;前台没回出来的一轮报Could not finish it,原因是Remember的 note
+        // 前台回的话、前台的汇报都是办完了的回话;汇报那一轮NoneUser的话;前台没回出来的一轮报Could not finish it,原因是Remember的 note
         val store = conversations()
         store.append("chat", Turn("帮我查Down天气", "OK,我让Background去查", DeskTurn.STATUS, runId = "desk:1"))
-        store.append("chat", Turn(" ", "天气查OK了", DeskTurn.REPORT_STATUS, runId = "desk:2"))
-        store.append("chat", Turn("Take a look这个Files", " ", DeskTurn.STATUS, note = "files_not_ready", runId = "desk:3"))
+        store.append("chat", Turn("", "天气查OK了", DeskTurn.REPORT_STATUS, runId = "desk:2"))
+        store.append("chat", Turn("Take a look这个Files", "", DeskTurn.STATUS, note = "files_not_ready", runId = "desk:3"))
         val turns = history().turns("chat", 0, 20)!!.getValue("turns").jsonArray.map { it.jsonObject }
         assertEquals(listOf("done", "done", "failed"), turns.map { it.getValue("status").jsonPrimitive.content })
-        assertEquals(listOf("帮我查Down天气", " ", "Take a look这个Files"), turns.map { it.getValue("goal").jsonPrimitive.content })
+        assertEquals(listOf("帮我查Down天气", "", "Take a look这个Files"), turns.map { it.getValue("goal").jsonPrimitive.content })
         assertEquals(listOf(null, null, "files_not_ready"), turns.map { it["reason"]?.jsonPrimitive?.content })
     }
 
@@ -114,7 +114,7 @@ class PhoneHistoryTest {
 
     @Test fun recordedModelAttemptAndPagedBodyReachHistoryWithoutInventingUsage() = runBlocking {
         MockWebServer().use { server ->
-            server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(" ""{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"Recorded answer"}]}],"usage":{"input_tokens":1000,"input_tokens_details":{"cached_tokens":0},"output_tokens":2}}" ""))
+            server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("""{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"Recorded answer"}]}],"usage":{"input_tokens":1000,"input_tokens_details":{"cached_tokens":0},"output_tokens":2}}"""))
             server.start()
             val model = ResponsesModel(server.url("/v1").toString(), BearerToken.fixed("private-test-header"),
                 "test-model", Capabilities(true, false, 128000, false), OkHttpClient())
@@ -150,8 +150,8 @@ class PhoneHistoryTest {
         val secret = "sk-a1B2c3D4e5F6g7H8i9J0k1L2"
         val run = runs().open("nested")
         run.event(RunEvent.TaskStarted(1, "nested", "main"))
-        run.event(RunEvent.ToolResult(2, 1, "tool", " ""[{"password":"hunter2"},{"note":"$secret"}]" "", null, 1))
-        run.event(RunEvent.ToolResult(3, 2, "tool", " ""{"password":"hunter2","broken":" "", null, 1))
+        run.event(RunEvent.ToolResult(2, 1, "tool", """[{"password":"hunter2"},{"note":"$secret"}]""", null, 1))
+        run.event(RunEvent.ToolResult(3, 2, "tool", """{"password":"hunter2","broken":""", null, 1))
         run.close()
         conversations().append("phone", Turn("nested", "done", "unverified", runId = run.runId))
         val events = history().run("phone", run.runId, 0, 20)!!.getValue("events").jsonArray.toString()
@@ -225,11 +225,11 @@ class PhoneHistoryTest {
     // Notifications提醒那一轮列的是别的 App 的Notifications:经Computer端读历史时不给出这些字
     @Test fun noticeTurnTextIsNotExported() {
         val store = conversations()
-        store.append("talk", Turn(" ", "1. WeChat 张三:Tomorrow来吗", "succeeded", runId = "notice:n1"))
+        store.append("talk", Turn("", "1. WeChat 张三:Tomorrow来吗", "succeeded", runId = "notice:n1"))
         store.append("talk", Turn("帮我回个OK", "已Reply", "succeeded"))
         val turns = history().turns("talk", 0, 20)!!.getValue("turns").jsonArray.map { it.jsonObject }
-        assertEquals(listOf(" ", "已Reply"), turns.map { it.getValue("answer").jsonPrimitive.content })
-        assertEquals(listOf(" ", "帮我回个OK"), turns.map { it.getValue("goal").jsonPrimitive.content })
+        assertEquals(listOf("", "已Reply"), turns.map { it.getValue("answer").jsonPrimitive.content })
+        assertEquals(listOf("", "帮我回个OK"), turns.map { it.getValue("goal").jsonPrimitive.content })
         assertFalse(turns.toString().contains("张三"))
     }
 

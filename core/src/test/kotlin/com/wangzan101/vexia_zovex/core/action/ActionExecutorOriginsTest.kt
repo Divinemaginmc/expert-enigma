@@ -32,8 +32,8 @@ private class OneButton(label: String) : ScreenPort by FakeScreen() {
 }
 
 /**
- * 同一个花钱的动作,None论从哪条路径来(Model单步", "一次多步", "页面Script", "经验回放),执行入口给出同样的Conclusion", "
- * 同样不执行,Run records里的确认事件也一样;不花钱的动作(Send", "Delete", "Submit和普通Tap)照常执行,Records形状只差Source字段。
+ * 同一个花钱的动作,None论从哪条路径来(Model单步、一次多步、页面Script、经验回放),执行入口给出同样的Conclusion、
+ * 同样不执行,Run records里的确认事件也一样;不花钱的动作(Send、Delete、Submit和普通Tap)照常执行,Records形状只差Source字段。
  */
 @RunWith(Parameterized::class)
 class ActionExecutorOriginsTest(private val label: String, private val action: IrrevAction, private val origin: Origin) {
@@ -49,7 +49,7 @@ class ActionExecutorOriginsTest(private val label: String, private val action: I
 
     @Test fun paymentIsRefusedTheSameWay() = runTest {
         val (screen, executor) = setup()
-        val out = executor.run(Part.ToolCall("c1", "phone_tap", " ""{"ref":"@e1","snapshotId":"s1"}" ""), origin)
+        val out = executor.run(Part.ToolCall("c1", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""), origin)
         out as ActionOutcome.Refused
         assertEquals("confirmation_required", out.code)
         assertEquals(action, out.hit?.action)
@@ -65,7 +65,7 @@ class ActionExecutorOriginsTest(private val label: String, private val action: I
 
     @Test fun ordinaryActionRunsAndIsRecordedTheSameWay() = runTest {
         val (screen, executor) = setup()
-        val out = executor.run(Part.ToolCall("c2", "phone_tap", " ""{"ref":"@e2","snapshotId":"s1"}" ""), origin)
+        val out = executor.run(Part.ToolCall("c2", "phone_tap", """{"ref":"@e2","snapshotId":"s1"}"""), origin)
         assertTrue("$out", out is ActionOutcome.Ran)
         assertEquals(listOf("@e2"), screen.taps)
         val r = events.filterIsInstance<RunEvent.ToolResult>().single()
@@ -79,7 +79,7 @@ class ActionExecutorOriginsTest(private val label: String, private val action: I
             val tools = toolDispatcher(screen)
             tools.execute(Part.ToolCall("o", "phone_observe", "{}"))
             val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {}, recorder = ActionRecorder(sink))
-            val out = executor.run(Part.ToolCall("c4", "phone_tap", " ""{"ref":"@e1","snapshotId":"s1"}" ""), origin)
+            val out = executor.run(Part.ToolCall("c4", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""), origin)
             assertTrue("$free $out", out is ActionOutcome.Ran)
             assertEquals(listOf("@e1"), screen.taps)
         }
@@ -91,7 +91,7 @@ class ActionExecutorOriginsTest(private val label: String, private val action: I
         val tools = toolDispatcher(screen)
         tools.execute(Part.ToolCall("o", "phone_observe", "{}"))
         val executor = ActionExecutor(tools, OperationGuards(), null, gate = {}, recorder = ActionRecorder(sink), autonomous = true)
-        val out = executor.run(Part.ToolCall("c3", "phone_tap", " ""{"ref":"@e1","snapshotId":"s1"}" ""), origin)
+        val out = executor.run(Part.ToolCall("c3", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""), origin)
         assertTrue("$out", out is ActionOutcome.Ran)
         assertEquals(listOf("@e1"), screen.taps)
         assertTrue(events.none { it is RunEvent.Confirmation || it is RunEvent.Approval })

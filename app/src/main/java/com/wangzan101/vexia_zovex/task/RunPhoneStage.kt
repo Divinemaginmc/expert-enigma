@@ -56,18 +56,18 @@ import com.wangzan101.vexia_zovex.task.TaskRun.Companion.NO_PHONE_HELPER_USB
 import com.wangzan101.vexia_zovex.task.TaskRun.Companion.NO_PHONE_HELPER_SHIZUKU
 import com.wangzan101.vexia_zovex.task.TaskRun.Companion.TAG
 
-// 运行装配:接Phone", "准备PhonePort", "锁屏关卡
+// 运行装配:接Phone、准备PhonePort、锁屏关卡
 internal suspend fun TaskRun.assemblePhone(a: RunAssembly): RunPhone {
     var watcher by a::watcher
     var afterTask by a::afterTask
     var accessGuard by a::accessGuard
     val appAccess = (service.application as VexiaZovexApp).appAccess
     val metrics = phoneRuntime.mainScreenMetrics()
-    // 在 App 里Actions的节奏(Settings › Phone control › Operating pace,未覆盖的 App Follow global;评测", "真机验收按钩子覆盖,
+    // 在 App 里Actions的节奏(Settings › Phone control › Operating pace,未覆盖的 App Follow global;评测、真机验收按钩子覆盖,
     // 钩子设了档位时按Apply覆盖不参与——评测要的是Confirm)
     val hooked = env.evalHooks.operatingPace
     val pace = AppPacePlan(hooked ?: FeatureFlags.get(service).operatingPace(), if (hooked == null) FeatureFlags.get(service).appPaceOverrides() else emptyMap())
-    // 助手是否连着;没接UpPhone之前当作连着(Web", "Sandbox的步骤不看它)
+    // 助手是否连着;没接UpPhone之前当作连着(Web、Sandbox的步骤不看它)
     val shellUp = MutableStateFlow(true)
     val states = DeviceStateWatcher(service) { id -> phone?.shell?.topTaskId(id) ?: -1 }.also { watcher = it }
 
@@ -79,14 +79,14 @@ internal suspend fun TaskRun.assemblePhone(a: RunAssembly): RunPhone {
                 withContext(Dispatchers.IO) { runCatching { AppCopyReader.read(s, launchableApps(service.packageManager, service.packageName)) }.getOrNull() }
             }.orEmpty()
         },
-        // Audio", "Images", "Video的ShareFiles总会交给 AndroidScreen(见 connectPhone),这里直接报能Share,不为查Capabilities去接Phone
+        // Audio、Images、Video的ShareFiles总会交给 AndroidScreen(见 connectPhone),这里直接报能Share,不为查Capabilities去接Phone
         canShareAudio = true,
         canShareImage = true,
         canShareVideo = true,
         calendarBulkWriter = { events ->
             withContext(Dispatchers.IO) { CalendarBulkWriter.insert(service, events) }
         },
-        // 音量", "媒体键交给系统AudioServer:整机Worked,None先Open app
+        // 音量、媒体键交给系统AudioServer:整机Worked,None先Open app
         deviceKey = com.wangzan101.vexia_zovex.cap.phone.DeviceKeys(service)::press,
     ) { connectPhone(a, appAccess, metrics, pace, shellUp, states) }
     val accessedPhone = com.wangzan101.vexia_zovex.core.screen.uistate.AppAccessScreenPort(
@@ -114,11 +114,11 @@ private suspend fun TaskRun.takePhoneSeat() {
         waiting = held
         publish(held)
     }
-    // 被Cancel", "Pause打断时不放回:收尾orPause自己会发Status
+    // 被Cancel、Pause打断时不放回:收尾orPause自己会发Status
     if (waiting != null && runState._state.value == waiting) publish(before)
 }
 
-/** 接UpPhone:连Built-in helper", "等None障碍", "备OK(到第一次 launch_app 才建的)Virtual display;缺一样就报 phone_unavailable。 */
+/** 接UpPhone:连Built-in helper、等None障碍、备OK(到第一次 launch_app 才建的)Virtual display;缺一样就报 phone_unavailable。 */
 internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan101.vexia_zovex.settings.AppAccessStore, metrics: DisplayMetrics, pace: AppPacePlan, shellUp: MutableStateFlow<Boolean>, states: DeviceStateWatcher): AndroidScreen {
     var connection by a::connection
     var mute by a::mute
@@ -127,7 +127,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
     var dispatcher by a::dispatcher
     val resources = a.resources
     val side = a.side
-    // Versions要求只属于Phone control;旧系统仍可Chat", "UseWeb和Sandbox,也不应被Steer去PairingNot supported的助手。
+    // Versions要求只属于Phone control;旧系统仍可Chat、UseWeb和Sandbox,也不应被Steer去PairingNot supported的助手。
     if (Build.VERSION.SDK_INT < Prerequisites.MIN_SDK) throw PhoneUnavailable(TaskService.TOO_OLD)
     takePhoneSeat()
     val conn = connection ?: phoneServices.sharedShell.acquire().also { connection = it }
@@ -143,7 +143,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
                 },
             )
         }
-    // Server卡在「开着却没运行」", "正在Automatic重启时多等一会儿,修OK了接着做,Discard了照常报错
+    // Server卡在「开着却没运行」、正在Automatic重启时多等一会儿,修OK了接着做,Discard了照常报错
     val a11y = AccessibilityRepair.awaitService(ScreenAccessibility.instance, phoneServices.recovery.accessibilityRepair.phase, A11Y_WAIT_MS)
         ?: throw PhoneUnavailable(StatusCopy.accessibilityUnavailable(phoneServices.recovery.accessibility.value.enabled))
     recovery.beginRun(shell, key)
@@ -271,11 +271,11 @@ internal suspend fun TaskRun.moveBackTarget(ph: RunPhone, fromMainOnly: Boolean 
 
 /**
  * 解锁Error给User看的一句,都指向「Phone control › Wake and unlock」。这条分流的Automatic解锁Paused([paused]:InputCredentials后没解开,
- * 存着「可能输错」的占位)时补UpRestore办法——开关和Credentials看着都Works,只有重NewSaveCredentials才Restore。按存储的占位判断", "不看Status码:
+ * 存着「可能输错」的占位)时补UpRestore办法——开关和Credentials看着都Works,只有重NewSaveCredentials才Restore。按存储的占位判断、不看Status码:
  * 落Down占位的是第一次Error(unlock_failed / input_failed 等),attempt_blocked 只是之后每次被挡。
  */
 internal fun unlockFailureLine(paused: Boolean): String =
-    tr(R.string.device_local_unlock_failed) + if (paused) " " + tr(R.string.device_local_unlock_paused) else " "
+    tr(R.string.device_local_unlock_failed) + if (paused) " " + tr(R.string.device_local_unlock_paused) else ""
 
 internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
     val shellUp = ph.shellUp
@@ -294,7 +294,7 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
         resumeTimeoutMs = TaskGate.resumeTimeoutFor(provenance.attendance),
         unattendedUnlock = unlockAuthorized?.let { authorized ->
             {
-                // 回锁走None障碍的全局动作", "守卫走Notifications;两样都不在就立不住「锁回去」的义务,不去解锁。
+                // 回锁走None障碍的全局动作、守卫走Notifications;两样都不在就立不住「锁回去」的义务,不去解锁。
                 // 熄屏一夜后Accessibility service可能正断开重连or在Automatic修复:和接Phone时同一个有界Wait,等不到照旧不解锁
                 if (AccessibilityRepair.awaitService(ScreenAccessibility.instance,
                         phoneServices.recovery.accessibilityRepair.phase, A11Y_WAIT_MS) == null) {
@@ -337,7 +337,7 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
                 else -> unlockFailureLine(paused = if (local) config.localBlocked else config.blocked)
             }
         },
-        // 开了「Work on the virtual display while locked」:锁屏不挡任何Source,只在HideVirtual displayUp读写", "不物理解锁
+        // 开了「Work on the virtual display while locked」:锁屏不挡任何Source,只在HideVirtual displayUp读写、不物理解锁
         allowVirtualDisplayWhileLocked = {
             app.deviceAccess.settings.config.value.virtualDisplayWhileLocked
         },

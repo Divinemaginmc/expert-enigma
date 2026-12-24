@@ -71,20 +71,20 @@ internal object Notes {
     val editor = listOf(
         ui("@e1", "text", "New笔记", listOf(0, 0, 700, 60), clickable = false),
         ui("@e2", "button", "Done", listOf(800, 0, 999, 60)),
-        ui("@e3", "edit", " ", listOf(0, 100, 999, 900), rid = "n:id/body", editable = true),
+        ui("@e3", "edit", "", listOf(0, 100, 999, 900), rid = "n:id/body", editable = true),
     )
     val homeA = Anchors("com.notes", listOf("备忘录", "All笔记"))
     val editorA = Anchors("com.notes", listOf("New笔记", "Done"))
     val steps = listOf(
-        RouteStep("phone_launch_app", " ""{"package":"com.notes"}" "", null, Anchors(null, emptyList()), homeA),
+        RouteStep("phone_launch_app", """{"package":"com.notes"}""", null, Anchors(null, emptyList()), homeA),
         RouteStep("phone_tap", "{}", Selector("button", "New", "n:id/new", listOf(800, 900, 999, 999), 0, true), homeA, editorA),
-        RouteStep("phone_type_text", " ""{"text":"{1}"}" "", Selector("edit", " ", "n:id/body", listOf(0, 100, 999, 900), 0, true), editorA, Anchors("com.notes", emptyList())),
+        RouteStep("phone_type_text", """{"text":"{1}"}""", Selector("edit", "", "n:id/body", listOf(0, 100, 999, 900), 0, true), editorA, Anchors("com.notes", emptyList())),
     )
     fun route(steps: List<RouteStep> = this.steps) = Route("r1", "在备忘录里写{1}", 1, listOf("com.notes"), emptyMap(), steps, lastUsedMs = 0)
     fun screen() = PagedScreen(mapOf("home" to home, "editor" to editor)).apply { links["home" to "New"] = "editor" }
 }
 
-/** 回放和循环里一样:动作经执行入口,同一份守卫", "确认关卡与Records。 */
+/** 回放和循环里一样:动作经执行入口,同一份守卫、确认关卡与Records。 */
 internal fun replayerOn(d: ToolDispatcher, sink: RunSink, gate: suspend () -> Unit = {}) =
     Replayer(d, ActionExecutor(d, OperationGuards(), ConfirmationGate(), gate, ActionRecorder(sink)), gate = gate, sink = sink)
 
@@ -138,7 +138,7 @@ class ReplayerTest {
 
     @Test fun typedTextOnlyFromRouteOrGoal() = runTest {
         val s = Notes.screen()
-        val steps = Notes.steps + RouteStep("phone_type_text", " ""{"text":"固定词"}" "", Notes.steps[2].target, Anchors("com.notes", listOf("New笔记")), Anchors("com.notes", emptyList()))
+        val steps = Notes.steps + RouteStep("phone_type_text", """{"text":"固定词"}""", Notes.steps[2].target, Anchors("com.notes", listOf("New笔记")), Anchors("com.notes", emptyList()))
         val out = replayer(s).run(RouteChoice(Notes.route(steps), listOf("Weekends去爬山")))
         assertEquals(ReplayOutcome.Completed(4), out)
         // Port收到的字只有两种Source:槽Value(From本次原话)与路线里的固定Text
@@ -170,13 +170,13 @@ class ReplayerTest {
 
     @Test fun placeholderInAnyStringArgIsFilledOrRefused() = runTest {
         val s = Notes.screen()
-        val bad = listOf(RouteStep("phone_launch_app", " ""{"package":"{2}"}" "", null, Anchors(null, emptyList()), Notes.homeA))
+        val bad = listOf(RouteStep("phone_launch_app", """{"package":"{2}"}""", null, Anchors(null, emptyList()), Notes.homeA))
         val out = replayer(s).run(RouteChoice(Notes.route(bad), listOf("x")))
         assertTrue(out is ReplayOutcome.Diverged); assertEquals(null, s.pkg)
-        val ok = listOf(RouteStep("phone_launch_app", " ""{"package":"{1}"}" "", null, Anchors(null, emptyList()), Notes.homeA))
+        val ok = listOf(RouteStep("phone_launch_app", """{"package":"{1}"}""", null, Anchors(null, emptyList()), Notes.homeA))
         assertEquals(ReplayOutcome.Completed(1), replayer(s).run(RouteChoice(Notes.route(ok), listOf("com.notes"))))
         assertEquals("com.notes", s.pkg)
-        val nested = listOf(RouteStep("phone_swipe", " ""{"startX":{"v":"{1}"}}" "", null, Anchors(null, emptyList()), Notes.homeA))
+        val nested = listOf(RouteStep("phone_swipe", """{"startX":{"v":"{1}"}}""", null, Anchors(null, emptyList()), Notes.homeA))
         assertTrue(replayer(s).run(RouteChoice(Notes.route(nested), listOf("1"))) is ReplayOutcome.Diverged)
     }
 
@@ -208,11 +208,11 @@ class ReplayerTest {
         assertEquals(listOf("Today天气不错"), s.typed)
         // Run records里两套编号都有:Model编号不是Port编号
         val tap = sink.all.filterIsInstance<RunEvent.ToolResult>().single { it.tool == "phone_tap" && it.source == "replay" }
-        assertTrue(tap.resultJson, "\"portRef\":\"@e2\" " in tap.resultJson)
+        assertTrue(tap.resultJson, "\"portRef\":\"@e2\"" in tap.resultJson)
     }
 
     private fun linkRoute() = Notes.route(listOf(
-        RouteStep("phone_open_link", " ""{"uri":"notes://new","package":"com.notes"}" "", null, Anchors(null, emptyList()), Notes.editorA),
+        RouteStep("phone_open_link", """{"uri":"notes://new","package":"com.notes"}""", null, Anchors(null, emptyList()), Notes.editorA),
     ))
 
     private class LinkScreen(val result: ActionResult) : ScreenPort by Notes.screen() {
@@ -264,7 +264,7 @@ class ReplayerTest {
         assertEquals(1, s.opened)
     }
 
-    // 执行前因环境原因被拒(User正用着这个 App", "别的任务占着等超时", "动作前User插了话):这一步没做,不Speak明路线对不Up;
+    // 执行前因环境原因被拒(User正用着这个 App、别的任务占着等超时、动作前User插了话):这一步没做,不Speak明路线对不Up;
     // App 没装这类不会自己OK,照旧算对不Up
     @Test fun environmentalRejectionsAreBlockedNotMisses() = runTest {
         for ((code, blocked) in listOf("app_in_use_by_user" to true, "app_wait_timed_out" to true, "skipped_for_new_message" to true, "app_not_found" to false)) {
@@ -302,7 +302,7 @@ class ReplayerTest {
         assertTrue(s.taps.isEmpty())
     }
 
-    // Reading the screen时页面还在变", "核对没对Up:等它稳定Down来重读一次,对Up了就照常往Down做
+    // Reading the screen时页面还在变、核对没对Up:等它稳定Down来重读一次,对Up了就照常往Down做
     @Test fun changingPageIsReadAgainAfterSettling() = runTest {
         val s = Notes.screen()
         var stable = false
@@ -318,7 +318,7 @@ class ReplayerTest {
         assertEquals(listOf("New"), s.taps)
     }
 
-    // 等过之后页面仍在变(动画", "跑马灯一类)又对不Up:判断不了,按环境原因算(连续太多次由 RouteReplay 停用)
+    // 等过之后页面仍在变(动画、跑马灯一类)又对不Up:判断不了,按环境原因算(连续太多次由 RouteReplay 停用)
     @Test fun pageStillLoadingBeforeActionIsBlocked() = runTest {
         val s = Notes.screen()
         s.pages["home"] = listOf(Notes.home[1], ui("@e4", "text", "Sign in", listOf(0, 0, 999, 60), clickable = false))

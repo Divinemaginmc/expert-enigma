@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Mute规则:启动前静", "Medium途冒出的New App 静一次", "另一份单独静", "收尾全还原", "没静成照实Remember。 */
+/** Mute规则:启动前静、Medium途冒出的New App 静一次、另一份单独静、收尾全还原、没静成照实Remember。 */
 class AppMuterTest {
     /** Remember每一次写 PLAY_AUDIO 的假外壳;键是 [AppAudioKey]。 */
     private class FakeAudio : AudioPort {
@@ -147,7 +147,7 @@ class AppMuterTest {
         muter.opened("video.app", null)
         assertTrue(muter.unmute("video.app", null))
         assertEquals("allow", audio.modes["video.app"])
-        // User明确要有声:再次Open", "重New冒出和提前Mute都不能Change回去
+        // User明确要有声:再次Open、重New冒出和提前Mute都不能Change回去
         muter.opened("video.app", null)
         muter.beforeOpen("video.app", null)
         assertEquals(listOf("video.app"), audio.mutes)
@@ -251,7 +251,7 @@ class AppMuterTest {
         assertNull(store.saved)
     }
 
-    // #1049:已静的 App 不论怎么到了User主屏Up(自己Open", "挪过去", "任务PauseMedium),都还它Sound;回到 Vexia Zovex 屏Up再静
+    // #1049:已静的 App 不论怎么到了User主屏Up(自己Open、挪过去、任务PauseMedium),都还它Sound;回到 Vexia Zovex 屏Up再静
     @Test fun mutedAppsShownOnMainGetSoundBackAndAreMutedAgainWhenBack() {
         audio.modes["qq.app"] = "allow"
         audio.modes["video.app@10"] = "allow"
@@ -358,7 +358,7 @@ class AppMuterTest {
     }
 
     @Test fun pipShowsSoundUnlessReallyMuted() {
-        // 没静成", "UserRestore过", "交给User的都不算静着
+        // 没静成、UserRestore过、交给User的都不算静着
         audio.failing += "a.app"
         muter.opened("a.app", null)
         muter.opened("b.app", null)

@@ -43,14 +43,14 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import kotlinx.coroutines.launch
 
 /**
- * Settings › Permissions:Vexia Zovex 一直要开着的系统Permissions放在这一页,每行写用来干什么", "开没开,点了去开。
+ * Settings › Permissions:Vexia Zovex 一直要开着的系统Permissions放在这一页,每行写用来干什么、开没开,点了去开。
  * Built-in helper连着时由它替 Vexia Zovex 开([SystemPermissions.grantViaHelper]);开不了弹系统的请求框orOpen系统对应的Settings页。
  * 功能页缺Permissions时只出一句Notes,点了跳到这里对应那一行(SettingsScreen 的 openPermission)。
  */
 @Composable
 internal fun PermissionsScreen(
     status: SystemStatus, onBack: () -> Unit, scrollState: ScrollState? = null,
-    /** Notifications走Settings首页同一套修复(请求Permissions", "Open被调Low的那一类Notifications的系统Settings),见 [notificationsFix]。 */
+    /** Notifications走Settings首页同一套修复(请求Permissions、Open被调Low的那一类Notifications的系统Settings),见 [notificationsFix]。 */
     onFix: (Fix) -> Unit = {},
 ) {
     val context = LocalContext.current

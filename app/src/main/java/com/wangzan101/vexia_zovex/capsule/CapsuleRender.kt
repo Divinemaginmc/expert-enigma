@@ -10,7 +10,7 @@ import com.wangzan101.vexia_zovex.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.vexia_zovex.capsule.CapsuleController.Snapshot
 import com.wangzan101.vexia_zovex.capsule.CapsuleController.Companion.TAG
 
-// 胶囊:按Status渲染窗口", "显隐同步与复位
+// 胶囊:按Status渲染窗口、显隐同步与复位
 internal fun CapsuleController.render(s: Snapshot) {
     last = s
     val service = s.service
@@ -51,7 +51,7 @@ internal fun CapsuleController.render(s: Snapshot) {
         savedFill = null
     }
     card = if (expanded) pinned ?: CapsuleCards.of(model.cardRuns(), follow, idle, s.kept) else null
-    // 卡片里Expand着哪个Conversations(不是被Saved tasks列表", "填写框盖着),它办完的结果就算看过了,扇形里不再留「看结果」
+    // 卡片里Expand着哪个Conversations(不是被Saved tasks列表、填写框盖着),它办完的结果就算看过了,扇形里不再留「看结果」
     if (!savedList && savedFill == null) (card as? CardView.Chat)?.let(CapsuleCards::conversationOf)?.let(model::viewed)
     if (expanded && card == null) resetCard()
     updateThread(card as? CardView.Chat, s.runs)
@@ -85,7 +85,7 @@ internal fun CapsuleController.render(s: Snapshot) {
     lastLook = nowLook
     applyDrag()
     place()
-    // 扇形开着:按New的Look重拼(进度变了", "办完了),按钮数变了Location跟着重摆;正在Collapse时不动,让它缩完
+    // 扇形开着:按New的Look重拼(进度变了、办完了),按钮数变了Location跟着重摆;正在Collapse时不动,让它缩完
     if (arcOpen && !arcClosing) layoutArc()
     _showing.value = true
 }
@@ -95,7 +95,7 @@ internal fun CapsuleController.openWindows(service: ScreenAccessibility): Overla
     val overlays = service.overlays()
     // 面板先加,在一颗Down面:按着Talk时压暗的那层不盖住胶囊
     val panel = overlays.open(OverlayPlacement(Gravity.TOP or Gravity.LEFT), touchable = false) { VoicePanelOverlay() }
-    // WorksShow的一颗:点在它外面Collapse贴边(半圆Status", "卡片/扇形开着时由 [CapsuleEdge.shouldTuckOnOutside] 挡掉)
+    // WorksShow的一颗:点在它外面Collapse贴边(半圆Status、卡片/扇形开着时由 [CapsuleEdge.shouldTuckOnOutside] 挡掉)
     val ball = overlays.open(OverlayPlacement(Gravity.TOP or Gravity.RIGHT), onOutside = ::outside, allowOffscreen = true) { CapsuleOverlay() }
     val cardW = ball?.let { overlays.open(OverlayPlacement(Gravity.TOP or Gravity.CENTER_HORIZONTAL), ::outside) { CardOverlay() } }
     // 扇形一块窗口:点在它外面Collapse扇形(没开时什么都不做)
@@ -133,8 +133,8 @@ internal fun CapsuleController.refresh() {
 
 /**
  * Conversations [id] 删掉了:它刚Until的任务马Up从胶囊和卡片Up拿掉,卡片不再接着它(刚在卡片里发了话的;空闲卡片接着的,
- * Expand着时Use成开New chat的那张),Expand着的卡片按 [CapsuleCards.of] 重挑(什么都None就Collapse)。删Conversations先停掉它的任务", "
- * 等它收尾(最多 15 秒)再删Records,所以这时它的任务一般已经Until;等不到收尾的,or者收尾以后", "删Records之前又在卡片里接着Speak的
+ * Expand着时Use成开New chat的那张),Expand着的卡片按 [CapsuleCards.of] 重挑(什么都None就Collapse)。删Conversations先停掉它的任务、
+ * 等它收尾(最多 15 秒)再删Records,所以这时它的任务一般已经Until;等不到收尾的,or者收尾以后、删Records之前又在卡片里接着Speak的
  * (会在这个Conversations里开一件New任务),之后存进的那一轮会把Conversations重New起来,胶囊照常Show它。
  */
 internal fun CapsuleController.forget(id: String) {
@@ -146,7 +146,7 @@ internal fun CapsuleController.forget(id: String) {
 }
 
 internal fun CapsuleController.hide(clearLastLook: Boolean = false) {
-    // 框选的冻结帧不归胶囊的窗口管,胶囊Down去时一起关掉,否则会盖在锁屏", "IncomingUp,capturing 也复不了位
+    // 框选的冻结帧不归胶囊的窗口管,胶囊Down去时一起关掉,否则会盖在锁屏、IncomingUp,capturing 也复不了位
     regionSession.end()
     snap?.cancel()
     fadeJob?.cancel()
@@ -206,7 +206,7 @@ internal fun CapsuleController.resetCard() {
     updateThread(null, emptyList())
 }
 
-/** 几个窗口交替时显式显隐;空Content只负责排版,不承担把系统窗口旧帧撤Down屏幕的职责。扇形窗口在扇形开着", "Collapse动效放完前Show。 */
+/** 几个窗口交替时显式显隐;空Content只负责排版,不承担把系统窗口旧帧撤Down屏幕的职责。扇形窗口在扇形开着、Collapse动效放完前Show。 */
 internal fun CapsuleController.syncWindowVisibility() {
     val visible = capsuleWindowVisibility(expanded, cardOut, closing, arcOpen, arcClosing, launching)
     window?.setVisible(visible.capsule)
@@ -215,8 +215,8 @@ internal fun CapsuleController.syncWindowVisibility() {
 }
 
 /**
- * Talk面板窗口:在Speak时铺满整屏(压暗背后)", "才显出来;Collapse时先显式设为不可见再缩回NoneLargeSmall。
- * 和一颗", "卡片一样,不能拿空Content和零尺寸当作已经不可见:Compose ContentClear后可能不再出New帧,
+ * Talk面板窗口:在Speak时铺满整屏(压暗背后)、才显出来;Collapse时先显式设为不可见再缩回NoneLargeSmall。
+ * 和一颗、卡片一样,不能拿空Content和零尺寸当作已经不可见:Compose ContentClear后可能不再出New帧,
  * 系统画布Up会留着Last一帧「Converting…」,面板看Up去就卡在屏幕Up了。
  */
 internal fun CapsuleController.syncPanelWindow() {

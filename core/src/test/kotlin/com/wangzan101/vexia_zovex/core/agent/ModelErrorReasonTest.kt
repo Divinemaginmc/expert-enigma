@@ -14,7 +14,7 @@ class ModelErrorReasonTest {
         assertEquals(FailureCode.Network, StopRules.modelFailed(ModelError.Network()).code)
     }
 
-    /** 找不到Model:知道Model name时Speak清是哪个", "去哪Change", "Model nameLarge概长什么样;不知道时退回一般的Speak法。 */
+    /** 找不到Model:知道Model name时Speak清是哪个、去哪Change、Model nameLarge概长什么样;不知道时退回一般的Speak法。 */
     @Test fun modelNotFoundNamesTheModel() {
         assertEquals(
             "Model「gemini」在这个Providers那里不存在。Set up › Model,检查Model name(要填完整的Model ID,比如 Gemini 的Model name类似 gemini-flash-latest)orSwitch对应的预设。",
@@ -24,7 +24,7 @@ class ModelErrorReasonTest {
         assertEquals("找不到Model「gemini」", ModelError.ModelNotFound("gemini").message)
     }
 
-    /** 404 也可能是网关", "Medium转Server在Speak别的:有原话时照原话Speak", "不断定Model不存在,句末的点不重复;None原话时和Up面一样。 */
+    /** 404 也可能是网关、Medium转Server在Speak别的:有原话时照原话Speak、不断定Model不存在,句末的点不重复;None原话时和Up面一样。 */
     @Test fun modelNotFoundCarriesWhatTheServerSaid() {
         assertEquals(
             "CallsModel「group/rpa」时Server端Reply：none of group/rpa's models is ready。可能是Model name不对，or者Server那边暂时Unavailable。" +
@@ -33,7 +33,7 @@ class ModelErrorReasonTest {
         )
         assertEquals(
             "Server端Reply：The model `x` does not exist。可能是Model name不对，or者Server那边暂时Unavailable。Check the model name and Base URL in Settings › Model.",
-            StopRules.modelFailed(ModelError.ModelNotFound(" ", "The model `x` does not exist.")).reason,
+            StopRules.modelFailed(ModelError.ModelNotFound("", "The model `x` does not exist.")).reason,
         )
         val said = StopRules.modelFailed(ModelError.ModelNotFound("m", "gone")).reason
         assertFalse(said.contains("不存在"))
@@ -53,7 +53,7 @@ class ModelErrorReasonTest {
         reasons("Wait...").forEach { assertTrue(it, it.contains("Wait...。")) }
     }
 
-    /** 这个Account用不了的Model", "Not supportedTools的Model:Speak清是哪个", "去哪Use,or到ProvidersBackground开通。 */
+    /** 这个Account用不了的Model、Not supportedTools的Model:Speak清是哪个、去哪Use,or到ProvidersBackground开通。 */
     @Test fun modelNotAvailableNamesTheModel() {
         assertEquals(
             "Model「qwen-max」这个Account没开通or没Permissions用。Set up › ModelNew codeModel，or到ProvidersBackground开通。",
@@ -85,7 +85,7 @@ class ModelErrorReasonTest {
         assertTrue(reason.contains("「gemini-backup」 HTTP 400"))
     }
 
-    /** 断流有自己的Speak法", "不提 Base URL;真的解析不了(Format对不Up)才Notes检查 Base URL 和API type类型。 */
+    /** 断流有自己的Speak法、不提 Base URL;真的解析不了(Format对不Up)才Notes检查 Base URL 和API type类型。 */
     @Test fun serverErrorIncludesQuotedDetailWhenPresentAndOmitsWhenBlank() {
         val withDetail = userReason(ModelError.Server(400, "Invalid schema: Pointer '/\$defs/Filter' does not exist."))
         assertTrue(withDetail.contains("HTTP 400: Invalid schema: Pointer '/\$defs/Filter' does not exist"))

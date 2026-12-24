@@ -34,9 +34,9 @@ data class CapturedResponse(
 /**
  * 一个标签的网络账本(纯逻辑,不碰协议Connection):喂入 `Network.*` 事件,Answer「还有None在途请求」「安静了多久」,
  * 并留着Recent [maxCaptured] 个 XHR/fetch 响应。正文按需取(Calls方用 `Network.getResponseBody` 取回后交给 [putBody]),
- * 只收 JSON/文本", "单个不超过 [maxBodyBytes];All正文合计超过 [maxTotalBodyBytes] 时先丢最早取的。
+ * 只收 JSON/文本、单个不超过 [maxBodyBytes];All正文合计超过 [maxTotalBodyBytes] 时先丢最早取的。
  *
- * 在途计数不算长Connection:事件流", "媒体", "信标", "预取,以及Send超过 [staleMs] 还没回的(长轮询)。
+ * 在途计数不算长Connection:事件流、媒体、信标、预取,以及Send超过 [staleMs] 还没回的(长轮询)。
  * 不是线程安全的,Calls方自己串行。
  */
 class NetworkLedger(
@@ -141,7 +141,7 @@ class NetworkLedger(
         }
     }
 
-    /** Now还在途", "且会拖住「网络空闲」的请求数。 */
+    /** Now还在途、且会拖住「网络空闲」的请求数。 */
     fun inFlight(now: Long): Int = flights.values.count { counts(it, now) }
 
     /** None在途请求,且Recent一次请求FromorUntil已过 [quietMs]。 */
@@ -150,7 +150,7 @@ class NetworkLedger(
     /** 动作From时调:之后Send的请求算「Up次动作以来」的。 */
     /**
      * 本次动作([markAction] 以来)Send的请求还在途,orLast一个Until还不到 [quietMs]:动作后的Wait据此延长。
-     * 动作之前就在途的", "长Connection", "长轮询都不算,页面本身一直在变也不算。
+     * 动作之前就在途的、长Connection、长轮询都不算,页面本身一直在变也不算。
      */
     fun actionBusy(now: Long): Boolean =
         flights.values.any { it.actionSeq == actionSeq && counts(it, now) } || now - lastActionBusyMs < quietMs
@@ -169,7 +169,7 @@ class NetworkLedger(
 
     fun get(id: String): CapturedResponse? = captured[id]?.let { view(it) }
 
-    /** 该去取正文时给出协议参数;已取过", "不该取(非文本", "太Large", "没Done)时为 null,原因见 [CapturedResponse.bodyNote]。 */
+    /** 该去取正文时给出协议参数;已取过、不该取(非文本、太Large、没Done)时为 null,原因见 [CapturedResponse.bodyNote]。 */
     fun bodyToFetch(id: String): BodyFetch? {
         val e = captured[id] ?: return null
         if (e.body != null || noBodyReason(e) != null) return null
@@ -245,7 +245,7 @@ class NetworkLedger(
     companion object {
         /** 只收页面Script发的请求。 */
         private val CAPTURED_TYPES = setOf("XHR", "Fetch")
-        /** 天生长Time不Until", "or页面不等它的请求:不拖住「网络空闲」。 */
+        /** 天生长Time不Until、or页面不等它的请求:不拖住「网络空闲」。 */
         private val LONG_LIVED_TYPES = setOf("EventSource", "WebSocket", "Media", "Ping", "Prefetch", "CSPViolationReport")
         private const val EVENT_STREAM = "text/event-stream"
         private const val MAX_FLIGHTS = 512

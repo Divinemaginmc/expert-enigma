@@ -109,7 +109,7 @@ class BundledKnowledgeTest {
         val defs = toolDispatcher(FakeScreen(), skills = catalog, sandbox = FakeSandbox()).definitions().joinToString("\n")
         val index = File(GuideCatalog::class.java.classLoader.getResource(KnowledgeIndex.RESOURCE)!!.toURI()).readText()
         val lines = GuideRecommender.index(catalog, "帮我回Messages,顺便查Down天气").orEmpty()
-        for (text in listOf(defs, index, lines)) for (old in listOf("domain:", "domains/", "domain/", "\"domain\" ", "device:", "devices/", "\"base\" ")) {
+        for (text in listOf(defs, index, lines)) for (old in listOf("domain:", "domains/", "domain/", "\"domain\"", "device:", "devices/", "\"base\"")) {
             assertFalse("found $old", text.contains(old))
         }
         assertTrue(lines.contains("- skill:"))

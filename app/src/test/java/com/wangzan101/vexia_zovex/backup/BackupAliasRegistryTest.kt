@@ -8,15 +8,15 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * 加密Files靠两张手工表登记（[BackupEngine.ENCRYPTED_FILES] 等", "[BackupPrefs.encryptedKeys]）。
+ * 加密Files靠两张手工表登记（[BackupEngine.ENCRYPTED_FILES] 等、[BackupPrefs.encryptedKeys]）。
  * New增一个加密存储却忘了登记，Export时它会以密文进Package，Use机后New Keystore 解不开。
  *
- * 这里扫 app 主代码里所有 `KeystoreKeyCipher(...)` 的Calls，把别名解析出来（字面量", "本Filesor `类名.常量` 指向的
- * `const val`", "不传参时的Default别名），核对每一个都已登记，or在 [NOT_BACKED_UP] 里写明不进备份的原因。
+ * 这里扫 app 主代码里所有 `KeystoreKeyCipher(...)` 的Calls，把别名解析出来（字面量、本Filesor `类名.常量` 指向的
+ * `const val`、不传参时的Default别名），核对每一个都已登记，or在 [NOT_BACKED_UP] 里写明不进备份的原因。
  * 解析不了的Calls也算Error：别名必须能被这条Test看到。
  *
- * Preferences里的密文Value只登记在 [BackupPrefs.encryptedKeys]：这里还核对每个用 cipher 写 SharedPreferences 的存储都在表里有键", "
- * 表里None已None写入方的过时键，以及系统备份规则（两份 xml", "三段）和 [BackupEngine.SECRET_FILES] 一致。
+ * Preferences里的密文Value只登记在 [BackupPrefs.encryptedKeys]：这里还核对每个用 cipher 写 SharedPreferences 的存储都在表里有键、
+ * 表里None已None写入方的过时键，以及系统备份规则（两份 xml、三段）和 [BackupEngine.SECRET_FILES] 一致。
  */
 class BackupAliasRegistryTest {
 
@@ -28,11 +28,11 @@ class BackupAliasRegistryTest {
     private val srcRoot = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
     private val sources: List<File> = srcRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
 
-    private val callRegex = Regex(" ""(?<!fun )\bKeystoreKeyCipher\(\s*([^()]*?)\s*\)" "")
-    private val defaultRegex = Regex(" ""fun\s+KeystoreKeyCipher\(\s*alias:\s*String\s*=\s*"([^"]+)" "" ")
+    private val callRegex = Regex("""(?<!fun )\bKeystoreKeyCipher\(\s*([^()]*?)\s*\)""")
+    private val defaultRegex = Regex("""fun\s+KeystoreKeyCipher\(\s*alias:\s*String\s*=\s*"([^"]+)"""")
 
     private fun constIn(file: File, name: String): String? =
-        Regex(" ""const\s+val\s+$name\s*=\s*"([^"]+)" "" ").find(file.readText())?.groupValues?.get(1)
+        Regex("""const\s+val\s+$name\s*=\s*"([^"]+)"""").find(file.readText())?.groupValues?.get(1)
 
     private fun resolve(file: File, arg: String): String? {
         Regex("^\"([^\"]+)\"$").find(arg)?.let { return it.groupValues[1] }
@@ -85,13 +85,13 @@ class BackupAliasRegistryTest {
     private fun mentionsRegisteredKey(text: String): Boolean =
         BackupPrefs.encryptedKeys.values.flatten().any {
             when (it) {
-                is BackupPrefs.EncryptedPrefKey.Exact -> text.contains("\"${it.key}\" ")
+                is BackupPrefs.EncryptedPrefKey.Exact -> text.contains("\"${it.key}\"")
                 is BackupPrefs.EncryptedPrefKey.Prefix -> text.contains("\"${it.prefix}")
             }
         }
 
     /**
-     * 每个「既用 cipher 加密", "又往 SharedPreferences 写」的存储，都要在 [BackupPrefs.encryptedKeys] 里登记它写的键。
+     * 每个「既用 cipher 加密、又往 SharedPreferences 写」的存储，都要在 [BackupPrefs.encryptedKeys] 里登记它写的键。
      * 键名由Calls方传进来的（如 MediaServiceKeys），就核对每个构造它的Files。
      */
     @Test fun everyStoreThatEncryptsIntoSharedPreferencesHasItsKeysRegistered() {
@@ -103,8 +103,8 @@ class BackupAliasRegistryTest {
         val missing = mutableListOf<String>()
         writers.forEach { writer ->
             if (mentionsRegisteredKey(writer.readText())) return@forEach
-            val classes = Regex(" ""\bclass\s+(\w+)" "").findAll(writer.readText()).map { it.groupValues[1] }.toSet()
-            val callers = mainSources.filter { it != writer && classes.any { c -> Regex(" ""\b$c\(" "").containsMatchIn(it.readText()) } }
+            val classes = Regex("""\bclass\s+(\w+)""").findAll(writer.readText()).map { it.groupValues[1] }.toSet()
+            val callers = mainSources.filter { it != writer && classes.any { c -> Regex("""\b$c\(""").containsMatchIn(it.readText()) } }
             if (callers.isEmpty()) missing += writer.name
             callers.filterNot { mentionsRegisteredKey(it.readText()) }.forEach { missing += "${it.name} (via ${writer.name})" }
         }
@@ -133,7 +133,7 @@ class BackupAliasRegistryTest {
             .map { "${it.getAttribute("domain")}:${it.getAttribute("path")}" }
     }
 
-    /** 系统备份规则三段（安卓 12 起的Cloud备份", "Device迁移，安卓 11 及以Down）同一份清单；只有Cloud备份另Don’t send runs/（LargeSmallUp限）。 */
+    /** 系统备份规则三段（安卓 12 起的Cloud备份、Device迁移，安卓 11 及以Down）同一份清单；只有Cloud备份另Don’t send runs/（LargeSmallUp限）。 */
     @Test fun systemBackupRulesAgreeAndExcludeEverySecretFile() {
         val cloud = excludes("data_extraction_rules.xml", "cloud-backup")
         val transfer = excludes("data_extraction_rules.xml", "device-transfer")

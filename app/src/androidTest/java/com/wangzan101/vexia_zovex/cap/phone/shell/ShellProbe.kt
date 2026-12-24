@@ -75,7 +75,7 @@ class ShellProbe(private val context: Context) : AutoCloseable {
 
         /**
          * 外壳该Refuse的链接:[LinkPolicy] 拦的每种协议各一条,加Up没指定 App 的Web链接。
-         * 以 [LinkPolicy] 为准Generate,不在Test里另写一份;Phone", "短信这类通信链接是放行的,不在其Medium。
+         * 以 [LinkPolicy] 为准Generate,不在Test里另写一份;Phone、短信这类通信链接是放行的,不在其Medium。
          */
         val REFUSED_LINKS: List<String> get() =
             LinkPolicy.BLOCKED_SCHEMES.sorted().map { "$it:vexia_zovex-refused" } + "https://example.com/"

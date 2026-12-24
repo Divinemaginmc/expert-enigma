@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.miniapp.ui.recent
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 入口Up的Mini apps：Sidebar", "列表页的先后顺序；胶囊入口Settings页里钉着的那格叫什么。 */
+/** 入口Up的Mini apps：Sidebar、列表页的先后顺序；胶囊入口Settings页里钉着的那格叫什么。 */
 class MiniAppEntryPointsTest {
     private fun entry(id: String, createdMs: Long, usedMs: Long) =
         MiniAppEntry(id, id, 1, createdMs, createdMs, usedMs, AppOrigin.Own)

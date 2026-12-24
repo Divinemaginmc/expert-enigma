@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Voice packs页的一项。[progress] 只在Downloading", "orUp次Download failed(还没装Up)时有。
+ * Voice packs页的一项。[progress] 只在Downloading、orUp次Download failed(还没装Up)时有。
  */
 data class VoicePackCard(
     val entry: VoicePackEntry,
@@ -62,7 +62,7 @@ sealed interface VoicePackNotice {
 interface VoicePackOps {
     /** 清单里的Package(CurrentVersions认得的引擎和Model族)。 */
     val packs: List<VoicePackEntry>
-    /** 这台Device能不能跑这个Package(引擎认这个Model族", "处理器架构Supported)。 */
+    /** 这台Device能不能跑这个Package(引擎认这个Model族、处理器架构Supported)。 */
     fun runnable(entry: VoicePackEntry): Boolean
     fun status(entry: VoicePackEntry): VoicePackStatus
     fun preflight(entry: VoicePackEntry): Preflight
@@ -80,7 +80,7 @@ interface VoicePackOps {
  * Settings里「Offline voice packs」一节的Status和动作。[recommended] 是Recommended给Current界面Language的Package(见 [OnDeviceLanguage.recommended]),
  * 排在最前。Device一个Package都跑不了时 [visible] 为 false,整节不Show。
  * Download只在User点按时From:[download] 先过 [VoicePackOps.preflight],空间不够只Notes,按流量计费先问([prompt])。
- * 卡片的Status看Files(不是推送来的):Download进度一变", "ImportDelete做完", "[refresh](页面回到前台)时重算,算在 [io] Up。
+ * 卡片的Status看Files(不是推送来的):Download进度一变、ImportDelete做完、[refresh](页面回到前台)时重算,算在 [io] Up。
  */
 class VoicePacksViewModel(
     private val ops: VoicePackOps,
@@ -121,7 +121,7 @@ class VoicePacksViewModel(
             VoicePackCard(entry, status, shown, entry.id == recommended?.id)
         }
 
-    /** 页面回到前台时调:Files可能在别处被删了", "装Up了。 */
+    /** 页面回到前台时调:Files可能在别处被删了、装Up了。 */
     fun refresh() = tick.update { it + 1 }
 
     fun download(entry: VoicePackEntry) {
@@ -177,7 +177,7 @@ class VoicePacksViewModel(
     }
 
     companion object {
-        /** App 里的一份:清单", "存放和安装器都是进程里共用的那一份;Recommended按Current界面Language。 */
+        /** App 里的一份:清单、存放和安装器都是进程里共用的那一份;Recommended按Current界面Language。 */
         fun forApp(context: Context, scope: CoroutineScope): VoicePacksViewModel {
             val ops = AppVoicePackOps.from(context)
             val recommended = ops.catalog?.let { OnDeviceLanguage.recommended(it, AppLanguage.current(context)) }
@@ -223,16 +223,16 @@ internal fun VoiceModelEnvironment.voicePackCatalogOrNull(): VoicePackCatalog? =
     null
 }
 
-/** 这台Device能不能跑 [entry]:有它的引擎", "引擎认这个Model族", "处理器架构Supported。 */
+/** 这台Device能不能跑 [entry]:有它的引擎、引擎认这个Model族、处理器架构Supported。 */
 internal fun VoiceModelEnvironment.runsVoicePack(entry: VoicePackEntry): Boolean =
     voicePackBackends?.find(entry.backend)?.let { it.supports(entry.family) && it.abiSupported() } == true
 
-/** 这台DeviceUp有能跑的Voice packs:「Offline voice packs」一节", "Choose页的入口和「Download an offline voice pack」Notes都按它Show。 */
+/** 这台DeviceUp有能跑的Voice packs:「Offline voice packs」一节、Choose页的入口和「Download an offline voice pack」Notes都按它Show。 */
 internal fun VoiceModelEnvironment.hasRunnableVoicePacks(): Boolean =
     voicePackCatalogOrNull()?.packs?.any(::runsVoicePack) == true
 
 /**
- * Choose列表里这一项是本机Voice packs", "Files却不在(从备份Restore", "被删):标「Needs download」,Choose照留,DownOK后None重New选。
+ * Choose列表里这一项是本机Voice packs、Files却不在(从备份Restore、被删):标「Needs download」,Choose照留,DownOK后None重New选。
  * 只看Files在不在(旧Versions也算,照样能用),不算校验和。
  */
 internal fun VoiceModelEnvironment.voicePackNeedsDownload(ref: VoiceModelRef): Boolean {

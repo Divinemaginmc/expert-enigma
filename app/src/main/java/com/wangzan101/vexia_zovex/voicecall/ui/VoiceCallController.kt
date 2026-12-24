@@ -79,7 +79,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * 一通通话的页面侧持有物:会话", "前台有None任务On it([busy])", "Speaker", "转写", "Up屏的Conversations流,以及页面此刻显不显;
+ * 一通通话的页面侧持有物:会话、前台有None任务On it([busy])、Speaker、转写、Up屏的Conversations流,以及页面此刻显不显;
  * [screens] 是此刻有Virtual display(orWeb)的任务会话,任务卡Up据此Show「View screen」;[frames] 按任务给出那块屏的Live view。
  */
 @Stable
@@ -91,8 +91,8 @@ class VoiceCallHolder(
     val feed: VoiceCallFeed,
     val screens: StateFlow<Set<String>> = MutableStateFlow(emptySet()),
     val frames: (String) -> StateFlow<Bitmap?>? = { null },
-    /** 这一通接着的会话:通话Records", "跳回Chat都按它。 */
-    val conversationId: String = " ",
+    /** 这一通接着的会话:通话Records、跳回Chat都按它。 */
+    val conversationId: String = "",
 ) {
     /** 这一通的编号(通话Records里的那条)。 */
     val callId: String get() = transcript.callId
@@ -127,7 +127,7 @@ class VoiceCallController(
     /** 通话页Leave页面栈(它在最Up面时退一页);宿主接导航。 */
     var hidePage: () -> Unit = {}
 
-    /** 有一通没Until的通话(在通", "在连", "Error等Retry都算):Other页面顶Up据此Show「On a call · back to the call」。 */
+    /** 有一通没Until的通话(在通、在连、Error等Retry都算):Other页面顶Up据此Show「On a call · back to the call」。 */
     val live: VoiceCallHolder?
         get() = (stage as? VoiceCallStage.InCall)?.call?.takeIf { it.session.state.value !is VoiceCallState.Ended }
 
@@ -152,7 +152,7 @@ class VoiceCallController(
         if (realtime.migrated) runCatching { realtime.credentials() }.getOrNull()
         else deps.credentials(profile.id)
 
-    /** 拆掉Current通话的协程域(UseNew一通", "Collapse终态通话", "宿主Leave时);会话自身已是终态or会被Calls方先落终态。 */
+    /** 拆掉Current通话的协程域(UseNew一通、Collapse终态通话、宿主Leave时);会话自身已是终态or会被Calls方先落终态。 */
     private fun cancelCallScope() {
         callScope?.cancel()
         callScope = null
@@ -250,7 +250,7 @@ class VoiceCallController(
 
     /**
      * 点了通话页Up的任务卡:通话接着通,在通话页Up面Open那件任务的「How it went」,从那里Back就回到通话页;
-     * 还没开跑(Queued)", "找不到运行的,退回Open那件任务的会话。
+     * 还没开跑(Queued)、找不到运行的,退回Open那件任务的会话。
      */
     fun openTask(taskId: String, phase: DeskTaskPhase) {
         val run = VoiceCallTaskLink.runFor(phase, deps.liveRun(taskId)) { deps.turns(taskId) }
@@ -272,11 +272,11 @@ class VoiceCallController(
         stage = null
         cancelCallScope()
         // 页面销毁后Status收集也随之没了:写回在这里兜底。先等会话收尾(Last一段转写先落进聚合),
-        // close 幂等且 NonCancellable,已写过不重复", "域被Cancel也写完。
+        // close 幂等且 NonCancellable,已写过不重复、域被Cancel也写完。
         val session = current.call.session
         val transcript = current.call.transcript
         // 必须挂在比页面长寿的作用域Up:teardown 只在组合销毁时触发,此时 deps.scope 正被Cancel,
-        // 在那里 launch 的函数体根本轮不到执行", "join 也会因父作用域Cancel而抛掉 close
+        // 在那里 launch 的函数体根本轮不到执行、join 也会因父作用域Cancel而抛掉 close
         deps.appScope.launch {
             session.awaitFinished()
             transcript.close()
@@ -472,7 +472,7 @@ class VoiceCallDeps(
     /** 各会话的前台:通话接着发起会话的那一个。 */
     val desks: DeskRegistry,
     val conversationId: () -> String?,
-    /** None发起会话时(Chat页是空白New chat", "从胶囊直开)占一条会话,Chat页也停到这条Up;Back它的编号。 */
+    /** None发起会话时(Chat页是空白New chat、从胶囊直开)占一条会话,Chat页也停到这条Up;Back它的编号。 */
     val newConversation: () -> String,
     /** 前台派出的任务会话属于哪条前台会话;不是任务会话为 null。 */
     val deskParent: (String) -> String? = { null },
@@ -484,13 +484,13 @@ class VoiceCallDeps(
     val attachService: (VoiceCallSession) -> Boolean,
     /** 前台此刻用的Persona(Nickname和Persona层),每次接通时取一次。 */
     val persona: () -> DeskPersona = { DeskPersona() },
-    /** Open一条会话(点任务卡", "那件任务None yet运行可看时进它的会话)。 */
+    /** Open一条会话(点任务卡、那件任务None yet运行可看时进它的会话)。 */
     val openConversation: (String) -> Unit = {},
     /** 在通话页Up面Open一次运行的「How it went」;从那页Back就回到通话页。 */
     val openRun: (runId: String) -> Unit = {},
     /** 一条会话的通话Records([com.wangzan101.vexia_zovex.chat.ConversationCall]),写过就Update。 */
     val calls: (String) -> kotlinx.coroutines.flow.Flow<List<com.wangzan101.vexia_zovex.chat.ConversationCall>> = { kotlinx.coroutines.flow.flowOf(emptyList()) },
-    /** 到Chat页里那条会话", "那一通开头的地方(通话Records里点一条)。 */
+    /** 到Chat页里那条会话、那一通开头的地方(通话Records里点一条)。 */
     val openCallRecord: (conversationId: String, callId: String) -> Unit = { _, _ -> },
     /** 这件任务(会话编号)此刻在跑的那次运行;没在跑为 null。 */
     val liveRun: (String) -> String? = { null },
@@ -522,7 +522,7 @@ fun rememberVoiceCallController(deps: VoiceCallDeps): VoiceCallController {
 }
 
 /**
- * 通话的宿主(放在导航外面,一直在):跟着 [openSignal] 的变化开(or回到)通话;门禁的三个按钮", "Permissions回执", "
+ * 通话的宿主(放在导航外面,一直在):跟着 [openSignal] 的变化开(or回到)通话;门禁的三个按钮、Permissions回执、
  * 回前台重查都接OK。通话页本身是页面栈里的一页([VoiceCallScreen]),[showPage]/[hidePage] 接导航。
  * 宿主不感知前台Server在不在——保活是Server的事,这里只看会话Status。
  */
@@ -582,8 +582,8 @@ fun VoiceCallHost(
 }
 
 /**
- * 页面栈里的通话页:只放这一通。Back键", "LeftUpCollapse都是退一页(通话接着通,Other页顶Up有「On a call」那条);
- * 点任务卡在Up面开「How it went」,Back回到这里。None通话可放(进程重建", "通话已拆掉)时直接退出这一页,[onGone] 接导航。
+ * 页面栈里的通话页:只放这一通。Back键、LeftUpCollapse都是退一页(通话接着通,Other页顶Up有「On a call」那条);
+ * 点任务卡在Up面开「How it went」,Back回到这里。None通话可放(进程重建、通话已拆掉)时直接退出这一页,[onGone] 接导航。
  */
 @Composable
 fun VoiceCallScreen(controller: VoiceCallController, onGone: () -> Unit) {

@@ -47,7 +47,7 @@ internal fun InteractiveOperationScreen(run: ScreenControl, frame: Bitmap?, mode
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var busy by remember(run.key) { mutableStateOf(false) }
-    var text by remember(run.key) { mutableStateOf(" ") }
+    var text by remember(run.key) { mutableStateOf("") }
     val manual = control == ManualControl.State.Manual
     var viewport by remember(run.key) { mutableStateOf(IntSize.Zero) }
     var resizing by remember(run.key) { mutableStateOf(false) }
@@ -123,7 +123,7 @@ internal fun InteractiveOperationScreen(run: ScreenControl, frame: Bitmap?, mode
                     maxLines = 3)
                 TextButton(enabled = !busy && !resizing && text.isNotEmpty(), onClick = {
                     val entered = text
-                    perform { run.screenText(w, h, entered).also { if (it) text = " " } }
+                    perform { run.screenText(w, h, entered).also { if (it) text = "" } }
                 }) { Text(stringResource(R.string.screen_control_send_text)) }
             }
         }),

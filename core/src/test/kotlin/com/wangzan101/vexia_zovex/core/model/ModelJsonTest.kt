@@ -15,7 +15,7 @@ import org.junit.Test
 
 /** 各家Model交回 JSON 的Look不同:一个容忍的读法,读不出再问一次只要 JSON。 */
 class ModelJsonTest {
-    private val verdict = " ""{"checks": [{"criterion": "电量", "status": "met", "quote": "86%"}], "verdict": "pass", "reason": "屏Up有"}" ""
+    private val verdict = """{"checks": [{"criterion": "电量", "status": "met", "quote": "86%"}], "verdict": "pass", "reason": "屏Up有"}"""
 
     @Test fun readsObjectsInTheShapesModelsReplyIn() {
         val shapes = listOf(
@@ -27,7 +27,7 @@ class ModelJsonTest {
             // 前面先有一段不是 JSON 的花括号
             "按 {checks, verdict} 的FormatAnswer:$verdict",
             // 字符串里的括号不打乱配平
-            " ""{"checks": [{"criterion": "Title含 } 和 {", "status": "met", "quote": "a}b{"}], "verdict": "pass", "reason": "x"}" "",
+            """{"checks": [{"criterion": "Title含 } 和 {", "status": "met", "quote": "a}b{"}], "verdict": "pass", "reason": "x"}""",
         )
         for (s in shapes) assertTrue(s, Verifier.parse(s)?.verdict == Verdict.Pass)
         assertNull(ModelJson.firstObject("None JSON"))
@@ -35,9 +35,9 @@ class ModelJsonTest {
     }
 
     @Test fun keyVariantsAreAccepted() {
-        val o = ModelJson.firstObject(" ""{"Final_Verdict": "x", "VERDICT": "pass"}" "")!!
+        val o = ModelJson.firstObject("""{"Final_Verdict": "x", "VERDICT": "pass"}""")!!
         assertEquals("pass", o.field("verdict")!!.jsonPrimitive.content)
-        val v = Verifier.parse(" ""{"Checks": [{"Criterion": "电量", "Status": "MET", "Quote": "86%"}], "Verdict": "Pass", "Reason": "ok"}" "")!!
+        val v = Verifier.parse("""{"Checks": [{"Criterion": "电量", "Status": "MET", "Quote": "86%"}], "Verdict": "Pass", "Reason": "ok"}""")!!
         assertEquals(Verdict.Pass, v.verdict)
         assertEquals("met", v.checks.single().status)
     }

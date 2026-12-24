@@ -31,7 +31,7 @@ class ChannelPairingTest {
             assertTrue(text, ChannelPairing.matches(text, code))
         }
         assertFalse(ChannelPairing.matches("!pair WRONG1", code))
-        assertFalse(ChannelPairing.matches(" ", code))
+        assertFalse(ChannelPairing.matches("", code))
         assertFalse(ChannelPairing.matches("AB23CD", " "))
         assertNull(ChannelPairing.parse("   "))
     }

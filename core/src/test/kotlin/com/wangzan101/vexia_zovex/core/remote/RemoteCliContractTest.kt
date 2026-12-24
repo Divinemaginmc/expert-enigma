@@ -15,7 +15,7 @@ class RemoteCliContractTest {
     @Test fun realCliCompletesLifecycleOverThePlainApiOnly() {
         val tasks = FakeRemoteTasks()
         val host = RemoteHost(tasks, { "contract-test-token" }, 0, false, "test", protocol = McpEndpoint)
-        // 自己起监Listen", "Remember CLI 请求过的路径,核对它一次也没走 MCP。
+        // 自己起监Listen、Remember CLI 请求过的路径,核对它一次也没走 MCP。
         val paths = java.util.Collections.synchronizedList(mutableListOf<String>())
         val server = MiniHttpServer(RemoteHost.bindAddress(false, 0), { req -> paths += req.path; host.handle(req) })
         val directory = Files.createTempDirectory("vexia_zovex-cli-contract").toFile()
@@ -48,7 +48,7 @@ class RemoteCliContractTest {
             assertEquals(requestId, id)
             assertEquals(goal, tasks.get(id)!!.goal)
             assertEquals(1, cli("task", "list")["tasks"]!!.jsonArray.size)
-            // 翻页:第一页带 next_before,用它取Down一页,两页合起来是All任务", "不重不漏
+            // 翻页:第一页带 next_before,用它取Down一页,两页合起来是All任务、不重不漏
             val other = cli("task", "run", "--goal", "第二个任务")["task_id"]!!.jsonPrimitive.content
             val first = cli("task", "list", "--limit", "1")
             val cursor = first["next_before"]!!.jsonPrimitive.content

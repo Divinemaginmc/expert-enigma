@@ -13,7 +13,7 @@ import org.junit.Test
 import java.util.Base64
 
 /**
- * Anthropic", "Responses 和不接池的Capabilities(Images", "Read aloud", "决策", "Video", "Search接地)也按密钥池轮Use:
+ * Anthropic、Responses 和不接池的Capabilities(Images、Read aloud、决策、Video、Search接地)也按密钥池轮Use:
  * 每次请求现取一把,被拒(429/401/403)记账UseDown一把,每把最多试一次;不会把连起来的整串密钥当成一把Send去。
  */
 class KeyPoolCoverageTest {
@@ -26,7 +26,7 @@ class KeyPoolCoverageTest {
         ),
     )
 
-    /** Remember每次被拒的密钥和Status", "用OK的密钥;池按被拒的密钥BackDown一把,和 [KeyPoolManager] 同一套记账。 */
+    /** Remember每次被拒的密钥和Status、用OK的密钥;池按被拒的密钥BackDown一把,和 [KeyPoolManager] 同一套记账。 */
     private class Pool(vararg poolKeys: String) {
         val keys = poolKeys.toMutableList()
         val rejected = mutableListOf<Pair<String, Int>>()
@@ -47,9 +47,9 @@ class KeyPoolCoverageTest {
             server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
             server.enqueue(MockResponse().setResponseCode(429).setBody("{}"))
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json")
-                .setBody(" ""{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}" ""))
+                .setBody("""{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}"""))
             val pool = Pool("k1", "k2", "k3")
-            val model = AnthropicModel(server.url("/").toString(), " ", "m", caps, OkHttpClient(),
+            val model = AnthropicModel(server.url("/").toString(), "", "m", caps, OkHttpClient(),
                 keySupplier = pool.next, keyLedger = pool.reject)
 
             assertEquals(listOf(Part.Text("ok")), model.complete("s", emptyList(), emptyList()).parts)
@@ -74,7 +74,7 @@ class KeyPoolCoverageTest {
             ))
             val pool = Pool("k1", "k2")
             val chunks = mutableListOf<String>()
-            val model = AnthropicModel(server.url("/").toString(), " ", "m", caps, OkHttpClient(),
+            val model = AnthropicModel(server.url("/").toString(), "", "m", caps, OkHttpClient(),
                 keySupplier = pool.next, keyLedger = pool.reject)
 
             val reply = model.completeStreaming("s", emptyList(), emptyList(), chunks::add)
@@ -109,7 +109,7 @@ class KeyPoolCoverageTest {
         } finally { server.shutdown() }
     }
 
-    /** 订阅Sign in", "AccountSign in的 Responses 不接密钥池:令牌被拒照旧报错,不Use密钥。 */
+    /** 订阅Sign in、AccountSign in的 Responses 不接密钥池:令牌被拒照旧报错,不Use密钥。 */
     @Test fun `responses without a pool does not rotate`() = runTest {
         val server = MockWebServer().also { it.start() }
         try {
@@ -129,7 +129,7 @@ class KeyPoolCoverageTest {
         try {
             server.enqueue(MockResponse().setResponseCode(429).setBody("{}"))
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json")
-                .setBody(" ""{"data":[{"b64_json":"$png"}]}" ""))
+                .setBody("""{"data":[{"b64_json":"$png"}]}"""))
             val pool = Pool("k1", "k2")
             val model = OpenAiImagesModel(server.url("/v1").toString(), null, "m", ImageCapabilities(supportsEdit = false),
                 OkHttpClient(), keySupplier = pool.next, keyLedger = pool.reject)
@@ -149,14 +149,14 @@ class KeyPoolCoverageTest {
         try {
             image.enqueue(MockResponse().setResponseCode(403).setBody("{}"))
             image.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"$png"}}]}}]}" "",
+                """{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"$png"}}]}}]}""",
             ))
             val pool = Pool("k1", "k2")
-            val model = GeminiImageModel(image.url("/").toString(), " ", "m", ImageCapabilities(supportsEdit = false),
+            val model = GeminiImageModel(image.url("/").toString(), "", "m", ImageCapabilities(supportsEdit = false),
                 OkHttpClient(), keySupplier = pool.next, keyLedger = pool.reject)
 
             assertEquals(1, model.generate(ImageRequest("a cat")).images.size)
-            // 403 和 401 在适配器里都归 ModelError.Auth,池对两者一样标耗尽;这里只认「Use的是这把", "Use成了」
+            // 403 和 401 在适配器里都归 ModelError.Auth,池对两者一样标耗尽;这里只认「Use的是这把、Use成了」
             assertEquals(listOf("k1"), pool.rejected.map { it.first })
             assertEquals(listOf("k1", "k2"), (1..2).map { image.takeRequest().getHeader("x-goog-api-key") })
         } finally { image.shutdown() }
@@ -167,10 +167,10 @@ class KeyPoolCoverageTest {
         try {
             tts.enqueue(MockResponse().setResponseCode(429).setBody("{}"))
             tts.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/L16;rate=24000","data":"aGVsbG8="}}]}}]}" "",
+                """{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/L16;rate=24000","data":"aGVsbG8="}}]}}]}""",
             ))
             val pool = Pool("k1", "k2")
-            val model = GeminiTtsModel(tts.url("/").toString(), " ", "m", TtsCapabilities(), OkHttpClient(),
+            val model = GeminiTtsModel(tts.url("/").toString(), "", "m", TtsCapabilities(), OkHttpClient(),
                 keySupplier = pool.next, keyLedger = pool.reject)
 
             model.synthesize(TtsRequest("hi", "Kore"))
@@ -228,7 +228,7 @@ class KeyPoolCoverageTest {
         try {
             server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
             val pool = Pool("only")
-            val model = AnthropicModel(server.url("/").toString(), " ", "m", caps, OkHttpClient(),
+            val model = AnthropicModel(server.url("/").toString(), "", "m", caps, OkHttpClient(),
                 keySupplier = pool.next, keyLedger = pool.reject)
 
             val error = runCatching { model.complete("s", emptyList(), emptyList()) }.exceptionOrNull()
@@ -244,7 +244,7 @@ class KeyPoolCoverageTest {
         val server = MockWebServer().also { it.start() }
         try {
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json")
-                .setBody(" ""{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}" ""))
+                .setBody("""{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}"""))
             val model = AnthropicModel(server.url("/").toString(), "single", "m", caps, OkHttpClient())
 
             model.complete("s", emptyList(), emptyList())
@@ -258,7 +258,7 @@ class KeyPoolCoverageTest {
         try {
             server.enqueue(MockResponse().setResponseCode(500).setBody("{}"))
             val pool = Pool("k1", "k2")
-            val model = AnthropicModel(server.url("/").toString(), " ", "m", caps, OkHttpClient(),
+            val model = AnthropicModel(server.url("/").toString(), "", "m", caps, OkHttpClient(),
                 keySupplier = pool.next, keyLedger = pool.reject)
 
             val error = runCatching { model.complete("s", emptyList(), emptyList()) }.exceptionOrNull()
@@ -269,15 +269,15 @@ class KeyPoolCoverageTest {
         } finally { server.shutdown() }
     }
 
-    /** Video:Submit被拒时UseDown一把密钥Resend;任务建OK后的查询", "Cancel都用Submit时那把。 */
+    /** Video:Submit被拒时UseDown一把密钥Resend;任务建OK后的查询、Cancel都用Submit时那把。 */
     @Test fun `video submit rotates and later polls keep the submitting key`() = runBlocking {
         val server = MockWebServer().also { it.start() }
         try {
             server.enqueue(MockResponse().setResponseCode(429).setBody("{}"))
-            server.enqueue(MockResponse().setBody(" ""{"id":"job-1"}" ""))
-            server.enqueue(MockResponse().setBody(" ""{"status":"succeeded","content":{"video_url":"http://cdn/v.mp4"}}" ""))
+            server.enqueue(MockResponse().setBody("""{"id":"job-1"}"""))
+            server.enqueue(MockResponse().setBody("""{"status":"succeeded","content":{"video_url":"http://cdn/v.mp4"}}"""))
             val pool = Pool("k1", "k2")
-            val model = ArkSeedanceModel(server.url("/api/v3").toString().trimEnd('/'), " ", "m",
+            val model = ArkSeedanceModel(server.url("/api/v3").toString().trimEnd('/'), "", "m",
                 ArkSeedance.COMMON, OkHttpClient(), pollMs = 1, timeoutMs = 5_000,
                 keySupplier = pool.next, keyLedger = pool.reject)
 
@@ -293,16 +293,16 @@ class KeyPoolCoverageTest {
         } finally { server.shutdown() }
     }
 
-    /** OpenAI Video(和Up一条同构):Submit被拒时UseDown一把密钥Resend;任务建OK后的查询", "Download都用Submit时那把。 */
+    /** OpenAI Video(和Up一条同构):Submit被拒时UseDown一把密钥Resend;任务建OK后的查询、Download都用Submit时那把。 */
     @Test fun `openai video submit rotates and later polls and downloads keep the submitting key`() = runBlocking {
         val server = MockWebServer().also { it.start() }
         try {
-            server.enqueue(MockResponse().setResponseCode(429).setBody(" ""{"error":{"message":"slow down","type":"rate_limit_exceeded"}}" ""))
-            server.enqueue(MockResponse().setBody(" ""{"id":"video_1","status":"queued"}" ""))
-            server.enqueue(MockResponse().setBody(" ""{"id":"video_1","status":"completed"}" ""))
+            server.enqueue(MockResponse().setResponseCode(429).setBody("""{"error":{"message":"slow down","type":"rate_limit_exceeded"}}"""))
+            server.enqueue(MockResponse().setBody("""{"id":"video_1","status":"queued"}"""))
+            server.enqueue(MockResponse().setBody("""{"id":"video_1","status":"completed"}"""))
             server.enqueue(MockResponse().setBody("mp4"))
             val pool = Pool("k1", "k2")
-            val model = OpenAiVideosModel(server.url("/v1").toString().trimEnd('/'), " ", "sora-2",
+            val model = OpenAiVideosModel(server.url("/v1").toString().trimEnd('/'), "", "sora-2",
                 OpenAiVideos.capabilities("sora-2"), OkHttpClient(), pollMs = 1, timeoutMs = 5_000,
                 keySupplier = pool.next, keyLedger = pool.reject)
 
@@ -322,11 +322,11 @@ class KeyPoolCoverageTest {
     @Test fun `openai video submit rotates on an invalid key and rethrows when the pool runs out`() = runBlocking {
         val server = MockWebServer().also { it.start() }
         try {
-            fun rejected() = MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"Incorrect API key","type":"invalid_api_key"}}" "")
+            fun rejected() = MockResponse().setResponseCode(401).setBody("""{"error":{"message":"Incorrect API key","type":"invalid_api_key"}}""")
             server.enqueue(rejected())
             server.enqueue(rejected())
             val pool = Pool("k1", "k2")
-            val model = OpenAiVideosModel(server.url("/v1").toString().trimEnd('/'), " ", "sora-2",
+            val model = OpenAiVideosModel(server.url("/v1").toString().trimEnd('/'), "", "sora-2",
                 OpenAiVideos.capabilities("sora-2"), OkHttpClient(), pollMs = 1, timeoutMs = 5_000,
                 keySupplier = pool.next, keyLedger = pool.reject)
 
@@ -338,12 +338,12 @@ class KeyPoolCoverageTest {
         } finally { server.shutdown() }
     }
 
-    /** None池就照旧:一把 Key", "被拒就抛,不Resend。 */
+    /** None池就照旧:一把 Key、被拒就抛,不Resend。 */
     @Test fun `openai video submit without a pool does not rotate`() = runBlocking {
         val server = MockWebServer().also { it.start() }
         try {
-            server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"Incorrect API key","type":"invalid_api_key"}}" ""))
-            val model = OpenAiVideosModel(server.url("/v1").toString().trimEnd('/'), " ", "sora-2",
+            server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"message":"Incorrect API key","type":"invalid_api_key"}}"""))
+            val model = OpenAiVideosModel(server.url("/v1").toString().trimEnd('/'), "", "sora-2",
                 OpenAiVideos.capabilities("sora-2"), OkHttpClient(), pollMs = 1, timeoutMs = 5_000)
 
             val error = runCatching { model.generate(VideoRequest("a cat", 5, "16:9", "720p")) }.exceptionOrNull()
@@ -357,11 +357,11 @@ class KeyPoolCoverageTest {
     @Test fun `openai video backend hands the pool to the adapter`() = runBlocking {
         val server = MockWebServer().also { it.start() }
         try {
-            fun rejected() = MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"Incorrect API key","type":"invalid_api_key"}}" "")
+            fun rejected() = MockResponse().setResponseCode(401).setBody("""{"error":{"message":"Incorrect API key","type":"invalid_api_key"}}""")
             server.enqueue(rejected())
             server.enqueue(rejected())
             val pool = Pool("k1", "k2")
-            val model = OpenAiVideos.create(VideoEndpoint(server.url("/v1").toString().trimEnd('/'), " ", "sora-2", OkHttpClient(),
+            val model = OpenAiVideos.create(VideoEndpoint(server.url("/v1").toString().trimEnd('/'), "", "sora-2", OkHttpClient(),
                 nextKey = pool.next, keyLedger = pool.reject))
 
             val error = runCatching { model.generate(VideoRequest("a cat", 5, "16:9", "720p")) }.exceptionOrNull()
@@ -410,16 +410,16 @@ class KeyPoolCoverageTest {
         val server = MockWebServer().also { it.start() }
         try {
             server.enqueue(MockResponse().setResponseCode(403).setBody(
-                " ""{"type":"error","error":{"type":"permission_error","message":"Request denied. Model not available for this organization."}}" "",
+                """{"type":"error","error":{"type":"permission_error","message":"Request denied. Model not available for this organization."}}""",
             ))
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}" "",
+                """{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}""",
             ))
             // 和真池一样轮询:没被记账的那把还在池里
             val keys = listOf("k1", "k2")
             var turn = 0
             val rejected = mutableListOf<Pair<String, Int>>()
-            val model = AnthropicModel(server.url("/").toString(), " ", "claude-x", caps, OkHttpClient(),
+            val model = AnthropicModel(server.url("/").toString(), "", "claude-x", caps, OkHttpClient(),
                 keySupplier = { keys[turn++ % keys.size] }, keyLedger = { key, _, status -> rejected += key to status })
 
             assertEquals(listOf(Part.Text("ok")), model.complete("s", emptyList(), emptyList()).parts)
@@ -434,13 +434,13 @@ class KeyPoolCoverageTest {
         try {
             repeat(2) {
                 server.enqueue(MockResponse().setResponseCode(403).setBody(
-                    " ""{"error":{"code":403,"message":"Your project does not have access to the model gemini-x.","status":"PERMISSION_DENIED"}}" "",
+                    """{"error":{"code":403,"message":"Your project does not have access to the model gemini-x.","status":"PERMISSION_DENIED"}}""",
                 ))
             }
             val keys = listOf("k1", "k2")
             var turn = 0
             val rejected = mutableListOf<Pair<String, Int>>()
-            val model = GeminiModel(server.url("/").toString(), " ", "gemini-x", caps, OkHttpClient(),
+            val model = GeminiModel(server.url("/").toString(), "", "gemini-x", caps, OkHttpClient(),
                 keySupplier = { keys[turn++ % keys.size] }, keyLedger = { key, _, status -> rejected += key to status })
 
             val error = runCatching { model.complete("s", emptyList(), emptyList()) }.exceptionOrNull()
@@ -456,7 +456,7 @@ class KeyPoolCoverageTest {
         val server = MockWebServer().also { it.start() }
         try {
             server.enqueue(MockResponse().setResponseCode(429).setBody(
-                " ""{"error":{"message":"You exceeded your current quota, please check your plan and billing details.","type":"insufficient_quota","code":"insufficient_quota"}}" "",
+                """{"error":{"message":"You exceeded your current quota, please check your plan and billing details.","type":"insufficient_quota","code":"insufficient_quota"}}""",
             ))
             server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody(
                 "data: {\"type\":\"response.completed\",\"response\":{\"output\":[" +
@@ -482,11 +482,11 @@ class KeyPoolCoverageTest {
         try {
             repeat(2) {
                 server.enqueue(MockResponse().setResponseCode(429).setBody(
-                    " ""{"error":{"code":429,"message":"Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-x","status":"RESOURCE_EXHAUSTED"}}" "",
+                    """{"error":{"code":429,"message":"Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-x","status":"RESOURCE_EXHAUSTED"}}""",
                 ))
             }
             val pool = Pool("k1", "k2")
-            val model = GeminiModel(server.url("/").toString(), " ", "gemini-x", caps, OkHttpClient(),
+            val model = GeminiModel(server.url("/").toString(), "", "gemini-x", caps, OkHttpClient(),
                 keySupplier = pool.next, keyLedger = pool.reject)
 
             val error = runCatching { model.complete("s", emptyList(), emptyList()) }.exceptionOrNull()
@@ -502,12 +502,12 @@ class KeyPoolCoverageTest {
         val server = MockWebServer().also { it.start() }
         try {
             server.enqueue(MockResponse().setResponseCode(400).setBody(
-                " ""{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_INVALID","domain":"googleapis.com"}]}}" "",
+                """{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_INVALID","domain":"googleapis.com"}]}}""",
             ))
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json")
-                .setBody(" ""{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP"}]}" ""))
+                .setBody("""{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP"}]}"""))
             val pool = Pool("bad", "good")
-            val model = GeminiModel(server.url("/").toString(), " ", "gemini-x", caps, OkHttpClient(),
+            val model = GeminiModel(server.url("/").toString(), "", "gemini-x", caps, OkHttpClient(),
                 keySupplier = pool.next, keyLedger = pool.reject)
 
             assertEquals(listOf(Part.Text("ok")), model.complete("s", emptyList(), emptyList()).parts)
@@ -522,10 +522,10 @@ class KeyPoolCoverageTest {
         val server = MockWebServer().also { it.start() }
         try {
             server.enqueue(MockResponse().setResponseCode(400).setBody(
-                " ""{"error":{"code":400,"message":"Invalid JSON payload received. Unknown name at 'contents'.","status":"INVALID_ARGUMENT"}}" "",
+                """{"error":{"code":400,"message":"Invalid JSON payload received. Unknown name at 'contents'.","status":"INVALID_ARGUMENT"}}""",
             ))
             val pool = Pool("k1", "k2")
-            val model = GeminiModel(server.url("/").toString(), " ", "gemini-x", caps, OkHttpClient(),
+            val model = GeminiModel(server.url("/").toString(), "", "gemini-x", caps, OkHttpClient(),
                 keySupplier = pool.next, keyLedger = pool.reject)
 
             val error = runCatching { model.complete("s", emptyList(), emptyList()) }.exceptionOrNull()
@@ -536,35 +536,35 @@ class KeyPoolCoverageTest {
         } finally { server.shutdown() }
     }
 
-    /** Gemini 图像", "Read aloud共用同一套 400 API_KEY_INVALID 判定:坏 Key 耗尽,UseDown一把健康 Key OK。 */
+    /** Gemini 图像、Read aloud共用同一套 400 API_KEY_INVALID 判定:坏 Key 耗尽,UseDown一把健康 Key OK。 */
     @Test fun `gemini image and tts also treat http 400 api key invalid as a rejected key`() = runTest {
         val image = MockWebServer().also { it.start() }
         val tts = MockWebServer().also { it.start() }
         try {
             val invalidKey = {
                 MockResponse().setResponseCode(400).setBody(
-                    " ""{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}" "",
+                    """{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}""",
                 )
             }
             val pool = Pool("bad", "good")
             image.enqueue(invalidKey())
             image.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"$png"}}]}}]}" "",
+                """{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"$png"}}]}}]}""",
             ))
-            GeminiImageModel(image.url("/").toString(), " ", "m", ImageCapabilities(supportsEdit = false),
+            GeminiImageModel(image.url("/").toString(), "", "m", ImageCapabilities(supportsEdit = false),
                 OkHttpClient(), keySupplier = pool.next, keyLedger = pool.reject)
                 .generate(ImageRequest("a cat"))
 
             val ttsPool = Pool("bad", "good")
             tts.enqueue(invalidKey())
             tts.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/L16;rate=24000","data":"aGVsbG8="}}]}}]}" "",
+                """{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/L16;rate=24000","data":"aGVsbG8="}}]}}]}""",
             ))
-            GeminiTtsModel(tts.url("/").toString(), " ", "m", TtsCapabilities(), OkHttpClient(),
+            GeminiTtsModel(tts.url("/").toString(), "", "m", TtsCapabilities(), OkHttpClient(),
                 keySupplier = ttsPool.next, keyLedger = ttsPool.reject)
                 .synthesize(TtsRequest("hi", "Kore"))
 
-            // Error式轮Use把 Auth 报成 401(池按它标耗尽),坏的那把Use掉", "OK一把OK
+            // Error式轮Use把 Auth 报成 401(池按它标耗尽),坏的那把Use掉、OK一把OK
             assertEquals(listOf("bad" to 401), pool.rejected)
             assertEquals(listOf("bad" to 401), ttsPool.rejected)
             assertEquals(2, image.requestCount)

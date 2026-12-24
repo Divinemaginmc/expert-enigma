@@ -31,7 +31,7 @@ import org.junit.runner.RunWith
 
 /**
  * 真机:把Compatibility self-check完整跑一遍,和Settings里点「Start」走的是同一个 [AndroidSelfCheck]。
- * 要Built-in helper在运行", "Vexia Zovex 的None障碍开着;Report打在 logcat(标签 VexiaZovexSelfCheck)。Default只要求跑完", "每项都有Conclusion;
+ * 要Built-in helper在运行、Vexia Zovex 的None障碍开着;Report打在 logcat(标签 VexiaZovexSelfCheck)。Default只要求跑完、每项都有Conclusion;
  * 带 `-e selfcheck.strict true` 时还要求None一项Error。
  */
 @RunWith(AndroidJUnit4::class)
@@ -41,7 +41,7 @@ class SelfCheckDeviceTest {
 
     @Test
     fun wholeSelfCheckCompletes() = runBlocking<Unit> {
-        // 和别的真机Test一样先占住共用的助手Connection", "促使None障碍重绑(启动Test时系统会强停 App)
+        // 和别的真机Test一样先占住共用的助手Connection、促使None障碍重绑(启动Test时系统会强停 App)
         DeviceSupport.shell()
         DeviceSupport.service()
         val monitor = SystemStatusMonitor(context, PhoneServices.of(context).shellControl)

@@ -51,7 +51,7 @@ class HelperHub internal constructor(
 
     private val handoffDiagnostics = HandoffDiagnostics()
 
-    /** 本次启动尝试的交接Refuse;不含口令", "Binder", "Package路径or具体 UID。 */
+    /** 本次启动尝试的交接Refuse;不含口令、Binder、Package路径or具体 UID。 */
     val lastHandoffRejection: String? get() = handoffDiagnostics.lastRejection
 
     /** 经助手代连本进程的 WebView 调试套接字;助手不在时抛 IOException,助手Refuseor连不Up为 null。 */
@@ -141,7 +141,7 @@ class HelperHub internal constructor(
     }
 
     /**
-     * 助手来交接。只收 shell(uid 2000)", "自报 uid/pid 与Calls方一致", "跑的是Current这份 APK", "口令对的;
+     * 助手来交接。只收 shell(uid 2000)、自报 uid/pid 与Calls方一致、跑的是Current这份 APK、口令对的;
      * 再调一次 Binder 确认它确实在来交接的这个进程里,Last才用掉口令并Use发Down一枚。
      */
     @Synchronized
@@ -268,7 +268,7 @@ class HelperHub internal constructor(
  * Built-in helper交接 Binder 的入口。要对 shell 开放所以是 exported,清单里另要求 INTERACT_ACROSS_USERS_FULL
  * (shell 有,普通 App None),普通 App 连 provider 都拿不到;真正的把关在 [HelperHub.offer]。
  * 落点是 App 的那一份([PhoneServices.of]):App 对象在 provider 之前就构造OK了,但交接Calls可能早于or与 Application.onCreate 同时到达;
- * 安全靠 VexiaZovexApp.phone 与 [HelperHub] 里口令都是同步的 lazy(谁先到谁建", "只建一次),[HelperHub.offer] 本身也加了锁,不依赖 onCreate 先跑完。
+ * 安全靠 VexiaZovexApp.phone 与 [HelperHub] 里口令都是同步的 lazy(谁先到谁建、只建一次),[HelperHub.offer] 本身也加了锁,不依赖 onCreate 先跑完。
  */
 open class HandoffProvider : ContentProvider() {
     override fun onCreate() = true

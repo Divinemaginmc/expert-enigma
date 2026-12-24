@@ -42,7 +42,7 @@ import com.wangzan101.vexia_zovex.settings.ui.models.edit
 import com.wangzan101.vexia_zovex.ui.components.PermissionDenial
 import com.wangzan101.vexia_zovex.settings.ui.models.use
 
-/** Conversations页Attachments要读的东西:选Chinese件的NameLargeSmall", "Camera落点", "点开已Send的Attachments。读盘的都在Background线程。 */
+/** Conversations页Attachments要读的东西:选Chinese件的NameLargeSmall、Camera落点、点开已Send的Attachments。读盘的都在Background线程。 */
 object AttachFiles {
     /** 选Chinese件(Content URI 字符串)的Name和LargeSmall;读不到Name时用AddressLast一段,NameNoneExtensions名时按类型补Up,读不到LargeSmall为 0。 */
     suspend fun describe(context: Context, uris: List<String>): List<PendingAttachment> = withContext(Dispatchers.IO) {
@@ -177,7 +177,7 @@ object AttachFiles {
     }
 }
 
-/** Photo能不能直接读:All", "只给了部分(安卓 14 起)", "没给。 */
+/** Photo能不能直接读:All、只给了部分(安卓 14 起)、没给。 */
 enum class PhotoAccess { Full, Partial, None }
 
 /** Attachments面板里「Recent photos」:Permissions和媒体库里的Photo。 */
@@ -291,7 +291,7 @@ private fun decodeSmall(bytes: ByteArray, px: Int): ImageBitmap =
         d.setTargetSampleSize(sample)
     }.asImageBitmap()
 
-/** 读一张Attachments图(在Background);还没读到", "读不到时为 null。 */
+/** 读一张Attachments图(在Background);还没读到、读不到时为 null。 */
 @Composable
 fun rememberAttachImage(image: AttachImage, px: Int): ImageBitmap? {
     val context = LocalContext.current

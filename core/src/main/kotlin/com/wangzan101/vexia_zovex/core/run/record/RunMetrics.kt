@@ -5,34 +5,34 @@ import kotlinx.serialization.Serializable
 
 /**
  * 一次运行的Small结,All由Run records里的事件算出(纯函数,见 [of]),落盘后不随事件Clear而丢(见 [RunMetricsStore])。
- * Time都从 [RunEvent.TaskStarted] 算起:之前的准备(载入知识", "连Phone)不计。
+ * Time都从 [RunEvent.TaskStarted] 算起:之前的准备(载入知识、连Phone)不计。
  *
  * - [totalMs]:From到 [RunEvent.TaskEnded];没Until的([ended] 为 false)到Last一个事件。
  * - [firstFeedbackMs]:From到User第一次看到这次运行的实际进展——最早一条真执行了的ModelReply到手([RunEvent.ModelReply.repliedAtMs],
- *   旧Records用它的 [RunEvent.atMs]):这时界面Show它的Progress notes", "要做的事orAnswer;or最早一条活动(回放不经Model时,第一步做完)。
+ *   旧Records用它的 [RunEvent.atMs]):这时界面Show它的Progress notes、要做的事orAnswer;or最早一条活动(回放不经Model时,第一步做完)。
  *   Change派掉的Light modelReply不算(User看不到);Answer逐段Show时第一段字会Earlier,没Records,不算。两样都None为 null。
  * - [modelCalls]:ModelReply事件数,即主循环的请求次数(含Change派掉的Light modelReply,[lightCalls] 是其MediumLight model的);
  *   [callsWithoutUsage] 是其MediumProvidersNo usage reported的。token 是这些Reply的用量之和([inputTokens] 含 [cachedTokens])。
  * - [allCalls] 等:运行期间经计量的All外层逻辑Calls([RunEvent.ModelCalls],含旁路Calls和外层Retry);
  *   [allHttpCalls] 是实际 HTTP 请求数(另含适配器内部Resend),旧RecordsNone这项时为 null。
  * - [modelMs]:各次Reply的请求耗时之和(Last一次请求Send到收完);之前Error的请求和退避另记在 [retryWaitMs]。
- * - [observeMs] / [actMs]:顶层Tool calling(Model直接调的", "回放的)的执行耗时,按执行入口给活动定的种类分:风险为Read only的是读
- *   (Reading the screen", "Read web page", "列元素", "Screenshot", "查资料……),其余是Actions(点", "Input", "滑", "Open app……)。一批动作", "页面Script的外层Calls里,
- *   子步Medium的读计入读", "其余计入Actions,不重复计;None活动的控制类Calls(Wait", "问User", "请确认", "交给User", "Speak做不成)不算读也不算Actions。
+ * - [observeMs] / [actMs]:顶层Tool calling(Model直接调的、回放的)的执行耗时,按执行入口给活动定的种类分:风险为Read only的是读
+ *   (Reading the screen、Read web page、列元素、Screenshot、查资料……),其余是Actions(点、Input、滑、Open app……)。一批动作、页面Script的外层Calls里,
+ *   子步Medium的读计入读、其余计入Actions,不重复计;None活动的控制类Calls(Wait、问User、请确认、交给User、Speak做不成)不算读也不算Actions。
  *   [uiWaitMs] 是各次Calls为节奏有意停的Time(ToolResult.waitMs,一批动作记在外层;Name沿用旧的),不算Actions;
  *   等界面稳定的Time看 [settleMs]。
- * - [settleMs] / [typeMs] / [paceMs] / [readMs] / [shotMs] / [ocrMs] / [gestureMs]:各步(含子步,各记各的不重复)里等界面稳定or变化", "
- *   一段一段Type", "为节奏有意停", "读控件树", "Screenshot给Model", "认屏UpText", "动作本身的Time之和(见 [StepTiming]);都含在读", "Actions的耗时里,
+ * - [settleMs] / [typeMs] / [paceMs] / [readMs] / [shotMs] / [ocrMs] / [gestureMs]:各步(含子步,各记各的不重复)里等界面稳定or变化、
+ *   一段一段Type、为节奏有意停、读控件树、Screenshot给Model、认屏UpText、动作本身的Time之和(见 [StepTiming]);都含在读、Actions的耗时里,
  *   互不重叠,用来看慢在哪。旧RecordsNone这几项为 0。
- * - [otherMs]:总时长减Model", "读", "Actions,剩Down的是等User", "Retry退避", "控制类Calls", "Check与Other开销。
- * - [steps]:主循环走到第几轮(真执行了的Reply里最Large的步号);[observeCalls] / [actCalls] 是读", "Actions各做了几次(含子步)。
+ * - [otherMs]:总时长减Model、读、Actions,剩Down的是等User、Retry退避、控制类Calls、Check与Other开销。
+ * - [steps]:主循环走到第几轮(真执行了的Reply里最Large的步号);[observeCalls] / [actCalls] 是读、Actions各做了几次(含子步)。
  * - [outcome]:[RunEvent.TaskEnded.outcome],没Until为 unfinished;[failKind] 是Error的类别;[judged] 是交出Answer后另判的结局。
  */
 @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
 @Serializable
 data class RunMetrics(
-    val runId: String = " ",
-    val goal: String = " ",
+    val runId: String = "",
+    val goal: String = "",
     val startedAtMs: Long = 0,
     val totalMs: Long = 0,
     val ended: Boolean = false,
@@ -79,10 +79,10 @@ data class RunMetrics(
      * 按事件顺序累计;[build] 随时可调。Run records的写线程用它边写边算,不必在收尾时重读整份Records。
      * 只留每个Tools结果的几项数字,不留原文。
      */
-    class Builder(private val runId: String = " ") {
+    class Builder(private val runId: String = "") {
         private class Tool(val step: Int, val source: String, val callId: String?, val durationMs: Long, val waitMs: Long)
 
-        private var goal = " "
+        private var goal = ""
         private var started: Long? = null
         private var last = 0L
         private var ended: RunEvent.TaskEnded? = null
@@ -209,18 +209,18 @@ data class RunMetrics(
         private const val OBSERVE = "observe"
         private const val ACT = "act"
         private const val ROLE_LIGHT = "light"
-        /** Package在外层Calls里的子步:一批动作里的一步", "页面Script里的一个动作。 */
+        /** Package在外层Calls里的子步:一批动作里的一步、页面Script里的一个动作。 */
         private val NESTED = setOf("batch", "script")
         private val SUCCESS = setOf("succeeded", "unverified")
         private val NOT_DONE = setOf("partial", "not_possible")
 
         /** 一次运行的Small结;NoneFrom事件时为 null。 */
-        fun of(events: List<RunEvent>, runId: String = " "): RunMetrics? = Builder(runId).apply { events.forEach(::add) }.build()
+        fun of(events: List<RunEvent>, runId: String = ""): RunMetrics? = Builder(runId).apply { events.forEach(::add) }.build()
     }
 }
 
 /**
- * 多次运行的汇总([of]):Success rate", "Time taken与第一次反馈的Medium位数", "平均来回次数与 token,以及Time的去向(各项之和占总时长之和)。
+ * 多次运行的汇总([of]):Success rate、Time taken与第一次反馈的Medium位数、平均来回次数与 token,以及Time的去向(各项之和占总时长之和)。
  * 第一次反馈只在有这一项的运行里取Medium位数;一次都None为 null。
  */
 data class RunStats(

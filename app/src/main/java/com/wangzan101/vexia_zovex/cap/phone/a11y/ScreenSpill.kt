@@ -73,10 +73,10 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
         runCatching { screen.a11y.packageManager.queryIntentActivities(home, 0).map { it.activityInfo.packageName } }.getOrDefault(emptyList()).toSet()
     }
 
-    /** 不算开到主屏Up的:Vexia Zovex 自己", "桌面 App。 */
+    /** 不算开到主屏Up的:Vexia Zovex 自己、桌面 App。 */
     internal val notSpills: Set<String> by lazy { homeApps + screen.a11y.packageName }
 
-    /** User自己Open app 的系统入口:桌面", "系统界面(Notifications栏", "Recent任务)。 */
+    /** User自己Open app 的系统入口:桌面、系统界面(Notifications栏、Recent任务)。 */
     internal val launchSurfaces: Set<String> by lazy { homeApps + SystemPackages.SYSTEM_UI }
 
     /** 系统记的Last一次启动是不是User从系统入口Open [pkg]([MainScreenSpill.userLaunched]);读不到算不是。 */
@@ -85,7 +85,7 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
         return MainScreenSpill.userLaunched(pkg, MainScreenSpill.lastStart(dump), launchSurfaces)
     }
 
-    /** 动作之前:请Built-in helper盯着主屏,Remember此刻两块屏最Up面的任务;None屏", "接管Mediumor助手Not supported时为 null(不盯)。 */
+    /** 动作之前:请Built-in helper盯着主屏,Remember此刻两块屏最Up面的任务;None屏、接管Mediumor助手Not supported时为 null(不盯)。 */
     internal fun armSpillWatch(): Watch? {
         if (!screen.hasDisplay || screen.handedOver()) return null
         val count = ScreenAccessibility.mainInteractionCount()
@@ -110,7 +110,7 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
                         // Vexia Zovex 浮层自己的控件Tap不是UserOpen了别的 App;系统触摸事件None这种Package名歧义
                         (systemTouch || e.packageName?.toString() != screen.a11y.packageName)
                     ) {
-                        // 系统触摸事件带有真实发生时刻;Notifications栏", "桌面等不发控件Tap事件的入口也不能漏掉
+                        // 系统触摸事件带有真实发生时刻;Notifications栏、桌面等不发控件Tap事件的入口也不能漏掉
                         val at = if (systemTouch) e.eventTime else SystemClock.uptimeMillis()
                         userTaps.addLast(MainScreenSpill.Tap(at, e.packageName?.toString()))
                         while (userTaps.size > AndroidScreen.MAX_USER_TAPS) userTaps.pollFirst()
@@ -139,15 +139,15 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
         for (v in MainScreenSpill.decide(arrivals, w.since, AndroidScreen.SPILL_WINDOW_MS, w.topBefore, notSpills, userTaps.toList(), homeApps, userActiveBefore)) {
             val a = v.arrival
             val pkg = a.packageName ?: continue
-            // User自己从桌面", "Notifications栏Open的不是这次动作开的,不挪也不报
+            // User自己从桌面、Notifications栏Open的不是这次动作开的,不挪也不报
             if (v is MainScreenSpill.PullBack && userLaunched(pkg)) {
                 Log.i(AndroidScreen.TAG, "task ${a.taskId} ($pkg) was opened by the user from a launch surface; leaving it on the main screen")
                 continue
             }
-            // 开到User主屏Up的不在App access边界看的那块屏Up:被禁用的不挪", "不读
+            // 开到User主屏Up的不在App access边界看的那块屏Up:被禁用的不挪、不读
             screen.appAccess.current().denial(pkg)?.let { throw it }
             last = when (v) {
-                // 系统问Open哪一个的先按Choose框处理;要User亲手处理的弹窗(Sign inVerify", "Account确认一类)留在主屏,不挪到 Vexia Zovex 的屏Up
+                // 系统问Open哪一个的先按Choose框处理;要User亲手处理的弹窗(Sign inVerify、Account确认一类)留在主屏,不挪到 Vexia Zovex 的屏Up
                 is MainScreenSpill.PullBack -> leaveForUser(a, pkg, w) ?: leavePopup(a, pkg) ?: pullBack(a, pkg) ?: last
                 is MainScreenSpill.InUse -> Spill(OpenedElsewhere(pkg, screen.appLabel(pkg), pulledBack = false, inProfile = inProfileOf(pkg, a.userId)), null)
             }
@@ -158,7 +158,7 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
 
     /**
      * Up一次动作的盯梢还没过期时再问一次(那个动作过了一会儿才开出来的);过期了就清掉。
-     * User在主屏Up选完", "处理完之后要Speak的,先Speak这个。
+     * User在主屏Up选完、处理完之后要Speak的,先Speak这个。
      */
     internal suspend fun lateSpill(): Spill? {
         pendingReport?.let { pendingReport = null; return it }
@@ -172,8 +172,8 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
     }
 
     /**
-     * 冒到主屏Up的是要User亲手处理的弹窗(Sign inVerify", "Account确认", "Pay确认一类):不挪,留在User屏Up。
-     * 判据:系统AccountSign inServer(登记了Account认证器", "None桌面图标的Package)的页面,顶层窗口不是整屏(Conversations框", "底部弹层),窗口里有Password框,or页面本身不进Recent任务(excludeFromRecents)。
+     * 冒到主屏Up的是要User亲手处理的弹窗(Sign inVerify、Account确认、Pay确认一类):不挪,留在User屏Up。
+     * 判据:系统AccountSign inServer(登记了Account认证器、None桌面图标的Package)的页面,顶层窗口不是整屏(Conversations框、底部弹层),窗口里有Password框,or页面本身不进Recent任务(excludeFromRecents)。
      * 这类窗口挪到 Vexia Zovex 的屏Up就从User眼前消失,User也就没法在主屏Up点确认。不是为 null。
      * noHistory 不算:很多 App 的开屏页带着它,算进来就把普通 App 当成了弹窗。
      */
@@ -208,9 +208,9 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
 
     /**
      * 这个Package是不是系统的AccountSign inServer:登记了Account认证器(AccountManager.authenticatorTypes,平台Data),自己又None桌面图标
-     * (None LAUNCHER 入口)。这种PackageNone自己的首页,冒到主屏Up的只会是加Account", "Sign in", "Verify", "CAPTCHA一类页面,本身就是User的事,
-     * 整屏", "NonePassword框也不能挪到 Vexia Zovex 的屏Up。有桌面图标的认证器Package(同步联系人的Chat App", "邮箱 App 等)不算,
-     * 它们的会话", "Share", "写信页照常挪回。认证器表每次现读:New装的认证器也认得出,这一步只在有页面冒到主屏时才走。
+     * (None LAUNCHER 入口)。这种PackageNone自己的首页,冒到主屏Up的只会是加Account、Sign in、Verify、CAPTCHA一类页面,本身就是User的事,
+     * 整屏、NonePassword框也不能挪到 Vexia Zovex 的屏Up。有桌面图标的认证器Package(同步联系人的Chat App、邮箱 App 等)不算,
+     * 它们的会话、Share、写信页照常挪回。认证器表每次现读:New装的认证器也认得出,这一步只在有页面冒到主屏时才走。
      */
     internal fun isAuthenticatorUi(pkg: String): Boolean {
         val authenticators = runCatching { AccountManager.get(screen.a11y).authenticatorTypes.mapNotNull { it.packageName }.toSet() }
@@ -222,7 +222,7 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
         return MainScreenSpill.authenticatorUi(pkg, authenticators, hasLauncher)
     }
 
-    /** 窗口None遮住整块屏:Conversations框", "底部弹层", "悬浮窗一类。 */
+    /** 窗口None遮住整块屏:Conversations框、底部弹层、悬浮窗一类。 */
     internal fun isNarrow(window: AccessibilityWindowInfo, metrics: android.util.DisplayMetrics): Boolean {
         val bounds = Rect()
         window.getBoundsInScreen(bounds)
@@ -278,7 +278,7 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
 
     /**
      * 任务在Next matchChange动屏幕的动作前调:等User在主屏Up选完(选之前一直盯着主屏)。选完后,开到主屏Up的普通页面挪回 Vexia Zovex 的屏
-     * (只挪,Open它的仍是原来那个 App);要User亲手处理的(要输Password", "窗口读不到,像Pay", "指纹)留在主屏,Back [AndroidScreen.PickResult.NeedsUser];
+     * (只挪,Open它的仍是原来那个 App);要User亲手处理的(要输Password、窗口读不到,像Pay、指纹)留在主屏,Back [AndroidScreen.PickResult.NeedsUser];
      * 开在了 Vexia Zovex 屏Up的一并算进来;User把问题关了就照实Speak。没在等时为 null。
      */
     suspend fun awaitUserPick(): AndroidScreen.PickResult? = withContext(Dispatchers.IO) {
@@ -394,7 +394,7 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
         val copy = when (o.inProfile) {
             OpenedElsewhere.OTHER_PROFILE -> " It is the other copy of the app (clone or other profile): if the user did not ask for that copy, go back and pick the other option."
             OpenedElsewhere.MAIN_PROFILE -> " It is the main copy of the app."
-            else -> " "
+            else -> ""
         }
         return when {
             o.closed -> "The user closed the system's question on their screen without picking, so nothing was opened. Decide what to do next; do not simply repeat the action."

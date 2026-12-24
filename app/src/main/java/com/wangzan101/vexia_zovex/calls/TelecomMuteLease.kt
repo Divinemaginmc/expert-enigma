@@ -108,10 +108,10 @@ internal fun shellAudioStopDiagnostic(reason: String?): CallText? = when (val co
     }
 }
 
-/** PhoneAudio路由的数Value摘要:后端", "收音(rx)/发音(tx)Device类型码(AudioDeviceInfo.TYPE_*,-1 Unknown)", "系统采集Format。 */
+/** PhoneAudio路由的数Value摘要:后端、收音(rx)/发音(tx)Device类型码(AudioDeviceInfo.TYPE_*,-1 Unknown)、系统采集Format。 */
 internal fun shellAudioRoute(mode: Int, rxDevice: Int, txDevice: Int, deviceRate: Int, deviceChannels: Int): String {
     val backend = when (mode) { 1 -> "direct"; 2 -> "redirect"; else -> "mode $mode" }
-    val capture = if (deviceRate > 0) ", capture ${deviceRate}Hz/${deviceChannels}ch" else " "
+    val capture = if (deviceRate > 0) ", capture ${deviceRate}Hz/${deviceChannels}ch" else ""
     return "($backend, rx type $rxDevice, tx type $txDevice$capture)"
 }
 

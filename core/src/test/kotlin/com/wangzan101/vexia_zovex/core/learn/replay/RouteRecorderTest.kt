@@ -18,7 +18,7 @@ class RouteRecorderTest {
     private val home = Anchors("com.notes", listOf("备忘录", "All笔记"))
     private val editor = Anchors("com.notes", listOf("New笔记", "Done"))
     private val newBtn = Selector("button", "New", "n:id/new", listOf(800, 900, 999, 999), 0)
-    private val field = Selector("edit", " ", "n:id/body", listOf(0, 120, 999, 900), 0)
+    private val field = Selector("edit", "", "n:id/body", listOf(0, 120, 999, 900), 0)
 
     private fun target(step: Int, tool: String, args: String, sel: Selector? = null, before: Anchors = home, after: Anchors = editor, effective: Boolean = true,
                        callId: String = "c$step", protected: Boolean = false) =
@@ -28,29 +28,29 @@ class RouteRecorderTest {
         RunEvent.ToolResult(step.toLong(), step, tool, json, true, null, callId = callId)
 
     /** 一次Check passed的OK运行;[middle] 插在动作之间。 */
-    private fun run(vararg middle: RunEvent, typed: String = "Today天气不错", typedResult: String = " ""{"ok":true,"typed":6,"secret":false,"verification":"match"}" "",
+    private fun run(vararg middle: RunEvent, typed: String = "Today天气不错", typedResult: String = """{"ok":true,"typed":6,"secret":false,"verification":"match"}""",
                     goal: String = this.goal) = listOf(
         RunEvent.TaskStarted(0, goal, "m"),
         RunEvent.Criteria(1, listOf("写了"), emptyList()),
-        target(1, "phone_launch_app", " ""{"package":"com.notes"}" "", before = Anchors(null, emptyList()), after = home),
-        result(1, "phone_launch_app", " ""{"ok":true}" ""),
-        RunEvent.ToolResult(2, 2, "phone_observe", " ""{"ok":true,"currentApp":"com.notes"}" "", null, 1),
-        target(3, "phone_tap", " ""{"ref":"@e2","snapshotId":"s1"}" "", newBtn),
-        result(3, "phone_tap", " ""{"ok":true,"changed":true}" ""),
+        target(1, "phone_launch_app", """{"package":"com.notes"}""", before = Anchors(null, emptyList()), after = home),
+        result(1, "phone_launch_app", """{"ok":true}"""),
+        RunEvent.ToolResult(2, 2, "phone_observe", """{"ok":true,"currentApp":"com.notes"}""", null, 1),
+        target(3, "phone_tap", """{"ref":"@e2","snapshotId":"s1"}""", newBtn),
+        result(3, "phone_tap", """{"ok":true,"changed":true}"""),
         *middle,
-        target(4, "phone_type_text", " ""{"ref":"@e9","snapshotId":"s2","text":"$typed"}" "", field, before = editor, after = Anchors("com.notes", listOf("Save"))),
+        target(4, "phone_type_text", """{"ref":"@e9","snapshotId":"s2","text":"$typed"}""", field, before = editor, after = Anchors("com.notes", listOf("Save"))),
         result(4, "phone_type_text", typedResult),
         // 另一次Calls的结果(同一步号)不能拿来Pairing
-        result(4, "phone_type_text", " ""{"ok":true,"secret":false}" "", callId = "other"),
+        result(4, "phone_type_text", """{"ok":true,"secret":false}""", callId = "other"),
         RunEvent.Verifier(5, "pass", "{}"),
         RunEvent.TaskEnded(6, "succeeded", "写OK了"),
     )
 
     @Test fun recordsOnlyEffectiveWrites() {
         val events = run(
-            target(3, "phone_tap", " ""{"x":10,"y":10}" "", effective = false),
-            result(3, "phone_tap", " ""{"ok":true,"changed":false}" ""),
-            target(3, "phone_scroll", " ""{"direction":"down"}" "", effective = false),
+            target(3, "phone_tap", """{"x":10,"y":10}""", effective = false),
+            result(3, "phone_tap", """{"ok":true,"changed":false}"""),
+            target(3, "phone_scroll", """{"direction":"down"}""", effective = false),
         )
         val r = RouteRecorder.record(goal, events, nowMs = 99, tools = TOOLS)!!
         assertEquals(listOf("phone_launch_app", "phone_tap", "phone_type_text"), r.steps.map { it.tool })
@@ -65,8 +65,8 @@ class RouteRecorderTest {
     @Test fun runsThatUsedTheBrowserAreNotRecorded() {
         // Web任务:用过 web_navigate,之后在WebUp点的是共用的 tap,也不记
         val events = run(
-            RunEvent.ModelReply(3, 3, " ", "web_navigate", "{}", null, null, null),
-            result(3, "web_navigate", " ""{"ok":true,"surface":"web"}" ""),
+            RunEvent.ModelReply(3, 3, "", "web_navigate", "{}", null, null, null),
+            result(3, "web_navigate", """{"ok":true,"surface":"web"}"""),
         )
         assertNull(RouteRecorder.record(goal, events, 0, TOOLS))
     }
@@ -88,19 +88,19 @@ class RouteRecorderTest {
     }
 
     @Test fun typedTextNotASlotMeansNoRoute() {
-        // 不在原话里", "太短", "在原话里出现不止一次", "被更长的槽吞掉:都不记
+        // 不在原话里、太短、在原话里出现不止一次、被更长的槽吞掉:都不记
         assertNull(RouteRecorder.record(goal, run(typed = "日记"), 1, TOOLS))
         assertNull(RouteRecorder.record("写个a", run(typed = "a", goal = "写个a"), 1, TOOLS))
         val twice = "写Today天气不错,Today天气不错"
         assertNull(RouteRecorder.record(twice, run(goal = twice), 1, TOOLS))
-        val swallowed = run(target(3, "phone_type_text", " ""{"text":"天气"}" "", field, callId = "s"), result(3, "phone_type_text", " ""{"ok":true,"secret":false}" "", callId = "s"))
+        val swallowed = run(target(3, "phone_type_text", """{"text":"天气"}""", field, callId = "s"), result(3, "phone_type_text", """{"ok":true,"secret":false}""", callId = "s"))
         assertNull(RouteRecorder.record(goal, swallowed, 1, TOOLS))
     }
 
     @Test fun targetNameInGoalBecomesSlot() {
         val memo = Selector("button", "备忘录", null, listOf(0, 0, 100, 100), 0, uniqueAtRecord = true)
-        val events = run(target(3, "phone_tap", " ""{"ref":"@e1","snapshotId":"s1","target":"备忘录图标"}" "", memo, callId = "m"),
-            result(3, "phone_tap", " ""{"ok":true,"changed":true}" "", callId = "m"))
+        val events = run(target(3, "phone_tap", """{"ref":"@e1","snapshotId":"s1","target":"备忘录图标"}""", memo, callId = "m"),
+            result(3, "phone_tap", """{"ok":true,"changed":true}""", callId = "m"))
         val r = RouteRecorder.record(goal, events, 1, TOOLS)!!
         assertEquals("在{1}里写{2}", r.template)
         assertEquals(2, r.slots)
@@ -110,7 +110,7 @@ class RouteRecorderTest {
         assertFalse("target" in Json.parseToJsonElement(tap.argsJson).jsonObject)
         // 一个字的Name碰巧在原话里:没法可靠绑槽,不记
         val one = Selector("button", "写", null, listOf(0, 0, 1, 1), 0)
-        assertNull(RouteRecorder.record(goal, run(target(3, "phone_tap", "{}", one, callId = "w"), result(3, "phone_tap", " ""{"ok":true,"changed":true}" "", callId = "w")), 1, TOOLS))
+        assertNull(RouteRecorder.record(goal, run(target(3, "phone_tap", "{}", one, callId = "w"), result(3, "phone_tap", """{"ok":true,"changed":true}""", callId = "w")), 1, TOOLS))
     }
 
     @Test fun targetNameContainingSlotValueIsDropped() {
@@ -119,7 +119,7 @@ class RouteRecorderTest {
             add(indexOfFirst { it is RunEvent.Verifier }, target(5, "phone_tap", "{}", sel, callId = "x"))
         }
         val t = RouteRecorder.record(goal, events, 1, TOOLS)!!.steps.last().target!!
-        assertEquals(" ", t.name); assertFalse(t.uniqueAtRecord); assertEquals("n:id/x", t.resourceId)
+        assertEquals("", t.name); assertFalse(t.uniqueAtRecord); assertEquals("n:id/x", t.resourceId)
     }
 
     @Test fun tooManyStepsMeansNoRoute() {
@@ -134,23 +134,23 @@ class RouteRecorderTest {
             RunEvent.State(3, "waiting_takeover", "请Sign in"),
             RunEvent.Confirmation(3, "send", "x", null, null, "declined"),
             RunEvent.Barrier(3, "payment"),
-            RunEvent.ToolResult(3, 3, "request_confirmation", " ""{"ok":false,"error":"payment_requires_takeover"}" "", null, null),
-            RunEvent.ModelReply(3, 3, " ", "web_navigate", "{}", null, null, null),
+            RunEvent.ToolResult(3, 3, "request_confirmation", """{"ok":false,"error":"payment_requires_takeover"}""", null, null),
+            RunEvent.ModelReply(3, 3, "", "web_navigate", "{}", null, null, null),
             target(3, "web_interact", "{}"),
             // 用过Sandbox的How-tos:路线只记屏幕Actions
-            RunEvent.ToolResult(3, 3, "run_command", " ""{"ok":true,"exitCode":0}" "", null, null),
-            RunEvent.ModelReply(3, 3, " ", "share_file", "{}", null, null, null),
+            RunEvent.ToolResult(3, 3, "run_command", """{"ok":true,"exitCode":0}""", null, null),
+            RunEvent.ModelReply(3, 3, "", "share_file", "{}", null, null, null),
         )
         assertNotNull(RouteRecorder.record(goal, run(), 1, TOOLS))
         for (e in spoilers) assertNull(e.toString(), RouteRecorder.record(goal, run(e), 1, TOOLS))
     }
 
     @Test fun passwordInputMeansNoRoute() {
-        assertNull(RouteRecorder.record(goal, run(typedResult = " ""{"ok":true,"typed":6,"secret":true}" ""), 1, TOOLS))
+        assertNull(RouteRecorder.record(goal, run(typedResult = """{"ok":true,"typed":6,"secret":true}"""), 1, TOOLS))
         // Port没Speak不是Password框:按是处理
-        assertNull(RouteRecorder.record(goal, run(typedResult = " ""{"ok":true,"typed":6}" ""), 1, TOOLS))
+        assertNull(RouteRecorder.record(goal, run(typedResult = """{"ok":true,"typed":6}"""), 1, TOOLS))
         assertNull(RouteRecorder.record(goal, run(typed = "***"), 1, TOOLS))
-        val shielded = RunEvent.ToolResult(3, 3, "phone_observe", " ""{"ok":true,"currentApp":"com.notes","protected":true}" "", null, null)
+        val shielded = RunEvent.ToolResult(3, 3, "phone_observe", """{"ok":true,"currentApp":"com.notes","protected":true}""", null, null)
         assertNull(RouteRecorder.record(goal, run(shielded), 1, TOOLS))
         assertNull(RouteRecorder.record(goal, run(target(3, "phone_back", "{}", protected = true, callId = "p")), 1, TOOLS))
         // Password框核对按CallsPairing:配不Up就不记
@@ -164,11 +164,11 @@ class RouteRecorderTest {
             if (it is RunEvent.ActionTarget && it.tool == "phone_tap") it.copy(before = noisy, after = Anchors("com.notes", listOf("Today天气不错", "New笔记"))) else it
         }
         val tap = RouteRecorder.record(goal, events, 1, TOOLS)!!.steps[1]
-        // 数字", "目标自己", "含InputValue的字都不当锚点
+        // 数字、目标自己、含InputValue的字都不当锚点
         assertEquals(listOf("备忘录"), tap.before.texts)
         assertEquals(listOf("New笔记"), tap.after.texts)
         assertTrue(RouteAnchors.stable("All笔记"))
-        for (s in listOf("12:30", "¥25", "2026-10-23", " ", "一二三四五六七八九十一二三")) assertFalse(s, RouteAnchors.stable(s))
+        for (s in listOf("12:30", "¥25", "2026-10-23", "", "一二三四五六七八九十一二三")) assertFalse(s, RouteAnchors.stable(s))
     }
 
     @Test fun noEffectiveStepMeansNoRoute() {
@@ -182,7 +182,7 @@ class RouteRecorderTest {
         assertNull(RouteRecorder.record(goal, run(gap), 1, TOOLS))
         // 批里取到了目标的子步和单步一样记
         val sub = RunEvent.ActionTarget(3, 3, "phone_back", "{}", null, editor, editor, true, "c3.2", source = "batch")
-        assertEquals(listOf("phone_launch_app", "phone_tap", "phone_back", "phone_type_text"), RouteRecorder.record(goal, run(sub, result(3, "phone_back", " ""{"ok":true,"changed":true}" "", "c3.2")), 1, TOOLS)!!.steps.map { it.tool })
+        assertEquals(listOf("phone_launch_app", "phone_tap", "phone_back", "phone_type_text"), RouteRecorder.record(goal, run(sub, result(3, "phone_back", """{"ok":true,"changed":true}""", "c3.2")), 1, TOOLS)!!.steps.map { it.tool })
     }
 
     /** Mini apps页面填进来的Value带着一对看不见的Mark:按原字记,模板里不留Mark,TypeSpeak的同一句也对得Up。 */
@@ -193,7 +193,7 @@ class RouteRecorderTest {
         assertEquals(listOf("TomorrowDown雨"), RouteSlots.extract(r, "在备忘录里写TomorrowDown雨"))
     }
 
-    /** 没成槽的页面Value留在模板里照样标着(模板要交给选路线的Model);按原字比,TypeSpeak的同一句照样对得Up", "同一个模板照样算同一条。 */
+    /** 没成槽的页面Value留在模板里照样标着(模板要交给选路线的Model);按原字比,TypeSpeak的同一句照样对得Up、同一个模板照样算同一条。 */
     @Test fun pageValueLeftInTheTemplateStaysMarked() {
         val asked = PageValues.mark("WebTitle") + "在备忘录里写" + PageValues.mark("Today天气不错")
         val r = RouteRecorder.record(asked, run(goal = asked), 1, TOOLS)!!

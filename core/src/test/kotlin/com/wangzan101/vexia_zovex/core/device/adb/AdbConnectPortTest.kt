@@ -57,7 +57,7 @@ class AdbConnectPortTest {
 
     @Test
     fun stalePortsAreSkippedAndDuplicatesTriedOnce() = runTest {
-        // 缓存", "属性都是旧Port(都连不Up),mDNS 又给了同一个旧Port,Last一个才对
+        // 缓存、属性都是旧Port(都连不Up),mDNS 又给了同一个旧Port,Last一个才对
         val cache = Cache(4000)
         assertEquals("conn@6000", chain(4000, null, cache, mdnsAll = listOf(4000, 6000)).connect(opener(6000)))
         assertEquals(listOf(4000, 6000), attempts)
@@ -78,7 +78,7 @@ class AdbConnectPortTest {
 
     @Test
     fun tlsRejectionOnceIsRetriedOnTheSamePort() = runTest {
-        // 有的系统让另一个Server先接住第一次 TLS 握手", "对谁的证书都拒;紧接着再连就落到 adbd
+        // 有的系统让另一个Server先接住第一次 TLS 握手、对谁的证书都拒;紧接着再连就落到 adbd
         val cache = Cache()
         assertEquals("conn@4000", chain(4000, 5000, cache).connect(flaky(4000, 1, opener(4000))))
         assertEquals(listOf(4000, 4000), attempts)
@@ -133,7 +133,7 @@ class AdbConnectPortTest {
 
     @Test
     fun aStaleEndpointThatRejectsStillLetsTheScanFindTheCurrentPort() = runTest {
-        // 缓存的旧PortUp还有Server回话", "却不认Current钥匙;adbd 已经Use到 41000
+        // 缓存的旧PortUp还有Server回话、却不认Current钥匙;adbd 已经Use到 41000
         val scanner = FakeScanner(mapOf("127.0.0.1" to listOf(4000, 41000)), setOf(AdbEndpoint("127.0.0.1", 41000)))
         val cache = Cache(4000)
         val seen = mutableListOf<ConnectCandidates>()
@@ -183,7 +183,7 @@ class AdbConnectPortTest {
         assertEquals(5000, cache.port)
     }
 
-    /** 每次ConnectionUntil都报一次各Source给了几个候选:连Up的", "全Error的都报。 */
+    /** 每次ConnectionUntil都报一次各Source给了几个候选:连Up的、全Error的都报。 */
     @Test
     fun reportsCandidateCounts() = runTest {
         val seen = mutableListOf<ConnectCandidates>()
@@ -201,7 +201,7 @@ class AdbConnectPortTest {
         assertEquals(ConnectCandidates(0, 0, 0, connected = false), seen.single())
     }
 
-    /** 假扫描:[open] 是各AddressUp开着的Port,[adb] 里的才回 STLS;Remember扫了哪些Address", "Skipped了哪些Port。 */
+    /** 假扫描:[open] 是各AddressUp开着的Port,[adb] 里的才回 STLS;Remember扫了哪些Address、Skipped了哪些Port。 */
     private class FakeScanner(val open: Map<String, List<Int>>, val adb: Set<AdbEndpoint>) : LocalPortScanner {
         val swept = mutableListOf<String>()
         var skipped: Set<Int> = emptySet()

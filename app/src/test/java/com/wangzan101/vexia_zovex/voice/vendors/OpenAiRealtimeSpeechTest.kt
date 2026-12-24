@@ -56,7 +56,7 @@ class OpenAiRealtimeSpeechTest {
         assertEquals("24000", output["format"]!!.jsonObject["rate"]!!.jsonPrimitive.content)
         assertEquals("marin", output.text("voice"))
         assertEquals("1.5", output["speed"]!!.jsonPrimitive.content)
-        // Realtime 自己有的Sound", "CustomSound原样
+        // Realtime 自己有的Sound、CustomSound原样
         assertEquals("coral", OpenAiCallProtocol.speechVoice("coral"))
         assertEquals("my-clone", OpenAiCallProtocol.speechVoice("my-clone"))
 
@@ -75,17 +75,17 @@ class OpenAiRealtimeSpeechTest {
         val server = MockWebServer()
         server.enqueue(MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
-                webSocket.send(" ""{"type":"session.created"}" "")
+                webSocket.send("""{"type":"session.created"}""")
             }
             override fun onMessage(webSocket: WebSocket, text: String) {
                 val frame = Json.parseToJsonElement(text).jsonObject
                 sent += frame
                 if (frame.text("type") != "response.create") return
                 for (pcm in listOf(first, second)) {
-                    webSocket.send(" ""{"type":"response.output_audio.delta","delta":"${Base64.getEncoder().encodeToString(pcm)}"}" "")
+                    webSocket.send("""{"type":"response.output_audio.delta","delta":"${Base64.getEncoder().encodeToString(pcm)}"}""")
                 }
-                webSocket.send(" ""{"type":"response.output_audio_transcript.delta","delta":"hi"}" "")
-                webSocket.send(" ""{"type":"response.done","response":{"status":"completed"}}" "")
+                webSocket.send("""{"type":"response.output_audio_transcript.delta","delta":"hi"}""")
+                webSocket.send("""{"type":"response.done","response":{"status":"completed"}}""")
             }
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                 webSocket.close(code, null)
@@ -113,7 +113,7 @@ class OpenAiRealtimeSpeechTest {
 
     @Test(expected = ModelError.Auth::class)
     fun `an invalid key error ends synthesis as an auth error`() {
-        OpenAiRealtimeSpeech.event(" ""{"type":"error","error":{"code":"invalid_api_key","message":"bad key"}}" "")
+        OpenAiRealtimeSpeech.event("""{"type":"error","error":{"code":"invalid_api_key","message":"bad key"}}""")
     }
 
     private fun JsonObject.text(key: String) = this[key]!!.jsonPrimitive.content

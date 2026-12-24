@@ -97,7 +97,7 @@ class EventTextCacheTest {
         )
         assertEquals(
             EventTextCache.Extraction.Clear,
-            EventTextCache.extractText(AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED, listOf(" "), itemCount = 5),
+            EventTextCache.extractText(AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED, listOf(""), itemCount = 5),
         )
         assertEquals(
             EventTextCache.Extraction.Ignore,
@@ -357,12 +357,12 @@ class EventTextCacheTest {
         var calls = 0
         val fallback: () -> String? = { calls++; "579" }
 
-        // 节点自身有 text 时不查询补盲", "不受干扰
+        // 节点自身有 text 时不查询补盲、不受干扰
         assertNull(ScreenReader.resolveFallbackText("123", null, isPassword = false, fallback = fallback))
         assertEquals(0, calls)
         assertEquals("123", ScreenReader.ownLabelFrom("123", null, "0", fallbackText = null))
 
-        // 节点自身有 contentDescription 时不查询补盲", "不受干扰
+        // 节点自身有 contentDescription 时不查询补盲、不受干扰
         assertNull(ScreenReader.resolveFallbackText(null, "Result 123", isPassword = false, fallback = fallback))
         assertEquals(0, calls)
         assertEquals("Result 123", ScreenReader.ownLabelFrom(null, "Result 123", "0", fallbackText = null))
@@ -372,10 +372,10 @@ class EventTextCacheTest {
         assertEquals(0, calls)
 
         // 节点自身None text 与 contentDescription 时走事件补盲，且优于 hintText
-        val fb = ScreenReader.resolveFallbackText("   ", " ", isPassword = false, fallback = fallback)
+        val fb = ScreenReader.resolveFallbackText("   ", "", isPassword = false, fallback = fallback)
         assertEquals(1, calls)
         assertEquals("579", fb)
-        assertEquals("579", ScreenReader.ownLabelFrom("   ", " ", "0", fallbackText = fb))
+        assertEquals("579", ScreenReader.ownLabelFrom("   ", "", "0", fallbackText = fb))
         assertFalse(ScreenReader.isShowingHint(false, null, null, "0", fallbackText = fb))
 
         // None补盲文本时回退到 hintText 并保持 showingHint=true

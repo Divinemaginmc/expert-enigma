@@ -16,10 +16,10 @@ class CallSettingsGreetingTest {
         assertEquals("YouOK", reopened.state.value.greeting)
         assertEquals("YouOK", reopened.state.value.systemPrompt)
 
-        reopened.save(reopened.state.value.copy(greeting = " "))
-        assertEquals(" ", prefs.getString("greeting", null))
+        reopened.save(reopened.state.value.copy(greeting = ""))
+        assertEquals("", prefs.getString("greeting", null))
         val cleared = CallSettings(prefs).state.value
-        assertEquals(" ", cleared.greeting)
+        assertEquals("", cleared.greeting)
         assertEquals("YouOK", cleared.systemPrompt)
     }
 }

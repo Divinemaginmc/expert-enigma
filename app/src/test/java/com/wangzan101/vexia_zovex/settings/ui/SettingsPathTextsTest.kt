@@ -9,7 +9,7 @@ import java.util.Locale
 /**
  * 界面Text里写的「Settings › … › …」要是Settings里真实的一条路:每一段都是该Language里的页面名,
  * 顺序和 [SettingsSearchIndex] 登记的Location一致(首页Up的分组名不算一层,不写)。
- * SettingsChange了分组", "Change了Name而NotesText没跟Up,这里会Error。15 种Language都查。
+ * SettingsChange了分组、Change了Name而NotesText没跟Up,这里会Error。15 种Language都查。
  */
 class SettingsPathTextsTest {
     @Test
@@ -59,7 +59,7 @@ class SettingsPathTextsTest {
         /** 这些写的是安卓系统「Settings」里的路径,不是 Vexia Zovex 的Settings。 */
         val SYSTEM_SETTINGS_PATHS = setOf("notif_footer", "heads_up_path", "phone_step_dev_body", "phone_trouble_dev")
 
-        /** 页面名后面可以紧跟着字的Language:Medium日文词间不空格,韩文", "土耳其文把助词/词尾直接接在Name后面。 */
+        /** 页面名后面可以紧跟着字的Language:Medium日文词间不空格,韩文、土耳其文把助词/词尾直接接在Name后面。 */
         val GLUED_LANGUAGES = setOf("values-zh", "values-b+zh+Hant", "values-ja", "values-ko", "values-tr")
 
         val LANGUAGES = listOf(

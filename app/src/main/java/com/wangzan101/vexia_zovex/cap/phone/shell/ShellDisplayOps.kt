@@ -12,7 +12,7 @@ import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.FLAG_OW
 import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.displayFlags
 import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.IME_POLICY
 
-// 助手Server:Virtual display创建", "亮屏保活", "方向同步与窗口模式
+// 助手Server:Virtual display创建、亮屏保活、方向同步与窗口模式
 internal fun ShellService.createVirtualDisplay(surface: Surface, width: Int, height: Int, dpi: Int, trusted: Boolean): Int {
     val flags = displayFlags(Build.VERSION.SDK_INT, trusted)
     val vd = displayManager.createVirtualDisplay("vexia_zovex-agent", width, height, dpi, surface, flags)
@@ -72,7 +72,7 @@ internal fun ShellService.ensureOrientationWatch() {
 
 /**
  * 按各屏最Up面任务的Apply窗口比例纠正屏方向。锁里只拍一份屏的Fast照;
- * 查任务", "读字段", "freezeDisplayRotation 和退回的 `wm` 命令都在锁外,不挡建屏", "放屏和启动。
+ * 查任务、读字段、freezeDisplayRotation 和退回的 `wm` 命令都在锁外,不挡建屏、放屏和启动。
  */
 @SuppressLint("PrivateApi")
 internal fun ShellService.syncDisplayOrientations() {
@@ -107,8 +107,8 @@ internal fun ShellService.syncDisplayOrientations() {
 
 /**
  * 只Settings刚建OK Vexia Zovex 屏,不Change主屏。有的系统会把New的外接/Virtual displayDefault设成 freeform,
- * App 因此缩成Small窗,None障碍坐标还会受窗口缩放影响。建屏后", "启动任何页面前明确UseFull screen模式,
- * Later的 App 启动", "页面跳转和从主屏挪回来的任务都沿用这块屏的Strategy。
+ * App 因此缩成Small窗,None障碍坐标还会受窗口缩放影响。建屏后、启动任何页面前明确UseFull screen模式,
+ * Later的 App 启动、页面跳转和从主屏挪回来的任务都沿用这块屏的Strategy。
  */
 @SuppressLint("PrivateApi")
 internal fun ShellService.setFullscreenWindowingMode(displayId: Int) {

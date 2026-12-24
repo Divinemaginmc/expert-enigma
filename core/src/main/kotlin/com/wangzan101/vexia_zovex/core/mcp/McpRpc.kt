@@ -26,13 +26,13 @@ import java.util.Base64
 /**
  * MCP 的 JSON-RPC 处理(Streamable HTTP 传输,只回单个 JSON,不开 SSE 流)。两代协议都认:
  * New一代每个请求自带Versions和客户端Capabilities(`_meta` 里的 `io.modelcontextprotocol/…`,并在 HTTP 头里重复一遍,两边要一致),
- * None握手和会话;老一代先 `initialize` 握手。Server端不发请求", "不发Notifications,也不发会话编号,所以老一代也是NoneStatus的。
- * 进到这里的请求已经过了 [RemoteAccess](令牌", "Source", "限流", "路径)。
+ * None握手和会话;老一代先 `initialize` 握手。Server端不发请求、不发Notifications,也不发会话编号,所以老一代也是NoneStatus的。
+ * 进到这里的请求已经过了 [RemoteAccess](令牌、Source、限流、路径)。
  */
 class McpRpc(
     private val tools: McpTools,
     private val serverVersion: String,
-    /** 每个过了门口", "能读出来的请求:Other partySpeak自己是哪个客户端(没Speak时为空)。 */
+    /** 每个过了门口、能读出来的请求:Other partySpeak自己是哪个客户端(没Speak时为空)。 */
     private val onRequest: (remote: java.net.InetAddress, clientName: String?) -> Unit = { _, _ -> },
 ) {
     fun handle(req: HttpRequest): HttpResponse {
@@ -70,7 +70,7 @@ class McpRpc(
         else legacy(req, id, method, params)
     }
 
-    /** New一代:Versions", "方法", "Tools名在头里各写一遍,和正文对不Up就Refuse;不认的Versions列出认的。 */
+    /** New一代:Versions、方法、Tools名在头里各写一遍,和正文对不Up就Refuse;不认的Versions列出认的。 */
     private fun modern(req: HttpRequest, id: JsonElement, method: String, params: JsonObject, meta: JsonObject, version: String): HttpResponse {
         val headerVersion = req.header("mcp-protocol-version")
         if (headerVersion == null) return error(400, id, HEADER_MISMATCH, "Missing MCP-Protocol-Version header")
@@ -151,7 +151,7 @@ class McpRpc(
         data class Bad(val message: String) : Call
     }
 
-    /** Tools名不认得", "参数不是对象:协议错误。参数Content不对", "任务找不到:Tools执行Error(isError),交给对面的Model看着Change。 */
+    /** Tools名不认得、参数不是对象:协议错误。参数Content不对、任务找不到:Tools执行Error(isError),交给对面的Model看着Change。 */
     private fun callTool(params: JsonObject, client: String?): Call {
         val name = (params["name"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return Call.Bad("params.name must be a string")
         if (!tools.has(name)) return Call.Bad("Unknown tool: $name")
@@ -209,7 +209,7 @@ class McpRpc(
         val LEGACY_VERSIONS = listOf("2025-11-25", "2025-06-18", "2025-03-26")
 
         /**
-         * New一代要求这些方法的完整结果带缓存Notes(`ttlMs`", "`cacheScope`),缺了客户端会拒收整个结果。
+         * New一代要求这些方法的完整结果带缓存Notes(`ttlMs`、`cacheScope`),缺了客户端会拒收整个结果。
          * Tools列表要看This phone接没接DeviceCapabilities,不是人人一样,所以只许同一令牌复用(private),New鲜 5 分钟。
          */
         val CACHEABLE = setOf("server/discover", "tools/list")
@@ -251,7 +251,7 @@ class McpRpc(
 }
 
 /**
- * MCP 的一组Tools:Speak明", "定义和Calls。[call] 的 client 是Other party这次报Up的客户端名(New一代每个请求都带;老一代为 null)。
+ * MCP 的一组Tools:Speak明、定义和Calls。[call] 的 client 是Other party这次报Up的客户端名(New一代每个请求都带;老一代为 null)。
  */
 interface McpTools {
     val instructions: String

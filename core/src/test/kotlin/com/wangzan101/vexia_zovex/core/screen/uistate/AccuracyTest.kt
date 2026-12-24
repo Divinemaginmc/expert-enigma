@@ -26,11 +26,11 @@ class AccuracyTest {
         val prev = loc("Delete")
         assertEquals(Relocation.Ambiguous, relocate(prev, listOf(prev), listOf(prev, prev.copy(centerY = 300)), 720))
         assertEquals(Relocation.Ambiguous, relocate(prev, listOf(prev, prev.copy(centerY = 300)), listOf(prev), 720))
-        assertEquals(Relocation.Ambiguous, relocate(loc(" "), listOf(loc(" ")), listOf(loc(" ")), 720))
+        assertEquals(Relocation.Ambiguous, relocate(loc(""), listOf(loc("")), listOf(loc("")), 720))
     }
 
     @Test fun namelessWithResourceIdCanBeFound() {
-        val prev = loc(" ", rid = "com.x:id/cart")
+        val prev = loc("", rid = "com.x:id/cart")
         assertEquals(Relocation.Found(0), relocate(prev, listOf(prev), listOf(prev.copy(centerX = 120)), 720))
     }
 
@@ -42,7 +42,7 @@ class AccuracyTest {
         assertEquals(Relocation.Found(0), relocate(prev, listOf(prev), listOf(prev.copy(centerY = 100 + 108)), 720))
     }
 
-    // 页面其余部分不动(底栏三项),只有目标自己在变:倒计时", "轮播的预置词", "轮播导致的Context变化
+    // 页面其余部分不动(底栏三项),只有目标自己在变:倒计时、轮播的预置词、轮播导致的Context变化
     private val tabs = listOf(loc("首页", 100, 1500, null), loc("Messages", 360, 1500, "首页"), loc("我的", 620, 1500, "Messages"))
 
     @Test fun sameSpotFoundWhenOnlyItsTextChangedOnAStillPage() {
@@ -65,7 +65,7 @@ class AccuracyTest {
     }
 
     @Test fun differentControlInTheSameSpotIsNeverTaken() {
-        // Name变了", "去掉数字和空白后也对不Up:是另一个控件(or同一控件Use了含义),不能替Model点
+        // Name变了、去掉数字和空白后也对不Up:是另一个控件(or同一控件Use了含义),不能替Model点
         val follow = loc("关注", 600, 300, role = "Button", rid = "com.x:id/follow")
         assertEquals(Relocation.Gone, relocate(follow, tabs + follow, tabs + follow.copy(name = "已关注"), 720))
         val next = loc("Next", 360, 1300, role = "Button", rid = "com.x:id/primary")
@@ -115,7 +115,7 @@ class AccuracyTest {
         override fun read() = text
         override fun write(text: String): Boolean {
             writes++
-            if (text.isEmpty()) { if (clearable && this.text != null) this.text = " " }
+            if (text.isEmpty()) { if (clearable && this.text != null) this.text = "" }
             else if (accepts && this.text != null) this.text = format(text)
             return writeResult
         }
@@ -124,18 +124,18 @@ class AccuracyTest {
     private fun type(f: FakeField, t: String) = runBlocking { typeAndVerify(f, t) }
 
     @Test fun matchWhenTextLands() {
-        assertEquals(Verification.MATCH, type(FakeField(" "), "WLAN"))
+        assertEquals(Verification.MATCH, type(FakeField(""), "WLAN"))
         assertEquals(Verification.MATCH, type(FakeField("旧Content"), "WLAN"))
         // 号码分组加的空格不影响
-        assertEquals(Verification.MATCH, type(FakeField(" ", format = { "138 0013 8000" }), "13800138000"))
+        assertEquals(Verification.MATCH, type(FakeField("", format = { "138 0013 8000" }), "13800138000"))
     }
 
     @Test fun retriesOnlyOnceAndOnlyWhenTheTextDidNotLand() {
-        val landed = FakeField(" ")
+        val landed = FakeField("")
         assertEquals(Verification.MATCH, type(landed, "WLAN"))
         assertEquals(1, landed.writes)
         val first = object : TextField {
-            var writes = 0; var text = " "
+            var writes = 0; var text = ""
             override fun read() = text
             override fun write(text: String): Boolean { writes++; if (writes == 2) this.text = text; return true }
         }
@@ -144,25 +144,25 @@ class AccuracyTest {
     }
 
     @Test fun passwordFieldIsWrittenOnceAndNeverRetried() {
-        // Password框哪怕读得出东西(圆点)", "对不Up,也只写一次
-        val f = FakeField(" ", accepts = false)
+        // Password框哪怕读得出东西(圆点)、对不Up,也只写一次
+        val f = FakeField("", accepts = false)
         assertEquals(Verification.UNKNOWN, runBlocking { typeAndVerify(f, "pw123456", secret = true) })
         assertEquals(1, f.writes)
     }
 
     @Test fun ignoredWriteIsNotMatch() {
-        val f = FakeField(" ", accepts = false)
+        val f = FakeField("", accepts = false)
         assertEquals(Verification.MISMATCH, type(f, "WLAN"))
         assertEquals(2, f.writes) // Retry了一次
     }
 
     @Test fun writeReportedFailedIsAFailedAttempt() {
         // 框里Text变了但动作报Error:不算OK,Retry后仍按Error处理
-        assertEquals(Verification.MISMATCH, type(FakeField(" ", accepts = false, writeResult = false), "WLAN"))
+        assertEquals(Verification.MISMATCH, type(FakeField("", accepts = false, writeResult = false), "WLAN"))
     }
 
     @Test fun containsIsNotEqual() {
-        assertEquals(Verification.MISMATCH, type(FakeField(" ", format = { "${it}Settings" }), "WLAN"))
+        assertEquals(Verification.MISMATCH, type(FakeField("", format = { "${it}Settings" }), "WLAN"))
     }
 
     @Test fun baselineAlreadyTargetAndWriteIgnoredIsNotMatch() {
@@ -182,26 +182,26 @@ class AccuracyTest {
         // 每次写入都Error:界面再怎么变也不是我们打进去的
         assertEquals(Verification.MISMATCH, run(FakeField("请Input关键词", accepts = false, writeResult = false), reacted = true))
         // 框里的字变了但不对:不是「读不回」,仍是没打对
-        assertEquals(Verification.MISMATCH, run(FakeField(" ", format = { "${it}Settings" }), reacted = true))
+        assertEquals(Verification.MISMATCH, run(FakeField("", format = { "${it}Settings" }), reacted = true))
     }
 
-    /** 写进去了但字不对 → 先Clear(读回确认是空的)再重打一次;清不空最多试 CLEAR_TRIES 次,照旧重打一次", "照实回报;全角半角不算不对。 */
+    /** 写进去了但字不对 → 先Clear(读回确认是空的)再重打一次;清不空最多试 CLEAR_TRIES 次,照旧重打一次、照实回报;全角半角不算不对。 */
     @Test fun wrongTextIsClearedUntilEmptyThenRetypedOnce() {
         var first = true
-        val garbled = FakeField(" ", format = { if (first) { first = false; "WW$it" } else it })
+        val garbled = FakeField("", format = { if (first) { first = false; "WW$it" } else it })
         assertEquals(Verification.MATCH, type(garbled, "WLAN"))
         assertEquals(3, garbled.writes)   // 打 1 次 + Clear 1 次(读回空)+ 重打 1 次
 
-        val stubborn = FakeField(" ", clearable = false, format = { "${it}Settings" })
+        val stubborn = FakeField("", clearable = false, format = { "${it}Settings" })
         assertEquals(Verification.MISMATCH, type(stubborn, "WLAN"))
         assertEquals(2 + CLEAR_TRIES, stubborn.writes)   // 打 1 次 + 清 CLEAR_TRIES 次 + 重打 1 次:框里留着打OK字
 
-        assertEquals(Verification.MATCH, type(FakeField(" ", format = { "ＷＬＡＮ" }), "WLAN"))
+        assertEquals(Verification.MATCH, type(FakeField("", format = { "ＷＬＡＮ" }), "WLAN"))
     }
 
     @Test fun retryUsesTheOtherWriteChannel() {
         val f = object : TextField {
-            var text = " "
+            var text = ""
             var directWrites = 0
             var pasteWrites = 0
             override fun read() = text
@@ -234,8 +234,8 @@ class AccuracyTest {
     }
 
     @Test fun emptyTextMeansClear() {
-        assertEquals(Verification.MATCH, type(FakeField("旧Content"), " "))
-        assertEquals(Verification.MISMATCH, type(FakeField("旧Content", clearable = false), " "))
+        assertEquals(Verification.MATCH, type(FakeField("旧Content"), ""))
+        assertEquals(Verification.MISMATCH, type(FakeField("旧Content", clearable = false), ""))
     }
 
     @Test fun labelReadbackIsAmbiguousWithoutChangingTheUsersText() {
@@ -246,7 +246,7 @@ class AccuracyTest {
         assertEquals(false, ambiguousFieldReadback("Search results", "Search", "Search results"))
         assertEquals(false, ambiguousFieldReadback("Search results", "Search", "result"))
         assertEquals(false, ambiguousFieldReadback("Search results", null, "results"))
-        assertEquals(false, ambiguousFieldReadback("Search results", "Search", " "))
+        assertEquals(false, ambiguousFieldReadback("Search results", "Search", ""))
         // User正文恰OK等于目标时由Calls方优先按精确读回处理,不走这个歧义判断。
         assertEquals(false, ambiguousFieldReadback("results", "Search", "results"))
     }
@@ -254,16 +254,16 @@ class AccuracyTest {
     @Test fun ambiguousReadbackStopsBeforeTheSecondWrite() {
         val f = object : TextField {
             var writes = 0
-            override fun read(): String? = if (writes == 0) " " else null
+            override fun read(): String? = if (writes == 0) "" else null
             override fun write(text: String): Boolean { writes++; return true }
         }
         assertEquals(Verification.UNKNOWN, runBlocking { typeAndVerify(f, "results") })
         assertEquals(1, f.writes)
     }
 
-    /** 没Name的控件(原版数字滚轮", "图标按钮)只挪了一Small段还是它;Use了类型", "挪太远", "在列表里", "有Name的都不走这条。 */
+    /** 没Name的控件(原版数字滚轮、图标按钮)只挪了一Small段还是它;Use了类型、挪太远、在列表里、有Name的都不走这条。 */
     @Test fun namelessControlsSurviveASmallMove() {
-        val wheel = ElementLocator("NumberPicker", " ", null, 223, 411, context = "分")
+        val wheel = ElementLocator("NumberPicker", "", null, 223, 411, context = "分")
         assertTrue(nudged(wheel, wheel.copy(centerX = 180, centerY = 346, context = null), 720))
         assertFalse(nudged(wheel, wheel.copy(centerY = 700), 720))
         assertFalse(nudged(wheel, wheel.copy(role = "View", centerX = 180), 720))

@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
 import kotlin.coroutines.resume
 import kotlin.math.abs
 
-/** 真机Test:页面Script读元素树", "读页", "核对Input。夹具经 WebViewAssetLoader 从TestPackage提供,第二个主机名用来造跨源框架。 */
+/** 真机Test:页面Script读元素树、读页、核对Input。夹具经 WebViewAssetLoader 从TestPackage提供,第二个主机名用来造跨源框架。 */
 @RunWith(AndroidJUnit4::class)
 class PageScriptTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
@@ -87,7 +87,7 @@ class PageScriptTest {
     @Test
     fun readsBlobUrlsTheSiteAlreadyRevoked() = runBlocking<Unit> {
         open("files.html")
-        // Web常见的How-tos:GenerateURL", "点Download", "马Up revoke;Download监Listen交来URL时用URL已读不出
+        // Web常见的How-tos:GenerateURL、点Download、马Up revoke;Download监Listen交来URL时用URL已读不出
         suspend fun revokedUrl(text: String) = Json.parseToJsonElement(js(
             "(function(){var u=URL.createObjectURL(new Blob(['$text'],{type:'text/csv'}));URL.revokeObjectURL(u);return u;})()",
         )).jsonPrimitive.content
@@ -193,7 +193,7 @@ class PageScriptTest {
         js("document.getElementById('pw').focus()")
         assertEquals(FieldValue.Password(9), page.fieldValue(null))
         js("document.getElementById('i6').focus()")
-        assertEquals(FieldValue.Text(" "), page.fieldValue(null))
+        assertEquals(FieldValue.Text(""), page.fieldValue(null))
         assertEquals(FieldValue.NotAField, page.fieldValue(refOf("b7")))
     }
 
@@ -307,11 +307,11 @@ class PageScriptTest {
                 " return v && typeof v === 'object' && typeof v.tree === 'function'; } catch (e) { return false; } }).length"
         )
         assertEquals("0", exposed)
-        assertEquals("\"undefined\" ", js("typeof window['$n']()"))
-        assertEquals("\"undefined\" ", js("typeof window['$n']('guess')"))
+        assertEquals("\"undefined\"", js("typeof window['$n']()"))
+        assertEquals("\"undefined\"", js("typeof window['$n']('guess')"))
         assertEquals("false", js("Object.getOwnPropertyDescriptor(window, '$n').configurable"))
         js("try { window['$n'] = null; delete window['$n']; } catch (e) {}")
-        assertEquals("\"function\" ", js("typeof window['$n']"))
+        assertEquals("\"function\"", js("typeof window['$n']"))
     }
 
     @Test
@@ -352,8 +352,8 @@ class PageScriptTest {
         page.tree()
         delay(300)
         val n = page.bridgeName
-        assertEquals("\"function\" ", js("typeof window['$n']"))
-        assertEquals("\"undefined\" ", js("typeof document.getElementById('same').contentWindow['$n']"))
+        assertEquals("\"function\"", js("typeof window['$n']"))
+        assertEquals("\"undefined\"", js("typeof document.getElementById('same').contentWindow['$n']"))
     }
 
     @Test
@@ -362,7 +362,7 @@ class PageScriptTest {
         delay(300)
         page.tree()
         js("document.getElementById('pwframe').contentWindow.reveal()")
-        assertEquals("\"text\" ", js("document.getElementById('pwframe').contentDocument.getElementById('framepw').type"))
+        assertEquals("\"text\"", js("document.getElementById('pwframe').contentDocument.getElementById('framepw').type"))
         assertFalse(page.tree().contains("frame-secret-7"))
     }
 
@@ -398,14 +398,14 @@ class PageScriptTest {
         assertTrue(late.tree().contains("b7"))
         val second = late.bridgeName
         assertTrue("$first vs $second", first != second)
-        assertEquals("\"undefined\" ", js("typeof window['$first']"))
+        assertEquals("\"undefined\"", js("typeof window['$first']"))
     }
 
     @Test
     fun revealedPasswordStaysHidden() = runBlocking<Unit> {
         open("export.html")
         js("revealPassword()")
-        assertEquals("\"text\" ", js("document.getElementById('pw').type"))
+        assertEquals("\"text\"", js("document.getElementById('pw').type"))
         val raw = page.tree()
         assertFalse(raw.contains("pw-secret-1"))
         assertEquals(FieldValue.Password("pw-secret-1".length), page.fieldValue(refOf("pw")))

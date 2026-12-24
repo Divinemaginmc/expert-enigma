@@ -16,7 +16,7 @@ import com.wangzan101.vexia_zovex.cap.phone.shell.SystemIntents
 internal enum class AssistOutcome { Done, Stopped, Failed, NeedsComputer }
 
 /**
- * User点了一次Automatic协助:替User点开Developer options", "USB debugging和Pairing窗口,系统弹出的确认仍由User自己点。
+ * User点了一次Automatic协助:替User点开Developer options、USB debugging和Pairing窗口,系统弹出的确认仍由User自己点。
  * 系统里NoneWireless debugging时开完 USB debugging就停([AssistOutcome.NeedsComputer]),Steer页Use成Start from a computer。
  * Medium途没成([AssistOutcome.Failed])or要用Computer时,如果还停在系统Settings里,就把 Vexia Zovex 叫回前台。
  */

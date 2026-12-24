@@ -7,7 +7,7 @@ import android.provider.MediaStore
 import android.provider.Settings
 
 /**
- * 目标 App 调起的系统界面所在的Package(Permissions框", "Choose器", "Files和PhotoChoose器):出Now前台不算被切走。
+ * 目标 App 调起的系统界面所在的Package(Permissions框、Choose器、Files和PhotoChoose器):出Now前台不算被切走。
  * 按Standard Intent 解析得到,不写死Package名。
  */
 internal object SystemPickers {

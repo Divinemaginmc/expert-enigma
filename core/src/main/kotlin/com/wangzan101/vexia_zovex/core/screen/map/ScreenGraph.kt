@@ -36,7 +36,7 @@ data class ScreenGraph(val app: String, val nodes: Map<String, ScreenNode>) {
     }
 
     /**
-     * 把 [fragment] 按屏 id 并入:同 id 的 anchors/levels/visits/transitions 计数累加", "status provisional→confirmed;
+     * 把 [fragment] 按屏 id 并入:同 id 的 anchors/levels/visits/transitions 计数累加、status provisional→confirmed;
      * New id 追加(保留它的 status)。不同 App 的片段不并(Back原图,防归错 App)。
      */
     fun mergedWith(fragment: ScreenGraph): ScreenGraph {

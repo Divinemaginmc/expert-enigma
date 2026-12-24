@@ -38,7 +38,7 @@ import com.wangzan101.vexia_zovex.chat.ui.ConversationRowContent
 import com.wangzan101.vexia_zovex.chat.ui.DrawerConversation
 
 /**
- * Browser页Up「问 Vexia Zovex」那一块的几种Look:平时的Input条 → 干活Medium的半屏面板(光边", "步骤", "Stop)→ You在页面Up动手后收成Small卡片", "
+ * Browser页Up「问 Vexia Zovex」那一块的几种Look:平时的Input条 → 干活Medium的半屏面板(光边、步骤、Stop)→ You在页面Up动手后收成Small卡片、
  * 顶Up一条「Resume」;Vexia Zovex 问You时面板自己Open。不跑任务,直接给Status。
  */
 @RunWith(AndroidJUnit4::class)
@@ -75,7 +75,7 @@ class PageAskTest {
 
         // User问了:面板Open,Vexia Zovex Working,四周亮光边,Input框Right边是Stop键
         compose.runOnIdle {
-            chat.show("conv-1", card(TaskState.Running(2, " ", reason = "正在点「加入购物车」")), thread)
+            chat.show("conv-1", card(TaskState.Running(2, "", reason = "正在点「加入购物车」")), thread)
             chat.open = true
         }
         compose.onNodeWithTag("page-panel").assertIsDisplayed()
@@ -104,12 +104,12 @@ class PageAskTest {
     @Test
     fun questionOpensThePanelAndEndedRunReturnsToTheBar() {
         start()
-        compose.runOnIdle { chat.show("conv-1", card(TaskState.Running(1, " ")), thread) }
+        compose.runOnIdle { chat.show("conv-1", card(TaskState.Running(1, "")), thread) }
         compose.onNodeWithTag("page-card").assertIsDisplayed()
         compose.runOnIdle { chat.show("conv-1", card(TaskState.WaitingInput("要哪个颜色？", listOf("午夜黑", "Cloud白"))), thread) }
         compose.onNodeWithTag("page-panel").assertIsDisplayed()
         compose.onNodeWithText("午夜黑").assertIsDisplayed()
-        // Until了", "Collapse来:回到Input条
+        // Until了、Collapse来:回到Input条
         compose.runOnIdle {
             chat.show("conv-1", card(TaskState.Succeeded("加OK了")), thread)
             chat.open = false
@@ -123,8 +123,8 @@ class PageAskTest {
         compose.setContent {
             VexiaZovexTheme {
                 Column {
-                    ConversationRowContent(DrawerConversation("a", "挑一个降噪耳机", " ", false, false, true, site = "shop.example.com"))
-                    ConversationRowContent(DrawerConversation("b", "明早的闹钟", " ", false, false, true))
+                    ConversationRowContent(DrawerConversation("a", "挑一个降噪耳机", "", false, false, true, site = "shop.example.com"))
+                    ConversationRowContent(DrawerConversation("b", "明早的闹钟", "", false, false, true))
                 }
             }
         }

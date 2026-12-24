@@ -30,7 +30,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.locator
 internal class Describe(f: ScreenFamily) : ScreenTool(f, "describe") {
     override val verb = Verb.Describe
     override val risk = Risk.Read
-    // 只问Vision model", "不动界面:User插话时撤掉,先读那句话
+    // 只问Vision model、不动界面:User插话时撤掉,先读那句话
     override val yieldsToSteer = true
     override val def by lazy { ToolDef(name,
         describe(),

@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.settings
 
-/** 界面配色:Follow the system(Default)", "Always light", "Always dark。 */
+/** 界面配色:Follow the system(Default)、Always light、Always dark。 */
 enum class ThemeMode {
     System, Light, Dark;
 

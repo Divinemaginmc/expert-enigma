@@ -16,7 +16,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.nio.file.Files
 
-/** 分支Workspace只Copy `inbox/` 和Generate的Audio", "Images", "Video(`out/audio`", "`out/images`", "`out/video`)里的普通Files;符号链接", "这些Directory外的Files都不进去。纯 JVM,不依赖 Android。 */
+/** 分支Workspace只Copy `inbox/` 和Generate的Audio、Images、Video(`out/audio`、`out/images`、`out/video`)里的普通Files;符号链接、这些Directory外的Files都不进去。纯 JVM,不依赖 Android。 */
 class ConversationBrancherTest {
     @get:Rule val tmp = TemporaryFolder()
 

@@ -10,20 +10,20 @@ import org.junit.Test
 import com.wangzan101.vexia_zovex.core.testing.TOOLS
 
 class HistoryPrunerTest {
-    private val big = " ""[{"ref":"@e1","name":"${"x".repeat(500)}"}]" ""
+    private val big = """[{"ref":"@e1","name":"${"x".repeat(500)}"}]"""
     private val task = Message(Role.User, listOf(Part.Text("task")), Author.User)
     private fun obs(id: String) = listOf(
         Message(Role.Assistant, listOf(Part.ToolCall(id, "phone_observe", "{}")), Author.Vexia Zovex),
-        Message(Role.Tool, listOf(Part.ToolResult(id, " ""{"ok":true,"currentApp":"com.x","snapshotId":"s$id","elements":$big}" "", false)), Author.Vexia Zovex),
+        Message(Role.Tool, listOf(Part.ToolResult(id, """{"ok":true,"currentApp":"com.x","snapshotId":"s$id","elements":$big}""", false)), Author.Vexia Zovex),
     )
     private fun tap(id: String) = listOf(
         Message(Role.Assistant, listOf(Part.ToolCall(id, "phone_tap", "{}")), Author.Vexia Zovex),
-        Message(Role.Tool, listOf(Part.ToolResult(id, " ""{"ok":true,"changed":true}" "", false)), Author.Vexia Zovex),
+        Message(Role.Tool, listOf(Part.ToolResult(id, """{"ok":true,"changed":true}""", false)), Author.Vexia Zovex),
     )
     private fun act(id: String, sid: String) = listOf(
         Message(Role.Assistant, listOf(Part.ToolCall(id, "phone_tap", "{}")), Author.Vexia Zovex),
         Message(Role.Tool, listOf(Part.ToolResult(id,
-            " ""{"ok":true,"screen":{"snapshotId":"$sid","base":"x","full":false,"added":$big,"removed":[],"changed":[],"unchanged":3}}" "", false)), Author.Vexia Zovex),
+            """{"ok":true,"screen":{"snapshotId":"$sid","base":"x","full":false,"added":$big,"removed":[],"changed":[],"unchanged":3}}""", false)), Author.Vexia Zovex),
     )
     private fun shot(id: Int) = Message(Role.User, listOf(Part.Text("screen"), Part.Image("AAAA", "image/jpeg", 580, 1280, screenshotId = id)), Author.Vexia Zovex)
 
@@ -42,10 +42,10 @@ class HistoryPrunerTest {
     @Test fun beforeTheLineShrinksExceptLatestFullRead() {
         val h = observations(7)
         val out = HistoryPruner.prune(h, TOOLS, cut)
-        // 线在第 5 次之后:c1–c4 裁掉,线前Recent的全量 c5 和线后的 c6", "c7 原样
+        // 线在第 5 次之后:c1–c4 裁掉,线前Recent的全量 c5 和线后的 c6、c7 原样
         assertEquals(listOf("c5", "c6", "c7"), full(out))
         val first = results(out).first { it.callId == "c1" }.content
-        assertTrue(HistoryPruner.OMITTED in first && "\"snapshotId\":\"sc1\" " in first && "\"currentApp\":\"com.x\" " in first)
+        assertTrue(HistoryPruner.OMITTED in first && "\"snapshotId\":\"sc1\"" in first && "\"currentApp\":\"com.x\"" in first)
         assertEquals(h.size, out.size)
         assertEquals(results(h).map { it.callId }, results(out).map { it.callId })
         // 原历史不变
@@ -57,22 +57,22 @@ class HistoryPrunerTest {
         val structured = listOf(
             Message(Role.Assistant, listOf(Part.ToolCall("structured", "phone_observe", "{}")), Author.Vexia Zovex),
             Message(Role.Tool, listOf(Part.ToolResult("structured",
-                " ""{"ok":true,"snapshotId":"old","elements":$big,"tree":[{"id":1,"nodes":[{"role":"TextView","text":"$long"}]}],"screenMap":{"rows":["$long"]}}" "",
+                """{"ok":true,"snapshotId":"old","elements":$big,"tree":[{"id":1,"nodes":[{"role":"TextView","text":"$long"}]}],"screenMap":{"rows":["$long"]}}""",
                 false)), Author.Vexia Zovex),
         )
         // c2 是线前保留的RecentFull screen,因此 structured 必须按旧界面缩短。
         val h = listOf(task) + structured + obs("c2") + (1..6).flatMap { tap("t$it") }
         val old = results(HistoryPruner.prune(h, TOOLS, cut)).single { it.callId == "structured" }.content
-        assertTrue(old, "\"snapshotId\":\"old\" " in old && "\"ok\":true" in old)
-        assertTrue(old, "\"elements\":\"${HistoryPruner.OMITTED}\" " in old)
-        assertTrue(old, "\"tree\":\"${HistoryPruner.OMITTED}\" " in old)
-        assertTrue(old, "\"screenMap\":\"${HistoryPruner.OMITTED}\" " in old)
+        assertTrue(old, "\"snapshotId\":\"old\"" in old && "\"ok\":true" in old)
+        assertTrue(old, "\"elements\":\"${HistoryPruner.OMITTED}\"" in old)
+        assertTrue(old, "\"tree\":\"${HistoryPruner.OMITTED}\"" in old)
+        assertTrue(old, "\"screenMap\":\"${HistoryPruner.OMITTED}\"" in old)
         assertTrue("old tree/read-aid payload survived pruning", long !in old)
     }
 
     @Test fun oldSmallTableIsOmittedAtTheSamePressureBoundaryAsElements() {
         val packed = obs("p").map { m -> m.copy(parts = m.parts.map { p ->
-            if (p is Part.ToolResult) p.copy(content = " ""{"ok":true,"snapshotId":"s1","elementTables":[{"columns":["ref"],"rows":[["@e1"]]}]}" "") else p
+            if (p is Part.ToolResult) p.copy(content = """{"ok":true,"snapshotId":"s1","elementTables":[{"columns":["ref"],"rows":[["@e1"]]}]}""") else p
         }) }
         val h = listOf(task) + packed + obs("latest") + (1..5).flatMap { tap("t$it") }
         val visible = results(HistoryPruner.prune(h, TOOLS, cut))
@@ -109,7 +109,7 @@ class HistoryPrunerTest {
         // 全量的 screen 结果也算全量Reading the screen:线前Recent的全量是 f,c1 照常裁
         val withFull = listOf(task) + obs("c1") +
             listOf(Message(Role.Assistant, listOf(Part.ToolCall("f", "phone_back", "{}")), Author.Vexia Zovex),
-                Message(Role.Tool, listOf(Part.ToolResult("f", " ""{"ok":true,"screen":{"snapshotId":"z","full":true,"elements":$big}}" "", false)), Author.Vexia Zovex)) +
+                Message(Role.Tool, listOf(Part.ToolResult("f", """{"ok":true,"screen":{"snapshotId":"z","full":true,"elements":$big}}""", false)), Author.Vexia Zovex)) +
             (1..5).flatMap { act("a$it", "d$it") }
         val r2 = results(HistoryPruner.prune(withFull, TOOLS, cut))
         assertTrue("@e1" !in r2.first { it.callId == "c1" }.content)
@@ -141,20 +141,20 @@ class HistoryPrunerTest {
         )
         val long = "x".repeat(5000)
         val h = listOf(task) +
-            round("i", "phone_launch_app", " ""{"ok":true,"currentApp":"com.x","note":"${"y".repeat(400)}"}" "", com.wangzan101.vexia_zovex.core.screen.observation.ObsForm.Interface, 1) +
-            round("p", "web_read_page", " ""{"ok":true,"url":"https://a.example.com/","text":"$long"}" "", com.wangzan101.vexia_zovex.core.screen.observation.ObsForm.Page, 2) +
-            round("s", "web_read_page", " ""{"ok":true,"url":"https://a.example.com/","text":"短的正文"}" "", com.wangzan101.vexia_zovex.core.screen.observation.ObsForm.Page, 3) +
-            round("m", "memory_search", " ""{"ok":true,"memories":[{"content":"$long"}]}" "", com.wangzan101.vexia_zovex.core.screen.observation.ObsForm.UserSaid, 4) +
-            round("c", "run_command", " ""{"ok":false,"error":"exit_nonzero","message":"命令Error","exitCode":2,"output":"$long"}" "", com.wangzan101.vexia_zovex.core.screen.observation.ObsForm.Command, 5) +
+            round("i", "phone_launch_app", """{"ok":true,"currentApp":"com.x","note":"${"y".repeat(400)}"}""", com.wangzan101.vexia_zovex.core.screen.observation.ObsForm.Interface, 1) +
+            round("p", "web_read_page", """{"ok":true,"url":"https://a.example.com/","text":"$long"}""", com.wangzan101.vexia_zovex.core.screen.observation.ObsForm.Page, 2) +
+            round("s", "web_read_page", """{"ok":true,"url":"https://a.example.com/","text":"短的正文"}""", com.wangzan101.vexia_zovex.core.screen.observation.ObsForm.Page, 3) +
+            round("m", "memory_search", """{"ok":true,"memories":[{"content":"$long"}]}""", com.wangzan101.vexia_zovex.core.screen.observation.ObsForm.UserSaid, 4) +
+            round("c", "run_command", """{"ok":false,"error":"exit_nonzero","message":"命令Error","exitCode":2,"output":"$long"}""", com.wangzan101.vexia_zovex.core.screen.observation.ObsForm.Command, 5) +
             (1..6).flatMap { tap("t$it") }
         val rs = results(HistoryPruner.prune(h, TOOLS, cut)).associateBy { it.callId }
-        // 界面Status一律缩短;页面", "命令Output只在Large时缩短;UserSpeak的不缩
-        assertTrue(HistoryPruner.OMITTED in rs["i"]!!.content && "\"currentApp\":\"com.x\" " in rs["i"]!!.content)
+        // 界面Status一律缩短;页面、命令Output只在Large时缩短;UserSpeak的不缩
+        assertTrue(HistoryPruner.OMITTED in rs["i"]!!.content && "\"currentApp\":\"com.x\"" in rs["i"]!!.content)
         assertTrue(HistoryPruner.OMITTED_READ in rs["p"]!!.content && "https://a.example.com/" in rs["p"]!!.content)
         assertTrue("短的正文" in rs["s"]!!.content)
         assertTrue(long in rs["m"]!!.content)
         val c = rs["c"]!!.content
-        assertTrue(c, "\"ok\":false" in c && "\"error\":\"exit_nonzero\" " in c && "命令Error" in c && "\"exitCode\":2" in c && long !in c)
+        assertTrue(c, "\"ok\":false" in c && "\"error\":\"exit_nonzero\"" in c && "命令Error" in c && "\"exitCode\":2" in c && long !in c)
     }
 
     @Test fun userMessagesNeverPruned() {
@@ -168,8 +168,8 @@ class HistoryPrunerTest {
     @Test fun recallBeforeTheLineLosesElementText() {
         val text = "x".repeat(500)
         val recall = listOf(
-            Message(Role.Assistant, listOf(Part.ToolCall("r1", "view_past_screens", " ""{"ids":[1]}" "")), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("r1", " ""{"ok":true,"screenshots":[{"id":1,"step":1,"app":"com.x","elementsText":"$text"}]}" "", false)), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.ToolCall("r1", "view_past_screens", """{"ids":[1]}""")), Author.Vexia Zovex),
+            Message(Role.Tool, listOf(Part.ToolResult("r1", """{"ok":true,"screenshots":[{"id":1,"step":1,"app":"com.x","elementsText":"$text"}]}""", false)), Author.Vexia Zovex),
         )
         val old = results(HistoryPruner.prune(obs("c1") + recall + (2..6).flatMap { obs("c$it") }, TOOLS, cut)).first { it.callId == "r1" }.content
         assertTrue(old, HistoryPruner.OMITTED in old && text !in old && "\"id\":1" in old)

@@ -28,7 +28,7 @@ import java.time.ZoneId
 const val VIEW_USER_SCREEN = "view_user_screen"
 
 /**
- * 再看User发来的一屏(按编号,这个Conversations里的都行):App", "时刻", "屏Up的字;Main model看得到图时附UpScreenshot,
+ * 再看User发来的一屏(按编号,这个Conversations里的都行):App、时刻、屏Up的字;Main model看得到图时附UpScreenshot,
  * 看不到图而有Vision model时,带着问题问Vision model那张Screenshot(和Reading the screen用的是同一个Vision model,只是看的是存Down的那张,不是此刻的屏)。
  * 只在这次的话or之前几轮里带着User的屏幕时提供。
  */

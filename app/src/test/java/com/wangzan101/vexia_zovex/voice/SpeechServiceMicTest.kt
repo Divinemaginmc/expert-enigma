@@ -11,7 +11,7 @@ class SpeechServiceMicTest {
     private val mic = Manifest.permission.RECORD_AUDIO
     private val granted = PackageInfo.REQUESTED_PERMISSION_GRANTED
 
-    // 申请了没给", "申请了给了", "没申请", "读不全:分得清
+    // 申请了没给、申请了给了、没申请、读不全:分得清
     @Test fun readsTheRecordPermissionOfAnotherApp() {
         assertEquals(ServiceMic.Missing, SpeechServiceMic.of(arrayOf("a.b.OTHER", mic), intArrayOf(granted, 0)))
         assertEquals(ServiceMic.Granted, SpeechServiceMic.of(arrayOf("a.b.OTHER", mic), intArrayOf(0, granted)))
@@ -41,11 +41,11 @@ class SpeechServiceMicTest {
         fun missing(self: Boolean, pkg: String?, state: ServiceMic) =
             SpeechServiceMic.missing(self, pkg, { asked += it; state }, { "Name of $it" })
         assertEquals(SpeechServiceTarget("a.svc", "Name of a.svc"), missing(true, "a.svc", ServiceMic.Missing))
-        // 它有Permissions", "没申请", "查不到:照原来的Speak法
+        // 它有Permissions、没申请、查不到:照原来的Speak法
         assertNull(missing(true, "a.svc", ServiceMic.Granted))
         assertNull(missing(true, "a.svc", ServiceMic.NotRequested))
         assertNull(missing(true, "a.svc", ServiceMic.Unknown))
-        // 认不出是哪个Server:不查", "不Speak
+        // 认不出是哪个Server:不查、不Speak
         asked.clear()
         assertNull(missing(true, null, ServiceMic.Missing))
         assertNull(missing(true, " ", ServiceMic.Missing))
@@ -54,10 +54,10 @@ class SpeechServiceMicTest {
         assertEquals(emptyList<String>(), asked)
     }
 
-    // Name是别的Apply自己起的:只留一行", "截短
+    // Name是别的Apply自己起的:只留一行、截短
     @Test fun theLabelIsFlattenedAndCapped() {
         assertEquals("系统 Voice 引擎", SpeechServiceMic.clean("  系统\nVoice\t 引擎 "))
         assertEquals(40, SpeechServiceMic.clean("长".repeat(200)).length)
-        assertEquals(" ", SpeechServiceMic.clean(" \n "))
+        assertEquals("", SpeechServiceMic.clean(" \n "))
     }
 }

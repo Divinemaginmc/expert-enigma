@@ -19,7 +19,7 @@ object AttachmentMessage {
         val photo: Boolean get() = isPhoto(name)
     }
 
-    /** 拆开的一句话:[photos]", "[files] 按出现先后,[words] 是Attachments行以外的话(去掉首尾空白)。 */
+    /** 拆开的一句话:[photos]、[files] 按出现先后,[words] 是Attachments行以外的话(去掉首尾空白)。 */
     data class Parsed(val photos: List<Item>, val files: List<Item>, val words: String) {
         val hasAttachments: Boolean get() = photos.isNotEmpty() || files.isNotEmpty()
     }
@@ -30,7 +30,7 @@ object AttachmentMessage {
         return Parsed(items.filter { it.photo }, items.filterNot { it.photo }, p.words)
     }
 
-    /** 去掉Attachments行后的话;只发了Attachments时是一句Nickname([label])。Title", "Sidebar用它。 */
+    /** 去掉Attachments行后的话;只发了Attachments时是一句Nickname([label])。Title、Sidebar用它。 */
     fun plain(text: String): String {
         val p = parse(text)
         return if (!p.hasAttachments) text else p.words.ifEmpty { label(p) }
@@ -43,13 +43,13 @@ object AttachmentMessage {
         p.photos.isNotEmpty() -> trPlural(R.plurals.attach_n_photos, p.photos.size)
         p.files.size == 1 -> p.files[0].name
         p.files.isNotEmpty() -> tr(R.string.attach_file_and_more, p.files[0].name, p.files.size)
-        else -> " "
+        else -> ""
     }
 
     fun isPhoto(name: String): Boolean = ViewerKinds.of(null, name) == ViewerKind.Image
 }
 
-/** Photo格子怎么排:1 张一Large张(保持比例),2 张并排,3 张起三列", "多了Use行。 */
+/** Photo格子怎么排:1 张一Large张(保持比例),2 张并排,3 张起三列、多了Use行。 */
 object PhotoGrid {
     fun columns(count: Int): Int = when {
         count <= 1 -> 1
@@ -75,7 +75,7 @@ object FileBadge {
         else -> Kind.Other
     }
 
-    private fun ext(name: String): String = name.substringAfterLast('.', " ").lowercase().filter { it.isLetterOrDigit() }
+    private fun ext(name: String): String = name.substringAfterLast('.', "").lowercase().filter { it.isLetterOrDigit() }
 }
 
 /** Input框Up方待发的Attachments:最多 [LIMIT] 个(Photos and files一起算),同一个Address只算一次。 */
@@ -105,7 +105,7 @@ object AttachTray {
     fun order(current: List<PendingAttachment>, uri: String): Int? =
         current.filter { it.photo }.indexOfFirst { it.uri == uri }.takeIf { it >= 0 }?.plus(1)
 
-    /** 有字or有Attachments", "没在Copy时能发。 */
+    /** 有字or有Attachments、没在Copy时能发。 */
     fun canSend(text: String, items: List<PendingAttachment>, importing: Boolean): Boolean =
         (text.isNotBlank() || items.isNotEmpty()) && !importing
 }

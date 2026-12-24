@@ -39,7 +39,7 @@ class ProactiveLockPolicyTest {
         assertEquals(listOf(Action.Rebind), p.unlockedOk(connected = false))
         assertEquals(emptyList<Action>(), p.unlockedOk(connected = false)) // 已经解锁,不重复
         p.locked(2_000, connected = true)
-        // 解绑Failed", "一直连着:不会再有「连Up」,直接补收
+        // 解绑Failed、一直连着:不会再有「连Up」,直接补收
         assertEquals(listOf(Action.CatchUp), p.unlockedOk(connected = true))
     }
 
@@ -65,7 +65,7 @@ class ProactiveLockPolicyTest {
 
     // ---- 欠着的补收:锁屏Time留在最早那段还没补收的锁着的开头 ----
 
-    // 锁(解绑)→ Notifications N Send → 解锁(请重绑)→ 连Up之前又锁了 → 锁着时连Up(只解绑)→ 解锁", "连Up:补收要盖住 N
+    // 锁(解绑)→ Notifications N Send → 解锁(请重绑)→ 连Up之前又锁了 → 锁着时连Up(只解绑)→ 解锁、连Up:补收要盖住 N
     @Test fun relockBeforeTheListenerConnectsKeepsTheEarlierLockTime() {
         val p = ProactiveLockPolicy(0)
         assertEquals(listOf(Action.CatchUp), p.startOk(locked = false, connected = true))
@@ -120,7 +120,7 @@ class ProactiveLockPolicyTest {
             assertEquals(listOf(Action.CatchUp), p.connectedOk(locked = false, nowMs = t + 100))
             assertEquals(t, p.lockedAtMs)
         }
-        // 解绑Failed", "一直连着时解锁就补收,同样算补收过
+        // 解绑Failed、一直连着时解锁就补收,同样算补收过
         p.locked(4_000, connected = true)
         assertEquals(listOf(Action.CatchUp), p.unlockedOk(connected = true))
         assertEquals(listOf(Action.PersistLockedAt(5_000)), p.locked(5_000, connected = false))
@@ -139,7 +139,7 @@ class ProactiveLockPolicyTest {
         assertEquals(799L, p.lockedAtMs)
     }
 
-    // 补收时Notifications栏读不出来(监Listen刚断开", "系统抛异常):这一次等于没补,还欠着。
+    // 补收时Notifications栏读不出来(监Listen刚断开、系统抛异常):这一次等于没补,还欠着。
     // Down一次锁屏不能把锁屏Time往后挪——还在Notifications栏里的那批是在它之前Send的,往后挪就再也补不回来
     @Test fun aCatchUpThatCouldNotReadTheShadeIsStillOwed() {
         val p = ProactiveLockPolicy(100_000)
@@ -151,7 +151,7 @@ class ProactiveLockPolicyTest {
         // 又锁了:锁屏Time留在原来那一段的开头,不存New的
         assertEquals(listOf(Action.Unbind), p.locked(nowMs = 200_000, connected = true))
         assertEquals(100_000L, p.lockedAtMs)
-        // 再解锁", "连Up:这回读成了,150 秒时Send的那条在「锁屏之后」的范围里
+        // 再解锁、连Up:这回读成了,150 秒时Send的那条在「锁屏之后」的范围里
         p.unlocked(connected = false)
         assertEquals(listOf(Action.CatchUp), p.connected(locked = false, nowMs = 260_000))
         val earlier = com.wangzan101.vexia_zovex.core.proactive.NoticeRecord("k", "com.chat", 150_000, "t", "x")
@@ -162,7 +162,7 @@ class ProactiveLockPolicyTest {
         assertEquals(listOf(Action.PersistLockedAt(300_000), Action.Unbind), p.locked(nowMs = 300_000, connected = true))
     }
 
-    // 还欠着的时候有机会就再试:没锁", "监Listen连着才试;锁着的等解锁,没连Up的等连Up,还Up了的不试
+    // 还欠着的时候有机会就再试:没锁、监Listen连着才试;锁着的等解锁,没连Up的等连Up,还Up了的不试
     @Test fun anOwedCatchUpIsRetriedWhenPossible() {
         val p = ProactiveLockPolicy(0)
         p.start(locked = false, connected = true)

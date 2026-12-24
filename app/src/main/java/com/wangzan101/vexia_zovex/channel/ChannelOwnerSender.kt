@@ -36,7 +36,7 @@ fun RemoteChannels.ownerTargets(lastActive: Map<String, Long>): List<ChannelPeer
     }.sortedWith(compareByDescending<Triple<ChannelPeer, Long, Int>> { it.second }.thenBy { it.third }).map { it.first }
 
 /**
- * 机主结果推送的出口:构造时Fast照Ready目标,Send时重读比对——运行Medium途Use绑", "停用or线程失效都判
+ * 机主结果推送的出口:构造时Fast照Ready目标,Send时重读比对——运行Medium途Use绑、停用or线程失效都判
  * Unavailable且一次都不发。投递经 [Outbox]:同一运行同一段文本只发一次,结局不明也不AutomaticResend。
  */
 class AndroidChannelOwnerPort internal constructor(
@@ -78,7 +78,7 @@ class AndroidChannelOwnerPort internal constructor(
 }
 
 /**
- * 不经Model的主动推送(Scheduled提醒", "通话总结):机主绑定了渠道才发,发到 [preferred](还能发时)orDefault渠道;
+ * 不经Model的主动推送(Scheduled提醒、通话总结):机主绑定了渠道才发,发到 [preferred](还能发时)orDefault渠道;
  * 没绑定什么也不做,本机Notifications照旧。同一 [key] 只发一次。
  */
 fun pushToOwnerChannel(context: Context, key: String, text: String, preferred: ChannelPeer? = null) {
@@ -103,4 +103,4 @@ internal suspend fun RemoteChannels.sendOwnerNotice(outbox: Outbox, key: String,
 }
 
 private fun sha256(text: String): String = MessageDigest.getInstance("SHA-256")
-    .digest(text.toByteArray(Charsets.UTF_8)).joinToString(" ") { "%02x".format(it) }.take(16)
+    .digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }.take(16)

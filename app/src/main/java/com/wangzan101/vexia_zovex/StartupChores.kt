@@ -11,10 +11,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-/** 启动时的一件Background杂务:清Up次进程留Down的东西", "做一次性的Edit。在 [dispatcher] Up跑。 */
+/** 启动时的一件Background杂务:清Up次进程留Down的东西、做一次性的Edit。在 [dispatcher] Up跑。 */
 internal class StartupChore(val dispatcher: CoroutineDispatcher, val run: suspend () -> Unit)
 
-/** 在 [scope] 里各自起一个协程跑 [chores]:每件在自己的调度器Up", "互不Wait,一件Error不影响别的。 */
+/** 在 [scope] 里各自起一个协程跑 [chores]:每件在自己的调度器Up、互不Wait,一件Error不影响别的。 */
 internal fun runStartupChores(scope: CoroutineScope, chores: List<StartupChore>) {
     for (chore in chores) scope.launch(chore.dispatcher) { runCatching { chore.run() } }
 }
@@ -34,7 +34,7 @@ internal fun VexiaZovexApp.startupChores(): List<StartupChore> {
             runCatching { updateMirrors.ensureLoaded() }
             runCatching { com.wangzan101.vexia_zovex.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this)) }
                 .onFailure { VexiaZovexLog.w("VexiaZovexImport", "Could not clean device import staging", it) }
-            // Offline voice packs:Up次没Down完的 staging", "旧Versions", "清单里已None的Package
+            // Offline voice packs:Up次没Down完的 staging、旧Versions、清单里已None的Package
             runCatching {
                 // 和VoiceDirectory用同一份存放和清单(见 VoiceModelEnvironment)
                 val voice = com.wangzan101.vexia_zovex.voice.model.VoiceModelEnvironment.get(this)
@@ -42,7 +42,7 @@ internal fun VexiaZovexApp.startupChores(): List<StartupChore> {
                 if (packs != null) {
                     val catalog = voice.voicePackCatalog!!()
                     packs.cleanup(catalog)
-                    // Up次在Submit和写进VoiceDirectory之间被杀:Files装着", "Directory里NoneModel,补Up
+                    // Up次在Submit和写进VoiceDirectory之间被杀:Files装着、Directory里NoneModel,补Up
                     com.wangzan101.vexia_zovex.voice.ondevice.VoicePackInstaller.restoreInstalled(catalog, packs, voice.catalog)
                 }
             }.onFailure { VexiaZovexLog.w("VexiaZovexVoice", "Could not clean voice packs", it) }
@@ -54,7 +54,7 @@ internal fun VexiaZovexApp.startupChores(): List<StartupChore> {
         StartupChore(default) { com.wangzan101.vexia_zovex.media.AudioShareExporter(this).cleanPending() },
         // Up次存Photos写到一半被杀留Down的空壳条目
         StartupChore(default) { com.wangzan101.vexia_zovex.cap.image.ImageExporter(this).cleanPending() },
-        // Up次ShareImages", "VideoCopy到一半被杀留Down的空壳条目
+        // Up次ShareImages、VideoCopy到一半被杀留Down的空壳条目
         StartupChore(default) { com.wangzan101.vexia_zovex.media.ShareFileExporter(this).cleanPending() },
         // Up次存影片库写到一半被杀留Down的空壳条目
         StartupChore(default) { com.wangzan101.vexia_zovex.media.VideoExporter(this).cleanPending() },

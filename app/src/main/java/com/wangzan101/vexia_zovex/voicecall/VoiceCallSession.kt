@@ -36,12 +36,12 @@ sealed interface VoiceCallState {
 }
 
 /**
- * 接通后这一刻轮到谁:Listen(等You开口/You在Speak)", "Think(YouSpeak完了,等Answer)", "Speak(Vexia Zovex 的Sound正在播)。
+ * 接通后这一刻轮到谁:Listen(等You开口/You在Speak)、Think(YouSpeak完了,等Answer)、Speak(Vexia Zovex 的Sound正在播)。
  * 只在 [VoiceCallState.Active] 里有意义;通话页据此给出「Listening / Thinking / Vexia Zovex 在Speak」。
  */
 enum class VoiceCallTurn { Listening, Thinking, Speaking }
 
-/** [Idle]:通话里OK一阵NoneNewContent(谁都没Talk", "没Type", "任务也没进展),到了Settings的时长Auto hang-up。 */
+/** [Idle]:通话里OK一阵NoneNewContent(谁都没Talk、没Type、任务也没进展),到了Settings的时长Auto hang-up。 */
 enum class EndReason { Hangup, Notification, IncomingCall, Idle, Background;
 
     /** 记进通话Records([com.wangzan101.vexia_zovex.chat.ConversationCall.endReason])的线UpValue。 */
@@ -60,11 +60,11 @@ enum class VoiceCallError { Auth, ModelUnavailable, ConnectTimeout, Disconnected
  * Cloud端问候语(每会话只播一次)→ Active。
  *
  * Active 后三路并行:事件消费(Down行Audio进 20 秒Up限的 [CallPlaybackQueue];barge-in 代次作废 + 硬件 flush;
- * 前台Tool calling凡带User原话的,先登记当轮转写再过安全闸)", "采集Up行(20ms 帧绝对 deadline pacing)", "静默Hang up(None总时长Up限,见 [idleMs])。
+ * 前台Tool calling凡带User原话的,先登记当轮转写再过安全闸)、采集Up行(20ms 帧绝对 deadline pacing)、静默Hang up(None总时长Up限,见 [idleMs])。
  * User插话只打断助手正在Speak的话,不碰Background任务。
- * 收尾幂等:Hang up/Until/Error统一走 finally 释放焦点", "采集", "Play与Realtime会话;外部Cancel不算Error。
+ * 收尾幂等:Hang up/Until/Error统一走 finally 释放焦点、采集、Play与Realtime会话;外部Cancel不算Error。
  *
- * 安全闸([requestGate])每会话New", "跨Retry不Reset:callId 一次性要扛住重连重放。
+ * 安全闸([requestGate])每会话New、跨Retry不Reset:callId 一次性要扛住重连重放。
  */
 class VoiceCallSession(
     private val scope: CoroutineScope,
@@ -85,13 +85,13 @@ class VoiceCallSession(
     /** 助手这一轮到目前为止的Text(逐段累积),供通话页RealtimeShow;落定仍走 [onAssistantTranscript]。 */
     private val onAssistantDraft: (text: String) -> Unit = {},
     /**
-     * 通话里多久NoneNewContent就Hang up;null 不Automatic挂。NewContent:You开口(Speak到一半也算)", "Type", "Vexia Zovex Talk", "任务有进展([onActivity])。
+     * 通话里多久NoneNewContent就Hang up;null 不Automatic挂。NewContent:You开口(Speak到一半也算)、Type、Vexia Zovex Talk、任务有进展([onActivity])。
      * 到点前 [IDLE_WARNING_MS] 先问一句还在不在:能让Model接着回话的会话交 [idleCue] 由它转述,不能的照念 [idleLine];
      * 这句提醒本身不算NewContent。
      */
     private val idleMs: Long? = DEFAULT_IDLE_MS,
-    private val idleCue: String = " ",
-    private val idleLine: String = " ",
+    private val idleCue: String = "",
+    private val idleLine: String = "",
     private val resumedTimeoutMs: Long = RESUMED_TIMEOUT_MS,
     private val micCheckTimeoutMs: Long = MIC_CHECK_TIMEOUT_MS,
     private val clockNanos: () -> Long = System::nanoTime,
@@ -116,13 +116,13 @@ class VoiceCallSession(
     /** Recent一次有NewContent的时刻(clockNanos);静默计时从这里算。 */
     @Volatile private var lastActivityNanos = 0L
 
-    /** 进入「Thinking」的时刻(clockNanos);Model每吐一个字", "出一块Audioor再调一次Tools就Reset,超过 [THINKING_TIMEOUT_MS] 没动静算断连。 */
+    /** 进入「Thinking」的时刻(clockNanos);Model每吐一个字、出一块Audioor再调一次Tools就Reset,超过 [THINKING_TIMEOUT_MS] 没动静算断连。 */
     @Volatile private var thinkingSinceNanos = 0L
 
     // Standard通话收到Text后会先InterruptUp一轮播报。收到NewAudio前，旧Play不能Until这次Wait。
     private var waitingForTypedReply = false
 
-    /** 已经问过「还在吗」", "还没等到Youor任务的New动静:这期间 Vexia Zovex 自己Speak的话不重New计时(那就是在念提醒)。 */
+    /** 已经问过「还在吗」、还没等到Youor任务的New动静:这期间 Vexia Zovex 自己Speak的话不重New计时(那就是在念提醒)。 */
     @Volatile private var idleWarned = false
 
     private val lock = Any()
@@ -185,7 +185,7 @@ class VoiceCallSession(
 
     /**
      * 终态转Use:已终态时再调是 no-op(收尾幂等)。唯一例外是 Failed → Ended:
-     * Error后User不Retry", "直接Leave时通话页负责收场,前台Server据此收工;落了 Ended 后 retry 不再有效。
+     * Error后User不Retry、直接Leave时通话页负责收场,前台Server据此收工;落了 Ended 后 retry 不再有效。
      */
     fun end(reason: EndReason) {
         val job = synchronized(lock) {
@@ -201,7 +201,7 @@ class VoiceCallSession(
     }
 
     /**
-     * 等Current这次尝试的收尾跑完(Hang up后仍有一路 finally:关Realtime会话", "停采集与Play)。
+     * 等Current这次尝试的收尾跑完(Hang up后仍有一路 finally:关Realtime会话、停采集与Play)。
      * 页面销毁时先等它,Last一段转写才不会丢;不能在本会话自己的协程域里调(会自等)。
      */
     suspend fun awaitFinished() {
@@ -310,7 +310,7 @@ class VoiceCallSession(
 
     /**
      * 开麦校验:限时内要收到一块有Sound的Audio,且未被系统Mute。
-     * 刚切进通话模式时不少Audio硬件会先给几块全零(预热),所以全零块Skipped", "只在整个窗口都没Sound时才判Error。
+     * 刚切进通话模式时不少Audio硬件会先给几块全零(预热),所以全零块Skipped、只在整个窗口都没Sound时才判Error。
      */
     private suspend fun checkMic() {
         val heard = withTimeoutOrNull(micCheckTimeoutMs) {
@@ -325,7 +325,7 @@ class VoiceCallSession(
         _micLevel.value = levelOf(heard)
     }
 
-    /** Notes音直接写Play轨,不进Play队列", "不计电平。 */
+    /** Notes音直接写Play轨,不进Play队列、不计电平。 */
     private suspend fun playTone() {
         val tone = VoiceCallTone.connectTonePcm()
         try {
@@ -583,7 +583,7 @@ class VoiceCallSession(
         _turn.value = VoiceCallTurn.Thinking
     }
 
-    /** Model进了「Thinking」却一直没吐字", "没出Audio", "没再调Tools:过 [THINKING_TIMEOUT_MS] 算断连,落Error给明确Notes,不让人干等。 */
+    /** Model进了「Thinking」却一直没吐字、没出Audio、没再调Tools:过 [THINKING_TIMEOUT_MS] 算断连,落Error给明确Notes,不让人干等。 */
     private suspend fun watchThinking() {
         while (true) {
             delay(TURN_POLL_MS)

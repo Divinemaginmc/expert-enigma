@@ -54,7 +54,7 @@ class WirelessDebuggingAutoOnTest {
         // User关掉了这一项:不管别的,一律不写
         assertEquals(AutoOnGate.Skip(AutoOnSkip.Declined), d(wants = false, blocked = AutoOnBlock.NotAllowedHere, wifi = false))
         assertEquals(AutoOnGate.Skip(AutoOnSkip.NoPermission), d(canWrite = false))
-        // Not on this phoneWireless debugging:Grant", "Wi-Fi 都在也不写
+        // Not on this phoneWireless debugging:Grant、Wi-Fi 都在也不写
         assertEquals(AutoOnGate.Skip(AutoOnSkip.Unsupported), d(usable = false))
         assertEquals(AutoOnGate.Skip(AutoOnSkip.NoWifi), d(wifi = false))
         AutoOnBlock.entries.forEach { assertEquals(AutoOnGate.Skip(AutoOnSkip.Blocked), d(blocked = it)) }
@@ -96,7 +96,7 @@ class WirelessDebuggingAutoOnTest {
         assertEquals(AutoOnGate.Skip(AutoOnSkip.Blocked), a.gate(wifi = true))
         assertEquals(1, switch.writes)
 
-        // Use了 Wi-Fi", "User亲手Openor点了Retry:从头算
+        // Use了 Wi-Fi、User亲手Openor点了Retry:从头算
         a.reset()
         assertNull(a.blocked.value)
         assertEquals(AutoOnGate.Act, a.gate(wifi = true))

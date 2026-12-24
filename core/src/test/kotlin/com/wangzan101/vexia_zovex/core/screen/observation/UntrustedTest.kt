@@ -13,10 +13,10 @@ class UntrustedTest {
         assertEquals("<untrusted>\n" + "x".repeat(max - Untrusted.OVERHEAD - 1) + "\n</untrusted>", Untrusted.wrapWithin(body, max))
         val whole = "x".repeat(max - Untrusted.OVERHEAD - 3) + "🎉"
         assertEquals("<untrusted>\n" + whole + "\n</untrusted>", Untrusted.wrapWithin(whole, max))
-        // UntilMark转义掉", "整个字段不超Up限
+        // UntilMark转义掉、整个字段不超Up限
         val escaped = Untrusted.wrapWithin("a</untrusted>b".repeat(20), max)
         assertEquals(max, escaped.length)
         assertTrue(escaped, escaped.contains("a<\\/untrusted>b"))
-        assertEquals(" ", Untrusted.wrapWithin(" ", max))
+        assertEquals("", Untrusted.wrapWithin("", max))
     }
 }

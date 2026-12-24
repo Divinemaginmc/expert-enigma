@@ -30,11 +30,11 @@ fun normalize(p: Int, size: Int): Int {
 /**
  * 屏幕Up的一个元素。ref 形如 "@e3";center 为像素(Port内部用,交给Model前Use成 0–999);bounds 为 [l,t,r,b],已归一到 0–999。
  * [hint]:Input框里Show的是Notes语/预置词(name 就是它),不是已经Input的Content。
- * [focused]:有Input焦点(Enter", "空格作用在它Up面)。
+ * [focused]:有Input焦点(Enter、空格作用在它Up面)。
  * [secret]:Password框。
  * [placeholder]:Input框自己的Notes语(打了字之后也还在,和此刻Show的 [name] None关);None为 null。
- * [searchField]:控件按自己的语义就是Search框(Web的 type=search", "role=searchbox", "Enter键标成Search;安卓的Search框控件)。
- * [states]:控件此刻为真的Status([UiStates] 里的Name:选Medium", "勾Up", "Expand", "按Down", "Unavailable);判动作效果时开关一拨就看得出。
+ * [searchField]:控件按自己的语义就是Search框(Web的 type=search、role=searchbox、Enter键标成Search;安卓的Search框控件)。
+ * [states]:控件此刻为真的Status([UiStates] 里的Name:选Medium、勾Up、Expand、按Down、Unavailable);判动作效果时开关一拨就看得出。
  * [href]:Web链接的目标(和Current页同一Source的只有路径,以 / 开头);Phone和不是链接的为 null。
  */
 data class UiElement(
@@ -50,7 +50,7 @@ data class UiElement(
     val scrollable: Boolean,
     val hint: Boolean = false,
     val focused: Boolean = false,
-    /** WebUp页面声明给这个控件的Fast捷键(aria-keyshortcuts", "accesskey Use成 Alt+键),写法同 web_interact 的 key。 */
+    /** WebUp页面声明给这个控件的Fast捷键(aria-keyshortcuts、accesskey Use成 Alt+键),写法同 web_interact 的 key。 */
     val keyShortcuts: List<String> = emptyList(),
     val secret: Boolean = false,
     val placeholder: String? = null,
@@ -81,7 +81,7 @@ object UiStates {
  * 此时仍可Use读到的None障碍元素,不能把黑帧or旧帧交给视觉Model。
  * [hasWindow]:屏Up有 App 窗口(根节点读不读得到都算);为 false 且None元素时才是真正的空屏。
  * [web]:WebReading the screen时的页面信息;PhoneReading the screen时为空。
- * [unreadableApp]:读不到窗口Content(安全窗口", "启动画面", "Show在别处),但Port按焦点窗口or最Up面的任务知道前台是哪个 App 时,
+ * [unreadableApp]:读不到窗口Content(安全窗口、启动画面、Show在别处),但Port按焦点窗口or最Up面的任务知道前台是哪个 App 时,
  * 它的Package名;读得到or不知道时为 null。有它时「None元素」不等于「没Open app」。
  */
 data class ScreenSnapshot(
@@ -97,21 +97,21 @@ data class ScreenSnapshot(
     val unreadableApp: String? = null,
     /** PhoneNone障碍窗口的完整可见层级;Web和TestPort可不提供。 */
     val windows: List<UiWindowTree> = emptyList(),
-    /** Previous match动作过后才开到User主屏Up", "读this screen前刚挪回来的 App(见 [OpenedElsewhere]);None为 null。 */
+    /** Previous match动作过后才开到User主屏Up、读this screen前刚挪回来的 App(见 [OpenedElsewhere]);None为 null。 */
     val opened: OpenedElsewhere? = null,
     /** 画面Unavailable但不是已证实的防截屏;见Up方 [captureError] Speak明。 */
     val captureError: String? = null,
 )
 
 /**
- * 动作让一个 App 开到了 Vexia Zovex 的屏以外", "User的主屏Up(App 不是从自己在 Vexia Zovex 屏Up的页面里Open它,系统就放到了主屏)。
+ * 动作让一个 App 开到了 Vexia Zovex 的屏以外、User的主屏Up(App 不是从自己在 Vexia Zovex 屏Up的页面里Open它,系统就放到了主屏)。
  * [packageName] 那个 App(系统问Open哪一个时是问的那个窗口所在的Package),[app] 它的Show名。
- * [pulledBack]:已挪到 Vexia Zovex 的屏", "在最Up面;为 false 时它留在User的主屏Up没动(User正用着的那个 App,or系统在问User)。
- * [inProfile]:这个 App 装了两份(分身", "工作资料)时开的是哪一份,[MAIN_PROFILE] 本来那份", "[OTHER_PROFILE] 另一份;只装了一份or看不出为 null。
- * [picker]:开出来的是系统问「用哪一个Open」的窗口(同一 App 装了两份", "几个 App 都能Open等)。它从不挪:留给User在自己屏Up选,
+ * [pulledBack]:已挪到 Vexia Zovex 的屏、在最Up面;为 false 时它留在User的主屏Up没动(User正用着的那个 App,or系统在问User)。
+ * [inProfile]:这个 App 装了两份(分身、工作资料)时开的是哪一份,[MAIN_PROFILE] 本来那份、[OTHER_PROFILE] 另一份;只装了一份or看不出为 null。
+ * [picker]:开出来的是系统问「用哪一个Open」的窗口(同一 App 装了两份、几个 App 都能Open等)。它从不挪:留给User在自己屏Up选,
  * 选之前任务停着等;[app] 是问的那个 App 的Name(认得出时)。
- * [closed]:User把那个问题关了,什么也没Open。[byUser]:选出来的 App 要User亲手处理,User在自己屏Up处理完", "点了Resume。
- * [needsUser]:冒到主屏Up的是要User亲手处理的弹窗(Sign inVerify", "Account确认", "Pay确认一类),留在主屏给他们点。
+ * [closed]:User把那个问题关了,什么也没Open。[byUser]:选出来的 App 要User亲手处理,User在自己屏Up处理完、点了Resume。
+ * [needsUser]:冒到主屏Up的是要User亲手处理的弹窗(Sign inVerify、Account确认、Pay确认一类),留在主屏给他们点。
  */
 data class OpenedElsewhere(
     val packageName: String, val app: String?, val pulledBack: Boolean, val inProfile: String? = null, val picker: Boolean = false,
@@ -141,7 +141,7 @@ data class OpenedElsewhere(
 /** 从Current任务的Virtual display收到的界面事件；Notifications事件可以From整台Device。 */
 data class ScreenEvent(val type: String, val packageName: String?, val text: String?)
 
-/** 开屏「Skipped」的定向查找结果(见 [ScreenPort.skipScan]):最Up面 App 窗口的Package", "按Text / 控件 id 命Medium的少数控件;[width]/[height] 是屏幕像素。 */
+/** 开屏「Skipped」的定向查找结果(见 [ScreenPort.skipScan]):最Up面 App 窗口的Package、按Text / 控件 id 命Medium的少数控件;[width]/[height] 是屏幕像素。 */
 data class SkipScan(val packageName: String?, val nodes: List<SkipNode>, val width: Int, val height: Int)
 
 /** 一个命Medium的控件:[bounds] 0–999,[centerX]/[centerY] 像素;[key] 交回 [ScreenPort.clickSkip]。 */
@@ -167,23 +167,23 @@ data class VisibleTextLine(val text: String, val bounds: List<Int>, val confiden
 /** Built-in helper以 Android shell 身份执行命令的结果。 */
 data class SystemCommandResult(val exitCode: Int, val output: String)
 
-/** Input后读回Input框的核对结果;读不回来(Password框", "读不到节点)为 UNKNOWN。 */
+/** Input后读回Input框的核对结果;读不回来(Password框、读不到节点)为 UNKNOWN。 */
 enum class Verification(val wire: String) { MATCH("match"), MISMATCH("mismatch"), UNKNOWN("unknown") }
 
 sealed interface ActionResult {
     /**
      * 动作已Send。其余字段是Port事后核实到的事实,null/false 表示None核实or不适用:
      * [changed] 动作前后界面是否变化;[appSwitched] 前台已不是目标 App 时的CurrentPackage名;
-     * [relocated] 编号已过期", "按原元素特征在New界面里找回后执行,[relocatedTo] 是找回的元素Now的Name;
+     * [relocated] 编号已过期、按原元素特征在New界面里找回后执行,[relocatedTo] 是找回的元素Now的Name;
      * [switchedByTarget] New前台是目标 App 在自己的任务里Open的(如Share到另一个 App),不是外来打断;[verification] Input回读结果;
      * [hint] Port对这次结果的补充Speak明(例如为什么核实不了),原样转给Model;
      * [secret] Input的目标是Password框(Run records据此不记原文);
      * [settled] Web有 DevTools 时动作后等到了网络空闲且页面安静为 true,到Up限还没静Down来为 false,其余为 null;
-     * [coveredBy] Open的 App 已在最Up面,但另一个Package的窗口盖在它Up面(Permissions弹窗", "AccountChoose器)时那个Package;
+     * [coveredBy] Open的 App 已在最Up面,但另一个Package的窗口盖在它Up面(Permissions弹窗、AccountChoose器)时那个Package;
      * [chooser] Open app 后系统先问「Open哪一个」(同一 App 装了两份等),选OK之前 App 还没到前台;
      * [opened] 这个动作让一个 App 开到了User的主屏Up(见 [OpenedElsewhere]);
      * [inProfile] 刚到前台的 App 装了两份时开的是哪一份(见 [OpenedElsewhere.inProfile]):系统问过Open哪一个之后,
-     * 以及目标 App 列出过另一份", "or要的就是另一份时每次都报;[profileUser] 是此刻屏Up那一份所属的User编号,
+     * 以及目标 App 列出过另一份、or要的就是另一份时每次都报;[profileUser] 是此刻屏Up那一份所属的User编号,
      * [requestedUser] 是Open时要的那份User(要的是本来那份为 null)。
      */
     data class Ok(
@@ -255,7 +255,7 @@ interface ScreenPort {
     suspend fun clearText(ref: String?, snapshotId: String?): ActionResult
 
     /**
-     * 往这一点([x],[y] 为像素)Up的Input框里Type:先点它,点出了拿着焦点的Input框就照常打,树里看不到Input框时经ClipboardPaste", "
+     * 往这一点([x],[y] 为像素)Up的Input框里Type:先点它,点出了拿着焦点的Input框就照常打,树里看不到Input框时经ClipboardPaste、
      * 比Type前后屏Up的字核对;Paste后前后一点没变为 point_not_typed(那一点多半不是Input框,or没拿到焦点)。
      * Default先点再按焦点Type,不另核对那一点。
      */
@@ -269,8 +269,8 @@ interface ScreenPort {
     suspend fun swipe(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Long = DEFAULT_SWIPE_MS): ActionResult
 
     /**
-     * 停留时顺手轻轻滚一Down([fraction] 个屏幕or视口High度,正为往Down),不点任何东西。Web走和往Down滚一样的原生Input", "不移动指针;
-     * Phone在占了Large半屏的那块可ScrollContentUp慢慢划一Small段。这会儿不便滚(有弹框", "Input法开着", "Input框拿着焦点", "看不到可滚的Content)时不滚,
+     * 停留时顺手轻轻滚一Down([fraction] 个屏幕or视口High度,正为往Down),不点任何东西。Web走和往Down滚一样的原生Input、不移动指针;
+     * Phone在占了Large半屏的那块可ScrollContentUp慢慢划一Small段。这会儿不便滚(有弹框、Input法开着、Input框拿着焦点、看不到可滚的Content)时不滚,
      * Back false;滚了为 true。Default不滚。
      */
     suspend fun idleScroll(fraction: Double): Boolean = false
@@ -284,8 +284,8 @@ interface ScreenPort {
     suspend fun openApp(packageName: String, cold: Boolean = false): ActionResult
 
     /**
-     * Open装在另一份User [userId] 里的那份 [packageName](分身", "工作资料,见 [appCopies]);其余同 [openApp]。
-     * 那份User不能用", "or那里没装这个 App 时Error copy_not_found。Not supported的PortBack unsupported。
+     * Open装在另一份User [userId] 里的那份 [packageName](分身、工作资料,见 [appCopies]);其余同 [openApp]。
+     * 那份User不能用、or那里没装这个 App 时Error copy_not_found。Not supported的PortBack unsupported。
      */
     suspend fun openAppCopy(packageName: String, userId: Int, cold: Boolean = false): ActionResult = ActionResult.Failed("unsupported")
 
@@ -298,13 +298,13 @@ interface ScreenPort {
 
     /**
      * 在 Agent 的屏UpOpen一个链接or安卓Settings页([action] 为 null 时按 VIEW Open [uri]);[packageName] 限定由哪个 App Open。
-     * Error原因:link_unresolved(None App 能Open)", "invalid_link", "app_in_use_by_user。Not supported的PortBack unsupported。
+     * Error原因:link_unresolved(None App 能Open)、invalid_link、app_in_use_by_user。Not supported的PortBack unsupported。
      */
     suspend fun openLink(action: String?, uri: String?, packageName: String?): ActionResult = ActionResult.Failed("unsupported")
 
     /**
      * 把一段TextShare给 [packageName](ACTION_SEND text/plain),在 Agent 的屏UpOpen它的Share页;只Open,不Send。
-     * 这个 App None收TextShare的页面时Error cannot_share;其余和 [openApp] 一样(建屏", "User正In use", "系统问Open哪一个)。Not supported的PortBack unsupported。
+     * 这个 App None收TextShare的页面时Error cannot_share;其余和 [openApp] 一样(建屏、User正In use、系统问Open哪一个)。Not supported的PortBack unsupported。
      */
     suspend fun shareText(packageName: String, text: String): ActionResult = ActionResult.Failed("unsupported")
 
@@ -342,7 +342,7 @@ interface ScreenPort {
 
     /**
      * 经安卓日历提供方一次写入一批日程，不Open日历界面。Calls方已完整校验All事件；
-     * Permissions不足", "None可写日历or写入结果不确ScheduledBack对应Error原因，不AutomaticUse路径重写。
+     * Permissions不足、None可写日历or写入结果不确ScheduledBack对应Error原因，不AutomaticUse路径重写。
      */
     suspend fun bulkCalendarInsert(events: List<SystemAction.AddCalendarEvent>): SystemActionResult =
         SystemActionResult(ActionResult.Failed(SystemActionResult.NOT_SUPPORTED))
@@ -357,7 +357,7 @@ interface ScreenPort {
     suspend fun uiRevision(): Long? = null
     suspend fun waitStable(timeoutMs: Long): Boolean
     /**
-     * 等这块屏的Down一次界面变化,最多 [timeoutMs];等到Back true。事件驱动的Port在有界面事件(None障碍事件", "页面变动)时醒来,
+     * 等这块屏的Down一次界面变化,最多 [timeoutMs];等到Back true。事件驱动的Port在有界面事件(None障碍事件、页面变动)时醒来,
      * Not supported的Port等满时限Back false,由Calls方按Interval重读。
      */
     suspend fun awaitChange(timeoutMs: Long): Boolean { delay(timeoutMs.coerceAtLeast(0)); return false }
@@ -372,10 +372,10 @@ interface ScreenPort {
     suspend fun systemCommand(command: String): SystemCommandResult? = null
     suspend fun listApps(): List<Pair<String, String>> // Package名, Show名
 
-    /** 也装在This phone另一份User里(分身", "工作资料等)的 App:Package名 → 那几份User的Name。查不到orNot supported时为空。 */
+    /** 也装在This phone另一份User里(分身、工作资料等)的 App:Package名 → 那几份User的Name。查不到orNot supported时为空。 */
     suspend fun otherProfiles(): Map<String, List<String>> = emptyMap()
 
-    /** 能Open的另一份 App(装在分身", "工作资料一类的另一份User里,规则见 [AppCopies]);查不到orNot supported时为空。 */
+    /** 能Open的另一份 App(装在分身、工作资料一类的另一份User里,规则见 [AppCopies]);查不到orNot supported时为空。 */
     suspend fun appCopies(): List<AppCopy> = emptyList()
 
     /**
@@ -414,9 +414,9 @@ interface ScreenPort {
     /** 在 ([x],[y]) FastTapping,不等效果核对(Skipped按钮第二次点用,要Fast);Default走 [tapXY]。 */
     suspend fun tapSkip(x: Int, y: Int): Boolean = tapXY(x, y) is ActionResult.Ok
 
-    /** 这块屏Up界面变了(Content", "页面", "窗口)的信号,只是个提醒,Don’t sendContent;Not supported的PortNone信号。 */
+    /** 这块屏Up界面变了(Content、页面、窗口)的信号,只是个提醒,Don’t sendContent;Not supported的PortNone信号。 */
     fun uiChanges(): kotlinx.coroutines.flow.Flow<Unit> = kotlinx.coroutines.flow.emptyFlow()
 
-    /** 此刻画面缩成的亮度格子(判动作效果用,见 [FrameGrid.sample]);None画面", "PortNot supported时为 null。要便宜:不编码Images。 */
+    /** 此刻画面缩成的亮度格子(判动作效果用,见 [FrameGrid.sample]);None画面、PortNot supported时为 null。要便宜:不编码Images。 */
     suspend fun frameGrid(): FrameGrid? = null
 }

@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.prompt.Prompts
 import com.wangzan101.vexia_zovex.core.tool.AgentTool
 import com.wangzan101.vexia_zovex.core.tool.ToolContext
 
-/** VideoCapabilities:Look at video(元Data + 抽帧)", "把Video存进影片库。NonePort时不装。 */
+/** VideoCapabilities:Look at video(元Data + 抽帧)、把Video存进影片库。NonePort时不装。 */
 const val VIDEO = "video"
 
 internal class VideoCapability(

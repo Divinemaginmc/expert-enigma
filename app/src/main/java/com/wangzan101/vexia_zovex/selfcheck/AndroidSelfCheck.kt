@@ -74,11 +74,11 @@ internal fun screenOffReady(screenOn: Boolean, secure: Boolean, deviceLocked: Bo
     !screenOn && (!secure || deviceLocked)
 
 /**
- * Compatibility self-check的安卓实现。Phone这几项走任务用的同一套:进程里共用的那条助手Connection([PhoneServices.sharedShell])", "
- * [AgentDisplay] 建屏", "[AndroidScreen] Open页面", "Reading the screen", "点按", "Type", "Scroll", "Back;Web走Built-in browser的 [WebScreen];
- * Sandbox走 [AndroidSandbox]。只碰 Vexia Zovex 自己的自检页和系统Settings(只Open", "不点),不Change a setting", "Offline。
- * Report里的事实只写Status和数字,不写别的 App 的Package名", "Account和User的Content。
- * [status] 是界面那边此刻的系统Status(None障碍", "Notifications", "Built-in helper)。
+ * Compatibility self-check的安卓实现。Phone这几项走任务用的同一套:进程里共用的那条助手Connection([PhoneServices.sharedShell])、
+ * [AgentDisplay] 建屏、[AndroidScreen] Open页面、Reading the screen、点按、Type、Scroll、Back;Web走Built-in browser的 [WebScreen];
+ * Sandbox走 [AndroidSandbox]。只碰 Vexia Zovex 自己的自检页和系统Settings(只Open、不点),不Change a setting、Offline。
+ * Report里的事实只写Status和数字,不写别的 App 的Package名、Account和User的Content。
+ * [status] 是界面那边此刻的系统Status(None障碍、Notifications、Built-in helper)。
  */
 class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus) : SelfCheckPort {
     private val app = context.applicationContext
@@ -140,8 +140,8 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
     // ---------- Screen-off self-check(手动诊断) ----------
 
     /**
-     * 手动诊断:主屏熄屏(设了安全锁时还要锁定)之后,任务用的那一套(Built-in helper", "Virtual display", "Open系统Settings", "读树", "Screenshot", "点按)还能不能工作。
-     * 用真机Port,但持的是 PARTIAL 唤醒锁:不点亮主屏", "不走任务解锁。监视挂Up之后,主屏亮起", "User回到Phone", "
+     * 手动诊断:主屏熄屏(设了安全锁时还要锁定)之后,任务用的那一套(Built-in helper、Virtual display、Open系统Settings、读树、Screenshot、点按)还能不能工作。
+     * 用真机Port,但持的是 PARTIAL 唤醒锁:不点亮主屏、不走任务解锁。监视挂Up之后,主屏亮起、User回到Phone、
      * or有任务开跑,这次自检就作废,如实报「被打断」。每段结果经 [report] 交给界面。
      */
     internal suspend fun checkScreenOff(taskBusy: () -> Boolean, report: (Int, CheckOutcome) -> Unit) {
@@ -266,7 +266,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         val d = checkNotNull(display)
         val settings = SystemPickers.settingsPackage(app.packageManager)
         var deviceScreen: AndroidScreen? = null
-        // Open系统Settings(只Open", "不点):主屏熄着,Settings要开在刚建OKVirtual displayUp
+        // Open系统Settings(只Open、不点):主屏熄着,Settings要开在刚建OKVirtual displayUp
         if (!step(R.string.selfcheck_check_launch) {
             val a11y = ScreenAccessibility.instance.value
             if (a11y == null || settings == null) {
@@ -354,7 +354,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
             AccessibilityState.Off -> "off"
         } + ", notifications " + (if (s.notificationsAllowed) "allowed" else "blocked") +
             ", battery " + when (battery) { true -> "unrestricted"; false -> "restricted"; null -> "unreadable" } +
-            // None障碍没在运行", "Up次Automatic重启又是写系统SettingsError的:带Up系统给的原因
+            // None障碍没在运行、Up次Automatic重启又是写系统SettingsError的:带Up系统给的原因
             (phone.recovery.accessibilityRepair.last.value?.takeIf { s.accessibility != AccessibilityState.On && !it.restarted }?.error
                 ?.let { ", auto restart failed: $it" }.orEmpty())
         return when {
@@ -489,7 +489,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         }
         val result = inspected
         if (!result.ready) {
-            val wrongApp = if (result.wrongAppOnTop) "; another app is above Vexia Zovex" else " "
+            val wrongApp = if (result.wrongAppOnTop) "; another app is above Vexia Zovex" else ""
             return CheckOutcome.fail(
                 "missing ${result.missing.joinToString().ifEmpty { "none" }}; ${seen(result.content ?: snap)}$wrongApp",
                 Advice.ReadFailed,
@@ -554,11 +554,11 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         mark("back", gone)
         sampleMain(sh, "actions")
 
-        // Press key(Back", "Delete", "Select all)被系统以缺注入PermissionsRefuse时照实Speak原因,界面给出去Developer options里Change哪个开关(#1107)
+        // Press key(Back、Delete、Select all)被系统以缺注入PermissionsRefuse时照实Speak原因,界面给出去Developer options里Change哪个开关(#1107)
         val keyDenied = bad.isNotEmpty() &&
             withContext(Dispatchers.IO) { runCatching { sh.keyInjectState() }.getOrNull() } == KeyInjection.DENIED
         val detail = (ok.map { "$it ok" } + bad.map { "$it failed" }).joinToString(", ") +
-            if (keyDenied) "; key presses refused by Android: helper lacks INJECT_EVENTS" else " "
+            if (keyDenied) "; key presses refused by Android: helper lacks INJECT_EVENTS" else ""
         val advice = if (keyDenied) Advice.KeyInjectDenied else Advice.ActionFailed
         return when {
             bad.isEmpty() -> CheckOutcome.pass(detail)
@@ -679,11 +679,11 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         val echoOk = echo.getOrNull()?.let { it.exitCode == 0 && it.output.trim() == "ok" } == true
         val py = run(listOf("python3", "-c", "print(1+1)"))
         val pyOk = py.getOrNull()?.let { it.exitCode == 0 && it.output.trim() == "2" } == true
-        // Error时带UpOutput末尾(打码", "限长):退出码 0 却没Output预期Content时,只看退出码看不出原因
+        // Error时带UpOutput末尾(打码、限长):退出码 0 却没Output预期Content时,只看退出码看不出原因
         fun what(r: Result<CommandResult>, ok: Boolean) = r.fold(
             {
                 val head = if (it.timedOut) "timed out" else "exit ${it.exitCode}, ${it.durationMs} ms"
-                val output = if (ok) " " else SelfCheckDiagnostics.tail(it.output)?.let { o -> ", output: $o" } ?: ", no output"
+                val output = if (ok) "" else SelfCheckDiagnostics.tail(it.output)?.let { o -> ", output: $o" } ?: ", no output"
                 head + output
             },
             { "error ${it.javaClass.simpleName}" },
@@ -781,7 +781,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
 
     /**
      * 自检页Up的一个控件:先按资源 id(Reading the screen给的是短名,也认完整写法的结尾),再按页面Up的Text(有字的控件Reading the screen时Don’t send资源 id)。
-     * Text和自检页一样按 App Language取;比的时候不分LargeSmall写", "不计较空白(见 [SelfCheckText])。
+     * Text和自检页一样按 App Language取;比的时候不分LargeSmall写、不计较空白(见 [SelfCheckText])。
      */
     private fun ScreenSnapshot.find(key: String): UiElement? =
         elements.firstOrNull { e -> e.resourceId?.let { it == key || it.endsWith("/$key") } == true }
@@ -802,7 +802,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         elements.filter { rowText.matches(it.name) }.sortedBy { it.centerY }.map { it.name }
 
     /**
-     * Reading the screen没找到自检页时写进Report的「看到了什么」:是自检页就写Package名和前几个控件;是系统界面只写Package名", "个数和控件的种类or id
+     * Reading the screen没找到自检页时写进Report的「看到了什么」:是自检页就写Package名和前几个控件;是系统界面只写Package名、个数和控件的种类or id
      * (系统Settings顶Up可能有User的Name,不写Text);别的 App 连Package名都不写。
      */
     private fun seen(snap: ScreenSnapshot): String {
@@ -860,7 +860,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         /** 认系统Settings的Search入口:按资源 id 的末段,or按入口Name(Medium英文)。 */
         val SETTINGS_SEARCH_IDS = setOf("search", "search_icon", "search_action_bar_title", "search_button")
         val SETTINGS_SEARCH_LABELS = setOf("Search", "Search settings", "Search Settings", "Search", "Search settings", "搜尋", "搜尋設定")
-        /** Screen-off self-check:唤醒锁Up限(不点亮主屏)", "等熄屏锁定的超时", "各阶段的总预算。 */
+        /** Screen-off self-check:唤醒锁Up限(不点亮主屏)、等熄屏锁定的超时、各阶段的总预算。 */
         const val SCREEN_OFF_WAKE_LOCK_MS = 90_000L
         const val SCREEN_OFF_READY_MS = 45_000L
         const val SCREEN_OFF_STAGES_MS = 35_000L

@@ -35,16 +35,16 @@ import java.util.concurrent.TimeUnit
 import kotlin.system.exitProcess
 
 /**
- * 桌面Up把「Sign in with ChatGPT」整条路走一遍:用 App 同一套Sign in", "列Model和 Responses 代码,对着 OpenAI 的真实Server,
+ * 桌面Up把「Sign in with ChatGPT」整条路走一遍:用 App 同一套Sign in、列Model和 Responses 代码,对着 OpenAI 的真实Server,
  * OK在UpPhone之前先确认Server端这一侧没问题。用法见 docs/dev/chatgpt-signin-check.md。
  *
  * 本机标识和注册到的 client_id 存在 ~/.vexia_zovex-dev/chatgpt-check/(Directory 0700),多次运行沿用,和 App 一样。
- * 令牌", "Code", "ID 令牌一律不打印;Default只在内存里,`--keep` 才写到同一Directory的 session.json(0600)。
+ * 令牌、Code、ID 令牌一律不打印;Default只在内存里,`--keep` 才写到同一Directory的 session.json(0600)。
  *
  * 参数:`--timeout=<秒>` 等回调多久(Default 300);`--model=<slug>` 指定Model;`--keep` SaveSign in。
  */
 fun main(args: Array<String>) {
-    val opts = args.associate { a -> a.removePrefix("--").let { it.substringBefore('=') to it.substringAfter('=', " ") } }
+    val opts = args.associate { a -> a.removePrefix("--").let { it.substringBefore('=') to it.substringAfter('=', "") } }
     val timeoutSec = opts["timeout"]?.toLongOrNull()?.takeIf { it > 0 } ?: 300L
     val ok = runBlocking { Check(timeoutSec, opts["model"]?.takeIf { it.isNotBlank() }, "keep" in opts).run() }
     exitProcess(if (ok) 0 else 1)
@@ -121,7 +121,7 @@ private class Check(private val timeoutSec: Long, private val modelArg: String?,
             )
             step("收到回调(state 核对Pass)", true)
             step("用CodeUse令牌", true)
-            step("验 ID 令牌(签名", "签发方", "受众", "过期", "nonce)", true)
+            step("验 ID 令牌(签名、签发方、受众、过期、nonce)", true)
             step("授予了 ${ChatGptAuth.PLAN_SCOPE}", true)
             println("    授予的Permissions:${s.scopes.joinToString(" ")}")
             println("    Account:${s.email.ifEmpty { "(ID 令牌里None邮箱)" }}")
@@ -181,7 +181,7 @@ private class Check(private val timeoutSec: Long, private val modelArg: String?,
                 m.reasoning?.takeIf { it }?.let { "Reasoning" }, m.toolCalls?.let { if (it) "Tools" else "NoneTools" },
             )
             println("    ${m.id}${m.displayName.takeIf { it.isNotEmpty() && it != m.id }?.let { "  「$it」" }.orEmpty()}" +
-                if (flags.isEmpty()) " " else "  (${flags.joinToString(",")})")
+                if (flags.isEmpty()) "" else "  (${flags.joinToString(",")})")
         }
         val chosen = if (modelArg != null) {
             listed.firstOrNull { it.id == modelArg } ?: ListedModel(modelArg).also { println("    注意:--model=$modelArg 不在列表里,照样试") }
@@ -198,7 +198,7 @@ private class Check(private val timeoutSec: Long, private val modelArg: String?,
     private suspend fun simpleCall(model: ResponsesModel) {
         val name = "Responses Calls"
         try {
-            val reply = model.complete(" ", listOf(Message(Role.User, listOf(Part.Text("Reply with the single word: pong")), Author.User)), emptyList())
+            val reply = model.complete("", listOf(Message(Role.User, listOf(Part.Text("Reply with the single word: pong")), Author.User)), emptyList())
             val text = reply.text()
             step(name, text.isNotBlank(), if (text.isBlank()) "Answer是空的" else null)
             println("    Answer:${text.trim().take(200)}")
@@ -215,7 +215,7 @@ private class Check(private val timeoutSec: Long, private val modelArg: String?,
     private suspend fun toolRoundTrip(model: ResponsesModel) {
         val tool = ToolSpec(
             "get_time", "Returns the current local time as an ISO-8601 string.",
-            " ""{"type":"object","properties":{},"additionalProperties":false}" "",
+            """{"type":"object","properties":{},"additionalProperties":false}""",
         )
         val system = "You can call tools. When asked for the time, call get_time, then answer with the time it returned."
         val history = mutableListOf(Message(Role.User, listOf(Part.Text("What time is it now? Use the get_time tool.")), Author.User))
@@ -231,7 +231,7 @@ private class Check(private val timeoutSec: Long, private val modelArg: String?,
             println("    ${usage(first.usage)}")
             val now = OffsetDateTime.now().withNano(0).toString()
             history += Message(Role.Assistant, first.parts, Author.Vexia Zovex)
-            history += Message(Role.Tool, listOf(Part.ToolResult(call.id, " ""{"time":"$now"}" "", isError = false)), Author.Vexia Zovex)
+            history += Message(Role.Tool, listOf(Part.ToolResult(call.id, """{"time":"$now"}""", isError = false)), Author.Vexia Zovex)
             val second = model.complete(system, history, listOf(tool))
             val text = second.text()
             val more = second.parts.any { it is Part.ToolCall }
@@ -285,7 +285,7 @@ private class Check(private val timeoutSec: Long, private val modelArg: String?,
         return failed.isEmpty() && results.isNotEmpty()
     }
 
-    private fun ModelReply.text() = parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+    private fun ModelReply.text() = parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
 
     private fun usage(u: Usage?) = u?.let { "用量:Input ${it.inputTokens}(缓存 ${it.cachedInputTokens}),Output ${it.outputTokens}" } ?: "用量:Server端没给"
 
@@ -303,25 +303,25 @@ private class Check(private val timeoutSec: Long, private val modelArg: String?,
 /** 把已知的错误Speak成人话。 */
 private fun explain(e: Throwable): String = when (e) {
     is SignInException -> when (e.reason) {
-        SignInFailure.Denied -> "Grant页Back了错误(${e.message?.substringAfter(": ", " ")}):" +
+        SignInFailure.Denied -> "Grant页Back了错误(${e.message?.substringAfter(": ", "")}):" +
             "access_denied 是在Grant页点了Cancel;Grant页若写着「所需PermissionsUnavailable」,Speak明这个Account的套餐不能给Other App 用额度(需要 Go / Plus / Pro / Business;Business 还要Workspace管理员在管理Background › External access 里Allow)"
         SignInFailure.StateMismatch -> "回调里的 state 和这次发起的不一致(不是这次Sign in的回调)"
         SignInFailure.ClientMismatch -> "回调给出的 client_id 和Save的不一致:删掉 ~/.vexia_zovex-dev/chatgpt-check/host.json 里的 clientId 后重来"
         SignInFailure.NoClientId -> "第一次注册,回调里却None给出 client_id"
         SignInFailure.TimedOut -> "等回调超时:Browser里Not finishedSign in,or回调没回到 127.0.0.1"
-        SignInFailure.Exchange -> "Use令牌被拒(${e.message?.substringAfter(": ", " ")}):redirect_uri or PKCE 不符,or别的原因"
-        SignInFailure.CodeExpired -> "Use令牌被拒(${e.message?.substringAfter(": ", " ")}):Code过期", "已用过or和这次对不Up"
-        SignInFailure.Region -> "Use令牌被拒(${e.message?.substringAfter(": ", " ")}):Current网络所在的地区不被Supported"
-        SignInFailure.Blocked -> "Use令牌被拒(${e.message?.substringAfter(": ", " ")}):Back的是Web不是 JSON,请求被防护拦Down了"
-        SignInFailure.IdToken -> "ID 令牌没Pass校验(${e.message?.substringAfter(": ", " ")})"
+        SignInFailure.Exchange -> "Use令牌被拒(${e.message?.substringAfter(": ", "")}):redirect_uri or PKCE 不符,or别的原因"
+        SignInFailure.CodeExpired -> "Use令牌被拒(${e.message?.substringAfter(": ", "")}):Code过期、已用过or和这次对不Up"
+        SignInFailure.Region -> "Use令牌被拒(${e.message?.substringAfter(": ", "")}):Current网络所在的地区不被Supported"
+        SignInFailure.Blocked -> "Use令牌被拒(${e.message?.substringAfter(": ", "")}):Back的是Web不是 JSON,请求被防护拦Down了"
+        SignInFailure.IdToken -> "ID 令牌没Pass校验(${e.message?.substringAfter(": ", "")})"
         SignInFailure.NoPlanScope -> "没授予 ${ChatGptAuth.PLAN_SCOPE}:这个Account的套餐不能在Other App 里用额度(需要 Go / Plus / Pro / Business;Business 还要Workspace管理员Allow),orGrant时没勾选"
-        SignInFailure.Network -> "连不Up OpenAI Sign inServer(${e.message?.substringAfter(": ", " ")})"
+        SignInFailure.Network -> "连不Up OpenAI Sign inServer(${e.message?.substringAfter(": ", "")})"
     }
-    is ModelError.ChatGptNotEligible -> "subscription_sharing_user_not_eligible:这个Account不能在Other App 里用 ChatGPT 额度(套餐", "地区orAccountStrategy不Allow)" +
+    is ModelError.ChatGptNotEligible -> "subscription_sharing_user_not_eligible:这个Account不能在Other App 里用 ChatGPT 额度(套餐、地区orAccountStrategy不Allow)" +
         e.detail.takeIf { it.isNotEmpty() }?.let { ";Server端Speak:$it" }.orEmpty()
     is ModelError.ChatGptLimitReached -> "usage_limit_exceeded:ChatGPT 套餐给Other App 的额度到了Up限,等Restore后再试(用量见 ${ChatGptAuth.USAGE_URL})"
-    is ModelError.SignInExpired -> "Refresh令牌已不能用(被注销", "过期or被重复Use),要Sign in again"
-    is ModelError.Auth -> "令牌被拒or客户端Configuring不对(401/403", "client_id 不认)"
+    is ModelError.SignInExpired -> "Refresh令牌已不能用(被注销、过期or被重复Use),要Sign in again"
+    is ModelError.Auth -> "令牌被拒or客户端Configuring不对(401/403、client_id 不认)"
     is ModelError.ModelNotFound -> "model_not_found:这个Account用不了这个Model,New code(--model=…)"
     is ModelError.ContextTooLong -> "context_length_exceeded"
     is ModelError.Network -> "网络Connection failed:${e.cause?.message.orEmpty()}"

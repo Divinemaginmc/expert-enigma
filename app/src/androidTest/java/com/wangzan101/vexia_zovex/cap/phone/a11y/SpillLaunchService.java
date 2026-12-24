@@ -9,7 +9,7 @@ import android.view.Display;
 
 /**
  * 在单独的进程里Open app 的启动页,Open就停。
- * Test APK 的组件运行在TestPackage自己的进程里", "Don’t send Kotlin Standard库,所以用 Java 写。
+ * Test APK 的组件运行在TestPackage自己的进程里、Don’t send Kotlin Standard库,所以用 Java 写。
  */
 public class SpillLaunchService extends Service {
     @Override

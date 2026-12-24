@@ -27,7 +27,7 @@ class PhoneDataGrantTest {
     @Test fun vendorPermissionsCountOnlyWhereTheSystemDefinesThem() {
         assertEquals(emptyList<String>(), Access.Apps.applicablePermissions { false })
         assertEquals(listOf(GET_INSTALLED_APPS), Access.Apps.applicablePermissions { it == GET_INSTALLED_APPS })
-        // 读Storage", "Use时长也要看得见别的Apply
+        // 读Storage、Use时长也要看得见别的Apply
         assertEquals(listOf(GET_INSTALLED_APPS), Access.Usage.applicablePermissions { true })
         // 原版Permissions不受影响
         assertEquals(Access.Contacts.permissions, Access.Contacts.applicablePermissions { false })

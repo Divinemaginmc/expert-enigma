@@ -7,7 +7,7 @@ import org.junit.Test
 class SpeedFlagsTest {
     @Test fun parseNoneIsOff() {
         assertEquals(SpeedFlags.OFF, SpeedFlags.parse("none"))
-        assertEquals(SpeedFlags.OFF, SpeedFlags.parse(" "))
+        assertEquals(SpeedFlags.OFF, SpeedFlags.parse(""))
         assertEquals("none", SpeedFlags.OFF.describe())
     }
 

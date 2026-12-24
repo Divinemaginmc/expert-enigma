@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.core.prompt.PersonaPrompt
 import com.wangzan101.vexia_zovex.core.prompt.Prompts
 
 /**
- * 系统Notes词:P0 身份(prompts/system/identity.md)", "P1 通用准则(system/principles.md,不点名Tools),
+ * 系统Notes词:P0 身份(prompts/system/identity.md)、P1 通用准则(system/principles.md,不点名Tools),
  * 接通用Tools的总规则(capabilities/general.md,通用Tools一直都在),再接核心自己与各Capabilities给的段落。
  * 段落只在那组Tools出Now本任务发给Model的Tools列表里时才有:Speak明和Tools出自同一个判断。
  * 任务From时拼一次,任务内一字不变。
@@ -28,12 +28,12 @@ object SystemPrompt {
         ).joinToString("\n\n")
     }
 
-    /** 在身份", "准则", "通用规则之后接Persona层;NonePersona时原样Back。 */
+    /** 在身份、准则、通用规则之后接Persona层;NonePersona时原样Back。 */
     fun withPersona(base: String, layer: String?): String = if (layer == null) base else "$base\n\n$layer"
 
     /**
      * 根据LanguageGenerateLanguageInstructions段落。
-     * 当选定特定Language时（如 English, Chinese），指示Model thinking", "步骤Speak明", "Tools用意及最终Reply均Use该Language。
+     * 当选定特定Language时（如 English, Chinese），指示Model thinking、步骤Speak明、Tools用意及最终Reply均Use该Language。
      * 为空or系统自适应时，指示Model严格跟随UserNotes词的Language。
      */
     fun languageDirective(languageTag: String?): String {
@@ -44,13 +44,13 @@ object SystemPrompt {
             tag.startsWith("en") ->
                 "## Communication & Reasoning Language\nYou must think, formulate all progress notes, tool call reasons, and final replies in English."
             tag.startsWith("zh") ->
-                "## Language设定\n所有思考过程", "动作用意", "执行进度与最终Reply均UseChinese。"
+                "## Language设定\n所有思考过程、动作用意、执行进度与最终Reply均UseChinese。"
             tag.startsWith("ug-latn") ->
                 "## Til belgilimisi\nBarliq oylinish, ilgirilesh xatirisi, qoral ishlitish sewebi we axirqi jawabni Uyghur Latin Yëziqi (ULY) bilen Uyghurche yëzing. Ereb yëziqini ishletmeng."
             tag.startsWith("ug") ->
                 "## تىل بەلگىلىمىسى\nبارلىق ئويلىنىش، ئىلگىرىلەش خاتىرىسى، قورال ئىشلىتىش سەۋەبى ۋە ئاخىرقى جاۋابنى ئۇيغۇرچە (ئەرەب يېزىقىدا) يېزىڭ."
             tag.startsWith("ja") ->
-                "## 言語設定\nすべての思考", "進捗メモ", "ツールの理由", "およびAnswerは日本語で行ってください。"
+                "## 言語設定\nすべての思考、進捗メモ、ツールの理由、およびAnswerは日本語で行ってください。"
             tag.startsWith("es") ->
                 "## Directiva de idioma\nDebes pensar, formular todas las notas de progreso, motivos de llamadas a herramientas y respuestas finales en español."
             tag.startsWith("ko") ->
@@ -79,8 +79,8 @@ object SystemPrompt {
     }
 
     /**
-     * 群里那一轮:Speak明这是群聊", "NowTalk的是不是User本人。不是本人时写UpOther party在这个群里的 id([member]),
-     * Model才不会把群友当成User", "把User的事讲给群友Listen。
+     * 群里那一轮:Speak明这是群聊、NowTalk的是不是User本人。不是本人时写UpOther party在这个群里的 id([member]),
+     * Model才不会把群友当成User、把User的事讲给群友Listen。
      */
     fun inGroup(base: String, owner: Boolean, member: String): String = "$base\n\n" +
         if (owner) Prompts.system("group_owner") else Prompts.fill(Prompts.system("group_member"), mapOf("member" to member))
@@ -95,7 +95,7 @@ object SystemPrompt {
 
 /**
  * 核心自己的段落,排在各Capabilities之前:用到才Expand的几组从哪个入口进(groups,只列本任务给了入口的;Expand后照旧留着,系统Notes词少变);
- * 有两块以Up的屏时怎么选", "怎么在两块屏之间配合(channels);有屏Expand后交给User", "Place orderSend前的核对(handover);
+ * 有两块以Up的屏时怎么选、怎么在两块屏之间配合(channels);有屏Expand后交给User、Place orderSend前的核对(handover);
  * 动作结果自带屏幕时怎么读它(inline-screen);一次多步(batch)。
  */
 internal object CoreSections : PromptSections {

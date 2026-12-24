@@ -12,7 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 浮层窗口根Up的拖动:只有按在把手里才拖,拖动时里面的按钮收到Cancel", "不算点按;把手外的Swipe交给里面的Content。 */
+/** 浮层窗口根Up的拖动:只有按在把手里才拖,拖动时里面的按钮收到Cancel、不算点按;把手外的Swipe交给里面的Content。 */
 @RunWith(AndroidJUnit4::class)
 class OverlayFrameDragTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -23,7 +23,7 @@ class OverlayFrameDragTest {
         override fun end(dx: Float, dy: Float) { calls += "end" }
     }
 
-    /** 里面的Content(像卡片Up的Collapse按钮和能滚的来回):Remember收到的按Down", "抬起和Cancel。 */
+    /** 里面的Content(像卡片Up的Collapse按钮和能滚的来回):Remember收到的按Down、抬起和Cancel。 */
     private inner class Content : View(context) {
         override fun onTouchEvent(e: MotionEvent): Boolean {
             when (e.actionMasked) {

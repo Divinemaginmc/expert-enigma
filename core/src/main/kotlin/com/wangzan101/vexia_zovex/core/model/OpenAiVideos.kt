@@ -29,11 +29,11 @@ import java.net.UnknownHostException
 
 /**
  * OpenAI 的VideoAPI type(`POST /v1/videos`,Sora 2 同款)。依据 OpenAI 文档(Video generation / Videos API):
- * - Submit:`model`", "`prompt`", "`seconds`("4" / "8" / "12")", "`size`(宽xHigh:720x1280", "1280x720;sora-2-pro 另有 1024x1792", "1792x1024);
+ * - Submit:`model`、`prompt`、`seconds`("4" / "8" / "12")、`size`(宽xHigh:720x1280、1280x720;sora-2-pro 另有 1024x1792、1792x1024);
  *   带首帧时用 multipart,Files放 `input_reference`(图要和 size 同尺寸,Providers不合就拒,Vexia Zovex 不裁)。
  * - 轮询 `GET /videos/{id}`:queued / in_progress / completed / failed;Done后 `GET /videos/{id}/content` 取 MP4。Discard时 `DELETE /videos/{id}`。
- * 认Address:只认 OpenAI 官方 `https://api.openai.com`。Address以 `/v1` 结尾的「OpenAI-compatible」Providers(Moonshot", "Groq", "Mistral", "
- * xAI", "OpenRouter 等)Large多None `/videos`,按路径认会把它们都列成能Generate video", "选了就 404;兼容网关要用,以后另加显式开关。
+ * 认Address:只认 OpenAI 官方 `https://api.openai.com`。Address以 `/v1` 结尾的「OpenAI-compatible」Providers(Moonshot、Groq、Mistral、
+ * xAI、OpenRouter 等)Large多None `/videos`,按路径认会把它们都列成能Generate video、选了就 404;兼容网关要用,以后另加显式开关。
  */
 object OpenAiVideos : VideoBackend {
     override val id = "openai-videos"
@@ -100,7 +100,7 @@ class OpenAiVideosModel(
     override suspend fun generate(request: VideoRequest, onProgress: suspend (VideoJobStage) -> Unit): VideoOutput {
         if (request.prompt.isBlank()) throw VideoModelError.Unsupported("prompt is empty")
         val seconds = OpenAiVideos.seconds(request.durationSec)
-        // 任务建OK之后查询", "Download", "Cancel都用Submit时那把密钥:Use一把去查,Providers认的不是同一个任务
+        // 任务建OK之后查询、Download、Cancel都用Submit时那把密钥:Use一把去查,Providers认的不是同一个任务
         val submitted = submit(request, seconds)
         val jobId = submitted.jobId
         val done = try {
@@ -124,7 +124,7 @@ class OpenAiVideosModel(
     }
 
     /**
-     * Submit:密钥池里的一把被拒(429/401/403)时记账并UseDown一把Resend;网络断开", "Submit结果不Confirm([VideoModelError.Unconfirmed])
+     * Submit:密钥池里的一把被拒(429/401/403)时记账并UseDown一把Resend;网络断开、Submit结果不Confirm([VideoModelError.Unconfirmed])
      * 不是密钥的事,照旧抛,不让Up层当作没Submit而Resend。
      */
     private suspend fun submit(request: VideoRequest, seconds: Int): Submitted = withKeyRotationOnFailure(::resolveKey, keyLedger) { key ->

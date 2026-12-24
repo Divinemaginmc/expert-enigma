@@ -63,7 +63,7 @@ class RunContractTest {
         val received = mutableListOf<RunEvent>()
         val broken = bus.subscribe(object : RunSink { override fun event(e: RunEvent) { error("broken") } })
         val healthy = bus.subscribe(object : RunSink { override fun event(e: RunEvent) { received += e } })
-        val e = RunEvent.State(1, "running", " ")
+        val e = RunEvent.State(1, "running", "")
         bus.event(e)
         assertEquals(listOf(e), received)
         healthy.close()
@@ -149,7 +149,7 @@ class RunContractTest {
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     @Test fun channelAnswerMustNameTheQuestionItRepliesTo() = runTest {
-        val asking = ModelReply(listOf(Part.ToolCall("ask", "ask_user", " ""{"prompt":"哪一个?"}" "")), StopReason.ToolUse, null)
+        val asking = ModelReply(listOf(Part.ToolCall("ask", "ask_user", """{"prompt":"哪一个?"}""")), StopReason.ToolUse, null)
         val loop = AgentLoop(FakeModel(asking, done(), done()), toolDispatcher(FakeScreen()), "BASE")
         val handle = loop.start(this, spec())
         runCurrent()

@@ -30,7 +30,7 @@ data class DevSwitch(
 )
 
 /**
- * Developer options「Experiments」组里还没定Down来的提速开关(Default关)。其余提速已转正", "一直开,不在这里列;
+ * Developer options「Experiments」组里还没定Down来的提速开关(Default关)。其余提速已转正、一直开,不在这里列;
  * 评测仍可经 FeatureFlags.setSpeed 临时关掉它们做对比。开关的Value与存储([SpeedFlags])不变。
  */
 object DeveloperSwitches {
@@ -50,8 +50,8 @@ object GroundingCopy {
 }
 
 /**
- * Settings › Advanced › Developer options,按「是什么」分组:Experiments(直接Open页面;有Vision model时还有「Vision grounding verified」,[grounding] 为 null 时不Show)", "
- * Run records(Detailed trace", "存储Up限", "Run stats", "Notification diagnostics)", "Tools(Mini app self-test)。只在调试版和性能Test版出现。
+ * Settings › Advanced › Developer options,按「是什么」分组:Experiments(直接Open页面;有Vision model时还有「Vision grounding verified」,[grounding] 为 null 时不Show)、
+ * Run records(Detailed trace、存储Up限、Run stats、Notification diagnostics)、Tools(Mini app self-test)。只在调试版和性能Test版出现。
  * 每个开关的Speak明压成TitleDown的一行,不在卡片底Down堆段落。
  * [scrollState] 由切页的一方给进来,从「Run stats」回来才停在原来的Location。
  */

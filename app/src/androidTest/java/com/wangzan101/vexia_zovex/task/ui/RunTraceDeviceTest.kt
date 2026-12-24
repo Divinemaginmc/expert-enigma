@@ -60,7 +60,7 @@ class RunTraceDeviceTest {
             server.dispatcher = object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse {
                     return MockResponse().setHeader("Content-Type", "application/json")
-                    .setBody(" ""{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"Done"}]}],"usage":{"input_tokens":1200,"input_tokens_details":{"cached_tokens":512},"output_tokens":2}}" "")
+                    .setBody("""{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"Done"}]}],"usage":{"input_tokens":1200,"input_tokens_details":{"cached_tokens":512},"output_tokens":2}}""")
                 }
             }
             server.start()
@@ -111,11 +111,11 @@ class RunTraceDeviceTest {
                 compose.waitUntil(30_000) { compose.onAllNodesWithContentDescription("See how it went").fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithContentDescription("See how it went").performSemanticsAction(SemanticsActions.OnClick)
                 compose.waitUntil(15_000) { compose.onAllNodesWithText("How it went").fetchSemanticsNodes().isNotEmpty() }
-                // How it went页先出Title", "再读出这次运行的头部:等头部里「More details」那一行出来
+                // How it went页先出Title、再读出这次运行的头部:等头部里「More details」那一行出来
                 compose.waitUntil(10_000) { compose.onAllNodesWithText("More details").fetchSemanticsNodes().isNotEmpty() }
                 compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Detailed trace"))
                 compose.onNodeWithText("Detailed trace").performScrollTo().performClick()
-                // 页面在任务刚From时就Open了:请求那一行要等这次请求录完", "页面重读之后才出来
+                // 页面在任务刚From时就Open了:请求那一行要等这次请求录完、页面重读之后才出来
                 val usage = "Input 1200 · 缓存Read 512 · 未命Medium 688"
                 compose.waitUntil(30_000) { compose.onAllNodesWithText(usage, substring = true).fetchSemanticsNodes().isNotEmpty() }
                 val run = app.runRecords.list().first { "TRACE_FIXTURE" in it.goal }

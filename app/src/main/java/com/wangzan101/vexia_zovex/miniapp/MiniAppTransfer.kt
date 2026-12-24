@@ -29,11 +29,11 @@ import java.util.UUID
 import java.util.zip.ZipInputStream
 
 /**
- * Mini apps的Export与Import（设计稿 §12.1", "§12.2）。
+ * Mini apps的Export与Import（设计稿 §12.1、§12.2）。
  *
- * Export：清掉本机绑定（NotificationsData source绑的Apply），Don’t send id", "绑定的Conversations和建议；按读Package同样的Up限先核对再交出去。
+ * Export：清掉本机绑定（NotificationsData source绑的Apply），Don’t send id、绑定的Conversations和建议；按读Package同样的Up限先核对再交出去。
  * Import：只认别的 App 给的 content:// Address，限量读进内存，用 [MiniAppPackage.read] 读（None ZipFile），
- * 给Import页看 [Preview]，User点了Add才 [install]：走Save器同一条路（清单检查", "Files在不在", "试跑），Source记成ImportorDirectory。
+ * 给Import页看 [Preview]，User点了Add才 [install]：走Save器同一条路（清单检查、Files在不在、试跑），Source记成ImportorDirectory。
  * Package里带的 data.db 一概不信，见 [ImportedData]。
  */
 object MiniAppTransfer {
@@ -88,7 +88,7 @@ object MiniAppTransfer {
     private fun entries(c: PackageContent) = c.files.size + 2 + (if (c.data != null) 1 else 0)
 
     /**
-     * Package能不能被读Package器收Down：条目数（含 app.json", "meta.json", "data.db）不超过 [MiniAppPackage.MAX_FILES]，
+     * Package能不能被读Package器收Down：条目数（含 app.json、meta.json、data.db）不超过 [MiniAppPackage.MAX_FILES]，
      * 压OKLargeSmall和解开后的总字节数都不超过 [MiniAppPackage.MAX_BYTES]。
      */
     internal fun fits(content: PackageContent, packed: ByteArray): Boolean {
@@ -108,7 +108,7 @@ object MiniAppTransfer {
         return true
     }
 
-    /** Share出去的Files名：Mini apps的Name只留字母", "数字和少数标点。 */
+    /** Share出去的Files名：Mini apps的Name只留字母、数字和少数标点。 */
     private fun fileName(name: String): String =
         name.replace(UNSAFE_NAME, "_").trim('.', '_', ' ').take(60).ifEmpty { "mini-app" } + ".vexia_zovexapp"
 
@@ -116,7 +116,7 @@ object MiniAppTransfer {
 
     /**
      * 外面给的Address只收 content://，而且不能是 Vexia Zovex 自己的Content提供方（[ownPackage] or以它开头的Grant）：
-     * 不然别的 App 能借Import页让 Vexia Zovex 读自己的Attachments", "Mini appsFiles（借刀）。
+     * 不然别的 App 能借Import页让 Vexia Zovex 读自己的Attachments、Mini appsFiles（借刀）。
      */
     internal fun acceptsUri(scheme: String?, authority: String?, ownPackage: String): Boolean =
         scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true) && !authority.isNullOrEmpty() &&
@@ -151,7 +151,7 @@ object MiniAppTransfer {
         return out.toByteArray()
     }
 
-    // ---- Apply内交给Import页的Package（Conversations里的Attachments", "DirectoryDownload的） ----
+    // ---- Apply内交给Import页的Package（Conversations里的Attachments、DirectoryDownload的） ----
 
     /** 交给Import页的一个Package。 */
     class Handed(val bytes: ByteArray, val origin: AppOrigin)
@@ -165,7 +165,7 @@ object MiniAppTransfer {
         UUID.randomUUID().toString().also { handoffs[it] = Handed(bytes, origin) }
     }
 
-    /** 取 [key] 对应的Package；转屏", "回来再看都还在，直到 [release]。 */
+    /** 取 [key] 对应的Package；转屏、回来再看都还在，直到 [release]。 */
     fun handed(key: String): Handed? = synchronized(handoffs) { handoffs[key] }
 
     fun release(key: String) {
@@ -175,7 +175,7 @@ object MiniAppTransfer {
     // ---- Import：给人看 ----
 
     /**
-     * Import页要Show的：Package的Content", "LargeSmall", "清单检查的问题（有问题就不能Add），以及带的Data能不能用（没With data为 null）。
+     * Import页要Show的：Package的Content、LargeSmall、清单检查的问题（有问题就不能Add），以及带的Data能不能用（没With data为 null）。
      */
     class Preview(val content: PackageContent, val size: Long, val issues: List<String>, val data: DataCheck?)
 
@@ -187,7 +187,7 @@ object MiniAppTransfer {
         }
     }
 
-    /** [preview] 不碰安卓的部分：读Package", "再清一遍绑定（手做的Package可能带着）", "按清过的清单核对；带了Data才交 [checkData] 核对。 */
+    /** [preview] 不碰安卓的部分：读Package、再清一遍绑定（手做的Package可能带着）、按清过的清单核对；带了Data才交 [checkData] 核对。 */
     internal fun previewOf(bytes: ByteArray, checkData: (ByteArray, MiniAppManifest) -> DataCheck): Result<Preview> =
         MiniAppPackage.read(bytes).map { c ->
             val m = MiniAppPackage.stripBindings(c.manifest)
@@ -198,8 +198,8 @@ object MiniAppTransfer {
     // ---- Import：装 ----
 
     /**
-     * 装 [content]：清绑定 → 走Save器（清单检查", "Files在不在", "试跑）建一个Source为 [origin] 的NewMini apps →
-     * 带了Data就按清单把行拷进去。Data不能Time taken不装Data", "照实Speak（结构没问题，Data和结构分得开；
+     * 装 [content]：清绑定 → 走Save器（清单检查、Files在不在、试跑）建一个Source为 [origin] 的NewMini apps →
+     * 带了Data就按清单把行拷进去。Data不能Time taken不装Data、照实Speak（结构没问题，Data和结构分得开；
      * 拷是一个事务，Error了库是空的，不会半截）。读写盘，Background调。
      */
     suspend fun install(context: Context, content: PackageContent, origin: AppOrigin): InstallResult = withContext(Dispatchers.IO) {
@@ -210,7 +210,7 @@ object MiniAppTransfer {
     }
 
     /**
-     * [install] 不碰安卓的部分：[save] 是Save器的Import（NewMini apps的Data source一律关着），[importData] 把Package里的库拷进建OKMini apps", "
+     * [install] 不碰安卓的部分：[save] 是Save器的Import（NewMini apps的Data source一律关着），[importData] 把Package里的库拷进建OKMini apps、
      * Back行数。
      */
     internal suspend fun installWith(content: PackageContent, origin: AppOrigin,

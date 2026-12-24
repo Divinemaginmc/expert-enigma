@@ -41,7 +41,7 @@ class LicensesTest {
         assertEquals("0BSD", byName.getValue("XZ for Java").license)
     }
 
-    /** Speak明跟界面Language走,Versions号", "URL原样带Up。 */
+    /** Speak明跟界面Language走,Versions号、URL原样带Up。 */
     @Test
     fun notesFollowUiLanguage() {
         UiText.source = ResFileTexts.english

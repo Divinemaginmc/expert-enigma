@@ -17,10 +17,10 @@ import org.junit.Test
 class VoiceCatalogFormTest {
     private fun addForm(
         source: AccountSource = AccountSource.None,
-        providerId: String = " ",
-        secretId: String = " ",
-        serviceName: String = " ",
-        modelId: String = " ",
+        providerId: String = "",
+        secretId: String = "",
+        serviceName: String = "",
+        modelId: String = "",
     ) = validateCatalogForm(null, source, providerId, secretId, serviceName, modelId)
 
     private val saved = VoiceModel(
@@ -39,8 +39,8 @@ class VoiceCatalogFormTest {
 
     @Test fun `missing account identifier flags the active source field`() {
         assertEquals(AccountFieldError.ProviderId, addForm(AccountSource.Existing, providerId = " ", modelId = "whisper-1").accountError)
-        assertEquals(AccountFieldError.OwnedName, addForm(AccountSource.Owned, secretId = " ", modelId = "whisper-1").accountError)
-        assertEquals(AccountFieldError.ServiceName, addForm(AccountSource.None, serviceName = " ", modelId = "whisper-1").accountError)
+        assertEquals(AccountFieldError.OwnedName, addForm(AccountSource.Owned, secretId = "", modelId = "whisper-1").accountError)
+        assertEquals(AccountFieldError.ServiceName, addForm(AccountSource.None, serviceName = "", modelId = "whisper-1").accountError)
     }
 
     @Test fun `both account and model id missing are reported separately`() {
@@ -57,7 +57,7 @@ class VoiceCatalogFormTest {
     }
 
     @Test fun `editing requires no account or model id`() {
-        val errors = validateCatalogForm(saved, AccountSource.None, " ", " ", " ", " ")
+        val errors = validateCatalogForm(saved, AccountSource.None, "", "", "", "")
         assertFalse(errors.hasError)
         assertFalse(errors.modelIdMissing)
     }

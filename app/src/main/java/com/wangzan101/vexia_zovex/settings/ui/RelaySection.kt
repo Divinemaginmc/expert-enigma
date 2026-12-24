@@ -107,8 +107,8 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
     onCopyAddress: () -> Unit, onCopyConfig: () -> Unit,
     /** This phone带了 Tailscale 时,底Down一行「Use Tailscale instead」。 */
     onUseTailscale: (() -> Unit)? = null) {
-    var gateway by remember { mutableStateOf(" ") }
-    var code by remember { mutableStateOf(" ") }
+    var gateway by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf(false) }
     if (!config.paired) {
         GroupCard {
@@ -119,7 +119,7 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
                 stringResource(R.string.relay_code_hint), secret = true, keyboard = KeyboardType.Password, modifier = Modifier.testTag("relay-code"))
             RowActions {
                 VexiaZovexButton(stringResource(if (busy) R.string.relay_busy else R.string.relay_pair), {
-                    onPair(gateway.trim(), code.trim()); code = " "
+                    onPair(gateway.trim(), code.trim()); code = ""
                 }, size = ButtonSize.Small, enabled = !busy && code.trim().length in 8..64 && runCatching { RelayGateway.parse(gateway) }.isSuccess,
                     modifier = Modifier.testTag("relay-pair"))
             }

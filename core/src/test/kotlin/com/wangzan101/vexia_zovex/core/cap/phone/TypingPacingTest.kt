@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** Type的节奏:前缀越来越长", "Last是全文;字不拆开;Medium日韩Text一个词一个词Up屏;长文分段且有总时长Up限;分段写入不成就退回整段写入。 */
+/** Type的节奏:前缀越来越长、Last是全文;字不拆开;Medium日韩Text一个词一个词Up屏;长文分段且有总时长Up限;分段写入不成就退回整段写入。 */
 class TypingPacingTest {
     private val limits = TypingPacing.Limits()
 
@@ -58,7 +58,7 @@ class TypingPacingTest {
     }
 
     @Test fun charactersAreNeverSplit() {
-        // a", "笑脸(代理对)", "b", "点赞加肤色", "c", "一家人(零宽Connection)", "e 加附加的重音", "Medium
+        // a、笑脸(代理对)、b、点赞加肤色、c、一家人(零宽Connection)、e 加附加的重音、Medium
         val text = "a😀b👍🏽c👨‍👩‍👧éMedium"
         assertEquals(listOf(0, 1, 3, 4, 8, 9, 17, 19), TypingPacing.units(text))
         repeat(20) { seed -> checkShape(text, TypingPacing.human(Random(seed)).plan(text)) }
@@ -91,8 +91,8 @@ class TypingPacingTest {
     /** Remember写入的Input框;[accepts] 为假时像不接受半截字的框(读回总是空的)。 */
     private class Field(private val accepts: Boolean = true, private val writable: Boolean = true) : TextField {
         val writes = mutableListOf<String>()
-        private var text = " "
-        override fun read(): String? = if (accepts) text else " "
+        private var text = ""
+        override fun read(): String? = if (accepts) text else ""
         override fun write(text: String): Boolean {
             if (!writable) return false
             writes += text

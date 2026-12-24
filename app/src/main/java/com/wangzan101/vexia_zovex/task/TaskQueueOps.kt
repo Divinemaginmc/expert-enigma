@@ -20,7 +20,7 @@ import com.wangzan101.vexia_zovex.task.TaskService.Companion.nextResultId
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.notifyDelivery
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.start
 
-// 任务Server:并发名额", "追问Queue与渠道回执
+// 任务Server:并发名额、追问Queue与渠道回执
 internal fun TaskService.localDeliveryChannel() = LocalChannel { _, delivery ->
     if (delivery is Delivery.Ask) {
         center.byConversation(delivery.threadId)?.let(::refreshNotifications)
@@ -35,8 +35,8 @@ internal fun TaskService.localDeliveryChannel() = LocalChannel { _, delivery ->
 }
 
 /**
- * 任务办完时自己发不发「Task done」Notifications:运行 [runKey] 以 [end] 收尾", "有前台此刻正跟着它并会把这个结局Speak出来
- * ([deskReportsEnding])时不发,前台那一条就是唯一的Sound;进程没了以后补送的([Delivery.Result.restored])", "
+ * 任务办完时自己发不发「Task done」Notifications:运行 [runKey] 以 [end] 收尾、有前台此刻正跟着它并会把这个结局Speak出来
+ * ([deskReportsEnding])时不发,前台那一条就是唯一的Sound;进程没了以后补送的([Delivery.Result.restored])、
  * 找不到是哪次运行的,和其余情况一样照旧自己发。
  */
 internal fun ownResultNotice(
@@ -55,7 +55,7 @@ internal fun TaskService.limit(): ParallelLimit =
 
 /**
  * Phone座位数。在座位和登记处的锁里Calls:Read only内存里的Settings和开Server时Remember的 [TaskService.lowRam],
- * 不做阻塞读写", "不拿别的锁。
+ * 不做阻塞读写、不拿别的锁。
  */
 internal fun TaskService.seatLimit(): ParallelLimit =
     ParallelCapability.detect(Build.VERSION.SDK_INT, lowRam, ParallelCapability.DEFAULT_MAX)
@@ -108,7 +108,7 @@ internal fun TaskService.channelFor(peer: ChannelPeer): Channel = when (peer.cha
 
 /**
  * 在渠道里建的计划到点时带着建它的渠道;那个渠道Now还认这个主人和Conversations才发回去,
- * 否则(解绑", "Use了主人)退回Today的How-tos:结果留在本机。
+ * 否则(解绑、Use了主人)退回Today的How-tos:结果留在本机。
  */
 internal fun TaskService.triggerChannelPeer(intent: android.content.Intent): ChannelPeer? {
     val id = intent.getStringExtra(TaskService.EXTRA_CHANNEL_ID) ?: return null
@@ -153,7 +153,7 @@ internal fun TaskService.cancelQueued(run: TaskRun) {
 }
 
 /**
- * Queued被Cancel的渠道任务补一条「Stopped」:登记时发过「Thinking」占位,占位按任务记", "只在结果和提问送达时删,
+ * Queued被Cancel的渠道任务补一条「Stopped」:登记时发过「Thinking」占位,占位按任务记、只在结果和提问送达时删,
  * Queued被Cancel的不走收尾那一段,不补就一直留着。同登记确认一样尽力发,发不出去就算了;渠道已经删掉也不挡Cancel。
  */
 internal fun TaskService.tellChannelCancelledWhileQueued(run: TaskRun) {

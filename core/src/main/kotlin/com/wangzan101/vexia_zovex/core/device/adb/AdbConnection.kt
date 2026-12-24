@@ -23,7 +23,7 @@ class AdbConnectionException(val reason: Reason, message: String, cause: Throwab
         NOT_LOCAL,
         CONNECT_FAILED,
         TLS_FAILED,
-        /** Device不认这把钥匙(Not paired", "被UndoorGrant过期),要Pair again。 */
+        /** Device不认这把钥匙(Not paired、被UndoorGrant过期),要Pair again。 */
         UNAUTHORIZED,
         PROTOCOL,
     }
@@ -270,7 +270,7 @@ class AdbConnection private constructor(
         }
 
         /**
-         * 老式认证(`adb tcpip` 的Port):Device发 TOKEN,我们回签名;不认就再发一次 TOKEN,这时 [offerKey] 才交公钥", "等User点Allow。
+         * 老式认证(`adb tcpip` 的Port):Device发 TOKEN,我们回签名;不认就再发一次 TOKEN,这时 [offerKey] 才交公钥、等User点Allow。
          * User点了「始终Allow」后这把钥匙记进系统,以后签名直接Pass。
          */
         private fun legacyAuth(

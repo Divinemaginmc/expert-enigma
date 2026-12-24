@@ -81,7 +81,7 @@ class BitmapImageOpsTest {
         val out = ops.drawFrame(img, intArrayOf(250, 250, 749, 749))
         val bmp = BitmapFactory.decodeByteArray(out, 0, out.size)
         assertEquals(200 to 100, bmp.width to bmp.height)
-        // 框 [50,25]–[149,74] 外扩 3 像素,四条边都是 4 像素宽", "都画在外扩后的框内:x 47..50 / 149..152,y 22..25 / 74..77
+        // 框 [50,25]–[149,74] 外扩 3 像素,四条边都是 4 像素宽、都画在外扩后的框内:x 47..50 / 149..152,y 22..25 / 74..77
         assertEquals(Color.RED, bmp.getPixel(48, 50))
         assertEquals(Color.RED, bmp.getPixel(100, 23))
         assertEquals(Color.RED, bmp.getPixel(47, 50))

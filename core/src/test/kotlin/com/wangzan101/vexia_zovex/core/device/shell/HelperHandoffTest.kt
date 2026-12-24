@@ -43,7 +43,7 @@ class HelperHandoffTest {
             listOf("setsid", "app_process", "/system/bin", "--nice-name=com.example.app:helper", HelperHandoff.HELPER_CLASS, "com.example.app", "10123", "ab,cd"),
             args,
         )
-        // 和经 adbd 起的命令是同一个入口", "同样的参数(口令都不进Command line)
+        // 和经 adbd 起的命令是同一个入口、同样的参数(口令都不进Command line)
         val viaAdbd = HelperHandoff.command("/data/app/base.apk", "com.example.app", 10_123, "ab,cd")
         assertTrue(viaAdbd.contains("${HelperHandoff.HELPER_CLASS} 'com.example.app' 10123 'ab,cd'"))
     }
@@ -243,7 +243,7 @@ class HelperHandoffTest {
     fun usbScriptStartsTheSameHelperDetachedWithTheNonceOnStdin() {
         val script = HelperHandoff.usbScript(apk, "com.wangzan101.vexia_zovex", 10234, "ab'cd", "f00d", scriptPath)
         assertTrue(script.startsWith("#!/system/bin/sh\n"))
-        // 和Wireless debugging同一个入口", "同样的参数;指纹里的单引号转义OK;IgnoreHang up信号", "另起会话", "放到Background", "Output丢掉
+        // 和Wireless debugging同一个入口、同样的参数;指纹里的单引号转义OK;IgnoreHang up信号、另起会话、放到Background、Output丢掉
         assertTrue(
             script,
             script.contains(

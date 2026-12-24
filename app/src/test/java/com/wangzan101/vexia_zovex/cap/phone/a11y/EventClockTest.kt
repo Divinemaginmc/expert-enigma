@@ -74,7 +74,7 @@ class EventClockTest {
         val clock = EventClock(now = { testScheduler.currentTime })
         clock.mark()
         delay(420L)
-        // 动作刚Back", "waitStable 尚未From前又来了一条界面事件
+        // 动作刚Back、waitStable 尚未From前又来了一条界面事件
         clock.mark()
         delay(30L)
         val wait = async { clock.awaitQuiet(500L, 1_500L) }

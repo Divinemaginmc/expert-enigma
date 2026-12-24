@@ -18,7 +18,7 @@ import kotlinx.serialization.json.jsonArray
 import org.junit.Test
 
 class DeskToolExecutorTest {
-    /** 假的任务Port:Remember收到的Calls,派出去的任务按顺序编号 t1", "t2…;[queueAt] 非空时派单结果是Queue。 */
+    /** 假的任务Port:Remember收到的Calls,派出去的任务按顺序编号 t1、t2…;[queueAt] 非空时派单结果是Queue。 */
     private class FakePort : DeskTaskPort {
         data class Dispatch(val words: String, val note: String, val parent: String, val resultOf: String? = null)
 
@@ -38,7 +38,7 @@ class DeskToolExecutorTest {
             return queueAt?.let { DispatchOutcome.Queued(id, it) } ?: DispatchOutcome.Started(id)
         }
 
-        /** 带Files派的:子会话编号 f1", "f2…,[prepare] 给出的原话记在 [withFiles]。 */
+        /** 带Files派的:子会话编号 f1、f2…,[prepare] 给出的原话记在 [withFiles]。 */
         val withFiles = mutableListOf<Pair<String, String>>()
 
         override suspend fun dispatchWithFiles(parentConversation: String, prepare: suspend (child: String) -> String?): DispatchOutcome {
@@ -68,7 +68,7 @@ class DeskToolExecutorTest {
     private val port = FakePort()
     private val ledger = DeskLedger()
     private val notified = mutableListOf<DeskTaskEntry>()
-    /** 核对User原话:[said] 给派单", "补话", "Answer,[saidNow] 给Cancel;Default认Model给的那段本身。 */
+    /** 核对User原话:[said] 给派单、补话、Answer,[saidNow] 给Cancel;Default认Model给的那段本身。 */
     private var said: (String) -> String? = { it }
     private var saidNow: (String) -> String? = { it }
     private val words = object : DeskWords {
@@ -91,7 +91,7 @@ class DeskToolExecutorTest {
     private fun dispatch(words: String = "帮我订Tomorrow的会议室") =
         run(DeskTools.DISPATCH, "words" to words, "note" to "Up午十点LeftRight", "title" to "订会议室")
 
-    /** Name按 ModelName 收:像Name的照用并存Down;不像Name(在Answer", "解释)的不收,退回User原话,不截一段凑数。 */
+    /** Name按 ModelName 收:像Name的照用并存Down;不像Name(在Answer、解释)的不收,退回User原话,不截一段凑数。 */
     @Test
     fun dispatchKeepsAGoodNameAndRefusesAReplyAsAName() {
         run(DeskTools.DISPATCH, "words" to "OpenSettingsTake a look电池", "title" to "View电池")
@@ -213,10 +213,10 @@ class DeskToolExecutorTest {
         assertEquals(setOf("dispatch_task", "add_to_task", "answer_task", "cancel_task", "read_task_result"), names(DeskToolSet.User))
         assertEquals(setOf("ask_owner"), names(DeskToolSet.Phone))
         val dispatchSpec = LlmBrain.toolSpec(DeskTools.specs(DeskToolSet.User).first { LlmBrain.toolSpec(it).name == DeskTools.DISPATCH })
-        assertFalse(dispatchSpec.description.startsWith("\" "))
+        assertFalse(dispatchSpec.description.startsWith("\""))
     }
 
-    /** 派单Speak明写明派出去的工作What it can do:前台手UpNone的Tools(Command line", "Download……)不等于做不了(#1131)。 */
+    /** 派单Speak明写明派出去的工作What it can do:前台手UpNone的Tools(Command line、Download……)不等于做不了(#1131)。 */
     @Test
     fun dispatchDescriptionNamesWhatTheWorkCanDo() {
         val description = LlmBrain.toolSpec(DeskTools.specs(DeskToolSet.User).first { LlmBrain.toolSpec(it).name == DeskTools.DISPATCH }).description
@@ -272,7 +272,7 @@ class DeskToolExecutorTest {
         assertEquals(full, com.wangzan101.vexia_zovex.core.agent.QuoteMessage.parse(port.steered.last().second).quote!!.text)
     }
 
-    /** 引的那件不认识", "还没结果时照常只交原话,并Speak明没带Up。 */
+    /** 引的那件不认识、还没结果时照常只交原话,并Speak明没带Up。 */
     @Test
     fun resultOfFallsBackToTheWordsAlone() {
         val result = run(DeskTools.DISPATCH, "words" to "做表", "title" to "做表", DeskTools.RESULT_OF to "t9")
@@ -343,7 +343,7 @@ class DeskToolExecutorTest {
         assertNull(ledger.find("查天气", since = 201))
         assertNull(ledger.find("订机票", since = 0))
     }
-    // 带Files的一句:User打的话照样要核对;派成一件New任务,登记进账本", "交给前台跟进,和 dispatch_task 同形
+    // 带Files的一句:User打的话照样要核对;派成一件New任务,登记进账本、交给前台跟进,和 dispatch_task 同形
     @Test
     fun dispatchWithFilesChecksWordsAndRecordsTheTask() {
         val result = runBlocking { executor().dispatchWithFiles("Take a look这份合同", "看合同") { child -> "Take a look这份合同\nAttachments:$child/a.pdf" } }
@@ -360,14 +360,14 @@ class DeskToolExecutorTest {
         assertEquals(1, port.withFiles.size)
     }
 
-    // 只发了Files", "没写话:None要核对的原话,照样派;Files没放进去时回 failed,不登记
+    // 只发了Files、没写话:None要核对的原话,照样派;Files没放进去时回 failed,不登记
     @Test
     fun dispatchWithFilesWithoutWordsAndFailedPrepare() {
         said = { null }
-        val onlyFiles = runBlocking { executor().dispatchWithFiles(" ", "a.pdf") { "Attachments:a.pdf" } }
+        val onlyFiles = runBlocking { executor().dispatchWithFiles("", "a.pdf") { "Attachments:a.pdf" } }
         assertEquals("started", onlyFiles.str("status"))
         assertEquals("a.pdf", ledger.all().single().title)
-        val failed = runBlocking { executor().dispatchWithFiles(" ", "b.pdf") { null } }
+        val failed = runBlocking { executor().dispatchWithFiles("", "b.pdf") { null } }
         assertEquals(buildJsonObject { put("status", "failed"); put("reason", "files_not_ready") }, failed)
         assertEquals(1, ledger.all().size)
     }
@@ -393,7 +393,7 @@ class DeskToolExecutorTest {
         assertEquals(listOf("t1" to sentence), port.answered)
     }
 
-    // 一句话里有几件事只派一件:Background拿到的是整句,会把每件都办了;前台再拿同一句的另一段", "Use个Title和备注派,
+    // 一句话里有几件事只派一件:Background拿到的是整句,会把每件都办了;前台再拿同一句的另一段、Use个Title和备注派,
     // 回已On it的那一件,不另派一件把整句重做一遍
     @Test
     fun oneSentenceStartsOneTask() {
@@ -417,7 +417,7 @@ class DeskToolExecutorTest {
         assertEquals(listOf("帮我订日料", "查一Down汇率", "帮我订日料"), port.dispatched.map { it.words })
     }
 
-    // Cancel也要User这一轮的原话:没带", "or只是之前Speak过的,都不停
+    // Cancel也要User这一轮的原话:没带、or只是之前Speak过的,都不停
     @Test
     fun cancelNeedsTheCurrentTurnsWords() {
         dispatch()

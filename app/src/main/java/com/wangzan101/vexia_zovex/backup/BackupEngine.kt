@@ -92,22 +92,22 @@ class BackupEngine(
     private val sharedPrefsDir: File,
     private val cipherFor: (String) -> KeyCipher,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val appVersionName: String = " ",
+    private val appVersionName: String = "",
     private val appVersionCode: Long = 0,
     private val readAppLanguage: () -> String? = { null },
     private val applyAppLanguage: (String?) -> Unit = {},
     /** Export读任何Files之前跑（Mini apps库把 WAL 写回主库）。Error不挡备份：交给 [onHookError] Remember，照盘Up的FilesExport。 */
     private val beforeExport: () -> Unit = {},
-    /** Import时All条目暂存OK", "马UpChangeFiles之前跑（关掉Mini apps库的Connection，Use完之前不让再开）。 */
+    /** Import时All条目暂存OK、马UpChangeFiles之前跑（关掉Mini apps库的Connection，Use完之前不让再开）。 */
     private val beforeReplace: () -> Unit = {},
     /** [beforeReplace] 跑过之后一定跑，UseOKorUse到一半Error都跑（Mini apps重开；Notifications监Listen和闹钟按盘Up的Data对齐）。ErrorIgnore。 */
     private val afterImport: () -> Unit = {},
     /**
-     * FilesUseOK之后", "[afterImport] 之前跑：进程里已经Open的Preferences还是Import前那份，让它们按盘Up的Files重读（见 [BackupEngine.create]）。
+     * FilesUseOK之后、[afterImport] 之前跑：进程里已经Open的Preferences还是Import前那份，让它们按盘Up的Files重读（见 [BackupEngine.create]）。
      * 参数是要重读的PreferencesFiles名（Don’t send `.xml`）：Import前后盘Up出现过的都在里面，「Replace all」删掉的那些也要重读成空的。ErrorIgnore。
      */
     private val reloadPrefs: (Set<String>) -> Unit = {},
-    /** Use完Files", "ImportOK之后跑（Remember这个进程已经Restore过备份，见 [BackupRestoreGate]）。 */
+    /** Use完Files、ImportOK之后跑（Remember这个进程已经Restore过备份，见 [BackupRestoreGate]）。 */
     private val onRestored: (BackupManifest) -> Unit = {},
     /** [beforeExport] 出的错（记日志用）。 */
     private val onHookError: (Throwable) -> Unit = {},
@@ -141,7 +141,7 @@ class BackupEngine(
 
         /**
          * 整份用密钥库密钥加密的秘密Files(相对 [filesDir]) -> 别名。这些不进安卓的系统备份,
-         * `res/xml/data_extraction_rules.xml`", "`backup_rules.xml` 里都要排除(BackupAliasRegistryTest 核对)。
+         * `res/xml/data_extraction_rules.xml`、`backup_rules.xml` 里都要排除(BackupAliasRegistryTest 核对)。
          */
         internal val SECRET_FILES: Map<String, String> = mapOf(
             "settings/net-proxy.bin" to "vexia_zovex-net-proxy",
@@ -168,7 +168,7 @@ class BackupEngine(
         internal val ENCRYPTED_FILES: Map<String, String> = SECRET_FILES + PlainData.FILES
 
         /**
-         * 每一个会进备份的 Keystore 别名：Up面整份加密的Files", "provider-keys.json", "ProjectEnvironment variables。
+         * 每一个会进备份的 Keystore 别名：Up面整份加密的Files、provider-keys.json、ProjectEnvironment variables。
          * 加密的 shared_prefs Value登记在 [BackupPrefs.encryptedKeys]。New增加密存储漏登记时 BackupAliasRegistryTest 会Error。
          */
         internal val FILE_ALIASES: Set<String>
@@ -180,7 +180,7 @@ class BackupEngine(
             return BackupEngine(
                 filesDir = app.filesDir,
                 sharedPrefsDir = prefsDir,
-                // 明文存的那些(见 PlainData)Export", "Import都是明文,别的照旧用密钥库的密钥
+                // 明文存的那些(见 PlainData)Export、Import都是明文,别的照旧用密钥库的密钥
                 cipherFor = PlainData::cipher,
                 appVersionName = com.wangzan101.vexia_zovex.BuildConfig.VERSION_NAME,
                 appVersionCode = com.wangzan101.vexia_zovex.BuildConfig.VERSION_CODE.toLong(),
@@ -419,14 +419,14 @@ class BackupEngine(
                 runCatching(afterImport)
             }
         }
-        // 盘Up已是Restore回来的Data", "进程里还是Import前那份：Remember之后，界面只留「Turn off Vexia Zovex」一个出口
+        // 盘Up已是Restore回来的Data、进程里还是Import前那份：Remember之后，界面只留「Turn off Vexia Zovex」一个出口
         onRestored(manifest)
         return manifest
     }
 
     /**
-     * Archive里有None哪个条目会盖掉本机已有", "Content不同的Files：Preferences按Value比（见 [BackupPrefs.wouldOverwrite]），
-     * 其余Files按备份里的明文比，本机加密的先用这台机器的密钥解开；解不开", "读不出也算不同。
+     * Archive里有None哪个条目会盖掉本机已有、Content不同的Files：Preferences按Value比（见 [BackupPrefs.wouldOverwrite]），
+     * 其余Files按备份里的明文比，本机加密的先用这台机器的密钥解开；解不开、读不出也算不同。
      */
     private fun overwritesLocal(
         manifest: BackupManifest,
@@ -593,7 +593,7 @@ class BackupEngine(
             val extra = (payloadPaths - manifestPaths).firstOrNull()
             throw BackupException(
                 "Backup file list does not match its manifest" +
-                    (missing?.let { ": missing $it" } ?: extra?.let { ": unexpected $it" } ?: " "),
+                    (missing?.let { ": missing $it" } ?: extra?.let { ": unexpected $it" } ?: ""),
             )
         }
         payloads.forEach { (path, bytes) ->

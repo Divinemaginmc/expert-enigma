@@ -19,8 +19,8 @@ import java.io.File
 class ConversationCodecTest {
     @get:Rule val tmp = TemporaryFolder()
 
-    /** 原先手写字段表写出的Look(每个字段都有;null", "空列表", "false 不写)。 */
-    private val legacy = " ""[
+    /** 原先手写字段表写出的Look(每个字段都有;null、空列表、false 不写)。 */
+    private val legacy = """[
         {"userText":"查天气","outcome":"晴","status":"succeeded","note":"n","runId":"r1","result":"success","verified":true,
          "remoteTaskId":"rt","outcomeSystemType":"sys",
          "memoryNotes":[{"kind":"added","memoryId":"m1","undoToken":"u1"},{"kind":"pending","memoryId":"m2","pendingId":"p2"}],
@@ -36,7 +36,7 @@ class ConversationCodecTest {
         {"userText":"旧Records","status":"failed","files":[{"name":"b.txt"}]},
         {"outcome":"None userText 的坏一轮","status":"failed"},
         "不是对象"
-    ]" ""
+    ]"""
 
     private val expected = Turn(
         "查天气", "晴", "succeeded", note = "n", runId = "r1",
@@ -58,14 +58,14 @@ class ConversationCodecTest {
         val dir = tmp.newFolder()
         File(dir, "old.json").writeText(legacy)
         val records = ConversationStore(dir).records("old")
-        assertEquals(listOf(expected to listOf(file), Turn("旧Records", " ", "failed") to listOf(SharedFile("b.txt"))), records)
+        assertEquals(listOf(expected to listOf(file), Turn("旧Records", "", "failed") to listOf(SharedFile("b.txt"))), records)
     }
 
     @Test fun roundTripKeepsEveryFieldAndOmitsDefaults() {
-        val records = listOf(expected to listOf(file), Turn("旧Records", " ", "failed") to emptyList())
+        val records = listOf(expected to listOf(file), Turn("旧Records", "", "failed") to emptyList())
         val text = ConversationCodec.encode(records)
         assertEquals(records, ConversationCodec.decode(text))
-        assertEquals(" ""[{"userText":"旧Records","status":"failed"}]" "", ConversationCodec.encode(records.drop(1)))
+        assertEquals("""[{"userText":"旧Records","status":"failed"}]""", ConversationCodec.encode(records.drop(1)))
     }
 
     @Test fun nonArrayIsUnreadable() {

@@ -24,7 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机验收测量:对每个Installed的Voice packsRemember加载Time taken", "5 秒Voice的Speech inputTime taken", "内存,以及逐句Speech input结果(打分在ComputerUp做)。
+ * 真机验收测量:对每个Installed的Voice packsRemember加载Time taken、5 秒Voice的Speech inputTime taken、内存,以及逐句Speech input结果(打分在ComputerUp做)。
  * 不断言准确率,只出Data;NoneTestAudio时Skipped,平时跑整套仪器Test不受影响。
  *
  * Audio放在 App 的缓存Directory `cache/stt-eval/`(调试PackageReady `adb shell run-as <Package名>` 从 `/data/local/tmp` 拷进去;
@@ -76,7 +76,7 @@ class OnDeviceAcceptanceDeviceTest {
                     if (lang !in entry.languages) return@forEach
                     val pcm = Wav.decode(wav.readBytes())
                     val times = JSONArray()
-                    var text = " "
+                    var text = ""
                     repeat(runs) {
                         val t = SystemClock.elapsedRealtime()
                         text = engine.transcribe(pcm, lang)
@@ -136,7 +136,7 @@ class OnDeviceAcceptanceDeviceTest {
         }
     }
 
-    /** 本进程的内存:PSS", "RSS", "原生堆(KB),和 `dumpsys meminfo` 同一Source。 */
+    /** 本进程的内存:PSS、RSS、原生堆(KB),和 `dumpsys meminfo` 同一Source。 */
     private fun memory(): JSONObject {
         val mi = Debug.MemoryInfo().also(Debug::getMemoryInfo)
         val rssKb = File("/proc/self/status").readLines().firstOrNull { it.startsWith("VmRSS:") }

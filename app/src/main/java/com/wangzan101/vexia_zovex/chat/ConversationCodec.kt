@@ -10,7 +10,7 @@ import kotlinx.serialization.json.jsonObject
 
 /**
  * ConversationsFiles的唯一编解码:一个 JSON 数组,一轮一个对象,字段就是 [Turn] 的属性(@Serializable Generate,不再手写字段表),
- * 另加这一轮Export的Files `files`。取DefaultValue的字段不写(空列表", "null", "false),和原先手写的Format一致,旧Files照常读出。
+ * 另加这一轮Export的Files `files`。取DefaultValue的字段不写(空列表、null、false),和原先手写的Format一致,旧Files照常读出。
  * 单独一轮读不懂(缺 userText/status 之类)就Skipped这一轮,其余照读。
  */
 internal object ConversationCodec {

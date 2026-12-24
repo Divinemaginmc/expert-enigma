@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.core.device.CredentialKind
  * 通用规则:只认 SystemUI 里带Password标志的Input框;Edit框按Input类型区分 PIN(数字)和Password(非数字)。
  * 安卓原版锁屏的 PIN 框是自己画的(`pinEntry` / `PasswordTextView`),不论是否声明 editable,只按原版的这组Name认作 PIN。
  * Edit框没声明Input类型(TYPE_NULL,键盘由页面自己画)时看同一窗口里有None 0–9 齐全的数字键:有就是 PIN 页,None按Password页算。
- * 其余不可Edit的控件", "SIM PIN 一律不认,认不准就不Input。
+ * 其余不可Edit的控件、SIM PIN 一律不认,认不准就不Input。
  */
 internal object KeyguardFields {
     fun matches(kind: CredentialKind, id: String, className: String, password: Boolean, editable: Boolean, numeric: Boolean,

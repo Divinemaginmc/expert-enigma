@@ -44,8 +44,8 @@ import java.util.UUID
 import kotlinx.coroutines.runBlocking
 
 /**
- * 真机Test:用ScriptModel驱动 TaskService,在Virtual displayUpOpen系统Settings,检验常亮", "Mute", "被挪走Pause与锁屏Wait。
- * 需要Built-in helper在运行", "Vexia Zovex Accessibility serviceOn。
+ * 真机Test:用ScriptModel驱动 TaskService,在Virtual displayUpOpen系统Settings,检验常亮、Mute、被挪走Pause与锁屏Wait。
+ * 需要Built-in helper在运行、Vexia Zovex Accessibility serviceOn。
  */
 @RunWith(AndroidJUnit4::class)
 class TaskServiceTest {
@@ -54,9 +54,9 @@ class TaskServiceTest {
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var shell: IVexiaZovexShell
     /**
-     * 每个任务一个ScriptModel:Model的Calls编号", "Check次数各任务分开数。共用一个时,Previous match任务没取走的Calls
-     * (Check", "收尾)会被Next match任务的Wait取到,Test就跑到了任务前面。
-     * 一个任务里向工厂要Model的不止任务本身:New chat起Title", "Stop后写交代也各要一次,而且和任务并发,
+     * 每个任务一个ScriptModel:Model的Calls编号、Check次数各任务分开数。共用一个时,Previous match任务没取走的Calls
+     * (Check、收尾)会被Next match任务的Wait取到,Test就跑到了任务前面。
+     * 一个任务里向工厂要Model的不止任务本身:New chat起Title、Stop后写交代也各要一次,而且和任务并发,
      * 谁先要到Speak不准。所以工厂不按「第几次被要」发Model,一律给RecentFrom的那个任务的Model(见 [model])。
      */
     private val models = List(MAX_TASKS) { ScriptedModel() }
@@ -103,7 +103,7 @@ class TaskServiceTest {
     private fun startWithSettingsOpen(): Int {
         start("Test任务")
         assertEquals(1, model.awaitCall().number)
-        model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
+        model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
         assertEquals(2, model.awaitCall().number)
         val displayId = testTasks.agentDisplayId.value
         assertTrue(displayId > 0)
@@ -128,7 +128,7 @@ class TaskServiceTest {
         sh("dumpsys power").lines().map { it.trim() }.firstOrNull { "'Vexia Zovex:task'" in it }
 
     /**
-     * 产品路径UpAnswer不另请Check(任务以 reviewFinalAnswer = false 运行):Model给的Answer原样交出,结局是办成", "未经Check;
+     * 产品路径UpAnswer不另请Check(任务以 reviewFinalAnswer = false 运行):Model给的Answer原样交出,结局是办成、未经Check;
      * Main model和Light model都收不到Check请求。Check本身的规则由核心的单元Test管。
      */
     @Test
@@ -138,7 +138,7 @@ class TaskServiceTest {
             object : ChatModel {
                 override val capabilities = Capabilities(toolCalls = false, vision = false, contextTokens = 8_000, reasoning = false)
                 override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
-                    // 配了Light model时,判意图", "起Title先问它;别的只可能是Check,数Down来
+                    // 配了Light model时,判意图、起Title先问它;别的只可能是Check,数Down来
                     if (SideCalls.isRole(system, "intent_gate") || SideCalls.isRole(system, "conversation_title"))
                         return ModelReply(listOf(Part.Text(SideCalls.reply(system))), StopReason.EndTurn, null)
                     if (SideCalls.isRole(system, "verifier")) lightChecks.incrementAndGet()
@@ -167,7 +167,7 @@ class TaskServiceTest {
         model.feed("phone_observe")
         val second = model.awaitCall()
         assertTrue(second.messages.last().toString(), "Start with phone_launch_app" in second.messages.last().toString())
-        model.feed("phone_tap", " ""{"x":500,"y":500}" "")
+        model.feed("phone_tap", """{"x":500,"y":500}""")
         val third = model.awaitCall()
         assertTrue(third.messages.last().toString(), "no_app_open" in third.messages.last().toString())
         assertEquals(-1, testTasks.agentDisplayId.value)
@@ -180,12 +180,12 @@ class TaskServiceTest {
         start("Test任务")
         assertEquals(1, model.awaitCall().number)
         assertEquals(-1, testTasks.agentDisplayId.value)
-        model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
+        model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
         assertEquals(2, model.awaitCall().number)
         val first = testTasks.agentDisplayId.value
         assertTrue(first > 0)
         settingsTask = shell.topTaskId(first)
-        model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
+        model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
         assertEquals(3, model.awaitCall().number)
         assertEquals(first, testTasks.agentDisplayId.value)
         assertNotNull(pollUntil(5_000) { DeviceTaskState.frames.value })
@@ -232,7 +232,7 @@ class TaskServiceTest {
         val line = vexia_zovexScreenLock()
         assertNotNull("Vexia Zovex holds no screen wake lock while running", line)
         // 有的系统在类型前加锁对象编号(mLock:<id>),只认类型字样
-        // 只保持亮屏", "Allow系统调暗,不锁在全亮
+        // 只保持亮屏、Allow系统调暗,不锁在全亮
         assertTrue(line!!, "SCREEN_DIM_WAKE_LOCK" in line)
         assertFalse(line, "DISABLED" in line)
         val summary = sh("dumpsys power").lines().map { it.trim() }.first { it.startsWith("mWakeLockSummary=") }
@@ -245,7 +245,7 @@ class TaskServiceTest {
         assertTrue("screen wake lock still held after the task: ${vexia_zovexScreenLock()}", released == true)
     }
 
-    /** 第一步之前的准备(开Model", "读知识", "选路线)也算在跑:Model还没开出来时屏幕锁就已拿Up。 */
+    /** 第一步之前的准备(开Model、读知识、选路线)也算在跑:Model还没开出来时屏幕锁就已拿Up。 */
     @Test
     fun keepsScreenOnWhilePreparing() {
         val opening = java.util.concurrent.CountDownLatch(1)
@@ -299,7 +299,7 @@ class TaskServiceTest {
         assertNotNull(pollUntil(5_000) { DeviceTaskState.summarizing.value.takeIf { runId !in it } })
         pollUntil(10_000) { DeviceTaskState.busy.value.takeIf { !it } }
 
-        // Light modelError", "Main model交白卷:按Records直接拼
+        // Light modelError、Main model交白卷:按Records直接拼
         testTasks.lightModelFactory = { _, _ ->
             object : ChatModel {
                 override val capabilities = Capabilities(toolCalls = false, vision = false, contextTokens = 8_000, reasoning = false)
@@ -318,7 +318,7 @@ class TaskServiceTest {
     }
 
     // 绝不能在None人Value守时启用:它会发 KEYCODE_SLEEP 让Phone熄屏Up锁,只有人能InputPassword解锁。
-    // 只在User本人在场", "准备OK解锁时手动去掉 @Ignore 运行。
+    // 只在User本人在场、准备OK解锁时手动去掉 @Ignore 运行。
     @Ignore("needs user to unlock: pressing power locks the phone and only a person can unlock it")
     @Test
     fun lockPausesAndUnlockResumes() {
@@ -348,7 +348,7 @@ class TaskServiceTest {
             DeviceSupport.sleepScreen()
             assertNotNull("screen did not turn off", pollUntil(5_000) { true.takeIf { !power.isInteractive } })
 
-            model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
+            model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
             val end = awaitState { it is TaskState.Failed } as TaskState.Failed
             val expected = context.getString(com.wangzan101.vexia_zovex.R.string.device_local_unlock_failed) + " [disabled]"
             assertEquals(expected, end.reason)
@@ -374,7 +374,7 @@ class TaskServiceTest {
         val judge = object : ChatModel {
             override val capabilities = Capabilities(toolCalls = false, vision = false, contextTokens = 8_000, reasoning = false)
             override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply =
-                ModelReply(listOf(Part.Text(" ""{"outcome":"partial","reason":"只Done一部分"}" "")), StopReason.EndTurn, null)
+                ModelReply(listOf(Part.Text("""{"outcome":"partial","reason":"只Done一部分"}""")), StopReason.EndTurn, null)
         }
         started++
         testTasks.lightModelFactory = { _, _ -> judge }
@@ -408,7 +408,7 @@ class TaskServiceTest {
             DeviceSupport.sleepScreen()
             assertNotNull("screen did not turn off", pollUntil(5_000) { true.takeIf { !power.isInteractive } })
 
-            model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
+            model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
             assertEquals(TaskState.Held(TaskGate.LOCKED), awaitState { it == TaskState.Held(TaskGate.LOCKED) })
             Thread.sleep(1_500)
             assertEquals("ordinary task attempted unattended unlock", TaskState.Held(TaskGate.LOCKED), DeviceTaskState.state.value)

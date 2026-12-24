@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.core.eval
 
 /**
- * 屏Up看得出的障碍:Sign in墙", "人机Verify各自的字样(Sign in框", "CAPTCHAInput", "Sign in again按钮……)。
+ * 屏Up看得出的障碍:Sign in墙、人机Verify各自的字样(Sign in框、CAPTCHAInput、Sign in again按钮……)。
  * 评测只在屏Up真有这种字样时才认ModelReport的障碍([RunFacts.takeoverBarrier]),不只ListenModelSpeak。
  */
 object BarrierSignals {

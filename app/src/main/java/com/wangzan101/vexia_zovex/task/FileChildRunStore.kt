@@ -25,7 +25,7 @@ class FileChildRunStore(
     }
 
     @Synchronized override fun save(record: ChildRecord) {
-        // 先写盘再Change内存(和运行账本", "送达账本一样):写Error时内存仍和盘Up一致
+        // 先写盘再Change内存(和运行账本、送达账本一样):写Error时内存仍和盘Up一致
         val next = LinkedHashMap(records).apply { put(record.id, record) }
         // Running的不能丢；已Until的只留Recent的，账本才不会随UseNone限增长
         val retained = retainRecent(next, maxEnded, listOf(record.id)) { it.phase != ChildPhase.Running }

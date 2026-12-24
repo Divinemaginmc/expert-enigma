@@ -3,9 +3,9 @@ package com.wangzan101.vexia_zovex.core.learn.skills
 import com.wangzan101.vexia_zovex.core.learn.knowledge.ScriptEntry
 
 /**
- * ImportedSkills要什么才跑得起来:Import时扫一遍Script(shebang", "Python import", "requirements.txt", "package.json", "JS 的 require/import)
+ * ImportedSkills要什么才跑得起来:Import时扫一遍Script(shebang、Python import、requirements.txt、package.json、JS 的 require/import)
  * 和正文里提到的命令,Generate这份Skills自己的Script清单(写在Sandbox同步的那份里,原文不动)。
- * 依赖写成 `apk:<Package>`", "`py:<pip 名>=<import 名>`", "`npm:<Package>`;头一次Run scripts时由 [installScript] 补装。
+ * 依赖写成 `apk:<Package>`、`py:<pip 名>=<import 名>`、`npm:<Package>`;头一次Run scripts时由 [installScript] 补装。
  */
 object SkillDeps {
     private const val PYTHON = "/usr/bin/python3"
@@ -17,7 +17,7 @@ object SkillDeps {
 
     /** SkillsDirectory里的Script → 解释器;不是Script为 null。 */
     fun interpreter(rel: String, bytes: ByteArray): String? {
-        val ext = rel.substringAfterLast('/').substringAfterLast('.', " ").lowercase()
+        val ext = rel.substringAfterLast('/').substringAfterLast('.', "").lowercase()
         val shebang = bytes.take(200).toByteArray().decodeToString().lineSequence().firstOrNull()?.takeIf { it.startsWith("#!") }.orEmpty()
         return when {
             ext == "py" -> PYTHON
@@ -54,7 +54,7 @@ object SkillDeps {
             when {
                 name == "requirements.txt" -> text.lines().map { it.substringBefore('#').trim() }
                     .filter { it.isNotEmpty() && !it.startsWith("-") }.forEach { out += "py:$it" }
-                name == "package.json" -> PKG_DEPS.findAll(text.substringAfter("\"dependencies\" ", " ").substringBefore('}'))
+                name == "package.json" -> PKG_DEPS.findAll(text.substringAfter("\"dependencies\"", "").substringBefore('}'))
                     .forEach { out += "npm:${it.groupValues[1]}" }
                 rel.endsWith(".py") -> PY_IMPORT.findAll(text).map { it.groupValues[1] }
                     .filter { it !in PY_STDLIB && it !in localPy }.forEach { m -> out += "py:${PIP_NAMES[m] ?: m}=$m" }
@@ -69,7 +69,7 @@ object SkillDeps {
         commands(code(markdown), out)
         // 同一个 Python 库从 import 和 pip install 两处都会进来(`py:x=x` 与 `py:x`):留带 import 名的那条
         val py = out.filter { it.startsWith("py:") }.groupBy { pipBase(it.removePrefix("py:")).lowercase() }
-        val drop = py.values.flatMap { same -> (same.firstOrNull { '=' in it.removePrefix("py:").replace("==", " ") } ?: same.first()).let { keep -> same - keep } }.toSet()
+        val drop = py.values.flatMap { same -> (same.firstOrNull { '=' in it.removePrefix("py:").replace("==", "") } ?: same.first()).let { keep -> same - keep } }.toSet()
         return out.filter { it !in drop }
     }
 
@@ -92,7 +92,7 @@ object SkillDeps {
             .filter { it.isNotEmpty() && !it.startsWith("-") && (it.first().isLetter() || it.startsWith("@")) && PKG_TOKEN.matches(it) }.forEach { out += "npm:$it" }
     }
 
-    /** 装Package命令的参数:到 `#` 注释为止;[valueOptions] 里的选项连同后面的参数(Files名", "Address)一起Skipped。 */
+    /** 装Package命令的参数:到 `#` 注释为止;[valueOptions] 里的选项连同后面的参数(Files名、Address)一起Skipped。 */
     private fun args(text: String, valueOptions: Set<String>): List<String> {
         val out = mutableListOf<String>()
         var skip = false
@@ -126,21 +126,21 @@ object SkillDeps {
                 appendLine("  has \"\$base\" \"\$mod\" && continue")
                 appendLine("  low=\$(echo \"\$base\" | tr 'A-Z_.' 'a-z--')")
                 appendLine("  for a in \"py3-\$low\" \"py3-\${low#python-}\" \${mod:+\"py3-\$mod\"}; do apk search -e \"\$a\" 2>/dev/null | grep -q \"^\$a-[0-9]\" && { want=\"\$want \$a\"; break; }; done")
-                appendLine("  pyrest=\"\$pyrest \$base|\$mod|\$pip\" ")
+                appendLine("  pyrest=\"\$pyrest \$base|\$mod|\$pip\"")
                 appendLine("done")
             }
             appendLine("if [ -n \"\$want\" ]; then")
-            appendLine("  echo \"installing\$want\" ")
+            appendLine("  echo \"installing\$want\"")
             appendLine("  apk add -q \$want >/dev/null 2>&1 || for p in \$want; do apk add -q \"\$p\" >/dev/null 2>&1 || case \"\$p\" in py3-*) ;; *) fail=\"\$fail apk:\$p\";; esac; done")
             appendLine("fi")
             if (py.isNotEmpty()) {
                 appendLine("for e in \$pyrest; do")
                 appendLine("  base=\${e%%|*}; r=\${e#*|}; mod=\${r%%|*}; pip=\${r#*|}")
                 appendLine("  has \"\$base\" \"\$mod\" && continue")
-                appendLine("  echo \"installing \$base\" ")
+                appendLine("  echo \"installing \$base\"")
                 appendLine("  python3 -m pip install -q \"\$pip\" >/dev/null 2>&1 && continue")
                 appendLine("  apk add -q build-base python3-dev musl-dev linux-headers libffi-dev >/dev/null 2>&1")
-                appendLine("  python3 -m pip install -q \"\$pip\" >/dev/null 2>&1 || fail=\"\$fail py:\$base\" ")
+                appendLine("  python3 -m pip install -q \"\$pip\" >/dev/null 2>&1 || fail=\"\$fail py:\$base\"")
                 appendLine("done")
             }
             if (npm.isNotEmpty()) {
@@ -148,7 +148,7 @@ object SkillDeps {
                 appendLine("for n in ${npm.joinToString(" ", transform = ::q)}; do")
                 appendLine("  b=\$(echo \"\$n\" | sed 's/\\(.\\)@.*/\\1/')")
                 appendLine("  [ -d \"$NODE_PREFIX/node_modules/\$b\" ] && continue")
-                appendLine("  echo \"installing \$n\"; npm install --prefix $NODE_PREFIX --no-audit --no-fund --silent \"\$n\" >/dev/null 2>&1 || fail=\"\$fail npm:\$n\" ")
+                appendLine("  echo \"installing \$n\"; npm install --prefix $NODE_PREFIX --no-audit --no-fund --silent \"\$n\" >/dev/null 2>&1 || fail=\"\$fail npm:\$n\"")
                 appendLine("done")
             }
             appendLine("[ -z \"\$fail\" ] || { echo \"MISSING:\$fail\"; exit 3; }")
@@ -195,7 +195,7 @@ object SkillDeps {
         "readline", "assert", "net", "tls", "dns", "querystring", "string_decoder", "timers", "worker_threads", "process", "module", "vm",
     )
 
-    /** 装Package命令里的一个Package名(可带Versions", "extras);带括号", "引号的是代码,不是Package名。 */
+    /** 装Package命令里的一个Package名(可带Versions、extras);带括号、引号的是代码,不是Package名。 */
     private val PKG_TOKEN = Regex("[@A-Za-z0-9][\\w.@/\\[\\],=<>~!-]*")
     private val PY_STDLIB = setOf(
         "posixpath", "ntpath", "genericpath", "sre_compile", "sre_parse", "sre_constants", "_thread", "__main__",

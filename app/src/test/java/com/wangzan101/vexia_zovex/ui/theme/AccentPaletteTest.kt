@@ -54,7 +54,7 @@ class AccentPaletteTest {
         for (dark in listOf(false, true)) {
             for (accent in ThemeAccent.entries) {
                 val c = palette(dark, accent)
-                // WCAG 对图形元素和Large字的最Low要求;链接", "选MediumMark都是Accent color画在页面背景Up
+                // WCAG 对图形元素和Large字的最Low要求;链接、选MediumMark都是Accent color画在页面背景Up
                 val ratio = contrast(c.accent, c.bg)
                 assertTrue("$accent dark=$dark: ${"%.2f".format(ratio)}", ratio >= 3.0)
             }

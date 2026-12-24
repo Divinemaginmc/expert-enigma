@@ -11,8 +11,8 @@ import kotlinx.coroutines.CancellationException
 // 任务Server:渠道主人的StopInstructions
 
 /**
- * 渠道主人发了StopInstructions(#861):Stop这个渠道Conversations里在跑和排着的任务。只看同一渠道", "同一Conversations的任务,
- * PhoneUp", "From a computer的和别的Conversations的任务都不碰;等人到PhoneUp处理的任务也照常走Cancel收尾。
+ * 渠道主人发了StopInstructions(#861):Stop这个渠道Conversations里在跑和排着的任务。只看同一渠道、同一Conversations的任务,
+ * PhoneUp、From a computer的和别的Conversations的任务都不碰;等人到PhoneUp处理的任务也照常走Cancel收尾。
  */
 internal fun TaskService.stopChannelThread(channelId: String, threadId: String) {
     for (run in center.runs()) {

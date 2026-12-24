@@ -26,8 +26,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Read replies aloud页:「None」在最Up面,「This phone」里是System text-to-speech,选Medium的那一行Right边「Listen」", "Down面挂Voice和Speed;
- * 选「None」就关掉Read aloud", "Collapse「When to read」,再点System text-to-speech就开回来;「Add provider」Open按Voice筛OKDirectory。
+ * Read replies aloud页:「None」在最Up面,「This phone」里是System text-to-speech,选Medium的那一行Right边「Listen」、Down面挂Voice和Speed;
+ * 选「None」就关掉Read aloud、Collapse「When to read」,再点System text-to-speech就开回来;「Add provider」Open按Voice筛OKDirectory。
  */
 @RunWith(AndroidJUnit4::class)
 class ReadAloudPageTest {

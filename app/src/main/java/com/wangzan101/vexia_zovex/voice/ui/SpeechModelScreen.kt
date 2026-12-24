@@ -95,8 +95,8 @@ class SpeechPickActions(
     /** 沿用已存的Credentials,Use成这种Billing并选用。 */
     val useDoubao: (String) -> Unit = {},
     val clearDoubao: () -> Unit = {},
-    /** 进Self-hosted Fun-ASR", "百炼的Settings页。 */
-    /** 进「Qwen real-time speech recognition」的Settings页(Self-hosted", "百炼Beijing", "百炼Singapore三个分页)。 */
+    /** 进Self-hosted Fun-ASR、百炼的Settings页。 */
+    /** 进「Qwen real-time speech recognition」的Settings页(Self-hosted、百炼Beijing、百炼Singapore三个分页)。 */
     val openFunAsr: () -> Unit = {},
     /** 沿用Up次那种(Self-hosted的Address,or百炼某个Region的Model),当场选用。 */
     val useFunAsr: () -> Unit = {},
@@ -104,7 +104,7 @@ class SpeechPickActions(
 
 /**
  * Settings › Model › Speech to text:自己带一个ModelStatus,可以从别处(例如Input框的「Voice input isn’t ready」)直接进入。
- * 选OK(Phone", "None", "试转Pass的ProvidersModel)后回到进来的那一页。
+ * 选OK(Phone、None、试转Pass的ProvidersModel)后回到进来的那一页。
  */
 @Composable
 fun SpeechModelScreen(
@@ -118,7 +118,7 @@ fun SpeechModelScreen(
     var doubaoConfigured by remember { mutableStateOf(settings?.hasDoubaoCredentials == true) }
     // 豆Package的Settings页叠在这一页Up面;Back键先关它
     var doubaoOpen by remember { mutableStateOf(false) }
-    // 「Qwen real-time speech recognition」三个分页的已存Content;存", "删之后重读
+    // 「Qwen real-time speech recognition」三个分页的已存Content;存、删之后重读
     fun funAsrSaved() = settings?.let { s ->
         FunAsrSaved(
             s.funAsrUrl, BailianRegion.entries.filter(s::hasBailianKey).toSet(),
@@ -184,7 +184,7 @@ fun SpeechModelScreen(
         useFunAsr = {
             when (val last = settings?.lastLive) {
                 is SpeechChoice.FunAsr -> { settings.saveFunAsr(last.url, last.language); vm.pickSpeech(settings.choice.value) }
-                is SpeechChoice.Bailian -> { settings.saveBailian(" ", last); vm.pickSpeech(settings.choice.value) }
+                is SpeechChoice.Bailian -> { settings.saveBailian("", last); vm.pickSpeech(settings.choice.value) }
                 else -> { liveProbe = LiveProbeUi(); funAsrOpen = true }
             }
         },
@@ -282,7 +282,7 @@ fun SpeechModelContent(
                         trailing = { CapabilityTag(tr(R.string.speech_tag_speech)) },
                     )
                 }
-                // 列表里None的(列表不全", "or这家不给列表)Typed in
+                // 列表里None的(列表不全、or这家不给列表)Typed in
                 Box(Modifier.testTag("speech-manual-${p.name}")) {
                     ManualModel(p, if (testing) ListState.Running else null, first = rows.isEmpty()) { actions.pickModel(p.id, it) }
                 }
@@ -303,9 +303,9 @@ fun SpeechModelContent(
 }
 
 /**
- * 「Live speech services」一组:豆Package和「Qwen real-time speech recognition」(Self-hostedServer", "百炼Beijing", "百炼Singapore三选一,在它的Settings页里分页)各一行。
+ * 「Live speech services」一组:豆Package和「Qwen real-time speech recognition」(Self-hostedServer、百炼Beijing、百炼Singapore三选一,在它的Settings页里分页)各一行。
  * 没Settings过时点行进Settings页;Settings过以后点Circle就用它(Fun-ASR 沿用Up次那种),Right边「Settings」进去Changeor删掉。
- * Credentials和ChatProviders分开存,不列Model", "不试转。
+ * Credentials和ChatProviders分开存,不列Model、不试转。
  */
 @Composable
 private fun LiveRows(choice: SpeechChoice, doubao: Boolean, funAsr: Boolean, actions: SpeechPickActions) {
@@ -336,26 +336,26 @@ private fun planName(resource: String): Int =
     if (resource == DoubaoProtocol.CONCURRENT) R.string.speech_doubao_concurrent else R.string.speech_doubao_duration
 
 /**
- * Doubao streamingSpeech input的Settings页:填Credentials(New console的 API key,or旧版的 App ID + Access token)", "选Billing。
- * SaveOffline;已存的Credentials不回填,Input框也不进可Restore的Status。只ChangeBilling", "不重填Credentials时沿用已存的Credentials。
+ * Doubao streamingSpeech input的Settings页:填Credentials(New console的 API key,or旧版的 App ID + Access token)、选Billing。
+ * SaveOffline;已存的Credentials不回填,Input框也不进可Restore的Status。只ChangeBilling、不重填Credentials时沿用已存的Credentials。
  */
 @Composable
 fun DoubaoSetupPage(choice: SpeechChoice, configured: Boolean, actions: SpeechPickActions, onBack: () -> Unit) {
     val c = VexiaZovexTheme.colors
     var legacy by remember { mutableStateOf(false) }
-    var key by remember { mutableStateOf(" ") }
-    var appId by remember { mutableStateOf(" ") }
-    var token by remember { mutableStateOf(" ") }
+    var key by remember { mutableStateOf("") }
+    var appId by remember { mutableStateOf("") }
+    var token by remember { mutableStateOf("") }
     var resource by remember { mutableStateOf((choice as? SpeechChoice.Doubao)?.resourceId ?: DoubaoProtocol.DURATION) }
     var failed by remember { mutableStateOf(false) }
-    val credentials = DoubaoCredentials(if (legacy) " " else key.trim(), if (legacy) appId.trim() else " ", if (legacy) token.trim() else " ")
+    val credentials = DoubaoCredentials(if (legacy) "" else key.trim(), if (legacy) appId.trim() else "", if (legacy) token.trim() else "")
     val unchanged = key.isBlank() && appId.isBlank() && token.isBlank()
     Page(tr(R.string.speech_doubao_model), onBack) {
         PageIntro(tr(R.string.speech_doubao_setup_hint))
         GroupLabel(tr(R.string.speech_doubao_credentials))
         SegmentedControl(
             listOf(tr(R.string.speech_doubao_new), tr(R.string.speech_doubao_legacy)), if (legacy) 1 else 0,
-            onSelect = { legacy = it == 1; key = " "; appId = " "; token = " " },
+            onSelect = { legacy = it == 1; key = ""; appId = ""; token = "" },
             Modifier.padding(bottom = 8.dp),
         )
         GroupCard {
@@ -384,7 +384,7 @@ fun DoubaoSetupPage(choice: SpeechChoice, configured: Boolean, actions: SpeechPi
                     if (configured && unchanged) actions.useDoubao(resource)
                     else actions.saveDoubao(credentials.apiKey, credentials.appId, credentials.accessKey, resource)
                 }.isFailure
-                key = " "; appId = " "; token = " "
+                key = ""; appId = ""; token = ""
             },
             Modifier.fillMaxWidth().padding(top = 8.dp).testTag("speech-doubao-save"),
             enabled = credentials.valid || configured && unchanged,

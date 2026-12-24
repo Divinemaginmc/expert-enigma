@@ -14,7 +14,7 @@ class TopicPoolTest {
     private val t0 = 20_000 * day + 3_600_000L
 
     private fun ev(i: Int, at: Long = t0, pkg: String = "com.shop", outcome: LearnOutcome = LearnOutcome.None) =
-        LearnEvent(i.toLong(), "k$i", pkg, at, " ", " ", outcome)
+        LearnEvent(i.toLong(), "k$i", pkg, at, "", "", outcome)
 
     private fun new(vararg idx: Int, kind: TopicKind = TopicKind.Shopping, label: String = "running shoes") =
         LearnSignal(idx.toList(), newKind = kind, newLabel = label)
@@ -55,7 +55,7 @@ class TopicPoolTest {
     @Test fun replyCannotAttributeEvidenceToAnotherApp() {
         val p = TopicPool()
         val parsed = NoticeLearn.parse(
-            " ""{"signals":[{"ids":["n1"],"app":"com.bank","package":"com.bank","new":{"kind":"interest","label":"Hiking","app":"com.bank"}}]}" "",
+            """{"signals":[{"ids":["n1"],"app":"com.bank","package":"com.bank","new":{"kind":"interest","label":"Hiking","app":"com.bank"}}]}""",
             1, emptyList(),
         )!!
         // 事件Up写的Package名也不算:只认这批的Package名
@@ -136,7 +136,7 @@ class TopicPoolTest {
         p.apply("com.shop", listOf(ev(0, at = t0 + day)), listOf(LearnSignal(listOf(0), topicId = strong)), t0 + day, zone)
         p.apply("com.shop", listOf(ev(0, at = t0 + day)), listOf(new(0, label = "newcomer")), t0 + day, zone)
         assertEquals(LearnTuning.POOL_CAP, p.all().size)
-        assertNull(p.all().firstOrNull { it.label == "t0" }) // 最旧", "最弱的被挤掉
+        assertNull(p.all().firstOrNull { it.label == "t0" }) // 最旧、最弱的被挤掉
         assertTrue(p.all().any { it.label == "t5" })
         assertTrue(p.all().any { it.label == "newcomer" })
     }
@@ -171,7 +171,7 @@ class TopicPoolTest {
         p.apply("com.health", listOf(ev(0)), listOf(flagged), t0, zone, allowSensitive = true)
         val t = p.all().single()
         assertTrue(t.sensitive)
-        // 关着时Quoted它", "or起同名的New话题,都不加证据
+        // 关着时Quoted它、or起同名的New话题,都不加证据
         val r = p.apply("com.health", listOf(ev(0, at = t0 + day)),
             listOf(LearnSignal(listOf(0), topicId = t.id), new(0, kind = TopicKind.Interest, label = "Diabetes")), t0 + day, zone)
         assertEquals(2, r.missing)
@@ -232,7 +232,7 @@ class TopicPoolTest {
         assertEquals(2, back.all().map { it.id }.toSet().size)
     }
 
-    // 话题 id 不重用:New起了话题却没存Up(进程没了", "存盘Error),重New读出旧的那份后再起的话题不能拿到同一个 id——
+    // 话题 id 不重用:New起了话题却没存Up(进程没了、存盘Error),重New读出旧的那份后再起的话题不能拿到同一个 id——
     // 别处(联系人Up连着的话题)可能还记着那个 id,会连到不相干的话题Up
     @Test fun idsAreNotReusedAfterALostSave() {
         val p = TopicPool()
@@ -243,7 +243,7 @@ class TopicPoolTest {
         val back = TopicPool(saved)
         back.apply("com.shop", listOf(ev(0)), listOf(new(0, label = "later")), t0, zone)
         assertTrue(lost !in back.all().map { it.id })
-        // 整个池子没了", "从空的重来也一样
+        // 整个池子没了、从空的重来也一样
         val fresh = TopicPool()
         fresh.apply("com.shop", listOf(ev(0)), listOf(new(0, label = "again")), t0, zone)
         assertTrue(fresh.all().single().id !in p.all().map { it.id })
@@ -257,7 +257,7 @@ class TopicPoolTest {
         assertEquals(mapOf("one" to "a", "two" to "b"), p.all().associate { it.label to it.id })
     }
 
-    // 一次Reply对一个话题最多记一天:跨了午夜的一批", "几条归纳指着同一个话题,都不能凭一次判断就凑出「已确立」
+    // 一次Reply对一个话题最多记一天:跨了午夜的一批、几条归纳指着同一个话题,都不能凭一次判断就凑出「已确立」
     @Test fun oneReplyCountsAsOneDayPerTopic() {
         val events = listOf(ev(0, at = t0), ev(1, at = t0 + day))
         val p = TopicPool()
@@ -265,11 +265,11 @@ class TopicPoolTest {
         // 记在Quoted的Notifications里最New那条的日子Up
         assertEquals(mapOf("com.shop" to listOf(20_001L)), p.all().single().evidence)
         assertFalse(p.all().single().established)
-        // 拆成两条同名的New话题", "各Quoted一天的,也一样
+        // 拆成两条同名的New话题、各Quoted一天的,也一样
         val q = TopicPool()
         q.apply("com.shop", events, listOf(new(0), new(1)), t0 + day, zone)
         assertEquals(mapOf("com.shop" to listOf(20_001L)), q.all().single().evidence)
-        // 一条Quoted已有的", "一条New起同名的,也并在一起算
+        // 一条Quoted已有的、一条New起同名的,也并在一起算
         val r = TopicPool()
         r.apply("com.shop", listOf(ev(0, at = t0 - 5 * day)), listOf(new(0)), t0 - 5 * day, zone)
         val id = r.all().single().id
@@ -289,7 +289,7 @@ class TopicPoolTest {
         assertFalse(p.all().single().established)
     }
 
-    // User单独删掉的话题不再被学回来:同名的New话题不收,不管归到哪一种", "LargeSmall写和空白怎么写;别的Name照常收
+    // User单独删掉的话题不再被学回来:同名的New话题不收,不管归到哪一种、LargeSmall写和空白怎么写;别的Name照常收
     @Test fun aDeletedTopicNameIsNotLearnedAgain() {
         val p = TopicPool()
         p.apply("com.shop", listOf(ev(0)), listOf(new(0)), t0, zone)
@@ -322,7 +322,7 @@ class TopicPoolTest {
         p.apply("com.shop", listOf(ev(0), ev(1)), listOf(new(0), new(1, kind = TopicKind.Interest)), t0, zone)
         val (shopping, interest) = p.all()
         assertTrue(p.delete(shopping.id))
-        // 同名", "另一种的那个还在:Model再提它(按NameNew起)算Quoted它,照常加证据
+        // 同名、另一种的那个还在:Model再提它(按NameNew起)算Quoted它,照常加证据
         val r = p.apply("com.mail", listOf(ev(0, at = t0 + day, pkg = "com.mail")), listOf(new(0, kind = TopicKind.Interest)), t0 + day, zone)
         assertEquals(1, r.applied)
         assertEquals(0, r.blocked)
@@ -332,7 +332,7 @@ class TopicPoolTest {
         assertEquals(1, p.all().size)
     }
 
-    // 只有单独删才记「不再Records」:Clear all", "清掉某个 App 的", "删掉敏感的", "久了忘掉的", "数量满了挤掉的都不记
+    // 只有单独删才记「不再Records」:Clear all、清掉某个 App 的、删掉敏感的、久了忘掉的、数量满了挤掉的都不记
     @Test fun onlyASingleDeleteBlocksAName() {
         val cleared = TopicPool()
         cleared.apply("com.shop", listOf(ev(0)), listOf(new(0)), t0, zone)
@@ -373,8 +373,8 @@ class TopicPoolTest {
     // ---- User把一个话题并进另一个 ----
 
     /**
-     * 两个Speak法差不多的话题,Back (a, b) 的 id。a「trail shoes」:com.shop 两天(Yesterday", "Today),点开 1", "划掉 1。
-     * b「running shoes」:com.shop Today", "com.mall Tomorrow,点开 1。
+     * 两个Speak法差不多的话题,Back (a, b) 的 id。a「trail shoes」:com.shop 两天(Yesterday、Today),点开 1、划掉 1。
+     * b「running shoes」:com.shop Today、com.mall Tomorrow,点开 1。
      */
     private fun twins(p: TopicPool): Pair<String, String> {
         p.apply("com.shop", listOf(ev(0, at = t0 - day, outcome = LearnOutcome.Opened)), listOf(new(0, label = "trail shoes")), t0 - day, zone)
@@ -400,7 +400,7 @@ class TopicPoolTest {
         assertEquals(1, t.dismissed)
         assertEquals(t0 - day, t.firstSeenMs)
         assertEquals(t0 + day, t.lastSeenMs)
-        // 已经并掉的", "同一个", "None的:什么都不做
+        // 已经并掉的、同一个、None的:什么都不做
         assertFalse(p.merge(a, b))
         assertFalse(p.merge(b, b))
         assertFalse(p.merge(b, "nope"))
@@ -409,7 +409,7 @@ class TopicPoolTest {
         assertEquals(0, p.blockedCount)
     }
 
-    // 并掉的那个Name,Model之后再New起(不管归到哪一种", "LargeSmall写和空白怎么写):算Quoted并进去的那个,不另起
+    // 并掉的那个Name,Model之后再New起(不管归到哪一种、LargeSmall写和空白怎么写):算Quoted并进去的那个,不另起
     @Test fun aMergedAwayNameIsCountedOnTheTopicItWentInto() {
         val p = TopicPool()
         val (a, b) = twins(p)
@@ -449,7 +449,7 @@ class TopicPoolTest {
         // 在途的请求Quoted最早并掉的那个:跟到 c
         val late = p.apply("com.shop", listOf(ev(0, at = t0 + day)), listOf(LearnSignal(listOf(0), topicId = a)), t0 + day, zone)
         assertEquals(setOf(c), late.byEvent.getValue(0))
-        // 删掉 c:a", "b", "c 三个Name都不再记;d 不受影响
+        // 删掉 c:a、b、c 三个Name都不再记;d 不受影响
         assertTrue(p.delete(c))
         assertEquals(3, p.blockedCount)
         assertTrue(p.data().merged.isEmpty())
@@ -507,7 +507,7 @@ class TopicPoolTest {
         assertEquals(listOf("trail shoes"), e.all().map { it.label })
     }
 
-    // 有一个是敏感的,并完就是敏感的(只会变严);每个 App 留的天数", "一个话题留的 App 数照旧有Up限
+    // 有一个是敏感的,并完就是敏感的(只会变严);每个 App 留的天数、一个话题留的 App 数照旧有Up限
     @Test fun mergingKeepsTheStricterFlagAndTheCaps() {
         val p = TopicPool()
         val diabetes = new(0, kind = TopicKind.Interest, label = "Diabetes")

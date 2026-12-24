@@ -27,7 +27,7 @@ import com.wangzan101.vexia_zovex.voice.SpeechOptions
 import com.wangzan101.vexia_zovex.voice.model.VoiceModelRef
 import com.wangzan101.vexia_zovex.chat.ui.Exchange
 
-/** Model页(Roles", "Choose页", "ProvidersDetails", "AllModel)的Text(纯函数,便于Test)。三个Roles的Speak法全 App 只在这里。 */
+/** Model页(Roles、Choose页、ProvidersDetails、AllModel)的Text(纯函数,便于Test)。三个Roles的Speak法全 App 只在这里。 */
 object ModelsCopy {
     val TITLE: String get() = tr(R.string.settings_model)
     val LEAD: String get() = tr(R.string.models_lead)
@@ -106,7 +106,7 @@ object ModelsCopy {
 
     fun groupRoles(roles: RoleChoices, groupId: String): String {
         val used = ModelRole.entries.filter { roles.resolveGroup(it) == groupId }.map { roleLabel(it) }
-        return if (used.isEmpty()) " " else tr(R.string.models_group_used_by, used.joinToString(tr(R.string.list_sep)))
+        return if (used.isEmpty()) "" else tr(R.string.models_group_used_by, used.joinToString(tr(R.string.list_sep)))
     }
 
     fun strategyTitle(s: GroupStrategy): String = tr(when (s) {
@@ -123,7 +123,7 @@ object ModelsCopy {
         GroupStrategy.CostFirst -> R.string.models_group_strategy_cost_note
     })
 
-    /** 「Can see images」开关Down的Speak明:UserSpeak过的", "用作View image的", "列表写明的", "没写未确认的。 */
+    /** 「Can see images」开关Down的Speak明:UserSpeak过的、用作View image的、列表写明的、没写未确认的。 */
     fun seesNote(o: ModelOption, usedForVision: Boolean): String = tr(when {
         o.visionByUser != null -> R.string.models_sees_note_user
         usedForVision -> R.string.models_sees_note_vision
@@ -152,8 +152,8 @@ object ModelsCopy {
     val CHATGPT_REVOKE_UNCONFIRMED: String get() = tr(R.string.chatgpt_revoke_unconfirmed)
 
     /**
-     * Sign in with ChatGPT没成的原因(界面和回调Web共用)。Speak得出具体原因的照Speak;只有Server端Speak了套餐", "Permissions,
-     * or授予的Permissions里None套餐那一项时才提 Plus", "Pro;别的被拒带Up错误代码 [code](不是机密)。
+     * Sign in with ChatGPT没成的原因(界面和回调Web共用)。Speak得出具体原因的照Speak;只有Server端Speak了套餐、Permissions,
+     * or授予的Permissions里None套餐那一项时才提 Plus、Pro;别的被拒带Up错误代码 [code](不是机密)。
      */
     fun chatGptFailure(reason: SignInFailure, code: String? = null): String = when (reason) {
         SignInFailure.Denied -> tr(R.string.chatgpt_fail_denied)
@@ -170,7 +170,7 @@ object ModelsCopy {
     }
 
     /**
-     * 列Model没成的原因。[ListFailure] 自带的Text只有Chinese,这里按Error类型取Current界面Language的资源;Address不合法", "Key 的字符", "
+     * 列Model没成的原因。[ListFailure] 自带的Text只有Chinese,这里按Error类型取Current界面Language的资源;Address不合法、Key 的字符、
      * 代理的两种Error和已有的Speak法是同一件事,直接复用。带细节时仍是「原因(细节)」,细节(Server端or系统的原话)不翻译。
      */
     fun listFailure(r: ModelListResult.Failed): String {
@@ -191,7 +191,7 @@ object ModelsCopy {
         return if (r.detail.isEmpty()) reason else "$reason(${r.detail})"
     }
 
-    // ---------- Sign in with an account(xAI", "OpenRouter;ChatGPT 的在Up面) ----------
+    // ---------- Sign in with an account(xAI、OpenRouter;ChatGPT 的在Up面) ----------
 
     val SIGN_IN_RUNNING: String get() = tr(R.string.signin_running)
     val SIGN_IN_USE_KEY: String get() = tr(R.string.signin_use_key)
@@ -274,7 +274,7 @@ object ModelsCopy {
         else -> tr(R.string.account_manage_xai)
     }
 
-    /** AccountSign inDetailsDown面的Speak明:In use什么", "退出后怎样。 */
+    /** AccountSign inDetailsDown面的Speak明:In use什么、退出后怎样。 */
     fun accountNote(kind: SignInKind, signedIn: Boolean) = when (kind) {
         SignInKind.OpenRouter -> tr(if (signedIn) R.string.signin_openrouter_signed_in_note else R.string.signin_openrouter_signed_out_note)
         else -> tr(if (signedIn) R.string.account_signed_in_note_xai else R.string.account_signed_out_note)
@@ -290,7 +290,7 @@ object ModelsCopy {
         AccountSignInFailure.BadIssuer -> tr(R.string.account_fail_issuer)
     }
 
-    /** Roles卡Up的一行:[title] 是Model name([isModel])", "「Use main model」「None」or「Not set」([unset]),[subtitle] 是补充Speak明。 */
+    /** Roles卡Up的一行:[title] 是Model name([isModel])、「Use main model」「None」or「Not set」([unset]),[subtitle] 是补充Speak明。 */
     data class RoleLine(
         val title: String, val subtitle: String, val isModel: Boolean = false, val unset: Boolean = false,
         /** 副Title用「Ready」的绿色(Speech to text写「Works offline」)。 */
@@ -319,7 +319,7 @@ object ModelsCopy {
         ModelRole.Light -> tr(R.string.role_light_hint)
     }
 
-    /** 第四个Roles「Speech to text」不在 [ModelRole] 里(它不是ConversationsModel),卡片的图标", "Right边两行在这里。 */
+    /** 第四个Roles「Speech to text」不在 [ModelRole] 里(它不是ConversationsModel),卡片的图标、Right边两行在这里。 */
     val SPEECH_ICON: ImageVector get() = VexiaZovexIcons.Mic
 
     fun speechLine(ui: ModelSetupUi): RoleLine {
@@ -328,7 +328,7 @@ object ModelsCopy {
         return RoleLine(s.title, s.sub.orEmpty(), isModel = !unset && (ui.speech is SpeechChoice.Provider || ui.speech is SpeechChoice.Doubao || ui.speech is SpeechChoice.FunAsr || ui.speech is SpeechChoice.Bailian), unset = unset, subtitleOk = s.subOk)
     }
 
-    /** Main model备援(Project 3)的卡片图标", "Name和Right边两行:和Roles卡同一套Speak法。 */
+    /** Main model备援(Project 3)的卡片图标、Name和Right边两行:和Roles卡同一套Speak法。 */
     val FALLBACK_ICON: ImageVector get() = VexiaZovexIcons.Refresh
     val FALLBACK_CLEAR: String get() = tr(R.string.main_fallback_clear)
 
@@ -358,7 +358,7 @@ object ModelsCopy {
     /** Image model入口的图标。 */
     val IMAGE_ICON: ImageVector get() = VexiaZovexIcons.Photo
 
-    /** Images", "Video model一行Right边的Value:用的Model name;没选「Not set」。 */
+    /** Images、Video model一行Right边的Value:用的Model name;没选「Not set」。 */
     fun mediaModelValue(model: String?): String = if (model.isNullOrBlank()) UNSET else model
 
     /** 「Video model」:Generate短Video,同样不在 [ModelRole] 里。 */
@@ -398,7 +398,7 @@ object ModelsCopy {
 
     fun deleteTitle(name: String) = tr(R.string.models_delete_title, name)
 
-    /** Delete前Speak清会影响哪些Roles", "哪些Speech models。 */
+    /** Delete前Speak清会影响哪些Roles、哪些Speech models。 */
     fun deleteBody(roles: List<ModelRole>, voiceModels: List<VoiceModelRef> = emptyList(), usedForThink: Boolean = false) = buildString {
         append(tr(R.string.models_delete_body))
         if (roles.isEmpty() && !usedForThink && voiceModels.isEmpty()) append(tr(R.string.models_delete_unused))

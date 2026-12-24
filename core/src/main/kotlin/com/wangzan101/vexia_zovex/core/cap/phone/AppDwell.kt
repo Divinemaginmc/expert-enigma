@@ -10,8 +10,8 @@ import kotlinx.coroutines.delay
 
 /**
  * 一个任务里在 App 里按 [AppPacing] 停留:每个Change动屏幕的动作做完Remember([after]),Next match之前补足没停够的Time([before])。
- * [tempo] 按Package名给出这个 App 的实际节奏([AppTempo];「Fast」的 App 不记也不等),[capped] Speak哪些 App 限制浏览Fast慢(计屏数", "受Up限)。
- * 给了 [idle]", "这次的范围Allow", "且Calls方交了屏幕Port(接Down来的动作不按屏Up的Location做)时,停留里按它的安排轻轻滚几Down([ScreenPort.idleScroll])。
+ * [tempo] 按Package名给出这个 App 的实际节奏([AppTempo];「Fast」的 App 不记也不等),[capped] Speak哪些 App 限制浏览Fast慢(计屏数、受Up限)。
+ * 给了 [idle]、这次的范围Allow、且Calls方交了屏幕Port(接Down来的动作不按屏Up的Location做)时,停留里按它的安排轻轻滚几Down([ScreenPort.idleScroll])。
  * 限制浏览Fast慢的 App 本任务里Use屏到了Up限,[before] 不再等,抛 [PageLimitReached](和Web同一个结果 page_limit);
  * 停留MediumUser插了话([waitOrSteer]),抛 [DwellInterrupted]:Calls方不做这个动作,没停够的部分Down次照样补足。
  */
@@ -23,7 +23,7 @@ internal class AppDwell(
     private val clock: () -> Long = System::currentTimeMillis,
     private val sleep: suspend (Long) -> Unit = { delay(it) },
 ) {
-    /** 停了多久", "停留里轻轻滚了几Down。 */
+    /** 停了多久、停留里轻轻滚了几Down。 */
     class Dwelt(val waitMs: Long, val idleScrolls: Int)
 
     /** 停留里轻轻滚了一Down之后Calls(Model手里那一屏的Location已不准)。 */
@@ -73,7 +73,7 @@ internal class AppDwell(
         waitOrSteer { sleep(ms) } ?: throw DwellInterrupted()
     }
 
-    /** 停 [wait] 毫秒,其间按 [plan] 轻轻滚几Down;PortSpeak这会儿不便滚(弹框", "Input法", "焦点)就不再滚,照样停够。Back滚了几Down。 */
+    /** 停 [wait] 毫秒,其间按 [plan] 轻轻滚几Down;PortSpeak这会儿不便滚(弹框、Input法、焦点)就不再滚,照样停够。Back滚了几Down。 */
     private suspend fun idleWait(port: ScreenPort, plan: IdleScroll, wait: Long): Int {
         val start = clock()
         var done = 0

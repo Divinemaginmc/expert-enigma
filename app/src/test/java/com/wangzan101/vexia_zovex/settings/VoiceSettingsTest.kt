@@ -41,7 +41,7 @@ class VoiceSettingsTest {
         settings.reconcileTtsChoice(store)
         assertTrue(store.provider(p.id)!!.ttsModels.isEmpty())
         assertTrue(store.provider(p.id)!!.typedModels.isEmpty())
-        assertEquals(" ", settings.state.value.choice?.model)
+        assertEquals("", settings.state.value.choice?.model)
         assertTrue(prefs.getBoolean("voice_tts_role_migrated", false))
     }
 
@@ -113,7 +113,7 @@ class VoiceSettingsTest {
 
     @Test fun incompleteChoiceIsDropped() {
         val prefs = MemoryPrefs()
-        prefs.edit().putString("voice_settings", " ""{"providerId":"p","model":"m","protocol":"unknown"}" "").commit()
+        prefs.edit().putString("voice_settings", """{"providerId":"p","model":"m","protocol":"unknown"}""").commit()
         assertNull(VoiceSettings(prefs).state.value.choice)
     }
 
@@ -127,7 +127,7 @@ class VoiceSettingsTest {
             assertEquals(expected, VoiceSettings(prefs).state.value.choice?.speed)
         }
         prefs.edit().putString("voice_settings",
-            " ""{"providerId":"provider","model":"tts","protocol":"openai-speech","speed":100}" "").commit()
+            """{"providerId":"provider","model":"tts","protocol":"openai-speech","speed":100}""").commit()
         assertEquals(4f, VoiceSettings(prefs).state.value.choice?.speed)
     }
 

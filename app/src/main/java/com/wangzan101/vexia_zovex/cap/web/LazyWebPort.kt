@@ -33,7 +33,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * 用到时才建的WebPort(和PhoneVirtual display到第一次 launch_app 才建同一个道理):第一次Open URL时才调 [create] 建Background pageShow", "标签池和Script引擎;
+ * 用到时才建的WebPort(和PhoneVirtual display到第一次 launch_app 才建同一个道理):第一次Open URL时才调 [create] 建Background pageShow、标签池和Script引擎;
  * 只用Phone的任务从头到尾不建。没建之前,其余方法都按「None yetOpen的Web」Answer,和建OK后None标签时一样。
  * 建不起来(系统 WebView 出问题)时这次Open URL按标签崩溃报(tab_crashed),Down次再试。
  */
@@ -125,10 +125,10 @@ class LazyWebPort(private val create: suspend () -> WebPort) : WebPort {
     override suspend fun isProtected() = port?.isProtected() ?: false
     override suspend fun frameGrid() = port?.frameGrid()
     override suspend fun readPage(maxChars: Int, offset: Int, scrollLazy: Boolean): PageText =
-        port?.readPage(maxChars, offset, scrollLazy) ?: PageText(" ", " ", " ", emptyList(), emptyList(), false, null)
+        port?.readPage(maxChars, offset, scrollLazy) ?: PageText("", "", "", emptyList(), emptyList(), false, null)
     /** 读一个URL(Background标签)和Open URL一样要先建OK;读Current标签没建之前是空页。 */
     override suspend fun read(req: PageRead): PageText =
-        if (req.url != null) built().read(req) else port?.read(req) ?: PageText(" ", " ", " ", emptyList(), emptyList(), false, null)
+        if (req.url != null) built().read(req) else port?.read(req) ?: PageText("", "", "", emptyList(), emptyList(), false, null)
     override suspend fun evaluate(script: String, timeoutMs: Long, args: JsonObject?): EvalJs =
         port?.evaluate(script, timeoutMs, args) ?: EvalJs.Failed(NO_TAB_CODE, "No web page is open.")
     override suspend fun tabs(): List<TabInfo> = port?.tabs().orEmpty()

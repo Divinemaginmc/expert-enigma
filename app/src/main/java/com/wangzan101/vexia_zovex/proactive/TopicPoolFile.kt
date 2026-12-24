@@ -8,9 +8,9 @@ import java.io.IOException
 
 /**
  * 归纳出来的话题池,整份存成 `proactive/topics.bin`(明文,正式用 `PlainData.codec("vexia_zovex-proactive-topics")`)。
- * 里面只有话题名", "种类", "计数和Time,NoneNotifications原文。照 [com.wangzan101.vexia_zovex.memory.EncryptedMemoryFile] 的How-tos:
- * 写临时Files后原子Rename chat;确实坏了就Rename chat另存,从空From;这会儿读不了的(密钥库忙", "取钥Error)照常抛出,Files不动(哪些算坏见 [StoreCodec])。
- * 另存的旧Files界面Up看不到", "也读不回来,只是留个底:User删任何东西时一并删掉([dropBroken]),「Clear all」时整份删([wipe])。
+ * 里面只有话题名、种类、计数和Time,NoneNotifications原文。照 [com.wangzan101.vexia_zovex.memory.EncryptedMemoryFile] 的How-tos:
+ * 写临时Files后原子Rename chat;确实坏了就Rename chat另存,从空From;这会儿读不了的(密钥库忙、取钥Error)照常抛出,Files不动(哪些算坏见 [StoreCodec])。
+ * 另存的旧Files界面Up看不到、也读不回来,只是留个底:User删任何东西时一并删掉([dropBroken]),「Clear all」时整份删([wipe])。
  */
 class TopicPoolFile(dir: File, private val cipher: KeyCipher, private val clock: () -> Long = System::currentTimeMillis) : TopicPoolStore {
     private val poolDir = File(dir, "proactive")
@@ -41,7 +41,7 @@ class TopicPoolFile(dir: File, private val cipher: KeyCipher, private val clock:
         poolDir.listFiles { f -> f.name.startsWith("$FILE.broken-") }.orEmpty().forEach(::delete)
     }
 
-    /** 整份删掉:Files", "临时Files", "另存的旧Files。 */
+    /** 整份删掉:Files、临时Files、另存的旧Files。 */
     @Synchronized
     override fun wipe() {
         delete(file)
@@ -59,7 +59,7 @@ class TopicPoolFile(dir: File, private val cipher: KeyCipher, private val clock:
 
     companion object {
         /**
-         * 这份存盘Now的写法是第几版;读到Update的就不碰(见 [StoreCodec])。Change了写法", "旧代码读了会Erroror丢东西时加一。
+         * 这份存盘Now的写法是第几版;读到Update的就不碰(见 [StoreCodec])。Change了写法、旧代码读了会Erroror丢东西时加一。
          * 第 2 版:多了并掉的话题名([TopicPoolData.merged])。只认第 1 版的代码读得进来,但Down一次存盘就把它丢了,
          * 并掉的Name又会被另起成一个话题。
          */

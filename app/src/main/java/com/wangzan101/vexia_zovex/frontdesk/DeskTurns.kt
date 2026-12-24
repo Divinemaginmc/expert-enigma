@@ -27,15 +27,15 @@ import kotlin.coroutines.CoroutineContext
 
 /**
  * 前台的一轮里和界面None关的部分,按Conversations一条 [DeskLine]:Chat页和外部入口(别的 AI 经 MCP 交来的话)用的是同一条,
- * 所以同一段Conversations只有一个回话队列,Speak过的话", "起没起过Title也只记一份。界面Up的事(气泡", "卡片", "Stop键)由各入口自己做,
- * 经 [DeskTurnSink] 知道这一轮Speak到哪", "派了什么。
+ * 所以同一段Conversations只有一个回话队列,Speak过的话、起没起过Title也只记一份。界面Up的事(气泡、卡片、Stop键)由各入口自己做,
+ * 经 [DeskTurnSink] 知道这一轮Speak到哪、派了什么。
  * Conversations删掉后它的那一条一并丢掉;删后复用编号时即使DeleteNotifications还没到,也Use用New的一条。
  */
 class DeskTurns(
     private val store: ConversationStore,
     /** 这条Conversations的前台Tools执行器;[DeskWords] 由这里给(核对这段确实是User在这条Conversations里Speak过的,交出所在的整句)。 */
     private val executor: (conversationId: String, words: DeskWords) -> DeskToolExecutor,
-    /** 给None yetTitle", "也还没存过一轮的Conversations按第一句话起Title。 */
+    /** 给None yetTitle、也还没存过一轮的Conversations按第一句话起Title。 */
     private val title: suspend (conversationId: String, first: String) -> Unit,
     private val scope: CoroutineScope,
     private val io: CoroutineContext,
@@ -69,14 +69,14 @@ interface DeskTurnSink {
     /** 派出了一件任务。 */
     fun dispatched(taskId: String) {}
 
-    /** 对已有的任务补话", "回话", "Cancel成了([tool] 是哪个前台Tools)。 */
+    /** 对已有的任务补话、回话、Cancel成了([tool] 是哪个前台Tools)。 */
     fun handled(tool: String, taskId: String?) {}
 
     /** 这一轮Speak完了,落库之前。[stopped]:被Stop(Speak出的那部分照样留着);[failure]:没Speak成的原因。 */
     fun finished(spoken: String, failure: String?, stopped: Boolean) {}
 }
 
-/** 一轮Speak完的结果:Speak了什么", "没Speak成的原因", "这一轮派出去的任务。 */
+/** 一轮Speak完的结果:Speak了什么、没Speak成的原因、这一轮派出去的任务。 */
 data class DeskTurnOutcome(val spoken: String, val failure: String?, val tasks: List<String>)
 
 /**
@@ -85,7 +85,7 @@ data class DeskTurnOutcome(val spoken: String, val failure: String?, val tasks: 
  * Cancel只认User正在回的这一句。汇报的一轮不是User开的口,前台的Tools一概不认原话。
  *
  * 前台跟着Conversations走:每一轮都按此刻的ModelNew造前台,用这条Conversations存Down的轮次垫Up([prepare]),
- * 所以别的入口写进来的轮次", "兜底写Down的汇报", "Settings里Use的Model,Down一句都已经算Up;别处Speak过的话也认作User的原话。
+ * 所以别的入口写进来的轮次、兜底写Down的汇报、Settings里Use的Model,Down一句都已经算Up;别处Speak过的话也认作User的原话。
  */
 class DeskLine internal constructor(
     val conversationId: String,
@@ -97,7 +97,7 @@ class DeskLine internal constructor(
     private val scope: CoroutineScope,
     private val io: CoroutineContext,
 ) {
-    /** 回话队列:这条Conversations的每一轮回话", "汇报", "带Attachments派单的落库都排在这里。 */
+    /** 回话队列:这条Conversations的每一轮回话、汇报、带Attachments派单的落库都排在这里。 */
     val queue = Mutex()
 
     private var executor: DeskToolExecutor? = null
@@ -125,14 +125,14 @@ class DeskLine internal constructor(
     }
 
     /**
-     * RememberUser这句里他自己Speak的话([UserWords.saidToDesk]):引的 Vexia Zovex 的Answer", "屏幕和页面的Speak明", "Attachments行都不记,
+     * RememberUser这句里他自己Speak的话([UserWords.saidToDesk]):引的 Vexia Zovex 的Answer、屏幕和页面的Speak明、Attachments行都不记,
      * 前台拿它们派单核对不过。BackRemember的那份(可能为空)。
      */
     fun remember(text: String): String =
         UserWords.saidToDesk(text).also { if (it.isNotBlank()) said += it }
 
     /**
-     * 这条Conversations的第一句:请Model给Conversations起Title(已有Title", "已存过轮次的由 ensure 自己Skipped)。
+     * 这条Conversations的第一句:请Model给Conversations起Title(已有Title、已存过轮次的由 ensure 自己Skipped)。
      * 和回话并行,这一轮落库前就已经查过「还没存过轮次」;只试一次,后面的话不再起。
      */
     fun name(first: String) {
@@ -184,7 +184,7 @@ class DeskLine internal constructor(
 
     /**
      * 前台Speak一句汇报 [notice](关于任务 [taskId]):汇报一轮的Tools不认原话。回话经 [sink] 给出;BackSpeak出的话和这一轮涉及的任务
-     * (第一件是 [taskId],前台顺手又派的排在后面)。不落库:Speak没Speak成", "存不存由入口定。Calls方已在 [queue] 里排到。
+     * (第一件是 [taskId],前台顺手又派的排在后面)。不落库:Speak没Speak成、存不存由入口定。Calls方已在 [queue] 里排到。
      */
     suspend fun notice(brain: DeskBrain, notice: String, taskId: String, reply: StringBuilder, tasks: MutableList<String>, sink: DeskTurnSink) {
         if (taskId !in tasks) tasks.add(0, taskId)
@@ -212,7 +212,7 @@ class DeskLine internal constructor(
         return listOfNotNull(taskId) to failure
     }
 
-    /** Background任务 [taskId](它的子Conversations)Recent一轮的Files和Mini apps:汇报那一行跟着出Files卡片", "Mini apps卡片。 */
+    /** Background任务 [taskId](它的子Conversations)Recent一轮的Files和Mini apps:汇报那一行跟着出Files卡片、Mini apps卡片。 */
     suspend fun taskOutput(taskId: String): TaskOutput = withContext(io) { DeskNotifier.taskOutput(store, taskId) }
 
     /**
@@ -234,7 +234,7 @@ class DeskLine internal constructor(
     }
 
     private fun context(reply: StringBuilder, tasks: MutableList<String>, exec: DeskToolExecutor, sink: DeskTurnSink) = object : ReplyContext {
-        /** New一步From了", "这一步还没Talk:它一开口就Use掉前面几步Speak的(一轮只留一句回话,见 [ReplyContext.nextRound])。 */
+        /** New一步From了、这一步还没Talk:它一开口就Use掉前面几步Speak的(一轮只留一句回话,见 [ReplyContext.nextRound])。 */
         private var fresh = false
 
         override suspend fun nextRound() {
@@ -265,7 +265,7 @@ class DeskLine internal constructor(
         }
     }
 
-    /** 每一轮回话", "汇报前:重读这条Conversations存Down的轮次(别的入口写进来的也在),垫给这一轮New造的前台,Remember其MediumUserSpeak过的话。 */
+    /** 每一轮回话、汇报前:重读这条Conversations存Down的轮次(别的入口写进来的也在),垫给这一轮New造的前台,Remember其MediumUserSpeak过的话。 */
     private suspend fun prepare(brain: DeskBrain) {
         val prior = withContext(io) { runCatching { store.turns(conversationId) }.getOrDefault(emptyList()) }
         said.addAllAbsent(prior.map { UserWords.saidToDesk(it.userText) }.filter { it.isNotBlank() })

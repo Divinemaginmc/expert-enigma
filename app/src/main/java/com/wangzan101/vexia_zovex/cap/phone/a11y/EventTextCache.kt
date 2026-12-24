@@ -7,11 +7,11 @@ import com.wangzan101.vexia_zovex.core.model.takeWhole
 /**
  * None障碍事件文本补盲缓存。
  *
- * 部分定制控件（如系统计算器Show屏", "自绘InputShow框）在None障碍节点Up `text` 与 `contentDescription` 始终为空，
+ * 部分定制控件（如系统计算器Show屏、自绘InputShow框）在None障碍节点Up `text` 与 `contentDescription` 始终为空，
  * 但会在文本变化or选区变化事件里Up报真实Text：
  * - 事件回调线程只Pass [record] 存入轻量事件副本（有界队列），不Calls `event.source` 等跨进程查询；
  * - Reading the screen遇到空文本且None描述的非Password节点时，才在工作线程Calls [textFor] 懒解析积压事件并Update缓存；
- * - Password事件", "敏感界面与禁用Package不入队也不入缓存；Clear文本会覆盖Clear旧Value；
+ * - Password事件、敏感界面与禁用Package不入队也不入缓存；Clear文本会覆盖Clear旧Value；
  * - 待解析队列溢出丢弃最旧事件时，立即作废对应窗口的旧缓存（Unknown窗口则全清），避免残留过时文本。
  */
 internal class EventTextCache<E, K : Any>(
@@ -71,7 +71,7 @@ internal class EventTextCache<E, K : Any>(
     @Volatile
     private var hasAnyData = false
 
-    /** O(1) None锁Fast路径：待解析队列", "已解析缓存及Running的Refresh均为空时为 true。 */
+    /** O(1) None锁Fast路径：待解析队列、已解析缓存及Running的Refresh均为空时为 true。 */
     val isEmpty: Boolean
         get() = !hasAnyData
 
@@ -286,7 +286,7 @@ internal class EventTextCache<E, K : Any>(
                 eventType == AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED
 
         /**
-         * 隐私与范围闸门：只放行文本/选区变化事件，SkippedPassword事件", "敏感界面（含UnknownPackage名）及禁用Apply。
+         * 隐私与范围闸门：只放行文本/选区变化事件，SkippedPassword事件、敏感界面（含UnknownPackage名）及禁用Apply。
          */
         fun shouldCapture(
             eventType: Int,

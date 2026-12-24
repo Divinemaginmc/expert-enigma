@@ -17,7 +17,7 @@ import java.util.UUID
 
 /**
  * Project分组:一组共用同一个SandboxWorkspace的Conversations。
- * v1 只保留核心标识", "Name和Time戳;MoreConfiguring(DefaultPersona", "ProjectSpeak明)以后按可选字段加进 JSON。
+ * v1 只保留核心标识、Name和Time戳;MoreConfiguring(DefaultPersona、ProjectSpeak明)以后按可选字段加进 JSON。
  */
 @Serializable
 data class Project(
@@ -31,7 +31,7 @@ data class Project(
 private data class ProjectFile(val version: Int = 1, val projects: List<Project> = emptyList())
 
 /**
- * Project列表:`files/projects/projects-v1.json`。原子写", "带Versions号,读不懂时把原Files另存成 `.bad-<Time>` 并当空列表。
+ * Project列表:`files/projects/projects-v1.json`。原子写、带Versions号,读不懂时把原Files另存成 `.bad-<Time>` 并当空列表。
  * 同一进程一份,由 [com.wangzan101.vexia_zovex.VexiaZovexApp] 给出。
  */
 class ProjectStore(

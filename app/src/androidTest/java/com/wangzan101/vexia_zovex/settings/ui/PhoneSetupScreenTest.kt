@@ -189,7 +189,7 @@ class PhoneSetupScreenTest {
         compose.onNodeWithTag("setup-connect-port").assertDoesNotExist()
     }
 
-    /** 走到Pairing一步", "None障碍Skipped了:Pairing code只能填在Notifications里。 */
+    /** 走到Pairing一步、None障碍Skipped了:Pairing code只能填在Notifications里。 */
     private val pairingWithoutA11y = SetupInputs(true, true, BuiltinShellStatus.NotPaired, accessibility = false, accessibilitySkipped = true)
 
     /** 「Copy diagnostics」一直在顶栏「…」里;Error时Error的那一步里也有一条链接。 */

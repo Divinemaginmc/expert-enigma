@@ -17,7 +17,7 @@ class TeachEntryTest {
 
     @Test fun enteringWithoutANewGoalStaysOnTheDonePage() {
         assertTrue(showDone(saved("在Small红书搜装修"), null))
-        assertTrue(showDone(saved("在Small红书搜装修"), " "))
+        assertTrue(showDone(saved("在Small红书搜装修"), ""))
         assertTrue(showDone(saved("在Small红书搜装修"), "在Small红书搜装修"))
     }
 

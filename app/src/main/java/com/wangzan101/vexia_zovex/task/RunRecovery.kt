@@ -31,15 +31,15 @@ interface TriggerOutcomes {
 }
 
 /**
- * 对「Interrupt了的运行」的善后:补送已有的Reply", "Status不明的不Resend", "否则告知「运行Interrupt」并写进Conversations。
+ * 对「Interrupt了的运行」的善后:补送已有的Reply、Status不明的不Resend、否则告知「运行Interrupt」并写进Conversations。
  * 两个入口:进程重启后的 [recover](App 启动和任务Server启动都会调,进程里只做一次,后到的什么都不做;
  * App 先于进程里任何Server起来,所以第一次调Time taken不会有本进程New开的运行被误判),
- * 以及任务Server被销毁", "进程还在时的 [settleInterrupted]。**从不从Medium间续跑**:屏幕Status回不去。
- * [recover] 第一次调Time taken还会撤掉Previous match进程留在Notifications栏", "已经没人接的Notifications([clearStaleNotices],见 `TaskService.clearStaleAttention`):
+ * 以及任务Server被销毁、进程还在时的 [settleInterrupted]。**从不从Medium间续跑**:屏幕Status回不去。
+ * [recover] 第一次调Time taken还会撤掉Previous match进程留在Notifications栏、已经没人接的Notifications([clearStaleNotices],见 `TaskService.clearStaleAttention`):
  * 不管是 App 启动还是任务Server启动,进程里做运行善后都经过这里,以后加New入口也不会漏。
  *
  * 「已告知」不另设字段,看送达账本:NoneReply的运行记着 `interrupted:<运行>` 的Notes,Status不明or送达Error的记着对应的Notes;
- * 有Records就不再处理。Reply送达了的运行直接转为 Ended。所以两个入口", "多次Calls都只告知一次。
+ * 有Records就不再处理。Reply送达了的运行直接转为 Ended。所以两个入口、多次Calls都只告知一次。
  */
 class RunRecovery(
     private val store: RunStore,
@@ -60,7 +60,7 @@ class RunRecovery(
     /** Mark在这里同步做完(之后New开的运行不会被碰);善后在 [scope] 里慢慢做。Back这次标为Interrupt的运行,不是第一次Calls则为空。 */
     fun recover(live: Set<RunId> = emptySet()): List<StoredRun> {
         if (!done.compareAndSet(false, true)) return emptyList()
-        // Scheduled task还在Queue", "一次都没From执行的不算Interrupt(见 RunStore.interruptUnfinished),也不写「Interrupt」「Result needs checking」的Notes;
+        // Scheduled task还在Queue、一次都没From执行的不算Interrupt(见 RunStore.interruptUnfinished),也不写「Interrupt」「Result needs checking」的Notes;
         // Scheduled一侧会把它的时段重New派发(见 TriggerRuntime 的窗口Restore)。
         val interrupted = store.interruptUnfinished(live)
         runCatching(clearStaleNotices)
@@ -69,7 +69,7 @@ class RunRecovery(
     }
 
     /**
-     * 把所有Interrupt了", "还没告知过的运行善后一次。任务Server被销毁时当场调(进程还在,User不必等到Down次启动才知道),
+     * 把所有Interrupt了、还没告知过的运行善后一次。任务Server被销毁时当场调(进程还在,User不必等到Down次启动才知道),
      * 启动时的 [recover] 也会扫一遍,接住当场没做完就被杀的。
      */
     fun settleInterrupted() {
@@ -133,7 +133,7 @@ class RunRecovery(
         }
         if (!StopSummary.worthSaying(events, null)) return null
         val text = StopSummary.plain(said, events, null, label, appLabel, language = languageTag())
-        return text.takeWhole(RECOVERY_SUMMARY_CHARS) + if (text.length > RECOVERY_SUMMARY_CHARS) "…" else " "
+        return text.takeWhole(RECOVERY_SUMMARY_CHARS) + if (text.length > RECOVERY_SUMMARY_CHARS) "…" else ""
     }
 
     private fun finish(run: StoredRun, reply: String) {

@@ -18,12 +18,12 @@ interface CallRealtimeSession : AutoCloseable {
     /** True when the provider has explicitly cancelled this call and a result must be dropped. */
     fun isToolCallCancelled(callId: String): Boolean = false
     /**
-     * Background任务来了Messages:等手Up这句Speak完", "User也没在Talk时再Speak,不打断;Speak不了Back false(Calls方Change走别的路)。
-     * 收Down的MessagesLast一定回一次 [ended]:Speak完了为 true;被插话打断", "or没轮到Speak通话就断了为 false。
+     * Background任务来了Messages:等手Up这句Speak完、User也没在Talk时再Speak,不打断;Speak不了Back false(Calls方Change走别的路)。
+     * 收Down的MessagesLast一定回一次 [ended]:Speak完了为 true;被插话打断、or没轮到Speak通话就断了为 false。
      */
     fun sendNotice(text: String, ended: (spoken: Boolean) -> Unit = {}): Boolean = false
     /**
-     * 交给Model的一条Notes(不是Other partySpeak的话,也不原样念):Model读了以后用自己的话接着Speak。Queue", "[ended] 的约定同 [sendNotice]。
+     * 交给Model的一条Notes(不是Other partySpeak的话,也不原样念):Model读了以后用自己的话接着Speak。Queue、[ended] 的约定同 [sendNotice]。
      * 协议None能让Model接着回话的TextInput时Back false,Calls方Change走别的路。
      */
     fun sendCue(text: String, ended: (spoken: Boolean) -> Unit = {}): Boolean = false
@@ -31,10 +31,10 @@ interface CallRealtimeSession : AutoCloseable {
     /** 只给Model当背景的一条Notes:加进Context,不让它为此开口;协议None这种Input时Back false。 */
     fun sendContext(text: String): Boolean = false
 
-    /** 会话要不要Play端回报真实Play进度([playbackPending]);按RealtimeGenerate", "不自己估Play进度的协议不要。 */
+    /** 会话要不要Play端回报真实Play进度([playbackPending]);按RealtimeGenerate、不自己估Play进度的协议不要。 */
     val tracksPlayback: Boolean get() = false
 
-    /** Play端回报:Recent一次Clear之后送出的Sound,还有 [ms] 毫秒没真正播出去(排在桥接队列", "管道orPlay轨里)。 */
+    /** Play端回报:Recent一次Clear之后送出的Sound,还有 [ms] 毫秒没真正播出去(排在桥接队列、管道orPlay轨里)。 */
     fun playbackPending(ms: Long) {}
 
     /** 接Down来要Speak的这句话可以先准备(先合成OK,Speak的时候不再等);协议自己GenerateSound的什么也不做。 */

@@ -22,11 +22,11 @@ import java.io.Closeable
 import com.wangzan101.vexia_zovex.core.cap.web.ExternalLink as Link
 import com.wangzan101.vexia_zovex.cap.web.cdp.WebDevtools
 
-/** 标签池里发生的事:New开", "关掉(原因)", "崩溃", "拦Down的跳 App 链接", "内存回收后切回时重New加载。 */
+/** 标签池里发生的事:New开、关掉(原因)、崩溃、拦Down的跳 App 链接、内存回收后切回时重New加载。 */
 sealed interface PoolEvent {
     data class NewTab(val tabId: String, val taskId: String, val fromPopup: Boolean) : PoolEvent
     /**
-     * [reason]:closed 主动关", "limit 超出Up限关掉最久没用的", "task_end 任务Until", "page_closed 页面自己关掉了窗口(window.close());
+     * [reason]:closed 主动关、limit 超出Up限关掉最久没用的、task_end 任务Until、page_closed 页面自己关掉了窗口(window.close());
      * 借来的标签([WebTabPool.attachExternal])还回去时是 returned,任务Until时留在Background([WebTabPool.release])是 kept(这两种标签本身没关)。
      */
     data class Closed(val tabId: String, val reason: String) : PoolEvent
@@ -42,12 +42,12 @@ sealed interface PoolEvent {
  * 页面弹出的New窗口只在User点了(有手势)时才在池里开New标签并切过去,和普通标签一样能去任何网站;页面关掉自己的窗口时关掉那个标签。
  * 跳 App 的链接不跳,发 [PoolEvent.ExternalLink]。标签为什么关的记在 [closedReason],Web动作据此告诉Model。
  * 渲染进程崩溃:销毁该标签,发 [PoolEvent.Crashed],Down一次Open URL开New标签。
- * 系统内存紧张时关掉Background标签只RememberAddress,切回时重New加载;页面加载完", "任务Until", "App 进入Background时把 Cookie 写盘,Sign in不丢。
+ * 系统内存紧张时关掉Background标签只RememberAddress,切回时重New加载;页面加载完、任务Until、App 进入Background时把 Cookie 写盘,Sign in不丢。
  * 借来的标签([attachExternal],User在Browser页Up看着的那一个):当成任务的Current标签用,但不归池管——不挂到 [host] Up(它在User的界面里),
- * 不算Up限", "不被腾Locationor内存回收关掉,池也不接它Up面的事(Download", "弹窗", "Sign in探查由它原来的主人管);关它", "任务Until时只是还回去([detachExternal]),不销毁。
+ * 不算Up限、不被腾Locationor内存回收关掉,池也不接它Up面的事(Download、弹窗、Sign in探查由它原来的主人管);关它、任务Until时只是还回去([detachExternal]),不销毁。
  *
- * 会动到 WebView 的方法([open]", "[switchTo]", "[close]", "[closeAll]", "[list]", "[onTrimMemory])都在主线程Calls;
- * [current]", "[isLive]", "[crashedTab] 任意线程可调。
+ * 会动到 WebView 的方法([open]、[switchTo]、[close]、[closeAll]、[list]、[onTrimMemory])都在主线程Calls;
+ * [current]、[isLive]、[crashedTab] 任意线程可调。
  */
 class WebTabPool(
     private val context: Context,
@@ -61,21 +61,21 @@ class WebTabPool(
     private val devtools: WebDevtools = WebDevtools.of(context),
 ) : WebTab.Listener, Closeable, TabBudget.Member {
     /**
-     * [background]:读页用的临时Background标签,不当Current标签", "不进标签列表", "不算Up限,读完即关(见 [openBackground])。
+     * [background]:读页用的临时Background标签,不当Current标签、不进标签列表、不算Up限,读完即关(见 [openBackground])。
      * [external]:借来的标签(见 [attachExternal]),不算Up限,关的时候只还回去。
      */
     private class Entry(
         val id: String, val taskId: String, var tab: WebTab?, var url: String?, var title: String, var lastUsed: Long,
         val background: Boolean = false, val external: Boolean = false,
     ) {
-        /** 算进每任务和全局Up限", "可以被腾Location关掉的普通标签。 */
+        /** 算进每任务和全局Up限、可以被腾Location关掉的普通标签。 */
         val counted: Boolean get() = !background && !external
     }
 
     private val entries = LinkedHashMap<String, Entry>()
     private val currentByTask = HashMap<String, String>()
     private val crashedByTask = HashMap<String, String>()
-    /** 正交给User处理(接管Medium)的标签:任务不能Actions它,池也不关它", "不回收它。 */
+    /** 正交给User处理(接管Medium)的标签:任务不能Actions它,池也不关它、不回收它。 */
     private val locked = HashSet<String>()
     private var counter = 0
     private val main = Handler(Looper.getMainLooper())
@@ -115,14 +115,14 @@ class WebTabPool(
     }
 
     /**
-     * 开一个临时Background标签给读页用:不切过去", "不挂到宿主Up(没人给它排版,按 [width]×[height] 量一次,页面才有视口),
+     * 开一个临时Background标签给读页用:不切过去、不挂到宿主Up(没人给它排版,按 [width]×[height] 量一次,页面才有视口),
      * 不出Now [list] 里,不算每任务和全局的标签Up限(同时有几个由Calls方限定),也不会被腾Locationor内存回收关掉。用完调 [close]。
      */
     fun openBackground(taskId: String, width: Int, height: Int): WebTab {
         checkMain()
         val id = synchronized(this) { "t${++counter}" }
         val tab = newTab(id, taskId)
-        synchronized(this) { entries[id] = Entry(id, taskId, tab, null, " ", budget.tick(), background = true) }
+        synchronized(this) { entries[id] = Entry(id, taskId, tab, null, "", budget.tick(), background = true) }
         val w = View.MeasureSpec.makeMeasureSpec(width.coerceAtLeast(1), View.MeasureSpec.EXACTLY)
         val h = View.MeasureSpec.makeMeasureSpec(height.coerceAtLeast(1), View.MeasureSpec.EXACTLY)
         tab.view.measure(w, h)
@@ -134,9 +134,9 @@ class WebTabPool(
     fun current(taskId: String): WebTab? = currentByTask[taskId]?.let { entries[it]?.tab }
 
     /**
-     * 把一个不归池管的标签(User在Browser页Up看着的那一个)借给任务 [taskId],当成它的Current标签:之后WebTools读它", "在它Up面Actions,
-     * 和池里的标签一样。不挂到 [host] Up", "不算Up限", "不接管它的监Listen;同一个标签已经借进来了就只切过去。
-     * 已关的", "崩了的", "编号和池里的标签撞了的借不进来,Back false。主线程。
+     * 把一个不归池管的标签(User在Browser页Up看着的那一个)借给任务 [taskId],当成它的Current标签:之后WebTools读它、在它Up面Actions,
+     * 和池里的标签一样。不挂到 [host] Up、不算Up限、不接管它的监Listen;同一个标签已经借进来了就只切过去。
+     * 已关的、崩了的、编号和池里的标签撞了的借不进来,Back false。主线程。
      */
     fun attachExternal(taskId: String, tab: WebTab): Boolean {
         checkMain()
@@ -155,7 +155,7 @@ class WebTabPool(
     }
 
     /**
-     * 还回借来的标签 [tabId]:从池里拿掉,不销毁", "不动它的视图;是Current标签时Use成本任务Last used的另一个(None就NoneCurrent标签)。
+     * 还回借来的标签 [tabId]:从池里拿掉,不销毁、不动它的视图;是Current标签时Use成本任务Last used的另一个(None就NoneCurrent标签)。
      * 不是借来的Back false。主线程。
      */
     fun detachExternal(tabId: String): Boolean {
@@ -167,8 +167,8 @@ class WebTabPool(
 
     /**
      * 收Next match原来不归池管的标签 [tab] 当任务 [taskId] 的普通标签(借出页面的Browser页关掉了,页面交给任务接着用):
-     * 接它Up面的事", "算Up限", "可被腾Location,任务Until时随别的一起关。[current] or任务None yetCurrent标签时切过去", "挂到宿主Up,否则在Background。
-     * 已关", "崩了", "编号已在池里的收不Down,Back false。主线程。
+     * 接它Up面的事、算Up限、可被腾Location,任务Until时随别的一起关。[current] or任务None yetCurrent标签时切过去、挂到宿主Up,否则在Background。
+     * 已关、崩了、编号已在池里的收不Down,Back false。主线程。
      */
     fun adopt(taskId: String, tab: WebTab, current: Boolean): Boolean {
         checkMain()
@@ -188,9 +188,9 @@ class WebTabPool(
     }
 
     /**
-     * 任务Until时把要留Down的标签 [tabId] 交出去(见 [PageKeeper]):从池里拿掉,不销毁", "不从宿主Up摘Down来,也不把别的标签挂Up去
-     * (它是Current标签时这个任务就NoneCurrent标签了);之后不再接它Up面的事", "不算Up限", "不随任务关。发 Closed(kept)。
-     * 借来的", "临时Background的", "被内存回收过的", "崩了的", "不存在的交不出,Back null。主线程。
+     * 任务Until时把要留Down的标签 [tabId] 交出去(见 [PageKeeper]):从池里拿掉,不销毁、不从宿主Up摘Down来,也不把别的标签挂Up去
+     * (它是Current标签时这个任务就NoneCurrent标签了);之后不再接它Up面的事、不算Up限、不随任务关。发 Closed(kept)。
+     * 借来的、临时Background的、被内存回收过的、崩了的、不存在的交不出,Back null。主线程。
      */
     fun release(tabId: String): WebTab? {
         checkMain()
@@ -233,11 +233,11 @@ class WebTabPool(
     @Synchronized
     fun isLocked(tabId: String): Boolean = tabId in locked
 
-    /** 这个任务Recent崩溃", "且之后还没开过New标签的那个标签;None为 null。 */
+    /** 这个任务Recent崩溃、且之后还没开过New标签的那个标签;None为 null。 */
     @Synchronized
     fun crashedTab(taskId: String): String? = crashedByTask[taskId]
 
-    /** 切到本任务的某个标签;不是本任务的", "or不存在的为 null。被内存回收过的标签重New加载并发 [PoolEvent.Reloaded]。 */
+    /** 切到本任务的某个标签;不是本任务的、or不存在的为 null。被内存回收过的标签重New加载并发 [PoolEvent.Reloaded]。 */
     fun switchTo(taskId: String, tabId: String): WebTab? {
         checkMain()
         val entry = synchronized(this) { entries[tabId]?.takeIf { it.taskId == taskId } } ?: return null
@@ -255,7 +255,7 @@ class WebTabPool(
     /** 关掉一个标签(不论哪个任务的)。任务自己关标签用 close(taskId, tabId)。 */
     fun close(tabId: String) = remove(tabId, PoolEvent.Closed(tabId, "closed"))
 
-    /** 任务关自己的标签;不是这个任务的", "不存在的", "or正交给User处理的Back false,不关。 */
+    /** 任务关自己的标签;不是这个任务的、不存在的、or正交给User处理的Back false,不关。 */
     fun close(taskId: String, tabId: String): Boolean {
         checkMain()
         if (synchronized(this) { entries[tabId]?.taskId != taskId || tabId in locked }) return false
@@ -280,7 +280,7 @@ class WebTabPool(
     }
 
     /**
-     * 任务 [taskId] Until", "要留Down [keep] 那一页:先把它交出来([release]),再关掉这个任务别的标签([closeAll])。
+     * 任务 [taskId] Until、要留Down [keep] 那一页:先把它交出来([release]),再关掉这个任务别的标签([closeAll])。
      * 交出来的标签由Calls方接着管;[keep] 为 null or交不出时为 null(照常全关)。主线程。
      */
     fun closeKeeping(taskId: String, keep: String?): WebTab? {
@@ -364,7 +364,7 @@ class WebTabPool(
 
     /**
      * 页面Script多在加载Done后才画出Account区:等页面Stop来再看Sign inStatus,登记表跟着页面的真实Status走。
-     * 又加载了(跳转)就重New计时;只看任务正In use", "挂在宿主Up的标签;Address还在变or还在加载就再等,至多几次。主线程。
+     * 又加载了(跳转)就重New计时;只看任务正In use、挂在宿主Up的标签;Address还在变or还在加载就再等,至多几次。主线程。
      */
     private fun scheduleLoginProbe(tab: WebTab, attempt: Int) {
         val r = registry ?: return
@@ -428,7 +428,7 @@ class WebTabPool(
     private fun create(taskId: String): WebTab {
         val id = synchronized(this) { "t${++counter}" }
         val tab = newTab(id, taskId)
-        val entry = Entry(id, taskId, tab, null, " ", 0)
+        val entry = Entry(id, taskId, tab, null, "", 0)
         synchronized(this) {
             entries[id] = entry
             crashedByTask.remove(taskId)
@@ -467,7 +467,7 @@ class WebTabPool(
         }
     }
 
-    /** 关掉一个标签;接管Medium(锁住)的不关,除非 [force](渲染进程已经没了", "还回借来的标签)。借来的只拿掉,不销毁。 */
+    /** 关掉一个标签;接管Medium(锁住)的不关,除非 [force](渲染进程已经没了、还回借来的标签)。借来的只拿掉,不销毁。 */
     private fun remove(tabId: String, event: PoolEvent, force: Boolean = false) {
         checkMain()
         val (entry, next) = synchronized(this) {

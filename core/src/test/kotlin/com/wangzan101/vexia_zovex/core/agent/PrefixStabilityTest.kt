@@ -37,8 +37,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 
 /**
- * 30 步的假任务(Reading the screen", "点", "跑命令轮流),经真的 OpenAI-compatible适配器发到假Server端,按线Up字节比对相邻两次请求:
- * 系统Notes词与Tools只在Expand一组之后的那次请求变(第 1 步Reading the screenExpandPhone", "第 3 步跑命令ExpandSandbox,每组一次),
+ * 30 步的假任务(Reading the screen、点、跑命令轮流),经真的 OpenAI-compatible适配器发到假Server端,按线Up字节比对相邻两次请求:
+ * 系统Notes词与Tools只在Expand一组之后的那次请求变(第 1 步Reading the screenExpandPhone、第 3 步跑命令ExpandSandbox,每组一次),
  * 变的时候Tools列表里排在那一组前面的部分逐字不变,其余请求逐字相同;
  * 历史只追加:估算没越过压缩触发点时一次也不Change写,只有压缩的那一次请求Change写,
  * 且第一条Change写的Messages就是被缩短(or折进摘要)的那条。
@@ -110,7 +110,7 @@ class PrefixStabilityTest {
     /** Recent一次Reading the screen里第一个元素的编号与Reading the screen编号(带差异屏幕时编号会重排,不能写死)。 */
     private fun lastRead(msgs: List<JsonObject>): Pair<String, String> {
         val c = msgs.filter { it.str("role") == "tool" }.map { it.str("content").orEmpty() }.last { "\"elements\":[{" in it }
-        return c.substringAfter("\"ref\":\" ").substringBefore('"') to c.substringAfter("\"snapshotId\":\" ").substringBefore('"')
+        return c.substringAfter("\"ref\":\"").substringBefore('"') to c.substringAfter("\"snapshotId\":\"").substringBefore('"')
     }
 
     private fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull
@@ -139,7 +139,7 @@ class PrefixStabilityTest {
         return listOfNotNull(main, light).map { it.bodies.toList() }
     }
 
-    /** 线Up一次请求:区 0(系统Notes词", "Tools)与逐条Messages,各自是Send的原样字节;[tools] 是逐个Tools的原样字节。 */
+    /** 线Up一次请求:区 0(系统Notes词、Tools)与逐条Messages,各自是Send的原样字节;[tools] 是逐个Tools的原样字节。 */
     private class Req(val zone0: String, val msgs: List<String>, val raw: List<JsonObject>, val tools: List<String>)
 
     private fun wire(body: JsonObject): Req {
@@ -161,7 +161,7 @@ class PrefixStabilityTest {
      * 另由 [check] 查它们只Change了那一组起的部分。
      */
     private fun prefixShare(reqs: List<Req>, skip: List<Int> = emptyList()): Double {
-        val full = reqs.map { it.zone0 + it.msgs.joinToString(" ") }
+        val full = reqs.map { it.zone0 + it.msgs.joinToString("") }
         val pairs = full.zipWithNext().withIndex().filter { (i, _) -> i + 1 !in skip }.map { it.value }
         val common = pairs.sumOf { (a, b) -> a.commonPrefixWith(b).length.toLong() }
         return common.toDouble() / pairs.sumOf { (_, b) -> b.length.toLong() }
@@ -172,7 +172,7 @@ class PrefixStabilityTest {
     /** [appendOnly]:没越过触发点,一次也不该Change写;压缩时由Calls方给出确切的期望。 */
     private fun check(bodies: List<JsonObject>, label: String, appendOnly: Boolean = true): Result {
         val reqs = bodies.map(::wire)
-        // 区 0 只在Expand一组时变,至多两次(Phone", "Sandbox);变的时候前面的Tools逐字不变,第一个变的是那一组的入口
+        // 区 0 只在Expand一组时变,至多两次(Phone、Sandbox);变的时候前面的Tools逐字不变,第一个变的是那一组的入口
         val opened = (1 until reqs.size).filter { reqs[it].zone0 != reqs[it - 1].zone0 }
         assertTrue("$label:区 0 变了 $opened 次", opened.size <= 2)
         for (i in opened) {
@@ -195,7 +195,7 @@ class PrefixStabilityTest {
         return Result(reqs.size - 1, changed, prefixShare(reqs, opened), opened)
     }
 
-    // Reading the screen", "Large结果", "画面都只追加:30 步里一次也不Change写
+    // Reading the screen、Large结果、画面都只追加:30 步里一次也不Change写
     @Test fun textOnly() {
         val r = check(run(Setup()).single(), "text")
         // 第 1 步Reading the screen之后的那次请求ExpandPhone,第 3 步跑命令之后的ExpandSandbox
@@ -239,7 +239,7 @@ class PrefixStabilityTest {
         val r = check(bodies, "compaction", appendOnly = false)
         assertTrue(bodies.any { ContextCompressor.HEADER in it.toString() })
         // 越过触发点的那一次压缩一次(Change写一次),之后只追加,再长一个余量越过时才再压:30 步里Change写两次
-        // (80K 窗口:Notes词和Expand的Tools约 20K,触发点 47K,压到 30K 以Down;New增ToolsSpeak明", "折叠摘要里留的每步要点都会让Later越过触发点提前)
+        // (80K 窗口:Notes词和Expand的Tools约 20K,触发点 47K,压到 30K 以Down;New增ToolsSpeak明、折叠摘要里留的每步要点都会让Later越过触发点提前)
         assertEquals(listOf(10, 18, 27), r.changed)
         assertTrue("${r.share}", r.share > 0.85)
     }

@@ -10,13 +10,13 @@ enum class ScreenState(val wire: String) {
     PROTECTED("protected"),
     /** 画面持续Unavailable;黑像素本身不能证明是防截屏还是Virtual displayNone合成出Content。 */
     CAPTURE_UNAVAILABLE("capture_unavailable"),
-    /** Sign in", "CAPTCHA", "支付等需要User亲自处理的页面。 */
+    /** Sign in、CAPTCHA、支付等需要User亲自处理的页面。 */
     NEEDS_HUMAN("needs_human"),
 }
 
 /**
  * [takeoverReason] 是建议 hand_to_user Use的 reason;[cause] 是判定依据的BriefSpeak明。
- * 例外:[ScreenDiagnosis.UNSUPPORTED_BROWSER](网站RefuseBuilt-in browser)不需要人,state 为 NORMAL", "needsHuman 为 false,该Use路线。
+ * 例外:[ScreenDiagnosis.UNSUPPORTED_BROWSER](网站RefuseBuilt-in browser)不需要人,state 为 NORMAL、needsHuman 为 false,该Use路线。
  */
 data class ScreenCheck(
     val state: ScreenState,
@@ -62,7 +62,7 @@ object ScreenDiagnosis {
         "GetCAPTCHA", "SendCAPTCHA", "短信CAPTCHA", "get code", "send code", "verification code",
     )
 
-    /** 屏UpText里第一个Pay字样(确认支付", "支付Password一类);None为 null。 */
+    /** 屏UpText里第一个Pay字样(确认支付、支付Password一类);None为 null。 */
     fun paymentText(texts: List<String>): String? {
         val text = Hant.fold(texts.joinToString("\n")).lowercase()
         return PAYMENT.firstOrNull { it in text }

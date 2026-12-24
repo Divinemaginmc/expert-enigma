@@ -90,7 +90,7 @@ class AndroidImagePort(
         }
     }
 
-    /** `/workspace/...` → Workspace里的相对路径;越界", "空段", "`.`", "`..` 都不收。 */
+    /** `/workspace/...` → Workspace里的相对路径;越界、空段、`.`、`..` 都不收。 */
     private fun relative(path: String): String? {
         val prefix = SandboxPaths.WORKSPACE + "/"
         val p = path.trim()
@@ -105,7 +105,7 @@ class AndroidImagePort(
     private fun baseName(hint: String?, prompt: String, mime: String): String {
         val raw = hint?.takeIf { it.isNotBlank() } ?: prompt.lineSequence().firstOrNull().orEmpty().take(24)
         val safe = Attachments.safeName(raw).ifBlank { "image" }
-        return if (safe.substringAfterLast('.', " ").isEmpty()) "$safe.${extensionOf(mime)}" else safe
+        return if (safe.substringAfterLast('.', "").isEmpty()) "$safe.${extensionOf(mime)}" else safe
     }
 
     private fun imageMime(bytes: ByteArray): String? {
@@ -114,7 +114,7 @@ class AndroidImagePort(
         return opts.outMimeType?.takeIf { it.startsWith("image/") && (opts.outWidth > 0 || opts.outHeight > 0) }
     }
 
-    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', " ").lowercase()) {
+    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', "").lowercase()) {
         "jpeg", "jpg" -> "jpg"
         "webp" -> "webp"
         "gif" -> "gif"

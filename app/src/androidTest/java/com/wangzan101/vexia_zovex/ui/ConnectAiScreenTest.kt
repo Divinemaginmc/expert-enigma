@@ -35,7 +35,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 「让 AI 用 Vexia Zovex」各页:一层一页,主页顶UpRemote connection一行,Down面接New的", "Conversations", "Connected AIs;按钮只回调,不碰真的连法。 */
+/** 「让 AI 用 Vexia Zovex」各页:一层一页,主页顶UpRemote connection一行,Down面接New的、Conversations、Connected AIs;按钮只回调,不碰真的连法。 */
 @RunWith(AndroidJUnit4::class)
 class ConnectAiScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -86,7 +86,7 @@ class ConnectAiScreenTest {
         compose.onNodeWithText("Connect the AI you already use").assertIsDisplayed()
         tag("ts-start").performClick()
         assertEquals(1, started)
-        // 别的路", "令牌", "开关都不在主页
+        // 别的路、令牌、开关都不在主页
         compose.onNodeWithTag("mcp-usb").assertDoesNotExist()
         compose.onNodeWithText("Access token").assertDoesNotExist()
         // 还没开OK又None AI:只有Steer卡和Other ways to connect
@@ -172,7 +172,7 @@ class ConnectAiScreenTest {
         assertEquals(listOf(ConnectPage.Gateway, ConnectPage.Gateway), went)
     }
 
-    /** 一段话列出能接的 AI,Down面三种接法三选一:Enter the address and token", "只填URL加Code", "发一段话,Medium间写「or」。 */
+    /** 一段话列出能接的 AI,Down面三种接法三选一:Enter the address and token、只填URL加Code、发一段话,Medium间写「or」。 */
     @Test fun addShowsAllThreeWaysOnOnePage() {
         show(ready, ConnectPage.Add)
         compose.onNodeWithText("豆Package工作", substring = true).assertIsDisplayed()

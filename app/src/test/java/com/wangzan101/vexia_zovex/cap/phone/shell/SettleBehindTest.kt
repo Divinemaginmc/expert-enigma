@@ -45,15 +45,15 @@ class SettleBehindTest {
         // 超时那个这会儿落定了:留Down
         assertEquals(Plan.Done(setOf(1, 2), emptySet(), emptySet()),
             SettleBehind.closeOut(setOf(1, 2), setOf(1), listOf(behind(1), behind(2))))
-        // 已落定", "此刻又看得见的是User点开的:照留,不拿走
+        // 已落定、此刻又看得见的是User点开的:照留,不拿走
         assertEquals(Plan.Done(setOf(2), emptySet(), emptySet()), SettleBehind.closeOut(setOf(2), emptySet(), listOf(front(2))))
-        // 等的时候被别的任务拿到它屏Up", "or关了:不算留Down,也不走退路
+        // 等的时候被别的任务拿到它屏Up、or关了:不算留Down,也不走退路
         assertEquals(Plan.Done(emptySet(), emptySet(), setOf(1, 2)),
             SettleBehind.closeOut(setOf(1, 2), setOf(1), listOf(Seen(1, onMain = false, visible = true))))
     }
 
     @Test fun tasksNoLongerOnMainAreDroppedNotKept() {
-        // 被别的任务拿到另一块屏Up", "or已经关了(没列出)
+        // 被别的任务拿到另一块屏Up、or已经关了(没列出)
         val elsewhere = Seen(3, onMain = false, visible = true)
         assertEquals(Plan.Wait(setOf(1), setOf(3, 4)), SettleBehind.plan(setOf(1, 3, 4), listOf(front(1), elsewhere), 0, null))
         assertEquals(Plan.Done(setOf(1), emptySet(), setOf(3, 4)), SettleBehind.plan(setOf(1, 3, 4), listOf(behind(1), elsewhere), 0, null))

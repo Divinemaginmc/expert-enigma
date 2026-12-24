@@ -78,7 +78,7 @@ class OpenRouterAuthTest {
     @Test fun exchangePostsCodeAndVerifierAndReturnsTheKey() = runBlocking {
         val a = auth()
         val attempt = a.newAttempt("http://localhost:1/auth/callback")
-        server.enqueue(json(body = " ""{"key":"sk-or-v1-SECRET","user_id":"u1"}" ""))
+        server.enqueue(json(body = """{"key":"sk-or-v1-SECRET","user_id":"u1"}"""))
         assertEquals("sk-or-v1-SECRET", a.exchange("the-code", attempt))
         val req = server.takeRequest()
         assertEquals("POST", req.method)
@@ -93,13 +93,13 @@ class OpenRouterAuthTest {
     @Test fun exchangeErrorsKeepOnlyTheStatus() = runBlocking {
         val a = auth()
         val attempt = a.newAttempt("http://localhost:1/auth/callback")
-        server.enqueue(json(403, " ""{"error":{"message":"Invalid code SHOULD-NOT-LEAK"}}" ""))
+        server.enqueue(json(403, """{"error":{"message":"Invalid code SHOULD-NOT-LEAK"}}"""))
         val expired = runCatching { a.exchange("c", attempt) }.exceptionOrNull() as AccountSignInException
         assertEquals(AccountSignInFailure.Expired, expired.reason)
         assertFalse(expired.message.orEmpty().contains("SHOULD-NOT-LEAK"))
-        server.enqueue(json(400, " ""{"error":{"message":"bad method"}}" ""))
+        server.enqueue(json(400, """{"error":{"message":"bad method"}}"""))
         assertEquals(AccountSignInFailure.Rejected, (runCatching { a.exchange("c", attempt) }.exceptionOrNull() as AccountSignInException).reason)
-        server.enqueue(json(200, " ""{"nokey":true}" ""))
+        server.enqueue(json(200, """{"nokey":true}"""))
         assertEquals("no_key", (runCatching { a.exchange("c", attempt) }.exceptionOrNull() as AccountSignInException).code)
         server.enqueue(json(502, "{}"))
         assertEquals(AccountSignInFailure.Network, (runCatching { a.exchange("c", attempt) }.exceptionOrNull() as AccountSignInException).reason)
@@ -107,7 +107,7 @@ class OpenRouterAuthTest {
 
     /** 整个流程:Grant页Address里的回调Address是本机 localhost,Browser带着 code 和 state 回来,Use到 Key,Browser收到结果页。 */
     @Test fun signInRunsThroughTheLoopbackCallback() = runBlocking {
-        server.enqueue(json(body = " ""{"key":"sk-or-v1-abc"}" ""))
+        server.enqueue(json(body = """{"key":"sk-or-v1-abc"}"""))
         val opened = CompletableFuture<String>()
         val pages = mutableListOf<AccountSignInException?>()
         val job = async(Dispatchers.IO) {

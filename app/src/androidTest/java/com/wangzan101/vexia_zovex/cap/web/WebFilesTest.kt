@@ -25,7 +25,7 @@ import com.wangzan101.vexia_zovex.core.workspace.SandboxTree
 
 /**
  * 真机Test:WebDownload落到Workspace的 downloads/,Up传只交WorkspaceFiles。用本地夹具里的 blob: Download(不依赖外网);
- * http(s) Download的 Cookie", "Up限", "Status由 JVM 的 WebDownloadsTest 用 MockWebServer 覆盖(真机Up明文本地Server被系统挡住)。
+ * http(s) Download的 Cookie、Up限、Status由 JVM 的 WebDownloadsTest 用 MockWebServer 覆盖(真机Up明文本地Server被系统挡住)。
  */
 @RunWith(AndroidJUnit4::class)
 class WebFilesTest {
@@ -76,7 +76,7 @@ class WebFilesTest {
     @Test
     fun blobDownloadWorks() = runBlocking<Unit> {
         val r = tap("blobcsv") as ActionResult.Ok
-        assertTrue("${r.hint}", r.hint!!.contains("A download started: \"/workspace/downloads/report.csv\" "))
+        assertTrue("${r.hint}", r.hint!!.contains("A download started: \"/workspace/downloads/report.csv\""))
         assertEquals("done", awaitDone("/workspace/downloads/report.csv")!!.status)
         assertEquals("a,b\n1,2\n", File(ws, "downloads/report.csv").readText())
     }
@@ -113,7 +113,7 @@ class WebFilesTest {
         val r = stack.screen.upload(picker.ref, s.snapshotId, listOf("/workspace/inbox/photo.txt"))
         assertTrue("$r", r is ActionResult.Ok)
         assertTrue((r as ActionResult.Ok).hint!!.contains("photo.txt"))
-        assertNotNull(DeviceSupport.pollUntil(5_000) { runBlocking { js("window.picked") }.takeIf { it == "\"photo.txt:5\" " } })
+        assertNotNull(DeviceSupport.pollUntil(5_000) { runBlocking { js("window.picked") }.takeIf { it == "\"photo.txt:5\"" } })
         // 页面拿到的是Medium转区的副本;任务Until时删掉
         val staging = File(ctx.cacheDir, UploadStaging.DIR)
         assertEquals(1, staging.list().orEmpty().size)

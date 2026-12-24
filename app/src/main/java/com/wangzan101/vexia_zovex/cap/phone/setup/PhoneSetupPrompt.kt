@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * 任务要用Phone", "Built-in helper却没在运行时举一Down手:Conversations页在那轮问答Down面放一行「Set up」。
- * Web", "Files类任务不会碰到这里。由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份,任务与Conversations页共用。
+ * 任务要用Phone、Built-in helper却没在运行时举一Down手:Conversations页在那轮问答Down面放一行「Set up」。
+ * Web、Files类任务不会碰到这里。由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份,任务与Conversations页共用。
  */
 class PhoneSetupPrompt(context: Context) {
     /** 发现Phone没就绪的那次运行:它所在的Conversations,和(Run records开得出来时)它的编号;Conversations页据此把Notes挂在那轮Down面。 */

@@ -183,7 +183,7 @@ class PersonalSkillFilesTest {
     @Test fun missingSkillFileStillListed() {
         files().put(skill("lao-ma-msg"))
         File(tmp.root, "skills/personal/lao-ma-msg/SKILL.md").delete()
-        assertEquals(" ", files().get("lao-ma-msg")!!.markdown) // SkillsDirectory据此报「坏了」
+        assertEquals("", files().get("lao-ma-msg")!!.markdown) // SkillsDirectory据此报「坏了」
     }
 
     @Test fun recordingOutcomesDoesNotArchiveOrJournal() {
@@ -193,7 +193,7 @@ class PersonalSkillFilesTest {
         val journal = File(tmp.root, "skills/changes.jsonl")
         val archiveCount = archives.listFiles().orEmpty().size
         val journalLines = journal.readLines().size
-        // 跑完任务记结果:只Change outcomes/status,不Copy整份SkillsDirectory", "不写Change动日志
+        // 跑完任务记结果:只Change outcomes/status,不Copy整份SkillsDirectory、不写Change动日志
         val got = f.update("my-trip") { SkillOutcomes.record(it, SkillResult.verified, followed = true) }!!
         assertEquals(SkillStatus.active, got.status)
         assertEquals(archiveCount, archives.listFiles().orEmpty().size)
@@ -212,7 +212,7 @@ class PersonalSkillFilesTest {
         val journal = File(tmp.root, "skills/changes.jsonl")
         val archiveCount = archives.listFiles().orEmpty().size
         val journalLines = journal.readLines().size
-        // Change了SkillsContent:照旧Archive旧版", "写一行Change动日志
+        // Change了SkillsContent:照旧Archive旧版、写一行Change动日志
         f.update("my-trip") { it.copy(markdown = it.markdown + "\n补充") }
         assertEquals(archiveCount + 1, archives.listFiles().orEmpty().size)
         assertEquals(journalLines + 1, journal.readLines().size)

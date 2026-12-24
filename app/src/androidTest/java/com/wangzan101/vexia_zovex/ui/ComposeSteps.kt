@@ -16,8 +16,8 @@ import com.wangzan101.vexia_zovex.R
 import com.wangzan101.vexia_zovex.i18n.AppLanguage
 
 /**
- * 界面Test的几个步骤,不依赖前一个Test留Down的Status:每个Test的活动是New开的,但Previous matchTest的窗口(活动", "弹窗)
- * 退场需要Time。点之前先等这一个Test要点的东西真的出Now屏Up", "只有一个,点的就不会是旧窗口里的or还没摆OK。
+ * 界面Test的几个步骤,不依赖前一个Test留Down的Status:每个Test的活动是New开的,但Previous matchTest的窗口(活动、弹窗)
+ * 退场需要Time。点之前先等这一个Test要点的东西真的出Now屏Up、只有一个,点的就不会是旧窗口里的or还没摆OK。
  */
 internal fun ComposeContentTestRule.awaitOne(text: String, inDialog: Boolean = false, timeoutMs: Long = 5_000): SemanticsNodeInteraction {
     val matcher = if (inDialog) hasText(text) and hasAnyAncestor(isDialog()) else hasText(text)
@@ -32,7 +32,7 @@ internal fun ComposeContentTestRule.clickInDialog(text: String) {
 }
 
 /**
- * 在Conversations页Input框里写Down [text] 再点Send。Send走按钮自己的Tap动作,不按屏幕坐标点:写字时Input框拿到焦点", "Input法From弹起,
+ * 在Conversations页Input框里写Down [text] 再点Send。Send走按钮自己的Tap动作,不按屏幕坐标点:写字时Input框拿到焦点、Input法From弹起,
  * Input栏跟着键盘往Up走;按坐标点的那一Down取的是动画途Medium的Location,常落在Input栏外面——没点到Send,
  * 还被当成「在Input区外点了一Down」Collapse了键盘,字留在框里,任务没From。按钮名按 App Current的界面Language取。
  */

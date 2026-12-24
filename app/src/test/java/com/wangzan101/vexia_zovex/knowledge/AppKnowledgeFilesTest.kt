@@ -83,7 +83,7 @@ class AppKnowledgeFilesTest {
         val files = verifiedD1()
         files.putPending(draft("r1", "- 一。", revises = "d1")); files.approve("r1")
         assertTrue(files.putPending(draft("r2", "- 二。", revises = "r1")))
-        // 试用不灵,r1 Archive", "Use回 d1:对着 r1 起草的 r2 过时了
+        // 试用不灵,r1 Archive、Use回 d1:对着 r1 起草的 r2 过时了
         assertEquals(AppKnowledgeStage.Archived, files.recordTrial("qq", false)?.stage)
         assertEquals(AppKnowledgeStage.Archived, files.all().single { it.id == "r2" }.stage)
         assertFalse(files.approve("r2"))
@@ -96,7 +96,7 @@ class AppKnowledgeFilesTest {
         val files = AppKnowledgeFiles(tmp.root)
         files.putPending(draft("a1")); files.approve("a1")
         assertTrue(files.putPending(draft("a2", revises = "a1")))
-        // 转正式不UseIn use的那份:a2 照旧Unknown", "收得Down
+        // 转正式不UseIn use的那份:a2 照旧Unknown、收得Down
         assertEquals(AppKnowledgeStage.Verified, files.recordTrial("qq", true)?.stage)
         assertEquals(AppKnowledgeStage.Draft, files.all().single { it.id == "a2" }.stage)
         assertTrue(files.approve("a2"))

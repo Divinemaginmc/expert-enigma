@@ -25,7 +25,7 @@ data class DeskStep(val text: String, val atMs: Long, val failed: Boolean = fals
 
 /**
  * 一件任务此刻在等User做的事:[action] 为 null 时是在问一个问题([prompt],[options] 非空时是可选的几项);
- * 否则是要User动手(确认", "接管", "让前置条件满足),[prompt] 是任务给的Speak明(可能None)。[prompt] 是原文,不剥不截。
+ * 否则是要User动手(确认、接管、让前置条件满足),[prompt] 是任务给的Speak明(可能None)。[prompt] 是原文,不剥不截。
  */
 data class DeskNeed(val prompt: String?, val options: List<String>? = null, val action: ActionKind? = null)
 
@@ -52,9 +52,9 @@ data class DeskTaskView(
 )
 
 /**
- * 一条会话常驻的前台:按任务编号订阅它派出的各件任务,把Value得Speak的变化(见 [DeskEvents]", "[ReportPolicy])
+ * 一条会话常驻的前台:按任务编号订阅它派出的各件任务,把Value得Speak的变化(见 [DeskEvents]、[ReportPolicy])
  * 按发生先后排成一队,一条一条交给此刻接着的入口 [DeskSurface];None入口在线时交给 [DeskSink]。
- * 前台自己不Talk", "不持有Model:怎么Speak由各入口自己定。
+ * 前台自己不Talk、不持有Model:怎么Speak由各入口自己定。
  *
  * 投递规则:同一时刻只送一条,Up一条送完(入口Speak完)才送Down一条;入口Speak到一半被打断时,这条Change交给之后UseUp来的入口,
  * NoneNew入口就交给 sink,每条只送达一次。
@@ -110,7 +110,7 @@ class FrontDesk(
     fun cancel(taskId: String): Boolean = tracks(taskId) && tasks.cancel(taskId)
 
     /**
-     * 会话Open again时接回之前派过的任务:补回账本,还在跑的重New订阅", "只汇报之后的变化;
+     * 会话Open again时接回之前派过的任务:补回账本,还在跑的重New订阅、只汇报之后的变化;
      * 已经收尾的只标出终态,不再汇报。
      */
     fun restore(entries: List<DeskTaskEntry>) {
@@ -132,14 +132,14 @@ class FrontDesk(
             var previous: TaskState? = if (report) null else current
             // 排过队才Speak「From了」:派单当场就From的,派单结果里已经告诉UserOn it了,再Speak一遍是重复。
             var queued = phaseOf(taskId, current) == DeskTaskPhase.Queued
-            // 等登记", "还没做过事时也照常收Status。收到终态就Stop跟这次运行的两个流。
+            // 等登记、还没做过事时也照常收Status。收到终态就Stop跟这次运行的两个流。
             val activity = tasks.actions(taskId).onStart { emit(emptyList()) }.distinctUntilChanged()
             val updates = states.combine(activity) { state, steps -> state to steps }
             updates.transformWhile { emit(it); it.first !is TaskState.Terminal }.collect { (next, actions) ->
                 val classified = DeskEvents.classify(taskId, previous, next)
                 updateView(taskId, title, next, previous, actions)
                 previous = next
-                // Stop", "Could not finish it:等任务把交代写OK,一起带回这条Chat(卡片Up的终态已经先标出来了)
+                // Stop、Could not finish it:等任务把交代写OK,一起带回这条Chat(卡片Up的终态已经先标出来了)
                 val event = when (classified) {
                     is DeskEvent.Cancelled -> classified.copy(note = tasks.closingNote(taskId, TaskState.Cancelled)?.trim()?.ifBlank { null })
                     is DeskEvent.Failed -> classified.copy(progress = (next as? TaskState.Terminal)?.let { tasks.closingNote(taskId, it) }?.trim()?.ifBlank { null })
@@ -154,7 +154,7 @@ class FrontDesk(
         }
     }
 
-    /** 刚派出", "任务Server还没接手的(Idle):不在From队列里就是正在From,不当成Queue(否则卡片先闪「Queued」,前台也照着Speak还在Queue)。 */
+    /** 刚派出、任务Server还没接手的(Idle):不在From队列里就是正在From,不当成Queue(否则卡片先闪「Queued」,前台也照着Speak还在Queue)。 */
     private fun phaseOf(taskId: String, state: TaskState): DeskTaskPhase =
         if (state == TaskState.Idle && tasks.queuePosition(taskId) == null) DeskTaskPhase.Running else deskPhaseOf(state)
 
@@ -207,7 +207,7 @@ class FrontDesk(
         }
     }
 
-    /** Needs you时在等You做的事;不在等You时为 null。Speak明是原文(问题卡Up要看全,引号里的选项", "Name都留着)。 */
+    /** Needs you时在等You做的事;不在等You时为 null。Speak明是原文(问题卡Up要看全,引号里的选项、Name都留着)。 */
     private fun needOf(state: TaskState): DeskNeed? = when (state) {
         is TaskState.WaitingInput -> DeskNeed(state.prompt.trim().ifBlank { null }, state.options?.takeIf { it.isNotEmpty() })
         is TaskState.WaitingConfirmation -> DeskNeed(deskLine(tasks.confirmationPrompt(state.request)), action = ActionKind.Confirm)
@@ -244,7 +244,7 @@ class FrontDesk(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // 兜底写Error只丢这一条,不能让投递协程Stop", "后面的汇报全丢。
+            // 兜底写Error只丢这一条,不能让投递协程Stop、后面的汇报全丢。
         }
     }
 
@@ -259,7 +259,7 @@ class FrontDesk(
     }
 }
 
-/** 任务此刻在前台眼里是哪一种(在做", "Queue", "Needs you", "做完", "没做成", "Cancel);任务板和Phone前台共用这一套。 */
+/** 任务此刻在前台眼里是哪一种(在做、Queue、Needs you、做完、没做成、Cancel);任务板和Phone前台共用这一套。 */
 fun deskPhaseOf(state: TaskState): DeskTaskPhase = when (state) {
     TaskState.Idle -> DeskTaskPhase.Queued
     is TaskState.Running -> DeskTaskPhase.Running

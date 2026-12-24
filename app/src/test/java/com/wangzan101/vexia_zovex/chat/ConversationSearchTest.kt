@@ -54,7 +54,7 @@ class ConversationSearchTest {
         assertEquals(listOf("a"), ids(store, "杭州\u00A0西湖"))
     }
 
-    /** User的话只搜气泡UpShow的部分,和SidebarTitle一样:Attachments行", "WebSpeak明", "Quoted的头", "屏幕那一行不Show;判出的结局代码也不搜。 */
+    /** User的话只搜气泡UpShow的部分,和SidebarTitle一样:Attachments行、WebSpeak明、Quoted的头、屏幕那一行不Show;判出的结局代码也不搜。 */
     @Test fun searchesOnlyWhatTheChatPageShows() {
         val store = ConversationStore(tmp.newFolder())
         val withFile = AttachmentLines.compose("Take a look这份合同", listOf("/workspace/inbox/合同.pdf" to "2 KB"))
@@ -64,15 +64,15 @@ class ConversationSearchTest {
         store.append("b", Turn(onPage, "讲的是天气", "succeeded"))
         store.append("c", Turn("查天气", "晴", "succeeded", steers = listOf(quoting)))
         store.append("d", Turn(UserScreenMessage.compose("s1", "屏幕Up这个按钮是干嘛的"), "是Settings", "succeeded"))
-        store.append("e", Turn(AttachmentLines.compose(" ", listOf("/workspace/inbox/IMG_0001.jpg" to "2 MB")), "收到", "succeeded"))
+        store.append("e", Turn(AttachmentLines.compose("", listOf("/workspace/inbox/IMG_0001.jpg" to "2 MB")), "收到", "succeeded"))
         store.setTitle("e", "Photo")
-        // 候选的Title和Sidebar一样先去掉Attachments行", "WebSpeak明(ChatDrawer)
+        // 候选的Title和Sidebar一样先去掉Attachments行、WebSpeak明(ChatDrawer)
         val shown = store.list().map { it.copy(title = ChatCopy.plainTitle(it.title)) }
         fun found(q: String) = hits(store, q, shown).hits.map { it.id }
         for (q in listOf("workspace", "inbox", "KB", "Attachments", "done", "browser", "Title", "End of page", "Quoting", "https", "screen", "IMG", "jpg")) {
             assertEquals(q, emptyList<String>(), found(q))
         }
-        // Show出来的照样搜得到:话", "Files名", "网站", "选Medium的字", "引的那段
+        // Show出来的照样搜得到:话、Files名、网站、选Medium的字、引的那段
         assertEquals(listOf("a"), found("合同.pdf"))
         assertEquals(listOf("b"), found("example.com"))
         assertEquals(listOf("b"), found("选Medium的那段"))
@@ -83,15 +83,15 @@ class ConversationSearchTest {
     /** 第一句只发了Attachments时,Title是起的orAttachments的Nickname,后面一轮的话命Medium时照样给片段。 */
     @Test fun aFirstMessageWithoutWordsDoesNotHideLaterSnippets() {
         val store = ConversationStore(tmp.newFolder())
-        store.append("a", Turn(AttachmentLines.compose(" ", listOf("/workspace/inbox/a.jpg" to "2 MB")), "收到", "succeeded"))
+        store.append("a", Turn(AttachmentLines.compose("", listOf("/workspace/inbox/a.jpg" to "2 MB")), "收到", "succeeded"))
         store.append("a", Turn("Photo里这是什么花", "是月季", "succeeded"))
         store.setTitle("a", "Photo")
         val hit = hits(store, "Photo").hits.single()
         assertTrue(hit.inTitle)
         assertEquals("Photo里这是什么花", hit.snippet)
 
-        // 只发了一个Files", "Title就是Files名时,不再把Files名当片段重复一遍
-        store.append("b", Turn(AttachmentLines.compose(" ", listOf("/workspace/inbox/合同.pdf" to "20 KB")), "收到", "succeeded"))
+        // 只发了一个Files、Title就是Files名时,不再把Files名当片段重复一遍
+        store.append("b", Turn(AttachmentLines.compose("", listOf("/workspace/inbox/合同.pdf" to "20 KB")), "收到", "succeeded"))
         store.setTitle("b", "合同.pdf")
         assertEquals(null, hits(store, "合同").hits.single().snippet)
     }
@@ -175,7 +175,7 @@ class ConversationSearchTest {
         assertNull(hits(store, "牛奶").hits.single().snippet)
     }
 
-    /** Title是起OKorChange过的", "和第一句话不同时,第一句话照样当片段Show。 */
+    /** Title是起OKorChange过的、和第一句话不同时,第一句话照样当片段Show。 */
     @Test fun snippetShowsTheFirstMessageWhenTheTitleDiffersFromIt() {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("帮我规划京都旅行路线", "OK", "succeeded"))

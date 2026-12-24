@@ -106,7 +106,7 @@ fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit) {
     }
 }
 
-/** 已经收Down", "且None带着New目标进来时，才停在「已学会」页。 */
+/** 已经收Down、且None带着New目标进来时，才停在「已学会」页。 */
 internal fun showDone(session: TeachSession?, hint: String?): Boolean =
     session?.phase == TeachPhase.Saved && (hint.isNullOrBlank() || hint == session.goal)
 
@@ -146,7 +146,7 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).testTag("teach-form"),
         ) {
-            // 开头:图标", "一句话Speak清这是什么
+            // 开头:图标、一句话Speak清这是什么
             Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(VexiaZovexIcons.Hand, null, Modifier.size(34.dp), tint = c.ink)
                 Spacer(Modifier.height(10.dp))
@@ -227,7 +227,7 @@ private fun TeachStep(n: Int, title: String, note: String, first: Boolean = fals
     }
 }
 
-/** 页面底部的主按钮:铺满", "黑底白字,和Settings里的黑色开关", "单选一致。 */
+/** 页面底部的主按钮:铺满、黑底白字,和Settings里的黑色开关、单选一致。 */
 @Composable
 internal fun InkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors

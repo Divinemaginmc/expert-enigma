@@ -24,12 +24,12 @@ object LearnTuning {
     /** 连续第 [failures] 次(从 1 起)Error之后停多久。 */
     fun failureHoldMs(failures: Int): Long = FAILURE_HOLD_MS[(failures - 1).coerceIn(0, FAILURE_HOLD_MS.lastIndex)]
 
-    /** 发给Model的NotificationsTitle", "正文各截到多长。 */
+    /** 发给Model的NotificationsTitle、正文各截到多长。 */
     const val TITLE_MAX = 120
     const val TEXT_MAX = 200
     /**
      * 同一条Notifications(同一个键)同样的Text,安静了这么久再出现就算New的一次。Chat App 每来一句会把同一条Notifications原样Resend一遍,
-     * 那不算New的;但第二天又发来的同一句话(Daily的问候", "固定的Server提醒)是New的一次,话题和联系人要靠它攒「出现了几天」。
+     * 那不算New的;但第二天又发来的同一句话(Daily的问候、固定的Server提醒)是New的一次,话题和联系人要靠它攒「出现了几天」。
      * 半天:比一条Notifications被反复Resend的Interval长得多,又比「Daily一次」短。归纳的缓冲从Recent一次出现算起(一直被Resend的不算);
      * Notifications原文从Up一次Remember算起(None地方记「Recent一次出现」)。
      */
@@ -73,7 +73,7 @@ object LearnTuning {
     const val CONTACTS_MAX = 6
     /** Show名最长多少(UTF-16 单位)。 */
     const val CONTACT_NAME_MAX = 40
-    /** 每个联系人最多记多少个不同的日子(只留Recent的;每种类型", "每种关系的票也各按天记,同样只留这么多)。 */
+    /** 每个联系人最多记多少个不同的日子(只留Recent的;每种类型、每种关系的票也各按天记,同样只留这么多)。 */
     const val CONTACT_DAYS = 60
     /** 每个联系人最多连着几个话题(多了丢最早连Up的)。 */
     const val CONTACT_TOPICS = 12
@@ -99,7 +99,7 @@ object LearnTuning {
     const val NOTES_DUE_AGE_MS = 2 * 3_600_000L
     /** 一次Reply最多认几句。 */
     const val NOTES_MAX = 10
-    /** 一句最长多少(UTF-16 单位)。真机Up 120 太短:一个群里的讨论只剩「在聊某某」,要留得Down谁Speak了什么", "Conclusion是什么。 */
+    /** 一句最长多少(UTF-16 单位)。真机Up 120 太短:一个群里的讨论只剩「在聊某某」,要留得Down谁Speak了什么、Conclusion是什么。 */
     const val NOTE_MAX = 240
     /** 分段归纳留多少天(周归纳做完之前要用)。 */
     const val NOTES_KEEP_DAYS = 8L
@@ -107,20 +107,20 @@ object LearnTuning {
     // ---- 当日Messages归纳:第 2 级,当日归纳 ----
     /** 一次请求最多放多少句分段归纳(多了只放最New的这么多)。 */
     const val DAY_NOTES_MAX = 60
-    /** 当日归纳最多几句", "每句最长多少。 */
+    /** 当日归纳最多几句、每句最长多少。 */
     const val DAY_LINES_MAX = 15
     const val DAY_LINE_MAX = 300
     /**
-     * 一份归纳(当日", "周", "月)的一句概述最长多少:主要是Medium日韩Text的按 [BRIEF_MAX_CJK] 个字,别的Text一个词占OK几个字母,
+     * 一份归纳(当日、周、月)的一句概述最长多少:主要是Medium日韩Text的按 [BRIEF_MAX_CJK] 个字,别的Text一个词占OK几个字母,
      * 放宽到 [BRIEF_MAX]。超了就截。
      */
     const val BRIEF_MAX_CJK = 50
     const val BRIEF_MAX = 120
-    /** 当日归纳留多少天(周", "月归纳要用)。 */
+    /** 当日归纳留多少天(周、月归纳要用)。 */
     const val DAYS_KEEP = 35L
     /**
      * Today还没过完时,「到Now为止」的当日归纳什么时候Automatic做(User不必去点):Up一份之后New写Down的句子至少
-     * [TODAY_AUTO_MIN_NOTES] 句,并且要么已经有 [TODAY_AUTO_READY_NOTES] 句", "要么其Medium最早的一句等了
+     * [TODAY_AUTO_MIN_NOTES] 句,并且要么已经有 [TODAY_AUTO_READY_NOTES] 句、要么其Medium最早的一句等了
      * [TODAY_AUTO_WAIT_MS];离Up一份至少 [TODAY_AUTO_INTERVAL_MS](一天也就做三四次,不把预算花在反复重写Up)。
      * 和别的一样只在有事发生时看一眼,NoneScheduled器。
      */
@@ -131,13 +131,13 @@ object LearnTuning {
     /** 同一天的当日归纳在一个进程里最多试几次(Reply总读不懂时不一直试Down去)。 */
     const val DAY_TRIES_MAX = 3
 
-    // ---- 当日Messages归纳:第 3 级(周)", "第 4 级(月) ----
+    // ---- 当日Messages归纳:第 3 级(周)、第 4 级(月) ----
     /** 一次请求里Down一级的句子加起来最多多少字;超了各份轮流取,每份留住排在前面的。 */
     const val SPAN_INPUT_CHARS = 16_000
-    /** 周", "月归纳最多几句", "每句最长多少。 */
+    /** 周、月归纳最多几句、每句最长多少。 */
     const val SPAN_LINES_MAX = 20
     const val SPAN_LINE_MAX = 300
-    /** 周", "月归纳的请求等多久:Input比别的批长得多,30 秒不够慢一点的Model读完。 */
+    /** 周、月归纳的请求等多久:Input比别的批长得多,30 秒不够慢一点的Model读完。 */
     const val SPAN_TIMEOUT_MS = 90_000L
     /** 周归纳留多少天(26 周)。 */
     const val WEEKS_KEEP_DAYS = 182L

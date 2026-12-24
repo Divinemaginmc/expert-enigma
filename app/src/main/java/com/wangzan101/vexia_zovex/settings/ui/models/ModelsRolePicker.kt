@@ -36,7 +36,7 @@ class RolePickerActions(
     val pick: (String, String) -> Unit = { _, _ -> },
     /** Typed in的Model name(Providers id, Model name):先试Calls,通了才选。 */
     val pickManual: (String, String) -> Unit = { _, _ -> },
-    /** View image", "轻量的固定选项(Use main model", "None)。 */
+    /** View image、轻量的固定选项(Use main model、None)。 */
     val choose: (RoleChoice) -> Unit = {},
     /** ChooseModel groups。 */
     val chooseGroup: (String) -> Unit = {},
@@ -53,7 +53,7 @@ internal fun fixedChoices(role: ModelRole): List<RoleChoice> = when (role) {
 }
 
 /**
- * ChooseConversationsRoles，By provider分组展示可选Model。View image", "轻量还提供固定选项。
+ * ChooseConversationsRoles，By provider分组展示可选Model。View image、轻量还提供固定选项。
  * Choose main model时先试Calls(见 [ModelSetupViewModel.pick]),进度和原因Show在那一家Down面。
  */
 @Composable
@@ -134,7 +134,7 @@ internal fun ModelPickerRows(
     listing: Map<String, ListState> = emptyMap(),
 ) {
     val c = VexiaZovexTheme.colors
-    var filter by rememberSaveable { mutableStateOf(" ") }
+    var filter by rememberSaveable { mutableStateOf("") }
     val q = filter.trim()
     if (groups.sumOf { it.second.size } > FILTER_FROM) {
         GroupLabel(ModelsCopy.PICK_FROM, Modifier.padding(top = 8.dp))
@@ -178,7 +178,7 @@ internal fun ModelPickerRows(
 /** Typed in列表里找不到的Model name，由Calls方处理Submit;[state] 是进度(设Main model时先试Calls)。 */
 @Composable
 internal fun ManualModel(p: Provider, state: ListState?, first: Boolean, onUse: (String) -> Unit) {
-    var name by rememberSaveable { mutableStateOf(" ") }
+    var name by rememberSaveable { mutableStateOf("") }
     val running = state == ListState.Running
     val enabled = name.isNotBlank() && !running
     val example = ModelSetupCopy.modelExample(ProviderPresets.forHost(p.baseUrl)?.kind ?: p.kind)

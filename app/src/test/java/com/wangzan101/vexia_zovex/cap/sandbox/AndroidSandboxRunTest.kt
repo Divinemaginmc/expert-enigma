@@ -94,13 +94,13 @@ class AndroidSandboxRunTest {
         assertFalse(sb.launcherTimedOut(1, 60_000, 60))
     }
 
-    /** 255 且NoneOutput = 启动器没能把命令跑起来(见 #1429);命令自己 exit 255 但带Output", "or别的退出码都不算。 */
+    /** 255 且NoneOutput = 启动器没能把命令跑起来(见 #1429);命令自己 exit 255 但带Output、or别的退出码都不算。 */
     @Test fun exit255WithNoOutputIsLauncherFailure() {
-        assertTrue(sb.launcherFailedToStart(255, " "))
+        assertTrue(sb.launcherFailedToStart(255, ""))
         assertTrue(sb.launcherFailedToStart(255, "\n"))
         assertFalse(sb.launcherFailedToStart(255, "proot error: something"))
-        assertFalse(sb.launcherFailedToStart(1, " "))
-        assertFalse(sb.launcherFailedToStart(0, " "))
+        assertFalse(sb.launcherFailedToStart(1, ""))
+        assertFalse(sb.launcherFailedToStart(0, ""))
     }
 
     /** WorkspaceUp限Default 4 GB(与SettingsDefault档一致),注入档位后逐次现取。 */
@@ -116,7 +116,7 @@ class AndroidSandboxRunTest {
         assertEquals(32L shl 30, tiered.workspaceMaxBytes())
     }
 
-    /** 渠道Images", "Computer传来的Files判断Workspace余量都走 hasRoom:跟Current档位,不是写死的DefaultValue。 */
+    /** 渠道Images、Computer传来的Files判断Workspace余量都走 hasRoom:跟Current档位,不是写死的DefaultValue。 */
     @Test fun hasRoomFollowsTheConfiguredTier() {
         val dirs = SandboxDirs(File(tmp, "room/files/sandbox"), File(tmp, "room/cache"), File(tmp, "room/lib"), JVM_GATE, SandboxTree())
         val key = WorkspaceKey.Conversation("c1")

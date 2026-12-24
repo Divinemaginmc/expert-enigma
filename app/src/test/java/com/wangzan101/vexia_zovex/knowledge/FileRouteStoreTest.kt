@@ -56,7 +56,7 @@ class FileRouteStoreTest {
         assertEquals("new", r.id); assertEquals(3, r.successes)
     }
 
-    /** 同一模板Down走了同一条路(Use了个NewRecords):之前对不Up", "停用的Conclusion留着,不能靠UseRecords清零。 */
+    /** 同一模板Down走了同一条路(Use了个NewRecords):之前对不Up、停用的Conclusion留着,不能靠UseRecords清零。 */
     @Test fun samePathKeepsMissesAndDisabledOnDisk() {
         val dir = tmp.newFolder("routes")
         val store = FileRouteStore(dir)
@@ -93,7 +93,7 @@ class FileRouteStoreTest {
         threads.forEach(Thread::start)
         threads.forEach(Thread::join)
         assertEquals(100, store.all().single().successes)
-        // None这条", "or不Change时什么也不做
+        // None这条、or不Change时什么也不做
         store.update("missing") { error("not called") }
         store.update("a") { null }
         assertEquals(100, store.all().single().successes)

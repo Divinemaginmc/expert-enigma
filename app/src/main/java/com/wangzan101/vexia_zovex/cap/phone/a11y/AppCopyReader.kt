@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.AppProfiles
 import com.wangzan101.vexia_zovex.core.screen.uistate.UserProfile
 import com.wangzan101.vexia_zovex.shell.IVexiaZovexShell
 
-/** 问Built-in helper:能Open的另一份 App(装在分身", "工作资料一类的另一份User里)。 */
+/** 问Built-in helper:能Open的另一份 App(装在分身、工作资料一类的另一份User里)。 */
 internal object AppCopyReader {
     /** Vexia Zovex 所在的User:本来那份 App 在这里;别的User里的是另一份。 */
     val myUser: Int get() = android.os.Process.myUid() / 100_000 // UserHandle.PER_USER_RANGE

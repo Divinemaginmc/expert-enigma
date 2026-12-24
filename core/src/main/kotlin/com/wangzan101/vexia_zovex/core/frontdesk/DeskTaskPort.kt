@@ -18,7 +18,7 @@ interface DeskTaskPort {
     /**
      * 派一件要带Files的New任务(User在Input框带着Attachments发来的一句):先开OK子会话(挂在 [parentConversation] Down),
      * [prepare] 把Files放进子会话的Workspace,给出交给Background的原话(User的话后面接UpFiles行);它Back null(Files没放进去)
-     * orError时删掉子会话", "不派。NoneSpeak明:这一句不经前台Model。Not supported带Files的Port回 Failed。
+     * orError时删掉子会话、不派。NoneSpeak明:这一句不经前台Model。Not supported带Files的Port回 Failed。
      */
     suspend fun dispatchWithFiles(parentConversation: String, prepare: suspend (child: String) -> String?): DispatchOutcome =
         DispatchOutcome.Failed("files_unsupported")
@@ -26,7 +26,7 @@ interface DeskTaskPort {
     /** Remember派单时给这件任务起的Name([DeskTaskEntry.title]),重开Conversations时按它接回;不记Name的Port什么也不做。 */
     fun named(taskId: String, title: String) {}
 
-    /** 这件任务交给User的Files:Text文档带全文,别的只有Name。None", "Not supported时为空。要读盘,别在主线程调。 */
+    /** 这件任务交给User的Files:Text文档带全文,别的只有Name。None、Not supported时为空。要读盘,别在主线程调。 */
     fun documents(taskId: String): List<DeskDocument> = emptyList()
 
     /** 这件任务的Status;不认识这个编号时为 null。 */
@@ -35,7 +35,7 @@ interface DeskTaskPort {
     /** 跟着同一次运行,每次给出到目前为止实际做过的事。刚派出还没登记时也可以订阅。 */
     fun actions(taskId: String): Flow<List<DeskStep>> = emptyFlow()
 
-    /** 这一刻在做什么。宿主可以补UpCurrent动作", "Connection器和批量进度在界面Up的Speak法。 */
+    /** 这一刻在做什么。宿主可以补UpCurrent动作、Connection器和批量进度在界面Up的Speak法。 */
     fun runningLine(state: TaskState.Running): String? =
         deskLine(state.narration) ?: deskLine(state.reason)
 
@@ -73,7 +73,7 @@ interface DeskTaskPort {
 /** 任务交给User的一个Files:[text] 是Text文档的全文,不是Text的为 null。 */
 data class DeskDocument(val name: String, val text: String?)
 
-/** 派单的结果:From了", "排在后面([position] 从 1 起)", "or者没派成。 */
+/** 派单的结果:From了、排在后面([position] 从 1 起)、or者没派成。 */
 sealed interface DispatchOutcome {
     data class Started(val taskId: String) : DispatchOutcome
     data class Queued(val taskId: String, val position: Int) : DispatchOutcome

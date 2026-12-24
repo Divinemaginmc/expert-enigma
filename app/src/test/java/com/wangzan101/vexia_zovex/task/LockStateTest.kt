@@ -52,10 +52,10 @@ class LockStateTest {
         assertEquals(unlocked, reads)
     }
 
-    // #638:熄屏期间轮询不Stop;亮屏", "解锁的广播全都不来,也要靠轮询AutomaticResume。
+    // #638:熄屏期间轮询不Stop;亮屏、解锁的广播全都不来,也要靠轮询AutomaticResume。
     // 旧守卫用熄屏时的Fast照(interactive=false)挡住重读,漏一条 SCREEN_ON 就永远停在「Waiting for you to unlock」。
     @Test fun screenOnAndUnlockSeenWithoutAnyBroadcast() = runTest {
-        val lock = lockState() // 熄屏", "锁着
+        val lock = lockState() // 熄屏、锁着
         val gate = TaskGate(lock.locked, MutableStateFlow(true)) { true }
         val reported = mutableListOf<TaskState?>()
         var passed = false
@@ -77,7 +77,7 @@ class LockStateTest {
         assertEquals(null, reported.last())
     }
 
-    // 部分 ROM Up锁屏界面先退Down去(keyguardLocked 已 false)", "Device仍未解锁(deviceLocked 仍 true):
+    // 部分 ROM Up锁屏界面先退Down去(keyguardLocked 已 false)、Device仍未解锁(deviceLocked 仍 true):
     // 不能因为锁屏界面没了就停轮询,否则 deviceLocked 永远读不到 false,任务卡在「Waiting for you to unlock」。
     @Test fun unlockSeenWhenKeyguardClearsBeforeDevice() = runTest {
         interactive = true
@@ -102,9 +102,9 @@ class LockStateTest {
 
     // 订阅刚From就重读一次:漏掉的亮屏/解锁None再等一个轮询周期
     @Test fun staleLockedHealsOnSubscribe() = runTest {
-        val lock = lockState() // 建立时读到:熄屏", "锁着
+        val lock = lockState() // 建立时读到:熄屏、锁着
         interactive = true
-        deviceLocked = false // 系统其实已亮屏解锁,但None广播", "之前None订阅者在读
+        deviceLocked = false // 系统其实已亮屏解锁,但None广播、之前None订阅者在读
 
         val gate = TaskGate(lock.locked, MutableStateFlow(true)) { true }
         val reported = mutableListOf<TaskState?>()

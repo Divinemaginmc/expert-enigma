@@ -49,7 +49,7 @@ class ToolDispatcherSandboxTest {
         assertEquals("sandbox_unavailable", unsupported.s("error"))
         assertEquals("false", unsupported.s("recoverable"))
         assertEquals(0, sb.waits)
-        // 还在准备", "没From", "Error过:Tools照样提供,Model可以先计划
+        // 还在准备、没From、Error过:Tools照样提供,Model可以先计划
         for (s in listOf(SandboxStatus.NotInstalled, SandboxStatus.Installing(40, "Unpacking"), SandboxStatus.Broken("坏了"), SandboxStatus.Ready(false))) {
             sb.status = s
             assertEquals("$s", SANDBOX_NAMES, dispatcher().definitions().map { it.name }.filter { it in SANDBOX_NAMES }.toSet())
@@ -105,7 +105,7 @@ class ToolDispatcherSandboxTest {
         assertEquals("path_outside_workspace", out.s("error"))
         assertEquals(2, sb.runs.size)
         // 退出码不为 0 or超时:ok=false
-        sb.next = { CommandResult(124, true, false, 5000, " ", 0, true) }
+        sb.next = { CommandResult(124, true, false, 5000, "", 0, true) }
         val t = dispatcher().execute(call("run_command", buildJsonObject { put("command", "sleep 9") })).content
         assertEquals("false", t.s("ok")); assertEquals("true", t.s("timedOut")); assertEquals("on", t.s("network"))
     }
@@ -114,7 +114,7 @@ class ToolDispatcherSandboxTest {
         File(sb.skillsDir, "skills/report/scripts").mkdirs()
         File(sb.skillsDir, "skills/report/scripts/tabulate.py").writeText("print(1)")
         sb.manifests["skills/report"] = listOf(ScriptEntry("scripts/tabulate.py", runnable = true))
-        val args = listOf("报表 (1).csv", "a;rm -rf /", "\"q\" ", "\$(whoami)")
+        val args = listOf("报表 (1).csv", "a;rm -rf /", "\"q\"", "\$(whoami)")
         val r = dispatcher().execute(call("run_bundled_script", buildJsonObject {
             put("source", "skills/report"); put("script", "scripts/tabulate.py"); put("args", JsonArray(args.map(::JsonPrimitive)))
         })).content
@@ -160,8 +160,8 @@ class ToolDispatcherSandboxTest {
 
     @Test fun unknownScriptIsUnavailable() = runTest {
         File(sb.skillsDir, "skills/report/scripts").mkdirs()
-        File(sb.skillsDir, "skills/report/scripts/fetch.mjs").writeText(" ")
-        File(sb.skillsDir, "skills/report/scripts/login.py").writeText(" ")
+        File(sb.skillsDir, "skills/report/scripts/fetch.mjs").writeText("")
+        File(sb.skillsDir, "skills/report/scripts/login.py").writeText("")
         sb.manifests["skills/report"] = listOf(
             ScriptEntry("scripts/fetch.mjs", runnable = true, network = true),
             ScriptEntry("scripts/login.py", runnable = false, reason = "需要AccountGrant"),
@@ -402,7 +402,7 @@ class ToolDispatcherSandboxTest {
         assertEquals("abc.d", com.wangzan101.vexia_zovex.core.cap.sandbox.ShareRules.fitName("abcdefgh.d", maxChars = 5))
     }
 
-    /** SandboxTools产出的事实(命令Output", "读到的Files", "写入与Export的路径)进Check证据;命令进动作清单。 */
+    /** SandboxTools产出的事实(命令Output、读到的Files、写入与Export的路径)进Check证据;命令进动作清单。 */
     @Test fun sandboxFactsFeedTheVerifierEvidence() = runTest {
         val d = dispatcher()
         sb.next = { CommandResult(0, false, false, 10, "1287 data.csv\n", 0, false) }
@@ -427,7 +427,7 @@ class ToolDispatcherSandboxTest {
         assertTrue(last.length < 4_200 && "尾" in last)
     }
 
-    /** Tools往Workspace写(write_file", "存完整Output)要拿和Sandbox同一把树锁:Reset/安装(exclusive)Running不能交错。 */
+    /** Tools往Workspace写(write_file、存完整Output)要拿和Sandbox同一把树锁:Reset/安装(exclusive)Running不能交错。 */
     @Test fun workspaceWritesWaitForTheSandboxTreeLock() = kotlinx.coroutines.runBlocking {
         sb.next = { CommandResult(0, false, false, 50, "A".repeat(30_000), 0, false) }
         val calls = listOf(

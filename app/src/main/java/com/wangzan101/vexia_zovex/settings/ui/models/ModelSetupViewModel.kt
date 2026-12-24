@@ -30,8 +30,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Set up a model的Status与动作。Add provider时「Test and save」列出Model就存Down这家;None yetMain model时再让Recommended的一个试Calls,通了才当Main model。
- * Change了Providers", "Addressor Key,Running的Test作废。Roles:从所有ConnectedProviders记住的Model里选;Main model要先试CallsPass
- * (试Pass过的不再试),View image", "轻量", "备援选Medium即Worked;View image还可以「Use main model」「None」,轻量可以「Use main model」。
+ * Change了Providers、Addressor Key,Running的Test作废。Roles:从所有ConnectedProviders记住的Model里选;Main model要先试CallsPass
+ * (试Pass过的不再试),View image、轻量、备援选Medium即Worked;View image还可以「Use main model」「None」,轻量可以「Use main model」。
  * 首次Up手和Settings › Model共用。
  */
 class ModelSetupViewModel(
@@ -39,7 +39,7 @@ class ModelSetupViewModel(
     internal val scope: CoroutineScope,
     internal val io: CoroutineDispatcher = Dispatchers.IO,
     internal val browser: SignInBrowser? = null,
-    /** Sign in跑在哪:界面给的是 App 那一份(退到Background", "界面重建都不断,期间开前台Server);Test里就用 [scope]。 */
+    /** Sign in跑在哪:界面给的是 App 那一份(退到Background、界面重建都不断,期间开前台Server);Test里就用 [scope]。 */
     internal val signIns: ChatGptSignIns = ChatGptSignIns(scope),
     /** Speech to text的Choose;Test和Up手流程不传,卡片就不出现。 */
     internal val speech: SpeechSettings? = null,
@@ -132,7 +132,7 @@ class ModelSetupViewModel(
             xaiAccount = store.xaiProvider()?.let { p ->
                 store.accountSession(p.id).let { SubscriptionAccount(it?.label.orEmpty(), it?.signedIn == true) }
             },
-            openRouterAccount = store.openRouterAccount()?.let { p -> SubscriptionAccount(" ", store.hasKey(p.id)) },
+            openRouterAccount = store.openRouterAccount()?.let { p -> SubscriptionAccount("", store.hasKey(p.id)) },
             speech = speech?.choice?.value ?: SpeechChoice.Auto,
             systemSpeech = systemSpeech(),
             sttCatalog = stt?.takeIf { it.migrated }?.catalog?.state?.value,
@@ -144,7 +144,7 @@ class ModelSetupViewModel(
     // ---------- Add provider ----------
 
     /**
-     * 试Calls的Conclusion:Pass", "[model] 没CallsTools", "Error([message] 是给人看的原因)。
+     * 试Calls的Conclusion:Pass、[model] 没CallsTools、Error([message] 是给人看的原因)。
      */
     internal sealed interface ProbeOutcome {
         data object Passed : ProbeOutcome

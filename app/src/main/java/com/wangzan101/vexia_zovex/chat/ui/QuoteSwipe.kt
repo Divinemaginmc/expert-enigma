@@ -58,7 +58,7 @@ internal class QuoteSwipe(room: Float) {
     }
 }
 
-/** 和Sidebar反向。只移动绘制Content,按Down的Location", "Long-pressingMenu的锚点都留在原处。 */
+/** 和Sidebar反向。只移动绘制Content,按Down的Location、Long-pressingMenu的锚点都留在原处。 */
 @Composable
 internal fun Modifier.swipeToQuote(
     host: MessageMenuHost,
@@ -85,7 +85,7 @@ internal fun Modifier.swipeToQuote(
         coroutineScope {
             var rebound: Job? = null
             awaitEachGesture {
-                // Long-pressing检测会消费按Down。移动时仍让内层横滚的代码块", "表格等先处理。
+                // Long-pressing检测会消费按Down。移动时仍让内层横滚的代码块、表格等先处理。
                 val down = awaitFirstDown(requireUnconsumed = false)
                 if (down.type != PointerType.Touch) return@awaitEachGesture
                 val x = bounds.value.left + down.position.x

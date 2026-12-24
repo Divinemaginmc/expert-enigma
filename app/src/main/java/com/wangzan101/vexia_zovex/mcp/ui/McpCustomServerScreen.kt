@@ -74,7 +74,7 @@ fun McpCustomServerScreen(
     val key = initial?.id
     var name by remember(key) { mutableStateOf(initial?.name.orEmpty()) }
     var url by remember(key) { mutableStateOf(initial?.url.orEmpty()) }
-    var token by remember(key) { mutableStateOf(" ") }
+    var token by remember(key) { mutableStateOf("") }
     var allowLocal by remember(key) { mutableStateOf(initial?.allowLocalHttp == true) }
     var trustAnnotations by remember(key) { mutableStateOf(initial?.trust == "trust-annotations") }
     var oauth by remember(key) { mutableStateOf(initial?.auth == "oauth") }
@@ -114,7 +114,7 @@ fun McpCustomServerScreen(
         return McpServerConfig(
             id = id,
             name = name.trim(),
-            url = if (transport == "stdio") " " else url.trim(),
+            url = if (transport == "stdio") "" else url.trim(),
             enabled = enabled,
             trust = if (trustAnnotations) "trust-annotations" else "restricted",
             timeoutSec = parsedTimeout,
@@ -122,7 +122,7 @@ fun McpCustomServerScreen(
             maxCostUnits = budget.trim().toLongOrNull(),
             allowLocalHttp = allowLocal,
             transport = transport,
-            command = if (transport == "stdio") command.trim() else " ",
+            command = if (transport == "stdio") command.trim() else "",
             auth = if (oauth && transport != "stdio") "oauth" else "token",
             allowedTools = allowlist.split(',').map { it.trim() }.filter { it.isNotEmpty() }.takeIf { it.isNotEmpty() },
             headers = headers.filter { it.first.isNotBlank() && it.second.isNotBlank() }
@@ -350,7 +350,7 @@ fun McpCustomServerScreen(
                             first = headers.isEmpty(),
                             titleColor = c.ink,
                             onClick = if (busy) null else ({
-                                headers = headers + (" " to " ")
+                                headers = headers + ("" to "")
                                 feedback = null
                             }),
                         )

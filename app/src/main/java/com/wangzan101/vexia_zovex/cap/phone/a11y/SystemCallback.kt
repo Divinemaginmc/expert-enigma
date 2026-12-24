@@ -6,7 +6,7 @@ import kotlin.coroutines.resume
 
 /**
  * 等系统的一次回调,最多等 [timeoutMs]:回调到了交出它给的Value;过了时限还没到就不再等,Back null。
- * 系统的Notifications不保证一定到(手势Down发后Server被Link again", "目标那块Virtual display没了),None这道Up限Calls方会一直挂在这一步。
+ * 系统的Notifications不保证一定到(手势Down发后Server被Link again、目标那块Virtual display没了),None这道Up限Calls方会一直挂在这一步。
  * [start] 负责发起;它拿到的 [complete] Back false 表示已经不等了(过了时限,or协程被Cancel),Calls方据此收拾迟到的结果。
  * 协程被Cancel时照常以CancelUntil,不等到时限。纯逻辑,不碰安卓类,Test里用虚拟时钟。
  */

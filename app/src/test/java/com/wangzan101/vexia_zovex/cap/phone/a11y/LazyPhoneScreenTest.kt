@@ -50,7 +50,7 @@ class LazyPhoneScreenTest {
         assertFalse(screen.acquired)
     }
 
-    // 音量", "媒体键整机Worked:不接Phone", "None先Open app 就能按;别的键照旧投给屏幕
+    // 音量、媒体键整机Worked:不接Phone、None先Open app 就能按;别的键照旧投给屏幕
     @Test fun volumeAndMediaKeysWorkWithoutAnOpenApp() = runTest {
         val pressed = mutableListOf<Int>()
         val lazy = LazyPhoneScreen(1080, 2400, listApps = { emptyList() },

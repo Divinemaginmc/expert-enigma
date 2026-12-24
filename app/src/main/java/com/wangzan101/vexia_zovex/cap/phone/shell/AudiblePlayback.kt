@@ -5,7 +5,7 @@ package com.wangzan101.vexia_zovex.cap.phone.shell
  *
  * 系统的 AudioPlaybackConfiguration 里,Play器在播(started)不等于有声:被 PLAY_AUDIO 拦Down的Play器照样是 started,
  * 安卓 14 起系统另外记着它被什么静掉了(getMutedBy / dumpsys 的 `mutedState:`,PLAY_AUDIO 拦Down的是 appOps / opPlayAudio 那一位)。
- * 在播", "且没被任何原因静掉的,才算真在出声;被静掉的(PLAY_AUDIO", "App 自己把音量调到 0", "音量曲线", "整体Mute", "音量为 0)都不算。
+ * 在播、且没被任何原因静掉的,才算真在出声;被静掉的(PLAY_AUDIO、App 自己把音量调到 0、音量曲线、整体Mute、音量为 0)都不算。
  * 系统不报Mute原因(安卓 14 以前)时分不清,一律答「不知道」,不拿 started 当出声,免得把已静Up的误报成在出声。
  */
 object AudiblePlayback {
@@ -20,7 +20,7 @@ object AudiblePlayback {
     }
 
     /**
-     * [candidates] 里(键 → Package名", "User)此刻在出声的键。uid 属于某个User([PER_USER_RANGE] 一段),
+     * [candidates] 里(键 → Package名、User)此刻在出声的键。uid 属于某个User([PER_USER_RANGE] 一段),
      * 且这个 uid Down有这个Package(共用 uid 的Package算同一个),就算这一份在出声。
      */
     fun audibleKeys(audibleUids: Set<Int>, candidates: Map<String, Pair<String, Int>>, packagesOf: (uid: Int) -> Set<String>): Set<String> {
@@ -32,7 +32,7 @@ object AudiblePlayback {
     }
 
     /**
-     * 从 `dumpsys audio` 里读Play器(uid 被隐去", "拿不到API type时的退路)。行里None `mutedState:` 的(安卓 14 以前)
+     * 从 `dumpsys audio` 里读Play器(uid 被隐去、拿不到API type时的退路)。行里None `mutedState:` 的(安卓 14 以前)
      * Mute原因记为 null。读不到Play器那一段为 null。
      */
     fun parseDumpsys(dumpsys: String): List<Player>? {
@@ -55,7 +55,7 @@ object AudiblePlayback {
         if (at < 0) return null
         val first = line.substring(at + MUTED_STATE.length).trim().substringBefore(' ')
         return when (first) {
-            " " -> null
+            "" -> null
             "none" -> 0
             else -> 1
         }
@@ -65,6 +65,6 @@ object AudiblePlayback {
     const val PER_USER_RANGE = 100_000
     private const val PLAYBACK_SECTION = "PlaybackActivityMonitor"
     private const val MUTED_STATE = "mutedState:"
-    private val PLAYER = Regex(" ""u/pid:(-?\d+)/-?\d+\s+state:(\w+)" "")
-    private val PIID = Regex(" ""piid:(-?\d+)" "")
+    private val PLAYER = Regex("""u/pid:(-?\d+)/-?\d+\s+state:(\w+)""")
+    private val PIID = Regex("""piid:(-?\d+)""")
 }

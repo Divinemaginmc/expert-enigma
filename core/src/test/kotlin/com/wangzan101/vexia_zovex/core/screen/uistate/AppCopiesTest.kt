@@ -22,7 +22,7 @@ class AppCopiesTest {
     private val secondary = "android.os.usertype.full.SECONDARY"
 
     // 一台安卓 14 真机 `dumpsys user` 里的三份User(Name略去)
-    private val dump = " ""
+    private val dump = """
         Users:
           UserInfo{0:Owner:4c13} isPrimary=true
             Type: android.os.usertype.full.SYSTEM
@@ -36,7 +36,7 @@ class AppCopiesTest {
             Type: android.os.usertype.full.SECONDARY
             Flags: 67109904 (CLONED_PROFILE|FULL|INITIALIZED)
             State: RUNNING_UNLOCKED
-    " "".trimIndent()
+    """.trimIndent()
 
     private val owner = User(0, 0x4c13, "android.os.usertype.full.SYSTEM", AppCopies.NO_PROFILE_GROUP, running = true,
         flagNames = listOf("ADMIN", "FULL", "INITIALIZED", "MAIN", "PRIMARY", "SYSTEM"))
@@ -58,11 +58,11 @@ class AppCopiesTest {
         assertEquals(Verdict.Copy, AppCopies.verdict(appClones, 0, 0))
         // 只靠Up级User也算连在一起(资料组读不到时)
         assertEquals(Verdict.Copy, AppCopies.verdict(appClones.copy(profileGroupId = AppCopies.NO_PROFILE_GROUP), 0, 0))
-        // 私密空间就算解锁了", "在运行", "和机主连在一起", "还标着分身一类的特征,也不列
+        // 私密空间就算解锁了、在运行、和机主连在一起、还标着分身一类的特征,也不列
         val unlocked = privateSpace.copy(running = true, profileGroupId = 0, parentId = 0, mediaShared = true)
         assertEquals(Verdict.Private, AppCopies.verdict(unlocked, 0, 0))
         assertEquals(listOf(128), AppCopies.usable(0, listOf(owner, unlocked, appClones)))
-        // Mark名带 PRIVATE", "类型带 private", "系统标明对别的 App Hide:都不列
+        // Mark名带 PRIVATE、类型带 private、系统标明对别的 App Hide:都不列
         val linkedClone = appClones.copy(id = 20)
         assertEquals(Verdict.Private, AppCopies.verdict(linkedClone.copy(flagNames = listOf("CLONED_PROFILE", "PRIVATE_SPACE")), 0, 0))
         assertEquals(Verdict.Private, AppCopies.verdict(linkedClone.copy(type = "android.os.usertype.profile.PRIVATE"), 0, 0))
@@ -73,13 +73,13 @@ class AppCopiesTest {
         assertEquals(Verdict.Self, AppCopies.verdict(owner, 0, 0))
         assertEquals(Verdict.Stopped, AppCopies.verdict(appClones.copy(running = false), 0, 0))
         assertEquals(Verdict.Locked, AppCopies.verdict(appClones.copy(unlocked = false), 0, 0))
-        // 原版的分身类型", "工作资料类型;Pause的工作资料(安静模式)不算
+        // 原版的分身类型、工作资料类型;Pause的工作资料(安静模式)不算
         assertEquals(Verdict.Copy, AppCopies.verdict(User(30, 0x1030, "android.os.usertype.profile.CLONE", 0, running = true), 0, 0))
         val work = User(11, 0x1030, AppCopies.TYPE_MANAGED, profileGroupId = 0, running = true)
         assertEquals(Verdict.Copy, AppCopies.verdict(work, 0, 0))
         assertEquals(Verdict.Quiet, AppCopies.verdict(work.copy(quiet = true), 0, 0))
         assertEquals(Verdict.Quiet, AppCopies.verdict(work.copy(flags = work.flags or AppCopies.FLAG_QUIET_MODE), 0, 0))
-        // 访客(按Mark名,读不到Mark名时按Mark位)", "另一个完整User(不和机主连在一起):不列
+        // 访客(按Mark名,读不到Mark名时按Mark位)、另一个完整User(不和机主连在一起):不列
         val guest = User(12, 0x414 or AppCopies.FLAG_GUEST, "android.os.usertype.full.GUEST", 0, running = true, mediaShared = true)
         assertEquals(Verdict.Flags, AppCopies.verdict(guest, 0, 0))
         assertEquals(Verdict.Flags, AppCopies.verdict(guest.copy(flags = 0x410, flagNames = listOf("FULL", "GUEST")), 0, 0))
@@ -89,7 +89,7 @@ class AppCopiesTest {
         assertEquals(Verdict.NotLinked, AppCopies.verdict(appClones.copy(profileGroupId = 13, parentId = 13), 0, 0))
         // 连在一起,但看不出是分身or工作资料
         assertEquals(Verdict.NotCopy, AppCopies.verdict(appClones.copy(flagNames = listOf("FULL", "INITIALIZED")), 0, 0))
-        // 看不出类型和Mark名", "但和Up级共用媒体的算
+        // 看不出类型和Mark名、但和Up级共用媒体的算
         assertEquals(Verdict.Copy, AppCopies.verdict(User(15, 0x1010, null, 0, running = true, mediaShared = true), 0, 0))
         assertEquals(emptyList<Int>(), AppCopies.usable(0, listOf(owner, guest, other)))
     }
@@ -106,14 +106,14 @@ class AppCopiesTest {
 
     @Test fun copiesFollowTheAppListAndOnlyCountAppsTheCurrentUserHas() {
         val apps = listOf("com.example.chat" to "Chat", "com.example.notes" to "Notes")
-        val users = listOf(UserProfile(128, "分身Apply", true), UserProfile(11, " ", true))
+        val users = listOf(UserProfile(128, "分身Apply", true), UserProfile(11, "", true))
         val packages = mapOf(128 to setOf("com.example.chat", "com.example.only.there"), 11 to setOf("com.example.chat", "com.example.notes"))
         assertEquals(
-            listOf(AppCopy("com.example.chat", 128, "分身Apply"), AppCopy("com.example.chat", 11, " "), AppCopy("com.example.notes", 11, " ")),
+            listOf(AppCopy("com.example.chat", 128, "分身Apply"), AppCopy("com.example.chat", 11, ""), AppCopy("com.example.notes", 11, "")),
             AppCopies.copies(apps, users, packages),
         )
         assertEquals("Chat (another copy: 分身Apply)", AppCopy("com.example.chat", 128, "分身Apply").label("Chat"))
-        assertEquals("Chat (another copy: user 11)", AppCopy("com.example.chat", 11, " ").label("Chat"))
+        assertEquals("Chat (another copy: user 11)", AppCopy("com.example.chat", 11, "").label("Chat"))
     }
 
     private val chatCopy = AppCopy("com.example.chat", 128, "分身Apply")
@@ -124,7 +124,7 @@ class AppCopiesTest {
         override suspend fun appCopies() = copies
         override suspend fun openApp(packageName: String, cold: Boolean): ActionResult { opened += packageName; return ActionResult.Ok() }
         override suspend fun openAppCopy(packageName: String, userId: Int, cold: Boolean): ActionResult {
-            opened += "$packageName@$userId${if (cold) " cold" else " "}"
+            opened += "$packageName@$userId${if (cold) " cold" else ""}"
             return ActionResult.Ok()
         }
     }
@@ -142,7 +142,7 @@ class AppCopiesTest {
     }
 
     @Test fun copyEntriesCarryTheAppAccessStateToo() = runTest {
-        // Permissions按Package名记:分身里的那份和本来那份一样标出Blocked", "Allow共享屏幕
+        // Permissions按Package名记:分身里的那份和本来那份一样标出Blocked、Allow共享屏幕
         val screen = object : ScreenPort by CopyScreen() {
             override val appAccess = AppAccessPolicy {
                 AppAccessState(blocked = setOf("com.example.chat"), shareAllowed = setOf("com.example.chat"))
@@ -162,28 +162,28 @@ class AppCopiesTest {
         val list = toolDispatcher(screen).executeRead(Part.ToolCall("a", "phone_list_apps", "{}"))
         assertEquals(2, list.content["apps"]!!.jsonArray.size)
         assertTrue(list.content["apps"]!!.jsonArray.none { "user" in it.jsonObject })
-        val r = toolDispatcher(screen).execute(Part.ToolCall("l", "phone_launch_app", " ""{"package":"com.example.chat"}" ""))
+        val r = toolDispatcher(screen).execute(Part.ToolCall("l", "phone_launch_app", """{"package":"com.example.chat"}"""))
         assertEquals("true", r.content["ok"]!!.jsonPrimitive.content)
         assertEquals(listOf("com.example.chat"), screen.opened)
     }
 
     @Test fun launchWithUserOpensThatCopy() = runTest {
         val screen = CopyScreen()
-        val r = toolDispatcher(screen).execute(Part.ToolCall("l", "phone_launch_app", " ""{"package":"com.example.chat","user":128,"cold":true}" ""))
+        val r = toolDispatcher(screen).execute(Part.ToolCall("l", "phone_launch_app", """{"package":"com.example.chat","user":128,"cold":true}"""))
         assertEquals("true", r.content["ok"]!!.jsonPrimitive.content)
         assertEquals(listOf("com.example.chat@128 cold"), screen.opened)
     }
 
     @Test fun launchWithAnUnlistedUserIsRefusedWithoutLaunching() = runTest {
         val screen = CopyScreen()
-        // 没列出的User(如私密空间 10)", "列出的User里None的 App:都不Open
-        for (args in listOf(" ""{"package":"com.example.chat","user":10}" "", " ""{"package":"com.example.notes","user":128}" "")) {
+        // 没列出的User(如私密空间 10)、列出的User里None的 App:都不Open
+        for (args in listOf("""{"package":"com.example.chat","user":10}""", """{"package":"com.example.notes","user":128}""")) {
             val r = toolDispatcher(screen).execute(Part.ToolCall("l", "phone_launch_app", args))
             assertEquals(args, "false", r.content["ok"]!!.jsonPrimitive.content)
             assertEquals(args, "copy_not_found", r.content["error"]?.jsonPrimitive?.content ?: r.content["reason"]?.jsonPrimitive?.content)
         }
-        // 不是整数", "超出User编号范围:参数错
-        for (args in listOf(" ""{"package":"com.example.chat","user":"abc"}" "", " ""{"package":"com.example.chat","user":-1}" "", " ""{"package":"com.example.chat","user":1.5}" "")) {
+        // 不是整数、超出User编号范围:参数错
+        for (args in listOf("""{"package":"com.example.chat","user":"abc"}""", """{"package":"com.example.chat","user":-1}""", """{"package":"com.example.chat","user":1.5}""")) {
             val r = toolDispatcher(screen).execute(Part.ToolCall("l", "phone_launch_app", args))
             assertEquals(args, "false", r.content["ok"]!!.jsonPrimitive.content)
         }
@@ -197,7 +197,7 @@ class AppCopiesTest {
     }
 
     private suspend fun launchCopy(result: ActionResult) =
-        toolDispatcher(ShownScreen(result)).execute(Part.ToolCall("l", "phone_launch_app", " ""{"package":"com.example.chat","user":128}" ""))
+        toolDispatcher(ShownScreen(result)).execute(Part.ToolCall("l", "phone_launch_app", """{"package":"com.example.chat","user":128}"""))
 
     @Test fun theResultSaysWhichCopyIsShowing() = runTest {
         // 要的那份开出来了:照实带Up是哪一份,不再提醒「这是另一份」

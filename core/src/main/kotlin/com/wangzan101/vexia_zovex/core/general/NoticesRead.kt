@@ -35,16 +35,16 @@ import kotlinx.serialization.json.put
 const val NOTICES_READ = "notices_read"
 
 /**
- * 读从各个 App 收到的Notifications(这两天的原文,和存着的各天", "各周", "各月的归纳):User问「Today都收到了什么」「某某Speak了什么」「Up周有什么事」时用,None去一个个Open app 看。
+ * 读从各个 App 收到的Notifications(这两天的原文,和存着的各天、各周、各月的归纳):User问「Today都收到了什么」「某某Speak了什么」「Up周有什么事」时用,None去一个个Open app 看。
  * - `view=summary`(Default):这一天各 App 收到几段,加Up已经写OK分段归纳(每句是Model照着一批Notifications写的;多了分页)。
- * - `view=messages`:Notifications原文,由旧到New,分页;可以按 App", "按字样筛。
- * - `view=days` / `weeks` / `months`:存着的各天", "各周", "各月的归纳(比原文留得久),New的在前,分页;问起前几天", "Up周", "Previous month时用。
+ * - `view=messages`:Notifications原文,由旧到New,分页;可以按 App、按字样筛。
+ * - `view=days` / `weeks` / `months`:存着的各天、各周、各月的归纳(比原文留得久),New的在前,分页;问起前几天、Up周、Previous month时用。
  *
- * 给出来的不是All时都明Speak:Records从几点起才全(`recordedSince`", "`incomplete`)", "后面还有没给的(`nextOffset`)", "
+ * 给出来的不是All时都明Speak:Records从几点起才全(`recordedSince`、`incomplete`)、后面还有没给的(`nextOffset`)、
  * 有几个 App 因为Source档位不够格没给(`appsWithheld`)。读不出来是报错,不是「什么都没收到」。
  *
- * Read only,不碰屏幕。Data由 App 给([com.wangzan101.vexia_zovex.core.proactive.NoticeSource]);没给(功能没开", "不是User在PhoneUp发起的任务)时不出现。
- * 读到的都是别的 App", "别人写的字:每一样都套不可信Mark(里面自带的Mark先弄坏)。不作为观察记进Check的账本;
+ * Read only,不碰屏幕。Data由 App 给([com.wangzan101.vexia_zovex.core.proactive.NoticeSource]);没给(功能没开、不是User在PhoneUp发起的任务)时不出现。
+ * 读到的都是别的 App、别人写的字:每一样都套不可信Mark(里面自带的Mark先弄坏)。不作为观察记进Check的账本;
  * 进Run records前Text遮掉(见 [com.wangzan101.vexia_zovex.core.run.record.Redactor.result]):Notifications原文只在本机留两天,不能借Run records多留。
  * 读过Notifications的任务,Until后不Automatic提取Memory(见 RunLearning)。
  */
@@ -73,7 +73,7 @@ internal object NoticesRead : AgentTool {
 
     override fun available(ctx: ToolContext): Boolean {
         val spec = ctx.config.runSpec
-        // 只给User在PhoneUp发起的任务;条件检查这类Read only运行", "别处来的任务都不给
+        // 只给User在PhoneUp发起的任务;条件检查这类Read only运行、别处来的任务都不给
         return ctx.config.notices != null && (spec == null || (spec.provenance.origin == RunOrigin.Ui && !spec.readOnly))
     }
 
@@ -102,10 +102,10 @@ internal object NoticesRead : AgentTool {
 
         return ToolExecution(okObj {
             put("day", if (yesterday) "yesterday" else "today")
-            // Records是从什么时候From的:Earlier的", "锁屏期间没留在Notifications栏里的,这里None
+            // Records是从什么时候From的:Earlier的、锁屏期间没留在Notifications栏里的,这里None
             put("recordedSince", STAMP.format(Instant.ofEpochMilli(view.sinceMs).atZone(zone)))
             if (view.sinceMs > from) put("incomplete", true)
-            // 有Notifications", "但Source档位不够格没给出来的 App:只Speak有几个
+            // 有Notifications、但Source档位不够格没给出来的 App:只Speak有几个
             if (view.withheldApps > 0) put("appsWithheld", view.withheldApps)
             if (!messages) {
                 put("apps", JsonArray(entries.groupBy { it.packageName }.map { (pkg, list) ->
@@ -166,7 +166,7 @@ internal object NoticesRead : AgentTool {
     private val DAY = DateTimeFormatter.ISO_LOCAL_DATE
     private val MONTH = DateTimeFormatter.ofPattern("yyyy-MM", Locale.ENGLISH)
 
-    /** 存着的各天(各周", "各月)的归纳:一句一项,New的那份在前,同一份里按原来的次序;分页", "筛选和原文一样。 */
+    /** 存着的各天(各周、各月)的归纳:一句一项,New的那份在前,同一份里按原来的次序;分页、筛选和原文一样。 */
     private suspend fun digests(source: NoticeSource, viewName: String, level: DigestLevel, app: String?, query: String?, offset: Int): ToolExecution {
         val got = source.digests(level) ?: return fail("notices_unavailable",
             "The stored digests could not be read just now (they may have just been turned off, or the store is busy). This does not mean there are none: tell the user they could not be read.")
@@ -204,7 +204,7 @@ internal object NoticesRead : AgentTool {
                     put("period", period(d))
                     // 那段Time还没过完时做的:只到做的那一刻为止
                     if (d.partial) put("soFarAsOf", STAMP.format(Instant.ofEpochMilli(d.madeAtMs).atZone(zone)))
-                    // 做这一份时有几句放不Down", "没看到:这一份None照着那段Time的All写
+                    // 做这一份时有几句放不Down、没看到:这一份None照着那段Time的All写
                     if (d.leftOut > 0) put("inputsLeftOut", d.leftOut)
                     put("apps", JsonArray(l.apps.map { JsonPrimitive(label(it)) }))
                     put("text", untrusted(l.text, TEXT_CHARS))

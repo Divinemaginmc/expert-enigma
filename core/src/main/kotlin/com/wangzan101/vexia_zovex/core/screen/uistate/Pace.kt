@@ -6,7 +6,7 @@ import kotlin.random.Random
 
 /**
  * Web鼠标([com.wangzan101.vexia_zovex.core.cap.web.cdp.InputPacing])和Phone手势([com.wangzan101.vexia_zovex.core.cap.phone.GesturePacing])
- * 共用的节奏原件:区间里有界地随机取Value", "略带弧度的二次贝塞尔", "两头慢Medium间Fast的缓动。
+ * 共用的节奏原件:区间里有界地随机取Value、略带弧度的二次贝塞尔、两头慢Medium间Fast的缓动。
  */
 object Pace {
     /** [r] 里随机取一个(含两端);区间只有一个Value时就是它。 */
@@ -19,7 +19,7 @@ object Pace {
     fun bow(random: Random, dist: Double, fraction: Double, maxPx: Double): Double =
         min(dist * fraction, maxPx) * random.nextDouble(-1.0, 1.0)
 
-    /** 二次贝塞尔的控制点:[from]", "[to] 连线的Medium点沿法线偏 [bow]。两点重合时就是Medium点。 */
+    /** 二次贝塞尔的控制点:[from]、[to] 连线的Medium点沿法线偏 [bow]。两点重合时就是Medium点。 */
     fun control(from: Pair<Double, Double>, to: Pair<Double, Double>, bow: Double): Pair<Double, Double> {
         val (x0, y0) = from
         val (x1, y1) = to

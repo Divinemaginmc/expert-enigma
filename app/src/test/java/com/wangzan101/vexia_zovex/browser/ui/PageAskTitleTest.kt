@@ -7,7 +7,7 @@ import org.junit.Test
 class PageAskTitleTest {
     @Test fun shortTitlesStayAsTheyAre() {
         assertEquals("这一页讲了什么", pageAskTitle("这一页讲了什么"))
-        assertEquals(" ", pageAskTitle(null))
+        assertEquals("", pageAskTitle(null))
         assertEquals("字".repeat(16), pageAskTitle("字".repeat(16)))
     }
 

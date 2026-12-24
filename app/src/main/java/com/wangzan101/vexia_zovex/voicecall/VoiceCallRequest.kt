@@ -10,13 +10,13 @@ const val ECHO_WINDOW_CAPACITY_CHARS = 500
  *
  * ① None当轮转写 → Reject(例外:这通会话里Server端从没回过任何转写结果——比如兼容Server没开转写——User又开过口,
  * None转写可核对,就认Model给的原话,不让Tools永远过不了闸);② callId 已见过(含跨轮重放)→ Reject;
- * ③ utterance 不是在复述当轮转写([DeskWords.matches]:容忍Change写——Realtime modelListen的是Sound,不是那份转写,数字写法", "
- * 省略的词", "标点", "Language变体都会不同;添了Large段User没Speak的话", "orSpeak的是另一件事则拒)→ Reject;
+ * ③ utterance 不是在复述当轮转写([DeskWords.matches]:容忍Change写——Realtime modelListen的是Sound,不是那份转写,数字写法、
+ * 省略的词、标点、Language变体都会不同;添了Large段User没Speak的话、orSpeak的是另一件事则拒)→ Reject;
  * ④ 当轮整句转写Large半是回声窗里助手刚Speak过的话(播音回流成了User转写)→ Reject。按整句判,不By model摘的片段判:
  * User从刚念的问题里挑一个选项Answer(「七点还是八点?」→「七点吧」)不算回声;太短的一句(不到
  * [ECHO_MIN_CHARS] 个字)分不清是回声还是BriefAnswer,也不算;
- * ⑤ Pass → Accept(User整句原文)。交给Background的永远是整句——Model摘片段只用来核对,摘掉否定词", "条件Change不了User的意思。
- * 一句话可以办几件事:放行不消费转写,同一轮里各次Calls都带整句,各件办哪部分由前台的Title", "备注Speak明;
+ * ⑤ Pass → Accept(User整句原文)。交给Background的永远是整句——Model摘片段只用来核对,摘掉否定词、条件Change不了User的意思。
+ * 一句话可以办几件事:放行不消费转写,同一轮里各次Calls都带整句,各件办哪部分由前台的Title、备注Speak明;
  * UserDown一轮开口([onUserTurnStart])orNew转写登记时,Up一轮转写作废。
  *
  * 它也是这通Phone给前台执行器的原话核对([DeskWords]):过闸时 words 已Use成整句,执行时再核对一遍是放行过的。
@@ -32,13 +32,13 @@ class VoiceCallRequest(
     /** 当轮User转写,只留最New一条;UserDown一轮开口时作废。 */
     private var currentTranscript: String? = null
 
-    /** 这通会话里Server端回过转写结果(有字", "空的", "Error的都算):回过就Speak明它在转写,当轮没转写就拒。 */
+    /** 这通会话里Server端回过转写结果(有字、空的、Error的都算):回过就Speak明它在转写,当轮没转写就拒。 */
     private var transcribing = false
 
     /** User开过口(Server端报过FromTalk)。 */
     private var userSpoke = false
 
-    /** Recent放行过的原话(过闸的转写", "User打的字),前台执行Tools时据此核对;只留Recent [ACCEPTED_KEPT] 条。 */
+    /** Recent放行过的原话(过闸的转写、User打的字),前台执行Tools时据此核对;只留Recent [ACCEPTED_KEPT] 条。 */
     private val accepted = ArrayDeque<String>()
 
     /** 这句是Recent放行过的User原话时原样Back(过闸时已是整句)。 */
@@ -68,7 +68,7 @@ class VoiceCallRequest(
         userSpoke = true
     }
 
-    /** Server端回了一次转写结果(final", "空", "Error都算)。 */
+    /** Server端回了一次转写结果(final、空、Error都算)。 */
     @Synchronized
     fun onTranscriptionObserved() {
         transcribing = true
@@ -90,7 +90,7 @@ class VoiceCallRequest(
             ?: return VoiceCallDecision.Reject
         if (!DeskWords.matches(transcript, utterance)) return VoiceCallDecision.Reject
         val normalizedTranscript = normalizeForMatch(transcript)
-        val echo = normalizeForMatch(echoWindow.snapshot().joinToString(" "))
+        val echo = normalizeForMatch(echoWindow.snapshot().joinToString(""))
         if (isMostlyEcho(normalizedTranscript, echo)) return VoiceCallDecision.Reject
         remember(transcript)
         return VoiceCallDecision.Accept(transcript)

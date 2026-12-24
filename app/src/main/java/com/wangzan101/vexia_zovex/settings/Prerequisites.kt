@@ -18,7 +18,7 @@ data class SystemStatus(
     val builtinShell: BuiltinShellStatus,
     val accessibility: AccessibilityState,
     val notificationsAllowed: Boolean,
-    /** 「Needs you」Notifications频道被Useror系统调到了High优先级以Down(不弹出", "可能不响)。 */
+    /** 「Needs you」Notifications频道被Useror系统调到了High优先级以Down(不弹出、可能不响)。 */
     val attentionLowered: Boolean = false,
     /** 「Task results」Notifications频道同理。 */
     val resultLowered: Boolean = false,
@@ -42,7 +42,7 @@ data class SystemStatus(
     val helperRestart: HelperRestart = HelperRestart.None,
     /** 开机后User还没解锁过一次([android.os.UserManager.isUserUnlocked] 为假):Accessibility service这时本来就绑不Up。 */
     val userLocked: Boolean = false,
-    /** Shizuku 的安装", "运行和GrantStatus。 */
+    /** Shizuku 的安装、运行和GrantStatus。 */
     val shizuku: ShizukuPlatformState = ShizukuPlatformState.Unavailable,
     /** Wireless debugging是否Paired;为空表示沿用 [builtinShell]。 */
     val wirelessPaired: Boolean? = null,
@@ -54,35 +54,35 @@ data class SystemStatus(
 sealed interface Problem {
     /** 安卓 12 以Down未启用 Vexia Zovex 的Phone controlCapabilities。 */
     data object SystemTooOld : Problem
-    /** Built-in helper没在运行(没Settings", "Wireless debugging is off", "正在连", "Error)。 */
+    /** Built-in helper没在运行(没Settings、Wireless debugging is off、正在连、Error)。 */
     data class PhoneHelper(val status: BuiltinShellStatus) : Problem
     /** [userLocked] 为真时没在运行是因为开机后还没解锁过;[restrictedSettings] 为真时系统可能Block绑定。 */
     data class Accessibility(val state: AccessibilityState, val userLocked: Boolean = false, val restrictedSettings: Boolean = false) : Problem
     data object NoModel : Problem
     /** 不挡任务,只是看不到进度和「需要You」提醒。 */
     data object NotificationsOff : Problem
-    /** 「Needs you」(接管", "提问", "确认)or「Task results」的Notifications被调Low了,不弹出,可能看不到;[attention]", "[result] Speak明是哪个。 */
+    /** 「Needs you」(接管、提问、确认)or「Task results」的Notifications被调Low了,不弹出,可能看不到;[attention]、[result] Speak明是哪个。 */
     data class AttentionLowered(val attention: Boolean, val result: Boolean) : Problem
-    /** 不挡任务:安卓 12", "13 的Virtual displayNone独立焦点,BackgroundActions可能让主屏的Input焦点短暂丢失。 */
+    /** 不挡任务:安卓 12、13 的Virtual displayNone独立焦点,BackgroundActions可能让主屏的Input焦点短暂丢失。 */
     data object FocusMayLeak : Problem
 }
 
 /** Start前的检查;界面据此Notes,任务入口据此拦住。 */
 object Prerequisites {
-    /** Phone App Actions的最LowVersions;Chat", "Web和Sandbox不需要这项Capabilities。 */
+    /** Phone App Actions的最LowVersions;Chat、Web和Sandbox不需要这项Capabilities。 */
     const val MIN_SDK = 31
     /** 安卓 14 起Virtual display能有自己的焦点,不再影响主屏。 */
     const val OWN_FOCUS_SDK = 34
     private fun isWarning(p: Problem) = p == Problem.NotificationsOff || p == Problem.FocusMayLeak || p is Problem.AttentionLowered
 
     data class Check(val problems: List<Problem>) {
-        /** 挡住任务的问题。Phone control的系统Versions", "Built-in helper", "None障碍只在ActionsPhone App 时需要。 */
+        /** 挡住任务的问题。Phone control的系统Versions、Built-in helper、None障碍只在ActionsPhone App 时需要。 */
         val blockers: List<Problem> get() = problems.filter { !isWarning(it) && !phoneOnly(it) }
         val canStartTask: Boolean get() = blockers.isEmpty()
         /** 能ActionsPhone App。 */
         val phoneReady: Boolean get() = problems.none(::phoneOnly)
         /**
-         * Settings首页顶UpNotes的那一个:只挑要先处理才能用的问题。Notifications", "焦点这类不挡任务的提醒是Preferences,
+         * Settings首页顶UpNotes的那一个:只挑要先处理才能用的问题。Notifications、焦点这类不挡任务的提醒是Preferences,
          * 在各自那一行和页面里Speak,不占顶Up。
          */
         val headline: Problem? get() = problems.firstOrNull { !isWarning(it) }

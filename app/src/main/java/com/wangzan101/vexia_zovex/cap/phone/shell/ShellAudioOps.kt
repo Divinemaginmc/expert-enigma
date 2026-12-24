@@ -4,7 +4,7 @@ import android.os.Binder
 import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.MODE_RE
 import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.parsePlayAudioMode
 
-// 助手Server:Mute", "Audio模式与通话Audio身份
+// 助手Server:Mute、Audio模式与通话Audio身份
 internal fun ShellService.audioMuted(packageName: String, user: Int?, muted: Boolean): Boolean = synchronized(this.muted) {
     val key = AppAudioKey.of(packageName, user)
     if (muted) {

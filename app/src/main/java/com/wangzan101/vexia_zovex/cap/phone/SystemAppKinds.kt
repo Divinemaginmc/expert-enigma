@@ -11,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 问系统This phoneUp负责某一类的 App:Standard的 App 类别", "能接这类动作的。
+ * 问系统This phoneUp负责某一类的 App:Standard的 App 类别、能接这类动作的。
  * 不写任何厂商的Package名,Phone自己Speak了算。能看到的Package由清单里列可启动 App 的 `<queries>` 决定。
  */
 class SystemAppKinds(private val context: Context) : AppKindLookup {

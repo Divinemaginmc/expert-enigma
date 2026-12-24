@@ -23,9 +23,9 @@ class McpOAuthTest {
         val server = MockWebServer().also { it.start() }
         try {
             val base = server.url("/").newBuilder().host("127.0.0.1").build().toString().trimEnd('/')
-            server.enqueue(json(" ""{"resource":"$base/mcp","authorization_servers":["$base"],"scopes_supported":["mcp","read"]}" ""))
-            server.enqueue(json(" ""{"authorization_endpoint":"$base/authorize","token_endpoint":"$base/token","registration_endpoint":"$base/register"}" ""))
-            server.enqueue(json(" ""{"client_id":"cid","client_secret":"sec"}" ""))
+            server.enqueue(json("""{"resource":"$base/mcp","authorization_servers":["$base"],"scopes_supported":["mcp","read"]}"""))
+            server.enqueue(json("""{"authorization_endpoint":"$base/authorize","token_endpoint":"$base/token","registration_endpoint":"$base/register"}"""))
+            server.enqueue(json("""{"client_id":"cid","client_secret":"sec"}"""))
 
             val oauth = McpOAuth(OkHttpClient())
             val meta = oauth.discover(serverUrl(server))
@@ -41,7 +41,7 @@ class McpOAuthTest {
             val post = server.takeRequest()
             assertEquals("/register", post.path)
             val body = post.body.readUtf8()
-            assertTrue(body.contains("\"token_endpoint_auth_method\":\"none\" "))
+            assertTrue(body.contains("\"token_endpoint_auth_method\":\"none\""))
             assertTrue(body.contains("http://127.0.0.1:7777/auth/callback"))
         } finally {
             server.shutdown()
@@ -78,8 +78,8 @@ class McpOAuthTest {
         val server = MockWebServer().also { it.start() }
         try {
             val base = server.url("/").newBuilder().host("127.0.0.1").build().toString().trimEnd('/')
-            server.enqueue(json(" ""{"access_token":"at1","refresh_token":"rt1","expires_in":3600,"token_type":"Bearer"}" ""))
-            server.enqueue(json(" ""{"access_token":"at2","expires_in":3600}" ""))
+            server.enqueue(json("""{"access_token":"at1","refresh_token":"rt1","expires_in":3600,"token_type":"Bearer"}"""))
+            server.enqueue(json("""{"access_token":"at2","expires_in":3600}"""))
             val oauth = McpOAuth(OkHttpClient())
             val meta = McpOAuthServer(
                 authorizationEndpoint = "$base/authorize".toUrl(),
@@ -112,7 +112,7 @@ class McpOAuthTest {
         try {
             val base = server.url("/").newBuilder().host("127.0.0.1").build().toString().trimEnd('/')
             server.enqueue(
-                json(" ""{"error":"invalid_grant","error_description":"code expired: secret-detail"}" "")
+                json("""{"error":"invalid_grant","error_description":"code expired: secret-detail"}""")
                     .setResponseCode(400),
             )
             val oauth = McpOAuth(OkHttpClient())
@@ -136,10 +136,10 @@ class McpOAuthTest {
             server.enqueue(MockResponse().setResponseCode(404))
             server.enqueue(
                 MockResponse().setResponseCode(401)
-                    .setHeader("WWW-Authenticate", "Bearer resource_metadata=\"$base/prm\" "),
+                    .setHeader("WWW-Authenticate", "Bearer resource_metadata=\"$base/prm\""),
             )
-            server.enqueue(json(" ""{"resource":"$base/mcp","authorization_servers":["$base"]}" ""))
-            server.enqueue(json(" ""{"authorization_endpoint":"$base/authorize","token_endpoint":"$base/token"}" ""))
+            server.enqueue(json("""{"resource":"$base/mcp","authorization_servers":["$base"]}"""))
+            server.enqueue(json("""{"authorization_endpoint":"$base/authorize","token_endpoint":"$base/token"}"""))
             val meta = McpOAuth(OkHttpClient()).discover(serverUrl(server))
             assertEquals("$base/authorize", meta.authorizationEndpoint.toString())
         } finally {
@@ -189,7 +189,7 @@ class McpOAuthTest {
                 "/.well-known/openid-configuration/org/a%2Fb",
                 "/org/a%2Fb/.well-known/openid-configuration",
             ),
-            " " to listOf("/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"),
+            "" to listOf("/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"),
         )) {
             val server = MockWebServer().also { it.start() }
             try {
@@ -209,10 +209,10 @@ class McpOAuthTest {
         override fun dispatch(request: RecordedRequest): MockResponse {
             val path = request.path.orEmpty()
             if (path == "/.well-known/oauth-protected-resource") {
-                return json(" ""{"resource":"$base/mcp","authorization_servers":["$issuer"]}" "")
+                return json("""{"resource":"$base/mcp","authorization_servers":["$issuer"]}""")
             }
             val at = metadata[path] ?: return MockResponse().setResponseCode(404)
-            return json(" ""{"issuer":"$at","authorization_endpoint":"$at/authorize","token_endpoint":"$at/token"}" "")
+            return json("""{"issuer":"$at","authorization_endpoint":"$at/authorize","token_endpoint":"$at/token"}""")
         }
     }
 
@@ -220,8 +220,8 @@ class McpOAuthTest {
         val server = MockWebServer().also { it.start() }
         try {
             val base = server.url("/").newBuilder().host("127.0.0.1").build().toString().trimEnd('/')
-            server.enqueue(json(" ""{"authorization_servers":["$base"]}" ""))
-            server.enqueue(json(" ""{"authorization_endpoint":"http://example.com/authorize","token_endpoint":"$base/token"}" ""))
+            server.enqueue(json("""{"authorization_servers":["$base"]}"""))
+            server.enqueue(json("""{"authorization_endpoint":"http://example.com/authorize","token_endpoint":"$base/token"}"""))
             val error = runCatching { McpOAuth(OkHttpClient()).discover(serverUrl(server)) }.exceptionOrNull()
             assertNotNull(error)
             assertTrue(error is McpOAuthException)

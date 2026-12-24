@@ -114,7 +114,7 @@ internal class AppPaceSaver(
 }
 
 /**
- * Settings › Phone control › Operating pace:Up面是All apps 的全局三档,Down面Per-app pace:列出PhoneUp装着的 App(图标", "Name", "档位),点一行选
+ * Settings › Phone control › Operating pace:Up面是All apps 的全局三档,Down面Per-app pace:列出PhoneUp装着的 App(图标、Name、档位),点一行选
  * Follow global / Fast / Standard / Human-like。Set per app过的在Up面一组;Built in careful App 装了的话第一次Open时已是「Human-like」
  * (见 [FeatureFlags.appPaceOverrides])。分组按进来时定,Change了不当场挪Location。
  */
@@ -132,7 +132,7 @@ fun AppPaceScreen(
     var overrides by remember { mutableStateOf<Map<String, OperatingPace>?>(null) }
     var pinned by remember { mutableStateOf<Set<String>>(emptySet()) }
     var apps by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
-    var search by rememberSaveable { mutableStateOf(" ") }
+    var search by rememberSaveable { mutableStateOf("") }
     var editing by remember { mutableStateOf<AppPaceItem?>(null) }
     val state = rememberLazyListState()
 
@@ -227,7 +227,7 @@ fun AppPaceScreen(
     }
 }
 
-/** 一个 App:图标", "Name,Right边是它的档位;点整行Change。 */
+/** 一个 App:图标、Name,Right边是它的档位;点整行Change。 */
 @Composable
 private fun AppPaceRow(item: AppPaceItem, value: String, first: Boolean, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors

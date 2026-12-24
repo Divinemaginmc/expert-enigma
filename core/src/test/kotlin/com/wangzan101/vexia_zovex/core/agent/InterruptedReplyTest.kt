@@ -31,7 +31,7 @@ import org.junit.Test
 
 /**
  * 插话撤掉正在流式Output的请求时,User已经看到的那段字记进历史,接在插话前面;
- * Reply刚OK先Speak完", "插话随后才到时,Speak完的那段挂到插话Up方(界面不丢)。
+ * Reply刚OK先Speak完、插话随后才到时,Speak完的那段挂到插话Up方(界面不丢)。
  */
 class InterruptedReplyTest {
     private fun spec() = RunSpec(RunId("r1"), "查Today的天气", "thread-1")
@@ -64,7 +64,7 @@ class InterruptedReplyTest {
     }
 
     private fun List<Message>.vexia_zovexTexts() =
-        filter { it.role == Role.Assistant && it.author == Author.Vexia Zovex }.map { m -> m.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text } }
+        filter { it.role == Role.Assistant && it.author == Author.Vexia Zovex }.map { m -> m.parts.filterIsInstance<Part.Text>().joinToString("") { it.text } }
 
     @Test fun keepsTheTextTheUserSawRightBeforeTheSteer() = runTest {
         val events = Events()
@@ -87,7 +87,7 @@ class InterruptedReplyTest {
 
     @Test fun textClearedByARetryIsNotKept() = runTest {
         val events = Events()
-        val messages = steerDuring(listOf("先看一Down", " "), events)
+        val messages = steerDuring(listOf("先看一Down", ""), events)
         assertTrue(messages.vexia_zovexTexts().isEmpty())
         assertTrue(events.interrupted.isEmpty())
     }
@@ -124,7 +124,7 @@ class InterruptedReplyTest {
         fun detail(name: String) = states.filter { it.first == name }.map { it.second }
     }
 
-    // Reply刚OK先Speak完", "插话随后才到:Reply照常记进历史,Speak完的那段(全文,不截短)发给界面挂到插话Up方,不算被打断
+    // Reply刚OK先Speak完、插话随后才到:Reply照常记进历史,Speak完的那段(全文,不截短)发给界面挂到插话Up方,不算被打断
     @Test fun aReplyThatFinishedJustBeforeTheSteerIsKeptOnScreen() = runTest {
         val full = "Today晴,Maximum 25 度,傍晚有风。"
         val inbox = RunInbox()

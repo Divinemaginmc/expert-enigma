@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.update
 import com.wangzan101.vexia_zovex.chat.ui.ChatReduce.fromTurn
 import com.wangzan101.vexia_zovex.files.ui.LibraryFileHandle
 
-/** 共用Status:屏Up这个Conversations的界面Status", "各Conversations草稿", "在跟的任务", "DeleteMedium的Conversations,以及各块都要用的草稿与ConversationsSmallTools。 */
+/** 共用Status:屏Up这个Conversations的界面Status、各Conversations草稿、在跟的任务、DeleteMedium的Conversations,以及各块都要用的草稿与ConversationsSmallTools。 */
 internal class ChatSession(private val vm: ChatViewModel) {
     private val store = vm.store
     private val shownTask = vm.shownTask
@@ -105,7 +105,7 @@ internal class ChatSession(private val vm: ChatViewModel) {
     /** 还没删完的。 */
     val deleting = mutableSetOf<String>()
 
-    /** Recent一次分支CopyWorkspace的结果(超过Up限", "目标已有 inbox 等);界面Notes完调 [clearBranchCopy]。 */
+    /** Recent一次分支CopyWorkspace的结果(超过Up限、目标已有 inbox 等);界面Notes完调 [clearBranchCopy]。 */
     val _branchCopy = MutableStateFlow<BranchCopyResult?>(null)
     val parked = mutableMapOf<String, Parked>()
     val parkedJobs = mutableMapOf<String, Job>()
@@ -127,14 +127,14 @@ internal class ChatSession(private val vm: ChatViewModel) {
         attachmentUri(attachment)?.let { PendingAttachment(it, attachment.name, attachment.size, attachment.photo) }
     }
 
-    /** Stop的那一轮:交代还在写时标Up「正在Edit」;写OK了", "写不成就去掉。 */
+    /** Stop的那一轮:交代还在写时标Up「正在Edit」;写OK了、写不成就去掉。 */
     fun withSummarizing(ex: Exchange, set: Set<String> = summarizing.value): Exchange {
         val st = ex.status as? ExchangeStatus.Cancelled ?: return ex
         val on = st.summary == null && ex.runId != null && ex.runId in set
         return if (st.summarizing == on) ex else ex.copy(status = st.copy(summarizing = on))
     }
 
-    /** Server对外的那几项(接管进度", "有None屏", "Export的Files)此刻是不是屏Up这个Conversations的任务的:看ShowMedium的是谁。 */
+    /** Server对外的那几项(接管进度、有None屏、Export的Files)此刻是不是屏Up这个Conversations的任务的:看ShowMedium的是谁。 */
     fun ownTask() = shownTask.value?.first == _ui.value.conversationId
 
     fun withNotes(ex: Exchange, notes: Map<String, RunNotes>): Exchange {
@@ -161,7 +161,7 @@ internal class ChatSession(private val vm: ChatViewModel) {
     /** 这个Conversations存Down的轮次,连同各轮Export的Files和此刻的Memory与SkillsNotes。 */
     fun saved(conversationId: String): List<Exchange> = saved(savedRecords(conversationId))
 
-    /** 读盘", "解析这个Conversations存Down的轮次;可以在Background线程调(解析整份Conversations JSON 不该占主线程)。 */
+    /** 读盘、解析这个Conversations存Down的轮次;可以在Background线程调(解析整份Conversations JSON 不该占主线程)。 */
     fun savedRecords(conversationId: String): List<Pair<Turn, List<SharedFile>>> =
         runCatching { store.records(conversationId) }.getOrDefault(emptyList())
 
@@ -188,7 +188,7 @@ internal class ChatSession(private val vm: ChatViewModel) {
 }
 
 /**
- * 并行时切走的", "任务还在跑的Conversations:那一问一答(原话", "Standard", "步骤", "Files)和开没开过屏都留着,
+ * 并行时切走的、任务还在跑的Conversations:那一问一答(原话、Standard、步骤、Files)和开没开过屏都留着,
  * Background按它自己任务的Status接着Update步骤,切回来原样接Up。任务Until时丢掉(那一轮由Server存进Conversations)。
  */
 internal class Parked(val exchange: Exchange, val screenSeen: Boolean, val pipClosed: Boolean = false)

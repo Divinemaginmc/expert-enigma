@@ -45,8 +45,8 @@ class VendorProtocolsTest {
     }
 
     @Test fun `concatenated json objects split even with braces in strings`() {
-        val list = VendorHttp.jsonObjects(" ""{"a":"}{"}
-{"b":{"c":1}}{"d":2}" "")
+        val list = VendorHttp.jsonObjects("""{"a":"}{"}
+{"b":{"c":1}}{"d":2}""")
         assertEquals(3, list.size)
         assertEquals("}{", list[0].path("a").string())
     }
@@ -54,11 +54,11 @@ class VendorProtocolsTest {
     @Test fun `volc stream joins audio and stops on an error code`() {
         val a = Base64.getEncoder().encodeToString(byteArrayOf(1, 2))
         val b = Base64.getEncoder().encodeToString(byteArrayOf(3))
-        val body = " ""{"code":0,"data":"$a"}
+        val body = """{"code":0,"data":"$a"}
 {"code":0,"data":"$b"}
-{"code":20000000,"message":"ok","data":null}" ""
+{"code":20000000,"message":"ok","data":null}"""
         assertArrayEquals(byteArrayOf(1, 2, 3), VendorTts.parseVolc(body))
-        assertThrows(ModelError.Server::class.java) { VendorTts.parseVolc(" ""{"code":40000001,"message":"bad"}" "") }
+        assertThrows(ModelError.Server::class.java) { VendorTts.parseVolc("""{"code":40000001,"message":"bad"}""") }
     }
 
     @Test fun `volc body carries speaker, pcm 24k and speech rate`() {
@@ -69,18 +69,18 @@ class VendorProtocolsTest {
     }
 
     @Test fun `minimax maps status codes and decodes hex pcm`() {
-        val ok = VendorTts.parseMiniMax(obj(" ""{"data":{"audio":"0102"},"extra_info":{"audio_sample_rate":24000},"base_resp":{"status_code":0}}" ""))
+        val ok = VendorTts.parseMiniMax(obj("""{"data":{"audio":"0102"},"extra_info":{"audio_sample_rate":24000},"base_resp":{"status_code":0}}"""))
         assertArrayEquals(byteArrayOf(1, 2), ok.pcm)
         assertThrows(ModelError.Auth::class.java) {
-            VendorTts.parseMiniMax(obj(" ""{"base_resp":{"status_code":1004,"status_msg":"auth"}}" ""))
+            VendorTts.parseMiniMax(obj("""{"base_resp":{"status_code":1004,"status_msg":"auth"}}"""))
         }
     }
 
     @Test fun `tencent errors become categorized`() {
         assertThrows(ModelError.Auth::class.java) {
-            VendorStt.parseTencent(obj(" ""{"Response":{"Error":{"Code":"AuthFailure.SignatureFailure","Message":"x"}}}" ""))
+            VendorStt.parseTencent(obj("""{"Response":{"Error":{"Code":"AuthFailure.SignatureFailure","Message":"x"}}}"""))
         }
-        assertEquals("hi", VendorStt.parseTencent(obj(" ""{"Response":{"Result":"hi"}}" "")).path("Result").string())
+        assertEquals("hi", VendorStt.parseTencent(obj("""{"Response":{"Result":"hi"}}""")).path("Result").string())
     }
 
     @Test fun `tencent signing is stable and scoped by date and service`() {
@@ -98,7 +98,7 @@ class VendorProtocolsTest {
     }
 
     @Test fun `xfyun words are joined and first frame has business params`() {
-        val words = VendorStt.xfyunWords(obj(" ""{"data":{"result":{"ws":[{"cw":[{"w":"You"}]},{"cw":[{"w":"OK"}]}]},"status":2}}" ""))
+        val words = VendorStt.xfyunWords(obj("""{"data":{"result":{"ws":[{"cw":[{"w":"You"}]},{"cw":[{"w":"OK"}]}]},"status":2}}"""))
         assertEquals("YouOK", words)
         val first = obj(VendorStt.xfyunAudioFrame("app", "zh", 0, ByteArray(2)))
         assertEquals("app", first.path("common", "app_id").string())
@@ -107,9 +107,9 @@ class VendorProtocolsTest {
     }
 
     @Test fun `azure and deepgram parsing`() {
-        assertEquals("hello", VendorStt.parseAzure(obj(" ""{"RecognitionStatus":"Success","DisplayText":"hello"}" "")))
-        assertEquals(" ", VendorStt.parseAzure(obj(" ""{"RecognitionStatus":"NoMatch"}" "")))
-        assertEquals("hi", VendorStt.parseDeepgram(obj(" ""{"results":{"channels":[{"alternatives":[{"transcript":"hi"}]}]}}" "")))
+        assertEquals("hello", VendorStt.parseAzure(obj("""{"RecognitionStatus":"Success","DisplayText":"hello"}""")))
+        assertEquals("", VendorStt.parseAzure(obj("""{"RecognitionStatus":"NoMatch"}""")))
+        assertEquals("hi", VendorStt.parseDeepgram(obj("""{"results":{"channels":[{"alternatives":[{"transcript":"hi"}]}]}}""")))
         assertEquals("zh-CN", VendorStt.azureLocale(null))
         assertEquals("en-US", VendorStt.azureLocale("en"))
     }
@@ -124,7 +124,7 @@ class VendorProtocolsTest {
         val text = "第一句话Speak完了。第二句话也Speak完了。第三句。"
         val pieces = VendorTts.pieces(text, 10)
         assertTrue(pieces.all { it.length <= 10 })
-        assertEquals(text, pieces.joinToString(" "))
+        assertEquals(text, pieces.joinToString(""))
     }
 
     @Test fun `vendor model joins pieces into one wav at the first rate`() = runBlocking {

@@ -22,10 +22,10 @@ class AttachmentMessageTest {
         assertTrue(p.hasAttachments)
     }
 
-    /** 旧Conversations里存Down的写法:Name里带括号", "只有AttachmentsNone话", "LargeSmall是字节。 */
+    /** 旧Conversations里存Down的写法:Name里带括号、只有AttachmentsNone话、LargeSmall是字节。 */
     @Test fun oldMessagesParseTheSameWay() {
         val p = AttachmentMessage.parse("Attachments:/workspace/inbox/报表 (1).csv(2 KB)\nAttachments:/workspace/inbox/x(512 B)")
-        assertEquals(" ", p.words)
+        assertEquals("", p.words)
         assertEquals(listOf("/workspace/inbox/报表 (1).csv", "/workspace/inbox/x"), p.files.map { it.path })
         assertEquals(listOf("2 KB", "512 B"), p.files.map { it.size })
         assertTrue(p.photos.isEmpty())
@@ -47,7 +47,7 @@ class AttachmentMessageTest {
         assertEquals("查一Down", p.words)
         assertEquals(1, p.photos.size)
         assertEquals(1, p.files.size)
-        assertEquals("Attachments:/workspace/inbox/a.png(3 KB)", AttachmentLines.compose(" ", listOf("/workspace/inbox/a.png" to "3 KB")))
+        assertEquals("Attachments:/workspace/inbox/a.png(3 KB)", AttachmentLines.compose("", listOf("/workspace/inbox/a.png" to "3 KB")))
         // 交给任务的写法和以前一样
         assertEquals(text, ChatViewModel.withAttachments("查一Down", listOf("/workspace/inbox/a.png" to 3072L, "/workspace/inbox/b.docx" to 1024L * 1024)))
     }
@@ -117,10 +117,10 @@ class AttachmentMessageTest {
     }
 
     @Test fun sendNeedsWordsOrAttachmentsAndNotWhileCopying() {
-        assertFalse(AttachTray.canSend(" ", emptyList(), importing = false))
+        assertFalse(AttachTray.canSend("", emptyList(), importing = false))
         assertFalse(AttachTray.canSend("  ", emptyList(), importing = false))
         assertTrue(AttachTray.canSend("hi", emptyList(), importing = false))
-        assertTrue(AttachTray.canSend(" ", listOf(file), importing = false))
+        assertTrue(AttachTray.canSend("", listOf(file), importing = false))
         assertFalse(AttachTray.canSend("hi", listOf(file), importing = true))
     }
 }

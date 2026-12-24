@@ -4,25 +4,25 @@ import kotlin.math.abs
 import kotlin.math.floor
 
 /**
- * 一段话Speak得长", "Speech inputServer只解Recent一截(解码窗口)时,把一份份Medium间结果接成到此刻的全文。纯逻辑。
+ * 一段话Speak得长、Speech inputServer只解Recent一截(解码窗口)时,把一份份Medium间结果接成到此刻的全文。纯逻辑。
  *
  * [carried] 是已经留住的字,[tail] 是还在变的那截,界面Up两截直接相连。窗口往后挪了一份New结果进来时:
- * 1. 先找New结果的开头落在已Show的字里的哪个Location:只比字母和数字(标点", "空格", "LargeSmall写不算),
+ * 1. 先找New结果的开头落在已Show的字里的哪个Location:只比字母和数字(标点、空格、LargeSmall写不算),
  *    拿New结果开头 [LOOK] 个字逐个Location对,对Up最多的那个Location算数(Allow个别字被Change写),一样多时取离按Time估的LocationRecent的;
- *    对Up的不到一半", "or少于 3 个,当没找到,退回按Time比例估。
- * 2. 重叠的那截里,开头 [HOLD] 个字沿用已Show的:New结果的开头是窗口的最前面,前文被截掉了,最容易解错", "解重;
+ *    对Up的不到一半、or少于 3 个,当没找到,退回按Time比例估。
+ * 2. 重叠的那截里,开头 [HOLD] 个字沿用已Show的:New结果的开头是窗口的最前面,前文被截掉了,最容易解错、解重;
  *    同一截字在Up一份里前面还有Up文,更可信。往后找到两份连着 [RUN] 个字一样的地方才Use成New结果
  *    (两份可以错开 [SLACK] 个字;不在英文单词or数字Medium间Use)。[REACH] 个字之内找不到一样的,就从窗口开头整份Use成New结果。
  *
  * 只用于按着时的Preview;最终Text不经过这里。
  */
 internal class PartialStitch {
-    /** 已经留住的字:平时只往后加;New结果和已Show的对不Up", "or重叠里找不到一样的地方时,退回到窗口开头为止。 */
-    var carried = " "
+    /** 已经留住的字:平时只往后加;New结果和已Show的对不Up、or重叠里找不到一样的地方时,退回到窗口开头为止。 */
+    var carried = ""
         private set
 
     /** 还在变的那截。 */
-    var tail = " "
+    var tail = ""
         private set
 
     /** Up一份结果的窗口开头落在 [carried] + [tail] 里的Location。 */
@@ -33,7 +33,7 @@ internal class PartialStitch {
 
     /** Use了一段话(Up一段已经整段定Down):从头来,不和Up一段对齐。 */
     fun reset() {
-        carried = " "; tail = " "; anchor = 0; lastStart = 0; lastDuration = 0; seen = false
+        carried = ""; tail = ""; anchor = 0; lastStart = 0; lastDuration = 0; seen = false
     }
 
     /** 一份Medium间结果 [partial],它的窗口从 [startMs] 到 [durationMs](缺了就沿用Up一份的);空的不算。 */

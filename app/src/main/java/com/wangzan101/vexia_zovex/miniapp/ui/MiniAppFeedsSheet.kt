@@ -52,7 +52,7 @@ import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 
-/** 一条Data sourceLine end放什么：开关，or者（Notifications类", "关着", "NoneNotification access时）「Turn on notification access」。 */
+/** 一条Data sourceLine end放什么：开关，or者（Notifications类、关着、NoneNotification access时）「Turn on notification access」。 */
 enum class FeedControl { Switch, GrantAccess }
 
 /** NoneNotification access时开不了Notifications类Data source，按钮Use成去开Use权；已经开着的照样给开关，能关掉。 */
@@ -65,12 +65,12 @@ internal fun shownApps(state: FeedState?, feed: FeedDecl): List<String> {
     return state?.apps.orEmpty().ifEmpty { on.apps }
 }
 
-/** 面板里要的：CurrentVersions的Data source", "各自的开关Status", "Notification access", "用到的ApplyName。 */
+/** 面板里要的：CurrentVersions的Data source、各自的开关Status、Notification access、用到的ApplyName。 */
 private class FeedsView(val feeds: List<FeedDecl>, val states: Map<String, FeedState>, val authorized: Boolean, val labels: Map<String, String>)
 
 /**
- * 「Data source」面板（设计稿 §9）：每条一行，Title", "种类和什么时候", "开关。Notifications类点这一行选Record notifications from；
- * NoneNotification access时开不了，Line endUse成「Turn on notification access」（回到页面时重New看一次）。开关在Background办（排计划", "Change登记），办的时候都点不了。
+ * 「Data source」面板（设计稿 §9）：每条一行，Title、种类和什么时候、开关。Notifications类点这一行选Record notifications from；
+ * NoneNotification access时开不了，Line endUse成「Turn on notification access」（回到页面时重New看一次）。开关在Background办（排计划、Change登记），办的时候都点不了。
  */
 @Composable
 fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
@@ -99,7 +99,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf<FeedDecl?>(null) }
 
-    /** 开关", "UseApply都在Background办；办完重读。 */
+    /** 开关、UseApply都在Background办；办完重读。 */
     fun change(block: () -> Boolean) {
         if (busy) return
         busy = true
@@ -238,14 +238,14 @@ private class PickApp(val pkg: String, val label: String)
 private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: (List<String>) -> Unit) {
     val context = LocalContext.current
     var picked by remember { mutableStateOf(chosen) }
-    var query by remember { mutableStateOf(" ") }
+    var query by remember { mutableStateOf("") }
     val apps by produceState<List<PickApp>?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { launcherApps(context, chosen) }.getOrDefault(emptyList()) }
     }
     MiniAppSheet(stringResource(R.string.miniapp_feed_apps_title), "miniapp-feed-apps", onDismiss) {
         val c = VexiaZovexTheme.colors
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            SearchField(query, { query = it }, stringResource(R.string.search), onClear = { query = " " })
+            SearchField(query, { query = it }, stringResource(R.string.search), onClear = { query = "" })
         }
         ListRow(
             null, stringResource(R.string.miniapp_feed_apps_any), first = true,

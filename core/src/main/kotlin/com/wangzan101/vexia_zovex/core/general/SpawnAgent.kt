@@ -36,10 +36,10 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 internal object SpawnAgent : AgentTool {
-    /** 子任务Default的Steps", "StepsUp限。 */
+    /** 子任务Default的Steps、StepsUp限。 */
     const val DEFAULT_STEPS = 15
     const val MAX_STEPS = 40
-    /** 子Task resultsDefault留多少字", "最多留多少字", "最少留多少字。 */
+    /** 子Task resultsDefault留多少字、最多留多少字、最少留多少字。 */
     const val DEFAULT_RESULT_CHARS = 4_000
     const val MAX_RESULT_CHARS = 8_000
     const val MIN_RESULT_CHARS = 500
@@ -101,7 +101,7 @@ internal object SpawnAgent : AgentTool {
         val child = RunSpec(RunId(UUID.randomUUID().toString()), goal, parent.threadId,
             provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended,
                 groupChat = parent.provenance.groupChat, ownerParent = parent.provenance.ownerTask),
-            // 和主任务一样能Actions(点", "滑", "填", "跑命令),确认照主任务那一套。一次只派一个时主任务在等它,Phone屏借给它;
+            // 和主任务一样能Actions(点、滑、填、跑命令),确认照主任务那一套。一次只派一个时主任务在等它,Phone屏借给它;
             // 并排派的几个各开一个WebTabs,Phone屏只有一块,不给。Data source的 Run 派出的子任务也只能看它那一个Mini apps(设计稿 §10.1)
             capabilities = if (parallelChild) setOf("web", "sandbox", MINIAPP) else setOf("phone", "web", "sandbox", MINIAPP),
             parent = parent.id, stepBudget = steps,

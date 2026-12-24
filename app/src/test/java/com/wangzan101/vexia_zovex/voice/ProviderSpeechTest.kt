@@ -65,7 +65,7 @@ class ProviderSpeechTest {
         var called = false
         val s = ProviderSpeech(FakeRecorder(300), { called = true; "x" }, scope)
         s.release()
-        assertEquals(listOf(SpeechEvent.Final(" ")), events(s))
+        assertEquals(listOf(SpeechEvent.Final("")), events(s))
         assertFalse(called)
     }
 

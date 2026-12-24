@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.prompt.Prompts
 import com.wangzan101.vexia_zovex.core.tool.AgentTool
 import com.wangzan101.vexia_zovex.core.tool.ToolContext
 
-/** ImagesCapabilities:Generate", "Change图", "存Photos。NoneConfiguringImage model时整个Capabilities不装,Tools也不发给Model。 */
+/** ImagesCapabilities:Generate、Change图、存Photos。NoneConfiguringImage model时整个Capabilities不装,Tools也不发给Model。 */
 const val IMAGE = "image"
 
 internal class ImageCapability(

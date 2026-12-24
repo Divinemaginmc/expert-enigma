@@ -64,7 +64,7 @@ fun McpServersScreen(store: McpServerStore, onBack: () -> Unit) {
         targetState = dest,
         depth = { it.route.depth(if (it.serverId != null) McpRoute.Manage else it.customFrom) },
         states = pageStates,
-        pageKey = { "${it.route.name}:${it.serverId ?: " "}" },
+        pageKey = { "${it.route.name}:${it.serverId ?: ""}" },
     ) { currentDest ->
         when (currentDest.route) {
             McpRoute.List -> McpServerListScreen(

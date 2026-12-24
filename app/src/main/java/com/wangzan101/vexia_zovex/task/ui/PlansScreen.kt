@@ -95,7 +95,7 @@ internal fun ReminderNotificationWarning() {
 }
 
 /**
- * Saved的Scheduled task:分「Running」「Paused」两段,每条三行(做什么", "什么时候与Down次", "Up次结果),Right边开关。
+ * Saved的Scheduled task:分「Running」「Paused」两段,每条三行(做什么、什么时候与Down次、Up次结果),Right边开关。
  * 点一行升起Actions面板，可ViewRun history。RightUp角可手动New；Save后让调度器重New布置系统闹钟。
  */
 @Composable
@@ -170,7 +170,7 @@ fun PlansScreen(
                 }
             }
         }
-        // 熄屏", "锁屏时有要处理的(Exact alarms", "电池", "Automatic解锁)才放一行,点了去Phone control处理
+        // 熄屏、锁屏时有要处理的(Exact alarms、电池、Automatic解锁)才放一行,点了去Phone control处理
         if (deviceAccess != null) ScreenOffSummaryRow(deviceAccess, onOpenScreenOff)
         if (snapshot.triggers.isNotEmpty()) FooterNote(tr(R.string.plans_footer))
     }
@@ -311,19 +311,19 @@ private fun PlanRow(plan: TriggerDefinition, title: String, last: TriggerWindow?
     ) { VexiaZovexSwitch(plan.enabled, onToggle, enabled = canToggle) }
 }
 
-/** 计划页的三段:运行Medium", "Stopped", "Done。 */
+/** 计划页的三段:运行Medium、Stopped、Done。 */
 internal enum class PlanSection { Running, Stopped, Completed }
 
-/** 副Title里的Status:运行Medium", "Running", "Done", "Checked", "Error", "Result needs checking", "Paused。 */
+/** 副Title里的Status:运行Medium、Running、Done、Checked、Error、Result needs checking、Paused。 */
 internal enum class PlanRowStatus { Running, RunningNow, Done, Checked, Failed, ResultPending, Paused }
 
-/** 这一次已经派出", "还没定Down来:一次性计划被认领时 enabled 会被置 false,但这不算跑完。 */
+/** 这一次已经派出、还没定Down来:一次性计划被认领时 enabled 会被置 false,但这不算跑完。 */
 private val RUN_IN_FLIGHT = setOf(TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched)
 
 /**
  * 计划归哪一段。Recent一次仍在途就算运行Medium，哪怕 enabled 已是 false（一次性计划到点被认领时就是这样）。
- * Done:单次计划(NoneInterval", "None日历Time)关着", "这次没在跑且时刻已过——跑完送达后调度器会把它删掉;
- * Stopped:其余关着的,Package括User手动Pause", "还没到点的单次计划(它还能再Open)。
+ * Done:单次计划(NoneInterval、None日历Time)关着、这次没在跑且时刻已过——跑完送达后调度器会把它删掉;
+ * Stopped:其余关着的,Package括User手动Pause、还没到点的单次计划(它还能再Open)。
  */
 internal fun planSection(plan: TriggerDefinition, windows: List<TriggerWindow>, nowMs: Long): PlanSection = when {
     plan.enabled || latestPlanWindow(windows, plan.id)?.state in RUN_IN_FLIGHT -> PlanSection.Running
@@ -347,9 +347,9 @@ private val LATEST_WINDOW_ORDER: Comparator<TriggerWindow> =
     compareBy<TriggerWindow> { it.claimedAtMs }.thenBy { it.dueAtMs }
 
 /**
- * 计划Recent的一次窗口:优先在途窗口,其余按认领Time", "再按到期Time取最New(和 [TriggerSnapshot.recentWindows] 一致)。
- * 在途窗口Works就是Recent认领的一次(一次没收尾不会认领New的一次),手动执行Until得早", "原时段之后才被认领时也会选它;
- * 但一条比RecentRecords还早的未收尾Records不能盖住之后才Until的窗口,否则分段", "行Status和轮询会互相矛盾。
+ * 计划Recent的一次窗口:优先在途窗口,其余按认领Time、再按到期Time取最New(和 [TriggerSnapshot.recentWindows] 一致)。
+ * 在途窗口Works就是Recent认领的一次(一次没收尾不会认领New的一次),手动执行Until得早、原时段之后才被认领时也会选它;
+ * 但一条比RecentRecords还早的未收尾Records不能盖住之后才Until的窗口,否则分段、行Status和轮询会互相矛盾。
  * 不能按到期Time选:原时段的到期TimeEarlier,会选到已Until的手动执行窗口。
  */
 internal fun latestPlanWindow(windows: List<TriggerWindow>, planId: String): TriggerWindow? {
@@ -360,7 +360,7 @@ internal fun latestPlanWindow(windows: List<TriggerWindow>, planId: String): Tri
 }
 
 /**
- * 开关能不能拨。Paused", "一次性(NoneInterval和日历Time)且 nextAt 已过的计划一律不能Open again:
+ * 开关能不能拨。Paused、一次性(NoneInterval和日历Time)且 nextAt 已过的计划一律不能Open again:
  * 它可能因为手动执行还在「运行Medium」,orUp次Error/Skipped留在「Done」;Open会按过期的 nextAt 重排闹钟而误触发。
  * 其余交给 [canToggle],循环计划和未到点计划保持原行为。
  */
@@ -368,7 +368,7 @@ internal fun canTogglePlan(plan: TriggerDefinition, windows: List<TriggerWindow>
     if (!plan.enabled && plan.intervalMs == null && plan.calendarTime == null && plan.nextAtMs <= nowMs) false
     else plan.canToggle(windows)
 
-/** 列表里的Time:Today", "Tomorrow直接写,其余Date用界面Language的Medium等Format;钟点跟系统的 12/24 hours制。 */
+/** 列表里的Time:Today、Tomorrow直接写,其余Date用界面Language的Medium等Format;钟点跟系统的 12/24 hours制。 */
 internal fun formatPlanTime(ms: Long, use24Hour: Boolean): String {
     val zdt = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
     val date = PlanTimeFormat.formatFriendlyDate(zdt.toLocalDate(), java.time.LocalDate.now(zdt.zone), tr(R.string.plans_today), tr(R.string.plans_tomorrow), uiLocale())
@@ -384,7 +384,7 @@ private fun miniAppNames(context: Context, plans: List<TriggerDefinition>): Map<
 
 /**
  * Data source排的计划 id → 给人看的Title（Data source自己的Name，见 [com.wangzan101.vexia_zovex.core.miniapp.Feeds.planTitle]）；
- * 计划的 goal 是给None人在场的 Run 的，带着固定收尾和Mini apps id。None这类计划时不读清单，读不出来的就不在表里", "照旧Show goal。
+ * 计划的 goal 是给None人在场的 Run 的，带着固定收尾和Mini apps id。None这类计划时不读清单，读不出来的就不在表里、照旧Show goal。
  */
 private fun feedPlanTitles(context: Context, plans: List<TriggerDefinition>): Map<String, String> {
     val feedPlans = plans.filter { it.miniappId != null && it.miniappFeed != null }
@@ -397,7 +397,7 @@ private fun feedPlanTitles(context: Context, plans: List<TriggerDefinition>): Ma
 }
 
 /**
- * 什么时候跑,用人话写:「Daily 08:00」「周一", "周三 08:00」「每 30 分钟」「12月15日 09:00」。
+ * 什么时候跑,用人话写:「Daily 08:00」「周一、周三 08:00」「每 30 分钟」「12月15日 09:00」。
  * Time zone和Phone不同时才在后面写Up;一次性的写Date和时刻,不再另写「Down次」。
  */
 internal fun planRepeatText(plan: TriggerDefinition, use24Hour: Boolean): String {
@@ -415,7 +415,7 @@ internal fun planRepeatText(plan: TriggerDefinition, use24Hour: Boolean): String
     }
 }
 
-/** Up次结果:Time", "结果;那次检查Remember了Value时一起Show(检查Error", "结果Unknown的那一次NoneValue,不拿Earlier的充数)。 */
+/** Up次结果:Time、结果;那次检查Remember了Value时一起Show(检查Error、结果Unknown的那一次NoneValue,不拿Earlier的充数)。 */
 private fun lastResult(plan: TriggerDefinition, w: TriggerWindow, use24Hour: Boolean): String {
     val value = plan.lastValue?.takeIf { w.state in setOf(TriggerWindowState.Skipped, TriggerWindowState.ActionDispatched, TriggerWindowState.Delivered) }
     return if (value != null) tr(R.string.plans_last_value, formatPlanTime(w.dueAtMs, use24Hour), windowLabel(w), value)
@@ -436,15 +436,15 @@ private fun windowLabel(w: TriggerWindow): String = when (w.state) {
     TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched -> tr(R.string.plans_running_now)
 }
 
-/** Failed的那一次Remember的原因（设计稿 §17：计划页ShowError原因），压成一行；没记", "只有空白or不是Error时为 null，照旧只写「Failed」。 */
+/** Failed的那一次Remember的原因（设计稿 §17：计划页ShowError原因），压成一行；没记、只有空白or不是Error时为 null，照旧只写「Failed」。 */
 internal fun failedReason(w: TriggerWindow): String? =
     w.reason?.takeIf { w.state == TriggerWindowState.Failed }?.trim()?.replace(Regex("\\s*\\n\\s*"), " ")?.ifBlank { null }
 
 /**
  * Enabled计划到点且进入可执行窗口时重读。计划的Recent一次（和列表的「Up次」同一次）None yet定Down来时也接着重读。
- * 只有送达", "Skipped", "Error不会再变（和 `TriggerStore.mark` 一样）。
+ * 只有送达、Skipped、Error不会再变（和 `TriggerStore.mark` 一样）。
  * 「Result needs checking」有两种：任务Server在结果存Down后先停了，判完结局几秒内就Change成送达orError，要接着重读；
- * 派发Forward程重启", "派发Error记的那种永远定不Down来。分不出是哪种，就从页面头一次看到它Unknown算起，最多再重读 [pendingMaxMs]，过了当它定Down了。
+ * 派发Forward程重启、派发Error记的那种永远定不Down来。分不出是哪种，就从页面头一次看到它Unknown算起，最多再重读 [pendingMaxMs]，过了当它定Down了。
  */
 internal class PlanRunsInFlight(private val pendingMaxMs: Long = PENDING_POLL_MAX_MS) {
     private val pendingSince = mutableMapOf<String, Long>()

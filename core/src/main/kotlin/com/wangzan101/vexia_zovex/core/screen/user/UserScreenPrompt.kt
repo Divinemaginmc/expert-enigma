@@ -12,7 +12,7 @@ import java.util.Locale
  * 带着User屏幕的一句话给Model时的写法,只在这里。和Photos里的Images(Attachments,照旧是Files)分开:
  * - User这句话本身写成「User刚截Down他正在看的屏幕(App,时刻),None附言 / 附言:…」(不让Screenshot时照实Speak没截到);
  * - 屏Up的字和编号是另一段Context([detail]),None附言时再带Up按屏幕猜意图的规矩;
- * - 之前几轮里的屏幕只剩一行([earlier]):App", "时刻和屏Up开头几个字,要再看按编号回看。
+ * - 之前几轮里的屏幕只剩一行([earlier]):App、时刻和屏Up开头几个字,要再看按编号回看。
  */
 object UserScreenPrompt {
     /** 之前几轮里那一屏留几个字的开头。 */
@@ -35,7 +35,7 @@ object UserScreenPrompt {
     }
 
     /**
-     * this screen的Details(Context正文):编号", "App", "时刻", "屏Up的字(套Up不可信Mark:屏Up的字是别人or App 写的);
+     * this screen的Details(Context正文):编号、App、时刻、屏Up的字(套Up不可信Mark:屏Up的字是别人or App 写的);
      * [noWords] 时接Up按屏幕猜意图的规矩,[askVision] 时Speak看不到图可以问Vision model。不让Screenshot的页面只Speak截不到该怎么回。
      */
     fun detail(screen: UserScreen, noWords: Boolean, askVision: Boolean, zone: ZoneId): String {

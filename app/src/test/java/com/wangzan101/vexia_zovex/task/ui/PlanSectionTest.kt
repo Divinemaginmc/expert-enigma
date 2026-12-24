@@ -52,7 +52,7 @@ class PlanSectionTest {
         }
     }
 
-    // User手动Pause的计划(还没到点", "循环计划", "日历计划)照旧归Stopped;None窗口时行Status仍是Paused
+    // User手动Pause的计划(还没到点、循环计划、日历计划)照旧归Stopped;None窗口时行Status仍是Paused
     @Test fun pausedPlansStayStopped() {
         val pausedOnce = oneShot(enabled = false, nextAtMs = 5_000L)
         assertEquals(PlanSection.Stopped, planSection(pausedOnce, emptyList(), 1_000L))
@@ -73,7 +73,7 @@ class PlanSectionTest {
         assertEquals(PlanRowStatus.Paused, planRowStatus(pausedCalendar, null))
     }
 
-    // 真正跑完送达", "orError/Skipped后保留的一次性计划照旧归Done
+    // 真正跑完送达、orError/Skipped后保留的一次性计划照旧归Done
     @Test fun finishedOneShotStaysCompleted() {
         val due = 1_000L
         val plan = oneShot(enabled = false, nextAtMs = due)
@@ -89,7 +89,7 @@ class PlanSectionTest {
         }
     }
 
-    // 手动执行Until得早", "原时段之后才被认领时,Recent一次按认领Time选到在途的那次:分段", "行Status", "轮询都看它
+    // 手动执行Until得早、原时段之后才被认领时,Recent一次按认领Time选到在途的那次:分段、行Status、轮询都看它
     @Test fun latestWindowPicksTheInFlightOneAfterAManualRun() {
         val due = 8_000L
         val manualAt = 8_300L
@@ -115,14 +115,14 @@ class PlanSectionTest {
         assertTrue(PlanRunsInFlight().check(snapshot, scheduledAt))
     }
 
-    // None在途窗口时,Recent一次按认领Time", "再按到期Time取(和列表的Run records排序一致)
+    // None在途窗口时,Recent一次按认领Time、再按到期Time取(和列表的Run records排序一致)
     @Test fun latestWindowWithoutInFlightUsesClaimedTimeFirst() {
         val older = TriggerWindow("once", dueAtMs = 100L, claimedAtMs = 100L, state = TriggerWindowState.Delivered)
         val newer = TriggerWindow("once", dueAtMs = 90L, claimedAtMs = 200L, state = TriggerWindowState.Failed)
         assertEquals(newer, latestPlanWindow(listOf(older, newer), "once"))
     }
 
-    // 更晚认领", "已经Until的窗口仍是Recent一次:Earlier的未收尾Records不能盖住它,否则分段", "行Status和轮询会互相矛盾
+    // 更晚认领、已经Until的窗口仍是Recent一次:Earlier的未收尾Records不能盖住它,否则分段、行Status和轮询会互相矛盾
     @Test fun newerSettledWindowWinsOverAnOlderUnfinishedOne() {
         val stale = TriggerWindow("once", dueAtMs = 1_000L, claimedAtMs = 1_000L, state = TriggerWindowState.Claimed)
         val newer = TriggerWindow("once", dueAtMs = 2_000L, claimedAtMs = 2_000L, state = TriggerWindowState.Failed)

@@ -7,7 +7,7 @@ import org.junit.Test
 class CardTitleTest {
     @Test fun shortTitlesStayAsTheyAre() {
         assertEquals("帮我给张三发个祝福", cardTitle("帮我给张三发个祝福"))
-        assertEquals(" ", cardTitle(null))
+        assertEquals("", cardTitle(null))
         assertEquals("字".repeat(12), cardTitle("字".repeat(12)))
     }
 

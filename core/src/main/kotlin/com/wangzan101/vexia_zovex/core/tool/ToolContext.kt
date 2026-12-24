@@ -18,7 +18,7 @@ import com.wangzan101.vexia_zovex.core.trigger.ScheduleAdmin
 import com.wangzan101.vexia_zovex.core.run.ChildRunHost
 import com.wangzan101.vexia_zovex.core.run.RunSpec
 
-/** 本任务的Configuring(Model", "Skills", "Memory", "开关);Capabilities各自的Port与开关在Capabilities里。 */
+/** 本任务的Configuring(Model、Skills、Memory、开关);Capabilities各自的Port与开关在Capabilities里。 */
 internal class ToolConfig(
     val visionEnabled: Boolean,
     val skills: GuideCatalog?,
@@ -39,23 +39,23 @@ internal class ToolConfig(
     val childHost: ChildRunHost? = null,
     /** 这个Conversations里User发来的屏幕;None时不提供 view_user_screen。 */
     val userScreens: com.wangzan101.vexia_zovex.core.screen.user.UserScreenSource? = null,
-    /** User的个人Skills;给了(且有SkillsDirectory", "User本次Speak的话)才提供 skill_save。 */
+    /** User的个人Skills;给了(且有SkillsDirectory、User本次Speak的话)才提供 skill_save。 */
     val personalSkills: com.wangzan101.vexia_zovex.core.learn.skills.PersonalSkills? = null,
-    /** Change Vexia Zovex 自己Settings的白名单入口;为空时不提供 settings_list", "settings_set。 */
+    /** Change Vexia Zovex 自己Settings的白名单入口;为空时不提供 settings_list、settings_set。 */
     val selfConfig: com.wangzan101.vexia_zovex.core.self.SelfConfig? = null,
-    /** 存Down的Run records;给了", "而这个Conversations之前有记过运行的轮次时提供 history_read。 */
+    /** 存Down的Run records;给了、而这个Conversations之前有记过运行的轮次时提供 history_read。 */
     val runRecords: com.wangzan101.vexia_zovex.core.run.record.RunRecords? = null,
     /** UserConfiguring并启用的Web search;为空时不提供 web_search。 */
     val webSearch: com.wangzan101.vexia_zovex.core.search.WebSearch? = null,
-    /** 读 Vexia Zovex 自己的Status;只对PhoneUp", "有User的 UI 主任务给。 */
+    /** 读 Vexia Zovex 自己的Status;只对PhoneUp、有User的 UI 主任务给。 */
     val self: com.wangzan101.vexia_zovex.core.self.SelfPort? = null,
-    /** Actions Vexia Zovex 自己的界面/Files/Notifications/Clipboard;和 [self] 一样只对PhoneUp", "有User的 UI 主任务给。 */
+    /** Actions Vexia Zovex 自己的界面/Files/Notifications/Clipboard;和 [self] 一样只对PhoneUp、有User的 UI 主任务给。 */
     val selfOperate: com.wangzan101.vexia_zovex.core.self.SelfPort? = null,
     /** Save a captured PNG in this task's workspace; screen tools do not depend on the sandbox capability. */
     val saveScreenshot: (suspend (String, ByteArray) -> String)? = null,
     /** 跨会话任务摘要;给了才提供 task_memory_search / task_memory_timeline / task_memory_step。 */
     val taskMemory: com.wangzan101.vexia_zovex.core.learn.memory.TaskMemoryStore? = null,
-    /** 这两天的Notifications原文和存着的各天", "各周", "各月的归纳(主动Capabilities攒Down的);给了才提供 notices_read。 */
+    /** 这两天的Notifications原文和存着的各天、各周、各月的归纳(主动Capabilities攒Down的);给了才提供 notices_read。 */
     val notices: com.wangzan101.vexia_zovex.core.proactive.NoticeSource? = null,
     /** Download别人Share的Skills(带 Vexia Zovex 的Network proxy);给了才提供 skill_import。 */
     val skillFetch: com.wangzan101.vexia_zovex.core.learn.skills.SkillFetch? = null,
@@ -67,7 +67,7 @@ internal class ToolConfig(
 internal const val MAX_QUIET_MEMORY_REFUSALS = 12
 
 /**
- * Tools执行时共用的东西:Configuring", "Check材料", "Capabilities放进来的东西([get]),以及跨Tools的少量Status(被拒的Pay申报", "AllowOpen的链接……)。
+ * Tools执行时共用的东西:Configuring、Check材料、Capabilities放进来的东西([get]),以及跨Tools的少量Status(被拒的Pay申报、AllowOpen的链接……)。
  * Tools本身NoneStatus,都从这里取。有界面的Capabilities的Reading the screenStatus也是放进来的一份,由界面Status一侧取用。
  */
 internal class ToolContext(
@@ -81,7 +81,7 @@ internal class ToolContext(
 ) {
     private val parts = HashMap<CapabilityKey<*>, Any>()
 
-    /** 同轮Read共用Port和已有Screenshot,Calls编号", "Memory候选等各存一份。 */
+    /** 同轮Read共用Port和已有Screenshot,Calls编号、Memory候选等各存一份。 */
     fun forRead(id: String) = ToolContext(config, EvidenceLog(), tools, scripts, shots).also {
         it.parts.putAll(parts)
         it.callId = id
@@ -98,12 +98,12 @@ internal class ToolContext(
     /** 本次任务有NoneOKOpen过 App;None时Check器知道None屏幕可对照。 */
     var appOpened = false
     /** 本次Calls的编号;页面Script里的动作按它编号。 */
-    var callId = " "
+    var callId = ""
     /** 这次Calls走到了哪个外部 MCP Connection器(Configuring里的Name);只在分发进入 MCP Actions期间非空,进Run records。 */
     var mcpConnector: String? = null
     /** MCP CallsFrom时Notifications一次(界面把任务标成「正在Calls X MCP」);Back的闭Package在CallsUntil时收回。 */
     var onMcpCallStarted: ((String) -> (() -> Unit))? = null
-    /** 自己不动界面的Tools(页面Script)里的动作经它回到执行入口;Read onlyCalls", "Test里不给时里面的动作一律不做。 */
+    /** 自己不动界面的Tools(页面Script)里的动作经它回到执行入口;Read onlyCalls、Test里不给时里面的动作一律不做。 */
     var sub: SubActions? = null
     /** 自身Tools的当次Approve;由 AgentLoop 把等UserAnswer的那条路接进来,Test里Use成假实现。 */
     var ask: AskPort? = null
@@ -136,8 +136,8 @@ internal class ToolContext(
 
     private val memoryRefusals = mutableSetOf<String>()
     /**
-     * 记一次按规矩不收的Memory写入;Back这一次还算不算「只是答复", "不计入连续Error」:头一回不收这一条,
-     * 而且本任务不收的还没超过 [MAX_QUIET_MEMORY_REFUSALS] 条。同一条被原样再提(答复里Speak了别再试)", "or者不收的攒得太多,
+     * 记一次按规矩不收的Memory写入;Back这一次还算不算「只是答复、不计入连续Error」:头一回不收这一条,
+     * 而且本任务不收的还没超过 [MAX_QUIET_MEMORY_REFUSALS] 条。同一条被原样再提(答复里Speak了别再试)、or者不收的攒得太多,
      * 就照常计Error,交给连续Error的守卫去停——PhoneUpDefault不限Steps,不能指望StepsUp限兜底。
      */
     fun noteMemoryRefusal(key: String): Boolean =

@@ -65,7 +65,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * Settings › Language and appearance:Appearance", "Accent color(一排色块)", "Images(Background image", "Logo)各一组;Language是一行,点进去在 [LanguagePickScreen] 里选。
+ * Settings › Language and appearance:Appearance、Accent color(一排色块)、Images(Background image、Logo)各一组;Language是一行,点进去在 [LanguagePickScreen] 里选。
  */
 @Composable
 fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onBack: () -> Unit) {
@@ -159,7 +159,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
     }
 }
 
-/** Accent color:一排色块,Tapping就Use;选Medium的套一圈环", "里面打勾,Down面写它的Name。 */
+/** Accent color:一排色块,Tapping就Use;选Medium的套一圈环、里面打勾,Down面写它的Name。 */
 @Composable
 private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (ThemeAccent) -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -202,7 +202,7 @@ private fun LanguagePickScreen(language: AppLanguage, onLanguage: (AppLanguage) 
     PageScaffold(stringResource(R.string.language_title), onBack) {
         GroupCard {
             Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE)) {
-                filterLanguages(" ").forEachIndexed { i, l ->
+                filterLanguages("").forEachIndexed { i, l ->
                     RadioRow(
                         languageLabel(l), selected = l == language, first = i == 0,
                         subtitle = languageHint(l, ui),
@@ -214,7 +214,7 @@ private fun LanguagePickScreen(language: AppLanguage, onLanguage: (AppLanguage) 
     }
 }
 
-/** 一种Language在Current界面Language里叫什么(阿拉伯语", "Japanese…);和界面同一种Language时不写。 */
+/** 一种Language在Current界面Language里叫什么(阿拉伯语、Japanese…);和界面同一种Language时不写。 */
 internal fun languageHint(l: AppLanguage, ui: Locale): String? {
     val tag = l.tag ?: return null
     val loc = Locale.forLanguageTag(tag)
@@ -222,7 +222,7 @@ internal fun languageHint(l: AppLanguage, ui: Locale): String? {
     return loc.getDisplayName(ui).replaceFirstChar { it.titlecase(ui) }
 }
 
-/** Language的Name:每种Language总用它自己的写法(日本語", "Español…),「Follow the system」按CurrentLanguage写。 */
+/** Language的Name:每种Language总用它自己的写法(日本語、Español…),「Follow the system」按CurrentLanguage写。 */
 @Composable
 fun languageLabel(l: AppLanguage): String = stringResource(
     when (l) {

@@ -17,7 +17,7 @@ import org.junit.Before
 import org.junit.Test
 import java.net.Socket
 
-/** 真的开一个Port(只绑本机回环),用 HTTP 客户端走一遍:门口", "协议", "交给前台的Tools", "近期Connection的统计。 */
+/** 真的开一个Port(只绑本机回环),用 HTTP 客户端走一遍:门口、协议、交给前台的Tools、近期Connection的统计。 */
 class McpHostHttpTest {
     private val fake = FakeRemoteTasks()
     private val desk = FakeDesk()
@@ -42,19 +42,19 @@ class McpHostHttpTest {
     }
 
     @Test fun fullRoundTrip() {
-        val (s0, init) = post(" ""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"desk","version":"1"}}}" "")
+        val (s0, init) = post("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"desk","version":"1"}}}""")
         assertEquals(200, s0)
         assertEquals("2025-11-25", Json.parseToJsonElement(init).jsonObject["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content)
-        assertEquals(202, post(" ""{"jsonrpc":"2.0","method":"notifications/initialized"}" "").first)
+        assertEquals(202, post("""{"jsonrpc":"2.0","method":"notifications/initialized"}""").first)
 
-        val (s1, sent) = post(" ""{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"vexia_zovex_send","arguments":{"text":"tell me the Android version"}}}" "")
+        val (s1, sent) = post("""{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"vexia_zovex_send","arguments":{"text":"tell me the Android version"}}}""")
         assertEquals(200, s1)
-        assertTrue(sent, sent.contains("\"conversation\":\"c1\" "))
+        assertTrue(sent, sent.contains("\"conversation\":\"c1\""))
         // 老一代握手时报的Name,之后的Calls接着认
         assertEquals("desk", (desk.sent.single()[0] as com.wangzan101.vexia_zovex.core.remote.ExternalDesk.Caller).label)
         assertEquals("tell me the Android version", desk.sent.single()[1])
-        val (_, read) = post(" ""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"vexia_zovex_read","arguments":{"conversation":"c1","cursor":"cur1"}}}" "")
-        assertTrue(read, read.contains("\"cursor\":\"cur2\" "))
+        val (_, read) = post("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"vexia_zovex_read","arguments":{"conversation":"c1","cursor":"cur1"}}}""")
+        assertTrue(read, read.contains("\"cursor\":\"cur2\""))
         assertEquals(listOf<Any?>("c1", "cur1", com.wangzan101.vexia_zovex.core.remote.ClientHolds.START_MS), desk.reads.single().drop(1))
 
         assertEquals(1, host.activity.value.recentClients)
@@ -62,9 +62,9 @@ class McpHostHttpTest {
     }
 
     @Test fun rejectsMissingTokenAndBrowsers() {
-        assertEquals(401, post(" ""{"jsonrpc":"2.0","id":1,"method":"ping"}" "", token = null).first)
-        assertEquals(401, post(" ""{"jsonrpc":"2.0","id":1,"method":"ping"}" "", token = "nope").first)
-        assertEquals(403, post(" ""{"jsonrpc":"2.0","id":1,"method":"ping"}" "", extra = mapOf("Origin" to "http://evil.example")).first)
+        assertEquals(401, post("""{"jsonrpc":"2.0","id":1,"method":"ping"}""", token = null).first)
+        assertEquals(401, post("""{"jsonrpc":"2.0","id":1,"method":"ping"}""", token = "nope").first)
+        assertEquals(403, post("""{"jsonrpc":"2.0","id":1,"method":"ping"}""", extra = mapOf("Origin" to "http://evil.example")).first)
         assertEquals(0, host.activity.value.recentClients)
     }
 
@@ -74,7 +74,7 @@ class McpHostHttpTest {
     }
 
     @Test fun keepsTheConnectionForSeveralRequests() {
-        repeat(3) { assertEquals(200, post(" ""{"jsonrpc":"2.0","id":$it,"method":"ping"}" "").first) }
+        repeat(3) { assertEquals(200, post("""{"jsonrpc":"2.0","id":$it,"method":"ping"}""").first) }
         assertEquals(1, client.connectionPool.connectionCount())
     }
 
@@ -98,7 +98,7 @@ class McpHostHttpTest {
                 "Transfer-Encoding: chunked\r\nExpect: 100-continue\r\nConnection: close\r\n\r\n").toByteArray())
             assertTrue(reader.readLine().startsWith("HTTP/1.1 100"))
             reader.readLine()
-            val body = " ""{"jsonrpc":"2.0","id":9,"method":"ping"}" ""
+            val body = """{"jsonrpc":"2.0","id":9,"method":"ping"}"""
             val half = body.length / 2
             out.write("${Integer.toHexString(half)}\r\n${body.substring(0, half)}\r\n".toByteArray())
             out.write("${Integer.toHexString(body.length - half)}\r\n${body.substring(half)}\r\n0\r\n\r\n".toByteArray())

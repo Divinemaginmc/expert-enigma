@@ -71,8 +71,8 @@ class RequestSlotTest {
 
     private inner class Env(val scope: TestScope, shared: Boolean = true, watch: Boolean = true) {
         val gauge = Gauge()
-        val judge = Held("triage", gauge, " ""[{"id":"n1","decision":"ignore","reason":"r"}]" "")
-        val distil = Held("learn", gauge, " ""{"signals":[]}" "")
+        val judge = Held("triage", gauge, """[{"id":"n1","decision":"ignore","reason":"r"}]""")
+        val distil = Held("learn", gauge, """{"signals":[]}""")
         val locked = MutableStateFlow(false)
         val inbox = NoticeInbox(clock = { scope.testScheduler.currentTime }, zone = { ZoneOffset.UTC })
         private val slot = RequestSlot()
@@ -104,7 +104,7 @@ class RequestSlotTest {
             scope.runCurrent()
         }
 
-        /** Stop看守(关掉功能", "Turn off Vexia Zovex)。 */
+        /** Stop看守(关掉功能、Turn off Vexia Zovex)。 */
         fun stop() {
             watches.forEach { it.cancel() }
             scope.runCurrent()
@@ -118,7 +118,7 @@ class RequestSlotTest {
         fun record(key: String = "k${++n}") = NoticeRecord(key, "com.chat", scope.testScheduler.currentTime + n, "title $key", "text $key")
     }
 
-    // 两边同时到点:一次只发一个(不是各发各的", "同时两个请求),判定先发,发完归纳接着发,两边都轮得到
+    // 两边同时到点:一次只发一个(不是各发各的、同时两个请求),判定先发,发完归纳接着发,两边都轮得到
     @Test fun onlyOneBackgroundRequestAtATimeAndBothGetATurn() = runTest {
         val e = Env(this)
         // 归纳先攒够一批(还没到判定的那一条)
@@ -217,7 +217,7 @@ class RequestSlotTest {
         assertEquals(1, e.gauge.most)
     }
 
-    // 看守Stop(关掉功能", "Turn off Vexia Zovex)时判定在发", "归纳等着:两边都收住,不趁机多发一个;再From看守,两边照常各轮一次
+    // 看守Stop(关掉功能、Turn off Vexia Zovex)时判定在发、归纳等着:两边都收住,不趁机多发一个;再From看守,两边照常各轮一次
     @Test fun stoppingAndRestartingTheWatchKeepsOneAtATime() = runTest {
         val e = Env(this)
         val batch = (1..LearnTuning.DUE_COUNT).map { e.record() }

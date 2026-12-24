@@ -36,7 +36,7 @@ import java.util.Collections
 import java.util.concurrent.TimeUnit
 
 /**
- * Voice packs的Download, delete。DownloadAddress照真的拼(镜像", "Release", "Up游)", "照真的过白名单,
+ * Voice packs的Download, delete。DownloadAddress照真的拼(镜像、Release、Up游)、照真的过白名单,
  * Test用的 HTTP 客户端把请求Change发到 MockWebServer,按「主机 + 路径」回Content。
  */
 class VoicePackInstallerTest {
@@ -83,7 +83,7 @@ class VoicePackInstallerTest {
         root.walkTopDown().forEach { it.setWritable(true) }
     }
 
-    private fun sha(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString(" ") { "%02x".format(it) }
+    private fun sha(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 
     private val commitA = "a".repeat(40)
     private val commitB = "b".repeat(40)
@@ -287,7 +287,7 @@ class VoicePackInstallerTest {
         assertFalse(hasModel())
     }
 
-    /** NewVersions已经Rename chatWorked", "删旧Versions时Error:commit 抛错,但Package已装OK,算OK。 */
+    /** NewVersions已经Rename chatWorked、删旧Versions时Error:commit 抛错,但Package已装OK,算OK。 */
     @Test fun commitThrowingAfterInstallCountsAsInstalled() = runTest {
         installManually(1)
         val e = entry(2)
@@ -304,7 +304,7 @@ class VoicePackInstallerTest {
         assertFalse(stagingOf(e).exists())
     }
 
-    // ---- 慢Download:Cancel", "Delete", "同一个Package只有一个Actions ----
+    // ---- 慢Download:Cancel、Delete、同一个Package只有一个Actions ----
 
     private fun serveSlowModel(e: VoicePackEntry) {
         serveRelease(e)
@@ -368,7 +368,7 @@ class VoicePackInstallerTest {
 
     // ---- 复审修正 ----
 
-    /** 启动补登记:Files装着", "Directory里NoneModel的Package补Up;Choose不动;已登记", "没装的都不写。 */
+    /** 启动补登记:Files装着、Directory里NoneModel的Package补Up;Choose不动;已登记、没装的都不写。 */
     @Test fun startupRestoresInstalledPackMissingFromCatalog() {
         installManually(1)
         val e = entry(2)
@@ -407,7 +407,7 @@ class VoicePackInstallerTest {
     }
 
     /**
-     * 装OKPackageLargeSmall对", "Content坏了(加载报「Voice packs已损坏」),卡片Up点「Download again」:同一VersionsDownload again", "Submit,
+     * 装OKPackageLargeSmall对、Content坏了(加载报「Voice packs已损坏」),卡片Up点「Download again」:同一VersionsDownload again、Submit,
      * Choose和VoiceDirectory里的Model照留(不经过Delete),已加载的那份Model释放,Down次用到加载NewFiles。
      */
     @Test fun sameVersionRedownloadKeepsSelectionAndReleasesTheEngine() {
@@ -418,7 +418,7 @@ class VoicePackInstallerTest {
             voiceCatalog.installVoicePack(e)
             voiceCatalog.setSttSelection(com.wangzan101.vexia_zovex.voice.model.SttSelection.Model(OnDeviceCatalog.ref("pk")))
             val before = voiceCatalog.state.value.selections
-            // LargeSmall一样", "Content不对:store.status 只看LargeSmall,还是 Installed
+            // LargeSmall一样、Content不对:store.status 只看LargeSmall,还是 Installed
             File(versionDir(2), "model.onnx").writeBytes("XXXXXXXXXX".toByteArray())
             assertEquals(VoicePackStatus.Installed, store.status(e))
             serveRelease(e)
@@ -441,7 +441,7 @@ class VoicePackInstallerTest {
         }
     }
 
-    /** 同一VersionsDownload again", "Rename chatError:旧的那份挪回原处照用,但这是Error,不能当成装OK了。 */
+    /** 同一VersionsDownload again、Rename chatError:旧的那份挪回原处照用,但这是Error,不能当成装OK了。 */
     @Test fun sameVersionRedownloadRenameFailureIsFailure() = runTest {
         installManually(2)
         val e = entry(2)

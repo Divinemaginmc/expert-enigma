@@ -2,12 +2,12 @@ package com.wangzan101.vexia_zovex.cap.phone.a11y
 
 /**
  * Agent 屏画面的New鲜度(帧时刻见 [AgentDisplay.lastFrameAt]):启动一个 App 之后交给Model的画面必须From该次启动之后的渲染帧,
- * 比较Virtual display生产者的Time戳和启动时Records的同源单调时钟（纳秒），避免放行启动前已入队", "启动后才Read的旧帧。
+ * 比较Virtual display生产者的Time戳和启动时Records的同源单调时钟（纳秒），避免放行启动前已入队、启动后才Read的旧帧。
  * Wait预算单独用毫秒计时。
- * 时钟", "Wait", "最New帧时刻都由Calls方注入,便于在 JVM Up测(同 [StillFrameRead])。
+ * 时钟、Wait、最New帧时刻都由Calls方注入,便于在 JVM Up测(同 [StillFrameRead])。
  */
 internal object FrameFreshness {
-    /** 启动收尾时等这次启动之后第一帧的Up限:冷启动首帧", "启动页动画绝Large多数在这之内。 */
+    /** 启动收尾时等这次启动之后第一帧的Up限:冷启动首帧、启动页动画绝Large多数在这之内。 */
     const val FRAME_WAIT_MS = 1_500L
     const val POLL_MS = 60L
 

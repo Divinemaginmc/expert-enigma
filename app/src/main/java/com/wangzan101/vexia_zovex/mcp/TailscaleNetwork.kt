@@ -12,7 +12,7 @@ import kotlinx.serialization.json.put
 
 /**
  * 「用 Tailscale」的子进程要知道Current网络:安卓 11 起普通程序读不了网卡列表(netlink 被拦),也None /etc/resolv.conf。
- * 这里从系统读Default网络的网卡", "Address和 DNS,拼成子进程认的 JSON;Default网络or它的Address变了就再交一次。
+ * 这里从系统读Default网络的网卡、Address和 DNS,拼成子进程认的 JSON;Default网络or它的Address变了就再交一次。
  */
 internal class TailscaleNetwork(context: Context, private val changed: (String) -> Unit) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)

@@ -30,7 +30,7 @@ class WebSocketConnection private constructor(
     /** 对端Turn off帧里的Status码和原因;没收到为 null。 */
     @Volatile var closeCode: Int? = null
         private set
-    @Volatile var closeReason: String = " "
+    @Volatile var closeReason: String = ""
         private set
 
     fun sendText(text: String) {
@@ -99,7 +99,7 @@ class WebSocketConnection private constructor(
     }
 
     /** 发Turn off帧;之后对端回的Turn off帧由 [receive] 收走。只发一次。 */
-    fun sendClose(code: Int = CLOSE_NORMAL, reason: String = " ") {
+    fun sendClose(code: Int = CLOSE_NORMAL, reason: String = "") {
         val r = reason.toByteArray(Charsets.UTF_8).let { if (it.size > 123) it.copyOf(123) else it }
         synchronized(writeLock) {
             if (closeSent) return

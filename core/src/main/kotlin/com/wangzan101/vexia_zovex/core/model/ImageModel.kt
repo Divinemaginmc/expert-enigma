@@ -6,9 +6,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.util.Base64
 
 /**
- * ImagesGenerateModel。和ConversationsModel分开：Image model的请求不是一段Conversations，也NoneTool calling", "Context", "思维链。
+ * ImagesGenerateModel。和ConversationsModel分开：Image model的请求不是一段Conversations，也NoneTool calling、Context、思维链。
  * Back的图按 [GeneratedImage] 交给Up层；HTTP/Providers错误仍用 [ModelError]，
- * 只有Images自己的限制（Not supported这种比例", "Change图", "解不开的图）用 [ImageError]。
+ * 只有Images自己的限制（Not supported这种比例、Change图、解不开的图）用 [ImageError]。
  */
 interface ImageModel {
     /** Model name，只用于Records。 */
@@ -65,7 +65,7 @@ data class ImageCapabilities(
 
 /** Images自己的限制：不是Providers的 HTTP 错误，RetryorChange model可能有用。 */
 sealed class ImageError(message: String) : Exception(message) {
-    /** 这个Model/API typeNot supported这次请求（比例", "Change图", "张数", "参考图）。 */
+    /** 这个Model/API typeNot supported这次请求（比例、Change图、张数、参考图）。 */
     class Unsupported(message: String) : ImageError(message)
 
     /** Back的不是能Speech input的Images（不是 PNG/JPEG/WebP/GIF，orContent坏了）。 */
@@ -165,14 +165,14 @@ internal fun decodeBase64Image(text: String, revisedPrompt: String? = null): Gen
 internal const val MAX_IMAGE_BYTES = 20 * 1024 * 1024
 
 /** 给 multipart 的Images挑一个Extensions名；不认识时按 png。 */
-internal fun extensionOf(mime: String): String = when (mime.substringAfter('/', " ").lowercase()) {
+internal fun extensionOf(mime: String): String = when (mime.substringAfter('/', "").lowercase()) {
     "jpeg", "jpg" -> "jpg"
     "webp" -> "webp"
     "gif" -> "gif"
     else -> "png"
 }
 
-/** 有的ProvidersBack链接:按 http(s)", "LargeSmall", "Files头校验后读进内存。 */
+/** 有的ProvidersBack链接:按 http(s)、LargeSmall、Files头校验后读进内存。 */
 internal suspend fun downloadImageUrl(http: okhttp3.OkHttpClient, url: String, revisedPrompt: String? = null): GeneratedImage {
     val parsed = url.toHttpUrlOrNull() ?: throw ImageError.BadImage("image url is not http(s)")
     if (parsed.scheme != "http" && parsed.scheme != "https") throw ImageError.BadImage("image url is not http(s)")

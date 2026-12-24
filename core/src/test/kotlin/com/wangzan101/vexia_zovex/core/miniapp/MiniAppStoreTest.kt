@@ -18,7 +18,7 @@ import org.junit.rules.TemporaryFolder
 import java.time.ZoneOffset
 import kotlin.random.Random
 
-/** Mini apps的Files布局（设计稿 §6.1）", "Versions与Fast照（§11.3）", "回退（§11.4）。 */
+/** Mini apps的Files布局（设计稿 §6.1）、Versions与Fast照（§11.3）、回退（§11.4）。 */
 class MiniAppStoreTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -92,13 +92,13 @@ class MiniAppStoreTest {
         assertNull(store.read(e.id, "ui/missing.html"))
         assertEquals(v1.canonicalFile, store.uiDir(e.id).canonicalFile)
         assertTrue("entries" in store.db(e.id).tables())
-        assertEquals(listOf(VersionInfo(1, now, " ")), store.versions(e.id))
+        assertEquals(listOf(VersionInfo(1, now, "")), store.versions(e.id))
         assertEquals(e.id, store.boundTo("conv-1"))
         assertNull(store.boundTo("conv-2"))
     }
 
-    // 两个Mini apps不同名:Import", "从Directory装", "ModelNew", "Rename chat,None论哪条路撞Up了已有的Name都加Up「 (2)」「 (3)」;
-    // 清单里的Name跟着Change,Model和User看到的是同一个Name(真机验收 E8:Imported副本和原来的同名,Model分不清", "查了原来那个)
+    // 两个Mini apps不同名:Import、从Directory装、ModelNew、Rename chat,None论哪条路撞Up了已有的Name都加Up「 (2)」「 (3)」;
+    // 清单里的Name跟着Change,Model和User看到的是同一个Name(真机验收 E8:Imported副本和原来的同名,Model分不清、查了原来那个)
     @Test fun namesStayDistinctOnEveryPath() {
         val a = create()
         val b = store.create(ledger, ui, AppOrigin.Imported, null)
@@ -116,7 +116,7 @@ class MiniAppStoreTest {
     }
 
     /**
-     * 前台每次调Model前都要Mini apps清单（复审 E3）：登记每次读，New", "Rename chat", "UseVersions", "删掉马Up反映；
+     * 前台每次调Model前都要Mini apps清单（复审 E3）：登记每次读，New、Rename chat、UseVersions、删掉马Up反映；
      * forVexiaZovex 同一版Read only一次清单（读过之后把盘Up的清单弄坏，照样给记住的）；读不出的不记，修OK了Down次就读到。
      */
     @Test fun deskAppsReadsEachVersionsManifestOnce() {
@@ -129,10 +129,10 @@ class MiniAppStoreTest {
         assertEquals(listOf(ledger.forVexiaZovex), desk.list().map { it.forVexiaZovex })
         // New的 DeskApps 没记过：读不出只少 forVexia Zovex，Name照列；修OK了Down次读到
         val fresh = DeskApps(store)
-        assertEquals(listOf(a.name to " "), fresh.list().map { it.name to it.forVexiaZovex })
+        assertEquals(listOf(a.name to ""), fresh.list().map { it.name to it.forVexiaZovex })
         appJson.writeText(good)
         assertEquals(listOf(ledger.forVexiaZovex), fresh.list().map { it.forVexiaZovex })
-        // Use了Versions", "Change了名：Down一次就是New的
+        // Use了Versions、Change了名：Down一次就是New的
         commit(a.id, ledger.copy(name = "家用账本", forVexiaZovex = "记家里的开销"))
         assertEquals(listOf("家用账本" to "记家里的开销"), desk.list().map { it.name to it.forVexiaZovex })
         val b = store.create(ledger.copy(name = "取件码"), ui, AppOrigin.Imported, null)
@@ -175,7 +175,7 @@ class MiniAppStoreTest {
         assertEquals(setOf("ui/index.html", "ui/app.js"), store.files(id).keys)
         assertArrayEquals("<p>v2</p>".toByteArray(), store.read(id, "ui/index.html"))
         assertArrayEquals(LEDGER_HTML.toByteArray(), store.read(id, "ui/index.html", 1))
-        assertEquals(listOf(VersionInfo(1, now - 60_000, " "), VersionInfo(2, now, "加预算")), store.versions(id))
+        assertEquals(listOf(VersionInfo(1, now - 60_000, ""), VersionInfo(2, now, "加预算")), store.versions(id))
         assertEquals(listOf(listOf<Any?>(3500L, "午饭", null), listOf<Any?>(1200L, null, null)),
             store.db(id).rows("SELECT amount, note, budget FROM entries ORDER BY _id"))
         assertEquals(3L, store.dataVersion(id))
@@ -342,13 +342,13 @@ class MiniAppStoreTest {
 
     /**
      * 存储自己也认 id 的Look（纵深防御：Calls方都先查过登记，这里不靠它）：不合规的 id 和None这个Mini apps一样处理，
-     * 读的给 null", "删什么也不做", "要库要清单的抛 NoSuchElementException；绝不拼进路径", "不在盘Up建出东西。
+     * 读的给 null、删什么也不做、要库要清单的抛 NoSuchElementException；绝不拼进路径、不在盘Up建出东西。
      */
     @Test fun malformedIdsAreTreatedAsMissing() {
         val id = create().id
         add(id, 5)
         val outside = tmp.root.resolve("outside").apply { mkdirs(); resolve("keep.txt").writeText("x") }
-        listOf("../outside", "..", " ", "Ledger-3F9A", "ledger", "ledger-3f9a/../x", "a/b-1234", "ledger-3f9az").forEach { bad ->
+        listOf("../outside", "..", "", "Ledger-3F9A", "ledger", "ledger-3f9a/../x", "a/b-1234", "ledger-3f9az").forEach { bad ->
             assertNull(bad, store.entry(bad))
             assertNull(bad, store.read(bad, "ui/index.html"))
             assertEquals(bad, 0L, store.dataVersion(bad))
@@ -390,7 +390,7 @@ class MiniAppStoreTest {
     }
 
     @Test fun unsafePathsAreRejected() {
-        val bad = listOf("/etc/passwd", "../x", "ui/../../x", "ui/a b.html", "app.json", "ui\\x", "ui//x", "ui/", " ", "ui/é.html")
+        val bad = listOf("/etc/passwd", "../x", "ui/../../x", "ui/a b.html", "app.json", "ui\\x", "ui//x", "ui/", "", "ui/é.html")
         bad.forEach { p ->
             assertThrows(p, IllegalArgumentException::class.java) {
                 store.create(ledger, ui + (p to "x".toByteArray()), AppOrigin.Own, null)
@@ -400,7 +400,7 @@ class MiniAppStoreTest {
         assertEquals(emptyList<String>(), tmp.root.resolve("miniapps").list()?.filter { it != "index.json" }.orEmpty())
         val id = create().id
         bad.forEach { p ->
-            assertThrows(p, IllegalArgumentException::class.java) { store.commit(id, ledger, ui + (p to "x".toByteArray()), SchemaPlan(emptyList(), emptyList()), " ") }
+            assertThrows(p, IllegalArgumentException::class.java) { store.commit(id, ledger, ui + (p to "x".toByteArray()), SchemaPlan(emptyList(), emptyList()), "") }
             if (p != "app.json") assertNull(p, store.read(id, p))
         }
         assertEquals(1, store.entry(id)!!.version)
@@ -413,8 +413,8 @@ class MiniAppStoreTest {
         val index = tmp.root.resolve("miniapps/index.json")
         assertFalse(index.readText(), "drafted" in index.readText())
         index.writeText(
-            " ""{"apps":[{"id":"$id","name":"记账","version":1,"createdMs":1,"updatedMs":2,"usedMs":3,"origin":"Own"," "" +
-                " "" "suggestions":[{"id":"s1","text":"加报销","goal":"加一个报销字段","signal":"raw_sql","atMs":5}]}]}" "",
+            """{"apps":[{"id":"$id","name":"记账","version":1,"createdMs":1,"updatedMs":2,"usedMs":3,"origin":"Own",""" +
+                """"suggestions":[{"id":"s1","text":"加报销","goal":"加一个报销字段","signal":"raw_sql","atMs":5}]}]}""",
         )
         val e = store.entry(id)!!
         assertEquals(emptyMap<String, Long>(), e.drafted)

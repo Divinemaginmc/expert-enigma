@@ -16,8 +16,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机Test:系统动作的 intent 在This phoneUp有None App 接(None就Skipped,不算Error),有的话Open闹钟列表落在 Vexia Zovex 的屏Up", "
- * User的主屏不动。不设真的闹钟", "计时器,不建日程。
+ * 真机Test:系统动作的 intent 在This phoneUp有None App 接(None就Skipped,不算Error),有的话Open闹钟列表落在 Vexia Zovex 的屏Up、
+ * User的主屏不动。不设真的闹钟、计时器,不建日程。
  */
 @RunWith(AndroidJUnit4::class)
 class SystemActionDeviceTest {

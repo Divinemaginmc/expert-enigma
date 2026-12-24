@@ -22,7 +22,7 @@ import java.io.File
  */
 data class SiteLook(val name: String?, val rank: Int, val iconAtMs: Long?)
 
-/** 界面Up画一个网站要的All:Name", "Name的第一个字", "底色(None图标时用)", "图标Files和它的Versions。 */
+/** 界面Up画一个网站要的All:Name、Name的第一个字、底色(None图标时用)、图标Files和它的Versions。 */
 data class SiteFace(val host: String, val name: String, val initial: String, val color: Long, val icon: File?, val iconAtMs: Long)
 
 /**
@@ -53,7 +53,7 @@ class SiteLooks(dir: File, private val clock: () -> Long = System::currentTimeMi
     }
 
     /**
-     * 图标写进 [iconFile] 之前先问这里:要存到哪些主机名Up。主机名本身None图标", "or存了超过 [ICON_REFRESH_MS] 时存;
+     * 图标写进 [iconFile] 之前先问这里:要存到哪些主机名Up。主机名本身None图标、or存了超过 [ICON_REFRESH_MS] 时存;
      * 可注册域名None yet图标时也存一份。每Open一页都会收到图标,这样不会每次都重写。
      */
     @Synchronized
@@ -73,7 +73,7 @@ class SiteLooks(dir: File, private val clock: () -> Long = System::currentTimeMi
         save(_entries.value + (h to SiteLook(cur?.name, cur?.rank ?: 0, clock())))
     }
 
-    /** 画这个网站要的Look:先找主机名本身,再找可注册域名;都None时Name", "底色按主机名推。 */
+    /** 画这个网站要的Look:先找主机名本身,再找可注册域名;都None时Name、底色按主机名推。 */
     fun face(host: String): SiteFace = faceOf(host, _entries.value, ::iconFile)
 
     @Synchronized
@@ -138,8 +138,8 @@ class SiteLooks(dir: File, private val clock: () -> Long = System::currentTimeMi
 }
 
 /**
- * 网站的Name从哪来,越可靠 [rank] 越Large:页面声明的网站名(og:site_name", "application-name)最可靠;
- * 首页的Title次之(多半以网站名开头)。别的页面的Title不拿来起名:里面哪一段是网站名Speak不准,Sign in", "Error这类页面的Title
+ * 网站的Name从哪来,越可靠 [rank] 越Large:页面声明的网站名(og:site_name、application-name)最可靠;
+ * 首页的Title次之(多半以网站名开头)。别的页面的Title不拿来起名:里面哪一段是网站名Speak不准,Sign in、Error这类页面的Title
  * 末段常是「统一Sign in」之类的页面名,会把网站Change错名。都None时用主机名推一个。
  */
 object SiteNames {
@@ -149,8 +149,8 @@ object SiteNames {
     /** Name太长时截到这么多字(网格里一格放不DownMore)。 */
     const val MAX_LEN = 12
 
-    /** Title里网站名和页面名之间常用的分隔:两边带空格的横线", "冒号,or竖线", "Down划线", "Interval号。 */
-    private val SEPARATORS = Regex(" ""\s+[-–—:：]\s+|\s*[|｜_·•]\s*" "")
+    /** Title里网站名和页面名之间常用的分隔:两边带空格的横线、冒号,or竖线、Down划线、Interval号。 */
+    private val SEPARATORS = Regex("""\s+[-–—:：]\s+|\s*[|｜_·•]\s*""")
 
     /** 从页面Up读到的东西ChooseName和它的来历:声明的网站名,or首页Title的第一段;选不出为 null。 */
     fun pick(declared: String?, title: String?, homePage: Boolean): Pair<String, Int>? {
@@ -161,8 +161,8 @@ object SiteNames {
     }
 
     /** 在页面主框架里读网站名和Title的Read onlyScript,结果是 {site, title} 的 JSON(经 evaluateJavascript 再Package一层字符串)。 */
-    val SCRIPT = " ""(function(){try{function m(s){var e=document.querySelector(s);return e&&e.content?String(e.content):'';}
-return JSON.stringify({site:m('meta[property="og:site_name"]')||m('meta[name="application-name"]')||m('meta[name="apple-mobile-web-app-title"]'),title:String(document.title||'')});}catch(x){return null;}})()" ""
+    val SCRIPT = """(function(){try{function m(s){var e=document.querySelector(s);return e&&e.content?String(e.content):'';}
+return JSON.stringify({site:m('meta[property="og:site_name"]')||m('meta[name="application-name"]')||m('meta[name="apple-mobile-web-app-title"]'),title:String(document.title||'')});}catch(x){return null;}})()"""
 
     /** 解析 [SCRIPT] 的结果:(声明的网站名, Title);读不出为 null。 */
     fun parse(raw: String?): Pair<String?, String?>? {

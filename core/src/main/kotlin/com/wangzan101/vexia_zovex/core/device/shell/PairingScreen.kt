@@ -7,14 +7,14 @@ data class PairingScreenReading(val code: String?, val port: Int?)
 data class PairingAttempt(val code: String, val port: Int?)
 
 /**
- * 从一个窗口的AllText里认出Pairing code和「IP:Port」。只看Text的Look,不靠控件 id", "界面Languageor某种布局:
+ * 从一个窗口的AllText里认出Pairing code和「IP:Port」。只看Text的Look,不靠控件 id、界面Languageor某种布局:
  * Pairing code是整段Text恰OK 6 digits(Medium间可以有空格);Port取「IPv4:Port」or「[IPv6]:Port」里冒号后的数字。
  * 同一窗口里出现两个不同的码orPort就当没读到,宁可退回让User手动填。
  */
 object PairingScreen {
-    private val CODE = Regex(" ""\d{6}" "")
-    private val IPV4_PORT = Regex(" ""(?<![\w.:])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3}):(\d{1,5})(?![\w.:])" "")
-    private val IPV6_PORT = Regex(" ""\[[0-9A-Fa-f]*:[0-9A-Fa-f:.]*(?:%[\w.]+)?]:(\d{1,5})(?![\w.:])" "")
+    private val CODE = Regex("""\d{6}""")
+    private val IPV4_PORT = Regex("""(?<![\w.:])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3}):(\d{1,5})(?![\w.:])""")
+    private val IPV6_PORT = Regex("""\[[0-9A-Fa-f]*:[0-9A-Fa-f:.]*(?:%[\w.]+)?]:(\d{1,5})(?![\w.:])""")
 
     fun read(texts: List<String>): PairingScreenReading {
         val codes = texts.mapNotNull { t -> t.filterNot { it.isWhitespace() }.takeIf { CODE.matches(it) } }.toSet()
@@ -31,8 +31,8 @@ object PairingScreen {
     }
 
     /**
-     * 该不该拿读到的码去Pairing:有码", "有Port(屏Up读到,orPairing window found)", "这个码没试过,
-     * 而且助手正等着Pairing(不在PairingMedium", "None已经OK了)。码不对时同一个码不会再试,等Pairing窗口UseNew码。
+     * 该不该拿读到的码去Pairing:有码、有Port(屏Up读到,orPairing window found)、这个码没试过,
+     * 而且助手正等着Pairing(不在PairingMedium、None已经OK了)。码不对时同一个码不会再试,等Pairing窗口UseNew码。
      */
     fun attempt(
         reading: PairingScreenReading,

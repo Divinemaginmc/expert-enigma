@@ -17,10 +17,10 @@ private const val USER_FACTS = 6
 private const val USER_FACT_CHARS = EvidenceLedger.OUTPUT_CHARS
 
 /**
- * Done前交给Check器的材料。读到的东西都是观察([Observation]:读到的界面与Web", "SandboxOutput与读到的Files", "
- * Tools结果里的事实),由Capabilities在Tools结果里给出,分发器经 [observe] 记进证据账本 [ledger],带Up第几步", "什么时候;
- * UserSpeak的([ObsKind.UserSaid]:Memory检索结果", "对提问的Answer)另记在 [userFacts]。另有动作清单", "每次接管的结局。
- * 每个Tools自己决定读到了什么([AgentTool.observations])", "动作清单写什么([AgentTool.logTarget])。
+ * Done前交给Check器的材料。读到的东西都是观察([Observation]:读到的界面与Web、SandboxOutput与读到的Files、
+ * Tools结果里的事实),由Capabilities在Tools结果里给出,分发器经 [observe] 记进证据账本 [ledger],带Up第几步、什么时候;
+ * UserSpeak的([ObsKind.UserSaid]:Memory检索结果、对提问的Answer)另记在 [userFacts]。另有动作清单、每次接管的结局。
+ * 每个Tools自己决定读到了什么([AgentTool.observations])、动作清单写什么([AgentTool.logTarget])。
  */
 internal class EvidenceLog(private val clock: () -> Long = System::currentTimeMillis) {
     val ledger = EvidenceLedger()
@@ -29,7 +29,7 @@ internal class EvidenceLog(private val clock: () -> Long = System::currentTimeMi
     /** Recent几次读到的界面Status的Text(界面Read去重用)。 */
     val recentReads = ArrayDeque<String>()
     val actionLog = ArrayDeque<String>()
-    /** User给的事实:Memory检索结果", "本次任务里对 ask_user 的Answer。 */
+    /** User给的事实:Memory检索结果、本次任务里对 ask_user 的Answer。 */
     val userFacts = ArrayDeque<String>()
     /** list_apps 给过的 App Name,launch_app 的事实里带Up。 */
     val appLabels = mutableMapOf<String, String>()
@@ -39,8 +39,8 @@ internal class EvidenceLog(private val clock: () -> Long = System::currentTimeMi
     val writtenPaths = mutableSetOf<String>()
 
     /**
-     * 记一条观察:UserSpeak的进 [userFacts](按头尾截短),其余进账本(脱敏", "截短", "去掉回显,见 [EvidenceLedger.add])。
-     * Back账本里Remember的那一条;没进账本(UserSpeak的", "截短后为空的)为 null。
+     * 记一条观察:UserSpeak的进 [userFacts](按头尾截短),其余进账本(脱敏、截短、去掉回显,见 [EvidenceLedger.add])。
+     * Back账本里Remember的那一条;没进账本(UserSpeak的、截短后为空的)为 null。
      */
     fun observe(o: Observation): Observation? {
         if (o.kind == ObsKind.UserSaid) {
@@ -70,8 +70,8 @@ internal class EvidenceLog(private val clock: () -> Long = System::currentTimeMi
     }
 
     /**
-     * 动作清单的一行:[label] 是「第 N 步」,[target] 是动作的对象", "[typed] 是Input的字(都由Tools给),
-     * [wide] 时对象留长一点(URL", "命令", "路径)。
+     * 动作清单的一行:[label] 是「第 N 步」,[target] 是动作的对象、[typed] 是Input的字(都由Tools给),
+     * [wide] 时对象留长一点(URL、命令、路径)。
      */
     fun logAction(label: String, name: String, target: String?, typed: String?, r: ToolExecution, wide: Boolean) {
         val effect = when {

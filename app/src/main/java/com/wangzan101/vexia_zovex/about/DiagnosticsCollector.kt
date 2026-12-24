@@ -35,7 +35,7 @@ import com.wangzan101.vexia_zovex.task.TaskService
 import com.wangzan101.vexia_zovex.voice.SpeechChoice
 import com.wangzan101.vexia_zovex.voice.SystemSpeech
 
-/** Steer页的Input:由系统Status加UpSteer页自己记的几项(User确认过的", "Skipped的", "回头重做的)组成。Steer页和Diagnostics共用这一份。 */
+/** Steer页的Input:由系统Status加UpSteer页自己记的几项(User确认过的、Skipped的、回头重做的)组成。Steer页和Diagnostics共用这一份。 */
 fun SystemStatus.setupInputs(
     discovery: PairingDiscovery,
     repair: Boolean,
@@ -56,7 +56,7 @@ fun SystemStatus.setupInputs(
 )
 
 /**
- * 从 App 里各处现成的Status收一份 [DiagnosticsSnapshot]:系统Status", "Built-in helper", "AutomaticRestore", "ModelConfiguring", "Run records", "Check for updates。
+ * 从 App 里各处现成的Status收一份 [DiagnosticsSnapshot]:系统Status、Built-in helper、AutomaticRestore、ModelConfiguring、Run records、Check for updates。
  * 要读盘(Run records),在Background线程调。[setup] 是Steer页此刻的Input;不在Steer页时按系统Status现建一份(NoneUser确认过的步骤)。
  */
 object DiagnosticsCollector {
@@ -158,7 +158,7 @@ object DiagnosticsCollector {
     /** 只看状况,不为了诊断去读钥匙。 */
     private fun adbKey(context: Context): String? = runCatching {
         val src = AndroidAdb.identities(context)
-        src.state.name + (src.problem?.let { " ($it)" } ?: " ")
+        src.state.name + (src.problem?.let { " ($it)" } ?: "")
     }.getOrNull()
 
     private fun wifi(context: Context): Boolean? = runCatching {
@@ -182,7 +182,7 @@ object DiagnosticsCollector {
         )
     }
 
-    /** Speech to text:Choose", "PhoneSpeech input的Capabilities和记号", "PhoneUp登记的Speech inputServer(组件名", "开不开放", "要的Permissions)。 */
+    /** Speech to text:Choose、PhoneSpeech input的Capabilities和记号、PhoneUp登记的Speech inputServer(组件名、开不开放、要的Permissions)。 */
     private fun speech(app: VexiaZovexApp): DiagnosticsSnapshot.Speech? = runCatching {
         val settings = app.speech
         val cap = SystemSpeech.capability(app, settings.systemSilent.value)
@@ -192,7 +192,7 @@ object DiagnosticsCollector {
             SpeechChoice.Off -> "off"
             is SpeechChoice.Doubao -> "doubao-asr-2.0 / ${c.resourceId}"
             is SpeechChoice.FunAsr -> "funasr-ws @ ${Diagnostics.host(c.url)}"
-            is SpeechChoice.Bailian -> "bailian-asr / ${c.model} / ${c.region.name}" + if (c.workspace.isNotEmpty()) " / workspace" else " "
+            is SpeechChoice.Bailian -> "bailian-asr / ${c.model} / ${c.region.name}" + if (c.workspace.isNotEmpty()) " / workspace" else ""
             is SpeechChoice.Provider -> c.model + (app.providers.providers.value.firstOrNull { it.id == c.providerId }?.let { " @ ${Diagnostics.host(it.baseUrl)}" } ?: " (provider removed)")
         }
         DiagnosticsSnapshot.Speech(
@@ -209,7 +209,7 @@ object DiagnosticsCollector {
                     com.wangzan101.vexia_zovex.voice.ServiceMic.NotRequested -> "not requested"
                     com.wangzan101.vexia_zovex.voice.ServiceMic.Unknown -> "unknown"
                 }
-                svc.component + (if (svc.open) " " else " (not exported)") + (svc.permission?.let { " needs $it" } ?: " ") + ", its own mic permission: $mic"
+                svc.component + (if (svc.open) "" else " (not exported)") + (svc.permission?.let { " needs $it" } ?: "") + ", its own mic permission: $mic"
             },
             defaultService = com.wangzan101.vexia_zovex.voice.SpeechServiceMic.defaultService(app)?.flattenToShortString(),
         )
@@ -222,7 +222,7 @@ object DiagnosticsCollector {
         }
     }.getOrDefault(emptyList())
 
-    /** Recent几次运行:结局和Steps取Small结,Model取概要;目标", "Answer", "Error原话都不取。 */
+    /** Recent几次运行:结局和Steps取Small结,Model取概要;目标、Answer、Error原话都不取。 */
     private fun runs(app: VexiaZovexApp): List<DiagnosticsSnapshot.Run> = runCatching {
         val store = app.runRecords
         val models = store.list().take(RECENT_RUNS * 2).associate { it.id to it.model }

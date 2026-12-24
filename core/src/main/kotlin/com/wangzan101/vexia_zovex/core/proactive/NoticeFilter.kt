@@ -13,7 +13,7 @@ enum class NoticeDecision {
     GroupSummary,
     ForegroundService,
     NotClearable,
-    /** 进度", "Play控制", "BackgroundServer", "Incoming", "闹钟", "导航", "秒表这类类别。 */
+    /** 进度、Play控制、BackgroundServer、Incoming、闹钟、导航、秒表这类类别。 */
     Category,
     /** Title和正文都是空的。 */
     Blank,
@@ -34,7 +34,7 @@ object NoticeFilter {
     /** 不收的类别(Value与 android.app.Notification.CATEGORY_* 相同)。 */
     val DROPPED_CATEGORIES = setOf("progress", "transport", "service", "call", "alarm", "navigation", "stopwatch")
 
-    /** Vexia Zovex 自己的Package:正式版", ".dev", ".dev.test 等等都算。 */
+    /** Vexia Zovex 自己的Package:正式版、.dev、.dev.test 等等都算。 */
     fun isSelf(packageName: String): Boolean = packageName.startsWith(SELF_PREFIX)
 
     /** 只看Package名的那一关;[blocked] 是「App access」里禁用的Package名。 */
@@ -61,7 +61,7 @@ object NoticeFilter {
         }
     }
 
-    /** 清洗:去掉控制字符", "双向Text控制符和看不见的Format字符,空白并成一个空格,按长度截断;Messages只留Recent [MESSAGES_MAX] 条。 */
+    /** 清洗:去掉控制字符、双向Text控制符和看不见的Format字符,空白并成一个空格,按长度截断;Messages只留Recent [MESSAGES_MAX] 条。 */
     fun sanitize(record: NoticeRecord): NoticeRecord = record.copy(
         title = clean(record.title, TITLE_MAX),
         conversationTitle = record.conversationTitle?.let { clean(it, TITLE_MAX) }?.ifBlank { null },
@@ -73,23 +73,23 @@ object NoticeFilter {
     )
 
     private val BIDI = Regex("[\\u202A-\\u202E\\u2066-\\u2069\\u200E\\u200F\\u061C]")
-    // 看不见的Format字符:软连字符", "蒙古文元音分隔符", "词Connection符到不可见运算符。夹在UntilMark里会让它看着不像Mark;
+    // 看不见的Format字符:软连字符、蒙古文元音分隔符、词Connection符到不可见运算符。夹在UntilMark里会让它看着不像Mark;
     // 和双向控制符一起在合并空白之前去掉(U+180E 在有的平台Up还算空格)。U+200C / U+200D 不去:emoji 和一些Text里要用
     private val INVISIBLE = Regex("[\\u00AD\\u180E\\u2060-\\u2064]")
     // None (?U):安卓自带的正则引擎(ICU)不认这个开关,一加载就抛异常;这里把 Unicode 的空白类字符直接列出来,
-    // ComputerUp的 JVM 和安卓Up结果一样。\p{Z} 是各种空格与行", "段分隔符,另加零宽空格和 BOM。
+    // ComputerUp的 JVM 和安卓Up结果一样。\p{Z} 是各种空格与行、段分隔符,另加零宽空格和 BOM。
     private val SPACES = Regex("[\\s\\p{Z}\\u200B\\uFEFF]+")
 
     internal fun clean(s: String, max: Int): String {
         val noControl = buildString(s.length) { s.forEach { append(if (Character.isISOControl(it)) ' ' else it) } }
-        val collapsed = SPACES.replace(INVISIBLE.replace(BIDI.replace(noControl, " "), " "), " ").trim()
+        val collapsed = SPACES.replace(INVISIBLE.replace(BIDI.replace(noControl, ""), ""), " ").trim()
         return cap(collapsed, max)
     }
 
     /**
-     * App 的Show名,给Model看之前收一收。Name是装的那个 App 自己在安装Package里写的(第三方的字),我们却把它写在不可信Mark外面", "
-     * 当成自己的标签用:清洗", "截到 [APP_NAME_MAX] 个字,并去掉能搭出Mark", "结构的符号(尖括号", "方括号", "花括号", "引号", "反引号", "
-     * 冒号", "逗号", "分号)。这只是让它搭不出我们Input里的Format,不是把它变成可信的——Name里的词照样在。
+     * App 的Show名,给Model看之前收一收。Name是装的那个 App 自己在安装Package里写的(第三方的字),我们却把它写在不可信Mark外面、
+     * 当成自己的标签用:清洗、截到 [APP_NAME_MAX] 个字,并去掉能搭出Mark、结构的符号(尖括号、方括号、花括号、引号、反引号、
+     * 冒号、逗号、分号)。这只是让它搭不出我们Input里的Format,不是把它变成可信的——Name里的词照样在。
      */
     fun appName(raw: String): String =
         clean(buildString(raw.length) { for (ch in raw) append(if (ch in APP_NAME_MARKUP) ' ' else ch) }, APP_NAME_MAX)

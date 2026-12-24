@@ -5,14 +5,14 @@ package com.wangzan101.vexia_zovex.core.safety.verify
  * 不判断一个Value是不是属于AnswerSpeak的那个东西(那是CheckModel的事,见 verifier Notes词)。Answer正文(「依据:」之前)里:
  * - 引号里的原文(「…」『…』“…”"…"‘…’,题目里本来就有的除外)要在某一处材料里找到;
  *   引号里用一个字母代替Answer自己写过的数(「今日 +N」指正文里的「今日 +2,271」),是在SpeakAnswer自己的写法,不是屏Up的字;
- * - 带单位", "货币", "百分号or数量级(万/亿/千)的数,Small数,三位以Up的整数,夹在字母里的编号,要按整个词在某处材料里找到;
- * - Date和时刻(10月23日", "2026-10-23", "14:05)同样要找到。
+ * - 带单位、货币、百分号or数量级(万/亿/千)的数,Small数,三位以Up的整数,夹在字母里的编号,要按整个词在某处材料里找到;
+ * - Date和时刻(10月23日、2026-10-23、14:05)同样要找到。
  * 「依据:」里只核引文:每段引文都要在某一处材料里找到(引文里的 … 把它分成几段,各段都要在同一处);
- * 依据里其余的字(Source", "URL", "ReadTime", "叙述里的计数)不是要核对的事实,对Up了可以帮着定位,对不Up也不否决。
- * 两位以内", "Don’t send单位的整数None论在哪都不要求。题目里的数和原文视为已知。
+ * 依据里其余的字(Source、URL、ReadTime、叙述里的计数)不是要核对的事实,对Up了可以帮着定位,对不Up也不否决。
+ * 两位以内、Don’t send单位的整数None论在哪都不要求。题目里的数和原文视为已知。
  * 另外两种Source也算已知,各自只证它证得了的:题目or证据里写了「Tomorrow」「周二」,按运行时钟Use算出的那一天;
- * Answer里写明的算式(a 运算符 b = c,a", "b 都在证据里对Up)的结果,和明Speak是约数(约", "≈)的取整。
- * 比对前两边统一写法:全角半角(NFKC)", "零宽字符", "Quoted编号与脚注", "千分位", "万/亿折算", "标点与空白;两边都按行比,
+ * Answer里写明的算式(a 运算符 b = c,a、b 都在证据里对Up)的结果,和明Speak是约数(约、≈)的取整。
+ * 比对前两边统一写法:全角半角(NFKC)、零宽字符、Quoted编号与脚注、千分位、万/亿折算、标点与空白;两边都按行比,
  * Answer的一行不和Down一行拼起来(Line start的列表编号按行去掉),材料不拼成一整串;「Current App:」这一行不算屏UpText。
  * Quoted编号的边界用显式的前后断言,None \b:Java 的 \b 把汉字当作单词字符,「@e46Show」里的 46 会被当成Answer里的数。
  */
@@ -21,43 +21,43 @@ internal object Grounding {
     private val EVIDENCE = Regex("依据\\**\\s*[:：]")
     /**
      * 数后面的亿/万/千是数量级(Medium间只能隔空白,App 常排成「1561 万热度」;隔了标点就不是);
-     * 「千米」「千克」「千瓦」里的千是单位的一部分,不是数量级。Line start", "引文开头的序号(「5 千与千寻」)先按 [ORDINAL] 去掉。
+     * 「千米」「千克」「千瓦」里的千是单位的一部分,不是数量级。Line start、引文开头的序号(「5 千与千寻」)先按 [ORDINAL] 去掉。
      */
     private val NUMBER = Regex("(?<!\\d)(?<!\\d[.,])\\d+(?:[.,]\\d+)*(?!\\d)([ \\t]*(?:[亿万]|千(?![米克瓦卡帕焦])))?")
     private val THOUSANDS = Regex("^\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?$")
     private val DIGITS = Regex("\\d+")
-    /** 紧跟在数后面", "Speak明它是个量的字(序号后面不会是它们):单位", "数量级", "量词。 */
+    /** 紧跟在数后面、Speak明它是个量的字(序号后面不会是它们):单位、数量级、量词。 */
     private const val UNIT_WORDS = "公里|千米|米|厘米|毫米|公斤|千克|斤|克|吨|元|块|角|Small时|分钟|秒|岁|度|分|人|次|个|条|件|万|亿|千[米克瓦卡帕焦]|[A-Za-z%℃°]"
 
-    /** 序号不是要核对的数:第N条/步/名…", "前N个/条…", "Top N", "No.N", "#N", "Line start的列表编号(1. 2", " 3))。「第2026届」是Value,不算。 */
+    /** 序号不是要核对的数:第N条/步/名…、前N个/条…、Top N、No.N、#N、Line start的列表编号(1. 2、 3))。「第2026届」是Value,不算。 */
     private val ORDINAL = Regex(
         "第[ \\t]*\\d+[ \\t]*(?=[条个集页项张篇步名位行章节轮次题])|前[ \\t]*\\d+[ \\t]*(?=[个条名位项篇张])|(?i:top)[ \\t]*\\d+|(?i:no)\\.[ \\t]*\\d+|#\\d+" +
-            "|(?m)^[ \\t]*\\d+[ \\t]*[.", ")）](?!\\d)" +
+            "|(?m)^[ \\t]*\\d+[ \\t]*[.、)）](?!\\d)" +
             // Line startor引文开头的序号后面隔个空格就是Name(「5 千与千寻…」):不是Value
-            "|(?m)(?:^|(?<=[「『“\"‘]))[ \\t]*\\d{1,3}[ \\t]*[.", "](?!\\d)|(?m)(?:^|(?<=[「『“\"‘]))[ \\t]*\\d{1,3}[ \\t]+(?=\\p{L})(?!$UNIT_WORDS)",
+            "|(?m)(?:^|(?<=[「『“\"‘]))[ \\t]*\\d{1,3}[ \\t]*[.、](?!\\d)|(?m)(?:^|(?<=[「『“\"‘]))[ \\t]*\\d{1,3}[ \\t]+(?=\\p{L})(?!$UNIT_WORDS)",
     )
     /** Date和时刻;用 . 分隔的只认年.月.日三段,免得把 1561.5 当成Date。 */
     private val DATE = Regex(
         "(?<!\\d)(?:\\d{4}\\s*[-/年]\\s*\\d{1,2}(?:\\s*[-/月]\\s*\\d{1,2}\\s*[日号]?)?|\\d{4}\\.\\d{1,2}\\.\\d{1,2}" +
             "|\\d{1,2}\\s*月\\s*\\d{1,2}\\s*[日号]?|\\d{1,2}\\s*:\\s*\\d{2}(?:\\s*:\\s*\\d{2})?)(?!\\d)",
     )
-    /** 紧跟在数后面", "Speak明它是个量Value的单位(计数用的量词「条」「个」不算:那是Answer自己数出来的)。 */
+    /** 紧跟在数后面、Speak明它是个量Value的单位(计数用的量词「条」「个」不算:那是Answer自己数出来的)。 */
     private val UNIT_AFTER = Regex(
         "^\\s*(?:%|‰|元|块|角|美元|欧元|日元|港元|英镑|℃|°|度|公里|千米|米|厘米|毫米|公斤|千克|斤|克|吨|Small时|分钟|秒|毫秒|岁|英寸|寸|折|星" +
             "|(?:km|cm|mm|kg|mAh|GB|MB|KB|TB|Hz|ms|[kKwWmgGM])(?![A-Za-z]))",
     )
     private val CURRENCY_BEFORE = Regex("[¥$€£]\\s*$")
     private val ZERO_WIDTH = Regex("[\\u200B\\u200C\\u200D\\uFEFF\\u2060]")
-    /** Answer里的强调与代码Mark(**粗**", "__粗__", "~~删~~", "`码`)只是排版,不是Content;单个 * 可能是乘号,不动。 */
+    /** Answer里的强调与代码Mark(**粗**、__粗__、~~删~~、`码`)只是排版,不是Content;单个 * 可能是乘号,不动。 */
     private val MARKUP = Regex("\\*\\*|__|~~|`")
     private val FRAGMENT_BREAK = Regex("[^\\p{L}]+")
     private val PIECE_BREAK = Regex("[^\\p{L}\\p{N}]+")
     /**
-     * 不同ModelQuoted的写法:元素编号(@e16", "@v2,可能套在括号里)", "方括号脚注([1]", "[^2]", "【3】)。
+     * 不同ModelQuoted的写法:元素编号(@e16、@v2,可能套在括号里)、方括号脚注([1]、[^2]、【3】)。
      * 不是Answer的Content,比对前去掉。边界用前后断言:后面紧跟汉字(@e46Show)也要认出来。
      */
     private val REF_CITATION = Regex(
-        "[(\\[【]\\s*@[ev]\\d+(?:\\s*[,", "]\\s*@[ev]\\d+)*\\s*[)\\]】]|(?<![A-Za-z0-9_])@[ev]\\d+(?!\\d)",
+        "[(\\[【]\\s*@[ev]\\d+(?:\\s*[,、]\\s*@[ev]\\d+)*\\s*[)\\]】]|(?<![A-Za-z0-9_])@[ev]\\d+(?!\\d)",
     )
     private val FOOTNOTE = Regex("\\[\\^?\\d{1,3}]|【\\d{1,3}】")
     private val MAGNITUDE = mapOf("亿" to 8, "万" to 4, "千" to 3)
@@ -76,7 +76,7 @@ internal object Grounding {
             (scaled != null && scaled == screen.scaled)
     }
 
-    /** [Token]:夹在英Text母里的编号(G7541", "a3f899c),整个按一个词比,不按数比。[Quote] 含依据里的引文。 */
+    /** [Token]:夹在英Text母里的编号(G7541、a3f899c),整个按一个词比,不按数比。[Quote] 含依据里的引文。 */
     enum class Kind { Quote, Number, Date, Token }
 
     /** Answer里的一条具体事实。数和Date是能写成Text的Value;Don’t send数字的引文才可能只Drawing面Up(如单选框选Medium的Status)。 */
@@ -86,7 +86,7 @@ internal object Grounding {
 
     /**
      * 兜底的结果。[unmatched] 是在哪个证据Source里都找不到的事实;[anchored] 表示至少有一条事实or依据里的一处对Up了。
-     * [found]:对得Up true,对不Up false,Answer里None可核对的东西(or只有数对Up", "None引文or依据定位)null。
+     * [found]:对得Up true,对不Up false,Answer里None可核对的东西(or只有数对Up、None引文or依据定位)null。
      * [items] 是Answer里有据可查的条目数(评测的 answer_grounded 用,见 [check])。
      */
     class Result(
@@ -101,7 +101,7 @@ internal object Grounding {
     private fun isCut(line: String) = line.trimEnd().endsWith(CUT)
 
     /**
-     * Answer是不是建立在被截断的TextUp:Answer里紧挨着 ... 的那段字", "引号里的原文(去掉首尾的 ...),在屏Up只出Now被截断的行里,
+     * Answer是不是建立在被截断的TextUp:Answer里紧挨着 ... 的那段字、引号里的原文(去掉首尾的 ...),在屏Up只出Now被截断的行里,
      * 而且一直连到截断处。截断的Text只是Value的一部分,不能当完整的Value核实。
      * 只看屏Up的字是否被截断:Answer自己用 ... 省略引文的后半句,而屏Up那一行是完整的,不算截断。
      */
@@ -136,27 +136,27 @@ internal object Grounding {
     /** Remove quote编号与脚注(不是Answer的Content)。 */
     fun stripRefs(s: String): String = s.replace(REF_CITATION, " ").replace(FOOTNOTE, " ")
 
-    /** 去掉零宽字符和排版Mark(**粗**", "`码` 这类),剩Down读者看到的字。 */
-    fun plain(s: String): String = s.replace(ZERO_WIDTH, " ").replace(MARKUP, " ")
+    /** 去掉零宽字符和排版Mark(**粗**、`码` 这类),剩Down读者看到的字。 */
+    fun plain(s: String): String = s.replace(ZERO_WIDTH, "").replace(MARKUP, "")
 
-    /** 两边比对前统一写法:全角半角(NFKC)", "零宽字符", "排版Mark", "Quoted编号与脚注。 */
+    /** 两边比对前统一写法:全角半角(NFKC)、零宽字符、排版Mark、Quoted编号与脚注。 */
     private fun canon(s: String): String = stripRefs(plain(java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFKC)))
 
     private fun norm(s: String) = s.filter { it.isLetterOrDigit() }
 
-    // 空引号(JSON 里的 " "", "「」)None可核对的原文:Skipped,不能让整个任务因此异常Interrupt
+    // 空引号(JSON 里的 ""、「」)None可核对的原文:Skipped,不能让整个任务因此异常Interrupt
     private fun quotes(s: String) = QUOTED.findAll(s).mapNotNull { m -> m.groupValues.drop(1).firstOrNull { it.isNotEmpty() } }.toList()
 
     private fun num(m: MatchResult): Num {
         val raw = m.value.substring(0, m.value.length - m.groupValues[1].length)
-        return Num(if (THOUSANDS.matches(raw)) raw.replace(",", " ") else raw, m.groupValues[1].trim())
+        return Num(if (THOUSANDS.matches(raw)) raw.replace(",", "") else raw, m.groupValues[1].trim())
     }
 
     private fun numbers(s: String): List<Num> = NUMBER.findAll(s).map(::num).toList()
 
     /**
-     * [s] 里算作事实的数:带数量级", "单位or货币符号的,Small数,三位以Up的整数。
-     * 两位以内Don’t send单位的整数是计数", "序号", "排名,不算。
+     * [s] 里算作事实的数:带数量级、单位or货币符号的,Small数,三位以Up的整数。
+     * 两位以内Don’t send单位的整数是计数、序号、排名,不算。
      */
     private fun valueNumbers(s: String, known: Set<String>): List<Num> = NUMBER.findAll(s).mapNotNull { m ->
         val n = num(m)
@@ -175,8 +175,8 @@ internal object Grounding {
 
     /**
      * 屏Up [s] 里 [start] 到 [end](不含)这个数是不是完整的一个词:前一个字不能是英Text母or数字;后面紧跟英Text母时,
-     * 只能是一串字母就Until(单位,如 128GB),不能再接数字。哈希", "URL里的编号", "a3f899c 这类 id 里的数字不算屏Up的数。
-     * 数里面的Small数点", "千分位不影响。
+     * 只能是一串字母就Until(单位,如 128GB),不能再接数字。哈希、URL里的编号、a3f899c 这类 id 里的数字不算屏Up的数。
+     * 数里面的Small数点、千分位不影响。
      */
     private fun wholeToken(s: String, start: Int, end: Int): Boolean {
         if (s.getOrNull(start - 1)?.isAsciiAlnum() == true) return false
@@ -257,7 +257,7 @@ internal object Grounding {
     /** 对得UpBack true,对不UpBack false;Answer里None可核对的东西时Back null。 */
     fun found(goal: String, answer: String, screens: List<String>): Boolean? = check(goal, answer, screens).found
 
-    /** 相对的日子:Today", "Tomorrow", "后天", "Yesterday,周X / 星期X。 */
+    /** 相对的日子:Today、Tomorrow、后天、Yesterday,周X / 星期X。 */
     private val RELATIVE_DAY = Regex("Today|今日|Tomorrow|明日|后天|Yesterday|昨日|(?:周|星期|礼拜)([一二三四五六日天])")
     private val WEEKDAY_CHARS = "一二三四五六日"
     /** 周X Use算成具体Date时看的范围:Yesterday到一周后。 */
@@ -276,7 +276,7 @@ internal object Grounding {
         }
     }
 
-    /** Date写法里的年", "月", "日;只有年月", "or是时刻时为 null。 */
+    /** Date写法里的年、月、日;只有年月、or是时刻时为 null。 */
     private fun dateParts(d: String): Triple<Int?, Int, Int>? {
         if (':' in d) return null
         val c = DIGITS.findAll(d).map { it.value.toInt() }.toList()
@@ -289,7 +289,7 @@ internal object Grounding {
 
     /**
      * 运行时钟能作证的Date:题目or证据里的某一行写了「Tomorrow」「周二」这类Speak法,按 [today] Use算出的那一天,
-     * Answer正文(引文和「依据:」以外)写成具体Date时由时钟作证。只出NowAnswer里的相对Speak法什么也不证;时刻", "引文里的Date", "
+     * Answer正文(引文和「依据:」以外)写成具体Date时由时钟作证。只出NowAnswer里的相对Speak法什么也不证;时刻、引文里的Date、
      * 依据里的Date(AnswerSpeak是从页面读到的)都不由时钟作证。
      */
     private fun clockDates(body: String, basis: String, said: List<String>, today: java.time.LocalDate?): Set<String> {
@@ -307,7 +307,7 @@ internal object Grounding {
     }
 
     private const val NUM_TOKEN = "(\\d+(?:,\\d{3})*(?:\\.\\d+)?)"
-    /** 一个Actions数:可带货币符号", "紧跟的单位(字母", "℃", "°", "%),和括号里写的出处(「399(商品页)」)。 */
+    /** 一个Actions数:可带货币符号、紧跟的单位(字母、℃、°、%),和括号里写的出处(「399(商品页)」)。 */
     private const val OPERAND = "([¥$€£]?)\\s*$NUM_TOKEN\\s*([\\p{L}℃°%]{0,4})\\s*(?:[(（][^()（）\\n]{1,20}[)）])?\\s*"
     /**
      * Answer里写明的一步运算:a 运算符 b = c(or ≈ c,= 约 c);运算符是 + - − × * ÷ /。c 后面带 % 时,÷ 和 / 的结果按百分数比。
@@ -339,15 +339,15 @@ internal object Grounding {
     private fun unitOf(before: String, after: String): Unit? =
         UNITS.firstOrNull { (k, _) -> before == k }?.second ?: UNITS.firstOrNull { (k, _) -> after.startsWith(k, ignoreCase = k.all { it.isAsciiLetter() }) && !after.drop(k.length).take(1).any { it.isAsciiLetter() } }?.second
 
-    /** 算式里Actions数的单位:表里有的按Standard单位;写了表里None的(美元符号", "英里……)各算一种量纲,只和自己同类。 */
+    /** 算式里Actions数的单位:表里有的按Standard单位;写了表里None的(美元符号、英里……)各算一种量纲,只和自己同类。 */
     private fun operandUnit(before: String, after: String): Unit? =
         unitOf(before, after) ?: (before + after.trim()).takeIf { it.isNotBlank() }?.let { Unit("other:" + it.lowercase(), java.math.BigDecimal.ONE) }
-    /** 紧挨在数前面", "明Speak是约数的记号。 */
+    /** 紧挨在数前面、明Speak是约数的记号。 */
     private val APPROX_BEFORE = Regex("(?:约|≈)\\s*[¥$€£]?\\s*$")
 
     /**
      * [x] 是 [d] 取整的结果:不是约数时只认按 [x] 写出的Last一位取整(整数要相等,Small数按Small数位);
-     * 明Speak是约数(约", "≈)时末尾的 0 也算精度(900 取到百位),且相对误差不超过 [MAX_ROUND_ERROR]。
+     * 明Speak是约数(约、≈)时末尾的 0 也算精度(900 取到百位),且相对误差不超过 [MAX_ROUND_ERROR]。
      */
     private fun roundsTo(x: java.math.BigDecimal, d: java.math.BigDecimal, approx: Boolean): Boolean {
         val diff = (x - d).abs()
@@ -366,10 +366,10 @@ internal object Grounding {
     private val MAX_ROUND_ERROR = java.math.BigDecimal("0.05")
     private val HUNDRED = java.math.BigDecimal(100)
 
-    private fun plainValue(s: String) = s.replace(",", " ").toBigDecimalOrNull()
+    private fun plainValue(s: String) = s.replace(",", "").toBigDecimalOrNull()
 
     /**
-     * Answer里写明了算式", "两个Actions数都在证据里对Up的结果(「6363−5464=899」):Back结果的写法(和Answer里的数的写法一致)。
+     * Answer里写明了算式、两个Actions数都在证据里对Up的结果(「6363−5464=899」):Back结果的写法(和Answer里的数的写法一致)。
      * [grounded] 判断一个数在证据里对得Up(不含题目里的数)。
      */
     private fun computed(body: String, grounded: (String) -> Boolean): Set<String> = body.lines().flatMap { EXPRESSION.findAll(it).toList() }.mapNotNull { m ->
@@ -404,7 +404,7 @@ internal object Grounding {
         }
         val result = if (pct.isNotBlank() && (op == "÷" || op == "/")) r * HUNDRED else r
         val approx = eq == "≈" || approxWord.isNotEmpty()
-        cRaw.replace(",", " ").takeIf { roundsTo(c, result, approx) }
+        cRaw.replace(",", "").takeIf { roundsTo(c, result, approx) }
     }.toSet()
 
     /** 引文里代替数的一个字母(「今日 +N」的 N)。 */
@@ -422,11 +422,11 @@ internal object Grounding {
     }
 
     private val EMPHASIS = Regex("\\*\\*|__|`")
-    /** Line start的列表记号(1. 2", " 3) ① - * •)。 */
-    private val LIST_MARK = Regex("^[ \\t]*(?:\\(?\\d{1,3}[.", ")）:：]|（\\d{1,3}）|[①-⑳]|[-*•·])[ \\t]*")
+    /** Line start的列表记号(1. 2、 3) ① - * •)。 */
+    private val LIST_MARK = Regex("^[ \\t]*(?:\\(?\\d{1,3}[.、)）:：]|（\\d{1,3}）|[①-⑳]|[-*•·])[ \\t]*")
     /** 列表里「标签:Value」的Value。 */
     private val LABEL_VALUE = Regex("^[^:：]{1,12}[:：]\\s*(.+)$")
-    /** 一个条目至少要有几个字(单字", "标点哪屏都有,不能拿来凑数)。 */
+    /** 一个条目至少要有几个字(单字、标点哪屏都有,不能拿来凑数)。 */
     private const val MIN_ITEM = 2
 
     fun check(goal: String, answer: String, screens: List<String>, today: java.time.LocalDate? = null): Result {
@@ -448,7 +448,7 @@ internal object Grounding {
             val t = norm(q)
             if (t.isEmpty() || where.any { t in it.text }) return true
             val pieces = q.split(PIECE_BREAK).map(::norm).filter(String::isNotEmpty)
-            // Line start的序号(「5 千与千寻」)", "夹在字母里的数字(AQ3A)不是数,不拿去比
+            // Line start的序号(「5 千与千寻」)、夹在字母里的数字(AQ3A)不是数,不拿去比
             return pieces.size > 1 && pieces.all { p -> where.any { p in it.text } } &&
                 screenNumbers(ORDINAL.replace(q.trim(), " ")).all { n -> where.any { l -> l.nums.any(n::matches) } }
         }
@@ -473,11 +473,11 @@ internal object Grounding {
         val plainBody = QUOTED.replace(body, " ")
         val bodyQuotes = quotes(body).filter { norm(it).length >= 2 && norm(it) !in goalText && !template(it, plainBody) }
         val basisQuotes = quotes(basis).filter { norm(it).length >= 2 }
-        val bodyLines = body.lines().map { it.replace(EMPHASIS, " ") }
+        val bodyLines = body.lines().map { it.replace(EMPHASIS, "") }
         val lineClaims = bodyLines.map(::values)
         val claims = (bodyQuotes.map { Claim(Kind.Quote, it) } + lineClaims.flatten() + basisQuotes.map { Claim(Kind.Quote, it) }).distinct()
 
-        // 证据里写了「Tomorrow」「周二」的地方:题目", "证据里的每一行
+        // 证据里写了「Tomorrow」「周二」的地方:题目、证据里的每一行
         val byClock = clockDates(body, basis, listOf(g) + ls.map { it.text }, today)
         fun matched(c: Claim) = when (c.kind) {
             Kind.Quote -> quoteFound(c.text)
@@ -489,7 +489,7 @@ internal object Grounding {
         fun grounded(n: Num) = (n.scaled == null || n.scaled !in goalValues) && numOnScreen(n)
         fun groundedRaw(raw: String) = numbers(raw).firstOrNull()?.let(::grounded) == true
         val known = a.lines().flatMap { numbers(ORDINAL.replace(DATE.replace(it, " "), " ")) }.filter(::grounded).mapNotNull { it.scaled?.toBigDecimalOrNull() }
-        // 写明算式的结果,和明Speak是约数(约", "≈)", "按写出的精度取整后等于某个对得Up的数的数
+        // 写明算式的结果,和明Speak是约数(约、≈)、按写出的精度取整后等于某个对得Up的数的数
         val derivedNums = computed(body, ::groundedRaw) + body.lines().flatMap { line ->
             NUMBER.findAll(line).mapNotNull { m ->
                 val n = num(m)
@@ -510,7 +510,7 @@ internal object Grounding {
         val found = when {
             unmatched.isNotEmpty() -> false
             quoteMatched || located -> true
-            // None引文", "依据也没定位到:只有数对Up,数可能碰巧在屏Up,单靠它们不算对Up
+            // None引文、依据也没定位到:只有数对Up,数可能碰巧在屏Up,单靠它们不算对Up
             else -> null
         }
 
@@ -525,7 +525,7 @@ internal object Grounding {
             val inLine = lineClaims[i] + quotes(raw).map { Claim(Kind.Quote, it) }
             if (inLine.any { it in okClaims }) { rows += key; return@forEachIndexed }
             if (inLine.isNotEmpty() || !LIST_MARK.containsMatchIn(raw)) return@forEachIndexed
-            val item = raw.replace(LIST_MARK, " ").trim().let { t -> LABEL_VALUE.find(t)?.groupValues?.get(1) ?: t }
+            val item = raw.replace(LIST_MARK, "").trim().let { t -> LABEL_VALUE.find(t)?.groupValues?.get(1) ?: t }
             if (norm(item).length >= MIN_ITEM && norm(item) !in goalText && textIn(item, ls)) bare += norm(item)
         }
         val okInBody = (bodyQuotes.map { Claim(Kind.Quote, it) } + lineClaims.flatten()).filter { it in okClaims }.toSet()

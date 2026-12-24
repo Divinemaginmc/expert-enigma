@@ -18,9 +18,9 @@ class StepRowLanguageTest {
         // 单测None App 进程装 UiText.source;给 ui_locale 定死一个英文Value,让Default的「是否Chinese界面」判断稳定。
         UiText.source = object : UiTexts {
             override fun string(id: Int, args: Array<out Any?>): String =
-                if (id == R.string.ui_locale) "en" else " "
+                if (id == R.string.ui_locale) "en" else ""
 
-            override fun plural(id: Int, count: Int, args: Array<out Any?>): String = " "
+            override fun plural(id: Int, count: Int, args: Array<out Any?>): String = ""
         }
     }
 
@@ -34,7 +34,7 @@ class StepRowLanguageTest {
     fun testShouldKeepEnglishReasonInNonChineseLocale() {
         assertFalse(StepRow.shouldHideRawReason("Tap search button to find Ved", isChineseLocale = false))
         assertFalse(StepRow.shouldHideRawReason("Type \"ved\" in search box", isChineseLocale = false))
-        assertFalse(StepRow.shouldHideRawReason(" ", isChineseLocale = false))
+        assertFalse(StepRow.shouldHideRawReason("", isChineseLocale = false))
     }
 
     @Test
@@ -63,7 +63,7 @@ class StepRowLanguageTest {
         val rowFallback = StepRow(
             step = 1,
             title = "Tap · WeChat",
-            subtitle = " ",
+            subtitle = "",
             state = StepState.Ok,
             reason = "Tap“WeChat”Apply图标",
         )
@@ -73,7 +73,7 @@ class StepRowLanguageTest {
         val rowEnglish = StepRow(
             step = 1,
             title = "Tap · WeChat",
-            subtitle = " ",
+            subtitle = "",
             state = StepState.Ok,
             reason = "Tap \"WeChat\" icon to open app",
         )
@@ -85,14 +85,14 @@ class StepRowLanguageTest {
         // Japanese界面(ui_locale=ja):Model按LanguageInstructions写的Japanese用意(含汉字)直接展示,不回退到本地化Title。
         UiText.source = object : UiTexts {
             override fun string(id: Int, args: Array<out Any?>): String =
-                if (id == R.string.ui_locale) "ja" else " "
+                if (id == R.string.ui_locale) "ja" else ""
 
-            override fun plural(id: Int, count: Int, args: Array<out Any?>): String = " "
+            override fun plural(id: Int, count: Int, args: Array<out Any?>): String = ""
         }
         val row = StepRow(
             step = 1,
             title = "タップ · WeChat",
-            subtitle = " ",
+            subtitle = "",
             state = StepState.Ok,
             reason = "「WeChat」アプリを開く",
         )

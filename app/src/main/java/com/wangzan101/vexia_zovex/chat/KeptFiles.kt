@@ -20,7 +20,7 @@ import java.util.UUID
 
 /**
  * 任务交给User的Files,放在Conversations里:Vexia Zovex 的私有Directory files/conversation-files/<Conversations>/<随机>/<Name>,
- * 经 [AttachFilesProvider] 的Read onlyAddress在Conversations的Files卡片", "Sidebar「Files」和View页里Open。
+ * 经 [AttachFilesProvider] 的Read onlyAddress在Conversations的Files卡片、Sidebar「Files」和View页里Open。
  * 不进Phone的「Download」Device folders;User点「Save to phone」or明Speak要存时才另外Export(见 [ShareExporter])。
  * 历史分支共用同一个Read onlyAddress；Clear时还要保留Remote任务回执仍可能Read的Files。
  */
@@ -62,7 +62,7 @@ object KeptFiles {
                 }
             }
             val uri = FileProvider.getUriForFile(context, AttachFilesProvider.authority(context.packageName), target)
-            SharedFile(name, size, " ", uri.toString(), digest.digest().joinToString(" ") { "%02x".format(it) })
+            SharedFile(name, size, "", uri.toString(), digest.digest().joinToString("") { "%02x".format(it) })
         } catch (e: Throwable) {
             dir.deleteRecursively()
             throw e

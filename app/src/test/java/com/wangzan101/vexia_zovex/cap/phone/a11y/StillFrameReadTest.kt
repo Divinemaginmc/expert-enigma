@@ -12,7 +12,7 @@ class StillFrameReadTest {
     private val cells = FrameMath.GRID_W * FrameMath.GRID_H
     private val pageA = IntArray(cells) { 200 }
     private val pageB = IntArray(cells) { 20 }
-    /** 每 50 ms 都不一样的过渡帧(页面在滑入", "键盘在升起)。 */
+    /** 每 50 ms 都不一样的过渡帧(页面在滑入、键盘在升起)。 */
     private fun moving(t: Long) = IntArray(cells) { ((t / 50 * 37 + it * 11) % 256).toInt() }
     /** A 页Up有一Small块一直在动(动图头像):只动几格。 */
     private fun animatedA(t: Long) = pageA.copyOf().also { f -> for (i in 0 until 4) f[i] = if ((t / 100) % 2 == 0L) 0 else 255 }

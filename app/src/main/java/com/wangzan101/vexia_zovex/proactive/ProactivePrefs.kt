@@ -3,11 +3,11 @@ package com.wangzan101.vexia_zovex.proactive
 import android.content.SharedPreferences
 
 /**
- * 主动Capabilities的几项SmallStatus:Open功能的Time", "Up次锁屏的Time", "去重表(只有Notifications键的哈希和Time,不含NotificationsContent,也None原始的键)", "
+ * 主动Capabilities的几项SmallStatus:Open功能的Time、Up次锁屏的Time、去重表(只有Notifications键的哈希和Time,不含NotificationsContent,也None原始的键)、
  * UserApprove过的Providers id 与Model name;几个子开关和 App 名单是不是Automatic选的;归纳里还没落盘的Delete([LearnPurges]:
- * Package名", "「敏感类」这个记号,和单删的那些——话题", "句子的随机编号,某天某周某月的日子,联系人的身份 id。
+ * Package名、「敏感类」这个记号,和单删的那些——话题、句子的随机编号,某天某周某月的日子,联系人的身份 id。
  * 联系人的身份 id 是从 App 和会话名算出来的哈希,和去重表里Notifications键的哈希是一类东西:NoneName本身,但不是随机的);
- * Today的提醒Conversations是哪一个(Conversations id 和日子)。收件箱", "判定结果都不落盘;
+ * Today的提醒Conversations是哪一个(Conversations id 和日子)。收件箱、判定结果都不落盘;
  * NotificationsText只在User点开提醒时写进那个Conversations(见 [NoticeTalks]),不在这里。
  */
 class ProactivePrefs(private val prefs: SharedPreferences) : LearnPurges, AllowRevokes {
@@ -33,7 +33,7 @@ class ProactivePrefs(private val prefs: SharedPreferences) : LearnPurges, AllowR
         get() = prefs.getBoolean(APPS_EDITED, false)
         set(v) { prefs.edit().putBoolean(APPS_EDITED, v).apply() }
 
-    /** 名单是Open时Automatic选的", "User还没Change过:这时收到Messages类Notifications的 App Automatic加进名单。 */
+    /** 名单是Open时Automatic选的、User还没Change过:这时收到Messages类Notifications的 App Automatic加进名单。 */
     var appsAuto: Boolean
         get() = prefs.getBoolean(APPS_AUTO, false)
         set(v) { prefs.edit().putBoolean(APPS_AUTO, v).apply() }
@@ -50,7 +50,7 @@ class ProactivePrefs(private val prefs: SharedPreferences) : LearnPurges, AllowR
             e.apply()
         }
 
-    /** 话题池Up还没做成的Delete", "合并(见 [LearnPurges]),按Remember的先后。 */
+    /** 话题池Up还没做成的Delete、合并(见 [LearnPurges]),按Remember的先后。 */
     override var topicPurges: Set<String>
         get() = ordered(LEARN_PURGE_TOPICS)
         set(v) { prefs.edit().putOrdered(LEARN_PURGE_TOPICS, v).commit() }
@@ -81,7 +81,7 @@ class ProactivePrefs(private val prefs: SharedPreferences) : LearnPurges, AllowR
     private fun SharedPreferences.Editor.putOrdered(key: String, v: Set<String>): SharedPreferences.Editor =
         putStringSet(key, HashSet(v)).putString(key + ORDER, v.joinToString("\n"))
 
-    /** 句子和各级归纳Up还没落盘的Delete(Package名,和单删的记号:句子的编号", "某天某周某月的日子)。 */
+    /** 句子和各级归纳Up还没落盘的Delete(Package名,和单删的记号:句子的编号、某天某周某月的日子)。 */
     override var digestPurges: Set<String>
         get() = prefs.getStringSet(LEARN_PURGE_DIGEST, null)?.toSet().orEmpty()
         set(v) { prefs.edit().putStringSet(LEARN_PURGE_DIGEST, HashSet(v)).commit() }
@@ -91,7 +91,7 @@ class ProactivePrefs(private val prefs: SharedPreferences) : LearnPurges, AllowR
         get() = prefs.getStringSet(LEARN_PURGE_JOURNAL, null)?.toSet().orEmpty()
         set(v) { prefs.edit().putStringSet(LEARN_PURGE_JOURNAL, HashSet(v)).commit() }
 
-    /** User选了「不读」", "名单Files没写成的 App(只有Package名);启动时补做([AllowEdits.replay])。 */
+    /** User选了「不读」、名单Files没写成的 App(只有Package名);启动时补做([AllowEdits.replay])。 */
     override var allowRevoked: Set<String>
         get() = prefs.getStringSet(ALLOW_REVOKED, null)?.toSet().orEmpty()
         set(v) { prefs.edit().putStringSet(ALLOW_REVOKED, HashSet(v)).commit() }

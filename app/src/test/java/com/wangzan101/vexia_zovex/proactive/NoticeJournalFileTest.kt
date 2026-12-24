@@ -38,7 +38,7 @@ class NoticeJournalFileTest {
         }
     }
 
-    // 解不开", "Content坏了的Files直接删掉,不Rename chat另存:原文不留一份看不见", "删不掉的副本
+    // 解不开、Content坏了的Files直接删掉,不Rename chat另存:原文不留一份看不见、删不掉的副本
     @Test fun brokenFileIsDeletedNotSetAside() {
         file().save(data)
         val other = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()

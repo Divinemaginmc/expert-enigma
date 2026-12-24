@@ -32,7 +32,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 不在Phone旁的机主任务:拨号在机主的渠道里问(回「1」Approve);Scheduled task问不到人就不拨;Answer", "Hang up不问。 */
+/** 不在Phone旁的机主任务:拨号在机主的渠道里问(回「1」Approve);Scheduled task问不到人就不拨;Answer、Hang up不问。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RemoteDialApprovalTest {
     private class Calls : PhoneCallPort {
@@ -54,7 +54,7 @@ class RemoteDialApprovalTest {
 
     private var seq = 0
     private fun call(name: String, args: String) = ModelReply(listOf(Part.ToolCall("c${++seq}", name, args)), StopReason.ToolUse, null)
-    private fun dial() = call("phone_call_dial", " ""{"number":"10086"}" "")
+    private fun dial() = call("phone_call_dial", """{"number":"10086"}""")
     private fun FakeModel.result(i: Int): JsonObject =
         Json.parseToJsonElement(requests[i].last { it.role == Role.Tool }.parts.filterIsInstance<Part.ToolResult>().first().content).jsonObject
 
@@ -67,7 +67,7 @@ class RemoteDialApprovalTest {
     @Test fun ownerChannelTaskAsksInTheChatAndDialsAfterOne() = runTest {
         val calls = Calls()
         val chat = Chat()
-        val l = loop(FakeModel(dial(), call("phone_call_hangup", " ""{"call_id":"x"}" ""), answerReply("OK了")), calls, chat)
+        val l = loop(FakeModel(dial(), call("phone_call_hangup", """{"call_id":"x"}"""), answerReply("OK了")), calls, chat)
         val run = async { l.run(spec(RunOrigin.Channel, Attendance.Reachable), RunInbox()) }
         runCurrent()
         assertTrue(l.state.value is TaskState.WaitingConfirmation)

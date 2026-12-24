@@ -25,7 +25,7 @@ class AppsAfterTaskTest {
         val muted = AppsAfterTask.Task(2, listOf("a.music"), standard = true, own = false, playing = null, muted = true)
         assertEquals(false to Why.PlaybackUnknown, fates(muted)[2])
         assertEquals(true to Why.Marked, fates(muted, keep = setOf("a.music"))[2])
-        // 读得到", "没在出声的,静着也留Down
+        // 读得到、没在出声的,静着也留Down
         assertEquals(true to Why.Default, fates(muted.copy(playing = false))[2])
     }
 
@@ -64,14 +64,14 @@ class AppsAfterTaskTest {
     }
 
     @Test fun readsStartedPlayersFromAudioDump() {
-        val dump = " ""
+        val dump = """
             PlaybackActivityMonitor dump time: 10:00:00.000
               ID:15 -- type:android.media.AudioTrack -- u/pid:10123/4567 -- state:started
               players:
               AudioPlaybackConfiguration piid:15 deviceId:2 type:android.media.AudioTrack u/pid:10123/4567 state:started attr:AudioAttributes: usage=USAGE_MEDIA sessionId:33 mutedState:none
               AudioPlaybackConfiguration piid:23 deviceIds:[2] type:android.media.MediaPlayer u/pid:1010200/890 state:paused attr:AudioAttributes: usage=USAGE_MEDIA sessionId:41
               AudioPlaybackConfiguration piid:31 deviceId:0 type:android.media.SoundPool u/pid:1010201/891 state:started attr:AudioAttributes: usage=USAGE_GAME
-        " "".trimIndent()
+        """.trimIndent()
         assertEquals(setOf(10123, 1010201), AppsAfterTask.playingUids(dump))
         assertEquals(emptySet<Int>(), AppsAfterTask.playingUids("PlaybackActivityMonitor dump time: x\n  players:\n"))
         assertNull(AppsAfterTask.playingUids("Can't find service: audio"))

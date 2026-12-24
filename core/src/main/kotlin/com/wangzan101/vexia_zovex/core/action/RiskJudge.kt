@@ -20,10 +20,10 @@ fun interface RiskJudge {
 
 /** 按现有的不可逆判定和Reading the screen信号分级;花不花钱按动作类别和屏Up的应付金额认,不按 App。 */
 object ClassifiedRisk : RiskJudge {
-    /** Change界面Up东西的动作;其余写Actions(Back", "Swipe", "Open app", "Open URL)只是在界面间移动。 */
+    /** Change界面Up东西的动作;其余写Actions(Back、Swipe、Open app、Open URL)只是在界面间移动。 */
     private val CHANGE_VERBS = setOf(Verb.Tap, Verb.TypeText, Verb.ClearText, Verb.PressKey, Verb.Upload, Verb.Interact)
 
-    /** 这个动作会Change界面Up的东西(不只是在界面间移动);不可逆", "对外的动作也都是这几种动作做出来的。 */
+    /** 这个动作会Change界面Up的东西(不只是在界面间移动);不可逆、对外的动作也都是这几种动作做出来的。 */
     fun changesState(verb: Verb?): Boolean = verb in CHANGE_VERBS
 
     override fun assess(verb: Verb?, hit: Irreversible?, screen: () -> ScreenSnapshot?): Risk {
@@ -34,8 +34,8 @@ object ClassifiedRisk : RiskJudge {
             IrrevAction.other -> ActionRisk.Unknown
         }
         if (hit == null) return Risk(level)
-        // 只有真把钱付出去的才算Pay:Pay类(支付", "转账", "充Value", "红Package)和Place order类(Place order", "Submit订单", "结账)始终算;
-        // 看不清的确认要this screenUp有应付金额(合计", "Pay面板)才算;Send", "Submit(含Free的预约报名", "Cancel订单", "退款)", "
+        // 只有真把钱付出去的才算Pay:Pay类(支付、转账、充Value、红Package)和Place order类(Place order、Submit订单、结账)始终算;
+        // 看不清的确认要this screenUp有应付金额(合计、Pay面板)才算;Send、Submit(含Free的预约报名、Cancel订单、退款)、
         // Delete(含从购物车删一件)从不花钱,不算。
         val payment = when (hit.action) {
             IrrevAction.pay, IrrevAction.order -> true

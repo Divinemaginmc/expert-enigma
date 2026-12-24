@@ -7,8 +7,8 @@ import com.wangzan101.vexia_zovex.core.agent.TaskState
 import com.wangzan101.vexia_zovex.i18n.tr
 
 /**
- * Error码 → Current界面Language的文案;core 的Error", "Stop原因都从这里取字(启动时装进 [com.wangzan101.vexia_zovex.core.agent.FailureTexts])。
- * Don’t send码的Error(Model自己Speak的Discard理由", "旧Records里存的Text)原样Show。
+ * Error码 → Current界面Language的文案;core 的Error、Stop原因都从这里取字(启动时装进 [com.wangzan101.vexia_zovex.core.agent.FailureTexts])。
+ * Don’t send码的Error(Model自己Speak的Discard理由、旧Records里存的Text)原样Show。
  */
 internal fun failureText(code: FailureCode): String = when (code) {
     is FailureCode.StepLimit -> tr(R.string.task_fail_step_limit, code.maxSteps)
@@ -82,7 +82,7 @@ private fun guardWhy(why: GuardWhy): String = tr(
     },
 )
 
-/** 发布", "Save结果前按Error码Use成CurrentLanguage;None码的原样。 */
+/** 发布、Save结果前按Error码Use成CurrentLanguage;None码的原样。 */
 internal fun localizeTaskFailure(state: TaskState): TaskState {
     if (state !is TaskState.Failed) return state
     val code = state.code ?: return state

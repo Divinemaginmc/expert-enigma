@@ -13,19 +13,19 @@ import org.junit.Test
 /** 前台写进会话的轮次重读出来:前台的一问一答带着它派出的任务,汇报是一句Works的回话,不是Error。 */
 class ChatReduceDeskReportTest {
     @Test fun deskReportRowRendersAsAReply() {
-        val exchange = ChatReduce.fromTurn(Turn(userText = " ", outcome = "订票：Done：明早 8 点", status = DeskNotifier.STATUS))
+        val exchange = ChatReduce.fromTurn(Turn(userText = "", outcome = "订票：Done：明早 8 点", status = DeskNotifier.STATUS))
         val status = exchange.status
         assertTrue("desk_report 不能Show成Error: $status", status is ExchangeStatus.Done)
         assertEquals("订票：Done：明早 8 点", (status as ExchangeStatus.Done).answer)
-        assertEquals(" ", exchange.goal)
+        assertEquals("", exchange.goal)
         // 画成一句前台回话
         assertEquals("订票：Done：明早 8 点", exchange.deskReply)
     }
 
-    /** 汇报那一行重读出来也带着Background任务的Mini appsMark，画出Mini apps卡片那一行（Automatic滚到末尾", "跳转按同一份行 key 数）。 */
+    /** 汇报那一行重读出来也带着Background任务的Mini appsMark，画出Mini apps卡片那一行（Automatic滚到末尾、跳转按同一份行 key 数）。 */
     @Test fun deskReportRowKeepsItsMiniApps() {
         val marks = listOf(MiniAppMark("ledger-3f9a", "账本"), MiniAppMark("ledger-3f9a", "账本", batch = 3))
-        val ex = ChatReduce.fromTurn(Turn(userText = " ", outcome = "记OK了", status = DeskNotifier.STATUS, miniapps = marks))
+        val ex = ChatReduce.fromTurn(Turn(userText = "", outcome = "记OK了", status = DeskNotifier.STATUS, miniapps = marks))
         assertEquals(marks, ex.miniapps)
         assertEquals(listOf("r0", "ma0"), chatItemKeys(listOf(ex), kept = null, phoneSetupRow = null, hasBlocked = false))
         // 任务那一轮也一样：Mini apps那行排在Files卡片前面
@@ -37,15 +37,15 @@ class ChatReduceDeskReportTest {
     @Test fun deskReportRowKeepsItsPhotosAndVideos() {
         val photos = listOf(GeneratedPhoto("/workspace/out/image/a.png"), GeneratedPhoto("/workspace/out/image/b.png"))
         val videos = listOf(GeneratedVideo("/workspace/out/video/c.mp4"))
-        val ex = ChatReduce.fromTurn(Turn(" ", "海报OK了", DeskNotifier.STATUS, deskTasks = listOf("c1"), photos = photos, videos = videos))
+        val ex = ChatReduce.fromTurn(Turn("", "海报OK了", DeskNotifier.STATUS, deskTasks = listOf("c1"), photos = photos, videos = videos))
         assertEquals(photos, ex.deskPhotos)
         assertEquals(videos, ex.deskVideos)
         assertEquals(listOf("r0", "p0", "vi0"), chatItemKeys(listOf(ex), kept = null, phoneSetupRow = null, hasBlocked = false))
-        val cited = ChatReduce.fromTurn(Turn(" ", "![海报](/workspace/out/image/a.png) [Video](/workspace/out/video/c.mp4)", DeskNotifier.STATUS,
+        val cited = ChatReduce.fromTurn(Turn("", "![海报](/workspace/out/image/a.png) [Video](/workspace/out/video/c.mp4)", DeskNotifier.STATUS,
             deskTasks = listOf("c1"), photos = photos, videos = videos))
         assertEquals(listOf(photos[1]), cited.deskPhotos)
         assertEquals(listOf("r0", "p0"), chatItemKeys(listOf(cited), kept = null, phoneSetupRow = null, hasBlocked = false))
-        // 普通一轮的Audio", "Photo", "Video行也在行 key 里
+        // 普通一轮的Audio、Photo、Video行也在行 key 里
         val task = ChatReduce.fromTurn(Turn("画海报", "OK了", "succeeded", runId = "r1", photos = photos, videos = videos))
         assertEquals(listOf("u0", "s0", "r0", "p0", "vi0"), chatItemKeys(listOf(task), kept = null, phoneSetupRow = null, hasBlocked = false))
     }
@@ -64,13 +64,13 @@ class ChatReduceDeskReportTest {
     @Test fun restoredDeskRowsKeepOrderAndNoEmptyDoneBubble() {
         val turns = listOf(
             Turn("帮我订日料", "OK,我让后面去订。", DeskTurn.STATUS, runId = "desk:1", deskTasks = listOf("c1")),
-            // 只派了单", "前台一句话没Speak(通话里常见):只有User气泡,不画空的「Done」
-            Turn("顺便查汇率", " ", DeskTurn.STATUS, deskTasks = listOf("c2")),
-            Turn(" ", "订日料:Done", DeskTurn.REPORT_STATUS, deskTasks = listOf("c1")),
+            // 只派了单、前台一句话没Speak(通话里常见):只有User气泡,不画空的「Done」
+            Turn("顺便查汇率", "", DeskTurn.STATUS, deskTasks = listOf("c2")),
+            Turn("", "订日料:Done", DeskTurn.REPORT_STATUS, deskTasks = listOf("c1")),
             Turn("谢谢", "不客气。", DeskTurn.STATUS, runId = "desk:3"),
         )
         val exchanges = turns.map(ChatReduce::fromTurn)
-        assertEquals(listOf("OK,我让后面去订。", " ", "订日料:Done", "不客气。"), exchanges.map { it.deskReply })
+        assertEquals(listOf("OK,我让后面去订。", "", "订日料:Done", "不客气。"), exchanges.map { it.deskReply })
         assertTrue(exchanges.all { it.status is ExchangeStatus.Done })
         assertTrue(deskReplyShown(exchanges[0]))
         assertTrue(!deskReplyShown(exchanges[1]))

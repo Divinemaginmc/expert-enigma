@@ -46,7 +46,7 @@ class FileLibraryTest {
 
     @Test fun readsLegacyRecordsAndSkipsUnreadableConversations() {
         val dir = tmp.newFolder()
-        File(dir, "old.json").writeText(" ""[{"userText":"Attachments:/workspace/inbox/a.txt(512 B)","status":"succeeded","files":[{"name":"a.txt","savedAs":"Download/Vexia Zovex/a.txt","uri":" "},{"name":"a.txt"}]}]" "")
+        File(dir, "old.json").writeText("""[{"userText":"Attachments:/workspace/inbox/a.txt(512 B)","status":"succeeded","files":[{"name":"a.txt","savedAs":"Download/Vexia Zovex/a.txt","uri":""},{"name":"a.txt"}]}]""")
         File(dir, "broken.json").writeText("{")
         File(dir, "unreadable.json").writeText("[]")
         val store = ConversationStore(dir, readConversation = { if (it.name == "unreadable.json") throw java.io.IOException() else it.readText() })

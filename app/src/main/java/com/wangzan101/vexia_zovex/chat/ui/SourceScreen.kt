@@ -52,7 +52,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexRadius
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 
-/** 一次答复的Source:每条是「第几步 · 在哪 · Title」,Down面是当时的画面;None画面的(Background读的Web正文", "Files", "命令Output)是摘录原文。 */
+/** 一次答复的Source:每条是「第几步 · 在哪 · Title」,Down面是当时的画面;None画面的(Background读的Web正文、Files、命令Output)是摘录原文。 */
 @Composable
 fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
     BackHandler(onBack = onBack)

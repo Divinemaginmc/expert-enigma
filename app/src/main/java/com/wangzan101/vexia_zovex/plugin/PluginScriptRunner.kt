@@ -33,7 +33,7 @@ class PluginScriptRunner(
                 process.waitFor(2, TimeUnit.SECONDS)
             }
             val exitCode = if (finished) process.exitValue() else -1
-            fun read(f: CompletableFuture<String>): String = runCatching { f.get(2, TimeUnit.SECONDS) }.getOrDefault(" ")
+            fun read(f: CompletableFuture<String>): String = runCatching { f.get(2, TimeUnit.SECONDS) }.getOrDefault("")
             ScriptResult(exitCode, read(outF), read(errF), !finished)
         }
 
@@ -54,7 +54,7 @@ class PluginScriptRunner(
                 process.waitFor(2, TimeUnit.SECONDS)
             }
             val exitCode = if (finished) process.exitValue() else -1
-            fun read(f: CompletableFuture<String>): String = runCatching { f.get(2, TimeUnit.SECONDS) }.getOrDefault(" ")
+            fun read(f: CompletableFuture<String>): String = runCatching { f.get(2, TimeUnit.SECONDS) }.getOrDefault("")
             ScriptResult(exitCode, read(outF), read(errF), !finished)
         }
 }

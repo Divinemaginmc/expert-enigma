@@ -7,7 +7,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** 给Model看的Phone窗口层级;节点只留结构与Status位(role/ref/children/交互态),Text", "Location", "resourceId 都在 elements 里按 ref 对应,省去重复序列化。 */
+/** 给Model看的Phone窗口层级;节点只留结构与Status位(role/ref/children/交互态),Text、Location、resourceId 都在 elements 里按 ref 对应,省去重复序列化。 */
 object UiTreeJson {
     fun windows(s: ScreenSnapshot): JsonArray = buildJsonArray {
         for (w in s.windows) add(buildJsonObject {
@@ -96,5 +96,5 @@ object UiTreeJson {
         windows.forEach { walk("w${it.id}", it.nodes.mapNotNull(::project), it.layer) }
     }
 
-    private fun parent(path: String): String = path.substringBeforeLast('/', " ")
+    private fun parent(path: String): String = path.substringBeforeLast('/', "")
 }

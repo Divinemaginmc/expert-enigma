@@ -9,7 +9,7 @@ internal object SkydiveRecents {
     const val MAX = 8
 
     fun list(context: Context): List<String> =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, " ").orEmpty().split(',').filter { it.isNotBlank() }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "").orEmpty().split(',').filter { it.isNotBlank() }
 
     @Synchronized
     fun add(context: Context, pkg: String) {

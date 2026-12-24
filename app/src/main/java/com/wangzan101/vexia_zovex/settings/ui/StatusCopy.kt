@@ -29,7 +29,7 @@ enum class Fix {
 /** 顶部横幅的一行字和Right侧链接。 */
 data class BannerCopy(val title: String, val detail: String, val link: String)
 
-/** 点开问题时的Speak明:用Large白话讲清楚是什么", "怎么办;[fix] 为空表示None一键修复。 */
+/** 点开问题时的Speak明:用Large白话讲清楚是什么、怎么办;[fix] 为空表示None一键修复。 */
 data class Explanation(
     val title: String,
     val body: String,
@@ -39,10 +39,10 @@ data class Explanation(
 )
 
 object StatusCopy {
-    /** 正在经某个 MCP Connection器Calls(任务卡片", "胶囊的「在做什么」)。 */
+    /** 正在经某个 MCP Connection器Calls(任务卡片、胶囊的「在做什么」)。 */
     fun callingMcp(connector: String): String = tr(R.string.progress_calling_mcp, connector)
 
-    /** 已经经某个 MCP Connection器Calls过(步骤列表", "Time线)。 */
+    /** 已经经某个 MCP Connection器Calls过(步骤列表、Time线)。 */
     fun calledMcp(connector: String): String = tr(R.string.progress_called_mcp, connector)
 
     /** 不经Model连做几步时卡片和NotificationsUp的Speak法。 */
@@ -59,7 +59,7 @@ object StatusCopy {
         goals.confirmed.size, goals.items.size,
     )
 
-    /** Pay接管的商品", "金额", "Address,一行一项;都None时为 null。卡片和Notifications共用。 */
+    /** Pay接管的商品、金额、Address,一行一项;都None时为 null。卡片和Notifications共用。 */
     fun paymentLines(item: String?, amount: String?, address: String?): String? =
         listOfNotNull(
             item?.takeIf { it.isNotBlank() }?.let { tr(R.string.payment_item, it) },
@@ -71,7 +71,7 @@ object StatusCopy {
     fun accessibilityUnavailable(enabled: Boolean): String =
         tr(if (enabled) R.string.task_a11y_not_running else R.string.task_no_a11y)
 
-    /** NoneSpeak明", "点了直接修的问题。 */
+    /** NoneSpeak明、点了直接修的问题。 */
     fun directFix(p: Problem): Fix? = when (p) {
         Problem.NotificationsOff -> Fix.AllowNotifications
         is Problem.AttentionLowered -> headsUpFix(p)
@@ -89,7 +89,7 @@ object StatusCopy {
     }
 
     // ---- Settings › Notifications ----
-    /** Stop之后", "交代还没写OK时那一行Small字(Conversations页和悬浮卡片一样)。 */
+    /** Stop之后、交代还没写OK时那一行Small字(Conversations页和悬浮卡片一样)。 */
     val STOP_SUMMARIZING: String get() = tr(R.string.stop_summarizing)
 
     val ATTENTION_CHANNEL: String get() = tr(R.string.channel_attention)
@@ -104,7 +104,7 @@ object StatusCopy {
 
     private fun headsUpBody(p: Problem.AttentionLowered): String {
         val lead = if (p.attention) tr(R.string.heads_up_lead_attention) else tr(R.string.heads_up_lead_result)
-        val also = if (p.attention && p.result) tr(R.string.heads_up_also, RESULT_CHANNEL) else " "
+        val also = if (p.attention && p.result) tr(R.string.heads_up_also, RESULT_CHANNEL) else ""
         return tr(R.string.heads_up_body, lead, also, HEADS_UP_ACTION)
     }
 
@@ -123,7 +123,7 @@ object StatusCopy {
                 else if (st.reason == BuiltinShellFailure.UsbHelperStopped) BannerCopy(
                     PhoneSetupCopy.failure(st.reason).title, PhoneSetupCopy.failure(st.reason).body, tr(R.string.view),
                 )
-                // 「用 root 启动」用不了:TitleSpeak原因,Down面一句Speak怎么办;Refuse", "没回应的直接给Retry
+                // 「用 root 启动」用不了:TitleSpeak原因,Down面一句Speak怎么办;Refuse、没回应的直接给Retry
                 else if (st.reason in PhoneSetupCopy.ROOT_FAILURES) BannerCopy(
                     PhoneSetupCopy.failure(st.reason).title, PhoneSetupCopy.failure(st.reason).body,
                     if (PhoneSetupCopy.canReconnect(st)) PhoneSetupCopy.RECONNECT else tr(R.string.view),
@@ -219,10 +219,10 @@ object StatusCopy {
     fun sandboxCommand(command: String, network: Boolean): String = sandboxLine(tr(R.string.sandbox_command_prefix), command, 40, network)
 
     /** 跑SkillsScript时:「Running a script」。 */
-    fun sandboxScript(network: Boolean): String = tr(R.string.sandbox_script) + if (network) " · $SANDBOX_ONLINE" else " "
+    fun sandboxScript(network: Boolean): String = tr(R.string.sandbox_script) + if (network) " · $SANDBOX_ONLINE" else ""
 
     /** 命令里 `vexia_zovex progress` 报的进度。 */
-    fun sandboxProgress(text: String, network: Boolean): String = sandboxLine(" ", text, 60, network)
+    fun sandboxProgress(text: String, network: Boolean): String = sandboxLine("", text, 60, network)
 
     val SANDBOX_ONLINE: String get() = tr(R.string.sandbox_online)
 
@@ -230,9 +230,9 @@ object StatusCopy {
     val RUNTIME_PREPARING: String get() = tr(R.string.runtime_preparing)
 
     private fun sandboxLine(prefix: String, text: String, max: Int, network: Boolean): String {
-        // 和 `vexia_zovex progress` 一样去掉控制字符", "零宽与Change写方向的字符,卡片UpShow的就是实际的命令
+        // 和 `vexia_zovex progress` 一样去掉控制字符、零宽与Change写方向的字符,卡片UpShow的就是实际的命令
         val one = com.wangzan101.vexia_zovex.cap.sandbox.BridgeProtocol.cleanProgress(text.replace(Regex("\\s+"), " "))
         val cut = if (one.codePointCount(0, one.length) > max) one.substring(0, one.offsetByCodePoints(0, max)) + "…" else one
-        return prefix + cut + if (network) " · $SANDBOX_ONLINE" else " "
+        return prefix + cut + if (network) " · $SANDBOX_ONLINE" else ""
     }
 }

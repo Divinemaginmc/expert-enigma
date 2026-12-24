@@ -3,20 +3,20 @@ package com.wangzan101.vexia_zovex.core.agent
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Attachments行的写法:话在前", "每个Attachments一行在后,拆回来;旧Conversations里的写法,只是看着像Attachments行的话。 */
+/** Attachments行的写法:话在前、每个Attachments一行在后,拆回来;旧Conversations里的写法,只是看着像Attachments行的话。 */
 class AttachmentLinesTest {
     @Test fun composeWritesWhatParseReads() {
         val files = listOf("/workspace/inbox/a.png" to "3 KB", "/workspace/inbox/b.docx" to "1.0 MB")
         val text = AttachmentLines.compose("查一Down", files)
         assertEquals("查一Down\nAttachments:/workspace/inbox/a.png(3 KB)\nAttachments:/workspace/inbox/b.docx(1.0 MB)", text)
         assertEquals(AttachmentLines.Parsed(files, "查一Down"), AttachmentLines.parse(text))
-        assertEquals("Attachments:/workspace/inbox/a.png(3 KB)", AttachmentLines.compose(" ", listOf("/workspace/inbox/a.png" to "3 KB")))
+        assertEquals("Attachments:/workspace/inbox/a.png(3 KB)", AttachmentLines.compose("", listOf("/workspace/inbox/a.png" to "3 KB")))
     }
 
-    // 旧Conversations里存Down的写法:Name里带括号", "只有AttachmentsNone话", "LargeSmall是字节
+    // 旧Conversations里存Down的写法:Name里带括号、只有AttachmentsNone话、LargeSmall是字节
     @Test fun oldMessagesParseTheSameWay() {
         assertEquals(
-            AttachmentLines.Parsed(listOf("/workspace/inbox/报表 (1).csv" to "2 KB", "/workspace/inbox/x" to "512 B"), " "),
+            AttachmentLines.Parsed(listOf("/workspace/inbox/报表 (1).csv" to "2 KB", "/workspace/inbox/x" to "512 B"), ""),
             AttachmentLines.parse("Attachments:/workspace/inbox/报表 (1).csv(2 KB)\nAttachments:/workspace/inbox/x(512 B)"),
         )
     }

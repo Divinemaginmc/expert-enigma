@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DeskLinesTest {
-    // 进展是任务写的原话:引号里的 App 名", "Title都是要紧的Content,留着
+    // 进展是任务写的原话:引号里的 App 名、Title都是要紧的Content,留着
     @Test
     fun quotedDetailsAreKept() {
         assertEquals("Open「汽水音乐」,找「领会员」入口", stripDetails("Open「汽水音乐」,找「领会员」入口"))

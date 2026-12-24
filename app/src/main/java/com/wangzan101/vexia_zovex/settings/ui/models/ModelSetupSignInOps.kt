@@ -37,9 +37,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// ModelSettings:ChatGPT 与AccountSign in", "退出
+// ModelSettings:ChatGPT 与AccountSign in、退出
 /**
- * OpenBrowserSign in ChatGPT,回调后Use令牌", "核对,列出Model,存成(orUpdate)ChatGPT Providers,回到 Vexia Zovex。
+ * OpenBrowserSign in ChatGPT,回调后Use令牌、核对,列出Model,存成(orUpdate)ChatGPT Providers,回到 Vexia Zovex。
  * None yetMain model时选它的一个Model为Main model。第一次注册OK后Speak明一次In use套餐额度。ErrorSpeak原因(并Remember给Diagnostics)。
  * 跑在 [signIns] 里:User在Browser里Sign in时 Vexia Zovex 在Background,不能跟着界面走。
  */
@@ -94,9 +94,9 @@ fun ModelSetupViewModel.cancelChatGptSignIn() {
 fun ModelSetupViewModel.dismissChatGptWelcome() = _state.update { it.copy(chatGptWelcome = false) }
 
 /**
- * Sign in with an account xAI or OpenRouter:xAI 在Browser里Open核对过的Verify页", "界面留Down短码,等User确认;
- * OpenRouter OpenGrant页,Approve后回到本机回调", "Use到一把属于User的 Key。
- * OK后列出Model", "存Down这一家,None yetMain model时Choose,再Open它的Details页([ModelSetupUi.signedInProvider])。
+ * Sign in with an account xAI or OpenRouter:xAI 在Browser里Open核对过的Verify页、界面留Down短码,等User确认;
+ * OpenRouter OpenGrant页,Approve后回到本机回调、Use到一把属于User的 Key。
+ * OK后列出Model、存Down这一家,None yetMain model时Choose,再Open它的Details页([ModelSetupUi.signedInProvider])。
  * Error只Speak类别和错误代码(并Remember给Diagnostics)。和 ChatGPT 一样跑在 [signIns] 里:User在Browser里时 Vexia Zovex 在Background。
  */
 fun ModelSetupViewModel.signInWithAccount(provider: AccountProvider) {
@@ -182,7 +182,7 @@ fun ModelSetupViewModel.signOutAccount(providerId: String) {
     }
 }
 
-/** 退出 ChatGPT Sign in:Server端注销", "本机清令牌;Providers和Roles不动,再Sign in就能接着用。 */
+/** 退出 ChatGPT Sign in:Server端注销、本机清令牌;Providers和Roles不动,再Sign in就能接着用。 */
 fun ModelSetupViewModel.signOutChatGpt(providerId: String) {
     scope.launch {
         val revoked = withContext(io) { store.signOutChatGpt(providerId) }

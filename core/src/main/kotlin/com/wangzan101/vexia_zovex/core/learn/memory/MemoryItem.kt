@@ -10,7 +10,7 @@ enum class MemoryKind { fact, preference, procedure }
 enum class MemoryStatus { active, pending }
 
 /**
- * [type]:`user_said`(带User原话 [quote])", "`manual`(User在Settings里手写),or `inferred`——User让 Vexia Zovex 记", "Content却是 Vexia Zovex
+ * [type]:`user_said`(带User原话 [quote])、`manual`(User在Settings里手写),or `inferred`——User让 Vexia Zovex 记、Content却是 Vexia Zovex
  * 自己归纳出来的(里面有User没Speak过的具体Value);这时 [quote] 是User提出要求的那句话,不是Content的出处。只有UserOpen了
  * 「让 Vexia Zovex 自己归纳着记」才会有这一种(见 [MemoryStore.inferenceAllowed]);交给任务和界面时都标明不是UserSpeak的。
  */

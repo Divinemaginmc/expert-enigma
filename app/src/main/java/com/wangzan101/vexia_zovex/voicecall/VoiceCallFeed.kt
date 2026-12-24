@@ -27,7 +27,7 @@ sealed interface VoiceCallFeedItem {
         val steps: List<String>,
         val phase: DeskTaskPhase,
     ) : VoiceCallFeedItem {
-        /** 还没收尾(在做", "Queue", "Needs you)。 */
+        /** 还没收尾(在做、Queue、Needs you)。 */
         val running: Boolean get() = phase == DeskTaskPhase.Running || phase == DeskTaskPhase.Queued || phase == DeskTaskPhase.NeedsYou
     }
 
@@ -63,7 +63,7 @@ class VoiceCallFeed(private val maxItems: Int = MAX_ITEMS) {
 
     /**
      * 前台这次Conversations的任务板:每件任务一张卡(按任务编号),第一次出现时排到Conversations流末尾,
-     * 之后每出现一句New进展加一步", "阶段跟着变。第一次收到时已经收尾的是之前派的旧任务,不Up卡。
+     * 之后每出现一句New进展加一步、阶段跟着变。第一次收到时已经收尾的是之前派的旧任务,不Up卡。
      */
     fun onTasks(views: List<DeskTaskView>) {
         synchronized(lock) {

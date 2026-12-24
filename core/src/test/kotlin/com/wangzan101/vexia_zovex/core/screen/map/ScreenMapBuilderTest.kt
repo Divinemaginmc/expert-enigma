@@ -27,7 +27,7 @@ class ScreenMapBuilderTest {
         val g1 = builder.apply("run1", events)
         val g2 = builder.apply("run1", events)
 
-        // 一张图", "两屏
+        // 一张图、两屏
         assertEquals(setOf(app), g1.keys)
         val graph = g1.getValue(app)
         assertEquals(2, graph.nodes.size)

@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.core.export
 
 /**
- * 一次Export的Choose:Conversations编号", "勾了哪些Messages块", "Content选项。
+ * 一次Export的Choose:Conversations编号、勾了哪些Messages块、Content选项。
  * [allSelected] 为真时 [blocks] 不参与判断(DefaultSelect all);空集且 [allSelected] 为假表示什么也不要。
  */
 data class ExportSelection(

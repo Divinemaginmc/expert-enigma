@@ -30,7 +30,7 @@ data class UiTreeNode(
     val enabled: Boolean = true,
     val focused: Boolean = false,
     val secret: Boolean = false,
-    /** 看Up去是滚轮Choose器(一格一格转的Time", "Date", "地区……):用转滚轮的Tools一次转到Value。 */
+    /** 看Up去是滚轮Choose器(一格一格转的Time、Date、地区……):用转滚轮的Tools一次转到Value。 */
     val wheel: Boolean = false,
     /** 只能Long-pressing的节点(按住才出Menu的列表行)。 */
     val longClickable: Boolean = false,

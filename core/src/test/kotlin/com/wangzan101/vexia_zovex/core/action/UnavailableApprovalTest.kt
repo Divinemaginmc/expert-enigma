@@ -59,7 +59,7 @@ class UnavailableApprovalTest {
         val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {},
             recorder = ActionRecorder(sink), provenance = provenance)
         var reported: JsonObject? = null
-        val result = executor.run(Part.ToolCall("tap", "phone_tap", " ""{"ref":"@e1","snapshotId":"s1"}" ""),
+        val result = executor.run(Part.ToolCall("tap", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""),
             Origin.Model(1), object : FollowUp { override fun refused(content: JsonObject) { reported = content } })
         assertTrue(result is ActionOutcome.Refused)
         val refusal = result as ActionOutcome.Refused
@@ -81,8 +81,8 @@ class UnavailableApprovalTest {
             val message = "The action was not run; the phone owner must handle it."
             val model = FakeModel(
                 reply("observe", "phone_observe"),
-                reply("tap", "phone_tap", " ""{"ref":"@e1","snapshotId":"s1"}" ""),
-                reply("stop", "end_not_done", " ""{"message":"$message"}" ""),
+                reply("tap", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""),
+                reply("stop", "end_not_done", """{"message":"$message"}"""),
             )
             val loop = AgentLoop(model, toolDispatcher(screen), "BASE", confirmations = ConfirmationGate(),
                 reviewFinalAnswer = false)

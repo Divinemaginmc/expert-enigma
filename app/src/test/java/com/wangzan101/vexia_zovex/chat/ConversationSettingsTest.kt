@@ -58,7 +58,7 @@ class ConversationSettingsTest {
         }
         val file = File(dir, "$id.settings.json")
         assertFalse(file.readText().contains("autoRead"))
-        file.writeText(" ""{"autoRead":"unknown","effort":"low"}" "")
+        file.writeText("""{"autoRead":"unknown","effort":"low"}""")
         assertEquals(ConversationSettings(effort = "low"), s.settings(id))
         assertTrue(s.setSettings(id, ConversationSettings(autoRead = false)))
         assertTrue(s.setSettings(id, ConversationSettings()))

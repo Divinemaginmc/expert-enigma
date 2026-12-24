@@ -54,13 +54,13 @@ class McpPackageManagerTest {
     private fun assertThrowsSuspend(type: Class<out Throwable>, block: suspend () -> Unit): SandboxError =
         assertThrows(type) { runBlocking { block() } } as SandboxError
 
-    /** Records run 的命令", "按命令类型回结果;block 非空时 run Suspend(用于Cancel)。 */
+    /** Records run 的命令、按命令类型回结果;block 非空时 run Suspend(用于Cancel)。 */
     private class FakePort : SandboxPort {
         override val tree = SandboxTree()
         val runs = mutableListOf<List<String>>()
         val markers = mutableSetOf<String>()
         var installExit = 0
-        var installOutput = " "
+        var installOutput = ""
         var block: CompletableDeferred<Unit>? = null
         var network = true
 
@@ -71,9 +71,9 @@ class McpPackageManagerTest {
             runs += argv
             block?.await()
             return when (argv.firstOrNull()) {
-                "test" -> CommandResult(if (argv.last() in markers) 0 else 1, false, false, 1, " ", 0, network)
-                "touch" -> { markers += argv.last(); CommandResult(0, false, false, 1, " ", 0, network) }
-                "mkdir", "rm" -> CommandResult(0, false, false, 1, " ", 0, network)
+                "test" -> CommandResult(if (argv.last() in markers) 0 else 1, false, false, 1, "", 0, network)
+                "touch" -> { markers += argv.last(); CommandResult(0, false, false, 1, "", 0, network) }
+                "mkdir", "rm" -> CommandResult(0, false, false, 1, "", 0, network)
                 else -> CommandResult(installExit, false, false, 10, installOutput, 0, network)
             }
         }
@@ -81,10 +81,10 @@ class McpPackageManagerTest {
         override fun hostPath(workspace: String, sandboxPath: String, forWrite: Boolean): File? = null
         override val files = WorkspaceFileGate(NioFdSys)
         override fun hostRoot(workspace: String, normalized: String, forWrite: Boolean): Pair<File, String>? = null
-        override suspend fun share(file: File, name: String, download: Boolean): String = " "
+        override suspend fun share(file: File, name: String, download: Boolean): String = ""
         override fun freeBytes(): Long = 1L shl 30
         override fun workspaceBytes(workspace: String): Long = 0
-        override fun saveOutput(workspace: String, text: String): String = " "
+        override fun saveOutput(workspace: String, text: String): String = ""
         override fun scriptManifest(skillPath: String): List<ScriptEntry> = emptyList()
     }
 
@@ -110,7 +110,7 @@ class McpPackageManagerTest {
         consent.accept(npm.copy(source = "https://elsewhere.example"))
         assertThrowsSuspend(SandboxError::class.java) { manager.prepare("w", npm, confirmed = consent.accepted(npm)) }
 
-        // 精确Approve后,安装进行;Cancel时不得留DownOKMark", "不得执行Server。
+        // 精确Approve后,安装进行;Cancel时不得留DownOKMark、不得执行Server。
         consent.clear()
         consent.accept(npm)
         port.block = CompletableDeferred()
@@ -255,7 +255,7 @@ class McpPackageManagerTest {
         val config = s.presetConfig("fs", emptyMap()).getOrThrow()
         s.add(config).getOrThrow()
 
-        // 未确认:Connection failed,不安装", "不启动。
+        // 未确认:Connection failed,不安装、不启动。
         assertTrue(s.test(config).isFailure)
         assertNull(launchedArgv)
         assertTrue(port.runs.none { it.firstOrNull() == "npm" })

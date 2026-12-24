@@ -11,10 +11,10 @@ data class NoticeLine(val title: String, val text: String, val atMs: Long)
 
 /**
  * 收件箱:只在内存里,最多 [capacity] 条,满了丢最旧的;同一个Notifications键的Update只留最New一条(挪到最New的Location)。
- * 有些 App(比如WeChat)每来一句就把同一条NotificationsResend一遍", "只Use正文,Don’t send会话样式的Messages列表:
+ * 有些 App(比如WeChat)每来一句就把同一条NotificationsResend一遍、只Use正文,Don’t send会话样式的Messages列表:
  * 这种Notifications另Press keyRemember先后见过的不同Text(由旧到New,最多 [historyLimit] 段,和Up一段一样的不记),免得前面的话被盖掉。
  * 带Messages列表的Notifications自己就带着前面的Messages,不另记。
- * 另记当天的两个计数:收到(过了白名单的)和筛后(过了筛选和去重", "进了收件箱的);Use了一天从零算。
+ * 另记当天的两个计数:收到(过了白名单的)和筛后(过了筛选和去重、进了收件箱的);Use了一天从零算。
  */
 class NoticeInbox(
     private val capacity: Int = DEFAULT_CAPACITY,
@@ -49,7 +49,7 @@ class NoticeInbox(
         publish()
     }
 
-    /** 放进一条已筛过", "去过重的Records。 */
+    /** 放进一条已筛过、去过重的Records。 */
     @Synchronized fun add(record: NoticeRecord) {
         rollDay()
         kept++
@@ -68,7 +68,7 @@ class NoticeInbox(
     }
 
     /**
-     * 和Notifications栏对一遍:[active] 是Notifications栏里Now有的AllNotifications的键,不在里面的Records去掉(锁屏期间被User处理了", "被 App 撤回了", "
+     * 和Notifications栏对一遍:[active] 是Notifications栏里Now有的AllNotifications的键,不在里面的Records去掉(锁屏期间被User处理了、被 App 撤回了、
      * 超时了——那一阵监Listen是解绑的,没收到Remove的回调)。Back去掉了几条。只能拿一次读成了的Notifications栏来对:读不出来不是「空的」。
      */
     @Synchronized fun retainKeys(active: Set<String>): Int {
@@ -112,7 +112,7 @@ class NoticeInbox(
         history[record.key] = (before + NoticeLine(record.title, record.said, record.postedAtMs)).takeLast(historyLimit)
     }
 
-    /** Records没了(满了被挤掉", "按Package名去掉)的键,它的TextRecords也不留。 */
+    /** Records没了(满了被挤掉、按Package名去掉)的键,它的TextRecords也不留。 */
     private fun dropOrphanHistory() {
         history.keys.retainAll(records.keys)
     }

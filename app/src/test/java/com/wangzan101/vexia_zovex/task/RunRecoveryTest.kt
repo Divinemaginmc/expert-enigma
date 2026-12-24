@@ -209,7 +209,7 @@ class RunRecoveryTest {
         assertEquals(RunPhase.Interrupted, rig.store.get(RunId("a"))?.phase)
     }
 
-    // Scheduled task还在Queue", "一次都没From执行时进程被回收:它什么都没做过,不算Interrupt,也不写「Interrupt」「Result needs checking」的Notes
+    // Scheduled task还在Queue、一次都没From执行时进程被回收:它什么都没做过,不算Interrupt,也不写「Interrupt」「Result needs checking」的Notes
     @Test fun queuedScheduledRunIsNotInterruptedOrReported() = runTest(UnconfinedTestDispatcher()) {
         val rig = Rig(this)
         rig.store.save(run("q", RunPhase.Queued).copy(triggerWindowKey = "plan:1"))
@@ -287,12 +287,12 @@ class RunRecoveryTest {
         assertTrue((rig.channel.sent.single() as Delivery.Notice).text.length < 100)
     }
 
-    /** 补交代的摘要(2400 个单元)", "Notifications里的目标(40 个单元)按单元截短:切点落在 emoji Medium间时退一格,不以半个代理结尾。 */
+    /** 补交代的摘要(2400 个单元)、Notifications里的目标(40 个单元)按单元截短:切点落在 emoji Medium间时退一格,不以半个代理结尾。 */
     @Test fun anInterruptedSummaryIsNotCutInsideAnEmoji() = runTest(UnconfinedTestDispatcher()) {
         val max = 2_400
         // 「看过的」那一行把读到的对象原样写出来:先用占位的目标量出它从第几个单元起,再把 emoji 放到摘要的Up限处
         fun seen(target: String) = listOf(RunEvent.Activity(1, 1, "observe", "phone_read", target, title = "Title"))
-        val before = StopSummary.plain(" ", seen("⟦TARGET⟧"), null).substringBefore("⟦TARGET⟧").length
+        val before = StopSummary.plain("", seen("⟦TARGET⟧"), null).substringBefore("⟦TARGET⟧").length
         val events = seen("x".repeat(max - before - 1) + "🎉" + "y".repeat(300))
         val said = "字".repeat(39) + "🎉还有"
         val full = StopSummary.plain(said, events, null)
@@ -325,7 +325,7 @@ class RunRecoveryTest {
         val restarted = ConversationStore(rig.dir)
         RunRecovery(rig.store, rig.outbox, { rig.channel }, NoTriggers, restarted, this).recover()
 
-        // 进程内和Open again(None进程内墓碑", "代次从盘Up读回来)都还是删掉的Look
+        // 进程内和Open again(None进程内墓碑、代次从盘Up读回来)都还是删掉的Look
         assertTrue(rig.conversations.turns(thread).isEmpty())
         assertTrue(rig.conversations.list().isEmpty())
         assertFalse(rig.conversations.exists(thread))

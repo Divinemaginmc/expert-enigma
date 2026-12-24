@@ -54,12 +54,12 @@ class ChannelInboxTest {
         val inbox = inbox(null)
         val notice = inbox.unsupportedText()
         assertEquals(false to notice, inbox.verdict("look", ownImages = true, otherAttachments = true))
-        assertEquals(false to null, inbox.verdict(" ", ownImages = true, otherAttachments = false))
+        assertEquals(false to null, inbox.verdict("", ownImages = true, otherAttachments = false))
         assertEquals(true to null, inbox.verdict("summarize", ownImages = false, otherAttachments = true, quotedImages = true))
         assertEquals(true to null, inbox.verdict("summarize", ownImages = false, otherAttachments = true))
         assertEquals(false to null, inbox.verdict("what is it", ownImages = false, otherAttachments = false, quotedImages = true))
-        assertEquals(false to null, inbox.verdict(" ", ownImages = false, otherAttachments = false, quotedImages = true))
-        assertEquals(true to null, inbox.verdict(" ", ownImages = false, otherAttachments = false))
+        assertEquals(false to null, inbox.verdict("", ownImages = false, otherAttachments = false, quotedImages = true))
+        assertEquals(true to null, inbox.verdict("", ownImages = false, otherAttachments = false))
         assertFalse(inbox.verdict("hi", ownImages = false, otherAttachments = false).first)
     }
 }

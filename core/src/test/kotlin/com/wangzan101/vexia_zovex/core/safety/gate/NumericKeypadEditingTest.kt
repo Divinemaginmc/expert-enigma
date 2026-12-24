@@ -29,7 +29,7 @@ class NumericKeypadEditingTest {
 
     private fun pricePad(extra: List<UiElement> = emptyList(), omit: String? = null): ScreenSnapshot {
         val keys = listOf(
-            element("@decoration", " ", 626, 223, 746, 67, false),
+            element("@decoration", "", 626, 223, 746, 67, false),
             element("@tip", "可以设「粉丝价」啦！Fast去给You的粉丝专属优惠吧！", 491, 301, 895, 23, false),
             element("@price", "价格Settings3.9", 500, 367, 910, 60, false),
             element("@auction", "发起竞拍", 864, 368, 183, 23),
@@ -50,7 +50,7 @@ class NumericKeypadEditingTest {
     }
 
     private fun tap(screen: ScreenSnapshot, ref: String, fresh: ScreenSnapshot? = null): Irreversible? {
-        val args: JsonObject = Json.parseToJsonElement(" ""{"ref":"$ref","snapshotId":"s1"}" "").jsonObject
+        val args: JsonObject = Json.parseToJsonElement("""{"ref":"$ref","snapshotId":"s1"}""").jsonObject
         return IrreversibleDetector.classify(GateTarget.Tap, args, screen, fresh)
     }
 
@@ -82,14 +82,14 @@ class NumericKeypadEditingTest {
         assertEquals(IrrevAction.pay, tap(screen, "@payment")?.action)
     }
 
-    /** 只按结构认:New code App", "别的字段名(英文", "只有一个字段)也一样是Edit。 */
+    /** 只按结构认:New code App、别的字段名(英文、只有一个字段)也一样是Edit。 */
     @Test fun anyAppsDecimalKeypadEditsItsField() {
         val keypad = pricePad().elements.filter { it.bounds[1] >= 690 }
         val screen = ScreenSnapshot("s1", "example.other", listOf(element("@qty", "Quantity 12", 500, 400, 900, 60, false)) + keypad, 1080, 2400)
         assertNull(tap(screen, "@done"))
         assertNull(tap(screen, "@backspace"))
         // 原生Input框获得焦点时同样算(框里None yet数字)
-        val focused = element("@field", " ", 500, 400, 900, 60, false).copy(editable = true, focused = true)
+        val focused = element("@field", "", 500, 400, 900, 60, false).copy(editable = true, focused = true)
         assertNull(tap(ScreenSnapshot("s1", "example.other", listOf(focused) + keypad, 1080, 2400), "@done"))
     }
 
@@ -100,7 +100,7 @@ class NumericKeypadEditingTest {
         assertNotNull(tap(screen, "@done"))
     }
 
-    /** Pay页Up的数字键盘(输支付Password", "Pay金额)不豁免。 */
+    /** Pay页Up的数字键盘(输支付Password、Pay金额)不豁免。 */
     @Test fun paymentPageKeypadIsNeverAnEditingConfirmation() {
         val screen = pricePad(listOf(element("@title", "请Input支付Password", 500, 150, 600, 60, false)))
         assertNotNull(tap(screen, "@done"))

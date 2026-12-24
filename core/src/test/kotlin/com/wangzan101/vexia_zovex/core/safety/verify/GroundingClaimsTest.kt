@@ -15,23 +15,23 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 兜底只核Answer里的具体事实:Answer自己的叙述(计数", "排名", "Steps)和Quoted编号不算要核对的Value;编造的Value照样拦Down。 */
+/** 兜底只核Answer里的具体事实:Answer自己的叙述(计数、排名、Steps)和Quoted编号不算要核对的Value;编造的Value照样拦Down。 */
 class GroundingClaimsTest {
     private fun reply(s: String) = ModelReply(listOf(Part.Text(s)), StopReason.EndTurn, null)
     private val criteria = Criteria(listOf("Answer给出热榜第一的问题和热度"), "read", fallback = false)
-    private val pass = " ""{"checks": [{"criterion": "Answer给出热榜第一的问题和热度", "status": "met", "quote": "1561 万热度"}], "verdict": "pass", "reason": "屏Up有"}" ""
+    private val pass = """{"checks": [{"criterion": "Answer给出热榜第一的问题和热度", "status": "met", "quote": "1561 万热度"}], "verdict": "pass", "reason": "屏Up有"}"""
     private val hot = "Current App:com.example.qa\n热榜\n为什么秋天的天空特别蓝\n1561 万热度\n城市里还能看到银河吗\n982 万热度\n" +
         "长期熬夜有哪些代价\n655 万热度\n猫为什么喜欢纸箱\n431 万热度\n第一份工作该怎么选\n307 万热度"
     private fun screen(fresh: String = hot, shot: ByteArray? = null) =
         Evidence(freshOf(fresh), shot, EvidenceLedger(), listOf("第1步 phone_launch_app(com.example.qa) Worked"), protected = false)
 
-    // 实测:依据里「可见排名从1到5」的 1", "5 被当成屏Up的Value,屏Up只有「1561 万热度」,对的Answer被判成核实不了
+    // 实测:依据里「可见排名从1到5」的 1、5 被当成屏Up的Value,屏Up只有「1561 万热度」,对的Answer被判成核实不了
     @Test fun narrativeCountsAndRanksInBasisAreNotRequired() = runTest {
         val answer = "热榜前五:\n1. 为什么秋天的天空特别蓝(1561万热度)\n2. 城市里还能看到银河吗\n3. 长期熬夜有哪些代价\n4. 猫为什么喜欢纸箱\n5. 第一份工作该怎么选\n" +
             "依据: 热榜页可见排名从1到5的问题列表,共5条,第1条热度1561万"
         assertEquals(true, Grounding.found("热榜前五是什么", answer, listOf(hot)))
         assertEquals(Verdict.Pass, Verifier(FakeModel(reply(pass)), null).verify("热榜前五是什么", criteria, answer, screen()).verdict)
-        // Conclusion里的Small计数", "Steps同样不是Value
+        // Conclusion里的Small计数、Steps同样不是Value
         assertEquals(true, Grounding.found("热榜第一是什么", "第3步看到热榜,共 5 条,第一是「为什么秋天的天空特别蓝」\n依据: 热榜页", listOf(hot)))
     }
 
@@ -40,7 +40,7 @@ class GroundingClaimsTest {
         val styles = listOf(
             "热榜第一是「为什么秋天的天空特别蓝」,1561万热度\n依据: @e46Show「为什么秋天的天空特别蓝」,@e47Show1561 万热度",
             "热榜第一是「为什么秋天的天空特别蓝」@e46,热度1561万@e47。\n依据: 热榜页(@e46)Show该Title",
-            "热榜第一是「为什么秋天的天空特别蓝」[@e46", "@e47]\n依据:@v2里写着「1561 万热度」",
+            "热榜第一是「为什么秋天的天空特别蓝」[@e46、@e47]\n依据:@v2里写着「1561 万热度」",
         )
         for (a in styles) assertEquals(a, true, Grounding.found("热榜第一是什么", a, listOf(hot)))
         assertEquals(" Show", Grounding.stripRefs("@e46Show"))
@@ -58,7 +58,7 @@ class GroundingClaimsTest {
         // 看过Screenshot也不放过:数能写成Text,Text里None就是None
         val seen = Verifier(FakeModel(reply(pass)), FakeModel(reply(pass))).verify("热榜第一是什么", criteria, answer, screen(shot = byteArrayOf(1)))
         assertEquals(Verdict.CannotVerify, seen.verdict)
-        // 价格", "百分比同理
+        // 价格、百分比同理
         assertEquals(false, Grounding.found("多少钱", "现价 ¥39\n依据: 商品页", listOf("商品页\n现价 ¥49")))
         assertEquals(false, Grounding.found("OK评率", "OK评率 97%\n依据: 商品页", listOf("商品页\nOK评率 96%")))
     }
@@ -69,11 +69,11 @@ class GroundingClaimsTest {
         val v = Verifier(FakeModel(reply(pass)), null).verify("热榜第一是什么", criteria, answer, screen())
         assertEquals(Verdict.CannotVerify, v.verdict)
         assertEquals(listOf("秋天为什么容易犯困"), v.notFound)
-        // 不加引号的「标签:Value」不是字面要核的事实(Value的Text对不对由CheckModel判,Notes词要求Name", "Title有原文);写成引文就核
+        // 不加引号的「标签:Value」不是字面要核的事实(Value的Text对不对由CheckModel判,Notes词要求Name、Title有原文);写成引文就核
         val detail = listOf("Title:为什么秋天的天空特别蓝\n作者 Small王")
         assertEquals(false, Grounding.found("文章Title", "Title:「秋天为什么容易犯困」\n依据: Details页", detail))
         assertEquals(true, Grounding.found("文章Title", "Title:「为什么秋天的天空特别蓝」\n依据: Details页", detail))
-        assertTrue(Verifier.PROMPT, "Name", "Title" in Verifier.PROMPT)
+        assertTrue(Verifier.PROMPT, "Name、Title" in Verifier.PROMPT)
         // Answer自己的结构(「Conclusion:」)不是屏Up的字段
         assertEquals(true, Grounding.found("热榜第一", "Conclusion:第一条最热,是「为什么秋天的天空特别蓝」\n依据: 热榜页", listOf(hot)))
     }
@@ -85,12 +85,12 @@ class GroundingClaimsTest {
         assertEquals(false, Grounding.found("什么时候Down的单", "10月23日 15:05 Down的单\n依据: 订单Details「已发货」", s))
     }
 
-    // 单选框选Medium", "开关开着这类Status不在Text里:看过Screenshot的Check器判 pass 时算数,记为View image核实
+    // 单选框选Medium、开关开着这类Status不在Text里:看过Screenshot的Check器判 pass 时算数,记为View image核实
     @Test fun visualStateIsGroundedByImageOnlyWhenAnImageWasSent() = runTest {
         val shown = "配送方式\nStandard配送\n加急配送\n¥12"
         val answer = "Now选的是「Standard配送」「已选Medium」,运费 ¥12\n依据: 配送方式一栏"
         val crit = Criteria(listOf("Answer给出Current选Medium的配送方式"), "read", fallback = false)
-        val ok = " ""{"checks": [{"criterion": "Answer给出Current选Medium的配送方式", "status": "met", "quote": "Standard配送"}], "verdict": "pass", "reason": "Screenshot里Standard配送是选Medium的"}" ""
+        val ok = """{"checks": [{"criterion": "Answer给出Current选Medium的配送方式", "status": "met", "quote": "Standard配送"}], "verdict": "pass", "reason": "Screenshot里Standard配送是选Medium的"}"""
         val v = Verifier(FakeModel(reply(ok)), FakeModel(reply(ok))).verify("Now选的是哪种配送", crit, answer, screen(shown, shot = byteArrayOf(1)))
         assertEquals(Verdict.Pass, v.verdict)
         assertEquals(Verifier.IMAGE, v.groundedBy)

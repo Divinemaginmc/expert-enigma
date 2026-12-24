@@ -15,7 +15,7 @@ import com.wangzan101.vexia_zovex.capsule.CapsuleController.Companion.SLIVER_DP
 import com.wangzan101.vexia_zovex.capsule.CapsuleController.Companion.BAR_DP
 import com.wangzan101.vexia_zovex.capsule.CapsuleController.Companion.SNAP_MS
 
-// 胶囊:Location计算", "拖动与贴边
+// 胶囊:Location计算、拖动与贴边
 /** 能摆的范围;[ime] 为 true 时让开Input法([at],Default是此刻的Input法Up边)。 */
 internal fun CapsuleController.area(ime: Boolean = true, at: Int? = imeTop): DockArea? = windowOn?.overlays()?.area()?.let {
     val room = room()
@@ -23,7 +23,7 @@ internal fun CapsuleController.area(ime: Boolean = true, at: Int? = imeTop): Doc
         .let { a -> if (ime) a.above(at, dp(TOP_GAP_DP), room) else a }
 }
 
-/** 卡片用的范围:让开这一轮Input法Maximum的Look;拼音候选行出来", "收回去时卡片不跟着变High矮", "UpDown挪。 */
+/** 卡片用的范围:让开这一轮Input法Maximum的Look;拼音候选行出来、收回去时卡片不跟着变High矮、UpDown挪。 */
 internal fun CapsuleController.cardArea(): DockArea? = area(at = cardImeTop)
 
 internal fun CapsuleController.room() = dp(CapsuleShadowRoom.value.toInt())
@@ -31,8 +31,8 @@ internal fun CapsuleController.room() = dp(CapsuleShadowRoom.value.toInt())
 internal fun CapsuleController.isBar() = view?.kind == CapsuleKind.HandedOver
 
 /**
- * 按Remember的Location摆窗口:胶囊贴在Remember的那一边,「Your turn」那一条在顶部正Medium,卡片LeftRight居Medium", "Up边按Remember的比例摆;
- * 放不DownorInput法盖到时往Up挪(卡片MaximumHigh度同时变矮)。卡片Use了High度(Use卡片", "Content变了)窗口跟着变,再摆一次,Up边不动。
+ * 按Remember的Location摆窗口:胶囊贴在Remember的那一边,「Your turn」那一条在顶部正Medium,卡片LeftRight居Medium、Up边按Remember的比例摆;
+ * 放不DownorInput法盖到时往Up挪(卡片MaximumHigh度同时变矮)。卡片Use了High度(Use卡片、Content变了)窗口跟着变,再摆一次,Up边不动。
  */
 internal fun CapsuleController.place() {
     val w = window ?: return
@@ -53,16 +53,16 @@ internal fun CapsuleController.place() {
     placedY = CapsuleDocking.fitY(natural, a, h)
     val side = if (d.side == DockSide.Left) Gravity.LEFT else Gravity.RIGHT
     // 藏起来时窗口还是一颗那么Large,整块挪到屏幕外只留半圆(见 [CapsuleEdge.tuckedOffset]):UseStatus时窗口尺寸不变。
-    // [tuckPending]:Collapse动效刚放完", "Content还是淡没了的一颗,窗口已经先挪过去,Down一帧才Use半圆
+    // [tuckPending]:Collapse动效刚放完、Content还是淡没了的一颗,窗口已经先挪过去,Down一帧才Use半圆
     val offset = if (edgeHidden || tuckPending) CapsuleEdge.tuckedOffset(d.side, a, room(), dp(BALL_DP - SLIVER_DP))
         else CapsuleDocking.edgeOffset(d.side, a)
     w.place(OverlayPlacement(Gravity.TOP or side, offset, placedY))
 }
 
 /**
- * 摆卡片窗口:LeftRight居Medium", "Up边按Remember的比例。卡片MaximumHigh度按屏幕和Input法定,变了Content跟着重排,窗口变了尺寸再摆一次。
- * Input法按这一轮Maximum的Look算([cardArea]):Type时拼音候选行多出来一行", "收回去,卡片不跟着变High矮也不UpDown挪。
- * 刚Expand", "窗口还空着时按卡片会有的High度先摆OK(Conversations卡片固定High;任务卡片按ContentHigh,先按最矮的算),Content出来时None再挪。
+ * 摆卡片窗口:LeftRight居Medium、Up边按Remember的比例。卡片MaximumHigh度按屏幕和Input法定,变了Content跟着重排,窗口变了尺寸再摆一次。
+ * Input法按这一轮Maximum的Look算([cardArea]):Type时拼音候选行多出来一行、收回去,卡片不跟着变High矮也不UpDown挪。
+ * 刚Expand、窗口还空着时按卡片会有的High度先摆OK(Conversations卡片固定High;任务卡片按ContentHigh,先按最矮的算),Content出来时None再挪。
  */
 internal fun CapsuleController.placeCard() {
     val w = cardWindow ?: return
@@ -88,7 +88,7 @@ internal fun CapsuleController.cardFull(base: DockArea): Int =
 internal fun CapsuleController.applyDrag() {
     window?.draggable(drag)
     val talkable = canTalk()
-    // Speak着Speak着不能Speak了(例如这时 App 交到You手Up", "胶囊Use成那一条):这一段丢掉,不发——User没机会松开选落点
+    // Speak着Speak着不能Speak了(例如这时 App 交到You手Up、胶囊Use成那一条):这一段丢掉,不发——User没机会松开选落点
     if (!talkable && talk.active) talk.abort()
     val hold = when (CapsuleLauncher.longPress(talkable, flags.capsuleHoldToTalk())) {
         CapsuleLongPress.Talk -> talkHold

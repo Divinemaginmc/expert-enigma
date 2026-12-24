@@ -73,13 +73,13 @@ import com.wangzan101.vexia_zovex.ui.components.PageBackground
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * Browser页(Sidebar「Browser」):NoneOpen的Web时是Start page([BrowserStart]:Search框", "Favorites", "Recently opened),
+ * Browser页(Sidebar「Browser」):NoneOpen的Web时是Start page([BrowserStart]:Search框、Favorites、Recently opened),
  * Open了是Web([BrowserPageBar] + Web + [BrowserToolbar],「More」是 [BrowserMoreSheet])。
  * Web底Down是「问问 Vexia Zovex」([PageAskBar]):对着这一页问,这一页借给那个任务当它的CurrentWeb标签;干活时WebDown半截盖一块Conversations面板
  * ([PagePanel]),页面四周亮一圈光边([PageGlow]);You一摸页面 Vexia Zovex 就Pause,面板收成Small卡片([PageCard]),顶Up一条「Resume」([PausedBanner])。
  * 选MediumWebUp的Text时,TextChooseMenu里多一项「问 Vexia Zovex」,选Medium的字带进去。Status在 [PageChat]。
  * 系统Back键先在Web里后退,退不了回到Start page,Start pageUp再按回到进来的地方。
- * Web视图放在进程里([UserBrowser]),转屏时接着用;Leave这一页(不是转屏", "也None别处的Browser页)时关掉。
+ * Web视图放在进程里([UserBrowser]),转屏时接着用;Leave这一页(不是转屏、也None别处的Browser页)时关掉。
  */
 @Composable
 fun BrowserScreen(

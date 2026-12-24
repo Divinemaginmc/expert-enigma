@@ -19,7 +19,7 @@ sealed interface Outcome {
     /**
      * 要UserApprove的一步;[foregroundApp] 是申报时读到的前台Package名,读不到为 null。
      * [taskWide]:卡片多给「这次任务内同类都Allow」(见 [com.wangzan101.vexia_zovex.core.action.Risk.taskWide])。
-     * [payment]:Model申报的花钱的一步(只在PhoneUp问);为 false 时是Tools声明要问的一步(拨号", "ResetClear),渠道里也能问。
+     * [payment]:Model申报的花钱的一步(只在PhoneUp问);为 false 时是Tools声明要问的一步(拨号、ResetClear),渠道里也能问。
      */
     data class Confirm(val request: ConfirmationRequest, val foregroundApp: String?, val taskWide: Boolean = false, val payment: Boolean = true) : Outcome
 }
@@ -28,15 +28,15 @@ sealed interface Outcome {
  * [changed]:Port核实到的动作前后界面是否变化;没核Realtime为 null。
  * [frame]:只给Run records的Reading the screen画面(不发给Model);[image] 不为空时就用它。
  * [images]:随结果发给Model的图(回看历史Screenshot时可有多张);[image] 是其Medium第一张。
- * [record]:只进Run records", "不发给Model的字段(例如稳定编号对应的Port编号)。
+ * [record]:只进Run records、不发给Model的字段(例如稳定编号对应的Port编号)。
  * [screenElements]:写Operation result带的屏幕(只发了差异)此刻的完整元素列表;防卡住守卫按它比较画面。
  * [imageIds]:与 [images] 一一对应的画面编号(界面画面才有;读到的ImagesFiles为 null,不足的按 null)。
  * [observations]:这次Calls读到的东西(Capabilities给出,见 [Observation]);分发器记进证据账本后Use成账本里那几条(带编号)。
  * [place]:这次Calls之后任务在哪(由Capabilities一侧按结果给出);没Speak为 null(沿用之前的)。
  * [waitMs]:这次Calls里Capabilities为了节奏有意Stop的Time(Web一页没看够就Use页时补的停留);Run records把它算作Wait。
  * [followUpTools]: actions made useful by this result; expose their tools for the next model turn.
- * [committed]:这次Calls本身把Change动落定在User的Data里了(存OKMini apps", "记进orUndo一批", "存orChange了Memory", "建orChange了Scheduled task", "Change了 Vexia Zovex 自己的Settings);由Tools在OK的结果Up自己声明。
- *   跑成了不等于Change成了:命令退出码 0", "点按OK", "派出子任务都不算。Agent 循环据此判断「刚Change成了又SpeakCould not finish it」(见 AgentLoop 里的 end_not_done)。
+ * [committed]:这次Calls本身把Change动落定在User的Data里了(存OKMini apps、记进orUndo一批、存orChange了Memory、建orChange了Scheduled task、Change了 Vexia Zovex 自己的Settings);由Tools在OK的结果Up自己声明。
+ *   跑成了不等于Change成了:命令退出码 0、点按OK、派出子任务都不算。Agent 循环据此判断「刚Change成了又SpeakCould not finish it」(见 AgentLoop 里的 end_not_done)。
  */
 class ToolExecution(
     val content: JsonObject,
@@ -79,7 +79,7 @@ class ToolExecution(
     fun observing(vararg more: Observation?): ToolExecution = more.filterNotNull().let { if (it.isEmpty()) this else with(observations = observations + it) }
 }
 
-/** Android Package名:各段以点分隔,首段以字母开头。launch_app", "确认申报", "跳 App 链接共用。 */
+/** Android Package名:各段以点分隔,首段以字母开头。launch_app、确认申报、跳 App 链接共用。 */
 val PACKAGE_NAME_RE = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$")
 
 /** 回看保留Recent几次Reading the screen;一次最多回看几张。 */
@@ -93,7 +93,7 @@ const val CONFIRM_FIELD_MAX = 200
 val CONFIRM_ACTIONS = IrrevAction.entries.filter { it != IrrevAction.pay }.map { it.name }
 val BARRIER_KINDS = listOf("popup", "login", "captcha", "access_blocked", "payment")
 val TAKEOVER_REASONS = listOf("captcha", "login", "access_blocked", "payment", "decision", "other")
-/** Skills文档里常见的接管原因Speak法与Rename chat前的原因,照这里Use成Up面的原因,Imported文档", "存Down的SkillsNoneChange。 */
+/** Skills文档里常见的接管原因Speak法与Rename chat前的原因,照这里Use成Up面的原因,Imported文档、存Down的SkillsNoneChange。 */
 val TAKEOVER_REASON_ALIASES = mapOf("password_required" to "login", "2fa" to "login", "manual_review" to "other", "risk_control" to "access_blocked")
 
 /** 接管的结局。aborted 是UserCancel了整个任务。 */

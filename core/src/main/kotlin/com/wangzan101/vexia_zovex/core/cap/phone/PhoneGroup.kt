@@ -20,8 +20,8 @@ internal interface PhoneTool : AgentTool {
 }
 
 /**
- * Phone一组:那一套屏幕Tools(Reading the screen", "View image", "点", "滑", "Input", "Press key", "诊断屏幕),再加列出", "Open app 与链接,
- * 标出任务Until时 App 留着还是关掉,经系统StandardAPI typeSet alarm", "计时器", "日程,和转滚轮。按发给Model的顺序。
+ * Phone一组:那一套屏幕Tools(Reading the screen、View image、点、滑、Input、Press key、诊断屏幕),再加列出、Open app 与链接,
+ * 标出任务Until时 App 留着还是关掉,经系统StandardAPI typeSet alarm、计时器、日程,和转滚轮。按发给Model的顺序。
  */
 internal object PhoneGroup {
     val tools: List<AgentTool> = ScreenTool.of(PHONE_FAMILY) + listOf(

@@ -33,16 +33,16 @@ private fun call(name: String, args: String = "{}") = Part.ToolCall("v${++seq}",
 private fun tools(vararg calls: Part.ToolCall) = ModelReply(calls.toList(), StopReason.ToolUse, null)
 private fun text(s: String) = ModelReply(listOf(Part.Text(s)), StopReason.EndTurn, null)
 private fun observe() = tools(call("phone_observe"))
-private fun waits(n: Int) = (1..n).map { tools(call("wait", " ""{"seconds":${1 + it / 10.0}}" "")) }.toTypedArray()
+private fun waits(n: Int) = (1..n).map { tools(call("wait", """{"seconds":${1 + it / 10.0}}""")) }.toTypedArray()
 
 /** FakeScreen Up有一个「Search」按钮:这个Answer的引文读到过。 */
 private const val GROUNDED = "屏Up有「Search」按钮"
 /** 价格屏UpNone:字面核对对不Up。 */
 private const val UNGROUNDED = "价格是 ¥89"
 
-private const val PASS = " ""{"checks": [{"criterion": "t", "status": "met", "quote": "Search"}], "verdict": "pass", "reason": "屏Up有"}" ""
-private const val FAIL = " ""{"checks": [{"criterion": "t", "status": "unmet", "quote": null}], "verdict": "fail", "reason": "屏UpNone价格"}" ""
-private const val CANNOT = " ""{"checks": [{"criterion": "t", "status": "unknown", "quote": null}], "verdict": "cannot_verify", "reason": "结果页看不到"}" ""
+private const val PASS = """{"checks": [{"criterion": "t", "status": "met", "quote": "Search"}], "verdict": "pass", "reason": "屏Up有"}"""
+private const val FAIL = """{"checks": [{"criterion": "t", "status": "unmet", "quote": null}], "verdict": "fail", "reason": "屏UpNone价格"}"""
+private const val CANNOT = """{"checks": [{"criterion": "t", "status": "unknown", "quote": null}], "verdict": "cannot_verify", "reason": "结果页看不到"}"""
 
 /** Don’t sendCalls的Reply就是最终Answer;核对按风险来,没对Up只退回一次,再不行标成未确认交出。 */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -61,7 +61,7 @@ class AgentLoopVerifyTest {
     // ---- 结局 ----
 
     @Test fun replyWithoutToolsEndsTheTask() = runTest {
-        // Chat", "常识:没调过Tools,不核对,原样交出
+        // Chat、常识:没调过Tools,不核对,原样交出
         val checker = FakeModel()
         val r = loop(FakeModel(text("YouOK!有什么可以帮You?")), checker).run("YouOK")
         com.wangzan101.vexia_zovex.core.testing.assertAnswered("YouOK!有什么可以帮You?", r)
@@ -73,7 +73,7 @@ class AgentLoopVerifyTest {
     // UserApprove了一次Actions,Model却没做就回了话:提醒一次照做orSpeak明为什么不做;第二次照常收Down,不再提醒
     @Test fun approvalThenTextIsNudgedOnce() = runTest {
         val main = FakeModel(
-            observe(), tools(call("request_confirmation", " ""{"action":"send","target":"张三","content":"转账 ¥25","amount":"¥25","app":"com.x"}" "")),
+            observe(), tools(call("request_confirmation", """{"action":"send","target":"张三","content":"转账 ¥25","amount":"¥25","app":"com.x"}""")),
             text("OK,我Now去Send"), text("NoneSend去:找不到Send按钮"),
         )
         val l = loop(main)
@@ -91,18 +91,18 @@ class AgentLoopVerifyTest {
     // Change了Status之后None重New读过就Answer:AnswerSpeak的结果没人看过,另请CheckModel;读过了就None
     @Test fun changeWithoutReadGoesToTheVerifier() = runTest {
         val checker = FakeModel(text(PASS))
-        val r = loop(FakeModel(tools(call("phone_tap", " ""{"x":1,"y":1}" "")), text("点OK了")), checker).run("Tapping")
+        val r = loop(FakeModel(tools(call("phone_tap", """{"x":1,"y":1}""")), text("点OK了")), checker).run("Tapping")
         assertEquals(1, checker.requests.size)
         assertTrue("$r", r is TaskState.Succeeded && r.verified)
         val idle = FakeModel()
-        val read = loop(FakeModel(tools(call("phone_tap", " ""{"x":1,"y":1}" "")), observe(), text("点OK了")), idle).run("Tapping")
+        val read = loop(FakeModel(tools(call("phone_tap", """{"x":1,"y":1}""")), observe(), text("点OK了")), idle).run("Tapping")
         assertTrue(idle.requests.isEmpty())
         assertTrue("$read", read is TaskState.Succeeded && !read.reviewed)
     }
 
     @Test fun productAnswerReadsLastChangeAndOnlyCollectsSources() = runTest {
         val checker = FakeModel(text(PASS))
-        val main = FakeModel(tools(call("phone_tap", " ""{"x":1,"y":1}" "")), text("点OK了"), observe(), text("点OK了"))
+        val main = FakeModel(tools(call("phone_tap", """{"x":1,"y":1}""")), text("点OK了"), observe(), text("点OK了"))
         val sink = ListSink()
         val result = AgentLoop(main, toolDispatcher(FakeScreen()), "BASE", sink = sink,
             verifier = Verifier(checker, null), reviewFinalAnswer = false).run("Tapping") as TaskState.Succeeded
@@ -118,21 +118,21 @@ class AgentLoopVerifyTest {
     // 报了Error的动作什么也Couldn’t change it:Answer前不为它要求再读一遍
     @Test fun failedActionNeedsNoReadBeforeTheAnswer() = runTest {
         val screen = FakeScreen().apply { result = ActionResult.Failed("ref_expired") }
-        val main = FakeModel(tools(call("phone_tap", " ""{"x":1,"y":1}" "")), text("没点Up"))
+        val main = FakeModel(tools(call("phone_tap", """{"x":1,"y":1}""")), text("没点Up"))
         val result = AgentLoop(main, toolDispatcher(screen), "BASE", reviewFinalAnswer = false).run("Tapping") as TaskState.Succeeded
         assertEquals("没点Up", result.answer)
         assertEquals(2, main.requests.size)
     }
 
     @Test fun emptyReplyIsNudgedOnce() = runTest {
-        val main = FakeModel(text(" "), observe(), text(GROUNDED))
+        val main = FakeModel(text(""), observe(), text(GROUNDED))
         val r = loop(main).run("找Search")
         assertTrue("$r", r is TaskState.Succeeded && r.answer == GROUNDED)
         assertEquals(Feedback["empty_reply"], main.lastNotice(1))
     }
 
     @Test fun secondEmptyReplyEndsTheTask() = runTest {
-        val r = loop(FakeModel(text(" "), text(" "))).run("找Search")
+        val r = loop(FakeModel(text(""), text(""))).run("找Search")
         assertEquals(StopRules.noAnswer(), r)
     }
 
@@ -220,7 +220,7 @@ class AgentLoopVerifyTest {
     }
 
     @Test fun paymentHandedOverIsVerifiedEvenWhenGrounded() = runTest {
-        val main = FakeModel(tools(call("hand_to_user", " ""{"reason":"payment","message":"请Pay"}" "")), observe(), text(GROUNDED))
+        val main = FakeModel(tools(call("hand_to_user", """{"reason":"payment","message":"请Pay"}""")), observe(), text(GROUNDED))
         val checker = FakeModel(text(CANNOT))
         val l = loop(main, checker)
         val run = async { l.run("t") }
@@ -250,10 +250,10 @@ class AgentLoopVerifyTest {
     // ---- Check器本身 ----
 
     @Test fun verifierRequestCarriesNoWorkerHistory() = runTest {
-        // 干活ModelSpeak的话", "Tools结果里的Notes都不能进Check请求
+        // 干活ModelSpeak的话、Tools结果里的Notes都不能进Check请求
         val screen = FakeScreen().apply { result = ActionResult.Ok(hint = "TOOL_MARKER") }
         val main = FakeModel(
-            ModelReply(listOf(Part.Thinking("THINK_MARKER"), Part.Text("WORKER_MARKER"), call("phone_tap", " ""{"x":1,"y":1}" "")), StopReason.ToolUse, null),
+            ModelReply(listOf(Part.Thinking("THINK_MARKER"), Part.Text("WORKER_MARKER"), call("phone_tap", """{"x":1,"y":1}""")), StopReason.ToolUse, null),
             observe(), text(UNGROUNDED), text(GROUNDED),
         )
         val checker = FakeModel(text(FAIL))

@@ -20,10 +20,10 @@ import kotlinx.coroutines.withTimeoutOrNull
  *    Vexia Zovex 不自己判断User是否用完,避免在User眼前把 App 抽走。Scheduled task这类None人在场的运行None人在等「Resume」:
  *    最多等 [resumeTimeoutMs](见 [resumeTimeoutFor]),到点以 [UnattendedPauseException] 收尾;
  * 3. 屏幕熄灭or锁屏 → Scheduled task及另行Grant的WeChat任务尝试唤醒/解锁，Other任务Waiting for unlock；亮屏并解锁后AutomaticResume。
- * 这三条只在这一步用的是Phone(phone 为 true)时才查:Web", "SandboxUp的步骤不需要助手,不会被挪到主屏,
- * 也不碰主屏(Web在 App 自己的私有Virtual displayUp),熄屏", "锁屏时照常From和Resume。
+ * 这三条只在这一步用的是Phone(phone 为 true)时才查:Web、SandboxUp的步骤不需要助手,不会被挪到主屏,
+ * 也不碰主屏(Web在 App 自己的私有Virtual displayUp),熄屏、锁屏时照常From和Resume。
  * 另外,User在Browser页Up亲手摸了借给任务的页面([onUserOnPage])→ 不论哪种屏都先Stop,User点「Resume」再接着做。
- * 不碰界面的步骤(ModelReasoning", "Reading the screen)不经过这里,照常进行。
+ * 不碰界面的步骤(ModelReasoning、Reading the screen)不经过这里,照常进行。
  */
 class TaskGate(
     private val locked: StateFlow<Boolean>,
@@ -41,7 +41,7 @@ class TaskGate(
     /** 等「Resume」最多等多久(见 [resumeTimeoutFor]);null 不限。 */
     private val resumeTimeoutMs: Long? = null,
     /**
-     * 这一步虽用了Phone", "但Read only写 Vexia Zovex 的HideVirtual display", "不碰主屏时,Allow在Phone锁着时照常进行(不唤醒", "不物理解锁)。
+     * 这一步虽用了Phone、但Read only写 Vexia Zovex 的HideVirtual display、不碰主屏时,Allow在Phone锁着时照常进行(不唤醒、不物理解锁)。
      * 开了「Work on the virtual display while locked」开关(所有Source)才放行;Default false(锁屏仍要等解锁)。
      */
     private val allowVirtualDisplayWhileLocked: () -> Boolean = { false },
@@ -60,7 +60,7 @@ class TaskGate(
         movedAway.value = true
     }
 
-    /** 已发现被挪走", "还没挪回:任务Server据此立即ShowPause,不必等到Next matchChange动屏幕的Tools。 */
+    /** 已发现被挪走、还没挪回:任务Server据此立即ShowPause,不必等到Next matchChange动屏幕的Tools。 */
     val movedAwayPending: Boolean get() = movedAway.value
 
     /**
@@ -69,10 +69,10 @@ class TaskGate(
      */
     fun onUserOnPage() { userOnPage.value = true }
 
-    /** User在借出的页面UpActions", "还没点「Resume」。 */
+    /** User在借出的页面UpActions、还没点「Resume」。 */
     val userOnPagePending: Boolean get() = userOnPage.value
 
-    /** User点了「Resume」。只对Tap之后才From的", "or正在进行的Pause有效;User在页面UpActions的那种Pause当场解除。 */
+    /** User点了「Resume」。只对Tap之后才From的、or正在进行的Pause有效;User在页面UpActions的那种Pause当场解除。 */
     fun resume() {
         resumes.update { it + 1 }
         userOnPage.value = false
@@ -119,7 +119,7 @@ class TaskGate(
                         catch (_: Exception) { refreshLocked?.invoke(); "internal_error" }
                         // None人Value守时不能None限等User来解锁；只认Refresh后的系统Status，不认流程自称OK。
                         if (locked.value) {
-                            // 已From的本地Grant任务不杀", "也不重复注入Credentials:转为等User手动解锁
+                            // 已From的本地Grant任务不杀、也不重复注入Credentials:转为等User手动解锁
                             if (!hasPassed || !recoverUnlockFailure()) throw UnattendedLockException(unlockFailureMessage(status), status)
                             onRecoveryFailure(status)
                             locked.first { !it }
@@ -181,7 +181,7 @@ class TaskGate(
         /** None人在场的运行等User点「Resume」最多这么久。 */
         const val UNATTENDED_RESUME_TIMEOUT_MS = 10 * 60_000L
 
-        /** 只有None人在场的运行(Scheduled task", "子任务)等「Resume」有Up限;User在场", "只联系得Up的不限。 */
+        /** 只有None人在场的运行(Scheduled task、子任务)等「Resume」有Up限;User在场、只联系得Up的不限。 */
         fun resumeTimeoutFor(attendance: Attendance): Long? =
             if (attendance == Attendance.Unattended) UNATTENDED_RESUME_TIMEOUT_MS else null
     }

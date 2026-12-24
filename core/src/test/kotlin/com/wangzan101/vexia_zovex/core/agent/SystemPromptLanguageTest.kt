@@ -18,7 +18,7 @@ class SystemPromptLanguageTest {
     fun testLanguageDirectiveChinese() {
         val directive = SystemPrompt.languageDirective("zh-CN")
         assertTrue(directive.contains("Language设定"))
-        assertTrue(directive.contains("所有思考过程", "动作用意", "执行进度与最终Reply均UseChinese"))
+        assertTrue(directive.contains("所有思考过程、动作用意、执行进度与最终Reply均UseChinese"))
     }
 
     @Test

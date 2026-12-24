@@ -67,7 +67,7 @@ class SpeechServiceLeaseTest {
         assertTrue(binder.calls.isEmpty())
     }
 
-    // 空绑定", "绑定失效和Server断开在适配器里都汇入这一个失效回调。
+    // 空绑定、绑定失效和Server断开在适配器里都汇入这一个失效回调。
     @Test fun unavailableUnbindsBeforeReportingAndIgnoresLaterConnect() {
         val binder = FakeBinder()
         val lease = lease(binder)

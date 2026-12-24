@@ -29,8 +29,8 @@ import java.util.concurrent.TimeUnit
  *
  * - **同一个Package同时只有一个Download**:第二个请求不Queue,`download` Back false;[busy] 可以给界面判断。
  *   Delete不算第二个请求:它先Cancel正在跑的Download,等任务彻底Until,再删。
- * - Download经 [VoicePackStore] 建 staging", "All checks passed后 [VoicePackStore.commit] 一次Worked,再把Model写进VoiceDirectory
- *   ([VoiceCatalogStore.installVoicePack])。Error", "Cancel都 [VoicePackStore.abandon],staging 不留;SubmitError时旧Versions照用", "Directory不变。
+ * - Download经 [VoicePackStore] 建 staging、All checks passed后 [VoicePackStore.commit] 一次Worked,再把Model写进VoiceDirectory
+ *   ([VoiceCatalogStore.installVoicePack])。Error、Cancel都 [VoicePackStore.abandon],staging 不留;SubmitError时旧Versions照用、Directory不变。
  *   `commit` 在NewVersionsRename chatWorked后删旧Versions时也可能抛错,这时重New看一眼 [VoicePackStore.installed]:装Up了就算OK
  *   (残留的旧Versions由Down次启动的 `cleanup` 清掉)。
  * - Download只在User点按时From([download] 不会被别处AutomaticCalls);走Apply代理,不绑定 Wi-Fi。From前界面先调 [preflight]。
@@ -57,7 +57,7 @@ class VoicePackInstaller(
         data object UnsupportedDevice : Preflight
     }
 
-    /** 每个Package一把锁:Download从From到任务彻底Until", "Delete时都拿着它。 */
+    /** 每个Package一把锁:Download从From到任务彻底Until、Delete时都拿着它。 */
     private val locks = ConcurrentHashMap<String, Mutex>()
 
     private fun lock(entry: VoicePackEntry) = locks.getOrPut(entry.id) { Mutex() }
@@ -66,7 +66,7 @@ class VoicePackInstaller(
     fun busy(entry: VoicePackEntry): Boolean = lock(entry).isLocked
 
     /**
-     * 一个Files的DownloadSource,按顺序:User的镜像(开着时,User排的顺序)+ Release Address", "官方 Release Address", "Up游固定SubmitAddress。
+     * 一个Files的DownloadSource,按顺序:User的镜像(开着时,User排的顺序)+ Release Address、官方 Release Address、Up游固定SubmitAddress。
      * 每个都过 [DownloadUrls.requireTrusted];不合格的(比如User填了个不是 HTTPS 的镜像)直接None。
      */
     fun sources(entry: VoicePackEntry, file: VoicePackFile): List<String> {
@@ -95,8 +95,8 @@ class VoicePackInstaller(
      * FromDownload(User点「Download」,[preflight] 之后)。这个Package已经有Download在进行时什么都不做,Back false;
      * 一个Ready的Source都None时也Back false。进度看 [progress]。
      *
-     * 在Calls线程Up只拿这个Package的锁", "算Address(第一次会读镜像Settings),不碰 staging:建 staging(会删Up次的残留)在Download任务里", "
-     * Background线程Up做。锁一直拿到任务彻底Until;Discard staging", "放开锁挂在任务自己的UntilUp([VerifiedDownload.start] 的 onEnd),
+     * 在Calls线程Up只拿这个Package的锁、算Address(第一次会读镜像Settings),不碰 staging:建 staging(会删Up次的残留)在Download任务里、
+     * Background线程Up做。锁一直拿到任务彻底Until;Discard staging、放开锁挂在任务自己的UntilUp([VerifiedDownload.start] 的 onEnd),
      * 不靠另起的协程,所以 scope 被Cancel也不会漏掉。
      */
     fun download(entry: VoicePackEntry): Boolean {
@@ -117,7 +117,7 @@ class VoicePackInstaller(
                     check(store.stagingDir(entry) == staging) { "unexpected staging dir" }
                 },
                 onEnd = {
-                    // OK时 staging 已Rename chat走,这一步什么都不做;Error", "Cancel时清掉 staging", "Undo登记。
+                    // OK时 staging 已Rename chat走,这一步什么都不做;Error、Cancel时清掉 staging、Undo登记。
                     try {
                         store.abandon(entry)
                     } finally {
@@ -126,7 +126,7 @@ class VoicePackInstaller(
                 },
             ) { install(entry, staging) }
         } finally {
-            // 没From(没Source", "key 被占", "start 抛错):staging 还没建,只放开锁
+            // 没From(没Source、key 被占、start 抛错):staging 还没建,只放开锁
             if (!started) lock.unlock()
         }
         return started
@@ -138,7 +138,7 @@ class VoicePackInstaller(
     fun cancel(entry: VoicePackEntry) = download.cancel(key(entry))
 
     /**
-     * 删掉这个Package:有Download先Cancel并等它彻底Stop;再释放加载的Model", "删Files", "从VoiceDirectory去掉
+     * 删掉这个Package:有Download先Cancel并等它彻底Stop;再释放加载的Model、删Files、从VoiceDirectory去掉
      * (选Medium的是它时Voice input回到「Automatic」)。删FilesError照样从Directory去掉,错误再往外抛。
      */
     suspend fun delete(entry: VoicePackEntry) {
@@ -193,8 +193,8 @@ class VoicePackInstaller(
         fun key(entry: VoicePackEntry) = "voice-pack:${entry.id}"
 
         /**
-         * App 启动时", "[VoicePackStore.cleanup] 之后调(Background线程):Files装着(哪个Versions都行)", "VoiceDirectory里却NoneModel的Package补登记。
-         * Submit把NewVersionsRename chatWorked后", "写进VoiceDirectoryForward程被杀,就会是这样;不补的话Package装着却选不了。已登记的不动", "不写。
+         * App 启动时、[VoicePackStore.cleanup] 之后调(Background线程):Files装着(哪个Versions都行)、VoiceDirectory里却NoneModel的Package补登记。
+         * Submit把NewVersionsRename chatWorked后、写进VoiceDirectoryForward程被杀,就会是这样;不补的话Package装着却选不了。已登记的不动、不写。
          */
         fun restoreInstalled(catalog: VoicePackCatalog, store: VoicePackStore, voiceCatalog: VoiceCatalogStore) {
             voiceCatalog.restoreVoicePacks(catalog.packs.filter { store.installedAny(it) != null })
@@ -203,7 +203,7 @@ class VoicePackInstaller(
         @Volatile
         private var shared: VoicePackInstaller? = null
 
-        /** App 里共用的一份(和 [VoiceModelEnvironment] 共用同一个 [VoicePackStore]", "清单和VoiceDirectory)。 */
+        /** App 里共用的一份(和 [VoiceModelEnvironment] 共用同一个 [VoicePackStore]、清单和VoiceDirectory)。 */
         fun get(context: Context): VoicePackInstaller = shared ?: synchronized(this) {
             shared ?: create(context.applicationContext).also { shared = it }
         }

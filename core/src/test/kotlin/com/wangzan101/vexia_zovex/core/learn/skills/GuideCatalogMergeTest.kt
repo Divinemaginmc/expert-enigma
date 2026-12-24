@@ -33,7 +33,7 @@ class GuideCatalogMergeTest {
         val c = merged(broken)
         assertEquals("personal_skill_invalid", (c.view("xianyu") as GuideView.Failed).error)
         assertNull(c.fullText(c.items.first { it.name == "xianyu" }))
-        // Name对不Up", "正文为空也算坏
+        // Name对不Up、正文为空也算坏
         assertEquals("personal_skill_invalid", (merged(personalSkill("xianyu").copy(name = "xianyu2")).view("xianyu2") as GuideView.Failed).error)
         assertEquals("personal_skill_invalid", (merged(personalSkill("my-x", body = "  ")).view("my-x") as GuideView.Failed).error)
     }

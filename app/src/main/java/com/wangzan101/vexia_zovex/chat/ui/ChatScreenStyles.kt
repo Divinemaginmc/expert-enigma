@@ -24,7 +24,7 @@ internal val EmptyGreeting = VexiaZovexType.LargeTitle.copy(fontWeight = android
 internal val EmptyIdeaText = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)
 internal val BubbleText = VexiaZovexType.Body.copy(fontSize = 15.sp)
 /** Answer:正Text号,两端对齐(Chinese整段Line end整齐,Last一行除外)。 */
-/** Vexia Zovex Answer的正文:Left对齐(两端对齐会把字撑开)", "行High约 1.55 倍(段内紧凑,段与段靠段距拉开)", "字距略松。 */
+/** Vexia Zovex Answer的正文:Left对齐(两端对齐会把字撑开)、行High约 1.55 倍(段内紧凑,段与段靠段距拉开)、字距略松。 */
 internal val AnswerText = VexiaZovexType.Body.copy(fontSize = 15.sp, lineHeight = 23.5.sp, letterSpacing = 0.2.sp, textAlign = TextAlign.Start)
 internal val ClockText = VexiaZovexType.Hint.copy(fontFeatureSettings = "tnum")
 /** 插话收成的Small字:14sp,比正文淡一点点。 */
@@ -37,7 +37,7 @@ internal val FileName = VexiaZovexType.Body.copy(fontWeight = FontWeight.Medium)
 internal val FileMeta = VexiaZovexType.Hint
 
 /**
- * ChatAnswer的 Markdown 排版:正文深灰", "加粗纯黑,段距 14(比行距多出约半行),Title不放Large,列表点淡,
+ * ChatAnswer的 Markdown 排版:正文深灰、加粗纯黑,段距 14(比行距多出约半行),Title不放Large,列表点淡,
  * Quoted和行内代码是比Answer气泡深一级的浅色底。
  */
 internal fun chatMarkdownLook(c: com.wangzan101.vexia_zovex.ui.theme.VexiaZovexColors): com.wangzan101.vexia_zovex.ui.MarkdownLook {

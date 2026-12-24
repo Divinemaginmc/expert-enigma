@@ -64,35 +64,35 @@ class ToolDispatcherTest {
     @Test fun callReasonIsTheModelsNoteUnlessTheToolOwnsTheField() {
         val d = toolDispatcher(FakeScreen())
         fun args(json: String) = Json.parseToJsonElement(json).jsonObject
-        assertEquals("OpenSettings看电量", d.callReason("phone_launch_app", args(" ""{"packageName":"com.x","reason":" OpenSettings看电量 "}" "")))
+        assertEquals("OpenSettings看电量", d.callReason("phone_launch_app", args("""{"packageName":"com.x","reason":" OpenSettings看电量 "}""")))
         assertNull(d.callReason("phone_observe", args("{}")))
-        assertNull(d.callReason("phone_observe", args(" ""{"reason":"  "}" "")))
+        assertNull(d.callReason("phone_observe", args("""{"reason":"  "}""")))
         // 接管的 reason 是原因代号,不是用意
-        assertNull(d.callReason("hand_to_user", args(" ""{"reason":"captcha","message":"m"}" "")))
+        assertNull(d.callReason("hand_to_user", args("""{"reason":"captcha","message":"m"}""")))
     }
 
     @Test fun tapByRefCallsPort() = runTest {
-        val s = FakeScreen(); val r = toolDispatcher(s).execute(call("phone_tap", " ""{"ref":"@e3","snapshotId":"abc"}" ""))
+        val s = FakeScreen(); val r = toolDispatcher(s).execute(call("phone_tap", """{"ref":"@e3","snapshotId":"abc"}"""))
         assertEquals(listOf("tapRef @e3 abc"), s.calls)
         assertTrue(r.content["ok"]!!.jsonPrimitive.boolean)
     }
 
     @Test fun tapNormalizedXYConvertsToPixels() = runTest {
-        val s = FakeScreen(); toolDispatcher(s).execute(call("phone_tap", " ""{"x":500,"y":999}" ""))
+        val s = FakeScreen(); toolDispatcher(s).execute(call("phone_tap", """{"x":500,"y":999}"""))
         assertEquals(1, s.snapshots) // NoneFast照时先取一次
         assertEquals(listOf("tapXY 540 2399"), s.calls)
     }
 
     // Port不会双击时如实报错,不退成单击
     @Test fun doubleTapOnAPortThatCannotIsRecoverableError() = runTest {
-        val s = FakeScreen(); val r = toolDispatcher(s).execute(call("phone_tap", " ""{"x":1,"y":1,"clicks":2}" ""))
+        val s = FakeScreen(); val r = toolDispatcher(s).execute(call("phone_tap", """{"x":1,"y":1,"clicks":2}"""))
         assertEquals("double_tap_unsupported", r.content.s("error")); assertTrue(s.calls.isEmpty())
     }
 
     @Test fun holdMsLongPressesAtTheTarget() = runTest {
         val s = FakeScreen(); val d = toolDispatcher(s)
-        d.execute(call("phone_tap", " ""{"x":500,"y":500,"holdMs":800}" ""))
-        d.execute(call("phone_tap", " ""{"ref":"@e3","snapshotId":"abc","holdMs":650}" ""))
+        d.execute(call("phone_tap", """{"x":500,"y":500,"holdMs":800}"""))
+        d.execute(call("phone_tap", """{"ref":"@e3","snapshotId":"abc","holdMs":650}"""))
         assertEquals(listOf("longPressXY 540 1201 800", "longPressRef @e3 abc 650"), s.calls)
     }
 
@@ -100,7 +100,7 @@ class ToolDispatcherTest {
     @Test fun holdMsBelowTheLongPressFloorIsRejected() = runTest {
         val s = FakeScreen()
         val d = toolDispatcher(s)
-        val r = d.execute(call("phone_tap", " ""{"x":1,"y":1,"holdMs":300}" ""))
+        val r = d.execute(call("phone_tap", """{"x":1,"y":1,"holdMs":300}"""))
         assertEquals("invalid_arguments", r.content.s("error"))
         assertTrue(s.calls.isEmpty())
         val props = Json.parseToJsonElement(d.definitions().first { it.name == "phone_tap" }.parametersJsonSchema)
@@ -110,7 +110,7 @@ class ToolDispatcherTest {
 
     @Test fun holdMsCannotBeCombinedWithDoubleTap() = runTest {
         val s = FakeScreen()
-        val r = toolDispatcher(s).execute(call("phone_tap", " ""{"x":1,"y":1,"clicks":2,"holdMs":800}" ""))
+        val r = toolDispatcher(s).execute(call("phone_tap", """{"x":1,"y":1,"clicks":2,"holdMs":800}"""))
         assertEquals("invalid_arguments", r.content.s("error"))
         assertTrue(s.calls.isEmpty())
     }
@@ -122,19 +122,19 @@ class ToolDispatcherTest {
         fun props(name: String) = Json.parseToJsonElement(specs.getValue(name).parametersJsonSchema).jsonObject["properties"]!!.jsonObject
         assertEquals(props("phone_tap").keys, props("web_tap").keys)
         assertTrue(props("web_tap").containsKey("holdMs"))
-        toolDispatcher(FakeScreen(), web = web).execute(call("web_tap", " ""{"x":500,"y":500,"holdMs":700}" ""))
+        toolDispatcher(FakeScreen(), web = web).execute(call("web_tap", """{"x":500,"y":500,"holdMs":700}"""))
         assertEquals(listOf("longPressXY 540 1201 700"), web.calls.filter { it.startsWith("longPress") })
     }
 
     @Test fun badArgsReturnStructuredError() = runTest {
         val d = toolDispatcher(FakeScreen())
-        for (a in listOf(" ""{"ref":"e3","snapshotId":"a"}" "", " ""{"x":1}" "", " ""{"x":1000,"y":1}" "", " ""{"ref":"@e1"}" "", " ""{"x":1,"y":1,"bogus":1}" "", "[]", "{")) {
+        for (a in listOf("""{"ref":"e3","snapshotId":"a"}""", """{"x":1}""", """{"x":1000,"y":1}""", """{"ref":"@e1"}""", """{"x":1,"y":1,"bogus":1}""", "[]", "{")) {
             val r = d.execute(call("phone_tap", a))
             assertEquals(a, "invalid_arguments", r.content.s("error"))
             assertFalse(r.content["ok"]!!.jsonPrimitive.boolean)
             assertTrue(r.content.containsKey("message")); assertTrue(r.content.containsKey("recoverable"))
         }
-        val m = d.execute(call("phone_type_text", " ""{"text":" "}" "")).content.s("message")
+        val m = d.execute(call("phone_type_text", """{"text":""}""")).content.s("message")
         assertTrue("text" in m)
     }
 
@@ -145,21 +145,21 @@ class ToolDispatcherTest {
 
     @Test fun staleNodeErrorIsSurfaced() = runTest {
         val s = FakeScreen().apply { result = ActionResult.Failed("ref_expired") }
-        val r = toolDispatcher(s).execute(call("phone_tap", " ""{"ref":"@e1","snapshotId":"old"}" ""))
+        val r = toolDispatcher(s).execute(call("phone_tap", """{"ref":"@e1","snapshotId":"old"}"""))
         assertEquals("ref_expired", r.content.s("error")); assertTrue("Read the screen again" in r.content.s("message"))
     }
 
     @Test fun takeoverOutcome() = runTest {
-        val r = toolDispatcher(FakeScreen()).execute(call("hand_to_user", " ""{"reason":"login","message":"请Sign in"}" ""))
+        val r = toolDispatcher(FakeScreen()).execute(call("hand_to_user", """{"reason":"login","message":"请Sign in"}"""))
         assertEquals(Outcome.Takeover("login", "请Sign in"), r.outcome)
-        val bad = toolDispatcher(FakeScreen()).execute(call("hand_to_user", " ""{"reason":"nope","message":"x"}" ""))
+        val bad = toolDispatcher(FakeScreen()).execute(call("hand_to_user", """{"reason":"nope","message":"x"}"""))
         assertNull(bad.outcome); assertEquals("invalid_arguments", bad.content.s("error"))
     }
 
     @Test fun aliasesMapToM1Reasons() = runTest {
         val d = toolDispatcher(FakeScreen())
         for ((alias, reason) in TAKEOVER_REASON_ALIASES) {
-            val r = d.execute(call("hand_to_user", " ""{"reason":"$alias","message":"m"}" ""))
+            val r = d.execute(call("hand_to_user", """{"reason":"$alias","message":"m"}"""))
             assertEquals(alias, reason, (r.outcome as Outcome.Takeover).reason)
         }
         assertEquals(mapOf("password_required" to "login", "2fa" to "login", "manual_review" to "other", "risk_control" to "access_blocked"), TAKEOVER_REASON_ALIASES)
@@ -167,25 +167,25 @@ class ToolDispatcherTest {
 
     @Test fun takeoverCarriesPaymentFields() = runTest {
         val r = toolDispatcher(FakeScreen()).execute(call("hand_to_user",
-            " ""{"reason":"payment","message":"请Pay","item":"咖啡豆 ×1","amount":"¥89.00","address":"Up海"}" ""))
+            """{"reason":"payment","message":"请Pay","item":"咖啡豆 ×1","amount":"¥89.00","address":"Up海"}"""))
         assertEquals(Outcome.Takeover("payment", "请Pay", item = "咖啡豆 ×1", amount = "¥89.00", address = "Up海"), r.outcome)
     }
 
     @Test fun refusedPayDeclarationFillsPaymentTakeover() = runTest {
         // Model先按 request_confirmation 申报Pay被拒,随后接管时没写金额:用申报里的
         val d = toolDispatcher(FakeScreen())
-        val refused = d.execute(call("request_confirmation", " ""{"action":"pay","target":"某店","content":"咖啡豆 ×1","amount":"¥89.00","app":"com.x"}" ""))
+        val refused = d.execute(call("request_confirmation", """{"action":"pay","target":"某店","content":"咖啡豆 ×1","amount":"¥89.00","app":"com.x"}"""))
         assertEquals("payment_requires_takeover", refused.content.s("error"))
-        val r = d.execute(call("hand_to_user", " ""{"reason":"payment","message":"请Pay"}" ""))
+        val r = d.execute(call("hand_to_user", """{"reason":"payment","message":"请Pay"}"""))
         assertEquals(Outcome.Takeover("payment", "请Pay", item = "咖啡豆 ×1", amount = "¥89.00"), r.outcome)
         // Model自己写了的不覆盖;别的原因不填
-        assertEquals("¥10", (d.execute(call("hand_to_user", " ""{"reason":"payment","message":"m","amount":"¥10"}" "")).outcome as Outcome.Takeover).amount)
-        assertNull((d.execute(call("hand_to_user", " ""{"reason":"login","message":"m"}" "")).outcome as Outcome.Takeover).amount)
+        assertEquals("¥10", (d.execute(call("hand_to_user", """{"reason":"payment","message":"m","amount":"¥10"}""")).outcome as Outcome.Takeover).amount)
+        assertNull((d.execute(call("hand_to_user", """{"reason":"login","message":"m"}""")).outcome as Outcome.Takeover).amount)
     }
 
     @Test fun refusedPayIsUsedOnceAndClearedOnAppChange() = runTest {
-        val pay = call("request_confirmation", " ""{"action":"pay","target":"某店","content":"咖啡豆 ×1","amount":"¥89.00","app":"com.x"}" "")
-        fun payTakeover() = call("hand_to_user", " ""{"reason":"payment","message":"请Pay"}" "")
+        val pay = call("request_confirmation", """{"action":"pay","target":"某店","content":"咖啡豆 ×1","amount":"¥89.00","app":"com.x"}""")
+        fun payTakeover() = call("hand_to_user", """{"reason":"payment","message":"请Pay"}""")
         // 一次Pay接管用掉之后,之后None关的Pay接管不再带Up
         val d = toolDispatcher(FakeScreen())
         d.execute(pay)
@@ -194,7 +194,7 @@ class ToolDispatcherTest {
         // Open别的 App 后作废
         val d2 = toolDispatcher(FakeScreen())
         d2.execute(pay)
-        d2.execute(call("phone_launch_app", " ""{"package":"com.y"}" ""))
+        d2.execute(call("phone_launch_app", """{"package":"com.y"}"""))
         val t2 = d2.execute(payTakeover()).outcome as Outcome.Takeover
         assertNull(t2.amount); assertNull(t2.item)
         // 被切到别的 App 后作废
@@ -202,15 +202,15 @@ class ToolDispatcherTest {
         val d3 = toolDispatcher(s3)
         d3.execute(pay)
         s3.result = ActionResult.Ok(appSwitched = "com.z")
-        d3.execute(call("phone_tap", " ""{"ref":"@e1","snapshotId":"x"}" ""))
+        d3.execute(call("phone_tap", """{"ref":"@e1","snapshotId":"x"}"""))
         assertNull((d3.execute(payTakeover()).outcome as Outcome.Takeover).amount)
     }
 
     @Test fun takeoverOutcomesSurviveLongActionLog() = runTest {
         val d = toolDispatcher(FakeScreen())
-        d.execute(call("hand_to_user", " ""{"reason":"payment","message":"请Pay"}" ""))
+        d.execute(call("hand_to_user", """{"reason":"payment","message":"请Pay"}"""))
         d.noteTakeover("payment", HandBack(HandBackOutcome.skipped))
-        repeat(40) { d.execute(call("phone_launch_app", " ""{"package":"com.a$it"}" "")) }
+        repeat(40) { d.execute(call("phone_launch_app", """{"package":"com.a$it"}""")) }
         val e = d.evidence()
         assertTrue(e.actions.none { "hand_to_user" in it })
         assertEquals(1, e.takeovers.size)
@@ -218,28 +218,28 @@ class ToolDispatcherTest {
     }
 
     @Test fun argsTrimmed() = runTest {
-        val r = toolDispatcher(FakeScreen()).execute(call("ask_user", " ""{"prompt":"  选哪个?\n","options":[" 同事张伟 ","同学张伟\t"]}" ""))
+        val r = toolDispatcher(FakeScreen()).execute(call("ask_user", """{"prompt":"  选哪个?\n","options":[" 同事张伟 ","同学张伟\t"]}"""))
         assertEquals(Outcome.Input("选哪个?", listOf("同事张伟", "同学张伟")), r.outcome)
         val d = toolDispatcher(FakeScreen())
-        // 去空白后为空", "选项重复到不足两个:Invalid arguments
-        assertEquals("invalid_arguments", d.execute(call("ask_user", " ""{"prompt":"  \n "}" "")).content.s("error"))
-        assertEquals("invalid_arguments", d.execute(call("ask_user", " ""{"prompt":"选","options":["A"," "]}" "")).content.s("error"))
-        assertEquals("invalid_arguments", d.execute(call("ask_user", " ""{"prompt":"选","options":["A"," A "]}" "")).content.s("error"))
-        assertEquals(listOf("A", "B"), (d.execute(call("ask_user", " ""{"prompt":"选","options":["A","B"," A"]}" "")).outcome as Outcome.Input).options)
+        // 去空白后为空、选项重复到不足两个:Invalid arguments
+        assertEquals("invalid_arguments", d.execute(call("ask_user", """{"prompt":"  \n "}""")).content.s("error"))
+        assertEquals("invalid_arguments", d.execute(call("ask_user", """{"prompt":"选","options":["A"," "]}""")).content.s("error"))
+        assertEquals("invalid_arguments", d.execute(call("ask_user", """{"prompt":"选","options":["A"," A "]}""")).content.s("error"))
+        assertEquals(listOf("A", "B"), (d.execute(call("ask_user", """{"prompt":"选","options":["A","B"," A"]}""")).outcome as Outcome.Input).options)
     }
 
     @Test fun terminalOutcomes() = runTest {
         val d = toolDispatcher(FakeScreen())
         // 办完不经Tools:None finish 这个Tools了
         assertTrue(d.definitions().none { it.name == "finish" })
-        assertEquals(Outcome.Input("哪个?"), d.execute(call("ask_user", " ""{"prompt":"哪个?"}" "")).outcome)
-        assertEquals(Outcome.Input("选", listOf("a", "b")), d.execute(call("ask_user", " ""{"prompt":"选","options":["a","b"]}" "")).outcome)
-        assertEquals("invalid_arguments", d.execute(call("ask_user", " ""{"prompt":"选","options":["a"]}" "")).content.s("error"))
-        assertEquals(Outcome.Failure("卡住"), d.execute(call("end_not_done", " ""{"message":"卡住"}" "")).outcome)
-        val rf = d.execute(call("end_not_done", " ""{"message":"m","subtype":"blocked","recoverable":true}" ""))
+        assertEquals(Outcome.Input("哪个?"), d.execute(call("ask_user", """{"prompt":"哪个?"}""")).outcome)
+        assertEquals(Outcome.Input("选", listOf("a", "b")), d.execute(call("ask_user", """{"prompt":"选","options":["a","b"]}""")).outcome)
+        assertEquals("invalid_arguments", d.execute(call("ask_user", """{"prompt":"选","options":["a"]}""")).content.s("error"))
+        assertEquals(Outcome.Failure("卡住"), d.execute(call("end_not_done", """{"message":"卡住"}""")).outcome)
+        val rf = d.execute(call("end_not_done", """{"message":"m","subtype":"blocked","recoverable":true}"""))
         assertEquals(Outcome.Failure("m", "blocked", true), rf.outcome)
         assertEquals("blocked", rf.content.s("subtype"))
-        assertEquals("invalid_arguments", d.execute(call("end_not_done", " ""{"message":"m","subtype":"x"}" "")).content.s("error"))
+        assertEquals("invalid_arguments", d.execute(call("end_not_done", """{"message":"m","subtype":"x"}""")).content.s("error"))
     }
 
     @Test fun pressKeyAllowsNavigationEditingVolumeAndMediaKeys() = runTest {
@@ -247,20 +247,20 @@ class ToolDispatcherTest {
         for (k in listOf("KEYCODE_DPAD_UP", "KEYCODE_DPAD_CENTER", "KEYCODE_ENTER", "KEYCODE_NUMPAD_ENTER", "KEYCODE_DEL",
             "KEYCODE_FORWARD_DEL", "KEYCODE_TAB", "KEYCODE_SPACE", "KEYCODE_ESCAPE", "KEYCODE_PAGE_DOWN",
             "KEYCODE_MOVE_HOME", "KEYCODE_MOVE_END", "KEYCODE_BACK", "KEYCODE_MENU", "66", "160", "4")) {
-            assertTrue(k, d.execute(call("phone_press_key", " ""{"key":"$k"}" "")).content["ok"]!!.jsonPrimitive.boolean)
+            assertTrue(k, d.execute(call("phone_press_key", """{"key":"$k"}""")).content["ok"]!!.jsonPrimitive.boolean)
         }
         assertEquals(listOf(19, 23, 66, 160, 67, 112, 61, 62, 111, 93, 122, 123, 4, 82, 66, 160, 4).map { "key $it" }, s.calls)
         s.calls.clear()
-        // 音量", "媒体键也能按(整机Worked)
+        // 音量、媒体键也能按(整机Worked)
         for (k in listOf("KEYCODE_VOLUME_UP", "KEYCODE_VOLUME_DOWN", "KEYCODE_VOLUME_MUTE", "KEYCODE_MEDIA_PLAY_PAUSE", "KEYCODE_MEDIA_NEXT", "KEYCODE_MEDIA_PREVIOUS")) {
-            assertTrue(k, d.execute(call("phone_press_key", " ""{"key":"$k"}" "")).content["ok"]!!.jsonPrimitive.boolean)
+            assertTrue(k, d.execute(call("phone_press_key", """{"key":"$k"}""")).content["ok"]!!.jsonPrimitive.boolean)
         }
         assertEquals(listOf(24, 25, 164, 85, 87, 88).map { "key $it" }, s.calls)
         s.calls.clear()
         for (k in listOf("KEYCODE_POWER", "KEYCODE_SLEEP", "KEYCODE_WAKEUP",
             "KEYCODE_APP_SWITCH", "KEYCODE_HOME", "KEYCODE_SEARCH", "KEYCODE_ASSIST", "KEYCODE_CAMERA",
             "26", "223", "224", "3", "187", "-1", "99999")) {
-            val r = d.execute(call("phone_press_key", " ""{"key":"$k"}" ""))
+            val r = d.execute(call("phone_press_key", """{"key":"$k"}"""))
             assertEquals(k, "invalid_arguments", r.content.s("error"))
         }
         assertTrue(s.calls.isEmpty())
@@ -269,7 +269,7 @@ class ToolDispatcherTest {
 
     @Test fun typeTextReportsAppSwitchAndSkipsEnter() = runTest {
         val s = FakeScreen().apply { result = ActionResult.Ok(verification = Verification.MATCH, appSwitched = "com.other") }
-        val r = toolDispatcher(s).execute(call("phone_type_text", " ""{"text":"hi","pressEnter":true}" ""))
+        val r = toolDispatcher(s).execute(call("phone_type_text", """{"text":"hi","pressEnter":true}"""))
         assertEquals("com.other", r.content.s("app_switched"))
         assertFalse(r.content["pressedEnter"]!!.jsonPrimitive.boolean)
         assertTrue(r.content.s("hint"), "com.other" in r.content.s("hint"))
@@ -278,7 +278,7 @@ class ToolDispatcherTest {
 
     @Test fun launchAppForwardsPortHint() = runTest {
         val s = FakeScreen().apply { result = ActionResult.Ok(hint = "coldIgnored: app has a task outside Vexia Zovex's screen") }
-        val r = toolDispatcher(s).execute(call("phone_launch_app", " ""{"package":"com.x","cold":true}" ""))
+        val r = toolDispatcher(s).execute(call("phone_launch_app", """{"package":"com.x","cold":true}"""))
         assertTrue(r.content.s("hint"), "coldIgnored" in r.content.s("hint"))
     }
 
@@ -310,29 +310,29 @@ class ToolDispatcherTest {
 
     @Test fun typeTextPressEnterAndLaunchApp() = runTest {
         val s = FakeScreen(); val d = toolDispatcher(s)
-        d.execute(call("phone_type_text", " ""{"text":"hi","pressEnter":true}" ""))
-        d.execute(call("phone_launch_app", " ""{"package":"com.x","cold":true}" ""))
-        d.execute(call("phone_press_key", " ""{"key":"KEYCODE_ENTER"}" ""))
+        d.execute(call("phone_type_text", """{"text":"hi","pressEnter":true}"""))
+        d.execute(call("phone_launch_app", """{"package":"com.x","cold":true}"""))
+        d.execute(call("phone_press_key", """{"key":"KEYCODE_ENTER"}"""))
         assertEquals(listOf("type null null hi", "key 66", "open com.x true", "key 66"), s.calls)
     }
 
     @Test fun notEditableExplainsWhatToDo() = runTest {
         val s = FakeScreen().apply { result = ActionResult.Failed("not_editable") }
-        val r = toolDispatcher(s).execute(call("phone_type_text", " ""{"text":"hi","ref":"@e1","snapshotId":"a"}" ""))
+        val r = toolDispatcher(s).execute(call("phone_type_text", """{"text":"hi","ref":"@e1","snapshotId":"a"}"""))
         assertEquals("not_editable", r.content.s("error"))
         assertTrue(r.content.s("message"), "actual input field" in r.content.s("message"))
     }
 
     @Test fun typeTextCarriesPortHintWhenVerified() = runTest {
         val s = FakeScreen().apply { result = ActionResult.Ok(verification = Verification.MATCH, hint = "先点开了真正的Input框") }
-        val r = toolDispatcher(s).execute(call("phone_type_text", " ""{"text":"hi"}" ""))
+        val r = toolDispatcher(s).execute(call("phone_type_text", """{"text":"hi"}"""))
         assertEquals("match", r.content.s("verification"))
         assertTrue("先点开了真正的Input框" in r.content.s("hint"))
     }
 
     @Test fun typeTextCarriesPortHintWhenUnverified() = runTest {
         val s = FakeScreen().apply { result = ActionResult.Ok(verification = Verification.UNKNOWN, hint = "这个Input框需要Paste") }
-        val r = toolDispatcher(s).execute(call("phone_type_text", " ""{"text":"hi","pressEnter":true}" ""))
+        val r = toolDispatcher(s).execute(call("phone_type_text", """{"text":"hi","pressEnter":true}"""))
         assertEquals("unknown", r.content.s("verification"))
         assertTrue(r.content.s("hint")!!, "这个Input框需要Paste" in r.content.s("hint")!!)
         assertEquals(listOf("type null null hi"), s.calls) // 核实不了就不按Enter
@@ -340,9 +340,9 @@ class ToolDispatcherTest {
 
     @Test fun scrollPrefersAccessibilityAndSwipeUsesNormalizedCoordinates() = runTest {
         val s = FakeScreen(); val d = toolDispatcher(s)
-        d.execute(call("phone_scroll", " ""{"direction":"down"}" ""))
-        d.execute(call("phone_scroll", " ""{"direction":"down","amount":4}" ""))
-        d.execute(call("phone_swipe", " ""{"startX":0,"startY":999,"endX":999,"endY":0}" ""))
+        d.execute(call("phone_scroll", """{"direction":"down"}"""))
+        d.execute(call("phone_scroll", """{"direction":"down","amount":4}"""))
+        d.execute(call("phone_swipe", """{"startX":0,"startY":999,"endX":999,"endY":0}"""))
         assertEquals("scroll", s.calls[0])
         assertEquals("swipe 540 1681 540 720", s.calls[1])
         assertEquals("swipe 0 2399 1079 0", s.calls[2])
@@ -350,11 +350,11 @@ class ToolDispatcherTest {
 
     @Test fun swipeHonorsDuration() = runTest {
         val s = FakeScreen(); val d = toolDispatcher(s)
-        d.execute(call("phone_swipe", " ""{"startX":500,"startY":800,"endX":500,"endY":200,"durationMs":1200}" ""))
-        d.execute(call("phone_swipe", " ""{"startX":500,"startY":800,"endX":500,"endY":200}" ""))
-        d.execute(call("phone_scroll", " ""{"direction":"down"}" ""))
+        d.execute(call("phone_swipe", """{"startX":500,"startY":800,"endX":500,"endY":200,"durationMs":1200}"""))
+        d.execute(call("phone_swipe", """{"startX":500,"startY":800,"endX":500,"endY":200}"""))
+        d.execute(call("phone_scroll", """{"direction":"down"}"""))
         assertEquals(listOf(1200L, 400L), s.swipeMs)
-        val bad = d.execute(call("phone_swipe", " ""{"startX":500,"startY":800,"endX":500,"endY":200,"durationMs":9000}" ""))
+        val bad = d.execute(call("phone_swipe", """{"startX":500,"startY":800,"endX":500,"endY":200,"durationMs":9000}"""))
         assertFalse(bad.content["ok"]!!.jsonPrimitive.boolean)
         assertEquals(2, s.swipeMs.size)
     }
@@ -407,11 +407,11 @@ class ToolDispatcherTest {
 
     @Test fun waitClearTextScrollXYAndScreenshot() = runTest {
         val s = FakeScreen(); val d = toolDispatcher(s, visionEnabled = true)
-        assertEquals("0.5", d.execute(call("wait", " ""{"seconds":0.5}" "")).content.s("waitedSeconds"))
-        assertEquals("invalid_arguments", d.execute(call("wait", " ""{"seconds":99}" "")).content.s("error"))
-        d.execute(call("phone_clear_text", " ""{"ref":"@e2","snapshotId":"q"}" ""))
-        d.execute(call("phone_scroll", " ""{"direction":"right","amount":2,"x":500,"y":500}" ""))
-        assertEquals("invalid_arguments", d.execute(call("phone_scroll", " ""{"direction":"up","x":5}" "")).content.s("error"))
+        assertEquals("0.5", d.execute(call("wait", """{"seconds":0.5}""")).content.s("waitedSeconds"))
+        assertEquals("invalid_arguments", d.execute(call("wait", """{"seconds":99}""")).content.s("error"))
+        d.execute(call("phone_clear_text", """{"ref":"@e2","snapshotId":"q"}"""))
+        d.execute(call("phone_scroll", """{"direction":"right","amount":2,"x":500,"y":500}"""))
+        assertEquals("invalid_arguments", d.execute(call("phone_scroll", """{"direction":"up","x":5}""")).content.s("error"))
         assertEquals("clear @e2", s.calls[0])
         // right, dist 200: x 600 -> 400 (px 648 -> 432), y 500 -> 1201
         assertEquals("swipe 648 1201 432 1201", s.calls[1])
@@ -431,33 +431,33 @@ class ToolDispatcherTest {
         for (t in lookupTools) assertFalse(t, isWritingTool(t, JsonObject(emptyMap())))
     }
 
-    // 知识和Skills各查各的", "各读各的;读错了组的Name时Speak清该用哪个Tools
+    // 知识和Skills各查各的、各读各的;读错了组的Name时Speak清该用哪个Tools
     @Test fun knowledgeAndSkillLookupsThroughDispatcher() = runTest {
         val d = toolDispatcher(FakeScreen(), skills = com.wangzan101.vexia_zovex.core.learn.knowledge.GuideCatalog.loadBundled())
-        val found = d.execute(call("knowledge_search", " ""{"query":"闲鱼"}" "")).content
+        val found = d.execute(call("knowledge_search", """{"query":"闲鱼"}""")).content
         val matches = found["matches"]!!.jsonArray
         assertTrue(matches.size in 1..10)
         assertEquals(setOf("name", "display", "kind", "description"), matches[0].jsonObject.keys)
         assertTrue(matches.all { it.jsonObject.s("kind") in setOf("app", "site") })
-        val sites = d.execute(call("knowledge_search", " ""{"query":"知乎","kind":"site"}" "")).content["matches"]!!.jsonArray
+        val sites = d.execute(call("knowledge_search", """{"query":"知乎","kind":"site"}""")).content["matches"]!!.jsonArray
         assertTrue(sites.isNotEmpty() && sites.all { it.jsonObject.s("kind") == "site" })
-        assertEquals("invalid_arguments", d.execute(call("knowledge_search", " ""{"query":"x","kind":"skill"}" "")).content.s("error"))
-        val skills = d.execute(call("skill_search", " ""{"query":"文档"}" "")).content["matches"]!!.jsonArray
+        assertEquals("invalid_arguments", d.execute(call("knowledge_search", """{"query":"x","kind":"skill"}""")).content.s("error"))
+        val skills = d.execute(call("skill_search", """{"query":"文档"}""")).content["matches"]!!.jsonArray
         assertTrue(skills.isNotEmpty() && skills.all { it.jsonObject.s("kind") in setOf("skill", "personal") })
-        val view = d.execute(call("knowledge_read", " ""{"name":"app:xianyu"}" "")).content
+        val view = d.execute(call("knowledge_read", """{"name":"app:xianyu"}""")).content
         assertTrue(view["ok"]!!.jsonPrimitive.boolean)
         assertTrue(view.s("content").contains("com.taobao.idlefish"))
-        assertTrue(d.execute(call("skill_read", " ""{"name":"documents"}" "")).content["ok"]!!.jsonPrimitive.boolean)
-        val wrongGroup = d.execute(call("skill_read", " ""{"name":"app:xianyu"}" "")).content
+        assertTrue(d.execute(call("skill_read", """{"name":"documents"}""")).content["ok"]!!.jsonPrimitive.boolean)
+        val wrongGroup = d.execute(call("skill_read", """{"name":"app:xianyu"}""")).content
         assertEquals("skill_not_found", wrongGroup.s("error"))
         assertTrue(wrongGroup.s("message"), "knowledge_read" in wrongGroup.s("message"))
-        val skillAsKnowledge = d.execute(call("knowledge_read", " ""{"name":"documents"}" "")).content
+        val skillAsKnowledge = d.execute(call("knowledge_read", """{"name":"documents"}""")).content
         assertEquals("knowledge_not_found", skillAsKnowledge.s("error"))
         assertTrue(skillAsKnowledge.s("message"), "skill_read" in skillAsKnowledge.s("message"))
-        assertEquals("knowledge_not_found", d.execute(call("knowledge_read", " ""{"name":"nope"}" "")).content.s("error"))
-        assertEquals("skill_not_found", d.execute(call("skill_read", " ""{"name":"nope"}" "")).content.s("error"))
-        assertEquals("invalid_arguments", d.execute(call("knowledge_read", " ""{"name":"x","file":"y"}" "")).content.s("error"))
-        assertEquals("invalid_arguments", d.execute(call("skill_search", " ""{"query":" "}" "")).content.s("error"))
+        assertEquals("knowledge_not_found", d.execute(call("knowledge_read", """{"name":"nope"}""")).content.s("error"))
+        assertEquals("skill_not_found", d.execute(call("skill_read", """{"name":"nope"}""")).content.s("error"))
+        assertEquals("invalid_arguments", d.execute(call("knowledge_read", """{"name":"x","file":"y"}""")).content.s("error"))
+        assertEquals("invalid_arguments", d.execute(call("skill_search", """{"query":" "}""")).content.s("error"))
     }
 
     @Test fun evidenceHasFreshReadRecentReadsAndActions() = runTest {
@@ -465,10 +465,10 @@ class ToolDispatcherTest {
         val d = toolDispatcher(s)
         repeat(4) { d.execute(call("phone_observe")) }
         s.result = ActionResult.Ok(changed = true)
-        d.execute(call("phone_tap", " ""{"ref":"@e1","snapshotId":"snap4"}" ""))
-        d.execute(call("phone_type_text", " ""{"text":"天气"}" ""))
+        d.execute(call("phone_tap", """{"ref":"@e1","snapshotId":"snap4"}"""))
+        d.execute(call("phone_type_text", """{"text":"天气"}"""))
         s.result = ActionResult.Ok(secret = true)
-        d.execute(call("phone_type_text", " ""{"text":"pw123456"}" ""))
+        d.execute(call("phone_type_text", """{"text":"pw123456"}"""))
         s.result = ActionResult.Ok(changed = false)
         d.execute(call("phone_back"))
         val before = s.snapshots
@@ -504,7 +504,7 @@ class ToolDispatcherTest {
         val o = d.execute(call("phone_observe")).content
         assertTrue(o["ok"]!!.jsonPrimitive.boolean)
         assertTrue(o.s("hint"), "Start with phone_launch_app" in o.s("hint"))
-        for (r in listOf(d.execute(call("phone_tap", " ""{"x":500,"y":500}" "")), d.execute(call("phone_back")))) {
+        for (r in listOf(d.execute(call("phone_tap", """{"x":500,"y":500}""")), d.execute(call("phone_back")))) {
             assertEquals("no_app_open", r.content.s("error"))
             assertTrue(r.content.s("message"), "Open an app or a page first" in r.content.s("message"))
         }
@@ -515,10 +515,10 @@ class ToolDispatcherTest {
         val d = toolDispatcher(s)
         assertFalse(d.evidence().appOpened)
         s.result = ActionResult.Failed("app_not_found")
-        d.execute(call("phone_launch_app", " ""{"package":"com.x"}" ""))
+        d.execute(call("phone_launch_app", """{"package":"com.x"}"""))
         assertFalse(d.evidence().appOpened)
         s.result = ActionResult.Ok()
-        d.execute(call("phone_launch_app", " ""{"package":"com.x"}" ""))
+        d.execute(call("phone_launch_app", """{"package":"com.x"}"""))
         assertTrue(d.evidence().appOpened)
     }
 
@@ -549,13 +549,13 @@ class ToolDispatcherTest {
             assertEquals(k, "invalid_arguments", r.s("error"))
             assertTrue(r.s("message"), "popup|login|captcha|access_blocked|payment" in r.s("message"))
         }
-        assertEquals("invalid_arguments", barrier(" ").s("error"))
+        assertEquals("invalid_arguments", barrier("").s("error"))
         val tooLong = barrier("login", reason = "x".repeat(301))
         assertEquals("invalid_arguments", tooLong.s("error"))
     }
 
     @Test fun loginAndCaptchaHintsUnchangedInMeaning() = runTest {
-        // M1 的两种:都是叫 hand_to_user(带同名 reason)", "交回后重NewReading the screen;带 reason 参数不影响结果
+        // M1 的两种:都是叫 hand_to_user(带同名 reason)、交回后重NewReading the screen;带 reason 参数不影响结果
         for (k in listOf("login", "captcha")) {
             val h = barrier(k, reason = "页面要求Sign in后View").s("hint")
             assertTrue(h, "hand_to_user with reason $k" in h && "observe again" in h)

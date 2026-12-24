@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** 替UserTurn on Wireless debuggingStop来的原因;Stop后要等Use了 Wi-Fi", "User亲手Open过", "点了Retryor助手起来了才再写。 */
+/** 替UserTurn on Wireless debuggingStop来的原因;Stop后要等Use了 Wi-Fi、User亲手Open过、点了Retryor助手起来了才再写。 */
 enum class AutoOnBlock {
     /** 写了Open,系统马Up又拨回关着:这个 Wi-Fi 还没被AllowWireless debugging(系统同时会问User要不要Allow)。 */
     NotAllowedHere,
@@ -37,10 +37,10 @@ enum class AutoOnSkip {
 }
 
 /**
- * Built-in helper要启动", "Wireless debugging却关着时,替User把它Open(只开不关)。助手一旦起来就不再需要Wireless debugging,
- * 但重New启动它(重启Phone后", "Vexia Zovex Update后", "助手没了)要靠Wireless debugging;而安卓原版在 Wi-Fi 断开时", "重启后都会把它关掉。
+ * Built-in helper要启动、Wireless debugging却关着时,替User把它Open(只开不关)。助手一旦起来就不再需要Wireless debugging,
+ * 但重New启动它(重启Phone后、Vexia Zovex Update后、助手没了)要靠Wireless debugging;而安卓原版在 Wi-Fi 断开时、重启后都会把它关掉。
  *
- * 只在User没关掉「AutomaticTurn on Wireless debugging」", "Vexia Zovex 自己拿着修Change系统Settings的Grant", "连着 Wi-Fi 时写。
+ * 只在User没关掉「AutomaticTurn on Wireless debugging」、Vexia Zovex 自己拿着修Change系统Settings的Grant、连着 Wi-Fi 时写。
  * 要助手启动时助手当然不在,经PairedConnection跑命令又要先有Wireless debugging,所以只有 App 直接写这一条路;做不到就不动,界面照旧给手动Open的办法。
  *
  * 依赖的安卓原版行为(AdbDebuggingManager 对 `adb_wifi_enabled` 的处理):
@@ -49,8 +49,8 @@ enum class AutoOnSkip {
  *   User点了Allow,系统自己再写回 1 并Open;Refuse就一直关着。
  * - 网络在名单里:保持 1,随后起Wireless debuggingServer(Port由Connection那一步照常去找)。
  * 所以写完后看 [settleMs]:这段Time里读到关着就当这个 Wi-Fi 还没被Allow,Stop([AutoOnBlock.NotAllowedHere]),
- * 不再反复写(每写一次系统就弹一次框),直到Use了 Wi-Fi", "User亲手Open", "点了Retryor助手起来了([reset])。
- * 有的系统对这一项另有处理(写入被拒", "写了不Worked),一样Stop,不钻各家的实现。
+ * 不再反复写(每写一次系统就弹一次框),直到Use了 Wi-Fi、User亲手Open、点了Retryor助手起来了([reset])。
+ * 有的系统对这一项另有处理(写入被拒、写了不Worked),一样Stop,不钻各家的实现。
  * 写之间按 [gapAfter] 拉开Interval;连着写了 [MAX_WRITES] 次助手都没起来也Stop。
  */
 class WirelessDebuggingAutoOn(
@@ -76,7 +76,7 @@ class WirelessDebuggingAutoOn(
     @Volatile var refusal: String? = null
         private set
 
-    /** 正在写", "等系统处理:这段Time里开关的变化由这里判断,别人不要跟着动。 */
+    /** 正在写、等系统处理:这段Time里开关的变化由这里判断,别人不要跟着动。 */
     @Volatile var writing = false
         private set
 
@@ -113,7 +113,7 @@ class WirelessDebuggingAutoOn(
         }
     }
 
-    /** Use了 Wi-Fi", "User亲手Open了Wireless debuggingor点了Retry", "助手起来了:从头算。 */
+    /** Use了 Wi-Fi、User亲手Open了Wireless debuggingor点了Retry、助手起来了:从头算。 */
     @Synchronized
     fun reset() {
         writes = 0
@@ -134,7 +134,7 @@ class WirelessDebuggingAutoOn(
         const val BASE_GAP_MS = 10_000L
         const val MAX_GAP_MS = 5 * 60_000L
 
-        /** 写过 [writes] 次之后,Down一次至少隔多久:第一次不等,之后 10 秒", "20 秒……封顶 5 分钟。 */
+        /** 写过 [writes] 次之后,Down一次至少隔多久:第一次不等,之后 10 秒、20 秒……封顶 5 分钟。 */
         fun gapAfter(writes: Int): Long =
             if (writes <= 0) 0L else (BASE_GAP_MS shl (writes - 1).coerceAtMost(20)).coerceAtMost(MAX_GAP_MS)
 

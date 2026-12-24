@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.settings
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
- * 各家官方申请 API key 的页面,按 baseUrl 的主机名认:选了预设", "orCustomTyped in了官方Address,都能给出直达链接。
+ * 各家官方申请 API key 的页面,按 baseUrl 的主机名认:选了预设、orCustomTyped in了官方Address,都能给出直达链接。
  * 只收Official documentation/控制台写明的Address,跟着 [ProviderPresets] 的清单走;认不出的为 null,界面Up不Show链接。
  */
 object ProviderKeySites {

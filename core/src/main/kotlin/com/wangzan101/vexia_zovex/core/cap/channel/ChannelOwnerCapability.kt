@@ -17,11 +17,11 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * 把Task results投递到机主绑定的Messaging channels(WeChat", "Telegram", "Discord", "Slack)的出口;
- * 绑定校验", "去重与真实Send都在 app 一侧,core 只认这个API type。
+ * 把Task results投递到机主绑定的Messaging channels(WeChat、Telegram、Discord、Slack)的出口;
+ * 绑定校验、去重与真实Send都在 app 一侧,core 只认这个API type。
  */
 interface ChannelOwnerPort {
-    /** 机主已绑定", "Now能收Messages的渠道 id;第一个是不指定渠道时的Default目标。 */
+    /** 机主已绑定、Now能收Messages的渠道 id;第一个是不指定渠道时的Default目标。 */
     fun channels(): List<String>
 
     /** [channel] 为空时发到Default渠道;指定了没绑定的渠道照实回报Unavailable。 */
@@ -30,15 +30,15 @@ interface ChannelOwnerPort {
 
 /**
  * 一次推送的结局。[Uncertain] 是「交给渠道了但没拿到确证」,与Error一样如实告诉Model,都不许AutomaticResend;
- * [message] 是给Model看的实话(Error原因", "Unavailable缘由),原样进结果。
+ * [message] 是给Model看的实话(Error原因、Unavailable缘由),原样进结果。
  */
 data class ChannelOwnerResult(val status: Status, val message: String? = null) {
     enum class Status { Delivered, Uncertain, Failed, Unavailable }
 }
 
 /**
- * 机主渠道推送Capabilities:机主绑了渠道", "app 一侧有投递出口时给Model channel_send_owner;发不发由Model按User的话决定。
- * Port为空时不出Tools", "不出段落(装配层据此决定装不装,见 TaskTools 里Package它的匿名 Provider)。
+ * 机主渠道推送Capabilities:机主绑了渠道、app 一侧有投递出口时给Model channel_send_owner;发不发由Model按User的话决定。
+ * Port为空时不出Tools、不出段落(装配层据此决定装不装,见 TaskTools 里Package它的匿名 Provider)。
  */
 internal class ChannelOwnerCapability(private val port: ChannelOwnerPort?) : Capability {
     override val id: String = CHANNEL_OWNER

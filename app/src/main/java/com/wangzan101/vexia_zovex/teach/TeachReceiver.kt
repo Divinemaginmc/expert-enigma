@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.wangzan101.vexia_zovex.VexiaZovexApp
 
-/** NotificationsUp的Pause", "Resume", "Until", "Discard。 */
+/** NotificationsUp的Pause、Resume、Until、Discard。 */
 class TeachReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as? VexiaZovexApp ?: return

@@ -83,12 +83,12 @@ private val CapsuleHeight = 40.dp
 private val BarHeight = 48.dp
 private val LogoSize = 30.dp
 private const val FADE_MS = 400
-/** 截到屏幕时一颗Up那一闪:多亮", "多久退掉。 */
+/** 截到屏幕时一颗Up那一闪:多亮、多久退掉。 */
 private const val FLASH_ALPHA = 0.8f
 private const val FLASH_MS = 320
-/** 一颗Expand成胶囊", "缩回一颗的时长。 */
+/** 一颗Expand成胶囊、缩回一颗的时长。 */
 private const val MORPH_MS = 260
-/** Long-pressingTalk时放Large多少", "外圈多粗", "变过去多久。 */
+/** Long-pressingTalk时放Large多少、外圈多粗、变过去多久。 */
 private const val HOLD_SCALE = 0.06f
 private val HoldRing = 3.dp
 private const val HOLD_MS = 180
@@ -105,7 +105,7 @@ object CapsuleCopy {
     val SWAP_SIDE: String get() = tr(R.string.capsule_swap_side)
     const val IDLE = "Vexia Zovex"
 
-    /** Reading the screen时一颗图标的Speak法:在做什么", "要不Needs you", "结果;OK几件时的件数已在 [CapsuleView.Shown.text] 里。 */
+    /** Reading the screen时一颗图标的Speak法:在做什么、要不Needs you、结果;OK几件时的件数已在 [CapsuleView.Shown.text] 里。 */
     fun describe(view: CapsuleView.Shown): String = when {
         view.kind == CapsuleKind.Idle -> IDLE
         view.kind == CapsuleKind.Notice -> tr(R.string.notice_hint_capsule_desc, view.count)
@@ -117,17 +117,17 @@ object CapsuleCopy {
 }
 
 /**
- * Floating capsule,Don’t sendStatus:平时是一颗 Vexia Zovex 图标,Status画在外圈和角标Up(干活Medium蓝弧绕着转", "等条件灰圈", "Needs you整颗变橙", "
- * 外圈一呼一吸;OK几件时角Up写件数;Done绿勾,Could not finish it", "Stopped灰色角标;空闲时什么都None);
- * [CapsuleView.Shown.pill] 时Expand成一行字的胶囊(Needs you", "刚办完),宽度慢慢变,图标贴着停靠的那一边([side])不动;
+ * Floating capsule,Don’t sendStatus:平时是一颗 Vexia Zovex 图标,Status画在外圈和角标Up(干活Medium蓝弧绕着转、等条件灰圈、Needs you整颗变橙、
+ * 外圈一呼一吸;OK几件时角Up写件数;Done绿勾,Could not finish it、Stopped灰色角标;空闲时什么都None);
+ * [CapsuleView.Shown.pill] 时Expand成一行字的胶囊(Needs you、刚办完),宽度慢慢变,图标贴着停靠的那一边([side])不动;
  * App 交到You手Up时是顶部那一条「Your turn · Stop doing this · Done」。
  * 胶囊只一行字,最宽到屏幕的 60%,超出截断;同一个 [CapsuleView.Shown.widthEpoch] 里只变宽不变窄。
- * 点一颗or胶囊交给 [onTap](Expand扇形or卡片),Reading the screen时这一Down的Speak法是 [tapLabel];那一条Up的两个按钮交给 [onStop]", "[onHandBack]。
+ * 点一颗or胶囊交给 [onTap](Expand扇形or卡片),Reading the screen时这一Down的Speak法是 [tapLabel];那一条Up的两个按钮交给 [onStop]、[onHandBack]。
  * [onSwapSide] 给了时Reading the screen软件多一个「Move to the other side」,代替拖动。[alpha] 只淡底和图标,外圈和角标保持实色。
  * [onSendScreen] 给了时Reading the screen软件另有一个截屏Actions;只把屏幕放进卡片Preview,明确按Send后才进Conversations。
  * [flash] 每加一,一颗Up闪一Down(截到了屏幕)。
- * [holding] 时是Long-pressingTalkMedium:胶囊稍微放Large", "外面一圈蓝边。[onTalk] 给了时Reading the screen软件多一个Talk的Actions([talkLabel]),代替Long-pressing:
- * TappingFrom", "再TappingSend。
+ * [holding] 时是Long-pressingTalkMedium:胶囊稍微放Large、外面一圈蓝边。[onTalk] 给了时Reading the screen软件多一个Talk的Actions([talkLabel]),代替Long-pressing:
+ * TappingFrom、再TappingSend。
  */
 @Composable
 fun CapsuleContent(
@@ -144,9 +144,9 @@ fun CapsuleContent(
     flash: Int = 0,
     holding: Boolean = false,
     onTalk: (() -> Unit)? = null,
-    talkLabel: String = " ",
+    talkLabel: String = "",
 ) {
-    // 淡Down去", "Restore都慢慢来;关了动画时直接Use
+    // 淡Down去、Restore都慢慢来;关了动画时直接Use
     val shown = if (VexiaZovexTheme.reduceMotion) alpha else animateFloatAsState(alpha, tween(FADE_MS), label = "fade").value
     val a11y = Modifier.semantics {
         customActions = listOfNotNull(
@@ -165,7 +165,7 @@ fun CapsuleContent(
 @Composable
 private fun Capsule(view: CapsuleView.Shown, end: Boolean, onTap: () -> Unit, tapLabel: String, a11y: Modifier, alpha: Float, flash: Int, holding: Boolean) {
     val c = VexiaZovexTheme.colors
-    // Long-pressingTalkMedium:放Large一点", "外面一圈蓝边(画在阴影边里,窗口LargeSmall不变)
+    // Long-pressingTalkMedium:放Large一点、外面一圈蓝边(画在阴影边里,窗口LargeSmall不变)
     val press = if (VexiaZovexTheme.reduceMotion) (if (holding) 1f else 0f)
         else animateFloatAsState(if (holding) 1f else 0f, tween(HOLD_MS), label = "hold").value
     val need = view.kind.needsYou || view.needCount > 0
@@ -212,12 +212,12 @@ private fun Capsule(view: CapsuleView.Shown, end: Boolean, onTap: () -> Unit, ta
     }
 }
 
-/** Expand的胶囊里那一行:图标", "StatusMark", "字;贴Right边时图标在最Right,和一颗时的Location一样。 */
+/** Expand的胶囊里那一行:图标、StatusMark、字;贴Right边时图标在最Right,和一颗时的Location一样。 */
 @Composable
 private fun PillRow(view: CapsuleView.Shown, end: Boolean, need: Boolean) {
     val c = VexiaZovexTheme.colors
     val maxWidth = (LocalConfiguration.current.screenWidthDp * 0.6f).dp
-    // 同一件事", "同一个Status里Use句只变宽:Remember这一段里最宽的时候
+    // 同一件事、同一个Status里Use句只变宽:Remember这一段里最宽的时候
     var widest by remember(view.widthEpoch) { mutableIntStateOf(0) }
     val minWidth = with(LocalDensity.current) { widest.toDp() }
     Row(
@@ -306,7 +306,7 @@ private fun Ring(kind: CapsuleKind, need: Boolean, modifier: Modifier) {
 }
 
 /**
- * 一颗图标角Up的标:OK几件时写件数(Needs you橙", "等条件灰", "其余蓝);只一件时Done绿勾,Could not finish it", "Stopped灰色。
+ * 一颗图标角Up的标:OK几件时写件数(Needs you橙、等条件灰、其余蓝);只一件时Done绿勾,Could not finish it、Stopped灰色。
  * Worth a look([CapsuleKind.Notice])时写还没看的条数,一条也写。
  */
 @Composable
@@ -343,9 +343,9 @@ private fun Badge(view: CapsuleView.Shown, need: Boolean, modifier: Modifier) {
 }
 
 /**
- * 一颗和胶囊之间宽度慢慢变,只变画出来的那块玻璃,不逐帧Change布局:浮层窗口跟着ContentLargeSmall,布局一变窗口就要跟着重排", "Use画布,
+ * 一颗和胶囊之间宽度慢慢变,只变画出来的那块玻璃,不逐帧Change布局:浮层窗口跟着ContentLargeSmall,布局一变窗口就要跟着重排、Use画布,
  * 逐帧变就一卡一卡。[target] 是Content此刻的宽,[width] 是看得见的宽(动画),[hold] 是动画期间布局占的宽——起点和终点里宽的那个,
- * 所以变宽时窗口一Down到最宽", "变窄时等画完才缩,一次变形窗口至多变一次。第一次出现和关了动画时直接是Content的宽度。
+ * 所以变宽时窗口一Down到最宽、变窄时等画完才缩,一次变形窗口至多变一次。第一次出现和关了动画时直接是Content的宽度。
  */
 private class Morph {
     val width = Animatable(0f)
@@ -369,7 +369,7 @@ private fun rememberMorph(animate: Boolean): Morph {
     return m
 }
 
-/** 布局占 [Morph.hold] 和Content里宽的那个,Content贴着停靠的那一边摆([end] 时贴Right边):向里长", "向边收,图标不动。 */
+/** 布局占 [Morph.hold] 和Content里宽的那个,Content贴着停靠的那一边摆([end] 时贴Right边):向里长、向边收,图标不动。 */
 private fun Modifier.morphLayout(m: Morph, end: Boolean): Modifier = layout { measurable, constraints ->
     val p = measurable.measure(constraints.copy(minWidth = 0))
     if (p.width != m.target) m.target = p.width
@@ -378,7 +378,7 @@ private fun Modifier.morphLayout(m: Morph, end: Boolean): Modifier = layout { me
 }
 
 /**
- * 玻璃底(同 [glass]),只画看得见的那一段宽", "贴着停靠的那一边:阴影", "裁切", "底色和描边都按它,宽度变时只Redraw图层。
+ * 玻璃底(同 [glass]),只画看得见的那一段宽、贴着停靠的那一边:阴影、裁切、底色和描边都按它,宽度变时只Redraw图层。
  * [alpha] 淡底和里面的图标。
  */
 private fun Modifier.morphGlass(m: Morph, end: Boolean, c: VexiaZovexColors, need: Boolean, alpha: Float): Modifier =
@@ -400,7 +400,7 @@ private fun Modifier.morphGlass(m: Morph, end: Boolean, c: VexiaZovexColors, nee
             if (need) c.warnSolid.copy(alpha = 0.5f) else c.glassEdge, style = Stroke(stroke))
     }
 
-/** 宽 [width](0 or超出时按整块)", "贴着一边([end] 时逻辑末端)的胶囊形;[inset] 往里收(画描边用)。 */
+/** 宽 [width](0 or超出时按整块)、贴着一边([end] 时逻辑末端)的胶囊形;[inset] 往里收(画描边用)。 */
 private class EdgePill(private val width: Float, private val end: Boolean, private val inset: Float = 0f) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val w = if (width > 0f) width.coerceAtMost(size.width) else size.width
@@ -448,8 +448,8 @@ private fun CapsuleLogo() {
 }
 
 /**
- * 浮在别的 App Up的玻璃底:浮层窗口里拿不到Down面 App 的画面做Blur,用接近不透明的卡片底", "细描边和悬浮阴影;
- * 需要You时叠一层淡橙", "描边变橙。
+ * 浮在别的 App Up的玻璃底:浮层窗口里拿不到Down面 App 的画面做Blur,用接近不透明的卡片底、细描边和悬浮阴影;
+ * 需要You时叠一层淡橙、描边变橙。
  */
 internal fun Modifier.glass(c: VexiaZovexColors, shape: Shape, need: Boolean): Modifier =
     shadow(8.dp, shape, clip = false, ambientColor = c.floatShadow.copy(alpha = 0.25f), spotColor = c.floatShadow.copy(alpha = 0.3f))

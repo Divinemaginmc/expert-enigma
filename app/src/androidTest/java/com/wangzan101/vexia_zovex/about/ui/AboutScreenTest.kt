@@ -141,7 +141,7 @@ class AboutScreenTest {
         assertEquals(sampleDiagnostics, clip)
     }
 
-    /** Contact the author面板:作者WeChat码", "Notes和Save按钮都在,点Save走一次回调。 */
+    /** Contact the author面板:作者WeChat码、Notes和Save按钮都在,点Save走一次回调。 */
     @Test
     fun groupRowOpensGroupSheet() {
         val calls = about()

@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * 任务Until后留在Background接着运行的那一页,对外的Look:From哪个Conversations的哪一轮([conversationId]", "[runId])", "那轮的原话 [goal],
- * 页面的站点", "Address", "Title,留Down的时刻和到时Automatic关的时刻(墙Up时钟,毫秒)。
+ * 任务Until后留在Background接着运行的那一页,对外的Look:From哪个Conversations的哪一轮([conversationId]、[runId])、那轮的原话 [goal],
+ * 页面的站点、Address、Title,留Down的时刻和到时Automatic关的时刻(墙Up时钟,毫秒)。
  */
 data class KeptPage(
     val id: Long,
@@ -22,7 +22,7 @@ data class KeptPage(
     val closesAt: Long,
 )
 
-/** 留页的那个任务是谁:Conversations", "Run records编号", "原话。 */
+/** 留页的那个任务是谁:Conversations、Run records编号、原话。 */
 data class KeptOrigin(val conversationId: String, val runId: String?, val goal: String)
 
 /**
@@ -70,7 +70,7 @@ class KeptPageSlot<H>(
         return true
     }
 
-    /** 只在 [id] 那一页还留着时关掉它(崩溃", "回收的回调到得晚,别关错了后来留的那一页)。 */
+    /** 只在 [id] 那一页还留着时关掉它(崩溃、回收的回调到得晚,别关错了后来留的那一页)。 */
     fun closeIf(id: Long, reason: KeptPageClose): Boolean = if (_page.value?.id == id) close(reason) else false
 
     /** time is up就关掉([KeptPageClose.Expired]);关了Back true。 */
@@ -87,7 +87,7 @@ class KeptPageSlot<H>(
 
     /**
      * 运行 [runId] 那一轮要Remember的留页:(站点, 关掉的原因);还留着时原因为 null,这一轮None留页为 null。
-     * 任务收尾时那一轮才写进Conversations,这期间页面可能已经关了(崩了", "被New留的顶掉),这里照样给得出。
+     * 任务收尾时那一轮才写进Conversations,这期间页面可能已经关了(崩了、被New留的顶掉),这里照样给得出。
      */
     @Synchronized
     fun recordFor(runId: String?): Pair<String, String?>? {

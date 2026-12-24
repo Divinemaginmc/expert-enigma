@@ -16,12 +16,12 @@ import java.time.format.DateTimeParseException
 
 /**
  * 列Value转Use：动作参数（JSON）→ 库里存的Value，库里的Value → 给界面和Model的 JSON（设计稿 §6.3）。
- * 存法：money 整数分", "time 毫秒", "date yyyy-MM-dd", "bool 0/1", "json 紧凑文本", "file data/files/ Down的相对路径。
+ * 存法：money 整数分、time 毫秒、date yyyy-MM-dd、bool 0/1、json 紧凑文本、file data/files/ Down的相对路径。
  * JSON null 一律存 NULL；必填由动作检查，这里不管。
  */
 object Values {
     /**
-     * 把 [v] 转成 [col] 列要存的Value。Error时Messages是一句英文", "以列名 [name] 开头，如 `amount: expected a number`。
+     * 把 [v] 转成 [col] 列要存的Value。Error时Messages是一句英文、以列名 [name] 开头，如 `amount: expected a number`。
      * time 的 ISO 本地Time按 [zone] 解释，"now" 取 [nowMs]；date 的 "today" 是 [zone] 里 [nowMs] 那天。
      */
     fun toDb(name: String, col: ColumnDecl, v: JsonElement, nowMs: Long, zone: ZoneId): Result<Any?> {
@@ -66,7 +66,7 @@ object Values {
 
     /**
      * 别人库里已经存着的Value（Imported data.db）按写入时的同一套 [toDb] 再过一遍：先按存法还原成动作参数会给的Look，
-     * 再转成要存的Value。存储类型不对", "枚举不在选项里", "bool 不是 0/1", "Dateor JSON 写坏了", "Files路径越界都Error；
+     * 再转成要存的Value。存储类型不对、枚举不在选项里、bool 不是 0/1、Dateor JSON 写坏了、Files路径越界都Error；
      * Date还得已经是规范写法（库里的 "today" 不是Date）。Messages和 [toDb] 一样以列名 [name] 开头。
      */
     fun fromStored(name: String, col: ColumnDecl, v: Any?): Result<Any?> {
@@ -94,8 +94,8 @@ object Values {
         col.default?.let { toDb("default", col, it, nowMs, zone).getOrThrow() }
 
     /**
-     * [col] 的缺省Value是否随写入的时刻变（time 的 "now"", ""today"，date 的 "today"）。不另列关键词：
-     * 按两个不同的时刻各Use算一次，和 [time]", "[date] 认的写法同源，那边多认一个Speak法这里Automatic跟Up。
+     * [col] 的缺省Value是否随写入的时刻变（time 的 "now"、"today"，date 的 "today"）。不另列关键词：
+     * 按两个不同的时刻各Use算一次，和 [time]、[date] 认的写法同源，那边多认一个Speak法这里Automatic跟Up。
      * 缺省Value不合法时和 [defaultOf] 一样抛。
      */
     fun defaultDependsOnNow(col: ColumnDecl, zone: ZoneId): Boolean =
@@ -108,15 +108,15 @@ object Values {
         ColType.text -> "expected a string"
         ColType.number, ColType.money -> "expected a number"
         ColType.bool -> "expected true, false, 0 or 1"
-        ColType.time -> "expected milliseconds, \"now\", a local time like 2026-11-30T12:00, a date like 2026-11-30 or \"today\" "
-        ColType.date -> "expected a date like 2026-11-30 or \"today\" "
+        ColType.time -> "expected milliseconds, \"now\", a local time like 2026-11-30T12:00, a date like 2026-11-30 or \"today\""
+        ColType.date -> "expected a date like 2026-11-30 or \"today\""
         ColType.enum -> "expected one of ${col.values.joinToString(", ")}"
         ColType.ref -> "expected an integer row id"
         ColType.file -> "expected a relative path under data/files/"
         ColType.json -> "expected JSON"
     }
 
-    /** 数字or数字字符串；NaN", "Infinity 这类 BigDecimal 不认，正OK拒掉。 */
+    /** 数字or数字字符串；NaN、Infinity 这类 BigDecimal 不认，正OK拒掉。 */
     private fun decimal(s: String): BigDecimal? = s.toBigDecimalOrNull()
 
     /**
@@ -134,7 +134,7 @@ object Values {
     }
 
     /**
-     * 只有Date（2026-12-01", ""today"）的Value：给Time列时它Speak的是那一整天。Calls方据此把Up界放到那天Until（[ActionEngine] 的过滤）；
+     * 只有Date（2026-12-01、"today"）的Value：给Time列时它Speak的是那一整天。Calls方据此把Up界放到那天Until（[ActionEngine] 的过滤）；
      * 不是字符串or带了时刻时为 null。
      */
     fun dayOnly(v: JsonElement, nowMs: Long, zone: ZoneId): LocalDate? {
@@ -144,8 +144,8 @@ object Values {
     }
 
     /**
-     * 时刻：毫秒", ""now"", "ISO 本地Time（按 [zone]）or带Time zone的Time；Date和时刻Medium间写空格也收，只给Date（or "today"）时是那天 0 点。
-     * Time参数", "Date参数都经这里，Model和界面常见的几种写法一处收齐。
+     * 时刻：毫秒、"now"、ISO 本地Time（按 [zone]）or带Time zone的Time；Date和时刻Medium间写空格也收，只给Date（or "today"）时是那天 0 点。
+     * Time参数、Date参数都经这里，Model和界面常见的几种写法一处收齐。
      */
     private fun time(s: String, nowMs: Long, zone: ZoneId): Long? {
         if (s == "now") return nowMs
@@ -156,26 +156,26 @@ object Values {
         return runCatching { LocalDate.parse(s).atStartOfDay(zone).toInstant().toEpochMilli() }.getOrNull()
     }
 
-    /** ISO 写法的时刻（本地按 [zone]，or带Time zone）；「2026-11-30 12:00」这样Medium间是空格的", "「9:00」这样一位数的Small时也认。不是时刻为 null。 */
+    /** ISO 写法的时刻（本地按 [zone]，or带Time zone）；「2026-11-30 12:00」这样Medium间是空格的、「9:00」这样一位数的Small时也认。不是时刻为 null。 */
     private fun instant(s: String, zone: ZoneId): Long? {
         val iso = DATE_TIME.matchEntire(s)?.let { "${it.groupValues[1]}T${it.groupValues[2].padStart(2, '0')}${it.groupValues[3]}" } ?: s
         return try {
             LocalDateTime.parse(iso).atZone(zone).toInstant().toEpochMilli()
         } catch (_: DateTimeParseException) {
-            // 带Time zone的写法（2026-11-30T04:00:00Z", "+08:00）也收
+            // 带Time zone的写法（2026-11-30T04:00:00Z、+08:00）也收
             runCatching { OffsetDateTime.parse(iso).toInstant().toEpochMilli() }.getOrNull()
         }
     }
 
-    /** Date：yyyy-MM-dd", ""today"，or一个时刻（取它在 [zone] 里是哪天）。 */
+    /** Date：yyyy-MM-dd、"today"，or一个时刻（取它在 [zone] 里是哪天）。 */
     private fun date(s: String, nowMs: Long, zone: ZoneId): String? {
         if (s == "today") return Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate().toString()
         runCatching { LocalDate.parse(s).toString() }.getOrNull()?.let { return it }
         return instant(s, zone)?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate().toString() }
     }
 
-    /** Date", "分隔（T or空格）", "Small时", "其余；一位数的Small时补成两位，LocalDateTime 只认两位。 */
-    private val DATE_TIME = Regex(" ""(\d{4}-\d{2}-\d{2})(?:T| +)(\d{1,2})(:\d{2}.*)" "")
+    /** Date、分隔（T or空格）、Small时、其余；一位数的Small时补成两位，LocalDateTime 只认两位。 */
+    private val DATE_TIME = Regex("""(\d{4}-\d{2}-\d{2})(?:T| +)(\d{1,2})(:\d{2}.*)""")
 
     /** 只收 data/files/ Down的相对路径：不能以 / 开头，不能有 .. 段or空段。 */
     private fun isRelativePath(s: String): Boolean =

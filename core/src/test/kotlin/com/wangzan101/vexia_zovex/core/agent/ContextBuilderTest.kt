@@ -25,9 +25,9 @@ import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 
 class ContextBuilderTest {
     private fun app(name: String, body: String = "正文$name", pkg: String = "p.$name", links: List<Link> = emptyList()) =
-        KnowledgeEntry(name, "Show$name", Surface.Android, listOf(pkg), emptyList(), listOf(name), null, " ", body, links = links)
+        KnowledgeEntry(name, "Show$name", Surface.Android, listOf(pkg), emptyList(), listOf(name), null, "", body, links = links)
     private fun site(name: String, domain: String) =
-        KnowledgeEntry(name, "站$name", Surface.Web, emptyList(), listOf(domain), listOf(name), null, " ", "正文$name")
+        KnowledgeEntry(name, "站$name", Surface.Web, emptyList(), listOf(domain), listOf(name), null, "", "正文$name")
     private fun text(m: Message) = (m.parts.single() as Part.Text).text
     private val utc = ZoneId.of("UTC")
 
@@ -41,7 +41,7 @@ class ContextBuilderTest {
         assertEquals(ContextKind.Notice, ContextBuilder.kindOf(m))
         assertEquals("Steps自查", ContextBuilder.sourceOf(m))
         assertEquals("正文里有 <\\/context> 也不会提前合Up", ContextBuilder.bodyOf(m))
-        // User原话", "Tools结果不是Context
+        // User原话、Tools结果不是Context
         assertNull(ContextBuilder.kindOf(Message(Role.User, listOf(Part.Text("帮我查天气")), Author.Vexia Zovex)))
         assertNull(ContextBuilder.kindOf(Message(Role.Tool, listOf(Part.ToolResult("c", ContextBuilder.envelope(ContextKind.Notice, "x", "y"), false)), Author.Vexia Zovex)))
         assertNull(ContextBuilder.kindOf(Message(Role.User, listOf(Part.Text("<context kind=\"unknown\" source=\"x\">\n\n</context>")), Author.Vexia Zovex)))
@@ -70,7 +70,7 @@ class ContextBuilderTest {
 
     @Test fun startCarriesMiniAppsIndex() {
         val s = ContextBuilder().start("记一笔", memory = "Memory", knowledge = listOf(app("a")), miniapps = "x", skillsIndex = "索引")
-        // Mini apps索引在任务原话之后", "Skills索引之前;任务层", "参考资料", "压缩时保留
+        // Mini apps索引在任务原话之后、Skills索引之前;任务层、参考资料、压缩时保留
         assertEquals(listOf(ContextKind.Memory, null, ContextKind.AppKnowledge, ContextKind.MiniApps, ContextKind.SkillsIndex),
             s.messages.map { ContextBuilder.kindOf(it) })
         val t = text(s.messages[3])
@@ -111,7 +111,7 @@ class ContextBuilderTest {
         assertTrue(bodies[1].endsWith(KNOWLEDGE_TRUNCATED_HINT))
         assertEquals(listOf("k1", "k2"), s.knowledge.map { it.name })
         // Medium途再来一份:L2 已满,不给
-        assertNull(b.knowledge(app("k4"), " ", withLinks = false))
+        assertNull(b.knowledge(app("k4"), "", withLinks = false))
     }
 
     @Test fun totalBudgetTrimsLowPriorityLayersFirst() {
@@ -133,29 +133,29 @@ class ContextBuilderTest {
         val b = ContextBuilder()
         val s = b.start("t", knowledge = listOf(app("a"), app("b")))
         assertEquals(2, s.knowledge.size)
-        assertNull(b.knowledge(app("a"), " ", false))
-        assertNotNull(b.knowledge(app("c"), " ", false))
-        assertNull(b.knowledge(app("d"), " ", false))
-        assertNull(b.knowledge(app("e", body = "x").copy(body = null), " ", false))
+        assertNull(b.knowledge(app("a"), "", false))
+        assertNotNull(b.knowledge(app("c"), "", false))
+        assertNull(b.knowledge(app("d"), "", false))
+        assertNull(b.knowledge(app("e", body = "x").copy(body = null), "", false))
     }
 
     @Test fun linksOnlyWhenAskedAndNeverClipped() {
         val e = app("a", body = "字".repeat(9_000), links = listOf(Link("扫一扫", "someapp://scan", "p.a")))
-        val on = ContextBuilder.bodyOf(ContextBuilder().knowledge(e, " ", withLinks = true)!!)!!
+        val on = ContextBuilder.bodyOf(ContextBuilder().knowledge(e, "", withLinks = true)!!)!!
         assertTrue(on.endsWith("- 扫一扫: someapp://scan (package p.a)"))
         assertTrue(ContextBuilder.LINKS_HEADER in on && KNOWLEDGE_TRUNCATED_HINT in on)
-        val off = ContextBuilder.bodyOf(ContextBuilder().knowledge(e, " ", withLinks = false)!!)!!
+        val off = ContextBuilder.bodyOf(ContextBuilder().knowledge(e, "", withLinks = false)!!)!!
         assertFalse("someapp://" in off)
     }
 
     @Test fun webLinksLineNamesTheAppsOwnSiteOnlyWhenAsked() {
         val e = app("yt", pkg = "com.yt").copy(webDomains = listOf("yt.com", "y.tu"))
-        val on = ContextBuilder.bodyOf(ContextBuilder().knowledge(e, " ", withLinks = true)!!)!!
+        val on = ContextBuilder.bodyOf(ContextBuilder().knowledge(e, "", withLinks = true)!!)!!
         assertTrue(on, "an https link on yt.com, y.tu" in on && "package com.yt" in on && "link_unresolved" in on)
-        val off = ContextBuilder.bodyOf(ContextBuilder().knowledge(e, " ", withLinks = false)!!)!!
+        val off = ContextBuilder.bodyOf(ContextBuilder().knowledge(e, "", withLinks = false)!!)!!
         assertFalse("Web links:" in off)
         // None关联站点的 App 不写这一行
-        assertFalse("Web links:" in ContextBuilder.bodyOf(ContextBuilder().knowledge(app("b"), " ", withLinks = true)!!)!!)
+        assertFalse("Web links:" in ContextBuilder.bodyOf(ContextBuilder().knowledge(app("b"), "", withLinks = true)!!)!!)
     }
 
     @Test fun runtimeStateFormats() {
@@ -176,10 +176,10 @@ class ContextBuilderTest {
     @Test fun runtimeStateQuotesUserWordsForReplyLanguage() {
         val b = ContextBuilder(zone = utc)
         fun last(words: String?) = ContextBuilder.bodyOf(Message(Role.User, listOf(b.runtimeState(null, null, null, 1, 60, 0, words)), Author.Vexia Zovex))!!.lines().last()
-        assertEquals("Write to the user in the language of their latest message: \"Open Settings and\ntell me the version\" ".replace("\n", " "),
+        assertEquals("Write to the user in the language of their latest message: \"Open Settings and\ntell me the version\"".replace("\n", " "),
             last("  Open Settings and\n tell me the version "))
         val long = last("Open the Settings app and tell me which Android version this phone is running and how much storage is used.")
-        assertTrue(long, long.endsWith("Open the Settings app and tell me which Android version this…\" "))
+        assertTrue(long, long.endsWith("Open the Settings app and tell me which Android version this…\""))
         assertEquals("Local time: 1970-01-01 00:00 Thursday", last(null))
         assertEquals("Local time: 1970-01-01 00:00 Thursday", last("   "))
     }
@@ -190,7 +190,7 @@ class ContextBuilderTest {
         assertEquals("x".repeat(58) + "🎉", ContextBuilder.excerpt("x".repeat(58) + "🎉"))
     }
 
-    // 从Notifications里得来的那一段:自己的种类和可信度Speak明,和「User告诉You的」分开;排在Memory之后", "User的话之前;None就Don’t send
+    // 从Notifications里得来的那一段:自己的种类和可信度Speak明,和「User告诉You的」分开;排在Memory之后、User的话之前;None就Don’t send
     @Test fun observedPieceIsSeparateFromMemoryAndComesBeforeTheTask() {
         val s = ContextBuilder().start("帮我查天气", priorTurns = "之前", memory = "Memory", observed = "Today so far:\n- x", channel = "Ready渠道:…")
         assertEquals(listOf(ContextKind.PriorTurns, ContextKind.Memory, ContextKind.Observed, null, ContextKind.Channel), s.messages.map { ContextBuilder.kindOf(it) })
@@ -215,12 +215,12 @@ class ContextBuilderTest {
         assertTrue(ContextBuilder.bodyOf(piece)!!.endsWith("</untrusted>"))
     }
 
-    // 任务不是User当场Speak的(Computer派来", "Automatic化触发):原文前一段 Vexia Zovex 的SourceSpeak明,和原文一起留着,压缩不折掉
+    // 任务不是User当场Speak的(Computer派来、Automatic化触发):原文前一段 Vexia Zovex 的SourceSpeak明,和原文一起留着,压缩不折掉
     @Test fun taskSourceIsPinnedVexiaZovexPieceRightBeforeTheTask() {
         val s = ContextBuilder(zone = utc).start("读Package,NonePackage就自己判断", memory = "只按Computer给的Package做", taskSource = "sent by a program", channel = "Ready渠道:…")
         assertEquals(listOf(ContextKind.Memory, ContextKind.TaskSource, null, ContextKind.Channel), s.messages.map { ContextBuilder.kindOf(it) })
         val note = s.messages[1]
-        assertTrue(text(note).startsWith("<context kind=\"task_source\" "))
+        assertTrue(text(note).startsWith("<context kind=\"task_source\""))
         assertTrue(Trust.Vexia Zovex.label in text(note))
         assertEquals(Author.Vexia Zovex, note.author)
         assertEquals("读Package,NonePackage就自己判断", text(s.messages[2]))
@@ -228,13 +228,13 @@ class ContextBuilderTest {
         assertTrue(ContextBuilder().start("帮我订票").messages.none { ContextBuilder.kindOf(it) == ContextKind.TaskSource })
     }
 
-    // 前台的补充Speak明:Vexia Zovex 写的", "套着自己的外壳(不是User原话),排在Notifications那一段之后", "User的话之前;压缩折叠旧步骤时留着
+    // 前台的补充Speak明:Vexia Zovex 写的、套着自己的外壳(不是User原话),排在Notifications那一段之后、User的话之前;压缩折叠旧步骤时留着
     @Test fun deskNoteIsPinnedVexiaZovexPieceNotUserWords() {
         val b = ContextBuilder(zone = utc)
         val s = b.start("帮我订明早的票", memory = "Memory", observed = "Today so far:\n- x", deskNote = "User刚才Speak要靠窗", channel = "Ready渠道:…")
         assertEquals(listOf(ContextKind.Memory, ContextKind.Observed, ContextKind.DeskNote, null, ContextKind.Channel), s.messages.map { ContextBuilder.kindOf(it) })
         val note = s.messages[2]
-        assertTrue(text(note).startsWith("<context kind=\"desk_note\" "))
+        assertTrue(text(note).startsWith("<context kind=\"desk_note\""))
         assertTrue(Trust.Vexia Zovex.label in text(note))
         assertEquals(Author.Vexia Zovex, note.author)
         assertEquals("User刚才Speak要靠窗", ContextBuilder.bodyOf(note))
@@ -244,8 +244,8 @@ class ContextBuilderTest {
         assertTrue(ContextBuilder().start("帮我订票").messages.none { ContextBuilder.kindOf(it) == ContextKind.DeskNote })
         // 压缩:旧步骤折叠了,这一段还在
         fun round(i: Int) = listOf(
-            Message(Role.Assistant, listOf(Part.ToolCall("c$i", "phone_tap", " ""{"target":"按钮$i"}" "")), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("c$i", " ""{"ok":true,"changed":true,"pad":"${"x".repeat(400)}"}" "", false)), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.ToolCall("c$i", "phone_tap", """{"target":"按钮$i"}""")), Author.Vexia Zovex),
+            Message(Role.Tool, listOf(Part.ToolResult("c$i", """{"ok":true,"changed":true,"pad":"${"x".repeat(400)}"}""", false)), Author.Vexia Zovex),
         )
         val c = ContextCompressor(TOOLS).compress(s.messages + (1..30).flatMap(::round), contextTokens = 1000)
         assertTrue(c.foldedSteps > 0)
@@ -255,7 +255,7 @@ class ContextBuilderTest {
 
 /**
  * 运行时Status:每步一段,接在这一步Last一条Messages的末尾,只追加;发过的Messages一概不Change,
- * 所以第 N 步的请求是第 N+1 步请求的前缀(裁剪", "折叠的档位移动处除外)。
+ * 所以第 N 步的请求是第 N+1 步请求的前缀(裁剪、折叠的档位移动处除外)。
  */
 class RuntimeStateHistoryTest {
     private fun tools(vararg c: Part.ToolCall) = ModelReply(c.toList(), StopReason.ToolUse, null)
@@ -285,13 +285,13 @@ class RuntimeStateHistoryTest {
         }
     }
 
-    private val waits = (1..8).map { tools(Part.ToolCall("w$it", "wait", " ""{"seconds":${it / 10.0}}" "")) }.toTypedArray()
+    private val waits = (1..8).map { tools(Part.ToolCall("w$it", "wait", """{"seconds":${it / 10.0}}""")) }.toTypedArray()
 
     @Test fun requestsAreAppendOnlyInPlainMode() = assertAppendOnly(run(SpeedFlags.OFF, *waits))
 
     // Reading the screen在阶梯档位内(不超过 5 次)也不动前缀
     @Test fun observationsWithinBandAreAppendOnly() =
-        assertAppendOnly(run(SpeedFlags.OFF, *(1..5).map { tools(Part.ToolCall("o$it", "phone_observe", " ""{"n":$it}" "")) }.toTypedArray()))
+        assertAppendOnly(run(SpeedFlags.OFF, *(1..5).map { tools(Part.ToolCall("o$it", "phone_observe", """{"n":$it}""")) }.toTypedArray()))
 
     @Test fun stateRidesOnTheStepsOwnMessage() {
         val m = run(SpeedFlags.OFF, tools(Part.ToolCall("o1", "phone_observe", "{}")))
@@ -308,7 +308,7 @@ class RuntimeStateHistoryTest {
 
     @Test fun webSurfaceAlwaysShowsCurrentMode() {
         val web = com.wangzan101.vexia_zovex.core.cap.web.FakeWebPort()
-        val go = tools(Part.ToolCall("n1", "web_navigate", " ""{"url":"https://shop.example.com/a"}" ""))
+        val go = tools(Part.ToolCall("n1", "web_navigate", """{"url":"https://shop.example.com/a"}"""))
         val desktop = run(SpeedFlags.OFF, go, web = web)
         assertTrue(desktop.requests[1].runtimeStates().last(), desktop.requests[1].runtimeStates().last().startsWith("Current place: website shop.example.com (desktop version)"))
         // Versions以Browser此刻实际用的为准,不看本任务调没调过 web_site_mode
@@ -320,11 +320,11 @@ class RuntimeStateHistoryTest {
     @Test fun foldKeepsPinnedContextWithoutItsStaleState() {
         val b = ContextBuilder(zone = ZoneId.of("UTC"))
         fun round(i: Int) = listOf(
-            Message(Role.Assistant, listOf(Part.ToolCall("c$i", "phone_tap", " ""{"target":"按钮$i"}" "")), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("c$i", " ""{"ok":true,"changed":true,"pad":"${"x".repeat(400)}"}" "", false),
+            Message(Role.Assistant, listOf(Part.ToolCall("c$i", "phone_tap", """{"target":"按钮$i"}""")), Author.Vexia Zovex),
+            Message(Role.Tool, listOf(Part.ToolResult("c$i", """{"ok":true,"changed":true,"pad":"${"x".repeat(400)}"}""", false),
                 b.runtimeState(Place.app("com.x"), null, null, i + 1, 60, 0)), Author.Vexia Zovex),
         )
-        val knowledge = b.knowledge(KnowledgeEntry("a", "甲", Surface.Android, listOf("p.a"), emptyList(), emptyList(), null, " ", "正文"), " ", false)!!
+        val knowledge = b.knowledge(KnowledgeEntry("a", "甲", Surface.Android, listOf("p.a"), emptyList(), emptyList(), null, "", "正文"), "", false)!!
         val withState = knowledge.copy(parts = knowledge.parts + b.runtimeState(Place.app("p.a"), null, null, 4, 60, 0))
         val h = listOf(Message(Role.User, listOf(Part.Text("task")), Author.Vexia Zovex)) + (1..3).flatMap(::round) + withState + (4..30).flatMap(::round)
         val c = ContextCompressor(TOOLS).compress(h, contextTokens = 1000)
@@ -335,7 +335,7 @@ class RuntimeStateHistoryTest {
     }
 
     @Test fun systemPromptIsByteIdenticalWithinTask() = runBlocking {
-        val m = FakeModel(tools(Part.ToolCall("o1", "phone_observe", "{}")), tools(Part.ToolCall("w1", "wait", " ""{"seconds":0.1}" "")), finish)
+        val m = FakeModel(tools(Part.ToolCall("o1", "phone_observe", "{}")), tools(Part.ToolCall("w1", "wait", """{"seconds":0.1}""")), finish)
         val systems = mutableListOf<String>()
         val model = object : com.wangzan101.vexia_zovex.core.model.ChatModel by m {
             override suspend fun complete(system: String, messages: List<Message>, tools: List<com.wangzan101.vexia_zovex.core.model.ToolSpec>): ModelReply {

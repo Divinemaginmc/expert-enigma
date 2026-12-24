@@ -23,13 +23,13 @@ internal class AppOpening(private val screen: AndroidScreen) {
 
     /**
      * Open装在另一份User [userId] 里的那份(Calls方先按 [appCopies] 核对过):Built-in helper启动前再按同一规则核一次那份User能不能用,
-     * 不能用为 copy_not_found;占用", "冷启动都只看这一份。[userId] 就是 Vexia Zovex 自己的User时等于 [openApp]。
+     * 不能用为 copy_not_found;占用、冷启动都只看这一份。[userId] 就是 Vexia Zovex 自己的User时等于 [openApp]。
      */
     suspend fun openAppCopy(packageName: String, userId: Int, cold: Boolean): ActionResult =
         open(packageName, userId.takeIf { it != AndroidScreen.myUser }, cold)
 
     /**
-     * 等别的任务放开 [packageName](ModelOpen它时要了等):放开指别的屏Up已经None它", "占用登记里也None别的任务占着。
+     * 等别的任务放开 [packageName](ModelOpen它时要了等):放开指别的屏Up已经None它、占用登记里也None别的任务占着。
      * 只在并行任务时有意义,否则None别的任务和它争。
      */
     suspend fun awaitAppFree(packageName: String, userId: Int?, timeoutMs: Long): AppWait {
@@ -53,10 +53,10 @@ internal class AppOpening(private val screen: AndroidScreen) {
             if (onOtherDisplay(packageName, user)) return@withContext AndroidScreen.IN_USE_BY_OTHER
             if (!(if (user == null) screen.reserve(packageName) else screen.reserveCopy(packageName, user))) return@withContext AndroidScreen.IN_USE_BY_OTHER
         }
-        // Open前最Up面的窗口:之后冒出来的才可能是这次Open引起的Choose框(Up次没选", "又Open一次时还是同一个Choose框)
+        // Open前最Up面的窗口:之后冒出来的才可能是这次Open引起的Choose框(Up次没选、又Open一次时还是同一个Choose框)
         val before = if (screen.hasDisplay) screen.topWindowPackage().takeIf { it != screen.chooserPackage } else null
         val id = screen.display.get().displayId
-        // 画面New鲜度从这次启动From算:之后的Screenshot", "认字只认这之后到的帧(见 FrameFreshness)
+        // 画面New鲜度从这次启动From算:之后的Screenshot、认字只认这之后到的帧(见 FrameFreshness)
         val startedAt = System.nanoTime()
         screen.beforeOpen(packageName, user)
         fun launch(): Int {
@@ -82,14 +82,14 @@ internal class AppOpening(private val screen: AndroidScreen) {
             ShellService.START_USER_NOT_ALLOWED -> return@withContext ActionResult.Failed(AndroidScreen.COPY_NOT_FOUND)
             else -> return@withContext ActionResult.Failed("launch_failed")
         }
-        // 同一个 App 只是回到已有静态页时可能不会来New帧,旧帧仍就是Current画面;冷启动", "另一份UserorUse App 必须等New帧。
+        // 同一个 App 只是回到已有静态页时可能不会来New帧,旧帧仍就是Current画面;冷启动、另一份UserorUse App 必须等New帧。
         val needsNewFrame = cold || user != null || before != packageName
         awaitOpened(packageName, before, hint = if (code == ShellService.START_OK_COLD_IGNORED) AndroidScreen.HINT_COLD_IGNORED else null, user = user,
             launchedAt = if (needsNewFrame) startedAt else 0L)
     }
 
     /**
-     * 把TextShare给 [packageName]:和 [openApp] 一样第一次Time taken才建屏", "User正在主屏用它时不Open,Open后同样等它到前台", "
+     * 把TextShare给 [packageName]:和 [openApp] 一样第一次Time taken才建屏、User正在主屏用它时不Open,Open后同样等它到前台、
      * 认系统问Open哪一个。这个 App 不收TextShare为 cannot_share。只OpenShare页,发不发由Model在那一页Up点。
      */
     suspend fun shareText(packageName: String, text: String): ActionResult = withContext(Dispatchers.IO) {
@@ -237,13 +237,13 @@ internal class AppOpening(private val screen: AndroidScreen) {
             clearGuardIfUnchanged()
             val now = screen.foregroundTaskPackage() ?: ScreenReader.topPackage(screen.windows())
             // 要的是另一份,最Up面却是这个 App 的别的那份
-            val copy = if (user != null && now == packageName) " (a different copy of the app)" else " "
+            val copy = if (user != null && now == packageName) " (a different copy of the app)" else ""
             return ActionResult.Failed("app_not_in_front", hint = now?.let { "In the foreground now: $it$copy." } ?: "Nothing came to the foreground.")
         }
         // 树稳定只是窗口到了顶,画面可能还没合成:等这次启动之后的第一帧;等不到就持续拦住旧帧,
         // 不把Up一屏留在缓冲里的残影当这次Open的画面交给Model(issue #253)
         if (launchedAt > 0) screen.awaitFrameAfter(launchedAt)
-        // Open了,但另一个Package的窗口盖在Up面(Permissions弹窗", "AccountChoose器):照实Speak是谁,仍算Open了
+        // Open了,但另一个Package的窗口盖在Up面(Permissions弹窗、AccountChoose器):照实Speak是谁,仍算Open了
         val cover = ScreenReader.topPackage(screen.windows())?.takeIf { it != packageName }
         return screen.ok(hint = hint).let { if (cover != null) it.copy(coveredBy = cover, appSwitched = null, switchedByTarget = false) else it }
     }
@@ -251,7 +251,7 @@ internal class AppOpening(private val screen: AndroidScreen) {
     /**
      * 要的是另一份User [user] 里的那份,系统却在 Vexia Zovex 屏Up问Open哪一个(选项可能Name一模一样,看不出哪个是哪份):
      * 逐个点选项,等开出来,读最Up面任务所属的User;是要的那份就算Open。不是就按一次Back让它退到Background(那可能是User手Up那份的任务,
-     * 不Until它),再Open一次", "点Next match。都试过还不是,照实Error copy_not_opened,Speak开出来的是哪一份;不把错的那份当OK。
+     * 不Until它),再Open一次、点Next match。都试过还不是,照实Error copy_not_opened,Speak开出来的是哪一份;不把错的那份当OK。
      */
     internal suspend fun resolveCopyChooser(packageName: String, user: Int, before: String?, hint: String?): ActionResult {
         fun topTask() = runCatching { screen.shell.topTaskId(screen.displayId) }.getOrDefault(-1)

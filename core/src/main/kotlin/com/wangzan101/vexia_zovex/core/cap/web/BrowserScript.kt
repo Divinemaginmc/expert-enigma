@@ -19,11 +19,11 @@ import com.wangzan101.vexia_zovex.core.tool.SubActions
 const val SCRIPT_CODE_MAX_CHARS = 8_000
 const val SCRIPT_DEFAULT_TIMEOUT_MS = 30_000
 const val SCRIPT_MAX_TIMEOUT_MS = 60_000
-/** 一次Script里最多几个动作(点", "Input", "Open URL)。 */
+/** 一次Script里最多几个动作(点、Input、Open URL)。 */
 const val SCRIPT_MAX_ACTIONS = 20
 /** 一次Script里最多几次 vexia_zovex.navigate;整页跳走本来就会UntilScript,这条只管同页内跳转后Resume的情况。 */
 const val SCRIPT_MAX_NAVIGATIONS = 3
-/** 一次Script里最多几次读(snapshot", "read):每次都进Run records。 */
+/** 一次Script里最多几次读(snapshot、read):每次都进Run records。 */
 const val SCRIPT_MAX_READS = 40
 private const val MAX_LOGS = 50
 private const val MAX_LOG_CHARS = 500
@@ -43,7 +43,7 @@ private const val WAIT_DEFAULT_MS = 5_000
 private val FATAL = setOf(com.wangzan101.vexia_zovex.core.run.ManualControl.CHANGED, "confirmation_required", "guard_stopped", "handed_over", "tab_crashed", "no_tab_open")
 
 /**
- * 一次 web_script 的 `vexia_zovex.*` Calls:校验参数", "计Up限", "翻译成Tool calling交给 [sub](子步编号 `<callId>.<n>`),
+ * 一次 web_script 的 `vexia_zovex.*` Calls:校验参数、计Up限、翻译成Tool calling交给 [sub](子步编号 `<callId>.<n>`),
  * 把结果Edit成Script拿到的Value;Remember每一步的结局,LastEdit成Tools结果。
  */
 internal class ScriptCalls(private val callId: String, private val sub: SubActions?, private val tools: ToolIndex) : ScriptBridge {
@@ -89,7 +89,7 @@ internal class ScriptCalls(private val callId: String, private val sub: SubActio
                 tool(Verb.ReadPage) to buildJsonObject { put("maxChars", max.takeIf { it > 0 } ?: READ_DEFAULT_CHARS); put("offset", offset) }
             }
             "tap", "type" -> {
-                val ref = str(args, "ref") ?: return bad("vexia_zovex.$op needs an element ref from vexia_zovex.snapshot(), e.g. \"@e3\" ")
+                val ref = str(args, "ref") ?: return bad("vexia_zovex.$op needs an element ref from vexia_zovex.snapshot(), e.g. \"@e3\"")
                 val sid = snapshotId ?: return fail("no_snapshot", "call vexia_zovex.snapshot() first; tap and type use refs from the latest snapshot in this script")
                 if (op == "tap") tool(Verb.Tap) to buildJsonObject { put("ref", ref); put("snapshotId", sid) }
                 else {
@@ -163,8 +163,8 @@ internal class ScriptCalls(private val callId: String, private val sub: SubActio
     }
 
     /**
-     * vexia_zovex.query / queryAll / text:校验", "计数,交回 `{ok, read:{mode, selector, fields, limit, maxChars}}`,由Port在Read世界里读。
-     * 按 value 属性选元素不行(能一位一位猜出Hide字段的Value),转义", "注释", "命名空间的写法也认([SelectorPolicy])。
+     * vexia_zovex.query / queryAll / text:校验、计数,交回 `{ok, read:{mode, selector, fields, limit, maxChars}}`,由Port在Read世界里读。
+     * 按 value 属性选元素不行(能一位一位猜出Hide字段的Value),转义、注释、命名空间的写法也认([SelectorPolicy])。
      */
     private fun pageRead(op: String, args: JsonObject): JsonObject {
         val selector = str(args, "selector")?.takeIf { it.length <= SELECTOR_MAX_CHARS } ?: return bad("vexia_zovex.$op needs a CSS selector (at most $SELECTOR_MAX_CHARS characters)")
@@ -239,7 +239,7 @@ internal class ScriptCalls(private val callId: String, private val sub: SubActio
         "devtools_unavailable" -> ". Do the steps with web_observe, web_tap and web_type_text instead."
         "script_error" -> ". Fix the script and run it again. The script has no DOM (document, window and the like are undefined): read with vexia_zovex.query / vexia_zovex.queryAll / vexia_zovex.text, act with vexia_zovex.tap / vexia_zovex.type / vexia_zovex.scroll / vexia_zovex.navigate."
         "blocked_network", "blocked_navigation" -> ". The script stopped: only vexia_zovex actions may change the page. Observe before going on."
-        else -> " "
+        else -> ""
     }
 
     private fun stop(error: String, message: String): Nothing {

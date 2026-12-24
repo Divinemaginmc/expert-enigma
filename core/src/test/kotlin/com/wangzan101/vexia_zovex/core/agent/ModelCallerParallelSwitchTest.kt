@@ -21,7 +21,7 @@ import org.junit.Test
 
 /**
  * 并行Tool calling的开关按每次请求带的Tools定:带着作用在屏幕Up的Tools就保持每轮一个Calls(主循环对屏幕动作只执行第一个),
- * 只有Read only", "不碰屏幕的Tools时才放开。
+ * 只有Read only、不碰屏幕的Tools时才放开。
  */
 class ModelCallerParallelSwitchTest {
     private class Recording : ChatModel {
@@ -49,7 +49,7 @@ class ModelCallerParallelSwitchTest {
         assertTrue("screen tools are never parallel reads", screen.none { it in reads })
 
         val model = Recording()
-        val caller = ModelCaller(model, tools, null, SpeedFlags.OFF, RetryPolicy.NONE, {}, { 0 }).also { it.reset(" ") }
+        val caller = ModelCaller(model, tools, null, SpeedFlags.OFF, RetryPolicy.NONE, {}, { 0 }).also { it.reset("") }
         caller.ask(history, reads, step = 1)          // 只有Read onlyTools:放开
         caller.ask(history, reads + screen, step = 2) // 屏幕ToolsExpand了:每轮一个
         caller.ask(history, all, step = 3)            // 整套Tools:每轮一个

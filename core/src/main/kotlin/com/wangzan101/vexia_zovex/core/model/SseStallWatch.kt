@@ -5,8 +5,8 @@ import java.net.SocketTimeoutException
 /**
  * 流式Reply的读超时按Data计,补Up套接字读超时管不到的一种停滞(见 [HttpSupport.stream])。
  * 套接字的读超时只看有None字节到:Server端(or途Medium的网关)在等Up游时Scheduled发 SSE 注释保活,字节一直在来,它就永远不触发。
- * 这里记Recent一行带Content的 `data:` 的时刻;之后再来别的行(注释", "空行", "event / id / retry", "Data为空白的事件)时对照,
- * 超过 [limitMs] 就报和套接字读超时同一个异常,由Calls方按网络超时处理(Retry", "Use备援)。
+ * 这里记Recent一行带Content的 `data:` 的时刻;之后再来别的行(注释、空行、event / id / retry、Data为空白的事件)时对照,
+ * 超过 [limitMs] 就报和套接字读超时同一个异常,由Calls方按网络超时处理(Retry、Use备援)。
  * [limitMs] 取两倍读超时而不是一倍:网关在Model thinking期间也会保活(OpenRouter 的注释就是为了让客户端别超时),
  * 经这类网关用思考久的ReasoningModel不能掐。读超时为 0(不设)时 [limitMs] 也是 0,不查。
  * 纯逻辑:时刻由 [now] 给(单调,毫秒),Test里Use成定Value。

@@ -54,14 +54,14 @@ internal fun strArray(d: String, max: Int) = buildJsonObject {
 /** 一个 JSON 对象参数(键由Calls方定,比如动作的参数)。 */
 internal fun obj(d: String) = buildJsonObject { put("type", "object"); put("description", d) }
 
-/** 一组 JSON 对象(清单补丁", "FilesChange动这类)。 */
+/** 一组 JSON 对象(清单补丁、FilesChange动这类)。 */
 internal fun objArray(d: String, max: Int) = buildJsonObject {
     put("type", "array"); put("description", d); put("maxItems", max)
     put("items", buildJsonObject { put("type", "object") })
 }
 
 /**
- * 每个Tools附带的 reason(用意Speak明)的Speak法。完整语义(为什么", "给User看", "用UserLanguage)已在 principles 里写一次,
+ * 每个Tools附带的 reason(用意Speak明)的Speak法。完整语义(为什么、给User看、用UserLanguage)已在 principles 里写一次,
  * 这里只留一个把字段和「这一步的标签」挂Up钩的短指针,免得同一段话在几十个Tools的 schema 里重复。
  */
 internal const val REASON_NOTE = "Short note shown to the user as the step label."

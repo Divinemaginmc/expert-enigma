@@ -35,19 +35,19 @@ class XaiAuthTest {
         val token = "access-secret-SHOULD-NOT-LEAK"
         var now = 0L
         val client = DeviceCodeClient(http, "$origin/device", "$origin/token", "client", "openid", setOf(host))
-        server.enqueue(json(body = " ""{"device_code":"$secret","user_code":"ABCD-1234","verification_uri":"$origin/verify","verification_uri_complete":"$origin/verify?user_code=ABCD-1234","expires_in":30,"interval":1}" ""))
+        server.enqueue(json(body = """{"device_code":"$secret","user_code":"ABCD-1234","verification_uri":"$origin/verify","verification_uri_complete":"$origin/verify?user_code=ABCD-1234","expires_in":30,"interval":1}"""))
         val grant = client.start()
         assertEquals("ABCD-1234", grant.challenge.userCode)
         assertFalse(grant.challenge.toString(), grant.challenge.toString().contains(secret))
-        server.enqueue(json(400, " ""{"error":"authorization_pending","error_description":"token=$token"}" ""))
-        server.enqueue(json(400, " ""{"error":"slow_down","error_description":"token=$token"}" ""))
-        server.enqueue(json(body = " ""{"access_token":"$token","refresh_token":"r","expires_in":10,"scope":"openid"}" ""))
+        server.enqueue(json(400, """{"error":"authorization_pending","error_description":"token=$token"}"""))
+        server.enqueue(json(400, """{"error":"slow_down","error_description":"token=$token"}"""))
+        server.enqueue(json(body = """{"access_token":"$token","refresh_token":"r","expires_in":10,"scope":"openid"}"""))
         val slept = mutableListOf<Long>()
         val got = awaitDeviceGrant(grant, now = { now }, sleep = { slept += it; now += it }) { client.poll(it) }
         assertEquals(token, got.accessToken)
         assertEquals(listOf(1_000L, 6_000L), slept)
         val denied = runCatching {
-            server.enqueue(json(400, " ""{"error":"access_denied","error_description":"token=$token device=$secret"}" ""))
+            server.enqueue(json(400, """{"error":"access_denied","error_description":"token=$token device=$secret"}"""))
             awaitDeviceGrant(grant, now = { 0 }, sleep = {}) { client.poll(it) }
         }.exceptionOrNull() as AccountSignInException
         assertEquals(AccountSignInFailure.Denied, denied.reason)
@@ -80,7 +80,7 @@ class XaiAuthTest {
 
     @Test fun xaiDiscoveryRejectsForeignEndpoints() = runTest {
         val auth = xai()
-        server.enqueue(json(body = " ""{"issuer":"$origin","device_authorization_endpoint":"https://evil.example/device","token_endpoint":"$origin/oauth2/token"}" ""))
+        server.enqueue(json(body = """{"issuer":"$origin","device_authorization_endpoint":"https://evil.example/device","token_endpoint":"$origin/oauth2/token"}"""))
         val e = runCatching { auth.discover() }.exceptionOrNull() as AccountSignInException
         assertEquals(AccountSignInFailure.BadIssuer, e.reason)
         assertEquals(1, server.requestCount)
@@ -94,10 +94,10 @@ class XaiAuthTest {
         val auth = xai()
         val opened = mutableListOf<String>()
         server.enqueue(discovery())
-        server.enqueue(json(body = " ""{"device_code":"dev-SECRET","user_code":"WXYZ-9999","verification_uri":"$origin/device","verification_uri_complete":"$origin/device?user_code=WXYZ-9999","expires_in":60,"interval":1}" ""))
-        server.enqueue(json(400, " ""{"error":"authorization_pending"}" ""))
-        server.enqueue(json(body = " ""{"access_token":"$access","refresh_token":"$refresh","expires_in":3600,"id_token":"${jwt()}","scope":"openid email offline_access grok-cli:access api:access"}" ""))
-        server.enqueue(json(body = " ""{"sub":"user-9","email":"a@b.test"}" ""))
+        server.enqueue(json(body = """{"device_code":"dev-SECRET","user_code":"WXYZ-9999","verification_uri":"$origin/device","verification_uri_complete":"$origin/device?user_code=WXYZ-9999","expires_in":60,"interval":1}"""))
+        server.enqueue(json(400, """{"error":"authorization_pending"}"""))
+        server.enqueue(json(body = """{"access_token":"$access","refresh_token":"$refresh","expires_in":3600,"id_token":"${jwt()}","scope":"openid email offline_access grok-cli:access api:access"}"""))
+        server.enqueue(json(body = """{"sub":"user-9","email":"a@b.test"}"""))
         val session = auth.signIn(
             openBrowser = { opened += it },
             onChallenge = { assertEquals("WXYZ-9999", it.userCode) },
@@ -121,7 +121,7 @@ class XaiAuthTest {
             provider = XaiAuth.PROVIDER, accountId = "u", accessToken = "old", refreshToken = "refresh-SECRET",
             expiresAtMs = 0, clientId = XaiAuth.CLIENT_ID, issuer = origin,
         )
-        server.enqueue(json(body = " ""{"access_token":"new-access","refresh_token":"new-refresh","expires_in":10}" ""))
+        server.enqueue(json(body = """{"access_token":"new-access","refresh_token":"new-refresh","expires_in":10}"""))
         val ok = auth.refresh(session) as OauthTokenResult.Ok
         assertEquals("new-access", ok.tokens.accessToken)
         assertEquals("new-refresh", ok.tokens.refreshToken)
@@ -163,18 +163,18 @@ class XaiAuthTest {
 
     @Test fun idClaimsAreDisplayOnlyAndIgnoreGarbage() {
         assertEquals("user-1" to "a@b.test", XaiAuth.idClaims(jwt()))
-        assertEquals(" " to " ", XaiAuth.idClaims("not-a-jwt"))
+        assertEquals("" to "", XaiAuth.idClaims("not-a-jwt"))
         assertNull(AccountSession.fromJson("not json"))
     }
 
     private fun xai() = XaiAuth(http, issuer = origin, issuerHosts = setOf(host), verifyHosts = setOf(host))
 
     private fun discovery() = json(
-        body = " ""{"issuer":"$origin","device_authorization_endpoint":"$origin/oauth2/device/code","token_endpoint":"$origin/oauth2/token","userinfo_endpoint":"$origin/userinfo"}" "",
+        body = """{"issuer":"$origin","device_authorization_endpoint":"$origin/oauth2/device/code","token_endpoint":"$origin/oauth2/token","userinfo_endpoint":"$origin/userinfo"}""",
     )
 
     private fun jwt(): String {
         fun part(json: String) = Base64.getUrlEncoder().withoutPadding().encodeToString(json.toByteArray())
-        return part(" ""{"alg":"none"}" "") + "." + part(" ""{"sub":"user-1","email":"a@b.test"}" "") + ".sig"
+        return part("""{"alg":"none"}""") + "." + part("""{"sub":"user-1","email":"a@b.test"}""") + ".sig"
     }
 }

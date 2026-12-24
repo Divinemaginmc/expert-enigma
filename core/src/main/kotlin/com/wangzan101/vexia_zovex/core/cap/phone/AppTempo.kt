@@ -6,11 +6,11 @@ package com.wangzan101.vexia_zovex.core.cap.phone
  * 分开:知识只Speak「这个 App 限制浏览Fast慢」([AppTempo.CAREFUL]),None「Fast」——FastFromUser的Settings。
  */
 enum class AppTempo {
-    /** Fast:这个 App 里动作之间不停留", "Type一次写入", "不设屏数Up限。 */
+    /** Fast:这个 App 里动作之间不停留、Type一次写入、不设屏数Up限。 */
     FAST,
-    /** Standard:同一屏停一Small会儿", "Use屏稍长,Type一段一段。 */
+    /** Standard:同一屏停一Small会儿、Use屏稍长,Type一段一段。 */
     NORMAL,
-    /** Human-like/限制浏览Fast慢:停得更久", "按字数读", "Type更慢。 */
+    /** Human-like/限制浏览Fast慢:停得更久、按字数读、Type更慢。 */
     CAREFUL;
 
     companion object {

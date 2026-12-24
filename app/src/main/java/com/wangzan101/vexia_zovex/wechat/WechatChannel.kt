@@ -20,7 +20,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-/** WeChat只适配收发；主人校验", "提问路由和任务执行都在通用渠道层。 */
+/** WeChat只适配收发；主人校验、提问路由和任务执行都在通用渠道层。 */
 class WechatChannel(
     private val store: WechatStore,
     private val api: WechatApi,
@@ -185,6 +185,6 @@ class WechatChannel(
     companion object {
         const val ID = "wechat"
         private const val TAG = "VexiaZovexWechat"
-        private val LEGACY_IMAGE_PATH = Regex(" ""/workspace/inbox/wechat-\d+(?: \(\d+\))?\.(?:png|jpe?g|gif|webp)" "")
+        private val LEGACY_IMAGE_PATH = Regex("""/workspace/inbox/wechat-\d+(?: \(\d+\))?\.(?:png|jpe?g|gif|webp)""")
     }
 }

@@ -51,7 +51,7 @@ internal fun ShellService.keyInjected(event: InputEvent) {
     if (event is KeyEvent) keyInjectResult = KeyInjection.OK
 }
 
-/** Press key被系统以缺PermissionsRefuse(None INJECT_EVENTS,#1107):Remember。别的Error(焦点不对", "事件None效)不ChangeRecords。 */
+/** Press key被系统以缺PermissionsRefuse(None INJECT_EVENTS,#1107):Remember。别的Error(焦点不对、事件None效)不ChangeRecords。 */
 internal fun ShellService.keyRefused(event: InputEvent, t: Throwable) {
     if (event is KeyEvent && ShellService.deniedByPermission(t)) keyInjectResult = KeyInjection.DENIED
 }
@@ -82,7 +82,7 @@ internal fun ShellService.inputManager(): Any = runCatching {
 }.getOrNull() ?: Class.forName("android.hardware.input.InputManager").getMethod("getInstance").invoke(null)!!
 
 internal fun ShellService.sendKey(displayId: Int, keyCode: Int): Boolean {
-    // 与 press_key 同一张白名单:即便Calls方Error,也不从这里Send音量", "电源", "Home 之类的整机Press key
+    // 与 press_key 同一张白名单:即便Calls方Error,也不从这里Send音量、电源、Home 之类的整机Press key
     if (!PressKeys.isAllowed(keyCode)) {
         VexiaZovexLog.w(TAG, "refused key $keyCode")
         return false

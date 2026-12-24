@@ -15,7 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 清单的 JSON Patch 子集与Files的查找替Use：按顺序作用", "一处Error整次Error，ErrorMessages指明第几个 op / 哪个Files的第几处 edit。 */
+/** 清单的 JSON Patch 子集与Files的查找替Use：按顺序作用、一处Error整次Error，ErrorMessages指明第几个 op / 哪个Files的第几处 edit。 */
 class PackagePatchTest {
     private val ledger = Json.parseToJsonElement(LEDGER_JSON).jsonObject
     private val priceWatch = Json.parseToJsonElement(PRICE_WATCH_JSON).jsonObject
@@ -35,9 +35,9 @@ class PackagePatchTest {
     // ---- manifest ----
 
     @Test fun addColumnByPatch() {
-        val (doc, renames) = PackagePatch.manifest(ledger, ops(" ""
+        val (doc, renames) = PackagePatch.manifest(ledger, ops("""
             [{ "op": "add", "path": "/tables/entries/columns/shop", "value": { "type": "text" } }]
-        " "")).getOrThrow()
+        """)).getOrThrow()
         assertEquals("text", columns(doc, "entries").getValue("shop").jsonObject.getValue("type").jsonPrimitive.content)
         assertTrue(renames.isEmpty())
         // 结果仍是合法清单
@@ -48,9 +48,9 @@ class PackagePatchTest {
     }
 
     @Test fun moveColumnYieldsRename() {
-        val (doc, renames) = PackagePatch.manifest(ledger, ops(" ""
+        val (doc, renames) = PackagePatch.manifest(ledger, ops("""
             [{ "op": "move", "from": "/tables/entries/columns/note", "path": "/tables/entries/columns/memo" }]
-        " "")).getOrThrow()
+        """)).getOrThrow()
         assertEquals(listOf(Rename("entries", "note", "memo")), renames)
         val cols = columns(doc, "entries")
         assertFalse("note" in cols)
@@ -58,107 +58,107 @@ class PackagePatchTest {
     }
 
     @Test fun chainedMovesCollapseIntoOneRename() {
-        val (_, renames) = PackagePatch.manifest(ledger, ops(" ""
+        val (_, renames) = PackagePatch.manifest(ledger, ops("""
             [{ "op": "move", "from": "/tables/entries/columns/note", "path": "/tables/entries/columns/memo" },
              { "op": "move", "from": "/tables/entries/columns/memo", "path": "/tables/entries/columns/remark" }]
-        " "")).getOrThrow()
+        """)).getOrThrow()
         assertEquals(listOf(Rename("entries", "note", "remark")), renames)
         // Change回原名等于没Change
-        val (_, back) = PackagePatch.manifest(ledger, ops(" ""
+        val (_, back) = PackagePatch.manifest(ledger, ops("""
             [{ "op": "move", "from": "/tables/entries/columns/note", "path": "/tables/entries/columns/memo" },
              { "op": "move", "from": "/tables/entries/columns/memo", "path": "/tables/entries/columns/note" }]
-        " "")).getOrThrow()
+        """)).getOrThrow()
         assertTrue(back.isEmpty())
     }
 
     @Test fun renamesOnlyCoverColumnsThatSurvive() {
         // 本次New加的列再Rename chat：库里None旧列，不算Rename chat
-        val (_, added) = PackagePatch.manifest(ledger, ops(" ""
+        val (_, added) = PackagePatch.manifest(ledger, ops("""
             [{ "op": "add", "path": "/tables/entries/columns/shop", "value": { "type": "text" } },
              { "op": "move", "from": "/tables/entries/columns/shop", "path": "/tables/entries/columns/store" }]
-        " "")).getOrThrow()
+        """)).getOrThrow()
         assertTrue(added.isEmpty())
         // Rename chat后又删掉：等于删旧列
-        val (_, removed) = PackagePatch.manifest(ledger, ops(" ""
+        val (_, removed) = PackagePatch.manifest(ledger, ops("""
             [{ "op": "move", "from": "/tables/entries/columns/note", "path": "/tables/entries/columns/memo" },
              { "op": "remove", "path": "/tables/entries/columns/memo" }]
-        " "")).getOrThrow()
+        """)).getOrThrow()
         assertTrue(removed.isEmpty())
     }
 
     @Test fun moveColumnBetweenTablesFails() {
-        val r = PackagePatch.manifest(priceWatch, ops(" ""
+        val r = PackagePatch.manifest(priceWatch, ops("""
             [{ "op": "add", "path": "/tables/products/columns/shop", "value": { "type": "text" } },
              { "op": "move", "from": "/tables/products/columns/url", "path": "/tables/prices/columns/url" }]
-        " ""))
+        """))
         assertEquals("ops[1]: cannot move a column between tables", failure(r))
     }
 
     @Test fun missingPathFails() {
-        assertEquals("ops[2]: path /tables/x not found", failure(PackagePatch.manifest(ledger, ops(" ""
+        assertEquals("ops[2]: path /tables/x not found", failure(PackagePatch.manifest(ledger, ops("""
             [{ "op": "replace", "path": "/description", "value": "NewSpeak明" },
              { "op": "add", "path": "/uses/-", "value": "net" },
              { "op": "remove", "path": "/tables/x" }]
-        " ""))))
+        """))))
         // add 的父级不存在：指出最先缺的那一级
-        assertEquals("ops[0]: path /tables/x not found", failure(PackagePatch.manifest(ledger, ops(" ""
+        assertEquals("ops[0]: path /tables/x not found", failure(PackagePatch.manifest(ledger, ops("""
             [{ "op": "add", "path": "/tables/x/columns/y", "value": { "type": "text" } }]
-        " ""))))
-        assertEquals("ops[0]: path /tables/entries/columns/nope not found", failure(PackagePatch.manifest(ledger, ops(" ""
+        """))))
+        assertEquals("ops[0]: path /tables/entries/columns/nope not found", failure(PackagePatch.manifest(ledger, ops("""
             [{ "op": "replace", "path": "/tables/entries/columns/nope", "value": { "type": "text" } }]
-        " ""))))
-        assertEquals("ops[0]: from /tables/entries/columns/nope not found", failure(PackagePatch.manifest(ledger, ops(" ""
+        """))))
+        assertEquals("ops[0]: from /tables/entries/columns/nope not found", failure(PackagePatch.manifest(ledger, ops("""
             [{ "op": "move", "from": "/tables/entries/columns/nope", "path": "/tables/entries/columns/x" }]
-        " ""))))
+        """))))
     }
 
     @Test fun arrayIndexesAndAppend() {
-        val (doc, _) = PackagePatch.manifest(ledger, ops(" ""
+        val (doc, _) = PackagePatch.manifest(ledger, ops("""
             [{ "op": "add", "path": "/uses/-", "value": "net" },
              { "op": "add", "path": "/uses/0", "value": "task" },
              { "op": "replace", "path": "/feeds/0/title", "value": "扣款Notifications" },
              { "op": "remove", "path": "/tables/entries/columns/category/values/3" }]
-        " "")).getOrThrow()
+        """)).getOrThrow()
         assertEquals(listOf("task", "ai", "net"), doc.getValue("uses").jsonArray.map { it.jsonPrimitive.content })
         assertEquals("扣款Notifications", doc.getValue("feeds").jsonArray[0].jsonObject.getValue("title").jsonPrimitive.content)
         assertEquals(listOf("吃饭", "交通", "购物"),
             columns(doc, "entries").getValue("category").jsonObject.getValue("values").jsonArray.map { it.jsonPrimitive.content })
-        assertEquals("ops[0]: path /feeds/1 not found", failure(PackagePatch.manifest(ledger, ops(" ""
+        assertEquals("ops[0]: path /feeds/1 not found", failure(PackagePatch.manifest(ledger, ops("""
             [{ "op": "remove", "path": "/feeds/1" }]
-        " ""))))
-        assertEquals("ops[0]: path /uses/5 not found", failure(PackagePatch.manifest(ledger, ops(" ""
+        """))))
+        assertEquals("ops[0]: path /uses/5 not found", failure(PackagePatch.manifest(ledger, ops("""
             [{ "op": "add", "path": "/uses/5", "value": "net" }]
-        " ""))))
+        """))))
     }
 
     @Test fun escapedPointerTokens() {
-        val (doc, _) = PackagePatch.manifest(ledger, ops(" ""
+        val (doc, _) = PackagePatch.manifest(ledger, ops("""
             [{ "op": "add", "path": "/actions/summary/filters/a~1b~0c", "value": "at >=" }]
-        " "")).getOrThrow()
+        """)).getOrThrow()
         val filters = doc.getValue("actions").jsonObject.getValue("summary").jsonObject.getValue("filters").jsonObject
         assertEquals("at >=", filters.getValue("a/b~c").jsonPrimitive.content)
     }
 
     @Test fun addOnExistingKeyReplacesIt() {
-        val (doc, _) = PackagePatch.manifest(ledger, ops(" ""
+        val (doc, _) = PackagePatch.manifest(ledger, ops("""
             [{ "op": "add", "path": "/description", "value": "NewSpeak明" }]
-        " "")).getOrThrow()
+        """)).getOrThrow()
         assertEquals("NewSpeak明", doc.getValue("description").jsonPrimitive.content)
     }
 
     @Test fun badOpsFail() {
-        assertEquals("ops[0]: unknown op \"copy\" ", failure(PackagePatch.manifest(ledger, ops(" ""
+        assertEquals("ops[0]: unknown op \"copy\"", failure(PackagePatch.manifest(ledger, ops("""
             [{ "op": "copy", "from": "/name", "path": "/description" }]
-        " ""))))
-        assertEquals("ops[0]: missing value", failure(PackagePatch.manifest(ledger, ops(" ""
+        """))))
+        assertEquals("ops[0]: missing value", failure(PackagePatch.manifest(ledger, ops("""
             [{ "op": "replace", "path": "/name" }]
-        " ""))))
-        assertEquals("ops[0]: bad path \"name\" ", failure(PackagePatch.manifest(ledger, ops(" ""
+        """))))
+        assertEquals("ops[0]: bad path \"name\"", failure(PackagePatch.manifest(ledger, ops("""
             [{ "op": "replace", "path": "name", "value": "x" }]
-        " ""))))
-        assertEquals("ops[0]: cannot move /tables into itself", failure(PackagePatch.manifest(ledger, ops(" ""
+        """))))
+        assertEquals("ops[0]: cannot move /tables into itself", failure(PackagePatch.manifest(ledger, ops("""
             [{ "op": "move", "from": "/tables", "path": "/tables/entries/sub" }]
-        " ""))))
+        """))))
     }
 
     // ---- files ----
@@ -172,7 +172,7 @@ class PackagePatchTest {
         ))))
         assertEquals("ui/index.html edits[1]: found 0, expected 1", failure(none))
         assertEquals("ui/index.html edits[0]: find is empty",
-            failure(PackagePatch.files(base, listOf(FileChange("ui/index.html", edits = listOf(FileEdit(" ", "x")))))))
+            failure(PackagePatch.files(base, listOf(FileChange("ui/index.html", edits = listOf(FileEdit("", "x")))))))
     }
 
     @Test fun editsApplyInOrder() {
@@ -182,8 +182,8 @@ class PackagePatchTest {
             FileEdit("<my-list", "<my-table"),
         )))).getOrThrow()
         val html = out.getValue("ui/index.html").decodeToString()
-        assertTrue("<my-form table=\"entries\" action=\"add\" " in html)
-        assertTrue("<my-table delete=\"remove\" " in html)
+        assertTrue("<my-form table=\"entries\" action=\"add\"" in html)
+        assertTrue("<my-table delete=\"remove\"" in html)
         assertFalse("<vexia_zovex-form" in html)
         assertArrayEquals(base.getValue("app.json"), out.getValue("app.json"))
     }

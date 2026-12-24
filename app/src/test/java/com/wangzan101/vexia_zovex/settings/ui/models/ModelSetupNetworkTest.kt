@@ -43,9 +43,9 @@ class ModelSetupNetworkTest {
     }
 
     private fun modelList(vararg ids: String): MockResponse {
-        val models = ids.joinToString(",") { " ""{"id":"$it"}" "" }
+        val models = ids.joinToString(",") { """{"id":"$it"}""" }
         return MockResponse().setHeader("Content-Type", "application/json")
-            .setBody(" ""{"object":"list","data":[$models]}" "")
+            .setBody("""{"object":"list","data":[$models]}""")
     }
 
     private fun setUp(kind: ProviderConfig.Kind = ProviderConfig.Kind.OpenAiCompat): Pair<ProviderStore, ModelSetupViewModel> {
@@ -64,7 +64,7 @@ class ModelSetupNetworkTest {
     }
 
     /**
-     * 列不出Model(#1180):没填Model name时不发Conversations请求", "请UserTyped in;Typed in了,「Test and save」就只试Calls填的那一个,通了存Down并当Main model。
+     * 列不出Model(#1180):没填Model name时不发Conversations请求、请UserTyped in;Typed in了,「Test and save」就只试Calls填的那一个,通了存Down并当Main model。
      * 不再停在「没列出Model」Up转圈。
      */
     @Test fun missingCatalogAsksForAModelThenProbesOnlyTheTypedOne() {
@@ -84,7 +84,7 @@ class ModelSetupNetworkTest {
         assertEquals("manual-model", store.configFor(ModelRole.Main)?.model)
         val requests = List(server.requestCount) { server.takeRequest() }
         assertEquals(listOf("GET /models", "GET /models", "POST /responses"), requests.map { "${it.method} ${it.path}" })
-        assertTrue(requests.last().body.readUtf8().contains("\"model\":\"manual-model\" "))
+        assertTrue(requests.last().body.readUtf8().contains("\"model\":\"manual-model\""))
     }
 
     /** 列表API type报错(不只是「不提供」)时一样:Typed in的Model试Calls通了就存Down;没PassSpeak原因,什么都不存。 */
@@ -129,7 +129,7 @@ class ModelSetupNetworkTest {
     )
 
     private fun rejected(): MockResponse = MockResponse().setResponseCode(400)
-        .setHeader("Content-Type", "application/json").setBody(" ""{"error":{"message":"bad request"}}" "")
+        .setHeader("Content-Type", "application/json").setBody("""{"error":{"message":"bad request"}}""")
 
     private fun ModelSetupViewModel.pickAndWait(role: ModelRole, providerId: String, model: String) = runBlocking {
         pick(role, providerId, model)
@@ -163,8 +163,8 @@ class ModelSetupNetworkTest {
         val requests = List(server.requestCount) { server.takeRequest() }
         assertEquals(listOf("GET /models", "POST /responses", "POST /responses"), requests.map { "${it.method} ${it.path}" })
         assertTrue(requests.all { it.getHeader("Authorization") == "Bearer sk" })
-        assertTrue(requests[1].body.readUtf8().contains("\"model\":\"gpt-y\" "))
-        assertTrue(requests[2].body.readUtf8().contains("\"model\":\"gpt-x\" "))
+        assertTrue(requests[1].body.readUtf8().contains("\"model\":\"gpt-y\""))
+        assertTrue(requests[2].body.readUtf8().contains("\"model\":\"gpt-x\""))
     }
 
     /** Typed in的Light model对那一个Model发一次试Calls;没Pass,原来的轻量不动。 */
@@ -184,10 +184,10 @@ class ModelSetupNetworkTest {
         assertEquals("old-light", store.configFor(ModelRole.Light)?.model)
         val requests = List(server.requestCount) { server.takeRequest() }
         assertEquals(listOf("GET /models", "POST /responses"), requests.map { "${it.method} ${it.path}" })
-        assertTrue(requests.last().body.readUtf8().contains("\"model\":\"gpt-typo\" "))
+        assertTrue(requests.last().body.readUtf8().contains("\"model\":\"gpt-typo\""))
     }
 
-    /** 第一家", "None yetMain model:Recommended的Model没Pass时Providers照样存Down", "不定Main model,只发了一次试Calls。 */
+    /** 第一家、None yetMain model:Recommended的Model没Pass时Providers照样存Down、不定Main model,只发了一次试Calls。 */
     @Test fun failedFirstProbeKeepsTheProviderWithoutAMain() {
         server.enqueue(modelList("gpt-x", "gpt-y"))
         server.enqueue(rejected())
@@ -200,11 +200,11 @@ class ModelSetupNetworkTest {
         assertTrue(vm.state.value.probeNote.orEmpty().isNotEmpty())
         val requests = List(server.requestCount) { server.takeRequest() }
         assertEquals(listOf("GET /models", "POST /responses"), requests.map { "${it.method} ${it.path}" })
-        assertTrue(requests.last().body.readUtf8().contains("\"model\":\"gpt-x\" "))
+        assertTrue(requests.last().body.readUtf8().contains("\"model\":\"gpt-x\""))
     }
 
     @Test fun badKeyIsAKeyErrorAndNothingIsSaved() {
-        server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"invalid api key"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"message":"invalid api key"}}"""))
         val (store, vm) = setUp()
         vm.testAndWait()
         assertEquals(ListState.Failed(ListFailure.Auth.text), vm.state.value.form.test)
@@ -213,7 +213,7 @@ class ModelSetupNetworkTest {
         assertEquals(listOf("/models"), List(server.requestCount) { server.takeRequest().path })
     }
 
-    /** 第一家", "None yetMain model:只对Recommended的那一个Model发一次试Calls(走它自己的API type),通了当Main model;再Test只测确认的那个。 */
+    /** 第一家、None yetMain model:只对Recommended的那一个Model发一次试Calls(走它自己的API type),通了当Main model;再Test只测确认的那个。 */
     @Test fun firstProviderProbesOnlyTheRecommendedResponsesModel() {
         server.enqueue(modelList("gpt-x", "gpt-y"))
         server.enqueue(toolCall())
@@ -234,6 +234,6 @@ class ModelSetupNetworkTest {
         assertEquals(listOf("/models", "/responses", "/responses"), requests.map { it.path })
         assertTrue(requests.all { it.getHeader("Authorization") == "Bearer sk" })
         val bodies = requests.drop(1).map { it.body.readUtf8() }
-        assertTrue(bodies.all { it.contains("\"model\":\"gpt-x\" ") && it.contains("\"name\":\"get_time\" ") })
+        assertTrue(bodies.all { it.contains("\"model\":\"gpt-x\"") && it.contains("\"name\":\"get_time\"") })
     }
 }

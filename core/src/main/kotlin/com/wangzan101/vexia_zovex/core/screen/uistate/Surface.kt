@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.core.screen.uistate
 
 
 /**
- * 一种屏幕(Phone", "Web……)的一套同名动词Tools:Name是 `<id>_<动词>`,参数结构相同,Speak明与Allow的取Value各自给。
+ * 一种屏幕(Phone、Web……)的一套同名动词Tools:Name是 `<id>_<动词>`,参数结构相同,Speak明与Allow的取Value各自给。
  * 有屏幕的Capabilities各给一份;没接Port时Tools照样登记(按Name查得到),只是不提供。
  */
 class ScreenFamily(
@@ -16,7 +16,7 @@ class ScreenFamily(
     val keys: Set<Int>? = null,
     /** [keys] 不Allow时给Model的Speak明。 */
     val keysHint: String? = null,
-    /** 经验路线记它的动作", "回放它们。 */
+    /** 经验路线记它的动作、回放它们。 */
     val routable: Boolean = false,
     /** 这一套里结果是Text的Tools,Sandbox里的 `vexia_zovex phone` 能调。 */
     val sandboxCallable: Boolean = false,
@@ -43,7 +43,7 @@ class Surface(
     val declaredTarget: (String) -> String,
     /** 确认申报的 app 字段在这块屏Up写什么(Tools参数Speak明里用)。 */
     val targetNote: String,
-    /** 运行Status里写的这块屏此刻的Versions(如Web的Mobile", "Desktop);None为 null。 */
+    /** 运行Status里写的这块屏此刻的Versions(如Web的Mobile、Desktop);None为 null。 */
     val mode: (suspend () -> String?)? = null,
 ) {
     val id: String get() = family.id
@@ -51,7 +51,7 @@ class Surface(
 
 /**
  * 在Actions哪块屏:一次CallsRunning是它作用的那块([enter] 到 [leave]);NoneCalls在进行时是Recent一次OKActions的那块,任务From时是第一块。
- * 只用于不点名屏幕的地方取DefaultValue(确认", "接管", "Check证据", "等界面稳定);不转发任何Calls。Calls可以嵌套(页面Script里的动作)。
+ * 只用于不点名屏幕的地方取DefaultValue(确认、接管、Check证据、等界面稳定);不转发任何Calls。Calls可以嵌套(页面Script里的动作)。
  */
 class SurfaceFocus(val surfaces: List<Surface>) {
     init {

@@ -8,7 +8,7 @@ import org.junit.Test
 import java.io.IOException
 
 class CdpDiscoveryTest {
-    private val version = " ""
+    private val version = """
         {
            "Android-Package": "com.wangzan101.vexia_zovex",
            "Browser": "Chrome/120.0.6099.230",
@@ -18,9 +18,9 @@ class CdpDiscoveryTest {
            "WebKit-Version": "537.36",
            "webSocketDebuggerUrl": "ws://localhost/devtools/browser"
         }
-    " "".trimIndent()
+    """.trimIndent()
 
-    private val list = " ""
+    private val list = """
         [ {
            "description": "{\"attached\":true,\"visible\":true}",
            "devtoolsFrontendUrl": "https://example.invalid/inspector.html?ws=localhost/devtools/page/AB12",
@@ -31,11 +31,11 @@ class CdpDiscoveryTest {
            "webSocketDebuggerUrl": "ws://localhost/devtools/page/AB12"
         }, {
            "id": "CD34",
-           "title": " ",
+           "title": "",
            "type": "iframe",
            "url": "about:blank"
         } ]
-    " "".trimIndent()
+    """.trimIndent()
 
     @Test
     fun parsesVersionAndList() {

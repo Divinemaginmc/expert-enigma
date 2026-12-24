@@ -35,8 +35,8 @@ internal class DrawerCardShape(private val progress: Float) : Shape {
 }
 internal val NavShape = VexiaZovexShapes.Chip
 
-// Sidebar的尺寸都从这里取。Left边两条线:24 放图标列", "段Title", "普通Conversations;60 放导航Text", "Project名", "Project里的Conversations", "SearchNotes。
-// Right边一条线:离Right边 24,齿轮", "›", "New", "+", "Time都收在这里。
+// Sidebar的尺寸都从这里取。Left边两条线:24 放图标列、段Title、普通Conversations;60 放导航Text、Project名、Project里的Conversations、SearchNotes。
+// Right边一条线:离Right边 24,齿轮、›、New、+、Time都收在这里。
 internal val DrawerEdge = 24.dp
 internal val DrawerTextLine = 60.dp
 /** 图标列宽度;图标放在 [DrawerEdge] 起的这一列里,Text从 [DrawerTextLine] 起。 */

@@ -23,17 +23,17 @@ import java.io.ByteArrayInputStream
 import java.io.File
 
 /**
- * Mini apps页面的 WebView Settings（设计稿 §8.1", "§8.3）：界面Directory映射到 `https://app.vexia_zovex.local/`，
+ * Mini apps页面的 WebView Settings（设计稿 §8.1、§8.3）：界面Directory映射到 `https://app.vexia_zovex.local/`，
  * 随 APK 带的组件库（assets `miniapp-lib/`）映射到 `https://lib.vexia_zovex.local/`；别的Address只有清单声明了
  * `uses: net` 且是 https 才放行，否则回 403。拦截只看得到普通请求，WebSocket 看不到：Mini appsAddressUp回的每个Files都带
  * [contentSecurityPolicy]，没声明 net 时页面只能连自己和组件库。WebRTC 不归 CSP 管，也不是 net 该放开的东西：
  * 不论声明没声明 net，文档From就拿掉它的构造器，页面自己加的 iframe 一插进文档也拿掉；同样不归 CSP 管的预Connection
  * （`<link rel=preconnect|dns-prefetch>`）进文档之前去掉（[GUARD]）。
- * 不许FilesAddress", "不开New窗口；Leave app.vexia_zovex.local 的跳转拦Down，真界面里交给系统Browser（[handOffExternal]）。
+ * 不许FilesAddress、不开New窗口；Leave app.vexia_zovex.local 的跳转拦Down，真界面里交给系统Browser（[handOffExternal]）。
  *
  * [install] 只设OK WebView，不加载；加载 [entryUrl]。试跑（`bridge == null`）时在页面Script之前放一个假的 `window.vexia_zovex`：
- * 查询给空表", "写入回OK但不碰任何库", "schema 是清单里的 tables 与 actions；页面调了清单里None的动作记进
- * `window.__vexia_zovexProbeErrors`。真界面给 [Look]：页面Script之前把主题变量放到 :root Up", "放OK `window.vexia_zovexStrings`。
+ * 查询给空表、写入回OK但不碰任何库、schema 是清单里的 tables 与 actions；页面调了清单里None的动作记进
+ * `window.__vexia_zovexProbeErrors`。真界面给 [Look]：页面Script之前把主题变量放到 :root Up、放OK `window.vexia_zovexStrings`。
  */
 object MiniAppWebSetup {
     const val APP_HOST = "app.vexia_zovex.local"
@@ -103,7 +103,7 @@ object MiniAppWebSetup {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (navigationAllowed(request.url)) return false
                 // 试跑只拦不开；真界面里User点了的外部链接交给系统Browser。Script自己跳（NoneUser手势）不交：
-                // 不然页面可以把Data编进Address", "不经User就开出Browser去
+                // 不然页面可以把Data编进Address、不经User就开出Browser去
                 if (!probeMode && request.hasGesture()) handOffExternal(view, request.url)
                 return true
             }
@@ -128,8 +128,8 @@ object MiniAppWebSetup {
     private fun navigationAllowed(url: Uri): Boolean = url.scheme == "https" && url.host == APP_HOST
 
     /**
-     * 真界面（非试跑）里点了外部链接：只把 http", "https 交给系统Browser（User自己看得到去哪），别的协议（intent:", "
-     * javascript:", "Custom scheme）一律只拦不开。试跑永远不会调到这里。
+     * 真界面（非试跑）里点了外部链接：只把 http、https 交给系统Browser（User自己看得到去哪），别的协议（intent:、
+     * javascript:、Custom scheme）一律只拦不开。试跑永远不会调到这里。
      */
     private fun handOffExternal(web: WebView, url: Uri) {
         if (url.scheme != "https" && url.scheme != "http") return
@@ -142,15 +142,15 @@ object MiniAppWebSetup {
     }
 
     /**
-     * Mini apps页面的 CSP。没声明 net：Script", "样式", "Images", "Connection（含 WebSocket）都只能是自己和组件库；
-     * 声明了 net：Images", "媒体", "字体", "Connection再放开 https（CSP3 里 https: 也放行 wss:，ws:", "http: 仍然不行）。
-     * 自己写成 `https://app.vexia_zovex.local` 而不是 'self'：about:blank", "srcdoc 的 iframe 的Source跟着父页面，写死不靠继承。
+     * Mini apps页面的 CSP。没声明 net：Script、样式、Images、Connection（含 WebSocket）都只能是自己和组件库；
+     * 声明了 net：Images、媒体、字体、Connection再放开 https（CSP3 里 https: 也放行 wss:，ws:、http: 仍然不行）。
+     * 自己写成 `https://app.vexia_zovex.local` 而不是 'self'：about:blank、srcdoc 的 iframe 的Source跟着父页面，写死不靠继承。
      * 框架只许 app.vexia_zovex.local 自己的页面（那里文档FromScript照样跑）。
-     * 页面和组件都有内联Script", "样式，所以留 'unsafe-inline'；不许 eval", "Plugins", "Worker", "表单Submit。
+     * 页面和组件都有内联Script、样式，所以留 'unsafe-inline'；不许 eval、Plugins、Worker、表单Submit。
      */
     internal fun contentSecurityPolicy(net: Boolean): String {
         val own = "https://$APP_HOST https://$LIB_HOST"
-        val remote = if (net) " https:" else " "
+        val remote = if (net) " https:" else ""
         return listOf(
             "default-src $own",
             "script-src $own 'unsafe-inline'",
@@ -183,7 +183,7 @@ object MiniAppWebSetup {
     internal fun lookScript(look: Look): String {
         val vars = JsonObject(look.vars.mapValues { JsonPrimitive(it.value) })
         val strings = JsonObject(look.strings.mapValues { JsonPrimitive(it.value) })
-        return " ""
+        return """
             (function () {
               var VARS = $vars;
               try { Object.defineProperty(window, 'vexia_zovexStrings', { value: Object.freeze($strings), writable: false, configurable: false }); } catch (e) {}
@@ -198,14 +198,14 @@ object MiniAppWebSetup {
                 mo.observe(document, { childList: true });
               }
             })();
-        " "".trimIndent()
+        """.trimIndent()
     }
 
     /** 假的 `window.vexia_zovex`：和组件库的桥同一套API type，AllBack Promise，不碰任何库。 */
     internal fun fakeVexiaZovex(manifest: MiniAppManifest): String {
         val schema = MiniAppBridge.schema(manifest)
         val kinds = buildJsonObject { manifest.actions.forEach { (name, a) -> put(name, JsonPrimitive(a.kind.name)) } }
-        return " ""
+        return """
             (function () {
               if (window.vexia_zovex) return;
               var SCHEMA = $schema;
@@ -238,7 +238,7 @@ object MiniAppWebSetup {
                 }
               };
             })();
-        " "".trimIndent()
+        """.trimIndent()
     }
 
     private fun forbidden() = WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", emptyMap(), ByteArrayInputStream(ByteArray(0)))
@@ -251,36 +251,36 @@ object MiniAppWebSetup {
     /**
      * 文档From时装OK两道防线，CSP 管不到的出口（不论声明没声明 net）：
      * - WebRTC：向随便哪个 STUN/TURN Server器发请求也能把Data带出去；声明了 net 也不给。拿掉后页面再赋Value也Change不回来。
-     *   页面自己加的 about:blank", "srcdoc iframe 里文档FromScript不跑，那里的窗口要在页面代码再次拿到它之前拿掉：
-     *   Insert", "搬动的方法（appendChild", "append", "replaceWith", "moveBefore", "insertNode……）Calls之前Remember作为参数插进去的节点里
-     *   （含文档片段", "Remember的影子根）的 iframe/frame，原生CallsBack后逐个拿掉（搬过去的是同一批元素对象）；
-     *   Range.surroundContents 搬的是 range 里已有的Content，Back后在 newParent 里找；execCommand（formatBlock", "indent……
-     *   也会搬动已有的 iframe）做完在整篇文档里找；innerHTML 一类的写法", "document.write 写完在所在子树里找；
-     *   contentWindow", "contentDocument 的取Value也先拿掉。页面代码也可能在原生Calls里面", "Back之前就跑起来，分别堵Up：
+     *   页面自己加的 about:blank、srcdoc iframe 里文档FromScript不跑，那里的窗口要在页面代码再次拿到它之前拿掉：
+     *   Insert、搬动的方法（appendChild、append、replaceWith、moveBefore、insertNode……）Calls之前Remember作为参数插进去的节点里
+     *   （含文档片段、Remember的影子根）的 iframe/frame，原生CallsBack后逐个拿掉（搬过去的是同一批元素对象）；
+     *   Range.surroundContents 搬的是 range 里已有的Content，Back后在 newParent 里找；execCommand（formatBlock、indent……
+     *   也会搬动已有的 iframe）做完在整篇文档里找；innerHTML 一类的写法、document.write 写完在所在子树里找；
+     *   contentWindow、contentDocument 的取Value也先拿掉。页面代码也可能在原生Calls里面、Back之前就跑起来，分别堵Up：
      *   和框架一起Insert的Script先Use成占位注释，框架拿掉后再Use回去才运行；Custom元素的生命周期回调在 define 时Package一层，
-     *   先把顶层文档和所在文档里的框架都拿掉（Package不Up就不让 define）；input", "focus", "blur", "focusin", "focusout 这几个可能
-     *   同步派发的事件在窗口的捕获阶段最先做同样的事，load 也是。框架Use文档（srcdoc", "跳转）后在 load Up再拿一次：
+     *   先把顶层文档和所在文档里的框架都拿掉（Package不Up就不让 define）；input、focus、blur、focusin、focusout 这几个可能
+     *   同步派发的事件在窗口的捕获阶段最先做同样的事，load 也是。框架Use文档（srcdoc、跳转）后在 load Up再拿一次：
      *   document Up捕获阶段的监Listen在文档From时最先挂Up，另外每个框架自己也挂一个（影子根里的框架 load 到不了 document）。
      *   Last有 MutationObserver 兜底。拿掉的窗口里同样装OK这些，从 iframe 里借来的原始方法也绕不过去。
-     *   找框架", "挂监Listen", "MutationObserver 的回调都只用文档From时取OK原生方法（localName", "querySelectorAll", "
-     *   addEventListener", "MutationRecord 的取Value", "Array.prototype.slice），写描述符用None原型的对象：页面Change tagName", "
-     *   querySelectorAll", "数组方法", "addEventListener", "Function.prototype.call/apply", "Object.defineProperty，
-     *   or往 Object.prototype Up加 get/set，都不影响（`window[n]`", "`frames[n]` 取到的窗口也已拿掉）。
+     *   找框架、挂监Listen、MutationObserver 的回调都只用文档From时取OK原生方法（localName、querySelectorAll、
+     *   addEventListener、MutationRecord 的取Value、Array.prototype.slice），写描述符用None原型的对象：页面Change tagName、
+     *   querySelectorAll、数组方法、addEventListener、Function.prototype.call/apply、Object.defineProperty，
+     *   or往 Object.prototype Up加 get/set，都不影响（`window[n]`、`frames[n]` 取到的窗口也已拿掉）。
      *   没防住的：srcdoc 文档自己的Script在 load 之前就运行，此时那个New窗口还没拿掉（WebView 的文档FromScript是否进 srcdoc
      *   框架未在真机确认）；从 load 之前到 load 之间，父页面也可能取到那个New窗口；`javascript:` Address的 iframe 未核对；
      *   document.write 和框架写在一起的Script在写的时候就运行；WebView 127 以前还有同步的变动事件（DOMNodeInserted 等）；
      *   构造函数的 prototype 是 Proxy 的Custom元素，define 读到的回调可能和Package过的不是同一个。
      *   页面在 Array.prototype Up定义Down标 setter 只会让 relList.add 少加（偏保守），不会多放过。
-     * - 预Connection：`<link rel=preconnect|dns-prefetch|prerender>` 不归 CSP 管，WebView 照样去解析域名", "建 TLS Connection（真机核对过），
-     *   把Data编进域名就带出去了。一个 link 进文档之前", "rel 被Change之前把这几个词去掉：Insert方法先过一遍要插的节点
-     *   （含模板Content", "Remember的影子根", "iframe 的 srcdoc），写 HTML 字符串的地方先在惰性的 template 里解析", "去掉再交出去，
-     *   setAttribute", "rel", "relList", "Attr", "attributes 这几条Change属性的路也先过滤。页面 HTML 里写死的 link 由 MutationObserver
+     * - 预Connection：`<link rel=preconnect|dns-prefetch|prerender>` 不归 CSP 管，WebView 照样去解析域名、建 TLS Connection（真机核对过），
+     *   把Data编进域名就带出去了。一个 link 进文档之前、rel 被Change之前把这几个词去掉：Insert方法先过一遍要插的节点
+     *   （含模板Content、Remember的影子根、iframe 的 srcdoc），写 HTML 字符串的地方先在惰性的 template 里解析、去掉再交出去，
+     *   setAttribute、rel、relList、Attr、attributes 这几条Change属性的路也先过滤。页面 HTML 里写死的 link 由 MutationObserver
      *   在页面Down一段Script之前去掉：写死的那一次Connection仍会发生，但它的Address是固定的，带不出Data。
-     * 用到的原生方法在文档From时取OK，页面Change内建原型（Array", "RegExp", "WeakMap 的方法等）影响不到过滤本身。
-     * 尽力而为：只有 MutationObserver 兜得住的写法（异步）在兜底之前的同一段Script里仍可能拿到；页面 HTML 里写死的", "
+     * 用到的原生方法在文档From时取OK，页面Change内建原型（Array、RegExp、WeakMap 的方法等）影响不到过滤本身。
+     * 尽力而为：只有 MutationObserver 兜得住的写法（异步）在兜底之前的同一段Script里仍可能拿到；页面 HTML 里写死的、
      * closed 的声明式影子根里的 link 与 iframe 不在这些路Up。
      */
-    private val GUARD = " ""
+    private val GUARD = """
         (function () {
           var KEYS = ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel', 'RTCSessionDescription', 'RTCIceCandidate',
                       'RTCRtpSender', 'RTCRtpReceiver', 'RTCRtpTransceiver', 'RTCDtlsTransport', 'RTCIceTransport', 'RTCSctpTransport'];
@@ -324,7 +324,7 @@ object MiniAppWebSetup {
           var CE_CALLBACKS = ['connectedCallback', 'disconnectedCallback', 'adoptedCallback', 'attributeChangedCallback',
                               'connectedMoveCallback', 'formAssociatedCallback', 'formResetCallback', 'formDisabledCallback',
                               'formStateRestoreCallback'];
-          // 原生 DOM Calls里面可能同步派发", "让页面代码在Insert方法Back之前就跑起来的事件
+          // 原生 DOM Calls里面可能同步派发、让页面代码在Insert方法Back之前就跑起来的事件
           var SYNC_EVENTS = ['input', 'focus', 'blur', 'focusin', 'focusout'];
 
           function loop(a, f) { for (var i = 0; i < a.length; i++) f(a[i]); }
@@ -363,7 +363,7 @@ object MiniAppWebSetup {
           }
           function cleanHtml(v) {
             var s = '' + v;
-            // 标签名", "属性名都不能写成字符实体：None字面的 <link 和 srcdoc 就不会解析出预Connection
+            // 标签名、属性名都不能写成字符实体：None字面的 <link 和 srcdoc 就不会解析出预Connection
             if (!hit(LINK_TAG, s) && !hit(SRCDOC, s)) return s;
             var t = R(createEl, top, ['template']);
             R(inner.set, t, [s]);
@@ -401,13 +401,13 @@ object MiniAppWebSetup {
             return null;
           }
           function guardFrame(f) { try { var w = rawWindow(f); if (w) guard(w); } catch (e) {} }
-          /** 框架Use了文档（srcdoc", "跳转）是一个New窗口：加载完再拿一次（影子根里的框架，load 事件到不了 document）。 */
+          /** 框架Use了文档（srcdoc、跳转）是一个New窗口：加载完再拿一次（影子根里的框架，load 事件到不了 document）。 */
           function watchFrame(f) {
             if (R(wsHas, watched, [f])) return;
             R(wsAdd, watched, [f]);
             try { R(addEL, f, ['load', function () { guardFrame(f); }]); } catch (e) {}
           }
-          /** [node] 自己", "子树里", "Remember的影子根里的 iframe/frame，记进 [L]（None原型的表，页面Change不到它的写入）。 */
+          /** [node] 自己、子树里、Remember的影子根里的 iframe/frame，记进 [L]（None原型的表，页面Change不到它的写入）。 */
           function collect(node, L) {
             var t = type(node);
             if (t !== 1 && t !== 9 && t !== 11) return L;
@@ -427,7 +427,7 @@ object MiniAppWebSetup {
           function guardAll(L) { for (var i = 0; i < L.n; i++) { guardFrame(L[i]); watchFrame(L[i]); } }
           function frames(node) { guardAll(collect(node, list())); }
           /**
-           * 页面代码可能在原生Calls里面就跑起来（Custom元素回调", "同步派发的事件），此时刚插进or搬动的框架还没轮到插完再拿：
+           * 页面代码可能在原生Calls里面就跑起来（Custom元素回调、同步派发的事件），此时刚插进or搬动的框架还没轮到插完再拿：
            * 先把顶层文档和 [node] 所在文档里的框架都拿掉。
            */
           function sweep(node) {
@@ -481,7 +481,7 @@ object MiniAppWebSetup {
               if (proto[k] !== g) return SKIP;
             }
           }
-          /** Package一个方法：[pre] 先过一遍参数（可Change；Back SKIP 就不调原方法", "回 false），[post] 调完再看（第四个参数是 [pre] 的BackValue，Back非 undefined 时Use掉BackValue）。 */
+          /** Package一个方法：[pre] 先过一遍参数（可Change；Back SKIP 就不调原方法、回 false），[post] 调完再看（第四个参数是 [pre] 的BackValue，Back非 undefined 时Use掉BackValue）。 */
           function wrap(proto, name, pre, post) {
             var orig = proto && proto[name];
             if (typeof orig !== 'function') return;
@@ -511,7 +511,7 @@ object MiniAppWebSetup {
           }
           /**
            * Insert之前：过滤 [from]..[to) 这几个要插的节点，并Remember其Medium的框架（文档片段插完就空了，插完再找就找不到）；
-           * 有框架就先扣Down一起插的Script。参考节点", "被Use掉的旧节点不算。
+           * 有框架就先扣Down一起插的Script。参考节点、被Use掉的旧节点不算。
            */
           function ins(from, to) {
             return function (self, a) {
@@ -535,7 +535,7 @@ object MiniAppWebSetup {
           function hook(w) {
             try {
               var E = w.Element.prototype;
-              // 参数就是被插", "被搬的节点：插之前Remember其Medium的框架，插完拿掉（同一批元素对象，搬过去后是New窗口）
+              // 参数就是被插、被搬的节点：插之前Remember其Medium的框架，插完拿掉（同一批元素对象，搬过去后是New窗口）
               loop(['appendChild', 'insertBefore', 'replaceChild'], function (n) { wrap(w.Node.prototype, n, ins(0, 1), added); });
               loop(['append', 'prepend', 'after', 'before', 'replaceWith', 'replaceChildren'], function (n) { wrap(E, n, ins(0, ALL), added); });
               wrap(E, 'moveBefore', ins(0, 1), added);
@@ -554,14 +554,14 @@ object MiniAppWebSetup {
               wrap(E, 'setHTMLUnsafe', htmlAt(0), around);
               if (w.ShadowRoot) wrap(w.ShadowRoot.prototype, 'setHTMLUnsafe', htmlAt(0), function (self) { frames(self); });
               loop(['write', 'writeln'], function (n) { wrap(w.Document.prototype, n, htmlAll, function (doc) { frames(doc); }); });
-              // execCommand（formatBlock", "indent", "列表……）会把已有的 iframe 搬进New块：做完在整篇文档里找
+              // execCommand（formatBlock、indent、列表……）会把已有的 iframe 搬进New块：做完在整篇文档里找
               wrap(w.Document.prototype, 'execCommand', function (self, a) { if (lower(a[0]) === 'inserthtml' && a.length > 2) a[2] = cleanHtml(a[2]); },
                    function (self) { sweep(self); });
               loop(['innerHTML', 'outerHTML'], function (n) {
                 wrapSet(E, n, function (self, v) { return cleanHtml(v); }, function (self, parent) { frames(self); frames(parent); });
               });
               if (w.ShadowRoot) wrapSet(w.ShadowRoot.prototype, 'innerHTML', function (self, v) { return cleanHtml(v); }, function (self) { frames(self); });
-              // 原生Calls里面跑起来的页面代码：Custom元素回调先 sweep；同步事件在窗口的捕获阶段", "文档From时最先 sweep
+              // 原生Calls里面跑起来的页面代码：Custom元素回调先 sweep；同步事件在窗口的捕获阶段、文档From时最先 sweep
               if (w.CustomElementRegistry) wrap(w.CustomElementRegistry.prototype, 'define', wrapCallbacks, null);
               var wd = w.document;
               loop(SYNC_EVENTS, function (n) {
@@ -618,11 +618,11 @@ object MiniAppWebSetup {
                 } });
               });
               // load：框架Use文档后再拿一次；别的元素的 load（可能在原生Calls里面同步派发）先 sweep。
-              // 捕获阶段", "文档From时最先挂Up，页面在 document Up stopImmediatePropagation 也拦不住它（load 不经过 window）
+              // 捕获阶段、文档From时最先挂Up，页面在 document Up stopImmediatePropagation 也拦不住它（load 不经过 window）
               R(addEL, wd, ['load', function (e) {
                 try { var t = R(targetGet, e, []); if (named(t, 'iframe') || named(t, 'frame')) guardFrame(t); else sweep(t); } catch (x) {}
               }, true]);
-              // 兜底：页面 HTML 里写死的 link", "Up面没Package到的写法。过滤列表用那个窗口自己的 Array（此时页面还没碰过它）
+              // 兜底：页面 HTML 里写死的 link、Up面没Package到的写法。过滤列表用那个窗口自己的 Array（此时页面还没碰过它）
               var mo = new MO(function (records) {
                 for (var i = 0; i < records.length; i++) {
                   try {
@@ -637,7 +637,7 @@ object MiniAppWebSetup {
           }
           guard(window);
         })();
-    " "".trimIndent()
+    """.trimIndent()
 
     private const val TAG = "MiniAppWeb"
     private const val BRIDGE_NAME = "VexiaZovexBridge"

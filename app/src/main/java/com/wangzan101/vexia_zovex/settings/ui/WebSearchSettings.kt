@@ -45,7 +45,7 @@ internal object WebSearchCopy {
         WebSearchProvider.Ollama -> "Ollama"
     }
 
-    /** Providers那一行Down面的一句:它怎么用", "要填什么。 */
+    /** Providers那一行Down面的一句:它怎么用、要填什么。 */
     fun note(p: WebSearchProvider): String = tr(
         when (p) {
             WebSearchProvider.Google -> R.string.web_search_sub_google
@@ -102,8 +102,8 @@ internal object WebSearchCopy {
 
 /**
  * Settings › Web search。顶Previous match总开关;开着时Down面一行一家Providers(带一句它怎么用),再Down面只放选Medium那一家要填的:
- * 托管的几家只有密钥(Jina", "Exa 必填),SearXNG 只有Instance URL,Google Search接地什么都None填(要 Gemini Main model,否则灰掉)。
- * 各家填的东西分开记着,来回切Use不会丢", "也不会串到别家。
+ * 托管的几家只有密钥(Jina、Exa 必填),SearXNG 只有Instance URL,Google Search接地什么都None填(要 Gemini Main model,否则灰掉)。
+ * 各家填的东西分开记着,来回切Use不会丢、也不会串到别家。
  * Change了就存:能存的(没缺必填的)当场交给 [onSave];缺东西时在那一栏Down面写明缺什么,不存,留着Up一次存OK。
  */
 @Composable
@@ -123,7 +123,7 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
                 VexiaZovexSwitch(
                     enabled,
                     { next ->
-                        // 第一次Open", "还没填过 You.com 密钥时,有 Gemini 就先用 Google Search接地:什么都None填
+                        // 第一次Open、还没填过 You.com 密钥时,有 Gemini 就先用 Google Search接地:什么都None填
                         if (!enabled && next && grounding.available &&
                             (provider == WebSearchProvider.Google ||
                                 (provider == WebSearchProvider.You && entries[WebSearchProvider.You]?.apiKey.isNullOrBlank()))

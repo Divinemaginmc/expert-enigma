@@ -20,7 +20,7 @@ object NoticeRuns {
     /**
      * 这次运行的跨会话摘要([TaskMemoryRecorder.record] 记出来的那条)该存成什么样:读过Notifications的,Conclusion只留结局那个词,
      * 不留Answeror理由的Text——Answer里多半转述了NotificationsContent,而摘要以后的任务搜得到,那时已经看不出它是从Notifications来的。
-     * 目标(User自己的话)和步骤照留:Read notifications那一步不记对象", "也不产生读到的原文。
+     * 目标(User自己的话)和步骤照留:Read notifications那一步不记对象、也不产生读到的原文。
      */
     fun summary(task: TaskMemory, events: List<RunEvent>, noticeTurnInContext: Boolean): TaskMemory =
         if (readNotices(events, noticeTurnInContext)) task.copy(conclusion = TaskMemoryRecorder.outcome(events)) else task

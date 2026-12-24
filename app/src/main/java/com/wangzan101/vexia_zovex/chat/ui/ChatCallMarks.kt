@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.chat.ConversationCall
  */
 internal sealed interface CallMark {
     val call: ConversationCall
-    /** 通话里Speak的第一轮前面那行;还在通话里", "or没SpeakUp话但还没挂的,也是这一行。 */
+    /** 通话里Speak的第一轮前面那行;还在通话里、or没SpeakUp话但还没挂的,也是这一行。 */
     data class Start(override val call: ConversationCall) : CallMark
     /** 通话里Speak的Last一轮后面那行。 */
     data class End(override val call: ConversationCall) : CallMark
@@ -36,7 +36,7 @@ internal class CallMarks(private val before: Map<Int, List<CallMark>>, val tail:
 }
 
 /**
- * 按存Down的轮次([Exchange.callId]", "[Exchange.atMs])和通话Records排出通话行。
+ * 按存Down的轮次([Exchange.callId]、[Exchange.atMs])和通话Records排出通话行。
  * - 有轮次的一通:第一轮前一行开头,Last一轮后一行Until(还没挂的不画Until);通话Records丢了也照样画开头,时刻取第一轮的。
  * - 没轮次的一通:排在接通之后存Down的第一轮前面;后面None存Down的轮次就排在Last。
  */

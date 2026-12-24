@@ -117,8 +117,8 @@ class FileRunStateStore(
         "preparing" -> RunPhase.Preparing
         "running" -> RunPhase.Running
         "waiting_user" -> RunPhase.WaitingUser()
-        "parked" -> RunPhase.Parked(" ")
-        "paused" -> RunPhase.Paused(" ")
+        "parked" -> RunPhase.Parked("")
+        "paused" -> RunPhase.Paused("")
         "finishing" -> RunPhase.Finishing
         "aftercare" -> RunPhase.Aftercare
         "ended" -> RunPhase.Ended

@@ -58,7 +58,7 @@ class StorageUsageTest {
         }
     }
 
-    /** 页面只列有Content", "看得懂的:缓存并进Other,正式版的Detailed trace 也并进去,0 字节不列,从Large到Small。 */
+    /** 页面只列有Content、看得懂的:缓存并进Other,正式版的Detailed trace 也并进去,0 字节不列,从Large到Small。 */
     @Test
     fun shownFoldsCacheAndReleaseTracesIntoOtherAndDropsEmptyRows() {
         val all = listOf(

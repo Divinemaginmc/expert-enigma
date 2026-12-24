@@ -63,7 +63,7 @@ internal class TaskRunState(
     internal val _pipInput = Mirrored<PipInput?>(null, service.taskState._pipInput)
     /** Small窗目标 App 的Sound被UserRestore过(按钮转向「Mute」);跟着真实AudioRecords走,Phone侧清掉时回到 false。 */
     internal val _pipSoundOn = Mirrored(false, service.taskState._pipSoundOn)
-    /** Virtual displayUpOpen过 App:画Medium画据此才出来(只建了空屏", "没Open过 App 时None画面)。 */
+    /** Virtual displayUpOpen过 App:画Medium画据此才出来(只建了空屏、没Open过 App 时None画面)。 */
     internal val _appShown = Mirrored(false, env.agentAppShown)
     /** 正In useBuilt-in browser:画Medium画ChangeShowWeb画面。 */
     internal val _webOpen = Mirrored(false, env.webScreenOpen)
@@ -78,14 +78,14 @@ internal class TaskRunState(
     val photos: StateFlow<List<GeneratedPhoto>> = _photos.flow
     /** 本任务Generate并留在Workspace里的Video;Until时随这一轮存进Conversations。 */
     val videos: StateFlow<List<GeneratedVideo>> = _videos.flow
-    /** 本任务存的Mini apps", "往Mini apps里写的几批;Until时随这一轮存进Conversations。 */
+    /** 本任务存的Mini apps、往Mini apps里写的几批;Until时随这一轮存进Conversations。 */
     val miniapps: StateFlow<List<MiniAppMark>> = _miniapps.flow
     val takeoverStage: StateFlow<Takeover.Stage> = _takeoverStage.flow
     val frames: StateFlow<Bitmap?> = _frames.flow
     val phoneFrames: StateFlow<Bitmap?> = _phoneFrames.asStateFlow()
     /** 本任务到此刻的活动(实际做过的事);Floating capsule的卡片按任务取,不只看ShowMedium的那个。 */
     val activities: StateFlow<List<RunEvent.Activity>> = _activities.flow
-    /** 本任务的Virtual display编号;屏到用到System command", "事件Toolsor第一次Open app 时才建,之前和释放之后为 -1。 */
+    /** 本任务的Virtual display编号;屏到用到System command、事件Toolsor第一次Open app 时才建,之前和释放之后为 -1。 */
     val displayId: StateFlow<Int> = _displayId.flow
     val pipInput: StateFlow<PipInput?> = _pipInput.flow
     val pipSoundOn: StateFlow<Boolean> = _pipSoundOn.flow
@@ -131,7 +131,7 @@ internal class TaskRunState(
         _videos.value = _videos.value + v
     }
 
-    /** Mini apps存OK了", "往里写了一批(由Mini appsPort在CallsOK后回调,见 MiniApps.taskPort)。 */
+    /** Mini apps存OK了、往里写了一批(由Mini appsPort在CallsOK后回调,见 MiniApps.taskPort)。 */
     fun addMiniApp(m: MiniAppMark) = synchronized(service.taskState.shownLock) {
         _miniapps.value = _miniapps.value + m
     }

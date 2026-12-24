@@ -59,7 +59,7 @@ import com.wangzan101.vexia_zovex.memory.ui.Link
 
 /**
  * Settings › Files与计算环境 的文案(纯函数,便于Test)。Runtime对User是看不见的实现细节(产品决定):
- * 字面Up只Speak「Script」「Work with files」「Runtime」,不出现Sandbox", "Linux", "PRoot", "Alpine 等技术名词。
+ * 字面Up只Speak「Script」「Work with files」「Runtime」,不出现Sandbox、Linux、PRoot、Alpine 等技术名词。
  */
 object SandboxCopy {
     val NETWORK_TITLE: String get() = tr(R.string.sandbox_network)
@@ -184,7 +184,7 @@ fun AdvancedSection(
     var clearing by remember { mutableStateOf<WorkspaceUsage?>(null) }
     var clearingAll by remember { mutableStateOf(false) }
 
-    // 从Up往Down:常用的开关 → 占了多少空间 → 很少用", "会删东西的Reset
+    // 从Up往Down:常用的开关 → 占了多少空间 → 很少用、会删东西的Reset
     GroupCard {
         ListRow(
             VexiaZovexIcons.Link, SandboxCopy.NETWORK_TITLE, SandboxCopy.NETWORK_SUBTITLE, first = true,
@@ -252,7 +252,7 @@ private fun Note(text: String, color: Color) {
 
 /**
  * Space used:组名Right边写合计,Down面是Runtime和Skills;各Chat workspaces另成一组(Large的在前),
- * 点一行弹出它能做的事(Open terminal", "Clear;有任务在跑的Conversations不能清),Last一行Clear all workspaces。
+ * 点一行弹出它能做的事(Open terminal、Clear;有任务在跑的Conversations不能清),Last一行Clear all workspaces。
  */
 @Composable
 private fun UsageGroup(

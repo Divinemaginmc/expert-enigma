@@ -21,7 +21,7 @@ class StartPageModelTest {
             listOf(
                 RecentPage(AddressInput.search("Weekends去哪玩"), "Weekends去哪玩 - Search", 3_000),
                 RecentPage("https://shop.example.com/item/1", "清New薄荷牙膏", 2_000),
-                RecentPage("https://news.example.org/a", " ", 1_000),
+                RecentPage("https://news.example.org/a", "", 1_000),
             ),
             name,
         )
@@ -35,8 +35,8 @@ class StartPageModelTest {
     fun recentSearchesShowWhichEngineWasUsed() {
         val rows = StartPageModel.recentRows(
             listOf(
-                RecentPage(SearchEngine.Google.searchUrl("天气"), " ", 2_000),
-                RecentPage(SearchEngine.Bing.searchUrl("天气"), " ", 1_000),
+                RecentPage(SearchEngine.Google.searchUrl("天气"), "", 2_000),
+                RecentPage(SearchEngine.Bing.searchUrl("天气"), "", 1_000),
             ),
             name,
         )
@@ -55,7 +55,7 @@ class StartPageModelTest {
     fun customEngineRowsAndSuggestionsUseItsName() {
         val custom = CustomSearchEngine.create("站内搜", "https://s.example.com/?q=%s")!!
         val engines = SearchEngine.entries + custom
-        val rows = StartPageModel.recentRows(listOf(RecentPage(custom.searchUrl("天气"), " ", 1_000)), name, engines)
+        val rows = StartPageModel.recentRows(listOf(RecentPage(custom.searchUrl("天气"), "", 1_000)), name, engines)
         assertEquals(listOf("站内搜"), rows.map { it.subtitle })
         val s = StartPageModel.suggestions("天气", rows, custom)
         assertEquals(custom.searchUrl("天气"), s[0].url)
@@ -80,7 +80,7 @@ class StartPageModelTest {
     fun suggestionsStartWithSearchThenMatchingRecent() {
         val recent = StartPageModel.recentRows(
             listOf(
-                RecentPage(AddressInput.search("Weekends去哪玩"), " ", 3_000),
+                RecentPage(AddressInput.search("Weekends去哪玩"), "", 3_000),
                 RecentPage("https://news.example.org/weekend", "Weekends亲子活动Recommended", 2_000),
                 RecentPage("https://shop.example.com/", "购物首页", 1_000),
             ),

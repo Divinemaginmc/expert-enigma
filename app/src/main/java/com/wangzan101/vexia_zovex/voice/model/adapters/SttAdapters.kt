@@ -61,7 +61,7 @@ interface SttAdapter {
     fun start(context: Context, model: ResolvedVoiceModel, language: String?, hooks: SttHooks = SttHooks()): SpeechSession
 
     /**
-     * 整段Up传Speech input的协议给出「一段 WAV 进", "Text出」的转写(Error抛 [com.wangzan101.vexia_zovex.core.model.ModelError]);
+     * 整段Up传Speech input的协议给出「一段 WAV 进、Text出」的转写(Error抛 [com.wangzan101.vexia_zovex.core.model.ModelError]);
      * 备援链和密钥池轮Use按它把同一段录音交给Next matchModel/Down一把密钥。流式和System recognition为 null。
      */
     fun utterance(context: Context, model: ResolvedVoiceModel, language: String?): UtteranceTranscribe? = null
@@ -70,7 +70,7 @@ interface SttAdapter {
     fun prewarm(model: ResolvedVoiceModel) {}
 }
 
-/** 一段 WAV 进", "Text出。 */
+/** 一段 WAV 进、Text出。 */
 typealias UtteranceTranscribe = suspend (wav: ByteArray) -> String
 
 private class CategorizedSpeechSession(

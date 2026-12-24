@@ -98,7 +98,7 @@ class TelegramStoreAndChannelTest {
     @Test
     fun `leftover per-channel grant file is removed on open`() {
         val dir = tmp.newFolder("tg-legacy")
-        val grantFile = java.io.File(dir, "unlock.json").apply { writeText(" ""{"allowed":true}" "") }
+        val grantFile = java.io.File(dir, "unlock.json").apply { writeText("""{"allowed":true}""") }
         TelegramStore(dir, passThroughCipher)
         assertFalse(grantFile.exists())
     }
@@ -117,7 +117,7 @@ class TelegramStoreAndChannelTest {
 
         server.enqueue(
             MockResponse().setBody(
-                " ""{
+                """{
                     "ok": true,
                     "result": [
                         {"update_id": 10, "message": {"message_id": 1, "from": {"id": 999, "is_bot": false}, "chat": {"id": 999, "type": "private"}, "text": "stranger"}},
@@ -125,7 +125,7 @@ class TelegramStoreAndChannelTest {
                         {"update_id": 12, "message": {"message_id": 3, "from": {"id": 777, "is_bot": false}, "chat": {"id": 777, "type": "private"}, "text": "/start PAIR123"}},
                         {"update_id": 13, "message": {"message_id": 4, "from": {"id": 777, "is_bot": false}, "chat": {"id": 777, "type": "private"}, "text": "check my schedule"}}
                     ]
-                }" "",
+                }""",
             ),
         )
 
@@ -134,7 +134,7 @@ class TelegramStoreAndChannelTest {
         assertEquals("check my schedule", received[0].text)
         assertEquals(14L, store.offset())
 
-        server.enqueue(MockResponse().setBody(" ""{"ok":true,"result":{"message_id":5,"chat":{"id":777,"type":"private"}}}" ""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":5,"chat":{"id":777,"type":"private"}}}"""))
         val outcome = channel.send(received[0].peer, Delivery.Result("r1", received[0].peer.threadId, "All clear"))
         assertEquals(SendOutcome.Delivered, outcome)
         reg.close()
@@ -151,14 +151,14 @@ class TelegramStoreAndChannelTest {
         val reg = channel.start(ChannelInputSink { received += it })
         server.enqueue(
             MockResponse().setBody(
-                " ""{
+                """{
                     "ok": true,
                     "result": [
                         {"update_id": 20, "message": {"message_id": 1, "from": {"id": 999, "is_bot": false}, "chat": {"id": 999, "type": "private"}, "voice": {"file_id": "v0"}}},
                         {"update_id": 21, "message": {"message_id": 2, "from": {"id": 777, "is_bot": false}, "chat": {"id": 777, "type": "private"}, "voice": {"file_id": "v1"}}},
                         {"update_id": 22, "message": {"message_id": 3, "from": {"id": 777, "is_bot": false}, "chat": {"id": 777, "type": "private"}, "caption": "summarize", "document": {"file_id": "d1", "mime_type": "application/pdf"}}}
                     ]
-                }" "",
+                }""",
             ),
         )
         channel.pollOnce()
@@ -173,7 +173,7 @@ class TelegramStoreAndChannelTest {
         store.saveAccount(testAccount)
         store.setEnabled(true)
         val peer = store.messagePeer(testAccount)!!
-        fun sent(id: Int) = MockResponse().setBody(" ""{"ok":true,"result":{"message_id":$id,"chat":{"id":777,"type":"private"}}}" "")
+        fun sent(id: Int) = MockResponse().setBody("""{"ok":true,"result":{"message_id":$id,"chat":{"id":777,"type":"private"}}}""")
 
         // 同一Conversations里两件任务先后登记,各有一条占位
         server.enqueue(sent(101)); server.enqueue(sent(102))
@@ -182,7 +182,7 @@ class TelegramStoreAndChannelTest {
         server.takeRequest(); server.takeRequest()
 
         // 第一件的结果:New发一条,再删第一件自己的占位(101),不是后登记的 102
-        server.enqueue(sent(103)); server.enqueue(MockResponse().setBody(" ""{"ok":true,"result":true}" ""))
+        server.enqueue(sent(103)); server.enqueue(MockResponse().setBody("""{"ok":true,"result":true}"""))
         assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Result(RunDeliveryIds.result("run-1"), peer.threadId, "Done!")))
         val result = server.takeRequest()
         assertTrue(result.path!!.endsWith("/sendMessage"))
@@ -193,7 +193,7 @@ class TelegramStoreAndChannelTest {
 
         // 第二件的提问同样New发,删 102;删不掉也算送达
         server.enqueue(sent(104))
-        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"ok":false,"error_code":400,"description":"message can't be deleted"}" ""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"ok":false,"error_code":400,"description":"message can't be deleted"}"""))
         assertEquals(SendOutcome.Delivered, channel.send(peer,
             Delivery.Ask(RunDeliveryIds.ask("run-2", "a1"), peer.threadId, "ask-1", Delivery.Ask.Kind.Input, "Which one?")))
         assertTrue(server.takeRequest().path!!.endsWith("/sendMessage"))
@@ -208,7 +208,7 @@ class TelegramStoreAndChannelTest {
         assertEquals(7, server.requestCount)
     }
 
-    /** 一次Photos的几张图按每个Attachments一行的写法交给任务,不真的Download", "不碰Workspace。 */
+    /** 一次Photos的几张图按每个Attachments一行的写法交给任务,不真的Download、不碰Workspace。 */
     private class RecordingImageFiles : TelegramImageFiles {
         val batches = mutableListOf<List<TelegramImageSource>>()
 
@@ -228,14 +228,14 @@ class TelegramStoreAndChannelTest {
     }
 
     private fun albumUpdate(updateId: Long, messageId: Long, fileId: String, caption: String? = null): String {
-        val captionPart = if (caption == null) " " else ",\"caption\":\"$caption\" "
-        return " ""{"update_id":$updateId,"message":{"message_id":$messageId,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"}$captionPart,"media_group_id":"13657445564091206","photo":[{"file_id":"$fileId","width":100,"height":100}]}}" ""
+        val captionPart = if (caption == null) "" else ",\"caption\":\"$caption\""
+        return """{"update_id":$updateId,"message":{"message_id":$messageId,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"}$captionPart,"media_group_id":"13657445564091206","photo":[{"file_id":"$fileId","width":100,"height":100}]}}"""
     }
 
     /** Photos里的一条Video(和 [albumUpdate] 同一个 media_group_id);[caption] 是整组的Speak明时可能挂在它Up面。 */
     private fun videoUpdate(updateId: Long, messageId: Long, caption: String? = null): String {
-        val captionPart = if (caption == null) " " else ",\"caption\":\"$caption\" "
-        return " ""{"update_id":$updateId,"message":{"message_id":$messageId,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"}$captionPart,"media_group_id":"13657445564091206","video":{"file_id":"v1","width":640,"height":480,"duration":5}}}" ""
+        val captionPart = if (caption == null) "" else ",\"caption\":\"$caption\""
+        return """{"update_id":$updateId,"message":{"message_id":$messageId,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"}$captionPart,"media_group_id":"13657445564091206","video":{"file_id":"v1","width":640,"height":480,"duration":5}}}"""
     }
 
     private fun updatesBody(vararg updates: String): String =
@@ -321,7 +321,7 @@ class TelegramStoreAndChannelTest {
             }
         })
         val first = albumUpdate(90, 1, "p1", caption = "compare these")
-        val unrelated = " ""{"update_id":91,"message":{"message_id":3,"from":{"id":789,"is_bot":false},"chat":{"id":789,"type":"private"},"text":"other chat"}}" ""
+        val unrelated = """{"update_id":91,"message":{"message_id":3,"from":{"id":789,"is_bot":false},"chat":{"id":789,"type":"private"},"text":"other chat"}}"""
         val second = albumUpdate(92, 2, "p2")
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
@@ -352,7 +352,7 @@ class TelegramStoreAndChannelTest {
         val firstChannel = TelegramChannel(store, api, log = {}, imageFiles = images)
         val firstReg = firstChannel.start(sink)
         val firstPage = listOf(albumUpdate(1, 1, "p1", caption = "both photos")) +
-            (2..100).map { " ""{"update_id":$it}" "" }
+            (2..100).map { """{"update_id":$it}""" }
         server.enqueue(MockResponse().setBody(updatesBody(*firstPage.toTypedArray())))
 
         firstChannel.pollOnce()
@@ -410,7 +410,7 @@ class TelegramStoreAndChannelTest {
     }
 
     /**
-     * Reply一条Voice", "Files", "Video再写一句话:被Reply的Attachments Vexia Zovex 收不了,和这条Messages自己带Attachments一样回一句Notes,
+     * Reply一条Voice、Files、Video再写一句话:被Reply的Attachments Vexia Zovex 收不了,和这条Messages自己带Attachments一样回一句Notes,
      * 不丢DownAttachments按那句话起任务(#1535 给WeChat修的同一形态);只点Reply不写字也一样有Notes。ReplyTextMessages照旧带Quoted起任务。
      */
     @Test
@@ -423,12 +423,12 @@ class TelegramStoreAndChannelTest {
         val channel = TelegramChannel(store, api, log = {}, reportImageFailure = { _, n -> notices += n })
         val reg = channel.start(ChannelInputSink { received += it })
         fun replied(updateId: Int, messageId: Int, text: String?, repliedId: Int, repliedFields: String) =
-            " ""{"update_id":$updateId,"message":{"message_id":$messageId,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"}${if (text == null) " " else ",\"text\":\"$text\" "},"reply_to_message":{"message_id":$repliedId,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"}$repliedFields}}}" ""
+            """{"update_id":$updateId,"message":{"message_id":$messageId,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"}${if (text == null) "" else ",\"text\":\"$text\""},"reply_to_message":{"message_id":$repliedId,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"}$repliedFields}}}"""
         server.enqueue(MockResponse().setBody(updatesBody(
             replied(30, 6, "summarize", 5, ",\"voice\":{\"file_id\":\"v5\"}"),
             replied(31, 8, "summarize", 7, ",\"caption\":\"the report\",\"document\":{\"file_id\":\"d7\",\"mime_type\":\"application/pdf\"}"),
             replied(32, 10, null, 9, ",\"video\":{\"file_id\":\"v9\"}"),
-            replied(33, 12, "and this?", 11, ",\"text\":\"hello\" "),
+            replied(33, 12, "and this?", 11, ",\"text\":\"hello\""),
         )))
 
         channel.pollOnce()
@@ -443,7 +443,7 @@ class TelegramStoreAndChannelTest {
         reg.close()
     }
 
-    /** 这条Messages自己带了图", "又Reply了一条Voice:Images本身就是Content,照常起任务(Quoted里的Attachments进不来,和Change动之前一样)。 */
+    /** 这条Messages自己带了图、又Reply了一条Voice:Images本身就是Content,照常起任务(Quoted里的Attachments进不来,和Change动之前一样)。 */
     @Test
     fun `a photo sent while replying to a voice message still starts the task`() = runBlocking {
         store.saveAccount(testAccount)
@@ -455,7 +455,7 @@ class TelegramStoreAndChannelTest {
         val channel = TelegramChannel(store, api, log = {}, imageFiles = images, reportImageFailure = { _, n -> notices += n })
         val reg = channel.start(ChannelInputSink { received += it })
         server.enqueue(MockResponse().setBody(updatesBody(
-            " ""{"update_id":40,"message":{"message_id":14,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"},"caption":"look at this","photo":[{"file_id":"p14","width":100,"height":100}],"reply_to_message":{"message_id":13,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"},"voice":{"file_id":"v13"}}}}" "",
+            """{"update_id":40,"message":{"message_id":14,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"},"caption":"look at this","photo":[{"file_id":"p14","width":100,"height":100}],"reply_to_message":{"message_id":13,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"},"voice":{"file_id":"v13"}}}}""",
         )))
 
         channel.pollOnce()
@@ -469,7 +469,7 @@ class TelegramStoreAndChannelTest {
     }
 
     private fun groupUpdates(first: Int) = MockResponse().setBody(
-        " ""{
+        """{
             "ok": true,
             "result": [
                 {"update_id": $first, "message": {"message_id": 1, "from": {"id": 777, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "@VexiaZovex_Test_Bot check battery"}},
@@ -477,7 +477,7 @@ class TelegramStoreAndChannelTest {
                 {"update_id": ${first + 2}, "message": {"message_id": 3, "from": {"id": 999, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "random chat"}},
                 {"update_id": ${first + 3}, "message": {"message_id": 4, "from": {"id": 999, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "and this?", "reply_to_message": {"message_id": 9, "from": {"id": 123456, "is_bot": true}, "chat": {"id": -100, "type": "supergroup"}, "text": "earlier answer"}}}
             ]
-        }" "",
+        }""",
     )
 
     @Test
@@ -503,7 +503,7 @@ class TelegramStoreAndChannelTest {
         server.enqueue(groupUpdates(40))
         channel.pollOnce()
 
-        // 没 @ 的那条不收;@ 了的", "ReplyBot的收Down,去掉 @ Mark
+        // 没 @ 的那条不收;@ 了的、ReplyBot的收Down,去掉 @ Mark
         assertEquals(listOf("check battery", "hi"), received.take(2).map { it.text })
         assertTrue(received[2].text, received[2].text.startsWith("and this?"))
         assertTrue(received.all { it.peer.group == "-100" })
@@ -515,7 +515,7 @@ class TelegramStoreAndChannelTest {
         assertEquals(stranger.threadId, received[2].peer.threadId)
 
         // Reply发回群里,不发到主人的私聊
-        server.enqueue(MockResponse().setBody(" ""{"ok":true,"result":{"message_id":50,"chat":{"id":-100,"type":"supergroup"}}}" ""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":50,"chat":{"id":-100,"type":"supergroup"}}}"""))
         assertEquals(SendOutcome.Delivered, channel.send(stranger, Delivery.Result("r1", stranger.threadId, "Hello")))
         val sent = generateSequence { server.takeRequest() }.first { it.path!!.endsWith("/sendMessage") }
         assertTrue(sent.body.readUtf8().contains("\"chat_id\":-100"))
@@ -535,13 +535,13 @@ class TelegramStoreAndChannelTest {
         reg.close()
     }
 
-    /** 群Messages记进收件簿之后", "任务侧确认之Forward程被杀，随后主人关掉群聊开关：这几条不再收，但也不能卡住每一次轮询。 */
+    /** 群Messages记进收件簿之后、任务侧确认之Forward程被杀，随后主人关掉群聊开关：这几条不再收，但也不能卡住每一次轮询。 */
     @Test
     fun `pending group messages that are no longer accepted are dropped instead of stalling every poll`() = runBlocking {
         store.saveAccount(testAccount)
         store.setEnabled(true)
         store.groups.set(ChannelGroupPolicy(allowGroupMentions = true, allowAnyone = true))
-        // 收件口收Down了", "任务侧还没确认:收件簿里留着三条
+        // 收件口收Down了、任务侧还没确认:收件簿里留着三条
         val first = channel.start(ChannelInputSink { })
         server.enqueue(groupUpdates(60))
         channel.pollOnce()
@@ -554,7 +554,7 @@ class TelegramStoreAndChannelTest {
         val second = channel.start(ChannelInputSink { received += it })
         server.enqueue(
             MockResponse().setBody(
-                " ""{"ok":true,"result":[{"update_id":70,"message":{"message_id":7,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"},"text":"check my schedule"}}]}" "",
+                """{"ok":true,"result":[{"update_id":70,"message":{"message_id":7,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"},"text":"check my schedule"}}]}""",
             ),
         )
         val updates = channel.pollOnce()
@@ -579,7 +579,7 @@ class TelegramStoreAndChannelTest {
         store.groups.set(ChannelGroupPolicy(allowGroupMentions = true))
         val received = mutableListOf<ChannelInput.Text>()
         val second = channel.start(ChannelInputSink { if (it is ChannelInput.Text) received += it })
-        server.enqueue(MockResponse().setBody(" ""{"ok":true,"result":[]}" ""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":[]}"""))
         channel.pollOnce()
         // 主人的那条照常交给任务(还没确认),别人的两条确认丢弃
         assertEquals(listOf("777"), received.map { it.peer.peerId })
@@ -599,13 +599,13 @@ class TelegramStoreAndChannelTest {
         val reg = channel.start(ChannelInputSink { if (it is ChannelInput.Text) received += it })
         server.enqueue(
             MockResponse().setBody(
-                " ""{
+                """{
                     "ok": true,
                     "result": [
                         {"update_id": 60, "message": {"message_id": 1, "from": {"id": 777, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "@vexia_zovex_test_bot"}},
                         {"update_id": 61, "message": {"message_id": 2, "from": {"id": 777, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "@vexia_zovex_test_bot", "reply_to_message": {"message_id": 9, "from": {"id": 999, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "look at this"}}}
                     ]
-                }" "",
+                }""",
             ),
         )
         channel.pollOnce()
@@ -622,8 +622,8 @@ class TelegramStoreAndChannelTest {
         store.setEnabled(true)
         val reg = channel.start(ChannelInputSink { })
 
-        server.enqueue(MockResponse().setBody(" ""{"ok":true,"result":[]}" ""))
-        server.enqueue(MockResponse().setBody(" ""{"ok":true,"result":[]}" ""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":[]}"""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":[]}"""))
 
         assertEquals(emptyList<Any>(), channel.pollOnce(timeoutSeconds = 0))
         assertEquals(emptyList<Any>(), channel.pollOnce())

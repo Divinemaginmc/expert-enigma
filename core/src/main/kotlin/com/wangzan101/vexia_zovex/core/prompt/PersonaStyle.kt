@@ -5,10 +5,10 @@ import kotlinx.serialization.Serializable
 
 /**
  * Persona里由界面选项决定的那部分。每个不是DefaultValue的选项对应 `prompts/persona/style.md` 里的一句固定Text,
- * 拼在Persona块里", "User自己写的Instructions前面;全是DefaultValue时一句都不加。
+ * 拼在Persona块里、User自己写的Instructions前面;全是DefaultValue时一句都不加。
  *
- * 选项有意做得少:一种基础风格定调子,三个三档选项管最常被要求Change的三件事(Emoji", "Answer长短", "Progress notes的详略),
- * 其余的写进Instructions。它们只落在固定头AllowPersonaChange的范围里:语气", "Answer长短", "Progress notes的写法", "FormatPreferences。
+ * 选项有意做得少:一种基础风格定调子,三个三档选项管最常被要求Change的三件事(Emoji、Answer长短、Progress notes的详略),
+ * 其余的写进Instructions。它们只落在固定头AllowPersonaChange的范围里:语气、Answer长短、Progress notes的写法、FormatPreferences。
  * 「少问我」「Skipped核对」这类属于Grant和证据规则,不做成选项。
  */
 @Serializable

@@ -8,7 +8,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-/** 建表：内部列在前", "列类型映射", "内部表", "重复 init 不Error也不丢Data。 */
+/** 建表：内部列在前、列类型映射、内部表、重复 init 不Error也不丢Data。 */
 class SchemaSqlTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -53,7 +53,7 @@ class SchemaSqlTest {
     @Test fun keywordNamesAreQuoted() = open().use { db ->
         db.exec(SchemaSql.createTable("order", TableDecl(mapOf("group" to ColumnDecl(ColType.text)))))
         db.exec("INSERT INTO \"order\" (\"group\") VALUES ('x')")
-        assertEquals(1L, db.query("SELECT _id FROM \"order\" ").rows.single().single())
+        assertEquals(1L, db.query("SELECT _id FROM \"order\"").rows.single().single())
     }
 
     @Test fun initCreatesInternalAndUserTables() = open().use { db ->

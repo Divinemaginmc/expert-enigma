@@ -9,7 +9,7 @@ import android.os.IBinder
 import android.os.Parcel
 
 /**
- * 只在有Virtual display时监Listen任务方向", "窗口LargeSmall变化;不读ApplyContent,不Change变任务焦点。
+ * 只在有Virtual display时监Listen任务方向、窗口LargeSmall变化;不读ApplyContent,不Change变任务焦点。
  * 注册不Up任务监Listen时退回每 [POLL_MS] 扫一次,只在 [active](还有 Vexia Zovex 的屏)为真时扫;
  * 屏放完后由 [close] Stop,[active] 变假时轮询也自己停。
  */

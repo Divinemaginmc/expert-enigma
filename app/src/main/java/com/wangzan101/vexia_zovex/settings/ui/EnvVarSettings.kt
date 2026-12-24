@@ -53,7 +53,7 @@ import java.util.Locale
 internal const val ENV_VAR_MASK = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
 
 internal fun formatEnvVarDisplayValue(value: String, revealed: Boolean): String = when {
-    value.isEmpty() -> " "
+    value.isEmpty() -> ""
     revealed -> value
     else -> ENV_VAR_MASK
 }

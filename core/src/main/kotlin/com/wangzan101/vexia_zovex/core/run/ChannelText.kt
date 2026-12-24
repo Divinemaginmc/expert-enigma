@@ -8,10 +8,10 @@ enum class ChannelMarkup {
     /** Discord 原生Supported Markdown,原样Send。 */
     Markdown,
 
-    /** Slack mrkdwn:单星号加粗", "Down划线斜体", "`<url|text>` 链接。 */
+    /** Slack mrkdwn:单星号加粗、Down划线斜体、`<url|text>` 链接。 */
     SlackMrkdwn,
 
-    /** 去掉Mark的Plain text:WeChat", "Telegram(未启用 parse_mode,Mark会原样Show)。 */
+    /** 去掉Mark的Plain text:WeChat、Telegram(未启用 parse_mode,Mark会原样Show)。 */
     Plain,
 }
 
@@ -28,8 +28,8 @@ object ChannelText {
     }
 
     /**
-     * 每段不超过 [maxLen] 个 UTF-16 单元。在窗口后 2/3 里依次找:空行(段落)", "Use行", "
-     * 句末标点(。！？；!? 及后跟空白的 .)", "空格;都None才硬切,硬切不拆代理对。
+     * 每段不超过 [maxLen] 个 UTF-16 单元。在窗口后 2/3 里依次找:空行(段落)、Use行、
+     * 句末标点(。！？；!? 及后跟空白的 .)、空格;都None才硬切,硬切不拆代理对。
      * 切口处的空白不进Down一条;[keepIndent] 时Down一条开头那一行的缩进保留。Markdown 渠道不保留:
      * 切口不会补开代码块围栏,Line start的缩进在那里可能被当成Format。
      */
@@ -55,7 +55,7 @@ object ChannelText {
             pos += cut
             val skipFrom = pos
             while (pos < normalized.length && normalized[pos].isWhitespace()) pos++
-            // Skipped的空白里有Use行时退回到Last一个Use行之后:Down一行开头的缩进(代码", "堆栈)留着
+            // Skipped的空白里有Use行时退回到Last一个Use行之后:Down一行开头的缩进(代码、堆栈)留着
             val lineStart = normalized.lastIndexOf('\n', pos - 1)
             if (keepIndent && lineStart >= skipFrom) pos = lineStart + 1
         }
@@ -84,7 +84,7 @@ object ChannelText {
             // 代码块Content原样保留;Slack 用Don’t sendLanguageMark的 ``` 围栏,Plain text直接去掉围栏。
             if (slack) out.append("```").append(escapeSlack(body.trimEnd('\n'))).append("```")
             else out.append(body.trimEnd('\n'))
-            if (close == null) { rest = " "; break }
+            if (close == null) { rest = ""; break }
             rest = rest.substring(close.range.last + 1)
         }
         out.append(convertProse(rest, slack))
@@ -93,7 +93,7 @@ object ChannelText {
 
     private fun convertProse(text: String, slack: Boolean): String {
         if (text.isEmpty()) return text
-        // 行内代码先Use成占位符,里面的星号", "方括号不参与转Use;先认三反引号再认单反引号。
+        // 行内代码先Use成占位符,里面的星号、方括号不参与转Use;先认三反引号再认单反引号。
         val codes = mutableListOf<String>()
         var s = INLINE_TRIPLE_CODE.replace(text) { m ->
             codes += m.groupValues[1]
@@ -115,9 +115,9 @@ object ChannelText {
         s = BOLD.replace(s) { m -> if (slack) "\u0001${m.groupValues[1].ifEmpty { m.groupValues[2] }}\u0001" else m.groupValues[1].ifEmpty { m.groupValues[2] } }
         s = ITALIC.replace(s) { m -> if (slack) "_${m.groupValues[1]}_" else m.groupValues[1] }
         s = STRIKE.replace(s) { m -> if (slack) "~${m.groupValues[1]}~" else m.groupValues[1] }
-        s = RULE.replace(s, " ")
+        s = RULE.replace(s, "")
         s = BULLET.replace(s) { m -> "${m.groupValues[1]}• " }
-        if (!slack) s = QUOTE.replace(s, " ")
+        if (!slack) s = QUOTE.replace(s, "")
         s = s.replace('\u0001', '*')
         s = LINK_TOKEN.replace(s) { m -> links[m.groupValues[1].toInt()] }
         return CODE_TOKEN.replace(s) { m ->
@@ -128,13 +128,13 @@ object ChannelText {
 
     /** Slack 要求转义 & < >;Line start的 > 是QuotedMark,保留。 */
     private fun escapeSlack(s: String): String = s.split('\n').joinToString("\n") { line ->
-        val quote = if (line.startsWith(">")) ">" else " "
+        val quote = if (line.startsWith(">")) ">" else ""
         quote + line.substring(quote.length).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     }
 
     private const val CJK_SENTENCE_END = "。！？；…"
     private const val ASCII_SENTENCE_END = ".!?;"
-    // 按 CommonMark 认围栏代码块:开栏", "闭栏都在Line start(最多 3 空格缩进),行内的 ```x``` 归行内代码。
+    // 按 CommonMark 认围栏代码块:开栏、闭栏都在Line start(最多 3 空格缩进),行内的 ```x``` 归行内代码。
     private val FENCE_OPEN = Regex("(?m)^ {0,3}```[^\\n`]*(?:\\r?\\n|\\z)")
     private val FENCE_CLOSE = Regex("(?m)^ {0,3}```[ \\t]*(?=\\r?\\n|\\z)")
     private val INLINE_TRIPLE_CODE = Regex("```((?:(?!```)[^\\n])+?)```")

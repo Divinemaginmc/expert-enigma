@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.chat
 import kotlinx.serialization.Serializable
 
 /**
- * Conversations里的一通Voice call:接通的时刻", "Hang up的时刻和原因", "有NoneSpeakUp话。
+ * Conversations里的一通Voice call:接通的时刻、Hang up的时刻和原因、有NoneSpeakUp话。
  * 通话里Speak的每一轮照常存进Conversations([com.wangzan101.vexia_zovex.core.agent.Turn.callId] 指回这里的 [id]),
  * 这份Records只给界面用:Chat页在那几轮前后画「Voice call · 9:41」「通话Until · 3:12」,
  * 通话页RightUp角的「通话Records」列出它们。一句话没Speak的通话也记一条,Chat页画成一行。

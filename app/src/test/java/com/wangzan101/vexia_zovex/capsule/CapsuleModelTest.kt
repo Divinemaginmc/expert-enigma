@@ -56,7 +56,7 @@ class CapsuleModelTest {
     @Test fun noTasksHiddenDuringTasksIdleIconWhenAlways() {
         assertEquals(CapsuleView.Hidden, model.update(inputs(), 0))
         assertEquals(CapsuleKind.Idle, shown(model.update(inputs(mode = CapsuleMode.Always), 0)).kind)
-        // Always也照样在 Vexia Zovex 界面里", "锁屏时不Show
+        // Always也照样在 Vexia Zovex 界面里、锁屏时不Show
         assertEquals(CapsuleView.Hidden, model.update(inputs(mode = CapsuleMode.Always, foreground = true), 0))
         assertEquals(CapsuleView.Hidden, model.update(inputs(mode = CapsuleMode.Always, interactive = false), 0))
     }
@@ -72,7 +72,7 @@ class CapsuleModelTest {
             assertEquals("c-k", v.conversationId)
             assertTrue(v.pill)
         }
-        // 开关是「从不Show」", "在 Vexia Zovex 里", "锁屏时照样不Show(靠Notifications)
+        // 开关是「从不Show」、在 Vexia Zovex 里、锁屏时照样不Show(靠Notifications)
         assertEquals(CapsuleView.Hidden, model.update(inputs(mode = CapsuleMode.Off, kept = kept), 0))
         assertEquals(CapsuleView.Hidden, model.update(inputs(foreground = true, kept = kept), 0))
         assertEquals(CapsuleView.Hidden, model.update(inputs(interactive = false, kept = kept), 0))
@@ -122,7 +122,7 @@ class CapsuleModelTest {
         assertEquals(CapsuleKind.HandedOver, bar.kind)
         assertEquals(CapsuleModel.HANDED_OVER, bar.text)
         assertEquals("Pay · Tap the right side when done", bar.detail)
-        // 已Hand back", "循环还没往Down走:不再要You
+        // 已Hand back、循环还没往Down走:不再要You
         assertEquals(CapsuleKind.Running, line(takeover).kind)
     }
 
@@ -284,7 +284,7 @@ class CapsuleModelTest {
     }
 
     @Test fun endedWhileHiddenCountsItsTimeToo() {
-        // 在 Vexia Zovex 里Until", "过了 10 秒才回到别的 App:不再出现
+        // 在 Vexia Zovex 里Until、过了 10 秒才回到别的 App:不再出现
         val a = run("a", TaskState.Succeeded("OK了"))
         assertEquals(CapsuleView.Hidden, model.update(inputs(a, foreground = true), 0))
         assertEquals(CapsuleView.Hidden, model.update(inputs(a), 60_000))
@@ -349,7 +349,7 @@ class CapsuleModelTest {
         val idle = shown(model.update(inputs(mode = CapsuleMode.Always), 1_000 + CapsuleModel.LINGER_MS + 60_000))
         assertEquals(CapsuleKind.Idle, idle.kind)
         assertEquals(listOf("a" to CapsuleKind.Done), model.unseen().map { it.run.key to it.kind })
-        // 锁屏", "进别的Conversations都不算看过
+        // 锁屏、进别的Conversations都不算看过
         model.update(inputs(mode = CapsuleMode.Always, interactive = false), 200_000)
         model.update(inputs(mode = CapsuleMode.Always, foreground = true, viewing = "c-other"), 210_000)
         assertEquals(listOf("a"), model.unseen().map { it.run.key })
@@ -477,7 +477,7 @@ class CapsuleModelTest {
 
     @Test fun afterHandBackTheNextOneNeedsYouAtOnce() {
         model.update(inputs(queued("a", 0, 1, Takeover.Stage.HandedOver), queued("b", 1, 0)), 0)
-        // a Hand back", "接着做:b 排到最前,马Up成为「需要You」(不等Use句的节流)
+        // a Hand back、接着做:b 排到最前,马Up成为「需要You」(不等Use句的节流)
         val v = shown(model.update(inputs(run("a", running("接着做")), queued("b", 0, 0)), 100))
         assertEquals(CapsuleKind.NeedTakeover to "b", v.kind to v.runKey)
         assertEquals(0, model.cardRuns().first { it.run.key == "b" }.ahead)
@@ -489,7 +489,7 @@ class CapsuleModelTest {
         assertEquals(1f, CapsuleFade.alpha(CapsuleKind.Running, 0, pill = false, idleFor = CapsuleFade.IDLE_MS - 1))
         assertEquals(CapsuleFade.BALL, CapsuleFade.alpha(CapsuleKind.Running, 0, pill = false, idleFor = CapsuleFade.IDLE_MS))
         assertEquals(CapsuleFade.BALL, CapsuleFade.alpha(CapsuleKind.Done, 0, pill = false, idleFor = 60_000))
-        // Expand着", "Needs you", "别的几件里有Needs you的", "「Your turn」那一条:不淡
+        // Expand着、Needs you、别的几件里有Needs you的、「Your turn」那一条:不淡
         assertEquals(1f, CapsuleFade.alpha(CapsuleKind.Done, 0, pill = true, idleFor = 60_000))
         assertEquals(1f, CapsuleFade.alpha(CapsuleKind.NeedConfirm, 1, pill = false, idleFor = 60_000))
         assertEquals(1f, CapsuleFade.alpha(CapsuleKind.Running, 1, pill = false, idleFor = 60_000))
@@ -513,7 +513,7 @@ class CapsuleModelTest {
         assertEquals("Needed your OK：Send，点开处理", CapsuleCopy.describe(CapsuleView.Shown(CapsuleKind.NeedConfirm, "Needed your OK：Send")))
         assertEquals("Vexia Zovex On hold：Queued，点开看Details", CapsuleCopy.describe(CapsuleView.Shown(CapsuleKind.Held, "On hold：Queued")))
         assertEquals("Vexia Zovex Done · tap to see the result", CapsuleCopy.describe(CapsuleView.Shown(CapsuleKind.Done, "Done · tap to see the result")))
-        assertEquals(CapsuleCopy.IDLE, CapsuleCopy.describe(CapsuleView.Shown(CapsuleKind.Idle, " ")))
+        assertEquals(CapsuleCopy.IDLE, CapsuleCopy.describe(CapsuleView.Shown(CapsuleKind.Idle, "")))
     }
 
     // ---------- Worth a look ----------
@@ -526,8 +526,8 @@ class CapsuleModelTest {
         val v = shown(model.update(notices(3), 0))
         assertEquals(CapsuleKind.Notice, v.kind)
         assertEquals(3, v.count)
-        // 胶囊Up不写任何字(更不会有Notifications里的字),也不Expand", "不Scheduled变
-        assertEquals(" ", v.text)
+        // 胶囊Up不写任何字(更不会有Notifications里的字),也不Expand、不Scheduled变
+        assertEquals("", v.text)
         assertNull(v.detail)
         assertTrue(!v.pill)
         assertNull(v.runKey)
@@ -553,7 +553,7 @@ class CapsuleModelTest {
         for (mode in listOf(CapsuleMode.Always, CapsuleMode.DuringTasks)) for ((r, kind) in live) {
             assertEquals(kind, shown(CapsuleModel().update(notices(2, r, mode = mode), 0)).kind)
         }
-        // 刚Until的结果(Done", "Could not finish it", "Stopped)先停着,停完才是提醒
+        // 刚Until的结果(Done、Could not finish it、Stopped)先停着,停完才是提醒
         for (end in listOf(TaskState.Succeeded("OK了"), TaskState.Failed("不行", FailKind.Model), TaskState.Cancelled)) {
             val m = CapsuleModel()
             val done = run("a", end)

@@ -26,9 +26,9 @@ data class PlanLine(val id: String, val whenText: String, val say: String)
 /**
  * 外拨带任务的人设Phone的预备台词和选句。
  *
- * - 拨号时 [prep] 让思考Model并行写两份 JSON:来意和Other partyListen完来意后可能的回应", "整通Phone都可能被问到的细节(常驻问答);
- *   写OK就交给会话先合成(见 [bind])。没写OK之前", "or写不出来时,每轮都交给Model现Think。
- * - Other partySpeak完一句([turn]):决策Server在准备OK回应", "常驻问答", "卡Up的Common lines", "「只是应一声」「跟这件事None关」(专注开着时)
+ * - 拨号时 [prep] 让思考Model并行写两份 JSON:来意和Other partyListen完来意后可能的回应、整通Phone都可能被问到的细节(常驻问答);
+ *   写OK就交给会话先合成(见 [bind])。没写OK之前、or写不出来时,每轮都交给Model现Think。
+ * - Other partySpeak完一句([turn]):决策Server在准备OK回应、常驻问答、卡Up的Common lines、「只是应一声」「跟这件事None关」(专注开着时)
  *   和「另外回应」里Choose;概率够([threshold])就直接播准备OK那句,否则先垫一句(Other party在问就垫「Think一Down」那句)再交给Model现Think。
  *   决策Server限时 [decideTimeoutMs],到点当没选Medium。
  * - 每Speak完一段,Background按通话Records再预测一轮Other party可能的回应([next])。
@@ -37,7 +37,7 @@ data class PlanLine(val id: String, val whenText: String, val say: String)
  */
 class CallPlanner(
     private val cfg: CallPersonaConfig,
-    /** 交给Model的任务Text(目标", "必问", "背景", "边界)。 */
+    /** 交给Model的任务Text(目标、必问、背景、边界)。 */
     private val task: String,
     /** 这类PhoneOther party常会问的事(场景模板带的),None为 null。 */
     private val commonAsks: String?,
@@ -81,7 +81,7 @@ class CallPlanner(
         }
     }
 
-    /** 写来意", "回应和常驻问答。整份都没写出来时Back false,Phone照常现Think。 */
+    /** 写来意、回应和常驻问答。整份都没写出来时Back false,Phone照常现Think。 */
     suspend fun prep(): Boolean = coroutineScope {
         val user = buildString {
             append("任务：\n").append(task)
@@ -226,7 +226,7 @@ class CallPlanner(
             return runCatching { Json.parseToJsonElement(m.value) as? JsonObject }.getOrNull()
         }
 
-        /** Model写的一组句子;id 加前缀", "只留字母数字Down划线", "去重,不会和固定选项撞Up。 */
+        /** Model写的一组句子;id 加前缀、只留字母数字Down划线、去重,不会和固定选项撞Up。 */
         internal fun lines(e: kotlinx.serialization.json.JsonElement?, prefix: String): List<PlanLine> {
             val seen = HashSet<String>()
             return (e as? JsonArray).orEmpty().mapNotNull { x ->

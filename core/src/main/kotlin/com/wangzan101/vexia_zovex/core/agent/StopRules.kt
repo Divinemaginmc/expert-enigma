@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.core.tool.Outcome
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Stop规则:任务什么时候", "以什么结局Until(Discard", "守卫叫停", "ModelError", "没给出Answer", "Steps用完)。办完不在这里:
+ * Stop规则:任务什么时候、以什么结局Until(Discard、守卫叫停、ModelError、没给出Answer、Steps用完)。办完不在这里:
  * Don’t sendTool calling的Reply就是Answer,由循环核对后交出。纯函数;结局里给User看的Speak明不发给Model。
  */
 internal object StopRules {

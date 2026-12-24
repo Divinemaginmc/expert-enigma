@@ -27,9 +27,9 @@ internal suspend fun readAloud(
 }
 
 /**
- * 迁移后的Read aloud入口:Model从Directory解析", "经同一控制器/注册表创建,Voice", "Speed留在 [settings]。
- * 不限字数:整条Answer按句子分段,一段一段读完。Model能流式", "Speed是 1.0 时边合成边读,不能时Play器退回整段合成。
- * 未选Model", "Turn off总开关or文本为空时静默Skipped;解析Error抛给Calls方Show。
+ * 迁移后的Read aloud入口:Model从Directory解析、经同一控制器/注册表创建,Voice、Speed留在 [settings]。
+ * 不限字数:整条Answer按句子分段,一段一段读完。Model能流式、Speed是 1.0 时边合成边读,不能时Play器退回整段合成。
+ * 未选Model、Turn off总开关or文本为空时静默Skipped;解析Error抛给Calls方Show。
  */
 internal suspend fun readAloudMigrated(
     text: String,

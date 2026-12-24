@@ -11,11 +11,11 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** 动作对 App orWeb界面Status的实际效果:按动作前后的界面Status(元素表", "控件Status", "Input焦点", "在哪)判出,画面差异只作旁证;[wire] 是结果里 effect.kind 的写法。 */
+/** 动作对 App orWeb界面Status的实际效果:按动作前后的界面Status(元素表、控件Status、Input焦点、在哪)判出,画面差异只作旁证;[wire] 是结果里 effect.kind 的写法。 */
 enum class EffectKind(val wire: String) {
     /** 界面明显变了,和这个动作对得Up。 */
     Done("done"),
-    /** 只有Small的局部变化(焦点", "开关", "一两个元素),or可能还在加载:要看一眼结果。 */
+    /** 只有Small的局部变化(焦点、开关、一两个元素),or可能还在加载:要看一眼结果。 */
     SmallChange("small_change"),
     /** 什么都没变:Use个How-tos,别原样再来。 */
     NoEffect("no_effect"),
@@ -29,8 +29,8 @@ enum class EffectKind(val wire: String) {
 
 /**
  * 动作前后界面Status(元素表)的结构差异。元素按Content对齐(角色 + Name + 资源 ID + 是否Notes语),不看编号(各次Reading the screen的编号不通用):
- * 同Content同Location同Status算没变,只是控件Status([UiElement.states])变了算 [toggled],同ContentUse了Location算 [moved](Scroll", "重排),
- * 同一个Input框里的字变了算 [edited],其余是 [added]/[removed]。[focusMoved]:有Input焦点的元素Use了(or焦点出现", "消失)。
+ * 同Content同Location同Status算没变,只是控件Status([UiElement.states])变了算 [toggled],同ContentUse了Location算 [moved](Scroll、重排),
+ * 同一个Input框里的字变了算 [edited],其余是 [added]/[removed]。[focusMoved]:有Input焦点的元素Use了(or焦点出现、消失)。
  * 只看有信息量的元素([UiElement.meaningful])。
  */
 data class InterfaceDiff(
@@ -87,7 +87,7 @@ data class InterfaceDiff(
 }
 
 /**
- * 动作之后到的New地方:[name] 是通用的Speak法(App Package名", "网站主机名,和读界面时的「在哪」一致),
+ * 动作之后到的New地方:[name] 是通用的Speak法(App Package名、网站主机名,和读界面时的「在哪」一致),
  * [kind] 与 [detail] 是这一种界面自己的细节(Phone "app":{package};Web "web":{url,title,tabId})。
  */
 data class NewPlace(val name: String, val kind: String, val detail: JsonObject)
@@ -99,9 +99,9 @@ data class NewPlace(val name: String, val kind: String, val detail: JsonObject)
 data class Readback(val text: String?, val secret: Boolean, val matches: Boolean)
 
 /**
- * 判效果用的", "FromPort的事实:[changed] Port在动作里核实的变没变;[switchedTo] Port看到前台Use成的 App;
- * [verified] Input写完当场读回一致;[loading] PortSpeak页面还没静Down来(网络", "导航还在途);
- * [onUserScreen] 动作让这个 App 开到了User的主屏Up", "留在那里(User正用着它),Vexia Zovex 的屏Up看不出变化也不是没点Up。
+ * 判效果用的、FromPort的事实:[changed] Port在动作里核实的变没变;[switchedTo] Port看到前台Use成的 App;
+ * [verified] Input写完当场读回一致;[loading] PortSpeak页面还没静Down来(网络、导航还在途);
+ * [onUserScreen] 动作让这个 App 开到了User的主屏Up、留在那里(User正用着它),Vexia Zovex 的屏Up看不出变化也不是没点Up。
  */
 data class PortFacts(
     val changed: Boolean? = null,
@@ -112,9 +112,9 @@ data class PortFacts(
 )
 
 /**
- * 一个动作的实际效果:种类", "去了哪(Use地方时)", "界面结构与画面的差异", "Input的读回", "可能还在加载。
+ * 一个动作的实际效果:种类、去了哪(Use地方时)、界面结构与画面的差异、Input的读回、可能还在加载。
  * [treeBlind]:没看到变化(种类仍是 [EffectKind.NoEffect]),但this screen的树读不出点的那一处(树不能用,or缺了一块而点不在任何元素Up),
- * 只Change了焦点", "HideStatus的点看起来也一样,不能Speak没点Up。
+ * 只Change了焦点、HideStatus的点看起来也一样,不能Speak没点Up。
  */
 data class ActionEffect(
     val kind: EffectKind,
@@ -149,7 +149,7 @@ data class ActionEffect(
         const val HIDDEN = "(hidden)"
         private const val READBACK_MAX = 200
 
-        /** 看不出变化也不能Speak没点Up的动作:点和手势(只Change焦点", "HideStatus时树和画面都可能不动)。 */
+        /** 看不出变化也不能Speak没点Up的动作:点和手势(只Change焦点、HideStatus时树和画面都可能不动)。 */
         private val BLIND_VERBS = setOf(Verb.Tap, Verb.PhoneGesture)
 
         /**
@@ -218,11 +218,11 @@ data class ActionEffect(
             moved(before, after)?.let { return ActionEffect(EffectKind.PlaceChanged, it, frame = frame) }
             val diff = InterfaceDiff.between(before, after)
             val readback = if ((verb == Verb.TypeText || verb == Verb.ClearText) && !pressedEnter) {
-                readback(after, target, if (verb == Verb.ClearText) " " else typed, secret)
+                readback(after, target, if (verb == Verb.ClearText) "" else typed, secret)
             } else null
             val kind = when {
                 readback != null && !readback.secret && readback.matches -> EffectKind.Done
-                // Port写完当场读回过", "一致,而这份界面里找不到那个框(or是Password框):按Port的核对算
+                // Port写完当场读回过、一致,而这份界面里找不到那个框(or是Password框):按Port的核对算
                 port.verified && (readback == null || readback.secret) && !pressedEnter -> EffectKind.Done
                 readback != null && !readback.secret -> if (diff.none && frame?.visible != true) EffectKind.NoEffect else EffectKind.SmallChange
                 diff.major -> EffectKind.Done
@@ -254,7 +254,7 @@ data class ActionEffect(
         }
 
         /**
-         * 此刻Input框里的字:同一个框(同角色同资源 ID", "Location相近)优先,其次有焦点的Input框;找不到为 null(不报读回)。
+         * 此刻Input框里的字:同一个框(同角色同资源 ID、Location相近)优先,其次有焦点的Input框;找不到为 null(不报读回)。
          * [want] 是应有的字(Clear时为空串);没给为 null 时不读回。
          */
         private fun readback(after: ScreenSnapshot, target: UiElement?, want: String?, secret: Boolean): Readback? {
@@ -265,7 +265,7 @@ data class ActionEffect(
                     ?.takeIf { distance(it, t) <= EffectTuning.SAME_FIELD }
             } ?: fields.firstOrNull { it.focused } ?: return null
             if (secret || field.secret) return Readback(null, secret = true, matches = false)
-            val text = if (field.hint) " " else field.name
+            val text = if (field.hint) "" else field.name
             return Readback(text, secret = false, matches = norm(text) == norm(want))
         }
 

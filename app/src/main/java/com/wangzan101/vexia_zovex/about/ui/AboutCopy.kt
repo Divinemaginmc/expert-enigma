@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.about.CheckStatus
 import com.wangzan101.vexia_zovex.about.VexiaZovexLinks
 import com.wangzan101.vexia_zovex.about.UpdateState
 
-/** 关于页的Text,以及「Check for updates」一行", "Settings首页「关于 Vexia Zovex」一行", "Sidebar入口Up的Notes怎么Show。 */
+/** 关于页的Text,以及「Check for updates」一行、Settings首页「关于 Vexia Zovex」一行、Sidebar入口Up的Notes怎么Show。 */
 object AboutCopy {
     val TITLE: String get() = tr(R.string.settings_about)
     val TAGLINE: String get() = tr(R.string.about_tagline)
@@ -67,7 +67,7 @@ object AboutCopy {
 
     /** 「Current 0.1.0 Beta · 2026-11-05 发布」;不知道发布Date时只写CurrentVersions。 */
     fun updateSub(current: String, beta: Boolean, date: String?): String =
-        tr(R.string.about_current, current + if (beta) " $BETA" else " ") + (date?.let { tr(R.string.about_released_on, it) } ?: " ")
+        tr(R.string.about_current, current + if (beta) " $BETA" else "") + (date?.let { tr(R.string.about_released_on, it) } ?: "")
 
     /** 「Check for updates」一行Right边:正在查转圈,有New版写Versions号带红点,查过一次写结果;从没查过什么都不写。 */
     data class CheckValue(val text: String?, val dot: Boolean = false, val spinner: Boolean = false, val highlight: Boolean = false)

@@ -5,10 +5,10 @@ import com.wangzan101.vexia_zovex.settings.ui.SettingsDestination.ModelRoute
 import com.wangzan101.vexia_zovex.settings.ui.SettingsDestination.Page
 
 /**
- * SettingsSearch能找到的页面和页内条目。顺序就是同分时的先后,按Settings首页从Up到Down", "再到各级子页排。
+ * SettingsSearch能找到的页面和页内条目。顺序就是同分时的先后,按Settings首页从Up到Down、再到各级子页排。
  *
  * 加了New的Settings子页([SettingsPage]),在这里登记一条,or者在 [unindexedPages] 写明为什么不登记;
- * `SettingsSearchIndexTest` 会核对两边。条目的Title", "所在Location和同义选项都用Settings里本来的字符串资源,
+ * `SettingsSearchIndexTest` 会核对两边。条目的Title、所在Location和同义选项都用Settings里本来的字符串资源,
  * 所以 13 种界面LanguageAutomatic跟Up,不另写关键词。
  */
 internal object SettingsSearchIndex {
@@ -133,7 +133,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("recommendations", Page(SettingsPage.Recommendations), R.string.recommendations_title, listOf(SIDEBAR)),
     )
 
-    /** Settings里有", "但不进Search的子页,和不登记的原因。 */
+    /** Settings里有、但不进Search的子页,和不登记的原因。 */
     val unindexedPages: Map<SettingsPage, String> = mapOf(
         SettingsPage.Home to "Settings首页本身,Search框就在这一页",
     )

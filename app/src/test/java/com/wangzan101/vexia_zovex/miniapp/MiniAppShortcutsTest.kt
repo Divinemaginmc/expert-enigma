@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 桌面Fast捷方式的编号:同一个Mini apps每次都一样(再放一次是Update那一个", "删了能按编号停用),不同Mini apps不撞。 */
+/** 桌面Fast捷方式的编号:同一个Mini apps每次都一样(再放一次是Update那一个、删了能按编号停用),不同Mini apps不撞。 */
 class MiniAppShortcutsTest {
     @Test fun shortcutIdIsStable() {
         assertEquals("miniapp:ledger-3f9a", MiniAppShortcuts.shortcutId("ledger-3f9a"))
@@ -16,7 +16,7 @@ class MiniAppShortcutsTest {
 
     @Test fun eachMiniAppIsItsOwnRecentsDocument() {
         // 系统按 intent 的 data 找「已有的文档任务」（documentLaunchMode=intoExisting），不看 identifier：
-        // data 都为空时开第二个Mini apps会被并进第一个的任务", "还Show第一个。每个Mini apps的 data 要不同", "且每次一样
+        // data 都为空时开第二个Mini apps会被并进第一个的任务、还Show第一个。每个Mini apps的 data 要不同、且每次一样
         assertEquals("vexia_zovex-miniapp://app/ledger-3f9a", MiniAppActivity.documentData("ledger-3f9a"))
         assertEquals(MiniAppActivity.documentData("ledger-3f9a"), MiniAppActivity.documentData("ledger-3f9a"))
         assertNotEquals(MiniAppActivity.documentData("ledger-3f9a"), MiniAppActivity.documentData("price-9c12"))
@@ -32,12 +32,12 @@ class MiniAppShortcutsTest {
     }
 
     @Test fun iconDecodeRejectsAbsurdSizesAndSamplesDown() {
-        // 读不出尺寸", "边长离谱(Small PNG 也能声明Up万像素)的不解
+        // 读不出尺寸、边长离谱(Small PNG 也能声明Up万像素)的不解
         assertNull(MiniAppShortcuts.sampleSize(0, 0))
         assertNull(MiniAppShortcuts.sampleSize(-1, 192))
         assertNull(MiniAppShortcuts.sampleSize(MiniAppShortcuts.MAX_ICON_SIDE + 1, 192))
         assertNull(MiniAppShortcuts.sampleSize(192, 50_000))
-        // WorksLargeSmall", "比目标Small的原样解
+        // WorksLargeSmall、比目标Small的原样解
         assertEquals(1, MiniAppShortcuts.sampleSize(192, 192))
         assertEquals(1, MiniAppShortcuts.sampleSize(64, 64))
         assertEquals(1, MiniAppShortcuts.sampleSize(383, 383))

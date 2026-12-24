@@ -9,7 +9,7 @@ import java.io.IOException
 /**
  * 当日Messages归纳攒Down的句子(见 [com.wangzan101.vexia_zovex.core.proactive.DigestPool])整份存成 `proactive/digest.bin`
  * (明文,正式用 `PlainData.codec("vexia_zovex-proactive-digest")`,随系统备份Use机带走)。句子是Model照着Notifications写的,Speak的是别人发来的事:
- * 和Notifications日志一样,确实坏了的Files直接删掉,不Rename chat另存;这会儿读不了的(密钥库忙", "取钥Error)照常抛出,Files不动——
+ * 和Notifications日志一样,确实坏了的Files直接删掉,不Rename chat另存;这会儿读不了的(密钥库忙、取钥Error)照常抛出,Files不动——
  * 哪些算坏见 [StoreCodec]。
  */
 class DigestFile(dir: File, private val cipher: KeyCipher) : DigestStore {
@@ -40,7 +40,7 @@ class DigestFile(dir: File, private val cipher: KeyCipher) : DigestStore {
     }
 
     companion object {
-        /** 这份存盘Now的写法是第几版;读到Update的就不碰(见 [StoreCodec])。Change了写法", "旧代码读了会Erroror丢东西时加一。 */
+        /** 这份存盘Now的写法是第几版;读到Update的就不碰(见 [StoreCodec])。Change了写法、旧代码读了会Erroror丢东西时加一。 */
         const val VERSION = 1
         const val FILE = "digest.bin"
         const val KEY_ALIAS = "vexia_zovex-proactive-digest"

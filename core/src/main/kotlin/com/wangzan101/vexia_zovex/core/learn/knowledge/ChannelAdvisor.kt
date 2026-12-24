@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.learn.knowledge
 import com.wangzan101.vexia_zovex.core.net.UrlHost
 
 /**
- * 选渠道用的事实:已装的Package名", "在 Vexia Zovex 里Sign in着的站点主机名", "Built-in browser能不能用", "
+ * 选渠道用的事实:已装的Package名、在 Vexia Zovex 里Sign in着的站点主机名、Built-in browser能不能用、
  * Recent在 Vexia Zovex 里碰到过人机Verifyor访问拦截的站点主机名。
  */
 data class ChannelFacts(

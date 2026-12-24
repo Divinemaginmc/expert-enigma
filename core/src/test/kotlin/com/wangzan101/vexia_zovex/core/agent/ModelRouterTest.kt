@@ -122,14 +122,14 @@ class ModelRouterTest {
     }
 }
 
-/** 「在哪」分Phone App 与网站:Use到Web", "Open URL都算Use了地方。 */
+/** 「在哪」分Phone App 与网站:Use到Web、Open URL都算Use了地方。 */
 class PlaceTrackingTest {
     @Test fun placeOfSeparatesAppsAndSites() {
         fun o(s: String) = kotlinx.serialization.json.Json.parseToJsonElement(s) as kotlinx.serialization.json.JsonObject
-        org.junit.Assert.assertEquals(Place.app("com.x"), placeOf(o(" ""{"currentApp":"com.x"}" "")))
-        org.junit.Assert.assertEquals(Place.site("a.com"), placeOf(o(" ""{"currentSite":"a.com"}" "")))
-        org.junit.Assert.assertEquals(Place.site("a.com"), placeOf(o(" ""{"ok":true,"screen":{"currentSite":"a.com"}}" "")))
-        org.junit.Assert.assertNull(placeOf(o(" ""{"ok":true}" "")))
+        org.junit.Assert.assertEquals(Place.app("com.x"), placeOf(o("""{"currentApp":"com.x"}""")))
+        org.junit.Assert.assertEquals(Place.site("a.com"), placeOf(o("""{"currentSite":"a.com"}""")))
+        org.junit.Assert.assertEquals(Place.site("a.com"), placeOf(o("""{"ok":true,"screen":{"currentSite":"a.com"}}""")))
+        org.junit.Assert.assertNull(placeOf(o("""{"ok":true}""")))
     }
 
     @Test fun navigatingIsASwitch() {

@@ -10,8 +10,8 @@ import org.junit.Test
 
 class DeskTranscriptTest {
     private val asked = Turn("帮我比较三款扫地Bot", "OK,我去查。", DeskTurn.STATUS, deskTasks = listOf("t1"), via = "Claude")
-    private val report = Turn(" ", "比完了:石头 P10 最合适。", DeskTurn.REPORT_STATUS, deskTasks = listOf("t1"))
-    private val typed = Turn("再查一Down价格", " ", DeskTurn.STATUS, note = "ModelNone回应")
+    private val report = Turn("", "比完了:石头 P10 最合适。", DeskTurn.REPORT_STATUS, deskTasks = listOf("t1"))
+    private val typed = Turn("再查一Down价格", "", DeskTurn.STATUS, note = "ModelNone回应")
 
     private fun running(steps: Int) = DeskTaskView(
         "t2", "查价格", DeskTaskPhase.Running, "Open京东", null,
@@ -28,7 +28,7 @@ class DeskTranscriptTest {
             listOf(running(2)),
         )
         assertEquals(
-            " ""
+            """
             User (via Claude): 帮我比较三款扫地Bot
             Vexia Zovex: OK,我去查。
               started task_id t1
@@ -41,7 +41,7 @@ class DeskTranscriptTest {
 
             In progress:
             - task_id t2 · 查价格 · running · 第 1 步 → 第 2 步
-            " "".trimIndent(),
+            """.trimIndent(),
             text,
         )
     }
@@ -56,7 +56,7 @@ class DeskTranscriptTest {
         val rows = listOf(DeskTranscript.Row(asked))
         val cursor = DeskFeed.cursor(rows, listOf(running(2)))
         val delta = DeskFeed.since(rows, listOf(running(2)), DeskFeed.Cursor.decode(cursor.encode()))
-        assertEquals(" ", delta.text)
+        assertEquals("", delta.text)
         assertFalse(delta.urgent)
     }
 
@@ -71,7 +71,7 @@ class DeskTranscriptTest {
             val delta = DeskFeed.since(emptyList(), current, cursor)
             assertTrue(delta.urgent)
             assertEquals(DeskBoard.render(current), delta.text)
-            assertEquals(" ", DeskFeed.since(emptyList(), current, delta.cursor).text)
+            assertEquals("", DeskFeed.since(emptyList(), current, delta.cursor).text)
         }
     }
 
@@ -102,7 +102,7 @@ class DeskTranscriptTest {
         val delta = DeskFeed.since(listOf(incoming, seen), emptyList(), DeskFeed.Cursor.decode(cursor.encode()))
         assertEquals(DeskTranscript.row(incoming), delta.text)
         assertTrue(delta.urgent)
-        assertEquals(" ", DeskFeed.since(listOf(incoming, seen), emptyList(), delta.cursor).text)
+        assertEquals("", DeskFeed.since(listOf(incoming, seen), emptyList(), delta.cursor).text)
     }
 
     @Test fun editingOrReplacingATurnWithoutChangingTheCountDeliversItsNewVersion() {
@@ -125,7 +125,7 @@ class DeskTranscriptTest {
         val encoded = DeskFeed.cursor(rows, emptyList()).encode()
         assertTrue(encoded.length < 1024)
         val cursor = DeskFeed.Cursor.decode(encoded)
-        assertEquals(" ", DeskFeed.since(rows, emptyList(), cursor).text)
+        assertEquals("", DeskFeed.since(rows, emptyList(), cursor).text)
         val changed = listOf(DeskTranscript.Row(typed)) + rows.drop(1)
         assertTrue(DeskFeed.since(changed, emptyList(), cursor).text.startsWith("User: 再查一Down价格"))
     }
@@ -147,12 +147,12 @@ class DeskTranscriptTest {
     @Test fun aReplyThatStoppedHalfwayKeepsTheReason() {
         val halfway = Turn("OpenSettings", "OK,我来Open。", DeskTurn.STATUS, note = "网络Connection failed", deskTasks = listOf("t1"), via = "Claude")
         assertEquals(
-            " ""
+            """
             User (via Claude): OpenSettings
             Vexia Zovex: OK,我来Open。
             Vexia Zovex could not finish its reply: 网络Connection failed
               started task_id t1
-            " "".trimIndent(),
+            """.trimIndent(),
             DeskTranscript.row(DeskTranscript.Row(halfway)),
         )
         // 没Speak一个字就Error的那种还是原来的一行

@@ -63,7 +63,7 @@ data class McpResult(
     val text: String,
     val isError: Boolean = false,
     val costUnits: Long = 0,
-    /** 结果里的Images", "Audio", "二进制资源;[text] 里对应Location是「attachment N」占位。 */
+    /** 结果里的Images、Audio、二进制资源;[text] 里对应Location是「attachment N」占位。 */
     val attachments: List<McpAttachment> = emptyList(),
 )
 
@@ -74,20 +74,20 @@ class McpAttachment(val kind: String, val mimeType: String, val bytes: ByteArray
 data class McpResourceDescriptor(
     val uri: String,
     val name: String,
-    val description: String = " ",
+    val description: String = "",
     val mimeType: String? = null,
 )
 
 /** prompts/list 的一项。 */
 data class McpPromptDescriptor(
     val name: String,
-    val description: String = " ",
+    val description: String = "",
     val arguments: List<McpPromptArgument> = emptyList(),
 )
 
 data class McpPromptArgument(
     val name: String,
-    val description: String = " ",
+    val description: String = "",
     val required: Boolean = false,
 )
 
@@ -98,7 +98,7 @@ enum class McpTrust { Restricted, TrustAnnotations }
 fun interface McpResultStore {
     fun save(serverId: String, toolName: String, content: String): String
 
-    /** 存一份二进制(Images", "Audio", "Files);Not supportedBack null,结果里只留占位。 */
+    /** 存一份二进制(Images、Audio、Files);Not supportedBack null,结果里只留占位。 */
     fun saveBytes(serverId: String, toolName: String, bytes: ByteArray, mimeType: String): String? = null
 }
 
@@ -123,7 +123,7 @@ data class McpConnection(
     init { require(previewChars > 0 && (maxCostUnits == null || maxCostUnits >= 0)) }
 }
 
-/** NoneRead only注解就按可写处理；破坏性与开放世界Actions记成不可逆", "对外(审批Records据此知道任务做过对外的事)。 */
+/** NoneRead only注解就按可写处理；破坏性与开放世界Actions记成不可逆、对外(审批Records据此知道任务做过对外的事)。 */
 fun mcpApprovalRisk(a: McpAnnotations, trust: McpTrust = McpTrust.TrustAnnotations): ApprovalRisk = when {
     a.destructiveHint == true -> ApprovalRisk(ActionRisk.Irreversible)
     a.openWorldHint == true -> ApprovalRisk(ActionRisk.External)
@@ -269,7 +269,7 @@ private const val MCP_INITIAL_HASH_CHARS = 8
 private const val MCP_MAX_HASH_CHARS = 56
 
 /**
- * Generate稳定且全局唯一的Tools名。未超限", "清洗后也不撞名的声明保持原样；其余声明按原Tools名排序分配短名，
+ * Generate稳定且全局唯一的Tools名。未超限、清洗后也不撞名的声明保持原样；其余声明按原Tools名排序分配短名，
  * 因此Server端Back顺序不影响结果。短名与已有Name再次相撞时增加摘要长度，而不是把冲突留到注册阶段。
  */
 internal fun mcpToolNames(serverId: String, toolNames: List<String>): List<String> {
@@ -307,7 +307,7 @@ private fun mcpPlainToolName(serverId: String, toolName: String): String =
 private fun mcpShortToolName(serverId: String, toolName: String, hashChars: Int, round: Int): String {
     val material = if (round == 0) "$serverId\u0000$toolName" else "$round\u0000$serverId\u0000$toolName"
     val digest = MessageDigest.getInstance("SHA-256").digest(material.toByteArray(Charsets.UTF_8))
-    val hash = digest.take(hashChars / 2).joinToString(" ") { "%02x".format(it) }
+    val hash = digest.take(hashChars / 2).joinToString("") { "%02x".format(it) }
     val head = "mcp_${mcpSafe(serverId).take(8)}__${mcpSafe(toolName)}"
     return head.take(MCP_TOOL_NAME_MAX - hashChars - 1) + "_" + hash
 }
@@ -399,7 +399,7 @@ private class McpClientTool(
     )
 }
 
-/** resources/prompts 合成的Read onlyTools;结果裁剪", "预算", "不可信Mark和普通 MCP Tools共用一套。 */
+/** resources/prompts 合成的Read onlyTools;结果裁剪、预算、不可信Mark和普通 MCP Tools共用一套。 */
 private class McpSyntheticTool(
     override val capability: String,
     private val serverId: String,
@@ -446,7 +446,7 @@ private suspend fun mcpExecution(
     if (!budget.charge(costUnits)) return ToolExecution(buildJsonObject {
         put("ok", false); put("error", "mcp_cost_limit")
     })
-    // 界面(任务卡片", "胶囊)和Run records据此知道这次Calls走的是哪个Connection器
+    // 界面(任务卡片、胶囊)和Run records据此知道这次Calls走的是哪个Connection器
     context.mcpConnector = displayName
     val finish = context.onMcpCallStarted?.invoke(displayName)
     val result = try {
@@ -462,7 +462,7 @@ private suspend fun mcpExecution(
     val images = if (!context.config.visionEnabled) emptyList() else result.attachments.filter {
         it.kind == "image" && mcpMediaType(it.mimeType) in MODEL_IMAGE_TYPES && it.bytes.size <= MODEL_IMAGE_MAX
     }.map { it.bytes }
-    val text = if (files.isEmpty()) result.text else result.text + files.joinToString(" ") { (n, a, path) ->
+    val text = if (files.isEmpty()) result.text else result.text + files.joinToString("") { (n, a, path) ->
         "\n[attachment $n: ${a.mimeType}, ${a.bytes.size} bytes, " + (path?.let { "saved to $it" } ?: "not saved") + "]"
     }
     val long = text.length > previewChars

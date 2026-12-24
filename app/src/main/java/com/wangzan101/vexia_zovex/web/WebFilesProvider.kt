@@ -6,7 +6,7 @@ import android.os.ParcelFileDescriptor
 import androidx.core.content.FileProvider
 
 /**
- * 把WorkspaceFiles交给WebFilesChoose框用的 content:// Address。Read only:不许写", "不许删", "不许Insert;
+ * 把WorkspaceFiles交给WebFilesChoose框用的 content:// Address。Read only:不许写、不许删、不许Insert;
  * 只覆盖Sandbox的 work/ Directory(见 res/xml/web_files.xml),不对外Export。
  */
 class WebFilesProvider : FileProvider() {

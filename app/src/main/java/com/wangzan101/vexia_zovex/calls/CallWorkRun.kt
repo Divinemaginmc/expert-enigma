@@ -31,7 +31,7 @@ import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.MAX_MEDIA_DIAGNOST
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.FAREWELL_ENDING
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.TOKEN
 
-// Phone运行时:一次 AI 通话的执行", "唤醒锁与Cancel
+// Phone运行时:一次 AI 通话的执行、唤醒锁与Cancel
 internal fun CallRuntime.startWork(attempt: Work) {
     check(work == null)
     work = attempt
@@ -97,7 +97,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         // Standard通话:所属任务的Status每轮作为尾随附注给Phone前台,系统Notes保持字节不变
         val languageTag = callLanguageTag()
         val ownerBackground = w.ownerTask?.let { PhoneDesk.background(it, languageTag = languageTag) }
-        // Call persona(AI calls › Call persona):只用于ChinesePhone,读不出or选了「No persona」时None。外拨带任务的Standard通话预备台词", "选句,只接对 Vexia Zovex Speak的话
+        // Call persona(AI calls › Call persona):只用于ChinesePhone,读不出or选了「No persona」时None。外拨带任务的Standard通话预备台词、选句,只接对 Vexia Zovex Speak的话
         val persona = if (CallPolicy.isChineseLanguage(languageTag)) withContext(Dispatchers.IO) { personas.snapshot() }?.takeIf { it.enabled } else null
         val planner = if (standard && persona != null && w.direction == CallDirection.OUTGOING) {
             w.task?.let { withContext(Dispatchers.IO) { PersonaCalls.planner(app, persona, it) } }
@@ -337,7 +337,7 @@ internal fun CallRuntime.acquireCallWakeLock(w: Work, timeoutMs: Long = CallStan
         .onFailure { debugMediaException(w, it) }
 }
 
-/** 不计数", "到点自己放开的 CPU 锁(不点亮屏幕);拿不到电源Server时为 null,acquire Error照常抛出。 */
+/** 不计数、到点自己放开的 CPU 锁(不点亮屏幕);拿不到电源Server时为 null,acquire Error照常抛出。 */
 internal fun Context.timedPartialWakeLock(tag: String, timeoutMs: Long): PowerManager.WakeLock? {
     val power = getSystemService(PowerManager::class.java) ?: return null
     return power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, tag).apply {

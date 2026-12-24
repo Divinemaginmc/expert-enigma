@@ -29,7 +29,7 @@ class ArcLayoutTest {
         // Medium间那个(θ=0)最靠Left,UpDown按从Up到Down排
         assertEquals(spots[2], spots.minBy { it.x })
         assertEquals(spots.sortedBy { it.y }, spots)
-        // 地方够:不挪", "不缩,Medium间那个正对胶囊Medium心,最外面那个离圆心整整一个半径
+        // 地方够:不挪、不缩,Medium间那个正对胶囊Medium心,最外面那个离圆心整整一个半径
         assertEquals(1200, spots[2].y)
         assertEquals(1000 - 124 * 3, spots[2].x)
         val outer = hypot((spots[0].x - 1000).toDouble(), (spots[0].y - 1200).toDouble())
@@ -109,7 +109,7 @@ class ArcLayoutTest {
 
     @Test fun frameCoversTheCapsule() {
         // 胶囊让开后它那块必须在扇形窗口里:再点胶囊那儿由扇形接住Collapse,不漏给Down面的 App。
-        // 5 个", "6 个按钮的扇形最外那个都比胶囊靠里,只按按钮算时胶囊外侧那一半落在窗口外
+        // 5 个、6 个按钮的扇形最外那个都比胶囊靠里,只按按钮算时胶囊外侧那一半落在窗口外
         for (n in listOf(5, 6)) for (cy in listOf(130, 1200, 2270)) {
             val cx = 1000
             val keep = ballAt(cx, cy)

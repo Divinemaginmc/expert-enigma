@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * 锁定缩放用的 [Density] 构造:卡片缩放靠Use LocalDensity 实现,dp 和 sp 必须等比放Large,
- * 哪个分量起作用", "起多Large,以这里的实测为准(Compose 的Use算公式None公开承诺)。
+ * 哪个分量起作用、起多Large,以这里的实测为准(Compose 的Use算公式None公开承诺)。
  */
 class CapsuleCardScaleDensityTest {
     private val base = Density(2.75f, 1.3f)

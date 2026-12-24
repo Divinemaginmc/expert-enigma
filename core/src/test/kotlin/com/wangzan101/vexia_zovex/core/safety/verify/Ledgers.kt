@@ -5,7 +5,7 @@ import com.wangzan101.vexia_zovex.core.screen.observation.ObsKind
 import com.wangzan101.vexia_zovex.core.screen.observation.Observation
 import com.wangzan101.vexia_zovex.core.screen.observation.Place
 
-/** Test用:按给的Reading the screen", "命令Output", "Tools事实依次记进一份账本(第几步按先后编号)。 */
+/** Test用:按给的Reading the screen、命令Output、Tools事实依次记进一份账本(第几步按先后编号)。 */
 fun ledgerOf(screens: List<String> = emptyList(), outputs: List<String> = emptyList(), facts: List<String> = emptyList()): EvidenceLedger =
     EvidenceLedger().also { l ->
         var step = 0

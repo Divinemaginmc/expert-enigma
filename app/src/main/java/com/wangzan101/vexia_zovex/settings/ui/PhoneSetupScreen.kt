@@ -115,7 +115,7 @@ import com.wangzan101.vexia_zovex.setup.ui.Onboarding
 import com.wangzan101.vexia_zovex.setup.ui.OnboardingStep
 import com.wangzan101.vexia_zovex.ui.DiagnosticsSheet
 
-/** User确认做OK几步,转屏", "进Background后还在。 */
+/** User确认做OK几步,转屏、进Background后还在。 */
 private val StepSetSaver = Saver<Set<SetupStep>, String>(
     save = { set -> set.joinToString(",") { it.name } },
     restore = { s -> s.split(',').mapNotNull { n -> SetupStep.entries.firstOrNull { it.name == n } }.toSet() },
@@ -124,7 +124,7 @@ private val StepSetSaver = Saver<Set<SetupStep>, String>(
 /**
  * 「Set up phone control」Steer页:接UpRealtimeStatus。每一步按系统开关Automatic打勾,读不到or读不准时User点「我已经Open了,Next」;
  * 点清单里前面的某一步可以回去重做。停在Pairing一步时From找Pairing窗口:None障碍开着就由 Vexia Zovex 自己读Pairing code,否则发带Input框的Notifications。
- * 安卓 11 以Up", "Vexia Zovex 认得This phone的Settings页时,多一层Automatic协助:None障碍挪到第一步,开了以后由 Vexia Zovex 替User点开Developer options", "
+ * 安卓 11 以Up、Vexia Zovex 认得This phone的Settings页时,多一层Automatic协助:None障碍挪到第一步,开了以后由 Vexia Zovex 替User点开Developer options、
  * USB debugging和Pairing窗口。手动的按钮一直都在;AutomaticActionsMedium途没成,就退回原来的手动步骤并Speak一句。[repair] 是从Settings页「Pair again」进来的。
  */
 @Composable
@@ -282,12 +282,12 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         if (!confirmationPending && view.current == SetupStep.PairingCode) pairing.begin()
     }
     // 停在Pairing一步时LeaveSteer页,多半是自己切去系统SettingsOpen pairing(不一定点「Open Wireless debugging」):从这时起再看 10 分钟,
-    // 免得Steer页放久了,读Pairing code", "弹填码Notifications都已经停了
+    // 免得Steer页放久了,读Pairing code、弹填码Notifications都已经停了
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (!confirmationPending && view.current == SetupStep.PairingCode) pairing.begin()
     }
     // 走到Pairing一步后None障碍被系统断开:不退回None障碍一步,
-    // 和Skipped一样留在Pairing一步", "ChangeSpeak在Notifications里填;又连Up了照样自己读
+    // 和Skipped一样留在Pairing一步、ChangeSpeak在Notifications里填;又连Up了照样自己读
     LaunchedEffect(view.current) {
         if (view.current == SetupStep.PairingCode) accessibilitySkipped = true
     }
@@ -309,8 +309,8 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(PhoneSetupCopy.USB_TITLE, usbCommand))
         Toast.makeText(context, PhoneSetupCopy.USB_COPIED, Toast.LENGTH_SHORT).show()
     }
-    // 没配OK就不Settings了:撤掉PairingNotifications", "不再找Pairing窗口(填码Notifications一到Pairing一步就放进Notifications栏,不撤会挂着;end 也UntilPair again)。
-    // 正在Pairing", "Connection时让它做完,配OK了留着「Paired」
+    // 没配OK就不Settings了:撤掉PairingNotifications、不再找Pairing窗口(填码Notifications一到Pairing一步就放进Notifications栏,不撤会挂着;end 也UntilPair again)。
+    // 正在Pairing、Connection时让它做完,配OK了留着「Paired」
     val close = {
         navigation?.cancel()
         if (view.phase == SetupPhase.Guide || view.phase == SetupPhase.Failed) pairing.end() else pairing.cancelRepair()
@@ -412,8 +412,8 @@ internal object SetupScreens {
     private val BEFORE_COMPUTER = setOf(SetupStep.Accessibility, SetupStep.DeveloperOptions, SetupStep.UsbDebugging)
 
     /**
-     * User只做一件事(Turn on accessibility),其余由 Vexia Zovex Automatic做;结果是OK", "Failed(转手动清单)", "NoneWireless debugging(转Computer命令)三种之一。
-     * [auto] 是This phone能AutomaticSettings", "User也没选手动;[assisting] 是 Vexia Zovex 此刻正在系统Settings里点。
+     * User只做一件事(Turn on accessibility),其余由 Vexia Zovex Automatic做;结果是OK、Failed(转手动清单)、NoneWireless debugging(转Computer命令)三种之一。
+     * [auto] 是This phone能AutomaticSettings、User也没选手动;[assisting] 是 Vexia Zovex 此刻正在系统Settings里点。
      * NoneWireless debugging([wirelessMissing])时,不管Automatic还是手动,前几步做完就Use成Computer命令那一屏。
      */
     fun pick(view: SetupView, wirelessMissing: Boolean, auto: Boolean, assisting: Boolean): SetupScreen = when {
@@ -428,7 +428,7 @@ internal object SetupScreens {
 }
 
 /**
- * Don’t sendStatus的Steer页,便于Test。[screen] 决定画哪一屏(见 [SetupScreen]):From", "确认", "AutomaticSettingsMedium", "Computer命令是居Medium的一屏一件事,
+ * Don’t sendStatus的Steer页,便于Test。[screen] 决定画哪一屏(见 [SetupScreen]):From、确认、AutomaticSettingsMedium、Computer命令是居Medium的一屏一件事,
  * 底部一个主按钮;[SetupScreen.Checklist] 是Set up manually的步骤清单:做完的打勾写「On」,Current一步Expand,后面的变灰,
  * Current一步里一个主按钮,其余是浅灰底的次按钮;少见的情况收进「遇到问题?」。
  * 读开关的几步都有 [onConfirmStep](「On,Next」);做完的步骤带Arrow可以点,[onRevisit] 回去重做,传 null 是Back to where I was。
@@ -479,7 +479,7 @@ fun PhoneSetupContent(
     fun revisitable(step: SetupStep) = canRevisit && step != view.current && step in PhoneSetupFlow.REVISITABLE &&
         view.marks.getValue(step) in setOf(StepMark.Done, StepMark.Skipped, StepMark.Failed)
     var moreOpen by remember { mutableStateOf(false) }
-    // OK", "Settings不了时不分屏;Computer命令那一屏要有命令才画得出来
+    // OK、Settings不了时不分屏;Computer命令那一屏要有命令才画得出来
     val shown = when {
         view.phase == SetupPhase.Success || view.phase == SetupPhase.Unavailable -> null
         screen == SetupScreen.Computer && usbCommand == null -> SetupScreen.Checklist
@@ -493,7 +493,7 @@ fun PhoneSetupContent(
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
                 val moreLabel = stringResource(R.string.more)
                 val title = when {
-                    !checklist -> " "
+                    !checklist -> ""
                     onRetryAssist != null || assistFailed -> stringResource(R.string.phone_manual)
                     else -> PhoneSetupCopy.BAR_TITLE
                 }
@@ -630,7 +630,7 @@ private fun Centered(modifier: Modifier, content: @Composable () -> Unit) {
     }
 }
 
-/** Medium间的Large图", "LargeTitle和一句灰字。 */
+/** Medium间的Large图、LargeTitle和一句灰字。 */
 @Composable
 private fun Hero(art: @Composable () -> Unit, title: String, lead: String?, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
@@ -715,7 +715,7 @@ private fun WaitLine(text: String) {
 
 /**
  * NoneWireless debugging的Phone:Developer options and USB debugging已经开OK,剩Down的是用USB cable连Computer运行一次启动命令。
- * 助手本来就是这样起的", "Now停了([HelperRestart.UsbCommand])时,TitleSpeak「再运行一次」,Up面写停的原因。
+ * 助手本来就是这样起的、Now停了([HelperRestart.UsbCommand])时,TitleSpeak「再运行一次」,Up面写停的原因。
  */
 @Composable
 private fun ComputerStart(view: SetupView, command: String, onCopy: () -> Unit, modifier: Modifier) {
@@ -776,7 +776,7 @@ private val CommandInk = Color(0xFFD9D9DE)
 private val CommandButton = Color(0xFF2C2C30)
 
 /**
- * 清单里的另一条路:用ComputerVia USB USB cable起助手。放在Current这一步里:Title", "一句Speak明", "命令和Copy按钮。
+ * 清单里的另一条路:用ComputerVia USB USB cable起助手。放在Current这一步里:Title、一句Speak明、命令和Copy按钮。
  * 助手本来就是这样起的([HelperRestart.UsbCommand])时,TitleSpeak「再运行一次」。
  */
 @Composable
@@ -790,7 +790,7 @@ internal fun UsbStartCard(restart: HelperRestart, command: String, onCopy: () ->
     }
 }
 
-/** 清单里的一行:Left边是记号(做完打勾", "Current一步实心编号", "没轮到的空心编号),Right边Title和灰字Status;[expanded] 时Down面放这一步的Content。 */
+/** 清单里的一行:Left边是记号(做完打勾、Current一步实心编号、没轮到的空心编号),Right边Title和灰字Status;[expanded] 时Down面放这一步的Content。 */
 @Composable
 private fun StepRow(
     step: SetupStep,
@@ -884,7 +884,7 @@ private fun CurrentStepBody(
     }
     val actions = mutableListOf<StepAction>()
     var manualOpen by rememberSaveable(step) { mutableStateOf(false) }
-    // 少见的情况:Error", "要回前面哪一步", "Notifications有问题。只在发生时出现,各是一块浅色底
+    // 少见的情况:Error、要回前面哪一步、Notifications有问题。只在发生时出现,各是一块浅色底
     view.failure?.let { f ->
         val fc = PhoneSetupCopy.failure(f.reason)
         Column(Modifier.padding(top = 8.dp).fillMaxWidth().background(c.badSoft, VexiaZovexShapes.Chip).padding(horizontal = 12.dp, vertical = 9.dp)) {
@@ -1053,8 +1053,8 @@ private fun NotifyGuide() {
 /** Notifications没弹出来时的兜底:在 App 里直接填码(找不到Pairing窗口时连带填Port)。 */
 @Composable
 private fun ManualCode(askPort: Boolean, onSubmit: (String, Int?) -> Unit) {
-    var code by rememberSaveable { mutableStateOf(" ") }
-    var port by rememberSaveable { mutableStateOf(" ") }
+    var code by rememberSaveable { mutableStateOf("") }
+    var port by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     Text(PhoneSetupCopy.MANUAL_HINT, Modifier.padding(top = 4.dp), style = VexiaZovexType.Hint, color = VexiaZovexTheme.colors.ink3)
     VexiaZovexTextField(
@@ -1082,11 +1082,11 @@ private fun ManualCode(askPort: Boolean, onSubmit: (String, Int?) -> Unit) {
     }
 }
 
-/** User填的Wireless debuggingPort:可能整段粘了「IP Address和Port」(取Last一个冒号后面)", "带空格or全角数字;不在 1–65535 为 null。 */
+/** User填的Wireless debuggingPort:可能整段粘了「IP Address和Port」(取Last一个冒号后面)、带空格or全角数字;不在 1–65535 为 null。 */
 internal object ConnectPortInput {
     fun parse(text: String): Int? {
         val tail = text.substringAfterLast(':').substringAfterLast('：')
-        val digits = tail.filterNot { it.isWhitespace() }.map { c -> if (c in '０'..'９') '0' + (c - '０') else c }.joinToString(" ")
+        val digits = tail.filterNot { it.isWhitespace() }.map { c -> if (c in '０'..'９') '0' + (c - '０') else c }.joinToString("")
         return PairingCode.port(digits)
     }
 }
@@ -1094,7 +1094,7 @@ internal object ConnectPortInput {
 /** 连不Up时的兜底:填「Wireless debugging」页面Up的Port,点「Connection」。 */
 @Composable
 private fun ConnectPort(onConnect: (Int) -> Unit) {
-    var port by rememberSaveable { mutableStateOf(" ") }
+    var port by rememberSaveable { mutableStateOf("") }
     var invalid by remember { mutableStateOf(false) }
     VexiaZovexTextField(
         port, { port = it; invalid = false }, Modifier.fillMaxWidth().padding(top = 10.dp).keepsKeyboard().testTag("setup-connect-port"),

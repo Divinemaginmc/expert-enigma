@@ -10,7 +10,7 @@ import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 
-/** Space used:LargeSmall不跟进链接;Clear按句柄删", "不跟进链接;有任务在跑的Conversations不清。 */
+/** Space used:LargeSmall不跟进链接;Clear按句柄删、不跟进链接;有任务在跑的Conversations不清。 */
 class SandboxUsageReaderTest {
     private val tmp: File = Files.createTempDirectory("usage").toFile()
     private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache"), File(tmp, "lib"), JVM_GATE, SandboxTree())

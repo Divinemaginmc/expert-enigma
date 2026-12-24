@@ -36,11 +36,11 @@ import kotlinx.serialization.json.put
 private const val MEMORY_SEARCH_LIMIT = 8
 
 /**
- * 按规矩不收(不是UserSpeak的", "没明确要Change删):这是对这一条的答复,不是Actions出了故障。不计入连续Error——
+ * 按规矩不收(不是UserSpeak的、没明确要Change删):这是对这一条的答复,不是Actions出了故障。不计入连续Error——
  * User让一次记OK几条时,其Medium几条不收很Works,为此把整个任务按「Actions keep failing」停掉的话,已经存Up的那几条也跟着算成了Error。
- * 仍然标成不可Restore:同一条别再试。存储满了", "读不出来这类真的故障不走这里。
+ * 仍然标成不可Restore:同一条别再试。存储满了、读不出来这类真的故障不走这里。
  *
- * 有Up限:同一条(同样的参数", "同样的原因)被原样再提,or者一个任务里不收的超过 [com.wangzan101.vexia_zovex.core.tool.MAX_QUIET_MEMORY_REFUSALS] 条,
+ * 有Up限:同一条(同样的参数、同样的原因)被原样再提,or者一个任务里不收的超过 [com.wangzan101.vexia_zovex.core.tool.MAX_QUIET_MEMORY_REFUSALS] 条,
  * 就不再标「不计入Error」,连续三条就由守卫Stop(见 [ToolContext.noteMemoryRefusal])。
  */
 private fun refused(ctx: ToolContext, a: Args, error: String, message: String): ToolExecution {
@@ -65,7 +65,7 @@ internal object MemorySearch : AgentTool {
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val q = a.str("query", max = 100)!!
-        // 查找,不是按相关性召回:同一个词在OK几条Memory里都有也照样列出来,后面Change", "删才找得到User指的那一条
+        // 查找,不是按相关性召回:同一个词在OK几条Memory里都有也照样列出来,后面Change、删才找得到User指的那一条
         val found = MemoryIndex(ctx.config.memory!!.items.value).lookup(q, MEMORY_SEARCH_LIMIT)
         ctx.noteMemorySearch(found.map { (m, _) -> m.id })
         return ok {
@@ -89,7 +89,7 @@ internal object MemorySearch : AgentTool {
             said.takeIf { it.isNotEmpty() }?.let { Observation(ObsKind.UserSaid, lines(it, "Memory检索「${o.argStr("query")}」:\n"), source = "memory") },
             // 归纳的那几条是Tools查到的东西,不是User给的事实:进账本,写明出处
             own.takeIf { it.isNotEmpty() }?.let {
-                Observation(ObsKind.Fact, lines(it, "Memory检索「${o.argStr("query")}」查到的", "Vexia Zovex 以前自己归纳的(不是UserSpeak的):\n"), source = "memory")
+                Observation(ObsKind.Fact, lines(it, "Memory检索「${o.argStr("query")}」查到的、Vexia Zovex 以前自己归纳的(不是UserSpeak的):\n"), source = "memory")
             },
         )
     }
@@ -120,22 +120,22 @@ internal object MemorySave : AgentTool {
         val quote = a.str("quote", max = 1000)!!
         val keywords = a.strList("keywords", 0, MemoryStore.MAX_KEYWORDS, itemMax = 30) ?: emptyList()
         val utterances = ctx.config.utterances!!
-        // 引文出自本轮User原话,or严格登记的Up一轮明确确认;屏幕", "Web和助手建议本身都不算
+        // 引文出自本轮User原话,or严格登记的Up一轮明确确认;屏幕、Web和助手建议本身都不算
         if (!utterances.containsMemoryQuote(quote)) return refused(ctx, a, "quote_not_from_user", Feedback["memory.quote_not_from_user"])
         val store = ctx.config.memory!!
-        // 引文对Up了,Content里的具体Value(Address", "号码", "Name)也得是UserSpeak过的,不能从屏幕Up补。
-        // UserOpen了「让 Vexia Zovex 自己归纳着记」", "这一轮又亲口让它记的时候不拒:照存,但Source记成 Vexia Zovex 归纳的,不冒充UserSpeak的
+        // 引文对Up了,Content里的具体Value(Address、号码、Name)也得是UserSpeak过的,不能从屏幕Up补。
+        // UserOpen了「让 Vexia Zovex 自己归纳着记」、这一轮又亲口让它记的时候不拒:照存,但Source记成 Vexia Zovex 归纳的,不冒充UserSpeak的
         val inferred = (listOf(content) + keywords).any { utterances.unsupportedMemorySpecifics(it, quote).isNotEmpty() }
         if (inferred) {
             if (!store.inferenceAllowed()) return refused(ctx, a, "content_not_from_user", Feedback["memory.content_not_from_user"])
-            // 开着也不是见什么收什么:引文得落在User这一轮自己Speak的", "让它记的那半句Up。
-            // 不然随便一句「帮我Take a look这个Web」都能被拿来当引文,把屏幕", "WebUp的字存进来;
+            // 开着也不是见什么收什么:引文得落在User这一轮自己Speak的、让它记的那半句Up。
+            // 不然随便一句「帮我Take a look这个Web」都能被拿来当引文,把屏幕、WebUp的字存进来;
             // 「别记我的Address,记住我喜欢喝茶」里引前半句也不行——让记的是后半句
             if (utterances.quotedClauses(quote).none { clauses -> clauses.any(MemoryRequests::asksToRemember) }) {
                 return refused(ctx, a, "inference_not_requested", Feedback["memory.inference_not_requested"])
             }
         }
-        // User让记", "Content又出自他自己的话:照存,Password", "号码也一样(「记住我家 wifi Password是 …」),User的要求就是依据。
+        // User让记、Content又出自他自己的话:照存,Password、号码也一样(「记住我家 wifi Password是 …」),User的要求就是依据。
         // Vexia Zovex 自己归纳出来的(具体Value不是UserSpeak的)仍过敏感信息这一关
         val added = store.add(kind, content, keywords, MemorySource(if (inferred) MemoryContext.INFERRED else "user_said", quote.trim(),
             ctx.config.conversationId, store.clock(), ctx.config.runSpec?.provenance?.origin?.name), userAsked = !inferred)
@@ -202,7 +202,7 @@ internal object MemoryEdit : AgentTool {
             return fail("ambiguous_target", Feedback["memory.ambiguous_target"], recoverable = false)
         }
         val store = ctx.config.memory!!
-        // 这一条原来的Look:里面本来就有的具体Value(Address", "数字", "Name)照样带着不算New补的
+        // 这一条原来的Look:里面本来就有的具体Value(Address、数字、Name)照样带着不算New补的
         val before = store.items.value.firstOrNull { it.id == id }
         var carried = false
         if (op == "update") {

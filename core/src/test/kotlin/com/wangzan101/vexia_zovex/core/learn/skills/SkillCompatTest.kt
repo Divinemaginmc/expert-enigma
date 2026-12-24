@@ -11,7 +11,7 @@ import java.io.ByteArrayOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** 市面Up几种常见的Skills仓库和写法都能找到", "原样读出来;开局索引守预算。 */
+/** 市面Up几种常见的Skills仓库和写法都能找到、原样读出来;开局索引守预算。 */
 class SkillCompatTest {
     private fun tree(vararg files: Pair<String, String>) = files.associate { (k, v) -> k to v.toByteArray() }
 
@@ -24,7 +24,7 @@ class SkillCompatTest {
             "skills/pdf/scripts/extract.py" to "import pypdf\nimport os\n",
             "skills/pdf/reference.md" to "# ref",
             "skills/docx/SKILL.md" to "---\nname: docx\ndescription: Word documents.\n---\nbody",
-            ".claude-plugin/marketplace.json" to " ""{"plugins":[{"name":"document-skills","source":"./","skills":["./skills/pdf","./skills/docx"]}]}" "",
+            ".claude-plugin/marketplace.json" to """{"plugins":[{"name":"document-skills","source":"./","skills":["./skills/pdf","./skills/docx"]}]}""",
         ))
         assertEquals(listOf("docx", "pdf"), found.map { it.name }.sorted())
         val p = found.single { it.name == "pdf" }
@@ -40,14 +40,14 @@ class SkillCompatTest {
             val found = SkillDiscovery.discover(tree(
                 "skills/pdf/SKILL.md" to pdf,
                 "skills/wip/SKILL.md" to "---\nname: wip\ndescription: Not listed.\n---\nbody",
-                ".claude-plugin/marketplace.json" to " ""{"plugins":[{"name":"document-skills","source":"$source","skills":["./skills/pdf"]}]}" "",
+                ".claude-plugin/marketplace.json" to """{"plugins":[{"name":"document-skills","source":"$source","skills":["./skills/pdf"]}]}""",
             ))
             assertEquals("source=$source", listOf("pdf"), found.map { it.name })
         }
         val sub = SkillDiscovery.discover(tree(
             "plugins/x/skills/a/SKILL.md" to "---\nname: a\ndescription: A\n---\nx",
             "plugins/x/skills/b/SKILL.md" to "---\nname: b\ndescription: B\n---\ny",
-            ".claude-plugin/marketplace.json" to " ""{"plugins":[{"name":"x","source":"./plugins/x/","skills":["./skills/a/"]}]}" "",
+            ".claude-plugin/marketplace.json" to """{"plugins":[{"name":"x","source":"./plugins/x/","skills":["./skills/a/"]}]}""",
         ))
         assertEquals(listOf("a"), sub.map { it.name })
     }
@@ -64,7 +64,7 @@ class SkillCompatTest {
 
     @Test fun pluginRepoAndNestedSkillsShadow() {
         val found = SkillDiscovery.discover(tree(
-            ".claude-plugin/plugin.json" to " ""{"name":"superpowers"}" "",
+            ".claude-plugin/plugin.json" to """{"name":"superpowers"}""",
             "skills/brainstorming/SKILL.md" to "---\nname: brainstorming\ndescription: \"Use before creative work\"\n---\nx",
             "skills/writing-skills/SKILL.md" to "---\nname: writing-skills\ndescription: Write skills\n---\ny",
             "skills/writing-skills/examples/SKILL.md" to "---\nname: example\ndescription: nested example\n---\nz",
@@ -80,13 +80,13 @@ class SkillCompatTest {
     }
 
     @Test fun focusedFolderWithoutNameUsesFolderName() {
-        // 链接指到SkillsDirectory", "头部没写 name:Name取这个Directory的Name
+        // 链接指到SkillsDirectory、头部没写 name:Name取这个Directory的Name
         val c = SkillDiscovery.discover(tree("skills/pdf/SKILL.md" to "---\ndescription: d\n---\nbody"), "skills/pdf").single()
         assertEquals(Triple("pdf", "skills/pdf", true), Triple(c.name, c.path, "name_from_path" in c.fixes))
     }
 
     @Test fun nonStandardWritingsAreAdaptedNotRejected() {
-        // 描述里带冒号", "Name带Large写和空格:宽松读,Name规范化
+        // 描述里带冒号、Name带Large写和空格:宽松读,Name规范化
         val loose = SkillDiscovery.discover(tree("SKILL.md" to "---\nname: My Cool Skill\ndescription: Use when: the user asks for X\n---\nDo it.")).single()
         assertEquals("my-cool-skill", loose.name)
         assertTrue(loose.meta.description.startsWith("Use when"))
@@ -103,7 +103,7 @@ class SkillCompatTest {
         assertTrue("cursor_rule" in rule.fixes)
         assertEquals("Code style", rule.meta.description)
 
-        // CRLF", "BOM
+        // CRLF、BOM
         val crlf = SkillDiscovery.discover(tree("x/SKILL.md" to "﻿---\r\nname: x\r\ndescription: d\r\n---\r\nbody\r\n")).single()
         assertEquals("x", crlf.name)
         assertTrue("line_endings" in crlf.fixes)
@@ -115,27 +115,27 @@ class SkillCompatTest {
     }
 
     @Test fun githubSources() {
-        assertEquals(SkillFetch.GitHubRef("anthropics", "skills", null, " "), SkillFetch.github("anthropics/skills"))
-        assertEquals(SkillFetch.GitHubRef("o", "r", "v1.2", " "), SkillFetch.github("o/r@v1.2"))
-        assertEquals(SkillFetch.GitHubRef("o", "r", "feature/x", " "), SkillFetch.github("o/r@feature/x"))
+        assertEquals(SkillFetch.GitHubRef("anthropics", "skills", null, ""), SkillFetch.github("anthropics/skills"))
+        assertEquals(SkillFetch.GitHubRef("o", "r", "v1.2", ""), SkillFetch.github("o/r@v1.2"))
+        assertEquals(SkillFetch.GitHubRef("o", "r", "feature/x", ""), SkillFetch.github("o/r@feature/x"))
         assertEquals(SkillFetch.GitHubRef("o", "r", "main", "skills/pdf"), SkillFetch.github("https://github.com/o/r/tree/main/skills/pdf"))
         assertEquals(SkillFetch.GitHubRef("o", "r", "main", "skills/pdf/SKILL.md"), SkillFetch.github("https://github.com/o/r/blob/main/skills/pdf/SKILL.md"))
         assertEquals(SkillFetch.GitHubRef("o", "r", "main", "a/SKILL.md"), SkillFetch.github("https://raw.githubusercontent.com/o/r/main/a/SKILL.md"))
-        assertEquals(SkillFetch.GitHubRef("o", "r", null, " "), SkillFetch.github("https://github.com/o/r.git"))
-        assertEquals(SkillFetch.GitHubRef("o", "r", null, " "), SkillFetch.github("https://github.com/o/r/?tab=readme-ov-file"))
-        // 发布Attachments按普通链接Download;打PackageDownload按仓库认,带Up标签or分支;Other页面", "Don’t send https:// 的照旧按仓库认
+        assertEquals(SkillFetch.GitHubRef("o", "r", null, ""), SkillFetch.github("https://github.com/o/r.git"))
+        assertEquals(SkillFetch.GitHubRef("o", "r", null, ""), SkillFetch.github("https://github.com/o/r/?tab=readme-ov-file"))
+        // 发布Attachments按普通链接Download;打PackageDownload按仓库认,带Up标签or分支;Other页面、Don’t send https:// 的照旧按仓库认
         val downloads = listOf("releases/download/v1/pdf.skill", "releases/latest/download/pdf.skill", "archive/refs/tags/v1.zip", "archive/refs/heads/main.tar.gz", "archive/v2.zip")
-        assertEquals(listOf(null, null) + listOf("v1", "main", "v2").map { SkillFetch.GitHubRef("o", "r", it, " ") },
+        assertEquals(listOf(null, null) + listOf("v1", "main", "v2").map { SkillFetch.GitHubRef("o", "r", it, "") },
             downloads.map { SkillFetch.github("https://github.com/o/r/$it") })
         val pages = listOf("https://github.com/o/r/issues/5", "https://github.com/o/r/releases/tag/v1", "https://github.com/o/r/raw/main/a/SKILL.md", "github.com/o/r/releases/download/v1/pdf.skill")
-        assertEquals(List(4) { SkillFetch.GitHubRef("o", "r", null, " ") }, pages.map { SkillFetch.github(it) })
+        assertEquals(List(4) { SkillFetch.GitHubRef("o", "r", null, "") }, pages.map { SkillFetch.github(it) })
         assertNull(SkillFetch.github("https://example.com/skill.zip"))
     }
 
     @Test fun zipFromGitHubLosesItsRootFolder() {
         val out = ByteArrayOutputStream()
         ZipOutputStream(out).use { z ->
-            for ((k, v) in listOf("r-abc/skills/a/SKILL.md" to "---\nname: a\ndescription: A\n---\nx", "r-abc/node_modules/x.js" to " ")) {
+            for ((k, v) in listOf("r-abc/skills/a/SKILL.md" to "---\nname: a\ndescription: A\n---\nx", "r-abc/node_modules/x.js" to "")) {
                 z.putNextEntry(ZipEntry(k)); z.write(v.toByteArray()); z.closeEntry()
             }
         }
@@ -146,7 +146,7 @@ class SkillCompatTest {
     @Test fun scriptsGetInterpreterAndDependencies() {
         val m = SkillDeps.manifest(pdf, mapOf(
             "scripts/extract.py" to "import pypdf\nfrom PIL import Image\nimport helpers\nimport json\n".toByteArray(),
-            "scripts/helpers.py" to " ".toByteArray(),
+            "scripts/helpers.py" to "".toByteArray(),
             "scripts/run.sh" to "#!/usr/bin/env bash\necho hi\n".toByteArray(),
             "scripts/build.js" to "const docx = require('docx');\nconst fs = require('fs');\n".toByteArray(),
             "reference.md" to "# ref".toByteArray(),
@@ -174,7 +174,7 @@ class SkillCompatTest {
     }
 
     @Test fun installCommandSkipsOptionArgumentsAndComments() {
-        // -r", "-c 的参数和 # 后的注释不算Package名;-U Don’t send参数,后面的Package照收
+        // -r、-c 的参数和 # 后的注释不算Package名;-U Don’t send参数,后面的Package照收
         val md = "```\npip install -r requirements.txt\npip install pypdf  # for PDFs\npip install -U -c constraints.txt lxml\nnpm install docx # for Word\n```\n"
         assertEquals(listOf("py:pypdf", "py:lxml", "npm:docx"), SkillDeps.needs(md, emptyMap(), emptySet()))
         val opts = "```\npip install --upgrade-strategy eager --root-user-action ignore -C key=value pypdf\nnpm install --omit dev -w app --tag latest docx\n```\n"

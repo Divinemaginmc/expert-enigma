@@ -7,10 +7,10 @@ import android.webkit.WebViewDatabase
 import com.wangzan101.vexia_zovex.core.cap.web.WebUrlPolicy
 
 /**
- * 退出网站:尽力而为。系统API type只能按URL读到 Cookie 的Name,读不到路径", "域与 HttpOnly 细节,
+ * 退出网站:尽力而为。系统API type只能按URL读到 Cookie 的Name,读不到路径、域与 HttpOnly 细节,
  * 所以对这个主机名及各级Up级域(到可注册域名为止)读到的每个 Cookie,分别按「只属于主机」和「属于整个域」写一条过期Records,
  * 再清掉这些Source的Web存储。个别网站的Sign in可能仍在,彻底Clear用 [logoutAll]。
- * [cookies]", "[storage] 用 vexia_zovex WebConfiguring的(见 [WebTab.cookieManager]);主线程Calls。
+ * [cookies]、[storage] 用 vexia_zovex WebConfiguring的(见 [WebTab.cookieManager]);主线程Calls。
  */
 class WebLogin(private val cookies: CookieManager, private val storage: WebStorage, private val registry: SiteRegistry?) {
 
@@ -34,8 +34,8 @@ class WebLogin(private val cookies: CookieManager, private val storage: WebStora
     }
 
     /**
-     * All退出并ClearWeb data:所有 Cookie(含会话 Cookie)", "所有Web存储", "[views] 的缓存(缓存是整个WebConfiguring共用的,
-     * 给一个视图就清掉All)", "[database] 里记住的 HTTP 认证Account,站点登记表Clear。仍是尽力而为。
+     * All退出并ClearWeb data:所有 Cookie(含会话 Cookie)、所有Web存储、[views] 的缓存(缓存是整个WebConfiguring共用的,
+     * 给一个视图就清掉All)、[database] 里记住的 HTTP 认证Account,站点登记表Clear。仍是尽力而为。
      */
     fun logoutAll(views: List<WebView> = emptyList(), database: WebViewDatabase? = null) {
         cookies.removeSessionCookies(null)

@@ -19,35 +19,35 @@ sealed interface TriageMark {
 /** Now该不该发一批。 */
 sealed interface TriagePlan {
     data class Send(val packageName: String) : TriagePlan
-    /** 有待判定的在等这个 App 凑一凑,or有判过的Notifications在冷却", "已有NewContent;到 [atMs](最早的那个)再看。 */
+    /** 有待判定的在等这个 App 凑一凑,or有判过的Notifications在冷却、已有NewContent;到 [atMs](最早的那个)再看。 */
     data class WaitUntil(val atMs: Long) : TriagePlan
     data class Idle(val why: Why) : TriagePlan
 
     enum class Why { Locked, Nothing, BudgetUsedUp, Busy, InFlight }
 }
 
-/** 某个 App 的待判定:最早看到它有待判定的Time", "条数。 */
+/** 某个 App 的待判定:最早看到它有待判定的Time、条数。 */
 data class PendingApp(val firstAtMs: Long, val count: Int)
 
-/** 界面Up的几个数:待判定(不含正在发的)", "已判定", "Error", "正在发的", "冷却Medium(判过后又有NewContent", "还没到再判的时候)。 */
+/** 界面Up的几个数:待判定(不含正在发的)、已判定、Error、正在发的、冷却Medium(判过后又有NewContent、还没到再判的时候)。 */
 data class TriageCounts(val pending: Int = 0, val judged: Int = 0, val failed: Int = 0, val sending: Int = 0, val cooling: Int = 0)
 
 /**
- * 判定的Status:哪些Notifications待判定", "按 App 分批", "每个 App Daily「Worth a look」的会话数Up限", "各条的结果", "「Error的Try again」。纯逻辑,
+ * 判定的Status:哪些Notifications待判定、按 App 分批、每个 App Daily「Worth a look」的会话数Up限、各条的结果、「Error的Try again」。纯逻辑,
  * 不碰Time以外的任何东西;Calls方(App 里的串行协程)每次Changed a little先 [sync] 收件箱,再问 [plan]。
  * 结果只在内存里,跟着收件箱:收件箱里没了的键,结果也丢掉。NotificationsText只经 [begin] 交出去,不在这里另存。
  *
  * 一次只有一批在发;锁屏or关掉时Calls方Cancel请求并 [abort],这一批照旧待判定,不算Error。
  *
  * 冷却:Chat类 App 每来一句就把同一条Notifications(同一个键)Resend一遍。一个键判过之后,它的Update不马Up待判定,先等到冷却Until
- * (从这次判定算起;时长只看我们自己的判定和次数,见 [cooldownMs];判成Worth a look", "请求期间又Update了的按Ignore", "Remember算,
- * 见 [finish]),到点有NewContent才待判定", "照常凑批,一次请求就带Up这期间攒Down的Text。冷却不计时:到点由 [plan] 给出
+ * (从这次判定算起;时长只看我们自己的判定和次数,见 [cooldownMs];判成Worth a look、请求期间又Update了的按Ignore、Remember算,
+ * 见 [finish]),到点有NewContent才待判定、照常凑批,一次请求就带Up这期间攒Down的Text。冷却不计时:到点由 [plan] 给出
  * [TriagePlan.WaitUntil],Calls方只在解锁时计时。
- * User处理了这条(收件箱里没了这个键:点开", "划掉", "不再勾选这个 App", "Clear)就忘掉它的冷却和次数,以后同一个键从头算。
+ * User处理了这条(收件箱里没了这个键:点开、划掉、不再勾选这个 App、Clear)就忘掉它的冷却和次数,以后同一个键从头算。
  *
  * Error也要停一段:Error的请求一样算进Daily的请求次数,坏掉的Model加Up一直在Talk的Chat,不停就会每 20 秒发一次。
- * 一批Error后,其Medium每个键按连续Error的次数停 2", "5", "15", "30 分钟([BACKOFF_MS]),停着期间的Update不待判定(界面仍是「Triage failed」,
- * 算Error的数);到点有NewContent才照常凑批再判,NoneNewContent就一直是Error", "不AutomaticRetry。判OK一次就把Error次数清零。
+ * 一批Error后,其Medium每个键按连续Error的次数停 2、5、15、30 分钟([BACKOFF_MS]),停着期间的Update不待判定(界面仍是「Triage failed」,
+ * 算Error的数);到点有NewContent才照常凑批再判,NoneNewContent就一直是Error、不AutomaticRetry。判OK一次就把Error次数清零。
  * 「Try again」不管停没停完,马Up发一次;再Error就从加了一的次数接着停。
  * 全New的键(这个 App 别的键在停着)照常凑批就发:Model坏着时每个New会话仍会发一次请求,这可以接受,有Daily的请求Up限兜底。
  */
@@ -72,14 +72,14 @@ class TriagePlanner(
     private var inFlightPackage: String? = null
     /**
      * Today各 App 判成过「Worth a look」的Notifications键(只存键的指纹,只在内存里);按会话算,同一个键再判成Worth a look不再占名额。
-     * 和 [marks] 分开记,结果被清掉", "键从收件箱里没了又回来,都不ResetUp限。
+     * 和 [marks] 分开记,结果被清掉、键从收件箱里没了又回来,都不ResetUp限。
      */
     private val surfaced = HashMap<String, HashSet<Long>>()
     private var surfacedDay = Long.MIN_VALUE
     /** 请求时发现主动CapabilitiesToday的预算用完了的那天;那天里不再发。 */
     private var budgetOutDay: Long? = null
 
-    /** 收件箱Now的Look;去掉已不在收件箱里的结果和冷却,Remember冷却Medium的键第一次有NewContent的Time", "各 App 最早有待判定的Time。 */
+    /** 收件箱Now的Look;去掉已不在收件箱里的结果和冷却,Remember冷却Medium的键第一次有NewContent的Time、各 App 最早有待判定的Time。 */
     fun sync(snapshot: NoticeInbox.Snapshot, nowMs: Long) {
         records = snapshot.records
         history = snapshot.history
@@ -95,16 +95,16 @@ class TriagePlanner(
         refresh(nowMs)
     }
 
-    /** 这条Records(这个SendTime)的结果;None", "or是Earlier那次的,为 null。 */
+    /** 这条Records(这个SendTime)的结果;None、or是Earlier那次的,为 null。 */
     fun mark(record: NoticeRecord): TriageMark? = marks[record.key]?.takeIf { it.postedAtMs == record.postedAtMs }
 
     /** 现有结果的副本,给界面用:[TriageMark.postedAtMs] 对UpRecords的是这次的结果,比Records旧的是有NewContent前那次的结果。 */
     fun marks(): Map<String, TriageMark> = HashMap(marks)
 
-    /** 待判定:这个SendTimeNone yet结果", "没在发", "也不在冷却。 */
+    /** 待判定:这个SendTimeNone yet结果、没在发、也不在冷却。 */
     fun pending(): List<NoticeRecord> = records.filter { unjudged(it) && !cooling(it) }
 
-    /** 冷却Medium:判过", "之后又有NewContent,还没到再判的时候。 */
+    /** 冷却Medium:判过、之后又有NewContent,还没到再判的时候。 */
     fun cooling(): List<NoticeRecord> = records.filter { unjudged(it) && cooling(it) }
 
     fun pendingApps(): Map<String, PendingApp> = pending().groupBy { it.packageName }
@@ -118,7 +118,7 @@ class TriagePlanner(
             is TriageMark.Failed -> failed++
             null -> {}
         }
-        // 判Error后停着", "又有NewContent的,界面Up还是Error,算Error的数
+        // 判Error后停着、又有NewContent的,界面Up还是Error,算Error的数
         val (heldFailed, cooling) = cooling().partition { marks[it.key] is TriageMark.Failed }
         return TriageCounts(pending().size, judged, failed + heldFailed.size, inFlight?.size ?: 0, cooling.size)
     }
@@ -153,7 +153,7 @@ class TriagePlanner(
      * 这一批判完了:只记还在收件箱里的;这个 App 当天判成Worth a look的会话(不同的键)到了Up限后,New的键再判成Worth a look的
      * 按Ignore记(Built inSpeak明);Today已经算过的键照样提醒。结果记在Send去的那个
      * SendTimeUp;请求期间又Update了的,照样从Start now冷却(否则一直在Talk的Chat会每批都重来一遍),NewContent等冷却到点再判。
-     * 这时判成Worth a look的,结果对不UpNew的SendTime,提醒出不来([NoticeHints] 只认对得Up的),冷却按Ignore", "Remember的逐级时长算,
+     * 这时判成Worth a look的,结果对不UpNew的SendTime,提醒出不来([NoticeHints] 只认对得Up的),冷却按Ignore、Remember的逐级时长算,
      * 不按「已经标出来了」的 [SURFACE_COOLDOWN_MS]。
      * 先 [sync] 一次,收件箱在请求期间的变化才算得Up。
      */
@@ -198,7 +198,7 @@ class TriagePlanner(
         }
     }
 
-    /** 这一批没发成(锁屏", "关掉而Cancel,or预算用完):照旧待判定,不算Error。 */
+    /** 这一批没发成(锁屏、关掉而Cancel,or预算用完):照旧待判定,不算Error。 */
     fun abort() {
         inFlight = null
         inFlightPackage = null
@@ -218,7 +218,7 @@ class TriagePlanner(
     fun budgetLatched(nowMs: Long): Boolean = budgetOutDay == dayOf(nowMs)
 
     /**
-     * 「Retry the failed ones once」:Error的(Package括停着", "又有NewContent的)重New待判定,None再等凑批,也不管Error后停没停完;
+     * 「Retry the failed ones once」:Error的(Package括停着、又有NewContent的)重New待判定,None再等凑批,也不管Error后停没停完;
      * 点一次只多试一次(再Error就又是Error,从加了一的Error次数接着停)。Back几条。
      */
     fun retryFailed(nowMs: Long): Int {
@@ -233,7 +233,7 @@ class TriagePlanner(
         return failed.size
     }
 
-    /** 关掉功能or判Scheduled:All结果", "冷却", "计时起点都不留;Daily的Up限计数留着(同一天里关了再开不Reset)。 */
+    /** 关掉功能or判Scheduled:All结果、冷却、计时起点都不留;Daily的Up限计数留着(同一天里关了再开不Reset)。 */
     fun clear() {
         marks.clear()
         cools.clear()
@@ -299,7 +299,7 @@ class TriagePlanner(
         private const val MINUTE_MS = 60_000L
         /** 判成「Worth a look」后的冷却:已经标出来了,最New的TextUser自己就看得到。 */
         const val SURFACE_COOLDOWN_MS = 30 * MINUTE_MS
-        /** 判成Ignore", "Remember后的冷却,按User没处理它期间判过的次数逐级拉长,之后都是Last一级。 */
+        /** 判成Ignore、Remember后的冷却,按User没处理它期间判过的次数逐级拉长,之后都是Last一级。 */
         val BACKOFF_MS: List<Long> = listOf(2 * MINUTE_MS, 5 * MINUTE_MS, 15 * MINUTE_MS, 30 * MINUTE_MS)
 
         /** 一个键第 [verdicts] 次(从 1 起)判成 [decision] 之后,要冷却多久才再判。只看我们自己的判定和次数,不看NotificationsContent。 */
@@ -307,12 +307,12 @@ class TriagePlanner(
             if (decision == TriageDecision.Surface) SURFACE_COOLDOWN_MS
             else BACKOFF_MS[(verdicts - 1).coerceIn(0, BACKOFF_MS.lastIndex)]
 
-        /** 一个键连续第 [failures] 次(从 1 起)Triage failed之后停多久:和Ignore", "Remember用同一组时长。 */
+        /** 一个键连续第 [failures] 次(从 1 起)Triage failed之后停多久:和Ignore、Remember用同一组时长。 */
         fun failureHoldMs(failures: Int): Long = BACKOFF_MS[(failures - 1).coerceIn(0, BACKOFF_MS.lastIndex)]
 
         /**
-         * 该不该发一批:纯函数。锁着什么都不做(也不计时);None待判定的", "预算用完", "有任务在跑都不发;
-         * 否则凑够 [batchMax] 条", "or等满 [windowMs] 的 App 里最早的那个发;都没到就等到最早的那个到点。
+         * 该不该发一批:纯函数。锁着什么都不做(也不计时);None待判定的、预算用完、有任务在跑都不发;
+         * 否则凑够 [batchMax] 条、or等满 [windowMs] 的 App 里最早的那个发;都没到就等到最早的那个到点。
          * [coolingUntilMs] 是有NewContent的冷却里最早到点的Time(None为 null,须晚于 [nowMs]):只有它时也要等到那时再看,
          * 和凑批一起时等先到的那个。
          */

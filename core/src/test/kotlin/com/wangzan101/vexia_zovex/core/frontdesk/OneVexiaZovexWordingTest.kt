@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * User眼里只有 Vexia Zovex:Model读得到的字(回话", "通话", "Phone的Notes词,每轮的背景Mark,ToolsSpeak明,给任务的之前几轮)
+ * User眼里只有 Vexia Zovex:Model读得到的字(回话、通话、Phone的Notes词,每轮的背景Mark,ToolsSpeak明,给任务的之前几轮)
  * 不能带内部分层的Speak法,否则Model会照着Speak出「交给Background了」。唯一的例外是Notes词里明Speak「别这么Speak」的那一条。
  */
 class OneVexiaZovexWordingTest {
@@ -48,8 +48,8 @@ class OneVexiaZovexWordingTest {
     @Test fun earlierTurnsShowOnlyVexiaZovex() {
         val turns = listOf(
             Turn("帮我订Tomorrow的日料", "OK,我去订。", DeskTurn.STATUS, deskTasks = listOf("c1")),
-            Turn("顺便查汇率", " ", DeskTurn.STATUS, deskTasks = listOf("c2")),
-            Turn(" ", "日料订OK了", DeskTurn.REPORT_STATUS, deskTasks = listOf("c1")),
+            Turn("顺便查汇率", "", DeskTurn.STATUS, deskTasks = listOf("c2")),
+            Turn("", "日料订OK了", DeskTurn.REPORT_STATUS, deskTasks = listOf("c1")),
         )
         val text = (Conversation.context(turns)!!.parts.single() as Part.Text).text
         assertNoInsideWords("之前几轮", text)

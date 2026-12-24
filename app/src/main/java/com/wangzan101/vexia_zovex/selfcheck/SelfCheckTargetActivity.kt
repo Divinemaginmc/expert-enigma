@@ -25,7 +25,7 @@ import com.wangzan101.vexia_zovex.cap.phone.shell.SystemIntents
 import java.lang.ref.WeakReference
 
 /**
- * Compatibility self-check在 Vexia Zovex Virtual displayUpActions的那一页:一个计数按钮", "一个Input框", "一列能Scroll的行", "一行一直在跳的数字和一条来回变色的横条
+ * Compatibility self-check在 Vexia Zovex Virtual displayUpActions的那一页:一个计数按钮、一个Input框、一列能Scroll的行、一行一直在跳的数字和一条来回变色的横条
  * (画面一直在变,OK看出Virtual display会不会过几秒就不动了)。页面Up写明这是 Vexia Zovex 自己的Test页。
  *
  * 清单里Export,但要求Calls方持有 INTERACT_ACROSS_USERS_FULL(shell 和系统有,普通 App 拿不到),None intent-filter:
@@ -65,7 +65,7 @@ class SelfCheckTargetActivity : Activity() {
         setContentView(content())
     }
 
-    // 再Open一次时从头来:计数清零", "Input框Clear", "滚回顶Up
+    // 再Open一次时从头来:计数清零、Input框Clear、滚回顶Up
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setContentView(content())

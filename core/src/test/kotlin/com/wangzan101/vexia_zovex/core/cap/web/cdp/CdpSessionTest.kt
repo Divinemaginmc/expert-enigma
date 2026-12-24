@@ -78,7 +78,7 @@ class CdpSessionTest {
     fun fragmentedMessageWithInterleavedPing() = test {
         val server = FakeDevTools()
         server.onMessage = { c, m ->
-            val bytes = " ""{"id":${m.idOf()},"result":{"value":"hello fragmented world"}}" "".toByteArray()
+            val bytes = """{"id":${m.idOf()},"result":{"value":"hello fragmented world"}}""".toByteArray()
             c.sendFrame(0x1, bytes.copyOfRange(0, 10), fin = false)
             c.sendFrame(0x9, "p1".toByteArray())
             c.sendFrame(0x0, bytes.copyOfRange(10, 20), fin = false)
@@ -251,7 +251,7 @@ class CdpSessionTest {
                     }
                 }
                 "DOM.getDocument" -> c.reply(m, buildJsonObject { put("root", buildJsonObject { put("nodeId", 1) }) })
-                "Accessibility.getFullAXTree" -> c.reply(m, kotlinx.serialization.json.Json.parseToJsonElement(" ""{"nodes":[{"nodeId":"1"},{"nodeId":"2"}]}" ""))
+                "Accessibility.getFullAXTree" -> c.reply(m, kotlinx.serialization.json.Json.parseToJsonElement("""{"nodes":[{"nodeId":"1"},{"nodeId":"2"}]}"""))
                 "Page.captureScreenshot" -> c.reply(m, buildJsonObject { put("data", Base64.getEncoder().encodeToString(png)) })
                 else -> c.reply(m, JsonObject(emptyMap()))
             }

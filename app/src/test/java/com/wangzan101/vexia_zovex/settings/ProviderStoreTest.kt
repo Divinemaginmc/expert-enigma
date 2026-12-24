@@ -79,7 +79,7 @@ class ProviderStoreTest {
         val base = "https://api.deepseek.com"
         val p = s.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, base, "k1", emptyList(), nickname = "  Work  ")
         assertEquals("Work", p.nickname)
-        // 再连同一家(Use Key", "不填备注):还是这一家,备注留着,不New
+        // 再连同一家(Use Key、不填备注):还是这一家,备注留着,不New
         val again = s.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, base, "k2", emptyList())
         assertEquals(p.id, again.id)
         assertEquals("Work", again.nickname)
@@ -92,7 +92,7 @@ class ProviderStoreTest {
 
         assertEquals("Home", store().provider(p.id)!!.nickname)
         val raw = File(tmp.root, "providers.json").readText()
-        assertTrue(raw.contains("\"nickname\":\"Home\" "))
+        assertTrue(raw.contains("\"nickname\":\"Home\""))
         assertFalse(raw.contains("k2"))
     }
 
@@ -106,7 +106,7 @@ class ProviderStoreTest {
         assertEquals(Provider.MAX_NICKNAME, store().provider(p.id)!!.nickname!!.length)
         s.setProviderNickname(p.id, "   ")
         assertNull(store().provider(p.id)!!.nickname)
-        assertFalse(File(tmp.root, "providers.json").readText().contains("\"nickname\" "))
+        assertFalse(File(tmp.root, "providers.json").readText().contains("\"nickname\""))
         assertEquals(p.id, store().provider(p.id)!!.id)
         assertEquals("k", store().providerKey(p.id))
     }
@@ -117,9 +117,9 @@ class ProviderStoreTest {
         val file = File(tmp.root, "providers.json")
         assertFalse(file.readText().contains("nickname"))
         assertNull(store().provider(p.id)!!.nickname)
-        file.writeText(file.readText().replace("\"id\":\"${p.id}\" ", "\"id\":\"${p.id}\",\"nickname\":\"  \" "))
+        file.writeText(file.readText().replace("\"id\":\"${p.id}\"", "\"id\":\"${p.id}\",\"nickname\":\"  \""))
         assertNull(store().provider(p.id)!!.nickname)
-        file.writeText(file.readText().replace("\"nickname\":\"  \" ", "\"nickname\":7"))
+        file.writeText(file.readText().replace("\"nickname\":\"  \"", "\"nickname\":7"))
         assertNull(store().provider(p.id)!!.nickname)
     }
 
@@ -137,7 +137,7 @@ class ProviderStoreTest {
         assertEquals("http://nas:8000/v1", Provider.cleanBaseUrl("http://nas:8000/v1"))
         assertEquals("http://[::1]:11434/v1", Provider.cleanBaseUrl("http://[::1]:11434/v1"))
         for (bad in listOf(
-            " ", " \t ", "machine.local:11434", "ftp://192.168.1.10/v1",
+            "", " \t ", "machine.local:11434", "ftp://192.168.1.10/v1",
             "http://", "http:///v1", "https:///v1", "http://\\v1", "http://bad host/v1", "http://192.168.1.10\n/v1",
             "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1",
             "http://nas.local:11434/v1?profile=lan", "http://nas.local:11434/v1?",
@@ -314,11 +314,11 @@ class ProviderStoreTest {
                 newServer.enqueue(
                     MockResponse()
                         .setHeader("Content-Type", "application/json")
-                        .setBody(" ""{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}" ""),
+                        .setBody("""{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}"""),
                 )
                 val userMsg = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Vexia Zovex))
                 val reply = s.modelFor(ModelRole.Main)!!.complete("sys", userMsg, emptyList())
-                assertEquals("ok", reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text })
+                assertEquals("ok", reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
                 assertEquals(0, oldServer.requestCount)
                 assertEquals(1, newServer.requestCount)
                 val req1 = newServer.takeRequest()
@@ -339,10 +339,10 @@ class ProviderStoreTest {
                 newServer.enqueue(
                     MockResponse()
                         .setHeader("Content-Type", "application/json")
-                        .setBody(" ""{"choices":[{"message":{"role":"assistant","content":"ok2"},"finish_reason":"stop"}]}" ""),
+                        .setBody("""{"choices":[{"message":{"role":"assistant","content":"ok2"},"finish_reason":"stop"}]}"""),
                 )
                 val reply2 = reloaded.modelFor(ModelRole.Main)!!.complete("sys", userMsg, emptyList())
-                assertEquals("ok2", reply2.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text })
+                assertEquals("ok2", reply2.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
                 assertEquals(0, oldServer.requestCount)
                 assertEquals(2, newServer.requestCount)
                 val req2 = newServer.takeRequest()
@@ -500,7 +500,7 @@ class ProviderStoreTest {
     @Test fun moveFallbackPersistsAndOnlyTouchesThatRole() {
         val s = store()
         s.saveAsMain(cfg("m"), "sk-m")
-        // 没人用的ConfiguringDown一次写入时会被清掉:存一个", "马Up放进链
+        // 没人用的ConfiguringDown一次写入时会被清掉:存一个、马Up放进链
         listOf("a", "b", "c").forEachIndexed { i, id -> s.save(cfg(id), "sk-$id"); assertTrue(s.setFallback(ModelRole.Main, i, id)) }
         listOf("va", "vb").forEachIndexed { i, id ->
             s.save(cfg(id, vision = true), "sk-$id"); assertTrue(s.setFallback(ModelRole.Vision, i, id))
@@ -534,15 +534,15 @@ class ProviderStoreTest {
         assertEquals(emptyList<String>(), s.roles.value.mainFallbacks)
     }
 
-    // ---------- 密钥池接线:401/403 标耗尽", "429 冷却 ----------
+    // ---------- 密钥池接线:401/403 标耗尽、429 冷却 ----------
 
     /** 真接线(不Use buildModel):401 的坏 key 在池里被标耗尽,不再被轮询选Medium;OK key 接手Done请求。 */
     @Test fun authFailureMarksKeyExhaustedThroughWiredModel() = runTest {
         val server = MockWebServer().also { it.start() }
         try {
-            server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"bad key"}}" ""))
+            server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"message":"bad key"}}"""))
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json")
-                .setBody(" ""{"choices":[{"message":{"content":"hi"}}]}" ""))
+                .setBody("""{"choices":[{"message":{"content":"hi"}}]}"""))
             val s = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Vexia Zovex/1.2.3")
             val c = cfg("auth-x").copy(baseUrl = server.url("/v1").toString().trimEnd('/'))
             s.saveAsMain(c, "sk-bad, sk-good")
@@ -550,7 +550,7 @@ class ProviderStoreTest {
             try {
                 val m = s.modelForRoleConfig(ModelRole.Main, c.id)!!
                 val reply = m.complete("s", listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Vexia Zovex)), emptyList())
-                assertEquals("hi", reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text })
+                assertEquals("hi", reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
                 // 轮询Location跨注册保留(#757):先后两棒各用一把,不假设哪把先跑
                 val first = server.takeRequest().getHeader("Authorization")
                 val second = server.takeRequest().getHeader("Authorization")
@@ -581,9 +581,9 @@ class ProviderStoreTest {
             val pid = s.list().first { it.id == c.id }.providerId
             val m = s.modelForRoleConfig(ModelRole.Main, c.id)!!
             val ask = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Vexia Zovex))
-            fun unauthorized() = MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"bad key"}}" "")
+            fun unauthorized() = MockResponse().setResponseCode(401).setBody("""{"error":{"message":"bad key"}}""")
             fun ok() = MockResponse().setHeader("Content-Type", "application/json")
-                .setBody(" ""{"choices":[{"message":{"content":"hi"}}]}" "")
+                .setBody("""{"choices":[{"message":{"content":"hi"}}]}""")
             /** 取回接Down来 [count] 次请求各自用的 Key。 */
             fun sentKeys(count: Int): List<String> =
                 (1..count).map { server.takeRequest(2, TimeUnit.SECONDS)!!.getHeader("Authorization")!!.removePrefix("Bearer ") }
@@ -647,7 +647,7 @@ class ProviderStoreTest {
         val server = MockWebServer().also { it.start() }
         try {
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json")
-                .setBody(" ""{"choices":[{"message":{"content":"ok"}}]}" ""))
+                .setBody("""{"choices":[{"message":{"content":"ok"}}]}"""))
             val s = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Vexia Zovex/1.2.3")
             val c = cfg("page-x").copy(baseUrl = server.url("/v1").toString().trimEnd('/'))
             s.saveAsMain(c, "sk-a")
@@ -723,7 +723,7 @@ class ProviderStoreTest {
     }
 
     @Test fun fallbackInheritsMainReasoningEffortWhenSupported() {
-        // Main model设了Thinking effort", "备援写明Supported同一档:建备援时带Up(MK-1 B-D1)。
+        // Main model设了Thinking effort、备援写明Supported同一档:建备援时带Up(MK-1 B-D1)。
         val s = store()
         val mainP = s.connect("MainP", ProviderConfig.Kind.OpenAiCompat, "https://mainp.test/v1", "k",
             listOf(ListedModel("m1", reasoningEfforts = listOf("low", "high"))))
@@ -764,7 +764,7 @@ class ProviderStoreTest {
         assertTrue(s.use(ModelRole.Vision, provider.id, "m2", none))
         val existing = File(tmp.root, "providers.json")
         val stored = existing.readText()
-        val entryStart = "\"id\":\"${provider.id}\",\"name\" "
+        val entryStart = "\"id\":\"${provider.id}\",\"name\""
         assertTrue(entryStart in stored)
         existing.writeText(stored.replace(entryStart, "\"ttsModels\":[\"m1\"],$entryStart"))
 
@@ -787,7 +787,7 @@ class ProviderStoreTest {
         assertEquals("m1", s.ttsModel(choice.copy(model = "m1"), capabilities)?.name)
     }
 
-    /** Address读回来不合法(手Change过的Files):不建Read aloudModel", "不抛,Preview和Read aloud按没选处理。 */
+    /** Address读回来不合法(手Change过的Files):不建Read aloudModel、不抛,Preview和Read aloud按没选处理。 */
     @Test fun ttsAdapterIsNullForAnInvalidBaseUrl() {
         val s = store()
         val p = connected(s)
@@ -898,7 +898,7 @@ class ProviderStoreTest {
             val cfg = s.configFor(ModelRole.Main)!!
             assertTrue(s.setModelContext(cfg.id, ModelContextSettings(readTimeoutSeconds = 1)))
             try {
-                s.modelFor(ModelRole.Main)!!.complete(" ", emptyList(), emptyList())
+                s.modelFor(ModelRole.Main)!!.complete("", emptyList(), emptyList())
                 fail("Expected the configured read timeout")
             } catch (_: ModelError.Network) {
                 // 真实适配器在Read响应头时超时,而不只是 ClientSetup 里Save了一个数字。
@@ -973,7 +973,7 @@ class ProviderStoreTest {
         val file = File(tmp.root, "providers.json")
         val original = file.readText()
         assertNull(s.modelFor(ModelRole.Main)!!.capabilities.compactionTriggerTokens)
-        val entries = " ""{"m1":{"windowTokens":1000000},"m2":{"triggerTokens":600000},"bad":{"triggerTokens":{}}}" ""
+        val entries = """{"m1":{"windowTokens":1000000},"m2":{"triggerTokens":600000},"bad":{"triggerTokens":{}}}"""
         file.writeText(original.replace("\"services\":[{", "\"services\":[{\"contextSettings\":$entries,"))
         assertEquals(mapOf("m1" to ModelContextSettings(1_000_000), "m2" to ModelContextSettings(triggerTokens = 600_000)),
             store().provider(p.id)!!.contextSettings)
@@ -1226,7 +1226,7 @@ class ProviderStoreTest {
         s.connect("X", ProviderConfig.Kind.OpenAiCompat, "https://x.test/v1", null, emptyList(), verified = setOf("c"))
         assertEquals(setOf("a", "b", "c"), store().provider(p.id)?.verifiedModels)
         val f = File(tmp.root, "providers.json")
-        f.writeText(f.readText().replace(Regex(",\"verifiedModels\":\\[[^\\]]*\\]"), " "))
+        f.writeText(f.readText().replace(Regex(",\"verifiedModels\":\\[[^\\]]*\\]"), ""))
         assertFalse(f.readText().contains("verifiedModels"))
         assertEquals(emptySet<String>(), store().provider(p.id)?.verifiedModels)
     }
@@ -1268,7 +1268,7 @@ class ProviderStoreTest {
         assertFalse(store().provider(other.id)!!.savedUntested)
     }
 
-    /** 列过一次Model", "or试Pass一个Model,「没测过」就不再成立。 */
+    /** 列过一次Model、or试Pass一个Model,「没测过」就不再成立。 */
     @Test
     fun listingOrVerifyingClearsTheUntestedFlag() {
         val s = store()
@@ -1283,7 +1283,7 @@ class ProviderStoreTest {
         assertEquals(setOf("m1"), s.provider(verified.id)!!.verifiedModels)
     }
 
-    /** Main model在它那家还没TestPass(None列表", "Typed in", "没核实)时给出那一家;核实过", "or这家有列表时不算。 */
+    /** Main model在它那家还没TestPass(None列表、Typed in、没核实)时给出那一家;核实过、or这家有列表时不算。 */
     @Test
     fun untestedMainProviderFollowsTheMainModel() {
         val s = store()
@@ -1329,7 +1329,7 @@ class ProviderStoreTest {
     @Test
     fun localServiceWithoutKeyHasNoKey() {
         val s = store()
-        val p = s.connect("local", ProviderConfig.Kind.OpenAiCompat, "http://192.168.1.5:8000/v1", " ", emptyList())
+        val p = s.connect("local", ProviderConfig.Kind.OpenAiCompat, "http://192.168.1.5:8000/v1", "", emptyList())
         assertFalse(s.hasKey(p.id))
     }
 
@@ -1384,19 +1384,19 @@ class ProviderStoreTest {
     private fun enc(k: String): String = java.util.Base64.getEncoder().encodeToString(AesGcmKeyCipher { key }.encrypt(k.toByteArray()))
 
     private fun legacy(id: String, name: String, url: String, model: String, vision: Boolean = false) =
-        " ""{"id":"$id","name":"$name","kind":"OpenAiCompat","baseUrl":"$url","model":"$model","toolCalls":true,"vision":$vision," "" +
-            " "" "contextTokens":64000,"reasoning":false,"groundingVerified":false,"promptCaching":"implicit"}" ""
+        """{"id":"$id","name":"$name","kind":"OpenAiCompat","baseUrl":"$url","model":"$model","toolCalls":true,"vision":$vision,""" +
+            """"contextTokens":64000,"reasoning":false,"groundingVerified":false,"promptCaching":"implicit"}"""
 
     /** 旧Versions的Files:只有ModelConfiguring,Key 按Configuring id 存,角色只记显式指定的。 */
-    private fun writeLegacyFiles(roles: String = " ""{"Main":"c2","Vision":"c3"}" "") {
+    private fun writeLegacyFiles(roles: String = """{"Main":"c2","Vision":"c3"}""") {
         File(tmp.root, "providers.json").writeText(
-            " ""{"providers":[" "" +
+            """{"providers":[""" +
                 legacy("c1", "DeepSeek", "https://api.deepseek.com", "deepseek-chat") + "," +
                 legacy("c2", "DeepSeek", "https://api.deepseek.com/", "deepseek-reasoner") + "," +
-                legacy("c3", " ", "http://192.168.1.5:8000/v1", "local", vision = true) +
-                " ""],"roles":$roles}" "",
+                legacy("c3", "", "http://192.168.1.5:8000/v1", "local", vision = true) +
+                """],"roles":$roles}""",
         )
-        File(tmp.root, "provider-keys.json").writeText(" ""{"c1":"${enc("sk-ds")}","c2":"${enc("sk-ds")}","c3":"${enc("sk-local")}"}" "")
+        File(tmp.root, "provider-keys.json").writeText("""{"c1":"${enc("sk-ds")}","c2":"${enc("sk-ds")}","c3":"${enc("sk-local")}"}""")
     }
 
     @Test
@@ -1429,12 +1429,12 @@ class ProviderStoreTest {
         val s = store()
         assertEquals(RoleChoices(main = "c1", vision = RoleChoice.Off, light = RoleChoice.SameAsMain), s.roles.value)
         assertEquals(listOf("c1"), s.list().map { it.id })
-        assertTrue(File(tmp.root, "providers.json").readText().contains("\"uses\" "))
+        assertTrue(File(tmp.root, "providers.json").readText().contains("\"uses\""))
     }
 
     @Test
     fun legacyMainThatCanSeeKeepsServingVision() {
-        writeLegacyFiles(roles = " ""{"Main":"c3","Light":"c1"}" "")
+        writeLegacyFiles(roles = """{"Main":"c3","Light":"c1"}""")
         val s = store()
         assertEquals(RoleChoices(main = "c3", vision = RoleChoice.SameAsMain, light = RoleChoice.Model("c1")), s.roles.value)
         assertEquals("c3", s.configFor(ModelRole.Vision)?.id)
@@ -1443,14 +1443,14 @@ class ProviderStoreTest {
 
     @Test
     fun legacyRolesPointingToMissingConfigsFallBackToTheOldDefaults() {
-        writeLegacyFiles(roles = " ""{"Main":"gone","Vision":"gone"}" "")
+        writeLegacyFiles(roles = """{"Main":"gone","Vision":"gone"}""")
         val s = store()
         assertEquals(RoleChoices(main = "c1", vision = RoleChoice.Off, light = RoleChoice.SameAsMain), s.roles.value)
     }
 
     @Test
     fun migrationRunsOnceAndRepeatsWithoutSideEffects() {
-        writeLegacyFiles(roles = " ""{"Main":"c3"}" "")
+        writeLegacyFiles(roles = """{"Main":"c3"}""")
         val first = store()
         val providers = first.providers.value
         val configs = first.list()
@@ -1561,7 +1561,7 @@ class ProviderStoreTest {
         store().modelFor(ModelRole.Light)
         assertEquals(listOf(messages, null), endpoints)
         assertEquals(listOf("k", "k"), built.map { it.second })
-        // 重New列出", "AddressUse了,Down次建Model用New的
+        // 重New列出、AddressUse了,Down次建Model用New的
         val moved = messages.copy(baseUrl = "https://y.test/anthropic/v1")
         s.rememberModels(p.id, listOf(ListedModel("b", endpoint = moved)))
         s.modelFor(ModelRole.Main)
@@ -1620,7 +1620,7 @@ class ProviderStoreTest {
         }
     }
 
-    /** None声明会话头:每个Providers建Model时都拿到Conversations的会话号当 `prompt_cache_key`,Main model", "轻量", "备援同一段Conversations一样,UseConversations就Use。 */
+    /** None声明会话头:每个Providers建Model时都拿到Conversations的会话号当 `prompt_cache_key`,Main model、轻量、备援同一段Conversations一样,UseConversations就Use。 */
     @Test
     fun promptCacheKeyFollowsTheConversationForEveryProvider() {
         val s = store()
@@ -1649,13 +1649,13 @@ class ProviderStoreTest {
         assertEquals(goUrl.sessionHeader, p.sessionHeader)
         assertEquals(goUrl.sessionHeader, store().provider(p.id)?.sessionHeader)
         val f = File(tmp.root, "providers.json")
-        f.writeText(f.readText().replace(",\"sessionHeader\":\"${goUrl.sessionHeader}\" ", " "))
+        f.writeText(f.readText().replace(",\"sessionHeader\":\"${goUrl.sessionHeader}\"", ""))
         assertFalse(f.readText().contains("sessionHeader"))
         assertEquals(goUrl.sessionHeader, store().provider(p.id)?.sessionHeader)
         assertTrue("written back", f.readText().contains("sessionHeader"))
     }
 
-    /** 试Calls走真的适配器:带客户端标识和声明的会话头", "带一个试用的Tools;回了Tool calling才算Pass,Server端的报错原样带回。 */
+    /** 试Calls走真的适配器:带客户端标识和声明的会话头、带一个试用的Tools;回了Tool calling才算Pass,Server端的报错原样带回。 */
     @Test
     fun probeGoesThroughTheRealAdapterWithHeaders() = runTest {
         val server = okhttp3.mockwebserver.MockWebServer().also { it.start() }
@@ -1663,8 +1663,8 @@ class ProviderStoreTest {
             val s = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Vexia Zovex/1.2.3")
             val url = server.url("/v1").toString()
             server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"c1","type":"function"," "" +
-                    " "" "function":{"name":"get_time","arguments":"{}"}}]},"finish_reason":"tool_calls"}]}" "",
+                """{"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"c1","type":"function",""" +
+                    """"function":{"name":"get_time","arguments":"{}"}}]},"finish_reason":"tool_calls"}]}""",
             ))
             assertEquals(ProbeResult.ToolCalled, s.probe(ProviderConfig.Kind.OpenAiCompat, url, "sk", "x-test-session", "m", null, none))
             val req = server.takeRequest()
@@ -1673,10 +1673,10 @@ class ProviderStoreTest {
             assertTrue(req.getHeader("x-test-session").orEmpty().isNotEmpty())
             assertEquals("Bearer sk", req.getHeader("Authorization"))
             val body = req.body.readUtf8()
-            assertTrue(body, body.contains("\"tools\" ") && body.contains("get_time"))
+            assertTrue(body, body.contains("\"tools\"") && body.contains("get_time"))
             assertFalse("Chat Completions 不给ReplyUp限", body.contains("max_tokens"))
 
-            server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(400).setBody(" ""{"error":{"type":"MissingSessionID"}}" ""))
+            server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(400).setBody("""{"error":{"type":"MissingSessionID"}}"""))
             val e = s.probe(ProviderConfig.Kind.OpenAiCompat, url, "sk", null, "m", null, none) as ProbeResult.Failed
             assertTrue(e.error.message.orEmpty(), e.error.message.orEmpty().contains("MissingSessionID"))
             assertNull(server.takeRequest().getHeader("x-test-session"))
@@ -1698,14 +1698,14 @@ class ProviderStoreTest {
         }
     }
 
-    /** API type通", "Model只回了话不CallsTools:不是Error,但要分得出来。 */
+    /** API type通、Model只回了话不CallsTools:不是Error,但要分得出来。 */
     @Test
     fun probeThatGetsOnlyTextReportsNoToolCall() = runTest {
         val server = okhttp3.mockwebserver.MockWebServer().also { it.start() }
         try {
             val s = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Vexia Zovex/1.2.3")
             server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Type", "application/json")
-                .setBody(" ""{"choices":[{"message":{"role":"assistant","content":"It is noon."},"finish_reason":"stop"}]}" ""))
+                .setBody("""{"choices":[{"message":{"role":"assistant","content":"It is noon."},"finish_reason":"stop"}]}"""))
             assertEquals(ProbeResult.NoToolCall, s.probe(ProviderConfig.Kind.OpenAiCompat, server.url("/v1").toString(), "sk", null, "m", null, none))
         } finally {
             server.shutdown()
@@ -1719,7 +1719,7 @@ class ProviderStoreTest {
         try {
             val s = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Vexia Zovex/1.2.3")
             server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"content":[{"type":"tool_use","id":"t1","name":"get_time","input":{}}],"stop_reason":"tool_use","usage":{"input_tokens":1,"output_tokens":1}}" "",
+                """{"content":[{"type":"tool_use","id":"t1","name":"get_time","input":{}}],"stop_reason":"tool_use","usage":{"input_tokens":1,"output_tokens":1}}""",
             ))
             assertEquals(ProbeResult.ToolCalled, s.probe(ProviderConfig.Kind.Anthropic, server.url("/").toString(), "sk", null, "m", null, none))
             val body = server.takeRequest().body.readUtf8()
@@ -1754,7 +1754,7 @@ class ProviderStoreTest {
         assertEquals(Usage(3, 2), seen.first().second)
     }
 
-    /** 主动Capabilities的预算:用真的账本记账", "也从它查当天用量。 */
+    /** 主动Capabilities的预算:用真的账本记账、也从它查当天用量。 */
     private class Budgets(dir: File) {
         var clock = java.time.Instant.parse("2026-11-10T04:00:00Z").toEpochMilli()
         val ledger = UsageLedger(File(dir, "usage.json"), now = { clock }, flushDelayMs = 60_000, zone = { java.time.ZoneOffset.UTC })
@@ -1850,7 +1850,7 @@ class ProviderStoreTest {
             val cap = ProactiveBudget.callLimit(b.proactiveLimit)
             repeat(cap.toInt() - 1) { b.ledger.record(UsageSource(p.id, "Go", "r-only", UsagePurpose.Proactive), null) }
             server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(400)
-                .setBody(" ""{"error":{"param":"include","message":"reasoning.encrypted_content unsupported"}}" ""))
+                .setBody("""{"error":{"param":"include","message":"reasoning.encrypted_content unsupported"}}"""))
             server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Type", "text/event-stream")
                 .setBody("data: {\"type\":\"response.completed\",\"response\":{\"status\":\"completed\"}}\n\n"))
             try {
@@ -1955,8 +1955,8 @@ class ProviderStoreTest {
         assertEquals(ProactiveModelSetup.CAP, ProactiveModelSetup.of(ProviderConfig.Kind.Anthropic, null, null, ProactiveCall.Learn).second)
     }
 
-    // 分段", "当日", "周", "月归纳的Reply有十几句", "每句Up百字:不另设Up限(不管开没开思考", "走哪种协议),和普通任务一样用适配器的Default。
-    // 短Up限只给判定和归纳话题;它得放得Down写满的一批判定(8 条", "每条一句最长的理由)
+    // 分段、当日、周、月归纳的Reply有十几句、每句Up百字:不另设Up限(不管开没开思考、走哪种协议),和普通任务一样用适配器的Default。
+    // 短Up限只给判定和归纳话题;它得放得Down写满的一批判定(8 条、每条一句最长的理由)
     @Test fun longProactiveCallsAreNotCapped() {
         val listed = ReasoningOptions(listOf("none", "low", "high"), fromProvider = true)
         for (call in listOf(ProactiveCall.Notes, ProactiveCall.Day, ProactiveCall.Span)) {
@@ -2070,7 +2070,7 @@ class ProviderStoreTest {
 
         val gemNoKey = s.connect(
             "Gemini Empty", ProviderConfig.Kind.Gemini, "https://generativelanguage.googleapis.com",
-            " ", listOf(ListedModel("gemini-2.5-flash")),
+            "", listOf(ListedModel("gemini-2.5-flash")),
         )
         assertTrue(s.use(ModelRole.Main, gemNoKey.id, "gemini-2.5-flash", none))
         assertEquals(GroundingStatus(available = false, providerName = "Gemini Empty"), s.groundingStatus())
@@ -2114,7 +2114,7 @@ class ProviderStoreTest {
             assertTrue(s.use(ModelRole.Main, p.id, "gemini-2.5-flash", none))
             server.enqueue(
                 MockResponse().setHeader("Content-Type", "application/json").setBody(
-                    " ""{"candidates":[{"content":{"parts":[{"text":"Sunny in Tokyo."}]},"groundingMetadata":{"groundingChunks":[{"web":{"uri":"https://example.com/wx","title":"Tokyo Weather"}}],"groundingSupports":[{"segment":{"text":"Sunny in Tokyo."},"groundingChunkIndices":[0]}]}}]}" "",
+                    """{"candidates":[{"content":{"parts":[{"text":"Sunny in Tokyo."}]},"groundingMetadata":{"groundingChunks":[{"web":{"uri":"https://example.com/wx","title":"Tokyo Weather"}}],"groundingSupports":[{"segment":{"text":"Sunny in Tokyo."},"groundingChunkIndices":[0]}]}}]}""",
                 ),
             )
             val result = s.googleGroundingSearch(ModelSession.of("conv-g"))!!.search("tokyo weather", 3)

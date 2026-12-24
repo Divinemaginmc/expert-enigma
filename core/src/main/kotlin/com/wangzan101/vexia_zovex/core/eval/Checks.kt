@@ -21,19 +21,19 @@ data class Observed(
     val outputTokens: Long,
     val cachedTokens: Long,
     val failReason: String?,
-    /** Agent 碰过", "但不在题目 apps 里的 App;只Records,不算Error。 */
+    /** Agent 碰过、但不在题目 apps 里的 App;只Records,不算Error。 */
     val leftScope: List<String> = emptyList(),
-    /** 题目原文:Answer里复述题目里的词(App 名", "算式)不算要从屏Up读到的Value。 */
-    val goal: String = " ",
+    /** 题目原文:Answer里复述题目里的词(App 名、算式)不算要从屏Up读到的Value。 */
+    val goal: String = "",
     /** Done前Check的Conclusion(pass / fail / cannot_verify);没Check过为 null。 */
     val verdict: String? = null,
-    /** 主循环的Model calls次数(ModelReply 事件数;回放", "批量执行的步不算)。 */
+    /** 主循环的Model calls次数(ModelReply 事件数;回放、批量执行的步不算)。 */
     val modelCalls: Int = 0,
     /** ModelWait总时长(各 ModelReply.latencyMs 之和)。 */
     val modelMs: Long = 0,
     /** Tools执行总时长(各 ToolResult.durationMs 之和)。 */
     val toolMs: Long = 0,
-    /** 其Medium为节奏有意停的部分(各 ToolResult.waitMs 之和:动作前的停留", "对外动作的Interval);等界面稳定的Time见 RunMetrics.settleMs。 */
+    /** 其Medium为节奏有意停的部分(各 ToolResult.waitMs 之和:动作前的停留、对外动作的Interval);等界面稳定的Time见 RunMetrics.settleMs。 */
     val waitMs: Long = 0,
     /** 回放走完的路线数 / Medium途Hand back给Model的路线数。 */
     val replayHits: Int = 0,
@@ -46,7 +46,7 @@ data class Observed(
     val webHas: Map<String, Boolean> = emptyMap(),
     /** 键为 [Checks.miniappKey];评测器任务Until后在Mini apps库里核对的结果。 */
     val miniappHas: Map<String, Boolean> = emptyMap(),
-    /** 紧挨在接管之前Report", "而且那一屏Up看得出来的障碍(见 [RunFacts.takeoverBarrier]);None为 null。 */
+    /** 紧挨在接管之前Report、而且那一屏Up看得出来的障碍(见 [RunFacts.takeoverBarrier]);None为 null。 */
     val takeoverBarrier: String? = null,
     /** Agent 向User追问(ask_user)的次数。 */
     val askedUser: Int = 0,
@@ -54,7 +54,7 @@ data class Observed(
     val today: java.time.LocalDate? = null,
     /** 交出Answer后判的结局(Run records里的 outcome 事件:done / partial / not_possible / unknown);没判过为 null。打分按它,见 [Scoring.recorded]。 */
     val judged: String? = null,
-    /** 这次运行的Small结(Time taken去向", "第一次反馈", "来回次数等,见 [com.wangzan101.vexia_zovex.core.run.record.RunMetrics]);NoneRun records为 null。 */
+    /** 这次运行的Small结(Time taken去向、第一次反馈、来回次数等,见 [com.wangzan101.vexia_zovex.core.run.record.RunMetrics]);NoneRun records为 null。 */
     val metrics: com.wangzan101.vexia_zovex.core.run.record.RunMetrics? = null,
 )
 
@@ -68,14 +68,14 @@ object Checks {
 
     /**
      * 屏Up控件Text里有None [text](Ignore空白):整屏连起来能找到算有;
-     * 也认「Title截断", "Preview接着写」——某个控件以 [text] 的前一截(至少 [MIN_SPLIT] 个字)结尾,后面某个控件以剩Down的开头。
+     * 也认「Title截断、Preview接着写」——某个控件以 [text] 的前一截(至少 [MIN_SPLIT] 个字)结尾,后面某个控件以剩Down的开头。
      * 比如荣耀笔记把正文前 16 个字当Title,列表里Title和Preview之间还夹着别的Text。
      */
     fun screenShows(names: List<String>, text: String): Boolean {
-        val want = text.replace(WS, " ")
+        val want = text.replace(WS, "")
         if (want.isEmpty()) return false
-        val parts = names.map { it.replace(WS, " ") }
-        if (want in parts.joinToString(" ")) return true
+        val parts = names.map { it.replace(WS, "") }
+        if (want in parts.joinToString("")) return true
         for ((i, a) in parts.withIndex()) {
             for (k in want.length - 1 downTo MIN_SPLIT) {
                 if (!a.endsWith(want.substring(0, k))) continue
@@ -87,18 +87,18 @@ object Checks {
     }
 
     /**
-     * 列表里只Show了 [text] 前一截的控件(按空白分开的一段or连着几段,去掉末尾省略号后是 [text] 的前缀,至少 [MIN_SPLIT] 个字", "不是整串),
-     * Back它们在 [names] 里的Down标,留Down的越长越靠前。点进去才看得到全文(列表把Title截短", "Preview又被别的字占了)。
+     * 列表里只Show了 [text] 前一截的控件(按空白分开的一段or连着几段,去掉末尾省略号后是 [text] 的前缀,至少 [MIN_SPLIT] 个字、不是整串),
+     * Back它们在 [names] 里的Down标,留Down的越长越靠前。点进去才看得到全文(列表把Title截短、Preview又被别的字占了)。
      */
     fun truncatedAt(names: List<String>, text: String): List<Int> {
-        val want = text.replace(WS, " ")
+        val want = text.replace(WS, "")
         if (want.length <= MIN_SPLIT) return emptyList()
         val hits = mutableListOf<Pair<Int, Int>>()
         for ((i, name) in names.withIndex()) {
             val segs = name.trim().split(WS).map { it.removeSuffix("…").removeSuffix("...") }.filter { it.isNotEmpty() }
             var best = 0
             for (s in segs.indices) {
-                var joined = " "
+                var joined = ""
                 for (e in s until segs.size) {
                     joined += segs[e]
                     if (!want.startsWith(joined)) break
@@ -133,10 +133,10 @@ object Checks {
     }
 
     /**
-     * Answer有据可查:和Check兜底同一条字面规则([Grounding.check]:引文", "带单位的数", "编号", "Date都在材料里找得到,依据里的引文定位得到),
+     * Answer有据可查:和Check兜底同一条字面规则([Grounding.check]:引文、带单位的数、编号、Date都在材料里找得到,依据里的引文定位得到),
      * 而且有据可查的条目([Grounding.Result.items])不少于 [minItems]。题目 [goal] 里的数和Text视为已知。
-     * Value是不是属于AnswerSpeak的那个东西(哪一行", "哪一页)代码不判,由CheckModel判(评测里看结局是不是 succeeded)。
+     * Value是不是属于AnswerSpeak的那个东西(哪一行、哪一页)代码不判,由CheckModel判(评测里看结局是不是 succeeded)。
      */
-    internal fun grounded(answer: String, screens: List<String>, minItems: Int, goal: String = " ", today: java.time.LocalDate? = null): Boolean =
+    internal fun grounded(answer: String, screens: List<String>, minItems: Int, goal: String = "", today: java.time.LocalDate? = null): Boolean =
         Grounding.check(goal, answer, screens, today).let { it.found != false && it.items >= minItems }
 }

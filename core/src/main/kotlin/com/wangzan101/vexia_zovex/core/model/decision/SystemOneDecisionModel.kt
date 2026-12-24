@@ -36,7 +36,7 @@ class SystemOneDecisionModel(
     http: OkHttpClient = NetProxy.shared.client(),
     /** 每次请求现取密钥池里的一把;None接池时用构造时给的这一把。 */
     private val keySupplier: (() -> String?)? = null,
-    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)冷却or耗尽", "UseDown一把Resend,用OK了RestoreReady(见 [KeyLedger])。 */
+    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)冷却or耗尽、UseDown一把Resend,用OK了RestoreReady(见 [KeyLedger])。 */
     private val keyLedger: KeyLedger? = null,
     private val onUsage: (Usage?, Int) -> Unit = { _, _ -> },
 ) : DecisionModel {

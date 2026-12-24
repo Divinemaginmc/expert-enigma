@@ -50,7 +50,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** Search时按ArchiveStatus筛选:[All] All(Archive的带UpMark)", "[Active] 只看Unarchived", "[Archived] 只看Archived。 */
+/** Search时按ArchiveStatus筛选:[All] All(Archive的带UpMark)、[Active] 只看Unarchived、[Archived] 只看Archived。 */
 enum class SearchArchiveFilter { All, Active, Archived }
 
 /** SidebarSearch results:Title和命Medium片段已经Use成行要Show的Look;没搜完时 [searching] 为真。 */
@@ -61,7 +61,7 @@ data class DrawerSearch(
 )
 
 /**
- * Sidebar底部的Search框:50 High的胶囊里放图标", "Input框和Clear钮;底色(玻璃or浅灰)由外面的 [modifier] 给。
+ * Sidebar底部的Search框:50 High的胶囊里放图标、Input框和Clear钮;底色(玻璃or浅灰)由外面的 [modifier] 给。
  * 聚焦变化交给 [onFocusChange]:聚焦时Sidebar进入Search,键盘Up是「Search」。按压交给 [interactionSource],外面拿来做按Down缩一Down。
  */
 @Composable
@@ -81,7 +81,7 @@ internal fun DrawerSearchField(
         modifier
             .height(DrawerBottomHeight)
             .keepsKeyboard()
-            // 点胶囊任何地方(图标", "空白)都进Input框
+            // 点胶囊任何地方(图标、空白)都进Input框
             .clickable(interactionSource = source, indication = null) { requester.requestFocus() }
             // Search框从 12 起:放Large镜落在图标列,Notes字落在第二条线
             .padding(start = DrawerRowInner, end = 6.dp),
@@ -110,7 +110,7 @@ internal fun DrawerSearchField(
         if (query.isNotEmpty()) {
             Box(
                 Modifier.size(38.dp).clip(CircleShape)
-                    .clickable(role = Role.Button, onClickLabel = clear) { onQueryChange(" ") }
+                    .clickable(role = Role.Button, onClickLabel = clear) { onQueryChange("") }
                     .testTag("drawer-search-clear"),
                 contentAlignment = Alignment.Center,
             ) { Icon(VexiaZovexIcons.Close, clear, Modifier.size(16.dp), tint = c.ink3) }
@@ -134,7 +134,7 @@ internal fun SearchArchiveFilterRow(selected: SearchArchiveFilter, onSelect: (Se
     )
 }
 
-/** Search results里的一行Notes:SearchMedium", "结果太多只Show前若干条。 */
+/** Search results里的一行Notes:SearchMedium、结果太多只Show前若干条。 */
 @Composable
 internal fun SearchHint(text: String) {
     Text(

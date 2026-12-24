@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.core.safety.verify.AnswerSource
 /** 按首轮清单的顺序编号（从 1 From）；仅Package含Model已用证据确认的目标。 */
 data class GoalChecklist(val items: List<String>, val confirmed: Set<Int>, val stale: Boolean)
 
-/** 不经Model", "一Down做OK几步时的进度,任务卡片和Notifications据此写明在干什么。 */
+/** 不经Model、一Down做OK几步时的进度,任务卡片和Notifications据此写明在干什么。 */
 sealed interface RunProgress {
     /** 照着记住的路线做,正在做第 [step]/[total] 步。 */
     data class Replay(val step: Int, val total: Int) : RunProgress
@@ -28,14 +28,14 @@ sealed interface RunProgress {
 }
 
 sealed interface TaskState {
-    /** 收尾了的几种:Answer了", "Error了", "Cancel了。 */
+    /** 收尾了的几种:Answer了、Error了、Cancel了。 */
     sealed interface Terminal : TaskState
     /** Not started yet运行。 */
     data object Idle : TaskState
     /**
      * [note] 是ModelRecent一句话,None话时是RecentCalls的Tools名。
      * [tool] 是这一步要Calls的Tools;为空表示这一步还在等ModelReply(此时 [note] 仍是Previous的)。
-     * [progress] 非空时这一步不经Model连做几步(回放路线", "批量执行)。
+     * [progress] 非空时这一步不经Model连做几步(回放路线、批量执行)。
      * [reason] 是Model给这次Calls写的用意(Calls参数里的 reason);没写时为 null。
      * [narration] 是Model随这次Calls写的话(Progress notes,不是Answer);界面Up「在做什么」先用它,None再用 [reason]。
      * [preview] 是the current model请求已流出的可见Text，尚未确认是最终答复还是Tools进度。
@@ -56,24 +56,24 @@ sealed interface TaskState {
     ) : TaskState
     data class WaitingInput(val prompt: String, val options: List<String>? = null) : TaskState
     /**
-     * 等UserApprove一次要花钱orTools声明要问的Actions;用 [AgentLoop.answerConfirmation] Answer,等到Answer", "Cancelor超时(超时按Decline)。
+     * 等UserApprove一次要花钱orTools声明要问的Actions;用 [AgentLoop.answerConfirmation] Answer,等到Answer、Cancelor超时(超时按Decline)。
      * [taskWide] 时卡片多给「这次任务内同类都Allow」(见 [com.wangzan101.vexia_zovex.core.action.Risk.taskWide]),否则只能Approve这一次。
      */
     data class WaitingConfirmation(val request: ConfirmationRequest, val taskWide: Boolean = false) : TaskState
     /**
      * ModelDon’t sendTool calling的Reply就是 [answer](原样给User看)。核对有三种结果:
-     * [reviewed] 为 false 是什么也没核对(Chat", "Answer里None可核对的Value", "也没请CheckModel),这时 [verified] 也是 false,界面不打标;
+     * [reviewed] 为 false 是什么也没核对(Chat、Answer里None可核对的Value、也没请CheckModel),这时 [verified] 也是 false,界面不打标;
      * 核对过而且都对Up时 [verified] 为 true;核对过却Couldn’t verify时 [verified] 为 false,[note] 是原因。
      * [unconfirmed] 是退回一次后仍没对Up的那几处(Answer照样交出,这几处标成未确认)。
-     * [sources] 是代码从证据账本里找到的", "支撑Answer的那几次Read(Model不写依据)。
-     * 学东西(经验路线", "个人Skills", "App 知识)看判过的结局,不看这里的核对,见 [LearnGate]。
+     * [sources] 是代码从证据账本里找到的、支撑Answer的那几次Read(Model不写依据)。
+     * 学东西(经验路线、个人Skills、App 知识)看判过的结局,不看这里的核对,见 [LearnGate]。
      */
     data class Succeeded(
         val answer: String, val verified: Boolean = true, val note: String? = null,
         val sources: List<AnswerSource> = emptyList(), val unconfirmed: List<String> = emptyList(),
         val reviewed: Boolean = true,
     ) : Terminal {
-        /** 核对过却Couldn’t verify(界面标出", "评测记成 unverified)。 */
+        /** 核对过却Couldn’t verify(界面标出、评测记成 unverified)。 */
         val doubtful: Boolean get() = reviewed && !verified
     }
     /** [kind] 由产生Error的代码自己给出,不从 [reason] Text里猜。 */
@@ -87,11 +87,11 @@ sealed interface TaskState {
  * [needsYou] 为 true 时要User在PhoneUp动一Down手才能接着做(界面Up算「Needs you」,不只是等条件)。
  * [ref] 是点了这条原因要跳去的Conversations(目前只有等座位用:等的是哪个ConversationsIn usePhone);None就不跳。
  */
-data class GateReason(val code: String, val why: String = " ", val resumable: Boolean = false, val needsYou: Boolean = false, val ref: String? = null) {
-    /** Not started yet", "排在From队列里(并行已满", "同一Conversations已有任务):轮到时AutomaticFrom,点「Resume」不能让它插队。 */
+data class GateReason(val code: String, val why: String = "", val resumable: Boolean = false, val needsYou: Boolean = false, val ref: String? = null) {
+    /** Not started yet、排在From队列里(并行已满、同一Conversations已有任务):轮到时AutomaticFrom,点「Resume」不能让它插队。 */
     val queued: Boolean get() = code == QUEUED
 
-    /** 已经From", "等别的任务用完Phone(Phone座位满了):仍算Working,不算Queue", "不Needs you;轮到时Automatic接着做。 */
+    /** 已经From、等别的任务用完Phone(Phone座位满了):仍算Working,不算Queue、不Needs you;轮到时Automatic接着做。 */
     val waitingSeat: Boolean get() = code == WAITING_SEAT
 
     companion object {
@@ -110,7 +110,7 @@ data class GateReason(val code: String, val why: String = " ", val resumable: Bo
 enum class FailKind {
     /** Agent Calls end_not_done,如实Speak做不成。 */
     GaveUp,
-    /** Model callsError", "Back异常,orStopActions却None给出结果。 */
+    /** Model callsError、Back异常,orStopActions却None给出结果。 */
     Model,
     /** Actions保护触发,安全Stop。 */
     Guard,
@@ -119,11 +119,11 @@ enum class FailKind {
     TokenLimit,
     /** Scheduled task跑过了Settings里的最长运行Time,Stop;和预算用完一样,Speak明不了How-tos灵不灵。 */
     TimeLimit,
-    /** Runtime不满足orError(Phone control助手", "None障碍", "没配Model", "Virtual display断开等)。 */
+    /** Runtime不满足orError(Phone control助手、None障碍、没配Model、Virtual display断开等)。 */
     Environment,
     /**
-     * 已受理,执行它的任务Serveror进程Medium途没了(被系统停掉", "进程被杀)。
-     * 打分和RuntimeError一样不算 Agent 的错;学东西", "Skills试用都不当成做不成(只有 [GaveUp]", "[StepLimit] 算)。
+     * 已受理,执行它的任务Serveror进程Medium途没了(被系统停掉、进程被杀)。
+     * 打分和RuntimeError一样不算 Agent 的错;学东西、Skills试用都不当成做不成(只有 [GaveUp]、[StepLimit] 算)。
      */
     Interrupted,
 }

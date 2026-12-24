@@ -25,7 +25,7 @@ import org.junit.rules.TemporaryFolder
 import java.net.InetAddress
 import java.util.Base64
 
-/** HTTP API type(CLI 用)走一遍:PhoneTools", "Up传Attachments", "取结果Files", "分块Export(每块都在网关的单条MessagesUp限以内)。 */
+/** HTTP API type(CLI 用)走一遍:PhoneTools、Up传Attachments、取结果Files、分块Export(每块都在网关的单条MessagesUp限以内)。 */
 class RemoteHttpFlowTest {
     @get:Rule val temp = TemporaryFolder()
     private val writes = mutableListOf<String>()
@@ -84,37 +84,37 @@ class RemoteHttpFlowTest {
 
     private fun http(method: String, path: String, body: String? = null): Pair<Int, JsonObject> {
         val r = endpoints.handle(HttpRequest(method, "/api/v1$path", mapOf("content-type" to "application/json"),
-            (body ?: " ").toByteArray(), InetAddress.getLoopbackAddress()))
+            (body ?: "").toByteArray(), InetAddress.getLoopbackAddress()))
         return r.status to Json.parseToJsonElement(r.body.decodeToString()).jsonObject
     }
 
     private fun start(goal: String, attachments: List<String> = emptyList()): String {
-        val ids = attachments.joinToString(",") { "\"$it\" " }
-        val (code, task) = http("POST", "/tasks", " ""{"goal":"$goal","attachments":[$ids]}" "")
+        val ids = attachments.joinToString(",") { "\"$it\"" }
+        val (code, task) = http("POST", "/tasks", """{"goal":"$goal","attachments":[$ids]}""")
         assertEquals(201, code)
         return task.getValue("task_id").jsonPrimitive.content
     }
 
     @Test fun httpReachesThePhoneTools() {
-        val caps = http("GET", " ").second.getValue("capabilities").jsonArray.map { it.jsonPrimitive.content }
+        val caps = http("GET", "").second.getValue("capabilities").jsonArray.map { it.jsonPrimitive.content }
         assertTrue(caps.containsAll(listOf("device_control", "calls")))
         assertEquals(200, http("POST", "/device/wake", "{}").first)
         assertEquals("idle", http("GET", "/calls").second.getValue("phase").jsonPrimitive.content)
-        assertEquals(200, http("POST", "/calls/dial", " ""{"number":"10086"}" "").first)
+        assertEquals(200, http("POST", "/calls/dial", """{"number":"10086"}""").first)
         assertEquals(listOf("wake", "dial:10086"), writes)
         // 参数校验和PhoneTools同一份:Unknown字段Refuse,不碰Phone
-        val (code, error) = http("POST", "/device/wake", " ""{"pin":"1234"}" "")
+        val (code, error) = http("POST", "/device/wake", """{"pin":"1234"}""")
         assertEquals(400, code)
         assertEquals("invalid_argument", error.getValue("error").jsonObject.getValue("code").jsonPrimitive.content)
         assertEquals(listOf("wake", "dial:10086"), writes)
     }
 
     @Test fun uploadsAttachAndResultFilesDownloadInChunks() {
-        val (created, upload) = http("POST", "/uploads", " ""{"name":"a.txt","size":2}" "")
+        val (created, upload) = http("POST", "/uploads", """{"name":"a.txt","size":2}""")
         assertEquals(201, created)
         val id = upload.getValue("upload_id").jsonPrimitive.content
         val data = Base64.getEncoder().encodeToString(byteArrayOf(1, 2))
-        assertEquals("2", http("POST", "/uploads/$id", " ""{"offset":0,"data":"$data"}" "").second.getValue("next_offset").jsonPrimitive.content)
+        assertEquals("2", http("POST", "/uploads/$id", """{"offset":0,"data":"$data"}""").second.getValue("next_offset").jsonPrimitive.content)
         val task = start("use it", listOf(id))
         assertEquals(listOf(listOf(id)), attached)
 

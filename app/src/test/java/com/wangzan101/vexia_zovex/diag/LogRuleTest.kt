@@ -7,7 +7,7 @@ import java.io.File
 /** App 主干的警告和错误都经 VexiaZovexLog,才进得了诊断Package。 */
 class LogRuleTest {
     private val main = File("src/main/java/com/wangzan101/vexia_zovex")
-    private val bare = Regex(" ""(^|[^A-Za-z_.])Log\.(w|e)\(|android\.util\.Log\.(w|e)\(" "")
+    private val bare = Regex("""(^|[^A-Za-z_.])Log\.(w|e)\(|android\.util\.Log\.(w|e)\(""")
 
     @Test fun warningsAndErrorsGoThroughVexiaZovexLog() {
         assertTrue("找不到源码Directory(工作Directory应为 app/)", main.isDirectory)

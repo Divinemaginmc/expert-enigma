@@ -263,9 +263,9 @@ internal class GeminiLiveSession(
     private val pendingToolCalls = mutableMapOf<String, String>()
     private val cancelledToolCalls = mutableSetOf<String>()
     private var toolCallCounter = 0
-    /** 合成的 callId 的前缀,每次Connection一个NewValue:通话Retry会New conversation,而安全闸按 callId 认重放", "跨Retry不Reset(同 CascadeVoiceSession 的 sessionTag)。 */
+    /** 合成的 callId 的前缀,每次Connection一个NewValue:通话Retry会New conversation,而安全闸按 callId 认重放、跨Retry不Reset(同 CascadeVoiceSession 的 sessionTag)。 */
     private val callIdTag = java.util.UUID.randomUUID().toString().take(8)
-    /** Send去", "还没等到回话的Notes,按先后排:协议不给TextInput编号,只能按顺序认哪一轮是它的回话。 */
+    /** Send去、还没等到回话的Notes,按先后排:协议不给TextInput编号,只能按顺序认哪一轮是它的回话。 */
     private class PendingCue(val ended: (spoken: Boolean) -> Unit, tail: Boolean) {
         /** Send去时Model正在出声:TextInput不打断它,先等这一轮收尾,之后开口的才是对Notes的回话。 */
         var tail = tail
@@ -334,7 +334,7 @@ internal class GeminiLiveSession(
 
     /**
      * 交给Model的Notes走和Type同一条路:TextInput不打断Model正在Speak的话,Model读了用自己的话接着Speak。None照念的通道,
-     * 所以 [sendNotice] 仍Back false。协议不给TextInput编号,回话按先后认:Send去之后(Model手Up这句收尾之后)先开口", "
+     * 所以 [sendNotice] 仍Back false。协议不给TextInput编号,回话按先后认:Send去之后(Model手Up这句收尾之后)先开口、
      * 再Speak完的那一轮算Speak完。
      */
     @Synchronized override fun sendCue(text: String, ended: (spoken: Boolean) -> Unit): Boolean {
@@ -615,7 +615,7 @@ internal class GeminiLiveUserTurn(private val publish: (VolcRealtimeEvent) -> Un
     /** The user cut in. Pieces that arrived after the last turn closed already belong to the new one. */
     fun onInterrupted() {
         interrupted = true
-        val carried = if (closed) heard.toString() else " "
+        val carried = if (closed) heard.toString() else ""
         reset()
         if (typed) return
         begin()

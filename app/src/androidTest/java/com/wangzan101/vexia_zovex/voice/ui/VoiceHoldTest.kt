@@ -45,7 +45,7 @@ class VoiceHoldTest {
 
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** 假会话:事件由Test喂;Remember松开", "Cancel的次数。 */
+    /** 假会话:事件由Test喂;Remember松开、Cancel的次数。 */
     private class FakeSession : SpeechSession {
         val out = Channel<SpeechEvent>(Channel.UNLIMITED)
         override val events: Flow<SpeechEvent> = out.receiveAsFlow()
@@ -78,7 +78,7 @@ class VoiceHoldTest {
     /** 「Let go to send」Send的字;[composer] 带Up sendVoice = true 时才有这条路。 */
     private val voiceSent = mutableListOf<String>()
 
-    private fun composer(text: String = " ", sendVoice: Boolean = false, source: VoiceSource = voice) = compose.setContent {
+    private fun composer(text: String = "", sendVoice: Boolean = false, source: VoiceSource = voice) = compose.setContent {
         VexiaZovexTheme {
             var t by remember { mutableStateOf(text) }
             Box(Modifier.fillMaxSize()) {
@@ -86,7 +86,7 @@ class VoiceHoldTest {
                     Modifier, t, { t = it }, ComposerMode.Idle, hasHistory = false, onSend = {}, onStop = {},
                     voice = source,
                     onVoiceText = { t = com.wangzan101.vexia_zovex.voice.HoldToTalk.join(t, it) },
-                    onVoiceSend = if (sendVoice) ({ voiceSent += com.wangzan101.vexia_zovex.voice.HoldToTalk.join(t, it); t = " " }) else null,
+                    onVoiceSend = if (sendVoice) ({ voiceSent += com.wangzan101.vexia_zovex.voice.HoldToTalk.join(t, it); t = "" }) else null,
                 )
             }
         }
@@ -123,7 +123,7 @@ class VoiceHoldTest {
         // Tapping:聚焦Type
         compose.onNodeWithTag("composer-field").performClick()
         compose.onNodeWithTag("composer-field").assertIsFocused()
-        // 聚焦后Long-pressing是系统的选字", "Paste,不FromListen
+        // 聚焦后Long-pressing是系统的选字、Paste,不FromListen
         compose.onNodeWithTag("composer-field").performTouchInput { down(center) }
         Thread.sleep(800)
         compose.waitForIdle()
@@ -151,7 +151,7 @@ class VoiceHoldTest {
         compose.onNodeWithTag("composer-field").assertTextEquals("帮我订Tomorrow的票")
     }
 
-    /** 已Allow录音,Speech inputServer仍报录音Error:弹Speak明(Microphone总开关", "Permissions管理);别的Microphone起不来照旧只Notes一句。 */
+    /** 已Allow录音,Speech inputServer仍报录音Error:弹Speak明(Microphone总开关、Permissions管理);别的Microphone起不来照旧只Notes一句。 */
     @Test fun audioErrorExplainsWhereToCheckButClientErrorKeepsTheOldHint() {
         composer()
         fun failWith(why: SpeechFailure) {
@@ -184,7 +184,7 @@ class VoiceHoldTest {
         compose.waitUntil(5_000) { session.cancelled == 1 }
         assertEquals(0, session.released)
         waitNoTag("voice-listen")
-        compose.onNodeWithTag("composer-field").assertTextEquals(" ")
+        compose.onNodeWithTag("composer-field").assertTextEquals("")
     }
 
     @Test fun slidingIntoTheCardSendsWithWhatWasTyped() {
@@ -204,7 +204,7 @@ class VoiceHoldTest {
         session.out.close()
         compose.waitUntil(5_000) { voiceSent.isNotEmpty() }
         assertEquals(listOf("帮我订Tomorrow的票"), voiceSent)
-        compose.onNodeWithTag("composer-field").assertTextEquals(" ")
+        compose.onNodeWithTag("composer-field").assertTextEquals("")
     }
 
     @Test fun withoutASendPathTheCardOnlyFills() {
@@ -238,11 +238,11 @@ class VoiceHoldTest {
         compose.onNodeWithTag("voice-sheet").assertExists()
     }
 
-    /** 引擎Unavailable时短按仍是点按:Speak明页弹过也要收掉", "Input框聚焦Type(方案A 对Speak明页同样成立)。 */
+    /** 引擎Unavailable时短按仍是点按:Speak明页弹过也要收掉、Input框聚焦Type(方案A 对Speak明页同样成立)。 */
     @Test fun unavailableEngineShortHoldFallsBackToTap() {
         composer(source = UnavailableVoice())
         compose.onNodeWithTag("composer-field").performTouchInput { down(center) }
-        // 350ms:过了起Listen的 300ms(Speak明页已弹)", "不足半秒,松手必须回退点按
+        // 350ms:过了起Listen的 300ms(Speak明页已弹)、不足半秒,松手必须回退点按
         Thread.sleep(350)
         compose.onNodeWithTag("composer-field").performTouchInput { up() }
         waitNoTag("voice-sheet")

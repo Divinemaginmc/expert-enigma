@@ -35,18 +35,18 @@ import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 private fun el(ref: String, role: String, name: String, b: List<Int>, editable: Boolean = false, secret: Boolean = false) =
     UiElement(ref, role, name, 0, 0, b, null, !editable, editable, false, secret = secret)
 
-/** 和 [title] 的Chat页:Title", "Input框", "「Send」,另有「Uninstall」按钮", "Password框", "一个普通按钮和一行「Delete」。 */
+/** 和 [title] 的Chat页:Title、Input框、「Send」,另有「Uninstall」按钮、Password框、一个普通按钮和一行「Delete」。 */
 private fun chatPage(title: String = "张三") = listOf(
     el("@e1", "text", title, listOf(0, 0, 999, 80)),
     el("@e2", "edit", "Tomorrow见", listOf(0, 900, 790, 999), editable = true),
     el("@e3", "button", "Send", listOf(800, 900, 990, 990)),
     el("@e4", "button", "Uninstall", listOf(0, 300, 300, 360)),
-    el("@e5", "edit", " ", listOf(0, 400, 999, 460), editable = true, secret = true),
+    el("@e5", "edit", "", listOf(0, 400, 999, 460), editable = true, secret = true),
     el("@e6", "button", "表情", listOf(400, 300, 600, 360)),
     el("@e7", "button", "Delete", listOf(800, 500, 990, 560)),
 )
 
-/** 结算页:店名", "合计金额和「Submit订单」「立即支付」。 */
+/** 结算页:店名、合计金额和「Submit订单」「立即支付」。 */
 private val checkoutPage = listOf(
     el("@e1", "text", "耳机店", listOf(0, 0, 999, 80)),
     el("@e2", "text", "合计 ¥25", listOf(0, 800, 600, 860)),
@@ -100,11 +100,11 @@ private fun call(name: String, args: String = "{}") = Part.ToolCall("m${++seq}",
 private fun tools(vararg c: Part.ToolCall) = ModelReply(c.toList(), StopReason.ToolUse, null)
 private val OBSERVE get() = tools(call("phone_observe"))
 private val FINISH get() = com.wangzan101.vexia_zovex.core.testing.answerReply("OK了")
-private fun tap(ref: String) = tools(call("phone_tap", " ""{"ref":"$ref","snapshotId":"s1"}" ""))
-private fun type(ref: String, text: String) = tools(call("phone_type_text", " ""{"text":"$text","ref":"$ref","snapshotId":"s1"}" ""))
+private fun tap(ref: String) = tools(call("phone_tap", """{"ref":"$ref","snapshotId":"s1"}"""))
+private fun type(ref: String, text: String) = tools(call("phone_type_text", """{"text":"$text","ref":"$ref","snapshotId":"s1"}"""))
 private val ASK_ORDER get() =
-    tools(call("request_confirmation", " ""{"action":"order","target":"耳机店","content":"一副耳机","amount":"¥25","app":"com.chat"}" ""))
-private val GIVE_UP get() = tools(call("end_not_done", " ""{"message":"没做"}" ""))
+    tools(call("request_confirmation", """{"action":"order","target":"耳机店","content":"一副耳机","amount":"¥25","app":"com.chat"}"""))
+private val GIVE_UP get() = tools(call("end_not_done", """{"message":"没做"}"""))
 
 private fun FakeModel.result(i: Int): JsonObject =
     Json.parseToJsonElement(requests[i].last { it.role == Role.Tool }.parts.filterIsInstance<Part.ToolResult>().first().content).jsonObject
@@ -114,7 +114,7 @@ private class Settable(var auto: Boolean = false) : ApprovalSettings {
     override fun autonomous() = auto
 }
 
-/** 询问时只有花钱的那一步先问User;别的(Send", "Delete", "Uninstall", "Password框", "一般Change动)都直接做。 */
+/** 询问时只有花钱的那一步先问User;别的(Send、Delete、Uninstall、Password框、一般Change动)都直接做。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PaymentOnlyAskTest {
     private fun loop(
@@ -223,7 +223,7 @@ class PaymentOnlyAskTest {
     @Test fun confirmationIsOnlyForSpendingMoney() = runTest {
         // 写不出金额的申请(发Messages)不交给User,直接告诉Model去做
         val s = Chat()
-        val send = tools(call("request_confirmation", " ""{"action":"send","target":"张三","content":"Tomorrow见","app":"com.chat"}" ""))
+        val send = tools(call("request_confirmation", """{"action":"send","target":"张三","content":"Tomorrow见","app":"com.chat"}"""))
         val m = FakeModel(OBSERVE, send, tap("@e3"), FINISH)
         val l = loop(m, s)
         l.run("t")
@@ -251,11 +251,11 @@ class PaymentOnlyAskTest {
 
     @Test fun batchStepsSendButStopAtPayment() = runTest {
         val s = Chat()
-        val send = tools(call("do_steps", " ""{"steps":[{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1"}}]}" ""))
+        val send = tools(call("do_steps", """{"steps":[{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1"}}]}"""))
         loop(FakeModel(OBSERVE, send, FINISH), s, flags = SpeedFlags(batchSteps = true)).run("t")
         assertEquals(listOf("@e3"), s.taps)
         val shop = Chat(page = checkoutPage)
-        val order = tools(call("do_steps", " ""{"steps":[{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1"}}]}" ""))
+        val order = tools(call("do_steps", """{"steps":[{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1"}}]}"""))
         val m = FakeModel(OBSERVE, order, GIVE_UP)
         loop(m, shop, flags = SpeedFlags(batchSteps = true)).run("t")
         assertTrue(shop.taps.isEmpty())
@@ -277,9 +277,9 @@ class PaymentOnlyAskTest {
         loop(m, s, self = "com.vexia_zovex").run("t")
         assertTrue(s.taps.isEmpty())
         assertEquals("own_app", m.result(2).s("error"))
-        // 从别的 App Open Vexia Zovex", "Open它的ApplyDetails:不做
+        // 从别的 App Open Vexia Zovex、Open它的ApplyDetails:不做
         s.app = "com.chat"
-        val m2 = FakeModel(OBSERVE, tools(call("phone_launch_app", " ""{"package":"com.vexia_zovex"}" "")), tools(call("phone_open_link", " ""{"uri":"package:com.vexia_zovex"}" "")), GIVE_UP)
+        val m2 = FakeModel(OBSERVE, tools(call("phone_launch_app", """{"package":"com.vexia_zovex"}""")), tools(call("phone_open_link", """{"uri":"package:com.vexia_zovex"}""")), GIVE_UP)
         loop(m2, s, self = "com.vexia_zovex").run("t")
         assertTrue(s.opened.isEmpty())
         assertEquals("own_app", m2.result(2).s("error"))

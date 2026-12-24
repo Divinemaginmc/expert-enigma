@@ -30,7 +30,7 @@ class AgentLoopHistoryHintTest {
 
     @Test fun earlierTurnsMentionTheHistoryToolWhenRecordsCanBeRead() {
         val prior = listOf(Turn("查三家店的价格", "Cancelled", "cancelled", runId = "run-a"))
-        val hint = Feedback.format("history_hint", "turns" to " ").trim()
+        val hint = Feedback.format("history_hint", "turns" to "").trim()
         val text = firstMessage(prior, withRecords = true)
         assertTrue(text.startsWith(Conversation.HEADER))
         assertTrue(text.endsWith(hint))

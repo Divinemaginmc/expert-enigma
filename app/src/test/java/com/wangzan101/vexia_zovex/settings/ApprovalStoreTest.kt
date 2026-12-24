@@ -19,7 +19,7 @@ class ApprovalStoreTest {
     @Test fun olderFilesKeepTheirAutonomousSwitch() {
         // 旧Versions的Files里还有审批档位和长期Grant:不认了,Read only询问 / 自主
         val f = tmp.root.resolve("a.json").apply {
-            writeText(" ""{"mode":"AUTO","autonomous":true,"grants":[{"action":"send","app":"com.chat","target":"张三","element":"Send"}]}" "")
+            writeText("""{"mode":"AUTO","autonomous":true,"grants":[{"action":"send","app":"com.chat","target":"张三","element":"Send"}]}""")
         }
         assertTrue(ApprovalStore(f).autonomous.value)
         ApprovalStore(f).setAutonomous(false)

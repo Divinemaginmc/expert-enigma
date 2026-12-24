@@ -16,7 +16,7 @@ class ProviderPresetsTest {
 
     private fun preset(label: String) = ProviderPresets.all.single { it.label == label }
 
-    /** Address", "Name不重复(按Address认预设);Cloud端的都走 https,明文 http 只给自己机器Up跑的。 */
+    /** Address、Name不重复(按Address认预设);Cloud端的都走 https,明文 http 只给自己机器Up跑的。 */
     @Test fun urlsAreUniqueAndOnlySelfHostedUsePlainHttp() {
         val withUrl = ProviderPresets.all.filter { it.baseUrl.isNotEmpty() }
         assertEquals(withUrl.size, withUrl.map { it.baseUrl }.distinct().size)
@@ -28,7 +28,7 @@ class ProviderPresetsTest {
         }
     }
 
-    /** 自己跑的Server:Address可Change", "Key Optional,Name仍用预设名;Cloud端预设Address不给Change", "Key 必填。 */
+    /** 自己跑的Server:Address可Change、Key Optional,Name仍用预设名;Cloud端预设Address不给Change、Key 必填。 */
     @Test fun selfHostedPresetsHaveEditableUrlAndOptionalKey() {
         val ollama = AddForm.of(preset("Ollama")).copy(baseUrl = "http://192.168.1.20:11434/v1")
         assertTrue(ollama.urlEditable)
@@ -42,7 +42,7 @@ class ProviderPresetsTest {
         assertTrue(openAi.copy(apiKey = "sk").canTest)
     }
 
-    /** 主机名对得Up就认出是哪家(路径不论);自己跑的Server", "认不出的Address不算。 */
+    /** 主机名对得Up就认出是哪家(路径不论);自己跑的Server、认不出的Address不算。 */
     @Test fun presetByHost() {
         assertEquals("Gemini", ProviderPresets.forHost("https://generativelanguage.googleapis.com")?.label)
         assertEquals("Gemini", ProviderPresets.forHost(" https://generativelanguage.googleapis.com/v1beta/openai/ ")?.label)
@@ -54,7 +54,7 @@ class ProviderPresetsTest {
         assertNull(ProviderPresets.forHost("https://models.example.com/v1"))
         assertNull(ProviderPresets.forHost("http://127.0.0.1:11434/v1"))
         assertNull(ProviderPresets.forHost("not a url"))
-        // 每个有Address", "不是自己跑的预设都认得出自己
+        // 每个有Address、不是自己跑的预设都认得出自己
         ProviderPresets.all.filter { it.baseUrl.isNotEmpty() && !it.selfHosted }.forEach {
             assertEquals(it.label, ProviderPresets.forHost(it.baseUrl)?.label)
         }

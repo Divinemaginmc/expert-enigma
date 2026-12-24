@@ -37,7 +37,7 @@ class GoogleGroundingSearchTest {
     fun geminiGroundingSendsExpectedRequestAndParsesChunksAndSupports() = runTest {
         server.enqueue(
             ok(
-                " ""{
+                """{
                     "candidates": [{
                         "content": {
                             "role": "model",
@@ -59,7 +59,7 @@ class GoogleGroundingSearchTest {
                             ]
                         }
                     }]
-                }" "",
+                }""",
             ),
         )
 
@@ -103,7 +103,7 @@ class GoogleGroundingSearchTest {
 
     @Test
     fun baseUrlEndingInV1betaIsNotDoubled() = runTest {
-        server.enqueue(ok(" ""{"candidates":[{"content":{"role":"model","parts":[{"text":"answer"}]},"finishReason":"STOP"}]}" ""))
+        server.enqueue(ok("""{"candidates":[{"content":{"role":"model","parts":[{"text":"answer"}]},"finishReason":"STOP"}]}"""))
         GoogleGroundingSearch.forGemini(baseUrl = baseUrl() + "/v1beta/", apiKey = "gk", model = "search-x", client = client)
             .search("q", count = 1)
         assertEquals("/v1beta/models/search-x:generateContent", server.takeRequest().path)
@@ -113,7 +113,7 @@ class GoogleGroundingSearchTest {
     fun parsesByteOffsetSegmentsWithoutExplicitSegmentText() = runTest {
         server.enqueue(
             ok(
-                " ""{
+                """{
                     "candidates": [{
                         "content": {
                             "role": "model",
@@ -129,7 +129,7 @@ class GoogleGroundingSearchTest {
                             ]
                         }
                     }]
-                }" "",
+                }""",
             ),
         )
 
@@ -150,7 +150,7 @@ class GoogleGroundingSearchTest {
     fun emitsSingleGoogleSearchHitWhenChunksAbsentButAnswerPresent() = runTest {
         server.enqueue(
             ok(
-                " ""{
+                """{
                     "candidates": [{
                         "content": {
                             "role": "model",
@@ -158,7 +158,7 @@ class GoogleGroundingSearchTest {
                         },
                         "finishReason": "STOP"
                     }]
-                }" "",
+                }""",
             ),
         )
 
@@ -184,13 +184,13 @@ class GoogleGroundingSearchTest {
             client = client,
         )
 
-        server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":{"code":401}}" ""))
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"code":401}}"""))
         assertEquals("authentication_failed", (search.search("q", 5) as WebSearchResult.Failure).code)
 
-        server.enqueue(MockResponse().setResponseCode(403).setBody(" ""{"error":{"code":403}}" ""))
+        server.enqueue(MockResponse().setResponseCode(403).setBody("""{"error":{"code":403}}"""))
         assertEquals("authentication_failed", (search.search("q", 5) as WebSearchResult.Failure).code)
 
-        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"message":"API key not valid."}}" ""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"message":"API key not valid."}}"""))
         assertEquals("authentication_failed", (search.search("q", 5) as WebSearchResult.Failure).code)
 
         server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "12").setBody("{}"))
@@ -198,7 +198,7 @@ class GoogleGroundingSearchTest {
         assertEquals("rate_limited", rateLimited.code)
         assertEquals(12L, rateLimited.retryAfterSeconds)
 
-        server.enqueue(ok(" ""{"promptFeedback":{"blockReason":"SAFETY"}}" ""))
+        server.enqueue(ok("""{"promptFeedback":{"blockReason":"SAFETY"}}"""))
         assertEquals("content_refused", (search.search("q", 5) as WebSearchResult.Failure).code)
 
         val countBefore = server.requestCount
@@ -212,7 +212,7 @@ class GoogleGroundingSearchTest {
         assertEquals(countBefore, server.requestCount)
     }
 
-    /** 池里只有一把", "而且它被拒了:只发一次请求就交回那次Error,不再用同一把Resend。 */
+    /** 池里只有一把、而且它被拒了:只发一次请求就交回那次Error,不再用同一把Resend。 */
     @Test
     fun exhaustedSingleKeyPoolSendsExactlyOneRequest() = runTest {
         server.enqueue(MockResponse().setResponseCode(429).setBody("{}"))
@@ -233,7 +233,7 @@ class GoogleGroundingSearchTest {
         assertEquals("同一把 Key 被Resend了", 1, server.requestCount)
     }
 
-    /** 池里几把全被拒", "末尾落回第一把时,也不再发重复请求。 */
+    /** 池里几把全被拒、末尾落回第一把时,也不再发重复请求。 */
     @Test
     fun exhaustedMultiKeyPoolDoesNotResendTheFirstKeyAgain() = runTest {
         server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
@@ -259,11 +259,11 @@ class GoogleGroundingSearchTest {
     fun mapsGeminiHttp400ApiKeyInvalidToAuthAndRotates() = runTest {
         server.enqueue(
             MockResponse().setResponseCode(400)
-                .setBody(" ""{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}" ""),
+                .setBody("""{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}"""),
         )
         server.enqueue(
             ok(
-                " ""{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP","groundingMetadata":{"groundingChunks":[{"web":{"uri":"https://example.com/a","title":"A"}}]}}]}" "",
+                """{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP","groundingMetadata":{"groundingChunks":[{"web":{"uri":"https://example.com/a","title":"A"}}]}}]}""",
             ),
         )
         val rejected = mutableListOf<Pair<String, Int>>()
@@ -291,11 +291,11 @@ class GoogleGroundingSearchTest {
     fun forbiddenModelAccessSwitchesKeyWithoutBurningIt() = runTest {
         server.enqueue(
             MockResponse().setResponseCode(403)
-                .setBody(" ""{"error":{"code":403,"message":"Your project does not have access to the model gemini-2.5-flash.","status":"PERMISSION_DENIED"}}" ""),
+                .setBody("""{"error":{"code":403,"message":"Your project does not have access to the model gemini-2.5-flash.","status":"PERMISSION_DENIED"}}"""),
         )
         server.enqueue(
             ok(
-                " ""{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP","groundingMetadata":{"groundingChunks":[{"web":{"uri":"https://example.com/a","title":"A"}}]}}]}" "",
+                """{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP","groundingMetadata":{"groundingChunks":[{"web":{"uri":"https://example.com/a","title":"A"}}]}}]}""",
             ),
         )
         val rejected = mutableListOf<Pair<String, Int>>()
@@ -316,10 +316,10 @@ class GoogleGroundingSearchTest {
 
     @Test
     fun providerMarksUnsupportedWhenGroundingUnavailable() {
-        assertEquals(null, WebSearchProvider.Google.problem(" ", " ", groundingAvailable = true))
+        assertEquals(null, WebSearchProvider.Google.problem("", "", groundingAvailable = true))
         assertEquals(
             WebSearchProvider.Problem.UnsupportedProvider,
-            WebSearchProvider.Google.problem(" ", " ", groundingAvailable = false),
+            WebSearchProvider.Google.problem("", "", groundingAvailable = false),
         )
     }
 }

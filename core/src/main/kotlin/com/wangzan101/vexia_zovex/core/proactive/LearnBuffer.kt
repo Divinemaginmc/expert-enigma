@@ -15,7 +15,7 @@ enum class LearnOutcome {
 }
 
 /**
- * 留着待归纳的一条Notifications。[title]", "[text] 是清洗过的NotificationsText(第三方写的,不可信),归纳完([state] 为 Done)就Clear,
+ * 留着待归纳的一条Notifications。[title]、[text] 是清洗过的NotificationsText(第三方写的,不可信),归纳完([state] 为 Done)就Clear,
  * 只留Down它被归到了哪些话题([topics]),OK让之后才到的点开/划掉也能算到那些话题Up。
  * [sig] 是这个键当时Text的指纹(SHA-256 的前 8 个字节;Text归纳完就清掉了,只能靠它比),同一个键同样的Text
  * 在 [LearnTuning.REPEAT_WINDOW_MS] 之内只记一次。
@@ -35,7 +35,7 @@ data class LearnEvent(
     val group: Boolean? = null,
     /** 这段TextRecent一次出现(原样Resend也算)的Time:离它够久再出现才算New的一次(见 [LearnTuning.REPEAT_WINDOW_MS])。 */
     val seenAtMs: Long = postedAtMs,
-    /** [title] 是发言人", "不是会话的Name(见 [NoticeRecord.titleIsSpeaker]):不拿它认联系人。 */
+    /** [title] 是发言人、不是会话的Name(见 [NoticeRecord.titleIsSpeaker]):不拿它认联系人。 */
     val titleIsSpeaker: Boolean = false,
 ) {
     enum class State { Pending, Sending, Done }
@@ -43,7 +43,7 @@ data class LearnEvent(
 
 /**
  * 归纳用的事件缓冲:只在内存里(进程没了就没了,可以接受:归纳本来就是攒统计),和收件箱各管各的——
- * 收件箱里的Records被点开", "划掉后,这里的事件还在。最多 [capacity] 条,满了先丢已归纳过的最旧的,再丢待归纳的最旧的(在发的不丢)。
+ * 收件箱里的Records被点开、划掉后,这里的事件还在。最多 [capacity] 条,满了先丢已归纳过的最旧的,再丢待归纳的最旧的(在发的不丢)。
  * 不是线程安全的:都在 ProactiveRuntime 那条串行协程Up调;界面Read only [state]。
  */
 class LearnBuffer(private val capacity: Int = LearnTuning.BUFFER_CAP) {
@@ -51,7 +51,7 @@ class LearnBuffer(private val capacity: Int = LearnTuning.BUFFER_CAP) {
     data class Summary(val total: Int = 0, val pending: Int = 0)
 
     private val events = ArrayList<LearnEvent>()
-    /** 刚被认成StatusShow", "事件已经去掉的键(见 [forgetKey]):它被点开", "划掉时不往回找。 */
+    /** 刚被认成StatusShow、事件已经去掉的键(见 [forgetKey]):它被点开、划掉时不往回找。 */
     private val withdrawn = HashSet<String>()
     private var seq = 0L
     private val mutable = MutableStateFlow(Summary())
@@ -87,7 +87,7 @@ class LearnBuffer(private val capacity: Int = LearnTuning.BUFFER_CAP) {
         return true
     }
 
-    /** 几条Messages并成一句(带着谁Speak的,由旧到New):最多 [LearnTuning.NEW_LINES_MAX] 条", "总共不超过 [LearnTuning.TEXT_MAX] 个字,放不Down时留New的。 */
+    /** 几条Messages并成一句(带着谁Speak的,由旧到New):最多 [LearnTuning.NEW_LINES_MAX] 条、总共不超过 [LearnTuning.TEXT_MAX] 个字,放不Down时留New的。 */
     private fun lines(messages: List<NoticeMessage>): String {
         val picked = ArrayList<String>()
         var chars = 0
@@ -108,7 +108,7 @@ class LearnBuffer(private val capacity: Int = LearnTuning.BUFFER_CAP) {
      * 那条已经归纳过了的,Back它归到的话题(由Calls方补到话题池Up);否则Back空。
      */
     fun outcome(key: String, outcome: LearnOutcome): Set<String> {
-        // 被处理掉的是一条StatusShow:它的事件已经去掉了,往回找只会找到同一个键UpEarlier的", "不相干的Notifications,把这次点开/划掉算到那个话题头Up
+        // 被处理掉的是一条StatusShow:它的事件已经去掉了,往回找只会找到同一个键UpEarlier的、不相干的Notifications,把这次点开/划掉算到那个话题头Up
         if (withdrawn.remove(key)) return emptySet()
         if (outcome == LearnOutcome.None) return emptySet()
         val i = events.indexOfLast { it.key == key }
@@ -133,9 +133,9 @@ class LearnBuffer(private val capacity: Int = LearnTuning.BUFFER_CAP) {
     val pendingCount: Int get() = events.count { it.state == LearnEvent.State.Pending }
 
     /**
-     * 这个键其实是一条被反复Resend的StatusShow(见 [LiveUpdates]):它从 [sinceMs] 起收进来", "还没Send去归纳的那几条去掉。
-     * Earlier的", "正在发的那一批不动(在发的由Calls方先Cancel)。有去掉的Back true。
-     * 这条Notifications之后被点开", "划掉不算对哪个话题的反馈(见 [outcome]),直到这个键Up又收DownNew的一条。
+     * 这个键其实是一条被反复Resend的StatusShow(见 [LiveUpdates]):它从 [sinceMs] 起收进来、还没Send去归纳的那几条去掉。
+     * Earlier的、正在发的那一批不动(在发的由Calls方先Cancel)。有去掉的Back true。
+     * 这条Notifications之后被点开、划掉不算对哪个话题的反馈(见 [outcome]),直到这个键Up又收DownNew的一条。
      */
     fun forgetKey(key: String, sinceMs: Long): Boolean {
         withdrawn += key
@@ -161,13 +161,13 @@ class LearnBuffer(private val capacity: Int = LearnTuning.BUFFER_CAP) {
     fun sending(): List<LearnEvent> = events.filter { it.state == LearnEvent.State.Sending }
         .sortedWith(compareBy({ it.postedAtMs }, { it.seq }))
 
-    /** 这批没发成(锁屏Cancel", "预算用完", "开关变了):照旧待归纳。 */
+    /** 这批没发成(锁屏Cancel、预算用完、开关变了):照旧待归纳。 */
     fun abort() {
         events.replaceAll { if (it.state == LearnEvent.State.Sending) it.copy(state = LearnEvent.State.Pending) else it }
         publish()
     }
 
-    /** 这批Error了(超时", "ModelError", "Reply读不懂):丢掉,不Retry。Back丢了几条。 */
+    /** 这批Error了(超时、ModelError、Reply读不懂):丢掉,不Retry。Back丢了几条。 */
     fun fail(): Int {
         val before = events.size
         events.removeAll { it.state == LearnEvent.State.Sending }
@@ -179,7 +179,7 @@ class LearnBuffer(private val capacity: Int = LearnTuning.BUFFER_CAP) {
     fun finish(topicsBySeq: Map<Long, Set<String>>) {
         events.replaceAll {
             if (it.state != LearnEvent.State.Sending) it
-            else it.copy(state = LearnEvent.State.Done, title = " ", text = " ", topics = topicsBySeq[it.seq].orEmpty())
+            else it.copy(state = LearnEvent.State.Done, title = "", text = "", topics = topicsBySeq[it.seq].orEmpty())
         }
         publish()
     }
@@ -195,7 +195,7 @@ class LearnBuffer(private val capacity: Int = LearnTuning.BUFFER_CAP) {
         events.replaceAll { if (it.topics.any(ids::contains)) it.copy(topics = it.topics - ids) else it }
     }
 
-    /** 不再收的 App(Cancel勾选", "不从它归纳)的事件一并去掉;在发的那批不动(由Calls方先Cancel)。 */
+    /** 不再收的 App(Cancel勾选、不从它归纳)的事件一并去掉;在发的那批不动(由Calls方先Cancel)。 */
     fun purge(keep: (String) -> Boolean) {
         if (events.removeAll { it.state != LearnEvent.State.Sending && !keep(it.packageName) }) publish()
     }

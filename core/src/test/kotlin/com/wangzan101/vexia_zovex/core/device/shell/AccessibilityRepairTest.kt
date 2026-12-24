@@ -60,7 +60,7 @@ class AccessibilityRepairTest {
 
     @Test
     fun serviceTheUserSwitchesOffWhileVexiaZovexRunsIsNotWrittenBack() = runTest {
-        // 三种到达顺序:一次到", "先出列表后断开", "先断开后出列表(在WaitTime里)
+        // 三种到达顺序:一次到、先出列表后断开、先断开后出列表(在WaitTime里)
         val orders = listOf(
             listOf(off),
             listOf(A11yObservation(enabled = false, connected = true), off),
@@ -155,7 +155,7 @@ class AccessibilityRepairTest {
 
     @Test
     fun repairsWithoutHelperWhenAppCanWriteSettingsItself() = runTest {
-        // Wireless debugging is off", "助手不在,但 App 自己有修Change系统Settings的Grant:照样修
+        // Wireless debugging is off、助手不在,但 App 自己有修Change系统Settings的Grant:照样修
         val rig = Rig(initial = off, helperStatus = BuiltinShellStatus.NotPaired, direct = true).also { it.start(this) }
         advanceTimeBy(60_000)
         assertEquals(1, rig.restarts.size)
@@ -172,7 +172,7 @@ class AccessibilityRepairTest {
         assertEquals(1, rig.restarts.size)
     }
 
-    /** 写系统Settings被拒:Discard时Remember系统给的原因,给Settings页", "自检和Diagnostics。 */
+    /** 写系统Settings被拒:Discard时Remember系统给的原因,给Settings页、自检和Diagnostics。 */
     @Test
     fun givingUpKeepsTheSystemReason() = runTest {
         val rig = Rig(result = PermissionResult.Failed("settings put: SecurityException")).also { it.start(this) }
@@ -187,11 +187,11 @@ class AccessibilityRepairTest {
         val rig = Rig(comesBack = false).also { it.start(this) }
         advanceTimeBy(120_000)
         assertEquals(AccessibilityRepair.MAX_ATTEMPTS, rig.restarts.size)
-        // 第二次在第一次等Connection超时", "再退避之后
+        // 第二次在第一次等Connection超时、再退避之后
         val gap = rig.restarts[1] - rig.restarts[0]
         assertTrue("gap $gap", gap >= AccessibilityRepair.CONNECT_TIMEOUT_MS + AccessibilityRepair.BACKOFF_MS)
         assertFalse(rig.repair.last.value!!.restarted)
-        // 命令都OK", "只是没连Up:None系统给的原因
+        // 命令都OK、只是没连Up:None系统给的原因
         assertNull(rig.repair.last.value!!.error)
         // 用尽之后Status再变(助手掉线又回来)也不再试
         rig.helper.value = BuiltinShellStatus.Connecting

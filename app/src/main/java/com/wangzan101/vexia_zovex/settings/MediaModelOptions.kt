@@ -29,7 +29,7 @@ data class MediaVisibleModels(
  * 从Built in预设与ProvidersModelDirectory里EditImages / Video候选Model；纯函数，不碰存储or界面。
  * 规则与ConversationsModelChoose（[ModelOptions]）保持一致：优先信API type明确给出的Capabilities字段，其次按Model name分词匹配，
  * 排除明显None关的向量/重排/Voice/审核及另一媒体类型，但把未明确排除的其余DirectoryModel保留在 [MediaModelCandidates.others]，
- * 保证Custom命名Modelor接入点 ID 仍能搜到", "Expand并直接点选。
+ * 保证Custom命名Modelor接入点 ID 仍能搜到、Expand并直接点选。
  */
 object MediaModelOptions {
     const val FILTER_FROM = 8
@@ -140,7 +140,7 @@ object MediaModelOptions {
         return MediaModelCandidates(primary.toList(), others.toList())
     }
 
-    /** 按Search词", "ExpandStatus和条数Up限计算实际展示的Model list；Current已选Model在截断时仍保持可见。 */
+    /** 按Search词、ExpandStatus和条数Up限计算实际展示的Model list；Current已选Model在截断时仍保持可见。 */
     fun visible(
         candidates: MediaModelCandidates,
         query: String,

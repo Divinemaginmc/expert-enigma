@@ -33,8 +33,8 @@ data class DiscordPairingSession(
 )
 
 /**
- * 单Account", "只收主人私信的 Discord Bot运行时。网关长Connection由 [DiscordService] 保活,
- * 任务进 TaskService;路由", "收件规则", "保活Server", "网络切Use都用 `channel/` 里和WeChat", "Telegram 共用的那一套。
+ * 单Account、只收主人私信的 Discord Bot运行时。网关长Connection由 [DiscordService] 保活,
+ * 任务进 TaskService;路由、收件规则、保活Server、网络切Use都用 `channel/` 里和WeChat、Telegram 共用的那一套。
  */
 class DiscordRuntime(
     context: Context,
@@ -115,7 +115,7 @@ class DiscordRuntime(
     }
 
     /**
-     * 等User在私信里发Pairing code。网关随时可能让会话WorksUntil(要求重连", "会话失效),那就接着连,
+     * 等User在私信里发Pairing code。网关随时可能让会话WorksUntil(要求重连、会话失效),那就接着连,
      * 直到收到Pairing code;Connection error(token 被拒等)直接抛给Calls方,不会一直卡在Wait里。
      */
     suspend fun awaitPairing(

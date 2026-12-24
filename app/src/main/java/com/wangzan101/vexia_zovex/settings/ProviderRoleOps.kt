@@ -7,11 +7,11 @@ import com.wangzan101.vexia_zovex.core.model.OpenAiServiceTier
 import kotlinx.serialization.json.add
 import java.io.IOException
 
-// Providers存储:RolesChoose", "备用链", "Model groups与各ModelSettings
+// Providers存储:RolesChoose、备用链、Model groups与各ModelSettings
 /**
  * 定一个Roles:User选什么就是什么,不看CapabilitiesMark。选具体Model当Main model时把Tool callingMark记为 true(运行时据此发Tools定义);
  * View imageMark不Change存着的,在 [configFor] 里按当Down的Choose推出来,Use走了就跟着回去。之后没人用的Configuring删掉。
- * Configuring不存在", "Model name为空or这个Roles不接受这种Choose(见 [RoleChoices.with])时Back false。
+ * Configuring不存在、Model name为空or这个Roles不接受这种Choose(见 [RoleChoices.with])时Back false。
  */
 fun ProviderStore.choose(role: ModelRole, choice: RoleChoice): Boolean {
     return synchronized(this) {
@@ -76,7 +76,7 @@ fun ProviderStore.isMainModel(providerId: String, model: String): Boolean =
 
 /**
  * Change指定角色备援链的第 [slot] 位: [configId] 为 null 是撤掉这一位(后面的往前补);
- * 已在链里的Configuring是移动到目标位(不重复占位);NewConfiguring在目标位有空位时替Use", "链未满时接在末尾
+ * 已在链里的Configuring是移动到目标位(不重复占位);NewConfiguring在目标位有空位时替Use、链未满时接在末尾
  * (Medium间有空槽也照接,不留空位)。链最长 [MAX_FALLBACKS]。
  */
 fun ProviderStore.setFallback(role: ModelRole, slot: Int, configId: String?): Boolean {
@@ -105,7 +105,7 @@ fun ProviderStore.setFallback(role: ModelRole, slot: Int, configId: String?): Bo
 
 /**
  * 备援链里第 [from] 位挪到第 [to] 位,其余按原来的先后排;越界为 null,原地不动Back原链。
- * 纯函数,[ProviderStore.moveFallback]", "Voice备援链(`VoiceFallbacks.moved`)和界面的Move up/Move down都按它算。
+ * 纯函数,[ProviderStore.moveFallback]、Voice备援链(`VoiceFallbacks.moved`)和界面的Move up/Move down都按它算。
  */
 internal fun <T> movedFallbacks(chain: List<T>, from: Int, to: Int): List<T>? {
     if (from !in chain.indices || to !in chain.indices) return null
@@ -115,7 +115,7 @@ internal fun <T> movedFallbacks(chain: List<T>, from: Int, to: Int): List<T>? {
 
 /**
  * 在 [role] 的备援链里把第 [from] 位挪到第 [to] 位(Move up/Move down是相邻两位),只Change这一个Roles的链。
- * 越界Back false", "什么也不Change;和 [setFallback] 一样在锁里Change", "写同一个ConfiguringFiles。
+ * 越界Back false、什么也不Change;和 [setFallback] 一样在锁里Change、写同一个ConfiguringFiles。
  */
 fun ProviderStore.moveFallback(role: ModelRole, from: Int, to: Int): Boolean {
     return synchronized(this) {
@@ -131,12 +131,12 @@ fun ProviderStore.moveFallback(role: ModelRole, from: Int, to: Int): Boolean {
 /** 这个组;不存在为 null。 */
 fun ProviderStore.group(id: String): ModelGroup? = _groups.value.firstOrNull { it.id == id }
 
-/** 这个Roles绑定的组;没绑组", "or组已不存在时为 null。 */
+/** 这个Roles绑定的组;没绑组、or组已不存在时为 null。 */
 fun ProviderStore.groupFor(role: ModelRole): ModelGroup? = _roles.value.resolveGroup(role)?.let(::group)
 
 /**
  * 组能不能被 [role] 选Medium:Main model要求全员SupportedTools,View image要求至少一个MembersCan see images,轻量不强制。
- * 组为空", "orMembers指向的Configuring已经不在时按Unavailable算。
+ * 组为空、orMembers指向的Configuring已经不在时按Unavailable算。
  */
 fun ProviderStore.groupUsable(groupId: String, role: ModelRole): Boolean =
     group(groupId)?.let { groupUsable(it, role) } == true
@@ -196,7 +196,7 @@ internal fun ProviderStore.usableGroupIds(): Set<String> = _groups.value.filter 
     g.enabledMembers.any { m -> _configs.value.any { it.id == m.configId } }
 }.map { it.id }.toSet()
 
-/** 组失去MembersorCapabilities变化后,把显式绑在它Up面", "却已经不满足角色要求的Roles退回Default。 */
+/** 组失去MembersorCapabilities变化后,把显式绑在它Up面、却已经不满足角色要求的Roles退回Default。 */
 internal fun ProviderStore.repairGroupRoles() {
     var roles = _roles.value
     for (role in ModelRole.entries) {
@@ -211,7 +211,7 @@ internal fun ProviderStore.repairGroupRoles() {
     _roles.value = roles
 }
 
-/** 只Change这个Roles;Not supported的协议", "跟随Main model的Rolesor列表明确Not supported的档位不接受。 */
+/** 只Change这个Roles;Not supported的协议、跟随Main model的Rolesor列表明确Not supported的档位不接受。 */
 fun ProviderStore.setReasoningEffort(role: ModelRole, effort: String?): Boolean {
     return synchronized(this) {
         if (_roles.value[role] !is RoleChoice.Model && _roles.value[role] !is RoleChoice.Group) return false

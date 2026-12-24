@@ -20,7 +20,7 @@ import org.junit.Test
 class OpenedElsewhereTest {
     private suspend fun tap(result: ActionResult): JsonObject {
         val screen = FakeScreen().also { it.result = result }
-        return toolDispatcher(screen).execute(Part.ToolCall("t", "phone_tap", " ""{"x":500,"y":500}" "")).content
+        return toolDispatcher(screen).execute(Part.ToolCall("t", "phone_tap", """{"x":500,"y":500}""")).content
     }
 
     private fun JsonObject.hint() = this["hint"]!!.jsonPrimitive.content
@@ -73,7 +73,7 @@ class OpenedElsewhereTest {
         assertEquals("true", o.toJson()["needsUser"]!!.jsonPrimitive.content)
         assertEquals("true", o.toJson()["onUserScreen"]!!.jsonPrimitive.content)
         assertEquals(Feedback.format("spill.user_popup", "app" to "Account"), openedHint(o))
-        // User处理完", "关掉了之后按处理完Speak,不再Speak弹窗还在
+        // User处理完、关掉了之后按处理完Speak,不再Speak弹窗还在
         assertEquals(Feedback["spill.picker_closed"], openedHint(o.copy(closed = true)))
     }
 
@@ -94,7 +94,7 @@ class OpenedElsewhereTest {
         assertTrue(c.hint(), Feedback["profile.other"] in c.hint())
         val main = tap(ActionResult.Ok(changed = true, inProfile = OpenedElsewhere.MAIN_PROFILE))
         assertEquals("main", main["inProfile"]!!.jsonPrimitive.content)
-        assertFalse(Feedback["profile.other"] in (main["hint"]?.jsonPrimitive?.content ?: " "))
+        assertFalse(Feedback["profile.other"] in (main["hint"]?.jsonPrimitive?.content ?: ""))
     }
 
     @Test fun effectOnUserScreenIsAPlaceChange() {

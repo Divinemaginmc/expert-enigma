@@ -7,7 +7,7 @@ import java.security.MessageDigest
 /** UpdatePackage没Pass校验时为什么Refuse;界面按这个给出不同的Speak明。 */
 class ApkRejected(val reason: Reason) : Exception(reason.name) {
     enum class Reason {
-        /** LargeSmall", "SHA-256 对不Up,or者根本读不出安装Package。 */
+        /** LargeSmall、SHA-256 对不Up,or者根本读不出安装Package。 */
         Corrupt,
         /** 不是 Vexia Zovex,or者Versions不比已装的New。 */
         NotNewer,
@@ -17,15 +17,15 @@ class ApkRejected(val reason: Reason) : Exception(reason.name) {
 }
 
 /**
- * DownloadAddress只接受官方仓库的 HTTPS 发布Attachments。之后的跳转(到 GitHub 的Attachments存储)由系统DownloadServer处理", "我们管不到,
- * 所以Download完的Files一律再验:LargeSmall与 SHA-256(发布元Data给了才验)", "Package名", "Versions号", "签名证书。
+ * DownloadAddress只接受官方仓库的 HTTPS 发布Attachments。之后的跳转(到 GitHub 的Attachments存储)由系统DownloadServer处理、我们管不到,
+ * 所以Download完的Files一律再验:LargeSmall与 SHA-256(发布元Data给了才验)、Package名、Versions号、签名证书。
  */
 internal object ApkIntegrity {
     fun requireOfficialUrl(url: String) = DownloadUrls.requireRelease(url, ".apk")
 
     /**
      * DownloadAddress只能是官方发布Attachments,or「Built in/UserAdd的镜像前缀 + 官方AttachmentsAddress」。
-     * 镜像本身仍由User信任;Download完照样校验LargeSmall", "摘要和签名,Address放宽不会让别的Package装进来。
+     * 镜像本身仍由User信任;Download完照样校验LargeSmall、摘要和签名,Address放宽不会让别的Package装进来。
      */
     fun requireTrustedDownloadUrl(url: String, officialUrl: String, mirrors: List<UpdateMirror>) =
         DownloadUrls.requireTrusted(url, officialUrl, mirrors, ".apk")
@@ -68,7 +68,7 @@ internal object ApkIntegrity {
         return sha.digest().hex()
     }
 
-    private fun ByteArray.hex() = joinToString(" ") { "%02x".format(it) }
+    private fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
 
     private fun corruptUnless(ok: Boolean) {
         if (!ok) throw ApkRejected(ApkRejected.Reason.Corrupt)

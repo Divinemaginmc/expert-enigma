@@ -14,7 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Which apps to read:两组", "点了原地切Use", "Other App NoneSelect all", "Deselect all先问。 */
+/** Which apps to read:两组、点了原地切Use、Other App NoneSelect all、Deselect all先问。 */
 @RunWith(AndroidJUnit4::class)
 class ProactiveAppsScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()

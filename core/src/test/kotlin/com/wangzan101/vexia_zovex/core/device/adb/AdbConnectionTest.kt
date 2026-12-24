@@ -149,7 +149,7 @@ class FakeAdbd(
         check(sessionsEnded.poll(5, TimeUnit.SECONDS) != null) { "fake adbd session did not end" }
     }
 
-    /** 模拟Device那头断开(关掉Wireless debugging", "adbd 重启)。 */
+    /** 模拟Device那头断开(关掉Wireless debugging、adbd 重启)。 */
     fun dropClients() {
         current?.close()
     }
@@ -273,7 +273,7 @@ class AdbConnectionTest {
 
     @Test
     fun localhostAndMappedLoopbackConnectThroughTheVerifiedAddress() {
-        // 原字符串带空白", "方括号or IPv4-mapped 形式;只有直接Use核对过的 InetAddress 才能连Up。
+        // 原字符串带空白、方括号or IPv4-mapped 形式;只有直接Use核对过的 InetAddress 才能连Up。
         for (host in listOf(" localhost. ", " [::ffff:127.0.0.1] ")) {
             FakeAdbd(listOf(TestTls.client)).use { d ->
                 AdbConnection.open(host, d.port, tls).use { c ->

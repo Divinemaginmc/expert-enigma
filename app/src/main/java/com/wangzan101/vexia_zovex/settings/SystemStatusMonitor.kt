@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.onEach
 import com.wangzan101.vexia_zovex.a11y.VexiaZovexAccessibilityService
 
 /**
- * Realtime汇总Start需要的系统Status。Built-in helper", "None障碍", "开发者开关有回调就跟着变;
+ * Realtime汇总Start需要的系统Status。Built-in helper、None障碍、开发者开关有回调就跟着变;
  * NotificationsPermissionsNone回调,界面回到前台时调 [refresh]。
  */
 private const val OP_RESTRICTED_SETTINGS = "android:access_restricted_settings"
@@ -101,7 +101,7 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
         )
     }
 
-    /** 频道已建OK", "但重要程度Low于「弹出」(Useror系统调Low的,App Change不回来)。 */
+    /** 频道已建OK、但重要程度Low于「弹出」(Useror系统调Low的,App Change不回来)。 */
     private fun channelLowered(id: String) = app.getSystemService(NotificationManager::class.java).getNotificationChannel(id)
         ?.let { it.importance < NotificationManager.IMPORTANCE_HIGH } ?: false
 

@@ -20,11 +20,11 @@ import kotlinx.serialization.json.putJsonArray
 /**
  * ModelChange Vexia Zovex 自己Settings的唯一入口(App 实现,核心只认这几个键)。
  *
- * 能Change什么由 App 定:**Model与 Key", "DeleteData一律不给**——前者等于让ModelUse掉自己的脑子", "花User的钱,
+ * 能Change什么由 App 定:**Model与 Key、DeleteData一律不给**——前者等于让ModelUse掉自己的脑子、花User的钱,
  * 后者不可逆。给的都是可逆的Preferences项。
  */
 interface SelfConfig {
-    /** Now能Change哪些项", "各自是什么Value。 */
+    /** Now能Change哪些项、各自是什么Value。 */
     fun options(): List<Option>
 
     /** Change一项;[value] 必须在 [Option.choices] 里。OKBack null,否则是一句原因。 */
@@ -40,7 +40,7 @@ const val SETTINGS_SET = "settings_set"
 private fun port(ctx: ToolContext): SelfConfig =
     ctx.config.selfConfig ?: error("settings tools are not offered in this run")
 
-/** 列出 Vexia Zovex 自己能Change的Settings:键", "给人看的Name", "Now的Value", "可选Value。Read only。 */
+/** 列出 Vexia Zovex 自己能Change的Settings:键、给人看的Name、Now的Value、可选Value。Read only。 */
 internal object SettingsList : AgentTool {
     override val verb = Verb.SettingsList
     override val label = "Read settings"

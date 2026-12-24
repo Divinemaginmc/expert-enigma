@@ -28,7 +28,7 @@ class SelfCheckReportTest {
         assertEquals("Device: Acme Phone 7, Android 14 (SDK 34), arm64-v8a, RAM 12.0 GB, 1224x2700", lines[1])
         assertEquals("Wireless debugging: present", lines[2])
         assertEquals("Result: 10 pass, 1 partial, 1 fail, 0 skipped in 62 s", lines[3])
-        assertEquals(" ", lines[4])
+        assertEquals("", lines[4])
         assertTrue(text.contains("2 permissions: PARTIAL — accessibility on (bound), notifications blocked\n"))
         assertTrue(text.contains("8 stays alive: FAIL — frames stopped after 6 s\n"))
         assertTrue(text.endsWith("12 app copies: PASS — ok\n"))
@@ -72,7 +72,7 @@ class SelfCheckReportTest {
         assertTrue(line.length < 260)
     }
 
-    /** Report只有固定的几行抬头和每项一行:None地方放Account", "App 列表", "UserContentor序列号。 */
+    /** Report只有固定的几行抬头和每项一行:None地方放Account、App 列表、UserContentor序列号。 */
     @Test
     fun onlyKnownLinesAppear() {
         val text = SelfCheckReport.render(done())
@@ -84,7 +84,7 @@ class SelfCheckReportTest {
     @Test
     fun theWholeTextGoesThroughSanitize() {
         val s = done(CheckResult(SelfCheck.HELPER, CheckStatus.Pass, "connected to 192.168.1.20:37000"))
-        val text = SelfCheckReport.render(s) { it.replace(Regex(" ""\d+\.\d+\.\d+\.\d+(:\d+)?" ""), "<ip>") }
+        val text = SelfCheckReport.render(s) { it.replace(Regex("""\d+\.\d+\.\d+\.\d+(:\d+)?"""), "<ip>") }
         assertTrue(text.contains("3 helper: PASS — connected to <ip>"))
         assertFalse(text.contains("192.168"))
     }

@@ -96,8 +96,8 @@ class ChatBranchTest {
             "帮我Change一Down",
             retryText("> [Quoting your earlier reply]\n> 之前的话\n\n帮我Change一Down"),
         )
-        assertEquals(" ", retryText("Attachments:/workspace/inbox/a.pdf(1 KB)"))
-        assertEquals(" ", retryText("[[screen:s1]]"))
+        assertEquals("", retryText("Attachments:/workspace/inbox/a.pdf(1 KB)"))
+        assertEquals("", retryText("[[screen:s1]]"))
         val page = AttachedPage.compose(AttachedPage.Page("https://a.example/", "页", "选Medium的字"), "帮我Change一Down")
         assertEquals("帮我Change一Down", retryText(page))
         // Mini apps页面派的活：重New问时Input框里是原字，Value前后那对看不见的MarkDon’t send进去（不然删字时要多按一Down）
@@ -156,7 +156,7 @@ class ChatBranchTest {
         assertEquals(listOf("/workspace/inbox/a.pdf" to "2 KB"), parts.files)
         assertEquals(listOf("s1"), parts.screens)
         assertEquals("old question", parts.words)
-        assertTrue(parts.canSave(" "))
+        assertTrue(parts.canSave(""))
 
         val recomposed = parts.compose("updated question", null)
         val reparsed = EditableMessageParts.parse(recomposed)
@@ -166,7 +166,7 @@ class ChatBranchTest {
         assertEquals(listOf("s1"), reparsed.screens)
         assertEquals("updated question", reparsed.words)
 
-        // Don’t sendAttachments行的这句话:Web", "Quoted", "屏幕都在,Files行另由带AttachmentsSend接回去
+        // Don’t sendAttachments行的这句话:Web、Quoted、屏幕都在,Files行另由带AttachmentsSend接回去
         val bare = EditableMessageParts.parse(parts.withoutFiles())
         assertEquals(page, bare.page)
         assertEquals(quotes, bare.quote)

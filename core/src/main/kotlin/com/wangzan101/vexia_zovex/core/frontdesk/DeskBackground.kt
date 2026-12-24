@@ -26,9 +26,9 @@ fun interface DeskBackground {
 
 /**
  * Default组合:[tasks] 给出此刻的任务(通常是 [FrontDesk.active] 的CurrentValue),[memory] 按User这句话检索相关Memory
- * (None时为 null),[miniApps] 按User这句话给出User的Mini apps(每个一行Name和用处;None", "总开关关着时为 null)。
- * 都空时为 null;User还没Talk时不检索Memory;Memory", "Mini appsError只少那一段,前台照常Talk。
- * 任务板", "Mini apps每次Redraw;Memory每句User原话只检索一次,同一句话里的Tools往返", "进展Notifications都沿用这次的结果。
+ * (None时为 null),[miniApps] 按User这句话给出User的Mini apps(每个一行Name和用处;None、总开关关着时为 null)。
+ * 都空时为 null;User还没Talk时不检索Memory;Memory、Mini appsError只少那一段,前台照常Talk。
+ * 任务板、Mini apps每次Redraw;Memory每句User原话只检索一次,同一句话里的Tools往返、进展Notifications都沿用这次的结果。
  */
 fun deskBackground(
     tasks: () -> List<DeskTaskView>,
@@ -48,7 +48,7 @@ fun deskBackground(
     }
 }
 
-/** NoneMini apps那一段的组合(Live call之外的旧入口", "Test)。 */
+/** NoneMini apps那一段的组合(Live call之外的旧入口、Test)。 */
 fun deskBackground(tasks: () -> List<DeskTaskView>, memory: suspend (String) -> String?): DeskBackground =
     deskBackground(tasks, memory) { null }
 

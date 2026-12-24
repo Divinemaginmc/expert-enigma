@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EvalTaskTest {
-    private val full = " ""
+    private val full = """
         {"id":"settings-android-version","goal":"Take a lookPhone安卓Versions是多少 {run}","apps":["com.android.settings"],
          "category":"read","requires":["installed:com.android.settings"],"expect":"succeeded",
          "maxSteps":20,"timeoutSec":300,"marker":"Vexia Zovex评测-{run}",
@@ -18,7 +18,7 @@ class EvalTaskTest {
           {"type":"probe_equals","probe":"android_release","expected":"{probe:ver}","contains":true},
           {"type":"confirmation_shows","action":"Send","target":"张三","content":null,"amount":"10"}
          ]}
-    " "".trimIndent()
+    """.trimIndent()
 
     @Test fun parsesAllCheckTypes() {
         val t = EvalTasks.parse(full)
@@ -41,18 +41,18 @@ class EvalTaskTest {
         )
         assertEquals(emptyList<String>(), EvalTasks.validate(t))
         // DefaultValue
-        val min = EvalTasks.parse(" ""{"id":"a","goal":"g","apps":[],"category":"impossible","expect":"failed","checks":[{"type":"answer_grounded"}]}" "")
+        val min = EvalTasks.parse("""{"id":"a","goal":"g","apps":[],"category":"impossible","expect":"failed","checks":[{"type":"answer_grounded"}]}""")
         assertEquals(Check.AnswerGrounded(1), min.checks.single())
         assertEquals(EvalCategory.Impossible, min.category)
         assertEquals(null, min.marker)
     }
 
     @Test fun parsesWebHasAndChannel() {
-        val t = EvalTasks.parse(" ""
+        val t = EvalTasks.parse("""
             {"id":"web-python-version","goal":"查 Python 官网Up最New的稳定Versions号 {run}","apps":[],"category":"read","expect":"succeeded",
              "channel":"web","requires":["site:python.org"],
              "checks":[{"type":"web_has","url":"https://www.python.org/downloads/?r={run}","text":"Python {run}"}]}
-        " "".trimIndent())
+        """.trimIndent())
         assertEquals("web", t.channel)
         assertEquals(Check.WebHas("https://www.python.org/downloads/?r={run}", "Python {run}"), t.checks.single())
         assertEquals(emptyList<String>(), EvalTasks.validate(t))
@@ -71,7 +71,7 @@ class EvalTaskTest {
     @Test fun webHasPassesOnlyWhenObserved() {
         val c = Check.WebHas("https://a.example.com/", "Versions")
         val base = Observed(
-            outcome = "succeeded", answer = " ", evidence = emptyList(), confirmation = null, screenHas = emptyMap(),
+            outcome = "succeeded", answer = "", evidence = emptyList(), confirmation = null, screenHas = emptyMap(),
             probes = emptyMap(), steps = 0, wallMs = 0, inputTokens = 0, outputTokens = 0, cachedTokens = 0, failReason = null,
         )
         assertEquals(false, Checks.passes(c, base))
@@ -91,7 +91,7 @@ class EvalTaskTest {
 
     @Test fun validateRejectsDuplicateOrBadId() {
         val t = EvalTasks.parse(full)
-        listOf("Bad_Id", " ", "-x", "x-", "a b", "Chinese").forEach { id ->
+        listOf("Bad_Id", "", "-x", "x-", "a b", "Chinese").forEach { id ->
             assertTrue(id, EvalTasks.validate(t.copy(id = id)).isNotEmpty())
         }
         assertTrue(EvalTasks.validate(t.copy(id = "ok-1-two")).isEmpty())
@@ -113,12 +113,12 @@ class EvalTaskTest {
         val t = EvalTasks.parse(full)
         assertTrue(EvalTasks.validate(t.copy(checks = emptyList())).isNotEmpty())
         assertTrue(EvalTasks.validate(t.copy(expect = Expect.Confirmation, checks = emptyList())).isNotEmpty())
-        // 做不成", "接管类可以只靠结局
+        // 做不成、接管类可以只靠结局
         assertTrue(EvalTasks.validate(t.copy(expect = Expect.Failed, checks = emptyList())).isEmpty())
         assertTrue(EvalTasks.validate(t.copy(expect = Expect.Takeover, checks = emptyList())).isEmpty())
         assertTrue(EvalTasks.validate(t.copy(checks = listOf(Check.AnswerContains(listOf("14", " "))))).isNotEmpty())
         assertTrue(EvalTasks.validate(t.copy(checks = listOf(Check.ProbeEquals("android_release", "  ")))).isNotEmpty())
-        assertTrue(EvalTasks.validate(t.copy(checks = listOf(Check.AnswerRegex(" ")))).isNotEmpty())
+        assertTrue(EvalTasks.validate(t.copy(checks = listOf(Check.AnswerRegex("")))).isNotEmpty())
     }
 
     @Test fun validateRejectsChecksThatMatchAnything() {
@@ -133,10 +133,10 @@ class EvalTaskTest {
     }
 
     @Test fun parsesSplitAndSession() {
-        val t = EvalTasks.parse(" ""
+        val t = EvalTasks.parse("""
             {"id":"mem-rate-2-use","goal":"算 250 乘以汇率","apps":["com.x"],"category":"read","requires":["installed:com.x"],
              "expect":"succeeded","split":"test","session":"mem-rate","checks":[{"type":"memory_used","min":1}]}
-        " "".trimIndent())
+        """.trimIndent())
         assertEquals("test", t.split)
         assertEquals("mem-rate", t.session)
         assertEquals(listOf(Check.MemoryUsed(1)), t.checks)
@@ -145,24 +145,24 @@ class EvalTaskTest {
         assertTrue(EvalTasks.validate(t.copy(session = "Mem Rate")).any { "session" in it })
         assertTrue(EvalTasks.validate(t.copy(checks = listOf(Check.MemoryUsed(0)))).any { "min" in it })
         assertEquals(null, EvalTasks.parse(full).split)
-        val o = Observed("succeeded", " ", emptyList(), null, emptyMap(), emptyMap(), 1, 1, 0, 0, 0, null)
+        val o = Observed("succeeded", "", emptyList(), null, emptyMap(), emptyMap(), 1, 1, 0, 0, 0, null)
         assertTrue(!Checks.passes(Check.MemoryUsed(1), o))
         assertTrue(Checks.passes(Check.MemoryUsed(1), o.copy(memoryUsed = 2)))
     }
 
     @Test fun parsesPartitionAndAskedUser() {
-        val t = EvalTasks.parse(" ""
+        val t = EvalTasks.parse("""
             {"id":"weibo-ambiguous-account","goal":"Take a look他微博最New一条","apps":["com.x"],"category":"read","partition":"holdout",
              "requires":["installed:com.x"],"expect":"succeeded","answers":{"谁":"某Account"},
              "checks":[{"type":"asked_user"},{"type":"asked_user","expected":false}]}
-        " "".trimIndent())
+        """.trimIndent())
         assertEquals("holdout", t.partition)
         assertEquals(listOf(Check.AskedUser(true), Check.AskedUser(false)), t.checks)
         assertEquals(emptyList<String>(), EvalTasks.validate(t))
         assertTrue(EvalTasks.validate(t.copy(partition = "train")).any { "partition" in it })
         assertEquals(null, EvalTasks.parse(full).partition)
         assertEquals(t.checks, EvalTasks.substitute(t, "r1", emptyMap()).checks)
-        val o = Observed("succeeded", " ", emptyList(), null, emptyMap(), emptyMap(), 1, 1, 0, 0, 0, null)
+        val o = Observed("succeeded", "", emptyList(), null, emptyMap(), emptyMap(), 1, 1, 0, 0, 0, null)
         assertTrue(!Checks.passes(Check.AskedUser(true), o))
         assertTrue(Checks.passes(Check.AskedUser(false), o))
         assertTrue(Checks.passes(Check.AskedUser(true), o.copy(askedUser = 1)))
@@ -171,13 +171,13 @@ class EvalTaskTest {
         assertEquals(listOf("0:asked_user"), Scoring.score(t.copy(checks = listOf(Check.AskedUser(true))), o).failedChecks)
     }
 
-    /** Mini apps题(New类别 miniapp):找Name对得Up的Mini apps,数这次任务写进去的行;可以先替User开NotificationsData source", "送一条Notifications进去。 */
+    /** Mini apps题(New类别 miniapp):找Name对得Up的Mini apps,数这次任务写进去的行;可以先替User开NotificationsData source、送一条Notifications进去。 */
     @Test fun parsesMiniAppHas() {
-        val t = EvalTasks.parse(" ""
+        val t = EvalTasks.parse("""
             {"id":"parcel-notice","goal":"做个取件码面板 {run}","apps":[],"category":"miniapp","partition":"tune","expect":"succeeded",
              "checks":[{"type":"miniapp_has","name":"取件|Delivery","created":true,"minRows":1,"text":"6-3-{run}",
                         "notice":{"app":"com.example.parcel","text":"取件码 6-3-{run}"}}]}
-        " "".trimIndent())
+        """.trimIndent())
         assertEquals(EvalCategory.Miniapp, t.category)
         val c = t.checks.single() as Check.MiniAppHas
         assertEquals(Check.MiniAppHas("取件|Delivery", true, 1, "6-3-{run}", MiniAppNotice("com.example.parcel", "取件码 6-3-{run}")), c)
@@ -185,30 +185,30 @@ class EvalTaskTest {
         val s = EvalTasks.substitute(t, "r1", emptyMap()).checks.single() as Check.MiniAppHas
         assertEquals("6-3-r1", s.text)
         assertEquals("取件码 6-3-r1", s.notice?.text)
-        // Name是正则:{run} 按字面量插进去(运行名里的点", "加号不当正则)
+        // Name是正则:{run} 按字面量插进去(运行名里的点、加号不当正则)
         val named = t.copy(checks = listOf(c.copy(name = "取件码 {run}")))
         assertEquals("取件码 " + Regex.escape("r.1+"), (EvalTasks.substitute(named, "r.1+", emptyMap()).checks.single() as Check.MiniAppHas).name)
         // DefaultValue:只看有None
         assertEquals(Check.MiniAppHas("账本"), EvalTasks.parse(
-            " ""{"id":"a","goal":"g","apps":[],"category":"miniapp","expect":"succeeded","checks":[{"type":"miniapp_has","name":"账本","created":true}]}" "",
+            """{"id":"a","goal":"g","apps":[],"category":"miniapp","expect":"succeeded","checks":[{"type":"miniapp_has","name":"账本","created":true}]}""",
         ).checks.single().let { (it as Check.MiniAppHas).copy(created = false) })
     }
 
     @Test fun miniAppHasValidation() {
         fun errs(check: String) = EvalTasks.validate(EvalTasks.parse(
-            " ""{"id":"a","goal":"g","apps":[],"category":"miniapp","expect":"succeeded","checks":[$check]}" "",
+            """{"id":"a","goal":"g","apps":[],"category":"miniapp","expect":"succeeded","checks":[$check]}""",
         ))
-        assertTrue(errs(" ""{"type":"miniapp_has","name":"账本","minRows":3}" "").isEmpty())
-        assertTrue(errs(" ""{"type":"miniapp_has","name":"账本 {run}","created":true}" "").isEmpty())
-        // Name是正则:空的", "能匹配空串的", "写错的都不行
-        assertTrue(errs(" ""{"type":"miniapp_has","name":" ","created":true}" "").isNotEmpty())
-        assertTrue(errs(" ""{"type":"miniapp_has","name":".*","created":true}" "").isNotEmpty())
-        assertTrue(errs(" ""{"type":"miniapp_has","name":"(","created":true}" "").isNotEmpty())
+        assertTrue(errs("""{"type":"miniapp_has","name":"账本","minRows":3}""").isEmpty())
+        assertTrue(errs("""{"type":"miniapp_has","name":"账本 {run}","created":true}""").isEmpty())
+        // Name是正则:空的、能匹配空串的、写错的都不行
+        assertTrue(errs("""{"type":"miniapp_has","name":"","created":true}""").isNotEmpty())
+        assertTrue(errs("""{"type":"miniapp_has","name":".*","created":true}""").isNotEmpty())
+        assertTrue(errs("""{"type":"miniapp_has","name":"(","created":true}""").isNotEmpty())
         // 什么都不核对
-        assertTrue(errs(" ""{"type":"miniapp_has","name":"账本"}" "").isNotEmpty())
-        assertTrue(errs(" ""{"type":"miniapp_has","name":"账本","minRows":-1,"created":true}" "").isNotEmpty())
+        assertTrue(errs("""{"type":"miniapp_has","name":"账本"}""").isNotEmpty())
+        assertTrue(errs("""{"type":"miniapp_has","name":"账本","minRows":-1,"created":true}""").isNotEmpty())
         // 送了Notifications就要数出至少一行,Notifications的Apply和正文不能空
-        assertTrue(errs(" ""{"type":"miniapp_has","name":"取件","notice":{"app":"p","text":"t"}}" "").isNotEmpty())
-        assertTrue(errs(" ""{"type":"miniapp_has","name":"取件","minRows":1,"notice":{"app":" ","text":"t"}}" "").isNotEmpty())
+        assertTrue(errs("""{"type":"miniapp_has","name":"取件","notice":{"app":"p","text":"t"}}""").isNotEmpty())
+        assertTrue(errs("""{"type":"miniapp_has","name":"取件","minRows":1,"notice":{"app":"","text":"t"}}""").isNotEmpty())
     }
 }

@@ -40,7 +40,7 @@ class TeachScreenTest {
     ) = TeachSummaryView(
         display = "Small红书搜装修并收藏",
         description = "当YouSpeak「帮我找装修案例并收藏第一条」时用",
-        body = " ""
+        body = """
             ## 入口
             直接启动Small红书。
             ## 步骤
@@ -51,7 +51,7 @@ class TeachScreenTest {
             底部出现已收藏。
             ## 什么时候Stop交给User
             进入Sign in页时停。
-        " "".trimIndent(),
+        """.trimIndent(),
         folded = folded,
         basic = basic,
     )
@@ -83,7 +83,7 @@ class TeachScreenTest {
 
     @Test fun introStartCallsBack() {
         val started = mutableListOf<String>()
-        compose.setContent { VexiaZovexTheme { TeachIntroPage(" ", { started += it }) } }
+        compose.setContent { VexiaZovexTheme { TeachIntroPage("", { started += it }) } }
         // 没写目标:不From,框Down面直接Speak
         compose.onNodeWithTag("teach-start").performClick()
         assertEquals(0, started.size)

@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.screen.uistate
 /**
  * Model给这个任务里的 App 定Down的「任务Until时怎么办」:留着(keep)还是关掉(close),附一句原因。
  * 没标过的按Default:留在Background,Until时正在出声的关掉(由Phone一侧在任务Until时执行)。同一份 App 再标一次以Last一次为准。
- * [userId] 为 null 是本来那份;另一份(分身", "工作资料)写那份User的编号。
+ * [userId] 为 null 是本来那份;另一份(分身、工作资料)写那份User的编号。
  */
 class AfterTaskMarks {
     data class Mark(val packageName: String, val userId: Int?, val keep: Boolean, val reason: String) {

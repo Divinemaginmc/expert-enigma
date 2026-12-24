@@ -202,19 +202,19 @@ class SttSelectionControllerTest {
     @Test fun `self-hosted streaming recognition speaks the language set on the service, and none when it is left on automatic`() {
         fun funAsr(language: String) = VoiceModel("s", "m", "M", stt = SttBinding(SttProtocol.FunAsrStreaming, endpoint = "ws://h:1", language = language))
         // 没设:不指定Language,不跟Calls方(界面Language)
-        assertEquals(" ", spokenLanguage(funAsr(" "), "zh-CN"))
-        assertEquals(" ", spokenLanguage(funAsr(" "), null))
+        assertEquals("", spokenLanguage(funAsr(""), "zh-CN"))
+        assertEquals("", spokenLanguage(funAsr(""), null))
         // 设了:用设的,同样不看Calls方
         assertEquals("ja", spokenLanguage(funAsr("ja"), "zh-CN"))
         // 传Down去的空串到了协议那里就是「Automatic」,不发Language
-        assertEquals(com.wangzan101.vexia_zovex.voice.AsrLanguage.Auto, com.wangzan101.vexia_zovex.voice.model.adapters.asrLanguage(" "))
+        assertEquals(com.wangzan101.vexia_zovex.voice.AsrLanguage.Auto, com.wangzan101.vexia_zovex.voice.model.adapters.asrLanguage(""))
         assertEquals(com.wangzan101.vexia_zovex.voice.AsrLanguage.Japanese, com.wangzan101.vexia_zovex.voice.model.adapters.asrLanguage("ja"))
         assertEquals(com.wangzan101.vexia_zovex.voice.AsrLanguage.Cantonese, com.wangzan101.vexia_zovex.voice.model.adapters.asrLanguage("yue"))
     }
 
     @Test fun `the other streaming recognition keeps a set language and otherwise follows the caller as before`() {
         fun bailian(language: String) = VoiceModel("s", "m", "M", stt = SttBinding(SttProtocol.BailianStreaming, region = "Beijing", language = language))
-        assertEquals("zh-CN", spokenLanguage(bailian(" "), "zh-CN"))
+        assertEquals("zh-CN", spokenLanguage(bailian(""), "zh-CN"))
         assertEquals("en", spokenLanguage(bailian("en"), "zh-CN"))
     }
 

@@ -54,7 +54,7 @@ class RootControl(context: Context, private val scope: CoroutineScope, private v
         _state.update { it.copy(suPresent = found) }
     }
 
-    /** 重New找一次 su(App 启动", "OpenSettings页时)。这里只检测Files,绝不会请求 root Grant。 */
+    /** 重New找一次 su(App 启动、OpenSettings页时)。这里只检测Files,绝不会请求 root Grant。 */
     fun refresh() {
         scope.launch(Dispatchers.IO) {
             val before = suFound
@@ -84,7 +84,7 @@ class RootControl(context: Context, private val scope: CoroutineScope, private v
 
     /**
      * User点「Automatic启动Phone助手」orError后的Retry:这是首次和再次请求 su 的唯一入口。
-     * 已Grantor正在询问时重复Tap不做事;Refuse", "不回话", "身份不对都留在Settings里Speak明。
+     * 已Grantor正在询问时重复Tap不做事;Refuse、不回话、身份不对都留在Settings里Speak明。
      */
     fun requestStart() {
         val current = _state.value
@@ -111,7 +111,7 @@ class RootControl(context: Context, private val scope: CoroutineScope, private v
         _state.update { it.copy(startRequested = false, startGrant = RootGrant.Unknown) }
     }
 
-    /** Agent 能用 root Tools:UserOpen了", "su 答应过", "su 还在。 */
+    /** Agent 能用 root Tools:UserOpen了、su 答应过、su 还在。 */
     fun commandsAllowed(): Boolean = _state.value.commands && answer(KEY_COMMANDS_ANSWER) == SuAnswer.Granted && suPresent()
 
     /** Openor关掉「Allow Vexia Zovex 执行 Root command」。Open时以 root 问 su 一次,答应了才Open。 */

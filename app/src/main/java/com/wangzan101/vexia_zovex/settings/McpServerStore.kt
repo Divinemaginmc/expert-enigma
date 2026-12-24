@@ -72,7 +72,7 @@ data class McpServerConfig(
     /** streamable-http | http-sse(2024-11-05 旧版) | stdio(Sandbox里的本地进程) */
     val transport: String = "streamable-http",
     /** stdio 的Command line;不经过 shell,按 argv 直接执行。 */
-    val command: String = " ",
+    val command: String = "",
     /** token | oauth(token 是手动 Bearer/Custom头;oauth 走 OAuth 2.1 Sign in) */
     val auth: String = "token",
     /** 只暴露这些Tools;null 表示All。 */
@@ -81,7 +81,7 @@ data class McpServerConfig(
     val headers: Map<String, String> = emptyMap(),
     /** 预设 id(From the directory);null 表示CustomConfiguring。 */
     val presetId: String? = null,
-    /** None秘密的ConnectionFast照;DirectoryUpdate不Change变已有Configuring的Address", "transport", "认证目的地or命令。 */
+    /** None秘密的ConnectionFast照;DirectoryUpdate不Change变已有Configuring的Address、transport、认证目的地or命令。 */
     val presetSnapshot: McpPreset? = null,
     /** 只存非秘密字段Value;秘密字段走 [McpFieldSecrets]。 */
     val fieldValues: Map<String, String> = emptyMap(),
@@ -99,7 +99,7 @@ data class McpTestResult(val serverName: String?, val instructions: String?, val
 
 /**
  * 外部 MCP server 的Settings:Configuring存 `files/settings/mcp-servers.json`,token 用 [KeyCipher] 加密另存。
- * [connectionsFor] 在任务From时Connection所有启用项(整段有总时限),Error", "超时的不影响Other任务/Other server。
+ * [connectionsFor] 在任务From时Connection所有启用项(整段有总时限),Error、超时的不影响Other任务/Other server。
  */
 class McpServerStore(
     private val dir: File,
@@ -390,7 +390,7 @@ class McpServerStore(
 
     /**
      * 任务开头用:连Up的归 [owner](任务的 [ResourceScope]),任务收尾关作用域时一起关掉;
-     * Cancel落在Connecting途or刚连Up", "还没交回时也不漏(stdio server 的进程和Sandbox租约跟着放掉)。
+     * Cancel落在Connecting途or刚连Up、还没交回时也不漏(stdio server 的进程和Sandbox租约跟着放掉)。
      */
     suspend fun connectionsFor(
         owner: ResourceScope,
@@ -475,7 +475,7 @@ class McpServerStore(
     }
 
     /**
-     * 任务里用的Connection:Connecting途断了(SSE 流断", "stdio 进程退出", "会话 404)时Down一次Calls先Reconnect握手,
+     * 任务里用的Connection:Connecting途断了(SSE 流断、stdio 进程退出、会话 404)时Down一次Calls先Reconnect握手,
      * 不让之后每次Calls都等满超时。
      */
     private suspend fun open(config: McpServerConfig, workspace: String): Result<McpEndpoint> =

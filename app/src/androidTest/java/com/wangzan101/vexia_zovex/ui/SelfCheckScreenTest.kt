@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 import com.wangzan101.vexia_zovex.selfcheck.ui.SelfCheckContent
 import com.wangzan101.vexia_zovex.selfcheck.ui.SelfCheckCopy
 
-/** Settings › Restore与修复 › Compatibility self-check:Don’t send真实自检的页面,看各StatusDownShow什么", "按钮交给谁。 */
+/** Settings › Restore与修复 › Compatibility self-check:Don’t send真实自检的页面,看各StatusDownShow什么、按钮交给谁。 */
 @RunWith(AndroidJUnit4::class)
 class SelfCheckScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()

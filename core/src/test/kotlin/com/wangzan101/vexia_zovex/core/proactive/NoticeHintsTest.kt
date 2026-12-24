@@ -56,7 +56,7 @@ class NoticeHintsTest {
         h.sync(rs, surface(*rs.toTypedArray()), true)
         assertEquals(listOf("k4", "k3"), h.state.value.list.map { it.key })
         assertEquals(0, h.state.value.unseen)
-        // 挤掉的那条Update了", "又判为Worth a look:算New的
+        // 挤掉的那条Update了、又判为Worth a look:算New的
         val k1 = rec("k1", posted = 9)
         val now = rs.drop(1) + k1
         h.sync(now, surface(*now.toTypedArray()), true)
@@ -87,7 +87,7 @@ class NoticeHintsTest {
         val h = NoticeHints()
         val a = rec("a"); val b = rec("b")
         h.sync(listOf(a, b), surface(a, b), true)
-        h.sync(listOf(b), surface(a, b), true) // 不再勾选", "被挤掉
+        h.sync(listOf(b), surface(a, b), true) // 不再勾选、被挤掉
         assertEquals(listOf("b"), h.state.value.list.map { it.key })
         assertEquals(0, h.state.value.dismissedUnseenTotal)
     }
@@ -119,7 +119,7 @@ class NoticeHintsTest {
         // 同一次(SendTime没变)再判一遍也不变回没看过
         h.sync(listOf(a1), surface(a1), true)
         assertEquals(0, h.state.value.unseen)
-        // NotificationsUpdate了", "又判为Worth a look:算New的
+        // NotificationsUpdate了、又判为Worth a look:算New的
         val a2 = rec("a", posted = 20, text = "two")
         h.sync(listOf(a2), surface(a2), true)
         val s = h.state.value
@@ -138,7 +138,7 @@ class NoticeHintsTest {
         h.sync(listOf(a2), surface(a2), true)
         assertEquals("two", h.state.value.list.single().text)
         assertEquals(1, h.state.value.unseen)
-        // 再Update", "判成Ignore:拿掉
+        // 再Update、判成Ignore:拿掉
         val a3 = rec("a", posted = 30)
         h.sync(listOf(a3), mapOf("a" to done(30, TriageDecision.Ignore)), true)
         assertEquals(0, h.state.value.list.size)
@@ -170,7 +170,7 @@ class NoticeHintsTest {
         assertEquals(listOf("b"), h.state.value.list.map { it.key })
     }
 
-    // 点开提醒时只把写进Conversations的那几条记为看过:写的过程MediumNew来的", "同一条又Update了的,还没给User看过
+    // 点开提醒时只把写进Conversations的那几条记为看过:写的过程MediumNew来的、同一条又Update了的,还没给User看过
     @Test fun markSeenOnlyCoversWhatWasShown() {
         val h = NoticeHints()
         val a1 = rec("a", posted = 10, text = "one"); val b = rec("b", posted = 11)
@@ -184,8 +184,8 @@ class NoticeHintsTest {
         assertEquals(setOf("a", "c"), s.list.filter { !it.seen }.map { it.key }.toSet())
         assertEquals(2, s.unseen)
         assertEquals(1, s.seenTotal)
-        // 已经不在的", "空的都None影响
-        h.markSeen(listOf(NoticeHint("gone", "p", 1, " ", " ", " ")))
+        // 已经不在的、空的都None影响
+        h.markSeen(listOf(NoticeHint("gone", "p", 1, "", "", "")))
         h.markSeen(emptyList())
         assertEquals(2, h.state.value.unseen)
     }

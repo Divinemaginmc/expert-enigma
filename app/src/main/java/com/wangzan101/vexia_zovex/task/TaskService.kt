@@ -47,8 +47,8 @@ import java.util.concurrent.atomic.AtomicInteger
 import com.wangzan101.vexia_zovex.core.cap.web.KeptPageClose
 
 /**
- * 这条Notifications照发", "照进Notifications栏,但不响", "不振", "不弹横幅:用系统的分组提醒规则(只让组摘要提醒,这条是组里的普通Notifications,
- * 组里None摘要),和系统自己的「MuteNotifications」是同一个How-tos;不Use频道", "不New频道。安卓 8 起都有,Vexia Zovex Supported的系统都能用。
+ * 这条Notifications照发、照进Notifications栏,但不响、不振、不弹横幅:用系统的分组提醒规则(只让组摘要提醒,这条是组里的普通Notifications,
+ * 组里None摘要),和系统自己的「MuteNotifications」是同一个How-tos;不Use频道、不New频道。安卓 8 起都有,Vexia Zovex Supported的系统都能用。
  */
 internal fun Notification.Builder.alertQuietly(): Notification.Builder =
     setGroup(QUIET_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
@@ -100,7 +100,7 @@ class TaskService : Service() {
     internal fun rememberRecord(run: TaskRun, recordId: String) = center.markRecord(run, recordId)
     /** 几个任务共用的屏幕常亮锁。 */
     internal val wakeLock by lazy { SharedWakeLock(ScreenWakeLock(this)) }
-    /** 几个任务(和派发Medium的工作流步骤)共用的 CPU 锁:熄屏", "Doze 里也接着跑;各持一份,见 [KeepAwake]。 */
+    /** 几个任务(和派发Medium的工作流步骤)共用的 CPU 锁:熄屏、Doze 里也接着跑;各持一份,见 [KeepAwake]。 */
     internal val cpuWake by lazy { SharedWakeLock(CpuWakeLock(this, "Vexia Zovex:run")) }
 
     internal fun reservePackage(pkg: String, runKey: String, stillUsed: () -> Boolean) = center.reserve(pkg, runKey, stillUsed)
@@ -144,7 +144,7 @@ class TaskService : Service() {
     override fun onCreate() {
         super.onCreate()
         ensureChannels(this)
-        // 留着的那一页变了:Notifications跟着Use;关掉了而None任务时退出前台", "停掉Server
+        // 留着的那一页变了:Notifications跟着Use;关掉了而None任务时退出前台、停掉Server
         // 只跟「留着 → Use了 / 关了」:开头那个「None」不算,免得和正在From的任务抢着停Server
         scope.launch {
             var had = false
@@ -262,8 +262,8 @@ class TaskService : Service() {
         if (center.runs().isNotEmpty()) {
             // 这些任务等不到Answer了:它们等User时发的「需要You」Notifications一并撤掉
             clearStaleAttention(this)
-            // 标Interrupt后当场善后(Scheduled窗口", "补送", "告知", "写进Conversations):进程还在,不等Down次启动;用 App 级作用域,Server没了也做完
-            // 还在Queue", "没From的Scheduled运行不标Interrupt(见 RunStore.interruptUnfinished),Down面 recoverAfterServiceStop 按Queue重派or交代「未能启动」
+            // 标Interrupt后当场善后(Scheduled窗口、补送、告知、写进Conversations):进程还在,不等Down次启动;用 App 级作用域,Server没了也做完
+            // 还在Queue、没From的Scheduled运行不标Interrupt(见 RunStore.interruptUnfinished),Down面 recoverAfterServiceStop 按Queue重派or交代「未能启动」
             center.store.interruptUnfinished()
             val app = application as com.wangzan101.vexia_zovex.VexiaZovexApp
             center.runs().forEach { r -> r.mcpExternalId?.let { app.remoteTasks.ended(it, TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted), r.steers.value, r.runId.value, r.sharedFiles.value) } }
@@ -409,7 +409,7 @@ class TaskService : Service() {
         const val CHANNEL_COMPUTER = "computer_link"
         const val CHANNEL_RESULT = "task_result_v2"
         internal const val OLD_CHANNEL_RESULT = "task_result"
-        /** 各Notifications频道建立时的级别;「需要You」(接管", "提问", "确认)和结果要弹出,进度保持安静。User之后调Low的,App Change不回来。 */
+        /** 各Notifications频道建立时的级别;「需要You」(接管、提问、确认)和结果要弹出,进度保持安静。User之后调Low的,App Change不回来。 */
         internal val CHANNEL_IMPORTANCE = mapOf(
             CHANNEL_PROGRESS to NotificationManager.IMPORTANCE_LOW,
             CHANNEL_RESULT to NotificationManager.IMPORTANCE_HIGH,
@@ -447,7 +447,7 @@ class TaskService : Service() {
         /**
          * Start;OtherConversations忙时Queue。messageId 非空时按插话处理。
          * [goal] 是User的原话;[brief] 是前台派活时附的补充Speak明,以 Vexia Zovex 的Speak明进任务Context,不当User原话。
-         * 进来的字去掉Mini apps页面Value的Mark(Paste", "Share", "Voice", "前台转来的字碰巧带着这两个看不见的字符,不能被当成页面填进来的Value);
+         * 进来的字去掉Mini apps页面Value的Mark(Paste、Share、Voice、前台转来的字碰巧带着这两个看不见的字符,不能被当成页面填进来的Value);
          * 只有Mini apps页面派的活([startFromPage])带着Mark进来。
          */
         fun start(context: Context, goal: String, conversationId: String? = null, messageId: String? = null, brief: String? = null) =
@@ -493,7 +493,7 @@ class TaskService : Service() {
             return true
         }
 
-        /** Open chat时:这个Conversations还有Queue的Down一件", "又None任务在跑,就让Server取一件From。 */
+        /** Open chat时:这个Conversations还有Queue的Down一件、又None任务在跑,就让Server取一件From。 */
         fun drainFollowUps(context: Context, conversationId: String) {
             val app = context.applicationContext as? com.wangzan101.vexia_zovex.VexiaZovexApp ?: return
             if (!app.followUpQueue.contains(conversationId)) return
@@ -560,7 +560,7 @@ class TaskService : Service() {
         }
 
         /**
-         * 渠道主人发了StopInstructions:Stop这个渠道Conversations里在跑和排着的任务", "Not started yet的QueueMessages,BackStop了几件(按此刻数)。
+         * 渠道主人发了StopInstructions:Stop这个渠道Conversations里在跑和排着的任务、Not started yet的QueueMessages,BackStop了几件(按此刻数)。
          * None任务就不起Server。
          */
         fun stopChannelThread(context: Context, peer: ChannelPeer): Int {
@@ -584,7 +584,7 @@ class TaskService : Service() {
         /** 「I’ll handle it」:把 App 挪到主屏并Restore它的Sound。 */
         fun takeOver(context: Context, waitKey: Int? = null, runKey: String? = null) = send(context, ACTION_TAKE_OVER, waitKey, runKey)
 
-        /** 「Done」:挪回Virtual display", "重NewMute,Agent 先Reading the screen核实再Resume。 */
+        /** 「Done」:挪回Virtual display、重NewMute,Agent 先Reading the screen核实再Resume。 */
         fun handBack(context: Context, waitKey: Int? = null, runKey: String? = null) = send(context, ACTION_HAND_BACK, waitKey, runKey)
 
         /** 「I did it myself」:挪回Virtual display,Agent 只核实结果并Until。 */
@@ -654,7 +654,7 @@ class TaskService : Service() {
 
         /** Notifications的Title和正文;[appLabel] 把Package名Use成 App 名。 */
         internal fun describe(state: TaskState, appLabel: (String) -> String = { it }): Pair<String, String> = when (state) {
-            TaskState.Idle -> "Vexia Zovex" to " "
+            TaskState.Idle -> "Vexia Zovex" to ""
             is TaskState.Running -> tr(R.string.task_running) to (state.progress?.let(StatusCopy::progress) ?: when {
                 state.step == 0 -> state.note
                 else -> tr(R.string.task_step_note, state.step, state.note).trimEnd(':', ' ')

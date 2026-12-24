@@ -57,7 +57,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * App 内统一的Input框:浅灰底", "圆角", "不描边;标签在框Up方,Speak明和ErrorNotes在框Down方。
+ * App 内统一的Input框:浅灰底、圆角、不描边;标签在框Up方,Speak明和ErrorNotes在框Down方。
  * 参数和顺序照 Material 的 OutlinedTextField,Calls方直接UseName即可。
  * [secret] 为真时是密钥/口令框:DefaultShow成圆点,末尾一个Small眼睛([SecretToggle])切Use明文,
  * 没指定键盘类型时用Password键盘(Input法不记词)。
@@ -185,8 +185,8 @@ fun VexiaZovexTextField(
 }
 
 /**
- * 父布局读的修饰符(Row/Column 的 weight", "align,Box 的 align,layoutId…)只对父布局直接测量的那一层有效,
- * 挂到外层 Column;其余(testTag", "焦点", "High度…)照旧挂在Input框本身。
+ * 父布局读的修饰符(Row/Column 的 weight、align,Box 的 align,layoutId…)只对父布局直接测量的那一层有效,
+ * 挂到外层 Column;其余(testTag、焦点、High度…)照旧挂在Input框本身。
  * 否则 `Modifier.weight(1f)` 会被内层 Column 读成纵向权重,把所在列的剩余High度All吃掉。
  */
 private fun Modifier.splitParentData(): Pair<Modifier, Modifier> =
@@ -197,7 +197,7 @@ private fun Modifier.splitParentData(): Pair<Modifier, Modifier> =
 
 /**
  * 密钥/口令Input框末尾的Small眼睛:Tapping在圆点和明文之间切Use。[VexiaZovexTextField] 的 `secret` 自带它,
- * 自己排版的Input框(Down划线样式", "卡片里的Input行)直接放这个按钮,Status由Calls方记。
+ * 自己排版的Input框(Down划线样式、卡片里的Input行)直接放这个按钮,Status由Calls方记。
  */
 @Composable
 fun SecretToggle(revealed: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {

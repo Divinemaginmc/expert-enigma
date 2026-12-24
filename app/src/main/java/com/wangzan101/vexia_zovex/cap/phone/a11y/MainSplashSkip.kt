@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 /**
  * User自己Open app 时跳开屏广告:主屏UpUse到一个New App(冷启动or从Background回来)就盯 [WATCH_MS],界面一变就查一次,
  * 用和 Vexia Zovex 屏Up一样的定向查找([SplashScan])和规则([SplashAdSkipper.watch]),出了「Skipped」就点。
- * [allowed] Speak这个Package能不能碰(开关关了", "User禁了这个 App", "正在填CAPTCHA时不碰)。
+ * [allowed] Speak这个Package能不能碰(开关关了、User禁了这个 App、正在填CAPTCHA时不碰)。
  */
 internal class MainSplashSkip(private val service: ScreenAccessibility, private val allowed: (String) -> Boolean) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -31,7 +31,7 @@ internal class MainSplashSkip(private val service: ScreenAccessibility, private 
     private var last: String? = null
     private var watch: Job? = null
 
-    /** Use到这些Package不算Open了 App:Vexia Zovex 自己", "系统界面", "桌面。 */
+    /** Use到这些Package不算Open了 App:Vexia Zovex 自己、系统界面、桌面。 */
     private val ignored: Set<String> by lazy {
         val home = service.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
             .mapNotNull { it.activityInfo?.packageName }
@@ -71,7 +71,7 @@ internal class MainSplashSkip(private val service: ScreenAccessibility, private 
         }
     }
 
-    /** 主屏Up窗口Use了(Open了New页面", "Use了 App);只是个信号,在Background读窗口。 */
+    /** 主屏Up窗口Use了(Open了New页面、Use了 App);只是个信号,在Background读窗口。 */
     fun onWindowState() { changed.trySend(Unit) }
 
     fun close() = scope.cancel()

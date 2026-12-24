@@ -13,7 +13,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicInteger
 
-/** 真机Test用的ScriptModel:每次 complete 先报到(第几次", "收到的历史),再等Test喂NextTool calling。 */
+/** 真机Test用的ScriptModel:每次 complete 先报到(第几次、收到的历史),再等Test喂NextTool calling。 */
 class ScriptedModel : ChatModel {
     class Call(val number: Int, val messages: List<Message>)
 
@@ -26,18 +26,18 @@ class ScriptedModel : ChatModel {
     val verifierRequests = AtomicInteger()
     /** Stop后写交代的请求次数;回 [stopSummary](Default空白,交代按Records直接拼),不占Script也不计次。 */
     val summaryRequests = AtomicInteger()
-    @Volatile var stopSummary: String = " "
+    @Volatile var stopSummary: String = ""
     /** Check的固定Answer;DefaultPass。 */
     @Volatile var verdict: String = PASS
     /**
-     * 从界面发起的任务在提议第一个Tool calling时,会另问一次Model「User是在讨论", "要读还是要Actions」;没配Light model时问的就是这个Model。
+     * 从界面发起的任务在提议第一个Tool calling时,会另问一次Model「User是在讨论、要读还是要Actions」;没配Light model时问的就是这个Model。
      * Default固定Answer ACT(TestScript都是Actions任务),不占Script也不计次;要测别的判断时Change成 READ / DISCUSS,
      * 设为 null 时这一问和别的Calls一样要Test来喂。
      */
     @Volatile var intent: String? = "ACT"
 
     override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
-        // Background另问的一次(起Title", "写交代", "判意图", "Check", "判分", "任务阶段……)不占Script,见 [SideCalls]
+        // Background另问的一次(起Title、写交代、判意图、Check、判分、任务阶段……)不占Script,见 [SideCalls]
         if (!SideCalls.isMain(system)) {
             fun text(t: String) = ModelReply(listOf(Part.Text(t)), StopReason.EndTurn, null)
             when {
@@ -61,8 +61,8 @@ class ScriptedModel : ChatModel {
     fun answer(text: String) = replies.trySend(listOf(Part.Text(text)))
 
     companion object {
-        const val PASS = " ""{"checks": [{"criterion": "屏幕UpShow了要的结果", "status": "met", "quote": null}], "verdict": "pass", "reason": "Script"}" ""
-        const val CANNOT_VERIFY = " ""{"checks": [{"criterion": "屏幕UpShow了要的结果", "status": "unknown", "quote": null}], "verdict": "cannot_verify", "reason": "Script:看不到结果"}" ""
+        const val PASS = """{"checks": [{"criterion": "屏幕UpShow了要的结果", "status": "met", "quote": null}], "verdict": "pass", "reason": "Script"}"""
+        const val CANNOT_VERIFY = """{"checks": [{"criterion": "屏幕UpShow了要的结果", "status": "unknown", "quote": null}], "verdict": "cannot_verify", "reason": "Script:看不到结果"}"""
     }
 
     fun awaitCall(): Call = runBlocking {

@@ -74,7 +74,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 
-/** 卡片的底:[fixed] 时就是 [height] High(Conversations卡片),否则按ContentHigh", "最多 [height](任务卡片)。 */
+/** 卡片的底:[fixed] 时就是 [height] High(Conversations卡片),否则按ContentHigh、最多 [height](任务卡片)。 */
 @Composable
 internal fun CardFrame(height: Dp, fixed: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -99,7 +99,7 @@ internal fun Header(title: String, sub: String, actions: CardActions, handle: Mo
     }
 }
 
-/** Title栏里当Title用的那几个字:Remove quote", "WebSpeak明这些,超长时截到 [TITLE_MAX] 个单元,不把一个字符切成两半。 */
+/** Title栏里当Title用的那几个字:Remove quote、WebSpeak明这些,超长时截到 [TITLE_MAX] 个单元,不把一个字符切成两半。 */
 internal fun cardTitle(raw: String?): String = ScreenCopy.plain(raw.orEmpty()).let { if (it.length > TITLE_MAX) it.takeWhole(TITLE_MAX) + "…" else it }
 
 /** 空闲卡片的Title栏:「接着「…」聊 · New chat」or「New chat · Continue last chat」;None任何Conversations时只有「New chat」。 */
@@ -135,7 +135,7 @@ private fun IconButton(icon: ImageVector, label: String, onClick: () -> Unit) {
 }
 
 /**
- * Saved tasks的Small列表(扇形里点了「Saved tasks」):替掉卡片Content,按ContentHigh", "Maximum [height],放不Down时列表自己滚。
+ * Saved tasks的Small列表(扇形里点了「Saved tasks」):替掉卡片Content,按ContentHigh、Maximum [height],放不Down时列表自己滚。
  * 每行是任务Title,Right边写点了会怎样(「Send now」or「Fill in first」,见 [CapsuleLauncher.savedAction]),点一行交给 [onPick];
  * 一条都None时Speak一句,给一个去 Vexia Zovex 里Add的入口([onManage])。Reading the screenDown每行是一个按钮,读Title和Right边那句。
  */
@@ -177,7 +177,7 @@ internal fun SavedCard(
 /**
  * 填一条Saved tasks的空(列表里点了「Fill in first」那行,orUse进固定四格的那条):和 [SavedCard] 一样替掉卡片Content。
  * 每个待填项一个带Name的Input框,规则和Conversations页的填写框一样([SavedFill]):每项都填了Send键才能点,Send的是填OKNotes词。
- * [focusable] 是卡片窗口此刻能拿焦点(见 [CapsuleController.openInput]):能拿时第一个框拿到焦点", "键盘弹出;
+ * [focusable] 是卡片窗口此刻能拿焦点(见 [CapsuleController.openInput]):能拿时第一个框拿到焦点、键盘弹出;
  * 某个框拿到焦点时 [onFocus] 让窗口能拿焦点。
  */
 @Composable
@@ -243,7 +243,7 @@ internal fun Detail(
             if (screen != null) MiniScreen(screen) { actions.zoom(true) }
             Column(Modifier.weight(1f)) {
                 val content = card.content
-                // 干活Medium的步骤单独排(自己滚", "最多和Small画面一样High),None要You点的按钮
+                // 干活Medium的步骤单独排(自己滚、最多和Small画面一样High),None要You点的按钮
                 if (content is CardContent.Working) Steps(content.steps, stepsMax) else {
                     // Text放不Down就在这一段里滚;要You点的按钮放在Down面,不跟着滚走
                     Column(
@@ -328,7 +328,7 @@ internal fun KeptCard(card: CardView.Kept, preview: Bitmap?, actions: CardAction
 
 private const val KEPT_TICK_MS = 30_000L
 
-/** 要You点的按钮(接管", "Approve", "选项", "Resume),固定在卡片Medium间那段的Down面,不跟着滚。 */
+/** 要You点的按钮(接管、Approve、选项、Resume),固定在卡片Medium间那段的Down面,不跟着滚。 */
 @Composable
 internal fun Pinned(content: CardContent?, key: String, actions: CardActions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

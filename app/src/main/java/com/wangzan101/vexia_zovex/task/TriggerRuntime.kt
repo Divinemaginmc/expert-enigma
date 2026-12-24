@@ -46,7 +46,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-/** 固定提醒只写Conversations和投递账本,编号用于去重", "Update回执,None任务Run records。 */
+/** 固定提醒只写Conversations和投递账本,编号用于去重、Update回执,None任务Run records。 */
 internal const val REMINDER_RUN_PREFIX = "reminder:"
 /** Scheduled task「未能启动」「Result needs checking」的Speak明轮同样只是写进Conversations的编号,Down面NoneRun records。 */
 internal const val SCHEDULE_FAILED_RUN_PREFIX = "schedule-failed:"
@@ -181,7 +181,7 @@ object TriggerRuntime {
         TriggerSnapshot(it.all(), it.windows())
     }
 
-    /** PauseorRestore;Change不了(None这个计划", "Restore跑过的一次性计划)时Back false,见 [TriggerEngine.setEnabled]。 */
+    /** PauseorRestore;Change不了(None这个计划、Restore跑过的一次性计划)时Back false,见 [TriggerEngine.setEnabled]。 */
     @Synchronized fun setEnabled(context: Context, id: String, enabled: Boolean): Boolean =
         store(context).let { engine(context, it).setEnabled(id, enabled, System.currentTimeMillis()) }
 
@@ -244,7 +244,7 @@ object TriggerRuntime {
                 }
                 trigger?.reminderText != null -> runCatching { deliverReminder(context, store, trigger, window.key) }
                     .onFailure { error -> store.mark(window.key, TriggerWindowState.Unknown, error::class.simpleName) }
-                // 这一次的任务还没登记(只有交接Records)or还在Queue", "一次都没From执行:重New派发,当它还在Queue;不写「Result needs checking」,也不Notes去核实
+                // 这一次的任务还没登记(只有交接Records)or还在Queue、一次都没From执行:重New派发,当它还在Queue;不写「Result needs checking」,也不Notes去核实
                 trigger != null && neverStartedScheduledRun(runs, window.key) != null ->
                     restartQueued(context, store, trigger, window)
                 else -> {
@@ -258,7 +258,7 @@ object TriggerRuntime {
     }
 
     /**
-     * 这个时段派出去的任务一次都没From执行(派出后任务Server还没登记", "or它还排着队时进程被回收/重启,or排着队时任务Server没了):按原来的时段重New派发,当它还在Queue。
+     * 这个时段派出去的任务一次都没From执行(派出后任务Server还没登记、or它还排着队时进程被回收/重启,or排着队时任务Server没了):按原来的时段重New派发,当它还在Queue。
      * 重派照常先留交接Records([startTrigger]),旧Records由它替Down;派不出去时按「未能启动」交代(窗口记 Failed),
      * 不写成「Result needs checking」,也不把窗口留在Running(留着的话 claimDue/claimNow 会一直Skipped这个计划)。
      */
@@ -278,7 +278,7 @@ object TriggerRuntime {
 
     /**
      * 按计划把 [key] 这一次交给任务Server;[checking] 时条件计划先派Read only检查(None条件的计划两者一样)。
-     * 到点", "Run now", "重启后重派", "条件Pass后的动作都经这里:先在运行账本留交接Records([triggerHandoff]),再发给任务Server,
+     * 到点、Run now、重启后重派、条件Pass后的动作都经这里:先在运行账本留交接Records([triggerHandoff]),再发给任务Server,
      * 派发和登记之间进程被杀时,Restore能认出这一次Not started yet。
      */
     private fun startTrigger(context: Context, trigger: TriggerDefinition, key: String, checking: Boolean = true,
@@ -447,7 +447,7 @@ internal fun recordReminder(
 }
 
 /**
- * 派给任务Server之前留Down的交接Records:Queue", "带时段编号,和排着队的Scheduled运行一样算「Not started yet」([neverStartedScheduled])。
+ * 派给任务Server之前留Down的交接Records:Queue、带时段编号,和排着队的Scheduled运行一样算「Not started yet」([neverStartedScheduled])。
  * 任务Server登记New运行时在同一次写入里替Down它(见 [com.wangzan101.vexia_zovex.core.run.RunStore.save]);
  * 进程在派发和登记之间被杀,Restore时据此按Queue重New派发,不当成「Result needs checking」。窗口记终态时由 finishQueuedRuns 收尾。
  */
@@ -455,8 +455,8 @@ internal fun triggerHandoff(key: String, threadId: String, goal: String, epoch: 
     StoredRun(RunId("trigger-handoff:$key"), threadId, goal, RunPhase.Queued, triggerWindowKey = key, epoch = epoch)
 
 /**
- * 这个时段派出去的那次运行是不是还在Queue", "一次都没From执行:是的话重启后重New派发,不当成结果不明。
- * 已经开跑", "被善后标成Interrupt的运行,or者账本里根本None这次运行,都按原来的方式交代。
+ * 这个时段派出去的那次运行是不是还在Queue、一次都没From执行:是的话重启后重New派发,不当成结果不明。
+ * 已经开跑、被善后标成Interrupt的运行,or者账本里根本None这次运行,都按原来的方式交代。
  */
 internal fun neverStartedScheduledRun(runs: List<StoredRun>, windowKey: String): StoredRun? =
     runs.firstOrNull { it.triggerWindowKey == windowKey && it.neverStartedScheduled }

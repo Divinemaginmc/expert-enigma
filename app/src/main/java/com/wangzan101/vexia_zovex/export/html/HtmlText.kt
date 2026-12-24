@@ -4,7 +4,7 @@ import org.commonmark.renderer.html.DefaultUrlSanitizer
 import org.commonmark.renderer.html.UrlSanitizer
 import java.net.URLEncoder
 
-/** HTML 里所有FromConversations", "Web", "ToolsorFiles的Text都从这里过。 */
+/** HTML 里所有FromConversations、Web、ToolsorFiles的Text都从这里过。 */
 internal object HtmlText {
     fun escape(text: String): String = buildString(text.length) {
         for (ch in text) {
@@ -38,12 +38,12 @@ internal object HtmlText {
         val delegate = DefaultUrlSanitizer(listOf("http", "https"))
         return object : UrlSanitizer {
             override fun sanitizeLinkUrl(url: String): String =
-                if (isRemote(url.trim())) delegate.sanitizeLinkUrl(url) else " "
+                if (isRemote(url.trim())) delegate.sanitizeLinkUrl(url) else ""
 
             override fun sanitizeImageUrl(url: String): String {
                 val trimmed = url.trim()
                 if (SAFE_DATA_IMAGE.containsMatchIn(trimmed)) return trimmed
-                return if (isRemote(trimmed)) delegate.sanitizeImageUrl(url) else " "
+                return if (isRemote(trimmed)) delegate.sanitizeImageUrl(url) else ""
             }
         }
     }

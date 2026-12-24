@@ -89,7 +89,7 @@ internal fun rememberVoiceCatalogViewModel(voiceModels: VoiceModelEnvironment): 
             },
             connectRealtime = { ref ->
                 val controller = voiceModels.realtime
-                controller.provider(ref).connect(controller.profile(ref), controller.credentials(ref), " ", false).close()
+                controller.provider(ref).connect(controller.profile(ref), controller.credentials(ref), "", false).close()
             },
         )
         VoiceCatalogViewModel(
@@ -109,7 +109,7 @@ internal fun rememberVoiceCatalogViewModel(voiceModels: VoiceModelEnvironment): 
 /**
  * New codeRead aloudModel。Voice跟着回到NewModel自己的Default:Previous matchModel的Voice名对NewModel多半不存在,带过去只会合成Error。
  * Phone里选Read aloudModel也是这样(见 [com.wangzan101.vexia_zovex.voice.model.VoiceCatalogStore.setPhoneVoice] 的Calls处)。
- * 先写Model", "写成了才清Voice(和Use系统Read aloud引擎的 [chooseSystemTtsEngine] 同一个顺序)。
+ * 先写Model、写成了才清Voice(和Use系统Read aloud引擎的 [chooseSystemTtsEngine] 同一个顺序)。
  * 重选Current这个Model不动Voice。旧Settings还没迁进Directory时(迁移Failed)也不动:那时Read aloud用的还是旧Choose里记的Voice,
  * 这里的Choose对它不起作用。
  */
@@ -117,7 +117,7 @@ internal fun selectReadAloud(voiceModels: VoiceModelEnvironment, settings: Voice
     val switching = voiceModels.tts.migrated && voiceModels.tts.current() != ref
     // 先Change model,写成了才清Voice:Directory写Error(抛出)时Model和Voice都保持原样
     voiceModels.tts.select(ref)
-    if (switching) settings.setVoice(" ")
+    if (switching) settings.setVoice("")
 }
 
 /** Writes a chat-account offer into the catalog the first time it is picked or tested. */
@@ -282,7 +282,7 @@ internal fun VoicePickerSheet(
         )
         return
     }
-    val actions = listOf(SheetAction(stringResource(R.string.voice_voice_default), searchable = false) { onPick(" ") }) +
+    val actions = listOf(SheetAction(stringResource(R.string.voice_voice_default), searchable = false) { onPick("") }) +
         voices.filter { it.isNotBlank() }.map { voice ->
             val label = VoiceVoices.label(model, voice)
             val playing = auditioningVoice == voice
@@ -404,7 +404,7 @@ fun RealtimeVoiceScreen(store: ProviderStore, onBack: () -> Unit, onOpenCalls: (
             VoiceOptionList(
                 choices, selected, stringResource(R.string.voice_try_realtime), viewModel,
                 onPick = { choice -> voiceModels.realtime.select(viewModel.ensureInCatalog(choice)) },
-                onTest = { choice -> viewModel.tryChoice(choice, " ") },
+                onTest = { choice -> viewModel.tryChoice(choice, "") },
                 // Apply内Voice call只接得住可打断的双向协议;只能打Phone的Model留在列表里Speak明,选它去 AI Make calls那页
                 pickable = { VoiceTrait.PhoneOnly !in it.traits },
             )

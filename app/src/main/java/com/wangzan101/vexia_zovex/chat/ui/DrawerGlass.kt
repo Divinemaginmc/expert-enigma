@@ -107,8 +107,8 @@ private fun DrawerSearchCancel(haze: HazeState, onClick: () -> Unit) {
 }
 
 /**
- * 一块玻璃:后面的ContentBlur", "提亮(安卓 12 起;Earlier的系统None这种Blur,退回成几乎不透明的底)。
- * 浅色时玻璃带一点灰,不然白玻璃放在白底Up分不出边;Up边一道白High光", "Down边一圈极细的暗边,Down面一层阴影让它浮起来。
+ * 一块玻璃:后面的ContentBlur、提亮(安卓 12 起;Earlier的系统None这种Blur,退回成几乎不透明的底)。
+ * 浅色时玻璃带一点灰,不然白玻璃放在白底Up分不出边;Up边一道白High光、Down边一圈极细的暗边,Down面一层阴影让它浮起来。
  * 按Down缩一点,松手带回弹。
  */
 @Composable

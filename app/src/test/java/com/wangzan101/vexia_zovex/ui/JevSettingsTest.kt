@@ -80,7 +80,7 @@ class JevSettingsTest {
         val start = JevKeyInput.atStart(s)
         assertTrue(start.borrowed)
         assertEquals("AIza-1", start.text)
-        assertEquals(" ", start.explicit)
+        assertEquals("", start.explicit)
 
         // 借用态Down canTest / canSave 都Allow(空显式 Key 由Providers的 Key 兜底)
         val google = DecisionConfig(enabled = true)
@@ -93,18 +93,18 @@ class JevSettingsTest {
         assertEquals("AIza-explicit", typed.explicit)
 
         // 切走再切回 Google:Clear过就重New借用
-        assertEquals(" ", start.endpointChanged().explicit)
+        assertEquals("", start.endpointChanged().explicit)
         val back = JevKeyInput.onGooglePreset(start.endpointChanged(), "AIza-1", endpointChanged = true)
         assertTrue(back.borrowed)
         assertEquals("AIza-1", back.text)
 
         // Use别的预设Clear
         val other = JevKeyInput.onOtherPreset(start, endpointChanged = true)
-        assertEquals(" ", other.text)
+        assertEquals("", other.text)
         assertFalse(other.borrowed)
 
         // 存完后:存的是空显式 Key 的 Google 预设 → 仍借用
-        assertTrue(JevKeyInput.afterSave(" ", savedIsGoogle = true, storedGemini = "AIza-1").borrowed)
+        assertTrue(JevKeyInput.afterSave("", savedIsGoogle = true, storedGemini = "AIza-1").borrowed)
         assertFalse(JevKeyInput.afterSave("AIza-explicit", savedIsGoogle = true, storedGemini = "x").borrowed)
     }
 
@@ -128,8 +128,8 @@ class JevSettingsTest {
 
             // 页面存的是空显式 Key
             s.save(cfg, start.explicit)
-            assertEquals(" ", s.apiKey())
-            assertTrue(s.canSave(cfg.copy(enabled = false), " "))
+            assertEquals("", s.apiKey())
+            assertTrue(s.canSave(cfg.copy(enabled = false), ""))
 
             // 运行时按池轮Use:两个请求各用池里不同的一把
             val keys = ArrayDeque(listOf("AIza-1", "AIza-2"))
@@ -141,9 +141,9 @@ class JevSettingsTest {
             )
             repeat(2) {
                 server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(
-                    " ""{"answers":{"choice":{"type":"choice","choice":"greeting","probabilities":{"greeting":0.9,"other":0.1}}}}" "",
+                    """{"answers":{"choice":{"type":"choice","choice":"greeting","probabilities":{"greeting":0.9,"other":0.1}}}}""",
                 ))
-                runtime.testModel(cfg, " ").choose(
+                runtime.testModel(cfg, "").choose(
                     JsonPrimitive("Hello!"), "Classify", mapOf("greeting" to "g", "other" to "o"), null,
                 )
             }
@@ -165,7 +165,7 @@ class JevSettingsTest {
 
             server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
             server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(
-                " ""{"answers":{"choice":{"type":"choice","choice":"greeting","probabilities":{"greeting":0.9,"other":0.1}}}}" "",
+                """{"answers":{"choice":{"type":"choice","choice":"greeting","probabilities":{"greeting":0.9,"other":0.1}}}}""",
             ))
             val choice = s.createModel()!!.choose(JsonPrimitive("Hello!"), "Classify", mapOf("greeting" to "g", "other" to "o"), null)
             assertEquals("greeting", choice.choice)

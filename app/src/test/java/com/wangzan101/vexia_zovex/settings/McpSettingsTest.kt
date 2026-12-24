@@ -46,7 +46,7 @@ class McpSettingsTest {
         val migrated = mutableListOf<String>()
         McpSettings(tmp.root, AesGcmKeyCipher { key }, migrateTaskOwner = { migrated += it })
         assertEquals(listOf(com.wangzan101.vexia_zovex.core.remote.RemoteOwnership.of(token)), migrated)
-        // None yet令牌Files时不Generate", "不迁移
+        // None yet令牌Files时不Generate、不迁移
         val empty = tmp.newFolder()
         McpSettings(empty, AesGcmKeyCipher { key }, migrateTaskOwner = { migrated += it })
         assertFalse(empty.resolve("mcp-token.bin").exists())
@@ -86,7 +86,7 @@ class McpSettingsTest {
 
     @Test fun handEditedPortInFileStillRead() {
         // Change动前只能手工Edit mcp.json 里的 port;这种存量ConfiguringResume按它读
-        tmp.root.resolve("mcp.json").writeText(" ""{"enabled":false,"port":9123,"historyEnabled":false}" "")
+        tmp.root.resolve("mcp.json").writeText("""{"enabled":false,"port":9123,"historyEnabled":false}""")
         assertEquals(9123, settings().port)
     }
 }

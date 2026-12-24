@@ -53,7 +53,7 @@ class NoticeInboxTest {
     private fun post(key: String, text: String, at: Long, pkg: String = "p") = NoticeRecord(key, pkg, at, "t", text)
     private fun texts(inbox: NoticeInbox, key: String) = inbox.snapshot().history[key].orEmpty().map { it.text }
 
-    // 同一条Notifications每来一句就Resend一遍", "只Use正文:先后的话都留着,Records本身是最New的那句
+    // 同一条Notifications每来一句就Resend一遍、只Use正文:先后的话都留着,Records本身是最New的那句
     @Test fun repostedTextsAccumulateNewestLast() {
         val inbox = NoticeInbox(clock = { 0 }, zone = { utc })
         inbox.add(post("w", "one", 1)); inbox.add(post("o", "other", 2)); inbox.add(post("w", "two", 3))
@@ -71,7 +71,7 @@ class NoticeInboxTest {
         assertEquals(10, NoticeInbox.HISTORY_LIMIT)
     }
 
-    // Text没变的Update只Release notes(Time", "Location", "计数),不多记一段
+    // Text没变的Update只Release notes(Time、Location、计数),不多记一段
     @Test fun equalTextIsNotRecordedTwice() {
         val inbox = NoticeInbox(clock = { 0 }, zone = { utc })
         inbox.add(post("w", "same", 1)); inbox.add(post("o", "x", 2)); inbox.add(post("w", "same", 3))

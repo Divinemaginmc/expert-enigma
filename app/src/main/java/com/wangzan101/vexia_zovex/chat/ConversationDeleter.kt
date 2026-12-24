@@ -21,8 +21,8 @@ data class DeleteBatch(val total: Int, val done: Int, val failed: Int) {
 }
 
 /**
- * 删掉一个Conversations:停掉它在跑", "Queue的任务并等它收尾(收尾时存进的那一轮也在删的范围里),
- * 然后删ConversationsRecords，再Clear它的Workspace(Attachments", "User发来的屏幕", "任务写的Files)。
+ * 删掉一个Conversations:停掉它在跑、Queue的任务并等它收尾(收尾时存进的那一轮也在删的范围里),
+ * 然后删ConversationsRecords，再Clear它的Workspace(Attachments、User发来的屏幕、任务写的Files)。
  * Scheduled task有自己的管理页,不随历史ConversationsDelete;Down次触发会在原Conversations编号Down重New留Down结果。
  * Run records(Run stats用)是全局的,不删。
  */
@@ -30,7 +30,7 @@ class ConversationDeleter(
     private val store: ConversationStore,
     /** 有任务在跑orQueue的Conversations。 */
     private val active: StateFlow<List<String>>,
-    /** 停掉这个Conversations所有在跑", "Queue的任务。 */
+    /** 停掉这个Conversations所有在跑、Queue的任务。 */
     private val cancelTasks: (conversationId: String) -> Unit,
     /** 绑在这个ConversationsUp的Scheduled task的编号;只用于Delete前Notes,计划本身保留。 */
     private val schedulesOf: (conversationId: String) -> List<String>,

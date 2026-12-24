@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Conversations里Virtual displaySmall窗的Input口:User在Preview画面Up点 / 滑 / 流式触摸,Use算成Virtual display逻辑坐标注入。
- * [fx] / [fy] 是相对Preview画面的 0..1 坐标(LeftUp角 0,0", "RightDown角 1,1),由实现按Virtual displayCurrent逻辑宽HighUse算。
+ * [fx] / [fy] 是相对Preview画面的 0..1 坐标(LeftUp角 0,0、RightDown角 1,1),由实现按Virtual displayCurrent逻辑宽HighUse算。
  * Pass [ManualControl] 与任务AutomaticActions互斥,只在接管进入 [ManualControl.State.Manual] 后注入。
  */
 interface PipInput {

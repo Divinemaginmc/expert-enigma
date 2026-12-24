@@ -4,10 +4,10 @@ import com.wangzan101.vexia_zovex.core.model.ModelError
 import com.wangzan101.vexia_zovex.core.model.ModelErrors
 
 /**
- * Main model链的切Use决策(Project 3):Main model这一步Error后,要不Change链Up的Next match", "Use哪一个。纯函数,便于单测。
- * 原则:错误出在这个ModelorAccount身Up(Key", "额度", "Model name", "没开通", "Not supportedTools", "套餐资格)Retry也没用,立刻Use;
- * 一时的故障(限流", "5xx", "网络", "流断or流里收到坏Content", "代理连不Up)先由 [RetryPolicy] 在同一个ModelUpRetry,
- * [ModelCaller.complete] Discard之后到这里,同样UseNext match。Content被拒", "整份Reply解析不了", "Thinking effort被拒不Use
+ * Main model链的切Use决策(Project 3):Main model这一步Error后,要不Change链Up的Next match、Use哪一个。纯函数,便于单测。
+ * 原则:错误出在这个ModelorAccount身Up(Key、额度、Model name、没开通、Not supportedTools、套餐资格)Retry也没用,立刻Use;
+ * 一时的故障(限流、5xx、网络、流断or流里收到坏Content、代理连不Up)先由 [RetryPolicy] 在同一个ModelUpRetry,
+ * [ModelCaller.complete] Discard之后到这里,同样UseNext match。Content被拒、整份Reply解析不了、Thinking effort被拒不Use
  * (Use个Model多半一样;Context超长另有压缩处理),原样交出,ErrorSpeak法和None备援时一致。
  */
 internal object Failover {

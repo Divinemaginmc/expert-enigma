@@ -27,18 +27,18 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 和 Material Input框一样：给父布局读的修饰符（weight", "align）作用在整个Input框Up，其余修饰符仍落在可Input的那一层。 */
+/** 和 Material Input框一样：给父布局读的修饰符（weight、align）作用在整个Input框Up，其余修饰符仍落在可Input的那一层。 */
 @RunWith(AndroidJUnit4::class)
 class VexiaZovexTextFieldLayoutTest {
     @get:Rule val compose = createComposeRule()
 
     @Test fun parentDataModifiersReachTheParentAndTagStaysOnTheEditableField() {
-        var typed by mutableStateOf(" ")
+        var typed by mutableStateOf("")
         compose.setContent {
             VexiaZovexTheme(dark = false, reduceMotion = true) {
                 Column(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f).fillMaxWidth().testTag("area")) {
-                        VexiaZovexTextField(" ", {}, Modifier.width(120.dp).align(Alignment.BottomEnd).testTag("aligned"))
+                        VexiaZovexTextField("", {}, Modifier.width(120.dp).align(Alignment.BottomEnd).testTag("aligned"))
                     }
                     Row(Modifier.fillMaxWidth()) {
                         VexiaZovexTextField(typed, { typed = it }, Modifier.weight(1f).testTag("weighted"), label = { Text("label") })

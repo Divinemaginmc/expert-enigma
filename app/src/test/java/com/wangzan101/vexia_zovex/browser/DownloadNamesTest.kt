@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DownloadNamesTest {
-    /** Browser交给系统Download", "Web里点的Download", "Agent Download用同一套清洗。 */
+    /** Browser交给系统Download、Web里点的Download、Agent Download用同一套清洗。 */
     @Test
     fun oneCleaningRuleForEveryDownloadPath() {
         assertEquals("c.txt", WebDownloads.cleanName("a/b\\c.txt"))
@@ -16,8 +16,8 @@ class DownloadNamesTest {
         assertEquals("download", WebDownloads.cleanName("   "))
         assertEquals("download", WebDownloads.cleanName("..."))
         // 从响应头取名的路径走的是同一条规则
-        assertEquals("a_b.pdf", WebDownloads.fileName("attachment; filename=\"a:b.pdf.\" ", "https://a/b", null))
-        assertEquals("a_b.pdf", PageDownloads.name("attachment; filename=\"a:b.pdf.\" ", null, null))
+        assertEquals("a_b.pdf", WebDownloads.fileName("attachment; filename=\"a:b.pdf.\"", "https://a/b", null))
+        assertEquals("a_b.pdf", PageDownloads.name("attachment; filename=\"a:b.pdf.\"", null, null))
     }
 
     @Test

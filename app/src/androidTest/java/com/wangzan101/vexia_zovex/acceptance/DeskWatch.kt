@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
- * 真机验收时在旁边看Chat页的前台(Read only,不Change动):每一轮前台(User发的一句,or前台Speak的一句汇报)什么时候出现", "
- * 第一个字什么时候出来", "什么时候派出第一件任务", "什么时候Speak完,Speak了什么", "派了哪些", "顶Up的ToolsSmall标签;
+ * 真机验收时在旁边看Chat页的前台(Read only,不Change动):每一轮前台(User发的一句,or前台Speak的一句汇报)什么时候出现、
+ * 第一个字什么时候出来、什么时候派出第一件任务、什么时候Speak完,Speak了什么、派了哪些、顶Up的ToolsSmall标签;
  * 任务板(卡片和「On it」条看的那份)每变一次记一行。时刻都是 [clock] 的毫秒。
  */
 internal class DeskWatch(private val ui: StateFlow<ChatUi>, private val note: (String) -> Unit, private val clock: () -> Long) {
@@ -21,7 +21,7 @@ internal class DeskWatch(private val ui: StateFlow<ChatUi>, private val note: (S
         @Volatile var firstWordAt: Long? = null
         @Volatile var firstTaskAt: Long? = null
         @Volatile var doneAt: Long? = null
-        @Volatile var reply: String = " "
+        @Volatile var reply: String = ""
         @Volatile var tasks: List<String> = emptyList()
         @Volatile var tool: String? = null
         @Volatile var status: String = "working"
@@ -53,7 +53,7 @@ internal class DeskWatch(private val ui: StateFlow<ChatUi>, private val note: (S
     /** 此刻的任务板。 */
     fun board(): List<DeskTaskView> = synchronized(turns) { board }
 
-    /** 在 [after] 之后出现的", "UserSpeak [text] 的那一轮。 */
+    /** 在 [after] 之后出现的、UserSpeak [text] 的那一轮。 */
     fun turnFor(text: String, after: Set<String>): Turn? = turns().firstOrNull { it.runId !in after && it.goal == text }
 
     private fun observe(state: ChatUi) = synchronized(turns) {
@@ -83,7 +83,7 @@ internal class DeskWatch(private val ui: StateFlow<ChatUi>, private val note: (S
         }
         if (state.deskTasks != board) {
             board = state.deskTasks
-            note("board " + board.joinToString(" ; ") { "${it.taskId} ${it.state}${it.position?.let { p -> "#$p" } ?: " "} ${it.title.take(40)} | ${it.line.orEmpty().take(60)}" })
+            note("board " + board.joinToString(" ; ") { "${it.taskId} ${it.state}${it.position?.let { p -> "#$p" } ?: ""} ${it.title.take(40)} | ${it.line.orEmpty().take(60)}" })
         }
     }
 }

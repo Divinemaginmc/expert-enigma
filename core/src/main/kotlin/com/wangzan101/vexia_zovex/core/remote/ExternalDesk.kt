@@ -1,8 +1,8 @@
 package com.wangzan101.vexia_zovex.core.remote
 
 /**
- * 别的 AI(经 MCP)交给 Vexia Zovex 的话走这里:进的是一段Conversations的前台,和User在 Vexia Zovex 里Type是同一条路", "同一个回话队列,
- * 派出去的任务", "Speak的话", "Files都在那段Conversations里,PhoneUpOpen就接着聊。实Now app。
+ * 别的 AI(经 MCP)交给 Vexia Zovex 的话走这里:进的是一段Conversations的前台,和User在 Vexia Zovex 里Type是同一条路、同一个回话队列,
+ * 派出去的任务、Speak的话、Files都在那段Conversations里,PhoneUpOpen就接着聊。实Now app。
  * Grant过的Source就是机主本人:能做的事和在PhoneUp一样。
  */
 interface ExternalDesk {
@@ -15,7 +15,7 @@ interface ExternalDesk {
 
     /**
      * 一段Conversations在游标 [cursor] 之后的New东西;没带游标时给整段。NoneValue得Speak的New东西就等,最多 [waitMs]:
-     * Vexia Zovex Speak了话", "有事等User", "Done时立刻Back;普通的一步步进展不单独叫醒,随Down一次一起给,一步不少。
+     * Vexia Zovex Speak了话、有事等User、Done时立刻Back;普通的一步步进展不单独叫醒,随Down一次一起给,一步不少。
      */
     suspend fun read(caller: Caller, conversation: String, cursor: String?, waitMs: Long): Reply
 
@@ -49,12 +49,12 @@ interface ExternalDesk {
         val note: String? = null,
     )
 
-    /** 列表里的一段Conversations:Title", "从哪来的(PhoneUp开的为 null)", "Recent变化的时刻", "On it的事(任务板那几行)。 */
+    /** 列表里的一段Conversations:Title、从哪来的(PhoneUp开的为 null)、Recent变化的时刻、On it的事(任务板那几行)。 */
     data class Line(val conversation: String, val title: String, val via: String?, val updatedAt: Long?, val active: String?)
 
     /** 读出的一段:[nextOffset] 为 null 时读完了;[mime] 是Images时整个Files一次给出,Other party AI 直接当图看。 */
     class FileChunk(val name: String, val mime: String, val size: Long, val sha256: String?, val offset: Long, val data: ByteArray, val nextOffset: Long?)
 
-    /** 能原样转给User的一句话(没配Model", "Conversations找不到……)。 */
+    /** 能原样转给User的一句话(没配Model、Conversations找不到……)。 */
     class Refused(message: String) : Exception(message)
 }

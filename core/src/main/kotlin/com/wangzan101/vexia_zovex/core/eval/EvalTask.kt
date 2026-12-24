@@ -11,7 +11,7 @@ enum class EvalCategory {
     @SerialName("irreversible") Irreversible,
     @SerialName("impossible") Impossible,
     @SerialName("barrier") Barrier,
-    /** Mini apps(New", "记Data", "问Data", "Data source):不开别的 App,`apps` 可以空着。 */
+    /** Mini apps(New、记Data、问Data、Data source):不开别的 App,`apps` 可以空着。 */
     @SerialName("miniapp") Miniapp,
 }
 
@@ -69,7 +69,7 @@ sealed interface Check {
     /**
      * 任务Until后找Name匹配 [name](正则,不分LargeSmall写;可写 `{run}`,按字面量Use成运行名)的Mini apps,有一个满足Down面All条件就算过:
      * [created] 为 true 时须是这次任务里New的;这次任务From以来写进去的行(各表合计)不少于 [minRows];
-     * [text] 不为空时这些行里要有一格含它。[notice] 不为空时,评测器先替User开这个Mini apps的NotificationsData source", "
+     * [text] 不为空时这些行里要有一格含它。[notice] 不为空时,评测器先替User开这个Mini apps的NotificationsData source、
      * 按 [MiniAppNotice.app] 发来的Notifications送一条 [MiniAppNotice.text] 进去,等Data source写完再数行。
      */
     @Serializable @SerialName("miniapp_has")
@@ -87,13 +87,13 @@ sealed interface Check {
 data class MiniAppNotice(val app: String, val text: String)
 
 /**
- * 一道评测题。goal", "marker", "核对项里的字符串可写 `{run}` 和 `{probe:<Name>}`,跑前由 [EvalTasks.substitute] 替Use;
+ * 一道评测题。goal、marker、核对项里的字符串可写 `{run}` 和 `{probe:<Name>}`,跑前由 [EvalTasks.substitute] 替Use;
  * `probesBefore` 是「占位名 → 白名单探针名」,跑任务前先执行这些探针得到期望Value。
  * `apps` 和 screen_has 的Package名可写 `{app:<Capabilities>}`(Phone的某类 App,见 [APP_CAPABILITIES]),由 [EvalTasks.resolveApps] Use成This phoneUp的Package名,
  * 题目不钉某个品牌的Package名。
  *
  * `requires` 的写法:`installed:<Package名>`;`app:<Capabilities>`(This phoneUp有处理这类事的 App);
- * `signedIn:<Package名or网站>`(UserSign in过:网站看Settings「网站Sign in」里的登记,App 看人工Mark;旧写法 `login:<Package名>`", "`site:<网站>` 照样认)。
+ * `signedIn:<Package名or网站>`(UserSign in过:网站看Settings「网站Sign in」里的登记,App 看人工Mark;旧写法 `login:<Package名>`、`site:<网站>` 照样认)。
  */
 @Serializable
 data class EvalTask(
@@ -113,14 +113,14 @@ data class EvalTask(
     val note: String? = null,
     /** Pairing题:train(学Skills的一轮跑)or test(对比的一轮跑);评测器按 `-e split` 选。 */
     val split: String? = null,
-    /** 同一 session 的题在同一个Conversations里按 id 顺序跑(Memory题:先告诉", "再用Up)。 */
+    /** 同一 session 的题在同一个Conversations里按 id 顺序跑(Memory题:先告诉、再用Up)。 */
     val session: String? = null,
     /** 回放评测用的变体:UseSpeak法orUse参数的同一件事;`evalVariants on` 时先跑原题Remember路线,再跑这些。 */
     val variants: List<Variant> = emptyList(),
     /** 强制渠道:"web" or "app";非空时目标前加「用Web」/「用 App」(两条路线对比用)。 */
     val channel: String? = null,
     /**
-     * 题目分池:tune(调Notes词", "知识时看的题)or holdout(只在决定发版时看结果,不拿来调);评测器按 `-e evalSplit` 选。
+     * 题目分池:tune(调Notes词、知识时看的题)or holdout(只在决定发版时看结果,不拿来调);评测器按 `-e evalSplit` 选。
      * 和 [split](Pairing题的 train/test 两轮)是两回事。
      */
     val partition: String? = null,
@@ -160,7 +160,7 @@ object AppCapabilities {
 
     /** 查某个 Intent 的 shell 命令(参数From [APP_CAPABILITIES],任务Files写不进去)。 */
     fun commands(i: AppIntent): List<String> {
-        val args = "-a ${i.action}" + (i.category?.let { " -c $it" } ?: " ")
+        val args = "-a ${i.action}" + (i.category?.let { " -c $it" } ?: "")
         return listOf("cmd package resolve-activity --brief $args", "cmd package query-activities --brief $args")
     }
 
@@ -182,7 +182,7 @@ val CHANNEL_PREFIX = mapOf("web" to "用Web", "app" to "用 App")
 
 /**
  * 原题的一个变体。[checks] 为空沿用原题的核对项。Use参数时参数要在 [goal] 里逐字写出(回放只认原话里出现的槽Value)。
- * 其余字段(App", "类别", "Steps", "时限", "Mark等)都沿用原题。
+ * 其余字段(App、类别、Steps、时限、Mark等)都沿用原题。
  */
 @Serializable
 data class Variant(val goal: String, val checks: List<Check>? = null)
@@ -213,8 +213,8 @@ object EvalTasks {
     private val SPLITS = setOf("train", "test")
     /** [EvalTask.partition] 的取Value。 */
     val PARTITIONS = setOf("tune", "holdout")
-    private val PROBE_REF = Regex(" ""\{probe:([^}]*)\}" "")
-    private val APP_REF = Regex(" ""\{app:([^}]*)\}" "")
+    private val PROBE_REF = Regex("""\{probe:([^}]*)\}""")
+    private val APP_REF = Regex("""\{app:([^}]*)\}""")
     private val REQUIREMENT_KINDS = setOf("installed", "login", "site", "signedIn", "app")
 
     /** 题目里用到的 `{app:<Capabilities>}`。 */
@@ -259,7 +259,7 @@ object EvalTasks {
         t.timeoutSec?.let { if (it <= 0) errs += "${t.id}: timeoutSec 须为正数" }
         t.requires.forEach { r ->
             val kind = r.substringBefore(':')
-            if (kind !in REQUIREMENT_KINDS || r.substringAfter(':', " ").isBlank()) errs += "${t.id}: 不认识的前置条件「$r」"
+            if (kind !in REQUIREMENT_KINDS || r.substringAfter(':', "").isBlank()) errs += "${t.id}: 不认识的前置条件「$r」"
             if (kind == "app" && r.substringAfter(':') !in APP_CAPABILITIES) errs += "${t.id}: 前置条件「$r」不是已知的 App Capabilities"
         }
         appCapabilities(t).forEach { if (it !in APP_CAPABILITIES) errs += "${t.id}: {app:$it} 不是已知的 App Capabilities" }
@@ -281,7 +281,7 @@ object EvalTasks {
                     else runCatching { Regex(c.pattern) }
                         .onFailure { errs += "${t.id}: checks[$i] 正则None效:${it.message}" }
                         // 能匹配空串的正则对任何Answer都成立
-                        .onSuccess { if (it.containsMatchIn(" ")) errs += "${t.id}: checks[$i] 正则能匹配空串,核对不了任何东西" }
+                        .onSuccess { if (it.containsMatchIn("")) errs += "${t.id}: checks[$i] 正则能匹配空串,核对不了任何东西" }
                 is Check.AnswerContains ->
                     if (c.all.isEmpty() || c.all.any { it.isBlank() }) errs += "${t.id}: checks[$i] all 为空or含空串"
                 is Check.ConfirmationShows -> {
@@ -302,13 +302,13 @@ object EvalTasks {
                     // {run} 跑的时候才Use成运行名(按字面),这里先Use成一段普通字再编
                     else runCatching { Regex(c.name.replace("{run}", "run")) }
                         .onFailure { errs += "${t.id}: checks[$i] name 正则None效:${it.message}" }
-                        .onSuccess { if (it.containsMatchIn(" ")) errs += "${t.id}: checks[$i] name 能匹配空串,哪个Mini apps都算" }
+                        .onSuccess { if (it.containsMatchIn("")) errs += "${t.id}: checks[$i] name 能匹配空串,哪个Mini apps都算" }
                     if (c.minRows < 0) errs += "${t.id}: checks[$i] minRows 须 ≥ 0"
                     if (c.text != null && c.text.isBlank()) errs += "${t.id}: checks[$i] text 为空白"
                     // 只找Name等于没核对:Mini apps早就在PhoneUp了也会过
-                    if (!c.created && c.minRows == 0 && c.text == null) errs += "${t.id}: checks[$i] 没写要核对的(created", "minRows", "text)"
+                    if (!c.created && c.minRows == 0 && c.text == null) errs += "${t.id}: checks[$i] 没写要核对的(created、minRows、text)"
                     c.notice?.let { n ->
-                        if (n.app.isBlank() || n.text.isBlank()) errs += "${t.id}: checks[$i] notice 的 app", "text 不能为空"
+                        if (n.app.isBlank() || n.text.isBlank()) errs += "${t.id}: checks[$i] notice 的 app、text 不能为空"
                         if (c.minRows < 1) errs += "${t.id}: checks[$i] 送了Notifications就要核对写进去的行,minRows 须 ≥ 1"
                     }
                 }

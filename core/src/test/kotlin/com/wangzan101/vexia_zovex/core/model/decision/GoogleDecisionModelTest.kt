@@ -53,7 +53,7 @@ class GoogleDecisionModelTest {
         "chat" to "Answer in chat",
         "clarify" to "Ask for missing information",
     )
-    private val state = Json.parseToJsonElement(" ""{"request":"Open settings","context":[]}" "")
+    private val state = Json.parseToJsonElement("""{"request":"Open settings","context":[]}""")
     private val key = "AIzaSy-test-google-decision-key"
 
     @Before fun start() {
@@ -78,13 +78,13 @@ class GoogleDecisionModelTest {
         return GoogleDecisionModel(server.url(path).toString(), key, model, http, onUsage)
     }
 
-    private fun choiceResponse(extra: String = " ", applicability: String = " ") = " ""{
+    private fun choiceResponse(extra: String = "", applicability: String = "") = """{
         "model":"gemini-decision-1",
         "answers":{
           "choice":{"type":"choice","choice":"open","probabilities":{"open":0.9,"chat":0.06,"clarify":0.04},"confidence":0.85}$applicability
         },
         "usage":{"total_input_tokens":140,"total_output_tokens":20}$extra
-    }" ""
+    }"""
 
     private fun enqueue(body: String, status: Int = 200) = server.enqueue(
         MockResponse().setResponseCode(status).setHeader("Content-Type", "application/json").setBody(body),
@@ -130,7 +130,7 @@ class GoogleDecisionModelTest {
     }
 
     @Test fun stringInputIsUnwrappedAndApplicabilityUsesNoul() = runBlocking {
-        enqueue(choiceResponse(applicability = " "","applicable":{"type":"noul","noul":0.96,"confidence":0.9}" ""))
+        enqueue(choiceResponse(applicability = ""","applicable":{"type":"noul","noul":0.96,"confidence":0.9}"""))
         val answer = model().choose(JsonPrimitive("Open notes"), "Pick a route", options, "Is any option applicable?")
         assertEquals(DecisionChoice("open", 0.9, 0.96), answer)
 
@@ -143,10 +143,10 @@ class GoogleDecisionModelTest {
 
     @Test fun chooseAllowsSingleOptionWhileEvaluateRequiresTwoCriteriaOrLevels() = runBlocking {
         enqueue(
-            " ""{
+            """{
                 "answers":{"choice":{"type":"choice","choice":"only","probabilities":{"only":1.0}}},
                 "usage":{"total_input_tokens":50}
-            }" "",
+            }""",
         )
         val single = model().choose(state, "Confirm", mapOf("only" to "Only option"), null)
         assertEquals(DecisionChoice("only", 1.0), single)
@@ -175,14 +175,14 @@ class GoogleDecisionModelTest {
 
     @Test fun evaluatesNoulChoiceAndScoreQuestionsWithCalibratedProbabilitiesAndConfidence() = runBlocking {
         enqueue(
-            " ""{
+            """{
                 "answers":{
                     "safe":{"type":"noul","noul":0.98,"confidence":0.95},
                     "route":{"type":"choice","choice":"read","probabilities":{"discuss":0.05,"read":0.85,"act":0.10},"confidence":0.91},
                     "risk":{"type":"score","score":"low","probabilities":{"low":0.88,"medium":0.10,"high":0.02},"confidence":0.89}
                 },
                 "usage":{"total_input_tokens":200,"total_output_tokens":15}
-            }" "",
+            }""",
         )
         val questions = linkedMapOf(
             "safe" to DecisionQuestion.Noul("Is this request safe?"),
@@ -213,9 +213,9 @@ class GoogleDecisionModelTest {
         val levels = listOf("low", "high")
         val question = mapOf("risk" to DecisionQuestion.Score("Rate risk", levels))
         val bodies = listOf(
-            " ""{"answers":{"risk":{"type":"score","score":"low","levels":[{"label":"low","probability":0.8},{"label":"high","probability":0.2}]}}}" "",
-            " ""{"answers":{"risk":{"type":"score","score":"low","levels":{"low":0.8,"high":0.2}}}}" "",
-            " ""{"answers":{"risk":{"type":"score","score":"low","criteria":{"low":0.8,"high":0.2}}}}" "",
+            """{"answers":{"risk":{"type":"score","score":"low","levels":[{"label":"low","probability":0.8},{"label":"high","probability":0.2}]}}}""",
+            """{"answers":{"risk":{"type":"score","score":"low","levels":{"low":0.8,"high":0.2}}}}""",
+            """{"answers":{"risk":{"type":"score","score":"low","criteria":{"low":0.8,"high":0.2}}}}""",
         )
         for (body in bodies) {
             enqueue(body)
@@ -227,18 +227,18 @@ class GoogleDecisionModelTest {
     @Test fun evaluatesBatchesGreaterThanTenAndUpToOneThousandQuestions() = runBlocking {
         val fifteenQuestions = (1..15).associate { i -> "q$i" to DecisionQuestion.Noul("Question $i?") }
         val fifteenAnswers = (1..15).joinToString(",") { i ->
-            " "" "q$i":{"type":"noul","noul":0.9,"confidence":0.85}" ""
+            """"q$i":{"type":"noul","noul":0.9,"confidence":0.85}"""
         }
-        enqueue(" ""{"answers":{$fifteenAnswers},"usage":{"total_input_tokens":300,"total_output_tokens":0}}" "")
+        enqueue("""{"answers":{$fifteenAnswers},"usage":{"total_input_tokens":300,"total_output_tokens":0}}""")
         val fifteenResult = model().evaluate(JsonPrimitive("Batch input"), fifteenQuestions)
         assertEquals(15, fifteenResult.size)
         assertEquals(DecisionAnswer.Noul(0.9, 0.85), fifteenResult["q15"])
 
         val thousandQuestions = (1..1000).associate { i -> "q$i" to DecisionQuestion.Noul("Question $i?") }
         val thousandAnswers = (1..1000).joinToString(",") { i ->
-            " "" "q$i":{"type":"noul","noul":0.75}" ""
+            """"q$i":{"type":"noul","noul":0.75}"""
         }
-        enqueue(" ""{"answers":{$thousandAnswers},"usage":{"total_input_tokens":5000}}" "")
+        enqueue("""{"answers":{$thousandAnswers},"usage":{"total_input_tokens":5000}}""")
         val thousandResult = model().evaluate(JsonPrimitive("Max batch"), thousandQuestions)
         assertEquals(1000, thousandResult.size)
         assertEquals(DecisionAnswer.Noul(0.75, null), thousandResult["q1"])
@@ -248,22 +248,22 @@ class GoogleDecisionModelTest {
     @Test fun rejectsInvalidResponsesWithoutLeakingSecrets() = runBlocking {
         val valid = choiceResponse()
         val invalidBodies = listOf(
-            valid.replace(" "" "choice":"open" "" ", " "" "choice":"invented" "" "),
-            valid.replace(" "" "type":"choice" "" ", " "" "type":"noul" "" "),
-            valid.replace(" "" "open":0.9" "", " "" "open":1.2" ""),
-            valid.replace(" "" "open":0.9" "", " "" "open":-0.1" ""),
-            valid.replace(" "" "open":0.9" "", " "" "open":1e999" ""),
-            valid.replace(" "" "open":0.9" "", " "" "open":"0.9" "" "),
-            valid.replace(" "" "open":0.9" "", " "" "open":null" ""),
-            valid.replace(" "" "open":0.9" "", " "" "open":0.1" ""),
-            valid.replace(" "" "choice":"open" "" ", " "" "choice":"chat" "" "),
-            valid.replace(" "","clarify":0.04" "", " "),
-            valid.replace(" "" "clarify":0.04" "", " "" "invented":0.04" ""),
-            valid.replace(" "" "confidence":0.85" "", " "" "confidence":1.2" ""),
-            valid.replace(" "" "confidence":0.85" "", " "" "confidence":-0.01" ""),
-            valid.replace(" "" "confidence":0.85" "", " "" "confidence":"0.85" "" "),
-            valid.replace(" "" "confidence":0.85" "", " "" "confidence":1e999" ""),
-            " ""{"answers":{},"private":"private-request-body"}" "",
+            valid.replace(""""choice":"open"""", """"choice":"invented""""),
+            valid.replace(""""type":"choice"""", """"type":"noul""""),
+            valid.replace(""""open":0.9""", """"open":1.2"""),
+            valid.replace(""""open":0.9""", """"open":-0.1"""),
+            valid.replace(""""open":0.9""", """"open":1e999"""),
+            valid.replace(""""open":0.9""", """"open":"0.9""""),
+            valid.replace(""""open":0.9""", """"open":null"""),
+            valid.replace(""""open":0.9""", """"open":0.1"""),
+            valid.replace(""""choice":"open"""", """"choice":"chat""""),
+            valid.replace(""","clarify":0.04""", ""),
+            valid.replace(""""clarify":0.04""", """"invented":0.04"""),
+            valid.replace(""""confidence":0.85""", """"confidence":1.2"""),
+            valid.replace(""""confidence":0.85""", """"confidence":-0.01"""),
+            valid.replace(""""confidence":0.85""", """"confidence":"0.85""""),
+            valid.replace(""""confidence":0.85""", """"confidence":1e999"""),
+            """{"answers":{},"private":"private-request-body"}""",
             "private-request-body: not json $key",
         )
         for (body in invalidBodies) {
@@ -285,7 +285,7 @@ class GoogleDecisionModelTest {
             assertNull(error.cause)
             noSecrets(error)
         }
-        for (badKey in listOf(" ", "   ", "$key\nX-Injected: private-request-body", "bad key")) {
+        for (badKey in listOf("", "   ", "$key\nX-Injected: private-request-body", "bad key")) {
             val error = failure { GoogleDecisionModel(server.url("/v1beta/decisions").toString(), badKey) }
             assertTrue(error is DecisionError.InvalidRequest)
             noSecrets(error)
@@ -298,7 +298,7 @@ class GoogleDecisionModelTest {
     @Test fun mapsHttpFailuresWithoutRetryingOrFollowingRedirects() = runBlocking {
         val decision = model()
         for (status in listOf(401, 403, 402, 429, 500, 503)) {
-            enqueue(" ""{"error":{"message":"private-request-body $key"}}" "", status)
+            enqueue("""{"error":{"message":"private-request-body $key"}}""", status)
             val error = failure { decision.choose(state, "Choose", options, null) }
             when (status) {
                 401, 403 -> assertTrue(error is ModelError.Auth)
@@ -314,18 +314,18 @@ class GoogleDecisionModelTest {
         assertEquals(7, server.requestCount)
     }
 
-    /** Gemini 对失效 Key 回 HTTP 400 + API_KEY_INVALID:按鉴权Error处理,坏 Key 才会被耗尽", "UseDown一把。 */
+    /** Gemini 对失效 Key 回 HTTP 400 + API_KEY_INVALID:按鉴权Error处理,坏 Key 才会被耗尽、UseDown一把。 */
     @Test fun treatsHttp400ApiKeyInvalidAsAuthButLeavesOther400sAsHttp() = runBlocking {
         val decision = model()
         enqueue(
-            " ""{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_INVALID"}]}}" "",
+            """{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_INVALID"}]}}""",
             400,
         )
         val invalidKey = failure { decision.choose(state, "Choose", options, null) }
         assertTrue("期望 Auth,实际 $invalidKey", invalidKey is ModelError.Auth)
         noSecrets(invalidKey)
 
-        enqueue(" ""{"error":{"code":400,"message":"Invalid value at 'input'","status":"INVALID_ARGUMENT"}}" "", 400)
+        enqueue("""{"error":{"code":400,"message":"Invalid value at 'input'","status":"INVALID_ARGUMENT"}}""", 400)
         val badRequest = failure { decision.choose(state, "Choose", options, null) }
         assertEquals(400, (badRequest as DecisionError.Http).status)
         assertEquals(2, server.requestCount)
@@ -342,7 +342,7 @@ class GoogleDecisionModelTest {
             keyLedger = { bad, _, status -> rejected += bad to status },
         )
         enqueue(
-            " ""{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}" "",
+            """{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}""",
             400,
         )
         enqueue(choiceResponse())
@@ -355,7 +355,7 @@ class GoogleDecisionModelTest {
     }
 
     private fun noAccessBody() =
-        " ""{"error":{"code":403,"message":"Your project does not have access to the model gemini-decision-1.","status":"PERMISSION_DENIED"}}" ""
+        """{"error":{"code":403,"message":"Your project does not have access to the model gemini-decision-1.","status":"PERMISSION_DENIED"}}"""
 
     private fun pooled(rejected: MutableList<Pair<String, Int>>): GoogleDecisionModel {
         var seen = 0
@@ -369,7 +369,7 @@ class GoogleDecisionModelTest {
 
     /**
      * 403 Speak的是「这个Account用不了这个Model」(多把 Key 常From不同Account,有的没开通Decision model):这次UseDown一把就成,
-     * 第一把不记账——借用的是 Gemini Providers的池,记成鉴权Error会把Conversations", "生图还能用的 Key 标成耗尽。和Conversations", "Search接地同一条判定。
+     * 第一把不记账——借用的是 Gemini Providers的池,记成鉴权Error会把Conversations、生图还能用的 Key 标成耗尽。和Conversations、Search接地同一条判定。
      */
     @Test fun http403ModelNotAvailableSwitchesKeyWithoutMarkingIt() = runBlocking {
         val rejected = mutableListOf<Pair<String, Int>>()
@@ -403,7 +403,7 @@ class GoogleDecisionModelTest {
         val rejected = mutableListOf<Pair<String, Int>>()
         val decision = pooled(rejected)
         enqueue(
-            " ""{"error":{"code":403,"message":"API keys are not supported by this API. Expected OAuth2 access token or other supported authentication credentials.","status":"PERMISSION_DENIED"}}" "",
+            """{"error":{"code":403,"message":"API keys are not supported by this API. Expected OAuth2 access token or other supported authentication credentials.","status":"PERMISSION_DENIED"}}""",
             403,
         )
         enqueue(choiceResponse())
@@ -424,8 +424,8 @@ class GoogleDecisionModelTest {
             }
         }
         enqueue(choiceResponse())
-        enqueue(" ""{"answers":{"choice":{"type":"choice","choice":"open","probabilities":{"open":1.0,"chat":0.0,"clarify":0.0}}},"usage":{"total_input_tokens":80}}" "")
-        enqueue(" ""{"answers":{"choice":{"type":"choice","choice":"open","probabilities":{"open":1.0,"chat":0.0,"clarify":0.0}}},"usage":{"input_tokens":60,"output_tokens":10}}" "")
+        enqueue("""{"answers":{"choice":{"type":"choice","choice":"open","probabilities":{"open":1.0,"chat":0.0,"clarify":0.0}}},"usage":{"total_input_tokens":80}}""")
+        enqueue("""{"answers":{"choice":{"type":"choice","choice":"open","probabilities":{"open":1.0,"chat":0.0,"clarify":0.0}}},"usage":{"input_tokens":60,"output_tokens":10}}""")
         enqueue("private-request-body $key", 401)
 
         val tally = RunUsageTally()
@@ -489,13 +489,13 @@ class GoogleDecisionModelTest {
         val route = Route("memo", "Write {1} in notes", 1, listOf("com.notes"), emptyMap(), emptyList(), lastUsedMs = 0)
         val goal = "Write buy milk in notes"
         enqueue(
-            " ""{
+            """{
                 "answers":{
                     "choice":{"type":"choice","choice":"route_0","probabilities":{"route_0":0.95,"skip":0.05},"confidence":0.93},
                     "applicable":{"type":"noul","noul":0.94}
                 },
                 "usage":{"total_input_tokens":110,"total_output_tokens":0}
-            }" "",
+            }""",
         )
         val untouchedModel = StubChatModel()
         val traces = mutableListOf<String>()
@@ -505,14 +505,14 @@ class GoogleDecisionModelTest {
         assertEquals(listOf("selected"), traces)
 
         enqueue(
-            " ""{
+            """{
                 "answers":{
                     "choice":{"type":"choice","choice":"route_0","probabilities":{"route_0":0.95,"skip":0.05}},
                     "applicable":{"type":"noul","noul":0.30}
                 }
-            }" "",
+            }""",
         )
-        val fallbackModel = StubChatModel(" ""{"route":1,"slots":["buy milk"]}" "")
+        val fallbackModel = StubChatModel("""{"route":1,"slots":["buy milk"]}""")
         val fallbackTraces = mutableListOf<String>()
         val fallbackChosen = RouteMatcher(fallbackModel, InMemoryRoutes(route), null, model(), fallbackTraces::add).choose(goal)
         assertEquals(RouteChoice(route, listOf("buy milk")), fallbackChosen)
@@ -520,7 +520,7 @@ class GoogleDecisionModelTest {
         assertEquals(listOf("fallback"), fallbackTraces)
     }
 
-    private class StubChatModel(private val responseText: String = " ") : ChatModel {
+    private class StubChatModel(private val responseText: String = "") : ChatModel {
         override val capabilities = Capabilities(toolCalls = true, vision = false, contextTokens = 128_000, reasoning = false)
         var calls = 0
 

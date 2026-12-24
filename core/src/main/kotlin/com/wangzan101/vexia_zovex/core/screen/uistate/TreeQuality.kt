@@ -16,8 +16,8 @@ internal data class TreeCheck(val quality: TreeQuality?, val reason: String? = n
 }
 
 /**
- * 先用便宜的树判,判不准再Reading the screenUpText(OCR)比一比。树「明显够用」才不读字:有Name的元素够多", "控件Large多有Name", "
- * App 窗口里None一Large块一个字也None的区域(画布", "Maps", "Images", "读不到Content的Web)。其余拿不准的一律读字,宁可多读一次。
+ * 先用便宜的树判,判不准再Reading the screenUpText(OCR)比一比。树「明显够用」才不读字:有Name的元素够多、控件Large多有Name、
+ * App 窗口里None一Large块一个字也None的区域(画布、Maps、Images、读不到Content的Web)。其余拿不准的一律读字,宁可多读一次。
  */
 internal object TreeAdequacy {
     /** 有Name的元素少于这个数就拿不准:只有几个字的简单页面和树缺了一Large块看起来一样。 */
@@ -26,7 +26,7 @@ internal object TreeAdequacy {
     private const val RICH_NAMED = 20
     /** 子树里一个字也None的节点占屏幕这么Large(0–1)就是一块盲区。 */
     private const val BLIND_AREA = 0.2
-    /** 有这么多个有Name的元素落在里面的,只是垫在Down面的底板(背景图", "容器),不算盲区。 */
+    /** 有这么多个有Name的元素落在里面的,只是垫在Down面的底板(背景图、容器),不算盲区。 */
     private const val NAMED_INSIDE = 3
     /** OCR 补出这么多行树里None的字,就算树缺了一块。 */
     private const val MISSING_LINES = 3
@@ -50,13 +50,13 @@ internal object TreeAdequacy {
         return TreeCheck(TreeQuality.Adequate)
     }
 
-    /** 树判不准时按 OCR 补出的", "树里None的字([missing],已去掉认错的行)定Down来;没读到字([missing] 为 null)照旧判不准。 */
+    /** 树判不准时按 OCR 补出的、树里None的字([missing],已去掉认错的行)定Down来;没读到字([missing] 为 null)照旧判不准。 */
     fun withText(tree: TreeCheck, missing: List<VisibleTextLine>?): TreeCheck {
         if (tree.quality != null || missing == null) return tree
         return if (missing.size >= MISSING_LINES) TreeCheck(TreeQuality.Partial, "text_outside_tree") else TreeCheck(TreeQuality.Adequate)
     }
 
-    /** App 窗口里有一块盲区:子树一个字也None", "够Large,而且不是垫在有Name的元素Down面的底板。 */
+    /** App 窗口里有一块盲区:子树一个字也None、够Large,而且不是垫在有Name的元素Down面的底板。 */
     private fun blindArea(s: ScreenSnapshot, named: List<UiElement>): Boolean {
         var found = false
         // Back这棵子树里有None字;一遍走完,每个节点只看一次

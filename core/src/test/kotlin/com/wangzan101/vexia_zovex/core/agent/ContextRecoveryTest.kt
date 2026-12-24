@@ -14,8 +14,8 @@ class ContextRecoveryTest {
     private val state = ContextBuilder.envelope(ContextKind.RuntimeState, "运行时", "Current界面:App com.x\nSteps:第 3 步")
 
     private fun round(n: Int) = listOf(
-        Message(Role.Assistant, listOf(Part.ToolCall("c$n", "phone_tap", " ""{"target":"按钮$n"}" "")), Author.Vexia Zovex),
-        Message(Role.Tool, listOf(Part.ToolResult("c$n", " ""{"ok":true,"pad":"${"x".repeat(400)}"}" "", false)), Author.Vexia Zovex),
+        Message(Role.Assistant, listOf(Part.ToolCall("c$n", "phone_tap", """{"target":"按钮$n"}""")), Author.Vexia Zovex),
+        Message(Role.Tool, listOf(Part.ToolResult("c$n", """{"ok":true,"pad":"${"x".repeat(400)}"}""", false)), Author.Vexia Zovex),
     )
 
     @Test fun restoresDuplicateUserLinesAndPinnedRule() {

@@ -44,14 +44,14 @@ import java.security.MessageDigest
 import java.util.UUID
 
 /**
- * 别的 AI 经 MCP 交来的话([ExternalDesk])在PhoneUp的那一头:话交给Conversations的前台一轮([DeskTurns],和Chat页同一条", "同一个回话队列),
+ * 别的 AI 经 MCP 交来的话([ExternalDesk])在PhoneUp的那一头:话交给Conversations的前台一轮([DeskTurns],和Chat页同一条、同一个回话队列),
  * 回给Other party的是那段Conversations写成的Text([DeskTranscript])和游标([DeskFeed])。
  *
  * Conversations怎么接:Other party带了Conversations编号就接那段;没带时接着这个 AI RecentSpeak过话的那段,不论隔了多久;Other partySpeak开New的才开New的。
  * 接着的那段在PhoneUp被删了,开一段New的,并Speak一句之前那段已被Delete。
  *
  * Notifications:Other party在 [read] 里跟着一段Conversations时,这里替它接住前台的汇报(写进Conversations,不发Notifications,它会自己告诉User);
- * 要User在PhoneUp动手的照常交给兜底发Notifications。它没在跟时什么也不接,汇报照常写进Conversations", "发Notifications。
+ * 要User在PhoneUp动手的照常交给兜底发Notifications。它没在跟时什么也不接,汇报照常写进Conversations、发Notifications。
  */
 class ExternalDeskEntry(
     private val app: VexiaZovexApp,
@@ -112,7 +112,7 @@ class ExternalDeskEntry(
                     copyInto(id, child, files)?.let { ChatReduce.withAttachments(text, it) }
                 }
                 line.queue.withLock {
-                    line.persist(Turn(goal, " ", DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks, via = caller.label))
+                    line.persist(Turn(goal, "", DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks, via = caller.label))
                 }
             }
         }
@@ -138,13 +138,13 @@ class ExternalDeskEntry(
         }
         val since = DeskFeed.Cursor.decode(cursor)
         val deadline = System.currentTimeMillis() + waitMs
-        // 跟着的这段Time替Other party接住汇报:写进Conversations,不发Notifications;别的入口(Chat页", "通话)接着时不抢
+        // 跟着的这段Time替Other party接住汇报:写进Conversations,不发Notifications;别的入口(Chat页、通话)接着时不抢
         val surface = Follower(conversation)
         var handle: AutoCloseable? = null
         var desk: com.wangzan101.vexia_zovex.core.frontdesk.FrontDesk? = null
         try {
             while (true) {
-                // 首轮Reply还没落盘", "也还没建前台时不替它建:一直写不进去会留Down没处收的常驻前台。
+                // 首轮Reply还没落盘、也还没建前台时不替它建:一直写不进去会留Down没处收的常驻前台。
                 if (desk == null) {
                     desk = withContext(Dispatchers.IO) {
                         app.desks.existing(conversation)
@@ -191,7 +191,7 @@ class ExternalDeskEntry(
         return item.read(app, offset)
     }
 
-    /** 要接的Conversations", "要原样转给User的一句(之前那段已被Delete)和起始Fast照;三者属于同一代Conversations。 */
+    /** 要接的Conversations、要原样转给User的一句(之前那段已被Delete)和起始Fast照;三者属于同一代Conversations。 */
     private class Target(val line: DeskLine, val note: String?, val before: Snapshot)
 
     /** 选出要接的Conversations并截Down起始Fast照;检查之间Conversations被删过就Use一段New的并Speak明。在 IO UpCalls。 */
@@ -253,10 +253,10 @@ class ExternalDeskEntry(
         val turn: Int, val item: DeskTranscript.Item, val uri: String? = null, val path: String? = null, val workspaces: List<String> = emptyList(),
     ) {
         companion object {
-            /** Conversations里每一轮带的Files", "图", "Video", "Audio,编号由它在哪", "叫什么定(同一个东西每次编号一样)。 */
+            /** Conversations里每一轮带的Files、图、Video、Audio,编号由它在哪、叫什么定(同一个东西每次编号一样)。 */
             fun items(conversation: String, records: List<Pair<Turn, List<SharedFile>>>): List<Located> = records.flatMapIndexed { i, (turn, files) ->
                 val workspaces = listOf(conversation) + turn.deskTasks
-                // 汇报行的图", "Video和AudioFrom子任务，主会话可能有同名的旧Files。
+                // 汇报行的图、Video和AudioFrom子任务，主会话可能有同名的旧Files。
                 val reportWorkspaces = if (turn.status == DeskTurn.REPORT_STATUS && turn.deskTasks.isNotEmpty()) turn.deskTasks else workspaces
                 files.map { f -> Located(i, DeskTranscript.Item(idOf("f", f.uri), f.name, f.size, kindOf(f.name)), uri = f.uri) } +
                     turn.photos.map { located(i, "image", it.path, reportWorkspaces) } +
@@ -273,7 +273,7 @@ class ExternalDeskEntry(
             val whole = mime.startsWith("image/")
             uri?.let { u ->
                 val size = item.size ?: 0
-                // 交给User的Files按Address读:Files被外部挪走/清掉", "or App DataClear重装后,系统可能不再放行这条
+                // 交给User的Files按Address读:Files被外部挪走/清掉、or App DataClear重装后,系统可能不再放行这条
                 // MediaStore Address(它不是 SAF Grant,重申请不到)。这类情况按「Files已不在了」降级,别把
                 // SecurityException/FileNotFoundException 冒给Calls方(#1382)。
                 val bytes = runCatching {
@@ -330,7 +330,7 @@ class ExternalDeskEntry(
 
     /**
      * Other party在 [read] 里跟着时接Up前台的入口:收尾的汇报照兜底的Look写进Conversations(不发Notifications,Other party会告诉User);
-     * 要User在PhoneUp动手的交回兜底,照常发Notifications;From", "Queue", "进度", "问问题不另写,Other party从On it的事里看得到。
+     * 要User在PhoneUp动手的交回兜底,照常发Notifications;From、Queue、进度、问问题不另写,Other party从On it的事里看得到。
      */
     private inner class Follower(private val conversation: String) : DeskSurface {
         private val rows = DeskNotifier(conversations) { }
@@ -369,7 +369,7 @@ class ExternalDeskEntry(
         }
 
         fun idOf(prefix: String, key: String): String =
-            prefix + MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).take(6).joinToString(" ") { "%02x".format(it) }
+            prefix + MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).take(6).joinToString("") { "%02x".format(it) }
 
         fun kindOf(name: String): String = when {
             mimeOf(name).startsWith("image/") -> "image"
@@ -379,7 +379,7 @@ class ExternalDeskEntry(
         }
 
         fun mimeOf(name: String): String =
-            android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', " ").lowercase()) ?: "application/octet-stream"
+            android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
     }
 }
 

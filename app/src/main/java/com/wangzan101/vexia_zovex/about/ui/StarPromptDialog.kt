@@ -40,7 +40,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexSize
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 「求 Star」弹窗:升级后第一次Open时弹出,介绍 Vexia Zovex What it can do", "请UserStar on GitHub。 */
+/** 「求 Star」弹窗:升级后第一次Open时弹出,介绍 Vexia Zovex What it can do、请UserStar on GitHub。 */
 @Composable
 internal fun StarPromptDialog(
     onGoGitHub: () -> Unit,

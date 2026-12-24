@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.map
 import com.wangzan101.vexia_zovex.core.agent.AttachedPage
 import com.wangzan101.vexia_zovex.core.screen.user.UserScreenMessage
 
-/** 从某一轮分支", "从某一句重New问。 */
+/** 从某一轮分支、从某一句重New问。 */
 internal class ChatBranchOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui
     private val deleted get() = vm.deleted
@@ -30,7 +30,7 @@ internal class ChatBranchOps(private val vm: ChatViewModel, private val session:
     private val branchTitle = vm.branchTitle
     private val io = vm.io
 
-    /** 屏Up这个Conversations此刻分不了支:还没存过", "有任务在跑orQueue", "已删or正在删", "Input框正忙。 */
+    /** 屏Up这个Conversations此刻分不了支:还没存过、有任务在跑orQueue、已删or正在删、Input框正忙。 */
     private fun branchBlocked(): Boolean {
         val ui = _ui.value
         val id = ui.conversationId ?: return true
@@ -52,7 +52,7 @@ internal class ChatBranchOps(private val vm: ChatViewModel, private val session:
 
     /**
      * 从CurrentConversations的第 [throughTurn] 轮(0 起,含这一轮)分支:Copy轮次和Title/WebSource,再CopyWorkspace inbox/,OK后切到New chat。
-     * BackNew chat编号;[canBranchAt] 不成立(有任务在跑orQueue", "正在删", "Input框正忙", "轮次越界", "这一轮还没Until)orCopyError时为 null。
+     * BackNew chat编号;[canBranchAt] 不成立(有任务在跑orQueue、正在删、Input框正忙、轮次越界、这一轮还没Until)orCopyError时为 null。
      * WorkspaceCopy的结果(超过Up限等)放在 [branchCopy] 里,不当作Error。
      */
     suspend fun branchFrom(throughTurn: Int): String? =
@@ -91,8 +91,8 @@ internal class ChatBranchOps(private val vm: ChatViewModel, private val session:
     }
 
     /**
-     * [branchFrom] 和 [branchBefore] 共用:[allowed] 成立时NewConversations,Copy到第 [turn] 轮([afterTurn] 时含这一轮,否则只到它之前)", "
-     * Title加后缀", "写分支Source,再CopyWorkspace inbox/,然后切到New chat。BackNew chat编号;不AlloworCopyError为 null,不切走。
+     * [branchFrom] 和 [branchBefore] 共用:[allowed] 成立时NewConversations,Copy到第 [turn] 轮([afterTurn] 时含这一轮,否则只到它之前)、
+     * Title加后缀、写分支Source,再CopyWorkspace inbox/,然后切到New chat。BackNew chat编号;不AlloworCopyError为 null,不切走。
      */
     private suspend fun branchInto(
         turn: Int, afterTurn: Boolean, allowed: (List<Exchange>, Int, Boolean) -> Boolean,

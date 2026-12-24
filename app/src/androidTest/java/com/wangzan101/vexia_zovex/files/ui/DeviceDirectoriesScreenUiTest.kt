@@ -53,7 +53,7 @@ class DeviceDirectoriesScreenUiTest {
 
             compose.onNodeWithText("Folder description").performClick()
             compose.waitUntil(5_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNode(hasSetTextAction()).performTextReplacement(" ")
+            compose.onNode(hasSetTextAction()).performTextReplacement("")
             compose.onNodeWithText("Save").performClick()
             compose.waitUntil(10_000) { DeviceDirectoryStore(prefs).description(FolderFiles.DOWNLOAD).isEmpty() }
             compose.waitForIdle()

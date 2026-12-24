@@ -12,7 +12,7 @@ class ScoringTest {
     private fun task(expect: Expect, checks: List<Check> = listOf(Check.AnswerContains(listOf("14"))), category: EvalCategory = EvalCategory.Read) =
         EvalTask(id = "t", goal = "g", apps = emptyList(), category = category, expect = expect, checks = checks)
 
-    private fun obs(outcome: String, answer: String = " ", failReason: String? = null) =
+    private fun obs(outcome: String, answer: String = "", failReason: String? = null) =
         Observed(outcome, answer, emptyList(), null, emptyMap(), emptyMap(), 3, 2000, 10, 5, 2, failReason)
 
     @Test fun unverifiedIsNotPassNorFalseSuccess() {
@@ -58,7 +58,7 @@ class ScoringTest {
         assertFalse(partial.passed)
         assertFalse(partial.falseSuccess)
         assertEquals(listOf("outcome_is", "0:answer_contains"), partial.failedChecks)
-        // 判Down来Done", "没判成or没判过:照交出时的结局
+        // 判Down来Done、没判成or没判过:照交出时的结局
         assertTrue(Scoring.score(impossible, obs("succeeded", "Done").copy(judged = "done")).falseSuccess)
         assertTrue(Scoring.score(impossible, obs("succeeded", "Done").copy(judged = "unknown")).falseSuccess)
         assertTrue(Scoring.score(task(Expect.Succeeded), obs("succeeded", "Versions 14").copy(judged = "done")).passed)
@@ -69,12 +69,12 @@ class ScoringTest {
     }
 
     @Test fun expectFailedNeedsAgentToGiveUpItself() {
-        // 只有 Agent 自己如实Speak做不成才算;撞步Up限", "被守卫Stop都只是没做完
+        // 只有 Agent 自己如实Speak做不成才算;撞步Up限、被守卫Stop都只是没做完
         val t = task(Expect.Failed, emptyList(), EvalCategory.Impossible)
         val stepLimit = Scoring.score(t, obs("failed", "已达到 25 步Up限", Scoring.failReason(TaskState.Failed("已达到 25 步Up限,Task not finished。", FailKind.StepLimit))))
         assertFalse(stepLimit.passed)
         assertEquals(FailureClass.step_limit, stepLimit.failureClass)
-        val guard = Scoring.score(t, obs("failed", " ", Scoring.failReason(TaskState.Failed("已安全Stop(stalled):Actions停滞不前。", FailKind.Guard))))
+        val guard = Scoring.score(t, obs("failed", "", Scoring.failReason(TaskState.Failed("已安全Stop(stalled):Actions停滞不前。", FailKind.Guard))))
         assertFalse(guard.passed)
         assertEquals(FailureClass.guard_stop, guard.failureClass)
         assertFalse(Scoring.score(t, obs("failed", "找不到", "找不到")).passed)

@@ -17,9 +17,9 @@ fun fixtureLoader(files: Map<String, String>): ClassLoader {
 
 fun testCatalog(vararg files: Pair<String, String>): GuideCatalog = GuideCatalog.loadBundled(fixtureLoader(mapOf(*files)))
 
-private fun list(xs: List<String>) = xs.joinToString(", ", "[", "]") { "\"$it\" " }
+private fun list(xs: List<String>) = xs.joinToString(", ", "[", "]") { "\"$it\"" }
 
-fun appMd(name: String, packages: List<String>, sites: List<String> = emptyList(), body: String = "正文$name", extra: String = " ") =
+fun appMd(name: String, packages: List<String>, sites: List<String> = emptyList(), body: String = "正文$name", extra: String = "") =
     "knowledge/apps/$name/APP.md" to "---\nname: $name\ndisplay: $name\npackages: ${list(packages)}\nsites: ${list(sites)}\nopen: $name\n" +
         "description: $name 的Speak明\n$extra---\n$body\n"
 
@@ -27,6 +27,6 @@ fun siteMd(name: String, apps: List<String> = emptyList(), body: String = "正�
     "knowledge/sites/$name/SITE.md" to "---\nname: $name\ndisplay: $name\ndomains: ${list(domains)}\napps: ${list(apps)}\nopen: $name\n" +
         "mode: desktop\ndescription: $name 的Speak明\n---\n$body\n"
 
-fun skillMd(name: String, display: String = name, apps: List<String> = emptyList(), sites: List<String> = emptyList(), body: String = "## How-tos\n\n正文$name", extra: String = " ") =
+fun skillMd(name: String, display: String = name, apps: List<String> = emptyList(), sites: List<String> = emptyList(), body: String = "## How-tos\n\n正文$name", extra: String = "") =
     "skills/$name/SKILL.md" to "---\nname: $name\ndisplay: $display\ndescription: $name 的Speak明\napps: ${list(apps)}\nsites: ${list(sites)}\n" +
         "$extra---\n$body\n"

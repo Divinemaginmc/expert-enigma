@@ -57,7 +57,7 @@ class WebCdpPureTest {
         assertEquals(listOf("b", "a"), TargetMatch.candidates(list, claimed = setOf("e"), tabUrl = "https://x.test/2").map { it.id })
         assertEquals(listOf("a", "b", "e"), TargetMatch.candidates(list, emptySet(), tabUrl = null).map { it.id })
         assertTrue(TargetMatch.isMarker("m1", "m1"))
-        assertFalse(TargetMatch.isMarker(" ", " "))
+        assertFalse(TargetMatch.isMarker("", ""))
         assertFalse(TargetMatch.isMarker(null, "m1"))
         assertTrue("'m1'" in TargetMatch.markScript("m1"))
     }
@@ -131,7 +131,7 @@ class WebCdpPureTest {
         assertTrue(js.contains("'${DesktopProfile.NAVIGATOR_PLATFORM}'"))
         assertTrue(js.contains("innerHeight + ${DesktopProfile.WINDOW_CHROME_PX}"))
         for (k in listOf("maxTouchPoints", "ontouchstart", "matchMedia", "outerWidth", "createEvent", "webdriver")) assertTrue(k, js.contains(k))
-        // 不碰 UA", "Language", "Time zone
+        // 不碰 UA、Language、Time zone
         for (k in listOf("userAgent", "languages", "timeZone", "Intl")) assertFalse(k, js.contains(k))
     }
 }

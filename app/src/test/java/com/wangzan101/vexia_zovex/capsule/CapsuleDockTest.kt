@@ -28,7 +28,7 @@ class CapsuleDockTest {
         val landscape = DockArea.of(OverlayArea(2000, 1000, insetLeft = 80, insetTop = 40), margin = 30, gap = 20, room = 10)
         val f = CapsuleDocking.fraction(CapsuleDocking.y(0.25f, area, 100), area, 100)
         val y = CapsuleDocking.y(f, landscape, 100)
-        // 横屏:Up 50", "Down 990,范围 840 的四分之一
+        // 横屏:Up 50、Down 990,范围 840 的四分之一
         assertEquals(50 + 210, y)
         // 刘海在Left边:Left边停靠时让开它
         assertEquals(100, CapsuleDocking.dockedX(DockSide.Left, landscape, 200))
@@ -50,7 +50,7 @@ class CapsuleDockTest {
     }
 
     @Test fun tuckedBallStartsAtThePhysicalEdge() {
-        // 从半圆拖出来的一颗贴着实边(看得见的从 0 起", "到 1000 为止),之后从这儿跟手
+        // 从半圆拖出来的一颗贴着实边(看得见的从 0 起、到 1000 为止),之后从这儿跟手
         assertEquals(-10, CapsuleDocking.tuckedX(DockSide.Left, area, 56))
         assertEquals(1010 - 56, CapsuleDocking.tuckedX(DockSide.Right, area, 56))
         assertEquals(-10, CapsuleDocking.dragX(CapsuleDocking.tuckedX(DockSide.Left, area, 56) - 400, area, 56))
@@ -131,7 +131,7 @@ class CapsuleDockTest {
     }
 
     @Test fun cardTopFollowsItsFraction() {
-        // Up边在 90..(1950 - Maximum的卡片) 之间按比例摆:Maximum的卡片正Medium", "顶", "底
+        // Up边在 90..(1950 - Maximum的卡片) 之间按比例摆:Maximum的卡片正Medium、顶、底
         assertEquals(90 + 340, CardDocking.y(0.5f, area, area, full, full))
         assertEquals(90, CardDocking.y(0f, area, area, full, full))
         assertEquals(1950 - full, CardDocking.y(1f, area, area, full, full))

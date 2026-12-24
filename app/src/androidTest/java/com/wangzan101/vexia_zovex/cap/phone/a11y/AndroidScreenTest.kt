@@ -19,7 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 真机Test:在 Agent Virtual displayUp用系统SettingsVerifyReading the screen", "Actions和各项核实机制。 */
+/** 真机Test:在 Agent Virtual displayUp用系统SettingsVerifyReading the screen、Actions和各项核实机制。 */
 @RunWith(AndroidJUnit4::class)
 class AndroidScreenTest {
     private val agent = DeviceSupport.newAgent()
@@ -62,7 +62,7 @@ class AndroidScreenTest {
         val blank = screen.snapshot()
         assertNull(blank.packageName)
         assertFalse(blank.hasWindow)
-        val command = screen.systemCommand("printf '%s' \"\$VEXIA_ZOVEX_DISPLAY_ID\" ")
+        val command = screen.systemCommand("printf '%s' \"\$VEXIA_ZOVEX_DISPLAY_ID\"")
         assertNotNull(command)
         assertEquals(0, command!!.exitCode)
         assertEquals(agent.display.displayId.toString(), command.output)
@@ -103,7 +103,7 @@ class AndroidScreenTest {
     @Test
     fun staleRefRelocatesAfterMinorChange() = runBlocking<Unit> {
         val old = openSettings()
-        // 屏幕Medium部一个有Name", "Name唯一的可点条目
+        // 屏幕Medium部一个有Name、Name唯一的可点条目
         val target = old.elements.first { e ->
             e.clickable && e.name.isNotBlank() && e.centerY in 800..1300 && old.elements.count { it.clickable && it.name == e.name } == 1
         }

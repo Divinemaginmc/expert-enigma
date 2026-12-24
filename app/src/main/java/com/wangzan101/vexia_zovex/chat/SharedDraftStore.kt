@@ -142,7 +142,7 @@ class SharedDraftStore(private val dir: File) {
         attachmentFile(fileName)?.delete()
     }
 
-    /** 清掉CopyInterrupt的临时Files", "没来得及绑到Conversations的副本和损坏的元Data。 */
+    /** 清掉CopyInterrupt的临时Files、没来得及绑到Conversations的副本和损坏的元Data。 */
     @Synchronized
     fun cleanup() {
         val (drafts, pending) = readState()

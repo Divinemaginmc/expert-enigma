@@ -7,8 +7,8 @@ import org.junit.Test
 class RecordedVerificationsTest {
     private var t = 0L
     private fun reply(step: Int, tool: String?, answer: String = "a$step") =
-        RunEvent.ModelReply(++t, step, " ", tool, if (tool == "finish") " ""{"answer":"$answer"}" "" else "{}", null, null, null)
-    private fun result(step: Int, tool: String) = RunEvent.ToolResult(++t, step, tool, " ""{"ok":true}" "", null, null)
+        RunEvent.ModelReply(++t, step, "", tool, if (tool == "finish") """{"answer":"$answer"}""" else "{}", null, null, null)
+    private fun result(step: Int, tool: String) = RunEvent.ToolResult(++t, step, tool, """{"ok":true}""", null, null)
     private fun verifier(step: Int? = null) = RunEvent.Verifier(++t, "fail", "{}", step)
 
     // 平常的一步:Check记在 finish Reply之前;Last一轮:记在之后。两种顺序混在一条Records里也各配各的

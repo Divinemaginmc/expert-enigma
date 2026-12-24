@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.task
 /**
  * 任务解锁了Phone之后留Down的回锁义务。解锁时Remember主屏None障碍交互计数作基线;
  * 系统确认已重New锁Up之前义务一直挂着,回锁被拒or未Worked都能Retry。
- * 等任务AllUntil", "主屏交互回到基线(UserNone接着用)才回锁;Wait期里有New交互先等一段空闲,
+ * 等任务AllUntil、主屏交互回到基线(UserNone接着用)才回锁;Wait期里有New交互先等一段空闲,
  * 空闲Until按那时的计数作New基线再裁决。
  */
 internal class TaskRelock {

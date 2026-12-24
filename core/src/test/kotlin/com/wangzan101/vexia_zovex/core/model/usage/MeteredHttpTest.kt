@@ -53,20 +53,20 @@ class MeteredHttpTest {
         ResponsesModel(server.url("/v1").toString().trimEnd('/'), token, "m", caps, OkHttpClient())
 
     private fun stream(vararg data: String) = MockResponse().setHeader("Content-Type", "text/event-stream")
-        .setBody(data.joinToString(" ") { "data: $it\n\n" })
+        .setBody(data.joinToString("") { "data: $it\n\n" })
 
     private fun openAiStream() = stream(
-        " ""{"choices":[{"delta":{"content":"OK"},"finish_reason":"stop"}]}" "",
-        " ""{"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":4}}" "",
+        """{"choices":[{"delta":{"content":"OK"},"finish_reason":"stop"}]}""",
+        """{"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":4}}""",
         "[DONE]",
     )
 
     private fun openAiBody() = MockResponse().setHeader("Content-Type", "application/json").setBody(
-        " ""{"choices":[{"message":{"content":"OK"},"finish_reason":"stop"}],"usage":{"prompt_tokens":8,"completion_tokens":2}}" "",
+        """{"choices":[{"message":{"content":"OK"},"finish_reason":"stop"}],"usage":{"prompt_tokens":8,"completion_tokens":2}}""",
     )
 
     private fun responsesStream() = stream(
-        " ""{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":12,"output_tokens":4}}}" "",
+        """{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":12,"output_tokens":4}}}""",
     )
 
     private fun assertOneCall(
@@ -128,7 +128,7 @@ class MeteredHttpTest {
 
     @Test fun reasoningCompatibilityRetryCountsBothRequests() = runTest {
         server.enqueue(MockResponse().setResponseCode(400).setBody(
-            " ""{"error":{"code":"unsupported_parameter","param":"include","message":"no"}}" "",
+            """{"error":{"code":"unsupported_parameter","param":"include","message":"no"}}""",
         ))
         server.enqueue(responsesStream())
         val sink = RecordingSink()
@@ -152,7 +152,7 @@ class MeteredHttpTest {
         )
         server.enqueue(MockResponse().setResponseCode(400).setBody("bound to a different conversation"))
         server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-            " ""{"content":[{"type":"text","text":"OK"}],"stop_reason":"end_turn","usage":{"input_tokens":9,"output_tokens":3}}" "",
+            """{"content":[{"type":"text","text":"OK"}],"stop_reason":"end_turn","usage":{"input_tokens":9,"output_tokens":3}}""",
         ))
         val sink = RecordingSink()
         val tally = RunUsageTally()

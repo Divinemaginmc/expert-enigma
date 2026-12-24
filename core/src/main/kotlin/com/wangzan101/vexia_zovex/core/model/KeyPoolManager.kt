@@ -44,7 +44,7 @@ class KeyPoolManager(
 
     private val _rejected = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
     /**
-     * 各Providers池里被Up游Refuse过(401/403,标了 [KeyStatus.Exhausted])", "不再参与轮Use的密钥(Providers id → 密钥),
+     * 各Providers池里被Up游Refuse过(401/403,标了 [KeyStatus.Exhausted])、不再参与轮Use的密钥(Providers id → 密钥),
      * 界面据此标出是哪把;限流冷却Medium的密钥会自己回来,不在这里。
      */
     val rejected: StateFlow<Map<String, Set<String>>> = _rejected.asStateFlow()
@@ -61,7 +61,7 @@ class KeyPoolManager(
      * - Comma-delimited: "gsk_1, gsk_2, gsk_3"
      * - Newline-delimited: "gsk_1\ngsk_2"
      * - Semicolon-delimited: "gsk_1; gsk_2"
-     * - Surrounding quotes or brackets: '["key1", "key2"]' or "\"key1\", \"key2\" "
+     * - Surrounding quotes or brackets: '["key1", "key2"]' or "\"key1\", \"key2\""
      */
     fun parseKeys(raw: String?): List<String> {
         if (raw.isNullOrBlank()) return emptyList()

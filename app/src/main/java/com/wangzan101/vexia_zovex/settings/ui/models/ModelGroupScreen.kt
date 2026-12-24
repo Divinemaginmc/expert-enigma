@@ -101,7 +101,7 @@ private val GroupMembersSaver = listSaver<List<GroupMember>, String>(
     },
 )
 
-/** Model groups列表:Name", "Members数", "用于哪些Roles。点一行Edit。 */
+/** Model groups列表:Name、Members数、用于哪些Roles。点一行Edit。 */
 @Composable
 fun ModelGroupsScreen(
     ui: ModelSetupUi, onBack: () -> Unit, onNew: () -> Unit, onEdit: (String) -> Unit,
@@ -149,7 +149,7 @@ fun ModelGroupsScreen(
 }
 
 /**
- * 组Edit页。[groupId] 为 null 是New。Couldn’t save(MembersConfiguring没了", "Main model组不满足全员SupportedTools)时留在页UpSpeak明;
+ * 组Edit页。[groupId] 为 null 是New。Couldn’t save(MembersConfiguring没了、Main model组不满足全员SupportedTools)时留在页UpSpeak明;
  * Delete是另一个确认按钮,删完Back列表。
  */
 @Composable
@@ -173,7 +173,7 @@ fun ModelGroupEditorScreen(
     var saving by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val group = ModelGroup(
-        id = existing?.id ?: " ",
+        id = existing?.id ?: "",
         name = name.trim(),
         strategy = GroupStrategy.of(strategy),
         members = members.mapIndexed { i, m -> m.copy(priority = i) },
@@ -197,7 +197,7 @@ fun ModelGroupEditorScreen(
                 placeholder = ModelsCopy.GROUP_NAME_HINT,
                 first = true,
                 modifier = Modifier.testTag("group-name"),
-                onClear = { name = " "; error = null },
+                onClear = { name = ""; error = null },
                 clearDescription = stringResource(R.string.clear),
                 clearModifier = Modifier.testTag("group-name-clear"),
             )
@@ -425,7 +425,7 @@ internal fun List<GroupMember>.swapped(i: Int, j: Int): List<GroupMember> {
 internal fun availableGroupMemberOptions(
     ui: ModelSetupUi,
     existing: List<GroupMember>,
-    query: String = " ",
+    query: String = "",
 ): List<Pair<Provider, List<ModelOption>>> {
     val q = query.trim()
     return ui.providers.mapNotNull { p ->
@@ -450,7 +450,7 @@ private fun AddMemberDialog(
     val available = remember(ui.providers, ui.configs, existing) { availableGroupMemberOptions(ui, existing) }
     val hasListedModels = remember(ui.providers, ui.configs) { ui.providers.any { ui.options(it).isNotEmpty() } }
     val showFilter = available.sumOf { it.second.size } > ADD_MEMBER_FILTER_FROM
-    var filter by rememberSaveable { mutableStateOf(" ") }
+    var filter by rememberSaveable { mutableStateOf("") }
     val shown = remember(available, filter, ui.providers, ui.configs, existing) {
         if (filter.isBlank()) available else availableGroupMemberOptions(ui, existing, filter)
     }
@@ -467,7 +467,7 @@ private fun AddMemberDialog(
                         SearchField(
                             filter, { filter = it }, ModelsCopy.FILTER_HINT,
                             Modifier.testTag("group-member-filter"),
-                            onClear = { filter = " " }, clearTag = "group-member-filter-clear",
+                            onClear = { filter = "" }, clearTag = "group-member-filter-clear",
                         )
                     }
                 }

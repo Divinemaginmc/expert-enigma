@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.task
 
-/** Files账本里已UntilRecordsDefault保留的条数（运行", "送达", "子任务账本共用）。 */
+/** Files账本里已UntilRecordsDefault保留的条数（运行、送达、子任务账本共用）。 */
 internal const val LEDGER_MAX_ENDED = 500
 
 /**

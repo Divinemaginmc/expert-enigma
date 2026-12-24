@@ -21,12 +21,12 @@ import okhttp3.Request
  *
  * 有的Providers一个 Key Down的Model走不同的API type协议,列表里给每个Model写明协议和Address(`api` 表)。
  * [endpoint] 是其Medium Vexia Zovex 会Speak的那一种,Calls这个Model时按它选适配器和Address;为 null 时By provider的API type类型。
- * [unsupportedApis] 是写明了", "但 Vexia Zovex 一种也不会Speak的协议名:这样的Model calls必然Error,不给选(见 [usable])。
+ * [unsupportedApis] 是写明了、但 Vexia Zovex 一种也不会Speak的协议名:这样的Model calls必然Error,不给选(见 [usable])。
  * [chat] 是API typeSpeak没Speak它是ConversationsModel(`type` 是 chat / embedding / rerank…,orOutput模态里有NoneText);没Speak为 null。
  */
 data class ListedModel(
     val id: String,
-    val displayName: String = " ",
+    val displayName: String = "",
     val toolCalls: Boolean? = null,
     val vision: Boolean? = null,
     val contextTokens: Int? = null,
@@ -38,17 +38,17 @@ data class ListedModel(
     val reasoningEfforts: List<String>? = null,
     /**
      * Providers写明这个Model接受的思考方式(Anthropic 列表 `capabilities.thinking.types` 里Supported的那几种,
-     * 如 `adaptive`", "`enabled`", "`disabled`);null 表示没Speak。
+     * 如 `adaptive`、`enabled`、`disabled`);null 表示没Speak。
      */
     val thinkingTypes: List<String>? = null,
     /**
-     * API type写明了这个Model能走哪几种协议(有的聚合Server用 `supported_endpoints` 给出,如 `/chat/completions`", "
+     * API type写明了这个Model能走哪几种协议(有的聚合Server用 `supported_endpoints` 给出,如 `/chat/completions`、
      * `/messages`);null 表示没Speak。用不在其Medium的API type类型Calls必然Error,见 [ModelProtocol.ofPath]。
      */
     val protocols: List<ModelProtocol>? = null,
-    /** API type明确标明能Generate image(如 `type: "image"`", "`output_modalities` 含 `image`", "Supported `/images/generations`);未标明为 null。 */
+    /** API type明确标明能Generate image(如 `type: "image"`、`output_modalities` 含 `image`、Supported `/images/generations`);未标明为 null。 */
     val imageOutput: Boolean? = null,
-    /** API type明确标明能Generate video(如 `type: "video"`", "`output_modalities` 含 `video`", "Supported `/videos`);未标明为 null。 */
+    /** API type明确标明能Generate video(如 `type: "video"`、`output_modalities` 含 `video`、Supported `/videos`);未标明为 null。 */
     val videoOutput: Boolean? = null,
 ) {
     val usable: Boolean get() = endpoint != null || unsupportedApis.isEmpty()
@@ -69,10 +69,10 @@ enum class ModelProtocol(val wire: String) {
         fun of(wire: String?): ModelProtocol? = entries.firstOrNull { it.wire == wire }
 
         /**
-         * 按端点路径认协议:有的聚合Server用 `supported_endpoints` 给每个Model能走哪些端点(`/chat/completions`", "
-         * `/messages`", "`/responses`", "`/v1beta/models/{Model}:generateContent`),只写路径不写协议名。认不出为 null。
+         * 按端点路径认协议:有的聚合Server用 `supported_endpoints` 给每个Model能走哪些端点(`/chat/completions`、
+         * `/messages`、`/responses`、`/v1beta/models/{Model}:generateContent`),只写路径不写协议名。认不出为 null。
          *
-         * 只认 `…:generateContent` 这一种 Gemini Generate端点:裸的 `/models`(or `/v1/models`", "`/provider/v1/models`)
+         * 只认 `…:generateContent` 这一种 Gemini Generate端点:裸的 `/models`(or `/v1/models`、`/provider/v1/models`)
          * 是列Model的端点,列得出来不等于调得动,按它认定「能Generate」会让不该试的Model被试一次,所以宁可认不出。
          */
         fun ofPath(path: String?): ModelProtocol? {
@@ -89,13 +89,13 @@ enum class ModelProtocol(val wire: String) {
 }
 
 /**
- * 一个Model单独指定的API type:协议", "列表里给的Address([baseUrl],是这个协议的根,如 `…/anthropic/v1`),
+ * 一个Model单独指定的API type:协议、列表里给的Address([baseUrl],是这个协议的根,如 `…/anthropic/v1`),
  * 以及兼容API type把思考Content放在哪个字段([reasoningField],如 `reasoning_content`;没Speak为 null)。
  */
 data class ModelEndpoint(val protocol: ModelProtocol, val baseUrl: String, val reasoningField: String? = null) {
     /**
-     * 交给适配器的 Base URL。适配器自己接Versions路径:[AnthropicModel] 接 `/v1/messages`", "[GeminiModel] 接
-     * `/v1beta/models/…`,所以列表Address末尾已带的这一段去掉,免得重复;Chat Completions 只接 `/chat/completions`", "
+     * 交给适配器的 Base URL。适配器自己接Versions路径:[AnthropicModel] 接 `/v1/messages`、[GeminiModel] 接
+     * `/v1beta/models/…`,所以列表Address末尾已带的这一段去掉,免得重复;Chat Completions 只接 `/chat/completions`、
      * Responses 只接 `/responses`,原样用。
      */
     val adapterBaseUrl: String
@@ -138,19 +138,19 @@ enum class ListFailure(val text: String) {
 sealed interface ModelListResult {
     /** [fromCatalog]:这家列不出Model,[models] 是 Vexia Zovex Built in的这家的Model清单(见 [ModelFacts.listed])。 */
     data class Ok(val models: List<ListedModel>, val fromCatalog: Boolean = false) : ModelListResult
-    data class Failed(val reason: ListFailure, val detail: String = " ") : ModelListResult {
+    data class Failed(val reason: ListFailure, val detail: String = "") : ModelListResult {
         val message: String get() = if (detail.isEmpty()) reason.text else "${reason.text}($detail)"
     }
 }
 
 /**
  * 用各家公开的「列出Model」API type取ReadyModel:
- * - OpenAI-compatible:`GET {base}/models`(Bearer)。只给 id 的照实Back;带 `context_length`", "
- *   `architecture.input_modalities`", "`supported_parameters` 等字段的(部分聚合Server会给)才填Capabilities。
- *   也认另一种写法:`capabilities.tools.supported`", "`capabilities.reasoning.supported`", "`limit.context`", "
+ * - OpenAI-compatible:`GET {base}/models`(Bearer)。只给 id 的照实Back;带 `context_length`、
+ *   `architecture.input_modalities`、`supported_parameters` 等字段的(部分聚合Server会给)才填Capabilities。
+ *   也认另一种写法:`capabilities.tools.supported`、`capabilities.reasoning.supported`、`limit.context`、
  *   `modalities.input`(有 `image/…` 即Can see images),以及按协议给Address的 `api` 表(见 [ListedModel.endpoint])。
- *   用 ChatGPT Account列出的是 `models` 表:Name在 `slug`", "Show名在 `display_name`,只留 `visibility` 为 `list` 的", "保持Server端的次序;
- *   给了 `input_modalities`", "`context_window`", "`supported_reasoning_levels` 的照填。
+ *   用 ChatGPT Account列出的是 `models` 表:Name在 `slug`、Show名在 `display_name`,只留 `visibility` 为 `list` 的、保持Server端的次序;
+ *   给了 `input_modalities`、`context_window`、`supported_reasoning_levels` 的照填。
  * - Anthropic:`GET {base}/v1/models`,按 `after_id` 翻页;`max_input_tokens` 是Context,
  *   `capabilities.image_input` / `capabilities.thinking` 是View image和Reasoning。不给Tool calling信息。
  *   思考档位按 `capabilities.effort` 和 `capabilities.thinking.types` 逐项照填(见 [anthropicEfforts])。
@@ -226,7 +226,7 @@ class ModelCatalog(private val http: OkHttpClient) {
     }
 
     private fun openAiModel(o: JsonObject): ListedModel? {
-        // 用 ChatGPT Account列Model时(`models` 表)Name在 `slug`", "Show名在 `display_name`,只留 `visibility` 为 list 的
+        // 用 ChatGPT Account列Model时(`models` 表)Name在 `slug`、Show名在 `display_name`,只留 `visibility` 为 list 的
         o.str("visibility")?.let { if (it != "list") return null }
         val id = (o.str("id") ?: o.str("slug"))?.takeIf { it.isNotBlank() } ?: return null
         val arch = o["architecture"] as? JsonObject
@@ -268,7 +268,7 @@ class ModelCatalog(private val http: OkHttpClient) {
             subType in VIDEO_SUB_TYPES ||
             outputs?.any { it.equals("video", ignoreCase = true) || it.startsWith("video/", ignoreCase = true) } == true ||
             rawEndpoints?.any { it.endsWith("/videos") || it.endsWith("/videos/generations") || it.endsWith("/video/submit") } == true
-        // 一个Model可能写了几种协议:按 Chat Completions", "Messages", "generateContent", "Responses 的次序取第一种会Speak的
+        // 一个Model可能写了几种协议:按 Chat Completions、Messages、generateContent、Responses 的次序取第一种会Speak的
         val endpoint = api?.let { a ->
             ModelProtocol.entries.firstNotNullOfOrNull { p ->
                 val e = a.obj(p.wire) ?: return@firstNotNullOfOrNull null
@@ -298,7 +298,7 @@ class ModelCatalog(private val http: OkHttpClient) {
             chat = when (rawType) {
                 in CHAT_TYPES -> true
                 in NON_CHAT_TYPES -> false
-                // 只Images", "出Sound的不是ConversationsModel;出Text的不另记
+                // 只Images、出Sound的不是ConversationsModel;出Text的不另记
                 else -> outputs?.takeIf { oList -> oList.none { it.equals("text", ignoreCase = true) } }?.let { false }
             },
         )
@@ -443,7 +443,7 @@ class ModelCatalog(private val http: OkHttpClient) {
         // 归不进Up面任何一种:带UpServer端 JSON 里的原话;不是 JSON 的(反向代理的 HTML 页)只留Status码
         else -> ModelListResult.Failed(
             ListFailure.BadResponse,
-            "HTTP $status" + ModelAccessErrors.jsonDetail(body).let { if (it.isEmpty()) " " else ": $it" },
+            "HTTP $status" + ModelAccessErrors.jsonDetail(body).let { if (it.isEmpty()) "" else ": $it" },
         )
     }
 
@@ -474,7 +474,7 @@ class ModelCatalog(private val http: OkHttpClient) {
         const val MAX_PAGES = 10
         /** Anthropic 的 `capabilities.effort` 按字母排;界面按由浅到深排,不认得的排Last。 */
         val EFFORT_ORDER = listOf("low", "medium", "high", "xhigh", "max")
-        /** 列表里 `type` 一项的写法:是ConversationsModel的,和不是的(向量", "重排", "画图", "Voice", "审核)。 */
+        /** 列表里 `type` 一项的写法:是ConversationsModel的,和不是的(向量、重排、画图、Voice、审核)。 */
         val CHAT_TYPES = setOf("chat", "llm", "language", "text", "vlm", "code")
         val NON_CHAT_TYPES = setOf(
             "embedding", "embeddings", "rerank", "reranker", "image", "images", "text-to-image", "image-generation",

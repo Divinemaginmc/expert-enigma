@@ -12,12 +12,12 @@ import org.junit.Test
 /** Calls参数与「在哪」的纯逻辑:坏参数按空对象处理,站点只从OK的WebRead结果里推。 */
 class CallJsonTest {
     @Test fun parseArgsReturnsAnObjectOrAnEmptyOne() {
-        assertEquals(1, (parseArgs(" ""{"a":1}" "")["a"] as JsonPrimitive).content.toInt())
-        assertEquals(emptyMap<String, kotlinx.serialization.json.JsonElement>(), parseArgs(" "))
+        assertEquals(1, (parseArgs("""{"a":1}""")["a"] as JsonPrimitive).content.toInt())
+        assertEquals(emptyMap<String, kotlinx.serialization.json.JsonElement>(), parseArgs(""))
         assertEquals(emptyMap<String, kotlinx.serialization.json.JsonElement>(), parseArgs("   "))
         assertEquals(emptyMap<String, kotlinx.serialization.json.JsonElement>(), parseArgs("{broken"))
         assertEquals(emptyMap<String, kotlinx.serialization.json.JsonElement>(), parseArgs("[1,2]"))
-        assertEquals(emptyMap<String, kotlinx.serialization.json.JsonElement>(), parseArgs("\"text\" "))
+        assertEquals(emptyMap<String, kotlinx.serialization.json.JsonElement>(), parseArgs("\"text\""))
         assertEquals(emptyMap<String, kotlinx.serialization.json.JsonElement>(), parseArgs("null"))
     }
 
@@ -27,7 +27,7 @@ class CallJsonTest {
             put("currentApp", "com.outer.app"); put("screen", screen)
         }))
         assertEquals(Place.app("com.screen.app"), placeOf(buildJsonObject { put("screen", screen) }))
-        // App 先于 Site,即使站点写在外层", "App 只写在 screen 里
+        // App 先于 Site,即使站点写在外层、App 只写在 screen 里
         assertEquals(Place.app("com.screen.app"), placeOf(buildJsonObject {
             put("currentSite", "outer.example"); put("screen", screen)
         }))

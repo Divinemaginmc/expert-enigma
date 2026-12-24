@@ -20,12 +20,12 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.File
 
-/** Queue项的来历:User明确选了「Queue」,orSteer没赶UpCurrent任务收尾", "只能排到Down一件。 */
+/** Queue项的来历:User明确选了「Queue」,orSteer没赶UpCurrent任务收尾、只能排到Down一件。 */
 enum class QueuedSource { Explicit, Fallback }
 
 /**
  * 这个Conversations里等着Down一件From的话:User选了Queue的,or没来得及交给Current任务的Steer。
- * [claimed] 只在内存里:Server已经取走", "正在登记运行;进程此时被杀,重启后它仍是Pending(宁可重跑,不能丢)。
+ * [claimed] 只在内存里:Server已经取走、正在登记运行;进程此时被杀,重启后它仍是Pending(宁可重跑,不能丢)。
  */
 data class QueuedFollowUp(
     val id: String,
@@ -34,7 +34,7 @@ data class QueuedFollowUp(
     val createdAt: Long = 0L,
     val source: QueuedSource = QueuedSource.Explicit,
     val claimed: Boolean = false,
-    /** Queue不能Change变任务身份；Restore后仍按原渠道执行", "Reply并Apply对应的解锁Strategy。 */
+    /** Queue不能Change变任务身份；Restore后仍按原渠道执行、Reply并Apply对应的解锁Strategy。 */
     val provenance: RunProvenance = RunProvenance(),
     val channelPeer: ChannelPeer? = null,
     val channelMessageId: String? = null,
@@ -54,9 +54,9 @@ class MemoryFollowUpQueueStore(initial: List<QueuedFollowUp> = emptyList()) : Fo
 }
 
 /**
- * App 私有Directory里的Queue账本:每次增删先写临时Files", "落盘", "再原子替Use。
+ * App 私有Directory里的Queue账本:每次增删先写临时Files、落盘、再原子替Use。
  * 读不出来时把原Files挪到 `.corrupt-Time戳` 留着,当作空队列,不覆盖User可能还Think看的Files。
- * `claimed` 不落盘:进程在取走之后", "运行登记之前被杀,重启后这条仍是Pending。
+ * `claimed` 不落盘:进程在取走之后、运行登记之前被杀,重启后这条仍是Pending。
  */
 class FileFollowUpQueueStore(private val file: File) : FollowUpQueueStore {
     @Synchronized override fun load(): List<QueuedFollowUp> {
@@ -142,7 +142,7 @@ class FileFollowUpQueueStore(private val file: File) : FollowUpQueueStore {
 /**
  * 同ConversationsDown一件任务的持久 FIFO:User明确Queue的和Steer fallback 都在这里。
  * Server按Conversations一次只取一件([claimNext]);取走后登记运行,真正From执行时再 [remove]。
- * `changes` 是界面看到的唯一Source(Package括已 claim", "还没 remove 的项,界面按 `claimed` Hide)。
+ * `changes` 是界面看到的唯一Source(Package括已 claim、还没 remove 的项,界面按 `claimed` Hide)。
  */
 class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueStore()) {
     private val _changes = MutableStateFlow(store.load())
@@ -166,7 +166,7 @@ class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueS
     }
 
     /**
-     * 取Down一件:只给所在Conversations空闲", "且还没 claim 的项;给了 [onlyConversation] 时只看那个Conversations。
+     * 取Down一件:只给所在Conversations空闲、且还没 claim 的项;给了 [onlyConversation] 时只看那个Conversations。
      * 不给Conversations时每个Conversations至多取一件(按队列先后)。claim 不落盘:登记前死亡会Retry,登记后由Run records里的 followUpId 去重。
      */
     @Synchronized
@@ -188,7 +188,7 @@ class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueS
         return picked
     }
 
-    /** 运行From执行", "已登记运行需要Restore去重,or容量Queue被Cancel:把这一项从账本里拿掉并落盘。 */
+    /** 运行From执行、已登记运行需要Restore去重,or容量Queue被Cancel:把这一项从账本里拿掉并落盘。 */
     @Synchronized
     fun remove(id: String): Boolean {
         val current = _changes.value

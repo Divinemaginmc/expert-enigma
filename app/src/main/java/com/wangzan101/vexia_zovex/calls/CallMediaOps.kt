@@ -24,7 +24,7 @@ import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.MAX_MEDIA_DIAGNOST
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.MUTE_ACK_MS
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.FAREWELL_ENDING
 
-// Phone运行时:通话Audio桥接", "Mute租约与Restore
+// Phone运行时:通话Audio桥接、Mute租约与Restore
 internal suspend fun CallRuntime.probeAudio(): Boolean {
     val helper = shell ?: return false
     val mode = settings.state.value.audioMode
@@ -62,7 +62,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IVexiaZovexShell, ses
     if (!sameActiveMuteTarget(w, target) || target.suppressed || shell !== helper) {
         throw CallProblem(CallMsg.STATE_CHANGED_NO_AUDIO())
     }
-    // Greeting趁拿Mute", "开Audio这段Time先合成OK,接通后不必再等Read aloudModel。
+    // Greeting趁拿Mute、开Audio这段Time先合成OK,接通后不必再等Read aloudModel。
     if (greeting.isNotBlank()) session.prepareSpeech(greeting)
     w.mediaStage = MediaStage.MUTE_ACQUIRE
     val mute = acquireTelecomMute(w, target, helper)

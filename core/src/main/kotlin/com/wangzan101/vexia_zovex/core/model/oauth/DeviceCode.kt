@@ -17,7 +17,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * 给User看的Device码:User码", "Verify页", "Valid for和轮询Interval。Device码本身不在这里,不进界面", "不进日志。
+ * 给User看的Device码:User码、Verify页、Valid for和轮询Interval。Device码本身不在这里,不进界面、不进日志。
  * [verificationUriComplete] 已经带UpUser码,主机必须在Allow名单里才会用;否则用 [verificationUri]。
  */
 data class DeviceChallenge(
@@ -152,7 +152,7 @@ class DeviceCodeClient(
 }
 
 /**
- * 等到User在Browser里点完,or超时", "Refuse", "Cancel。轮询Interval按Server端Speak的来;[slow_down] 再加 5 秒(RFC 8628)。
+ * 等到User在Browser里点完,or超时、Refuse、Cancel。轮询Interval按Server端Speak的来;[slow_down] 再加 5 秒(RFC 8628)。
  * User在Browser里时 Vexia Zovex 在Background,网络可能一时不通:连着 [MAX_POLL_FAILURES] 次连不Up才算Error,Medium间照常等Down一轮。
  * [sleep] Test里Use成空等;真机用 [delay]。
  */

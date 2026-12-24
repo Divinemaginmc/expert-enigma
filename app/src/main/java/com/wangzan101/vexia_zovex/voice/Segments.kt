@@ -5,8 +5,8 @@ package com.wangzan101.vexia_zovex.voice
  * Medium日文段之间直接相连,OtherText(英文等)段之间加一个空格。纯逻辑,不碰系统。
  */
 class Segments {
-    private var done = " "
-    private var pending = " "
+    private var done = ""
+    private var pending = ""
 
     /** Current这一段的Medium间结果;Back到此刻的全文。 */
     fun partial(text: String): String {
@@ -17,7 +17,7 @@ class Segments {
     /** Current这一段Speech input完了,[text] 是这一段的最终Text。 */
     fun segmentDone(text: String) {
         done = join(done, text.trim())
-        pending = " "
+        pending = ""
     }
 
     /** Done的各段加Up还没Done那段的Medium间结果;松开后等不到最终结果时就用它。 */
@@ -29,7 +29,7 @@ class Segments {
 
         fun split(full: String): SpeechEvent.Partial {
             val n = full.codePointCount(0, full.length)
-            if (n <= TAIL) return SpeechEvent.Partial(" ", full)
+            if (n <= TAIL) return SpeechEvent.Partial("", full)
             val cut = full.offsetByCodePoints(0, n - TAIL)
             return SpeechEvent.Partial(full.substring(0, cut), full.substring(cut))
         }
@@ -41,10 +41,10 @@ class Segments {
             else -> "$a $b"
         }
 
-        /** 紧跟前文", "前面不加空格的标点。 */
+        /** 紧跟前文、前面不加空格的标点。 */
         private const val ATTACHED = ",.!?;:)"
 
-        /** 本身是空白,or属于None空格分词的Text(汉字", "假名及其全角标点)。 */
+        /** 本身是空白,or属于None空格分词的Text(汉字、假名及其全角标点)。 */
         private fun noSpace(cp: Int): Boolean {
             if (Character.isWhitespace(cp)) return true
             when (Character.UnicodeScript.of(cp)) {

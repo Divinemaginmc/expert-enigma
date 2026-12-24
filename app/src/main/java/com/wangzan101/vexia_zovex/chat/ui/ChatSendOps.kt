@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import com.wangzan101.vexia_zovex.chat.ui.ChatReduce.state
 import com.wangzan101.vexia_zovex.chat.ui.ChatReduce.withAttachments
 
-/** Send去:交给前台", "Answer", "带Attachments开任务", "Quoted,Queue条", "Stop", "接管等任务按钮和画Medium画。 */
+/** Send去:交给前台、Answer、带Attachments开任务、Quoted,Queue条、Stop、接管等任务按钮和画Medium画。 */
 internal class ChatSendOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui
     private val libraryImports = session.libraryImports
@@ -45,7 +45,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
     fun quote(from: QuoteMessage.From, text: String) = addAnnotated(from, text)
 
     /** 选Text「Quote & annotate」:把选Medium的一段和批注追加进待发列表;空文本不追加。 */
-    fun addAnnotated(from: QuoteMessage.From, text: String, note: String = " ") {
+    fun addAnnotated(from: QuoteMessage.From, text: String, note: String = "") {
         val t = text.trim()
         if (t.isEmpty()) return
         session.draftConversation()
@@ -90,7 +90,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             return false
         }
         if (ui.importing) return false
-        // Input框里的字(打的", "Speak的", "Paste的):去掉Mini apps页面Value的Mark,见 PageValues
+        // Input框里的字(打的、Speak的、Paste的):去掉Mini apps页面Value的Mark,见 PageValues
         val routed = route(PageValues.plain(text).trim(), ui, check)
         if (routed == Routed.Sent) {
             _ui.value.conversationId?.let(vm::flushPendingMainModel)
@@ -130,7 +130,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             if (desk == null && ui.composer != ComposerMode.Idle) return Routed.NotSent
             return if (sendWithAttachments(goal, ui.attachments, check)) Routed.Importing else Routed.NotSent
         }
-        // 只有Quoted", "没写话时不发
+        // 只有Quoted、没写话时不发
         if (words.isEmpty()) return Routed.NotSent
         if (!check.canStartTask) {
             _ui.update { it.copy(blocked = check.blockers) }
@@ -192,13 +192,13 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             if (shared.attachments.isEmpty()) {
                 vm.drafting.discardSharedDraft(shared)
             } else {
-                val textCleared = shared.copy(text = " ")
+                val textCleared = shared.copy(text = "")
                 sharedDrafts?.save(textCleared)
                 _ui.update { if (it.sharedDraft == shared) it.copy(sharedDraft = textCleared) else it }
             }
         }
         _ui.update {
-            it.copy(input = if (it.input == text) " " else it.input, quote = null)
+            it.copy(input = if (it.input == text) "" else it.input, quote = null)
         }
     }
 
@@ -217,10 +217,10 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
      * AllCopyOK后,把每个Attachments写成一行「Attachments:<路径>(<LargeSmall>)」接在话后面,交给前台派成一件New任务
      * (见 [DeskChatOps.sendFiles]);没接前台时照旧在这条会话里Start。
      * 有Attachments没收Down时保留草稿并列出Error项,由UserRetryorRemove后再Send。
-     * Copy期间Use了Conversations", "Conversations被删orFrom了别的任务就不发了,草稿和AttachmentsChoose留着;
+     * Copy期间Use了Conversations、Conversations被删orFrom了别的任务就不发了,草稿和AttachmentsChoose留着;
      * 凡是CopyOK却没Send去的路,都删掉这次New的副本([ImportResult.discard]),User再发时不会多出一份。
      * Edit后Resend([fromDraft] 为 false)走同一条路:Attachments是这条会话Workspace里已有的Files,不动Input框里的草稿;
-     * 它把截掉旧轮次的 [commit] 留给这里:Confirm要发了(Attachments都收Down了", "还在这个Conversations里)才做,Back false 就不发。
+     * 它把截掉旧轮次的 [commit] 留给这里:Confirm要发了(Attachments都收Down了、还在这个Conversations里)才做,Back false 就不发。
      */
     private fun sendWithAttachments(
         text: String,
@@ -305,7 +305,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
                 if (!draftReplaced) vm.drafting.discardSharedDraft()
                 _ui.update {
                     it.copy(
-                        input = if (!draftReplaced && it.input == submitted.input) " " else it.input,
+                        input = if (!draftReplaced && it.input == submitted.input) "" else it.input,
                         quote = if (!draftReplaced && it.quote == submitted.quote) null else it.quote,
                         attachments = if (keepNewerAttachments) currentAttachments else emptyList(),
                     )
@@ -321,7 +321,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
 
     /** 带Attachments那件任务卡片Up的Title:User的话(Don’t sendQuoted);只发了Files时是Files名。 */
     private fun deskTitle(text: String, items: List<PendingAttachment>): String =
-        QuoteMessage.words(text).trim().ifBlank { items.joinToString("", "") { it.name } }
+        QuoteMessage.words(text).trim().ifBlank { items.joinToString("、") { it.name } }
 
     /** 在Conversations [id] 里FromNew任务 [goal]:界面Up加一问一答,交给Server。 */
     private fun begin(
@@ -356,7 +356,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
                 attachments = nextAttachments,
                 pip = session.gated(PipUi(visible = true)),
                 composer = ComposerMode.Busy,
-                // 这一句如果本来在Queue条Up乐观挂着", "Now已经From,就不能再Show一行
+                // 这一句如果本来在Queue条Up乐观挂着、Now已经From,就不能再Show一行
                 queued = it.queued.filterNot { q -> q.text == goal },
             )
         }
@@ -513,7 +513,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         return true
     }
 
-    /** 气泡Down的「Resend」:把Edit过", "还没Resend的第 [turnIndex] 轮按Now的Look重NewSend去。 */
+    /** 气泡Down的「Resend」:把Edit过、还没Resend的第 [turnIndex] 轮按Now的Look重NewSend去。 */
     fun resendEditedTurn(turnIndex: Int, check: Prerequisites.Check): Boolean {
         val ex = _ui.value.exchanges.getOrNull(turnIndex) ?: return false
         return resend(turnIndex, ex.goal, ex.editHistory, check) { it }
@@ -534,7 +534,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
 
     /**
      * 两个Resend入口共用:截掉第 [turnIndex] 轮及以后,再把 [goal] 交给和Input框Send同一套分发([dispatchResend])。
-     * 截断跟着分发走:带Attachments时要等Files核对过", "Confirm要发了才截,不然Attachments已经不在Workspace时这一轮和后面的轮次就白删了。
+     * 截断跟着分发走:带Attachments时要等Files核对过、Confirm要发了才截,不然Attachments已经不在Workspace时这一轮和后面的轮次就白删了。
      * Resend后这一轮不再是「Edit过还没Resend」,Change前的Versions [history] 跟着New的一轮留Down。[restore] 放回Edit前的Input框草稿。
      */
     private fun resend(turnIndex: Int, goal: String, history: List<String>, check: Prerequisites.Check, restore: (ChatUi) -> ChatUi): Boolean {

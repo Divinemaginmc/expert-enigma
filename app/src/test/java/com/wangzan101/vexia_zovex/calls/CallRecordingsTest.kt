@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
 class CallRecordingsTest {
     @get:Rule val tmp = TemporaryFolder()
 
-    /** 每块异or一Down", "前面加个Mark:Verify确实按块加密", "解密能还原。 */
+    /** 每块异or一Down、前面加个Mark:Verify确实按块加密、解密能还原。 */
     private val cipher = object : KeyCipher {
         override fun encrypt(plain: ByteArray) = byteArrayOf(7) + plain.map { (it.toInt() xor 0x5A).toByte() }
         override fun decrypt(data: ByteArray) = data.drop(1).map { (it.toInt() xor 0x5A).toByte() }.toByteArray()

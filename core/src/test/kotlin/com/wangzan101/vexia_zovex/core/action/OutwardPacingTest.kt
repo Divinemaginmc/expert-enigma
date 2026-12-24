@@ -18,7 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** 对外动作之间的Interval:第一次不等", "隔够了不等", "别的网站各算各的,Interval有UpDown限且随次数变长;执行入口照它等,等的Time记成Wait。 */
+/** 对外动作之间的Interval:第一次不等、隔够了不等、别的网站各算各的,Interval有UpDown限且随次数变长;执行入口照它等,等的Time记成Wait。 */
 class OutwardPacingTest {
     private val limits = OutwardPacing.Limits()
 
@@ -36,7 +36,7 @@ class OutwardPacingTest {
             p.noteDone("example.com", 1_000)
             val gap = p.waitBefore("example.com", 1_000)
             assertTrue("$gap", gap in limits.firstGapMs)
-            // Medium间读页面", "ThinkNext花掉的Time算在Interval里
+            // Medium间读页面、ThinkNext花掉的Time算在Interval里
             assertEquals(gap - 3_000, p.waitBefore("example.com", 4_000))
             assertEquals(0, p.waitBefore("example.com", 1_000 + gap))
         }
@@ -67,7 +67,7 @@ class OutwardPacingTest {
         assertEquals(null, OutwardPacing.siteOf(null, web = false))
     }
 
-    /** 一屏:一个「立即Communication」", "一个普通按钮;Remember点了什么。 */
+    /** 一屏:一个「立即Communication」、一个普通按钮;Remember点了什么。 */
     private class GreetPage : ScreenPort by FakeScreen() {
         val taps = mutableListOf<String>()
         private val shown = listOf(
@@ -88,7 +88,7 @@ class OutwardPacingTest {
         tools.execute(Part.ToolCall("o", "phone_observe", "{}"))
         val pacing = OutwardPacing.human(Random(9))
         val executor = ActionExecutor(tools, OperationGuards(), null, gate = {}, recorder = ActionRecorder(sink, { currentTime }), autonomous = true, pacing = pacing)
-        suspend fun tap(id: String, ref: String) = executor.run(Part.ToolCall(id, "phone_tap", " ""{"ref":"$ref","snapshotId":"s1"}" ""), Origin.Model(1))
+        suspend fun tap(id: String, ref: String) = executor.run(Part.ToolCall(id, "phone_tap", """{"ref":"$ref","snapshotId":"s1"}"""), Origin.Model(1))
         tap("c1", "@e1")
         val gap = pacing.waitBefore("com.jobs", currentTime)
         assertTrue("$gap", gap in limits.firstGapMs)

@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.min
 
 /**
- * Type / Paste / Clear的整块处理:对着Input框写入", "or经Clipboard/Input法降级给自绘Edit器。
+ * Type / Paste / Clear的整块处理:对着Input框写入、or经Clipboard/Input法降级给自绘Edit器。
  * 共享 [AndroidScreen] 的字段与方法经 [screen] 后向Quoted访问。
  */
 internal class TextInput(private val screen: AndroidScreen) {
@@ -44,7 +44,7 @@ internal class TextInput(private val screen: AndroidScreen) {
                     ActionResult.Failed(f.reason, "The referenced control did not expose an editor or a verified Paste menu. If this is a visible input box, give its point instead.")
                 }
                 f.reason != AndroidScreen.NO_FOCUS -> ActionResult.Failed(f.reason)
-                // 屏Up什么都没拿着Input焦点", "也没弹Input法:None框接得住Paste,不去粘(粘了界面别处一动就会被当成「可能打进去了」)
+                // 屏Up什么都没拿着Input焦点、也没弹Input法:None框接得住Paste,不去粘(粘了界面别处一动就会被当成「可能打进去了」)
                 !screen.somethingHoldsInputFocus() -> ActionResult.Failed(AndroidScreen.NO_FOCUS)
                 else -> typeUnseen(text)
             }
@@ -118,7 +118,7 @@ internal class TextInput(private val screen: AndroidScreen) {
                     if (inputUncertain || secret) return null
                     editor?.read()?.let { return it }
                     if (field.refresh() && screen.visibleInputTarget(field)) return ScreenReader.fieldText(field, placeholder, text)
-                    // 有的 App Content一变就Use掉Input控件:Current拿着Input焦点的那个和原来的类型", "资源 ID", "Location都对得Up才Change读它,
+                    // 有的 App Content一变就Use掉Input控件:Current拿着Input焦点的那个和原来的类型、资源 ID、Location都对得Up才Change读它,
                     // 否则算读不回,也不往别的框里写
                     val now = screen.focusedEditable()?.takeIf { screen.sameField(original, it) } ?: return null
                     field = now
@@ -137,8 +137,8 @@ internal class TextInput(private val screen: AndroidScreen) {
                 }
             }
             val textsBefore = if (secret) emptySet() else screen.read().texts.toSet()
-            // 仅在回落旧通道时按拟人节奏一段一段打出来(见 TypingPacing);Password框", "要Paste才收得到的Web框照旧一次写入。
-            // 写不进", "框不接受半截字时Stop,Down面照旧整段写入并读回核对
+            // 仅在回落旧通道时按拟人节奏一段一段打出来(见 TypingPacing);Password框、要Paste才收得到的Web框照旧一次写入。
+            // 写不进、框不接受半截字时Stop,Down面照旧整段写入并读回核对
             StepTimer.typing { typing.leadIn(io, text) }
             typeAndVerify(
                 io, text, AndroidScreen.TYPE_ATTEMPTS,
@@ -159,7 +159,7 @@ internal class TextInput(private val screen: AndroidScreen) {
             AndroidScreen.HINT_READBACK_FROZEN.takeIf { frozen },
             AndroidScreen.HINT_PASTE_UNAVAILABLE.takeIf { pasteUnavailable },
         ).joinToString(" ").ifEmpty { null }
-        // 字可能只是Show出来", "App 并没收到:不能报「一致」
+        // 字可能只是Show出来、App 并没收到:不能报「一致」
         val reported = if (pasteUnavailable && verification != Verification.MISMATCH) Verification.UNKNOWN else verification
         return screen.ok(verification = reported, hint = hint, secret = secret || field.secretEditor, relocatedTo = found.relocatedTo)
     }
@@ -222,7 +222,7 @@ internal class TextInput(private val screen: AndroidScreen) {
         val field = found.node
         val editor = screen.awaitInputEditor(field)
         if (editor != null) {
-            when (val attempt = commitAndVerify(editor, " ")) {
+            when (val attempt = commitAndVerify(editor, "")) {
                 is CommitAttempt.Done -> return screen.ok(verification = attempt.verification, secret = editor.secret, relocatedTo = found.relocatedTo)
                 CommitAttempt.NotSent -> return ActionResult.Failed(
                     AndroidScreen.INPUT_NOT_SENT,
@@ -231,8 +231,8 @@ internal class TextInput(private val screen: AndroidScreen) {
                 CommitAttempt.Fallback -> Unit
             }
         }
-        val cleared = if (screen.inWebView(field)) screen.inputText(field, " ") else {
-            if (screen.setText(field, " ")) AsciiTextKeys.DISPATCHED else AsciiTextKeys.NOT_SENT
+        val cleared = if (screen.inWebView(field)) screen.inputText(field, "") else {
+            if (screen.setText(field, "")) AsciiTextKeys.DISPATCHED else AsciiTextKeys.NOT_SENT
         }
         return when (cleared) {
             null -> ActionResult.Failed(AndroidScreen.PASTE_UNAVAILABLE, AndroidScreen.HINT_PASTE_BLOCKED)
@@ -250,9 +250,9 @@ internal class TextInput(private val screen: AndroidScreen) {
     // ---------- 树里看不到的Input框 ----------
 
     /**
-     * 往这一点Up的Input框里Type:先点它,等界面安静;点出了树里看得到", "拿着焦点的Input框就照常对着它打,
-     * 否则按 [typeUnseen] Paste并核对,Paste前的屏UpText在点完之后读(点出的光标", "键盘不算打进去的字)。
-     * 点了就Use到别的 App(点到了链接", "按钮)时不Type。
+     * 往这一点Up的Input框里Type:先点它,等界面安静;点出了树里看得到、拿着焦点的Input框就照常对着它打,
+     * 否则按 [typeUnseen] Paste并核对,Paste前的屏UpText在点完之后读(点出的光标、键盘不算打进去的字)。
+     * 点了就Use到别的 App(点到了链接、按钮)时不Type。
      */
     internal suspend fun typeAt(x: Int, y: Int, text: String): ActionResult = withContext(Dispatchers.IO) {
         if (!screen.hasDisplay) return@withContext AndroidScreen.NO_APP_OPEN
@@ -433,7 +433,7 @@ internal class TextInput(private val screen: AndroidScreen) {
     }
 
     /**
-     * ClipboardUse成 [text]", "Select all", "Paste,给 App 留出异步ReadTime再还原。Back null:Clipboard不能安全Use(读不到User原来的Content),
+     * ClipboardUse成 [text]、Select all、Paste,给 App 留出异步ReadTime再还原。Back null:Clipboard不能安全Use(读不到User原来的Content),
      * 什么都没动。Press key结果沿用 [AsciiTextKeys] 三态;只有正文按DownConfirm没投递才是 NOT_SENT。
      * StandardPaste动作存在时只调它一次,Back false 也按不Confirm处理,不再补发 Ctrl+V。
      */
@@ -644,6 +644,6 @@ internal class TextInput(private val screen: AndroidScreen) {
     }
 }
 
-/** Input法通道一次Submit后的读回核对:和 [typeAndVerify] 同一种归一(去空白", "全角半角统一),Input框orInput法把字转成全角不算打错。 */
+/** Input法通道一次Submit后的读回核对:和 [typeAndVerify] 同一种归一(去空白、全角半角统一),Input框orInput法把字转成全角不算打错。 */
 internal fun commitReadback(actual: String, text: String): Verification =
     if (normText(actual) == normText(text)) Verification.MATCH else Verification.MISMATCH

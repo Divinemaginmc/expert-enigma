@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Settings里「Default digital assistant」那一组:Vexia Zovex 此刻是不是Default数字助理(回到页面时重New看),点了去系统里选;
- * Built-in helper连着", "还没设时多一行「Set it with the built-in helper」。
+ * Built-in helper连着、还没设时多一行「Set it with the built-in helper」。
  */
 @Composable
 fun AssistantRoleRow() {

@@ -6,16 +6,16 @@ import java.net.URLEncoder
 internal object MarkdownText {
     private val SPECIAL = setOf('\\', '`', '*', '_', '[', ']', '<', '>', '|', '#', '!', '~')
 
-    /** 命名实体Quoted(&amp;", "&copy;)会被渲染器解码;数字Quoted里的 # 已经转义,None管。 */
+    /** 命名实体Quoted(&amp;、&copy;)会被渲染器解码;数字Quoted里的 # 已经转义,None管。 */
     private val NAMED_ENTITY = Regex("&[A-Za-z][A-Za-z0-9]*;")
 
     private fun needsEscape(text: String, i: Int): Boolean =
         text[i] in SPECIAL || (text[i] == '&' && NAMED_ENTITY.matchesAt(text, i))
 
     /**
-     * User原话", "Title", "Speak明这类Plain text:转义会被 Markdown 解释成结构or HTML 的字符。
+     * User原话、Title、Speak明这类Plain text:转义会被 Markdown 解释成结构or HTML 的字符。
      * 成对的 ~~ 会被解释成Delete线,整字符集转义。Line start另有整行结构:
-     * -/+ 开列表", "连续 =/- 把Up一行抬成 setext Title", "数字+.or)开有序列表,都要转义Line start字符。
+     * -/+ 开列表、连续 =/- 把Up一行抬成 setext Title、数字+.or)开有序列表,都要转义Line start字符。
      */
     fun plain(text: String): String = buildString(text.length) {
         var lineStart = true
@@ -82,7 +82,7 @@ internal object MarkdownText {
     fun destination(url: String): String? {
         val trimmed = url.trim()
         if (!trimmed.startsWith("http://", ignoreCase = true) && !trimmed.startsWith("https://", ignoreCase = true)) return null
-        val safe = trimmed.replace("<", "%3C").replace(">", "%3E").replace("\r", " ").replace("\n", "%0A")
+        val safe = trimmed.replace("<", "%3C").replace(">", "%3E").replace("\r", "").replace("\n", "%0A")
         return "<$safe>"
     }
 

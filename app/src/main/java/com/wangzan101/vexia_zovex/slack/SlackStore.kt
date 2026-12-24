@@ -25,7 +25,7 @@ data class SlackAccount(
     val botUserId: String,
     val botName: String,
     val teamId: String,
-    val teamName: String = " ",
+    val teamName: String = "",
     val ownerUserId: String,
     val dmChannelId: String,
     val enabled: Boolean = true,
@@ -111,7 +111,7 @@ class SlackStore internal constructor(
         return acc.ownerUserId == userId && acc.dmChannelId == channelId
     }
 
-    /** 已绑定", "Open着,且是主人的私信Conversations,or群聊开关还让收的群里那一方。 */
+    /** 已绑定、Open着,且是主人的私信Conversations,or群聊开关还让收的群里那一方。 */
     @Synchronized fun accepts(peer: ChannelPeer): Boolean {
         val acc = _account.value ?: return false
         if (!acc.enabled || peer.channelId != SlackChannel.ID) return false
@@ -161,7 +161,7 @@ class SlackStore internal constructor(
     /** 离线补收从这条之后From;还没收过Messages(刚Pairing)时为空,不补。 */
     @Synchronized internal fun catchUpCursor(): String? = state.dmHistoryCursor
 
-    /** 重连前拍Down补Collapse点(顶层游标", "各Messages列游标", "Recent私信列和Current追问列),避免刚连Up时的Realtime事件盖掉漏收窗口。 */
+    /** 重连前拍Down补Collapse点(顶层游标、各Messages列游标、Recent私信列和Current追问列),避免刚连Up时的Realtime事件盖掉漏收窗口。 */
     @Synchronized internal fun catchUpState(account: SlackAccount? = _account.value): SlackCatchUpState {
         val lastThread = account?.let { state.recentThreads[peerKey(ChannelPeer(SlackChannel.ID, it.ownerUserId, it.dmChannelId))] }
         return SlackCatchUpState(

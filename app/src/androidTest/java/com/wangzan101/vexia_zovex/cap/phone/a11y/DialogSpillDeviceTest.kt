@@ -16,12 +16,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机Test:Background进程在主屏UpOpen一个Conversations框样式的页面(Sign inVerify", "Account确认一类要User在主屏点确认的弹窗)。
+ * 真机Test:Background进程在主屏UpOpen一个Conversations框样式的页面(Sign inVerify、Account确认一类要User在主屏点确认的弹窗)。
  * 这种弹窗要留在主屏给User;Vexia Zovex 的屏不该被它盖住,也不该把它挪到Background屏Up。
  */
 @RunWith(AndroidJUnit4::class)
 class DialogSpillDeviceTest {
-    // 和任务里一样,屏的尺寸", "密度同主屏:挪过来的页面不必因尺寸变了重建
+    // 和任务里一样,屏的尺寸、密度同主屏:挪过来的页面不必因尺寸变了重建
     private val agent = run {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val m = android.util.DisplayMetrics().also {
@@ -43,7 +43,7 @@ class DialogSpillDeviceTest {
         agent.release()
     }
 
-    /** 主屏Up各窗口的类型", "Package和范围:Conversations框样式的窗口明显比整屏Small。 */
+    /** 主屏Up各窗口的类型、Package和范围:Conversations框样式的窗口明显比整屏Small。 */
     private fun dumpMainWindows(label: String) {
         val service = DeviceSupport.service()
         for (w in service.windowsOn(Display.DEFAULT_DISPLAY)) {

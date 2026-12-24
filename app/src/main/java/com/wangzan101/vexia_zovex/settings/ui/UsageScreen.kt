@@ -122,7 +122,7 @@ enum class UsagePreset(private val labelRes: Int) {
 /** By model排行里的一行:[share] 是占这一排(All providers,or选Medium的那家)的比例。 */
 data class ModelRank(val provider: ProviderUsage, val model: ModelUsage, val share: Double)
 
-/** Token usage的Text", "数字写法和图表用的Small规则。 */
+/** Token usage的Text、数字写法和图表用的Small规则。 */
 object UsageCopy {
     val TITLE: String get() = tr(R.string.usage_title)
     val NONE: String get() = tr(R.string.usage_none)
@@ -145,8 +145,8 @@ object UsageCopy {
     const val COLORED = 3
 
     /**
-     * token 数:一万以Down照写;往Up按万", "亿,保留三位有效数字(四舍五入,去掉末尾的 0),
-     * 例如 8765", "1.23 万", "12.3 万", "123 万", "1.5 亿;繁体写成萬", "億。
+     * token 数:一万以Down照写;往Up按万、亿,保留三位有效数字(四舍五入,去掉末尾的 0),
+     * 例如 8765、1.23 万、12.3 万、123 万、1.5 亿;繁体写成萬、億。
      */
     fun tokens(n: Long): String {
         if (n < 10_000) return n.toString()
@@ -220,7 +220,7 @@ object UsageCopy {
         }
     }
 
-    /** 趋势图Down面的刻度:按Small时写「18:00」(此刻那一格写「Now」),按天", "按周写「10/27」(Today写「Today」)。 */
+    /** 趋势图Down面的刻度:按Small时写「18:00」(此刻那一格写「Now」),按天、按周写「10/27」(Today写「Today」)。 */
     fun axis(b: UsageBucket, step: UsageStep, today: LocalDate, last: Boolean = false): String = when {
         step == UsageStep.Hour && last -> tr(R.string.usage_now)
         step == UsageStep.Hour -> "%d:%02d".format(b.start.hour, b.start.minute)
@@ -239,10 +239,10 @@ object UsageCopy {
         }
     }
 
-    /** 这家Providers在图表里用第几种颜色;排在 [COLORED] 家之后的为 null(灰色", "趋势图里归「Other」)。 */
+    /** 这家Providers在图表里用第几种颜色;排在 [COLORED] 家之后的为 null(灰色、趋势图里归「Other」)。 */
     fun colorSlot(p: ProviderUsage): Int? = p.order.takeIf { it < COLORED }
 
-    /** 网格线的顶:不Small于 [max] 的 1", "2", "4", "6", "8 乘 10 的幂,一半处的刻度也是整数。 */
+    /** 网格线的顶:不Small于 [max] 的 1、2、4、6、8 乘 10 的幂,一半处的刻度也是整数。 */
     fun niceMax(max: Long): Long {
         if (max <= 0) return 1
         var scale = 1L
@@ -261,8 +261,8 @@ object UsageCopy {
 }
 
 /**
- * Settings › Token usage。选Time和ViewTotal及三张图：Trend(By provider叠起来)", "
- * By provider排行(点一家选Medium,再点Cancel)", "By model排行(可切Providers)。选Medium的Providers只影响图里亮哪家", "Model列哪家的,
+ * Settings › Token usage。选Time和ViewTotal及三张图：Trend(By provider叠起来)、
+ * By provider排行(点一家选Medium,再点Cancel)、By model排行(可切Providers)。选Medium的Providers只影响图里亮哪家、Model列哪家的,
  * Total始终是All。账本每记一笔([UsageLedger.version])就重New统计;本地Time zone在统计时Use算。
  * CurrentMain model那家的余额在Conversations的用量面板里看。
  */
@@ -401,7 +401,7 @@ fun UsageContent(
 
 private fun seriesColor(c: VexiaZovexColors, p: ProviderUsage): Color = UsageCopy.colorSlot(p)?.let { c.series.getOrNull(it) } ?: c.seriesOther
 
-/** Total卡:Large字是Input加Output,Down面一排Input", "Output", "Cache hits", "Calls次数。 */
+/** Total卡:Large字是Input加Output,Down面一排Input、Output、Cache hits、Calls次数。 */
 @Composable
 private fun TotalsCard(t: UsageTotals) {
     val c = VexiaZovexTheme.colors
@@ -472,7 +472,7 @@ private fun EmptyCard() {
 }
 
 /**
- * 排行的一行:Name", "横条(颜色是Providers的)", "用量和占比。[dim] 时整行变淡(选了别的Providers),[bold] 时Name加粗(选Medium的);
+ * 排行的一行:Name、横条(颜色是Providers的)、用量和占比。[dim] 时整行变淡(选了别的Providers),[bold] 时Name加粗(选Medium的);
  * [muted] 的Name用辅助Text色(Deleted的Providers)。
  */
 @Composable
@@ -518,7 +518,7 @@ private val RankMono = VexiaZovexType.Hint.copy(fontWeight = FontWeight.Medium, 
 private val RankValue = VexiaZovexType.Caption
 private val RankShare = VexiaZovexType.Micro
 
-/** 切UseProviders的胶囊:选Medium时Accent color实底;[deleted] 的Name变淡", "后面写「" (deleted)"」。 */
+/** 切UseProviders的胶囊:选Medium时Accent color实底;[deleted] 的Name变淡、后面写「（Deleted）」。 */
 @Composable
 private fun UsageChip(text: String, selected: Boolean, onClick: () -> Unit, deleted: Boolean = false, tag: String) {
     val c = VexiaZovexTheme.colors
@@ -546,7 +546,7 @@ private val ChipText = VexiaZovexType.Body.copy(fontWeight = FontWeight.Medium)
 private data class StackPart(val slot: Int?, val tokens: Long)
 
 /**
- * Trend:每格一根柱子,By provider叠起来(有颜色的在Down", "「Other」在最Up),段与段", "柱与柱之间留 2dp,每根柱子顶Up圆角 4dp。
+ * Trend:每格一根柱子,By provider叠起来(有颜色的在Down、「Other」在最Up),段与段、柱与柱之间留 2dp,每根柱子顶Up圆角 4dp。
  * Right边留一列写两条虚线网格的刻度(整数的顶和一半)。点一根在Up方写出这一格的合计和各家的用量,再点一次Collapse;
  * 选了Providers时别家的段淡到四分之一。
  */
@@ -657,7 +657,7 @@ private fun GridLabel(text: String, modifier: Modifier) {
 
 private val GridText = VexiaZovexType.Micro
 
-/** 点Medium一根柱子时的Speak明:哪段Time", "合计,Down面各家Providers各一行(按用量从多到少);横向对着那根柱子,不Images的LeftRight边。 */
+/** 点Medium一根柱子时的Speak明:哪段Time、合计,Down面各家Providers各一行(按用量从多到少);横向对着那根柱子,不Images的LeftRight边。 */
 @Composable
 private fun TrendTip(b: UsageBucket, report: UsageReport, index: Int, gutter: Dp, today: LocalDate) {
     val c = VexiaZovexTheme.colors

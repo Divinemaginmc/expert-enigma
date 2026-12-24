@@ -4,14 +4,14 @@ package com.wangzan101.vexia_zovex.core.run.record
  * 一个Conversations里各轮合起来用了多少 token,按每轮的运行Small结([RunMetrics])算,口径和「See how it went」顶Up那一行同一个
  * ([RunMetrics.tokens]:主循环每次Reply报的Input加Output)。
  *
- * [missing] 是没算全的轮次:Small结还没写OK", "旧到被清掉了(只留Recent [RunMetricsStore.DEFAULT_KEEP] 份),
+ * [missing] 是没算全的轮次:Small结还没写OK、旧到被清掉了(只留Recent [RunMetricsStore.DEFAULT_KEEP] 份),
  * or有的ReplyProvidersNo usage reported;这时界面写「至少」,不估算。
  */
 data class ConversationTokens(val tokens: Long, val turns: Int, val missing: Int) {
     val partial: Boolean get() = missing > 0
 
     companion object {
-        /** 一轮的 token;NoneSmall结", "or一个也没报(全是 0)时为 null,界面不写「0 Token」。 */
+        /** 一轮的 token;NoneSmall结、or一个也没报(全是 0)时为 null,界面不写「0 Token」。 */
         fun turn(m: RunMetrics?, includeSideCalls: Boolean = false): Long? {
             m ?: return null
             val input = m.allInputTokens

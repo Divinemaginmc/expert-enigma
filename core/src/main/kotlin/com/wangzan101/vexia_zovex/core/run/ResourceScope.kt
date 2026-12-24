@@ -5,7 +5,7 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
 /**
- * 一组同生共死的系统资源(Virtual display", "WebShow等):用 [acquire] 建,建OK当场登记,[close] 时按登记的反序放掉。
+ * 一组同生共死的系统资源(Virtual display、WebShow等):用 [acquire] 建,建OK当场登记,[close] 时按登记的反序放掉。
  * 「建完交回Calls方再记到字段」MediumInterval着一次Suspend,任务恰在这时Cancel,建OK东西就没人记得放;登记在建的同一段里做,就None这个空档。
  * 任意线程Ready;每个资源只放一次,[close] 可重复调。
  */

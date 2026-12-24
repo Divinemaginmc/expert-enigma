@@ -61,15 +61,15 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlin.math.roundToInt
 
-/** Sidebar里的一个功能:存顺序用的 [key]", "图标", "Name", "Test标签和点了做什么。 */
+/** Sidebar里的一个功能:存顺序用的 [key]、图标、Name、Test标签和点了做什么。 */
 internal data class DrawerEntry(val key: String, val icon: ImageVector, val label: String, val tag: String, val onClick: () -> Unit)
 
 /** 顺序里的分界线(「More」那一行):它Up面的功能Show在Sidebar,Down面的收在「More」里。 */
 internal const val NAV_DIVIDER = "|"
 
 /**
- * 第一次Open时:让 AI 用 Vexia Zovex", "Messaging channels", "Browser排最前(在Phone外面找 Vexia Zovex", "Vexia Zovex 最不一样的两件事和最常用的Tools),
- * Saved tasks", "Scheduled task跟着;Files和其余收在「More」里。
+ * 第一次Open时:让 AI 用 Vexia Zovex、Messaging channels、Browser排最前(在Phone外面找 Vexia Zovex、Vexia Zovex 最不一样的两件事和最常用的Tools),
+ * Saved tasks、Scheduled task跟着;Files和其余收在「More」里。
  */
 internal val DefaultNavOrder = listOf("connect", "channels", "browser", "saved", "plans", NAV_DIVIDER, "files", "mini", "calls", "teach")
 
@@ -121,7 +121,7 @@ private const val LONG = 3
  * Sidebar的功能列表:一行一个功能,「More」那一行是分界线,Up面的Show在Sidebar,Down面的Collapse来,点它原地ExpandorCollapse。
  * Expand时「More」连同收着的几项垫一块淡底,像拉开的一格抽屉;「More」这一行Right边写着可以Long-pressing拖动。
  * 按住一行约 0.4 秒(振一Down)它浮起来,拖动排序;拖过分界线就放进or拿出Sidebar,拖的时候分界线写清UpDown各是什么。
- * 收着时Long-pressing会先Expand,放Down后Restore原来的Look。None障碍里每行有Move up", "Move down", "放到Sidebar / 从Sidebar移走。
+ * 收着时Long-pressing会先Expand,放Down后Restore原来的Look。None障碍里每行有Move up、Move down、放到Sidebar / 从Sidebar移走。
  */
 @Composable
 internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modifier) {

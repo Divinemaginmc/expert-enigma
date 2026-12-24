@@ -7,17 +7,17 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /**
  * DownloadAddress的白名单,App Update和Voice packs共用。Address只能是「官方Address」本身,or「Built in/UserAdd的镜像前缀 + 官方Address」。
- * 镜像本身仍由User信任;Download完照样校验LargeSmall", "摘要(UpdatePackage还验签名),Address放宽不会让别的Files装进来。
+ * 镜像本身仍由User信任;Download完照样校验LargeSmall、摘要(UpdatePackage还验签名),Address放宽不会让别的Files装进来。
  *
  * - UpdatePackage([suffix] 为 `.apk`):官方Address只能是 Vexia Zovex 仓库的 HTTPS 发布Attachments。
  * - Voice packs([suffix] 为空):官方Address是清单给出的 Release AddressorUp游Address,Calls方传入这个Files的精确Address。
  *   Release Address同样是 Vexia Zovex 仓库的发布Attachments;Up游Address只认 HuggingFace 固定Submit(`/resolve/<Submit>/`),
- *   以及清单里单独写明", "同样固定Submit的 GitHub 原始Files(License证原文)。镜像只镜像 GitHub 发布Attachments。
+ *   以及清单里单独写明、同样固定Submit的 GitHub 原始Files(License证原文)。镜像只镜像 GitHub 发布Attachments。
  */
 object DownloadUrls {
     private val release = "${VexiaZovexLinks.RELEASES}/download/".toHttpUrl()
     private val commit = "[0-9a-f]{40}"
-    /** Up游主机和它的固定Submit路径形式:`/<作者>/<仓库>/resolve/<Submit>/…`", "`/<作者>/<仓库>/<Submit>/…`。 */
+    /** Up游主机和它的固定Submit路径形式:`/<作者>/<仓库>/resolve/<Submit>/…`、`/<作者>/<仓库>/<Submit>/…`。 */
     private val upstream = mapOf(
         "huggingface.co" to Regex("/[^/]+/[^/]+/resolve/$commit/.+"),
         "raw.githubusercontent.com" to Regex("/[^/]+/[^/]+/$commit/.+"),

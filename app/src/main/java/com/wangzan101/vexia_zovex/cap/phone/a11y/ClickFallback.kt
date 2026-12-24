@@ -6,7 +6,7 @@ import kotlin.math.hypot
 
 /**
  * Tap通道兜底的纯逻辑判据:
- * - [mayBeOutward]:按钮Textor资源 ID 像Send", "Submit", "Pay", "Delete", "确认等对外or不可逆动作时不补点第二条通道,宁可只试一次;
+ * - [mayBeOutward]:按钮Textor资源 ID 像Send、Submit、Pay、Delete、确认等对外or不可逆动作时不补点第二条通道,宁可只试一次;
  * - [pickTarget]:坐标TapNone反应时,在Package含 (x, y) 的可点目标里挑面积最Small且不超过整屏比例Up限的一个Change走节点Tap。
  */
 internal object ClickFallback {
@@ -25,8 +25,8 @@ internal object ClickFallback {
     )
 
     /**
-     * 开关类按钮:第二条通道再点一次会把刚Open的Status关回去(收藏", "关注", "点赞", "Mute),
-     * or重复发起(Answer", "Dial)。自绘图标只Use颜色时画面差不到 3 格,树也不变,只能靠Name拦。
+     * 开关类按钮:第二条通道再点一次会把刚Open的Status关回去(收藏、关注、点赞、Mute),
+     * or重复发起(Answer、Dial)。自绘图标只Use颜色时画面差不到 3 格,树也不变,只能靠Name拦。
      */
     private val STATEFUL_CJK = setOf("关注", "订阅", "收藏", "点赞", "喜欢", "Mute", "Answer", "Dial", "Hang up")
     private val STATEFUL_EN = setOf(
@@ -69,10 +69,10 @@ internal object ClickFallback {
     }
 
     /**
-     * Nameor资源 ID 像Send", "Submit", "支付", "Delete", "确认按钮,or是开关类按钮时Back true,
+     * Nameor资源 ID 像Send、Submit、支付、Delete、确认按钮,or是开关类按钮时Back true,
      * 不Automatic补点第二条通道:宁可这次点不动,也不能把刚Open的Status点回去or重复发起。
      * [clickable] 为 true(Default)时,[label] 和点之前的不可逆判定(IrreversibleDetector 的 elementHit)查的是同一类Name:
-     * 点的节点", "它的可点祖先", "候选,没Name的可点容器是子节点的字连起来的。这时不可逆词和那边一样不看总长:
+     * 点的节点、它的可点祖先、候选,没Name的可点容器是子节点的字连起来的。这时不可逆词和那边一样不看总长:
      * 英文按钮常带对象(「Send message to …」),容器的Name常带金额(「立即支付 ¥1,299.00 (含运费…)」)。
      * 传 false 的是点Down那片里不可点的正文,只查 [MAX_BUTTON_LABEL_LEN] 字以内的。
      */
@@ -80,7 +80,7 @@ internal object ClickFallback {
         val trimmed = label?.trim().orEmpty()
         val short = trimmed.isNotEmpty() && trimmed.length <= MAX_BUTTON_LABEL_LEN
         if ((short || (clickable && trimmed.isNotEmpty())) && IrreversibleDetector.matchName(trimmed) != null) return true
-        // 确认词", "英文开关词整串比,Chinese开关词按Package含比(「点赞(12)」),长段正文里容易出现,都只查短的
+        // 确认词、英文开关词整串比,Chinese开关词按Package含比(「点赞(12)」),长段正文里容易出现,都只查短的
         if (short) {
             val norm = Hant.fold(trimmed).filterNot(Char::isWhitespace).lowercase().trimEnd { !it.isLetterOrDigit() }
             if (norm in CONFIRM_WORDS) return true
@@ -95,7 +95,7 @@ internal object ClickFallback {
     }
 
     /**
-     * 从候选里挑出Package含 ([x], [y])", "非Scroll容器", "非 WebView", "非对外动作且尺寸不过Large的最Small可点目标;
+     * 从候选里挑出Package含 ([x], [y])、非Scroll容器、非 WebView、非对外动作且尺寸不过Large的最Small可点目标;
      * 面积相同时选Medium心离 ([x], [y]) Recent的。
      */
     fun <T> pickTarget(

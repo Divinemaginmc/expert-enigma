@@ -18,7 +18,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 真机Test:不重要节点能读到", "焦点变化算变化", "Notes语有Mark", "Input控件被Use掉后仍能核实。 */
+/** 真机Test:不重要节点能读到、焦点变化算变化、Notes语有Mark、Input控件被Use掉后仍能核实。 */
 @RunWith(AndroidJUnit4::class)
 class ScreenAccuracyTest {
     private val agent = DeviceSupport.newAgent()
@@ -112,9 +112,9 @@ class ScreenAccuracyTest {
         ok(screen.openApp(DeviceSupport.SETTINGS, cold = true))
         val before = snapUntil { s -> s.elements.any { it.clickable && it.name.startsWith("WLAN") } }
         val tools = com.wangzan101.vexia_zovex.core.assembly.toolDispatcher(screen)
-        val r = tools.runAction(com.wangzan101.vexia_zovex.core.model.Part.ToolCall("c1", "phone_scroll", " ""{"direction":"down"}" "")).content
+        val r = tools.runAction(com.wangzan101.vexia_zovex.core.model.Part.ToolCall("c1", "phone_scroll", """{"direction":"down"}""")).content
         assertEquals(r.toString(), "true", r["changed"].toString())
-        assertEquals(r.toString(), "\"up\" ", r["fingerMoved"].toString())
+        assertEquals(r.toString(), "\"up\"", r["fingerMoved"].toString())
         val after = screen.snapshot()
         val newNames = after.elements.map { it.name }.toSet() - before.elements.map { it.name }.toSet()
         val wlan = after.elements.firstOrNull { it.name.startsWith("WLAN") }
@@ -131,7 +131,7 @@ class ScreenAccuracyTest {
         assumeTrue("no calculator app", pkg != null)
         ok(screen.openApp(pkg!!, cold = true))
         var s = snapUntil(8_000) { snap -> snap.elements.any { it.clickable && it.name == "1" } }
-        // 计算器会保留Up次的Input,只要求按完后出现一个以 123 结尾", "之前None的ShowValue
+        // 计算器会保留Up次的Input,只要求按完后出现一个以 123 结尾、之前None的ShowValue
         val before = s.elements.map { it.name }.toSet()
         for (digit in listOf("1", "2", "3")) {
             val key = s.elements.first { it.clickable && it.name == digit }

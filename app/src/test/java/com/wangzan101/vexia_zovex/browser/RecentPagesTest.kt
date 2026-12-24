@@ -21,7 +21,7 @@ class RecentPagesTest {
         r.add("https://b.example.com/", null); now += 10
         r.add("https://c.example.com/", "C")
         assertEquals(listOf("https://c.example.com/", "https://b.example.com/", "https://a.example.com/"), r.entries.value.map { it.url })
-        assertEquals(" ", r.entries.value[1].title)
+        assertEquals("", r.entries.value[1].title)
         assertEquals(r.entries.value, store().entries.value)
     }
 
@@ -68,7 +68,7 @@ class RecentPagesTest {
     @Test
     fun retitleKeepsOrder() {
         val r = store()
-        r.add("https://a.example.com/", " "); now += 10
+        r.add("https://a.example.com/", ""); now += 10
         r.add("https://b.example.com/", "B")
         r.retitle("https://a.example.com/", "A 页面")
         assertEquals(listOf("B", "A 页面"), r.entries.value.map { it.title })

@@ -99,7 +99,7 @@ class SkydiveSearchFocusTest {
         assertFalse(gate.hasPending)
     }
 
-    /** 唤起命令Error", "协程Cancelor舞台Turn off时都应及时ClearWait者并明确Error。 */
+    /** 唤起命令Error、协程Cancelor舞台Turn off时都应及时ClearWait者并明确Error。 */
     @Test fun searchFocusCleansUpOnLaunchFailureCancellationAndClose() = runTest {
         val gate = SearchFocusGate(timeoutMs = 1_200L)
 

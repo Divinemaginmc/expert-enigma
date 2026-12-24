@@ -58,16 +58,16 @@ class ChatRowsTest {
         val previous = List(30) { Exchange("问题 $it", emptyList(), ExchangeStatus.Done("Answer $it", null), live = false) }
         val oldTail = count(previous) - 1
         val sent = previous + Exchange("刚Send的New一轮", emptyList(), ExchangeStatus.Working, live = true)
-        // New一轮是User气泡", "任务卡片", "Answer三项。这个目标只依赖CurrentStatus,与旧布局里有几项None关。
+        // New一轮是User气泡、任务卡片、Answer三项。这个目标只依赖CurrentStatus,与旧布局里有几项None关。
         assertEquals(oldTail + 3, count(sent) - 1)
     }
 
     @Test
     fun streamingAnswerAndOptionalRowsStayAlignedWithTheDsl() {
         val working = Exchange("问", emptyList(), ExchangeStatus.Working, live = true, draft = "正在Answer")
-        // 原话", "任务卡片", "正在长出来的Answer", "Answer
+        // 原话、任务卡片、正在长出来的Answer、Answer
         assertEquals(4, count(listOf(working)))
-        // 办完:原话", "Collapse的那一行(有Run records可看)", "Answer
+        // 办完:原话、Collapse的那一行(有Run records可看)、Answer
         val done = working.copy(status = ExchangeStatus.Done("Answer", null), draft = null, runId = "run")
         assertEquals(3, count(listOf(done)))
         assertEquals(4, count(listOf(done), phoneSetupRow = -1))
@@ -97,12 +97,12 @@ class ChatRowsTest {
         val list = listOf(ex)
         // 别的Conversations触发的:这里不Show
         assertEquals(null, phoneSetupRow(PhoneSetupPrompt.Need("other", "run-1"), "c", list))
-        // 本Conversations", "编号对得Up:跟在那轮后面
+        // 本Conversations、编号对得Up:跟在那轮后面
         assertEquals(0, phoneSetupRow(PhoneSetupPrompt.Need("c", "run-1"), "c", list))
-        // 本Conversations", "编号对不Upor没开出Records:挂Last
+        // 本Conversations、编号对不Upor没开出Records:挂Last
         assertEquals(-1, phoneSetupRow(PhoneSetupPrompt.Need("c", "run-9"), "c", list))
         assertEquals(-1, phoneSetupRow(PhoneSetupPrompt.Need("c", null), "c", list))
-        // None触发", "None轮次:都不Show
+        // None触发、None轮次:都不Show
         assertEquals(null, phoneSetupRow(null, "c", list))
         assertEquals(null, phoneSetupRow(PhoneSetupPrompt.Need("c", "run-1"), "c", emptyList()))
     }

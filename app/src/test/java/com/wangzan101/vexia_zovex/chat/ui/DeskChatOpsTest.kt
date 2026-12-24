@@ -116,7 +116,7 @@ class DeskChatOpsTest {
     private val ready = SystemStatus(34, BuiltinShellStatus.Running, AccessibilityState.On, notificationsAllowed = true)
     private val ok = Prerequisites.check(ready, hasMainModel = true)
 
-    /** Background任务Port:派出的任务各有一条可Change的Status流,编号 child-1", "child-2…… */
+    /** Background任务Port:派出的任务各有一条可Change的Status流,编号 child-1、child-2…… */
     private class FakePort : DeskTaskPort {
         val states = LinkedHashMap<String, MutableStateFlow<TaskState>>()
         val dispatched = mutableListOf<String>()
@@ -125,7 +125,7 @@ class DeskChatOpsTest {
 
         override fun dispatch(words: String, note: String, parentConversation: String, resultOf: String?): DispatchOutcome {
             val id = "child-${states.size + 1}"
-            states[id] = MutableStateFlow(TaskState.Running(1, " "))
+            states[id] = MutableStateFlow(TaskState.Running(1, ""))
             dispatched += words
             return DispatchOutcome.Started(id)
         }
@@ -133,7 +133,7 @@ class DeskChatOpsTest {
         override suspend fun dispatchWithFiles(parentConversation: String, prepare: suspend (child: String) -> String?): DispatchOutcome {
             val id = "child-${states.size + 1}"
             val words = prepare(id) ?: return DispatchOutcome.Failed("not_prepared")
-            states[id] = MutableStateFlow(TaskState.Running(1, " "))
+            states[id] = MutableStateFlow(TaskState.Running(1, ""))
             dispatched += words
             return DispatchOutcome.Started(id)
         }
@@ -167,7 +167,7 @@ class DeskChatOpsTest {
         fun drawer(): DrawerSections {
             val id = vm.ui.value.conversationId
             val deskLine = deskWorkLine(id, vm.runningByShown.value, vm::runningGoal)
-            val current = CurrentConversation(id, vm.busy() || deskLine != null, ChatCopy.title(vm.ui.value.exchanges), " ")
+            val current = CurrentConversation(id, vm.busy() || deskLine != null, ChatCopy.title(vm.ui.value.exchanges), "")
             val deleted = vm.deleted.value
             return drawerSections(vm.withDrafts(store.list(includeArchived = true)).filter { it.id !in deleted },
                 current, vm.otherRunning.value.filter { it !in deleted }, vm::runningGoal, 0L,
@@ -257,8 +257,8 @@ class DeskChatOpsTest {
         // Send去马Up有User气泡和「Thinking」的前台行,Input框Clear
         val first = h.vm.ui.value.exchanges.single()
         assertEquals("帮我订Tomorrow的日料", first.goal)
-        assertEquals(" ", first.deskReply)
-        assertEquals(" ", h.vm.ui.value.input)
+        assertEquals("", first.deskReply)
+        assertEquals("", h.vm.ui.value.input)
         runCurrent()
         // 回话一段一段流进同一行
         assertEquals("OK,", h.vm.ui.value.exchanges.single().deskReply)
@@ -280,7 +280,7 @@ class DeskChatOpsTest {
         assertEquals(1, h.vm.ui.value.exchanges.size)
         assertTrue(h.drawer().recent.single().saved)
         assertTrue(h.vm.pendingReplyTitles.value.isEmpty())
-        // 没开任务", "没插话
+        // 没开任务、没插话
         assertTrue(calls.isEmpty())
     }
 
@@ -298,7 +298,7 @@ class DeskChatOpsTest {
         runCurrent()
         val why = FailureTexts.text(FailureCode.QuotaExceeded)
         val rows = h.vm.ui.value.exchanges
-        assertEquals(listOf(" ", "先Speak一点"), rows.map { it.deskReply })
+        assertEquals(listOf("", "先Speak一点"), rows.map { it.deskReply })
         assertEquals(listOf(why, why), rows.map(::deskFailureReason))
         assertEquals(listOf(why, why), h.store.turns("c").map { deskFailureReason(ChatReduce.fromTurn(it)) })
     }
@@ -320,7 +320,7 @@ class DeskChatOpsTest {
     }
 
     @Test fun repliesThatDidNotFailHaveNoReason() {
-        fun row(status: ExchangeStatus) = Exchange("hey", emptyList(), status, live = false, deskReply = " ")
+        fun row(status: ExchangeStatus) = Exchange("hey", emptyList(), status, live = false, deskReply = "")
         assertNull(deskFailureReason(row(ExchangeStatus.Working)))
         assertNull(deskFailureReason(row(ExchangeStatus.Done("OK", null))))
         assertNull(deskFailureReason(row(ExchangeStatus.Failed(" "))))
@@ -368,10 +368,10 @@ class DeskChatOpsTest {
         vm.submitComposer(ok) { error("Unexpected edit confirmation") }
         runCurrent()
 
-        val goals = listOf("history A", "first", "queued", " ")
+        val goals = listOf("history A", "first", "queued", "")
         val before = vm.ui.value.exchanges
         assertEquals(goals.dropLast(1), before.map { it.goal })
-        assertEquals(listOf("reply A", "partial", " "), before.map { it.deskReply })
+        assertEquals(listOf("reply A", "partial", ""), before.map { it.deskReply })
         assertTrue(before.drop(1).all { it.status == ExchangeStatus.Working })
         assertEquals(listOf("history A"), h.store.turns("a").map { it.userText })
 
@@ -383,7 +383,7 @@ class DeskChatOpsTest {
         assertEquals(listOf("history B"), vm.ui.value.exchanges.map { it.goal })
         h.openDrawerConversation("a")
         runCurrent()
-        assertEquals(listOf("reply A", "partial", " ", "old task report"), vm.ui.value.exchanges.map { it.deskReply })
+        assertEquals(listOf("reply A", "partial", "", "old task report"), vm.ui.value.exchanges.map { it.deskReply })
         h.openDrawerConversation("b")
         val hit = store.search.search("old task report", store.list()).hits.single()
         vm.openConversationAt(hit.id, requireNotNull(hit.target))
@@ -459,7 +459,7 @@ class DeskChatOpsTest {
         runCurrent()
         val thinking = vm.ui.value.exchanges.last()
         assertEquals("repeat", thinking.goal)
-        assertEquals(" ", thinking.deskReply)
+        assertEquals("", thinking.deskReply)
         assertEquals(ExchangeStatus.Working, thinking.status)
         assertTrue(deskReplyShown(thinking))
 
@@ -470,7 +470,7 @@ class DeskChatOpsTest {
         assertEquals(listOf("reply B"), vm.ui.value.exchanges.map { it.deskReply })
         h.openDrawerConversation(a)
         runCurrent()
-        assertEquals(listOf("partial", " ", " "), vm.ui.value.exchanges.map { it.deskReply })
+        assertEquals(listOf("partial", "", ""), vm.ui.value.exchanges.map { it.deskReply })
         val sentIds = vm.ui.value.exchanges.map { it.runId }
 
         vm.stopAll()
@@ -478,7 +478,7 @@ class DeskChatOpsTest {
         assertEquals(listOf("repeat"), brain.replies)
         val turns = h.store.turns(a)
         assertEquals(listOf("repeat", "repeat", "repeat"), turns.map { it.userText })
-        assertEquals(listOf("partial", " ", " "), turns.map { it.outcome })
+        assertEquals(listOf("partial", "", ""), turns.map { it.outcome })
         assertEquals(sentIds, turns.map { it.runId })
         assertEquals(sentIds, vm.ui.value.exchanges.map { it.runId })
         assertTrue(vm.ui.value.exchanges.all { it.status is ExchangeStatus.Done })
@@ -582,7 +582,7 @@ class DeskChatOpsTest {
         assertTrue(calls.none { it.startsWith("start:") || it.startsWith("steer:") || it.startsWith("queue:") })
     }
 
-    // 通话正接着这条会话的前台:Chat页开着也不抢,汇报照样给通话;通话挂了", "空出来了,Chat页接回来
+    // 通话正接着这条会话的前台:Chat页开着也不抢,汇报照样给通话;通话挂了、空出来了,Chat页接回来
     @Test fun chatLeavesTheDeskToACallAndTakesItBackAfter() = runTest {
         val brain = ScriptBrain(
             { text, ctx ->
@@ -644,7 +644,7 @@ class DeskChatOpsTest {
         // Done:页面开着这条会话,Background的结果原文写成一行汇报,不经前台Model转述
         assertTrue(brain.notices.isEmpty())
         val row = h.vm.ui.value.exchanges.last()
-        assertEquals(" ", row.goal)
+        assertEquals("", row.goal)
         assertEquals("明早 8 点", row.deskReply)
         assertEquals(listOf("child-1"), row.deskTasks)
         val saved = h.store.turns("c").last()
@@ -653,7 +653,7 @@ class DeskChatOpsTest {
         assertEquals(listOf("child-1"), saved.deskTasks)
         assertTrue(h.sunk.isEmpty())
         assertEquals(DeskTaskPhase.Done, h.vm.ui.value.deskTasks.single().state)
-        // 页面不在了:前台不Speak,交给兜底(写回会话", "发Notifications)
+        // 页面不在了:前台不Speak,交给兜底(写回会话、发Notifications)
         assertTrue(h.vm.send("再帮我订后天的", ok))
         runCurrent()
         h.vm.pageShown(false)
@@ -664,7 +664,7 @@ class DeskChatOpsTest {
         assertEquals("child-2", h.sunk.single().second.event.taskId)
     }
 
-    // Background任务存了Mini apps", "往Mini apps里写了一批:页面开着时那一行汇报也带UpMini apps卡片和「已记进…」(和在子Conversations里看到的一样)
+    // Background任务存了Mini apps、往Mini apps里写了一批:页面开着时那一行汇报也带UpMini apps卡片和「已记进…」(和在子Conversations里看到的一样)
     @Test fun reportRowCarriesTheTasksMiniApps() = runTest {
         val brain = ScriptBrain({ text, ctx -> ctx.callTool(DeskTools.DISPATCH, dispatch(text, "记账")) })
         val h = harness(brain)
@@ -721,7 +721,7 @@ class DeskChatOpsTest {
         assertEquals(next, h.store.turns("c").last().audios)
     }
 
-    // Read every answer aloud:前台Speak完的那一句读一次,流式片段不读;Background结果写成的那一行", "Could not finish it时前台Speak的那一句也读
+    // Read every answer aloud:前台Speak完的那一句读一次,流式片段不读;Background结果写成的那一行、Could not finish it时前台Speak的那一句也读
     @Test fun autoReadReadsEachFinishedDeskAnswerOnce() = runTest {
         val more = CompletableDeferred<Unit>()
         val brain = ScriptBrain(
@@ -870,7 +870,7 @@ class DeskChatOpsTest {
         assertEquals(listOf("a" to "周日也行"), answered)
         assertTrue(brain.replies.isEmpty())
         assertTrue(calls.isEmpty())
-        assertEquals(" ", vm.ui.value.input)
+        assertEquals("", vm.ui.value.input)
     }
 
     // 前台派出的子任务的Conversations:不另起前台,打的字照旧直接插给它正在跑的任务,不派New的一件
@@ -903,7 +903,7 @@ class DeskChatOpsTest {
         runCurrent()
         assertEquals(listOf("steer:Change成订周六的"), calls)
         assertEquals(listOf("Change成订周六的"), vm.ui.value.exchanges.last().steers.map { it.text })
-        assertEquals(" ", vm.ui.value.input)
+        assertEquals("", vm.ui.value.input)
         // 没造前台,也没派出孙任务;前台Model没碰这句
         assertTrue(made.isEmpty())
         assertTrue(port.dispatched.isEmpty())
@@ -974,7 +974,7 @@ class DeskChatOpsTest {
         assertEquals(listOf("child-1", "child-2"), h.vm.ui.value.deskTasks.map { it.taskId })
         assertEquals(ComposerMode.Idle, h.vm.ui.value.composer)
         assertTrue(h.vm.ui.value.attachments.isEmpty())
-        assertEquals(" ", h.vm.ui.value.input)
+        assertEquals("", h.vm.ui.value.input)
         val saved = h.store.turns("c").last()
         assertEquals(DeskTurn.STATUS, saved.status)
         assertEquals(listOf("child-2"), saved.deskTasks)
@@ -1215,7 +1215,7 @@ class DeskChatOpsTest {
             })
         h.vm.chooseMainModel(choice)
 
-        assertTrue(h.vm.openSharedDraft(SharedDraft(" ", "Share的Text"), inCurrentConversation = true))
+        assertTrue(h.vm.openSharedDraft(SharedDraft("", "Share的Text"), inCurrentConversation = true))
         val sent = h.vm.send("Share的Text", ok)
         runCurrent()
 
@@ -1235,9 +1235,9 @@ class DeskChatOpsTest {
                 ScriptBrain({ _, ctx -> ctx.say("OK。") })
             })
         h.vm.chooseMainModel(choice)
-        assertTrue(h.vm.openSharedDraft(SharedDraft(" ", "原有Share"), inCurrentConversation = true))
+        assertTrue(h.vm.openSharedDraft(SharedDraft("", "原有Share"), inCurrentConversation = true))
 
-        assertTrue(h.vm.openSharedDraft(SharedDraft(" ", "确认替Use的Share"), inCurrentConversation = true))
+        assertTrue(h.vm.openSharedDraft(SharedDraft("", "确认替Use的Share"), inCurrentConversation = true))
         assertEquals("确认替Use的Share", h.vm.ui.value.pendingSharedDraft?.text)
         assertTrue(h.vm.confirmPendingSharedDraft())
         val sent = h.vm.send("确认替Use的Share", ok)
@@ -1337,7 +1337,7 @@ class DeskChatOpsTest {
         }
         val store = ConversationStore(tmp.newFolder())
         val original = ChatReduce.withAttachments("Take a look合同", listOf(inbox to 12L))
-        store.append("c", Turn(original, " ", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "1", atMs = 1L))
+        store.append("c", Turn(original, "", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "1", atMs = 1L))
         val h = harness(brain, store = store, branchWorkspace = workspace)
         h.vm.openConversation("c")
         runCurrent()
@@ -1367,7 +1367,7 @@ class DeskChatOpsTest {
         assertFalse(saved.edited)
     }
 
-    // Change的字和Input框Send一样去掉Mini apps页面Value的Mark;只Save时标「Edit过」,气泡Down点「Resend」后Mark清掉", "Change前Versions留着
+    // Change的字和Input框Send一样去掉Mini apps页面Value的Mark;只Save时标「Edit过」,气泡Down点「Resend」后Mark清掉、Change前Versions留着
     @Test fun editedWordsDropPageValueMarksAndResendClearsTheEditedMark() = runTest {
         val brain = ScriptBrain({ _, ctx -> ctx.say("OK。") })
         val store = ConversationStore(tmp.newFolder())
@@ -1393,7 +1393,7 @@ class DeskChatOpsTest {
         assertFalse(h.store.turns("c").single().edited)
     }
 
-    // Edit后Resend:原话带的Attachments已经不在Workspace → 不派任务,这一轮和之后的轮次都还在,前台Model也没回,停在EditStatus", "点名Files
+    // Edit后Resend:原话带的Attachments已经不在Workspace → 不派任务,这一轮和之后的轮次都还在,前台Model也没回,停在EditStatus、点名Files
     @Test fun resendingAnEditedMessageWhoseAttachmentIsGoneKeepsTheLaterTurns() = runTest {
         val brain = ScriptBrain({ _, ctx -> ctx.say("OK。") })
         val inbox = "/workspace/inbox/合同.pdf"
@@ -1406,7 +1406,7 @@ class DeskChatOpsTest {
                 paths.map { RetryAttachmentResult(it, RetryAttachmentStatus.MISSING) }
         }
         val store = ConversationStore(tmp.newFolder())
-        store.append("c", Turn(original, " ", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "1", atMs = 1L))
+        store.append("c", Turn(original, "", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "1", atMs = 1L))
         store.append("c", Turn("后来的一句", "OK。", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "2", atMs = 2L))
         val h = harness(brain, store = store, branchWorkspace = workspace)
         h.vm.openConversation("c")
@@ -1438,7 +1438,7 @@ class DeskChatOpsTest {
                 paths.map { RetryAttachmentResult(it, RetryAttachmentStatus.MISSING) }
         }
         val store = ConversationStore(tmp.newFolder())
-        store.append("c", Turn(ChatReduce.withAttachments("Take a look合同", listOf(inbox to 12L)), " ", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "1", atMs = 1L))
+        store.append("c", Turn(ChatReduce.withAttachments("Take a look合同", listOf(inbox to 12L)), "", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "1", atMs = 1L))
         store.append("c", Turn("后来的一句", "OK。", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "2", atMs = 2L))
         val h = harness(brain, store = store, branchWorkspace = workspace)
         h.vm.openConversation("c")
@@ -1471,7 +1471,7 @@ class DeskChatOpsTest {
                 paths.map { RetryAttachmentResult(it, RetryAttachmentStatus.COPIED, 12L) }
         }
         val store = ConversationStore(tmp.newFolder())
-        store.append("c", Turn(ChatReduce.withAttachments("Take a look合同", listOf(inbox to 12L)), " ", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "1", atMs = 1L))
+        store.append("c", Turn(ChatReduce.withAttachments("Take a look合同", listOf(inbox to 12L)), "", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "1", atMs = 1L))
         val h = harness(brain, store = store, branchWorkspace = workspace,
             importAttachments = { _, _ -> ImportResult(listOf(typed to 3L), emptyList()) })
         h.vm.openConversation("c")
@@ -1509,7 +1509,7 @@ class DeskChatOpsTest {
         assertFalse(h.port.dispatched.contains("Delete那些Photo"))
     }
 
-    // 汇报的一轮不是User开的口:前台不能拿User之前的话替他Answer", "补话", "派单orCancel,只能Speak给他Listen
+    // 汇报的一轮不是User开的口:前台不能拿User之前的话替他Answer、补话、派单orCancel,只能Speak给他Listen
     @Test fun aReportTurnCannotActOnEarlierWords() = runTest {
         val results = mutableListOf<JsonObject?>()
         val brain = ScriptBrain(
@@ -1574,7 +1574,7 @@ class DeskChatOpsTest {
                     system: String, messages: List<Message>, tools: List<ToolSpec>, onText: (String) -> Unit,
                 ): ModelReply {
                     if (messages.last().role == Role.Tool) return ModelReply(emptyList(), StopReason.EndTurn, null)
-                    val text = messages.last().parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+                    val text = messages.last().parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
                     requests += text
                     if (text == "first") {
                         onText("partial")
@@ -1627,7 +1627,7 @@ class DeskChatOpsTest {
         }
     }
 
-    /** 删Project和删单条 / 批量一样:确认时就丢掉等Reply的Text。Project里有任务在跑时要先等它们收尾(最长 15 秒)才删到Conversations,这段Time里Queue的Messages不该再去请求Model", "派任务。 */
+    /** 删Project和删单条 / 批量一样:确认时就丢掉等Reply的Text。Project里有任务在跑时要先等它们收尾(最长 15 秒)才删到Conversations,这段Time里Queue的Messages不该再去请求Model、派任务。 */
     @Test fun deletingProjectDiscardsStreamingAndQueuedReplies() = runTest {
         val gate = CompletableDeferred<Unit>()
         val requests = mutableListOf<String>()
@@ -1639,7 +1639,7 @@ class DeskChatOpsTest {
                 system: String, messages: List<Message>, tools: List<ToolSpec>, onText: (String) -> Unit,
             ): ModelReply {
                 if (messages.last().role == Role.Tool) return ModelReply(emptyList(), StopReason.EndTurn, null)
-                val text = messages.last().parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+                val text = messages.last().parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
                 requests += text
                 if (text == "first") {
                     onText("partial")
@@ -1732,7 +1732,7 @@ class DeskChatOpsTest {
 
         val expected = listOf("first", "second", "third", "fourth")
         assertEquals(expected, h.store.turns("c").map { it.userText })
-        assertEquals(listOf("partial", " ", " ", " "), h.store.turns("c").map { it.outcome })
+        assertEquals(listOf("partial", "", "", ""), h.store.turns("c").map { it.outcome })
         assertEquals(listOf("first"), brain.replies)
         assertTrue(h.vm.ui.value.exchanges.all { it.status is ExchangeStatus.Done })
         h.vm.openConversation("other")
@@ -1863,7 +1863,7 @@ class DeskChatOpsTest {
                 system: String, messages: List<Message>, tools: List<ToolSpec>, onText: (String) -> Unit,
             ): ModelReply = when (++stepCall) {
                 1 -> ModelReply(
-                    listOf(Part.ToolCall("call-1", DeskTools.DISPATCH, " ""{"words":"帮我订票","title":"订票"}" "")),
+                    listOf(Part.ToolCall("call-1", DeskTools.DISPATCH, """{"words":"帮我订票","title":"订票"}""")),
                     StopReason.ToolUse, Usage(100, 12, 80, cacheReported = true),
                 )
                 2 -> {

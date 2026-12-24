@@ -34,7 +34,7 @@ data class TaskReport(
     val stages: List<PlaybackStage> = emptyList(), val missingFrames: Int = 0,
 )
 
-/** Read onlyRun records，不持有Tools分发器", "DevicePortor任务执行入口。 */
+/** Read onlyRun records，不持有Tools分发器、DevicePortor任务执行入口。 */
 class TaskReportViewModel(private val store: RunRecordStore, val runId: String) {
     fun load(): TaskReport? {
         val timeline = RunTimelineViewModel(store, runId).load() as? TimelineUi.Ready ?: return null

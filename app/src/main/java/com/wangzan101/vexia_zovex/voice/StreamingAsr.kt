@@ -29,7 +29,7 @@ import okio.ByteString
 import okio.ByteString.Companion.toByteString
 
 /**
- * 流式Speech input(豆Package", "Self-hosted Fun-ASR", "百炼)共用的一个 client,也就只有一个Connection池。
+ * 流式Speech input(豆Package、Self-hosted Fun-ASR、百炼)共用的一个 client,也就只有一个Connection池。
  * 独立于ConversationsModel的 client:不跟随重定向(Credentials只发往填的那个Address),读不设超时(Talk时可能很久None结果),不AutomaticRetry。
  */
 internal val streamingAsrHttp: OkHttpClient = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS)
@@ -51,7 +51,7 @@ internal class AsrWebSocket<T>(val incoming: Channel<T>, private val socket: Web
 }
 
 /**
- * 连Up就Back;握手Error时 401/403 报 [ModelError.Auth]", "429 报 [ModelError.RateLimited],别的Status码(Other party不是这种 WebSocket Server)
+ * 连Up就Back;握手Error时 401/403 报 [ModelError.Auth]、429 报 [ModelError.RateLimited],别的Status码(Other party不是这种 WebSocket Server)
  * 报 [ModelError.Server],根本没连Up算网络错误;都Don’t sendServer端原话。
  * 收到的Messages经 [fromText]/[fromBytes] 转成 [T](可以抛 IOException 拒收);单条超过 1 MiB([size] 量)or缓冲满了就断开。
  */
@@ -83,7 +83,7 @@ internal suspend fun <T> openAsrWebSocket(
             val error = when (val code = response?.code) {
                 401, 403 -> ModelError.Auth()
                 429 -> ModelError.RateLimited(null)
-                // 连Up了", "Other party却不肯升级成 WebSocket(Address填成了 HTTPS API type", "路径不对", "协议选错):报ServerRefuse和Status码,
+                // 连Up了、Other party却不肯升级成 WebSocket(Address填成了 HTTPS API type、路径不对、协议选错):报ServerRefuse和Status码,
                 // 别Speak成网络不通,User才知道该去核对Address和协议
                 null -> ModelError.Network(t)
                 else -> ModelError.Server(code)
@@ -100,8 +100,8 @@ internal suspend fun <T> openAsrWebSocket(
 private const val MAX_MESSAGE = 1024 * 1024
 
 /**
- * 一种流式Speech input协议在一次会话里要做的事:Connection", "开场", "等From", "读结果", "送Audio", "收尾。每次会话一个New的实例(可以带Status)。
- * 录音", "Up传和收结果并行", "各段时限", "Error怎么报,都由 [StreamingAsrSession] 管。
+ * 一种流式Speech input协议在一次会话里要做的事:Connection、开场、等From、读结果、送Audio、收尾。每次会话一个New的实例(可以带Status)。
+ * 录音、Up传和收结果并行、各段时限、Error怎么报,都由 [StreamingAsrSession] 管。
  */
 internal interface AsrStream {
     /** 一Package多少个采样。 */
@@ -147,9 +147,9 @@ internal interface AsrStream {
 }
 
 /**
- * 一次Hold to talk:录音和Up传", "收结果同时进行;松开后送完剩Down的Audio和收尾Messages,等Server端SpeakUntil才给 Final。
- * 断开", "超时都算Error,不把没收完的Medium间结果当最终Text交出去(交出去的字会接着发给Model)。
- * Connection", "等From", "等终结果各有时限;整次会话的Up限看协议([AsrStream.totalTimeoutMs])。
+ * 一次Hold to talk:录音和Up传、收结果同时进行;松开后送完剩Down的Audio和收尾Messages,等Server端SpeakUntil才给 Final。
+ * 断开、超时都算Error,不把没收完的Medium间结果当最终Text交出去(交出去的字会接着发给Model)。
+ * Connection、等From、等终结果各有时限;整次会话的Up限看协议([AsrStream.totalTimeoutMs])。
  */
 internal class StreamingAsrSession(
     private val recorder: StreamingRecorder,

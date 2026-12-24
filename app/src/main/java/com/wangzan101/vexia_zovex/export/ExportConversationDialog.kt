@@ -279,7 +279,7 @@ internal fun ExportConversationDialog(
     val canExport = selected.isNotEmpty() && all.isNotEmpty() && pending == null
     val finished = outcome != null || failure != null
 
-    // 先按 HTML 暂存(Attachments", "Screenshot一起),排OK版交给系统打印;打印界面接手后关掉这个Conversations框
+    // 先按 HTML 暂存(Attachments、Screenshot一起),排OK版交给系统打印;打印界面接手后关掉这个Conversations框
     fun printPdf() {
         val request = request() ?: return
         val activity = context.findActivity() ?: return

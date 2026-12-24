@@ -166,7 +166,7 @@ class PlanEditorDialogTest {
         assertNull(plan.conditionGoal)
     }
 
-    /** Off-peak不再给New任务选;以前设过的Open就Expand「More」", "照旧选Medium,Save不丢(Down一条)。 */
+    /** Off-peak不再给New任务选;以前设过的Open就Expand「More」、照旧选Medium,Save不丢(Down一条)。 */
     @Test fun deepSeekOffPeakIsNotOfferedToNewPlans() {
         show(saved = mutableListOf())
         compose.onNodeWithTag("plan-editor-more").performScrollTo().performClick()
@@ -192,7 +192,7 @@ class PlanEditorDialogTest {
         compose.onNodeWithTag("plan-editor-more").performScrollTo().performClick()
         compose.onNodeWithTag("plan-editor-window-custom").performScrollTo()
             .performSemanticsAction(SemanticsActions.OnClick)
-        // From", "Until用钟点Choose器,Time zone跟这条任务走
+        // From、Until用钟点Choose器,Time zone跟这条任务走
         compose.onNodeWithTag("plan-editor-window-start-pick").performScrollTo().performClick()
         compose.onNodeWithTag("plan-time-hour-23").performScrollTo().performClick()
         compose.onNodeWithTag("plan-time-minute-0").performScrollTo().performClick()
@@ -230,7 +230,7 @@ class PlanEditorDialogTest {
         assertEquals("new-thread", plan.threadId)
     }
 
-    /** Edit一条已过时的一次性计划", "Time没Change:照常能存(核心对「Time未Change的Edit」不查是否在将来),线程不变。 */
+    /** Edit一条已过时的一次性计划、Time没Change:照常能存(核心对「Time未Change的Edit」不查是否在将来),线程不变。 */
     @Test fun editingPastOneShotWithoutChangingTimeStillSaves() {
         val past = System.currentTimeMillis() - 3_600_000
         val original = TriggerDefinition("past-id", "past-thread", "Test", past)

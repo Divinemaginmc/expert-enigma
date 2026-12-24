@@ -59,7 +59,7 @@ class SettingsBackTest {
 
     @Test
     fun screenOffSettingsLiveInPhoneOpsOnly() {
-        // Screen off and locked(Automatic解锁", "电池", "Exact alarms)在Phone control里
+        // Screen off and locked(Automatic解锁、电池、Exact alarms)在Phone control里
         settings(openPage = SettingsPage.PhoneOps)
         compose.onNodeWithText("Screen off and locked").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Wake and unlock").performScrollTo().assertIsDisplayed()

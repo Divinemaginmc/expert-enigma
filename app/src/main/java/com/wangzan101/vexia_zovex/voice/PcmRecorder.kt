@@ -27,7 +27,7 @@ import kotlinx.coroutines.channels.ReceiveChannel
 class PcmRecorder(
     private val maxMs: Int = 60_000,
     private val streaming: Boolean = false,
-    /** 流式时不留整段录音", "录多久都行(不预留 [maxMs] 的缓冲,也不到点自停);[stop] Back空。用于不封顶的会话。 */
+    /** 流式时不留整段录音、录多久都行(不预留 [maxMs] 的缓冲,也不到点自停);[stop] Back空。用于不封顶的会话。 */
     private val unbounded: Boolean = false,
     internal val inputSource: Int = MediaRecorder.AudioSource.MIC,
     chunkMs: Int = 50,
@@ -102,7 +102,7 @@ class PcmRecorder(
             val lvl = Pcm16.level(buf, n, LEVEL_FULL_SCALE)
             val full = synchronized(lock) {
                 if (record !== rec) return // 已被 stop/cancel
-                // 在锁里", "确认还没被停掉之后才写,免得 cancel 刚归零又被这一块的音量盖回去
+                // 在锁里、确认还没被停掉之后才写,免得 cancel 刚归零又被这一块的音量盖回去
                 _level.value = lvl
                 // API 29 起;Configuring偶尔取不到时保留Up次的Value
                 rec.activeRecordingConfiguration?.let { _silenced.value = it.isClientSilenced }

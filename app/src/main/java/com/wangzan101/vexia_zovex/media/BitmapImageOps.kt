@@ -74,7 +74,7 @@ object BitmapImageOps : ImageOps {
         require(box.size == 4) { "box must be [l, t, r, b]" }
         val out = bmp.copy(Bitmap.Config.ARGB_8888, true)
         val half = strokePx / 2f
-        // 描边以线为Medium心;Right", "Down边的像素格是 [r, r+1),所以线要落在 r+1 Up,四条边才一样宽且都在框内
+        // 描边以线为Medium心;Right、Down边的像素格是 [r, r+1),所以线要落在 r+1 Up,四条边才一样宽且都在框内
         val rect = RectF(
             toPx(box[0], out.width) - expandPx + half, toPx(box[1], out.height) - expandPx + half,
             toPx(box[2], out.width) + 1 + expandPx - half, toPx(box[3], out.height) + 1 + expandPx - half,

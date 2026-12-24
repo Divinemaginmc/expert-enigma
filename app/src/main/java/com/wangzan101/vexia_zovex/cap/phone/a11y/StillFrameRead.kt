@@ -4,12 +4,12 @@ import com.wangzan101.vexia_zovex.cap.phone.display.FrameMath
 
 /**
  * 认屏UpText(OCR)前后对画面的要求。自绘界面几乎不发None障碍事件,「事件安静」不等于画完:
- * 刚进页面", "键盘在升起时认,认到的是过渡帧,or者认完画面已经Use了", "只OK丢掉。
+ * 刚进页面、键盘在升起时认,认到的是过渡帧,or者认完画面已经Use了、只OK丢掉。
  *
- * - 认之前Waiting for the screen停稳:前后两帧相近([FrameMath.differs] 为假),最多等 [STILL_CAP_MS];一直有局部在动(动图头像", "光标)也到时就认。
+ * - 认之前Waiting for the screen停稳:前后两帧相近([FrameMath.differs] 为假),最多等 [STILL_CAP_MS];一直有局部在动(动图头像、光标)也到时就认。
  * - 认完整页变了([FrameMath.pageChanged]):字的Location已经对不Up,按New的一页再认一次,最多 [ATTEMPTS] 次;局部变化不影响字的Location,照用。
  *
- * 时钟", "Wait", "取帧都由Calls方注入,便于在 JVM Up测。
+ * 时钟、Wait、取帧都由Calls方注入,便于在 JVM Up测。
  */
 internal object StillFrameRead {
     const val POLL_MS = 120L

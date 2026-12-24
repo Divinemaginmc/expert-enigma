@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 /**
- * Sandbox原生程序真机冒烟:启动器自检", "PRoot Down跑 busybox 与 shell 管道。
+ * Sandbox原生程序真机冒烟:启动器自检、PRoot Down跑 busybox 与 shell 管道。
  * 决定「nativeLibraryDir 里的 PRoot + 载入器」方案在真机Up能否成立。根Files系统用随 APK 自带的那份。
  */
 @RunWith(AndroidJUnit4::class)
@@ -58,7 +58,7 @@ class SandboxSmokeTest {
         }
         val p = pb.start()
         // 另起线程读Output,否则命令卡住时 readText 会一直阻塞,超时判断就失效了
-        var out = " "
+        var out = ""
         val reader = thread { out = p.inputStream.bufferedReader().readText() }
         if (!p.waitFor(60, TimeUnit.SECONDS)) {
             p.destroyForcibly()

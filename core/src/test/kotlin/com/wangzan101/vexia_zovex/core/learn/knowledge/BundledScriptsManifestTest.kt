@@ -9,10 +9,10 @@ import java.io.File
 
 /** 打Package的知识与Skills文档里提到的Script与各自Directory的 `scripts/manifest.json` 对得Up。 */
 class BundledScriptsManifestTest {
-    /** 资源根Directory(其Down是 knowledge/apps", "knowledge/sites", "skills)。 */
+    /** 资源根Directory(其Down是 knowledge/apps、knowledge/sites、skills)。 */
     private val root = File(GuideCatalog::class.java.classLoader.getResource(KnowledgeIndex.RESOURCE)!!.toURI()).parentFile.parentFile
 
-    /** Files所在的条目Directory,如 `knowledge/sites/zhihu.com`", "`skills/research`。 */
+    /** Files所在的条目Directory,如 `knowledge/sites/zhihu.com`、`skills/research`。 */
     private fun entryDir(rel: String): String = rel.split('/').let { p -> p.take(if (p[0] == "knowledge") 3 else 2).joinToString("/") }
 
     private fun entryFiles(): Sequence<File> = sequenceOf("knowledge/apps", "knowledge/sites", "skills")
@@ -27,7 +27,7 @@ class BundledScriptsManifestTest {
             val entries = ScriptManifest.parse(text)
             assertTrue("$dir: manifest is empty or unreadable", entries.isNotEmpty())
             // parse 会丢掉不安全的路径;这里要求一项都没丢
-            assertEquals("$dir: every entry must be a safe relative path", Regex("\"file\" ").findAll(text).count(), entries.size)
+            assertEquals("$dir: every entry must be a safe relative path", Regex("\"file\"").findAll(text).count(), entries.size)
             dir to entries
         }
     }
@@ -95,7 +95,7 @@ class BundledScriptsManifestTest {
         for (path in shipped) {
             val script = "scripts/" + path.substringAfter("/scripts/")
             val skill = path.substringBefore("/scripts/")
-            assertTrue("$path has no test that runs it", tests.any { "\"$skill\" " in it && "\"$script\" " in it })
+            assertTrue("$path has no test that runs it", tests.any { "\"$skill\"" in it && "\"$script\"" in it })
         }
     }
 

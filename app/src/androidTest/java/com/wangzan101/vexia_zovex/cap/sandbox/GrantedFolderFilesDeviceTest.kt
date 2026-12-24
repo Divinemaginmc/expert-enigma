@@ -94,7 +94,7 @@ class GrantedFolderFilesDeviceTest {
             compose.waitUntil(5_000) { compose.onAllNodesWithText("Folder description").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("Folder description").performClick()
             compose.waitUntil(5_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNode(hasSetTextAction()).performTextReplacement(" ")
+            compose.onNode(hasSetTextAction()).performTextReplacement("")
             compose.onNodeWithText("Save").performClick()
             compose.waitUntil(10_000) { DeviceDirectoryStore(preferences).description(grant.path).isEmpty() }
             compose.waitForIdle()

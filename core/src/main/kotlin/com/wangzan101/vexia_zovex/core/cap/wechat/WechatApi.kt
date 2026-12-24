@@ -73,7 +73,7 @@ data class WechatQrStatus(
 }
 
 @Serializable
-data class WechatText(val text: String = " ")
+data class WechatText(val text: String = "")
 
 /** Only the immediate quoted item's media is relevant, not older quotes or their text. */
 @Serializable
@@ -108,7 +108,7 @@ data class WechatUserContent(
     val text: String,
     val images: List<WechatImage>,
     val references: List<WechatReference>,
-    /** 带了Text", "Images以外的条目(Voice", "Files", "Video……):Vexia Zovex 收不了,渠道回一句Not supported。 */
+    /** 带了Text、Images以外的条目(Voice、Files、Video……):Vexia Zovex 收不了,渠道回一句Not supported。 */
     val unsupported: Boolean = false,
 )
 
@@ -161,7 +161,7 @@ data class WechatUpdates(
     val ret: Int = 0,
     val errmsg: String? = null,
     val msgs: List<WechatMessage> = emptyList(),
-    @SerialName("get_updates_buf") val cursor: String = " ",
+    @SerialName("get_updates_buf") val cursor: String = "",
 )
 
 @Serializable
@@ -215,7 +215,7 @@ class WechatApi(
     fun sendText(account: WechatAccount, peerId: String, clientId: String, text: String, contextToken: String?) {
         val chunks = ChannelText.prepare(text, ChannelMarkup.Plain, WECHAT_TEXT_MAX_CHARS).ifEmpty { listOf(text) }
         chunks.forEachIndexed { i, chunk ->
-            val message = WechatMessage(fromUserId = " ", toUserId = peerId,
+            val message = WechatMessage(fromUserId = "", toUserId = peerId,
                 clientId = if (i == 0) clientId else "$clientId:$i",
                 messageType = 2, messageState = 2, items = listOf(WechatItem(type = 1, textItem = WechatText(chunk))),
                 contextToken = contextToken)
@@ -240,7 +240,7 @@ class WechatApi(
     /** One image per message, with a stable delivery ID; captions are separate text deliveries. */
     suspend fun sendImage(account: WechatAccount, peerId: String, clientId: String,
         uploaded: WechatUploadedImage, contextToken: String?) {
-        val message = WechatMessage(fromUserId = " ", toUserId = peerId, clientId = clientId,
+        val message = WechatMessage(fromUserId = "", toUserId = peerId, clientId = clientId,
             messageType = 2, messageState = 2, items = listOf(WechatItem(type = 2, imageItem = uploaded.image)),
             contextToken = contextToken)
         val body = SendRequest(message, WechatBaseInfo(channelVersion))

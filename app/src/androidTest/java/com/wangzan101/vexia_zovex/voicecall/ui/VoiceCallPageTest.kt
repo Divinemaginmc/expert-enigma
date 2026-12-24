@@ -70,7 +70,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 通话页冒烟:假Audio + 假Realtime会话注入(参照 VoiceHoldTest 的手写 fake 模式),None真Microphone", "真Server。
+ * 通话页冒烟:假Audio + 假Realtime会话注入(参照 VoiceHoldTest 的手写 fake 模式),None真Microphone、真Server。
  * 链:Connection → Listen(电波形) → 播音动画 → 打断 → Hang up → Retry → Up限;PermissionsRefuse → Set up;缺Credentials → Set up。
  */
 @RunWith(AndroidJUnit4::class)
@@ -147,7 +147,7 @@ class VoiceCallPageTest {
 
     /**
      * 一通假通话:真 session 接假Device;[connect] 决定Connection成败(可多次,配合Retry)。
-     * 前台", "桥", "Conversations流按生产装配同样接(BackgroundUse成 [FakePort])。
+     * 前台、桥、Conversations流按生产装配同样接(BackgroundUse成 [FakePort])。
      * 会话一造OK就From连,这时Test里的变量还没赋Up:[connect] 以这通Phone为接收者,连自己的 [rt] 不经外面的变量。
      */
     private inner class Call(
@@ -338,7 +338,7 @@ class VoiceCallPageTest {
         // 办完:卡片收尾标「Done」
         flow.value = TaskState.Succeeded("开OK了")
         awaitText("Done")
-        compose.onNodeWithTag("voicecall-input").assertTextEquals(" ")
+        compose.onNodeWithTag("voicecall-input").assertTextEquals("")
         call.session.end(EndReason.Hangup)
     }
 

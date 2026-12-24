@@ -20,7 +20,7 @@ sealed interface ActionOutcome {
     /**
      * None执行。[code]:guard_stopped / confirmation_required / confirmation_mismatch / confirmation_declined /
      * approval_unavailable / target_unresolved / own_app。
-     * [content] 是交给这次Calls方的结果(Script子步", "Model单步照它回;批和回放按 [code] 自己Speak明)。
+     * [content] 是交给这次Calls方的结果(Script子步、Model单步照它回;批和回放按 [code] 自己Speak明)。
      */
     data class Refused(
         val code: String, val content: JsonObject, override val before: List<GuardVerdict>, val hit: Irreversible? = null,
@@ -28,8 +28,8 @@ sealed interface ActionOutcome {
 
     /**
      * 执行了。[exec] 是最终结果(Model单步可能已Use成等User之后的结果orSent back by the check);[after] 是执行后的守卫Conclusion
-     * (页面Script的子步Conclusion排在前面);[content] 是交给Model", "也记进Run records的Content。
-     * [shotId]", "[picture]:[Frames.Caller] 时留给Calls方存的画面;[seen] 是记路线锚点时动作后读的一屏(没读为 null)。
+     * (页面Script的子步Conclusion排在前面);[content] 是交给Model、也记进Run records的Content。
+     * [shotId]、[picture]:[Frames.Caller] 时留给Calls方存的画面;[seen] 是记路线锚点时动作后读的一屏(没读为 null)。
      */
     data class Ran(
         val exec: ToolExecution, override val before: List<GuardVerdict>, val after: List<GuardVerdict>, val content: JsonObject,
@@ -83,7 +83,7 @@ internal object Refusals {
         RefusalStyle.Code -> notRun(code, code)
     }
 
-    /** 要UserApprove的一步(不在屏Up", "Tools声明要问的:拨号", "ResetClear),这次运行却问不到人。 */
+    /** 要UserApprove的一步(不在屏Up、Tools声明要问的:拨号、ResetClear),这次运行却问不到人。 */
     fun unavailable(): JsonObject = buildJsonObject {
         put("ok", false); put("error", "approval_unavailable"); put("message", Feedback["approval.unavailable"])
         put("executed", false); put("recoverable", false); put("counts_as_failure", false)

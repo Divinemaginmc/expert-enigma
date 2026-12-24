@@ -11,8 +11,8 @@ import com.wangzan101.vexia_zovex.core.model.takeWhole
  *
  * 那要带伞吗
  * ```
- * 这句话原样存进Conversations", "交给任务(New任务", "插话都一样),Model看到的就是这样;Conversations页据此把引的Content画成气泡Up方一Small块淡色。
- * 引的那一段:LanguageNotes和Answer的Language检查不算;Memory", "Skills的引文只在引的是User自己Speak过的话时算(见 [UserWords])。旧Conversations里的话None这一行,照原样Show。
+ * 这句话原样存进Conversations、交给任务(New任务、插话都一样),Model看到的就是这样;Conversations页据此把引的Content画成气泡Up方一Small块淡色。
+ * 引的那一段:LanguageNotes和Answer的Language检查不算;Memory、Skills的引文只在引的是User自己Speak过的话时算(见 [UserWords])。旧Conversations里的话None这一行,照原样Show。
  */
 object QuoteMessage {
     /** 引的是谁的话:Vexia Zovex 的Answer,还是User自己Speak过的话。 */
@@ -21,7 +21,7 @@ object QuoteMessage {
         You("> [Quoting my earlier message]"),
     }
 
-    /** 引的Content最多交给Model这么多字,多的截掉", "末尾加「…」。 */
+    /** 引的Content最多交给Model这么多字,多的截掉、末尾加「…」。 */
     const val MAX_CHARS = 1000
 
     /** 多段编号Format里「> 1. 原文」的序号行;批注行的前缀。 */
@@ -37,7 +37,7 @@ object QuoteMessage {
     data class Parsed(val quote: Quote?, val words: String)
 
     /** 同一条Reply里选Medium的一段引文:[text] 是引的原文,[note] 是User给这段写的批注(None就是空串)。 */
-    data class AnnotatedQuote(val text: String, val note: String = " ", val legacyNote: Boolean = false) {
+    data class AnnotatedQuote(val text: String, val note: String = "", val legacyNote: Boolean = false) {
         /** 旧Format的缩进行也可能是引文的一部分，只有UserChange过才按New批注写回。 */
         fun withNote(value: String) = if (value == note) this else copy(note = value, legacyNote = false)
     }
@@ -151,7 +151,7 @@ object QuoteMessage {
             // 每段最多一条批注，且必须在段尾。再次遇到批注or续行时，Down一轮会退回单条Quoted。
             val next = lines.getOrNull(i).orEmpty()
             val legacy = next.startsWith(LEGACY_NOTE)
-            val note = if (legacy || next.startsWith(USER_NOTE)) lines[i++] else " "
+            val note = if (legacy || next.startsWith(USER_NOTE)) lines[i++] else ""
             items += parsedItem(passage.toString(), note, legacy)
         }
         if (items.isEmpty() || items.singleOrNull()?.note?.isBlank() == true) return single()

@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.run.RunInbox
 import java.util.UUID
 
 /**
- * 一个任务Running插的话的收发", "去向与撤回。原 TaskRun 里的插话逻辑整体搬到这里。
+ * 一个任务Running插的话的收发、去向与撤回。原 TaskRun 里的插话逻辑整体搬到这里。
  * 需要读的 TaskRun 瞬时字段([loop]/[stopPressed]/[mcpExternalId])经 lambda 注入,读CurrentValue。
  */
 internal class SteerCoordinator(
@@ -58,7 +58,7 @@ internal class SteerCoordinator(
         }
     }
 
-    /** 撤回PhoneUp插的", "Model还没取走的那句;已取走", "已收尾or是Computer追加的(收件箱Refuse)Back false,去向不变。 */
+    /** 撤回PhoneUp插的、Model还没取走的那句;已取走、已收尾or是Computer追加的(收件箱Refuse)Back false,去向不变。 */
     fun withdrawSteer(messageId: String): Boolean = synchronized(service.taskState.shownLock) {
         if (!inbox.withdrawSteer(messageId)) return@synchronized false
         markSteers(setOf(messageId), SteerState.Withdrawn)

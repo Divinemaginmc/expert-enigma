@@ -11,9 +11,9 @@ import android.view.MotionEvent;
 import android.view.View;
 
 /**
- * 外壳对照Test用的探针页:把自己所在的屏", "任务", "进程以及收到的Tap和Press key用广播告诉 Vexia Zovex 进程里的Test。
+ * 外壳对照Test用的探针页:把自己所在的屏、任务、进程以及收到的Tap和Press key用广播告诉 Vexia Zovex 进程里的Test。
  * 可以按启动入口(MAIN + INFO)or链接 vexia_zovex-parity:// Open。
- * Test APK 单独运行在自己的进程里", "Don’t send Kotlin Standard库,所以这个页面用 Java 写。
+ * Test APK 单独运行在自己的进程里、Don’t send Kotlin Standard库,所以这个页面用 Java 写。
  */
 public class ShellProbeActivity extends Activity {
     public static final String BROADCAST = "com.wangzan101.vexia_zovex.test.SHELL_PROBE";

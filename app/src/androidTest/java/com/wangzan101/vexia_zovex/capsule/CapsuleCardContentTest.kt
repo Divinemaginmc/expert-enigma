@@ -76,7 +76,7 @@ class CapsuleCardContentTest {
         override fun voiceChat() { calls += "voiceChat" }
     }
 
-    private fun run(key: String, state: TaskState, kind: CapsuleKind, line: String = " ", startedAt: Long? = null, ahead: Int = 0) =
+    private fun run(key: String, state: TaskState, kind: CapsuleKind, line: String = "", startedAt: Long? = null, ahead: Int = 0) =
         CardRun(CapsuleRun(key, "c-$key", state, goal = "买两支牙膏"), kind, line, startedAt, ahead)
 
     private fun detail(r: CardRun) = CardView.Detail(r, CapsuleCards.content(r))
@@ -183,7 +183,7 @@ class CapsuleCardContentTest {
     @Test fun threadShowsScreenMessageWithTagAndWords() {
         show(CardView.Chat("c1", title = "t"), thread = idleThread("[[screen:s1]]", "[[screen:s1]]\n第三条有None坑?", "[[screen:s2]]"))
         val tag = "Your screen right now · Settings · 19:42"
-        // 卡片停在最New的那几句:第二屏(带附言)和不让Screenshot的那屏在眼前,第一屏在Up面", "还没排出来
+        // 卡片停在最New的那几句:第二屏(带附言)和不让Screenshot的那屏在眼前,第一屏在Up面、还没排出来
         compose.waitUntil(5_000) { compose.onAllNodesWithText(tag, useUnmergedTree = true).fetchSemanticsNodes().size == 1 }
         compose.onAllNodesWithTag("screen-thumb", useUnmergedTree = true).assertCountEquals(1)
         compose.onNodeWithText("第三条有None坑?", useUnmergedTree = true).assertIsDisplayed()
@@ -207,21 +207,21 @@ class CapsuleCardContentTest {
     }
 
     @Test fun attachmentChipShowsScreenAndCanBeSentOrRemoved() {
-        val screen = com.wangzan101.vexia_zovex.core.screen.user.UserScreen(" ", at, "com.android.settings", "Settings")
+        val screen = com.wangzan101.vexia_zovex.core.screen.user.UserScreen("", at, "com.android.settings", "Settings")
         val pending = PendingScreen(com.wangzan101.vexia_zovex.core.screen.user.CapturedScreen(byteArrayOf(1), screen),
             Bitmap.createBitmap(90, 200, Bitmap.Config.ARGB_8888).asImageBitmap())
         show(CardView.Chat("c1", title = "t"), thread = idleThread(), input = CardInputUi(screen = pending))
         compose.onNodeWithTag("capsule-attachment").assertIsDisplayed()
         compose.onNodeWithText(com.wangzan101.vexia_zovex.chat.ui.ScreenCopy.TAG, useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("Settings · 19:42", useUnmergedTree = true).assertIsDisplayed()
-        // 只挂着Screenshot", "没写字也能Send now
+        // 只挂着Screenshot、没写字也能Send now
         compose.onNodeWithTag("capsule-send").performClick()
         compose.onNodeWithTag("capsule-attachment-remove").performClick()
         compose.runOnIdle { assertEquals(listOf("send", "drop"), calls) }
     }
 
     @Test fun blockedChipSaysNotCaptured() {
-        val screen = com.wangzan101.vexia_zovex.core.screen.user.UserScreen(" ", at, "com.example.bank", "银行", blocked = true)
+        val screen = com.wangzan101.vexia_zovex.core.screen.user.UserScreen("", at, "com.example.bank", "银行", blocked = true)
         show(CardView.Chat("c1", title = "t"), thread = idleThread(),
             input = CardInputUi(screen = PendingScreen(com.wangzan101.vexia_zovex.core.screen.user.CapturedScreen(null, screen), null)))
         compose.onNodeWithText(com.wangzan101.vexia_zovex.chat.ui.ScreenCopy.BLOCKED, useUnmergedTree = true).assertIsDisplayed()
@@ -400,7 +400,7 @@ class CapsuleCardContentTest {
         val past = listOf(PastTurn(com.wangzan101.vexia_zovex.core.agent.Turn("早", "Good morning", "succeeded", runId = "r0")))
         val thread = CapsuleThreads.build(past, CapsuleThreads.PAGE, listOf(r)) { listOf("购物") }
         show(chat(r), thread = thread)
-        // 之前的来回", "Actions过 App 的那一行和Answer全文都在;None步骤和Small画面
+        // 之前的来回、Actions过 App 的那一行和Answer全文都在;None步骤和Small画面
         // Conversations的Title就是第一句「早」,Down面的气泡也是「早」:两处都在
         compose.onAllNodesWithText("早").assertCountEquals(2)
         compose.onNodeWithText("✓ 购物 · Done").assertIsDisplayed()
@@ -507,7 +507,7 @@ class CapsuleCardContentTest {
         compose.onNodeWithText(CardCopy.SEE_PROCESS).assertIsDisplayed()
     }
 
-    /** 不在列表里画出来(已经滚出去", "没排进来)也算看不见。 */
+    /** 不在列表里画出来(已经滚出去、没排进来)也算看不见。 */
     private fun offScreen(text: String) {
         val nodes = compose.onAllNodesWithText(text)
         if (nodes.fetchSemanticsNodes().isNotEmpty()) nodes[0].assertIsNotDisplayed()
@@ -591,7 +591,7 @@ class CapsuleCardContentTest {
             }
         }
         compose.runOnIdle { assertTrue("header bounds reported", handle?.isEmpty == false) }
-        // 在Title栏Up拖(Package括从Collapse按钮UpFrom拖):不Collapse", "不点到任何按钮
+        // 在Title栏Up拖(Package括从Collapse按钮UpFrom拖):不Collapse、不点到任何按钮
         compose.onNodeWithTag("capsule-header").performTouchInput { swipeDown() }
         compose.onNodeWithContentDescription(CardCopy.COLLAPSE).performTouchInput { swipe(center, center + Offset(0f, 300f)) }
         compose.runOnIdle { assertEquals(emptyList<String>(), calls) }

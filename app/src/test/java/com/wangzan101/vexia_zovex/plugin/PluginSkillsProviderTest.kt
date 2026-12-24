@@ -15,11 +15,11 @@ class PluginSkillsProviderTest {
 
     private fun plugin(
         id: String,
-        skills: String = " ""[{"name":"feishu","path":"skills/feishu","display":"飞书Notifications"}]" "",
+        skills: String = """[{"name":"feishu","path":"skills/feishu","display":"飞书Notifications"}]""",
     ): PluginRecord {
         val dir = File(root, id).apply { mkdirs() }
         File(dir, "manifest.json").writeText(
-            " ""{"schema":1,"id":"$id","name":"$id","version":"1.0.0","kind":"capability","skills":$skills}" "",
+            """{"schema":1,"id":"$id","name":"$id","version":"1.0.0","kind":"capability","skills":$skills}""",
         )
         return PluginRecord(id, id, "1.0.0", enabled = true, skillNames = listOf("feishu"))
     }
@@ -68,7 +68,7 @@ class PluginSkillsProviderTest {
     @Test fun brokenSkillIsSkippedWithoutDroppingThePlugin() {
         val p = plugin(
             "com.example.feishu",
-            skills = " ""[{"name":"missing","path":"skills/missing"},{"name":"blank","path":"skills/blank"},{"name":"ok","path":"skills/ok"}]" "",
+            skills = """[{"name":"missing","path":"skills/missing"},{"name":"blank","path":"skills/blank"},{"name":"ok","path":"skills/ok"}]""",
         )
         File(root, "com.example.feishu/skills/blank").mkdirs()
         File(root, "com.example.feishu/skills/blank/SKILL.md").writeText("---\nname: blank\n---\n   ")
@@ -79,7 +79,7 @@ class PluginSkillsProviderTest {
     @Test fun skillPathOutsideSkillsIsIgnored() {
         val p = plugin(
             "com.example.feishu",
-            skills = " ""[{"name":"feishu","path":"skills/../outside"}]" "",
+            skills = """[{"name":"feishu","path":"skills/../outside"}]""",
         )
         File(tmp.root, "outside").mkdirs()
         File(tmp.root, "outside/SKILL.md").writeText("---\nname: feishu\n---\n外面")

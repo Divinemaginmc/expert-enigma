@@ -54,7 +54,7 @@ import kotlinx.coroutines.withContext
 private const val HISTORY_SHOWN = 5
 
 /**
- * Developer options › Notification diagnostics:监ListenStatus", "Today的计数和用量", "Worth a look的反馈数", "判定和归纳的Status", "每个 App 的归纳计数", "
+ * Developer options › Notification diagnostics:监ListenStatus、Today的计数和用量、Worth a look的反馈数、判定和归纳的Status、每个 App 的归纳计数、
  * Recent收到的Notifications和判定结果。排查问题时用,不放在Read notifications页Up。
  */
 @Composable
@@ -101,7 +101,7 @@ fun ProactiveDiagScreen(onBack: () -> Unit) {
 }
 
 /**
- * 诊断:监ListenStatus", "Today的计数", "判定和归纳的Status", "Error的Try again", "每个 App 的归纳计数", "Recent收到的Notifications和判定结果。
+ * 诊断:监ListenStatus、Today的计数、判定和归纳的Status、Error的Try again、每个 App 的归纳计数、Recent收到的Notifications和判定结果。
  * 排查问题时用,平时None看。计数里不Show任何NotificationsText;「Recent notifications」Show的是还在内存里的那些。
  */
 @Composable
@@ -117,7 +117,7 @@ private fun Diagnostics(
     budgetOut: Boolean,
     allowed: Set<String>,
     contacts: List<ObservedContact>,
-    /** Today用了多少 Token", "多少次请求(和Up限)。 */
+    /** Today用了多少 Token、多少次请求(和Up限)。 */
     usage: String,
     /** Worth a look:看过的和没看就处理了的条数。 */
     hintFeedback: String,
@@ -181,7 +181,7 @@ private fun Diagnostics(
                     first = i == 0,
                     detail = stringResource(
                         R.string.proactive_learn_contacts_feed, mine.size, mine.map { it.name }.distinct().size, f.contactsAccepted, f.contactDroppedTotal,
-                    ) + if (reasons.isEmpty()) " " else " ($reasons)",
+                    ) + if (reasons.isEmpty()) "" else " ($reasons)",
                 )
             }
         }
@@ -218,7 +218,7 @@ private fun Diagnostics(
 
 /**
  * 一条Notifications的判定标签:判定 · 理由(orBuilt inSpeak明);Error的SpeakError;还没判的None标签。理由按纯TextShow。
- * 判过(or判Error)之后又有NewContent的(在冷却", "or冷却过了在等再判),照旧ShowUp次的结果,紧跟一句「有NewContent,稍后再判」
+ * 判过(or判Error)之后又有NewContent的(在冷却、or冷却过了在等再判),照旧ShowUp次的结果,紧跟一句「有NewContent,稍后再判」
  * (放在理由前面,理由长了被截掉的也不是它)。
  */
 @Composable

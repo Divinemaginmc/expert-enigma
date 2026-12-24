@@ -15,16 +15,16 @@ import com.wangzan101.vexia_zovex.core.remote.RemoteTaskError
 import com.wangzan101.vexia_zovex.core.remote.RemoteTaskPage
 import kotlinx.serialization.json.Json
 
-/** 唯一一版Remote收件迁移:v1 一次升级到同时Package含Attachments", "运行编号和令牌归属的 v2。 */
+/** 唯一一版Remote收件迁移:v1 一次升级到同时Package含Attachments、运行编号和令牌归属的 v2。 */
 internal class RemoteTaskReceipts(
     context: Context, name: String = "remote-tasks.db",
     private val clock: () -> Long = System::currentTimeMillis, private val keep: Int = KEEP,
 ) : SQLiteOpenHelper(context, name, null, 2) {
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL(" ""CREATE TABLE receipts (
+        db.execSQL("""CREATE TABLE receipts (
             id TEXT PRIMARY KEY NOT NULL, conversation TEXT, goal TEXT, started INTEGER NOT NULL,
             new_chat INTEGER NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, result TEXT, steers TEXT,
-            file_request TEXT, files TEXT, run_id TEXT, owner TEXT)" "")
+            file_request TEXT, files TEXT, run_id TEXT, owner TEXT)""")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -64,8 +64,8 @@ internal class RemoteTaskReceipts(
     }
 
     private fun prune(now: Long) {
-        writableDatabase.execSQL(" ""DELETE FROM receipts WHERE (result IS NOT NULL OR goal IS NULL) AND
-            (started < ? OR rowid <= (SELECT rowid FROM receipts ORDER BY rowid DESC LIMIT 1 OFFSET ?))" "",
+        writableDatabase.execSQL("""DELETE FROM receipts WHERE (result IS NOT NULL OR goal IS NULL) AND
+            (started < ? OR rowid <= (SELECT rowid FROM receipts ORDER BY rowid DESC LIMIT 1 OFFSET ?))""",
             arrayOf<Any>(now - KEEP_MS, keep))
     }
 
@@ -100,7 +100,7 @@ internal class RemoteTaskReceipts(
         }
     }
 
-    /** Attachments任务落库的目标已附加Files路径;Retry应按原始目标", "会话和Attachments组成的请求签名核验。 */
+    /** Attachments任务落库的目标已附加Files路径;Retry应按原始目标、会话和Attachments组成的请求签名核验。 */
     fun findFileRequest(id: String, requestedChat: String?, fileRequest: String, owner: String?): RemoteTask? =
         find(id, goal = null, requestedChat, fileRequest, owner)
 
@@ -157,7 +157,7 @@ internal class RemoteTaskReceipts(
         "id=? AND goal IS NOT NULL AND result IS NULL AND claimed=0", arrayOf(id)) == 1
 
     fun finish(id: String, state: TaskState.Terminal, steers: List<RemoteSteer>, onlyUnclaimed: Boolean = false, runId: String? = null): Boolean {
-        val condition = "id=? AND goal IS NOT NULL AND result IS NULL" + if (onlyUnclaimed) " AND claimed=0" else " "
+        val condition = "id=? AND goal IS NOT NULL AND result IS NULL" + if (onlyUnclaimed) " AND claimed=0" else ""
         return writableDatabase.update("receipts", ContentValues().apply {
             val end = if (state is TaskState.Succeeded) state.copy(sources = emptyList()) else state
             put("result", RemoteTaskRecord.encode(end, runId))
@@ -167,8 +167,8 @@ internal class RemoteTaskReceipts(
     }
 
     fun forget(conversation: String) {
-        writableDatabase.execSQL(" ""UPDATE receipts SET conversation=NULL, goal=NULL, result=NULL, steers=NULL,
-            claimed=0, new_chat=0, run_id=NULL, files=NULL, file_request=NULL WHERE conversation=?" "", arrayOf(conversation))
+        writableDatabase.execSQL("""UPDATE receipts SET conversation=NULL, goal=NULL, result=NULL, steers=NULL,
+            claimed=0, new_chat=0, run_id=NULL, files=NULL, file_request=NULL WHERE conversation=?""", arrayOf(conversation))
     }
 
     fun runId(taskId: String, owner: String? = null): String? {

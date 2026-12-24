@@ -42,8 +42,8 @@ internal object ChatReduce {
         }
 
     /**
-     * 正On it的一件事此刻要You动手的那张卡片(接管", "Approve一次", "要You先办OK一件事),和Chat页一问一答里的同一种;
-     * 不是这几种(Package括Queue", "锁屏AutomaticResume)为 null。主Chat的问题卡用它,按钮直接作用于那一件。
+     * 正On it的一件事此刻要You动手的那张卡片(接管、Approve一次、要You先办OK一件事),和Chat页一问一答里的同一种;
+     * 不是这几种(Package括Queue、锁屏AutomaticResume)为 null。主Chat的问题卡用它,按钮直接作用于那一件。
      */
     internal fun needStatus(s: TaskState, appLabel: (String) -> String): ExchangeStatus? = when (s) {
         is TaskState.WaitingTakeover -> ExchangeStatus.NeedsTakeover(s.reason, s.message, s.item, s.amount, s.address)
@@ -69,7 +69,7 @@ internal object ChatReduce {
             val waiting = progress == null && s.tool == null && said == null
             ex.copy(
                 status = ExchangeStatus.Working, waitingForModel = waiting, draft = s.preview,
-                line = if (waiting) " " else progress ?: said.orEmpty(),
+                line = if (waiting) "" else progress ?: said.orEmpty(),
                 notes = if (s.step > 0 && said != null) ex.notes + (s.step to said) else ex.notes,
             )
         }
@@ -98,15 +98,15 @@ internal object ChatReduce {
         )
         // Answer原样Show(不再有Model写的依据段);Source由Run records里代码Remember的那份给出
         is TaskState.Succeeded -> ex.copy(status = ExchangeStatus.Done(s.answer.trim(), null, s.verified, s.note, s.unconfirmed, s.reviewed),
-            waitingForModel = false, draft = null, line = " ")
-        is TaskState.Failed -> ex.copy(status = ExchangeStatus.Failed(s.reason), waitingForModel = false, draft = null, line = " ")
-        TaskState.Cancelled -> ex.copy(status = ExchangeStatus.Cancelled(), waitingForModel = false, draft = null, line = " ")
+            waitingForModel = false, draft = null, line = "")
+        is TaskState.Failed -> ex.copy(status = ExchangeStatus.Failed(s.reason), waitingForModel = false, draft = null, line = "")
+        TaskState.Cancelled -> ex.copy(status = ExchangeStatus.Cancelled(), waitingForModel = false, draft = null, line = "")
     }
 
     /**
      * 步骤列表:每件实际做过的事一行。Read类只在知道读的是哪里时出现,连着读同一处合成一行(「看了WeChat的Chat列表」);
      * 动作写「Tap · WeChat」,那一步Model写了话就用它的话;Failed只SpeakFailed,不Show错误码。
-     * Last一行的Status跟着这一问一答:在跑", "等You", "Until。
+     * Last一行的Status跟着这一问一答:在跑、等You、Until。
      */
     /** Could not finish it的一步Down面那行Small字:按规矩没收的Speak原因,其余Speak「Failed」。 */
     internal fun failedLabel(a: RunEvent.Activity) = ChatCopy.declinedLabel(a.effect) ?: tr(R.string.step_failed)
@@ -119,19 +119,19 @@ internal object ChatReduce {
             val mcp = a.mcpConnector?.let(StatusCopy::calledMcp)
             if (mcp != null) {
                 // 经 MCP 的Calls单列一行SpeakConnection器;Error也看得出是哪个Connection器
-                out += StepRow(a.step, mcp, if (a.failed) failedLabel(a) else " ", StepState.Ok)
+                out += StepRow(a.step, mcp, if (a.failed) failedLabel(a) else "", StepState.Ok)
             } else if (a.kind == "observe") {
                 // 读OK了却不知道读的是哪里:不列;没读成的照样列出来
                 if (where == null && !a.failed) continue
                 val text = if (where == null) toolLabel(a.label)
                     else a.title?.takeIf(String::isNotBlank)?.let { tr(R.string.step_viewed_part, where, it) } ?: tr(R.string.step_viewed, where)
-                val subtitle = if (a.failed) failedLabel(a) else " "
+                val subtitle = if (a.failed) failedLabel(a) else ""
                 val last = out.lastOrNull()
                 if (last?.title != text || last.subtitle != subtitle) out += StepRow(a.step, text, subtitle, StepState.Ok)
             } else {
-                val reason = if (said.add(a.step)) ex.notes[a.step].orEmpty() else " "
+                val reason = if (said.add(a.step)) ex.notes[a.step].orEmpty() else ""
                 val title = listOfNotNull(toolLabel(a.label), where).joinToString(" · ")
-                out += StepRow(a.step, title, if (a.failed) failedLabel(a) else " ", StepState.Ok, reason)
+                out += StepRow(a.step, title, if (a.failed) failedLabel(a) else "", StepState.Ok, reason)
             }
         }
         if (out.isEmpty()) return out
@@ -155,7 +155,7 @@ internal object ChatReduce {
     }
 
     internal fun fromTurn(t: Turn): Exchange {
-        // 前台写的一轮(Chat", "通话里前台回的话,和它的汇报):画成前台的一行,派出的任务各画一张卡片
+        // 前台写的一轮(Chat、通话里前台回的话,和它的汇报):画成前台的一行,派出的任务各画一张卡片
         if (DeskTurn.isDesk(t)) {
             val status = DeskTurn.failure(t)?.let { ExchangeStatus.Failed(it) } ?: ExchangeStatus.Done(t.outcome, null)
             return Exchange(t.userText, emptyList(), status, live = false, runId = t.runId, deskReply = t.outcome, deskTasks = t.deskTasks,

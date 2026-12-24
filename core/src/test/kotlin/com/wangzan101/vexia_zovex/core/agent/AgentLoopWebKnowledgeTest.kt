@@ -21,7 +21,7 @@ class AgentLoopWebKnowledgeTest {
     private var n = 0
     private fun call(name: String, args: String = "{}") = Part.ToolCall("w${++n}", name, args)
     private fun reply(vararg c: Part.ToolCall) = ModelReply(c.toList(), StopReason.ToolUse, null)
-    private fun go(url: String) = reply(call("web_navigate", " ""{"url":"$url"}" ""))
+    private fun go(url: String) = reply(call("web_navigate", """{"url":"$url"}"""))
     private val observe get() = reply(call("phone_observe"))
     private val finish get() = com.wangzan101.vexia_zovex.core.testing.answerReply("ok")
 
@@ -96,10 +96,10 @@ class AgentLoopWebKnowledgeTest {
         val collapsed = run("t", KnowledgeStore(emptyList()), finish)
         val entries = groups(setOf("phone_launch_app", "phone_set_alarm", "phone_system_command", "web_read_page", "web_navigate"))
         assertEquals("BASE\n\n$entries\n\n" + SystemPrompt.read("channels"), collapsed.system)
-        // Open web page", "再Open app:两组都Expand,段落按固定的先后
-        val withWeb = run("t", KnowledgeStore(emptyList()), go("https://shop.example.com/a"), reply(call("phone_launch_app", " ""{"package":"com.x"}" "")), finish)
+        // Open web page、再Open app:两组都Expand,段落按固定的先后
+        val withWeb = run("t", KnowledgeStore(emptyList()), go("https://shop.example.com/a"), reply(call("phone_launch_app", """{"package":"com.x"}""")), finish)
         assertEquals("BASE\n\n$entries\n\n" + SystemPrompt.read("channels") + "\n\n" + SystemPrompt.read("handover") + "\n\n" + phone + "\n\n" + web, withWeb.system)
-        val phoneOnly = run("t", KnowledgeStore(emptyList()), reply(call("phone_launch_app", " ""{"package":"com.x"}" "")), finish, web = null)
+        val phoneOnly = run("t", KnowledgeStore(emptyList()), reply(call("phone_launch_app", """{"package":"com.x"}""")), finish, web = null)
         assertEquals("BASE\n\n" + groups(setOf("phone_launch_app", "phone_set_alarm", "phone_system_command")) + "\n\n" + SystemPrompt.read("handover") + "\n\n" + phone, phoneOnly.system)
     }
 }

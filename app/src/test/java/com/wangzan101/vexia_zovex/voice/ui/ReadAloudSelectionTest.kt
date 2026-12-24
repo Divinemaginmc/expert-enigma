@@ -37,7 +37,7 @@ class ReadAloudSelectionTest {
 
         selectReadAloud(environment, settings, b)
         assertEquals(b, catalog.state.value.selections.tts)
-        assertEquals(" ", settings.state.value.voice)
+        assertEquals("", settings.state.value.voice)
     }
 
     @Test fun `while the old settings are still in charge the voice is left alone`() {

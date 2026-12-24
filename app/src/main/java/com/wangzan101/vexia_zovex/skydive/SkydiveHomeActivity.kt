@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Realtime操控页那块Virtual displayUp的「桌面」:顶Previous matchSearch框", "一行Last used,Down面是PhoneUp能Open的All apps;点哪个就在这块屏UpOpen哪个。
+ * Realtime操控页那块Virtual displayUp的「桌面」:顶Previous matchSearch框、一行Last used,Down面是PhoneUp能Open的All apps;点哪个就在这块屏UpOpen哪个。
  * 只由Built-in helper放到 Vexia Zovex 的Virtual displayUp(exported 是为了让 shell 身份的 am start 能启动它),不出NowRecent任务里。
  * 带 [SkydiveStage.EXTRA_SEARCH] Open时(Skydive 按了 Cmd+空格)直接把光标放进Search框。
  */

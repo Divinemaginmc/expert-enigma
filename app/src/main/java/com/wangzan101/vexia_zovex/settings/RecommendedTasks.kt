@@ -39,8 +39,8 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
     val unreadable: StateFlow<Boolean> = _unreadable.asStateFlow()
 
     /**
-     * 第一次Open时载入列表:FilesNone yet时用 [seed] 初始化一次。已有列表时把User没动过的", "
-     * 已经Down线不再Built in的示例([retired])剔掉;Change过TitleorNotes词的", "自己加的一条不动。
+     * 第一次Open时载入列表:FilesNone yet时用 [seed] 初始化一次。已有列表时把User没动过的、
+     * 已经Down线不再Built in的示例([retired])剔掉;Change过TitleorNotes词的、自己加的一条不动。
      */
     @Synchronized
     fun ensureLoaded(retired: () -> List<Pair<String, String>> = { emptyList() }, seed: () -> List<Pair<String, String>>) {

@@ -22,7 +22,7 @@ import java.io.InputStream
 
 /**
  * 附加进来的一批Files:[added] 是 (Sandbox路径, LargeSmall),[rejected] 是没收Down的Files名(太Largeor读不了)。
- * [discard] 删掉这批New的副本:MessagesLast没Send去(草稿留着", "User会再发)时Calls。
+ * [discard] 删掉这批New的副本:MessagesLast没Send去(草稿留着、User会再发)时Calls。
  */
 data class ImportResult(
     val added: List<Pair<String, Long>>,
@@ -51,7 +51,7 @@ object Attachments {
     private const val MAX_NAME = 120
     private const val TAG = "VexiaZovexAttachments"
 
-    /** 去掉路径分隔符", "控制字符和Format字符,保留Chinese与空格,不超过 120 字;什么都不剩时叫 attachment。 */
+    /** 去掉路径分隔符、控制字符和Format字符,保留Chinese与空格,不超过 120 字;什么都不剩时叫 attachment。 */
     fun safeName(display: String): String {
         val sb = StringBuilder()
         var i = 0
@@ -70,7 +70,7 @@ object Attachments {
     fun withExtension(name: String, ext: String?): String = if ('.' in name || ext.isNullOrBlank()) name else "$name.$ext"
 
     /**
-     * 提供方给的类型里能Speak明Files是什么的那一个(去掉参数", "转Small写);Don’t send「/」", "带通配符", "
+     * 提供方给的类型里能Speak明Files是什么的那一个(去掉参数、转Small写);Don’t send「/」、带通配符、
      * or是 application/octet-stream 时为 null。和Share进来的Attachments(SharedDraftImporter)用同一条规则。
      */
     fun specificType(mime: String?): String? =
@@ -84,9 +84,9 @@ object Attachments {
     fun numbered(name: String, n: Int): String = WorkspaceFileGate.numbered(name, n)
 
     /**
-     * Copy到 [workspace] Down的 inbox/,NameNoneExtensions名时按类型补Up(见 [withExtension]);每个Files ≤ [AttachmentLimits.maxFileBytes](超过的删掉", "记进 rejected)。
-     * 每个FilesFrom前(CopyMedium每 16 MB 也)看一次空间:PhoneReady空间Low于 500 MB", "orWorkspace超过 [AttachmentLimits.workspaceMaxBytes] 就不收。
-     * 经 [gate] 在 inbox/ 里New(不覆盖", "按句柄核实):inbox 被Sandbox里的命令Use成链接也写不出去;有任何Files被拒时,按句柄Clear本批New的副本。
+     * Copy到 [workspace] Down的 inbox/,NameNoneExtensions名时按类型补Up(见 [withExtension]);每个Files ≤ [AttachmentLimits.maxFileBytes](超过的删掉、记进 rejected)。
+     * 每个FilesFrom前(CopyMedium每 16 MB 也)看一次空间:PhoneReady空间Low于 500 MB、orWorkspace超过 [AttachmentLimits.workspaceMaxBytes] 就不收。
+     * 经 [gate] 在 inbox/ 里New(不覆盖、按句柄核实):inbox 被Sandbox里的命令Use成链接也写不出去;有任何Files被拒时,按句柄Clear本批New的副本。
      * All收Down时,结果的 [ImportResult.discard] 可在Messages没Send去时删掉这批副本。
      */
     suspend fun importInto(

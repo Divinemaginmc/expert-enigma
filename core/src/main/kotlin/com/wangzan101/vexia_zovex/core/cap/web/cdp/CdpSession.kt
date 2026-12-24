@@ -33,7 +33,7 @@ data class CdpEvent(val method: String, val params: JsonObject, val sessionId: S
 
 /** 对端对某个Calls回了 error 对象。 */
 class CdpException(val code: Int, val errorMessage: String, val method: String, val data: String? = null) :
-    RuntimeException("$method failed ($code): $errorMessage" + (data?.let { " — $it" } ?: " "))
+    RuntimeException("$method failed ($code): $errorMessage" + (data?.let { " — $it" } ?: ""))
 
 class CdpTimeoutException(val method: String, val timeoutMs: Long) : IOException("$method timed out after ${timeoutMs}ms")
 
@@ -63,7 +63,7 @@ class CdpSession(
     val events: SharedFlow<CdpEvent> = _events.asSharedFlow()
 
     /**
-     * Input 域(鼠标", "拖放)坐标与 CSS 像素之比:Send去的坐标 = CSS 像素 × 它。
+     * Input 域(鼠标、拖放)坐标与 CSS 像素之比:Send去的坐标 = CSS 像素 × 它。
      * 平时为 1;视口仿真带缩放(桌面宽度的页面缩进Phone视图)时,Input 按缩放前的视图坐标解释,由设仿真的一方Change掉。
      */
     @Volatile var inputScale: Double = 1.0
@@ -98,7 +98,7 @@ class CdpSession(
             if (sessionId != null) put("sessionId", JsonPrimitive(sessionId))
         }.toString()
         try {
-            // 写也有Up限:对端不读", "缓冲写满时到点断开Connection,不让Calls方一直卡在写Up
+            // 写也有Up限:对端不读、缓冲写满时到点断开Connection,不让Calls方一直卡在写Up
             withStreamDeadline(timeoutMs, method, open = { Closeable { ws.abort() } }, closeOnCancel = false) { ws.sendText(msg) }
         } catch (e: IOException) {
             pending.remove(id)
@@ -139,7 +139,7 @@ class CdpSession(
                         p.result.completeExceptionally(
                             CdpException(
                                 code = error["code"]?.jsonPrimitive?.intOrNull ?: 0,
-                                errorMessage = error["message"]?.jsonPrimitive?.contentOrNull ?: " ",
+                                errorMessage = error["message"]?.jsonPrimitive?.contentOrNull ?: "",
                                 method = p.method,
                                 data = error["data"]?.let { (it as? JsonPrimitive)?.contentOrNull ?: it.toString() },
                             ),
@@ -159,7 +159,7 @@ class CdpSession(
         }
         val reason = when {
             closeError != null -> null
-            ws.closeCode != null -> "CDP connection closed by peer (${ws.closeCode}${ws.closeReason.takeIf { it.isNotEmpty() }?.let { " $it" } ?: " "})"
+            ws.closeCode != null -> "CDP connection closed by peer (${ws.closeCode}${ws.closeReason.takeIf { it.isNotEmpty() }?.let { " $it" } ?: ""})"
             else -> "CDP connection lost: ${cause?.message ?: "end of stream"}"
         }
         if (reason != null) shutdown(CdpConnectionClosedException(reason, cause))
@@ -188,7 +188,7 @@ class CdpSession(
         private val EMPTY = JsonObject(emptyMap())
         private val json = Json { ignoreUnknownKeys = true }
 
-        /** Open传输", "做 WebSocket 握手,Back会话。[path] 取自目标的 webSocketDebuggerUrl。超时抛 [CdpTimeoutException]。 */
+        /** Open传输、做 WebSocket 握手,Back会话。[path] 取自目标的 webSocketDebuggerUrl。超时抛 [CdpTimeoutException]。 */
         suspend fun connect(
             transport: CdpTransport,
             endpoint: String,

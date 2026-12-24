@@ -12,10 +12,10 @@ import kotlinx.serialization.json.jsonObject
 /**
  * 页面Script(web_script)里 `vexia_zovex.*` 的Calls交给 Vexia Zovex 的入口。Port只管传话:
  * 每个Calls原样交给 [call],BackValue(`{ok, value}` or `{ok:false, error, message}`)原样交回Script。
- * 读页面的Calls(query", "queryAll", "text)Back `{ok:true, read:{…}}`:参数已校验", "已计数,由Port在Read世界里照它读。
+ * 读页面的Calls(query、queryAll、text)Back `{ok:true, read:{…}}`:参数已校验、已计数,由Port在Read世界里照它读。
  */
 interface ScriptBridge {
-    /** 抛 [ScriptAbort] Until整个Script(超Up限", "要确认", "被守卫叫停", "页面交给了User)。 */
+    /** 抛 [ScriptAbort] Until整个Script(超Up限、要确认、被守卫叫停、页面交给了User)。 */
     suspend fun call(op: String, args: JsonObject): JsonObject
     /** `vexia_zovex.log`:不等Reply。 */
     fun log(text: String)
@@ -38,10 +38,10 @@ data class ScriptCall(val id: Int, val op: String, val args: JsonObject)
 /**
  * 页面Script的How-tos:Model代码拿不到任何页面对象(按构造,不靠禁用清单)。
  * - Script世界:一个New的隔离世界,前置Script只做两件事——用事先存Down的 AsyncFunction 编译Model代码,把这个世界全局对象Up
- *   (含原型链)所有Name都当成参数遮住", "传 undefined,只放行 [ALLOWED_GLOBALS](纯 ECMAScript Built in,碰不到 DOM);
- *   再把能把字符串当代码跑", "能拿到全局对象的路(Function 构造器家族", "eval", "Calls栈 API)封掉。Model代码能用的只有 `vexia_zovex`,
+ *   (含原型链)所有Name都当成参数遮住、传 undefined,只放行 [ALLOWED_GLOBALS](纯 ECMAScript Built in,碰不到 DOM);
+ *   再把能把字符串当代码跑、能拿到全局对象的路(Function 构造器家族、eval、Calls栈 API)封掉。Model代码能用的只有 `vexia_zovex`,
  *   `vexia_zovex` 的每个Calls都是发给 Vexia Zovex 的 JSON Messages,回来的也只是 JSON。
- * - Read世界:另一个隔离世界,只装固定的 [READER](Vexia Zovex 自己写的),按校验过的参数读 DOM", "Back纯Data(Password一类的Value打码);
+ * - Read世界:另一个隔离世界,只装固定的 [READER](Vexia Zovex 自己写的),按校验过的参数读 DOM、Back纯Data(Password一类的Value打码);
  *   Model代码和它不在一个世界,拿不到它手里的任何对象。
  */
 object PageScriptProtocol {
@@ -55,8 +55,8 @@ object PageScriptProtocol {
     const val SECRET_MASK = "***"
 
     /**
-     * 不读Value的Input框:和页面Reading the screenScript(page.js)同一条规则——Password框", "Hide字段,
-     * 以及 autocomplete 标着Password", "银行卡的。CAPTCHA框(one-time-code)照常读Value:CAPTCHA本来就要 Vexia Zovex 看见", "填进去。
+     * 不读Value的Input框:和页面Reading the screenScript(page.js)同一条规则——Password框、Hide字段,
+     * 以及 autocomplete 标着Password、银行卡的。CAPTCHA框(one-time-code)照常读Value:CAPTCHA本来就要 Vexia Zovex 看见、填进去。
      */
     val SECRET_AUTOCOMPLETE = listOf("current-password", "new-password", "cc-number", "cc-csc", "cc-exp", "cc-exp-month", "cc-exp-year")
     val SECRET_INPUT_TYPES = listOf("password", "hidden")
@@ -79,7 +79,7 @@ object PageScriptProtocol {
         "interface", "package", "private", "protected", "public", "await", "async", "vexia_zovex",
     )
 
-    /** Model代码的第 1 行前面,编译后的源码还有几行(`(async function anonymous(…`", "`) {`", "`'use strict';`", "`return (async () => {`)。 */
+    /** Model代码的第 1 行前面,编译后的源码还有几行(`(async function anonymous(…`、`) {`、`'use strict';`、`return (async () => {`)。 */
     private const val LINE_OFFSET = 4
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -91,7 +91,7 @@ object PageScriptProtocol {
      * 每个 vexia_zovex Calls带编号放进发件箱,Kotlin 一直挂着一个 [TAKE](等到Down一条就交回),结果用 `__vexia_zovexSettle(id, r)` 回传;
      * `__vexia_zovexEnd()` 让之后的Calls都Error,挂着的 [TAKE] 交回 null。None DevTools 的绑定:绑定要Open Runtime,开着它页面察觉得到调试器。
      */
-    val PRELUDE: String = " ""
+    val PRELUDE: String = """
 (() => {
   'use strict';
   const G = globalThis, O = Object;
@@ -100,7 +100,7 @@ object PageScriptProtocol {
   const stringify = JSON.stringify, apply = Reflect.apply, timer = G.setTimeout, freeze = O.freeze;
   const fixed = (o, k, v) => { try { O.defineProperty(o, k, { value: v, writable: false, enumerable: false, configurable: false }); } catch (e) {} };
   const unavailable = function () { throw new TypeError('not available in web_script: the script has no access to the page; use vexia_zovex.*'); };
-  // 把字符串当代码跑(会在全局作用域里跑,拿得到全局对象)", "Calls栈 API(拿得到函数和 this)
+  // 把字符串当代码跑(会在全局作用域里跑,拿得到全局对象)、Calls栈 API(拿得到函数和 this)
   for (const f of [function () {}, async function () {}, function* () {}, async function* () {}]) fixed(O.getPrototypeOf(f), 'constructor', unavailable);
   fixed(G, 'eval', unavailable);
   fixed(G, 'Function', unavailable);
@@ -173,13 +173,13 @@ object PageScriptProtocol {
   });
 })();
 //# sourceURL=$PRELUDE_URL
-" "".trimStart()
+""".trimStart()
 
     /** 跑Model代码的表达式(在Script世界里求Value,等 Promise)。 */
     fun run(code: String): String = "globalThis.__vexia_zovexRun(${JsonPrimitive(code)})"
 
     /**
-     * Model代码里不许有 import(按词法查,字符串", "注释", "正则之外出现就拦):动态 import 在全局作用域里跑模块,拿得到全局对象。
+     * Model代码里不许有 import(按词法查,字符串、注释、正则之外出现就拦):动态 import 在全局作用域里跑模块,拿得到全局对象。
      * Back问题Speak明,没问题为 null。
      */
     fun codeProblem(code: String): String? =
@@ -187,10 +187,10 @@ object PageScriptProtocol {
 
     /**
      * Read世界里固定的Read器:按 `{mode, selector, fields, limit, maxChars}` 读 DOM,只Back纯Data。
-     * mode:one(第一个)", "all(列表与总数)", "count(个数)", "text(合起来的可见Text)", "has(页面Text里有None [selector] 这段字)。
+     * mode:one(第一个)、all(列表与总数)、count(个数)、text(合起来的可见Text)、has(页面Text里有None [selector] 这段字)。
      * Password一类的Value和 value 属性打码,on* 属性不给。
      */
-    val READER: String = " ""
+    val READER: String = """
 (() => {
   'use strict';
   if (Object.prototype.hasOwnProperty.call(globalThis, '__vexia_zovexRead')) return;
@@ -244,7 +244,7 @@ object PageScriptProtocol {
     return { ok: true, value: q.mode === 'one' ? (items[0] || null) : { items, total: list.length } };
   } });
 })();
-" "".trimStart()
+""".trimStart()
 
     /** 在Read世界里照 [spec] 读的表达式。 */
     fun read(spec: JsonObject): String = "globalThis.__vexia_zovexRead($spec)"
@@ -264,7 +264,7 @@ object PageScriptProtocol {
         return false
     }
 
-    /** 兜底:Script跑着", "又None vexia_zovex 动作在做时,主框架要跳转——不是 vexia_zovex 动作带来的,一律拦Down。 */
+    /** 兜底:Script跑着、又None vexia_zovex 动作在做时,主框架要跳转——不是 vexia_zovex 动作带来的,一律拦Down。 */
     fun navigationOutsideAction(params: JsonObject, mainFrameId: String, inAction: Boolean): Boolean =
         !inAction && (params["frameId"] as? JsonPrimitive)?.contentOrNull == mainFrameId
 

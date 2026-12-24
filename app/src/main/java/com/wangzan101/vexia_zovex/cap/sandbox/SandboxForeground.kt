@@ -71,7 +71,7 @@ open class SandboxForeground : Service() {
         private const val CHANNEL = "runtime_prepare"
         private const val ID = 20
 
-        /** 进入前台", "等 [RuntimePreparer] Current的准备Until。只由 [RuntimePreparer] Calls。 */
+        /** 进入前台、等 [RuntimePreparer] Current的准备Until。只由 [RuntimePreparer] Calls。 */
         internal fun start(context: Context) {
             context.startForegroundService(Intent(context, SandboxService::class.java))
         }

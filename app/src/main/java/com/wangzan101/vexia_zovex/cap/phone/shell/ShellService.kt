@@ -56,7 +56,7 @@ class ShellService(
     internal val requestedOrientations = ConcurrentHashMap<Int, Int>()
     /** 被Mute的Package → Mute前的 PLAY_AUDIO 模式("default" 表示原先Not set),落在 [stateDir] 里,进程被杀后Down次启动接着Restore。 */
     internal val muted = AudioMuteLedger(File(stateDir, "vexia_zovex_audio_mute_$allowedUid"))
-    /** PLAY_AUDIO 拦不住", "Change给Play器套Mute曲线的键([AppAudioKey])→ 套过的Play器编号;Restore PLAY_AUDIO 时一并撤掉。 */
+    /** PLAY_AUDIO 拦不住、Change给Play器套Mute曲线的键([AppAudioKey])→ 套过的Play器编号;Restore PLAY_AUDIO 时一并撤掉。 */
     internal val silencedPlayers = HashMap<String, MutableSet<Int>>()
     internal val callAudio = ShellCallAudio(context)
     // Bundle 将嵌套的 PFD Copy到 reply，但不会关掉Server端原件。写完 reply 后Turn off，
@@ -65,7 +65,7 @@ class ShellService(
     internal data class FilePolicyState(val session: String, val revision: Long, val policy: DeviceFilePolicy)
     internal val filePolicyLock = Any()
     @Volatile internal var filePolicy: FilePolicyState? = null
-    /** Vexia Zovex 所在的User:本来那份 App 装在这里;别的User里的是另一份(分身", "工作资料)。 */
+    /** Vexia Zovex 所在的User:本来那份 App 装在这里;别的User里的是另一份(分身、工作资料)。 */
     internal val myUser = allowedUid / PER_USER_RANGE
 
     // 不能用 getSystemService:那样拿到的 DisplayManager 绑的是系统Context,Package名与 shell uid 对不Up
@@ -189,7 +189,7 @@ class ShellService(
     /**
      * 先确认User没在主屏用这个 App:若它在主屏有可见的任务就不启动(Back [START_IN_USE_ON_MAIN]),
      * 否则系统会把User正在看的界面挪走or打断。Background任务可以被拉到Virtual displayUp。
-     * 再解析启动入口(Package里有些 Activity 是跳板,直接启动会立刻跳走", "只在Virtual display留Down空任务),
+     * 再解析启动入口(Package里有些 Activity 是跳板,直接启动会立刻跳走、只在Virtual display留Down空任务),
      * 以 shell Package名Calls IActivityTaskManager.startActivityAsUser,带 ActivityOptions.setLaunchDisplayId。
      * 占用只看本来那份(Vexia Zovex 所在User里的):User在主屏用着装在别的User里的那份时,不挡这一份。
      */
@@ -210,7 +210,7 @@ class ShellService(
      */
     override fun restartApp(displayId: Int, packageName: String): Int = restart(displayId, packageName, myUser)
 
-    /** 在另一份User里Open:只认 [appCopyUsers] 判为能用的那几份(私密空间", "别人的User一律不碰),规则见 [AppCopies]。 */
+    /** 在另一份User里Open:只认 [appCopyUsers] 判为能用的那几份(私密空间、别人的User一律不碰),规则见 [AppCopies]。 */
     override fun startAppInUser(displayId: Int, packageName: String, userId: Int, cold: Boolean): Int {
         if (userId == myUser) return if (cold) restartApp(displayId, packageName) else startApp(displayId, packageName)
         if (!ownDisplay(displayId)) return START_ERROR
@@ -353,7 +353,7 @@ class ShellService(
 
     /**
      * 任务Until时留在主屏后面的任务:任务编号 → 键([AppsAfterTask.keyOf])和Remember的时刻。Down次 Vexia Zovex Open同一份 App 时把它挪回来([resumeKept])。
-     * 之后User自己把它拉到过前台的就是User的了,不再挪", "不再关([KeptTask.userTookOver])。
+     * 之后User自己把它拉到过前台的就是User的了,不再挪、不再关([KeptTask.userTookOver])。
      * 只在内存里:助手重启后不认得,Open时照常走启动入口(系统多半也会把这个Background任务拉过来)。
      */
     internal val kept = HashMap<Int, KeptTask>()
@@ -364,7 +364,7 @@ class ShellService(
      * → 还看得见的挪回这块屏 → 释放。Mute由 Vexia Zovex 在这之后还原,留Down的 App 不会在还原时突然出声。
      *
      * 挪到Last面的How-tos(都是安卓原版的API type):先用 WindowContainerTransaction.setHidden 把任务藏起来,
-     * 再 moveRootTaskToDisplay 挪到主屏(系统总是把它放在最Up面,藏着就不Show", "不拿焦点", "不让User正In use的页面Pause),
+     * 再 moveRootTaskToDisplay 挪到主屏(系统总是把它放在最Up面,藏着就不Show、不拿焦点、不让User正In use的页面Pause),
      * 接着在同一个事务里 reorder 到Last面并CancelHide。Hideor移动本身Error时照旧随屏关掉。
      *
      * 挪和收尾在 [launchLock] 里做;Medium间等过渡(最多 [SettleBehind.TIMEOUT_MS])不占着锁,别的任务照常能Open app。
@@ -394,7 +394,7 @@ class ShellService(
         runCatching { context.packageManager.getPackagesForUid(allowedUid)?.toSet() }.getOrNull().orEmpty()
     }
 
-    /** 主屏任务的Records:Agent 动作前From盯,见 [MainScreenWatch]。第一次用到才建(线程", "任务栈监Listen)。 */
+    /** 主屏任务的Records:Agent 动作前From盯,见 [MainScreenWatch]。第一次用到才建(线程、任务栈监Listen)。 */
     internal val mainWatch by lazy { MainScreenWatch({ taskManager }, ::taskRows) }
 
     override fun watchMainScreen(windowMs: Int): Int = try {
@@ -431,7 +431,7 @@ class ShellService(
         return if (granted) KeyInjection.UNKNOWN else KeyInjection.NOT_GRANTED
     }
 
-    // Press key", "Text", "触摸的注入见 ShellInputOps.kt
+    // Press key、Text、触摸的注入见 ShellInputOps.kt
     override fun injectKey(displayId: Int, keyCode: Int): Boolean = sendKey(displayId, keyCode)
 
     /** 自有Virtual displayUp的 Ctrl+A / Ctrl+V,同时Send修饰键按Down和抬起;松开修饰键Error不会把已经Send的正文判成未Send。 */
@@ -442,7 +442,7 @@ class ShellService(
     override fun injectTap(displayId: Int, x: Int, y: Int): Boolean = sendTap(displayId, x, y)
 
     /**
-     * 一根手指的一笔:按Down", "按 [times] 逐点移动", "在Last一点抬起;每个事件到了它的时刻才注入(事件Time就是那一刻),
+     * 一根手指的一笔:按Down、按 [times] 逐点移动、在Last一点抬起;每个事件到了它的时刻才注入(事件Time就是那一刻),
      * App 看到的速度就是 Vexia Zovex 排OKFast慢。只发到 Vexia Zovex 自己的屏。按Down没注入OKBack false(Calls方Change走别的路);
      * 按Down之后Medium途哪个点没注入OK也照样往Down走,Last一定补发抬起,不让手指一直按着。
      */
@@ -472,13 +472,13 @@ class ShellService(
 
     /**
      * `appops set <pkg> PLAY_AUDIO deny`;首次Mute时Remember原模式(同时落Files),Unmute时Restore。
-     * 用 deny 而不是 ignore:`ignore` 只是把Sound压掉,App 仍处于「在播」", "仍持有Audio焦点,会抢走前台正在播的 App 的Sound(#483/#228);
+     * 用 deny 而不是 ignore:`ignore` 只是把Sound压掉,App 仍处于「在播」、仍持有Audio焦点,会抢走前台正在播的 App 的Sound(#483/#228);
      * `deny` 让它的Audio起不来,也就不占焦点。原来没Settings过的Restore成 allow,不写 default(见 [AudioMuteLedger.restoreMode])。
      * 命令ErrorBack false,且不Records原模式(读不到原Value就不Change)。作用在 Vexia Zovex 所在的UserUp(本来那份)。
      */
     override fun setAudioMuted(packageName: String, muted: Boolean): Boolean = audioMuted(packageName, null, muted)
 
-    /** 同 [setAudioMuted],作用在 [userId] 那份User里的那份(分身", "工作资料);Records按 [AppAudioKey] 分开记。 */
+    /** 同 [setAudioMuted],作用在 [userId] 那份User里的那份(分身、工作资料);Records按 [AppAudioKey] 分开记。 */
     override fun setAudioMutedInUser(packageName: String, userId: Int, muted: Boolean): Boolean {
         if (userId == myUser) return audioMuted(packageName, null, muted)
         return audioMuted(packageName, otherUser(userId) ?: return false, muted)
@@ -722,7 +722,7 @@ class ShellService(
         internal const val INJECT_EVENTS = "android.permission.INJECT_EVENTS"
         internal const val MAX_TASKS = 100
         internal const val TAP_MS = 50L
-        // injectStroke 一笔的Up限:点数", "从按Down到抬起的毫秒数
+        // injectStroke 一笔的Up限:点数、从按Down到抬起的毫秒数
         internal const val STROKE_MAX_POINTS = 1_024
         internal const val STROKE_MAX_MS = 10_000L
         internal const val CMD_TIMEOUT_S = 10L
@@ -768,7 +768,7 @@ class ShellService(
         internal const val INJECT_MODE_WAIT_FOR_FINISH = 2 // InputManager.INJECT_INPUT_EVENT_MODE_WAIT_FOR_FINISH
         internal const val VIRTUAL_KEYBOARD = -1 // KeyCharacterMap.VIRTUAL_KEYBOARD
         internal const val USER_CURRENT = -2 // UserHandle.USER_CURRENT
-        // WindowConfiguration.ACTIVITY_TYPE_*:桌面", "Recent任务", "助理等是别的种类
+        // WindowConfiguration.ACTIVITY_TYPE_*:桌面、Recent任务、助理等是别的种类
         internal const val ACTIVITY_TYPE_UNDEFINED = 0
         internal const val ACTIVITY_TYPE_STANDARD = 1
 
@@ -787,7 +787,7 @@ class ShellService(
 
         /**
          * 建Virtual display用的标志。[trusted] 为 false 时去掉依赖可信屏的那几项:有的系统里 shell None
-         * ADD_TRUSTED_DISPLAY,带Up TRUSTED 会被系统以 SecurityException Refuse;OWN_DISPLAY_GROUP", "ALWAYS_UNLOCKED
+         * ADD_TRUSTED_DISPLAY,带Up TRUSTED 会被系统以 SecurityException Refuse;OWN_DISPLAY_GROUP、ALWAYS_UNLOCKED
          * 和 OWN_FOCUS/STEAL_TOP_FOCUS_DISABLED 同样只对可信屏Ready。其余几项与可信与否None关,照旧。
          */
         internal fun displayFlags(sdk: Int, trusted: Boolean, focusWindow: Boolean = false): Int {
@@ -798,7 +798,7 @@ class ShellService(
                 if (trusted) flags = flags or FLAG_TRUSTED or FLAG_OWN_DISPLAY_GROUP or FLAG_ALWAYS_UNLOCKED
             }
             // 只有 OWN_FOCUS 时,Virtual displayUp启动 App or App 自己开New页面都会让它成为「最Up层焦点屏」,
-            // 主屏的焦点窗口随之Clear;STEAL_TOP_FOCUS_DISABLED(需同时有 OWN_FOCUS", "TRUSTED)让它不抢主屏的焦点
+            // 主屏的焦点窗口随之Clear;STEAL_TOP_FOCUS_DISABLED(需同时有 OWN_FOCUS、TRUSTED)让它不抢主屏的焦点
             if (sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && trusted) {
                 flags = flags or FLAG_OWN_FOCUS
                 // 只有随亮屏销毁的临时空白窗口可以取得顶层焦点,任务屏始终保持隔离。
@@ -809,7 +809,7 @@ class ShellService(
 
         /**
          * 注入方式。Press key等到系统定Down投给谁(WAIT_FOR_RESULT):屏UpNone能接Press key的窗口时注入报Error,Calls方才会退回 shell 命令
-         * or报动作Error,不再「发了就算成」;只等派发", "不等 App 处理完,最多等到系统自己的注入超时。
+         * or报动作Error,不再「发了就算成」;只等派发、不等 App 处理完,最多等到系统自己的注入超时。
          * 触摸照旧不等(ASYNC):一笔划要按Time逐点送,等派发会打乱Fast慢。[waitForFinish] 的(主屏解锁Input)等 App 处理完。
          */
         internal fun injectMode(key: Boolean, waitForFinish: Boolean): Int = when {
@@ -849,7 +849,7 @@ class ShellService(
         internal const val EXTRA_SUPPRESS_CLIPBOARD_OVERLAY = "com.android.systemui.SUPPRESS_CLIPBOARD_OVERLAY"
 
         /**
-         * 一个任务(页面所在的Package [taskPackages]", "所属User [taskUser],读不到为 null)是不是 [packageName] 在 [userId] 那份User里的那份。
+         * 一个任务(页面所在的Package [taskPackages]、所属User [taskUser],读不到为 null)是不是 [packageName] 在 [userId] 那份User里的那份。
          * [userId] 为空时不分哪一份;任务的User读不到时算是(宁可当成占用,不冒险打扰User)。
          */
         internal fun sameCopy(taskPackages: Collection<String>, taskUser: Int?, packageName: String, userId: Int?): Boolean =

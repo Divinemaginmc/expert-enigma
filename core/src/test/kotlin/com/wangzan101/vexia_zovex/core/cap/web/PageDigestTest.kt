@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 页面Script digest 的Output(Format同 page.js)→ Collapse", "拼正文", "判定", "Time。 */
+/** 页面Script digest 的Output(Format同 page.js)→ Collapse、拼正文、判定、Time。 */
 class PageDigestTest {
     private fun digest(json: String) = PageDigest.parse(Json.parseToJsonElement(json).jsonObject)
 
@@ -22,14 +22,14 @@ class PageDigestTest {
 
     private val prose = "This paragraph is the article body and carries the actual information the reader came for. ".repeat(6).trim()
 
-    /** 一篇文章:顶部导航", "正文", "Recommended卡片", "页脚。 */
-    private val article = " ""
+    /** 一篇文章:顶部导航、正文、Recommended卡片、页脚。 */
+    private val article = """
         {"url":"https://news.example.com/a","title":"Rain expected","parts":[
           {"g":"navigation","label":"Main","lines":["Home","World","Sport","Weather","Money"],"chars":30,"linkChars":30,"repeat":5,"links":5},
           "# Rain expected tomorrow",
           "$prose",
           {"g":"links","label":"Recommended","lines":["Recommended","Story one","Story two","Story three","Story four","Story five"],"chars":60,"linkChars":49,"repeat":5,"links":5},
-          {"g":"footer","label":" ","lines":["About","Contact","Privacy"],"chars":20,"linkChars":20,"repeat":0,"links":3}
+          {"g":"footer","label":"","lines":["About","Contact","Privacy"],"chars":20,"linkChars":20,"repeat":0,"links":3}
         ],
         "links":[{"text":"Home","url":"https://news.example.com/","p":0},{"text":"source","url":"https://agency.example.org/report","p":-1},
                  {"text":"Story one","url":"https://news.example.com/1","p":1},{"text":"About","url":"https://news.example.com/about","p":2},
@@ -38,7 +38,7 @@ class PageDigestTest {
         "signals":{"password":0,"prominent":["Rain expected","Rain expected tomorrow","Subscribe"],"frames":[],
           "textChars":700,"linkChars":110,
           "dates":[{"k":"time","v":"2026-10-20"},{"k":"meta:article:published_time","v":"2026-10-20T08:30:00+0800"},{"k":"ld:dateModified","v":"2026-10-21T09:00:00Z"}]}}
-    " ""
+    """
 
     @Test fun navigationRecommendationsAndFooterCollapseToOneLineEach() {
         val (r, q) = read(article)
@@ -57,16 +57,16 @@ class PageDigestTest {
 
     /** 折叠块的标签(60 个单元)和Preview(120 个单元)按单元截短:切点落在 emoji Medium间时退一格,不以半个代理结尾。 */
     @Test fun collapsedLabelAndPreviewAreNotCutInsideAnEmoji() {
-        val group = " ""{"g":"links","label":"Recommended","lines":["Recommended","Story one","Story two","Story three","Story four","Story five"],"chars":60,"linkChars":49,"repeat":5,"links":5}" ""
+        val group = """{"g":"links","label":"Recommended","lines":["Recommended","Story one","Story two","Story three","Story four","Story five"],"chars":60,"linkChars":49,"repeat":5,"links":5}"""
         assertTrue(group in article)
         // 标签:59 个 L 之后是 🎉(第 60 个单元是它的High代理);Preview:100 + " | " + 16 个 b 之后是 🎉(第 120 个单元是High代理)
-        val longOnes = " ""{"g":"links","label":"${"L".repeat(59)}🎉tail","lines":["${"a".repeat(100)}","${"b".repeat(16)}🎉${"c".repeat(20)}"],"chars":60,"linkChars":49,"repeat":5,"links":5}" ""
+        val longOnes = """{"g":"links","label":"${"L".repeat(59)}🎉tail","lines":["${"a".repeat(100)}","${"b".repeat(16)}🎉${"c".repeat(20)}"],"chars":60,"linkChars":49,"repeat":5,"links":5}"""
         val (r, q) = read(article.replace(group, longOnes))
         assertEquals(3, q.folded)
-        assertEquals(" ""<<collapsed links "${"L".repeat(59)}" · 5 links · ${"a".repeat(100)} | ${"b".repeat(16)}…>>" "", r.text.lines()[3])
+        assertEquals("""<<collapsed links "${"L".repeat(59)}" · 5 links · ${"a".repeat(100)} | ${"b".repeat(16)}…>>""", r.text.lines()[3])
     }
 
-    /** [2] 先在Collapse的块里出现", "正文里又链到的Address留在链接表里;只在块里的去掉。 */
+    /** [2] 先在Collapse的块里出现、正文里又链到的Address留在链接表里;只在块里的去掉。 */
     @Test fun aCollapsedLinkThatMainContentRepeatsStays() {
         val (r, _) = read(article)
         assertEquals(listOf("https://agency.example.org/report", "https://news.example.com/1"), r.links.map { it.second })
@@ -82,29 +82,29 @@ class PageDigestTest {
         assertEquals(4, r.links.size)
     }
 
-    /** [3] 以Text为主的Sidebar", "页脚(链接占得少)照读。 */
+    /** [3] 以Text为主的Sidebar、页脚(链接占得少)照读。 */
     @Test fun aTextualLandmarkIsNotCollapsed() {
         val aside = "The author has covered weather for twenty years and lives on the coast."
-        val (r, q) = read(" ""
+        val (r, q) = read("""
             {"url":"https://news.example.com/a","title":"A","parts":["$prose",
               {"g":"complementary","label":"About the author","lines":["$aside","Profile"],"chars":80,"linkChars":7,"repeat":0,"links":1}
             ],"links":[],"images":[],"dialogs":[],"signals":{"textChars":640,"prominent":["A"]}}
-        " "")
+        """)
         assertTrue(r.text.contains(aside))
         assertEquals(0, q.folded)
     }
 
-    /** [4] Directory页", "Search results页:那串链接就是正文,不Collapse(按地标以外的Text量)。 */
+    /** [4] Directory页、Search results页:那串链接就是正文,不Collapse(按地标以外的Text量)。 */
     @Test fun aListThatIsThePageItselfIsNotCollapsed() {
-        val items = (1..20).joinToString(",") { "\"Result $it title\" " }
-        val nav = (1..30).joinToString(",") { "\"Section $it\" " }
-        val (r, q) = read(" ""
+        val items = (1..20).joinToString(",") { "\"Result $it title\"" }
+        val nav = (1..30).joinToString(",") { "\"Section $it\"" }
+        val (r, q) = read("""
             {"url":"https://s.example.com/?q=x","title":"Results","parts":[
-              {"g":"navigation","label":" ","lines":[$nav],"chars":330,"linkChars":330,"repeat":30,"links":30},
+              {"g":"navigation","label":"","lines":[$nav],"chars":330,"linkChars":330,"repeat":30,"links":30},
               "# Results",
-              {"g":"links","label":" ","lines":[$items],"chars":300,"linkChars":300,"repeat":20,"links":20}
+              {"g":"links","label":"","lines":[$items],"chars":300,"linkChars":300,"repeat":20,"links":20}
             ],"links":[],"images":[],"dialogs":[],"signals":{"textChars":640,"linkChars":630,"prominent":["Results"]}}
-        " "")
+        """)
         assertTrue(r.text.contains("Result 20 title"))
         // 导航很长,但它是地标:照收
         assertFalse(r.text.contains("Section 30"))
@@ -113,23 +113,23 @@ class PageDigestTest {
 
     /** [4] 收完剩Down的字太少时,从最Large的块起放回。 */
     @Test fun collapsingNeverLeavesAlmostNothing() {
-        val nav = (1..30).joinToString(",") { "\"Section $it\" " }
-        val foot = (1..10).joinToString(",") { "\"Link $it\" " }
-        val parts = PageDigest.parse(Json.parseToJsonElement(" ""
+        val nav = (1..30).joinToString(",") { "\"Section $it\"" }
+        val foot = (1..10).joinToString(",") { "\"Link $it\"" }
+        val parts = PageDigest.parse(Json.parseToJsonElement("""
             {"parts":["Hi",
-              {"g":"navigation","label":" ","lines":[$nav],"chars":330,"linkChars":330,"repeat":30,"links":30},
-              {"g":"footer","label":" ","lines":[$foot],"chars":70,"linkChars":70,"repeat":10,"links":10}]}
-        " "").jsonObject).parts
+              {"g":"navigation","label":"","lines":[$nav],"chars":330,"linkChars":330,"repeat":30,"links":30},
+              {"g":"footer","label":"","lines":[$foot],"chars":70,"linkChars":70,"repeat":10,"links":10}]}
+        """).jsonObject).parts
         assertEquals(setOf(1), PageDigest.foldSet(parts))
     }
 
     /** [4] 最Large的块比块外的Text还多:它就是正文,不收。 */
     @Test fun theLargestBlockOutweighingFreeTextStays() {
-        val cards = (1..12).joinToString(",") { "\"Card $it with a short line\" " }
-        val parts = PageDigest.parse(Json.parseToJsonElement(" ""
+        val cards = (1..12).joinToString(",") { "\"Card $it with a short line\"" }
+        val parts = PageDigest.parse(Json.parseToJsonElement("""
             {"parts":["# Shop","Spring picks",
-              {"g":"links","label":" ","lines":[$cards],"chars":300,"linkChars":160,"repeat":12,"links":12}]}
-        " "").jsonObject).parts
+              {"g":"links","label":"","lines":[$cards],"chars":300,"linkChars":160,"repeat":12,"links":12}]}
+        """).jsonObject).parts
         assertEquals(emptySet<Int>(), PageDigest.foldSet(parts))
     }
 
@@ -154,52 +154,52 @@ class PageDigestTest {
     }
 
     @Test fun openDialogComesFirst() {
-        val (r, q) = read(" ""
+        val (r, q) = read("""
             {"url":"https://news.example.com/a","title":"A","parts":["$prose"],"links":[],"images":[],
              "dialogs":[["We use cookies","Accept all","Reject"]],"signals":{"textChars":600,"prominent":["A"]}}
-        " "")
+        """)
         assertEquals(listOf("<<dialog>>", "We use cookies", "Accept all", "Reject", "<<end of dialog>>", prose), r.text.lines())
         assertEquals(1, q.dialogs)
     }
 
     @Test fun signInPageNeedsSignIn() {
-        val (_, q) = read(" ""
+        val (_, q) = read("""
             {"url":"https://app.example.com/login","title":"Sign in","parts":["# Sign in to continue","Email","Password","Forgot password?"],
              "links":[],"images":[],"dialogs":[],
              "signals":{"password":1,"signInShare":0.9,"signInText":["Sign in to continue Email Password","Sign in"],"prominent":["Sign in"],"textChars":60}}
-        " "")
+        """)
         assertEquals(ReadVerdict.NEEDS_SIGN_IN, q.verdict)
     }
 
-    /** [1] Sign in字样只看Sign in框", "Title", "Conversations框:页面别处的「Log in」按钮不算。 */
+    /** [1] Sign in字样只看Sign in框、Title、Conversations框:页面别处的「Log in」按钮不算。 */
     @Test fun signInWordsCountOnlyInTheBoxTitleOrDialogs() {
-        val (_, q) = read(" ""
+        val (_, q) = read("""
             {"url":"https://app.example.com/x","title":"Settings","parts":["Change PIN","Old","New"],"links":[],"images":[],"dialogs":[],
              "signals":{"password":1,"signInShare":0.8,"signInText":["Change PIN Old New","Settings"],"prominent":["Settings","Log in"],"textChars":20}}
-        " "")
+        """)
         assertEquals(ReadVerdict.THIN, q.verdict)
     }
 
     /** [1] 文章页旁边一个SmallSign in框:正文照读,不算要先Sign in。 */
     @Test fun aSmallSignInBoxBesideALongArticleIsFine() {
         val long = "$prose ".repeat(4).trim()
-        val (_, q) = read(" ""
+        val (_, q) = read("""
             {"url":"https://news.example.com/a","title":"Story","parts":["$long"],"links":[],"images":[],"dialogs":[],
              "signals":{"password":1,"signInShare":0.05,"signInText":["Log in Password"],"prominent":["Story"],"textChars":2200}}
-        " "")
+        """)
         assertEquals(ReadVerdict.OK, q.verdict)
     }
 
     @Test fun verificationFrameOrHttpErrorIsRefused() {
-        val (_, captcha) = read(" ""
+        val (_, captcha) = read("""
             {"url":"https://news.example.com/a","title":"Just a moment","parts":["Checking your browser"],"links":[],"images":[],"dialogs":[],
              "signals":{"prominent":["Just a moment"],"frames":["https://challenges.cloudflare.com/x"],"textChars":21}}
-        " "")
+        """)
         assertEquals(ReadVerdict.REFUSED, captcha.verdict)
-        val (_, forbidden) = read(" ""
+        val (_, forbidden) = read("""
             {"url":"https://news.example.com/a","title":"403","parts":["Forbidden"],"links":[],"images":[],"dialogs":[],
              "signals":{"prominent":["403"],"textChars":9}}
-        " "", httpStatus = 403)
+        """, httpStatus = 403)
         assertEquals(ReadVerdict.REFUSED, forbidden.verdict)
         assertEquals("HTTP 403", forbidden.cause)
     }
@@ -207,22 +207,22 @@ class PageDigestTest {
     /** 文章正文里提到「captcha」不算被拒:只看醒目处。 */
     @Test fun anArticleAboutCaptchasIsNotRefused() {
         val body = "How a captcha works and why sites use one. $prose"
-        val (_, q) = read(" ""
+        val (_, q) = read("""
             {"url":"https://news.example.com/a","title":"Bots","parts":["$body"],"links":[],"images":[],"dialogs":[],
              "signals":{"prominent":["Bots"],"textChars":600}}
-        " "")
+        """)
         assertEquals(ReadVerdict.OK, q.verdict)
     }
 
     @Test fun picturePageIsImageTextAndAnEmptyPageThin() {
-        val (_, pic) = read(" ""
+        val (_, pic) = read("""
             {"url":"https://maps.example.com/","title":"Map","parts":["Zoom in","Zoom out"],"links":[],"images":[],"dialogs":[],
              "signals":{"region":[1000,800],"pictures":[[0,0,1000,700]],"prominent":["Map"],"textChars":15}}
-        " "")
+        """)
         assertEquals(ReadVerdict.IMAGE_TEXT, pic.verdict)
-        val (_, short) = read(" ""
+        val (_, short) = read("""
             {"url":"https://app.example.com/","title":"App","parts":["Loading"],"links":[],"images":[],"dialogs":[],"signals":{"textChars":7}}
-        " "")
+        """)
         assertEquals(ReadVerdict.THIN, short.verdict)
     }
 
@@ -240,7 +240,7 @@ class PageDigestTest {
     @Test fun missingFieldsParseToAnEmptyPage() {
         val d = PageDigest.parse(JsonObject(emptyMap()))
         val r = PageDigest.render(d, false)
-        assertEquals(" ", r.text)
+        assertEquals("", r.text)
         assertEquals(ReadVerdict.THIN, PageDigest.quality(d, r, null, null).verdict)
     }
 }

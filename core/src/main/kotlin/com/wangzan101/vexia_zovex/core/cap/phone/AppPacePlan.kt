@@ -15,18 +15,18 @@ class AppPacePlan(
     /** [pkg] 的实际档位:有覆盖用覆盖,否则全局;不知道Package名( null)为全局。 */
     fun of(pkg: String?): OperatingPace = overrides[pkg] ?: global
 
-    /** [pkg] 是否限制浏览Fast慢(计屏数", "受Up限):只看User明确设的「Human-like」,全局Human-like不连带Up限(与旧版一致:Up限只给 careful App)。 */
+    /** [pkg] 是否限制浏览Fast慢(计屏数、受Up限):只看User明确设的「Human-like」,全局Human-like不连带Up限(与旧版一致:Up限只给 careful App)。 */
     fun capped(pkg: String?): Boolean = pkg != null && overrides[pkg] == OperatingPace.HUMAN
 
     /** All apps 都按「Fast」(全局Fast且None更慢的覆盖):停留可以整个关掉([AppPacing.Off])。 */
     val allFast: Boolean get() = global == OperatingPace.FAST && overrides.values.all { it == OperatingPace.FAST }
 
-    /** 这个任务在 App 里一步一步Actions的节奏:有覆盖时不能按全局档位整个变形,统一两套 limits", "Fast慢按 App 分。 */
+    /** 这个任务在 App 里一步一步Actions的节奏:有覆盖时不能按全局档位整个变形,统一两套 limits、Fast慢按 App 分。 */
     fun appPacing(random: kotlin.random.Random = kotlin.random.Random.Default): AppPacing =
         if (allFast) AppPacing.Off else AppPacing.human(random)
 
     /**
-     * 同一网站", "App 里连着Send", "Submit之间的Interval:只在User选了比「Fast」慢的档位的地方隔开;
+     * 同一网站、App 里连着Send、Submit之间的Interval:只在User选了比「Fast」慢的档位的地方隔开;
      * 「Fast」的地方两次之间不另等(只等屏幕稳Down来)。网站None按Apply覆盖,Follow global档位。
      */
     fun outwardPacing(random: kotlin.random.Random = kotlin.random.Random.Default): OutwardPacing =

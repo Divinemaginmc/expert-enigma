@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 fun entry(name: String, display: String = name, packages: List<String> = emptyList(), domains: List<String> = emptyList(), body: String? = "正文$name") =
-    KnowledgeEntry(name, display, Surface.Android, packages, domains, emptyList(), null, " ", body)
+    KnowledgeEntry(name, display, Surface.Android, packages, domains, emptyList(), null, "", body)
 
 class ChannelAdvisorTest {
     private val xhs = entry("xhs", "Small红书", listOf("com.xingin.xhs"), listOf("www.xiaohongshu.com"))

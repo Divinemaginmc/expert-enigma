@@ -50,7 +50,7 @@ internal object SttSilencePolicy {
     const val HARD_TIMEOUT_MS = 15_000L
 
     /**
-     * 多久判一次Mute。录音电平是 StateFlow,电平不变就不再发事件(比如Microphone被系统Mute", "一直是 0),
+     * 多久判一次Mute。录音电平是 StateFlow,电平不变就不再发事件(比如Microphone被系统Mute、一直是 0),
      * 只靠电平事件判断时超时永远到不了,所以按固定Interval判。
      */
     const val TICK_MS = 200L
@@ -124,11 +124,11 @@ class VoiceCatalogViewModel(
 
     /**
      * 每次Test的身份。同一Configuring连点两次「Test」时,旧Test被Cancel后收尾是异步跑的,
-     * 收尾只在登记的还是自己时才动登记表和Status,不会把NewTest的任务", "录音删掉。
+     * 收尾只在登记的还是自己时才动登记表和Status,不会把NewTest的任务、录音删掉。
      */
     private val probeTokens = mutableMapOf<String, Any>()
 
-    /** 一次Speech inputTest的录音会话;Until录音(MuteAutomaticUntil", "点「Done」)只发生一次。 */
+    /** 一次Speech inputTest的录音会话;Until录音(MuteAutomaticUntil、点「Done」)只发生一次。 */
     private class SttRun(val session: SpeechSession) {
         var released = false
             private set
@@ -180,7 +180,7 @@ class VoiceCatalogViewModel(
     fun probeFingerprint(ref: VoiceModelRef): String? = probeKey(ref)
 
     /**
-     * TestStatus的键:Configuring指纹;Configuring解析不出来(借用的ConversationsAccount不在了", "Directory读不出……)时用这条Quoted本身。
+     * TestStatus的键:Configuring指纹;Configuring解析不出来(借用的ConversationsAccount不在了、Directory读不出……)时用这条Quoted本身。
      * 「Save and test」在点按里同步FromTest,这里不能抛:解析Error照样开测,由Background那一步报出原因,界面ShowError而不是闪退。
      */
     private fun probeKey(ref: VoiceModelRef): String =
@@ -290,7 +290,7 @@ class VoiceCatalogViewModel(
                 return@launch
             }
             activeSttRuns[fingerprint] = run
-            var currentTranscript = " "
+            var currentTranscript = ""
             var currentLevel = 0f
             fun publish() = setProbe(
                 fingerprint,

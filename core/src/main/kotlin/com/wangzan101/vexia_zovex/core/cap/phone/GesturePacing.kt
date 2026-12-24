@@ -9,20 +9,20 @@ import kotlin.math.roundToLong
 import kotlin.random.Random
 
 /**
- * Phone手势的节奏:手指落Down前停一Down", "点按按住的时长有长有短", "落点在元素Medium心附近略有偏差(始终在元素里)", "
- * Swipe沿一Small段弧线走", "先加速后减速", "时长在给定ValueUpDown浮动。所有时长与幅度都有UpDown限([Limits]),一次动作的总时长因此有界。
- * [Instant] 不加任何停顿", "偏差和弧度,时长和以前一样(点按 [TAP_MS]", "双击Interval [DOUBLE_TAP_GAP_MS]", "Swipe按给Scheduled长匀速走直线)。
+ * Phone手势的节奏:手指落Down前停一Down、点按按住的时长有长有短、落点在元素Medium心附近略有偏差(始终在元素里)、
+ * Swipe沿一Small段弧线走、先加速后减速、时长在给定ValueUpDown浮动。所有时长与幅度都有UpDown限([Limits]),一次动作的总时长因此有界。
+ * [Instant] 不加任何停顿、偏差和弧度,时长和以前一样(点按 [TAP_MS]、双击Interval [DOUBLE_TAP_GAP_MS]、Swipe按给Scheduled长匀速走直线)。
  */
 class GesturePacing(private val random: Random?, val limits: Limits = Limits()) {
     /**
      * UpDown限。时长单位毫秒,距离单位像素。
-     * [approachMs]:手指落Down前的停顿;[pressMs]:单击按住;[doublePressMs] / [doubleGapMs]:双击每Down按住", "两Down之间
+     * [approachMs]:手指落Down前的停顿;[pressMs]:单击按住;[doublePressMs] / [doubleGapMs]:双击每Down按住、两Down之间
      * (系统认双击要两DownInterval 40–300 毫秒);[jitterFraction] / [maxJitterPx] / [minJitterSpanPx]:点元素时落点偏离Medium心
      * 不超过元素宽(High)的这一比例和这么多像素,比 [minJitterSpanPx] 窄(矮)的方向不偏;[pointJitterPx]:按坐标点时的偏差;
-     * [durationJitter]:Swipe时长UpDown浮动的比例;[holdStretch]:原地按住(起终点几乎重合,如Long-pressing)只加长", "不缩短,至多加这一比例;
+     * [durationJitter]:Swipe时长UpDown浮动的比例;[holdStretch]:原地按住(起终点几乎重合,如Long-pressing)只加长、不缩短,至多加这一比例;
      * [stillPx]:起终点相距不到这么远算原地按住;[bowFraction] / [maxBowPx]:弧线偏离直线的最Large幅度;
      * [sampleMs]:手指移动时相邻两点的TimeInterval;[maxPoints]:一笔最多这么多点;
-     * [dragMs]:不短于这个时长的Swipe当慢拖,末尾减速到停", "松手时不甩;Shorter的当Fast滑,松手时的速度为平均速度的 [flingEndSpeed] 倍
+     * [dragMs]:不短于这个时长的Swipe当慢拖,末尾减速到停、松手时不甩;Shorter的当Fast滑,松手时的速度为平均速度的 [flingEndSpeed] 倍
      * (和以前匀速Swipe的松手速度相当,Scroll的远近不变)。
      */
     data class Limits(
@@ -64,7 +64,7 @@ class GesturePacing(private val random: Random?, val limits: Limits = Limits()) 
     private fun pick(r: LongRange, instant: Long): Long = random?.let { Pace.pick(it, r) } ?: instant
 
     /**
-     * 点元素([left],[top])–([right],[bottom])(Right", "Down不含)时的落点:Medium心(和 Rect.centerX/centerY 一样取整)附近,
+     * 点元素([left],[top])–([right],[bottom])(Right、Down不含)时的落点:Medium心(和 Rect.centerX/centerY 一样取整)附近,
      * 偏离不超过宽(High)的 [Limits.jitterFraction] 与 [Limits.maxJitterPx],靠Medium心的More;窄的方向不偏。落点总在元素里。
      */
     fun within(left: Int, top: Int, right: Int, bottom: Int): Pair<Int, Int> {
@@ -93,7 +93,7 @@ class GesturePacing(private val random: Random?, val limits: Limits = Limits()) 
     }
 
     /**
-     * 一根手指沿 [path](至少两个点)走 [durationMs] LeftRight的一笔。起点", "终点不变;[bow] 为 true 时两点之间走一Small段弧线
+     * 一根手指沿 [path](至少两个点)走 [durationMs] LeftRight的一笔。起点、终点不变;[bow] 为 true 时两点之间走一Small段弧线
      * (只对两个点的路径,多点路径是Calls方画OK,照着走)。[bounds] 给了(宽,High)时点都夹在屏内。
      * 起终点几乎重合时是原地按住:只有起点和终点,时长只加长不缩短(Long-pressing仍然够长)。
      * [Instant]:点就是 [path],按路径长短匀速分配Time,时长正是 [durationMs]。
@@ -137,7 +137,7 @@ class GesturePacing(private val random: Random?, val limits: Limits = Limits()) 
         /** 弧线拆成这么多Small段再按Time取点。 */
         private const val CURVE_SEGMENTS = 32
 
-        /** 不加停顿", "偏差和弧度。 */
+        /** 不加停顿、偏差和弧度。 */
         val Instant = GesturePacing(null)
 
         /** Human-like手的节奏;[random] 可Use成固定种子(Test)。 */
@@ -145,7 +145,7 @@ class GesturePacing(private val random: Random?, val limits: Limits = Limits()) 
 
         /**
          * Time走到 [u](0..1)时走过的路程比例:三次 Hermite,起步速度 0,收尾速度为平均速度的 [endSpeed] 倍(0..3 之间单调)。
-         * [endSpeed] 为 0 时两头慢Medium间Fast", "停稳再抬手;为 1 时松手速度和匀速一样。
+         * [endSpeed] 为 0 时两头慢Medium间Fast、停稳再抬手;为 1 时松手速度和匀速一样。
          */
         internal fun progress(u: Double, endSpeed: Double): Double {
             val u2 = u * u

@@ -38,7 +38,7 @@ class StoreCodecTest {
     private fun seed(name: String, text: String = "encrypted bytes that are perfectly fine") =
         File(dir, name).apply { parentFile.mkdirs(); writeText(text) }
 
-    // 取钥", "解密这一步出的错,除了「认证没过」「短得不成密文」,都不Speak明密文坏了:照常抛出,Files原样留着
+    // 取钥、解密这一步出的错,除了「认证没过」「短得不成密文」,都不Speak明密文坏了:照常抛出,Files原样留着
     @Test fun troubleWhileDecryptingLeavesEveryStoreAlone() {
         val troubles: List<() -> Exception> = listOf(
             { IOException("transient keystore load failure") },
@@ -66,7 +66,7 @@ class StoreCodecTest {
 
     // 解开了(认证过了)却读不懂:这是 Vexia Zovex 自己写的,多半是别的Versions的写法——照常抛出,Files不动
     @Test fun contentThatDecryptsButCannotBeReadIsKept() {
-        for ((name, load) in stores) for (text in listOf("{broken", " ""{"topics":"not a list","days":7,"entries":3,"contacts":1,"notes":2}" "")) {
+        for ((name, load) in stores) for (text in listOf("{broken", """{"topics":"not a list","days":7,"entries":3,"contacts":1,"notes":2}""")) {
             tmp.root.listFiles()?.forEach { it.deleteRecursively() }
             val f = seed(name, text)
             try {
@@ -78,7 +78,7 @@ class StoreCodecTest {
         }
     }
 
-    // 拿得出证据的才算坏:认证没过", "短得不成密文。原文和归纳直接删,话题和联系人另存一份", "从空From
+    // 拿得出证据的才算坏:认证没过、短得不成密文。原文和归纳直接删,话题和联系人另存一份、从空From
     @Test fun provenCorruptionIsHandledPerStore() {
         val proofs: List<Pair<String, KeyCipher>> = listOf(
             "tag" to Failing { javax.crypto.AEADBadTagException("mac check failed") },
@@ -101,7 +101,7 @@ class StoreCodecTest {
         }
     }
 
-    // Notifications原文只该留两天:一直读不了", "Files又已两天没写过(里面全是过期的)就删掉;还New着的不动
+    // Notifications原文只该留两天:一直读不了、Files又已两天没写过(里面全是过期的)就删掉;还New着的不动
     @Test fun anUnreadableJournalDoesNotOutliveItsRetention() {
         var now = 1_800_000_000_000L
         val f = seed(NoticeJournalFile.FILE)
@@ -139,7 +139,7 @@ class StoreCodecTest {
     private val digest = com.wangzan101.vexia_zovex.core.proactive.DigestData(
         days = listOf(com.wangzan101.vexia_zovex.core.proactive.DayDigest(20_000, 1L, listOf(com.wangzan101.vexia_zovex.core.proactive.DigestLine("一句", apps = listOf("com.chat"))))))
 
-    /** 每份存盘:Files名", "加Versions检查之前的写法写出来的Content(None version)", "存一遍", "读一遍。 */
+    /** 每份存盘:Files名、加Versions检查之前的写法写出来的Content(None version)、存一遍、读一遍。 */
     private class Case(val name: String, val old: String, val save: () -> Unit, val load: () -> Any?, val data: Any, val known: Int = 1)
     private fun cases() = listOf(
         Case(TopicPoolFile.FILE, plainJson.encodeToString(com.wangzan101.vexia_zovex.core.proactive.TopicPoolData.serializer(), topics),
@@ -157,7 +157,7 @@ class StoreCodecTest {
     @Test fun filesWrittenBeforeTheVersionCheckStillLoad() {
         for (c in cases()) {
             tmp.root.listFiles()?.forEach { it.deleteRecursively() }
-            assertFalse(c.name, "\"version\" " in c.old)
+            assertFalse(c.name, "\"version\"" in c.old)
             seed(c.name, c.old)
             assertEquals(c.name, c.data, c.load())
             assertEquals(c.name, c.old, File(dir, c.name).readText())
@@ -174,9 +174,9 @@ class StoreCodecTest {
         }
     }
 
-    // Update的Versions写的Files:读的这一层不认得它的写法,不读进来", "不Change", "不另存", "不删——哪怕按Now的写法照样读得进来
+    // Update的Versions写的Files:读的这一层不认得它的写法,不读进来、不Change、不另存、不删——哪怕按Now的写法照样读得进来
     // (读进来再存一遍会按旧写法重写,NewVersions加的东西就没了)。
-    // User自己要删的照删:「Clear all」", "清掉某个 App 时读不出来的Notifications原文", "关掉开关时的原文,以及原文两天没写过的那条规矩
+    // User自己要删的照删:「Clear all」、清掉某个 App 时读不出来的Notifications原文、关掉开关时的原文,以及原文两天没写过的那条规矩
     @Test fun aNewerVersionIsRefusedAndLeftUntouched() {
         for (c in cases()) {
             tmp.root.listFiles()?.forEach { it.deleteRecursively() }

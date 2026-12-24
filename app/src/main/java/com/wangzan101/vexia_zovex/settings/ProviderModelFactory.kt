@@ -29,9 +29,9 @@ import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.XAI_ACCOUNT
 import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.adapterFor
 import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.get
 
-// Providers存储:按Roles", "Configuring与Model groups造出可Calls的Model及备用链
+// Providers存储:按Roles、Configuring与Model groups造出可Calls的Model及备用链
 /**
- * 这个Roles实际用的Configuring;没选", "None时为 null。View imageMark按当Down推出来,不看存着的列表Data有None写:
+ * 这个Roles实际用的Configuring;没选、None时为 null。View imageMark按当Down推出来,不看存着的列表Data有None写:
  * 单独选作Vision model时总是 true;组Members和别的Roles按 [ModelOptions.seesImages]——User在这个ModelUpSpeak过的为准,
  * 没Speak过而View image也用这条Configuring(选了同一个Model,or「Use main model」)的,同样算能看,Screenshot直接附给它,不必另调一次View image。
  */
@@ -58,7 +58,7 @@ fun ProviderStore.usableMainChoice(choice: ModelChoice?): ModelChoice? = when (c
 }
 
 /**
- * Main model", "SameAsMain", "备援和Notes元Data共用的唯一覆盖解析入口。
+ * Main model、SameAsMain、备援和Notes元Data共用的唯一覆盖解析入口。
  * [mainEffort] 是Conversations自己选的主Model thinking档位，替Use全局的Main model档位（「Use main model」的Roles跟着它）；null Follow global。
  * [effortCap] 再把每个RolesLast的档位过一遍（如 AI calls把较慢的档位压Low）；没设档位的Roles传进去是 null。
  */
@@ -91,9 +91,9 @@ fun ProviderStore.untestedMainProvider(mainOverride: ModelChoice? = null): Provi
 
 /**
  * 这个Roles用的Model,自带这个Roles的备援链和Retry:App 里建可CallsModel的唯一入口(主动Capabilities走 [proactiveModel])。
- * 一次性的Calls(通话摘要", "Mini apps", "教 Vexia Zovex", "Apply分类……)直接拿它用:一时的故障(限流", "5xx", "网络)先在同一个ModelUpRetry,
- * Discard后Use备援链Up的Next match,规则和任务主循环同一套([RetryingChatModel])。没选", "None时为 null。
- * 自己管备援链和Retry的(任务主循环", "前台)用 [primaryModelFor],免得Retry套两层。
+ * 一次性的Calls(通话摘要、Mini apps、教 Vexia Zovex、Apply分类……)直接拿它用:一时的故障(限流、5xx、网络)先在同一个ModelUpRetry,
+ * Discard后Use备援链Up的Next match,规则和任务主循环同一套([RetryingChatModel])。没选、None时为 null。
+ * 自己管备援链和Retry的(任务主循环、前台)用 [primaryModelFor],免得Retry套两层。
  */
 fun ProviderStore.modelFor(
     role: ModelRole,
@@ -106,8 +106,8 @@ fun ProviderStore.modelFor(
 }
 
 /**
- * 这个Roles选的那一个Model本身,套OK计量,Don’t send备援和Retry;没选", "None时为 null。用量记在 [role] 名Down:「Use main model」的View image", "轻量Calls
- * 记作View image", "轻量,Providers和Model是Main model那条Configuring的。只给自己组备援链", "自己Retry的地方用(任务Fast照", "前台);别处用 [modelFor]。
+ * 这个Roles选的那一个Model本身,套OK计量,Don’t send备援和Retry;没选、None时为 null。用量记在 [role] 名Down:「Use main model」的View image、轻量Calls
+ * 记作View image、轻量,Providers和Model是Main model那条Configuring的。只给自己组备援链、自己Retry的地方用(任务Fast照、前台);别处用 [modelFor]。
  * 选了Model groups时Back [GroupPool]:Members各自计量,组本身只负责Choose和转移。
  * [session] 是这次Calls属于的Conversations(同一段Conversations里建的Model都给同一个);Providers声明了会话头的,每个请求都带Up它。
  */
@@ -146,7 +146,7 @@ fun ProviderStore.readTimeoutMsFor(role: ModelRole): Long? {
     }
 }
 
-/** 按组的Members顺序建出每个Members;Members的ContextSettings", "思考档位", "Request headers都按各自的Configuring来。 */
+/** 按组的Members顺序建出每个Members;Members的ContextSettings、思考档位、Request headers都按各自的Configuring来。 */
 internal fun ProviderStore.groupModelFor(
     role: ModelRole,
     group: ModelGroup,
@@ -194,7 +194,7 @@ internal fun ProviderConfig.withEffectiveVision(
 }
 
 /**
- * 按Configuring id 建一个当指定角色用的Model(备援链用):计量", "每日预算检查都和该角色同一条路。
+ * 按Configuring id 建一个当指定角色用的Model(备援链用):计量、每日预算检查都和该角色同一条路。
  * Configuring不存在为 null。
  */
 fun ProviderStore.modelForRoleConfig(
@@ -229,7 +229,7 @@ fun ProviderStore.modelForRoleConfig(
 
 /**
  * 按指定角色的备援链顺序BackBackup models。
- * Configuring没了", "建不出的位子Skipped,链短一点照样能跑。
+ * Configuring没了、建不出的位子Skipped,链短一点照样能跑。
  */
 fun ProviderStore.fallbackChain(
     role: ModelRole,
@@ -287,9 +287,9 @@ internal fun ProviderStore.headers(
 /** Keep templates intact until the request has selected one key from the pool. */
 fun ProviderStore.clientHeaders(p: Provider): Map<String, String> = headers(p.sessionHeader, ModelSession.fresh(), p.id)
 
-/** Model单独指定了API type的,按它的协议选适配器", "用它的Address;否则按Configuring的API type类型和Address。Key 都用Providers的。 */
+/** Model单独指定了API type的,按它的协议选适配器、用它的Address;否则按Configuring的API type类型和Address。Key 都用Providers的。 */
 /**
- * Request headers四种协议一样带。ReplyUp限([ClientSetup.maxOutputTokens],Connection test", "主动Capabilities的短Reply用)只给 Messages(本来就必填)
+ * Request headers四种协议一样带。ReplyUp限([ClientSetup.maxOutputTokens],Connection test、主动Capabilities的短Reply用)只给 Messages(本来就必填)
  * 和 generateContent;没给的按适配器自己的取法([OutputLimit]):Model的ReplyUp限从Built inModel资料([ModelFacts.outputTokens],
  * By providerAddress查)补进Capabilities里,四个适配器和Context预留都用它。
  * 读超时([ClientSetup.readTimeoutSeconds])Configuring了的按它派生 client(共享Connection池与代理),慢速本地Reasoning可调Large(#295);

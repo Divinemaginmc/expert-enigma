@@ -21,7 +21,7 @@ class PageBookmarksTest {
         assertTrue(b.add("https://b.example.com/", null)); now += 10
         assertTrue(b.add("https://c.example.com/", "C"))
         assertEquals(listOf("https://c.example.com/", "https://b.example.com/", "https://a.example.com/"), b.entries.value.map { it.url })
-        assertEquals(" ", b.entries.value[1].title)
+        assertEquals("", b.entries.value[1].title)
         assertEquals(b.entries.value, store().entries.value)
     }
 

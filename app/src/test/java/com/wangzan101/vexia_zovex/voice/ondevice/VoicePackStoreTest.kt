@@ -163,7 +163,7 @@ class VoicePackStoreTest {
     @Test
     fun crashMidCommitOfSameVersionKeepsAUsablePack() {
         val e = entry()
-        // commit 刚把装OK那份挪到一旁", "New的还没Rename chat进来时进程被杀
+        // commit 刚把装OK那份挪到一旁、New的还没Rename chat进来时进程被杀
         fill(File(root, "a/2.previous"), e)
         fill(File(root, ".staging/a-2"), e)
         VoicePackStore(root).cleanup(catalog(e))
@@ -171,7 +171,7 @@ class VoicePackStoreTest {
         assertEquals(listOf("2"), File(root, "a").list()!!.toList())
         assertFalse(File(root, ".staging").exists())
 
-        // New的已经Rename chat进来", "旁边那份还没删时被杀:留New的
+        // New的已经Rename chat进来、旁边那份还没删时被杀:留New的
         fill(File(root, "a/2.previous"), e)
         File(root, "a/2/tokens.txt").writeText("new!")
         VoicePackStore(root).cleanup(catalog(e))
@@ -250,7 +250,7 @@ class VoicePackStoreTest {
 
     @Test
     fun unsafeIdsAreRejected() {
-        for (id in listOf(" ", ".", "..", ".staging", "a/b", "..\\x")) {
+        for (id in listOf("", ".", "..", ".staging", "a/b", "..\\x")) {
             try {
                 store.delete(id)
                 fail("id '$id' accepted")

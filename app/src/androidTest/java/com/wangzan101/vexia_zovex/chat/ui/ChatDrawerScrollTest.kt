@@ -54,7 +54,7 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.util.UUID
 
-/** SidebarScrollLocation:重开后保持历史Location", "首次空到非空停在顶部", "切Search和Archive从顶部看且不打乱普通列表Location。 */
+/** SidebarScrollLocation:重开后保持历史Location、首次空到非空停在顶部、切Search和Archive从顶部看且不打乱普通列表Location。 */
 @RunWith(AndroidJUnit4::class)
 class ChatDrawerScrollTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -78,7 +78,7 @@ class ChatDrawerScrollTest {
         override fun declineIn(conversationId: String, key: Int) {}
     }
 
-    // Sidebar功能列表的Expand与否", "顺序存在本机;别的TestExpand过「More」会把Conversations挤到Down面,这里从DefaultStatusFrom
+    // Sidebar功能列表的Expand与否、顺序存在本机;别的TestExpand过「More」会把Conversations挤到Down面,这里从DefaultStatusFrom
     @Before fun resetDrawerNav() {
         context.getSharedPreferences("drawer_nav", android.content.Context.MODE_PRIVATE).edit().clear().commit()
     }
@@ -195,7 +195,7 @@ class ChatDrawerScrollTest {
             DrawerConversation(
                 id = "c-%02d".format(i),
                 title = "历史Conversations %02d".format(i),
-                subtitle = " ",
+                subtitle = "",
                 running = false,
                 current = false,
                 enabled = true,

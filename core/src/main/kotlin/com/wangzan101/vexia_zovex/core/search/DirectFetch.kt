@@ -9,8 +9,8 @@ import org.jsoup.Jsoup
 import java.io.IOException
 
 /**
- * 不经任何Server", "直接用 HTTP 取一页,HTML 经 [HtmlReader] 读成Text;Plain text", "JSON", "XML 原样给。
- * 不Run scripts:非 2xx", "不是Web的Content", "要Run scripts才出Content(or被拦了)都算没取到,由 web_fetch 让ModelSwitchBrowser。
+ * 不经任何Server、直接用 HTTP 取一页,HTML 经 [HtmlReader] 读成Text;Plain text、JSON、XML 原样给。
+ * 不Run scripts:非 2xx、不是Web的Content、要Run scripts才出Content(or被拦了)都算没取到,由 web_fetch 让ModelSwitchBrowser。
  * 正文短本身不算:本来就短的静态页照常给,见 [needsScripts]。
  */
 class DirectFetch(private val client: OkHttpClient = NetProxy.shared.client()) : WebFetch {
@@ -43,7 +43,7 @@ class DirectFetch(private val client: OkHttpClient = NetProxy.shared.client()) :
         return when {
             mime == null || mime == "text/html" || mime == "application/xhtml+xml" -> {
                 val doc = Jsoup.parse(bytes.inputStream(), type?.charset()?.name(), final)
-                // Script的迹象要在读正文之前看:读的时候 script", "noscript 会被拿掉
+                // Script的迹象要在读正文之前看:读的时候 script、noscript 会被拿掉
                 val signs = ScriptSigns(doc.select("noscript").isNotEmpty(), doc.select("script").sumOf { it.data().length })
                 val page = HtmlReader.read(doc)
                 if (needsScripts(page.text, signs)) {
@@ -59,7 +59,7 @@ class DirectFetch(private val client: OkHttpClient = NetProxy.shared.client()) :
             mime.startsWith("text/") || mime.endsWith("/json") || mime.endsWith("+json") || mime.endsWith("/xml") || mime.endsWith("+xml") -> {
                 val text = String(bytes, type.charset() ?: Charsets.UTF_8).trim()
                 if (text.isEmpty()) WebFetchResult.Failure("no_text", "The page returned no text.")
-                else WebFetchResult.Success(WebPage(requested, final, " ", text, cut = cut))
+                else WebFetchResult.Success(WebPage(requested, final, "", text, cut = cut))
             }
             else -> WebFetchResult.Failure("unsupported_content", "The address returned $mime, not a readable page.")
         }
@@ -69,8 +69,8 @@ class DirectFetch(private val client: OkHttpClient = NetProxy.shared.client()) :
 
     companion object {
         /**
-         * 不Run scripts读出来的正文是不是没取到Content:一个字None;or者字少", "页面又显出要靠Script出Content的Look
-         * (有 `<noscript>` Notes,or内联Script比正文还长,如单页Apply的壳", "人机Verify页)。字少但None这些迹象的是本来就短的页。
+         * 不Run scripts读出来的正文是不是没取到Content:一个字None;or者字少、页面又显出要靠Script出Content的Look
+         * (有 `<noscript>` Notes,or内联Script比正文还长,如单页Apply的壳、人机Verify页)。字少但None这些迹象的是本来就短的页。
          */
         internal fun needsScripts(text: String, signs: ScriptSigns): Boolean =
             text.isEmpty() || (text.length < MIN_HTML_CHARS && (signs.noscript || signs.inlineScriptChars > text.length))

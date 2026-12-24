@@ -46,8 +46,8 @@ class RemoteActivityTest {
 
     @Test fun relayCallersWithoutAForwardedAddressStillCountAsOneClient() {
         // 网关没给出Calls方时Source是 `relay|`,这些请求只算一个客户端,不会因为互相覆盖而漏记。
-        assertEquals(200, mcp(fromRelay(" ")))
-        assertEquals(200, mcp(fromRelay(" ")))
+        assertEquals(200, mcp(fromRelay("")))
+        assertEquals(200, mcp(fromRelay("")))
         assertEquals(1, endpoints.activity.value.recentClients)
     }
 
@@ -89,8 +89,8 @@ class RemoteActivityTest {
 
     private companion object {
         val HEADERS = mapOf("content-type" to "application/json")
-        const val PING = " ""{"jsonrpc":"2.0","id":1,"method":"ping"}" ""
-        const val TOOLS_LIST = " ""{"jsonrpc":"2.0","id":2,"method":"tools/list"}" ""
-        const val INITIALIZE = " ""{"jsonrpc":"2.0","id":3,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"desk","version":"1"}}}" ""
+        const val PING = """{"jsonrpc":"2.0","id":1,"method":"ping"}"""
+        const val TOOLS_LIST = """{"jsonrpc":"2.0","id":2,"method":"tools/list"}"""
+        const val INITIALIZE = """{"jsonrpc":"2.0","id":3,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"desk","version":"1"}}}"""
     }
 }

@@ -27,7 +27,7 @@ class AtomicFilesTest {
         root.deleteRecursively()
     }
 
-    // ---- 写OK：每种Use法", "落不落盘都把Content放到目标Up，临时Files不留 ----
+    // ---- 写OK：每种Use法、落不落盘都把Content放到目标Up，临时Files不留 ----
 
     @Test fun everyMoveReplacesExistingTarget() {
         for (move in Move.entries) for (durable in listOf(false, true)) {
@@ -198,7 +198,7 @@ class AtomicFilesTest {
     private fun nonEmptyDir(name: String): File =
         File(root, name).apply { mkdir(); File(this, "inside").writeText("keep") }
 
-    /** 目标Files可写", "所在DirectoryRead only;临时Files放在别的可写Directory里。 */
+    /** 目标Files可写、所在DirectoryRead only;临时Files放在别的可写Directory里。 */
     private fun readOnlyDirTarget(name: String): Pair<File, File> {
         val dir = File(root, name).apply { mkdir() }
         val target = File(dir, "f.json").apply { writeText("old") }

@@ -19,7 +19,7 @@ import okhttp3.OkHttpClient
 import java.io.ByteArrayOutputStream
 
 /**
- * OpenAI Read aloud走 Realtime(Text进", "Sound出):开一条 Realtime Connection,[OpenAiCallProtocol.speechSession] 设OKSound和Speed,
+ * OpenAI Read aloud走 Realtime(Text进、Sound出):开一条 Realtime Connection,[OpenAiCallProtocol.speechSession] 设OKSound和Speed,
  * 每段Text发一次 [OpenAiCallProtocol.readAloud],把 `response.output_audio.delta` 的 24 kHz PCM 边收边交给Play。
  * 帧Format和通话共用 [OpenAiCallProtocol];[url] 是 [OpenAiCallProtocol.url] 拼OKConnectionAddress。
  */
@@ -74,7 +74,7 @@ internal class OpenAiRealtimeSpeechModel(
     }
 }
 
-/** Realtime Read aloud收到的Server端事件:只认Audio片段", "ReplyUntil和报错,其它(会话", "Text稿)Skipped。 */
+/** Realtime Read aloud收到的Server端事件:只认Audio片段、ReplyUntil和报错,其它(会话、Text稿)Skipped。 */
 internal object OpenAiRealtimeSpeech {
     sealed interface Event {
         class Audio(val pcm: ByteArray) : Event

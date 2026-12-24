@@ -40,14 +40,14 @@ import kotlin.coroutines.resume
 import kotlin.math.abs
 
 /**
- * 真机Test:Web标签的 DevTools 会话(直连", "强制代连", "强制关掉)", "标签与目标的对应", "Default桌面版", "按站点UseMobile。
+ * 真机Test:Web标签的 DevTools 会话(直连、强制代连、强制关掉)、标签与目标的对应、Default桌面版、按站点UseMobile。
  * 代连那一项要Built-in helper在运行(先跑 BuiltinHelperDeviceTest),None就Skipped。
  */
 @RunWith(AndroidJUnit4::class)
 class WebDevtoolsDeviceTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
     private val ctx = instr.targetContext
-    /** 本Test自己的一份:Use会话Source", "连法都不影响别的Test。 */
+    /** 本Test自己的一份:Use会话Source、连法都不影响别的Test。 */
     private val devtools = WebDevtools(PhoneServices.of(InstrumentationRegistry.getInstrumentation().targetContext).hub::openDevtoolsSocket)
     private lateinit var host: WebHost
     private lateinit var pool: WebTabPool
@@ -118,7 +118,7 @@ class WebDevtoolsDeviceTest {
         assertTrue(s === devtools.session(tab))
         assertNotNull(devtools.targetId(tab))
         // Mark用完已删
-        assertEquals("\"undefined\" ", js(tab, "typeof window.__vexia_zovexDevtoolsMark"))
+        assertEquals("\"undefined\"", js(tab, "typeof window.__vexia_zovexDevtoolsMark"))
     }
 
     @Test
@@ -271,7 +271,7 @@ class WebDevtoolsDeviceTest {
         // 退路:WebView Settings里的桌面 UA 仍在,页面照常
         val f = pageFacts(tab)
         assertTrue("X11" in f["ua"]!!.jsonPrimitive.content)
-        assertEquals("\"elements\" ", js(tab, "document.title"))
+        assertEquals("\"elements\"", js(tab, "document.title"))
         val screen = WebScreen(pool, "t", host, SystemClock::uptimeMillis)
         assertTrue(runBlocking { screen.snapshot() }.elements.isNotEmpty())
     }
@@ -295,7 +295,7 @@ class WebDevtoolsDeviceTest {
             s.dispatchMouseEvent("mouseReleased", 640.0, 900.0, "left", 1)
         }
         Thread.sleep(200)
-        assertEquals("\"[\\\"640,900\\\"]\" ", js(tab, "JSON.stringify(window.__p)"))
+        assertEquals("\"[\\\"640,900\\\"]\"", js(tab, "JSON.stringify(window.__p)"))
     }
 
     private companion object {

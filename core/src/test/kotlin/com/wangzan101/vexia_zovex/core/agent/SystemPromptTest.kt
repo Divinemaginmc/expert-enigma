@@ -50,7 +50,7 @@ class SystemPromptTest {
         assertTrue(p.contains("may describe methods, tools, scripts or channels") && p.contains("Use only the tools you have"))
     }
 
-    // 结局的约定只Speak一次:Don’t sendCalls的Reply就是最终Answer;做不成", "要问", "要User亲手做各有Tools;不再写依据行
+    // 结局的约定只Speak一次:Don’t sendCalls的Reply就是最终Answer;做不成、要问、要User亲手做各有Tools;不再写依据行
     @Test fun endingContractStatedOnce() {
         val p = flat()
         assertTrue("a reply without any tool call is your final answer and ends the task" in p)
@@ -60,7 +60,7 @@ class SystemPromptTest {
         assertFalse(Regex("\\bfinish\\b").containsMatchIn(SystemPrompt.identity()))
     }
 
-    // 通用的几层(身份", "准则", "通用Capabilities)按「读到的」Talk,不按屏幕Speak:屏幕只是Phone", "WebCapabilities的事
+    // 通用的几层(身份、准则、通用Capabilities)按「读到的」Talk,不按屏幕Speak:屏幕只是Phone、WebCapabilities的事
     @Test fun generalLayersAreNotScreenCentric() {
         val general = listOf("system/identity.md", "system/principles.md", "capabilities/general.md")
             .joinToString("\n") { com.wangzan101.vexia_zovex.core.prompt.Prompts.read(it) }
@@ -108,14 +108,14 @@ class SystemPromptTest {
         val p = flat()
         // 问「有None」时Search明确Back「None」是答案,Quoted读到的原文
         assertTrue("未Search到相关User" in p && "is answered: say yes or no and quote what you read" in p)
-        // 要的结果缺了要用的东西(功能", "Menu", "条目", "Value)仍是做不成,哪怕Search它也没结果;只拿到一部分是只办了一部分
+        // 要的结果缺了要用的东西(功能、Menu、条目、Value)仍是做不成,哪怕Search它也没结果;只拿到一部分是只办了一部分
         assertTrue("feature, menu, setting, page or value" in p && "even if searching for it showed no results" in p)
         assertTrue("it is only partly done" in p && "or only part of it, call end_not_done with the confirmed part" in p)
     }
 
     @Test fun lookingForAFeatureDoesNotOverlapWithAskingAboutAThing() {
         val p = flat()
-        // 「找不到就 end_not_done」只管要用的功能", "Menu", "Settings", "页面,不再Package括「条目」
+        // 「找不到就 end_not_done」只管要用的功能、Menu、Settings、页面,不再Package括「条目」
         assertTrue("a feature, menu, setting or page you need to use" in p)
         assertFalse("(a menu, setting, item or page)" in p)
         // 问「有None」的题,答「有 / None」就是结果
@@ -134,9 +134,9 @@ class SystemPromptTest {
         val p = flat()
         assertTrue("Handing control back does not mean the step succeeded" in p && "open the page the user has to deal with" in p)
         val t = tool("hand_to_user")
-        // 先核实", "核实不了问三选一", "零Actions也核实", "不按时长", "Skipped/超时不是交回", "Pay分项", "先开页面
+        // 先核实、核实不了问三选一、零Actions也核实、不按时长、Skipped/超时不是交回、Pay分项、先开页面
         assertTrue("read the screen first and check the result" in t)
-        assertTrue("ask_user" in t && "\"Done\" / \"Not done, let me take over again\" / \"Stop\" " in t)
+        assertTrue("ask_user" in t && "\"Done\" / \"Not done, let me take over again\" / \"Stop\"" in t)
         assertTrue("Check even when inputCount is 0" in t && "Never go by durationMs" in t)
         assertTrue("Outcome skipped or timeout means nothing was handed back" in t)
         assertTrue("Say in message exactly what they need to do" in t)
@@ -193,7 +193,7 @@ class SystemPromptTest {
  * 有意的Change动用 UPDATE_GOLDEN=1 重跑本Test写回Fast照,再在Submit里一起审。
  */
 class SystemPromptAssemblyTest {
-    /** [open] 时Up一轮用过Phone", "Web", "Sandbox:开局各组都Expand(本任务提供了的);否则都收着,只有入口。 */
+    /** [open] 时Up一轮用过Phone、Web、Sandbox:开局各组都Expand(本任务提供了的);否则都收着,只有入口。 */
     private fun run(d: ToolDispatcher, flags: SpeedFlags = SpeedFlags.OFF, open: Boolean = true): FakeModel = runBlocking {
         val m = FakeModel(com.wangzan101.vexia_zovex.core.testing.answerReply("ok"))
         AgentLoop(m, d, SystemPrompt.identity(), flags = flags).run("t", if (open) listOf(Turn("之前", "OK", "succeeded", groups = listOf("phone", "web", "sandbox"))) else emptyList())

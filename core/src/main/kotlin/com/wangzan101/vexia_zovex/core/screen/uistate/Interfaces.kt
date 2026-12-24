@@ -43,7 +43,7 @@ class ActionTarget internal constructor(
     suspend fun now(): ScreenSnapshot? = look()
 }
 
-/** 按描述指目标的参数:元素Show的字", "NameorInput框Notes语;可再加角色。 */
+/** 按描述指目标的参数:元素Show的字、NameorInput框Notes语;可再加角色。 */
 const val DESCRIBED_ELEMENT = "element"
 const val DESCRIBED_ROLE = "role"
 /** 和描述同时给就不知道该按哪个。 */
@@ -52,13 +52,13 @@ private val DESCRIBED_CONFLICTS = listOf("ref", "snapshotId", "x", "y")
 private const val DIALOG_OPEN_CODE = "dialog_open"
 /** 不止一个对得Up时最多列几个。 */
 private const val DESCRIBED_LISTED = 6
-/** View image找过", "没找到or没确认的原因(其余是画面拿不到", "不能看)。 */
+/** View image找过、没找到or没确认的原因(其余是画面拿不到、不能看)。 */
 private val SIGHT_MISSED = setOf("not_found", "name_mismatch", "not_confirmed", "unverified_grounding", "vision_unavailable")
 
 /** 按描述找目标的结果:[Resolved] 是Use成编号后的参数和找到的元素,[Failed] 是给Model的Error结果。 */
 sealed interface Described {
     /**
-     * [note]:按开头orPackage含对Up时附进动作结果的Speak明(描述了什么", "实际对Up了谁);完全相同为 null。
+     * [note]:按开头orPackage含对Up时附进动作结果的Speak明(描述了什么、实际对Up了谁);完全相同为 null。
      * [element] 为 null:树里None,View image找到的点(参数Use成 @vN)。
      */
     class Resolved(val args: JsonObject, val element: UiElement?, val note: JsonObject? = null) : Described
@@ -66,8 +66,8 @@ sealed interface Described {
 }
 
 /**
- * 一个任务里有界面的Capabilities(Phone", "Web)共用的界面Status:每块屏一份Reading the screenStatus", "在Actions哪块屏", "给执行入口看的动作目标", "路线要的目标与锚点。
- * 分发器在每次Calls前后经它做界面Up的收尾(动作前看一眼", "比出实际效果", "附Up动作之后的界面", "清掉View image得来的点);
+ * 一个任务里有界面的Capabilities(Phone、Web)共用的界面Status:每块屏一份Reading the screenStatus、在Actions哪块屏、给执行入口看的动作目标、路线要的目标与锚点。
+ * 分发器在每次Calls前后经它做界面Up的收尾(动作前看一眼、比出实际效果、附Up动作之后的界面、清掉View image得来的点);
  * 分发器和核心的循环不认识它,只经 [SurfaceLayer] 用到它。开局由 [attach] 放进ToolsContext,有界面的Tools从Context里取。
  */
 internal class Interfaces(
@@ -80,7 +80,7 @@ internal class Interfaces(
 ) : SurfaceLayer {
     companion object {
         /**
-         * 本任务的界面Status:[surfaces] 是接Up了Port的屏,[stableRefs] 开着时跨Reading the screen用稳定编号(动作自带屏幕", "元素优先时总是开着)。
+         * 本任务的界面Status:[surfaces] 是接Up了Port的屏,[stableRefs] 开着时跨Reading the screen用稳定编号(动作自带屏幕、元素优先时总是开着)。
          * 放进 [ctx],有界面的Tools从那里取。
          */
         fun attach(ctx: ToolContext, surfaces: List<Surface>, stableRefs: Boolean): Interfaces =
@@ -119,8 +119,8 @@ internal class Interfaces(
     override fun surfaceOf(tool: AgentTool?): String? = tool?.capability?.takeIf { it in sessions }
 
     /**
-     * 用另一块屏的编号Actions这块屏的Tools:结果是 wrong_surface,Speak明编号属于哪块屏", "该用哪个Tools。
-     * 认不出编号是哪块屏的(过期太久", "拼错)时为 null,照常交给Tools(按过期处理)。
+     * 用另一块屏的编号Actions这块屏的Tools:结果是 wrong_surface,Speak明编号属于哪块屏、该用哪个Tools。
+     * 认不出编号是哪块屏的(过期太久、拼错)时为 null,照常交给Tools(按过期处理)。
      */
     override fun misaimed(tool: AgentTool, args: JsonObject, tools: ToolIndex): ToolExecution? {
         val own = tool.capability?.let(sessions::get) ?: return null
@@ -137,7 +137,7 @@ internal class Interfaces(
             "observe" to (tools.nameOf(Verb.Observe, own.surface.id) ?: tool.name)))
     }
 
-    /** 一次Calls之前在界面Up做的:路线要的目标", "Change变界面的动作前先看一眼。由 [finish] 收尾。 */
+    /** 一次Calls之前在界面Up做的:路线要的目标、Change变界面的动作前先看一眼。由 [finish] 收尾。 */
     private class Prep(
         val session: ScreenSession,
         val probe: ScreenSession.EffectProbe?,
@@ -216,7 +216,7 @@ internal class Interfaces(
     }
 
     /**
-     * 判效果用的目标:按编号的动作是Model那一屏里的那个元素,Input", "Clear没给编号时是动作前有焦点的Input框;
+     * 判效果用的目标:按编号的动作是Model那一屏里的那个元素,Input、Clear没给编号时是动作前有焦点的Input框;
      * 画面区域是目标的范围,坐标动作(含View image找到的点)是落点周围一Small块。都None为 (null, null)。
      */
     private fun effectTarget(session: ScreenSession, verb: Verb, o: JsonObject, before: ScreenSnapshot?): Pair<UiElement?, List<Int>?> {
@@ -236,10 +236,10 @@ internal class Interfaces(
     }
 
     /**
-     * 按描述指目标的Tap", "Type([DESCRIBED_ELEMENT] 参数,None编号和坐标):此刻重读一屏(登记编号),找唯一对Up的元素,
-     * 把参数Use成它的 ref + snapshotId,之后的判定", "审批", "执行", "核实都和按编号的一样。
-     * Type时树缺了一块or不能用", "里面None对得Up的Input框,就View image找(见 [bySight])。
-     * 不是这类Calls为 null;找不到", "不止一个", "参数冲突时是给Model的Error结果,不执行。
+     * 按描述指目标的Tap、Type([DESCRIBED_ELEMENT] 参数,None编号和坐标):此刻重读一屏(登记编号),找唯一对Up的元素,
+     * 把参数Use成它的 ref + snapshotId,之后的判定、审批、执行、核实都和按编号的一样。
+     * Type时树缺了一块or不能用、里面None对得Up的Input框,就View image找(见 [bySight])。
+     * 不是这类Calls为 null;找不到、不止一个、参数冲突时是给Model的Error结果,不执行。
      */
     suspend fun described(tool: AgentTool?, args: JsonObject): Described? {
         val verb = tool?.verb
@@ -279,7 +279,7 @@ internal class Interfaces(
                 "text" to shown, "count" to m.candidates.size, "snapshot" to snap.snapshotId,
                 "candidates" to m.candidates.take(DESCRIBED_LISTED).joinToString("; ") { e ->
                     val near = DescribedTarget.neighbour(e, snap.elements)?.let { " near 「${it.take(30)}」" }.orEmpty()
-                    val off = if (DescribedTarget.usable(e, verb == Verb.TypeText)) " " else " (not actionable)"
+                    val off = if (DescribedTarget.usable(e, verb == Verb.TypeText)) "" else " (not actionable)"
                     "${e.ref} ${e.role} 「${e.name.take(40)}」 at ${e.bounds}$near$off"
                 })))
             DescribedMatch.None -> {
@@ -289,18 +289,18 @@ internal class Interfaces(
                 val unexposedField = named?.exact == true && !named.element.role.endsWith("Button", ignoreCase = true)
                 if (verb == Verb.TypeText && locator != null && (session.treeBlind(snap) || unexposedField)) bySight(session, locator, args, shown)
                 else Described.Failed(fail("element_not_found", Feedback.format("described.none",
-                    "text" to shown, "role" to (role?.let { " with role $it" } ?: " "), "observe" to observe)))
+                    "text" to shown, "role" to (role?.let { " with role $it" } ?: ""), "observe" to observe)))
             }
         }
     }
 
     /**
      * View image找按描述指的Input框(和 find_visually 同一套核对:红框复看,没佐证的标出来),参数Use成找到的 @vN:
-     * 之后和Model自己传 @vN 一样,先核对画面没变", "那一DownTap过不可逆判定,Paste后按屏UpText核对点没点Medium。
+     * 之后和Model自己传 @vN 一样,先核对画面没变、那一DownTap过不可逆判定,Paste后按屏UpText核对点没点Medium。
      */
     private suspend fun bySight(session: ScreenSession, locator: Locator, args: JsonObject, shown: String): Described =
         when (val r = locator.locate(shown, null)) {
-            // 看了没找到(orView image这一DownError):Use个Speak法or给点;画面拿不到", "不能看(受保护", "还没开 App)照 find_visually 的Speak明
+            // 看了没找到(orView image这一DownError):Use个Speak法or给点;画面拿不到、不能看(受保护、还没开 App)照 find_visually 的Speak明
             is LocateResult.NotFound -> Described.Failed(fail("element_not_found", Feedback.format("described.not_seen",
                 "text" to shown, "reason" to r.reason,
                 "next" to if (r.reason in SIGHT_MISSED) Feedback["described.not_seen.retry"] else r.message)))
@@ -330,10 +330,10 @@ internal class Interfaces(
         s.recentSnapshots.firstOrNull { it.snapshotId == snapshotId }?.let { snap -> s.readAt[snap.snapshotId]?.let { System.currentTimeMillis() - it } }
     }
 
-    /** 那次Reading the screen(按Tools [tool] 那块屏", "参数里的 snapshotId 找);不在Recent几次里为 null。 */
+    /** 那次Reading the screen(按Tools [tool] 那块屏、参数里的 snapshotId 找);不在Recent几次里为 null。 */
     fun snapshotFor(tool: AgentTool?, args: JsonObject): ScreenSnapshot? = gateView.snapshotFor(sessionFor(tool), args)
 
-    /** Run records用:Model编号此刻对应的Port编号;稳定编号关着", "None @eN or编号已过期时为空。 */
+    /** Run records用:Model编号此刻对应的Port编号;稳定编号关着、None @eN or编号已过期时为空。 */
     override fun portRecord(tool: AgentTool?, args: JsonObject): JsonObject = gateView.portRecord(sessionFor(tool), args)
 
     /** Up一次Calls是写Actions时,它的目标元素(Noneor认不出为 null)与动作前锚点;否则为 null。 */
@@ -345,7 +345,7 @@ internal class Interfaces(
     /** Up一次写Actions之后New出现的Text,用Calls方已经读OK动作后一屏;不是写Actions为 null。 */
     fun anchorsAfter(after: ScreenSnapshot): Anchors? = gateView.anchorsAfter(after)
 
-    /** 此刻重New读RecentActions的那块屏,不登记编号", "不ChangeModel手里的Reading the screen;读不到为 null。 */
+    /** 此刻重New读RecentActions的那块屏,不登记编号、不ChangeModel手里的Reading the screen;读不到为 null。 */
     suspend fun peek(): ScreenSnapshot? = session.peek()
 
     /** 等RecentActions的那块屏稳定,最多 [timeoutMs];读不到Status也照常Back。 */
@@ -355,7 +355,7 @@ internal class Interfaces(
         screenAttempt { screen.waitStable(timeoutMs) }
     }
 
-    /** RecentActions的那块屏此刻的一帧(原图)和它的画面编号,登记进回看;受保护页面", "Pay页不截,截不到为 null。 */
+    /** RecentActions的那块屏此刻的一帧(原图)和它的画面编号,登记进回看;受保护页面、Pay页不截,截不到为 null。 */
     override suspend fun visibleText(): List<String> = peek()?.elements?.map { it.name }.orEmpty()
 
     override suspend fun waitUntil(until: Until, clock: () -> Long, interrupted: () -> Boolean): UntilOutcome =
@@ -366,10 +366,10 @@ internal class Interfaces(
     /** Main modelCan see images时动作之后发的一屏:画面和元素表是同一时刻的;屏UpNone yet App 时为 null。 */
     override suspend fun viewNow(): ToolDispatcher.Glance? = session.currentView()
 
-    /** Model此刻还看得到哪些Reading the screen(裁剪", "压缩之后);差异的 base 不在其Medium时发全量。 */
+    /** Model此刻还看得到哪些Reading the screen(裁剪、压缩之后);差异的 base 不在其Medium时发全量。 */
     override fun setVisible(ids: Set<String>) { sessions.values.forEach { it.visible = ids } }
 
-    /** 运行Status里写的这块屏此刻的Versions(Web的Mobile", "Desktop);Noneor读不到为 null。 */
+    /** 运行Status里写的这块屏此刻的Versions(Web的Mobile、Desktop);Noneor读不到为 null。 */
     override suspend fun mode(): String? = focus.surfaces.firstNotNullOfOrNull { it.mode }?.invoke()
 }
 

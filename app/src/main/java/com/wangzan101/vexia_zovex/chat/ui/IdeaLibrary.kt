@@ -6,14 +6,14 @@ import java.util.Locale
 
 /**
  * 空Conversations的案例库(`assets/chat/empty_ideas.json`):挑过的一份门面名单,不是越多越OK。按界面Language各一套:
- * Chinese界面用国内 App 的那套(简体", "繁体两种写法),维吾尔语也用国内 App 的那套，OtherLanguage用海外 App 的那套,Text是该Language的。
- * 每条绑定具体 App 的Package名,PhoneUp装了才Show。挑的规矩:一句话就看得出是替You进 App 办事", "一行放得Down", "
- * 不放领金币签到这类;场景(吃喝", "购物", "出行……)分开,空Conversations每次凑三条不同场景的。
+ * Chinese界面用国内 App 的那套(简体、繁体两种写法),维吾尔语也用国内 App 的那套，OtherLanguage用海外 App 的那套,Text是该Language的。
+ * 每条绑定具体 App 的Package名,PhoneUp装了才Show。挑的规矩:一句话就看得出是替You进 App 办事、一行放得Down、
+ * 不放领金币签到这类;场景(吃喝、购物、出行……)分开,空Conversations每次凑三条不同场景的。
  */
 internal object IdeaLibrary {
     private const val ASSET_PATH = "chat/empty_ideas.json"
 
-    /** 一条案例:场景(吃喝", "购物……,用来把同类错开", "挑图标)", "能接它的Package名(按先后取第一个装了的)", "这条话。 */
+    /** 一条案例:场景(吃喝、购物……,用来把同类错开、挑图标)、能接它的Package名(按先后取第一个装了的)、这条话。 */
     data class Entry(val scene: String, val packages: List<String>, val text: String)
 
     @Volatile private var cached: JSONObject? = null

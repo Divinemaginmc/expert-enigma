@@ -9,7 +9,7 @@ import org.junit.Test
 
 /**
  * Press key注入的路由：解析到Virtual display顶部任务的 uid 时走定向注入(直接投给那个窗口，不受全局Input焦点影响，
- * 否则Back键会被投到主屏焦点", "Virtual displayUp的 App 收不到)；解析不到时退回非定向注入。
+ * 否则Back键会被投到主屏焦点、Virtual displayUp的 App 收不到)；解析不到时退回非定向注入。
  *
  * 修的是「back 在Virtual displayUp不Worked」：injectKey 之前从不解析目标 uid，一直走非定向注入。
  */

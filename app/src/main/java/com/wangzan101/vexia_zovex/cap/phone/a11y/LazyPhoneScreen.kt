@@ -20,12 +20,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** ActionsPhone App 需要的(Built-in helper", "None障碍)此刻None;[hint] 是告诉Model和User怎么弄OK一句话。 */
+/** ActionsPhone App 需要的(Built-in helper、None障碍)此刻None;[hint] 是告诉Model和User怎么弄OK一句话。 */
 class PhoneUnavailable(val hint: String) : Exception(hint)
 
 /**
- * 用到时才接Up的PhonePort:第一次 launch_app / open_link,orSystem command", "事件Tools时才调 [acquire](连Built-in helper", "等None障碍", "备OKVirtual display;屏在这些动作用到时才建);
- * 只用WeborSandbox的任务从头到尾不需要Built-in helper和None障碍。没接Up之前Reading the screen是一块空屏", "其余动作报 no_app_open,
+ * 用到时才接Up的PhonePort:第一次 launch_app / open_link,orSystem command、事件Tools时才调 [acquire](连Built-in helper、等None障碍、备OKVirtual display;屏在这些动作用到时才建);
+ * 只用WeborSandbox的任务从头到尾不需要Built-in helper和None障碍。没接Up之前Reading the screen是一块空屏、其余动作报 no_app_open,
  * 和接Up后No app open yet 时一样。接不Up时这次动作报 phone_unavailable(附怎么弄OK),Down次再试。
  * 装了哪些 App 只问Package管理器([listApps]),None接Up;另一份User里的 App 没接Up时问 [appCopies](Built-in helper已连着才有,不为它去接)。
  */
@@ -38,7 +38,7 @@ class LazyPhoneScreen(
     override val canShareImage: Boolean = false,
     override val canShareVideo: Boolean = false,
     private val calendarBulkWriter: (suspend (List<SystemAction.AddCalendarEvent>) -> SystemActionResult)? = null,
-    /** 音量", "媒体键(整机Worked):None接UpPhone就能按;null 时和别的键一样投给屏幕。 */
+    /** 音量、媒体键(整机Worked):None接UpPhone就能按;null 时和别的键一样投给屏幕。 */
     private val deviceKey: ((Int) -> ActionResult)? = null,
     private val acquire: suspend () -> ScreenPort,
 ) : ScreenPort {

@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.R
 enum class IncomingCallType(val title: Int, private vararg val labels: String) {
     TAKEOUT(R.string.calls_type_takeout, "外卖", "外卖配送", "Food delivery", "外卖骑手", "餐饮外卖", "送餐Server", "送餐"),
     PARCEL(R.string.calls_type_parcel, "Delivery", "Delivery物流", "物流Delivery", "Delivery配送", "DeliveryServer", "Delivery员"),
-    DELIVERY(R.string.calls_type_delivery, "配送", "物流", "物流Phone", "Delivery送餐", "Delivery", "Delivery/外卖", "Delivery／外卖", "Delivery/送餐", "Delivery", "外卖", "Deliveryor外卖", "Delivery"),
+    DELIVERY(R.string.calls_type_delivery, "配送", "物流", "物流Phone", "Delivery送餐", "Delivery", "Delivery/外卖", "Delivery／外卖", "Delivery/送餐", "Delivery、外卖", "Deliveryor外卖", "Delivery"),
     SALES(R.string.calls_type_sales, "广告", "Sales and advertising", "Sales and advertisingPhone", "Phone推销", "营销Phone", "推销Phone", "广告营销", "推销"),
     BROKER(R.string.calls_type_broker, "房产Medium介", "房产Medium介Phone", "房地产Medium介", "Medium介", "Medium介Phone"),
     FINANCIAL_SALES(R.string.calls_type_financial_sales, "保险理财", "保险推销", "理财推销"),
@@ -26,15 +26,15 @@ enum class IncomingCallType(val title: Int, private vararg val labels: String) {
         internal fun fromLabel(text: String, requireMark: Boolean = false): IncomingCallType? {
             if (text.length !in 2..80) return null
             val raw = text.trim()
-            var word = raw.replaceFirst(prefix, " ")
+            var word = raw.replaceFirst(prefix, "")
             repeat(2) {
-                word = word.replaceFirst(suffix, " ").trim()
+                word = word.replaceFirst(suffix, "").trim()
                 // 已确认是Mark语境时，末尾括号视为Source署名一并剥掉（不点名具体Source）
-                if (word.contains(Regex("Mark|标注"))) word = word.replaceFirst(bareSource, " ").trim()
+                if (word.contains(Regex("Mark|标注"))) word = word.replaceFirst(bareSource, "").trim()
             }
             if (requireMark && word == raw) return null
             word = word.removeSurrounding("“", "”").removeSurrounding("「", "」").removeSurrounding("【", "】")
-                .removeSurrounding("\" ").trim().removePrefix("疑似").removePrefix("涉嫌")
+                .removeSurrounding("\"").trim().removePrefix("疑似").removePrefix("涉嫌")
             return byLabel[word.lowercase()]
         }
     }

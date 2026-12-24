@@ -5,7 +5,7 @@ import com.wangzan101.vexia_zovex.core.run.record.RunSink
 import kotlinx.coroutines.CancellationException
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** 一次 Run 的事件分发器。Records", "界面与送达可各订一份,单个接收方故障不影响Other接收方。 */
+/** 一次 Run 的事件分发器。Records、界面与送达可各订一份,单个接收方故障不影响Other接收方。 */
 class RunEventBus : RunSink {
     private val listeners = CopyOnWriteArrayList<RunSink>()
 

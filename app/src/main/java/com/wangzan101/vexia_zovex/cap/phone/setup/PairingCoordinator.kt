@@ -34,13 +34,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * 一次Pairing的全过程:找Pairing窗口", "None障碍开着时自己读Pairing code([PairingCodeReader])", "
- * 读不到就弹带Input框的Notifications", "把码交给Built-in helper [control]", "Show结果。
+ * 一次Pairing的全过程:找Pairing窗口、None障碍开着时自己读Pairing code([PairingCodeReader])、
+ * 读不到就弹带Input框的Notifications、把码交给Built-in helper [control]、Show结果。
  * 跟着进程走,不跟界面(User在系统Settings里看Pairing code时 Vexia Zovex 的界面已经不在前台):由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份。
  */
 class PairingCoordinator(context: Context, private val control: BuiltinShellControl) {
     private val app = context.applicationContext
-    /** Pairing", "Retry", "解除Pairing这类动作也放这里跑:界面关了也要做完。 */
+    /** Pairing、Retry、解除Pairing这类动作也放这里跑:界面关了也要做完。 */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var watch: Job? = null
     private val deadline = SlidingDeadline(WINDOW_MS) { SystemClock.elapsedRealtime() }
@@ -50,7 +50,7 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
     /** User点了「Pair again」且New的PairingNot started yet:助手即便在运行也要等NewPairing。 */
     val repairing: StateFlow<Boolean> = _repairing
     /**
-     * 填了码", "PairingNot started yet([submit] 起,到 [pair] 把StatusChange成「正在Pairing」为止):这段TimeNotifications一律是「正在Pairing」。
+     * 填了码、PairingNot started yet([submit] 起,到 [pair] 把StatusChange成「正在Pairing」为止):这段TimeNotifications一律是「正在Pairing」。
      * Notifications不再按填码前的Status弹Error误orInput框,也不在这时Until跟踪,见 [PairingNotice.follow]。
      */
     @Volatile private var submitted = false
@@ -109,7 +109,7 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
                     PairingNotice.follow(status, discovery, r, pending)
                 }
                     .distinctUntilChanged()
-                    .onEach { (notice, done) -> Log.i(TAG, "notice ${notice?.let { it::class.simpleName } ?: "none"} (discovery ${control.pairingDiscovery.value}, status ${control.status.value})${if (done) "; done" else " "}") }
+                    .onEach { (notice, done) -> Log.i(TAG, "notice ${notice?.let { it::class.simpleName } ?: "none"} (discovery ${control.pairingDiscovery.value}, status ${control.status.value})${if (done) "; done" else ""}") }
                     .transformWhile { emit(it.first); !it.second }
                     // Status一变就丢掉还没到点的弹出和再次提醒
                     .collectLatest { notice ->
@@ -171,7 +171,7 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
     }
 
     /**
-     * NotificationsorSteer页里填的码。不是 6 digits就原地Notes重填", "不去试,Back null;对的话马UpUse成「正在Pairing」,免得Input框一直转圈,
+     * NotificationsorSteer页里填的码。不是 6 digits就原地Notes重填、不去试,Back null;对的话马UpUse成「正在Pairing」,免得Input框一直转圈,
      * Back这次Pairing(Notifications那边据此等它做完再Until广播,见 [PairingCodeInput])。
      */
     fun submit(raw: String, port: Int?): Job? {

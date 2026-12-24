@@ -158,7 +158,7 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
                 VoiceOptionList(
                     voiceOptions(VoiceCapability.TTS, snapshot, providers, s.callTts).filter { it.ref != TtsSelectionController.SYSTEM_TTS_REF },
                     speak, stringResource(R.string.voice_try_tts), viewModel,
-                    onPick = { option -> run { runtime.selectPhoneVoice(CallEngine.Standard, s.callStt, viewModel.ensureInCatalog(option), " ") } },
+                    onPick = { option -> run { runtime.selectPhoneVoice(CallEngine.Standard, s.callStt, viewModel.ensureInCatalog(option), "") } },
                     onTest = { option -> viewModel.tryChoice(option, sample) },
                     pickable = { !busy },
                 )
@@ -216,7 +216,7 @@ private fun RealtimeForCalls(
     VoiceOptionList(
         voiceOptions(VoiceCapability.REALTIME, snapshot, providers, own), effective, stringResource(R.string.voice_try_realtime), viewModel,
         onPick = { option -> run { runtime.selectCallVoice(viewModel.ensureInCatalog(option)) } },
-        onTest = { option -> viewModel.tryChoice(option, " ") },
+        onTest = { option -> viewModel.tryChoice(option, "") },
         pickable = { !busy },
     )
     val model = snapshot.modelOf(effective)

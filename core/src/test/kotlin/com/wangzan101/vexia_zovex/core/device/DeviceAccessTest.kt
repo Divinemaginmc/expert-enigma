@@ -357,7 +357,7 @@ class DeviceAccessTest {
             assertEquals("unlocked", go().status)
             assertEquals(3, p.entries)
         }
-        // 对照:Press key没被拒", "只是Input没成(焦点被抢等),照旧留占位", "不Retry
+        // 对照:Press key没被拒、只是Input没成(焦点被抢等),照旧留占位、不Retry
         val p = Port().apply { refusesKeys = true }
         val s = Store()
         val d = access(object : DeviceAccessPort by p { override suspend fun keysRefused() = false }, s, 10, 30)
@@ -612,7 +612,7 @@ class DeviceAccessTest {
         assertEquals(1, p.entries)
     }
 
-    // User自己调出了Password页:不做面板动作", "不 dismiss", "不滑不点,直接认框Input。
+    // User自己调出了Password页:不做面板动作、不 dismiss、不滑不点,直接认框Input。
     @Test fun credentialPageAlreadyShowingIsTypedWithoutAnyNavigation() = runTest {
         val p = Port().apply {
             current = current.copy(interactive = true)
@@ -621,7 +621,7 @@ class DeviceAccessTest {
         assertEquals("unlocked", access(p, Store(), 10, 50).unlock().status)
         assertEquals(0, p.panels + p.dismisses + p.reveals + p.fallbacks)
         assertEquals(1, p.entries)
-        // 认出了但没就绪(焦点", "类型):照样不导航,报原因,不把User调出的页切走
+        // 认出了但没就绪(焦点、类型):照样不导航,报原因,不把User调出的页切走
         val unready = Port().apply {
             current = current.copy(interactive = true)
             showing = true

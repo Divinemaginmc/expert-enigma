@@ -147,8 +147,8 @@ private sealed interface Loaded {
 }
 
 /**
- * FilesView页:顶栏是Back", "Files名和「Share」「Open with another app」;Down面按 [kind] ShowContent。
- * 文本和 Markdown 还能在页内查找", "一键Copy全文,入口在顶栏。
+ * FilesView页:顶栏是Back、Files名和「Share」「Open with another app」;Down面按 [kind] ShowContent。
+ * 文本和 Markdown 还能在页内查找、一键Copy全文,入口在顶栏。
  * [kind] 为 null(这里不认识的类型)时只Speak一句,并给「Open with another app」。
  */
 @Composable
@@ -164,7 +164,7 @@ fun FileViewerScreen(uri: Uri, name: String, kind: ViewerKind?, onBack: () -> Un
     // 查找开着时,Back键先Collapse查找条,而不是退出View页
     BackHandler(enabled = find.active, onBack = closeFind)
 
-    // PDF 走自己的加载器;其余类型在这里读OK,顶栏的Search", "Copy才知道有NoneContentReady
+    // PDF 走自己的加载器;其余类型在这里读OK,顶栏的Search、Copy才知道有NoneContentReady
     val loaded by produceState<Result<Loaded>?>(null, uri, kind) {
         if (kind == null || kind == ViewerKind.Pdf) return@produceState
         value = withContext(Dispatchers.IO) { runCatching { load(context, uri, kind) } }
@@ -259,7 +259,7 @@ private fun copyText(context: Context, name: String, text: String, truncated: Bo
 
 // ---------- 查找条 ----------
 
-/** 页内查找条:Input后Automatic搜,Show第几处/共几处,Previous match", "Next match", "Turn off。 */
+/** 页内查找条:Input后Automatic搜,Show第几处/共几处,Previous match、Next match、Turn off。 */
 @Composable
 private fun ViewerFindBar(find: FindState, onQuery: (String) -> Unit, onClose: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -297,7 +297,7 @@ private fun ViewerFindBar(find: FindState, onQuery: (String) -> Unit, onClose: (
             }
         }
         val count = when {
-            find.query.isEmpty() -> " "
+            find.query.isEmpty() -> ""
             find.count == 0 -> stringResource(R.string.viewer_find_no_matches)
             find.more -> "${find.index + 1}/${find.count}+"
             else -> "${find.index + 1}/${find.count}"
@@ -364,7 +364,7 @@ private fun MarkdownView(l: Loaded.Text, find: FindState) {
 }
 
 /**
- * 等宽", "可选Medium;按行分段放进懒加载列表,长Files也只排看得见的部分。长行Automatic折行。
+ * 等宽、可选Medium;按行分段放进懒加载列表,长Files也只排看得见的部分。长行Automatic折行。
  * 查找命Medium处标色;跳到某一处时先滚到它所在的段,再按Text排版的结果挪到那一行。
  */
 @Composable
@@ -415,7 +415,7 @@ private fun String.withFind(ranges: List<IntRange>, focused: IntRange?, soft: Co
         ranges.forEach { addStyle(SpanStyle(background = if (it == focused) strong else soft), it.first, it.last + 1) }
     }
 
-/** Web:一个New的 WebView,ScriptOpen", "可双指缩放", "按宽视口排版;点链接交给系统处理。 */
+/** Web:一个New的 WebView,ScriptOpen、可双指缩放、按宽视口排版;点链接交给系统处理。 */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun HtmlView(html: String) {
@@ -577,7 +577,7 @@ private class Zoom {
 }
 
 /**
- * 双指缩放", "平移;[panWithOneFinger] 为真时放Large后单指也能拖。
+ * 双指缩放、平移;[panWithOneFinger] 为真时放Large后单指也能拖。
  * 在事件的第一轮里先拿到,两指时Scroll列表就收不到,单指照常滚。
  */
 private fun Modifier.zoomable(zoom: Zoom, panWithOneFinger: Boolean): Modifier = this

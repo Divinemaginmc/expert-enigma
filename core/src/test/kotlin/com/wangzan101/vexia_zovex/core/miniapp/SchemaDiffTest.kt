@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.time.ZoneOffset
 
-/** 表结构差异：哪些变化Automatic迁移", "哪些要先问User（带行数），迁移在一个事务里", "Error不留半截。 */
+/** 表结构差异：哪些变化Automatic迁移、哪些要先问User（带行数），迁移在一个事务里、Error不留半截。 */
 class SchemaDiffTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -38,7 +38,7 @@ class SchemaDiffTest {
     }
     private fun SqlDb.tables() =
         query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").rows.map { it.single() as String }
-    private fun SqlDb.count(table: String) = query("SELECT count(*) FROM \"$table\" ").rows.single().single()
+    private fun SqlDb.count(table: String) = query("SELECT count(*) FROM \"$table\"").rows.single().single()
     private fun SqlDb.schemaVersion() = query("SELECT value FROM _vexia_zovex_meta WHERE key = 'schema_version'").rows.single().single()
 
     @Test fun addingColumnIsAdditive() = open().use { db ->
@@ -58,7 +58,7 @@ class SchemaDiffTest {
         assertEquals("2", db.schemaVersion())
     }
 
-    /** New加的列给旧行补Up声明的常量缺省Value；"now"", ""today" 这种随Time变的不补（不编造旧行的Time）。 */
+    /** New加的列给旧行补Up声明的常量缺省Value；"now"、"today" 这种随Time变的不补（不编造旧行的Time）。 */
     @Test fun addedColumnsBackfillConstantDefaults() = open().use { db ->
         db.add(3500, "吃饭", null)
         val next = ledgerWith {
@@ -148,7 +148,7 @@ class SchemaDiffTest {
         assertEquals(listOf(Destructive("entries.category values -购物", 2)), plan.destructive)
     }
 
-    /** 放宽约束", "加枚举Value", "Change缺省Value：库里什么都None动。 */
+    /** 放宽约束、加枚举Value、Change缺省Value：库里什么都None动。 */
     @Test fun looseningNeedsNoSteps() = open().use { db ->
         val strict = ledgerWith { it["note"] = ColumnDecl(ColType.text, required = true) }
         val next = ledgerWith {
@@ -249,7 +249,7 @@ class SchemaDiffTest {
         val before = real.tableInfo("entries")
         val failing = object : SqlDb by real {
             override fun exec(sql: String, args: List<Any?>): Int {
-                if (sql.startsWith("INSERT INTO \"entries__new\" ")) error("copy failed")
+                if (sql.startsWith("INSERT INTO \"entries__new\"")) error("copy failed")
                 return real.exec(sql, args)
             }
         }
@@ -263,7 +263,7 @@ class SchemaDiffTest {
         assertEquals("1", real.schemaVersion())
     }
 
-    /** 一次迁移里前面的步骤已经做了", "后面的缺省Value不合法：整次回滚，前面加的列和表也不留。 */
+    /** 一次迁移里前面的步骤已经做了、后面的缺省Value不合法：整次回滚，前面加的列和表也不留。 */
     @Test fun invalidDefaultRollsBackWholePlan() = open().use { db ->
         db.add(3500, "吃饭", "午饭")
         val before = db.tableInfo("entries")

@@ -17,7 +17,7 @@ class RemoteOAuthTest {
     private var stored: String? = null
     private fun server(issuer: String? = base) = RemoteOAuth({ issuer }, McpEndpoint.path, { stored }, { stored = it }, { now })
 
-    private fun req(method: String, path: String, body: String = " ", query: String = " ", headers: Map<String, String> = emptyMap()) =
+    private fun req(method: String, path: String, body: String = "", query: String = "", headers: Map<String, String> = emptyMap()) =
         HttpRequest(method, path, headers, body.toByteArray(), InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0)), query = query, source = "relay|1.2.3.4")
 
     private fun json(r: HttpResponse) = Json.parseToJsonElement(r.body.toString(Charsets.UTF_8)) as JsonObject
@@ -30,7 +30,7 @@ class RemoteOAuthTest {
     private val redirect = "https://claude.ai/api/mcp/auth_callback"
 
     private fun register(oauth: RemoteOAuth, name: String = "Claude"): String {
-        val r = oauth.handle(req("POST", RemoteOAuth.REGISTER, " ""{"client_name":"$name","redirect_uris":["$redirect"]}" ""))!!
+        val r = oauth.handle(req("POST", RemoteOAuth.REGISTER, """{"client_name":"$name","redirect_uris":["$redirect"]}"""))!!
         assertEquals(201, r.status)
         return json(r)["client_id"]!!.jsonPrimitive.content
     }
@@ -74,7 +74,7 @@ class RemoteOAuthTest {
 
         val access2 = RemoteAccess(token = { "lan-token" }, oauth = oauth)
         val pass = access2.check(req("POST", "/mcp", headers = mapOf("authorization" to "Bearer $access")))
-        // 和令牌同一个归属,另带Up是哪个Grant过的客户端(外部入口按它接这个 AI Recent的Conversations", "标「经 Claude」)
+        // 和令牌同一个归属,另带Up是哪个Grant过的客户端(外部入口按它接这个 AI Recent的Conversations、标「经 Claude」)
         val granted = oauth.clients.value.single()
         assertEquals(RemoteAccess.Verdict.Pass(RemoteOwnership.NETWORK, RemoteOAuth.ClientRef(granted.id, "Claude")), pass)
         assertEquals(listOf("Claude"), oauth.clients.value.map { it.name })
@@ -106,14 +106,14 @@ class RemoteOAuthTest {
         assertEquals("right code refused while locked", 400, locked.status)
         now += 61_000
         assertEquals(302, authorize(oauth, client, oauth.code.value).status)
-        val denied = authorize(oauth, client, " ", action = "deny")
+        val denied = authorize(oauth, client, "", action = "deny")
         assertEquals("access_denied", query(denied.headers.getValue("Location"))["error"])
     }
 
     @Test fun badRequestsNeverRedirectAndUnpairedHidesEverything() {
         val oauth = server()
-        assertEquals(400, oauth.handle(req("POST", RemoteOAuth.REGISTER, " ""{"redirect_uris":["http://evil.example/cb"]}" ""))!!.status)
-        assertEquals(201, oauth.handle(req("POST", RemoteOAuth.REGISTER, " ""{"redirect_uris":["http://127.0.0.1:3334/callback"]}" ""))!!.status)
+        assertEquals(400, oauth.handle(req("POST", RemoteOAuth.REGISTER, """{"redirect_uris":["http://evil.example/cb"]}"""))!!.status)
+        assertEquals(201, oauth.handle(req("POST", RemoteOAuth.REGISTER, """{"redirect_uris":["http://127.0.0.1:3334/callback"]}"""))!!.status)
         val client = register(oauth)
         val wrongRedirect = oauth.handle(req("GET", RemoteOAuth.AUTHORIZE, query = form("client_id" to client, "redirect_uri" to "https://evil.example/cb",
             "response_type" to "code", "code_challenge" to RemoteOAuth.s256(verifier), "code_challenge_method" to "S256")))!!
@@ -127,7 +127,7 @@ class RemoteOAuthTest {
         val unpaired = server(issuer = null)
         assertEquals(404, unpaired.handle(req("GET", RemoteOAuth.SERVER_METADATA))!!.status)
         assertEquals("Bearer", unpaired.challenge())
-        assertEquals("Bearer resource_metadata=\"$base/.well-known/oauth-protected-resource\" ", oauth.challenge())
+        assertEquals("Bearer resource_metadata=\"$base/.well-known/oauth-protected-resource\"", oauth.challenge())
         val denied = RemoteAccess(token = { "lan" }, oauth = oauth).check(req("POST", "/mcp"))
         assertEquals(oauth.challenge(), (denied as RemoteAccess.Verdict.Reject).headers["WWW-Authenticate"])
     }

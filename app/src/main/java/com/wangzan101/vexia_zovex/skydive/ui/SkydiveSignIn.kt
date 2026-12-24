@@ -70,12 +70,12 @@ import kotlinx.coroutines.launch
 
 /**
  * Skydive Sign in页(设计稿 `docs/design/prototypes/2026-12-21-skydive-home-entry.html`):
- * Up面一块SmallVirtual display,手指在里面挪一Down", "Tapping,先让人看到它会做什么;Down面三行Speak清怎么用", "怎么停", "用谁的额度;
+ * Up面一块SmallVirtual display,手指在里面挪一Down、Tapping,先让人看到它会做什么;Down面三行Speak清怎么用、怎么停、用谁的额度;
  * 按钮在底部拇指够得着的地方。整页黑白,只有Small屏里的手指在动。
  * - [busy]:在Browser里Sign in,按钮变浅灰加Small转圈,Down面一个「Cancel」;
  * - Up次没登成:按钮Down一行红字Speak原因,按钮变「Try again」;
  * - [noPlan]:ChatGPT Refuse了这个Account(403)。AccountNone Skydive 和 Vexia Zovex Versions太旧,Server端回的一样,
- *   所以文案两种都Speak", "不断定是套餐问题,主按钮是「Reconnect」,「New codeAccount」放在Down面一行Small字。
+ *   所以文案两种都Speak、不断定是套餐问题,主按钮是「Reconnect」,「New codeAccount」放在Down面一行Small字。
  */
 @Composable
 internal fun SkydiveSignInPage(busy: Boolean, noPlan: Boolean) {
@@ -144,7 +144,7 @@ internal fun SkydiveSignInPage(busy: Boolean, noPlan: Boolean) {
     }
 }
 
-/** 一行Speak明:Left边浅灰圆底的Small图标,Right边一句话", "Down面一行灰色的例子or补充。 */
+/** 一行Speak明:Left边浅灰圆底的Small图标,Right边一句话、Down面一行灰色的例子or补充。 */
 @Composable
 private fun Point(icon: ImageVector?, custom: (@Composable () -> Unit)?, title: String, sub: String) {
     val c = VexiaZovexTheme.colors
@@ -171,7 +171,7 @@ private fun PauseBars() {
     }
 }
 
-/** Sign inMedium:浅灰胶囊", "Small转圈和一句话;不能点。 */
+/** Sign inMedium:浅灰胶囊、Small转圈和一句话;不能点。 */
 @Composable
 private fun BusyPill(text: String) {
     val c = VexiaZovexTheme.colors
@@ -190,7 +190,7 @@ private fun BusyPill(text: String) {
 }
 
 /**
- * SmallVirtual display:浅灰底", "Search条", "3×4 格图标,黑色SmallArrow在几格之间挪,落Down时那一格变黑", "一圈波纹。
+ * SmallVirtual display:浅灰底、Search条、3×4 格图标,黑色SmallArrow在几格之间挪,落Down时那一格变黑、一圈波纹。
  * 减少动效时Arrow停在第一格。
  */
 @Composable

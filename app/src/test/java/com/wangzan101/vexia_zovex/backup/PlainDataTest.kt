@@ -12,13 +12,13 @@ import java.io.File
 import java.security.ProviderException
 import javax.crypto.KeyGenerator
 
-/** 非秘密Data明文存:旧密文读得出", "Change写成明文;明文照读;写出去的就是明文。 */
+/** 非秘密Data明文存:旧密文读得出、Change写成明文;明文照读;写出去的就是明文。 */
 class PlainDataTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
     private val legacy = AesGcmKeyCipher { key }
-    private val json = " ""{"templates":[],"runs":[]}" "".toByteArray()
+    private val json = """{"templates":[],"runs":[]}""".toByteArray()
 
     @Test fun codecWritesPlainAndReadsBothOldCiphertextAndPlain() {
         val codec = PlainData.Codec { legacy }

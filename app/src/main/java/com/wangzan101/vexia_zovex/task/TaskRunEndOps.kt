@@ -33,9 +33,9 @@ import com.wangzan101.vexia_zovex.task.TaskService.Companion.TAG
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.cancel
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.answer
 
-// 任务Server:运行Until收尾", "留着的页面与ConversationsRecords
+// 任务Server:运行Until收尾、留着的页面与ConversationsRecords
 /**
- * Stop之后写交代,记成这一轮的Answer(结局照旧是Cancel)。用进程级作用域在Background写:不挡着收尾", "Down一件事和再点Stop,Server退出也写完。
+ * Stop之后写交代,记成这一轮的Answer(结局照旧是Cancel)。用进程级作用域在Background写:不挡着收尾、Down一件事和再点Stop,Server退出也写完。
  * 写OKor写不成都从「正在Edit」里拿掉。
  */
 internal fun TaskService.summarizeStop(run: TaskRun, runId: String, draft: String?, store: ConversationStore) {
@@ -73,7 +73,7 @@ internal fun TaskService.summarizeFailure(run: TaskRun, runId: String, reason: S
 internal fun TaskService.onRunEnded(run: TaskRun, store: ConversationStore) {
     val wasShown = taskState.shownRun === run
     val started = center.onEnded(run)
-    // 收尾时替接班的拿着的屏幕锁交给第一个放出来的;None放出来的(排着的被Cancel", "同一Conversations还有任务在跑)就放开
+    // 收尾时替接班的拿着的屏幕锁交给第一个放出来的;None放出来的(排着的被Cancel、同一Conversations还有任务在跑)就放开
     run.wakeHandoff?.let { lease ->
         run.wakeHandoff = null
         started.firstOrNull()?.let { it.wakeHandoff = lease } ?: lease.release()
@@ -123,7 +123,7 @@ internal fun TaskService.onRunEnded(run: TaskRun, store: ConversationStore) {
 
 /**
  * 留着的那一页变了:还留着就发(orUse)它的常驻Notifications——None任务在跑时它就是前台Notifications;关掉了就撤掉Notifications,
- * 这时None任务就退出前台", "停掉Server。
+ * 这时None任务就退出前台、停掉Server。
  */
 internal fun TaskService.onKeptPage(page: com.wangzan101.vexia_zovex.cap.web.KeptPage?) {
     val nm = getSystemService(NotificationManager::class.java)
@@ -140,7 +140,7 @@ internal fun TaskService.onKeptPage(page: com.wangzan101.vexia_zovex.cap.web.Kep
     }
 }
 
-/** 留在Background的那一页的常驻Notifications:站点", "离Automatic关还剩多久(倒计时),按钮「Close page」「Open chat」。 */
+/** 留在Background的那一页的常驻Notifications:站点、离Automatic关还剩多久(倒计时),按钮「Close page」「Open chat」。 */
 internal fun TaskService.keptNotification(page: com.wangzan101.vexia_zovex.cap.web.KeptPage): Notification {
     val close = PendingIntent.getService(
         this, REQUEST_CLOSE_KEPT, Intent(this, TaskService::class.java).setAction(ACTION_CLOSE_KEPT_PAGE),
@@ -175,7 +175,7 @@ internal fun TaskService.recordTurn(store: ConversationStore, run: TaskRun, end:
     finished: List<String> = emptyList()) {
     val goal = run.shownGoal
     val turn = when (end) {
-        // 没核对过的(Chat", "Answer里None可核对的Value)和核实过的一样记成 succeeded;核对过却Couldn’t verify的才记 unverified
+        // 没核对过的(Chat、Answer里None可核对的Value)和核实过的一样记成 succeeded;核对过却Couldn’t verify的才记 unverified
         is TaskState.Succeeded -> if (end.doubtful) Turn(goal, end.answer, "unverified", end.note, unconfirmed = end.unconfirmed, verified = false)
             else Turn(goal, end.answer, "succeeded", verified = end.verified.takeIf { end.reviewed })
         is TaskState.Failed -> Turn(goal, end.reason, "failed")

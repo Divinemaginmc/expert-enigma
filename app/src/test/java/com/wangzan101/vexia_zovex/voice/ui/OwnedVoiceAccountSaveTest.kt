@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 「NewVoice专用Account」:Account名是给人看的,常是Chinese", "带空格;Credentials编号只收 `[A-Za-z0-9._:-]`。
+ * 「NewVoice专用Account」:Account名是给人看的,常是Chinese、带空格;Credentials编号只收 `[A-Za-z0-9._:-]`。
  * 以前直接拿Account名当编号,填了 Key 一Save就在点按里抛 IllegalArgumentException(闪退)。
  */
 class OwnedVoiceAccountSaveTest {

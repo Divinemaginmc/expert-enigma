@@ -67,7 +67,7 @@ class KeptPageDeviceTest {
     /** 页面里此刻的计数(计时器, 画面帧)。 */
     private fun counts(tab: WebTab): Pair<Long, Long> {
         val latch = CountDownLatch(1)
-        var raw = " "
+        var raw = ""
         instr.runOnMainSync { tab.view.evaluateJavascript("window.ticks + ',' + window.frames") { raw = it; latch.countDown() } }
         assertTrue("page answered", latch.await(5, TimeUnit.SECONDS))
         val (a, b) = raw.trim('"').split(',')
@@ -100,7 +100,7 @@ class KeptPageDeviceTest {
         assertEquals("appassets.androidplatform.net" to null, keeper.recordFor("run-keep-1"))
         assertNotNull("still on its display", tab.view.parent)
 
-        // 页面接着跑:计时器", "画面帧都在涨
+        // 页面接着跑:计时器、画面帧都在涨
         val before = counts(tab)
         Thread.sleep(seconds * 1_000)
         val after = counts(tab)

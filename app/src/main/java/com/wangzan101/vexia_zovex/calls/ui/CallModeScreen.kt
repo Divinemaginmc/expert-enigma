@@ -245,7 +245,7 @@ fun CallModeScreen(
     }
 }
 
-/** 「Auto hang-up」里选Medium的是哪一行:现成的分钟数", "Custom", "or不Automatic挂。 */
+/** 「Auto hang-up」里选Medium的是哪一行:现成的分钟数、Custom、or不Automatic挂。 */
 internal sealed interface IdleChoice {
     data class Preset(val minutes: Int) : IdleChoice
     data class Custom(val minutes: Int) : IdleChoice
@@ -262,7 +262,7 @@ internal fun idleChoiceOf(minutes: Int): IdleChoice = when {
 internal fun customIdleMinutes(text: String): Int? =
     text.trim().toIntOrNull()?.takeIf { it in VoiceSelections.MIN_IDLE_MINUTES..VoiceSelections.MAX_IDLE_MINUTES }
 
-/** 通话里多久NoneNewContent就Hang up(Standard", "Realtime两种通话都用;AI calls不受它管)。 */
+/** 通话里多久NoneNewContent就Hang up(Standard、Realtime两种通话都用;AI calls不受它管)。 */
 @Composable
 private fun IdleHangup(minutes: Int, onChange: (Int) -> Unit) {
     val choice = idleChoiceOf(minutes)

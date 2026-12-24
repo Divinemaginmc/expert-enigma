@@ -48,7 +48,7 @@ object PromptSurface {
 
     private fun spec(t: ToolSpec) = "## ${t.name}\n${t.description}\n${t.parametersJsonSchema}\n"
 
-    /** 内部角色(Standard", "Check", "描述", "定位等)的Notes词全文。 */
+    /** 内部角色(Standard、Check、描述、定位等)的Notes词全文。 */
     fun roles(): String = buildString {
         for (name in ROLES) {
             appendLine("## $name")
@@ -68,5 +68,5 @@ object PromptSurface {
     }
 
     fun hash(s: String): String =
-        MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).take(6).joinToString(" ") { "%02x".format(it) }
+        MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).take(6).joinToString("") { "%02x".format(it) }
 }

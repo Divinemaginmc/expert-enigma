@@ -12,7 +12,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.SystemActionResult
 import java.util.TimeZone
 
 /**
- * 用安卓公开的 CalendarContract 在 App 进程里写日程。只选系统Report的可见", "可写日历，
+ * 用安卓公开的 CalendarContract 在 App 进程里写日程。只选系统Report的可见、可写日历，
  * 不读已有日程；不弹Permissions框，也Don’t use shell or厂商API type。所有Actions一次 applyBatch Submit。
  */
 internal object CalendarBulkWriter {

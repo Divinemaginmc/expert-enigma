@@ -23,11 +23,11 @@ class PluginInstallerTest {
         id: String = "com.example.feishu",
         name: String = "飞书Notifications",
         version: String = "1.0.0",
-        skills: String = " ""[{"name":"feishu","path":"skills/feishu","display":"飞书"}]" "",
-    ) = " ""
+        skills: String = """[{"name":"feishu","path":"skills/feishu","display":"飞书"}]""",
+    ) = """
         {"schema":1,"id":"$id","name":"$name","version":"$version",
          "kind":"capability","skills":$skills}
-    " "".trimIndent()
+    """.trimIndent()
 
     private fun zip(entries: Map<String, String>, name: String = "plugin.zip"): File {
         val f = File(tmp.root, name)
@@ -110,7 +110,7 @@ class PluginInstallerTest {
         val withTools = manifest(
             id = "com.example.tools",
             skills = "[]",
-        ).replace("\"kind\" ", "\"tools\":[{\"name\":\"send\",\"script\":\"scripts/send.py\"}],\"kind\" ")
+        ).replace("\"kind\"", "\"tools\":[{\"name\":\"send\",\"script\":\"scripts/send.py\"}],\"kind\"")
         assertEquals(PluginManifest.ERR_SCRIPT_NOT_SH, failureCode(installer().installZip(pluginZip(manifest = withTools))))
     }
 

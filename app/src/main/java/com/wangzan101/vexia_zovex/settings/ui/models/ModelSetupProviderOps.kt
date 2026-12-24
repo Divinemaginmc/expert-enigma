@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.wangzan101.vexia_zovex.chat.ui.isActive
 
-// ModelSettings:Refresh列表", "Use Key", "Change备注与RemoveProviders
+// ModelSettings:Refresh列表、Use Key、Change备注与RemoveProviders
 /** Change这家的备注(见 [com.wangzan101.vexia_zovex.settings.Provider.nickname]);空的就是去掉。 */
 fun ModelSetupViewModel.renameProvider(providerId: String, nickname: String?) {
     store.setProviderNickname(providerId, nickname)
@@ -88,7 +88,7 @@ fun ModelSetupViewModel.refresh(providerId: String) {
     }
 }
 
-/** Choose页", "Providers页Open时:还没记住列表的Providers列一次。 */
+/** Choose页、Providers页Open时:还没记住列表的Providers列一次。 */
 fun ModelSetupViewModel.ensureListed() {
     _state.value.providers.filter { it.models == null && _state.value.listing[it.id] == null && listable(it) }.forEach { refresh(it.id) }
 }
@@ -101,7 +101,7 @@ internal fun ModelSetupViewModel.listable(p: Provider) = if (p.signIn != null) s
 }
 
 /**
- * Use Key,然后用New Key 重New列一次Model。零宽先去掉;Use行和其它放不进Request headers的字符不Save", "不列Model。
+ * Use Key,然后用New Key 重New列一次Model。零宽先去掉;Use行和其它放不进Request headers的字符不Save、不列Model。
  */
 fun ModelSetupViewModel.changeKey(providerId: String, apiKey: String) {
     val k = headerKey(apiKey) ?: return

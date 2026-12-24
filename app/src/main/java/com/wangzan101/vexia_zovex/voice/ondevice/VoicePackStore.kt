@@ -27,13 +27,13 @@ enum class VoicePackStatus {
  * Download和Import先写进 `<root>/.staging/<Packageid>-<Versions>/`,All checks passed后 [commit] 一次Rename chatWorked,再删旧Versions;
  * Medium途Error只丢 staging,已装OKVersions不受影响。
  *
- * 加载时只核对FilesLargeSmall,不重算哈希(几百 MB 太慢);哈希在Download", "ImportDone时校验。
+ * 加载时只核对FilesLargeSmall,不重算哈希(几百 MB 太慢);哈希在Download、ImportDone时校验。
  * [freeSpace] 只为Test可Use,Default用 [StatFs] 取 root 所在分区的Ready空间。
  *
- * 并发:[stagingDir]", "[commit]", "[abandon]", "[delete]", "[cleanup] 在同一进程里互斥(进程级的锁,不论建了几个实例),
+ * 并发:[stagingDir]、[commit]、[abandon]、[delete]、[cleanup] 在同一进程里互斥(进程级的锁,不论建了几个实例),
  * 都是阻塞的FilesActions,在Background线程调。[stagingDir] 给出的Directory记为「正In use」,直到 [commit] or [abandon];
  * [cleanup] 不动正In use的 staging。进程被杀后登记随之Clear,Down次启动的 [cleanup] 就把残留清掉。
- * 所以Download和Import(Task 7)必须经这个类建 staging", "SubmitorDiscard,不能自己在 `.staging` Down建Directory。
+ * 所以Download和Import(Task 7)必须经这个类建 staging、SubmitorDiscard,不能自己在 `.staging` Down建Directory。
  *
  * Delete不跟随符号链接:链接本身删掉,链接指向的东西不动;不在 root 之Down的东西也不删。
  */
@@ -43,7 +43,7 @@ class VoicePackStore(
 ) {
     private val staging get() = File(root, STAGING)
 
-    /** CurrentVersions装全了(每个Files都在", "LargeSmall和清单一致)时Back它,否则 null。 */
+    /** CurrentVersions装全了(每个Files都在、LargeSmall和清单一致)时Back它,否则 null。 */
     fun installed(entry: VoicePackEntry): InstalledVoicePack? {
         val dir = versionDir(entry.id, entry.version)
         return if (complete(entry, dir)) InstalledVoicePack(entry, dir) else null
@@ -73,10 +73,10 @@ class VoicePackStore(
         dir
     }
 
-    /** [stagingDir] 会给出的路径;只算路径,不建Directory", "不登记。Download要事先拼OK每个Files的目标路径时用。 */
+    /** [stagingDir] 会给出的路径;只算路径,不建Directory、不登记。Download要事先拼OK每个Files的目标路径时用。 */
     fun stagingPath(entry: VoicePackEntry): File = stagingFor(entry)
 
-    /** DownloadorImportError", "Cancel:删掉这个Package这个Versions的 staging,Undo正In use的登记。 */
+    /** DownloadorImportError、Cancel:删掉这个Package这个Versions的 staging,Undo正In use的登记。 */
     fun abandon(entry: VoicePackEntry) = synchronized(lock) {
         val dir = stagingFor(entry)
         active -= dir.canonicalPath
@@ -112,7 +112,7 @@ class VoicePackStore(
     }
 
     /**
-     * App 启动时调一次(Background线程):清掉不In use的 staging 残留", "清单里已经None的Package", "每个Package除「能用的那一份」以外的Versions。
+     * App 启动时调一次(Background线程):清掉不In use的 staging 残留、清单里已经None的Package、每个Package除「能用的那一份」以外的Versions。
      * 先把 [commit] Medium途被杀留Down的 `<Versions>.previous` 挪回原处(原处已有New的就None它)。
      * 一份能用的都None时留着CurrentVersionsDirectory(StatusShow「已损坏」,NotesDownload again),其余删掉。
      */
@@ -133,7 +133,7 @@ class VoicePackStore(
         }
     }
 
-    /** root 所在分区的Ready字节数;Download", "Import前要求至少有PackageLargeSmall加 [SPACE_MARGIN]。 */
+    /** root 所在分区的Ready字节数;Download、Import前要求至少有PackageLargeSmall加 [SPACE_MARGIN]。 */
     fun freeBytes(): Long {
         root.mkdirs()
         return freeSpace(root)

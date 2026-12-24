@@ -24,7 +24,7 @@ data class SpeedFlags(
         private const val NONE = "none"
         val OFF = SpeedFlags()
         private val KEYS = OFF.on().keys
-        /** 已转正or撤掉的开关:存着的Settings", "评测参数里还可能有,读到就略过。 */
+        /** 已转正or撤掉的开关:存着的Settings、评测参数里还可能有,读到就略过。 */
         private val RETIRED = setOf("cacheFriendlyPrune", "parallelTasks", "structuredCompaction")
 
         /** "none"(or空)= 全关;否则逗号分隔的 `键=on|off` or只写键名(= on)。Unknown键orValue抛 [IllegalArgumentException]。 */

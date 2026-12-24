@@ -25,7 +25,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.lastSnapshot
 
 private fun timeoutProp() = int("Time limit, 1000-$READ_SCRIPT_MAX_TIMEOUT_MS ms (default $READ_SCRIPT_DEFAULT_TIMEOUT_MS).", 1000, READ_SCRIPT_MAX_TIMEOUT_MS)
 
-/** 读Script(读DataScript", "站点命令)跑在PortUp;结果From page,交给Model时套不可信Mark,也作为观察交给Check。 */
+/** 读Script(读DataScript、站点命令)跑在PortUp;结果From page,交给Model时套不可信Mark,也作为观察交给Check。 */
 private suspend fun readScript(ctx: ToolContext, code: String, args: JsonObject?, timeoutMs: Int, what: String): ToolExecution {
     val r = try {
         ctx.web!!.evaluate(code, timeoutMs.toLong(), args)
@@ -47,7 +47,7 @@ private suspend fun readScript(ctx: ToolContext, code: String, args: JsonObject?
     }
 }
 
-/** 读DataScript:在Current页面的Read世界里Read only地跑(真实 DOM", "同源 GET);要动页面走动作Tools。 */
+/** 读DataScript:在Current页面的Read世界里Read only地跑(真实 DOM、同源 GET);要动页面走动作Tools。 */
 internal object EvaluateJs : WebTool {
     override val verb = Verb.EvaluateJs
     override val label = "Read page data"

@@ -21,8 +21,8 @@ import java.util.Base64
 
 /**
  * 各家自己写法的ImagesAPI type(都是一次请求直接回图),照Official documentation(2026-12 核对):
- * - [DashScope] 百炼:万相 2.7 / 2.6", "千问图像,POST `/api/v1/services/aigc/multimodal-generation/generation`,图在 `output.choices[].message.content[].image`。
- * - [Seedream] 火山方舟:`/images/generations`,和 OpenAI 相近,`size` 写「宽xHigh」", "带 `watermark:false`,参考图放 `image`。
+ * - [DashScope] 百炼:万相 2.7 / 2.6、千问图像,POST `/api/v1/services/aigc/multimodal-generation/generation`,图在 `output.choices[].message.content[].image`。
+ * - [Seedream] 火山方舟:`/images/generations`,和 OpenAI 相近,`size` 写「宽xHigh」、带 `watermark:false`,参考图放 `image`。
  * - [Zhipu] 智谱:`/images/generations`,一次一张,回 `data[].url`。
  * - [SiliconFlow] 硅基流动:`/images/generations`,但字段是 `image_size`,回 `images[].url`(1 Small时有效)。
  * - [MiniMax]:`/image_generation`,`aspect_ratio` + `n`,要 base64,错误在 `base_resp`。
@@ -84,7 +84,7 @@ class VendorImageModel(
 
     private fun ImageReference.dataUrl() = "data:$mime;base64,${Base64.getEncoder().encodeToString(bytes)}"
 
-    /** 各家要的尺寸:都在Official documentationAllow的范围里(像素总数", "边长倍数)。 */
+    /** 各家要的尺寸:都在Official documentationAllow的范围里(像素总数、边长倍数)。 */
     private fun size(aspect: ImageAspect, sep: String = "x"): String {
         val (w, h) = when (dialect) {
             ImageDialect.DashScope -> when (aspect) {

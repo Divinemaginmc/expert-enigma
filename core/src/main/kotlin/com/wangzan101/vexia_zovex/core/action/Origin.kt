@@ -1,9 +1,9 @@
 package com.wangzan101.vexia_zovex.core.action
 
-/** 子步画面怎么存:交给Calls方(Model单步按自己的顺序存)", "界面变了才当场存", "不存。 */
+/** 子步画面怎么存:交给Calls方(Model单步按自己的顺序存)、界面变了才当场存、不存。 */
 enum class Frames { Caller, WhenChanged, None }
 
-/** 被拦Down时的Speak明写给谁看:Model(ChineseSpeak明", "确认流程)", "页面Script(Script拿到的错误)", "Calls方自己按代码Speak明。 */
+/** 被拦Down时的Speak明写给谁看:Model(ChineseSpeak明、确认流程)、页面Script(Script拿到的错误)、Calls方自己按代码Speak明。 */
 enum class RefusalStyle { Model, Script, Code }
 
 /**
@@ -20,11 +20,11 @@ data class OriginPolicy(
     val refuseUnresolved: Boolean,
     /** Calls方Reading the screen之前刚等过锁屏关卡(回放要按等完之后的一屏核对),执行前不再等一次。 */
     val gatedByCaller: Boolean,
-    /** 读只在所属的那次Calls里计数,最多提醒", "不叫停任务(页面Script里的轮询读)。 */
+    /** 读只在所属的那次Calls里计数,最多提醒、不叫停任务(页面Script里的轮询读)。 */
     val isolatedReads: Boolean,
     /** 一个动作最多等这么久,到点按 action_timeout 交回(动作没做完,让Calls方先Reading the screen再接着做)。 */
     val actionCapMs: Long,
-    /** 动作一旦From就做完并Remember(不可Cancel):页面Script超时", "任务Cancel都不能把它掐在半Medium间。 */
+    /** 动作一旦From就做完并Remember(不可Cancel):页面Script超时、任务Cancel都不能把它掐在半Medium间。 */
     val finishOnceStarted: Boolean = false,
     val frames: Frames,
     /** 记路线要的目标元素与前后锚点(开着回放时)。 */
@@ -69,8 +69,8 @@ sealed interface Origin {
         /** 一个页面Script动作的Up限:Open URL最多等 20 秒加载,再留余量等页面安静。 */
         const val SCRIPT_ACTION_CAP_MS = 40_000L
         /**
-         * 其余Source一个动作的总时限:只兜住卡死", "自己又None时限的动作。要比自带时限最长的Tools(Sandbox命令 timeoutSec 最多 600 秒", "
-         * 等别的任务放开 App 最多 180 秒)更长,不替它们提前掐断;追问", "接管", "确认等User的Time不在动作里,不受它限。
+         * 其余Source一个动作的总时限:只兜住卡死、自己又None时限的动作。要比自带时限最长的Tools(Sandbox命令 timeoutSec 最多 600 秒、
+         * 等别的任务放开 App 最多 180 秒)更长,不替它们提前掐断;追问、接管、确认等User的Time不在动作里,不受它限。
          */
         const val ACTION_CAP_MS = 11 * 60_000L
 

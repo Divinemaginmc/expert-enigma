@@ -70,7 +70,7 @@ class AndroidAudioPort(
                     if (g.size > MAX_AUDIO_BYTES) throw com.wangzan101.vexia_zovex.core.model.TtsError.TooLarge(g.size)
                     g.read(0, g.size.toInt())
                 }
-                val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substringAfterLast('.', " ").lowercase())
+                val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substringAfterLast('.', "").lowercase())
                     ?.takeIf { it.startsWith("audio/") } ?: "audio/wav"
                 val saved = AudioExporter(context).save(bytes, mime, name ?: path.substringAfterLast('/'))
                 onSaved(saved)
@@ -91,10 +91,10 @@ class AndroidAudioPort(
     private fun baseName(hint: String?, text: String, mime: String): String {
         val raw = hint?.takeIf { it.isNotBlank() } ?: text.lineSequence().firstOrNull().orEmpty().take(24)
         val safe = Attachments.safeName(raw).ifBlank { "audio" }
-        return if (safe.substringAfterLast('.', " ").isEmpty()) "$safe.${extensionOf(mime)}" else safe
+        return if (safe.substringAfterLast('.', "").isEmpty()) "$safe.${extensionOf(mime)}" else safe
     }
 
-    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', " ").lowercase()) {
+    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', "").lowercase()) {
         "mpeg", "mp3" -> "mp3"
         "ogg", "opus" -> "ogg"
         "aac" -> "aac"

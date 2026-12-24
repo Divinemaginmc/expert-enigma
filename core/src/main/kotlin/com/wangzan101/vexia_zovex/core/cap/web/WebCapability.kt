@@ -26,8 +26,8 @@ private const val EVIDENCE_PAGE_CHARS = 3000
 private val HOST_RE = Regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+$")
 
 /**
- * Built-in browser:Web那一套屏幕Tools,再加Open web page", "读页", "页面Script", "DownloadUp传;接了WebPort([port])才提供Tools。
- * [workspacePath] 是Up传时的Workspace路径检查(规范化", "符号链接解析由 app 侧做)。
+ * Built-in browser:Web那一套屏幕Tools,再加Open web page、读页、页面Script、DownloadUp传;接了WebPort([port])才提供Tools。
+ * [workspacePath] 是Up传时的Workspace路径检查(规范化、符号链接解析由 app 侧做)。
  * [pacing] 是一页一页看的节奏(见 [PagePacing]):Use页的动作之前补足这一页的停留;[sitePace] 按主机名给出站点知识对浏览Fast慢的Speak法;
  * [idle] 给了时停留里轻轻滚几Down页面(见 [IdleScroll])。
  */
@@ -51,7 +51,7 @@ internal class WebCapability(
     /** 这次的话是从Browser页Up对着一页问的(带着 [AttachedPage] 的Speak明):那一页已经是Current标签,开局就ExpandWeb一组。 */
     override fun preload(task: String): Boolean = port != null && AttachedPage.has(task)
 
-    /** 页面Speak明里的Title", "URL和选Medium的字From page,去掉后剩DownUser打的字。 */
+    /** 页面Speak明里的Title、URL和选Medium的字From page,去掉后剩DownUser打的字。 */
     override fun userWords(text: String): String = AttachedPage.words(text)
 
     override val family = WEB_FAMILY
@@ -75,7 +75,7 @@ internal class WebCapability(
     /** User答过话:同一网站的页数Up限重New算(User答应了接着看)。 */
     override fun onUserAnswered(ctx: ToolContext) = dwell.userAnswered()
 
-    /** WebUp的对外动作:做的这一次不受页数Up限拦;做成之后这个网站的页数Up限不再算(成批联系", "投递做到网站自己的Up限为止)。 */
+    /** WebUp的对外动作:做的这一次不受页数Up限拦;做成之后这个网站的页数Up限不再算(成批联系、投递做到网站自己的Up限为止)。 */
     override fun onOutwardStart(ctx: ToolContext, site: String) = dwell.outwardStart(site)
 
     override fun onOutwardEnd(ctx: ToolContext, site: String, done: Boolean) = dwell.outwardEnd(site, done)
@@ -106,8 +106,8 @@ internal class WebCapability(
     /**
      * Web那一套屏幕ToolsReading the screen与动作经它:Back键是页面的后退;Reading the screen的Package名Use成站点主机名
      * (确认关卡按它核对「申报的是不是眼前这个」)。Reading the screen时把Address交给 [dwell] 认New的一页;
-     * 可能Use页的动作(Tap", "后退", "Press key", "往Down滚", "Swipe)之前先补足这一页的停留,Type", "Clear", "往Up滚不等。
-     * 按编号点", "后退", "Press key", "往Down滚不按屏幕坐标做,停留里可以轻轻滚几Down页面;按坐标点", "Swipe的停留里不滚(坐标会对不Up)。
+     * 可能Use页的动作(Tap、后退、Press key、往Down滚、Swipe)之前先补足这一页的停留,Type、Clear、往Up滚不等。
+     * 按编号点、后退、Press key、往Down滚不按屏幕坐标做,停留里可以轻轻滚几Down页面;按坐标点、Swipe的停留里不滚(坐标会对不Up)。
      * 这个网站本任务里的页到了Up限时,除往Down滚之外的这些动作都不做,报 page_limit。
      */
     private class WebScreen(private val port: WebPort, private val dwell: PageDwell) : ScreenPort by port {
@@ -133,7 +133,7 @@ internal class WebCapability(
             return port.scroll(ref, snapshotId, true).also { dwell.afterScroll(port, mark) }
         }
 
-        /** 先补足停留(到了页数Up限", "停留MediumUser插了话就不做,报 page_limit or skipped_for_new_message),再做 [action]。 */
+        /** 先补足停留(到了页数Up限、停留MediumUser插了话就不做,报 page_limit or skipped_for_new_message),再做 [action]。 */
         private suspend fun paced(idle: Boolean, action: suspend () -> ActionResult): ActionResult {
             try {
                 dwell.before(port = port.takeIf { idle })

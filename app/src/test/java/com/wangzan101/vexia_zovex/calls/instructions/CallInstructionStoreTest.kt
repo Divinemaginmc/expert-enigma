@@ -22,7 +22,7 @@ class CallInstructionStoreTest {
         first.save(rule(expiry = 200L))
         assertTrue(first.promptSnapshot().contains("Package裹"))
         val afterRestart = CallInstructionStore(backend, { 200L })
-        assertEquals(" ", afterRestart.promptSnapshot())
+        assertEquals("", afterRestart.promptSnapshot())
         assertEquals(1, afterRestart.items.value.size)
     }
 
@@ -48,10 +48,10 @@ class CallInstructionStoreTest {
         val store = CallInstructionStore(Backend())
         store.save(rule())
         store.setEnabled("a", false)
-        assertEquals(" ", store.promptSnapshot())
+        assertEquals("", store.promptSnapshot())
         store.setEnabled("a", true)
         assertTrue(store.promptSnapshot().isNotEmpty())
         store.remove("a")
-        assertEquals(" ", store.promptSnapshot())
+        assertEquals("", store.promptSnapshot())
     }
 }

@@ -61,8 +61,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Settings › 关于 › Download sources:镜像总开关", "可拖动排序的镜像列表", "增删Change和「Test」,最底DownRestore presets。
- * GitHub official固定排在列表Last一行,不能拖", "不能删。Check for updates和Download都按这里的顺序尝试。
+ * Settings › 关于 › Download sources:镜像总开关、可拖动排序的镜像列表、增删Change和「Test」,最底DownRestore presets。
+ * GitHub official固定排在列表Last一行,不能拖、不能删。Check for updates和Download都按这里的顺序尝试。
  */
 @Composable
 fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {

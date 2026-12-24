@@ -11,7 +11,7 @@ import org.junit.Test
 import java.net.InetAddress
 
 /**
- * 通话:PhoneTools本身,和 HTTP API type(/api/v1/calls…)Up的令牌", "Browser", "DevicePermissions门。
+ * 通话:PhoneTools本身,和 HTTP API type(/api/v1/calls…)Up的令牌、Browser、DevicePermissions门。
  * MCP 已不再直接给通话Tools;Files名和Location不动,因为 licenses/THIRD_PARTY_NOTICES.md 按这个路径登记了它的Source。
  */
 class McpCallToolsTest {
@@ -32,7 +32,7 @@ class McpCallToolsTest {
     @Test fun callsStayBehindDeviceAccessAndExistingAuthentication() {
         val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", calls = port)
         val host = RemoteHost(FakeRemoteTasks(), { "test-token" }, 0, false, "test", endpoints = endpoints)
-        val body = " ""{"number":"13800000000"}" ""
+        val body = """{"number":"13800000000"}"""
         fun req(token: String?, origin: String? = null, payload: String = body) = HttpRequest("POST", "/api/v1/calls/dial", buildMap {
             put("content-type", "application/json")
             token?.let { put("authorization", "Bearer $it") }
@@ -49,7 +49,7 @@ class McpCallToolsTest {
         assertEquals("13800000000" to null, requested)
         assertNull(requestedTask)
 
-        val withTask = " ""{"number":"13800000000","sim_id":"sim-2","task":{"goal":"确认今晚几点关门","questions":["Today几点关门？","关门前多久Stop入场？"],"context":"Today是假日","constraints":"不要预约，也不要留号码"}}" ""
+        val withTask = """{"number":"13800000000","sim_id":"sim-2","task":{"goal":"确认今晚几点关门","questions":["Today几点关门？","关门前多久Stop入场？"],"context":"Today是假日","constraints":"不要预约，也不要留号码"}}"""
         assertEquals(401, host.handle(req(null, payload = withTask)).status)
         assertEquals(404, endpoints.handle(req(null, payload = withTask), false).status)
         assertEquals(1, writes)
@@ -58,7 +58,7 @@ class McpCallToolsTest {
         assertEquals("13800000000" to "sim-2", requested)
         assertEquals(PhoneCallTask("确认今晚几点关门", listOf("Today几点关门？", "关门前多久Stop入场？"), "Today是假日", "不要预约，也不要留号码"), requestedTask)
         // Invalid arguments:400 invalid_argument,不碰Phone
-        val bad = host.handle(req("test-token", payload = " ""{"number":"13800000000","api_key":"secret"}" ""))
+        val bad = host.handle(req("test-token", payload = """{"number":"13800000000","api_key":"secret"}"""))
         assertEquals(400, bad.status)
         assertTrue(bad.body.toString(Charsets.UTF_8).contains("invalid_argument"))
         assertEquals(2, writes)

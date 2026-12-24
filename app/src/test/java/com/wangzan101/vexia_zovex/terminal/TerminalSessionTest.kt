@@ -100,7 +100,7 @@ class TerminalSessionTest {
                 }
             }
             withTimeout(2_000) { subscribed.await() }
-            // 前 66 行一行一块地写:界面手里 1 块", "缓冲 64 块,第 66 块要么挤掉最旧的,要么让读Output的一侧等着。
+            // 前 66 行一行一块地写:界面手里 1 块、缓冲 64 块,第 66 块要么挤掉最旧的,要么让读Output的一侧等着。
             // 每块都是先进环形缓冲再交给界面,所以两种写法Down这 66 行都等得到;后面的一次写完
             for (i in 1..66) {
                 val line = "line-$i\n"
@@ -109,9 +109,9 @@ class TerminalSessionTest {
                 // 界面先拿到第 1 块再写后面的,缓冲才是从第 2 块From装
                 if (i == 1) withTimeout(2_000) { holding.await() }
             }
-            shell.writer.write((67..100).joinToString(" ") { "line-$it\n" }.toByteArray()); shell.writer.flush()
+            shell.writer.write((67..100).joinToString("") { "line-$it\n" }.toByteArray()); shell.writer.flush()
             resume.complete(Unit)
-            val all = (1..100).joinToString(" ") { "line-$it\n" }
+            val all = (1..100).joinToString("") { "line-$it\n" }
             withTimeout(5_000) { while (String(session.snapshot()) != all) delay(10) }
             withTimeoutOrNull(2_000) { while (synchronized(seen) { seen.size() } < all.length) delay(10) }
             assertEquals(all, synchronized(seen) { seen.toString() })

@@ -36,7 +36,7 @@ class LaunchWaitTest {
 
     @Test fun withoutWaitTheInUseResultComesBackAtOnce() = runTest {
         val screen = BusyScreen(AppWait.Free)
-        val r = launch(screen, " ""{"package":"com.example.chat"}" "")
+        val r = launch(screen, """{"package":"com.example.chat"}""")
         assertEquals(APP_IN_USE_BY_OTHER_TASK, error(r))
         assertEquals(listOf("open com.example.chat"), screen.calls)
         // Speak明里告诉Model可以要求等
@@ -45,30 +45,30 @@ class LaunchWaitTest {
 
     @Test fun waitOpensTheAppOnceItIsFree() = runTest {
         val screen = BusyScreen(AppWait.Free)
-        val r = launch(screen, " ""{"package":"com.example.chat","wait":30}" "")
+        val r = launch(screen, """{"package":"com.example.chat","wait":30}""")
         assertEquals("true", r.content["ok"]!!.jsonPrimitive.content)
         assertEquals(listOf("open com.example.chat", "wait com.example.chat 30000", "open com.example.chat"), screen.calls)
     }
 
     @Test fun mutualWaitFailsFastWithItsOwnCode() = runTest {
         val screen = BusyScreen(AppWait.WouldDeadlock)
-        val r = launch(screen, " ""{"package":"com.example.chat","wait":60}" "")
+        val r = launch(screen, """{"package":"com.example.chat","wait":60}""")
         assertEquals(LaunchApp.WAIT_WOULD_DEADLOCK, error(r))
         assertEquals(listOf("open com.example.chat", "wait com.example.chat 60000"), screen.calls)
     }
 
     @Test fun waitingTooLongSaysItIsStillInUse() = runTest {
         val screen = BusyScreen(AppWait.TimedOut)
-        assertEquals(LaunchApp.WAIT_TIMED_OUT, error(launch(screen, " ""{"package":"com.example.chat","wait":5}" "")))
+        assertEquals(LaunchApp.WAIT_TIMED_OUT, error(launch(screen, """{"package":"com.example.chat","wait":5}""")))
     }
 
     /** 没被占着时 wait 不起作用;超过Up限的Wait是参数错,不Open。 */
     @Test fun waitIsBoundedAndOnlyUsedWhenBusy() = runTest {
         val free = BusyScreen(AppWait.Free, busyTimes = 0)
-        assertEquals("true", launch(free, " ""{"package":"com.example.chat","wait":10}" "").content["ok"]!!.jsonPrimitive.content)
+        assertEquals("true", launch(free, """{"package":"com.example.chat","wait":10}""").content["ok"]!!.jsonPrimitive.content)
         assertEquals(listOf("open com.example.chat"), free.calls)
         val tooLong = BusyScreen(AppWait.Free)
-        val r = launch(tooLong, " ""{"package":"com.example.chat","wait":${LaunchApp.MAX_WAIT_S + 1}}" "")
+        val r = launch(tooLong, """{"package":"com.example.chat","wait":${LaunchApp.MAX_WAIT_S + 1}}""")
         assertEquals("invalid_arguments", error(r))
         assertEquals(emptyList<String>(), tooLong.calls)
     }

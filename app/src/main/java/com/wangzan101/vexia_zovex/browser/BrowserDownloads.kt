@@ -24,7 +24,7 @@ data class BrowserDownload(
     val reason: Int,
     val updatedAt: Long = 0,
 ) {
-    /** 还在Queue", "DownloadorPause。 */
+    /** 还在Queue、DownloadorPause。 */
     val running: Boolean
         get() = status == DownloadManager.STATUS_PENDING || status == DownloadManager.STATUS_RUNNING || status == DownloadManager.STATUS_PAUSED
     val done: Boolean get() = status == DownloadManager.STATUS_SUCCESSFUL
@@ -37,7 +37,7 @@ data class BrowserDownload(
 
 /**
  * UserBrowser里的Download:匿名请求交给系统 [DownloadManager]，需要 Cookie 的请求由ApplyDownload到系统「Download」Directory；
- * blob:", "data: 这类Web自己Generate的Content由页面读出", "Apply直接写进同一个DownloadDirectory(见 [saveBytes] 与 [saveDataUrl])。
+ * blob:、data: 这类Web自己Generate的Content由页面读出、Apply直接写进同一个DownloadDirectory(见 [saveBytes] 与 [saveDataUrl])。
  * User-Agent 从标签带过去；Cookie 只随同源请求Send，交给系统的DownloadDon’t sendSign in态。
  * 只列Browser自己Queue的Download(Remember id),不会把关于页的UpdatePackage等别的Download混进来。
  */
@@ -47,9 +47,9 @@ class BrowserDownloads(context: Context, dir: File) {
     private val ids = DownloadIds(File(dir, IDS_FILE))
     private val authenticated by lazy { AuthenticatedBrowserDownloads(app) }
 
-    /** FromDownload;BackSave的Files名。链接Not supported", "FromErroror系统NoneDownloadServer时为 null。 */
+    /** FromDownload;BackSave的Files名。链接Not supported、FromErroror系统NoneDownloadServer时为 null。 */
     suspend fun enqueue(url: String, userAgent: String, contentDisposition: String?, mime: String?): String? {
-        // 协议名LargeSmall写统一后再判类型", "查 Cookie", "交给系统Download(见 [PageDownloads.normalized])
+        // 协议名LargeSmall写统一后再判类型、查 Cookie、交给系统Download(见 [PageDownloads.normalized])
         val target = PageDownloads.normalized(url)
         if (PageDownloads.kind(target) != PageDownloads.Kind.WEB) return null
         val suggested = WebDownloads.cleanName(URLUtil.guessFileName(target, contentDisposition, mime))
@@ -73,9 +73,9 @@ class BrowserDownloads(context: Context, dir: File) {
     }
 
     /**
-     * 页面自己Generate的Content(blob: 读出", "data: 解出):写进系统「Download」Directory里的 `Vexia Zovex Browser/`,
-     * 和带 Cookie 的Download放在一起,也出NowDownload面板里。超出 [PageDownloads.MAX_BYTES]", "or写不进去时Name为 null。
-     * Name按响应头", "页面给的Name", "类型依次定,再按Files名规则清洗(与别处一样,重名不覆盖已有的:系统Download库会加编号)。
+     * 页面自己Generate的Content(blob: 读出、data: 解出):写进系统「Download」Directory里的 `Vexia Zovex Browser/`,
+     * 和带 Cookie 的Download放在一起,也出NowDownload面板里。超出 [PageDownloads.MAX_BYTES]、or写不进去时Name为 null。
+     * Name按响应头、页面给的Name、类型依次定,再按Files名规则清洗(与别处一样,重名不覆盖已有的:系统Download库会加编号)。
      */
     internal suspend fun saveBytes(bytes: ByteArray, contentDisposition: String?, pageName: String?, mime: String?): PageDownloads.LocalSave {
         if (bytes.size > PageDownloads.MAX_BYTES) return PageDownloads.LocalSave(null, tooLarge = true)
@@ -84,7 +84,7 @@ class BrowserDownloads(context: Context, dir: File) {
         return PageDownloads.LocalSave(authenticated.save(bytes, name, type))
     }
 
-    /** data: URL:解出Content存进DownloadDirectory(见 [saveBytes]);解不出来", "太Largeor写不进去时 [PageDownloads.LocalSave.name] 为 null。 */
+    /** data: URL:解出Content存进DownloadDirectory(见 [saveBytes]);解不出来、太Largeor写不进去时 [PageDownloads.LocalSave.name] 为 null。 */
     internal suspend fun saveDataUrl(url: String, contentDisposition: String?, pageName: String?): PageDownloads.LocalSave =
         withContext(Dispatchers.IO) {
             val content = DataUrl.decode(PageDownloads.normalized(url), PageDownloads.MAX_BYTES)
@@ -205,7 +205,7 @@ object DownloadNames {
     fun unique(name: String, taken: Set<String>): String {
         if (name !in taken) return name
         val dot = name.lastIndexOf('.')
-        val ext = if (dot > 0) name.substring(dot) else " "
+        val ext = if (dot > 0) name.substring(dot) else ""
         val base = if (ext.isEmpty()) name else name.dropLast(ext.length)
         var i = 2
         while (true) {

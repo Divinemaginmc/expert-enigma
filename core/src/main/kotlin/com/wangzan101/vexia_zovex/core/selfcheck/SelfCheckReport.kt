@@ -6,8 +6,8 @@ import java.util.Locale
 
 /**
  * 把一次自检写成纯TextReport:抬头是Versions和Device事实,Down面每项一行「编号 Name: Conclusion — 事实」,英文键,谁都看得懂。
- * 只写 [DeviceFacts] 和各项的 [CheckResult.detail],不写Account", "App 列表", "User的Content", "序列号;
- * Last整段交给 [sanitize](App 里是「Copy diagnostics」那一套脱敏),每一项的事实先压成一行", "截短。
+ * 只写 [DeviceFacts] 和各项的 [CheckResult.detail],不写Account、App 列表、User的Content、序列号;
+ * Last整段交给 [sanitize](App 里是「Copy diagnostics」那一套脱敏),每一项的事实先压成一行、截短。
  */
 object SelfCheckReport {
     const val HEADER = "Vexia Zovex self-check"
@@ -33,7 +33,7 @@ object SelfCheckReport {
     /** 一项一行:`8 stays alive: FAIL — frames stopped after 6 s`。 */
     fun line(r: CheckResult): String {
         val detail = oneLine(r.detail)
-        return "${r.check.number} ${r.check.key}: ${label(r.status)}" + if (detail.isEmpty()) " " else " — $detail"
+        return "${r.check.number} ${r.check.key}: ${label(r.status)}" + if (detail.isEmpty()) "" else " — $detail"
     }
 
     fun label(s: CheckStatus): String = when (s) {

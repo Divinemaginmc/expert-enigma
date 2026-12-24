@@ -20,7 +20,7 @@ data class SearchEngineChoices(val selected: SearchEngineSpec, val custom: List<
 
 /**
  * User在Start page选的Search engine和Custom的Search engine,Down次Open还是这样。
- * 存在 App 私有Directory的一个 JSON Files里;Files不存在", "坏了or认不出来时用 [SearchEngine.Bing]", "NoneCustom。
+ * 存在 App 私有Directory的一个 JSON Files里;Files不存在、坏了or认不出来时用 [SearchEngine.Bing]、NoneCustom。
  */
 class SearchEngineStore(dir: File) {
     private val file = File(dir, FILE)

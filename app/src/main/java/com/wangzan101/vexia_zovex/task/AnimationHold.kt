@@ -37,8 +37,8 @@ class GlobalSettings(private val context: Context, private val shell: () -> IVex
 }
 
 /**
- * 旧Versions任务期间把系统动画(窗口", "过渡", "动画时长)关成 0,Change之前把原Value写进 [store];Now任务不再关动画,
- * 这里只剩还原一侧:按Records把Up一Versions关掉", "还没还原的动画写回去(进程被杀", "助手断开时留Down的)。
+ * 旧Versions任务期间把系统动画(窗口、过渡、动画时长)关成 0,Change之前把原Value写进 [store];Now任务不再关动画,
+ * 这里只剩还原一侧:按Records把Up一Versions关掉、还没还原的动画写回去(进程被杀、助手断开时留Down的)。
  */
 class AnimationHold(private val port: GlobalSettingPort, private val store: MarkerStore) {
     /** 按Records还原;还原不了的留在Records里Down次再试。NoneRecords视为已还原。 */

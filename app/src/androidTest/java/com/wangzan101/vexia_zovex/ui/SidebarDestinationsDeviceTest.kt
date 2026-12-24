@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.rules.ExternalResource
 import com.wangzan101.vexia_zovex.settings.ui.models.edit
 
-/** 在Expand的DeviceUpVerify真实Sidebar入口", "页面布局", "系统Back和Chat草稿。 */
+/** 在Expand的DeviceUpVerify真实Sidebar入口、页面布局、系统Back和Chat草稿。 */
 class SidebarDestinationsDeviceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext

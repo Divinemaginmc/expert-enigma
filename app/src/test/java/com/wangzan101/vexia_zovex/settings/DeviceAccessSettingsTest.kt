@@ -70,12 +70,12 @@ class DeviceAccessSettingsTest {
         fresh.credential()!!.use { assertFalse(fresh.beginAttempt(it)) }
     }
 
-    /** 旧Files是Remote", "本机两个开关:任一开着or存过锁屏Password就算开,两个都关", "没存Password的保持关。 */
+    /** 旧Files是Remote、本机两个开关:任一开着or存过锁屏Password就算开,两个都关、没存Password的保持关。 */
     @Test fun oldTwoSwitchFilesMigrateToTheOneSwitch() {
         fun old(remote: Boolean, local: Boolean, pin: Boolean): Boolean {
             val o = buildString {
-                append(" ""{"enabled":$remote,"local_enabled":$local,"blocked":false,"local_blocked":false" "")
-                append(if (pin) " "","revision":"r1","kind":"Pin","credential":"123456"}" "" else " "","revision":" "}" "")
+                append("""{"enabled":$remote,"local_enabled":$local,"blocked":false,"local_blocked":false""")
+                append(if (pin) ""","revision":"r1","kind":"Pin","credential":"123456"}""" else ""","revision":""}""")
             }
             tmp.root.resolve("device-access.bin").writeBytes(AesGcmKeyCipher { key }.encrypt(o.toByteArray()))
             return settings().enabled
@@ -95,7 +95,7 @@ class DeviceAccessSettingsTest {
         assertNull(settings().credential())
     }
 
-    /** 「Work on the virtual display while locked」Default开", "随重启存活,与「Wake and unlock」互Don’t send动。 */
+    /** 「Work on the virtual display while locked」Default开、随重启存活,与「Wake and unlock」互Don’t send动。 */
     @Test fun virtualDisplayWhileLockedPersistsIndependently() {
         val s = settings()
         assertTrue(s.config.value.virtualDisplayWhileLocked)
@@ -110,7 +110,7 @@ class DeviceAccessSettingsTest {
     /** 0.1.66 留Down的「Default关 false」旧Files,升级后按Default开处理;迁过之后User主动关才Save成关。 */
     @Test fun virtualDisplayWhileLockedMigratesOldDefaultOffToOn() {
         fun oldWithFalse(): DeviceAccessSettings {
-            val o = " ""{"unlock":true,"virtual_display_while_locked":false,"blocked":false,"local_blocked":false,"revision":" "}" ""
+            val o = """{"unlock":true,"virtual_display_while_locked":false,"blocked":false,"local_blocked":false,"revision":""}"""
             tmp.root.resolve("device-access.bin").writeBytes(AesGcmKeyCipher { key }.encrypt(o.toByteArray()))
             return settings()
         }

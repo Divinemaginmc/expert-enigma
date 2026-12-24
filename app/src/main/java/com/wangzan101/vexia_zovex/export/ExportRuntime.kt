@@ -110,7 +110,7 @@ class ExportRuntime(private val context: Context) {
 }
 
 /**
- * 与 Android None关的Export处理器，便于用同一份真实代码VerifyFast照", "资产和Cancel语义。
+ * 与 Android None关的Export处理器，便于用同一份真实代码VerifyFast照、资产和Cancel语义。
  * 暂存OK后，HTML PreviewDirectory只归Back的 [ExportPreview.Html] 所有。
  */
 internal class ExportProcessor(
@@ -206,7 +206,7 @@ internal class ExportProcessor(
             selection = selection,
             content = content,
         )
-        // 先Copy资产再渲染：缺失", "过Large", "读不出的警告在Copy时才产生，要一并写进文档。
+        // 先Copy资产再渲染：缺失、过Large、读不出的警告在Copy时才产生，要一并写进文档。
         val warnings = built.warnings.toMutableList()
         if (copyAssets) copyAssets(built, assets, staging, warnings, onProgress)
         val document = built.copy(warnings = warnings.toList())

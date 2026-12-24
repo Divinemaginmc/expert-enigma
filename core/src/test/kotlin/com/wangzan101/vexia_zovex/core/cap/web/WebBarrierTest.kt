@@ -49,7 +49,7 @@ class WebBarrierTest {
             val c = WebBarrier.classify(facts(frames = listOf("https://ads.example.net/slot", u)))
             assertEquals(u, "captcha", c.takeoverReason); assertTrue(c.needsHuman)
         }
-        // google.com Up别的框架(Maps", "Video)不算
+        // google.com Up别的框架(Maps、Video)不算
         assertEquals(ScreenState.NORMAL, WebBarrier.classify(facts(frames = listOf("https://www.google.com/maps/embed?pb=1"))).state)
         assertEquals(ScreenState.NORMAL, WebBarrier.classify(facts(frames = listOf("https://player.video.example.org/v/1"))).state)
         // 同源框架不算(只看跨源的)
@@ -100,7 +100,7 @@ class WebBarrierTest {
             assertTrue("$t", c.takeoverReason == "access_blocked" || c.takeoverReason == "captcha")
         }
         assertEquals("access_blocked", WebBarrier.classify(facts(listOf("安全Notes", "访问存在异常"))).takeoverReason)
-        // 只有Title", "None异常一类的字:不算
+        // 只有Title、None异常一类的字:不算
         assertEquals(ScreenState.NORMAL, WebBarrier.classify(facts(listOf("安全Notes", "请勿向陌生人转账"))).state)
         // 字很多的页面(讲这类问题的文章)不算
         val article = listOf("网络环境异常怎么办") + List(60) { "第 $it 段正文,讲解常见原因和处理办法。" }
@@ -108,12 +108,12 @@ class WebBarrierTest {
     }
 
     @Test fun apiRiskReadsTopLevelMessage() {
-        assertEquals("您的环境存在异常", WebBarrier.apiRisk(" ""{"code":37,"message":"您的环境存在异常","zpData":{}}" ""))
-        assertEquals("Too Many Requests", WebBarrier.apiRisk(" ""{"error":"Too Many Requests"}" ""))
-        assertEquals("访问过于频繁", WebBarrier.apiRisk(" ""{"ret":1,"msg":"访问过于频繁"}" ""))
-        // OK的", "不是 JSON 的", "只在Data里提到的:都不算
-        assertNull(WebBarrier.apiRisk(" ""{"code":0,"message":"Success","data":{"list":[]}}" ""))
-        assertNull(WebBarrier.apiRisk(" ""{"code":0,"data":{"title":"访问异常排查指南"}}" ""))
+        assertEquals("您的环境存在异常", WebBarrier.apiRisk("""{"code":37,"message":"您的环境存在异常","zpData":{}}"""))
+        assertEquals("Too Many Requests", WebBarrier.apiRisk("""{"error":"Too Many Requests"}"""))
+        assertEquals("访问过于频繁", WebBarrier.apiRisk("""{"ret":1,"msg":"访问过于频繁"}"""))
+        // OK的、不是 JSON 的、只在Data里提到的:都不算
+        assertNull(WebBarrier.apiRisk("""{"code":0,"message":"Success","data":{"list":[]}}"""))
+        assertNull(WebBarrier.apiRisk("""{"code":0,"data":{"title":"访问异常排查指南"}}"""))
         assertNull(WebBarrier.apiRisk("<html>访问异常</html>"))
         assertNull(WebBarrier.apiRisk("[1,2]"))
         assertNull(WebBarrier.apiRisk(null))
@@ -122,7 +122,7 @@ class WebBarrierTest {
     @Test fun checkScreenHintsSwitchingRoute() = runTest {
         val web = FakeWebPort().apply { check = WebBarrier.classify(facts(listOf("请在BrowserMediumOpen"))) }
         val t = toolDispatcher(FakeScreen(), web = web)
-        t.execute(Part.ToolCall("c1", "web_navigate", " ""{"url":"https://shop.example.com/"}" ""))
+        t.execute(Part.ToolCall("c1", "web_navigate", """{"url":"https://shop.example.com/"}"""))
         val r = t.execute(Part.ToolCall("c2", "web_diagnose", "{}")).content
         assertEquals("unsupported_browser", r["takeoverReason"]!!.jsonPrimitive.content)
         assertEquals("false", r["needsHuman"]!!.jsonPrimitive.content)

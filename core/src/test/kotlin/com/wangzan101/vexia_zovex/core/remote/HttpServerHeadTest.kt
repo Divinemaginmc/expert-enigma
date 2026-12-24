@@ -49,7 +49,7 @@ class HttpServerHeadTest {
                 client.newCall(Request.Builder().url(url).head().build()).execute().use { response ->
                     assertEquals(401, response.code)
                     assertEquals("Bearer", response.header("WWW-Authenticate"))
-                    assertEquals(" ", response.body!!.string())
+                    assertEquals("", response.body!!.string())
                 }
                 client.newCall(Request.Builder().url(url).header("Authorization", "Bearer head-test-token").build())
                     .execute().use { response ->

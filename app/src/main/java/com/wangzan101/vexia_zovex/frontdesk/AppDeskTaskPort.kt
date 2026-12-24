@@ -39,7 +39,7 @@ internal const val CARRIED_FILES = "User之前在Conversations里发过的Files,
 /** 接着Up一件的结果派单时,Up一件交给User的Files(文档等)放进New任务Workspace的那一行。 */
 internal const val CARRIED_RESULT_FILES = "Up一件任务交给User的Files,已放进Workspace:"
 
-/** 派出去的任务这么久还没在任务Server里登记(Server没起来", "被挡Down),当成没From。 */
+/** 派出去的任务这么久还没在任务Server里登记(Server没起来、被挡Down),当成没From。 */
 const val DESK_START_TIMEOUT_MS = 60_000L
 
 /** 收尾后等交代写OK最多这么久(写交代要调一次Model);过了就不等,当作None。 */
@@ -67,7 +67,7 @@ interface DeskRun {
  *
  * 任务Server异步登记任务,所以每件活的Status由这里另持一份:先是 Idle,任务登记后跟着它的Status走,收尾即停;
  * [startTimeoutMs] 内一直没登记就记成没From。重开会话时接回的子会话,任务还在的跟着它走;任务已不在的按子会话Last一轮
- * Remember的结局给终态,连结局都没Remember(进程Medium途没了)的直接记成Interrupt([interrupted]),不等登记", "也不占并行Location。
+ * Remember的结局给终态,连结局都没Remember(进程Medium途没了)的直接记成Interrupt([interrupted]),不等登记、也不占并行Location。
  *
  * [runs]/[current] 是任务Server里此刻在跑和Queue的任务(Queue的按先后),[start] 交给任务Server,[parallelLimit] 是此刻能同时跑几个(任务总数Up限,不是Phone座位数)。
  */
@@ -87,7 +87,7 @@ class AppDeskTaskPort(
     private val carryResult: (resultOf: String, child: String) -> List<Pair<String, Long>> = { _, _ -> emptyList() },
     /** 任务交给User的Files(Text文档带全文)。 */
     private val documentsOf: (taskId: String) -> List<com.wangzan101.vexia_zovex.core.frontdesk.DeskDocument> = { emptyList() },
-    /** 前台会话所属的Project(已绑定or草稿里选定的);子会话跟着它进同一个Project", "用同一个共享Workspace。 */
+    /** 前台会话所属的Project(已绑定or草稿里选定的);子会话跟着它进同一个Project、用同一个共享Workspace。 */
     private val projectOf: (conversation: String) -> String? = conversations::projectId,
     /** 收尾后还在补写交代的会话(见 [com.wangzan101.vexia_zovex.task.TaskCenterState.closing])。 */
     private val closing: StateFlow<Set<String>> = MutableStateFlow(emptySet()),
@@ -138,7 +138,7 @@ class AppDeskTaskPort(
             runCatching { conversations.delete(child) }
             return DispatchOutcome.Failed("files_not_ready")
         }
-        return startIn(child, words, " ")
+        return startIn(child, words, "")
     }
 
     /**
@@ -161,8 +161,8 @@ class AppDeskTaskPort(
         val entry = Followed(MutableStateFlow(TaskState.Idle), (outcome as? DispatchOutcome.Queued)?.position)
         followed[child] = entry
         try {
-            val carried = if (files.isEmpty()) " " else AttachmentLines.composeBytes(CARRIED_FILES, files)
-            val fromResult = if (results.isEmpty()) " " else AttachmentLines.composeBytes(CARRIED_RESULT_FILES, results)
+            val carried = if (files.isEmpty()) "" else AttachmentLines.composeBytes(CARRIED_FILES, files)
+            val fromResult = if (results.isEmpty()) "" else AttachmentLines.composeBytes(CARRIED_RESULT_FILES, results)
             start(words, child, listOf(note.trim(), carried, fromResult).filter { it.isNotBlank() }.joinToString("\n\n").ifBlank { null })
         } catch (e: CancellationException) {
             throw e
@@ -175,7 +175,7 @@ class AppDeskTaskPort(
         return outcome
     }
 
-    /** 按任务Server的规则预判:在跑的(含这里刚派出", "还没登记的)不到Up限就From,否则排在已Queue的后面。 */
+    /** 按任务Server的规则预判:在跑的(含这里刚派出、还没登记的)不到Up限就From,否则排在已Queue的后面。 */
     private fun predict(child: String): DispatchOutcome {
         val live = current()
         val unseen = followed.values.filter { !it.adopted && !it.seen && it.state.value !is TaskState.Terminal }
@@ -283,7 +283,7 @@ class AppDeskTaskPort(
 
     /**
      * 跟着的那次运行收尾后补写的交代:等它写OK(最多 [closingTimeoutMs]),再从子会话里那一轮读出来。
-     * Stop的取补Up的交代,Could not finish it的取Error原因后面补的进度;这一轮None交代", "or根本没登记要写的,为 null。
+     * Stop的取补Up的交代,Could not finish it的取Error原因后面补的进度;这一轮None交代、or根本没登记要写的,为 null。
      */
     override suspend fun closingNote(taskId: String, end: TaskState.Terminal): String? {
         if (end !is TaskState.Cancelled && end !is TaskState.Failed) return null

@@ -14,8 +14,8 @@ internal fun hasUiTranslation(locale: Locale): Boolean {
 }
 
 /**
- * Preview/Test用的一句话,From字符串资源 voice_try_sample。Voice带Language", "且界面有这种Language的翻译时用那种Language,
- * 否则(没给Language", "界面None这种Language)用Current界面Language,不为任何Language在代码里写死句子。
+ * Preview/Test用的一句话,From字符串资源 voice_try_sample。Voice带Language、且界面有这种Language的翻译时用那种Language,
+ * 否则(没给Language、界面None这种Language)用Current界面Language,不为任何Language在代码里写死句子。
  */
 internal fun voiceSample(context: Context, voiceLocale: Locale? = null): String {
     val locale = voiceLocale?.takeIf(::hasUiTranslation) ?: return tr(R.string.voice_try_sample)

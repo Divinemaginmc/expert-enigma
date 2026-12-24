@@ -68,7 +68,7 @@ import kotlinx.coroutines.withContext
 /** 桌面Up的一个 App;[english] 是它的英文名(和 [label] 一样时为 null);[icon] 在Background解码Done前可为 null。 */
 class HomeApp(val packageName: String, val label: String, val icon: Bitmap? = null, val english: String? = null) {
     /**
-     * Search词对不对得Up:Chinese名", "英文名", "Package名任一Package含它都算;Search词里夹着英文名orChinese名(比如 Skydive 先打了 WeChat 又补了半个「微」)也算。
+     * Search词对不对得Up:Chinese名、英文名、Package名任一Package含它都算;Search词里夹着英文名orChinese名(比如 Skydive 先打了 WeChat 又补了半个「微」)也算。
      */
     fun matches(query: String): Boolean = homeAppMatches(label, english, packageName, query)
 
@@ -175,7 +175,7 @@ private val Grey = Color(0xFF8E8E93)
 
 /**
  * Virtual displayUp的桌面,给 Skydive 用:最Up面一个Search框(点了能直接Type,结果当场筛出来),一行「Last used」,
- * Down面三列All apps。Skydive 看到的画面不Large,所以图标和Name都放Large", "每格整块都能点,稍微偏一点也点得Medium。
+ * Down面三列All apps。Skydive 看到的画面不Large,所以图标和Name都放Large、每格整块都能点,稍微偏一点也点得Medium。
  * 常用的None滑就看得到,别的搜一Down就有。[searchRequest] 变了就Clear并把光标放进Search框。
  */
 @Composable
@@ -186,14 +186,14 @@ fun SkydiveHome(
     onSearchReady: (Int) -> Unit = {},
     onOpen: (String) -> Unit,
 ) {
-    var query by remember { mutableStateOf(" ") }
+    var query by remember { mutableStateOf("") }
     var fieldFocused by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     val gridState = rememberLazyGridState()
     val window = LocalWindowInfo.current
     LaunchedEffect(searchRequest) {
         if (searchRequest.seq > 0) {
-            query = " "
+            query = ""
             if (gridState.firstVisibleItemIndex > 0 || gridState.firstVisibleItemScrollOffset > 0) {
                 gridState.scrollToItem(0)
                 withFrameNanos {}

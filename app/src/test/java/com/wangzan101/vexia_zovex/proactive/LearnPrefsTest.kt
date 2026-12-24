@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LearnPrefsTest {
-    // 名单没Change过", "不是Automatic选的
+    // 名单没Change过、不是Automatic选的
     @Test fun defaults() {
         val p = ProactivePrefs(FeatureFlagsCapsuleTest.MemoryPrefs())
         assertFalse(p.appsEdited)
@@ -29,7 +29,7 @@ class LearnPrefsTest {
         assertEquals(emptySet<String>(), p.topicPurges)
         assertEquals(emptySet<String>(), p.contactPurges)
         assertEquals(emptySet<String>(), p.digestPurges)
-        // 记着的合并(两个话题 id,Medium间一个 >)也原样存", "原样读
+        // 记着的合并(两个话题 id,Medium间一个 >)也原样存、原样读
         val merge = ":merge:k0123456789ab>kba9876543210"
         p.topicPurges = setOf(LearnRunner.PURGE_SENSITIVE, "com.chat", merge)
         p.contactPurges = setOf("com.chat", merge)
@@ -42,7 +42,7 @@ class LearnPrefsTest {
         assertEquals(emptySet<String>(), ProactivePrefs(raw).topicPurges)
     }
 
-    // 话题", "联系人Up记着的要照先后补做:先后也得存Down来(Preferences里的字符串集合自己不保先后)
+    // 话题、联系人Up记着的要照先后补做:先后也得存Down来(Preferences里的字符串集合自己不保先后)
     @Test fun pendingPurgesKeepTheirOrder() {
         val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
         val p = ProactivePrefs(raw)
@@ -58,7 +58,7 @@ class LearnPrefsTest {
         val old = FeatureFlagsCapsuleTest.MemoryPrefs()
         old.edit().putStringSet("learn_purge_topics", setOf("com.a", ":topic:k1")).commit()
         assertEquals(setOf("com.a", ":topic:k1"), ProactivePrefs(old).topicPurges)
-        // 旧Versions后来又Change过集合", "先后那一项对不Up了:只认集合
+        // 旧Versions后来又Change过集合、先后那一项对不Up了:只认集合
         raw.edit().putStringSet("learn_purge_topics", setOf("com.z")).commit()
         assertEquals(setOf("com.z"), ProactivePrefs(raw).topicPurges)
     }

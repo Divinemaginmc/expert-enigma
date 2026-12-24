@@ -7,9 +7,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * 列表里的一个可选Model。[capabilities] 是合并后的Capabilities:API type给了的照用,没给的沿用预设的初Value;
- * [toolCallsKnown]", "[visionKnown] Remember哪些是API type明确Speak的(界面Up据此标「未确认」)。
+ * [toolCallsKnown]、[visionKnown] Remember哪些是API type明确Speak的(界面Up据此标「未确认」)。
  * [chat] 是API typeSpeak没Speak它是ConversationsModel(见 [ListedModel.chat]),没Speak为 null。
- * [typed] 为真是不在列出的Model里", "UserTyped in的(界面Up标「Typed in」)。
+ * [typed] 为真是不在列出的Model里、UserTyped in的(界面Up标「Typed in」)。
  * [visionByUser] 是UserSpeak的能不Can see images(见 [Provider.visionOverrides]),没Speak为 null;Speak了的已算进 [capabilities]。
  */
 data class ModelOption(
@@ -18,7 +18,7 @@ data class ModelOption(
     val toolCallsKnown: Boolean,
     val visionKnown: Boolean,
     val contextKnown: Boolean,
-    val displayName: String = " ",
+    val displayName: String = "",
     val chat: Boolean? = null,
     val typed: Boolean = false,
     val visionByUser: Boolean? = null,
@@ -31,7 +31,7 @@ object ModelOptions {
     /**
      * 把列出的Model和预设Capabilities合并。可当Main model的排前面,其余保持Providers给的顺序。
      * 只写了 Vexia Zovex 不会Speak的API type协议的Model(见 [ListedModel.usable])ConversationsCalls必然Error,Default不列;
-     * [includeUnsupported] 为真时也列(ProvidersDetails", "Voice model要看完整Directory)。
+     * [includeUnsupported] 为真时也列(ProvidersDetails、Voice model要看完整Directory)。
      */
     fun merge(listed: List<ListedModel>, base: Capabilities, includeUnsupported: Boolean = false): List<ModelOption> =
         listed.filter { includeUnsupported || it.usable }.map { m ->
@@ -54,7 +54,7 @@ object ModelOptions {
         }.sortedBy { if (it.canBeMain) 0 else 1 }
 
     /**
-     * 拿来当Main model", "试Calls的先后:只要可当Main model", "又不像别的Roles的(见 [looksNonChat]);
+     * 拿来当Main model、试Calls的先后:只要可当Main model、又不像别的Roles的(见 [looksNonChat]);
      * 先自家的(Model nameorShow名里有 [familyTokens] 里的词,见 [ProviderPreset.familyTokens]),
      * 再API type明确Speak能CallsTools的;自家的同一档里按Model name里的VersionsNew的在前(见 [ModelVersion]:
      * 同Versions正式版在前,读不出Versions的排在读得出的后面),其余照列表的顺序。
@@ -80,7 +80,7 @@ object ModelOptions {
         tokens.any { t -> o.id.contains(t, ignoreCase = true) || o.displayName.contains(t, ignoreCase = true) }
 
     /**
-     * 看着不是ConversationsModel(向量", "重排", "Voice", "画图", "审核…):API typeSpeak了的照API type,没Speak看Model name按标点", "斜杠切开的各段,
+     * 看着不是ConversationsModel(向量、重排、Voice、画图、审核…):API typeSpeak了的照API type,没Speak看Model name按标点、斜杠切开的各段,
      * 有一段以 [NON_CHAT_WORDS] 里的词开头就算。
      */
     fun looksNonChat(o: ModelOption): Boolean =
@@ -90,7 +90,7 @@ object ModelOptions {
         "embed", "rerank", "tts", "whisper", "transcribe", "speech", "audio", "realtime", "image", "dall", "moderation", "ocr", "asr",
     )
 
-    /** Context长度的短写:64K", "1M。 */
+    /** Context长度的短写:64K、1M。 */
     fun contextLabel(tokens: Int): String = when {
         tokens >= 1_000_000 && tokens % 1_000_000 < 50_000 -> "${tokens / 1_000_000}M"
         tokens >= 1_000_000 -> String.format("%.1fM", tokens / 1_000_000.0)
@@ -109,7 +109,7 @@ object ModelOptions {
 
     /**
      * 一个Providers可选的AllModel:记住的列表(合并Capabilities初Value;已有Configuring的用Configuring里的Capabilities),
-     * 再加Up已有Configuring", "但列表里None的Model(例如手动填的),和Typed in过", "None yetConfiguring的([Provider.typedModels])。
+     * 再加Up已有Configuring、但列表里None的Model(例如手动填的),和Typed in过、None yetConfiguring的([Provider.typedModels])。
      * [includeTts] 为真时也列列表里写明 Vexia Zovex 不会Speak的API type协议的Model(ProvidersDetails要看完整Directory)。
      * UserSpeak过能不Can see images的([Provider.visionOverrides])按UserSpeak的。
      */
@@ -132,7 +132,7 @@ object ModelOptions {
         }
         val options = listed + rest
         val knownIds = options.mapTo(mutableSetOf()) { it.id }
-        // Typed in过", "还没用在哪个RolesUp的(NoneConfiguring):照样列出来,Capabilities按这家的初Value
+        // Typed in过、还没用在哪个RolesUp的(NoneConfiguring):照样列出来,Capabilities按这家的初Value
         val typed = p.typedModels.filter { it !in knownIds }.sorted().map {
             ModelOption(it, base, toolCallsKnown = false, visionKnown = false, contextKnown = false, typed = true)
         }
@@ -141,21 +141,21 @@ object ModelOptions {
 }
 
 /**
- * 从Model name里读出的Versions,只用来给同一家的Model排先后,不评哪一档(flash", "pro", "lite…)更OK。
+ * 从Model name里读出的Versions,只用来给同一家的Model排先后,不评哪一档(flash、pro、lite…)更OK。
  * Model name按 `-` `_` `:` `/` 等切成段(Small写,保留Small数点):
- * - [numbers] 是第一个像Versions号的段:1–2 位数字,可带Small数(`2.5`", "`3.1`)", "前面可带字母(`qwen3`", "`v3.2`", "`k2`", "`x4`)", "
- *   后面可带一个字母(`4o`", "`1v`);以 b / k / m 结尾的是参数量orContext长度(`72b`", "`8k`),不算。
- *   紧跟着的 1–2 位纯数字段接成SmallVersions(`claude-3-5` → 3.5", "`seed-1-6` → 1.6)。
- * - [date] 是其余的纯数字段拼成的DateorFast照号:有 4 位年份的按年月日(`-2025-08-07`", "`-09-2025`),
- *   否则照写的数(`-0827`", "`-20241022`", "`-001`;6 位的当作年份两位的Date);None为 null。
- * - [stage]:0 正式版;1 `latest` 这类会变的别名;2 Preview", "试验(`preview`", "`exp`", "`beta`", "`alpha`", "`rc`…)。
+ * - [numbers] 是第一个像Versions号的段:1–2 位数字,可带Small数(`2.5`、`3.1`)、前面可带字母(`qwen3`、`v3.2`、`k2`、`x4`)、
+ *   后面可带一个字母(`4o`、`1v`);以 b / k / m 结尾的是参数量orContext长度(`72b`、`8k`),不算。
+ *   紧跟着的 1–2 位纯数字段接成SmallVersions(`claude-3-5` → 3.5、`seed-1-6` → 1.6)。
+ * - [date] 是其余的纯数字段拼成的DateorFast照号:有 4 位年份的按年月日(`-2025-08-07`、`-09-2025`),
+ *   否则照写的数(`-0827`、`-20241022`、`-001`;6 位的当作年份两位的Date);None为 null。
+ * - [stage]:0 正式版;1 `latest` 这类会变的别名;2 Preview、试验(`preview`、`exp`、`beta`、`alpha`、`rc`…)。
  * Versions号和Date都None的读不出([parsed] 为假)。
  */
 internal data class ModelVersion(val numbers: List<Int>, val stage: Int, val date: Long?) {
     val parsed: Boolean get() = numbers.isNotEmpty() || date != null
 
     companion object {
-        /** 读得出的在前;VersionsLarge的在前;同Versions正式版", "别名", "Preview依次;没写Date的(多半指向最New的Fast照)在前,再按DateNew的在前。 */
+        /** 读得出的在前;VersionsLarge的在前;同Versions正式版、别名、Preview依次;没写Date的(多半指向最New的Fast照)在前,再按DateNew的在前。 */
         val NEWEST_FIRST: Comparator<ModelVersion> = Comparator { a, b ->
             when {
                 a.parsed != b.parsed -> if (a.parsed) -1 else 1
@@ -179,7 +179,7 @@ internal data class ModelVersion(val numbers: List<Int>, val stage: Int, val dat
             }
             var end = at + 1
             if (at >= 0 && numbers.size == 1) {
-                // 用横线分开的SmallVersions:claude-3-5", "seed-1-6
+                // 用横线分开的SmallVersions:claude-3-5、seed-1-6
                 while (end < parts.size && numbers.size < 3 && MINOR.matches(parts[end])) numbers = numbers + parts[end++].toInt()
             }
             val rest = parts.filterIndexed { i, _ -> i < at || i >= end }
@@ -198,7 +198,7 @@ internal data class ModelVersion(val numbers: List<Int>, val stage: Int, val dat
                 val md = (digits - year).take(2).map { it.take(2).toLong() }
                 return year.toLong() * 10_000 + (md.getOrNull(0) ?: 0) * 100 + (md.getOrNull(1) ?: 0)
             }
-            val joined = digits.joinToString(" ").take(14)
+            val joined = digits.joinToString("").take(14)
             return if (digits.size == 1 && joined.length == 6) 20_000_000 + joined.toLong() else joined.toLong()
         }
 
@@ -217,7 +217,7 @@ internal data class ModelVersion(val numbers: List<Int>, val stage: Int, val dat
     }
 }
 
-/** Providers的归组规则和Show名:同一API type类型", "同一Address", "同一Name算同一个Providers。 */
+/** Providers的归组规则和Show名:同一API type类型、同一Address、同一Name算同一个Providers。 */
 object ProviderConnection {
     fun keyOf(kind: ProviderConfig.Kind, baseUrl: String, name: String) = "${kind.name}|${normalizeUrl(baseUrl)}|${name.trim()}"
 

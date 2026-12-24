@@ -63,7 +63,7 @@ data class RunAftermath(
     val events: suspend () -> List<RunEvent>,
     val origin: RunOrigin = RunOrigin.Ui,
     val knowledge: KnowledgeStore? = null,
-    /** 交出Answer后判的结局;只从办成的学([LearnGate])。没判成", "没判过为 [RunOutcome.Unknown]。 */
+    /** 交出Answer后判的结局;只从办成的学([LearnGate])。没判成、没判过为 [RunOutcome.Unknown]。 */
     val outcome: RunOutcome = RunOutcome.Unknown,
     /**
      * 这段Conversations里有Notifications提醒([com.wangzan101.vexia_zovex.core.agent.NoticeTurn]),or这次任务开工时带了从Notifications里得来的那一段
@@ -74,8 +74,8 @@ data class RunAftermath(
 )
 
 /**
- * 任务Until后:Remember用到的个人Skills和试用Medium App 知识的结果(可能Automatic停用", "转正式orArchive)", "从User的话里提取Memory", "
- * 办成的任务起草Skills;动过手的 App 从办成的", "Could not finish it的和磕磕绊绊的运行里起草知识补充的修订(见 [AppKnowledgeDrafter])。
+ * 任务Until后:Remember用到的个人Skills和试用Medium App 知识的结果(可能Automatic停用、转正式orArchive)、从User的话里提取Memory、
+ * 办成的任务起草Skills;动过手的 App 从办成的、Could not finish it的和磕磕绊绊的运行里起草知识补充的修订(见 [AppKnowledgeDrafter])。
  * 办成按交出Answer后判的结局([RunAftermath.outcome])算,不按「交出了Answer」,也不要求跑过最终Check([LearnGate])。
  * 全在结果NotificationsSend之后的Background协程里做([launchAfter]);哪一步Error都不影响任务结局。
  *
@@ -107,7 +107,7 @@ class RunLearning(
         // 照着做了的Skills(Read only过的不算):记结果和要不要起草都看它
         val followed = SkillFollow.followed(events, used, a.tools, catalog::skillPlaces)
         val skillNotes = recordOutcomes(followed, used, a.end, a.outcome).toMutableList()
-        // 试用Medium的 App 知识和个人Skills按同一种结果算:Cancel的", "没判成的不记
+        // 试用Medium的 App 知识和个人Skills按同一种结果算:Cancel的、没判成的不记
         val trial = SkillOutcomes.resultOf(a.end, a.outcome)?.takeIf { it != SkillResult.unreviewed }
         val trialNames = events.filterIsInstance<RunEvent.State>().filter { it.name == "knowledge_trial_used" }.map { it.detail }.distinct()
         if (trial != null) trialNames.forEach { name -> guarded(null) { appDrafts?.recordTrial(name, trial == SkillResult.verified) } }
@@ -132,10 +132,10 @@ class RunLearning(
             }
         }
 
-        // How-tos只从办成的学:Answer如实SpeakCould not finish it", "只办了一部分,or没判成的,不起草
+        // How-tos只从办成的学:Answer如实SpeakCould not finish it、只办了一部分,or没判成的,不起草
         val done = learnable && LearnGate.done(a.end, a.outcome)
         if (done) draft(a, events, followed.toList())?.let(skillNotes::add)
-        // App 知识也从Could not finish it", "磕磕绊绊的运行里学(Value不Value得由 AppKnowledgeDrafter 按经过判)
+        // App 知识也从Could not finish it、磕磕绊绊的运行里学(Value不Value得由 AppKnowledgeDrafter 按经过判)
         if (a.origin == RunOrigin.Ui) draftApps(a, events)
         return RunNotes(a.conversationId, a.runId.orEmpty(), MemoryExtractor.notes(changes), a.usedMemory, skillNotes)
     }
@@ -143,7 +143,7 @@ class RunLearning(
     /**
      * 每份Skills单独读Change写(和别的任务同时记结果也不丢);一份Error不影响别的。
      * 结果只记到这次照着做了的SkillsUp([followed],见 [SkillFollow]):只是读过的不记;
-     * 照着做了的不止一份时分不清结果归谁,一份也不记,免得没用Up的Skills跟着被记成Could not finish it", "被停用(#569)。
+     * 照着做了的不止一份时分不清结果归谁,一份也不记,免得没用Up的Skills跟着被记成Could not finish it、被停用(#569)。
      */
     private suspend fun recordOutcomes(followed: Set<String>, used: List<RunEvent.SkillUsed>, end: TaskState, outcome: RunOutcome): List<SkillNote> {
         val result = SkillOutcomes.resultOf(end, outcome) ?: return emptyList()
@@ -165,7 +165,7 @@ class RunLearning(
         val runId = a.runId ?: return null
         if (!switches.learnSkills) return null
         if (events.any { it is RunEvent.Replay && it.matched }) return null
-        // 照着个人Skills做成的只记一次结果,不再起草;只是读过", "没照着做的不挡起草(这次是自己办成的)
+        // 照着个人Skills做成的只记一次结果,不再起草;只是读过、没照着做的不挡起草(这次是自己办成的)
         val followed = used.firstOrNull().takeIf { SkillOutcomes.resultOf(a.end, a.outcome) == SkillResult.verified }
         val done = a.end as? TaskState.Succeeded
         if (Eligibility.check(events, followed, a.tools, done = LearnGate.done(a.end, a.outcome)) != null) return null
@@ -184,8 +184,8 @@ class RunLearning(
     }
 
     /**
-     * 这次动过手", "有知识条目的每个 App 各判一次;同一个 App 已有Unknown的修订就不再起草。
-     * 起草OK直接进试用(Vexia Zovex 自己管:用它办成转正", "办砸Archive,见 AppKnowledgeTrial),不在界面Up问User,也不写进结果卡片。
+     * 这次动过手、有知识条目的每个 App 各判一次;同一个 App 已有Unknown的修订就不再起草。
+     * 起草OK直接进试用(Vexia Zovex 自己管:用它办成转正、办砸Archive,见 AppKnowledgeTrial),不在界面Up问User,也不写进结果卡片。
      */
     private suspend fun draftApps(a: RunAftermath, events: List<RunEvent>) {
         val drafter = appDrafter ?: return
@@ -214,11 +214,11 @@ class RunLearning(
         fallback
     }
 
-    /** 收尾长图:重放本次 events 得到屏/边片段,按屏 id 并进已存图。Error只计数", "不影响任务结局。 */
+    /** 收尾长图:重放本次 events 得到屏/边片段,按屏 id 并进已存图。Error只计数、不影响任务结局。 */
     private suspend fun growGraphs(a: RunAftermath, events: List<RunEvent>) {
         val store = screenMaps ?: return
         if (a.origin != RunOrigin.Ui) return
-        val fragments = ScreenMapBuilder().apply(a.runId ?: " ", events)
+        val fragments = ScreenMapBuilder().apply(a.runId ?: "", events)
         if (fragments.isEmpty()) return
         guarded(Unit) {
             withContext(Dispatchers.IO) { ScreenMapGrower.grow(store, fragments) }

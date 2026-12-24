@@ -66,7 +66,7 @@ class RemoteTaskFilesTest {
         assertEquals(401, read(one.id, auth = false).status)
         assertEquals(404, read(two.id).status)
         assertEquals(400, read(one.id, 4).status)
-        assertEquals("\"AgM=\" ", Json.parseToJsonElement(read(one.id, 1).body.decodeToString()).jsonObject["data"].toString())
+        assertEquals("\"AgM=\"", Json.parseToJsonElement(read(one.id, 1).body.decodeToString()).jsonObject["data"].toString())
     }
 
     @Test fun uploadIdsAreOwnerBoundAndRestartRemovesInterruptedBytes() {
@@ -104,18 +104,18 @@ class RemoteTaskFilesTest {
         var token = "one"
         var bearer = token
         val host = RemoteHost(tasks, { token }, 0, false, "test", loopbackToken = { "usb-token" }, protocol = McpEndpoint)
-        fun request(path: String, method: String = "GET", body: ByteArray = byteArrayOf(), query: String = " ") = host.handle(HttpRequest(method, path,
+        fun request(path: String, method: String = "GET", body: ByteArray = byteArrayOf(), query: String = "") = host.handle(HttpRequest(method, path,
             mapOf("authorization" to "Bearer $bearer", "content-type" to "application/json"), body, InetAddress.getLoopbackAddress(), query))
-        val created = request("/api/v1/tasks", "POST", " ""{"goal":"private"}" "".toByteArray())
+        val created = request("/api/v1/tasks", "POST", """{"goal":"private"}""".toByteArray())
         assertEquals(201, created.status)
         val conversation = Json.parseToJsonElement(created.body.decodeToString()).jsonObject.getValue("conversation")
         fake.tasks["t1"] = fake.tasks.getValue("t1").copy(files = listOf(TaskFile("out", "out.txt", 1)))
-        // 另一个令牌位(USB)看不到", "动不了网络令牌位的任务
+        // 另一个令牌位(USB)看不到、动不了网络令牌位的任务
         bearer = "usb-token"
-        assertEquals(404, request("/api/v1/tasks", "POST", " ""{"goal":"intrude","conversation":$conversation}" "".toByteArray()).status)
+        assertEquals(404, request("/api/v1/tasks", "POST", """{"goal":"intrude","conversation":$conversation}""".toByteArray()).status)
         assertEquals(404, request("/api/v1/tasks/t1").status)
-        assertEquals(404, request("/api/v1/tasks/t1/answer", "POST", " ""{"text":"no"}" "".toByteArray()).status)
-        assertEquals(404, request("/api/v1/tasks/t1/steer", "POST", " ""{"text":"no"}" "".toByteArray()).status)
+        assertEquals(404, request("/api/v1/tasks/t1/answer", "POST", """{"text":"no"}""".toByteArray()).status)
+        assertEquals(404, request("/api/v1/tasks/t1/steer", "POST", """{"text":"no"}""".toByteArray()).status)
         assertEquals(404, request("/api/v1/tasks/t1/cancel", "POST", "{}".toByteArray()).status)
         assertEquals(404, request("/api/v1/tasks/t1/files/out", query = "offset=0").status)
         assertEquals("[]", Json.parseToJsonElement(request("/api/v1/tasks").body.decodeToString()).jsonObject["tasks"].toString())

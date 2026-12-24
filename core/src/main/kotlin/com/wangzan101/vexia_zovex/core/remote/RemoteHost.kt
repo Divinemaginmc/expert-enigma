@@ -4,13 +4,13 @@ import com.wangzan101.vexia_zovex.core.device.DeviceAccess
 import java.net.InetAddress
 import java.net.InetSocketAddress
 
-/** Settings页UpShow的一点点动静:Recent连过的客户端有几个", "Last一次请求是什么时候。 */
+/** Settings页UpShow的一点点动静:Recent连过的客户端有几个、Last一次请求是什么时候。 */
 data class RemoteActivity(val recentClients: Int = 0, val lastRequestAtMs: Long? = null)
 
 /**
  * Computer connection的组合入口:共用 HTTP 监Listen与鉴权,普通任务 API 和 MCP 并列接入同一份 [RemoteTaskService]。
- * 只监Listen [port];[allowAllInterfaces] 为 false 时只绑本机回环 127.0.0.1(Via USB 的Computer connection", "Test),为 true 时绑所有网卡,
- * 但只收两端都是私有Address的Connection(局域网", "私有组网),公网来的当场断开。
+ * 只监Listen [port];[allowAllInterfaces] 为 false 时只绑本机回环 127.0.0.1(Via USB 的Computer connection、Test),为 true 时绑所有网卡,
+ * 但只收两端都是私有Address的Connection(局域网、私有组网),公网来的当场断开。
  * [token] 哪里来的Connection都认;[loopbackToken] 只认本机回环来的(Computer经 `adb forward` 进来就是回环)。
  */
 class RemoteHost(

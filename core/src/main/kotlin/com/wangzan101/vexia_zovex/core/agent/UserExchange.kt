@@ -29,8 +29,8 @@ import kotlinx.serialization.json.put
 import java.util.UUID
 
 /**
- * 等User:Answer追问", "交回接管", "Answer确认。Wait期间对外ShowWait的Status,等完Use回 [running](由Calls方给);
- * User的决定(or超时", "Skipped)做成这次Calls的Tools结果。界面经 [answerInput] 一类方法把User的Answer交进来。
+ * 等User:Answer追问、交回接管、Answer确认。Wait期间对外ShowWait的Status,等完Use回 [running](由Calls方给);
+ * User的决定(or超时、Skipped)做成这次Calls的Tools结果。界面经 [answerInput] 一类方法把User的Answer交进来。
  */
 internal class UserExchange(
     private val tools: ToolDispatcher,
@@ -80,7 +80,7 @@ internal class UserExchange(
     fun resumeAfterTakeover(result: HandBack, askId: String? = null): Boolean =
         if (matches(askId)) takeoverReply?.complete(result) ?: false else false
 
-    /** None在等的问题(已超时", "已答过)时Back false。 */
+    /** None在等的问题(已超时、已答过)时Back false。 */
     fun answerInput(text: String, askId: String? = null): Boolean =
         if (matches(askId)) inputReply?.complete(text) ?: false else false
 
@@ -132,7 +132,7 @@ internal class UserExchange(
         })
     }
 
-    /** 等User交回;只有User主动Cancel task(aborted)时Back null。None人在场", "子任务or送达Error时Back结构化结果,让Model调整StrategyorSpeak明阻塞。 */
+    /** 等User交回;只有User主动Cancel task(aborted)时Back null。None人在场、子任务or送达Error时Back结构化结果,让Model调整StrategyorSpeak明阻塞。 */
     suspend fun takeover(o: Outcome.Takeover, running: TaskState): ToolExecution? {
         if (provenance.attendance == Attendance.Unattended || provenance.origin == RunOrigin.Child) {
             return unavailableTakeover(o, running, UNATTENDED_TAKEOVER_MESSAGE, durationMs = 0L)
@@ -227,14 +227,14 @@ internal class UserExchange(
             DeclareResult.Unsupported -> return error("payment_requires_takeover", Refusals.PAYMENT_TAKEOVER, recoverable = true)
             DeclareResult.Pending -> Unit
         }
-        // Pay只在PhoneUp", "有人在时Approve:渠道", "Scheduled", "MCP 发起的任务不问
+        // Pay只在PhoneUp、有人在时Approve:渠道、Scheduled、MCP 发起的任务不问
         if (o.payment && (provenance.origin != RunOrigin.Ui || provenance.attendance == Attendance.Unattended)) {
             g.decide(ConfirmChoice.Deny, step)
             emit(event("declined_remote"))
             return error("confirmation_declined", CONFIRMATION_DECLINED, recoverable = false)
         }
-        // Tools声明要问的(拨号", "ResetClear):PhoneUp问;机主私聊里的任务在那段私聊里问;Scheduled task问机主绑定的渠道。
-        // 问不到人(None绑定渠道的Scheduled task", "群聊", "Computer", "子任务)就不做,告诉Model这一步在等机主Approve
+        // Tools声明要问的(拨号、ResetClear):PhoneUp问;机主私聊里的任务在那段私聊里问;Scheduled task问机主绑定的渠道。
+        // 问不到人(None绑定渠道的Scheduled task、群聊、Computer、子任务)就不做,告诉Model这一步在等机主Approve
         val reachable = provenance.ownerTask &&
             if (provenance.origin == RunOrigin.Ui) provenance.attendance != Attendance.Unattended else interaction.remote
         if (!reachable) {

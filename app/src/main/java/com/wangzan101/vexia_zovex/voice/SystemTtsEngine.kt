@@ -6,11 +6,11 @@ import android.speech.tts.UtteranceProgressListener
 import java.io.File
 import java.util.Locale
 
-/** 按Name设Voice的结果:用Up了", "这个引擎None这个Voice(orVoiceData没装)", "引擎Error。 */
+/** 按Name设Voice的结果:用Up了、这个引擎None这个Voice(orVoiceData没装)、引擎Error。 */
 enum class SystemVoiceResult { Applied, NotOffered, Failed }
 
 /**
- * 系统 [TextToSpeech] 的一次性门面。每个合成ActionsNew一个引擎", "用完即 [shutdown]，
+ * 系统 [TextToSpeech] 的一次性门面。每个合成ActionsNew一个引擎、用完即 [shutdown]，
  * 所以这里把引擎做成可注入的API type:JVM Test用一个假引擎驱动合成Status机,真机才碰 [TextToSpeech]。
  * API type只用 JVM 类型(Locale/File/函数),回调是普通的 lambda,不在API type里出现 Android 监Listen器。
  */

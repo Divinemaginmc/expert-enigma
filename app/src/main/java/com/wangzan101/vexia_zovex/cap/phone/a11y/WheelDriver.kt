@@ -18,18 +18,18 @@ import kotlin.math.roundToInt
  * 1. 滚轮里有Input框(原版的数字滚轮有):直接把Value写进去,让它失去焦点确认,读回来;
  * 2. 滚轮能None障碍「往前/往后滚」(原版的数字滚轮一Down一格):读出CurrentValue,按 [WheelSteps] 定方向和Down数,一批一批滚,每批读回;
  * 3. 都不行(App 自己画的滚轮):读这一列看得到的几项(None障碍读不到就认屏Up的字)估一格多High和CurrentValue,在这一列Up慢慢拖
- *    (不甩,免得转过头),读回来再校正;拖了Value不动就拖远一点", "UseFast一点再试,还不动报 not_moving 交回Model。
+ *    (不甩,免得转过头),读回来再校正;拖了Value不动就拖远一点、UseFast一点再试,还不动报 not_moving 交回Model。
  *
  * 给的编号可以是滚轮,也可以是它Show的某一项(常是选Medium的那一项):这时滚轮是和这一项横向对齐的那一列,
- * 同一块里并排的别的滚轮(时旁边的分)不读", "不拖。
- * 读Value", "拖动", "等界面安静都由 [AndroidScreen] 注入,这里只管步骤。
+ * 同一块里并排的别的滚轮(时旁边的分)不读、不拖。
+ * 读Value、拖动、等界面安静都由 [AndroidScreen] 注入,这里只管步骤。
  */
 internal class WheelDriver(
     private val width: Int,
     private val height: Int,
     /** 等到界面连续安静 quietMs,最多等 capMs。 */
     private val quiet: suspend (quietMs: Long, capMs: Long) -> Unit,
-    /** 一根手指沿这几点拖(像素):[slow] 为 true 时慢拖", "松手前停住不甩;false 时Human-likeFastFast划一Down。 */
+    /** 一根手指沿这几点拖(像素):[slow] 为 true 时慢拖、松手前停住不甩;false 时Human-likeFastFast划一Down。 */
     private val drag: suspend (points: List<Pair<Int, Int>>, slow: Boolean) -> Boolean,
     /** 认屏Up的字(0–999 的坐标);None为 null。 */
     private val ocr: suspend () -> List<VisibleTextLine>?,
@@ -149,8 +149,8 @@ internal class WheelDriver(
     }
 
     /**
-     * 在这一列Up拖过 [steps] 格(正数手指往Up = Forward),每格 [itemHeight]", "再乘 [boost];Back手指实际走过的像素(往Up为正),
-     * 拖不出去为 null。手指落在这一列的横向正Medium,往Up拖从这一列靠Down的地方起", "往Down拖从靠Up的地方起,可以拖出这一列(手指没抬起,
+     * 在这一列Up拖过 [steps] 格(正数手指往Up = Forward),每格 [itemHeight]、再乘 [boost];Back手指实际走过的像素(往Up为正),
+     * 拖不出去为 null。手指落在这一列的横向正Medium,往Up拖从这一列靠Down的地方起、往Down拖从靠Up的地方起,可以拖出这一列(手指没抬起,
      * 滚轮照样跟着走),只夹在屏内。
      */
     private suspend fun dragSteps(col: Column, r: Reading, steps: Int, itemHeight: Int, boost: Double, slow: Boolean): Int? {
@@ -198,7 +198,7 @@ internal class WheelDriver(
     // ---------- 读 ----------
 
     /**
-     * [n] Stop来以后的Location:页面刚Open", "弹窗正在升起时它还在动,这时量的Medium线会差出半格多,把旁边一格当成选Medium的。
+     * [n] Stop来以后的Location:页面刚Open、弹窗正在升起时它还在动,这时量的Medium线会差出半格多,把旁边一格当成选Medium的。
      * 隔 [STILL_MS] 量一次,连着两次没动才算停;一直在动也只等 [MAX_STILL_READS] 次。
      */
     private suspend fun settledBox(n: AccessibilityNodeInfo): Rect {
@@ -216,7 +216,7 @@ internal class WheelDriver(
     }
 
     /**
-     * 停稳后的读数:Scroll", "拖动之后滚轮还会转一会儿", "吸附到Recent的一格(原版数字滚轮一格的动画约 0.3 秒),
+     * 停稳后的读数:Scroll、拖动之后滚轮还会转一会儿、吸附到Recent的一格(原版数字滚轮一格的动画约 0.3 秒),
      * 也不一定发None障碍事件。隔 [SETTLE_MS] 连读两次Value相同才算停稳,至多读 [MAX_SETTLE_READS] 次。
      */
     private suspend fun settled(col: Column): Reading {
@@ -263,7 +263,7 @@ internal class WheelDriver(
         return Reading(lines.getOrNull(i)?.text, lines, i)
     }
 
-    /** 这一列里看得到", "带字的几项(往Down找几层),从Up到Down;同一项不重复。 */
+    /** 这一列里看得到、带字的几项(往Down找几层),从Up到Down;同一项不重复。 */
     private fun treeItems(col: Column): List<WheelMath.Item> {
         val out = mutableListOf<WheelMath.Item>()
         val r = Rect()
@@ -291,7 +291,7 @@ internal class WheelDriver(
         // stateDescription 是安卓 11 起才有的;Earlier的系统None单独报的Status。
         val state = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) n.stateDescription?.toString()?.trim() else null
         if (!state.isNullOrEmpty() && label != state && label.contains(state)) {
-            label = label.replace(state, " ").trim { it.isWhitespace() || !it.isLetterOrDigit() }.ifEmpty { label }
+            label = label.replace(state, "").trim { it.isWhitespace() || !it.isLetterOrDigit() }.ifEmpty { label }
         }
         return label.takeIf { it.length <= MAX_ITEM_CHARS }
     }
@@ -299,7 +299,7 @@ internal class WheelDriver(
     // ---------- 认滚轮 ----------
 
     /**
-     * 能None障碍滚的滚轮:给的节点自己", "往Up几层里能滚的那个(给的是滚轮里的一项时),or往Down找到的;
+     * 能None障碍滚的滚轮:给的节点自己、往Up几层里能滚的那个(给的是滚轮里的一项时),or往Down找到的;
      * 往Up找到的要横向罩着给的那一项的正Medium(整页的Scroll区罩着几个并排的滚轮,不能拿来滚)。None为 null。
      */
     private fun scrollableWheel(start: AccessibilityNodeInfo, startBox: Rect): AccessibilityNodeInfo? {
@@ -313,12 +313,12 @@ internal class WheelDriver(
 
     /**
      * 要读的那一列。给的是滚轮(能滚的)or里面装着几项:就是它。给的是一项(自己画的滚轮常这样):
-     * 往Up找Recent的", "里面和它横向对齐的项不少于三项的那一层,只认横向和它对齐的项,所以旁边的滚轮不算进来。
+     * 往Up找Recent的、里面和它横向对齐的项不少于三项的那一层,只认横向和它对齐的项,所以旁边的滚轮不算进来。
      */
     private fun columnOf(start: AccessibilityNodeInfo, startBox: Rect, wheel: AccessibilityNodeInfo?): Column {
         val ownHeight = startBox.height().coerceAtLeast(1)
         if (wheel != null && wheel != start && Rect().also(wheel::getBoundsInScreen).let { it.width() <= startBox.width() * 2 }) {
-            // 给的是滚轮里的一项", "滚轮就这一列宽:读整个滚轮
+            // 给的是滚轮里的一项、滚轮就这一列宽:读整个滚轮
             val box = Rect().also(wheel::getBoundsInScreen)
             return Column(wheel, box, box.left, box.right, startBox.centerY(), ownHeight)
         }
@@ -368,7 +368,7 @@ internal class WheelDriver(
         const val MAX_ITEM_CHARS = 24
         /** 一格多High估不出来时按一屏五行算。 */
         const val ASSUMED_ROWS = 5
-        /** 一次拖至少能拖这么多格(列表Read only到一两项时也拖得开)", "至少这么多像素(拖得太短会被当成点按)。 */
+        /** 一次拖至少能拖这么多格(列表Read only到一两项时也拖得开)、至少这么多像素(拖得太短会被当成点按)。 */
         const val MIN_DRAG_ROWS = 3
         const val MIN_DRAG_PX = 48
         /** 判停稳:隔这么久连读两次Value相同;至多读几次;读到目标后停稳了却不对,至多再接着转几次。 */

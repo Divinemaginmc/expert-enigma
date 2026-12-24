@@ -34,7 +34,7 @@ class ChannelImagePolicyTest {
     @Test fun oneOversizedImageFailsTheWholeMessage() = runBlocking {
         val workspace = tmp.newFolder()
         val store = images(workspace, mapOf("ok" to png, "big" to ByteArray(4096)))
-        val message = DiscordMessage("1", "channel", null, DiscordUser("owner", "owner"), " ", listOf(att("a", "ok"), att("b", "big")))
+        val message = DiscordMessage("1", "channel", null, DiscordUser("owner", "owner"), "", listOf(att("a", "ok"), att("b", "big")))
         assertTrue(runCatching { store.saveIncoming(message, peer, 1024L) }.exceptionOrNull() is IOException)
         assertFalse(File(workspace, "inbox").exists())
     }
@@ -48,7 +48,7 @@ class ChannelImagePolicyTest {
         val workspace = tmp.newFolder()
         val store = images(workspace, mapOf("quoted" to png))
         val message = DiscordMessage("2", "channel", null, DiscordUser("owner", "owner"), "what is this",
-            referencedMessage = DiscordReferencedMessage("1", " ", attachments = listOf(att("q", "quoted"))))
+            referencedMessage = DiscordReferencedMessage("1", "", attachments = listOf(att("q", "quoted"))))
         val saved = store.saveIncoming(message, peer, 1024L)
         assertEquals(1, saved.size)
     }

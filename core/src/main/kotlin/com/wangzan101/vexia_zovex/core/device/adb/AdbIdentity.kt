@@ -255,7 +255,7 @@ internal object Pkcs8Rsa {
 
 /**
  * adb 的 RSA 公钥二进制Format(AllSmall端,共 524 字节):
- * 模数字数(64)", "n0inv = −1/n mod 2^32", "模数 n", "rr = (2^2048)^2 mod n", "公开指数。
+ * 模数字数(64)、n0inv = −1/n mod 2^32、模数 n、rr = (2^2048)^2 mod n、公开指数。
  */
 object AdbPublicKey {
     private const val WORDS = 64

@@ -20,7 +20,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
-/** .vexia_zovexapp Package的Export与Read（设计稿 §12.1", "§12.2）。 */
+/** .vexia_zovexapp Package的Export与Read（设计稿 §12.1、§12.2）。 */
 class MiniAppPackageTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -54,7 +54,7 @@ class MiniAppPackageTest {
         assertTrue("expected failure, got $r", r.isFailure)
         val e = r.exceptionOrNull() as PackageException
         val msg = e.message.orEmpty()
-        assertTrue("message \"$msg\" should mention \"$messagePart\" ", messagePart in msg)
+        assertTrue("message \"$msg\" should mention \"$messagePart\"", messagePart in msg)
         assertEquals(msg, problem, e.problem)
     }
 
@@ -77,9 +77,9 @@ class MiniAppPackageTest {
         assertNull(back.data)
         assertEquals(files.keys, back.files.keys)
         files.forEach { (p, b) -> assertArrayEquals(p, b, back.files.getValue(p)) }
-        // 顺序固定：app.json", "meta.json", "icon.png", "ui/ 和 scripts/ 排OK序
+        // 顺序固定：app.json、meta.json、icon.png、ui/ 和 scripts/ 排OK序
         assertEquals(listOf("app.json", "meta.json", "icon.png", "scripts/sum.js", "ui/index.html", "ui/style.css"), entryNames(bytes))
-        // 同样的Input出同样的字节（FilesTime固定", "顺序固定）
+        // 同样的Input出同样的字节（FilesTime固定、顺序固定）
         assertArrayEquals(bytes, MiniAppPackage.export(PackageContent(ledger, files.entries.reversed().associate { it.toPair() }, meta, null)))
     }
 
@@ -133,7 +133,7 @@ class MiniAppPackageTest {
             val copy = tmp.root.resolve("export.db")
             MiniAppPackage.exportData(db, copy, JdbcOpener)
             val text = String(copy.readBytes(), Charsets.ISO_8859_1)
-            // 删掉的行只留在日志里；日志表删了", "库重NewEdit过，Files里不该还有它和SourceMark
+            // 删掉的行只留在日志里；日志表删了、库重NewEdit过，Files里不该还有它和SourceMark
             assertFalse("SECRET-NOTE-IN-LOG" in text)
             assertFalse("vexia_zovex:run-77" in text)
             assertFalse(tmp.root.resolve("export.db-wal").let { it.exists() && it.length() > 0 })
@@ -154,7 +154,7 @@ class MiniAppPackageTest {
         // 只清 apps，别的都不动
         assertEquals(bound.feeds.map { it.on.notification?.match }, stripped.feeds.map { it.on.notification?.match })
         assertEquals(parcel, stripped)
-        // Scheduled", "Web这些SourceNone绑定项，原样留着
+        // Scheduled、Web这些SourceNone绑定项，原样留着
         assertEquals(ledger.copy(feeds = ledger.feeds.map { f -> f.copy(on = f.on.copy(notification = f.on.notification?.copy(apps = emptyList()))) }), MiniAppPackage.stripBindings(ledger))
     }
 
@@ -187,7 +187,7 @@ class MiniAppPackageTest {
     }
 
     @Test fun tooManyFilesIsRejected() {
-        // 每个条目都算：app.json", "meta.json", "Directory也算
+        // 每个条目都算：app.json、meta.json、Directory也算
         val ok = listOf("ui/" to ByteArray(0)) + (1..MiniAppPackage.MAX_FILES - 3).map { "ui/f$it.txt" to "a".toByteArray() }
         assertTrue(MiniAppPackage.read(valid(*ok.toTypedArray())).isSuccess)
         val tooMany = ok + ("ui/one-more.txt" to "a".toByteArray())
@@ -198,7 +198,7 @@ class MiniAppPackageTest {
     }
 
     @Test fun directoryEntryCarryingDataIsRejected() {
-        // Name是合规Directory", "里面却塞了 6 MB 全零：不能在Skipped时被悄悄整个解压掉
+        // Name是合规Directory、里面却塞了 6 MB 全零：不能在Skipped时被悄悄整个解压掉
         val bomb = valid("ui/d0/" to ByteArray(6 * 1024 * 1024))
         assertTrue(bomb.size < 100 * 1024)
         assertRejected(bomb, "ui/d0/")
@@ -211,7 +211,7 @@ class MiniAppPackageTest {
         assertRejected(zip("app.json" to appJson), "meta.json")
         assertRejected(zip("app.json" to "{not json".toByteArray(), "meta.json" to metaJson), "app.json")
         assertRejected(zip("app.json" to appJson, "meta.json" to "{}".toByteArray()), "meta.json")
-        val future = " ""{"format":2,"vexia_zovexVersion":"9","lib":3,"note":" ","withData":false,"extra":1}" "".toByteArray()
+        val future = """{"format":2,"vexia_zovexVersion":"9","lib":3,"note":"","withData":false,"extra":1}""".toByteArray()
         assertRejected(zip("app.json" to appJson, "meta.json" to future), "newer", PackageProblem.NewerFormat)
         // withData 和 data.db 要对得Up
         assertRejected(valid("data.db" to byteArrayOf(1)), "data.db")

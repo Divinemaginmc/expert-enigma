@@ -19,13 +19,13 @@ import kotlinx.serialization.json.put
 
 /**
  * User选的VideoServer和Model;[providerId] 是Added的Providers id,or在Video页Add的 [VideoService.id]。
- * [backendId] 是 [com.wangzan101.vexia_zovex.core.model.VideoBackend.id]:ProvidersAddress后来Change了", "不再Speak这种协议时,
+ * [backendId] 是 [com.wangzan101.vexia_zovex.core.model.VideoBackend.id]:ProvidersAddress后来Change了、不再Speak这种协议时,
  * [VideoProviders.resolve] 认出来,不把请求发错地方。
  */
 data class VideoChoice(val providerId: String, val model: String, val backendId: String)
 
 /**
- * 只为VideoAdd的Server:只做Video的Server", "Medium转站。Address不必是官方的,协议由User在表单里选([backendId])。
+ * 只为VideoAdd的Server:只做Video的Server、Medium转站。Address不必是官方的,协议由User在表单里选([backendId])。
  * 不进ConversationsProviders列表,Key 加密后单独存。
  */
 data class VideoService(val id: String, val name: String, val baseUrl: String, val backendId: String) {
@@ -35,15 +35,15 @@ data class VideoService(val id: String, val name: String, val baseUrl: String, v
 }
 
 /**
- * VideoGenerateSettings:选了Server", "填了Model就提供 video_generate;[choice] 为 null 是「Don’t use」。
- * 时长", "比例", "清晰度由 Vexia Zovex 每次按User的话传给Tools,没Speak时用这里的兜底Value(ModelNot supported时Tools退到它Supported的Value);
+ * VideoGenerateSettings:选了Server、填了Model就提供 video_generate;[choice] 为 null 是「Don’t use」。
+ * 时长、比例、清晰度由 Vexia Zovex 每次按User的话传给Tools,没Speak时用这里的兜底Value(ModelNot supported时Tools退到它Supported的Value);
  * 每个任务最多 [MAX_PER_TASK] 个。这些都不再是Settings。
  */
 data class VideoSettingsState(
     val choice: VideoChoice? = null,
     val services: List<VideoService> = emptyList(),
 ) {
-    /** 选了Server", "填了Model。 */
+    /** 选了Server、填了Model。 */
     val active: Boolean get() = choice != null && choice.model.isNotBlank()
 
     companion object {
@@ -110,7 +110,7 @@ class VideoSettings(private val prefs: SharedPreferences, cipher: KeyCipher? = n
     private fun decode(obj: JsonObject): VideoSettingsState {
         fun str(o: JsonObject, key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
         val providerId = str(obj, "providerId")
-        // 认不认得这种协议", "Providers还对不对得Up,交给 [VideoProviders.resolve];这里原样读回来
+        // 认不认得这种协议、Providers还对不对得Up,交给 [VideoProviders.resolve];这里原样读回来
         val backendId = str(obj, "protocol")
         val choice = if (providerId.isNullOrBlank() || backendId.isNullOrBlank()) null
         else VideoChoice(providerId, str(obj, "model").orEmpty(), backendId)
@@ -126,7 +126,7 @@ class VideoSettings(private val prefs: SharedPreferences, cipher: KeyCipher? = n
 
     companion object {
         private const val KEY = "video_settings"
-        /** 「Server id → Key 密文」的 JSON，备份按 [com.wangzan101.vexia_zovex.backup.BackupPrefs] 的登记逐项解密", "重加密。 */
+        /** 「Server id → Key 密文」的 JSON，备份按 [com.wangzan101.vexia_zovex.backup.BackupPrefs] 的登记逐项解密、重加密。 */
         internal const val KEYS_KEY = "video_service_keys"
 
         fun get(context: Context) = VideoSettings(

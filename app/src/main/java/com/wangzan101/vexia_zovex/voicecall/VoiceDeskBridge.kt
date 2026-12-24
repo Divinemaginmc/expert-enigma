@@ -20,7 +20,7 @@ import kotlinx.serialization.json.put
  * Apply内Voice call和前台之间的一层:
  * - 通话里Model调的前台Tools交给 [executor],派单马Up回结果,任务在Background跑,通话不等;
  * - 前台的汇报按 [copy] 变成一句话,交给此刻的通话会话 [session] 排在Current这句后面Speak;会话已经不在时Back false,
- *   被插话打断时抛Cancel,两种都由前台Change交给 sink(写回会话", "发Notifications)。Speak出去的话交给 [onSpoken](回声窗口用)。
+ *   被插话打断时抛Cancel,两种都由前台Change交给 sink(写回会话、发Notifications)。Speak出去的话交给 [onSpoken](回声窗口用)。
  *
  * User插话只打断通话里正在Speak的话,不碰Background任务。
  */
@@ -63,7 +63,7 @@ class VoiceDeskBridge(
 
     /**
      * 执行一次前台Tool calling。User原话 words 超过一句话的Up限直接Refuse,绝不截断(截了就不是原话了);
-     * 其余字段(note", "title", "task_id)按Tools参数Up限截断。
+     * 其余字段(note、title、task_id)按Tools参数Up限截断。
      */
     suspend fun execute(name: String, args: JsonObject): JsonObject {
         val words = (args["words"] as? JsonPrimitive)?.content
@@ -84,7 +84,7 @@ class VoiceDeskBridge(
     )
 
     /**
-     * 交给通话Speak,等这句Speak完才Back(前台据此一条一条送)。Speak到一半被插话打断", "or没轮到Speak通话就断了,
+     * 交给通话Speak,等这句Speak完才Back(前台据此一条一条送)。Speak到一半被插话打断、or没轮到Speak通话就断了,
      * 按前台的约定抛 [CancellationException]:这条Change由前台交给 sink 写回会话,不再念第二遍。
      */
     override suspend fun deliver(report: DeskReport): Boolean {

@@ -34,7 +34,7 @@ class AndroidSqlDb(file: File, private val readOnly: Boolean) : SqlDb {
     )
 
     /**
-     * INSERT/UPDATE/DELETE/REPLACE BackChange动的行数；其余Back 0。可能带结果行的（PRAGMA", "SELECT", "VACUUM", "WITH…）
+     * INSERT/UPDATE/DELETE/REPLACE BackChange动的行数；其余Back 0。可能带结果行的（PRAGMA、SELECT、VACUUM、WITH…）
      * 经游标跑完——系统的 execSQL 碰到结果行会报错。
      */
     override fun exec(sql: String, args: List<Any?>): Int = lock.withLock {
@@ -114,7 +114,7 @@ class AndroidSqlDb(file: File, private val readOnly: Boolean) : SqlDb {
         db.rawQueryWithFactory({ _, driver, table, query ->
             bind(query, args)
             SQLiteCursor(driver, table, query)
-        }, sql, null, " ", signal)
+        }, sql, null, "", signal)
 
     private fun bind(p: SQLiteProgram, args: List<Any?>) {
         args.forEachIndexed { i, v ->
@@ -132,7 +132,7 @@ class AndroidSqlDb(file: File, private val readOnly: Boolean) : SqlDb {
         }
     }
 
-    /** Value只有 Long", "Double", "String", "ByteArray", "null，和 JdbcSqlDb 一致。 */
+    /** Value只有 Long、Double、String、ByteArray、null，和 JdbcSqlDb 一致。 */
     private fun value(c: Cursor, i: Int): Any? = when (c.getType(i)) {
         Cursor.FIELD_TYPE_NULL -> null
         Cursor.FIELD_TYPE_INTEGER -> c.getLong(i)

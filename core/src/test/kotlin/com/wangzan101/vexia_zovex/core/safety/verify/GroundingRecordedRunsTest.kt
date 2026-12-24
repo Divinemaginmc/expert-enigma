@@ -9,7 +9,7 @@ import java.time.LocalDate
 /**
  * 兜底误拒对的Answer的三类(真机Records里的原话和读到的WebText),以及各自的反例:证据只证它证得了的,错的Answer一律拦Down。
  * - 运行时钟:题目or证据里写了「Tomorrow」「周二」,按时钟Use算出的那一天;
- * - 简单运算:Answer写明的算式(a 运算符 b = c),a", "b 都在证据里对Up;明Speak约数(约", "≈)的取整;
+ * - 简单运算:Answer写明的算式(a 运算符 b = c),a、b 都在证据里对Up;明Speak约数(约、≈)的取整;
  * - 截断:Answer自己用 … 省略引文,屏Up那一行是完整的,不算截断。
  */
 class GroundingRecordedRunsTest {
@@ -46,12 +46,12 @@ class GroundingRecordedRunsTest {
             Grounding.check(goal, answer, listOf(page), today).unmatched.map { it.text }
         // 「周二」只出NowAnswer里:题目和页面都没Speak周二,时钟不替它作证
         assertEquals(listOf("10月27日"), unmatched("周二(10月27日)Beijing晴,Maximum气温:12℃\n依据:「Small雨 12℃/9℃ <3级」"))
-        // 题目和页面Speak的是Tomorrow(25 日)", "后天(26 日):27 日不对
+        // 题目和页面Speak的是Tomorrow(25 日)、后天(26 日):27 日不对
         assertEquals(listOf("10月27日"), unmatched(beijingAnswer.replace("10月25日", "10月27日"), beijingPage + "\n29日 Small雨 10月29日"))
-        // 题目", "页面里都None相对Speak法:一周之内的Date也不由时钟作证
+        // 题目、页面里都None相对Speak法:一周之内的Date也不由时钟作证
         val plainPage = "25日 Small雨 12℃/9℃ <3级"
         assertEquals(listOf("10月25日"), unmatched("Tomorrow(10月25日)BeijingSmall雨,Maximum气温:12℃\n依据:「Small雨 12℃/9℃ <3级」", plainPage, "Beijing天气"))
-        // AnswerSpeak是从页面读到的Date(在引文里", "在依据里),时钟不作证
+        // AnswerSpeak是从页面读到的Date(在引文里、在依据里),时钟不作证
         assertTrue("10月25日" in unmatched("TomorrowBeijing「10月25日 Small雨」,Maximum气温:12℃\n依据:「Small雨 12℃/9℃ <3级」"))
         assertEquals(listOf("10月25日"), unmatched("Tomorrow(10月25日)BeijingSmall雨,Maximum气温:12℃\n依据:页面写着 10月25日 Small雨 12℃/9℃"))
         // 时刻从不由时钟作证
@@ -63,22 +63,22 @@ class GroundingRecordedRunsTest {
     }
 
     private val riverPages = listOf(
-        "长江，Medium国境内太平洋水系河流，Last注入东海。全长6363千米 [16]（一Speak有6236千米，一Speak6380千米，一Speak6397千米，一Speak 6403千米，一Speak6300余千米 [66]）。是Medium国", "亚洲第一Large河。",
+        "长江，Medium国境内太平洋水系河流，Last注入东海。全长6363千米 [16]（一Speak有6236千米，一Speak6380千米，一Speak6397千米，一Speak 6403千米，一Speak6300余千米 [66]）。是Medium国、亚洲第一Large河。",
         "黄河，是位于Medium国北方地区的Large河，Last在东营市垦利区流入渤海。黄河全长约5464千米 [51]，流域面积约79.47万平方千米。",
         "web_navigate:URL https://baike.example.com/cj,WebTitle「长江（Medium国境内太平洋水系河流）_百科」",
         "web_navigate:URL https://baike.example.com/hh,WebTitle「黄河（Medium国北方独流入渤海水系河流）_百科」",
     )
-    private val riverGoal = "用Web分别查一Down长江和黄河的全长,告诉我哪条更长", "Large约长多少公里"
+    private val riverGoal = "用Web分别查一Down长江和黄河的全长,告诉我哪条更长、Large约长多少公里"
     private fun riverAnswer(diff: String) = "长江和黄河的全长都已在Baidu百科词条正文Medium查到:\n\n" +
-        "- 长江:全长 6363 千米(词条还注明另有 6236", "6380", "6397", "6403", "6300 余千米等Speak法)。\n- 黄河:全长约 5464 千米。\n\n" +
+        "- 长江:全长 6363 千米(词条还注明另有 6236、6380、6397、6403、6300 余千米等Speak法)。\n- 黄河:全长约 5464 千米。\n\n" +
         "对比结果:长江更长,$diff。\n\n" +
         "依据:Baidu百科「长江(Medium国境内太平洋水系河流)」词条正文「全长6363千米」;「黄河(Medium国北方独流入渤海水系河流)」词条正文「全长约5464千米」。"
 
-    // 实测 web-rivers-length-compare:差Value 899 = 6363 − 5464,屏Up自然None。写明算式", "两个Actions数都在证据里才算
+    // 实测 web-rivers-length-compare:差Value 899 = 6363 − 5464,屏Up自然None。写明算式、两个Actions数都在证据里才算
     @Test fun explicitComputationOfGroundedNumbersIsGrounded() {
         assertEquals(true, Grounding.check(riverGoal, riverAnswer("6363−5464=899 公里"), riverPages).found)
         assertEquals(true, Grounding.check(riverGoal, riverAnswer("6363 千米 - 5464 千米 = 899 千米"), riverPages).found)
-        // 明Speak约数(≈", "= 约)才按末尾的 0 取整
+        // 明Speak约数(≈、= 约)才按末尾的 0 取整
         assertEquals(true, Grounding.check(riverGoal, riverAnswer("6363−5464≈900 公里"), riverPages).found)
         assertEquals(true, Grounding.check(riverGoal, riverAnswer("6363−5464=约900 公里"), riverPages).found)
         // 百分比:÷ 的结果按写出的Small数位取整
@@ -120,7 +120,7 @@ class GroundingRecordedRunsTest {
         val answer = riverAnswer("比黄河长约 899 公里")
         assertEquals(listOf("899"), Grounding.check(riverGoal, answer, riverPages + hash).unmatched.map { it.text })
         assertEquals(emptyList<String>(), Grounding.check(riverGoal, answer, riverPages + "长江比黄河长约 899 公里").unmatched.map { it.text })
-        // id 里的数", "贴着字母的Versions号都不算;单位贴着写(128GB)", "Small数和千分位照样算
+        // id 里的数、贴着字母的Versions号都不算;单位贴着写(128GB)、Small数和千分位照样算
         assertEquals(false, Grounding.check("编号", "编号是 899 号码\n依据:「订单」", listOf("订单 a3f899c")).found)
         assertEquals(true, Grounding.check("存储多少", "存储:128GB\n依据:「存储 128GB」", listOf("存储 128GB")).found)
         assertEquals(true, Grounding.check("价格", "价格:1,299.50元\n依据:「价格」", listOf("价格 ¥1,299.50")).found)
@@ -155,7 +155,7 @@ class GroundingRecordedRunsTest {
         // 屏Up那一行本身被截断(以 … 结尾),Answer的引文一直连到截断处:只看到了一部分
         val cut = "预订G7541次车05:52从Up海虹桥出发，06:51到杭州东…\n预订G1321次车06:07从Up海虹桥出发，06:56到杭州东…"
         assertTrue(Grounding.builtOnTruncated(trainAnswer, listOf(cut)))
-        // 引文以 … 开头", "屏Up那一行前半截被截掉
+        // 引文以 … 开头、屏Up那一行前半截被截掉
         assertTrue(Grounding.builtOnTruncated("Title是「…到杭州东,当日到达」", listOf("…到杭州东,当日到达")))
         assertFalse(Grounding.builtOnTruncated("Title是「…到杭州东,当日到达」", listOf(trainRows)))
     }
@@ -172,7 +172,7 @@ class GroundingRecordedRunsTest {
         val g = Grounding.check("豆瓣 Top250 前五的电影名和评分", a, listOf(doubanRows), today)
         assertEquals(g.unmatched.toString(), true, g.found)
         assertFalse(g.claims.toString(), g.claims.any { "千" in it.text && it.kind == Grounding.Kind.Number })
-        // 依据里的引文照样核:编出来的人数", "引错的片名拦Down
+        // 依据里的引文照样核:编出来的人数、引错的片名拦Down
         assertEquals(false, Grounding.check("豆瓣前五", a.replace("2577773人评价", "2577999人评价"), listOf(doubanRows), today).found)
         assertEquals(false, Grounding.check("豆瓣前五", a.replace("「5 千与千寻", "「5 天空之城"), listOf(doubanRows), today).found)
     }
@@ -190,11 +190,11 @@ class GroundingRecordedRunsTest {
         val a = "1. cloudflare / security-audit-skill — 43,250 颗星(今日 +2,271)\nSpeak明:「今日 +N」是当天New增星标数。\n依据:「2,271 stars today」"
         assertEquals(true, Grounding.check("GitHub Trending 前三", a, page).found)
         // Answer里None对应的数:引文照样要在屏Up;编出来的引文也拦
-        assertEquals(false, Grounding.check("GitHub Trending 前三", a.replace("(今日 +2,271)", " "), page).found)
+        assertEquals(false, Grounding.check("GitHub Trending 前三", a.replace("(今日 +2,271)", ""), page).found)
         assertEquals(false, Grounding.check("GitHub Trending 前三", a.replace("「今日 +N」", "「Top N」"), page).found)
     }
 
-    // 实测 settings-android-version:屏Up分两行", "引文里夹在字母里的数字(AQ3A)不当成单独的数
+    // 实测 settings-android-version:屏Up分两行、引文里夹在字母里的数字(AQ3A)不当成单独的数
     @Test fun basisQuoteAcrossTwoLinesOfOneEntryLocates() {
         val about = listOf("Current App:com.android.settings\nAndroid Versions\n15 AQ3A.240829.003")
         val a = "安卓Versions是 Android 15(系统Versions号 AQ3A.240829.003)。\n依据:关于Phone页Show「Android Versions：15 AQ3A.240829.003」"

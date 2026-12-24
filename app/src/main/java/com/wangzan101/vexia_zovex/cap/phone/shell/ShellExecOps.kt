@@ -30,7 +30,7 @@ internal fun ShellService.exec(command: String, displayId: Int?): Bundle {
     reader.join(READER_JOIN_MS)
     // 读线程到时还没读完(有后代占着管道)也只取已经读到的
     val kept = collector.snapshot().first
-    val output = String(kept, Charsets.UTF_8) + if (kept.size >= COMMAND_OUTPUT_MAX) "\n[output truncated]" else " "
+    val output = String(kept, Charsets.UTF_8) + if (kept.size >= COMMAND_OUTPUT_MAX) "\n[output truncated]" else ""
     return result(if (finished) process.exitValue() else -1, output)
 }
 
@@ -45,15 +45,15 @@ internal fun ShellService.sh(vararg cmd: String): Pair<Int, String> {
         ProcessBuilder(*cmd).redirectErrorStream(true).start()
     } catch (t: Throwable) {
         VexiaZovexLog.w(TAG, "exec ${cmd.joinToString(" ")} failed", t)
-        return -1 to " "
+        return -1 to ""
     }
-    val output = AtomicReference(" ")
-    val reader = Thread { output.set(runCatching { p.inputStream.bufferedReader().readText() }.getOrDefault(" ")) }
+    val output = AtomicReference("")
+    val reader = Thread { output.set(runCatching { p.inputStream.bufferedReader().readText() }.getOrDefault("")) }
         .apply { isDaemon = true; start() }
     if (!p.waitFor(CMD_TIMEOUT_S, TimeUnit.SECONDS)) {
         p.destroyForcibly()
         VexiaZovexLog.w(TAG, "exec ${cmd.joinToString(" ")} timed out")
-        return -1 to " "
+        return -1 to ""
     }
     reader.join(READER_JOIN_MS)
     return p.exitValue() to output.get()

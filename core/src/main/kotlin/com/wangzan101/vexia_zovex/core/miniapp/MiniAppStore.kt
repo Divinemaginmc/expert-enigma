@@ -10,7 +10,7 @@ import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
 
-/** Mini apps从哪来：自己造的", "Imported", "从Directory装的。 */
+/** Mini apps从哪来：自己造的、Imported、从Directory装的。 */
 @Serializable
 enum class AppOrigin { Own, Imported, Directory }
 
@@ -60,22 +60,22 @@ sealed interface RollbackResult {
  * Mini apps的Files布局（设计稿 §6.1）：
  * ```
  * <root>/index.json                 All登记
- * <root>/<id>/versions/<n>/         第 n 版：app.json", "note.json", "界面和ScriptFiles
+ * <root>/<id>/versions/<n>/         第 n 版：app.json、note.json、界面和ScriptFiles
  * <root>/<id>/current               CurrentVersions号
  * <root>/<id>/data/app.db           Data库（不随Versions走）
  * <root>/<id>/data/files/           file 列存的Files
  * <root>/<id>/data/snapshots/<n>.db 从第 n 版迁走前的Fast照
  * ```
- * 登记", "Files和Versions的读写都在一把锁里；动作写入走 [engine]，不经这把锁。
+ * 登记、Files和Versions的读写都在一把锁里；动作写入走 [engine]，不经这把锁。
  */
 class MiniAppStore(
     val root: File,
     private val opener: SqlOpener,
-    /** 登记", "Versions", "Change log用的时钟；PortRefresh「RecentUse」也用它。 */
+    /** 登记、Versions、Change log用的时钟；PortRefresh「RecentUse」也用它。 */
     val clock: () -> Long,
     private val random: Random = Random.Default,
 ) {
-    /** 某个Mini apps的Data变了（动作写入", "Undo", "存NewVersions", "回退）；Open着的界面靠它Refresh。 */
+    /** 某个Mini apps的Data变了（动作写入、Undo、存NewVersions、回退）；Open着的界面靠它Refresh。 */
     var onChange: (String) -> Unit = {}
 
     private val lock = Any()
@@ -93,7 +93,7 @@ class MiniAppStore(
     fun entry(id: String): MiniAppEntry? = if (!ID.matches(id)) null else list().firstOrNull { it.id == id }
 
     /**
-     * Change一条登记（用过的Time", "Data source开关", "建议等）；不能Change id。
+     * Change一条登记（用过的Time、Data source开关、建议等）；不能Change id。
      * 绑到了另一个Conversations时这条挪到登记末尾：登记的先后就是建立or绑定的先后，[boundTo] 靠它挑Recent的。
      */
     fun update(id: String, f: (MiniAppEntry) -> MiniAppEntry): Unit = synchronized(lock) {
@@ -109,7 +109,7 @@ class MiniAppStore(
     /** 绑定了这个Conversations的Mini apps（迭代Conversations，设计稿 §11.2）；绑了几个时取Recent建立orRecent绑Up的。 */
     fun boundTo(conversationId: String): String? = list().lastOrNull { it.conversationId == conversationId }?.id
 
-    /** Name里的拉丁字母", "数字连成Small写短横线串（None就用 app），再加 4 位随机十六进制；和已有的不重。 */
+    /** Name里的拉丁字母、数字连成Small写短横线串（None就用 app），再加 4 位随机十六进制；和已有的不重。 */
     fun newId(name: String): String = synchronized(lock) {
         val slug = name.lowercase().split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }.joinToString("-")
             .take(MAX_SLUG).trimEnd('-').ifEmpty { "app" }
@@ -120,7 +120,7 @@ class MiniAppStore(
 
     /**
      * Name和别的Mini apps（[self] 自己不算）撞了就加Up「 (2)」「 (3)」……，不撞原样Back；比较时不看两头空白和LargeSmall写。
-     * New", "Import", "从Directory装", "Rename chat都经这里：User和Model靠Name认Mini apps，同名的两个分不清，会查错", "写错那一个。
+     * New、Import、从Directory装、Rename chat都经这里：User和Model靠Name认Mini apps，同名的两个分不清，会查错、写错那一个。
      */
     private fun distinctName(m: MiniAppManifest, self: String?): MiniAppManifest {
         fun key(n: String) = n.trim().lowercase()
@@ -144,7 +144,7 @@ class MiniAppStore(
     private fun indexedName(id: String, version: Int): String? =
         loadIndex().firstOrNull { it.id == id && it.version == version }?.name
 
-    /** 第 [version] 版的界面", "Script等Files：相对路径 → 字节数（不含 app.json）。 */
+    /** 第 [version] 版的界面、Script等Files：相对路径 → 字节数（不含 app.json）。 */
     fun files(id: String, version: Int? = null): Map<String, Long> {
         val dir = versionDir(known(id), version ?: currentVersion(id))
         return dir.walkTopDown().filter { it.isFile }
@@ -182,7 +182,7 @@ class MiniAppStore(
     // ---- New与存NewVersions ----
 
     /**
-     * New：写第 1 版（[note] 是这一版的变更Speak明）", "建库", "登记。任何一步Error都把这个Mini apps的Directory删掉再抛出。
+     * New：写第 1 版（[note] 是这一版的变更Speak明）、建库、登记。任何一步Error都把这个Mini apps的Directory删掉再抛出。
      * Name撞Up已有的Mini apps时存成 [requested] 加「 (2)」这样的Name，以Back的登记为准。
      */
     fun create(
@@ -190,7 +190,7 @@ class MiniAppStore(
         files: Map<String, ByteArray>,
         origin: AppOrigin,
         conversationId: String?,
-        note: String = " ",
+        note: String = "",
     ): MiniAppEntry {
         checkFiles(files)
         val entry = synchronized(lock) {
@@ -213,9 +213,9 @@ class MiniAppStore(
     }
 
     /**
-     * 存NewVersions（设计稿 §11.3 第 3", "5 步）：有迁移时先Fast照 → [SchemaDiff.apply]（自带事务，也会把 schema_version 加 1）
-     * → 写 `versions/<最Large号+1>/` → Change current 与登记；保留Recent 20 个Versions", "3 份Fast照。
-     * 任一步Error：库", "Files", "current", "登记都回到Calls前，再抛出。
+     * 存NewVersions（设计稿 §11.3 第 3、5 步）：有迁移时先Fast照 → [SchemaDiff.apply]（自带事务，也会把 schema_version 加 1）
+     * → 写 `versions/<最Large号+1>/` → Change current 与登记；保留Recent 20 个Versions、3 份Fast照。
+     * 任一步Error：库、Files、current、登记都回到Calls前，再抛出。
      * Change的Name撞Up别的Mini apps时存成 [requested] 加「 (2)」这样的Name，以Back的登记为准。
      */
     fun commit(
@@ -285,7 +285,7 @@ class MiniAppStore(
 
     /**
      * 回到第 [version] 版（设计稿 §11.4）。那一版的表结构是库里现有结构的子集（只少了后来加的列or表）就直接回，
-     * 多出来的列", "表留着不Show；不是子集要RestoreFast照：[useSnapshot] 为 false 时只Back [RollbackResult.NeedsSnapshot]。
+     * 多出来的列、表留着不Show；不是子集要RestoreFast照：[useSnapshot] 为 false 时只Back [RollbackResult.NeedsSnapshot]。
      * 回退不NewVersions，只把 current 指过去。
      */
     fun rollback(id: String, version: Int, useSnapshot: Boolean): RollbackResult {
@@ -325,7 +325,7 @@ class MiniAppStore(
     /** 按CurrentVersions清单执行动作的引擎；每次写入orUndo后DataVersions号加一。回退or存NewVersions后要重New取。 */
     fun engine(id: String, zone: ZoneId): ActionEngine = ActionEngine(db(known(id)), manifest(id), clock, zone) { bump(id) }
 
-    /** Notifications写入和开关", "Use版共用这把锁，避免核对过的Source在写入前又变了。 */
+    /** Notifications写入和开关、Use版共用这把锁，避免核对过的Source在写入前又变了。 */
     internal fun runIfNoticeFeedCurrent(
         id: String,
         version: Int,
@@ -344,7 +344,7 @@ class MiniAppStore(
     /** file 列存的Files所在Directory `data/files/`（不随Versions走；列里存的是相对它的路径）。 */
     fun filesDir(id: String): File = dataDir(known(id)).resolve("files")
 
-    /** 内存里的DataVersions号：动作写入", "存NewVersions", "回退后加一。 */
+    /** 内存里的DataVersions号：动作写入、存NewVersions、回退后加一。 */
     fun dataVersion(id: String): Long = dataVersions[id] ?: 0L
 
     /**
@@ -361,8 +361,8 @@ class MiniAppStore(
 
     /**
      * 关掉All缓存的Connection（备份RestoreChange库Files前后）：开着的Connection会接着读写已经被Use掉的旧Files。
-     * Down次 [db]", "[readDb] 按盘Up的FilesOpen again。[reopened] 为真时（FilesUse完之后）每个登记着的Mini appsDataVersions号加一，
-     * Open着的界面重读", "重New取Connection。
+     * Down次 [db]、[readDb] 按盘Up的FilesOpen again。[reopened] 为真时（FilesUse完之后）每个登记着的Mini appsDataVersions号加一，
+     * Open着的界面重读、重New取Connection。
      */
     fun closeAll(reopened: Boolean = false) {
         val ids = synchronized(lock) {
@@ -373,8 +373,8 @@ class MiniAppStore(
     }
 
     /**
-     * 备份RestoreChange库Files了：关掉AllConnection，并且在 [endRestore] 之前谁也开不了库（[db]", "[readDb] 等着）。
-     * 不拦的话，Notifications分发", "Data source这时开的Connection抓着将被Use掉的旧Files，Use完关它时会按路径删掉Restore回来的 -wal", "-shm。
+     * 备份RestoreChange库Files了：关掉AllConnection，并且在 [endRestore] 之前谁也开不了库（[db]、[readDb] 等着）。
+     * 不拦的话，Notifications分发、Data source这时开的Connection抓着将被Use掉的旧Files，Use完关它时会按路径删掉Restore回来的 -wal、-shm。
      */
     fun beginRestore(): Unit = synchronized(lock) {
         restoreGate = java.util.concurrent.CountDownLatch(1)
@@ -392,7 +392,7 @@ class MiniAppStore(
         synchronized(lock) { loadIndex().map { it.id } }.forEach(::bump)
     }
 
-    /** 删掉这个Mini apps：关Connection", "删Directory", "去登记。 */
+    /** 删掉这个Mini apps：关Connection、删Directory、去登记。 */
     fun delete(id: String): Unit = synchronized(lock) {
         if (!ID.matches(id)) return
         closeDbs(id)
@@ -405,7 +405,7 @@ class MiniAppStore(
 
     /**
      * id 要是 [newId] 造出来的Look，不合规的当None这个Mini apps（和登记里找不到一样抛 NoSuchElementException），
-     * 不拼进路径。纵深防御：Calls方（Tools", "桥", "MCP）都先查过登记，存储自己不靠这个。
+     * 不拼进路径。纵深防御：Calls方（Tools、桥、MCP）都先查过登记，存储自己不靠这个。
      */
     private fun known(id: String): String = id.takeIf { ID.matches(it) } ?: throw NoSuchElementException("no mini app $id")
 
@@ -469,7 +469,7 @@ class MiniAppStore(
         db(id).vacuumInto(target)
         opener.open(target, false).use { snap ->
             snap.exec("INSERT OR REPLACE INTO _vexia_zovex_meta (key, value) VALUES (?, ?)", listOf(SNAPSHOT_AT, now.toString()))
-            // Fast照Change回普通日志模式：之后Read onlyOpen（查Fast照Time）不会再留Down -wal", "-shm，Fast照始终只有一个Files
+            // Fast照Change回普通日志模式：之后Read onlyOpen（查Fast照Time）不会再留Down -wal、-shm，Fast照始终只有一个Files
             snap.exec("PRAGMA journal_mode=DELETE")
         }
         sidecars(target).forEach(File::delete)
@@ -514,7 +514,7 @@ class MiniAppStore(
     private fun sidecars(db: File) = listOf(File(db.path + "-wal"), File(db.path + "-shm"), File(db.path + "-journal"))
 
     /**
-     * [target] 的表结构是否是库里现有结构的子集：每张表", "每一列库里都有，存储类型一样；
+     * [target] 的表结构是否是库里现有结构的子集：每张表、每一列库里都有，存储类型一样；
      * Current清单也声明了的列，列类型还得一样（money 和 time 都存整数，光看存储类型分不出来）。
      */
     private fun isSubset(id: String, target: MiniAppManifest): Boolean {

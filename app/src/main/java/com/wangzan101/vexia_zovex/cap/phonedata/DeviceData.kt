@@ -46,7 +46,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.coroutines.resume
 
-/** 媒体与Files索引", "DeviceStatus", "Location", "Use时长", "App Storage", "系统Settings与开关", "屏幕", "Clipboard。 */
+/** 媒体与Files索引、DeviceStatus、Location、Use时长、App Storage、系统Settings与开关、屏幕、Clipboard。 */
 internal class DeviceData(private val context: Context, private val shell: ShellBroker) {
     private val resolver = context.contentResolver
     private val pm = context.packageManager
@@ -162,7 +162,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         }
     }
 
-    // ---- Use时长", "App ----
+    // ---- Use时长、App ----
 
     fun usage(args: JsonObject): JsonObject {
         val usm = context.getSystemService(UsageStatsManager::class.java)
@@ -326,11 +326,11 @@ internal class DeviceData(private val context: Context, private val shell: Shell
             return readback(before, granted(), JsonPrimitive(op == "grant")) { put("package", pkg); put("permission", perm) }
         }
         if (op == "force_stop" || op == "clear_data") {
-            suspend fun pid() = JsonPrimitive(shell.run("pidof $pkg")?.second?.takeIf { it.isNotBlank() } ?: " ")
+            suspend fun pid() = JsonPrimitive(shell.run("pidof $pkg")?.second?.takeIf { it.isNotBlank() } ?: "")
             val before = pid()
             val r = shell.run(if (op == "force_stop") "am force-stop --user $u $pkg" else "pm clear --user $u $pkg")
                 ?: return failResult("shell_unavailable", "This needs the built-in helper.")
-            return readback(before, pid(), JsonPrimitive(" ")) { put("package", pkg); put("op", op); put("exit", r.first); put("output", r.second.take(200)) }
+            return readback(before, pid(), JsonPrimitive("")) { put("package", pkg); put("op", op); put("exit", r.first); put("output", r.second.take(200)) }
         }
         val (cmd, expect) = when (op) {
             "disable" -> "pm disable-user --user $u $pkg" to "disabled"

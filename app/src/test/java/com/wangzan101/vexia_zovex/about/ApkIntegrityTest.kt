@@ -28,7 +28,7 @@ class ApkIntegrityTest {
         )) rejects { ApkIntegrity.requireOfficialUrl(url) }
     }
 
-    /** DownloadAddress只信 GitHub official,or「镜像前缀 + 官方Address」这个精确形式;别的主机", "路径和参数都不行。 */
+    /** DownloadAddress只信 GitHub official,or「镜像前缀 + 官方Address」这个精确形式;别的主机、路径和参数都不行。 */
     @Test fun acceptsOnlyOfficialOrConfiguredMirrorUrls() {
         val official = "https://github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk"
         val mirrors = listOf(UpdateMirror("m", "GhFast", "https://ghfast.top/"))
@@ -57,7 +57,7 @@ class ApkIntegrityTest {
         rejects { ApkIntegrity.verify(file, 3, "md5:" + "0".repeat(64)) }
         file.writeText("abd")
         rejects { ApkIntegrity.verify(file, 3, digest) }
-        file.writeText(" ")
+        file.writeText("")
         rejects { ApkIntegrity.verify(file, null, null) }
     }
 

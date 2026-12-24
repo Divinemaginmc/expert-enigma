@@ -42,7 +42,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexRadius
 
-/** Up手第一步:Speak清 Vexia Zovex 是什么", "能做哪几类事,From前要做的两件事和Large概Time。 */
+/** Up手第一步:Speak清 Vexia Zovex 是什么、能做哪几类事,From前要做的两件事和Large概Time。 */
 @Composable
 fun WelcomeScreen(onStart: () -> Unit) {
     val c = VexiaZovexTheme.colors

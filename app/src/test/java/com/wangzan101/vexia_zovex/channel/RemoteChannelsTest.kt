@@ -67,7 +67,7 @@ class RemoteChannelsTest {
         assertTrue(c.unlockAsks.isEmpty())
     }
 
-    /** Turn off Vexia Zovex:登记表里每个渠道都Stop监Listen", "停掉保活Server;一个Error不挡后面的。 */
+    /** Turn off Vexia Zovex:登记表里每个渠道都Stop监Listen、停掉保活Server;一个Error不挡后面的。 */
     @Test fun stopAllStopsEveryRegisteredChannelAndItsService() {
         val stoppedServices = mutableListOf<Class<out Service>>()
         registry.stopAll { stoppedServices += it }

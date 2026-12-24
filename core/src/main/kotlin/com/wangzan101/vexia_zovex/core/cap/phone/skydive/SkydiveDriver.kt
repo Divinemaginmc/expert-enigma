@@ -14,9 +14,9 @@ import kotlin.math.roundToInt
  * Model看到的是我们发过去的Video画面([videoW]×[videoH]),坐标都按画面像素给;屏幕是 [screenW]×[screenH],按比例Use算。
  * 鼠标语义Use成触屏:
  * - move 只挪光标;click = 在光标处Tapping(带坐标时先挪过去);
- * - drag 按Down", "之后的 move 记路径", "release 抬起 = 一笔Swipe;从屏幕边UpFrom的拖动照样是一笔Swipe,系统手势导航自己会认;
+ * - drag 按Down、之后的 move 记路径、release 抬起 = 一笔Swipe;从屏幕边UpFrom的拖动照样是一笔Swipe,系统手势导航自己会认;
  * - scroll(dx, dy):手指从光标处往反方向划 (dx, dy),dy 为正是往Down看(手指往Up划);
- * - text 打进CurrentInput框;press Press key(Enter", "Delete", "Back……),单个字符当Text打,带修饰键的字符是Fast捷键(见 [press]);
+ * - text 打进CurrentInput框;press Press key(Enter、Delete、Back……),单个字符当Text打,带修饰键的字符是Fast捷键(见 [press]);
  * - hold 按住一个键直到 release:修饰键记着,和之后的 press 合成Fast捷键;
  * - sleep 等一会儿,wait 什么都不做,stop 由会话处理。
  */
@@ -44,7 +44,7 @@ class SkydiveDriver(
     /** 正按住的修饰键。 */
     private var held = emptySet<KeyModifier>()
 
-    /** 按住的键和拖动都放开", "不落笔:后面的Instructions不执行了,它的 release 可能永远不来,别让Down一次Press key变成Fast捷键。 */
+    /** 按住的键和拖动都放开、不落笔:后面的Instructions不执行了,它的 release 可能永远不来,别让Down一次Press key变成Fast捷键。 */
     fun letGo() {
         held = emptySet()
         drag = null
@@ -125,7 +125,7 @@ class SkydiveDriver(
      * Press key。修饰键可以是先 [Command.Hold] 按住的,也可以写在一起(「cmd+a」「shift+a」)。它以为In use Mac,Cmd 在安卓Up就是 Ctrl:
      * - Cmd/Ctrl+空格(Spotlight)和 home:这块屏自己的桌面页([launcher]),None就如实回做不到;Cmd+[ 是Back;
      * - 修饰键 + 字符:整个交给屏幕当Fast捷键按,按不了就回Error,绝不把那个字符当Text打进去;只带 Shift 的字母是Large写字母;
-     * - Enter", "方向键这些有Name的键:PhoneUpNone带修饰键的Speak法,只Press key本身。
+     * - Enter、方向键这些有Name的键:PhoneUpNone带修饰键的Speak法,只Press key本身。
      */
     private suspend fun press(raw: String): String? {
         val spec = raw.trim()
@@ -133,7 +133,7 @@ class SkydiveDriver(
         val key = if (spec.endsWith("+")) "+" else spec.substringAfterLast('+').trim()
         val names = spec.dropLast(key.length).split('+').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
         val mods = names.map { MODIFIERS[it] ?: return "unsupported_key" }.toSet() + held
-        val norm = CHARACTER_KEYS[raw] ?: key.lowercase().replace("_", " ").replace("-", " ").ifEmpty { key }
+        val norm = CHARACTER_KEYS[raw] ?: key.lowercase().replace("_", "").replace("-", "").ifEmpty { key }
         val code = KEYS[norm]
         return when {
             norm == "home" -> showLauncher(search = false)
@@ -154,7 +154,7 @@ class SkydiveDriver(
         if (launcher == null) "no_home_screen" else launcher.show(search).code()
 
     /**
-     * 一笔Swipe。ComputerUp滚轮", "拖动都None惯性,滚多少走多少;PhoneUp松手时手指还带着速度,列表会顺着惯性再甩出去一Large段。
+     * 一笔Swipe。ComputerUp滚轮、拖动都None惯性,滚多少走多少;PhoneUp松手时手指还带着速度,列表会顺着惯性再甩出去一Large段。
      * 所以:按距离Scheduled长(不再固定很短),越到终点越慢,到了终点再停一会儿才抬手,抬手时速度为零,停在哪就是哪。
      */
     private suspend fun stroke(path: List<Pair<Double, Double>>, durationMs: Long): String? {
@@ -234,7 +234,7 @@ class SkydiveDriver(
             "alt" to KeyModifier.Alt, "option" to KeyModifier.Alt, "opt" to KeyModifier.Alt,
         )
 
-        /** 当字符发来", "其实是Press key的几个。 */
+        /** 当字符发来、其实是Press key的几个。 */
         private val CHARACTER_KEYS = mapOf(" " to "space", "\n" to "enter", "\r" to "enter", "\t" to "tab")
 
         /** Press key名 → 安卓 KeyEvent 键码。 */

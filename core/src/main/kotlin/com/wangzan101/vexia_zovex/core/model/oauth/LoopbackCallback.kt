@@ -12,8 +12,8 @@ import java.net.SocketTimeoutException
 import java.net.URLDecoder
 
 /**
- * Sign in回Calls的本机SmallServer(用 ChatGPT", "OpenRouter Sign in共用):只绑 127.0.0.1(别的Device连不进来),Port由系统挑一个空闲的。BrowserSign in完跳回
- * `http://127.0.0.1:<Port>/auth/callback?…`(or写成 localhost),这里读出参数,把这次Sign in做完(Use令牌", "核对)再回一页结果;做的期间Browser那边
+ * Sign in回Calls的本机SmallServer(用 ChatGPT、OpenRouter Sign in共用):只绑 127.0.0.1(别的Device连不进来),Port由系统挑一个空闲的。BrowserSign in完跳回
+ * `http://127.0.0.1:<Port>/auth/callback?…`(or写成 localhost),这里读出参数,把这次Sign in做完(Use令牌、核对)再回一页结果;做的期间Browser那边
  * 一直等着这个Connection。别的路径(如Browser顺手要的图标)回 404。只收一次回调;用完orDiscard都要 [close]。
  */
 class LoopbackCallback private constructor(private val server: ServerSocket) : Closeable {
@@ -29,7 +29,7 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
     /**
      * 等回调,最多 [timeoutMs];超时为 null。收到回调后先调 [page](可以Suspend:在里面把Sign in做完),
      * 它给出的Web再回给Browser,所以WebUp能写最终结果。协程Cancel时立即Back(Connection关掉)。
-     * [accept] 不认的回调(如 state 对不Up:不是这次Sign in发起的)回 400", "接着等。
+     * [accept] 不认的回调(如 state 对不Up:不是这次Sign in发起的)回 400、接着等。
      */
     suspend fun await(
         timeoutMs: Long,
@@ -58,7 +58,7 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
                     return@use
                 }
                 // 转义写坏的(如落单的 %)当作不是这次的回调
-                val params = runCatching { parseQuery(target.substringAfter('?', " ")) }.getOrNull()
+                val params = runCatching { parseQuery(target.substringAfter('?', "")) }.getOrNull()
                 if (params == null || !accept(params)) {
                     respond(s.getOutputStream(), 400, "Bad Request", "text/plain", "Bad Request")
                     return@use
@@ -97,7 +97,7 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
 
         fun parseQuery(query: String): Map<String, String> = query.split('&').filter { it.isNotEmpty() }.associate { kv ->
             val k = kv.substringBefore('=')
-            val v = kv.substringAfter('=', " ")
+            val v = kv.substringAfter('=', "")
             URLDecoder.decode(k, "UTF-8") to URLDecoder.decode(v, "UTF-8")
         }
     }

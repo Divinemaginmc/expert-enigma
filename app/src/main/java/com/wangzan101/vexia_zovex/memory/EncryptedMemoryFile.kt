@@ -42,9 +42,9 @@ class EncryptedMemoryFile(
         return try {
             json.decodeFromString(serializer, cipher.decrypt(bytes).toString(Charsets.UTF_8))
         } catch (e: Exception) {
-            // 密钥库一时Unavailable(没解锁", "繁忙)不等于Files坏了:抛出,Down次再读,绝不另存
+            // 密钥库一时Unavailable(没解锁、繁忙)不等于Files坏了:抛出,Down次再读,绝不另存
             if (e is UserNotAuthenticatedException || e is KeyStoreException || e is ProviderException) throw e
-            // 密钥失效", "认证Error", "截断", "JSON 坏:都另存,别让Down一次写入盖掉
+            // 密钥失效、认证Error、截断、JSON 坏:都另存,别让Down一次写入盖掉
             moveAside()
             emptyList()
         }

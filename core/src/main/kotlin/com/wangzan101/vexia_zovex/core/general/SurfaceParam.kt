@@ -13,7 +13,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.focus
 private const val SURFACE = "surface"
 
 /**
- * Speak的是哪块屏的通用Tools(确认", "接管", "报障碍):本任务有两块以Up的屏时多一个 surface 参数,
+ * Speak的是哪块屏的通用Tools(确认、接管、报障碍):本任务有两块以Up的屏时多一个 surface 参数,
  * 不给时是Recent一次屏幕Tools的那块。分发器在Calls前按它Remember在Actions哪块屏,Tools照常用此刻那块屏。
  */
 internal interface SurfaceAware : AgentTool {

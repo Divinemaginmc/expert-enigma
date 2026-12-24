@@ -17,7 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Chat页在本机放的东西:Workspace里Generate的Audio", "Video,Read replies aloud,Video卡片的封面。整个进程一份,由 [VexiaZovexApp.chatMedia] 持有。
+ * Chat页在本机放的东西:Workspace里Generate的Audio、Video,Read replies aloud,Video卡片的封面。整个进程一份,由 [VexiaZovexApp.chatMedia] 持有。
  */
 class ChatMedia(private val app: VexiaZovexApp) {
 
@@ -43,7 +43,7 @@ class ChatMedia(private val app: VexiaZovexApp) {
             }
         } ?: return
         val mime = MimeTypeMap.getSingleton()
-            .getMimeTypeFromExtension(path.substringAfterLast('.', " ").lowercase())
+            .getMimeTypeFromExtension(path.substringAfterLast('.', "").lowercase())
             ?.takeIf { it.startsWith("audio/") } ?: "audio/wav"
         app.voicePlayer.play(bytes, mime)
     }

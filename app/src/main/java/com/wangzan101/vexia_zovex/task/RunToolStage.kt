@@ -34,7 +34,7 @@ import com.wangzan101.vexia_zovex.core.cap.web.WEB
 
 private const val DEVICE_FILES_CAPABILITY = "device_files"
 
-/** 与核心 TaskTools.phoneFiles 相同的条件:只有机主主任务能拿到DeviceFiles,子任务", "群聊", "MCP", "Read only运行都不给。 */
+/** 与核心 TaskTools.phoneFiles 相同的条件:只有机主主任务能拿到DeviceFiles,子任务、群聊、MCP、Read only运行都不给。 */
 internal fun allowsDeviceFiles(runSpec: RunSpec): Boolean {
     val capabilities = runSpec.capabilities
     return runSpec.provenance.ownerTask && runSpec.provenance.origin != RunOrigin.Child &&
@@ -68,15 +68,15 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     val basePrompt = pr.basePrompt
     val personaLabel = pr.personaLabel
     val runSpec = pr.runSpec
-    // 外部 MCP server 只在主任务接;子任务/条件检查/评测不接,避免绕过父任务审批", "影响评测可复现
+    // 外部 MCP server 只在主任务接;子任务/条件检查/评测不接,避免绕过父任务审批、影响评测可复现
     if (!conditionCheck && !guest) {
-        // 连Up的当场归 resources:收尾(含Cancel", "Error", "连到一半被停)关作用域时一起关,stdio server 的进程和Sandbox租约跟着放掉
+        // 连Up的当场归 resources:收尾(含Cancel、Error、连到一半被停)关作用域时一起关,stdio server 的进程和Sandbox租约跟着放掉
         mcpConnections = (service.application as VexiaZovexApp).mcpServers.connectionsFor(
             resources,
             com.wangzan101.vexia_zovex.mcp.ConversationMcpResultStore(SandboxDirs(service), workspaceKey),
             workspaceKey.wire,
         )
-        // Connection failed", "超过总时限没连Up的只在任务卡片UpNotes一句,不打断任务;Details在Settings页的健康Status里
+        // Connection failed、超过总时限没连Up的只在任务卡片UpNotes一句,不打断任务;Details在Settings页的健康Status里
         mcpConnections?.failures?.takeIf { it.isNotEmpty() }?.let { failures ->
             val store = (service.application as VexiaZovexApp).mcpServers
             val names = store.servers.value.associate { it.id to it.name }
@@ -87,20 +87,20 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     }
     // 各Source能拿到哪些Capabilities统一查 OriginCapabilities;Down面只再叠加本次运行的条件
     val allowed = OriginCapabilities.of(provenance)
-    // 询问 / 自主:From a computer的", "Conversations里有Notifications提醒(别人写的字)的任务不管开关,照样先问;
+    // 询问 / 自主:From a computer的、Conversations里有Notifications提醒(别人写的字)的任务不管开关,照样先问;
     // 评测给了AutomaticAnswer确认的,是在测确认关卡,也按询问跑
     val evalAsks = env.evalHooks.autoDecideConfirmation != null
     val runApproval = (service.application as VexiaZovexApp).approvalControl.start(alwaysAsk = allowed.alwaysAsk || noticeTainted || evalAsks)
         .also { a.approval = it }
-    // Plugins:Environment variables", "Tools规格", "Notes词钩子共用同一个Script入口
+    // Plugins:Environment variables、Tools规格、Notes词钩子共用同一个Script入口
     val pluginRunner = com.wangzan101.vexia_zovex.plugin.PluginScriptRunner(
         envProvider = { com.wangzan101.vexia_zovex.settings.EnvVarStore.get(service).all() })
     val pluginTools = (service.application as VexiaZovexApp).plugins.toolSpecs()
     val promptHook = com.wangzan101.vexia_zovex.plugin.PluginPromptHook(
         (service.application as VexiaZovexApp).plugins, pluginRunner, { model.name },
         { com.wangzan101.vexia_zovex.settings.EnvVarStore.get(service).all() })
-    // Mini apps(设计稿 §10.1):不是条件检查就装Up;存OK", "写进去之后Conversations里画卡片(run::addMiniApp)。
-    // 子任务也拿这一份:它的 RunSpec Read only,只剩 miniapp_open", "miniapp_query,范围跟着父任务。取不到就当None,不挡任务
+    // Mini apps(设计稿 §10.1):不是条件检查就装Up;存OK、写进去之后Conversations里画卡片(run::addMiniApp)。
+    // 子任务也拿这一份:它的 RunSpec Read only,只剩 miniapp_open、miniapp_query,范围跟着父任务。取不到就当None,不挡任务
     val miniApps = runCatching {
         val apps = com.wangzan101.vexia_zovex.miniapp.MiniApps
         if (apps.toolsWanted(conditionCheck)) apps.get(service).taskPort(this::addMiniApp) else null
@@ -112,8 +112,8 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             sink.event(RunEvent.State(System.currentTimeMillis(), "vision_fallback", "${from.name} -> ${to.name}"))
         })
     }
-    // 子代理(spawn_agent):机主自己的任务(PhoneUp", "私聊渠道", "Scheduled)和From a computer的任务(MCP)都给;子任务和主任务同一套确认,MCP 里Pay照样先问。
-    // 子任务和主任务一样能点", "能滑", "能填:一次只派一个时共用主任务的Phone屏(主任务这时在等它),并排派的各开一个WebTabs
+    // 子代理(spawn_agent):机主自己的任务(PhoneUp、私聊渠道、Scheduled)和From a computer的任务(MCP)都给;子任务和主任务同一套确认,MCP 里Pay照样先问。
+    // 子任务和主任务一样能点、能滑、能填:一次只派一个时共用主任务的Phone屏(主任务这时在等它),并排派的各开一个WebTabs
     val childRunner = if (allowed.childAgents && web != null) ChildAgentRunner(
         create = { childSpec, childResources ->
             val childWeb = if (childSpec.parallelChild) {
@@ -129,7 +129,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 conversationId = conversationId, inlineScreen = speed.inlineScreen,
                 stableRefs = speed.inlineScreen, deepLinks = speed.deepLinks,
                 adaptiveVision = speed.adaptiveVision,
-                // 子代理也能搜", "能不开BrowserRead web page:并行查资料时不必都退回Browser
+                // 子代理也能搜、能不开BrowserRead web page:并行查资料时不必都退回Browser
                 webSearch = searchSettings.service(), webFetch = searchSettings.fetch(),
                 miniapps = miniApps)
             childTools.manualControl = manualControl
@@ -144,7 +144,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         store = (service.application as VexiaZovexApp).childRuns,
         ownerAlive = { job?.isActive == true },
     ).also { children = it } else null
-    // 自身Port:只给PhoneUp的 UI 主任务;子任务", "条件检查", "Scheduled", "渠道", "MCP 都None。
+    // 自身Port:只给PhoneUp的 UI 主任务;子任务、条件检查、Scheduled、渠道、MCP 都None。
     // StatusRead onlyTools一直给;Actions类Tools等UserOpen「Allow Vexia Zovex Actions自己的界面」。
     val selfPort = if (allowed.selfPort && !conditionCheck) {
         (service.application as? VexiaZovexApp)?.let { app -> com.wangzan101.vexia_zovex.self.AndroidSelfPort(app, conversationId, key) }
@@ -154,7 +154,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             resolveWorkspace = { workspaceKey }, conversationIdFor = { conversationId })
     } else null
     val folders = if (allowsFolderGrants(sandbox.status(), runSpec)) sandbox.folderFiles as? GrantedFolderFiles else null
-    // Photos里找到的FilesCopy进Workspace:读媒体同一项Permissions,Scheduled", "渠道任务也能用
+    // Photos里找到的FilesCopy进Workspace:读媒体同一项Permissions,Scheduled、渠道任务也能用
     val mediaImports = deviceImports ?: if (!runSpec.readOnly) {
         DeviceWorkspaceImports(SandboxDirs(service), sandbox::freeBytes, DeviceImportStore.get(service),
             resolveWorkspace = { workspaceKey }, conversationIdFor = { conversationId })
@@ -174,7 +174,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         phoneCalls = (service.application as VexiaZovexApp).callPort.takeIf {
             !conditionCheck && (service.application as VexiaZovexApp).calls.settings.state.value.enabled
         },
-        // settings_list", "settings_set 一直给;能Change的只有 SelfConfigImpl 列出的几项可逆Preferences
+        // settings_list、settings_set 一直给;能Change的只有 SelfConfigImpl 列出的几项可逆Preferences
         selfConfig = com.wangzan101.vexia_zovex.settings.SelfConfigImpl(FeatureFlags.get(service)),
         stableRefs = speed.inlineScreen, inlineScreen = speed.inlineScreen,
         adaptiveVision = speed.adaptiveVision,
@@ -186,13 +186,13 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         webPacing = { pace.pagePacing() },
         // 停留时Human-like一样把页面轻轻滚几Down
         webIdleScroll = { IdleScroll(Random.Default) },
-        // 在 App 里一步一步Actions:动作之间停一会儿,限制浏览Fast慢的 App 停得更久", "屏数有Up限
+        // 在 App 里一步一步Actions:动作之间停一会儿,限制浏览Fast慢的 App 停得更久、屏数有Up限
         // (全局档位 + Settings里的按Apply覆盖)
         appPacing = { pace.appPacing() },
         appTempo = { pace.of(it).tempo },
         appCapped = { pace.capped(it) },
         appIdleScroll = { IdleScroll(Random.Default) },
-        // Up传只认CurrentWorkspace里的普通Files(与Sandbox同一套路径规则);SkillsDirectory", "Workspace外一律越界
+        // Up传只认CurrentWorkspace里的普通Files(与Sandbox同一套路径规则);SkillsDirectory、Workspace外一律越界
         workspacePath = web?.let { { p: String -> sandbox.uploadCheck(workspaceKey, p) } },
         // 同ProjectConversations共用 p:<projectId>,其余按Conversations隔离
         sandbox = sandbox, workspace = { workspaceKey.wire },
@@ -207,7 +207,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         imageMaxPerTask = com.wangzan101.vexia_zovex.settings.ImageSettingsState.MAX_PER_TASK,
         video = videoPort,
         videoGeneration = videoGenerationPort,
-        // 时长", "比例", "清晰度由Model每次按User的话传;这里只是没Speak时的兜底
+        // 时长、比例、清晰度由Model每次按User的话传;这里只是没Speak时的兜底
         videoMaxPerTask = com.wangzan101.vexia_zovex.settings.VideoSettingsState.MAX_PER_TASK,
         videoDurationSec = com.wangzan101.vexia_zovex.settings.VideoSettingsState.DEFAULT_DURATION_SEC,
         videoAspect = com.wangzan101.vexia_zovex.settings.VideoSettingsState.DEFAULT_ASPECT,
@@ -237,11 +237,11 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         skillFetch = com.wangzan101.vexia_zovex.skills.SkillSources.fetch,
         // 这个Conversations之前几轮的Run records(Read only;history_read 只认 runSpec 里这个Conversations的轮次)
         runRecords = (service.application as VexiaZovexApp).runRecords.reader(),
-        // 这两天的Notifications原文和存着的各天", "各周", "各月的归纳(主动Capabilities攒Down的):给机主自己的任务;主动Capabilities没开时不去碰它
+        // 这两天的Notifications原文和存着的各天、各周、各月的归纳(主动Capabilities攒Down的):给机主自己的任务;主动Capabilities没开时不去碰它
         notices = if (allowed.notices && !conditionCheck && FeatureFlags.get(service).proactive()) {
             (service.application as VexiaZovexApp).proactive.noticeSource()
         } else null,
-        // 机主结果推送:机主绑了渠道就给机主自己的任务,发不发由Model按User的话定;绑定Fast照", "复查与同文幂等都在Send器一侧
+        // 机主结果推送:机主绑了渠道就给机主自己的任务,发不发由Model按User的话定;绑定Fast照、复查与同文幂等都在Send器一侧
         channelOwner = if (allowed.channelOwner && !conditionCheck) {
             AndroidChannelOwnerPort(service.application as VexiaZovexApp, key).takeIf { it.channels().isNotEmpty() }
         } else null,
@@ -250,7 +250,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         webSearch = searchSettings.service(),
         // 不开BrowserRead web page:一直给(直接取);Web search选了 Ollama 时先经 Ollama 取
         webFetch = searchSettings.fetch(),
-        // 已 root 的PhoneUpUserOpen了「Allow Vexia Zovex 执行 Root command」才登记 root Tools(子任务", "条件检查不给)
+        // 已 root 的PhoneUpUserOpen了「Allow Vexia Zovex 执行 Root command」才登记 root Tools(子任务、条件检查不给)
         root = phoneServices.shellManager.root.takeIf { !conditionCheck && it.commandsAllowed() }
             ?.let { r -> RootCommands(RootShell::su, r::commandsAllowed) { a -> if (a == null) r.suGone() else r.commandsDenied(a) } },
         // 看/Actions Vexia Zovex 自己:有自身Port(Phone UI 主任务)就都给
@@ -259,7 +259,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         pluginTools = pluginTools, pluginScriptRunner = pluginRunner,
         pluginArgsDir = java.io.File(service.cacheDir, "plugin-args"),
         miniapps = miniApps,
-        // Settings里Sign in了 ChatGPT Skydive", "This phone开得了 WebRTC 才给(条件检查", "子任务不给)
+        // Settings里Sign in了 ChatGPT Skydive、This phone开得了 WebRTC 才给(条件检查、子任务不给)
         skydive = skydivePort(conditionCheck || provenance.origin == RunOrigin.Child))
     dispatcher = tools
     tools.manualControl = manualControl

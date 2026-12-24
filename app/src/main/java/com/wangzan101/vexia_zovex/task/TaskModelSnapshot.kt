@@ -29,7 +29,7 @@ data class TaskModelSnapshot(
     val conversationChoice: ModelChoice? = null,
 ) {
     /**
-     * 任务主循环之外的一次性Calls(起Title", "收尾交代", "结局判定", "Memory提取……)用的Model:自带这个Roles的备援链和Retry,
+     * 任务主循环之外的一次性Calls(起Title、收尾交代、结局判定、Memory提取……)用的Model:自带这个Roles的备援链和Retry,
      * 和 [com.wangzan101.vexia_zovex.settings.modelFor] 同一套。主循环自己管备援,用 [main] / [light] 本身。
      */
     val oneShotMain: ChatModel? get() = main?.let { RetryingChatModel(listOf(it) + mainFallbacks) }

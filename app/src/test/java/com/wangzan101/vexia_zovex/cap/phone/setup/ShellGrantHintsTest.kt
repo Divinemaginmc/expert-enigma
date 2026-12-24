@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ShellGrantHintsTest {
-    /** 按厂商or品牌(LargeSmall写不论)取到点名开关的Notes;认不出", "读不到的走通用Notes。 */
+    /** 按厂商or品牌(LargeSmall写不论)取到点名开关的Notes;认不出、读不到的走通用Notes。 */
     @Test
     fun picksTheVendorHintByManufacturerOrBrandAndFallsBackToGeneric() {
         assertEquals(R.string.rec_hint_oplus, ShellGrantHints.hintFor(DeviceProfile.family("OnePlus", "OnePlus")))

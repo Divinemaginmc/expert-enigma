@@ -46,7 +46,7 @@ class TaskMemoryToolsTest {
 
     @Test fun searchReturnsCompactTasks() = runTest {
         val dispatcher = toolDispatcher(FakeScreen(), taskMemory = store(sample))
-        val result = dispatcher.execute(call("task_memory_search", " ""{"query":"买药"}" ""), ActionPass()).content
+        val result = dispatcher.execute(call("task_memory_search", """{"query":"买药"}"""), ActionPass()).content
         assertEquals(true, result.getValue("ok").jsonPrimitive.content.toBoolean())
         val hit = result.getValue("tasks").jsonArray.single().jsonObject
         assertEquals("t1", hit.text("id"))
@@ -59,14 +59,14 @@ class TaskMemoryToolsTest {
 
     @Test fun searchRejectsBadDate() = runTest {
         val dispatcher = toolDispatcher(FakeScreen(), taskMemory = store(sample))
-        val result = dispatcher.execute(call("task_memory_search", " ""{"query":"买药","since":"not-a-date"}" ""), ActionPass()).content
+        val result = dispatcher.execute(call("task_memory_search", """{"query":"买药","since":"not-a-date"}"""), ActionPass()).content
         assertEquals(false, result.getValue("ok").jsonPrimitive.content.toBoolean())
         assertEquals("since_invalid", result.text("error"))
     }
 
     @Test fun timelineGivesStepsWithoutDetail() = runTest {
         val dispatcher = toolDispatcher(FakeScreen(), taskMemory = store(sample))
-        val result = dispatcher.execute(call("task_memory_timeline", " ""{"id":"t1"}" ""), ActionPass()).content
+        val result = dispatcher.execute(call("task_memory_timeline", """{"id":"t1"}"""), ActionPass()).content
         assertEquals("t1", result.text("id"))
         val steps = result.getValue("steps").jsonArray
         assertEquals(2, steps.size)
@@ -78,7 +78,7 @@ class TaskMemoryToolsTest {
 
     @Test fun stepReadReturnsDetailAndObservation() = runTest {
         val dispatcher = toolDispatcher(FakeScreen(), taskMemory = store(sample))
-        val result = dispatcher.execute(call("task_memory_step", " ""{"id":"t1","step":2}" ""), ActionPass()).content
+        val result = dispatcher.execute(call("task_memory_step", """{"id":"t1","step":2}"""), ActionPass()).content
         assertEquals("确认订单", result.text("detail"))
         assertEquals("点结算", result.text("label"))
         val obs = dispatcher.ctx.evidence.ledger.all.single()
@@ -88,14 +88,14 @@ class TaskMemoryToolsTest {
 
     @Test fun stepReadOutOfRangeFails() = runTest {
         val dispatcher = toolDispatcher(FakeScreen(), taskMemory = store(sample))
-        val result = dispatcher.execute(call("task_memory_step", " ""{"id":"t1","step":9}" ""), ActionPass()).content
+        val result = dispatcher.execute(call("task_memory_step", """{"id":"t1","step":9}"""), ActionPass()).content
         assertEquals(false, result.getValue("ok").jsonPrimitive.content.toBoolean())
         assertEquals("step_not_found", result.text("error"))
     }
 
     @Test fun unknownIdFails() = runTest {
         val dispatcher = toolDispatcher(FakeScreen(), taskMemory = store(sample))
-        val result = dispatcher.execute(call("task_memory_timeline", " ""{"id":"nope"}" ""), ActionPass()).content
+        val result = dispatcher.execute(call("task_memory_timeline", """{"id":"nope"}"""), ActionPass()).content
         assertEquals(false, result.getValue("ok").jsonPrimitive.content.toBoolean())
         assertEquals("not_found", result.text("error"))
     }

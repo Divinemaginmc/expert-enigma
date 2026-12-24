@@ -15,7 +15,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.sessions
 internal abstract class ScreenTool(val family: ScreenFamily, val base: String) : AgentTool {
     final override val name: String = family.tool(base)
     override val capability: String get() = family.id
-    /** Phone这一套里结果是Text的可从Sandbox调;View image的(Images结果", "要视觉Model)不开放。 */
+    /** Phone这一套里结果是Text的可从Sandbox调;View image的(Images结果、要视觉Model)不开放。 */
     override val sandboxCallable: Boolean get() = family.sandboxCallable && verb !in IMAGE_VERBS
     override val promptFile: String get() = if (base in family.ownPrompts) name else base
 

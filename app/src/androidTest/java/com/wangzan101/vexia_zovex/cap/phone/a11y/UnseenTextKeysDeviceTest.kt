@@ -89,7 +89,7 @@ class UnseenTextKeysDeviceTest {
 
     private suspend fun AndroidScreen.focusEditor(label: String): UiElement {
         val field = awaitEditor(label)
-        // 预备动作只聚焦", "不Type text;Tap偶发丢失时可以安全地Retry,正文路径仍只执行一次。
+        // 预备动作只聚焦、不Type text;Tap偶发丢失时可以安全地Retry,正文路径仍只执行一次。
         repeat(3) {
             // ScreenPort 直接用像素Medium心;bounds 的 0–999 坐标只有Tools入口才转Use。
             tapXY(field.centerX, field.centerY)

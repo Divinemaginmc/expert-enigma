@@ -10,15 +10,15 @@ import java.util.Base64
 import javax.crypto.AEADBadTagException
 
 /**
- * 不是秘密的UserData(工作流", "清单", "Memory", "个人画像", "任务摘要", "话题", "联系人", "归纳", "通话Records和人设", "模板", "规则)明文存盘,
+ * 不是秘密的UserData(工作流、清单、Memory、个人画像、任务摘要、话题、联系人、归纳、通话Records和人设、模板、规则)明文存盘,
  * UsePhone时随安卓的备份和Device迁移一起带走(见 `res/xml/data_extraction_rules.xml`)。
  *
  * 以前它们也用密钥库的密钥加密;密钥不出本机,Use机后解不开,等于全丢。Now:
- * - 存储拿 [codec] 当 [KeyCipher] 用:写明文;读时先按旧密钥解一次(还没Change写的旧Files),解不开", "本机None旧密钥就当明文。
+ * - 存储拿 [codec] 当 [KeyCipher] 用:写明文;读时先按旧密钥解一次(还没Change写的旧Files),解不开、本机None旧密钥就当明文。
  * - 启动时 [migrate] 把还是密文的Files和PreferencesValue一次Change写成明文,Change完删掉旧密钥;之后读写都不再碰密钥库。
- * - Apply内备份([BackupEngine])按别名取 [cipher]:这些别名给的就是 [codec],Export", "Import都是明文。
+ * - Apply内备份([BackupEngine])按别名取 [cipher]:这些别名给的就是 [codec],Export、Import都是明文。
  *
- * API key", "Account令牌", "代理Password这些真正的秘密照旧用密钥库加密,不在这里。
+ * API key、Account令牌、代理Password这些真正的秘密照旧用密钥库加密,不在这里。
  */
 object PlainData {
     /** Files(相对 filesDir) -> 以前加密它的密钥别名。 */
@@ -56,7 +56,7 @@ object PlainData {
         override fun decrypt(data: ByteArray): ByteArray = legacy()?.let { plainOf(data, it) } ?: data.copyOf()
     }
 
-    /** 按 [legacy] 解得开就是旧密文,给解出来的;解不开(认证不过", "短得不像密文)为 null:本来就是明文。 */
+    /** 按 [legacy] 解得开就是旧密文,给解出来的;解不开(认证不过、短得不像密文)为 null:本来就是明文。 */
     internal fun plainOf(data: ByteArray, legacy: KeyCipher): ByteArray? {
         // 旧Format至少有 12 字节 IV 和 16 字节 GCM 标签。不要用密钥库异常判断长度，
         // 否则暂时None法解密的Files也会算作迁移OK，导致旧密钥被删。

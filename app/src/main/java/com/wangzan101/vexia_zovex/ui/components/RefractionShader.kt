@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.ui.components
 
 // 采样本地绘制层做折射：圆角边缘向内折射，RGB 取不同偏移；Medium心只做Light放Large。
 // hero 面（Vexia ZovexGlass 的 GlassHeroMaterial）和Update页（UpdateGlassSurface）共用这一份 shader。
-internal const val GLASS_SHADER = " ""
+internal const val GLASS_SHADER = """
     uniform shader image;
     uniform float2 extent;
     uniform float4 lens;
@@ -38,4 +38,4 @@ internal const val GLASS_SHADER = " ""
         // 用对应主题的底色保持可读性，并保留真实纹理和边缘折射。
         return half4(mix(half3(backdropTone.rgb), filtered, half(backdropTone.a)), 1.0);
     }
-" ""
+"""

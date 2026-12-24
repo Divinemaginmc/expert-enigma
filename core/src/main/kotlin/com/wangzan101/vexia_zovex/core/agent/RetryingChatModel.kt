@@ -12,14 +12,14 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * 按顺序排OK一串Model(主的在前,后面是备援;只有一个也行),给前台(Chat和通话)用:它们不经过 [ModelCaller],
- * 也不像 [GroupPool] 那样有Model groups和健康Records。和任务主循环一样处理Error:一时的故障(限流", "5xx", "网络", "流断", "流里坏帧)
- * 先在同一个ModelUp按 [retry] Retry(等多久", "限流冷却都走 [ModelRetry],和 [ModelCaller] 同一份),
+ * 也不像 [GroupPool] 那样有Model groups和健康Records。和任务主循环一样处理Error:一时的故障(限流、5xx、网络、流断、流里坏帧)
+ * 先在同一个ModelUp按 [retry] Retry(等多久、限流冷却都走 [ModelRetry],和 [ModelCaller] 同一份),
  * Discard之后错误可转移的UseNext match([FailoverPolicy.canFailover],组里没人Ready也Use)。每次Calls都从Main model问起,
- * Main model还在限流冷却", "要等的超过Change model的门槛,而后面有None等这么久的Model时,先问后面的([ModelRetry.skipCooling]);
+ * Main model还在限流冷却、要等的超过Change model的门槛,而后面有None等这么久的Model时,先问后面的([ModelRetry.skipCooling]);
  * 后面的都没答出来,再回头等Skipped的Model冷却完问它。
  * [RetryPolicy.taskWaitBudgetMs] 管的是一次Calls里花在等RetryUp的总Time。
  *
- * Change model时去掉别家Model的思考Content和Tool calling私有字段([stripForeignPrivate]);流式里已经吐过字,RetryorChange model前先用 onText(" ") Clear。
+ * Change model时去掉别家Model的思考Content和Tool calling私有字段([stripForeignPrivate]);流式里已经吐过字,RetryorChange model前先用 onText("") Clear。
  */
 class RetryingChatModel(
     private val models: List<ChatModel>,
@@ -60,7 +60,7 @@ class RetryingChatModel(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    onText?.invoke(" ")
+                    onText?.invoke("")
                     val wait = (e as? ModelError)?.let { again.waitAfter(it, model.name, waited) } ?: throw e
                     waited += wait
                     again.pause(e as ModelError, wait)
@@ -70,7 +70,7 @@ class RetryingChatModel(
         var last: Throwable? = null
         val skipped = ArrayList<Int>()
         for (index in models.indices) {
-            // 这个Model还在限流冷却", "要等的超过Change model的门槛,后面有None等这么久的:先问后面的
+            // 这个Model还在限流冷却、要等的超过Change model的门槛,后面有None等这么久的:先问后面的
             if (ModelRetry.skipCooling(models[index].name, models.drop(index + 1).map { it.name })) {
                 skipped += index
                 continue
@@ -104,7 +104,7 @@ class RetryingChatModel(
         } else {
             model.complete(system, view, tools).also { r ->
                 if (onText != null) {
-                    r.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+                    r.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
                         .takeIf { it.isNotEmpty() }?.let(onText)
                 }
             }

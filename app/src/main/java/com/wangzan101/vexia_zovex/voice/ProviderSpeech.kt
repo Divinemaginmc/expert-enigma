@@ -21,8 +21,8 @@ interface Recorder {
 }
 
 /**
- * Providers那条路:按着时录音", "只发 [SpeechEvent.Level];松开后发 [SpeechEvent.Converting],
- * 把整段录音交给 [transcribe](WAV 进", "Text出,Error抛 [ModelError]),给出 Final or Failed(Provider)。
+ * Providers那条路:按着时录音、只发 [SpeechEvent.Level];松开后发 [SpeechEvent.Converting],
+ * 把整段录音交给 [transcribe](WAV 进、Text出,Error抛 [ModelError]),给出 Final or Failed(Provider)。
  * 构造时就From录;录音不足 [MIN_MS] 当没Listen清,不去调Providers。
  * 转写最多等 [timeoutMs](Default [TRANSCRIBE_TIMEOUT_MS]),超时当网络不通给 Failed(Network),界面不会一直转圈。
  */
@@ -57,12 +57,12 @@ class ProviderSpeech(
         work = scope.launch {
             val pcm = recorder.stop()
             if (pcm.size < Wav.RATE * MIN_MS / 1000) {
-                out.finish(SpeechEvent.Final(" "))
+                out.finish(SpeechEvent.Final(""))
                 return@launch
             }
             out.send(SpeechEvent.Converting)
             val wav = Wav.encode(pcm)
-            // Connection一直不回(客户端只有很长的读超时", "None整体超时):到点就不等了。
+            // Connection一直不回(客户端只有很长的读超时、None整体超时):到点就不等了。
             // Error在超时块里面就接住,原样的错误交出去(不跨协程边界,不会被Use成拷贝)
             val result = withTimeoutOrNull(timeoutMs) {
                 try {
@@ -72,7 +72,7 @@ class ProviderSpeech(
                 } catch (e: ModelError) {
                     SpeechEvent.Failed(SpeechFailure.Provider(e))
                 } catch (e: VoiceModelError) {
-                    // Voice层自己的分类(本机Voice packs没装", "本机Speech inputError……)原样交给界面,不Package成「Reply解析不了」
+                    // Voice层自己的分类(本机Voice packs没装、本机Speech inputError……)原样交给界面,不Package成「Reply解析不了」
                     SpeechEvent.Failed(SpeechFailure.Provider(e))
                 } catch (e: Exception) {
                     SpeechEvent.Failed(SpeechFailure.Provider(ModelError.BadResponse(e.message.orEmpty(), e)))

@@ -71,7 +71,7 @@ class FollowUpDrainTest {
         registry.followUps.add(item)
         registry.tryStart("r", "不能重复", followUp = item)
 
-        // 进程在登记后", "真正执行前消失：账本和持久队列都还在，Restore只ClearQueue项，不再次认领。
+        // 进程在登记后、真正执行前消失：账本和持久队列都还在，Restore只ClearQueue项，不再次认领。
         val recovered = TaskCenter({ limit }, { it.conversationId }, { it.key }, store = registry.store,
             followUps = registry.followUps) { c, g -> Run(c, g) }
         assertEquals(emptyList<QueuedFollowUp>(), recovered.takeReady("r"))

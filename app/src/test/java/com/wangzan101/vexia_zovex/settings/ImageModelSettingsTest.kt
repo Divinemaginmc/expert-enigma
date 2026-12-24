@@ -23,7 +23,7 @@ class ImageModelSettingsTest {
     @Test fun choosingAServiceAndModelTurnsImagesOn() {
         val settings = ImageModelSettings(MemoryPrefs())
         assertFalse(settings.state.value.active)
-        settings.setChoice(ImageChoice("p1", " ", ImageProtocol.OpenAiImages))
+        settings.setChoice(ImageChoice("p1", "", ImageProtocol.OpenAiImages))
         assertFalse(settings.state.value.active)
         settings.setChoice(ImageChoice("p1", "gpt-image-1", ImageProtocol.OpenAiImages))
         assertTrue(settings.state.value.active)
@@ -35,7 +35,7 @@ class ImageModelSettingsTest {
         val prefs = MemoryPrefs()
         prefs.edit().putString(
             "image_settings",
-            " ""{"enabled":false,"maxPerTask":3,"supportsEdit":false,"providerId":"p1","model":"m","protocol":"openai-images"}" "",
+            """{"enabled":false,"maxPerTask":3,"supportsEdit":false,"providerId":"p1","model":"m","protocol":"openai-images"}""",
         ).commit()
         val state = ImageModelSettings(prefs).state.value
         assertEquals(ImageChoice("p1", "m", ImageProtocol.OpenAiImages), state.choice)
@@ -45,7 +45,7 @@ class ImageModelSettingsTest {
     /** 以前在Images页自己Add的Server:存Down的Choose和加密的 Key 照样读回来,能删。 */
     private fun oldService(prefs: MemoryPrefs, id: String, protocol: ImageProtocol, model: String, key: String) {
         prefs.edit().putString("image_settings",
-            " ""{"providerId":"$id","model":"$model","protocol":"${protocol.wire}","services":[{"id":"$id","name":"Relay","baseUrl":"https://relay.test/v1","protocol":"${protocol.wire}"}]}" "",
+            """{"providerId":"$id","model":"$model","protocol":"${protocol.wire}","services":[{"id":"$id","name":"Relay","baseUrl":"https://relay.test/v1","protocol":"${protocol.wire}"}]}""",
         ).commit()
         MediaServiceKeys(prefs, "image_service_keys", reverse).set(id, key)
     }
@@ -53,7 +53,7 @@ class ImageModelSettingsTest {
     @Test fun oldAddedServiceIsReadWithItsKeyAndCanBeRemoved() {
         val prefs = MemoryPrefs()
         oldService(prefs, "image-service-1", ImageProtocol.GeminiImage, "img-1", " sk-abc ")
-        assertFalse(prefs.getString("image_service_keys", " ")!!.contains("sk-abc"))
+        assertFalse(prefs.getString("image_service_keys", "")!!.contains("sk-abc"))
 
         val settings = ImageModelSettings(prefs, reverse)
         val s = ImageService("image-service-1", "Relay", "https://relay.test/v1", ImageProtocol.GeminiImage)

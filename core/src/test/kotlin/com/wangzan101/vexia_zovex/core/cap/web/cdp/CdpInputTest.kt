@@ -69,7 +69,7 @@ class CdpInputTest {
         assertEquals(CdpKey("z", "KeyZ", 90, "z", 54), CdpKeys.named("Z"))
         assertEquals(CdpKey("7", "Digit7", 55, "7", 14), CdpKeys.named("7"))
         assertEquals("Space", CdpKeys.named("space")!!.code)
-        assertNull(CdpKeys.named("F13")); assertNull(CdpKeys.named("é")); assertNull(CdpKeys.named(" "))
+        assertNull(CdpKeys.named("F13")); assertNull(CdpKeys.named("é")); assertNull(CdpKeys.named(""))
     }
 
     @Test fun parseCombos() {
@@ -83,7 +83,7 @@ class CdpInputTest {
         assertEquals(KeyModifier.Meta, CdpKeys.parseCombo("cmd+Enter")!!.modifiers.single())
         assertEquals(1 or 2 or 8, CdpKeys.parseCombo("Ctrl+Alt+Shift+Delete")!!.bits)
         assertEquals("Escape", CdpKeys.parseCombo("Esc")!!.key.key)
-        for (bad in listOf(" ", "+", "Control+", "Control+Control+A", "Hyper+A", "Control+Shift", "A+B", "Control++")) {
+        for (bad in listOf("", "+", "Control+", "Control+Control+A", "Hyper+A", "Control+Shift", "A+B", "Control++")) {
             assertNull(bad, CdpKeys.parseCombo(bad))
         }
     }
@@ -91,7 +91,7 @@ class CdpInputTest {
     // ---------- 坐标 ----------
 
     @Test fun viewPixelsToCssPixels() {
-        // Mobile:view 1080 宽", "视口 411 CSS 像素(dpr 约 2.63)
+        // Mobile:view 1080 宽、视口 411 CSS 像素(dpr 约 2.63)
         val phone = CdpGeometry.scale(1080, 411.0)
         assertEquals(205.5, CdpGeometry.toCss(540, phone), 0.01)
         // 桌面版:仿真视口 1280 宽,比 view 还宽,一个 CSS 像素不到一个 view 像素
@@ -106,7 +106,7 @@ class CdpInputTest {
         assertEquals(1.0, CdpGeometry.scale(0, 1280.0), 0.0)
     }
 
-    // ---------- 鼠标", "键盘 ----------
+    // ---------- 鼠标、键盘 ----------
 
     @Test fun clickIsMoveThenPressThenRelease() = test {
         val srv = server(); val s = session(srv)
@@ -358,7 +358,7 @@ class CdpInputTest {
     // ---------- Down拉框 ----------
 
     @Test fun optionMatching() {
-        val o = listOf(SelectOption("请Choose", " ", false), SelectOption("Beijing", "bj", false), SelectOption("Shanghai", "sh", false), SelectOption("bj", "x", false))
+        val o = listOf(SelectOption("请Choose", "", false), SelectOption("Beijing", "bj", false), SelectOption("Shanghai", "sh", false), SelectOption("bj", "x", false))
         assertEquals(1, SelectMatch.indexOf(o, "bj"))
         assertEquals(1, SelectMatch.indexOf(o, " Beijing "))
         assertEquals(2, SelectMatch.indexOf(o, "shanghai"))
@@ -415,7 +415,7 @@ class CdpInputTest {
         }
     }
 
-    private val cities = listOf(SelectOption("请Choose", " ", false), SelectOption("Beijing", "bj", false), SelectOption("天津", "tj", true), SelectOption("Up海", "sh", false))
+    private val cities = listOf(SelectOption("请Choose", "", false), SelectOption("Beijing", "bj", false), SelectOption("天津", "tj", true), SelectOption("Up海", "sh", false))
 
     @Test fun selectMovesWithArrowKeysAndReadsBack() = test {
         val sel = FakeSelect(cities, 0)

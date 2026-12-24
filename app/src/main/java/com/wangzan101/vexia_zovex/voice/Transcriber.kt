@@ -115,7 +115,7 @@ class Transcriber(
                 when (val c = msg?.get("content")) {
                     is JsonPrimitive -> c.contentOrNull
                     // Content是分块数组的:把Text块拼起来
-                    is JsonArray -> c.mapNotNull { (it as? JsonObject)?.str("text") }.joinToString(" ")
+                    is JsonArray -> c.mapNotNull { (it as? JsonObject)?.str("text") }.joinToString("")
                     else -> null
                 }
             }
@@ -123,7 +123,7 @@ class Transcriber(
                 val cand = (root["candidates"] as? JsonArray)?.firstOrNull() as? JsonObject
                 val parts = (cand?.get("content") as? JsonObject)?.get("parts") as? JsonArray
                 // None任何Text块(比如Mute时只回Until原因)按空串;连候选都None才算Format不对
-                if (cand == null) null else parts.orEmpty().mapNotNull { (it as? JsonObject)?.str("text") }.joinToString(" ")
+                if (cand == null) null else parts.orEmpty().mapNotNull { (it as? JsonObject)?.str("text") }.joinToString("")
             }
         }
         return (text ?: throw ModelError.BadResponse("no text field: ${body.take(120)}")).trim()
@@ -134,7 +134,7 @@ class Transcriber(
     private fun base64(b: ByteArray): String = Base64.getEncoder().encodeToString(b)
 
     /** OpenAI 的 input_audio 只认几种Format名;认不出按 wav。 */
-    private fun formatOf(mime: String): String = when (mime.substringAfter('/', " ").substringBefore(';').lowercase()) {
+    private fun formatOf(mime: String): String = when (mime.substringAfter('/', "").substringBefore(';').lowercase()) {
         "mpeg", "mp3" -> "mp3"
         "mp4", "m4a", "x-m4a" -> "m4a"
         "webm" -> "webm"
@@ -155,7 +155,7 @@ class Transcriber(
         /** 发给Model的Instructions:只要原话,不要解释(Model面向英文)。 */
         private const val INSTRUCTION = "Transcribe this recording word for word. Output only the transcript text."
 
-        /** 这家能不能做Speech to text:有 Key 的 OpenAI-compatible", "Responses", "Gemini 可以;Anthropic 和AccountSign in的不行。 */
+        /** 这家能不能做Speech to text:有 Key 的 OpenAI-compatible、Responses、Gemini 可以;Anthropic 和AccountSign in的不行。 */
         fun supports(p: Provider): Boolean = when (p.kind) {
             ProviderConfig.Kind.OpenAiCompat, ProviderConfig.Kind.OpenAiResponses, ProviderConfig.Kind.Gemini -> p.signIn == null
             else -> false

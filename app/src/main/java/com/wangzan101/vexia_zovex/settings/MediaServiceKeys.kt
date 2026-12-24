@@ -9,7 +9,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * Images", "Video页里自己Add的Server的 API key:按Server id 存在一个Settings键里,有 [cipher] 时加密后再存。
+ * Images、Video页里自己Add的Server的 API key:按Server id 存在一个Settings键里,有 [cipher] 时加密后再存。
  * 这些Server不进ConversationsProviders列表,所以 Key 也不放进 [ProviderStore]。
  */
 internal class MediaServiceKeys(

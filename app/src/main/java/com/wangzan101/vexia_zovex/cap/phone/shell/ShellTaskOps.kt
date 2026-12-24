@@ -22,7 +22,7 @@ import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.ACTIVIT
 import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.resolveTargetUid
 import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.sameCopy
 
-// 助手Server:任务栈查询", "挪屏", "留在Background与收尾Turn off
+// 助手Server:任务栈查询、挪屏、留在Background与收尾Turn off
 /** 该Package在主屏有可见任务,or者就是主屏最Up面的任务。[userId] 不为空时只看那份User里的(见 [sameCopy])。 */
 internal fun ShellService.inUseOnMainScreen(packageName: String, userId: Int? = null): Boolean {
     val visibleField = runCatching { TASK_INFO.getField("isVisible") }.getOrNull()
@@ -116,7 +116,7 @@ internal fun ShellService.closeOut(displayId: Int, sorting: Sorting, settled: Se
     val (moved, closed, notes) = Triple(sorting.moved, sorting.closed, sorting.notes)
     if (settled == null) notes += AppsAfterTask.NOTE_SETTLE_UNKNOWN
     else try {
-        // 等的时候不占锁:回到锁里再看一次,别的任务这会儿把它拿走了", "or已经落定的,都不动
+        // 等的时候不占锁:回到锁里再看一次,别的任务这会儿把它拿走了、or已经落定的,都不动
         val ids = moved.mapTo(LinkedHashSet()) { it.task.id }
         val final = SettleBehind.closeOut(ids, settled.fallback, seenOnMain(ids))
         for (f in moved.filter { it.task.id in final.fallback }) {
@@ -149,7 +149,7 @@ internal fun ShellService.sendBackToClose(taskId: Int, displayId: Int) {
     if (!moveRoot(taskId, displayId)) removeTask(taskId)
 }
 
-/** 任务的一行给 [AppsAfterTask.decide]:键", "是不是普通 App 的页面", "是不是 Vexia Zovex 自己的", "此刻出不出声。 */
+/** 任务的一行给 [AppsAfterTask.decide]:键、是不是普通 App 的页面、是不是 Vexia Zovex 自己的、此刻出不出声。 */
 internal fun ShellService.afterTaskRow(t: Any, playing: Map<Int, Set<String>>?): AppsAfterTask.Task {
     val user = runCatching { TASK_INFO.getField("userId").getInt(t) }.getOrDefault(myUser)
     val pkgs = packagesOf(t).distinct()
@@ -194,7 +194,7 @@ internal fun ShellService.playingUids(): Map<Int, Set<String>>? {
 }
 
 /**
- * 把 Vexia Zovex 屏Up的任务 [row] 挪到主屏Last面。移动OK后 reorder/CancelHide没做成也不删任务:还看得见的交给 [settleBehind] 等过渡", "
+ * 把 Vexia Zovex 屏Up的任务 [row] 挪到主屏Last面。移动OK后 reorder/CancelHide没做成也不删任务:还看得见的交给 [settleBehind] 等过渡、
  * 再排到后面;一直藏着的Back [Behind.HIDDEN],结果里写明,Down次 [resumeKept] 挪回来时CancelHide。
  */
 internal fun ShellService.keepBehind(row: Any): Behind {
@@ -301,7 +301,7 @@ internal fun ShellService.wctCall(wct: Any, method: String, token: Any, flag: Bo
     WCT.getMethod(method, Class.forName("android.window.WindowContainerToken"), Boolean::class.javaPrimitiveType).invoke(wct, token, flag)
 }
 
-/** 主屏Up(没在User眼前)的", "Up次任务留Down的这份 App 的任务。User之后自己用过的不算,也不再记着。 */
+/** 主屏Up(没在User眼前)的、Up次任务留Down的这份 App 的任务。User之后自己用过的不算,也不再记着。 */
 internal fun ShellService.keptOnMain(packageName: String, userId: Int): List<Any> {
     if (synchronized(kept) { kept.isEmpty() }) return emptyList()
     val idField = TASK_INFO.getField("taskId")
@@ -310,7 +310,7 @@ internal fun ShellService.keptOnMain(packageName: String, userId: Int): List<Any
     val activeField = runCatching { TASK_INFO.getField("lastActiveTime") }.getOrNull()
     val all = allTasks()
     val ids = synchronized(kept) {
-        // 已经不在的任务", "User自己拉到过前台的任务不再记着
+        // 已经不在的任务、User自己拉到过前台的任务不再记着
         val alive = all.associateBy { idField.getInt(it) }
         kept.entries.removeAll { (id, k) ->
             val t = alive[id] ?: return@removeAll true
@@ -325,7 +325,7 @@ internal fun ShellService.keptOnMain(packageName: String, userId: Int): List<Any
     }
 }
 
-/** 把留在主屏后面的那个任务挪回 Vexia Zovex 的屏;None", "or挪不了Back false(Calls方照常启动)。 */
+/** 把留在主屏后面的那个任务挪回 Vexia Zovex 的屏;None、or挪不了Back false(Calls方照常启动)。 */
 internal fun ShellService.resumeKept(displayId: Int, packageName: String, userId: Int): Boolean {
     val row = runCatching { keptOnMain(packageName, userId).firstOrNull() }.getOrNull() ?: return false
     val id = TASK_INFO.getField("taskId").getInt(row)

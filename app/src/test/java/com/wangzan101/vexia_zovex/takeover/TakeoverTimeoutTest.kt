@@ -53,7 +53,7 @@ class TakeoverTimeoutTest {
         t.onState(waiting)
         testScheduler.advanceTimeBy(Takeover.TAKEOVER_WAIT_TIMEOUT_MS + 1)
         testScheduler.runCurrent()
-        // 提醒不挪动", "不ChangeSound，也不UntilWait。
+        // 提醒不挪动、不ChangeSound，也不UntilWait。
         assertTrue(port.log.isEmpty())
         assertEquals(TakeoverControllerTest.AGENT, port.displays[1])
         assertEquals(Takeover.Stage.Waiting, t.stage.value)

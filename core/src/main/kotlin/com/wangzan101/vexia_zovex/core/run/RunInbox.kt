@@ -46,7 +46,7 @@ class RunInbox {
         return InputReceipt.Accepted
     }
 
-    /** Remote追加只属于Current任务;与Turn off", "Cancel互斥,Refuse时不转成Down一任务。 */
+    /** Remote追加只属于Current任务;与Turn off、Cancel互斥,Refuse时不转成Down一任务。 */
     fun steerCurrent(messageId: String, text: String): InputReceipt = synchronized(lock) {
         if (closed || stopRequested) InputReceipt.Closed
         else enqueue(UserSteer(messageId, text, currentTaskOnly = true))
@@ -76,7 +76,7 @@ class RunInbox {
         return InputReceipt.Accepted
     }
 
-    /** 只撤回还在收件箱里", "PhoneUp插的Messages;和交给Model", "收尾互斥。Computer追加的([UserSteer.currentTaskOnly])撤不回,由Computer那边定。 */
+    /** 只撤回还在收件箱里、PhoneUp插的Messages;和交给Model、收尾互斥。Computer追加的([UserSteer.currentTaskOnly])撤不回,由Computer那边定。 */
     fun withdrawSteer(id: String): Boolean = synchronized(lock) {
         val i = steers.indexOfFirst { it.messageId == id }
         if (closed || i < 0 || steers[i].currentTaskOnly) return@synchronized false
@@ -110,7 +110,7 @@ class RunInbox {
     }
 
     /**
-     * 要交出Answer", "就此收尾时Calls:还有没交给Model的插话就不关(Back false,Calls方带着它接着做);
+     * 要交出Answer、就此收尾时Calls:还有没交给Model的插话就不关(Back false,Calls方带着它接着做);
      * None就关Up(Back true),此后的插话才成为Down一任务。看和关在同一把锁里,Medium间插不进话。
      */
     internal fun closeUnlessSteered(): Boolean = synchronized(lock) {

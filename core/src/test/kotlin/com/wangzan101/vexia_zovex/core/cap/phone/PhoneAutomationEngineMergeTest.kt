@@ -5,7 +5,7 @@ import org.junit.Test
 
 /** 文本收集两屏合并:同一条气泡的「已读」/ Time两屏顺序不同时,Content行对得Up就不重复接。 */
 class PhoneAutomationEngineMergeTest {
-    private fun content(xs: List<String>) = xs.map { it.replace("​", " ").trim() }.filter { it.length > 2 && !Regex(" ""\d{1,2}:\d{2}" "").matches(it) }
+    private fun content(xs: List<String>) = xs.map { it.replace("​", "").trim() }.filter { it.length > 2 && !Regex("""\d{1,2}:\d{2}""").matches(it) }
 
     // 第一屏:最Down面那条「TomorrowDown午有位子吗」的「已读」排在Time后面
     private val first = listOf("12/17(三)", "Think订两位", "​", "已读", "9:25", "OK帮您保留", "​", "已读", "11:01", "TomorrowDown午有位子吗", "​", "已读", "13:51")

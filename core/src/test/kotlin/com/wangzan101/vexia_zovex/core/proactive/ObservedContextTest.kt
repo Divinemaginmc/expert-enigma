@@ -16,7 +16,7 @@ class ObservedContextTest {
         assertNull(ObservedContext.render(emptyList(), emptyList(), emptyList(), emptyList()))
     }
 
-    // Title行是我们写的;Content(句子", "话题名", "Name)都在不可信Mark里,一段一对
+    // Title行是我们写的;Content(句子、话题名、Name)都在不可信Mark里,一段一对
     @Test fun sectionsAreOursAndContentIsWrapped() {
         val text = ObservedContext.render(
             today = listOf("王老师在家长群里NotificationsTomorrowDown午三点开家长会"),
@@ -54,7 +54,7 @@ class ObservedContextTest {
         assertTrue(inside.startsWith("- OK"))
     }
 
-    // 总长有Up限。各节有各自的份额:Today", "Yesterday的句子再多,也只占自己那一份,对User的认识照样带得进去
+    // 总长有Up限。各节有各自的份额:Today、Yesterday的句子再多,也只占自己那一份,对User的认识照样带得进去
     // (不是Today放不完,后面的节就全不放)
     @Test fun boundedAndEverySectionGetsItsShare() {
         val many = (1..200).map { "第 $it 件事:" + "很长的一句话".repeat(8) }
@@ -70,7 +70,7 @@ class ObservedContextTest {
         assertTrue(Regex("第 \\d+ 件事").findAll(todayPart).count() > Regex("第 \\d+ 件事").findAll(yesterdayPart).count())
     }
 
-    // 排在前面的一行太长:它自己截短", "放不Down就Skipped,后面短的照样放(不是第一行放不Down,整段都Don’t send)
+    // 排在前面的一行太长:它自己截短、放不Down就Skipped,后面短的照样放(不是第一行放不Down,整段都Don’t send)
     @Test fun aLineThatDoesNotFitIsSkippedNotTheRest() {
         val huge = "特别长的一行" + "啰嗦".repeat(2_000)
         val text = ObservedContext.render(listOf(huge, "短的一句"), emptyList(), emptyList(), emptyList())!!
@@ -85,7 +85,7 @@ class ObservedContextTest {
         assertTrue(TokenEstimate.of(yesterdayOnly) <= ObservedContext.MAX_TOKENS)
     }
 
-    // 联系人", "话题很多:并成的那一行有Up限(要紧的在前),不会把后面的Up周", "Up月挤掉
+    // 联系人、话题很多:并成的那一行有Up限(要紧的在前),不会把后面的Up周、Up月挤掉
     @Test fun manyPeopleAndTopicsStayBounded() {
         val people = (1..80).map { ObservedContext.Person("联系人$it", group = false, relation = ContactRelation.Friend, userSet = false) }
         val topics = (1..80).map { topic("话题Name比较长的第 $it 个") }
@@ -121,7 +121,7 @@ class ObservedContextTest {
         assertFalse(ObservedContext.qualifiedTopic(t) { false })
     }
 
-    // Up周", "Up月的归纳排在Last,Title里的Date是我们写的;句子照样在不可信Mark里
+    // Up周、Up月的归纳排在Last,Title里的Date是我们写的;句子照样在不可信Mark里
     @Test fun lastWeekAndLastMonthComeLastWithOurDates() {
         val mon = java.time.LocalDate.of(2026, 11, 2).toEpochDay()
         val text = ObservedContext.render(
@@ -140,10 +140,10 @@ class ObservedContextTest {
         assertNull(ObservedContext.render(emptyList(), emptyList(), emptyList(), emptyList(), lastWeek = ObservedContext.Earlier(mon, mon + 6, emptyList())))
     }
 
-    // 五节都写满", "句子是平常的长度(一百来字):Today", "Yesterday", "对User的认识都在,Today占得最多;整段不超Up限。
-    // Up周", "Up月None自己的份额:三节按整行放完剩Down的零头够放一行时才带,排在Last
+    // 五节都写满、句子是平常的长度(一百来字):Today、Yesterday、对User的认识都在,Today占得最多;整段不超Up限。
+    // Up周、Up月None自己的份额:三节按整行放完剩Down的零头够放一行时才带,排在Last
     @Test fun whenEverySectionIsFullTheThreeMainOnesSurvive() {
-        fun lines(what: String) = (1..20).map { "$what 第 $it 件事:" + "这是一句平常长度的归纳,Speak了谁在哪个群里讲了什么", "定了哪天做什么。".repeat(3) }
+        fun lines(what: String) = (1..20).map { "$what 第 $it 件事:" + "这是一句平常长度的归纳,Speak了谁在哪个群里讲了什么、定了哪天做什么。".repeat(3) }
         val people = (1..30).map { ObservedContext.Person("联系人$it", group = false, relation = ContactRelation.Friend, userSet = false) }
         val mon = java.time.LocalDate.of(2026, 11, 2).toEpochDay()
         val text = ObservedContext.render(
@@ -156,7 +156,7 @@ class ObservedContextTest {
         assertTrue("Yesterday 第 1 件事" in text)
         assertTrue("Noticed about" in text)
         fun count(what: String) = Regex("- $what 第 \\d+ 件事").findAll(text).count()
-        // Today占得最多;Up周", "Up月最多各一行(只吃零头),而且排在三节后面
+        // Today占得最多;Up周、Up月最多各一行(只吃零头),而且排在三节后面
         assertTrue(count("Today") >= count("Yesterday") && count("Today") >= 2)
         assertTrue(count("Up周") <= 1 && count("Up月") <= 1)
         if ("Last week" in text) assertTrue(text.indexOf("Last week") > text.indexOf("Noticed about"))

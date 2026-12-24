@@ -281,7 +281,7 @@ class SystemTtsModelTest {
         val engine = FakeEngine().apply { voiceResult = SystemVoiceResult.NotOffered }
         val tts = model(engine)
 
-        // 旧Settings里留Down的Cloud端Voice名", "Use引擎前选的Voice
+        // 旧Settings里留Down的Cloud端Voice名、Use引擎前选的Voice
         val response = tts.synthesize(TtsRequest("test", voice = "alloy"))
 
         assertEquals("audio/wav", response.mime)

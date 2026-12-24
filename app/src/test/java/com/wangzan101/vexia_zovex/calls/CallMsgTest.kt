@@ -33,10 +33,10 @@ class CallMsgTest {
                 CallMsg.entries.forEach { msg ->
                     val name = names.getValue(msg.res)
                     assertTrue("$folder lacks $name", texts.strings.containsKey(name))
-                    val args = Regex(" ""%(\d+)\$" "").findAll(msg.zh).map { "ArgQ${it.groupValues[1]}" }.distinct().toList()
+                    val args = Regex("""%(\d+)\$""").findAll(msg.zh).map { "ArgQ${it.groupValues[1]}" }.distinct().toList()
                     val shown = CallText(msg, args.map(CallText::raw)).display()
                     assertTrue("$folder $msg", shown.isNotBlank())
-                    assertFalse("$folder $msg: $shown", Regex(" ""%\d*\$?[sd]" "").containsMatchIn(shown))
+                    assertFalse("$folder $msg: $shown", Regex("""%\d*\$?[sd]""").containsMatchIn(shown))
                     args.forEach { assertTrue("$folder $msg lacks $it: $shown", shown.contains(it)) }
                 }
             }

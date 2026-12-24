@@ -8,20 +8,20 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * 当日Messages归纳各级共用的读法:Model的Reply是一串句子,每句必须指向它依据的Input条目(这一次请求里的 id),指不Up的不要;
  * Quoted的 id 里有一个不是这次请求里的,也整句不要。
- * 只认Reply结尾的那个 JSON Value([ReplyJson]):`{"<key>":[…]}` or直接一个数组;别的写法", "超长的读不出来。
- * 每句的Text按NotificationsText的办法清洗,截到 [maxLen](URL", "单号", "Phone照原样留着);
- * 过不了敏感信息这一关([LearnText.sensitive]:Password", "CAPTCHA", "卡号之类,加UpSign in码这些别的叫法)的整句不要。
+ * 只认Reply结尾的那个 JSON Value([ReplyJson]):`{"<key>":[…]}` or直接一个数组;别的写法、超长的读不出来。
+ * 每句的Text按NotificationsText的办法清洗,截到 [maxLen](URL、单号、Phone照原样留着);
+ * 过不了敏感信息这一关([LearnText.sensitive]:Password、CAPTCHA、卡号之类,加UpSign in码这些别的叫法)的整句不要。
  */
 internal object CitedLines {
     /**
-     * [brief]:Reply里和句子并排给的一句概述(只有 `{"<key>":[…],"brief":"…"}` 这种写法才有;当日", "周", "月归纳用)。
-     * 它不指向任何Input,所以只在它Speak的就是收Down的这些句子时才留:一句都没收Down", "or有句子因为Speak不出依据", "过不了敏感信息那一关
-     * 之类被丢掉了([NoteDrop.OverLimit] 不算——那只是写多了),概述里可能还带着被丢掉的Content,不要。None", "不合格为 null。
+     * [brief]:Reply里和句子并排给的一句概述(只有 `{"<key>":[…],"brief":"…"}` 这种写法才有;当日、周、月归纳用)。
+     * 它不指向任何Input,所以只在它Speak的就是收Down的这些句子时才留:一句都没收Down、or有句子因为Speak不出依据、过不了敏感信息那一关
+     * 之类被丢掉了([NoteDrop.OverLimit] 不算——那只是写多了),概述里可能还带着被丢掉的Content,不要。None、不合格为 null。
      */
     class Parsed(val lines: List<NoteSignal>, val dropped: Map<NoteDrop, Int>, val brief: String? = null)
 
     /**
-     * [idPrefix] 加序号是Input条目的 id(`e1`…", "`s1`…),一共 [count] 个;一次最多认 [maxItems] 句。读不出来为 null。
+     * [idPrefix] 加序号是Input条目的 id(`e1`…、`s1`…),一共 [count] 个;一次最多认 [maxItems] 句。读不出来为 null。
      */
     fun parse(raw: String, key: String, idPrefix: String, count: Int, maxItems: Int, maxLen: Int): Parsed? {
         if (raw.length > ReplyJson.MAX_CHARS) return null
@@ -37,7 +37,7 @@ internal object CitedLines {
             }
             else -> return null
         }
-        // 给了东西", "却None一条是对象(比如 [1,2,3]):Reply的结构就不对,读不出来——不能当成「一句都没写」收Down
+        // 给了东西、却None一条是对象(比如 [1,2,3]):Reply的结构就不对,读不出来——不能当成「一句都没写」收Down
         // (分段归纳那边,一句都没写的一批会把原文标成做过了)
         if (items.isNotEmpty() && items.none { it is JsonObject }) return null
         val dropped = LinkedHashMap<NoteDrop, Int>()

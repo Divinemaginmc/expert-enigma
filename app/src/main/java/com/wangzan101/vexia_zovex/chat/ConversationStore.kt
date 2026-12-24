@@ -111,14 +111,14 @@ class ConversationStore private constructor(
     private val _changes = MutableSharedFlow<String>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     /**
-     * 写过的Conversations编号:存进一轮", "Change了某一轮", "去掉MemoryNotes时各发一次,不管是谁写的(Conversations页", "Floating capsule", "Scheduled task)。
+     * 写过的Conversations编号:存进一轮、Change了某一轮、去掉MemoryNotes时各发一次,不管是谁写的(Conversations页、Floating capsule、Scheduled task)。
      * Conversations页和Sidebar据此重读,屏Up的就是存Down的那份。
      */
     val changes: SharedFlow<String> = _changes.asSharedFlow()
 
     private val _deletions = MutableSharedFlow<String>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    /** 删掉的Conversations编号:[delete] 时发一次([changes] 也照发)。Floating capsule据此拿掉这个Conversations刚Until的任务", "卡片不再接着它。 */
+    /** 删掉的Conversations编号:[delete] 时发一次([changes] 也照发)。Floating capsule据此拿掉这个Conversations刚Until的任务、卡片不再接着它。 */
     val deletions: SharedFlow<String> = _deletions.asSharedFlow()
 
     /**
@@ -217,12 +217,12 @@ class ConversationStore private constructor(
     }
 
     /**
-     * 一个Conversations在列表", "Project", "子Conversations", "ModelQuoted", "MemoryClear里要用到的一切(进程内摘要表的一项)。
-     * 首次用到时全量扫一遍Directory([ensureIndex]),之后每次写入就地Update([touch]),列表Read only这张表,不再每次列Directory", "读旁挂Files。
+     * 一个Conversations在列表、Project、子Conversations、ModelQuoted、MemoryClear里要用到的一切(进程内摘要表的一项)。
+     * 首次用到时全量扫一遍Directory([ensureIndex]),之后每次写入就地Update([touch]),列表Read only这张表,不再每次列Directory、读旁挂Files。
      */
     private data class Meta(
         val saved: Boolean = false,
-        /** Down面三项(首句", "轮数", "Quoted的Memory)读过正文才有;表加载时只看FilesTime,不读正文。 */
+        /** Down面三项(首句、轮数、Quoted的Memory)读过正文才有;表加载时只看FilesTime,不读正文。 */
         val bodyKnown: Boolean = false,
         val first: String? = null,
         val turnCount: Int = 0,
@@ -256,7 +256,7 @@ class ConversationStore private constructor(
 
     /**
      * 补Up正文摘要(须在锁内Calls):没读过就读一次记进表,顺带RememberLastMessagesTime,AutomaticArchive不必再读一遍。
-     * Read fileError照原样抛出", "不记进表,Down次再读。
+     * Read fileError照原样抛出、不记进表,Down次再读。
      */
     private fun withBody(id: String, m: Meta): Meta {
         if (m.bodyKnown || !m.saved) return m
@@ -287,7 +287,7 @@ class ConversationStore private constructor(
             if (metas != null) return
             if (touchedWhileLoading == null) touchedWhileLoading = mutableSetOf()
         }
-        val ids = dir.list().orEmpty().mapNotNullTo(sortedSetOf()) { n -> n.substringBefore('.', " ").takeIf(String::isNotEmpty) }
+        val ids = dir.list().orEmpty().mapNotNullTo(sortedSetOf()) { n -> n.substringBefore('.', "").takeIf(String::isNotEmpty) }
         val built = mutableMapOf<String, Meta>()
         ids.forEach { id -> readMeta(id).takeIf { it != Meta() }?.let { built[id] = it } }
         synchronized(this) {
@@ -316,18 +316,18 @@ class ConversationStore private constructor(
         return isDeskParentAvailable(parent) { idx[parent]?.saved == true }
     }
 
-    /** Conversations起OKTitle(见 [ConversationTitler]);None", "读不到为 null。Title放在ConversationsFiles旁边的 `.title` Files里,不动ConversationsFiles的Format。 */
+    /** Conversations起OKTitle(见 [ConversationTitler]);None、读不到为 null。Title放在ConversationsFiles旁边的 `.title` Files里,不动ConversationsFiles的Format。 */
     @Synchronized
     fun title(conversationId: String): String? =
         runCatching { titleFile(conversationId).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()?.takeIf(String::isNotEmpty)
 
     /**
-     * 删掉过的Conversations。删之后才到的「补写」(Background起OKTitle", "任务收尾后补的结局和交代)不再把它写回来;
+     * 删掉过的Conversations。删之后才到的「补写」(Background起OKTitle、任务收尾后补的结局和交代)不再把它写回来;
      * 再往里存进一轮([append])就是重NewFrom用这个编号,从这里拿掉。只记在进程里;
      * 任务运行带代次的写回还要过 [append] 的 runEpoch 一关,过期的不算重NewFrom。
      */
     private val deleted = mutableSetOf<String>()
-    // 只在本进程", "这把锁内Use，防止筛选后发生写入的Conversations被旧Fast照Archive。
+    // 只在本进程、这把锁内Use，防止筛选后发生写入的Conversations被旧Fast照Archive。
     private val archiveVersions = mutableMapOf<String, Long>()
     private data class MessageTime(val modified: Long, val size: Long, val time: Long?)
     private val messageTimes = mutableMapOf<String, MessageTime>()
@@ -358,16 +358,16 @@ class ConversationStore private constructor(
     }
 
     /**
-     * 删掉一个Conversations存Down的一切:ConversationsFiles", "Title", "Pin", "WebSource", "分支Source,以及写到一半的临时Files和挪到一边的损坏Files。
+     * 删掉一个Conversations存Down的一切:ConversationsFiles、Title、Pin、WebSource、分支Source,以及写到一半的临时Files和挪到一边的损坏Files。
      * 删之前先把代次持久加一(和写入同一把锁):旧任务随后收尾orRestore补写的那一轮,因代次过期被丢弃,不会把Conversations写回来。
-     * 代次写不进去就不删,不会出现「历史删了", "代次还是旧的」;代次Files本身不在Delete范围里,删完仍然留着。
+     * 代次写不进去就不删,不会出现「历史删了、代次还是旧的」;代次Files本身不在Delete范围里,删完仍然留着。
      * 删完后Clear已None历史Quoted的私有Files，并Send [changes] 和 [deletions]。
-     * Chat workspaces", "Scheduled task", "在跑的任务不归这里管,见 [ConversationDeleter]。
+     * Chat workspaces、Scheduled task、在跑的任务不归这里管,见 [ConversationDeleter]。
      */
     @Synchronized
     fun delete(conversationId: String) {
         // 先推进代次再删Files(同一把锁内):Files删到一半Error时主Files还在(它Last删);
-        // 反过来的顺序则可能出现历史已经没了", "代次还是旧的,旧任务的补写就能把Conversations写回来
+        // 反过来的顺序则可能出现历史已经没了、代次还是旧的,旧任务的补写就能把Conversations写回来
         if (!writeEpoch(conversationId, readEpoch(conversationId) + 1)) {
             throw IOException("Cannot persist conversation epoch")
         }
@@ -430,14 +430,14 @@ class ConversationStore private constructor(
     }
 
     /**
-     * 给ConversationsRemember起OKTitle(Model起的", "派单时给的Name);已经有Title(起OKorUserChange的)就不动(Title只起一次)。写进去了Back true。
+     * 给ConversationsRemember起OKTitle(Model起的、派单时给的Name);已经有Title(起OKorUserChange的)就不动(Title只起一次)。写进去了Back true。
      * 所以Background起Title晚到时,User先Change的Name不会被盖掉。旁边记一个 `.title_auto` Mark,和UserChange的Name分开([titleByModel])。
      */
     @Synchronized
     fun setTitle(conversationId: String, title: String): Boolean {
         if (title(conversationId) != null) return false
         val ok = writeTitle(conversationId, title)
-        if (ok) runCatching { autoTitleFile(conversationId).writeText(" ") }
+        if (ok) runCatching { autoTitleFile(conversationId).writeText("") }
         return ok
     }
 
@@ -463,7 +463,7 @@ class ConversationStore private constructor(
         return ok
     }
 
-    /** ConversationsPin的Time;没Pin", "读不到为 null。放在ConversationsFiles旁边的 `.pin` Files里。 */
+    /** ConversationsPin的Time;没Pin、读不到为 null。放在ConversationsFiles旁边的 `.pin` Files里。 */
     @Synchronized
     fun pinnedAt(conversationId: String): Long? =
         runCatching { pinFile(conversationId).takeIf { it.isFile }?.readText()?.trim()?.toLongOrNull() }.getOrNull()
@@ -483,13 +483,13 @@ class ConversationStore private constructor(
         return ok
     }
 
-    /** ConversationsArchive的Time;没Archive", "读不到为 null。放在ConversationsFiles旁边的 `.archive` Files里。 */
+    /** ConversationsArchive的Time;没Archive、读不到为 null。放在ConversationsFiles旁边的 `.archive` Files里。 */
     @Synchronized
     fun archivedAt(conversationId: String): Long? =
         runCatching { archiveFile(conversationId).takeIf { it.isFile }?.readText()?.trim()?.toLongOrNull() }.getOrNull()
 
     /**
-     * Recent一次手动Unarchive的Time;没Cancel过", "读不到为 null。放在 `.restored` Files里。
+     * Recent一次手动Unarchive的Time;没Cancel过、读不到为 null。放在 `.restored` Files里。
      * AutomaticArchive据此给手动Restore的Conversations一段宽限,不会刚Restore就又被收走。
      */
     @Synchronized
@@ -523,8 +523,8 @@ class ConversationStore private constructor(
     }
 
     /**
-     * Conversations是从哪一页From的(User在Browser页Up对着一页问 Vexia Zovex);不是", "读不到为 null。
-     * 放在ConversationsFiles旁边的 `.page` Files里(JSON:url", "host", "title),不动ConversationsFiles的Format;旧ConversationsNone这个Files。
+     * Conversations是从哪一页From的(User在Browser页Up对着一页问 Vexia Zovex);不是、读不到为 null。
+     * 放在ConversationsFiles旁边的 `.page` Files里(JSON:url、host、title),不动ConversationsFiles的Format;旧ConversationsNone这个Files。
      */
     @Synchronized
     fun pageOrigin(conversationId: String): PageOrigin? = runCatching {
@@ -546,7 +546,7 @@ class ConversationStore private constructor(
     }
 
     /**
-     * 这个Conversations用的Persona;None", "读不到", "id 不合法为 null。放在 `<id>.persona` 里(JSON:version", "current", "history)。
+     * 这个Conversations用的Persona;None、读不到、id 不合法为 null。放在 `<id>.persona` 里(JSON:version、current、history)。
      * Persona被Delete后旁Files仍在:Calls方拿 [PersonaBinding.personaId] 去 PersonaStore 找不到,就当缺失处理。
      */
     @Synchronized
@@ -602,13 +602,13 @@ class ConversationStore private constructor(
         return ok
     }
 
-    /** 前台派活开的子Conversations [id] 属于哪个前台Conversations;不是子Conversations", "读不到为 null。放在 `<id>.desk_parent` 里。 */
+    /** 前台派活开的子Conversations [id] 属于哪个前台Conversations;不是子Conversations、读不到为 null。放在 `<id>.desk_parent` 里。 */
     @Synchronized
     fun deskParent(id: String): String? =
         runCatching { deskParentFile(id).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()?.let(::safe)?.takeIf(String::isNotEmpty)
 
     /**
-     * 前台Conversations [parent] 派活开的子Conversations(存Down来了", "没删掉的)。删前台Conversations不连带删它们,它们回到Conversations列表里;
+     * 前台Conversations [parent] 派活开的子Conversations(存Down来了、没删掉的)。删前台Conversations不连带删它们,它们回到Conversations列表里;
      * Delete确认要照实写明会留Down几个。
      */
     fun deskChildren(parent: String): List<String> {
@@ -635,13 +635,13 @@ class ConversationStore private constructor(
 
     /**
      * 给User看的是哪条Conversations:前台派活开的子Conversations(前台Conversations还在时)Use成它所属的那条Chat,其余原样。
-     * Open", "切Use", "记住CurrentConversations", "Sidebar「Running」都只认这个,子Conversations不直接出Now界面Up。
+     * Open、切Use、记住CurrentConversations、Sidebar「Running」都只认这个,子Conversations不直接出Now界面Up。
      */
     fun shownConversation(id: String): String = availableDeskParent(id) ?: id
 
     /**
      * Savedor本进程已派活的前台Conversations。父Conversations删掉了,or重启后找不到它的Records,
-     * Chat", "通话与用量都直接落在子Conversations本身。
+     * Chat、通话与用量都直接落在子Conversations本身。
      */
     @Synchronized
     internal fun availableDeskParent(id: String): String? =
@@ -651,7 +651,7 @@ class ConversationStore private constructor(
         parent !in deleted && (parent in liveDeskParents || saved())
 
     /**
-     * 这个Conversations所属的Project;None", "读不到", "id 不合法为 null。放在 `<id>.project` 里。
+     * 这个Conversations所属的Project;None、读不到、id 不合法为 null。放在 `<id>.project` 里。
      * Project被删后如果旁Files意外还在,Calls方经 [WorkspaceResolver] 核对后再用。
      */
     @Synchronized
@@ -659,7 +659,7 @@ class ConversationStore private constructor(
         runCatching { projectFile(conversationId).takeIf { it.isFile }?.readText()?.trim() }
             .getOrNull()?.takeIf(ProjectStore::isValidId)
 
-    /** 按Project旁Files找Members，Package括Saved的Hide子Conversations", "ArchiveConversations，以及已派发但首轮还没落盘的Conversations。 */
+    /** 按Project旁Files找Members，Package括Saved的Hide子Conversations、ArchiveConversations，以及已派发但首轮还没落盘的Conversations。 */
     internal fun projectConversationIds(projectId: String, active: List<String>): List<String> {
         ensureIndex()
         return synchronized(this) {
@@ -720,7 +720,7 @@ class ConversationStore private constructor(
         pendingSettings[to] = settings
     }
 
-    /** 全局角色", "备援or组Members变动时，Conversations直接Quoted的ModelConfiguring仍属于有效所有权。 */
+    /** 全局角色、备援or组Members变动时，Conversations直接Quoted的ModelConfiguring仍属于有效所有权。 */
     internal fun referencedModelConfigIds(): Set<String> {
         ensureIndex()
         return synchronized(this) {
@@ -804,10 +804,10 @@ class ConversationStore private constructor(
 
     /**
      * 把 [sourceId] 的轮次Copy成New chat [targetId],Copy到 [throughTurn](0 起,含在内)为止。
-     * 源不存在", "源Files损坏", "[throughTurn] 越界", "目标已存在or历史写入Error时Back false。
+     * 源不存在、源Files损坏、[throughTurn] 越界、目标已存在or历史写入Error时Back false。
      * 已经丢失的私有FilesDon’t send进New chat，Files名经 [onMissingFiles] Back。
      * [title] 非空白时写成New chatTitle;[origin] 非空时写 `<targetId>.branch`。
-     * Title", "WebSource", "分支Source都是旁Files,写不进去不影响Conversations本身CopiedOK。
+     * Title、WebSource、分支Source都是旁Files,写不进去不影响Conversations本身CopiedOK。
      */
     @Synchronized
     fun branch(
@@ -836,7 +836,7 @@ class ConversationStore private constructor(
         onMissingFiles: (List<String>) -> Unit = {},
     ): Boolean = copyBranch(sourceId, targetId, beforeTurn, includeTurn = false, title, origin, checkActive, onMissingFiles)
 
-    /** [branch] 和 [branchBefore] 共用:Copy [sourceId] 的前 [turn] 轮([includeTurn] 时连这一轮),再写Title", "WebSource", "分支Source。 */
+    /** [branch] 和 [branchBefore] 共用:Copy [sourceId] 的前 [turn] 轮([includeTurn] 时连这一轮),再写Title、WebSource、分支Source。 */
     private fun copyBranch(
         sourceId: String, targetId: String, turn: Int, includeTurn: Boolean, title: String?, origin: BranchOrigin?,
         checkActive: () -> Unit, onMissingFiles: (List<String>) -> Unit,
@@ -875,7 +875,7 @@ class ConversationStore private constructor(
         return true
     }
 
-    /** 分支Source:从哪个Conversations的第几轮分出来的;None", "读不到为 null。放在 `<id>.branch` 里。 */
+    /** 分支Source:从哪个Conversations的第几轮分出来的;None、读不到为 null。放在 `<id>.branch` 里。 */
     @Synchronized
     fun branchOrigin(conversationId: String): BranchOrigin? = runCatching {
         val f = branchFile(conversationId).takeIf { it.isFile } ?: return@runCatching null
@@ -930,7 +930,7 @@ class ConversationStore private constructor(
         changes.filter { it == conversationId }.map { calls(conversationId) }
             .onStart { emit(calls(conversationId)) }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
-    /** 这个Conversations存过Content(有ConversationsFiles);空编号", "读不到为 false。 */
+    /** 这个Conversations存过Content(有ConversationsFiles);空编号、读不到为 false。 */
     @Synchronized
     fun exists(conversationId: String): Boolean = file(conversationId).isFile
 
@@ -1028,7 +1028,7 @@ class ConversationStore private constructor(
 
     /**
      * 按Talk的时刻插进会话:放在Last一条不晚于它的那一轮后面,同一时刻的按存进来的先后。
-     * 寻常一轮(时刻就是Now)仍然接在Last;晚到的一轮(通话里那一轮Hang up时才写", "Chat回话Speak完才写)
+     * 寻常一轮(时刻就是Now)仍然接在Last;晚到的一轮(通话里那一轮Hang up时才写、Chat回话Speak完才写)
      * 排回它被Speak出的Location,不跑到期间先写进来的任务汇报后面。None时刻的老Records不挡Location。
      */
     private fun insertByTime(records: List<Pair<Turn, List<SharedFile>>>, record: Pair<Turn, List<SharedFile>>): List<Pair<Turn, List<SharedFile>>> {
@@ -1038,7 +1038,7 @@ class ConversationStore private constructor(
         return records.take(after + 1) + record + records.drop(after + 1)
     }
 
-    /** Change运行编号为 [runId] 的那一轮(任务Until后补Up判的结局", "Memory与SkillsNotes);找不到就不动。 */
+    /** Change运行编号为 [runId] 的那一轮(任务Until后补Up判的结局、Memory与SkillsNotes);找不到就不动。 */
     @Synchronized
     fun updateTurn(conversationId: String, runId: String, transform: (Turn) -> Turn) {
         val f = file(conversationId)
@@ -1129,12 +1129,12 @@ class ConversationStore private constructor(
         /** App 进程里共用的那一份(读写都在它的锁里串行)。 */
         fun shared(context: Context): ConversationStore = (context.applicationContext as com.wangzan101.vexia_zovex.VexiaZovexApp).conversations
 
-        /** `current` Files里表示「New开还没Talk的Conversations」的那个Value(Conversations编号只会是字母数字", "`-`", "`_`,不会撞Up)。 */
+        /** `current` Files里表示「New开还没Talk的Conversations」的那个Value(Conversations编号只会是字母数字、`-`、`_`,不会撞Up)。 */
         private const val CURRENT_FRESH = "fresh"
 
         /** Persona切UseRecords最多留这么多条。 */
         private const val MAX_PERSONA_HISTORY = 50
-        /** Conversations自己的运行Settings；不是一轮Conversations，不进入列表", "ArchiveorExport。 */
+        /** Conversations自己的运行Settings；不是一轮Conversations，不进入列表、ArchiveorExport。 */
         private const val SETTINGS_SUFFIX = ".settings.json"
         private const val DESK_PARENT_SUFFIX = ".desk_parent"
     }
@@ -1176,7 +1176,7 @@ data class ConversationSummary(
     /** 第一句是经哪个 AI Speak的(别的 AI 开的Conversations);在 Vexia Zovex 里开的为 null。 */
     val via: String? = null,
 ) {
-    /** Sidebar副Title", "「别的 AI 的Conversations」里写的Source:别的 AI 开的写「经 …」,CLI 开的(`mcp-` Conversations)写「From a computer」;都不是为 null。 */
+    /** Sidebar副Title、「别的 AI 的Conversations」里写的Source:别的 AI 开的写「经 …」,CLI 开的(`mcp-` Conversations)写「From a computer」;都不是为 null。 */
     val origin: Origin? get() = via?.takeIf { it.isNotBlank() }?.let { Origin.Via(it) }
         ?: Origin.Computer.takeIf { com.wangzan101.vexia_zovex.core.remote.RemoteTaskService.isConversation(id) }
 
@@ -1196,7 +1196,7 @@ data class PersonaSwitch(val at: Long, val from: String?, val to: String)
 data class BranchOrigin(val parentId: String, val parentTurn: Int, val afterTurn: Boolean, val at: Long)
 
 /**
- * User此刻在哪个Conversations:App 里New开", "还没Speak过话的是 [Fresh],正在看的(or在Floating capsule里刚From", "接着Speak的)是 [Open];NoneRecords(没进过 Vexia Zovex", "旧Versions)为 null。
+ * User此刻在哪个Conversations:App 里New开、还没Speak过话的是 [Fresh],正在看的(or在Floating capsule里刚From、接着Speak的)是 [Open];NoneRecords(没进过 Vexia Zovex、旧Versions)为 null。
  * Floating capsule据此接着该接的那个,而不是按「哪个ConversationsFilesLast被写过」去猜——New开的ConversationsNo files yet,猜出来的会是Previous match。
  */
 sealed interface CurrentChat {
@@ -1205,5 +1205,5 @@ sealed interface CurrentChat {
     data class Open(val id: String) : CurrentChat
 }
 
-/** Conversations从哪一页From:URL", "主机名", "页面Title(None为空串)。 */
-data class PageOrigin(val url: String, val host: String, val title: String = " ")
+/** Conversations从哪一页From:URL、主机名、页面Title(None为空串)。 */
+data class PageOrigin(val url: String, val host: String, val title: String = "")

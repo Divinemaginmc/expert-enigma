@@ -42,7 +42,7 @@ class ScreenRecoveryTest {
         val tools = toolDispatcher(screen)
         val executor = ActionExecutor(tools, OperationGuards(), null,
             gate = { throw failure }, recorder = ActionRecorder(RunSink.NONE), autonomous = true)
-        val result = executor.run(Part.ToolCall("tap", "phone_tap", " ""{"x":10,"y":20}" ""), Origin.Model(1))
+        val result = executor.run(Part.ToolCall("tap", "phone_tap", """{"x":10,"y":20}"""), Origin.Model(1))
         assertTrue(result is ActionOutcome.Ran)
         val content = (result as ActionOutcome.Ran).content
         assertEquals(JsonPrimitive(false), content["executed"])

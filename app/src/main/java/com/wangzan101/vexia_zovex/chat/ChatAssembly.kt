@@ -41,7 +41,7 @@ internal fun canReadAloud(settings: VoiceSettingsState, catalog: VoiceCatalogSna
 }
 
 /**
- * Conversations页 [ChatViewModel] 的装配:把任务Medium心", "ConversationsRecords", "Voice", "Attachments", "前台(含它的 brain 和起Title)等接Up。
+ * Conversations页 [ChatViewModel] 的装配:把任务Medium心、ConversationsRecords、Voice、Attachments、前台(含它的 brain 和起Title)等接Up。
  * 由 [VexiaZovexApp.chat] 建一份,跟进程走。
  */
 internal fun chatViewModel(app: VexiaZovexApp): ChatViewModel = with(app) {
@@ -62,7 +62,7 @@ internal fun chatViewModel(app: VexiaZovexApp): ChatViewModel = with(app) {
                 override fun withdrawSteer(conversationId: String, messageId: String) = taskState.run(conversationId)?.withdrawSteer(messageId) ?: false
                 override fun show(conversationId: String) = taskState.show(conversationId)
 
-                // 按Down那一刻就Use成该Conversations任务的编号:之后切了Conversations", "or那个任务Use了,动作也不会落到别的任务Up
+                // 按Down那一刻就Use成该Conversations任务的编号:之后切了Conversations、or那个任务Use了,动作也不会落到别的任务Up
                 private fun key(conversationId: String) = taskState.run(conversationId)?.key
                 override fun cancelIn(conversationId: String) { key(conversationId)?.let { TaskService.cancel(app, it) } }
                 override fun resumeIn(conversationId: String) { key(conversationId)?.let { TaskService.resume(app, it) } }

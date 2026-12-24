@@ -31,7 +31,7 @@ class GuideCatalogTest {
         File(dir, "SKILL.md").writeText("---\nname: report\n---\n用 scripts/tabulate.py 汇总。")
         File(dir, "scripts").mkdirs()
         File(dir, "scripts/manifest.json").writeText(
-            " ""[{"file":"scripts/tabulate.py","runnable":true},{"file":"scripts/fetch.mjs","runnable":true,"network":true},{"file":"scripts/missing.py","runnable":true}]" "",
+            """[{"file":"scripts/tabulate.py","runnable":true},{"file":"scripts/fetch.mjs","runnable":true,"network":true},{"file":"scripts/missing.py","runnable":true}]""",
         )
         File(dir, "scripts/tabulate.py").writeText("print(1)")
         File(dir, "scripts/fetch.mjs").writeText("1")
@@ -70,7 +70,7 @@ class GuideCatalogTest {
         val on = catalog.view("report", note = toolsNote(true)) as GuideView.Found
         assertTrue(on.content.startsWith(SANDBOX_TOOLS_NOTE))
         assertEquals("skills/report", catalog.scriptSource(on.info))
-        // 同步进Sandbox的只有清单和清单里列出", "确实存在的Files
+        // 同步进Sandbox的只有清单和清单里列出、确实存在的Files
         assertEquals(setOf("skills/report/scripts/manifest.json", "skills/report/scripts/tabulate.py", "skills/report/scripts/fetch.mjs"), catalog.scriptFiles().keys)
     }
 
@@ -81,7 +81,7 @@ class GuideCatalogTest {
             ScriptEntry("scripts/fetch.mjs", runnable = true, network = true),
             ScriptEntry("scripts/login.py", runnable = false, reason = "需要AccountGrant"),
         )
-        val call = Part.ToolCall("v1", "skill_read", " ""{"name":"report"}" "")
+        val call = Part.ToolCall("v1", "skill_read", """{"name":"report"}""")
         val r = Json.parseToJsonElement(toolDispatcher(FakeScreen(), skills = catalog, sandbox = sb).execute(call).content.toString()).jsonObject
         assertEquals("skills/report", r["scriptSource"]!!.jsonPrimitive.content)
         val scripts = r["scripts"]!!.jsonArray.map { it.jsonObject }

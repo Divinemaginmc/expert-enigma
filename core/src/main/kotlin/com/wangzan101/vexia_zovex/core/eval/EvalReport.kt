@@ -26,7 +26,7 @@ object EvalReport {
         totalWallMs: Long? = null,
         /** 同时跑几题(evalParallel);1 为串行。 */
         parallel: Int = 1,
-        /** 回放评测(evalVariants)里先跑", "用来Remember路线的原题;单列一节,不计入指标。 */
+        /** 回放评测(evalVariants)里先跑、用来Remember路线的原题;单列一节,不计入指标。 */
         originals: List<Pair<TaskScore, Observed>> = emptyList(),
         /** 跑完没清掉的TestData(题 id 到Speak明,例如没删掉的Mini apps);和DataMark列在同一节。 */
         leftovers: List<Pair<String, String>> = emptyList(),
@@ -72,9 +72,9 @@ object EvalReport {
         sb.appendLine("| ModelWait占比 | ${percent(scores.sumOf { it.second.modelMs }, wallT)} |")
         sb.appendLine("| Tools执行占比 | ${percent(scores.sumOf { it.second.toolMs }, wallT)} |")
         val waitT = scores.sumOf { it.second.waitMs }
-        // 为节奏有意停的Time(各Calls的 waitMs:动作前的停留", "对外动作的Interval);一条都None就是没量到,不写 0%
+        // 为节奏有意停的Time(各Calls的 waitMs:动作前的停留、对外动作的Interval);一条都None就是没量到,不写 0%
         sb.appendLine("| 其Medium节奏停留占比 | ${if (waitT == 0L) "(暂NoneData)" else percent(waitT, wallT)} |")
-        // 各步耗时拆开(见 StepTiming):等界面稳定", "一段一段Type", "读控件树", "Screenshot", "认字", "动作本身;旧RecordsNone就不写
+        // 各步耗时拆开(见 StepTiming):等界面稳定、一段一段Type、读控件树、Screenshot、认字、动作本身;旧RecordsNone就不写
         // (为节奏停的就是Up一行)
         val stepT = scores.mapNotNull { it.second.metrics }
         if (stepT.any { it.settleMs + it.typeMs > 0 }) {
@@ -87,7 +87,7 @@ object EvalReport {
             sb.appendLine("| 其Medium认屏UpText占比 | ${percent(stepT.sumOf { it.ocrMs }, wallT)} |")
             sb.appendLine("| 其Medium动作本身占比 | ${percent(stepT.sumOf { it.gestureMs }, wallT)} |")
         }
-        // Model", "Tools之外:等UserAnswerorApprove", "Retry退避", "界面开销;三项加起来是 100%
+        // Model、Tools之外:等UserAnswerorApprove、Retry退避、界面开销;三项加起来是 100%
         val otherT = (wallT - scores.sumOf { it.second.modelMs } - scores.sumOf { it.second.toolMs }).coerceAtLeast(0)
         sb.appendLine("| Other/等User占比 | ${percent(otherT, wallT)} |")
         sb.appendLine("| 回放命Medium | ${scores.sumOf { it.second.replayHits }} |")
@@ -129,9 +129,9 @@ object EvalReport {
         sb.appendLine("| id | 结局 | Pass | 类别 | Check | Steps | 秒数 | Input token | Cache hits率 | Output token |")
         sb.appendLine("|---|---|---|---|---|---|---|---|---|---|")
         scores.forEach { (s, o) ->
-            // 交出了Answer", "判Down来Could not finish it的:写判的结局
+            // 交出了Answer、判Down来Could not finish it的:写判的结局
             val judged = o.judged?.takeIf { Scoring.recorded(o) !== o }?.let { "(判:$it)" }.orEmpty()
-            sb.appendLine("| ${s.id} | ${o.outcome}$judged${s.handedOver?.let { "(交给User:$it)" }.orEmpty()} | ${if (s.passed) "是" else "否"} | ${s.failureClass?.name ?: " "} | ${o.verdict ?: " "} | ${o.steps} | " +
+            sb.appendLine("| ${s.id} | ${o.outcome}$judged${s.handedOver?.let { "(交给User:$it)" }.orEmpty()} | ${if (s.passed) "是" else "否"} | ${s.failureClass?.name ?: ""} | ${o.verdict ?: ""} | ${o.steps} | " +
                 "${num(o.wallMs / 1000.0)} | ${o.inputTokens} | ${percent(o.cachedTokens, o.inputTokens)} | ${o.outputTokens} |")
         }
         sb.appendLine()
@@ -155,7 +155,7 @@ object EvalReport {
         sb.appendLine("## Leave题目范围的 App(只Records,不算Error)")
         sb.appendLine()
         val drift = scores.filter { it.first.leftScope.isNotEmpty() }
-        if (drift.isEmpty()) sb.appendLine("None。") else drift.forEach { (s, _) -> sb.appendLine("- ${s.id}:${s.leftScope.joinToString("", "")}") }
+        if (drift.isEmpty()) sb.appendLine("None。") else drift.forEach { (s, _) -> sb.appendLine("- ${s.id}:${s.leftScope.joinToString("、")}") }
         sb.appendLine()
 
         sb.appendLine("## 留Down的TestDataMark(需人工Clear)")
@@ -166,7 +166,7 @@ object EvalReport {
     }
 
     /**
-     * 「运行Small结」一节:有Run records的题按 [RunMetrics] 汇总(第一次反馈", "来回次数", "Time去向;批里的子步不重复计),
+     * 「运行Small结」一节:有Run records的题按 [RunMetrics] 汇总(第一次反馈、来回次数、Time去向;批里的子步不重复计),
      * 再逐题一行。None一题有Records时不出这一节。
      */
     private fun metricsSection(sb: StringBuilder, scores: List<Pair<TaskScore, Observed>>) {
@@ -175,7 +175,7 @@ object EvalReport {
         val st = RunStats.of(rows.map { it.second })
         sb.appendLine("## 运行Small结")
         sb.appendLine()
-        sb.appendLine("按Run records算(${rows.size} 题):Time从 Vexia Zovex From处理算起,读", "Actions按执行入口给的种类分,批里的子步不重复计。")
+        sb.appendLine("按Run records算(${rows.size} 题):Time从 Vexia Zovex From处理算起,读、Actions按执行入口给的种类分,批里的子步不重复计。")
         sb.appendLine()
         sb.appendLine("| 指标 | Value |")
         sb.appendLine("|---|---|")
@@ -185,7 +185,7 @@ object EvalReport {
         sb.appendLine("| Model thinking占比 | ${percent(st.modelMs, st.totalMs)} |")
         sb.appendLine("| Reading the screen占比 | ${percent(st.observeMs, st.totalMs)} |")
         sb.appendLine("| Actions占比 | ${percent(st.actMs, st.totalMs)} |")
-        sb.appendLine("| Other(Wait", "Retry)占比 | ${percent(st.otherMs, st.totalMs)} |")
+        sb.appendLine("| Other(Wait、Retry)占比 | ${percent(st.otherMs, st.totalMs)} |")
         sb.appendLine()
         sb.appendLine("| id | 秒数 | 第一次反馈(秒) | 来回 | All请求 | Model(秒) | Reading the screen(秒) | Actions(秒) | Other(秒) | 读 / Actions次数 | token |")
         sb.appendLine("|---|---|---|---|---|---|---|---|---|---|---|")
@@ -215,7 +215,7 @@ object EvalReport {
     fun gate(baseline: List<TaskScore>, treated: List<TaskScore>): Gate {
         val reasons = mutableListOf<String>()
         val fs = treated.count { it.falseSuccess }
-        if (fs > 0) reasons += "带Skills的一轮有 $fs 题假OK(${treated.filter { it.falseSuccess }.joinToString("", "") { it.id }})"
+        if (fs > 0) reasons += "带Skills的一轮有 $fs 题假OK(${treated.filter { it.falseSuccess }.joinToString("、") { it.id }})"
         val b = baseline.count { it.passed }
         val t = treated.count { it.passed }
         if (t < b - 1) reasons += "办成数 $t 比基线 $b 少了 ${b - t} 题(最多Allow少 1 题)"
@@ -223,7 +223,7 @@ object EvalReport {
     }
 
     /**
-     * 基线与带Skills两轮的对比Report:Success rate", "假OK率", "未核实OK,有观察Data时再加Steps与耗时Medium位数;
+     * 基线与带Skills两轮的对比Report:Success rate、假OK率、未核实OK,有观察Data时再加Steps与耗时Medium位数;
      * 每份学到的Skills被用了几次([skillUse]);Last是门槛Conclusion。
      */
     fun compare(

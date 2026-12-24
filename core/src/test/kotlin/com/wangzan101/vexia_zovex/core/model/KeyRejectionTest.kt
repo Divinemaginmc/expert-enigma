@@ -22,8 +22,8 @@ class KeyRejectionTest {
     }
 
     /**
-     * 「这把密钥被拒」只有一处判定:鉴权Error耗尽;限流", "额度/余额用完", "这个Model额度为零(都按Account算)冷却;
-     * 403 没开通这个Model只在这次请求里Use Key", "不记账;Model不存在", "Invalid arguments", "Server端故障都不Use Key。Package在别的异常里也认得出。
+     * 「这把密钥被拒」只有一处判定:鉴权Error耗尽;限流、额度/余额用完、这个Model额度为零(都按Account算)冷却;
+     * 403 没开通这个Model只在这次请求里Use Key、不记账;Model不存在、Invalid arguments、Server端故障都不Use Key。Package在别的异常里也认得出。
      */
     @Test fun `key rejection is judged in one place for every rotation path`() {
         assertEquals(KeyRejection(401, null), keyRejectionOf(ModelError.Auth()))
@@ -75,7 +75,7 @@ class KeyRejectionTest {
         override fun accepted(key: String) { accepted += key }
     }
 
-    /** 所有轮Use入口共用的规则:只有这把真用OK了才报 accepted;被拒", "别的Error(Server端错", "参数错)都不算。 */
+    /** 所有轮Use入口共用的规则:只有这把真用OK了才报 accepted;被拒、别的Error(Server端错、参数错)都不算。 */
     @Test fun `only a key that actually succeeded is reported as accepted`() = runTest {
         val generic = Ledger()
         withKeyRotation(

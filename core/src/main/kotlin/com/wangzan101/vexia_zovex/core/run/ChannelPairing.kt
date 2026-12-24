@@ -6,8 +6,8 @@ import kotlin.random.asKotlinRandom
 
 /**
  * Messaging channels绑定机主时用的Pairing code和PairingInstructions,各渠道共用一份:
- * - 码:从 [ALPHABET](去掉了易混的 I", "O", "0", "1)里均匀取 [length] 个字符;Discord", "Slack 6 位,Telegram 9 位(进 /start 深链)。
- * - Discord", "Slack:Settings页教User私信 [command](`!pair 码`);收的时候 `!pair`", "`/pair`", "`pair` 带码or只发码都认([matches])。
+ * - 码:从 [ALPHABET](去掉了易混的 I、O、0、1)里均匀取 [length] 个字符;Discord、Slack 6 位,Telegram 9 位(进 /start 深链)。
+ * - Discord、Slack:Settings页教User私信 [command](`!pair 码`);收的时候 `!pair`、`/pair`、`pair` 带码or只发码都认([matches])。
  *   Pairing之后再收到这类Instructions([isPairingCommand])不当成任务。
  * - Telegram:用 `t.me/<bot>?start=码` 深链,Bot收到的是 `/start 码`([startPayload]);Pairing后再收到 `/start` 也不当成任务([isStartCommand])。
  */
@@ -15,7 +15,7 @@ object ChannelPairing {
     const val ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     /** Settings页教User发的Instructions前缀。 */
     const val COMMAND = "!pair"
-    /** Pairing code长度:Discord", "Slack 让User手打,6 位;Telegram 放在深链里,9 位。 */
+    /** Pairing code长度:Discord、Slack 让User手打,6 位;Telegram 放在深链里,9 位。 */
     const val CODE_LENGTH = 6
     const val TELEGRAM_CODE_LENGTH = 9
     const val START = "/start"
@@ -28,7 +28,7 @@ object ChannelPairing {
     fun generate(length: Int = CODE_LENGTH, random: Random = SecureRandom().asKotlinRandom()): String =
         buildString(length) { repeat(length) { append(ALPHABET[random.nextInt(ALPHABET.length)]) } }
 
-    /** Settings页Show", "Copy给User的那句Instructions。 */
+    /** Settings页Show、Copy给User的那句Instructions。 */
     fun command(code: String): String = "$COMMAND $code"
 
     fun isPairingCommand(text: String): Boolean {
@@ -36,7 +36,7 @@ object ChannelPairing {
         return COMMAND_PREFIXES.any { t.startsWith(it, ignoreCase = true) }
     }
 
-    /** 一条Messages里的Pairing code:去掉Instructions前缀(`!pair`", "`/pair`", "`pair`),None前缀就是整条;空Messages为 null。 */
+    /** 一条Messages里的Pairing code:去掉Instructions前缀(`!pair`、`/pair`、`pair`),None前缀就是整条;空Messages为 null。 */
     fun parse(text: String): String? {
         val t = text.trim()
         if (t.isEmpty()) return null

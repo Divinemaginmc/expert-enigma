@@ -10,7 +10,7 @@ import org.junit.Test
 
 /** 胶囊卡片的Input框:Collapse时没Send的字留着,Speak的话接在后面。 */
 class CardInputUiTest {
-    private val screen = PendingScreen(CapturedScreen(null, UserScreen(" ", 0L, "com.android.settings", "Settings")), null)
+    private val screen = PendingScreen(CapturedScreen(null, UserScreen("", 0L, "com.android.settings", "Settings")), null)
 
     @Test fun collapsingKeepsTheDraftButClosesTheFieldAndDropsTheScreen() {
         val ui = CardInputUi(open = true, draft = "帮我把这段", screen = screen).collapsed()
@@ -26,6 +26,6 @@ class CardInputUiTest {
     }
 
     @Test fun spokenTextKeepsTheAttachedScreen() {
-        assertSame(screen, CardInputUi(draft = " ", screen = screen).withSpoken("这个怎么回").screen)
+        assertSame(screen, CardInputUi(draft = "", screen = screen).withSpoken("这个怎么回").screen)
     }
 }

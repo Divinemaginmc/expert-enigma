@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Sandbox在宿主Up的Directory:`files/sandbox/` Down的根Files系统", "Workspace", "Skills", "/proc 替身;PRoot 的临时Directory在缓存里;
+ * Sandbox在宿主Up的Directory:`files/sandbox/` Down的根Files系统、Workspace、Skills、/proc 替身;PRoot 的临时Directory在缓存里;
  * 可执行Files只在 [nativeDir](安卓 10 起DataDirectory里的Files不能 execve)。
  */
 class SandboxDirs internal constructor(
@@ -32,7 +32,7 @@ class SandboxDirs internal constructor(
     val work: File get() = File(root, "work")
     val skills: File get() = File(root, "skills")
     val procStandIns: File get() = File(root, "proc")
-    /** 各Workspace共享", "Sandbox可写的 MCP Package缓存(装OK npm/pypi Package,非UserData)。 */
+    /** 各Workspace共享、Sandbox可写的 MCP Package缓存(装OK npm/pypi Package,非UserData)。 */
     val mcpCache: File get() = File(root, "mcp-cache")
     /** User家Directory(Sandbox里的 /root):放在根Files系统之外,UseRuntime时不动;Reset时随 `files/sandbox/` 一起删。 */
     val home: File get() = File(root, "home")
@@ -43,20 +43,20 @@ class SandboxDirs internal constructor(
     fun lib(name: String): File = File(nativeDir, name)
 
     /**
-     * 删", "UseSandbox里的命令写得到的整棵Directory(Workspace", "Runtime)都经这里:拿着 [tree] 的独占License在 IO 线程里做,
-     * 等在跑的命令和别的写入都Until才From,做完之前New的命令", "Import也等着,免得一边删一边有人往里写。
+     * 删、UseSandbox里的命令写得到的整棵Directory(Workspace、Runtime)都经这里:拿着 [tree] 的独占License在 IO 线程里做,
+     * 等在跑的命令和别的写入都Until才From,做完之前New的命令、Import也等着,免得一边删一边有人往里写。
      * 代价:删一个LargeDirectory要多久,所有Conversations的Sandbox命令就要等多久。等License时情况可能变了(比如Conversations又有了任务),
      * 要看的条件在 [block] 里拿到License后再查。
      */
     suspend fun <T> exclusiveWrite(block: suspend () -> T): T = tree.exclusive { withContext(Dispatchers.IO) { block() } }
 
-    /** 删掉 [key] 对应的整个Workspace(按句柄删", "不跟进链接,见 [exclusiveWrite])。 */
+    /** 删掉 [key] 对应的整个Workspace(按句柄删、不跟进链接,见 [exclusiveWrite])。 */
     suspend fun deleteWorkspace(key: WorkspaceKey) = deleteWorkDir(workspace(key).name)
 
     /**
      * 删掉 `work/` Down名为 [dirName] 的Workspace。本来就None(没往里写过东西)时直接Back,不拿独占License:
-     * 拿独占License要收回所有租约([SandboxTree.lease]),别的Conversations开着的Terminal", "在跑的 stdio MCP server 都会被停掉,而这里什么也None删。
-     * 这一查在License之外:已经拿到共享License", "还没建出Directory的写入(命令", "ImportAttachments", "存屏幕)不再等它做完,
+     * 拿独占License要收回所有租约([SandboxTree.lease]),别的Conversations开着的Terminal、在跑的 stdio MCP server 都会被停掉,而这里什么也None删。
+     * 这一查在License之外:已经拿到共享License、还没建出Directory的写入(命令、ImportAttachments、存屏幕)不再等它做完,
      * 它建出的Workspace会留Down来,在Settings的「Space used」里列成「Deleted chat」,可以清掉。
      */
     suspend fun deleteWorkDir(dirName: String) {
@@ -75,7 +75,7 @@ class SandboxDirs internal constructor(
 
     /**
      * None yet [home] 时建出来:根Files系统里原有的 /root 整个搬过去(同一分区Rename chat,只搬这一次),原处留一个空Directory作挂载点。
-     * 搬不动就保留原状", "不挡命令:[home] 不存在时 [ProcRunner.argv] 不绑,命令照旧用根Files系统里的 /root。
+     * 搬不动就保留原状、不挡命令:[home] 不存在时 [ProcRunner.argv] 不绑,命令照旧用根Files系统里的 /root。
      */
     internal fun ensureHome() {
         if (Files.isDirectory(home.toPath(), LinkOption.NOFOLLOW_LINKS) || !rootfs.isDirectory) return
@@ -99,7 +99,7 @@ class SandboxDirs internal constructor(
 
     private fun conversationDirName(id: String): String =
         if (SAFE_ID.matches(id)) "c-$id"
-        else "h-" + MessageDigest.getInstance("SHA-256").digest(id.toByteArray()).joinToString(" ") { "%02x".format(it) }.take(32)
+        else "h-" + MessageDigest.getInstance("SHA-256").digest(id.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
 
     private companion object {
         val SAFE_ID = Regex("^[A-Za-z0-9_-]{1,100}$")

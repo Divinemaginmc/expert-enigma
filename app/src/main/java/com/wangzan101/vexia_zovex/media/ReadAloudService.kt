@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** null 时撤Down媒体Notifications，Package括Until", "Error和被普通Audio替Use。 */
+/** null 时撤Down媒体Notifications，Package括Until、Error和被普通Audio替Use。 */
 internal fun VoicePlayback.readingMediaState(reading: Boolean): Int? = if (!reading) null else when (this) {
     VoicePlayback.Loading -> PlaybackState.STATE_BUFFERING
     VoicePlayback.Playing -> PlaybackState.STATE_PLAYING

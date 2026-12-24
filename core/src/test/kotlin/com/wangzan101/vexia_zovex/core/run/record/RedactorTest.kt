@@ -16,17 +16,17 @@ class RedactorTest {
         fun gone(s: String) { assertFalse(s, s.contains(key)); assertFalse(s, s.contains("Ab8RN6Lq_x-Zt3VwP0kJ9sYcH2mE4uFgD7aB")) }
         assertEquals("key=*** ok", Redactor.text("key=$key ok"))
         gone(Redactor.evidence("Key: $key"))
-        gone(Redactor.args(verb("phone_type_text"), " ""{"text":"$key"}" "", secretField = false))
-        gone(Redactor.pageData(" ""{"value":"$key"}" ""))
-        val n = Redactor.network(url = "https://a.test/p?x=$key", body = " ""{"k":"$key"}" "", headers = mapOf("X-Goog-Api-Key" to key, "X-Note" to key))
+        gone(Redactor.args(verb("phone_type_text"), """{"text":"$key"}""", secretField = false))
+        gone(Redactor.pageData("""{"value":"$key"}"""))
+        val n = Redactor.network(url = "https://a.test/p?x=$key", body = """{"k":"$key"}""", headers = mapOf("X-Goog-Api-Key" to key, "X-Note" to key))
         gone(n.url!!); gone(n.body!!); n.headers!!.values.forEach(::gone)
-        // 太短的", "不是开头的不算
+        // 太短的、不是开头的不算
         assertEquals("AQ.short", Redactor.text("AQ.short"))
         assertEquals("XAQ.Ab8RN6Lq_x-Zt3VwP0kJ9sY", Redactor.text("XAQ.Ab8RN6Lq_x-Zt3VwP0kJ9sY"))
     }
 
     @Test fun passwordFieldTextMasked() {
-        val out = Redactor.args(verb("phone_type_text"), " ""{"text":"hunter2","ref":"@e3","snapshotId":"s1"}" "", secretField = true)
+        val out = Redactor.args(verb("phone_type_text"), """{"text":"hunter2","ref":"@e3","snapshotId":"s1"}""", secretField = true)
         val o = Json.parseToJsonElement(out).jsonObject
         assertEquals("***", o["text"]!!.jsonPrimitive.content)
         assertEquals("@e3", o["ref"]!!.jsonPrimitive.content)
@@ -45,29 +45,29 @@ class RedactorTest {
         val t2 = Redactor.text("g=$google h=$gh")
         assertFalse(t2.contains(google)); assertFalse(t2.contains(gh))
         // 不是Password框,但参数里有 Key Look的串也要遮
-        val a = Redactor.args(verb("phone_type_text"), " ""{"text":"$key"}" "", secretField = false)
+        val a = Redactor.args(verb("phone_type_text"), """{"text":"$key"}""", secretField = false)
         assertFalse(a.contains(key))
     }
 
     @Test fun ordinaryTextKept() {
         val s = "OpenSettings,Search sky-blue 主题 task-1234 Bearer"
         assertEquals(s, Redactor.text(s))
-        val args = " ""{"text":"YouOK","pressEnter":true}" ""
+        val args = """{"text":"YouOK","pressEnter":true}"""
         assertEquals("YouOK", Json.parseToJsonElement(Redactor.args(verb("phone_type_text"), args, secretField = false)).jsonObject["text"]!!.jsonPrimitive.content)
-        assertEquals(" ""{"ref":"@e1","snapshotId":"s"}" "", Redactor.args(verb("phone_tap"), " ""{"ref":"@e1","snapshotId":"s"}" "", secretField = false))
+        assertEquals("""{"ref":"@e1","snapshotId":"s"}""", Redactor.args(verb("phone_tap"), """{"ref":"@e1","snapshotId":"s"}""", secretField = false))
     }
 
     private fun scriptCode(code: String): String {
-        val args = " ""{"code":${kotlinx.serialization.json.JsonPrimitive(code)}}" ""
+        val args = """{"code":${kotlinx.serialization.json.JsonPrimitive(code)}}"""
         return Json.parseToJsonElement(Redactor.args(verb("web_script"), args, secretField = false)).jsonObject["code"]!!.jsonPrimitive.content
     }
 
     @Test fun scriptStringLiteralsAllMasked() {
-        // 不管字怎么交出去:直接给 vexia_zovex.type", "先存变量", "拼接", "写进 DOM
+        // 不管字怎么交出去:直接给 vexia_zovex.type、先存变量、拼接、写进 DOM
         val c = scriptCode("const s = await vexia_zovex.snapshot();\nawait vexia_zovex.type(find(s, 'Password'), 'hunter2');\nconst pw = \"abc\" + 'def';\n" +
             "document.querySelector('#p').value = pw;\nawait vexia_zovex.type(s.elements[0], `x${'$'}{pw}y${'$'}{'zz'}`);")
         for (secret in listOf("hunter2", "abc", "def", "Password", "#p", "zz", "`x")) assertFalse(secret, secret in c)
-        // 只留形状:引号种类", "模板里表达式的Location", "代码本身
+        // 只留形状:引号种类、模板里表达式的Location、代码本身
         assertTrue(c, "vexia_zovex.type(find(s, '***'), '***')" in c)
         assertTrue(c, "\"***\" + '***'" in c)
         assertTrue(c, "`***${'$'}{pw}***${'$'}{'***'}***`" in c)

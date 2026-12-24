@@ -9,7 +9,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 import com.wangzan101.vexia_zovex.settings.ui.models.use
 
 class TaskReportExportTest {
-    private val report = TaskReport(TimelineHeader("查询 <车票> & Time", emptyList(), "Done", verdict = " ", duration = "2 分钟", modelCalls = 1),
+    private val report = TaskReport(TimelineHeader("查询 <车票> & Time", emptyList(), "Done", verdict = "", duration = "2 分钟", modelCalls = 1),
         "## 结果\n\n**最Low票价： **302 元。**Works粗体**\n\n| 车次 | 票价 |\n| --- | --- |\n| G6042 | ¥302 |\n\n- ChineseProject\n- 第二项\n\n[Source](https://example.com/?a=1&b=2)\n\n```\na < b && c\nline2\n```", emptyList())
 
     @Test fun markdownAndPlainTextKeepFullAnswerAndUnicode() {
@@ -66,7 +66,7 @@ class TaskReportExportTest {
     }
 
 
-    /** Copy", "Share", "存Files拿出 App 的目标是原字:Mini apps页面Value的Mark去掉。 */
+    /** Copy、Share、存Files拿出 App 的目标是原字:Mini apps页面Value的Mark去掉。 */
     @Test fun exportedGoalDropsPageValueMarks() {
         val asked = report.copy(header = report.header.copy(goal = "查 " + com.wangzan101.vexia_zovex.core.miniapp.PageValues.mark("牛奶")))
         val md = TaskReportExport.markdown(asked)

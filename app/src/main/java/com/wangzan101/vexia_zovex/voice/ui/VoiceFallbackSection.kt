@@ -21,7 +21,7 @@ import com.wangzan101.vexia_zovex.voice.model.VoiceModelRef
 
 /**
  * Voice input / Read aloud页Up的备援链:和ConversationsModel的备援链同一张卡片([FallbackChainCard])。
- * 链头没选", "or链头是Text as you speak的Speech input时不Show(那种Speech inputMedium途Use不了Model)。备援只列能进链的Model,不列链头自己;
+ * 链头没选、or链头是Text as you speak的Speech input时不Show(那种Speech inputMedium途Use不了Model)。备援只列能进链的Model,不列链头自己;
  * 还没进Directory的ConversationsAccount自带的Speech models,选Up时先写进Directory。
  */
 @Composable

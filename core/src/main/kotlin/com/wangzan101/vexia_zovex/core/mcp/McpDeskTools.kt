@@ -27,8 +27,8 @@ import kotlinx.serialization.json.putJsonObject
 import java.util.Base64
 
 /**
- * 别的 AI 用 Vexia Zovex 只有三件Tools:把话交给 Vexia Zovex([SEND])", "看 Vexia Zovex([READ])", "传Files和取Files([FILE])。
- * 话交给的是一段Conversations的前台,和User在 Vexia Zovex 里Type同一条路:Answer Vexia Zovex 的问题", "补一句要求", "让它Stop,都是发一句话。
+ * 别的 AI 用 Vexia Zovex 只有三件Tools:把话交给 Vexia Zovex([SEND])、看 Vexia Zovex([READ])、传Files和取Files([FILE])。
+ * 话交给的是一段Conversations的前台,和User在 Vexia Zovex 里Type同一条路:Answer Vexia Zovex 的问题、补一句要求、让它Stop,都是发一句话。
  * Back的Text就是那段Conversations看起来的Look(写法见 DeskTranscript),Other party原样给User看。
  *
  * [oauth] 是凭Web版 AI Grant来的那个客户端(None时凭令牌);[legacyName] 是老一代协议握手时报的客户端名。
@@ -44,7 +44,7 @@ class McpDeskTools(
     private val grantKey: String? = null,
     private val legacyName: () -> String? = { null },
 ) : McpTools {
-    /** 只Speak Vexia Zovex 是什么", "怎么用;不给Background的Tools清单(给了Other party就按Tools写步骤,替 Vexia Zovex 定怎么做)。 */
+    /** 只Speak Vexia Zovex 是什么、怎么用;不给Background的Tools清单(给了Other party就按Tools写步骤,替 Vexia Zovex 定怎么做)。 */
     override val instructions: String = INSTRUCTIONS
 
     private val names = listOf(SEND, READ, FILE)
@@ -128,7 +128,7 @@ class McpDeskTools(
         }
     }
 
-    /** Text就是Conversations里的New东西(Other party原样给User看);结构化的另带编号", "游标。 */
+    /** Text就是Conversations里的New东西(Other party原样给User看);结构化的另带编号、游标。 */
     private fun reply(r: ExternalDesk.Reply): McpToolOutput {
         val structured = buildJsonObject {
             put("conversation", r.conversation)
@@ -253,9 +253,9 @@ class McpDeskTools(
         const val FILE = "vexia_zovex_file"
 
         /**
-         * Connection时给Other party的Speak明。约定:交给 Vexia Zovex 的是User的原话,不扩写(加Up Vexia Zovex 看不到的材料);User没Speak的一概不加:要求", "限制", "
-         * 汇报哪几项和Format", "Error了怎么办", "步骤,以及Retry", "Wait", "解锁", "什么时候Stop问User。这些 Vexia Zovex 自己按PhoneUp的Settings处理,
-         * 加了就Change了User的意思,所以连理由和一个例子一起Speak给它(实测:User只Speak「Take a look懂车帝首页」,Other party补了Read only约束", "汇报Format和没装时的Speak法)。
+         * Connection时给Other party的Speak明。约定:交给 Vexia Zovex 的是User的原话,不扩写(加Up Vexia Zovex 看不到的材料);User没Speak的一概不加:要求、限制、
+         * 汇报哪几项和Format、Error了怎么办、步骤,以及Retry、Wait、解锁、什么时候Stop问User。这些 Vexia Zovex 自己按PhoneUp的Settings处理,
+         * 加了就Change了User的意思,所以连理由和一个例子一起Speak给它(实测:User只Speak「Take a look懂车帝首页」,Other party补了Read only约束、汇报Format和没装时的Speak法)。
          * 不列 Vexia Zovex 的内部规矩(写了Other party就当成要转达的规则,每句都附Up)。What it can do只用一句白话Speak几类。
          */
         const val INSTRUCTIONS = "Vexia Zovex is the user's assistant on their Android phone. It can use the phone's apps and the user's " +

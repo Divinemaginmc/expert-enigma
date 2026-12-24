@@ -25,7 +25,7 @@ sealed interface SandboxStatus {
     data class Broken(val reason: String) : SandboxStatus
 }
 
-/** 单个WorkspaceUp限的Default档(4 GiB);Settings里的Default档位", "AttachmentsImportedDefaultUp限都取这一个Value。 */
+/** 单个WorkspaceUp限的Default档(4 GiB);Settings里的Default档位、AttachmentsImportedDefaultUp限都取这一个Value。 */
 const val SANDBOX_WORKSPACE_MAX_BYTES = 4L shl 30
 
 /** Agent 接触 Linux Sandbox的唯一入口;路径都是Sandbox里的路径([SandboxPaths])。 */
@@ -66,7 +66,7 @@ interface SandboxPort {
     /** Sandbox路径对应的宿主Files;越界(含符号链接指到外面)or [forWrite] 时不在WorkspaceDown,Back null。只用来判断,读写走 [files]。 */
     fun hostPath(workspace: String, sandboxPath: String, forWrite: Boolean): File?
 
-    /** 宿主侧读写SandboxDirectory里的Files都过这一道:Open一次", "在句柄Up核实", "再在这个句柄Up读写。 */
+    /** 宿主侧读写SandboxDirectory里的Files都过这一道:Open一次、在句柄Up核实、再在这个句柄Up读写。 */
     val files: WorkspaceFileGate
 
     /** 规范化后的Sandbox路径 → (宿主根Directory, 根Down相对路径),交给 [files];SkillsDirectoryRead only,越界为 null。WorkspaceDirectory不存在时建Up。 */
@@ -97,12 +97,12 @@ interface SandboxPort {
     fun scriptManifest(skillPath: String): List<ScriptEntry>
 
     /**
-     * Runtime还没准备OK(首次启动UnpackingMedium", "orNot started yet)时:From准备并等它,最多 [timeoutMs];Back等完后的Status。
-     * Not supported的Device", "准备Error时尽FastBack。Default实现不等。
+     * Runtime还没准备OK(首次启动UnpackingMedium、orNot started yet)时:From准备并等它,最多 [timeoutMs];Back等完后的Status。
+     * Not supported的Device、准备Error时尽FastBack。Default实现不等。
      */
     suspend fun awaitReady(timeoutMs: Long): SandboxStatus = status()
 
-    /** 把 `/opt/vexia_zovex/skills` 核对成随 App 打Package的那份:多出", "缺少", "Change过的都重New同步。Error只Remember,不抛。 */
+    /** 把 `/opt/vexia_zovex/skills` 核对成随 App 打Package的那份:多出、缺少、Change过的都重New同步。Error只Remember,不抛。 */
     suspend fun prepare() {}
 
     /** [skillPath] Down的 [file] 与打Package的那份逐字节相同;不同就重New同步一次再核,仍不同为 false。 */
@@ -130,7 +130,7 @@ interface SandboxShell : Closeable {
     /** shell 退出时的退出码;被信号杀死是 128 + 信号。 */
     val exited: Deferred<Int>
 
-    /** 被 [SandboxTree] 的独占License收回(Reset", "清Workspace)后为 true。 */
+    /** 被 [SandboxTree] 的独占License收回(Reset、清Workspace)后为 true。 */
     val revoked: StateFlow<Boolean>
 
     /** Change窗口LargeSmall;实现Not supported时什么也不做。 */

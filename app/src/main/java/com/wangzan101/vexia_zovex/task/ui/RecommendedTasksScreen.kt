@@ -64,8 +64,8 @@ import kotlinx.coroutines.withContext
 import com.wangzan101.vexia_zovex.chat.ui.ChatCopy
 
 /**
- * Saved tasks页。平时点一条就是用它:交给 [onUse] 开New chat", "填进Input框(带空要填的先弹填空框);
- * Change", "删", "调顺序在RightUp「Edit」里,Edit时点一条是Change它。
+ * Saved tasks页。平时点一条就是用它:交给 [onUse] 开New chat、填进Input框(带空要填的先弹填空框);
+ * Change、删、调顺序在RightUp「Edit」里,Edit时点一条是Change它。
  */
 @Composable
 fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUse: (String) -> Unit = {}) {
@@ -147,7 +147,7 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
                                             ListRow(null, task.title, preview.takeIf { it != task.title }, first = first, onClick = open) { dragHandle() }
                                         }
                                     }
-                                    // 平时:点一行开New chat", "填进Input框
+                                    // 平时:点一行开New chat、填进Input框
                                     else -> ListRow(VexiaZovexIcons.Message, task.title, preview.takeIf { it != task.title }, first = first, onClick = open) {
                                         RowChevron()
                                     }
@@ -215,7 +215,7 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
 }
 
 @Composable
-internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?, onDismiss: () -> Unit, seedPrompt: String = " ") {
+internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?, onDismiss: () -> Unit, seedPrompt: String = "") {
     var title by rememberSaveable { mutableStateOf(initial?.title ?: seedPrompt.lineSequence().firstOrNull().orEmpty().take(60)) }
     var prompt by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         val text = initial?.prompt ?: seedPrompt
@@ -223,7 +223,7 @@ internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: Recomme
     }
     var fillIn by rememberSaveable { mutableStateOf(initial?.fillIn == true) }
     var addingField by rememberSaveable { mutableStateOf(false) }
-    var fieldName by rememberSaveable { mutableStateOf(" ") }
+    var fieldName by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<RecommendedTaskError?>(null) }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -303,7 +303,7 @@ internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: Recomme
                 val text = prompt.text.replaceRange(start, prompt.selection.max, token)
                 prompt = TextFieldValue(text, TextRange(start + token.length))
                 fillIn = true
-                fieldName = " "
+                fieldName = ""
                 addingField = false
                 error = null
             }, enabled = !saving && TaskTemplate.validName(fieldName.trim()), modifier = Modifier.testTag("task-field-insert")) {

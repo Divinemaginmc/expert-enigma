@@ -47,7 +47,7 @@ internal fun rememberCallVoiceBriefing(
     var open by remember { mutableStateOf(false) }
     var starting by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<String?>(null) }
-    var label by remember { mutableStateOf(" ") }
+    var label by remember { mutableStateOf("") }
     var attempt by remember { mutableIntStateOf(0) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         detail = context.getString(if (granted) R.string.calls_voice_briefing_permission_granted else R.string.calls_voice_briefing_permission_denied)

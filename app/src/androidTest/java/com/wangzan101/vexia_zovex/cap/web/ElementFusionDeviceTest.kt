@@ -44,7 +44,7 @@ import com.wangzan101.vexia_zovex.cap.phone.PhoneServices
 
 /**
  * 真机Test:有 DevTools 会话时,Reading the screen把页面Script的元素表和None障碍树合起来。
- * Test页(fusion.html)有普通按钮", "只挂监Listen器的 div", "开放与封闭的 shadow 按钮", "同源框架和跨源框架里的按钮
+ * Test页(fusion.html)有普通按钮、只挂监Listen器的 div、开放与封闭的 shadow 按钮、同源框架和跨源框架里的按钮
  * (跨源框架用第二个资源域名 fixtures2.androidplatform.net 给出,不走网络;本机回环明文 HTTP 被网络安全Strategy拦着,用不Up)。
  * DevTools 会话:产品的入口给不出时,Test自己经本进程的抽象套接字连Up(找目标靠给页面打记号)。连不Up就Skipped。
  */
@@ -52,7 +52,7 @@ import com.wangzan101.vexia_zovex.cap.phone.PhoneServices
 class ElementFusionDeviceTest(private val mobile: Boolean) {
     private val instr = InstrumentationRegistry.getInstrumentation()
     private val ctx = instr.targetContext
-    /** 本Test自己的一份:Use会话Source", "连法都不影响别的Test。 */
+    /** 本Test自己的一份:Use会话Source、连法都不影响别的Test。 */
     private val devtools = WebDevtools(PhoneServices.of(InstrumentationRegistry.getInstrumentation().targetContext).hub::openDevtoolsSocket)
     private lateinit var host: WebHost
     private lateinit var tab: WebTab
@@ -76,7 +76,7 @@ class ElementFusionDeviceTest(private val mobile: Boolean) {
             host.attach(tab)
         }
         screen = WebScreen({ tab }, host, SystemClock::uptimeMillis)
-        // 桌面版(仿真宽视口", "Input 坐标另有倍数)与Mobile各跑一遍
+        // 桌面版(仿真宽视口、Input 坐标另有倍数)与Mobile各跑一遍
         devtools.setSiteMode(SITE, mobile)
         runBlocking {
             assertTrue("load", tab.load(fixture("fusion.html")))
@@ -150,7 +150,7 @@ class ElementFusionDeviceTest(private val mobile: Boolean) {
         assertTrue("$times", times.max() < 2_500)
     }
 
-    /** 跨源框架加载完", "合并结果里有它的按钮再读;最多等 5 秒。 */
+    /** 跨源框架加载完、合并结果里有它的按钮再读;最多等 5 秒。 */
     private suspend fun readFused(): ScreenSnapshot {
         val end = SystemClock.elapsedRealtime() + 5_000
         var s = screen.snapshot()
@@ -170,7 +170,7 @@ class ElementFusionDeviceTest(private val mobile: Boolean) {
 
     private suspend fun waitLog(want: String): String {
         val end = SystemClock.elapsedRealtime() + 3_000
-        var log = " "
+        var log = ""
         while (SystemClock.elapsedRealtime() < end) {
             log = js("JSON.stringify(window.__log)")
             if (want in log) return log

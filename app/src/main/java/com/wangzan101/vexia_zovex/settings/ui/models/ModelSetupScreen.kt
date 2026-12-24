@@ -75,9 +75,9 @@ import com.wangzan101.vexia_zovex.voice.ui.VoiceHubSection
 import com.wangzan101.vexia_zovex.voice.ui.voiceState
 
 /**
- * Set up a model:Roles(Main model", "Vision model", "Light model)和Providers两块。首次Up手时 [onboarding] 为真
+ * Set up a model:Roles(Main model、Vision model、Light model)和Providers两块。首次Up手时 [onboarding] 为真
  * (Providers在前,底部有分页点和「Next」);Settings › Model([ModelsScreen])也是这一页,Title和Steer语不同,None底部按钮。
- * 选Roles", "ProvidersDetails", "Providers的AllModel是这一页里的子页面。Up手时「Next」选OKMain model才可点,点了调 [onDone];
+ * 选Roles、ProvidersDetails、Providers的AllModel是这一页里的子页面。Up手时「Next」选OKMain model才可点,点了调 [onDone];
  * 「Not now」一直能点,同样调 [onDone],没配Model也能进 App。
  */
 @Composable
@@ -130,7 +130,7 @@ fun ModelSetupScreen(
     var pickingFallbackRole by rememberSaveable { mutableStateOf<ModelRole?>(null) }
     var pickingFallbackSlot by rememberSaveable { mutableStateOf<Int?>(null) }
     var groupsOpen by rememberSaveable { mutableStateOf(false) }
-    // " " 表示New,null 表示不在Edit组
+    // "" 表示New,null 表示不在Edit组
     var groupEditing by rememberSaveable { mutableStateOf<String?>(null) }
     var openProvider by rememberSaveable { mutableStateOf<String?>(null) }
     var allModels by rememberSaveable { mutableStateOf(false) }
@@ -148,7 +148,7 @@ fun ModelSetupScreen(
     }
     // 「Sign in with an account」:Directory底部点开的Small面板,列三家
     var accountsSheet by rememberSaveable { mutableStateOf(false) }
-    // 别的页(Images", "Video)要求OpenDirectory并筛OK:直接到Providers页的Directory
+    // 别的页(Images、Video)要求OpenDirectory并筛OK:直接到Providers页的Directory
     val requested by VendorDirectoryRequest.pending.collectAsState()
     LaunchedEffect(requested) {
         val ask = requested ?: return@LaunchedEffect
@@ -187,7 +187,7 @@ fun ModelSetupScreen(
     // AccountSign in的面板:在Add表单和ProvidersDetails里都能Open,Sign inMedium关掉也不打断Sign in
     var signInSheet by rememberSaveable { mutableStateOf<SignInKind?>(null) }
 
-    // Sign in with an accountOK:Collapse面板,Open这一家的Details(看Account和Model", "设Main model)
+    // Sign in with an accountOK:Collapse面板,Open这一家的Details(看Account和Model、设Main model)
     LaunchedEffect(ui.signedInProvider) {
         val id = ui.signedInProvider ?: return@LaunchedEffect
         signInSheet = null
@@ -254,8 +254,8 @@ fun ModelSetupScreen(
         openAdvanced = { advancedOpen = true }, openWebSearch = onOpenWebSearch,
         setReasoningEffort = vm::setReasoningEffort, setModelContext = vm::setModelContext,
     )
-    // 内部子页:标识稳定(UseData不重演动画)", "带着层级(决定Swipe方向)
-    // Providers页", "Details叠在Open它的那一页Up面,深一层
+    // 内部子页:标识稳定(UseData不重演动画)、带着层级(决定Swipe方向)
+    // Providers页、Details叠在Open它的那一页Up面,深一层
     val base: ModelSubPage = when {
         pickingFallbackSlot != null -> ModelSubPage.FallbackPick(pickingFallbackRole ?: ModelRole.Main, pickingFallbackSlot!!, fallbacksOpen)
         fallbacksOpen -> ModelSubPage.Fallbacks
@@ -266,7 +266,7 @@ fun ModelSetupScreen(
     val under: ModelSubPage = if (showProviders) ModelSubPage.Providers(base.depth + 1) else base
     val origin: ModelSubPage = when {
         openDecision -> ModelSubPage.Decision
-        groupEditing != null -> ModelSubPage.GroupEdit(groupEditing ?: " ")
+        groupEditing != null -> ModelSubPage.GroupEdit(groupEditing ?: "")
         groupsOpen -> ModelSubPage.Groups
         provider != null && allModels -> ModelSubPage.AllModels(provider.id, under.depth + 2)
         provider != null -> ModelSubPage.Detail(provider.id, under.depth + 1)
@@ -295,7 +295,7 @@ fun ModelSetupScreen(
                 vm.closeForm()
             }
             BackHandler(onBack = close)
-            // Title写这一家;Local models", "Custom endpoint用Directory里那一行的Name
+            // Title写这一家;Local models、Custom endpoint用Directory里那一行的Name
             val presets = page.only ?: listOf(shown.form.preset)
             val vendor = com.wangzan101.vexia_zovex.settings.Vendors.byPreset(presets.first())
             val title = when {
@@ -334,7 +334,7 @@ fun ModelSetupScreen(
                     showAll = { allModels = true },
                     retestModel = { model -> vm.retestModel(p.id, model) },
                     voiceUsage = vm::providerVoiceUsage,
-                    // ChatGPT 照旧直接去BrowserSign in;xAI", "OpenRouter 先OpenSpeak明面板
+                    // ChatGPT 照旧直接去BrowserSign in;xAI、OpenRouter 先OpenSpeak明面板
                     signIn = { if (accountKind != null) signInSheet = accountKind else vm.signInWithChatGpt() },
                     signOut = { if (accountKind != null) vm.signOutAccount(p.id) else vm.signOutChatGpt(p.id) },
                     manageUsage = {
@@ -368,7 +368,7 @@ fun ModelSetupScreen(
             BackHandler { fallbacksOpen = false }
             Page(stringResource(R.string.models_fallbacks), onBack = { fallbacksOpen = false }) {
                 for (r in ModelRole.entries) FallbackSection(ui, r, actions.pickRoleFallback, actions.clearFallback, actions.moveFallback)
-                // Voice input", "Read aloudError时Use用的Model也放在这里(两个Roles页只管选哪个)
+                // Voice input、Read aloudError时Use用的Model也放在这里(两个Roles页只管选哪个)
                 (liveVoiceCatalog?.takeIf { it.legacyMigrationComplete } ?: ui.sttCatalog)?.let { voiceCatalog ->
                     val voiceVm = com.wangzan101.vexia_zovex.voice.ui.rememberVoiceCatalogViewModel(
                         remember { com.wangzan101.vexia_zovex.voice.model.VoiceModelEnvironment.get(context) },
@@ -386,7 +386,7 @@ fun ModelSetupScreen(
             BackHandler { groupsOpen = false }
             ModelGroupsScreen(
                 ui, onBack = { groupsOpen = false },
-                onNew = { groupEditing = " " },
+                onNew = { groupEditing = "" },
                 onEdit = { groupEditing = it },
             )
         }
@@ -433,7 +433,7 @@ fun ModelSetupScreen(
                 ),
                 onBack = { pickingFallbackSlot = null; pickingFallbackRole = null },
                 titleOverride = ModelsCopy.fallbackLabel(role, slot),
-                hintOverride = " ",
+                hintOverride = "",
                 pickedOverride = { pid, model ->
                     ui.roles.fallbacks(role).getOrNull(slot)?.let { id -> ui.configs.firstOrNull { it.id == id } }
                         ?.let { it.providerId == pid && it.model == model } == true
@@ -504,12 +504,12 @@ fun ModelSetupScreen(
 private val LOCAL_PRESETS = listOf("Ollama", "LM Studio")
 
 /**
- * Model页内部的子页:标识用稳定Value(Providers id", "Roles", "槽位),Data变了不重演Use页动画;
+ * Model页内部的子页:标识用稳定Value(Providers id、Roles、槽位),Data变了不重演Use页动画;
  * [depth] 决定Swipe方向——主页 0,Providers列表和各Choose页 1,Details 1(主页直进)or 2(从Providers列表进),AllModel再深一层。
  */
 private sealed class ModelSubPage(val depth: Int) {
     data object Main : ModelSubPage(0)
-    /** 「Advanced settings」:Light model", "Thinking effort", "Context", "Backup models", "Model groups", "Decision model的入口。 */
+    /** 「Advanced settings」:Light model、Thinking effort、Context、Backup models、Model groups、Decision model的入口。 */
     data object Advanced : ModelSubPage(1)
     data object Decision : ModelSubPage(2)
     /** 「Providers」页(含Down面摊开的「Add provider」Directory):比Open它的那一页深一层。 */
@@ -637,7 +637,7 @@ fun ModelSetupContent(
                             ListRow(VexiaZovexIcons.Chart, UsageCopy.TITLE, onClick = openUsage) { RowChevron() }
                         }
                     }
-                    // 存DownProviders", "Recommended的Model没试Pass时的Speak明和「Choose main model」(Up手时在Providers一组Down面)
+                    // 存DownProviders、Recommended的Model没试Pass时的Speak明和「Choose main model」(Up手时在Providers一组Down面)
                     ProbeNote(ui, actions)
                     // 迁移到VoiceDirectory后,三种Roles和SourceAccount收成一组「Voice」;迁移前仍是旧的分散入口
                     // Settings页的 vm Don’t sendVoice控制器,迁移与否直接看Directory本身
@@ -659,7 +659,7 @@ fun ModelSetupContent(
                         VoiceCatalogSection(actions.openVoiceCatalog)
                     }
                     WebSearchSection(actions.openWebSearch)
-                    // 不设也能Works用的调法(Light model", "Thinking effort", "Context", "Backup models", "Model groups", "Decision model)收在一页里
+                    // 不设也能Works用的调法(Light model、Thinking effort、Context、Backup models、Model groups、Decision model)收在一页里
                     GroupCard {
                         ListRow(VexiaZovexIcons.Sliders, stringResource(R.string.models_advanced), stringResource(R.string.models_advanced_sub),
                             first = true, onClick = actions.openAdvanced, modifier = Modifier.testTag("models-advanced")) { RowChevron() }
@@ -672,7 +672,7 @@ fun ModelSetupContent(
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
                     ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Model), Modifier.padding(bottom = 14.dp))
                     VexiaZovexButton(ModelSetupCopy.NEXT, actions.next, Modifier.fillMaxWidth().testTag("setup-next"), enabled = ui.canNext)
-                    // None Key", "不ThinkSign in也能先进 App:和「Next」一样往后走,和Phone control那一步的「Not now」一个Look
+                    // None Key、不ThinkSign in也能先进 App:和「Next」一样往后走,和Phone control那一步的「Not now」一个Look
                     VexiaZovexButton(
                         stringResource(R.string.phone_later), actions.next, Modifier.fillMaxWidth().testTag("setup-later"),
                         kind = ButtonKind.Text, size = ButtonSize.Medium,
@@ -725,7 +725,7 @@ object ModelSetupCopy {
 
     /** Custom URL是某家官方Address时的建议;API type类型和那家对不Up时补一句。 */
     fun presetSuggestion(f: AddForm): String {
-        val preset = f.suggestedPreset ?: return " "
+        val preset = f.suggestedPreset ?: return ""
         val match = tr(R.string.model_preset_match, preset.label)
         return if (!f.presetKindMismatch) match
         else match + tr(R.string.sentence_sep) + tr(R.string.model_preset_kind_mismatch, preset.label, ModelsCopy.kindLabel(preset.kind), ModelsCopy.kindLabel(f.kind))
@@ -736,7 +736,7 @@ object ModelSetupCopy {
 
     fun failed(reason: String) = tr(R.string.model_failed, reason)
 
-    /** Model的Capabilities标签:(Text, 是否Accent color)。API type没给", "User也没Speak", "按预设推断的标「未确认」。只作参考,不拦Choose。 */
+    /** Model的Capabilities标签:(Text, 是否Accent color)。API type没给、User也没Speak、按预设推断的标「未确认」。只作参考,不拦Choose。 */
     fun tags(o: ModelOption, forVision: Boolean = false): List<Pair<String, Boolean>> = buildList {
         val caps = o.capabilities
         val visionKnown = o.visionKnown || o.visionByUser != null

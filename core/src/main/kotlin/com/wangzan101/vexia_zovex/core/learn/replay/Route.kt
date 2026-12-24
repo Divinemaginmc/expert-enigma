@@ -11,7 +11,7 @@ import com.wangzan101.vexia_zovex.core.tool.ToolIndex
 import com.wangzan101.vexia_zovex.core.tool.Verb
 
 /**
- * 路线里认元素的办法:编号只在一次Reading the screen内有效,Use成角色", "Name", "资源 ID", "Location(0–999)和同类Medium的序号。
+ * 路线里认元素的办法:编号只在一次Reading the screen内有效,Use成角色、Name、资源 ID、Location(0–999)和同类Medium的序号。
  * [name] 为空表示不按Name认;形如 `{1}` 表示Name取自本次原话的槽。
  * [uniqueAtRecord]:Records时按这些特征在那一屏里只找到它一个。
  */
@@ -79,7 +79,7 @@ object RouteCodec {
 object RouteAnchors {
     const val MAX = 3
     private const val MAX_LEN = 12
-    /** 数字", "Time", "金额一类每次都可能变,不当锚点。 */
+    /** 数字、Time、金额一类每次都可能变,不当锚点。 */
     private val VOLATILE = Regex("[0-9０-９¥￥$€£%]")
     private val LIST_ROLES = setOf("list", "grid", "recycler", "scroll")
 
@@ -94,8 +94,8 @@ object RouteAnchors {
         e.bounds[0] >= c.bounds[0] && e.bounds[1] >= c.bounds[1] && e.bounds[2] <= c.bounds[2] && e.bounds[3] <= c.bounds[3]
 
     /**
-     * 可当锚点的Text,按屏Up顺序去重,有资源 ID 的排前面。列表", "可Scroll区里的条目是Content(联系人", "Messages", "商品),
-     * Input框里的字是User写的,都不算——只取页面的固定框架(Title栏", "标签", "按钮)。
+     * 可当锚点的Text,按屏Up顺序去重,有资源 ID 的排前面。列表、可Scroll区里的条目是Content(联系人、Messages、商品),
+     * Input框里的字是User写的,都不算——只取页面的固定框架(Title栏、标签、按钮)。
      */
     fun texts(s: ScreenSnapshot): List<String> {
         val boxes = s.elements.filter(::container)
@@ -119,12 +119,12 @@ object RouteAnchors {
 
     /**
      * Choose器里的Name:Input框只留Notes语(None就空),那是界面不是User写的字;
-     * 其余元素的Name要像锚点一样稳定(短", "None数字),否则不存Name,只靠角色", "资源 ID 和序号认。
+     * 其余元素的Name要像锚点一样稳定(短、None数字),否则不存Name,只靠角色、资源 ID 和序号认。
      */
     fun storedName(e: UiElement): String = when {
-        e.editable -> if (e.hint && stable(e.name)) e.name.trim() else " "
+        e.editable -> if (e.hint && stable(e.name)) e.name.trim() else ""
         stable(e.name) -> e.name.trim()
-        else -> " "
+        else -> ""
     }
 
     fun selector(s: ScreenSnapshot, e: UiElement): Selector {
@@ -141,12 +141,12 @@ object RouteAnchors {
         .minWithOrNull(compareBy<UiElement> { (it.bounds[2] - it.bounds[0]).toLong() * (it.bounds[3] - it.bounds[1]) }.thenBy { !it.clickable })
 }
 
-/** Worked的写Actions:ok 且界面变了,orInput回读一致;启动 App", "Open linkOK即算(Port已等到目标在前台)。 */
+/** Worked的写Actions:ok 且界面变了,orInput回读一致;启动 App、Open linkOK即算(Port已等到目标在前台)。 */
 fun effectiveWrite(verb: Verb?, result: JsonObject): Boolean {
     if (result["ok"] != JsonPrimitive(true)) return false
     return result["changed"] == JsonPrimitive(true) || result["verification"] == JsonPrimitive("match") ||
         (verb in OPENS && result["changed"] != JsonPrimitive(false))
 }
 
-/** Open app", "Open link:OK就是到了目标那里。 */
+/** Open app、Open link:OK就是到了目标那里。 */
 internal val OPENS = setOf(Verb.LaunchApp, Verb.OpenLink)

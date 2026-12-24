@@ -73,7 +73,7 @@ internal fun InputRow(field: CardInput, ui: CardInputUi, actions: CardActions, s
     val shown = if (field.kind == CardInputKind.Steer && ui.followUpMode == FollowUpMode.Queue)
         field.copy(hint = tr(R.string.chat_placeholder_queue)) else field
     Column(Modifier.padding(top = 10.dp).fillMaxWidth()) {
-        // 只有「补充/Change要求」才需要选交给Current任务还是排Down一件;Answer", "接着Speak", "FromNew任务不Show
+        // 只有「补充/Change要求」才需要选交给Current任务还是排Down一件;Answer、接着Speak、FromNew任务不Show
         if (field.kind == CardInputKind.Steer) CapsuleFollowUpMode(ui.followUpMode, actions::setFollowUpMode)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CameraKey(actions::captureScreen, actions::captureRegion)
@@ -107,7 +107,7 @@ private fun CameraKey(onClick: () -> Unit, onRegion: () -> Unit) {
     }
 }
 
-/** Input框Up面那一条:缩略图", "「Your screen right now」", "App · 时刻,Right边 × 不要它;不让Screenshot的页面写「没截到」。 */
+/** Input框Up面那一条:缩略图、「Your screen right now」、App · 时刻,Right边 × 不要它;不让Screenshot的页面写「没截到」。 */
 @Composable
 private fun ScreenChip(p: PendingScreen, onRemove: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -178,7 +178,7 @@ private fun InputField(field: CardInput, ui: CardInputUi, actions: CardActions, 
         focus.requestFocus()
         keyboard?.show()
     }
-    // 和Conversations页一样:Open时", "外面的字一变(Speak完接Up来),光标放到末尾,接着打都在后面
+    // 和Conversations页一样:Open时、外面的字一变(Speak完接Up来),光标放到末尾,接着打都在后面
     var fieldValue by remember { mutableStateOf(TextFieldValue(ui.draft, TextRange(ui.draft.length))) }
     val shownValue = if (fieldValue.text == ui.draft) fieldValue else TextFieldValue(ui.draft, TextRange(ui.draft.length))
     Row(

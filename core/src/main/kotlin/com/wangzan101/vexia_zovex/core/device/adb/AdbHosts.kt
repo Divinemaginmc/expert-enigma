@@ -6,10 +6,10 @@ import java.net.InetSocketAddress
 import java.net.NetworkInterface
 
 /**
- * adb 只连本机自己:127/8", "IPv6 回环,or本机网卡Up的Address。
+ * adb 只连本机自己:127/8、IPv6 回环,or本机网卡Up的Address。
  *
  * 这里不把域名交给系统解析。除精确的 `localhost`(可带一个末尾点,固定映射到 127.0.0.1)外,只收数字字面量;
- * 解析", "核对和随后 Socket 实际Use的是同一个 [InetAddress],不存在校验后再解析原字符串的间隙。
+ * 解析、核对和随后 Socket 实际Use的是同一个 [InetAddress],不存在校验后再解析原字符串的间隙。
  */
 object AdbHosts {
     private val LOOPBACK4 = byteArrayOf(127, 0, 0, 1)
@@ -20,7 +20,7 @@ object AdbHosts {
         val addresses: List<InetAddress>,
     )
 
-    /** Back已核对为本机的Address;域名", "非法字面量和别的机器的Address都Back null。全程不做 DNS。 */
+    /** Back已核对为本机的Address;域名、非法字面量和别的机器的Address都Back null。全程不做 DNS。 */
     fun ownAddress(host: String): InetAddress? {
         val interfaces = runCatching {
             NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().map {
@@ -63,7 +63,7 @@ object AdbHosts {
         return if (':' in host) parseIpv6(host, interfaces) else parseIpv4(host)?.let { InetAddress.getByAddress(null, it) }
     }
 
-    /** 严格四段十进制;不收缩写", "十六进制", "八进制or一个整数表示的 IPv4。 */
+    /** 严格四段十进制;不收缩写、十六进制、八进制or一个整数表示的 IPv4。 */
     private fun parseIpv4(host: String): ByteArray? {
         val parts = host.split('.')
         if (parts.size != 4) return null
@@ -81,7 +81,7 @@ object AdbHosts {
         val percent = host.indexOf('%')
         if (percent >= 0 && host.indexOf('%', percent + 1) >= 0) return null
         val address = if (percent >= 0) host.substring(0, percent) else host
-        val zone = if (percent >= 0) host.substring(percent + 1) else " "
+        val zone = if (percent >= 0) host.substring(percent + 1) else ""
         if (percent >= 0 && zone.isEmpty()) return null
         val scope = when {
             percent < 0 -> 0

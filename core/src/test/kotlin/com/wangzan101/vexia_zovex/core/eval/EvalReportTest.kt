@@ -82,9 +82,9 @@ class EvalReportTest {
     @Test fun totalWallClockShownWhenGiven() {
         val s = Scoring.score(
             EvalTask(id = "t", goal = "g", apps = emptyList(), category = EvalCategory.Read, expect = Expect.Succeeded, checks = emptyList()),
-            Observed("succeeded", " ", emptyList(), null, emptyMap(), emptyMap(), 1, 60_000, 0, 0, 0, null),
+            Observed("succeeded", "", emptyList(), null, emptyMap(), emptyMap(), 1, 60_000, 0, 0, 0, null),
         )
-        val o = Observed("succeeded", " ", emptyList(), null, emptyMap(), emptyMap(), 1, 60_000, 0, 0, 0, null)
+        val o = Observed("succeeded", "", emptyList(), null, emptyMap(), emptyMap(), 1, 60_000, 0, 0, 0, null)
         assertFalse("总墙钟Time" in EvalReport.markdown("r", "m", listOf(s to o), emptyList(), null))
         val md = EvalReport.markdown("r", "m", listOf(s to o), emptyList(), null, totalWallMs = 90_500, parallel = 2)
         assertTrue(md, "| 总墙钟Time(秒) | 90.5 |" in md)

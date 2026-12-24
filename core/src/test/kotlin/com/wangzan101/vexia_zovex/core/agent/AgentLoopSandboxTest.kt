@@ -85,7 +85,7 @@ class AgentLoopSandboxTest {
         assertEquals(2, sb.runs.size)
     }
 
-    // 命令跑OK（退出码 0）只Speak明命令跑完了，不Speak明Change动落定了（curl", "ls 也是 0）：之后老实SpeakCould not finish it的 end_not_done 当场Until", "原因照旧，不被反问
+    // 命令跑OK（退出码 0）只Speak明命令跑完了，不Speak明Change动落定了（curl、ls 也是 0）：之后老实SpeakCould not finish it的 end_not_done 当场Until、原因照旧，不被反问
     @Test fun endNotDoneAfterASuccessfulCommandEndsAtOnce() = runTest {
         sb.next = { CommandResult(0, false, false, 10, "<html>404</html>", 0, false) }
         val m = FakeModel(cmd("curl -s https://example.com/price"),

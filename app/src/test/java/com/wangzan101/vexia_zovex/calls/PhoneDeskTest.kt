@@ -19,7 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneDeskTest {
-    /** Remember问过什么", "撤过几次;[reply] 模拟主人回了一句(Notifications里or会话里)。 */
+    /** Remember问过什么、撤过几次;[reply] 模拟主人回了一句(Notifications里or会话里)。 */
     private class FakeAsk(var reach: OwnerReach = OwnerReach.Notified) : OwnerAsk {
         val questions = mutableListOf<String>()
         var cancels = 0
@@ -82,7 +82,7 @@ class PhoneDeskTest {
         assertEquals(listOf("Other party问能不能Change到周日"), ask.questions)
         assertTrue(cues.sent.isEmpty())
         ask.reply("周日也行，Down午两点以后")
-        // 交给Model的是一条Notes:带着主人原话,标明不是Other partySpeak的", "不要照念,由Model转述
+        // 交给Model的是一条Notes:带着主人原话,标明不是Other partySpeak的、不要照念,由Model转述
         val cue = cues.sent.single()
         assertTrue(cue.contains("周日也行，Down午两点以后"))
         assertTrue(cue.startsWith(PhoneDesk.CUE_MARK))
@@ -102,7 +102,7 @@ class PhoneDeskTest {
     @Test fun dtmfStillHandledByBridge() {
         assertEquals(CallToolRoute.Dtmf, callToolRoute(VolcRealtimeProtocol.DTMF_FUNCTION))
         assertEquals(CallToolRoute.Desk, callToolRoute(DeskTools.ASK_OWNER))
-        // User那套前台Tools名", "编造的Name都进 PhoneDesk,由它回 unsupported,绝不走User前台的执行器
+        // User那套前台Tools名、编造的Name都进 PhoneDesk,由它回 unsupported,绝不走User前台的执行器
         assertEquals(CallToolRoute.Desk, callToolRoute(DeskTools.DISPATCH))
         assertEquals(CallToolRoute.Desk, callToolRoute("dial_number"))
     }
@@ -224,7 +224,7 @@ class PhoneDeskTest {
         assertFalse(cue.contains(PhoneDesk.RELAY_BY_ASKING))
         assertTrue(noCue.contains(PhoneDesk.RELAY_BY_ASKING))
         assertFalse(noCue.contains(PhoneDesk.RELAY_BY_CUE))
-        // 哪些协议能收Notes:Standard通话", "能加 system Text项的Realtime协议能;双工Conversations协议只有照念的TextInput,不能
+        // 哪些协议能收Notes:Standard通话、能加 system Text项的Realtime协议能;双工Conversations协议只有照念的TextInput,不能
         assertTrue(PhoneDesk.canCue(standard = true, protocol = CallVoiceProtocol.VOLC_DUPLEX))
         assertTrue(PhoneDesk.canCue(standard = false, protocol = CallVoiceProtocol.OPENAI_REALTIME))
         assertFalse(PhoneDesk.canCue(standard = false, protocol = CallVoiceProtocol.VOLC_DUPLEX))

@@ -20,7 +20,7 @@ class RootfsPackageRestoreTest {
     private lateinit var dirs: SandboxDirs
     private lateinit var state: SandboxState
     private lateinit var pending: File
-    private val bundle = RuntimeBundle("v1", " ", 0, 0) { error("ready rootfs must not be extracted again") }
+    private val bundle = RuntimeBundle("v1", "", 0, 0) { error("ready rootfs must not be extracted again") }
 
     private fun ready(packages: String) {
         dirs = SandboxDirs(tmp.newFolder("sandbox"), tmp.newFolder("cache"), tmp.newFolder("lib"), JVM_GATE, SandboxTree())
@@ -39,7 +39,7 @@ class RootfsPackageRestoreTest {
             asked += args
             // 补装期间不Show就绪:要用Sandbox的等它,不会在「就绪」Down卡在锁Up
             assertTrue(state.status.value is SandboxStatus.Installing)
-            if (online) 0 to " " else 1 to "network error"
+            if (online) 0 to "" else 1 to "network error"
         })
 
         state.networkAllowed = false
@@ -68,7 +68,7 @@ class RootfsPackageRestoreTest {
         var online = false
         val installer = RootfsInstaller(dirs, state, bundle, runApk = { args ->
             commands += args
-            if (args.first() == "update" || online) 0 to " " else 1 to "ERROR: ffmpeg-6.1.1-r8: temporary error (try again later)"
+            if (args.first() == "update" || online) 0 to "" else 1 to "ERROR: ffmpeg-6.1.1-r8: temporary error (try again later)"
         })
 
         installer.install { _, _ -> }
@@ -87,13 +87,13 @@ class RootfsPackageRestoreTest {
         ready("ffmpeg\nclashes\nbad-script\ngit\nvim\n")
         val installer = RootfsInstaller(dirs, state, bundle, runApk = { args ->
             when {
-                args.first() == "update" -> 0 to " "
+                args.first() == "update" -> 0 to ""
                 args.size > 3 -> 1 to "ERROR: clashes-1.0-r0: trying to overwrite usr/bin/x owned by ffmpeg-6.1.1-r8."
                 "clashes" in args -> 1 to "ERROR: clashes-1.0-r0: trying to overwrite usr/bin/x owned by ffmpeg-6.1.1-r8."
                 "bad-script" in args -> 1 to "ERROR: bad-script-1.0-r0.post-install: script exited with error 1"
                 "git" in args -> 1 to "ERROR: git-2.45.2-r0: DNS lookup error"
                 "vim" in args -> 1 to "ERROR: vim-9.1-r0: operation timed out"
-                else -> 0 to " "
+                else -> 0 to ""
             }
         })
 
@@ -107,10 +107,10 @@ class RootfsPackageRestoreTest {
         val installed = mutableListOf<String>()
         val installer = RootfsInstaller(dirs, state, bundle, runApk = { args ->
             when {
-                args.first() == "update" -> 0 to " "
+                args.first() == "update" -> 0 to ""
                 // apk add 全有or全None:清单里有一个装不Up,整批都Error
                 "gone-in-new-alpine" in args -> 1 to "ERROR: unable to select packages:\n  gone-in-new-alpine (no such package)"
-                else -> { installed += args.drop(2); 0 to " " }
+                else -> { installed += args.drop(2); 0 to "" }
             }
         })
 

@@ -11,8 +11,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * 一次就读到空树时要再读一次(窗口刚切走", "正在重绘", "None障碍还没吐出节点都会让this screen暂时是空的);
- * 两次都空才判Unavailable,免得瞬时读不到就把整屏判死", "把Model赶去整页 OCR。
+ * 一次就读到空树时要再读一次(窗口刚切走、正在重绘、None障碍还没吐出节点都会让this screen暂时是空的);
+ * 两次都空才判Unavailable,免得瞬时读不到就把整屏判死、把Model赶去整页 OCR。
  */
 class BlankReadRetryTest {
     /** [blankFirst] 为真:第一次读是空树,之后Works;[blankAlways] 为真:一直是空树;[unreadable] 非空:窗口读不到。 */

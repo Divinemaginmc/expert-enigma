@@ -15,7 +15,7 @@ class FeatureFlagsSpeedTest {
 
     @Test fun promotedSpeedupsTurnBackOnOnceAndDeepLinksStayAsTheyWere() {
         val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
-        // 以前各版升级都做过,在调试版里关掉了连续Actions和回放", "开着直接Open页面:转正时六项都Open,直接Open页面照旧
+        // 以前各版升级都做过,在调试版里关掉了连续Actions和回放、开着直接Open页面:转正时六项都Open,直接Open页面照旧
         prefs.edit().putString("speed_flags", "deepLinks,inlineScreen")
             .putBoolean("speed_defaults_applied_v2", true).putBoolean("speed_defaults_applied_v3", true)
             .putBoolean("speed_defaults_applied_v4", true).putBoolean("speed_defaults_applied_v5", true).commit()

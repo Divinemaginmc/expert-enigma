@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.run
 import com.wangzan101.vexia_zovex.core.action.ConfirmChoice
 
 /**
- * 渠道入站在这里验主人", "问题编号与确认Permissions；普通NewMessages始终New开任务,StopInstructions([ChannelCommands])和
+ * 渠道入站在这里验主人、问题编号与确认Permissions；普通NewMessages始终New开任务,StopInstructions([ChannelCommands])和
  * 等Approve时的Reply(回「1」Approve,别的都算Decline)除外。
  */
 class ChannelGateway(
@@ -36,7 +36,7 @@ class ChannelGateway(
                     return@ChannelInputSink
                 }
                 val ask = activeAsk(input.peer.threadId)
-                // 在等机主Approve(拨号", "ResetClear):回「1」是Approve,别的Reply都是Decline,不另开任务
+                // 在等机主Approve(拨号、ResetClear):回「1」是Approve,别的Reply都是Decline,不另开任务
                 if (ask?.kind == Delivery.Ask.Kind.Confirm && (input.replyToAskId == null || input.replyToAskId == ask.askId)) {
                     val approve = ChannelCommands.isApproval(input.text)
                     // 那次提问刚OKUntil了:「1」就此作罢,别的话照常当New任务

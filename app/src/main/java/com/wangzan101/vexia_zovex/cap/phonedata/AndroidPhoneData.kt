@@ -10,7 +10,7 @@ import kotlinx.serialization.json.JsonObject
 
 /**
  * Phone dataTools的 App 侧实现。每类Data先经 [ShellBroker.ensure] 补Up缺的Permissions(Built-in helper在时一次授OK,之后不再经它),
- * 再走安卓的StandardAPI type;StandardAPI type写不进去的(非Default短信 App", "系统Settings", "开关", "App 管理)Change由助手以 shell 身份做。
+ * 再走安卓的StandardAPI type;StandardAPI type写不进去的(非Default短信 App、系统Settings、开关、App 管理)Change由助手以 shell 身份做。
  * 授不UpPermissions时照样Calls,拿不到的抛 SecurityException,Tools报 permission_missing:原来经界面的路不受影响。
  */
 class AndroidPhoneData(
@@ -51,7 +51,7 @@ class AndroidPhoneData(
         } catch (e: CancellationException) {
             throw e
         } catch (e: SecurityException) {
-            // Grant可能刚被系统orUser收回(之前「补过了」的Records已过时):不信Records再补一次", "Try again;仍不行就如实报
+            // Grant可能刚被系统orUser收回(之前「补过了」的Records已过时):不信Records再补一次、Try again;仍不行就如实报
             if (access == Access.None || !shell.ensure(access, recheck = true)) throw e
             ensureActive()
             block()

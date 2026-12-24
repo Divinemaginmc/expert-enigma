@@ -165,7 +165,7 @@ internal fun scaleRect(rect: PxRect, fromW: Int, fromH: Int, toW: Int, toH: Int)
     return boxInside(sx(rect.l), sy(rect.t), sx(rect.r), sy(rect.b), PxRect(0, 0, toW, toH))
 }
 
-/** 把可能颠倒", "越界的边收成画面里至少 1 像素的矩形。画面本身None像素时为空矩形。 */
+/** 把可能颠倒、越界的边收成画面里至少 1 像素的矩形。画面本身None像素时为空矩形。 */
 internal fun boxInside(l0: Int, t0: Int, r0: Int, b0: Int, bounds: PxRect): PxRect {
     if (bounds.width <= 0 || bounds.height <= 0) return PxRect(bounds.l, bounds.t, bounds.l, bounds.t)
     var l = min(l0, r0)

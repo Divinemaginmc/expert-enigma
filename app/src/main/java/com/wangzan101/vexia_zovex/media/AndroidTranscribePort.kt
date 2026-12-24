@@ -73,7 +73,7 @@ class AndroidTranscribePort(
                 spec.method,
                 bytes,
                 language,
-                mimeOf(path.substringAfterLast('.', " ")),
+                mimeOf(path.substringAfterLast('.', "")),
                 path.substringAfterLast('/'),
             )
         }
@@ -96,7 +96,7 @@ class AndroidTranscribePort(
         val text = withKeyRotationOnFailure(pool?.nextKey ?: { store.providerKeys(provider.id).firstOrNull() }, pool?.keyLedger) { key ->
             transcriber.transcribe(
                 provider, key, choice.model, choice.method, bytes, language,
-                mimeOf(path.substringAfterLast('.', " ")), path.substringAfterLast('/'),
+                mimeOf(path.substringAfterLast('.', "")), path.substringAfterLast('/'),
             )
         }
         return Transcript(text, language)

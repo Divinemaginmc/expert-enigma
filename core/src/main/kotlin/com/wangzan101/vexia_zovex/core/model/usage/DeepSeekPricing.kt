@@ -45,7 +45,7 @@ class DeepSeekPriceTable private constructor(private val models: Map<String, Pai
         private val directUrls = setOf("https://api.deepseek.com", "https://api.deepseek.com/v1", "https://api.deepseek.com/anthropic")
         private val modelId = Regex("(deepseek-[a-z0-9-]+)(?:\\([0-9]+\\))?")
         private val yuan = Regex("([0-9]{1,7}(?:\\.[0-9]{1,8})?)元")
-        private val peakPolicy = Regex("BeijingTime周一至周五[（(]不含Medium国法定节假日[）)]9:00[-–]12:00", "14:00[-–]18:00为High峰时段")
+        private val peakPolicy = Regex("BeijingTime周一至周五[（(]不含Medium国法定节假日[）)]9:00[-–]12:00、14:00[-–]18:00为High峰时段")
 
         fun isOfficialEndpoint(baseUrl: String): Boolean = baseUrl.trim().toHttpUrlOrNull()?.toString()?.trimEnd('/') in directUrls
 

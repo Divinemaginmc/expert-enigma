@@ -3,9 +3,9 @@ package com.wangzan101.vexia_zovex.ui
 /** 让还没Output完的行也能按 Markdown Preview；这些临时字符不会进入MessagesRecords。 */
 internal object StreamingMarkdown {
     private data class Open(val marker: String, val index: Int)
-    private val unfinishedLink = Regex(" ""!?\[([^\]\n]*)\]\([^\)\n]*$" "")
-    private val unfinishedLabel = Regex(" ""!?\[([^\]\n]*)$" "")
-    private val fenceLine = Regex(" ""^ {0,3}(`{3,}|~{3,})(.*)$" "")
+    private val unfinishedLink = Regex("""!?\[([^\]\n]*)\]\([^\)\n]*$""")
+    private val unfinishedLabel = Regex("""!?\[([^\]\n]*)$""")
+    private val fenceLine = Regex("""^ {0,3}(`{3,}|~{3,})(.*)$""")
 
     fun preview(markdown: String): String {
         if (markdown.isEmpty()) return markdown
@@ -37,7 +37,7 @@ internal object StreamingMarkdown {
         val current = lines[last]
         if (last > 0 && current.trim().all { it in "|:- " } && lines[last - 1].trimStart().startsWith('|')) {
             lines[last - 1] = cells(lines[last - 1]).joinToString(" · ")
-            lines[last] = " "
+            lines[last] = ""
         } else if (current.trimStart().startsWith('|')) {
             lines[last] = cells(current).joinToString(" · ")
         }
@@ -47,7 +47,7 @@ internal object StreamingMarkdown {
     private fun cells(line: String): List<String> = line.trim().trim('|').split('|').map(String::trim)
 
     private fun completeDivider(line: String, columns: Int): Boolean = columns > 0 &&
-        cells(line).let { parts -> parts.size == columns && parts.all { it.matches(Regex(" "":?-+:?" "")) } }
+        cells(line).let { parts -> parts.size == columns && parts.all { it.matches(Regex(""":?-+:?""")) } }
 
     private fun runLength(source: String, start: Int, c: Char): Int {
         var end = start

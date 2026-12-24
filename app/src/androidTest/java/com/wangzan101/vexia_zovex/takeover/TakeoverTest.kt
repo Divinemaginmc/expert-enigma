@@ -38,8 +38,8 @@ import com.wangzan101.vexia_zovex.task.TaskEnvironment
 
 /**
  * 真机Test:ScriptModel在Virtual display的Settings子页面Up请求接管;「I’ll handle it」把Settings挪到主屏并Turn sound back on,
- * 「Done」挪回Virtual display", "重NewMute,Agent Down一轮先 observe。
- * 会短暂占用主屏(专用Test机),Until时把Settings从主屏关掉。需要Built-in helper在运行", "Vexia Zovex Accessibility serviceOn。
+ * 「Done」挪回Virtual display、重NewMute,Agent Down一轮先 observe。
+ * 会短暂占用主屏(专用Test机),Until时把Settings从主屏关掉。需要Built-in helper在运行、Vexia Zovex Accessibility serviceOn。
  */
 @RunWith(AndroidJUnit4::class)
 class TakeoverTest {
@@ -107,20 +107,20 @@ class TakeoverTest {
     fun handOverMovesToMainAndBack() {
         TaskService.start(context, "Test接管")
         model.awaitCall()
-        model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
+        model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
         val launched = model.awaitCall()
         val displayId = testTasks.agentDisplayId.value
         assertTrue("no agent display; launch said: " + launched.messages.lastOrNull { it.role == Role.Tool }?.parts, displayId > 0)
         val appTask = shell.topTaskId(displayId)
         assertTrue(appTask >= 0)
         assertEquals(AudioMuteLedger.MUTED_MODE, pollUntil(5_000) { shell.getAudioMode(SETTINGS)?.takeIf { it == AudioMuteLedger.MUTED_MODE } })
-        // OpenSettings的子页面后在Up面请求接管。有的系统把子页面开在另一个任务里(App 的Sign in", "Pay页也常这样),
-        // 接管挪的应是Virtual display最Up面", "User要处理的那个任务
+        // OpenSettings的子页面后在Up面请求接管。有的系统把子页面开在另一个任务里(App 的Sign in、Pay页也常这样),
+        // 接管挪的应是Virtual display最Up面、User要处理的那个任务
         sh("am start --display $displayId -a android.settings.DISPLAY_SETTINGS")
         settingsTask = pollUntil(3_000) { shell.topTaskId(displayId).takeIf { it != appTask } } ?: appTask
         android.util.Log.i("TakeoverTest", "app task $appTask, sub-page task $settingsTask")
 
-        model.feed("hand_to_user", " ""{"reason":"captcha","message":"请Done页面Up的Verify"}" "")
+        model.feed("hand_to_user", """{"reason":"captcha","message":"请Done页面Up的Verify"}""")
         assertEquals(TaskState.WaitingTakeover("captcha", "请Done页面Up的Verify"), awaitState { it is TaskState.WaitingTakeover })
         assertEquals("Needs you：CAPTCHA", pollUntil(5_000) { attentionTitle() })
         assertEquals(listOf("I’ll handle it", "Skipped", "Cancel task"), pollUntil(5_000) { attentionActions() })
@@ -135,7 +135,7 @@ class TakeoverTest {
         assertTrue(DeviceTaskState.state.value.toString(), DeviceTaskState.state.value is TaskState.WaitingTakeover)
         assertEquals(Takeover.Stage.HandedOver, DeviceTaskState.takeoverStage.value)
 
-        // 「Done」(界面Up的按钮走同一个入口):回到Virtual display", "重NewMute,Agent 收到先核实的Notes
+        // 「Done」(界面Up的按钮走同一个入口):回到Virtual display、重NewMute,Agent 收到先核实的Notes
         TaskService.handBack(context)
         val history = model.awaitCall().messages
         assertEquals(settingsTask, pollUntil(5_000) { shell.topTaskId(displayId).takeIf { it == settingsTask } })
@@ -145,16 +145,16 @@ class TakeoverTest {
         val last = history.last()
         assertEquals(Role.Tool, last.role)
         val text = last.parts.filterIsInstance<Part.ToolResult>().single().content
-        assertTrue(text, "\"outcome\":\"complete\" " in text && AgentLoop.HANDBACK_NOTE in text)
+        assertTrue(text, "\"outcome\":\"complete\"" in text && AgentLoop.HANDBACK_NOTE in text)
         assertEquals(true, pollUntil(3_000) { if (attentionActions() == null) true else null })
 
         model.feed("phone_observe")
         val afterObserve = model.awaitCall().messages
         val result = afterObserve.last { it.role == Role.Tool }.parts.filterIsInstance<Part.ToolResult>().single()
-        assertTrue(result.content, "\"currentApp\":\"$SETTINGS\" " in result.content)
+        assertTrue(result.content, "\"currentApp\":\"$SETTINGS\"" in result.content)
 
         // AnswerQuoted刚读到的一个元素名。产品路径UpAnswer不另请Check(见 TaskServiceTest.answerHandedOverWithoutReview),结局是原样交出的Done
-        val quote = Regex("\"name\":\"([^\"\\\\]{2,40})\" ").findAll(result.content).map { it.groupValues[1].substringBefore(',') }
+        val quote = Regex("\"name\":\"([^\"\\\\]{2,40})\"").findAll(result.content).map { it.groupValues[1].substringBefore(',') }
             .firstOrNull { n -> n.count { it.isLetter() } >= 2 && n.none { it.isDigit() } } ?: error("no element name on screen: ${result.content}")
         val answer = "done,Settings里有「$quote」"
         model.answer(answer)
@@ -169,19 +169,19 @@ class TakeoverTest {
     private fun requestTakeover(): Int {
         TaskService.start(context, "Test接管")
         model.awaitCall()
-        model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
+        model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
         val launched = model.awaitCall()
         val displayId = testTasks.agentDisplayId.value
         assertTrue("no agent display; launch said: " + launched.messages.lastOrNull { it.role == Role.Tool }?.parts, displayId > 0)
         settingsTask = shell.topTaskId(displayId)
         assertTrue(settingsTask >= 0)
-        model.feed("hand_to_user", " ""{"reason":"login","message":"请在Settings里看一Down"}" "")
+        model.feed("hand_to_user", """{"reason":"login","message":"请在Settings里看一Down"}""")
         awaitState { it is TaskState.WaitingTakeover }
         pollUntil(5_000) { attentionActions() } ?: error("no takeover notification")
         return displayId
     }
 
-    // Tools结果后面可能接着 Vexia Zovex 自己补的Context(这一步的画面", "App 知识);不能有User的话
+    // Tools结果后面可能接着 Vexia Zovex 自己补的Context(这一步的画面、App 知识);不能有User的话
     private fun lastToolResult(history: List<Message>): String {
         val i = history.indexOfLast { it.role == Role.Tool }
         assertTrue("no tool result: " + history.map { "${it.role}/${it.author}:" + it.parts.joinToString("|") { p -> p.toString().take(120) } }, i >= 0)
@@ -199,7 +199,7 @@ class TakeoverTest {
         assertEquals(listOf("I’ll handle it", "Skipped", "Cancel task"), attentionActions())
         tapAttentionAction("Skipped", TaskService.ACTION_SKIP)
         val text = lastToolResult(model.awaitCall().messages)
-        assertTrue(text, "\"outcome\":\"skipped\" " in text && "\"reason\":\"takeover_skipped\" " in text)
+        assertTrue(text, "\"outcome\":\"skipped\"" in text && "\"reason\":\"takeover_skipped\"" in text)
         // 没接手过,App 一直在Virtual displayUp
         assertTrue(shell.topTaskId(Display.DEFAULT_DISPLAY) != settingsTask)
     }
@@ -224,7 +224,7 @@ class TakeoverTest {
 
         TaskService.handBack(context)
         val text = lastToolResult(model.awaitCall().messages)
-        assertTrue(text, "\"outcome\":\"complete\" " in text)
+        assertTrue(text, "\"outcome\":\"complete\"" in text)
         val count = Regex("\"inputCount\":(\\d+)").find(text)?.groupValues?.get(1)?.toInt() ?: error("no inputCount: $text")
         assertTrue(text, count >= 2)
         assertTrue(text, "\"stoppedAt\":" in text)

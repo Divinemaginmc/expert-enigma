@@ -15,7 +15,7 @@ class SkillFollowTest {
     private val tools = knownTools()
     private fun read(name: String, at: Long) = RunEvent.SkillUsed(at, name, "viewed")
     private fun act(at: Long, tool: String = "phone_tap", ok: Boolean = true) =
-        RunEvent.ToolResult(at, 1, tool, if (ok) " ""{"ok":true}" "" else " ""{"ok":false}" "", ok, null)
+        RunEvent.ToolResult(at, 1, tool, if (ok) """{"ok":true}""" else """{"ok":false}""", ok, null)
     private fun saw(at: Long, place: Place) = RunEvent.Observed(at, 1, "界面", place = place)
     private fun followed(events: List<RunEvent>, places: Map<String, SkillPlaces> = emptyMap()) =
         SkillFollow.followed(events, events.filterIsInstance<RunEvent.SkillUsed>(), tools) { places[it] }
@@ -27,13 +27,13 @@ class SkillFollowTest {
     @Test fun readingAfterTheWorkOrOnlyFailedActionsDoNotCount() {
         assertTrue(followed(listOf(act(5), read("s", 10))).isEmpty())
         assertTrue(followed(listOf(read("s", 10), act(20, ok = false))).isEmpty())
-        // Reading the screen", "查Skills不是动手
+        // Reading the screen、查Skills不是动手
         assertTrue(followed(listOf(read("s", 10), act(20, tool = "phone_observe"), act(21, tool = "skill_read"))).isEmpty())
     }
 
     @Test fun actionMustMatchDeclaredAppAfterReading() {
         val wechat = mapOf("s" to SkillPlaces(packages = setOf("com.tencent.mm")))
-        val inWechat = act(20).copy(resultJson = " ""{"ok":true,"actionApp":"com.tencent.mm"}" "")
+        val inWechat = act(20).copy(resultJson = """{"ok":true,"actionApp":"com.tencent.mm"}""")
         assertEquals(setOf("s"), followed(listOf(read("s", 10), inWechat), wechat))
         assertTrue(followed(listOf(read("s", 10), act(20), saw(21, Place.app("com.tencent.mm"))), wechat).isEmpty())
         // 进WeChat是在读Skills之前,读完以后在别处动手
@@ -42,21 +42,21 @@ class SkillFollowTest {
 
     @Test fun visitingSkillAppDoesNotAttributeAnActionInAnotherApp() {
         val wechat = mapOf("s" to SkillPlaces(packages = setOf("com.tencent.mm")))
-        val unrelated = act(20).copy(resultJson = " ""{"ok":true,"screen":{"currentApp":"com.android.settings"}}" "")
+        val unrelated = act(20).copy(resultJson = """{"ok":true,"screen":{"currentApp":"com.android.settings"}}""")
         assertTrue(followed(listOf(read("s", 10), saw(15, Place.app("com.tencent.mm")), unrelated), wechat).isEmpty())
     }
 
     @Test fun declaredSiteMatchesSubdomainsAndPages() {
         val bili = mapOf("s" to SkillPlaces(domains = setOf("bilibili.com")))
-        val page = act(20, "web_navigate").copy(resultJson = " ""{"ok":true,"url":"https://m.bilibili.com/video/1"}" "")
+        val page = act(20, "web_navigate").copy(resultJson = """{"ok":true,"url":"https://m.bilibili.com/video/1"}""")
         assertEquals(setOf("s"), followed(listOf(read("s", 10), page), bili))
-        val unrelated = page.copy(resultJson = " ""{"ok":true,"url":"https://notbilibili.com/video/1"}" "")
+        val unrelated = page.copy(resultJson = """{"ok":true,"url":"https://notbilibili.com/video/1"}""")
         assertTrue(followed(listOf(read("s", 10), unrelated), bili).isEmpty())
     }
 
     @Test fun eachSkillIsJudgedOnItsOwn() {
         val places = mapOf("wx" to SkillPlaces(packages = setOf("com.tencent.mm")), "dy" to SkillPlaces(packages = setOf("com.ss.android.ugc.aweme")))
-        val tap = act(20).copy(resultJson = " ""{"ok":true,"actionApp":"com.tencent.mm","screen":{"currentApp":"com.ss.android.ugc.aweme"}}" "")
+        val tap = act(20).copy(resultJson = """{"ok":true,"actionApp":"com.tencent.mm","screen":{"currentApp":"com.ss.android.ugc.aweme"}}""")
         val events = listOf(read("dy", 10), read("wx", 11), tap)
         assertEquals(setOf("wx"), followed(events, places))
     }
@@ -64,16 +64,16 @@ class SkillFollowTest {
     // 界面一个字也读不出来时NoneReading the screenRecords:Calls结果里报的 currentApp / currentSite 照样算进过
     @Test fun currentAppInToolResultsCountsAsVisiting() {
         val wechat = mapOf("s" to SkillPlaces(packages = setOf("com.tencent.mm")))
-        val result = RunEvent.ToolResult(20, 1, "phone_tap", " ""{"ok":true,"screen":{"currentApp":"com.tencent.mm","full":false}}" "", true, null)
+        val result = RunEvent.ToolResult(20, 1, "phone_tap", """{"ok":true,"screen":{"currentApp":"com.tencent.mm","full":false}}""", true, null)
         assertEquals(setOf("s"), followed(listOf(read("s", 10), result), wechat))
         val bili = mapOf("s" to SkillPlaces(domains = setOf("bilibili.com")))
-        val page = RunEvent.ToolResult(20, 1, "web_navigate", " ""{"ok":true,"currentSite":"m.bilibili.com"}" "", true, null)
+        val page = RunEvent.ToolResult(20, 1, "web_navigate", """{"ok":true,"currentSite":"m.bilibili.com"}""", true, null)
         assertEquals(setOf("s"), followed(listOf(read("s", 10), page), bili))
         // 读Skills之前的结果不算
         assertTrue(followed(listOf(result.copy(atMs = 5), read("s", 10), act(20)), wechat).isEmpty())
     }
 
-    // Skills头部写的可能是知识名", "别名", "Show名(手写的),也可能是Package名(自学的):认得出的都Use成Package名", "域名
+    // Skills头部写的可能是知识名、别名、Show名(手写的),也可能是Package名(自学的):认得出的都Use成Package名、域名
     @Test fun catalogResolvesKnowledgeNamesAliasesAndKeepsRawPackages() {
         val skills = InMemoryPersonalSkills(
             personalSkill("by-name", extraMeta = "apps: [\"wechat\"]\nsites: [\"bilibili.com\"]\n"),
@@ -88,7 +88,7 @@ class SkillFollowTest {
         assertTrue("bilibili.com" in byName.domains)
         assertEquals(setOf("com.tencent.mm"), catalog.skillPlaces("by-alias")!!.packages)
         assertTrue("com.example.app" in catalog.skillPlaces("by-package")!!.packages)
-        // 认不出来", "也不像Package名的不算写了:不然这份Skills永远认不出照着做了
+        // 认不出来、也不像Package名的不算写了:不然这份Skills永远认不出照着做了
         assertEquals(false, catalog.skillPlaces("unknown")!!.declared)
         assertEquals(false, catalog.skillPlaces("plain")!!.declared)
         assertNull(catalog.skillPlaces("missing"))
@@ -100,7 +100,7 @@ class SkillFollowTest {
         val places = GuideCatalog.withPersonal(GuideCatalog.loadBundled(), skills).skillPlaces("bili")!!
         val biliApp = GuideCatalog.loadBundled().rows.first { it.name == "bilibili" && it.packages.isNotEmpty() }.packages.first()
         assertTrue(biliApp in places.packages)
-        val events = listOf(read("bili", 10), act(20).copy(resultJson = " ""{"ok":true,"actionApp":"$biliApp"}" ""))
+        val events = listOf(read("bili", 10), act(20).copy(resultJson = """{"ok":true,"actionApp":"$biliApp"}"""))
         assertEquals(setOf("bili"), SkillFollow.followed(events, events.filterIsInstance<RunEvent.SkillUsed>(), tools) { places })
     }
 }

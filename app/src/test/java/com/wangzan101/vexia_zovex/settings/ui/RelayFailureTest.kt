@@ -7,7 +7,7 @@ import java.io.IOException
 
 /**
  * PairingError时,只有网关明确RefusePairing code才Notes「Pairing codeNone效or已过期」,其余一律是通用Error。
- * 开关", "解除PairingError不会因为网关Back 401/403 而ChangeSpeakPairing code有问题。
+ * 开关、解除PairingError不会因为网关Back 401/403 而ChangeSpeakPairing code有问题。
  */
 class RelayFailureTest {
     private val rejected = RelayGateway.Failure(unauthorized = true)
@@ -29,7 +29,7 @@ class RelayFailureTest {
         assertEquals(RelayFailure.Generic, relayFailure(pairing = false, other))
     }
 
-    /** 网关限流时该做的是等一分钟:单独一种原因,不落到让人去查Address", "网络和Pairing code的通用NotesUp。 */
+    /** 网关限流时该做的是等一分钟:单独一种原因,不落到让人去查Address、网络和Pairing code的通用NotesUp。 */
     @Test fun rateLimitedPairingIsItsOwnReason() {
         assertEquals(RelayFailure.PairingRateLimited, relayFailure(pairing = true, RelayGateway.Failure(rateLimited = true)))
     }

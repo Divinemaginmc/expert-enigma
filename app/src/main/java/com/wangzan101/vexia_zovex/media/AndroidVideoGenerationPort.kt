@@ -176,11 +176,11 @@ class AndroidVideoGenerationPort(
 
     private fun baseName(prompt: String): String {
         val safe = Attachments.safeName(prompt.lineSequence().firstOrNull().orEmpty().take(24)).ifBlank { "video" }
-        return if (safe.substringAfterLast('.', " ").isEmpty()) "$safe.mp4" else safe
+        return if (safe.substringAfterLast('.', "").isEmpty()) "$safe.mp4" else safe
     }
 
     private fun imageMime(path: String): String =
-        MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substringAfterLast('.', " ").lowercase())
+        MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substringAfterLast('.', "").lowercase())
             ?.takeIf { it.startsWith("image/") } ?: "image/jpeg"
 
     private fun relative(path: String): String? {

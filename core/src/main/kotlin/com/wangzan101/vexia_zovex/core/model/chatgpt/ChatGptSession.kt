@@ -12,18 +12,18 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * 一个 ChatGPT Account的Sign in:注册给出的 [clientId]", "核对过的身份([sub]", "[email])和令牌。
- * 整份按 API key 的方式加密Save。Sign out", "Sign in过期后令牌Clear([signedIn] 为假),身份留着;再Sign in用哪个 client_id
- * 看 App 存的注册(App Sign out时把它忘掉", "Down次重New注册,Sign in过期时沿用)。
+ * 一个 ChatGPT Account的Sign in:注册给出的 [clientId]、核对过的身份([sub]、[email])和令牌。
+ * 整份按 API key 的方式加密Save。Sign out、Sign in过期后令牌Clear([signedIn] 为假),身份留着;再Sign in用哪个 client_id
+ * 看 App 存的注册(App Sign out时把它忘掉、Down次重New注册,Sign in过期时沿用)。
  */
 @Serializable
 data class ChatGptSession(
     val clientId: String,
     val sub: String,
-    val email: String = " ",
-    val accessToken: String = " ",
-    val refreshToken: String = " ",
-    val idToken: String = " ",
+    val email: String = "",
+    val accessToken: String = "",
+    val refreshToken: String = "",
+    val idToken: String = "",
     val expiresAtMs: Long = 0,
     val scopes: List<String> = emptyList(),
 ) {
@@ -32,7 +32,7 @@ data class ChatGptSession(
     /** UserApprove了用套餐额度Calls。 */
     val planUsage: Boolean get() = ChatGptAuth.PLAN_SCOPE in scopes
 
-    fun signedOut() = copy(accessToken = " ", refreshToken = " ", idToken = " ", expiresAtMs = 0)
+    fun signedOut() = copy(accessToken = "", refreshToken = "", idToken = "", expiresAtMs = 0)
 
     fun toJson(): String = JSON.encodeToString(serializer(), this)
 
@@ -47,7 +47,7 @@ data class ChatGptSession(
 /**
  * 调Time taken用的Access token:Fast过期(不到 [refreshAheadMs])or被拒了([BearerToken.get] 的 fresh)就用Refresh令牌Use一组New的,
  * New的Refresh令牌和Access token一起存Down([save])。同一时刻只有一个在Use(Refresh令牌Use一次就作废,并发Use会互相顶掉)。
- * Refresh令牌已不能用:清掉令牌", "抛 [ModelError.SignInExpired](要Sign in again);网络orServer端一时Error照常抛,令牌留着。
+ * Refresh令牌已不能用:清掉令牌、抛 [ModelError.SignInExpired](要Sign in again);网络orServer端一时Error照常抛,令牌留着。
  */
 class ChatGptTokens(
     private val auth: ChatGptAuth,

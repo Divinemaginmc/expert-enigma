@@ -39,7 +39,7 @@ class FdSysException(val kind: Kind, cause: Throwable? = null) : IOException(kin
  * 安卓Up的实Now app(open O_NOFOLLOW + /proc/self/fd/N);[NioFdSys] 是 JVM Up按路径的近似,只给 JVM Test用。
  */
 interface FdSys {
-    /** 根Directory本身(Calls方给的", "Sandbox碰不到的路径);Last一段是链接时报 LINK。 */
+    /** 根Directory本身(Calls方给的、Sandbox碰不到的路径);Last一段是链接时报 LINK。 */
     fun openRoot(path: File): OpenFd
     fun openDir(dir: OpenFd, name: String, create: Boolean): OpenFd
     fun openFile(dir: OpenFd, name: String, how: OpenHow): OpenFd
@@ -47,7 +47,7 @@ interface FdSys {
     fun lstat(dir: OpenFd, name: String): FdStat?
     fun readlink(dir: OpenFd, name: String): String?
     fun list(dir: OpenFd): List<String>
-    /** 删掉这一项本身(Files", "链接or空Directory),不跟随链接。 */
+    /** 删掉这一项本身(Files、链接or空Directory),不跟随链接。 */
     fun remove(dir: OpenFd, name: String)
     /** 同一Directory里Rename chat,[to] 已有(Filesor链接)时整个Use掉。 */
     fun rename(dir: OpenFd, from: String, to: String)
@@ -149,6 +149,6 @@ object NioFdSys : FdSys {
     }
 
     private fun perms(mode: Int) = java.nio.file.attribute.PosixFilePermissions.fromString(
-        (0..8).joinToString(" ") { i -> if (mode and (1 shl (8 - i)) != 0) "rwx"[i % 3].toString() else "-" },
+        (0..8).joinToString("") { i -> if (mode and (1 shl (8 - i)) != 0) "rwx"[i % 3].toString() else "-" },
     )
 }

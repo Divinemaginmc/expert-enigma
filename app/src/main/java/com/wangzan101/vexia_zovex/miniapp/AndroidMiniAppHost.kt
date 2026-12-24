@@ -44,7 +44,7 @@ class AndroidMiniAppHost(context: Context) : MiniAppHost {
             listOf(Message(Role.User, listOf(Part.Text(prompt)), Author.Vexia Zovex)),
             emptyList(),
         )
-        return reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.trim()
+        return reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.trim()
     }
 
     /** 和 [model] 同一个解析(Light model,没配Use main model):它一次请求的读超时加余量。 */
@@ -57,7 +57,7 @@ class AndroidMiniAppHost(context: Context) : MiniAppHost {
 
     /**
      * 把VersionsDirectory里的 scripts/ 整个Use进Workspace（连同 [file] 本身，万一它不在 scripts/ Down），Input写到
-     * `/workspace/.vexia_zovex/miniapp-input.json`，`python3 <Script> <Input>`；超时", "非零退出都抛出，由Port变成 script_failed。
+     * `/workspace/.vexia_zovex/miniapp-input.json`，`python3 <Script> <Input>`；超时、非零退出都抛出，由Port变成 script_failed。
      */
     override suspend fun script(appId: String, file: File, input: String): String {
         val sandbox = AndroidSandbox(app, SandboxState.get(app))

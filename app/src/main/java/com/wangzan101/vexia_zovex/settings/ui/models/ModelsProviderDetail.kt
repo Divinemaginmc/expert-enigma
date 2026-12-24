@@ -94,7 +94,7 @@ class ProviderDetailActions(
     val retestModel: (String) -> Unit = {},
     /** 这家Providers名Down的Speech modelsCapabilitiesQuoted;Delete前Preview哪些Speech models会一并删掉。 */
     val voiceUsage: (String) -> List<VoiceModelRef> = { emptyList() },
-    /** Sign in with an account的Providers(ChatGPT", "xAI", "OpenRouter):再Sign in", "Sign out", "OpenOther party的用量orAccount页。 */
+    /** Sign in with an account的Providers(ChatGPT、xAI、OpenRouter):再Sign in、Sign out、OpenOther party的用量orAccount页。 */
     val signIn: () -> Unit = {},
     val signOut: () -> Unit = {},
     val manageUsage: () -> Unit = {},
@@ -181,7 +181,7 @@ private fun ProviderHeadersSection(
             }
             ListRow(
                 VexiaZovexIcons.Plus, stringResource(R.string.mcp_custom_add_header), first = draft.isEmpty(),
-                onClick = if (saving) null else ({ edit(draft + ProviderHttpHeader(" ", " ")) }),
+                onClick = if (saving) null else ({ edit(draft + ProviderHttpHeader("", "")) }),
             )
             if (draft != saved) {
                 VexiaZovexButton(
@@ -210,8 +210,8 @@ private fun ProviderHeadersSection(
 /**
  * 密钥池的密钥区:Title按池里 Key 的数量Talk,每把 Key 一行(多把时可单独Remove),末尾常驻「Add」。
  * [keys] 是池里的 Key 原文,[showKeys] 为真时才明文Show。
- * [rejected] 是其Medium被Up游Refuse过(401/403)", "这次运行里不再参与轮Use的 Key:Line end标「Rejected」,Title行给「Enable again」。
- * ProvidersDetails和Decision modelSettings页(自己填的几把 Key)共用它;[onRemove]", "[onAdd] 为 null 时只看Status,不能在这里增删
+ * [rejected] 是其Medium被Up游Refuse过(401/403)、这次运行里不再参与轮Use的 Key:Line end标「Rejected」,Title行给「Enable again」。
+ * ProvidersDetails和Decision modelSettings页(自己填的几把 Key)共用它;[onRemove]、[onAdd] 为 null 时只看Status,不能在这里增删
  * (Decision model的 Key 在Up面的Input框里Change)。
  */
 @Composable
@@ -289,7 +289,7 @@ internal fun KeyPoolSection(
 }
 
 /**
- * 一个Providers:Connection(Status", "API type", "Address", "Key 可Change)", "几个Model(In use的在前,最多 [MODEL_PREVIEW] 个,其余点「ViewAll」)", "Delete。
+ * 一个Providers:Connection(Status、API type、Address、Key 可Change)、几个Model(In use的在前,最多 [MODEL_PREVIEW] 个,其余点「ViewAll」)、Delete。
  * 点一个Model从底部弹出「用作」。页面长度基本固定,Model再多也不会把Delete挤到很远。
  */
 @Composable
@@ -426,7 +426,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
 
     using?.let { model -> UseAsSheet(ui, p, model, actions, onDismiss = { using = null }) }
     if (changingKey) {
-        var key by remember { mutableStateOf(" ") }
+        var key by remember { mutableStateOf("") }
         var notice by remember { mutableStateOf(ApiKeyText.Notice.None) }
         val blocked = notice == ApiKeyText.Notice.IllegalCharacters
         val parsedKeys = remember(key) { com.wangzan101.vexia_zovex.core.model.KeyPoolManager.shared.parseKeys(key) }
@@ -459,7 +459,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                                 FieldClearButton(
                                     stringResource(R.string.model_key_clear),
                                     {
-                                        val cleared = ApiKeyText.accept(" ")
+                                        val cleared = ApiKeyText.accept("")
                                         key = cleared.text
                                         notice = cleared.notice
                                     },
@@ -495,7 +495,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
         )
     }
     if (addingKey) {
-        var newKeyText by remember { mutableStateOf(" ") }
+        var newKeyText by remember { mutableStateOf("") }
         var showAddKey by remember { mutableStateOf(false) }
         var notice by remember { mutableStateOf(ApiKeyText.Notice.None) }
         val blocked = notice == ApiKeyText.Notice.IllegalCharacters
@@ -662,7 +662,7 @@ internal fun ProviderBaseUrlDialog(current: String, onDismiss: () -> Unit, onSav
                         placeholder = { Text(stringResource(R.string.provider_url_edit_hint)) },
                         trailingIcon = {
                             if (text.isNotEmpty()) {
-                                FieldClearButton(stringResource(R.string.clear), { text = " "; saveError = null })
+                                FieldClearButton(stringResource(R.string.clear), { text = ""; saveError = null })
                             }
                         },
                         supportingText = errorText?.let { msg -> { Text(msg) } }

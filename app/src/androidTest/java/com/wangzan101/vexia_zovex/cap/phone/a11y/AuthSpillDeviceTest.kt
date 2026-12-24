@@ -16,14 +16,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机Test:TestPackage临时登记成Account认证器(见 TestAuthenticatorService,清单里Default关着,这里Open", "测完关掉),
- * TestPackageNone桌面图标,就和系统的AccountSign inServer一样。它的整屏Sign in页NoneConversations框主题", "NonePassword框", "也None
+ * 真机Test:TestPackage临时登记成Account认证器(见 TestAuthenticatorService,清单里Default关着,这里Open、测完关掉),
+ * TestPackageNone桌面图标,就和系统的AccountSign inServer一样。它的整屏Sign in页NoneConversations框主题、NonePassword框、也None
  * excludeFromRecents,形状Up和普通 App 页面一样;只有「所在的Package是None桌面图标的Account认证器」这条能认出它
  * 要User亲手处理,应该留在主屏,不能被挪到 Vexia Zovex 的屏Up。
  */
 @RunWith(AndroidJUnit4::class)
 class AuthSpillDeviceTest {
-    // 和任务里一样,屏的尺寸", "密度同主屏:挪过来的页面不必因尺寸变了重建
+    // 和任务里一样,屏的尺寸、密度同主屏:挪过来的页面不必因尺寸变了重建
     private val agent = run {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val m = android.util.DisplayMetrics().also {

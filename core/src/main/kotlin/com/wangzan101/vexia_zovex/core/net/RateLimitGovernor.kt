@@ -5,7 +5,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * 进程级共享的「限流降级」：Works零开销，只有撞到 HTTP 429 才让Later请求等冷却窗口，OK即Restore全速。
- * 把「逐请求退避", "几次就Discard」升级成「跨任务", "跨子代理统一等限流窗口」。
+ * 把「逐请求退避、几次就Discard」升级成「跨任务、跨子代理统一等限流窗口」。
  *
  * 每个 key 存单调时钟Down的绝对截止Time。任务被Cancel时截止Time仍然会自然过期，后来的任务不会继承一段已经过期的冷却时长。
  * 多任务各自等同一个截止Time，近似共享冷却，避免并发任务集体把Providers打爆。
@@ -61,7 +61,7 @@ internal object RateLimitGovernor {
         return wait
     }
 
-    /** OK(2xx)：清冷却", "连续 429 归零，回到全速。 */
+    /** OK(2xx)：清冷却、连续 429 归零，回到全速。 */
     fun reportSuccess(providerKey: String) {
         states[providerKey]?.let {
             it.cooldownUntilMs = 0

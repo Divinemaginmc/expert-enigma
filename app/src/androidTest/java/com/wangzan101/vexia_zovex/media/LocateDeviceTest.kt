@@ -78,7 +78,7 @@ class LocateDeviceTest {
     private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
 
     private fun tapAndExpectWlanPage(a: DeviceSupport.Agent, d: ToolDispatcher, r: JsonObject) {
-        val tap = d.run("phone_tap", " ""{"ref":"${r.s("ref")}","snapshotId":"${r.s("snapshotId")}"}" "")
+        val tap = d.run("phone_tap", """{"ref":"${r.s("ref")}","snapshotId":"${r.s("snapshotId")}"}""")
         assertEquals(tap.toString(), "true", tap.s("ok"))
         a.snapUntil { s -> s.elements.any { it.role == "Switch" } }
     }
@@ -88,7 +88,7 @@ class LocateDeviceTest {
         val (a, _) = openSettingsHome()
         val model = ScriptedVision()
         val d = toolDispatcher(a.screen, vision = VisionService(model, BitmapImageOps))
-        val r = d.run("phone_find_visually", " ""{"target":"WLAN","text":"WLAN"}" "")
+        val r = d.run("phone_find_visually", """{"target":"WLAN","text":"WLAN"}""")
         assertEquals(r.toString(), "true", r.s("found"))
         assertEquals("elements", r.s("source"))
         assertEquals("控件树命Medium不问视觉Model", 0, model.asked)
@@ -101,10 +101,10 @@ class LocateDeviceTest {
         val row = home.elements.first { it.name.trim() == "WLAN" }.bounds
         // Reading the screen的 0–999 Use成Model用的 0–1000
         val box = row.map { (it * 1000 / 999.0).roundToInt() }
-        val model = ScriptedVision(" ""{"bbox_2d": [${box.joinToString(", ")}], "seen": "WLAN"}" "", "是")
+        val model = ScriptedVision("""{"bbox_2d": [${box.joinToString(", ")}], "seen": "WLAN"}""", "是")
         val d = toolDispatcher(a.screen, vision = VisionService(model, BitmapImageOps))
         // 不给 text:不走控件树
-        val r = d.run("phone_find_visually", " ""{"target":"WLAN 那一行"}" "")
+        val r = d.run("phone_find_visually", """{"target":"WLAN 那一行"}""")
         assertEquals(r.toString(), "true", r.s("found"))
         assertEquals("vision", r.s("source"))
         assertEquals(2, model.asked)
@@ -115,11 +115,11 @@ class LocateDeviceTest {
     fun unverifiedVisionNeedsSecondLook() {
         val (a, home) = openSettingsHome()
         val row = home.elements.first { it.name.trim() == "WLAN" }.bounds
-        val box = " ""{"bbox_2d": [${row.map { (it * 1000 / 999.0).roundToInt() }.joinToString(", ")}], "seen": "WLAN"}" ""
-        // 定位准度没Verify过:再框一次", "两次复看都确认才交出去
+        val box = """{"bbox_2d": [${row.map { (it * 1000 / 999.0).roundToInt() }.joinToString(", ")}], "seen": "WLAN"}"""
+        // 定位准度没Verify过:再框一次、两次复看都确认才交出去
         val model = ScriptedVision(box, "是", box, "是", verified = false)
         val d = toolDispatcher(a.screen, vision = VisionService(model, BitmapImageOps))
-        val r = d.run("phone_find_visually", " ""{"target":"WLAN 那一行"}" "")
+        val r = d.run("phone_find_visually", """{"target":"WLAN 那一行"}""")
         assertEquals(r.toString(), "true", r.s("found"))
         assertEquals(4, model.asked)
         tapAndExpectWlanPage(a, d, r)

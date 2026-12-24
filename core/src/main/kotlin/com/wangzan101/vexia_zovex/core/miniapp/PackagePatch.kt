@@ -11,13 +11,13 @@ import java.nio.ByteBuffer
 @Serializable
 data class FileEdit(val find: String, val replace: String, val expect: Int = 1)
 
-/** 对一个Files的Change动，三选一：[content] 整个Use掉（None就New）", "[edits] 按顺序查找替Use", "[delete] 删掉。 */
+/** 对一个Files的Change动，三选一：[content] 整个Use掉（None就New）、[edits] 按顺序查找替Use、[delete] 删掉。 */
 @Serializable
 data class FileChange(val path: String, val content: String? = null, val edits: List<FileEdit> = emptyList(), val delete: Boolean = false)
 
 /**
  * Vexia Zovex 迭代Mini apps时的增量补丁：清单用 JSON Patch（RFC 6902）的 add / replace / remove / move 子集，
- * Files用查找替Use。都按顺序作用在逐步Change过的ContentUp，任何一处Error整次Error", "不给半截结果；
+ * Files用查找替Use。都按顺序作用在逐步Change过的ContentUp，任何一处Error整次Error、不给半截结果；
  * ErrorMessages是英文，指明第几个 op or哪个Files的第几处 edit。路径是否安全不在这里查，交给 [MiniAppStore.commit]。
  */
 object PackagePatch {
@@ -39,7 +39,7 @@ object PackagePatch {
         }
         // 路径不许是根，所以结果一定还是对象
         val out = doc as JsonObject
-        // 只留旧清单里有", "New清单里还在的列：本次New加的列Rename chat不算Rename chat
+        // 只留旧清单里有、New清单里还在的列：本次New加的列Rename chat不算Rename chat
         val kept = renames.filter { it.from in columnsOf(base, it.table) && it.to in columnsOf(out, it.table) }
         return Result.success(out to kept)
     }
@@ -137,7 +137,7 @@ object PackagePatch {
         else -> null
     }
 
-    /** add（[append]）在对象Up已有的键直接覆盖，数组里插在该Location", "`-` 接在末尾；replace 要求那一项已存在。 */
+    /** add（[append]）在对象Up已有的键直接覆盖，数组里插在该Location、`-` 接在末尾；replace 要求那一项已存在。 */
     private fun put(node: JsonElement, key: String, value: JsonElement, append: Boolean): JsonElement? = when (node) {
         is JsonObject -> if (append || key in node) JsonObject(node + (key to value)) else null
         is JsonArray -> {
@@ -156,13 +156,13 @@ object PackagePatch {
     /** 数组Down标：Don’t send前导零的十进制，且不超过 [max]。 */
     private fun index(token: String, max: Int): Int? = token.takeIf { INDEX.matches(it) }?.toIntOrNull()?.takeIf { it <= max }
 
-    /** JSON Pointer（RFC 6901）：必须以 / 开头（不许Change整个文档），`~1` → `/`", "`~0` → `~`。 */
+    /** JSON Pointer（RFC 6901）：必须以 / 开头（不许Change整个文档），`~1` → `/`、`~0` → `~`。 */
     private fun pointer(text: String): List<String> {
         if (!text.startsWith("/")) fail("bad path ${JsonPrimitive(text)}")
         return text.substring(1).split("/").map { it.replace("~1", "/").replace("~0", "~") }
     }
 
-    private fun encode(tokens: List<String>) = tokens.joinToString(" ") { "/" + it.replace("~", "~0").replace("/", "~1") }
+    private fun encode(tokens: List<String>) = tokens.joinToString("") { "/" + it.replace("~", "~0").replace("/", "~1") }
 
     /** `/tables/<t>/columns/<c>` → (t, c)；别的路径为 null。 */
     private fun columnOf(tokens: List<String>): Pair<String, String>? =

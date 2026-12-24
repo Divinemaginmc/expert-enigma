@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.prompt.Prompts
 import com.wangzan101.vexia_zovex.core.tool.AgentTool
 import com.wangzan101.vexia_zovex.core.tool.ToolContext
 
-/** AudioCapabilities:把Text合成成AudioFiles", "把Audio存进音乐库。NoneConfiguringVoice model时整个Capabilities不装。 */
+/** AudioCapabilities:把Text合成成AudioFiles、把Audio存进音乐库。NoneConfiguringVoice model时整个Capabilities不装。 */
 const val AUDIO = "audio"
 
 internal class AudioCapability(

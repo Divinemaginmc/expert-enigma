@@ -75,7 +75,7 @@ class GeminiModel(
         }
         if (status !in 200..299) throw mapError(status, retryAfter, text)
         if (text.isNotEmpty()) return parse(text).also { reply ->
-            reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.takeIf(String::isNotEmpty)?.let(onText)
+            reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.takeIf(String::isNotEmpty)?.let(onText)
         }
         return stream.finish()
     }
@@ -116,7 +116,7 @@ class GeminiModel(
     private fun mapError(status: Int, retryAfter: String?, body: String): ModelError = ModelHttp.geminiError(status, retryAfter, body, model)
 
     // Gemini 不接受 additionalProperties / $schema / $id / allOf 等 OpenAPI 子集之外的键;
-    // title", "minLength", "maxLength", "pattern", "default 在它的 Schema 里,原样保留
+    // title、minLength、maxLength、pattern、default 在它的 Schema 里,原样保留
     private val rejectedKeys = setOf(
         "additionalProperties", "\$schema", "\$id", "\$defs", "definitions", "\$ref",
         "allOf", "not", "const", "examples", "\$comment",
@@ -209,8 +209,8 @@ class GeminiModel(
                 out.remove("properties")
                 out.remove("required")
             } else if (!isRoot && effType == "object") {
-                // 没写 properties 的 object 是「任意键Value」(Built in do_steps 的 args", "read_script 的 args 都是),照原样发;
-                // 降成 string 会让Model传字符串", "Tools按「必须是对象」拒掉
+                // 没写 properties 的 object 是「任意键Value」(Built in do_steps 的 args、read_script 的 args 都是),照原样发;
+                // 降成 string 会让Model传字符串、Tools按「必须是对象」拒掉
                 val propsObj = (out["properties"] as? JsonObject)?.takeIf { it.isNotEmpty() }
                 if (propsObj == null) {
                     out.remove("properties")
@@ -223,7 +223,7 @@ class GeminiModel(
                 }
             }
 
-            // 只有原本写了东西", "却被剥得一个键不剩的节点(比如只有 $ref)兜底成 string;没写 type 的节点原样发
+            // 只有原本写了东西、却被剥得一个键不剩的节点(比如只有 $ref)兜底成 string;没写 type 的节点原样发
             if (!isRoot && out.isEmpty() && el.isNotEmpty()) {
                 out["type"] = JsonPrimitive("string")
             }
@@ -291,7 +291,7 @@ class GeminiModel(
 
     private fun modelParts(m: Message): List<JsonObject> {
         // 一轮里只有第一个Calls带签名(并行Calls的其余几个本来就None);第一个None签名Speak明Calls不是本适配器产生的
-        // (Use了Model", "or回放补的Calls),按 Google 的Speak明发Skipped校验的占位签名
+        // (Use了Model、or回放补的Calls),按 Google 的Speak明发Skipped校验的占位签名
         val firstCall = m.parts.firstOrNull { it is Part.ToolCall }
         return m.parts.mapNotNull { p -> modelPart(p, first = p === firstCall) }
     }
@@ -376,7 +376,7 @@ private class GeminiStream(
     fun accept(data: String): Boolean {
         val root = try { json.parseToJsonElement(data).jsonObject }
         catch (e: Exception) { throw ModelError.BadResponse("流式响应不是合法 JSON", e, inStream = true) }
-        // Notes词被拦的那一帧只有 promptFeedback", "None候选:不能当成没收尾的流去Retry
+        // Notes词被拦的那一帧只有 promptFeedback、None候选:不能当成没收尾的流去Retry
         Refusal.check(Refusal.geminiBlocked(root))
         var usageInEvent = false
         usageOf(root["usageMetadata"])?.let { usage = it; usageInEvent = true }

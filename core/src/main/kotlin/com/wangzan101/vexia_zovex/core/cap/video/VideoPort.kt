@@ -18,8 +18,8 @@ class VideoFrame(val atMs: Long, val jpeg: ByteArray)
 class SavedVideo(val savedAs: String, val uri: String, val bytes: Long)
 
 /**
- * VideoCapabilities的 App 侧实现:读WorkspaceVideo的元Data", "抽帧给Model看", "把Video存进影片库。
- * 路径规范化", "符号链接检查", "媒体解码都由 App 侧做;核心只认 `/workspace/...`。
+ * VideoCapabilities的 App 侧实现:读WorkspaceVideo的元Data、抽帧给Model看、把Video存进影片库。
+ * 路径规范化、符号链接检查、媒体解码都由 App 侧做;核心只认 `/workspace/...`。
  */
 interface VideoPort {
     suspend fun info(path: String): VideoInfo

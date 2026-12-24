@@ -8,12 +8,12 @@ interface ShellBinding {
     /** 绑定期间连着时是Server的API type,否则为 null。 */
     val shell: StateFlow<IVexiaZovexShell?>
 
-    /** 连Up过", "仍需要,但Now断了。重New连Upor解绑后复位。 */
+    /** 连Up过、仍需要,但Now断了。重New连Upor解绑后复位。 */
     val dropped: StateFlow<Boolean>
 
     fun bind()
 
-    /** 解绑后不留DownVirtual display", "Mute和ClipboardChange动。 */
+    /** 解绑后不留DownVirtual display、Mute和ClipboardChange动。 */
     fun unbind()
 
     /** 「Reconnect」:断开后没能Automatic连回时手动Try again。 */

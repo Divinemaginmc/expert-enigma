@@ -22,7 +22,7 @@ class ConversationTitlerTest {
     @get:Rule val tmp = TemporaryFolder()
 
     /** Reply固定Text的Model;[fail] 时抛错,[hang] 时一直不回。 */
-    private class Titler(private val reply: String = " ", private val fail: Boolean = false, private val hang: Boolean = false) : ChatModel {
+    private class Titler(private val reply: String = "", private val fail: Boolean = false, private val hang: Boolean = false) : ChatModel {
         override val capabilities = Capabilities(toolCalls = true, vision = false, contextTokens = 8_000, reasoning = false)
         val requests = mutableListOf<List<Message>>()
         var system: String? = null
@@ -36,7 +36,7 @@ class ConversationTitlerTest {
     }
 
     private fun store() = ConversationStore(tmp.newFolder("c"))
-    private fun text(m: Titler) = m.requests.single().flatMap { it.parts }.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+    private fun text(m: Titler) = m.requests.single().flatMap { it.parts }.filterIsInstance<Part.Text>().joinToString("") { it.text }
 
     @Test fun titlesTheFirstMessageOnce() = runBlocking {
         val s = store()
@@ -44,7 +44,7 @@ class ConversationTitlerTest {
         val m = Titler("附近的川菜")
         ConversationTitler.ensure(s, id, "帮我Take a look附近评分Maximum的川菜", models = { listOf(m) })
         assertEquals("附近的川菜", s.title(id))
-        // 再来一次(ModelUse了Speak法)也不Change", "不再请求
+        // 再来一次(ModelUse了Speak法)也不Change、不再请求
         val again = Titler("别的Name")
         ConversationTitler.ensure(s, id, "第二句话", models = { listOf(again) })
         assertEquals("附近的川菜", s.title(id))
@@ -108,7 +108,7 @@ class ConversationTitlerTest {
         assertEquals("附近的川菜", ConversationTitler.clean("「附近的川菜」"))
         assertEquals("附近的川菜", ConversationTitler.clean("Title：附近的川菜。"))
         assertEquals("Book train", ConversationTitler.clean("\"Book train\"\n多余的解释"))
-        // 超长的Reply不是Title(在Answer", "解释orRefuse这句话):不收,不截一段凑数
+        // 超长的Reply不是Title(在Answer、解释orRefuse这句话):不收,不截一段凑数
         assertNull(ConversationTitler.clean("一".repeat(40)))
         assertNull(ConversationTitler.clean("抱歉，我None法直接Open您DeviceUp的Settings，但可以告诉You怎么看"))
         assertEquals("一".repeat(16), ConversationTitler.clean("一".repeat(16)))
@@ -128,7 +128,7 @@ class ConversationTitlerTest {
     }
 
     @Test fun nullAndSystemMirrorUserPromptWithoutFabricatedTag() = runBlocking {
-        for (language in listOf(null, " ", "system")) {
+        for (language in listOf(null, "", "system")) {
             val m = Titler("Open WhatsApp")
             ConversationTitler.generate(listOf(m), "open whatsapp say hello to Ved", language = language)
             val capturedSystemPrompt = m.system!!

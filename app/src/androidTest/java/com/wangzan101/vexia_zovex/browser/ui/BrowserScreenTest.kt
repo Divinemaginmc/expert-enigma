@@ -44,7 +44,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import com.wangzan101.vexia_zovex.voice.ui.nameOf
 
-/** Sidebar的「Browser」入口;Start page的几段(Search", "Favorites", "Edit", "Recently opened),Web的顶栏和Tools栏", "「More」面板", "「给 Vexia Zovex Sign in」横幅。 */
+/** Sidebar的「Browser」入口;Start page的几段(Search、Favorites、Edit、Recently opened),Web的顶栏和Tools栏、「More」面板、「给 Vexia Zovex Sign in」横幅。 */
 @RunWith(AndroidJUnit4::class)
 class BrowserScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -57,7 +57,7 @@ class BrowserScreenTest {
     private val sites = listOf(FavoriteSite("shop.example.com", true), FavoriteSite("news.example.org", false))
     private val recent = StartPageModel.recentRows(
         listOf(
-            RecentPage(AddressInput.search("Weekends去哪玩"), " ", 3_000),
+            RecentPage(AddressInput.search("Weekends去哪玩"), "", 3_000),
             RecentPage("https://docs.example.net/guide", "Use指南", 2_000),
         ),
         nameOf = { face(it).name },

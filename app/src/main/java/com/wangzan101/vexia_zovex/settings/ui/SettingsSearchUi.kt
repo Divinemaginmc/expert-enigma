@@ -38,7 +38,7 @@ internal fun SettingsSearchBar(query: String, onQuery: (String) -> Unit) {
     SearchField(
         query, onQuery, stringResource(R.string.settings_search_hint),
         Modifier.testTag("settings-search-input"),
-        onClear = { onQuery(" ") }, clearTag = "settings-search-clear",
+        onClear = { onQuery("") }, clearTag = "settings-search-clear",
     )
 }
 

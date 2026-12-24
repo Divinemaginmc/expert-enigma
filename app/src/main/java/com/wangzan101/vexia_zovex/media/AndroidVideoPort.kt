@@ -33,7 +33,7 @@ class AndroidVideoPort(
 
     override suspend fun info(path: String): VideoInfo = probe(path) { g, r ->
         val m = VideoProbe.meta(r)
-        VideoInfo(path, m.durationMs, m.width, m.height, mimeOf(path.substringAfterLast('.', " ")), g.size, m.hasAudio)
+        VideoInfo(path, m.durationMs, m.width, m.height, mimeOf(path.substringAfterLast('.', "")), g.size, m.hasAudio)
     }
 
     override suspend fun frames(path: String, count: Int): List<VideoFrame> {
@@ -58,7 +58,7 @@ class AndroidVideoPort(
             withContext(Dispatchers.IO) {
                 dirs.gate.openRead(workspace, rel).use { g ->
                     if (g.size > MAX_BYTES) throw VideoError.TooLarge(g.size)
-                    val mime = mimeOf(path.substringAfterLast('.', " "))
+                    val mime = mimeOf(path.substringAfterLast('.', ""))
                     VideoExporter(context).save(g.input(), mime, name ?: path.substringAfterLast('/'))
                 }
             }
@@ -104,7 +104,7 @@ class AndroidVideoPort(
     }
 
     companion object {
-        /** 存", "Share一段WorkspaceVideo的Up限。 */
+        /** 存、Share一段WorkspaceVideo的Up限。 */
         const val MAX_BYTES = 1024L * 1024 * 1024
         /** 给Model看的帧长边。 */
         private const val FRAME_SIDE = 1280

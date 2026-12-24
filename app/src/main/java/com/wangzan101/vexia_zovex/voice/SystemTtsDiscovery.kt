@@ -66,7 +66,7 @@ object SystemTtsDiscovery {
 
     /**
      * [enginePackage] 的Voice(空 = Default引擎);只列已经装OKData的,和 [preferred] 同Language的在前。
-     * 引擎没装", "初始化Erroror超时都Back空表,查完一定 shutdown。
+     * 引擎没装、初始化Erroror超时都Back空表,查完一定 shutdown。
      */
     suspend fun voices(context: Context, enginePackage: String, preferred: Locale?): List<SystemTtsVoiceInfo> =
         withContext(Dispatchers.Main) {

@@ -40,8 +40,8 @@ import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.USE_MAIN
 import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.USE_NONE
 import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.get
 
-// Providers存储:读写ConfiguringFiles", "迁移与修复旧Data
-/** 删掉NoneRoles", "组orConversationsIn use的ModelConfiguring。Key 存在ProvidersUp,不受影响。 */
+// Providers存储:读写ConfiguringFiles、迁移与修复旧Data
+/** 删掉NoneRoles、组orConversationsIn use的ModelConfiguring。Key 存在ProvidersUp,不受影响。 */
 internal fun ProviderStore.prune() {
     val used = _roles.value.referenced + _groups.value.flatMap { g -> g.members.map { it.configId } } + externalConfigReferences()
     _configs.value = _configs.value.filter { it.id in used }
@@ -64,7 +64,7 @@ internal fun ProviderStore.load() {
     }
     migrate()
     repairStaleContextDefaults()
-    // 组Members指向的Configuring不在了(旧Files", "Providers被删):从组里去掉;Members全没了的组删掉
+    // 组Members指向的Configuring不在了(旧Files、Providers被删):从组里去掉;Members全没了的组删掉
     val validConfigIds = _configs.value.map { it.id }.toSet()
     _groups.value = _groups.value
         .map { g -> g.copy(members = g.members.filter { it.configId in validConfigIds }) }
@@ -128,7 +128,7 @@ internal fun ProviderStore.migrate() {
 
 /**
  * ModelDirectoryor客户端认识的档位变化后,旧Choose不能Resume原样发给Server端:能ConfirmCurrent选项时,失效项退回Default;
- * None档位元Data", "协议本就不提供这项Settings的旧Configuring不动,避免把仍可由Server端处理的Value误删。
+ * None档位元Data、协议本就不提供这项Settings的旧Configuring不动,避免把仍可由Server端处理的Value误删。
  */
 internal fun ProviderStore.repairUnavailableReasoningEfforts() {
     val repaired = _roles.value.reasoningEfforts.mapNotNull { (role, effort) ->
@@ -147,7 +147,7 @@ internal fun ProviderStore.repairUnavailableReasoningEfforts() {
 }
 
 /**
- * 预设的DefaultContextUpdate后,把当年按旧Default存Down的Configuring跟Up去:仅当存着的正是旧Default", "这家预设Now的Default已经不同", "
+ * 预设的DefaultContextUpdate后,把当年按旧Default存Down的Configuring跟Up去:仅当存着的正是旧Default、这家预设Now的Default已经不同、
  * User没给这个Model单独写过窗口时才Change;UserChange过的任何Value一律不动。只在 [load] 读入后跑一次,
  * Change动随读入后的统一写回落盘。窗口按旧Value 64k 时,压缩会频繁Change写请求前缀,Providers的前缀缓存整段失效(见 [ProviderPresets])。
  */
@@ -265,7 +265,7 @@ internal fun ProviderStore.groupOf(o: JsonObject) = ModelGroup(
     } ?: GroupLimits(),
 )
 
-/** `uses` 里的一个Roles:`{"use":"model","config":id}`", "`{"use":"group","group":id}`", "`{"use":"main"}` or `{"use":"none"}`;认不出的按Default。 */
+/** `uses` 里的一个Roles:`{"use":"model","config":id}`、`{"use":"group","group":id}`、`{"use":"main"}` or `{"use":"none"}`;认不出的按Default。 */
 internal fun ProviderStore.choicesOf(o: JsonObject): RoleChoices {
     fun choice(role: ModelRole): RoleChoice? {
         val c = runCatching { o[role.name]?.jsonObject }.getOrNull() ?: return null

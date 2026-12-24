@@ -228,8 +228,8 @@ fun PlanEditorDialog(
                                 val isReminder = selected == 1
                                 draft = draft.copy(
                                     reminder = isReminder,
-                                    condition = if (isReminder) " " else draft.condition,
-                                    cooldownMinutes = if (isReminder) " " else draft.cooldownMinutes,
+                                    condition = if (isReminder) "" else draft.condition,
+                                    cooldownMinutes = if (isReminder) "" else draft.cooldownMinutes,
                                 )
                                 if (isReminder) conditionExpanded = false
                             },
@@ -391,7 +391,7 @@ fun PlanEditorDialog(
                                         }
                                     }
                                     ChipRow {
-                                        // 「Weekdays」「Weekends」按周一至周五", "周六周日算(ISO 星期,与存储一致)
+                                        // 「Weekdays」「Weekends」按周一至周五、周六周日算(ISO 星期,与存储一致)
                                         listOf(
                                             R.string.plans_every_day to setOf(1, 2, 3, 4, 5, 6, 7),
                                             R.string.plans_weekdays_workdays to setOf(1, 2, 3, 4, 5),
@@ -418,7 +418,7 @@ fun PlanEditorDialog(
                             }
                         }
 
-                        // 少用的都收进「More」:条件", "运行时段", "Time zone, wait until idle", "Allow calling one number directly。用过的Open时直接Expand
+                        // 少用的都收进「More」:条件、运行时段、Time zone, wait until idle、Allow calling one number directly。用过的Open时直接Expand
                         var callPreauthExpanded by remember(original) { mutableStateOf(draft.preauthorizedCallNumber.isNotBlank()) }
                         var moreOpen by remember(original?.id) {
                             mutableStateOf(conditionExpanded || callPreauthExpanded || draft.whenIdle ||
@@ -436,7 +436,7 @@ fun PlanEditorDialog(
                             if (moreOpen && !draft.reminder) {
                                 val onConditionChange: (Boolean) -> Unit = { on ->
                                     conditionExpanded = on
-                                    if (!on) draft = draft.copy(condition = " ", cooldownMinutes = " ")
+                                    if (!on) draft = draft.copy(condition = "", cooldownMinutes = "")
                                 }
                                 ListRow(
                                     icon = null,
@@ -557,14 +557,14 @@ fun PlanEditorDialog(
                                     subtitle = tr(R.string.plans_preauth_call_sub),
                                     onClick = {
                                         callPreauthExpanded = !callPreauthExpanded
-                                        if (!callPreauthExpanded) draft = draft.copy(preauthorizedCallNumber = " ")
+                                        if (!callPreauthExpanded) draft = draft.copy(preauthorizedCallNumber = "")
                                     },
                                 ) {
                                     VexiaZovexSwitch(
                                         checked = callPreauthExpanded,
                                         onCheckedChange = { on ->
                                             callPreauthExpanded = on
-                                            if (!on) draft = draft.copy(preauthorizedCallNumber = " ")
+                                            if (!on) draft = draft.copy(preauthorizedCallNumber = "")
                                         },
                                         modifier = Modifier.testTag("plan-editor-preauth-call-toggle"),
                                     )

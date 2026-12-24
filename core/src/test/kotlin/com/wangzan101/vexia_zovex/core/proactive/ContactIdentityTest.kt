@@ -17,7 +17,7 @@ class ContactIdentityTest {
         val ids = (512..521).map { ContactIdentity.of(pkg, "0|com.chat|$it|null|10234", "三年2班家长群(${it - 500}条NewMessages)")!!.id }
         assertEquals(1, ids.toSet().size)
         assertTrue(ids.first().startsWith("t"))
-        // 不同的会话", "不同的 App 还是分得开
+        // 不同的会话、不同的 App 还是分得开
         assertNotEquals(ids.first(), ContactIdentity.of(pkg, "0|com.chat|512|null|10234", "三年3班家长群")!!.id)
         assertNotEquals(ids.first(), ContactIdentity.of("com.other", "0|com.chat|512|null|10234", "三年2班家长群")!!.id)
     }
@@ -50,7 +50,7 @@ class ContactIdentityTest {
         assertEquals(id("k", longer, s), id("k", "$longer（7）", s))
         // 存着的Show名(带着那个数)算出来的也是同一个
         assertEquals(ids.first(), ContactIdentity.ofStored(pkg, "Weekends爬山群（1,236）"))
-        // 不在结尾的", "不是纯数的括号还是Name的一部分
+        // 不在结尾的、不是纯数的括号还是Name的一部分
         for (title in listOf("Weekends爬山群(第3期)", "(3)Weekends爬山群", "Weekends爬山群(3)二队")) assertNotEquals(title, ids.first(), id("k", title, s))
         // 去掉之后什么都不剩:算不出身份
         assertNull(ContactIdentity.of(pkg, "k", "(12)", s))
@@ -77,7 +77,7 @@ class ContactIdentityTest {
         assertEquals(id("k1", "Alice", s), id("k1", "Alice", s))
         assertNotEquals(id("k1", "Alice", s), id("k1", "Bob", s))
         assertNotEquals(id("k1", "Alice", s), id("k2", "Alice", s))
-        assertNull(ContactIdentity.of(pkg, "k1", " ", s))
+        assertNull(ContactIdentity.of(pkg, "k1", "", s))
     }
 
     @Test fun idsAreHashesPrefixedByStrategyAndScopedToTheApp() {
@@ -119,7 +119,7 @@ class ContactIdentityTest {
             assertEquals(title, "三年2班家长群", ContactIdentity.displayName(title))
         }
         assertEquals(id("k9", "Alice", ContactIdStrategy.Title), id("k1", "Alice(5条NewMessages)", ContactIdStrategy.Title))
-        // 只去掉结尾这一种写法:Name里本来就有的括号", "数字不动
+        // 只去掉结尾这一种写法:Name里本来就有的括号、数字不动
         for (title in listOf("Project群(2)", "(2条NewMessages)Notifications", "读书会(第3期)", "3条NewMessages")) {
             assertNotEquals(title, base.id, ContactIdentity.of(pkg, "k1", title, s)!!.id)
             assertEquals(title, ContactIdentity.displayName(title))

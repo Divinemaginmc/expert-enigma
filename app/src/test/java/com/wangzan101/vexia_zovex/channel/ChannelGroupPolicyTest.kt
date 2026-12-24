@@ -51,7 +51,7 @@ class ChannelGroupPolicyTest {
     @Test fun mentionExtraction() {
         assertEquals("check battery", ChannelGroupMentions.extractUserIdMention("<@12345> check battery", "12345"))
         assertEquals("check battery", ChannelGroupMentions.extractUserIdMention("<@!12345>   check   battery", "12345"))
-        assertEquals(" ", ChannelGroupMentions.extractUserIdMention("<@12345>", "12345"))
+        assertEquals("", ChannelGroupMentions.extractUserIdMention("<@12345>", "12345"))
         assertEquals("line one\nline two", ChannelGroupMentions.extractUserIdMention("<@12345> line one\nline two", "12345"))
         assertNull(ChannelGroupMentions.extractUserIdMention("hello everyone", "12345"))
 

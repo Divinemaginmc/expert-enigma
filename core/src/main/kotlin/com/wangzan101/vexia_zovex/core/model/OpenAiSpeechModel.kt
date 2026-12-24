@@ -21,7 +21,7 @@ import java.io.IOException
 
 /**
  * OpenAI Speech 兼容API type：`POST {base}/audio/speech`，Back二进制Audio。
- * 也覆盖火山", "硅基流动等按这个形状提供 TTS 的Server；Voice和Format由Capabilities表/Providers校验。
+ * 也覆盖火山、硅基流动等按这个形状提供 TTS 的Server；Voice和Format由Capabilities表/Providers校验。
  */
 class OpenAiSpeechModel(
     baseUrl: String,
@@ -211,7 +211,7 @@ class OpenAiSpeechModel(
             "audio/wav", "audio/x-wav", "audio/mpeg", "audio/mp3", "audio/ogg", "audio/opus", "audio/aac", "audio/flac",
         )
         private val STREAMING_DENIALS = listOf("not supported", "does not support", "unsupported", "not available", "unavailable")
-        private val PLAYBACK_FORMAT_PARAM = Regex(" "" "param"\s*:\s*"(?:stream_format|response_format)" "" ")
-        private val PCM_WORD = Regex(" ""\bpcm\b" "")
+        private val PLAYBACK_FORMAT_PARAM = Regex(""""param"\s*:\s*"(?:stream_format|response_format)"""")
+        private val PCM_WORD = Regex("""\bpcm\b""")
     }
 }

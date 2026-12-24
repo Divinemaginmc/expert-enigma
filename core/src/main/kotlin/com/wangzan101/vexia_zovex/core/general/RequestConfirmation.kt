@@ -25,7 +25,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.lastSnapshot
 import com.wangzan101.vexia_zovex.core.screen.uistate.session
 
 /**
- * 真付钱的那一步(Place order", "结账", "屏Up有应付金额时的Submit等)前请UserApprove;屏Up的动作只有这一种要问。Pay本身不在这里,交给User亲手付。
+ * 真付钱的那一步(Place order、结账、屏Up有应付金额时的Submit等)前请UserApprove;屏Up的动作只有这一种要问。Pay本身不在这里,交给User亲手付。
  * 申报的前台核对用此刻重New读的一屏(不登记编号,不动Model手里的 ref)。
  */
 internal object RequestConfirmation : SurfaceAware {

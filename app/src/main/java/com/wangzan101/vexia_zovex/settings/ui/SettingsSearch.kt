@@ -35,14 +35,14 @@ internal enum class SettingsRequirement {
     Developer,
     /** 「Personal Assistant设为首屏」Open着。 */
     Personas,
-    /** Memory页", "Skills页接进来了。 */
+    /** Memory页、Skills页接进来了。 */
     Memory,
     /** 接入了ModelDown的子页路由。 */
     ModelSubPages,
 }
 
 /**
- * 一条Search条目:稳定的 [id]", "点开去的 [destination]", "Title和它所在Location(组名", "Up级页)的字符串资源,
+ * 一条Search条目:稳定的 [id]、点开去的 [destination]、Title和它所在Location(组名、Up级页)的字符串资源,
  * 以及辅助匹配的同义选项资源([aliases])。只存资源编号,Show与匹配时才按Current界面Language取字,UseLanguageNone重建。
  */
 internal data class SettingsSearchEntry(
@@ -70,10 +70,10 @@ internal data class SettingsSearchHit(
 )
 
 /**
- * 匹配与排序:查询按空白切成词,每个词都要出NowTitle", "Locationor同义词里。
- * 排序看每个词落在哪:Title开头", "Title里某个词的开头", "TitleMedium间", "只在Location里", "只在同义词里,依次靠后;
+ * 匹配与排序:查询按空白切成词,每个词都要出NowTitle、Locationor同义词里。
+ * 排序看每个词落在哪:Title开头、Title里某个词的开头、TitleMedium间、只在Location里、只在同义词里,依次靠后;
  * 同分时Title短的在前,再按登记顺序。
- * 比较前把LargeSmall写和拉丁字母Up的附加符号去掉(越南语", "土耳其语", "西葡语不打声调也找得到),OtherText原样比较。
+ * 比较前把LargeSmall写和拉丁字母Up的附加符号去掉(越南语、土耳其语、西葡语不打声调也找得到),OtherText原样比较。
  */
 internal object SettingsSearch {
     fun search(items: List<SettingsSearchItem>, query: String): List<SettingsSearchHit> {
@@ -132,7 +132,7 @@ internal object SettingsSearch {
         return merged
     }
 
-    /** 逐字折叠成Small写", "去掉拉丁字母的附加符号;长度不变,命Medium的Down标可以直接用在原文Up。 */
+    /** 逐字折叠成Small写、去掉拉丁字母的附加符号;长度不变,命Medium的Down标可以直接用在原文Up。 */
     fun fold(text: String): String = buildString(text.length) { for (c in text) append(foldChar(c)) }
 
     private fun foldChar(c: Char): Char {

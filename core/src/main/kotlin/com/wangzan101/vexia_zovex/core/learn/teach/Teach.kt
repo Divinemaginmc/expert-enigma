@@ -18,7 +18,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * 一次人工示范。只在 [TeachPhase.Recording] 收Down事件。
- * [Ready] 是User已看过Speak明", "还没点「Start demonstration」。
+ * [Ready] 是User已看过Speak明、还没点「Start demonstration」。
  */
 @Serializable
 enum class TeachPhase {
@@ -105,7 +105,7 @@ fun teachGoalAccepted(goal: String): Boolean {
 
 object TeachTrace {
     /**
-     * 不在采集Medium", "不是主屏", "是 Vexia Zovex 自己的界面", "orNonePackage名：原样Back，不New增步骤。
+     * 不在采集Medium、不是主屏、是 Vexia Zovex 自己的界面、orNonePackage名：原样Back，不New增步骤。
      */
     fun reduce(session: TeachSession, event: TeachObservation, ownPackage: String): TeachSession {
         if (!session.phase.collects()) return session
@@ -145,7 +145,7 @@ object TeachTrace {
         }
     })
 
-    /** 订正orSpeak明里有敏感Content则不Change", "不落盘。空白表示去掉。 */
+    /** 订正orSpeak明里有敏感Content则不Change、不落盘。空白表示去掉。 */
     fun annotate(session: TeachSession, id: Int, correction: String?, explanation: String?): TeachEdit {
         val step = session.step(id) ?: return TeachEdit.Missing
         val nextCorrection = cleanNote(correction)
@@ -292,7 +292,7 @@ object TeachSkill {
         return FrontMatter.parse(skill.markdown).first["source"] == SOURCE
     }
 
-    /** 只有Source是示范", "并且轨迹编号对得Up，审核Until才删那份轨迹。别的Skills不动它。 */
+    /** 只有Source是示范、并且轨迹编号对得Up，审核Until才删那份轨迹。别的Skills不动它。 */
     fun retiresTrace(skill: PersonalSkill, traceId: String): Boolean =
         isDemonstrated(skill) && sessionId(skill.learnedFrom) == traceId
 
@@ -319,25 +319,25 @@ object TeachDraft {
 
     fun request(session: TeachSession, route: TeachRoute): String = buildString {
         appendLine("目标:${plain(session.goal)}")
-        appendLine("这是同一次人工示范折叠后的路线。回桌面", "找图标", "OpenBrowser这类只因为人在做才有的动作已经省略。")
+        appendLine("这是同一次人工示范折叠后的路线。回桌面、找图标、OpenBrowser这类只因为人在做才有的动作已经省略。")
         route.apps.forEach { app ->
-            appendLine("App: ${app.label}(${app.packageName})${if (app.browser) "，是This phone的DefaultBrowser" else " "}")
+            appendLine("App: ${app.label}(${app.packageName})${if (app.browser) "，是This phone的DefaultBrowser" else ""}")
         }
         if (route.folded.isNotEmpty()) appendLine("已按 Vexia Zovex 的直达Capabilities省掉:${route.folded.joinToString("；")}")
         appendLine("Edit规则:")
-        appendLine("- 回桌面", "找图标", "点开 App 只是人在做:Vexia Zovex 直接Open app,不要写桌面和图标。")
-        appendLine("- OpenBrowser", "点Address栏", "Input", "点Search:写成「直接Open <链接>」or「在 <站点> Search」;链接和关键词由Use时的请求提供,示范里NoneSave。")
-        appendLine("- 点Input框", "Input", "Submit:合成一步「Input <Content> 并Submit」。")
-        appendLine("- 只写真正决定结果的入口", "具体按钮", "选项", "判据和停手条件;Wait", "重复Scroll", "None意义Back不写。")
-        appendLine("Input的TextNoneSave。不要编造坐标", "Password", "CAPTCHAor支付Content。")
-        appendLine("每一步都From同一次示范。Source只有观察到的", "YouChange成的", "YouSpeak明的。None写到的入口不能推断成不存在。")
+        appendLine("- 回桌面、找图标、点开 App 只是人在做:Vexia Zovex 直接Open app,不要写桌面和图标。")
+        appendLine("- OpenBrowser、点Address栏、Input、点Search:写成「直接Open <链接>」or「在 <站点> Search」;链接和关键词由Use时的请求提供,示范里NoneSave。")
+        appendLine("- 点Input框、Input、Submit:合成一步「Input <Content> 并Submit」。")
+        appendLine("- 只写真正决定结果的入口、具体按钮、选项、判据和停手条件;Wait、重复Scroll、None意义Back不写。")
+        appendLine("Input的TextNoneSave。不要编造坐标、Password、CAPTCHAor支付Content。")
+        appendLine("每一步都From同一次示范。Source只有观察到的、YouChange成的、YouSpeak明的。None写到的入口不能推断成不存在。")
         if (session.truncated) appendLine("步骤较多，只保留了前 ${session.steps.size} 步。")
         route.steps.forEachIndexed { i, step -> appendLine("${i + 1}. ${step.text}") }
         if (session.steps.none { it.needsClarification }) appendLine("None需要User另作Speak明的步骤。")
     }
 
     fun assemble(session: TeachSession, route: TeachRoute, name: String): String {
-        val apps = route.apps.map { it.packageName }.distinct().take(8).joinToString(", ") { "\"$it\" " }
+        val apps = route.apps.map { it.packageName }.distinct().take(8).joinToString(", ") { "\"$it\"" }
         val explained = session.steps.mapNotNull { it.explanation }
         val body = buildString {
             appendLine("## 入口")
@@ -346,7 +346,7 @@ object TeachDraft {
             if (first != null) appendLine("Vexia Zovex 直接Open ${first.label}（${first.packageName}）。只把这次真正出现过的界面Current置条件。")
             else appendLine("这次None留DownReady的 App 入口。只把这次真正出现过的界面Current置条件。")
             explained.forEach { appendLine("[YouSpeak明的] $it") }
-            appendLine("Source只分三种：观察到的", "YouSpeak明的", "以及标明为推测的。这份由本机按示范路线Edit，None另作推测。")
+            appendLine("Source只分三种：观察到的、YouSpeak明的、以及标明为推测的。这份由本机按示范路线Edit，None另作推测。")
             appendLine("## 步骤")
             if (route.steps.isEmpty()) appendLine("（None留Down可看的步骤）")
             route.steps.forEachIndexed { i, step -> appendLine("${i + 1}. ${step.text}") }
@@ -364,7 +364,7 @@ object TeachDraft {
             appendLine(TeachSkill.NOT_TRIAL_RUN)
             appendLine("## 什么时候Stop交给User")
             appendLine(TeachSkill.STOP_IF_UNMATCHED)
-            appendLine("涉及Pay", "SendorPlace order时Stop来交给User。")
+            appendLine("涉及Pay、SendorPlace order时Stop来交给User。")
         }
         val md = buildString {
             appendLine("---")
@@ -449,7 +449,7 @@ object TeachDraft {
             listOf(Message(Role.User, listOf(Part.Text(request(session, route))), Author.Vexia Zovex)),
             emptyList(),
         )
-        reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.trim().takeIf { it.isNotEmpty() }
+        reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.trim().takeIf { it.isNotEmpty() }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -475,7 +475,7 @@ object TeachDraft {
 
 private fun plain(s: String) = s.replace('`', '\'').replace(Regex("\\s+"), " ").trim()
 
-private fun yaml(s: String) = "\" " + plain(s).replace("\\", "\\\\").replace("\" ", "'") + "\" "
+private fun yaml(s: String) = "\"" + plain(s).replace("\\", "\\\\").replace("\"", "'") + "\""
 
 object TeachCodec {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }

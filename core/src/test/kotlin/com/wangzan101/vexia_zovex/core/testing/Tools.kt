@@ -19,7 +19,7 @@ internal fun verb(name: String): Verb? = TOOLS.verb(name)
 /** Test用:能放进 do_steps 的Tools名,按定义里的顺序。 */
 internal val BATCHABLE: List<String> get() = TOOLS.names.filter { TOOLS[it]!!.batchable }
 
-/** Test用:Web", "Sandbox一组的Tools名。 */
+/** Test用:Web、Sandbox一组的Tools名。 */
 internal val WEB_TOOLS: Set<String> get() = TOOLS.names.filter { TOOLS[it]!!.capability == WEB }.toSet()
 internal val SANDBOX_TOOLS: Set<String> get() = TOOLS.names.filter { TOOLS[it]!!.capability == SANDBOX }.toSet()
 

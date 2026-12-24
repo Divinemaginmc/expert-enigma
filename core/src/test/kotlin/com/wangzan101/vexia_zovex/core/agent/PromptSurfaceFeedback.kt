@@ -30,7 +30,7 @@ import com.wangzan101.vexia_zovex.core.tool.Verb
 import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 
 /**
- * Tools与主循环给Model的反馈Text(Notes", "错误Speak明", "提醒):按典型情形逐条触发,原样写进金样。
+ * Tools与主循环给Model的反馈Text(Notes、错误Speak明、提醒):按典型情形逐条触发,原样写进金样。
  * 情形按行为描述,不依赖这些字放在哪个Files里。
  */
 internal object PromptSurfaceFeedback {
@@ -56,39 +56,39 @@ internal object PromptSurfaceFeedback {
         }
         val phone = toolDispatcher(FakeScreen())
         add("unknown tool", phone, "phone_fly")
-        add("invalid: unknown argument", phone, "phone_tap", " ""{"x":1,"y":1,"bogus":1}" "")
-        add("invalid: unknown argument (no refs)", phone, "phone_launch_app", " ""{"package":"com.x","bogus":1}" "")
+        add("invalid: unknown argument", phone, "phone_tap", """{"x":1,"y":1,"bogus":1}""")
+        add("invalid: unknown argument (no refs)", phone, "phone_launch_app", """{"package":"com.x","bogus":1}""")
         add("invalid: not json", phone, "phone_tap", "{")
         add("invalid: not an object", phone, "phone_tap", "[]")
         add("invalid: required", phone, "phone_type_text", "{}")
-        add("invalid: located ref elsewhere", phone, "phone_type_text", " ""{"text":"a","ref":"@v1","snapshotId":"s"}" "")
-        add("finish without evidence", phone, "finish", " ""{"answer":"done"}" "")
-        add("pay via confirmation", phone, "request_confirmation", " ""{"action":"pay","target":"x","content":"y","app":"com.x"}" "")
-        add("order without amount", phone, "request_confirmation", " ""{"action":"order","target":"x","content":"y","app":"com.x"}" "")
-        for (k in listOf("popup", "login", "captcha", "access_blocked", "payment")) add("barrier $k", phone, "handle_obstacle", " ""{"kind":"$k"}" "")
-        add("recall unknown", phone, "view_past_screens", " ""{"ids":[99]}" "")
-        add("phone_open_link not listed", toolDispatcher(FakeScreen(), deepLinks = true), "phone_open_link", " ""{"uri":"https://a.example.com/x","package":"com.x"}" "")
-        add("phone_launch_app bad package", phone, "phone_launch_app", " ""{"package":"nope"}" "")
+        add("invalid: located ref elsewhere", phone, "phone_type_text", """{"text":"a","ref":"@v1","snapshotId":"s"}""")
+        add("finish without evidence", phone, "finish", """{"answer":"done"}""")
+        add("pay via confirmation", phone, "request_confirmation", """{"action":"pay","target":"x","content":"y","app":"com.x"}""")
+        add("order without amount", phone, "request_confirmation", """{"action":"order","target":"x","content":"y","app":"com.x"}""")
+        for (k in listOf("popup", "login", "captcha", "access_blocked", "payment")) add("barrier $k", phone, "handle_obstacle", """{"kind":"$k"}""")
+        add("recall unknown", phone, "view_past_screens", """{"ids":[99]}""")
+        add("phone_open_link not listed", toolDispatcher(FakeScreen(), deepLinks = true), "phone_open_link", """{"uri":"https://a.example.com/x","package":"com.x"}""")
+        add("phone_launch_app bad package", phone, "phone_launch_app", """{"package":"nope"}""")
 
         for (code in FAILURE_CODES) {
             val s = FakeScreen().apply { result = ActionResult.Failed(code) }
-            add("tap failed $code", toolDispatcher(s), "phone_tap", " ""{"x":1,"y":1}" "")
+            add("tap failed $code", toolDispatcher(s), "phone_tap", """{"x":1,"y":1}""")
         }
-        add("tap failed with port hint", toolDispatcher(FakeScreen().apply { result = ActionResult.Failed("obscured", "盖住它的是Sign in弹窗") }), "phone_tap", " ""{"x":1,"y":1}" "")
-        add("tap unchanged", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(changed = false) }), "phone_tap", " ""{"x":1,"y":1}" "")
+        add("tap failed with port hint", toolDispatcher(FakeScreen().apply { result = ActionResult.Failed("obscured", "盖住它的是Sign in弹窗") }), "phone_tap", """{"x":1,"y":1}""")
+        add("tap unchanged", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(changed = false) }), "phone_tap", """{"x":1,"y":1}""")
         add("back unchanged", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(changed = false) }), "phone_back")
-        add("scroll unchanged", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(changed = false, appSwitched = "com.y") }), "phone_scroll", " ""{"direction":"down"}" "")
-        add("tap switched app", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(changed = true, appSwitched = "com.y") }), "phone_tap", " ""{"x":1,"y":1}" "")
-        add("tap switched by target", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(changed = true, appSwitched = "com.y", switchedByTarget = true) }), "phone_tap", " ""{"x":1,"y":1}" "")
-        add("tap not settled", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(changed = true, settled = false) }), "phone_tap", " ""{"x":1,"y":1}" "")
-        add("type mismatch", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(verification = Verification.MISMATCH) }), "phone_type_text", " ""{"text":"a"}" "")
-        add("type unknown + enter", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(verification = Verification.UNKNOWN) }), "phone_type_text", " ""{"text":"a","pressEnter":true}" "")
-        add("type switched + enter", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(verification = Verification.MATCH, appSwitched = "com.y") }), "phone_type_text", " ""{"text":"a","pressEnter":true}" "")
-        add("double tap", phone, "phone_tap", " ""{"x":1,"y":1,"clicks":2}" "")
+        add("scroll unchanged", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(changed = false, appSwitched = "com.y") }), "phone_scroll", """{"direction":"down"}""")
+        add("tap switched app", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(changed = true, appSwitched = "com.y") }), "phone_tap", """{"x":1,"y":1}""")
+        add("tap switched by target", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(changed = true, appSwitched = "com.y", switchedByTarget = true) }), "phone_tap", """{"x":1,"y":1}""")
+        add("tap not settled", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(changed = true, settled = false) }), "phone_tap", """{"x":1,"y":1}""")
+        add("type mismatch", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(verification = Verification.MISMATCH) }), "phone_type_text", """{"text":"a"}""")
+        add("type unknown + enter", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(verification = Verification.UNKNOWN) }), "phone_type_text", """{"text":"a","pressEnter":true}""")
+        add("type switched + enter", toolDispatcher(FakeScreen().apply { result = ActionResult.Ok(verification = Verification.MATCH, appSwitched = "com.y") }), "phone_type_text", """{"text":"a","pressEnter":true}""")
+        add("double tap", phone, "phone_tap", """{"x":1,"y":1,"clicks":2}""")
 
         val shot = toolDispatcher(FakeScreen())
         shot.execute(call("phone_observe"))
-        add("screenshotId as snapshotId", shot, "phone_tap", " ""{"ref":"@e1","snapshotId":"1"}" "")
+        add("screenshotId as snapshotId", shot, "phone_tap", """{"ref":"@e1","snapshotId":"1"}""")
 
         for ((label, c) in listOf(
             "blank" to ScreenCheck(ScreenState.BLANK, "com.x", false),
@@ -102,18 +102,18 @@ internal object PromptSurfaceFeedback {
 
         val web = FakeWebPort()
         val onWeb = toolDispatcher(FakeScreen(), web = web, workspacePath = { com.wangzan101.vexia_zovex.core.workspace.WorkspacePathCheck.NotFound })
-        add("interact on phone", onWeb, "web_interact", " ""{"action":"key","key":"Enter"}" "")
-        add("script on phone", onWeb, "web_script", " ""{"code":"return 1"}" "")
-        add("navigate", onWeb, "web_navigate", " ""{"url":"https://shop.example.com/"}" "")
-        add("tabs switch unknown", onWeb, "web_tabs", " ""{"action":"switch","tabId":"zz"}" "")
+        add("interact on phone", onWeb, "web_interact", """{"action":"key","key":"Enter"}""")
+        add("script on phone", onWeb, "web_script", """{"code":"return 1"}""")
+        add("navigate", onWeb, "web_navigate", """{"url":"https://shop.example.com/"}""")
+        add("tabs switch unknown", onWeb, "web_tabs", """{"action":"switch","tabId":"zz"}""")
         add("capture without devtools", onWeb, "web_capture")
-        add("wait without devtools", onWeb, "web_wait_for", " ""{"condition":"network_idle"}" "")
+        add("wait without devtools", onWeb, "web_wait_for", """{"condition":"network_idle"}""")
         web.devtools = true
         web.waitOutcome = com.wangzan101.vexia_zovex.core.cap.web.WaitOutcome(false, 5000, web.url)
-        add("wait not met", onWeb, "web_wait_for", " ""{"condition":"text_present","value":"x"}" "")
-        add("capture unknown id", onWeb, "web_capture", " ""{"id":"r9"}" "")
-        add("upload outside", onWeb, "web_upload", " ""{"ref":"@e1","snapshotId":"w1","paths":["/sdcard/a.jpg"]}" "")
-        add("upload missing", onWeb, "web_upload", " ""{"ref":"@e1","snapshotId":"w1","paths":["/workspace/a.jpg"]}" "")
+        add("wait not met", onWeb, "web_wait_for", """{"condition":"text_present","value":"x"}""")
+        add("capture unknown id", onWeb, "web_capture", """{"id":"r9"}""")
+        add("upload outside", onWeb, "web_upload", """{"ref":"@e1","snapshotId":"w1","paths":["/sdcard/a.jpg"]}""")
+        add("upload missing", onWeb, "web_upload", """{"ref":"@e1","snapshotId":"w1","paths":["/workspace/a.jpg"]}""")
         add("downloads", onWeb, "web_downloads")
         web.crash = true
         add("read page crashed", onWeb, "web_read_page")
@@ -129,30 +129,30 @@ internal object PromptSurfaceFeedback {
             override fun save(items: List<MemoryItem>) {}
         }, clock = { 1L }, ids = { "m" })
         val withMem = toolDispatcher(FakeScreen(), memory = mem, utterances = UserUtterances().apply { add("帮我Take a look订单") })
-        add("memory quote not from user", withMem, "memory_save", " ""{"kind":"fact","content":"x","quote":"别的话"}" "")
+        add("memory quote not from user", withMem, "memory_save", """{"kind":"fact","content":"x","quote":"别的话"}""")
         val withSkills = toolDispatcher(FakeScreen(), skills = com.wangzan101.vexia_zovex.core.learn.knowledge.GuideCatalog.loadBundled(), utterances = UserUtterances().apply { add("帮我建一个Skills") },
             personalSkills = com.wangzan101.vexia_zovex.core.learn.skills.InMemoryPersonalSkills())
         add("skill save missing section", withSkills, "skill_save",
-            " ""{"markdown":"---\nname: order-coffee\ndisplay: 点咖啡\ndescription: 点咖啡时用\n---\n## 入口\nOpen app","quote":"帮我建一个Skills"}" "")
+            """{"markdown":"---\nname: order-coffee\ndisplay: 点咖啡\ndescription: 点咖啡时用\n---\n## 入口\nOpen app","quote":"帮我建一个Skills"}""")
 
         val withHistory = toolDispatcher(FakeScreen(), runSpec = com.wangzan101.vexia_zovex.core.run.RunSpec(com.wangzan101.vexia_zovex.core.run.RunId("t"), "t", "thread",
             priorTurns = listOf(Turn("之前", "OK", "succeeded", runId = "r1"))), runRecords = object : com.wangzan101.vexia_zovex.core.run.record.RunRecords {
                 override suspend fun summary(runId: String): com.wangzan101.vexia_zovex.core.run.record.RunSummary? = null
                 override suspend fun events(runId: String) = emptyList<com.wangzan101.vexia_zovex.core.run.record.RunEvent>()
             })
-        add("history turn not found", withHistory, "history_read", " ""{"turn":5}" "")
-        add("history not recorded", withHistory, "history_read", " ""{"turn":1}" "")
+        add("history turn not found", withHistory, "history_read", """{"turn":5}""")
+        add("history not recorded", withHistory, "history_read", """{"turn":1}""")
 
         val notReady = toolDispatcher(FakeScreen(), sandbox = FakeSandbox(SandboxStatus.NotInstalled), workspace = { "w" })
-        add("sandbox not ready", notReady, "run_command", " ""{"command":"ls"}" "")
+        add("sandbox not ready", notReady, "run_command", """{"command":"ls"}""")
 
-        out += "read refuses a write" to phone.executeRead(call("phone_tap", " ""{"x":1,"y":1}" "")).content.toString()
+        out += "read refuses a write" to phone.executeRead(call("phone_tap", """{"x":1,"y":1}""")).content.toString()
         return PromptSurface.entries(out)
     }
 
     /**
-     * 主循环的提醒", "Speak明", "Source标签:经主循环和它的Strategy里用它们的那些Name取(私有的按Name反射调),
-     * 证明每处用的是对的那条", "填法对。带参数的照典型参数调。
+     * 主循环的提醒、Speak明、Source标签:经主循环和它的Strategy里用它们的那些Name取(私有的按Name反射调),
+     * 证明每处用的是对的那条、填法对。带参数的照典型参数调。
      */
     fun loop(): String {
         fun fileCall(cls: String, name: String, vararg args: Any): String {
@@ -187,7 +187,7 @@ internal object PromptSurfaceFeedback {
             "screenshot_note" to NoticePolicy.imageNote(Verb.Screenshot, offScreen = false),
             "file_image_note" to NoticePolicy.imageNote(Verb.ReadFile, offScreen = true),
             "action_frame_note" to NoticePolicy.imageNote(Verb.Tap, offScreen = false),
-            "batch_view_note" to fileCall("AgentLoopKt", "batchViewNote", " "),
+            "batch_view_note" to fileCall("AgentLoopKt", "batchViewNote", ""),
             "recalled_note" to NoticePolicy.imageNote(Verb.ViewPastScreens, offScreen = false),
             "nudge_source" to empty.source,
             "unconfirmed_source" to unconfirmed.source,
@@ -212,7 +212,7 @@ internal object PromptSurfaceFeedback {
         return PromptSurface.entries(items + loopResults())
     }
 
-    /** 主循环自己写的Tools结果:一次给了多个Calls", "申报的 App 不是眼前的", "None确认关卡时申报。 */
+    /** 主循环自己写的Tools结果:一次给了多个Calls、申报的 App 不是眼前的、None确认关卡时申报。 */
     private fun loopResults(): List<Pair<String, String>> = runBlocking {
         fun reply(vararg calls: Part.ToolCall) = ModelReply(calls.toList(), StopReason.ToolUse, null)
         val done = com.wangzan101.vexia_zovex.core.testing.answerReply("ok")

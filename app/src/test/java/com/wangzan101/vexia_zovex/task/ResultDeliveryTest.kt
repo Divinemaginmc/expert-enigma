@@ -79,7 +79,7 @@ class ResultDeliveryTest {
         assertEquals(listOf(result.id, "result:run:image:0", "failed:result:run"), channel.sent.map { it.id })
     }
 
-    // Text已经送达", "只有Images没Send时,Speak清Text已到了", "几张图没Send,不Speak整份结果「送达Error」
+    // Text已经送达、只有Images没Send时,Speak清Text已到了、几张图没Send,不Speak整份结果「送达Error」
     @Test fun deliveredTextWithFailedImagesSaysTheTextArrived() = runTest {
         val outbox = Outbox()
         val channel = RecordingChannel { if (it is Delivery.Image) SendOutcome.Failed else SendOutcome.Delivered }

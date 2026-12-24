@@ -27,7 +27,7 @@ object RootCommandSession {
      */
     internal fun script(shell: String, setsid: List<List<String>>, kill: List<List<String>>): String {
         require(setsid.all { it.isNotEmpty() } && kill.all { it.isNotEmpty() })
-        val supervisor = " ""
+        val supervisor = """
             set +m
             group=${'$'}${'$'}
             exec 3<&0
@@ -44,7 +44,7 @@ object RootCommandSession {
             ${'$'}2 -s KILL -- "${'$'}watcher" 2>/dev/null
             wait "${'$'}watcher" 2>/dev/null
             exit "${'$'}status"
-        " "".trimIndent()
+        """.trimIndent()
         val b = StringBuilder()
         b.append("vexia_zovex_supervise='").append(supervisor).append("'; vexia_zovex_kill=; ")
         kill.forEachIndexed { index, candidate ->
@@ -52,7 +52,7 @@ object RootCommandSession {
             b.append(if (index == 0) "if " else "elif ")
                 .append(available(candidate)).append(" && ")
                 .append(invocation).append(" -s 0 -- \"${'$'}${'$'}\" >/dev/null 2>&1; then ")
-                .append("vexia_zovex_kill=\" ").append(invocation).append("\"; ")
+                .append("vexia_zovex_kill=\"").append(invocation).append("\"; ")
         }
         if (kill.isNotEmpty()) b.append("fi; ")
         if (setsid.isNotEmpty()) {
@@ -61,13 +61,13 @@ object RootCommandSession {
                 val invocation = candidate.joinToString(" ")
                 b.append(if (index == 0) "if " else "elif ")
                     .append(available(candidate)).append(" && ")
-                    .append(invocation).append(" -w \" ").append(shell).append("\" -c 'exit 0' </dev/null >/dev/null 2>&1; then ")
-                    .append("exec ").append(invocation).append(" -w \" ").append(shell)
-                    .append("\" -c \"${'$'}vexia_zovex_supervise\" vexia_zovex-root \"${'$'}c\" \"${'$'}vexia_zovex_kill\" \" ").append(shell).append("\"; ")
+                    .append(invocation).append(" -w \"").append(shell).append("\" -c 'exit 0' </dev/null >/dev/null 2>&1; then ")
+                    .append("exec ").append(invocation).append(" -w \"").append(shell)
+                    .append("\" -c \"${'$'}vexia_zovex_supervise\" vexia_zovex-root \"${'$'}c\" \"${'$'}vexia_zovex_kill\" \"").append(shell).append("\"; ")
             }
             b.append("fi; fi; ")
         }
-        b.append("exec \" ").append(shell).append("\" -c \"${'$'}c\" </dev/null")
+        b.append("exec \"").append(shell).append("\" -c \"${'$'}c\" </dev/null")
         return b.toString()
     }
 

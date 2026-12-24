@@ -29,7 +29,7 @@ class ScreenOffReadinessTest {
         assertEquals(PlanUnlockReadiness.Unsupported,
             unlockReadiness(DeviceAccessConfig(kind = pin), deviceSecure = true, credentialUnlock = false))
         assertEquals(PlanUnlockReadiness.Unsupported, unlockReadiness(DeviceAccessConfig(enabled = false), deviceSecure = true, credentialUnlock = false))
-        // Swipe解锁", "没设锁屏的None输Credentials,照常
+        // Swipe解锁、没设锁屏的None输Credentials,照常
         assertEquals(PlanUnlockReadiness.Ready, unlockReadiness(DeviceAccessConfig(), deviceSecure = false, credentialUnlock = false))
     }
 

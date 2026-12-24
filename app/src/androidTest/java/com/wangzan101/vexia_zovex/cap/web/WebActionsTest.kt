@@ -26,7 +26,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.coroutines.resume
 
-/** 真机Test:WebUp的Tap", "Type", "Clear", "Scroll", "后退都走真实Input,并诚实回读。不需要Built-in helper,不碰主屏。 */
+/** 真机Test:WebUp的Tap、Type、Clear、Scroll、后退都走真实Input,并诚实回读。不需要Built-in helper,不碰主屏。 */
 @RunWith(AndroidJUnit4::class)
 class WebActionsTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
@@ -139,11 +139,11 @@ class WebActionsTest {
         assertEquals(Verification.MATCH, r.verification)
         val st = status()
         assertFalse(st, st.contains("inputs=0 "))
-        assertTrue(st, st.endsWith("text=YouOK Vexia Zovex\" "))
+        assertTrue(st, st.endsWith("text=YouOK Vexia Zovex\""))
         // 再打一次是替Use,不是接在后面
         val s2 = screen.snapshot()
         assertEquals(Verification.MATCH, (screen.typeText(s2.ref("#editor"), s2.snapshotId, "第二次") as ActionResult.Ok).verification)
-        assertTrue(status().endsWith("text=第二次\" "))
+        assertTrue(status().endsWith("text=第二次\""))
     }
 
     @Test
@@ -153,7 +153,7 @@ class WebActionsTest {
         val r = screen.typeText(s.ref("#plain"), s.snapshotId, "hello world") as ActionResult.Ok
         assertEquals(Verification.MATCH, r.verification)
         assertFalse(r.secret)
-        assertEquals("\"hello world\" ", js("document.getElementById('plain').value"))
+        assertEquals("\"hello world\"", js("document.getElementById('plain').value"))
     }
 
     @Test
@@ -161,8 +161,8 @@ class WebActionsTest {
         open("inputs.html")
         val s = screen.snapshot()
         assertEquals(ActionResult.Failed("focus_moved"), screen.typeText(s.ref("#thief"), s.snapshotId, "不该落到别处"))
-        assertEquals("\"\" ", js("document.getElementById('plain').value"))
-        assertEquals("\"\" ", js("document.getElementById('thief').value"))
+        assertEquals("\"\"", js("document.getElementById('plain').value"))
+        assertEquals("\"\"", js("document.getElementById('thief').value"))
         assertEquals(ActionResult.Failed("focus_moved"), screen.clearText(s.ref("#thief"), s.snapshotId))
     }
 
@@ -172,7 +172,7 @@ class WebActionsTest {
         val s = screen.snapshot()
         val r = screen.typeText(s.ref("#phone"), s.snapshotId, "13812345678") as ActionResult.Ok
         assertEquals(Verification.MISMATCH, r.verification)
-        assertEquals("\"138 1234 5678\" ", js("document.getElementById('phone').value"))
+        assertEquals("\"138 1234 5678\"", js("document.getElementById('phone').value"))
     }
 
     @Test
@@ -197,7 +197,7 @@ class WebActionsTest {
         val r = screen.clearText(s2.ref("#plain"), s2.snapshotId)
         assertTrue("$r", r is ActionResult.Ok)
         assertEquals(Verification.MATCH, (r as ActionResult.Ok).verification)
-        assertEquals("\"\" ", js("document.getElementById('plain').value"))
+        assertEquals("\"\"", js("document.getElementById('plain').value"))
     }
 
     @Test
@@ -220,7 +220,7 @@ class WebActionsTest {
         val r = screen.back()
         assertTrue("$r", r is ActionResult.Ok)
         assertEquals(true, (r as ActionResult.Ok).changed)
-        assertTrue(js("location.pathname").endsWith("inputs.html\" "))
+        assertTrue(js("location.pathname").endsWith("inputs.html\""))
     }
 
     @Test

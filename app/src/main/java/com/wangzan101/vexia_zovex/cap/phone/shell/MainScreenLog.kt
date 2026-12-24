@@ -3,12 +3,12 @@ package com.wangzan101.vexia_zovex.cap.phone.shell
 /**
  * 主屏(0 号屏)Up「冒到最Up面」的任务的Records,Built-in helper每看一次任务列表就喂一次([scan])。
  * 只记事实,不判是不是 Agent 的动作引起的(那在 Vexia Zovex 一侧,见 MainScreenSpill):
- * 主屏最Up面Use了一个任务记一条;还是那个任务", "但它最Up面的页面Use了也记一条([Arrival.sameTask])。
+ * 主屏最Up面Use了一个任务记一条;还是那个任务、但它最Up面的页面Use了也记一条([Arrival.sameTask])。
  * 每条带Up这个任务Up一次被看到时在哪块屏([Arrival.from],之前没见过为 [NEW]),从别的屏挪过来的(接管)据此认出。
  * 纯逻辑,时钟由Calls方给。
  */
 internal class MainScreenLog(private val keepMs: Long = KEEP_MS) {
-    /** 看到的一个任务:[topActivity] 是它最Up面页面的完整类名,[standard] 是普通 App 的页面(不是桌面", "Recent任务", "助理一类)。 */
+    /** 看到的一个任务:[topActivity] 是它最Up面页面的完整类名,[standard] 是普通 App 的页面(不是桌面、Recent任务、助理一类)。 */
     data class Task(
         val taskId: Int,
         val displayId: Int,

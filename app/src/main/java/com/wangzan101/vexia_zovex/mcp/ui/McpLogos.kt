@@ -12,15 +12,15 @@ import kotlinx.serialization.json.Json
 import com.wangzan101.vexia_zovex.settings.ui.models.use
 
 /**
- * 一个品牌标志:24×24 视口里的若干 path(`d` 为旧版单 path 写法)", "图形颜色", "填充规则。
- * [tile] 是太亮的品牌色:此时它做底色", "图形用深色;为空则用Default浅色底。
+ * 一个品牌标志:24×24 视口里的若干 path(`d` 为旧版单 path 写法)、图形颜色、填充规则。
+ * [tile] 是太亮的品牌色:此时它做底色、图形用深色;为空则用Default浅色底。
  */
 @Serializable
 data class McpLogoData(
     val color: String,
     val tile: String? = null,
     val paths: List<String> = emptyList(),
-    val d: String = " ",
+    val d: String = "",
     val evenOdd: Boolean = false,
 ) {
     val allPaths: List<String> get() = (paths + d).filter { it.isNotBlank() }

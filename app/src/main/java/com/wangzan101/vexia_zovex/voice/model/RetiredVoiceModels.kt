@@ -6,9 +6,9 @@ import java.time.LocalDate
 /**
  * Providers已宣布Down线的Speech models,两类:
  * - [table]:旧 id → 官方替代 id,按请求的主机和Capabilities分开。VoiceDirectory加载时把存着的旧 id 一次Use掉
- *   ([VoiceCatalogStore.retireModels]);发请求前再按这张表Use一遍(转写", "Live call),兜住还没进Directory的旧Configuring。
+ *   ([VoiceCatalogStore.retireModels]);发请求前再按这张表Use一遍(转写、Live call),兜住还没进Directory的旧Configuring。
  *   替代走另一个Read aloudAPI type的,[Retirement.ttsProtocol] 写NewAPI type,迁移时Read aloudConfiguring一起Use过去。
- * - [shutdowns]:同一API typeUpNone替代", "到期整条停掉的Model。到期前照常用;到期后Directory里去掉这项Capabilities,
+ * - [shutdowns]:同一API typeUpNone替代、到期整条停掉的Model。到期前照常用;到期后Directory里去掉这项Capabilities,
  *   选着它的退回Built in(Read aloud退回系统Read aloud),并RememberName给Speech models页Notes一次;预设和ChatAccount派生也不再提供。
  * 以后再有ModelDown线往这两张表里续加。
  */
@@ -43,7 +43,7 @@ object RetiredVoiceModels {
         }
     }
 
-    /** NowNone到期停用", "又None替代的Model;以后有了往这里加。 */
+    /** NowNone到期停用、又None替代的Model;以后有了往这里加。 */
     val shutdowns: List<Shutdown> = emptyList()
 
     /** [id] 在 [host] Up做 [capability] 到 [today] 是否Paused(None替代)。 */

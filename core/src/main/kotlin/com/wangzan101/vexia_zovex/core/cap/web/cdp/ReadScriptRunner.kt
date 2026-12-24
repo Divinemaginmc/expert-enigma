@@ -27,8 +27,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 一个标签的读Script(见 [ReadScriptProtocol]):在主框架的Read世界里跑,一次一个。
- * Read世界建一次", "留着用(state 跨Calls保留),页面Use了文档它就没了,Down次再建(结果里 fresh=true)。
- * 兜底:跑着时ScriptSend任何网络请求", "主框架要跳转(先 `Page.stopLoading`)都让这次以错误Until。
+ * Read世界建一次、留着用(state 跨Calls保留),页面Use了文档它就没了,Down次再建(结果里 fresh=true)。
+ * 兜底:跑着时ScriptSend任何网络请求、主框架要跳转(先 `Page.stopLoading`)都让这次以错误Until。
  * 到时限先让Script之后的 sleep Error;连这都等不到回应(同步死循环占着页面)才打断执行。
  */
 class ReadScriptRunner(val session: CdpSession, private val sessionId: String? = null) {
@@ -138,8 +138,8 @@ class ReadScriptRunner(val session: CdpSession, private val sessionId: String? =
 
     /** 留着的Read世界还在就用它,不在(or第一次)就建一个并装Up前置Script。 */
     private suspend fun ensureWorld(): World {
-        // 不开 Runtime:开着它时页面能察觉到调试器(有的网站因此一直重载);隔离世界", "求Value都不需要它
-        // 兜底要看的事件:跳转请求", "网络请求(已开着的再开一次None妨)
+        // 不开 Runtime:开着它时页面能察觉到调试器(有的网站因此一直重载);隔离世界、求Value都不需要它
+        // 兜底要看的事件:跳转请求、网络请求(已开着的再开一次None妨)
         session.send("Page.enable", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)
         session.send("Network.enable", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)
         val frameId = session.send("Page.getFrameTree", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)["frameTree"]

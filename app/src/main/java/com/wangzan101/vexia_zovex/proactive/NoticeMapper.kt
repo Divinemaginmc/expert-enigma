@@ -46,7 +46,7 @@ data class RawNotice(
         // 只有带会话样式的才信这两项:别的Notifications里这两个键None约定的意思
         group = groupConversation.takeIf { messagingStyle || messages.isNotEmpty() },
         conversationTitle = conversationTitle?.takeIf { messagingStyle || messages.isNotEmpty() },
-        // 「Default」以Down(Low", "最Low)是不出声的;拿不到重要程度时当会出声
+        // 「Default」以Down(Low、最Low)是不出声的;拿不到重要程度时当会出声
         silent = importance != null && importance < IMPORTANCE_DEFAULT,
     )
 

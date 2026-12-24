@@ -13,7 +13,7 @@ import java.security.MessageDigest
  * 经网关转发的请求按网关看到的Calls方分开记,一个匿名Calls方猜错只冷却它自己。
  * [token] 从哪里来的Connection都认;[loopbackToken](Via USB 的Computer connection用的那个)只认本机回环来的Connection。
  * [oauth] 给了时,它Send的Access token也认(Web版 AI 经网关连进来),归属和 [token] 一样;401 带Up去哪Grant的Notes。
- * [grants] 给了时,CopySetup instructions", "Configuring时发给每个 AI 的令牌也认,归属和 [token] 一样,请求Up带着是哪个 AI 的。
+ * [grants] 给了时,CopySetup instructions、Configuring时发给每个 AI 的令牌也认,归属和 [token] 一样,请求Up带着是哪个 AI 的。
  */
 class RemoteAccess(
     private val token: () -> String?,
@@ -99,8 +99,8 @@ class RemoteAccess(
         }
 
         /**
-         * 收不收这个Address的Connection:本机回环", "局域网私有段(10/8", "172.16/12", "192.168/16)", "
-         * 私有组网常用的运营商级 NAT 段(100.64/10)", "IPv4 链路本地,以及 IPv6 的唯一本地(fc00::/7)和链路本地(fe80::/10)。
+         * 收不收这个Address的Connection:本机回环、局域网私有段(10/8、172.16/12、192.168/16)、
+         * 私有组网常用的运营商级 NAT 段(100.64/10)、IPv4 链路本地,以及 IPv6 的唯一本地(fc00::/7)和链路本地(fe80::/10)。
          * 公网Address(比如走移动Data时)一律不收。
          */
         fun privateAddress(a: InetAddress): Boolean {

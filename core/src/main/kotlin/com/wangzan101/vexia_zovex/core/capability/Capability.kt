@@ -14,14 +14,14 @@ import kotlinx.serialization.json.JsonObject
 /** Capabilities此刻能不能用。 */
 sealed interface CapabilityStatus {
     data object Available : CapabilityStatus
-    /** 能用,但还缺点什么(Runtime在准备", "一部分功能None)。 */
+    /** 能用,但还缺点什么(Runtime在准备、一部分功能None)。 */
     data class Degraded(val reason: String) : CapabilityStatus
     data class Unavailable(val reason: String) : CapabilityStatus
 }
 
 /**
  * 拼系统Notes词时各组段落看得到的:本任务发给Model的Tools名与开关;
- * [screens] 是本任务发给Model的Tools里有几种屏幕(Phone", "Web……,收着的只给了入口也算)。
+ * [screens] 是本任务发给Model的Tools里有几种屏幕(Phone、Web……,收着的只给了入口也算)。
  */
 class PromptEnv(
     val offered: Set<String>, val inlineScreen: Boolean, val screens: Int = 1,
@@ -54,7 +54,7 @@ internal fun interface PromptSections {
 }
 
 /**
- * 一种Capabilities(Phone", "Web", "Sandbox……):自己的Tools", "系统Notes词里的段落", "屏幕与守卫。
+ * 一种Capabilities(Phone、Web、Sandbox……):自己的Tools、系统Notes词里的段落、屏幕与守卫。
  * 核心只经这个API type认识Capabilities;一个任务一份实例,Port在构造时给。
  */
 internal interface Capability : PromptSections {
@@ -89,14 +89,14 @@ internal interface Capability : PromptSections {
     /** 本任务From:把Tools要用的Port与Status放进ToolsContext。 */
     fun onTaskStart(ctx: ToolContext) {}
 
-    /** 本任务Until(办完", "Error", "Cancel都算):放掉任务期间起的东西(Background命令等)。 */
+    /** 本任务Until(办完、Error、Cancel都算):放掉任务期间起的东西(Background命令等)。 */
     fun onTaskEnd(ctx: ToolContext) {}
 
-    /** 任务里User答过话(Answer了追问", "交回了接管)。 */
+    /** 任务里User答过话(Answer了追问、交回了接管)。 */
     fun onUserAnswered(ctx: ToolContext) {}
 
     /**
-     * 在本Capabilities的屏Up要做一次对外动作(Send", "Submit,见 [com.wangzan101.vexia_zovex.core.action.OutwardPacing])了;[site] 是它所在的网站or App。
+     * 在本Capabilities的屏Up要做一次对外动作(Send、Submit,见 [com.wangzan101.vexia_zovex.core.action.OutwardPacing])了;[site] 是它所在的网站or App。
      * 做完后一定接着 [onOutwardEnd]([done]:做成了)。
      */
     fun onOutwardStart(ctx: ToolContext, site: String) {}
@@ -105,7 +105,7 @@ internal interface Capability : PromptSections {
 
     /**
      * 本Capabilities的屏Up要做一个Change动屏幕的动作([verb])了:按本Capabilities的节奏先停一会儿(见 [com.wangzan101.vexia_zovex.core.action.ActionExecutor],
-     * 单步", "一批里的每一步都经这里)。[outward]:这一步是对外动作(Send", "Submit)。Default不停。
+     * 单步、一批里的每一步都经这里)。[outward]:这一步是对外动作(Send、Submit)。Default不停。
      */
     suspend fun beforeWrite(ctx: ToolContext, verb: Verb?, outward: Boolean): Paced = Paced.NONE
 
@@ -123,7 +123,7 @@ internal interface Capability : PromptSections {
 
 /**
  * Change动屏幕的动作之前按Capabilities的节奏停的结果:停了 [waitMs](算进这次Calls的Wait),停留里轻轻滚了 [idleScrolls] Down(只进Run records);
- * [stop] 不为 null 时这个动作不做,它就是这次Calls的结果(到了屏数Up限", "停留MediumUser插了话)。
+ * [stop] 不为 null 时这个动作不做,它就是这次Calls的结果(到了屏数Up限、停留MediumUser插了话)。
  */
 internal class Paced(val waitMs: Long = 0, val idleScrolls: Int = 0, val stop: ToolExecution? = null) {
     companion object {

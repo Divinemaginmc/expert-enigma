@@ -49,7 +49,7 @@ class ChatGptAuthTest {
     private fun b64(b: ByteArray) = Base64.getUrlEncoder().withoutPadding().encodeToString(b)
 
     private fun jwt(claims: String, kid: String = "k1", key: KeyPair = keys): String {
-        val head = b64(" ""{"alg":"RS256","kid":"$kid","typ":"JWT"}" "".toByteArray())
+        val head = b64("""{"alg":"RS256","kid":"$kid","typ":"JWT"}""".toByteArray())
         val body = b64(claims.toByteArray())
         val sig = Signature.getInstance("SHA256withRSA").run { initSign(key.private); update("$head.$body".toByteArray()); sign() }
         return "$head.$body.${b64(sig)}"
@@ -58,11 +58,11 @@ class ChatGptAuthTest {
     private fun jwks(kid: String = "k1"): MockResponse {
         val pub = keys.public as RSAPublicKey
         fun unsigned(b: java.math.BigInteger) = b.toByteArray().let { if (it[0] == 0.toByte()) it.copyOfRange(1, it.size) else it }
-        return MockResponse().setBody(" ""{"keys":[{"kty":"RSA","kid":"$kid","alg":"RS256","n":"${b64(unsigned(pub.modulus))}","e":"${b64(unsigned(pub.publicExponent))}"}]}" "")
+        return MockResponse().setBody("""{"keys":[{"kty":"RSA","kid":"$kid","alg":"RS256","n":"${b64(unsigned(pub.modulus))}","e":"${b64(unsigned(pub.publicExponent))}"}]}""")
     }
 
     private fun claims(aud: String = "client-1", nonce: String = "n", exp: Long = clock / 1000 + 3600, iss: String = issuer) =
-        " ""{"iss":"$iss","aud":"$aud","sub":"user-1","email":"a@b.test","nonce":"$nonce","exp":$exp,"iat":${clock / 1000}}" ""
+        """{"iss":"$iss","aud":"$aud","sub":"user-1","email":"a@b.test","nonce":"$nonce","exp":$exp,"iat":${clock / 1000}}"""
 
     private fun query(url: String): Map<String, String> = url.toHttpUrl().let { u -> u.queryParameterNames.associateWith { u.queryParameter(it)!! } }
 
@@ -121,8 +121,8 @@ class ChatGptAuthTest {
     // ---------- Use令牌 ----------
 
     @Test fun exchangeAndRefreshPostTheDocumentedForms() = runTest {
-        val tokens = " ""{"access_token":"at","refresh_token":"rt","id_token":"it","token_type":"Bearer","expires_in":3600,
-            "scope":"chatgpt.tokens.use.direct email offline_access openid profile resource.invoke"}" ""
+        val tokens = """{"access_token":"at","refresh_token":"rt","id_token":"it","token_type":"Bearer","expires_in":3600,
+            "scope":"chatgpt.tokens.use.direct email offline_access openid profile resource.invoke"}"""
         server.enqueue(MockResponse().setBody(tokens))
         server.enqueue(MockResponse().setBody(tokens))
         val a = auth.newAttempt("http://127.0.0.1:9/auth/callback")
@@ -143,9 +143,9 @@ class ChatGptAuthTest {
     }
 
     @Test fun refreshErrorsSayWhetherTheTokenIsGone() = runTest {
-        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":"invalid_grant"}" ""))
-        server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":{"code":"refresh_token_reused"}}" ""))
-        server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":"invalid_client"}" ""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":"invalid_grant"}"""))
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"code":"refresh_token_reused"}}"""))
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":"invalid_client"}"""))
         server.enqueue(MockResponse().setResponseCode(503))
         assertEquals(TokenResult.Rejected("invalid_grant", true), auth.refresh("c", "r"))
         assertEquals(TokenResult.Rejected("refresh_token_reused", true), auth.refresh("c", "r"))
@@ -234,12 +234,12 @@ class ChatGptAuthTest {
         assertEquals("at", tokens.get(false))
         assertEquals(0, server.requestCount)
         stored = session(expiresAt = clock + 60_000)
-        server.enqueue(MockResponse().setBody(" ""{"access_token":"at2","refresh_token":"rt2","expires_in":3600,"scope":"${ChatGptAuth.PLAN_SCOPE} openid"}" ""))
+        server.enqueue(MockResponse().setBody("""{"access_token":"at2","refresh_token":"rt2","expires_in":3600,"scope":"${ChatGptAuth.PLAN_SCOPE} openid"}"""))
         assertEquals("at2", tokens.get(false))
         assertEquals("rt2", stored!!.refreshToken)
         assertEquals(clock + 3_600_000, stored!!.expiresAtMs)
         // 被拒了就Use,哪怕还没到期
-        server.enqueue(MockResponse().setBody(" ""{"access_token":"at3","expires_in":3600}" ""))
+        server.enqueue(MockResponse().setBody("""{"access_token":"at3","expires_in":3600}"""))
         assertEquals("at3", tokens.get(true))
         assertEquals("rt2", stored!!.refreshToken)
         server.takeRequest()
@@ -252,7 +252,7 @@ class ChatGptAuthTest {
         server.enqueue(MockResponse().setResponseCode(503))
         try { tokens.get(false); fail() } catch (e: ModelError.Server) { }
         assertTrue(stored!!.signedIn)
-        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":"invalid_grant"}" ""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":"invalid_grant"}"""))
         try { tokens.get(false); fail() } catch (e: ModelError.SignInExpired) { }
         assertFalse(stored!!.signedIn)
         assertEquals("client-1", stored!!.clientId)
@@ -269,7 +269,7 @@ class ChatGptAuthTest {
 
     @Test fun loopbackBindsLocalhostAndHandlesOneCallback() = runBlocking {
         LoopbackCallback.open().use { cb ->
-            assertTrue(cb.redirectUri.matches(Regex(" ""http://127\.0\.0\.1:\d+/auth/callback" "")))
+            assertTrue(cb.redirectUri.matches(Regex("""http://127\.0\.0\.1:\d+/auth/callback""")))
             val client = OkHttpClient()
             val waiting = async(Dispatchers.IO) { cb.await(10_000, { it["state"] == "s" }) { "<p>ok ${it["code"]}</p>" } }
             withContext(Dispatchers.IO) {
@@ -289,7 +289,7 @@ class ChatGptAuthTest {
     @Test fun loopbackTimesOutAndClosesThePort() = runBlocking {
         val cb = LoopbackCallback.open()
         val port = cb.port
-        assertNull(cb.await(400) { " " })
+        assertNull(cb.await(400) { "" })
         cb.close()
         val refused = runCatching { Socket("127.0.0.1", port).close() }.isFailure
         assertTrue("关掉之后Port不再收Connection", refused)
@@ -303,7 +303,7 @@ class ChatGptAuthTest {
             override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
                 "/.well-known/jwks.json" -> jwks()
                 "/api/accounts/oauth/token" -> MockResponse().setBody(
-                    " ""{"access_token":"at","refresh_token":"rt","id_token":"${jwt(claims(aud = "issued-1", nonce = nonce()))}","expires_in":3600,"scope":"$scope"}" "",
+                    """{"access_token":"at","refresh_token":"rt","id_token":"${jwt(claims(aud = "issued-1", nonce = nonce()))}","expires_in":3600,"scope":"$scope"}""",
                 )
                 else -> MockResponse().setResponseCode(404)
             }
@@ -334,7 +334,7 @@ class ChatGptAuthTest {
             auth, "urn:uuid:h", clientId = null, previous = null,
             openBrowser = browser(seen, shown) { q -> "code=c1&state=${q["state"]}&client_id=issued-1" },
             onRegistered = { registered = it },
-            // Web在Use完令牌", "验完 ID 令牌之后才给出:这时 JWKS 和Use令牌都已请求过
+            // Web在Use完令牌、验完 ID 令牌之后才给出:这时 JWKS 和Use令牌都已请求过
             page = { f -> "result=${f?.reason ?: "ok"} requests=${server.requestCount}" }, now = { clock },
         )
         assertEquals("result=ok requests=2", shown.get(5, java.util.concurrent.TimeUnit.SECONDS))
@@ -366,7 +366,7 @@ class ChatGptAuthTest {
     @Test fun failedExchangeIsShownOnTheCallbackPageAndThrown() = runBlocking {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse =
-                MockResponse().setResponseCode(400).setBody(" ""{"error":"invalid_grant","error_description":"Invalid authorization code"}" "")
+                MockResponse().setResponseCode(400).setBody("""{"error":"invalid_grant","error_description":"Invalid authorization code"}""")
         }
         val shown = java.util.concurrent.CompletableFuture<String>()
         try {
@@ -404,7 +404,7 @@ class ChatGptAuthTest {
 
     @Test fun abandonedSignInTimesOut() = runBlocking {
         try {
-            signInWithChatGpt(auth, "urn:uuid:h", null, null, openBrowser = {}, onRegistered = {}, page = { " " }, timeoutMs = 300)
+            signInWithChatGpt(auth, "urn:uuid:h", null, null, openBrowser = {}, onRegistered = {}, page = { "" }, timeoutMs = 300)
             fail()
         } catch (e: SignInException) {
             assertEquals(SignInFailure.TimedOut, e.reason)

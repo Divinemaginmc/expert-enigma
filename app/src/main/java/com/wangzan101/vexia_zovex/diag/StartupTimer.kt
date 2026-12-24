@@ -25,7 +25,7 @@ class StartupTimer(private val nanoTime: () -> Long = System::nanoTime) {
         StartupReport((nanoTime() - began) / 1_000_000, sinceProcessStartMs, steps.toList())
 }
 
-/** 一次冷启动:onCreate 总耗时", "进程起来到 onCreate Until的时长", "按先后的各步。 */
+/** 一次冷启动:onCreate 总耗时、进程起来到 onCreate Until的时长、按先后的各步。 */
 data class StartupReport(val onCreateMs: Long, val sinceProcessStartMs: Long?, val steps: List<Step>) {
     data class Step(val name: String, val ms: Long)
 
@@ -34,7 +34,7 @@ data class StartupReport(val onCreateMs: Long, val sinceProcessStartMs: Long?, v
 
     /** 一行概要(进日志用)。 */
     fun summary(): String = "cold start: onCreate ${onCreateMs} ms" +
-        (sinceProcessStartMs?.let { ", since process start $it ms" } ?: " ") +
+        (sinceProcessStartMs?.let { ", since process start $it ms" } ?: "") +
         "; slowest: " + slowest().joinToString { "${it.name} ${it.ms} ms" }
 
     companion object {

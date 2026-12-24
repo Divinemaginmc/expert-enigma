@@ -25,7 +25,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 /** 「＋」面板里「Thinking effort」这一行Right边写的Current档位：跟随Settings时写「Default · Settings里的档位」。 */
 @Composable
 internal fun thinkingLevelText(ui: MainModelUi): String = when (val effort = ui.effort) {
-    null -> stringResource(R.string.chat_model_chip_follow) + (ui.globalEffort?.let { " · " + reasoningLabel(it) } ?: " ")
+    null -> stringResource(R.string.chat_model_chip_follow) + (ui.globalEffort?.let { " · " + reasoningLabel(it) } ?: "")
     else -> reasoningLabel(effort)
 }
 
@@ -40,7 +40,7 @@ internal fun ThinkingLevelDialog(ui: MainModelUi, onPick: (String?) -> Unit, onD
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.fillMaxWidth().clip(VexiaZovexShapes.Button).background(c.fill)) {
                     val follow = stringResource(R.string.chat_model_chip_follow) +
-                        (ui.globalEffort?.let { " · " + reasoningLabel(it) } ?: " ")
+                        (ui.globalEffort?.let { " · " + reasoningLabel(it) } ?: "")
                     (listOf<String?>(null) + ui.efforts).forEachIndexed { i, effort ->
                         RadioRow(effort?.let { reasoningLabel(it) } ?: follow, ui.effort == effort, {
                             onPick(effort)

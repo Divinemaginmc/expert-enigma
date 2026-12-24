@@ -73,7 +73,7 @@ open class WebTakeoverPage : Activity() {
         container.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         view.requestFocus()
         ticker.post(recordPage)
-        // 接管在别处Until了(Notifications按钮", "超时", "Cancel):关掉本界面,视图由 WebHandover 放回
+        // 接管在别处Until了(Notifications按钮、超时、Cancel):关掉本界面,视图由 WebHandover 放回
         scope.launch {
             WebHandover.session.collect { now -> if (now !== s) leave() }
         }
@@ -164,7 +164,7 @@ open class WebTakeoverPage : Activity() {
         scope.cancel()
         // 视图不能随本界面一起销毁:先摘Down,由 WebHandover 放回Background宿主
         if (::container.isInitialized) container.removeAllViews()
-        // 界面被划掉", "而接管还没Until:任务接管按「先放着」处理,Settings页Sign in直接Until
+        // 界面被划掉、而接管还没Until:任务接管按「先放着」处理,Settings页Sign in直接Until
         session?.let { s ->
             if (WebHandover.session.value === s && isFinishing && !isChangingConfigurations) {
                 if (s.loginMode) WebHandover.end() else s.onAction(WebHandover.Action.PutAside)

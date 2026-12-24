@@ -96,9 +96,9 @@ private const val COLUMNS = 4
 private const val MAX_BOOKMARKS = 5
 
 /**
- * Browser的Start page:顶栏是Back", "Download", "More和「Browser」;一个LargeSearch框(用 [engine] Search,Down面一行Small字点开Use引擎", "加自己的引擎),
+ * Browser的Start page:顶栏是Back、Download、More和「Browser」;一个LargeSearch框(用 [engine] Search,Down面一行Small字点开Use引擎、加自己的引擎),
  * Input时Down面是联Think(先是搜这句话orOpen这个URL,再是Recently opened里对得Up的);
- * 「Favorites」一行四个(图标", "Name,Sign in着的带Small绿点,Last一格「＋」),「Edit」orLong-pressing进Edit(图标轻轻抖,× Remove,「Done」退出);
+ * 「Favorites」一行四个(图标、Name,Sign in着的带Small绿点,Last一格「＋」),「Edit」orLong-pressing进Edit(图标轻轻抖,× Remove,「Done」退出);
  * 「Bookmarks」Recent加入的几条,「All」OpenBookmarks页;
  * 「Recently opened」Recent 10 条(Right边是Time,TitleRight边「All」Open完整历史)。Edit和InputMedium按Back先退出它们。
  */
@@ -129,12 +129,12 @@ fun BrowserStart(
     now: Long = System.currentTimeMillis(),
 ) {
     val c = VexiaZovexTheme.colors
-    var query by rememberSaveable { mutableStateOf(" ") }
+    var query by rememberSaveable { mutableStateOf("") }
     var editing by rememberSaveable { mutableStateOf(false) }
     var pickingEngine by rememberSaveable { mutableStateOf(false) }
     var addingEngine by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = editing || query.isNotEmpty()) {
-        if (editing) editing = false else query = " "
+        if (editing) editing = false else query = ""
     }
     Column(Modifier.fillMaxSize()) {
         if (editing) {
@@ -163,7 +163,7 @@ fun BrowserStart(
                 BigSearchField(query, { query = it }, onGo = {
                     if (query.isNotBlank()) {
                         val q = query
-                        query = " "
+                        query = ""
                         onSubmit(q)
                     }
                 })
@@ -179,7 +179,7 @@ fun BrowserStart(
                 } else {
                     val suggestions = remember(query, recent, engine) { StartPageModel.suggestions(query, recent, engine) }
                     SuggestionCard(suggestions, face) { s ->
-                        query = " "
+                        query = ""
                         onOpenUrl(s.url)
                     }
                     Caption(tr(R.string.browser_typing_note, engine.displayName))
@@ -232,7 +232,7 @@ private fun BigSearchField(value: String, onChange: (String) -> Unit, onGo: () -
         }
         if (value.isNotEmpty()) {
             Box(
-                Modifier.size(36.dp).clip(CircleShape).clickable(onClickLabel = tr(R.string.browser_clear_input), role = Role.Button) { onChange(" ") },
+                Modifier.size(36.dp).clip(CircleShape).clickable(onClickLabel = tr(R.string.browser_clear_input), role = Role.Button) { onChange("") },
                 contentAlignment = Alignment.Center,
             ) { Icon(VexiaZovexIcons.Close, tr(R.string.browser_clear_input), Modifier.size(16.dp), tint = c.ink3) }
         }
@@ -307,8 +307,8 @@ private fun EnginePicker(
 @Composable
 private fun CustomEngineDialog(onSave: (CustomSearchEngine) -> Unit, onDismiss: () -> Unit) {
     val c = VexiaZovexTheme.colors
-    var name by rememberSaveable { mutableStateOf(" ") }
-    var url by rememberSaveable { mutableStateOf(" ") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var url by rememberSaveable { mutableStateOf("") }
     var invalid by rememberSaveable { mutableStateOf(false) }
     VexiaZovexDialog(
         onDismissRequest = onDismiss,

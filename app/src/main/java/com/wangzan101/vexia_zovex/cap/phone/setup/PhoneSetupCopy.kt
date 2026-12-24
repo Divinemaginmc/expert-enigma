@@ -11,8 +11,8 @@ import com.wangzan101.vexia_zovex.core.device.shell.SetupStep
 import com.wangzan101.vexia_zovex.core.device.shell.SetupSuspect
 
 /**
- * 「Phone control」Steer", "Settings页和NotificationsUp的Text(纯函数,便于Test)。
- * 用Large白话:只出现PhoneSettings里本来就有的词(Developer options", "USB debugging", "Wireless debugging", "Pairing code),不Speak adb", "Port", "shell 这类Speak法;
+ * 「Phone control」Steer、Settings页和NotificationsUp的Text(纯函数,便于Test)。
+ * 用Large白话:只出现PhoneSettings里本来就有的词(Developer options、USB debugging、Wireless debugging、Pairing code),不Speak adb、Port、shell 这类Speak法;
  * 例外是连不Up时请User照着「Wireless debugging」页面填Port的那几句。
  */
 object PhoneSetupCopy {
@@ -27,7 +27,7 @@ object PhoneSetupCopy {
     val UNAVAILABLE: String get() = tr(R.string.phone_unavailable)
     val UNAVAILABLE_REASON: String get() = tr(R.string.phone_unavailable_reason)
 
-    /** [brief] 是清单里没轮到", "or已做完时那一行的短Speak明;轮到时Show完整的 [body]。 */
+    /** [brief] 是清单里没轮到、or已做完时那一行的短Speak明;轮到时Show完整的 [body]。 */
     data class StepCopy(val title: String, val body: String, val action: String?, val done: String, val brief: String)
 
     fun step(s: SetupStep): StepCopy = when (s) {
@@ -89,7 +89,7 @@ object PhoneSetupCopy {
     val AUTO_READ_HINT: String get() = tr(R.string.phone_auto_read)
     /** 读不到时的退路:填码Notifications一From就静静放在Notifications栏里。 */
     val AUTO_READ_FALLBACK: String get() = tr(R.string.phone_auto_read_fallback, NOTIFY_ENTER_TITLE)
-    /** None障碍没开时的三步图示:点系统的Pairing按钮", "看顶部弹出的Notifications", "在Notifications里填码。 */
+    /** None障碍没开时的三步图示:点系统的Pairing按钮、看顶部弹出的Notifications、在Notifications里填码。 */
     val NOTIFY_GUIDE: List<String> get() = listOf(
         tr(R.string.phone_guide_1), tr(R.string.phone_guide_2), tr(R.string.phone_guide_3, NOTIFY_ACTION),
     )
@@ -100,7 +100,7 @@ object PhoneSetupCopy {
     val REVISIT_BACK: String get() = tr(R.string.phone_revisit_back)
     val REVISIT_NOTE: String get() = tr(R.string.phone_revisit_note)
 
-    /** Pairing", "ConnectionFailed时,最可能要回去重做的那一步怎么Speak。 */
+    /** Pairing、ConnectionFailed时,最可能要回去重做的那一步怎么Speak。 */
     fun suspect(s: SetupSuspect): String = when {
         s.step == SetupStep.DeveloperOptions -> tr(R.string.phone_suspect_dev)
         s.unreadable -> tr(R.string.phone_suspect_wireless_unreadable)
@@ -253,7 +253,7 @@ object PhoneSetupCopy {
 
     val RECONNECT: String get() = tr(R.string.phone_reconnect)
 
-    /** Paired", "只是没连Upor助手掉了:Tapping用Paired的钥匙再连一次就行,不必回Steer页。 */
+    /** Paired、只是没连Upor助手掉了:Tapping用Paired的钥匙再连一次就行,不必回Steer页。 */
     fun canReconnect(s: BuiltinShellStatus): Boolean =
         s is BuiltinShellStatus.Failed &&
             s.fix == BuiltinShellFix.Retry &&
@@ -300,7 +300,7 @@ object PhoneSetupCopy {
     val SHIZUKU_STARTING_LINE: String get() = tr(R.string.phone_shizuku_line_starting)
     val SHIZUKU_RUNNING_LINE: String get() = tr(R.string.phone_shizuku_line_running)
 
-    /** 「用 root 启动」用不了的几种原因:Status行", "横幅都直接Speak为什么", "怎么办。 */
+    /** 「用 root 启动」用不了的几种原因:Status行、横幅都直接Speak为什么、怎么办。 */
     val ROOT_FAILURES = setOf(
         BuiltinShellFailure.RootDenied, BuiltinShellFailure.RootNoAnswer, BuiltinShellFailure.RootUnavailable, BuiltinShellFailure.RootNoShellUid,
     )
@@ -372,7 +372,7 @@ object PhoneSetupCopy {
     /** 填的不是 6 digits:当场在Notifications里Speak,不去试。 */
     val NOTIFY_CODE_INVALID: String get() = tr(R.string.phone_notify_code_invalid)
 
-    /** Pairing阶段Failed时Notifications里怎么Speak:码不对", "过期", "窗口关了都要去拿New码再填。 */
+    /** Pairing阶段Failed时Notifications里怎么Speak:码不对、过期、窗口关了都要去拿New码再填。 */
     fun notifyRetry(f: BuiltinShellFailure): String = when (f) {
         BuiltinShellFailure.WrongCode -> tr(R.string.phone_notify_retry_code)
         BuiltinShellFailure.PairingWindowClosed -> tr(R.string.phone_notify_retry_window)

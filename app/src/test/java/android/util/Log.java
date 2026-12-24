@@ -34,7 +34,7 @@ public final class Log {
     public static int println(int priority, String tag, String msg) { return 0; }
 
     public static String getStackTraceString(Throwable tr) {
-        if (tr == null) return " ";
+        if (tr == null) return "";
         java.io.StringWriter sw = new java.io.StringWriter();
         tr.printStackTrace(new java.io.PrintWriter(sw));
         return sw.toString();

@@ -25,8 +25,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机Test:任务Mute不把User手Up的 App 锁成没声(#1049),User在主屏Up点东西时任务开的 App 照样Mute", "留在 Vexia Zovex 屏Up(#1050)。
- * 需要Built-in helper在运行", "Vexia Zovex Accessibility serviceOn", "Phone亮屏解锁。
+ * 真机Test:任务Mute不把User手Up的 App 锁成没声(#1049),User在主屏Up点东西时任务开的 App 照样Mute、留在 Vexia Zovex 屏Up(#1050)。
+ * 需要Built-in helper在运行、Vexia Zovex Accessibility serviceOn、Phone亮屏解锁。
  */
 @RunWith(AndroidJUnit4::class)
 class MuteDeviceTest {
@@ -65,7 +65,7 @@ class MuteDeviceTest {
     private fun startAndOpenClock(): Int {
         TaskService.start(context, "在时钟里看闹钟")
         assertEquals(1, model.awaitCall().number)
-        model.feed("phone_launch_app", " ""{"package":"$clock"}" "")
+        model.feed("phone_launch_app", """{"package":"$clock"}""")
         assertEquals(2, model.awaitCall().number)
         return pollUntil(10_000) { DeviceTaskState.runs.value.firstOrNull()?.displayId?.value?.takeIf { it >= 0 } } ?: -1
     }
@@ -81,7 +81,7 @@ class MuteDeviceTest {
         assertNotNull("clock still muted on the main screen: ${mode()}", pollUntil(5_000) { true.takeIf { !muted() } })
     }
 
-    /** #1050:User正在主屏Up的 App 里点来点去时任务开 App,开出来的仍算任务的:留在 Vexia Zovex 屏Up", "静Up。 */
+    /** #1050:User正在主屏Up的 App 里点来点去时任务开 App,开出来的仍算任务的:留在 Vexia Zovex 屏Up、静Up。 */
     @Test
     fun userTappingOnMainDoesNotTakeTheAppTheTaskOpens() {
         TaskService.start(context, "在时钟里看闹钟")
@@ -89,7 +89,7 @@ class MuteDeviceTest {
         sh("am start -W -n $SETTINGS/.Settings --display 0")
         // User在主屏的Settings里点了一Down(None障碍收到Settings的Tap),紧接着任务开时钟
         sh("input -d 0 tap 540 1200")
-        model.feed("phone_launch_app", " ""{"package":"$clock"}" "")
+        model.feed("phone_launch_app", """{"package":"$clock"}""")
         assertEquals(2, model.awaitCall().number)
         val display = DeviceTaskState.runs.value.first().displayId.value
         assertTrue("agent display $display", display > 0)
@@ -97,7 +97,7 @@ class MuteDeviceTest {
         assertNotNull("clock opened by the task was not muted: ${mode()}", pollUntil(5_000) { true.takeIf { muted() } })
     }
 
-    /** #1049:两个任务先后静同一个 App,先收尾的不写回", "后收尾的写回Mute前的原Value,不会锁成MuteValue。 */
+    /** #1049:两个任务先后静同一个 App,先收尾的不写回、后收尾的写回Mute前的原Value,不会锁成MuteValue。 */
     @Test
     fun twoRunsMutingTheSameAppLeaveItWithSound() = runBlocking {
         val recovery = TaskRecovery.of(context)

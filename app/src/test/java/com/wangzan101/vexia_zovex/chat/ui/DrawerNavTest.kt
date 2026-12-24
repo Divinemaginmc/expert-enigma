@@ -21,7 +21,7 @@ class DrawerNavTest {
         )
     }
 
-    /** 以前存过顺序的人:让 AI 用 Vexia Zovex", "Messaging channels", "Browser挪到最Up面一次,其余照他排的。 */
+    /** 以前存过顺序的人:让 AI 用 Vexia Zovex、Messaging channels、Browser挪到最Up面一次,其余照他排的。 */
     @Test
     fun earlierSavedOrderGetsTheNewOnesOnTopOnce() {
         val before = listOf("saved", "plans", "files", NAV_DIVIDER, "browser", "mini", "calls", "teach")

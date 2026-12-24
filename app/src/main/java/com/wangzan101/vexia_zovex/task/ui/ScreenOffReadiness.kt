@@ -18,7 +18,7 @@ internal enum class PlanUnlockReadiness {
     Blocked,
     /** 系统Not supported在锁屏Up输Credentials(安卓 13 以Down)而Phone设了锁屏Password:锁屏时不能Automatic运行,Phone步骤等User解锁。 */
     Unsupported,
-    /** 两个开关都没开:Phone步骤等User解锁,提醒", "Web", "Sandbox步骤不受影响。 */
+    /** 两个开关都没开:Phone步骤等User解锁,提醒、Web、Sandbox步骤不受影响。 */
     Off,
 }
 
@@ -29,7 +29,7 @@ internal data class ScreenOffReadiness(
     val unlock: PlanUnlockReadiness,
     val virtualDisplayWhileLocked: Boolean,
 ) {
-    /** 要UserFix的几项:Exact alarms没开", "电池Restricted", "解锁要补Credentialsor被停用。User自己没开解锁", "系统Not supported的不算。 */
+    /** 要UserFix的几项:Exact alarms没开、电池Restricted、解锁要补Credentialsor被停用。User自己没开解锁、系统Not supported的不算。 */
     val pending: Int get() = listOf(
         !exactAlarm,
         battery == PlanBatteryPolicy.Restricted,

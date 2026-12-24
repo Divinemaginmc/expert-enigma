@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-/** 走一遍真实的Built-in helper", "Virtual display和None障碍路径,NoneModel,也不往外发Messages。 */
+/** 走一遍真实的Built-in helper、Virtual display和None障碍路径,NoneModel,也不往外发Messages。 */
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = 31, maxSdkVersion = 32)
 class LegacyPhoneDeviceTest {

@@ -10,7 +10,7 @@ import org.junit.Test
  * 肯定和否定都经真的 [UserUtterances.addPreviousConfirmation] 和 [containsMemoryQuote] 判:登记Up了,引文才能出自那条确认。
  */
 class MemoryConfirmationsTest {
-    /** Up一轮User答 [text]", "再Up一轮助手Speak [proposal] 时,那条Answer登记没登记Up。 */
+    /** Up一轮User答 [text]、再Up一轮助手Speak [proposal] 时,那条Answer登记没登记Up。 */
     private fun registered(text: String, proposal: String): Boolean {
         val said = UserUtterances().apply { addPreviousConfirmation(text, proposal, "succeeded"); add("Remember来") }
         return said.containsMemoryQuote(text.trim())
@@ -18,18 +18,18 @@ class MemoryConfirmationsTest {
 
     private val ask = "要不要记住这个Address?" // 助手的提问,各Language通用(带问号)
 
-    /** 以肯定开头", "整句None否定:登记得Up。 */
+    /** 以肯定开头、整句None否定:登记得Up。 */
     private fun yes(proposal: String = ask, vararg texts: String) = texts.forEach { assertTrue(it, registered(it, proposal)) }
 
-    /** 普通陈述", "请求", "疑问:不以肯定开头,登记不Up。 */
+    /** 普通陈述、请求、疑问:不以肯定开头,登记不Up。 */
     private fun notYes(proposal: String = ask, vararg texts: String) = texts.forEach {
         assertFalse("confirms: $it", MemoryConfirmations.confirms(it)); assertFalse("registered: $it", registered(it, proposal))
     }
 
-    /** 有否定", "纠错or「先别」:不登记。 */
+    /** 有否定、纠错or「先别」:不登记。 */
     private fun no(vararg texts: String) = texts.forEach { assertTrue("negates: $it", MemoryConfirmations.negates(it)); assertFalse("registered: $it", registered(it, ask)) }
 
-    /** 以肯定开头", "后面有否定:不登记。 */
+    /** 以肯定开头、后面有否定:不登记。 */
     private fun mixed(proposal: String = ask, vararg texts: String) = texts.forEach {
         assertTrue("confirms: $it", MemoryConfirmations.confirms(it)); assertFalse("registered: $it", registered(it, proposal))
     }
@@ -70,15 +70,15 @@ class MemoryConfirmationsTest {
     @Test fun japanese() {
         val askJa = "住所を覚えておきましょうか。" // 要我把住址Remember来吗？(None问号的提问)
         yes(askJa,
-            "はい", "住所は張江路100号です", // 是，住址是张江路100号
-            "はい", "お願いします", "はいお願いします", // 是，拜托了
-            "ええ", "そうです", // 是的，是这样
-            "うん", "覚えといて", // 嗯，帮我记着
+            "はい、住所は張江路100号です", // 是，住址是张江路100号
+            "はい、お願いします", "はいお願いします", // 是，拜托了
+            "ええ、そうです", // 是的，是这样
+            "うん、覚えといて", // 嗯，帮我记着
             "ぜひお願いします", // 一定拜托了
             "お願いします", // 拜托了
             "いいですよ", // 可以哦
             "わかりました", // 我Got it
-            "あ", "はい", "それでお願いします", // 啊，是，那就拜托了
+            "あ、はい、それでお願いします", // 啊，是，那就拜托了
         )
         notYes(askJa,
             "住所は張江路100号です", // 住址是张江路100号
@@ -87,16 +87,16 @@ class MemoryConfirmationsTest {
             "それでいいですか？", // 那样就可以吗？
             "覚えておいてください", // 请帮我记着
         )
-        no("いいえ", "違います", // 不，不对
+        no("いいえ、違います", // 不，不对
             "覚えないでください", // 请不要记
             "結構です", // None了
             "要らない", // 不需要
             "やめてください", // 请Stop
             "忘れてください", // 请忘掉
         )
-        mixed(askJa, "はい", "でも住所は違います") // 是，但住址不对
-        clean("はい", "それでいいですよ", // 是，那样就可以
-            "はい", "間違いないです。覚えてください", // 是，没错。请记住
+        mixed(askJa, "はい、でも住所は違います") // 是，但住址不对
+        clean("はい、それでいいですよ", // 是，那样就可以
+            "はい、間違いないです。覚えてください", // 是，没错。请记住
             "住所は間違いなく張江路100号です", // 住址确实是张江路100号
         )
         proposals("住所を覚えておきましょうか。", "覚えておいたほうがいいですか？", "覚えておくことはできます。", "住所を覚えておきましょう。", "住所は張江路100号ですか？")
@@ -330,7 +330,7 @@ class MemoryConfirmationsTest {
     }
 
     /**
-     * 每种Language(Language块)各一组:User用那种Language肯定,助手Up一轮用那种Language提议", "没打问号,也要登记Up。
+     * 每种Language(Language块)各一组:User用那种Language肯定,助手Up一轮用那种Language提议、没打问号,也要登记Up。
      * 认提议不能只靠问号;New加一块Language,这里必须同时加Up它的Speak法,否则第一条断言就报。
      */
     private val unpunctuatedNativeTurns: Map<String, Pair<List<String>, List<String>>> = mapOf(
@@ -338,7 +338,7 @@ class MemoryConfirmationsTest {
             listOf("我建议把这个AddressRemember来", "I can remember it for you")),
         "zh-Hant" to (listOf("OK，我住在張江路100號", "沒錯") to
             listOf("我建議把這個Address記Down來", "我可以幫You記住")),
-        "ja" to (listOf("はい", "住所は張江路100号です", "ええ") to
+        "ja" to (listOf("はい、住所は張江路100号です", "ええ") to
             listOf("住所を覚えておきましょう。", "覚えておくことはできます。")),
         "ko" to (listOf("네, 주소는 장강로 100호예요", "좋아요") to
             listOf("제가 기억해 둘게요.", "원하시면 기억해 드릴게요.")),
@@ -371,7 +371,7 @@ class MemoryConfirmationsTest {
         }
     }
 
-    // 单字的肯定(行", "예)登记得Up,只是不足 2 个字不能当引文——那是引文原有的规矩,不是没认出来
+    // 单字的肯定(行、예)登记得Up,只是不足 2 个字不能当引文——那是引文原有的规矩,不是没认出来
     @Test fun oneLetterConfirmationsAreRecognisedButTooShortToQuote() {
         for (text in listOf("行", "예", "응")) assertTrue(text, MemoryConfirmations.confirms(text))
         assertFalse(UserUtterances().apply { addPreviousConfirmation("行", ask, "succeeded") }.containsMemoryQuote("行"))
@@ -379,7 +379,7 @@ class MemoryConfirmationsTest {
 
     // 任一种Language的否定都否决,不问这句话是哪种Language
     @Test fun aNegationInAnyLanguageVetoes() {
-        for (text in listOf("Yes, pero no lo guardes", "Sure, ama sonra", "Okay, nhưng để sau", "OK, tapi jangan", "はい", "but not now", "네, no")) {
+        for (text in listOf("Yes, pero no lo guardes", "Sure, ama sonra", "Okay, nhưng để sau", "OK, tapi jangan", "はい、but not now", "네, no")) {
             assertTrue(text, MemoryConfirmations.negates(text))
             assertFalse(text, registered(text, ask))
         }

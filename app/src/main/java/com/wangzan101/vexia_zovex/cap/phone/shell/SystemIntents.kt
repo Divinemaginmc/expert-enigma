@@ -7,7 +7,7 @@ import android.provider.CalendarContract
 import com.wangzan101.vexia_zovex.core.screen.uistate.SystemAction
 
 /**
- * 系统动作用的安卓Standard intent:Set alarm", "计时器", "Open闹钟列表(AlarmClock),Open预填OKNew日程(CalendarContract 的Insert页)。
+ * 系统动作用的安卓Standard intent:Set alarm、计时器、Open闹钟列表(AlarmClock),Open预填OKNew日程(CalendarContract 的Insert页)。
  * 先写成与安卓None关的 [Spec](单测直接比),再Use成 [Intent]。Built-in helper只放行这几种([allowed]),不替 Vexia Zovex 启动任意的 intent。
  */
 object SystemIntents {
@@ -35,7 +35,7 @@ object SystemIntents {
             ?: handlers.firstOrNull { it.system }
             ?: handlers.firstOrNull()
 
-    /** 一个 intent 的Content:动作", "Data和类型", "附加Value(只有 Int", "Long", "Boolean", "String", "整数列表)。 */
+    /** 一个 intent 的Content:动作、Data和类型、附加Value(只有 Int、Long、Boolean、String、整数列表)。 */
     data class Spec(val action: String, val data: String? = null, val type: String? = null, val extras: Map<String, Any> = emptyMap())
 
     fun spec(a: SystemAction): Spec = when (a) {

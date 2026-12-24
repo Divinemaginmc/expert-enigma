@@ -95,7 +95,7 @@ class ScreenElementTableTest {
         assertEquals(listOf("tap @e7 s1"), screen.calls)
         assertEquals(2, views.size); assertEquals(views.first().content, views.last().content)
         val recorded = events.filterIsInstance<RunEvent.ToolResult>().single { it.tool == "phone_observe" }
-        assertTrue(recorded.resultJson.contains("\"elements\" ")); assertFalse(recorded.resultJson.contains("elementTables"))
+        assertTrue(recorded.resultJson.contains("\"elements\"")); assertFalse(recorded.resultJson.contains("elementTables"))
         assertTrue("s1" in visibleReads(listOf(Message(Role.Tool, listOf(views.first()), Author.Vexia Zovex))))
         return views.first().content
     }

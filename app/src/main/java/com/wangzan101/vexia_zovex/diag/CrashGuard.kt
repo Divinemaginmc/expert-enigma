@@ -7,8 +7,8 @@ import android.os.Build
 import java.io.File
 
 /**
- * 进程一起来就装Up:全局没接住的异常写进 [CrashRecords](再交给原来的 handler,系统照常弹窗", "Until进程);
- * Android 11+ 读系统Remember的Up次退出原因,把 ANR", "native 崩溃", "Low内存被杀补进同一份Records;
+ * 进程一起来就装Up:全局没接住的异常写进 [CrashRecords](再交给原来的 handler,系统照常弹窗、Until进程);
+ * Android 11+ 读系统Remember的Up次退出原因,把 ANR、native 崩溃、Low内存被杀补进同一份Records;
  * 崩溃时顺带把环形日志([VexiaZovexLog])落盘。然后数一DownRecent是不是连着崩([crashLoop]),启动时据此SkippedAutomatic拉起的Background活。
  */
 object CrashGuard {

@@ -137,7 +137,7 @@ private fun rememberSiteIcon(face: SiteFace): ImageBitmap? {
 }
 
 /**
- * Web的顶栏:Turn off(回Start page)", "Address栏", "Refresh(加载时是Stop),Down面一条 2dp 的进度条。
+ * Web的顶栏:Turn off(回Start page)、Address栏、Refresh(加载时是Stop),Down面一条 2dp 的进度条。
  * Address栏平时只Show锁和网站名(Search results页是搜的词),Desktop时带一个「Desktop」Small标签;点了Expand成完整URL可Change,Right边「Cancel」收回。
  */
 @Composable
@@ -239,7 +239,7 @@ private fun AddressEditor(url: String, modifier: Modifier, onGo: (String) -> Uni
     }
 }
 
-/** WebDown面的Tools栏:后退", "Forward", "Start page", "Share", "More。 */
+/** WebDown面的Tools栏:后退、Forward、Start page、Share、More。 */
 @Composable
 fun BrowserToolbar(
     page: BrowserPage,
@@ -287,7 +287,7 @@ fun LoginBanner(desktop: Boolean, onDone: () -> Unit) {
 }
 
 /**
- * 「More」面板:顶Up是这个网站(图标", "Name", "主机名),Down面Refresh", "Copy link", "Open in another browser", "Add to favorites(已在常Time taken是Remove from favorites)", "
+ * 「More」面板:顶Up是这个网站(图标、Name、主机名),Down面Refresh、Copy link、Open in another browser、Add to favorites(已在常Time taken是Remove from favorites)、
  * Switch to desktop version / Switch to mobile version(这个网站Down次也这样)。点任何一项先关面板再做。
  */
 @OptIn(ExperimentalMaterial3Api::class)

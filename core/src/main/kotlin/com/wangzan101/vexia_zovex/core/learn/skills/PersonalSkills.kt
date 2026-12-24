@@ -1,11 +1,11 @@
 package com.wangzan101.vexia_zovex.core.learn.skills
 
-/** pending 草稿;trial 已收Down", "还没用它办成过事;active 用它办成过(见 LearnGate);suspended Recent不灵。 */
+/** pending 草稿;trial 已收Down、还没用它办成过事;active 用它办成过(见 LearnGate);suspended Recent不灵。 */
 @Suppress("EnumEntryName")
 enum class SkillStatus { active, pending, suspended, trial }
 
 /**
- * User自己的Skills:从办成的任务里沉淀", "User收Down的(or待收Down的草稿)。
+ * User自己的Skills:从办成的任务里沉淀、User收Down的(or待收Down的草稿)。
  * [markdown] 是整份 SKILL.md(含头部);[replacesDraftOf] 是「Update」草稿指向的已有Skills名;
  * [outcomes] 是Recent几次Use结果(停用规则用)。
  */
@@ -27,13 +27,13 @@ data class PersonalSkill(
     /** ImportedSkills从哪儿来(见 [SkillOrigin]);别家StandardFormat的([SkillOrigin.standard])原样Save整个Directory,Read时加附注。 */
     val origin: SkillOrigin? = null,
 ) {
-    /** 别家StandardFormat", "原样Save的Import skills:不按 Vexia Zovex 的五Small节校验,自学不起它的Update草稿。 */
+    /** 别家StandardFormat、原样Save的Import skills:不按 Vexia Zovex 的五Small节校验,自学不起它的Update草稿。 */
     val standardImport: Boolean get() = origin?.standard == true
 
     val createdByUser: Boolean get() = source == SOURCE_USER
     val imported: Boolean get() = source == SOURCE_IMPORTED
 
-    /** 停用后Restore时回到哪一档:还Could not finish it过的(沉淀的", "User要求写Down的)回到试用,办成过的回到正式。 */
+    /** 停用后Restore时回到哪一档:还Could not finish it过的(沉淀的、User要求写Down的)回到试用,办成过的回到正式。 */
     fun restoredStatus(): SkillStatus =
         if ((learnedFrom != null || createdByUser || imported) && SkillResult.verified.name !in outcomes) SkillStatus.trial else SkillStatus.active
 
@@ -56,7 +56,7 @@ interface PersonalSkills {
     fun update(name: String, transform: (PersonalSkill) -> PersonalSkill?): PersonalSkill?
 
     fun pending(): List<PersonalSkill>
-    /** 待收Down的草稿,按草稿编号(界面收Down", "不要时用)。 */
+    /** 待收Down的草稿,按草稿编号(界面收Down、不要时用)。 */
     fun drafts(): Map<String, PersonalSkill>
     fun putPending(id: String, s: PersonalSkill)
     /** 收Down草稿:成为In use的个人Skills(Update草稿覆盖 [PersonalSkill.replacesDraftOf]);[editedMarkdown] 是UserChange过的全文。草稿不存在 → null。 */
@@ -65,14 +65,14 @@ interface PersonalSkills {
     fun revisions(name: String): List<SkillRevision> = emptyList()
     fun restore(revision: String): Boolean = false
 
-    /** SkillsDirectory里除 SKILL.md", "meta.json 之外的Files(相对路径,排OK序);只有ImportedStandardSkills有。 */
+    /** SkillsDirectory里除 SKILL.md、meta.json 之外的Files(相对路径,排OK序);只有ImportedStandardSkills有。 */
     fun files(name: String): List<String> = emptyList()
     fun readFile(name: String, rel: String): ByteArray? = null
-    /** Unknown草稿 [id] 带的Attachments(Preview", "收Down用)。 */
+    /** Unknown草稿 [id] 带的Attachments(Preview、收Down用)。 */
     fun draftFiles(id: String): Map<String, ByteArray> = emptyMap()
 
     /**
-     * Import:整份Skills(SKILL.md 原样 + [files])存Down。[pendingId] 为 null 时直接成为In use的Skills(同名的先Archive", "整份Use掉),
+     * Import:整份Skills(SKILL.md 原样 + [files])存Down。[pendingId] 为 null 时直接成为In use的Skills(同名的先Archive、整份Use掉),
      * 否则放进Unknown。
      */
     fun putImported(s: PersonalSkill, files: Map<String, ByteArray>, pendingId: String? = null) {
@@ -83,11 +83,11 @@ interface PersonalSkills {
         /** 给Model看的Versions号:原文指纹的前 12 位(读了再Change,Change的时候带Up它,对不UpSpeak明Medium途被Change过)。 */
         fun version(markdown: String): String = fingerprint(markdown).take(12)
         fun fingerprint(markdown: String): String = java.security.MessageDigest.getInstance("SHA-256")
-            .digest(markdown.toByteArray(Charsets.UTF_8)).joinToString(" ") { "%02x".format(it) }
-        /** Skills名:Small写字母", "数字", "连字符,同时也是Directory名。 */
+            .digest(markdown.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        /** Skills名:Small写字母、数字、连字符,同时也是Directory名。 */
         val NAME = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")
 
-        /** 把头部的 `name:` 行Change成 [name](收DownUpdate草稿", "Change过全文时,头部Name要和存放的Name一致);None头部原样Back。 */
+        /** 把头部的 `name:` 行Change成 [name](收DownUpdate草稿、Change过全文时,头部Name要和存放的Name一致);None头部原样Back。 */
         fun withName(markdown: String, name: String): String = withField(markdown, "name", name)
 
         /** 头部的 [key] 行Use成 [value](None就加Up);重复字段只留一个,None头部的原样Back。 */

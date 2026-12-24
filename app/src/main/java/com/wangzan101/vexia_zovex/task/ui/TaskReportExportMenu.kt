@@ -108,7 +108,7 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
             val send = Intent(Intent.ACTION_SEND).setType(format.mime).putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             // 部分接收方靠 ClipData 拿Files名和类型，也靠它拿到读Grant。
-            send.clipData = ClipData.newUri(context.contentResolver, " ", uri)
+            send.clipData = ClipData.newUri(context.contentResolver, "", uri)
             try {
                 context.startActivity(Intent.createChooser(send, context.getString(R.string.report_title)))
             } catch (_: Exception) {

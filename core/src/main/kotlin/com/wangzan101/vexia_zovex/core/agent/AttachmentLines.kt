@@ -1,8 +1,8 @@
 package com.wangzan101.vexia_zovex.core.agent
 
 /**
- * User的话里带的Attachments怎么写:Messages末尾每个Attachments一行「Attachments:/workspace/inbox/<Name>(<LargeSmall>)」,这几行原样存进Conversations", "交给任务。
- * Conversations页据此把Attachments画成Photo格子和Files卡片(app 的 AttachmentMessage);LanguageNotes", "Answer的Language检查和Memory", "Skills的引文都不算这几行(见 [UserWords])。
+ * User的话里带的Attachments怎么写:Messages末尾每个Attachments一行「Attachments:/workspace/inbox/<Name>(<LargeSmall>)」,这几行原样存进Conversations、交给任务。
+ * Conversations页据此把Attachments画成Photo格子和Files卡片(app 的 AttachmentMessage);LanguageNotes、Answer的Language检查和Memory、Skills的引文都不算这几行(见 [UserWords])。
  * 旧Conversations里的Messages也是这个写法。
  */
 object AttachmentLines {

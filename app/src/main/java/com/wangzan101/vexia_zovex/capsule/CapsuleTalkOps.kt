@@ -16,8 +16,8 @@ import com.wangzan101.vexia_zovex.capsule.CapsuleController.Companion.NOTE_SENT_
 import com.wangzan101.vexia_zovex.capsule.CapsuleController.Companion.NOTE_SHORT_MS
 import com.wangzan101.vexia_zovex.capsule.CapsuleController.Companion.NOTE_LONG_MS
 
-// 胶囊:Hold to talk与Talk结果", "Notes条
-/** 此刻能不能在胶囊UpTalk:有面板窗口", "不是「Your turn」那一条", "Voice input没设成None。 */
+// 胶囊:Hold to talk与Talk结果、Notes条
+/** 此刻能不能在胶囊UpTalk:有面板窗口、不是「Your turn」那一条、Voice input没设成None。 */
 internal fun CapsuleController.canTalk(): Boolean = panelWindow != null && !isBar() && !edgeHidden &&
     (context.applicationContext as VexiaZovexApp).speech.choice.value != SpeechChoice.Off
 
@@ -42,7 +42,7 @@ internal fun CapsuleController.toggleTalk() {
 /**
  * FromSpeak。Speak给谁按 [expand] 会Expand的那张卡片(空闲图标Up先去读Recent那段Conversations,读到后面板顶Up那句跟着Use);
  * 扇形「Talk」给了 [into] 时就是那张Chat卡片(有任务在进行时是New chat),记在 [talkInto],Speak完发给它。
- * None录音Permissions(胶囊弹不了Permissions框)", "Voice input用不了时不录,胶囊UpSpeak一句,TappingOpen Vexia Zovex。
+ * None录音Permissions(胶囊弹不了Permissions框)、Voice input用不了时不录,胶囊UpSpeak一句,TappingOpen Vexia Zovex。
  */
 internal fun CapsuleController.beginTalk(byTouch: Boolean, into: CardView.Chat? = null) {
     val v = view ?: return
@@ -53,7 +53,7 @@ internal fun CapsuleController.beginTalk(byTouch: Boolean, into: CardView.Chat? 
     val loading = if (into == null && (v.kind == CapsuleKind.Idle || v.kind == CapsuleKind.Notice)) scope.async { loadIdle() } else null
     when (val b = talk.begin(CapsuleVoice.title(into ?: CapsuleCards.of(model.cardRuns(), follow, idle)), byTouch)) {
         CapsuleTalk.Begin.Started -> {
-            // 每一段都重记:Long-pressingTalk", "Reading the screen的「Talk」Don’t send [into],不会接着Up一段扇形「Talk」的目标
+            // 每一段都重记:Long-pressingTalk、Reading the screen的「Talk」Don’t send [into],不会接着Up一段扇形「Talk」的目标
             talkInto = into
             talkIdle?.cancel()
             talkIdle = loading
@@ -75,7 +75,7 @@ internal fun CapsuleController.beginTalk(byTouch: Boolean, into: CardView.Chat? 
     }
 }
 
-/** Speak完了:按松开时的落点SendorOpen卡片;没Listen清", "Error时胶囊UpSpeak一句(Speak法和Input栏一样)。 */
+/** Speak完了:按松开时的落点SendorOpen卡片;没Listen清、Error时胶囊UpSpeak一句(Speak法和Input栏一样)。 */
 internal fun CapsuleController.spoken(drop: CapsuleVoice.Drop, state: HoldToTalk.State) {
     val idleJob = talkIdle
     talkIdle = null
@@ -104,7 +104,7 @@ internal fun CapsuleController.spoken(drop: CapsuleVoice.Drop, state: HoldToTalk
 
 /**
  * 松开Send now出:发给 [expand] 会Expand的那张卡片里的Conversations(和Send屏幕同一套),胶囊Up闪「已插话 / 已Answer / 已Send:…」。
- * 那张卡片NoneInput框(要You接管", "Approve)时不发,Expand卡片,字先放进Input框。给了 [into](扇形「Talk」)时发给它,不再挑。
+ * 那张卡片NoneInput框(要You接管、Approve)时不发,Expand卡片,字先放进Input框。给了 [into](扇形「Talk」)时发给它,不再挑。
  */
 internal fun CapsuleController.sendSpoken(text: String, into: CardView.Chat? = null) {
     val target = into ?: CapsuleCards.of(model.cardRuns(), follow, idle)
@@ -120,7 +120,7 @@ internal fun CapsuleController.sendSpoken(text: String, into: CardView.Chat? = n
     refresh()
 }
 
-/** 拖到「Edit」松开:Expand卡片([into] 给了时是那张),字在Input框里", "键盘弹出,Change完自己发。 */
+/** 拖到「Edit」松开:Expand卡片([into] 给了时是那张),字在Input框里、键盘弹出,Change完自己发。 */
 internal fun CapsuleController.editSpoken(text: String, into: CardView.Chat? = null) {
     if (into != null) pinned = into
     open()

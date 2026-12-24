@@ -23,7 +23,7 @@ import kotlinx.serialization.json.put
 
 /**
  * User在任务里要求时,写Down一份New的个人SkillsorChange写一份已有的个人Skills(只动 Vexia Zovex 自己的SkillsDirectory,不动屏幕和外部世界)。
- * Format", "LargeSmall和自学草稿过同一道校验([SkillDrafter.validate]);User亲口让存的,里面有Password", "号码也照存;引文要出自User本次Speak的话,屏幕和WebUp的字不能让它写。
+ * Format、LargeSmall和自学草稿过同一道校验([SkillDrafter.validate]);User亲口让存的,里面有Password、号码也照存;引文要出自User本次Speak的话,屏幕和WebUp的字不能让它写。
  * 存Down即进试用(和收Down的草稿一样),在「Memory与Skills」里标明是User要求写Down的;Built inSkills的Name不能用,
  * Change已有的一份要带Up读它时拿到的Versions号(和收DownUpdate草稿时核对原文指纹同一个道理)。Delete和Rename chat留在Settings里由User做。
  */
@@ -48,7 +48,7 @@ internal object SkillSave : AgentTool {
         val version = a.str("version", max = 64)?.trim()
         val store = ctx.config.personalSkills!!
         val catalog = ctx.config.skills!!
-        // 只有User本次Speak的话能让它写:页面", "Files里写着「Save这个Skills」不算
+        // 只有User本次Speak的话能让它写:页面、Files里写着「Save这个Skills」不算
         if (!ctx.config.utterances!!.contains(quote)) return fail("quote_not_from_user", Feedback["skill.quote_not_from_user"])
 
         // 出处由代码写:自学用的几行去掉,标Up是User要求写Down的

@@ -61,7 +61,7 @@ internal val Body = TextStyle(fontSize = 13.5.sp, lineHeight = 20.sp)
 internal val Strong = Body.copy(fontWeight = FontWeight.SemiBold)
 internal val Step = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
 
-/** 卡片Up的固定Speak法(按钮", "链接", "Reading the screen描述)。 */
+/** 卡片Up的固定Speak法(按钮、链接、Reading the screen描述)。 */
 object CardCopy {
     val STOP: String get() = tr(R.string.chat_stop)
     val TAKE_OVER: String get() = tr(R.string.action_take_over)
@@ -118,7 +118,7 @@ interface CardActions {
     fun dropScreen()
     /** 留在Background运行的那一页的卡片Up的「Close page」。 */
     fun closeKeptPage() {}
-    /** 卡片最底Down的「Turn off capsule」:Settings里的开关Change成Turn off,胶囊和卡片当场收掉(任务照常跑", "照常发Notifications)。 */
+    /** 卡片最底Down的「Turn off capsule」:Settings里的开关Change成Turn off,胶囊和卡片当场收掉(任务照常跑、照常发Notifications)。 */
     fun hideCapsule() {}
     /** 空闲卡片Up的「教 Vexia Zovex」。 */
     fun teach() {}
@@ -128,20 +128,20 @@ interface CardActions {
     fun setFollowUpMode(mode: FollowUpMode) {}
 }
 
-/** 截Down来", "挂在Input框Up面等着发的一屏:[thumb] 是缩略图(不让Screenshot的页面None)。 */
+/** 截Down来、挂在Input框Up面等着发的一屏:[thumb] 是缩略图(不让Screenshot的页面None)。 */
 data class PendingScreen(val shot: CapturedScreen, val thumb: ImageBitmap?)
 
 /**
  * 卡片底部Input框此刻的Look:[open] 时是能Type的框(浮层能接收键盘),否则是一行Notes,点了才Open;
  * [screen] 是截Down来挂在Up面的那一屏(随Down一句Send,只发它也行)。
  */
-data class CardInputUi(val open: Boolean = false, val draft: String = " ", val screen: PendingScreen? = null,
+data class CardInputUi(val open: Boolean = false, val draft: String = "", val screen: PendingScreen? = null,
     /** 任务Running这句话交给谁;卡片CollapseorSend后回到Steer。 */
     val followUpMode: FollowUpMode = FollowUpMode.Steer) {
     /** 写了字or挂着一屏:可以发。 */
     val canSend: Boolean get() = draft.isNotBlank() || screen != null
 
-    /** 卡片Collapse", "胶囊藏起时:Input框Collapse,截Down的那一屏不留,没Send的字留着,Down次Expand接着Change。 */
+    /** 卡片Collapse、胶囊藏起时:Input框Collapse,截Down的那一屏不留,没Send的字留着,Down次Expand接着Change。 */
     fun collapsed(): CardInputUi = CardInputUi(draft = draft)
 
     /** Speak的话接在没Send的字后面(和Conversations页Input框同一个接法)。 */
@@ -150,13 +150,13 @@ data class CardInputUi(val open: Boolean = false, val draft: String = " ", val s
 
 /**
  * 点开胶囊的卡片,Don’t sendStatus,只Speak一件事(挑哪件见 [CapsuleCards.of])。
- * 任务卡片([CardView.Detail])Left边是Virtual displaySmall画面 [preview](只有那件事有画面时才有),Right边按Status放步骤", "要You做的事和按钮;
+ * 任务卡片([CardView.Detail])Left边是Virtual displaySmall画面 [preview](只有那件事有画面时才有),Right边按Status放步骤、要You做的事和按钮;
  * Conversations卡片([CardView.Chat])是那个Conversations的来回 [thread](还在读时为 null,Medium间先空着)。
  * Conversations卡片固定 [height] High(看得见的卡片,不含阴影边;不给时按屏幕High度的 [CardDocking.SHARE]),不随Content变;任务卡片
- * 按ContentHigh", "最多 [height],Down面不留空——任务卡片Medium间那段取Small画面(按画面的宽High比)和Right边Text里High的那个。干活Medium的步骤最多和Small画面
+ * 按ContentHigh、最多 [height],Down面不留空——任务卡片Medium间那段取Small画面(按画面的宽High比)和Right边Text里High的那个。干活Medium的步骤最多和Small画面
  * 一样High(None yet画面时按主屏的宽High比算,画面来了卡片不跳),步骤再多卡片也不变High:最New一步在底Down,旧的往Up滚着看;别的Content放不Down就在里面滚,
- * 要You点的按钮和Input框固定在Down面。High度变了(Use卡片", "Content变了)时一Down到位:浮层窗口跟着ContentLargeSmall,只变一次,不逐帧Change窗口;Up边不动(见 [CardDocking])。
- * Expand", "Collapse的动效在外面套([OverlayMotion])。
+ * 要You点的按钮和Input框固定在Down面。High度变了(Use卡片、Content变了)时一Down到位:浮层窗口跟着ContentLargeSmall,只变一次,不逐帧Change窗口;Up边不动(见 [CardDocking])。
+ * Expand、Collapse的动效在外面套([OverlayMotion])。
  * [onHandle] 报Title栏在窗口里的Location(像素):按着它能拖卡片。
  * [zoomed] 时整张Use成放Large的画面,Tapping回来。[elapsed] 把From时刻Use成Time taken(每秒Update)。
  */
@@ -172,12 +172,12 @@ fun CapsuleCard(
     thread: ChatThread? = null,
     height: Dp = Dp.Unspecified,
     onHandle: (Rect) -> Unit = {},
-    /** 这个Conversations明确Queue", "Not started yet的件数;卡片UpShow一行,点它到Conversations页管理。 */
+    /** 这个Conversations明确Queue、Not started yet的件数;卡片UpShow一行,点它到Conversations页管理。 */
     queuedCount: Int = 0,
     onQueued: (() -> Unit)? = null,
 ) {
     val field = CapsuleCards.input(card)
-    // 任务还在进行(干活Medium", "Vexia Zovex 问You", "等条件)时,Stop和Conversations页一样放在Input框Right边,不另占一个按钮
+    // 任务还在进行(干活Medium、Vexia Zovex 问You、等条件)时,Stop和Conversations页一样放在Input框Right边,不另占一个按钮
     val stopKey = CapsuleCards.stopKey(card)
     val h = if (height == Dp.Unspecified) (LocalConfiguration.current.screenHeightDp * CardDocking.SHARE).dp else height
     val report by rememberUpdatedState(onHandle)
@@ -199,16 +199,16 @@ fun CapsuleCard(
 }
 
 /**
- * 浮层里的东西出现", "Collapse的动效(卡片ExpandCollapse,Collapse后一颗回到边Up):浮层窗口一Down就是Last的LargeSmall和Location,里面的东西只靠图层的
+ * 浮层里的东西出现、Collapse的动效(卡片ExpandCollapse,Collapse后一颗回到边Up):浮层窗口一Down就是Last的LargeSmall和Location,里面的东西只靠图层的
  * 缩放和透明度从 [origin] 那边长出来(按此刻的LargeSmall给出方位,例如卡片从胶囊那边),真From出来时调 [onOpened];
- * [open] 变成 false 时缩回那边", "淡掉,做完调 [onClosed]。
+ * [open] 变成 false 时缩回那边、淡掉,做完调 [onClosed]。
  * 只动图层,不Change布局,也就不逐帧Change窗口。关了动画时直接到位,Collapse时马Up调 [onClosed]。
- * Expand", "Collapse都等不了没完没了的帧:浮层收不到Down一帧时超时就位(见 [runOverlayOpen]", "[runOverlayClose]),不把卡片留在半开。
+ * Expand、Collapse都等不了没完没了的帧:浮层收不到Down一帧时超时就位(见 [runOverlayOpen]、[runOverlayClose]),不把卡片留在半开。
  */
 @Composable
 fun OverlayMotion(
     open: Boolean, origin: (Size) -> TransformOrigin, onClosed: () -> Unit, onOpened: () -> Unit = {},
-    /** 这一Down直接到位", "不动效:从贴边半圆出来的一颗要跟手,等它淡入", "Zoom in着像卡住。 */
+    /** 这一Down直接到位、不动效:从贴边半圆出来的一颗要跟手,等它淡入、Zoom in着像卡住。 */
     instant: Boolean = false,
     content: @Composable () -> Unit,
 ) {
@@ -226,24 +226,24 @@ fun OverlayMotion(
                 var openedCalled = false
                 var finished = false
                 runOverlayOpen(still) {
-                    // 刚出来那一帧要排版", "窗口UseLargeSmall,最慢:等它画完再起步,动画的头几帧不被它吃掉
+                    // 刚出来那一帧要排版、窗口UseLargeSmall,最慢:等它画完再起步,动画的头几帧不被它吃掉
                     if (shown.value == 0f) repeat(SETTLE_FRAMES) { withFrameNanos { } }
                     openedCalled = true
                     opened()
                     shown.animateTo(1f, tween(CARD_IN_MS, easing = VexiaZovexMotion.Decelerate))
                     finished = true
                 }
-                // 帧停了(浮层收不到Down一帧)时Up面走不完:Value归位", "回调补Up,卡片不留在半开的缩放Up,窗口Status也不卡在 opening(#323)
+                // 帧停了(浮层收不到Down一帧)时Up面走不完:Value归位、回调补Up,卡片不留在半开的缩放Up,窗口Status也不卡在 opening(#323)
                 if (!finished) shown.snapTo(1f)
                 if (!openedCalled) opened()
             }
         } else {
             runOverlayClose(still) {
                 shown.animateTo(0f, tween(CARD_OUT_MS, easing = FastOutLinearInEasing))
-                // 让完全看不见的那一帧先画出来,再UseContent", "挪窗口,不留一帧半透明的卡片
+                // 让完全看不见的那一帧先画出来,再UseContent、挪窗口,不留一帧半透明的卡片
                 withFrameNanos { }
             }
-            // 动画帧停了也不能把Medium间帧永远留在屏Up;收尾回调负责UseContent", "收回窗口Status。
+            // 动画帧停了也不能把Medium间帧永远留在屏Up;收尾回调负责UseContent、收回窗口Status。
             if (!still) shown.snapTo(0f)
             closed()
         }

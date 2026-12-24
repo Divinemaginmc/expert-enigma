@@ -5,14 +5,14 @@ import com.wangzan101.vexia_zovex.core.screen.observation.Untrusted
 import java.time.LocalDate
 
 /**
- * 带进任务的那一段「从Notifications里得来的」:当日归纳里的句子(Today到Now的", "Yesterday的),和对User的认识(已确立的话题", "联系人)。
- * 纯函数,不调Model:只是把已经攒Down", "校验过的东西排成一段。带哪些由Calls方挑OK再给
+ * 带进任务的那一段「从Notifications里得来的」:当日归纳里的句子(Today到Now的、Yesterday的),和对User的认识(已确立的话题、联系人)。
+ * 纯函数,不调Model:只是把已经攒Down、校验过的东西排成一段。带哪些由Calls方挑OK再给
  * (选了的 App 的,见 [qualifiedTopic]);这里只管排版和限长。
  *
- * 这一段不是UserSpeak的:Title行是我们写的,Content(Model照着Notifications写的句子", "话题名", "NotificationsTitle里的Name)都套在 [Untrusted] 里;
+ * 这一段不是UserSpeak的:Title行是我们写的,Content(Model照着Notifications写的句子、话题名、NotificationsTitle里的Name)都套在 [Untrusted] 里;
  * 放进任务时另有自己的外壳和可信度Speak明(见 ContextKind.Observed),不和「User告诉You的」那一段混在一起。
- * 总长不超过 [MAX_TOKENS]:先放Today的,再Yesterday的,再对User的认识,Last是Up周", "Up月的归纳,放不Down的行不放。
- * (Earlier的", "放不Down的,任务需要时用Read notifications的Tools去读,见 NoticesRead。)
+ * 总长不超过 [MAX_TOKENS]:先放Today的,再Yesterday的,再对User的认识,Last是Up周、Up月的归纳,放不Down的行不放。
+ * (Earlier的、放不Down的,任务需要时用Read notifications的Tools去读,见 NoticesRead。)
  */
 object ObservedContext {
     /**
@@ -28,27 +28,27 @@ object ObservedContext {
 
     /**
      * 刚过完的那一周(那个月)的归纳:[start] 到 [end] 是它管的日子(纪元日,两头都算),[lines] 是要带的句子。
-     * [leftOut]:做那一份时放不Down", "没看到的句子有几句(见 [DayDigest.leftOut])。
+     * [leftOut]:做那一份时放不Down、没看到的句子有几句(见 [DayDigest.leftOut])。
      */
     class Earlier(val start: Long, val end: Long, val lines: List<String>, val leftOut: Int = 0)
 
-    /** 一个联系人怎么写:Name", "是人还是群", "关系(User设的,还是猜的)。 */
+    /** 一个联系人怎么写:Name、是人还是群、关系(User设的,还是猜的)。 */
     class Person(val name: String, val group: Boolean, val relation: ContactRelation, val userSet: Boolean)
 
-    /** 一节:Title", "各行(要紧的在前)", "在整段里占的份额(百分数)。 */
+    /** 一节:Title、各行(要紧的在前)、在整段里占的份额(百分数)。 */
     private class Section(val title: String, val lines: List<String>, val share: Int)
 
     /**
-     * [today]", "[yesterday] 是那两天当日归纳里要带的句子(None就给空的);[topics] 按强弱排OK,[people] 同样。
+     * [today]、[yesterday] 是那两天当日归纳里要带的句子(None就给空的);[topics] 按强弱排OK,[people] 同样。
      * [todayAsOf] 是Today那一份做到几点(「到Now为止」的那份是User点了才做的,之后来的不在里面;写出来免得Model当成最New的)。
-     * [lastWeek]", "[lastMonth] 是刚过完的那一周", "那个月的归纳里要带的句子(完整的那份;None就不给)。
-     * [todayLeftOut]", "[yesterdayLeftOut]:那一天的当日归纳做的时候有几句放不Down", "没看到——Title里Speak出来,免得Model当成那一天的All。
+     * [lastWeek]、[lastMonth] 是刚过完的那一周、那个月的归纳里要带的句子(完整的那份;None就不给)。
+     * [todayLeftOut]、[yesterdayLeftOut]:那一天的当日归纳做的时候有几句放不Down、没看到——Title里Speak出来,免得Model当成那一天的All。
      * 都是空的Back null(这次Don’t send这一段)。
      *
-     * 整段不超过 [MAX_TOKENS]。Today", "Yesterday", "对User的认识这三节各有份额(开头那句Speak明之外的部分按 45 / 25 / 30 分),
-     * 先在自己那一份里放;放不Down的那一行Skipped", "接着试后面的(后面的可能短)。Up周", "Up月None份额,排在Last", "有余量才带。
-     * 三节放完还有余量(有的节None", "or用不完):先让还一行都None的节各放一行,再按节的先后把Skipped的补进去。
-     * 不按「哪一节有一行放不Down,后面的节全不放」来:那样Yesterday的句子一多,对User的认识", "Up周", "Up月就都没了,
+     * 整段不超过 [MAX_TOKENS]。Today、Yesterday、对User的认识这三节各有份额(开头那句Speak明之外的部分按 45 / 25 / 30 分),
+     * 先在自己那一份里放;放不Down的那一行Skipped、接着试后面的(后面的可能短)。Up周、Up月None份额,排在Last、有余量才带。
+     * 三节放完还有余量(有的节None、or用不完):先让还一行都None的节各放一行,再按节的先后把Skipped的补进去。
+     * 不按「哪一节有一行放不Down,后面的节全不放」来:那样Yesterday的句子一多,对User的认识、Up周、Up月就都没了,
      * 第一行太长时甚至整段都Don’t send。
      */
     fun render(
@@ -103,7 +103,7 @@ object ObservedContext {
                 if (TokenEstimate.of(block(i, kept[i] + n)) <= budget && TokenEstimate.of(whole(i to n)) <= MAX_TOKENS) kept[i] += n
             }
         }
-        // 第二轮:余量先给还一行都None的节各放一行(Up周", "Up月,or第一行就超了自己份额的节)……
+        // 第二轮:余量先给还一行都None的节各放一行(Up周、Up月,or第一行就超了自己份额的节)……
         for (i in sections.indices) {
             if (kept[i].isEmpty()) sections[i].lines.indices.firstOrNull { TokenEstimate.of(whole(i to it)) <= MAX_TOKENS }?.let { kept[i] += it }
         }
@@ -128,7 +128,7 @@ object ObservedContext {
     }
 
     /**
-     * 这个话题够不够格带进任务:只数 [qualifies] 认的那些 App(还选着", "还在归纳的)印证过它的日子,
+     * 这个话题够不够格带进任务:只数 [qualifies] 认的那些 App(还选着、还在归纳的)印证过它的日子,
      * 满 [LearnTuning.ESTABLISHED_DAYS] 个不同的日子才算。
      */
     fun qualifiedTopic(t: ObservedTopic, qualifies: (String) -> Boolean): Boolean =
@@ -145,7 +145,7 @@ object ObservedContext {
      * (半句话可能读成另一个意思),放不Down就整行Skipped。
      */
     private const val LINE_CHARS = LearnTuning.DAY_LINE_MAX
-    /** 并成一行的话题名", "联系人,整行最多这么多字。 */
+    /** 并成一行的话题名、联系人,整行最多这么多字。 */
     private const val JOINED_CHARS = 240
 
     private fun line(s: String): String = NoticeFilter.clean(s, LINE_CHARS).replace(TAG, "(untrusted")

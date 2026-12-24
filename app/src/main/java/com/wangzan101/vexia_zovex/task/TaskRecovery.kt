@@ -94,8 +94,8 @@ class ShellAudio(private val shell: IVexiaZovexShell) : AudioPort {
  * 它内存里的原Value会丢,只有这份Records能让Down次启动时Restore。
  *
  * 几个任务先后静同一个 App(同一个键)时共用一个原Value:后来的任务不读此刻的模式(那时已是 Vexia Zovex 写的MuteValue),
- * 而是抄已有Records里的原Value([priorElsewhere]);收尾时别的在跑的任务还静着它([heldElsewhere])就只删自己的Records", "不写回,
- * Last一个放手的任务才写回原Value。User要它出声(接管", "主屏Up看得见", "明确Restore)时用 [restore] 的 force,照样写回。
+ * 而是抄已有Records里的原Value([priorElsewhere]);收尾时别的在跑的任务还静着它([heldElsewhere])就只删自己的Records、不写回,
+ * Last一个放手的任务才写回原Value。User要它出声(接管、主屏Up看得见、明确Restore)时用 [restore] 的 force,照样写回。
  */
 class AudioMute(
     private val port: AudioPort,
@@ -151,7 +151,7 @@ class ClipBackup(private val read: () -> String?, private val write: (String?) -
         write(Base64.getEncoder().encodeToString(cipher.encrypt(plain)))
     }
 
-    /** (原来的Text, Vexia Zovex 放进去的Text);None留底", "or解不开(密钥已Use)时为 null。 */
+    /** (原来的Text, Vexia Zovex 放进去的Text);None留底、or解不开(密钥已Use)时为 null。 */
     fun load(): Pair<String, String>? = runCatching {
         val data = read() ?: return null
         val o = Json.parseToJsonElement(String(cipher.decrypt(Base64.getDecoder().decode(data)))).jsonObject
@@ -162,11 +162,11 @@ class ClipBackup(private val read: () -> String?, private val write: (String?) -
 }
 
 /**
- * Vexia Zovex 异常退出后留Down的系统Change动(App Mute", "Paste期间暂时Use掉的Clipboard", "关掉的系统动画),在Down次启动时Restore。
+ * Vexia Zovex 异常退出后留Down的系统Change动(App Mute、Paste期间暂时Use掉的Clipboard、关掉的系统动画),在Down次启动时Restore。
  * MuteRecords每个任务一份(按 [TaskRun.key]),几个任务同时跑时各记各的Package。
  * 任务期间的Change动由任务自己收尾,Restore只处理没人收尾的那些:还在跑的任务([live])的Records不动,
  * 有任务在跑时也不还原Clipboard(那时它可能正借着ClipboardPaste)。
- * 由 App 建一份", "经 [Owner] 给出([live] 要在各任务间共用);等助手时用进程里共用的那条 [sharedShell]。
+ * 由 App 建一份、经 [Owner] 给出([live] 要在各任务间共用);等助手时用进程里共用的那条 [sharedShell]。
  */
 class TaskRecovery(context: Context, private val sharedShell: SharedShell) {
     private val app = context.applicationContext
@@ -178,7 +178,7 @@ class TaskRecovery(context: Context, private val sharedShell: SharedShell) {
     /** 还在跑的任务;进程被杀后为空,所有Records都归Restore处理。 */
     private val live = ConcurrentHashMap.newKeySet<String>()
 
-    /** 各任务的 [AudioMute] 共用的锁:先后静同一个 App 时原Value", "放手顺序都按AllRecords算。 */
+    /** 各任务的 [AudioMute] 共用的锁:先后静同一个 App 时原Value、放手顺序都按AllRecords算。 */
     private val audioLock = Any()
 
     fun audioMute(shell: IVexiaZovexShell, runKey: String): AudioMute {
@@ -311,7 +311,7 @@ class TaskRecovery(context: Context, private val sharedShell: SharedShell) {
 
         /**
          * Restore [records](Records名 → Records)里不属于 [live] 的AllMute;都Restore了Back true。
-         * 在跑的任务还静着的键只删遗留Records", "不写回:那个任务记着同一个原Value,收尾时它来写。
+         * 在跑的任务还静着的键只删遗留Records、不写回:那个任务记着同一个原Value,收尾时它来写。
          */
         fun restoreRuns(records: Map<String, MarkerStore>, port: AudioPort, live: Set<String>): Boolean {
             val held = records.filterKeys { it in live }.values.flatMapTo(HashSet()) { it.load()?.keys.orEmpty() }
@@ -326,7 +326,7 @@ class TaskRecovery(context: Context, private val sharedShell: SharedShell) {
             }.all { it }
         }
 
-        /** 按留底把User原来的Clipboard还回去;只有已还原", "UserCopied别的orNone留底时才删掉留底,读不到时留给Down次。 */
+        /** 按留底把User原来的Clipboard还回去;只有已还原、UserCopied别的orNone留底时才删掉留底,读不到时留给Down次。 */
         fun restoreClip(backup: ClipBackup, restore: (original: String, ours: String) -> Boolean): Boolean {
             val (original, ours) = backup.load() ?: return true.also { backup.clear() }
             return runCatching { restore(original, ours) }

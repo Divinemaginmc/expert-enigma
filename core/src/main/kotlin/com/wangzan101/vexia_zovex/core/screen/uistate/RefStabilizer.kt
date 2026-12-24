@@ -4,7 +4,7 @@ import kotlin.math.hypot
 import kotlin.math.min
 
 /**
- * 给Model看的一屏:[elements] 的 ref 已Use成Model编号,[snapshotId] 是这块屏的前缀加序号("p1"", ""w2"…);
+ * 给Model看的一屏:[elements] 的 ref 已Use成Model编号,[snapshotId] 是这块屏的前缀加序号("p1"、"w2"…);
  * [port] 是Port原样的Fast照,[toPort] 是Model编号 → Port编号。
  */
 data class ModelSnapshot(
@@ -13,7 +13,7 @@ data class ModelSnapshot(
     val elements: List<UiElement>,
     val toPort: Map<String, String>,
 ) {
-    /** Use成Model编号的Fast照;不可逆判定", "坐标Use算都用它。 */
+    /** Use成Model编号的Fast照;不可逆判定、坐标Use算都用它。 */
     val screen: ScreenSnapshot by lazy {
         val refs = toPort.entries.associate { (model, original) -> original to model }
         port.copy(
@@ -52,9 +52,9 @@ private const val KEEP_CENTERS = 20
  * 跨Reading the screen的稳定元素编号。Port编号只在一次Reading the screen内有效;这里让相邻两屏里没变的元素保持同一个Model编号,
  * 动作时再翻译回Port编号,Port照旧负责过期判断与找回。
  *
- * 沿用旧编号的条件不比Port的找回([relocate])宽:键(角色 + Name + 资源 ID)在New旧两屏里都唯一", "
- * 前台 App 没Use", "遍历顺序里前一个有Name的元素(Context)相同or页面整体没动且它还在原地", "
- * Medium心位移不超过短边的 [STABLE_REF_MAX_SHIFT];列表里的元素(落在可Scroll容器里)还要页面没Scroll", "它没挪窝。
+ * 沿用旧编号的条件不比Port的找回([relocate])宽:键(角色 + Name + 资源 ID)在New旧两屏里都唯一、
+ * 前台 App 没Use、遍历顺序里前一个有Name的元素(Context)相同or页面整体没动且它还在原地、
+ * Medium心位移不超过短边的 [STABLE_REF_MAX_SHIFT];列表里的元素(落在可Scroll容器里)还要页面没Scroll、它没挪窝。
  * 列表里重复的同名元素(一排「关注」)永远拿New编号:Scroll后同一Location已经是另一行。
  * 没Name也没资源 ID 的元素认不出是不是同一个,也拿New编号。编号任务内单调递增,退役的不再复用。
  *
@@ -85,7 +85,7 @@ class RefStabilizer(private val prefix: String = "s") {
             val k = key(e)
             val old = prevByKey[k]?.singleOrNull()?.takeIf { (j, _) ->
                 identifiable(e) && newCount[k] == 1 && relocate(before[j], before, after, shortSide) == Relocation.Found(i) &&
-                    // 列表项会复用:只有页面没滚", "它还在原地才算同一个
+                    // 列表项会复用:只有页面没滚、它还在原地才算同一个
                     (!(before[j].inList || after[i].inList) || (still && shift(before[j], after[i]) <= shortSide * SAME_SPOT_SHIFT))
             }?.value
             val ref = old?.ref ?: "@e${nextRef++}"
@@ -122,7 +122,7 @@ class RefStabilizer(private val prefix: String = "s") {
 
     private fun identifiable(e: UiElement) = e.name.isNotBlank() || !e.resourceId.isNullOrBlank()
 
-    private fun key(e: UiElement) = e.role + "\u0000" + e.name + "\u0000" + (e.resourceId ?: " ")
+    private fun key(e: UiElement) = e.role + "\u0000" + e.name + "\u0000" + (e.resourceId ?: "")
 
     private fun shift(a: ElementLocator, b: ElementLocator) =
         hypot((a.centerX - b.centerX).toDouble(), (a.centerY - b.centerY).toDouble())

@@ -21,7 +21,7 @@ import com.wangzan101.vexia_zovex.ui.ToolLabels
 
 enum class TagTone { Ok, Warn, Bad }
 
-/** Time线Up的标签:守卫", "Check", "确认", "接管", "障碍的Conclusion。 */
+/** Time线Up的标签:守卫、Check、确认、接管、障碍的Conclusion。 */
 data class Tag(val text: String, val tone: TagTone)
 
 /** 实际执行入口报出的活动;连续的Read可以合在一行,动作保持逐条可见。 */
@@ -65,9 +65,9 @@ data class TimelineHeader(
     val goal: String,
     val criteria: List<String>,
     val outcome: String,
-    /** 结局的基调:已办成(绿)", "Could not finish it(红)", "只办成一部分(黄)", "其余(灰)。 */
+    /** 结局的基调:已办成(绿)、Could not finish it(红)、只办成一部分(黄)、其余(灰)。 */
     val outcomeTone: TileTone = TileTone.Neutral,
-    /** 这次运行还没Until:结局", "Check", "统计都还没写齐,页面按秒接着读(见 [RunTimelineScreen])。 */
+    /** 这次运行还没Until:结局、Check、统计都还没写齐,页面按秒接着读(见 [RunTimelineScreen])。 */
     val running: Boolean = false,
     val verdict: String,
     val duration: String?,
@@ -103,7 +103,7 @@ class RunTimelineViewModel(
     private val toolLabels: ToolLabels = ToolLabels(),
     private val resolveMemory: (List<String>) -> List<String> = { emptyList() },
     /**
-     * 这次运行的任务此刻还在跑。Didn’t endRecords", "任务也不在了(进程被杀", "Records写到一半)的运行算已Until,
+     * 这次运行的任务此刻还在跑。Didn’t endRecords、任务也不在了(进程被杀、Records写到一半)的运行算已Until,
      * 页面不为它一直按秒重读。
      */
     private val alive: (runId: String) -> Boolean = { false },
@@ -156,14 +156,14 @@ class RunTimelineViewModel(
     companion object {
         const val SAID_MAX = 80
 
-        /** 按步号归组;None步号的事件(Check", "确认", "接管", "障碍)挂在它之前Recent的一步Up。 */
+        /** 按步号归组;None步号的事件(Check、确认、接管、障碍)挂在它之前Recent的一步Up。 */
         internal fun steps(events: List<RunEvent>, toolLabel: (String) -> String = { it }): List<TimelineStep> {
             val rows = LinkedHashMap<Int, TimelineStep>()
             val modelTimes = mutableMapOf<Int, Long>()
             val retryTimes = mutableMapOf<Int, Long>()
             val toolTimes = mutableMapOf<Int, MutableList<RunEvent.ToolResult>>()
             var current: Int? = null
-            fun at(step: Int) = rows.getOrPut(step) { TimelineStep(step, " ", null, null, null, emptyList(), null) }.also { current = step }
+            fun at(step: Int) = rows.getOrPut(step) { TimelineStep(step, "", null, null, null, emptyList(), null) }.also { current = step }
             fun tag(t: Tag) { current?.let { s -> rows[s] = rows.getValue(s).let { it.copy(tags = it.tags + t) } } }
             for (e in events) when (e) {
                 // Change派掉的Light modelReply没执行,不进步骤;Calls次数照算
@@ -271,9 +271,9 @@ class RunTimelineViewModel(
         }
 
         // 结果可能被截短成不合法的 JSON:ok / error 只按顶层键的写法找(元素Text里的引号是转义过的,不会误Medium)
-        private val NOT_OK = Regex(" "" "ok"\s*:\s*false" "")
-        private val NOT_COUNTED = Regex(" "" "counts_as_failure"\s*:\s*false" "")
-        private val ERROR = Regex(" "" "error"\s*:\s*"([a-z_]+)" "" ")
+        private val NOT_OK = Regex(""""ok"\s*:\s*false""")
+        private val NOT_COUNTED = Regex(""""counts_as_failure"\s*:\s*false""")
+        private val ERROR = Regex(""""error"\s*:\s*"([a-z_]+)"""")
 
         /** 回放按实际Calls匹配结果后复用同一份错误译名，不从轮次orModel计划猜Error原因。 */
         internal fun failureLabel(json: String): String? {
@@ -289,8 +289,8 @@ class RunTimelineViewModel(
         }
 
         private fun resultLabel(json: String, changed: Boolean?): String = when {
-            // 按规矩没收", "结果里写明不计入Error的(写Memory时)不是Error:只Speak没收和原因,Don’t send「Error」,这一步也就不标成Error。
-            // 同样的错误码别的Tools(存Skills", "Change资料)照旧算Error,照旧SpeakError
+            // 按规矩没收、结果里写明不计入Error的(写Memory时)不是Error:只Speak没收和原因,Don’t send「Error」,这一步也就不标成Error。
+            // 同样的错误码别的Tools(存Skills、Change资料)照旧算Error,照旧SpeakError
             NOT_OK.containsMatchIn(json) -> ERROR.find(json)?.groupValues?.get(1).let { code ->
                 ChatCopy.declinedLabel(code)?.takeIf { NOT_COUNTED.containsMatchIn(json) }
                     ?: ERROR_LABELS[code]?.let { tr(R.string.result_error_detail, it) } ?: tr(R.string.result_error)
@@ -333,7 +333,7 @@ class RunTimelineViewModel(
             return out
         }
 
-        private val GUARD_START = Regex(" "" "guard"\s*:\s*\[" "")
+        private val GUARD_START = Regex(""""guard"\s*:\s*\[""")
 
         private fun parse(s: String): JsonObject? = try {
             Json.parseToJsonElement(s) as? JsonObject
@@ -378,7 +378,7 @@ class RunTimelineViewModel(
 
         private fun verdictLabel(verdict: String?) = if (verdict == null) tr(R.string.verify_none) else verifierTag(verdict).text
 
-        /** 结局的基调:已办成绿", "Could not finish it红", "只办成一部分/做不了黄", "Runningor没核实的灰。 */
+        /** 结局的基调:已办成绿、Could not finish it红、只办成一部分/做不了黄、Runningor没核实的灰。 */
         private fun outcomeTone(outcome: String?, judged: String?, running: Boolean): TileTone = when {
             running -> TileTone.Neutral
             outcome == "failed" || outcome == "error" -> TileTone.Bad
@@ -387,7 +387,7 @@ class RunTimelineViewModel(
             else -> TileTone.Neutral
         }
 
-        /** [judged]:交出Answer后判的结局;Answer如实SpeakCould not finish it", "只办了一部分的按它写。 */
+        /** [judged]:交出Answer后判的结局;Answer如实SpeakCould not finish it、只办了一部分的按它写。 */
         private fun outcomeLabel(outcome: String?, judged: String?) = when {
             outcome != "succeeded" && outcome != "unverified" -> outcomeLabel(outcome)
             judged == "partial" -> tr(R.string.outcome_partial)

@@ -39,8 +39,8 @@ class AnthropicModelTest {
     private fun sentBody() = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
 
     @Test fun parsesToolUseBlocks() = runTest {
-        server.enqueue(ok(" ""{"content":[{"type":"text","text":"ok"},{"type":"tool_use","id":"t1","name":"phone_observe","input":{}}],"stop_reason":"tool_use","usage":{"input_tokens":10,"output_tokens":3,"cache_read_input_tokens":7}}" ""))
-        val r = model().complete("sys", user, listOf(ToolSpec("phone_observe", "d", " ""{"type":"object"}" "")))
+        server.enqueue(ok("""{"content":[{"type":"text","text":"ok"},{"type":"tool_use","id":"t1","name":"phone_observe","input":{}}],"stop_reason":"tool_use","usage":{"input_tokens":10,"output_tokens":3,"cache_read_input_tokens":7}}"""))
+        val r = model().complete("sys", user, listOf(ToolSpec("phone_observe", "d", """{"type":"object"}""")))
         assertEquals(listOf(Part.Text("ok"), Part.ToolCall("t1", "phone_observe", "{}")), r.parts)
         assertEquals(StopReason.ToolUse, r.stopReason)
         assertEquals(Usage(17, 3, 7), r.usage)
@@ -54,25 +54,25 @@ class AnthropicModelTest {
     }
 
     @Test fun baseUrlEndingInV1IsNotDoubled() = runTest {
-        server.enqueue(ok(" ""{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}"""))
         AnthropicModel(server.url("/anthropic/v1/").toString(), "k", "m", Capabilities(true, false, 200000, false), OkHttpClient())
             .complete("s", user, emptyList())
         assertEquals("/anthropic/v1/messages", server.takeRequest().path)
     }
 
     @Test fun parsesThinkingBlocksAndStopReasons() = runTest {
-        server.enqueue(ok(" ""{"content":[{"type":"thinking","thinking":"Think","signature":"s"},{"type":"text","text":"OK"}],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[{"type":"thinking","thinking":"Think","signature":"s"},{"type":"text","text":"OK"}],"stop_reason":"end_turn"}"""))
         val r = model().complete("s", user, emptyList())
         assertEquals(listOf(Part.Thinking("Think", SignedThinking.signed(endpoint, "s")), Part.Text("OK")), r.parts)
         assertEquals(StopReason.EndTurn, r.stopReason)
-        server.enqueue(ok(" ""{"content":[{"type":"redacted_thinking","data":"xyz"}],"stop_reason":"end_turn"}" ""))
-        assertEquals(listOf(Part.Thinking(" ", SignedThinking.redacted(endpoint, "xyz"))), model().complete("s", user, emptyList()).parts)
-        server.enqueue(ok(" ""{"content":[{"type":"text","text":"x"}],"stop_reason":"max_tokens"}" ""))
+        server.enqueue(ok("""{"content":[{"type":"redacted_thinking","data":"xyz"}],"stop_reason":"end_turn"}"""))
+        assertEquals(listOf(Part.Thinking("", SignedThinking.redacted(endpoint, "xyz"))), model().complete("s", user, emptyList()).parts)
+        server.enqueue(ok("""{"content":[{"type":"text","text":"x"}],"stop_reason":"max_tokens"}"""))
         assertEquals(StopReason.MaxTokens, model().complete("s", user, emptyList()).stopReason)
     }
 
     @Test fun sendsAdaptiveThinkingWithEffortOnlyWhenChosen() = runTest {
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model(reasoningEffort = "high").complete("s", user, emptyList())
         val j = sentBody()
         assertEquals("adaptive", j["thinking"]!!.jsonObject.str("type"))
@@ -81,13 +81,13 @@ class AnthropicModelTest {
         // OutputUp限不分开不开思考,都是同一个DefaultValue(足够容纳思考 + 长Tool calling)
         assertEquals("32000", j.str("max_tokens"))
 
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model().complete("s", user, emptyList())
         val plain = sentBody()
         assertFalse(plain.containsKey("thinking"))
         assertEquals("32000", plain.str("max_tokens"))
 
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model(reasoningEffort = "none").complete("s", user, emptyList())
         val off = sentBody()
         assertEquals("disabled", off["thinking"]!!.jsonObject.str("type"))
@@ -96,7 +96,7 @@ class AnthropicModelTest {
 
     /** OutputUp限取Directory给的Value(按窗口收紧);流里坏帧标成流内错误,走Retry/Change model。 */
     @Test fun maxTokensFollowsCatalogAndBadStreamFrameIsStreamFault() = runTest {
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         AnthropicModel(server.url("/").toString(), "k", "claude-x", Capabilities(true, false, 200000, false, maxOutputTokens = 8192), OkHttpClient())
             .complete("s", user, emptyList())
         assertEquals("8192", sentBody().str("max_tokens"))
@@ -108,7 +108,7 @@ class AnthropicModelTest {
 
     // 列表写明了思考方式的:不接受自适应思考的Model不发档位,不接受关掉思考的不发 disabled(什么都不发,按Server端Default)
     @Test fun sendsOnlyTheThinkingTypesTheModelAccepts() = runTest {
-        repeat(4) { server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" "")) }
+        repeat(4) { server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}""")) }
         model(reasoningEffort = "high", thinkingTypes = listOf("enabled", "disabled")).complete("s", user, emptyList())
         val budgetOnly = sentBody()
         assertFalse(budgetOnly.containsKey("thinking"))
@@ -127,9 +127,9 @@ class AnthropicModelTest {
     private fun signedHistory(endpoint: String) = listOf(
         Message(Role.User, listOf(Part.Text("go")), Author.Vexia Zovex),
         Message(Role.Assistant, listOf(
-            Part.Thinking("Think", SignedThinking.signed(endpoint, "sig-1")), Part.Thinking(" ", SignedThinking.redacted(endpoint, "xyz")),
+            Part.Thinking("Think", SignedThinking.signed(endpoint, "sig-1")), Part.Thinking("", SignedThinking.redacted(endpoint, "xyz")),
             // 别的Providers留Down的思考不能被当成本家的签名Send去
-            Part.Thinking("旧", " ""{"endpoint":"https://other.test","via":"reasoning"}" ""),
+            Part.Thinking("旧", """{"endpoint":"https://other.test","via":"reasoning"}"""),
             Part.Text("a"), Part.ToolCall("t1", "phone_tap", "{}"),
         ), Author.Vexia Zovex),
         Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.Vexia Zovex),
@@ -140,7 +140,7 @@ class AnthropicModelTest {
     // 带Tool calling的回合要把签名思考块原样带回:选了档位和没选(Server端Default可能也在思考)都带;明确关掉思考时Don’t send
     @Test fun replaysSignedThinkingBlocksUnlessThinkingIsTurnedOff() = runTest {
         val history = signedHistory(endpoint)
-        repeat(3) { server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" "")) }
+        repeat(3) { server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}""")) }
         model(reasoningEffort = "high").complete("s", history, emptyList())
         val asst = sentAssistantBlocks()
         assertEquals(listOf("thinking", "redacted_thinking", "text", "tool_use"), asst.map { it.str("type") })
@@ -157,19 +157,19 @@ class AnthropicModelTest {
 
     // 签名只有发它的Server认:另一个Address收到的思考块(Use了 Anthropic 兼容Server)不回传
     @Test fun doesNotReplaySignaturesToAnotherEndpoint() = runTest {
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model(reasoningEffort = "high").complete("s", signedHistory("https://other-gateway.test/v1/messages"), emptyList())
         assertEquals(listOf("text", "tool_use"), sentAssistantBlocks().map { it.str("type") })
     }
 
     // Tool calling前的Progress notes是单独的思考块,排在Text后面:回传时照收到的顺序,不挪到最前面
     @Test fun replaysBlocksInTheOrderReceived() = runTest {
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         val history = listOf(
             Message(Role.User, listOf(Part.Text("go")), Author.Vexia Zovex),
             Message(Role.Assistant, listOf(
                 Part.Thinking("Think", SignedThinking.signed(endpoint, "sig-1")), Part.Text("先OpenSettings"),
-                Part.Thinking(" ", SignedThinking.signed(endpoint, "sig-2")), Part.ToolCall("t1", "phone_launch_app", "{}"),
+                Part.Thinking("", SignedThinking.signed(endpoint, "sig-2")), Part.ToolCall("t1", "phone_launch_app", "{}"),
             ), Author.Vexia Zovex),
             Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.Vexia Zovex),
         )
@@ -180,20 +180,20 @@ class AnthropicModelTest {
     }
 
     private fun staleThinking() = MockResponse().setResponseCode(400).setBody(
-        " ""{"type":"error","error":{"type":"invalid_request_error","message":"messages.1.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to \"drop_block\"."}}" "",
+        """{"type":"error","error":{"type":"invalid_request_error","message":"messages.1.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to \"drop_block\"."}}""",
     )
 
-    // Expand一组Tools", "压缩历史以后,签名绑着之前请求前缀的思考块被拒:这次带的都去掉Resend一次,之后也不再带;Resend后收到的照常回传
+    // Expand一组Tools、压缩历史以后,签名绑着之前请求前缀的思考块被拒:这次带的都去掉Resend一次,之后也不再带;Resend后收到的照常回传
     @Test fun dropsRejectedThinkingAndSendsAgainOnce() = runTest {
         val m = model(reasoningEffort = "high")
         server.enqueue(staleThinking())
-        server.enqueue(ok(" ""{"content":[{"type":"thinking","thinking":"再Think","signature":"sig-2"},{"type":"tool_use","id":"t2","name":"phone_tap","input":{}}],"stop_reason":"tool_use"}" ""))
+        server.enqueue(ok("""{"content":[{"type":"thinking","thinking":"再Think","signature":"sig-2"},{"type":"tool_use","id":"t2","name":"phone_tap","input":{}}],"stop_reason":"tool_use"}"""))
         val reply = m.complete("s", signedHistory(endpoint), emptyList())
         assertEquals(listOf("thinking", "redacted_thinking", "text", "tool_use"), sentAssistantBlocks().map { it.str("type") })
         assertEquals(listOf("text", "tool_use"), sentAssistantBlocks().map { it.str("type") })
         assertEquals(StopReason.ToolUse, reply.stopReason)
 
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         val next = signedHistory(endpoint) + Message(Role.Assistant, reply.parts, Author.Vexia Zovex) +
             Message(Role.Tool, listOf(Part.ToolResult("t2", "done", false)), Author.Vexia Zovex)
         m.complete("s", next, emptyList())
@@ -205,9 +205,9 @@ class AnthropicModelTest {
     }
 
     @Test fun streamingAlsoSendsAgainWithoutRejectedThinking() = runTest {
-        val sse = " ""
+        val sse = """
             event: content_block_start
-            data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":" "}}
+            data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
 
             event: content_block_delta
             data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"OK"}}
@@ -221,11 +221,11 @@ class AnthropicModelTest {
             event: message_stop
             data: {"type":"message_stop"}
 
-        " "".trimIndent() + "\n\n"
+        """.trimIndent() + "\n\n"
         server.enqueue(staleThinking())
         server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody(sse))
         val shown = mutableListOf<String>()
-        // 没选Thinking effort(Server端Default可能也在思考)时同样回传", "同样去掉Resend
+        // 没选Thinking effort(Server端Default可能也在思考)时同样回传、同样去掉Resend
         val r = model().completeStreaming("s", signedHistory(endpoint), emptyList()) { shown += it }
         assertEquals(listOf(Part.Text("OK")), r.parts)
         assertEquals(listOf("OK"), shown)
@@ -237,10 +237,10 @@ class AnthropicModelTest {
     @Test fun otherRejectionsAreNotSentAgain() = runTest {
         suspend fun rejected(m: AnthropicModel) =
             try { m.complete("s", signedHistory(endpoint), emptyList()); null } catch (e: ModelError.Server) { e }
-        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"type":"error","error":{"type":"invalid_request_error","message":"tools.0.name: invalid"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"type":"error","error":{"type":"invalid_request_error","message":"tools.0.name: invalid"}}"""))
         assertTrue(rejected(model(reasoningEffort = "high")) != null)
         assertEquals(1, server.requestCount)
-        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"type":"error","error":{"type":"invalid_request_error","message":"messages.1.content.0: Invalid `signature` in `thinking` block."}}" ""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"type":"error","error":{"type":"invalid_request_error","message":"messages.1.content.0: Invalid `signature` in `thinking` block."}}"""))
         assertTrue(rejected(model(reasoningEffort = "high")) != null)
         assertEquals(2, server.requestCount)
         server.enqueue(staleThinking())
@@ -252,9 +252,9 @@ class AnthropicModelTest {
     }
 
     @Test fun streamsThinkingSignatureForReplay() = runTest {
-        val sse = " ""
+        val sse = """
             event: content_block_start
-            data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":" "}}
+            data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":""}}
 
             event: content_block_delta
             data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"Think"}}
@@ -271,7 +271,7 @@ class AnthropicModelTest {
             event: message_stop
             data: {"type":"message_stop"}
 
-        " "".trimIndent() + "\n\n"
+        """.trimIndent() + "\n\n"
         server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody(sse))
         val r = model(reasoningEffort = "high").completeStreaming("s", user, emptyList()) {}
         assertEquals(listOf(Part.Thinking("Think", SignedThinking.signed(endpoint, "sig"))), r.parts)
@@ -279,14 +279,14 @@ class AnthropicModelTest {
 
     /** Gateways that keep the stream alive with empty `data:` lines must not break an Anthropic reply. */
     @Test fun emptyDataEventsAreSkippedInStream() = runTest {
-        val sse = " ""
+        val sse = """
             event: message_start
             data: {"type":"message_start","message":{"usage":{"input_tokens":1}}}
 
             data:
 
             event: content_block_start
-            data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":" "}}
+            data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
 
             event: content_block_delta
             data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"OK"}}
@@ -303,7 +303,7 @@ class AnthropicModelTest {
             event: message_stop
             data: {"type":"message_stop"}
 
-        " "".trimIndent() + "\n\n"
+        """.trimIndent() + "\n\n"
         server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody(sse))
         val r = model().completeStreaming("s", user, emptyList()) {}
         assertEquals(listOf(Part.Text("OK")), r.parts)
@@ -336,8 +336,8 @@ class AnthropicModelTest {
     }
 
     @Test fun marksCacheOnSystemAndTools() = runTest {
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
-        val tools = listOf(ToolSpec("a", "d", " ""{"type":"object"}" ""), ToolSpec("b", "d", " ""{"type":"object"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
+        val tools = listOf(ToolSpec("a", "d", """{"type":"object"}"""), ToolSpec("b", "d", """{"type":"object"}"""))
         model().complete("SYS", user, tools)
         val j = sentBody()
         val sys = j.arr("system")[0].jsonObject
@@ -360,7 +360,7 @@ class AnthropicModelTest {
             Message(Role.Assistant, listOf(Part.ToolCall("t2", "a", "{}")), Author.Vexia Zovex),
             Message(Role.User, listOf(Part.ToolResult("t2", "r2", false), Part.Text("state 2")), Author.Vexia Zovex),
         )
-        repeat(2) { server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" "")) }
+        repeat(2) { server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}""")) }
         model().complete("SYS", first, emptyList())
         val a = sentBody().arr("messages")
         model().complete("SYS", second, emptyList())
@@ -386,14 +386,14 @@ class AnthropicModelTest {
             Message(Role.User, listOf(Part.Text("state 1")), Author.Vexia Zovex),
             Message(Role.Assistant, listOf(Part.Text("done")), Author.Vexia Zovex),
         )
-        val tools = listOf(ToolSpec("a", "d", " ""{"type":"object"}" ""), ToolSpec("b", "d", " ""{"type":"object"}" ""))
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        val tools = listOf(ToolSpec("a", "d", """{"type":"object"}"""), ToolSpec("b", "d", """{"type":"object"}"""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model().complete("SYS", history, tools)
         val raw = server.takeRequest().body.readUtf8()
         assertEquals(GOLDEN_ANTHROPIC, raw)
     }
 
-    // 末尾的 uncached MessagesDon’t send移动Mark:Mark落在它前面Last一块能标的Up;uncached 的块原样跟在后面", "合进同一条 user Messages
+    // 末尾的 uncached MessagesDon’t send移动Mark:Mark落在它前面Last一块能标的Up;uncached 的块原样跟在后面、合进同一条 user Messages
     @Test fun trailingUncachedMessageShiftsMarkToPrecedingBlock() = runTest {
         val history = listOf(
             Message(Role.User, listOf(Part.Text("goal")), Author.User),
@@ -401,8 +401,8 @@ class AnthropicModelTest {
             Message(Role.Tool, listOf(Part.ToolResult("t1", "r1", false)), Author.Vexia Zovex),
         )
         val note = Message(Role.User, listOf(Part.Text("board v1")), Author.Vexia Zovex, uncached = true)
-        val tools = listOf(ToolSpec("a", "d", " ""{"type":"object"}" ""))
-        repeat(2) { server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" "")) }
+        val tools = listOf(ToolSpec("a", "d", """{"type":"object"}"""))
+        repeat(2) { server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}""")) }
         model().complete("SYS", history + note, tools)
         val j = sentBody()
         val ms = j.arr("messages")
@@ -412,7 +412,7 @@ class AnthropicModelTest {
         assertEquals(listOf(2 to 0), marked(ms))
         assertEquals("tool_result", ms[2].jsonObject.arr("content")[0].jsonObject.str("type"))
         assertEquals("board v1", ms[2].jsonObject.arr("content")[1].jsonObject.str("text"))
-        // 一共的断点不超过 4 个:Tools", "system", "Conversations各一个
+        // 一共的断点不超过 4 个:Tools、system、Conversations各一个
         assertEquals(3, j.toString().split("cache_control").size - 1)
 
         // 只有 uncached 前面一条 user 时,标在那条Up;多条末尾 uncached 都Skipped
@@ -424,10 +424,10 @@ class AnthropicModelTest {
     }
 
     @Test fun toolResultIsUserMessageAndRolesAlternate() = runTest {
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         val history = listOf(
             Message(Role.User, listOf(Part.Text("go")), Author.Vexia Zovex),
-            Message(Role.Assistant, listOf(Part.Thinking("t"), Part.Text("a"), Part.ToolCall("t1", "phone_tap", " ""{"ref":"x"}" "")), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.Thinking("t"), Part.Text("a"), Part.ToolCall("t1", "phone_tap", """{"ref":"x"}""")), Author.Vexia Zovex),
             Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.Vexia Zovex),
             Message(Role.User, listOf(Part.Text("then")), Author.Vexia Zovex),
         )
@@ -447,29 +447,29 @@ class AnthropicModelTest {
 
     @Test fun imagesOnlyWhenVision() = runTest {
         val m = listOf(Message(Role.User, listOf(Part.Text("look"), Part.Image("QUJD")), Author.Vexia Zovex))
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model(vision = true).complete("s", m, emptyList())
         val img = sentBody().arr("messages")[0].jsonObject.arr("content")[1].jsonObject
         assertEquals("image", img.str("type"))
         assertEquals("QUJD", img["source"]!!.jsonObject.str("data"))
         assertEquals("image/png", img["source"]!!.jsonObject.str("media_type"))
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model(vision = false).complete("s", m, emptyList())
         val raw = server.takeRequest().body.readUtf8()
-        assertFalse(raw.contains("\"image\" "))
+        assertFalse(raw.contains("\"image\""))
         assertTrue(raw.contains("screenshot omitted"))
     }
 
     @Test fun sendsJpegMime() = runTest {
         val m = listOf(Message(Role.User, listOf(Part.Image("QUJD", mime = "image/jpeg")), Author.Vexia Zovex))
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model(vision = true).complete("s", m, emptyList())
         val img = sentBody().arr("messages")[0].jsonObject.arr("content")[0].jsonObject
         assertEquals("image/jpeg", img["source"]!!.jsonObject.str("media_type"))
     }
 
     @Test fun systemMessagesMergeIntoSystemText() = runTest {
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model().complete("S1", listOf(Message(Role.System, listOf(Part.Text("S2")), Author.Vexia Zovex), user[0]), emptyList())
         val j = sentBody()
         assertEquals("S1\n\nS2", j.arr("system")[0].jsonObject.str("text"))
@@ -486,35 +486,35 @@ class AnthropicModelTest {
         assertTrue(errorOf(401, "{}") is ModelError.Auth)
         assertTrue(errorOf(403, "{}") is ModelError.Auth)
         assertTrue(errorOf(404, "{}") is ModelError.ModelNotFound)
-        assertEquals("model: claude-x", (errorOf(404, " ""{"type":"error","error":{"type":"not_found_error","message":"model: claude-x"}}" "") as ModelError.ModelNotFound).detail)
-        assertTrue(errorOf(403, " ""{"error":{"type":"permission_error","message":"Your organization does not have access to the model"}}" "") is ModelError.ModelNotAvailable)
+        assertEquals("model: claude-x", (errorOf(404, """{"type":"error","error":{"type":"not_found_error","message":"model: claude-x"}}""") as ModelError.ModelNotFound).detail)
+        assertTrue(errorOf(403, """{"error":{"type":"permission_error","message":"Your organization does not have access to the model"}}""") is ModelError.ModelNotAvailable)
         assertTrue(errorOf(413, "{}") is ModelError.ContextTooLong)
-        assertTrue(errorOf(400, " ""{"error":{"type":"invalid_request_error","message":"prompt is too long: 250000 tokens"}}" "") is ModelError.ContextTooLong)
+        assertTrue(errorOf(400, """{"error":{"type":"invalid_request_error","message":"prompt is too long: 250000 tokens"}}""") is ModelError.ContextTooLong)
         // 官方API type「Input + max_tokens」超出窗口(原话取自第三方客户端里的Records),和本机跑的Server开的同形API type:和 OpenAI-compatibleAPI type同一条规则
-        assertTrue(errorOf(400, " ""{"type":"error","error":{"type":"invalid_request_error","message":"input length and max_tokens exceed context limit: 199926 + 21333 > 200000"}}" "") is ModelError.ContextTooLong)
-        assertTrue(errorOf(400, " ""{"error":{"code":400,"message":"request (25123 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":25123,"n_ctx":16384}}" "") is ModelError.ContextTooLong)
-        assertTrue(errorOf(400, " ""{"error":{"message":"Your credit balance is too low"}}" "") is ModelError.QuotaExceeded)
+        assertTrue(errorOf(400, """{"type":"error","error":{"type":"invalid_request_error","message":"input length and max_tokens exceed context limit: 199926 + 21333 > 200000"}}""") is ModelError.ContextTooLong)
+        assertTrue(errorOf(400, """{"error":{"code":400,"message":"request (25123 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":25123,"n_ctx":16384}}""") is ModelError.ContextTooLong)
+        assertTrue(errorOf(400, """{"error":{"message":"Your credit balance is too low"}}""") is ModelError.QuotaExceeded)
         server.enqueue(MockResponse().setResponseCode(429).setHeader("retry-after", "2").setBody("{}"))
         val rl = try { model().complete("s", user, emptyList()); null } catch (e: ModelError.RateLimited) { e }
         assertEquals(2000L, rl!!.retryAfterMs)
-        assertEquals(529, (errorOf(529, " ""{"error":{"type":"overloaded_error"}}" "") as ModelError.Server).status)
+        assertEquals(529, (errorOf(529, """{"error":{"type":"overloaded_error"}}""") as ModelError.Server).status)
         assertEquals(502, (errorOf(502, "x") as ModelError.Server).status)
     }
 
     @Test fun usageInputIsTotalIncludingCache() = runTest {
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn","usage":{"input_tokens":5,"output_tokens":2,"cache_read_input_tokens":100,"cache_creation_input_tokens":20}}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn","usage":{"input_tokens":5,"output_tokens":2,"cache_read_input_tokens":100,"cache_creation_input_tokens":20}}"""))
         assertEquals(Usage(125, 2, 100), model().complete("s", user, emptyList()).usage)
     }
 
     @Test fun omitsSystemWhenBlank() = runTest {
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
-        model().complete(" ", user, emptyList())
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
+        model().complete("", user, emptyList())
         assertFalse(sentBody().containsKey("system"))
     }
 
     // 插话打断后:半截Reply是只有一个Text块的 assistant Messages(None思考块);插话和运行时Status并进Down一条 user Messages,角色交替
     @Test fun interruptedReplyIsATextOnlyAssistantTurnBeforeTheSteer() = runTest {
-        server.enqueue(ok(" ""{"content":[],"stop_reason":"end_turn"}" ""))
+        server.enqueue(ok("""{"content":[],"stop_reason":"end_turn"}"""))
         model().complete("s", InterruptedHistory.messages, emptyList())
         val msgs = sentBody().arr("messages").map { it.jsonObject }
         assertEquals(listOf("user", "assistant", "user"), msgs.map { it.str("role") })
@@ -527,6 +527,6 @@ class AnthropicModelTest {
 
     private companion object {
         const val GOLDEN_ANTHROPIC =
-            " ""{"model":"claude-x","max_tokens":32000,"system":[{"type":"text","text":"SYS","cache_control":{"type":"ephemeral"}}],"tools":[{"name":"a","description":"d","input_schema":{"type":"object"}},{"name":"b","description":"d","input_schema":{"type":"object"},"cache_control":{"type":"ephemeral"}}],"messages":[{"role":"user","content":[{"type":"text","text":"goal"}]},{"role":"assistant","content":[{"type":"text","text":"ok"},{"type":"tool_use","id":"t1","name":"a","input":{}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"r1","is_error":false},{"type":"text","text":"state 1","cache_control":{"type":"ephemeral"}}]},{"role":"assistant","content":[{"type":"text","text":"done"}]}]}" ""
+            """{"model":"claude-x","max_tokens":32000,"system":[{"type":"text","text":"SYS","cache_control":{"type":"ephemeral"}}],"tools":[{"name":"a","description":"d","input_schema":{"type":"object"}},{"name":"b","description":"d","input_schema":{"type":"object"},"cache_control":{"type":"ephemeral"}}],"messages":[{"role":"user","content":[{"type":"text","text":"goal"}]},{"role":"assistant","content":[{"type":"text","text":"ok"},{"type":"tool_use","id":"t1","name":"a","input":{}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"r1","is_error":false},{"type":"text","text":"state 1","cache_control":{"type":"ephemeral"}}]},{"role":"assistant","content":[{"type":"text","text":"done"}]}]}"""
     }
 }

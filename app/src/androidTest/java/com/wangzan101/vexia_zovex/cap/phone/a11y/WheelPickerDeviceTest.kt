@@ -32,7 +32,7 @@ class WheelPickerDeviceTest {
         return s ?: error("wheel page never showed: ${runBlocking { screen.snapshot() }.elements.map { "${it.role}:${it.name}" }}")
     }
 
-    /** 原版数字滚轮在Reading the screen里Don’t sendName:按Location认,页面UpLeft边是「分」", "Right边是「锁住」(见 [WheelPickerTestActivity])。 */
+    /** 原版数字滚轮在Reading the screen里Don’t sendName:按Location认,页面UpLeft边是「分」、Right边是「锁住」(见 [WheelPickerTestActivity])。 */
     private fun ScreenSnapshot.picker(label: String): UiElement {
         val pickers = elements.filter { it.role == "NumberPicker" }.sortedBy { it.centerX }
         check(pickers.size == 2) { "expected 2 NumberPickers, got ${pickers.map { it.centerX }}" }
@@ -42,7 +42,7 @@ class WheelPickerDeviceTest {
     private fun flatten(n: com.wangzan101.vexia_zovex.core.screen.uistate.UiTreeNode): List<com.wangzan101.vexia_zovex.core.screen.uistate.UiTreeNode> =
         listOf(n) + n.children.flatMap(::flatten)
 
-    /** 再让Tools调到同一个Value一次:滚轮真的已经停在那里,就一Down都None动", "起点就是它。 */
+    /** 再让Tools调到同一个Value一次:滚轮真的已经停在那里,就一Down都None动、起点就是它。 */
     private suspend fun assertStaysAt(label: String, value: String) {
         val s = screen.snapshot()
         val again = screen.setWheel(s.picker(label).ref, s.snapshotId, value)

@@ -46,7 +46,7 @@ class CapsuleWindowVisibilityTest {
     }
 
     @Test fun capsuleStaysHiddenFromAnEntryTapUntilTheCardIsOut() {
-        // 点了去卡片的入口:扇形已经Collapse,卡片还没出来(在读盘", "在排版),胶囊不回来闪一Down
+        // 点了去卡片的入口:扇形已经Collapse,卡片还没出来(在读盘、在排版),胶囊不回来闪一Down
         assertEquals(
             CapsuleWindowVisibility(capsule = false, card = false),
             capsuleWindowVisibility(expanded = false, cardOut = false, closing = false, arcOpen = false, launching = true),

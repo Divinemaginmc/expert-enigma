@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap
  *   列表写明了Model接受哪几种思考方式([thinkingTypes])的,不接受的那种不发(什么都不发,按Server端Default)。
  *   思考块的 `signature` 连同收到它的Address存在 [Part.Thinking.opaque] 里([SignedThinking]),
  *   带Tool calling的回合原样回传给同一个Address(不回传会被Server端Refuse),块的顺序照收到的不变。
- *   签名还和产生它时的系统Notes词", "Tools", "前面的Messages绑定;这些变了(Expand一组Tools", "压缩历史等)以后,Claude 5.1 起的Model可能
+ *   签名还和产生它时的系统Notes词、Tools、前面的Messages绑定;这些变了(Expand一组Tools、压缩历史等)以后,Claude 5.1 起的Model可能
  *   Refuse回传的思考块([STALE_THINKING]),这时按文档的Restore办法去掉思考块再发一次(Vexia Zovex 在这些ModelUp开思考只会是自适应思考,文档Speak
  *   自适应思考不要求助手回合以思考块开头;这里把这次带的都去掉,见 [dropStaleThinking]),之后的请求也不再带它们
  *   ([staleThinking])。
@@ -60,7 +60,7 @@ class AnthropicModel(
     override val name: String get() = model
     // Address末尾带了 /v1 的(不少兼容Server的文档这样写)去掉,免得拼成 /v1/v1/messages
     private val endpoint = baseUrl.trim().trimEnd('/').removeSuffix("/v1") + "/v1/messages"
-    /** 实际Send的 `thinking.type`:`adaptive`", "`disabled`,or null(不发)。 */
+    /** 实际Send的 `thinking.type`:`adaptive`、`disabled`,or null(不发)。 */
     private val thinkingType: String? = when (reasoningEffort) {
         null -> null
         "none" -> "disabled"
@@ -104,7 +104,7 @@ class AnthropicModel(
         }
         if (status !in 200..299) throw mapError(status, retryAfter, text)
         if (text.isNotEmpty()) return parse(text).also { reply ->
-            reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.takeIf(String::isNotEmpty)?.let(onText)
+            reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.takeIf(String::isNotEmpty)?.let(onText)
         }
         return stream.finish()
     }
@@ -204,7 +204,7 @@ class AnthropicModel(
         // (role, blocks) 先按相邻同角色合并,再Output
         val merged = mutableListOf<Pair<String, MutableList<JsonObject>>>()
         // Conversations缓存到Last一条 user Messages的Last一块为止,Next的开头与它相同就从缓存取;助手Messages可能以思考块结尾,不标。
-        // 末尾每次都变的 uncached Messages不算:标在它们前面,它们的块照常合进去", "跟在Mark后面。
+        // 末尾每次都变的 uncached Messages不算:标在它们前面,它们的块照常合进去、跟在Mark后面。
         val stable = messages.size - messages.takeLastWhile { it.uncached }.size
         var mark: Pair<Int, Int>? = null
         messages.forEachIndexed { index, m ->
@@ -253,7 +253,7 @@ class AnthropicModel(
 
     // 开思考时,带Tool calling的回合必须把Up一条助手Messages的思考块连同签名原样带回,块的顺序照收到的:
     // NewModel在Tool calling前写的Progress notes是单独的思考块,排在Text后面;挪到前面,Server端会当作前面的ContentChange过了。
-    // 明确关掉思考时Don’t send,免得和Current请求的思考Configuring冲突;别的Address收到的", "被拒的那次请求带过的也Don’t send([replays])。
+    // 明确关掉思考时Don’t send,免得和Current请求的思考Configuring冲突;别的Address收到的、被拒的那次请求带过的也Don’t send([replays])。
     private fun assistantBlocks(m: Message): List<JsonObject> = m.parts.mapNotNull { p ->
         when (p) {
             is Part.Thinking -> if (replays(p)) SignedThinking.block(p, endpoint) else null
@@ -281,7 +281,7 @@ class AnthropicModel(
                         if (text.isNotEmpty() || signature != null) parts += Part.Thinking(text, signature?.let { SignedThinking.signed(endpoint, it) })
                     }
                     "redacted_thinking" -> (b["data"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
-                        ?.let { parts += Part.Thinking(" ", SignedThinking.redacted(endpoint, it)) }
+                        ?.let { parts += Part.Thinking("", SignedThinking.redacted(endpoint, it)) }
                     "tool_use" -> parts += Part.ToolCall(
                         b["id"]!!.jsonPrimitive.content,
                         b["name"]!!.jsonPrimitive.content,
@@ -321,9 +321,9 @@ private class AnthropicStream(
     private val usageOf: (JsonElement?) -> Usage?,
 ) {
     private data class Block(
-        val type: String, val id: String = " ", val name: String = " ",
+        val type: String, val id: String = "", val name: String = "",
         val text: StringBuilder = StringBuilder(), val input: StringBuilder = StringBuilder(), val initialInput: String = "{}",
-        val signature: StringBuilder = StringBuilder(), val data: String = " ",
+        val signature: StringBuilder = StringBuilder(), val data: String = "",
     )
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -369,7 +369,7 @@ private class AnthropicStream(
             }
             "message_delta" -> {
                 reason = ((root["delta"] as? JsonObject)?.get("stop_reason") as? JsonPrimitive)?.contentOrNull ?: reason
-                // 用量是累计Value:带了整数的字段(Output,也可能有Input", "缓存)覆盖 message_start 的,没带的", "null 的沿用;收尾时再解析
+                // 用量是累计Value:带了整数的字段(Output,也可能有Input、缓存)覆盖 message_start 的,没带的、null 的沿用;收尾时再解析
                 (root["usage"] as? JsonObject)?.let { delta ->
                     usage = JsonObject(usage.orEmpty() + delta.filterValues { (it as? JsonPrimitive)?.intOrNull != null })
                 }
@@ -392,7 +392,7 @@ private class AnthropicStream(
                     val signature = block.signature.toString().takeIf(String::isNotEmpty)
                     if (text.isNotEmpty() || signature != null) Part.Thinking(text, signature?.let { SignedThinking.signed(endpoint, it) }) else null
                 }
-                "redacted_thinking" -> block.data.takeIf(String::isNotEmpty)?.let { Part.Thinking(" ", SignedThinking.redacted(endpoint, it)) }
+                "redacted_thinking" -> block.data.takeIf(String::isNotEmpty)?.let { Part.Thinking("", SignedThinking.redacted(endpoint, it)) }
                 "tool_use" -> {
                     if (block.id.isEmpty() || block.name.isEmpty()) throw ModelError.BadResponse("Tool calling流缺少Nameor编号", inStream = true)
                     Part.ToolCall(block.id, block.name, block.input.toString().ifEmpty { block.initialInput })
@@ -412,7 +412,7 @@ private class AnthropicStream(
 
 /**
  * 回传的思考块前缀对不Up时报错里的一句(Anthropic 文档 Preserved thinking 一节的原文)。
- * 只有前半句「Invalid `signature` in `thinking` block」", "None这一句的是签名本身坏了,不Resend,照常报错。
+ * 只有前半句「Invalid `signature` in `thinking` block」、None这一句的是签名本身坏了,不Resend,照常报错。
  */
 private const val STALE_THINKING = "bound to a different conversation"
 
@@ -421,7 +421,7 @@ private const val DISABLE_PARALLEL = "disable_parallel_tool_use"
 /**
  * 记在 [Part.Thinking.opaque] 里的 Anthropic 思考块:带签名的 thinking 是 `{"endpoint":…,"signature":…}`,
  * redacted_thinking 是 `{"endpoint":…,"redacted":…}`。签名只有发它的Server认,回放时只认同一个Address收到的;
- * 别的Address(另一个 Anthropic 兼容Server)", "别家适配器存的都不回传。
+ * 别的Address(另一个 Anthropic 兼容Server)、别家适配器存的都不回传。
  */
 internal object SignedThinking {
     fun signed(endpoint: String, signature: String): String =
@@ -430,7 +430,7 @@ internal object SignedThinking {
     fun redacted(endpoint: String, data: String): String =
         buildJsonObject { put("endpoint", endpoint); put("redacted", data) }.toString()
 
-    /** [p] 是从 [endpoint] 收到的思考块时,回放用的那一块;别处来的", "认不出的为 null。 */
+    /** [p] 是从 [endpoint] 收到的思考块时,回放用的那一块;别处来的、认不出的为 null。 */
     fun block(p: Part.Thinking, endpoint: String): JsonObject? {
         val o = p.opaque?.let { runCatching { Json.parseToJsonElement(it) as? JsonObject }.getOrNull() } ?: return null
         if ((o["endpoint"] as? JsonPrimitive)?.contentOrNull != endpoint) return null

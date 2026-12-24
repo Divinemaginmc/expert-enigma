@@ -186,7 +186,7 @@ internal class ImageSave(private val ask: Boolean) : AgentTool {
      */
     override fun approvalRisk(args: JsonObject): ApprovalRisk = if (ask) {
         ApprovalRisk(ActionRisk.Change, ask = ConfirmationRequest(
-            IrrevAction.other, " ", "Save image到Photos:${nameOf(args)}", null, GALLERY_CONFIRM_APP,
+            IrrevAction.other, "", "Save image到Photos:${nameOf(args)}", null, GALLERY_CONFIRM_APP,
         ))
     } else {
         ApprovalRisk(ActionRisk.Change)

@@ -9,14 +9,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import java.time.ZoneId
 
-/** 试跑New版界面（设计稿 §11.3 第 4 步）：BackScript错误", "桥CallsError等的原文，空列表即没问题。 */
+/** 试跑New版界面（设计稿 §11.3 第 4 步）：BackScript错误、桥CallsError等的原文，空列表即没问题。 */
 fun interface UiProbe {
     suspend fun probe(manifest: MiniAppManifest, files: Map<String, ByteArray>): List<String>
 }
 
 /**
  * miniapp_save 的一次Save。[id] 为 null 是New：要整份 [manifest]，[files] 全是 content；
- * Change已有的要 [baseVersion] 等于CurrentVersions，清单给整份", "给 [manifestPatch] or都不给（只Change界面）。
+ * Change已有的要 [baseVersion] 等于CurrentVersions，清单给整份、给 [manifestPatch] or都不给（只Change界面）。
  * app.json 只能经清单Change，不能出Now [files] 里。[conversationId] 只在New时记成绑定的Conversations。
  */
 data class SaveRequest(
@@ -35,7 +35,7 @@ sealed interface SaveOutcome {
     /** 建OKor存成了NewVersions；[steps] 是做了的迁移，每步一句英文，没迁移为空。 */
     data class Saved(val entry: MiniAppEntry, val created: Boolean, val steps: List<String>) : SaveOutcome
 
-    /** 请求本身or清单有错，逐条英文原话（补丁", "清单检查的Messages原样转出）。 */
+    /** 请求本身or清单有错，逐条英文原话（补丁、清单检查的Messages原样转出）。 */
     data class Invalid(val issues: List<String>) : SaveOutcome
 
     /** 会丢Data：先用 ask_user 问过User，再带 confirmDestructive 重存。 */
@@ -49,10 +49,10 @@ sealed interface SaveOutcome {
 }
 
 /**
- * Save流程（设计稿 §11.1", "§11.3）：合成New清单与NewFiles → [ManifestCheck] → [SchemaDiff.plan] →
- * 会丢Data且没确认就停 → 试跑 → [MiniAppStore.create] or [MiniAppStore.commit]（Fast照", "迁移", "写Versions都在存储里）。
+ * Save流程（设计稿 §11.1、§11.3）：合成New清单与NewFiles → [ManifestCheck] → [SchemaDiff.plan] →
+ * 会丢Data且没确认就停 → 试跑 → [MiniAppStore.create] or [MiniAppStore.commit]（Fast照、迁移、写Versions都在存储里）。
  * 迁移缺省Value里的本地Time按 [zone] 解释。
- * 已有的Mini appsUse了CurrentVersions（存了NewVersions", "回退OK）后调 [onVersionChanged]（app 侧据此按New清单重排Data source）；
+ * 已有的Mini appsUse了CurrentVersions（存了NewVersions、回退OK）后调 [onVersionChanged]（app 侧据此按New清单重排Data source）；
  * 它抛出只算它自己的：Versions已经Use了，结果照旧Back。
  */
 class MiniAppSaver(
@@ -61,7 +61,7 @@ class MiniAppSaver(
     private val zone: ZoneId = ZoneId.systemDefault(),
     private val onVersionChanged: (id: String) -> Unit = {},
 ) {
-    // 一次只存一个：两次Save都按同一个 baseVersion 算迁移", "先后Submit，第二次的迁移会作用在已经变了的库Up。
+    // 一次只存一个：两次Save都按同一个 baseVersion 算迁移、先后Submit，第二次的迁移会作用在已经变了的库Up。
     // 回退也拿这把锁：不然试跑后核对Versions和Submit之间回退进来，迁移就作用在回退后的库Up
     private val mutex = Mutex()
 
@@ -71,7 +71,7 @@ class MiniAppSaver(
     }
 
     /**
-     * 装一个ImportedPackage（设计稿 §12.2 第 3 步）：和New走同一条路——路径检查", "[ManifestCheck]（含Files在不在）", "试跑", "
+     * 装一个ImportedPackage（设计稿 §12.2 第 3 步）：和New走同一条路——路径检查、[ManifestCheck]（含Files在不在）、试跑、
      * [MiniAppStore.create]；不绑Conversations。Files按字节收（[FileChange] 只装得DownText，图标这类二进制Files走它会坏掉）。
      * 清单的绑定项由Calls方先清掉。
      */
@@ -122,7 +122,7 @@ class MiniAppSaver(
     }
 
     private suspend fun edit(id: String, req: SaveRequest): SaveOutcome {
-        val entryAtStart = store.entry(id) ?: return invalid("id: no mini app \"$id\" ")
+        val entryAtStart = store.entry(id) ?: return invalid("id: no mini app \"$id\"")
         val current = entryAtStart.version
         if (req.baseVersion != current) return SaveOutcome.Conflict(current)
         val old = store.manifest(id, current).copy(name = entryAtStart.name)
@@ -149,14 +149,14 @@ class MiniAppSaver(
         if (plan.destructive.isNotEmpty() && !req.confirmDestructive) return SaveOutcome.NeedsConfirm(plan.destructive)
         probe.probe(m, files).ifNotEmpty { return SaveOutcome.ProbeFailed(it) }
         // 试跑那几秒里User可能在Versions列表里回退过：迁移是按旧Versions算的，Versions变了就不能用
-        val now = store.entry(id)?.version ?: return invalid("id: no mini app \"$id\" ")
+        val now = store.entry(id)?.version ?: return invalid("id: no mini app \"$id\"")
         if (now != current) return SaveOutcome.Conflict(now)
         val entry = store.commit(id, m, files, plan, req.note, zone)
         versionChanged(id)
         return SaveOutcome.Saved(entry, created = false, steps = plan.steps.map(::describe))
     }
 
-    /** 和New", "修Change都有关的请求形状问题；null 表示没问题。 */
+    /** 和New、修Change都有关的请求形状问题；null 表示没问题。 */
     private fun requestIssue(req: SaveRequest): String? {
         if (req.manifest != null && req.manifestPatch != null) return "give either manifest or manifestPatch, not both"
         if (req.files.any { it.path == APP_JSON }) return "files: app.json must be changed through manifest or manifestPatch"
@@ -189,7 +189,7 @@ class MiniAppSaver(
             is SchemaStep.DropTable -> "drop table ${step.name}"
             is SchemaStep.Rebuild -> {
                 val details = step.renames.map { (from, to) -> "rename $from→$to" } + step.dropped.map { "drop $it" }
-                "rebuild table ${step.table}" + if (details.isEmpty()) " " else details.joinToString("; ", " (", ")")
+                "rebuild table ${step.table}" + if (details.isEmpty()) "" else details.joinToString("; ", " (", ")")
             }
         }
     }

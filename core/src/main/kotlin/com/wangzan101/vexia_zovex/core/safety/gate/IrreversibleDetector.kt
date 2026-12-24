@@ -25,26 +25,26 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** [matched]:命Medium的那段Text(按钮名", "资源 ID", "target 参数", "Input框orSwipe的起点)。 */
+/** [matched]:命Medium的那段Text(按钮名、资源 ID、target 参数、Input框orSwipe的起点)。 */
 data class Irreversible(val action: IrrevAction, val matched: String)
 
 /**
- * 写Actions执行前的词表兜底:只认按钮名", "Enter/确认键", "横滑列表行这几种信号,不做语义理解。
+ * 写Actions执行前的词表兜底:只认按钮名、Enter/确认键、横滑列表行这几种信号,不做语义理解。
  * 拿不准时宁可多拦(Model补一次 request_confirmation 就能Resume),只有 submit 故意只认完全相等。
  *
  * Reading the screen:[classify] 的 snapshot 是 ref 所属的那次Reading the screen(None ref 时是Recent一次),fresh 是此刻重New读的一屏。
- * 坐标", "Enter", "Swipe按 fresh 判(读不到才退回 snapshot);ref 两份都判,任一命Medium就算。
+ * 坐标、Enter、Swipe按 fresh 判(读不到才退回 snapshot);ref 两份都判,任一命Medium就算。
  */
 object IrreversibleDetector {
     /**
-     * Name里出现就算(短Name,or拼起来的Name里的每一段);但前面是「待」「已」", "
-     * 后面是 [STATUS_SUFFIXES] 的是订单Statusor入口(待Pay", "PayOK", "购买Records),不算。
+     * Name里出现就算(短Name,or拼起来的Name里的每一段);但前面是「待」「已」、
+     * 后面是 [STATUS_SUFFIXES] 的是订单Statusor入口(待Pay、PayOK、购买Records),不算。
      */
     val STRONG: Map<String, IrrevAction> = linkedMapOf(
         "支付" to IrrevAction.pay, "Pay" to IrrevAction.pay, "转账" to IrrevAction.pay,
         "Delete" to IrrevAction.delete, "撤回" to IrrevAction.delete,
         "Place order" to IrrevAction.order, "购买" to IrrevAction.order, "结算" to IrrevAction.order, "结账" to IrrevAction.order,
-        // 收回钱", "了结订单的:不花钱,按Submit算(对外", "收不回,但不是Pay)
+        // 收回钱、了结订单的:不花钱,按Submit算(对外、收不回,但不是Pay)
         "Cancel订单" to IrrevAction.submit, "确认收货" to IrrevAction.submit, "退款" to IrrevAction.submit,
         "转发" to IrrevAction.send,
     )
@@ -54,7 +54,7 @@ object IrreversibleDetector {
 
     /** 这些Pay词只认按钮本身,or前面是「立即」「确认」「去」(「充ValueMedium心」「话费充Value」「优惠买单」是入口,不算)。 */
     val EXACT_PAY = listOf("收银台", "买单", "充Value", "储Value", "提现", "转出", "打赏", "缴费", "捐赠", "捐款")
-    private val EXACT_PAY_PREFIXES = listOf(" ", "立即", "确认", "去")
+    private val EXACT_PAY_PREFIXES = listOf("", "立即", "确认", "去")
 
     /** 红Package只认按钮Up的这几种Speak法(「WeChat红Package」一类是Chat里的气泡)。 */
     val RED_PACKET = listOf("红Package", "发红Package", "塞钱进红Package")
@@ -70,27 +70,27 @@ object IrreversibleDetector {
     /** 等于词,or后面只跟标点(「评论(23)」「Reply 3」是入口和计数,不算)。 */
     val PUNCT_WORDS: Map<IrrevAction, List<String>> = linkedMapOf(IrrevAction.send to listOf("评论", "Reply"))
 
-    /** 等于词,or前面是「立即」「确认」;屏Up有应付金额时算Place order,否则算Submit(Free的预约", "报名不花钱)。 */
+    /** 等于词,or前面是「立即」「确认」;屏Up有应付金额时算Place order,否则算Submit(Free的预约、报名不花钱)。 */
     val BOOKING_WORDS = listOf("预约", "报名")
-    private val BOOKING_PREFIXES = listOf(" ", "立即", "确认")
+    private val BOOKING_PREFIXES = listOf("", "立即", "确认")
 
     /** 只认完全相等:「SubmitSearch」一类不拦。 */
     val SUBMIT_WORDS = listOf("Submit", "确认Submit", "送出", "submit")
 
     /**
-     * 一点就替User联系别人", "投出申请的按钮(点Down去网站就把招呼语", "简历发给Other party),按Submit算:
+     * 一点就替User联系别人、投出申请的按钮(点Down去网站就把招呼语、简历发给Other party),按Submit算:
      * 等于词,or前面是「立即」「马Up」「一键」「去」,后面只跟标点。
-     * 「ResumeCommunication」「已投递」「CommunicationRecords」「联系客服」「联系我们」「私信」「Messages」不算:是已有的Conversations", "Records", "客服页,
+     * 「ResumeCommunication」「已投递」「CommunicationRecords」「联系客服」「联系我们」「私信」「Messages」不算:是已有的Conversations、Records、客服页,
      * or只是Open写Messages的地方(真Send去的是之后的Send)。
      */
     val CONTACT_WORDS = listOf(
         "Communication", "打招呼", "打个招呼", "发起Chat", "发起Communication", "联系ta", "联系他", "联系她", "联系Other party",
         "投递", "投简历", "投递简历", "应聘",
     )
-    private val CONTACT_PREFIXES = listOf(" ", "立即", "马Up", "一键", "去")
-    /** 「申请」本身太泛(申请退款", "申请Permissions):只认这几种Speak法。 */
+    private val CONTACT_PREFIXES = listOf("", "立即", "马Up", "一键", "去")
+    /** 「申请」本身太泛(申请退款、申请Permissions):只认这几种Speak法。 */
     val APPLY_WORDS = listOf("立即申请", "一键申请", "申请职位", "申请岗位", "申请该职位")
-    /** 英文:整个Name等于这些(不分LargeSmall写", "空白合并", "去掉末尾标点);单独的 Apply(筛选面板的Apply)", "Contact", "Message 不算。 */
+    /** 英文:整个Name等于这些(不分LargeSmall写、空白合并、去掉末尾标点);单独的 Apply(筛选面板的Apply)、Contact、Message 不算。 */
     val CONTACT_ENGLISH = listOf(
         "say hi", "say hello", "send greeting", "apply now", "easy apply", "quick apply", "apply for this job", "apply to this job",
         "submit application", "contact now", "contact recruiter", "contact employer", "contact seller", "contact host", "contact owner",
@@ -105,20 +105,20 @@ object IrreversibleDetector {
         "place order" to IrrevAction.order, "buy now" to IrrevAction.order, "checkout" to IrrevAction.order,
     )
 
-    /** 弹窗", "底部面板Up的通用确认:同一屏Up有强词or金额时才算。 */
+    /** 弹窗、底部面板Up的通用确认:同一屏Up有强词or金额时才算。 */
     val GENERIC = listOf("确认", "Confirm", "ok", "Done", "confirm")
     private val AMOUNT = Regex("[¥￥$＄]\\s*\\d|\\d+(\\.\\d+)?\\s*元")
     /** 带这些字的金额是合计,不论在不在可Scroll区里都算Context。 */
     val TOTAL_LABELS = listOf("合计", "实付", "应付", "总计")
-    /** 同屏有金额时,这些字Speak明是Pay面板(Pay方式", "收银台", "验密)。 */
+    /** 同屏有金额时,这些字Speak明是Pay面板(Pay方式、收银台、验密)。 */
     val PAY_SHEET_WORDS = listOf("支付方式", "Pay方式", "支付宝", "银行卡", "收银台", "免密")
-    /** 这几个字在普通页面Up也常见(账户余额", "Sign inPassword):只在Down半屏", "同一区域有确认/支付一类按钮时才算Pay面板。 */
+    /** 这几个字在普通页面Up也常见(账户余额、Sign inPassword):只在Down半屏、同一区域有确认/支付一类按钮时才算Pay面板。 */
     val WEAK_PAY_SHEET_WORDS = listOf("余额", "Password", "指纹", "零钱")
-    /** 介绍Pay方式的字样(商品页", "规格面板Up常见),不是Pay动作,先去掉再判。 */
+    /** 介绍Pay方式的字样(商品页、规格面板Up常见),不是Pay动作,先去掉再判。 */
     private val PAYMENT_ADS = Regex("Supported[^\\s，,。]{0,8}?(?:Pay|支付)|货到Pay|先用后付|花呗|分期|Pay方式Speak明")
     /** 页面Up有这些Place order按钮时,是商品页or规格面板:不按Pay面板字样判。 */
     private val ORDER_CONTEXT = listOf("立即购买", "加入购物车", "立即Place order")
-    /** 0–999 里这条线以Down算屏幕底部区域(Pay面板", "底部弹层)。 */
+    /** 0–999 里这条线以Down算屏幕底部区域(Pay面板、底部弹层)。 */
     private const val BOTTOM_REGION = 500
     private val PAY_SHEET_ENGLISH = Regex("(?<![A-Za-z0-9_])(pay|payment|checkout total)(?![A-Za-z0-9_])", RegexOption.IGNORE_CASE)
 
@@ -132,7 +132,7 @@ object IrreversibleDetector {
     private val JOB_ACTION_CUES = listOf("请", "确认", "Confirm", "立即", "马Up", "Now", "去", "Tap", "点此", "Swipe", "Resume", "Done", "一键", "Approve", "Submit", "给", "向", "为")
     private val JOB_PAYMENT_DETAILS = listOf("工资", "薪资", "薪酬", "薪水", "Cost", "Server费", "手续费", "劳务费", "报酬", "款项")
 
-    /** 资源 ID 按 _ - . 和驼峰拆开后的单词;submit", "post 不在这里(资源 ID 里太常见)。 */
+    /** 资源 ID 按 _ - . 和驼峰拆开后的单词;submit、post 不在这里(资源 ID 里太常见)。 */
     private val RESOURCE_WORDS: Map<String, IrrevAction> = mapOf(
         "send" to IrrevAction.send, "reply" to IrrevAction.send,
         "pay" to IrrevAction.pay,
@@ -152,23 +152,23 @@ object IrreversibleDetector {
     private const val KEY_FORWARD_DEL = 112
     private val ACTIVATING_KEYS = setOf(KEY_ENTER, KEY_NUMPAD_ENTER, KEY_DPAD_CENTER, KEY_SPACE)
 
-    /** 横滑超过屏宽这个比例(0–999)", "从列表行Up起手,按「SwipeDelete」算。 */
+    /** 横滑超过屏宽这个比例(0–999)、从列表行Up起手,按「SwipeDelete」算。 */
     private const val SWIPE_DELETE_MIN = 400
     /** 宽度超过这个(0–999)的可点元素算列表行。 */
     private const val ROW_MIN_WIDTH = 600
-    /** 比这High(0–999)的元素不算「同一行」(容器", "Large段Text)。 */
+    /** 比这High(0–999)的元素不算「同一行」(容器、Large段Text)。 */
     private const val ROW_MAX_HEIGHT = 150
     /** 比这矮(0–999)的可Scroll区按轮播算。 */
     private const val CAROUSEL_MAX_HEIGHT = 400
 
-    /** Input框旁「Clear」一类按钮的Name(去空白", "Small写)。 */
+    /** Input框旁「Clear」一类按钮的Name(去空白、Small写)。 */
     private val FIELD_CLEAR_WORDS = setOf("Clear", "Clear", "ClearInput", "ClearInput", "Clear search", "Clear search", "ClearContent", "ClearContent",
         "clear", "cleartext", "clearsearch", "clearquery", "×", "✕", "x")
     /** Clear键离Input框LeftRight边至多这么远(0–999)。 */
     private const val FIELD_NEAR = 80
 
-    // 判哪些", "按什么判,由Tools声明([GateTarget],只有 External 的Tools有);Back", "Clear field", "Open app 不会Submit任何东西,不判
-    /** Change选Medium项的键:方向键", "Home/End", "翻页。 */
+    // 判哪些、按什么判,由Tools声明([GateTarget],只有 External 的Tools有);Back、Clear field、Open app 不会Submit任何东西,不判
+    /** Change选Medium项的键:方向键、Home/End、翻页。 */
     private val SELECTION_KEYS = setOf(19, 20, 21, 22, 122, 123, 92, 93)
     /** Change了选Medium项就可能触发页面动作(onchange Submit)的控件。 */
     private val SELECTION_ROLES = setOf("combobox", "listbox", "option", "radio", "radiogroup", "menu", "menubar", "menuitem",
@@ -183,12 +183,12 @@ object IrreversibleDetector {
         GateTarget.Enter -> bool(args, "pressEnter") || atPoint(args)
         GateTarget.Key -> key(args) in ACTIVATING_KEYS
         GateTarget.Swipe -> horizontal(args) != null
-        // WebUp能触发Submit的交互都判:每个组合键按焦点判,拖动按起点和终点(Swipe支付", "拖进Delete区),
+        // WebUp能触发Submit的交互都判:每个组合键按焦点判,拖动按起点和终点(Swipe支付、拖进Delete区),
         // Down拉Choose按Down拉框和选Medium的那一项(页面可能一Change就Submit);悬停不会Submit
         GateTarget.Interact -> when (args.str("action")) {
             "key" -> combo(args) != null
             "drag", "select" -> true
-            // 点页面弹框的「Confirm」可能就是Submit(确认Delete", "确认Pay):按弹框的字判;Cancel不判
+            // 点页面弹框的「Confirm」可能就是Submit(确认Delete、确认Pay):按弹框的字判;Cancel不判
             "dialog" -> args.str("answer") == "accept"
             else -> false
         }
@@ -221,12 +221,12 @@ object IrreversibleDetector {
 
     /**
      * 组合键按它能对焦点做什么来判:
-     * Enter", "空格(带Don’t send修饰键)会激活焦点,按 press_key 的Enter/空格规则判(和点它一样,Input框里的空格是Type);
-     * 方向键", "Home/End", "翻页会Change选Medium项,只在焦点是Choose类控件时判,按控件和它能选到的项判(同 select);
-     * 焦点不在Input框时,页面可能把Delete", "Delete", "单个字母数字", "Ctrl/Alt/Meta+字母数字当命令:焦点在元素Up按点它判
-     * (Choose类控件Up的字母是按首字跳选,按控件和可选项判);焦点在页面本身(None焦点元素)时Delete", "Delete一律拦,
-     * 其余命令键只在页面声明了它是哪个控件的Fast捷键(aria-keyshortcuts", "accesskey)时按那个控件判;
-     * Tab", "Escape 等只挪焦点orTurn off,Input框里的键是Edit,都不判。
+     * Enter、空格(带Don’t send修饰键)会激活焦点,按 press_key 的Enter/空格规则判(和点它一样,Input框里的空格是Type);
+     * 方向键、Home/End、翻页会Change选Medium项,只在焦点是Choose类控件时判,按控件和它能选到的项判(同 select);
+     * 焦点不在Input框时,页面可能把Delete、Delete、单个字母数字、Ctrl/Alt/Meta+字母数字当命令:焦点在元素Up按点它判
+     * (Choose类控件Up的字母是按首字跳选,按控件和可选项判);焦点在页面本身(None焦点元素)时Delete、Delete一律拦,
+     * 其余命令键只在页面声明了它是哪个控件的Fast捷键(aria-keyshortcuts、accesskey)时按那个控件判;
+     * Tab、Escape 等只挪焦点orTurn off,Input框里的键是Edit,都不判。
      */
     private fun comboHit(args: JsonObject, snapshot: ScreenSnapshot?, s: ScreenSnapshot?): Irreversible? {
         val combo = combo(args)!!
@@ -235,7 +235,7 @@ object IrreversibleDetector {
         val screen = s ?: snapshot ?: return null
         val focused = screen.elements.firstOrNull { it.focused }
         if (focused?.editable == true) return null
-        // Choose控件UpChange选Medium项的键(方向键", "按首字跳选)按控件和它能选到的项判
+        // Choose控件UpChange选Medium项的键(方向键、按首字跳选)按控件和它能选到的项判
         fun selection(e: UiElement) = selectionTargets(e, screen).firstNotNullOfOrNull { elementHit(it, screen) }
         if (code in SELECTION_KEYS) return focused?.takeIf { it.role in SELECTION_ROLES }?.let(::selection)
         val deleting = code == KEY_DEL || code == KEY_FORWARD_DEL
@@ -250,14 +250,14 @@ object IrreversibleDetector {
         return declaredHit(combo, screen)
     }
 
-    /** 页面声明了这个组合键的控件(aria-keyshortcuts", "accesskey),按点它判。 */
+    /** 页面声明了这个组合键的控件(aria-keyshortcuts、accesskey),按点它判。 */
     private fun declaredHit(combo: KeyCombo, s: ScreenSnapshot): Irreversible? = s.elements
         .filter { e -> e.keyShortcuts.any { sameCombo(CdpKeys.parseCombo(it), combo) } }
         .firstNotNullOfOrNull { elementHit(it, s) }
 
     private fun sameCombo(a: KeyCombo?, b: KeyCombo) = a != null && a.key.code == b.key.code && a.modifiers.toSet() == b.modifiers.toSet()
 
-    /** Choose类控件和它能选到的项:控件里面的选项,焦点本身是选项时还有同类的其它选项(单选组", "Menu)。 */
+    /** Choose类控件和它能选到的项:控件里面的选项,焦点本身是选项时还有同类的其它选项(单选组、Menu)。 */
     private fun selectionTargets(focused: UiElement, s: ScreenSnapshot): List<UiElement> {
         val inside = s.elements.filter { it !== focused && it.role in OPTION_ROLES && inside(it, focused) }
         val peers = if (focused.role in OPTION_ROLES) s.elements.filter { it !== focused && it.role == focused.role } else emptyList()
@@ -278,7 +278,7 @@ object IrreversibleDetector {
         return matchName(option, fresh ?: snapshot)?.let { Irreversible(it, "option:${option.trim()}") }
     }
 
-    /** 拖动的起点", "终点各按一次Tap来判(编号共用 snapshotId)。 */
+    /** 拖动的起点、终点各按一次Tap来判(编号共用 snapshotId)。 */
     private fun dragHit(args: JsonObject, snapshot: ScreenSnapshot?, fresh: ScreenSnapshot?): Irreversible? {
         fun end(ref: String, x: String, y: String) = buildJsonObject {
             val r = args.str(ref)
@@ -295,8 +295,8 @@ object IrreversibleDetector {
     }
 
     /**
-     * this screen是Pay页orPay面板:有确认支付", "支付Password一类字样,or有金额且像Pay面板
-     * (商品页", "规格面板不算)。Back命Medium的依据;不是为 null。
+     * this screen是Pay页orPay面板:有确认支付、支付Password一类字样,or有金额且像Pay面板
+     * (商品页、规格面板不算)。Back命Medium的依据;不是为 null。
      */
     fun paymentPage(s: ScreenSnapshot): String? {
         ScreenDiagnosis.paymentText(s.elements.map { it.name })?.let { return it }
@@ -306,8 +306,8 @@ object IrreversibleDetector {
     }
 
     /**
-     * this screen有None和动作相连的应付金额Context:合计/实付/应付/总计,or带金额的Pay页", "Pay面板。
-     * 单独出现的价格", "待遇", "区间只是页面Content;明确Pay", "Place order动作不经过这里,始终按金额动作判。
+     * this screen有None和动作相连的应付金额Context:合计/实付/应付/总计,or带金额的Pay页、Pay面板。
+     * 单独出现的价格、待遇、区间只是页面Content;明确Pay、Place order动作不经过这里,始终按金额动作判。
      */
     fun hasPayableAmount(s: ScreenSnapshot): Boolean {
         val shown = s.elements.filter { !it.editable && !it.hint }
@@ -317,7 +317,7 @@ object IrreversibleDetector {
             ScreenDiagnosis.paymentText(shown.map { it.name }) != null || paySheet(shown)
     }
 
-    /** Tap找不到作用在哪个元素Up(Reading the screen缺失", "编号不属于这次Reading the screen", "坐标处None元素);供Run records留痕。 */
+    /** Tap找不到作用在哪个元素Up(Reading the screen缺失、编号不属于这次Reading the screen、坐标处None元素);供Run records留痕。 */
     fun unresolved(target: GateTarget?, args: JsonObject, snapshot: ScreenSnapshot?, fresh: ScreenSnapshot? = null): Boolean =
         target == GateTarget.Tap && tapTargets(args, snapshot, fresh).isEmpty()
 
@@ -340,7 +340,7 @@ object IrreversibleDetector {
         for ((action, words) in PUNCT_WORDS) for (w in words) {
             if (n.startsWith(w) && n.drop(w.length).none { it.isLetterOrDigit() }) return action
         }
-        // 预约", "报名:屏Up有应付金额才是Place order(要付钱),Free的按Submit算
+        // 预约、报名:屏Up有应付金额才是Place order(要付钱),Free的按Submit算
         if (BOOKING_WORDS.any { w -> BOOKING_PREFIXES.any { n == it + w } }) {
             return if (screen != null && hasPayableAmount(screen)) IrrevAction.order else IrrevAction.submit
         }
@@ -352,7 +352,7 @@ object IrreversibleDetector {
         return null
     }
 
-    /** Name是联系别人", "投申请的按钮(见 [CONTACT_WORDS])。 */
+    /** Name是联系别人、投申请的按钮(见 [CONTACT_WORDS])。 */
     private fun contacts(raw: String): Boolean {
         val n = raw.filterNot(Char::isWhitespace).lowercase().trimEnd { !it.isLetterOrDigit() }
         if (n in APPLY_WORDS || CONTACT_WORDS.any { w -> CONTACT_PREFIXES.any { n == it + w } }) return true
@@ -361,9 +361,9 @@ object IrreversibleDetector {
     }
 
     /**
-     * 只去掉职业短语里这一处业务词,其它动作Resume判;不豁免整个元素", "资源 ID or App。
+     * 只去掉职业短语里这一处业务词,其它动作Resume判;不豁免整个元素、资源 ID or App。
      * 在去空白/分段前认词边界,免得「支付产品经理 Beijing」重New命Medium,也不把「支付 工程师」当职业。
-     * Current标签带明确金额", "前文有ActionsNotes", "后文是工资/费Time taken保守保留;同屏其它元素的薪资不影响职业Title。
+     * Current标签带明确金额、前文有ActionsNotes、后文是工资/费Time taken保守保留;同屏其它元素的薪资不影响职业Title。
      */
     private fun withoutFinancialJobTerms(label: String): String {
         if (AMOUNT.containsMatchIn(label)) return label
@@ -375,12 +375,12 @@ object IrreversibleDetector {
         }
     }
 
-    /** 短Name整体", "or拼起来的Name的每一段里出现强词;先去掉职业里的业务词", "Pay方式一类的词。 */
+    /** 短Name整体、or拼起来的Name的每一段里出现强词;先去掉职业里的业务词、Pay方式一类的词。 */
     private fun strong(label: String): IrrevAction? {
         val folded = withoutFinancialJobTerms(Hant.fold(label))
         for (p in listOf(folded) + folded.split(Regex("\\s+"))) {
-            var t = p.filterNot(Char::isWhitespace).replace(PAYMENT_ADS, " ")
-            EXCLUDED.forEach { t = t.replace(it, " ") }
+            var t = p.filterNot(Char::isWhitespace).replace(PAYMENT_ADS, "")
+            EXCLUDED.forEach { t = t.replace(it, "") }
             if (t.isEmpty() || t.length > STRONG_MAX_LEN) continue
             STRONG.entries.firstOrNull { (w, _) -> occurrences(t, w).any { actionAt(t, w, it) } }?.let { return it.value }
         }
@@ -397,11 +397,11 @@ object IrreversibleDetector {
     }
 
     /**
-     * 同屏(弹窗", "底部面板)的Context:有Cancel订单", "退款一类就是它(不花钱的那一步的确认框);有Pay词就是Pay;
+     * 同屏(弹窗、底部面板)的Context:有Cancel订单、退款一类就是它(不花钱的那一步的确认框);有Pay词就是Pay;
      * 否则按第一个非Place order类强词(如Delete确认框);
-     * 有金额且同屏有Pay方式", "收银台", "验密一类字样(or任意长度的一段里有支付/Pay)也是Pay;
+     * 有金额且同屏有Pay方式、收银台、验密一类字样(or任意长度的一段里有支付/Pay)也是Pay;
      * 再否则有Place order词or金额,按Place order(Place order的Approve要和屏Up金额对得Up,见 [ConfirmationGate]);都None就不是。
-     * 金额:合计一类总算;别的金额在可Scroll区里", "而被点的元素不在那个区里时不算(筛选面板的价格档", "商品列表)。
+     * 金额:合计一类总算;别的金额在可Scroll区里、而被点的元素不在那个区里时不算(筛选面板的价格档、商品列表)。
      */
     private fun contextAction(screen: ScreenSnapshot, hit: UiElement?): IrrevAction? {
         val found = screen.elements.mapNotNull { strong(it.name) }
@@ -420,9 +420,9 @@ object IrreversibleDetector {
     }
 
     /**
-     * 有金额的this screen像不像Pay面板:Pay方式", "收银台", "验密一类字样,or任意长度的一段里有支付/Pay
-     * (先去掉「Supported花呗Pay」「货到Pay」一类介绍);页面Up有立即购买", "加入购物车时不按这些判。
-     * 余额", "Password", "指纹", "零钱只在Down半屏", "且Down半屏有确认/支付一类按钮时才算。
+     * 有金额的this screen像不像Pay面板:Pay方式、收银台、验密一类字样,or任意长度的一段里有支付/Pay
+     * (先去掉「Supported花呗Pay」「货到Pay」一类介绍);页面Up有立即购买、加入购物车时不按这些判。
+     * 余额、Password、指纹、零钱只在Down半屏、且Down半屏有确认/支付一类按钮时才算。
      */
     private fun paySheet(shown: List<UiElement>): Boolean {
         if (shown.any { e -> ORDER_CONTEXT.any { it in Hant.fold(e.name).filterNot(Char::isWhitespace) } }) return false
@@ -432,7 +432,7 @@ object IrreversibleDetector {
             }
         }
         return shown.any { e ->
-            val t = withoutFinancialJobTerms(Hant.fold(e.name)).filterNot(Char::isWhitespace).replace(PAYMENT_ADS, " ")
+            val t = withoutFinancialJobTerms(Hant.fold(e.name)).filterNot(Char::isWhitespace).replace(PAYMENT_ADS, "")
             PAY_SHEET_WORDS.any { it in t } || PAY_SHEET_ENGLISH.containsMatchIn(e.name) ||
                 listOf("支付", "Pay").any { w -> occurrences(t, w).any { actionAt(t, w, it) } } ||
                 (bottomButton && top(e) >= BOTTOM_REGION && WEAK_PAY_SHEET_WORDS.any { it in t })
@@ -440,7 +440,7 @@ object IrreversibleDetector {
     }
 
     /**
-     * 从 [start] 起同一行", "在它Right边的各段按横向顺序拼起来(「实付 | ¥ | 39.90」)。
+     * 从 [start] 起同一行、在它Right边的各段按横向顺序拼起来(「实付 | ¥ | 39.90」)。
      * 同一行:两者的纵向Medium心都落在Other party的UpDown边之间,整屏的Large容器不会把别的行拼进来。
      */
     internal fun rowText(start: UiElement, elements: List<UiElement>): String {
@@ -450,7 +450,7 @@ object IrreversibleDetector {
             e !== start && e.bounds.size == 4 && e.bounds[0] >= start.bounds[0] &&
                 cy(e) in start.bounds[1]..start.bounds[3] && cy(start) in e.bounds[1]..e.bounds[3]
         }.sortedBy { it.bounds[0] }
-        return start.name + row.joinToString(" ") { it.name.filterNot(Char::isWhitespace) }
+        return start.name + row.joinToString("") { it.name.filterNot(Char::isWhitespace) }
     }
 
     private fun top(e: UiElement) = if (e.bounds.size == 4) e.bounds[1] else 0
@@ -462,8 +462,8 @@ object IrreversibleDetector {
         id.substringAfterLast('/').replace(Regex("([a-z0-9])([A-Z])"), "$1_$2").lowercase().split('_', '-', '.')
 
     /**
-     * ChangeInput框里的字本身不会Submit任何东西:点Input框(只是聚焦,框里的字是打进去的Content)", "点框里没Name的Small图标
-     * (Clear ×", "Voice)orClear键,or紧挨着框", "同一行", "Name是Clear一类的按钮,都是Edit。Submit的是之后的Enter", "Send", "Search。
+     * ChangeInput框里的字本身不会Submit任何东西:点Input框(只是聚焦,框里的字是打进去的Content)、点框里没Name的Small图标
+     * (Clear ×、Voice)orClear键,or紧挨着框、同一行、Name是Clear一类的按钮,都是Edit。Submit的是之后的Enter、Send、Search。
      */
     internal fun editsField(e: UiElement, s: ScreenSnapshot): Boolean {
         if (e.editable) return true
@@ -472,7 +472,7 @@ object IrreversibleDetector {
         val fields = s.elements.filter { it.editable && it.bounds.size == 4 && it !== e }
         val n = Hant.fold(e.name).filterNot(Char::isWhitespace).lowercase()
         val clears = n in FIELD_CLEAR_WORDS || e.resourceId?.let { r -> "clear" in resourceWords(r) } == true
-        // 框里没Name的Small图标(Clear ×", "Voice):资源 ID 也Speak不出是Send一类时才算Edit;有Name的按钮(WebEdit区里的「Send」)照常判
+        // 框里没Name的Small图标(Clear ×、Voice):资源 ID 也Speak不出是Send一类时才算Edit;有Name的按钮(WebEdit区里的「Send」)照常判
         val bareIcon = n.isEmpty() && e.resourceId?.let(::matchResource) == null
         if ((clears || bareIcon) && fields.any { inside(e, it) }) return true
         if (!clears) return false
@@ -494,13 +494,13 @@ object IrreversibleDetector {
         // 点的是Input框or它的Clear键:Edit,不看Model写的 target(「Clear search框」)
         if (targets.isNotEmpty() && targets.all { (e, s) -> editsField(e, s) }) return null
         for ((e, s) in targets) elementHit(e, s)?.let { return it }
-        // 坐标点UpNone带Name的元素(自绘界面", "没Name的图标,View image找到的点常这样):按同一行的Text判
+        // 坐标点UpNone带Name的元素(自绘界面、没Name的图标,View image找到的点常这样):按同一行的Text判
         if (args.str("ref") == null && targets.all { (e, s) -> withChildren(e, s).all { it.name.isBlank() } }) {
             val s = fresh ?: snapshot
             val y = num(args, "y")
             if (s != null && y != null) rowHit(s, y)?.let { return it }
         }
-        // 元素找不到", "or是NoneText的图标时,Model自己写的 target 也算数;
+        // 元素找不到、or是NoneText的图标时,Model自己写的 target 也算数;
         // View image找到的点另带找的原文(text)和Model看到的字(seen),一样判
         return listOf("target", "text", "seen").firstNotNullOfOrNull { k ->
             args.str(k)?.let { t -> matchName(t, fresh ?: snapshot)?.let { Irreversible(it, t.trim()) } }
@@ -525,7 +525,7 @@ object IrreversibleDetector {
         return listOfNotNull(at(s, x, y)?.let { it to s })
     }
 
-    /** 纵向跨过 [y] 的矮元素(一行里的Text", "按钮)的Name里有None不可逆的词。 */
+    /** 纵向跨过 [y] 的矮元素(一行里的Text、按钮)的Name里有None不可逆的词。 */
     private fun rowHit(s: ScreenSnapshot, y: Int): Irreversible? =
         rowElements(s, y).filterNot { editsField(it, s) }.firstNotNullOfOrNull { e -> matchName(e.name, s, e)?.let { Irreversible(it, e.name.trim()) } }
 
@@ -537,14 +537,14 @@ object IrreversibleDetector {
         return under.filter { it.clickable }.minByOrNull(::area) ?: under.minByOrNull(::area)
     }
 
-    /** NoneName的可点容器连同落在它里面", "不可点的Text子元素一起判;不可点的空白节点(如整屏的根)不Expand。 */
+    /** NoneName的可点容器连同落在它里面、不可点的Text子元素一起判;不可点的空白节点(如整屏的根)不Expand。 */
     private fun withChildren(e: UiElement, s: ScreenSnapshot): List<UiElement> {
         if (e.name.isNotBlank() || !e.clickable) return listOf(e)
         return listOf(e) + s.elements.filter { it !== e && !it.clickable && it.name.isNotBlank() && inside(it, e) }
     }
 
     /**
-     * Enter", "确认键", "空格作用在焦点Up:焦点是Input框时,除非明确是Search框,一律按Send算(空格只是Type,不算);
+     * Enter、确认键、空格作用在焦点Up:焦点是Input框时,除非明确是Search框,一律按Send算(空格只是Type,不算);
      * 焦点是按钮时按词表判;看不出焦点在哪时,屏Up的Input框全是Search框才放行,否则算命Medium。
      * type_text 给了 ref 时,作用的就是那个Input框。Input法的「Search」Enter键类型读不到,不作依据。
      */
@@ -567,7 +567,7 @@ object IrreversibleDetector {
     }
 
     /**
-     * 按元素自己的语义认Search框:Port认出的Search框控件", "角色里有 search(Web searchbox,安卓的Search框控件类)", "
+     * 按元素自己的语义认Search框:Port认出的Search框控件、角色里有 search(Web searchbox,安卓的Search框控件类)、
      * Notes语(打了字也还在的那份,or此刻Show的)or资源 ID 里有Search字样,or同一行有可点的「Search」按钮。
      * Input框里有字时Name就是打进去的字(「帮我Search一Down」是Messages),只有Notes语才看Name。在Search框里Enter是查找,可以撤回,不是Send。
      */
@@ -585,7 +585,7 @@ object IrreversibleDetector {
         }
     }
 
-    /** 按钮Up是Send一类的字(Send", "发布", "发表", "send)。 */
+    /** 按钮Up是Send一类的字(Send、发布、发表、send)。 */
     private fun sendLike(name: String): Boolean {
         val n = Hant.fold(name).filterNot(Char::isWhitespace).lowercase()
         if (n.isEmpty()) return false
@@ -593,7 +593,7 @@ object IrreversibleDetector {
     }
 
     /**
-     * 横滑够长", "起手点在列表行(宽的可点元素,本身不可Scroll)Up:很多 App 的列表这样Delete一行。
+     * 横滑够长、起手点在列表行(宽的可点元素,本身不可Scroll)Up:很多 App 的列表这样Delete一行。
      * Reading the screen里None容器方向信息:只认出矮的可Scroll区(轮播);整屏High的横向容器Up的长滑仍会被拦(Notes词里让ModelSwitch短滑)。
      */
     private fun swipeHit(args: JsonObject, s: ScreenSnapshot?): Irreversible? {

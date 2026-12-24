@@ -58,7 +58,7 @@ import com.wangzan101.vexia_zovex.voice.ondevice.VoicePackStatus
 import java.util.Locale
 
 /**
- * Settings › Model › Voice input › Voice packs:每个Package一行(Name", "能Listen哪些Language", "多LargeorDownloaded),Right边一个按钮(Download / Cancel / Delete / Update / Download again),
+ * Settings › Model › Voice input › Voice packs:每个Package一行(Name、能Listen哪些Language、多LargeorDownloaded),Right边一个按钮(Download / Cancel / Delete / Update / Download again),
  * 最Down面一行「Download via mirrors」。从Voice input页和「Voice input isn’t ready」的「Download an offline voice pack」进来。
  * Device一个Package都跑不了时整页只剩Speak明(入口本来也不Show)。
  */
@@ -72,7 +72,7 @@ fun VoicePacksScreen(onBack: () -> Unit) {
     }
 }
 
-/** Voice packs一节:一句Speak明", "最New一条结果Notes", "每个Package一行", "镜像开关,以及流量和Delete的确认框。 */
+/** Voice packs一节:一句Speak明、最New一条结果Notes、每个Package一行、镜像开关,以及流量和Delete的确认框。 */
 @Composable
 fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     if (!viewModel.visible) return
@@ -82,7 +82,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     val notice by viewModel.notice.collectAsState()
     val mirrorEnabled by viewModel.mirrorEnabled.collectAsState()
     var deleting by remember { mutableStateOf<VoicePackEntry?>(null) }
-    // 回到前台时重看Files:可能在别处被删了", "装Up了
+    // 回到前台时重看Files:可能在别处被删了、装Up了
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
         onPauseOrDispose {}
@@ -149,7 +149,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     }
 }
 
-/** 一个Voice packs一行:Name(Recommended的带标签)", "Language和LargeSmall,Right边一个按钮;Downloading进度条和Error原因在Down面。 */
+/** 一个Voice packs一行:Name(Recommended的带标签)、Language和LargeSmall,Right边一个按钮;Downloading进度条和Error原因在Down面。 */
 @Composable
 private fun VoicePackRow(
     card: VoicePackCard,
@@ -249,8 +249,8 @@ private fun Modifier.topDivider(color: Color): Modifier = drawBehind {
 internal fun languagesText(entry: VoicePackEntry): String {
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     return if (entry.languages.size <= MAX_NAMED_LANGUAGES) {
-        // Chinese", "日文用顿号,别的Language用逗号
-        entry.languages.joinToString(if (locale.language == "zh" || locale.language == "ja") "", "" else ", ") { code ->
+        // Chinese、日文用顿号,别的Language用逗号
+        entry.languages.joinToString(if (locale.language == "zh" || locale.language == "ja") "、" else ", ") { code ->
             Locale.forLanguageTag(code).getDisplayLanguage(locale).ifBlank { code }
         }
     } else stringResource(R.string.voice_pack_languages_count, entry.languages.size)
@@ -283,7 +283,7 @@ internal fun rememberResumeCount(): Int {
 }
 
 /**
- * Choose列表里本机Voice packs那一项的「Needs download」标注:Model和Choose都在,Files却不在(从备份Restore", "被删)。
+ * Choose列表里本机Voice packs那一项的「Needs download」标注:Model和Choose都在,Files却不在(从备份Restore、被删)。
  * [resumed] 变了(回到这一页)orDirectory变了才重看Files。
  */
 @Composable

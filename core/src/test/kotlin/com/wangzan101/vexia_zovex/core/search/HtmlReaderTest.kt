@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * Web读成给Model看的Text:表格单元格里的 pre 是这一格的Text,不打断表格的那一行;
- * 表格之外的 pre 照旧单独成块", "保留缩进。
+ * 表格之外的 pre 照旧单独成块、保留缩进。
  */
 class HtmlReaderTest {
     private fun text(html: String) = HtmlReader.read(Jsoup.parse(html)).text

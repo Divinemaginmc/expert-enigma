@@ -49,7 +49,7 @@ class ManifestProvidersTest {
         assertEquals("\${applicationId}.helper", p.getAttributeNS(androidNs, "authorities"))
     }
 
-    /** Computer connection的Server对外开放只为让 adb shell 起它:普通 App None这个Permissions,起不了", "也开关不了 USB 方式。 */
+    /** Computer connection的Server对外开放只为让 adb shell 起它:普通 App None这个Permissions,起不了、也开关不了 USB 方式。 */
     @Test
     fun computerAccessServiceIsOnlyStartableWithShellLevelPermission() {
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
@@ -92,8 +92,8 @@ class ManifestProvidersTest {
     }
 
     /**
-     * Test APK 清单里的页面", "Server运行在TestPackage自己的进程里,那里None Kotlin Standard库(和 App 重复的依赖不打进Test APK):
-     * 每个都要有同名的 Java 源Files。类名对不Up", "or写成 Kotlin,真机Up一Open就崩,Reading the screenRead only到一块空屏。
+     * Test APK 清单里的页面、Server运行在TestPackage自己的进程里,那里None Kotlin Standard库(和 App 重复的依赖不打进Test APK):
+     * 每个都要有同名的 Java 源Files。类名对不Up、or写成 Kotlin,真机Up一Open就崩,Reading the screenRead only到一块空屏。
      */
     @Test
     fun testApkComponentsAreJavaClassesWithMatchingNames() {
@@ -111,8 +111,8 @@ class ManifestProvidersTest {
     }
 
     /**
-     * 拍照Attachments走系统Camera:声明用到Camera", "但不是必需(NoneCamera的Device照常安装)。这条声明不能删:
-     * 有的系统按 APK 特征给Apply分类,None它时 Vexia Zovex 可能被当成游戏", "限制Refresh率。
+     * 拍照Attachments走系统Camera:声明用到Camera、但不是必需(NoneCamera的Device照常安装)。这条声明不能删:
+     * 有的系统按 APK 特征给Apply分类,None它时 Vexia Zovex 可能被当成游戏、限制Refresh率。
      */
     @Test
     fun cameraIsDeclaredAsOptionalFeature() {
@@ -144,7 +144,7 @@ class ManifestProvidersTest {
 
     /**
      * Compatibility self-check的Test页对外开放只为让Built-in helper(shell)开它:Calls方必须持有 INTERACT_ACROSS_USERS_FULL,普通 App 打不开;
-     * None intent-filter,只能按组件名开;单独一个任务", "不进Recent任务。助手认的类名和清单一致。
+     * None intent-filter,只能按组件名开;单独一个任务、不进Recent任务。助手认的类名和清单一致。
      */
     @Test
     fun selfCheckTargetIsOnlyStartableWithShellLevelPermission() {
@@ -159,7 +159,7 @@ class ManifestProvidersTest {
         assertEquals(com.wangzan101.vexia_zovex.cap.phone.shell.SystemIntents.OWN_PAGE_CLASS, "com.wangzan101.vexia_zovex" + a.getAttributeNS(androidNs, "name"))
         assertEquals("true", a.getAttributeNS(androidNs, "excludeFromRecents"))
         assertTrue(a.hasAttributeNS(androidNs, "taskAffinity"))
-        assertEquals(" ", a.getAttributeNS(androidNs, "taskAffinity"))
+        assertEquals("", a.getAttributeNS(androidNs, "taskAffinity"))
     }
 
     /** Capabilities层按组件名Open主界面,这个Name和主界面的类一致。 */

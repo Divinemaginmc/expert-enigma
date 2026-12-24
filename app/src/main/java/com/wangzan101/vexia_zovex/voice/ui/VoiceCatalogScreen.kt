@@ -92,8 +92,8 @@ import kotlinx.coroutines.launch
 import com.wangzan101.vexia_zovex.settings.ui.models.edit
 
 /**
- * Settings › Model › Speech models:统一管理Speech to text", "Text to speech和Live call的Model。
- * Providers", "Account", "每个Capabilities各自的协议与API type在此声明;Voice input", "Read aloud和通话Settings页只负责Choose与UsePreferences。
+ * Settings › Model › Speech models:统一管理Speech to text、Text to speech和Live call的Model。
+ * Providers、Account、每个Capabilities各自的协议与API type在此声明;Voice input、Read aloud和通话Settings页只负责Choose与UsePreferences。
  */
 
 /** Resource id for a built-in system model's localized name, or null for user-defined models. */
@@ -348,7 +348,7 @@ private fun ModelRow(
                         label = stringResource(R.string.voice_catalog_cap_tts),
                         protocol = ttsProtocolLabel(binding.protocol),
                         ui = probeState(ref),
-                        transcript = " ",
+                        transcript = "",
                         verified = snapshot.verified(ref),
                         testLabel = stringResource(R.string.voice_catalog_try_tts),
                         tag = "voice-cap-tts-${model.id}",
@@ -363,7 +363,7 @@ private fun ModelRow(
                         label = stringResource(R.string.voice_catalog_cap_realtime),
                         protocol = realtimeProtocolLabel(binding.protocol),
                         ui = probeState(ref),
-                        transcript = " ",
+                        transcript = "",
                         verified = snapshot.verified(ref),
                         testLabel = stringResource(R.string.voice_catalog_test_realtime),
                         tag = "voice-cap-rt-${model.id}",
@@ -522,23 +522,23 @@ private class CatalogForm {
     var accountError by mutableStateOf<AccountFieldError?>(null)
     var modelIdMissing by mutableStateOf(false)
     var accountSource by mutableStateOf(AccountSource.None)
-    var serviceName by mutableStateOf(" ")
-    var providerId by mutableStateOf(" ")
-    var secretId by mutableStateOf(" ")
-    var apiKey by mutableStateOf(" ")
-    var appId by mutableStateOf(" ")
-    var accessKey by mutableStateOf(" ")
-    var modelId by mutableStateOf(" ")
-    var displayName by mutableStateOf(" ")
+    var serviceName by mutableStateOf("")
+    var providerId by mutableStateOf("")
+    var secretId by mutableStateOf("")
+    var apiKey by mutableStateOf("")
+    var appId by mutableStateOf("")
+    var accessKey by mutableStateOf("")
+    var modelId by mutableStateOf("")
+    var displayName by mutableStateOf("")
     var sttOn by mutableStateOf(false)
     var sttProtocol by mutableStateOf(SttProtocol.AudioTranscriptions)
-    var sttEndpoint by mutableStateOf(" ")
+    var sttEndpoint by mutableStateOf("")
     var ttsOn by mutableStateOf(false)
     var ttsProtocol by mutableStateOf(TtsProtocol.OpenAiSpeech)
-    var ttsEndpoint by mutableStateOf(" ")
+    var ttsEndpoint by mutableStateOf("")
     var realtimeOn by mutableStateOf(false)
     var realtimeProtocol by mutableStateOf(RealtimeProtocol.VolcDuplex)
-    var realtimeEndpoint by mutableStateOf(" ")
+    var realtimeEndpoint by mutableStateOf("")
 
     fun applyErrors(errors: CatalogFormErrors) {
         accountError = errors.accountError
@@ -567,7 +567,7 @@ private fun VoiceCatalogSheet(
                 }
                 serviceName = service.name
                 providerId = (service.account as? VoiceAccount.ExistingProvider)?.providerId.orEmpty()
-                secretId = if (service.account is VoiceAccount.VoiceOwned) service.name else " "
+                secretId = if (service.account is VoiceAccount.VoiceOwned) service.name else ""
             }
             editing?.let { model ->
                 modelId = model.id
@@ -780,7 +780,7 @@ private fun ProtocolBlock(
 
 /*
  * 表单只露出协议和Endpoint。Edit时协议没Use,就在原绑定Up只ChangeAddress,表单之外的参数
- * (计费方案", "Region", "工作空间", "Recognition language", "Voice)原样保留;Use了协议,旧协议的参数不再适用,从头建。
+ * (计费方案、Region、工作空间、Recognition language、Voice)原样保留;Use了协议,旧协议的参数不再适用,从头建。
  */
 internal fun editedSttBinding(saved: SttBinding?, protocol: SttProtocol, endpoint: String): SttBinding =
     if (saved?.protocol == protocol) saved.copy(endpoint = endpoint) else SttBinding(protocol, endpoint = endpoint)
@@ -793,7 +793,7 @@ internal fun editedRealtimeBinding(saved: RealtimeBinding?, protocol: RealtimePr
 
 /**
  * 「NewVoice专用Account」:填的是给人看的Account名(多半是Chinese,如「豆PackageRealtime voice」),Credentials编号由它Use出来
- * ([VoiceCredentialStore.secretIdFor]),Name里有Chinese", "空格也存得Down。
+ * ([VoiceCredentialStore.secretIdFor]),Name里有Chinese、空格也存得Down。
  */
 internal fun ownedVoiceService(name: String): VoiceService {
     val trimmed = name.trim()
@@ -849,8 +849,8 @@ private fun save(
 }
 
 /**
- * SheetField 保持Up游的轻量排版:Small标签", "一行Input", "底Down一道细线。
- * Error时只把这一项的标签", "细线和Notes变红,不在表单底部重复。
+ * SheetField 保持Up游的轻量排版:Small标签、一行Input、底Down一道细线。
+ * Error时只把这一项的标签、细线和Notes变红,不在表单底部重复。
  */
 @Composable
 private fun SheetField(
@@ -859,9 +859,9 @@ private fun SheetField(
     onChange: (String) -> Unit,
     tag: String,
     secret: Boolean = false,
-    placeholder: String = " ",
+    placeholder: String = "",
     error: Boolean = false,
-    errorText: String = " ",
+    errorText: String = "",
     keyboardType: KeyboardType = KeyboardType.Text,
 ) {
     val c = VexiaZovexTheme.colors

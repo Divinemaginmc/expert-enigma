@@ -5,7 +5,7 @@ import android.service.voice.VoiceInteractionService
 import android.service.voice.VoiceInteractionSession
 
 /**
- * 让 Vexia Zovex 能被选成安卓的Default数字助理(系统Settings › DefaultApply › 数字助理)。选Up以后系统一直绑着它;UserLong-pressing电源键 / 主屏幕键", "
+ * 让 Vexia Zovex 能被选成安卓的Default数字助理(系统Settings › DefaultApply › 数字助理)。选Up以后系统一直绑着它;UserLong-pressing电源键 / 主屏幕键、
  * 从底角Up滑时,系统按 `res/xml/voice_interaction.xml` 开一次会话([VexiaZovexVoiceSessionService])。
  * 系统Change走 `ACTION_ASSIST` 启动界面时([VexiaZovexAssistActivity]),借这里还绑着的实例照样开会话。
  * 清单里登记的全名不能Change(系统Settings里存着它)。

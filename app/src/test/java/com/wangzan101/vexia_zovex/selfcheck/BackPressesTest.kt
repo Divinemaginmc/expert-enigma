@@ -8,7 +8,7 @@ import org.junit.Test
 
 /** 自检按Back:Input法弹着时按的那几Down是CollapseInput法,不算在次数里;总Down数有Up限。 */
 class BackPressesTest {
-    /** 一块屏:Input法要按 [imePresses] Down才Collapse(先清没Up屏的字", "再Collapse),之后再按 [pageLeavesAfter] Down页面Leave。 */
+    /** 一块屏:Input法要按 [imePresses] Down才Collapse(先清没Up屏的字、再Collapse),之后再按 [pageLeavesAfter] Down页面Leave。 */
     private class Screen(var imePresses: Int, val pageLeavesAfter: Int = 1) {
         var presses = 0
         private var pageBacks = 0

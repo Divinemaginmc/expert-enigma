@@ -128,9 +128,9 @@ internal object VendorModelLists {
         val key = "x-goog-api-key" to credentials.apiKey
         val b = base.trimEnd('/')
         val models = mutableListOf<ListedModel>()
-        var token = " "
+        var token = ""
         for (page in 1..PAGES) {
-            val root = get("$b/models?pageSize=1000" + if (token.isEmpty()) " " else "&pageToken=$token", key)
+            val root = get("$b/models?pageSize=1000" + if (token.isEmpty()) "" else "&pageToken=$token", key)
             models += gemini(root)
             token = (root as? JsonObject)?.get("nextPageToken").string().orEmpty()
             if (token.isEmpty()) break
@@ -191,11 +191,11 @@ internal object VendorModelLists {
         val models = elevenLabsModels(get("$base/v1/models", key))
         val voices = mutableListOf<Pair<String, String>>()
         optional {
-            var token = " "
+            var token = ""
             repeat(PAGES) {
-                val page = get("$base/v2/voices?page_size=100" + if (token.isEmpty()) " " else "&next_page_token=$token", key)
+                val page = get("$base/v2/voices?page_size=100" + if (token.isEmpty()) "" else "&next_page_token=$token", key)
                 voices += elevenLabsVoices(page)
-                token = if ((page as? JsonObject)?.get("has_more").bool() == true) page.path("next_page_token").string().orEmpty() else " "
+                token = if ((page as? JsonObject)?.get("has_more").bool() == true) page.path("next_page_token").string().orEmpty() else ""
                 if (token.isEmpty()) return@optional
             }
         }
@@ -218,7 +218,7 @@ internal object VendorModelLists {
         return listen + speak
     }
 
-    private val DEEPGRAM_VOICE = Regex(" ""(.+)-[a-z]+-[a-z]{2}(?:-[a-z]+)?" "")
+    private val DEEPGRAM_VOICE = Regex("""(.+)-[a-z]+-[a-z]{2}(?:-[a-z]+)?""")
 
     fun deepgram(base: String = "https://api.deepgram.com") = VoiceModelLister { _, credentials, _ ->
         VoiceListing(deepgram(get("$base/v1/models", "Authorization" to "Token ${credentials.apiKey}")))
@@ -250,7 +250,7 @@ internal object VendorModelLists {
             if (stated.any { "asr" in it || "speech-recognition" in it }) add(VoiceCapability.STT)
             if (stated.any { "tts" in it || "text-to-speech" in it }) add(VoiceCapability.TTS)
         }
-        // Providers标了Capabilities", "却None任何VoiceCapabilities的(文本", "图像Model)不进Voice列表
+        // Providers标了Capabilities、却None任何VoiceCapabilities的(文本、图像Model)不进Voice列表
         if (stated.isNotEmpty() && caps.isEmpty()) return@mapNotNull null
         ListedModel(id, m.first("name", "display_name") ?: id, caps)
     }

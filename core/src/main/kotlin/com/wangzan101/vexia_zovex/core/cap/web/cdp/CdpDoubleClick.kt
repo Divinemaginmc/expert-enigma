@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.DOUBLE_TAP_GAP_MS
 import kotlinx.coroutines.delay
 
 /**
- * 双击:同一点Up两次按Down抬起,第二次的 clickCount 是 2,页面收到 click", "click", "dblclick(和真人双击一样)。
+ * 双击:同一点Up两次按Down抬起,第二次的 clickCount 是 2,页面收到 click、click、dblclick(和真人双击一样)。
  * 两次之Interval [gapMs],在Browser认双击的时限内。
  */
 suspend fun InputTrack.mouseDoubleClick(x: Double, y: Double, gapMs: Long = DOUBLE_TAP_GAP_MS) {

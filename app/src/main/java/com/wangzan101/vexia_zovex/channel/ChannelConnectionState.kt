@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.channel
 
-/** Remote渠道(WeChat", "Telegram", "Discord", "Slack)的ConnectionStatus,由 [ChannelLinkRuntime] 维护,Settings页按它Show。 */
+/** Remote渠道(WeChat、Telegram、Discord、Slack)的ConnectionStatus,由 [ChannelLinkRuntime] 维护,Settings页按它Show。 */
 sealed interface ChannelConnectionState {
     data object Off : ChannelConnectionState
     /** 没绑定,or凭证被Undo/作废:要Link again才能再收Messages。 */

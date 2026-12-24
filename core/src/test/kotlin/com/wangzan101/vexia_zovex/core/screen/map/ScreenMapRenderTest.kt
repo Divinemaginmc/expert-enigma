@@ -14,20 +14,20 @@ class ScreenMapRenderTest {
     }
 
     @Test fun renderPositionShowsCurrentScreen() {
-        assertEquals("YouNow在「主页", "Settings」屏", ScreenMapRender.renderPosition(graph(), "A"))
+        assertEquals("YouNow在「主页、Settings」屏", ScreenMapRender.renderPosition(graph(), "A"))
     }
 
     @Test fun renderPositionUnknownIsEmpty() {
-        assertEquals(" ", ScreenMapRender.renderPosition(graph(), null))
-        assertEquals(" ", ScreenMapRender.renderPosition(graph(), "不存在的屏"))
+        assertEquals("", ScreenMapRender.renderPosition(graph(), null))
+        assertEquals("", ScreenMapRender.renderPosition(graph(), "不存在的屏"))
     }
 
     @Test fun renderMapListsScreensAndOutgoingEdges() {
         val s = ScreenMapRender.renderMap(graph(), "A")
         assertTrue(s.contains("屏（2）"))
-        assertTrue(s.contains("主页", "Settings"))
+        assertTrue(s.contains("主页、Settings"))
         assertTrue(s.contains("关于本机"))
-        assertTrue(s.contains("Now在「主页", "Settings」屏"))
+        assertTrue(s.contains("Now在「主页、Settings」屏"))
         assertTrue(s.contains("点「Settings」→ 关于本机"))
     }
 
@@ -47,12 +47,12 @@ class ScreenMapRenderTest {
     }
 
     @Test fun renderMapEmptyGraphIsEmpty() {
-        assertEquals(" ", ScreenMapRender.renderMap(ScreenGraph("x", emptyMap()), null))
+        assertEquals("", ScreenMapRender.renderMap(ScreenGraph("x", emptyMap()), null))
     }
 
     @Test fun renderMapForRecognizesCurrentScreen() {
         val s = ScreenMapRender.renderMapFor(graph(), setOf("主页", "Settings"))
-        assertTrue(s!!.contains("Now在「主页", "Settings」屏"))
+        assertTrue(s!!.contains("Now在「主页、Settings」屏"))
         assertTrue(s.contains("点「Settings」→ 关于本机"))
     }
 

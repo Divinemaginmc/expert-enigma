@@ -13,7 +13,7 @@ import org.junit.Test
 class EvalReportMetricsTest {
     private fun pair(id: String, metrics: RunMetrics?) =
         TaskScore(id, true, false, false, emptyList(), null) to
-            Observed("succeeded", " ", emptyList(), null, emptyMap(), emptyMap(), 3, 10_000, 100, 10, 0, null, metrics = metrics)
+            Observed("succeeded", "", emptyList(), null, emptyMap(), emptyMap(), 3, 10_000, 100, 10, 0, null, metrics = metrics)
 
     private val a = RunMetrics(runId = "r-a", totalMs = 10_000, ended = true, firstFeedbackMs = 2_000, modelCalls = 4, inputTokens = 900,
         outputTokens = 100, modelMs = 5_000, observeMs = 2_000, actMs = 1_000, observeCalls = 3, actCalls = 2, outcome = "succeeded")
@@ -26,11 +26,11 @@ class EvalReportMetricsTest {
         assertTrue(md, "| Median time(秒) | 20 |" in md)
         assertTrue(md, "| Median first feedback(秒) | 3 |" in md)
         assertTrue(md, "| Avg. model round trips | 6 |" in md)
-        // 40 秒里Model 20 秒", "读 8 秒", "Actions 4 秒,其余 8 秒
+        // 40 秒里Model 20 秒、读 8 秒、Actions 4 秒,其余 8 秒
         assertTrue(md, "| Model thinking占比 | 50.0% |" in md)
         assertTrue(md, "| Reading the screen占比 | 20.0% |" in md)
         assertTrue(md, "| Actions占比 | 10.0% |" in md)
-        assertTrue(md, "| Other(Wait", "Retry)占比 | 20.0% |" in md)
+        assertTrue(md, "| Other(Wait、Retry)占比 | 20.0% |" in md)
         assertTrue(md, "| t-a | 10 | 2 | 4 | — | 5 | 2 | 1 | 2 | 3 / 2 | 1000 |" in md)
         assertFalse(md, "| t-none |" in md.substringAfter("## 运行Small结").substringBefore("## 按类计数"))
     }

@@ -27,10 +27,10 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * Computer经 MCP 直接Use mini app（设计稿 §13）：列出", "查询", "跑动作，不经Model。
+ * Computer经 MCP 直接Use mini app（设计稿 §13）：列出、查询、跑动作，不经Model。
  * 结果和 miniapp_* 同一个Look（[MiniAppResults]），只是表格不Package不可信Mark，Imported标 imported，由Computer端自己判断。
- * ComputerUp的编程助手也能写Mini apps：读写法（Built inSkills miniapp-authoring 原文）", "Open", "Save（和 miniapp_save 同一个Save器", "
- * 同一份检查和增量Versions）", "Import整个 .vexia_zovexapp（和Import页同一条路 [install]，为 null 时No such tool）。
+ * ComputerUp的编程助手也能写Mini apps：读写法（Built inSkills miniapp-authoring 原文）、Open、Save（和 miniapp_save 同一个Save器、
+ * 同一份检查和增量Versions）、Import整个 .vexia_zovexapp（和Import页同一条路 [install]，为 null 时No such tool）。
  * Port每次Calls现取，不缓存。
  */
 internal class MiniAppTools(
@@ -133,7 +133,7 @@ internal class MiniAppTools(
      * 前面一段Speak明Skills里PhoneUp的Tools名Use成哪个 MCP Tools。每次现读资源。
      */
     private fun authoring(): JsonObject {
-        val guide = resource("$SKILL_DIR/SKILL.md").replace(FRONT_MATTER, " ").trim()
+        val guide = resource("$SKILL_DIR/SKILL.md").replace(FRONT_MATTER, "").trim()
         return buildJsonObject {
             put("ok", true)
             put("mcp", Feedback["miniapp.mcp_authoring"])
@@ -161,7 +161,7 @@ internal class MiniAppTools(
     }
 
     /**
-     * 和PhoneUp的 miniapp_save 同一个Save器", "同一个结果Look（[MiniAppResults.save]）。Computer端的User在那边答话，
+     * 和PhoneUp的 miniapp_save 同一个Save器、同一个结果Look（[MiniAppResults.save]）。Computer端的User在那边答话，
      * confirmDestructive 照传；New的不绑Conversations，Source是自己建的。
      */
     private suspend fun save(args: JsonObject): JsonObject {
@@ -200,7 +200,7 @@ internal class MiniAppTools(
         }
     }
 
-    /** files 的每一项按 [FileChange] 读；写错了字段名", "类型时点名是第几项（同 miniapp_save）。 */
+    /** files 的每一项按 [FileChange] 读；写错了字段名、类型时点名是第几项（同 miniapp_save）。 */
     private fun fileChanges(arr: JsonArray): List<FileChange> = arr.mapIndexed { i, e ->
         try {
             MiniAppJson.decodeFromJsonElement(FileChange.serializer(), e)
@@ -234,7 +234,7 @@ internal class MiniAppTools(
         else -> throw RemoteToolError("$key must be true or false")
     }
 
-    /** 一个Mini apps一项；Conversations绑定", "Change进建议是本机的事，不给。 */
+    /** 一个Mini apps一项；Conversations绑定、Change进建议是本机的事，不给。 */
     private fun list(): JsonObject {
         val apps = port.list()
         return buildJsonObject {

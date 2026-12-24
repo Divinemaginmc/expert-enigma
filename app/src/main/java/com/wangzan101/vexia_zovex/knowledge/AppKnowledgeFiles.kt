@@ -12,7 +12,7 @@ import java.io.File
 import java.util.UUID
 
 /**
- * App 知识补充的各个Versions与阶段账本;Unknown的(草稿)不会被知识库Read。每个 App 至多一份Unknown的", "只注入一份
+ * App 知识补充的各个Versions与阶段账本;Unknown的(草稿)不会被知识库Read。每个 App 至多一份Unknown的、只注入一份
  * ([AppKnowledgeTrial.inUse]):收Down的修订试用期间顶替旧的那份,转正式才把旧的Archive,被Archive就Use回旧的
  * (Change动前的Files都留在 archive 里)。
  * Now起草OK直接收Down进试用,界面UpNone收Down的地方;以前Versions留Down的草稿在Open时收Down(见 [init])。
@@ -92,7 +92,7 @@ class AppKnowledgeFiles(dir: File) : AppKnowledgeDraftStore {
         draft.revises != AppKnowledgeTrial.inUse(rows, draft.appName)?.id
 
     /**
-     * In use的那份变了(收Down", "Archive", "试用Change了阶段)之后,对着别的那份起草的Unknown修订再也收不Down:Archive,
+     * In use的那份变了(收Down、Archive、试用Change了阶段)之后,对着别的那份起草的Unknown修订再也收不Down:Archive,
      * 免得它一直占着「每个 App 至多一份Unknown的」,挡住这个 App 往后的草稿。
      */
     private fun archiveStale(appName: String) {
@@ -111,7 +111,7 @@ class AppKnowledgeFiles(dir: File) : AppKnowledgeDraftStore {
         }
         d.mkdirs()
         atomic(File(d, "APP.md"), row.markdown)
-        atomic(File(d, "meta.json"), Json.encodeToString(AppKnowledgeDraft.serializer(), row.copy(markdown = " ")))
+        atomic(File(d, "meta.json"), Json.encodeToString(AppKnowledgeDraft.serializer(), row.copy(markdown = "")))
     }
 
     private fun atomic(file: File, content: String) {

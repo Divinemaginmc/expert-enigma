@@ -91,7 +91,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** 分组SmallTitle:13 / 500,辅助Text色。往里缩 16,和卡片里的图标", "Text起点对齐(不停在卡片外沿)。 */
+/** 分组SmallTitle:13 / 500,辅助Text色。往里缩 16,和卡片里的图标、Text起点对齐(不停在卡片外沿)。 */
 @Composable
 fun GroupLabel(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier.padding(start = 16.dp, top = 6.dp, bottom = 8.dp), style = VexiaZovexType.Label, color = VexiaZovexTheme.colors.ink3)
@@ -300,7 +300,7 @@ enum class TileTone {
 }
 
 /**
- * 行Left边的图标块:30dp", "圆角 9,里面图形 18dp。
+ * 行Left边的图标块:30dp、圆角 9,里面图形 18dp。
  * [brandTile] 非空时是自着色的品牌标:底色用它(两种模式一致),图形保留自身颜色。
  */
 @Composable
@@ -330,7 +330,7 @@ private fun Modifier.topHairline(first: Boolean, color: Color, start: () -> Dp):
         drawLine(color, Offset(start().toPx(), y), Offset(size.width, y), strokeWidth = 0.5.dp.toPx())
     }
 
-/** [shown] 为假时这块不占地方", "不画。在测量时读,所在组按各行定的结果第一帧就Worked。 */
+/** [shown] 为假时这块不占地方、不画。在测量时读,所在组按各行定的结果第一帧就Worked。 */
 private fun Modifier.collapsedUnless(shown: () -> Boolean): Modifier = layout { measurable, constraints ->
     if (!shown()) layout(0, 0) {}
     else {
@@ -344,7 +344,7 @@ private val TextStartWithIcon = 60.dp
 private val TextStartPlain = 16.dp
 
 /**
- * 列表行:Left边图标块可选,Medium间Title和Speak明,Right边是 [trailing](Value", "胶囊", "开关", "Arrow)。
+ * 列表行:Left边图标块可选,Medium间Title和Speak明,Right边是 [trailing](Value、胶囊、开关、Arrow)。
  * [detail] 是Speak明Down面再一行的Small字(如「Up次结果」),颜色由 [detailColor] 定。
  * [first] 为分组首行时不画Up分隔线;[onClick] 为空时整行不可点。
  */
@@ -412,14 +412,14 @@ fun ListRow(
     )
 }
 
-/** 行里图标块", "Title", "Line end之间的间距。 */
+/** 行里图标块、Title、Line end之间的间距。 */
 private val RowGap = 14.dp
 
 /** 两边都放不Down时,Line end([ListRow] 的 trailing)最多占图标块以外宽度的比例。 */
 private const val TrailingMaxFraction = 0.52f
 
 /**
- * 一行里图标", "Title", "Line end怎么分宽度:Title和Line end各按自己要的宽度占,放得Down就都不省略
+ * 一行里图标、Title、Line end怎么分宽度:Title和Line end各按自己要的宽度占,放得Down就都不省略
  * (短Title旁边的长Value,如「0.1.62 可Update」,不再被一刀切的比例截断);
  * 两边加起来放不Down时,Line end最多占 [TrailingMaxFraction],Title拿剩Down的 —— 省略的是Line end的Value,Title不被挤没。
  * Line end没Content时整块不占地方,Title一直排到Line end。各块纵向居Medium,一次测量,None子组合。
@@ -472,7 +472,7 @@ private fun RowSlots(
 
 enum class ValueTone { Plain, Ok, Warn, Bad, Link }
 
-/** Line end的Value。放不Down时省略,把Location先让给同一Line end的开关", "Arrow。 */
+/** Line end的Value。放不Down时省略,把Location先让给同一Line end的开关、Arrow。 */
 @Composable
 fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
@@ -598,7 +598,7 @@ fun InputRow(
     labelWidth: Dp = 84.dp,
     modifier: Modifier = Modifier,
     onClear: (() -> Unit)? = null,
-    clearDescription: String = " ",
+    clearDescription: String = "",
     clearModifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
 ) {

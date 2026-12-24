@@ -14,7 +14,7 @@ class WechatService : ChannelKeepAliveService() {
 
     companion object {
         const val ACTION_TURN_OFF = "com.wangzan101.vexia_zovex.wechat.TURN_OFF"
-        /** 和 [com.wangzan101.vexia_zovex.mcp.McpService](30_001)", "[com.wangzan101.vexia_zovex.settings.ChatGptSignInService](30_002)的前台Notifications错开:它们可能同时开着。 */
+        /** 和 [com.wangzan101.vexia_zovex.mcp.McpService](30_001)、[com.wangzan101.vexia_zovex.settings.ChatGptSignInService](30_002)的前台Notifications错开:它们可能同时开着。 */
         internal const val NOTIFICATION_ID = 30_003
     }
 }

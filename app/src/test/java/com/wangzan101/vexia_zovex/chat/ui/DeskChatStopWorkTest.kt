@@ -46,7 +46,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import kotlin.coroutines.CoroutineContext
 
-/** Stop会话:Attachments准备", "汇报Generate和最终Save的Cancel边界。 */
+/** Stop会话:Attachments准备、汇报Generate和最终Save的Cancel边界。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeskChatStopWorkTest {
     @get:Rule val texts = EnglishTexts()
@@ -75,7 +75,7 @@ class DeskChatStopWorkTest {
     private val ready = SystemStatus(34, BuiltinShellStatus.Running, AccessibilityState.On, notificationsAllowed = true)
     private val ok = Prerequisites.check(ready, hasMainModel = true)
 
-    /** Background任务Port:派出的任务各有一条可Change的Status流,编号 child-1", "child-2…… */
+    /** Background任务Port:派出的任务各有一条可Change的Status流,编号 child-1、child-2…… */
     private class FakePort : DeskTaskPort {
         val states = LinkedHashMap<String, MutableStateFlow<TaskState>>()
         val dispatched = mutableListOf<String>()
@@ -84,7 +84,7 @@ class DeskChatStopWorkTest {
 
         override fun dispatch(words: String, note: String, parentConversation: String, resultOf: String?): DispatchOutcome {
             val id = "child-${states.size + 1}"
-            states[id] = MutableStateFlow(TaskState.Running(1, " "))
+            states[id] = MutableStateFlow(TaskState.Running(1, ""))
             dispatched += words
             return DispatchOutcome.Started(id)
         }
@@ -92,7 +92,7 @@ class DeskChatStopWorkTest {
         override suspend fun dispatchWithFiles(parentConversation: String, prepare: suspend (child: String) -> String?): DispatchOutcome {
             val id = "child-${states.size + 1}"
             val words = prepare(id) ?: return DispatchOutcome.Failed("not_prepared")
-            states[id] = MutableStateFlow(TaskState.Running(1, " "))
+            states[id] = MutableStateFlow(TaskState.Running(1, ""))
             dispatched += words
             return DispatchOutcome.Started(id)
         }
@@ -328,7 +328,7 @@ class DeskChatStopWorkTest {
         runCurrent()
         assertTrue(h.vm.send("work", ok))
         runCurrent()
-        // 第二句正在回话", "占着回话锁;这时Background任务Done,汇报排在锁后面
+        // 第二句正在回话、占着回话锁;这时Background任务Done,汇报排在锁后面
         assertTrue(h.vm.send("another question", ok))
         runCurrent()
         h.port.states.getValue("child-1").value = TaskState.Succeeded("task result")

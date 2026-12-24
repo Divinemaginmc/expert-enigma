@@ -20,7 +20,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Project 3 的链行为:Main modelErrorAutomaticUse备援", "Use过去就留在备援", "不该Use的原样Error。 */
+/** Project 3 的链行为:Main modelErrorAutomaticUse备援、Use过去就留在备援、不该Use的原样Error。 */
 class ModelCallerChainTest {
     private class Scripted(override val name: String, var fail: ModelError?) : ChatModel {
         override val capabilities = Capabilities(toolCalls = true, vision = true, contextTokens = 32_000, reasoning = false)
@@ -36,7 +36,7 @@ class ModelCallerChainTest {
 
     private fun caller(main: ChatModel, fallbacks: List<ChatModel>) =
         ModelCaller(main, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF, RetryPolicy.NONE, {}, { 0 },
-            fallbacks = fallbacks).also { it.reset(" ") }
+            fallbacks = fallbacks).also { it.reset("") }
 
     @Test fun quotaFallsToFallbackAndSticks() = runTest {
         val main = Scripted("main", ModelError.QuotaExceeded())
@@ -77,20 +77,20 @@ class ModelCallerChainTest {
         val backup = Scripted("backup-rate-limit-fallback", null)
         val retry = RetryPolicy(maxRetries = 3, jitter = { 0.0 })
         val caller = ModelCaller(main, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF, retry, {}, { 0 }, fallbacks = listOf(backup))
-            .also { it.reset(" ") }
+            .also { it.reset("") }
         caller.ask(history, emptyList(), step = 1)
         assertEquals(1, main.calls)
         assertEquals(1, backup.calls)
     }
 
     @Test fun rateLimitWithoutFallbackRetriesUpToThePolicyLimit() = runTest {
-        // 单Model", "None备援:限流照Strategy的次数Retry(1 次请求 + 3 次Retry),用完原样交出。
+        // 单Model、None备援:限流照Strategy的次数Retry(1 次请求 + 3 次Retry),用完原样交出。
         RateLimitGovernor.reset()
         val err = ModelError.RateLimited(1L)
         val main = Scripted("main-rate-limit-single", err)
         val retry = RetryPolicy(maxRetries = 3, jitter = { 0.0 })
         val caller = ModelCaller(main, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF, retry, {}, { 0 })
-            .also { it.reset(" ") }
+            .also { it.reset("") }
         var thrown: Throwable? = null
         try { caller.ask(history, emptyList(), step = 1) } catch (e: ModelError) { thrown = e }
         RateLimitGovernor.reset()
@@ -98,7 +98,7 @@ class ModelCallerChainTest {
         assertEquals(4, main.calls)
     }
 
-    /** 任务主循环和前台同一条规则:Main model在别处撞了限流还在冷却,New任务先问备援", "不干等;备援答不出再回头等Main model。 */
+    /** 任务主循环和前台同一条规则:Main model在别处撞了限流还在冷却,New任务先问备援、不干等;备援答不出再回头等Main model。 */
     @Test fun coolingPrimaryIsSkippedForBackupThenRevisited() = runTest {
         RateLimitGovernor.reset { testScheduler.currentTime }
         try {
@@ -112,7 +112,7 @@ class ModelCallerChainTest {
             assertSame(backup, caller.lastMainUsed)
 
             // 备援答不出:回头等Main model冷却完再问它
-            caller.reset(" ")
+            caller.reset("")
             backup.fail = ModelError.QuotaExceeded()
             caller.ask(history, emptyList(), step = 1)
             assertEquals(2, backup.calls)
@@ -139,7 +139,7 @@ class ModelCallerChainTest {
     }
 
     @Test fun mixedFailureSurfacesPrimaryWithTrail() = runTest {
-        // Main model是可切Use的错", "备援是不可切Use的错:照样以Main model的错领头,备援的错进Records(MK-1 第 2 批)。
+        // Main model是可切Use的错、备援是不可切Use的错:照样以Main model的错领头,备援的错进Records(MK-1 第 2 批)。
         val mainErr = ModelError.RateLimited(null)
         val main = Scripted("main", mainErr)
         val backup = Scripted("backup", ModelError.BadResponse("HTTP 400 wrapped"))
@@ -168,7 +168,7 @@ class ModelCallerChainTest {
     }
 
     @Test fun singleModelFailureIsNotWrapped() = runTest {
-        // None备援", "只试过一个Model:原样交出,不Package ChainFailed。
+        // None备援、只试过一个Model:原样交出,不Package ChainFailed。
         val err = ModelError.BadResponse("HTTP 400 wrapped")
         val main = Scripted("main", err)
         val caller = caller(main, emptyList())
@@ -182,7 +182,7 @@ class ModelCallerChainTest {
         val main = Scripted("main", ModelError.Server(400))
         val backup = Scripted("backup", null)
         val caller = ModelCaller(main, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF,
-            RetryPolicy(maxRetries = 3, jitter = { 0.0 }), {}, { 0 }, fallbacks = listOf(backup)).also { it.reset(" ") }
+            RetryPolicy(maxRetries = 3, jitter = { 0.0 }), {}, { 0 }, fallbacks = listOf(backup)).also { it.reset("") }
         caller.ask(history, emptyList(), step = 1)
         assertEquals(1, main.calls)
         assertEquals(1, backup.calls)
@@ -194,7 +194,7 @@ class ModelCallerChainTest {
         val main = Scripted("main", ModelError.Server(500))
         val backup = Scripted("backup", null)
         val caller = ModelCaller(main, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF,
-            RetryPolicy(maxRetries = 3, jitter = { 0.0 }), {}, { 0 }, fallbacks = listOf(backup)).also { it.reset(" ") }
+            RetryPolicy(maxRetries = 3, jitter = { 0.0 }), {}, { 0 }, fallbacks = listOf(backup)).also { it.reset("") }
         caller.ask(history, emptyList(), step = 1)
         assertEquals(4, main.calls)
         assertEquals(1, backup.calls)
@@ -218,12 +218,12 @@ class ModelCallerChainTest {
         caller.ask(history, emptyList(), step = 1)
         assertSame(backup, caller.lastMainUsed)
         main.fail = null
-        caller.reset(" ")
+        caller.reset("")
         caller.ask(history, emptyList(), step = 2)
         assertSame(main, caller.lastMainUsed)
     }
 
-    /** 先给一条带私有字段的Reply", "之后按 [thenFail] Error的假Model;顺手RememberLast一次收到的历史。 */
+    /** 先给一条带私有字段的Reply、之后按 [thenFail] Error的假Model;顺手RememberLast一次收到的历史。 */
     private class Recorder(override val name: String, val first: ModelReply?, val thenFail: ModelError?) : ChatModel {
         override val capabilities = Capabilities(toolCalls = true, vision = true, contextTokens = 32_000, reasoning = false)
         var calls = 0
@@ -287,12 +287,12 @@ class ModelCallerChainTest {
     }
 
     @Test fun lightViewStripsUnrecordedReplies() = runTest {
-        // 一条Source未被Records的 assistant Reply(任务刚From", "replyOrigin 还是空的)发给Light model时,
+        // 一条Source未被Records的 assistant Reply(任务刚From、replyOrigin 还是空的)发给Light model时,
         // 仍须剥除私有字段,不能因为 map 为空就原样直送(审查 T-1112-b649d2 第 2 轮 D1)。
         val main = Recorder("main", null, null)
         val light = Recorder("light", null, null)
         val caller = ModelCaller(main, toolDispatcher(FakeScreen()), ModelRouter(main, light),
-            SpeedFlags.OFF, RetryPolicy.NONE, {}, { 0 }).also { it.reset(" ") }
+            SpeedFlags.OFF, RetryPolicy.NONE, {}, { 0 }).also { it.reset("") }
         val h = history + Message(Role.Assistant, richReply.parts, Author.Vexia Zovex)
         caller.ask(h, emptyList(), step = 1, using = light)
         val sent = light.seen.single { it.role == Role.Assistant }

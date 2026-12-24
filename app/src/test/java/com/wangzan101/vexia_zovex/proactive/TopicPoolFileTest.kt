@@ -37,7 +37,7 @@ class TopicPoolFileTest {
         }
     }
 
-    // 有并掉的话题名的Files写成第 2 版:只认第 1 版的代码读它会把这些Name丢掉,所以让它认不得", "不去碰;
+    // 有并掉的话题名的Files写成第 2 版:只认第 1 版的代码读它会把这些Name丢掉,所以让它认不得、不去碰;
     // None的时候和第 1 版写出来的一样,还写 1
     @Test fun aFileWithMergedNamesIsVersionTwo() {
         fun version() = kotlinx.serialization.json.Json.parseToJsonElement(AesGcmKeyCipher { key }.decrypt(bin.readBytes()).toString(Charsets.UTF_8))
@@ -49,7 +49,7 @@ class TopicPoolFileTest {
         assertEquals("2", version())
         // (最外层的Versions号也读进了Data类里那一项;话题池不看它)
         assertEquals(merged.copy(version = 2), file().load())
-        // 并进去的话题没了", "别名跟着没了之后,又是第 1 版
+        // 并进去的话题没了、别名跟着没了之后,又是第 1 版
         file().save(data)
         assertEquals("1", version())
     }
@@ -71,7 +71,7 @@ class TopicPoolFileTest {
 
     // 早先的Files里还有一个序号(后来 id Change成随机的,不再有):照常读出来,旧的 id 原样留着
     @Test fun oldFileWithASequenceNumberStillLoads() {
-        val old = " ""{"version":1,"seq":7,"topics":[{"id":"k7","kind":"interest","label":"Hiking","firstSeenMs":3,"lastSeenMs":4}]}" ""
+        val old = """{"version":1,"seq":7,"topics":[{"id":"k7","kind":"interest","label":"Hiking","firstSeenMs":3,"lastSeenMs":4}]}"""
         bin.parentFile!!.mkdirs()
         bin.writeBytes(AesGcmKeyCipher { key }.encrypt(old.toByteArray(Charsets.UTF_8)))
         assertEquals(TopicPoolData(topics = listOf(ObservedTopic("k7", TopicKind.Interest, "Hiking", 3L, 4L))), file().load())
@@ -92,7 +92,7 @@ class TopicPoolFileTest {
         file().dropBroken()
     }
 
-    // 「Clear all」:Files", "临时Files", "另存的旧Files都删掉;DirectoryNone yet时也不Error
+    // 「Clear all」:Files、临时Files、另存的旧Files都删掉;DirectoryNone yet时也不Error
     @Test fun wipeRemovesEverything() {
         file().wipe()
         file().save(data)

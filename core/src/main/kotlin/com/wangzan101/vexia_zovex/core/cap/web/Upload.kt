@@ -23,7 +23,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.withPortRef
 
 /**
  * 把Workspace里的Files交给页面Up的Files控件;要点Files控件,和Tap一样判不可逆。
- * How-tos是真实Tapping", "接住页面弹出的FilesChoose框,所以点的可以是FilesInput框本身(role file),也可以是页面自己做的「Select files」按钮
+ * How-tos是真实Tapping、接住页面弹出的FilesChoose框,所以点的可以是FilesInput框本身(role file),也可以是页面自己做的「Select files」按钮
  * (常见写法把真正的Input框藏起来,Reading the screen里None它);点了没弹出Choose框时Port报 upload_not_opened。
  */
 internal object Upload : WebTool {
@@ -62,7 +62,7 @@ internal object Upload : WebTool {
         return ctx.withPortRef(ref) { r -> ctx.action(ctx.web!!.upload(r!!.first, r.second, paths)) }
     }
 
-    /** /workspace/ Down", "None . 和 .. 段", "None连续斜杠的路径;其余交给 app 侧规范化后再判。 */
+    /** /workspace/ Down、None . 和 .. 段、None连续斜杠的路径;其余交给 app 侧规范化后再判。 */
     private fun workspaceShaped(p: String): Boolean {
         if (!p.startsWith(WORKSPACE_PREFIX) || "//" in p) return false
         return p.removePrefix(WORKSPACE_PREFIX).split('/').none { it == "." || it == ".." || it.isEmpty() }

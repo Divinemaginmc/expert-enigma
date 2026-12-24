@@ -6,8 +6,8 @@ import org.junit.Test
 import kotlin.math.roundToInt
 
 /**
- * 拿模拟的", "App 自己画的滚轮跑 [WheelDrags]:只能拖,读回的是选Medium项UpDown各 [radius] 项,选Medium项的Name可能带Status词。
- * 重现真机Up的时钟:24 hours的时", "分滚轮都循环,选Medium项叫「已选Medium，21」,UpDown是 20", "22。
+ * 拿模拟的、App 自己画的滚轮跑 [WheelDrags]:只能拖,读回的是选Medium项UpDown各 [radius] 项,选Medium项的Name可能带Status词。
+ * 重现真机Up的时钟:24 hours的时、分滚轮都循环,选Medium项叫「已选Medium，21」,UpDown是 20、22。
  */
 class WheelDragsTest {
     /**
@@ -92,7 +92,7 @@ class WheelDragsTest {
         assertEquals(7, w.value)
     }
 
-    /** 第一Down拖了没反应(拖得太短", "刚OK被当成点按):不当作到头,拖远一点再来。 */
+    /** 第一Down拖了没反应(拖得太短、刚OK被当成点按):不当作到头,拖远一点再来。 */
     @Test fun aDragWithNoEffectIsRetriedNotReportedAsTheEnd() {
         val w = Wheel(21, 24, wrap = true, deadDrags = 1)
         assertEquals(WheelDrags.Step.Done, run(w, "7").first)
@@ -107,7 +107,7 @@ class WheelDragsTest {
         assertEquals(21, w.value)
     }
 
-    /** 不循环的滚轮拖到了头", "往那边已经None项:才是到头。 */
+    /** 不循环的滚轮拖到了头、往那边已经None项:才是到头。 */
     @Test fun nonWrappingWheelStopsAtItsEnd() {
         val w = Wheel(8, 11, wrap = false)
         assertEquals(WheelDrags.Step.Stop("at_end"), run(w, "15").first)

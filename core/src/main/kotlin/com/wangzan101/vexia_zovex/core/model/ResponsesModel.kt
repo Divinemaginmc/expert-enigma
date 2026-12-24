@@ -42,10 +42,10 @@ enum class OpenAiServiceTier(val requestValue: String) {
 }
 
 /**
- * OpenAI Responses API type(`POST {base}/responses`),一律流式", "不在Server端存Conversations(`store:false`):每次把要用的Context都放在
+ * OpenAI Responses API type(`POST {base}/responses`),一律流式、不在Server端存Conversations(`store:false`):每次把要用的Context都放在
  * `input` 数组里发,系统Notes词放 `instructions`,Conversations里的系统MessagesChange成 developer Messages(system Messages条目有的Server端不收)。
  * Tools是 function Tools(`strict:false`,Vexia Zovex 的参数 schema 不按严格模式写);结果按 `function_call_output` 回给Model。
- * Thinking effort和速度仅在UserChoose时分别发 `reasoning.effort`", "`service_tier`。温度不发;ReplyUp限(`max_output_tokens`)
+ * Thinking effort和速度仅在UserChoose时分别发 `reasoning.effort`、`service_tier`。温度不发;ReplyUp限(`max_output_tokens`)
  * 只在Model资料写明了Up限时发([OutputLimit.known]),ChatGPT 套餐那条路不收,不发。
  *
  * ReasoningModel的思考:请求加密后的思考Content(`include: reasoning.encrypted_content`),原样存在这一回合第一个Tool calling的
@@ -54,10 +54,10 @@ enum class OpenAiServiceTier(val requestValue: String) {
  * Calls方每轮只执行一个Tool calling时([SingleToolCall]),带Tools的请求发 `parallel_tool_calls: false`;Server端回 400 点了它的名时
  * 去掉再发,这个Model之后都Don’t send([parallelRejected])。
  * 给了 [promptCacheKey](Conversations的会话号 [ModelSession.id])时发 `prompt_cache_key`:OpenAI 按Notes词开头和这个键把请求路由到同一处,
- * 所有User的系统Notes词和Tools都一样,Don’t send键时同一段Conversations的各步落在不同机器Up,缓存几乎不Medium;Server端回 400 点了它的名时同样去掉再发", "之后Don’t send。
+ * 所有User的系统Notes词和Tools都一样,Don’t send键时同一段Conversations的各步落在不同机器Up,缓存几乎不Medium;Server端回 400 点了它的名时同样去掉再发、之后Don’t send。
  *
  * 只有收到 `response.completed`(or `response.incomplete`)才算OK;流在这之前断开当作网络故障(会Retry)。
- * [chatGptPlan] 为真时请求用的是User的 ChatGPT 套餐额度:HTTP 429 是额度到了Up限", "403 是Account不能这样用,都不Retry。
+ * [chatGptPlan] 为真时请求用的是User的 ChatGPT 套餐额度:HTTP 429 是额度到了Up限、403 是Account不能这样用,都不Retry。
  * [accountLogin] 是用别家AccountSign in(如 xAI)时那一家的Name:HTTP 403 是订阅档位不能用这个API type([ModelError.AccountPlanNotAllowed])。
  */
 class ResponsesModel(
@@ -73,7 +73,7 @@ class ResponsesModel(
     private val reasoningEffort: String? = null,
     private val accountLogin: String? = null,
     private val serviceTier: OpenAiServiceTier? = null,
-    /** 固定 API key 那条路:每次请求现取密钥池里的一把;null 表示用 [token](订阅Sign in", "AccountSign in)。 */
+    /** 固定 API key 那条路:每次请求现取密钥池里的一把;null 表示用 [token](订阅Sign in、AccountSign in)。 */
     private val keySupplier: (() -> String?)? = null,
     /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带Up HTTP Status码,用OK了报一声(见 [KeyLedger])。 */
     private val keyLedger: KeyLedger? = null,
@@ -107,7 +107,7 @@ class ResponsesModel(
             val (status, retryAfter, text) = if (supplier == null) {
                 HttpSupport.stream(http, request(bearer, system, messages, tools, includeReasoning, serial, cacheKey), stream::accept)
             } else {
-                // 固定 Key:先按适配器自己的Speak法分类(401 是这把密钥被拒,余额不足", "ModelNone权等不算),
+                // 固定 Key:先按适配器自己的Speak法分类(401 是这把密钥被拒,余额不足、ModelNone权等不算),
                 // 只有真鉴权/真限流才照池里的记账UseDown一把Resend,和别的Conversations适配器同一套
                 requestWithKeyRotation({ supplier.invoke()?.takeIf { it.isNotBlank() } ?: bearer }, keyLedger,
                     { status, retryAfter, text -> httpError(status, retryAfter, text, errorBody(text)) }) { key ->
@@ -117,7 +117,7 @@ class ResponsesModel(
             }
             if (status in 200..299) {
                 if (text.isNotEmpty()) return stream.fromBody(text).also { reply ->
-                    reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.takeIf(String::isNotEmpty)?.let(onText)
+                    reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.takeIf(String::isNotEmpty)?.let(onText)
                 }
                 return stream.finish()
             }
@@ -176,7 +176,7 @@ class ResponsesModel(
         put("strict", false)
     }
 
-    /** 一条内部MessagesExpand成若干 `input` 条目:助手的话", "思考", "Tool calling;Tools结果各占一条;Text和Images合成一条Messages。 */
+    /** 一条内部MessagesExpand成若干 `input` 条目:助手的话、思考、Tool calling;Tools结果各占一条;Text和Images合成一条Messages。 */
     private fun serialize(m: Message): List<JsonObject> {
         if (m.role == Role.Assistant) return assistantItems(m)
         val out = mutableListOf<JsonObject>()
@@ -279,7 +279,7 @@ class ResponsesModel(
 
 /**
  * 读 Responses 的事件流:`response.output_text.delta` 是逐段Text,`response.output_item.done` 是做完的一项
- * (Messages", "Tool calling", "思考),`response.completed` / `response.incomplete` 收尾,`response.failed` / `error` 是Error。
+ * (Messages、Tool calling、思考),`response.completed` / `response.incomplete` 收尾,`response.failed` / `error` 是Error。
  */
 private class ResponsesStream(
     private val onText: (String) -> Unit,
@@ -318,7 +318,7 @@ private class ResponsesStream(
         return errorOf(code, message, e?.str("param")) ?: ModelError.BadResponse(listOfNotNull(code, message.take(200)).joinToString(" "))
     }
 
-    /** Server端没按流式回", "直接给了整个 response 对象。 */
+    /** Server端没按流式回、直接给了整个 response 对象。 */
     fun fromBody(text: String): ModelReply {
         val root = json.jsonObjectOrNull(text)
             ?: throw ModelError.BadResponse("BackContent不是合法 JSON")

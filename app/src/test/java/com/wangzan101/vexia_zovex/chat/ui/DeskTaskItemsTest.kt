@@ -12,7 +12,7 @@ import org.junit.Test
 class DeskTaskItemsTest {
     private val exchanges = listOf(
         Turn("帮我订日料,再查汇率", "OK,两件都交给后面了。", DeskTurn.STATUS, deskTasks = listOf("c1", "c2")),
-        Turn(" ", "订日料:Done", DeskTurn.REPORT_STATUS, deskTasks = listOf("c1")),
+        Turn("", "订日料:Done", DeskTurn.REPORT_STATUS, deskTasks = listOf("c1")),
         Turn("看DownTomorrow天气", "OK。", DeskTurn.STATUS, deskTasks = listOf("c3")),
     ).map(ChatReduce::fromTurn)
 
@@ -31,6 +31,6 @@ class DeskTaskItemsTest {
         assertEquals(listOf("c9", "c3", "c2", "c1"), items.map { it.taskId })
         assertEquals(view, items[2].view)
         assertEquals("查一Down美元汇率", items[2].goal)
-        assertEquals(" ", items[0].goal)
+        assertEquals("", items[0].goal)
     }
 }

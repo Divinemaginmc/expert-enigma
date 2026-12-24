@@ -25,7 +25,7 @@ internal fun TaskService.noteTaskUnlock() = taskRelock.unlocked(
 
 /**
  * 任务收尾时Calls([ignore] 是正在收尾的这个)。还有别的任务占着or等着Phone座位就等(只Chat的None等);都放开了才裁决:
- * 已锁→了结;不能锁(None障碍不在", "or还留着一页)→警告;Wait期里User动了主屏→等一段空闲再裁;
+ * 已锁→了结;不能锁(None障碍不在、or还留着一页)→警告;Wait期里User动了主屏→等一段空闲再裁;
  * 否则经全局动作回锁,并轮询等系统确认,两次不确认就Use成常驻警告。
  */
 internal suspend fun TaskService.finishTaskRelock(ignore: TaskRun? = null) = relockMutex.withLock {
@@ -51,7 +51,7 @@ internal suspend fun TaskService.finishTaskRelock(ignore: TaskRun? = null) = rel
         TaskRelock.Decision.LOCK -> Unit
     }
     repeat(2) {
-        // Retry间隙里来了New任务", "orUser动了Phone:这次回锁一律让位,重New裁决
+        // Retry间隙里来了New任务、orUser动了Phone:这次回锁一律让位,重New裁决
         when (decision()) {
             TaskRelock.Decision.NONE -> { clearUnlockGuardIfSafe(); return@withLock }
             TaskRelock.Decision.WAIT -> return@withLock
@@ -76,8 +76,8 @@ internal fun TaskService.systemLockConfirmed(keyguard: android.app.KeyguardManag
     keyguard.isKeyguardLocked && (!keyguard.isKeyguardSecure || keyguard.isDeviceLocked)
 
 /**
- * 解锁期间挂的常驻提醒:任务被Interrupt", "进程没了它也留在Notifications栏,提醒User检查锁屏。
- * Notifications发不出去(Permissions", "渠道被关)时回锁义务立不住,Calls方据此不去解锁。
+ * 解锁期间挂的常驻提醒:任务被Interrupt、进程没了它也留在Notifications栏,提醒User检查锁屏。
+ * Notifications发不出去(Permissions、渠道被关)时回锁义务立不住,Calls方据此不去解锁。
  */
 internal fun TaskService.startUnlockGuard(): Boolean {
     ensureChannels(this)
@@ -117,7 +117,7 @@ internal fun TaskService.notifyUnlockRecoveryNeeded(conversationId: String, stat
     ensureChannels(this)
     val safeStatus = status.takeIf { it.matches(Regex("[a-z_]{1,50}")) }.orEmpty()
     val message = if (safeStatus == DeviceAccess.KEYS_REFUSED) unlockKeysRefusedMessage()
-        else tr(R.string.unlock_recovery_body) + if (safeStatus.isBlank()) " " else " ($safeStatus)"
+        else tr(R.string.unlock_recovery_body) + if (safeStatus.isBlank()) "" else " ($safeStatus)"
     runCatching {
         getSystemService(NotificationManager::class.java).notify(nextResultId(),
             Notification.Builder(this, CHANNEL_ATTENTION).setSmallIcon(R.drawable.ic_notification)
@@ -127,6 +127,6 @@ internal fun TaskService.notifyUnlockRecoveryNeeded(conversationId: String, stat
     }
 }
 
-/** 解锁时Press key被系统Refuse(助手缺注入Permissions):Speak清没输进去", "不算输错,并按厂商点名Developer options里要开的开关。 */
+/** 解锁时Press key被系统Refuse(助手缺注入Permissions):Speak清没输进去、不算输错,并按厂商点名Developer options里要开的开关。 */
 internal fun unlockKeysRefusedMessage(): String =
     tr(R.string.device_unlock_keys_refused, tr(com.wangzan101.vexia_zovex.cap.phone.setup.ShellGrantHints.hintFor()))

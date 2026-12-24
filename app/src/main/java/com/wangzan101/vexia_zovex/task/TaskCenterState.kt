@@ -18,8 +18,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 
 /**
- * 任务RunningUser在同一Conversations里插的话:[Pending] 刚Send", "还没送到任务,[Received] 任务的收件箱已收Down(Next就处理),
- * [Joined] 已交给Current任务的Model,[Next] 任务已收尾", "作为Down一件事,[Cancelled] StoporCurrent任务收尾时没用Up的Remote插话,[Withdrawn] User已撤回。
+ * 任务RunningUser在同一Conversations里插的话:[Pending] 刚Send、还没送到任务,[Received] 任务的收件箱已收Down(Next就处理),
+ * [Joined] 已交给Current任务的Model,[Next] 任务已收尾、作为Down一件事,[Cancelled] StoporCurrent任务收尾时没用Up的Remote插话,[Withdrawn] User已撤回。
  */
 enum class SteerState { Pending, Received, Joined, Next, Cancelled, Withdrawn }
 
@@ -27,7 +27,7 @@ enum class SteerState { Pending, Received, Joined, Next, Cancelled, Withdrawn }
 val SteerState.unconsumed: Boolean get() = this == SteerState.Pending || this == SteerState.Received
 
 /**
- * [interrupted] 是这句插话撤掉的那段Reply里User已经看到的字;[finished] 是这句插话交给Model之前", "已经Speak完Show出来的Reply。
+ * [interrupted] 是这句插话撤掉的那段Reply里User已经看到的字;[finished] 是这句插话交给Model之前、已经Speak完Show出来的Reply。
  * 两者都Show在插话Up方;None时为 null。
  */
 data class SteerNote(
@@ -125,18 +125,18 @@ class TaskCenterState(lowRam: Boolean) {
     /** ShowMedium的任务收到的插话和它们的去向。 */
     val _steers = MutableStateFlow<List<SteerNote>>(emptyList())
     val steers: StateFlow<List<SteerNote>> = _steers.asStateFlow()
-    /** Stop之后正在写交代的那几次运行(运行编号);写OK记进Conversations", "or写不成,就拿掉。 */
+    /** Stop之后正在写交代的那几次运行(运行编号);写OK记进Conversations、or写不成,就拿掉。 */
     val _summarizing = MutableStateFlow<Set<String>>(emptySet())
     val summarizing: StateFlow<Set<String>> = _summarizing.asStateFlow()
     /**
-     * 收尾后还在补写交代(Stop的交代", "Could not finish it前的进度)的会话。收尾前登记", "写OKor写不成再拿掉,
+     * 收尾后还在补写交代(Stop的交代、Could not finish it前的进度)的会话。收尾前登记、写OKor写不成再拿掉,
      * 前台据此等交代写OK再带回所属的Chat([com.wangzan101.vexia_zovex.frontdesk.AppDeskTaskPort.closingNote])。
      */
     val _closing = MutableStateFlow<Set<String>>(emptySet())
     val closing: StateFlow<Set<String>> = _closing.asStateFlow()
     val _frames = MutableStateFlow<Bitmap?>(null)
     val frames: StateFlow<Bitmap?> = _frames.asStateFlow()
-    /** ShowMedium任务的Small窗Input口:只有建了Virtual display", "开着「直接Actions」开关时才有,屏释放后回到 null。 */
+    /** ShowMedium任务的Small窗Input口:只有建了Virtual display、开着「直接Actions」开关时才有,屏释放后回到 null。 */
     val _pipInput = MutableStateFlow<com.wangzan101.vexia_zovex.cap.phone.display.PipInput?>(null)
     val pipInput: StateFlow<com.wangzan101.vexia_zovex.cap.phone.display.PipInput?> = _pipInput.asStateFlow()
     /** ShowMedium任务的Small窗目标Sound是否被UserRestore过:按钮据此Show「Turn sound back on」or「Mute」。 */

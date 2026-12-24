@@ -2,8 +2,8 @@ package com.wangzan101.vexia_zovex.core.cap.root
 
 /**
  * 一条 Root command会不会Change动东西:Read only的直接跑,会Change的询问时先问User。拿不准一律当作会Change:
- * 不认识的命令", "命令替Use", "Write file的重定向", "here-doc", "把字交给另一个 shell or解释器的,都算会Change。
- * 按 sh 的写法切开(引号", "转义", "; && || | & Use行", "括号),每一段单独判,AllRead only才算Read only。
+ * 不认识的命令、命令替Use、Write file的重定向、here-doc、把字交给另一个 shell or解释器的,都算会Change。
+ * 按 sh 的写法切开(引号、转义、; && || | & Use行、括号),每一段单独判,AllRead only才算Read only。
  */
 object RootCommandClass {
     enum class Kind { ReadOnly, Changes }
@@ -17,7 +17,7 @@ object RootCommandClass {
         return if (commands.all(::readOnly)) Kind.ReadOnly else Kind.Changes
     }
 
-    /** 只看", "不Change的命令(参数怎么写都不会写东西的)。 */
+    /** 只看、不Change的命令(参数怎么写都不会写东西的)。 */
     private val READERS = setOf(
         "ls", "cat", "head", "tail", "wc", "stat", "du", "df", "grep", "egrep", "fgrep", "id", "whoami", "uname", "getprop",
         "ps", "pwd", "echo", "printf", "file", "md5sum", "sha1sum", "sha256sum", "sha512sum", "readlink", "realpath",
@@ -29,7 +29,7 @@ object RootCommandClass {
     /** dumpsys 里会ChangeStatus的子命令(如 `dumpsys battery set`)。 */
     private val DUMPSYS_WRITES = setOf("set", "reset", "unplug", "force-idle", "unforce", "enable", "disable", "step", "whitelist", "tempwhitelist", "put", "delete", "clear")
 
-    /** `pm`", "`cmd package` 里Read only的子命令。 */
+    /** `pm`、`cmd package` 里Read only的子命令。 */
     private val PM_READ = setOf(
         "list", "path", "dump", "resolve-activity", "query-activities", "query-services", "query-receivers",
         "get-install-location", "get-max-users", "get-max-running-users", "has-feature", "get-app-links", "get-privapp-permissions",
@@ -53,13 +53,13 @@ object RootCommandClass {
 
     private fun readOnly(words: List<String>): Boolean {
         val assignments = words.takeWhile(ASSIGNMENT::matches)
-        // PATH", "LD_PRELOAD 等变量可以Change变实际运行的程序。只Allow常见的LanguageSettings。
+        // PATH、LD_PRELOAD 等变量可以Change变实际运行的程序。只Allow常见的LanguageSettings。
         if (assignments.any { it.substringBefore('=') !in LOCALE_ASSIGNMENTS }) return false
         val rest = words.drop(assignments.size)
         if (rest.isEmpty()) return true
         var name = rest[0]
         var args = rest.drop(1)
-        // 命令名是变量", "带引号拼出来的:看不清
+        // 命令名是变量、带引号拼出来的:看不清
         if ('$' in name) return false
         name = name.removePrefix("$SYSTEM_COMMAND_PATH/")
         if ('/' in name) return false
@@ -75,7 +75,7 @@ object RootCommandClass {
             "sort" -> args.none { (it.startsWith("-") && !it.startsWith("--") && 'o' in it) || it.startsWith("--output") }
             "uniq" -> args.count { !it.startsWith("-") } <= 1
             "find" -> args.none { it in FIND_WRITES }
-            // sed Script可Write file", "执行子命令,-f 还会读另一份Script;不做不完整的事后猜测,一律走确认
+            // sed Script可Write file、执行子命令,-f 还会读另一份Script;不做不完整的事后猜测,一律走确认
             "logcat" -> logcatReadOnly(args)
             "dmesg" -> args.none { it in DMESG_WRITES }
             "mount" -> args.isEmpty()
@@ -119,7 +119,7 @@ object RootCommandClass {
         return true
     }
 
-    /** sqlite3 [选项] 库Files SQL…:SQL 每一句都Read only才算。没给 SQL(会从StandardInput读)", "不认识的选项都算会Change。 */
+    /** sqlite3 [选项] 库Files SQL…:SQL 每一句都Read only才算。没给 SQL(会从StandardInput读)、不认识的选项都算会Change。 */
     private fun sqliteReadOnly(args: List<String>): Boolean {
         val sql = mutableListOf<String>()
         var db: String? = null
@@ -152,12 +152,12 @@ object RootCommandClass {
         }
     }
 
-    /** 混在 SELECT 里也算会Change的字(子句里藏着的写语句", "加载Extensions)。 */
+    /** 混在 SELECT 里也算会Change的字(子句里藏着的写语句、加载Extensions)。 */
     private val WRITE_SQL = listOf("insert", "update", "delete", "replace", "drop", "create", "alter", "attach", "detach", "vacuum", "reindex", "load_extension", "writefile", "edit")
 
     /**
      * 按 sh 的写法切成一段段简单命令(每段是去掉引号后的词)。遇到看不清的写法Back null(当作会Change):
-     * 命令替Use", "进程替Use", "here-doc", "读写Open", "写到 /dev/null 以外的重定向", "没收尾的引号。
+     * 命令替Use、进程替Use、here-doc、读写Open、写到 /dev/null 以外的重定向、没收尾的引号。
      */
     private fun split(command: String): List<List<String>>? {
         val commands = mutableListOf<List<String>>()
@@ -197,7 +197,7 @@ object RootCommandClass {
                     if (inWord && word.all(Char::isDigit)) { word.clear(); inWord = false } else endWord()
                     i += if (c == '&') 2 else 1
                     if (command.getOrNull(i) == '>' || command.getOrNull(i) == '|') i++
-                    // >&2", ">&- 是Copy", "Turn off描述符,不Write file
+                    // >&2、>&- 是Copy、Turn off描述符,不Write file
                     if (command.getOrNull(i) == '&') {
                         i++
                         val fd = command.drop(i).takeWhile { it.isDigit() || it == '-' }
@@ -213,7 +213,7 @@ object RootCommandClass {
                 }
                 c == '<' -> {
                     if (inWord && word.all(Char::isDigit)) { word.clear(); inWord = false } else endWord()
-                    // here-doc", "读写Open", "进程替Use
+                    // here-doc、读写Open、进程替Use
                     if (next == '<' || next == '>' || next == '(') return null
                     i++
                     while (command.getOrNull(i)?.isWhitespace() == true) i++

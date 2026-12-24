@@ -52,8 +52,8 @@ import com.wangzan101.vexia_zovex.chat.ui.ChatWithDrawer
 import com.wangzan101.vexia_zovex.chat.ui.TaskActions
 
 /**
- * SidebarProject分组 UI Test:New project并在其Medium发起Conversations", "Chat页顶部ShowProject胶囊", "
- * 折叠/ExpandProject", "Rename project", "以及DeleteProject时ClearMembersConversations并保留独立Conversations。
+ * SidebarProject分组 UI Test:New project并在其Medium发起Conversations、Chat页顶部ShowProject胶囊、
+ * 折叠/ExpandProject、Rename project、以及DeleteProject时ClearMembersConversations并保留独立Conversations。
  */
 @RunWith(AndroidJUnit4::class)
 class ProjectDrawerUiTest {
@@ -144,7 +144,7 @@ class ProjectDrawerUiTest {
             save.performClick()
             compose.onNodeWithText(context.getString(R.string.drawer_project_env_invalid, "1")).assertExists()
 
-            field.performTextReplacement(" ")
+            field.performTextReplacement("")
             assertTrue(dir.setWritable(false, false))
             save.performClick()
             compose.onNodeWithText(context.getString(R.string.device_access_save_failed)).assertExists()
@@ -210,7 +210,7 @@ class ProjectDrawerUiTest {
         val vm = vm(projectImpact = ProjectDeleteImpact(conversations = 2, runningTasks = 1, schedules = 2))
         show(vm, drawerOpen = true)
 
-        // SidebarLeft边只有两条线:24 放普通Conversations,60 放导航Text", "Project名", "Project里的Conversations;Right边一条线离边 24
+        // SidebarLeft边只有两条线:24 放普通Conversations,60 放导航Text、Project名、Project里的Conversations;Right边一条线离边 24
         fun bounds(node: androidx.compose.ui.test.SemanticsMatcher) = compose.onAllNodes(node, useUnmergedTree = true)[0].getUnclippedBoundsInRoot()
         val drawer = bounds(hasTestTag("drawer"))
         fun fromLeft(node: androidx.compose.ui.test.SemanticsMatcher) = (bounds(node).left - drawer.left).value

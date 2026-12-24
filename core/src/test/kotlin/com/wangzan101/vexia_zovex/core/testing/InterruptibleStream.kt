@@ -11,12 +11,12 @@ import kotlinx.coroutines.awaitCancellation
 
 /**
  * 给 [inner] 套一层流式Output,用来测插话打断:第一次请求依次送出 [chunks](每段是到此为止的可见全文,
- * 空串表示重来", "清掉),然后停住,直到被撤掉;这次请求不记进 [inner]。之后的请求照 [inner] 的剧本Reply,整段Text一次送出。
+ * 空串表示重来、清掉),然后停住,直到被撤掉;这次请求不记进 [inner]。之后的请求照 [inner] 的剧本Reply,整段Text一次送出。
  */
 class InterruptibleStream(private val inner: FakeChatModel, private val chunks: List<String>) : StreamingChatModel {
     override val name: String get() = inner.name
     override val capabilities: Capabilities get() = inner.capabilities
-    /** 第一次请求已经送完 [chunks]", "停住了。 */
+    /** 第一次请求已经送完 [chunks]、停住了。 */
     val entered = CompletableDeferred<Unit>()
     /** 第一次请求被撤掉了。 */
     var cancelled = false
@@ -43,7 +43,7 @@ class InterruptibleStream(private val inner: FakeChatModel, private val chunks: 
             try { awaitCancellation() } finally { cancelled = true }
         }
         return inner.complete(system, messages, tools).also { reply ->
-            reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.takeIf(String::isNotEmpty)?.let(onText)
+            reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.takeIf(String::isNotEmpty)?.let(onText)
         }
     }
 }

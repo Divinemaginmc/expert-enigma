@@ -28,7 +28,7 @@ private const val RATE_LIMIT_MAX_SEC = 15
 private const val RATE_LIMIT_DEFAULT_SEC = 2
 private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 private val OCTET_MEDIA = "application/octet-stream".toMediaType()
-private val TOKEN_REGEX = Regex(" ""^\d{5,16}:[A-Za-z0-9_-]{20,}$" "")
+private val TOKEN_REGEX = Regex("""^\d{5,16}:[A-Za-z0-9_-]{20,}$""")
 
 /** Persisted Telegram bot + owner binding. */
 @Serializable
@@ -36,7 +36,7 @@ data class TelegramAccount(
     val botToken: String,
     val botId: Long,
     val botUsername: String,
-    val botName: String = " ",
+    val botName: String = "",
     val ownerUserId: Long,
     val ownerChatId: Long,
     val ownerUsername: String? = null,
@@ -46,15 +46,15 @@ data class TelegramAccount(
 @Serializable
 data class TelegramBotInfo(
     val id: Long,
-    val username: String = " ",
-    @SerialName("first_name") val firstName: String = " ",
+    val username: String = "",
+    @SerialName("first_name") val firstName: String = "",
 )
 
 @Serializable
 data class TelegramUser(
     val id: Long,
     @SerialName("is_bot") val isBot: Boolean = false,
-    @SerialName("first_name") val firstName: String = " ",
+    @SerialName("first_name") val firstName: String = "",
     @SerialName("last_name") val lastName: String? = null,
     val username: String? = null,
 ) {
@@ -67,13 +67,13 @@ data class TelegramUser(
 @Serializable
 data class TelegramChat(
     val id: Long,
-    val type: String = " ",
+    val type: String = "",
 )
 
 @Serializable
 data class TelegramPhotoSize(
     @SerialName("file_id") val fileId: String,
-    @SerialName("file_unique_id") val fileUniqueId: String = " ",
+    @SerialName("file_unique_id") val fileUniqueId: String = "",
     val width: Int = 0,
     val height: Int = 0,
     @SerialName("file_size") val fileSize: Long? = null,
@@ -110,7 +110,7 @@ data class TelegramMessage(
 ) {
     fun userText(): String = (text ?: caption).orEmpty().trim()
 
-    /** 带了Images以外的Attachments(Voice", "Audio", "Video", "动图", "贴纸", "不是Images的Files)。 */
+    /** 带了Images以外的Attachments(Voice、Audio、Video、动图、贴纸、不是Images的Files)。 */
     fun hasNonImageAttachment(): Boolean =
         voice != null || audio != null || video != null || videoNote != null || animation != null || sticker != null ||
             (document != null && !document.mimeType.orEmpty().lowercase().startsWith("image/"))
@@ -172,7 +172,7 @@ private data class SendChatActionRequest(
     val action: String,
 )
 
-/** [retryAfterSec]:被限流(429)时Server端让等多少秒;别的错误", "它没Speak时为 null。 */
+/** [retryAfterSec]:被限流(429)时Server端让等多少秒;别的错误、它没Speak时为 null。 */
 class TelegramApiException(val code: Int, message: String, val retryAfterSec: Int? = null) :
     IOException(message), com.wangzan101.vexia_zovex.core.run.ChannelRejection
 
@@ -182,7 +182,7 @@ internal fun telegramRetryDelayMs(retryAfterSec: Int?): Long =
 class TelegramHttpException(val httpCode: Int) : IOException("Telegram HTTP $httpCode")
 
 /**
- * Bot API Refuse了这个 token(401 Undo", "404 作废):Retry不会OK,要UserLink again。
+ * Bot API Refuse了这个 token(401 Undo、404 作废):Retry不会OK,要UserLink again。
  * 错误体能解析时是 [TelegramApiException],解析不了时是 [TelegramHttpException],两种都算。
  */
 fun Throwable.isRevokedToken(): Boolean = when (this) {
@@ -343,9 +343,9 @@ class TelegramApi(
     }
 
     /**
-     * 被限流(HTTP 429)时按Server端给的秒数等一次", "把同一个请求Resend一次;别的错误", "Resend还被拒照旧抛。
+     * 被限流(HTTP 429)时按Server端给的秒数等一次、把同一个请求Resend一次;别的错误、Resend还被拒照旧抛。
      * 长Reply分片连着发时同一个会话Large约只放行每秒一条,不等的话第二条起整份Reply记成Could not send trace。
-     * Discord", "Slack 的出口也是这么做的。OkHttp 的 Call 不能Submit两次,Retry要New,所以这里收 [Request]。
+     * Discord、Slack 的出口也是这么做的。OkHttp 的 Call 不能Submit两次,Retry要New,所以这里收 [Request]。
      */
     private suspend fun executeCall(request: Request): String {
         var attempt = 0

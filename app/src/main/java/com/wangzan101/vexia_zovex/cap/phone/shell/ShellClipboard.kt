@@ -14,7 +14,7 @@ import java.lang.reflect.Method
 /**
  * shell 进程直接访问系统Clipboard。有的系统里 ClipboardManager 读Clipboard前会先读 Settings,
  * 但 app_process None普通 App 的进程登记,不能经 ActivityThread Get ContentProvider。
- * Binder 仍按Package名", "uid", "User和Device检查Permissions;这里只避开 Java Package装层额外的 Settings 查询。
+ * Binder 仍按Package名、uid、User和Device检查Permissions;这里只避开 Java Package装层额外的 Settings 查询。
  * 认不出的API type(例如EarlierVersions的签名)退回 ClipboardManager,行为与以前一样。
  */
 @SuppressLint("PrivateApi")
@@ -57,11 +57,11 @@ internal class ShellClipboard(private val context: Context) {
         val s = String::class.java
         val i = Int::class.javaPrimitiveType!!
         val candidates = listOf(
-            // Android 14+:Package名", "attributionTag", "userId", "deviceId
+            // Android 14+:Package名、attributionTag、userId、deviceId
             arrayOf(s, s, i, i),
-            // Android 12–13:Package名", "attributionTag", "userId
+            // Android 12–13:Package名、attributionTag、userId
             arrayOf(s, s, i),
-            // 有的系统把Read扩成:Package名", "Apply名", "隐私栈", "attributionTag", "userId", "deviceId", "是否UserActions
+            // 有的系统把Read扩成:Package名、Apply名、隐私栈、attributionTag、userId、deviceId、是否UserActions
             arrayOf(s, s, s, s, i, i, Boolean::class.javaPrimitiveType!!),
         )
         return candidates.firstNotNullOfOrNull { runCatching { type.getMethod(name, *it) }.getOrNull() }
@@ -71,7 +71,7 @@ internal class ShellClipboard(private val context: Context) {
         val userId = Process.myUid() / 100_000
         val args: Array<Any?> = when (method.parameterTypes.size) {
             // BackgroundSave/还原不是User点「Paste」,不伪造UserActions;隐私栈与框架DefaultValue一样为空。
-            7 -> arrayOf(ShellContext.SHELL_PACKAGE, callerLabel, " ", null, userId, 0, false)
+            7 -> arrayOf(ShellContext.SHELL_PACKAGE, callerLabel, "", null, userId, 0, false)
             // ShellContext 是DefaultDevice的系统Context,与原 ClipboardManager Use的Device一致。
             4 -> arrayOf(ShellContext.SHELL_PACKAGE, null, userId, 0)
             else -> arrayOf(ShellContext.SHELL_PACKAGE, null, userId)

@@ -14,7 +14,7 @@ class WebUrlPolicyTest {
         assertNull(WebUrlPolicy.checkNavigable("HTTPS://Example.com"))
         for (u in listOf(
             "file:///sdcard/a.html", "content://x/y", "javascript:alert(1)", "data:text/html,hi",
-            "intent://x#Intent;package=com.example.app;end", "weixin://dl/scan", " ", "example.com", "https://",
+            "intent://x#Intent;package=com.example.app;end", "weixin://dl/scan", "", "example.com", "https://",
         )) assertNotNull(u, WebUrlPolicy.checkNavigable(u))
     }
 

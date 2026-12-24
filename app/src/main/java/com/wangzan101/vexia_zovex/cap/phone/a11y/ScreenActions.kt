@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
- * 点 / 滑 / 滚 / Back等动作:Down发触摸", "Tap", "Scroll", "Press key,并核对结果。
+ * 点 / 滑 / 滚 / Back等动作:Down发触摸、Tap、Scroll、Press key,并核对结果。
  * 共享 [AndroidScreen] 的字段与方法经 [screen] 后向Quoted访问。
  */
 internal class ScreenActions(private val screen: AndroidScreen) {
@@ -82,7 +82,7 @@ internal class ScreenActions(private val screen: AndroidScreen) {
             if (at == null) return@withContext COVERED
             return@withContext screen.verified(relocatedTo = relocatedTo, spot = spot) { screen.holdAt(at, holdMs) }
         }
-        // 控件Speak接Down了Long-pressing", "画面却没动(有的 App 自己认按住手势,Long-pressing动作BackOK但什么都不开):原地补按住一次。
+        // 控件Speak接Down了Long-pressing、画面却没动(有的 App 自己认按住手势,Long-pressing动作BackOK但什么都不开):原地补按住一次。
         // Menu开了画面就变了,不会补,也就不会把刚开的Menu点掉
         screen.verified(
             relocatedTo = relocatedTo,
@@ -146,8 +146,8 @@ internal class ScreenActions(private val screen: AndroidScreen) {
     }
 
     /**
-     * 停留时顺手轻轻滚一Down:在占了Large半屏的那块可ScrollContent(信息流", "正文)正Medium慢慢划 [fraction] 个屏High,停稳再抬手", "不甩。
-     * 弹着Input法", "Input框拿着焦点", "Up面盖着别的窗口(弹框", "浮层)", "None够Large的可ScrollContent时不滚。
+     * 停留时顺手轻轻滚一Down:在占了Large半屏的那块可ScrollContent(信息流、正文)正Medium慢慢划 [fraction] 个屏High,停稳再抬手、不甩。
+     * 弹着Input法、Input框拿着焦点、Up面盖着别的窗口(弹框、浮层)、None够Large的可ScrollContent时不滚。
      */
     suspend fun idleScroll(fraction: Double): Boolean = withContext(Dispatchers.IO) {
         if (!screen.hasDisplay || screen.textInput.imeBox() != null || screen.focusedEditable() != null) return@withContext false
@@ -198,7 +198,7 @@ internal class ScreenActions(private val screen: AndroidScreen) {
         screen.touch(screen.pacing.within(rect.left, rect.top, rect.right, rect.bottom))
 
     private companion object {
-        /** 要触摸的地方在Input法Down面:什么都没点,让Model先Collapse键盘", "重读画面。 */
+        /** 要触摸的地方在Input法Down面:什么都没点,让Model先Collapse键盘、重读画面。 */
         val COVERED = ActionResult.Failed("keyboard_covered", "Hide the keyboard (e.g. press Back) and read the screen again before tapping.")
     }
 }

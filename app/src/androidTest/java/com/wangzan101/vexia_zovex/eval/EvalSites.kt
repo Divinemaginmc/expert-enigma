@@ -23,7 +23,7 @@ object EvalSites {
         WebViewAssetLoader.Builder().setDomain("$site$SUFFIX").addPathHandler("/", Files(context, site)).build()
     }
 
-    /** 每题开跑前清掉模拟网站的Web存储:Up一题", "Up一轮Remember的Submit和Sign in不留到这一题。 */
+    /** 每题开跑前清掉模拟网站的Web存储:Up一题、Up一轮Remember的Submit和Sign in不留到这一题。 */
     suspend fun clearStorage() = withContext(Dispatchers.Main) {
         origins.forEach { WebStorage.getInstance().deleteOrigin(it) }
     }

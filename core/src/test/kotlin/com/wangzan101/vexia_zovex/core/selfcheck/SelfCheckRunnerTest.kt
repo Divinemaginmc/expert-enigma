@@ -51,7 +51,7 @@ class SelfCheckRunnerTest {
 
     @Test
     fun independentChecksRunTogether() = runTest {
-        // Built-in browser", "Sandbox", "助手各要 4 秒:并行跑时整次约 4 秒,不是一个接一个等十几秒
+        // Built-in browser、Sandbox、助手各要 4 秒:并行跑时整次约 4 秒,不是一个接一个等十几秒
         val port = FakePort(
             facts,
             mapOf(
@@ -70,7 +70,7 @@ class SelfCheckRunnerTest {
 
     @Test
     fun checksThatShareTheVirtualScreenNeverOverlap() = runTest {
-        // Taps and typing", "持续观察", "主屏检查都落在同一块Virtual displayUp:后一项要等前一项跑完(不管它成没成)
+        // Taps and typing、持续观察、主屏检查都落在同一块Virtual displayUp:后一项要等前一项跑完(不管它成没成)
         val deviceFacts = facts
         val active = mutableSetOf<SelfCheck>()
         var overlap: String? = null
@@ -169,7 +169,7 @@ class SelfCheckRunnerTest {
 
     @Test
     fun theTotalBudgetLimitsWhatStartsLate() = runTest {
-        // 总预算 6 秒:助手用掉 4 秒,Virtual display 4 秒后才From", "只剩 2 秒,要跑 4 秒的活按 2 秒超时
+        // 总预算 6 秒:助手用掉 4 秒,Virtual display 4 秒后才From、只剩 2 秒,要跑 4 秒的活按 2 秒超时
         val port = FakePort(
             facts,
             mapOf(

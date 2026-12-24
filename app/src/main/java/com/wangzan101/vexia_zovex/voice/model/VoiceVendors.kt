@@ -22,13 +22,13 @@ data class VendorField(
 )
 
 /**
- * 一个文本ProvidersAccount和这家VoiceAccount是同一把 Key:ChatAccount的Address在 [host](路径以 [pathPrefix] 开头)", "
+ * 一个文本ProvidersAccount和这家VoiceAccount是同一把 Key:ChatAccount的Address在 [host](路径以 [pathPrefix] 开头)、
  * API type类型在 [kinds] 里时,这家的Speech models直接借那个Account用(见 [ProviderVoiceOffers])。
  * [variant] 是这家VoiceAccount里对应的Server id(带地区的厂商靠它分地区);null 即厂商 id。
  */
 data class ChatAccountLink(
     val host: String,
-    val pathPrefix: String = " ",
+    val pathPrefix: String = "",
     val kinds: Set<ProviderConfig.Kind> = OPENAI_LIKE_KINDS,
     val variant: String? = null,
 ) {
@@ -210,7 +210,7 @@ object VoiceVendors {
         id = "bailian", name = "Alibaba Cloud Bailian",
         fields = listOf(key, VendorField(F_REGION, secret = false, choices = listOf(REGION_BEIJING, REGION_SINGAPORE)),
             VendorField(F_WORKSPACE, secret = false, optional = true)),
-        preview = bailianModels("bailian:beijing", BailianRegion.Beijing, " "),
+        preview = bailianModels("bailian:beijing", BailianRegion.Beijing, ""),
         build = { v ->
             val apiKey = need(v, F_API_KEY)
             val region = if (v[F_REGION] == REGION_SINGAPORE) BailianRegion.Singapore else BailianRegion.Beijing
@@ -227,10 +227,10 @@ object VoiceVendors {
         builtins = { id ->
             when {
                 id.endsWith(TOKEN_PLAN) -> tokenPlanModels(id)
-                else -> bailianModels(id, if (id.endsWith(REGION_SINGAPORE)) BailianRegion.Singapore else BailianRegion.Beijing, " ")
+                else -> bailianModels(id, if (id.endsWith(REGION_SINGAPORE)) BailianRegion.Singapore else BailianRegion.Beijing, "")
             }
         },
-        // 通义千问(按量计费的 DashScope Key)", "百炼 Token Plan 的文本Account,同一把 Key 就能用这家的Voice
+        // 通义千问(按量计费的 DashScope Key)、百炼 Token Plan 的文本Account,同一把 Key 就能用这家的Voice
         chatAccounts = listOf(
             ChatAccountLink("dashscope.aliyuncs.com", variant = "bailian:$REGION_BEIJING"),
             ChatAccountLink("dashscope-intl.aliyuncs.com", variant = "bailian:$REGION_SINGAPORE"),
@@ -409,7 +409,7 @@ object VoiceVendors {
         },
     )
 
-    // 腾讯Cloud(SecretId/SecretKey)", "讯飞", "Azure", "ElevenLabs", "Deepgram:文本Providers那边None同一把 Key 的Account,不声明 chatAccounts
+    // 腾讯Cloud(SecretId/SecretKey)、讯飞、Azure、ElevenLabs、Deepgram:文本Providers那边None同一把 Key 的Account,不声明 chatAccounts
 
     /** Display order: domestic first, then global. */
     val all: List<VoiceVendor> = listOf(

@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.core.screen.uistate
 
 /**
  * 判动作效果用的All门槛,集Medium在一处。都是先定的初Value,要按真机UpRemember的运行(动作前后的界面与结果)校准,
- * Change动时连同 ActionEffectTest", "FrameDiffTest 的样例一起看。坐标都按 0–999 归一化。
+ * Change动时连同 ActionEffectTest、FrameDiffTest 的样例一起看。坐标都按 0–999 归一化。
  */
 object EffectTuning {
     // ---- 界面结构 ----

@@ -19,11 +19,11 @@ import java.nio.file.Paths
 import java.nio.file.StandardOpenOption
 import java.util.UUID
 
-/** Copy分支Workspace的结果:[skipped] 是没收Down的项(符号链接", "越界路径", "非常规Files);[truncated] 为 true 时有Directory超过Up限,那个Directory一个Files都没Copy。 */
+/** Copy分支Workspace的结果:[skipped] 是没收Down的项(符号链接、越界路径、非常规Files);[truncated] 为 true 时有Directory超过Up限,那个Directory一个Files都没Copy。 */
 data class BranchCopyResult(
     val copied: Int,
     val skipped: Int = 0,
-    /** 超过Up限", "Medium止Copy。 */
+    /** 超过Up限、Medium止Copy。 */
     val truncated: Boolean = false,
     val missingHistoryFiles: List<String> = emptyList(),
 )
@@ -33,12 +33,12 @@ enum class RetryAttachmentStatus { COPIED, MISSING, OVER_LIMIT, FAILED }
 
 data class RetryAttachmentResult(val path: String, val status: RetryAttachmentStatus, val sizeBytes: Long? = null)
 
-/** 分支时Copy源Chat workspaces(Attachments inbox/ 和Generate的Audio", "Images", "Video out/audio", "out/images", "out/video);阶段 2 由Conversations视图注入。 */
+/** 分支时Copy源Chat workspaces(Attachments inbox/ 和Generate的Audio、Images、Video out/audio、out/images、out/video);阶段 2 由Conversations视图注入。 */
 interface BranchWorkspace {
     /**
-     * Copy源Conversation workspaces的 inbox/ 和Generate的Audio", "Images", "Video(out/audio", "out/images", "out/video);目标Workspace不存在就建。
-     * 四个Directory各自Copy,[maxBytes] 各算各的;源None的Directory", "CopyError的Directory不计入,不影响其余Directory;BackValue是其余Directory结果的合计。
-     * 源和目标是同一个Workspace", "源Workspace/SandboxUnavailable", "四个Directory都None结果时Back null;目标已有的Directory不覆盖,每个记 skipped = 1。
+     * Copy源Conversation workspaces的 inbox/ 和Generate的Audio、Images、Video(out/audio、out/images、out/video);目标Workspace不存在就建。
+     * 四个Directory各自Copy,[maxBytes] 各算各的;源None的Directory、CopyError的Directory不计入,不影响其余Directory;BackValue是其余Directory结果的合计。
+     * 源和目标是同一个Workspace、源Workspace/SandboxUnavailable、四个Directory都None结果时Back null;目标已有的Directory不覆盖,每个记 skipped = 1。
      */
     suspend fun copyInbox(
         sourceId: String,
@@ -64,7 +64,7 @@ interface BranchWorkspace {
     }
 }
 
-/** PhoneUp的实现:两个Workspace都在 files/sandbox/ 里,Copy时拿同一把树锁,和Reset", "任务共用Workspace互斥。 */
+/** PhoneUp的实现:两个Workspace都在 files/sandbox/ 里,Copy时拿同一把树锁,和Reset、任务共用Workspace互斥。 */
 class AndroidBranchWorkspace(
     private val dirs: SandboxDirs,
     private val resolveWorkspace: (String) -> WorkspaceKey = WorkspaceKey::Conversation,
@@ -232,7 +232,7 @@ private class RetryLimitException : IOException()
 
 /**
  * 把 [source]/inbox Copy到 [target]/inbox:只收普通Files,不跟随符号链接,路径规范化后必须仍在各自DirectoryDown;
- * 先Copy到 target/.inbox-tmp-<uuid>,AllOK后再Rename chat。超过 [maxBytes] 就Medium止", "删掉临时Directory,Back
+ * 先Copy到 target/.inbox-tmp-<uuid>,AllOK后再Rename chat。超过 [maxBytes] 就Medium止、删掉临时Directory,Back
  * `BranchCopyResult(copied = 0, truncated = true)`,不留半成品。
  * 源None inbox Back null;目标已有 inbox 不覆盖,Back `BranchCopyResult(copied = 0, skipped = 1)`;
  * CopyMediumError也Back null。不拿树锁,Phone实Now锁里调它。
@@ -293,14 +293,14 @@ private fun copyTree(source: File, target: File, sub: String, maxBytes: Long, tm
                     bytes += written
                     copied++
                 }
-                // 管道", "套接字等AttachmentsNone的东西不Copy
+                // 管道、套接字等AttachmentsNone的东西不Copy
                 else -> skipped++
             }
         }
     }
 
     try {
-        walk(sourceDir, Paths.get(" "))
+        walk(sourceDir, Paths.get(""))
     } catch (e: Exception) {
         tmp.deleteRecursively()
         return null

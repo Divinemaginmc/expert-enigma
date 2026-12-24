@@ -13,8 +13,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * 随 App 发布的知识", "Skills", "Notes词里提到的Tools名都得是Now登记的:
- * 带屏幕前缀的(phone_…", "web_…)", "Rename chat前的旧名(browser_…", "launch_app 一类)", "反引号里的旧名都算提到Tools。
+ * 随 App 发布的知识、Skills、Notes词里提到的Tools名都得是Now登记的:
+ * 带屏幕前缀的(phone_…、web_…)、Rename chat前的旧名(browser_…、launch_app 一类)、反引号里的旧名都算提到Tools。
  * 也守着旧名对照表:每个旧名都对得UpNow的Tools。
  */
 class ToolNamesInTextTest {
@@ -38,9 +38,9 @@ class ToolNamesInTextTest {
     }
 
     /**
-     * 知识和Skills里叫Model去跑的东西都得真有:Script路径(`scripts/x.py`", "`sites/a.b/scripts/x.py`", "单Write file名 `x.py`)
+     * 知识和Skills里叫Model去跑的东西都得真有:Script路径(`scripts/x.py`、`sites/a.b/scripts/x.py`、单Write file名 `x.py`)
      * 要对得Up清单里标为可运行的Script;当成命令来用的标识符(反引号里的 `a_b` 前后是「用 / 运行 / Calls / command / Script」这类Speak法,
-     * or写成 `a_b(` Calls的Look)要是登记的Tools", "Tools的参数or头部的键。
+     * or写成 `a_b(` Calls的Look)要是登记的Tools、Tools的参数or头部的键。
      */
     @Test fun everyCommandMentionExists() {
         val bad = commandMentions(File("src/main/resources"))
@@ -54,7 +54,7 @@ class ToolNamesInTextTest {
         val bad = mutableListOf<String>()
         for (dir in listOf("knowledge", "skills")) for (f in File(resources, dir).walkTopDown().filter { it.isFile && it.extension == "md" }) {
             val rel = f.relativeTo(resources).invariantSeparatorsPath
-            // 条目Directory,和 run_bundled_script 的 skill 参数同一写法:skills/documents", "skills/documents
+            // 条目Directory,和 run_bundled_script 的 skill 参数同一写法:skills/documents、skills/documents
             val entry = rel.removePrefix("knowledge/").split('/').take(2).joinToString("/")
             val text = f.readText()
             for (m in scriptPath.findAll(text)) {
@@ -88,7 +88,7 @@ class ToolNamesInTextTest {
         assertEquals(listOf("web_wait_for"), legacy.replacements("browser_wait"))
         // Name没变的不在表里
         assertTrue(legacy.replacements("finish").isEmpty() && legacy.replacements("run_command").isEmpty())
-        // 每个旧名都对得UpNow的Tools,同一个旧名对Up的Tools做同一件事;拆成知识", "Skills两个的除外
+        // 每个旧名都对得UpNow的Tools,同一个旧名对Up的Tools做同一件事;拆成知识、Skills两个的除外
         val split = setOf(setOf(Verb.KnowledgeSearch, Verb.SkillSearch), setOf(Verb.KnowledgeRead, Verb.SkillRead))
         for (old in legacy.names) {
             val now = legacy.replacements(old)

@@ -41,7 +41,7 @@ data class LibraryAddPlan(
     val overLimit: Int,
 )
 
-/** 已经CopyOK", "等着合并的一项；[release] 在没被收Down时释放副本。 */
+/** 已经CopyOK、等着合并的一项；[release] 在没被收Down时释放副本。 */
 data class LibraryStaged(
     val attachment: PendingAttachment,
     val source: LibraryFileHandle,
@@ -178,8 +178,8 @@ object LibraryFileActions {
         }.setType(shareMime(uris.map { runCatching { context.contentResolver.getType(it) }.getOrNull() }))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         // ClipData 让Grant覆盖所有 URI；部分接收方也靠它拿Files名和类型。
-        val clip = runCatching { ClipData.newUri(context.contentResolver, " ", uris.first()) }
-            .getOrElse { ClipData.newRawUri(" ", uris.first()) }
+        val clip = runCatching { ClipData.newUri(context.contentResolver, "", uris.first()) }
+            .getOrElse { ClipData.newRawUri("", uris.first()) }
         uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
         send.clipData = clip
         context.startActivity(
@@ -304,7 +304,7 @@ object LibraryFileActions {
 
     /**
      * 副本的Files名:路径分隔符和控制字符Use成 `_`,按 UTF-8 字节截短(Files名Up限 255 字节,Copy时还要接 `.tmp`),
-     * 保留Extensions名", "不劈开字(放进草稿", "Preview都按Extensions名认类型),和Export", "ImportAttachments用的是同一个函数。
+     * 保留Extensions名、不劈开字(放进草稿、Preview都按Extensions名认类型),和Export、ImportAttachments用的是同一个函数。
      */
     internal fun copyName(raw: String): String =
         ShareRules.fitName(raw.replace(Regex("[\\\\/\\u0000-\\u001f]"), "_"))

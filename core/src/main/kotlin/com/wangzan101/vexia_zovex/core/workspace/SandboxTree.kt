@@ -16,8 +16,8 @@ import kotlin.coroutines.CoroutineContext
 /**
  * `files/sandbox/` 这棵树的主人:谁要往树里写,都先在这里拿到License。进程里一份,由 App 给出,经构造参数交给要写的地方。
  *
- * - [exclusive]:Change树的结构", "or删整片的(安装/Unpacking/Use根Files系统", "Reset", "Clearor删掉Workspace;App 里经 `SandboxDirs.exclusiveWrite`)。拿到时None别人在写。
- * - [shared]:往已有的树里添东西的(Skills同步", "跑命令", "WebDownload", "AttachmentsImport)。可以同时有很多个,
+ * - [exclusive]:Change树的结构、or删整片的(安装/Unpacking/Use根Files系统、Reset、Clearor删掉Workspace;App 里经 `SandboxDirs.exclusiveWrite`)。拿到时None别人在写。
+ * - [shared]:往已有的树里添东西的(Skills同步、跑命令、WebDownload、AttachmentsImport)。可以同时有很多个,
  *   但和 [exclusive] 互斥:Reset删到一半时,不会有人又在里面建出Directory(那样Last的 rmdir 会 ENOTEMPTY)。
  *
  * 有人在等 [exclusive] 时,New来的 [shared] 也排在它后面,Reset不会被源源不断的命令饿死。
@@ -25,7 +25,7 @@ import kotlin.coroutines.CoroutineContext
  *
  * - [lease]:长驻进程(Sandbox里的 stdio MCP server)用的 shared,活多久拿多久,但可以被收回:
  *   [exclusive] 一拿到入口就收回所有租约(Notifications持有者停掉进程,License当场放掉),不会被一个长驻进程挡Up几十分钟;
- *   漏关的租约也挡不住Reset。Use根Files系统", "清Workspace之后进程本来也跑不Down去,停掉比让它在删掉的DirectoryUp接着跑干净。
+ *   漏关的租约也挡不住Reset。Use根Files系统、清Workspace之后进程本来也跑不Down去,停掉比让它在删掉的DirectoryUp接着跑干净。
  */
 class SandboxTree {
     /** 拿到它才能From:[shared] 只短暂持有,[exclusive] 全程持有,所以写者Queue时New读者也等着。 */
@@ -63,7 +63,7 @@ class SandboxTree {
         check(this !in heldTrees()) { "lease() must not be called while holding the tree" }
         while (true) {
             val lease = Lease(onRevoke)
-            // 先登记再Queue:排在入口Up的租约也收得到,不会出现拿到了License却没登记", "挡住Reset的空档
+            // 先登记再Queue:排在入口Up的租约也收得到,不会出现拿到了License却没登记、挡住Reset的空档
             synchronized(leases) { leases += lease }
             val acquired = CompletableDeferred<Boolean>()
             val holder = CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {

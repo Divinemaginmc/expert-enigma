@@ -12,7 +12,7 @@ class IncomingCallTypeTest {
     @Test fun onlyUnambiguousSelectedTypeAllowsAutomaticAnswer() {
         val parcel = IncomingCallType.fromLabel("该号码已被12位UserMark为“Delivery物流”")
         assertEquals(IncomingCallType.PARCEL, parcel)
-        for (word in listOf("外卖配送", "Delivery送餐", "配送", "DeliverySmall王", "举报Delivery", " ")) {
+        for (word in listOf("外卖配送", "Delivery送餐", "配送", "DeliverySmall王", "举报Delivery", "")) {
             assertFalse(CallPolicy.callerAllowed(ready, number, type = IncomingCallType.fromLabel(word)))
         }
         assertFalse(CallPolicy.callerAllowed(ready, null, type = parcel))

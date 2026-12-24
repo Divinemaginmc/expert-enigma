@@ -73,7 +73,7 @@ import com.wangzan101.vexia_zovex.chat.ui.isActive
 import com.wangzan101.vexia_zovex.ui.openInBrowser
 import com.wangzan101.vexia_zovex.cap.phone.setup.ShellGrantHints
 
-/** Compatibility self-check页的Text(纯函数,便于Test):每项的Name", "Status", "Down面那一句Large白话。 */
+/** Compatibility self-check页的Text(纯函数,便于Test):每项的Name、Status、Down面那一句Large白话。 */
 object SelfCheckCopy {
     fun name(c: SelfCheck): String = tr(
         when (c) {
@@ -158,7 +158,7 @@ object SelfCheckCopy {
 }
 
 /**
- * Settings › Restore与修复 › Compatibility self-check:接Up真实的自检。Leave这一页就Cancel,Cancel时Virtual display", "自检页", "Web标签当场放掉。
+ * Settings › Restore与修复 › Compatibility self-check:接Up真实的自检。Leave这一页就Cancel,Cancel时Virtual display、自检页、Web标签当场放掉。
  * 有任务在跑时不让From(两边会抢同一块主屏的注意)。[status] 是此刻的系统Status。
  * 另有一段手动的Screen-off self-check:主屏熄屏(有安全锁时还要锁定)后Verify任务用的那一套还灵不灵;From之前先在页面UpSpeak明步骤。
  */
@@ -183,7 +183,7 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
         onStart = {
             val r = SelfCheckRunner(AndroidSelfCheck(context) { current.value })
             runner = r
-            // Reading the screen", "调助手都是阻塞Calls:不放在主线程Up跑
+            // Reading the screen、调助手都是阻塞Calls:不放在主线程Up跑
             job = scope.launch(Dispatchers.Default) { r.run() }
         },
         onCancel = { job?.cancel() },
@@ -245,7 +245,7 @@ private fun copyReport(context: Context, text: String, toast: String) {
     Toast.makeText(context, toast, Toast.LENGTH_LONG).show()
 }
 
-/** Don’t sendStatus的自检页,便于Test:顶Up一段Speak明和From / Cancel,Down面每项一行;跑完后给出Report全文和Copy", "去 GitHub 两个按钮。 */
+/** Don’t sendStatus的自检页,便于Test:顶Up一段Speak明和From / Cancel,Down面每项一行;跑完后给出Report全文和Copy、去 GitHub 两个按钮。 */
 @Composable
 fun SelfCheckContent(
     state: SelfCheckState,

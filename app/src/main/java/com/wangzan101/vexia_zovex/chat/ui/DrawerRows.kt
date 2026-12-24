@@ -64,7 +64,7 @@ import com.wangzan101.vexia_zovex.browser.ui.PageAskCopy
 import com.wangzan101.vexia_zovex.ui.Route
 
 /**
- * 一条Conversations:点开它;Long-pressing(带一Down振动)在原地弹出它的ActionsMenu(Pin", "Rename chat", "Delete)。Use不了Conversations时(任务Running", "没开并行)点不开,Long-pressing照样能用。
+ * 一条Conversations:点开它;Long-pressing(带一Down振动)在原地弹出它的ActionsMenu(Pin、Rename chat、Delete)。Use不了Conversations时(任务Running、没开并行)点不开,Long-pressing照样能用。
  * 还没存进Conversations列表的(None编号)没东西可Change,不响应Long-pressing。Pin了的Title前有个Small图钉。
  * Select模式([selecting])Down点一行是勾选/Cancel,Left边出现勾选框;没存过的草稿不参与。
  */
@@ -83,7 +83,7 @@ internal fun ConversationEntry(
     showArchivedMark: Boolean = true,
     /** 非Project分组列表(Running/Search/Archive)里把所属Project用SmallDevice folders标出来。 */
     showProjectMark: Boolean = false,
-    /** 整行往Right缩进;Project分组里的Conversations用 [ProjectRowIndent],和Project名对齐。浅灰底", "勾选圈跟着一起缩。 */
+    /** 整行往Right缩进;Project分组里的Conversations用 [ProjectRowIndent],和Project名对齐。浅灰底、勾选圈跟着一起缩。 */
     indent: Dp = 0.dp,
 ) {
     val c = VexiaZovexTheme.colors
@@ -145,7 +145,7 @@ private fun SelectMark(selected: Boolean) {
     }
 }
 
-/** 一条Conversations里面的东西:Running的Small圆点", "图钉", "Title", "Time,有副Title时Down面一行。Sidebar里那一行和Long-pressing抬起的那一张都用它。 */
+/** 一条Conversations里面的东西:Running的Small圆点、图钉、Title、Time,有副Title时Down面一行。Sidebar里那一行和Long-pressing抬起的那一张都用它。 */
 @Composable
 internal fun ConversationRowContent(
     item: DrawerConversation,

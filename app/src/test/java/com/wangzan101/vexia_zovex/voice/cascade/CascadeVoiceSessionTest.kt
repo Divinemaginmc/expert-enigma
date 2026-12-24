@@ -54,7 +54,7 @@ class CascadeVoiceSessionTest {
         override fun invoke(feed: FeedRecorder): SpeechSession {
             started++
             feed.start()
-            val text = queue.removeFirstOrNull() ?: " "
+            val text = queue.removeFirstOrNull() ?: ""
             return object : SpeechSession {
                 val out = Channel<SpeechEvent>(Channel.UNLIMITED)
                 override val events: Flow<SpeechEvent> = out.receiveAsFlow()
@@ -242,7 +242,7 @@ class CascadeVoiceSessionTest {
         session.talk(600)
         runCurrent()
         assertEquals(1, listen.started)
-        // 真正播完", "再过回声尾巴:Other party开口照常Listen
+        // 真正播完、再过回声尾巴:Other party开口照常Listen
         advanceTimeBy(1_000 + 600 + 1)
         session.talk(600)
         runCurrent()
@@ -425,7 +425,7 @@ class CascadeVoiceSessionTest {
         assertTrue(session.sendCue("Owner replied seven."))
         advanceUntilIdle()
         assertEquals(listOf("Owner replied seven."), brain.notices)
-        assertEquals("Update: Owner replied seven.", events.filterIsInstance<VolcRealtimeEvent.AssistantTranscript>().joinToString(" ") { it.delta }.trim())
+        assertEquals("Update: Owner replied seven.", events.filterIsInstance<VolcRealtimeEvent.AssistantTranscript>().joinToString("") { it.delta }.trim())
         session.close()
     }
 
@@ -443,7 +443,7 @@ class CascadeVoiceSessionTest {
     fun `a notice waits while the user is still speaking`() = runTest {
         val brain = ScriptBrain { text, ctx -> ctx.say("You said $text.") }
         val (session, events) = session(brain, FakeListen("hello"))
-        // User开口了", "还没Speak完:汇报不插进来
+        // User开口了、还没Speak完:汇报不插进来
         session.talk(400, silenceMs = 0)
         advanceUntilIdle()
         assertTrue(session.sendNotice("The booking is done."))

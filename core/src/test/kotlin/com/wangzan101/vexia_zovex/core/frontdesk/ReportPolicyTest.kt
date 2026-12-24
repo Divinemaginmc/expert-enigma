@@ -65,10 +65,10 @@ class ReportPolicyTest {
         assertTrue(short.shouldReport(DeskEvent.Progress("t1", "在找")))
     }
 
-    /** 没人在看时:From", "Queue", "进度不发Notifications;收尾和前置条件才发。 */
+    /** 没人在看时:From、Queue、进度不发Notifications;收尾和前置条件才发。 */
     @Test
     fun onlyEndingsAndPrerequisitesNotify() {
-        // Answer", "确认", "接管任务自己会发带按钮的「Needs you」Notifications,前台兜底只写回会话,不再发第二条;
+        // Answer、确认、接管任务自己会发带按钮的「Needs you」Notifications,前台兜底只写回会话,不再发第二条;
         // 前置条件任务不另发提醒,由前台发这一条。
         val quiet = listOf(
             DeskEvent.Started("t1"), DeskEvent.Queued("t1", 2), DeskEvent.Progress("t1", "OpenSettings"),

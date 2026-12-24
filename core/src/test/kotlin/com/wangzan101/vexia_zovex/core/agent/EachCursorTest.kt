@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Q1 原型Verify：稳定键（contentKey = role|name）能否跨Fast照「认同一条", "Skipped已做」。
+ * Q1 原型Verify：稳定键（contentKey = role|name）能否跨Fast照「认同一条、Skipped已做」。
  *
  * 元素结构照真实Reading the screen结果（ref/role/name/center/bounds），这里Read only ref/role/name——center/bounds
  * 属于真正点按时的定位，不参与去重键。Fast照间的「重排 ref」照真实行为模拟（ref 每次Reading the screen都重New分配）。

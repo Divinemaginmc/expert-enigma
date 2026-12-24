@@ -83,8 +83,8 @@ class UsageScreenTest {
         compose.onNodeWithTag("usage-chart").assertIsDisplayed()
         compose.onNodeWithTag("usage-rank-provider-p1").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Tap one to see its models").assertExists()
-        // 图例", "Providers排行", "胶囊各一处
-        compose.onAllNodesWithText("旧Providers" (deleted)" ").assertCountEquals(3)
+        // 图例、Providers排行、胶囊各一处
+        compose.onAllNodesWithText("旧Providers（Deleted）").assertCountEquals(3)
         compose.onNodeWithTag("usage-rank-model-p1-chat-large").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("usage-rank-model-old-legacy").assertExists()
         compose.onNodeWithText("有 2 次CallsProvidersNo usage reported，没算进去。").performScrollTo().assertIsDisplayed()

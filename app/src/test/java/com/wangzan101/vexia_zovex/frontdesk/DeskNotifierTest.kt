@@ -34,9 +34,9 @@ class DeskNotifierTest {
 
         val last = store.turns("p").last()
         assertEquals(DeskNotifier.STATUS, last.status)
-        assertEquals(" ", last.userText)
+        assertEquals("", last.userText)
         assertEquals(listOf("c1"), last.deskTasks)
-        // Done写Background给的结果原文,不加任务名", "不截断
+        // Done写Background给的结果原文,不加任务名、不截断
         assertEquals("订OK了明早 8 点的票", last.outcome)
         val notice = notices.single()
         assertEquals("p", notice.conversationId)
@@ -44,7 +44,7 @@ class DeskNotifierTest {
         assertFalse(notice.needsYou)
     }
 
-    // 要UserAnswer", "确认", "接管的:任务自己发带按钮的「Needs you」Notifications;前台兜底不写行(Chat页Conversations末尾有问题卡),也不发第二条。
+    // 要UserAnswer、确认、接管的:任务自己发带按钮的「Needs you」Notifications;前台兜底不写行(Chat页Conversations末尾有问题卡),也不发第二条。
     @Test fun needsYouWritesNoRowAndNoSecondNotification() = runBlocking {
         val store = ConversationStore(tmp.newFolder())
         val notices = mutableListOf<DeskNotice>()
@@ -80,7 +80,7 @@ class DeskNotifierTest {
         assertEquals(events.size, lines.toSet().size)
     }
 
-    // 页面不在时:Queue", "From", "进度都不写行也不发Notifications(Chat页的进度条看任务的RealtimeStatus)。
+    // 页面不在时:Queue、From、进度都不写行也不发Notifications(Chat页的进度条看任务的RealtimeStatus)。
     @Test fun queueStartAndProgressWriteNothing() = runBlocking {
         val store = ConversationStore(tmp.newFolder())
         val notices = mutableListOf<DeskNotice>()
@@ -107,7 +107,7 @@ class DeskNotifierTest {
         assertTrue(rows[1], rows[1].contains("查汇率") && rows[1].contains("没网"))
     }
 
-    // 页面不在时,Stop的那件也把交代带回会话(原文", "不发Notifications);Could not finish it的那一句后面接Up已做完的进度
+    // 页面不在时,Stop的那件也把交代带回会话(原文、不发Notifications);Could not finish it的那一句后面接Up已做完的进度
     @Test fun closingNotesAreWrittenBack() = runBlocking {
         val store = ConversationStore(tmp.newFolder())
         val notices = mutableListOf<DeskNotice>()
@@ -132,7 +132,7 @@ class DeskNotifierTest {
         assertTrue(store.turns("p").last().outcome.contains("**14**"))
     }
 
-    // 页面不在时写回的汇报行也带Up这件任务Recent一轮Export的Files(Files卡片);Done", "Could not finish it都带,只取这件任务自己的。
+    // 页面不在时写回的汇报行也带Up这件任务Recent一轮Export的Files(Files卡片);Done、Could not finish it都带,只取这件任务自己的。
     @Test fun reportRowCarriesTheTasksLatestFiles() = runBlocking {
         val store = ConversationStore(tmp.newFolder())
         store.append("p", Turn("Export账单和发票", "OK", "desk", deskTasks = listOf("c1", "c2")),
@@ -160,7 +160,7 @@ class DeskNotifierTest {
         assertTrue(files.toString(), files.isEmpty())
     }
 
-    // 页面不在时写回的汇报行也带Up这件任务Recent一轮存的Mini apps", "写进Mini apps的几批(Mini apps卡片和「已记进…」那一行)
+    // 页面不在时写回的汇报行也带Up这件任务Recent一轮存的Mini apps、写进Mini apps的几批(Mini apps卡片和「已记进…」那一行)
     @Test fun reportRowCarriesTheTasksMiniApps() = runBlocking {
         val store = ConversationStore(tmp.newFolder())
         val marks = listOf(MiniAppMark("ledger-3f9a", "账本"), MiniAppMark("ledger-3f9a", "账本", 3L))
@@ -184,7 +184,7 @@ class DeskNotifierTest {
         assertEquals(listOf("c1"), file.workspaces)
     }
 
-    // 汇报行带Up这件任务这一轮Generate的图和Video(Photo格子", "Video卡片),记在汇报那一轮里:任务之后被续聊", "Generate了New图,旧汇报也不变
+    // 汇报行带Up这件任务这一轮Generate的图和Video(Photo格子、Video卡片),记在汇报那一轮里:任务之后被续聊、Generate了New图,旧汇报也不变
     @Test fun reportRowCarriesTheTasksPhotosAndVideos() = runBlocking {
         val store = ConversationStore(tmp.newFolder())
         val photos = listOf(GeneratedPhoto("/workspace/out/image/poster.png", 1024, 1536))

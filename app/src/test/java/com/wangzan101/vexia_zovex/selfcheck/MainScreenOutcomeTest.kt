@@ -5,7 +5,7 @@ import com.wangzan101.vexia_zovex.core.selfcheck.CheckStatus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 主屏不受打扰:Virtual displayNone自己的焦点时,主屏被动到是已知的系统限制,报部分Supported而不是Error(#393", "#80)。 */
+/** 主屏不受打扰:Virtual displayNone自己的焦点时,主屏被动到是已知的系统限制,报部分Supported而不是Error(#393、#80)。 */
 class MainScreenOutcomeTest {
     @Test fun unchangedMainScreenPasses() {
         val outcome = MainScreenOutcome.of(emptyList(), focusShared = true, who = "Vexia Zovex")

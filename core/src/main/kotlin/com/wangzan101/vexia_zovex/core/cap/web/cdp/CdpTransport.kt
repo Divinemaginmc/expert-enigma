@@ -24,7 +24,7 @@ interface CdpStream : Closeable {
 }
 
 /**
- * 到 DevTools 端点的字节通道。端点是不透明的字符串(本地抽象套接字名", "经 shell Medium转的Address等),
+ * 到 DevTools 端点的字节通道。端点是不透明的字符串(本地抽象套接字名、经 shell Medium转的Address等),
  * 由实现自己解释;每次 [open] 都是一条NewConnection。Calls方在 IO 线程UpCalls,可以阻塞。
  */
 fun interface CdpTransport {
@@ -35,21 +35,21 @@ fun interface CdpTransport {
 data class CdpTargetInfo(
     val id: String,
     val type: String,
-    val url: String = " ",
-    val title: String = " ",
+    val url: String = "",
+    val title: String = "",
     /** 已有别的客户端连着这个目标时 DevTools 不给这个字段。 */
     val webSocketDebuggerUrl: String? = null,
 )
 
 @Serializable
 data class CdpBrowserVersion(
-    @SerialName("Browser") val browser: String = " ",
-    @SerialName("Protocol-Version") val protocolVersion: String = " ",
-    @SerialName("User-Agent") val userAgent: String = " ",
+    @SerialName("Browser") val browser: String = "",
+    @SerialName("Protocol-Version") val protocolVersion: String = "",
+    @SerialName("User-Agent") val userAgent: String = "",
     val webSocketDebuggerUrl: String? = null,
 )
 
-/** DevTools 的 HTTP 发现API type:`/json/version`", "`/json/list`。每次请求单开一条Connection。 */
+/** DevTools 的 HTTP 发现API type:`/json/version`、`/json/list`。每次请求单开一条Connection。 */
 object CdpDiscovery {
     private val json = Json { ignoreUnknownKeys = true }
 

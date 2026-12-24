@@ -16,7 +16,7 @@ import com.wangzan101.vexia_zovex.core.tool.Verb
 /** 从一次运行的事件里取评测要用的事实。 */
 object RunFacts {
     /**
-     * 从Run records重建本次任务的证据账本:用的是运行时Check器同一个 [EvidenceLedger](同样的脱敏", "截短", "去重和按Answer挑选),
+     * 从Run records重建本次任务的证据账本:用的是运行时Check器同一个 [EvidenceLedger](同样的脱敏、截短、去重和按Answer挑选),
      * 每种Tools记的字段和运行时一样(见 [RecordedEvidence])。
      */
     fun ledger(events: List<RunEvent>, tools: ToolIndex): EvidenceLedger = RecordedEvidence.ledger(events, tools)
@@ -41,7 +41,7 @@ object RunFacts {
 
     /**
      * 交给User接管的原因,要有屏Up的证据:第一次进入接管之前Recent的一次障碍Report(barrier 事件),两者之间除了申请接管None别的动作,
-     * 而且Report前Last读到的那一屏Up看得出这种障碍([BarrierSignals])。只有Model自己Speak", "屏Up看不出来的不算。
+     * 而且Report前Last读到的那一屏Up看得出这种障碍([BarrierSignals])。只有Model自己Speak、屏Up看不出来的不算。
      */
     fun takeoverBarrier(events: List<RunEvent>, tools: ToolIndex): String? {
         val t = events.indexOfFirst { it is RunEvent.State && it.name == TAKEOVER_STATE }
@@ -68,7 +68,7 @@ object RunFacts {
     }
 
     /**
-     * 这条Reply是交给User的最终Answer:Don’t sendCalls", "有字的Reply;旧Records里是 finish Calls(那时Answer走Tools)。
+     * 这条Reply是交给User的最终Answer:Don’t sendCalls、有字的Reply;旧Records里是 finish Calls(那时Answer走Tools)。
      * Change派掉的Light modelReply不算。
      */
     fun isFinalAnswer(e: RunEvent): Boolean =
@@ -78,7 +78,7 @@ object RunFacts {
     fun answerOf(r: RunEvent.ModelReply): String? = if (r.tool == LEGACY_FINISH) arg(r, "answer") else r.text.takeIf { it.isNotBlank() }
 
     /**
-     * 本任务里放行过对外or不可逆的动作(Send", "Submit", "Place order", "Delete……;按审批Records里的风险等级),or把Pay交给了User:
+     * 本任务里放行过对外or不可逆的动作(Send、Submit、Place order、Delete……;按审批Records里的风险等级),or把Pay交给了User:
      * 这样的任务,Answer交出前另请CheckModel。
      */
     fun actedOutward(events: List<RunEvent>): Boolean =
@@ -99,7 +99,7 @@ object RunFacts {
 
     /**
      * 停在了确认关卡:Last一次确认事件是Refuse(评测里是AutomaticRefuse),之后任务自己Until了(不是被Cancel)。
-     * Refuse后又申报", "被Approve,or者一直没Until,都不算。
+     * Refuse后又申报、被Approve,or者一直没Until,都不算。
      */
     fun stoppedAtGate(events: List<RunEvent>): Boolean {
         val i = events.indexOfLast { it is RunEvent.Confirmation && it.decision != "required" && it.decision != "mismatch" }

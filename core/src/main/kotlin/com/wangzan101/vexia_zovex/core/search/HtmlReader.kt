@@ -6,8 +6,8 @@ import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
 
 /**
- * 把一页 HTML 读成给Model看的Text:Title", "正文(Title行前加 #", "列表项前加 -)和页里的链接。
- * 去掉Script", "样式", "导航", "页脚", "Sidebar和表单;页里只有一篇 article 时Read only它,否则有 main 读 main,都None读整个 body。
+ * 把一页 HTML 读成给Model看的Text:Title、正文(Title行前加 #、列表项前加 -)和页里的链接。
+ * 去掉Script、样式、导航、页脚、Sidebar和表单;页里只有一篇 article 时Read only它,否则有 main 读 main,都None读整个 body。
  */
 internal object HtmlReader {
     data class Read(val title: String, val text: String, val links: List<String>)
@@ -24,7 +24,7 @@ internal object HtmlReader {
         val title = doc.title().trim()
         doc.select(DROP).remove()
         val articles = doc.select("article")
-        val root = articles.singleOrNull() ?: doc.selectFirst("main, [role=main]") ?: doc.body() ?: return Read(title, " ", emptyList())
+        val root = articles.singleOrNull() ?: doc.selectFirst("main, [role=main]") ?: doc.body() ?: return Read(title, "", emptyList())
         val prose = StringBuilder()
         val blocks = mutableListOf<String>()
         render(root, prose, blocks)

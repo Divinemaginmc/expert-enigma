@@ -11,13 +11,13 @@ enum class WebPreview(val open: Boolean) {
     /** 不在WebUp:不算在WebUp,画面不动(Use界面时已清掉)。 */
     Off(false),
 
-    /** 在WebUp", "却None看得见的标签(只在Background临时标签里读):不算在WebUp,清掉画面。 */
+    /** 在WebUp、却None看得见的标签(只在Background临时标签里读):不算在WebUp,清掉画面。 */
     NoPage(false),
 
-    /** 在WebUp", "页面在User手Up:算在WebUp,不放画面。 */
+    /** 在WebUp、页面在User手Up:算在WebUp,不放画面。 */
     Hidden(true),
 
-    /** 在WebUp", "有看得见的页面:放最New一帧。 */
+    /** 在WebUp、有看得见的页面:放最New一帧。 */
     Frames(true);
 
     companion object {

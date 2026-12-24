@@ -20,7 +20,7 @@ object ExportNames {
     }
 
     /** 按字符数和 UTF-8 字节数截短,保留Extensions名和字符边界。 */
-    fun fit(name: String): String = fit(name, " ")
+    fun fit(name: String): String = fit(name, "")
 
     private fun fit(name: String, suffix: String): String {
         val suffixBytes = suffix.toByteArray(Charsets.UTF_8).size
@@ -28,7 +28,7 @@ object ExportNames {
         if (suffix.isEmpty() && name.codePointCount(0, name.length) <= MAX_NAME &&
             name.toByteArray(Charsets.UTF_8).size <= MAX_NAME_BYTES) return name
         val dot = name.lastIndexOf('.')
-        val extension = if (dot > 0 && name.length - dot <= 16) name.substring(dot) else " "
+        val extension = if (dot > 0 && name.length - dot <= 16) name.substring(dot) else ""
         val ext = extension.takeIf {
             it.toByteArray(Charsets.UTF_8).size <= 32 &&
             it.codePointCount(0, it.length) + suffixChars < MAX_NAME &&
@@ -74,7 +74,7 @@ object ExportNames {
         return out.toString()
     }
 
-    /** zip 条目只接受相对路径;Refuse绝对路径", "反斜杠", "`.`/`..` 段", "盘符和空段。 */
+    /** zip 条目只接受相对路径;Refuse绝对路径、反斜杠、`.`/`..` 段、盘符和空段。 */
     fun entryPath(path: String): String {
         require(path.isNotBlank()) { "empty entry path" }
         require(!path.startsWith("/") && !path.startsWith("\\")) { "absolute entry path: $path" }

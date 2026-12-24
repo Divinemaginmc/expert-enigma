@@ -25,7 +25,7 @@ sealed interface Part {
      */
     @Serializable data class ToolCall(val id: String, val name: String, val argsJson: String, val opaque: String? = null) : Part
     /**
-     * [reads]:这次结果里读到", "记进证据账本的观察(编号与形态);只在 Vexia Zovex 内部用(裁剪按观察的形态定怎么缩短,缩短后指回编号),不发给Providers。
+     * [reads]:这次结果里读到、记进证据账本的观察(编号与形态);只在 Vexia Zovex 内部用(裁剪按观察的形态定怎么缩短,缩短后指回编号),不发给Providers。
      */
     @Serializable data class ToolResult(val callId: String, val content: String, val isError: Boolean, val reads: List<ReadTag> = emptyList()) : Part
     /**
@@ -38,7 +38,7 @@ sealed interface Part {
 @Serializable
 enum class Role { System, User, Assistant, Tool }
 
-/** Messages是谁写的:[User] 是User亲口Speak的(任务原话", "任务Medium途补充的话与Photo),[Vexia Zovex] 是 Vexia Zovex Generate的(附注", "Context", "Tools往返)。 */
+/** Messages是谁写的:[User] 是User亲口Speak的(任务原话、任务Medium途补充的话与Photo),[Vexia Zovex] 是 Vexia Zovex Generate的(附注、Context、Tools往返)。 */
 @Serializable
 enum class Author { User, Vexia Zovex }
 

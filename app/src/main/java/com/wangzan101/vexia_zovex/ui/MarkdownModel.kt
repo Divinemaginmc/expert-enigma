@@ -62,7 +62,7 @@ sealed interface MdBlock {
 }
 
 object MarkdownModel {
-    /** 嵌套再深的Quoted", "列表就按纯TextShow,免得递归太深。 */
+    /** 嵌套再深的Quoted、列表就按纯TextShow,免得递归太深。 */
     private const val MAX_DEPTH = 12
     private val LINK_SCHEMES = setOf("http", "https", "mailto", "tel")
 
@@ -101,14 +101,14 @@ object MarkdownModel {
     fun parseStreaming(markdown: String, styles: Styles = Styles.Light): List<MdBlock> = parse(StreamingMarkdown.preview(markdown), styles)
 
     /**
-     * Answer去掉 Markdown 符号后的纯Text(Copy", "Quoted用):段落", "Title", "代码照原文,各块之间空一行;
-     * 列表每项一行,前面「• 」or「1. 」;Quoted每行前面「> 」;表格每行一行", "格子之间用制表符;分隔线不要。
+     * Answer去掉 Markdown 符号后的纯Text(Copy、Quoted用):段落、Title、代码照原文,各块之间空一行;
+     * 列表每项一行,前面「• 」or「1. 」;Quoted每行前面「> 」;表格每行一行、格子之间用制表符;分隔线不要。
      */
     fun toPlainText(markdown: String): String = blocksText(parse(markdown)).trim()
 
     /**
      * Reply里 Markdown Images `![..]` 与链接 `[..]` 的AddressMedium以 `/workspace` 开头者,按出现顺序去重Back。
-     * Address里的百分号转义解出来(带空格", "非 ASCII 的Files名按 CommonMark 要写成 `%20`", "`%E6` 这样的形式);
+     * Address里的百分号转义解出来(带空格、非 ASCII 的Files名按 CommonMark 要写成 `%20`、`%E6` 这样的形式);
      * 解不了的非法序列原样保留,字面 `+` 也不是空格。
      */
     fun workspaceRefs(markdown: String): List<String> = try {
@@ -162,7 +162,7 @@ object MarkdownModel {
             is Paragraph -> MdBlock.Para(inlines(n, s))
             is org.commonmark.node.Heading -> MdBlock.Heading(n.level, inlines(n, s))
             is FencedCodeBlock -> MdBlock.Code(n.info.orEmpty().trim(), n.literal.orEmpty().trimEnd('\n'))
-            is IndentedCodeBlock -> MdBlock.Code(" ", n.literal.orEmpty().trimEnd('\n'))
+            is IndentedCodeBlock -> MdBlock.Code("", n.literal.orEmpty().trimEnd('\n'))
             is HtmlBlock -> MdBlock.Para(AnnotatedString(n.literal.orEmpty().trimEnd('\n')))
             is BlockQuote -> MdBlock.Quote(blocks(n, depth + 1, s))
             is ListBlock -> MdBlock.ListBlock(
@@ -185,7 +185,7 @@ object MarkdownModel {
             if (section is TableHead && header.isEmpty()) header = cells else rows += cells
         }
         val cols = maxOf(header.size, rows.maxOfOrNull { it.size } ?: 0)
-        fun pad(r: List<AnnotatedString>) = r + List(cols - r.size) { AnnotatedString(" ") }
+        fun pad(r: List<AnnotatedString>) = r + List(cols - r.size) { AnnotatedString("") }
         return MdBlock.Table(pad(header), rows.map(::pad))
     }
 
@@ -209,7 +209,7 @@ object MarkdownModel {
 
     private inline fun AnnotatedString.Builder.link(dest: String?, s: Styles, content: AnnotatedString.Builder.() -> Unit) {
         val url = dest?.trim().orEmpty()
-        if (url.substringBefore(':', " ").lowercase() in LINK_SCHEMES) withLink(LinkAnnotation.Url(url, s.link)) { content() } else content()
+        if (url.substringBefore(':', "").lowercase() in LINK_SCHEMES) withLink(LinkAnnotation.Url(url, s.link)) { content() } else content()
     }
 
     private fun plainText(n: Node): String = buildString {

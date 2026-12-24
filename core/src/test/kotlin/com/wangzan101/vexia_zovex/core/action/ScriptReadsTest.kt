@@ -27,14 +27,14 @@ class ScriptReadsTest {
         val web = FakeWebPort().apply { elements = listOf(UiElement("@e1", "button", "Search", 540, 120, listOf(0, 0, 999, 100), "#go", true, false, false)) }
         val port = ScriptWebPort(web) { b ->
             repeat(SCRIPT_MAX_READS) { b.call("snapshot", JsonObject(emptyMap())) }
-            ScriptRun.Done("\"done\" ")
+            ScriptRun.Done("\"done\"")
         }
         val tools = toolDispatcher(FakeScreen(), web = port)
-        tools.execute(Part.ToolCall("n", "web_navigate", " ""{"url":"https://shop.example.com/"}" ""))
+        tools.execute(Part.ToolCall("n", "web_navigate", """{"url":"https://shop.example.com/"}"""))
         val guards = OperationGuards()
         val executor = ActionExecutor(tools, guards, ConfirmationGate(), gate = {}, recorder = ActionRecorder(RunSink.NONE))
 
-        val script = executor.run(Part.ToolCall("s", WEB_SCRIPT_TOOL, " ""{"code":"poll"}" ""), Origin.Model(1))
+        val script = executor.run(Part.ToolCall("s", WEB_SCRIPT_TOOL, """{"code":"poll"}"""), Origin.Model(1))
         assertTrue("$script", script is ActionOutcome.Ran)
         assertNull(guards.stop)
         val reads = (script as ActionOutcome.Ran).after.filter { it.code == GuardCode.ReadLoop }

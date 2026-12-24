@@ -9,7 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-/** MuteRecords:解析", "Restore规则(没Settings过写 allow)", "落Files", "启动Restore只动Records里的Package。 */
+/** MuteRecords:解析、Restore规则(没Settings过写 allow)、落Files、启动Restore只动Records里的Package。 */
 class AudioMuteLedgerTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -17,7 +17,7 @@ class AudioMuteLedgerTest {
 
     @Test fun parseDistinguishesUnsetFromEveryMode() {
         assertNull(AudioMuteLedger.parseSetMode("No operations."))
-        assertNull(AudioMuteLedger.parseSetMode(" "))
+        assertNull(AudioMuteLedger.parseSetMode(""))
         assertEquals("allow", AudioMuteLedger.parseSetMode("PLAY_AUDIO: allow; time=+1d"))
         assertEquals("ignore", AudioMuteLedger.parseSetMode("PLAY_AUDIO: ignore; time=+2s"))
         assertEquals("deny", AudioMuteLedger.parseSetMode("PLAY_AUDIO: deny"))
@@ -30,7 +30,7 @@ class AudioMuteLedgerTest {
     @Test fun restoreModeWritesAllowForUnsetAndKeepsExplicitModes() {
         assertEquals("allow", AudioMuteLedger.restoreMode("default"))
         assertEquals("allow", AudioMuteLedger.restoreMode(null))
-        assertEquals("allow", AudioMuteLedger.restoreMode(" "))
+        assertEquals("allow", AudioMuteLedger.restoreMode(""))
         for (m in listOf("allow", "ignore", "deny", "foreground")) assertEquals(m, AudioMuteLedger.restoreMode(m))
     }
 
@@ -40,7 +40,7 @@ class AudioMuteLedgerTest {
         assertEquals("ignore", AudioMuteLedger.readMode("No operations.\nDefault mode: ignore\n"))
         assertEquals("deny", AudioMuteLedger.readMode("PLAY_AUDIO: deny; time=+1d"))
         assertEquals("default", AudioMuteLedger.readMode("PLAY_AUDIO: default"))
-        assertNull(AudioMuteLedger.readMode(" "))
+        assertNull(AudioMuteLedger.readMode(""))
         assertNull(AudioMuteLedger.readMode("Error: No UID for a.app"))
     }
 

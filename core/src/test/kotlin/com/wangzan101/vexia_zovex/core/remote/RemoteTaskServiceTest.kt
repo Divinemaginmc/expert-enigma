@@ -101,7 +101,7 @@ class RemoteTaskServiceTest {
     @Test fun steeringRejectsUnknownIdsEmptyOrLongInputWithoutDelivery() {
         val task = service.start("read")
         tasks.set(task.id, TaskState.Running(1, "reading"))
-        for ((id, text) in listOf(" " to "more", task.id to "  ", task.id to "x".repeat(RemoteTaskService.MAX_STEER + 1))) {
+        for ((id, text) in listOf("" to "more", task.id to "  ", task.id to "x".repeat(RemoteTaskService.MAX_STEER + 1))) {
             assertEquals(RemoteTaskError.Code.INVALID_ARGUMENT,
                 (runCatching { service.steer(id, text) }.exceptionOrNull() as RemoteTaskError).code)
         }

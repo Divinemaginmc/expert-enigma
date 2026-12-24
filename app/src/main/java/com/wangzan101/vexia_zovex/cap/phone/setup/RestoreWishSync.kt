@@ -21,8 +21,8 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 
 /**
- * 把「Vexia Zovex 被杀后要不要拉起来」([RestoreWish])交给Built-in helper:胶囊模式", "有None任务在跑", "「替我Turn on accessibility」", "
- * 系统列表里有None Vexia Zovex 的Accessibility service,任一变了", "orUse了助手,就经 [IVexiaZovexShell.setRestoreWish] 再交一次。
+ * 把「Vexia Zovex 被杀后要不要拉起来」([RestoreWish])交给Built-in helper:胶囊模式、有None任务在跑、「替我Turn on accessibility」、
+ * 系统列表里有None Vexia Zovex 的Accessibility service,任一变了、orUse了助手,就经 [IVexiaZovexShell.setRestoreWish] 再交一次。
  * 助手读不到 Vexia Zovex 的Settings,Vexia Zovex 死后只按Last交到的这一份行事。
  */
 class RestoreWishSync(

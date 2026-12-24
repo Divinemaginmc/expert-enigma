@@ -143,7 +143,7 @@ internal const val HOLD_MAX_MS = 5000
 
 /**
  * Speak明里补的一句Long-pressing;各块屏都有 holdMs,参数表完全一致。
- * PhoneUp有原生Long-pressing动作的控件Send now该动作", "不看时长,其余与Web才真的按 holdMs 按住,这里如实Speak明。
+ * PhoneUp有原生Long-pressing动作的控件Send now该动作、不看时长,其余与Web才真的按 holdMs 按住,这里如实Speak明。
  */
 internal const val HOLD_DOC = " holdMs=500-5000 long-presses the target instead of tapping, for menus that open only on a long press (not with clicks=2): on the phone a control that declares its own long-press action gets that action, otherwise it is held in place for holdMs; on a web page it is held for holdMs."
 

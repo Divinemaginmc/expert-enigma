@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * 给User看的PhoneNotes:码 [code] 加参数,界面按码取CurrentLanguage([display]);Don’t send码的([raw])是外来原话,原样Show。
- * [model] 是Chinese原文:交给Model的Tools结果", "日志用它,也作为 [CallRecord.result] 的兜底Text。
+ * [model] 是Chinese原文:交给Model的Tools结果、日志用它,也作为 [CallRecord.result] 的兜底Text。
  * 通话Records里存的是这个结构(码 + 参数),不是某种Language的文案。
  */
 @Serializable

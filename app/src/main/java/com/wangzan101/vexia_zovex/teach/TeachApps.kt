@@ -7,7 +7,7 @@ import android.net.Uri
 import com.wangzan101.vexia_zovex.task.ConfirmationNotifier
 
 /**
- * 按系统意图Speech input桌面和DefaultBrowser,不认品牌", "不写死Package名。
+ * 按系统意图Speech input桌面和DefaultBrowser,不认品牌、不写死Package名。
  * 任何一步查不到都Back空集/回退Package名:折叠因此 fail-open,不误删步骤。
  */
 internal object TeachApps {

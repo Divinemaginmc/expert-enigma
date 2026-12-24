@@ -7,8 +7,8 @@ import com.wangzan101.vexia_zovex.core.run.record.RunEvent
 import com.wangzan101.vexia_zovex.core.tool.PACKAGE_NAME_RE
 
 /**
- * 把一次运行的事件压成跨会话摘要。纯函数", "不请Model:[label] 把Tools名Use成界面的Speak法,[appLabel] 把Package名Use成 App 名。
- * Read only几次屏", "没做任何动作的碎片任务不记([record] Back null)。App 存Package名", "网站存主机名,是稳定的事实,按它过滤与追溯。
+ * 把一次运行的事件压成跨会话摘要。纯函数、不请Model:[label] 把Tools名Use成界面的Speak法,[appLabel] 把Package名Use成 App 名。
+ * Read only几次屏、没做任何动作的碎片任务不记([record] Back null)。App 存Package名、网站存主机名,是稳定的事实,按它过滤与追溯。
  */
 object TaskMemoryRecorder {
 
@@ -32,7 +32,7 @@ object TaskMemoryRecorder {
         for (a in acts.sortedBy { it.step }) {
             val what = listOfNotNull(label(a.label), where(a.target, appLabel), a.title?.takeIf(String::isNotBlank)).joinToString(" · ")
             val tags = listOfNotNull("对外Send".takeIf { a.outward && !a.failed }, "Failed".takeIf { a.failed })
-            val line = "第 ${a.step} 步 $what" + if (tags.isEmpty()) " " else "(${tags.joinToString("", "")})"
+            val line = "第 ${a.step} 步 $what" + if (tags.isEmpty()) "" else "(${tags.joinToString("、")})"
             // 连着读同一处只记一行
             if (a.kind == "observe" && line == lastObserve) continue
             lastObserve = if (a.kind == "observe") line else null
@@ -65,7 +65,7 @@ object TaskMemoryRecorder {
                 "done" -> "办成"
                 "partial" -> "只办成一部分"
                 "not_possible" -> "Could not finish it"
-                else -> " "
+                else -> ""
             }
             return listOf(word, j.reason.takeIf { text }.orEmpty()).filter { it.isNotBlank() }.joinToString("：")
         }
@@ -76,11 +76,11 @@ object TaskMemoryRecorder {
                 "failed" -> "Error"
                 "cancelled" -> "Cancelled"
                 "error" -> "Error"
-                else -> " "
+                else -> ""
             }
             return listOf(word, e.answerOrReason.takeIf { text }.orEmpty()).filter { it.isNotBlank() }.joinToString("：")
         }
-        return " "
+        return ""
     }
 
     private fun apps(events: List<RunEvent>, acts: List<RunEvent.Activity>): List<String> =
@@ -93,7 +93,7 @@ object TaskMemoryRecorder {
             events.filterIsInstance<RunEvent.Observed>().mapNotNull { it.place?.takeIf { p -> p.kind == PlaceKind.Site }?.name })
             .distinct().take(SITE_MAX)
 
-    /** 活动对象给人看的Speak法:「网站 域名」只留域名,Package名Use成 App 名,别的(URL", "查询词)原样;空的为 null。 */
+    /** 活动对象给人看的Speak法:「网站 域名」只留域名,Package名Use成 App 名,别的(URL、查询词)原样;空的为 null。 */
     private fun where(target: String?, appLabel: (String) -> String): String? = target?.let {
         when {
             it.isBlank() -> null

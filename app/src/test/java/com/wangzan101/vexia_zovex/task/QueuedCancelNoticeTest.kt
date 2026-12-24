@@ -83,13 +83,13 @@ class QueuedCancelNoticeTest {
         assertEquals(TaskService.resultDelivery("result:run-7", "c1", TaskState.Cancelled, null), owed)
         assertEquals("Task stopped", owed.title)
         assertEquals("You stopped this task", owed.text)
-        assertEquals(RunDeliveryIds.runKey(Delivery.Notice(RunDeliveryIds.accepted("run-7"), "c1", " ")), RunDeliveryIds.runKey(owed))
+        assertEquals(RunDeliveryIds.runKey(Delivery.Notice(RunDeliveryIds.accepted("run-7"), "c1", "")), RunDeliveryIds.runKey(owed))
     }
 
     @Test
     fun `the stopped result deletes that task's own placeholder and leaves the earlier task's alone`() = runBlocking {
-        fun sent(id: Int) = MockResponse().setBody(" ""{"ok":true,"result":{"message_id":$id,"chat":{"id":777,"type":"private"}}}" "")
-        fun deleted() = MockResponse().setBody(" ""{"ok":true,"result":true}" "")
+        fun sent(id: Int) = MockResponse().setBody("""{"ok":true,"result":{"message_id":$id,"chat":{"id":777,"type":"private"}}}""")
+        fun deleted() = MockResponse().setBody("""{"ok":true,"result":true}""")
         val outbox = Outbox()
         val thinking = "Vexia Zovex Thinking…"
 

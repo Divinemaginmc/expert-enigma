@@ -33,13 +33,13 @@ class AttachmentsNamingTest {
     }
 
     @Test fun nameWithoutExtensionGetsOneFromItsType() {
-        // 提供方给的NameNoneExtensions名(「IMG_1234」)时按类型补Up,Photo才认得出", "View页才打得开
+        // 提供方给的NameNoneExtensions名(「IMG_1234」)时按类型补Up,Photo才认得出、View页才打得开
         assertEquals("IMG_1234.jpg", Attachments.withExtension("IMG_1234", "jpg"))
-        assertEquals("attachment.pdf", Attachments.withExtension(Attachments.safeName(" "), "pdf"))
-        // 已有Extensions名", "类型给不出Extensions名时不动
+        assertEquals("attachment.pdf", Attachments.withExtension(Attachments.safeName(""), "pdf"))
+        // 已有Extensions名、类型给不出Extensions名时不动
         assertEquals("a.png", Attachments.withExtension("a.png", "jpg"))
         assertEquals("README", Attachments.withExtension("README", null))
-        assertEquals("README", Attachments.withExtension("README", " "))
+        assertEquals("README", Attachments.withExtension("README", ""))
     }
 
     @Test fun onlyASpecificTypeGivesAnExtension() {

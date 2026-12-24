@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 
 /**
  * 真机 spike:确认 PRoot 里的 pty 能用(UserTerminal的 P0 门槛)。
- * 需要 arm64 Device", "已装OKRuntime;OtherDeviceUpAutomaticSkipped。
+ * 需要 arm64 Device、已装OKRuntime;OtherDeviceUpAutomaticSkipped。
  */
 @RunWith(AndroidJUnit4::class)
 class TerminalDeviceTest {

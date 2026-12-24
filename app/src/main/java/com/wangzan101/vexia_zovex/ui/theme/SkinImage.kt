@@ -37,8 +37,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * Background image:User从Photos选的一张图,存在 App 私有Directory `files/skin/background.webp`。
- * Import时按屏幕缩Small", "重New编码,原图的 EXIF(拍摄地点", "Time等)Don’t send进来;顺带取ImagesUp的主色(见 [SkinAccent])。
- * 怎么Show(遮罩", "Blur", "Location", "Accent color跟不跟Images)在 [SkinSpec]。
+ * Import时按屏幕缩Small、重New编码,原图的 EXIF(拍摄地点、Time等)Don’t send进来;顺带取ImagesUp的主色(见 [SkinAccent])。
+ * 怎么Show(遮罩、Blur、Location、Accent color跟不跟Images)在 [SkinSpec]。
  */
 object SkinImage {
     private const val DIR = "skin"
@@ -50,7 +50,7 @@ object SkinImage {
 
     private fun file(context: Context) = File(File(context.filesDir, DIR), FILE)
 
-    /** 读图", "缩到不Large于屏幕长边", "存Down,OK后UseNewVersions让界面当场UseUp。读不出Back false,原来的不动。 */
+    /** 读图、缩到不Large于屏幕长边、存Down,OK后UseNewVersions让界面当场UseUp。读不出Back false,原来的不动。 */
     suspend fun import(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO) {
         val metrics = context.resources.displayMetrics
         val maxSide = max(metrics.widthPixels, metrics.heightPixels)
@@ -83,7 +83,7 @@ object SkinImage {
             return@withContext false
         }
         val flags = FeatureFlags.get(context)
-        // New图从居MediumFrom;遮罩", "Blur", "跟不跟Images取色沿用Up次的Choose
+        // New图从居MediumFrom;遮罩、Blur、跟不跟Images取色沿用Up次的Choose
         flags.setSkin(flags.skin().copy(version = System.currentTimeMillis(), focus = 0f, hue = hue))
         true
     }
@@ -133,7 +133,7 @@ object SkinImage {
 
 /**
  * 页面背景(Images + 遮罩)。页面底([com.wangzan101.vexia_zovex.ui.components.PageBackground])画它;
- * 顶栏", "Input栏底Down的渐隐这些要挡住ScrollContent的地方,照着同一Location再画一遍,看起来和页面底连成一片。
+ * 顶栏、Input栏底Down的渐隐这些要挡住ScrollContent的地方,照着同一Location再画一遍,看起来和页面底连成一片。
  */
 @Stable
 class SkinBackdrop(image: ImageBitmap) {
@@ -169,7 +169,7 @@ class SkinBackdrop(image: ImageBitmap) {
     }
 }
 
-/** 页面底Down有Background image时为它;顶栏", "渐隐据此决定画纯色还是画背景。 */
+/** 页面底Down有Background image时为它;顶栏、渐隐据此决定画纯色还是画背景。 */
 val LocalSkinBackdrop = staticCompositionLocalOf<SkinBackdrop?> { null }
 
 /** Settings里的Background image怎么Show。Change了当场Use,不重建界面。 */

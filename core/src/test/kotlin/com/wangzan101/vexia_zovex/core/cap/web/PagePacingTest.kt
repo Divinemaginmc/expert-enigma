@@ -13,7 +13,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.dwellStopped
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** 一页一页看的节奏:第一页不等", "停够了不等", "Use网站不等,停留有UpDown限且随看过的页数变长。 */
+/** 一页一页看的节奏:第一页不等、停够了不等、Use网站不等,停留有UpDown限且随看过的页数变长。 */
 class PagePacingTest {
     private val limits = PagePacing.Limits()
 
@@ -33,7 +33,7 @@ class PagePacingTest {
             val dwell = p.noteLoad("https://shop.example.com/list?page=2", 1_000)
             assertTrue("$dwell", dwell in limits.firstDwellMs)
             assertEquals(dwell, p.waitBefore("shop.example.com", 1_000))
-            // Model自己Think", "读花掉的Time算在停留里
+            // Model自己Think、读花掉的Time算在停留里
             assertEquals(dwell - 1_500, p.waitBefore("shop.example.com", 2_500))
             assertEquals(0, p.waitBefore("shop.example.com", 1_000 + dwell))
             assertEquals(0, p.waitBefore("shop.example.com", 100_000))

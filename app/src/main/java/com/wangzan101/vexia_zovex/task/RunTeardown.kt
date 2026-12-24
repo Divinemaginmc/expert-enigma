@@ -48,7 +48,7 @@ internal class LearnKit(
 )
 
 /**
- * 收尾后的交代与学习(断点交代", "Stop交代", "结局判定", "Memory提取", "路线Records)。原 TaskRun 里的对应函数整体搬到这里。
+ * 收尾后的交代与学习(断点交代、Stop交代、结局判定、Memory提取、路线Records)。原 TaskRun 里的对应函数整体搬到这里。
  * 需要读的 TaskRun 瞬时字段经 lambda 注入。
  */
 internal class RunTeardown(
@@ -88,7 +88,7 @@ internal class RunTeardown(
 
     /**
      * UserStop之后:按这次已经做了的事写几行交代(见 [StopSummary]),Read onlyRun records,不再Actions任何东西。
-     * Light model优先,没配Use main model;没Model", "Error", "超时就按Records直接拼。没什么可交代的为 null。
+     * Light model优先,没配Use main model;没Model、Error、超时就按Records直接拼。没什么可交代的为 null。
      */
     suspend fun stopSummary(draft: String?): String? {
         val k = kit()
@@ -106,9 +106,9 @@ internal class RunTeardown(
     }
 
     /**
-     * 结果交给User之后Calls(不拖慢", "不Change交出的Answer):Answer按User的要求判结局([OutcomeJudge],Light model优先),
-     * 记进Run records和这一轮Conversations;只有办成的([LearnGate])才记路线", "给回放的路线记OK。
-     * Discard", "Error", "Cancel的直接Back null。普通任务没动过手(见 [AgentLoop.handsOn])时也Skipped。
+     * 结果交给User之后Calls(不拖慢、不Change交出的Answer):Answer按User的要求判结局([OutcomeJudge],Light model优先),
+     * 记进Run records和这一轮Conversations;只有办成的([LearnGate])才记路线、给回放的路线记OK。
+     * Discard、Error、Cancel的直接Back null。普通任务没动过手(见 [AgentLoop.handsOn])时也Skipped。
      * 判不成是 [RunOutcome.Unknown]。
      */
     suspend fun settleOutcome(end: TaskState, conversations: ConversationStore): JudgedOutcome? {
@@ -131,7 +131,7 @@ internal class RunTeardown(
     }
 
     /**
-     * 结果NotificationsSend之后Calls:Remember用到的个人Skills的结果", "提取Memory", "起草Skills,Notes挂到这一轮的结果卡片Up并存进Conversations。
+     * 结果NotificationsSend之后Calls:Remember用到的个人Skills的结果、提取Memory、起草Skills,Notes挂到这一轮的结果卡片Up并存进Conversations。
      * 在进程级的作用域里跑,Server退出也不Interrupt。
      */
     suspend fun learnAfter(end: TaskState, outcome: RunOutcome?, conversations: ConversationStore) {
@@ -187,7 +187,7 @@ internal class RunTeardown(
         }
     }
 
-    /** 办成的运行记成路线;记不成(不该记", "写盘Error)不影响任务结局。 */
+    /** 办成的运行记成路线;记不成(不该记、写盘Error)不影响任务结局。 */
     private suspend fun saveRoute(goal: String, events: List<RunEvent>, tools: ToolIndex) = withContext(Dispatchers.IO) {
         runCatching {
             val route = RouteRecorder.record(goal, events, System.currentTimeMillis(), tools) ?: return@runCatching

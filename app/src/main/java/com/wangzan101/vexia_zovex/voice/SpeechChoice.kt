@@ -40,19 +40,19 @@ sealed interface SpeechChoice {
     data class FunAsr(val url: String, val language: AsrLanguage = AsrLanguage.Auto) : SpeechChoice
 
     /**
-     * Alibaba Cloud BailianRealtime voiceSpeech input;API key 按Region另外加密存,这里只有Model", "Region和Workspace ID([workspace],
+     * Alibaba Cloud BailianRealtime voiceSpeech input;API key 按Region另外加密存,这里只有Model、Region和Workspace ID([workspace],
      * 规范过的,见 [BailianProtocol.workspace];空串用通用接入点)。
      */
     data class Bailian(
         val model: String = BailianProtocol.DEFAULT_MODEL,
         val region: BailianRegion = BailianRegion.Beijing,
-        val workspace: String = " ",
+        val workspace: String = "",
         val language: AsrLanguage = AsrLanguage.Auto,
     ) : SpeechChoice
 }
 
 /**
- * ProvidersTranscribe audio的API type形态。存的是Name,只能往后加", "不能Rename chator删,旧Settings才读得回来。
+ * ProvidersTranscribe audio的API type形态。存的是Name,只能往后加、不能Rename chator删,旧Settings才读得回来。
  * 带 ChatInputAudio 前缀的三种都是ConversationsAPI type里的 input_audio,只是写法不同,选Model试转时依次都试:
  * [ChatInputAudio] 的 data 放裸 base64 并附一句转写Instructions;[ChatInputAudioUri] 的 data Use成
  * `data:audio/wav;base64,...` 的 data URI(有的Server只认这种);[ChatInputAudioOnly] 也用 data URI,
@@ -61,10 +61,10 @@ sealed interface SpeechChoice {
 enum class TranscribeMethod { AudioTranscriptions, ChatInputAudio, GeminiInline, ChatInputAudioUri, ChatInputAudioOnly }
 
 /**
- * Choose存在 [FeatureFlags] 那份Settings里,一个键", "一段 JSON;读不出来一律当 [SpeechChoice.Auto]。
+ * Choose存在 [FeatureFlags] 那份Settings里,一个键、一段 JSON;读不出来一律当 [SpeechChoice.Auto]。
  * 另记一个「PhoneSpeech input不响应」([systemSilent]):Hold to talk时Server一直不回话,连着 [SILENT_STRIKES] 次才记Up
  * (一次卡住多半是Speech inputServer冷启动慢,不该从此关掉这条路);Medium间任何一次回了话就重New数。
- * User在Settings里选「Automatic」or「Phone」时记号和次数都清掉,OK让Use了Speech inputServer", "Update过系统的Phone能再试。
+ * User在Settings里选「Automatic」or「Phone」时记号和次数都清掉,OK让Use了Speech inputServer、Update过系统的Phone能再试。
  */
 class SpeechSettings(private val prefs: SharedPreferences, private val cipher: KeyCipher = KeystoreKeyCipher("vexia_zovex-speech-keys")) {
     private val _choice = MutableStateFlow(read())
@@ -115,7 +115,7 @@ class SpeechSettings(private val prefs: SharedPreferences, private val cipher: K
         _choice.value = choice
     }
 
-    /** 这个Region存没存过百炼的 API key(Beijing", "Singapore的 Key 不通用,各存一份)。 */
+    /** 这个Region存没存过百炼的 API key(Beijing、Singapore的 Key 不通用,各存一份)。 */
     fun hasBailianKey(region: BailianRegion): Boolean = prefs.contains(bailianKeyName(region))
 
     /** 加密存Down这个Region的百炼 API key 并选用;[apiKey] 为空时沿用这个Region已存的(只Change model)。Offline。 */
@@ -157,7 +157,7 @@ class SpeechSettings(private val prefs: SharedPreferences, private val cipher: K
 
     /**
      * 「Qwen real-time speech recognition」一行Up次选用的是哪种(Self-hostedor百炼的某个Region),点Circle时沿用它;
-     * 那种已经用不了(Address读不出", "Key 删了)or从没选过时为 null,界面ChangeSet up页。
+     * 那种已经用不了(Address读不出、Key 删了)or从没选过时为 null,界面ChangeSet up页。
      */
     val lastLive: SpeechChoice? get() = runCatching {
         // 没记过Up次那种时,正In use的就是
@@ -231,7 +231,7 @@ class SpeechSettings(private val prefs: SharedPreferences, private val cipher: K
     }
 
     /**
-     * 点名试Pass的Speech inputServer(System default的不回话", "它回了),Down次先试它;null 是None,or者System default的就回话。
+     * 点名试Pass的Speech inputServer(System default的不回话、它回了),Down次先试它;null 是None,or者System default的就回话。
      * 见 [SystemSpeech.attempts]。
      */
     val systemService: String? get() = prefs.getString(SERVICE, null)
@@ -283,7 +283,7 @@ class SpeechSettings(private val prefs: SharedPreferences, private val cipher: K
         }
     }
 
-    /** 字段缺了", "类型不认识", "方法名不存在都Back null,由Calls处退回Automatic。 */
+    /** 字段缺了、类型不认识、方法名不存在都Back null,由Calls处退回Automatic。 */
     private fun decode(obj: JsonObject): SpeechChoice? = when (obj[TYPE]?.jsonPrimitive?.contentOrNull) {
         "auto" -> SpeechChoice.Auto
         "system" -> SpeechChoice.System

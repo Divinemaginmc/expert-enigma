@@ -21,7 +21,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FrontDeskTest {
-    /** 只给Status和QueueLocation的假Port;派单", "补充这些前台在这里用不到。 */
+    /** 只给Status和QueueLocation的假Port;派单、补充这些前台在这里用不到。 */
     private class FakePort : DeskTaskPort {
         val states = HashMap<String, MutableStateFlow<TaskState>>()
         val positions = HashMap<String, Int>()
@@ -67,7 +67,7 @@ class FrontDeskTest {
 
     private fun TestScope.desk() = FrontDesk("c1", backgroundScope, port, ledger, ReportPolicy(clock = { now }), sink, clock = { now })
 
-    private fun running(narration: String? = null) = TaskState.Running(step = 1, note = " ", narration = narration)
+    private fun running(narration: String? = null) = TaskState.Running(step = 1, note = "", narration = narration)
 
     // 子会话收尾后补写的交代都带回这条Chat:Stop的带Stop前做到的,Could not finish it的带已做完的进度;Stop却None交代的不Speak
     @Test
@@ -293,7 +293,7 @@ class FrontDeskTest {
         )
         assertEquals(DeskNeed("要订「三楼」还是「五楼」那间?", listOf("三楼", "五楼")), view.need)
         assertEquals(15_000L, view.updatedAt)
-        // 前台看的任务板Up问题照原文(引号里的", "选项都在),不是剥过的那句
+        // 前台看的任务板Up问题照原文(引号里的、选项都在),不是剥过的那句
         assertTrue(DeskBoard.render(desk.active.value)!!, "要订「三楼」还是「五楼」那间? (options: 三楼 | 五楼)" in DeskBoard.render(desk.active.value)!!)
 
         now = 20_000L
@@ -346,11 +346,11 @@ class FrontDeskTest {
 
         now = 2_000
         val progress = RunProgress.Task("已核对", 2, 4, "Down午")
-        state.value = TaskState.Running(2, " ", progress = progress)
+        state.value = TaskState.Running(2, "", progress = progress)
         runCurrent()
         assertEquals(first, desk.active.value.single())
 
-        state.value = TaskState.Running(3, " ", progress = progress, narration = "查Down午的安排")
+        state.value = TaskState.Running(3, "", progress = progress, narration = "查Down午的安排")
         runCurrent()
         val updated = desk.active.value.single()
         assertEquals(2_000L, updated.updatedAt)
@@ -396,7 +396,7 @@ class FrontDeskTest {
     }
 
     /**
-     * 刚派出", "任务Server还没接手(Status还是 Idle)", "也不在From队列里的一件:是正在From,不是Queue。
+     * 刚派出、任务Server还没接手(Status还是 Idle)、也不在From队列里的一件:是正在From,不是Queue。
      * 记成Queue时卡片会先闪一Down「Queued」,前台看着任务板也会跟UserSpeak「还在Queue」。
      */
     @Test
@@ -412,7 +412,7 @@ class FrontDeskTest {
         assertEquals(DeskTaskPhase.Running, desk.active.value.single().state)
     }
 
-    /** 跟进里的任务(派出or接回过)[FrontDesk.tracks] 为 true;Port不认识", "从没交给它的为 false。 */
+    /** 跟进里的任务(派出or接回过)[FrontDesk.tracks] 为 true;Port不认识、从没交给它的为 false。 */
     @Test
     fun tracksOnlyTasksItFollows() = runTest {
         port.add("t1")

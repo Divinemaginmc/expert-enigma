@@ -10,7 +10,7 @@ class LiveUpdatesTest {
     private fun post(key: String, at: Long, text: String, silent: Boolean = true, category: String? = null, pkg: String = "com.maps") =
         NoticeRecord(key, pkg, at, "Title", text, category = category, silent = silent)
 
-    // 很多 App 所有推送共用一个Notifications键:一分钟里来了几条各不相干的,User一条条点开", "划掉了——不是同一条在Resend
+    // 很多 App 所有推送共用一个Notifications键:一分钟里来了几条各不相干的,User一条条点开、划掉了——不是同一条在Resend
     @Test fun notificationsTheUserDealtWithOneByOneAreNotCountedAsOneBeingReposted() {
         val live = LiveUpdates()
         repeat(6) { i ->
@@ -43,7 +43,7 @@ class LiveUpdatesTest {
         assertEquals(Verdict.Normal, live.observe(post("promo", t0 + 10_000L, "满减券到账", pkg = "com.shop")))
     }
 
-    // 隔得开的Update不算:半分钟一次", "几分钟一次的Status变化是一件件的事
+    // 隔得开的Update不算:半分钟一次、几分钟一次的Status变化是一件件的事
     @Test fun spacedOutUpdatesAreOrdinaryNotifications() {
         val live = LiveUpdates()
         assertTrue((0 until 30).all { live.observe(post("order", t0 + it * 25_000L, "订单Status $it")) == Verdict.Normal })
@@ -61,7 +61,7 @@ class LiveUpdatesTest {
         assertTrue((0 until 60).all { slower.observe(post("x", t0 + it * 6_000L, "第 $it 次", silent = false)) == Verdict.Normal })
     }
 
-    // Chat不看:一个会话的Notifications来一句Update一次是它本来的Look(会话样式", "Messages类别", "按Chat写法拆开了的)
+    // Chat不看:一个会话的Notifications来一句Update一次是它本来的Look(会话样式、Messages类别、按Chat写法拆开了的)
     @Test fun conversationsAreNeverTreatedAsStatusDisplays() {
         val styled = { at: Long -> NoticeRecord("c", "com.chat", at, "群", "一句", listOf(NoticeMessage("甲", "一句", at)), conversation = true, silent = true) }
         val byCategory = { at: Long -> post("m", at, "张三: 一句", category = "msg") }

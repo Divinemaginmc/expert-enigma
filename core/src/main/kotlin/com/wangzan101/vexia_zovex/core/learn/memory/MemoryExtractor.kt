@@ -25,12 +25,12 @@ enum class NoteKind { added, updated, forgot, pending }
  */
 @kotlinx.serialization.Serializable
 data class MemoryNote(val kind: NoteKind, val memoryId: String, val undoToken: String?, val pendingId: String?) {
-    /** [item] 是 [memoryId] 此刻的那条;已经不在了(删掉", "Clear)时写「一条Deleted的Memory」。 */
+    /** [item] 是 [memoryId] 此刻的那条;已经不在了(删掉、Clear)时写「一条Deleted的Memory」。 */
     fun text(item: MemoryItem?): String {
         val content = item?.content ?: DELETED
         return when (kind) {
             NoteKind.added -> "记住了:$content"
-            NoteKind.updated -> "Update了:$content" + (item?.replaces?.let { "(原来:$it)" } ?: " ")
+            NoteKind.updated -> "Update了:$content" + (item?.replaces?.let { "(原来:$it)" } ?: "")
             NoteKind.forgot -> if (item == null) "忘掉了一条Memory" else "忘掉了:$content"
             NoteKind.pending -> "要我以后都这样做吗?$content"
         }

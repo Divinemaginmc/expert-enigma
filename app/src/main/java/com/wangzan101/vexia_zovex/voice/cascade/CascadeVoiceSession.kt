@@ -73,11 +73,11 @@ class CascadeVoiceSession internal constructor(
     private val maxFailures: Int = 3,
     meter: ConversationMeter? = null,
     /**
-     * 线路回声晚到的量:Vexia Zovex 的Sound真正播完后这么久之内,Listen到的Sound仍按「Vexia Zovex 还在Speak」判断(不开New话", "打断门槛照旧抬High)。
-     * 只用于判断Input;打断", "收尾Wait", "Greeting仍按 [audibleUntil]。
+     * 线路回声晚到的量:Vexia Zovex 的Sound真正播完后这么久之内,Listen到的Sound仍按「Vexia Zovex 还在Speak」判断(不开New话、打断门槛照旧抬High)。
+     * 只用于判断Input;打断、收尾Wait、Greeting仍按 [audibleUntil]。
      */
     private val echoTailMs: Long = 0L,
-    /** 回声尾巴过后再这么久,只认更响", "更长的Sound(检测器的 strict 门槛),不再完全不Listen。 */
+    /** 回声尾巴过后再这么久,只认更响、更长的Sound(检测器的 strict 门槛),不再完全不Listen。 */
     private val strictTailMs: Long = 0L,
     /** Loudness needed to open / keep a turn; null keeps the detector's defaults (tuned for a handset mic). */
     listenLevels: UtteranceDetector.Levels? = null,
@@ -113,21 +113,21 @@ class CascadeVoiceSession internal constructor(
     private var speech: SpeechSession? = null
     private var turnSerial = 0
     private val turns = Channel<Pair<Int, CompletableDeferred<Heard>>>(Channel.UNLIMITED)
-    private var held = " "
-    /** 开了头", "还没Think完的User话数:有这样的话在,Speak明User在Speakor刚Speak完还没回。 */
+    private var held = ""
+    /** 开了头、还没Think完的User话数:有这样的话在,Speak明User在Speakor刚Speak完还没回。 */
     private var unheard = 0
 
     // Speaking state.
     @Volatile private var reply: Job? = null
     /**
      * Greeting(和道别)这段Reply:Other party一接起来常先Speak一句「喂」,Greeting还没出声时不被它打断;
-     * Vexia Zovex ThinkOKReply也不打断它,排在它后面Speak:Sound已经All送出", "还没播完时也一样。
-     * 只有Greeting已经在播", "Other party插话时才停。guarded by lock
+     * Vexia Zovex ThinkOKReply也不打断它,排在它后面Speak:Sound已经All送出、还没播完时也一样。
+     * 只有Greeting已经在播、Other party插话时才停。guarded by lock
      */
     private var greeting: Job? = null
     // Keep cancelled replies until they finish, even if a replacement is itself interrupted while waiting.
     private val replyJobs = mutableSetOf<Job>() // guarded by lock
-    // 等着Speak的BackgroundMessages及各自的收尾回调:手Up的ReplySpeak完", "User也没在Speak时才轮到;排着的User插话也不丢。guarded by lock
+    // 等着Speak的BackgroundMessages及各自的收尾回调:手Up的ReplySpeak完、User也没在Speak时才轮到;排着的User插话也不丢。guarded by lock
     private val notices = ArrayDeque<Pair<String, (Boolean) -> Unit>>()
     @Volatile private var audibleUntil = 0L
     private val failures = AtomicInteger(0)
@@ -222,7 +222,7 @@ class CascadeVoiceSession internal constructor(
         return true
     }
 
-    /** Standard通话的汇报本来就是记进Model历史", "由Model自己回的一轮(见 [DeskBrain.notice]),不是照念:Notes走同一条路。 */
+    /** Standard通话的汇报本来就是记进Model历史、由Model自己回的一轮(见 [DeskBrain.notice]),不是照念:Notes走同一条路。 */
     override fun sendCue(text: String, ended: (spoken: Boolean) -> Unit): Boolean = sendNotice(text, ended)
 
     override fun sendUserText(text: String): Boolean {
@@ -281,7 +281,7 @@ class CascadeVoiceSession internal constructor(
             } catch (e: Exception) {
                 heard.complete(Heard.Failed(e))
             }
-            heard.complete(Heard.Text(" "))
+            heard.complete(Heard.Text(""))
         }
     }
 
@@ -339,7 +339,7 @@ class CascadeVoiceSession internal constructor(
                     text.isBlank() -> emit(VolcRealtimeEvent.UserTranscriptionEmpty)
                     !current -> held = text
                     else -> {
-                        held = " "
+                        held = ""
                         emit(VolcRealtimeEvent.UserTranscript(text, isFinal = true, isCompleteFinal = true, isCurrentTurn = true))
                         val p = planner
                         startReply { if (p != null) planned(p, text, it) else live(text, it) }
@@ -358,14 +358,14 @@ class CascadeVoiceSession internal constructor(
         return gate.spoken.toString()
     }
 
-    /** 计划器先定这句怎么回:不出声", "直接Speak准备OK", "or先垫一句再交给Model现Think。计划器Error按现Think处理。 */
+    /** 计划器先定这句怎么回:不出声、直接Speak准备OK、or先垫一句再交给Model现Think。计划器Error按现Think处理。 */
     private suspend fun planned(p: TurnPlanner, text: String, ctx: ReplyContext) {
         val turn = try {
             p.turn(text)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            PlannedTurn.Live(" ")
+            PlannedTurn.Live("")
         }
         when (turn) {
             PlannedTurn.Quiet -> brain.heard(text)
@@ -378,7 +378,7 @@ class CascadeVoiceSession internal constructor(
             is PlannedTurn.Live -> {
                 if (turn.filler.isNotBlank()) ctx.say(turn.filler + "\n")
                 val reply = live(text, ctx)
-                p.said(listOf(turn.filler, reply).filter { it.isNotBlank() }.joinToString(" "))
+                p.said(listOf(turn.filler, reply).filter { it.isNotBlank() }.joinToString(""))
             }
         }
     }
@@ -445,7 +445,7 @@ class CascadeVoiceSession internal constructor(
     override val tracksPlayback: Boolean get() = true
 
     /**
-     * Play端回报还有 [ms] 毫秒的Sound没真正播出去:[audibleUntil] 按送出的时长估,桥接Queue", "管道和PhonePlay轨都会让真实Play晚于它,
+     * Play端回报还有 [ms] 毫秒的Sound没真正播出去:[audibleUntil] 按送出的时长估,桥接Queue、管道和PhonePlay轨都会让真实Play晚于它,
      * 按回报往后推。被打断(or还没出过声)时 [audibleUntil] 为 0,这时的回报FromClear前,不采信。
      */
     override fun playbackPending(ms: Long) {
@@ -463,7 +463,7 @@ class CascadeVoiceSession internal constructor(
     private fun interrupt(byUser: Boolean) {
         val opening = greeting?.takeIf { it.isActive }
         if (opening != null && (!byUser || !isAudible())) {
-            // 留着Greeting,只撤掉排在它后面", "还没出声的Reply
+            // 留着Greeting,只撤掉排在它后面、还没出声的Reply
             reply?.takeIf { it !== opening }?.cancel()
             reply = opening
             return
@@ -481,8 +481,8 @@ class CascadeVoiceSession internal constructor(
     }
 
     /**
-     * 没在Reply", "User也没在Speak(NoneSpeak到一半or刚Speak完还没回的话)时SpeakDown一条BackgroundMessages;
-     * 不然就等(ReplyUntil", "User这句Think完时会再来叫)。Called under [lock].
+     * 没在Reply、User也没在Speak(NoneSpeak到一半or刚Speak完还没回的话)时SpeakDown一条BackgroundMessages;
+     * 不然就等(ReplyUntil、User这句Think完时会再来叫)。Called under [lock].
      */
     private fun nextNotice() {
         if (closed || reply?.isActive == true || detector.inSpeech || unheard > 0) return
@@ -490,7 +490,7 @@ class CascadeVoiceSession internal constructor(
         startReply(interruptCurrent = false, ended = ended) { brain.notice(text, it) }
     }
 
-    /** [ended] 在这段Reply收尾时回一次:完整Speak完为 true,被打断", "Erroror通话断了为 false。 */
+    /** [ended] 在这段Reply收尾时回一次:完整Speak完为 true,被打断、Erroror通话断了为 false。 */
     private fun startReply(
         interruptCurrent: Boolean = true,
         ended: ((Boolean) -> Unit)? = null,
@@ -631,7 +631,7 @@ class CascadeVoiceSession internal constructor(
         }
     }
 
-    /** 取走先合成OK这句;None", "被Cancelor合成Error为 null(Error的那句也从缓存里拿掉,Down次重来)。 */
+    /** 取走先合成OK这句;None、被Cancelor合成Error为 null(Error的那句也从缓存里拿掉,Down次重来)。 */
     private suspend fun preparedSpeech(piece: String): PcmAudioOut? {
         val d = prepared[piece] ?: return null
         return try {

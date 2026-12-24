@@ -9,7 +9,7 @@ class RouteCodecTest {
             id = "r1", template = "在备忘录里写{1}", slots = 1, packages = listOf("com.notes"),
             appVersions = mapOf("com.notes" to "5.2"),
             steps = listOf(
-                RouteStep("phone_launch_app", " ""{"package":"com.notes"}" "", null, Anchors(null, emptyList()), Anchors("com.notes", listOf("备忘录"))),
+                RouteStep("phone_launch_app", """{"package":"com.notes"}""", null, Anchors(null, emptyList()), Anchors("com.notes", listOf("备忘录"))),
                 RouteStep("phone_tap", "{}", Selector("button", "New", "n:id/new", listOf(1, 2, 3, 4), 0), Anchors("com.notes", listOf("备忘录")), Anchors("com.notes", listOf("Done"))),
             ),
             successes = 2, consecutiveMisses = 1, missStep = 1, disabled = false, lastUsedMs = 123,
@@ -42,7 +42,7 @@ class RouteCodecTest {
             steps = listOf(step.copy(after = Anchors(null, listOf("乙"))))), listOf(old))
         assertEquals(listOf(2, 2, 0), listOf(same.successes, same.consecutiveMisses, same.missStep))
         assertEquals(true, same.disabled)
-        val changed = replacing(Route("n", "t", 0, emptyList(), emptyMap(), listOf(step.copy(tool = "phone_press_key", argsJson = " ""{"key":"enter"}" "")), lastUsedMs = 2), listOf(old))
+        val changed = replacing(Route("n", "t", 0, emptyList(), emptyMap(), listOf(step.copy(tool = "phone_press_key", argsJson = """{"key":"enter"}""")), lastUsedMs = 2), listOf(old))
         assertEquals(listOf(2, 0, null), listOf(changed.successes, changed.consecutiveMisses, changed.missStep))
         assertEquals(false, changed.disabled)
     }

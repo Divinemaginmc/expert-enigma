@@ -23,7 +23,7 @@ import com.wangzan101.vexia_zovex.core.screen.vision.ImageOps
 import com.wangzan101.vexia_zovex.core.screen.vision.ModelImage
 
 /**
- * Check时对照的Standard:[items] 是做成之后应当看得到的事实;[kind] 为 read / irreversible(做过Send", "Submit", "Place order", "Delete", "Pay一类收不回的事)。
+ * Check时对照的Standard:[items] 是做成之后应当看得到的事实;[kind] 为 read / irreversible(做过Send、Submit、Place order、Delete、Pay一类收不回的事)。
  * [fallback] 表示None另列Standard,[items] 只是User原话本身(任务路径Up一向如此,不另花一次Model calls去列)。
  */
 data class Criteria(val items: List<String>, val kind: String, val fallback: Boolean) {
@@ -56,7 +56,7 @@ data class Verification(
 
 /**
  * 交给Check器的证据。[fresh] 是Answer之后由RecentIn use的那个Capabilities重New看的一眼([com.wangzan101.vexia_zovex.core.capability.Capability.freshLook]:
- * 界面Status", "Web正文的开头……),[freshImage] 是同一时刻的画面(只在要附图时有);
+ * 界面Status、Web正文的开头……),[freshImage] 是同一时刻的画面(只在要附图时有);
  * [ledger] 是本次任务读到的All观察(证据账本,见 [EvidenceLedger];Check时按Answer挑出相关的条目),
  * [actions] 是精简的动作清单(「第3步 tap(Search) Worked」)。
  * [protected] 表示此刻的页面受防截屏保护。[appOpened] 为 false 表示本次任务NoneOKOpen过 App。
@@ -68,9 +68,9 @@ class Evidence(
     val actions: List<String>,
     val protected: Boolean,
     val appOpened: Boolean = true,
-    /** 每次接管的结局,不随动作清单滚出(Skipped", "超时Speak明UserNone处理)。 */
+    /** 每次接管的结局,不随动作清单滚出(Skipped、超时Speak明UserNone处理)。 */
     val takeovers: List<String> = emptyList(),
-    /** User给的事实:Memory检索结果", "本次任务里对提问的Answer。 */
+    /** User给的事实:Memory检索结果、本次任务里对提问的Answer。 */
     val userFacts: List<String> = emptyList(),
     /** 运行时钟:Check当Down的时刻和Time zone。Answer正文里紧挨着「Tomorrow」「周日」的Date按它Use算核对(见 [Grounding.check])。 */
     val nowMs: Long = System.currentTimeMillis(),
@@ -82,24 +82,24 @@ class Evidence(
     /** 再看一眼读到的Text,一条观察一段。 */
     val freshText: String get() = fresh.joinToString("\n") { it.text }
 
-    /** 没Open app", "也没读到任何界面", "Webor命令Output:Answer只能凭Conversationsor常识,None可对照的材料。 */
+    /** 没Open app、也没读到任何界面、Webor命令Output:Answer只能凭Conversationsor常识,None可对照的材料。 */
     val nothingRead: Boolean get() = !appOpened && !protected && freshText.isBlank() && ledger.isEmpty && userFacts.isEmpty()
 
     /** 账本里某几类观察的原文,按读到的先后(看账本记了什么用)。 */
     fun read(vararg kinds: ObsKind): List<String> = ledger.all.filter { it.kind in kinds }.map { it.text }
 
-    /** 能对照Answer的AllText,一次读的一处:再看的一眼", "账本里挑出的条目 [chosen](全文)", "User给的每条事实。 */
+    /** 能对照Answer的AllText,一次读的一处:再看的一眼、账本里挑出的条目 [chosen](全文)、User给的每条事实。 */
     fun sources(chosen: List<Observation>): List<String> =
         (listOf(freshText) + chosen.map { it.text } + userFacts).filter { it.isNotBlank() }
 }
 
 /**
- * 最终Answer交出前的独立Check(只在做过不可逆", "对外的事,or字面核对有对不Up的时候才请它,见 AnswerReview):一次New的Model calls,Don’t sendTools", "Don’t send干活Model的历史,只看目标", "Standard", "Answer和证据。
+ * 最终Answer交出前的独立Check(只在做过不可逆、对外的事,or字面核对有对不Up的时候才请它,见 AnswerReview):一次New的Model calls,Don’t sendTools、Don’t send干活Model的历史,只看目标、Standard、Answer和证据。
  * 有Screenshot且配了视觉Model时用 [visionModel] 并附图,否则用 [textModel]。
- * 分工:代码兜底([Grounding])只核字面——Model判 pass 但Answer里的具体事实(引文", "带单位的数", "编号", "Date)在证据Text里找不到
- * → cannot_verify;附了Screenshot", "找不到的只是画面Up的Status → pass,记为View image核实。一个Value是不是属于AnswerSpeak的那个东西
- * (哪个页面", "哪个商品", "哪一行)由CheckModel判:交给它的账本条目是节选([EvidenceLedger.excerpt]),带着来处。
- * Error", "Reply解析不了 → cannot_verify;超时按证据多少放宽([timeoutMs]),超时后精简证据再问一次,还超时才 cannot_verify。
+ * 分工:代码兜底([Grounding])只核字面——Model判 pass 但Answer里的具体事实(引文、带单位的数、编号、Date)在证据Text里找不到
+ * → cannot_verify;附了Screenshot、找不到的只是画面Up的Status → pass,记为View image核实。一个Value是不是属于AnswerSpeak的那个东西
+ * (哪个页面、哪个商品、哪一行)由CheckModel判:交给它的账本条目是节选([EvidenceLedger.excerpt]),带着来处。
+ * Error、Reply解析不了 → cannot_verify;超时按证据多少放宽([timeoutMs]),超时后精简证据再问一次,还超时才 cannot_verify。
  * 什么也没读过的任务([Evidence.nothingRead])None材料可对照,不做这条兜底,只告诉Check器None读到任何材料,由它判断Answer是否切题。
  */
 class Verifier(
@@ -113,7 +113,7 @@ class Verifier(
 
     /**
      * [earlierGoals] 是本Conversations之前几轮UserSpeak的话(只有User原话,None干活Model的任何东西),追问时用来理解指代。
-     * 目标", "Answer", "Reading the screen", "动作清单都是不可信的材料,编成一个 JSON 对象Send,里面的Use行伪造不出New的段落。
+     * 目标、Answer、Reading the screen、动作清单都是不可信的材料,编成一个 JSON 对象Send,里面的Use行伪造不出New的段落。
      */
     suspend fun verify(goal: String, criteria: Criteria, answer: String, evidence: Evidence, earlierGoals: List<String> = emptyList()): Verification {
         val chosen = evidence.ledger.forAnswer(goal, answer)
@@ -162,7 +162,7 @@ class Verifier(
         var unparsed = false
         return try {
             withTimeoutOrNull(timeoutMs(body.length, if (image != null) 1 else 0)) {
-                // Reply走容错解析;读不出来时再问一次", "只要 JSON;还不行才算解析不了
+                // Reply走容错解析;读不出来时再问一次、只要 JSON;还不行才算解析不了
                 ModelJson.completeParsed(model, PROMPT, listOf(Message(Role.User, parts, Author.Vexia Zovex)), ::parse).also { unparsed = it == null }
             }?.let { Asked.Done(it) } ?: if (unparsed) Asked.Failed("Check器的ReplyNone法解析") else Asked.TimedOut
         } catch (e: CancellationException) {
@@ -227,10 +227,10 @@ class Verifier(
         private const val FRESH_CHARS = 4_000
         const val IMAGE = "image"
 
-        /** 等多久与要读的东西成正比:基础 60 秒,每张图", "每 KB Text另加,封顶 150 秒。 */
+        /** 等多久与要读的东西成正比:基础 60 秒,每张图、每 KB Text另加,封顶 150 秒。 */
         fun timeoutMs(textChars: Int, images: Int): Long =
             minOf(MAX_TIMEOUT_MS, TIMEOUT_MS + images * PER_IMAGE_MS + textChars / 1024 * PER_KB_MS)
-        const val NOT_IN_READS = "Answer的依据在读到的界面", "Webor命令Output里都找不到"
+        const val NOT_IN_READS = "Answer的依据在读到的界面、Webor命令Output里都找不到"
         const val NOT_EVERY_CRITERION = "Check器None逐条核对每一条Standard"
         const val FAIL_WITHOUT_REASON = "Check器认为None做成,但None指出哪条Standard没满足"
         const val FOLLOW_UP_UNCLEAR = "这是接着Up文的追问,没能列出具体Standard,Check判不准"
@@ -262,7 +262,7 @@ class Verifier(
         }
 
         /**
-         * Model判 pass 之后的兜底(规则见 [Grounding.check]):只核字面,不判断Value属于哪个东西。Text对不Up时:附了Screenshot", "没对Up的只有画面Up的Status(Don’t send数字的引文;
+         * Model判 pass 之后的兜底(规则见 [Grounding.check]):只核字面,不判断Value属于哪个东西。Text对不Up时:附了Screenshot、没对Up的只有画面Up的Status(Don’t send数字的引文;
          * 引文还要求Answer别处已在Text里对Up),看过图的 pass 算数,记为View image核实;数和Date能写成Text,对不Up就否决。
          * [today] 是运行时钟的Date(相对Date按它Use算,见 [Grounding.check])。离线重算录Down来的运行也用它。
          */
@@ -271,7 +271,7 @@ class Verifier(
             val ok = when (g.found) {
                 true -> true
                 false -> false
-                // Answer里None可核对的东西,or只有数对Up", "None引文定位:至少要有一条 met 的引文真在屏Up
+                // Answer里None可核对的东西,or只有数对Up、None引文定位:至少要有一条 met 的引文真在屏Up
                 null -> v.checks.any { it.status == "met" && it.quote != null && Grounding.quoteInReads(it.quote, screens) }
             }
             val missing = g.unmatched.map { it.text }
@@ -286,7 +286,7 @@ class Verifier(
         }
 
         /**
-         * Reply里第一个能读的 JSON 对象(见 [ModelJson]:容忍代码块", "前后的话", "键名写法);Conclusion缺失or不认识时Back null。
+         * Reply里第一个能读的 JSON 对象(见 [ModelJson]:容忍代码块、前后的话、键名写法);Conclusion缺失or不认识时Back null。
          * 各条Conclusion和总Conclusion矛盾时按各条算。
          */
         internal fun parse(text: String): Verification? {

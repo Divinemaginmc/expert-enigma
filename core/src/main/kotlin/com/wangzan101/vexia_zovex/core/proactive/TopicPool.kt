@@ -14,13 +14,13 @@ import kotlinx.serialization.Serializable
 enum class TopicKind(val wire: String) {
     /** 看起来感兴趣的题材。 */
     @SerialName("interest") Interest("interest"),
-    /** 关注的Account", "作者", "频道。 */
+    /** 关注的Account、作者、频道。 */
     @SerialName("follow") Follow("follow"),
-    /** 在看", "Think买的东西。 */
+    /** 在看、Think买的东西。 */
     @SerialName("shopping") Shopping("shopping"),
-    /** In use的Server", "订阅。 */
+    /** In use的Server、订阅。 */
     @SerialName("service") Service("service"),
-    /** 反复出现的个人事务(Delivery", "通勤", "账单),只按类别,不含金额", "单号", "Address。 */
+    /** 反复出现的个人事务(Delivery、通勤、账单),只按类别,不含金额、单号、Address。 */
     @SerialName("routine") Routine("routine");
 
     companion object {
@@ -29,9 +29,9 @@ enum class TopicKind(val wire: String) {
 }
 
 /**
- * 攒出来的一个话题。[label] 是Model从不可信的NotificationsText里归纳出来的短语(已清洗", "校验),只当普通TextShow。
+ * 攒出来的一个话题。[label] 是Model从不可信的NotificationsText里归纳出来的短语(已清洗、校验),只当普通TextShow。
  * [evidence]:App Package名 → 这个 App 在哪几天(本地Date的纪元日,升序)印证过它;证据按「App × 天」算,不按条数。
- * App 永远是我们自己给的那批的Package名,不FromModel。[opened]", "[dismissed] 是User点开", "划掉过几条被归到这里的Notifications。
+ * App 永远是我们自己给的那批的Package名,不FromModel。[opened]、[dismissed] 是User点开、划掉过几条被归到这里的Notifications。
  * 不存任何Notifications原文。
  */
 @Serializable
@@ -44,7 +44,7 @@ data class ObservedTopic(
     val evidence: Map<String, List<Long>> = emptyMap(),
     val opened: Int = 0,
     val dismissed: Int = 0,
-    /** 敏感类推断(健康", "财务", "宗教", "政治", "性取向):只有UserOpen「敏感类推断」时才会有。 */
+    /** 敏感类推断(健康、财务、宗教、政治、性取向):只有UserOpen「敏感类推断」时才会有。 */
     val sensitive: Boolean = false,
 ) {
     /** 不同的「App × 天」有几份。 */
@@ -73,7 +73,7 @@ data class ObservedTopic(
 }
 
 /**
- * 话题池落盘的Look:只有话题名", "种类", "计数和Time。[blocked] 是User删掉后「不再Records」的话题名的指纹
+ * 话题池落盘的Look:只有话题名、种类、计数和Time。[blocked] 是User删掉后「不再Records」的话题名的指纹
  * (见 [TopicPool.fingerprint]:只有指纹,不留Name)。[merged] 是User并掉的话题名的指纹 → 并进去的那个话题的 id
  * (见 [TopicPool.merge];同样只有指纹)。
  */
@@ -97,24 +97,24 @@ data class LearnSignal(
 
 /**
  * 话题池:纯逻辑,不是线程安全的(在 ProactiveRuntime 那条串行协程Up用)。
- * Model只能「加一个话题」or「Quoted一个话题」,Rename chat", "合并", "Delete都只有User能做。唯一的例外是有意留的:ModelNew起的话题标了敏感", "
+ * Model只能「加一个话题」or「Quoted一个话题」,Rename chat、合并、Delete都只有User能做。唯一的例外是有意留的:ModelNew起的话题标了敏感、
  * 又和一个已有的同名时,已有的那个也标成敏感(只会变严,不会放宽;早先漏标的能这样补Up)。
- * 不ScheduledEdit:每次用Up归纳结果", "orOpen那个页面时Edit一遍([maintain])。
+ * 不ScheduledEdit:每次用Up归纳结果、orOpen那个页面时Edit一遍([maintain])。
  *
  * User单独删掉的话题不再被学回来:Remember它Name的指纹,Model之后再New起同名的话题(不管归到哪一种)不收。
  * 只按Name认:New codeSpeak法的拦不住。「Clear all」「清掉某个 App 的」「删掉敏感的」和久了自己忘掉的都是另一回事,不记。
  *
  * User把一个话题并进另一个([merge])之后,并掉的那个Name记成别名:Model之后再New起这个Name的话题,算Quoted并进去的那个。
  * 「不再Records」和别名是同一个NameUp的两种决定,后做的算数:并掉一个Name时把它从「不再Records」里拿出来;删掉一个话题时,
- * 它的Name", "并进过它的Name都记进「不再Records」(User删的是并OK这一个,那些Name不该借着别名没了又被学回来)。
+ * 它的Name、并进过它的Name都记进「不再Records」(User删的是并OK这一个,那些Name不该借着别名没了又被学回来)。
  *
- * 话题的 id 是随机的([randomId]),不是顺着往Down编的序号:序号在「New起了话题却没存Up」「池子读不出来", "从空的重来」之后会被
- * 再发一遍,而联系人Up连着的话题", "事件Up记着的话题都只认 id,会连到不相干的话题Up。
+ * 话题的 id 是随机的([randomId]),不是顺着往Down编的序号:序号在「New起了话题却没存Up」「池子读不出来、从空的重来」之后会被
+ * 再发一遍,而联系人Up连着的话题、事件Up记着的话题都只认 id,会连到不相干的话题Up。
  */
 class TopicPool(data: TopicPoolData = TopicPoolData(), private val newId: () -> String = ::randomId) {
     private val topics = LinkedHashMap<String, ObservedTopic>().apply { data.topics.forEach { put(it.id, it) } }
     private val blocked = LinkedHashSet(data.blocked)
-    /** 并掉的话题名的指纹 → 并进去的话题的 id。指着的话题没了的(忘掉", "清掉了)不算数,存盘", "认Name时都只看还在的。 */
+    /** 并掉的话题名的指纹 → 并进去的话题的 id。指着的话题没了的(忘掉、清掉了)不算数,存盘、认Name时都只看还在的。 */
     private val aliases = LinkedHashMap(data.merged)
     /** 这个进程里并掉的话题 id → 并进去的 id:并的那一刻在途的请求Quoted的还是并掉的那个。不落盘(请求不会跨进程)。 */
     private val moved = HashMap<String, String>()
@@ -154,8 +154,8 @@ class TopicPool(data: TopicPoolData = TopicPoolData(), private val newId: () -> 
     /**
      * 把一批的归纳用到池Up。[packageName] 是这批的 App(我们自己分的批),证据只记到它名Down。
      * Quoted的话题在请求途Medium被User删了的,丢掉,不复活;被User并进另一个了的,算Quoted那一个。
-     * New话题和已有的同种类", "同名(LargeSmall写", "全半角", "空白不计)就当Quoted;None同名的", "Name是User并掉过的(不管哪一种),算Quoted并进去的那个;
-     * 都不是", "Name却是User删掉过的(不管当初是哪一种),不收。
+     * New话题和已有的同种类、同名(LargeSmall写、全半角、空白不计)就当Quoted;None同名的、Name是User并掉过的(不管哪一种),算Quoted并进去的那个;
+     * 都不是、Name却是User删掉过的(不管当初是哪一种),不收。
      * 同一条Notifications对同一个话题只算一次点开/划掉。
      *
      * 一次Reply对一个话题最多记一天的证据:几条归纳落在同一个话题Up时并在一起,记在它们Quoted的Notifications里最New那条Send的那天。
@@ -260,11 +260,11 @@ class TopicPool(data: TopicPoolData = TopicPoolData(), private val newId: () -> 
     }
 
     /**
-     * User把 [fromId] 并进 [intoId]:两个其实是一回事(ModelUse了个Speak法另起的)。并完只剩 [intoId],Name", "种类用它的:
-     * 证据按「App × 天」并在一起(同一个 App 同一天两边都有的只算一份),点开", "划掉的次数相加(同一条Notifications两边都算过的会多算一次,
-     * 分不出来,不去管),有一个是敏感的就算敏感(只会变严),最早", "Recent出现的Time各取两边的。
+     * User把 [fromId] 并进 [intoId]:两个其实是一回事(ModelUse了个Speak法另起的)。并完只剩 [intoId],Name、种类用它的:
+     * 证据按「App × 天」并在一起(同一个 App 同一天两边都有的只算一份),点开、划掉的次数相加(同一条Notifications两边都算过的会多算一次,
+     * 分不出来,不去管),有一个是敏感的就算敏感(只会变严),最早、Recent出现的Time各取两边的。
      * [fromId] 的Name记成别名(见类注释);以前并进 [fromId] 的Name跟着Change指 [intoId]。
-     * 两个是同一个", "or有一个已经不在了(页面Up是早先的Look)时什么都不做,Back false。分不开:None反过来的Actions。
+     * 两个是同一个、or有一个已经不在了(页面Up是早先的Look)时什么都不做,Back false。分不开:None反过来的Actions。
      */
     fun merge(fromId: String, intoId: String): Boolean {
         if (fromId == intoId) return false
@@ -349,7 +349,7 @@ class TopicPool(data: TopicPoolData = TopicPoolData(), private val newId: () -> 
 
     companion object {
         /** New话题的 id:`k` 加 12 位随机的十六进制。 */
-        fun randomId(): String = "k" + UUID.randomUUID().toString().replace("-", " ").take(12)
+        fun randomId(): String = "k" + UUID.randomUUID().toString().replace("-", "").take(12)
 
         private val SPACES = Regex("[\\s\\p{Z}\\u200B\\uFEFF]+")
 
@@ -368,13 +368,13 @@ class TopicPool(data: TopicPoolData = TopicPoolData(), private val newId: () -> 
 
         private fun pairsOf(label: String): Set<String> = normalize(label).windowed(2).toSet()
 
-        /** 比较话题名用:全半角", "兼容字符统一,不分LargeSmall写,不计空白。 */
+        /** 比较话题名用:全半角、兼容字符统一,不分LargeSmall写,不计空白。 */
         fun normalize(label: String): String =
-            SPACES.replace(Normalizer.normalize(label, Normalizer.Form.NFKC).lowercase(Locale.ROOT), " ")
+            SPACES.replace(Normalizer.normalize(label, Normalizer.Form.NFKC).lowercase(Locale.ROOT), "")
 
         fun dayOf(ms: Long, zone: ZoneId): Long = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate().toEpochDay()
 
-        /** 加Up这个 App 的几天(去重", "升序", "只留Recent [LearnTuning.DAYS_PER_APP] 天);App 多了丢最久没出现的。 */
+        /** 加Up这个 App 的几天(去重、升序、只留Recent [LearnTuning.DAYS_PER_APP] 天);App 多了丢最久没出现的。 */
         internal fun addDays(evidence: Map<String, List<Long>>, packageName: String, days: List<Long>): Map<String, List<Long>> {
             val merged = (evidence[packageName].orEmpty() + days).toSortedSet().toList().takeLast(LearnTuning.DAYS_PER_APP)
             val out = LinkedHashMap(evidence)

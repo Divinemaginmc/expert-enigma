@@ -35,8 +35,8 @@ class ChannelBackoff(private val initialMs: Long = 1_000L, private val maxMs: Lo
 }
 
 /**
- * Remote渠道长Connection(长轮询or WebSocket)的共用运行时:登记网关", "保活Server启停", "网络切Use重连", "
- * Error退避", "凭证作废转「需要Link again」", "ConnectionStatus都在这里,四个渠道只交出各自的「跑一轮会话」。
+ * Remote渠道长Connection(长轮询or WebSocket)的共用运行时:登记网关、保活Server启停、网络切Use重连、
+ * Error退避、凭证作废转「需要Link again」、ConnectionStatus都在这里,四个渠道只交出各自的「跑一轮会话」。
  *
  * - [runSession]:跑一轮。长轮询是取一次Update;WebSocket 是一整个会话,Server端要求重连时WorksBack。
  *   连Up(or这一轮取OK)时调 `connected()`。抛异常按Error退避重连;[isRevoked] 为真时Stop等Link again。
@@ -53,7 +53,7 @@ abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRunti
     }
     private val taskGateway by lazy { channelTaskGateway(context, identity) { channel } }
 
-    /** 群聊", "Server器频道里 @Vexia Zovex 的开关和身份判定;Not supported群聊的渠道为 null。 */
+    /** 群聊、Server器频道里 @Vexia Zovex 的开关和身份判定;Not supported群聊的渠道为 null。 */
     protected open val groups: ChannelGroups? = null
 
     /** 群聊开关;Not supported群聊的渠道一直是全关。 */
@@ -64,7 +64,7 @@ abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRunti
     override fun isOwnerSender(peer: ChannelPeer): Boolean = groups?.isOwner(peer) ?: (peer.group == null)
 
     /**
-     * Change群聊开关。收不收群Messages变了时重连一次:Discord 的网关意图", "Slack 的 @ 事件是连Up时定的。
+     * Change群聊开关。收不收群Messages变了时重连一次:Discord 的网关意图、Slack 的 @ 事件是连Up时定的。
      * 只重连正在监Listen的会话,User的接收开关不动。
      */
     fun setGroupPolicy(policy: ChannelGroupPolicy) {
@@ -164,7 +164,7 @@ abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRunti
         setState(ChannelConnectionState.NeedsBinding)
     }
 
-    /** 网络Use了", "Use了Account:正在监Listen就丢掉CurrentConnection马Up重连。 */
+    /** 网络Use了、Use了Account:正在监Listen就丢掉CurrentConnection马Up重连。 */
     @Synchronized protected fun restartMonitor() {
         if (!isEnabled() || monitor?.isActive != true) return
         monitor?.cancel()
@@ -193,7 +193,7 @@ abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRunti
                 throw e
             } catch (e: Exception) {
                 if (isRevoked(e)) {
-                    // 凭证被Undo", "作废:Retry不会OK。关掉接收", "Change成「需要Link again」", "停掉保活Server
+                    // 凭证被Undo、作废:Retry不会OK。关掉接收、Change成「需要Link again」、停掉保活Server
                     VexiaZovexLog.w(tag, "Credentials rejected: ${e.message}")
                     saveEnabled(false)
                     setState(ChannelConnectionState.NeedsBinding)

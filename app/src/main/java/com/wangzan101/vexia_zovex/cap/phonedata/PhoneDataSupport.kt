@@ -49,7 +49,7 @@ internal enum class Access(val permissions: List<String>, val appOps: List<Strin
     None(emptyList());
 }
 
-/** 部分系统(如努比亚", "Small米)另加的「ReadApply列表」运行时Permissions;没授时已装Apply列表里只有 Vexia Zovex 自己。 */
+/** 部分系统(如努比亚、Small米)另加的「ReadApply列表」运行时Permissions;没授时已装Apply列表里只有 Vexia Zovex 自己。 */
 internal const val GET_INSTALLED_APPS = "com.android.permission.GET_INSTALLED_APPS"
 private val APP_LIST_PERMISSIONS = listOf(GET_INSTALLED_APPS)
 
@@ -66,7 +66,7 @@ internal fun grantCommands(pkg: String, user: Int, missing: List<String>, appOps
 }
 
 /**
- * 已装Apply列表只看得到 Vexia Zovex 自己时不算读到:任何安卓Up至少还有系统组件(android", "系统界面等)。
+ * 已装Apply列表只看得到 Vexia Zovex 自己时不算读到:任何安卓Up至少还有系统组件(android、系统界面等)。
  * 抛 SecurityException,交给补GrantRetry,仍不行Tools报 permission_missing,不把只有自己的列表当结果。
  */
 internal fun <T> requireOtherApps(installed: List<T>, ownPackage: String, name: (T) -> String): List<T> {
@@ -78,13 +78,13 @@ internal fun <T> requireOtherApps(installed: List<T>, ownPackage: String, name: 
 }
 
 /**
- * 经Built-in helper(shell)跑命令", "替 Vexia Zovex 授Permissions。助手不在", "命令Error时什么也不Change,Calls方照常往Down走:
+ * 经Built-in helper(shell)跑命令、替 Vexia Zovex 授Permissions。助手不在、命令Error时什么也不Change,Calls方照常往Down走:
  * 拿不到Permissions的读写会抛 SecurityException,Tools如实报 permission_missing,原来经界面的路照样能用。
  */
 internal class ShellBroker(
     private val context: Context,
     private val runnerOf: () -> ShellCommandRunner?,
-    /** Built-in helper的 Binder(连着时);录系统Sound", "读Clipboard用。 */
+    /** Built-in helper的 Binder(连着时);录系统Sound、读Clipboard用。 */
     val helper: () -> IVexiaZovexShell?,
 ) {
     private val pkg = context.packageName
@@ -148,7 +148,7 @@ internal fun JsonObject.i(key: String): Int? = (this[key] as? JsonPrimitive)?.in
 internal fun JsonObject.obj(key: String): JsonObject = this[key] as? JsonObject ?: JsonObject(emptyMap())
 internal fun JsonObject.limit(default: Int = 50) = (i("limit") ?: default).coerceIn(1, 500)
 
-/** ISO Date", "DateTime(本地Time zone)or毫秒Time戳;认不出为 null。 */
+/** ISO Date、DateTime(本地Time zone)or毫秒Time戳;认不出为 null。 */
 internal fun parseTime(raw: String?): Long? {
     val v = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     v.toLongOrNull()?.let { return if (it < 100_000_000_000L) it * 1000 else it }
@@ -177,7 +177,7 @@ internal fun okResult(b: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit
 internal fun failResult(code: String, message: String) = buildJsonObject { put("ok", false); put("error", code); put("message", message) }
 
 /**
- * 写完读回:before", "after 照实给;changed 看前后是否不同;verified 看读回是否等于 [expected](没给时同 changed)。
+ * 写完读回:before、after 照实给;changed 看前后是否不同;verified 看读回是否等于 [expected](没给时同 changed)。
  * 核对不Up时另标 state_change_unconfirmed,Model要先读一次再DownConclusion。
  */
 internal fun readback(before: JsonElement?, after: JsonElement?, expected: JsonElement? = null, extra: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {}) = buildJsonObject {

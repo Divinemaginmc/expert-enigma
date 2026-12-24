@@ -7,7 +7,7 @@ import org.junit.Test
 class LibraryFileActionsTest {
     private fun bytes(s: String) = s.toByteArray(Charsets.UTF_8).size
 
-    /** 副本连同 `.tmp` 要放得进Files名的 255 字节,Extensions名留着(放进草稿", "Preview都按它认类型),字不劈开。 */
+    /** 副本连同 `.tmp` 要放得进Files名的 255 字节,Extensions名留着(放进草稿、Preview都按它认类型),字不劈开。 */
     @Test fun copyNameKeepsTheExtensionAndFitsTheFileSystem() {
         val ascii = LibraryFileActions.copyName("r".repeat(230) + ".xlsx")
         assertTrue(ascii, ascii.endsWith(".xlsx"))

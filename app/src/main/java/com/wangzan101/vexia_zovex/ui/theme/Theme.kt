@@ -41,7 +41,7 @@ object VexiaZovexMotion {
     const val PAGE_MS = 220
     const val SWITCH_MS = 200
     const val NAV_PARALLAX = 4
-    /** 减速曲线:起步Fast", "落地慢。 */
+    /** 减速曲线:起步Fast、落地慢。 */
     val Decelerate: Easing = CubicBezierEasing(0f, 0f, 0.2f, 1f)
 
     fun <T> page(reduceMotion: Boolean): AnimationSpec<T> = if (reduceMotion) snap() else tween(PAGE_MS, easing = Decelerate)
@@ -65,7 +65,7 @@ object VexiaZovexTheme {
 
 /**
  * Settings里的Appearance:Follow the system时看系统,Always light/深色时照Settings。Settings一Change(Settings页or任务里Change的)当场Use,不重建界面,
- * 所以页面", "Input", "ScrollLocation都不丢。
+ * 所以页面、Input、ScrollLocation都不丢。
  */
 @Composable
 fun appearanceDark(): Boolean {
@@ -79,7 +79,7 @@ fun appearanceDark(): Boolean {
     }
 }
 
-/** Settings里的Accent color(见 [ThemeAccent]);和Appearance一样,Change了当场Use", "不重建界面。 */
+/** Settings里的Accent color(见 [ThemeAccent]);和Appearance一样,Change了当场Use、不重建界面。 */
 @Composable
 fun appearanceAccent(): ThemeAccent {
     val context = LocalContext.current
@@ -88,7 +88,7 @@ fun appearanceAccent(): ThemeAccent {
     return accent
 }
 
-/** Status栏", "导航栏的图标深浅跟界面一致:界面强制浅色而系统是深色时,图标也得是深色的才看得见。 */
+/** Status栏、导航栏的图标深浅跟界面一致:界面强制浅色而系统是深色时,图标也得是深色的才看得见。 */
 fun ComponentActivity.systemBarsFor(dark: Boolean) {
     val transparent = android.graphics.Color.TRANSPARENT
     // 旧系统Up导航栏不能全透明,垫一层半透明的底;取Value与 enableEdgeToEdge Default的一致
@@ -102,7 +102,7 @@ fun ComponentActivity.systemBarsFor(dark: Boolean) {
 
 /**
  * 深浅色按Settings里的Appearance([appearanceDark]),Accent color按Settings里的Accent color([appearanceAccent],Background image要求跟随Images时用图Up的主色);
- * 同时把 Material 组件(弹窗", "Input框", "底部面板)的颜色对Up。
+ * 同时把 Material 组件(弹窗、Input框、底部面板)的颜色对Up。
  */
 @Composable
 fun VexiaZovexTheme(
@@ -138,7 +138,7 @@ fun VexiaZovexTheme(
 }
 
 /**
- * Material 的字号表Use成 [VexiaZovexType]:没写 style 的 Text(Default取 bodyLarge)", "Material 组件自带的字(按钮", "Menu", "Input框", "DateChoose)
+ * Material 的字号表Use成 [VexiaZovexType]:没写 style 的 Text(Default取 bodyLarge)、Material 组件自带的字(按钮、Menu、Input框、DateChoose)
  * 和直接取 `MaterialTheme.typography` 的页面都落到同一套字号Up,不再出现 Material Default的 16sp / 14sp。
  */
 internal val VexiaZovexTypography = Typography(
@@ -162,7 +162,7 @@ internal val VexiaZovexTypography = Typography(
 private fun scheme(c: VexiaZovexColors): ColorScheme {
     val base = if (c.isDark) darkColorScheme() else lightColorScheme()
     return base.copy(
-        // Material 自带的按钮", "滑块", "Input框描边一律黑白;Accent color只在Conversations里明写 c.accent 的地方用
+        // Material 自带的按钮、滑块、Input框描边一律黑白;Accent color只在Conversations里明写 c.accent 的地方用
         primary = c.ink, onPrimary = c.surface, primaryContainer = c.fill, onPrimaryContainer = c.ink,
         secondary = c.ink, onSecondary = c.surface,
         background = c.bg, onBackground = c.ink,

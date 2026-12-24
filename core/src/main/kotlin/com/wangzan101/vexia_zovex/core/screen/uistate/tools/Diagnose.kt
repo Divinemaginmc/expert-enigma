@@ -18,7 +18,7 @@ import kotlinx.serialization.json.put
 import com.wangzan101.vexia_zovex.core.screen.uistate.screen
 import com.wangzan101.vexia_zovex.core.screen.uistate.session
 
-/** 诊断空白", "加载Medium", "锁屏or受保护的屏幕;要过锁屏关卡(锁着屏诊断不出东西)。 */
+/** 诊断空白、加载Medium、锁屏or受保护的屏幕;要过锁屏关卡(锁着屏诊断不出东西)。 */
 internal class Diagnose(f: ScreenFamily) : ScreenTool(f, "diagnose") {
     override val verb = Verb.Diagnose
     override val label = "Check screen"

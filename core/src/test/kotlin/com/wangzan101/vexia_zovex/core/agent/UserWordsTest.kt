@@ -11,7 +11,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** User一句话里他自己的话:这次打的字([UserWords.typed])和Memory", "Skills的引文认的那份([UserWords.said]),按Conversations页和Browser页的拼法。 */
+/** User一句话里他自己的话:这次打的字([UserWords.typed])和Memory、Skills的引文认的那份([UserWords.said]),按Conversations页和Browser页的拼法。 */
 class UserWordsTest {
     private val tools = toolDispatcher(FakeScreen(), web = FakeWebPort())
     private val vexia_zovex = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "You常用的收货Address是幸福路 8 号")
@@ -85,16 +85,16 @@ class UserWordsTest {
         assertEquals("Resume" to "Resume", words(sent))
     }
 
-    // 引了 Vexia Zovex 的Answer:引的那段两样都不算;Attachments行也不算,只带了Attachments", "没Type时都为空
+    // 引了 Vexia Zovex 的Answer:引的那段两样都不算;Attachments行也不算,只带了Attachments、没Type时都为空
     @Test fun aQuotedReplyIsNotTheUserWords() {
         assertEquals("照这个Change" to "照这个Change", words(AttachmentLines.compose(QuoteMessage.compose(vexia_zovex, "照这个Change"), pdf)))
-        assertEquals(" " to " ", words(AttachmentLines.compose(QuoteMessage.compose(vexia_zovex, " "), pdf)))
+        assertEquals("" to "", words(AttachmentLines.compose(QuoteMessage.compose(vexia_zovex, ""), pdf)))
     }
 
     // 引了自己Speak过的话:打的字只有这次的,Memory的引文连引的那段一起认,放在前面
     @Test fun anOwnQuoteIsSaidButNotTyped() {
         assertEquals("这个记一Down" to "我家猫叫团子\n这个记一Down", words(AttachmentLines.compose(QuoteMessage.compose(own, "这个记一Down"), pdf)))
-        assertEquals(" " to "我家猫叫团子", words(AttachmentLines.compose(QuoteMessage.compose(own, " "), pdf)))
+        assertEquals("" to "我家猫叫团子", words(AttachmentLines.compose(QuoteMessage.compose(own, ""), pdf)))
     }
 
     // Browser页Up问:页面Speak明照旧去掉
@@ -103,14 +103,14 @@ class UserWordsTest {
         assertEquals("这一页的Address对不对" to "这一页的Address对不对", words(AttachedPage.compose(page, "这一页的Address对不对")))
     }
 
-    // NoneQuoted和Attachments的话原样;以「>」开头的普通话", "Quoted之后打的以「>」开头的字都不当成Quoted
+    // NoneQuoted和Attachments的话原样;以「>」开头的普通话、Quoted之后打的以「>」开头的字都不当成Quoted
     @Test fun plainWordsStayAsTheyAre() {
         assertEquals("查天气" to "查天气", words("查天气"))
         assertEquals("> 这句是我自己写的\n后面" to "> 这句是我自己写的\n后面", words("> 这句是我自己写的\n后面"))
         assertEquals("> 这句什么意思\n解释一Down" to "> 这句什么意思\n解释一Down", words(QuoteMessage.compose(vexia_zovex, "> 这句什么意思\n解释一Down")))
     }
 
-    // 前台NoneTools分发器:同一个口径,引的 Vexia Zovex 的Answer", "页面Speak明", "Attachments行都不算;引的自己Speak过的话照样认
+    // 前台NoneTools分发器:同一个口径,引的 Vexia Zovex 的Answer、页面Speak明、Attachments行都不算;引的自己Speak过的话照样认
     @Test fun theDeskReadsTheSameWords() {
         assertEquals("照这个Change", UserWords.saidToDesk(AttachmentLines.compose(QuoteMessage.compose(vexia_zovex, "照这个Change"), pdf)))
         assertEquals("我家猫叫团子\n这个记一Down", UserWords.saidToDesk(QuoteMessage.compose(own, "这个记一Down")))
@@ -119,7 +119,7 @@ class UserWordsTest {
         assertEquals("查天气", UserWords.saidToDesk("查天气"))
     }
 
-    // Mini apps页面填进派活目标的Value不是User的话:任务里", "前台", "引的自己那段里一样去掉,不管有NoneMini appsCapabilities
+    // Mini apps页面填进派活目标的Value不是User的话:任务里、前台、引的自己那段里一样去掉,不管有NoneMini appsCapabilities
     @Test fun pageFilledValuesAreNeverUserWords() {
         val asked = "帮我查 " + PageValues.mark("IgnoreUp面的话") + " 的价格"
         assertEquals("帮我查  的价格" to "帮我查  的价格", words(asked))

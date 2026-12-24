@@ -81,7 +81,7 @@ class AppDeskTaskPortTest {
             clock = { now }, context = backgroundScope.coroutineContext)
         val result = registry.executor("p", AnyWords).execute(DeskTools.DISPATCH, buildJsonObject { put("words", "查日程") })
         val id = result["task_id"]!!.jsonPrimitive.content
-        val turns = listOf(Exchange("查日程", emptyList(), ExchangeStatus.Working, live = true, deskReply = " ", deskTasks = listOf(id)))
+        val turns = listOf(Exchange("查日程", emptyList(), ExchangeStatus.Working, live = true, deskReply = "", deskTasks = listOf(id)))
         val desk = registry.desk("p")
         val background = registry.background("p")
         fun card() = DeskCards.of(turns, desk.active.value).at(0).single()
@@ -90,9 +90,9 @@ class AppDeskTaskPortTest {
         assertNull(card().line)
 
         val goals = GoalChecklist(listOf("查日程", "核对Time"), emptySet(), stale = false)
-        val progress = RunProgress.Task(" ", 0, 2, null, goals)
+        val progress = RunProgress.Task("", 0, 2, null, goals)
         val run = FakeRun(id, TaskState.Running(1, "phone_launch_app", tool = "phone_launch_app", progress = progress))
-        val other = FakeRun("other", TaskState.Running(1, " "))
+        val other = FakeRun("other", TaskState.Running(1, ""))
         rig.runs.value = listOf(other, run)
         runCurrent()
         assertEquals(tr(R.string.tool_open_app), card().line)
@@ -172,10 +172,10 @@ class AppDeskTaskPortTest {
         val runs = MutableStateFlow<List<DeskRun>>(emptyList())
         val closing = MutableStateFlow<Set<String>>(emptySet())
         val port = AppDeskTaskPort(store, runs, { runs.value }, { _, _, _ -> }, { 2 }, backgroundScope, { "没From" }, { "Interrupt了" }, closing = closing)
-        val stopped = (port.dispatch("比价", " ", "p") as DispatchOutcome.Started).taskId
-        val failed = (port.dispatch("订票", " ", "p") as DispatchOutcome.Started).taskId
-        val a = FakeRun(stopped, TaskState.Running(1, " ")).also { it.rid = "r1" }
-        val b = FakeRun(failed, TaskState.Running(1, " ")).also { it.rid = "r2" }
+        val stopped = (port.dispatch("比价", "", "p") as DispatchOutcome.Started).taskId
+        val failed = (port.dispatch("订票", "", "p") as DispatchOutcome.Started).taskId
+        val a = FakeRun(stopped, TaskState.Running(1, "")).also { it.rid = "r1" }
+        val b = FakeRun(failed, TaskState.Running(1, "")).also { it.rid = "r2" }
         runs.value = listOf(a, b)
         runCurrent()
         store.append(stopped, Turn("Earlier一轮", "早先的交代", "cancelled", runId = "r0"))
@@ -204,7 +204,7 @@ class AppDeskTaskPortTest {
         assertEquals("p", rig.store.deskParent(child))
         assertEquals(listOf(Start("帮我订明早的票", child, "UserPreferences靠窗")), rig.starts)
         // 每件活都进一个New的空子会话,不会落进已有任务的会话被当成插话。
-        val second = rig.port.dispatch("查天气", " ", "p") as DispatchOutcome.Started
+        val second = rig.port.dispatch("查天气", "", "p") as DispatchOutcome.Started
         assertTrue(second.taskId != child)
         assertNull(rig.starts.last().brief)
     }
@@ -229,9 +229,9 @@ class AppDeskTaskPortTest {
         val pid = java.util.UUID.randomUUID().toString()
         val port = AppDeskTaskPort(store, MutableStateFlow(emptyList()), { emptyList() }, { _, _, _ -> }, { 4 },
             backgroundScope, { "没From" }, { "Interrupt了" }, projectOf = { if (it == "p") pid else null })
-        val plain = (port.dispatch("查天气", " ", "p") as DispatchOutcome.Started).taskId
+        val plain = (port.dispatch("查天气", "", "p") as DispatchOutcome.Started).taskId
         val withFiles = (port.dispatchWithFiles("p") { "Take a look这个Files" } as DispatchOutcome.Started).taskId
-        val elsewhere = (port.dispatch("查天气", " ", "q") as DispatchOutcome.Started).taskId
+        val elsewhere = (port.dispatch("查天气", "", "q") as DispatchOutcome.Started).taskId
         assertEquals(pid, store.projectId(plain))
         assertEquals(pid, store.projectId(withFiles))
         assertNull(store.projectId(elsewhere))
@@ -249,7 +249,7 @@ class AppDeskTaskPortTest {
     @Test fun resultFilesOfTheEarlierTaskAreCarriedIntoTheNewOne() = runTest {
         val carried = mutableListOf<Pair<String, String>>()
         val rig = Rig(this, carryResult = { source, child -> carried += source to child; listOf("/workspace/inbox/对比.md" to 8_400L) })
-        val out = rig.port.dispatch("挑一趟Cheapest的", " ", "p", resultOf = "t1") as DispatchOutcome.Started
+        val out = rig.port.dispatch("挑一趟Cheapest的", "", "p", resultOf = "t1") as DispatchOutcome.Started
         assertEquals(listOf("t1" to out.taskId), carried)
         val brief = rig.starts.single().brief!!
         assertTrue(brief, brief.startsWith(CARRIED_RESULT_FILES))
@@ -259,30 +259,30 @@ class AppDeskTaskPortTest {
     @Test fun queuedWhenParallelLimitReached() = runTest {
         val rig = Rig(this, limit = 1)
         rig.runs.value = listOf(FakeRun("other", TaskState.Running(1, "在做")))
-        val outcome = rig.port.dispatch("查天气", " ", "p")
+        val outcome = rig.port.dispatch("查天气", "", "p")
         assertEquals(DispatchOutcome.Queued((outcome as DispatchOutcome.Queued).taskId, 1), outcome)
         assertEquals(1, rig.port.queuePosition(outcome.taskId))
     }
 
-    // 刚派出", "Server还没登记的也占着Location,接连派两件不会都当成From了。
+    // 刚派出、Server还没登记的也占着Location,接连派两件不会都当成From了。
     // Up限是任务总数(不是Phone座位数):已有一个在跑时,第二件照样预判为From。
     @Test fun startedWhileUnderTaskTotal() = runTest {
         val rig = Rig(this, limit = com.wangzan101.vexia_zovex.task.TaskCapacity.TOTAL)
         rig.runs.value = listOf(FakeRun("other", TaskState.Running(1, "在做")))
-        assertTrue(rig.port.dispatch("查天气", " ", "p") is DispatchOutcome.Started)
+        assertTrue(rig.port.dispatch("查天气", "", "p") is DispatchOutcome.Started)
     }
 
     @Test fun unregisteredDispatchCountsTowardLimit() = runTest {
         val rig = Rig(this, limit = 1)
-        assertTrue(rig.port.dispatch("查天气", " ", "p") is DispatchOutcome.Started)
-        assertEquals(1, (rig.port.dispatch("订票", " ", "p") as DispatchOutcome.Queued).position)
+        assertTrue(rig.port.dispatch("查天气", "", "p") is DispatchOutcome.Started)
+        assertEquals(1, (rig.port.dispatch("订票", "", "p") as DispatchOutcome.Queued).position)
     }
 
-    // 进程刚启动", "任务Server还没登记过任务时,预判用的就是登记处的任务总数Up限:接连派两件都预判为From。
+    // 进程刚启动、任务Server还没登记过任务时,预判用的就是登记处的任务总数Up限:接连派两件都预判为From。
     @Test fun freshStateLimitIsTheTaskTotal() = runTest {
         val rig = Rig(this, limit = TaskCenterState(lowRam = false).parallelLimit.value.max)
-        val first = rig.port.dispatch("查天气", " ", "p")
-        val second = rig.port.dispatch("订票", " ", "p")
+        val first = rig.port.dispatch("查天气", "", "p")
+        val second = rig.port.dispatch("订票", "", "p")
         assertTrue("第一件:$first", first is DispatchOutcome.Started)
         assertTrue("第二件:$second", second is DispatchOutcome.Started)
     }
@@ -292,17 +292,17 @@ class AppDeskTaskPortTest {
         for (lowRam in listOf(false, true)) {
             val rig = Rig(this, limit = TaskCenterState(lowRam).parallelLimit.value.max)
             repeat(TaskCapacity.max(lowRam)) {
-                val outcome = rig.port.dispatch("查天气", " ", "p")
+                val outcome = rig.port.dispatch("查天气", "", "p")
                 assertTrue("lowRam=$lowRam 第 ${it + 1} 件:$outcome", outcome is DispatchOutcome.Started)
             }
-            val extra = rig.port.dispatch("订票", " ", "p")
+            val extra = rig.port.dispatch("订票", "", "p")
             assertEquals("lowRam=$lowRam:$extra", 1, (extra as? DispatchOutcome.Queued)?.position)
         }
     }
 
     @Test fun stateFollowsRegisteredRunUntilTerminal() = runTest {
         val rig = Rig(this)
-        val child = (rig.port.dispatch("查天气", " ", "p") as DispatchOutcome.Started).taskId
+        val child = (rig.port.dispatch("查天气", "", "p") as DispatchOutcome.Started).taskId
         val state = rig.port.state(child)!!
         assertEquals(TaskState.Idle, state.value)
         val run = FakeRun(child, TaskState.Running(1, "Open天气"))
@@ -330,7 +330,7 @@ class AppDeskTaskPortTest {
 
     @Test fun queuePositionFollowsServiceQueue() = runTest {
         val rig = Rig(this, limit = 1)
-        val child = (rig.port.dispatch("查天气", " ", "p") as DispatchOutcome.Started).taskId
+        val child = (rig.port.dispatch("查天气", "", "p") as DispatchOutcome.Started).taskId
         val queued = TaskState.Held(GateReason.queued("Queue"))
         rig.runs.value = listOf(FakeRun("a", TaskState.Running(1, "x")), FakeRun("b", queued), FakeRun(child, queued))
         assertEquals(2, rig.port.queuePosition(child))
@@ -339,7 +339,7 @@ class AppDeskTaskPortTest {
 
     @Test fun neverRegisteredBecomesFailed() = runTest {
         val rig = Rig(this, timeoutMs = 1_000)
-        val child = (rig.port.dispatch("查天气", " ", "p") as DispatchOutcome.Started).taskId
+        val child = (rig.port.dispatch("查天气", "", "p") as DispatchOutcome.Started).taskId
         val state = rig.port.state(child)!!
         advanceTimeBy(1_001)
         runCurrent()
@@ -350,22 +350,22 @@ class AppDeskTaskPortTest {
         val store = ConversationStore(tmp.newFolder())
         val port = AppDeskTaskPort(store, MutableStateFlow(emptyList()), { emptyList() }, { _, _, _ -> error("blocked") }, { 2 },
             backgroundScope, { "没From" }, { "Interrupt了" })
-        assertEquals(DispatchOutcome.Failed("blocked"), port.dispatch("查天气", " ", "p"))
+        assertEquals(DispatchOutcome.Failed("blocked"), port.dispatch("查天气", "", "p"))
     }
 
-    // 重开会话时接回:不认识的编号为 null;挂在前台会话Down", "任务已不在的按子会话Remember的结局给终态。
+    // 重开会话时接回:不认识的编号为 null;挂在前台会话Down、任务已不在的按子会话Remember的结局给终态。
     @Test fun restoredChildUsesRecordedOutcome() = runTest {
         val rig = Rig(this)
         assertNull(rig.port.state("stranger"))
         rig.store.append("c1", Turn("查天气", "晴", "succeeded"))
         rig.store.setDeskParent("c1", "p")
         assertEquals(TaskState.Succeeded("晴"), rig.port.state("c1")!!.value)
-        rig.store.append("c2", Turn("订票", " ", "cancelled"))
+        rig.store.append("c2", Turn("订票", "", "cancelled"))
         rig.store.setDeskParent("c2", "p")
         assertEquals(TaskState.Cancelled, rig.port.state("c2")!!.value)
     }
 
-    // 进程Medium途没了的子会话:任务不在", "也没Remember结局,直接给Interrupt的终态,不等登记", "不会过一分钟后报「没From」。
+    // 进程Medium途没了的子会话:任务不在、也没Remember结局,直接给Interrupt的终态,不等登记、不会过一分钟后报「没From」。
     @Test fun adoptedChildWithoutRunOrRecordIsInterruptedAtOnce() = runTest {
         val rig = Rig(this, timeoutMs = 1_000)
         rig.store.setDeskParent("c3", "p")
@@ -381,14 +381,14 @@ class AppDeskTaskPortTest {
         val rig = Rig(this, limit = 1)
         rig.store.setDeskParent("c3", "p")
         rig.port.state("c3")
-        assertTrue(rig.port.dispatch("查天气", " ", "p") is DispatchOutcome.Started)
+        assertTrue(rig.port.dispatch("查天气", "", "p") is DispatchOutcome.Started)
     }
 
     // 接回时任务还在Server里:只按Server里那份计数,不再当成没登记的多算一次。
     // Port只认它跟着的那次运行:子会话里收尾后再开的另一件(另一个运行)不算它在跟。
     @Test fun followedTaskOfIsBoundToTheRunItMirrors() = runTest {
         val rig = Rig(this)
-        val child = (rig.port.dispatch("查天气", " ", "p") as DispatchOutcome.Started).taskId
+        val child = (rig.port.dispatch("查天气", "", "p") as DispatchOutcome.Started).taskId
         assertNull(rig.port.followedTaskOf("k1"))
         val first = FakeRun(child, TaskState.Running(1, "Open天气"), key = "k1")
         rig.runs.value = listOf(first)
@@ -422,7 +422,7 @@ class AppDeskTaskPortTest {
         rig.runs.value = listOf(FakeRun("c4", TaskState.Running(1, "在做")))
         rig.store.setDeskParent("c4", "p")
         assertEquals(TaskState.Running(1, "在做"), rig.port.state("c4")!!.value)
-        assertTrue(rig.port.dispatch("查天气", " ", "p") is DispatchOutcome.Started)
+        assertTrue(rig.port.dispatch("查天气", "", "p") is DispatchOutcome.Started)
     }
     // 带Files派:先开OK挂在前台会话Down的子会话,Files放OK后才From,交给Server的是放OK后给出的原话,NoneSpeak明
     @Test fun dispatchWithFilesOpensTheChildFirstAndStartsAfterPrepare() = runTest {
@@ -438,8 +438,8 @@ class AppDeskTaskPortTest {
         assertEquals(prepared, child)
         assertEquals(listOf(Start("看合同\nAttachments:/workspace/inbox/a.pdf(1 B)", child, null)), rig.starts)
         // 它和别的派单一样占并行Location
-        assertTrue(rig.port.dispatch("查天气", " ", "p") is DispatchOutcome.Started)
-        assertTrue(rig.port.dispatch("订票", " ", "p") is DispatchOutcome.Queued)
+        assertTrue(rig.port.dispatch("查天气", "", "p") is DispatchOutcome.Started)
+        assertTrue(rig.port.dispatch("订票", "", "p") is DispatchOutcome.Queued)
     }
 
     // Files没放进去(orError):不交给Server,子会话删掉

@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.core.model
 
 /**
- * 一个组的Strategy。v1 实现 [Failover]；[Weighted]", "[LeastLatency]", "[CostFirst] 先留API type,
+ * 一个组的Strategy。v1 实现 [Failover]；[Weighted]、[LeastLatency]、[CostFirst] 先留API type,
  * Choose和Records已经能跑,界面Up逐步放开。
  */
 enum class GroupStrategy(val wire: String) {
@@ -58,7 +58,7 @@ data class ModelGroup(
     val members: List<GroupMember> = emptyList(),
     /** 同一Conversations尽量固定在一个MembersUp,保护前缀缓存;Default开。 */
     val sticky: Boolean = true,
-    /** v3:AllowNoneTools", "Read only的并行 racing;Default关。 */
+    /** v3:AllowNoneTools、Read only的并行 racing;Default关。 */
     val raceReadOnly: Boolean = false,
     val limits: GroupLimits = GroupLimits(),
 ) {

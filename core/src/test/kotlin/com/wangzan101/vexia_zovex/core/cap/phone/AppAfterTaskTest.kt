@@ -24,11 +24,11 @@ class AppAfterTaskTest {
     @Test fun marksAreRecordedPerCopyAndTheLastOneWins() = runTest {
         val screen = MarkingScreen()
         val d = toolDispatcher(screen)
-        val first = d.execute(call(" ""{"package":"com.example.music","action":"keep","reason":"User要接着Listen"}" "")).content
+        val first = d.execute(call("""{"package":"com.example.music","action":"keep","reason":"User要接着Listen"}""")).content
         assertEquals("true", first.s("ok"))
         assertNull(first.s("replaces"))
-        d.execute(call(" ""{"package":"com.example.chat","action":"close","reason":"临时Sign in","user":10}" ""))
-        val again = d.execute(call(" ""{"package":"com.example.music","action":"close","reason":"UserSpeak做完就关"}" "")).content
+        d.execute(call("""{"package":"com.example.chat","action":"close","reason":"临时Sign in","user":10}"""))
+        val again = d.execute(call("""{"package":"com.example.music","action":"close","reason":"UserSpeak做完就关"}""")).content
         assertEquals("keep", again.s("replaces"))
         assertEquals(listOf("com.example.chat@10", "com.example.music"), screen.afterTask.closeKeys())
         assertEquals(emptyList<String>(), screen.afterTask.keepKeys())
@@ -36,13 +36,13 @@ class AppAfterTaskTest {
 
     @Test fun badArgumentsAreRefused() = runTest {
         val d = toolDispatcher(MarkingScreen())
-        assertEquals("invalid_arguments", d.execute(call(" ""{"package":"com.example.music","action":"pause","reason":"x"}" "")).content.s("error"))
-        assertEquals("invalid_arguments", d.execute(call(" ""{"package":"not a package","action":"keep","reason":"x"}" "")).content.s("error"))
-        assertEquals("invalid_arguments", d.execute(call(" ""{"package":"com.example.music","action":"keep"}" "")).content.s("error"))
+        assertEquals("invalid_arguments", d.execute(call("""{"package":"com.example.music","action":"pause","reason":"x"}""")).content.s("error"))
+        assertEquals("invalid_arguments", d.execute(call("""{"package":"not a package","action":"keep","reason":"x"}""")).content.s("error"))
+        assertEquals("invalid_arguments", d.execute(call("""{"package":"com.example.music","action":"keep"}""")).content.s("error"))
     }
 
     @Test fun screensWithoutAnEndOfTaskStepSaySo() = runTest {
-        val r = toolDispatcher(FakeScreen()).execute(call(" ""{"package":"com.example.music","action":"keep","reason":"x"}" "")).content
+        val r = toolDispatcher(FakeScreen()).execute(call("""{"package":"com.example.music","action":"keep","reason":"x"}""")).content
         assertEquals(AppAfterTask.AFTER_TASK_UNAVAILABLE, r.s("error"))
     }
 }

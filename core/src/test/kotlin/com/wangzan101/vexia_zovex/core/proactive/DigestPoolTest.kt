@@ -24,11 +24,11 @@ class DigestPoolTest {
         // 依据的几段不是同一个会话:不写会话名
         assertNull(b.title)
         assertEquals(3 - 1, b.count)
-        // None依据", "NoneText的不记
+        // None依据、NoneText的不记
         assertEquals(0, p.add("com.chat", entries, listOf(NoteSignal(listOf(7), "x"), NoteSignal(listOf(0), " ")), utc))
     }
 
-    // 日子取依据的Notifications里最New那段的;会话名要过和联系人Show名一样的检查(号码", "URL不当Name存)
+    // 日子取依据的Notifications里最New那段的;会话名要过和联系人Show名一样的检查(号码、URL不当Name存)
     @Test fun dayAndTitle() {
         val p = pool()
         p.add("com.chat", listOf(entry(t0 + day - 9 * 3_600_000L - 1), entry(t0 + day)), listOf(NoteSignal(listOf(0, 1), "跨了午夜")), utc)
@@ -58,7 +58,7 @@ class DigestPoolTest {
         p.add("com.chat", listOf(entry(t0 + day)), listOf(NoteSignal(listOf(0), "第二天的事")), utc)
     }
 
-    // 该做哪一天:Today之前", "有句子", "None yet完整归纳", "那天的Notifications都做过分段归纳的最早一天
+    // 该做哪一天:Today之前、有句子、None yet完整归纳、那天的Notifications都做过分段归纳的最早一天
     @Test fun dueDayIsTheEarliestSettledPastDayWithoutAFullDigest() {
         val p = seeded()
         assertNull(p.dueDay(20_000) { true })
@@ -114,7 +114,7 @@ class DigestPoolTest {
         assertTrue(p.days().isEmpty())
     }
 
-    // 解锁时先做了Yesterday的归纳,昨晚的Notifications之后才补收进来", "写成了句子:那一天要重做一份,而且只重做一次
+    // 解锁时先做了Yesterday的归纳,昨晚的Notifications之后才补收进来、写成了句子:那一天要重做一份,而且只重做一次
     @Test fun aDayIsRedoneWhenNotesAreWrittenAfterItsDigest() {
         val p = seeded()
         p.setDay(20_000, p.dayInput(20_000), listOf(NoteSignal(listOf(0), "早Up做的")), 1_000, partial = false)
@@ -157,7 +157,7 @@ class DigestPoolTest {
         assertEquals(1, alive(month + LearnTuning.MONTHS_KEEP_DAYS + 1).spans(SpanKind.Month).size)
     }
 
-    // 一天的句子多过一次请求放得Down的:各个 App 轮流取", "每个 App 留New的(话多的 App 不把别的挤光),没放进去的记数;
+    // 一天的句子多过一次请求放得Down的:各个 App 轮流取、每个 App 留New的(话多的 App 不把别的挤光),没放进去的记数;
     // 记了数不等于要重做(那样会一直重做)
     @Test fun aDayWithTooManyNotesKeepsEveryAppAndCountsWhatWasLeftOut() {
         val p = pool()
@@ -204,7 +204,7 @@ class DigestPoolTest {
         assertEquals(7, q.spans(SpanKind.Month).single().leftOut)
     }
 
-    // 只在周", "月归纳里还有它的句子的 App(当日的那几句已经过期):清掉它时这些句子也去掉,别的 App 的留着
+    // 只在周、月归纳里还有它的句子的 App(当日的那几句已经过期):清掉它时这些句子也去掉,别的 App 的留着
     @Test fun purgingAnAppAlsoDropsWeekAndMonthLinesThatCiteOnlyThem() {
         val p = pool(DigestData(
             weeks = listOf(SpanDigest(19_999, 1L, listOf(DigestLine("Chat的一周", apps = listOf("com.chat")), DigestLine("邮件的一周", apps = listOf("com.mail"))))),
@@ -244,7 +244,7 @@ class DigestPoolTest {
 
     // ---- 一份归纳的一句概述 ----
 
-    // Remember", "读回;老的存盘里None这个字段,读出来是空的
+    // Remember、读回;老的存盘里None这个字段,读出来是空的
     @Test fun theBriefIsStoredWithTheDigestAndSurvivesARoundTrip() {
         val p = seeded()
         val input = p.dayInput(20_000)
@@ -252,26 +252,26 @@ class DigestPoolTest {
         assertEquals("Chat和邮件各一件", p.day(20_000)!!.brief)
         assertEquals("Chat和邮件各一件", pool(p.data()).day(20_000)!!.brief)
         val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
-        val old = json.decodeFromString(DigestData.serializer(), " ""{"days":[{"day":20000,"madeAtMs":1,"lines":[{"text":"x"}]}]}" "")
-        assertEquals(" ", pool(old).day(20_000)!!.brief)
-        // 没给的", "重做时没给的:空的(不留着Up一份的)
+        val old = json.decodeFromString(DigestData.serializer(), """{"days":[{"day":20000,"madeAtMs":1,"lines":[{"text":"x"}]}]}""")
+        assertEquals("", pool(old).day(20_000)!!.brief)
+        // 没给的、重做时没给的:空的(不留着Up一份的)
         p.setDay(20_000, input, listOf(NoteSignal(listOf(0), "Chat的")), t0 + 1, partial = false)
-        assertEquals(" ", p.day(20_000)!!.brief)
+        assertEquals("", p.day(20_000)!!.brief)
     }
 
-    // 收Down的句子比给的少(依据不在了", "指不Up依据)", "or一句都None:概述不留
+    // 收Down的句子比给的少(依据不在了、指不Up依据)、or一句都None:概述不留
     @Test fun theBriefIsNotKeptWhenALineWasNotStored() {
         val p = seeded()
         val input = p.dayInput(20_000)
         p.setDay(20_000, input, listOf(NoteSignal(listOf(0), "Chat的"), NoteSignal(listOf(7), "没依据")), t0, partial = false, brief = "两件事")
-        assertEquals(" ", p.day(20_000)!!.brief)
+        assertEquals("", p.day(20_000)!!.brief)
         p.setDay(20_000, input, emptyList(), t0, partial = false, brief = "没什么事")
-        assertEquals(" ", p.day(20_000)!!.brief)
+        assertEquals("", p.day(20_000)!!.brief)
         // 请求在途时那个 App 被清掉了:依据过它的那句整句不要,概述也不要
         p.removePackages { it != "com.mail" }
         p.setDay(20_000, input, listOf(NoteSignal(listOf(0), "Chat的"), NoteSignal(listOf(1), "邮件的")), t0, partial = false, brief = "Chat和邮件")
         assertEquals(listOf("Chat的"), p.day(20_000)!!.lines.map { it.text })
-        assertEquals(" ", p.day(20_000)!!.brief)
+        assertEquals("", p.day(20_000)!!.brief)
     }
 
     // 这一份里有句子被去掉:概述一并清掉(删了的事不能还留在概述里);没动到的那一份不清
@@ -284,28 +284,28 @@ class DigestPoolTest {
         fresh().let { p ->
             assertTrue(p.delete(p.notes(20_000).first().id))
             assertEquals(listOf("邮件的"), p.day(20_000)!!.lines.map { it.text })
-            assertEquals(" ", p.day(20_000)!!.brief)
+            assertEquals("", p.day(20_000)!!.brief)
             assertEquals("第二天", p.day(20_001)!!.brief)
         }
         // 清掉一个 App
         fresh().let { p ->
             assertTrue(p.removePackages { it != "com.mail" })
-            assertEquals(" ", p.day(20_000)!!.brief)
+            assertEquals("", p.day(20_000)!!.brief)
             assertEquals("第二天", p.day(20_001)!!.brief)
         }
-        // 删掉的那句None被哪一句存着的句子依据过(Model写多了", "没存Down来的那几句可能Speak过它):概述照样清
+        // 删掉的那句None被哪一句存着的句子依据过(Model写多了、没存Down来的那几句可能Speak过它):概述照样清
         seeded().let { p ->
             p.setDay(20_000, p.dayInput(20_000), listOf(NoteSignal(listOf(0), "只写了Chat的")), t0, partial = false, brief = "Chat和邮件")
             val mail = p.notes(20_000).single { it.packageName == "com.mail" }
             assertTrue(p.delete(mail.id))
             assertEquals(listOf("只写了Chat的"), p.day(20_000)!!.lines.map { it.text })
-            assertEquals(" ", p.day(20_000)!!.brief)
+            assertEquals("", p.day(20_000)!!.brief)
         }
         seeded().let { p ->
             p.setDay(20_000, p.dayInput(20_000), listOf(NoteSignal(listOf(0), "只写了Chat的")), t0, partial = false, brief = "Chat和邮件")
             assertTrue(p.removePackages { it != "com.mail" })
             assertEquals(1, p.day(20_000)!!.lines.size)
-            assertEquals(" ", p.day(20_000)!!.brief)
+            assertEquals("", p.day(20_000)!!.brief)
         }
         // 请求在途时删了一句,Reply里存Down的句子一句没少(都只引了还在的那句),概述却是照着All写的:不要
         seeded().let { p ->
@@ -314,7 +314,7 @@ class DigestPoolTest {
             val chat = sent.indexOfFirst { it.packageName == "com.chat" }
             p.setDay(20_000, sent, listOf(NoteSignal(listOf(chat), "只写了Chat的")), t0, partial = false, brief = "Chat和邮件")
             assertEquals(listOf("只写了Chat的"), p.day(20_000)!!.lines.map { it.text })
-            assertEquals(" ", p.day(20_000)!!.brief)
+            assertEquals("", p.day(20_000)!!.brief)
         }
         // 周归纳的请求在途时删了其Medium一天的当日归纳:同样不要概述(删周归纳时在途的月归纳也一样)
         seeded().let { p ->
@@ -327,7 +327,7 @@ class DigestPoolTest {
             val kept = sent.indexOfFirst { it.line.text == "第二天的事" }
             p.setSpan(SpanKind.Week, week, sent, listOf(NoteSignal(listOf(kept), "只写了第二天")), t0 + 2 * LearnTuning.DAY_MS, partial = true, brief = "两天的事")
             assertEquals(listOf("只写了第二天"), p.span(SpanKind.Week, week)!!.lines.map { it.text })
-            assertEquals(" ", p.span(SpanKind.Week, week)!!.brief)
+            assertEquals("", p.span(SpanKind.Week, week)!!.brief)
         }
         // 分段归纳到期之后再清 App:那几天有过哪些 App 已经查不到了,存Down的句子也没引过它(Model写多了的那几句引过)。
         // 概述自己记着是照着哪些 App 的句子写的,照样清;别的 App 不受影响
@@ -340,7 +340,7 @@ class DigestPoolTest {
             assertFalse("和这几份都None关的 App:什么都不动", p.removePackages { it != "com.other" })
             assertTrue(p.removePackages { it != "com.mail" })
             assertEquals(listOf("只写了Chat的"), p.day(20_000)!!.lines.map { it.text })
-            assertEquals(" ", p.day(20_000)!!.brief)
+            assertEquals("", p.day(20_000)!!.brief)
             assertEquals("第二天", p.day(20_001)!!.brief)
         }
         // 周归纳的概述也记着Source
@@ -353,12 +353,12 @@ class DigestPoolTest {
             // None哪句还存着的周归纳句子引过邮件;当日归纳里的那句会被去掉,周归纳的概述按Source清
             assertTrue(p.removePackages { it != "com.mail" })
             assertEquals(listOf("只写了Chat的"), p.span(SpanKind.Week, week)!!.lines.map { it.text })
-            assertEquals(" ", p.span(SpanKind.Week, week)!!.brief)
+            assertEquals("", p.span(SpanKind.Week, week)!!.brief)
         }
         // 没记Source的概述(加这一项之前存Down的):清任何一个 App 时一并清掉
         pool(DigestData(days = listOf(DayDigest(20_000, t0, listOf(DigestLine("Chat的", apps = listOf("com.chat"))), brief = "以前存Down的概述")))).let { p ->
             assertTrue(p.removePackages { it != "com.mail" })
-            assertEquals(" ", p.day(20_000)!!.brief)
+            assertEquals("", p.day(20_000)!!.brief)
             assertEquals(1, p.day(20_000)!!.lines.size)
         }
         // 分段归纳到期只是划掉句子Up记的依据,句子还在:概述留着
@@ -377,7 +377,7 @@ class DigestPoolTest {
         p.add("com.chat", entries, entries.indices.map { NoteSignal(listOf(it), "第 ${p.all().size + it + 1} 句") }, utc, nowMs = madeAt)
     }
 
-    // 句子攒够了", "or者攒了两句以Up并且等得够久了,才Automatic做;一句不做
+    // 句子攒够了、or者攒了两句以Up并且等得够久了,才Automatic做;一句不做
     @Test fun todaysDigestIsDueOnceEnoughNotesHaveGatheredOrWaited() {
         val hour = 3_600_000L
         val p = pool()

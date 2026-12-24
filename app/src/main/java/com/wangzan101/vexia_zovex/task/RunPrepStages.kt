@@ -34,7 +34,7 @@ import com.wangzan101.vexia_zovex.core.cap.web.WEB
 import com.wangzan101.vexia_zovex.task.TaskRun.Companion.WEB_FRAME_MS
 import com.wangzan101.vexia_zovex.task.TaskRun.Companion.TAG
 
-// 运行装配:Model", "Run records", "Memory与知识", "Web", "Notes词
+// 运行装配:Model、Run records、Memory与知识、Web、Notes词
 internal suspend fun TaskRun.assembleModels(snapshot: TaskModelSnapshot): RunModels? {
     val model = snapshot.main ?: return null
     // User在Browser页Up对着一页问的:那一页借给这个任务当CurrentWeb标签(见 PageLoans);开跑时页面还开着才借得到
@@ -42,7 +42,7 @@ internal suspend fun TaskRun.assembleModels(snapshot: TaskModelSnapshot): RunMod
     val light = snapshot.light
     val decision = env.decisionModel(service)
     // 同一Model分成两个实例并不会更便宜or更Fast;禁止它给批量/收尾Tools反而只会增加Change派和逐步Actions。
-    // 这只Skipped逐步分工,轻量角色仍Ready于意图判断", "Title和收尾等辅助Calls。
+    // 这只Skipped逐步分工,轻量角色仍Ready于意图判断、Title和收尾等辅助Calls。
     val routedLight = light?.takeIf { snapshot.routeLightSeparately }
     val vision = snapshot.vision
     val visionFallbacks = snapshot.visionFallbacks
@@ -95,7 +95,7 @@ internal suspend fun TaskRun.assembleMemory(m: RunModels, ph: RunPhone): RunMemo
     val switches = MemorySwitches().let { sw ->
         sw.copy(learnSkills = env.evalHooks.learnSkills ?: sw.learnSkills, autoRemember = env.evalHooks.rememberMemory ?: sw.autoRemember)
     }.let { sw ->
-        // 不是主人在Talk:和Memory总开关关着一样(不检索", "不注入", "不提取", "NoneMemoryTools),也不学Skills", "不记任务摘要
+        // 不是主人在Talk:和Memory总开关关着一样(不检索、不注入、不提取、NoneMemoryTools),也不学Skills、不记任务摘要
         if (guest) sw.copy(useMemory = false, autoRemember = false, learnSkills = false, rememberTasks = false) else sw
     }
     val memory = if (switches.useMemory) withContext(Dispatchers.IO) { memoryRuntime.store() } else null
@@ -103,7 +103,7 @@ internal suspend fun TaskRun.assembleMemory(m: RunModels, ph: RunPhone): RunMemo
     val profileSnapshot = if (switches.useMemory) withContext(Dispatchers.IO) {
         runCatching { memoryRuntime.profile().snapshot() }.onFailure { VexiaZovexLog.w(TAG, "profile unavailable", it) }.getOrDefault(emptyList())
     } else emptyList()
-    // User本次Speak的话:Memory的引文", "按User要求写DownSkills的引文都据此核对(只在内存里,任务FromClear)
+    // User本次Speak的话:Memory的引文、按User要求写DownSkills的引文都据此核对(只在内存里,任务FromClear)
     val utterances = UserUtterances()
     // Rename chat前沉淀的个人Skills:里面的旧Tools名载入时Use成Now的
     // PluginsSkills取任务From时的Fast照:任务Medium途启停Plugins,Down一次任务才Worked
@@ -120,18 +120,18 @@ internal suspend fun TaskRun.assembleWeb(a: RunAssembly, ph: RunPhone): LazyWebP
     val resources = a.resources
     val side = a.side
     val metrics = ph.metrics
-    // Built-in browser:每个任务自己的Background pageShow", "标签池和Script引擎,第一次Open URL时才建(只用Phone的任务不建);
+    // Built-in browser:每个任务自己的Background pageShow、标签池和Script引擎,第一次Open URL时才建(只用Phone的任务不建);
     // 系统里None WebView 时不提供WebTools
     val webInstalled = runCatching { WebViewCompat.getCurrentWebViewPackage(service) != null }.getOrDefault(false)
     val web = if (!webInstalled) null else LazyWebPort {
         val stack = resources.acquire(Dispatchers.Main, WebStack::close) { WebStack.create(
                 service, key, metrics.widthPixels, metrics.heightPixels, metrics.densityDpi,
                 assetLoaders = env.evalHooks.webAssetLoaders,
-                // Download", "Up传走Current任务解析出的Workspace:只是 App 私有Directory里的Device folders,不要求Sandbox已装OK
+                // Download、Up传走Current任务解析出的Workspace:只是 App 私有Directory里的Device folders,不要求Sandbox已装OK
                 workspace = SandboxDirs(service).let { d -> WebStack.Workspace(d.workspace(workspaceKey), d.gate, d.tree) },
             ) }
         webStack = stack
-        // Model用 web_keep_open 标过的那一页,任务Until时留在Background,记在这一轮名Down(Conversations里那一轮Down面Show", "关了补一句)
+        // Model用 web_keep_open 标过的那一页,任务Until时留在Background,记在这一轮名Down(Conversations里那一轮Down面Show、关了补一句)
         stack.keepOrigin = { KeptOrigin(conversationId, runState._runId.value, goal) }
         side.launch {
             // Web界面时画Medium画ShowWebShow的画面;Use界面时先清掉Up一边的画面;怎么Show见 WebPreview
@@ -192,12 +192,12 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     else (service.application as VexiaZovexApp).personas.active()
     // Nickname是助理的自称(Default Vexia Zovex):身份句和Persona层的固定头都用它。
     val assistant = PersonaPrompt.nickname(persona?.nickname)
-    // Persona拼在身份", "准则", "通用规则之后;子任务和主任务用同一份。
-    // 选项全Default", "正文也为空时None可拼的层。
+    // Persona拼在身份、准则、通用规则之后;子任务和主任务用同一份。
+    // 选项全Default、正文也为空时None可拼的层。
     val personaLayer = persona?.let { PersonaPrompt.layer(it.name, it.prompt, it.style, assistant) }
     val appLang = AppLanguage.current(service)
     val promptWithPersona = SystemPrompt.withPersona(SystemPrompt.identity(assistant), personaLayer)
-    // 群里那一轮:告诉Model这是群聊", "Talk的是不是User本人
+    // 群里那一轮:告诉Model这是群聊、Talk的是不是User本人
     val groupPeer = channelPeer?.takeIf { it.group != null }
     val withGroup = groupPeer?.let { peer ->
         val owner = (service.application as VexiaZovexApp).channels.runtimeFor(peer.channelId)?.isOwnerSender(peer) == true
@@ -212,7 +212,7 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
         priorTurns,
         provenance, if (conditionCheck) setOf("web", "sandbox") else null, readOnly = conditionCheck,
         preauthorizedCallNumber = preauthorizedCallNumber,
-        // 条件检查Read only", "不装Mini apps,限定只给写入的那一次
+        // 条件检查Read only、不装Mini apps,限定只给写入的那一次
         miniappScope = miniappScope.takeIf { !conditionCheck }, miniappFeed = miniappFeed.takeIf { !conditionCheck },
         guest = guest, replay = !env.evalHooks.skipReplay)
     return RunPrompt(userScreens, basePrompt, personaLabel, runSpec)

@@ -8,13 +8,13 @@ import com.wangzan101.vexia_zovex.proactive.LearnRunner.Companion.MARK_ALL
 import com.wangzan101.vexia_zovex.proactive.LearnRunner.Companion.LIVE_WINDOW_MS
 
 // 学习:Notifications日志的读写与观察到的原始Data
-/** 没读出来时读一次(NoneFiles就从Start now记);读不出来(密钥库一时Unavailable", "IO)为 null,Down次再试,这期间不记也不存。 */
+/** 没读出来时读一次(NoneFiles就从Start now记);读不出来(密钥库一时Unavailable、IO)为 null,Down次再试,这期间不记也不存。 */
 internal fun LearnRunner.loadedJournal(): NoticeJournal? {
     journal?.let { return it }
     return try {
         NoticeJournal(journalStore.load(), clock = clock).also {
             journal = it
-            // 记着的还没落盘的按 App Delete(当时读不出来的", "删了没存Up的):Now补做,存Up了才划掉(见 saveJournal)
+            // 记着的还没落盘的按 App Delete(当时读不出来的、删了没存Up的):Now补做,存Up了才划掉(见 saveJournal)
             val pending = purges.journalPurges
             if (pending.isNotEmpty()) {
                 it.removePackages { p -> MARK_ALL !in pending && p !in pending }
@@ -33,7 +33,7 @@ internal fun LearnRunner.loadedJournal(): NoticeJournal? {
     }
 }
 
-/** 到期的删掉,有Change动or有没存的就存Up。「当日Messages归纳」关着", "or日志还没用过时什么都不做。 */
+/** 到期的删掉,有Change动or有没存的就存Up。「当日Messages归纳」关着、or日志还没用过时什么都不做。 */
 internal fun LearnRunner.tendJournal() {
     if (!on() || !digest()) return
     val j = loadedJournal() ?: return
@@ -80,8 +80,8 @@ internal fun LearnRunner.dropJournal() {
 
 /**
  * 从Notifications原文里去掉这几个 App 的。和 [digestRemove] 一个How-tos:删掉了就先记进 [purges] 再存,存Up了才划掉([saveJournal]);
- * 这时读不出来的Remember来,读得出来时补做([loadedJournal])。不记的话,读不出来那次等于没删,删了没存Up", "进程又没了的
- * Files里还是旧的——之后这个 App 又被Allow,两天内的旧原文就又能被读到", "被拿去归纳。
+ * 这时读不出来的Remember来,读得出来时补做([loadedJournal])。不记的话,读不出来那次等于没删,删了没存Up、进程又没了的
+ * Files里还是旧的——之后这个 App 又被Allow,两天内的旧原文就又能被读到、被拿去归纳。
  * 不因为读不出来就整份删:[forgetApps] 每次名单变动都带着整个不够格的名单来,密钥库一时Unavailable就会把攒Down的原文全删光。
  */
 internal fun LearnRunner.journalRemove(packages: Set<String>) {
@@ -101,8 +101,8 @@ internal fun LearnRunner.journalRemove(packages: Set<String>) {
 }
 
 /**
- * 任务Read notifications用([NoticeSource]):[fromMs] 到 [toMs] 之间", "选了的 App 的Notifications原文和分段归纳。User在任务里要的。
- * 归纳or「任务里可以问Notifications」(存原文的那个开关)关着", "日志读不出来时为 null。在串行协程Up调。
+ * 任务Read notifications用([NoticeSource]):[fromMs] 到 [toMs] 之间、选了的 App 的Notifications原文和分段归纳。User在任务里要的。
+ * 归纳or「任务里可以问Notifications」(存原文的那个开关)关着、日志读不出来时为 null。在串行协程Up调。
  */
 internal fun LearnRunner.notices(fromMs: Long, toMs: Long): NoticeView? {
     if (!on() || !digest()) return null

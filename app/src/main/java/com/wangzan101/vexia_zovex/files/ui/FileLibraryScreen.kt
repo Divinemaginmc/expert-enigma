@@ -205,8 +205,8 @@ internal fun FileLibraryScreen(
             LibraryLoaded(emptyList(), emptyMap(), emptySet(), partial = false, failed = true)
         }
     }
-    var query by rememberSaveable { mutableStateOf(" ") }
-    var conversation by rememberSaveable { mutableStateOf(if (fromDrawer) null else initialConversation ?: " ") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var conversation by rememberSaveable { mutableStateOf(if (fromDrawer) null else initialConversation ?: "") }
     var source by rememberSaveable { mutableIntStateOf(0) }
     var type by rememberSaveable { mutableStateOf<LibraryFileType?>(null) }
     var conversationMenu by remember { mutableStateOf(false) }
@@ -385,7 +385,7 @@ internal fun FileLibraryScreen(
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     SearchField(
                         query, { query = it }, stringResource(R.string.file_library_search),
-                        Modifier.testTag("file-library-search"), onClear = { query = " " },
+                        Modifier.testTag("file-library-search"), onClear = { query = "" },
                     )
                     // 会话名和Files类型通常比Source长,三项各自在自己的列内省略。
                     Row(Modifier.fillMaxWidth()) {

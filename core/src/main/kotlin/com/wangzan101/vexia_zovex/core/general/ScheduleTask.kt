@@ -132,7 +132,7 @@ internal object ScheduleTask : AgentTool {
                     updated.reminderText?.let { put("reminder", it) }
                     listOfNotNull(
                         stillOffNote(a.o["enabled"]?.takeIf { it !is JsonNull }?.let { a.bool("enabled", updated.enabled) }, updated.enabled),
-                        // 固定提醒的卡片按 reminderText Show:只Change goal", "没Change reminder 时,User看到的Text不会变
+                        // 固定提醒的卡片按 reminderText Show:只Change goal、没Change reminder 时,User看到的Text不会变
                         if (updated.reminderText != null && a.o["goal"] != null && (a.o["reminder"] == null || a.o["reminder"] is JsonNull))
                             "This plan is a fixed reminder, so the text the user sees is its reminder, which was not changed. " +
                             "Pass reminder= to change what it delivers; goal alone does not change what the user sees."
@@ -166,7 +166,7 @@ internal object ScheduleTask : AgentTool {
                     put("enabled", plan.enabled)
                     stillOffNote(null, plan.enabled)?.let { put("note", it) }
                 }
-                // 计划在", "却Couldn’t change it:只有Restore认领过(跑过or正在跑)的一次性计划会这样
+                // 计划在、却Couldn’t change it:只有Restore认领过(跑过or正在跑)的一次性计划会这样
                 if (!changed) put("reason", if (op == "resume" && admin.list(thread).any { it.id == id }) "already_ran" else "plan_not_found")
             })
         }
@@ -196,7 +196,7 @@ internal object ScheduleTask : AgentTool {
                 nextCalendarAt(clocks, zone, days, maxOf(System.currentTimeMillis(), (firstMs ?: 0) - 1))
             }
         }.getOrElse { return ToolExecution(okObj { put("scheduled", false); put("reason", "invalid_time") }) }
-        // 一次性计划的Time已过就Refuse,和 reschedule", "手动Edit", "外部广播一致;否则存Down后马Up执行。
+        // 一次性计划的Time已过就Refuse,和 reschedule、手动Edit、外部广播一致;否则存Down后马Up执行。
         // 固定Interval的照收:Model常把 `at` 填成Now表示「从Start now每 N 分钟」,马Up跑第一次正是User要的
         if (clocks == null && interval == null && at <= System.currentTimeMillis()) return ToolExecution(okObj {
             put("scheduled", false); put("reason", "time_not_future")
@@ -245,7 +245,7 @@ internal object ScheduleTask : AgentTool {
 
     /**
      * Change完(edit / reschedule)计划仍关着时给Model的话:Conversations里先前的Reply可能还Speak它开着(User是在计划页Pause的),
-     * 光一个 enabled:false 会被当成自己Change坏了", "接着去 resume。[requested] 是Model在 edit 里带的 enabled(没带为 null),
+     * 光一个 enabled:false 会被当成自己Change坏了、接着去 resume。[requested] 是Model在 edit 里带的 enabled(没带为 null),
      * 和结果不一致时Speak明 edit 不管开关。开着且没带 enabled 时不Talk。
      */
     private fun stillOffNote(requested: Boolean?, enabled: Boolean): String? = buildList {
@@ -269,7 +269,7 @@ internal object ScheduleTask : AgentTool {
 
     private fun invalidWindow(): Nothing = throw PlanValidationException(PlanValidation.InvalidExecutionWindow)
 
-    /** 省略时Edit保留原窗口；CustomTime", "Time zone与手动Edit器共用解析规则。 */
+    /** 省略时Edit保留原窗口；CustomTime、Time zone与手动Edit器共用解析规则。 */
     private fun executionSpec(a: Args, original: TriggerDefinition? = null): ExecutionSpec {
         val previous = original?.toPlanDraft()
         val raw = a.str("executionWindow")
@@ -307,7 +307,7 @@ internal object ScheduleTask : AgentTool {
         PlanExecutionWindow.Custom -> "custom"
     }
 
-    /** 缺省字段保留；Clear钟点/Interval", "条件", "提醒和冷却有显式的空Value语义。Verify与页面共用。 */
+    /** 缺省字段保留；Clear钟点/Interval、条件、提醒和冷却有显式的空Value语义。Verify与页面共用。 */
     private fun editedPlan(a: Args, original: TriggerDefinition): TriggerDefinition {
         val goal = a.str("goal", max = 4000) ?: original.goal
         val reminder = a.str("reminder", min = 0, max = 2000)?.trim()?.ifEmpty { null }
@@ -347,7 +347,7 @@ internal object ScheduleTask : AgentTool {
             // 开关不归 edit 管:Model常按Conversations里过时的「Enabled」把 enabled 一并带Up,User在计划页Pause的计划就被悄悄Open。
             // 开 / 关只走 pause / resume;跑完Automatic关掉的一次性计划Change了Time要Open again,由宿主按执行账本判断(rescheduledTo 同一规则)
             whenIdle = a.bool("whenIdle", original.idleOnly), enabled = original.enabled, notifyWhen = notify,
-            cooldownMinutes = cooldown?.takeIf { it > 0 }?.toString() ?: if (cooldown == null) original.cooldownMs?.let { (it / 60_000).toString() }.orEmpty() else " ",
+            cooldownMinutes = cooldown?.takeIf { it > 0 }?.toString() ?: if (cooldown == null) original.cooldownMs?.let { (it / 60_000).toString() }.orEmpty() else "",
             executionWindow = execution.mode, windowStart = execution.start, windowEnd = execution.end,
             executionZone = execution.zone ?: original.toPlanDraft().executionZone,
         )
@@ -355,7 +355,7 @@ internal object ScheduleTask : AgentTool {
             val first = runCatching { Instant.parse(at).toEpochMilli() }.getOrElse { throw ArgError("at", "must be ISO 8601 with timezone") }
             maxOf(now, first - 1)
         } else now
-        // 预Grant的号码是User为这件事", "这个时机Approve的:ModelChange了目标or条件就作废,要User回Edit界面重New开
+        // 预Grant的号码是User为这件事、这个时机Approve的:ModelChange了目标or条件就作废,要User回Edit界面重New开
         val keepsCallAuthorization = goal == original.goal && reminder == null && draft.condition.trim().ifEmpty { null } == original.conditionGoal
         // ModelEdit根据是否Submit了排期字段决定是否重算，显式的 at 可以把首次时段提前。
         val updated = editedTrigger(draft, original, original.id, original.threadId, floor, preserveFutureCalendarStart = false)

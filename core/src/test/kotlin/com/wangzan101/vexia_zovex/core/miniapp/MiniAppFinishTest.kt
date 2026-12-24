@@ -28,7 +28,7 @@ import java.io.File
 import java.time.ZoneOffset
 
 /**
- * Mini apps存OK", "写OK之后，Model拿 end_not_done 来「收尾」：「任务Done，None需UntilError。」，任务就记成Could not finish it（真机验收 E1）。
+ * Mini apps存OK、写OK之后，Model拿 end_not_done 来「收尾」：「任务Done，None需UntilError。」，任务就记成Could not finish it（真机验收 E1）。
  * 这时先提醒一次：end_not_done 是Could not finish it；Done就直接用TextAnswer。再调一次才按Could not finish itUntil。
  */
 class MiniAppFinishTest {
@@ -49,9 +49,9 @@ class MiniAppFinishTest {
     private fun call(id: String, name: String, args: String) =
         ModelReply(listOf(Part.ToolCall(id, name, args)), StopReason.ToolUse, null)
 
-    private fun endNotDone(id: String, message: String) = call(id, "end_not_done", " ""{"message":"$message"}" "")
+    private fun endNotDone(id: String, message: String) = call(id, "end_not_done", """{"message":"$message"}""")
 
-    private fun add(id: String, app: String) = call(id, "miniapp_run", " ""{"id":"$app","action":"add","params":{"amount":32,"note":"午饭"}}" "")
+    private fun add(id: String, app: String) = call(id, "miniapp_run", """{"id":"$app","action":"add","params":{"amount":32,"note":"午饭"}}""")
 
     private fun ledger() =
         store.create(parseManifest(LEDGER_JSON).getOrThrow(), mapOf("ui/index.html" to LEDGER_HTML.toByteArray()), AppOrigin.Own, null).id
@@ -89,7 +89,7 @@ class MiniAppFinishTest {
     @Test fun aFailedCallAfterTheWriteEndsAtOnce() {
         val app = ledger()
         val (model, end) = run(add("c1", app),
-            call("c2", "miniapp_run", " ""{"id":"$app","action":"nope","params":{}}" ""),
+            call("c2", "miniapp_run", """{"id":"$app","action":"nope","params":{}}"""),
             endNotDone("c3", "None这个动作"))
         assertEquals(3, model.requests.size)
         assertFalse(nudged(model, 2))

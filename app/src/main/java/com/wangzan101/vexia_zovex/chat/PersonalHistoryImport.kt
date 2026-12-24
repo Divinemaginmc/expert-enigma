@@ -8,7 +8,7 @@ import java.io.File
 /**
  * Personal Assistant退役后,它那份长期主Conversations(`files/personal/main-v1.json`)搬成Sidebar里一条普通Conversations,原文都在。
  * 每次启动看一眼:旧Files在就搬(Restore旧备份带回来的也一样),搬完Clear旧主Conversations和回放,保留Restore副本。
- * Conversations编号沿用 [CONVERSATION_ID],以前指向Personal Assistant的Notifications", "MemorySourceOpen的就是这条Conversations。
+ * Conversations编号沿用 [CONVERSATION_ID],以前指向Personal Assistant的Notifications、MemorySourceOpen的就是这条Conversations。
  */
 object PersonalHistoryImport {
     const val CONVERSATION_ID = "personal-main"

@@ -38,7 +38,7 @@ class ContactPoolFileTest {
         file().save(data)
         assertEquals(data, file().load())
         assertEquals(ContactRelation.Classmate, file().load().contacts.single().relation)
-        // 和话题池各是各的Files", "各用各的密钥
+        // 和话题池各是各的Files、各用各的密钥
         assertFalse(File(tmp.root, "proactive/topics.bin").exists())
         assertNotEquals(TopicPoolFile.KEY_ALIAS, ContactPoolFile.KEY_ALIAS)
         val bytes = bin.readBytes()
@@ -72,7 +72,7 @@ class ContactPoolFileTest {
         file().dropBroken()
     }
 
-    // 「Clear all」:Files", "临时Files", "另存的旧Files都删掉;DirectoryNone yet时也不Error
+    // 「Clear all」:Files、临时Files、另存的旧Files都删掉;DirectoryNone yet时也不Error
     @Test fun wipeRemovesEverything() {
         file().wipe()
         file().save(data)

@@ -27,7 +27,7 @@ import org.junit.runner.RunWith
  *
  * Voice packs不随Test安装,没装时Skipped(assumeTrue)。装法:在 App 的Voice packs界面Download SenseVoice Small,
  * or者手动放进调试Package的安装Directory `files/voice-models/sensevoice-small-int8/<清单里的Versions>/`(由 [VoicePackStore] 定),
- * Files名", "LargeSmall都要和 catalog.json 一致,License证Files `LICENSE` 也要在,否则 [VoicePackStore.installed] 不认
+ * Files名、LargeSmall都要和 catalog.json 一致,License证Files `LICENSE` 也要在,否则 [VoicePackStore.installed] 不认
  * (`-PdevInstall` 构建时Package名是 `com.wangzan101.vexia_zovex.dev`):
  * ```
  * adb push model.int8.onnx tokens.txt LICENSE /data/local/tmp/sv/

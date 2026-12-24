@@ -53,7 +53,7 @@ object PageTree {
         return UiElement(
             ref = "@e$n",
             role = o.str("r") ?: "text",
-            name = o.str("n") ?: " ",
+            name = o.str("n") ?: "",
             centerX = ((l + r) / 2).coerceIn(0, max(0, w - 1)),
             centerY = ((t + b) / 2).coerceIn(0, max(0, h - 1)),
             bounds = listOf(normalize(l, w), normalize(t, h), normalize(r, w), normalize(b, h)),
@@ -72,7 +72,7 @@ object PageTree {
         )
     }
 
-    /** 页面给的数可能是巨LargeValueorNone穷:先夹住再取整,别让取整溢出", "Medium心点算到天边。 */
+    /** 页面给的数可能是巨LargeValueorNone穷:先夹住再取整,别让取整溢出、Medium心点算到天边。 */
     private fun px(css: Double?, scale: Double): Int = ((css ?: 0.0) * scale).coerceIn(-PX_LIMIT, PX_LIMIT).roundToInt()
 
     private const val PX_LIMIT = 1e6

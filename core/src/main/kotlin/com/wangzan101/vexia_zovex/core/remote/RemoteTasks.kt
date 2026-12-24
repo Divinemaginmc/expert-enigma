@@ -8,7 +8,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import java.security.MessageDigest
 
-/** From a computer的一个任务:[state] 为空表示已经交给任务Server", "还没登记Up(马Up就会有)。 */
+/** From a computer的一个任务:[state] 为空表示已经交给任务Server、还没登记Up(马Up就会有)。 */
 data class RemoteTask(
     val id: String,
     val conversation: String,
@@ -41,16 +41,16 @@ object RemoteOwnership {
     const val UNSCOPED = "unscoped"
     /** USB 令牌位:每次开机UseNew令牌,任务照样留着。 */
     const val USB = "usb"
-    /** 网络令牌位:局域网", "私有组网与Remote网关共用的Access token;Use令牌任务照样留着。 */
+    /** 网络令牌位:局域网、私有组网与Remote网关共用的Access token;Use令牌任务照样留着。 */
     const val NETWORK = "network"
     /** 旧版的归属Value(令牌的 SHA-256 摘要),只用于迁移。 */
     fun of(token: String): String = MessageDigest.getInstance("SHA-256").digest(token.toByteArray(Charsets.UTF_8))
-        .joinToString(" ") { "%02x".format(it.toInt() and 0xff) }
+        .joinToString("") { "%02x".format(it.toInt() and 0xff) }
 }
 
 /**
  * App 一侧给Computer connection的任务出入口。[scope] 是每次已认证请求的唯一归属入口;HTTP 与 MCP 都必须Use它,
- * 使同一个 computer-access token 才能读", "Change", "Up传", "DownloadorExport自己创建的任务。
+ * 使同一个 computer-access token 才能读、Change、Up传、DownloadorExport自己创建的任务。
  */
 interface RemoteTasks {
     val fileAccess: RemoteTaskFiles? get() = null
@@ -89,7 +89,7 @@ object RemoteStatus {
         is TaskState.Held -> when {
             state.reason.needsYou -> WAITING_ON_PHONE
             state.reason.queued -> QUEUED
-            // 等Phone座位:已经From", "仍Working
+            // 等Phone座位:已经From、仍Working
             state.reason.waitingSeat -> RUNNING
             else -> PAUSED
         }
@@ -102,7 +102,7 @@ object RemoteStatus {
 
     fun finished(status: String) = status == DONE || status == FAILED || status == CANCELLED
 
-    /** 一个任务此刻的Look:Status", "Recent的Progress notes", "等什么", "结果。 */
+    /** 一个任务此刻的Look:Status、Recent的Progress notes、等什么、结果。 */
     fun describe(t: RemoteTask): JsonObject = buildJsonObject {
         val s = t.state
         val status = of(s)

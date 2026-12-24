@@ -37,7 +37,7 @@ import java.io.File
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
-/** Computer connection此刻的Look:关着", "在监Listen哪个Port", "or没能开起来(Port被占等)。 */
+/** Computer connection此刻的Look:关着、在监Listen哪个Port、or没能开起来(Port被占等)。 */
 sealed interface McpServerState {
     data object Off : McpServerState
     data class Listening(val port: Int) : McpServerState
@@ -67,8 +67,8 @@ class McpRuntime(
     /** Remote任务Records:Computer开的每个任务一条,「Computer connection」页里看。 */
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
     /**
-     * 凭令牌连进来的 AI(Name", "经哪条路", "什么时候用过),「让 AI 用 Vexia Zovex」里列出来,一个一个能Remove。
-     * CopySetup instructions", "Configuring时发给每个 AI 的令牌也在这,只存摘要;Name不是秘密,明文存。
+     * 凭令牌连进来的 AI(Name、经哪条路、什么时候用过),「让 AI 用 Vexia Zovex」里列出来,一个一个能Remove。
+     * CopySetup instructions、Configuring时发给每个 AI 的令牌也在这,只存摘要;Name不是秘密,明文存。
      */
     val tokenClients = com.wangzan101.vexia_zovex.core.remote.TokenClients(
         load = { File(context.filesDir, TOKEN_CLIENTS_FILE).takeIf { it.isFile }?.readText() },
@@ -80,14 +80,14 @@ class McpRuntime(
             runCatching { com.wangzan101.vexia_zovex.miniapp.MiniApps.get(context).port }
                 .onFailure { VexiaZovexLog.w("McpRuntime", "mini apps unavailable over MCP", it) }.getOrNull()
         },
-        // From a computer的 .vexia_zovexapp 和Import页走同一条路（清绑定", "Save器的检查和试跑", "带的Data照样核对后拷进去），Source记Import
+        // From a computer的 .vexia_zovexapp 和Import页走同一条路（清绑定、Save器的检查和试跑、带的Data照样核对后拷进去），Source记Import
         miniappInstall = { content ->
             com.wangzan101.vexia_zovex.miniapp.MiniAppTransfer.install(context, content, com.wangzan101.vexia_zovex.core.miniapp.AppOrigin.Imported)
         },
         protocol = McpEndpoint,
         // 别的 AI 交来的话进Conversations的前台(和在 Vexia Zovex 里Type同一条路);From a computer的Files用任务API type那份分块Up传
         desk = com.wangzan101.vexia_zovex.frontdesk.ExternalDeskEntry(context.applicationContext as com.wangzan101.vexia_zovex.VexiaZovexApp, tasks.fileAccess?.uploads))
-    /** Web版 AI 的Grant:Code", "已Grant列表都在这;公网Address(Tailscale 给的or网关的)就是GrantServer的Address。 */
+    /** Web版 AI 的Grant:Code、已Grant列表都在这;公网Address(Tailscale 给的or网关的)就是GrantServer的Address。 */
     val oauth = com.wangzan101.vexia_zovex.core.remote.RemoteOAuth(
         issuer = { publicBase() },
         resourcePath = McpEndpoint.path,
@@ -123,7 +123,7 @@ class McpRuntime(
     /** Remote访问(按Current连法)开着:Notifications里SpeakRemote。 */
     internal val remoteOn get() = relayOn || tailscaleOn
 
-    /** Web版 AI 连的公网Address(Don’t send结尾斜杠):按Current连法;None yet(Not paired", "Tailscale 没就绪)时为 null。 */
+    /** Web版 AI 连的公网Address(Don’t send结尾斜杠):按Current连法;None yet(Not paired、Tailscale 没就绪)时为 null。 */
     fun publicBase(): String? = if (remoteMode == TailscaleSettings.TAILSCALE)
         (tailscale?.state?.value as? TailscaleNode.State.Ready)?.url
     else relaySettings.config.value.gateway?.let { g -> runCatching { RelayGateway.parse(g).toString().removeSuffix("/") }.getOrNull() }
@@ -191,7 +191,7 @@ class McpRuntime(
         apply()
     }
 
-    /** UseListening port:存Down", "按NewPort重写ComputerUp跑的Script;有一种Connection开着就重起Server按NewPort重绑并ResendConnection信息。 */
+    /** UseListening port:存Down、按NewPort重写ComputerUp跑的Script;有一种Connection开着就重起Server按NewPort重绑并ResendConnection信息。 */
     fun setPort(port: Int) {
         settings.setPort(port)
         writeUsbScript()
@@ -298,7 +298,7 @@ class McpRuntime(
         return "adb shell sh " + shortPath(path)
     }
 
-    /** 发一个New令牌给要接的 AI(CopySetup instructions", "Request headers", "Configuring", "Command line令牌时),[token] 由 [TokenClients.newToken] 来。 */
+    /** 发一个New令牌给要接的 AI(CopySetup instructions、Request headers、Configuring、Command line令牌时),[token] 由 [TokenClients.newToken] 来。 */
     fun issueToken(token: String, source: String) = tokenClients.issue(token, source)
 
     /**
@@ -321,7 +321,7 @@ class McpRuntime(
         /** 主User的外部存储在 shell 里也叫 /sdcard;给人看的命令用短写法(和「Start from a computer」的Script一样)。 */
         private fun shortPath(path: String) = HelperHandoff.usbScriptCommand(path).removePrefix("adb shell sh ")
 
-        /** Computer能连的Address:开着的网卡Up的局域网", "私有组网 IPv4 Address。 */
+        /** Computer能连的Address:开着的网卡Up的局域网、私有组网 IPv4 Address。 */
         fun addresses(): List<String> = runCatching {
             NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
                 .filter { runCatching { it.isUp && !it.isLoopback }.getOrDefault(false) }
@@ -335,7 +335,7 @@ class McpRuntime(
         fun url(address: String, port: Int) = "http://$address:$port${McpRpc.PATH}"
 
         /** 给ComputerUp的 MCP 客户端用的Configuring片段:Address加 Authorization 头。 */
-        fun clientConfig(url: String, token: String): String = " ""
+        fun clientConfig(url: String, token: String): String = """
             {
               "mcpServers": {
                 "vexia_zovex": {
@@ -345,6 +345,6 @@ class McpRuntime(
                 }
               }
             }
-        " "".trimIndent()
+        """.trimIndent()
     }
 }

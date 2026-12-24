@@ -11,8 +11,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
 
 /**
- * 给一次任务用的Mini appsPort：和 [base] 完全一样，另外在存OK一个Mini apps（[SaveOutcome.Saved]）", "往Mini apps里写了一批
- * （[ActionResult.Wrote]）之后回调 [onMark]，Conversations页在那一轮的AnswerDown面画Mini apps卡片", "「已记进<Name> · Undo」那一行。
+ * 给一次任务用的Mini appsPort：和 [base] 完全一样，另外在存OK一个Mini apps（[SaveOutcome.Saved]）、往Mini apps里写了一批
+ * （[ActionResult.Wrote]）之后回调 [onMark]，Conversations页在那一轮的AnswerDown面画Mini apps卡片、「已记进<Name> · Undo」那一行。
  * Tools结果里 run Don’t sendMini apps编号，Name由 [nameOf] 按编号现查（读登记，Calls方已在Background线程）；查不到用编号。
  * 回调Error只记日志，不影响Tools的结果。
  * Conversations绑定的Mini apps按 [bound] 认（前台Conversations和它的子Conversations算同一个Conversations，见 [MiniApps.boundInDesk]），开局是否Expand这一组看它。

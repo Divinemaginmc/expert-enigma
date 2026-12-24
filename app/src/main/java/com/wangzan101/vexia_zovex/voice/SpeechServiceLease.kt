@@ -118,7 +118,7 @@ internal class SpeechServiceLease(
         try {
             binder.unbind()
         } catch (_: Exception) {
-            // None登记OK", "Server已经消失等情形也算收拾完了,不重复解绑。
+            // None登记OK、Server已经消失等情形也算收拾完了,不重复解绑。
         }
     }
 

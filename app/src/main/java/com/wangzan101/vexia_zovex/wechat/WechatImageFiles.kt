@@ -67,7 +67,7 @@ internal class StoredWechatImages(
     private val openExport: (String) -> InputStream?,
     /** Settings里的单张AttachmentsUp限,和协议的 10 MiB 取Small([ChannelImagePolicy])。 */
     private val maxBytes: () -> Long = { WechatImages.MAX_BYTES.toLong() },
-    /** 任务交给User", "放在Conversations里的Files的Address前缀(见 KeptFiles);不给时只认存到「Download」的。 */
+    /** 任务交给User、放在Conversations里的Files的Address前缀(见 KeptFiles);不给时只认存到「Download」的。 */
     private val keptAuthority: String? = null,
 ) : WechatImageFiles {
     override suspend fun receive(peer: ChannelPeer, images: List<WechatImageSource>,
@@ -127,7 +127,7 @@ internal class StoredWechatImages(
 }
 
 private fun sha256(bytes: ByteArray) =
-    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(" ") { "%02x".format(it) }
+    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
 private class DiscardedImageBatch : RuntimeException()
 

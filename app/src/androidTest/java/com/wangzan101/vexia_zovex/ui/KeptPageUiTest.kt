@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
 import com.wangzan101.vexia_zovex.chat.ui.KeptLine
 import com.wangzan101.vexia_zovex.chat.ui.draft
 
-/** 留在Background运行的那一页在界面Up:Conversations里那一行", "胶囊", "Expand的卡片(Live view", "剩余Time", "SourceConversations", "两个按钮)。 */
+/** 留在Background运行的那一页在界面Up:Conversations里那一行、胶囊、Expand的卡片(Live view、剩余Time、SourceConversations、两个按钮)。 */
 @RunWith(AndroidJUnit4::class)
 class KeptPageUiTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()

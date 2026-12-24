@@ -51,7 +51,7 @@ internal suspend fun skydiveHandshake(port: SkydivePort, link: SkydiveLink, firs
     }
 }
 
-/** 事件里有给人看/Listen的Text(transcript", "text", "delta)时取出来。 */
+/** 事件里有给人看/Listen的Text(transcript、text、delta)时取出来。 */
 internal fun skydiveSpokenText(raw: String): String? {
     val v = runCatching { JSON.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: return null
     for (k in listOf("transcript", "text", "delta")) {

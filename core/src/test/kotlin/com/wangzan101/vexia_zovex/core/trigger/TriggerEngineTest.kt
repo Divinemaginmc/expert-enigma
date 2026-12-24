@@ -146,7 +146,7 @@ class TriggerEngineTest {
         engine.fire(60_000)
         assertTrue(sent.isEmpty())
         assertEquals(listOf<Long?>(null), armed)
-        // Change了Time就是New的时段,照常排Up", "到点照常跑
+        // Change了Time就是New的时段,照常排Up、到点照常跑
         store.upsert(store.get("once")!!.copy(nextAtMs = 120_000))
         engine.rearm(60_000)
         assertEquals(120_000L, armed.last())

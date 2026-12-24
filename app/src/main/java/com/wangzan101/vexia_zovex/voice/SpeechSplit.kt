@@ -2,15 +2,15 @@ package com.wangzan101.vexia_zovex.voice
 
 /*
  * 把要读出来的Text切成段:通话里边收边切([SentenceSplitter]),Read aloud整条Answer时按长度切([splitForSpeech])。
- * 两边的切法不同(一个为了早开口", "一个为了不超出单次请求),句末和分句的标点在这里定一份。
- * 句号「.」只在后面跟着空白时才算句末(免得切开 3.14", "URL)。
+ * 两边的切法不同(一个为了早开口、一个为了不超出单次请求),句末和分句的标点在这里定一份。
+ * 句号「.」只在后面跟着空白时才算句末(免得切开 3.14、URL)。
  */
 
-/** 句末的标点(另有Use行", "后面跟空白的「.」)。 */
+/** 句末的标点(另有Use行、后面跟空白的「.」)。 */
 private const val SENTENCE_END = "。！？!?…"
 
 /** 分句的标点。 */
-private const val CLAUSE_END = "，,", "：:"
+private const val CLAUSE_END = "，,、：:"
 
 /** Read aloud整条Answer时分号算分句。 */
 private const val READ_CLAUSE_END = CLAUSE_END + "；;"
@@ -60,8 +60,8 @@ class SentenceSplitter(private val minClause: Int = 8, private val maxPiece: Int
         /** 边Speak边切时分号也当句末:通话里早一点开口。 */
         private const val STRONG = SENTENCE_END + "；;\n"
         private const val WEAK = CLAUSE_END
-        private val DECORATION = Regex(" ""[*#`_~>|]+|\[(\d+)]" "")
-        private val SPACES = Regex(" ""\s+" "")
+        private val DECORATION = Regex("""[*#`_~>|]+|\[(\d+)]""")
+        private val SPACES = Regex("""\s+""")
 
         /** Removes markup a voice should not read out. */
         fun clean(text: String): String = text.replace(DECORATION, " ").replace(SPACES, " ").trim()
@@ -90,7 +90,7 @@ private fun speechWeight(grapheme: String): Int {
 }
 
 /**
- * Read aloud整条Answer:超出单次请求长度时切成几段,优先在段落", "句末", "分句处切。
+ * Read aloud整条Answer:超出单次请求长度时切成几段,优先在段落、句末、分句处切。
  * Prefer complete sentences and list lines when a request would be too long.
  */
 internal fun splitForSpeech(text: String): List<String> {

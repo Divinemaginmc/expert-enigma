@@ -40,7 +40,7 @@ sealed interface RunEvent {
     @Serializable @SerialName("prompt_version")
     data class PromptVersion(override val atMs: Long, val hash: String) : RunEvent
 
-    /** 数量or边界进度;总数Unknown时 [total] 为 null,[boundary] 是最New确认的Location", "Dateor条目。 */
+    /** 数量or边界进度;总数Unknown时 [total] 为 null,[boundary] 是最New确认的Location、Dateor条目。 */
     @Serializable
     data class Progress(val name: String, val done: Int? = null, val total: Int? = null, val boundary: String? = null)
 
@@ -53,7 +53,7 @@ sealed interface RunEvent {
         override val atMs: Long,
         val criteria: List<String>,
         val ambiguities: List<String>,
-        val kind: String = " ",
+        val kind: String = "",
         val fallback: Boolean = false,
         val progress: Progress? = null,
         val complete: Boolean = false,
@@ -82,7 +82,7 @@ sealed interface RunEvent {
         /** Retry前花掉的Time:Error的那几次请求加退避Wait。 */
         val retryWaitMs: Long = 0,
         /**
-         * Reply到手的时刻:界面Up这一步的Speak明", "要做的事orAnswer从这时Show出来(带Calls的Reply执行完才记,[atMs] 比它晚)。
+         * Reply到手的时刻:界面Up这一步的Speak明、要做的事orAnswer从这时Show出来(带Calls的Reply执行完才记,[atMs] 比它晚)。
          * Change派掉的Light modelReply和旧Records里None。
          */
         val repliedAtMs: Long? = null,
@@ -100,7 +100,7 @@ sealed interface RunEvent {
         val resultJson: String,
         val changed: Boolean?,
         val screenshotId: Int?,
-        /** Tools执行耗时,含Port内等界面稳定;不含等User(确认", "追问", "接管)。 */
+        /** Tools执行耗时,含Port内等界面稳定;不含等User(确认、追问、接管)。 */
         val durationMs: Long = 0,
         /** 其Medium等界面稳定的部分(Port能报时才有Value),以及为节奏有意Stop的Time(Web一页没看够就Use页时补的停留)。 */
         val waitMs: Long = 0,
@@ -144,16 +144,16 @@ sealed interface RunEvent {
     ) : RunEvent
 
     /**
-     * 存Down了一帧画面(可视化用:回看", "Source里的Screenshot):第 [step] 步的第 [mediaId] 张,[place] 是那时在哪(Package名or「网站 域名」)。
+     * 存Down了一帧画面(可视化用:回看、Source里的Screenshot):第 [step] 步的第 [mediaId] 张,[place] 是那时在哪(Package名or「网站 域名」)。
      * 旧Records里是 screen_saved(Read时Use成这一种)。
      */
     @Serializable @SerialName("media")
     data class Media(override val atMs: Long, val mediaId: Int, val step: Int, val place: String?) : RunEvent
 
     /**
-     * 记进证据账本的一条观察(见 [com.wangzan101.vexia_zovex.core.screen.observation.Observation]):原文已脱敏", "截短,和运行时账本里那一条一样,
+     * 记进证据账本的一条观察(见 [com.wangzan101.vexia_zovex.core.screen.observation.Observation]):原文已脱敏、截短,和运行时账本里那一条一样,
      * 评测据此原样重建账本。[id] 是账本里的编号(Answer的Source按它指回);[kind] 是观察的种类,[source] 是给出它的Capabilities。
-     * [inputs]", "[focused] 是那时Input框里的字(分辨Input框回显用;读页面Content时为 null)。
+     * [inputs]、[focused] 是那时Input框里的字(分辨Input框回显用;读页面Content时为 null)。
      * 旧Records里是 screen_text(只记读界面与整页正文,Read时Use成这一种,[id] 为 0)。
      */
     @Serializable @SerialName("observed")
@@ -188,7 +188,7 @@ sealed interface RunEvent {
         val title: String? = null,
         /** 这次CallsFailed([effect] 是错误码,只给开发看)。 */
         val failed: Boolean = false,
-        /** 不可逆判定认出这是一次对外动作(Send", "Submit);Stop后交代做了什么时按它数Send了几次。 */
+        /** 不可逆判定认出这是一次对外动作(Send、Submit);Stop后交代做了什么时按它数Send了几次。 */
         val outward: Boolean = false,
         /** 这次Calls走过的外部 MCP Connection器(Configuring里的Name);没走 MCP 为 null。 */
         val mcpConnector: String? = null,
@@ -218,7 +218,7 @@ sealed interface RunEvent {
     ) : RunEvent
 
     /**
-     * 一次对外", "不可逆or要花钱的动作的审批Conclusion(代码判的,不是Model自述)。[source] 是谁发起的(model / batch / script / replay);
+     * 一次对外、不可逆or要花钱的动作的审批Conclusion(代码判的,不是Model自述)。[source] 是谁发起的(model / batch / script / replay);
      * [payment] 为 true 时这一步要花钱(询问时只有它要UserApprove);[decision] allowed / required / mismatch / denied。
      */
     @Serializable @SerialName("approval")
@@ -240,11 +240,11 @@ sealed interface RunEvent {
     @Serializable @SerialName("answer_check")
     data class AnswerCheck(override val atMs: Long, val step: Int, val claims: Int, val unmatched: List<String>, val outward: Boolean = false) : RunEvent
 
-    /** 交出的Answer里退回一次后仍没对Up", "标成未确认的几处。 */
+    /** 交出的Answer里退回一次后仍没对Up、标成未确认的几处。 */
     @Serializable @SerialName("unconfirmed")
     data class Unconfirmed(override val atMs: Long, val step: Int, val items: List<String>) : RunEvent
 
-    /** 代码从证据账本里找到的AnswerSource(App orWeb", "第几步", "那一步的Screenshot);界面Up的「Source」用它。 */
+    /** 代码从证据账本里找到的AnswerSource(App orWeb、第几步、那一步的Screenshot);界面Up的「Source」用它。 */
     @Serializable @SerialName("sources")
     data class Sources(override val atMs: Long, val items: List<com.wangzan101.vexia_zovex.core.safety.verify.AnswerSource>) : RunEvent
 
@@ -273,10 +273,10 @@ sealed interface RunEvent {
 
     /**
      * 本次运行期间经计量的Model calls合计(见 [com.wangzan101.vexia_zovex.core.model.usage.RunUsageTally])。
-     * [calls] 是外层逻辑Calls数,Package含意图判断", "Check", "View image", "压缩等旁路Calls和外层ErrorRetry;
+     * [calls] 是外层逻辑Calls数,Package含意图判断、Check、View image、压缩等旁路Calls和外层ErrorRetry;
      * [httpCalls] 是实际交给 HTTP 客户端的Reasoning请求数,另含适配器内部的兼容Resend。旧RecordsNone这项,不能由 [calls] 反推。
-     * [unreported] / [httpUnreported] 分别是No usage reported的逻辑Calls数", "None对应最终用量的实际请求数,不估算Error请求的 token。
-     * 收尾时记一条,在 [TaskEnded] 之后;交出Answer后的结局判定", "Memory提取不在其Medium(Token usage页都算)。
+     * [unreported] / [httpUnreported] 分别是No usage reported的逻辑Calls数、None对应最终用量的实际请求数,不估算Error请求的 token。
+     * 收尾时记一条,在 [TaskEnded] 之后;交出Answer后的结局判定、Memory提取不在其Medium(Token usage页都算)。
      */
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @Serializable @SerialName("model_calls")
@@ -292,7 +292,7 @@ sealed interface RunEvent {
      * [outcome] 为 done / partial / not_possible / unknown(没判成);[reason] 一句话Speak缺了什么。记在 [TaskEnded] 之后;旧RecordsNone。
      */
     @Serializable @SerialName("outcome")
-    data class OutcomeJudged(override val atMs: Long, val outcome: String, val reason: String = " ", val model: String? = null) : RunEvent
+    data class OutcomeJudged(override val atMs: Long, val outcome: String, val reason: String = "", val model: String? = null) : RunEvent
 
     companion object {
         const val MAX_FIELD = 2000
@@ -304,7 +304,7 @@ sealed interface RunEvent {
 
         fun encode(e: RunEvent): String = json.encodeToString(serializer(), e)
 
-        /** 一行Records;Rename chat前的事件(screen_text", "screen_saved)先Use成Now的写法再读。 */
+        /** 一行Records;Rename chat前的事件(screen_text、screen_saved)先Use成Now的写法再读。 */
         fun decode(line: String): RunEvent = json.decodeFromJsonElement(serializer(), LegacyEvents.upgrade(json.parseToJsonElement(line)))
 
         /** Run records里写的地方:App 是Package名,站点是「网站 域名」(和以往的Records同一写法)。 */
@@ -322,14 +322,14 @@ sealed interface RunEvent {
 data class RunSummary(
     val id: String,
     val goal: String,
-    val model: String = " ",
+    val model: String = "",
     val startedAtMs: Long,
     val endedAtMs: Long? = null,
     val outcome: String? = null,
     val answerOrReason: String? = null,
     val criteria: List<String> = emptyList(),
     val verdict: String? = null,
-    /** 交出Answer后判的结局([RunEvent.OutcomeJudged.outcome]);没判过(Error", "Cancel", "旧Records)为 null。 */
+    /** 交出Answer后判的结局([RunEvent.OutcomeJudged.outcome]);没判过(Error、Cancel、旧Records)为 null。 */
     val judged: String? = null,
     val steps: Int = 0,
     /** 这次运行的StepsUp限(见 [RunEvent.TaskStarted.stepLimit]);旧Recordsor不限制为 null。 */
@@ -358,10 +358,10 @@ data class RunSummary(
 }
 
 /**
- * 一步Tool calling的耗时里各段:[settleMs] 等界面稳定", "等界面变化;[typeMs] 一段一段Type;[paceMs] 为节奏有意停的
- * (App 里动作前的停留", "对外动作的Interval", "Web补的停留,同 [RunEvent.ToolResult.waitMs]);[readMs] 读控件树;
- * [shotMs] Screenshot给Model;[ocrMs] 认屏UpText;[gestureMs] 动作本身(注入手势", "Press key)。都含在 durationMs 里", "互不重叠
- * (等界面里的Reading the screen只算等界面);剩Down的是找控件", "核对", "拼结果。子步各记各的,外层不含子步的。
+ * 一步Tool calling的耗时里各段:[settleMs] 等界面稳定、等界面变化;[typeMs] 一段一段Type;[paceMs] 为节奏有意停的
+ * (App 里动作前的停留、对外动作的Interval、Web补的停留,同 [RunEvent.ToolResult.waitMs]);[readMs] 读控件树;
+ * [shotMs] Screenshot给Model;[ocrMs] 认屏UpText;[gestureMs] 动作本身(注入手势、Press key)。都含在 durationMs 里、互不重叠
+ * (等界面里的Reading the screen只算等界面);剩Down的是找控件、核对、拼结果。子步各记各的,外层不含子步的。
  */
 @Serializable
 data class StepTiming(

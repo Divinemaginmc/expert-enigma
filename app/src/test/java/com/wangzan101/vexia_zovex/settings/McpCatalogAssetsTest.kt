@@ -61,18 +61,18 @@ class McpCatalogAssetsTest {
 
     @Test fun catalogLoaderSkipsOnlyMalformedEntries() {
         fun preset(id: String, transport: String = "streamable-http", endpoint: String = "https://example.com/mcp") =
-            " ""
+            """
             {"id":"$id","name":"Demo","summary":{"en":"Demo","zh":"示例","zh-Hant":"示例","ar":"عرض","fa":"نمونه","ja":"例","ko":"예","es":"Ejemplo","pt":"Exemplo","ru":"Пример","id":"Contoh","tr":"Örnek"},
              "category":"dev","transport":"$transport","auth":"none","endpoint":"$endpoint","officialSource":"https://example.com/docs"}
-            " "".trimIndent()
+            """.trimIndent()
 
-        val text = " ""{"formatVersion":1,"presets":[${preset("good")},${preset("bad", transport = "bogus")},${preset("good")}]}" ""
+        val text = """{"formatVersion":1,"presets":[${preset("good")},${preset("bad", transport = "bogus")},${preset("good")}]}"""
         val catalog = McpCatalogAssets.parse(text)
         assertEquals(listOf("good"), catalog.presets.map { it.id })
     }
 
     @Test fun strictParseRejectsButLenientSkipsMalformed() {
-        val text = " ""{"formatVersion":1,"presets":[{"id":"bad","name":"x","summary":{"en":"x"},"category":"c","transport":"bogus","auth":"none","officialSource":"https://e/x"}]}" ""
+        val text = """{"formatVersion":1,"presets":[{"id":"bad","name":"x","summary":{"en":"x"},"category":"c","transport":"bogus","auth":"none","officialSource":"https://e/x"}]}"""
         val lenient = McpCatalogParser.parseLenient(text)
         assertEquals(0, lenient.presets.size)
     }

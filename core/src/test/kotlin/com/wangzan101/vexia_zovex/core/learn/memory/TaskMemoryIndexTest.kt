@@ -25,8 +25,8 @@ class TaskMemoryIndexTest {
 
     @Test fun appFilterMatchesPackage() {
         val items = listOf(task("a", apps = listOf("com.taobao")), task("b", apps = listOf("com.wechat")))
-        assertEquals(listOf("a"), TaskMemoryIndex(items).search(" ", "com.taobao", null, 10).map { it.id })
-        assertEquals(emptyList<String>(), TaskMemoryIndex(items).search(" ", "com.none", null, 10).map { it.id })
+        assertEquals(listOf("a"), TaskMemoryIndex(items).search("", "com.taobao", null, 10).map { it.id })
+        assertEquals(emptyList<String>(), TaskMemoryIndex(items).search("", "com.none", null, 10).map { it.id })
     }
 
     @Test fun sinceKeepsOnlyNewerAndSortedNewestFirst() {
@@ -36,9 +36,9 @@ class TaskMemoryIndexTest {
             task("new", createdAt = 3_000L),
         )
         val idx = TaskMemoryIndex(items)
-        assertEquals(listOf("new", "mid"), idx.search(" ", null, 2_000L, 10).map { it.id })
-        assertEquals(listOf("new", "mid", "old"), idx.search(" ", null, null, 10).map { it.id })
-        assertEquals(listOf("new"), idx.search(" ", null, null, 1).map { it.id })
+        assertEquals(listOf("new", "mid"), idx.search("", null, 2_000L, 10).map { it.id })
+        assertEquals(listOf("new", "mid", "old"), idx.search("", null, null, 10).map { it.id })
+        assertEquals(listOf("new"), idx.search("", null, null, 1).map { it.id })
     }
 
     @Test fun hitKeepsCompactFields() {

@@ -174,7 +174,7 @@ class KeyPoolManagerTest {
 
     /**
      * 被标成Rejected的密钥只要用OK一次就回到轮Use:池里NoneReady密钥时请求落回被标过的那把,用OK了不能还挂着「Rejected」。
-     * 走的是请求路径真正用的那一套:池现取", "轮Use入口经 [KeyPoolManager.ledger] 记账。
+     * 走的是请求路径真正用的那一套:池现取、轮Use入口经 [KeyPoolManager.ledger] 记账。
      */
     @Test fun aKeyThatSucceedsIsNoLongerRejected() = kotlinx.coroutines.test.runTest {
         val manager = KeyPoolManager(defaultCooldownMs = 10_000L)

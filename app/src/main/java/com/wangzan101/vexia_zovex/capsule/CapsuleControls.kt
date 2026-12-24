@@ -41,7 +41,7 @@ object CapsuleEdge {
         else -> current.kind != CapsuleKind.Idle && current != previous
     }
 
-    /** 贴边半圆只在任务Running(且NoneNeeds you的事项)Show动态光效;待机", "等条件", "结果等保持安静。 */
+    /** 贴边半圆只在任务Running(且NoneNeeds you的事项)Show动态光效;待机、等条件、结果等保持安静。 */
     fun showsRunningGlow(kind: CapsuleKind, needs: Int = 0): Boolean =
         kind == CapsuleKind.Running && needs == 0
 

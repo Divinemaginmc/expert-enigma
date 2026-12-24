@@ -246,7 +246,7 @@ class RootfsExtractorTest {
     }
 
     @Test fun tooManyEntriesRejected() {
-        assertUnsafe(tarGz(Reg("a", " "), Reg("b", " "), Reg("c", " ")), dest(), maxEntries = 2)
+        assertUnsafe(tarGz(Reg("a", ""), Reg("b", ""), Reg("c", "")), dest(), maxEntries = 2)
     }
 
     @Test fun skippedListIsCapped() {

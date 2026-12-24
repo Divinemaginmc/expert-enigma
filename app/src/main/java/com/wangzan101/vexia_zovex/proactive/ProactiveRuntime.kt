@@ -54,12 +54,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * 主动Capabilities(入口在Settings首页,Default关着):读User选定的 App 的Notifications,筛选", "去重后放进内存里的收件箱。
- * User确认过把NotificationsText发给哪个Providers", "哪个Model(轻量,NoneUse main model)之后:[TriageRunner] 按 App 分批判成Ignore", "Rememberor
- * Worth a look,结果只在内存里;[LearnRunner] 从Medium归纳话题", "联系人和各级Messages归纳,加密存在本机。没确认过", "or实际要用的
+ * 主动Capabilities(入口在Settings首页,Default关着):读User选定的 App 的Notifications,筛选、去重后放进内存里的收件箱。
+ * User确认过把NotificationsText发给哪个Providers、哪个Model(轻量,NoneUse main model)之后:[TriageRunner] 按 App 分批判成Ignore、Rememberor
+ * Worth a look,结果只在内存里;[LearnRunner] 从Medium归纳话题、联系人和各级Messages归纳,加密存在本机。没确认过、or实际要用的
  * Providers和Model与确认过的不一样时,什么都不发。
  *
- * 熄屏or锁屏时不读:看到锁着就RememberTime并请系统解绑监Listen;解锁后请系统重绑,连Up时把锁屏之后Send", "还在Notifications栏里的补Up。
+ * 熄屏or锁屏时不读:看到锁着就RememberTime并请系统解绑监Listen;解锁后请系统重绑,连Up时把锁屏之后Send、还在Notifications栏里的补Up。
  * 请了重绑却没连Up(系统自己没绑Up监Listen,那个请求对它None效)时,让系统重New登记一次,见 [ListenerReconnect]。
  * 锁屏Status由 [ProactiveLockWatch] 看:广播只当「该重New看一眼」,Status每次从系统读;熄屏时不Scheduled做任何事,不让Phone为这个功能醒。
  * 所有处理都在一条串行的协程Up做,系统回调只是把事情丢过去。
@@ -74,17 +74,17 @@ class ProactiveRuntime(
     private val accessChanges: Flow<AppGate>,
     /** 「由 Vexia Zovex 助手Grant」用的 shell 命令通道;只在User点了按钮时才取,功能关着时不碰PhoneCapabilities。 */
     private val shellRunner: () -> ShellCommandRunner,
-    /** 判定要用的Model", "用量和「有任务在跑」;判定关着时不碰。 */
+    /** 判定要用的Model、用量和「有任务在跑」;判定关着时不碰。 */
     private val triageHooks: TriageHooks,
     /**
-     * 别处(Mini apps的NotificationsData source)此刻要监Listen连着:为真时这里不请系统解绑(功能关着", "锁屏时本来会解绑),
-     * 只照旧不读——关着时不收,锁着时略过", "解锁后补收。见 [com.wangzan101.vexia_zovex.miniapp.NoticeFeedListener]。
+     * 别处(Mini apps的NotificationsData source)此刻要监Listen连着:为真时这里不请系统解绑(功能关着、锁屏时本来会解绑),
+     * 只照旧不读——关着时不收,锁着时略过、解锁后补收。见 [com.wangzan101.vexia_zovex.miniapp.NoticeFeedListener]。
      */
     private val keepBound: () -> Boolean = { false },
 ) {
     private val app = context.applicationContext
     private val prefs = ProactivePrefs(app.getSharedPreferences(ProactivePrefs.FILE, Context.MODE_PRIVATE))
-    // Up次选了「不读」", "名单Files却没写成的 App:先照办,再做别的(Down面None哪一步在这之前读名单)
+    // Up次选了「不读」、名单Files却没写成的 App:先照办,再做别的(Down面None哪一步在这之前读名单)
     init { AllowEdits.replay(allowed, prefs) }
     private val mainScreen = MainScreen(app)
     private val keyguard = app.getSystemService(KeyguardManager::class.java)
@@ -100,7 +100,7 @@ class ProactiveRuntime(
     private val policy = ProactiveLockPolicy(prefs.lastLockedAtMs)
 
     private val _enabled = MutableStateFlow(false)
-    /** 总开关(在这个VersionsUp能用", "并且开着)。判定和归纳都只看它。 */
+    /** 总开关(在这个VersionsUp能用、并且开着)。判定和归纳都只看它。 */
     val enabled: StateFlow<Boolean> = _enabled.asStateFlow()
 
     /** 开着就发给Model页里选OK那一家那个Model(有Light model用Light model),不另外问;关着什么都不发。 */
@@ -121,7 +121,7 @@ class ProactiveRuntime(
     val triageState = triage.state
 
     private val _appsAuto = MutableStateFlow(prefs.appsAuto)
-    /** 「Read这些 App」是Open时Automatic选的", "User还没Change过。 */
+    /** 「Read这些 App」是Open时Automatic选的、User还没Change过。 */
     val appsAuto: StateFlow<Boolean> = _appsAuto.asStateFlow()
     private val learn = LearnRunner(
         triageHooks,
@@ -131,7 +131,7 @@ class ProactiveRuntime(
         language = ::triageLanguage,
         eligible = { pkg -> BlockedApps.learnEligible(pkg, allowed.current(), access().blocked) },
         slot = requests,
-        // 敏感类推断不做:健康", "财务", "宗教", "政治", "性取向", "伴侣关系一概不留
+        // 敏感类推断不做:健康、财务、宗教、政治、性取向、伴侣关系一概不留
         sensitive = { false },
         store = TopicPoolFile(app.filesDir, PlainData.codec(TopicPoolFile.KEY_ALIAS)),
         // 任务里一直可以问Notifications:原文加密存在本机,最多两天
@@ -170,7 +170,7 @@ class ProactiveRuntime(
     /** 请过重绑之后等着看连UpNone的那一Down(见 [reconnectLater])。 */
     private var reconnecting: Job? = null
 
-    /** 总开关:入口在Settings首页,每个Versions都看得到", "关得掉。 */
+    /** 总开关:入口在Settings首页,每个Versions都看得到、关得掉。 */
     private fun wanted(): Boolean = flags.proactive()
 
     /** 功能开着时,进程起来时调一次(VexiaZovexApp 只在开关开着时调)。 */
@@ -193,7 +193,7 @@ class ProactiveRuntime(
 
     /**
      * Settings页的总开关:唯一Change开关的入口。Open就用Model页里选OKModel(没配Model时先开着收,不发任何东西)。
-     * 关掉时读过的都不留:Notifications原文", "内存里没处理完的,和归纳出的话题", "联系人", "各级归纳一起删。
+     * 关掉时读过的都不留:Notifications原文、内存里没处理完的,和归纳出的话题、联系人、各级归纳一起删。
      */
     fun setEnabled(on: Boolean) {
         flags.setProactive(on)
@@ -243,7 +243,7 @@ class ProactiveRuntime(
         val command = ListenerGrant.command(component.packageName, component.className)
         val r = ListenerGrant.run(
             command,
-            // 命令通道里的Calls会阻塞", "不响应Cancel:放到单独的协程里跑,超时只DiscardWait,不必等它Back
+            // 命令通道里的Calls会阻塞、不响应Cancel:放到单独的协程里跑,超时只DiscardWait,不必等它Back
             exec = { cmd -> execScope.async { shellRunner().exec(cmd) }.await() },
             authorized = ::authorized,
             ensureEnabled = ::enableComponent,
@@ -264,11 +264,11 @@ class ProactiveRuntime(
     fun triageTarget(): TriageTarget? = triageHooks.target()
 
     /**
-     * User在页面Up勾选", "Cancel勾Choose App:选了的读它的Notifications,也从它归纳。Cancel时它已收的事件", "存着的原文", "
+     * User在页面Up勾选、Cancel勾Choose App:选了的读它的Notifications,也从它归纳。Cancel时它已收的事件、存着的原文、
      * 各级归纳里依据过它的句子一并去掉——总开关关着时也照做。Change过之后名单不再Automatic选。
      *
      * Back名单存Down来None。没存Down来(存储满了之类)时:要加进名单的不加,存着的东西都不动;
-     * 「不读」照样Worked", "该删的照删(这是User要的,不看Files写没写成),并Remember来重启后补做。页面据此NotesTry again。
+     * 「不读」照样Worked、该删的照删(这是User要的,不看Files写没写成),并Remember来重启后补做。页面据此NotesTry again。
      */
     fun setAppReading(packageName: String, read: Boolean): Boolean {
         prefs.appsEdited = true
@@ -280,7 +280,7 @@ class ProactiveRuntime(
         return saved
     }
 
-    /** Open主动Capabilities时:User从没Change过名单", "名单还是空的,进入Automatic选,先选UpDefault短信 App(见 [AppAutoPick])。 */
+    /** Open主动Capabilities时:User从没Change过名单、名单还是空的,进入Automatic选,先选UpDefault短信 App(见 [AppAutoPick])。 */
     private fun preselectApps() {
         val sms = runCatching { android.provider.Telephony.Sms.getDefaultSmsPackage(app) }.getOrNull()
         val picked = AppAutoPick.onEnable(prefs.appsEdited, allowed.current(), sms) ?: return
@@ -303,7 +303,7 @@ class ProactiveRuntime(
         return object : NoticeSource {
             override val zone: java.time.ZoneId get() = java.time.ZoneId.systemDefault()
             override fun appLabel(packageName: String) = com.wangzan101.vexia_zovex.task.ConfirmationNotifier.appLabel(app, packageName)
-            // 等太久", "存着的那份读不出", "任务跑着的时候被关掉:null,Tools报读不出来(不是「什么都没收到」)
+            // 等太久、存着的那份读不出、任务跑着的时候被关掉:null,Tools报读不出来(不是「什么都没收到」)
             override suspend fun read(fromMs: Long, toMs: Long): NoticeView? =
                 kotlinx.coroutines.withTimeoutOrNull(NOTICES_WAIT_MS) {
                     scope.async { learn.notices(fromMs, toMs) }.await()
@@ -373,7 +373,7 @@ class ProactiveRuntime(
     private fun begin() {
         if (watching != null) return
         val r = object : BroadcastReceiver() {
-            // 广播在主线程Up来:丢到串行协程Up读,和轮询", "[readLocked] 不并发
+            // 广播在主线程Up来:丢到串行协程Up读,和轮询、[readLocked] 不并发
             override fun onReceive(context: Context, intent: Intent) {
                 scope.launch { lock.refresh() }
             }
@@ -394,7 +394,7 @@ class ProactiveRuntime(
         var handled = lock.locked.value
         run(policy.start(handled, connected.value))
         watching = scope.launch {
-            // 只处理和Up次不同的Value:From看守之后", "收集起来之前的变化也不会漏掉
+            // 只处理和Up次不同的Value:From看守之后、收集起来之前的变化也不会漏掉
             launch { lock.locked.collect { locked ->
                 if (locked == handled) return@collect
                 handled = locked
@@ -409,7 +409,7 @@ class ProactiveRuntime(
                     learn.poke()
                 }
             }
-            // 在「App access」里禁用了的 App,它已收的Records", "待判定", "待归纳的一并去掉,在发的请求Cancel
+            // 在「App access」里禁用了的 App,它已收的Records、待判定、待归纳的一并去掉,在发的请求Cancel
             launch { accessChanges.collect { gate -> BlockedApps.accessChanged(gate, inbox, triage, learn) } }
             // 判定只在看守期间跑;锁屏Status和看守用的是同一份
             launch { triage.watch(lock.locked) { readLocked() } }
@@ -449,7 +449,7 @@ class ProactiveRuntime(
 
     /**
      * 请过重绑之后过一会儿再看:还是没连Up,多半是系统自己没绑Up(见 [ListenerReconnect]),那个请求对它None效,
-     * Use成先按组件名解绑", "再重绑。每次请重绑只补这一次;再不行等Down一次解锁orOpen Vexia Zovex。
+     * Use成先按组件名解绑、再重绑。每次请重绑只补这一次;再不行等Down一次解锁orOpen Vexia Zovex。
      */
     private fun reconnectLater() {
         reconnecting?.cancel()
@@ -481,20 +481,20 @@ class ProactiveRuntime(
     }
 
     private fun catchUp() {
-        // 监Listen没连着", "Notifications栏读不出来:这次没补成,还欠着(Down次解锁", "连Up", "来NewNotifications时再试)
+        // 监Listen没连着、Notifications栏读不出来:这次没补成,还欠着(Down次解锁、连Up、来NewNotifications时再试)
         val s = service ?: return
         val active = s.activeOrNull() ?: return Unit.also { Log.i(TAG, "catch-up read failed, still owed") }
-        // Notifications栏读出来了:先和收件箱对一遍——锁屏那一阵监Listen是解绑的,被处理掉", "撤回", "超时的NotificationsNone回调,
-        // 不对的话它们一直留在收件箱里", "提醒的数字Up,点开还会写成一条早就没了的提醒。
+        // Notifications栏读出来了:先和收件箱对一遍——锁屏那一阵监Listen是解绑的,被处理掉、撤回、超时的NotificationsNone回调,
+        // 不对的话它们一直留在收件箱里、提醒的数字Up,点开还会写成一条早就没了的提醒。
         // 拿Notifications栏里的All键来对(不只是我们读的那些 App 的);这样去掉的不算User「点开」or「划掉」,不记给归纳
         try {
             val dropped = inbox.retainKeys(active.mapNotNullTo(HashSet()) { it.key })
             if (dropped > 0) Log.i(TAG, "catch-up dropped $dropped records no longer in the shade")
             val records = active.mapNotNull { sbn -> gatedRecord(sbn) }
-            // 锁屏Time往前留几秒:解绑前已Queue", "被系统丢掉的回调也补得Up,重复的由去重挡掉
+            // 锁屏Time往前留几秒:解绑前已Queue、被系统丢掉的回调也补得Up,重复的由去重挡掉
             CatchUp.select(records, prefs.enabledAtMs, policy.lockedAtMs - CATCH_UP_SLACK_MS).forEach(::admit)
         } finally {
-            // 欠的是「把Notifications栏读一遍」:读出来了就算还Up。哪一条收的时候出了错不让它一直欠着(每来一条Notifications都Retry", "每次都卡在同一条Up)
+            // 欠的是「把Notifications栏读一遍」:读出来了就算还Up。哪一条收的时候出了错不让它一直欠着(每来一条Notifications都Retry、每次都卡在同一条Up)
             policy.caughtUp()
         }
     }
@@ -506,12 +506,12 @@ class ProactiveRuntime(
             // Realtime到的Notifications也守住「Open之前的不收」(系统偶尔把旧NotificationsResend一遍)
             if (r.postedAtMs > prefs.enabledAtMs) admit(r)
         } finally {
-            // Up一次补收没读成还欠着:趁Now有Notifications来", "监Listen连着,Try again(先收刚到的这一条;重复的由去重挡掉)
+            // Up一次补收没读成还欠着:趁Now有Notifications来、监Listen连着,Try again(先收刚到的这一条;重复的由去重挡掉)
             if (policy.catchUpOwed) run(policy.retry(locked = false, connected = connected.value))
         }
     }
 
-    /** Package名这一关在Read notificationsContent之前:不在白名单里(or是 Vexia Zovex 自己", "or被App access禁用)的连Content都不读。 */
+    /** Package名这一关在Read notificationsContent之前:不在白名单里(or是 Vexia Zovex 自己、or被App access禁用)的连Content都不读。 */
     private fun gatedRecord(sbn: StatusBarNotification): NoticeRecord? {
         val pkg = sbn.packageName ?: return null
         autoPick(sbn, pkg)
@@ -521,7 +521,7 @@ class ProactiveRuntime(
 
     private fun admit(raw: NoticeRecord) {
         inbox.noteReceived()
-        // 清洗之后按 App 的写法把会话", "Talk的人", "那句话拆开(QQ", "WeChat;见 [NoticeShapes]),后面都用拆OK
+        // 清洗之后按 App 的写法把会话、Talk的人、那句话拆开(QQ、WeChat;见 [NoticeShapes]),后面都用拆OK
         val r = NoticeShapes.apply(NoticeFilter.sanitize(raw))
         if (!BlockedApps.admits(r, allowed.current(), access())) return
         // 被 App 一遍遍Resend的StatusShow(导航播报之类)不收;刚认出来时,它前面收进来的那几条也去掉(见 [LiveUpdates])
@@ -529,7 +529,7 @@ class ProactiveRuntime(
             LiveUpdates.Verdict.Normal -> {}
             LiveUpdates.Verdict.Live -> return
             LiveUpdates.Verdict.BecameLive -> {
-                // 只记是哪个 App", "出不出声,不记Content
+                // 只记是哪个 App、出不出声,不记Content
                 Log.i(TAG, "status display, not taken: ${r.packageName} silent=${r.silent}")
                 hintBoard.withdraw(r.key)
                 inbox.remove(r.key)
@@ -553,14 +553,14 @@ class ProactiveRuntime(
     // ---- Worth a look(见 [NoticeHints]):只在内存里,胶囊Up只给条数;点开时才写成Conversations里 Vexia Zovex 的一条Messages(见 [NoticeTalks]) ----
 
     private val hintBoard = NoticeHints()
-    /** 判为Worth a look", "还在收件箱里的几条,和还没看过的条数。 */
+    /** 判为Worth a look、还在收件箱里的几条,和还没看过的条数。 */
     val hints: StateFlow<NoticeHints.State> = hintBoard.state
 
     private val talks = NoticeTalks(com.wangzan101.vexia_zovex.chat.ConversationStore.shared(app), prefs)
 
     /**
      * User点开了提醒(悬浮窗Up的数字,or主动Capabilities页那一行):把还没看的几条写成 Vexia Zovex 的一条Messages,放进Today的提醒Conversations,
-     * 设为CurrentConversations,这几条记为看过(见 [NoticeTalks.open])。Back那个Conversations的 id;None可开的", "写不进去为 null。不调Model。
+     * 设为CurrentConversations,这几条记为看过(见 [NoticeTalks.open])。Back那个Conversations的 id;None可开的、写不进去为 null。不调Model。
      */
     suspend fun openHintTalk(): String? {
         val now = System.currentTimeMillis()
@@ -596,7 +596,7 @@ class ProactiveRuntime(
     )
 
     init {
-        // 收件箱", "判定结果", "总开关变了才对一遍;不计时
+        // 收件箱、判定结果、总开关变了才对一遍;不计时
         scope.launch {
             combine(inbox.state, triage.state, _enabled) { box, t, on -> Triple(box.records, t.marks, on) }
                 .collect { (records, marks, on) -> hintBoard.sync(records, marks, on) }
@@ -604,7 +604,7 @@ class ProactiveRuntime(
     }
 
     companion object {
-        /** 任务Read notifications时最多等多久(Read file", "解密在主动Capabilities那条协程Up)。 */
+        /** 任务Read notifications时最多等多久(Read file、解密在主动Capabilities那条协程Up)。 */
         private const val NOTICES_WAIT_MS = 5_000L
 
         private const val TAG = "VexiaZovexProactive"

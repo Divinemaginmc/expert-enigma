@@ -35,7 +35,7 @@ private const val MAX_WIDTH = 720
 private const val JPEG_QUALITY = 70
 
 /**
- * Run records落盘:`files/runs/<yyyyMMdd-HHmmss>-<6位>/` Down run.json(概要)", "events.jsonl(一行一个事件)", "
+ * Run records落盘:`files/runs/<yyyyMMdd-HHmmss>-<6位>/` Down run.json(概要)、events.jsonl(一行一个事件)、
  * screens/NNNN.jpg(Reading the screen画面)。保留 [keepDays] 天内的All,且至少Recent [keep] 次;两者之外的删掉,
  * 再按总字节Up限 [maxBytes] 从最旧的删起(和Detailed追踪同一套配额,见 [DirQuota])。写盘Error只记日志,不影响任务。
  * 每次运行的Small结([RunMetrics])另存在 `files/run-metrics.jsonl`([metrics]),不随RecordsClear。
@@ -62,7 +62,7 @@ class RunRecordStore internal constructor(
 
     private val root = File(filesDir, "runs")
 
-    /** 每个 runs/ Directory(内部一份", "外部镜像一份)的在跑集合和DirectoryLargeSmall缓存。 */
+    /** 每个 runs/ Directory(内部一份、外部镜像一份)的在跑集合和DirectoryLargeSmall缓存。 */
     private class DirState {
         val live = mutableSetOf<String>()
         val sizes = mutableMapOf<String, Long>()
@@ -88,7 +88,7 @@ class RunRecordStore internal constructor(
     fun open(goal: String): RunHandle {
         val start = clock()
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(start))
-        val suffix = (1..6).map { ALPHABET[Random.nextInt(ALPHABET.length)] }.joinToString(" ")
+        val suffix = (1..6).map { ALPHABET[Random.nextInt(ALPHABET.length)] }.joinToString("")
         val id = "$stamp-$suffix"
         val dir = File(root, id)
         dir.mkdirs()
@@ -123,7 +123,7 @@ class RunRecordStore internal constructor(
         return f.readLines().filter { it.isNotBlank() }.mapNotNull { runCatching { RunEvent.decode(it) }.getOrNull() }
     }
 
-    /** 从已有 JSONL 按原顺序取用量字段。旧Records的空Value", "同一步的多次Reply和None步号的压缩事件原样保留。 */
+    /** 从已有 JSONL 按原顺序取用量字段。旧Records的空Value、同一步的多次Reply和None步号的压缩事件原样保留。 */
     fun usageLog(runId: String): String {
         val dir = dirOf(runId) ?: throw FileNotFoundException("Run is unavailable")
         return File(dir, EVENTS).useLines { lines ->
@@ -136,7 +136,7 @@ class RunRecordStore internal constructor(
                     val type = event?.get("type") as? JsonPrimitive
                     if (event == null || type == null) {
                         // 进程Interrupt可能留Down一行没写完的Records。标出缺口，保留其余事件。
-                        appendLine(" ""{"type":"unreadable_event","line":${index + 1}}" "")
+                        appendLine("""{"type":"unreadable_event","line":${index + 1}}""")
                         continue
                     }
                     val fields = USAGE_FIELDS[type.content] ?: continue
@@ -209,7 +209,7 @@ class RunRecordStore internal constructor(
     private fun startedAt(dir: File): Long =
         runCatching { SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).parse(dir.name.take(15))?.time }.getOrNull() ?: dir.lastModified()
 
-    /** [dirs] 从旧到New:先删既不在 [keepDays] 天内", "也不在Recent [keep] 次里的;剩Down的超过 [maxBytes] 再从最旧的删起。还在写的运行不删。 */
+    /** [dirs] 从旧到New:先删既不在 [keepDays] 天内、也不在Recent [keep] 次里的;剩Down的超过 [maxBytes] 再从最旧的删起。还在写的运行不删。 */
     private fun prune(parent: File, dirs: List<File>) {
         val state = stateOf(parent)
         val running = synchronized(state.live) { state.live.toSet() }
@@ -244,7 +244,7 @@ class RunRecordStore internal constructor(
         const val KEEP_DAYS = 7
         private const val DAY_MS = 24L * 60 * 60 * 1000
         private const val ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
-        private val ID_RE = Regex(" ""\d{8}-\d{6}-[a-z0-9]{6}" "")
+        private val ID_RE = Regex("""\d{8}-\d{6}-[a-z0-9]{6}""")
 
         internal fun screenPath(id: Int) = "screens/%04d.jpg".format(Locale.US, id)
     }
@@ -252,7 +252,7 @@ class RunRecordStore internal constructor(
 
 /**
  * 一次运行的Records;任务Until时 [close]。
- * 写盘和压图都在一个专用线程Up做,[event]/[screen] 只入队", "从不阻塞 Agent 循环;Small结([RunMetrics])也在这个线程Up边写边算,
+ * 写盘和压图都在一个专用线程Up做,[event]/[screen] 只入队、从不阻塞 Agent 循环;Small结([RunMetrics])也在这个线程Up边写边算,
  * 写完Last一个事件交给 [finished](跑起来过的运行才有);
  * 画面积压超过 [MAX_PENDING_FRAMES] 张时丢最旧的。[close] 会等队列写完(最多 [CLOSE_WAIT_MS])。
  */

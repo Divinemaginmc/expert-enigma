@@ -8,7 +8,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 /**
- * SmallFiles的「先写临时Files", "再Use到目标」和读不出来时的「坏Files留现场」。
+ * SmallFiles的「先写临时Files、再Use到目标」和读不出来时的「坏Files留现场」。
  *
  * 各Calls点原来的落盘Strategy并不相同，这里只把写法收成一处，**Strategy由Calls点照原样传参**：
  * - [durable]：Rename chat前 fsync（断电后不会留DownChange了名却是空的Files）。不传就不落盘。
@@ -41,7 +41,7 @@ object AtomicFiles {
 
     /**
      * 把 [bytes] 写到 [temp]，再按 [move] Use到 [target]；Use不过去时按 [fallback] 处理。
-     * BackContent是否已经在 [target] Up。写临时FilesError", "[Move.Atomic] Use不过去时照常抛出。
+     * BackContent是否已经在 [target] Up。写临时FilesError、[Move.Atomic] Use不过去时照常抛出。
      */
     fun write(
         target: File,
@@ -85,7 +85,7 @@ object AtomicFiles {
         }
     }
 
-    /** 坏Files怎么留现场。Name都是 `<原名>.<标签>-<Time>`，[dedupe] 时同名已存在就加 `-1`", "`-2`…… */
+    /** 坏Files怎么留现场。Name都是 `<原名>.<标签>-<Time>`，[dedupe] 时同名已存在就加 `-1`、`-2`…… */
     enum class Quarantine(internal val tag: String) {
         /** Make a copy `.corrupt-<毫秒>`，原Files留在原处（随后照常被重写）。CopyError抛异常。 */
         CopyCorrupt("corrupt"),
@@ -98,7 +98,7 @@ object AtomicFiles {
     }
 
     /**
-     * 按 [style] 把 [file] 留成现场，Back留Down的那份；[Quarantine.RenameCorrupt]", "[Quarantine.RenameBad] Rename chatError时Back null。
+     * 按 [style] 把 [file] 留成现场，Back留Down的那份；[Quarantine.RenameCorrupt]、[Quarantine.RenameBad] Rename chatError时Back null。
      * [dedupe] 为 false 时不查重名（同名已存在时由 `renameTo` 照系统行为处理），用于原来就不查的Calls点。
      */
     fun quarantine(file: File, style: Quarantine, now: Long = System.currentTimeMillis(), dedupe: Boolean = true): File? {

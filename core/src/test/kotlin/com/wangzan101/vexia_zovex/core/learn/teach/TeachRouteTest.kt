@@ -117,7 +117,7 @@ class TeachRouteTest {
         assertTrue(route.apps.single().browser)
     }
 
-    /** 只有窗口", "None点按的示范(Browser整段收不到Tap)折完None任何真实Actions,也不能凭空造出 App 入口。 */
+    /** 只有窗口、None点按的示范(Browser整段收不到Tap)折完None任何真实Actions,也不能凭空造出 App 入口。 */
     @Test fun aWindowOnlyDemoFoldsToNoRealAction() {
         val steps = listOf(
             step(0, launcher, TeachKind.Window, title = "桌面"),

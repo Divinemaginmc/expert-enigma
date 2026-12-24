@@ -21,7 +21,7 @@ class AnswerCarryTest {
         assertTrue(AnswerCarry.isBody("1. 甲\n2. 乙"))
     }
 
-    // 多行", "很长的Progress notes不是正文:不能接到Answer前面
+    // 多行、很长的Progress notes不是正文:不能接到Answer前面
     @Test fun multiLineProgressNoteIsNotABody() {
         val note = "OnSettings。\nNow核对 WLAN 页面Up列出的Connected网络Name和信号强度,确认和UserSpeak的是同一个网络,再决定Next要不要切Use到另一个网络or者忘记Current网络Reconnect。"
         assertTrue(!AnswerCarry.isBody(note))
@@ -39,7 +39,7 @@ class AnswerCarryTest {
         assertEquals("OK了", AnswerCarry.merge(null, "OK了"))
     }
 
-    // 整段循环:表格写在Last一次Calls旁边", "收尾只Speak「如Up」,交出的Answer带着表格(核对退回后再交也一样);MediumInterval了一次没写正文的Calls就不接
+    // 整段循环:表格写在Last一次Calls旁边、收尾只Speak「如Up」,交出的Answer带着表格(核对退回后再交也一样);MediumInterval了一次没写正文的Calls就不接
     @Test fun loopCarriesTheBodyWrittenWithTheLastCall() = runTest {
         fun withText(id: String, text: String) = ModelReply(listOf(Part.Text(text), Part.ToolCall(id, "phone_list_apps", "{}")), StopReason.ToolUse, null)
         val bare = ModelReply(listOf(Part.ToolCall("c2", "phone_list_apps", "{}")), StopReason.ToolUse, null)

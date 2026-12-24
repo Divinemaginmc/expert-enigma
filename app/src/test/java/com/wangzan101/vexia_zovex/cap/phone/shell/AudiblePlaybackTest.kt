@@ -35,13 +35,13 @@ class AudiblePlaybackTest {
     }
 
     @Test fun readsMuteReasonsFromAudioDump() {
-        val dump = " ""
+        val dump = """
             PlaybackActivityMonitor dump time: 10:00:00.000
               players:
               AudioPlaybackConfiguration piid:15 deviceIds:[2] type:android.media.AudioTrack u/pid:10123/4567 state:started attr:AudioAttributes: usage=USAGE_MEDIA sessionId:33 mutedState:none  FormatInfo{}
               AudioPlaybackConfiguration piid:16 deviceIds:[2] type:android.media.AudioTrack u/pid:10124/4568 state:started attr:AudioAttributes: usage=USAGE_MEDIA sessionId:34 mutedState:opPlayAudio clientVolume  FormatInfo{}
               AudioPlaybackConfiguration piid:17 deviceIds:[2] type:android.media.AudioTrack u/pid:10125/4569 state:started attr:AudioAttributes: usage=USAGE_MEDIA sessionId:35 mutedState:appOps  FormatInfo{}
-        " "".trimIndent()
+        """.trimIndent()
         val players = AudiblePlayback.parseDumpsys(dump)!!
         assertEquals(listOf(0, 1, 1), players.map { it.mutedBy })
         assertEquals(setOf(10123), AudiblePlayback.audibleUids(players))

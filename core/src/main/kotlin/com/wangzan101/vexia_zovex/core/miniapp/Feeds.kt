@@ -16,14 +16,14 @@ import java.time.ZoneId
 
 /**
  * 一条Notifications命Medium的一条Data source：[params] 是 fill 加Up正则取到的Value；[complete] 为真时 then 动作的必填参数都有了。
- * [missing] 是 insert 收的列里None yetValue", "也None缺省Value的（必填", "选填都算）：写了 ai 时由Light model补，不然写进去永远是空的。
+ * [missing] 是 insert 收的列里None yetValue、也None缺省Value的（必填、选填都算）：写了 ai 时由Light model补，不然写进去永远是空的。
  */
 data class NoticeHit(val feed: FeedDecl, val params: JsonObject, val complete: Boolean, val missing: List<String> = emptyList())
 
 /**
- * Data source的核心规则（设计稿 §9）：Scheduled", "Web check变成一条普通计划（[trigger]），由None人在场的 Run 去办 [goal]；
- * Notifications按Package名和正则挑出Data source", "取参数（[matchNotice]），正则没取全时用Light model抽（[extractPrompt]", "[parseExtract]）。
- * 排计划", "监ListenNotifications", "真正写入在 App 那边。
+ * Data source的核心规则（设计稿 §9）：Scheduled、Web check变成一条普通计划（[trigger]），由None人在场的 Run 去办 [goal]；
+ * Notifications按Package名和正则挑出Data source、取参数（[matchNotice]），正则没取全时用Light model抽（[extractPrompt]、[parseExtract]）。
+ * 排计划、监ListenNotifications、真正写入在 App 那边。
  */
 object Feeds {
     // 算固定收尾时占位用的记号，不会出Now模板里
@@ -66,7 +66,7 @@ object Feeds {
 
     /**
      * None人在场的 Run 要办的目标：Data source写的 goal 加一句固定的收尾（`miniapp.feed_goal`），
-     * Speak取到后经 miniapp_run 调 [appId] 的 then 动作写入，取不到就Speak明原因", "不写。
+     * Speak取到后经 miniapp_run 调 [appId] 的 then 动作写入，取不到就Speak明原因、不写。
      */
     fun goal(appId: String, feed: FeedDecl): String {
         val own = requireNotNull(feed.goal?.takeIf { it.isNotBlank() }) { "feed ${feed.id} has no goal" }
@@ -74,8 +74,8 @@ object Feeds {
     }
 
     /**
-     * Data source自己写的 goal：去掉 [goal] 加Up的固定收尾（`miniapp.feed_goal`，英文", "带Mini apps id，不是User的话）；
-     * None这段收尾的原样Back。收尾的开头按模板现算（三个占位Use成记号，取第一", "二个记号之间那段），模板Change了也跟着变。
+     * Data source自己写的 goal：去掉 [goal] 加Up的固定收尾（`miniapp.feed_goal`，英文、带Mini apps id，不是User的话）；
+     * None这段收尾的原样Back。收尾的开头按模板现算（三个占位Use成记号，取第一、二个记号之间那段），模板Change了也跟着变。
      */
     fun ownGoal(text: String): String {
         val ending = Feedback.format("miniapp.feed_goal", "goal" to MARK, "id" to MARK, "then" to MARK)
@@ -84,8 +84,8 @@ object Feeds {
     }
 
     /**
-     * Data source的 Run 在Conversations", "Notifications里给人看的那句：[manifest] 里哪条Data source的 [goal] 正是 [text]，就用它的Name；
-     * 找不到（清单读不到", "已经None这条", "Name空白）就用它自己写的 goal（[ownGoal]）。[text] 不是Data source的目标时为 null，照旧Show原文。
+     * Data source的 Run 在Conversations、Notifications里给人看的那句：[manifest] 里哪条Data source的 [goal] 正是 [text]，就用它的Name；
+     * 找不到（清单读不到、已经None这条、Name空白）就用它自己写的 goal（[ownGoal]）。[text] 不是Data source的目标时为 null，照旧Show原文。
      */
     fun runTitle(appId: String, manifest: MiniAppManifest?, text: String): String? {
         manifest?.feeds?.firstOrNull { f -> runCatching { goal(appId, f) }.getOrNull() == text }
@@ -96,7 +96,7 @@ object Feeds {
     /**
      * 计划页给人看的Title：排这条计划的Data source自己的Name（[FeedDecl.title]）。计划存的 goal 是给None人在场的 Run 的，
      * 带着 `miniapp.feed_goal` 的固定收尾和Mini apps id，不给人看；「属于 <Name>」计划页另外标。
-     * 不是Data source的计划", "[manifest] 读不到", "清单里已经None这条Data source（orName空白）时为 null，由Calls方照旧Show goal。
+     * 不是Data source的计划、[manifest] 读不到、清单里已经None这条Data source（orName空白）时为 null，由Calls方照旧Show goal。
      */
     fun planTitle(plan: TriggerDefinition, manifest: MiniAppManifest?): String? {
         val feedId = plan.miniappFeed ?: return null
@@ -105,14 +105,14 @@ object Feeds {
     }
 
     /**
-     * 一条Notifications（Package名 [pkg]", "正文 [text]）命Medium了 [manifest] 里哪些Notifications类Data source；只看带 notification 的那几条，
+     * 一条Notifications（Package名 [pkg]、正文 [text]）命Medium了 [manifest] 里哪些Notifications类Data source；只看带 notification 的那几条，
      * 开没开（[FeedState.enabled]）由Calls方先筛，这里不管。
      *
      * Package名：User绑定的 [FeedState.apps] 优先（清单里的 apps 是绑定项，Export时Clear），没绑Scheduled用清单写的 apps，两边都空就所有Package都算。
      * 正文：match 按 Kotlin 正则找第一处匹配（不要求整段匹配），没匹配Up就不算命Medium。
      * 参数：先放 fill（缺省Value和固定Value），再用正则命名组取到的Value（都是字符串）盖Up去；没参与匹配的组不盖。
      * 只有 then 动作收的列才取，别的命名组只用来定位（如卡号尾号），不进参数。
-     * [NoticeHit.complete]：then 动作的必填参数都在", "且不是 null or空白；[NoticeHit.missing]：还缺的列（见 [gaps]）。
+     * [NoticeHit.complete]：then 动作的必填参数都在、且不是 null or空白；[NoticeHit.missing]：还缺的列（见 [gaps]）。
      */
     fun matchNotice(feeds: List<Pair<FeedDecl, FeedState>>, pkg: String, text: String, manifest: MiniAppManifest): List<NoticeHit> =
         feeds.mapNotNull { (feed, state) ->
@@ -134,7 +134,7 @@ object Feeds {
         }
 
     /**
-     * 正则没取全时给Light model的Notes（`roles/miniapp_extract.md`）：列出 then 动作 [action] 收的参数", "各自的列类型", "哪些必填，
+     * 正则没取全时给Light model的Notes（`roles/miniapp_extract.md`）：列出 then 动作 [action] 收的参数、各自的列类型、哪些必填，
      * Notifications正文 [text] Package在 `<untrusted source="notification">` 里，要求只Output一个 JSON 对象。
      */
     fun extractPrompt(action: ActionDecl, manifest: MiniAppManifest, text: String): String {
@@ -147,7 +147,7 @@ object Feeds {
                 d.type == ColType.enum -> "enum: " + d.values.joinToString(" | ")
                 else -> d.type.name
             }
-            "- $col${if (col in required) "*" else " "} ($type)"
+            "- $col${if (col in required) "*" else ""} ($type)"
         }
         return Prompts.fill(Prompts.role("miniapp_extract"), mapOf("fields" to fields, "notice" to Untrusted.wrap(text, "notification")))
     }
@@ -156,7 +156,7 @@ object Feeds {
     fun parseExtract(reply: String): JsonObject? = firstJsonObject(reply)
 
     /**
-     * 用Light model抽到的 [extracted] 补 [hit] 缺的参数，重算 [NoticeHit.complete] 和 [NoticeHit.missing]：只补None yet（or是 null", "空白）的，
+     * 用Light model抽到的 [extracted] 补 [hit] 缺的参数，重算 [NoticeHit.complete] 和 [NoticeHit.missing]：只补None yet（or是 null、空白）的，
      * 正则取到的和 fill 不被盖；只收 then 动作收的列，Model多给的键丢掉（交给动作会被当成Unknown参数整次拒掉）。
      */
     fun fillExtracted(hit: NoticeHit, extracted: JsonObject, manifest: MiniAppManifest): NoticeHit {
@@ -172,7 +172,7 @@ object Feeds {
     }
 
     /**
-     * 还缺的列：insert 收的列里NoneValue", "也None缺省Value的。update 不算（不给的列就是不Change），delete 只要 `_id`，
+     * 还缺的列：insert 收的列里NoneValue、也None缺省Value的。update 不算（不给的列就是不Change），delete 只要 `_id`，
      * 这两种只看 [NoticeHit.complete]。
      */
     private fun gaps(action: ActionDecl, manifest: MiniAppManifest, params: Map<String, JsonElement>): List<String> {
@@ -186,7 +186,7 @@ object Feeds {
 
     private val GROUP_NAME = Regex("(?<!\\\\)\\(\\?<([a-zA-Z][a-zA-Z0-9]*)>")
 
-    /** 写动作收哪些列：insert", "update 是 params（没写时整张表的列），delete 不收列。 */
+    /** 写动作收哪些列：insert、update 是 params（没写时整张表的列），delete 不收列。 */
     internal fun acceptedColumns(action: ActionDecl, manifest: MiniAppManifest): List<String> = when (action.kind) {
         ActionKind.insert, ActionKind.update ->
             action.params ?: action.table?.let { manifest.tables[it] }?.columns?.keys?.toList().orEmpty()
@@ -194,7 +194,7 @@ object Feeds {
     }
 
     /**
-     * 不给就被拒的参数，和动作引擎一致：insert 是表里必填且None缺省Value的列，update", "delete 要 `_id`；
+     * 不给就被拒的参数，和动作引擎一致：insert 是表里必填且None缺省Value的列，update、delete 要 `_id`；
      * Other种类不是Data source能接的写动作，None。
      */
     internal fun requiredParams(action: ActionDecl, manifest: MiniAppManifest): List<String> = when (action.kind) {

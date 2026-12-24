@@ -15,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Self-hosted Fun-ASR 与百炼的Choose", "存取", "引擎解析和Settings页Up的Speak法。 */
+/** Self-hosted Fun-ASR 与百炼的Choose、存取、引擎解析和Settings页Up的Speak法。 */
 class LiveSpeechSettingsTest {
     @get:Rule val texts = EnglishTexts()
 
@@ -38,9 +38,9 @@ class LiveSpeechSettingsTest {
 
     @Test fun brokenStoredChoicesFallBackToAuto() {
         for (raw in listOf(
-            " ""{"type":"funasr","url":"ftp://x"}" "", " ""{"type":"funasr"}" "",
-            " ""{"type":"bailian","model":"fun-asr-realtime","region":"Mars"}" "", " ""{"type":"bailian","model":"bad model","region":"Beijing"}" "",
-            " ""{"type":"bailian","model":"fun-asr-realtime","region":"Beijing","workspace":"a.b"}" "",
+            """{"type":"funasr","url":"ftp://x"}""", """{"type":"funasr"}""",
+            """{"type":"bailian","model":"fun-asr-realtime","region":"Mars"}""", """{"type":"bailian","model":"bad model","region":"Beijing"}""",
+            """{"type":"bailian","model":"fun-asr-realtime","region":"Beijing","workspace":"a.b"}""",
         )) {
             val prefs = MemoryPrefs().also { it.edit().putString("speech_choice", raw).apply() }
             assertEquals(raw, SpeechChoice.Auto, SpeechSettings(prefs).choice.value)
@@ -49,7 +49,7 @@ class LiveSpeechSettingsTest {
 
     // 不认识的Language代码不让整条Choose失效,当Automatic
     @Test fun unknownLanguageIsAuto() {
-        val prefs = MemoryPrefs().also { it.edit().putString("speech_choice", " ""{"type":"funasr","url":"ws://h:1","language":"xx"}" "").apply() }
+        val prefs = MemoryPrefs().also { it.edit().putString("speech_choice", """{"type":"funasr","url":"ws://h:1","language":"xx"}""").apply() }
         assertEquals(SpeechChoice.FunAsr("ws://h:1"), SpeechSettings(prefs).choice.value)
     }
 
@@ -63,7 +63,7 @@ class LiveSpeechSettingsTest {
         assertEquals(AsrLanguage.Korean, s.bailianLanguage(BailianRegion.Singapore))
         assertEquals(AsrLanguage.Auto, s.bailianLanguage(BailianRegion.Beijing))
         assertEquals(
-            SpeechEngineSpec.Bailian("fun-asr-realtime", BailianRegion.Singapore, " ", AsrLanguage.Korean),
+            SpeechEngineSpec.Bailian("fun-asr-realtime", BailianRegion.Singapore, "", AsrLanguage.Korean),
             SpeechResolver.resolve(s.choice.value, SystemCapability(false, false), emptyList()),
         )
         s.clearBailian(BailianRegion.Singapore)
@@ -86,7 +86,7 @@ class LiveSpeechSettingsTest {
         val s = SpeechSettings(prefs, cipher)
         val sg = SpeechChoice.Bailian("paraformer-realtime-v2", BailianRegion.Singapore, "llm-abc123")
         // 没存过这个Region的 Key 时不能只Change model
-        assertThrows(IllegalArgumentException::class.java) { s.saveBailian(" ", sg) }
+        assertThrows(IllegalArgumentException::class.java) { s.saveBailian("", sg) }
         s.saveBailian(" sk-test-only ", sg)
         assertFalse(prefs.all.toString().contains("sk-test-only"))
         val again = SpeechSettings(prefs, cipher)
@@ -98,10 +98,10 @@ class LiveSpeechSettingsTest {
         assertEquals("paraformer-realtime-v2", again.bailianModel(BailianRegion.Singapore))
         assertEquals("llm-abc123", again.bailianWorkspace(BailianRegion.Singapore))
         assertEquals(BailianProtocol.DEFAULT_MODEL, again.bailianModel(BailianRegion.Beijing))
-        assertEquals(" ", again.bailianWorkspace(BailianRegion.Beijing))
+        assertEquals("", again.bailianWorkspace(BailianRegion.Beijing))
         // Leave blank to keep the saved key,只Change model
         again.set(SpeechChoice.Off)
-        again.saveBailian(" ", SpeechChoice.Bailian("fun-asr-realtime", BailianRegion.Singapore))
+        again.saveBailian("", SpeechChoice.Bailian("fun-asr-realtime", BailianRegion.Singapore))
         assertEquals("sk-test-only", again.bailianKey(BailianRegion.Singapore))
         assertEquals(SpeechChoice.Bailian("fun-asr-realtime", BailianRegion.Singapore), again.choice.value)
         // Use了密钥读不出来,不会拿错的 Key 去连
@@ -112,7 +112,7 @@ class LiveSpeechSettingsTest {
         again.clearBailian(BailianRegion.Singapore)
         assertFalse(again.hasBailianKey(BailianRegion.Singapore)); assertNull(again.bailianKey(BailianRegion.Singapore))
         assertEquals(SpeechChoice.Off, again.choice.value)
-        assertEquals(" ", again.bailianWorkspace(BailianRegion.Singapore))
+        assertEquals("", again.bailianWorkspace(BailianRegion.Singapore))
     }
 
     @Test fun clearingOneRegionKeepsOtherChoices() {

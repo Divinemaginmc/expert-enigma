@@ -28,9 +28,9 @@ import kotlinx.serialization.json.put
 import java.io.IOException
 
 /**
- * Conversations里一句话Import别人的Skills:User给的链接(GitHub 仓库orDirectory", "SKILL.md", "zip)DownloadDown来,按 [SkillDiscovery] 找出Skills,
+ * Conversations里一句话Import别人的Skills:User给的链接(GitHub 仓库orDirectory、SKILL.md、zip)DownloadDown来,按 [SkillDiscovery] 找出Skills,
  * 原样放进「Skills」里直接From试用,User可以在那里逐个关掉orDelete。链接必须出自User本次Speak的话(和 skill_save Quoted户原话同一个规则),
- * 页面", "Files里写的链接不算。
+ * 页面、Files里写的链接不算。
  */
 internal object SkillImportTool : AgentTool {
     override val verb = Verb.SkillImport

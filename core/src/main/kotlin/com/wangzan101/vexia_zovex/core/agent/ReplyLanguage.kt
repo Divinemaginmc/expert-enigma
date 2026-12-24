@@ -3,18 +3,18 @@ package com.wangzan101.vexia_zovex.core.agent
 import java.lang.Character.UnicodeScript
 
 /**
- * 最终Answer的Language是不是跟着User:按字母所属的书写系统(Unicode Text)数,不看Model", "不看词表。纯函数。
+ * 最终Answer的Language是不是跟着User:按字母所属的书写系统(Unicode Text)数,不看Model、不看词表。纯函数。
  *
  * Text归成语族:汉字和假名一起数,假名够多(至少占这两种的 [KANA_SHARE])算日文,否则算Chinese;谚文是韩文;
- * 拉丁", "西里尔", "阿拉伯等OtherText各自一族。数字", "标点", "空白", "markdown 符号都不算字母。
+ * 拉丁、西里尔、阿拉伯等OtherText各自一族。数字、标点、空白、markdown 符号都不算字母。
  *
- * 跨Text要公平:Chinese", "日文None空格分词,一个汉字(假名)Large致是一个词,按字数;其余按空格分词的Text按词数
- * (同一Text的字母连在一起算一个词),不按字母数,否则一个英文词要顶OK几个汉字。拉丁", "西里尔里NoneSmall写字母的词
- * (GB", "OS", "型号缩写)多是单位和缩写,不算。
+ * 跨Text要公平:Chinese、日文None空格分词,一个汉字(假名)Large致是一个词,按字数;其余按空格分词的Text按词数
+ * (同一Text的字母连在一起算一个词),不按字母数,否则一个英文词要顶OK几个汉字。拉丁、西里尔里NoneSmall写字母的词
+ * (GB、OS、型号缩写)多是单位和缩写,不算。
  *
- * Answer里不算的部分:各种引号里的(「」『』“”" " 《》)", "括号里的(() 和 ()),反引号里的代码,URL,尖括号标签。
- * 这些多是照抄的原文or标注的原文,本来就该保留。另外,一行(or用 |", "", " 分开的一格)里只有一串同一语族的字", "
- * 而且不超过 [NAME_UNITS] 个单位时,当成Nameor标签(列表里的 App 名", "表格里的一格),也不算:只列外文Name的Answer不会被判成Use了Language。
+ * Answer里不算的部分:各种引号里的(「」『』“”"" 《》)、括号里的(() 和 ()),反引号里的代码,URL,尖括号标签。
+ * 这些多是照抄的原文or标注的原文,本来就该保留。另外,一行(or用 |、、 分开的一格)里只有一串同一语族的字、
+ * 而且不超过 [NAME_UNITS] 个单位时,当成Nameor标签(列表里的 App 名、表格里的一格),也不算:只列外文Name的Answer不会被判成Use了Language。
  *
  * 判Use了Language要同时满足:User那句至少 [MIN_USER_UNITS] 个单位,Answer剩Down的正文至少 [MIN_ANSWER_UNITS] 个单位,
  * Answer里最多的语族至少占 [MISMATCH_SHARE],而且不是User那句里最多的语族。
@@ -68,7 +68,7 @@ internal object ReplyLanguage {
         return out
     }
 
-    /** 去掉Answer里引号", "括号", "反引号里的Content和URL", "标签(括号可以套着,里外都去掉)。 */
+    /** 去掉Answer里引号、括号、反引号里的Content和URL、标签(括号可以套着,里外都去掉)。 */
     fun stripQuoted(text: String): String {
         var s = FENCE.replace(text, " ")
         for (r in listOf(INLINE_CODE, URL, TAG, QUOTES)) s = r.replace(s, " ")
@@ -79,12 +79,12 @@ internal object ReplyLanguage {
         }
     }
 
-    /** 一串连着的同一Text的字:[key] 是Text(汉字", "假名合并前分开记),[units] 是单位数。 */
+    /** 一串连着的同一Text的字:[key] 是Text(汉字、假名合并前分开记),[units] 是单位数。 */
     private data class Run(val key: String, var units: Int)
 
     /**
-     * 把一格切成串:同一Text的字母之间只隔着空格", "连字符", "撇号", "组合符号(or不属于哪种Text的字母)时算同一串。
-     * 汉字", "假名每个字一个单位;OtherText每个词一个单位,NoneSmall写字母的拉丁", "西里尔词不算。
+     * 把一格切成串:同一Text的字母之间只隔着空格、连字符、撇号、组合符号(or不属于哪种Text的字母)时算同一串。
+     * 汉字、假名每个字一个单位;OtherText每个词一个单位,NoneSmall写字母的拉丁、西里尔词不算。
      */
     private fun runsOf(cell: String): List<Run> {
         val out = mutableListOf<Run>()
@@ -133,13 +133,13 @@ internal object ReplyLanguage {
     private const val HAN = "HAN"
     private const val KANA = "KANA"
 
-    /** 行", "表格的格", "顿号分开的并列项各是一格。 */
-    private val CELL = Regex("[\\n|", "]")
+    /** 行、表格的格、顿号分开的并列项各是一格。 */
+    private val CELL = Regex("[\\n|、]")
     private val FENCE = Regex("```[\\s\\S]*?```")
     private val INLINE_CODE = Regex("`[^`\\n]*`")
     private val URL = Regex("(?i)\\b(?:https?://|www\\.)\\S+")
     private val TAG = Regex("<[^<>\\n]*>")
     private val QUOTES = Regex("「[^」\\n]*」|『[^』\\n]*』|“[^”\\n]*”|\"[^\"\\n]*\"|《[^》\\n]*》")
-    /** 只配最里层的一对括号,反复去掉直到None;半角", "全角括号可以混着配。 */
+    /** 只配最里层的一对括号,反复去掉直到None;半角、全角括号可以混着配。 */
     private val PARENS = Regex("[(（][^()（）\\n]*[)）]")
 }

@@ -24,14 +24,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
- * Open link / Settings页", "经安卓Standard intent 做系统动作:启动到Virtual display,等它到前台,核实落在了谁那里。
+ * Open link / Settings页、经安卓Standard intent 做系统动作:启动到Virtual display,等它到前台,核实落在了谁那里。
  * 共享 [AndroidScreen] 的字段与方法经 [screen] 访问(方法体在 `with(screen)` 里)。
  */
 internal class LinkAndSystemActions(private val screen: AndroidScreen) {
 
     /**
      * Open linkorSettings页。和 [openApp] 一样第一次Time taken才建屏;User在主屏用着那个 App 时不Open。
-     * Settings页预期落在系统Settings所在的Package,指定了 App 的落在那个 App;落到别处(系统Choose器", "跳转页)照样OK,带Notes。
+     * Settings页预期落在系统Settings所在的Package,指定了 App 的落在那个 App;落到别处(系统Choose器、跳转页)照样OK,带Notes。
      */
     suspend fun openLink(action: String?, uri: String?, packageName: String?): ActionResult = withContext(Dispatchers.IO) {
         with(screen) {
@@ -43,7 +43,7 @@ internal class LinkAndSystemActions(private val screen: AndroidScreen) {
             val before = ScreenReader.topPackage(windows())
             val beforeTree = treeHash()
             val startedAt = System.nanoTime()
-            // 事先知道由谁Open的(指定了 App", "Settings页", "只有一个 App 接的链接):启动前先静Up
+            // 事先知道由谁Open的(指定了 App、Settings页、只有一个 App 接的链接):启动前先静Up
             val early = expected ?: linkHandler(action, uri)
             early?.let { beforeOpen(it, null) }
             markEventClock()
@@ -57,7 +57,7 @@ internal class LinkAndSystemActions(private val screen: AndroidScreen) {
                 ShellService.START_INVALID_LINK -> return@withContext ActionResult.Failed("invalid_link")
                 else -> return@withContext ActionResult.Failed("launch_failed")
             }
-            // 链接可能落到另一个 App", "系统Choose器or同 App 的New页面,同样不能把启动前的帧交出去。
+            // 链接可能落到另一个 App、系统Choose器or同 App 的New页面,同样不能把启动前的帧交出去。
             frameGuardSince = startedAt
             fun landed(): Boolean {
                 val top = ScreenReader.topPackage(windows())
@@ -86,7 +86,7 @@ internal class LinkAndSystemActions(private val screen: AndroidScreen) {
     /**
      * 经安卓Standard intent 做系统动作(见 [SystemIntents])。先在 Vexia Zovex 这边查谁接(Capabilities检测,None建屏):None就 not_supported;
      * 有几个时按 [SystemIntents.choose] 直接指定一个。再交给Built-in helper启动到 Vexia Zovex 的屏(第一次Time taken建屏),动作前后照常盯着主屏。
-     * 闹钟", "计时器本该悄悄设OK:之后读系统的Next match闹钟核对;App 却开了界面时照实报。闹钟列表", "New日程要等那个 App 到最Up面。
+     * 闹钟、计时器本该悄悄设OK:之后读系统的Next match闹钟核对;App 却开了界面时照实报。闹钟列表、New日程要等那个 App 到最Up面。
      */
     suspend fun systemAction(action: SystemAction): SystemActionResult = withContext(Dispatchers.IO) {
         with(screen) {
@@ -114,7 +114,7 @@ internal class LinkAndSystemActions(private val screen: AndroidScreen) {
             val w = spill.armSpillWatch()
             // 接手的页面要求的Permissions(Set alarm)shell 可能None:备一个以 Vexia Zovex 身份启动的
             val asVexiaZovex = PendingIntent.getActivity(a11y, SYSTEM_ACTION_REQUEST, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            // 悄悄设OK(闹钟", "计时器)不开界面,不去静它:时钟到点要响
+            // 悄悄设OK(闹钟、计时器)不开界面,不去静它:时钟到点要响
             if (!action.silent) beforeOpen(pkg, null)
             markEventClock()
             val code = runCatching { shell.startSystemAction(id, intent, asVexiaZovex) }.getOrDefault(ShellService.START_ERROR)
@@ -164,8 +164,8 @@ internal class LinkAndSystemActions(private val screen: AndroidScreen) {
     }
 
     /**
-     * 禁用名单非空", "链接没指定 App 时由谁Open:System default的那个没被禁用就用它,不然用第一个没被禁用的;能接的全被禁用就Refuse。
-     * List empty", "orNone App 能接时为 null(照常交给系统,不多查一次)。
+     * 禁用名单非空、链接没指定 App 时由谁Open:System default的那个没被禁用就用它,不然用第一个没被禁用的;能接的全被禁用就Refuse。
+     * List empty、orNone App 能接时为 null(照常交给系统,不多查一次)。
      */
     private fun allowedLinkHandler(action: String?, uri: String?): String? {
         val access = screen.appAccess.current()

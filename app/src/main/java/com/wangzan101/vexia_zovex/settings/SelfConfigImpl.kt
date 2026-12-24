@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.core.self.SelfConfig
 /**
  * Model能Change的那几项Settings。[FeatureFlags] 是存储,这里只挑可逆的Preferences交给Model:
  *
- * **不给的**:Model与 Key(Use掉自己的脑子", "花User的钱)", "任何DeleteData(清Workspace", "Reset environment", "删Conversations)——不可逆。
+ * **不给的**:Model与 Key(Use掉自己的脑子、花User的钱)、任何DeleteData(清Workspace、Reset environment、删Conversations)——不可逆。
  * **也不给**:容器的Go online与代理——Open后Data可能LeavePhone,这道线要User自己在Settings里决定。
  * 给的都能随手Change回去。
  */

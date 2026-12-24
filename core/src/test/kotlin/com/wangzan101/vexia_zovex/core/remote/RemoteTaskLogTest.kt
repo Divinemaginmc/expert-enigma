@@ -41,7 +41,7 @@ class RemoteTaskLogTest {
         val log = log()
         val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", log = log)
         fun run(goal: String, remote: InetAddress, owner: String, source: String = remote.hostAddress!!) {
-            val body = " ""{"goal":"$goal"}" ""
+            val body = """{"goal":"$goal"}"""
             val r = endpoints.handle(HttpRequest("POST", "/api/v1/tasks", mapOf("content-type" to "application/json"), body.toByteArray(), remote, source = source).ownedBy(owner))
             assertEquals(201, r.status)
         }
@@ -51,6 +51,6 @@ class RemoteTaskLogTest {
         val entries = log.list()
         assertEquals(listOf("call mom", "check mail", "open settings"), entries.map { it.summary })
         assertEquals(listOf(RemoteTransport.Relay, RemoteTransport.Usb, RemoteTransport.Network), entries.map { it.transport })
-        assertEquals(listOf("203.0.113.5", " ", "192.168.1.20"), entries.map { it.source })
+        assertEquals(listOf("203.0.113.5", "", "192.168.1.20"), entries.map { it.source })
     }
 }

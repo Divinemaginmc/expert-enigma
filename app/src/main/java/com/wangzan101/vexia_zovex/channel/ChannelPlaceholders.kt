@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Remote渠道里任务登记时发的「Thinking」占位。结果和提问另发一条NewMessages(Change旧Messages不推送Notifications,
- * 也会排在Medium途的进展", "ImagesUp面),Send后把这件任务的占位删掉。按任务([RunDeliveryIds])而不是Conversations记,
+ * 也会排在Medium途的进展、ImagesUp面),Send后把这件任务的占位删掉。按任务([RunDeliveryIds])而不是Conversations记,
  * 同一Conversations里Queue的几件任务各删各的;结果Send即清掉这件任务的Records。[T] 是渠道自己的Messages编号。
  */
 class ChannelPlaceholders<T : Any> {

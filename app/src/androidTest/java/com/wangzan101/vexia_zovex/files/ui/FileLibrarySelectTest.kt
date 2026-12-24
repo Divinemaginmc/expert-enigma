@@ -33,7 +33,7 @@ import java.util.UUID
 import com.wangzan101.vexia_zovex.chat.ui.ChatViewModel
 import com.wangzan101.vexia_zovex.chat.ui.TaskActions
 
-/** Files库Select:勾两行", "底部计数", "Select all/Cancel", "Add to draft。Copy用假实现,不碰真实Workspace。 */
+/** Files库Select:勾两行、底部计数、Select all/Cancel、Add to draft。Copy用假实现,不碰真实Workspace。 */
 @RunWith(AndroidJUnit4::class)
 class FileLibrarySelectTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -68,7 +68,7 @@ class FileLibrarySelectTest {
     private fun seed() {
         store.append("a", Turn(
             AttachmentLines.compose("look", listOf("/workspace/a.txt" to "1 B", "/workspace/b.txt" to "2 B")),
-            " ", "succeeded",
+            "", "succeeded",
         ))
         store.setTitle("a", "A conversation")
     }
@@ -134,7 +134,7 @@ class FileLibrarySelectTest {
     @Test fun typeFilterLimitsVisibleRowsAndSelectAll() {
         store.append("a", Turn(
             AttachmentLines.compose("look", listOf("/workspace/photo.JPG" to "1 B", "/workspace/report.pdf" to "2 B")),
-            " ", "succeeded",
+            "", "succeeded",
         ))
         show(fromDrawer = false)
         compose.onNodeWithTag("file-library-type-filter").performClick()

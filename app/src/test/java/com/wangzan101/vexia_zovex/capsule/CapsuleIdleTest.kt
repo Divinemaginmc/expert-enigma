@@ -39,7 +39,7 @@ class CapsuleIdleTest {
         assertEquals(true, card.current)
     }
 
-    /** NoneTitle的Conversations(编号已有", "还没起OKName)照样接着它,只是卡片顶Up不写Title。 */
+    /** NoneTitle的Conversations(编号已有、还没起OKName)照样接着它,只是卡片顶Up不写Title。 */
     @Test fun aConversationWithoutATitleIsStillContinued() {
         val card = CapsuleIdle.chat(CurrentChat.Open("c-new"), recent) { null }
         assertEquals(CardView.Chat("c-new", title = null, current = true), card)

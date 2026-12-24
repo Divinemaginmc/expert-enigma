@@ -13,7 +13,7 @@ import kotlinx.serialization.json.contentOrNull
 internal data class StuckState(val warnings: Int = 0, val typed: Map<String, Int> = emptyMap())
 
 /**
- * 一个动作(单步,or批里的一个子步)交给卡住提醒的事实:守卫的Conclusion(动过之后画面没变", "一直没到NewStatus", "页面没变时反复读),
+ * 一个动作(单步,or批里的一个子步)交给卡住提醒的事实:守卫的Conclusion(动过之后画面没变、一直没到NewStatus、页面没变时反复读),
  * 这次OKInput的明文([StuckAdvice.typedText],不是Inputor是Password框为 null),当时在哪。
  */
 internal data class StuckInput(val verdicts: List<GuardVerdict>, val typed: String?, val place: String?, val progressed: Boolean = false)
@@ -44,7 +44,7 @@ internal object StuckAdvice {
     }
 
     /**
-     * 这次OKInput的Text(去掉首尾空白,空的不算);不是Input", "Failed,orPort没明确Speak「不是Password框」时为 null:
+     * 这次OKInput的Text(去掉首尾空白,空的不算);不是Input、Failed,orPort没明确Speak「不是Password框」时为 null:
      * Notes里会带Up原文,而Tools结果要进Run records。
      */
     fun typedText(verb: Verb?, args: JsonObject, content: JsonObject?): String? {

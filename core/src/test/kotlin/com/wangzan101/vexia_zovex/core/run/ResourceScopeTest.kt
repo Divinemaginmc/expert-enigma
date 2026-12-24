@@ -25,7 +25,7 @@ class ResourceScopeTest {
         fun release() { released += name }
     }
 
-    /** 建OK之后", "交回Calls方之前任务被Cancel:Use线程的 withContext 交回时抛Cancel,资源仍归作用域,收尾时放掉。 */
+    /** 建OK之后、交回Calls方之前任务被Cancel:Use线程的 withContext 交回时抛Cancel,资源仍归作用域,收尾时放掉。 */
     @Test
     fun cancelledRightAfterCreationStillReleased() = runBlocking {
         val scope = ResourceScope()
@@ -98,7 +98,7 @@ class ResourceScopeTest {
         assertEquals(listOf("late"), released)
     }
 
-    /** 多个线程同时登记", "同时关:每个恰OK放一次。 */
+    /** 多个线程同时登记、同时关:每个恰OK放一次。 */
     @Test
     fun concurrentAcquireAndCloseReleaseEachOnce() = runBlocking {
         repeat(50) { round ->

@@ -25,18 +25,18 @@ class McpDeskToolsTest {
     private fun rpc(oauth: RemoteOAuth.ClientRef? = null) = McpRpc(McpDeskTools(desk, oauth), "0.1.test")
 
     private fun call(name: String, args: String, client: String? = "claude-ai", oauth: RemoteOAuth.ClientRef? = null): JsonObject {
-        val meta = client?.let { " "" "_meta":{"io.modelcontextprotocol/protocolVersion":"${McpRpc.MODERN}","io.modelcontextprotocol/clientInfo":{"name":"$it","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}," "" }.orEmpty()
+        val meta = client?.let { """"_meta":{"io.modelcontextprotocol/protocolVersion":"${McpRpc.MODERN}","io.modelcontextprotocol/clientInfo":{"name":"$it","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}},""" }.orEmpty()
         val headers = if (client != null) mapOf("mcp-protocol-version" to McpRpc.MODERN, "mcp-method" to "tools/call", "mcp-name" to name) else emptyMap()
         val r: HttpResponse = rpc(oauth).handle(HttpRequest("POST", "/mcp",
             mapOf("content-type" to "application/json", "accept" to "application/json") + headers,
-            " ""{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{$meta"name":"$name","arguments":$args}}" "".toByteArray(),
+            """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{$meta"name":"$name","arguments":$args}}""".toByteArray(),
             InetAddress.getLoopbackAddress()))
         return Json.parseToJsonElement(r.body.toString(Charsets.UTF_8)).jsonObject["result"]!!.jsonObject
     }
 
     private fun JsonObject.text() = this["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
 
-    // Other party只拿到「Vexia Zovex 是什么", "怎么用」:交User要什么", "不写怎么做;不给BackgroundTools清单,不列 Vexia Zovex 的内部规矩
+    // Other party只拿到「Vexia Zovex 是什么、怎么用」:交User要什么、不写怎么做;不给BackgroundTools清单,不列 Vexia Zovex 的内部规矩
     @Test fun onlyThreeToolsAndInstructionsThatHandOverWhatNotHow() {
         val tools = McpDeskTools(desk)
         assertEquals(listOf("vexia_zovex_send", "vexia_zovex_read", "vexia_zovex_file"), tools.definitions().map { it.jsonObject["name"]!!.jsonPrimitive.content })
@@ -49,7 +49,7 @@ class McpDeskToolsTest {
     }
 
     @Test fun sendPassesTheWordsAndShowsTheConversationAsText() {
-        val r = call("vexia_zovex_send", " ""{"text":"帮我比较三款扫地Bot"}" "")
+        val r = call("vexia_zovex_send", """{"text":"帮我比较三款扫地Bot"}""")
         assertFalse(r["isError"]!!.jsonPrimitive.boolean)
         val (caller, text, conversation, new, attachments, waitMs) = desk.sent.single().let { Six(it) }
         assertEquals(ExternalDesk.Caller("mcp:claude-ai", "claude-ai"), caller)
@@ -66,18 +66,18 @@ class McpDeskToolsTest {
 
     @Test fun anAuthorizedClientIsKnownByItsGrantNotItsName() {
         val oauth = RemoteOAuth.ClientRef("abc", "Claude")
-        call("vexia_zovex_send", " ""{"text":"hi","new":true}" "", oauth = oauth)
+        call("vexia_zovex_send", """{"text":"hi","new":true}""", oauth = oauth)
         val sent = desk.sent.single()
         assertEquals(ExternalDesk.Caller("oauth:abc", "Claude"), sent[0])
         assertEquals(true, sent[3])
-        call("vexia_zovex_send", " ""{"text":"hi","new":true}" "", client = "Claude")
-        val next = call("vexia_zovex_send", " ""{"text":"continue"}" "", client = null, oauth = oauth)
+        call("vexia_zovex_send", """{"text":"hi","new":true}""", client = "Claude")
+        val next = call("vexia_zovex_send", """{"text":"continue"}""", client = null, oauth = oauth)
         assertEquals("c1", next["structuredContent"]!!.jsonObject["conversation"]!!.jsonPrimitive.content)
         assertEquals(ExternalDesk.Caller("oauth:abc", "Claude"), desk.sent.last()[0])
     }
 
     @Test fun readFollowsOneConversationOrListsThemAll() {
-        val r = call("vexia_zovex_read", " ""{"conversation":"c1","cursor":"cur1"}" "")
+        val r = call("vexia_zovex_read", """{"conversation":"c1","cursor":"cur1"}""")
         assertEquals(listOf(ExternalDesk.Caller("mcp:claude-ai", "claude-ai"), "c1", "cur1", ClientHolds.START_MS), desk.reads.single())
         assertTrue(r.text().startsWith("(nothing new)"))
         val list = call("vexia_zovex_read", "{}").text()
@@ -85,26 +85,26 @@ class McpDeskToolsTest {
     }
 
     @Test fun imagesComeBackAsImagesOtherFilesAsChunks() {
-        val img = call("vexia_zovex_file", " ""{"conversation":"c1","file_id":"img"}" "")
+        val img = call("vexia_zovex_file", """{"conversation":"c1","file_id":"img"}""")
         val content = img["content"]!!.jsonArray
         assertEquals("image", content[1].jsonObject["type"]!!.jsonPrimitive.content)
         assertEquals(Base64.getEncoder().encodeToString(byteArrayOf(1, 2, 3)), content[1].jsonObject["data"]!!.jsonPrimitive.content)
-        val doc = call("vexia_zovex_file", " ""{"conversation":"c1","file_id":"doc","offset":0}" "")["structuredContent"]!!.jsonObject
+        val doc = call("vexia_zovex_file", """{"conversation":"c1","file_id":"doc","offset":0}""")["structuredContent"]!!.jsonObject
         assertEquals("hello", String(Base64.getDecoder().decode(doc["data"]!!.jsonPrimitive.content)))
         assertEquals(5L, doc["next_offset"]!!.jsonPrimitive.content.toLong())
     }
 
     @Test fun sendingAFileStartsAnUpload() {
-        val r = call("vexia_zovex_file", " ""{"name":"a.pdf","size":10}" "")
+        val r = call("vexia_zovex_file", """{"name":"a.pdf","size":10}""")
         assertEquals("u1", r["structuredContent"]!!.jsonObject["upload_id"]!!.jsonPrimitive.content)
         assertEquals(listOf("a.pdf" to 10L), desk.created)
-        val next = call("vexia_zovex_file", " ""{"upload_id":"u1","offset":0,"data":"${Base64.getEncoder().encodeToString(ByteArray(4))}"}" "")
+        val next = call("vexia_zovex_file", """{"upload_id":"u1","offset":0,"data":"${Base64.getEncoder().encodeToString(ByteArray(4))}"}""")
         assertEquals(4L, next["structuredContent"]!!.jsonObject["next_offset"]!!.jsonPrimitive.content.toLong())
     }
 
     @Test fun aRefusalIsOneSentenceForTheUser() {
         desk.refuse = "Vexia Zovex 还没SettingsModel,请在PhoneUpOpen Vexia Zovex Settings。"
-        val r = call("vexia_zovex_send", " ""{"text":"hi"}" "")
+        val r = call("vexia_zovex_send", """{"text":"hi"}""")
         assertTrue(r["isError"]!!.jsonPrimitive.boolean)
         assertEquals("Vexia Zovex 还没SettingsModel,请在PhoneUpOpen Vexia Zovex Settings。", r.text())
     }
@@ -128,7 +128,7 @@ class McpDeskToolsTest {
         }
         val watch = ConnectionWatch { w -> Thread { Thread.sleep(50); w.markGone() }.start() }
         val started = System.nanoTime()
-        val failed = runCatching { McpDeskTools(slow, watch = watch).call("vexia_zovex_read", Json.parseToJsonElement(" ""{"conversation":"c1"}" "").jsonObject, "x") }
+        val failed = runCatching { McpDeskTools(slow, watch = watch).call("vexia_zovex_read", Json.parseToJsonElement("""{"conversation":"c1"}""").jsonObject, "x") }
         assertTrue(failed.isFailure)
         assertTrue((System.nanoTime() - started) / 1_000_000 < 5_000)
         assertTrue(slow.gaveUp!! in 40L..5_000L)
@@ -151,7 +151,7 @@ class McpDeskToolsTest {
 
     @Test fun throughTheDoorTheGrantedClientReachesTheDesk() {
         val endpoints = com.wangzan101.vexia_zovex.core.remote.RemoteEndpoints(FakeRemoteTasks(), "0.1.test", protocol = McpEndpoint, desk = desk)
-        val body = " ""{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"vexia_zovex_send","arguments":{"text":"在吗"}}}" ""
+        val body = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"vexia_zovex_send","arguments":{"text":"在吗"}}}"""
         val req = HttpRequest("POST", "/mcp", mapOf("content-type" to "application/json", "accept" to "application/json"), body.toByteArray(),
             InetAddress.getLoopbackAddress()).ownedBy(com.wangzan101.vexia_zovex.core.remote.RemoteOwnership.NETWORK, RemoteOAuth.ClientRef("abc", "Claude"))
         val r = Json.parseToJsonElement(endpoints.handle(req).body.toString(Charsets.UTF_8)).jsonObject["result"]!!.jsonObject

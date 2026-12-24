@@ -15,7 +15,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.nio.file.Files
 
-/** Export到「Download/Vexia Zovex」:经 MediaStore 查得到", "LargeSmall一致;超限", "Workspace外", "链接一律不导。 */
+/** Export到「Download/Vexia Zovex」:经 MediaStore 查得到、LargeSmall一致;超限、Workspace外、链接一律不导。 */
 @RunWith(AndroidJUnit4::class)
 class ShareExporterDeviceTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -77,7 +77,7 @@ class ShareExporterDeviceTest {
         }
     }
 
-    /** 检查之后Use成 FIFO:不跟随", "不阻塞地Open,按类型拒掉,不会卡在读Up。 */
+    /** 检查之后Use成 FIFO:不跟随、不阻塞地Open,按类型拒掉,不会卡在读Up。 */
     @Test fun fifoRejectedWithoutBlocking() {
         val fifo = File(ws, "pipe.txt")
         android.system.Os.mkfifo(fifo.path, 0x180)

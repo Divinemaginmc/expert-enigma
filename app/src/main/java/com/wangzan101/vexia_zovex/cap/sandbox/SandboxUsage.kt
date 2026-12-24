@@ -3,8 +3,8 @@ package com.wangzan101.vexia_zovex.cap.sandbox
 import java.nio.file.Files
 
 /**
- * 一个Workspace(ConversationsorProject)占了多少:[dirName] 是它在 `work/` Down的Directory名;[conversationId]", "[projectId]", "[title]
- * 标识它所属的ConversationsorProject(都已删掉", "认不出来时为 null);[busy] 为 true 时有任务在跑orQueue,不能清。
+ * 一个Workspace(ConversationsorProject)占了多少:[dirName] 是它在 `work/` Down的Directory名;[conversationId]、[projectId]、[title]
+ * 标识它所属的ConversationsorProject(都已删掉、认不出来时为 null);[busy] 为 true 时有任务在跑orQueue,不能清。
  */
 data class WorkspaceUsage(
     val dirName: String,
@@ -15,26 +15,26 @@ data class WorkspaceUsage(
     val projectId: String? = null,
 )
 
-/** Workspace所属的Conversations:编号", "Title", "所属Project(独立Conversations为 null)。 */
+/** Workspace所属的Conversations:编号、Title、所属Project(独立Conversations为 null)。 */
 data class WorkspaceConversation(val id: String, val title: String, val projectId: String? = null)
 
 /** Workspace所属的Project:编号和Name。 */
 data class WorkspaceProject(val id: String, val name: String)
 
-/** Files与计算环境占的空间:Runtime", "Skills", "各Workspace(Large的在前)。 */
+/** Files与计算环境占的空间:Runtime、Skills、各Workspace(Large的在前)。 */
 data class SandboxUsage(val runtime: Long, val skills: Long, val workspaces: List<WorkspaceUsage>) {
     val workspacesTotal: Long get() = workspaces.sumOf { it.bytes }
     val total: Long get() = runtime + skills + workspacesTotal
 }
 
 /**
- * 读", "清各Conversations/Project的Workspace。LargeSmall按Directory树里的普通Files算,不跟进链接(Workspace里的命令能建链接,指到哪都不算进来);
- * 清的时候经Files闸门按句柄删", "不跟进链接,拿着树锁的独占License([SandboxDirs.exclusiveWrite])", "和命令及Other写入互斥;
+ * 读、清各Conversations/Project的Workspace。LargeSmall按Directory树里的普通Files算,不跟进链接(Workspace里的命令能建链接,指到哪都不算进来);
+ * 清的时候经Files闸门按句柄删、不跟进链接,拿着树锁的独占License([SandboxDirs.exclusiveWrite])、和命令及Other写入互斥;
  * 所属ConversationsorProject有任务在跑orQueue时不清([active]),免得删掉任务正In use的Files。Runtime和Skills随 App 自带,不在这里清。
  */
 class SandboxUsageReader(
     private val dirs: SandboxDirs,
-    /** 存着的Conversations(编号", "Title和所属Project)。 */
+    /** 存着的Conversations(编号、Title和所属Project)。 */
     private val conversations: () -> List<WorkspaceConversation>,
     /** 有任务在跑orQueue的Conversations。 */
     private val active: () -> Collection<String>,

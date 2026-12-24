@@ -14,7 +14,7 @@ import com.wangzan101.vexia_zovex.chat.ui.Exchange
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Settings里「Floating capsule」的三选一;存成Name,认不出(没设过", "旧Versions)时是Default的「Always」(随时能点开扇形Ask about this screen)。 */
+/** Settings里「Floating capsule」的三选一;存成Name,认不出(没设过、旧Versions)时是Default的「Always」(随时能点开扇形Ask about this screen)。 */
 enum class CapsuleMode {
     Off, DuringTasks, Always;
 
@@ -38,7 +38,7 @@ enum class CapsuleIdleOpacity(val percent: Int) {
 }
 
 /** Expand的胶囊卡片整体缩放的档位;滑块只停在这四档,Settings里存百分比(85 = 0.85×)。只缩放Expand的卡片,
- * Collapse的一颗", "胶囊条和Hold to talk面板不跟着变。 */
+ * Collapse的一颗、胶囊条和Hold to talk面板不跟着变。 */
 enum class CapsuleCardScale(val percent: Int) {
     Small(85), Normal(100), Large(115), XLarge(130);
 
@@ -46,7 +46,7 @@ enum class CapsuleCardScale(val percent: Int) {
 
     /**
      * 卡片在缩放前用的宽(Standard dp):卡片Content按 [factor] 放Large渲染,所以Up限除回 [factor],
-     * 任何档位渲染出来都不超过「屏宽 − 24dp」", "不Small于 240dp,和Standard档同一个界。
+     * 任何档位渲染出来都不超过「屏宽 − 24dp」、不Small于 240dp,和Standard档同一个界。
      */
     fun width(screenWidthDp: Int): Dp = minOf(CardWidth, ((screenWidthDp - 24) / factor).coerceAtLeast(240f / factor).dp)
 
@@ -56,12 +56,12 @@ enum class CapsuleCardScale(val percent: Int) {
     }
 }
 
-/** Standard档Down卡片的宽;放Large", "缩Small档见 [CapsuleCardScale.width]。 */
+/** Standard档Down卡片的宽;放Large、缩Small档见 [CapsuleCardScale.width]。 */
 val CardWidth = 322.dp
 
 /**
- * 一个任务此刻的Look:编号([TaskRun.key])", "所在Conversations", "Status", "接管走到哪一步;
- * 卡片还要它的目标 [goal] 和这一问一答此刻的Look [exchange](步骤", "要You做的事", "结果,和Conversations页同一套推法)。
+ * 一个任务此刻的Look:编号([TaskRun.key])、所在Conversations、Status、接管走到哪一步;
+ * 卡片还要它的目标 [goal] 和这一问一答此刻的Look [exchange](步骤、要You做的事、结果,和Conversations页同一套推法)。
  * [queueAhead]/[queueBehind] 是它在接管队里前后各有几件(主屏一次只交一个 App);不在队里or不知道时 [queueAhead] 为 -1,
  * 这时按它From等接管的先后算。[runId] 是它的Run records(Conversations里Remember的那一轮带着同一个编号;还没开起Records时为 null)。
  * [onScreen] 是它此刻在Actions一块画面:有自己的Virtual display([com.wangzan101.vexia_zovex.task.TaskRun.displayId] 不是 -1),
@@ -73,7 +73,7 @@ data class CapsuleRun(
     val conversationId: String,
     val state: TaskState,
     val stage: Takeover.Stage = Takeover.Stage.None,
-    val goal: String = " ",
+    val goal: String = "",
     val exchange: Exchange? = null,
     val queueAhead: Int = -1,
     val queueBehind: Int = 0,
@@ -83,8 +83,8 @@ data class CapsuleRun(
 )
 
 /**
- * 决定胶囊Show什么的AllInput:各任务([runs],含刚Until", "Status已是终态的)", "开关", "Vexia Zovex 自己的界面在不在前台", "
- * 屏幕亮着且没锁", "Accessibility service在运行且浮层画得出来", "卡片是不是Expand着([cardOpen])", "任务Until后留在Background运行的那一页([kept])。
+ * 决定胶囊Show什么的AllInput:各任务([runs],含刚Until、Status已是终态的)、开关、Vexia Zovex 自己的界面在不在前台、
+ * 屏幕亮着且没锁、Accessibility service在运行且浮层画得出来、卡片是不是Expand着([cardOpen])、任务Until后留在Background运行的那一页([kept])。
  */
 data class CapsuleInputs(
     val runs: List<CapsuleRun>,
@@ -95,7 +95,7 @@ data class CapsuleInputs(
     val cardOpen: Boolean = false,
     val kept: KeptPage? = null,
     val fullscreen: Boolean = false,
-    /** 主动Capabilities判为Worth a look", "User还没在提醒列表里看过的条数(只要个数,Don’t sendNotifications里的任何字)。 */
+    /** 主动Capabilities判为Worth a look、User还没在提醒列表里看过的条数(只要个数,Don’t sendNotifications里的任何字)。 */
     val notices: Int = 0,
     /** User在 Vexia Zovex 里此刻开着的Conversations(见 [com.wangzan101.vexia_zovex.chat.CurrentChat]);只在 [vexia_zovexInForeground] 时算看过它。 */
     val viewing: String? = null,
@@ -109,14 +109,14 @@ enum class CapsuleKind {
     Held, Running, Done, Failed, Cancelled,
     /** None任务在跑,任务Until后留Down的那一页在Background运行(「Background page running」,绿点)。 */
     KeptPage,
-    /** None别的事时,有判为Worth a look", "还没看过的Notifications:空闲图标角Previous match数,点开是提醒列表。不Expand", "不写字。 */
+    /** None别的事时,有判为Worth a look、还没看过的Notifications:空闲图标角Previous match数,点开是提醒列表。不Expand、不写字。 */
     Notice,
     Idle;
 
     /** Needs you(胶囊变橙)。App 已经交到You手Up([HandedOver])是顶部那一条,不算在内。 */
     val needsYou: Boolean get() = this == NeedTakeover || this == NeedConfirm || this == NeedAnswer || this == NeedStep
 
-    /** 还没Until(在跑", "等You", "等条件);[KeptPage]", "[Notice]", "[Idle] 不算。 */
+    /** 还没Until(在跑、等You、等条件);[KeptPage]、[Notice]、[Idle] 不算。 */
     val active: Boolean get() = this != Done && this != Failed && this != Cancelled && this != KeptPage && this != Notice && this != Idle
 }
 
@@ -127,7 +127,7 @@ sealed interface CapsuleView {
      * Show capsule(or「You’re on it」那一条):[text] 是那一行字(已拼OK「共 N 件」),[detail] 只在 [CapsuleKind.HandedOver] 时有,
      * 是那条Down面的Small字。[count] 是Running task数([CapsuleKind.Notice] 时是还没看的提醒条数),[needCount] 是其MediumNeeds you的件数。
      * [runKey]/[conversationId] 是胶囊Speak的那件事。平时是一颗 Vexia Zovex 图标(Status画在圈和角标Up),
-     * [pill] 时Expand成带这一行字的胶囊(有Needs you的", "刚办完时)。[widthEpoch] 不变时胶囊只变宽不变窄,
+     * [pill] 时Expand成带这一行字的胶囊(有Needs you的、刚办完时)。[widthEpoch] 不变时胶囊只变宽不变窄,
      * 变了(Use了StatusorUse了一件事)重New定宽。
      */
     data class Shown(
@@ -145,26 +145,26 @@ sealed interface CapsuleView {
 
 /**
  * 胶囊的纯逻辑:每次Input变了(or到了 [nextChangeAt])调 [update],得到此刻该Show什么。规则:
- * - 不Show:开关关着", "Accessibility serviceUnavailable", "Vexia Zovex 自己的界面在前台", "屏幕关着or锁着;
+ * - 不Show:开关关着、Accessibility serviceUnavailable、Vexia Zovex 自己的界面在前台、屏幕关着or锁着;
  * - 一次只Show最要紧的那件事,优先级见 [CapsuleKind];OK几件事时拼Up「共 N 件」,有Needs you的变橙:「1 件Needs you · 共 2 件」;
- * - 平时是一颗图标:在跑", "等条件时只在圈和角标Up变,Use了一步不Expand;
- * - 有Needs you的", "而User还没在卡片里看过它时Expand成胶囊,一直停着,直到Open卡片or那件事不再要You;
- *   Open卡片时看到的那几件(同一件事", "同一个Wait)记为看过,Collapse后回到一颗(橙色),来了New的才再Expand;
+ * - 平时是一颗图标:在跑、等条件时只在圈和角标Up变,Use了一步不Expand;
+ * - 有Needs you的、而User还没在卡片里看过它时Expand成胶囊,一直停着,直到Open卡片or那件事不再要You;
+ *   Open卡片时看到的那几件(同一件事、同一个Wait)记为看过,Collapse后回到一颗(橙色),来了New的才再Expand;
  * - Done / Could not finish it / Stopped先Expand [PILL_MS],再缩回一颗带着结果角标,共停 [LINGER_MS] 后消失(「Always」时回到图标);
  *   消失后扇形里的「看结果」入口还留着,直到User看过那件事(见 [unseen]);
  *   在卡片里看过的直接是一颗;卡片Expand着时这段Time停表:User正看着的结果不会被收走,Collapse卡片后接着走剩Down的Time;
  *   停完消失的不再回来(Calls方之后还列着它也不算);Conversations删掉了([forget])时它已Until的任务马Up消失;
- * - None任务", "结果也停完了,而任务Until后留Down的那一页还在Background运行时,Expand成「Background page running」一直停着(开关是「从不Show」时照样不Show,
+ * - None任务、结果也停完了,而任务Until后留Down的那一页还在Background运行时,Expand成「Background page running」一直停着(开关是「从不Show」时照样不Show,
  *   只靠Notifications);
- * - 再None别的事", "开关是「Always」时,有判为Worth a look", "还没看过的Notifications就在图标角Up写个数([CapsuleKind.Notice]),不Expand", "不计时;
- * - 同一件事", "同一个Status里Use句时每句至少停 [MIN_SENTENCE_MS],这期间来的只留Last一句;Use了StatusorUse了一件事马UpUse。
+ * - 再None别的事、开关是「Always」时,有判为Worth a look、还没看过的Notifications就在图标角Up写个数([CapsuleKind.Notice]),不Expand、不计时;
+ * - 同一件事、同一个Status里Use句时每句至少停 [MIN_SENTENCE_MS],这期间来的只留Last一句;Use了StatusorUse了一件事马UpUse。
  * 卡片按什么先后挑那一件见 [cardRuns]。
  * [reasonLabel] 把接管原因(login 等)Use成给人看的Name,认不出为 null。Time由Calls方给,Test里用假时钟。
  */
 class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
     private class Ended(val run: CapsuleRun, val at: Long)
 
-    /** 一件事此刻在等的那一Down:同一件", "同一个Status", "同一个接管阶段算同一个。 */
+    /** 一件事此刻在等的那一Down:同一件、同一个Status、同一个接管阶段算同一个。 */
     private data class Mark(val key: String, val state: TaskState, val stage: Takeover.Stage)
 
     /** 各任务第一次出现的时刻:同样要紧时按先后排,卡片UpShowTime taken。 */
@@ -177,8 +177,8 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
     /** User在卡片里看过的Needs you和结果:不再Expand成胶囊。 */
     private val seen = HashSet<Mark>()
     /**
-     * 办完了", "User还没看过的结果,RecentUntil的在前,最多 [UNSEEN_KEEP] 件:胶囊停完回到别的Look后,扇形里照样有它的「看结果」入口。
-     * 在卡片里看了那个Conversations", "在 Vexia Zovex 里开着那个Conversations([viewed])", "Conversations删掉([forget])", "关掉胶囊时拿掉。
+     * 办完了、User还没看过的结果,RecentUntil的在前,最多 [UNSEEN_KEEP] 件:胶囊停完回到别的Look后,扇形里照样有它的「看结果」入口。
+     * 在卡片里看了那个Conversations、在 Vexia Zovex 里开着那个Conversations([viewed])、Conversations删掉([forget])、关掉胶囊时拿掉。
      */
     private val unseenRuns = ArrayList<CapsuleRun>()
     /** 卡片Expand起的时刻;Expand着时Until的任务不往Down计时。 */
@@ -190,7 +190,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
     private var shownAt = 0L
     private var epoch = 0
 
-    /** Input不变时OutputDown一次会变的时刻(等着Use的那句话", "办完后缩回一颗和消失);None为 null。 */
+    /** Input不变时OutputDown一次会变的时刻(等着Use的那句话、办完后缩回一颗和消失);None为 null。 */
     var nextChangeAt: Long? = null
         private set
 
@@ -248,7 +248,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
         viewed(conversationId)
     }
 
-    /** User看过了Conversations [conversationId](卡片里Expand着它", "在 Vexia Zovex 里开着它):它办完的结果不再留入口。 */
+    /** User看过了Conversations [conversationId](卡片里Expand着它、在 Vexia Zovex 里开着它):它办完的结果不再留入口。 */
     fun viewed(conversationId: String) {
         unseenRuns.removeAll { it.conversationId == conversationId }
     }
@@ -312,7 +312,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
 
     /**
      * 卡片从Medium挑一件的几件事(Up一次 [update] 的Input,见 [CapsuleCards.of]):Running的按要紧程度排(同样要紧的先From的在前),
-     * 后面是还没消失的已Until的(RecentUntil的在前)。在跑", "等条件时带From的时刻;等接管的带排在它前后的件数。
+     * 后面是还没消失的已Until的(RecentUntil的在前)。在跑、等条件时带From的时刻;等接管的带排在它前后的件数。
      */
     fun cardRuns(): List<CardRun> {
         val active = lastRuns.filter { it.state != TaskState.Idle && !it.state.ended() }
@@ -330,7 +330,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
     }
 
     /**
-     * 单独一件事在卡片里的Look(不经 [update]", "不排先后):别处只跟着一件事时用(Browser页Up那一页的Conversations面板)。
+     * 单独一件事在卡片里的Look(不经 [update]、不排先后):别处只跟着一件事时用(Browser页Up那一页的Conversations面板)。
      * 已Until的按Until的Speak法;等接管的排位用它自带的队列Location。
      */
     fun cardRunOf(r: CapsuleRun): CardRun {
@@ -361,17 +361,17 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
 
     /**
      * Worth a look的条数:和空闲图标一样只在「Always」时有(「During tasks」只管任务;那时从主动Capabilities页进提醒列表)。
-     * 只是一颗图标角Up的数,不Expand", "不写字:Notifications里的字(谁都能发)不Up胶囊。
+     * 只是一颗图标角Up的数,不Expand、不写字:Notifications里的字(谁都能发)不Up胶囊。
      */
     private fun noticeView(inputs: CapsuleInputs): CapsuleView.Shown? =
-        if (inputs.mode == CapsuleMode.Always && inputs.notices > 0) CapsuleView.Shown(CapsuleKind.Notice, " ", count = inputs.notices) else null
+        if (inputs.mode == CapsuleMode.Always && inputs.notices > 0) CapsuleView.Shown(CapsuleKind.Notice, "", count = inputs.notices) else null
 
     private fun idleView(mode: CapsuleMode): CapsuleView.Shown? =
-        if (mode == CapsuleMode.Always) CapsuleView.Shown(CapsuleKind.Idle, " ") else null
+        if (mode == CapsuleMode.Always) CapsuleView.Shown(CapsuleKind.Idle, "") else null
 
     /**
-     * 同一件事", "同一个Status里Use句:离Up一句不到 [MIN_SENTENCE_MS] 就先留着Up一句,到时候再Use成那时最New的。
-     * Expand", "缩回也算Use了一段,胶囊重New定宽。
+     * 同一件事、同一个Status里Use句:离Up一句不到 [MIN_SENTENCE_MS] 就先留着Up一句,到时候再Use成那时最New的。
+     * Expand、缩回也算Use了一段,胶囊重New定宽。
      */
     private fun throttle(v: CapsuleView.Shown, now: Long): CapsuleView.Shown {
         val identity = Triple(v.kind, v.runKey, v.pill)
@@ -406,7 +406,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
                 CapsuleKind.NeedTakeover,
                 tr(R.string.capsule_needs_you, reasonLabel(s.reason) ?: oneLine(s.message).ifEmpty { tr(R.string.capsule_handle_it) }),
             )
-            // 已Hand back", "循环还没往Down走的那一Small段
+            // 已Hand back、循环还没往Down走的那一Small段
             Takeover.Stage.None -> Line(CapsuleKind.Running, CONTINUING)
         }
         is TaskState.WaitingConfirmation -> Line(CapsuleKind.NeedConfirm, tr(R.string.capsule_needs_ok, ConfirmationCopy.actionLabel(s.request.action)))
@@ -431,7 +431,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
         val CONTINUING: String get() = tr(R.string.capsule_continuing)
         val KEPT: String get() = tr(R.string.kept_capsule)
 
-        /** 此刻在做什么:正在调 MCP 先Speak哪个Connection器;回放", "批量执行写进度;否则先用Model随Calls写的话,再用Calls里的用意,都None用固定Speak法。 */
+        /** 此刻在做什么:正在调 MCP 先Speak哪个Connection器;回放、批量执行写进度;否则先用Model随Calls写的话,再用Calls里的用意,都None用固定Speak法。 */
         fun runningText(s: TaskState.Running): String {
             s.mcpConnector?.let { return StatusCopy.callingMcp(it) }
             s.progress?.let { return progressText(it) }
@@ -455,7 +455,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
 
 /**
  * 胶囊的透明度:一颗图标不碰它 [IDLE_MS] 后淡到 [BALL](圈和角标保持实色,由界面管);
- * 碰到orStatus变了马UpRestore(Calls方从那一刻重New计时)。Expand成胶囊时", "Needs you时", "「Your turn」那一条不淡。
+ * 碰到orStatus变了马UpRestore(Calls方从那一刻重New计时)。Expand成胶囊时、Needs you时、「Your turn」那一条不淡。
  */
 object CapsuleFade {
     const val IDLE_MS = 3_000L

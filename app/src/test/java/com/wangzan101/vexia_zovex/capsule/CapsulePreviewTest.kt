@@ -42,7 +42,7 @@ class CapsulePreviewTest {
         source.emit(first)
         advanceTimeBy(300)
         runCurrent()
-        // 同一张", "Content一样的New拷贝:都不推
+        // 同一张、Content一样的New拷贝:都不推
         source.emit(first)
         advanceTimeBy(300)
         runCurrent()

@@ -23,7 +23,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 一屏:Sign in", "两个关注", "Delete", "一个Search框和「Submit订单」;RememberPort收到的动作。 */
+/** 一屏:Sign in、两个关注、Delete、一个Search框和「Submit订单」;RememberPort收到的动作。 */
 private class Shop : ScreenPort by FakeScreen() {
     val calls = mutableListOf<String>()
     private var reads = 0
@@ -40,7 +40,7 @@ private class Shop : ScreenPort by FakeScreen() {
     override suspend fun typeText(ref: String?, snapshotId: String?, text: String) = ActionResult.Ok(changed = true).also { calls += "type $ref $text" }
 }
 
-/** 按描述指目标:先在此刻那一屏里Use成编号,之后判定", "审批", "执行和按编号的一样;对不Up就不做。 */
+/** 按描述指目标:先在此刻那一屏里Use成编号,之后判定、审批、执行和按编号的一样;对不Up就不做。 */
 class DescribedActionsTest {
     private val sink = object : RunSink { override fun event(e: com.wangzan101.vexia_zovex.core.run.record.RunEvent) {} }
 
@@ -54,16 +54,16 @@ class DescribedActionsTest {
     @Test fun uniqueDescriptionActsOnThatElement() = runTest {
         val screen = Shop()
         val e = executor(toolDispatcher(screen))
-        val o = run(e, "phone_tap", " ""{"element":"Sign in"}" "")
+        val o = run(e, "phone_tap", """{"element":"Sign in"}""")
         assertEquals("$o", JsonPrimitive(true), content(o)["ok"])
         assertEquals(listOf("tap @e1"), screen.calls)
-        run(e, "phone_type_text", " ""{"element":"Search","text":"耳机"}" "")
+        run(e, "phone_type_text", """{"element":"Search","text":"耳机"}""")
         assertEquals("tap @e1|type @e5 耳机", screen.calls.joinToString("|"))
     }
 
     @Test fun ambiguousDescriptionListsCandidatesAndDoesNothing() = runTest {
         val screen = Shop()
-        val o = run(executor(toolDispatcher(screen)), "phone_tap", " ""{"element":"关注"}" "")
+        val o = run(executor(toolDispatcher(screen)), "phone_tap", """{"element":"关注"}""")
         val c = content(o)
         assertEquals(JsonPrimitive("element_ambiguous"), c["error"])
         val message = (c["message"] as JsonPrimitive).content
@@ -73,7 +73,7 @@ class DescribedActionsTest {
 
     @Test fun missingDescriptionSuggestsObserving() = runTest {
         val screen = Shop()
-        val c = content(run(executor(toolDispatcher(screen)), "phone_tap", " ""{"element":"购物车"}" ""))
+        val c = content(run(executor(toolDispatcher(screen)), "phone_tap", """{"element":"购物车"}"""))
         assertEquals(JsonPrimitive("element_not_found"), c["error"])
         assertTrue("phone_observe" in (c["message"] as JsonPrimitive).content)
         assertTrue(screen.calls.isEmpty())
@@ -81,71 +81,71 @@ class DescribedActionsTest {
 
     @Test fun describedTargetGoesThroughTheSameApproval() = runTest {
         val screen = Shop()
-        val o = run(executor(toolDispatcher(screen)), "phone_tap", " ""{"element":"Submit订单"}" "")
+        val o = run(executor(toolDispatcher(screen)), "phone_tap", """{"element":"Submit订单"}""")
         o as ActionOutcome.Refused
         assertEquals("confirmation_required", o.code)
         assertEquals(IrrevAction.order, o.hit?.action)
         assertTrue(screen.calls.isEmpty())
         // Delete不花钱:按描述找到就做
-        assertTrue(run(executor(toolDispatcher(screen)), "phone_tap", " ""{"element":"Delete"}" "") is ActionOutcome.Ran)
+        assertTrue(run(executor(toolDispatcher(screen)), "phone_tap", """{"element":"Delete"}""") is ActionOutcome.Ran)
         assertEquals(listOf("tap @e4"), screen.calls)
     }
 
     @Test fun descriptionWithARefIsRejected() = runTest {
         val screen = Shop()
-        val c = content(run(executor(toolDispatcher(screen)), "phone_tap", " ""{"element":"Sign in","ref":"@e1","snapshotId":"s1"}" ""))
+        val c = content(run(executor(toolDispatcher(screen)), "phone_tap", """{"element":"Sign in","ref":"@e1","snapshotId":"s1"}"""))
         assertEquals(JsonPrimitive("invalid_arguments"), c["error"])
         assertTrue(screen.calls.isEmpty())
     }
 
     @Test fun describedLongPressKeepsHoldTime() = runTest {
         val screen = Shop()
-        val o = run(executor(toolDispatcher(screen)), "phone_tap", " ""{"element":"Sign in","holdMs":800}" "")
+        val o = run(executor(toolDispatcher(screen)), "phone_tap", """{"element":"Sign in","holdMs":800}""")
         assertEquals("$o", JsonPrimitive(true), content(o)["ok"])
         assertEquals(listOf("hold @e1 800"), screen.calls)
     }
 
     @Test fun partialMatchSaysWhatItResolvedTo() = runTest {
         val screen = Shop()
-        val c = content(run(executor(toolDispatcher(screen)), "phone_tap", " ""{"element":"登"}" ""))
+        val c = content(run(executor(toolDispatcher(screen)), "phone_tap", """{"element":"登"}"""))
         assertEquals(JsonPrimitive(true), c["ok"])
         assertEquals(JsonPrimitive("登"), c["resolvedFrom"])
         assertEquals(JsonPrimitive("Sign in"), c["matched"])
-        val exact = content(run(executor(toolDispatcher(Shop())), "phone_tap", " ""{"element":"Sign in"}" ""))
+        val exact = content(run(executor(toolDispatcher(Shop())), "phone_tap", """{"element":"Sign in"}"""))
         assertTrue("resolvedFrom" !in exact)
     }
 
     @Test fun roleWithoutElementIsRejected() = runTest {
         val screen = Shop()
-        val c = content(run(executor(toolDispatcher(screen)), "phone_tap", " ""{"role":"button","x":1,"y":1}" ""))
+        val c = content(run(executor(toolDispatcher(screen)), "phone_tap", """{"role":"button","x":1,"y":1}"""))
         assertEquals(JsonPrimitive("invalid_arguments"), c["error"])
         assertTrue(screen.calls.isEmpty())
     }
 
     @Test fun describedTapWithAnOpenPageDialogIsRefused() = runTest {
         val web = FakeWebPort().apply { dialog = PageDialog(PageDialog.ALERT, "Saved") }
-        val c = content(run(executor(toolDispatcher(FakeScreen(), web = web)), "web_tap", " ""{"element":"Search"}" ""))
+        val c = content(run(executor(toolDispatcher(FakeScreen(), web = web)), "web_tap", """{"element":"Search"}"""))
         assertEquals(JsonPrimitive("dialog_open"), c["error"])
         assertTrue(web.calls.none { it.startsWith("tap") })
     }
 
     @Test fun acceptingAnEmptyLeavePageDialogIsNotGated() = runTest {
-        val web = FakeWebPort().apply { dialog = PageDialog(PageDialog.BEFORE_UNLOAD, " ") }
-        val o = run(executor(toolDispatcher(FakeScreen(), web = web)), "web_interact", " ""{"action":"dialog","answer":"accept"}" "")
+        val web = FakeWebPort().apply { dialog = PageDialog(PageDialog.BEFORE_UNLOAD, "") }
+        val o = run(executor(toolDispatcher(FakeScreen(), web = web)), "web_interact", """{"action":"dialog","answer":"accept"}""")
         assertTrue("$o", o is ActionOutcome.Ran)
         assertTrue(web.calls.toString(), "dialog true -" in web.calls)
     }
 
     @Test fun doubleTap() = runTest {
         val screen = Shop()
-        run(executor(toolDispatcher(screen)), "phone_tap", " ""{"element":"Sign in","clicks":2}" "")
+        run(executor(toolDispatcher(screen)), "phone_tap", """{"element":"Sign in","clicks":2}""")
         assertEquals(listOf("double @e1"), screen.calls)
     }
 
     @Test fun webDescriptionAndDoubleTapUseTheSameShape() = runTest {
         val web = FakeWebPort()
         val e = executor(toolDispatcher(FakeScreen(), web = web))
-        run(e, "web_tap", " ""{"element":"Search","role":"button","clicks":2}" "")
+        run(e, "web_tap", """{"element":"Search","role":"button","clicks":2}""")
         assertTrue(web.calls.toString(), web.calls.any { it.startsWith("doubleTapRef @e1 ") })
     }
 
@@ -159,7 +159,7 @@ class DescribedActionsTest {
             assertEquals(verb, phone.mapValues { (it.value as JsonObject)["type"] }, web.mapValues { (it.value as JsonObject)["type"] })
         }
         val actions = (props("web_interact")["action"] as JsonObject)["enum"].toString()
-        assertTrue(actions, "\"dialog\" " in actions)
+        assertTrue(actions, "\"dialog\"" in actions)
     }
 
     @Test fun pageDialogIsShownAndAnsweredWithoutAskingWhenItSpendsNoMoney() = runTest {
@@ -168,10 +168,10 @@ class DescribedActionsTest {
         val seen = tools.execute(Part.ToolCall("o", "web_observe", "{}")).content
         assertEquals(JsonPrimitive("ConfirmDelete这条Records吗?"), (seen["dialog"] as JsonObject)["message"])
         val e = executor(tools)
-        val accept = run(e, "web_interact", " ""{"action":"dialog","answer":"accept"}" "")
+        val accept = run(e, "web_interact", """{"action":"dialog","answer":"accept"}""")
         assertTrue("$accept", accept is ActionOutcome.Ran)
         assertTrue(web.calls.toString(), "dialog true -" in web.calls)
-        val none = content(run(e, "web_interact", " ""{"action":"dialog","answer":"accept"}" ""))
+        val none = content(run(e, "web_interact", """{"action":"dialog","answer":"accept"}"""))
         assertEquals(JsonPrimitive("no_dialog"), none["error"])
     }
 }

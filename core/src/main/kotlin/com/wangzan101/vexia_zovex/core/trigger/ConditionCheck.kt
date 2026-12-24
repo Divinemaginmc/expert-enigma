@@ -19,7 +19,7 @@ enum class ConditionNotify(val wire: String) {
     }
 }
 
-/** 一次有效检查之后:要不要执行动作", "不执行的原因(时段账本里的机器码)", "Update后的计划。 */
+/** 一次有效检查之后:要不要执行动作、不执行的原因(时段账本里的机器码)、Update后的计划。 */
 data class ConditionDecision(val fire: Boolean, val reason: String?, val next: TriggerDefinition)
 
 const val CONDITION_NOT_MET = "condition_not_met"
@@ -45,7 +45,7 @@ internal fun TriggerDefinition.withConditionHistoryFrom(previous: TriggerDefinit
 /**
  * 有效检查之后怎么办。Think执行:满足,且每次满足都执行orUp次不是满足。
  * 冷却从Up次执行动作那次检查的计划Time([slotMs])算起,检查跑得Fast慢不影响;
- * Within cooldownThink执行的这次Skipped", "不补跑:[TriggerDefinition.lastConditionMet] 不动,冷却Until后的检查满足照样执行;
+ * Within cooldownThink执行的这次Skipped、不补跑:[TriggerDefinition.lastConditionMet] 不动,冷却Until后的检查满足照样执行;
  * Device的真实Time回调到Up次执行之前时算冷却已Until;
  * 计划Time早于Up次执行(如「Run now」之后才认领的晚到时段)仍算Within cooldown,执行了也不把Up次执行Time往回Change。
  * 基准从None过时Remember这次看到的Value;执行时Use成这次的Value(没给Value时留着原来的)。基准Time用实际Time [nowMs]。
@@ -78,7 +78,7 @@ fun TriggerDefinition.revertFire(before: TriggerDefinition): TriggerDefinition =
 
 private val CHECK_TIME: DateTimeFormatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME
 
-/** 条件检查运行的目标:条件原文", "比较基准", "只Output JSON 的要求。None条件时为 null。 */
+/** 条件检查运行的目标:条件原文、比较基准、只Output JSON 的要求。None条件时为 null。 */
 fun TriggerDefinition.conditionCheckGoal(zone: ZoneId): String? {
     val condition = conditionGoal ?: return null
     val baseline = baselineValue

@@ -74,7 +74,7 @@ open class ScreenAccessibility : AccessibilityService() {
             app != null && com.wangzan101.vexia_zovex.settings.FeatureFlags.get(this).splashSkip() &&
                 app.appAccess.current().denial(pkg) == null
         }
-        // Pairing时读码", "Steer页打勾都看它;连Up和断开各记一句,排查「明明开着却当没开」
+        // Pairing时读码、Steer页打勾都看它;连Up和断开各记一句,排查「明明开着却当没开」
         Log.i(TAG, "accessibility service connected")
     }
 
@@ -161,8 +161,8 @@ open class ScreenAccessibility : AccessibilityService() {
         // 只数主屏Up的User交互,不留Text等Content;回锁义务据此判断User有None接着用Phone
         if (event.eventType in MAIN_INTERACTIONS && resolvedDisplayId() == Display.DEFAULT_DISPLAY) {
             mainInteractions.incrementAndGet()
-            // User在主屏Up点了能开出 App 的地方(Notifications栏", "桌面", "Recent任务):只有这几处开的 App 会落到焦点所在的 Vexia Zovex 屏Up。
-            // User在自己的 App 里点来点去不算,不然任务这时开的 App 会被当成User开的(挪到主屏", "不Mute)
+            // User在主屏Up点了能开出 App 的地方(Notifications栏、桌面、Recent任务):只有这几处开的 App 会落到焦点所在的 Vexia Zovex 屏Up。
+            // User在自己的 App 里点来点去不算,不然任务这时开的 App 会被当成User开的(挪到主屏、不Mute)
             if (event.eventType in MAIN_TAPS && event.packageName?.toString() in launchSurfaces) lastMainTapAt = android.os.SystemClock.uptimeMillis()
         }
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED || event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
@@ -188,7 +188,7 @@ open class ScreenAccessibility : AccessibilityService() {
             val text = listOfNotNull(title, body).joinToString(" ").ifBlank { event.text.joinToString(" ") }
             notifications.tryEmit(ScreenEvent("notification", event.packageName?.toString(), text.take(2_000)))
         }
-        // 没人订阅就不Copy", "不查屏号,事件很密
+        // 没人订阅就不Copy、不查屏号,事件很密
         if (events.subscriptionCount.value == 0) return
         val displayId = resolvedDisplayId()
         if (displayId == Display.INVALID_DISPLAY) return
@@ -244,7 +244,7 @@ open class ScreenAccessibility : AccessibilityService() {
 
     /**
      * 在落指前的停顿之前取一次:真要落指时,[points] 底Down还是不是原来的窗口。
-     * 这块屏None窗口事件就None再看;有事件(弹Notes", "收键盘", "别处开关窗口)也只在落点底Down真Use了窗口时才作废,
+     * 这块屏None窗口事件就None再看;有事件(弹Notes、收键盘、别处开关窗口)也只在落点底Down真Use了窗口时才作废,
      * 不因为屏Up有动静就不点。读不到窗口时照常点。
      */
     internal fun gestureWindow(displayId: Int, points: List<Pair<Int, Int>>): () -> Boolean {
@@ -320,7 +320,7 @@ open class ScreenAccessibility : AccessibilityService() {
 
     /**
      * 截一张主屏(User看着的那块屏,Package括 Vexia Zovex 自己的浮层:要不要藏起来由Calls方定)。系统限制两次Screenshot至少隔一会儿,
-     * 太Fast时等一秒再截一次。画面是软件位图(可以读像素", "编码)。
+     * 太Fast时等一秒再截一次。画面是软件位图(可以读像素、编码)。
      */
     suspend fun takeMainScreenshot(): MainShot {
         val first = screenshotOnce()
@@ -412,7 +412,7 @@ open class ScreenAccessibility : AccessibilityService() {
             extraBufferCapacity = EVENT_BUFFER,
             onBufferOverflow = BufferOverflow.DROP_OLDEST,
         )
-        /** 窗口变了(加Up", "拿掉", "挪动,Package括Input法弹出Collapse):只是个信号,订阅方自己去读窗口。 */
+        /** 窗口变了(加Up、拿掉、挪动,Package括Input法弹出Collapse):只是个信号,订阅方自己去读窗口。 */
         private val windowChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
         private val uiEvents = java.util.concurrent.atomic.AtomicLong()
         internal fun uiRevision(): Long? = if (instance.value == null) null else uiEvents.get()
@@ -430,10 +430,10 @@ open class ScreenAccessibility : AccessibilityService() {
 
         private val windowGeneration = java.util.concurrent.atomic.AtomicLong()
 
-        /** 窗口每加Up", "拿掉", "Use页一次就加一(任何屏Up的都算);只用来判断「窗口自Up次以来变没变」,Value本身None含义。 */
+        /** 窗口每加Up、拿掉、Use页一次就加一(任何屏Up的都算);只用来判断「窗口自Up次以来变没变」,Value本身None含义。 */
         fun windowGeneration(): Long = windowGeneration.get()
 
-        /** 主屏UpUser动过手的次数(Tap", "Long-pressing", "Scroll", "Change字", "触摸From);不留事件Content,只数次数。 */
+        /** 主屏UpUser动过手的次数(Tap、Long-pressing、Scroll、Change字、触摸From);不留事件Content,只数次数。 */
         private val mainInteractions = java.util.concurrent.atomic.AtomicLong()
         private val MAIN_INTERACTIONS = setOf(
             AccessibilityEvent.TYPE_VIEW_CLICKED, AccessibilityEvent.TYPE_VIEW_LONG_CLICKED,
@@ -449,7 +449,7 @@ open class ScreenAccessibility : AccessibilityService() {
         )
 
 
-        /** UserRecent一次在主屏Up点Notifications栏", "桌面orRecent任务的时刻(uptime 毫秒);没点过为 0。 */
+        /** UserRecent一次在主屏Up点Notifications栏、桌面orRecent任务的时刻(uptime 毫秒);没点过为 0。 */
         @Volatile var lastMainTapAt = 0L
             private set
         private val notifications = MutableSharedFlow<ScreenEvent>(
@@ -514,7 +514,7 @@ open class ScreenAccessibility : AccessibilityService() {
         }
 
         /**
-         * 订阅原始事件(Incoming标签", "教 Vexia Zovex 等别的功能各自注册):已按 App 访问名单滤掉不许看的,在系统回调线程Up同步Calls,
+         * 订阅原始事件(Incoming标签、教 Vexia Zovex 等别的功能各自注册):已按 App 访问名单滤掉不许看的,在系统回调线程Up同步Calls,
          * 事件对象回调Back后可能被回收,要在回调里读完。
          */
         fun addEventListener(listener: EventListener) { listeners += listener }

@@ -24,8 +24,8 @@ import java.io.OutputStream
 
 /**
  * AI calls的本地双向录音(#820,Settings里Default关)。录两路:Other party的Sound(送给Voice services的那份)和 AI 真正写进PhoneUp行的Sound
- * (打断时作废", "没写进去的不录)。两路按通话From后的Time对齐,没Sound的地方补Mute;Hang up后合成一份双声道 WAV
- * (Left声道Other party", "Right声道 AI,16 kHz),分块加密存在本机([CallRecordings])。
+ * (打断时作废、没写进去的不录)。两路按通话From后的Time对齐,没Sound的地方补Mute;Hang up后合成一份双声道 WAV
+ * (Left声道Other party、Right声道 AI,16 kHz),分块加密存在本机([CallRecordings])。
  * 录音只在旁边Queue写盘:队列满了就丢这一块,不挡通话。
  */
 internal class CallRecorder(private val recordings: CallRecordings, private val id: String,
@@ -48,7 +48,7 @@ internal class CallRecorder(private val recordings: CallRecordings, private val 
         queue.trySend(Chunk(true, atNs, pcm.copyOf(count)))
     }
 
-    /** 通话期间一直写盘,直到 [finish] 关掉队列;然后合成", "加密", "删掉临时Files。 */
+    /** 通话期间一直写盘,直到 [finish] 关掉队列;然后合成、加密、删掉临时Files。 */
     suspend fun record() = withContext(Dispatchers.IO) {
         try {
             recordings.dir.mkdirs()
@@ -154,7 +154,7 @@ internal class CallRecordings(val dir: File, private val cipher: KeyCipher) {
         }
     }
 
-    /** 两路合成双声道 WAV(LeftOther party", "Right AI,[OUT_RATE]),边合成边分块加密写盘。 */
+    /** 两路合成双声道 WAV(LeftOther party、Right AI,[OUT_RATE]),边合成边分块加密写盘。 */
     private fun save(recording: Pending, callerRaw: File, callerRate: Int, assistantRaw: File, assistantRate: Int) {
         val id = recording.id
         val callerSamples = callerRaw.length() / 2

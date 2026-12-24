@@ -100,7 +100,7 @@ class VoicePacksViewModelTest {
         vm.dismissPrompt()
         assertNull(vm.prompt.value)
         assertTrue(ops.started.isEmpty())
-        // 再点", "确认:FromDownload,卡片Up有进度
+        // 再点、确认:FromDownload,卡片Up有进度
         vm.download(pack)
         vm.confirmMetered()
         assertNull(vm.prompt.value)
@@ -150,7 +150,7 @@ class VoicePacksViewModelTest {
 
     /**
      * 装OKPackageContent坏了(LargeSmall对,Status还是 Installed):「Download again」走同一条Download路,同一Versions覆盖装OK那份;
-     * 不经过Delete(Delete会把ChooseChange回「Automatic」", "从备援链里去掉),DownOK后None重New选。
+     * 不经过Delete(Delete会把ChooseChange回「Automatic」、从备援链里去掉),DownOK后None重New选。
      */
     @Test fun redownloadOnInstalledPackDownloadsWithoutDeleting() = runTest(UnconfinedTestDispatcher()) {
         val pack = entry("sense")
@@ -216,7 +216,7 @@ class VoicePacksViewModelTest {
         assertEquals(VoiceCopy.unavailable(SpeechEngineSpec.Why.VoicePackMissing), VoiceCopy.failure(SpeechFailure.Provider(VoiceModelError.PackMissing("x"))))
     }
 
-    /** 超时", "内存不足", "Device跑不了", "解码Error", "Cancel", "Model被释放:Download again没用,只Speak请Retry,也不露英文原因。 */
+    /** 超时、内存不足、Device跑不了、解码Error、Cancel、Model被释放:Download again没用,只Speak请Retry,也不露英文原因。 */
     @Test fun otherOnDeviceFailuresShowGenericRetryCopy() {
         UiText.source = ResFileTexts.english
         for (kind in listOf(OnDeviceSttException.Kind.Timeout, OnDeviceSttException.Kind.OutOfMemory, OnDeviceSttException.Kind.Unsupported, OnDeviceSttException.Kind.Failed)) {

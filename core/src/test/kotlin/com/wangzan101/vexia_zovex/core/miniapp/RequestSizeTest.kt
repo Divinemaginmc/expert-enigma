@@ -27,8 +27,8 @@ import java.io.File
 import java.time.ZoneOffset
 
 /**
- * 设计稿 §17：NoneMini apps", "以及有 30 个Mini apps时，同一个与Mini appsNone关的任务的请求LargeSmall差别不超过入口Speak明加 600 token。
- * 走真的请求拼装（AgentLoop 开局交给Model的系统Notes", "Messages", "Tools定义），只是ModelUse成Remember请求的假Model。
+ * 设计稿 §17：NoneMini apps、以及有 30 个Mini apps时，同一个与Mini appsNone关的任务的请求LargeSmall差别不超过入口Speak明加 600 token。
+ * 走真的请求拼装（AgentLoop 开局交给Model的系统Notes、Messages、Tools定义），只是ModelUse成Remember请求的假Model。
  */
 class RequestSizeTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -58,7 +58,7 @@ class RequestSizeTest {
 
     private val task = "定个 9 点的闹钟"
 
-    /** User在场的任务开局一次请求的LargeSmall；[withMiniApps] 时装UpMini appsTools", "给开局索引（和 App 里 MiniApps.index 同一个 ContextBuilder.miniAppIndex）。 */
+    /** User在场的任务开局一次请求的LargeSmall；[withMiniApps] 时装UpMini appsTools、给开局索引（和 App 里 MiniApps.index 同一个 ContextBuilder.miniAppIndex）。 */
     private fun requestTokens(withMiniApps: Boolean): Int = runBlocking {
         val spec = RunSpec(RunId("r1"), task, "conv-1", provenance = RunProvenance(RunOrigin.Ui))
         val d = if (withMiniApps) toolDispatcher(LocScreen(), runSpec = spec, miniapps = port) else toolDispatcher(LocScreen(), runSpec = spec)
@@ -87,8 +87,8 @@ class RequestSizeTest {
         install(30)
         assertEquals(30, store.list().size)
         val thirty = requestTokens(withMiniApps = true)
-        // 入口：开着Mini apps", "一个都None时比不开多出来的。量Down来约 210 =
-        // Name miniapp_open 3 + 短Speak明 prompts/entries/miniapp_open.md 60 + 参数（id", "file 和共用的 reason）107 + Capabilities分组那一行 40；
+        // 入口：开着Mini apps、一个都None时比不开多出来的。量Down来约 210 =
+        // Name miniapp_open 3 + 短Speak明 prompts/entries/miniapp_open.md 60 + 参数（id、file 和共用的 reason）107 + Capabilities分组那一行 40；
         // 参数和分组行是每个入口Tools都付的结构开销，「几十 token」Speak的是短Speak明
         val entry = none - off
         println("request tokens: off=$off, 0 apps=$none (entry $entry), 30 apps=$thirty (index ${thirty - none})")
@@ -97,14 +97,14 @@ class RequestSizeTest {
         assertTrue("30 apps vs off: ${thirty - off}", thirty - off <= ENTRY_CEILING + MiniAppIndex.BUDGET_TOKENS)
     }
 
-    /** 入口Tools的短Speak明就是设计稿 §10.1 的「入口Speak明（几十 token）」，和Phone", "Web", "Sandbox入口同一个量级。 */
+    /** 入口Tools的短Speak明就是设计稿 §10.1 的「入口Speak明（几十 token）」，和Phone、Web、Sandbox入口同一个量级。 */
     @Test fun entryNoteStaysInTheTensOfTokens() {
         val note = TokenEstimate.of(Prompts.entry("miniapp_open"))
         assertTrue("entry note $note", note in 1..ENTRY_NOTE_CEILING)
     }
 
     private companion object {
-        /** 入口Tools整体（Name", "短Speak明", "参数", "分组行）的Up限：量得约 210，留一点余量；短Speak明退回全文（多约 180）就会超。 */
+        /** 入口Tools整体（Name、短Speak明、参数、分组行）的Up限：量得约 210，留一点余量；短Speak明退回全文（多约 180）就会超。 */
         const val ENTRY_CEILING = 250
         const val ENTRY_NOTE_CEILING = 100
     }

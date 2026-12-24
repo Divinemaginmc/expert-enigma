@@ -18,18 +18,18 @@ import java.util.zip.ZipOutputStream
 @Serializable
 data class PackageMeta(val format: Int = 1, val vexia_zovexVersion: String, val lib: Int, val note: String, val withData: Boolean)
 
-/** 一个Package的AllContent；[files] 是 ui/", "scripts/ Down的Files和 icon.png（相对路径 → 字节），[data] 是 data.db。 */
+/** 一个Package的AllContent；[files] 是 ui/、scripts/ Down的Files和 icon.png（相对路径 → 字节），[data] 是 data.db。 */
 data class PackageContent(val manifest: MiniAppManifest, val files: Map<String, ByteArray>, val meta: PackageMeta, val data: ByteArray?)
 
 /**
- * 装一个Package的结果（Import页", "Computer经 MCP Import同一条路）：[outcome] 是Save器的结果；成了且Package里With data时，[dataRows] 是拷进去的行数，
+ * 装一个Package的结果（Import页、Computer经 MCP Import同一条路）：[outcome] 是Save器的结果；成了且Package里With data时，[dataRows] 是拷进去的行数，
  * [dataError] 是Data没能用的原因（这时Mini apps照样装OK，只是空的；英文细节只进日志）。
  */
 data class InstallResult(val outcome: SaveOutcome, val dataRows: Int? = null, val dataError: DataProblem? = null)
 
 /** Package为什么收不了：界面按它给出当地Language的Speak法。 */
 enum class PackageProblem {
-    /** 不是合格的Package（zip 坏了", "条目不对", "清单or meta 读不了等）。 */
+    /** 不是合格的Package（zip 坏了、条目不对、清单or meta 读不了等）。 */
     Invalid,
 
     /** Package本身or解开后超过 5 MB。 */
@@ -49,8 +49,8 @@ enum class PackageProblem {
 class PackageException(message: String, val problem: PackageProblem = PackageProblem.Invalid) : Exception(message)
 
 /**
- * Share用的 .vexia_zovexapp Package（设计稿 §12）：一个 zip，里面 app.json", "meta.json", "ui/…", "scripts/…", "icon.png，With data时还有 data.db。
- * 读Package面对的是别人给的Files：路径逐条检查", "按实际解压的字节数和Files数设Up限，任何一处不对整个Error，不给部分Content。
+ * Share用的 .vexia_zovexapp Package（设计稿 §12）：一个 zip，里面 app.json、meta.json、ui/…、scripts/…、icon.png，With data时还有 data.db。
+ * 读Package面对的是别人给的Files：路径逐条检查、按实际解压的字节数和Files数设Up限，任何一处不对整个Error，不给部分Content。
  */
 object MiniAppPackage {
     const val MAX_BYTES = 5L * 1024 * 1024
@@ -68,7 +68,7 @@ object MiniAppPackage {
     private val META_CODEC = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     /**
-     * 打Package。条目顺序固定（app.json", "meta.json", "icon.png", "ui/ 和 scripts/ 按路径排序", "data.db Last），
+     * 打Package。条目顺序固定（app.json、meta.json、icon.png、ui/ 和 scripts/ 按路径排序、data.db Last），
      * Time一律写成同一个Value，所以同样的Content打出同样的字节。绑定项要先用 [stripBindings] 清掉，这里原样写出。
      */
     fun export(content: PackageContent): ByteArray {
@@ -100,7 +100,7 @@ object MiniAppPackage {
     } catch (e: PackageException) {
         Result.failure(e)
     } catch (e: Exception) {
-        // zip 结构坏了（ZipException", "EOF", "Name不是合法 UTF-8 等）
+        // zip 结构坏了（ZipException、EOF、Name不是合法 UTF-8 等）
         Result.failure(PackageException("not a valid package: ${e.message ?: e.javaClass.simpleName}"))
     }
 
@@ -114,7 +114,7 @@ object MiniAppPackage {
 
     /**
      * 把 [db] Export成一份可以放进Package里的库 [target]（不能已存在）：先 checkpoint 再 VACUUM INTO，
-     * 然后用 [opener] Open副本，删掉 _vexia_zovex_log", "每张User表的 _source Change成 import", "_vexia_zovex_meta 去掉日志批次相关的Records，
+     * 然后用 [opener] Open副本，删掉 _vexia_zovex_log、每张User表的 _source Change成 import、_vexia_zovex_meta 去掉日志批次相关的Records，
      * LastEdit一遍，让删掉的Content不留在空闲页里。原库不动。
      */
     fun exportData(db: SqlDb, target: File, opener: SqlOpener) {
@@ -155,7 +155,7 @@ object MiniAppPackage {
                 val name = entry.name
                 // Directory也算条目：不然几万个空Directory条目也能塞进 5 MB
                 if (++count > MAX_FILES) fail("package has more than $MAX_FILES entries")
-                if (name in entries || name in dirs) fail("duplicate entry \"$name\" ")
+                if (name in entries || name in dirs) fail("duplicate entry \"$name\"")
                 if (entry.isDirectory) {
                     dirIssue(name)?.let { fail("bad entry \"$name\": $it") }
                     // Directory条目不该有Content。不读就Skipped的话，Down一次 nextEntry 会把它的Data整个解压掉且不计数（Directory形式的 zip 炸弹）；
@@ -216,14 +216,14 @@ object MiniAppPackage {
         else -> fileIssue(name)
     }
 
-    /** ui/", "scripts/ Down的Files和 icon.png 的路径规则：沿用VersionsDirectory的规则 [MiniAppStore.pathIssue]，再限定顶层Location。 */
+    /** ui/、scripts/ Down的Files和 icon.png 的路径规则：沿用VersionsDirectory的规则 [MiniAppStore.pathIssue]，再限定顶层Location。 */
     private fun fileIssue(path: String): String? {
         if (path == ICON) return null
         MiniAppStore.pathIssue(path)?.let { return it }
         return if (DIRS.any { path.startsWith(it) }) null else "only app.json, meta.json, icon.png, data.db, ui/ and scripts/ are allowed"
     }
 
-    /** Directory条目只能是 ui/", "scripts/ or它们Down面合规的子Directory。 */
+    /** Directory条目只能是 ui/、scripts/ or它们Down面合规的子Directory。 */
     private fun dirIssue(name: String): String? {
         val path = name.removeSuffix("/")
         if ("$path/" in DIRS) return null

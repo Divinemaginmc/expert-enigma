@@ -111,8 +111,8 @@ private const val SHIZUKU_SETUP_GUIDE_URL = "https://shizuku.rikka.app/guide/set
 
 /**
  * Settings页:总Status卡 + 常用 / 我的Data / Other。Advanced与Other只增加一层,各子页Back来时的页面。
- * Model页由 [onOpenModels]", "Memory页由 [onOpenMemory]", "Skills页由 [onOpenSkills]", "关于页由 [onOpenAbout] 交给 Activity。
- * 修复动作由 [onFix] 交给 Activity 去做(请求Permissions", "跳转系统Settings)。
+ * Model页由 [onOpenModels]、Memory页由 [onOpenMemory]、Skills页由 [onOpenSkills]、关于页由 [onOpenAbout] 交给 Activity。
+ * 修复动作由 [onFix] 交给 Activity 去做(请求Permissions、跳转系统Settings)。
  */
 @Composable
 fun SettingsScreen(
@@ -131,7 +131,7 @@ fun SettingsScreen(
     /** 查到的NewVersions号;有它时「关于 Vexia Zovex」一行写「x 可Update」带红点。 */
     updateVersion: String? = null,
     onOpenAbout: () -> Unit = {},
-    /** Saved tasks页点一条:开New chat", "把它填进Input框。 */
+    /** Saved tasks页点一条:开New chat、把它填进Input框。 */
     onUseSavedTask: (String) -> Unit = {},
     /** Back to chat页Open一段Conversations(「别的 AI 的Conversations」里点进去用)。 */
     onOpenConversation: ((String) -> Unit)? = null,
@@ -140,14 +140,14 @@ fun SettingsScreen(
     /** PersonaSettings;为空时不Show入口。 */
     onOpenPersonas: (() -> Unit)? = null,
     /**
-     * 别处要直接Open的子页(修复里的「去Phone control」", "Sidebar的「Saved tasks」)。
+     * 别处要直接Open的子页(修复里的「去Phone control」、Sidebar的「Saved tasks」)。
      * 这样Open的页Back时回到原来的地方,不先退到Settings首页;从它再点进去的Down一层照常一层层Back。
      */
     openPage: SettingsPage? = null,
     /** 和 [openPage] 一起:Open后亮出的那一行(SettingsFocusKey)。 */
     openFocus: String? = null,
     onPageOpened: () -> Unit = {},
-    /** ModelDown的子页(用量", "Voice input", "Read aloud", "Call mode", "Voice services", "Images/Video model),由 Activity 路由Open。 */
+    /** ModelDown的子页(用量、Voice input、Read aloud、Call mode、Voice services、Images/Video model),由 Activity 路由Open。 */
     onOpenModelRoute: ((SettingsModelRoute) -> Unit)? = null,
     /** Open流程某一步的执行Conversations(流程页的「View执行Conversations」)。 */
 ) {
@@ -215,7 +215,7 @@ fun SettingsScreen(
     var speed by remember { mutableStateOf(flags.speedFlags()) }
     val scope = rememberCoroutineScope()
     val sandboxStatus by remember { SandboxState.get(context) }.status.collectAsState()
-    // Network proxy:只在这里Change;读Settings要解密", "看Browser支Not supported要加载 WebView,都放到Background
+    // Network proxy:只在这里Change;读Settings要解密、看Browser支Not supported要加载 WebView,都放到Background
     val proxies = remember { NetProxyStore.get(context) }
     var proxy by remember { mutableStateOf<String?>(null) }
     var browserProxy by remember { mutableStateOf<WebProxy.Mode?>(null) }
@@ -261,7 +261,7 @@ fun SettingsScreen(
     if (page != SettingsPage.Home) BackHandler { back() }
 
     // SettingsSearch:Search框的字记在这里,从结果点进子页再回来还在;Capabilities条件和Down面各入口的Show条件一致
-    var searchQuery by rememberSaveable { mutableStateOf(" ") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     val searchAvailable = buildSet {
         if (status.sdkInt >= Prerequisites.MIN_SDK) add(SettingsRequirement.Recovery)
         if (sandboxStatus !is SandboxStatus.Unsupported) add(SettingsRequirement.Sandbox)
@@ -279,7 +279,7 @@ fun SettingsScreen(
             is SettingsDestination.Page -> {
                 d.item?.let(focusHost::request)
                 if (d.page == SettingsPage.Home) {
-                    searchQuery = " "
+                    searchQuery = ""
                 } else {
                     page = d.page
                 }
@@ -543,15 +543,15 @@ internal fun SettingsContent(
     /** App access里禁用了几个 App;有才在那一行Right边写。 */
     /** 「ConnectionComputer」开着None,写在那一行Right边;为空时不Show这一行。在「Remote」里。 */
     computerAccess: Boolean? = null,
-    /** 经Grant接入的 AI 有几个:开着", "有的时候Line end写它,否则写开没开。 */
+    /** 经Grant接入的 AI 有几个:开着、有的时候Line end写它,否则写开没开。 */
     connectedAis: Int = 0,
     onOpenComputerAccess: () -> Unit = {},
     /** 加了几个 MCP servers;为空时不Show这一行。在「Capabilities」里。 */
     mcpServersCount: Int? = null,
     onOpenMcpServers: () -> Unit = {},
-    /** Memory和Skills各几条", "几条Skills等You确认;为空(还没读出来)时Line end先不写。 */
+    /** Memory和Skills各几条、几条Skills等You确认;为空(还没读出来)时Line end先不写。 */
     memorySummary: MemorySummary? = null,
-    /** Memory页(「Data与隐私」第一行)", "Skills页(「Capabilities」Last一行)的入口;为空时不Show那一行。 */
+    /** Memory页(「Data与隐私」第一行)、Skills页(「Capabilities」Last一行)的入口;为空时不Show那一行。 */
     onOpenMemory: (() -> Unit)? = null,
     onOpenSkills: (() -> Unit)? = null,
     /** Floating capsule此刻的Choose,写在「Floating capsule」一行的Right边。 */
@@ -564,12 +564,12 @@ internal fun SettingsContent(
     onOpenPersonas: (() -> Unit)? = null,
     onOpenAdvanced: () -> Unit = {},
     /** Web search此刻的Settings,写在「Model」组那一行Right边;为空(还没读出来)时不Show这一行。 */
-    versionName: String = " ",
+    versionName: String = "",
     updateVersion: String? = null,
     onOpenAbout: () -> Unit = {},
     /** AutomaticArchive:多久NoneNewMessages的ConversationsAutomaticArchive;0 表示Turn off。 */
     /** 顶UpSearch框里的字;非空时这一页Use成Search results,Back键先Clear它。Status由切页的一方持有,从结果点进子页再回来还在。 */
-    searchQuery: String = " ",
+    searchQuery: String = "",
     onSearchQuery: (String) -> Unit = {},
     /** 此刻具备的Capabilities:要某种Capabilities的入口(见 [SettingsSearchIndex])在Settings里不Show时,Search里也不出现。 */
     searchAvailable: Set<SettingsRequirement> = emptySet(),
@@ -578,7 +578,7 @@ internal fun SettingsContent(
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val check = Prerequisites.check(status, hasMainModel = mainModel != null)
-    if (searchQuery.isNotEmpty()) BackHandler { onSearchQuery(" ") }
+    if (searchQuery.isNotEmpty()) BackHandler { onSearchQuery("") }
     PageScaffold(stringResource(R.string.settings_title), onBack, scrollState = scrollState, viewportModifier = Modifier.imePadding()) {
         SettingsSearchBar(searchQuery, onSearchQuery)
         Spacer(Modifier.height(12.dp))
@@ -598,8 +598,8 @@ internal fun SettingsContent(
             // Web search的入口在「Model」页里(SettingsSearch照样能直接搜到)
         }
 
-        // Sidebar放YouOpen来做事的入口(Scheduled task", "Mini apps", "Files……);Vexia Zovex 在背后用", "You偶尔来看和纠正的(Memory", "Skills", "Persona)在Settings,见 docs/dev/ui.md「东西放哪」
-        // Vexia Zovex What it can do——ActionsPhone(能碰哪些 App 在Phone control页里)", "能Read notifications", "能用 MCP servers的Tools", "学会的Skills
+        // Sidebar放YouOpen来做事的入口(Scheduled task、Mini apps、Files……);Vexia Zovex 在背后用、You偶尔来看和纠正的(Memory、Skills、Persona)在Settings,见 docs/dev/ui.md「东西放哪」
+        // Vexia Zovex What it can do——ActionsPhone(能碰哪些 App 在Phone control页里)、能Read notifications、能用 MCP servers的Tools、学会的Skills
         CardGap()
         GroupCard {
             ListRow(VexiaZovexIcons.Phone, stringResource(R.string.settings_phone_ops), first = true, onClick = onOpenPhoneOps) {
@@ -629,7 +629,7 @@ internal fun SettingsContent(
             }
         }
 
-        // 在Phone外面找 Vexia Zovex——Chat软件里发任务", "ComputerUp的 AI 把事交给Phone
+        // 在Phone外面找 Vexia Zovex——Chat软件里发任务、ComputerUp的 AI 把事交给Phone
         CardGap()
         GroupCard {
             ListRow(VexiaZovexIcons.Chats, stringResource(R.string.messaging_channels_title), first = true, onClick = onOpenMessagingChannels) {
@@ -645,7 +645,7 @@ internal fun SettingsContent(
             }
         }
 
-        // Vexia Zovex 是谁", "记得什么:Persona(Line end是NowIn use的,主界面UpNone别的地方Show它)", "Memory
+        // Vexia Zovex 是谁、记得什么:Persona(Line end是NowIn use的,主界面UpNone别的地方Show它)、Memory
         if (onOpenPersonas != null || onOpenMemory != null) {
         CardGap()
         GroupCard {
@@ -668,7 +668,7 @@ internal fun SettingsContent(
         }
         }
 
-        // 界面:Floating capsule", "Language and appearance(Notifications开没开", "弹不弹出在Permissions页「Notifications」一行)
+        // 界面:Floating capsule、Language and appearance(Notifications开没开、弹不弹出在Permissions页「Notifications」一行)
         CardGap()
         GroupCard {
             ListRow(VexiaZovexIcons.Ring, CapsuleSettingsCopy.TITLE, first = true, onClick = onOpenCapsule) {
@@ -689,7 +689,7 @@ internal fun SettingsContent(
             ListRow(VexiaZovexIcons.Sliders, stringResource(R.string.settings_advanced), first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
         }
 
-        // 关于不是Settings(看Versions", "Check for updates),单独一张卡放在Last
+        // 关于不是Settings(看Versions、Check for updates),单独一张卡放在Last
         CardGap()
         GroupCard {
             ListRow(VexiaZovexIcons.Info, stringResource(R.string.settings_about), first = true, onClick = onOpenAbout) {
@@ -705,7 +705,7 @@ internal fun SettingsContent(
 private fun CardGap() = Spacer(Modifier.height(12.dp))
 
 /**
- * Advanced:只留真正Advanced的。Extensions(Plugins", "Files与计算环境", "root)和Other(Network proxy", "Developer options)。
+ * Advanced:只留真正Advanced的。Extensions(Plugins、Files与计算环境、root)和Other(Network proxy、Developer options)。
  * User平时会找的都放回它该在的页:Web search在首页Model groups,保持在线的开关和Device folders在Phone control,Environment variables在Plugins。
  */
 @Composable
@@ -784,7 +784,7 @@ private fun sandboxValue(s: SandboxStatus): String = when (s) {
 
 /**
  * 页面顶Up的总Status:有要先处理的问题时Show第一个([Prerequisites.Check.headline]),带修复按钮;否则不Show。
- * Notifications", "焦点这类不挡任务的提醒不占这里:Notifications在Preferences里的「Notifications」一行和Notifications页,焦点在Phone control页的「系统Versions」一行。
+ * Notifications、焦点这类不挡任务的提醒不占这里:Notifications在Preferences里的「Notifications」一行和Notifications页,焦点在Phone control页的「系统Versions」一行。
  */
 @Composable
 private fun StatusSummary(check: Prerequisites.Check, onProblem: (Problem) -> Unit) {

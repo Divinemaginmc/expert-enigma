@@ -20,8 +20,8 @@ class UserScreenTest {
         val p = UserScreenMessage.parse(text)
         assertEquals(listOf("s1"), p.screens)
         assertEquals("第三条有None坑?", p.words)
-        assertEquals("[[screen:s1]]", UserScreenMessage.compose("s1", " "))
-        assertEquals(" ", UserScreenMessage.parse("[[screen:s1]]").words)
+        assertEquals("[[screen:s1]]", UserScreenMessage.compose("s1", ""))
+        assertEquals("", UserScreenMessage.parse("[[screen:s1]]").words)
     }
 
     @Test fun ordinaryTextAndAttachmentsAreNotScreens() {
@@ -34,10 +34,10 @@ class UserScreenTest {
 
     @Test fun saidSentences() {
         val s = UserScreen("s1", at, "com.example.pay", "支付")
-        assertEquals("The user just captured the screen they are looking at (支付, Oct 28 04:02), with no words.", UserScreenPrompt.said("s1", s, " ", zone))
+        assertEquals("The user just captured the screen they are looking at (支付, Oct 28 04:02), with no words.", UserScreenPrompt.said("s1", s, "", zone))
         assertEquals("The user just captured the screen they are looking at (支付, Oct 28 04:02), with these words: 记一Down", UserScreenPrompt.said("s1", s, "记一Down", zone))
-        assertTrue(UserScreenPrompt.said("s1", s.copy(blocked = true), " ", zone).contains("does not allow screenshots"))
-        assertTrue(UserScreenPrompt.said("s9", null, " ", zone).contains("no longer available"))
+        assertTrue(UserScreenPrompt.said("s1", s.copy(blocked = true), "", zone).contains("does not allow screenshots"))
+        assertTrue(UserScreenPrompt.said("s9", null, "", zone).contains("no longer available"))
     }
 
     @Test fun earlierLine() {

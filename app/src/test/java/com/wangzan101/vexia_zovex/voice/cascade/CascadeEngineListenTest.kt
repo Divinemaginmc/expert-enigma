@@ -24,7 +24,7 @@ class CascadeEngineListenTest {
         catalog.installVoicePack(testPackEntry("whisper"))
         val pack = OnDeviceCatalog.ref("whisper")
         catalog.setSttSelection(SttSelection.Model(pack))
-        catalog.setPhoneVoice(engine = null, stt = pack, tts = null, ttsVoice = " ")
+        catalog.setPhoneVoice(engine = null, stt = pack, tts = null, ttsVoice = "")
         val engine = CascadeEngine(ContextWrapper(null), voiceTestEnvironment(catalog))
 
         // 逐字Generate的Voice packs通话None(出字太慢),和只用PhoneSpeech input一样得到「NoneListen写Model」
@@ -43,7 +43,7 @@ class CascadeEngineListenTest {
         val engine = CascadeEngine(ContextWrapper(null), voiceTestEnvironment(catalog))
         assertEquals(pack, engine.listenRef(CallUse.InApp))
         assertEquals(pack, engine.listenRef(CallUse.Phone))
-        catalog.setPhoneVoice(engine = null, stt = pack, tts = null, ttsVoice = " ")
+        catalog.setPhoneVoice(engine = null, stt = pack, tts = null, ttsVoice = "")
         assertEquals(pack, engine.listenRef(CallUse.Phone))
     }
 }

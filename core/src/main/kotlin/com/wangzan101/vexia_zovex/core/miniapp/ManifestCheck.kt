@@ -10,7 +10,7 @@ import java.util.regex.PatternSyntaxException
  * 给造Mini apps的Model和Import界面直接看。空列表即Pass。
  */
 object ManifestCheck {
-    /** 表名", "列名", "动作名", "Data source id 共用的Name规则。 */
+    /** 表名、列名、动作名、Data source id 共用的Name规则。 */
     private val NAME = Regex("^[a-z][a-z0-9_]{0,39}$")
     private val HH_MM = Regex("^([01][0-9]|2[0-3]):[0-5][0-9]$")
     private val FILTER_OPS = setOf("=", "!=", "<", "<=", ">", ">=", "like")
@@ -31,7 +31,7 @@ object ManifestCheck {
         if (m.schema != 1) add("schema: unsupported ${m.schema}")
         if (m.name.isBlank()) add("name: empty")
         if (m.lib != 1) add("lib: unsupported ${m.lib}")
-        m.uses.filter { it !in KNOWN_USES }.forEach { add("uses: unknown \"$it\" ") }
+        m.uses.filter { it !in KNOWN_USES }.forEach { add("uses: unknown \"$it\"") }
         if (m.ui !in files) add("ui: missing ${m.ui}")
         m.tables.forEach { (name, table) -> checkTable(m, name, table) }
         m.actions.forEach { (name, action) -> checkAction(m, name, action, files) }
@@ -51,7 +51,7 @@ object ManifestCheck {
             if (!NAME.matches(col)) add("$c: bad name")
             if (decl.type == ColType.ref) when {
                 decl.ref == null -> add("$c.ref: required for ref")
-                decl.ref !in m.tables -> add("$c.ref: no table \"${decl.ref}\" ")
+                decl.ref !in m.tables -> add("$c.ref: no table \"${decl.ref}\"")
             }
             if (decl.type == ColType.enum) {
                 if (decl.values.isEmpty()) add("$c.values: enum needs values")
@@ -65,16 +65,16 @@ object ManifestCheck {
     private fun MutableList<String>.checkAction(m: MiniAppManifest, name: String, a: ActionDecl, files: Set<String>) {
         val at = "actions.$name"
         if (!NAME.matches(name)) add("$at: bad name")
-        KIND_USES[a.kind]?.let { use -> if (use !in m.uses) add("$at.kind: needs uses \"$use\" ") }
+        KIND_USES[a.kind]?.let { use -> if (use !in m.uses) add("$at.kind: needs uses \"$use\"") }
         if (a.kind in TABLE_KINDS) {
             val table = a.table?.let { m.tables[it] }
             when {
                 a.table == null -> add("$at.table: required for ${a.kind}")
-                table == null -> add("$at.table: no table \"${a.table}\" ")
+                table == null -> add("$at.table: no table \"${a.table}\"")
                 else -> checkColumns(at, a, table.columns.keys + INTERNAL_COLUMNS)
             }
         }
-        // insert 的 params 漏了必填又没缺省Value的列：引擎不给就拒为必填", "给了拒为Unknown参数，这个动作写不进去
+        // insert 的 params 漏了必填又没缺省Value的列：引擎不给就拒为必填、给了拒为Unknown参数，这个动作写不进去
         if (a.kind == ActionKind.insert && a.params != null) {
             a.table?.let { m.tables[it] }?.columns.orEmpty().filter { (col, d) -> d.required && d.default == null && col !in a.params }
                 .keys.forEach { add("$at.params: required column \"$it\" has no default and is not a param") }
@@ -98,20 +98,20 @@ object ManifestCheck {
 
     /** 动作里Quoted到的列都要在表里（含内部列）；filters 的Value是「列 比较符」。 */
     private fun MutableList<String>.checkColumns(at: String, a: ActionDecl, known: Set<String>) {
-        fun refs(field: String, cols: List<String>) = cols.filter { it !in known }.forEach { add("$at.$field: no column \"$it\" ") }
+        fun refs(field: String, cols: List<String>) = cols.filter { it !in known }.forEach { add("$at.$field: no column \"$it\"") }
         refs("params", a.params.orEmpty())
         a.filters.forEach { (param, expr) ->
             val parts = expr.trim().split(Regex("\\s+"))
             when {
                 parts.size != 2 || parts[1] !in FILTER_OPS -> add("$at.filters.$param: $FILTER_FORM")
-                parts[0] !in known -> add("$at.filters.$param: no column \"${parts[0]}\" ")
+                parts[0] !in known -> add("$at.filters.$param: no column \"${parts[0]}\"")
             }
         }
         a.orderBy?.let { order ->
             val parts = order.trim().split(Regex("\\s+"))
             when {
-                parts.size !in 1..2 || (parts.size == 2 && parts[1] !in setOf("asc", "desc")) -> add("$at.orderBy: expected \"<column> [asc|desc]\" ")
-                parts[0] !in known -> add("$at.orderBy: no column \"${parts[0]}\" ")
+                parts.size !in 1..2 || (parts.size == 2 && parts[1] !in setOf("asc", "desc")) -> add("$at.orderBy: expected \"<column> [asc|desc]\"")
+                parts[0] !in known -> add("$at.orderBy: no column \"${parts[0]}\"")
             }
         }
         refs("groupBy", a.groupBy)
@@ -123,7 +123,7 @@ object ManifestCheck {
 
     /** [name] 不是一个写动作时Speak明原因，是则为 null。 */
     private fun writeActionIssue(m: MiniAppManifest, name: String): String? {
-        val target = m.actions[name] ?: return "no action \"$name\" "
+        val target = m.actions[name] ?: return "no action \"$name\""
         return if (target.kind in WRITE_KINDS) null else "not a write action"
     }
 
@@ -146,7 +146,7 @@ object ManifestCheck {
         on.notification?.let { n ->
             try { Regex(n.match) } catch (_: PatternSyntaxException) { add("$at.on.notification.match: bad regex") }
         }
-        // Scheduled", "Web check由None人在场的 Run 去取，得告诉它去办什么
+        // Scheduled、Web check由None人在场的 Run 去取，得告诉它去办什么
         kinds.filter { it != "notification" }.forEach { if (f.goal.isNullOrBlank()) add("$at.goal: required for $it") }
         val issue = writeActionIssue(m, f.then)
         if (issue != null) add("$at.then: $issue")
@@ -166,14 +166,14 @@ object ManifestCheck {
             }
             if (groups != null) requiredParamIssues(m, f, then, accepted, groups).forEach { add("$at.fill: $it") }
         }
-        if (f.ai && "ai" !in m.uses) add("$at.ai: needs uses \"ai\" ")
+        if (f.ai && "ai" !in m.uses) add("$at.ai: needs uses \"ai\"")
     }
 
     /**
-     * Notifications类Data source [f] 命Medium时参数只有三个来处，和 [Feeds.matchNotice]", "[Feeds.fillExtracted] 一致：fill 写的；
-     * 正则命名组取到", "且是 then 动作收的列；开了 ai 时Light model补的", "且是动作收的列。then 动作的必填参数（[Feeds.requiredParams]：
-     * insert 必填且没缺省Value的列，update", "delete 的 `_id`）哪个来处都None，每条命Medium都写不进去", "也不留痕迹，存的时候就指出来。
-     * Scheduled", "Web check的由 Vexia Zovex 去办，参数它自己给，不走这里。
+     * Notifications类Data source [f] 命Medium时参数只有三个来处，和 [Feeds.matchNotice]、[Feeds.fillExtracted] 一致：fill 写的；
+     * 正则命名组取到、且是 then 动作收的列；开了 ai 时Light model补的、且是动作收的列。then 动作的必填参数（[Feeds.requiredParams]：
+     * insert 必填且没缺省Value的列，update、delete 的 `_id`）哪个来处都None，每条命Medium都写不进去、也不留痕迹，存的时候就指出来。
+     * Scheduled、Web check的由 Vexia Zovex 去办，参数它自己给，不走这里。
      */
     private fun requiredParamIssues(
         m: MiniAppManifest, f: FeedDecl, then: ActionDecl, accepted: Set<String>, groups: Set<String>,
@@ -182,7 +182,7 @@ object ManifestCheck {
         return Feeds.requiredParams(then, m)
             .filter { p -> p !in f.fill && (if (p in accepted) p !in groups && !f.ai else then.kind != ActionKind.insert) }
             .map { p ->
-                // Change", "删指的那一行只能由 fill 固定写死：别引着去编一个 _id，要每条Notifications记一笔就该接 insert
+                // Change、删指的那一行只能由 fill 固定写死：别引着去编一个 _id，要每条Notifications记一笔就该接 insert
                 if (p == "_id") "${then.kind} action \"${f.then}\" needs \"_id\" in fill: a notification can only " +
                     "${then.kind} one fixed row; to record each notification, use an insert action"
                 else "required param \"$p\" of ${f.then} has no source: put it in fill, " +
@@ -192,20 +192,20 @@ object ManifestCheck {
 
     /**
      * fill 的键 [key] 交给写动作 [then]（Name [name]）时会不会被拒，和动作引擎收参数的规则一致：
-     * _id 只有Change", "删收；别的内部列由引擎填；其余要是动作收的列（insert", "update 是 params，没写时整张表的列；delete 不收列）。null 表示可以。
+     * _id 只有Change、删收；别的内部列由引擎填；其余要是动作收的列（insert、update 是 params，没写时整张表的列；delete 不收列）。null 表示可以。
      */
     private fun fillIssue(name: String, then: ActionDecl, table: TableDecl, key: String): String? = when {
         key == "_id" && then.kind != ActionKind.insert -> null
         key in INTERNAL_COLUMNS -> "\"$key\" is filled in automatically"
-        key !in table.columns -> "no column \"$key\" "
+        key !in table.columns -> "no column \"$key\""
         then.kind == ActionKind.delete || key !in (then.params ?: table.columns.keys) -> "\"$key\" is not a param of $name"
         else -> null
     }
 
-    /** 复用写入的列Value转Use。校验只看能否转Use，"now"", ""today" 仍按实际写入Time取Value。 */
+    /** 复用写入的列Value转Use。校验只看能否转Use，"now"、"today" 仍按实际写入Time取Value。 */
     private fun fillValueIssue(table: TableDecl, key: String, value: JsonElement): String? {
         if (key == "_id") {
-            // Change", "删的行号参数和普通 ref 列不同，只接收 JSON 整数
+            // Change、删的行号参数和普通 ref 列不同，只接收 JSON 整数
             val id = (value as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()
             return if (id == null) "_id: expected an integer row id" else null
         }

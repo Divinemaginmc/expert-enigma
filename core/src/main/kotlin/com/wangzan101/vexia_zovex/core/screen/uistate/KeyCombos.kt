@@ -10,7 +10,7 @@ enum class KeyModifier(val bit: Int, val key: CdpKey, val androidMeta: Int) {
     Shift(8, CdpKey("Shift", "ShiftLeft", 16, null, 59), 0x01 or 0x40),
 }
 
-/** 组合键,如 Control+A:修饰键按 [modifiers] 的顺序按Down", "倒序抬起。 */
+/** 组合键,如 Control+A:修饰键按 [modifiers] 的顺序按Down、倒序抬起。 */
 data class KeyCombo(val modifiers: List<KeyModifier>, val key: CdpKey) {
     val bits: Int get() = modifiers.fold(0) { acc, m -> acc or m.bit }
     val androidMeta: Int get() = modifiers.fold(0) { acc, m -> acc or m.androidMeta }
@@ -51,7 +51,7 @@ object CdpKeys {
     /** Small键盘Enter和Enter同义。 */
     private const val ANDROID_NUMPAD_ENTER = 160
 
-    /** 键名(不分LargeSmall写):Enter", "Tab", "Escape", "方向键", "Home/End", "翻页", "Space", "单个字母or数字。 */
+    /** 键名(不分LargeSmall写):Enter、Tab、Escape、方向键、Home/End、翻页、Space、单个字母or数字。 */
     fun named(name: String): CdpKey? {
         val n = if (name == " ") name else name.trim().takeIf { it.isNotEmpty() } ?: return null
         if (n.length == 1) {
@@ -70,7 +70,7 @@ object CdpKeys {
         if (keyCode == ANDROID_NUMPAD_ENTER) NAMED.getValue("Enter").copy(code = "NumpadEnter", androidKeyCode = ANDROID_NUMPAD_ENTER)
         else NAMED.values.firstOrNull { it.androidKeyCode == keyCode }
 
-    /** 「Control+A」「Shift+Tab」「Enter」;修饰键重复", "None主键", "主键不认识时为 null。 */
+    /** 「Control+A」「Shift+Tab」「Enter」;修饰键重复、None主键、主键不认识时为 null。 */
     fun parseCombo(spec: String): KeyCombo? {
         val parts = spec.trim().split('+').map(String::trim)
         if (parts.isEmpty() || parts.any { it.isEmpty() }) return null

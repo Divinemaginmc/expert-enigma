@@ -45,7 +45,7 @@ class SettingsSearchScreenTest {
 
     private val ready = SystemStatus(34, BuiltinShellStatus.Running, AccessibilityState.On, notificationsAllowed = true)
     private val opened = mutableListOf<SettingsDestination>()
-    private var query by mutableStateOf(" ")
+    private var query by mutableStateOf("")
 
     private fun home(available: Set<SettingsRequirement> = emptySet()) {
         compose.setContent {
@@ -99,14 +99,14 @@ class SettingsSearchScreenTest {
         compose.onNodeWithTag("settings-search-perm_notifications").assertIsDisplayed()
         compose.onNodeWithTag("settings-search-clear").performClick()
         compose.onNodeWithText("Language and appearance").assertExists()
-        assertEquals(" ", query)
+        assertEquals("", query)
 
         compose.onNodeWithTag("settings-search-input").performTextInput("Notifications")
         compose.waitForIdle()
         Espresso.closeSoftKeyboard()
         Espresso.pressBack()
         compose.onNodeWithText("Language and appearance").assertExists()
-        assertEquals(" ", query)
+        assertEquals("", query)
     }
 
     @Test
@@ -116,7 +116,7 @@ class SettingsSearchScreenTest {
         compose.onNodeWithTag("settings-search-proxy").performClick()
         assertEquals(listOf<SettingsDestination>(SettingsDestination.Proxy), opened)
 
-        query = " "
+        query = ""
         compose.waitForIdle()
         compose.onNodeWithTag("settings-search-input").performTextInput("深色")
         compose.onNodeWithTag("settings-search-${SettingsFocusKey.APPEARANCE}").performClick()

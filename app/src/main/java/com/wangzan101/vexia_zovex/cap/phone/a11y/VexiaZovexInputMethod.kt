@@ -148,7 +148,7 @@ private fun ScreenAccessibility.inputFocus(targetPackage: String): A11yInputEdit
     return resolveUniqueFocusedEditor(targetPackage, focused)
 }
 
-/** 任务侧独立指定目标。Server重连", "Hand backUser", "目标屏销毁or任一焦点变化时旧Connection失效。 */
+/** 任务侧独立指定目标。Server重连、Hand backUser、目标屏销毁or任一焦点变化时旧Connection失效。 */
 internal fun AndroidScreen.inputEditor(node: AccessibilityNodeInfo): A11yInputMethodState.Editor? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
     val service = ScreenAccessibility.instance.value ?: return null

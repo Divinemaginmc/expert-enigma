@@ -22,7 +22,7 @@ import java.io.IOException
 
 /**
  * Discord Bot渠道:私信只收主人的;Server器频道里只收 @Vexia Zovex 的Messages,而且要群聊开关让收([DiscordStore.groups])。
- * 收件规则(提问编号", "Stop", "Images收不Down来)走共用的 [ChannelInbox],和WeChat", "Telegram 一致。
+ * 收件规则(提问编号、Stop、Images收不Down来)走共用的 [ChannelInbox],和WeChat、Telegram 一致。
  */
 class DiscordChannel(
     private val api: DiscordApi,
@@ -104,7 +104,7 @@ class DiscordChannel(
 
     /**
      * 网关收到的一条Messages。没From接收(还没登记到网关)时不处理,也不Mark,留给重连后的补发。
-     * Server器频道里没 @Vexia Zovex", "or开关不让收的Messages直接Ignore:不落盘", "不确认", "不回话。
+     * Server器频道里没 @Vexia Zovex、or开关不让收的Messages直接Ignore:不落盘、不确认、不回话。
      */
     suspend fun handleIncoming(message: DiscordMessage) {
         val input = sink ?: return
@@ -136,7 +136,7 @@ class DiscordChannel(
         val ownImages = message.attachments.any { it.isImage() }
         val (unsupported, alsoNotice) = inbox.verdict(text,
             ownImages = ownImages,
-            // Reply的那条带着收不了的Attachments(Files", "Voice……)时,Attachments进不了任务:这条Messages自己没带图,就和它自己带了收不了的Attachments一样回Notes,
+            // Reply的那条带着收不了的Attachments(Files、Voice……)时,Attachments进不了任务:这条Messages自己没带图,就和它自己带了收不了的Attachments一样回Notes,
             // 不丢DownAttachments按那句话起任务(#1535 给WeChat修的同一形态)。自己带了图时Images本身就是Content,照常起任务
             otherAttachments = message.attachments.any { !it.isImage() } ||
                 (!ownImages && message.referencedMessage?.attachments.orEmpty().any { !it.isImage() }),

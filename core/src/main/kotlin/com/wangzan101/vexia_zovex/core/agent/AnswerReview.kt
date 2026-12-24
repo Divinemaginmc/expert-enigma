@@ -17,7 +17,7 @@ import kotlinx.serialization.json.put
 
 /** Answer交出前核对要看的任务情况。 */
 internal data class ReviewFacts(
-    /** 本任务调过Tools(没调过的是Chat", "常识,None可核对的材料)。 */
+    /** 本任务调过Tools(没调过的是Chat、常识,None可核对的材料)。 */
     val acted: Boolean,
     /** 做过对外or不可逆的事(放行过这样的动作,or把Pay交给了User)。 */
     val outward: Boolean,
@@ -27,11 +27,11 @@ internal data class ReviewFacts(
 
 /**
  * 最终Answer交出前的核对。按风险来,不来回退回:
- * - 本任务一个Tools也没调过(Chat", "常识", "Conversations里就能答的):不核,算没核对过。
- * - 字面核对([Grounding.check]):Answer里的数", "编号", "Date", "引文和写明的算式(a 运算符 b = c)要在本任务读到的材料里有原文。
- *   Answer里有这类事实", "全都对Up了,算核实过;Answer里None这类事实,字面Up没什么可核的,算没核对过。
- * - 做过对外or不可逆的事", "Recent一次ChangeStatus的动作之后None重New读过", "or字面核对有对不Up的,另请CheckModel([Verifier]);它判 pass 才算核实过。
- * Conclusion里有没对Up的([Review.gaps]", "[Review.objections])时,由循环退回给Model一次;再不行就把这几处标成未确认交出(见 AgentLoop)。
+ * - 本任务一个Tools也没调过(Chat、常识、Conversations里就能答的):不核,算没核对过。
+ * - 字面核对([Grounding.check]):Answer里的数、编号、Date、引文和写明的算式(a 运算符 b = c)要在本任务读到的材料里有原文。
+ *   Answer里有这类事实、全都对Up了,算核实过;Answer里None这类事实,字面Up没什么可核的,算没核对过。
+ * - 做过对外or不可逆的事、Recent一次ChangeStatus的动作之后None重New读过、or字面核对有对不Up的,另请CheckModel([Verifier]);它判 pass 才算核实过。
+ * Conclusion里有没对Up的([Review.gaps]、[Review.objections])时,由循环退回给Model一次;再不行就把这几处标成未确认交出(见 AgentLoop)。
  * Source([Review.sources])也在这里由代码找([AnswerSources])。
  */
 internal class AnswerReview(
@@ -46,7 +46,7 @@ internal class AnswerReview(
 
     /**
      * [gaps] 是Answer里在读到的材料里找不到的那几处,[objections] 是CheckModel判没做成的理由;两者合起来是 [unconfirmed]。
-     * [reviewed] 为 false 表示什么也没核对(None可核对的", "也没请CheckModel);[verified] 只在核对过而且都对Up时为 true。
+     * [reviewed] 为 false 表示什么也没核对(None可核对的、也没请CheckModel);[verified] 只在核对过而且都对Up时为 true。
      * [note] 是Check器Couldn’t verify的原因;[verdict] 是CheckModel的Conclusion(没请它为 null)。
      */
     class Review(

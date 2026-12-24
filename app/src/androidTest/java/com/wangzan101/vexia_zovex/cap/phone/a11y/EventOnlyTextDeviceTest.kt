@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 真机Test:节点UpNoneText", "只用事件报Text的控件,Reading the screen读得到", "跟着变,Clear后不留旧字。需要Built-in helper在运行", "Vexia Zovex None障碍On。 */
+/** 真机Test:节点UpNoneText、只用事件报Text的控件,Reading the screen读得到、跟着变,Clear后不留旧字。需要Built-in helper在运行、Vexia Zovex None障碍On。 */
 @RunWith(AndroidJUnit4::class)
 class EventOnlyTextDeviceTest {
     @Test fun textReportedOnlyByEventsIsReadAndCleared() = runBlocking<Unit> {

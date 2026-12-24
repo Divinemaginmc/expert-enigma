@@ -11,9 +11,9 @@ import android.view.Display
  * 主屏(DEFAULT_DISPLAY,User手里看着的那块屏)是否亮着。
  *
  * [PowerManager.isInteractive] 是「任意一个Show组醒着」:Vexia Zovex 自己保活的Virtual display(自成一组,见
- * [com.wangzan101.vexia_zovex.cap.phone.shell.DisplayAwake])", "带副屏机型的副屏", "外接Show醒着时它也是 true,
+ * [com.wangzan101.vexia_zovex.cap.phone.shell.DisplayAwake])、带副屏机型的副屏、外接Show醒着时它也是 true,
  * 主屏其实是黑的;这时也不会有 SCREEN_OFF 广播。所以「主屏亮没亮」按主屏自己的 [Display.getState] 判断,
- * 读不到(拿不到主屏", "StatusUnknown)时退回 [PowerManager.isInteractive]。
+ * 读不到(拿不到主屏、StatusUnknown)时退回 [PowerManager.isInteractive]。
  * 折叠屏内外屏切Use时 DEFAULT_DISPLAY 跟着Use到正In use的那块,判断照样成立。
  */
 class MainScreen(context: Context) {
@@ -45,7 +45,7 @@ class MainScreen(context: Context) {
     }
 
     companion object {
-        /** 按 AOSP Display.isOnState:ON / VR / ON_SUSPEND 算亮;OFF / DOZE(息屏Show)/ DOZE_SUSPEND 算灭;其余(UNKNOWN", "读不到)退回 [interactive]。 */
+        /** 按 AOSP Display.isOnState:ON / VR / ON_SUSPEND 算亮;OFF / DOZE(息屏Show)/ DOZE_SUSPEND 算灭;其余(UNKNOWN、读不到)退回 [interactive]。 */
         internal fun isOn(state: Int?, interactive: () -> Boolean): Boolean = when (state) {
             Display.STATE_ON, Display.STATE_VR, Display.STATE_ON_SUSPEND -> true
             Display.STATE_OFF, Display.STATE_DOZE, Display.STATE_DOZE_SUSPEND -> false

@@ -16,7 +16,7 @@ class ChannelTextTest {
         val chunks = ChannelText.split(text, maxLen = 50)
         assertTrue(chunks.all { it.length <= 50 })
         assertTrue(chunks.dropLast(1).all { it.endsWith("。") })
-        assertEquals(text, chunks.joinToString(" "))
+        assertEquals(text, chunks.joinToString(""))
 
         val english = "This is one sentence. ".repeat(10).trim()
         assertTrue(ChannelText.split(english, maxLen = 60).dropLast(1).all { it.endsWith(".") })
@@ -28,7 +28,7 @@ class ChannelTextTest {
         assertEquals(emptyList<String>(), ChannelText.split("  ", maxLen = 2000))
     }
 
-    /** 在Use行处切开时,Down一条开头那一行的缩进(代码", "堆栈)留着;Medium间的空行照旧去掉。 */
+    /** 在Use行处切开时,Down一条开头那一行的缩进(代码、堆栈)留着;Medium间的空行照旧去掉。 */
     @Test fun splitAtLineBreakKeepsNextLineIndent() {
         assertEquals(listOf("x".repeat(40), "    y = 1"), ChannelText.split("x".repeat(40) + "\n    y = 1", maxLen = 45))
         assertEquals(listOf("x".repeat(40), "  y = 1"), ChannelText.split("x".repeat(40) + "\n\n  \n  y = 1", maxLen = 45))
@@ -93,7 +93,7 @@ class ChannelTextTest {
         assertEquals(text, ChannelText.format(text, ChannelMarkup.SlackMrkdwn))
     }
 
-    /** Line start的代码块照旧:去LanguageMark", "Content原样保留,前后段落不粘连,块内行Medium的 ``` 不提前收尾。 */
+    /** Line start的代码块照旧:去LanguageMark、Content原样保留,前后段落不粘连,块内行Medium的 ``` 不提前收尾。 */
     @Test fun fencedCodeBlockFollowedByParagraphStillWorks() {
         val md = "Up一段\n```kotlin\nval x = 1\n```\nDown一段"
         assertEquals("Up一段\nval x = 1\nDown一段", ChannelText.format(md, ChannelMarkup.Plain))

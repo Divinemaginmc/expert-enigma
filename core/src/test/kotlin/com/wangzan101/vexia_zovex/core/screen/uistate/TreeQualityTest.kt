@@ -42,11 +42,11 @@ class TreeQualityTest {
     }
 
     @Test fun unlabeledControlsArePartialOrUnusable() {
-        val blank = (1..4).map { el(it, " ", listOf(0, it * 100, 100, it * 100 + 50), clickable = true) }
+        val blank = (1..4).map { el(it, "", listOf(0, it * 100, 100, it * 100 + 50), clickable = true) }
         assertEquals(TreeCheck(TreeQuality.Unusable, "unlabeled_controls"), TreeAdequacy.ofTree(shot(blank)))
         assertEquals(TreeCheck(TreeQuality.Partial, "unlabeled_controls"), TreeAdequacy.ofTree(shot(blank + el(9, "Title", listOf(0, 0, 999, 80)))))
         // 只有一个没Name的可Scroll容器:树里一个字也None
-        val list = UiElement("@e1", "RecyclerView", " ", 0, 0, listOf(0, 0, 999, 999), null, false, false, true)
+        val list = UiElement("@e1", "RecyclerView", "", 0, 0, listOf(0, 0, 999, 999), null, false, false, true)
         assertEquals(TreeCheck(TreeQuality.Unusable, "no_text"), TreeAdequacy.ofTree(shot(listOf(list))))
     }
 
@@ -58,7 +58,7 @@ class TreeQualityTest {
     @Test fun richNamedTreeIsNotDowngradedByUnlabeledControls() {
         // 商品页:Large量带Name的文本(Title/价格),少数可点控件NoneName——树Text已足够,不该因None名控件转 OCR
         val rich = (1..65).map { i -> el(i, "商品$i", listOf(50, 100 + i * 30, 900, 120 + i * 30)) }
-        val unnamedButton = el(70, " ", listOf(0, 0, 999, 80), clickable = true)
+        val unnamedButton = el(70, "", listOf(0, 0, 999, 80), clickable = true)
         assertEquals(TreeCheck(TreeQuality.Adequate), TreeAdequacy.ofTree(shot(rich + unnamedButton)))
     }
 

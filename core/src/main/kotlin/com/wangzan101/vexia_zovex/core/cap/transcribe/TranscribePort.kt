@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.core.cap.transcribe
 
 /** 把一个WorkspaceAudio转成Text。 */
 interface TranscribePort {
-    /** 路径是 `/workspace/...`；Read file", "选Providers", "发请求都由 App 侧做。 */
+    /** 路径是 `/workspace/...`；Read file、选Providers、发请求都由 App 侧做。 */
     suspend fun transcribe(path: String, language: String?): Transcript
 }
 

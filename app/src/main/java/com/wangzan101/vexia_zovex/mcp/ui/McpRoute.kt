@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.mcp.ui
 
-/** MCP servers页里的几层:[List] 是这一页的首页(ServerDirectory也在这页),其余是SteerConnection", "Server管理和Custom server。 */
+/** MCP servers页里的几层:[List] 是这一页的首页(ServerDirectory也在这页),其余是SteerConnection、Server管理和Custom server。 */
 internal enum class McpRoute { List, Connect, Manage, Custom }
 
 /**

@@ -4,8 +4,8 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * 随 App 发布的Notes词,都在资源Directory prompts/ Down,分层见 prompts/README.md:
- * system/ 身份(L0)", "capabilities/ 各Capabilities一段(L1)", "tools/ 每个Tools的Speak明", "feedback/ Tools与主循环给Model的反馈", "
- * roles/ 内部角色(列Standard", "Check", "描述", "定位……)。
+ * system/ 身份(L0)、capabilities/ 各Capabilities一段(L1)、tools/ 每个Tools的Speak明、feedback/ Tools与主循环给Model的反馈、
+ * roles/ 内部角色(列Standard、Check、描述、定位……)。
  * Text里的 {{name}} 由Calls方填;漏填的直接报错,不把占位符发给Model。
  */
 object Prompts {
@@ -29,7 +29,7 @@ object Prompts {
     /** 一个Tools发给Model的Speak明(prompts/tools/<file>.md),填OK占位符。 */
     fun tool(file: String, vararg vars: Pair<String, Any?>): String = fill(read("tools/$file.md"), vars.toMap())
 
-    /** 一遍替Use:填进去的Value(屏Up的字", "User的话)里即使有 {{…}} 也原样保留。 */
+    /** 一遍替Use:填进去的Value(屏Up的字、User的话)里即使有 {{…}} 也原样保留。 */
     fun fill(template: String, vars: Map<String, Any?>): String = PLACEHOLDER.replace(template) { m ->
         val k = m.groupValues[1]
         check(k in vars) { "unfilled placeholder {{$k}} in: ${template.take(80)}" }

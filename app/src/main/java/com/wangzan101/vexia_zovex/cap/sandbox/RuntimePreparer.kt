@@ -14,7 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
- * 在Background setupRuntime:App 启动时", "Vexia Zovex 升级后", "Reset后", "任务要用而还没准备OK时,也补装升级时没装完的Package。
+ * 在Background setupRuntime:App 启动时、Vexia Zovex 升级后、Reset后、任务要用而还没准备OK时,也补装升级时没装完的Package。
  * 对User不可见,只在准备期间有一条Low优先级的Medium性Notifications([SandboxForeground])。
  */
 object RuntimePreparer {
@@ -67,7 +67,7 @@ object RuntimePreparer {
         context.applicationContext.stopService(Intent(context.applicationContext, SandboxService::class.java))
     }
 
-    /** 要不要准备:没装", "Versions过期", "出过错,or者Go online后需要重装软件Package。 */
+    /** 要不要准备:没装、Versions过期、出过错,or者Go online后需要重装软件Package。 */
     internal fun needsWork(
         status: SandboxStatus, installed: String?, bundled: String, skipBroken: Boolean, pendingPackages: Boolean = false,
     ): Boolean = when (status) {

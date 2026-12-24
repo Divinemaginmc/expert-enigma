@@ -12,7 +12,7 @@ class ReplyLanguageTest {
     private val english = "What Android version is this phone on, and how much storage is used?"
 
     // 开头一句英文,后面整段漂成Chinese(读到的Chinese标签没译)
-    private val drifted = " ""
+    private val drifted = """
         Done — I opened Settings and looked at both pages.
 
         **Android Versions：14**
@@ -21,7 +21,7 @@ class ReplyLanguageTest {
         - 已Use **250.53 GB / 512 GB**，Ready 261.47 GB
         - Apply占 167.7 GB，Images和Video占 40.2 GB
         两个数字对照得Up，存储页和关于Phone页Show的一致。
-    " "".trimIndent()
+    """.trimIndent()
 
     @Test fun driftedAnswerToEnglishGoalMismatches() {
         assertEquals(Mismatch(CHINESE, latin), ReplyLanguage.mismatch(english, drifted))
@@ -32,14 +32,14 @@ class ReplyLanguageTest {
         assertEquals(Mismatch(CHINESE, latin), ReplyLanguage.mismatch(english, answer))
     }
 
-    // 英文正文", "标签写成「译文(原文)」
+    // 英文正文、标签写成「译文(原文)」
     @Test fun englishAnswerWithOriginalLabelsInParenthesesPasses() {
-        val answer = " ""
+        val answer = """
             **Android version: 14**
             (from 关于Phone / About phone, where it lists Android Versions 14 and 安全补丁 2024-09-01)
             - Apply (Apps): 167.7 GB
             - Storage used: 250.53 GB of 512 GB, with 261.47 GB free; the two pages agree with each other.
-        " "".trimIndent()
+        """.trimIndent()
         assertNull(ReplyLanguage.mismatch(english, answer))
     }
 
@@ -59,7 +59,7 @@ class ReplyLanguageTest {
     @Test fun answerListingOnlyForeignNamesPasses() {
         val answer = "Here are the apps on your home screen:\n- WeChat\n- 支付宝\n- 淘宝\n- 抖音\n- 美团\n- High德Maps\n- Small红书\n- 网易Cloud音乐\n- 哔哩哔哩\n- 拼多多"
         assertNull(ReplyLanguage.mismatch("Which apps are on my home screen?", answer))
-        assertNull(ReplyLanguage.mismatch("Which apps are on my home screen?", "Apps: WeChat", "支付宝", "淘宝", "抖音", "美团", "High德Maps", "Small红书", "网易Cloud音乐", "哔哩哔哩"))
+        assertNull(ReplyLanguage.mismatch("Which apps are on my home screen?", "Apps: WeChat、支付宝、淘宝、抖音、美团、High德Maps、Small红书、网易Cloud音乐、哔哩哔哩"))
     }
 
     @Test fun shortAnswersNeverMismatch() {
@@ -68,7 +68,7 @@ class ReplyLanguageTest {
     }
 
     @Test fun emptyOrTinyUserMessageNeverMismatches() {
-        assertNull(ReplyLanguage.mismatch(" ", drifted))
+        assertNull(ReplyLanguage.mismatch("", drifted))
         assertNull(ReplyLanguage.mismatch("  14  ", drifted))
     }
 
@@ -80,13 +80,13 @@ class ReplyLanguageTest {
     }
 
     @Test fun japaneseIsTellFromChineseByKana() {
-        val japanese = "設定を開いて確認しました。アンドロイドのバージョンは14で", "ストレージは250ギガバイト使われています。"
+        val japanese = "設定を開いて確認しました。アンドロイドのバージョンは14で、ストレージは250ギガバイト使われています。"
         assertEquals(JAPANESE, ReplyLanguage.units(japanese, skipNames = false).keys.single())
-        // 日文问", "Chinese答:不同语族
+        // 日文问、Chinese答:不同语族
         assertEquals(Mismatch(CHINESE, JAPANESE), ReplyLanguage.mismatch("アンドロイドのバージョンを教えてください", drifted.substringAfter("\n")))
-        // 日文问", "日文答
+        // 日文问、日文答
         assertNull(ReplyLanguage.mismatch("アンドロイドのバージョンを教えてください", japanese))
-        // 英文问", "日文答
+        // 英文问、日文答
         assertEquals(Mismatch(JAPANESE, latin), ReplyLanguage.mismatch(english, japanese))
     }
 
@@ -95,7 +95,7 @@ class ReplyLanguageTest {
         assertEquals(setOf("看", "和", "还有"), stripped.split(Regex("\\s+")).filter(String::isNotBlank).toSet())
     }
 
-    // 汉字按字", "拉丁按词;NoneSmall写字母的缩写和单位不算
+    // 汉字按字、拉丁按词;NoneSmall写字母的缩写和单位不算
     @Test fun unitsAreFairAcrossScripts() {
         assertEquals(mapOf(CHINESE to 4), ReplyLanguage.units("OpenSettings", skipNames = false))
         assertEquals(mapOf(latin to 2), ReplyLanguage.units("Open Settings 512 GB OS", skipNames = false))

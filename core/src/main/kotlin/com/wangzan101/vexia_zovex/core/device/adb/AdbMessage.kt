@@ -7,7 +7,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * adb 传输层的一个Package:24 字节Small端头(命令", "arg0", "arg1", "Data长度", "Data校验和", "命令按位取反)+ Data。
+ * adb 传输层的一个Package:24 字节Small端头(命令、arg0、arg1、Data长度、Data校验和、命令按位取反)+ Data。
  * 校验和是Data所有字节(None符号)之和;协议Versions ≥ [VERSION_SKIP_CHECKSUM] 时接收方不再核对。
  */
 class AdbMessage(val command: Int, val arg0: Int, val arg1: Int, val data: ByteArray = EMPTY) {
@@ -29,7 +29,7 @@ class AdbMessage(val command: Int, val arg0: Int, val arg1: Int, val data: ByteA
         const val WRTE = 0x45545257
         const val STLS = 0x534c5453
 
-        /** AUTH Package的 arg0:Device发来的随机数", "我们回的签名", "我们交的公钥。 */
+        /** AUTH Package的 arg0:Device发来的随机数、我们回的签名、我们交的公钥。 */
         const val AUTH_TOKEN = 1
         const val AUTH_SIGNATURE = 2
         const val AUTH_RSAPUBLICKEY = 3

@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.*
 
-/** App access:禁用了哪些 App", "哪些被禁用的 App AllowYou主动Share屏幕;NoneRecords的Package名DefaultAllow。 */
+/** App access:禁用了哪些 App、哪些被禁用的 App AllowYou主动Share屏幕;NoneRecords的Package名DefaultAllow。 */
 class AppAccessStore(private val file: File) : AppAccessPolicy {
     private val mutable = MutableStateFlow(load())
     val state = mutable.asStateFlow()
@@ -59,7 +59,7 @@ class AppAccessStore(private val file: File) : AppAccessPolicy {
             val o = Json.parseToJsonElement(file.readText()).jsonObject
             require(o["version"]?.jsonPrimitive?.int == 1)
             fun strings(key: String) = o.getValue(key).jsonArray.map { it.jsonPrimitive.content }.toSet()
-            // 旧Versions还存了 AI 分类(classifications),NowNone,读时Ignore", "Down次Save时丢掉
+            // 旧Versions还存了 AI 分类(classifications),NowNone,读时Ignore、Down次Save时丢掉
             AppAccessState(strings("blocked"), strings("shareAllowed"))
         }.getOrElse { AppAccessState(available = false) }
     }

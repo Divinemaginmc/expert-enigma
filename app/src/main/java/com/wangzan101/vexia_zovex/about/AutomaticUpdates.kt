@@ -35,7 +35,7 @@ internal class AutomaticUpdates(context: Context, private val updater: ApkUpdate
         if (!enabled) _ready.value = null
     }
 
-    /** Auto-update开着", "这一版也没被删过:连Up Wi-Fi 会自己Down。 */
+    /** Auto-update开着、这一版也没被删过:连Up Wi-Fi 会自己Down。 */
     fun willFetch(release: ReleaseInfo): Boolean = enabled.value && release.apkUrl != dismissedUrl
 
     fun dismiss(release: ReleaseInfo) {

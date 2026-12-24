@@ -22,7 +22,7 @@ class AnimationHoldTest {
     private val t = "transition_animation_scale"
     private val a = "animator_duration_scale"
 
-    /** 旧Versions关动画时Remember的原Value:还原时一项项写回", "没设过的删掉,还原完清掉Records。 */
+    /** 旧Versions关动画时Remember的原Value:还原时一项项写回、没设过的删掉,还原完清掉Records。 */
     @Test fun restoreWritesOriginalsBack() {
         val s = FakeSettings(w to "0", t to "0", a to "0")
         val store = MemoryMarker().apply { save(mapOf(w to "1.0", t to "0.5", a to null)) }

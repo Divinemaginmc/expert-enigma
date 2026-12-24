@@ -11,14 +11,14 @@ import com.wangzan101.vexia_zovex.core.calls.PhoneCallScene
  */
 internal object CallScenes {
     private val zh = mapOf(
-        PhoneCallScene.Restaurant to "几位", "哪天几点到", "Package间还是Large厅", "有None忌口", "是否要定金or最Low消费",
-        PhoneCallScene.Salon to "做什么Project", "指定哪位", "几点到", "以前来过None",
-        PhoneCallScene.Hotel to "订单号or预订人姓名", "入住和离店Date", "房型", "Change期orCancel是否收费",
-        PhoneCallScene.Delivery to "单号", "收件Address", "收件人和Phone", "什么时候有人", "能否放Delivery柜or驿站",
-        PhoneCallScene.Clinic to "看什么", "初诊还是复诊", "哪天方便", "要不要直接约Up",
-        PhoneCallScene.Cancellation to "Accountor注册Phone号", "为什么Cancel", "会提出挽留优惠", "退款方式",
-        PhoneCallScene.Repair to "具体Address和房号", "什么问题", "什么时候方便Up门", "Up门费和材料费",
-        PhoneCallScene.CarService to "车牌", "车型", "里程", "做哪些Project", "几点到店", "要不要取送车",
+        PhoneCallScene.Restaurant to "几位、哪天几点到、Package间还是Large厅、有None忌口、是否要定金or最Low消费",
+        PhoneCallScene.Salon to "做什么Project、指定哪位、几点到、以前来过None",
+        PhoneCallScene.Hotel to "订单号or预订人姓名、入住和离店Date、房型、Change期orCancel是否收费",
+        PhoneCallScene.Delivery to "单号、收件Address、收件人和Phone、什么时候有人、能否放Delivery柜or驿站",
+        PhoneCallScene.Clinic to "看什么、初诊还是复诊、哪天方便、要不要直接约Up",
+        PhoneCallScene.Cancellation to "Accountor注册Phone号、为什么Cancel、会提出挽留优惠、退款方式",
+        PhoneCallScene.Repair to "具体Address和房号、什么问题、什么时候方便Up门、Up门费和材料费",
+        PhoneCallScene.CarService to "车牌、车型、里程、做哪些Project、几点到店、要不要取送车",
     )
     private val en = mapOf(
         PhoneCallScene.Restaurant to "party size, date and arrival time, private room or main hall, dietary needs, deposit or minimum spend",
@@ -32,7 +32,7 @@ internal object CallScenes {
     )
 
     fun commonAsksZh(scene: PhoneCallScene): String =
-        "这类PhoneOther party常会问：${zh.getValue(scene)}。先ThinkOK怎么答；目标", "背景里None的信息不要编，照实Speak不Confirmor回头确认。"
+        "这类PhoneOther party常会问：${zh.getValue(scene)}。先ThinkOK怎么答；目标、背景里None的信息不要编，照实Speak不Confirmor回头确认。"
 
     fun commonAsksEn(scene: PhoneCallScene): String =
         "On this kind of call the other party often asks about: ${en.getValue(scene)}. Have answers ready; never invent details " +

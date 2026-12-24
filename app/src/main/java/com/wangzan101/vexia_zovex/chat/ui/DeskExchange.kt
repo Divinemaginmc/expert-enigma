@@ -38,8 +38,8 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlinx.coroutines.launch
 
 /**
- * 前台的一轮在Conversations里的几行(按原型):User的话(汇报那一轮None)", "前台回的话(和别的Answer一样的浅灰块,顶Up可带一个ToolsSmall标签)。
- * 前台这一轮派出去的事在回话Down面各一张任务卡片([deskTaskCards]),进度", "Needs you都在卡片里;汇报带着任务Export的Files时Down面一行Files卡片。
+ * 前台的一轮在Conversations里的几行(按原型):User的话(汇报那一轮None)、前台回的话(和别的Answer一样的浅灰块,顶Up可带一个ToolsSmall标签)。
+ * 前台这一轮派出去的事在回话Down面各一张任务卡片([deskTaskCards]),进度、Needs you都在卡片里;汇报带着任务Export的Files时Down面一行Files卡片。
  * 行 key 与 [chatItemKeys] 一致。
  */
 internal fun LazyListScope.deskExchange(
@@ -59,7 +59,7 @@ internal fun LazyListScope.deskExchange(
     }
     deskTaskCards(cards, highlightKey, reduceMotion, vm, onTaskDetail)
     // 汇报那一行带着Background任务Export的Files(存到「Download/Vexia Zovex」的),和任务卡片Down面一样出Files卡片
-    // 汇报那一行带着Background任务建的", "写进的Mini apps：和任务卡片Down面一样出Mini apps卡片和「已记进… · Undo」
+    // 汇报那一行带着Background任务建的、写进的Mini apps：和任务卡片Down面一样出Mini apps卡片和「已记进… · Undo」
     // 汇报里的图和音Video从任务子会话的Workspace读。正文里已Quoted的图和Video不再画一遍。
     val owner = ex.deskRef ?: conversationId
     if (ex.audios.isNotEmpty()) item("au$index") { GeneratedAudioCards(ex.audios, vm, owner) }
@@ -76,8 +76,8 @@ internal fun LazyListScope.deskExchange(
 }
 
 /**
- * 前台回的话:浅灰块,短的贴字宽", "长的铺满;Thinking时块里三个点加「Thinking」,边Speak边长(末尾带光标);
- * Speak完后回话里Quoted的 `/workspace/...` 图和Files(画的图", "做的表)排在块Down面,和任务卡片的Answer一样;
+ * 前台回的话:浅灰块,短的贴字宽、长的铺满;Thinking时块里三个点加「Thinking」,边Speak边长(末尾带光标);
+ * Speak完后回话里Quoted的 `/workspace/...` 图和Files(画的图、做的表)排在块Down面,和任务卡片的Answer一样;
  * 汇报那一轮(NoneUser的话)是Background任务的结果原文,Files在那个任务子会话的Workspace里,按它去读。
  * 没Speak出话就收尾的那一轮(只派了单)整行不画;没回成的在Down面写一句,再写原因([deskFailureReason])。
  */
@@ -149,7 +149,7 @@ private fun ThinkingDots(reduceMotion: Boolean) {
     }
 }
 
-/** 前台那一行Down面画的图", "Video:这一轮记着的,去掉回话正文里已经以 `/workspace/...` Quoted过的(那些已在回话Down面画出)。 */
+/** 前台那一行Down面画的图、Video:这一轮记着的,去掉回话正文里已经以 `/workspace/...` Quoted过的(那些已在回话Down面画出)。 */
 internal val Exchange.deskPhotos: List<com.wangzan101.vexia_zovex.core.agent.GeneratedPhoto> get() = notInReply(photos, deskReply) { it.path }
 internal val Exchange.deskVideos: List<com.wangzan101.vexia_zovex.core.agent.GeneratedVideo> get() = notInReply(videos, deskReply) { it.path }
 

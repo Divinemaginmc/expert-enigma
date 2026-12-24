@@ -25,8 +25,8 @@ import kotlin.coroutines.resume
 
 /**
  * 真机Test:借来的标签(User在Browser页Up看着的那一个)当任务的Current标签用。不经任务,直接拿标签池和WebPort:
- * 「User的标签」挂在另一块WebShowUp(代替Browser页的界面),借进任务的池,WebTools在它Up面读", "点;
- * 借来的不挂到任务的ShowUp", "不算Up限", "Open URL另开New标签;还回去和任务Until都不销毁它;User关页面时任务收Down它接着用。
+ * 「User的标签」挂在另一块WebShowUp(代替Browser页的界面),借进任务的池,WebTools在它Up面读、点;
+ * 借来的不挂到任务的ShowUp、不算Up限、Open URL另开New标签;还回去和任务Until都不销毁它;User关页面时任务收Down它接着用。
  * 不需要Built-in helper,不碰主屏。
  */
 @RunWith(AndroidJUnit4::class)

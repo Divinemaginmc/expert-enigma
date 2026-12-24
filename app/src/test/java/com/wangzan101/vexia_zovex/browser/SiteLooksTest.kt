@@ -61,7 +61,7 @@ class SiteLooksTest {
 
     @Test
     fun otherPagesTitlesDoNotNameTheSite() {
-        // Sign in", "文章这类页面的Title哪一段是网站名Speak不准:不起名
+        // Sign in、文章这类页面的Title哪一段是网站名Speak不准:不起名
         assertNull(SiteNames.pick(null, "示例 - 统一Sign in", false))
         assertNull(SiteNames.pick(" ", "清New薄荷牙膏 | 购物", false))
         // 同一个Title在首页Up取第一段
@@ -71,7 +71,7 @@ class SiteLooksTest {
     @Test
     fun namesFromOtherPagesTitlesSavedEarlierAreDropped() {
         tmp.root.resolve("browser_sites.json").writeText(
-            " ""{"example.com":{"name":"统一Sign in","rank":1,"iconAt":5},"shop.example.com":{"name":"购物","rank":2}}" "",
+            """{"example.com":{"name":"统一Sign in","rank":1,"iconAt":5},"shop.example.com":{"name":"购物","rank":2}}""",
         )
         val s = store()
         assertEquals(SiteLook(null, 0, 5), s.entries.value["example.com"])
@@ -91,8 +91,8 @@ class SiteLooksTest {
 
     @Test
     fun parseReadsTheScriptResult() {
-        assertEquals("购物" to "首页", SiteNames.parse("\"{\\\"site\\\":\\\"购物\\\",\\\"title\\\":\\\"首页\\\"}\" "))
-        assertEquals(null to "首页", SiteNames.parse("\"{\\\"site\\\":\\\"\\\",\\\"title\\\":\\\"首页\\\"}\" "))
+        assertEquals("购物" to "首页", SiteNames.parse("\"{\\\"site\\\":\\\"购物\\\",\\\"title\\\":\\\"首页\\\"}\""))
+        assertEquals(null to "首页", SiteNames.parse("\"{\\\"site\\\":\\\"\\\",\\\"title\\\":\\\"首页\\\"}\""))
         assertNull(SiteNames.parse("null"))
         assertNull(SiteNames.parse(null))
     }

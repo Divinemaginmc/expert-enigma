@@ -12,7 +12,7 @@ internal object PageDownloads {
 
     enum class Kind { WEB, BLOB, DATA }
 
-    /** 页面自己Generate的Content(blob:", "data:)存进DownloadDirectory的结果:[name] 是实际Save的Name,没存Down为 null。 */
+    /** 页面自己Generate的Content(blob:、data:)存进DownloadDirectory的结果:[name] 是实际Save的Name,没存Down为 null。 */
     data class LocalSave(val name: String?, val tooLarge: Boolean = false)
 
     /** [url] 的Download走哪条路;不Download的Address为 null。协议名LargeSmall写都认(见 [normalized])。 */
@@ -24,8 +24,8 @@ internal object PageDownloads {
     }
 
     /**
-     * 认得的协议名统一成Small写(HTTP:// → http://),其余原样:分流", "查 Cookie", "交给系统Download都用同一个Address,
-     * 不会一处认Large写协议", "另一处不认。不认得的协议(含None `://` 的写法)原样给回,不动主机名之类的部分。
+     * 认得的协议名统一成Small写(HTTP:// → http://),其余原样:分流、查 Cookie、交给系统Download都用同一个Address,
+     * 不会一处认Large写协议、另一处不认。不认得的协议(含None `://` 的写法)原样给回,不动主机名之类的部分。
      */
     fun normalized(url: String): String {
         val colon = url.indexOf(':')
@@ -40,11 +40,11 @@ internal object PageDownloads {
      * NoneExtensions名时按类型补一个。Name是Web给的,清洗规则与 Agent Download相同(见 [WebDownloads.cleanName])。
      */
     fun name(contentDisposition: String?, pageName: String?, mime: String?): String =
-        WebDownloads.fileName(contentDisposition, " ", mime, suggested = pageName)
+        WebDownloads.fileName(contentDisposition, "", mime, suggested = pageName)
 
     /** 交给系统Download库的类型:去掉参数,只留 `type/subtype` 这种形状;Web给的不像类型时为 null。 */
     fun mimeOf(raw: String?): String? =
         raw?.substringBefore(';')?.trim()?.lowercase()?.takeIf { MIME.matches(it) }
 
-    private val MIME = Regex(" ""^[a-z0-9!#${'$'}&^_.+-]+/[a-z0-9!#${'$'}&^_.+-]+$" "")
+    private val MIME = Regex("""^[a-z0-9!#${'$'}&^_.+-]+/[a-z0-9!#${'$'}&^_.+-]+$""")
 }

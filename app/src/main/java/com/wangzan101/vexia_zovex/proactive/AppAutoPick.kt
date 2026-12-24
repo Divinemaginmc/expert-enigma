@@ -5,10 +5,10 @@ import com.wangzan101.vexia_zovex.core.proactive.NoticeFilter
 
 /**
  * 「Read这些 App」的AutomaticChoose:User还没Change过名单时,Open主动Capabilities先选UpDefault短信 App,之后收到Messages类Notifications的 App 也Automatic加Up,
- * 直到User自己Rename chat单。按安卓的Notifications类别和会话样式认,所有安卓Phone通用,不写品牌", "Package名。
+ * 直到User自己Rename chat单。按安卓的Notifications类别和会话样式认,所有安卓Phone通用,不写品牌、Package名。
  */
 internal object AppAutoPick {
-    /** Open主动Capabilities时:User从没Change过", "名单是空的才进入Automatic选,Back先选Up的 App(Default短信 App;None就空);不进入为 null。 */
+    /** Open主动Capabilities时:User从没Change过、名单是空的才进入Automatic选,Back先选Up的 App(Default短信 App;None就空);不进入为 null。 */
     fun onEnable(edited: Boolean, current: Set<String>, defaultSms: String?): Set<String>? =
         if (edited || current.isNotEmpty()) null else setOfNotNull(defaultSms?.takeUnless(NoticeFilter::isSelf))
 

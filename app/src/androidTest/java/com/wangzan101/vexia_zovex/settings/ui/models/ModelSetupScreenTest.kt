@@ -61,7 +61,7 @@ import com.wangzan101.vexia_zovex.ui.appString
 import com.wangzan101.vexia_zovex.ui.awaitOne
 import com.wangzan101.vexia_zovex.voice.ui.VoiceModelContent
 
-/** 欢迎页", "Set up a model一页(Up手和Settings共用)", "选Roles页", "ProvidersDetails", "AllModel和「用作」面板(只用假Data,Offline)。 */
+/** 欢迎页、Set up a model一页(Up手和Settings共用)、选Roles页、ProvidersDetails、AllModel和「用作」面板(只用假Data,Offline)。 */
 @RunWith(AndroidJUnit4::class)
 class ModelSetupScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -104,7 +104,7 @@ class ModelSetupScreenTest {
     }
 
     /**
-     * 第一次Up手", "No providers yet:Directory直接摊在页面Up,点一家进它的填 Key 页;选不了的Main model卡不放;
+     * 第一次Up手、No providers yet:Directory直接摊在页面Up,点一家进它的填 Key 页;选不了的Main model卡不放;
      * 「Next」要等选OKMain model,「Not now」一直能点,同样往后走。
      */
     @Test fun firstVisitShowsDirectoryAndNextIsDisabled() {
@@ -125,7 +125,7 @@ class ModelSetupScreenTest {
         compose.onNodeWithTag("context-main").assertDoesNotExist()
         // Providers一组不再有SmallTitle(b8d40cd4),直接看每家一行
         compose.onNodeWithTag("provider-DeepSeek").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Connected · 2 个Model · Main model", "Light modelIn use").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Connected · 2 个Model · Main model、Light modelIn use").performScrollTo().assertIsDisplayed()
         // 轻量卡「Use main model」Down面也写着主Model name,所以只在Main model卡里找
         compose.onNodeWithTag("role-main").performScrollTo().assertTextContains("deepseek-chat", substring = true)
         // 表单Collapse,留一个入口
@@ -154,7 +154,7 @@ class ModelSetupScreenTest {
         assertEquals(listOf("web search", "advanced"), calls)
     }
 
-    /** Advanced settings页:Light model", "Decision model的入口都在。 */
+    /** Advanced settings页:Light model、Decision model的入口都在。 */
     @Test fun advancedPageHoldsLightModelAndDecision() {
         val ui = connected(RoleChoices(main = "c1", vision = RoleChoice.Off, light = RoleChoice.SameAsMain))
         compose.setContent { VexiaZovexTheme { androidx.compose.foundation.layout.Column { AdvancedModelsContent(ui, actions) } } }
@@ -344,7 +344,7 @@ class ModelSetupScreenTest {
             save.assertIsNotEnabled()
         }
         window.performTextReplacement("1000000")
-        // 触发点", "可填范围按和页面同一条规则算(窗口扣掉ReplyUp限的预留,见 ContextLimits),预留Change了TestNone跟着Change数
+        // 触发点、可填范围按和页面同一条规则算(窗口扣掉ReplyUp限的预留,见 ContextLimits),预留Change了TestNone跟着Change数
         val limits = ContextLimits.of(1_000_000)
         preview.assertTextContains(limits.trigger.toString(), substring = true)
         for (invalid in listOf((limits.minTrigger - 1).toString(), (limits.usable + 1).toString(), "+600000")) {

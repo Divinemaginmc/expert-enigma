@@ -7,7 +7,7 @@ import org.junit.Test
 
 class AppSwitchTest {
     private val pickers = setOf("com.android.permissioncontroller", "com.android.intentresolver", "com.android.documentsui")
-    // 只有系统Settings提供的页面在目标任务里算任务的一部分;预装的Browser", "Apply商店不算
+    // 只有系统Settings提供的页面在目标任务里算任务的一部分;预装的Browser、Apply商店不算
     private val settings = setOf("com.android.settings")
     private fun check(current: String?, sameTask: Boolean, target: String? = "com.clock"): AppSwitch.Switch? {
         var asked = false

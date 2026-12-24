@@ -71,7 +71,7 @@ class CascadeEngine(private val context: Context, private val environment: Voice
 
     /**
      * 通话Listen写的备援链:照Voice input那条链,通话用不了的Voice packs不进链。链头是本机Voice packs时,Voice input选的Cloud端Model接在后面,
-     * 本机Couldn\'t load", "一句超时(见 [SttSelectionController.CALL_ON_DEVICE_BUDGET_MS])orPackage被删了,这句Change走Cloud端,Phone不断。
+     * 本机Couldn\'t load、一句超时(见 [SttSelectionController.CALL_ON_DEVICE_BUDGET_MS])orPackage被删了,这句Change走Cloud端,Phone不断。
      */
     private fun listenBackups(listen: VoiceModelRef): List<VoiceModelRef> {
         val chain = environment.stt.backupsFor(listen).filter(::listenableInCall)
@@ -177,14 +177,14 @@ class CascadeEngine(private val context: Context, private val environment: Voice
                     ?: throw VoiceModelError.Protocol(VoiceErrorCategory.UNSUPPORTED, "Speech is not WAV audio")
                 CascadeVoiceSession.PcmAudioOut(Pcm16.toBytes(wav.samples), wav.sampleRate)
             },
-            // Phone里边合成边播(Read aloudServerSupported流式 PCM", "Speed是Default时),第一块Sound一到就FromSpeak
+            // Phone里边合成边播(Read aloudServerSupported流式 PCM、Speed是Default时),第一块Sound一到就FromSpeak
             speakStream = if (use == CallUse.Phone) streamSpeaker(speakRef, voice, speed) else null,
             // Settings里的Mute时长是给 App 里Voice call的;PhoneOther partySpeak完 0.7 秒就算一句,User设得Shorter时照User的
             silenceMs = (if (use == CallUse.Phone) minOf(s.silenceMs, PHONE_SILENCE_MS) else s.silenceMs)
                 .coerceIn(VoiceSelections.MIN_SILENCE_MS, VoiceSelections.MAX_SILENCE_MS),
             bargeIn = s.bargeIn,
             // 运营商Phone会把 Vexia Zovex 自己的Sound晚一点传回来:真正播完(Play端回报进度)后这段Time内的Sound仍按 Vexia Zovex 在Speak判断,
-            // 再过 [PHONE_STRICT_TAIL_MS] 只认更响", "更长的Sound(开口门槛放Low后,迟到的回声更容易被当成Other party开口)
+            // 再过 [PHONE_STRICT_TAIL_MS] 只认更响、更长的Sound(开口门槛放Low后,迟到的回声更容易被当成Other party开口)
             echoTailMs = if (use == CallUse.Phone) PHONE_ECHO_TAIL_MS else 0L,
             strictTailMs = if (use == CallUse.Phone) PHONE_STRICT_TAIL_MS else 0L,
             listenLevels = if (use == CallUse.Phone) PHONE_LEVELS else null,
@@ -195,7 +195,7 @@ class CascadeEngine(private val context: Context, private val environment: Voice
     }
 
     /**
-     * 能边合成边出声的Read aloud(Server回 PCM 分块,见 [StreamingTtsModel]);Not supported流式", "orSpeed不是Default时为 null,照旧整句合成。
+     * 能边合成边出声的Read aloud(Server回 PCM 分块,见 [StreamingTtsModel]);Not supported流式、orSpeed不是Default时为 null,照旧整句合成。
      * 流式请求被拒时 [StreamingTtsModel.streamAudio] 自己退回整句合成,交一份完整Audio。
      */
     private fun streamSpeaker(ref: VoiceModelRef, voice: String?, speed: Float?): ((String) -> Flow<CascadeVoiceSession.PcmAudioOut>)? {
@@ -221,7 +221,7 @@ class CascadeEngine(private val context: Context, private val environment: Voice
     internal companion object {
         const val TAG = "VexiaZovexCascade"
         /**
-         * 线路回声晚到的量。Play进度到的是本机Play轨,Sound还要经基带编码", "网络到Other party(Other party话机or网络里的二四线转Use处反射)再回来:
+         * 线路回声晚到的量。Play进度到的是本机Play轨,Sound还要经基带编码、网络到Other party(Other party话机or网络里的二四线转Use处反射)再回来:
          * 移动网络单程口到耳延迟常在 150–250ms(ITU-T G.114 建议单程不超过 150ms),往返 300–500ms,
          * 再加Down行录音缓冲和进度回报的Interval(约 100ms),取 600ms。Other party在 Vexia Zovex Speak完 600ms 后开口不受影响。
          */
@@ -232,14 +232,14 @@ class CascadeEngine(private val context: Context, private val environment: Voice
          */
         /**
          * PhoneDown行录音(VOICE_DOWNLINK / 重定向)比PhoneMicrophoneSmall得多:线路底噪约 3e-5,Other party轻声Talk只有 0.0015 UpDown,
-         * 0.004 的开口门槛会把轻声的后半句整句漏掉。开口 0.0008(仍是底噪的 25 倍以Up)", "保持 0.00056;
-         * Other party那头的电视", "马路声由相对门限挡住:TalkMediumLow于这句话自己音量的 5% 算Mute,不会把一句话一直拖着。
+         * 0.004 的开口门槛会把轻声的后半句整句漏掉。开口 0.0008(仍是底噪的 25 倍以Up)、保持 0.00056;
+         * Other party那头的电视、马路声由相对门限挡住:TalkMediumLow于这句话自己音量的 5% 算Mute,不会把一句话一直拖着。
          * 底噪Down限放到 2e-5,自适应底噪才跟得Up线路的真实底噪。单测 UtterancePhoneLevelsTest 按实测电平Verify。
          */
         val PHONE_LEVELS = UtteranceDetector.Levels(start = 0.0008f, keep = 0.00056f, relativeKeep = 0.05f, minFloor = 0.00002f)
         /** Phone断句:Other partySpeak完这么久就算一句。 */
         const val PHONE_SILENCE_MS = 700
-        /** 回声尾巴之后再这么久,只认更响", "更长的Sound(UtteranceDetector 的 strict 门槛)。 */
+        /** 回声尾巴之后再这么久,只认更响、更长的Sound(UtteranceDetector 的 strict 门槛)。 */
         const val PHONE_STRICT_TAIL_MS = 1_500L
     }
 }

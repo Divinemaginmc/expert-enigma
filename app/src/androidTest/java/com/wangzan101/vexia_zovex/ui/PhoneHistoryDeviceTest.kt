@@ -27,7 +27,7 @@ class PhoneHistoryDeviceTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
     @get:Rule val compose = createComposeRule()
 
-    /** 历史一直开着:连Up的Computer凭令牌就能读Conversations", "Run records和 Trace,页面UpNone开关。 */
+    /** 历史一直开着:连Up的Computer凭令牌就能读Conversations、Run records和 Trace,页面UpNone开关。 */
     @Test fun connectedComputerReadsSavedHistoryAndTraceThroughTheRunningServer() {
         val app = ApplicationProvider.getApplicationContext<VexiaZovexApp>()
         val runtime = app.mcp
@@ -53,7 +53,7 @@ class PhoneHistoryDeviceTest {
                 return client.newCall(request.build()).execute().use { it.code to JSONObject(it.body!!.string()) }
             }
             assertEquals(401, get("/history/conversations", false).first)
-            assertTrue(get(" ").second.getBoolean("history_enabled"))
+            assertTrue(get("").second.getBoolean("history_enabled"))
             val turns = get("/history/conversations/$conversation")
             assertEquals(200, turns.first)
             assertEquals(record.runId, turns.second.getJSONArray("turns").getJSONObject(0).getString("run_id"))

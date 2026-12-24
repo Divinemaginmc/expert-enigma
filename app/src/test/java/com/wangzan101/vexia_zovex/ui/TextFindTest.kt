@@ -19,7 +19,7 @@ class TextFindTest {
     }
 
     @Test fun emptyQueryFindsNothing() {
-        assertEquals(emptyList<IntRange>(), findRanges("abc", " "))
-        assertEquals(emptyList<IntRange>(), findRanges(" ", "a"))
+        assertEquals(emptyList<IntRange>(), findRanges("abc", ""))
+        assertEquals(emptyList<IntRange>(), findRanges("", "a"))
     }
 }

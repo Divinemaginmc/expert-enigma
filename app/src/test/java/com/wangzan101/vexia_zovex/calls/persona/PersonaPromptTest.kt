@@ -8,7 +8,7 @@ import org.junit.Test
 
 class PersonaPromptTest {
     private val cfg = CallPersonaConfig(enabled = true, ownerName = "李女士",
-        owner = listOf(OwnerItem("Phone", "13800000000", true), OwnerItem("常用Address", "某路 1 号", false), OwnerItem("车牌", " ", true)))
+        owner = listOf(OwnerItem("Phone", "13800000000", true), OwnerItem("常用Address", "某路 1 号", false), OwnerItem("车牌", "", true)))
 
     @Test
     fun blockCarriesPersonaRulesAndOnlyTheDetailsThatAreOn() {
@@ -28,7 +28,7 @@ class PersonaPromptTest {
 
     @Test
     fun unnamedOwnerIsCalledTheOwnerInThePromptButNotOutLoud() {
-        val unnamed = cfg.copy(ownerName = " ")
+        val unnamed = cfg.copy(ownerName = "")
         assertTrue("机主的 AI 秘书" in PersonaPrompt.systemBlock(unnamed, standard = true, outgoing = true))
         assertNull(PersonaPrompt.spoken("我是${PersonaDefaults.OWNER}的 AI 秘书", unnamed))
         assertEquals("嗯，OK。", PersonaPrompt.spoken("嗯，OK。", unnamed))

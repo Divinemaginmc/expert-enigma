@@ -41,7 +41,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexSize
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** Chat页RightUp角 ⋯:Skydive live control", "通话Records", "这个Conversations里的事", "AutomaticRead aloud", "通话Settings", "Export conversation(Conversations里有Messages时才有)。New chat在顶栏的笔和Sidebar里,这里不重复。 */
+/** Chat页RightUp角 ⋯:Skydive live control、通话Records、这个Conversations里的事、AutomaticRead aloud、通话Settings、Export conversation(Conversations里有Messages时才有)。New chat在顶栏的笔和Sidebar里,这里不重复。 */
 @Composable
 internal fun ChatMoreMenu(
     haze: HazeState?,
@@ -140,7 +140,7 @@ internal fun deskTaskItems(exchanges: List<Exchange>, active: List<DeskTaskView>
     }.asReversed()
 }
 
-/** 「这个Conversations里的事」:每件一行(Name", "原话", "还On it的标阶段);点一行进它的Run records。[titles] 是各件会话起OKTitle。 */
+/** 「这个Conversations里的事」:每件一行(Name、原话、还On it的标阶段);点一行进它的Run records。[titles] 是各件会话起OKTitle。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DeskTasksSheet(items: List<DeskTaskItem>, titles: Map<String, String>, onPick: (DeskTaskItem) -> Unit, onDismiss: () -> Unit) {

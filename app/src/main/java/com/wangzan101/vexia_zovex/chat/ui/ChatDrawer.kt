@@ -64,7 +64,7 @@ import com.wangzan101.vexia_zovex.ui.theme.WordmarkWeight
 
 /**
  * Sidebar:从起始边随Chat卡片一起滑出。顶部Left边是标志,Right边是Settings(要处理的问题or有New版时带Small红点);
- * Down面是功能列表(Long-press to reorder,「More」那一行是分界线),再Down面是Running", "Project", "Pin和Recent的Conversations;
+ * Down面是功能列表(Long-press to reorder,「More」那一行是分界线),再Down面是Running、Project、Pin和Recent的Conversations;
  * 最底Down悬着Search框和New chat两块玻璃,Conversations从它们Down面滚过。点Search框进入Search:功能列表Collapse,只列结果,Search栏跟着键盘Move up。
  * Open和关Up由外面的抽屉管,这里只摆Content,点了什么交给回调。
  */
@@ -73,7 +73,7 @@ fun ChatDrawer(
     check: Prerequisites.Check,
     sections: DrawerSections,
     /** Search框里的字;非空时Sidebar进入Search results,入口区让位给结果。 */
-    query: String = " ",
+    query: String = "",
     onQueryChange: (String) -> Unit = {},
     /** Current查询的结果;还没搜完时 [DrawerSearch.searching] 为真。 */
     search: DrawerSearch? = null,
@@ -91,7 +91,7 @@ fun ChatDrawer(
     onBrowser: () -> Unit = {},
     onTeach: () -> Unit = {},
     onCalls: () -> Unit = {},
-    /** 让 AI 用 Vexia Zovex", "Messaging channels:和Settings里进去的是同一页。 */
+    /** 让 AI 用 Vexia Zovex、Messaging channels:和Settings里进去的是同一页。 */
     onConnectAi: () -> Unit = {},
     onChannels: () -> Unit = {},
     onSettings: () -> Unit,
@@ -99,7 +99,7 @@ fun ChatDrawer(
     onAbout: () -> Unit = {},
     /** 有New版:SettingsLeft边出「Update」按钮,点开New版Speak明。 */
     onUpdate: (() -> Unit)? = null,
-    /** Long-pressing一条存过的Conversations:在它原地弹出ActionsMenu(Pin", "Rename chat", "Delete);带Up那一行在窗口里的Location和LargeSmall。 */
+    /** Long-pressing一条存过的Conversations:在它原地弹出ActionsMenu(Pin、Rename chat、Delete);带Up那一行在窗口里的Location和LargeSmall。 */
     onActions: (DrawerConversation, Rect) -> Unit = { _, _ -> },
     /** Select模式:每行Left边出现勾选框,点一行是勾选;底部Use成「已选 N 条 / Select all / Delete」。 */
     selecting: Boolean = false,
@@ -164,7 +164,7 @@ fun ChatDrawer(
         ) {
             VexiaZovexLogo(28.dp, shape = SquircleShape)
             Spacer(Modifier.width(10.dp))
-            // 系统字", "Medium等字重:「Vexia Zovex」只是署名,不抢Down面的功能
+            // 系统字、Medium等字重:「Vexia Zovex」只是署名,不抢Down面的功能
             Text("Vexia Zovex", style = VexiaZovexType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
             Spacer(Modifier.weight(1f))
             // Select从Long-pressingMenu进;进去以后这里Use成「Cancel」,Back键同样能退出
@@ -177,7 +177,7 @@ fun ChatDrawer(
         Spacer(Modifier.height(10.dp))
         // User自己的东西和常用功能;Settings里只放Configuring
         val entries = listOf(
-            // 在Phone外面找 Vexia Zovex:别的 AI 来用它", "从Chat软件发任务;地球留给Browser,这里用链接和Conversations气泡
+            // 在Phone外面找 Vexia Zovex:别的 AI 来用它、从Chat软件发任务;地球留给Browser,这里用链接和Conversations气泡
             DrawerEntry("connect", VexiaZovexIcons.Link, stringResource(R.string.mcp_title), "drawer-connect-ai", onConnectAi),
             DrawerEntry("channels", VexiaZovexIcons.Chats, stringResource(R.string.messaging_channels_title), "drawer-channels", onChannels),
             DrawerEntry("saved", VexiaZovexIcons.Star, stringResource(R.string.recommendations_title), "drawer-saved-tasks", onSavedTasks),
@@ -261,7 +261,7 @@ fun ChatDrawer(
                             }
                         }
                     } else {
-                        // 功能列表一直占着第一项,Search", "Select时只是不画:整项拿掉再放回会让列表按Down一项定位,回来时功能列表被滚到Up面看不见
+                        // 功能列表一直占着第一项,Search、Select时只是不画:整项拿掉再放回会让列表按Down一项定位,回来时功能列表被滚到Up面看不见
                         item("nav") {
                             if (!searchMode && !selecting) {
                                 Column {
@@ -351,7 +351,7 @@ fun ChatDrawer(
                 query = query, onQueryChange = onQueryChange,
                 onFocusChange = { searchFocused = it },
                 onCancel = {
-                    onQueryChange(" ")
+                    onQueryChange("")
                     focusManager.clearFocus()
                 },
                 settingsDot = !readiness(check).second,

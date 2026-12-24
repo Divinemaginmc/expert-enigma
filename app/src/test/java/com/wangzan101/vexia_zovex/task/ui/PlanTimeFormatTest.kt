@@ -75,8 +75,8 @@ class PlanTimeFormatTest {
             assertTrue(pattern12, "'h'" in pattern12)
             assertEquals("21 h 30", fmt(LocalTime.of(21, 30), use24Hour = true, Locale.CANADA_FRENCH))
         }
-        assertTrue(pattern12, pattern12.replace("'h'", " ").contains('a'))
-        assertFalse(pattern24, pattern24.replace("'h'", " ").contains('a'))
+        assertTrue(pattern12, pattern12.replace("'h'", "").contains('a'))
+        assertFalse(pattern24, pattern24.replace("'h'", "").contains('a'))
     }
 
     @Test
@@ -114,7 +114,7 @@ class PlanTimeFormatTest {
         // 半Small时偏移
         assertTrue(PlanTimeFormat.searchZones(index, "+5:30", "UTC").any { it.id == "Asia/Kolkata" })
 
-        val all = PlanTimeFormat.searchZones(index, " ", "Europe/London")
+        val all = PlanTimeFormat.searchZones(index, "", "Europe/London")
         assertEquals("Europe/London", all.first().id)
         assertEquals(index.size, all.size)
         assertEquals("GMT", PlanTimeFormat.zoneOffsetLabel(ZoneId.of("UTC"), now))

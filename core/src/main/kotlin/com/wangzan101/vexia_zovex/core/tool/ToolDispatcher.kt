@@ -34,10 +34,10 @@ import com.wangzan101.vexia_zovex.core.safety.guard.OffScreenGuard
 
 /**
  * Tool calling的入口:解析参数,按Name在 [ToolRegistry] 里找到Tools执行,再做所有Tools共用的收尾
- * (动作之后附屏幕", "清掉View image得来的点", "动作清单", "Check材料)。具体Tools都在各自的Capabilities里,这里不认识。
+ * (动作之后附屏幕、清掉View image得来的点、动作清单、Check材料)。具体Tools都在各自的Capabilities里,这里不认识。
  * 由装配层按本任务的Capabilities造出来:[tools] 是AllTools(按发给Model的顺序),[sections] 是系统Notes词各组段落(按拼接顺序)。
  *
- * 有界面的Capabilities(Phone", "Web)的界面Status不在这里:装配层给一个 [SurfaceLayer],分发器每次Calls前后只经它做界面Up的事。
+ * 有界面的Capabilities(Phone、Web)的界面Status不在这里:装配层给一个 [SurfaceLayer],分发器每次Calls前后只经它做界面Up的事。
  * 每次Calls前按Tools所属的屏Remember在Actions哪块屏([aim]),用错了屏的编号时不交给Port,直接Speak明该用哪一套Tools。
  */
 class ToolDispatcher internal constructor(
@@ -50,7 +50,7 @@ class ToolDispatcher internal constructor(
     /** Rename chat前的Tools名怎么认(见 [LegacyNames])。 */
     formerPrefix: Map<String, String> = emptyMap(),
     renamed: Map<String, String> = emptyMap(),
-    /** 去掉了", "None替代Tools的旧名 → Now该怎么做(见 [LegacyNames])。 */
+    /** 去掉了、None替代Tools的旧名 → Now该怎么做(见 [LegacyNames])。 */
     retired: Map<String, String> = emptyMap(),
     /** 整个Use了Name的旧名 → Now的Name(见 [LegacyNames])。 */
     moved: Map<String, List<String>> = emptyMap(),
@@ -62,7 +62,7 @@ class ToolDispatcher internal constructor(
     internal val ctx = ToolContext(
         config, evidenceLog, ToolIndex(tools), capabilities.firstNotNullOfOrNull { it.scripts }, shots,
     )
-    /** 有界面的Capabilities(Phone", "Web)共用的那一层;界面Up的事都经它。 */
+    /** 有界面的Capabilities(Phone、Web)共用的那一层;界面Up的事都经它。 */
     private val surfaces = surfaceLayer(ctx)
 
     init {
@@ -86,7 +86,7 @@ class ToolDispatcher internal constructor(
     /** 本任务真的用过的Capabilities组(调过组里的Tools;单用就够的入口不算):Down一轮开局据此预先Expand。 */
     private val usedGroups = linkedSetOf<String>()
 
-    /** 本任务给了Tools", "却一个入口都没给的组(Read only的任务里跑命令不给):不收,一From就Expand,免得整组看不见。 */
+    /** 本任务给了Tools、却一个入口都没给的组(Read only的任务里跑命令不给):不收,一From就Expand,免得整组看不见。 */
     private val entryless: Set<String> by lazy { folding.filter { registry.members(it).isNotEmpty() && !registry.hasEntry(it) }.toSet() }
 
     /** 已Expand的Capabilities组(不含 [ToolGroups.SCREENS])。 */
@@ -113,15 +113,15 @@ class ToolDispatcher internal constructor(
     private fun openSet(): Set<String> = expanded.let { e -> if (e.any { it in screenGroups }) e + ToolGroups.SCREENS else e }
 
     /**
-     * 此刻发给Model的Tools:一直都在的", "Expand了的组(全文),收着的组只给入口(短Speak明),顺序固定(见 [ToolGroups])。
-     * [screenExtra] 是循环自己另给的", "随有屏幕的组一起出现的定义(一次多步)。[all] 时当每组都Expand了。
+     * 此刻发给Model的Tools:一直都在的、Expand了的组(全文),收着的组只给入口(短Speak明),顺序固定(见 [ToolGroups])。
+     * [screenExtra] 是循环自己另给的、随有屏幕的组一起出现的定义(一次多步)。[all] 时当每组都Expand了。
      */
     fun offeredNow(screenExtra: List<ToolSpec> = emptyList(), all: Boolean = false): List<ToolSpec> =
         registry.layered(if (all) folding.toSet() + ToolGroups.SCREENS else openSet(), if (screenGroups.isEmpty()) emptyMap() else mapOf(ToolGroups.SCREENS to screenExtra)).let {
             if (screenGroups.isEmpty()) it + screenExtra else it
         }
 
-    /** Rename chat前的Tools名 → Now的Name;读旧的个人Skills", "How-tos时用,Calls旧名时NotesNew名。 */
+    /** Rename chat前的Tools名 → Now的Name;读旧的个人Skills、How-tos时用,Calls旧名时NotesNew名。 */
     val legacy = LegacyNames(ctx.tools, formerPrefix, renamed, retired, moved)
 
     /** Vision model;为空(Settings里NoneCan see images的Model)时不提供视觉类Tools。 */
@@ -139,7 +139,7 @@ class ToolDispatcher internal constructor(
     /** RecentIn use的那个有界面的Capabilities的 id;任务From时是第一个(Phone)。 */
     val surface: String get() = surfaces.current
 
-    /** 运行Status里写的此刻那个地方的Versions(Web的Mobile", "Desktop);Noneor读不到为 null。 */
+    /** 运行Status里写的此刻那个地方的Versions(Web的Mobile、Desktop);Noneor读不到为 null。 */
     suspend fun placeMode(): String? = surfaces.mode()
 
     /** 本任务提供跑SkillsScript的Tools(参考资料的附注按它写)。 */
@@ -164,7 +164,7 @@ class ToolDispatcher internal constructor(
 
     fun definitions(): List<ToolSpec> = registry.definitions()
 
-    /** 只有显式标为可并行", "又Don’t useCurrent屏幕和审批流程的读Tools才可同批执行。 */
+    /** 只有显式标为可并行、又Don’t useCurrent屏幕和审批流程的读Tools才可同批执行。 */
     internal fun parallelSafe(name: String, args: JsonObject = JsonObject(emptyMap())): Boolean {
         val tool = registry[name] ?: return false
         return tool.concurrency == Concurrency.ParallelSafe && tool.risk == Risk.Read && !tool.composite &&
@@ -172,19 +172,19 @@ class ToolDispatcher internal constructor(
             !tool.routable && !tool.showsScreenAfter && !tool.reportsEffect
     }
 
-    /** 会Change变屏幕", "页面Status(要过锁屏/Pause关卡):由Tools声明的风险推出。 */
+    /** 会Change变屏幕、页面Status(要过锁屏/Pause关卡):由Tools声明的风险推出。 */
     fun writesScreen(name: String): Boolean = registry.declared(name)?.writesScreen == true
 
     /** 不动屏幕的Tools(Sandbox一类):不进屏幕守卫,由各自的守卫另管;结果里的图是Files。 */
     fun offScreen(name: String): Boolean = registry.declared(name)?.offScreen == true
 
-    /** Model给这次Calls写的用意(附加的 reason 参数);Tools自己有叫 reason 的字段", "没写or写空时为 null。 */
+    /** Model给这次Calls写的用意(附加的 reason 参数);Tools自己有叫 reason 的字段、没写or写空时为 null。 */
     fun callReason(name: String, args: JsonObject): String? {
         if (registry.declared(name)?.def?.ownReason == true) return null
         return (args["reason"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.ifEmpty { null }
     }
 
-    /** 按Name查Tools的声明(动作", "能否批量", "界面Up的Speak法……)。 */
+    /** 按Name查Tools的声明(动作、能否批量、界面Up的Speak法……)。 */
     val index: ToolIndex get() = ctx.tools
 
     /** 能放进 do_steps 的Tools名,按定义里列出的顺序。 */
@@ -196,7 +196,7 @@ class ToolDispatcher internal constructor(
     /** 这个Tools作用在哪块屏Up(屏幕Tools的Capabilities id);不是屏幕Tools为 null。 */
     fun surfaceOf(name: String): String? = surfaces.surfaceOf(registry.declared(name))
 
-    /** 自己不动界面", "里面的动作一个个经执行入口回来(页面Script)。 */
+    /** 自己不动界面、里面的动作一个个经执行入口回来(页面Script)。 */
     fun composite(name: String): Boolean = registry.declared(name)?.composite == true
 
     /** 见 [AgentTool.boundedInside]。 */
@@ -205,7 +205,7 @@ class ToolDispatcher internal constructor(
     /** 不可逆判定按什么看这个Tools的目标;只有声明为 External 的Tools有。 */
     fun gateTarget(name: String): GateTarget? = registry.declared(name)?.takeIf { it.risk == Risk.External }?.gateTarget
 
-    /** 循环每次裁剪", "压缩历史后告诉分发器Model还看得到哪些Read(按编号);差异的 base 不在其Medium时发全量。 */
+    /** 循环每次裁剪、压缩历史后告诉分发器Model还看得到哪些Read(按编号);差异的 base 不在其Medium时发全量。 */
     fun setVisibleObservations(readIds: Set<String>) = surfaces.setVisible(readIds)
 
     /**
@@ -220,12 +220,12 @@ class ToolDispatcher internal constructor(
     fun release(succeeded: Boolean) = surfaces.leave(succeeded)
 
     /**
-     * 用另一块屏的编号Actions这块屏的Tools:不交给Port,结果是 wrong_surface,Speak明编号属于哪块屏", "该用哪个Tools。
-     * 认不出编号是哪块屏的(过期太久", "拼错)时为 null,照常交给Tools(按过期处理)。
+     * 用另一块屏的编号Actions这块屏的Tools:不交给Port,结果是 wrong_surface,Speak明编号属于哪块屏、该用哪个Tools。
+     * 认不出编号是哪块屏的(过期太久、拼错)时为 null,照常交给Tools(按过期处理)。
      */
     fun misaimed(name: String, args: JsonObject): ToolExecution? = registry.declared(name)?.let { surfaces.misaimed(it, args, ctx.tools) }
 
-    /** Read only的Calls(Reading the screen", "报Error一类):Tools声明会Change变屏幕", "页面orSandbox的一律Refuse,那些只能经执行入口做。 */
+    /** Read only的Calls(Reading the screen、报Error一类):Tools声明会Change变屏幕、页面orSandbox的一律Refuse,那些只能经执行入口做。 */
     suspend fun executeRead(call: Part.ToolCall, step: Int? = null): ToolExecution {
         val tool = registry.declared(call.name)
         if (tool != null && (!tool.readOnly || !tool.readOnly(parseArgs(call.argsJson)))) {
@@ -235,9 +235,9 @@ class ToolDispatcher internal constructor(
     }
 
     /**
-     * [pass] 只有执行入口给得出(守卫", "关卡", "不可逆判定", "Records都在那里)。
+     * [pass] 只有执行入口给得出(守卫、关卡、不可逆判定、Records都在那里)。
      * [step]:循环的轮次编号,和折叠摘要的「第 N 步」一致;不给时按已执行的Calls数。
-     * [sub]:web_script 里的动作经它回到循环(守卫", "关卡", "Records照常);不给时Script里的动作一律不做。
+     * [sub]:web_script 里的动作经它回到循环(守卫、关卡、Records照常);不给时Script里的动作一律不做。
      */
     @Suppress("UNUSED_PARAMETER")
     suspend fun execute(call: Part.ToolCall, pass: ActionPass, step: Int? = null, sub: SubActions? = null): ToolExecution = dispatch(call, step, sub)
@@ -370,7 +370,7 @@ class ToolDispatcher internal constructor(
         ctx.pacedWaitMs = 0
         ctx.idleScrolls = 0
         var mcpConnector: String? = null
-        // 界面Up的准备(路线要的目标", "Change变界面的动作前先看一眼)与收尾都在界面一侧
+        // 界面Up的准备(路线要的目标、Change变界面的动作前先看一眼)与收尾都在界面一侧
         val result = surfaces.around(tool, args.o, inlineScreen) { reportsEffect ->
             // 嵌套Calls(页面Script里的动作):里层走过的Connection器归里层这次Calls,外层Restore自己那份
             val outerMcpConnector = ctx.mcpConnector
@@ -497,13 +497,13 @@ class ToolDispatcher internal constructor(
     /** 等此刻In use的那个地方稳定Down来,最多 [timeoutMs];读不到Status也照常Back。 */
     suspend fun settle(timeoutMs: Long, stableRevision: Long? = null) = surfaces.settle(timeoutMs, stableRevision)
 
-    /** 此刻In use的那个地方看得到的字(每个元素一条,不登记编号", "不ChangeModel手里的东西);读不到为空。 */
+    /** 此刻In use的那个地方看得到的字(每个元素一条,不登记编号、不ChangeModel手里的东西);读不到为空。 */
     suspend fun visibleText(): List<String> = surfaces.visibleText()
 
-    /** 在此刻In use的那个地方等到 [until] 成立(or看出意外", "到时限", "[interrupted]);见 [SurfaceLayer.waitUntil]。 */
+    /** 在此刻In use的那个地方等到 [until] 成立(or看出意外、到时限、[interrupted]);见 [SurfaceLayer.waitUntil]。 */
     suspend fun waitUntil(until: Until, clock: () -> Long, interrupted: () -> Boolean): UntilOutcome = surfaces.waitUntil(until, clock, interrupted)
 
-    /** 此刻这块屏Up要做一次对外动作(Send", "Submit)了:交给这块屏的Capabilities([Capability.onOutwardStart]),做完一定接着 [outwardEnd]。 */
+    /** 此刻这块屏Up要做一次对外动作(Send、Submit)了:交给这块屏的Capabilities([Capability.onOutwardStart]),做完一定接着 [outwardEnd]。 */
     fun outwardStart(site: String) {
         capabilities.firstOrNull { it.id == surface }?.onOutwardStart(ctx, site)
     }
@@ -536,7 +536,7 @@ class ToolDispatcher internal constructor(
         if (back.outcome == HandBackOutcome.complete) capabilities.forEach { it.onUserAnswered(ctx) }
     }
 
-    /** Current运行None法交给User接管(None人Value守", "子任务or通道送达Error):不MarkUser接手过,但留给Check器以免误信那一步已办成。 */
+    /** Current运行None法交给User接管(None人Value守、子任务or通道送达Error):不MarkUser接手过,但留给Check器以免误信那一步已办成。 */
     fun noteTakeoverUnavailable(reason: String) {
         val tool = ctx.tools.nameOf(Verb.HandToUser) ?: "hand_to_user"
         evidenceLog.noteTakeover("${stepLabel()} $tool($reason) None法接管,None人处理", handedOver = false)
@@ -549,7 +549,7 @@ class ToolDispatcher internal constructor(
     fun modelImage(img: ByteArray, screenshotId: Int?): Part = ModelImage.part(img, imageOps, screenshotId)
 
     /**
-     * Main modelCan see images时此刻In use的那个地方的一帧画面和它的编号(可回看);受保护页面", "Pay页不给,还什么都没Open", "拿不到时为 null。
+     * Main modelCan see images时此刻In use的那个地方的一帧画面和它的编号(可回看);受保护页面、Pay页不给,还什么都没Open、拿不到时为 null。
      * 回放Hand back时用它。
      */
     suspend fun imageNow(): Pair<ByteArray, Int>? = surfaces.imageNow()

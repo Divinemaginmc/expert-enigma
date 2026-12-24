@@ -86,7 +86,7 @@ class CallVoiceProfileStoreTest {
         val store = store(backend)
         val volc = store.save(CallVoiceProfile(id = "original", name = "Doubao"), credentials("volc-test"))
         val openAi = CallVoiceProfile(id = "openai", name = "OpenAI", protocol = CallVoiceProtocol.OPENAI_REALTIME,
-            model = OpenAiCallProtocol.MODEL, endpoint = OpenAiCallProtocol.ENDPOINT, speaker = " ")
+            model = OpenAiCallProtocol.MODEL, endpoint = OpenAiCallProtocol.ENDPOINT, speaker = "")
         assertTrue(runCatching { store.save(openAi.copy(id = volc.id)) }.isFailure)
         assertTrue(runCatching { store.save(openAi, VolcRealtimeCredentials(appId = "app", accessKey = "legacy")) }.isFailure)
         val saved = store.save(openAi, credentials("openai-test"))
@@ -112,7 +112,7 @@ class CallVoiceProfileStoreTest {
             store.save(CallVoiceProfile(id = "bad", name = "Bad", endpoint = "https://voice.example.com"))
         }.isFailure)
         assertEquals(VolcRealtimeConfig.DEFAULT_SPEAKER,
-            store.save(CallVoiceProfile(id = "blank-voice", name = "Blank voice", speaker = " ")).speaker)
+            store.save(CallVoiceProfile(id = "blank-voice", name = "Blank voice", speaker = "")).speaker)
     }
 
     @Test fun realtimeProfileUsesUserSuppliedModelAndSpeakerIds() {

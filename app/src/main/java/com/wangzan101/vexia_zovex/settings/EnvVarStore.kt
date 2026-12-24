@@ -15,7 +15,7 @@ import java.io.File
 
 /**
  * Settings › Environment variables:Name=Value 的键Value对,PluginsScript和Notes词钩子跑起来时经它拿到(如 `VEXIA_ZOVEX_TRANSLATE_BASE/KEY/MODEL`)。
- * Value可能含密钥,但按「功能前置", "安全后置」暂存明文;加密留作后置项。
+ * Value可能含密钥,但按「功能前置、安全后置」暂存明文;加密留作后置项。
  */
 class EnvVarStore(private val dir: File) {
     private val file = File(dir, FILE)

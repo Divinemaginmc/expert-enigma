@@ -19,13 +19,13 @@ import com.wangzan101.vexia_zovex.miniapp.ui.undoOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 管理页（Data source", "Change log）里不碰安卓的规则。 */
+/** 管理页（Data source、Change log）里不碰安卓的规则。 */
 class MiniAppManageTest {
     @Test fun undoOutcomeIsHonest() {
         assertEquals(UndoOutcome.Done, undoOutcome(ActionResult.Wrote(5, "undo", listOf(1L))))
         // Skipped了之后又Change过的字段：不能只Speak「Undone」
         assertEquals(UndoOutcome.Partial, undoOutcome(ActionResult.Wrote(5, "undo", listOf(1L), "skipped later edits: amount")))
-        // UndoInsert时那一行后来Change过：行删了", "Change动跟着没了，不Speak成「之后又Change过的没动」；和真Skipped的混在一起时仍是一部分
+        // UndoInsert时那一行后来Change过：行删了、Change动跟着没了，不Speak成「之后又Change过的没动」；和真Skipped的混在一起时仍是一部分
         assertEquals(UndoOutcome.EditsRemoved, undoOutcome(ActionResult.Wrote(5, "undo", listOf(1L), "removed later edits: note")))
         assertEquals(UndoOutcome.Partial, undoOutcome(ActionResult.Wrote(5, "undo", listOf(1L, 2L), "skipped later edits: entries#2.amount; removed later edits: entries#1.note")))
         assertEquals(UndoOutcome.AlreadyUndone, undoOutcome(ActionResult.Rejected("already_undone", "x")))

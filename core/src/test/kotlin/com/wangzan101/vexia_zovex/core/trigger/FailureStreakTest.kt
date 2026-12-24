@@ -15,7 +15,7 @@ class FailureStreakTest {
     @Test fun countsFailuresRightBeforeThisOne() {
         val now = w(50, ActionDispatched)
         val windows = listOf(w(10, Delivered), w(20, Failed), w(30, Skipped), w(40, Failed), now)
-        // 40", "20 Error,Medium间 30 是条件没满足Skipped,不打断;10 送达过,停
+        // 40、20 Error,Medium间 30 是条件没满足Skipped,不打断;10 送达过,停
         assertEquals(2, failureStreakBefore(windows, now.key))
     }
 

@@ -21,9 +21,9 @@ import com.wangzan101.vexia_zovex.proactive.LearnRunner.Companion.MARK_WEEK
 import com.wangzan101.vexia_zovex.proactive.LearnRunner.Companion.MARK_MONTH
 import com.wangzan101.vexia_zovex.proactive.LearnRunner.Companion.AUTO_SPANS_MAX
 
-// 学习:日/周/月摘要的读写", "Delete与触发
+// 学习:日/周/月摘要的读写、Delete与触发
 /**
- * 任务读存着的归纳用([NoticeSource.digests]):各天(各周", "各月)的归纳,New的在前;每份只给依据的 App 都还选着的句子,
+ * 任务读存着的归纳用([NoticeSource.digests]):各天(各周、各月)的归纳,New的在前;每份只给依据的 App 都还选着的句子,
  * 一句都给不出来的那份不列。条件和 [notices] 一样;存着的那份读不出来时为 null。在串行协程Up调。
  */
 internal fun LearnRunner.digests(which: DigestLevel): DigestsView? {
@@ -48,12 +48,12 @@ internal fun LearnRunner.digests(which: DigestLevel): DigestsView? {
 }
 
 /**
- * 要拿归纳去用(给任务", "挑该做哪一份)之前:过了留存期的先去掉,有去掉的就存。
+ * 要拿归纳去用(给任务、挑该做哪一份)之前:过了留存期的先去掉,有去掉的就存。
  * 到期不靠Scheduled器(息屏不干活),谁来读谁先清——不然不开「Vexia Zovex Got it什么」那一页,过期的归纳照样会被带进任务。
  */
 internal fun LearnRunner.freshDigest(): DigestPool? = loadedDigest()?.also { if (it.expire(dayOf(clock()))) saveDigest(it) }
 
-/** 没读出来时读一次;读不出来(密钥库一时Unavailable", "IO)为 null,Down次再试,绝不拿空的去盖Files。 */
+/** 没读出来时读一次;读不出来(密钥库一时Unavailable、IO)为 null,Down次再试,绝不拿空的去盖Files。 */
 internal fun LearnRunner.loadedDigest(): DigestPool? {
     digestPool?.let { return it }
     return try {
@@ -65,7 +65,7 @@ internal fun LearnRunner.loadedDigest(): DigestPool? {
             monthsFlow.value = it.spans(SpanKind.Month)
             removedFlow.value = removedOf(it)
             removedDaysFlow.value = it.removedDays()
-            // 记着的还没落盘的Delete(当时读不出来的", "删了没存Up的):Now补做。存Up了才从记着的里面划掉(见 saveDigest)
+            // 记着的还没落盘的Delete(当时读不出来的、删了没存Up的):Now补做。存Up了才从记着的里面划掉(见 saveDigest)
             val pending = purges.digestPurges
             if (pending.isNotEmpty()) {
                 applyDigestPurges(it, pending)
@@ -92,7 +92,7 @@ internal fun LearnRunner.saveDigest(pool: DigestPool): Boolean {
     return try {
         digestStore.save(pool.data())
         digestUnsaved = false
-        // 做过的Delete存Up了:不再记着,免得以后再做一遍", "把这之后New攒的也删掉
+        // 做过的Delete存Up了:不再记着,免得以后再做一遍、把这之后New攒的也删掉
         if (digestPurgesApplied.isNotEmpty()) {
             purges.digestPurges = purges.digestPurges - digestPurgesApplied
             digestPurgesApplied = emptySet()
@@ -147,7 +147,7 @@ internal fun LearnRunner.dropDigest() {
     purges.digestPurges = if (wipe("digest") { digestStore.wipe() }) emptySet() else setOf(MARK_ALL)
 }
 
-/** 话题没了:事件Up", "联系人Up都不再指着它。 */
+/** 话题没了:事件Up、联系人Up都不再指着它。 */
 internal fun LearnRunner.topicsGone(ids: Set<String>) {
     if (ids.isEmpty()) return
     buffer.forgetTopics(ids)
@@ -156,7 +156,7 @@ internal fun LearnRunner.topicsGone(ids: Set<String>) {
 }
 
 /**
- * Now该做哪一天的当日归纳(第 2 级):User刚要了「Today到Now的」(Today有句子才做);否则是Today之前", "有句子", "None yet完整归纳", "
+ * Now该做哪一天的当日归纳(第 2 级):User刚要了「Today到Now的」(Today有句子才做);否则是Today之前、有句子、None yet完整归纳、
  * 那天的Notifications也都做过分段归纳的最早的一天;都None,再看Today「到Now为止」的要不要Automatic做一份([DigestPool.todayAutoDue])。
  * 在这个进程里试过 [LearnTuning.DAY_TRIES_MAX] 次还不成的不再试。None为 null。
  */
@@ -178,7 +178,7 @@ internal fun LearnRunner.dayToDigest(now: Long): Pair<Long, Boolean>? {
     pool.dueDay(today) { d ->
         (dayTries[d] ?: 0) < LearnTuning.DAY_TRIES_MAX && (j == null || !j.hasPending(startOf(d), startOf(d + 1), eligible))
     }?.let { return it to false }
-    // Today的None等User去点:句子攒够了", "离Up一份够久了就Automatic做一份「到Now为止」的
+    // Today的None等User去点:句子攒够了、离Up一份够久了就Automatic做一份「到Now为止」的
     if ((partialTries[today] ?: 0) < LearnTuning.DAY_TRIES_MAX && pool.todayAutoDue(today, now)) return today to true
     return null
 }
@@ -204,7 +204,7 @@ internal fun LearnRunner.deleteDay(day: Long) {
 
 /**
  * 当日Messages归纳的第 2 级:把 [day] 这一天各个 App 的分段归纳合成一份。放进请求的只有第 1 级的句子,NoneNotifications原文。
- * Approve", "建Model", "Error后停一段都和别的批一样。
+ * Approve、建Model、Error后停一段都和别的批一样。
  */
 internal fun LearnRunner.sendDay(scope: CoroutineScope, day: Long, partial: Boolean) {
     val pool = loadedDigest() ?: return publish(LearnStatus.StoreUnavailable)
@@ -228,8 +228,8 @@ internal fun LearnRunner.sendDay(scope: CoroutineScope, day: Long, partial: Bool
 }
 
 /**
- * Now该做哪一周", "哪个月的归纳(第 3", "4 级):User刚要了「This week(This month)到Now的」(有东西可归纳才做);否则是已经过完", "
- * Down一级都Done", "None yet完整归纳的最早的一周,None该做的周再看月。Down一级一句话都None的,不问Model,直接记成做过了。
+ * Now该做哪一周、哪个月的归纳(第 3、4 级):User刚要了「This week(This month)到Now的」(有东西可归纳才做);否则是已经过完、
+ * Down一级都Done、None yet完整归纳的最早的一周,None该做的周再看月。Down一级一句话都None的,不问Model,直接记成做过了。
  * 在这个进程里试过 [LearnTuning.SPAN_TRIES_MAX] 次还不成的不再试。None为 null。
  */
 internal fun LearnRunner.spanToDigest(now: Long): Triple<SpanKind, Long, Boolean>? {
@@ -288,7 +288,7 @@ internal fun LearnRunner.digestWeek() {
 }
 
 /**
- * User点了「归纳This month到Now的」:先把Today", "This week(它算在这个月里的话)到Now的做了,再做这个月的。
+ * User点了「归纳This month到Now的」:先把Today、This week(它算在这个月里的话)到Now的做了,再做这个月的。
  * This week的归纳被User删掉了的话不顺带做回来(要的是这个月的,不是它);Today的同理(见 [DigestPool.todayStale])。
  */
 internal fun LearnRunner.digestMonth() {
@@ -315,7 +315,7 @@ internal fun LearnRunner.deleteSpan(kind: SpanKind, start: Long) {
 }
 
 /**
- * 当日Messages归纳的第 3", "4 级:把这一周各天的当日归纳(这个月各周的周归纳)合成一份。放进请求的只有Down一级的句子。
+ * 当日Messages归纳的第 3、4 级:把这一周各天的当日归纳(这个月各周的周归纳)合成一份。放进请求的只有Down一级的句子。
  * [partial] 为 true 是User要的「到Now为止」:Down一级里还没过完的那份也放进去。
  */
 internal fun LearnRunner.sendSpan(scope: CoroutineScope, kind: SpanKind, start: Long, partial: Boolean) {
@@ -332,7 +332,7 @@ internal fun LearnRunner.sendSpan(scope: CoroutineScope, kind: SpanKind, start: 
         },
         request = { model, lang, _ -> NoticeSpan(model, lang).digest(kind, start, input, appLabel) },
         apply = {
-            // 途Medium被删掉", "被清掉 App 的句子:依据过它的那几句由 setSpan 整句丢掉
+            // 途Medium被删掉、被清掉 App 的句子:依据过它的那几句由 setSpan 整句丢掉
             pool.setSpan(kind, start, input, it.lines, clock(), partial, it.brief)
             "${input.size} lines in, ${pool.span(kind, start)?.lines?.size ?: 0} lines, partial=$partial, brief=${pool.span(kind, start)?.brief?.isNotEmpty() == true}"
         },

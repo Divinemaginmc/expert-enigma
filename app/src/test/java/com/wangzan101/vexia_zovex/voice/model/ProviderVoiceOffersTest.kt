@@ -59,7 +59,7 @@ class ProviderVoiceOffersTest {
         assertEquals(setOf(VoiceCapability.STT, VoiceCapability.TTS), siliconFlow.flatMap { it.capabilities }.toSet())
         assertTrue(ProviderVoiceOffers.offers(provider(ProviderConfig.Kind.OpenAiCompat, "https://open.bigmodel.cn/api/paas/v4")).isNotEmpty())
         assertTrue(ProviderVoiceOffers.offers(provider(ProviderConfig.Kind.OpenAiCompat, "https://api.minimax.cn/v1")).any { it.tts?.endpoint == VoiceVendors.MINIMAX_CN })
-        // 同一主机的另一套 Key(智谱 Coding Plan)", "Key 不通用的(火山方舟)不借
+        // 同一主机的另一套 Key(智谱 Coding Plan)、Key 不通用的(火山方舟)不借
         assertTrue(ProviderVoiceOffers.offers(provider(ProviderConfig.Kind.OpenAiCompat, "https://open.bigmodel.cn/api/coding/paas/v4")).isEmpty())
         assertTrue(ProviderVoiceOffers.offers(provider(ProviderConfig.Kind.OpenAiCompat, "https://ark.cn-beijing.volces.com/api/v3")).isEmpty())
     }
@@ -79,7 +79,7 @@ class ProviderVoiceOffersTest {
         val owned = object : VoiceOwnedAccountSource {
             override fun read(secretId: String): VoiceCredentials? = null
             override fun credentialsConfigured(secretId: String) = false
-            override fun configurationToken(secretId: String) = " "
+            override fun configurationToken(secretId: String) = ""
         }
         val snapshot = store.state.value
         val service = snapshot.services.single { it.id == ref.serviceId }

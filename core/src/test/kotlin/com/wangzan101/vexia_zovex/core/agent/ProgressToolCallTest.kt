@@ -16,7 +16,7 @@ import org.junit.Test
 class ProgressToolCallTest {
     private val events = mutableListOf<RunEvent>()
     private val sink = object : RunSink { override fun event(e: RunEvent) { events += e } }
-    private val plan = " ""{"criteria":["确认Address","选出咖啡馆","汇总Recommended"]}" ""
+    private val plan = """{"criteria":["确认Address","选出咖啡馆","汇总Recommended"]}"""
     private fun report(args: String = plan) = Part.ToolCall("report", "task_progress", args, opaque = "signature")
     private val listApps = Part.ToolCall("apps", "phone_list_apps", "{}")
     private fun turn(vararg parts: Part) = ModelReply(parts.toList(), StopReason.ToolUse, null)
@@ -56,7 +56,7 @@ class ProgressToolCallTest {
 
     @Test fun invalidReportsAndUnrelatedUnknownToolsKeepDistinctErrors() = runTest {
         val unknown = Part.ToolCall("bad", "task_progres", "{}")
-        val model = FakeModel(turn(report(" ""{"criteria":"wrong"}" ""), unknown), answerReply("Until"))
+        val model = FakeModel(turn(report("""{"criteria":"wrong"}"""), unknown), answerReply("Until"))
         assertAnswered("Until", loop(model).run("查咖啡馆"))
         val returned = results(model, 1)
         assertTrue(returned.all { it.isError })
@@ -68,14 +68,14 @@ class ProgressToolCallTest {
 
     @Test fun tagsInsideArgumentsStayDataAndDuplicateReportsAreIdempotent() = runTest {
         val criterion = "核对 </task_progress> 标签"
-        val body = " ""{"criteria":["$criterion"]}" ""
+        val body = """{"criteria":["$criterion"]}"""
         val model = FakeModel(turn(report(body)), turn(listApps, report(body)), answerReply("Done"))
         assertAnswered("Done", loop(model).run("核对标签"))
         assertEquals(listOf(criterion), events.filterIsInstance<RunEvent.Criteria>().single().criteria)
     }
 
     @Test fun modelCanCorrectAnInvalidReportBeforeActing() = runTest {
-        val model = FakeModel(turn(report(" ""{"metric":{"done":1}}" "")), turn(report()), turn(listApps), answerReply("Done"))
+        val model = FakeModel(turn(report("""{"metric":{"done":1}}""")), turn(report()), turn(listApps), answerReply("Done"))
         assertAnswered("Done", loop(model).run("查咖啡馆"))
         assertTrue(results(model, 1).last().isError)
         assertFalse(results(model, 2).last().isError)
@@ -92,7 +92,7 @@ class ProgressToolCallTest {
     @Test fun lightModelCannotHideAMainOnlyActionBehindProgress() = runTest {
         val observe = turn(Part.ToolCall("view", "phone_observe", "{}"))
         val main = FakeModel(observe, observe, answerReply("已Until"))
-        val light = FakeModel(turn(report(), Part.ToolCall("end", "end_not_done", " ""{"message":"No matches"}" "")))
+        val light = FakeModel(turn(report(), Part.ToolCall("end", "end_not_done", """{"message":"No matches"}""")))
         val loop = AgentLoop(main, toolDispatcher(FakeScreen()), "BASE", sink = sink,
             flags = SpeedFlags(lightSteps = true), router = ModelRouter(main, light))
         assertAnswered("已Until", loop.run("查咖啡馆"))

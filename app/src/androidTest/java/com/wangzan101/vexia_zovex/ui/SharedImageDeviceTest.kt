@@ -28,7 +28,7 @@ import com.wangzan101.vexia_zovex.settings.ui.models.use
 
 @RunWith(AndroidJUnit4::class)
 class SharedImageDeviceTest {
-    /** 走真实 ACTION_SEND", "系统Content URI 和生产 Activity,确认Images只进私有草稿,不Automatic启动任务。 */
+    /** 走真实 ACTION_SEND、系统Content URI 和生产 Activity,确认Images只进私有草稿,不Automatic启动任务。 */
     @Test
     fun imageShareBecomesPrivateDraftWithoutStartingTask() {
         val encoded = ByteArrayOutputStream()
@@ -47,7 +47,7 @@ class SharedImageDeviceTest {
 
     @Test
     fun plainTextFileWithoutCaptionIsAnAttachment() {
-        checkFileShare(MediaStore.Downloads.EXTERNAL_CONTENT_URI, "清单.txt", "text/plain", "第一项".toByteArray(), " ")
+        checkFileShare(MediaStore.Downloads.EXTERNAL_CONTENT_URI, "清单.txt", "text/plain", "第一项".toByteArray(), "")
     }
 
     @Test
@@ -198,7 +198,7 @@ class SharedImageDeviceTest {
             val conversationId = app.conversations.newConversation()
             scenario.onActivity {
                 app.chat.openConversation(conversationId)
-                app.chat.input(" ")
+                app.chat.input("")
             }
             instrumentation.waitForIdleSync()
 

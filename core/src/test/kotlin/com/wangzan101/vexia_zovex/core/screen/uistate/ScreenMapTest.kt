@@ -14,7 +14,7 @@ import org.junit.Test
 class ScreenMapTest {
     private fun screen(nodes: List<UiTreeNode>) = ScreenSnapshot(
         "p1", "com.example", listOf(
-            UiElement("@e1", "Button", " ", 200, 150, listOf(100, 100, 300, 200), null, true, false, false),
+            UiElement("@e1", "Button", "", 200, 150, listOf(100, 100, 300, 200), null, true, false, false),
         ), 1080, 2400, windows = listOf(
             UiWindowTree(7, "application", 1, null, "com.example", true, true, nodes),
         ),

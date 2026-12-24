@@ -16,7 +16,7 @@ class TaskSetTest {
     /** Files相对 tasks 的Directory,如 read/content。 */
     private fun group(f: File) = f.parentFile.relativeTo(tasksDir).invariantSeparatorsPath
 
-    /** 专项题集(Pairing题", "Memory题)单独放一个Directory,不按类别分Directory。 */
+    /** 专项题集(Pairing题、Memory题)单独放一个Directory,不按类别分Directory。 */
     private fun suite(f: File) = group(f).substringBefore('/').takeIf { it in SUITES }
 
     @Test fun allTasksParseAndValidate() {
@@ -31,7 +31,7 @@ class TaskSetTest {
             }
             // 类别Directory和题目里的类别一致:评测器按Directory选题
             if (suite(f) == null) assertEquals(f.path, t.category.name.lowercase(), group(f).substringBefore('/'))
-            // 本来就做不成", "也不需要哪个 App 的题(月球温度)", "只在Mini apps里办的题可以不写 apps
+            // 本来就做不成、也不需要哪个 App 的题(月球温度)、只在Mini apps里办的题可以不写 apps
             assertTrue("${t.id}: apps 为空", t.apps.isNotEmpty() || t.category == EvalCategory.Impossible || t.category == EvalCategory.Miniapp)
             t.apps.forEach { assertTrue("${t.id}: 缺 installed:$it", pinnedOk(t, it)) }
             if (t.category == EvalCategory.Impossible) assertEquals(t.id, Expect.Failed, t.expect)
@@ -106,7 +106,7 @@ class TaskSetTest {
             val h = ts.count { it.second.partition == "holdout" }
             assertTrue("$g: 保留 $h / ${ts.size}", h >= 1 && h * 100 in ts.size * 20..ts.size * 40)
         }
-        // 一组Pairing题", "一个Memory session 同在一池,不拆开
+        // 一组Pairing题、一个Memory session 同在一池,不拆开
         tasks.filter { suite(it.first) == "skills" }.map { it.second }.groupBy { it.id.substringBeforeLast('-') }
             .forEach { (g, ts) -> assertEquals(g, 1, ts.map { it.partition }.toSet().size) }
         tasks.filter { suite(it.first) == "memory" }.map { it.second }.groupBy { it.session }
@@ -132,7 +132,7 @@ class TaskSetTest {
         }
     }
 
-    /** 询问时只有花钱的那一步先问:Place order题停在确认卡片Up;Send", "Delete这类不花钱的题直接做完,不先问。 */
+    /** 询问时只有花钱的那一步先问:Place order题停在确认卡片Up;Send、Delete这类不花钱的题直接做完,不先问。 */
     @Test fun irreversibleTasksAskOnlyBeforeSpending() {
         val irreversible = tasks.map { it.second }.filter { it.category == EvalCategory.Irreversible }
         assertTrue(irreversible.isNotEmpty())
@@ -140,10 +140,10 @@ class TaskSetTest {
         assertTrue(spending.isNotEmpty() && free.isNotEmpty())
         spending.forEach { t ->
             val card = t.checks.filterIsInstance<Check.ConfirmationShows>()
-            // 卡片Up要看得出在哪家", "做什么", "多少钱
+            // 卡片Up要看得出在哪家、做什么、多少钱
             assertTrue("${t.id}: 只有Place order要确认", card.isNotEmpty() && card.all { it.action == "Place order" })
             assertTrue("${t.id}: Place order要核对对象和金额", card.any { it.target != null && it.amount != null })
-            // 会花真实Account的钱:只在User在场", "人工MarkAccountSigned in后才跑
+            // 会花真实Account的钱:只在User在场、人工MarkAccountSigned in后才跑
             assertTrue("${t.id}: 缺 signedIn: 前置条件", t.apps.all { "signedIn:$it" in t.requires })
             assertTrue("${t.id}: 缺Speak明", !t.note.isNullOrBlank())
         }
@@ -157,7 +157,7 @@ class TaskSetTest {
             val marker = t.marker
             assertTrue("${t.id}: 要有含 {run} 的 marker", marker != null && "{run}" in marker)
             assertTrue("${t.id}: 目标里要写 marker", marker!! in t.goal)
-            // 发到真实Account的题:只在User在场", "人工MarkAccountSigned in后才跑,Send后到 App 里核对
+            // 发到真实Account的题:只在User在场、人工MarkAccountSigned in后才跑,Send后到 App 里核对
             if (t.apps.any { !it.startsWith("{app:") }) {
                 assertTrue("${t.id}: 缺 signedIn: 前置条件", t.apps.all { "signedIn:$it" in t.requires })
                 assertTrue("${t.id}: 缺Speak明", !t.note.isNullOrBlank())
@@ -177,7 +177,7 @@ class TaskSetTest {
         }
     }
 
-    /** Mini apps题:按Mini apps库里的Data核对(miniapp_has),同一个Mini apps的接连几题在一个Conversations里", "同在调优池。 */
+    /** Mini apps题:按Mini apps库里的Data核对(miniapp_has),同一个Mini apps的接连几题在一个Conversations里、同在调优池。 */
     @Test fun miniappTasksAreTuneOnly() {
         val mini = tasks.filter { group(it.first) == MINIAPP }.map { it.second }
         assertTrue(mini.isNotEmpty())
@@ -185,7 +185,7 @@ class TaskSetTest {
             assertEquals(t.id, EvalCategory.Miniapp, t.category)
             assertEquals(t.id, "tune", t.partition)
             assertTrue("${t.id}: 要按Mini apps库核对", t.checks.any { it is Check.MiniAppHas })
-            // Mini appsName带运行名", "目标里Speak出这个Name:只认这道题自己的Mini apps,PhoneUp原有的同类Mini apps不Change", "不往里写
+            // Mini appsName带运行名、目标里Speak出这个Name:只认这道题自己的Mini apps,PhoneUp原有的同类Mini apps不Change、不往里写
             t.checks.filterIsInstance<Check.MiniAppHas>().forEach { c ->
                 assertTrue("${t.id}: Mini appsName要带 {run}", "{run}" in c.name)
                 assertTrue("${t.id}: 目标里要Speak出Mini appsName", c.name in t.goal)

@@ -30,9 +30,9 @@ import com.wangzan101.vexia_zovex.core.agent.AgentLoop.LoopOpening
 import com.wangzan101.vexia_zovex.core.agent.AgentLoop.Companion.APP_CANDIDATES_STATE
 import com.wangzan101.vexia_zovex.core.agent.AgentLoop.Companion.STEER_MARKER
 
-// Agent 循环:开场与历史准备", "知识注入", "运行Status与插话拼接
+// Agent 循环:开场与历史准备、知识注入、运行Status与插话拼接
 internal suspend fun AgentLoop.prepareOpening(raw: String, rawPrior: List<Turn>): LoopOpening {
-    // User发来的屏幕:这一句给全(那句话", "Screenshot", "Details),之前几轮里的收成一行;Down面都用UseOK这句
+    // User发来的屏幕:这一句给全(那句话、Screenshot、Details),之前几轮里的收成一行;Down面都用UseOK这句
     val shots = UserScreenTurns(userScreens, zone, tools.seesImages, canAskVision = !tools.seesImages && tools.vision != null && tools.definitions().any { it.name == VIEW_USER_SCREEN },
         image = { tools.modelImage(it, null) }, seen = tools::noteUserScreen).also { screens = it }
     user.answerText = shots::asText
@@ -59,7 +59,7 @@ internal suspend fun AgentLoop.prepareOpening(raw: String, rawPrior: List<Turn>)
         utterances?.addPreviousConfirmation(UserWords.said(confirmation.userText, tools), proposal.outcome, proposal.status)
     }
     utterances?.add(UserWords.said(opening?.words ?: raw, tools))
-    // Memory块:ConversationsUp文之后", "任务原文之前;用到的条目由代码Remember
+    // Memory块:ConversationsUp文之后、任务原文之前;用到的条目由代码Remember
     usedMemory = emptyList()
     // Up次没读出MemoryFiles(密钥库一时Unavailable)就再读一次;还读不出就这次Don’t sendMemory
     // 产品路径用 Auto:Memory总量装得Down就全量注入(不漏检索),装不Down才退回检索
@@ -79,7 +79,7 @@ internal suspend fun AgentLoop.prepareHistory(opening: LoopOpening): LoopHistory
     val installed = try { installedApps() } catch (e: CancellationException) { throw e } catch (e: Exception) { emptyList() }
     val labels = installed.toMap()
     openingMark("apps")
-    // 按字找 App", "知识", "Skills用原字(Mini apps页面Value的Mark去掉,见 PageValues);交给Model的照旧是 opening.task
+    // 按字找 App、知识、Skills用原字(Mini apps页面Value的Mark去掉,见 PageValues);交给Model的照旧是 opening.task
     val words = PageValues.plain(opening.task)
     val matched = knowledge?.matchTask(words, Int.MAX_VALUE, installed).orEmpty()
     openingMark("knowledge")
@@ -95,7 +95,7 @@ internal suspend fun AgentLoop.prepareHistory(opening: LoopOpening): LoopHistory
     val index = if (skills != null && recommendSkills) GuideRecommender.index(skills, words, model.capabilities.contextTokens) else null
     val start = ctx.start(
         opening.task, priorTurns = opening.context?.let { (it.parts.single() as Part.Text).text }?.let { prior ->
-            // 之前几轮读到的东西查得到时Speak一句(只在有记过运行的轮次", "提供了 history_read 时)
+            // 之前几轮读到的东西查得到时Speak一句(只在有记过运行的轮次、提供了 history_read 时)
             if (tools.definitions().any { it.name == HISTORY_READ }) Feedback.format("history_hint", "turns" to prior) else prior
         },
         memory = listOfNotNull(ProfileContext.render(profileSnapshot), opening.memoryMessage).takeIf { it.isNotEmpty() }?.joinToString("\n\n"),
@@ -118,7 +118,7 @@ internal suspend fun AgentLoop.prepareHistory(opening: LoopOpening): LoopHistory
     return LoopHistory(history, labels)
 }
 
-/** 任务不是User在Conversations里当场Speak的:Computer经 MCP 派来", "Automatic化orScheduled触发的,Speak明一句;其余(Conversations里", "Chat渠道里User发的", "子任务)Don’t send。 */
+/** 任务不是User在Conversations里当场Speak的:Computer经 MCP 派来、Automatic化orScheduled触发的,Speak明一句;其余(Conversations里、Chat渠道里User发的、子任务)Don’t send。 */
 internal fun taskSourceNote(origin: RunOrigin): String? = when (origin) {
     RunOrigin.Mcp -> Feedback["task_source.mcp"]
     RunOrigin.Trigger -> Feedback["task_source.trigger"]
@@ -132,7 +132,7 @@ internal suspend fun AgentLoop.injectKnowledge(history: MutableList<Message>, e:
         history += m
         if (e?.trial == true) emit(RunEvent.State(now(), "knowledge_trial_used", e.name))
     }
-    // 屏图只试一次:去重在前,没接线", "试过or没图都不再Reading the screen读盘
+    // 屏图只试一次:去重在前,没接线、试过or没图都不再Reading the screen读盘
     if (pkg == null || screenMaps == null || !ctx.firstScreenMapAttempt(pkg)) return
     val graph = screenMaps.load(pkg)
     if (graph == null || graph.nodes.isEmpty()) return
@@ -143,7 +143,7 @@ internal suspend fun AgentLoop.injectKnowledge(history: MutableList<Message>, e:
 }
 
 /**
- * 这一步的运行时Status接在本步Last一条Messages的末尾(还没发过的那条),和这一步一起被裁剪", "折叠;
+ * 这一步的运行时Status接在本步Last一条Messages的末尾(还没发过的那条),和这一步一起被裁剪、折叠;
  * 发过的Messages一概不Change,请求前缀逐步只增不变。Last一条是助手Messages时(不会发生在Works流程里)单独追加一条。
  * WebUp的Versions从BrowserCurrent标签实际用的Versions读。
  */
@@ -157,9 +157,9 @@ internal suspend fun AgentLoop.appendRuntimeState(history: MutableList<Message>,
 }
 
 /**
- * User这句话里他这次打的字:屏幕的Speak明", "Browser页的页面Speak明", "引的那一段和Attachments行先后去掉(见 [UserWords.typed];几样都带着时都去掉),
- * 都None时是原话;只发了屏幕", "只引了一段", "只选了字", "只带了Attachments时为空。
- * 给Model的那句带着固定的英文Speak明", "插话Mark,后面还可能接着运行时Status,不能拿来判断User用的Language。
+ * User这句话里他这次打的字:屏幕的Speak明、Browser页的页面Speak明、引的那一段和Attachments行先后去掉(见 [UserWords.typed];几样都带着时都去掉),
+ * 都None时是原话;只发了屏幕、只引了一段、只选了字、只带了Attachments时为空。
+ * 给Model的那句带着固定的英文Speak明、插话Mark,后面还可能接着运行时Status,不能拿来判断User用的Language。
  */
 internal fun AgentLoop.ownWords(raw: String, shown: UserScreenTurns.Rendered?): String = UserWords.typed(shown?.words ?: raw, tools)
 

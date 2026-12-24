@@ -37,12 +37,12 @@ class ReadOnlySqlTest {
         assertEquals("multiple_statements", ReadOnlySql.check("SELECT 'it''s'; DELETE FROM t"))
         // 双引号标识符里的分号和关键字不算
         assertNull(ReadOnlySql.check("SELECT \"a;b\", \"delete\" FROM t"))
-        // 单引号在双引号里", "双引号在单引号里都不打断Other party
+        // 单引号在双引号里、双引号在单引号里都不打断Other party
         assertNull(ReadOnlySql.check("SELECT \"it's\", 'say \"hi\"' FROM t"))
         // 行注释藏不住Use行后的语句
         assertEquals("multiple_statements", ReadOnlySql.check("SELECT 1 -- ok\n; DROP TABLE t"))
         assertNull(ReadOnlySql.check("SELECT 1 -- ; DROP TABLE t"))
-        // 没关Up的字面量", "标识符", "块注释一律不放行
+        // 没关Up的字面量、标识符、块注释一律不放行
         assertEquals("not_select", ReadOnlySql.check("SELECT 'abc"))
         assertEquals("not_select", ReadOnlySql.check("SELECT 'it''s"))
         assertEquals("not_select", ReadOnlySql.check("SELECT \"abc FROM t"))
@@ -50,7 +50,7 @@ class ReadOnlySqlTest {
     }
 
     @Test fun nonSelectIsRejected() {
-        assertEquals("not_select", ReadOnlySql.check(" "))
+        assertEquals("not_select", ReadOnlySql.check(""))
         assertEquals("not_select", ReadOnlySql.check("  ;  "))
         assertEquals("not_select", ReadOnlySql.check("-- 只有注释"))
         assertEquals("not_select", ReadOnlySql.check("DELETE FROM t"))
@@ -65,7 +65,7 @@ class ReadOnlySqlTest {
     @Test fun internalTableIsRejected() {
         assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM _vexia_zovex_log"))
         assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM _VEXIA_ZOVEX_META"))
-        assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM \"_vexia_zovex_log\" "))
+        assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM \"_vexia_zovex_log\""))
         // SQLite 把单引号字面量也当表名认，表Value函数也能读结构：单引号里出现也拒
         assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM '_vexia_zovex_log'"))
         assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM main.'_VexiaZovex_Log'"))

@@ -22,7 +22,7 @@ class PhoneDataSupportTest {
 
     private fun ms(local: String, zone: ZoneId) = LocalDateTime.parse(local).atZone(zone).toInstant().toEpochMilli()
 
-    /** from", "to 给同一天的Date:范围是这一整天,当天Medium午在里面。 */
+    /** from、to 给同一天的Date:范围是这一整天,当天Medium午在里面。 */
     @Test fun dateOnlyRangeOnOneDayCoversThatDay() = inZone("Asia/Shanghai") { zone ->
         val from = parseTime("2026-11-28")!!
         val to = parseTimeEnd("2026-11-28")!!
@@ -41,7 +41,7 @@ class PhoneDataSupportTest {
         assertTrue("2026-12-01 00:00 is outside from..to", ms("2026-12-01T00:00:00", zone) !in from..to)
     }
 
-    /** 带Time的终点", "Time戳照原样;认不出仍为 null。 */
+    /** 带Time的终点、Time戳照原样;认不出仍为 null。 */
     @Test fun endWithATimeIsUnchanged() = inZone("Asia/Shanghai") { zone ->
         assertEquals(ms("2026-11-28T08:00:00", zone), parseTimeEnd("2026-11-28T08:00"))
         assertEquals(ms("2026-11-28T08:00:30", zone), parseTimeEnd("2026-11-28 08:00:30"))

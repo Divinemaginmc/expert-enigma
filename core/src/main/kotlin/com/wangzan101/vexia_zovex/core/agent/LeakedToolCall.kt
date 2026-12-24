@@ -19,7 +19,7 @@ internal object LeakedToolCall {
 
     /**
      * [text] 里漏出了对 [toolNames] Medium某个Tools的调Time takenBack那个Tools名;None为 null。
-     * 只看第一个CallsMark之后出现的Tools名,取最靠前的那个:Mark前面的话里出现 wait", "find 这类和Tools同名的词不算。
+     * 只看第一个CallsMark之后出现的Tools名,取最靠前的那个:Mark前面的话里出现 wait、find 这类和Tools同名的词不算。
      */
     fun find(text: String, toolNames: Collection<String>): String? {
         val start = MARKERS.mapNotNull { m -> text.indexOf(m).takeIf { it >= 0 } }.minOrNull() ?: return null

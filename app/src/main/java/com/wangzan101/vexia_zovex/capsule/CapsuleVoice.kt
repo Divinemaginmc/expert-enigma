@@ -76,13 +76,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Floating capsuleLong-pressingTalk:松开时手指落在哪([CapsuleVoice.drop])", "Send后胶囊Up闪的那句([CapsuleVoice.sent]),
+ * Floating capsuleLong-pressingTalk:松开时手指落在哪([CapsuleVoice.drop])、Send后胶囊Up闪的那句([CapsuleVoice.sent]),
  * 一次Talk的会话和界面Status([CapsuleTalk],Status机用和Input栏同一个 [HoldToTalk]),
- * 和按住时浮在胶囊旁边的面板([CapsuleVoicePanel]:Speak给谁", "Realtime的字", "波形,「Cancel」「Edit」两个落点)。
- * Speak完交给谁", "怎么发由 [CapsuleController] 定(和Send屏幕同一套找目标)。
+ * 和按住时浮在胶囊旁边的面板([CapsuleVoicePanel]:Speak给谁、Realtime的字、波形,「Cancel」「Edit」两个落点)。
+ * Speak完交给谁、怎么发由 [CapsuleController] 定(和Send屏幕同一套找目标)。
  */
 object CapsuleVoice {
-    /** 松开时:Send now出", "Open卡片接着Change", "丢掉。 */
+    /** 松开时:Send now出、Open卡片接着Change、丢掉。 */
     enum class Drop { Send, Edit, Cancel }
 
     /** 胶囊Up闪的那句里最多带几个字。 */
@@ -101,7 +101,7 @@ object CapsuleVoice {
         }
     }
 
-    /** Send后胶囊Up那句:插话", "Answer还是Send,后面带Speak的话的前几个字。 */
+    /** Send后胶囊Up那句:插话、Answer还是Send,后面带Speak的话的前几个字。 */
     fun sent(kind: CardInputKind, text: String): String {
         val head = text.trim().let { if (it.length > SENT_CHARS) it.takeWhole(SENT_CHARS) + "…" else it }
         return when (kind) {
@@ -111,7 +111,7 @@ object CapsuleVoice {
         }
     }
 
-    /** 面板顶Up那句:Speak给谁。和卡片Input框交给谁一致;NoneInput框(要You接管", "Approve)or开New chat时是「Listening」。 */
+    /** 面板顶Up那句:Speak给谁。和卡片Input框交给谁一致;NoneInput框(要You接管、Approve)or开New chat时是「Listening」。 */
     fun title(card: CardView?): String {
         val input = card?.let(CapsuleCards::input)?.kind ?: return tr(R.string.voice_listening)
         val goal = when (card) {
@@ -129,7 +129,7 @@ object CapsuleVoice {
 
 /**
  * 松开后等结果:到 [ms] None yet人Cancel就调 [onTimeout]。
- * [arm] 重New计时(Up一次作废);会话交出结果", "重New按住", "面板Collapse时 [cancel]。
+ * [arm] 重New计时(Up一次作废);会话交出结果、重New按住、面板Collapse时 [cancel]。
  * 单独拎出来是为了能测:引擎卡住时面板一定要自己收掉。
  */
 internal class VoiceWait(private val scope: CoroutineScope, private val onTimeout: () -> Unit) {
@@ -150,11 +150,11 @@ internal class VoiceWait(private val scope: CoroutineScope, private val onTimeou
 }
 
 /**
- * 胶囊Up一次Talk:开会话([begin])", "收事件", "按着时推计时", "手指移动时算落点([move])", "松开([finish])。
- * 用手指按着时([byTouch])落点跟着手指;Reading the screen的「Talk」None手指,只会Send。Speak完([HoldToTalk.State.Done]", "
+ * 胶囊Up一次Talk:开会话([begin])、收事件、按着时推计时、手指移动时算落点([move])、松开([finish])。
+ * 用手指按着时([byTouch])落点跟着手指;Reading the screen的「Talk」None手指,只会Send。Speak完([HoldToTalk.State.Done]、
  * [HoldToTalk.State.Problem])交给 [onResult],连同松开时的落点。手还按着时会话先Until了,结果由 [HoldToTalk] 留着,
- * 等手指Leave按那时的落点处理(Cancel就丢掉", "EditOpen卡片", "其余Send);Reading the screenNone手指,会话一Until就当「Send」。
- * 松开后在转", "手指又按Down:旧的那段不要了,重NewFromListen。只在主线程用。
+ * 等手指Leave按那时的落点处理(Cancel就丢掉、EditOpen卡片、其余Send);Reading the screenNone手指,会话一Until就当「Send」。
+ * 松开后在转、手指又按Down:旧的那段不要了,重NewFromListen。只在主线程用。
  */
 internal class CapsuleTalk(
     private val context: Context,
@@ -174,7 +174,7 @@ internal class CapsuleTalk(
     // 「太短」从手指按Down算:FromListen时已经按了 HOLD_MS,Status机只再数剩Down的
     val hold = HoldToTalk(clock = SystemClock::elapsedRealtime, maxMs = MAX_MS, minMs = MIN_TOTAL_MS - HOLD_MS)
 
-    /** 面板在Show(按着", "or松开后在转)。 */
+    /** 面板在Show(按着、or松开后在转)。 */
     var active by mutableStateOf(false)
         private set
     /** 已松开(orReading the screen的「Send」),在等字。 */
@@ -184,8 +184,8 @@ internal class CapsuleTalk(
         private set
     var aim by mutableStateOf(CapsuleVoice.Drop.Send)
         private set
-    var title by mutableStateOf(" ")
-    var engine by mutableStateOf(" ")
+    var title by mutableStateOf("")
+    var engine by mutableStateOf("")
         private set
 
     /** 两个落点在屏幕Up的Location,面板排OK版后报Up来。 */
@@ -206,14 +206,14 @@ internal class CapsuleTalk(
     private var waitMs = WAIT_PROVIDER_MS
     private var startedAt = 0L
 
-    /** 能不能用", "有None录音Permissions:都行才FromListen。胶囊不是 Activity,弹不了系统的Permissions框。 */
+    /** 能不能用、有None录音Permissions:都行才FromListen。胶囊不是 Activity,弹不了系统的Permissions框。 */
     fun begin(title: String, byTouch: Boolean): Begin {
         if (active && !released) return Begin.Started
         val source = voice()
         val spec = source.spec()
         if (spec is SpeechEngineSpec.Unavailable) return Begin.Unavailable(spec.why)
         if (!micGranted()) return Begin.NoPermission
-        // Up一段松开后还在转(Providers卡住", "or自带Speech input在收尾):User重New按,Up一段不要了;会话由 press Cancel
+        // Up一段松开后还在转(Providers卡住、or自带Speech input在收尾):User重New按,Up一段不要了;会话由 press Cancel
         if (active) stop()
         hold.reset()
         val session = source.start()
@@ -233,7 +233,7 @@ internal class CapsuleTalk(
         startedAt = SystemClock.elapsedRealtime()
         hold.press(session)
         active = true
-        // None手指按着", "引擎又不会自己断句(除PhoneSpeech input以外的都不会):按音量判断Speak完了,和会话自己Until一样当「Send」
+        // None手指按着、引擎又不会自己断句(除PhoneSpeech input以外的都不会):按音量判断Speak完了,和会话自己Until一样当「Send」
         val endOf = if (!byTouch && spec !is SpeechEngineSpec.System) SpeechEndDetector() else null
         collector = scope.launch {
             session.events.collect {
@@ -289,14 +289,14 @@ internal class CapsuleTalk(
 
     /**
      * 松开后的兜底:引擎自己的收尾时限(自带Speech input 2 秒,流式Connection加收尾约 20 秒,整段转写 30 秒)之外再留一点余量,
-     * 到点还没交出结果就Collapse面板", "当没Listen清。会话卡住时面板不会一直停在「Converting…」留在屏幕Up。
+     * 到点还没交出结果就Collapse面板、当没Listen清。会话卡住时面板不会一直停在「Converting…」留在屏幕Up。
      */
     private fun armWatchdog() {
         if (!active || !released) return
         watchdog.arm(waitMs)
     }
 
-    /** 这一段不要了(拖到Cancel", "胶囊被拆", "触摸被系统收走)。可以重复调。 */
+    /** 这一段不要了(拖到Cancel、胶囊被拆、触摸被系统收走)。可以重复调。 */
     fun abort() {
         stop()
         hold.dispose()
@@ -329,7 +329,7 @@ internal class CapsuleTalk(
     }
 }
 
-/** 面板和两个圆离胶囊多远", "彼此多远;两个圆多Large。 */
+/** 面板和两个圆离胶囊多远、彼此多远;两个圆多Large。 */
 private val PanelGap = 16.dp
 private val TargetsGap = 18.dp
 private val TargetSize = 62.dp
@@ -349,7 +349,7 @@ private const val DIM = 0.28f
 /**
  * 按住胶囊Talk时整屏的那一层(不接触摸):背后稍微压暗,面板贴着胶囊([anchorTop]..[anchorBottom],屏幕纵坐标)那一边,
  * 放得Down就在胶囊Up面,否则在Down面;两个落点在面板外侧(离胶囊更远),手指拖过去。
- * [insetTop]/[insetBottom] 是Status栏", "底部手势条占的High度。两个圆排OK版后把屏幕Up的Location报给 [talk]。
+ * [insetTop]/[insetBottom] 是Status栏、底部手势条占的High度。两个圆排OK版后把屏幕Up的Location报给 [talk]。
  * [tapSends]:这一段是从扇形「Talk」From的(None手指按着),底Down那句Speak「Speak完AutomaticSend,点胶囊马UpSend」。
  */
 @Composable
@@ -406,7 +406,7 @@ internal fun CapsuleVoicePanel(
 }
 
 /**
- * 「Cancel」「Edit」两个圆;手指移Up去的那个放Large", "变色。松开后在转时藏起来(Location照样留着,面板不跳)。
+ * 「Cancel」「Edit」两个圆;手指移Up去的那个放Large、变色。松开后在转时藏起来(Location照样留着,面板不跳)。
  * 给了 [onCancel](扇形「Talk」,None手指拖):「Cancel」Tapping就Cancel,「Edit」藏起来。
  */
 @Composable
@@ -466,7 +466,7 @@ private fun Target(
     }
 }
 
-/** 面板:顶Up在录的点", "Speak给谁", "用的哪个转Text", "Time taken;Medium间Realtime的字;波形;底Down松开会怎样。 */
+/** 面板:顶Up在录的点、Speak给谁、用的哪个转Text、Time taken;Medium间Realtime的字;波形;底Down松开会怎样。 */
 @Composable
 private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean, tapSends: Boolean) {
     val c = VexiaZovexTheme.colors
@@ -501,7 +501,7 @@ private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean, ta
         }
         val heard = listening?.let { it.stable + it.tail }.orEmpty()
         val ghost = when {
-            converting -> " "
+            converting -> ""
             listening?.live == true -> stringResource(R.string.voice_say_now)
             else -> stringResource(R.string.voice_recording)
         }

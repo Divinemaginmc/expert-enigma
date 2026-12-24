@@ -4,19 +4,19 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * 滚轮Choose器(Time", "Date", "地区这类一格一格转的)的算法,和怎么转None关:认Value", "算方向和格数", "估一格多High。
+ * 滚轮Choose器(Time、Date、地区这类一格一格转的)的算法,和怎么转None关:认Value、算方向和格数、估一格多High。
  * Port照它在一次Tool calling里转到位,不需要Model一格一格看。
  *
  * 「Forward」指滚轮Up的Value往后走(Down面那一项转到Medium间,数字通常变Large);是不是变Large由读回来的Value校正。
  */
 object WheelMath {
-    private val ONLY_NUMBER = Regex(" ""^-?\d{1,6}$" "")
-    private val LEADING_NUMBER = Regex(" ""^\D{0,3}?(\d{1,6})(?!\d)" "")
-    private val DIGITS = Regex(" ""(?<!\d)\d{1,6}(?!\d)" "")
-    /** 一项的Text里把Value和Status词(「已选Medium」「selected」……)", "单位隔开的标点。 */
-    private val SEPARATORS = Regex(" ""[,，", ":：;；|/()（）\[\]【】<>《》·•]+" "")
+    private val ONLY_NUMBER = Regex("""^-?\d{1,6}$""")
+    private val LEADING_NUMBER = Regex("""^\D{0,3}?(\d{1,6})(?!\d)""")
+    private val DIGITS = Regex("""(?<!\d)\d{1,6}(?!\d)""")
+    /** 一项的Text里把Value和Status词(「已选Medium」「selected」……)、单位隔开的标点。 */
+    private val SEPARATORS = Regex("""[,，、:：;；|/()（）\[\]【】<>《》·•]+""")
 
-    /** 比较Text用:去空白", "全角数字Use半角", "IgnoreLargeSmall写。 */
+    /** 比较Text用:去空白、全角数字Use半角、IgnoreLargeSmall写。 */
     fun normalize(s: String): String = buildString {
         for (c in s.trim()) when {
             c.isWhitespace() -> Unit
@@ -27,7 +27,7 @@ object WheelMath {
 
     /**
      * Show的Text里的整数:"09" → 9,"9时"/"9 点" → 9,"2026年" → 2026,"第3周" → 3;
-     * None障碍Name常在Value前后带Status词("已选Medium，21"", ""Selected, 21"", ""21 (selected)"),整段只有一个数时就是它。
+     * None障碍Name常在Value前后带Status词("已选Medium，21"、"Selected, 21"、"21 (selected)"),整段只有一个数时就是它。
      * 有几个数时取开头附近的第一个(前面的字超过三个为 null);None数字为 null。
      */
     fun number(s: String?): Int? {
@@ -41,7 +41,7 @@ object WheelMath {
     fun segments(s: String): List<String> = normalize(s).split(SEPARATORS).filter { it.isNotEmpty() }
 
     /**
-     * 报给Model的Value:Name里带着Status词时只留Value那一段("已选Medium，21" → "21"", ""Selected, 21" → "21");
+     * 报给Model的Value:Name里带着Status词时只留Value那一段("已选Medium，21" → "21"、"Selected, 21" → "21");
      * 切不出唯一一段带数字的就原样(TextValue不猜哪段是Status词)。
      */
     fun clean(label: String?): String? {
@@ -68,7 +68,7 @@ object WheelMath {
 
     /**
      * 从Up到Down看得到的几项估出循环的长度:数字里出现一次「往Down变Small」(…58 59 00 01…),循环长度 = 断点前的最LargeValue − 断点后的最SmallValue + 1;
-     * 看不出循环(全是递增", "不是数字", "太少)为 null。
+     * 看不出循环(全是递增、不是数字、太少)为 null。
      */
     fun modulus(visible: List<String>): Int? {
         val n = visible.map { number(it) ?: return null }
@@ -94,7 +94,7 @@ object WheelMath {
         return distance(b, a, modulus)
     }
 
-    /** 一格多High:相邻几项Medium心的间距取Medium位数;不到两项", "间距太Small为 null。 */
+    /** 一格多High:相邻几项Medium心的间距取Medium位数;不到两项、间距太Small为 null。 */
     fun itemHeight(centers: List<Int>): Int? {
         val sorted = centers.sorted()
         val gaps = (1 until sorted.size).map { sorted[it] - sorted[it - 1] }.filter { it > 2 }
@@ -117,10 +117,10 @@ object WheelMath {
     }
 
     /**
-     * Medium线Up那一格没报出来(有的滚轮只报UpDown两格)", "UpDown紧挨着的两项都是数时,Medium间那一格的Text:
+     * Medium线Up那一格没报出来(有的滚轮只报UpDown两格)、UpDown紧挨着的两项都是数时,Medium间那一格的Text:
      * UpDown差 2 就是夹在Medium间的数;差得多时只认转过一圈的API type(59 和 1 Medium间是 0,22 和 0 Medium间是 23,12 和 2 Medium间是 1,
      * 11 和 1 Medium间是 12,1 和 59 Medium间是 0)。1–12 的时针在 12 那一格没报出来时UpDown是 11 和 1,不能按「Small的那边减一」推成 0
-     * (0 不在这只滚轮Up);倒着排(1 在Up", "11 在Down)也是 12。写法照Up面那一项(单位;UpDown有补零的就补零);推不出为 null。
+     * (0 不在这只滚轮Up);倒着排(1 在Up、11 在Down)也是 12。写法照Up面那一项(单位;UpDown有补零的就补零);推不出为 null。
      */
     fun between(above: String, below: String): String? {
         val a = number(above) ?: return null
@@ -136,15 +136,15 @@ object WheelMath {
         if (mid < 0) return null
         val token = DIGITS.find(above.trim())?.value ?: return null
         val other = DIGITS.find(below.trim())?.value.orEmpty()
-        // 补零的滚轮(UpDown有一项以 0 开头,如 09", "01)照样补零到同样宽
+        // 补零的滚轮(UpDown有一项以 0 开头,如 09、01)照样补零到同样宽
         val padded = listOf(token, other).any { it.length > 1 && it.startsWith('0') }
         return above.trim().replaceFirst(token, if (padded) mid.toString().padStart(token.length, '0') else mid.toString())
     }
 
     /**
-     * 往滚轮Medium间那一格写了字以后,滚轮真的转过去了None:转过去时UpDown的邻居会跟着Use;Medium间变了", "邻居一个没变,
-     * 就只是字写进了Input框", "滚轮没采用。[before]", "[after] 是前后看得到的几项,[i]", "[j] 是Medium间那一格的Down标。
-     * Medium间没变", "or邻居读不到时看不出来,按采用了算(Calls方还会核对Medium间的Value)。
+     * 往滚轮Medium间那一格写了字以后,滚轮真的转过去了None:转过去时UpDown的邻居会跟着Use;Medium间变了、邻居一个没变,
+     * 就只是字写进了Input框、滚轮没采用。[before]、[after] 是前后看得到的几项,[i]、[j] 是Medium间那一格的Down标。
+     * Medium间没变、or邻居读不到时看不出来,按采用了算(Calls方还会核对Medium间的Value)。
      */
     fun adopted(before: List<String>, i: Int, after: List<String>, j: Int): Boolean {
         val was = before.getOrNull(i) ?: return true
@@ -156,8 +156,8 @@ object WheelMath {
     }
 
     /**
-     * 从Up到Down的几项里,和第 [anchor] 项连成一列", "间距差不多的那一段:同一块里滚轮UpDown的Title", "按钮不算进来。
-     * 一格多High按它和UpDown相邻项的间距(取Small的)算。不到三项", "估不出一格多High时原样Back。
+     * 从Up到Down的几项里,和第 [anchor] 项连成一列、间距差不多的那一段:同一块里滚轮UpDown的Title、按钮不算进来。
+     * 一格多High按它和UpDown相邻项的间距(取Small的)算。不到三项、估不出一格多High时原样Back。
      */
     fun column(items: List<Item>, anchor: Int): List<Item> {
         if (items.size < 3 || anchor !in items.indices) return items
@@ -184,7 +184,7 @@ object WheelMath {
     /**
      * 要往前转几格才到(负数往后):目标就在看得到的几项里时按Location差算(Down面的是Forward);目标和选Medium的都是数字时按数差算
      * (看得出循环就走近的一边,眼前看不出时用之前看出的 [knownModulus];[increasingForward] 为 false 时Forward是变Small);
-     * 都不行(Text列表", "目标不在眼前)为 null。
+     * 都不行(Text列表、目标不在眼前)为 null。
      */
     fun stepsTo(visible: List<String>, selectedIndex: Int, target: String, increasingForward: Boolean = true, knownModulus: Int? = null): Int? {
         if (selectedIndex !in visible.indices) return null
@@ -217,9 +217,9 @@ object WheelMath {
     data class Item(val text: String, val centerX: Int, val centerY: Int, val selected: Boolean = false, val height: Int = 0)
 
     /**
-     * 一个能竖着滚的容器看Up去是不是滚轮,宁可漏认不错认:三到九项", "每项都是短的Value(不超过 [MAX_ITEM_CHARS] 个字)", "互不相同,
+     * 一个能竖着滚的容器看Up去是不是滚轮,宁可漏认不错认:三到九项、每项都是短的Value(不超过 [MAX_ITEM_CHARS] 个字)、互不相同,
      * 都在容器横向的正Medium(偏离不到宽度的 15%),从Up到Down等距排着(最Large间距不到最Small的 1.5 倍)。
-     * Settings页那种靠Left排的短标签", "Chat列表都不像。
+     * Settings页那种靠Left排的短标签、Chat列表都不像。
      */
     fun looksLikeWheel(items: List<Item>, left: Int, right: Int): Boolean {
         if (items.size !in 3..9 || right <= left) return false
@@ -243,7 +243,7 @@ object WheelMath {
 /**
  * 按None障碍「往前/往后滚」转滚轮时的Next:每批之后把读回的Value交进来,它Speak再往哪边滚几Down,or停。
  * 一Down转过的不一定是一格(列表一Down滚一页),所以每批之后按读回的Value重算:
- * - 目标是数:按数差定方向和Down数;第一次读回时看「往前」是变Large还是变Small;Value不动了Speak明这一边到头", "目标不在范围里,停;
+ * - 目标是数:按数差定方向和Down数;第一次读回时看「往前」是变Large还是变Small;Value不动了Speak明这一边到头、目标不在范围里,停;
  *   来回越过目标OK几次(一Down不止一格,停不准)也停,交给拖动去校准。
  * - 目标是Text:在眼前就按Location差;不在就一Down一Down往前扫,到头了反过来扫,两头都到了停。
  */
@@ -253,8 +253,8 @@ class WheelSteps(private val target: String, private val cap: Int = 80, private 
         /** 往 [forward] 那边滚 [count] Down。 */
         data class Act(val forward: Boolean, val count: Int) : Step
         /**
-         * Stop:[reason] 为 at_end(到头了,目标不在这一边)", "not_moving(循环的滚轮滚了不动)", "cap(滚了太多Down)", "
-         * overshoot(停不准)", "unknown_value(读不出Value)。
+         * Stop:[reason] 为 at_end(到头了,目标不在这一边)、not_moving(循环的滚轮滚了不动)、cap(滚了太多Down)、
+         * overshoot(停不准)、unknown_value(读不出Value)。
          */
         data class Stop(val reason: String) : Step
     }
@@ -322,19 +322,19 @@ class WheelSteps(private val target: String, private val cap: Int = 80, private 
 }
 
 /**
- * 拖动转滚轮(App 自己画的", "不能None障碍滚的)时的Next:每次拖完把读回的这一列交进来,它Speak再拖几格", "怎么拖,or停。
+ * 拖动转滚轮(App 自己画的、不能None障碍滚的)时的Next:每次拖完把读回的这一列交进来,它Speak再拖几格、怎么拖,or停。
  * - 按 [WheelMath.stepsTo] 定格数(数字按数差,看得出循环走近的一边,之前看出过的循环长度记着);第一次转动时看「往Up拖」
  *   是变Large还是变Small,按实际转过的格数校准一格多High。
- * - 拖了Value不动不等于到头:只有看不出循环", "往要去的那边已经None项时才算到头(at_end);否则是这一Down没起作用,
+ * - 拖了Value不动不等于到头:只有看不出循环、往要去的那边已经None项时才算到头(at_end);否则是这一Down没起作用,
  *   Down次Use个Fast慢(只差一格的还拖远一点),连着 [maxStill] 次不动报 not_moving。
- * - Text列表", "目标不在眼前:一次翻过看得到的几项往一边扫,到头了反过来,两头都到了停。
+ * - Text列表、目标不在眼前:一次翻过看得到的几项往一边扫,到头了反过来,两头都到了停。
  */
 class WheelDrags(private val target: String, rowHeight: Int, private val maxMoves: Int = 5, private val maxStill: Int = 3) {
     sealed interface Step {
         data object Done : Step
         /** 拖过 [steps] 格(正数手指往Up = Forward),距离再乘 [boost];[slow] 慢拖不甩,否则Fast划一Down。 */
         data class Drag(val steps: Int, val boost: Double, val slow: Boolean) : Step
-        /** Stop:[reason] 为 at_end", "not_moving", "not_reached(转了几轮没到,or按数算到了却None这个Value)", "unknown_value。 */
+        /** Stop:[reason] 为 at_end、not_moving、not_reached(转了几轮没到,or按数算到了却None这个Value)、unknown_value。 */
         data class Stop(val reason: String) : Step
     }
 
@@ -355,7 +355,7 @@ class WheelDrags(private val target: String, rowHeight: Int, private val maxMove
     private var still = 0
 
     /**
-     * 刚才那次拖动之后:这一列从Up到Down的几项 [items]", "各自Medium心的纵坐标 [centers]", "选Medium项Down标 [selected](找不到为 -1),
+     * 刚才那次拖动之后:这一列从Up到Down的几项 [items]、各自Medium心的纵坐标 [centers]、选Medium项Down标 [selected](找不到为 -1),
      * 和手指实际走过的像素 [dragged](往Up为正;第一次调时还没拖过,给 0)。
      */
     fun next(items: List<String>, selected: Int, centers: List<Int> = emptyList(), dragged: Int = 0): Step {
@@ -396,7 +396,7 @@ class WheelDrags(private val target: String, rowHeight: Int, private val maxMove
         lastScanning = planned == null
         val steps = planned ?: ((items.size - 1).coerceAtLeast(1) * if (scanForward) 1 else -1)
         last = current
-        // Up一Down没起作用:Use个Fast慢再来;只差一格的拖得短,再拖远一点(拖得多的不加,免得一起作用就转过头", "把校准带偏)
+        // Up一Down没起作用:Use个Fast慢再来;只差一格的拖得短,再拖远一点(拖得多的不加,免得一起作用就转过头、把校准带偏)
         val boost = if (abs(steps) <= 1) 1.0 + BOOST * still else 1.0
         return Step.Drag(steps, boost, slow = still % 2 == 0).also { lastDrag = it }
     }

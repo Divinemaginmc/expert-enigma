@@ -20,7 +20,7 @@ import kotlin.concurrent.thread
 /**
  * 录Phone正在放的Sound(系统Sound),以 shell 身份。先走 AudioPlaybackCapture(要一个 MediaProjection:shell 自己向
  * media_projection Server要,不弹框),Sound照常从扬声器出来;拿不到时退回 REMOTE_SUBMIX(录音期间扬声器可能没声)。
- * Output WAV(44.1 kHz", "双声道", "16 位)写进管道,时长到了就关。App 不Allow被录(allowAudioPlaybackCapture=false)的Sound录不到。
+ * Output WAV(44.1 kHz、双声道、16 位)写进管道,时长到了就关。App 不Allow被录(allowAudioPlaybackCapture=false)的Sound录不到。
  */
 @SuppressLint("PrivateApi", "MissingPermission")
 internal class ShellSystemAudio(private val context: Context) {

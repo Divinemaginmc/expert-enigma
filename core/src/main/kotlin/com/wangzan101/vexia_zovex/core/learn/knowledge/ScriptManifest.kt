@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.core.workspace.SandboxPaths
 
 /**
  * SkillsScript清单(`scripts/manifest.json`)里的一项;[file] 是SkillsDirectoryDown的相对路径。
- * [interpreter] 只有ImportedSkills有(按Extensions名和 shebang 定,见 SkillDeps);[needs] 里 `apk:`", "`py:`", "`npm:` 开头的,ImportedSkills头一次跑时补装。
+ * [interpreter] 只有ImportedSkills有(按Extensions名和 shebang 定,见 SkillDeps);[needs] 里 `apk:`、`py:`、`npm:` 开头的,ImportedSkills头一次跑时补装。
  */
 @Serializable
 data class ScriptEntry(
@@ -17,7 +17,7 @@ data class ScriptEntry(
 
 /**
  * SkillsDirectoryDown `scripts/manifest.json`:`[{file, runnable, needs, network, reason?}]`,[ScriptEntry.file] 是SkillsDirectoryDown的相对路径。
- * run_bundled_script 与 knowledge_read", "skill_read 都以它为准。
+ * run_bundled_script 与 knowledge_read、skill_read 都以它为准。
  */
 object ScriptManifest {
     const val NEEDS_NETWORK = "needs network access: the user can turn on \"Allow scripts to go online\" (Allow scripts to go online) in Vexia Zovex's settings"
@@ -36,7 +36,7 @@ object ScriptManifest {
     }
 
     /** 用绝对路径:不受Workspace里同名Filesor PATH 的影响。 */
-    fun interpreterFor(file: String): String? = INTERPRETERS[file.substringAfterLast('.', " ").lowercase()]
+    fun interpreterFor(file: String): String? = INTERPRETERS[file.substringAfterLast('.', "").lowercase()]
 
     /** 此刻能不能跑,不能时给出原因:标为不可运行的用它自己的原因;需要Go online而Go online关着的,NotesSet up里Open。 */
     fun effectiveRunnable(e: ScriptEntry, networkAllowed: Boolean): Pair<Boolean, String?> = when {

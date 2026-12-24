@@ -100,7 +100,7 @@ internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
     }
 }
 
-/** Vexia Zovex 自己(以及开发版", "Test版)不算接示例的 App。 */
+/** Vexia Zovex 自己(以及开发版、Test版)不算接示例的 App。 */
 private fun isOwn(context: Context, pkg: String) = pkg == context.packageName || pkg.startsWith("com.wangzan101.vexia_zovex")
 
 private fun promoIcon(kind: ChatCopy.ExampleKind): ImageVector = when (kind) {

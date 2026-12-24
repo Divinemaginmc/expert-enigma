@@ -25,7 +25,7 @@ import kotlin.concurrent.thread
 
 private const val NAME_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 private const val MAX_CONNECTIONS = 4
-/** 连Up来不Talk", "orSpeak一半就停的客户端,30 秒后断开。 */
+/** 连Up来不Talk、orSpeak一半就停的客户端,30 秒后断开。 */
 private const val CLIENT_TIMEOUT_MS = 30_000
 private const val WAKE_DEADLINE_MS = 1_000L
 private const val WAKE_RETRY_MS = 50L
@@ -33,7 +33,7 @@ private const val TAG = "SandboxBridge"
 
 /**
  * Sandbox命令回调 Vexia Zovex 的桥:每次运行开一个抽象命名空间的 Unix 套接字(Name随机)和一次性令牌,经Environment variables交给命令,
- * 命令Until(含超时", "被杀", "Cancel)即Turn off。Offline过滤只拦 AF_INET/AF_INET6,所以Offline时桥照样能用。
+ * 命令Until(含超时、被杀、Cancel)即Turn off。Offline过滤只拦 AF_INET/AF_INET6,所以Offline时桥照样能用。
  * 只接受与 Vexia Zovex 同一身份(uid)的Connection;协议见 [BridgeProtocol]。
  */
 class SandboxBridge(
@@ -86,7 +86,7 @@ class SandboxBridge(
                 while (!closed) {
                     val reply = when (val line = BridgeProtocol.readLine(input)) {
                         BridgeProtocol.Line.End -> break
-                        BridgeProtocol.Line.TooLarge -> BridgeReply(" ""{"ok":false,"error":"too_large"}" "", close = true)
+                        BridgeProtocol.Line.TooLarge -> BridgeReply("""{"ok":false,"error":"too_large"}""", close = true)
                         is BridgeProtocol.Line.Text -> runBlocking {
                             BridgeProtocol.handle(line.text, token, ::progress, ::share, info, ::phone) { VexiaZovexLog.w(TAG, "bridge request failed", it) }
                         }

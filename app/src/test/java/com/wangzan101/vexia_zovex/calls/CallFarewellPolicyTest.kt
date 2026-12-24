@@ -33,7 +33,7 @@ class CallFarewellPolicyTest {
     }
 
     @Test fun ordinaryAcknowledgementsAndOpenEndedClosuresAreNotHangupConsent() {
-        listOf(" ", "。", "OK", "OK，谢谢。", "没问题", "我没别的事了。", "那就先这样吧。",
+        listOf("", "。", "OK", "OK，谢谢。", "没问题", "我没别的事了。", "那就先这样吧。",
             "回头再聊", "拜", "挂了", "还行，辛苦了", "通话Until").forEach {
             assertFalse(it, CallFarewellPolicy.isExplicitCallerFarewell(it))
         }
@@ -49,7 +49,7 @@ class CallFarewellPolicyTest {
     }
 
     @Test fun traditionalChineseReportedOrSuggestedClosingsAreNotAssistantClosings() {
-        // 转述别人的话", "教Other party怎么Speak,繁体写法和简体一样不算收尾
+        // 转述别人的话、教Other party怎么Speak,繁体写法和简体一样不算收尾
         val reported = listOf(
             "對方說，謝謝，我們先這樣吧。", "遇到推銷電話，您可以說：謝謝，我們就聊到這裡。",
             "舉例來說，謝謝您，那就先這樣。", "請跟對方說，我們先這樣吧。",
@@ -93,7 +93,7 @@ class CallFarewellPolicyTest {
             "Goodbye?", "Can I hang up?", "Don't hang up!", "Wait, hold on, bye!",
             "Bye, one more question", "Okay, thank you.", "Sounds good.",
             "Ne raccroche pas!", "Nicht auflegen, bitte!", "रुको, फ़ोन मत काटो",
-            "He said goodbye.", "\"Goodbye\" ", "'Goodbye'",
+            "He said goodbye.", "\"Goodbye\"", "'Goodbye'",
         ).forEach { assertFalse(it, CallFarewellPolicy.isExplicitCallerFarewell(it)) }
 
         assertTrue(CallFarewellPolicy.isAssistantClosing("Our time is almost up, let's wrap up here. Goodbye."))
@@ -113,7 +113,7 @@ class CallFarewellPolicyTest {
             assistant.filterNot(CallFarewellPolicy::isAssistantClosing).map { "assistant: $it" } +
                 caller.filterNot(CallFarewellPolicy::isExplicitCallerFarewell).map { "caller: $it" },
         )
-        // 「¡」后面跟着道别,前面有「等一Down」", "问句or同一句里别的话时照旧不算
+        // 「¡」后面跟着道别,前面有「等一Down」、问句or同一句里别的话时照旧不算
         listOf(
             "¡Espera, adiós!", "¿Ya puedo colgar? ¡Adiós!", "¡No cuelgues!",
             "En español se dice ¡adiós!", "Él dijo: ¡adiós!",
@@ -143,8 +143,8 @@ class CallFarewellPolicyTest {
     }
 
     @Test fun ambiguousForeignWordsAloneAreNotCallerFarewells() {
-        // 打招呼也Speak的(buen día", "ciao", "пока", "失礼します),光一个Hang up动词(可能在问or转述),都不当成要挂
-        listOf("Buen día", "Ciao!", "はい", "失礼します", "Colgar", "Desligar", "Hang up", "Пока", "End the call",
+        // 打招呼也Speak的(buen día、ciao、пока、失礼します),光一个Hang up动词(可能在问or转述),都不当成要挂
+        listOf("Buen día", "Ciao!", "はい、失礼します", "Colgar", "Desligar", "Hang up", "Пока", "End the call",
             "خوش", "Xosh", "خوش آمدید", "Xosh kelibsiz").forEach {
             assertFalse(it, CallFarewellPolicy.isExplicitCallerFarewell(it))
         }

@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
 
 // ---------- Advanced ----------
 
-/** Settings › Advanced › Files与计算环境:Allow scripts to go online", "Space used(按ConversationsClearWorkspace)", "Reset environment。 */
+/** Settings › Advanced › Files与计算环境:Allow scripts to go online、Space used(按ConversationsClearWorkspace)、Reset environment。 */
 @Composable
 fun SandboxScreen(onBack: () -> Unit) {
     PageScaffold(stringResource(R.string.settings_sandbox), onBack) { AdvancedSettings() }
@@ -42,8 +42,8 @@ fun appearanceLabel(mode: ThemeMode): String = tr(
 )
 
 /**
- * Background image的调节:Dim the image", "Image position", "Blur", "Accent color跟不跟Images(Use回纯色在「Background image」那一行Down面)。
- * 页面底Down就是这张图,拖的时候当场看到效果;Value变了才写Settings(整数百分比", "Location按 5% 一档),不是每一帧都写。
+ * Background image的调节:Dim the image、Image position、Blur、Accent color跟不跟Images(Use回纯色在「Background image」那一行Down面)。
+ * 页面底Down就是这张图,拖的时候当场看到效果;Value变了才写Settings(整数百分比、Location按 5% 一档),不是每一帧都写。
  */
 @Composable
 internal fun SkinControls(skin: SkinSpec, onChange: (SkinSpec) -> Unit) {

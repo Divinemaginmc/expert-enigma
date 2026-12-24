@@ -103,7 +103,7 @@ internal fun ProjectGroupHeader(
                 onClick = onToggle,
             )
             .height(DrawerRowHeight)
-            // Right边留 4:加号的点按区 32", "图标 16,图标Right边正OK落在Right线Up
+            // Right边留 4:加号的点按区 32、图标 16,图标Right边正OK落在Right线Up
             .padding(start = DrawerRowInner, end = DrawerRowInner - (ProjectAddTarget - 16.dp) / 2)
             .testTag("project-header"),
         verticalAlignment = Alignment.CenterVertically,
@@ -181,7 +181,7 @@ internal fun ProjectNameDialog(
 }
 
 /**
- * ProjectEnvironment variables:每行一个 `Name=Value`,Project里的Conversations和它们派出的任务", "子任务在Sandbox里跑命令时都带Up。
+ * ProjectEnvironment variables:每行一个 `Name=Value`,Project里的Conversations和它们派出的任务、子任务在Sandbox里跑命令时都带Up。
  * 有一行写得不对就不存,指出是第几行。
  */
 @Composable

@@ -33,7 +33,7 @@ data class VoicePackEntry(
     val license: VoicePackLicense,
     val upstream: String,
 ) {
-    /** 所有Files加起来的字节数(Download量", "占用空间)。 */
+    /** 所有Files加起来的字节数(Download量、占用空间)。 */
     val totalBytes: Long get() = files.sumOf { it.size }
 }
 
@@ -63,7 +63,7 @@ class VoicePackCatalog(val release: String, val packs: List<VoicePackEntry>) {
         /**
          * 解析清单;[supported] 判断某个引擎/Model族Current能不能跑,不能跑的Package不列出来。
          * Package id or某个Files名不是安全的单段Name([isSafeName])时,这个Package也不列出来:id 和Files名会直接拼成
-         * 安装Directory和Download", "Import写入的路径;只藏这一个Package,别的Package照常能用。
+         * 安装Directory和Download、Import写入的路径;只藏这一个Package,别的Package照常能用。
          * 清单随 APK 一起发,结构Versions对不Up是打PackageError,直接抛 [IllegalStateException]。
          */
         fun parse(json: String, supported: (backend: String, family: String) -> Boolean): VoicePackCatalog {
@@ -74,7 +74,7 @@ class VoicePackCatalog(val release: String, val packs: List<VoicePackEntry>) {
             })
         }
 
-        /** 能直接当一段路径用的Name:非空", "不是 `.` or `..`", "不含 `/` 和 `\`。 */
+        /** 能直接当一段路径用的Name:非空、不是 `.` or `..`、不含 `/` 和 `\`。 */
         fun isSafeName(name: String): Boolean =
             name.isNotEmpty() && name != "." && name != ".." && '/' !in name && '\\' !in name
 

@@ -17,29 +17,29 @@ import kotlinx.serialization.json.contentOrNull
 
 /**
  * 一次运行按User要的结果算DoneNone。Don’t sendCalls的Reply就是Answer,Answer本身可能如实SpeakCould not finish itor只办了一部分;
- * 学东西(路线", "Skills", "Skills结果)", "Scheduled task结果和运行回看都按这个结局,不按「交出了Answer」。
+ * 学东西(路线、Skills、Skills结果)、Scheduled task结果和运行回看都按这个结局,不按「交出了Answer」。
  */
 enum class RunOutcome(val wire: String) {
     Done("done"), Partial("partial"), NotPossible("not_possible"),
-    /** 没判成(ModelError", "超时", "Reply读不懂),or旧Records;不当办成,也不当Could not finish it。 */
+    /** 没判成(ModelError、超时、Reply读不懂),or旧Records;不当办成,也不当Could not finish it。 */
     Unknown("unknown");
 
     companion object {
         fun ofWire(s: String?): RunOutcome? = entries.firstOrNull { it.wire == s }
 
-        /** Run records里判的结局;None这条事件(旧Records", "Error", "Cancel)为 null。 */
+        /** Run records里判的结局;None这条事件(旧Records、Error、Cancel)为 null。 */
         fun recorded(events: List<RunEvent>): RunOutcome? =
             events.filterIsInstance<RunEvent.OutcomeJudged>().lastOrNull()?.let { ofWire(it.outcome) ?: Unknown }
     }
 }
 
-data class JudgedOutcome(val outcome: RunOutcome, val reason: String = " ", val model: String? = null) {
+data class JudgedOutcome(val outcome: RunOutcome, val reason: String = "", val model: String? = null) {
     fun event(atMs: Long) = RunEvent.OutcomeJudged(atMs, outcome.wire, RunEvent.clip(Redactor.text(reason)), model)
 }
 
 /**
  * Answer交给User之后,在Background请一次Model(Light model优先,NoneUse main model)按User的要求给Answer判结局。
- * 不ChangeAnswer", "不拖慢交付;Erroror超时就是 [RunOutcome.Unknown],从不抛(Cancel照常往外抛)。
+ * 不ChangeAnswer、不拖慢交付;Erroror超时就是 [RunOutcome.Unknown],从不抛(Cancel照常往外抛)。
  */
 class OutcomeJudge(
     private val judge: ChatModel,
@@ -59,7 +59,7 @@ class OutcomeJudge(
             val result = try {
                 withTimeoutOrNull(timeoutMs) {
                     val reply = candidate.complete(Prompts.role("outcome_judge"), messages, emptyList())
-                    parse(reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text })
+                    parse(reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -76,8 +76,8 @@ class OutcomeJudge(
 
         private val TAG = Regex("</?\\s*(request|reply)\\s*>", RegexOption.IGNORE_CASE)
 
-        /** 材料里自带的 request/reply 标签去掉,免得它提前收口", "把后面的话装成判定者的Input。 */
-        private fun untag(s: String) = s.replace(TAG, " ")
+        /** 材料里自带的 request/reply 标签去掉,免得它提前收口、把后面的话装成判定者的Input。 */
+        private fun untag(s: String) = s.replace(TAG, "")
 
         /**
          * Reply里Last一个能读懂的 JSON 对象:{"outcome": "done|partial|not_possible", "reason": "…"};读不懂为 null。

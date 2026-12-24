@@ -22,7 +22,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * 「Import skills」页背后的那条流程:各种Source → Files树([SkillFetch])→ 找Skills([SkillDiscovery])→ 原样Add and try([SkillImporter])。
- * Skills市场", "系统Share来的SkillsFiles走的也是这一条。查Up游Update", "把ImportedSkillsExport成StandardDirectory zip 也在这里。
+ * Skills市场、系统Share来的SkillsFiles走的也是这一条。查Up游Update、把ImportedSkillsExport成StandardDirectory zip 也在这里。
  */
 class SkillImportFlow(
     private val store: PersonalSkills,
@@ -80,7 +80,7 @@ class SkillImportFlow(
         val url = origin.url?.takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: throw IllegalArgumentException("no link")
         val source = if (origin.kind == SkillOrigin.KIND_GITHUB || SkillFetch.github(url) != null) {
             // 跟Default分支(orImport时指定的标签)走,不钉在Import时的 commit Up
-            SkillFetch.github(url)!!.let { g -> "${g.owner}/${g.repo}" + (origin.ref?.let { "@$it" } ?: " ") }
+            SkillFetch.github(url)!!.let { g -> "${g.owner}/${g.repo}" + (origin.ref?.let { "@$it" } ?: "") }
         } else url
         val fetched = fetch.fetch(source, clock(), origin.kind)
         val found = SkillDiscovery.discover(fetched.tree, fetched.focus)
@@ -107,7 +107,7 @@ class SkillImportFlow(
     }
 
     /**
-     * Share出去的 zip:一个以Skills名命名的Directory,里面是 SKILL.md 和Attachments,Claude", "Codex 这类都能直接装。
+     * Share出去的 zip:一个以Skills名命名的Directory,里面是 SKILL.md 和Attachments,Claude、Codex 这类都能直接装。
      * Vexia Zovex 自己的Skills把 Vexia Zovex 才有的头部字段挪进 `metadata`。
      */
     fun exportZip(skill: PersonalSkill): ByteArray {
@@ -147,7 +147,7 @@ class SkillImportFlow(
             return name to bytes
         }
 
-        /** 系统FilesChoose器选的Device folders:相对路径 → Content(Skipped node_modules", ".git)。 */
+        /** 系统FilesChoose器选的Device folders:相对路径 → Content(Skipped node_modules、.git)。 */
         fun readTree(context: Context, tree: Uri): Pair<String, Map<String, ByteArray>> {
             val resolver = context.contentResolver
             val rootId = DocumentsContract.getTreeDocumentId(tree)
@@ -174,12 +174,12 @@ class SkillImportFlow(
             }
             resolver.query(DocumentsContract.buildDocumentUriUsingTree(tree, rootId), arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
                 ?.use { c -> if (c.moveToFirst()) rootName = c.getString(0) }
-            walk(rootId, " ")
+            walk(rootId, "")
             // 选的就是SkillsDirectory本身:套一层Directory名,Name取自Device folders
             return rootName to (if (out.keys.any { it.equals(ImportCandidate.SKILL_FILE, true) }) out.mapKeys { "$rootName/${it.key}" } else out)
         }
 
-        /** Share来的", "像是Skills的Files:SKILL.md", "`.skill`,or里面有 SKILL.md 的 zip。 */
+        /** Share来的、像是Skills的Files:SKILL.md、`.skill`,or里面有 SKILL.md 的 zip。 */
         fun looksLikeSkill(name: String, bytes: ByteArray): Boolean {
             val lower = name.lowercase()
             if (lower == "skill.md" || lower.endsWith(".skill")) return true

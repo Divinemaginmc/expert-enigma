@@ -83,7 +83,7 @@ class MemoryScreenTest {
         assertTrue(store.items.value.isEmpty())
     }
 
-    /** 存不进去时框还开着", "打的字还在", "原因写在框里;Change对了才存进去并关掉。 */
+    /** 存不进去时框还开着、打的字还在、原因写在框里;Change对了才存进去并关掉。 */
     @Test fun invalidSaveKeepsDialogOpenWithText() {
         show()
         compose.onNodeWithText("Write one yourself").performClick()
@@ -96,7 +96,7 @@ class MemoryScreenTest {
         compose.onNodeWithTag("memory-problem").assertExists()
         compose.onNodeWithTag("memory-content").assertTextContains("字".repeat(205))
         assertTrue(store.items.value.isEmpty())
-        // 删到 200 字以内再存:存进去", "框关掉
+        // 删到 200 字以内再存:存进去、框关掉
         compose.onNodeWithTag("memory-content").performTextClearance()
         compose.onNodeWithTag("memory-content").performTextInput("User住在张江")
         compose.onNodeWithTag("memory-save").performClick()
@@ -105,7 +105,7 @@ class MemoryScreenTest {
         assertEquals("User住在张江", store.items.value.single().content)
     }
 
-    /** 空白存不进去:框还开着", "字不丢", "原Content不动;User自己手写的照存,不按敏感词拦。 */
+    /** 空白存不进去:框还开着、字不丢、原Content不动;User自己手写的照存,不按敏感词拦。 */
     @Test fun blankSaveKeepsDialogOpenAndOwnTextSavesAsWritten() {
         store.add(MemoryKind.fact, "User住在张江", emptyList(), MemorySource("manual", atMs = 1)).getOrThrow()
         show()
@@ -136,7 +136,7 @@ class MemoryScreenTest {
         compose.onAllNodesWithText("OK").assertCountEquals(0)
     }
 
-    /** Skills页只有My skills和Import;How-tos", "App 知识", "Actions路线", "等You确认都不在这里。 */
+    /** Skills页只有My skills和Import;How-tos、App 知识、Actions路线、等You确认都不在这里。 */
     @Test fun skillsPageOnlyListsSkillsAndImport() {
         store.add(MemoryKind.procedure, "点外卖先比价", emptyList(), MemorySource("user_said", "以后点外卖先比价", atMs = 1)).getOrThrow()
         showSkills()
@@ -156,7 +156,7 @@ class MemoryScreenTest {
         org.junit.Assert.assertEquals(1, taught)
     }
 
-    /** Memory页只有三类Memory和Write one yourself:None开关", "AllClear", "办过的任务", "Notifications入口", "网站Sign in;Write one yourself不填检索词。 */
+    /** Memory页只有三类Memory和Write one yourself:None开关、AllClear、办过的任务、Notifications入口、网站Sign in;Write one yourself不填检索词。 */
     @Test fun memoryPageHasOnlyMemoriesAndAdd() {
         show()
         listOf("UseMemory", "Automatic记住我Speak过的事", "让 Vexia Zovex 自己归纳着记", "记住办过的任务", "ClearMemory", "办过的任务", "从Notifications里认识的", "网站Sign in").forEach {

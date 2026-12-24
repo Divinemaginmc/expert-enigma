@@ -13,7 +13,7 @@ import java.nio.file.Files
 class SiteCommandsTest {
     companion object {
         /** Test用的一条站点命令(只在Test里有)。 */
-        const val FIXTURE = " ""/* vexia_zovex-command
+        const val FIXTURE = """/* vexia_zovex-command
 name: list_items
 description: 列出结果页Up的条目
 arg: limit integer - 最多几条
@@ -22,7 +22,7 @@ returns: [{title, url}]
 */
 const rows = [...document.querySelectorAll('li a')].map(a => ({ title: a.textContent.trim(), url: a.href }));
 return rows.filter(r => r.title.includes(args.query)).slice(0, args.limit || 20);
-" ""
+"""
         val files = arrayOf(siteMd("shop.test", domains = listOf("shop.test")), "knowledge/sites/shop.test/scripts/list_items.js" to FIXTURE)
     }
 
@@ -51,7 +51,7 @@ return rows.filter(r => r.title.includes(args.query)).slice(0, args.limit || 20)
     @Test fun badHeadersAreRejected() {
         fun errs(text: String, file: String = "scripts/list_items.js") = SiteCommandFile.parse(file, text).errors
         assertTrue(errs(FIXTURE, "scripts/other.js").any { "必须与Files名" in it })
-        assertTrue(errs(FIXTURE.replace("returns: [{title, url}]\n", " ")).any { "缺少 returns" in it })
+        assertTrue(errs(FIXTURE.replace("returns: [{title, url}]\n", "")).any { "缺少 returns" in it })
         assertTrue(errs(FIXTURE.replace("arg: limit integer", "arg: limit int")).any { "arg 写作" in it })
         assertTrue(errs(FIXTURE.replace("name: list_items", "name: list_items\ncolor: red")).any { "不认得的键 color" in it })
         assertTrue(errs(FIXTURE.replace("limit integer", "query integer")).any { "重复" in it })
@@ -65,13 +65,13 @@ return rows.filter(r => r.title.includes(args.query)).slice(0, args.limit || 20)
     @Test fun argsAreCheckedAgainstTheDeclaration() {
         val d = SiteCommandFile.parse("scripts/list_items.js", FIXTURE).decl!!
         fun check(s: String) = SiteCommandFile.checkArgs(d, Json.parseToJsonElement(s).jsonObject)
-        assertNull(check(" ""{"query":"shoe"}" ""))
-        assertNull(check(" ""{"query":"shoe","limit":5}" ""))
+        assertNull(check("""{"query":"shoe"}"""))
+        assertNull(check("""{"query":"shoe","limit":5}"""))
         assertTrue(check("{}")!!.contains("needs 'query'"))
-        assertTrue(check(" ""{"query":"shoe","limit":"5"}" "")!!.contains("integer"))
-        assertTrue(check(" ""{"query":"shoe","limit":1.5}" "")!!.contains("integer"))
-        assertTrue(check(" ""{"query":"shoe","color":"red"}" "")!!.contains("not an argument"))
-        assertTrue(check(" ""{"query":3}" "")!!.contains("string"))
+        assertTrue(check("""{"query":"shoe","limit":"5"}""")!!.contains("integer"))
+        assertTrue(check("""{"query":"shoe","limit":1.5}""")!!.contains("integer"))
+        assertTrue(check("""{"query":"shoe","color":"red"}""")!!.contains("not an argument"))
+        assertTrue(check("""{"query":3}""")!!.contains("string"))
     }
 
     @Test fun indexLoadsCommandsAndCatalogOffersThemByHost() {
@@ -107,11 +107,11 @@ return rows.filter(r => r.title.includes(args.query)).slice(0, args.limit || 20)
     @Test fun scriptsFolderRules() {
         assertError("None站点命令头部", siteMd("shop.test"), "knowledge/sites/shop.test/scripts/helper.js" to "module.exports = 1")
         assertError("既列在", siteMd("shop.test"), "knowledge/sites/shop.test/scripts/list_items.js" to FIXTURE,
-            "knowledge/sites/shop.test/scripts/manifest.json" to " ""[{"file":"scripts/list_items.js","runnable":true}]" "")
+            "knowledge/sites/shop.test/scripts/manifest.json" to """[{"file":"scripts/list_items.js","runnable":true}]""")
         assertError("只能写在站点知识里", skillMd("buy"), "skills/buy/scripts/list_items.js" to FIXTURE)
-        assertError("scripts/list_items.js: 缺少 description", siteMd("shop.test"), "knowledge/sites/shop.test/scripts/list_items.js" to FIXTURE.replace("description: 列出结果页Up的条目\n", " "))
+        assertError("scripts/list_items.js: 缺少 description", siteMd("shop.test"), "knowledge/sites/shop.test/scripts/list_items.js" to FIXTURE.replace("description: 列出结果页Up的条目\n", ""))
         // SandboxScript照旧:列在清单里的 .js 不当站点命令
         assertEquals(emptyList<String>(), errors(siteMd("shop.test"), "knowledge/sites/shop.test/scripts/tool.js" to "console.log(1)",
-            "knowledge/sites/shop.test/scripts/manifest.json" to " ""[{"file":"scripts/tool.js","runnable":true}]" ""))
+            "knowledge/sites/shop.test/scripts/manifest.json" to """[{"file":"scripts/tool.js","runnable":true}]"""))
     }
 }

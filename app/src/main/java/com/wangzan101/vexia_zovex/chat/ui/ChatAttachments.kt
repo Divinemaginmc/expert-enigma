@@ -114,8 +114,8 @@ object AttachCopy {
 // ---------- ＋ 里要系统界面的活 ----------
 
 /**
- * 「＋」面板里要系统界面orPhoto的那几件活:Camera", "Photos", "Files", "PhotoPermissions(第一次Open时问一次)和Recent photos。
- * 挑完", "拍完的结果交给 [onPicked];Recent photosTapping交给 [onToggle],满了(Back false)时 [onFull]。
+ * 「＋」面板里要系统界面orPhoto的那几件活:Camera、Photos、Files、PhotoPermissions(第一次Open时问一次)和Recent photos。
+ * 挑完、拍完的结果交给 [onPicked];Recent photosTapping交给 [onToggle],满了(Back false)时 [onFull]。
  */
 internal class AttachLaunchers(
     val camera: () -> Unit,
@@ -150,7 +150,7 @@ internal fun rememberAttachLaunchers(
         RecentPhotos.denial.record(context, denied = access == PhotoAccess.None)
         refresh++
     }
-    // 回到 App 时(可能刚在系统Settings里Change过PhotoPermissions", "刚拍了照)重New看一眼;面板刚Open那一次Up面已经在读
+    // 回到 App 时(可能刚在系统Settings里Change过PhotoPermissions、刚拍了照)重New看一眼;面板刚Open那一次Up面已经在读
     var resumedOnce by remember { mutableStateOf(false) }
     LifecycleResumeEffect(Unit) {
         val now = RecentPhotos.access(context)
@@ -188,7 +188,7 @@ internal fun rememberAttachLaunchers(
     }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         CameraDenial.record(context, denied = !granted)
-        // Refuse时只Speak一声:这时还分不清是拒了", "还是按BackCancel了弹框,不当场甩Set up页;
+        // Refuse时只Speak一声:这时还分不清是拒了、还是按BackCancel了弹框,不当场甩Set up页;
         // Down次点「拍照」时系统已不再弹框,才去 App 信息页(见 PermissionDenial)
         if (granted) startCamera() else Toast.makeText(context, AttachCopy.CAMERA_DENIED, Toast.LENGTH_SHORT).show()
     }
@@ -224,7 +224,7 @@ internal fun rememberAttachLaunchers(
 }
 
 /**
- * Recent的一张Photo:方块缩略图;选Medium时蓝框", "淡蓝罩", "RightUp角蓝底序号,没选时RightUp角一个空心圈。
+ * Recent的一张Photo:方块缩略图;选Medium时蓝框、淡蓝罩、RightUp角蓝底序号,没选时RightUp角一个空心圈。
  * Tapping交给 [onClick](选UporCancel);给了 [onPreview] 时Long-pressing看Large图,选MediumStatus不变。
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -275,7 +275,7 @@ internal fun rememberPhotoPreview(): (PendingAttachment) -> Unit {
 
 // ---------- 待发 ----------
 
-/** Input框Up方一排待发的Attachments:Photo是方块缩略图,Files是Small卡片(类型", "Name", "LargeSmall),TappingPrevieworOpen,RightUp角 × 去掉。 */
+/** Input框Up方一排待发的Attachments:Photo是方块缩略图,Files是Small卡片(类型、Name、LargeSmall),TappingPrevieworOpen,RightUp角 × 去掉。 */
 @Composable
 internal fun PendingTray(
     items: List<PendingAttachment>,
@@ -348,7 +348,7 @@ internal fun PendingTray(
 // ---------- Send去的 ----------
 
 /**
- * UserMessages里带的Attachments:Photo排成格子(见 [PhotoGrid];1 张保持比例,2 张并排,3 张起三列),Files是卡片(类型", "Name", "LargeSmall);
+ * UserMessages里带的Attachments:Photo排成格子(见 [PhotoGrid];1 张保持比例,2 张并排,3 张起三列),Files是卡片(类型、Name、LargeSmall);
  * 点Photoor卡片交给 [onOpen](在 App 里的View页Open)。最宽 [maxWidth]。
  */
 @Composable
@@ -389,7 +389,7 @@ private fun ImportMiniApp(conversationId: String, f: AttachmentMessage.Item) {
     )
 }
 
-/** Answer里Model产出的 `/workspace/...` Quoted:Photo排格子", "Files画卡片,和Answer一起Left对齐。 */
+/** Answer里Model产出的 `/workspace/...` Quoted:Photo排格子、Files画卡片,和Answer一起Left对齐。 */
 @Composable
 internal fun OutputRefs(answer: String, conversationId: String?, onOpen: (AttachmentMessage.Item) -> Unit) {
     val parsed = remember(answer) { outputRefsParsed(answer) }
@@ -509,7 +509,7 @@ private fun badgeColor(kind: FileBadge.Kind, c: VexiaZovexColors): Color = when 
     FileBadge.Kind.Archive, FileBadge.Kind.Other -> NeutralBadge
 }
 
-/** 缩略图解到这么Large(像素):面板格子", "待发的Small方块", "单张Large图。 */
+/** 缩略图解到这么Large(像素):面板格子、待发的Small方块、单张Large图。 */
 private const val RECENT_PX = 256
 private const val TRAY_PX = 180
 private const val SINGLE_PX = 640

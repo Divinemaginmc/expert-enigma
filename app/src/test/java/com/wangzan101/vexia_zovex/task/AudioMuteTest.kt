@@ -108,7 +108,7 @@ class AudioMuteTest {
         }
     }
 
-    // User要它出声(接管", "主屏Up看得见", "明确Restore)时,别的任务还静着也照样写回
+    // User要它出声(接管、主屏Up看得见、明确Restore)时,别的任务还静着也照样写回
     @Test fun forcedRestoreWritesEvenWhileAnotherRunHoldsIt() {
         val audio = FakeAudio(mutableMapOf("qq.app" to "allow"))
         val stores = mapOf("a" to MemoryMarker(), "b" to MemoryMarker())

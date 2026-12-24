@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Quoted前面的Messages:写进话里给Model的Look", "截断", "拆回来,旧的话照原样;存Down的轮次带着Quoted。 */
+/** Quoted前面的Messages:写进话里给Model的Look、截断、拆回来,旧的话照原样;存Down的轮次带着Quoted。 */
 class QuoteMessageTest {
     private val vexia_zovex = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "TomorrowUp午有Small雨\nDown午转晴")
 
@@ -77,7 +77,7 @@ class QuoteMessageTest {
 
     // ---- 多段Quote & annotate ----
 
-    // 单条", "None批注时,走旧Format,和旧 compose 逐字节一致
+    // 单条、None批注时,走旧Format,和旧 compose 逐字节一致
     @Test fun singleUnannotatedQuoteKeepsTheOldFormat() {
         val q = QuoteMessage.Quotes(
             QuoteMessage.From.Vexia Zovex,
@@ -116,7 +116,7 @@ class QuoteMessageTest {
                 QuoteMessage.AnnotatedQuote("第二段"),
             ),
         )
-        val sent = QuoteMessage.compose(q, " ")
+        val sent = QuoteMessage.compose(q, "")
         assertEquals(
             "> [Quoting your earlier reply]\n> 1. 第一段\n> 2. 第二段",
             sent,
@@ -125,7 +125,7 @@ class QuoteMessageTest {
         assertEquals(q, QuoteMessage.parseQuotes(sent).quotes)
     }
 
-    // 多行引文", "引文首行以「1. 」开头都不会和条目序号串行
+    // 多行引文、引文首行以「1. 」开头都不会和条目序号串行
     @Test fun multiLinePassageAndLeadingNumberSurvive() {
         val q = QuoteMessage.Quotes(
             QuoteMessage.From.Vexia Zovex,
@@ -162,14 +162,14 @@ class QuoteMessageTest {
         assertEquals(
             QuoteMessage.Quotes(
                 QuoteMessage.From.Vexia Zovex,
-                listOf(QuoteMessage.AnnotatedQuote("TomorrowUp午有Small雨", " ")),
+                listOf(QuoteMessage.AnnotatedQuote("TomorrowUp午有Small雨", "")),
             ),
             p.quotes,
         )
         assertEquals("那要带伞吗", p.words)
     }
 
-    // 取舍:旧单条Quoted若Content本身就是编号列表,和New的多段编号Format逐字节相同,只能按多段读——序号当条目序号", "列表Text保留。
+    // 取舍:旧单条Quoted若Content本身就是编号列表,和New的多段编号Format逐字节相同,只能按多段读——序号当条目序号、列表Text保留。
     // 钉住这个行为,提醒「旧编号列表引文」会失去原来的序号Mark。
     @Test fun oldNumberedListQuoteIsReadAsMultipleItems() {
         val p = QuoteMessage.parseQuotes("> [Quoting your earlier reply]\n> 1. 首先\n> 2. 其次\n\n话")

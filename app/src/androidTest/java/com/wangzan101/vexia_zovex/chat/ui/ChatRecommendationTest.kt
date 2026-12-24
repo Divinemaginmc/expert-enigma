@@ -97,7 +97,7 @@ class ChatRecommendationTest {
 
     @Test fun nonemptyDraftIsReplacedOnlyAfterConfirmation() {
         show()
-        val original = "已经写OK", "还没Send的长草稿"
+        val original = "已经写OK、还没Send的长草稿"
         val recommendation = ChatCopy.examples.first()
         compose.onNodeWithTag("composer-field").performTextInput(original)
 

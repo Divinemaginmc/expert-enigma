@@ -21,9 +21,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 任务Until时 Vexia Zovex 屏Up的 App 怎么办(IVexiaZovexShell.finishDisplay):没出声的留Down,挪到主屏Last面", "不到User眼前;
- * Down次经启动入口Open时同一个任务挪回 Vexia Zovex 的屏;正在出声的", "标了 close 的随屏关掉;标了 keep 的出声也留Down。
- * 需要外壳已连Up。User的主屏不该有任何变化(焦点", "焦点窗口都不变,留Down的任务看不见)。
+ * 任务Until时 Vexia Zovex 屏Up的 App 怎么办(IVexiaZovexShell.finishDisplay):没出声的留Down,挪到主屏Last面、不到User眼前;
+ * Down次经启动入口Open时同一个任务挪回 Vexia Zovex 的屏;正在出声的、标了 close 的随屏关掉;标了 keep 的出声也留Down。
+ * 需要外壳已连Up。User的主屏不该有任何变化(焦点、焦点窗口都不变,留Down的任务看不见)。
  */
 @RunWith(AndroidJUnit4::class)
 class AppsAfterTaskDeviceTest {
@@ -43,7 +43,7 @@ class AppsAfterTaskDeviceTest {
 
     private fun newScreen() = ParityScreen(shell, 720, 1600, 320).also { screens += it }
 
-    /** 主屏此刻的焦点(最Up层焦点屏", "焦点窗口", "焦点 Activity),不含「最Up面的任务」:有的系统按RecentUse排任务。 */
+    /** 主屏此刻的焦点(最Up层焦点屏、焦点窗口、焦点 Activity),不含「最Up面的任务」:有的系统按RecentUse排任务。 */
     private fun mainFocus(): String = DeviceSupport.mainScreenState(shell).substringBefore(" topTask=")
 
     private fun Bundle.kept() = getStringArray(AppsAfterTask.KEY_KEPT)?.toList().orEmpty()
@@ -72,7 +72,7 @@ class AppsAfterTaskDeviceTest {
         }
         assertEquals("note=$note closed=${result.closed()}", listOf(TEST_PACKAGE), result.kept())
         assertEquals(Display.DEFAULT_DISPLAY, pollUntil(5_000) { shell.displayOfTask(task).takeIf { it == Display.DEFAULT_DISPLAY } })
-        // 不到User眼前:看不见", "焦点没变
+        // 不到User眼前:看不见、焦点没变
         assertFalse("kept task is visible on the main screen", shell.visibleOnMainScreen(TEST_PACKAGE, AppCopyReader.myUser))
         assertEquals("main screen focus changed", before, mainFocus())
         // 在Recent任务里:系统的任务列表里还有它

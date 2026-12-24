@@ -7,12 +7,12 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 
 /**
- * 一次Tool calling里Where the time went:等界面稳定([settleMs])", "一段一段Type([typeMs])", "读控件树", "
- * Screenshot给Model", "认屏UpText", "动作本身(注入手势", "Press key,[Part.Gesture])。执行入口每次Calls装一个(协程Context),
+ * 一次Tool calling里Where the time went:等界面稳定([settleMs])、一段一段Type([typeMs])、读控件树、
+ * Screenshot给Model、认屏UpText、动作本身(注入手势、Press key,[Part.Gesture])。执行入口每次Calls装一个(协程Context),
  * core 和Port在这些地方各自往里记;没装(别处Calls)时什么也不记。只进Run records,用来看一步慢在哪。
  *
- * 各项互不重叠:套在另一项里的(等界面里的Reading the screen", "认字前Waiting for the screen停稳)只算最外层那一项,
- * 所以各项加起来不超过这次Calls的耗时,剩Down的是找控件", "核对", "拼结果这些。
+ * 各项互不重叠:套在另一项里的(等界面里的Reading the screen、认字前Waiting for the screen停稳)只算最外层那一项,
+ * 所以各项加起来不超过这次Calls的耗时,剩Down的是找控件、核对、拼结果这些。
  *
  * [nanoTime] 是计时用的时钟,TestUse成可控的。
  */
@@ -40,7 +40,7 @@ class StepTimer(private val nanoTime: () -> Long = System::nanoTime) : AbstractC
             }
         }
 
-        /** 等界面稳定", "等界面变化。 */
+        /** 等界面稳定、等界面变化。 */
         suspend fun <T> settle(block: suspend () -> T): T = measure(Part.Settle, block)
 
         /** Human-like一样一段一段Type。 */

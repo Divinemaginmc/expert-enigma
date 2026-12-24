@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
-/** 单Account", "私聊Text和Images的WeChat运行时。监Listen存活由独立前台Server负责，任务仍只进 TaskService。 */
+/** 单Account、私聊Text和Images的WeChat运行时。监Listen存活由独立前台Server负责，任务仍只进 TaskService。 */
 class WechatRuntime(
     context: Context,
     val store: WechatStore,
@@ -48,7 +48,7 @@ class WechatRuntime(
     override fun isBound() = store.account() != null
     override fun isEnabled() = store.enabled() && store.account() != null
     override fun saveEnabled(enabled: Boolean) = store.setEnabled(enabled)
-    override fun ownerPeer() = store.account()?.let { ChannelPeer(WechatChannel.ID, it.ownerId, " ") }
+    override fun ownerPeer() = store.account()?.let { ChannelPeer(WechatChannel.ID, it.ownerId, "") }
     override fun clearBinding() = store.clear()
     /** WeChat要有主人Recent一条Messages留Down的 context token 才能主动发。 */
     override fun ownerDeliveryPeer() = store.boundOwnerPeer()
@@ -72,10 +72,10 @@ class WechatRuntime(
         while (currentCoroutineContext().isActive) {
             val status = withContext(Dispatchers.IO) { api.pollLogin(qrcode) }
             status.account()?.let { account ->
-                store.account()?.let { old -> owners.unbind(ChannelPeer(WechatChannel.ID, old.ownerId, " ")) }
+                store.account()?.let { old -> owners.unbind(ChannelPeer(WechatChannel.ID, old.ownerId, "")) }
                 store.saveAccount(account)
                 store.setEnabled(true)
-                owners.bind(ChannelPeer(WechatChannel.ID, account.ownerId, " "))
+                owners.bind(ChannelPeer(WechatChannel.ID, account.ownerId, ""))
                 // 旧Account的长轮询必须在这里Cancel；New请求从已Clear的Account游标From。
                 restartMonitor()
                 ensureRunning()

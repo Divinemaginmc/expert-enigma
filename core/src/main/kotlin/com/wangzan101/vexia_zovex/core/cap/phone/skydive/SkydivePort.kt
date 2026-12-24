@@ -8,11 +8,11 @@ import java.io.Closeable
 /** 调 Skydive 用的令牌和 ChatGPT Account id(Request headers ChatGPT-Account-ID)。 */
 data class SkydiveCredentials(val accessToken: String, val accountId: String)
 
-/** 没Sign in", "orSign in已失效要Sign in again。 */
+/** 没Sign in、orSign in已失效要Sign in again。 */
 class SkydiveSignInNeeded(message: String = "Skydive sign-in needed") : Exception(message)
 
 /**
- * App 一侧给的 Skydive 入口:Account令牌", "发请求用的 HTTP 客户端,以及在这个任务的Phone屏Up开一路 WebRTC Connection。
+ * App 一侧给的 Skydive 入口:Account令牌、发请求用的 HTTP 客户端,以及在这个任务的Phone屏Up开一路 WebRTC Connection。
  */
 interface SkydivePort {
     val http: OkHttpClient
@@ -20,16 +20,16 @@ interface SkydivePort {
     /** Current令牌;[fresh] 时先Refresh(Up次被拒)。没Sign in抛 [SkydiveSignInNeeded]。 */
     suspend fun credentials(fresh: Boolean = false): SkydiveCredentials
 
-    /** 这块屏有None自己的桌面(找 App", "回主页);None为 null,相应的Instructions如实回「做不到」。 */
+    /** 这块屏有None自己的桌面(找 App、回主页);None为 null,相应的Instructions如实回「做不到」。 */
     val launcher: SkydiveLauncher? get() = null
 
     /** 握手报给Server端的客户端Versions。 */
     val clientVersion: String get() = SkydiveProtocol.CLIENT_VERSION
 
-    /** 握手被拒后问一次有NoneUpdate的客户端Versions号;None", "问不到为 null。 */
+    /** 握手被拒后问一次有NoneUpdate的客户端Versions号;None、问不到为 null。 */
     suspend fun newerClientVersion(): String? = null
 
-    /** 开一路Connection:Video取这个任务的Phone屏,建OKData通道", "收齐候选Address后给出 offer。 */
+    /** 开一路Connection:Video取这个任务的Phone屏,建OKData通道、收齐候选Address后给出 offer。 */
     suspend fun open(): SkydiveLink
 }
 

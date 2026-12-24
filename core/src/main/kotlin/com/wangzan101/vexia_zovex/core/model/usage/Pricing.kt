@@ -10,7 +10,7 @@ import java.time.Instant
 
 /**
  * 一次任务的Cost估算:[min]–[max] 按 [currency] 保留原始精度(时段不确Scheduled是区间),None可估的调Time taken金额为空;
- * [partial]:有Calls没算进去(No usage reported", "价目表里None这个Model", "走的ProvidersNone价目……)。
+ * [partial]:有Calls没算进去(No usage reported、价目表里None这个Model、走的ProvidersNone价目……)。
  * 旧Records只有 DeepSeek 的人民币金额(minCny / maxCny),照旧读出。
  */
 @OptIn(ExperimentalSerializationApi::class)
@@ -22,7 +22,7 @@ data class TaskCost(
     val currency: String = "CNY",
 )
 
-/** 每百万 token 的单价:Cache hits的Input", "未命Medium的Input", "Output。 */
+/** 每百万 token 的单价:Cache hits的Input、未命Medium的Input、Output。 */
 data class Rates(val hit: BigDecimal, val miss: BigDecimal, val output: BigDecimal) {
     fun cost(hitTokens: Long, missTokens: Long, outputTokens: Long): BigDecimal =
         (hit * hitTokens.toBigDecimal() + miss * missTokens.toBigDecimal() + output * outputTokens.toBigDecimal()).movePointLeft(6)
@@ -34,8 +34,8 @@ fun interface PriceTable {
 }
 
 /**
- * 一家Providers怎么计价:认哪些Endpoint", "用什么币种", "调Time taken刻落在哪个计价时段(同一时段价格区间相同),价目表从哪来。
- * NewProviders加一个实现", "登记进 [Tariffs.all] 即可。
+ * 一家Providers怎么计价:认哪些Endpoint、用什么币种、调Time taken刻落在哪个计价时段(同一时段价格区间相同),价目表从哪来。
+ * NewProviders加一个实现、登记进 [Tariffs.all] 即可。
  */
 interface Tariff {
     val id: String
@@ -64,7 +64,7 @@ class PriceBook(http: OkHttpClient) {
     suspend fun table(tariffId: String): PriceTable? = sources[tariffId]?.table()
 }
 
-/** 一次任务的用量:只按计价", "Model和时段累计数字,不为长任务保留逐次CallsData。 */
+/** 一次任务的用量:只按计价、Model和时段累计数字,不为长任务保留逐次CallsData。 */
 class RunCost {
     private data class Key(val tariff: String, val model: String, val bucket: Int)
     private data class Tokens(var hit: Long = 0, var miss: Long = 0, var output: Long = 0)

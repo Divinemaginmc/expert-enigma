@@ -16,11 +16,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 
 /**
- * 任务从 App 拿的:Model从哪来", "评测钩子", "ShowMedium的任务此刻有None屏幕画面。整个进程一份,由 App 给出;
+ * 任务从 App 拿的:Model从哪来、评测钩子、ShowMedium的任务此刻有None屏幕画面。整个进程一份,由 App 给出;
  * TestUse掉里面的Model source与钩子。
  */
 class TaskEnvironment {
-    /** ShowMedium的任务的Virtual display编号;None任务", "or还没建过屏(用到System command", "事件Toolsor第一次Open app 时才建)时为 -1。 */
+    /** ShowMedium的任务的Virtual display编号;None任务、or还没建过屏(用到System command、事件Toolsor第一次Open app 时才建)时为 -1。 */
     val agentDisplayId = MutableStateFlow(-1)
     /** ShowMedium的任务已经在Virtual displayUpOpen过 App(屏建OK了不算:只跑System command时屏是空的)。 */
     val agentAppShown = MutableStateFlow(false)
@@ -30,7 +30,7 @@ class TaskEnvironment {
     val previewOpen: Flow<Boolean> = combine(agentAppShown, webScreenOpen) { app, web -> app || web }
 
     // 三个工厂的 ModelSession 是这次Calls属于的Conversations(ModelSession.of(Conversations id)):同一段Conversations里建的Model都给同一个,
-    // Providers要会话号的就照它路由", "复用缓存
+    // Providers要会话号的就照它路由、复用缓存
 
     /** Main modelFromSettings里的ModelConfiguring;Test可Use成ScriptModel。 */
     @Volatile var modelFactory: (Context, ModelSession) -> ChatModel? = defaultModelFactory

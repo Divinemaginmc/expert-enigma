@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.cap.video
 import com.wangzan101.vexia_zovex.core.model.VideoCapabilities
 import com.wangzan101.vexia_zovex.core.model.VideoJobStage
 
-/** 一段GenerateOKVideo:Workspace路径", "尺寸/时长", "封面(JPEG,可为空)。 */
+/** 一段GenerateOKVideo:Workspace路径、尺寸/时长、封面(JPEG,可为空)。 */
 class VideoTake(
     val path: String,
     val durationMs: Long?,
@@ -22,15 +22,15 @@ class VideoGenerationRequest(
 )
 
 /**
- * GenerateCapabilities的 App 侧实现:调 VideoModel", "Download到Workspace", "抽一帧当封面;进度由Port自己报给任务卡片。
- * Port不认Providers:哪家", "什么协议由 [com.wangzan101.vexia_zovex.core.model.VideoBackend] 决定。
+ * GenerateCapabilities的 App 侧实现:调 VideoModel、Download到Workspace、抽一帧当封面;进度由Port自己报给任务卡片。
+ * Port不认Providers:哪家、什么协议由 [com.wangzan101.vexia_zovex.core.model.VideoBackend] 决定。
  */
 interface VideoGenerationPort {
     val modelName: String
     val capabilities: VideoCapabilities
 
     /**
-     * Submit", "等到可Download", "存进Workspace。Error抛 ModelError/VideoModelError/VideoError。
+     * Submit、等到可Download、存进Workspace。Error抛 ModelError/VideoModelError/VideoError。
      * 任务每进一步也报给 [onStage]:Tools据 [VideoJobStage.Submitted] 知道Providers已经收Down(From计费),之后Error不退额度。
      */
     suspend fun generate(request: VideoGenerationRequest, onStage: suspend (VideoJobStage) -> Unit = {}): VideoTake

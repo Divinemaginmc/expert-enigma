@@ -34,20 +34,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * 一次运行装配过程Medium各阶段共用", "收尾时要放掉的Status。
- * 各阶段([assembleModels]", "[assemblePhone]…)把建OK东西记在这里;不经「建完再记到变量」,Cancel落在Medium间也不会漏。
+ * 一次运行装配过程Medium各阶段共用、收尾时要放掉的Status。
+ * 各阶段([assembleModels]、[assemblePhone]…)把建OK东西记在这里;不经「建完再记到变量」,Cancel落在Medium间也不会漏。
  */
 internal class RunAssembly(
     val traces: DetailedTraces,
-    // 任务期间的旁路协程(助手ConnectionStatus", "Mute与挪走监视", "Status发布),任务Until一并Cancel
+    // 任务期间的旁路协程(助手ConnectionStatus、Mute与挪走监视、Status发布),任务Until一并Cancel
     val side: CoroutineScope,
 ) {
-    // Virtual display", "WebShow等:建OK当场归它,收尾时一起放掉
+    // Virtual display、WebShow等:建OK当场归它,收尾时一起放掉
     val resources = ResourceScope()
     val traceTicket = traces.ticket()
     // 这次运行里经计量的Model请求(含旁路Calls),收尾时记进Run records;Cost总是记,算得出价格时任务Details里写出来
     val tally = RunUsageTally(cost = RunCost())
-    // Phone一侧(Built-in helper", "None障碍", "Virtual display)第一次 launch_app 时才接Up:只用Web", "Sandbox的任务不需要它们
+    // Phone一侧(Built-in helper、None障碍、Virtual display)第一次 launch_app 时才接Up:只用Web、Sandbox的任务不需要它们
     var connection: com.wangzan101.vexia_zovex.cap.phone.shell.ShellBinding? = null
     var watcher: DeviceStateWatcher? = null
     // 询问 / 自主:开工时取一份,Use「Autonomous mode」时跟着变;收尾时Hand back

@@ -89,21 +89,21 @@ class MiniAppBridgeTest {
     @Test fun runRepliesWithBatch() = runTest {
         val id = create()
         val b = bridge(id)
-        val v = call(b, "run", " ""{"action":"add","params":{"amount":12.5,"note":"午饭"}}" "").value().jsonObject
+        val v = call(b, "run", """{"action":"add","params":{"amount":12.5,"note":"午饭"}}""").value().jsonObject
         assertEquals("insert", v.getValue("op").jsonPrimitive.content)
         assertEquals(listOf(1L), v.getValue("rows").jsonArray.map { it.jsonPrimitive.long })
         val batch = v.getValue("batch").jsonPrimitive.long
         assertTrue(batch > 0)
-        // Source固定 user；金额按元收", "库里是分
+        // Source固定 user；金额按元收、库里是分
         assertEquals(listOf<Any?>(1250L, "user"), store.db(id).query("SELECT amount, _source FROM entries").rows.single())
-        // 查询", "汇总动作：行是对象，money 是元
-        val sum = call(b, "run", " ""{"action":"summary"}" "").value().jsonObject
+        // 查询、汇总动作：行是对象，money 是元
+        val sum = call(b, "run", """{"action":"summary"}""").value().jsonObject
         assertEquals(listOf("category", "sum_amount"), sum.getValue("columns").jsonArray.map { it.jsonPrimitive.content })
-        assertEquals(Json.parseToJsonElement(" ""[{"category":"Other","sum_amount":12.5}]" ""), sum.getValue("rows"))
+        assertEquals(Json.parseToJsonElement("""[{"category":"Other","sum_amount":12.5}]"""), sum.getValue("rows"))
         assertEquals(1L, sum.getValue("total").jsonPrimitive.long)
         // Invalid arguments：原样的Refuse码
-        assertEquals("bad_params", call(b, "run", " ""{"action":"add","params":{"nope":1}}" "").errorCode())
-        assertEquals("no_action", call(b, "run", " ""{"action":"nope"}" "").errorCode())
+        assertEquals("bad_params", call(b, "run", """{"action":"add","params":{"nope":1}}""").errorCode())
+        assertEquals("no_action", call(b, "run", """{"action":"nope"}""").errorCode())
     }
 
     @Test fun unknownMethodRepliesError() = runTest {
@@ -111,22 +111,22 @@ class MiniAppBridgeTest {
         val b = bridge(id)
         assertEquals("unknown_method", call(b, "eval", "{}").errorCode())
         assertEquals("bad_args", call(b, "run", "not json").errorCode())
-        assertEquals("bad_args", call(b, "run", " ""{"params":{}}" "").errorCode())
-        // None界面一侧（试跑", "单测）时 ui.* 回Not supported
-        assertEquals("unsupported", call(b, "toast", " ""{"text":"hi"}" "").errorCode())
+        assertEquals("bad_args", call(b, "run", """{"params":{}}""").errorCode())
+        // None界面一侧（试跑、单测）时 ui.* 回Not supported
+        assertEquals("unsupported", call(b, "toast", """{"text":"hi"}""").errorCode())
         // Mini apps不在了
-        assertEquals("no_app", call(bridge("gone-0000"), "run", " ""{"action":"add","params":{"amount":1}}" "").errorCode())
+        assertEquals("no_app", call(bridge("gone-0000"), "run", """{"action":"add","params":{"amount":1}}""").errorCode())
     }
 
     @Test fun askNeedsTaskUse() = runTest {
         val ask = mapOf("look_up" to ActionDecl("去查", ActionKind.ask_vexia_zovex, goal = "查 {{what}}", params = listOf("what")))
-        // 清单检查会挡住没声明 task 的 ask_vexia_zovex；直接写进存储的（Import", "旧Versions）由Port再挡一次
+        // 清单检查会挡住没声明 task 的 ask_vexia_zovex；直接写进存储的（Import、旧Versions）由Port再挡一次
         val bare = create(ledger.copy(uses = emptySet(), actions = ledger.actions + ask))
-        val r = call(bridge(bare), "run", " ""{"action":"look_up","params":{"what":"牛奶"}}" "")
+        val r = call(bridge(bare), "run", """{"action":"look_up","params":{"what":"牛奶"}}""")
         assertEquals("not_declared", r.errorCode())
         assertTrue(host.asked.isEmpty())
         val declared = create(ledger.copy(uses = setOf("task"), actions = ledger.actions + ask))
-        call(bridge(declared, page = PageCaller { true }), "run", " ""{"action":"look_up","params":{"what":"牛奶"}}" "").value()
+        call(bridge(declared, page = PageCaller { true }), "run", """{"action":"look_up","params":{"what":"牛奶"}}""").value()
         assertEquals(listOf("查 " + PageValues.mark("牛奶")), host.asked)
     }
 
@@ -139,11 +139,11 @@ class MiniAppBridgeTest {
         val id = create(ledger.copy(uses = setOf("task"), actions = ledger.actions + ask))
         var touched = false
         val b = bridge(id, page = PageCaller { touched.also { touched = false } })
-        val args = " ""{"action":"look_up","params":{"what":"牛奶"}}" ""
+        val args = """{"action":"look_up","params":{"what":"牛奶"}}"""
         assertEquals("needs_gesture", call(b, "run", args).errorCode())
         assertEquals("needs_gesture", call(bridge(id), "run", args).errorCode())
         assertTrue(host.asked.isEmpty())
-        call(b, "run", " ""{"action":"add","params":{"amount":1}}" "").value()
+        call(b, "run", """{"action":"add","params":{"amount":1}}""").value()
         touched = true
         call(b, "run", args).value()
         assertEquals(1, host.asked.size)
@@ -156,15 +156,15 @@ class MiniAppBridgeTest {
                 "INSERT INTO entries (amount, category, at, _created, _updated, _source) SELECT x, 'Other', $now, $now, $now, 'user' FROM n",
         )
         val b = bridge(id)
-        val all = call(b, "query", " ""{"sql":"SELECT _id, amount FROM entries ORDER BY _id","args":[]}" "").value().jsonArray
+        val all = call(b, "query", """{"sql":"SELECT _id, amount FROM entries ORDER BY _id","args":[]}""").value().jsonArray
         assertEquals(1_000, all.size)
         // 原始 SQL 里 money 是分；行是对象
-        assertEquals(Json.parseToJsonElement(" ""{"_id":1,"amount":1}" ""), all.first())
+        assertEquals(Json.parseToJsonElement("""{"_id":1,"amount":1}"""), all.first())
         // args 依次填 ?
-        val some = call(b, "query", " ""{"sql":"SELECT _id FROM entries WHERE amount > ? AND category = ?","args":[1000,"Other"]}" "").value().jsonArray
+        val some = call(b, "query", """{"sql":"SELECT _id FROM entries WHERE amount > ? AND category = ?","args":[1000,"Other"]}""").value().jsonArray
         assertEquals(5, some.size)
-        assertEquals("not_select", call(b, "query", " ""{"sql":"DELETE FROM entries"}" "").errorCode())
-        assertEquals("internal_table", call(b, "query", " ""{"sql":"SELECT * FROM _vexia_zovex_log"}" "").errorCode())
+        assertEquals("not_select", call(b, "query", """{"sql":"DELETE FROM entries"}""").errorCode())
+        assertEquals("internal_table", call(b, "query", """{"sql":"SELECT * FROM _vexia_zovex_log"}""").errorCode())
     }
 
     @Test fun schemaIsTablesAndActions() = runTest {
@@ -195,18 +195,18 @@ class MiniAppBridgeTest {
     @Test fun undoByBatchOrRow() = runTest {
         val id = create()
         val b = bridge(id)
-        val first = call(b, "run", " ""{"action":"add","params":{"amount":1}}" "").value().jsonObject.getValue("batch").jsonPrimitive.long
-        call(b, "run", " ""{"action":"add","params":{"amount":2}}" "")
+        val first = call(b, "run", """{"action":"add","params":{"amount":1}}""").value().jsonObject.getValue("batch").jsonPrimitive.long
+        call(b, "run", """{"action":"add","params":{"amount":2}}""")
         // 按行：UndoInsert第 2 行的那一批
-        val byRow = call(b, "undo", " ""{"table":"entries","row":2}" "").value().jsonObject
+        val byRow = call(b, "undo", """{"table":"entries","row":2}""").value().jsonObject
         assertEquals("undo", byRow.getValue("op").jsonPrimitive.content)
         assertEquals(listOf(listOf<Any?>(1L)), store.db(id).query("SELECT _id FROM entries").rows)
         // 按批
-        call(b, "undo", " ""{"batch":$first}" "").value()
+        call(b, "undo", """{"batch":$first}""").value()
         assertEquals(0, store.db(id).query("SELECT _id FROM entries").rows.size)
-        assertEquals("already_undone", call(b, "undo", " ""{"batch":$first}" "").errorCode())
-        assertEquals("no_batch", call(b, "undo", " ""{"table":"entries","row":99}" "").errorCode())
-        assertEquals("bad_args", call(b, "undo", " ""{"table":"entries"}" "").errorCode())
+        assertEquals("already_undone", call(b, "undo", """{"batch":$first}""").errorCode())
+        assertEquals("no_batch", call(b, "undo", """{"table":"entries","row":99}""").errorCode())
+        assertEquals("bad_args", call(b, "undo", """{"table":"entries"}""").errorCode())
         // Undo的Source是 user
         assertEquals(listOf("user"), store.db(id).query("SELECT DISTINCT source FROM _vexia_zovex_log WHERE action LIKE 'undo:%'").rows.map { it.single() })
     }
@@ -218,26 +218,26 @@ class MiniAppBridgeTest {
             override suspend fun toast(text: String) { seen += "toast:$text" }
             override suspend fun shareText(text: String) { seen += "share:$text" }
             override suspend fun shareFile(path: String) { seen += "shareFile:$path" }
-            override suspend fun openFile(path: String, asText: Boolean) { seen += "open:$path" + if (asText) " as text" else " " }
+            override suspend fun openFile(path: String, asText: Boolean) { seen += "open:$path" + if (asText) " as text" else "" }
             override suspend fun head(path: String): ByteArray = ByteArray(0)
             override suspend fun pickFile(accept: String?): String? = "receipt.jpg".also { seen += "pick:$accept" }
         }
         val b = bridge(id, ui)
-        assertEquals(JsonNull, call(b, "toast", " ""{"text":"已Remember"}" "").value())
-        assertEquals(JsonNull, call(b, "share", " ""{"text":"This month 12 元"}" "").value())
-        assertEquals(JsonNull, call(b, "share", " ""{"path":"a/b.png"}" "").value())
-        assertEquals(JsonNull, call(b, "openFile", " ""{"path":"a/b.png"}" "").value())
-        assertEquals(JsonPrimitive("receipt.jpg"), call(b, "pickFile", " ""{"accept":"image/*"}" "").value())
-        assertEquals("bad_args", call(b, "openFile", " ""{"path":"../app.db"}" "").errorCode())
-        assertEquals("bad_args", call(b, "share", " ""{"path":"/etc/hosts"}" "").errorCode())
+        assertEquals(JsonNull, call(b, "toast", """{"text":"已Remember"}""").value())
+        assertEquals(JsonNull, call(b, "share", """{"text":"This month 12 元"}""").value())
+        assertEquals(JsonNull, call(b, "share", """{"path":"a/b.png"}""").value())
+        assertEquals(JsonNull, call(b, "openFile", """{"path":"a/b.png"}""").value())
+        assertEquals(JsonPrimitive("receipt.jpg"), call(b, "pickFile", """{"accept":"image/*"}""").value())
+        assertEquals("bad_args", call(b, "openFile", """{"path":"../app.db"}""").errorCode())
+        assertEquals("bad_args", call(b, "share", """{"path":"/etc/hosts"}""").errorCode())
         assertEquals(listOf("toast:已Remember", "share:This month 12 元", "shareFile:a/b.png", "open:a/b.png", "pick:image/*"), ui.seen)
     }
 
     @Test fun openFileShowsActiveContentAsText() = runTest {
         val id = create()
-        // ImportedData里能带进 data/files 的Web", "SVG：Open时一律当Text看，不Run scripts", "Offline
+        // ImportedData里能带进 data/files 的Web、SVG：Open时一律当Text看，不Run scripts、Offline
         val heads = mapOf(
-            "page.html" to "<p>hi</p>", "pic.svg" to "<svg/>", "feed.xml" to "x", "a.HTM" to " ", "b.xhtml" to " ",
+            "page.html" to "<p>hi</p>", "pic.svg" to "<svg/>", "feed.xml" to "x", "a.HTM" to "", "b.xhtml" to "",
             "noext" to "\uFEFF  <!doctype html><script>fetch('//x')</script>", "data.bin" to "<svg onload=alert(1)>",
             "photo.png" to "\u0089PNG", "notes.txt" to "plain", "report.pdf" to "%PDF-1.7",
         )
@@ -251,7 +251,7 @@ class MiniAppBridgeTest {
             override suspend fun pickFile(accept: String?): String? = null
         }
         val b = bridge(id, ui)
-        heads.keys.forEach { assertEquals(JsonNull, call(b, "openFile", " ""{"path":"$it"}" "").value()) }
+        heads.keys.forEach { assertEquals(JsonNull, call(b, "openFile", """{"path":"$it"}""").value()) }
         assertEquals(
             listOf(
                 "page.html:true", "pic.svg:true", "feed.xml:true", "a.HTM:true", "b.xhtml:true", "noext:true", "data.bin:true",

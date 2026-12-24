@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.device.adb
 import java.math.BigInteger
 
 /**
- * edwards25519 Up的点运算(Extensions齐次坐标 X:Y:Z:T,x=X/Z", "y=Y/Z", "xy=T/Z),公式与编码按 RFC 8032 §5.1。
+ * edwards25519 Up的点运算(Extensions齐次坐标 X:Y:Z:T,x=X/Z、y=Y/Z、xy=T/Z),公式与编码按 RFC 8032 §5.1。
  * 只给Pairing时的 SPAKE2 用:每次Pairing只做几次标量乘,BigInteger 足够Fast;不追求常数Time,
  * 因为私钥是一次性的,Pairing code在局域网Conversations框里本来就可见。
  */

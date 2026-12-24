@@ -34,13 +34,13 @@ class GeminiModelTest {
     private fun JsonObject.str(k: String) = this[k]!!.jsonPrimitive.content
     private fun sentBody() = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
     private fun cand(parts: String, finish: String = "STOP") =
-        " ""{"candidates":[{"content":{"role":"model","parts":$parts},"finishReason":"$finish"}]}" ""
+        """{"candidates":[{"content":{"role":"model","parts":$parts},"finishReason":"$finish"}]}"""
 
     @Test fun parsesFunctionCalls() = runTest {
-        server.enqueue(ok(cand(" ""[{"text":"ok"},{"functionCall":{"name":"phone_tap","args":{"ref":"a1"}}},{"functionCall":{"name":"phone_tap","args":{}}}]" "")))
+        server.enqueue(ok(cand("""[{"text":"ok"},{"functionCall":{"name":"phone_tap","args":{"ref":"a1"}}},{"functionCall":{"name":"phone_tap","args":{}}}]""")))
         val r = model().complete("s", user, emptyList())
         assertEquals(
-            listOf(Part.Text("ok"), Part.ToolCall("gemini-0-phone_tap", "phone_tap", " ""{"ref":"a1"}" ""), Part.ToolCall("gemini-1-phone_tap", "phone_tap", "{}")),
+            listOf(Part.Text("ok"), Part.ToolCall("gemini-0-phone_tap", "phone_tap", """{"ref":"a1"}"""), Part.ToolCall("gemini-1-phone_tap", "phone_tap", "{}")),
             r.parts,
         )
         assertEquals(StopReason.ToolUse, r.stopReason)
@@ -50,14 +50,14 @@ class GeminiModelTest {
     }
 
     @Test fun baseUrlEndingInV1betaIsNotDoubled() = runTest {
-        server.enqueue(ok(cand(" ""[{"text":"ok"}]" "")))
+        server.enqueue(ok(cand("""[{"text":"ok"}]""")))
         GeminiModel(server.url("/google/v1beta/").toString(), "gk", "gemini-x", Capabilities(true, false, 1000000, false), OkHttpClient())
             .complete("s", user, emptyList())
         assertEquals("/google/v1beta/models/gemini-x:generateContent", server.takeRequest().path)
     }
 
     @Test fun streamingBaseUrlEndingInV1betaIsNotDoubled() = runTest {
-        server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody("data: " + cand(" ""[{"text":"ok"}]" "") + "\n\n"))
+        server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody("data: " + cand("""[{"text":"ok"}]""") + "\n\n"))
         GeminiModel(server.url("/google/v1beta/").toString(), "gk", "gemini-x", Capabilities(true, false, 1000000, false), OkHttpClient())
             .completeStreaming("s", user, emptyList()) {}
         assertEquals("/google/v1beta/models/gemini-x:streamGenerateContent?alt=sse", server.takeRequest().path)
@@ -65,8 +65,8 @@ class GeminiModelTest {
 
     /** 密钥被拒的回调要带Up HTTP Status码(接线处据此区分 429 冷却与 401/403 耗尽),并就地UseDown一把 key Retry。 */
     @Test fun keyRejectionCallbackCarriesStatusAndRotates() = runTest {
-        server.enqueue(MockResponse().setResponseCode(403).setBody(" ""{"error":{"message":"permission denied"}}" ""))
-        server.enqueue(ok(cand(" ""[{"text":"ok"}]" "")))
+        server.enqueue(MockResponse().setResponseCode(403).setBody("""{"error":{"message":"permission denied"}}"""))
+        server.enqueue(ok(cand("""[{"text":"ok"}]""")))
         val keys = ArrayDeque(listOf("gk-bad", "gk-good"))
         val rejected = mutableListOf<Triple<String, Long?, Int>>()
         val m = GeminiModel(
@@ -83,18 +83,18 @@ class GeminiModelTest {
     }
 
     @Test fun usesIdWhenPresent() = runTest {
-        server.enqueue(ok(cand(" ""[{"functionCall":{"id":"c9","name":"phone_tap","args":{}}}]" "")))
+        server.enqueue(ok(cand("""[{"functionCall":{"id":"c9","name":"phone_tap","args":{}}}]""")))
         assertEquals(Part.ToolCall("c9", "phone_tap", "{}"), model().complete("s", user, emptyList()).parts[0])
     }
 
     @Test fun sendsThinkingLevelOnlyWhenChosen() = runTest {
-        server.enqueue(ok(cand(" ""[{"text":"ok"}]" "")))
+        server.enqueue(ok(cand("""[{"text":"ok"}]""")))
         model(reasoningEffort = "medium").complete("s", user, emptyList())
         val cfg = sentBody().obj("generationConfig").obj("thinkingConfig")
         assertEquals("MEDIUM", cfg.str("thinkingLevel"))
         assertEquals("true", cfg["includeThoughts"]!!.jsonPrimitive.content)
 
-        server.enqueue(ok(cand(" ""[{"text":"ok"}]" "")))
+        server.enqueue(ok(cand("""[{"text":"ok"}]""")))
         model(reasoningEffort = "none").complete("s", user, emptyList())
         val off = sentBody().obj("generationConfig").obj("thinkingConfig")
         assertEquals("0", off["thinkingBudget"]!!.jsonPrimitive.content)
@@ -102,7 +102,7 @@ class GeminiModelTest {
     }
 
     @Test fun parsesThoughtParts() = runTest {
-        server.enqueue(ok(cand(" ""[{"text":"Think","thought":true},{"text":"OK"}]" "")))
+        server.enqueue(ok(cand("""[{"text":"Think","thought":true},{"text":"OK"}]""")))
         val r = model().complete("s", user, emptyList())
         assertEquals(listOf(Part.Thinking("Think"), Part.Text("OK")), r.parts)
         assertEquals(StopReason.EndTurn, r.stopReason)
@@ -110,9 +110,9 @@ class GeminiModelTest {
     }
 
     @Test fun systemAndToolsInRequest() = runTest {
-        server.enqueue(ok(cand(" ""[]" "")))
-        val schema = " ""{"${'$'}schema":"x","type":"object","additionalProperties":false,"properties":{"a":{"type":"object","additionalProperties":false,"properties":{"b":{"type":"string","default":"d"}}}}}" ""
-        model().complete("SYS", user, listOf(ToolSpec("t", "d", schema), ToolSpec("noargs", "d", " ""{"type":"object","additionalProperties":false}" "")))
+        server.enqueue(ok(cand("""[]""")))
+        val schema = """{"${'$'}schema":"x","type":"object","additionalProperties":false,"properties":{"a":{"type":"object","additionalProperties":false,"properties":{"b":{"type":"string","default":"d"}}}}}"""
+        model().complete("SYS", user, listOf(ToolSpec("t", "d", schema), ToolSpec("noargs", "d", """{"type":"object","additionalProperties":false}""")))
         val j = sentBody()
         assertEquals("SYS", j.obj("systemInstruction").arr("parts")[0].jsonObject.str("text"))
         val decl = j.arr("tools")[0].jsonObject.arr("functionDeclarations")
@@ -125,16 +125,16 @@ class GeminiModelTest {
     }
 
     @Test fun blankSystemOmitted() = runTest {
-        server.enqueue(ok(cand(" ""[]" "")))
-        model().complete(" ", user, emptyList())
+        server.enqueue(ok(cand("""[]""")))
+        model().complete("", user, emptyList())
         assertFalse(sentBody().containsKey("systemInstruction"))
     }
 
     @Test fun toolResultAsFunctionResponse() = runTest {
-        server.enqueue(ok(cand(" ""[]" "")))
+        server.enqueue(ok(cand("""[]""")))
         val history = listOf(
             Message(Role.User, listOf(Part.Text("go")), Author.Vexia Zovex),
-            Message(Role.Assistant, listOf(Part.Thinking("t"), Part.Text("a"), Part.ToolCall("gemini-0-phone_tap", "phone_tap", " ""{"ref":"x"}" "")), Author.Vexia Zovex),
+            Message(Role.Assistant, listOf(Part.Thinking("t"), Part.Text("a"), Part.ToolCall("gemini-0-phone_tap", "phone_tap", """{"ref":"x"}""")), Author.Vexia Zovex),
             Message(Role.Tool, listOf(Part.ToolResult("gemini-0-phone_tap", "done", false)), Author.Vexia Zovex),
             Message(Role.User, listOf(Part.Text("next")), Author.Vexia Zovex),
         )
@@ -154,7 +154,7 @@ class GeminiModelTest {
     }
 
     @Test fun errorToolResultFlagged() = runTest {
-        server.enqueue(ok(cand(" ""[]" "")))
+        server.enqueue(ok(cand("""[]""")))
         val history = listOf(
             Message(Role.Assistant, listOf(Part.ToolCall("c", "phone_tap", "{}")), Author.Vexia Zovex),
             Message(Role.Tool, listOf(Part.ToolResult("c", "boom", true)), Author.Vexia Zovex),
@@ -166,11 +166,11 @@ class GeminiModelTest {
 
     @Test fun imagesOnlyWhenVision() = runTest {
         val msgs = listOf(Message(Role.User, listOf(Part.Image("B64")), Author.Vexia Zovex))
-        server.enqueue(ok(cand(" ""[]" "")))
+        server.enqueue(ok(cand("""[]""")))
         model(vision = true).complete("s", msgs, emptyList())
         val inline = sentBody().arr("contents")[0].jsonObject.arr("parts")[0].jsonObject.obj("inlineData")
         assertEquals("image/png", inline.str("mimeType")); assertEquals("B64", inline.str("data"))
-        server.enqueue(ok(cand(" ""[]" "")))
+        server.enqueue(ok(cand("""[]""")))
         model(vision = false).complete("s", msgs, emptyList())
         val p = sentBody().arr("contents")[0].jsonObject.arr("parts")[0].jsonObject
         assertEquals("[screenshot omitted: the current model cannot see images]", p.str("text"))
@@ -178,7 +178,7 @@ class GeminiModelTest {
 
     @Test fun sendsJpegMime() = runTest {
         val msgs = listOf(Message(Role.User, listOf(Part.Image("B64", mime = "image/jpeg")), Author.Vexia Zovex))
-        server.enqueue(ok(cand(" ""[]" "")))
+        server.enqueue(ok(cand("""[]""")))
         model(vision = true).complete("s", msgs, emptyList())
         val inline = sentBody().arr("contents")[0].jsonObject.arr("parts")[0].jsonObject.obj("inlineData")
         assertEquals("image/jpeg", inline.str("mimeType"))
@@ -191,7 +191,7 @@ class GeminiModelTest {
         try { model().complete("s", user, emptyList()) } catch (e: ModelError) { return e }
         fail("expected error"); throw IllegalStateException()
     }
-    private fun err(code: Int, status: String, msg: String) = " ""{"error":{"code":$code,"status":"$status","message":"$msg"}}" ""
+    private fun err(code: Int, status: String, msg: String) = """{"error":{"code":$code,"status":"$status","message":"$msg"}}"""
 
     @Test fun mapsErrors() = runTest {
         assertTrue(errorOf(400, err(400, "INVALID_ARGUMENT", "The input token count (2000000) exceeds the maximum number of tokens allowed (1048576).")) is ModelError.ContextTooLong)
@@ -215,39 +215,39 @@ class GeminiModelTest {
     }
 
     @Test fun onlyGeminiInvalidKeyBodiesCountAsInvalidKeys() {
-        val keyed = " ""{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_INVALID"}]}}" ""
+        val keyed = """{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_INVALID"}]}}"""
         assertTrue(ModelHttp.isGeminiInvalidKey(400, keyed))
-        assertTrue(ModelHttp.isGeminiInvalidKey(400, " ""{"error":{"message":"API key not valid."}}" ""))
-        // 别的 400", "别的Status码都不算
-        assertFalse(ModelHttp.isGeminiInvalidKey(400, " ""{"error":{"code":400,"message":"Invalid value at 'contents'","status":"INVALID_ARGUMENT"}}" ""))
+        assertTrue(ModelHttp.isGeminiInvalidKey(400, """{"error":{"message":"API key not valid."}}"""))
+        // 别的 400、别的Status码都不算
+        assertFalse(ModelHttp.isGeminiInvalidKey(400, """{"error":{"code":400,"message":"Invalid value at 'contents'","status":"INVALID_ARGUMENT"}}"""))
         assertFalse(ModelHttp.isGeminiInvalidKey(400, "Bad Request"))
         assertFalse(ModelHttp.isGeminiInvalidKey(401, keyed))
         assertFalse(ModelHttp.isGeminiInvalidKey(403, keyed))
     }
 
     @Test fun usage() = runTest {
-        server.enqueue(ok(" ""{"candidates":[{"content":{"parts":[{"text":"x"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":100,"candidatesTokenCount":5,"cachedContentTokenCount":40}}" ""))
+        server.enqueue(ok("""{"candidates":[{"content":{"parts":[{"text":"x"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":100,"candidatesTokenCount":5,"cachedContentTokenCount":40}}"""))
         assertEquals(Usage(100, 5, 40), model().complete("s", user, emptyList()).usage)
     }
 
     @Test fun finishReasons() = runTest {
-        server.enqueue(ok(cand(" ""[{"text":"x"}]" "", "MAX_TOKENS")))
+        server.enqueue(ok(cand("""[{"text":"x"}]""", "MAX_TOKENS")))
         assertEquals(StopReason.MaxTokens, model().complete("s", user, emptyList()).stopReason)
-        server.enqueue(ok(cand(" ""[{"text":"x"}]" "", "SAFETY")))
+        server.enqueue(ok(cand("""[{"text":"x"}]""", "SAFETY")))
         try { model().complete("s", user, emptyList()); fail() } catch (e: ModelError) { assertTrue(e is ModelError.ContentRefused) }
-        server.enqueue(ok(" ""{"candidates":[{"finishReason":"SAFETY"}]}" ""))
+        server.enqueue(ok("""{"candidates":[{"finishReason":"SAFETY"}]}"""))
         try { model().complete("s", user, emptyList()); fail() } catch (e: ModelError) { assertTrue(e is ModelError.ContentRefused) }
-        server.enqueue(ok(" ""{"promptFeedback":{"blockReason":"SAFETY"}}" ""))
+        server.enqueue(ok("""{"promptFeedback":{"blockReason":"SAFETY"}}"""))
         try { model().complete("s", user, emptyList()); fail() } catch (e: ModelError) { assertTrue(e is ModelError.ContentRefused) }
     }
 
     @Test fun thoughtSignatureRoundTrip() = runTest {
-        server.enqueue(ok(cand(" ""[{"functionCall":{"name":"phone_tap","args":{}},"thoughtSignature":"SIG=="},{"functionCall":{"name":"phone_back","args":{}}}]" "")))
+        server.enqueue(ok(cand("""[{"functionCall":{"name":"phone_tap","args":{}},"thoughtSignature":"SIG=="},{"functionCall":{"name":"phone_back","args":{}}}]""")))
         val r = model().complete("s", user, emptyList())
         val calls = r.parts.filterIsInstance<Part.ToolCall>()
         assertEquals("SIG==", calls[0].opaque); assertEquals(null, calls[1].opaque)
         server.takeRequest()
-        server.enqueue(ok(cand(" ""[]" "")))
+        server.enqueue(ok(cand("""[]""")))
         model().complete("s", user + Message(Role.Assistant, r.parts, Author.Vexia Zovex), emptyList())
         val mp = sentBody().arr("contents")[1].jsonObject.arr("parts")
         assertEquals("SIG==", mp[0].jsonObject.str("thoughtSignature"))
@@ -256,7 +256,7 @@ class GeminiModelTest {
 
     // 别的Model产生的Calls(None签名):一轮里第一个Calls发Skipped校验的占位签名,其余照旧Don’t send
     @Test fun foreignCallGetsSkipSignature() = runTest {
-        server.enqueue(ok(cand(" ""[]" "")))
+        server.enqueue(ok(cand("""[]""")))
         val foreign = Message(Role.Assistant, listOf(Part.Text("Take a look"), Part.ToolCall("c1", "phone_tap", "{}"), Part.ToolCall("c2", "phone_back", "{}")), Author.Vexia Zovex)
         model().complete("s", user + foreign, emptyList())
         val mp = sentBody().arr("contents")[1].jsonObject.arr("parts")
@@ -266,14 +266,14 @@ class GeminiModelTest {
     }
 
     @Test fun outputTokensIncludeThoughts() = runTest {
-        server.enqueue(ok(" ""{"candidates":[{"content":{"parts":[{"text":"x"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":5,"thoughtsTokenCount":7}}" ""))
+        server.enqueue(ok("""{"candidates":[{"content":{"parts":[{"text":"x"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":5,"thoughtsTokenCount":7}}"""))
         // 思考另记一份:不算Context增长(见 UsageMeter)
         assertEquals(Usage(10, 12, 0, reasoningTokens = 7), model().complete("s", user, emptyList()).usage)
     }
 
     @Test fun sanitizeKeepsPropertyNamesLikeKeywords() = runTest {
-        server.enqueue(ok(cand(" ""[]" "")))
-        val schema = " ""{"type":"object","${'$'}defs":{},"properties":{"additionalProperties":{"type":"string","additionalProperties":false},"${'$'}id":{"type":"string"}}}" ""
+        server.enqueue(ok(cand("""[]""")))
+        val schema = """{"type":"object","${'$'}defs":{},"properties":{"additionalProperties":{"type":"string","additionalProperties":false},"${'$'}id":{"type":"string"}}}"""
         model().complete("s", user, listOf(ToolSpec("t", "d", schema)))
         val p = sentBody().arr("tools")[0].jsonObject.arr("functionDeclarations")[0].jsonObject.obj("parameters")
         assertFalse(p.containsKey("\$defs"))
@@ -284,7 +284,7 @@ class GeminiModelTest {
 
     // 插话打断后:半截Reply是只有一段Text的 model 回合(None thought);插话和运行时Status并进Next match user 回合,角色交替
     @Test fun interruptedReplyIsATextOnlyModelTurnBeforeTheSteer() = runTest {
-        server.enqueue(ok(cand(" ""[{"text":"OK"}]" "")))
+        server.enqueue(ok(cand("""[{"text":"OK"}]""")))
         model().complete("s", InterruptedHistory.messages, emptyList())
         val contents = sentBody().arr("contents").map { it.jsonObject }
         assertEquals(listOf("user", "model", "user"), contents.map { it.str("role") })
@@ -297,8 +297,8 @@ class GeminiModelTest {
     }
 
     @Test fun sanitizesExtendedKeywordsCombinatorsAndMalformedContainers() = runTest {
-        server.enqueue(ok(cand(" ""[]" "")))
-        val schema = " ""
+        server.enqueue(ok(cand("""[]""")))
+        val schema = """
             {
               "type": "object",
               "${'$'}schema": "https://json-schema.org/draft/2020-12/schema",
@@ -318,7 +318,7 @@ class GeminiModelTest {
               },
               "required": ["nullableText", "kind"]
             }
-        " "".trimIndent()
+        """.trimIndent()
         model().complete("s", user, listOf(ToolSpec("t", "d", schema)))
         val p = sentBody().arr("tools")[0].jsonObject.arr("functionDeclarations")[0].jsonObject.obj("parameters")
         assertFalse(p.containsKey("\$schema"))
@@ -361,11 +361,11 @@ class GeminiModelTest {
         assertFalse(nested.containsKey("examples"))
     }
 
-    // do_steps 的 steps[].args", "read_script 的 args 都是不写 properties 的「任意键Value」object;
+    // do_steps 的 steps[].args、read_script 的 args 都是不写 properties 的「任意键Value」object;
     // 降成 string 后Model会传字符串,Tools按「必须是对象」拒掉
     @Test fun freeFormNestedObjectsStayObjects() = runTest {
-        server.enqueue(ok(cand(" ""[]" "")))
-        val schema = " ""
+        server.enqueue(ok(cand("""[]""")))
+        val schema = """
             {
               "type": "object",
               "properties": {
@@ -378,7 +378,7 @@ class GeminiModelTest {
                 "anything": {"description": "no type"}
               }
             }
-        " "".trimIndent()
+        """.trimIndent()
         model().complete("s", user, listOf(ToolSpec("t", "d", schema)))
         val props = sentBody().arr("tools")[0].jsonObject.arr("functionDeclarations")[0].jsonObject
             .obj("parameters").obj("properties")

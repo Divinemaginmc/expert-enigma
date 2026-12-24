@@ -14,7 +14,7 @@ object SkillTree {
     const val MAX_BYTES = 10L shl 20
     const val MAX_FILES = 1000
 
-    /** 整棵Directory的指纹:按路径排序,路径", "长度", "Content依次进 SHA-256。 */
+    /** 整棵Directory的指纹:按路径排序,路径、长度、Content依次进 SHA-256。 */
     fun hash(files: Map<String, ByteArray>): String {
         val md = MessageDigest.getInstance("SHA-256")
         for ((rel, bytes) in files.toSortedMap()) {
@@ -22,16 +22,16 @@ object SkillTree {
             md.update(bytes.size.toString().toByteArray()); md.update(0)
             md.update(bytes)
         }
-        return md.digest().joinToString(" ") { "%02x".format(it) }
+        return md.digest().joinToString("") { "%02x".format(it) }
     }
 
-    /** 路径安全:相对", "None `..`", "None空段", "不是Hide的Versions库Directory。 */
+    /** 路径安全:相对、None `..`、None空段、不是Hide的Versions库Directory。 */
     fun safe(rel: String): Boolean =
         rel.isNotEmpty() && !rel.startsWith("/") && '\\' !in rel && '\u0000' !in rel &&
             rel.split('/').none { it.isEmpty() || it == "." || it == ".." } && !rel.startsWith(".git/")
 }
 
-/** Import时找到的一份Skills,Preview", "加入都用它。[files] 是SkillsDirectory里除 SKILL.md 之外的Files(相对SkillsDirectory)。 */
+/** Import时找到的一份Skills,Preview、加入都用它。[files] 是SkillsDirectory里除 SKILL.md 之外的Files(相对SkillsDirectory)。 */
 data class ImportCandidate(
     /** 规范化后的Name(也是存放Directory名)。 */
     val name: String,
@@ -43,15 +43,15 @@ data class ImportCandidate(
     val markdown: String,
     val files: Map<String, ByteArray>,
     val meta: SkillMeta,
-    /** 修正码:Import时按规则补", "Change了什么(原文不动的补法也记)。 */
+    /** 修正码:Import时按规则补、Change了什么(原文不动的补法也记)。 */
     val fixes: List<String>,
-    /** Notes码:不拦,只给User看(敏感Content", "正文很长", "要 MCP……)。 */
+    /** Notes码:不拦,只给User看(敏感Content、正文很长、要 MCP……)。 */
     val warnings: List<String>,
-    /** Standard写法(Directory里有 SKILL.md);false 是命令", "规则", "README 这类适配来的。 */
+    /** Standard写法(Directory里有 SKILL.md);false 是命令、规则、README 这类适配来的。 */
     val standard: Boolean,
     /** 太LargeorNone正文,Can’t be added。 */
     val blocked: String? = null,
-    /** Codex `agents/openai.yaml` 里写的Show名", "是否只能手动Calls", "MCP 依赖。 */
+    /** Codex `agents/openai.yaml` 里写的Show名、是否只能手动Calls、MCP 依赖。 */
     val codexDisplay: String? = null,
     val codexManualOnly: Boolean = false,
     val codexMcp: List<String> = emptyList(),
@@ -70,10 +70,10 @@ data class ImportCandidate(
  * 从一棵Files树里找Skills,规则照 `npx skills`(和生态一致):
  * 1. `.claude-plugin/marketplace.json` / `plugin.json` 声明的SkillsDirectory;
  * 2. 根Directory的 SKILL.md;
- * 3. 约定Directory(`skills/`", "`.claude/skills/`", "`.agents/skills/`……)往Down最多 3 层,浅的遮住深的;
- * 4. 全树递归找 SKILL.md(不分LargeSmall写,Skipped node_modules", ".git", "Test样例);
- * 5. None yet:非Standard写法逐个适配(Claude 命令和子代理", "Cursor `.mdc` 规则", "带头部的平铺 md", "只有 README 的仓库)。
- * 每份Skills按 [build] 补Name", "描述,修正码记在 [ImportCandidate.fixes]。
+ * 3. 约定Directory(`skills/`、`.claude/skills/`、`.agents/skills/`……)往Down最多 3 层,浅的遮住深的;
+ * 4. 全树递归找 SKILL.md(不分LargeSmall写,Skipped node_modules、.git、Test样例);
+ * 5. None yet:非Standard写法逐个适配(Claude 命令和子代理、Cursor `.mdc` 规则、带头部的平铺 md、只有 README 的仓库)。
+ * 每份Skills按 [build] 补Name、描述,修正码记在 [ImportCandidate.fixes]。
  */
 object SkillDiscovery {
     private val CONVENTIONAL = listOf(
@@ -87,14 +87,14 @@ object SkillDiscovery {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /**
-     * [focus] 是Source指定的子路径(GitHub `/tree/<ref>/<路径>`", "`/blob/.../SKILL.md`),只在它Down面找;
+     * [focus] 是Source指定的子路径(GitHub `/tree/<ref>/<路径>`、`/blob/.../SKILL.md`),只在它Down面找;
      * 指到一个Files时就是那一份。
      */
-    fun discover(tree: Map<String, ByteArray>, focus: String = " "): List<ImportCandidate> {
+    fun discover(tree: Map<String, ByteArray>, focus: String = ""): List<ImportCandidate> {
         val all = tree.filterKeys(SkillTree::safe)
         val f = focus.trim('/')
         if (f.isNotEmpty() && f in all) {
-            val dir = f.substringBeforeLast('/', " ")
+            val dir = f.substringBeforeLast('/', "")
             return if (f.substringAfterLast('/').equals(ImportCandidate.SKILL_FILE, true)) listOf(build(all, dir, f, standard = true, taken = emptySet()))
             else listOf(build(all, f, f, standard = false, taken = emptySet()))
         }
@@ -106,7 +106,7 @@ object SkillDiscovery {
                 found.map { (d, file) -> build(scoped, d, file, standard = true, taken = taken, rootName = f.substringAfterLast('/')) }
             }
         } else nonStandard(scoped)
-        val prefix = if (f.isEmpty()) " " else "$f/"
+        val prefix = if (f.isEmpty()) "" else "$f/"
         return unique(candidates.map { it.copy(path = (prefix + it.path).trimEnd('/')) })
     }
 
@@ -120,7 +120,7 @@ object SkillDiscovery {
     }
 
     private fun skillFileIn(tree: Map<String, ByteArray>, dir: String): String? {
-        val p = if (dir.isEmpty()) " " else "$dir/"
+        val p = if (dir.isEmpty()) "" else "$dir/"
         return tree.keys.firstOrNull { it.startsWith(p) && it.removePrefix(p).equals(ImportCandidate.SKILL_FILE, true) }
     }
 
@@ -128,7 +128,7 @@ object SkillDiscovery {
 
     private fun declared(tree: Map<String, ByteArray>): List<String>? {
         val dirs = linkedSetOf<String>()
-        // 去掉空段和 `.` 段:`./`", "`.` 是根Directory,`./plugins/x/` 是 `plugins/x`
+        // 去掉空段和 `.` 段:`./`、`.` 是根Directory,`./plugins/x/` 是 `plugins/x`
         fun norm(p: String) = p.split('/').filter { it.isNotEmpty() && it != "." }.joinToString("/")
         fun addSkillsOf(root: String, skills: kotlinx.serialization.json.JsonElement?) {
             val base = norm(root)
@@ -150,34 +150,34 @@ object SkillDiscovery {
                     is JsonPrimitive -> s.contentOrNull
                     is JsonObject -> (s["path"] as? JsonPrimitive)?.contentOrNull
                     else -> null
-                } ?: " "
+                } ?: ""
                 if (src.startsWith("http") || src.contains("github.com")) return@forEach
                 addSkillsOf(src, o["skills"])
             }
         }
         tree[".claude-plugin/plugin.json"]?.let { bytes ->
             val doc = runCatching { json.parseToJsonElement(bytes.decodeToString()) as? JsonObject }.getOrNull()
-            addSkillsOf(" ", doc?.get("skills"))
+            addSkillsOf("", doc?.get("skills"))
         }
         return dirs.filter { hasSkill(tree, it) }.takeIf { it.isNotEmpty() }
     }
 
-    private fun rootSkill(tree: Map<String, ByteArray>): List<String>? = if (hasSkill(tree, " ")) listOf(" ") else null
+    private fun rootSkill(tree: Map<String, ByteArray>): List<String>? = if (hasSkill(tree, "")) listOf("") else null
 
     private fun conventional(tree: Map<String, ByteArray>): List<String>? =
         CONVENTIONAL.flatMap { within(tree, it, 3) }.distinct().let(::shadow).takeIf { it.isNotEmpty() }
 
     private fun recursive(tree: Map<String, ByteArray>): List<String> =
         tree.keys.filter { it.substringAfterLast('/').equals(ImportCandidate.SKILL_FILE, true) }
-            .map { it.substringBeforeLast('/', " ") }
+            .map { it.substringBeforeLast('/', "") }
             .filter { d -> d.split('/').none { it in SKIP_DIRS } }
             .let(::shadow)
 
     /** [root] Down最多 [depth] 层里有 SKILL.md 的Directory。 */
     private fun within(tree: Map<String, ByteArray>, root: String, depth: Int): List<String> {
-        val p = if (root.isEmpty()) " " else "$root/"
+        val p = if (root.isEmpty()) "" else "$root/"
         return tree.keys.filter { it.startsWith(p) && it.substringAfterLast('/').equals(ImportCandidate.SKILL_FILE, true) }
-            .map { it.substringBeforeLast('/', " ") }
+            .map { it.substringBeforeLast('/', "") }
             .filter { d -> d.removePrefix(p).split('/').size <= depth && d != root && d.split('/').none { it in SKIP_DIRS } }
             .let(::shadow)
     }
@@ -211,7 +211,7 @@ object SkillDiscovery {
      * [taken] 是同一次找到的OtherSkillsDirectory:嵌在本Directory里的那些不算本Skills的Attachments。
      * [rootName] 是 [dir] 为空时的Directory名(Source指到的那个Directory;整个Source的根DirectoryNoneName,为空串)。
      */
-    private fun build(tree: Map<String, ByteArray>, dir: String, file: String, standard: Boolean, taken: Set<String>, rootName: String = " "): ImportCandidate {
+    private fun build(tree: Map<String, ByteArray>, dir: String, file: String, standard: Boolean, taken: Set<String>, rootName: String = ""): ImportCandidate {
         val fixes = mutableListOf<String>()
         val warnings = mutableListOf<String>()
         val single = dir == file
@@ -219,7 +219,7 @@ object SkillDiscovery {
         if (text.contains('\r')) fixes += "line_endings"
         val markdown = text.replace("\r\n", "\n").replace('\r', '\n')
         val meta = SkillMeta.of(markdown)
-        val p = if (dir.isEmpty()) " " else "$dir/"
+        val p = if (dir.isEmpty()) "" else "$dir/"
         val others = taken.filter { it != dir && (dir.isEmpty() || it.startsWith(p)) }
         val files = if (single) emptyMap() else tree.filterKeys { k ->
             k.startsWith(p) && k != file && others.none { o -> k.startsWith("$o/") }
@@ -230,7 +230,7 @@ object SkillDiscovery {
         val original = meta.name
         val fromName = original?.let(::normalizeName)?.takeIf { it.isNotEmpty() }
         val name = fromName ?: normalizeName(base).takeIf { it.isNotEmpty() && !it.equals("readme", true) }
-            ?: "skill-" + SkillTree.hash(mapOf(" " to markdown.toByteArray())).take(8)
+            ?: "skill-" + SkillTree.hash(mapOf("" to markdown.toByteArray())).take(8)
         when {
             original == null -> fixes += "name_from_path"
             fromName == null -> fixes += "name_from_path"
@@ -247,7 +247,7 @@ object SkillDiscovery {
         if (meta.body.lines().size > 500) warnings += "body_long"
         if (SensitiveFilter.hit(markdown) != null) warnings += "sensitive"
         if (meta.mcp.isNotEmpty()) warnings += "needs_mcp"
-        // Codex:agents/openai.yaml 写的Show名", "能不能AutomaticCalls", "MCP 依赖
+        // Codex:agents/openai.yaml 写的Show名、能不能AutomaticCalls、MCP 依赖
         val openai = files["agents/openai.yaml"]?.decodeToString()?.let { SkillYaml.parse("---\n$it\n---\n").fields }.orEmpty()
         val iface = SkillYaml.map(openai, "interface")
         val policy = SkillYaml.map(openai, "policy")
@@ -285,7 +285,7 @@ object SkillDiscovery {
         }
     }
 
-    /** Small写字母", "数字", "连字符;不含 ASCII 字母数字的(Chinese名)为空串,由Calls方退到Directory名。 */
+    /** Small写字母、数字、连字符;不含 ASCII 字母数字的(Chinese名)为空串,由Calls方退到Directory名。 */
     fun normalizeName(raw: String): String =
         raw.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').take(64).trim('-')
 }

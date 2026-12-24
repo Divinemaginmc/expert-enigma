@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.core.screen.uistate
 
 /**
- * 繁体字Use成简体:按钮", "金额", "Notes语的词表都是简体写的,繁体界面(Delete→刪除", "结账→結帳)先Use过再按同一套词表判。
+ * 繁体字Use成简体:按钮、金额、Notes语的词表都是简体写的,繁体界面(Delete→刪除、结账→結帳)先Use过再按同一套词表判。
  * 只收词表里用得到的字;词表加了New字,这里要跟着加。
  */
 object Hant {

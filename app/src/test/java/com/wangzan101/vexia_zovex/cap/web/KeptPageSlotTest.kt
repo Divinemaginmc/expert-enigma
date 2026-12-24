@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 留页的纯逻辑:留Down", "留New的顶掉旧的", "到 2 Small时Automatic关(假时钟)", "各种关法的原因", "关的时候在SourceConversations那一轮记一句。 */
+/** 留页的纯逻辑:留Down、留New的顶掉旧的、到 2 Small时Automatic关(假时钟)、各种关法的原因、关的时候在SourceConversations那一轮记一句。 */
 class KeptPageSlotTest {
     private var now = 1_000L
     private val released = mutableListOf<String>()
@@ -71,7 +71,7 @@ class KeptPageSlotTest {
         assertEquals("course.example.com" to null, slot.recordFor("r1"))
         assertNull(slot.recordFor("r2"))
         assertNull(slot.recordFor(null))
-        // 那一轮还没写进Conversations页面就崩了:照样记得留过", "为什么关
+        // 那一轮还没写进Conversations页面就崩了:照样记得留过、为什么关
         slot.close(KeptPageClose.Crashed)
         assertEquals("course.example.com" to "crashed", slot.recordFor("r1"))
     }

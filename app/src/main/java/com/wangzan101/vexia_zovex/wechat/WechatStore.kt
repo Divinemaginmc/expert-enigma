@@ -20,7 +20,7 @@ private data class IndexedWechatMessage(val threadId: String, val messageId: Str
 @Serializable
 private data class WechatState(
     val enabled: Boolean = false,
-    val cursor: String = " ",
+    val cursor: String = "",
     val threads: Map<String, String> = emptyMap(),
     val contextTokens: Map<String, String> = emptyMap(),
     val pending: List<PendingWechatMessage> = emptyList(),
@@ -166,7 +166,7 @@ class WechatStore(
         state = next
     }
 
-    /** 机主结果推送的投递目标:Enabled", "有Account", "机主的Reply令牌与已有线程都在才Back;缺一项就None可投递的出口,也不为此New线程。 */
+    /** 机主结果推送的投递目标:Enabled、有Account、机主的Reply令牌与已有线程都在才Back;缺一项就None可投递的出口,也不为此New线程。 */
     @Synchronized fun boundOwnerPeer(): ChannelPeer? {
         val current = account ?: return null
         if (!state.enabled) return null

@@ -19,8 +19,8 @@ import com.wangzan101.vexia_zovex.core.device.DeviceCredential
 import com.wangzan101.vexia_zovex.device.MainScreen
 
 /**
- * 只由已认证的 Vexia Zovex Binder Calls。主屏专用;Credentials从不进Command line", "Clipboard", "Screenshotor日志。
- * Credentials的每个Press key都经 [injectTo] 只投给 SystemUI 拥有的焦点窗口:锁屏Up方另有窗口(锁屏时Show的 App", "Incoming", "
+ * 只由已认证的 Vexia Zovex Binder Calls。主屏专用;Credentials从不进Command line、Clipboard、Screenshotor日志。
+ * Credentials的每个Press key都经 [injectTo] 只投给 SystemUI 拥有的焦点窗口:锁屏Up方另有窗口(锁屏时Show的 App、Incoming、
  * Full screenNotifications)or已经解锁回到 App 时,系统Refuse注入,Press key不会落到别处。[inject] 只用于不含秘密的亮屏键。
  */
 internal class DeviceUnlockInput(private val context: Context, private val inject: (InputEvent) -> Boolean,
@@ -35,7 +35,7 @@ internal class DeviceUnlockInput(private val context: Context, private val injec
     private val systemUiUid: Int? by lazy { runCatching { context.packageManager.getPackageUid(SystemPackages.SYSTEM_UI, 0) }.getOrNull() }
 
     /**
-     * 先按屏号只唤醒主屏(安卓 16 起的 wakeUpWithDisplayId);None这条路", "orCalls没报错但主屏没亮起来,
+     * 先按屏号只唤醒主屏(安卓 16 起的 wakeUpWithDisplayId);None这条路、orCalls没报错但主屏没亮起来,
      * 再走 [wakeLegacy]。见 [DisplayWake.wakeMain]。
      */
     fun wake(): Boolean = DisplayWake.wakeMain(wakeMain, { mainScreen.on }, ::wakeLegacy, SystemClock::sleep)
@@ -66,7 +66,7 @@ internal class DeviceUnlockInput(private val context: Context, private val injec
         if (!mainScreen.on || !keyguard.isKeyguardLocked || !keyguard.isDeviceLocked) return false
         val bounds = runCatching { screenBounds() }.getOrNull() ?: return false
         val x = bounds.exactCenterX()
-        // 起点尽量贴底", "终点尽量靠Up:部分 ROM(如 OPPO 数字Password)要先从锁屏底部往Up滑才拉出Password页,
+        // 起点尽量贴底、终点尽量靠Up:部分 ROM(如 OPPO 数字Password)要先从锁屏底部往Up滑才拉出Password页,
         // 太短or只滑到Medium部的Up滑不被认成「调出Password页」
         val startY = bounds.bottom - bounds.height() * 0.08f
         val endY = bounds.top + bounds.height() * 0.18f

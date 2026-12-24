@@ -36,14 +36,14 @@ class ProcRunnerArgsTest {
         assertEquals(listOf("/bin/sh", "-lc", "echo hi"), argv.takeLast(3))
         assertTrue(argv.indexOf("-w") < argv.size - 3)
 
-        val root = ProcRunner.argv(dirs, ws, " ", 5, network = true, standIns = emptyList(), command = listOf("true"), devices = emptyList())
+        val root = ProcRunner.argv(dirs, ws, "", 5, network = true, standIns = emptyList(), command = listOf("true"), devices = emptyList())
         assertTrue(root.hasPair("-w", "/workspace"))
         assertTrue(root.hasPair("--net", "on"))
     }
 
     @Test fun shellArgvUsesPtyAndNoTimeout() {
         val argv = ProcRunner.argv(
-            dirs, ws, " ", 0, network = false, standIns = emptyList(), command = listOf("/bin/sh"),
+            dirs, ws, "", 0, network = false, standIns = emptyList(), command = listOf("/bin/sh"),
             devices = emptyList(), pty = true, ptyCols = 100, ptyRows = 30,
         )
         assertTrue(argv.contains("--pty"))
@@ -58,7 +58,7 @@ class ProcRunnerArgsTest {
     @Test fun maxFileLimitFollowsTheWorkspaceTier() {
         for (mb in listOf(4096L, 8192L, 16384L, 32768L)) {
             val argv = ProcRunner.argv(
-                dirs, ws, " ", 60, network = false, standIns = emptyList(), command = listOf("true"),
+                dirs, ws, "", 60, network = false, standIns = emptyList(), command = listOf("true"),
                 devices = emptyList(), maxFileMb = mb,
             )
             assertTrue(argv.hasPair("--max-file-mb", mb.toString()))
@@ -68,7 +68,7 @@ class ProcRunnerArgsTest {
     @Test fun shellArgvPassesSizeFile() {
         val size = File(java.io.File("/tmp").path, "pty.size")
         val argv = ProcRunner.argv(
-            dirs, ws, " ", 0, network = true, standIns = emptyList(), command = listOf("/bin/sh"),
+            dirs, ws, "", 0, network = true, standIns = emptyList(), command = listOf("/bin/sh"),
             devices = emptyList(), pty = true, ptySizePath = size,
         )
         assertTrue(argv.hasPair("--pty-size", size.path))
@@ -117,7 +117,7 @@ class ProcRunnerArgsTest {
 
     /** 代理只在给了时出现:LargeSmall写两套变量都给(有的Tools只认Large写),Address on this network照旧直连。 */
     @Test fun proxyIsPassedOnlyWhenGiven() {
-        val none = ProcRunner.env(dirs, null, null, "conv1", proxy = " ")
+        val none = ProcRunner.env(dirs, null, null, "conv1", proxy = "")
         assertTrue(none.keys.none { it.lowercase().endsWith("_proxy") })
         val p = "http://u:pw@10.0.0.2:8080"
         val env = ProcRunner.env(dirs, null, null, "conv1", proxy = p)
@@ -150,7 +150,7 @@ class ProcRunnerArgsTest {
     }
 
     @Test fun oddConversationIdsStayInsideWork() {
-        for (id in listOf("../../etc", "a/b", " ", "Conversations一", "p:abc")) {
+        for (id in listOf("../../etc", "a/b", "", "Conversations一", "p:abc")) {
             val f = dirs.workspace(WorkspaceKey.Conversation(id))
             assertEquals(id, dirs.work, f.parentFile)
             assertFalse(id, f.name.contains(".."))

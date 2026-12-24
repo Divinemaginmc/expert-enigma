@@ -62,9 +62,9 @@ class WechatChannelTest {
             }
             val channel = WechatChannel(store, WechatApi(OkHttpClient(), "test"), { active }, {}, images)
             rejectUnexpectedRouting(peer) { active }.start(channel).use {
-                server.enqueue(response(" ""{"get_updates_buf":"next","msgs":[{
+                server.enqueue(response("""{"get_updates_buf":"next","msgs":[{
                     "message_id":"image-reply","from_user_id":"owner","message_type":1,"context_token":"ctx",
-                    "item_list":[{"type":1,"text_item":{"text":"this one"}},{"type":2,"image_item":{}}]}]}" ""))
+                    "item_list":[{"type":1,"text_item":{"text":"this one"}},{"type":2,"image_item":{}}]}]}"""))
                 channel.pollOnce()
             }
 
@@ -89,7 +89,7 @@ class WechatChannelTest {
             val channel = WechatChannel(store, WechatApi(OkHttpClient(), "test"), { active }, {})
 
             rejectUnexpectedRouting(peer) { active }.start(channel).use {
-                server.enqueue(response(" ""{"get_updates_buf":"next"}" ""))
+                server.enqueue(response("""{"get_updates_buf":"next"}"""))
                 channel.pollOnce()
             }
 
@@ -116,10 +116,10 @@ class WechatChannelTest {
             val channel = WechatChannel(store, WechatApi(OkHttpClient(), "0.1.35"), log = {})
             val received = mutableListOf<ChannelInput>()
             channel.start(ChannelInputSink { received += it })
-            server.enqueue(response(" ""{"get_updates_buf":"next","msgs":[
+            server.enqueue(response("""{"get_updates_buf":"next","msgs":[
                 {"message_id":1,"from_user_id":"owner","message_type":1,"context_token":"ctx","item_list":[{"type":1,"text_item":{"text":"任务"}}]},
                 {"message_id":2,"from_user_id":"stranger","message_type":1,"item_list":[{"type":1,"text_item":{"text":"不收"}}]}
-            ]}" ""))
+            ]}"""))
 
             channel.pollOnce()
 
@@ -148,8 +148,8 @@ class WechatChannelTest {
             val channel = WechatChannel(store, WechatApi(OkHttpClient(), "0.1.35"), log = {})
             val received = mutableListOf<ChannelInput>()
             channel.start(ChannelInputSink { received += it })
-            server.enqueue(response(" ""{"get_updates_buf":"next","msgs":[]}" ""))
-            server.enqueue(response(" ""{"get_updates_buf":"next","msgs":[]}" ""))
+            server.enqueue(response("""{"get_updates_buf":"next","msgs":[]}"""))
+            server.enqueue(response("""{"get_updates_buf":"next","msgs":[]}"""))
 
             channel.pollOnce()
             channel.pollOnce()
@@ -157,7 +157,7 @@ class WechatChannelTest {
             assertEquals(listOf("reply-1", "reply-1"), received.map { (it as ChannelInput.Text).messageId })
             assertEquals(listOf("ask-1", "ask-1"), received.map { (it as ChannelInput.Text).replyToAskId })
             channel.acknowledge("reply-1")
-            server.enqueue(response(" ""{"get_updates_buf":"next","msgs":[]}" ""))
+            server.enqueue(response("""{"get_updates_buf":"next","msgs":[]}"""))
             channel.pollOnce()
             assertEquals(2, received.size)
         }
@@ -181,9 +181,9 @@ class WechatChannelTest {
                 override suspend fun cancelAsk(threadId: String) = Unit
             })
             gateway.start(channel)
-            server.enqueue(response(" ""{"get_updates_buf":"next","msgs":[
+            server.enqueue(response("""{"get_updates_buf":"next","msgs":[
                 {"message_id":"reply-1","from_user_id":"owner","message_type":1,"item_list":[{"type":1,"text_item":{"text":"答案"}}]}
-            ]}" ""))
+            ]}"""))
 
             channel.pollOnce()
 
@@ -213,9 +213,9 @@ class WechatChannelTest {
                 override suspend fun stopThread(peer: ChannelPeer, messageId: String, text: String) { events += "stop" }
             })
             gateway.start(channel)
-            server.enqueue(response(" ""{"get_updates_buf":"next","msgs":[
+            server.enqueue(response("""{"get_updates_buf":"next","msgs":[
                 {"message_id":"reply-1","from_user_id":"owner","message_type":1,"item_list":$items}
-            ]}" ""))
+            ]}"""))
 
             channel.pollOnce()
 
@@ -223,7 +223,7 @@ class WechatChannelTest {
         }
 
     @Test fun stopCommandWhileQuestionIsOpenStopsThreadThroughGenericGateway() = runTest {
-        val (events, pending) = routedWhileQuestionIsOpen(" ""[{"type":1,"text_item":{"text":"Stop"}}]" "")
+        val (events, pending) = routedWhileQuestionIsOpen("""[{"type":1,"text_item":{"text":"Stop"}}]""")
 
         assertEquals(listOf("stop"), events)
         assertEquals(emptyList<PendingWechatMessage>(), pending)
@@ -231,7 +231,7 @@ class WechatChannelTest {
 
     @Test fun ordinaryReplyWhileQuestionIsOpenIsStillTheAnswer() = runTest {
         listOf("Cancel", "StopPlay音乐").forEach { text ->
-            val (events, pending) = routedWhileQuestionIsOpen(" ""[{"type":1,"text_item":{"text":"$text"}}]" "")
+            val (events, pending) = routedWhileQuestionIsOpen("""[{"type":1,"text_item":{"text":"$text"}}]""")
 
             assertEquals(listOf("answer:$text"), events)
             assertEquals(emptyList<PendingWechatMessage>(), pending)
@@ -240,7 +240,7 @@ class WechatChannelTest {
 
     @Test fun stopWordQuotingAMessageWhileQuestionIsOpenIsStillTheAnswer() = runTest {
         val (events, _) = routedWhileQuestionIsOpen(
-            " ""[{"type":1,"text_item":{"text":"Stop"},"ref_msg":{"message_item":{"type":1,"msg_id":"ask-message"}}}]" "")
+            """[{"type":1,"text_item":{"text":"Stop"},"ref_msg":{"message_item":{"type":1,"msg_id":"ask-message"}}}]""")
 
         assertEquals(listOf("answer:Stop"), events)
     }
@@ -256,7 +256,7 @@ class WechatChannelTest {
             val received = mutableListOf<ChannelInput>()
             val sink = ChannelInputSink { received += it }
             channel.start(sink)
-            val update = " ""{"get_updates_buf":"next","msgs":[{"message_id":1,"from_user_id":"owner","message_type":1,"item_list":[{"type":1,"text_item":{"text":"任务"}}]}]}" ""
+            val update = """{"get_updates_buf":"next","msgs":[{"message_id":1,"from_user_id":"owner","message_type":1,"item_list":[{"type":1,"text_item":{"text":"任务"}}]}]}"""
             server.enqueue(response(update))
             channel.pollOnce()
             channel.acknowledge("1")
@@ -281,8 +281,8 @@ class WechatChannelTest {
             val channel = WechatChannel(store, WechatApi(OkHttpClient(), "0.1.35"), log = {})
             val received = mutableListOf<ChannelInput>()
             channel.start(ChannelInputSink { received += it })
-            server.enqueue(response(" ""{"get_updates_buf":"empty","msgs":[]}" ""))
-            server.enqueue(response(" ""{"get_updates_buf":"message","msgs":[{"message_id":2,"from_user_id":"owner","message_type":1,"item_list":[{"type":1,"text_item":{"text":"Down一条"}}]}]}" ""))
+            server.enqueue(response("""{"get_updates_buf":"empty","msgs":[]}"""))
+            server.enqueue(response("""{"get_updates_buf":"message","msgs":[{"message_id":2,"from_user_id":"owner","message_type":1,"item_list":[{"type":1,"text_item":{"text":"Down一条"}}]}]}"""))
 
             channel.pollOnce()
             channel.pollOnce()
@@ -304,12 +304,12 @@ class WechatChannelTest {
             val sink = ChannelInputSink { }
             val registration = channel.start(sink)
             registration.close()
-            server.enqueue(response(" ""{"ret":0}" ""))
+            server.enqueue(response("""{"ret":0}"""))
 
             assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Result("result:paused", peer.threadId, "Pause时Done")))
 
             channel.start(sink)
-            server.enqueue(response(" ""{"ret":0}" ""))
+            server.enqueue(response("""{"ret":0}"""))
             assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Result("result:resumed", peer.threadId, "Restore后Done")))
             assertEquals(2, server.requestCount)
         }
@@ -330,7 +330,7 @@ class WechatChannelTest {
             withTimeout(1_000) { job.cancelAndJoin() }
 
             assertTrue(job.isCancelled)
-            assertEquals(" ", store.cursor())
+            assertEquals("", store.cursor())
         }
     }
 
@@ -345,17 +345,17 @@ class WechatChannelTest {
             val channel = WechatChannel(store, WechatApi(OkHttpClient(), "0.1.35"), log = {})
             val received = mutableListOf<ChannelInput>()
             channel.start(ChannelInputSink { received += it })
-            server.enqueue(response(" ""{"get_updates_buf":"stale","msgs":[{"message_id":1,"from_user_id":"old-owner","message_type":1,"item_list":[{"type":1,"text_item":{"text":"旧Account"}}]}]}" "").setHeadersDelay(300, TimeUnit.MILLISECONDS))
+            server.enqueue(response("""{"get_updates_buf":"stale","msgs":[{"message_id":1,"from_user_id":"old-owner","message_type":1,"item_list":[{"type":1,"text_item":{"text":"旧Account"}}]}]}""").setHeadersDelay(300, TimeUnit.MILLISECONDS))
             val oldPoll = launch(Dispatchers.Default) { channel.pollOnce() }
             assertNotNull(server.takeRequest(1, TimeUnit.SECONDS))
             store.saveAccount(WechatAccount("new-token", server.url("/").toString(), "bot", "new-owner"))
             store.setEnabled(true)
             oldPoll.join()
 
-            assertEquals(" ", store.cursor())
+            assertEquals("", store.cursor())
             assertEquals(emptyList<ChannelInput>(), received)
             assertFalse(channel.isAlive(oldPeer))
-            server.enqueue(response(" ""{"get_updates_buf":"new","msgs":[{"message_id":2,"from_user_id":"new-owner","message_type":1,"item_list":[{"type":1,"text_item":{"text":"NewAccount"}}]}]}" ""))
+            server.enqueue(response("""{"get_updates_buf":"new","msgs":[{"message_id":2,"from_user_id":"new-owner","message_type":1,"item_list":[{"type":1,"text_item":{"text":"NewAccount"}}]}]}"""))
             channel.pollOnce()
             assertEquals(listOf("2"), received.map { (it as ChannelInput.Text).messageId })
             assertEquals("new", store.cursor())
@@ -370,7 +370,7 @@ class WechatChannelTest {
             store.setEnabled(true)
             val channel = WechatChannel(store, WechatApi(OkHttpClient(), "0.1.35"), log = {})
             val peer = store.peer("owner")
-            server.enqueue(response(" ""{"ret":0}" ""))
+            server.enqueue(response("""{"ret":0}"""))
 
             assertEquals(SendOutcome.Delivered,
                 channel.send(peer, Delivery.Notice("accepted:1", peer.threadId, "收到，任务已登记。")))
@@ -389,9 +389,9 @@ class WechatChannelTest {
             val channel = WechatChannel(store, WechatApi(OkHttpClient(), "0.1.35"), log = {})
             val peer = store.peer("owner")
             val delivery = Delivery.Result("result:1", peer.threadId, "Done")
-            server.enqueue(response(" ""{"ret":-1,"errmsg":"rejected"}" ""))
+            server.enqueue(response("""{"ret":-1,"errmsg":"rejected"}"""))
             assertEquals(SendOutcome.Failed, channel.send(peer, delivery))
-            server.enqueue(response(" ""{"ret":0}" "").setResponseCode(500))
+            server.enqueue(response("""{"ret":0}""").setResponseCode(500))
             assertEquals(SendOutcome.Uncertain, channel.send(peer, delivery))
         }
     }

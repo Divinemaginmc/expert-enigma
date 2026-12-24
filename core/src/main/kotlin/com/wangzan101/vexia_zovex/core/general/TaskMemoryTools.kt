@@ -52,7 +52,7 @@ internal object TaskMemorySearch : AgentTool {
     override fun available(ctx: ToolContext) = ctx.config.taskMemory != null
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val query = a.str("query", max = 100) ?: " "
+        val query = a.str("query", max = 100) ?: ""
         val app = a.str("app", max = 200)
         val since = a.str("since", max = 10)?.let { s ->
             try { LocalDate.parse(s.trim()).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() }
@@ -102,7 +102,7 @@ internal object TaskMemoryTimeline : AgentTool {
     }
 }
 
-/** Time线里的一步读原文:那一步读到的屏/页/命令Output(截短", "已脱敏)。 */
+/** Time线里的一步读原文:那一步读到的屏/页/命令Output(截短、已脱敏)。 */
 internal object TaskMemoryStepRead : AgentTool {
     override val verb = Verb.TaskMemoryStep
     override val risk = Risk.Read

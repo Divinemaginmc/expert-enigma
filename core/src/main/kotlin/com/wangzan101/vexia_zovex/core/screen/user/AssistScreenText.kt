@@ -13,7 +13,7 @@ data class AssistText(val text: String, val left: Int, val top: Int, val right: 
 
 /**
  * 助手拿到的界面结构Use成屏Up的字:和胶囊截屏同一套([UserScreenText.lines]),只是字的Source从None障碍树Use成系统交给助手的界面结构。
- * Medium心点落在屏外的(滚出去的列表项", "别的页)不算;[ocr] 是结构里没字时认出来的字(0–999),和截屏时一样只补结构里None的。
+ * Medium心点落在屏外的(滚出去的列表项、别的页)不算;[ocr] 是结构里没字时认出来的字(0–999),和截屏时一样只补结构里None的。
  */
 object AssistScreenText {
     fun lines(texts: List<AssistText>, width: Int, height: Int, ocr: List<VisibleTextLine>? = null): Pair<List<ScreenLine>, Boolean> {

@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.core.model.KeyLedger
 import com.wangzan101.vexia_zovex.core.model.KeyPoolManager
 import kotlinx.coroutines.flow.StateFlow
 
-// Providers存储:API key 的增删", "轮Use与额度Connection
+// Providers存储:API key 的增删、轮Use与额度Connection
 /** Providers的所有Configuring密钥 (KeyPool)。 */
 fun ProviderStore.providerKeys(providerId: String): List<String> {
     val raw = providerKey(providerId) ?: return emptyList()
@@ -30,7 +30,7 @@ fun ProviderStore.removeProviderKey(providerId: String, keyToRemove: String) {
     }
 }
 
-/** ProvidersCurrent活跃Ready的密钥 (优先从 KeyPool MediumAutomatic轮询", "避开限流密钥)。 */
+/** ProvidersCurrent活跃Ready的密钥 (优先从 KeyPool MediumAutomatic轮询、避开限流密钥)。 */
 fun ProviderStore.activeApiKey(providerId: String): String? {
     val raw = providerKey(providerId) ?: return null
     KeyPoolManager.shared.register(providerId, raw)
@@ -39,9 +39,9 @@ fun ProviderStore.activeApiKey(providerId: String): String? {
 
 /**
  * 每次请求现取一把密钥交给池轮Use:池里有Ready密钥给池里那把,全在冷却/耗尽时落回第一把如实报错。
- * Up游拒了这把(见 [com.wangzan101.vexia_zovex.core.model.keyRejectionOf])时按Status记账(429 冷却", "401/403 耗尽),
+ * Up游拒了这把(见 [com.wangzan101.vexia_zovex.core.model.keyRejectionOf])时按Status记账(429 冷却、401/403 耗尽),
  * 用OK了把它Restore成Ready(落回被标过的那把也算)。没存 Key 时为 null。
- * ConversationsModel和不走Conversations的Capabilities(Images", "Read aloud", "Video", "决策", "Search接地)都经这里取密钥,免得把逗号/Use行连起来的整串当成一把Send去。
+ * ConversationsModel和不走Conversations的Capabilities(Images、Read aloud、Video、决策、Search接地)都经这里取密钥,免得把逗号/Use行连起来的整串当成一把Send去。
  */
 fun ProviderStore.keyRotation(providerId: String): ProviderKeyRotation? {
     if (providerKey(providerId) == null) return null
@@ -81,7 +81,7 @@ internal fun ProviderStore.matchesAllowanceConnection(provider: Provider, revisi
 fun ProviderStore.hasKey(providerId: String): Boolean = synchronized(this) { providerId in keys }
 
 /**
- * 各Providers池里被Up游Refuse过(401/403)", "这次运行里不再参与轮Use的 Key(Providers id → Rejected的 Key);
+ * 各Providers池里被Up游Refuse过(401/403)、这次运行里不再参与轮Use的 Key(Providers id → Rejected的 Key);
  * 重NewSave这家的 Key orEnable again后不再有。见 [KeyPoolManager.rejected]。
  */
 val ProviderStore.rejectedProviderKeys: StateFlow<Map<String, Set<String>>> get() = KeyPoolManager.shared.rejected

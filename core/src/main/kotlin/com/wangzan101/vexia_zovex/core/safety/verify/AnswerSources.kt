@@ -6,9 +6,9 @@ import kotlinx.serialization.json.JsonNames
 
 /**
  * Answer的一处Source:指回证据账本里的一条观察([obsId],见 [com.wangzan101.vexia_zovex.core.screen.observation.Observation.id]),
- * 不论它是什么(一个界面", "一页", "一个Files", "一段命令Output", "一段Reply)。
+ * 不论它是什么(一个界面、一页、一个Files、一段命令Output、一段Reply)。
  * [kind] 是观察的种类([com.wangzan101.vexia_zovex.core.screen.observation.ObsKind.wire];旧Records里是 screen / web / app_ai / output / fact);
- * [source] 是给出它的Capabilities(旧RecordsNone);[place] 是在哪里读的(App Package名", "「网站 域名」orURL", "命令orFiles),[title] 是那一页自己的Title;
+ * [source] 是给出它的Capabilities(旧RecordsNone);[place] 是在哪里读的(App Package名、「网站 域名」orURL、命令orFiles),[title] 是那一页自己的Title;
  * [step] 是第几步读的;[mediaIds] 是那一步存Down的画面编号(None为空)。
  */
 @OptIn(ExperimentalSerializationApi::class)

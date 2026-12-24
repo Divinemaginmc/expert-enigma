@@ -69,7 +69,7 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
         if (busy) return
         busy = true
         scope.launch {
-            // Data source的重排在 MiniApps.rollback 里", "Error单独记日志：回退成了就报成了
+            // Data source的重排在 MiniApps.rollback 里、Error单独记日志：回退成了就报成了
             val result = withContext(Dispatchers.IO) {
                 runCatching { mini.rollback(appId, version, useSnapshot) }
                     .onFailure { if (it is CancellationException) throw it; VexiaZovexLog.w(TAG, "rollback $appId to $version", it) }.getOrNull()

@@ -71,9 +71,9 @@ import com.wangzan101.vexia_zovex.ui.MainActivity
 import com.wangzan101.vexia_zovex.ui.typeAndSend
 
 /**
- * 真机走一遍Conversations页:ScriptModel在Virtual displayUpOpenSettings,检查步骤", "Small窗(Collapse", "Expand", "拖动", "需要You时AutomaticExpand)和结果卡片,
+ * 真机走一遍Conversations页:ScriptModel在Virtual displayUpOpenSettings,检查步骤、Small窗(Collapse、Expand、拖动、需要You时AutomaticExpand)和结果卡片,
  * 每个阶段截一张图到 App 的外部FilesDirectory shots/(由开发机 adb pull 出来人工View)。
- * 需要Built-in helper在运行", "Vexia Zovex Accessibility serviceOn。
+ * 需要Built-in helper在运行、Vexia Zovex Accessibility serviceOn。
  */
 @RunWith(AndroidJUnit4::class)
 class ChatScreenDeviceTest {
@@ -142,7 +142,7 @@ class ChatScreenDeviceTest {
 
     /**
      * 开一条前台派活开出的子Conversations并切过去:Chat走前台后,顶层Conversations里打的字先交给前台(真Model)再派活;
-     * 这里测的是任务本身在Conversations页里怎么画(步骤", "Small窗", "结果", "用量", "并行),要在子Conversations里Type,字直接交给任务", "由ScriptModel回。
+     * 这里测的是任务本身在Conversations页里怎么画(步骤、Small窗、结果、用量、并行),要在子Conversations里Type,字直接交给任务、由ScriptModel回。
      * 子ConversationsMark用另一个 store 写:它的前台Conversations从没存Down来过,子Conversations照常进Conversations列表(和重启后前台Conversations没存Down的情形一样)。
      */
     private fun openTaskConversation(): String {
@@ -222,9 +222,9 @@ class ChatScreenDeviceTest {
         }
 
         assertEquals(1, model.awaitCall().number)
-        model.feed("phone_launch_app", " ""{"package":"$SETTINGS","reason":"先Open系统Settings"}" "")
+        model.feed("phone_launch_app", """{"package":"$SETTINGS","reason":"先Open系统Settings"}""")
         assertEquals(2, model.awaitCall().number)
-        model.feed("phone_observe", " ""{"reason":"Take a lookSettings首页有什么"}" "")
+        model.feed("phone_observe", """{"reason":"Take a lookSettings首页有什么"}""")
         assertEquals(3, model.awaitCall().number)
         assertNotNull(pollUntil(5_000) { DeviceTaskState.frames.value })
         // 在跑时是一张任务卡片(和前台派出的事同一种):此刻这一步写在第二行,Expand列出做过的事,Read写看了哪里
@@ -254,7 +254,7 @@ class ChatScreenDeviceTest {
         assertTrue("pip did not move up-left: $pip -> $moved", moved.center.x < x && moved.center.y < y)
         shot("05-dragged")
 
-        model.feed("hand_to_user", " ""{"reason":"captcha","message":"Settings里弹出了Verify(Script演示),Needs you。"}" "")
+        model.feed("hand_to_user", """{"reason":"captcha","message":"Settings里弹出了Verify(Script演示),Needs you。"}""")
         awaitState { it is TaskState.WaitingTakeover }
         compose.waitForIdle()
         assertTrue(vm.ui.value.pip.expanded)
@@ -275,7 +275,7 @@ class ChatScreenDeviceTest {
         // 紧接着开New任务:Server可能还在收尾Previous match,界面要等它收完再交过去
         compose.runOnUiThread { assertTrue(vm.send("Settings里电池是多少", anyway)) }
         model.awaitCall() // ScriptModel的Calls编号接着Previous match任务往Down数
-        model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "", say = "OpenSettings")
+        model.feed("phone_launch_app", """{"package":"$SETTINGS"}""", say = "OpenSettings")
         model.awaitCall()
         model.answer("Script演示:电池信息在「Settings › 电池」里。")
         awaitState { it is TaskState.Succeeded }
@@ -285,7 +285,7 @@ class ChatScreenDeviceTest {
         assertEquals(2, compose.onAllNodesWithText("See how it went", substring = true).fetchSemanticsNodes().size)
         shot("07-done")
 
-        // Sidebar:点「Menu」Open(Sidebar关着时Back交回系统,不再当作OpenMenu);Sidebar只留主线:Search", "Project", "Recent的Conversations", "Settings
+        // Sidebar:点「Menu」Open(Sidebar关着时Back交回系统,不再当作OpenMenu);Sidebar只留主线:Search、Project、Recent的Conversations、Settings
         compose.onNodeWithContentDescription("Menu").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("drawer").assertIsDisplayed()
@@ -310,11 +310,11 @@ class ChatScreenDeviceTest {
         val message = "刚Send的New一轮必须直接Show"
         compose.runOnUiThread { assertTrue(vm.send(message, anyway)) }
         compose.waitUntil(5_000) { vm.ui.value.exchanges.size == 31 }
-        // 不能只 assertExists:回归的正是New行已存在", "却被旧布局行数留在视口外。
+        // 不能只 assertExists:回归的正是New行已存在、却被旧布局行数留在视口外。
         compose.onNodeWithText(message).assertIsDisplayed()
     }
 
-    /** Attachments按钮只在Sandbox不是「此DeviceNot supported」时出现(Not installed", "安装Medium", "坏了都还能装", "能修)。 */
+    /** Attachments按钮只在Sandbox不是「此DeviceNot supported」时出现(Not installed、安装Medium、坏了都还能装、能修)。 */
     @Test
     fun attachButtonHiddenOnlyWhenSandboxUnsupported() {
         val unsupported = SandboxState.get(context).status.value is SandboxStatus.Unsupported

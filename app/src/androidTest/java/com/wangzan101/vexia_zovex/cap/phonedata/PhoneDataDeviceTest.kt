@@ -19,7 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Phone data直读直写", "录系统Sound", "接手User屏Up的 App:在真机Up过一遍(需要Built-in helper)。
+ * Phone data直读直写、录系统Sound、接手User屏Up的 App:在真机Up过一遍(需要Built-in helper)。
  * 读的每一类要么读到,要么如实报缺什么;写只做Clipboard这种能还原的。
  */
 @RunWith(AndroidJUnit4::class)

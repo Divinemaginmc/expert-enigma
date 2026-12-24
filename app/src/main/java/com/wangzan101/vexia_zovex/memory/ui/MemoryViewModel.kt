@@ -41,7 +41,7 @@ data class Row(
 
 /** [message] 是一次性的Notes(比如「这类信息我不会记」)。 */
 data class MemoryUi(
-    val query: String = " ",
+    val query: String = "",
     val rows: List<Row> = emptyList(),
     val brokenNotice: String? = null,
     val message: String? = null,
@@ -49,7 +49,7 @@ data class MemoryUi(
 )
 
 /**
- * Memory页", "Skills页的Status:Search(空查询按UpdateTime倒序)", "Edit", "Pin", "Delete", "手写New增。Skills见 [SkillsUi]。
+ * Memory页、Skills页的Status:Search(空查询按UpdateTime倒序)、Edit、Pin、Delete、手写New增。Skills见 [SkillsUi]。
  */
 class MemoryViewModel(
     private val store: MemoryStore,
@@ -67,7 +67,7 @@ class MemoryViewModel(
     private val runnableScripts: Set<String> = emptySet(),
     /** Built inSkills的Name:ImportedSkills不能用。 */
     private val builtinSkillNames: Set<String> = emptySet(),
-    /** 示范草稿收Down", "RefuseorDelete后清掉本机轨迹。 */
+    /** 示范草稿收Down、RefuseorDelete后清掉本机轨迹。 */
     private val onSkillRetired: (PersonalSkill) -> Unit = {},
 ) {
     private val local = MutableStateFlow(MemoryUi())
@@ -116,7 +116,7 @@ class MemoryViewModel(
     private fun skillsUi(): SkillsUi = skills?.let { SkillsUi.of(it) } ?: SkillsUi()
     private fun skillsChanged() = skillsVersion.update { it + 1 }
 
-    /** 「Import skills」页用的流程(找Skills", "Add and try", "Check for updates", "Export zip)。 */
+    /** 「Import skills」页用的流程(找Skills、Add and try、Check for updates、Export zip)。 */
     val importFlow: SkillImportFlow? by lazy {
         skills?.let { SkillImportFlow(it, builtinSkillNames, toolNames, scriptTool, runnableScripts, clock = clock) }
     }
@@ -146,8 +146,8 @@ class MemoryViewModel(
     }
 
     /**
-     * 直接Change一份已收DownSkills的全文(#956):过和收Down", "Import同一道校验,不过Back原因(Edit框里Show,字不丢);
-     * 头部Name对齐Directory名,Source", "结果", "Status都不动;旧版由 update 先Archive,「Restore previous version」照常Ready。
+     * 直接Change一份已收DownSkills的全文(#956):过和收Down、Import同一道校验,不过Back原因(Edit框里Show,字不丢);
+     * 头部Name对齐Directory名,Source、结果、Status都不动;旧版由 update 先Archive,「Restore previous version」照常Ready。
      */
     fun editSkill(name: String, text: String): String? {
         val p = skills ?: return tr(R.string.skill_bad_format)
@@ -219,7 +219,7 @@ data class SkillsUi(val installed: List<SkillRow> = emptyList()) {
             }
             val meta = FrontMatter.parse(s.markdown).first
             return SkillRow(
-                id, s.name, (meta["display"] as? String)?.takeIf { it.isNotBlank() } ?: s.name, meta["description"] as? String ?: " ",
+                id, s.name, (meta["display"] as? String)?.takeIf { it.isNotBlank() } ?: s.name, meta["description"] as? String ?: "",
                 s.markdown, suspended = s.status == SkillStatus.suspended, trial = s.status == SkillStatus.trial,
                 canRestore = skills?.revisions(s.name)?.isNotEmpty() == true,
                 recent = s.outcomes.takeLast(3).map(::outcomeLabel),
@@ -230,7 +230,7 @@ data class SkillsUi(val installed: List<SkillRow> = emptyList()) {
             )
         }
 
-        /** Update草稿相对原来那份(Skillsor App 知识补充):「+ 」New增的行", "「- 」去掉的行(不比空行)。 */
+        /** Update草稿相对原来那份(Skillsor App 知识补充):「+ 」New增的行、「- 」去掉的行(不比空行)。 */
         fun changedLines(old: String, new: String): List<String> {
             val before = old.lines().map { it.trimEnd() }.filter { it.isNotBlank() }
             val after = new.lines().map { it.trimEnd() }.filter { it.isNotBlank() }
@@ -255,7 +255,7 @@ data class SkillRow(
     val userCreated: Boolean = false,
     /** 从别人Share的全文Imported。 */
     val imported: Boolean = false,
-    /** 别家StandardFormat", "原样Save的Import skills。 */
+    /** 别家StandardFormat、原样Save的Import skills。 */
     val standard: Boolean = false,
     /** Source(如 `github.com/anthropics/skills · skills/pdf`)。 */
     val origin: String? = null,

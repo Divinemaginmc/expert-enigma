@@ -20,8 +20,8 @@ import com.wangzan101.vexia_zovex.ui.components.ValueTone
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 
 /**
- * ChatGPT 的Connection:Account(邮箱)", "Sign outor再Sign in", "Manage usage(Open ChatGPT 的用量页)。
- * Sign out只清This phoneUp的令牌,Providers", "Model和Roles都留着。
+ * ChatGPT 的Connection:Account(邮箱)、Sign outor再Sign in、Manage usage(Open ChatGPT 的用量页)。
+ * Sign out只清This phoneUp的令牌,Providers、Model和Roles都留着。
  */
 @Composable
 internal fun ChatGptConnection(ui: ModelSetupUi, state: ListState?, actions: ProviderDetailActions) {
@@ -53,8 +53,8 @@ internal fun ChatGptConnection(ui: ModelSetupUi, state: ListState?, actions: Pro
 }
 
 /**
- * 用 xAI or OpenRouter AccountSign in的Connection:Account", "Status", "Set as main model", "OpenOther party的Account页(OpenRouter 是 Keys 页面)", "退出or再Sign in。
- * 退出Only clears the sign-in on this phone(xAI 的令牌", "OpenRouter Use来的 Key),Providers", "Model和Roles都留着。
+ * 用 xAI or OpenRouter AccountSign in的Connection:Account、Status、Set as main model、OpenOther party的Account页(OpenRouter 是 Keys 页面)、退出or再Sign in。
+ * 退出Only clears the sign-in on this phone(xAI 的令牌、OpenRouter Use来的 Key),Providers、Model和Roles都留着。
  */
 @Composable
 internal fun AccountConnection(ui: ModelSetupUi, p: Provider, state: ListState?, actions: ProviderDetailActions) {

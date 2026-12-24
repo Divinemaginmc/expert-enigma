@@ -28,7 +28,7 @@ object OnDeviceAuto {
     }
 
     /**
-     * App 里「装了」的意思:Files在(旧Versions也算,照样能用)", "这台Device跑得了它的引擎", "VoiceDirectory里登记了它。
+     * App 里「装了」的意思:Files在(旧Versions也算,照样能用)、这台Device跑得了它的引擎、VoiceDirectory里登记了它。
      * 只看Directory和FilesLargeSmall,不算校验和,界面每次取卡片标签都会调。NoneVoice packs环境(Test)or清单读不了时为 null。
      */
     fun installedPack(environment: VoiceModelEnvironment, speechTag: String?): String? {

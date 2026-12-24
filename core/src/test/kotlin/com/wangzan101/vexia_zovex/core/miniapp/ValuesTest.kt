@@ -27,7 +27,7 @@ class ValuesTest {
 
     private fun failure(r: Result<Any?>): String = r.exceptionOrNull()?.message ?: error("expected failure, got ${r.getOrNull()}")
 
-    /** 缺省Value随写入时刻变的，就是 time", "date Use算时认作「Now」「Today」的那些写法；常量和别的列类型不算。 */
+    /** 缺省Value随写入时刻变的，就是 time、date Use算时认作「Now」「Today」的那些写法；常量和别的列类型不算。 */
     @Test fun defaultDependsOnNowFollowsTheTimeAndDateKeywords() {
         fun depends(type: ColType, d: String) = Values.defaultDependsOnNow(col(type, default = JsonPrimitive(d)), zone)
         assertTrue(depends(ColType.time, "now"))
@@ -81,7 +81,7 @@ class ValuesTest {
         assertEquals(midnight, to(ColType.time, JsonPrimitive("2026-12-01")).getOrThrow())
         assertEquals(now, to(ColType.time, JsonPrimitive("2026-11-30 12:00")).getOrThrow())
         assertTrue(to(ColType.time, JsonPrimitive("2026-02-30")).isFailure)
-        // 一位数的Small时（空格or T 分隔", "带Don’t sendTime zone）也收，不是认了写法又解析Error
+        // 一位数的Small时（空格or T 分隔、带Don’t sendTime zone）也收，不是认了写法又解析Error
         val nine = LocalDateTime.of(2026, 11, 30, 9, 5).atZone(zone).toInstant().toEpochMilli()
         assertEquals(nine, to(ColType.time, JsonPrimitive("2026-11-30 9:05")).getOrThrow())
         assertEquals(nine, to(ColType.time, JsonPrimitive("2026-11-30T9:05")).getOrThrow())
@@ -134,8 +134,8 @@ class ValuesTest {
 
     @Test fun jsonStoresCompactText() {
         val v = buildJsonObject { put("a", 1); put("b", JsonArray(listOf(JsonPrimitive("x")))) }
-        assertEquals(" ""{"a":1,"b":["x"]}" "", to(ColType.json, v).getOrThrow())
-        assertEquals(v, Values.fromDb(col(ColType.json), " ""{"a":1,"b":["x"]}" ""))
+        assertEquals("""{"a":1,"b":["x"]}""", to(ColType.json, v).getOrThrow())
+        assertEquals(v, Values.fromDb(col(ColType.json), """{"a":1,"b":["x"]}"""))
     }
 
     @Test fun numberAndText() {

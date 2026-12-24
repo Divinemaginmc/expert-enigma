@@ -12,7 +12,7 @@ class OwnerQuestionsTest {
     private val written = mutableListOf<Pair<String, Turn>>()
     private val questions = OwnerQuestions(
         write = { id, turn -> written += id to turn },
-        askedLine = { question, notified -> "问：$question" + if (notified) " " else "（Notifications关了）" },
+        askedLine = { question, notified -> "问：$question" + if (notified) "" else "（Notifications关了）" },
         answeredLine = { "已转告" },
         withdrawnLine = { "已撤回" },
     )
@@ -21,7 +21,7 @@ class OwnerQuestionsTest {
         questions.open("chat-1", "能不能Change到周日", notified = true) {}
         val (id, turn) = written.single()
         assertEquals("chat-1", id)
-        assertEquals(" ", turn.userText)
+        assertEquals("", turn.userText)
         assertEquals("问：能不能Change到周日", turn.outcome)
         assertEquals(DeskNotifier.STATUS, turn.status)
     }
@@ -76,19 +76,19 @@ class OwnerQuestionsTest {
     @Test fun blankAnswersDoNotCount() {
         val handle = questions.open("chat-1", "几点到", notified = true) { error("blank is not an answer") }
         assertFalse(questions.answerIn("chat-1", "  "))
-        assertFalse(questions.answer(handle.token, " "))
+        assertFalse(questions.answer(handle.token, ""))
         assertEquals("几点到", questions.question(handle.token))
     }
 
-    // Phone挂了", "问题还没回:会话里补一行「已撤回」,之后在这里打的字照常交给前台,不再当成Answer
+    // Phone挂了、问题还没回:会话里补一行「已撤回」,之后在这里打的字照常交给前台,不再当成Answer
     @Test fun aQuestionLeftOpenAtHangupIsWithdrawnInTheConversation() {
         val handle = questions.open("chat-1", "要不要加辣", notified = true) { error("no answer after hangup") }
         questions.withdraw(handle.token)
         assertEquals(listOf("问：要不要加辣", "已撤回"), written.map { it.second.outcome })
-        assertEquals(" ", written.last().second.userText)
+        assertEquals("", written.last().second.userText)
         assertEquals(DeskNotifier.STATUS, written.last().second.status)
         assertFalse(questions.answerIn("chat-1", "加"))
-        // 已回的", "已撤的再撤一次不再写
+        // 已回的、已撤的再撤一次不再写
         questions.withdraw(handle.token)
         val answered = questions.open("chat-1", "几点到", notified = true) {}
         assertTrue(questions.answerIn("chat-1", "七点"))

@@ -39,18 +39,18 @@ import kotlinx.serialization.json.longOrNull
 import okhttp3.OkHttpClient
 
 /**
- * Providers", "ModelConfiguring的存取与RolesChoose。Configuring存成 JSON Files,API key 经 [KeyCipher] 加密后另存一个Files,每个Providers一份。
+ * Providers、ModelConfiguring的存取与RolesChoose。Configuring存成 JSON Files,API key 经 [KeyCipher] 加密后另存一个Files,每个Providers一份。
  *
- * User管三层:连了哪些Providers", "每个Roles([RoleChoices])用哪个ModelorModel groups", "Model groups里有哪些Model。
- * ModelConfiguring([ProviderConfig])是内部的一层:选Modelor用进组时当场建,NoneRoles", "也None组再用它就删掉
+ * User管三层:连了哪些Providers、每个Roles([RoleChoices])用哪个ModelorModel groups、Model groups里有哪些Model。
+ * ModelConfiguring([ProviderConfig])是内部的一层:选Modelor用进组时当场建,NoneRoles、也None组再用它就删掉
  * (见 [prune];Key By provider存,删Configuring不动 Key)。选具体Model时把对应的CapabilitiesMark记为 true(见 [choose])。
  *
- * 旧Versions的Files:只有ModelConfiguring", "Key 按Configuring id 存的,读入时按 [ProviderConnection.keyOf] 归成Providers,
+ * 旧Versions的Files:只有ModelConfiguring、Key 按Configuring id 存的,读入时按 [ProviderConnection.keyOf] 归成Providers,
  * Key 取那组里任一条的,原来按Configuring id 存的 Key 清掉(见 [migrate]);Roles只记了显式指定的,
  * 读入时把那时实际Worked的分配一次写明(见 [migrateRoles])。已迁移OK不再动,重复执行None副作用。
  *
  * 拿来Calls的Model只从 [modelFor] 出去,出去前一律套Up计量(见 [metered]),每次Calls都记到 [usage]:
- * 谁Calls", "Calls几次都None各自记账。
+ * 谁Calls、Calls几次都None各自记账。
  */
 class ProviderStore(
     dir: File,
@@ -59,22 +59,22 @@ class ProviderStore(
     internal val newId: () -> String = { UUID.randomUUID().toString() },
     /** 发给ModelServer的 User-Agent;App 给 `Vexia Zovex/<Versions>`。 */
     internal val userAgent: String = "Vexia Zovex",
-    /** 列Model:API type类型", "Address", "Key", "每个请求都带的头。 */
+    /** 列Model:API type类型、Address、Key、每个请求都带的头。 */
     internal val modelLister: suspend (ProviderConfig.Kind, String, String?, Map<String, String>) -> ModelListResult = ::listAvailable,
-    /** 「Sign in with ChatGPT」的GrantServer(Use令牌", "Refresh", "注销)。 */
+    /** 「Sign in with ChatGPT」的GrantServer(Use令牌、Refresh、注销)。 */
     val chatGptAuth: ChatGptAuth = defaultChatGptAuth,
-    /** xAI 订阅Sign in(Device码", "Refresh)。 */
+    /** xAI 订阅Sign in(Device码、Refresh)。 */
     val xaiAuth: XaiAuth = defaultXaiAuth,
     /** OpenRouter AccountGrant(Use Key)。 */
     val openRouterAuth: OpenRouterAuth = defaultOpenRouterAuth,
-    /** 主动CapabilitiesToday已Report的 Token(各Providers合计)", "它的每日预算", "Today已Send的请求数;每次请求前Realtime读。 */
+    /** 主动CapabilitiesToday已Report的 Token(各Providers合计)、它的每日预算、Today已Send的请求数;每次请求前Realtime读。 */
     internal val proactiveUsage: () -> Long = { 0L },
     internal val proactiveLimit: () -> Long = { ProactiveBudget.DEFAULT_DAILY_LIMIT },
     internal val proactiveCalls: () -> Long = { 0L },
     /** 角色和组以外仍拥有Configuring的外部Quoted；组合根只提供 id 集，不让Settings层依赖Chator界面。 */
     internal val externalConfigReferences: () -> Set<String> = { emptySet() },
     /**
-     * 建可Calls的Model:Configuring", "Key", "Providers列表里给这个Model单独指定的API type(None为 null,按Configuring的API type类型和Address)", "Request headers等。
+     * 建可Calls的Model:Configuring、Key、Providers列表里给这个Model单独指定的API type(None为 null,按Configuring的API type类型和Address)、Request headers等。
      * 为 null 时用Built in的适配器(Test里Use成假的)。
      */
     modelFactory: ((ProviderConfig, String?, ModelEndpoint?, ClientSetup) -> ChatModel)? = null,
@@ -172,7 +172,7 @@ class ProviderStore(
         val configs = if (existing == null) _configs.value + selected else _configs.value.map {
             if (it.id == existing.id) selected else it
         }
-        // NoneRoles", "组orConversationsQuoted的Configuring删掉(和 [prune] 一样)
+        // NoneRoles、组orConversationsQuoted的Configuring删掉(和 [prune] 一样)
         val used = roles.referenced + _groups.value.flatMap { g -> g.members.map { it.configId } } + externalConfigReferences()
         return saveRoleSelection(_providers.value, configs.filter { it.id in used }, roles)
     }
@@ -186,13 +186,13 @@ class ProviderStore(
         /** 各家预设沿用的旧ContextDefaultValue;预设Change了Default后,存着这个Value的Configuring由 [repairStaleContextDefaults] 跟Up去。 */
         internal const val LEGACY_DEFAULT_CONTEXT_TOKENS = 64_000
 
-        /** `uses` 里每个Roles的 `use`:具体Model(另记 `config`)", "Model groups(另记 `group`)", "Use main model", "None。旧Versions的Files里只有 `roles`。 */
+        /** `uses` 里每个Roles的 `use`:具体Model(另记 `config`)、Model groups(另记 `group`)、Use main model、None。旧Versions的Files里只有 `roles`。 */
         internal const val USE_MODEL = "model"
         internal const val USE_GROUP = "group"
         internal const val USE_MAIN = "main"
         internal const val USE_NONE = "none"
 
-        // 连Providers的客户端都经 NetProxy 建:走Settings › Network proxy,本机", "局域网Address(Local models)直连
+        // 连Providers的客户端都经 NetProxy 建:走Settings › Network proxy,本机、局域网Address(Local models)直连
         internal val http by lazy {
             NetProxy.shared.client(
                 OkHttpClient.Builder()
@@ -205,7 +205,7 @@ class ProviderStore(
         /** 和ConversationsModel共用的Connection池;同一Providers的Other请求(如Voice转写)也用它。 */
         val modelHttp: OkHttpClient get() = http
 
-        /** 列Model", "AccountSign inUse令牌用的:读超时短一些,同样走Network proxy。 */
+        /** 列Model、AccountSign inUse令牌用的:读超时短一些,同样走Network proxy。 */
         internal val shortHttp by lazy {
             NetProxy.shared.client(
                 OkHttpClient.Builder().readTimeout(30, TimeUnit.SECONDS)
@@ -231,17 +231,17 @@ class ProviderStore(
         internal const val XAI_ACCOUNT = "xAI"
 
         /**
-         * 试Calls:临时Configuring的 id", "系统Notes", "那句话", "试用的Tools", "ReplyUp限。
-         * Up限留得够一次Tool calling,连同必须先Think一Think的Model的思考(Messages", "generateContent 把思考也算在Up限里)。
+         * 试Calls:临时Configuring的 id、系统Notes、那句话、试用的Tools、ReplyUp限。
+         * Up限留得够一次Tool calling,连同必须先Think一Think的Model的思考(Messages、generateContent 把思考也算在Up限里)。
          */
         internal const val PROBE_ID = "probe"
         internal const val PROBE_SYSTEM = "This is a connection test. Call the get_time tool now. Do not answer with text."
         internal const val PROBE_TEXT = "What time is it? Use the get_time tool."
-        internal val PROBE_TOOL = ToolSpec("get_time", "Returns the current time.", " ""{"type":"object","properties":{}}" "")
+        internal val PROBE_TOOL = ToolSpec("get_time", "Returns the current time.", """{"type":"object","properties":{}}""")
         internal const val PROBE_MAX_TOKENS = 1024
 
         /**
-         * 列Model的API type:OpenAI-compatible", "Responses", "ChatGPT 和 xAI 都是 `GET {base}/models`(Bearer;订阅Sign in的 [apiKey] 是Access token)。
+         * 列Model的API type:OpenAI-compatible、Responses、ChatGPT 和 xAI 都是 `GET {base}/models`(Bearer;订阅Sign in的 [apiKey] 是Access token)。
          * [headers] 每个请求都带(见 [ClientHeaders])。
          */
         suspend fun listAvailable(kind: ProviderConfig.Kind, baseUrl: String, apiKey: String?, headers: Map<String, String>): ModelListResult =
@@ -253,7 +253,7 @@ class ProviderStore(
             }
 
         /**
-         * Calls这个Model用哪种适配器", "交给它什么 Base URL。建Model([buildModel])和给思考档位([ReasoningOptions])都按它。
+         * Calls这个Model用哪种适配器、交给它什么 Base URL。建Model([buildModel])和给思考档位([ReasoningOptions])都按它。
          * 订阅Sign in(xAI)固定走这一家的API type,不跟Model list里写的别的协议走,免得把订阅转去另一个API type。
          */
         internal fun adapterFor(cfg: ProviderConfig, endpoint: ModelEndpoint?): Pair<ProviderConfig.Kind, String> =

@@ -73,7 +73,7 @@ class FakeDevTools(
         @Volatile var sawMaskedBytesDifferent = false
         @Volatile var clientCloseCode: Int? = null
         @Volatile var requestHeaders: Map<String, String> = emptyMap()
-        @Volatile var requestLine = " "
+        @Volatile var requestLine = ""
 
         fun serve() {
             requestLine = Http.readLine(input) ?: return

@@ -8,7 +8,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings
 import org.snakeyaml.engine.v2.common.FlowStyle
 
 /**
- * 别家Skills SKILL.md 的头部:先按真正的 YAML 解析(块文本 `>` `|`", "嵌套的 metadata", "多行列表),
+ * 别家Skills SKILL.md 的头部:先按真正的 YAML 解析(块文本 `>` `|`、嵌套的 metadata、多行列表),
  * 解析Error退回 [FrontMatter] 的逐行解析(「描述里带冒号」这种常见写法它反而认得),再不行当作None头部(Claude Code 也这样)。
  * Value统一成 String / List / Map,方便后面按字段取。
  */

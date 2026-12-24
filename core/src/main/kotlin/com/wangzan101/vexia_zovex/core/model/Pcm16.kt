@@ -4,8 +4,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * 16 位Small端 PCM 和 WAV 的SmallTools,全仓库只此一份:Voice model(TTS)", "通话引擎", "VoiceSpeech input", "录音和系统Sound采集共用。
- * WAV 一律写Standard 44 字节头(PCM Format 1", "16 位);读的时候按块找 `fmt ` 和 `data`,前面有别的块也能读。
+ * 16 位Small端 PCM 和 WAV 的SmallTools,全仓库只此一份:Voice model(TTS)、通话引擎、VoiceSpeech input、录音和系统Sound采集共用。
+ * WAV 一律写Standard 44 字节头(PCM Format 1、16 位);读的时候按块找 `fmt ` 和 `data`,前面有别的块也能读。
  */
 object Pcm16 {
     /** Standard WAV 头的长度。 */
@@ -42,7 +42,7 @@ object Pcm16 {
 
     /**
      * 流式把 16 kHz 升到 24 kHz:每两个Input采样出三个,整数线性插Value,跨块接着Up一块的尾巴。
-     * 和 [resample] 算法不同(整数取整", "有Status),给Live call边收边转用。
+     * 和 [resample] 算法不同(整数取整、有Status),给Live call边收边转用。
      */
     class Upsampler16To24 {
         private var previous = 0
@@ -107,7 +107,7 @@ object Pcm16 {
     /** 16 位满刻度。 */
     const val FULL_SCALE = 32768.0
 
-    /** Standard 44 字节 WAV 头:PCM", "16 位", "[channels] 声道", "[sampleRate],后面跟 [dataBytes] 字节Data。 */
+    /** Standard 44 字节 WAV 头:PCM、16 位、[channels] 声道、[sampleRate],后面跟 [dataBytes] 字节Data。 */
     fun wavHeader(dataBytes: Int, sampleRate: Int, channels: Int = 1): ByteArray {
         val block = channels * 2
         return ByteBuffer.allocate(WAV_HEADER).order(ByteOrder.LITTLE_ENDIAN).apply {
@@ -136,8 +136,8 @@ object Pcm16 {
     }
 
     /**
-     * 只取 `data` 块里的采样,原样读出:不看Format", "不混音", "不重采样,给自己录的 16 位单声道 WAV 用。
-     * 找不到 `data` 块时按Standard 44 字节头之后的Data处理;块长度超出Files(录音时没写回长度", "orFiles被截断)读到Files末尾。
+     * 只取 `data` 块里的采样,原样读出:不看Format、不混音、不重采样,给自己录的 16 位单声道 WAV 用。
+     * 找不到 `data` 块时按Standard 44 字节头之后的Data处理;块长度超出Files(录音时没写回长度、orFiles被截断)读到Files末尾。
      */
     fun rawSamples(wav: ByteArray): ShortArray {
         val c = chunks(wav)

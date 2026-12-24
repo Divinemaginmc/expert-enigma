@@ -75,8 +75,8 @@ import com.wangzan101.vexia_zovex.settings.ui.models.edit
 import com.wangzan101.vexia_zovex.ui.Route
 
 /**
- * Conversations页里Long-pressing的一条Messages:[key] 认是哪一条(「Select text」记的就是它),[from] 是谁Speak的,[text] 是Copy", "Quoted用的纯Text
- * (Answer去掉了 Markdown 符号,User的话去掉了Attachments", "屏幕", "Quoted那几行),[bounds] 是它在窗口里的Location和LargeSmall,[lifted] 画抬起的那一张。
+ * Conversations页里Long-pressing的一条Messages:[key] 认是哪一条(「Select text」记的就是它),[from] 是谁Speak的,[text] 是Copy、Quoted用的纯Text
+ * (Answer去掉了 Markdown 符号,User的话去掉了Attachments、屏幕、Quoted那几行),[bounds] 是它在窗口里的Location和LargeSmall,[lifted] 画抬起的那一张。
  */
 internal class MessageTarget(
     val key: String,
@@ -100,11 +100,11 @@ internal val LocalMessageMenu = compositionLocalOf<MessageMenuHost?> { null }
 /** Callback when the user taps the Resend action under an edited user message bubble. */
 internal val LocalResendEditedTurn = compositionLocalOf<((Int) -> Unit)?> { null }
 
-/** 从选区范围切出Text:None范围", "范围重合", "or切出来全是空白 → null(等于没选Medium)。 */
+/** 从选区范围切出Text:None范围、范围重合、or切出来全是空白 → null(等于没选Medium)。 */
 internal fun sliceSelection(text: String, range: TextRange?): String? =
     range?.let { text.substring(it.min, it.max) }?.trim()?.takeIf { it.isNotEmpty() }
 
-/** 把跨多个文本块选Medium的片段按阅读顺序(Up到Down", "同行Left到Right)拼成一段;空列表or拼出来是空 → null。 */
+/** 把跨多个文本块选Medium的片段按阅读顺序(Up到Down、同行Left到Right)拼成一段;空列表or拼出来是空 → null。 */
 internal fun readingOrderText(parts: List<Pair<Offset, String>>): String? =
     parts.sortedWith(compareBy({ it.first.y }, { it.first.x }))
         .joinToString("\n") { it.second }
@@ -156,8 +156,8 @@ private fun rememberSelectedQuote(): String? {
 
 /**
  * 一条Messages的Text部分:Long-pressing(振一Down)弹出Copy / Quoted / Select text的Menu;选了「Select text」的那条Use回系统的Long-pressing选Medium([selectTag] 标在选区Up)。
- * Text里的链接照旧点开(Tap由里面的Text先处理)。Files卡片", "「See how it went」不Package在里面。[text] 为空时不弹Menu。
- * [modifier] 是这条Messages自己的底(背景", "宽度", "内边距),抬起的那张按它的Location和LargeSmall摆;外边距放在外面。
+ * Text里的链接照旧点开(Tap由里面的Text先处理)。Files卡片、「See how it went」不Package在里面。[text] 为空时不弹Menu。
+ * [modifier] 是这条Messages自己的底(背景、宽度、内边距),抬起的那张按它的Location和LargeSmall摆;外边距放在外面。
  */
 @Composable
 internal fun MessageArea(
@@ -195,7 +195,7 @@ internal fun MessageArea(
     val label = stringResource(R.string.chat_message_actions)
     // 在窗口里的Location和LargeSmall(不裁掉滚出列表的部分);只在回调里读,不引起重组
     val bounds = remember { mutableStateOf(Rect.Zero) }
-    // 手势一直用最New的这一份(流式Answer时会不停重组),不因重组重启", "丢掉按到一半的Long-pressing
+    // 手势一直用最New的这一份(流式Answer时会不停重组),不因重组重启、丢掉按到一半的Long-pressing
     val open by rememberUpdatedState({ host.open(MessageTarget(key, from, text, bounds.value, lifted)) })
     Box(
         Modifier
@@ -215,8 +215,8 @@ internal fun MessageArea(
 }
 
 /**
- * Long-pressing一条Messages后的Menu(和Sidebar里Long-pressingConversations同一个Look,见 [LongPressMenu]):那条Messages抬起,Down面是Copy", "Quoted", "Select text;
- * 一条已答完的Answer还能「Branch from here」,User自己的话能「Ask again from here」(见 [onBranch]", "[onBranchRetry])。User自己的话靠Right,Menu也靠Right。
+ * Long-pressing一条Messages后的Menu(和Sidebar里Long-pressingConversations同一个Look,见 [LongPressMenu]):那条Messages抬起,Down面是Copy、Quoted、Select text;
+ * 一条已答完的Answer还能「Branch from here」,User自己的话能「Ask again from here」(见 [onBranch]、[onBranchRetry])。User自己的话靠Right,Menu也靠Right。
  */
 @Composable
 internal fun MessageMenu(
@@ -274,7 +274,7 @@ internal fun copyMessage(context: Context, text: String) {
 private fun quoteDescription(q: QuoteMessage.Quote): String =
     stringResource(if (q.from == QuoteMessage.From.Vexia Zovex) R.string.chat_quoting_vexia_zovex else R.string.chat_quoting_you, q.text)
 
-/** Input框Up方待发的Quoted列表:每条一道竖线", "引文摘要(最多两行)", "单行批注Input框", "Right侧 × 删掉。 */
+/** Input框Up方待发的Quoted列表:每条一道竖线、引文摘要(最多两行)、单行批注Input框、Right侧 × 删掉。 */
 @Composable
 internal fun QuoteList(
     quotes: QuoteMessage.Quotes,

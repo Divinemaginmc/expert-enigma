@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.core.tool.Verb
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 
-/** Reading the screen", "View image", "诊断屏幕一类:守卫按Tools计重复,不按参数。 */
+/** Reading the screen、View image、诊断屏幕一类:守卫按Tools计重复,不按参数。 */
 internal val DIAGNOSTIC_VERBS = setOf(Verb.Observe, Verb.ListElements, Verb.Screenshot, Verb.Describe, Verb.Diagnose, Verb.ViewPastScreens)
 /** Read only不动的看页面一类:页面没变时反复用它们读,由 [OperationGuards.read] 管。 */
 internal val PAGE_READ_VERBS = DIAGNOSTIC_VERBS + setOf(Verb.ReadPage, Verb.EvaluateJs, Verb.SiteCommand)

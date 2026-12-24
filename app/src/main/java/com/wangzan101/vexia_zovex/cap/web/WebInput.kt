@@ -17,7 +17,7 @@ import kotlin.coroutines.resume
 import kotlin.math.max
 
 /**
- * Web标签的真实Input:触摸经 dispatchTouchEvent", "Text经InputConnection commitText", "Press key经 dispatchKeyEvent,
+ * Web标签的真实Input:触摸经 dispatchTouchEvent、Text经InputConnection commitText、Press key经 dispatchKeyEvent,
  * 页面收到的都是可信事件(isTrusted),和人手Actions一样。NoneScriptTaporScript赋Value代替。
  * InputConnection直接拿 WebView 的,不经系统Input法:主屏Up不会弹键盘。坐标是 WebView 视图像素。
  */
@@ -43,7 +43,7 @@ class WebInput(private val tab: WebTab) {
             touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y)
             lifted = true
         } finally {
-            // Wait期间被Cancel(Stop任务", "Use了动作)时抬起不会Send:补一笔Cancel,别让页面停在按Down态
+            // Wait期间被Cancel(Stop任务、Use了动作)时抬起不会Send:补一笔Cancel,别让页面停在按Down态
             if (!lifted) withContext(NonCancellable + Dispatchers.Main) {
                 dispatchTouch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, x, y)
             }
@@ -76,7 +76,7 @@ class WebInput(private val tab: WebTab) {
     /** InputConnection里Select all再写空串:组合键没清干净时的退路。 */
     suspend fun selectAllAndCommitEmpty(): Boolean = withConnection {
         it.performContextMenuAction(android.R.id.selectAll)
-        it.commitText(" ", 1)
+        it.commitText("", 1)
     }
 
     /** [meta] 是 KeyEvent 的修饰Status(META_CTRL_ON 一类),组合键用。 */

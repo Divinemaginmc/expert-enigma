@@ -169,7 +169,7 @@ class Takeover(
         if (queue != null && !queue.isFirst(this)) return false
         // 先Mark再挪:轮询「被挪走」的监视器可能在挪动刚Done时就看到
         _stage.value = Stage.HandedOver
-        // Web界面:把同一个标签拿到眼前,不挪任务", "不动Sound
+        // Web界面:把同一个标签拿到眼前,不挪任务、不动Sound
         when (port.showWeb(current?.reason ?: "other", waitKey)) {
             true -> {
                 handedWeb = true
@@ -185,7 +185,7 @@ class Takeover(
             }
             null -> Unit
         }
-        // 挪Virtual display最Up面的任务:App 常把Sign in", "Pay页开在另一个任务里
+        // 挪Virtual display最Up面的任务:App 常把Sign in、Pay页开在另一个任务里
         val id = port.agentTopTask().takeIf { it >= 0 } ?: port.targetTask()
         if (id >= 0) {
             if (!port.moveToMain(id)) {
@@ -213,7 +213,7 @@ class Takeover(
     suspend fun finishedMyself(key: Int? = null): Boolean = giveBack(HandBack(HandBackOutcome.complete, userFinished = true), key)
 
     /**
-     * 浮层Turn sound back on只接管真正交到User手Up的 App;Wait接管", "Web接管orNone目标Package都Back false,
+     * 浮层Turn sound back on只接管真正交到User手Up的 App;Wait接管、Web接管orNone目标Package都Back false,
      * 让Calls方走普通PhoneAudio路径。Back true 表示这条接管路径Handled,不代表 shell 写Actions一定OK。
      */
     @Synchronized
@@ -331,7 +331,7 @@ class Takeover(
             while (true) {
                 delay(TAKEOVER_WAIT_TIMEOUT_MS)
                 val waiting = mutex.withLock {
-                    // 已经接手", "Hand backorUse成了Down一次Wait时不再提醒。
+                    // 已经接手、Hand backorUse成了Down一次Wait时不再提醒。
                     _stage.value == Stage.Waiting && current === state
                 }
                 if (!waiting) break

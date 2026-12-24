@@ -94,7 +94,7 @@ class SettingsScreenTest {
         // 首页不写组名(「Model」只剩那一行本身),也NoneAutomaticArchive和SaveActionsScreenshot
         compose.onAllNodesWithText("Model").assertCountEquals(1)
         for (gone in listOf("Capabilities", "Remote", "Preferences", "系统", "Data与隐私", "AutomaticArchiveConversations", "SaveActionsScreenshot")) compose.onAllNodesWithText(gone).assertCountEquals(0)
-        // 首页只ShowModel", "Phone control", "Permissions和Versions等常用Status;Notifications开没开在Permissions页
+        // 首页只ShowModel、Phone control、Permissions和Versions等常用Status;Notifications开没开在Permissions页
         for (v in listOf("DeepSeek", "Ready", "0.1.0")) {
             scrollTo(v)
             compose.onNodeWithText(v).assertIsDisplayed()
@@ -114,21 +114,21 @@ class SettingsScreenTest {
         }
         val staticCopy = listOf(
             "Model已Configuring · Phone controlReady",
-            "Model", "Providers与 Token usage",
+            "Model、Providers与 Token usage",
             "Realtime voice · 运营商Phone",
             "在WeChat里给 Vexia Zovex 安排任务",
             "Read所选 App 的Notifications",
-            "Autonomous mode", "Operating pace", "StepsUp限与Sound",
+            "Autonomous mode、Operating pace、StepsUp限与Sound",
             "用别的 App 时，在屏幕Up看任务进展",
             "Choose Vexia Zovex 和YouTalk的方式",
-            "什么时候弹出", "去系统里Change",
+            "什么时候弹出、去系统里Change",
             "把Personal Assistant设为 Vexia Zovex 首屏",
-            "Memory", "Skills", "Actions路线与网站Sign in",
+            "Memory、Skills、Actions路线与网站Sign in",
             "把AllDataExport成一个 ZIP Files，or从 ZIP Restore",
             "管理Saved tasks的Name和Content",
             "Per-app pace禁用和屏幕ShareLicense",
             "DefaultTurn off · 本机可信Configuring",
-            "Extensions", "网络", "Runtime与维护",
+            "Extensions、网络、Runtime与维护",
         )
         for (text in staticCopy) compose.onAllNodesWithText(text).assertCountEquals(0)
         for (value in listOf("DeepSeek", "Ready", "0.1.0")) {
@@ -141,7 +141,7 @@ class SettingsScreenTest {
     fun homeRowsOpenTheirPages() {
         val opened = mutableListOf<String>()
         home(opened = opened)
-        // 首页:Capabilities", "Remote", "Preferences", "系统;Scheduled task", "Files这些Open来做事的在Sidebar
+        // 首页:Capabilities、Remote、Preferences、系统;Scheduled task、Files这些Open来做事的在Sidebar
         // Skills在「Capabilities」末尾(MCP servers后面),Memory在「Preferences」里PersonaDown面;ConnectionComputer在「Remote」里接在Messaging channels后面;Notifications在Permissions页,首页None这一行
         for (t in listOf("Model", "Phone control", "Read notifications", "MCP servers", "Skills", "Messaging channels", "ConnectionComputer", "Floating capsule", "Language and appearance", "Memory", "Advanced", "关于 Vexia Zovex")) {
             homeRow(t).performClick()
@@ -155,13 +155,13 @@ class SettingsScreenTest {
         for (t in listOf("Scheduled task", "Files", "Mini apps", "Memory与Skills", "Saved tasks", "App access", "任务运行")) compose.onAllNodesWithText(t).assertCountEquals(0)
     }
 
-    /** Advanced只留两组:Extensions(Plugins", "Runtime)和Other(Network proxy", "Developer options),各行Open原来的子页;Compatibility self-check和Script建Scheduled task不在这里。 */
+    /** Advanced只留两组:Extensions(Plugins、Runtime)和Other(Network proxy、Developer options),各行Open原来的子页;Compatibility self-check和Script建Scheduled task不在这里。 */
     @Test
     fun advancedRowsOpenTheirPages() {
         val opened = mutableListOf<String>()
         compose.setContent {
             AdvancedSettingsContent(
-                onBack = {}, proxy = " ", onOpenProxy = { opened += "proxy" },
+                onBack = {}, proxy = "", onOpenProxy = { opened += "proxy" },
                 sandbox = SandboxStatus.Ready(network = false), onOpenSandbox = { opened += "sandbox" },
                 pluginsCount = 0, onOpenPlugins = { opened += "plugins" },
                 showDeveloper = true, onOpenDeveloper = { opened += "dev" },
@@ -362,7 +362,7 @@ class SettingsScreenTest {
         assertTrue(c.network == listOf(true))
     }
 
-    /** Space used:每个Chat workspaces一行,点了弹出能做的事;有任务在跑的写明不能清", "NoneClear;Clear先确认,确认后才回调。 */
+    /** Space used:每个Chat workspaces一行,点了弹出能做的事;有任务在跑的写明不能清、NoneClear;Clear先确认,确认后才回调。 */
     @Test
     fun usageClearsAWorkspaceOnlyAfterConfirming() {
         val usage = com.wangzan101.vexia_zovex.cap.sandbox.SandboxUsage(
@@ -401,7 +401,7 @@ class SettingsScreenTest {
         assertEquals(1, all)
     }
 
-    /** Phone control:术语副Title", "修复Connection的DirectorySpeak明删掉;系统Versions没问题时不占一行。 */
+    /** Phone control:术语副Title、修复Connection的DirectorySpeak明删掉;系统Versions没问题时不占一行。 */
     @Test
     fun phoneOpsOmitsRedundantSubtitles() {
         compose.setContent { PhoneOpsScreen(ready, "14", onProblem = {}, onBack = {}) }
@@ -412,7 +412,7 @@ class SettingsScreenTest {
     }
 
     /**
-     * Phone control页一页Speak完:Status卡", "Connection(连着时收成一行,点开就地Expand;root 只在有时出现)", "App access", "页底一张卡;
+     * Phone control页一页Speak完:Status卡、Connection(连着时收成一行,点开就地Expand;root 只在有时出现)、App access、页底一张卡;
      * None二级页,None断开;None障碍等旧行都不再占行。
      */
     @Test
@@ -485,8 +485,8 @@ class SettingsScreenTest {
     }
 
     /**
-     * 「While working」只有App access和Operating pace:Autonomous mode去掉(Pay一律先问),口袋模式一直开着", "只在Down面Speak一句;
-     * 亮屏", "Mute", "并行", "Steps这些照旧不放出来;安卓 12 以DownPhone control用不了,「While working」整组不Show。
+     * 「While working」只有App access和Operating pace:Autonomous mode去掉(Pay一律先问),口袋模式一直开着、只在Down面Speak一句;
+     * 亮屏、Mute、并行、Steps这些照旧不放出来;安卓 12 以DownPhone control用不了,「While working」整组不Show。
      */
     @Test
     fun workRowsLiveInPhoneOps() {
@@ -522,7 +522,7 @@ class SettingsScreenTest {
         compose.onNodeWithText("Web search").assertDoesNotExist()
     }
 
-    /** Web search子页:关着只有开关;开了列出Providers。缺必填的密钥时写明", "不存,填Up就存。 */
+    /** Web search子页:关着只有开关;开了列出Providers。缺必填的密钥时写明、不存,填Up就存。 */
     @Test
     fun webSearchPageSavesOnlyWhatIsComplete() {
         val saved = mutableListOf<WebSearchConfig>()

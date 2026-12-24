@@ -28,7 +28,7 @@ import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.URI
 
-/** Vexia Zovex 自己Connection用的Network proxy:按Settings走代理", "本机和局域网直连", "HTTP 代理的AccountPassword", "Error时Speak清是代理的问题。 */
+/** Vexia Zovex 自己Connection用的Network proxy:按Settings走代理、本机和局域网直连、HTTP 代理的AccountPassword、Error时Speak清是代理的问题。 */
 class NetProxyTest {
     private lateinit var server: MockWebServer
 
@@ -56,7 +56,7 @@ class NetProxyTest {
         assertTrue(v6.forApp)
 
         assertFalse("https 代理只有容器用得Up", ProxyAddress.parse("https://proxy.example.com:443")!!.forApp)
-        for (bad in listOf(" ", "127.0.0.1:7890", "ftp://h:21", "http://host", "http://h:80/path", "http://h :80")) assertNull(bad, ProxyAddress.parse(bad))
+        for (bad in listOf("", "127.0.0.1:7890", "ftp://h:21", "http://host", "http://h:80/path", "http://h :80")) assertNull(bad, ProxyAddress.parse(bad))
     }
 
     @Test fun localAndLanHostsAreRecognized() {
@@ -67,7 +67,7 @@ class NetProxyTest {
         for (h in listOf("api.openai.com", "8.8.8.8", "172.32.0.1", "100.128.0.1", "192.169.0.1", "2001:db8::1", "generativelanguage.googleapis.com")) {
             assertFalse(h, LocalHosts.bypassesProxy(h))
         }
-        // 判断明文 http 安不安全用的那一套仍然严格:机器名", ".lan 不算本机
+        // 判断明文 http 安不安全用的那一套仍然严格:机器名、.lan 不算本机
         assertFalse(LocalHosts.isLocal("nas"))
         assertFalse(LocalHosts.isLocal("box.lan"))
     }
@@ -83,7 +83,7 @@ class NetProxyTest {
         // Change了Settings马Up按New的走
         setting = "http://10.0.0.2:8080"
         assertEquals(Proxy.Type.HTTP, net.selector.select(URI("https://api.example.com/v1")).single().type())
-        setting = " "
+        setting = ""
         assertEquals(listOf(Proxy.NO_PROXY), net.selector.select(URI("https://api.example.com/v1")))
         // https 代理 Vexia Zovex 自己的Connection用不Up:直连
         setting = "https://proxy.example.com:443"
@@ -92,8 +92,8 @@ class NetProxyTest {
 
     @Test fun requestsGoThroughHttpProxyWithCredentialsOnChallenge() = runTest {
         val net = NetProxy { "http://alice:s3cret@${server.hostName}:${server.port}" }
-        server.enqueue(MockResponse().setResponseCode(407).setHeader("Proxy-Authenticate", "Basic realm=\"proxy\" "))
-        server.enqueue(MockResponse().setBody(" ""{"ok":true}" ""))
+        server.enqueue(MockResponse().setResponseCode(407).setHeader("Proxy-Authenticate", "Basic realm=\"proxy\""))
+        server.enqueue(MockResponse().setBody("""{"ok":true}"""))
         val http = net.client()
         val raw = HttpSupport.execute(http, Request.Builder().url("http://api.example.test/v1/models").build())
         assertEquals(200, raw.status)
@@ -131,7 +131,7 @@ class NetProxyTest {
 
     @Test fun rejectedCredentialsAreAProxyAuthFailure() = runTest {
         val net = NetProxy { "http://alice:wrong@${server.hostName}:${server.port}" }
-        repeat(3) { server.enqueue(MockResponse().setResponseCode(407).setHeader("Proxy-Authenticate", "Basic realm=\"proxy\" ")) }
+        repeat(3) { server.enqueue(MockResponse().setResponseCode(407).setHeader("Proxy-Authenticate", "Basic realm=\"proxy\"")) }
         try {
             HttpSupport.execute(net.client(), Request.Builder().url("http://api.example.test/v1/models").build())
             fail("expected a proxy error")

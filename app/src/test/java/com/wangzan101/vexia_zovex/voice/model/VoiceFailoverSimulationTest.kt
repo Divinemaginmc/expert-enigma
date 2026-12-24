@@ -91,7 +91,7 @@ class VoiceFailoverSimulationTest {
         assertTrue(before != after)
         assertEquals(after, env.stt.requireModel(ref).configurationFingerprint)
         server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
-        server.enqueue(MockResponse().setBody(" ""{"text":"ok"}" ""))
+        server.enqueue(MockResponse().setBody("""{"text":"ok"}"""))
         assertEquals("ok", env.stt.transcribeChain(context, listOf(ref), "en")(wav))
         val requests = List(2) { server.takeRequest() }
         assertEquals(setOf("k1", "k2"), requests.map { it.getHeader("X-Key") }.toSet())
@@ -110,9 +110,9 @@ class VoiceFailoverSimulationTest {
                 trace += "$where:$key"
                 return when {
                     where == "primary" && key == "k1" -> MockResponse().setResponseCode(429).addHeader("Retry-After", "60")
-                        .setBody(" ""{"error":{"message":"rate limited"}}" "")
-                    where == "primary" -> MockResponse().setResponseCode(503).setBody(" ""{"error":{"message":"overloaded"}}" "")
-                    else -> MockResponse().setBody(" ""{"text":"hello from backup"}" "")
+                        .setBody("""{"error":{"message":"rate limited"}}""")
+                    where == "primary" -> MockResponse().setResponseCode(503).setBody("""{"error":{"message":"overloaded"}}""")
+                    else -> MockResponse().setBody("""{"text":"hello from backup"}""")
                 }
             }
         }
@@ -140,7 +140,7 @@ class VoiceFailoverSimulationTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 trace += request.path.orEmpty()
-                return MockResponse().setResponseCode(400).setBody(" ""{"error":{"message":"bad audio"}}" "")
+                return MockResponse().setResponseCode(400).setBody("""{"error":{"message":"bad audio"}}""")
             }
         }
         val env = voiceTestEnvironment(catalog, ProviderStoreVoiceAccountSource(store))
@@ -157,8 +157,8 @@ class VoiceFailoverSimulationTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse =
                 if (request.path.orEmpty().startsWith("/primary/")) {
-                    MockResponse().setBody(" ""{"text":"late"}" "").setHeadersDelay(5, java.util.concurrent.TimeUnit.SECONDS)
-                } else MockResponse().setBody(" ""{"text":"on time"}" "")
+                    MockResponse().setBody("""{"text":"late"}""").setHeadersDelay(5, java.util.concurrent.TimeUnit.SECONDS)
+                } else MockResponse().setBody("""{"text":"on time"}""")
         }
         val env = voiceTestEnvironment(catalog, ProviderStoreVoiceAccountSource(store))
 
@@ -272,7 +272,7 @@ class VoiceFailoverSimulationTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 trace += request.path.orEmpty()
-                return MockResponse().setBody(" ""{"text":"$text"}" "")
+                return MockResponse().setBody("""{"text":"$text"}""")
             }
         }
     }
@@ -327,7 +327,7 @@ class VoiceFailoverSimulationTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 trace += request.path.orEmpty()
-                return MockResponse().setResponseCode(503).setBody(" ""{"error":{"message":"overloaded"}}" "")
+                return MockResponse().setResponseCode(503).setBody("""{"error":{"message":"overloaded"}}""")
             }
         }
         val env = onDeviceEnv(FakeOnDeviceBackend(transcribe = { _, _ -> "本机接手" }), entry)
@@ -362,7 +362,7 @@ class VoiceFailoverSimulationTest {
         installTestPack(packs, entry)
         val backup = sttModel("backup", "b1", "whisper-1")
         cloudAnswers("cloud")
-        val env = onDeviceEnv(FakeOnDeviceBackend(transcribe = { _, _ -> " " }), entry)
+        val env = onDeviceEnv(FakeOnDeviceBackend(transcribe = { _, _ -> "" }), entry)
         val recorder = object : Recorder {
             override val level: StateFlow<Float> = MutableStateFlow(0f)
             override fun start() = true
@@ -377,7 +377,7 @@ class VoiceFailoverSimulationTest {
         val events = runBlocking {
             withTimeout(5_000) { session.events.filter { it !is SpeechEvent.Level }.toList() }
         }
-        assertEquals("没Listen清照没Listen清处理,不UseNext match", listOf(SpeechEvent.Converting, SpeechEvent.Final(" ")), events)
+        assertEquals("没Listen清照没Listen清处理,不UseNext match", listOf(SpeechEvent.Converting, SpeechEvent.Final("")), events)
         assertTrue(trace.isEmpty())
     }
 }

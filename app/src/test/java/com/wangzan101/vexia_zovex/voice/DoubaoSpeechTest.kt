@@ -42,15 +42,15 @@ class DoubaoSpeechTest {
         val audio = socket.sent.receive()
         assertEquals(0x20.toByte(), audio[1]) // Sent before release, not a recorded-file upload.
         assertEquals(6400, clientPayload(audio).size)
-        socket.incoming.send(asrResponse(" ""{"result":{"text":"You"}}" ""))
-        assertEquals(SpeechEvent.Partial(" ", "You"), events.receive())
-        socket.incoming.send(asrResponse(" ""{"result":{"text":"YouOK"}}" ""))
-        assertEquals(SpeechEvent.Partial(" ", "YouOK"), events.receive())
+        socket.incoming.send(asrResponse("""{"result":{"text":"You"}}"""))
+        assertEquals(SpeechEvent.Partial("", "You"), events.receive())
+        socket.incoming.send(asrResponse("""{"result":{"text":"YouOK"}}"""))
+        assertEquals(SpeechEvent.Partial("", "YouOK"), events.receive())
         session.release(); session.release()
         assertEquals(SpeechEvent.Converting, events.receive())
         assertEquals(0x22.toByte(), socket.sent.receive()[1])
         assertTrue(events.tryReceive().isFailure)
-        socket.incoming.send(asrResponse(" ""{"result":{"text":"YouOK！"}}" "", flags = 3, sequence = -4))
+        socket.incoming.send(asrResponse("""{"result":{"text":"YouOK！"}}""", flags = 3, sequence = -4))
         assertEquals(SpeechEvent.Final("YouOK！"), events.receive())
         assertTrue(events.receiveCatching().isClosed)
         yield()
@@ -69,8 +69,8 @@ class DoubaoSpeechTest {
         val last = socket.sent.receive()
         assertEquals(0x22.toByte(), last[1])
         assertArrayEquals(byteArrayOf(0x34, 0x12, -2, -1), clientPayload(last))
-        socket.incoming.send(asrResponse(" ""{"result":{"text":"修正"}}" ""))
-        assertEquals(SpeechEvent.Partial(" ", "修正"), events.receive())
+        socket.incoming.send(asrResponse("""{"result":{"text":"修正"}}"""))
+        assertEquals(SpeechEvent.Partial("", "修正"), events.receive())
         socket.incoming.send(asrResponse(flags = 2))
         assertEquals(SpeechEvent.Final("修正"), events.receive())
     }
@@ -126,7 +126,7 @@ class DoubaoSpeechTest {
         capture.chunks.send(ShortArray(800)); capture.chunks.close()
         assertEquals(0x22.toByte(), socket.sent.receive()[1])
         socket.incoming.send(asrResponse(flags = 2))
-        assertEquals(SpeechEvent.Final(" "), events.receive())
+        assertEquals(SpeechEvent.Final(""), events.receive())
     }
 
     @Test fun automaticCaptureEndKeepsHeldCancelGestureUntilRelease() = test {
@@ -139,7 +139,7 @@ class DoubaoSpeechTest {
         socket.sent.receive(); socket.incoming.send(asrResponse())
         capture.chunks.close()
         assertEquals(0x22.toByte(), socket.sent.receive()[1])
-        socket.incoming.send(asrResponse(" ""{"result":{"text":"不要Send"}}" "", flags = 2))
+        socket.incoming.send(asrResponse("""{"result":{"text":"不要Send"}}""", flags = 2))
         collector.join()
         val listening = hold.state.value as HoldToTalk.State.Listening
         assertTrue(listening.ended); assertTrue(listening.cancelArmed)

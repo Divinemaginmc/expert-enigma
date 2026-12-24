@@ -31,7 +31,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import com.wangzan101.vexia_zovex.voicecall.VoiceCallState
 
-/** 还没Until的那一通(在通", "在连", "Error等Retry);Noneor已经挂了为 null。跟着会话Status变。 */
+/** 还没Until的那一通(在通、在连、Error等Retry);Noneor已经挂了为 null。跟着会话Status变。 */
 @Composable
 fun VoiceCallController.liveCall(): VoiceCallHolder? {
     val call = (stage as? VoiceCallStage.InCall)?.call ?: return null
@@ -48,7 +48,7 @@ fun VoiceCallBar(call: VoiceCallHolder, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
     val state by call.session.state.collectAsState()
     val startedAt = (state as? VoiceCallState.Active)?.startedAt
-    val clock by produceState(" ", startedAt) {
+    val clock by produceState("", startedAt) {
         if (startedAt == null) return@produceState
         while (true) {
             value = ChatCopy.clock(System.currentTimeMillis() - startedAt)

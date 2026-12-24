@@ -15,7 +15,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.PlacePace
  * [pace] 按主机名给出站点知识对这个网站浏览Fast慢的Speak法。
  * 给了 [idle] 且动作不按屏幕坐标做(交了Port)时,停留里按它的安排把页面轻轻滚几Down([WebPort.idleScroll]),滚了几Down交给 [onIdleScroll]。
  * 同一个网站本任务里来的页到了Up限,[before] 不再等,抛 [PageLimitReached]:Calls方不做这个动作;
- * Up限只管浏览:正在做的对外动作(Send", "Submit,[outwardStart] 到 [outwardEnd] 之间)不拦,
+ * Up限只管浏览:正在做的对外动作(Send、Submit,[outwardStart] 到 [outwardEnd] 之间)不拦,
  * 本任务在这个网站Up做成过对外动作之后不再设Up限。
  * 停留MediumUser插了话([waitOrSteer]),[before] 不再等,抛 [DwellInterrupted]:Calls方同样不做这个动作;
  * 这一页没停够的部分不算停过,Down次Change页之前照样补足。
@@ -33,7 +33,7 @@ internal class PageDwell(
     /** 停留里轻轻滚了页面之后Calls(参数是滚了几Down)。 */
     var onIdleScroll: (Int) -> Unit = {}
 
-    /** 停留里轻轻滚过页面", "接着要做动作之前Calls(重看动作前的Look,免得把Scroll算成动作的效果)。 */
+    /** 停留里轻轻滚过页面、接着要做动作之前Calls(重看动作前的Look,免得把Scroll算成动作的效果)。 */
     var afterIdle: suspend () -> Unit = {}
 
     private var lastUrl: String? = null
@@ -42,7 +42,7 @@ internal class PageDwell(
 
     val paced: Boolean get() = pacing.paced
 
-    /** 看到了页面此刻的Address(Reading the screen", "Open web page的结果):和Up次看到的不同(不计 # 后面)就是来了New的一页。 */
+    /** 看到了页面此刻的Address(Reading the screen、Open web page的结果):和Up次看到的不同(不计 # 后面)就是来了New的一页。 */
     @Synchronized
     fun seen(url: String?) {
         val u = url?.substringBefore('#')?.takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: return
@@ -96,8 +96,8 @@ internal class PageDwell(
     }
 
     /**
-     * 停 [wait] 毫秒,其间按 [plan] 的安排轻轻滚几Down;PortSpeak这会儿不便滚(弹框", "Input框拿着焦点等)就不再滚,照样停够。
-     * User插话截断了停留时,滚过的几Down照样报出去", "Model手里的那一屏照样标成过时。
+     * 停 [wait] 毫秒,其间按 [plan] 的安排轻轻滚几Down;PortSpeak这会儿不便滚(弹框、Input框拿着焦点等)就不再滚,照样停够。
+     * User插话截断了停留时,滚过的几Down照样报出去、Model手里的那一屏照样标成过时。
      */
     private suspend fun idleWait(port: WebPort, plan: IdleScroll, wait: Long) {
         val start = clock()
@@ -144,7 +144,7 @@ internal class PageDwell(
         if (fresh.any { it.id !in mark && batch(it) }) loadedMore()
     }
 
-    /** 像一批列表Data的响应:OK收完", "JSON or文本", "不太Small(统计", "心跳一类的Small响应不算)。 */
+    /** 像一批列表Data的响应:OK收完、JSON or文本、不太Small(统计、心跳一类的Small响应不算)。 */
     private fun batch(c: CapturedResponse): Boolean {
         if (c.state != CapturedResponse.State.DONE || c.status !in 200..299) return false
         val mime = c.mime?.lowercase().orEmpty()

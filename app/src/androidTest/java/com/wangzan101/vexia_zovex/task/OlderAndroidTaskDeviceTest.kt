@@ -72,7 +72,7 @@ class OlderAndroidTaskDeviceTest {
     @Test
     fun phoneControlReportsVersionRequirementAndTaskCanContinue() {
         start("Open Android settings")
-        model.feed("phone_launch_app", " ""{"package":"com.android.settings"}" "")
+        model.feed("phone_launch_app", """{"package":"com.android.settings"}""")
         val result = model.awaitCall().messages.last().toString()
         assertTrue(result, "phone_unavailable" in result)
         assertTrue(result, TaskService.TOO_OLD in result)

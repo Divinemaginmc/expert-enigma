@@ -4,8 +4,8 @@ import com.wangzan101.vexia_zovex.core.run.record.RunEvent
 
 /**
  * 从Run recordsConfirm性重建屏图（design D4）。原料是 `RunEvent.ActionTarget` 的 before/after 骨架锚点：
- * 每个动作前", "后各 visit / 建屏，动作加一条转移边。屏身份 = 首次骨架锚点签名（`ScreenId.of(app, 签名)`），
- * 同签名再见到 = 同一屏（计数累加", "provisional→confirmed）；不同签名 = New屏（宁可分开不可合错）。
+ * 每个动作前、后各 visit / 建屏，动作加一条转移边。屏身份 = 首次骨架锚点签名（`ScreenId.of(app, 签名)`），
+ * 同签名再见到 = 同一屏（计数累加、provisional→confirmed）；不同签名 = New屏（宁可分开不可合错）。
  * 重放顺序固定 → 同一批 events 跑两遍逐字节相同。
  */
 class ScreenMapBuilder {

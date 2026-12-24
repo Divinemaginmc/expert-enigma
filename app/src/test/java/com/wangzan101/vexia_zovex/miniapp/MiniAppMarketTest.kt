@@ -18,12 +18,12 @@ class MiniAppMarketTest {
     @After fun stop() = server.shutdown()
 
     private val pkg = "PK\u0003\u0004 pretend package".toByteArray()
-    private val sha = MessageDigest.getInstance("SHA-256").digest(pkg).joinToString(" ") { "%02x".format(it) }
+    private val sha = MessageDigest.getInstance("SHA-256").digest(pkg).joinToString("") { "%02x".format(it) }
 
     private fun entry(name: String = "ledger", bytes: Long = pkg.size.toLong(), hash: String = sha) =
-        " ""{"name":"$name","title":"账本","description":"记日常花销","bytes":$bytes,"sha256":"$hash"}" ""
+        """{"name":"$name","title":"账本","description":"记日常花销","bytes":$bytes,"sha256":"$hash"}"""
 
-    private fun index(vararg rows: String) = " ""{"version":1,"apps":[${rows.joinToString(",")}]}" ""
+    private fun index(vararg rows: String) = """{"version":1,"apps":[${rows.joinToString(",")}]}"""
 
     private fun reply(body: String) = server.enqueue(MockResponse().setBody(body))
     private fun reply(body: ByteArray) = server.enqueue(MockResponse().setBody(Buffer().write(body)))
@@ -42,7 +42,7 @@ class MiniAppMarketTest {
     @Test fun hashMismatchIsRejected() {
         reply(index(entry()))
         val app = market.list("a/b").single()
-        // Content被Use过：LargeSmall一样", "哈希不对
+        // Content被Use过：LargeSmall一样、哈希不对
         reply(pkg.copyOf().also { it[it.size - 1] = 'X'.code.toByte() })
         assertThrows(IllegalArgumentException::class.java) { market.download("a/b", app) }
         // 比登记的Large
@@ -51,7 +51,7 @@ class MiniAppMarketTest {
     }
 
     @Test fun invalidRepoRejected() {
-        for (repo in listOf(" ", "a/..", "a/b/c", "https://evil.test/a/b", "a/%2e%2e", "a/repo?x")) {
+        for (repo in listOf("", "a/..", "a/b/c", "https://evil.test/a/b", "a/%2e%2e", "a/repo?x")) {
             assertThrows(repo, IllegalArgumentException::class.java) { market.list(repo) }
             assertThrows(repo, IllegalArgumentException::class.java) { market.download(repo, MarketApp("ledger", "t", "d", 1, sha)) }
         }

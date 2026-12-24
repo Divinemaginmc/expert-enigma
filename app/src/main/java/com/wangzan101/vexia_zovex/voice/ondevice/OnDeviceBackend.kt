@@ -13,13 +13,13 @@ interface OnDeviceSttBackend {
     /** 这台Device能不能跑(处理器架构)。 */
     fun abiSupported(): Boolean
 
-    /** 加载一个Installed", "已校验的Package;Error抛 [OnDeviceSttException]。可能很慢,在Background线程调。 */
+    /** 加载一个Installed、已校验的Package;Error抛 [OnDeviceSttException]。可能很慢,在Background线程调。 */
     fun load(pack: InstalledVoicePack, options: EngineOptions): OnDeviceSttEngine
 }
 
 /** 加载OK一个Model,常驻内存,直到 [close]。 */
 interface OnDeviceSttEngine : AutoCloseable {
-    /** 16 kHz 单声道 PCM 进", "Text出。[language] 是 ISO 639 Language部分,null 是Automatic检测。 */
+    /** 16 kHz 单声道 PCM 进、Text出。[language] 是 ISO 639 Language部分,null 是Automatic检测。 */
     suspend fun transcribe(pcm: ShortArray, language: String?): String
 }
 
@@ -43,8 +43,8 @@ data class InstalledVoicePack(val entry: VoicePackEntry, val dir: File) {
 /** 本机Speech input的Error,按 [kind] 分类,接入VoiceDirectory时再Use成 `VoiceModelError`。 */
 class OnDeviceSttException(val kind: Kind, message: String, cause: Throwable? = null) : Exception(message, cause) {
     /**
-     * [Corrupt] 只用于Couldn\'t load(Files读不出", "Model建不起来),界面会让UserDownload again;
-     * [Failed] 是Model已经加载OK", "这一次解码出了意外,Download again没用,只让UserRetry。
+     * [Corrupt] 只用于Couldn\'t load(Files读不出、Model建不起来),界面会让UserDownload again;
+     * [Failed] 是Model已经加载OK、这一次解码出了意外,Download again没用,只让UserRetry。
      */
     enum class Kind { Missing, Corrupt, OutOfMemory, Timeout, Unsupported, Failed }
 }
@@ -53,6 +53,6 @@ class OnDeviceSttException(val kind: Kind, message: String, cause: Throwable? = 
 class OnDeviceBackends(private val backends: List<OnDeviceSttBackend> = listOf(SherpaOnnxBackend())) {
     fun find(id: String): OnDeviceSttBackend? = backends.firstOrNull { it.id == id }
 
-    /** 有这个后端", "而且它认这种Model;清单解析时用它筛掉CurrentVersions跑不了的Package。 */
+    /** 有这个后端、而且它认这种Model;清单解析时用它筛掉CurrentVersions跑不了的Package。 */
     fun supports(backend: String, family: String): Boolean = find(backend)?.supports(family) == true
 }

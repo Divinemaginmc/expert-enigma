@@ -15,12 +15,12 @@ import kotlinx.coroutines.withContext
  * User追问结果细节时前台整篇读Text文档([documents]);接着这件的结果派New任务时,把这些Files放进New任务的Workspace([carry])。
  */
 internal object DeskResultFiles {
-    /** 按Text读给前台的文档;别的(Images", "表格Files", "压缩Package……)只给Name。 */
+    /** 按Text读给前台的文档;别的(Images、表格Files、压缩Package……)只给Name。 */
     private val TEXT = setOf("md", "markdown", "txt", "csv", "tsv", "json", "html", "htm", "xml", "yaml", "yml", "log")
 
     fun documents(context: Context, conversations: ConversationStore, taskId: String): List<DeskDocument> =
         DeskNotifier.taskOutput(conversations, taskId).files.map { f ->
-            val text = if (f.name.substringAfterLast('.', " ").lowercase() in TEXT) {
+            val text = if (f.name.substringAfterLast('.', "").lowercase() in TEXT) {
                 runCatching { context.contentResolver.openInputStream(Uri.parse(f.uri))?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
             } else null
             DeskDocument(f.name, text)

@@ -62,7 +62,7 @@ class FeatureFlagsThemeTest {
         val spec = SkinSpec(version = 7L, scrim = 88, blur = SkinBlur.Strong, focus = -0.5f, accentFromImage = false, hue = 210f)
         flags.setSkin(spec)
         assertEquals(spec, flags.skin())
-        // 手Change过的", "旧Versions存Down的越界Value:遮罩不Low于Down限,Location在 -1..1
+        // 手Change过的、旧Versions存Down的越界Value:遮罩不Low于Down限,Location在 -1..1
         prefs.edit().putInt("skin_scrim", 10).putFloat("skin_focus", 9f).putString("skin_blur", "Gauss").commit()
         val read = flags.skin()
         assertEquals(SkinSpec.MIN_SCRIM, read.scrim)

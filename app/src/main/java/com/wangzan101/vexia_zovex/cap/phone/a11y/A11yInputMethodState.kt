@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.cap.phone.a11y
 import android.text.InputType
 import com.wangzan101.vexia_zovex.core.screen.uistate.UiElement
 
-/** node 用 AccessibilityNodeInfo 的节点身份比较。同一窗口的两个虚拟节点可能同类", "同Location", "都None资源 ID。 */
+/** node 用 AccessibilityNodeInfo 的节点身份比较。同一窗口的两个虚拟节点可能同类、同Location、都None资源 ID。 */
 internal data class A11yInputEditorKey(
     val displayId: Int,
     val windowId: Int,
@@ -74,8 +74,8 @@ internal const val MAX_FOCUS_SCAN_NODES = 4_096
  * - 否则(如 WebView / Chromium 外层容器 FrameLayout / WebView or自绘Edit器容器)广度优先扫描子树,
  *   寻找聚焦且可Edit的后代节点:
  *   - 出现多个匹配or遍历超过 [maxNodes] None法证明唯一性时,一律 fail-closed Back null;
- *   - 恰有唯一匹配时,仅当其可见", "Ready且属于目标窗口时Back该后代(不回落容器);
- *   - None匹配后代时,仅当起点自身聚焦", "可见", "Ready且属于目标窗口(自绘CustomEdit器)才Back起点。
+ *   - 恰有唯一匹配时,仅当其可见、Ready且属于目标窗口时Back该后代(不回落容器);
+ *   - None匹配后代时,仅当起点自身聚焦、可见、Ready且属于目标窗口(自绘CustomEdit器)才Back起点。
  */
 internal fun <T : Any> resolveFocusedEditorNode(
     root: T,
@@ -111,7 +111,7 @@ internal fun <T : Any> resolveFocusedEditorNode(
     return root.takeIf { isFocused(it) && isVisible(it) && isEnabled(it) && isInWindow(it) }
 }
 
-/** onStartInput 入口尽早拦截空Package", "禁用名单Apply与自身敏感页,避免主线程跨Package查询。 */
+/** onStartInput 入口尽早拦截空Package、禁用名单Apply与自身敏感页,避免主线程跨Package查询。 */
 internal fun shouldBlockInputPackage(
     pkg: String?,
     ownPackage: String?,
@@ -132,7 +132,7 @@ internal fun applyCommitReadback(field: UiElement, actual: String): UiElement {
     if (actual.isNotEmpty()) return field.copy(name = actual, hint = false)
     if (field.hint) return field
     val placeholder = field.placeholder?.takeIf { it.isNotEmpty() }
-    return if (placeholder != null) field.copy(name = placeholder, hint = true) else field.copy(name = " ", hint = false)
+    return if (placeholder != null) field.copy(name = placeholder, hint = true) else field.copy(name = "", hint = false)
 }
 
 /** 明文Show的 VISIBLE_PASSWORD 不算:很多普通Input框只是借它关掉联Think,字本来就Show在屏Up。 */
@@ -146,7 +146,7 @@ internal fun passwordInput(type: Int): Boolean {
     }
 }
 
-/** Up限比 phone_type_text 的最长正文多一个字符。截断", "非零正偏移", "选区越界都不能拿来整框替Useor核对。 */
+/** Up限比 phone_type_text 的最长正文多一个字符。截断、非零正偏移、选区越界都不能拿来整框替Useor核对。 */
 internal const val SURROUNDING_LIMIT = 10_001
 
 /** BaseInputConnection 未覆写 getSurroundingText 时框架Default回退Back的Unknown偏移Value。 */
@@ -307,7 +307,7 @@ internal class A11yInputMethodState {
         Sent,
         /** 已进入 commit Calls(or重复Calls同一已尝试过的 Editor),结果不Confirm,不可Retryor回落。 */
         Uncertain,
-        /** 未Calls commit,因焦点漂移", "跨屏or会话失效Medium止;Up层必须直接报错未Send。 */
+        /** 未Calls commit,因焦点漂移、跨屏or会话失效Medium止;Up层必须直接报错未Send。 */
         NotSent,
         /** 未Calls commit,焦点与会话仍有效,因原文UnavailableorSelect all未OK而DiscardNew通道;可安全回落旧通道。 */
         Fallback,
@@ -357,7 +357,7 @@ internal class A11yInputMethodState {
 
         /**
          * 严格区分「未Send即Medium止」与「已尝试Submit但结果Unknown」:
-         * 只有真正进入 commit Calls后才可能Back Sent / Uncertain;此前任何焦点漂移", "会话失效orSelect allError都绝不Back Uncertain。
+         * 只有真正进入 commit Calls后才可能Back Sent / Uncertain;此前任何焦点漂移、会话失效orSelect allError都绝不Back Uncertain。
          */
         fun replace(text: String): Delivery = synchronized(session) {
             if (attempted) return Delivery.Uncertain

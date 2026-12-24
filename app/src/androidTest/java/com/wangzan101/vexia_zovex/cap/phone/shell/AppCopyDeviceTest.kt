@@ -13,10 +13,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机:有能用的另一份User(分身", "工作资料)时,把装在那里的一个 App 开到 Vexia Zovex 的屏Up,最Up面的任务属于那份User,主屏不变。
+ * 真机:有能用的另一份User(分身、工作资料)时,把装在那里的一个 App 开到 Vexia Zovex 的屏Up,最Up面的任务属于那份User,主屏不变。
  * 要测哪一个由参数定:`-Pandroid.testInstrumentationRunnerArguments.copyPackage=<Package名>`(可再给 copyUser=<User编号>);
- * 不给就用列出的第一份。系统先问Open哪一个时,由Open那一步自己点选项", "认出要的那份。
- * None另一份User", "or那里None要的 App 时Skipped。只Open,不在 App 里做任何Actions。
+ * 不给就用列出的第一份。系统先问Open哪一个时,由Open那一步自己点选项、认出要的那份。
+ * None另一份User、or那里None要的 App 时Skipped。只Open,不在 App 里做任何Actions。
  */
 @RunWith(AndroidJUnit4::class)
 class AppCopyDeviceTest {

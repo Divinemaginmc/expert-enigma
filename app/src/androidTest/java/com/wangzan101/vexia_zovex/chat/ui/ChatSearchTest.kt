@@ -30,7 +30,7 @@ import java.io.File
 import java.util.UUID
 
 /**
- * SidebarSearch:InputTitle里的词", "正文里的词都能列出Conversations;Clear后回到入口和原来的列表;点结果Open那个Conversations。
+ * SidebarSearch:InputTitle里的词、正文里的词都能列出Conversations;Clear后回到入口和原来的列表;点结果Open那个Conversations。
  * None真机的任务环境。
  */
 @RunWith(AndroidJUnit4::class)

@@ -14,15 +14,15 @@ import org.junit.Test
 
 /** 历史里不是合法 JSON 对象的Tools参数,四家回传时都Use成 `{}`;合法的原样发。 */
 class ToolArgsTest {
-    private val bad = listOf(" ""{"ref":"a" "" ", " ", "not json", " ""["a"]" "", "123")
+    private val bad = listOf("""{"ref":"a"""", "", "not json", """["a"]""", "123")
 
     @Test fun onlyJsonObjectsSurvive() {
         for (s in bad) {
             assertEquals(s, "{}", ToolArgs.wire(s))
             assertTrue(s, ToolArgs.obj(s).isEmpty())
         }
-        assertEquals(" ""{"ref":"a"}" "", ToolArgs.wire(" ""{"ref":"a"}" ""))
-        assertEquals("a", ToolArgs.obj(" ""{"ref":"a"}" "")["ref"]!!.jsonPrimitive.content)
+        assertEquals("""{"ref":"a"}""", ToolArgs.wire("""{"ref":"a"}"""))
+        assertEquals("a", ToolArgs.obj("""{"ref":"a"}""")["ref"]!!.jsonPrimitive.content)
     }
 
     private fun history(args: String) = listOf(
@@ -35,14 +35,14 @@ class ToolArgsTest {
         val caps = Capabilities(true, false, 128000, false)
         val server = MockWebServer().also { it.start() }
         try {
-            server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(" ""{"choices":[{"message":{"content":"a"}}]}" ""))
-            OpenAiCompatModel(server.url("/v1").toString().trimEnd('/'), "sk", "m", caps, OkHttpClient()).complete("s", history(" ""{"ref":" ""), emptyList())
+            server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("""{"choices":[{"message":{"content":"a"}}]}"""))
+            OpenAiCompatModel(server.url("/v1").toString().trimEnd('/'), "sk", "m", caps, OkHttpClient()).complete("s", history("""{"ref":"""), emptyList())
             val sent = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
             val call = sent["messages"]!!.jsonArray.map { it.jsonObject }.first { it.containsKey("tool_calls") }
             assertEquals("{}", call["tool_calls"]!!.jsonArray[0].jsonObject["function"]!!.jsonObject["arguments"]!!.jsonPrimitive.content)
         } finally { server.shutdown() }
 
-        val body = ResponsesModel("http://x/v1", BearerToken.fixed("k"), "gpt-x", caps, OkHttpClient()).body("s", history(" ""{"ref":" ""), emptyList())
+        val body = ResponsesModel("http://x/v1", BearerToken.fixed("k"), "gpt-x", caps, OkHttpClient()).body("s", history("""{"ref":"""), emptyList())
         val item = body["input"]!!.jsonArray.map { it.jsonObject }.first { it["type"]?.jsonPrimitive?.content == "function_call" }
         assertEquals("{}", item["arguments"]!!.jsonPrimitive.content)
     }

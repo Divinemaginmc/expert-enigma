@@ -4,7 +4,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 自检认页面Text:Reading the screen给的LargeSmall写", "空白和页面Up写的不一样时照样认得出,别的Text不认错。 */
+/** 自检认页面Text:Reading the screen给的LargeSmall写、空白和页面Up写的不一样时照样认得出,别的Text不认错。 */
 class SelfCheckTextTest {
     @Test
     fun buttonTextReadBackInCapitalsStillMatches() {

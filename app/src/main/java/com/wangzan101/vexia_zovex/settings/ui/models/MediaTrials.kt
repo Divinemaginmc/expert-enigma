@@ -13,7 +13,7 @@ internal sealed interface MediaTest {
     data class Failed(val reason: String) : MediaTest
 }
 
-/** 每个Choose（含Providers", "Model", "协议）单独Records。切走再切回时，已有的付费请求可能仍在进行。 */
+/** 每个Choose（含Providers、Model、协议）单独Records。切走再切回时，已有的付费请求可能仍在进行。 */
 internal class MediaTrials<C : Any>(private val scope: CoroutineScope) {
     private val results = MutableStateFlow<Map<C, MediaTest>>(emptyMap())
     val states = results.asStateFlow()

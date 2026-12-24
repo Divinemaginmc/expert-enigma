@@ -130,7 +130,7 @@ class LegacyVoiceMigrationTest {
         )
         speech.saveBailian(
             "test-singapore-credential",
-            SpeechChoice.Bailian("qwen3-asr-flash-realtime", BailianRegion.Singapore, " ", AsrLanguage.Cantonese),
+            SpeechChoice.Bailian("qwen3-asr-flash-realtime", BailianRegion.Singapore, "", AsrLanguage.Cantonese),
         )
         val legacySelection = SpeechChoice.Provider("provider-1", "shared-model", TranscribeMethod.ChatInputAudioOnly)
         speech.set(legacySelection)
@@ -247,11 +247,11 @@ class LegacyVoiceMigrationTest {
             fixture.catalog.requireModel(openAiRef).realtime,
         )
         assertEquals(
-            setOf(" ", "DIRECT:device-one", "REDIRECT:device-two"),
+            setOf("", "DIRECT:device-one", "REDIRECT:device-two"),
             snapshot.verifications.filter { it.ref == volcRef }.map { it.scope }.toSet(),
         )
         assertEquals(
-            setOf(" ", "DIRECT:device-one"),
+            setOf("", "DIRECT:device-one"),
             snapshot.verifications.filter { it.ref == openAiRef }.map { it.scope }.toSet(),
         )
         assertTrue(snapshot.verifications.all { it.status == VoiceVerification.Verified })

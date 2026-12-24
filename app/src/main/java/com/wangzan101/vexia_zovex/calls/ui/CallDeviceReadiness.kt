@@ -83,8 +83,8 @@ internal data class CallDeviceControls(
 
 /**
  * Returning from any system page reads actual state; it never opts in or starts standby.
- * [onOpenPermission] 不为空时,PhonePermissions", "NotificationsPermissions", "电池这类系统Permissions不在这里开,跳到Settings › Permissions那一行(SettingsFocusKey);
- * Incoming", "待命两个Notifications渠道被关是 AI calls自己的事,照旧Open渠道Settings。
+ * [onOpenPermission] 不为空时,PhonePermissions、NotificationsPermissions、电池这类系统Permissions不在这里开,跳到Settings › Permissions那一行(SettingsFocusKey);
+ * Incoming、待命两个Notifications渠道被关是 AI calls自己的事,照旧Open渠道Settings。
  */
 @Composable
 internal fun rememberCallDeviceControls(

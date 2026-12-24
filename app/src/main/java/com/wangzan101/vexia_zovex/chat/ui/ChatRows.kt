@@ -7,8 +7,8 @@ import com.wangzan101.vexia_zovex.task.SteerNote
 import com.wangzan101.vexia_zovex.task.SteerState
 
 /**
- * 「Set up」那行跟在哪一轮后面:对得Up运行编号的跟在那轮;对不Up(编号还没同步进Conversations", "or那次没开出
- * Run records)Back -1,照旧挂在Last。不归CurrentConversations", "None触发", "orNone轮次可挂时Back null,不Show。
+ * 「Set up」那行跟在哪一轮后面:对得Up运行编号的跟在那轮;对不Up(编号还没同步进Conversations、or那次没开出
+ * Run records)Back -1,照旧挂在Last。不归CurrentConversations、None触发、orNone轮次可挂时Back null,不Show。
  */
 internal fun phoneSetupRow(need: PhoneSetupPrompt.Need?, conversationId: String?, exchanges: List<Exchange>): Int? {
     if (need == null || exchanges.isEmpty()) return null
@@ -34,7 +34,7 @@ internal fun chatItemKeys(
     exchanges.forEachIndexed { index, ex ->
         calls.before(index).forEach { add(it.key) }
         if (timeMarkAt(exchanges, index, calls) != null) add(timeMarkKey(index))
-        // 前台的一行:User气泡", "前台的话(没话时也占一行)
+        // 前台的一行:User气泡、前台的话(没话时也占一行)
         if (ex.deskReply != null) {
             if (ex.goal.isNotEmpty()) add("u$index")
             add("r$index")
@@ -46,7 +46,7 @@ internal fun chatItemKeys(
             if (ex.files.isNotEmpty()) add("f$index")
             return@forEachIndexed
         }
-        // 没经前台直接开跑的一轮(见 [directTurnHead]):气泡", "插话Small字", "任务卡片
+        // 没经前台直接开跑的一轮(见 [directTurnHead]):气泡、插话Small字、任务卡片
         if (ex.goal.isNotEmpty()) add("u$index")
         ex.steers.filterNot { it.state == SteerState.Withdrawn }.forEach { note -> add("m$index-${note.id}") }
         if (directCardShown(ex)) add("s$index")
@@ -112,7 +112,7 @@ internal class DeskCards private constructor(private val byTurn: Map<Int, List<D
 /** 前台派出的任务 [taskId] 在发起它那一轮Down面的卡片的行 key。 */
 internal fun deskCardKey(taskId: String) = "dt-$taskId"
 
-/** 前台派出的任务 [taskId] Needs you", "又找不到发起它的那一轮时,Conversations末尾那张问题卡的行 key。 */
+/** 前台派出的任务 [taskId] Needs you、又找不到发起它的那一轮时,Conversations末尾那张问题卡的行 key。 */
 internal fun needCardKey(taskId: String) = "need-$taskId"
 
 /** 相邻两轮隔了这么久以Up,Medium间画一行Time。 */
@@ -126,7 +126,7 @@ internal val Exchange.timeMs: Long? get() = atMs ?: startedAt.takeIf { it > 0L }
 
 /**
  * 第 [index] 轮Up面那行Time的时刻:第一轮有时刻就画,之后离Previous match有时刻的轮隔了 [TIME_MARK_GAP_MS] 以Up才画;
- * 这一轮前面紧挨着通话行(通话行自己带Time)", "or这一轮None时刻时为 null。
+ * 这一轮前面紧挨着通话行(通话行自己带Time)、or这一轮None时刻时为 null。
  */
 internal fun timeMarkAt(exchanges: List<Exchange>, index: Int, calls: CallMarks): Long? {
     if (calls.before(index).isNotEmpty()) return null

@@ -71,33 +71,33 @@ import org.junit.runner.RunWith
  *   `-e liveKey <key> -e liveBaseUrl <url> -e liveModel <model> [-e liveId <id>]`,运行 [configureProvider]。
  * - 切Main model:`-e liveMain <id>`,同样运行 [configureProvider]。
  * - 跑任务:`-e liveGoal <目标> -e liveRun <RecordsDirectory名> [-e liveTimeoutSec 600] [-e liveOnTakeover cancel|handback]
- *   [-e livePace fast|standard|human] [-e liveMoveAwayAtStep N] [-e liveCancelAtStep N]`,运行 [runGoal]。经由真实界面:在Input框里写目标", "点Send。
+ *   [-e livePace fast|standard|human] [-e liveMoveAwayAtStep N] [-e liveCancelAtStep N]`,运行 [runGoal]。经由真实界面:在Input框里写目标、点Send。
  *   liveCancelAtStep:到第 N 步时像点Stop键一样停掉任务,再等Stop后的交代记进Conversations(写进 result.txt 的 summary)。
  *   `-e liveKeepCheckSec N`:任务Until后看有None留在Background运行的那一页(web_keep_open),有就隔 N 秒读两次页面里的媒体Play进度
- *   (video/audio 的 currentTime,同源的才读得到)和一个只计数的计时器,写进 result.txt 的 kept*(keptPage", "keptMediaAdvanced", "
- *   keptTimerAdvanced", "keptNotification),再存一张它的画面 kept-frame.png;那一页不关,留着给人看。
+ *   (video/audio 的 currentTime,同源的才读得到)和一个只计数的计时器,写进 result.txt 的 kept*(keptPage、keptMediaAdvanced、
+ *   keptTimerAdvanced、keptNotification),再存一张它的画面 kept-frame.png;那一页不关,留着给人看。
  *   livePace:在 App 里Actions的节奏 fast / standard / human(缺省 fast,跑得Fast;不Change a setting里的),比较Fast慢时传 standard。
  *   liveMoveAwayAtStep:到第 N 步时把Virtual displayUp的 App 挪到主屏(模拟User在主屏Open了同一个 App),
  *   RememberPauseStatus和Notifications,几秒后像点NotificationsUp的「Resume」一样Restore。
  *
  * - 在Browser页Up问:`-e liveUrl <URL> -e liveGoal <问题> -e liveRun <RecordsDirectory名> [-e liveTimeoutSec 600] [-e liveDesktop true]
  *   [-e liveNew true] [-e liveTouchAtStep N -e liveResumeAfterSec S] [-e liveOnTakeover cancel|handback]`,运行 [runPageAsk]。
- *   经由真实界面:Sidebar进Browser,Open URL(liveDesktop 时Switch to desktop version),等页面加载完,在Web底Down「问问 Vexia Zovex」里写问题", "点Send
+ *   经由真实界面:Sidebar进Browser,Open URL(liveDesktop 时Switch to desktop version),等页面加载完,在Web底Down「问问 Vexia Zovex」里写问题、点Send
  *   (liveNew 时先点「New chat」),这一页借给那个任务。liveTouchAtStep:到第 N 步时经窗口在WebUp用手指往Up划一Down
- *   (和真人一样经 PageFrame,不点到链接),Remember有NonePause", "横幅和Small卡片出没出来,等 S 秒(缺省 5)后点横幅Up的「Resume」,RememberRestore。
- *   不给 liveTouchAtStep 时,任务里因「You在Actions」而Pause算Error(Vexia Zovex 自己的点按", "Scroll不该让任务Pause),Records照写。
- *   result.txt 在 runGoal 那些之外还有:borrowed(页面借给了任务)", "firstToolCalls", "urlsOpened(web_navigate Open过的URL)", "
- *   reopenedSameUrl(又Open了这一页,不该有)", "userTabUrlAtEnd", "pausedByTouch", "resumed", "pauses(各种Pause的次数)", "userPauses", "
- *   conversationId", "pageOrigin", "listedAsWeb(Sidebar里这条Conversations带「Web」Small标签)。每一步", "Pause", "Restore", "Until", "Sidebar各截一张主屏(step-NN.png 等)。
+ *   (和真人一样经 PageFrame,不点到链接),Remember有NonePause、横幅和Small卡片出没出来,等 S 秒(缺省 5)后点横幅Up的「Resume」,RememberRestore。
+ *   不给 liveTouchAtStep 时,任务里因「You在Actions」而Pause算Error(Vexia Zovex 自己的点按、Scroll不该让任务Pause),Records照写。
+ *   result.txt 在 runGoal 那些之外还有:borrowed(页面借给了任务)、firstToolCalls、urlsOpened(web_navigate Open过的URL)、
+ *   reopenedSameUrl(又Open了这一页,不该有)、userTabUrlAtEnd、pausedByTouch、resumed、pauses(各种Pause的次数)、userPauses、
+ *   conversationId、pageOrigin、listedAsWeb(Sidebar里这条Conversations带「Web」Small标签)。每一步、Pause、Restore、Until、Sidebar各截一张主屏(step-NN.png 等)。
  *
  * - Chat走前台的多轮:`-e deskScript "<步>||<步>…" -e deskRun <RecordsDirectory名> [-e deskWaitSec 300] [-e deskParallelMax N] [-e deskNew false]`,
- *   运行 [runDesk]。步有:`say:<一句>`(经Input框Send,等前台这一轮回完)", "`wait:running|queued|needsyou|idle|report|tasks=N`
- *   (等任务板/汇报到那一步)", "`sleep:<秒>`", "`home`(退到桌面,之后的汇报走兜底)", "`notifications`(Remember此刻 Vexia Zovex 的Notifications)。
- *   deskParallelMax 只在这次运行里临时Change并行Up限,Until时Change回。result.txt 里每一句一行 turnN(第一个字/第一件任务/Speak完的毫秒", "派出的任务", "ToolsSmall标签", "回话),
- *   前台Speak的汇报一行 reportN,Last的任务板", "Background调过的Tools和Notifications。
+ *   运行 [runDesk]。步有:`say:<一句>`(经Input框Send,等前台这一轮回完)、`wait:running|queued|needsyou|idle|report|tasks=N`
+ *   (等任务板/汇报到那一步)、`sleep:<秒>`、`home`(退到桌面,之后的汇报走兜底)、`notifications`(Remember此刻 Vexia Zovex 的Notifications)。
+ *   deskParallelMax 只在这次运行里临时Change并行Up限,Until时Change回。result.txt 里每一句一行 turnN(第一个字/第一件任务/Speak完的毫秒、派出的任务、ToolsSmall标签、回话),
+ *   前台Speak的汇报一行 reportN,Last的任务板、Background调过的Tools和Notifications。
  *
- * Records写到 App 外部FilesDirectory acceptance/<liveRun>/:log.txt(每步ModelSpeak的话", "Tool calling与结果摘要)", "
- * result.txt(Model", "目标", "结果", "Steps", "Time taken", "最终Answer)", "Virtual display每步画面与主屏Screenshot;
+ * Records写到 App 外部FilesDirectory acceptance/<liveRun>/:log.txt(每步ModelSpeak的话、Tool calling与结果摘要)、
+ * result.txt(Model、目标、结果、Steps、Time taken、最终Answer)、Virtual display每步画面与主屏Screenshot;
  * 传了 `-e liveSettleSec N` 时等至多 N 秒让结局判定和学习做完,学到的写进 learned.txt。
  */
 @RunWith(AndroidJUnit4::class)
@@ -129,7 +129,7 @@ class LiveRunTest {
             store.save(
                 ProviderConfig(
                     id, ProviderConfig.Kind.OpenAiCompat, baseUrl,
-                    // View imageMain model", "Vision grounding verified:按参数Open(定位Verify只在有实测证据时给)
+                    // View imageMain model、Vision grounding verified:按参数Open(定位Verify只在有实测证据时给)
                     model, preset.capabilities.copy(vision = args.getString("liveVision") == "true",
                         groundingVerified = args.getString("liveGroundingVerified") == "true"), name = id,
                 ),
@@ -194,7 +194,7 @@ class LiveRunTest {
         }
         val t0 = System.currentTimeMillis()
         // Chat走前台:这句先到前台,由它派成一件Background任务(跑在自己的子会话里),跟着派出来的那件;
-        // 前台只回话", "没派单时,前台的回话就是这一轮的Answer
+        // 前台只回话、没派单时,前台的回话就是这一轮的Answer
         val dispatched: Any? = DeviceSupport.pollUntil(timeoutMs) {
             compose.mainClock.advanceTimeBy(250)
             DeviceTaskState.runs.value.firstOrNull { it !in before }
@@ -256,7 +256,7 @@ class LiveRunTest {
                 note("desk board at end: ${chat.ui.value.deskTasks.joinToString { "${it.taskId} ${it.state}" }}")
                 break
             }
-            // 界面Test的时钟只在Test推它时才走:等的时候一起往前推,Conversations页的步骤", "计时", "Small画面才会照常Refresh(录演示要用)
+            // 界面Test的时钟只在Test推它时才走:等的时候一起往前推,Conversations页的步骤、计时、Small画面才会照常Refresh(录演示要用)
             compose.mainClock.advanceTimeBy(250)
             Thread.sleep(250)
         }
@@ -296,17 +296,17 @@ class LiveRunTest {
             File(dir, "learned.txt").writeText(learned(memory))
         }
         val keepSec = args.getString("liveKeepCheckSec")?.toLongOrNull() ?: 0
-        val kept = if (keepSec > 0) keptPageCheck(keepSec, dir, ::note) else " "
+        val kept = if (keepSec > 0) keptPageCheck(keepSec, dir, ::note) else ""
         File(dir, "result.txt").writeText(
             "model=${cfg.model}\ngoal=$goal\noutcome=$outcome\nsteps=${recorder.calls}\nmaxStep=$lastStep\n" +
                 "takeovers=$takeovers\npauses=$pausesHandled\nwallSec=$wall\ninputTokens=${recorder.inTokens}\noutputTokens=${recorder.outTokens}\n" +
-                "answer=$answer\n" + (summary?.let { "summary=$it\n" } ?: " ") + kept,
+                "answer=$answer\n" + (summary?.let { "summary=$it\n" } ?: "") + kept,
         )
     }
 
     /**
-     * Chat页走前台的多轮验收:按 [deskScript] 一步一步来,经真实界面在Input框里写字", "点Send,旁边Read only地看前台每一轮
-     * ([DeskWatch]):第一个字", "第一件任务", "Speak完各用了多久,派了什么", "顶Up的ToolsSmall标签,任务板每次的变化。
+     * Chat页走前台的多轮验收:按 [deskScript] 一步一步来,经真实界面在Input框里写字、点Send,旁边Read only地看前台每一轮
+     * ([DeskWatch]):第一个字、第一件任务、Speak完各用了多久,派了什么、顶Up的ToolsSmall标签,任务板每次的变化。
      * 每一步截一张主屏,Until时把各轮和任务板写进 result.txt。
      */
     @Test
@@ -337,13 +337,13 @@ class LiveRunTest {
                 compose.mainClock.advanceTimeBy(250)
                 true.takeIf { cond() }
             } != null
-            note("wait $what: ${if (ok) "ok" else "TIMEOUT"} board=${board().joinToString { "${it.taskId} ${it.state}${it.position?.let { p -> "#$p" } ?: " "}" }}")
+            note("wait $what: ${if (ok) "ok" else "TIMEOUT"} board=${board().joinToString { "${it.taskId} ${it.state}${it.position?.let { p -> "#$p" } ?: ""}" }}")
             return ok
         }
         val ended = setOf(DeskTaskPhase.Done, DeskTaskPhase.Failed, DeskTaskPhase.Cancelled)
         try {
             script!!.split("||").map { it.trim() }.filter { it.isNotEmpty() }.forEachIndexed { i, step ->
-                val (kind, value) = step.substringBefore(':') to step.substringAfter(':', " ")
+                val (kind, value) = step.substringBefore(':') to step.substringAfter(':', "")
                 note("step $i: $step")
                 val ok = when (kind) {
                     "say" -> {
@@ -358,7 +358,7 @@ class LiveRunTest {
                         chat.ui.value.blocked?.let { error("blocked by prerequisites: $it") }
                         sent += value.trim() to at
                         // 这一轮前台回完(Speak完or只派了单)才往Down走
-                        waitUntil("reply to \"$value\" ") { watch.turnFor(value.trim(), seen)?.doneAt != null }
+                        waitUntil("reply to \"$value\"") { watch.turnFor(value.trim(), seen)?.doneAt != null }
                     }
                     "wait" -> when {
                         value == "running" -> waitUntil(value) { board().any { it.state == DeskTaskPhase.Running } }
@@ -372,7 +372,7 @@ class LiveRunTest {
                         else -> error("unknown wait $value")
                     }
                     "sleep" -> { Thread.sleep(value.toLong() * 1000); true }
-                    // 页面退到Background:之后的汇报该走兜底(写回会话", "发Notifications);回来时从桌面Up的入口Open again
+                    // 页面退到Background:之后的汇报该走兜底(写回会话、发Notifications);回来时从桌面Up的入口Open again
                     "home" -> { sh("input keyevent KEYCODE_HOME"); Thread.sleep(1500); true }
                     "notifications" -> { note("notifications: " + vexia_zovexNotifications()); true }
                     else -> error("unknown step $step")
@@ -390,7 +390,7 @@ class LiveRunTest {
                 results.append("turn$i.text=$text\nturn$i.${turn?.describe(at) ?: "missing"}\n")
             }
             turns.filter { it.isReport }.forEachIndexed { i, t -> results.append("report$i.${t.describe()}\n") }
-            results.append("board=" + board().joinToString(" ; ") { "${it.taskId} ${it.state}${it.position?.let { p -> "#$p" } ?: " "} ${it.title}" } + "\n")
+            results.append("board=" + board().joinToString(" ; ") { "${it.taskId} ${it.state}${it.position?.let { p -> "#$p" } ?: ""} ${it.title}" } + "\n")
             results.append("conversationId=${chat.ui.value.conversationId}\n")
             // 存Down来的轮次:页面不在时的汇报由兜底写回会话(status = desk_report),这里看得到
             chat.ui.value.conversationId?.let { id ->
@@ -585,9 +585,9 @@ class LiveRunTest {
         mainShot(dir, "end")
         val userTabUrl = browser.page.value?.url
         val origin = app.conversations.pageOrigin(conversationId)
-        val urls = recorder.toolCalls.filter { it.first == "web_navigate" }.mapNotNull { Regex("\"url\"\\s*:\\s*\"([^\"]+)\" ").find(it.second)?.groupValues?.get(1) }
+        val urls = recorder.toolCalls.filter { it.first == "web_navigate" }.mapNotNull { Regex("\"url\"\\s*:\\s*\"([^\"]+)\"").find(it.second)?.groupValues?.get(1) }
         val reopened = urls.any { PageConversations.pageKey(it) == PageConversations.pageKey(url!!) }
-        // 回到Conversations页", "OpenSidebar:这条Conversations带「Web」Small标签。先CollapseNotifications栏和悬浮Notifications(盖在Up面截不到Sidebar);
+        // 回到Conversations页、OpenSidebar:这条Conversations带「Web」Small标签。先CollapseNotifications栏和悬浮Notifications(盖在Up面截不到Sidebar);
         // 界面Test的时钟要推着走,Sidebar滑出来的动画才会走完
         fun menuShown() = compose.onAllNodesWithContentDescription(appString(R.string.chat_menu)).fetchSemanticsNodes().isNotEmpty()
         for (i in 0 until 8) {
@@ -625,7 +625,7 @@ class LiveRunTest {
         val answer = when (end) {
             is TaskState.Succeeded -> end.answer
             is TaskState.Failed -> end.reason
-            else -> " "
+            else -> ""
         }
         File(dir, "result.txt").writeText(
             "model=${cfg.model}\nurl=$url\ngoal=$goal\noutcome=$outcome\nsteps=${recorder.calls}\nmaxStep=$lastStep\n" +
@@ -637,7 +637,7 @@ class LiveRunTest {
                 "conversationId=$conversationId\npageOrigin=${origin?.let { "${it.host} ${it.url} ${it.title}" }}\nlistedAsWeb=$listedAsWeb\n" +
                 "answer=$answer\n",
         )
-        // Vexia Zovex 自己的点按", "Scroll不该让任务以为User在Actions
+        // Vexia Zovex 自己的点按、Scroll不该让任务以为User在Actions
         if (touchAt <= 0) check(userPauses == 0) { "the run paused as if the user touched the page ($userPauses times) though nobody did" }
         else check(pausedByTouch && resumed) { "touch at step $touchAt: paused=$pausedByTouch resumed=$resumed" }
     }
@@ -673,7 +673,7 @@ class LiveRunTest {
         return "x=$x y=$y0"
     }
 
-    /** 此刻学到的All:个人Skills(In use与草稿)", "App 知识的各份补充", "记住的路线条数。 */
+    /** 此刻学到的All:个人Skills(In use与草稿)、App 知识的各份补充、记住的路线条数。 */
     private fun learned(memory: MemoryRuntime): String = buildString {
         val skills = memory.skills()
         skills.list().forEach { appendLine("skill ${it.name} status=${it.status} outcomes=${it.outcomes}\n${it.markdown}\n") }
@@ -682,12 +682,12 @@ class LiveRunTest {
         appendLine("routes=${(context.applicationContext as VexiaZovexApp).routes.count()}")
     }
 
-    /** Vexia Zovex CurrentNotifications的Title", "正文和按钮(从 dumpsys notification 里摘)。 */
+    /** Vexia Zovex CurrentNotifications的Title、正文和按钮(从 dumpsys notification 里摘)。 */
     private fun vexia_zovexNotifications(): String = sh("dumpsys notification --noredact")
         .split("NotificationRecord(").drop(1).filter { "pkg=com.wangzan101.vexia_zovex " in it }
         .joinToString(" || ") { rec ->
             rec.lines().map { it.trim() }
-                .filter { it.startsWith("android.title=") || it.startsWith("android.text=") || it.startsWith("[") && "\" " in it }
+                .filter { it.startsWith("android.title=") || it.startsWith("android.text=") || it.startsWith("[") && "\"" in it }
                 .joinToString(" | ")
         }.take(1500)
 
@@ -714,7 +714,7 @@ class LiveRunTest {
             override val capabilities = inner.capabilities
             override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
                 messages.lastOrNull()?.parts?.filterIsInstance<Part.ToolResult>()?.forEach {
-                    note("  result${if (it.isError) " ERROR" else " "}: ${it.content.take(400).replace('\n', ' ')}")
+                    note("  result${if (it.isError) " ERROR" else ""}: ${it.content.take(400).replace('\n', ' ')}")
                 }
                 messages.lastOrNull()?.parts?.filterIsInstance<Part.Text>()?.forEach {
                     note("  user/tool text: ${it.text.take(300).replace('\n', ' ')}")

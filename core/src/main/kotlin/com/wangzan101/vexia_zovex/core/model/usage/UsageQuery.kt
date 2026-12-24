@@ -35,7 +35,7 @@ data class UsageTotals(
 }
 
 /**
- * 趋势图的一根:[start] 是这一格From的本地Time(按Small时时是整点,按天", "按周时是第一天零点),
+ * 趋势图的一根:[start] 是这一格From的本地Time(按Small时时是整点,按天、按周时是第一天零点),
  * [lastDay] 是按周时这一格的Last一天(含;Last一格可能不满 7 days),其余为 null。
  * [byProvider] 是各Providers在这一格的 token(None用量的不列)。
  */
@@ -54,7 +54,7 @@ data class ModelUsage(val model: String, val totals: UsageTotals, val share: Dou
 
 /**
  * 一个Providers的用量;[share] 是占All的比例。[name] 是Now的Name,ProvidersDeleted([deleted])时是记账时留Down的Name。
- * [order] 是这个Providers固定的先后(连着的按Connection的先后,删掉的排在后面", "按最早记账的Time),配色按它定,
+ * [order] 是这个Providers固定的先后(连着的按Connection的先后,删掉的排在后面、按最早记账的Time),配色按它定,
  * UseTime范围也不变。
  */
 data class ProviderUsage(
@@ -67,7 +67,7 @@ data class ProviderUsage(
     val order: Int = 0,
 )
 
-/** 一段Time的统计:合计", "趋势图([step] 一格多长)", "By provider › Model › Roles的分项,各层按 token 从多到少。 */
+/** 一段Time的统计:合计、趋势图([step] 一格多长)、By provider › Model › Roles的分项,各层按 token 从多到少。 */
 data class UsageReport(
     val range: UsageRange,
     val step: UsageStep,
@@ -141,7 +141,7 @@ object UsageQuery {
             total += row.counts
         }
 
-        // 固定先后:连着的按Connection先后,删掉的排在后面", "按最早记账的Time
+        // 固定先后:连着的按Connection先后,删掉的排在后面、按最早记账的Time
         val liveOrder = live.keys.withIndex().associate { (i, id) -> id to i }
         val goneOrder = firstSeen.keys.filter { it !in live }.sortedWith(compareBy<String> { firstSeen.getValue(it) }.thenBy { it })
             .withIndex().associate { (i, id) -> id to live.size + i }

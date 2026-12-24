@@ -72,7 +72,7 @@ class ExportRuntimeTest {
                 assertTrue(html.warnings.any { it.code == ExportWarning.Code.AssetMissing && it.detail == "gone.txt" })
                 assertEquals("document.html", html.entry)
                 val document = File(html.directory, html.entry).readText()
-                assertTrue(document.contains("href=\"assets/a%20b.txt\" "))
+                assertTrue(document.contains("href=\"assets/a%20b.txt\""))
                 assertTrue("document.html has no warning line for gone.txt", document.contains("Missing: gone.txt"))
             } finally {
                 html.release()
@@ -117,7 +117,7 @@ class ExportRuntimeTest {
                 linkedMapOf("gone.txt" to null, "big.bin" to ByteArray((50 shl 20) + 1)),
             )
             val processor = ExportProcessor(ExportLabels.English, "test", "en", File(root, "cache"))
-            var markdown = " "
+            var markdown = ""
 
             val outcome = processor.export(
                 source, source, "title", ExportSelection("c1"), ExportContent(),

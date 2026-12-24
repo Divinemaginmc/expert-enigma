@@ -117,7 +117,7 @@ class RecoveryPolicyTest {
 
     @Test
     fun bootRestoreGate() {
-        // DefaultOpen", "ConnectionReady时补Up的:没拨过开关,Worked了就算Approve
+        // DefaultOpen、ConnectionReady时补Up的:没拨过开关,Worked了就算Approve
         val on = RecoveryConsent(applied = setOf(RecoveryCapability.RestoreAfterReboot))
         for (sdk in 31..33) assertEquals(BootRestore.Gate.Act, BootRestore.gate(sdkInt = sdk, consent = on, holdsPermission = true))
         assertEquals(BootRestore.Gate.Skip, BootRestore.gate(sdkInt = 30, consent = on, holdsPermission = true))

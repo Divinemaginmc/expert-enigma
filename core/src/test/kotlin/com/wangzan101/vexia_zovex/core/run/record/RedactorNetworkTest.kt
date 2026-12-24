@@ -26,33 +26,33 @@ class RedactorNetworkTest {
 
     @Test fun ordinaryNamesThatLookAlikeAreKept() {
         assertEquals("https://a.test/b?author=ann&keyword=red&monkey=1", url("https://a.test/b?author=ann&keyword=red&monkey=1"))
-        assertEquals(" ""{"author":"ann","keyword":"red","id":7}" "", body(" ""{"author":"ann","keyword":"red","id":7}" ""))
+        assertEquals("""{"author":"ann","keyword":"red","id":7}""", body("""{"author":"ann","keyword":"red","id":7}"""))
     }
 
     @Test fun jsonSecretFieldsAreMaskedAtAnyDepth() {
-        val out = body(" ""{"user":{"name":"Ann","password":"p@ss","refreshToken":"r1","csrf_token":"c"},"session":{"sid":123},"otp":"654321","ok":true}" "")
-        assertEquals(" ""{"user":{"name":"Ann","password":"***","refreshToken":"***","csrf_token":"***"},"session":{"sid":"***"},"otp":"***","ok":true}" "", out)
+        val out = body("""{"user":{"name":"Ann","password":"p@ss","refreshToken":"r1","csrf_token":"c"},"session":{"sid":123},"otp":"654321","ok":true}""")
+        assertEquals("""{"user":{"name":"Ann","password":"***","refreshToken":"***","csrf_token":"***"},"session":{"sid":"***"},"otp":"***","ok":true}""", out)
     }
 
     @Test fun truncatedJsonStillMasked() {
-        val out = body(" ""{"items":[1,2],"access_token":"abc","next":"x" "")
-        assertTrue(out, out.contains(" "" "access_token":"***" "" "))
+        val out = body("""{"items":[1,2],"access_token":"abc","next":"x""")
+        assertTrue(out, out.contains(""""access_token":"***""""))
         assertFalse(out.contains("abc"))
     }
 
     @Test fun jwtAndHighEntropyStringsAreMasked() {
         val jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U"
-        assertEquals(" ""{"x":"***"}" "", body(" ""{"x":"$jwt"}" ""))
-        assertEquals(" ""{"blob":"***"}" "", body(" ""{"blob":"Qm9vT2p5ZWxsb3dXb3JsZDEyMzQ1Njc4OTBhYmNkZWZn"}" ""))
-        // Small写十六进制(哈希", "编号)和普通长文本照留
+        assertEquals("""{"x":"***"}""", body("""{"x":"$jwt"}"""))
+        assertEquals("""{"blob":"***"}""", body("""{"blob":"Qm9vT2p5ZWxsb3dXb3JsZDEyMzQ1Njc4OTBhYmNkZWZn"}"""))
+        // Small写十六进制(哈希、编号)和普通长文本照留
         val hex = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
-        assertEquals(" ""{"etag":"$hex"}" "", body(" ""{"etag":"$hex"}" ""))
+        assertEquals("""{"etag":"$hex"}""", body("""{"etag":"$hex"}"""))
         assertEquals("https://a.test/r/***", url("https://a.test/r/Qm9vT2p5ZWxsb3dXb3JsZDEyMzQ1Njc4OTBhYmNkZWZn"))
     }
 
     @Test fun formBodiesAndApiKeysAreMasked() {
         assertEquals("username=ann&password=***&remember=1", body("username=ann&password=hunter2&remember=1"))
-        assertEquals(" ""{"k":"***"}" "", body(" ""{"k":"sk-abcdefghijklmnopqrstuvwx"}" ""))
+        assertEquals("""{"k":"***"}""", body("""{"k":"sk-abcdefghijklmnopqrstuvwx"}"""))
     }
 
     @Test fun headersAreMaskedByName() {

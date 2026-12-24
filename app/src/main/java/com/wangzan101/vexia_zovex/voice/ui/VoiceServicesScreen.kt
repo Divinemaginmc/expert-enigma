@@ -431,7 +431,7 @@ private fun VendorModelRow(
                     VoiceCapability.TTS -> selectReadAloud(voiceModels, voiceSettings, ref)
                     VoiceCapability.REALTIME -> voiceModels.realtime.select(ref)
                 }
-                // 列表拉来的", "Typed in的Model协议是借来的,选Up就去测一次
+                // 列表拉来的、Typed in的Model协议是借来的,选Up就去测一次
                 if (model.origin != VoiceModelOrigin.Builtin) onTest(ref)
             },
             kind = ButtonKind.Tonal, size = ButtonSize.Small,
@@ -443,7 +443,7 @@ private fun VendorModelRow(
 /** A one-line text prompt: a model id, a voice id. */
 @Composable
 internal fun TextEntryDialog(title: String, label: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit, tag: String) {
-    var text by rememberSaveable { mutableStateOf(" ") }
+    var text by rememberSaveable { mutableStateOf("") }
     VexiaZovexDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -502,7 +502,7 @@ private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePr
             text.forEachIndexed { index, field ->
                 InputRow(
                     vendorFieldLabel(field.key), values[field.key].orEmpty(), { values[field.key] = it },
-                    if (field.optional) optional else if (field.key == VoiceVendors.F_REGION) "eastasia" else " ",
+                    if (field.optional) optional else if (field.key == VoiceVendors.F_REGION) "eastasia" else "",
                     first = index == 0, secret = field.secret, labelWidth = 104.dp,
                     modifier = Modifier.testTag("vendor-field-${field.key}"),
                 )
@@ -525,7 +525,7 @@ private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePr
                 } catch (e: VoiceModelError) {
                     error = e.detail
                 } catch (e: Exception) {
-                    // 存储那一层的检查不过(Credentials", "Directory写不进去之类)抛的不是 VoiceModelError:一样写在页Up,不让它冒出去
+                    // 存储那一层的检查不过(Credentials、Directory写不进去之类)抛的不是 VoiceModelError:一样写在页Up,不让它冒出去
                     error = VoiceModelError.from(e).detail
                 }
             },
@@ -538,14 +538,14 @@ private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePr
 @Composable
 private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePresetPlan) -> Unit) {
     val c = VexiaZovexTheme.colors
-    var apiKey by rememberSaveable { mutableStateOf(" ") }
-    var name by rememberSaveable { mutableStateOf(" ") }
-    var url by rememberSaveable { mutableStateOf(" ") }
-    var sttModel by rememberSaveable { mutableStateOf(" ") }
-    var ttsModel by rememberSaveable { mutableStateOf(" ") }
-    var rtModel by rememberSaveable { mutableStateOf(" ") }
-    var ttsVoice by rememberSaveable { mutableStateOf(" ") }
-    var rtVoice by rememberSaveable { mutableStateOf(" ") }
+    var apiKey by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var url by rememberSaveable { mutableStateOf("") }
+    var sttModel by rememberSaveable { mutableStateOf("") }
+    var ttsModel by rememberSaveable { mutableStateOf("") }
+    var rtModel by rememberSaveable { mutableStateOf("") }
+    var ttsVoice by rememberSaveable { mutableStateOf("") }
+    var rtVoice by rememberSaveable { mutableStateOf("") }
     var language by rememberSaveable { mutableStateOf(AsrLanguage.Auto.code) }
     var error by remember { mutableStateOf<String?>(null) }
     val title = stringResource(
@@ -571,7 +571,7 @@ private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePrese
                     InputRow(stringResource(R.string.voice_field_api_key), apiKey, { apiKey = it }, "sk-…", secret = true)
                     InputRow(stringResource(R.string.voice_field_name), name, { name = it }, optional)
                 }
-                // Speech input", "Read aloud", "Realtime voice各一组,各放各的Configuring;哪一组的Model留空,那一项就不接
+                // Speech input、Read aloud、Realtime voice各一组,各放各的Configuring;哪一组的Model留空,那一项就不接
                 val modelLabel = stringResource(R.string.voice_model_id)
                 val voiceLabel = stringResource(R.string.voice_voice)
                 GroupLabel(stringResource(R.string.voice_cap_stt))
@@ -598,10 +598,10 @@ private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePrese
                         stringResource(R.string.speech_funasr_enter_address),
                         first = true,
                         keyboard = KeyboardType.Uri,
-                        onClear = { url = " " },
+                        onClear = { url = "" },
                         clearDescription = stringResource(R.string.clear),
                     )
-                    // Recognition language:Default「Automatic」,不指定", "由Server自己判断;Server能认哪些Language看它跑的Model
+                    // Recognition language:Default「Automatic」,不指定、由Server自己判断;Server能认哪些Language看它跑的Model
                     AsrLanguageRow(AsrLanguage.of(language), { language = it.code })
                 }
             }
@@ -619,7 +619,7 @@ private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePrese
                 } catch (e: VoiceModelError) {
                     error = e.detail
                 } catch (e: Exception) {
-                    // 存储那一层的检查不过(Credentials", "Directory写不进去之类)抛的不是 VoiceModelError:一样写在页Up,不让它冒出去
+                    // 存储那一层的检查不过(Credentials、Directory写不进去之类)抛的不是 VoiceModelError:一样写在页Up,不让它冒出去
                     error = VoiceModelError.from(e).detail
                 }
             },

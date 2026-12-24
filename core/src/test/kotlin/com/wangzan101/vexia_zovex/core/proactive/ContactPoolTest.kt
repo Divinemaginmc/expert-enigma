@@ -17,7 +17,7 @@ class ContactPoolTest {
     private fun ev(i: Int, key: String, title: String, atMs: Long, pkg: String = "com.chat") =
         LearnEvent(i.toLong(), key, pkg, atMs, title, "text $i")
 
-    private fun cid(title: String, pkg: String = "com.chat") = ContactIdentity.of(pkg, " ", title, s)!!.id
+    private fun cid(title: String, pkg: String = "com.chat") = ContactIdentity.of(pkg, "", title, s)!!.id
 
     /** 某一天里这个会话发了 [n] 条,Model把它们归成一条联系人。 */
     private fun ContactPool.day(
@@ -40,7 +40,7 @@ class ContactPoolTest {
 
     private val old = ContactIdStrategy.KeyAndTitle
     private fun oldId(key: String, title: String, pkg: String = "com.chat") = ContactIdentity.of(pkg, key, title, old)!!.id
-    private fun nowId(title: String, pkg: String = "com.chat") = ContactIdentity.of(pkg, " ", title)!!.id
+    private fun nowId(title: String, pkg: String = "com.chat") = ContactIdentity.of(pkg, "", title)!!.id
 
     /** Default的算法Down,某一天这个会话来了一条(Notifications键是 [key])。 */
     private fun ContactPool.seen(d: Int, key: String, title: String, relation: ContactRelation = ContactRelation.Unknown, pkg: String = "com.chat", group: Boolean? = true) {
@@ -60,7 +60,7 @@ class ContactPoolTest {
         assertEquals(listOf(20_000L, 20_001L, 20_002L), c.days)
         assertTrue(c.established)
         assertEquals("三年2班家长群", c.name)
-        // 另一个群", "另一个 App 里同名的群:各是各的
+        // 另一个群、另一个 App 里同名的群:各是各的
         p.seen(2, "0|com.chat|521|null|1", "三年3班家长群")
         p.seen(2, "0|com.other|521|null|1", "三年2班家长群", pkg = "com.other")
         assertEquals(3, p.all().size)
@@ -109,7 +109,7 @@ class ContactPoolTest {
     // 「不再Records」的名单里是按以前的算法记的 id:Use了算法也不能让删掉的联系人回来
     @Test fun theBlockListSurvivesTheChangeOfIdentity() {
         val key = "0|com.chat|7|null|1"
-        // 以前删过的(联系人已经不在了,只剩名单里的旧 id):同一个键", "同一个Name再来,认得出来,名单里Use成Now的 id
+        // 以前删过的(联系人已经不在了,只剩名单里的旧 id):同一个键、同一个Name再来,认得出来,名单里Use成Now的 id
         val p = ContactPool(ContactPoolData(blocked = listOf(oldId(key, "张三"))))
         val first = p.apply(listOf(LearnEvent(1, key, "com.chat", start, "张三", "text", group = false)),
             listOf(ContactSignal(listOf(0), ContactType.Person, ContactRelation.Unknown)), emptyMap(), start + 1, utc)
@@ -140,7 +140,7 @@ class ContactPoolTest {
         assertEquals(2, q.all().size)
     }
 
-    // 以前同一个群存成了OK几条,User删掉了几条重复的", "留着一条。留着的那条Use成了Now的身份;之后删掉的某个Notifications键又来了:
+    // 以前同一个群存成了OK几条,User删掉了几条重复的、留着一条。留着的那条Use成了Now的身份;之后删掉的某个Notifications键又来了:
     // 不能因此把留着的这条记进「不再Records」——那样它还在页面Up,却再也不动了
     @Test fun aKeptContactIsNotBlockedByADeletedDuplicateOfIt() {
         val p = ContactPool(ContactPoolData(
@@ -177,7 +177,7 @@ class ContactPoolTest {
         assertTrue(p.all().isEmpty())
     }
 
-    // 「不再Records」的名单满着(都是以前的 id)。Use成Now的 id 是替Use,不是再添一个:不然New code就挤掉一个别的", "还没Use过来的Delete,
+    // 「不再Records」的名单满着(都是以前的 id)。Use成Now的 id 是替Use,不是再添一个:不然New code就挤掉一个别的、还没Use过来的Delete,
     // User一次都没多删,删掉的联系人却回来了。页面Up的个数也还是那么多个会话
     @Test fun carryingABlockedIdentityOverDoesNotPushOutAnotherDeletedContact() {
         val cap = LearnTuning.CONTACT_BLOCKED_CAP
@@ -202,7 +202,7 @@ class ContactPoolTest {
         assertEquals((3..cap).map { "topic$it" } + listOf("topic1", "topic${cap + 1}"), p.all().single().topics)
     }
 
-    // Name是空的", "算不出Now的身份的旧条目:原样留着(等它淡忘),不丢也不乱并
+    // Name是空的、算不出Now的身份的旧条目:原样留着(等它淡忘),不丢也不乱并
     @Test fun storedEntriesWithoutAUsableNameAreLeftAsTheyAre() {
         val odd = ObservedContact("b0123456789abcdef", "com.chat", " ", 1, 2, days = listOf(20_000L))
         val p = ContactPool(ContactPoolData(contacts = listOf(odd, ObservedContact(oldId("k", "张三"), "com.chat", "张三", 1, 2))))
@@ -272,7 +272,7 @@ class ContactPoolTest {
 
     @Test fun firstSightingWithoutAUsableNameIsNotRecorded() {
         val p = ContactPool()
-        val r = p.day(0, ContactRelation.Friend, title = " ")
+        val r = p.day(0, ContactRelation.Friend, title = "")
         assertTrue(p.all().isEmpty())
         assertEquals(mapOf(ContactDrop.NoIdentity to 1), r.dropped)
         assertEquals(0, r.accepted)
@@ -322,7 +322,7 @@ class ContactPoolTest {
         p.day(2, ContactRelation.Friend)
         assertEquals(1, p.all().size)
 
-        // 清掉某个 App 的", "Clear all:是重来,不挡
+        // 清掉某个 App 的、Clear all:是重来,不挡
         p.day(2, ContactRelation.Friend, key = "bob", title = "Bob", pkg = "com.other")
         assertTrue(p.clearApp("com.chat"))
         assertEquals(listOf("Bob"), p.all().map { it.name })
@@ -407,7 +407,7 @@ class ContactPoolTest {
         assertNull(ContactPool()[cid("C0")])
     }
 
-    // 一次Reply对一个联系人最多记一天", "每种关系最多一票:跨了午夜的一批", "几条归类落在同一个人Up,都不能凭一次判断就让关系Show出来
+    // 一次Reply对一个联系人最多记一天、每种关系最多一票:跨了午夜的一批、几条归类落在同一个人Up,都不能凭一次判断就让关系Show出来
     @Test fun oneReplyCountsAsOneDayPerContact() {
         val at = start + 3_600_000L
         val events = listOf(ev(0, "alice", "Alice", at), ev(1, "alice", "Alice", at + day))
@@ -424,7 +424,7 @@ class ContactPoolTest {
             assertEquals(at + day, c.lastSeenMs)
         }
         check(listOf(ContactSignal(listOf(0, 1), ContactType.Person, ContactRelation.Family)))
-        // 拆成两条", "各Quoted一天的,也一样
+        // 拆成两条、各Quoted一天的,也一样
         check(listOf(
             ContactSignal(listOf(0), ContactType.Person, ContactRelation.Family),
             ContactSignal(listOf(1), ContactType.Person, ContactRelation.Family),

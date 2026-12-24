@@ -13,17 +13,17 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * Alibaba Cloud BailianRealtime voiceSpeech input的 WebSocket 协议(fun-asr-realtime", "paraformer-realtime-v2 等用同一套 run-task Instructions):
+ * Alibaba Cloud BailianRealtime voiceSpeech input的 WebSocket 协议(fun-asr-realtime、paraformer-realtime-v2 等用同一套 run-task Instructions):
  * 连Up后发 `run-task`,等 `task-started` 再送 16 kHz 单声道 PCM16 二进制帧;
  * `result-generated` 里的 `sentence` 按 `sentence_id` 是同一句的整份替Use,`sentence_end` 为真时这句定Down;
  * 送完Audio发 `finish-task`,等 `task-finished` 才算Until(不等就会丢掉Last一句);`task-failed` 是Error,Connection随之Turn off。
  */
 internal class BailianProtocol(private val model: String, private val language: AsrLanguage = AsrLanguage.Auto) : LiveAsrProtocol {
-    private val taskId = UUID.randomUUID().toString().replace("-", " ")
+    private val taskId = UUID.randomUUID().toString().replace("-", "")
     private val sentences = sortedMapOf<Int, String>()
     private val ended = mutableSetOf<Int>()
 
-    // 官方示例 100 ms 一Package", "100 ms 一发;连Up前攒Down的Audio按两倍速追Up
+    // 官方示例 100 ms 一Package、100 ms 一发;连Up前攒Down的Audio按两倍速追Up
     override val packetGapMs = 50L
 
     override fun opening() = listOf(buildJsonObject {
@@ -93,12 +93,12 @@ internal class BailianProtocol(private val model: String, private val language: 
         private val AUTH_CODES = listOf("ApiKey", "Access", "Arrearage", "Unauthorized", "Forbidden", "Permission")
 
         /**
-         * Workspace ID 规范成主机名里的那一段:去掉两头空白", "转Small写,没带 `llm-` 前缀时补Up(控制台里的空间 ID 以它开头,
-         * 只抄了后半段也能用);空串表示NoneBusiness space。只能是字母", "数字和连字符,否则Back null。
+         * Workspace ID 规范成主机名里的那一段:去掉两头空白、转Small写,没带 `llm-` 前缀时补Up(控制台里的空间 ID 以它开头,
+         * 只抄了后半段也能用);空串表示NoneBusiness space。只能是字母、数字和连字符,否则Back null。
          */
         fun workspace(input: String): String? {
             val raw = input.trim().lowercase()
-            if (raw.isEmpty()) return " "
+            if (raw.isEmpty()) return ""
             if (!raw.matches(Regex("[a-z0-9-]{1,63}")) || raw.startsWith("-") || raw.endsWith("-")) return null
             val id = if (raw.startsWith("llm-")) raw else "llm-$raw"
             return id.takeIf { it.length <= 63 && it != "llm-" }
@@ -110,7 +110,7 @@ internal class BailianProtocol(private val model: String, private val language: 
 }
 
 /**
- * 百炼的Region:Beijing", "Singapore的 API key 不通用,要和接入点同一Region。存的是Name,只能往后加。
+ * 百炼的Region:Beijing、Singapore的 API key 不通用,要和接入点同一Region。存的是Name,只能往后加。
  * [endpoint] 是通用接入点(没填Workspace ID 时用);[maas] 是Business space专属接入点里的Region段。
  */
 enum class BailianRegion(val endpoint: String, val maas: String) {

@@ -96,7 +96,7 @@ internal object RegionText {
         }
         if (inner.isEmpty()) return false
         var rest = span.text
-        inner.map { it.text.trim() }.sortedByDescending { it.length }.forEach { rest = rest.replace(it, " ") }
+        inner.map { it.text.trim() }.sortedByDescending { it.length }.forEach { rest = rest.replace(it, "") }
         return rest.none { it.isLetterOrDigit() }
     }
 

@@ -102,7 +102,7 @@ class TriagePlannerTest {
         assertEquals(surface, (p.mark(chat.copy(postedAtMs = at + 100)) as TriageMark.Done).verdict)
     }
 
-    // 从收件箱里没了(User处理掉", "结果被清掉)又出现的同一个键,当天不再占第二个名额;计数熬过结果Clear,过了午夜重来
+    // 从收件箱里没了(User处理掉、结果被清掉)又出现的同一个键,当天不再占第二个名额;计数熬过结果Clear,过了午夜重来
     @Test fun aKeyThatComesBackTheSameDayKeepsItsOneSlot() {
         val p = planner()
         val keys = (1..10).map { rec("k$it", "com.a", t0 + it) }
@@ -197,7 +197,7 @@ class TriagePlannerTest {
         // 结果记在Send去的那次Up,对不UpNew的SendTime:提醒出不来
         assertEquals(TriageMark.Done(t0, surface), p.marks()["k"])
         assertEquals(0, NoticeHints().apply { sync(listOf(v2), p.marks(), triageOn = true) }.state.value.unseen)
-        // 所以不按「已经标出来了」冷却 30 分钟,和Ignore", "Remember一样 2 分钟后再判NewContent
+        // 所以不按「已经标出来了」冷却 30 分钟,和Ignore、Remember一样 2 分钟后再判NewContent
         val at = t0 + 6 + min(2)
         assertEquals(TriagePlan.WaitUntil(at), p.plan(true, false, true, t0 + 6))
         assertEquals(TriagePlan.WaitUntil(at + W), p.plan(true, false, true, at))
@@ -330,7 +330,7 @@ class TriagePlannerTest {
         p.sync(snap(k2), t0 + 1)
         assertEquals(TriagePlan.Idle(TriagePlan.Why.Locked), p.plan(false, false, true, t0 + 1))
         assertEquals(TriagePlan.Idle(TriagePlan.Why.Locked), p.plan(false, false, true, t0 + min(60)))
-        // 预算用完", "有任务在跑时也不为冷却计时
+        // 预算用完、有任务在跑时也不为冷却计时
         assertEquals(TriagePlan.Idle(TriagePlan.Why.BudgetUsedUp), p.plan(true, false, false, t0 + 1))
         assertEquals(TriagePlan.Idle(TriagePlan.Why.Busy), p.plan(true, true, true, t0 + 1))
         // 解锁时冷却早已到点:马Up发

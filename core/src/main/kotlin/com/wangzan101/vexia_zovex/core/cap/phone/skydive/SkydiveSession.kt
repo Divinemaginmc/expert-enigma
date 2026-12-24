@@ -11,7 +11,7 @@ enum class SkydiveEnd {
     TimedOut,
     /** Server端关了会话orConnection断了。 */
     Closed,
-    /** Server端报错(额度", "参数……),见 [SkydiveOutcome.error]。 */
+    /** Server端报错(额度、参数……),见 [SkydiveOutcome.error]。 */
     Failed,
     /** 403:ChatGPT Refuse了。可能是AccountNone Skydive Permissions,也可能是 [SkydiveProtocol.CLIENT_VERSION] 太旧,应答里分不出来。 */
     NotEligible,
@@ -26,8 +26,8 @@ data class SkydiveOutcome(
     val executed: Int,
     val failed: Int,
     /** Server端Speak的话(有Text的事件拼起来),None为空。 */
-    val said: String = " ",
-    /** 收到过的", "没处理的事件类型(看Server端还发了什么)。 */
+    val said: String = "",
+    /** 收到过的、没处理的事件类型(看Server端还发了什么)。 */
     val otherEvents: Set<String> = emptySet(),
     val error: String? = null,
     val sessionId: String? = null,
@@ -39,7 +39,7 @@ data class SkydiveOutcome(
 }
 
 /**
- * 跑一次 Skydive:在 [screen] Up开Connection", "握手", "把 [goal] 交给它,收Instructions一条条执行并回执,直到它Speak做完", "Error", "断开or到 [maxMs]。
+ * 跑一次 Skydive:在 [screen] Up开Connection、握手、把 [goal] 交给它,收Instructions一条条执行并回执,直到它Speak做完、Error、断开or到 [maxMs]。
  * [onAction] 每执行一条报一次(给进度Show)。Cancel时Connection一并关掉。
  */
 class SkydiveSession(

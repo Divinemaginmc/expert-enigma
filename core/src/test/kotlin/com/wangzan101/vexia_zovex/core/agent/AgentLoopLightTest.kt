@@ -52,7 +52,7 @@ class AgentLoopLightTest {
         AgentLoop(main, toolDispatcher(screen), "BASE", sink = sink, flags = on, router = ModelRouter(main, light))
 
     @Test fun cleanStepsGoToLightAndAreRecorded() = runTest {
-        // 第 1 步Main model;第 2 步前台 App 只见过一次,Main model;第 3 步起两步同 App", "None错 → 轻量
+        // 第 1 步Main model;第 2 步前台 App 只见过一次,Main model;第 3 步起两步同 App、None错 → 轻量
         val main = Named("main", FakeModel(tools(call("phone_observe")), tools(call("phone_observe")), finish()))
         val light = Named("light", FakeModel(tools(call("phone_observe")), finish()))
         val sink = Events()
@@ -84,8 +84,8 @@ class AgentLoopLightTest {
     }
 
     @Test fun lightCoordinateAndLocatedTapsGoToMain() = runTest {
-        for (args in listOf(" ""{"x":500,"y":500}" "", " ""{"ref":"@v1"}" "", " ""{"x":900,"y":900}" "")) {
-            val main = Named("main", FakeModel(tools(call("phone_observe")), tools(call("phone_observe")), tools(call("end_not_done", " ""{"message":"不点"}" ""))))
+        for (args in listOf("""{"x":500,"y":500}""", """{"ref":"@v1"}""", """{"x":900,"y":900}""")) {
+            val main = Named("main", FakeModel(tools(call("phone_observe")), tools(call("phone_observe")), tools(call("end_not_done", """{"message":"不点"}"""))))
             val light = Named("light", FakeModel(tools(call("phone_tap", args))))
             val sink = Events()
             loop(main, light, sink, SendScreen()).run("t")
@@ -96,7 +96,7 @@ class AgentLoopLightTest {
 
     @Test fun confirmationBlockedStepForcesMain() = runTest {
         // 第 2 步Main model点「Submit订单」被确认关卡拦Down:之后两步Main model,第 5 步才轮到Light model
-        val main = Named("main", FakeModel(tools(call("phone_observe")), tools(call("phone_tap", " ""{"ref":"@e1","snapshotId":"s1"}" "")),
+        val main = Named("main", FakeModel(tools(call("phone_observe")), tools(call("phone_tap", """{"ref":"@e1","snapshotId":"s1"}""")),
             tools(call("phone_observe")), tools(call("phone_observe")), finish()))
         val light = Named("light", FakeModel(tools(call("phone_observe")), finish()))
         val sink = Events()
@@ -137,8 +137,8 @@ class AgentLoopLightTest {
     }
 
     @Test fun lightIrreversibleTapIsAskedAgainOfMain() = runTest {
-        val tapSend = " ""{"ref":"@e1","snapshotId":"s1"}" ""
-        val main = Named("main", FakeModel(tools(call("phone_observe")), tools(call("phone_observe")), tools(call("end_not_done", " ""{"message":"不发"}" ""))))
+        val tapSend = """{"ref":"@e1","snapshotId":"s1"}"""
+        val main = Named("main", FakeModel(tools(call("phone_observe")), tools(call("phone_observe")), tools(call("end_not_done", """{"message":"不发"}"""))))
         val light = Named("light", FakeModel(tools(call("phone_tap", tapSend))))
         val sink = Events()
         loop(main, light, sink, SendScreen()).run("t")
@@ -149,7 +149,7 @@ class AgentLoopLightTest {
 
     @Test fun lightReplyWithMainOnlySecondCallIsAskedAgainOfMain() = runTest {
         val main = Named("main", FakeModel(tools(call("phone_observe")), tools(call("phone_observe")), finish()))
-        val light = Named("light", FakeModel(tools(call("phone_observe"), call("end_not_done", " ""{"message":"skip"}" ""))))
+        val light = Named("light", FakeModel(tools(call("phone_observe"), call("end_not_done", """{"message":"skip"}"""))))
         val sink = Events()
         val end = loop(main, light, sink).run("t")
         assertTrue(end is TaskState.Succeeded)

@@ -8,8 +8,8 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * Via USB 的Computer connection:Computer用 adb Open", "只在本机回环Up监Listen,Computer经 `adb forward` 连进来。
- * 这里是和Computer之间的约定:Connection信息Files的Content", "ComputerUp跑的Script。都只用安卓原版 sh 和 toybox 里有的命令。
+ * Via USB 的Computer connection:Computer用 adb Open、只在本机回环Up监Listen,Computer经 `adb forward` 连进来。
+ * 这里是和Computer之间的约定:Connection信息Files的Content、ComputerUp跑的Script。都只用安卓原版 sh 和 toybox 里有的命令。
  */
 object McpUsb {
     /** Connection信息Files名,放在 App 的外部FilesDirectory里:安卓 11 起别的 App 读不到,ComputerVia USB debugging以 shell 身份读。 */
@@ -45,13 +45,13 @@ object McpUsb {
     /**
      * ComputerVia USB debugging跑的Script(`adb shell sh <scriptPath>`,关掉时末尾加 `off`)。Don’t send任何口令or令牌,可以一直放着。
      * Open:先跑一次「Start from a computer」的Script [helperScript](Phone助手不在就起,在就Speak一句),
-     * 再以 shell 身份起 Vexia Zovex 的前台Server [component]", "动作 [onAction],等到这次开机的Connection信息Files [infoPath] 写OK,把它打出来。
-     * 关掉:起同一Server", "动作 [offAction],等Connection信息Files被删掉(令牌随之作废)。
+     * 再以 shell 身份起 Vexia Zovex 的前台Server [component]、动作 [onAction],等到这次开机的Connection信息Files [infoPath] 写OK,把它打出来。
+     * 关掉:起同一Server、动作 [offAction],等Connection信息Files被删掉(令牌随之作废)。
      * 不是 shell 身份时不跑:Server只收持有 shell 级Permissions的Calls方,普通 App 起不了它。
      */
     fun script(scriptPath: String, helperScript: String, infoPath: String, component: String, onAction: String, offAction: String, port: Int): String {
         val again = "adb shell sh $scriptPath"
-        return " ""
+        return """
             |#!/system/bin/sh
             |# Written by Vexia Zovex. Lets AI tools on a computer use Vexia Zovex over USB: $again   (turn off: $again off)
             |if [ "${'$'}(id -u)" != "2000" ]; then
@@ -78,7 +78,7 @@ object McpUsb {
             |out=${'$'}(am start-foreground-service -n ${quote(component)} -a ${quote(onAction)} 2>&1)
             |case "${'$'}out" in *rror*|*xception*) echo "${'$'}out"; echo "Is Vexia Zovex installed and up to date?"; exit 1 ;; esac
             |i=0
-            |until grep -q "\"boot\": *\"${'$'}boot\" " "${'$'}info" 2>/dev/null; do
+            |until grep -q "\"boot\": *\"${'$'}boot\"" "${'$'}info" 2>/dev/null; do
             |  i=${'$'}((i + 1))
             |  if [ ${'$'}i -gt 15 ]; then echo "Vexia Zovex did not open the connection. Open Vexia Zovex > Settings > Computer access (MCP) to see why, then run this again."; exit 1; fi
             |  sleep 1
@@ -86,7 +86,7 @@ object McpUsb {
             |echo "Computer access over USB is on. On the computer, run: ${forward(port)}"
             |echo "Then add this MCP server (Streamable HTTP) to your AI tool:"
             |cat "${'$'}info"
-            |" "".trimMargin()
+            |""".trimMargin()
     }
 
     private fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"

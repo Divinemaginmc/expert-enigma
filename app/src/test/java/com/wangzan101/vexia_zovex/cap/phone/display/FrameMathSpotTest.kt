@@ -38,7 +38,7 @@ class FrameMathSpotTest {
         assertFalse(FrameMath.spotDiffers(null, FrameMath.spot(w, h, frame(true), 160, 180)))
     }
 
-    // 两次取样都要和动作前不同", "彼此又一样:勾Up后一直在的算,光标一闪一闪的不算
+    // 两次取样都要和动作前不同、彼此又一样:勾Up后一直在的算,光标一闪一闪的不算
     @Test fun settledNeedsBothSamplesChangedAndAlike() {
         val before = FrameMath.spot(w, h, frame(filled = false), 160, 180)
         val on = FrameMath.spot(w, h, frame(filled = true), 160, 180)

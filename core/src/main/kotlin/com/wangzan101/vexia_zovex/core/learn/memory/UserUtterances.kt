@@ -3,9 +3,9 @@ package com.wangzan101.vexia_zovex.core.learn.memory
 import java.text.Normalizer
 
 /**
- * User本人Speak的话:这次任务里开局", "插话和追问的Answer里他自己的话(带的屏幕", "Browser页的页面Speak明", "引的 Vexia Zovex 的Answer和Attachments行不算,
- * 引的他自己Speak过的话算)", "接管交回时的备注;再加Up同一个Conversations之前几轮里他自己的话([addEarlier])。
- * Memory", "Skills的 `quote` 和具体Value必须出自其Medium(全半角统一", "去首尾空白后比较)——屏幕", "Web", "Tools结果里的字不算。
+ * User本人Speak的话:这次任务里开局、插话和追问的Answer里他自己的话(带的屏幕、Browser页的页面Speak明、引的 Vexia Zovex 的Answer和Attachments行不算,
+ * 引的他自己Speak过的话算)、接管交回时的备注;再加Up同一个Conversations之前几轮里他自己的话([addEarlier])。
+ * Memory、Skills的 `quote` 和具体Value必须出自其Medium(全半角统一、去首尾空白后比较)——屏幕、Web、Tools结果里的字不算。
  */
 class UserUtterances {
     private val texts = mutableListOf<String>()
@@ -29,7 +29,7 @@ class UserUtterances {
 
     /**
      * 登记仅有的跨轮例外。[confirmation] 是Up一轮User自己的话,[proposal] 是紧挨着它之前那轮助手的Answer。
-     * 建议/提问与明确肯定都要由原文看出来(各界面Language的Speak法见 [MemoryConfirmations]);否定", "纠错", "普通陈述和Earlier轮次一律不登记。
+     * 建议/提问与明确肯定都要由原文看出来(各界面Language的Speak法见 [MemoryConfirmations]);否定、纠错、普通陈述和Earlier轮次一律不登记。
      */
     @Synchronized fun addPreviousConfirmation(confirmation: String, proposal: String, proposalStatus: String) {
         previousConfirmation = null
@@ -49,20 +49,20 @@ class UserUtterances {
 
     /**
      * [content] 里的具体Value在 [quote] 和User本次Speak的话里都找不到的那些:Model转述时从屏幕Up抄来的Value。
-     * 具体Value = 引号内的Content", "数字(Chinese数字", "分隔开的数字先统一成一串阿拉伯数字)", "3 个字母以Up的英文/编号", "
+     * 具体Value = 引号内的Content、数字(Chinese数字、分隔开的数字先统一成一串阿拉伯数字)、3 个字母以Up的英文/编号、
      * Address片段(地名标志字连同前两个字,如「张江路」「一品苑」;只取两个字,Model多补一个区名不至于误拒)。
-     * 标志字里单个字的那些(道", "里", "园", "市", "号…)也是很多普通词的结尾or开头:「知道」「公园」「城市」不是Address,
+     * 标志字里单个字的那些(道、里、园、市、号…)也是很多普通词的结尾or开头:「知道」「公园」「城市」不是Address,
      * 转述时Use个Speak法带出它们不算补了具体Value([ordinaryWord])。
      * 比较前两边都去掉「User(的)」「我(的)」,免得第三人称转述本身造成误拒。
      *
-     * 局限:没加引号的Chinese人名", "None标志字的地名认不出来(「发给王Small明」);这类靠Notes词和结果卡片UpUser过目。
+     * 局限:没加引号的Chinese人名、None标志字的地名认不出来(「发给王Small明」);这类靠Notes词和结果卡片UpUser过目。
      */
     @Synchronized fun unsupportedSpecifics(content: String, quote: String): List<String> =
         unsupportedSpecifics(content, quote, said())
 
     /**
      * Change一条Memory时用:同 [unsupportedSpecifics],另外把 [known](那一条原来的Content和关键词)里有的也算数——
-     * 原样带过来的具体Value不是New补的。「把那条Change得简洁一点」时User不会把里面的Address", "数字再Speak一遍。
+     * 原样带过来的具体Value不是New补的。「把那条Change得简洁一点」时User不会把里面的Address、数字再Speak一遍。
      */
     @Synchronized fun unsupportedEditSpecifics(content: String, quote: String, known: List<String>): List<String> =
         unsupportedSpecifics(content, quote, said() + known)
@@ -83,12 +83,12 @@ class UserUtterances {
             .filter { v -> said.none { it.contains(v, ignoreCase = true) } }.toList()
     }
 
-    private fun comparable(s: String) = PERSON.replace(NumberText.collapse(s), " ")
+    private fun comparable(s: String) = PERSON.replace(NumberText.collapse(s), "")
 
     /**
      * [PLACE] 命Medium的这一段其实是个普通词,不是Address:以单个标志字结尾的常用词(「知道」「公园」「Phone号」),
-     * or者标志字其实是后面那个词的开头(「城市」里的「城」", "「里面」里的「里」)。
-     * Name正OK以这些词结尾的地方(「朝阳公园」)因此认不出来;Address里通常还带着路名", "门牌号,那些照查。
+     * or者标志字其实是后面那个词的开头(「城市」里的「城」、「里面」里的「里」)。
+     * Name正OK以这些词结尾的地方(「朝阳公园」)因此认不出来;Address里通常还带着路名、门牌号,那些照查。
      */
     private fun ordinaryWord(text: String, m: MatchResult): Boolean {
         val v = m.value
@@ -106,7 +106,7 @@ class UserUtterances {
         matchingMessages(quote, texts).toList()
 
     /**
-     * 引文落在本轮哪句话里", "压着其Medium哪几个分句(按句读切开):每句话一组;本轮None哪句含着引文时为空。
+     * 引文落在本轮哪句话里、压着其Medium哪几个分句(按句读切开):每句话一组;本轮None哪句含着引文时为空。
      * 「别记我的Address,记住我喜欢喝茶」里引「别记我的Address」只压着前半句——后半句的「记住」不能借给它。
      */
     @Synchronized internal fun quotedClauses(quote: String): List<List<String>> {
@@ -146,15 +146,15 @@ class UserUtterances {
 
     private companion object {
         const val MIN_QUOTE = 2
-        // 句读(含日文逗号", "阿拉伯文逗号和问号);英文句号只在后面是空白or结尾时算(3.5", "example.com 里的点不算)
-        val CLAUSE_END = Regex("[,،", "。;；!！?？؟\\n]|\\.(?=\\s|$)")
+        // 句读(含日文逗号、阿拉伯文逗号和问号);英文句号只在后面是空白or结尾时算(3.5、example.com 里的点不算)
+        val CLAUSE_END = Regex("[,،、。;；!！?？؟\\n]|\\.(?=\\s|$)")
         val QUOTED = Regex("[「『“\"]([^「」『』“”\"\n]+)[」』”\"]")
         val DIGITS = Regex("\\d+")
         val LATIN = Regex("[A-Za-z][A-Za-z0-9._-]{2,}")
         val PLACE = Regex("\\p{IsHan}{2}(?:Small区|Large厦|广场|公寓|花园|单元|路|街|巷|弄|镇|村|号|楼|栋|室|区|县|市|省|园|苑|城|道|里|湾)")
         val PERSON = Regex("User的|User|我的|我")
-        // 以 [PLACE] 里单个标志字结尾", "却不是地名的常用词。只收标志字明显属于这个词本身的:「Large街」「家园」「Large楼」「社区」
-        // 这类同时也是真地名后缀的(长安Large街", "幸福家园)不收,宁可偶尔多拒一次。「一路」「马路」「山区」也不收:
+        // 以 [PLACE] 里单个标志字结尾、却不是地名的常用词。只收标志字明显属于这个词本身的:「Large街」「家园」「Large楼」「社区」
+        // 这类同时也是真地名后缀的(长安Large街、幸福家园)不收,宁可偶尔多拒一次。「一路」「马路」「山区」也不收:
         // 「科技一路」「二马路」「宝山区」都是真地名
         val ORDINARY_ENDINGS = setOf(
             "知道", "味道", "频道", "渠道", "通道", "地道", "报道", "难道", "道路", "思路", "套路", "出路", "销路",
@@ -166,7 +166,7 @@ class UserUtterances {
         )
         // 标志字打头的常用词:前面两个字加Up它被 [PLACE] 当成了地名。「路Up」「路口」「街Up」「村里」这类跟在真地名后面的
         // 方位Speak法不收(「人民路Up的店」里的「人民路」是真的)。
-        // 省", "市", "区", "县", "镇", "村打头的一个也不收:行政区划后面常直接跟着机构名,「南京市民政局」「朝阳区分局」
+        // 省、市、区、县、镇、村打头的一个也不收:行政区划后面常直接跟着机构名,「南京市民政局」「朝阳区分局」
         // 「广东省事业单位」「李家村民委员会」拆开看正OK是「市民」「区分」「省事」「村民」,真地名会被当成普通词漏掉
         val ORDINARY_STARTS = setOf(
             "城市", "道理", "道歉", "道具", "道德", "里面", "里边", "里头",

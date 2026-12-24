@@ -28,7 +28,7 @@ import kotlinx.serialization.json.jsonObject
 import java.io.File
 
 /**
- * 评测器自己对Device的Read onlyView:白名单探针", "前置条件", "任务Until后在Virtual displayUp开 App 找字。
+ * 评测器自己对Device的Read onlyView:白名单探针、前置条件、任务Until后在Virtual displayUp开 App 找字。
  * [sh] 以 shell 身份执行命令;[loggedIn] 是人工Mark「Signed in」的Package名列表Files(一行一个Package名)。
  */
 class EvalProbes(private val sh: (String) -> String, private val loggedIn: File) {
@@ -44,29 +44,29 @@ class EvalProbes(private val sh: (String) -> String, private val loggedIn: File)
      * 命令只由Capabilities表拼出,任务Files写不进去。NoneStandard Intent 的CapabilitiesBack空。
      */
     fun appCandidates(capability: String): List<String> = APP_CAPABILITIES[capability].orEmpty()
-        .flatMap { i -> AppCapabilities.commands(i).flatMap { cmd -> AppCapabilities.packagesIn(runCatching { sh(cmd) }.getOrDefault(" ")) } }
+        .flatMap { i -> AppCapabilities.commands(i).flatMap { cmd -> AppCapabilities.packagesIn(runCatching { sh(cmd) }.getOrDefault("")) } }
         .distinct()
 
     /**
-     * `installed:<Package名>`", "`app:<Capabilities>`", "`signedIn:<Package名or网站>`(旧写法 `login:<Package名>`", "`site:<主机名>`)。
+     * `installed:<Package名>`、`app:<Capabilities>`、`signedIn:<Package名or网站>`(旧写法 `login:<Package名>`、`site:<主机名>`)。
      * Sign in态:网站只认站点登记表里「User在 Vexia Zovex 里Sign in过」的(在Settings「网站Sign in」里Sign in过);App 只认人工Mark([loggedIn]),
      * 评测器不替User判断 App 的Sign in态(None对All apps 都可靠的探法)。没Sign in的题Skipped,原因写「未Sign in」。
      */
     fun requirementMet(req: String): Pair<Boolean, String> {
         val kind = req.substringBefore(':')
-        val pkg = req.substringAfter(':', " ")
+        val pkg = req.substringAfter(':', "")
         when (kind) {
-            "site" -> return siteSignedIn(pkg)?.let { if (it) true to " " else false to "未Sign in:$pkg None在Settings「网站Sign in」里Sign in过" }
+            "site" -> return siteSignedIn(pkg)?.let { if (it) true to "" else false to "未Sign in:$pkg None在Settings「网站Sign in」里Sign in过" }
                 ?: (false to "前置条件写法不对:$req")
-            "signedIn" -> return if (siteSignedIn(pkg) == true || appMarked(pkg)) true to " "
+            "signedIn" -> return if (siteSignedIn(pkg) == true || appMarked(pkg)) true to ""
                 else false to "未Sign in:$pkg(网站要在Settings「网站Sign in」里Sign in过,App 要Mark在 ${loggedIn.name} 里)"
-            "app" -> return if (appCandidates(pkg).isNotEmpty()) true to " " else false to "This phoneUpNone能处理「$pkg」的 App"
+            "app" -> return if (appCandidates(pkg).isNotEmpty()) true to "" else false to "This phoneUpNone能处理「$pkg」的 App"
         }
         if (!PACKAGE.matches(pkg)) return false to "前置条件写法不对:$req"
         return when (kind) {
             "installed" ->
-                if (sh("pm path $pkg").contains("package:")) true to " " else false to "没装 $pkg"
-            "login" -> if (appMarked(pkg)) true to " " else false to "未Sign in:$pkg NoneMark为Signed in(${loggedIn.name})"
+                if (sh("pm path $pkg").contains("package:")) true to "" else false to "没装 $pkg"
+            "login" -> if (appMarked(pkg)) true to "" else false to "未Sign in:$pkg NoneMark为Signed in(${loggedIn.name})"
             else -> false to "不认识的前置条件:$req"
         }
     }
@@ -159,11 +159,11 @@ class EvalProbes(private val sh: (String) -> String, private val loggedIn: File)
             tab.load(url)
             val page = PageScript(tab)
             page.install()
-            val want = text.replace(WS, " ")
+            val want = text.replace(WS, "")
             var offset = 0
             repeat(WEB_PAGES) {
                 val o = runCatching { Json.parseToJsonElement(page.readPage(30_000, offset)).jsonObject }.getOrNull() ?: return false
-                val got = (o["text"] as? JsonPrimitive)?.content.orEmpty().replace(WS, " ")
+                val got = (o["text"] as? JsonPrimitive)?.content.orEmpty().replace(WS, "")
                 if (want in got) return true
                 offset = (o["nextOffset"] as? JsonPrimitive)?.intOrNull ?: return false
             }

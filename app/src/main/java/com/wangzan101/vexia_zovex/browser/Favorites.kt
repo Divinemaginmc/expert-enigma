@@ -15,7 +15,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.File
 
-/** 「Favorites」里的一格:Open时去的主机名", "在 Vexia Zovex 里是否Sign in着(这个网站的任一主机名Sign in着就算)。 */
+/** 「Favorites」里的一格:Open时去的主机名、在 Vexia Zovex 里是否Sign in着(这个网站的任一主机名Sign in着就算)。 */
 data class FavoriteSite(val host: String, val loggedIn: Boolean)
 
 /** User对「Favorites」的Change动:自己加的([pinned],按加入的先后)和从里面Remove的([hidden])。 */
@@ -25,7 +25,7 @@ data class FavoriteEdits(val pinned: List<String> = emptyList(), val hidden: Set
  * Browser页「Favorites」:User自己加的网站在前,后面是站点登记表里的网站(Agent 和User访问过的;Sign in过的在前)。
  * 同一网站(同一可注册域名)只占一格,Open时去其Medium最短的主机名。
  *
- * 只记User的Change动,不动站点登记表:从常用里Remove只是不Show,Sign inStatus", "Cookie 和 Agent 用的登记都照旧
+ * 只记User的Change动,不动站点登记表:从常用里Remove只是不Show,Sign inStatus、Cookie 和 Agent 用的登记都照旧
  * (Sign out在Settings页「网站Sign in」里做);再加回来就又Show。
  * 存在 App 私有Directory的一个 JSON Files里;Files坏了就从空表重NewFrom。
  */

@@ -202,7 +202,7 @@ internal object VideoGenerate : AgentTool {
         }
         val first = a.str("first_frame_path", max = 500)?.let { workspacePath(it) }
         // 额度只在Confirm没花钱时退:Providers还没收Down任务,or明确Report任务Error(None产出)。
-        // 收Down之后的超时", "Offline", "Download failed,以及Submit后不知道建没建成的,都不退,免得ModelRetry又建一个付费任务。
+        // 收Down之后的超时、Offline、Download failed,以及Submit后不知道建没建成的,都不退,免得ModelRetry又建一个付费任务。
         var submitted = false
         val generated = try {
             port.generate(VideoGenerationRequest(prompt, duration, aspect, resolution, first)) { stage ->

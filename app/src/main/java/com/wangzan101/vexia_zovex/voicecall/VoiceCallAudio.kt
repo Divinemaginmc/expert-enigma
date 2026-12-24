@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
- * 通话AudioDevice的All抽象:采集", "Play", "Audio焦点与通话模式。
+ * 通话AudioDevice的All抽象:采集、Play、Audio焦点与通话模式。
  * 编排层只依赖本API type,Test用手写 fake,生产实现是 [AndroidVoiceCallAudio]。
  */
 interface VoiceCallAudio {
@@ -70,7 +70,7 @@ interface VoiceCallAudio {
     fun stopPlayback()
 }
 
-/** 生产实现:AudioRecord(经 [PcmRecorder])", "AudioTrack 与 AudioManager 的直接封装,None任何Strategy。 */
+/** 生产实现:AudioRecord(经 [PcmRecorder])、AudioTrack 与 AudioManager 的直接封装,None任何Strategy。 */
 @SuppressLint("MissingPermission") // RECORD_AUDIO 由通话面板在启动会话前请求
 class AndroidVoiceCallAudio(context: Context) : VoiceCallAudio {
     private val manager = context.applicationContext.getSystemService(AudioManager::class.java)

@@ -36,7 +36,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * App 内统一的底部面板:Up面两个圆角([VexiaZovexShapes.SheetTop])", "卡片底色", "Default直接Expand到ContentHigh度。
+ * App 内统一的底部面板:Up面两个圆角([VexiaZovexShapes.SheetTop])、卡片底色、Default直接Expand到ContentHigh度。
  * 页面不直接用 Material 的 ModalBottomSheet;列表式的选项面板用 [ActionSheet],其余Content放进这里。
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,7 +62,7 @@ fun VexiaZovexSheet(
     )
 }
 
-/** Actions面板里一行Line end的Small按钮(例如Preview):点它只做这件事,不选这一行", "不关面板。[description] 给Reading the screen念。 */
+/** Actions面板里一行Line end的Small按钮(例如Preview):点它只做这件事,不选这一行、不关面板。[description] 给Reading the screen念。 */
 class SheetTrailing(
     val icon: ImageVector,
     val description: String,
@@ -94,7 +94,7 @@ internal fun filterSheetActions(actions: List<SheetAction>, query: String): List
 
 /**
  * 点一行后从底部升起的Actions面板:顶Up一行Speak明是在对什么Actions,Down面每项一行。
- * 点任何一项都会先执行它", "再关掉面板。项多到一屏放不Down时(例如引擎的几百个Voice)列表在面板里UpDown滑,Title不动。
+ * 点任何一项都会先执行它、再关掉面板。项多到一屏放不Down时(例如引擎的几百个Voice)列表在面板里UpDown滑,Title不动。
  * 给了 [searchHint] 且项数不少于 [SHEET_SEARCH_MIN] 时,TitleDown多一个Search框按Text筛选。
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,7 +102,7 @@ internal fun filterSheetActions(actions: List<SheetAction>, query: String): List
 fun ActionSheet(title: String?, actions: List<SheetAction>, searchHint: String? = null, onDismiss: () -> Unit) {
     val c = VexiaZovexTheme.colors
     val searching = searchHint != null && actions.size >= SHEET_SEARCH_MIN
-    var query by rememberSaveable { mutableStateOf(" ") }
+    var query by rememberSaveable { mutableStateOf("") }
     val shown = remember(actions, query, searching) { if (searching) filterSheetActions(actions, query) else actions }
     VexiaZovexSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
@@ -117,7 +117,7 @@ fun ActionSheet(title: String?, actions: List<SheetAction>, searchHint: String? 
                     SearchField(
                         query, { query = it }, searchHint!!,
                         modifier = Modifier.testTag("sheet-search"),
-                        onClear = { query = " " }, clearTag = "sheet-search-clear",
+                        onClear = { query = "" }, clearTag = "sheet-search-clear",
                     )
                 }
             }

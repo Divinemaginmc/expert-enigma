@@ -83,7 +83,7 @@ class BuiltinShellEngineTest {
             helper.value = "local"
         }
 
-        /** 「用 root 启动」:是否请求过", "有None su", "su Remember的明确答复;[suAnswers] 是每次经 su 起助手时 su 的答复,用完后一直答应。 */
+        /** 「用 root 启动」:是否请求过、有None su、su Remember的明确答复;[suAnswers] 是每次经 su 起助手时 su 的答复,用完后一直答应。 */
         var rootOn = false
         var suPresent = true
         var answered: SuAnswer? = null
@@ -362,7 +362,7 @@ class BuiltinShellEngineTest {
         assertEquals(BuiltinShellStatus.NotPaired, e.status.value)
     }
 
-    /** Diagnostics用的Recent一次Error:异常类别", "原因和Speak明;连Up后Clear。 */
+    /** Diagnostics用的Recent一次Error:异常类别、原因和Speak明;连Up后Clear。 */
     @Test
     fun lastErrorRecordedAndClearedOnSuccess() = runTest {
         val e = engine()
@@ -555,7 +555,7 @@ class BuiltinShellEngineTest {
         assertEquals(1, switchWrites)
         assertEquals(0, launches())
 
-        // 要用助手", "开关又变了:不再写(每写一次系统就弹一次框)
+        // 要用助手、开关又变了:不再写(每写一次系统就弹一次框)
         e.need()
         e.wirelessDebuggingChanged()
         advanceUntilIdle()
@@ -578,7 +578,7 @@ class BuiltinShellEngineTest {
         val e = engine(autoOn = autoOn())
         e.retry()
         assertEquals(1, switchWrites)
-        // User在系统弹框里Allow了", "再点Retry
+        // User在系统弹框里Allow了、再点Retry
         revert = false
         e.retry()
         assertEquals(2, switchWrites)
@@ -720,7 +720,7 @@ class BuiltinShellEngineTest {
         assertEquals(1, platform.calls.count { it == "authorizeLocal" })
     }
 
-    /** 本机Port认过钥匙", "Not paired:助手停了 Vexia Zovex 自己经Port起回来;Port没了(重启过)就让User再运行命令。 */
+    /** 本机Port认过钥匙、Not paired:助手停了 Vexia Zovex 自己经Port起回来;Port没了(重启过)就让User再运行命令。 */
     @Test
     fun localPortRestartsHelperAndFallsBackToUsbCommand() = runTest {
         platform.localPort = true
@@ -779,7 +779,7 @@ class BuiltinShellEngineTest {
         assertEquals(0, launches())
     }
 
-    /** 助手停了以后靠什么再起来:没Settings", "只用 USB 命令起过", "Pairing过Wireless debugging(Pairing过优先,哪怕Up次是用命令起的)。 */
+    /** 助手停了以后靠什么再起来:没Settings、只用 USB 命令起过、Pairing过Wireless debugging(Pairing过优先,哪怕Up次是用命令起的)。 */
     @Test
     fun restartRouteFollowsHowTheHelperCameUp() = runTest {
         val e = engine()
@@ -884,7 +884,7 @@ class BuiltinShellEngineTest {
         assertEquals(false, platform.usb)
     }
 
-    /** 助手死了(or重启后)由看门狗经 su 自己再起,NonePairing", "NoneComputer。 */
+    /** 助手死了(or重启后)由看门狗经 su 自己再起,NonePairing、NoneComputer。 */
     @Test
     fun rootRestartsTheHelperAfterItDies() = runTest {
         platform.enableRoot()
@@ -947,7 +947,7 @@ class BuiltinShellEngineTest {
         assertEquals(BuiltinShellStatus.Running, e.status.value)
     }
 
-    /** su 不回话", "切不到 shell 身份也一样不反复去问,各自报自己的原因。 */
+    /** su 不回话、切不到 shell 身份也一样不反复去问,各自报自己的原因。 */
     @Test
     fun rootNoAnswerAndWrongUidStopAndSaySo() = runTest {
         platform.enableRoot()

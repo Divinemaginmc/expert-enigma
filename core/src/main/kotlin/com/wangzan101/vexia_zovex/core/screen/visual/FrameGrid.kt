@@ -35,7 +35,7 @@ class FrameGrid(val cols: Int, val rows: Int, val luma: IntArray) {
 
 /** 两帧之间:整屏变了的格子占比 [whole],目标区域里的占比 [region](没给区域为 null)。 */
 data class FrameChange(val whole: Double, val region: Double?) {
-    /** 有几格以Up明显变了(光标闪烁", "一个点的涟漪不算)。 */
+    /** 有几格以Up明显变了(光标闪烁、一个点的涟漪不算)。 */
     val visible: Boolean get() = whole >= FrameTuning.FRAME_VISIBLE || (region ?: 0.0) >= FrameTuning.REGION_VISIBLE
     /** 整屏Large面积变了。 */
     val large: Boolean get() = whole >= FrameTuning.FRAME_LARGE
@@ -43,7 +43,7 @@ data class FrameChange(val whole: Double, val region: Double?) {
 
 /** 动作前后两帧的粗比较:每格亮度差超过 [FrameTuning.CELL_DELTA] 算这格变了。 */
 object FrameDiff {
-    /** [roi] 是目标区域(0–999 归一化的 [l,t,r,b]);两帧尺寸不一致", "缺一帧为 null。 */
+    /** [roi] 是目标区域(0–999 归一化的 [l,t,r,b]);两帧尺寸不一致、缺一帧为 null。 */
     fun compare(before: FrameGrid?, after: FrameGrid?, roi: List<Int>? = null): FrameChange? {
         if (before == null || after == null || before.cols != after.cols || before.rows != after.rows) return null
         val cols = before.cols; val rows = before.rows

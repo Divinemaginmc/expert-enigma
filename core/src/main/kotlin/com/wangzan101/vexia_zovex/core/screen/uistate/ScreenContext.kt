@@ -20,7 +20,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /*
- * ToolsContext里的界面Status:开局由 [Interfaces.attach] 放进去,有界面的Tools(Phone", "Web", "通用Tools里点名屏幕的)从这里取。
+ * ToolsContext里的界面Status:开局由 [Interfaces.attach] 放进去,有界面的Tools(Phone、Web、通用Tools里点名屏幕的)从这里取。
  * Tools引擎(core/tool)不认识这些,只经 [com.wangzan101.vexia_zovex.core.tool.SurfaceLayer] 用到界面一侧。
  */
 
@@ -30,7 +30,7 @@ internal val INTERFACES = CapabilityKey<Interfaces>("interfaces")
 /** 本任务的界面Status(开局放进来的那一份)。 */
 internal val ToolContext.interfaces: Interfaces get() = this[INTERFACES] ?: error("interfaces not attached")
 
-/** 分发器那个任务的界面Status(执行入口", "回放按Reading the screen判Scheduled用)。 */
+/** 分发器那个任务的界面Status(执行入口、回放按Reading the screen判Scheduled用)。 */
 internal val ToolDispatcher.interfaces: Interfaces get() = ctx.interfaces
 
 /** 每块屏的Reading the screenStatus,按Capabilities的 id。 */
@@ -59,7 +59,7 @@ internal val ToolContext.locator: Locator? get() = session.locator
 
 internal fun ToolContext.clearLocated() = session.clearLocated()
 
-/** Port的动作结果转成Tools结果:No change", "被切到别的 App", "页面没静Down来都写进Notes;Error按错误码给Speak明。 */
+/** Port的动作结果转成Tools结果:No change、被切到别的 App、页面没静Down来都写进Notes;Error按错误码给Speak明。 */
 internal fun ToolContext.action(r: ActionResult): ToolExecution = when (r) {
     is ActionResult.Ok -> {
         // 被切到别的 App(不是目标 App 自己调起的Pay页之类):Pay申报作废
@@ -107,10 +107,10 @@ internal fun ToolContext.action(r: ActionResult): ToolExecution = when (r) {
 }
 
 /**
- * 动作让 App 开到了User主屏Up时给Model的那句:挪回来了就Speak在 Vexia Zovex 的屏Up接着做", "别再点一次;系统在User屏Up问Open哪一个的,
- * Speak留给User选", "别再点也别替User选,Next match动作会等User选完;User关了那个问题", "User亲手处理完了的,照实Speak;
- * 要User亲手处理的弹窗(Sign inVerify一类)留在User屏Up,Speak别挪回来", "请User在那里点;留在User屏Up没动的(User正用着),
- * Speak别再来", "请User处理。
+ * 动作让 App 开到了User主屏Up时给Model的那句:挪回来了就Speak在 Vexia Zovex 的屏Up接着做、别再点一次;系统在User屏Up问Open哪一个的,
+ * Speak留给User选、别再点也别替User选,Next match动作会等User选完;User关了那个问题、User亲手处理完了的,照实Speak;
+ * 要User亲手处理的弹窗(Sign inVerify一类)留在User屏Up,Speak别挪回来、请User在那里点;留在User屏Up没动的(User正用着),
+ * Speak别再来、请User处理。
  */
 internal fun openedHint(o: OpenedElsewhere): String {
     val app = o.app ?: o.packageName

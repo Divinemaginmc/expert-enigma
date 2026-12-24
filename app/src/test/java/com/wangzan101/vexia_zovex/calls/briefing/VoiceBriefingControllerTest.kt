@@ -179,7 +179,7 @@ class VoiceBriefingControllerTest {
         runCurrent()
         assertEquals(VoiceBriefingActivity.IDLE, controller.state.value.activity)
         assertEquals("我Speak完了，You去打", controller.state.value.ownerPartial)
-        assertEquals(" ", controller.state.value.ownerTranscript)
+        assertEquals("", controller.state.value.ownerTranscript)
         assertEquals(0, dials)
         assertEquals("That sentence wasn\'t fully recognized; not dialed. Give the full brief again", controller.state.value.message?.model)
         assertTrue(audio.closed)

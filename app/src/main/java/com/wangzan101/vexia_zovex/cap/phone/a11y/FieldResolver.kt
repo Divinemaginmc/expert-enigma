@@ -15,7 +15,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.nudged
 import com.wangzan101.vexia_zovex.core.screen.uistate.relocate
 import kotlin.math.min
 
-// 编号解析与找Input框:把Fast照里的编号解析回节点,找要Input的框", "拿着Input焦点的框。都是 [AndroidScreen] Up的Extensions,和它同Package。
+// 编号解析与找Input框:把Fast照里的编号解析回节点,找要Input的框、拿着Input焦点的框。都是 [AndroidScreen] Up的Extensions,和它同Package。
 
 /**
  * 把编号解析成可Actions的节点;经过重定位时第二个Value是找回的元素Now的Name,否则为 null。
@@ -38,7 +38,7 @@ internal fun AndroidScreen.resolve(ref: String, snapshotId: String): Pair<Access
     }
 }
 
-/** 节点还在,且类型", "Name", "资源 ID", "Location都和Fast照时一样(列表复用后同一个节点可能Use了Content)。 */
+/** 节点还在,且类型、Name、资源 ID、Location都和Fast照时一样(列表复用后同一个节点可能Use了Content)。 */
 internal fun AndroidScreen.unchanged(entry: NodeEntry): Boolean {
     val n = entry.node
     if (!n.refresh()) return false
@@ -56,8 +56,8 @@ private fun AndroidScreen.moved(entry: NodeEntry): Boolean {
 
 
 /**
- * 找要Input的框。给了编号:元素本身or它里面的Input框;都不是", "而它看Up去是Input入口(首页那条「假Search框」:
- * 可点", "不是按钮", "带Notes语orName像Search)时先点它,点OK且出现了一个点之前None的", "拿着焦点的Input框,才用那个框。
+ * 找要Input的框。给了编号:元素本身or它里面的Input框;都不是、而它看Up去是Input入口(首页那条「假Search框」:
+ * 可点、不是按钮、带Notes语orName像Search)时先点它,点OK且出现了一个点之前None的、拿着焦点的Input框,才用那个框。
  * 没给编号:Current拿着Input焦点的框。
  */
 internal suspend fun AndroidScreen.findField(ref: String?, snapshotId: String?, tapToFocus: Boolean = true): Field {

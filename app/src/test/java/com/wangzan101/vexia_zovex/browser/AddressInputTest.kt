@@ -9,7 +9,7 @@ class AddressInputTest {
 
     @Test
     fun blankIsNothing() {
-        assertNull(AddressInput.resolve(" "))
+        assertNull(AddressInput.resolve(""))
         assertNull(AddressInput.resolve("   "))
     }
 
@@ -47,7 +47,7 @@ class AddressInputTest {
         assertEquals(bing("%E5%A4%A9%E6%B0%94"), AddressInput.resolve("天气"))
         assertEquals(bing("%E4%B8%AD%E6%96%87.%E7%BD%91%E7%AB%99"), AddressInput.resolve("Chinese.网站"))
         assertEquals(bing("user%40example.com"), AddressInput.resolve("user@example.com"))
-        // 像Versions号", "Small数", "越界的 IP", "不完整的域名", "越界的Port
+        // 像Versions号、Small数、越界的 IP、不完整的域名、越界的Port
         assertEquals(bing("1.5"), AddressInput.resolve("1.5"))
         assertEquals(bing("999.1.1.1"), AddressInput.resolve("999.1.1.1"))
         assertEquals(bing("example.c"), AddressInput.resolve("example.c"))
@@ -106,7 +106,7 @@ class AddressInputTest {
         assertEquals("天气 预报", AddressInput.searchQuery(AddressInput.search("天气 预报")))
         assertEquals("a&b", AddressInput.searchQuery(AddressInput.search("a&b") + "&form=x"))
         assertEquals(null, AddressInput.searchQuery("https://www.example.com/a/b"))
-        assertEquals(null, AddressInput.searchQuery(SearchEngine.Bing.searchUrl(" ")))
+        assertEquals(null, AddressInput.searchQuery(SearchEngine.Bing.searchUrl("")))
         assertEquals(null, AddressInput.searchQuery(SearchEngine.Google.searchUrl("   ")))
     }
 }

@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** 任务Until后的Memory与SkillsNotes:Undo", "批准", "Restore", "Delete。 */
+/** 任务Until后的Memory与SkillsNotes:Undo、批准、Restore、Delete。 */
 internal class ChatNoteOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui
     private val ui get() = vm.ui

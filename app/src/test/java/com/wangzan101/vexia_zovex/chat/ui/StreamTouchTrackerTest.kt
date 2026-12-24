@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Small窗Up的手势按顺序变成Virtual display的触摸事件流:Tap", "拖动", "双指各是一串完整的按Down到抬起。 */
+/** Small窗Up的手势按顺序变成Virtual display的触摸事件流:Tap、拖动、双指各是一串完整的按Down到抬起。 */
 class StreamTouchTrackerTest {
     private val w = 1000
     private val h = 2000

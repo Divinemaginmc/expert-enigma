@@ -39,10 +39,10 @@ import java.util.concurrent.atomic.AtomicReference
  * 在一个标签的主框架里建隔离世界跑页面Script(web_script)。
  * 发件箱只在这个隔离世界里,页面自己的Script看不到;Model代码在里面拿不到任何页面对象(见 [PageScriptProtocol]),
  * Script的每个 `vexia_zovex.*` Calls放进发件箱,由一直挂着的取件求Value([PageScriptProtocol.TAKE])交回来,一次一个交给 [ScriptBridge](Vexia Zovex 的动作路径),结果用 `Runtime.evaluate` 在同一个世界里回传。
- * 兜底:Script发起的网络请求", "None vexia_zovex 动作在做时主框架的跳转(后者先 `Page.stopLoading`)都让Script以错误Until。
+ * 兜底:Script发起的网络请求、None vexia_zovex 动作在做时主框架的跳转(后者先 `Page.stopLoading`)都让Script以错误Until。
  * 整页跳走会销毁隔离世界,Script就停在那里(Back [ScriptRun.Navigated])。
  * 时限只算Script自己的Time:vexia_zovex 动作在做(含等锁屏关卡)时不走表;到时限先等手Up的动作做完再收尾。
- * [preflight] 每个 vexia_zovex Calls之前查一次标签(接管Medium", "崩溃),不为 null 就UntilScript。
+ * [preflight] 每个 vexia_zovex Calls之前查一次标签(接管Medium、崩溃),不为 null 就UntilScript。
  */
 class PageScriptRunner(
     private val session: CdpSession,
@@ -211,11 +211,11 @@ class PageScriptRunner(
     }
 
     /**
-     * 建两个隔离世界:Script世界(发件箱", "`vexia_zovex`", "跑Model代码,拿不到页面对象)和Read世界(只有 Vexia Zovex 固定的Read器)。
+     * 建两个隔离世界:Script世界(发件箱、`vexia_zovex`、跑Model代码,拿不到页面对象)和Read世界(只有 Vexia Zovex 固定的Read器)。
      */
     private suspend fun setUp(world: String): Worlds {
         // 不开 Runtime:开着它时页面能察觉到调试器(有的网站因此一直重载);隔离世界和求Value都不需要它
-        // 兜底要看的事件:跳转请求", "网络请求(已开着的再开一次None妨)
+        // 兜底要看的事件:跳转请求、网络请求(已开着的再开一次None妨)
         session.send("Page.enable", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)
         session.send("Network.enable", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)
         val frameId = session.send("Page.getFrameTree", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)["frameTree"]

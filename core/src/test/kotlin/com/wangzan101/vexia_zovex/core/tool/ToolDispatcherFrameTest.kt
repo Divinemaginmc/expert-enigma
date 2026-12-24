@@ -52,12 +52,12 @@ class ToolDispatcherFrameTest {
     @Test fun visionMainGetsFrameAfterSuccessfulAction() = runTest {
         val s = FrameScreen()
         val d = toolDispatcher(s, visionEnabled = true, imageOps = JvmTestImageOps)
-        val r = d.execute(call("phone_tap", " ""{"x":500,"y":500}" ""))
+        val r = d.execute(call("phone_tap", """{"x":500,"y":500}"""))
         assertEquals(1, r.images.size)
         val id = r.content.s("screenshotId")
         assertEquals(listOf<Int?>(id.toInt()), r.imageIds)
         // 附的帧登记进回看,旧图被裁掉后还能找回
-        val back = d.execute(call("view_past_screens", " ""{"ids":[$id]}" ""))
+        val back = d.execute(call("view_past_screens", """{"ids":[$id]}"""))
         assertEquals(1, back.images.size)
         // 发给Model时按统一编码:JPEG,长边 1280
         val part = d.modelImage(r.images.single(), r.imageIds.single()) as Part.Image
@@ -67,7 +67,7 @@ class ToolDispatcherFrameTest {
         assertEquals(part.width to part.height, JvmTestImageOps.size(Base64.getDecoder().decode(part.pngBase64)))
     }
 
-    // 动作后附的画面总是连同同一时刻", "可Actions的元素表:按里面的 ref/snapshotId 就能点
+    // 动作后附的画面总是连同同一时刻、可Actions的元素表:按里面的 ref/snapshotId 就能点
     @Test fun frameComesWithTheActionableElementList() = runTest {
         val s = FrameScreen()
         val d = toolDispatcher(s, visionEnabled = true)
@@ -76,7 +76,7 @@ class ToolDispatcherFrameTest {
         assertEquals(r.content.s("screenshotId"), screen.s("screenshotId"))
         val el = screen["elements"]!!.jsonArray.single().jsonObject
         assertEquals("Search", el.s("name"))
-        val tap = d.execute(call("phone_tap", " ""{"ref":"${el.s("ref")}","snapshotId":"${screen.s("snapshotId")}"}" ""))
+        val tap = d.execute(call("phone_tap", """{"ref":"${el.s("ref")}","snapshotId":"${screen.s("snapshotId")}"}"""))
         assertEquals(tap.content.toString(), "true", tap.content.s("ok"))
         // Pay页画面和元素表都Ready
         val pay = FrameScreen(listOf("确认支付", "¥89.00"))
@@ -88,8 +88,8 @@ class ToolDispatcherFrameTest {
     @Test fun screenshotIdUsedAsSnapshotIdGetsAPreciseError() = runTest {
         val d = toolDispatcher(FrameScreen(), visionEnabled = true)
         val shot = d.execute(call("phone_back")).content.s("screenshotId")
-        for (sid in listOf("\"$shot\" ", shot)) {
-            val r = d.execute(call("phone_tap", " ""{"ref":"@e1","snapshotId":$sid}" "")).content
+        for (sid in listOf("\"$shot\"", shot)) {
+            val r = d.execute(call("phone_tap", """{"ref":"@e1","snapshotId":$sid}""")).content
             assertEquals("ref_expired", r.s("error"))
             assertTrue(r.s("message"), "is a screenshotId" in r.s("message") && "screen field" in r.s("message"))
             assertEquals("screenshot_id", r.s("cause"))
@@ -99,13 +99,13 @@ class ToolDispatcherFrameTest {
     @Test fun retiredRefSaysWhyItExpired() = runTest {
         val d = toolDispatcher(FrameScreen(), inlineScreen = true)
         val sid = d.execute(call("phone_observe")).content.s("snapshotId")
-        val r = d.execute(call("phone_tap", " ""{"ref":"@e99","snapshotId":"$sid"}" "")).content
+        val r = d.execute(call("phone_tap", """{"ref":"@e99","snapshotId":"$sid"}""")).content
         assertEquals("ref_expired", r.s("error"))
         assertEquals("ref_retired", r.s("cause"))
     }
 
     @Test fun unknownArgumentSaysWhatIsAllowed() = runTest {
-        val r = toolDispatcher(FrameScreen()).execute(call("phone_tap", " ""{"text":"Search"}" "")).content
+        val r = toolDispatcher(FrameScreen()).execute(call("phone_tap", """{"text":"Search"}""")).content
         assertEquals("invalid_arguments", r.s("error"))
         assertTrue(r.s("message"), "allowed: ref, snapshotId, x, y" in r.s("message") && "ref and snapshotId from the elements" in r.s("message"))
     }
@@ -113,7 +113,7 @@ class ToolDispatcherFrameTest {
     @Test fun everyScreenChangingToolAttaches() = runTest {
         val s = FrameScreen()
         val d = toolDispatcher(s, visionEnabled = true)
-        for ((name, args) in listOf("phone_back" to "{}", "phone_launch_app" to " ""{"package":"com.x"}" "", "phone_swipe" to " ""{"startX":1,"startY":1,"endX":9,"endY":9}" "")) {
+        for ((name, args) in listOf("phone_back" to "{}", "phone_launch_app" to """{"package":"com.x"}""", "phone_swipe" to """{"startX":1,"startY":1,"endX":9,"endY":9}""")) {
             assertEquals(name, 1, d.execute(call(name, args)).images.size)
         }
         // Read only的Tools不附
@@ -122,7 +122,7 @@ class ToolDispatcherFrameTest {
 
     @Test fun textOnlyMainUnchanged() = runTest {
         val s = FrameScreen()
-        val r = toolDispatcher(s).execute(call("phone_tap", " ""{"x":500,"y":500}" ""))
+        val r = toolDispatcher(s).execute(call("phone_tap", """{"x":500,"y":500}"""))
         assertTrue(r.images.isEmpty()); assertNull(r.content["screenshotId"]); assertEquals(0, s.shots)
     }
 
@@ -196,7 +196,7 @@ class ToolDispatcherFrameTest {
     }
 
     @Test fun adaptiveVisionEscalatesUnreadableControlsButExplicitElementReadStaysTextOnly() = runTest {
-        val s = FrameScreen(listOf(" ", " ", " ", " "))
+        val s = FrameScreen(listOf("", "", "", ""))
         val d = toolDispatcher(s, visionEnabled = true, adaptiveVision = true, inlineScreen = true)
         val elements = d.execute(call("phone_list_elements"))
         assertTrue(elements.images.isEmpty())
@@ -215,7 +215,7 @@ class ToolDispatcherFrameTest {
         val r = d.execute(call("phone_screenshot"))
         val id = r.content.s("screenshotId").toInt()
         assertEquals(listOf<Int?>(id), r.imageIds)
-        assertEquals(1, d.execute(call("view_past_screens", " ""{"ids":[$id]}" "")).images.size)
+        assertEquals(1, d.execute(call("view_past_screens", """{"ids":[$id]}""")).images.size)
     }
 
     @Test fun noOpsSendsOriginalWithSniffedType() {

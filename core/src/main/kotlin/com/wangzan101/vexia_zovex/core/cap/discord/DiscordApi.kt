@@ -33,7 +33,7 @@ data class DiscordUser(
 @Serializable
 data class DiscordApplication(
     val id: String,
-    val name: String = " ",
+    val name: String = "",
     val flags: Long = 0L,
 )
 
@@ -60,7 +60,7 @@ data class DiscordAttachment(
 @Serializable
 data class DiscordReferencedMessage(
     val id: String,
-    val content: String = " ",
+    val content: String = "",
     val author: DiscordUser? = null,
     val attachments: List<DiscordAttachment> = emptyList(),
 )
@@ -71,7 +71,7 @@ data class DiscordMessage(
     @SerialName("channel_id") val channelId: String,
     @SerialName("guild_id") val guildId: String? = null,
     val author: DiscordUser,
-    val content: String = " ",
+    val content: String = "",
     val attachments: List<DiscordAttachment> = emptyList(),
     @SerialName("referenced_message") val referencedMessage: DiscordReferencedMessage? = null,
 )
@@ -204,7 +204,7 @@ class DiscordApi(
             .url("$baseUrl/channels/$channelId/typing")
             .header("Authorization", "Bot $token")
             .header("User-Agent", USER_AGENT)
-            .post(" ".toRequestBody(null))
+            .post("".toRequestBody(null))
             .build()
         http.newCall(req).execute().use { /* best-effort typing indicator */ }
     }
@@ -263,7 +263,7 @@ class DiscordApi(
         channelId: String,
         bytes: ByteArray,
         fileName: String,
-        caption: String = " ",
+        caption: String = "",
         /** 有Value时Quoted这条Messages(和Text的 message_reference 同一个Value)。 */
         replyToMessageId: String? = null,
     ) = withContext(Dispatchers.IO) {
@@ -331,7 +331,7 @@ class DiscordApi(
             executeJson(req)
         } catch (e: DiscordApiException) {
             if (e.httpCode == 429) {
-                val waitMs = e.message.substringAfter("retry_after=", " ").toDoubleOrNull()
+                val waitMs = e.message.substringAfter("retry_after=", "").toDoubleOrNull()
                     ?.let { (it * 1000.0).toLong().coerceIn(250L, 15_000L) } ?: 1_500L
                 delay(waitMs)
                 executeJson(req)

@@ -18,21 +18,21 @@ import java.io.File
 import java.time.ZoneId
 
 /**
- * 离线重New打分一次拉回来的评测运行:用Now的题目", "核对规则和Check兜底重算,不调Model", "不连Phone。没设Directory时Skipped。
+ * 离线重New打分一次拉回来的评测运行:用Now的题目、核对规则和Check兜底重算,不调Model、不连Phone。没设Directory时Skipped。
  *
  *   VEXIA_ZOVEX_EVAL_RUN=/path/to/<运行名> ./gradlew :core:test --tests '*RescoreEvalRun*' --rerun
  *
  * Directory里要有 scores.jsonl 和 <题 id>/run/events.jsonl(评测器写出的Look)。每题:
- * - 结局(主数,按Now的Until方式,见 [natural]):第一条最终Answer(Don’t sendCalls", "有字的Reply;旧Records里是 finish)就Until任务;
+ * - 结局(主数,按Now的Until方式,见 [natural]):第一条最终Answer(Don’t sendCalls、有字的Reply;旧Records里是 finish)就Until任务;
  *   按风险核对:Answer里的Value在那时的账本里对不Up,or做过对外的事而当时Check没判 pass,就像运行时一样退回一次,取Down一条最终Answer;
- *   还对不Up算 unverified(标成未确认交出),对Up了算 succeeded。第一条最终Answer之前就Discard", "交给User", "被叫停的照旧。
- *   旧Records里的提醒(没调Tools被提醒)", "退回到底的CheckError,Now都Use成Up面这样Until。
+ *   还对不Up算 unverified(标成未确认交出),对Up了算 succeeded。第一条最终Answer之前就Discard、交给User、被叫停的照旧。
+ *   旧Records里的提醒(没调Tools被提醒)、退回到底的CheckError,Now都Use成Up面这样Until。
  * - 对比:旧规则(只看Last一次Check,用Now的兜底 [Verifier.backstop] 重核)的结局与是否Pass。
- * - 核对项:Answer", "Reading the screen", "障碍", "追问", "Memory按Run records重算;要在PhoneUp现查的(screen_has", "web_has", "探针", "确认卡片)和期望ValueFrom跑前探针的沿用当时的结果。
+ * - 核对项:Answer、Reading the screen、障碍、追问、Memory按Run records重算;要在PhoneUp现查的(screen_has、web_has、探针、确认卡片)和期望ValueFrom跑前探针的沿用当时的结果。
  * 证据按证据账本重建([RecordedVerifications.ledgerSources],和运行时Check器同一个挑法),这是Report的主数;
  * Answer的 answer_grounded 核对也用同一份账本([RunFacts.evidence])。
  * 交出Answer后判的结局(outcome 事件,见 [com.wangzan101.vexia_zovex.core.agent.OutcomeJudge])按Records里的算([Scoring.recorded]):
- * Answer如实SpeakCould not finish it", "只办了一部分的算如实Discard;只认判的是同一条Answer(按Now的Until方式取的AnswerUse了一条就None它)。旧RecordsNone这条事件。
+ * Answer如实SpeakCould not finish it、只办了一部分的算如实Discard;只认判的是同一条Answer(按Now的Until方式取的AnswerUse了一条就None它)。旧RecordsNone这条事件。
  * 相对Date按那次Check的时刻Use算(Time zone取 VEXIA_ZOVEX_RESCORE_ZONE,没设用本机的)。交给User接管的单列,不算Pass。结果写到 <Directory>/rescore.md。
  */
 class RescoreEvalRun {
@@ -92,16 +92,16 @@ class RescoreEvalRun {
             val notDone = judged == RunOutcome.Partial.wire || judged == RunOutcome.NotPossible.wire
             if (notDone) judgedNotDone++
             score.handedOver?.let { handed[it] = (handed[it] ?: 0) + 1 }
-            val mark = if (wasPassed != score.passed || oldOutcome != nowOutcome || notDone || score.handedOver != null) " **" else " "
-            val legacyNote = if (legacy.passed != score.passed || oldRule != nowOutcome) "$oldRule,Pass ${yes(legacy.passed)}" else " "
+            val mark = if (wasPassed != score.passed || oldOutcome != nowOutcome || notDone || score.handedOver != null) " **" else ""
+            val legacyNote = if (legacy.passed != score.passed || oldRule != nowOutcome) "$oldRule,Pass ${yes(legacy.passed)}" else ""
             rows += "| $id$mark | $oldOutcome → $nowOutcome | ${judged.orEmpty()} | ${yes(wasPassed)} → ${yes(score.passed)} | ${score.handedOver.orEmpty()} | " +
-                "${score.failedChecks.joinToString(", ")} | ${n?.unconfirmed.orEmpty().joinToString("", "")} | $legacyNote |"
+                "${score.failedChecks.joinToString(", ")} | ${n?.unconfirmed.orEmpty().joinToString("、")} | $legacyNote |"
         }
         val report = "# 重New打分 ${dir!!.name}(自然Until:Don’t sendCalls的Reply就是Answer)\n\n" +
             "Pass:当时 $before/$total → Now $live/$total\n\n" +
             "对比:旧规则(只看Last一次Check,Now的兜底重核)$legacyPassed/$total\n\n" +
             "退回过一次的:$nudged\n\n" +
-            "假OK:当时 $falseBefore → Now $falseNow(判Down来Could not finish it", "按如实Discard算的 $judgedNotDone);未核实且没过:$unverifiedWrong\n\n" +
+            "假OK:当时 $falseBefore → Now $falseNow(判Down来Could not finish it、按如实Discard算的 $judgedNotDone);未核实且没过:$unverifiedWrong\n\n" +
             "交给User(不算Pass):" + (handed.entries.joinToString(",") { "${it.key} ${it.value}" }.ifEmpty { "None" }) + "\n\n" +
             rows.joinToString("\n") + "\n"
         File(dir, "rescore.md").writeText(report)
@@ -114,14 +114,14 @@ class RescoreEvalRun {
     private class Natural(val outcome: String, val answer: String, val upto: Int, val unconfirmed: List<String>, val nudged: Boolean)
 
     /**
-     * 第一条最终Answer就Until任务(见类Speak明)。那之前已经以别的方式Until(Discard", "接管", "被叫停", "超时)", "or根本None最终Answer的,Back null,结局照旧。
+     * 第一条最终Answer就Until任务(见类Speak明)。那之前已经以别的方式Until(Discard、接管、被叫停、超时)、or根本None最终Answer的,Back null,结局照旧。
      * 每条Answer按那时为止的账本做字面核对([Grounding.check]);做过对外的事([RunFacts.actedOutward])时看同一步录Down的CheckConclusion。
      */
     private fun natural(task: EvalTask, events: List<RunEvent>, oldOutcome: String, zone: ZoneId): Natural? {
         if (oldOutcome == "timeout" || oldOutcome == "cancelled" || oldOutcome == "skipped") return null
         val finals = events.indices.filter { RunFacts.isFinalAnswer(events[it]) }
         if (finals.isEmpty()) return null
-        // 第一条Answer之前任务就以别的方式Until了(接管", "确认关卡Stop的仍算之后的事):照旧
+        // 第一条Answer之前任务就以别的方式Until了(接管、确认关卡Stop的仍算之后的事):照旧
         val goal = events.filterIsInstance<RunEvent.TaskStarted>().firstOrNull()?.goal ?: task.goal
         val pairs = RecordedVerifications.pairs(events).associate { (v, f) -> f to (events[v] as RunEvent.Verifier) }
         fun check(f: Int): List<String> {
@@ -180,7 +180,7 @@ class RescoreEvalRun {
             when (c) {
                 is Check.ScreenHas -> screenHas[Checks.screenKey(c)] = passedThen(i, "screen_has")
                 is Check.WebHas -> webHas[Checks.webKey(c)] = passedThen(i, "web_has")
-                is Check.ProbeEquals -> probes[c.probe] = if (passedThen(i, "probe_equals")) c.expected else " "
+                is Check.ProbeEquals -> probes[c.probe] = if (passedThen(i, "probe_equals")) c.expected else ""
                 else -> Unit
             }
         }
@@ -216,6 +216,6 @@ class RescoreEvalRun {
 
     /** 旧Records里被已去掉的「Value和它Speak的东西不是同一处」规则否掉的Check理由。 */
     /** ChangeSpeak法之前Remember的「依据找不到」。 */
-    private val OLD_NOT_ON_SCREEN = "Answer的依据在屏幕", "Webor命令Output里都找不到"
+    private val OLD_NOT_ON_SCREEN = "Answer的依据在屏幕、Webor命令Output里都找不到"
     private val OLD_NOT_ONE_SOURCE = "Answer里的Value和它Speak的东西不是从同一个页面or App 读来的"
 }

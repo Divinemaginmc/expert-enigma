@@ -147,7 +147,7 @@ class VoiceCallAudioRoute(context: Context) {
         }
     }
 
-    /** 热插拔or外部Change变路由后:重New决策", "Apply", "并把系统实际选Medium态刷进 [route]。 */
+    /** 热插拔or外部Change变路由后:重New决策、Apply、并把系统实际选Medium态刷进 [route]。 */
     private fun refresh() {
         val decision = synchronized(lock) {
             if (!active) return

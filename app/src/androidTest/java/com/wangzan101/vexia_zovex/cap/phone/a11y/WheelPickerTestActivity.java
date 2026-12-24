@@ -11,7 +11,7 @@ import java.util.Locale;
 /**
  * 滚轮Test页:两个原版数字滚轮(0–59,两位数Show,循环),都从 0 From。
  * 「分」可以直接Input;「锁住」挡住了里面的Input框(拿不到焦点,写进去的字不会被采用),只能一格一格滚。
- * Test APK 的页面运行在TestPackage自己的进程里", "Don’t send Kotlin Standard库,所以用 Java 写。
+ * Test APK 的页面运行在TestPackage自己的进程里、Don’t send Kotlin Standard库,所以用 Java 写。
  */
 public class WheelPickerTestActivity extends Activity {
     public static final String MINUTES = "分";

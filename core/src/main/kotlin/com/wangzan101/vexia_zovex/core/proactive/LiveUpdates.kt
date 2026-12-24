@@ -1,18 +1,18 @@
 package com.wangzan101.vexia_zovex.core.proactive
 
 /**
- * 认出「StatusShow」:同一条Notifications被 App 一遍遍Resend,每次Use几个字——导航的「300 米后Right转」", "配送还有几站", "比分", "倒计时。
- * 它们不是一件件的事,每Use一次字就收一条的话,几分钟就是Up百条没用的东西,判定", "归纳和Notifications原文里全是它。
+ * 认出「StatusShow」:同一条Notifications被 App 一遍遍Resend,每次Use几个字——导航的「300 米后Right转」、配送还有几站、比分、倒计时。
+ * 它们不是一件件的事,每Use一次字就收一条的话,几分钟就是Up百条没用的东西,判定、归纳和Notifications原文里全是它。
  *
- * 常驻的", "前台Server的", "不可Clear的", "类别写着导航or进度的,[NoticeFilter] 已经不收了。这里管的是那些什么都没标的:
+ * 常驻的、前台Server的、不可Clear的、类别写着导航or进度的,[NoticeFilter] 已经不收了。这里管的是那些什么都没标的:
  * 真机Up看到的一个Maps App 的导航播报就是一条普通的可ClearNotifications,None类别,不出声,每两三秒Resend一次。
- * 能认它的只剩「Resend得有多密」这一样,所以只看这个,不看是哪个 App", "Title里写了什么:
+ * 能认它的只剩「Resend得有多密」这一样,所以只看这个,不看是哪个 App、Title里写了什么:
  * - 不出声的Notifications([NoticeRecord.silent]):一分钟里Resend到第 [SILENT_POSTS] 次;
  * - 会出声的Notifications:一分钟里Resend到第 [LOUD_POSTS] 次(人发Messages到不了这么密)。
  * 认出来之后这个键的都不收,一直到它安静了 [QUIET_MS]。
  *
- * Chat不算:一个会话的Notifications本来就是来一句Update一次。带会话样式的", "类别是Messages/邮件/社交的", "已经按Chat的写法拆开了的
- * ([NoticeRecord.group] 不为空)都不看。None这些Mark", "又没测过的Chat App,要一个键Up一分钟来 [LOUD_POSTS] 条才会被当成StatusShow
+ * Chat不算:一个会话的Notifications本来就是来一句Update一次。带会话样式的、类别是Messages/邮件/社交的、已经按Chat的写法拆开了的
+ * ([NoticeRecord.group] 不为空)都不看。None这些Mark、又没测过的Chat App,要一个键Up一分钟来 [LOUD_POSTS] 条才会被当成StatusShow
  * (它的Notifications被User设成了不出声时是 [SILENT_POSTS] 条)。
  *
  * 只在内存里,不落盘;按Notifications键认,最多记 [capacity] 个键。不是线程安全的:在 ProactiveRuntime 那条串行协程Up用。
@@ -33,7 +33,7 @@ class LiveUpdates(private val capacity: Int = 200) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Track>) = size > capacity
     }
 
-    /** [record] 是清洗", "拆OK。同一次Send(SendTime一样)再看一遍不多算一次。 */
+    /** [record] 是清洗、拆OK。同一次Send(SendTime一样)再看一遍不多算一次。 */
     fun observe(record: NoticeRecord): Verdict {
         if (conversation(record)) return Verdict.Normal
         val at = record.postedAtMs
@@ -59,7 +59,7 @@ class LiveUpdates(private val capacity: Int = 200) {
     }
 
     /**
-     * User点开", "划掉了这个键Up的Notifications:这一条到此为止,同一个键的Down一条从头数(原来被认成StatusShow的,也重New认)。
+     * User点开、划掉了这个键Up的Notifications:这一条到此为止,同一个键的Down一条从头数(原来被认成StatusShow的,也重New认)。
      * 不这样的话:很多 App 所有推送共用一个Notifications键,User一条条处理掉的几条各不相干的Notifications,也会被数成「同一条在Resend」。
      * App 自己撤回再发的不算(那多半就是在Resend),只有User动的手才调这里。真的StatusShow被划掉后接着Resend的,数到第几次照样再认出来。
      */

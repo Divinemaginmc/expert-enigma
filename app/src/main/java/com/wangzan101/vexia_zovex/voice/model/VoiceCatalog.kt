@@ -89,7 +89,7 @@ enum class TtsProtocol {
      */
     ChatCompletionsAudio,
     /**
-     * OpenAI Realtime Read aloud(gpt-realtime-2.1-mini 起):Text进", "24 kHz PCM 出,见 `OpenAiRealtimeSpeechModel`。
+     * OpenAI Realtime Read aloud(gpt-realtime-2.1-mini 起):Text进、24 kHz PCM 出,见 `OpenAiRealtimeSpeechModel`。
      * `endpoint` 是 wss Address,空用 OpenAI 官方的。
      */
     OpenAiRealtimeSpeech,
@@ -117,24 +117,24 @@ enum class ChatInputAudioData { Base64, DataUri }
 @Serializable
 data class SttBinding(
     val protocol: SttProtocol,
-    val endpoint: String = " ",
-    val region: String = " ",
-    val resourceId: String = " ",
-    val businessSpace: String = " ",
+    val endpoint: String = "",
+    val region: String = "",
+    val resourceId: String = "",
+    val businessSpace: String = "",
     val chatInputData: ChatInputAudioData = ChatInputAudioData.Base64,
     val includeTranscriptionInstruction: Boolean = true,
     /** Empty means automatic; otherwise this is the explicit legacy ASR language code. */
-    val language: String = " ",
+    val language: String = "",
 )
 
 @Serializable
 data class TtsBinding(
     val protocol: TtsProtocol,
-    val endpoint: String = " ",
+    val endpoint: String = "",
     /** Service region or resource where the protocol needs one (Azure region, Volc resource id). */
-    val region: String = " ",
+    val region: String = "",
     /** Voice used when the user has not picked one. */
-    val voice: String = " ",
+    val voice: String = "",
     /** Voices this model offers; empty falls back to the protocol's list. */
     val voices: List<String> = emptyList(),
     /** Readable names for opaque voice ids (fetched from the vendor), keyed by id. */
@@ -143,14 +143,14 @@ data class TtsBinding(
      * Package of the device text-to-speech engine ([TtsProtocol.AndroidSystem] only); empty uses the device's
      * default engine. Engine choice is model configuration, the voice the user picks stays a usage preference.
      */
-    val engine: String = " ",
+    val engine: String = "",
 )
 
 @Serializable
 data class RealtimeBinding(
     val protocol: RealtimeProtocol,
-    val endpoint: String = " ",
-    val speaker: String = " ",
+    val endpoint: String = "",
+    val speaker: String = "",
 )
 
 @Serializable
@@ -214,7 +214,7 @@ data class VoiceSelections(
     /** AI phone calls' own Realtime model; null follows [realtime]. */
     val callRealtime: VoiceModelRef? = null,
     /** Voice for [callRealtime]; blank uses that model's own voice. Ignored while calls follow [realtime]. */
-    val callSpeaker: String = " ",
+    val callSpeaker: String = "",
     /** Null means never chosen: an existing Realtime choice keeps Realtime, otherwise Standard. */
     val engine: CallEngine? = null,
     val think: ThinkModel = ThinkModel.Light,
@@ -237,7 +237,7 @@ data class VoiceSelections(
     /** AI phone calls' own speak model; null follows [tts]. */
     val callTts: VoiceModelRef? = null,
     /** Voice for [callTts]; blank uses the model's default. */
-    val callTtsVoice: String = " ",
+    val callTtsVoice: String = "",
 ) {
     /** The engine voice calls use. */
     val resolvedEngine: CallEngine get() = engine ?: if (realtime != null) CallEngine.Realtime else CallEngine.Standard
@@ -274,7 +274,7 @@ data class VoiceVerificationRecord(
     val ref: VoiceModelRef,
     val status: VoiceVerification,
     /** Empty is connection/capability verification; Realtime audio keys retain their original scope. */
-    val scope: String = " ",
+    val scope: String = "",
 )
 
 sealed interface VoiceCatalogError {
@@ -290,7 +290,7 @@ data class VoiceCatalogSnapshot(
     val selections: VoiceSelections = VoiceSelections(),
     val verifications: List<VoiceVerificationRecord> = emptyList(),
     val legacyMigrationComplete: Boolean = false,
-    /** 到期停用", "已从Directory去掉的Model name(见 [RetiredVoiceModels.shutdowns]);Speech models页Notes一次,User点掉后Clear。 */
+    /** 到期停用、已从Directory去掉的Model name(见 [RetiredVoiceModels.shutdowns]);Speech models页Notes一次,User点掉后Clear。 */
     val shutDownNotice: List<String> = emptyList(),
     @Transient val error: VoiceCatalogError? = null,
     @Transient val rawSnapshot: String? = null,

@@ -114,9 +114,9 @@ class BuiltinShellRecovery(
     }
 
     /**
-     * 助手每次变成运行Medium(刚Pairing完", "掉线后重起", "App 启动时本来就配过对", "开机AutomaticRestore连Up),就把DefaultOpen", "
-     * User没关掉", "还没Worked的几项补Up。这几条路Last都落到同一个Status,所以只在这里看,不在各处分别调。
-     * 同时看着Accessibility service:没在运行", "又有办法写系统Settings(App 自己有Grantor助手在运行)时,Turn on for me它。
+     * 助手每次变成运行Medium(刚Pairing完、掉线后重起、App 启动时本来就配过对、开机AutomaticRestore连Up),就把DefaultOpen、
+     * User没关掉、还没Worked的几项补Up。这几条路Last都落到同一个Status,所以只在这里看,不在各处分别调。
+     * 同时看着Accessibility service:没在运行、又有办法写系统Settings(App 自己有Grantor助手在运行)时,Turn on for me它。
      */
     @Synchronized
     fun start() {
@@ -155,7 +155,7 @@ class BuiltinShellRecovery(
         }.stateIn(scope, SharingStarted.Eagerly, read())
     }
 
-    /** 系统列表里有None Vexia Zovex(跟着系统Settings的变化)和Server实例是否连着(跟着连Up", "断开)。整个进程一份。 */
+    /** 系统列表里有None Vexia Zovex(跟着系统Settings的变化)和Server实例是否连着(跟着连Up、断开)。整个进程一份。 */
     val accessibility: StateFlow<A11yObservation> by lazy { serviceObservations() }
 
     private fun serviceObservations(): StateFlow<A11yObservation> {

@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 主机名归一化", "同站点判定与可注册域名:这几处被知识匹配", "WebStrategy和Skills草稿共用。 */
+/** 主机名归一化、同站点判定与可注册域名:这几处被知识匹配、WebStrategy和Skills草稿共用。 */
 class UrlHostTest {
     @Test fun ofNormalizesCaseWwwPortAndTrailingDot() {
         assertEquals("example.com", UrlHost.of("https://WWW.Example.COM:443/a?b=1"))
@@ -14,7 +14,7 @@ class UrlHostTest {
         assertEquals("example.com", UrlHost.of("https://www.example.com:8443/x"))
         assertEquals("localhost", UrlHost.of("http://localhost:11434/v1"))
         assertNull(UrlHost.of("not a url"))
-        assertNull(UrlHost.of(" "))
+        assertNull(UrlHost.of(""))
     }
 
     @Test fun internationalHostsBecomeAscii() {

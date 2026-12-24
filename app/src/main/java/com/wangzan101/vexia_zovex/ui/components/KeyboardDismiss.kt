@@ -19,7 +19,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 
-/** 一块收键盘区域里登记的Input区:在哪儿", "Current有None焦点。 */
+/** 一块收键盘区域里登记的Input区:在哪儿、Current有None焦点。 */
 private class KeyboardKeeper {
     val bounds = HashMap<Any, Rect>()
     val focused = HashSet<Any>()
@@ -30,7 +30,7 @@ private class KeyboardKeeper {
 private val LocalKeyboardKeeper = staticCompositionLocalOf<KeyboardKeeper?> { null }
 
 /**
- * 在Input区外面Tappingor拖动,就清掉焦点", "Collapse键盘。手势本身不拦,外面的按钮照常点得到", "列表照常能滑。
+ * 在Input区外面Tappingor拖动,就清掉焦点、Collapse键盘。手势本身不拦,外面的按钮照常点得到、列表照常能滑。
  * 只在登记过的Input区([keepsKeyboard])有焦点时才动手,平时不影响选Chinese字之类的Actions。
  * Conversations框是单独的窗口,里面有Input框的话要再Package一层。
  */

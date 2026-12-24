@@ -9,19 +9,19 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.IdleScroll
  * 每做完一个Change动屏幕的动作([noteAction])按它有NoneUse到New的一屏定Down离Next match动作至少隔多久;Next match动作之前问 [waitBefore]:
  * 还没隔够就补足余Down的Time。
  *
- * - 同一屏Up接着做(Type", "拨开关", "只变了一两个元素):停 [Limits.sameScreenMs] 里随机取的一段;
- * - Use到了New的一屏(界面Large变", "Use了 App):停 [Limits.newScreenMs] 里的一段,另按this screenUp的字数加一段读的Time
+ * - 同一屏Up接着做(Type、拨开关、只变了一两个元素):停 [Limits.sameScreenMs] 里随机取的一段;
+ * - Use到了New的一屏(界面Large变、Use了 App):停 [Limits.newScreenMs] 里的一段,另按this screenUp的字数加一段读的Time
  *   ([Limits.readMsPerChar],至多 [Limits.maxReadMs]);
  * - 偶尔([Limits.pauseChance])多停一会儿([Limits.pauseMs]);一次停留不超过 [Limits.maxDwellMs];
- * - 停留从Previous match动作做完算起,ModelThink", "Reading the screen花掉的Time都算在内,只补不够的部分。
- * - 这个 App 的实际节奏是 [AppTempo.CAREFUL](Settings里Human-like", "按Apply覆盖", "App 知识Speak它限制浏览Fast慢)时按 [careful] 的范围停(更久);
+ * - 停留从Previous match动作做完算起,ModelThink、Reading the screen花掉的Time都算在内,只补不够的部分。
+ * - 这个 App 的实际节奏是 [AppTempo.CAREFUL](Settings里Human-like、按Apply覆盖、App 知识Speak它限制浏览Fast慢)时按 [careful] 的范围停(更久);
  *   [AppTempo.FAST] 的 App 里做完的动作不记停留,还把之前Remember的清掉:里面不等,出去也不补旧的停留。
  * - 限制浏览Fast慢的 App([capped] 为真)Use到New的一屏的次数照样记;给了 [screenCap] 时一个任务里Use屏至多这么多次,到了之后 [capReached] 为真,
- *   Calls方不再Use屏;User答过话([userAnswered])后重New计数;本任务在这个 App 里做成过对外动作([outwardDone],Send", "Submit一类)
- *   之后不再设Up限。Default不设Up限([screenCap] 为 null):硬Stop来问人会让读", "汇总一类的任务和没人在旁边的任务做不完,
+ *   Calls方不再Use屏;User答过话([userAnswered])后重New计数;本任务在这个 App 里做成过对外动作([outwardDone],Send、Submit一类)
+ *   之后不再设Up限。Default不设Up限([screenCap] 为 null):硬Stop来问人会让读、汇总一类的任务和没人在旁边的任务做不完,
  *   被拦的风险靠更久的停留去压。和Web一页一页看的节奏([com.wangzan101.vexia_zovex.core.cap.web.PagePacing])是同一套Speak法。
  *
- * [Off] 从不Wait,也不设Up限(「Fast」", "Test", "不需要节奏的Calls方用它)。
+ * [Off] 从不Wait,也不设Up限(「Fast」、Test、不需要节奏的Calls方用它)。
  */
 class AppPacing(
     private val random: Random?,
@@ -74,7 +74,7 @@ class AppPacing(
     /**
      * 在 [app](Package名;不知道为 null)里Done一个Change动屏幕的动作:[newScreen] 是Use到了New的一屏,
      * [counts] 时this screen算进限制浏览Fast慢的 App 的屏数(往Down滚读同一页余Down的Content不算)。
-     * [tempo] 是这个 App 的实际节奏([AppTempo.FAST] 的不记停留),[capped] Speak它是否限制浏览Fast慢(计屏数", "受Up限)。
+     * [tempo] 是这个 App 的实际节奏([AppTempo.FAST] 的不记停留),[capped] Speak它是否限制浏览Fast慢(计屏数、受Up限)。
      */
     @Synchronized
     fun noteAction(app: String?, nowMs: Long, newScreen: Boolean, tempo: AppTempo = AppTempo.NORMAL, counts: Boolean = newScreen, capped: Boolean = false) {
@@ -111,18 +111,18 @@ class AppPacing(
     @Synchronized
     fun screensIn(app: String): Int = screens[app] ?: 0
 
-    /** [app] Use到New的一屏的次数已到Up限([capped] 的 App 才查):再Use屏之前要先Stop(User答应了再看)。普通 App", "做过对外动作的 App", "[Off] 恒为 false。 */
+    /** [app] Use到New的一屏的次数已到Up限([capped] 的 App 才查):再Use屏之前要先Stop(User答应了再看)。普通 App、做过对外动作的 App、[Off] 恒为 false。 */
     @Synchronized
     fun capReached(app: String?, capped: Boolean): Boolean =
         random != null && app != null && capped && app !in outward && screenCap != null && screensIn(app) >= screenCap
 
-    /** 本任务在 [app] 里做了一次对外动作(Send", "Submit):这个 App 余Down的Time里不再设屏数Up限。 */
+    /** 本任务在 [app] 里做了一次对外动作(Send、Submit):这个 App 余Down的Time里不再设屏数Up限。 */
     @Synchronized
     fun outwardDone(app: String) {
         if (random != null) outward += app
     }
 
-    /** User答过话(Answer了追问", "交回了接管):各 App 的屏数重New算。 */
+    /** User答过话(Answer了追问、交回了接管):各 App 的屏数重New算。 */
     @Synchronized
     fun userAnswered() = screens.clear()
 

@@ -163,7 +163,7 @@ class A11yInputMethodStateTest {
     @Test fun unknownOffsetUsesSelectAllAndVerifiesBeforeCommitForEmptyAndNonEmptyFields() {
         // WebView / Chromium Default回退恒Back offset = -1:空框与非空框都应走 selectAll + 复核 + commit + 读回。
         val webConn = FakeConnection().apply {
-            value = EditorText(" ", UNKNOWN_OFFSET, 0, 0)
+            value = EditorText("", UNKNOWN_OFFSET, 0, 0)
             onSelectAll = {
                 val cur = requireNotNull(value)
                 value = EditorText(cur.text, UNKNOWN_OFFSET, 0, cur.text.length)
@@ -175,7 +175,7 @@ class A11yInputMethodStateTest {
         }
         state.start(owner.packageName, InputType.TYPE_CLASS_TEXT, owner, webConn)
         val emptyEditor = state.editor(owner) { owner }!!
-        assertEquals(" ", emptyEditor.read())
+        assertEquals("", emptyEditor.read())
         assertEquals(Delivery.Sent, emptyEditor.replace("YouOK"))
         assertEquals("YouOK", emptyEditor.read())
         assertEquals("YouOK", state.editor(owner) { owner }!!.readAfterCommit())
@@ -196,7 +196,7 @@ class A11yInputMethodStateTest {
     @Test fun unknownOffsetFailsClosedToFallbackWhenSelectAllRevealsLongerOrTruncatedText() {
         // 空框Select all后若露出原正文,Speak明此前窗口并非完整空框,必须安全退回 Fallback。
         val emptyRevealed = FakeConnection().apply {
-            value = EditorText(" ", UNKNOWN_OFFSET, 0, 0)
+            value = EditorText("", UNKNOWN_OFFSET, 0, 0)
             onSelectAll = { value = EditorText("hidden", UNKNOWN_OFFSET, 0, 6) }
         }
         state.start(owner.packageName, InputType.TYPE_CLASS_TEXT, owner, emptyRevealed)
@@ -205,7 +205,7 @@ class A11yInputMethodStateTest {
         assertEquals(1, emptyRevealed.selectAlls)
         assertTrue(emptyRevealed.commits.isEmpty())
 
-        // 非空框Select all后若正文变长", "截断or出现正偏移,必须安全退回 Fallback。
+        // 非空框Select all后若正文变长、截断or出现正偏移,必须安全退回 Fallback。
         val grewConn = FakeConnection().apply {
             value = EditorText("tail", UNKNOWN_OFFSET, 4, 4)
             onSelectAll = { value = EditorText("head tail", UNKNOWN_OFFSET, 0, 9) }
@@ -356,16 +356,16 @@ class A11yInputMethodStateTest {
         val hintField = uiField(name = "Search商品", hint = true, placeholder = "Search商品")
         assertEquals(hintField.copy(name = "蓝牙耳机", hint = false), applyCommitReadback(hintField, "蓝牙耳机"))
         assertEquals(hintField.copy(name = "Search商品", hint = false), applyCommitReadback(hintField, "Search商品"))
-        assertEquals(hintField, applyCommitReadback(hintField, " "))
+        assertEquals(hintField, applyCommitReadback(hintField, ""))
 
         val hintWithoutPlaceholder = uiField(name = "请Input", hint = true, placeholder = null)
-        assertEquals(hintWithoutPlaceholder, applyCommitReadback(hintWithoutPlaceholder, " "))
+        assertEquals(hintWithoutPlaceholder, applyCommitReadback(hintWithoutPlaceholder, ""))
 
         val frozenWithPlaceholder = uiField(name = "旧Text", hint = false, placeholder = "Search商品")
-        assertEquals(frozenWithPlaceholder.copy(name = "Search商品", hint = true), applyCommitReadback(frozenWithPlaceholder, " "))
+        assertEquals(frozenWithPlaceholder.copy(name = "Search商品", hint = true), applyCommitReadback(frozenWithPlaceholder, ""))
 
         val frozenWithoutPlaceholder = uiField(name = "旧Text", hint = false, placeholder = null)
-        assertEquals(frozenWithoutPlaceholder.copy(name = " ", hint = false), applyCommitReadback(frozenWithoutPlaceholder, " "))
+        assertEquals(frozenWithoutPlaceholder.copy(name = "", hint = false), applyCommitReadback(frozenWithoutPlaceholder, ""))
     }
 
     @Test fun shouldBlockInputPackageStopsBlankDeniedAndSensitiveOwnUiEarly() {

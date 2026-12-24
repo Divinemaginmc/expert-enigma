@@ -67,7 +67,7 @@ class DeskPromptTest {
         assertTrue(DeskPrompt.phone("goal: x", "policy").contains(LlmBrain.SPOKEN_STYLE))
     }
 
-    /** 背景附注", "进展Notifications", "迟到结果的Mark在Notes词里要和代码一致,否则Model认不出它们。 */
+    /** 背景附注、进展Notifications、迟到结果的Mark在Notes词里要和代码一致,否则Model认不出它们。 */
     @Test fun userPromptExplainsTheMarkersTheBrainUses() {
         val prompt = DeskPrompt.user(spoken = false)
         assertTrue(prompt.contains(LlmBrain.BACKGROUND_PREFIX.substringBefore('.').trimStart('[')))
@@ -79,7 +79,7 @@ class DeskPromptTest {
         assertEquals(DeskPrompt.user(false), DeskPrompt.user(false))
     }
 
-    // User在Persona页Change了Nickname", "选了Talk方式:前台和Background一样带Up(Nickname进身份句,Persona层在Tools索引之前", "原样一整块)
+    // User在Persona页Change了Nickname、选了Talk方式:前台和Background一样带Up(Nickname进身份句,Persona层在Tools索引之前、原样一整块)
     @Test fun aRenamedPersonaCarriesTheNameAndTheLayer() {
         val layer = PersonaPrompt.layer("温柔", "Talk温柔一点，多用短句。", assistant = "Small薇")!!
         val persona = DeskPersona("Small薇", layer)
@@ -130,7 +130,7 @@ class DeskPromptTest {
     }
 
     private companion object {
-        /** 一段字面意义Up的索引:这份Test只看它接在哪里", "每次一字不差,不关心里面列了什么。 */
+        /** 一段字面意义Up的索引:这份Test只看它接在哪里、每次一字不差,不关心里面列了什么。 */
         const val INDEX = "Work tools (what a task you dispatch can use; you cannot call them yourself):\n\nGeneral:\n- wait"
     }
 }

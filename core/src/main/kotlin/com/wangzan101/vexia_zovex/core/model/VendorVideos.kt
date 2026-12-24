@@ -14,7 +14,7 @@ import okhttp3.Request
 
 /*
  * 各家「Submit → 轮询」VideoAPI type,照Official documentation(2026-12 核对)写。流程和计费安全在 [AsyncVideoModel]。
- * 只认官方Address:Chat预设的Address(兼容模式路径)or文档写明的主机;Medium转", "Custom URL不认。
+ * 只认官方Address:Chat预设的Address(兼容模式路径)or文档写明的主机;Medium转、Custom URL不认。
  */
 
 private fun hostOf(baseUrl: String) = baseUrl.trim().toHttpUrlOrNull()?.takeIf { it.isHttps && it.port == 443 }
@@ -211,7 +211,7 @@ object ZhipuCogVideo : VideoBackend {
 /**
  * 硅基流动:POST `/v1/video/submit` → `requestId`;POST `/v1/video/status`(body 带 requestId),
  * Status InQueue / InProgress / Succeed / Failed,OK后 `results.videos[0].url`(1 Small时内有效,Calls方立即Download)。
- * 只出 720P(1280x720", "720x1280", "960x960),一段约 5 秒;图生Video的首帧只收 base64。
+ * 只出 720P(1280x720、720x1280、960x960),一段约 5 秒;图生Video的首帧只收 base64。
  */
 object SiliconFlowVideo : VideoBackend {
     override val id = "siliconflow-video"

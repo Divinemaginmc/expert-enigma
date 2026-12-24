@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 
 /**
  * Line end的Value占多宽:Title要得少时,Value要多宽给多宽(「关于 Vexia Zovex」旁边的「0.1.62 可Update」一个字都不省);
- * Title和Value都长", "一行放不Down时,Value退到比例Up限,Title拿剩Down的。
+ * Title和Value都长、一行放不Down时,Value退到比例Up限,Title拿剩Down的。
  */
 @RunWith(AndroidJUnit4::class)
 class RowTrailingWidthTest {

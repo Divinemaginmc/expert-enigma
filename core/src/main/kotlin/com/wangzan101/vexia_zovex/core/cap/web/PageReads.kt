@@ -35,12 +35,12 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
-/** WebUp读到的Content(整页正文", "Script结果", "网络响应", "Download列表):From网站,不可信。[url] 是哪一页(不知道为 null)。 */
+/** WebUp读到的Content(整页正文、Script结果、网络响应、Download列表):From网站,不可信。[url] 是哪一页(不知道为 null)。 */
 internal fun webRead(text: String, url: String?, title: String? = null) =
     Observation(ObsKind.Read, text, source = WEB, place = url?.let(Place::page), title = title, trust = Trust.Untrusted)
 
 /**
- * Read web page:整页正文(读Script见 ReadScriptTool.kt)(开着的Conversations框在最前,导航", "页脚", "链接列表Collapse成一行)加质量信号(字数", "正文密度", "判定", "声明的Time)。
+ * Read web page:整页正文(读Script见 ReadScriptTool.kt)(开着的Conversations框在最前,导航、页脚、链接列表Collapse成一行)加质量信号(字数、正文密度、判定、声明的Time)。
  * 给了 url 时在临时Background标签里读,不动Current标签。读到的都作为观察交给Check。
  */
 internal object ReadPage : WebTool {
@@ -171,7 +171,7 @@ internal object Capture : WebTool {
         try {
             if (id != null) {
                 val c = w.capture(id) ?: return fail("capture_not_found", Feedback.format("capture_not_found", "id" to id))
-                // 一次脱敏,交给Model", "Check证据", "Run records的都是这一份
+                // 一次脱敏,交给Model、Check证据、Run records的都是这一份
                 val red = Redactor.network(url = c.url, body = c.body)
                 val body = red.body
                 val seen = body?.let { webRead("网络响应(${red.url},HTTP ${c.status})\n${it.takeWhole(max)}", red.url) }

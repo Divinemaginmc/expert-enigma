@@ -34,8 +34,8 @@ import org.junit.runner.RunWith
 import javax.crypto.KeyGenerator
 
 /**
- * Images", "Video model页:AddedProviders的Model直接单选,选Medium的那一行Right边是「Try / Try」;
- * 一家能做的都没接时列「Can do this, not added yet」;以前单独加的Server列成一组", "能删;可灵在Video页有自己的填 Key 页。
+ * Images、Video model页:AddedProviders的Model直接单选,选Medium的那一行Right边是「Try / Try」;
+ * 一家能做的都没接时列「Can do this, not added yet」;以前单独加的Server列成一组、能删;可灵在Video页有自己的填 Key 页。
  * 测完把两页的Settings还原。
  */
 @RunWith(AndroidJUnit4::class)
@@ -89,7 +89,7 @@ class MediaServiceScreenTest {
     @Test fun anOldImageServiceIsAGroupThatTakesATypedModelAndCanBeDeleted() {
         val service = ImageService("image-service-1", "relay.example.com", "https://relay.example.com/v1", ImageProtocol.OpenAiImages)
         prefs.edit().putString("image_settings",
-            " ""{"services":[{"id":"${service.id}","name":"${service.name}","baseUrl":"${service.baseUrl}","protocol":"${service.protocol.wire}"}]}" "",
+            """{"services":[{"id":"${service.id}","name":"${service.name}","baseUrl":"${service.baseUrl}","protocol":"${service.protocol.wire}"}]}""",
         ).commit()
         compose.setContent { VexiaZovexTheme { ImageModelScreen(store(), onBack = {}) } }
         compose.onNodeWithText("relay.example.com").assertExists()

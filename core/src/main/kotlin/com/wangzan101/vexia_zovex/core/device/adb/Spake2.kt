@@ -7,10 +7,10 @@ import java.security.SecureRandom
 /**
  * adb None线Pairing用的 SPAKE2 变体(edwards25519 + SHA-512)。必须和DeviceUp的实现逐字节一致:
  * - 私钥 = (64 字节随机数 mod L) × 8,乘以余因子;
- * - 口令标量 = SHA-512(口令) mod L,再按Low三位依次加 L", "2L", "4L,使它成为 8 的倍数(与Device端的历史修正一致);
+ * - 口令标量 = SHA-512(口令) mod L,再按Low三位依次加 L、2L、4L,使它成为 8 的倍数(与Device端的历史修正一致);
  * - Send P* = 私钥·B + 口令标量·(甲方用 M,乙方用 N);
- * - 共享密钥 = SHA-512(每段带 8 字节Small端长度前缀:甲名", "乙名", "甲Messages", "乙Messages", "私钥·(Q* − 口令标量·Other party常量)", "SHA-512(口令))。
- * M", "N 由公开种子串推导,见 [SEED_M]/[SEED_N];Test里重New推导并核对。
+ * - 共享密钥 = SHA-512(每段带 8 字节Small端长度前缀:甲名、乙名、甲Messages、乙Messages、私钥·(Q* − 口令标量·Other party常量)、SHA-512(口令))。
+ * M、N 由公开种子串推导,见 [SEED_M]/[SEED_N];Test里重New推导并核对。
  */
 class Spake2(
     private val role: Role,

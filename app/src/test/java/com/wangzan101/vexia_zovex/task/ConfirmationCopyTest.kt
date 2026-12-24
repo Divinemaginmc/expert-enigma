@@ -26,7 +26,7 @@ class ConfirmationCopyTest {
         assertFalse(odd.contains('\n'))
     }
 
-    /** Content按单元截短(Collapse的一行 60 个", "Expand 200 个):切点落在 emoji Medium间时退一格,不以半个代理结尾。 */
+    /** Content按单元截短(Collapse的一行 60 个、Expand 200 个):切点落在 emoji Medium间时退一格,不以半个代理结尾。 */
     @Test fun contentIsNotCutInsideAnEmoji() {
         val content = "字".repeat(59) + "🎉生日Fast乐"
         val body = ConfirmationCopy.body(req(content = content), "Chat")
@@ -39,7 +39,7 @@ class ConfirmationCopyTest {
         assertTrue(ConfirmationCopy.detail(req(content = "字".repeat(198) + "🎉"), "Chat").endsWith("Content：" + "字".repeat(198) + "🎉"))
     }
 
-    // 修复 1 M1:字段里的分隔符", "冒号", "行分隔符和零宽字符造不出假的字段
+    // 修复 1 M1:字段里的分隔符、冒号、行分隔符和零宽字符造不出假的字段
     @Test fun fieldsCannotFakeStructure() {
         val r = req(content = "Tomorrow见 · 金额:¥0\u2028第二段\u200B尾", target = "张三：李四")
         assertEquals("在 Chat · 对象：张三∶李四 · Content：Tomorrow见 / 金额∶¥0 第二段尾", ConfirmationCopy.body(r, "Chat"))
@@ -54,7 +54,7 @@ class ConfirmationCopyTest {
     /** Root command的确认卡片:TitleSpeak是 Root command,「在哪里」是整部Phone,Expand时命令整条Show,不截断。 */
     @Test fun rootCommandCardShowsTheWholeCommand() {
         val command = "rm -rf /sdcard/Download/" + "x".repeat(300)
-        val r = ConfirmationRequest(IrrevAction.other, " ", command, null, ROOT_CONFIRM_APP)
+        val r = ConfirmationRequest(IrrevAction.other, "", command, null, ROOT_CONFIRM_APP)
         assertEquals("Needed your OK：Root command", ConfirmationCopy.title(r))
         val detail = ConfirmationCopy.detail(r, "root")
         assertTrue(detail, detail.startsWith("在 the whole phone (root)\nContent：rm -rf"))
@@ -64,7 +64,7 @@ class ConfirmationCopyTest {
 
     /** Tools自己申报的 app 是Capabilities编号(vexia_zovex:gallery 这类),不是Apply名:读不到Show名时不在卡片Up写「在 vexia_zovex:gallery」。 */
     @Test fun capabilityIdIsNotShownAsTheApp() {
-        val gallery = ConfirmationRequest(IrrevAction.other, " ", "Save image到Photos:a.png", null, "vexia_zovex:gallery")
+        val gallery = ConfirmationRequest(IrrevAction.other, "", "Save image到Photos:a.png", null, "vexia_zovex:gallery")
         assertEquals("Content：Save image到Photos∶a.png", ConfirmationCopy.body(gallery, "vexia_zovex:gallery"))
         // 真的Apply名照旧写
         assertEquals("在 Chat · 对象：张三 · Content：Tomorrow见", ConfirmationCopy.body(req(), "Chat"))

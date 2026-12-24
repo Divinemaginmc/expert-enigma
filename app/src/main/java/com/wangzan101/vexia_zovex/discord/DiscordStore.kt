@@ -21,10 +21,10 @@ data class DiscordAccount(
     val botToken: String,
     val botUserId: String,
     val botUsername: String,
-    val botDisplayName: String = " ",
+    val botDisplayName: String = "",
     val applicationId: String,
     val ownerUserId: String,
-    val ownerUsername: String = " ",
+    val ownerUsername: String = "",
     val dmChannelId: String,
     val enabled: Boolean = true,
 )
@@ -86,7 +86,7 @@ class DiscordStore internal constructor(
         return acc.ownerUserId == userId && acc.dmChannelId == channelId
     }
 
-    /** 已绑定", "Open着,且是主人的私信Conversations,or群聊开关还让收的群里那一方。 */
+    /** 已绑定、Open着,且是主人的私信Conversations,or群聊开关还让收的群里那一方。 */
     @Synchronized fun accepts(peer: ChannelPeer): Boolean {
         val acc = _account.value ?: return false
         if (!acc.enabled || peer.channelId != DiscordChannel.ID) return false

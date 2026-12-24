@@ -29,7 +29,7 @@ import org.junit.Test
 import org.junit.rules.ExternalResource
 import com.wangzan101.vexia_zovex.settings.ui.models.edit
 
-/** 真机完整链路：固定ModelReply，真实 TaskRun", "Virtual display", "系统Settings与触控Input。 */
+/** 真机完整链路：固定ModelReply，真实 TaskRun、Virtual display、系统Settings与触控Input。 */
 class InlineScreenControlDeviceTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
     private val ctx = instr.targetContext
@@ -67,7 +67,7 @@ class InlineScreenControlDeviceTest {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun fit(run: com.wangzan101.vexia_zovex.task.TaskRun) {
-        var lastState = " "
+        var lastState = ""
         try { compose.waitUntil(15_000) {
             val area = compose.onNodeWithTag("operation-screen-viewport").fetchSemanticsNode().boundsInRoot
             val display = ctx.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(run.displayId.value)
@@ -91,7 +91,7 @@ class InlineScreenControlDeviceTest {
             testConversation = vm.ui.value.conversationId
         }
         model.awaitCall()
-        model.feed("phone_launch_app", " ""{"package":"com.android.settings"}" "")
+        model.feed("phone_launch_app", """{"package":"com.android.settings"}""")
         model.awaitCall()
         model.feed("phone_observe")
         model.awaitCall()

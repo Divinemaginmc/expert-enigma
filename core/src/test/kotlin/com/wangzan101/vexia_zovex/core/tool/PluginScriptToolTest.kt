@@ -56,47 +56,47 @@ class PluginScriptToolTest {
     private fun call(name: String, args: String) = Part.ToolCall("c1", name, args)
 
     @Test fun executesScriptAndParsesJsonResult() = runTest {
-        val runner = FakeRunner(ScriptResult(0, " ""{"ok":true,"translation":"YouOK"}" "", " ", false))
+        val runner = FakeRunner(ScriptResult(0, """{"ok":true,"translation":"YouOK"}""", "", false))
         val d = toolDispatcher(FakeScreen(), pluginTools = listOf(spec()), pluginScriptRunner = runner)
-        val r = d.execute(call("plugin_vexia_zovex_translate_translate", " ""{"text":"hi"}" ""), ActionPass()).content
+        val r = d.execute(call("plugin_vexia_zovex_translate_translate", """{"text":"hi"}"""), ActionPass()).content
         assertEquals("YouOK", (r["translation"] as JsonPrimitive).content)
         assertEquals("true", (r["ok"] as JsonPrimitive).content)
     }
 
     @Test fun argsWrittenToFileAndPassed() = runTest {
-        val runner = FakeRunner(ScriptResult(0, " ""{"ok":true}" "", " ", false))
+        val runner = FakeRunner(ScriptResult(0, """{"ok":true}""", "", false))
         val d = toolDispatcher(FakeScreen(), pluginTools = listOf(spec()), pluginScriptRunner = runner)
-        d.execute(call("plugin_vexia_zovex_translate_translate", " ""{"text":"hi"}" ""), ActionPass())
+        d.execute(call("plugin_vexia_zovex_translate_translate", """{"text":"hi"}"""), ActionPass())
         val parsed = Json.parseToJsonElement(runner.argsContent!!) as JsonObject
         assertEquals("hi", parsed["text"]!!.jsonPrimitive.content)
         assertEquals("translate.sh", runner.script!!.name)
     }
 
     @Test fun argsFileWrittenToProvidedDir() = runTest {
-        val runner = FakeRunner(ScriptResult(0, " ""{"ok":true}" "", " ", false))
+        val runner = FakeRunner(ScriptResult(0, """{"ok":true}""", "", false))
         val d = toolDispatcher(FakeScreen(), pluginTools = listOf(spec()), pluginScriptRunner = runner, pluginArgsDir = tmp.root)
-        d.execute(call("plugin_vexia_zovex_translate_translate", " ""{"text":"hi"}" ""), ActionPass())
+        d.execute(call("plugin_vexia_zovex_translate_translate", """{"text":"hi"}"""), ActionPass())
         assertTrue(runner.argsPath!!.startsWith(tmp.root.absolutePath + File.separator))
     }
 
     @Test fun nonJsonStdoutIsCleanFailure() = runTest {
-        val runner = FakeRunner(ScriptResult(0, "garbage", " ", false))
+        val runner = FakeRunner(ScriptResult(0, "garbage", "", false))
         val d = toolDispatcher(FakeScreen(), pluginTools = listOf(spec()), pluginScriptRunner = runner)
-        val r = d.execute(call("plugin_vexia_zovex_translate_translate", " ""{"text":"hi"}" ""), ActionPass()).content
+        val r = d.execute(call("plugin_vexia_zovex_translate_translate", """{"text":"hi"}"""), ActionPass()).content
         assertEquals("false", (r["ok"] as JsonPrimitive).content)
         assertEquals("bad_output", (r["error"] as JsonPrimitive).content)
     }
 
     @Test fun timeoutReported() = runTest {
-        val runner = FakeRunner(ScriptResult(124, " ", " ", timedOut = true))
+        val runner = FakeRunner(ScriptResult(124, "", "", timedOut = true))
         val d = toolDispatcher(FakeScreen(), pluginTools = listOf(spec()), pluginScriptRunner = runner)
-        val r = d.execute(call("plugin_vexia_zovex_translate_translate", " ""{"text":"hi"}" ""), ActionPass()).content
+        val r = d.execute(call("plugin_vexia_zovex_translate_translate", """{"text":"hi"}"""), ActionPass()).content
         assertEquals("false", (r["ok"] as JsonPrimitive).content)
         assertEquals("timed_out", (r["error"] as JsonPrimitive).content)
     }
 
     @Test fun normalizesDefsRefsAndAnyOfInPluginSchema() = runTest {
-        val schemaJson = Json.parseToJsonElement(" ""
+        val schemaJson = Json.parseToJsonElement("""
             {
               "type": "object",
               "${'$'}defs": {
@@ -112,7 +112,7 @@ class PluginScriptToolTest {
               },
               "required": ["target"]
             }
-        " "".trimIndent()) as JsonObject
+        """.trimIndent()) as JsonObject
         val pluginSpec = PluginToolSpec(
             name = "plugin_vexia_zovex_demo_lookup",
             description = "lookup item",
@@ -122,7 +122,7 @@ class PluginScriptToolTest {
             timeoutSec = 30,
             risk = Risk.Read,
         )
-        val runner = FakeRunner(ScriptResult(0, " ""{"ok":true}" "", " ", false))
+        val runner = FakeRunner(ScriptResult(0, """{"ok":true}""", "", false))
         val d = toolDispatcher(FakeScreen(), pluginTools = listOf(pluginSpec), pluginScriptRunner = runner)
         val defSpec = d.definitions().first { it.name == "plugin_vexia_zovex_demo_lookup" }
         val parsed = Json.parseToJsonElement(defSpec.parametersJsonSchema).jsonObject
@@ -137,7 +137,7 @@ class PluginScriptToolTest {
     }
 
     @Test fun toolNamePrefixedAndOffered() = runTest {
-        val runner = FakeRunner(ScriptResult(0, " ""{"ok":true}" "", " ", false))
+        val runner = FakeRunner(ScriptResult(0, """{"ok":true}""", "", false))
         val d = toolDispatcher(FakeScreen(), pluginTools = listOf(spec()), pluginScriptRunner = runner)
         assertTrue(d.definitions().any { it.name == "plugin_vexia_zovex_translate_translate" })
     }

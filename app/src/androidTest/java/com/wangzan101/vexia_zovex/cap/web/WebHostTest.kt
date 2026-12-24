@@ -72,7 +72,7 @@ class WebHostTest {
     private fun topResumed(): String? {
         val lines = DeviceSupport.sh("dumpsys activity activities").lines().map { it.trim() }
         return lines.firstOrNull { it.startsWith("topResumedActivity") || it.startsWith("mTopResumedActivity") }
-            // 有的安卓 11", "12 系统只在摘要里给出Current前台的 Activity
+            // 有的安卓 11、12 系统只在摘要里给出Current前台的 Activity
             ?: lines.firstOrNull { it.startsWith("ResumedActivity:") }
     }
 
@@ -81,7 +81,7 @@ class WebHostTest {
         val before = topResumed()
         assertNotNull("topResumedActivity not found in dumpsys", before)
         assertTrue(tab.load(fixture))
-        assertEquals("\"host\" ", js("document.title"))
+        assertEquals("\"host\"", js("document.title"))
         assertEquals(before, topResumed())
         assertNotEquals(HostMode.Detached, host.mode)
     }
@@ -89,7 +89,7 @@ class WebHostTest {
     @Test
     fun pageThinksItIsVisible() = runBlocking<Unit> {
         assertTrue(tab.load(fixture))
-        assertEquals("\"visible\" ", js("document.visibilityState"))
+        assertEquals("\"visible\"", js("document.visibilityState"))
     }
 
     @Test

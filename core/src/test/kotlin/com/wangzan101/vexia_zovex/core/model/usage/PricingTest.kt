@@ -19,7 +19,7 @@ class PricingTest {
     @Test fun calculatesCachePricesAndOnlyShowsARangeInPossiblePeakWindows() {
         val usage = Usage(1_000_000, 1_000_000, 500_000)
         val cost = RunCost()
-        // BeijingTime周一 09:00", "12:00 和周日 09:00，只有第一笔在可能的High峰窗口内。
+        // BeijingTime周一 09:00、12:00 和周日 09:00，只有第一笔在可能的High峰窗口内。
         cost.add(DeepSeekTariff, "deepseek-flash", Instant.parse("2026-11-02T01:00:00Z"), usage, 1)
         cost.add(DeepSeekTariff, "deepseek-flash", Instant.parse("2026-11-02T04:00:00Z"), usage, 1)
         cost.add(DeepSeekTariff, "deepseek-v4-flash", Instant.parse("2026-11-01T01:00:00Z"), usage, 1)
@@ -89,7 +89,7 @@ class PricingTest {
         assertEquals(cost, decoded.cost)
         val metrics = checkNotNull(RunMetrics.of(listOf(
             RunEvent.TaskStarted(0, "查天气", "deepseek-flash"),
-            RunEvent.ModelReply(5, 1, " ", null, null, 10, 5, 0, 4),
+            RunEvent.ModelReply(5, 1, "", null, null, 10, 5, 0, 4),
             decoded,
         )))
         assertEquals(cost, metrics.cost)
@@ -97,12 +97,12 @@ class PricingTest {
         assertEquals(21L, ConversationTokens.turn(metrics, includeSideCalls = true))
         assertNull((RunEvent.decode(RunEvent.encode(tally.event(10))) as RunEvent.ModelCalls).cost)
         // Rename chat前的Records(deepSeekCost / minCny / maxCny)照旧读出
-        val old = " ""{"type":"model_calls","atMs":1,"calls":1,"unreported":0,"inputTokens":1,"outputTokens":1,"cachedTokens":0,"deepSeekCost":{"minCny":"0.1","maxCny":"0.2"}}" ""
+        val old = """{"type":"model_calls","atMs":1,"calls":1,"unreported":0,"inputTokens":1,"outputTokens":1,"cachedTokens":0,"deepSeekCost":{"minCny":"0.1","maxCny":"0.2"}}"""
         assertEquals(TaskCost("0.1", "0.2", currency = "CNY"), (RunEvent.decode(old) as RunEvent.ModelCalls).cost)
     }
 
     private val time = Instant.parse("2026-11-01T01:00:00Z")
-    private val markdown = " ""
+    private val markdown = """
         | Model | Model | Model | deepseek-flash(1) | deepseek-v4-pro |
         | --- | --- | --- | --- | --- |
         | 价格(2) | 百万tokensInput / （Cache hits） | 空闲时段 | 0.20元 | 0.80元 |
@@ -113,6 +113,6 @@ class PricingTest {
         | 价格(2) | 百万tokensOutput | High峰时段 | 6元 | 16元 |
 
         (1) 旧名 `deepseek-v4-flash` 按 Flash 价格计费。
-        (2) BeijingTime周一至周五（不含Medium国法定节假日）9:00 - 12:00", "14:00 - 18:00 为High峰时段。
-    " "".trimIndent()
+        (2) BeijingTime周一至周五（不含Medium国法定节假日）9:00 - 12:00、14:00 - 18:00 为High峰时段。
+    """.trimIndent()
 }

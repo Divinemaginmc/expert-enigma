@@ -32,7 +32,7 @@ import com.wangzan101.vexia_zovex.core.model.TtsResponse
 import com.wangzan101.vexia_zovex.core.testing.SANDBOX_TOOLS
 import com.wangzan101.vexia_zovex.core.testing.WEB_TOOLS
 
-/** 由Tools声明的风险推出的分类,和Change成声明之前按Name列的表一样;Phone", "Web两套屏幕Tools各有一份同样的动词。 */
+/** 由Tools声明的风险推出的分类,和Change成声明之前按Name列的表一样;Phone、Web两套屏幕Tools各有一份同样的动词。 */
 class ToolRiskTest {
     private fun both(vararg verbs: String) = verbs.flatMap { listOf("phone_$it", "web_$it") }.toSet()
 
@@ -75,7 +75,7 @@ class ToolRiskTest {
                 "phone_data_read", "phone_data_write", "sms_send", "copy_media_to_workspace",
                 "miniapp_open", "miniapp_query", "miniapp_run", "miniapp_undo", "miniapp_save", "skydive_operate")
         assertEquals(refused, allTools().filter { !it.readOnly }.map { it.name }.toSet())
-        // Root command", "通话Tools都只在给了Port时登记:各给一个,所有Tools都在
+        // Root command、通话Tools都只在给了Port时登记:各给一个,所有Tools都在
         val d = allCapabilitiesDispatcher()
         for (name in names) {
             val r = d.executeRead(Part.ToolCall("c", name, "{}")).content

@@ -29,10 +29,10 @@ data class SelfCheckState(
 }
 
 /**
- * 按 [SelfCheck] 的依赖并行跑完每一项:互不依赖的项同时跑(Built-in browser", "Sandbox和Virtual display那一串一起走),
+ * 按 [SelfCheck] 的依赖并行跑完每一项:互不依赖的项同时跑(Built-in browser、Sandbox和Virtual display那一串一起走),
  * 共用同一块Virtual display的动作与观察按先后顺序来(见 [SelfCheck.after])。先要过的没过就Skipped并写明缺哪一项;
  * 每项有自己的时限,整次还有总时限 [budgetMs],每项From时剩多少用多少,Time用完的余Down项记为Skipped。
- * Error按Error记,不Interrupt后面的项。不论跑完", "Error还是被Cancel,Last都调 [SelfCheckPort.release]。
+ * Error按Error记,不Interrupt后面的项。不论跑完、Error还是被Cancel,Last都调 [SelfCheckPort.release]。
  * [state] 随时给出进度,界面照着画。一个实例只跑一次。
  */
 class SelfCheckRunner(
@@ -48,7 +48,7 @@ class SelfCheckRunner(
         _state.value = SelfCheckState(SelfCheckState.Phase.Running)
         try {
             coroutineScope {
-                // 每项跑完(Pass", "Error", "Skippedor被Cancel)就 complete,等它的项再From
+                // 每项跑完(Pass、Error、Skippedor被Cancel)就 complete,等它的项再From
                 val done = SelfCheck.entries.associateWith { CompletableDeferred<Unit>() }
                 for (c in SelfCheck.entries) launch {
                     try {

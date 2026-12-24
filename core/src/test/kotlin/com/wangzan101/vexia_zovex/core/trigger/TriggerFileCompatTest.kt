@@ -9,9 +9,9 @@ import org.junit.Test
 /** 计划Files的Format兼容：后加的字段都有缺省Value，旧Files照读，None的字段也不写出去。 */
 class TriggerFileCompatTest {
     @Test fun oldTriggerFileStillLoads() {
-        // 加Mini apps字段之前写Down的计划Files（None miniappId", "miniappFeed）
-        val old = " ""{"triggers":[{"id":"t1","threadId":"th","goal":"Take a look天气","nextAtMs":1000,"intervalMs":60000}]," "" +
-            " "" "windows":[{"triggerId":"t1","dueAtMs":1000,"claimedAtMs":1000,"state":"Delivered"}]}" ""
+        // 加Mini apps字段之前写Down的计划Files（None miniappId、miniappFeed）
+        val old = """{"triggers":[{"id":"t1","threadId":"th","goal":"Take a look天气","nextAtMs":1000,"intervalMs":60000}],""" +
+            """"windows":[{"triggerId":"t1","dueAtMs":1000,"claimedAtMs":1000,"state":"Delivered"}]}"""
         val snapshot = Json.decodeFromString(TriggerSnapshot.serializer(), old)
         val t = snapshot.triggers.single()
         assertEquals("Take a look天气", t.goal)

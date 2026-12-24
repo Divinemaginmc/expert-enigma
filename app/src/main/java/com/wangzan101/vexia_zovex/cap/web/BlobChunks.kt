@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.cap.web
 
 /**
- * 页面分段交回的 blob Content(base64)。页面报的长度", "每段长度", "累计长度都不信:
+ * 页面分段交回的 blob Content(base64)。页面报的长度、每段长度、累计长度都不信:
  * 报的长度超过 [maxBytes] Use算成 base64 的Up限(每 3 字节 4 个字,另加填充余量)就在分配之前拒掉;
  * 不按报的长度预先分配;每段至多 [chunk] 个字,累计不超过报的长度。
  */
@@ -23,7 +23,7 @@ internal class BlobChunks(private val declared: Int, private val maxBytes: Long,
     val received: Int get() = sb.length
     val complete: Boolean get() = sb.length >= declared
 
-    /** 收Down一段;超长", "超出报的长度时为Error原因。 */
+    /** 收Down一段;超长、超出报的长度时为Error原因。 */
     fun add(part: String): String? {
         if (part.length > chunk) return UNREADABLE
         if (sb.length.toLong() + part.length > declared) return UNREADABLE

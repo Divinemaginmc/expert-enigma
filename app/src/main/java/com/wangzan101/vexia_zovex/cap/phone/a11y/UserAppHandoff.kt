@@ -12,7 +12,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * User屏幕Up正开着的 App:Default把它的任务整个挪进 Vexia Zovex 的屏接着做(停在User那一页,不Open again);
- * 挪不动时退回照常在 Vexia Zovex 的屏UpOpen同一个 App(和以前一样)。做完由 [present] 挪回User的屏", "放在最Up面。
+ * 挪不动时退回照常在 Vexia Zovex 的屏UpOpen同一个 App(和以前一样)。做完由 [present] 挪回User的屏、放在最Up面。
  */
 internal class UserAppHandoff(private val screen: AndroidScreen) {
     /** 从User屏Up接过来的任务;[present] 只挪它。 */
@@ -39,7 +39,7 @@ internal class UserAppHandoff(private val screen: AndroidScreen) {
         screen.markEventClock()
         val moved = runCatching { shell.moveTask(task, id) }.getOrDefault(false)
         if (!moved) {
-            // 挪不动(系统不让", "任务刚没了):退回Today的How-tos,在 Vexia Zovex 的屏UpOpen同一个 App
+            // 挪不动(系统不让、任务刚没了):退回Today的How-tos,在 Vexia Zovex 的屏UpOpen同一个 App
             return@withContext when (val r = screen.openApp(pkg, false)) {
                 is ActionResult.Ok -> r.copy(hint = "Could not take over the user's own window, so $pkg was opened fresh on Vexia Zovex's screen; it may not be on the page the user was on.")
                 else -> r

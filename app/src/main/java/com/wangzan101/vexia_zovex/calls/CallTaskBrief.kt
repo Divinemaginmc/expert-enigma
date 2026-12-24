@@ -9,10 +9,10 @@ import java.util.Collections
 data class CallTaskBrief(
     val goal: String,
     val questions: List<String> = emptyList(),
-    val context: String = " ",
-    val constraints: String = " ",
+    val context: String = "",
+    val constraints: String = "",
     /** 这通Phone属于哪类事,[PhoneCallScene.id];空 = 没Speak。旧RecordsNone这一项,读出来就是空。 */
-    val scene: String = " ",
+    val scene: String = "",
 ) {
     /** 认得出的类别;认不出的旧Valueor空为 null。 */
     val sceneKind: PhoneCallScene? get() = PhoneCallScene.of(scene)

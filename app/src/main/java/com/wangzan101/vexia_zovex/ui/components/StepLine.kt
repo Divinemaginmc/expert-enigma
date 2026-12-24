@@ -36,7 +36,7 @@ private fun StepState.halo(c: VexiaZovexColors) = when (this) {
 
 /**
  * 竖线步骤里的一步:Left边一条 1.5dp 的细线穿过各步,点画在 [dotY] High度(对齐第一行Text的Medium线);
- * 第一步的线从点From", "Last一步的线到点为止,步骤之间线是连续的。Content放在Right边,可以有多行。
+ * 第一步的线从点From、Last一步的线到点为止,步骤之间线是连续的。Content放在Right边,可以有多行。
  */
 @Composable
 fun StepItem(

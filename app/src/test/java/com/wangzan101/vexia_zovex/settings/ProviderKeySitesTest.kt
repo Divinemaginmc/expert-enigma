@@ -17,13 +17,13 @@ class ProviderKeySitesTest {
 
     @Test
     fun `同一主机路径不同也认`() {
-        // Custom表单里Typed in了官方Address", "路径和预设不一样,也按主机认出来
+        // Custom表单里Typed in了官方Address、路径和预设不一样,也按主机认出来
         assertEquals("https://platform.deepseek.com/api_keys", ProviderKeySites.forBaseUrl("https://api.deepseek.com/v1"))
     }
 
     @Test
     fun `同一主机Up Key 不同的接入按Address给各自的申请页`() {
-        // 火山方舟按量计费", "Coding Plan", "Agent Plan 同一个主机,Agent Plan 的专属 Key 在套餐页里拿
+        // 火山方舟按量计费、Coding Plan、Agent Plan 同一个主机,Agent Plan 的专属 Key 在套餐页里拿
         assertEquals("https://ark.volcengine.com/region:cn-beijing/openManagement?advancedActiveKey=model",
             ProviderKeySites.forBaseUrl("https://ark.cn-beijing.volces.com/api/v3"))
         assertEquals("https://ark.volcengine.com/region:cn-beijing/apikey",
@@ -36,13 +36,13 @@ class ProviderKeySitesTest {
     fun `认不出的Address不给链接`() {
         assertNull(ProviderKeySites.forBaseUrl("https://llm.example.com/v1"))
         assertNull(ProviderKeySites.forBaseUrl("http://127.0.0.1:11434/v1"))
-        assertNull(ProviderKeySites.forBaseUrl(" "))
+        assertNull(ProviderKeySites.forBaseUrl(""))
         assertNull(ProviderKeySites.forBaseUrl("not a url"))
     }
 
     @Test
     fun `每个CloudProviders预设都能认出申请页`() {
-        // 官方 Key 申请页暂未确认的预设:显式豁免,确认了就把映射补Up", "从这里去掉
+        // 官方 Key 申请页暂未确认的预设:显式豁免,确认了就把映射补Up、从这里去掉
         val unmapped = setOf("OpenCode Go")
         // Self-hosted(Address on this network)和Custom(空Address)不在内;映射表跟着预设清单走,漏了就Error
         val missing = ProviderPresets.all

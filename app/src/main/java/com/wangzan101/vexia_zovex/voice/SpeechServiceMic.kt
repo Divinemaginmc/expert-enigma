@@ -15,7 +15,7 @@ enum class ServiceMic {
     Missing,
     /** 没申请录音Permissions(可能靠别的办法拿Audio):不DownConclusion。 */
     NotRequested,
-    /** 查不到(这个Apply看不见", "查询Error)。 */
+    /** 查不到(这个Apply看不见、查询Error)。 */
     Unknown,
 }
 
@@ -44,7 +44,7 @@ object SpeechServiceMic {
 
     /**
      * 这次Speech input用的是哪个Apply的Server。点名的就是它([namedPackage]);没点名的是系统设的DefaultSpeech inputServer([defaultPackage],
-     * 没设", "读不出来为 null);本机Speech input([onDevice])用的是系统内部指定的Server,从外面看不出是哪个。认不出来为 null,不拿登记的第一个去猜。
+     * 没设、读不出来为 null);本机Speech input([onDevice])用的是系统内部指定的Server,从外面看不出是哪个。认不出来为 null,不拿登记的第一个去猜。
      */
     fun used(namedPackage: String?, onDevice: Boolean, defaultPackage: () -> String?): String? =
         if (onDevice) null else namedPackage ?: defaultPackage()
@@ -56,7 +56,7 @@ object SpeechServiceMic {
         return SpeechServiceTarget(servicePackage, label(servicePackage))
     }
 
-    /** [missing] 接Up系统:[namedPackage]", "[onDevice] 是这一次Speech input实际用的入口。 */
+    /** [missing] 接Up系统:[namedPackage]、[onDevice] 是这一次Speech input实际用的入口。 */
     fun missing(context: Context, namedPackage: String?, onDevice: Boolean): SpeechServiceTarget? = missing(
         selfGranted = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED,
         servicePackage = used(namedPackage, onDevice) { defaultService(context)?.packageName },
@@ -64,7 +64,7 @@ object SpeechServiceMic {
         label = { label(context, it) },
     )
 
-    /** 系统设的DefaultSpeech inputServer;没设", "读不出来为 null。 */
+    /** 系统设的DefaultSpeech inputServer;没设、读不出来为 null。 */
     fun defaultService(context: Context): ComponentName? = try {
         Settings.Secure.getString(context.contentResolver, DEFAULT_SERVICE)?.takeIf { it.isNotBlank() }?.let(ComponentName::unflattenFromString)
             // Vexia Zovex 是Default数字助理时Default的是它自己的占位Server:这次实际用的是点名的别家,认不出来就不DownConclusion

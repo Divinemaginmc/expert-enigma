@@ -82,7 +82,7 @@ internal class SplashScan(
         return withContext(Dispatchers.IO) { n.refresh() && clickNode(n) }
     }
 
-    /** 有字or可点", "看得见的控件数,数到 [cap] 就停。 */
+    /** 有字or可点、看得见的控件数,数到 [cap] 就停。 */
     suspend fun content(cap: Int): Int? = withContext(Dispatchers.IO) {
         val (pkg, mine) = roots(windows() ?: return@withContext null)
         if (pkg == null) return@withContext 0
@@ -98,7 +98,7 @@ internal class SplashScan(
 
     companion object {
         /**
-         * 系统按「Package含", "不分LargeSmall写」匹配Text和描述。每查一个词都要 App 主线程答一次(刚启动时它正忙,一次几十毫秒),
+         * 系统按「Package含、不分LargeSmall写」匹配Text和描述。每查一个词都要 App 主线程答一次(刚启动时它正忙,一次几十毫秒),
          * 所以每轮只查最常见的两个,其余的隔几轮查一次。
          */
         val TEXTS = listOf("Skipped", "skip")

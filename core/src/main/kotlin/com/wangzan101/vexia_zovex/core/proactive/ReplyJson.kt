@@ -7,9 +7,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * 读主动Capabilities(判定", "归纳)的ModelReply:只认ReplyLast的那个 JSON Value,那才是Model的Conclusion。
- * 前面的(Think的过程", "复述的Notifications)里就算有像答案的对象,也不算:Notifications是第三方写的,复述出来的「答案」可能是注入。
- * 纯函数;只认Standard JSON:没加引号的只能是数字", "true", "false", "null(kotlinx 读树时不查这个,这里另查),
+ * 读主动Capabilities(判定、归纳)的ModelReply:只认ReplyLast的那个 JSON Value,那才是Model的Conclusion。
+ * 前面的(Think的过程、复述的Notifications)里就算有像答案的对象,也不算:Notifications是第三方写的,复述出来的「答案」可能是注入。
+ * 纯函数;只认Standard JSON:没加引号的只能是数字、true、false、null(kotlinx 读树时不查这个,这里另查),
  * 一段以 `[n1, n2]` 结尾的话不算数组。
  */
 internal object ReplyJson {
@@ -35,7 +35,7 @@ internal object ReplyJson {
         if (s.startsWith(FENCE)) {
             val nl = s.indexOf('\n')
             val tag = (if (nl < 0) s else s.substring(0, nl)).substring(FENCE.length).trim()
-            if (tag.isEmpty() || tag.equals("json", ignoreCase = true)) s = if (nl < 0) " " else s.substring(nl + 1)
+            if (tag.isEmpty() || tag.equals("json", ignoreCase = true)) s = if (nl < 0) "" else s.substring(nl + 1)
         }
         s = s.trimEnd()
         if (s.endsWith(FENCE)) s = s.substring(0, s.length - FENCE.length)
@@ -67,7 +67,7 @@ internal object ReplyJson {
 
     private val NUMBER = Regex("-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
 
-    /** 没加引号的Value都是数字", "true", "false", "null。不递归(嵌套很深也不会爆栈)。 */
+    /** 没加引号的Value都是数字、true、false、null。不递归(嵌套很深也不会爆栈)。 */
     private fun standard(root: JsonElement): Boolean {
         val stack = ArrayDeque<JsonElement>()
         stack.addLast(root)

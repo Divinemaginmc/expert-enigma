@@ -82,7 +82,7 @@ class CommandSteerTest {
         val text = d.run("input -d 7 text hi")
         assertTrue(text.ok())
         assertEquals(Feedback["system_command.use_type"], text.hint())
-        // 查Status", "读Settings的命令照常
+        // 查Status、读Settings的命令照常
         assertTrue(d.run("settings get system screen_off_timeout").ok())
         assertTrue(d.run("dumpsys window | grep mCurrentFocus").ok())
         assertEquals(listOf("input -d 7 tap 500 900", "input -d 7 text hi", "settings get system screen_off_timeout", "dumpsys window | grep mCurrentFocus"), screen.ran)
@@ -100,7 +100,7 @@ class CommandSteerTest {
 
     @Test fun refusalStateIsPerRun() = runTest {
         toolDispatcher(Counting()).run("input -d 7 tap 1 1")
-        // New任务New的计数:第一次照样执行", "只提醒
+        // New任务New的计数:第一次照样执行、只提醒
         val fresh = toolDispatcher(Counting()).run("input -d 7 tap 1 1")
         assertTrue(fresh.ok())
         assertEquals(Feedback["system_command.use_tap"], fresh.hint())

@@ -30,7 +30,7 @@ enum class NoteDrop {
     UnknownId,
     /** 一个有效的Notifications id 都None:Speak不出依据的不要。 */
     NoIds,
-    /** 过不了敏感信息关卡(Password", "CAPTCHA", "卡号之类)。 */
+    /** 过不了敏感信息关卡(Password、CAPTCHA、卡号之类)。 */
     Sensitive,
 }
 
@@ -43,11 +43,11 @@ sealed interface NotesResult {
 
 /**
  * 当日Messages归纳的第 1 级:同一个 App 的一批Notifications原文(最多 [LearnTuning.NOTES_BATCH_MAX] 段)→ 几句「发生了什么」。
- * 每句必须指向它依据的那几段Notifications(这一批里的 id),指不Up的不要:Up面几级(当日", "周)只在这些句子Up做,
+ * 每句必须指向它依据的那几段Notifications(这一批里的 id),指不Up的不要:Up面几级(当日、周)只在这些句子Up做,
  * 有依据才能回头核对。只New增句子,不Change写以前的(多次Change写同一段摘要会把错越传越远)。纯逻辑,Model由Calls方给。
  *
- * 防注入和 [NoticeLearn] 一样:只请求一次", "Tools列表是空的", "有超时;NotificationsText都在 [Untrusted] 里;一批只有一个 App;
- * Reply只认结尾的那个 JSON Value([ReplyJson]),严格校验。句子里的URL", "单号", "Phone照原样留着;
+ * 防注入和 [NoticeLearn] 一样:只请求一次、Tools列表是空的、有超时;NotificationsText都在 [Untrusted] 里;一批只有一个 App;
+ * Reply只认结尾的那个 JSON Value([ReplyJson]),严格校验。句子里的URL、单号、Phone照原样留着;
  * 过不了 [SensitiveFilter] 的整句不要。
  */
 class NoticeNotes(private val model: ChatModel, private val language: String, private val timeoutMs: Long = LearnTuning.TIMEOUT_MS) {
@@ -67,7 +67,7 @@ class NoticeNotes(private val model: ChatModel, private val language: String, pr
             currentCoroutineContext().ensureActive()
             return NotesResult.Failed(unreachable = e is ModelError.Network || e is ModelError.Proxy)
         }
-        val text = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+        val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
         return parse(text, entries.size) ?: NotesResult.Failed()
     }
 
@@ -81,7 +81,7 @@ class NoticeNotes(private val model: ChatModel, private val language: String, pr
 
         private fun untrusted(s: String): String = Untrusted.wrap(s.replace(TAG, "(untrusted"))
 
-        /** 发给Model的Input:Language", "Package名,然后逐段列出(几点", "群聊还是私聊是我们自己的,在不可信那一块外面)。 */
+        /** 发给Model的Input:Language、Package名,然后逐段列出(几点、群聊还是私聊是我们自己的,在不可信那一块外面)。 */
         fun buildInput(packageName: String, entries: List<NoticeEntry>, language: String, zone: ZoneId): String = buildString {
             appendLine("Language for notes: $language")
             appendLine("App package: $packageName")
@@ -99,8 +99,8 @@ class NoticeNotes(private val model: ChatModel, private val language: String, pr
         }.trimEnd()
 
         /**
-         * 严格读Reply:结尾的那个 JSON Value得是 `{"notes":[…]}` or直接一个数组;别的写法", "超长的读不出来(null,整批算Error)。
-         * 每句:要有至少一个这一批里的Notifications id", "要有Text;Text清洗", "截到 [LearnTuning.NOTE_MAX]。
+         * 严格读Reply:结尾的那个 JSON Value得是 `{"notes":[…]}` or直接一个数组;别的写法、超长的读不出来(null,整批算Error)。
+         * 每句:要有至少一个这一批里的Notifications id、要有Text;Text清洗、截到 [LearnTuning.NOTE_MAX]。
          */
         fun parse(raw: String, entryCount: Int): NotesResult.Noted? =
             CitedLines.parse(raw, "notes", "e", entryCount, LearnTuning.NOTES_MAX, LearnTuning.NOTE_MAX)?.let { NotesResult.Noted(it.lines, it.dropped) }

@@ -5,9 +5,9 @@ import com.wangzan101.vexia_zovex.core.screen.observation.Untrusted
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Vexia Zovex 主动提议Change进（设计稿 §11.5）：User在场的任务用到Mini apps", "ToolsRemember了信号（`rejected_params` 参数被拒", "
+ * Vexia Zovex 主动提议Change进（设计稿 §11.5）：User在场的任务用到Mini apps、ToolsRemember了信号（`rejected_params` 参数被拒、
  * `raw_sql` 用了Read only SQL）后，交出Answer之后在Background用Light model起草一条建议。这里只管规则：
- * 哪些信号要起草", "给Model的Notes", "Reply怎么收", "登记里留几条。
+ * 哪些信号要起草、给Model的Notes、Reply怎么收、登记里留几条。
  */
 object Suggestions {
     /** 每个Mini apps最多留几条未处理的建议。 */
@@ -35,7 +35,7 @@ object Suggestions {
     }
 
     /**
-     * 给Light model的Notes（`roles/miniapp_suggest.md`）：信号", "Mini apps的名片 [card]", "User这次的话 [userWords]。
+     * 给Light model的Notes（`roles/miniapp_suggest.md`）：信号、Mini apps的名片 [card]、User这次的话 [userWords]。
      * 名片和User的话都Package在 untrusted 里；名片为空（Port没取到）时用清单 [m] 的Name和Speak明顶Up。
      */
     fun prompt(m: MiniAppManifest, card: String, signals: Set<String>, userWords: String): String {
@@ -54,7 +54,7 @@ object Suggestions {
 
     /**
      * ModelReply里的 `{"text":"…","goal":"…"}`（可能Package在Speak明or代码块里）变成一条建议；
-     * 去掉首尾空白后 text 为空or超过 [TEXT_MAX] 字", "goal 为空or超过 [GOAL_MAX] 字", "不是字符串，都为 null。
+     * 去掉首尾空白后 text 为空or超过 [TEXT_MAX] 字、goal 为空or超过 [GOAL_MAX] 字、不是字符串，都为 null。
      */
     fun parse(reply: String, signal: String, nowMs: Long, id: String): Suggestion? {
         val obj = firstJsonObject(reply) ?: return null
@@ -65,7 +65,7 @@ object Suggestions {
         return Suggestion(id, text, goal, signal, nowMs)
     }
 
-    /** 把 [s] 加进登记：只留按Time最New的 [MAX] 条", "最New的在前（同 id 的替Use）；[MiniAppEntry.drafted] Remember这种信号起草的Time（只往后挪）。 */
+    /** 把 [s] 加进登记：只留按Time最New的 [MAX] 条、最New的在前（同 id 的替Use）；[MiniAppEntry.drafted] Remember这种信号起草的Time（只往后挪）。 */
     fun add(entry: MiniAppEntry, s: Suggestion): MiniAppEntry {
         val kept = (entry.suggestions.filter { it.id != s.id } + s).sortedByDescending { it.atMs }.take(MAX)
         val at = maxOf(entry.drafted[s.signal] ?: s.atMs, s.atMs)

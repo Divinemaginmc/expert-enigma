@@ -19,7 +19,7 @@ import com.wangzan101.vexia_zovex.settings.ui.SettingsFocusKey
 import com.wangzan101.vexia_zovex.task.TriggerRuntime
 
 /**
- * Settings › Permissions 一页列的系统Permissions:Vexia Zovex 一直要开着的那一类(用到时才问的Microphone", "Camera", "Photos", "Location", "Install update不在这里)。
+ * Settings › Permissions 一页列的系统Permissions:Vexia Zovex 一直要开着的那一类(用到时才问的Microphone、Camera、Photos、Location、Install update不在这里)。
  * 功能页不再各放一行Permissions,缺了只出一句Notes,点了跳到这一页对应那一行([focusKey])。
  */
 enum class SystemPermission(val focusKey: String) {
@@ -35,11 +35,11 @@ enum class SystemPermission(val focusKey: String) {
     val always: Boolean get() = this in listOf(Accessibility, Notifications, Battery, ExactAlarm)
 }
 
-/** 开着", "部分开着(电池「Optimized」:能干活,只是可能被系统延后)", "没开。 */
+/** 开着、部分开着(电池「Optimized」:能干活,只是可能被系统延后)、没开。 */
 enum class PermissionLevel { On, Partly, Off }
 
 /**
- * 一行的Status:[used] 为 false 时是功能没开", "用不到,不算缺。
+ * 一行的Status:[used] 为 false 时是功能没开、用不到,不算缺。
  * [lowered] 只用于Notifications:开着,但「Needs you」「Task results」有几类被调成不弹出,也算要处理。
  */
 data class PermissionRow(val permission: SystemPermission, val level: PermissionLevel, val used: Boolean, val lowered: Int = 0) {
@@ -103,8 +103,8 @@ object SystemPermissions {
     private fun on(b: Boolean) = if (b) PermissionLevel.On else PermissionLevel.Off
 
     /**
-     * Built-in helper连着时,由它以 shell 身份替 Vexia Zovex 开:Notifications(pm grant)", "电池(Background不Restricted", "白名单)", "Exact alarms(appops)", "Phone", "Contacts。
-     * None障碍", "Notification access各有自己的路子(Settings首页的修复", "Read notifications的Grant),不在这里。
+     * Built-in helper连着时,由它以 shell 身份替 Vexia Zovex 开:Notifications(pm grant)、电池(Background不Restricted、白名单)、Exact alarms(appops)、Phone、Contacts。
+     * None障碍、Notification access各有自己的路子(Settings首页的修复、Read notifications的Grant),不在这里。
      * 助手不在or命令没成Back false,Calls方退回系统的Settings页or请求框。
      */
     suspend fun grantViaHelper(context: Context, p: SystemPermission): Boolean {

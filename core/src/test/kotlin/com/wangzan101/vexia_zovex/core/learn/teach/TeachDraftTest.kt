@@ -78,7 +78,7 @@ class TeachDraftTest {
 
     /** 目标是什么Language，Model就按什么Language写；Skills正文Don’t sendChinese的「观察到」也不能因此丢掉Model稿。 */
     @Test fun modelDraftInTheGoalLanguageIsKeptWithoutChineseEvidenceLabels() = runBlocking {
-        val reply = " ""
+        val reply = """
             ---
             name: xhs-search-save
             display: Search Xiaohongshu and save the first note
@@ -99,7 +99,7 @@ class TeachDraftTest {
             The star turns yellow and a "Saved" toast appears.
             ## 什么时候Stop交给User
             Stop if a login wall appears.
-        " "".trimIndent()
+        """.trimIndent()
         val skill = drafted(reply)
         assertNotNull(skill)
         assertTrue(skill!!.skill.markdown.contains("The star is the third icon in the bottom bar"))
@@ -116,7 +116,7 @@ class TeachDraftTest {
     }
 
     /** ModelSpeak「试跑OK」就不收它的稿：补Up的出处Notes不能把这句话洗白。 */    @Test fun modelClaimingATrialRunFallsBackToTheLocalAssembly() = runBlocking {
-        val reply = " ""
+        val reply = """
             ---
             name: xhs-search-save
             display: Small红书搜装修并收藏
@@ -135,7 +135,7 @@ class TeachDraftTest {
             已经试跑OK，底部Show已收藏。
             ## 什么时候Stop交给User
             遇到Sign in页就停。
-        " "".trimIndent()
+        """.trimIndent()
         val skill = drafted(reply)
         assertNotNull(skill)
         assertFalse("声称试跑OK的Model稿不能收", skill!!.skill.markdown.contains("已经试跑OK"))

@@ -51,9 +51,9 @@ import kotlinx.coroutines.CancellationException
 /**
  * Settings › Model › Video model:和Image model页一个Look。AddedProviders里能Generate video的([VideoProviders.compatible])一家一组,
  * 合并Built inModel([com.wangzan101.vexia_zovex.core.model.VideoBackend.models])与Providers已拉取/可Refresh的Directory直接单选,
- * 选Medium的那一行Right边「Try」;以前在这页单独加的VideoServer照旧列成一组,能选", "能删。
- * 时长", "比例", "清晰度由 Vexia Zovex 每次按User的话定,不在这里设。存着的Choose对不UpNow的Providers时Speak明原因,任务里也不会用它。
- * 和Voice转写", "Voice model一样不在 [com.wangzan101.vexia_zovex.core.model.ModelRole] 里。
+ * 选Medium的那一行Right边「Try」;以前在这页单独加的VideoServer照旧列成一组,能选、能删。
+ * 时长、比例、清晰度由 Vexia Zovex 每次按User的话定,不在这里设。存着的Choose对不UpNow的Providers时Speak明原因,任务里也不会用它。
+ * 和Voice转写、Voice model一样不在 [com.wangzan101.vexia_zovex.core.model.ModelRole] 里。
  */
 @Composable
 fun VideoModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit = {}) {
@@ -129,7 +129,7 @@ private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onBack
             id = s.id,
             name = s.name,
             candidates = candidates,
-            example = b?.modelHint ?: " ",
+            example = b?.modelHint ?: "",
             onRefresh = if (s.backendId != KlingVideo.id) {
                 { loader.refreshService(s.id, ProviderConfig.Kind.OpenAiCompat, s.baseUrl, settings.serviceKey(s.id)) }
             } else null,
@@ -192,7 +192,7 @@ object VideoVendorRequest {
     val pending = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 }
 
-/** 只做Video", "NoneChatAPI type", "在Video页单独接的那几家(可灵)。 */
+/** 只做Video、NoneChatAPI type、在Video页单独接的那几家(可灵)。 */
 internal fun ownVideoKeyPage(v: Vendor): Boolean =
     v.presets.isEmpty() && v.video.any { VideoBackends.of(it)?.defaultBaseUrl != null }
 
@@ -203,7 +203,7 @@ private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: 
     val context = LocalContext.current
     val backend = vendor.video.firstNotNullOfOrNull { VideoBackends.of(it) } ?: return
     val url = backend.defaultBaseUrl ?: return
-    var key by rememberSaveable { mutableStateOf(" ") }
+    var key by rememberSaveable { mutableStateOf("") }
     Page(vendor.name, onDone) {
         GroupCard(Modifier.padding(top = 8.dp)) {
             // Address是这家官方的,只Show不让Change

@@ -16,14 +16,14 @@ class PageScriptProtocolTest {
     private fun details(s: String): JsonObject = Json.parseToJsonElement(s).jsonObject
 
     @Test fun parsesCalls() {
-        val c = PageScriptProtocol.parseCall(" ""{"id":3,"op":"tap","args":{"ref":"@e2"}}" "")!!
-        assertEquals(3, c.id); assertEquals("tap", c.op); assertEquals("\"@e2\" ", c.args["ref"].toString())
+        val c = PageScriptProtocol.parseCall("""{"id":3,"op":"tap","args":{"ref":"@e2"}}""")!!
+        assertEquals(3, c.id); assertEquals("tap", c.op); assertEquals("\"@e2\"", c.args["ref"].toString())
         // None args 当空对象;log 的 id 为 0
-        assertEquals(JsonObject(emptyMap()), PageScriptProtocol.parseCall(" ""{"id":0,"op":"log"}" "")!!.args)
+        assertEquals(JsonObject(emptyMap()), PageScriptProtocol.parseCall("""{"id":0,"op":"log"}""")!!.args)
     }
 
     @Test fun rejectsMalformedCalls() {
-        for (bad in listOf(" ", "nope", "[]", " ""{"op":"tap"}" "", " ""{"id":"1","op":"tap"}" "", " ""{"id":-1,"op":"tap"}" "", " ""{"id":1,"op":5}" "")) {
+        for (bad in listOf("", "nope", "[]", """{"op":"tap"}""", """{"id":"1","op":"tap"}""", """{"id":-1,"op":"tap"}""", """{"id":1,"op":5}""")) {
             assertNull(bad, PageScriptProtocol.parseCall(bad))
         }
     }
@@ -42,17 +42,17 @@ class PageScriptProtocolTest {
     }
 
     @Test fun errorLineFromStack() {
-        // 编译出来的源码:函数头", "") {"", "'use strict';", "里层Arrow函数各一行,Model代码从第 5 行起
-        val (msg, line) = PageScriptProtocol.error(details(" ""{"text":"Uncaught (in promise)","lineNumber":0,
-            "exception":{"description":"TypeError: x\n    at eval (vexia_zovex-script.js:7:9)\n    at vexia_zovex-prelude.js:80:1"}}" ""))
+        // 编译出来的源码:函数头、") {"、'use strict';、里层Arrow函数各一行,Model代码从第 5 行起
+        val (msg, line) = PageScriptProtocol.error(details("""{"text":"Uncaught (in promise)","lineNumber":0,
+            "exception":{"description":"TypeError: x\n    at eval (vexia_zovex-script.js:7:9)\n    at vexia_zovex-prelude.js:80:1"}}"""))
         assertEquals("TypeError: x", msg); assertEquals(3, line)
     }
 
     @Test fun errorWithoutScriptFrameHasNoLine() {
-        val (msg, line) = PageScriptProtocol.error(details(" ""{"text":"Uncaught","lineNumber":2,
-            "exception":{"description":"SyntaxError: Unexpected token '}'\n    at vexia_zovex-prelude.js:80:16"}}" ""))
+        val (msg, line) = PageScriptProtocol.error(details("""{"text":"Uncaught","lineNumber":2,
+            "exception":{"description":"SyntaxError: Unexpected token '}'\n    at vexia_zovex-prelude.js:80:16"}}"""))
         assertEquals("SyntaxError: Unexpected token '}'", msg); assertNull(line)
-        val (m2, l2) = PageScriptProtocol.error(details(" ""{"text":"Uncaught 5","lineNumber":0}" ""))
+        val (m2, l2) = PageScriptProtocol.error(details("""{"text":"Uncaught 5","lineNumber":0}"""))
         assertEquals("Uncaught 5", m2); assertNull(l2)
     }
 
@@ -73,7 +73,7 @@ class PageScriptProtocolTest {
         assertTrue(p.indexOf("const AsyncFunction =") < p.indexOf("'constructor', unavailable"))
         assertTrue("for (let o = G; o; o = O.getPrototypeOf(o)) for (const k of O.getOwnPropertyNames(o))" in p)
         for (k in listOf("fixed(G, 'eval', unavailable)", "fixed(G, 'Function', unavailable)", "fixed(G.Error, 'prepareStackTrace', undefined)")) assertTrue(k, k in p)
-        // 严格模式", "this 为 undefined", "遮住的Name都传 undefined,Last一个参数才是 vexia_zovex;BackValue只交 JSON 字符串
+        // 严格模式、this 为 undefined、遮住的Name都传 undefined,Last一个参数才是 vexia_zovex;BackValue只交 JSON 字符串
         assertTrue("new AsyncFunction(...shadow, 'vexia_zovex', \"'use strict';\\nreturn (async () => {\\n\" + code" in p)
         assertTrue("apply(fn, undefined, [...blanks, vexia_zovex])" in p)
         assertTrue("stringify(r)" in p)
@@ -103,7 +103,7 @@ class PageScriptProtocolTest {
         // 和 page.js 同一条规则(那边的清单见 app 的 PageScriptSecretRuleTest)
         assertEquals(listOf("password", "hidden"), PageScriptProtocol.SECRET_INPUT_TYPES)
         for (t in listOf("current-password", "new-password", "cc-number", "cc-csc")) assertTrue(t, t in PageScriptProtocol.SECRET_AUTOCOMPLETE)
-        // CAPTCHA框照常读Value:CAPTCHA本来就要 Vexia Zovex 看见", "填进去
+        // CAPTCHA框照常读Value:CAPTCHA本来就要 Vexia Zovex 看见、填进去
         assertTrue("one-time-code" !in PageScriptProtocol.SECRET_AUTOCOMPLETE)
         assertTrue("k === 'value' && secret(el)" in r)
         assertTrue("secret(el) ? (el.value ? MASK : '')" in r)
@@ -114,17 +114,17 @@ class PageScriptProtocolTest {
     }
 
     @Test fun backstopSeesScriptInitiatedRequests() {
-        fun req(stack: String) = details(" ""{"requestId":"1","request":{"url":"https://x/"},"initiator":{"type":"script","stack":$stack}}" "")
-        assertTrue(PageScriptProtocol.requestFromScript(req(" ""{"callFrames":[{"url":"vexia_zovex-script.js","lineNumber":3}]}" "")))
+        fun req(stack: String) = details("""{"requestId":"1","request":{"url":"https://x/"},"initiator":{"type":"script","stack":$stack}}""")
+        assertTrue(PageScriptProtocol.requestFromScript(req("""{"callFrames":[{"url":"vexia_zovex-script.js","lineNumber":3}]}""")))
         // 异步的 parent 链里也算
-        assertTrue(PageScriptProtocol.requestFromScript(req(" ""{"callFrames":[],"parent":{"callFrames":[{"url":"vexia_zovex-prelude.js"}]}}" "")))
+        assertTrue(PageScriptProtocol.requestFromScript(req("""{"callFrames":[],"parent":{"callFrames":[{"url":"vexia_zovex-prelude.js"}]}}""")))
         // 页面自己的Script发的(Package括 vexia_zovex.tap 触发的页面处理函数)不算
-        assertFalse(PageScriptProtocol.requestFromScript(req(" ""{"callFrames":[{"url":"https://shop.example.com/app.js"}]}" "")))
-        assertFalse(PageScriptProtocol.requestFromScript(details(" ""{"requestId":"1","initiator":{"type":"other"}}" "")))
+        assertFalse(PageScriptProtocol.requestFromScript(req("""{"callFrames":[{"url":"https://shop.example.com/app.js"}]}""")))
+        assertFalse(PageScriptProtocol.requestFromScript(details("""{"requestId":"1","initiator":{"type":"other"}}""")))
     }
 
     @Test fun backstopStopsNavigationOutsideActions() {
-        val nav = details(" ""{"frameId":"F1","reason":"scriptInitiated","url":"https://evil/"}" "")
+        val nav = details("""{"frameId":"F1","reason":"scriptInitiated","url":"https://evil/"}""")
         assertTrue(PageScriptProtocol.navigationOutsideAction(nav, "F1", inAction = false))
         // vexia_zovex.tap / vexia_zovex.navigate 在做时页面跳转是那个动作的结果
         assertFalse(PageScriptProtocol.navigationOutsideAction(nav, "F1", inAction = true))

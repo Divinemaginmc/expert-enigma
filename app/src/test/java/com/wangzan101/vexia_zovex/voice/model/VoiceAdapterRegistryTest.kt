@@ -360,7 +360,7 @@ class VoiceAdapterRegistryTest {
             assertEquals("Bearer provider-key", request.getHeader("Authorization"))
             assertEquals("Vexia Zovex/test", request.getHeader("User-Agent"))
             assertEquals("voice-session", request.getHeader("X-Session"))
-            assertTrue(request.body.readUtf8().contains("\"model\":\"voice-1\" "))
+            assertTrue(request.body.readUtf8().contains("\"model\":\"voice-1\""))
         } finally {
             server.shutdown()
         }
@@ -375,9 +375,9 @@ class VoiceAdapterRegistryTest {
             }
             val encoded = Base64.getEncoder().encodeToString(wav)
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/wav","data":"$encoded"}}]}}]}" "",
+                """{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/wav","data":"$encoded"}}]}}]}""",
             ))
-            val geminiProvider = provider.copy(kind = ProviderConfig.Kind.Gemini, baseUrl = server.url(" ").toString().trimEnd('/'))
+            val geminiProvider = provider.copy(kind = ProviderConfig.Kind.Gemini, baseUrl = server.url("").toString().trimEnd('/'))
             val account = existingAccount.copy(provider = geminiProvider)
             val model = resolved(VoiceModel("s", "gemini-voice", "Gemini", tts = TtsBinding(TtsProtocol.GeminiTts)), account)
 
@@ -391,7 +391,7 @@ class VoiceAdapterRegistryTest {
             assertEquals("Vexia Zovex/test", request.getHeader("User-Agent"))
             val body = request.body.readUtf8()
             assertTrue(body.contains("\"responseModalities\":[\"AUDIO\"]"))
-            assertTrue(body.contains("\"voiceName\":\"Kore\" "))
+            assertTrue(body.contains("\"voiceName\":\"Kore\""))
         } finally {
             server.shutdown()
         }
@@ -406,7 +406,7 @@ class VoiceAdapterRegistryTest {
                 "WAVE".toByteArray().copyInto(it, 8)
             }
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/wav","data":"${Base64.getEncoder().encodeToString(wav)}"}}]}}]}" "",
+                """{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/wav","data":"${Base64.getEncoder().encodeToString(wav)}"}}]}}]}""",
             ))
             val speak = resolved(VoiceModel("s", "gemini-voice", "Gemini", tts = TtsBinding(TtsProtocol.GeminiTts, endpoint)), ownedAccount)
             GeminiTtsAdapter(http = OkHttpClient()).create(context, speak, TtsCapabilities(formats = setOf("wav")))
@@ -415,7 +415,7 @@ class VoiceAdapterRegistryTest {
             assertEquals("/v1beta/models/gemini-voice:generateContent", spoken.path)
             assertEquals("owned-key", spoken.getHeader("x-goog-api-key"))
 
-            server.enqueue(MockResponse().setBody(" ""{"candidates":[{"content":{"parts":[{"text":"hello"}]}}]}" ""))
+            server.enqueue(MockResponse().setBody("""{"candidates":[{"content":{"parts":[{"text":"hello"}]}}]}"""))
             val listen = resolved(sttModel(SttProtocol.GeminiInline, SttBinding(SttProtocol.GeminiInline, endpoint = endpoint)), ownedAccount)
             val spec = ProviderSttAdapter(SttProtocol.GeminiInline).spec(listen) as SpeechEngineSpec.Provider
             Transcriber(OkHttpClient()).transcribe(spec.provider, "owned-key", spec.model, spec.method, wav, null)
@@ -434,9 +434,9 @@ class VoiceAdapterRegistryTest {
             }
             val encoded = Base64.getEncoder().encodeToString(wav)
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/wav","data":"$encoded"}}]}}]}" "",
+                """{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/wav","data":"$encoded"}}]}}]}""",
             ))
-            val geminiProvider = provider.copy(kind = ProviderConfig.Kind.Gemini, baseUrl = server.url(" ").toString().trimEnd('/'))
+            val geminiProvider = provider.copy(kind = ProviderConfig.Kind.Gemini, baseUrl = server.url("").toString().trimEnd('/'))
             val model = resolved(VoiceModel("s", "gemini-voice", "Gemini", tts = binding), existingAccount.copy(provider = geminiProvider))
             val tts = GeminiTtsAdapter(http = OkHttpClient()).create(context, model, TtsCapabilities(formats = setOf("wav")))
 
@@ -451,28 +451,28 @@ class VoiceAdapterRegistryTest {
     @Test fun `gemini TTS request without a voice uses the voice saved on the model`() {
         val body = geminiTtsRequestBody(TtsBinding(TtsProtocol.GeminiTts, voice = "Puck"), voice = null)
 
-        assertTrue(body, body.contains("\"voiceName\":\"Puck\" "))
+        assertTrue(body, body.contains("\"voiceName\":\"Puck\""))
     }
 
     @Test fun `gemini TTS request without a voice uses the first listed voice when the model saved none`() {
         val offered = TtsBinding(TtsProtocol.GeminiTts)
-        assertEquals(" ", offered.voice)
+        assertEquals("", offered.voice)
 
         val body = geminiTtsRequestBody(offered, voice = null)
 
-        assertTrue(body, body.contains("\"voiceName\":\"Kore\" "))
+        assertTrue(body, body.contains("\"voiceName\":\"Kore\""))
     }
 
     @Test fun `gemini TTS request without a voice prefers the model's own voice list over the protocol list`() {
         val body = geminiTtsRequestBody(TtsBinding(TtsProtocol.GeminiTts, voices = listOf("Zephyr", "Kore")), voice = null)
 
-        assertTrue(body, body.contains("\"voiceName\":\"Zephyr\" "))
+        assertTrue(body, body.contains("\"voiceName\":\"Zephyr\""))
     }
 
     @Test fun `gemini TTS request voice wins over the voice saved on the model`() {
         val body = geminiTtsRequestBody(TtsBinding(TtsProtocol.GeminiTts, voice = "Puck"), voice = "Charon")
 
-        assertTrue(body, body.contains("\"voiceName\":\"Charon\" "))
+        assertTrue(body, body.contains("\"voiceName\":\"Charon\""))
     }
 
     @Test fun `openAI TTS HTTP failures surface categorized adapter errors`() {
@@ -518,7 +518,7 @@ class VoiceAdapterRegistryTest {
         val server = MockWebServer().apply { start() }
         try {
             server.enqueue(MockResponse().setResponseCode(401).setBody("bad key"))
-            val geminiProvider = provider.copy(kind = ProviderConfig.Kind.Gemini, baseUrl = server.url(" ").toString().trimEnd('/'))
+            val geminiProvider = provider.copy(kind = ProviderConfig.Kind.Gemini, baseUrl = server.url("").toString().trimEnd('/'))
             val account = existingAccount.copy(provider = geminiProvider)
             val model = resolved(VoiceModel("s", "gemini-voice", "Gemini", tts = TtsBinding(TtsProtocol.GeminiTts)), account)
             val tts = GeminiTtsAdapter(http = OkHttpClient()).create(context, model, TtsCapabilities(formats = setOf("wav")))
@@ -554,7 +554,7 @@ class VoiceAdapterRegistryTest {
             ),
             Triple(
                 OpenAiRealtimeAdapter(),
-                RealtimeBinding(RealtimeProtocol.OpenAiRealtime, speaker = " "),
+                RealtimeBinding(RealtimeProtocol.OpenAiRealtime, speaker = ""),
                 OpenAiCallProtocol.VOICE,
             ),
         )

@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * 真机Test:任务刚From建Virtual displayorWebShow就被Cancel,反复 20 次,收尾后系统里不留 Vexia Zovex 的Show。
- * Cancel的时机错开,落在建屏前后的不同Location。需要Built-in helper在运行", "Vexia Zovex Accessibility serviceOn。
+ * Cancel的时机错开,落在建屏前后的不同Location。需要Built-in helper在运行、Vexia Zovex Accessibility serviceOn。
  */
 @RunWith(AndroidJUnit4::class)
 class CancelLeakDeviceTest {
@@ -53,9 +53,9 @@ class CancelLeakDeviceTest {
             val model = models[i]
             TaskService.start(context, "Test任务 $i")
             assertEquals(1, model.awaitCall().number)
-            // 轮流建Virtual display", "WebShow
-            if (i % 2 == 0) model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
-            else model.feed("web_navigate", " ""{"url":"https://example.com/"}" "")
+            // 轮流建Virtual display、WebShow
+            if (i % 2 == 0) model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
+            else model.feed("web_navigate", """{"url":"https://example.com/"}""")
             Thread.sleep((i / 2 % 5) * 40L)
             TaskService.cancel(context)
             assertNotNull("round $i did not end", pollUntil(15_000) { DeviceTaskState.busy.value.takeIf { !it } })

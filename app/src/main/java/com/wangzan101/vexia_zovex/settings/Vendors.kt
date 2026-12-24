@@ -5,25 +5,25 @@ import com.wangzan101.vexia_zovex.core.search.WebSearchProvider
 import com.wangzan101.vexia_zovex.voice.model.VoiceVendor
 import com.wangzan101.vexia_zovex.voice.model.VoiceVendors
 
-/** 一家Providers能拿来做的事。View image是Model的本事(同一家有的Model能看", "有的不能),不在这里。 */
+/** 一家Providers能拿来做的事。View image是Model的本事(同一家有的Model能看、有的不能),不在这里。 */
 enum class Ability { Chat, Image, Video, Listen, Speak, Realtime, Search }
 
 /**
- * 这家Images走哪种API type", "先给哪几个Model(照Official documentation写)。[presets] 不为 null 时只有这几个Chat预设的Address能Images
+ * 这家Images走哪种API type、先给哪几个Model(照Official documentation写)。[presets] 不为 null 时只有这几个Chat预设的Address能Images
  * (比如套餐Address只能Chat)。
  */
 data class ImageLine(val protocol: ImageProtocol, val models: List<String>, val presets: List<String>? = null)
 
 /**
- * 一家Providers:Name", "What it can do", "每样怎么接。界面的「Providers」只认这张表:一家一行,写清这把 Key 能用来做什么;
- * 各Roles(Images", "Video", "Listen", "Speak", "Realtime", "Search)只列表里写明能做这件事的Providers,不再按API type类型猜。
+ * 一家Providers:Name、What it can do、每样怎么接。界面的「Providers」只认这张表:一家一行,写清这把 Key 能用来做什么;
+ * 各Roles(Images、Video、Listen、Speak、Realtime、Search)只列表里写明能做这件事的Providers,不再按API type类型猜。
  *
  * Data不搬家:ChatProviders仍存在 [ProviderStore],VoiceAccount在VoiceDirectory,Search密钥在Search settings;这里只把它们认成同一家。
  * - [presets]:这家的Chat预设(ProviderPresets 的 label);Added的Providers按Address认出预设,再认出是哪一家。
  * - [voice]:这家的VoiceAccount([VoiceVendors] 的 id)。VoiceAccount和Chat是不是同一把 Key 看 [VoiceVendor.chatAccounts]。
- * - [image]", "[video]:Images", "Video的API type;Video是 [VideoBackends] 的 id。
+ * - [image]、[video]:Images、Video的API type;Video是 [VideoBackends] 的 id。
  * - [search]:WebSearch service。
- * - [separate]:要另开Account", "单独填一次的那几样(比如火山的Voice要 App ID 和 Token)。
+ * - [separate]:要另开Account、单独填一次的那几样(比如火山的Voice要 App ID 和 Token)。
  * - [keyUrl]:申请 Key 的页面。
  */
 data class Vendor(
@@ -136,7 +136,7 @@ object Vendors {
 
     fun bySearch(p: WebSearchProvider?): Vendor? = all.firstOrNull { it.search != null && it.search == p }
 
-    /** Added的ChatProviders是哪一家:按Address认出预设。Custom URL(Medium转", "Self-hosted)认不出,为 null。 */
+    /** Added的ChatProviders是哪一家:按Address认出预设。Custom URL(Medium转、Self-hosted)认不出,为 null。 */
     fun of(provider: Provider): Vendor? = byPreset(ProviderPresets.forBaseUrl(provider.baseUrl)?.label)
 
     /** 能做 [a] 的Providers。 */

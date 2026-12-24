@@ -46,7 +46,7 @@ import com.wangzan101.vexia_zovex.settings.ui.models.signedInShown
 
 /**
  * Sign in with OpenRouter走一遍:Browser(假的)OpenGrant页,带着 code 回到本机回调,Use到 Key,
- * 按 OpenRouter 预设存成Providers", "选UpMain model", "OpenDetails;退出只删本机的 Key。Use Key 的API type是本地假Server。
+ * 按 OpenRouter 预设存成Providers、选UpMain model、OpenDetails;退出只删本机的 Key。Use Key 的API type是本地假Server。
  */
 class OpenRouterSignInTest {
     @get:Rule val texts = EnglishTexts()
@@ -97,7 +97,7 @@ class OpenRouterSignInTest {
     }
 
     @Test fun signInStoresAnEncryptedKeyAndOpensTheProvider() {
-        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(" ""{"key":"sk-or-v1-SECRET"}" ""))
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("""{"key":"sk-or-v1-SECRET"}"""))
         val s = store()
         val browser = Browser()
         val vm = ModelSetupViewModel(s, scope, io = Dispatchers.IO, browser = browser, signIns = ChatGptSignIns(scope))
@@ -115,7 +115,7 @@ class OpenRouterSignInTest {
         assertEquals(listOf<String?>(null), browser.pages)
         assertTrue(browser.opened.single().startsWith("https://openrouter.ai/auth?"))
         val sent = server.takeRequest().body.readUtf8()
-        assertTrue(sent, sent.contains("\"code\":\"the-code\" "))
+        assertTrue(sent, sent.contains("\"code\":\"the-code\""))
         // Key 只加密存,不进ConfiguringFiles
         tmp.root.walk().filter(File::isFile).forEach { f -> assertFalse(f.name, f.readText().contains("SECRET")) }
         // 重New读入时还认得是Grant来的
@@ -152,7 +152,7 @@ class OpenRouterSignInTest {
         )
         val s = store(models)
         val existing = s.connectOpenRouter("old-key", models)
-        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(" ""{"key":"sk-or-v1-NEW"}" ""))
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("""{"key":"sk-or-v1-NEW"}"""))
         val vm = ModelSetupViewModel(s, scope, io = Dispatchers.IO, browser = Browser(), signIns = ChatGptSignIns(scope))
 
         val ui = vm.signInAndWait(AccountProvider.OpenRouter)

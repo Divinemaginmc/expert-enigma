@@ -23,10 +23,10 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * 没经过前台", "直接交给任务Server的一轮(From a computer", "From a channel", "Scheduled task", "胶囊", "Browser页面提问", "Mini apps……)在Conversations里的画法,
+ * 没经过前台、直接交给任务Server的一轮(From a computer、From a channel、Scheduled task、胶囊、Browser页面提问、Mini apps……)在Conversations里的画法,
  * 和前台派出的事一样:交来的话是Right边的气泡(不是在这页打的字时Up面一行Source),Down面一张任务卡片([TaskCard]),
- * Needs you的事就在卡里;办完收成一行([TaskDoneRow]),Answer", "Could not finish it的原因", "Stop的交代在Down面的灰块里([TurnReply])。
- * 行 key 与 [chatItemKeys] 一致:气泡 `u`", "插话 `m<i>-<id>`", "卡片 `s`", "正在写的Answer `d`", "Answer `r`。
+ * Needs you的事就在卡里;办完收成一行([TaskDoneRow]),Answer、Could not finish it的原因、Stop的交代在Down面的灰块里([TurnReply])。
+ * 行 key 与 [chatItemKeys] 一致:气泡 `u`、插话 `m<i>-<id>`、卡片 `s`、正在写的Answer `d`、Answer `r`。
  */
 internal fun LazyListScope.directTurnHead(
     index: Int, ex: Exchange, conversationId: String?, title: String, vm: ChatViewModel, stage: Takeover.Stage,
@@ -63,17 +63,17 @@ internal fun LazyListScope.directTurnHead(
     }
 }
 
-/** On it时读Run records里的发起方最多读几次", "隔多久(开跑准备阶段之后才写Down,可能要十几秒)。 */
+/** On it时读Run records里的发起方最多读几次、隔多久(开跑准备阶段之后才写Down,可能要十几秒)。 */
 private const val ORIGIN_READS = 60
 private const val ORIGIN_RETRY_MS = 1_000L
 
 /** 卡里问题那块的Title里,这件事的Name最多带这么多字。 */
 private const val NEED_TITLE_CHARS = 14
 
-/** 这一轮画不画卡片那一行:On it的都画;办完的只有真跑过", "有Run records可看的才收成一行(Notifications那一轮之类None)。 */
+/** 这一轮画不画卡片那一行:On it的都画;办完的只有真跑过、有Run records可看的才收成一行(Notifications那一轮之类None)。 */
 internal fun directCardShown(ex: Exchange): Boolean = ex.status.isActive() || ex.recordedRun != null
 
-/** Run records里Remember的发起方(`RunOrigin` Small写名)对应气泡里那行SourceSmall字;PhoneUp发起的(胶囊", "Browser", "在这页Type)不写。 */
+/** Run records里Remember的发起方(`RunOrigin` Small写名)对应气泡里那行SourceSmall字;PhoneUp发起的(胶囊、Browser、在这页Type)不写。 */
 internal fun sourceLabel(origin: String?): Int? = when (origin) {
     RunOrigin.Mcp.name.lowercase() -> R.string.chat_source_mcp
     RunOrigin.Channel.name.lowercase() -> R.string.chat_source_channel
@@ -94,7 +94,7 @@ internal fun directPhase(status: ExchangeStatus): DeskTaskPhase = when (status) 
 
 /**
  * On it的一轮的卡片:步骤是这一轮实际做过的事([deskActionSteps]);Needs you时卡里是和前台问题卡同一块
- * (Answer", "Approve一次", "接管", "点Resume", "解锁),按钮作用于这条Conversations里在跑的任务。
+ * (Answer、Approve一次、接管、点Resume、解锁),按钮作用于这条Conversations里在跑的任务。
  */
 @Composable
 private fun DirectTaskCard(
@@ -121,7 +121,7 @@ private fun DirectTaskCard(
     )
 }
 
-/** 卡里Needs you的那一块:问题走前台问题卡的问法([DeskNeedCard]),接管", "Approve", "Pause用同一种按钮([NeedStatusCard])。 */
+/** 卡里Needs you的那一块:问题走前台问题卡的问法([DeskNeedCard]),接管、Approve、Pause用同一种按钮([NeedStatusCard])。 */
 @Composable
 private fun DirectNeed(status: ExchangeStatus, fullTitle: String, conversationId: String?, stage: Takeover.Stage, vm: ChatViewModel) {
     val ops = NeedOps.of(vm)

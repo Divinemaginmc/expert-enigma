@@ -70,7 +70,7 @@ fun MiniAppsPage(onBack: () -> Unit, onNew: () -> Unit) {
         onBack = onBack,
         onNew = onNew,
         extraActions = listOf(
-            // Files管理器给 .vexia_zovexapp 的类型五花八门（zip", "octet-stream", "空），所以不按类型筛
+            // Files管理器给 .vexia_zovexapp 的类型五花八门（zip、octet-stream、空），所以不按类型筛
             MiniAppsAction(stringResource(R.string.miniapp_import), VexiaZovexIcons.Download, "miniapps-import") { pick.launch("*/*") },
             MiniAppsAction(stringResource(R.string.miniapp_directory), VexiaZovexIcons.Lines, "miniapps-directory") { market = true },
         ),
@@ -98,7 +98,7 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
         val current = repo
         GroupLabel(stringResource(R.string.miniapp_market_repo))
         GroupCard {
-            ListRow(null, current?.ifEmpty { stringResource(R.string.miniapp_market_repo_none) } ?: " ", first = true, onClick = { editing = true }) {
+            ListRow(null, current?.ifEmpty { stringResource(R.string.miniapp_market_repo_none) } ?: "", first = true, onClick = { editing = true }) {
                 RowChevron()
             }
         }
@@ -153,7 +153,7 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
     }
 }
 
-/** Download", "核对后交给Import页；不成时Back给人看的原因。 */
+/** Download、核对后交给Import页；不成时Back给人看的原因。 */
 private suspend fun get(context: android.content.Context, market: MiniAppMarket, repo: String, app: MarketApp): String? = try {
     val bytes = withContext(Dispatchers.IO) { market.download(repo, app) }
     MiniAppImportActivity.openHanded(context, MiniAppTransfer.handoff(bytes, AppOrigin.Directory))
@@ -173,7 +173,7 @@ private fun <T> load(fetch: () -> T): Load<T> = produceState(Load<T>()) {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        // 别人的仓库给什么都有可能（OkHttp", "解码抛的各种异常），一律当没读到，不能让它冲出 produceState 闪退
+        // 别人的仓库给什么都有可能（OkHttp、解码抛的各种异常），一律当没读到，不能让它冲出 produceState 闪退
         Load(error = e)
     }
 }.value

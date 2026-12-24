@@ -46,12 +46,12 @@ class NoticeTalksTest {
         assertNull(t.today(t0))
         val id = t.post("picked 1", "Notifications · Oct 4", t0)
         val turn = store.turns(id).single()
-        assertEquals(" ", turn.userText)
+        assertEquals("", turn.userText)
         assertEquals("picked 1", turn.outcome)
         assertEquals("succeeded", turn.status)
         assertEquals("notice:id1", turn.runId)
         assertTrue(NoticeTurn.isNotice(turn))
-        // 设成了CurrentConversations(悬浮窗的卡片接着它),Sidebar里有", "有Title
+        // 设成了CurrentConversations(悬浮窗的卡片接着它),Sidebar里有、有Title
         assertEquals(CurrentChat.Open(id), store.currentChat())
         assertEquals("Notifications · Oct 4", store.list().single { it.id == id }.title)
         assertEquals(id, t.today(t0))
@@ -115,11 +115,11 @@ class NoticeTalksTest {
         // NoneNew的:什么都不写,回到同一个Conversations
         assertEquals(id, t.open(h, t0 + 1, ::draft))
         assertEquals(1, store.turns(id).size)
-        // 一个都None", "Today也没开过:null
+        // 一个都None、Today也没开过:null
         assertNull(talks().open(NoticeHints(), t0 + day, ::draft))
     }
 
-    // 连点两Down", "两个入口同时点:同样几条只写一遍
+    // 连点两Down、两个入口同时点:同样几条只写一遍
     @Test fun overlappingOpensWriteTheSameHintsOnce() = runTest {
         val io = StandardTestDispatcher(testScheduler)
         val t = talks(io)

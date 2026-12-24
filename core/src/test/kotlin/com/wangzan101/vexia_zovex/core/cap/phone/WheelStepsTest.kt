@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 拿几种模拟的滚轮跑 [WheelSteps]:一Down一格的数字滚轮(循环", "不循环", "往前变Small)", "一DownOK几格的列表", "Text列表。 */
+/** 拿几种模拟的滚轮跑 [WheelSteps]:一Down一格的数字滚轮(循环、不循环、往前变Small)、一DownOK几格的列表、Text列表。 */
 class WheelStepsTest {
     /** 模拟一个滚轮:[values] 从Up到Down,[index] 选Medium的,一Down滚 [perAction] 格,[wrap] 循环。 */
     private class Wheel(val values: List<String>, var index: Int, val wrap: Boolean, val perAction: Int = 1, val forwardIsNext: Boolean = true) {

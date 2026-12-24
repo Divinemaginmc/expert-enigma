@@ -7,7 +7,7 @@ package com.wangzan101.vexia_zovex.cap.phone.shell
  */
 internal object ShellClip {
     enum class Read {
-        /** 确实是空的(Content", "有None", "描述都SpeakNone)。 */
+        /** 确实是空的(Content、有None、描述都SpeakNone)。 */
         Empty,
         /** 读到了Content。 */
         Has,
@@ -29,7 +29,7 @@ internal object ShellClip {
         PutBack,
         /** 原来就是空的,把 Vexia Zovex 的清掉。 */
         Clear,
-        /** 不动:UserMedium途Copy了别的", "or此刻读不到。 */
+        /** 不动:UserMedium途Copy了别的、or此刻读不到。 */
         Leave,
     }
 

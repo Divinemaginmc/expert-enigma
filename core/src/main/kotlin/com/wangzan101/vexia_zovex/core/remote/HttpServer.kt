@@ -13,14 +13,14 @@ import java.net.SocketException
 import java.util.concurrent.Semaphore
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** 一次 HTTP 请求。头名一律Small写;[remote] 是Other party的Address(限流", "近期Connection按它算)。 */
+/** 一次 HTTP 请求。头名一律Small写;[remote] 是Other party的Address(限流、近期Connection按它算)。 */
 class HttpRequest(
     val method: String,
     val path: String,
     val headers: Map<String, String>,
     val body: ByteArray,
     val remote: InetAddress,
-    val query: String = " ",
+    val query: String = "",
     /** Error冷却按它记。本地监Listen就是Other partyAddress;经网关转发的是网关看到的Calls方Address,与本地Address分开记。 */
     val source: String = remote.hostAddress ?: "?",
     /** 已认证Connection的任务归属;未经过 RemoteAccess 的适配器Calls只Use兼容作用域。 */
@@ -51,11 +51,11 @@ class HttpResponse(val status: Int, val body: ByteArray = ByteArray(0), val head
     }
 }
 
-/** 请求本身不合 HTTP 规矩(太Large", "Format不对):直接回 [status] 并断开。 */
+/** 请求本身不合 HTTP 规矩(太Large、Format不对):直接回 [status] 并断开。 */
 class HttpProtocolException(val status: Int, message: String) : IOException(message)
 
 /**
- * 只为Computer connection用的极简 HTTP/1.1 Server:一个Port", "每个Connection一个线程", "Connection数有Up限,Request headers和正文都有LargeSmallUp限。
+ * 只为Computer connection用的极简 HTTP/1.1 Server:一个Port、每个Connection一个线程、Connection数有Up限,Request headers和正文都有LargeSmallUp限。
  * 只认 Content-Length 和 chunked 两种正文;不做 TLS(只在局域网和私有网络里用,靠Access token把关)。
  * [accept] 按两端Address决定收不收这个Connection(不收就当场关掉,不回任何字节)。
  */
@@ -141,7 +141,7 @@ class MiniHttpServer(
 
     /**
      * 盯着一次请求的Connection:处理它的那段Time里,Other party关掉Connection(读到结尾)就算Discard了。要等的Calls问起时([ConnectionWatch.awaitGone])
-     * 才开一个线程,一Small段一Small段地读;读到Other party又发来的字节(Next match请求)就放回去", "不再盯。处理完先Stop它,再接着读Next match请求。
+     * 才开一个线程,一Small段一Small段地读;读到Other party又发来的字节(Next match请求)就放回去、不再盯。处理完先Stop它,再接着读Next match请求。
      */
     private class Watcher(private val socket: Socket, private val input: BufferedInputStream, private val readTimeoutMs: Int) {
         @Volatile private var stopped = false
@@ -221,7 +221,7 @@ class MiniHttpServer(
                 else -> ByteArray(0)
             }
             val target = parts[1]
-            return HttpRequest(parts[0], target.substringBefore('?'), headers, body, remote, target.substringAfter('?', " "))
+            return HttpRequest(parts[0], target.substringBefore('?'), headers, body, remote, target.substringAfter('?', ""))
         }
 
         private fun readHead(input: InputStream): String? {

@@ -18,14 +18,14 @@ import java.net.URLDecoder
 import java.io.IOException
 import java.util.Base64
 
-/** 普通 HTTP/JSON 适配器。None需 MCP 握手", "Tools发现or tools/call;认证由 RemoteHost 统一执行。 */
+/** 普通 HTTP/JSON 适配器。None需 MCP 握手、Tools发现or tools/call;认证由 RemoteHost 统一执行。 */
 class RemoteTaskApi(
     private val service: RemoteTaskService,
     private val serverVersion: String,
     private val device: DeviceAccess? = null,
     private val history: RemoteHistory? = null,
     private val companion: Boolean = false,
-    /** 亮屏/解锁", "通话", "Mini apps:和 MCP 同一份Tools([PhoneTools.HTTP_ROUTES])。 */
+    /** 亮屏/解锁、通话、Mini apps:和 MCP 同一份Tools([PhoneTools.HTTP_ROUTES])。 */
     private val phone: PhoneTools? = null,
 ) {
     fun handle(req: HttpRequest): HttpResponse = try {

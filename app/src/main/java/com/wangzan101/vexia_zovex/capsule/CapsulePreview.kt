@@ -25,7 +25,7 @@ fun <T : Any> Flow<T>.previewFrames(intervalMs: Long = 1_000L / PREVIEW_FPS, sam
 }
 
 /**
- * New的一帧和Up一张一样(同一张图,or尺寸相同", "像素都相同)就不推:Web画面每次给的是New拷贝。
+ * New的一帧和Up一张一样(同一张图,or尺寸相同、像素都相同)就不推:Web画面每次给的是New拷贝。
  * Virtual display那边旧帧会被回收,所以先看 [Bitmap.isRecycled],别拿回收了的图去比像素。
  */
 fun sameFrame(a: Bitmap, b: Bitmap): Boolean =

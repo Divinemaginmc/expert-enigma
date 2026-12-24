@@ -112,7 +112,7 @@ import kotlin.math.sin
  * Voice call页:只放这一通(整条Conversations在Chat页里,通话里Speak的一句句也排在那里)。页面栈里的一页,跟随 App 的浅/深色与Accent color。
  *
  * 顶栏:Collapse ⌄ + Small点阵球(形态随Status)+「和 Vexia Zovex On a call」与一句Status(Listening / Thinking / Vexia Zovex 在Speak /
- * 正On it事 / Muted;终态是UntilorError文案)。Medium间是Conversations流:YouSpeak的", "Vexia Zovex Speak的Realtime成气泡(Speak到一半的半透明),
+ * 正On it事 / Muted;终态是UntilorError文案)。Medium间是Conversations流:YouSpeak的、Vexia Zovex Speak的Realtime成气泡(Speak到一半的半透明),
  * 办事是步骤卡,Error是带「Retry」的卡,还没人开口时居Medium放一颗Large球。底部控制台:声波条 + Mute / Type /
  * Hang up(带计时)/ Speaker;Until后控制台Use成「Back to chat」。通话Records和通话Settings从Chat页RightUp角的 ⋯ 进。
  *
@@ -223,7 +223,7 @@ private fun statusLine(state: VoiceCallState, turn: VoiceCallTurn, muted: Boolea
     else -> stringResource(R.string.voicecall_status_listening)
 }
 
-/** 点阵球的近/远色:Accent color系,近处亮", "远处融进底色;ErrorUse成错误色。 */
+/** 点阵球的近/远色:Accent color系,近处亮、远处融进底色;ErrorUse成错误色。 */
 private fun ballColors(c: VexiaZovexColors, failed: Boolean): Pair<Color, Color> {
     val tone = if (failed) c.bad else c.accent
     return if (c.isDark) lerp(tone, Color.White, 0.45f) to lerp(c.bg, tone, 0.35f)
@@ -253,7 +253,7 @@ private fun rememberStartedAt(state: VoiceCallState): Long? {
     return kept.value
 }
 
-/** Full screen", "不可点外部Collapse的 Dialog;Status栏/导航栏图标跟随深浅色。 */
+/** Full screen、不可点外部Collapse的 Dialog;Status栏/导航栏图标跟随深浅色。 */
 @Composable
 private fun CallDialog(content: @Composable () -> Unit) {
     Dialog(
@@ -297,7 +297,7 @@ private fun View.dialogWindow(): Window? {
     return null
 }
 
-/** 页面骨架:App 底色 + 顶栏(Collapse", "[header] Small图", "Title", "Status句)+ 一道细线,[content] 排在Down面。 */
+/** 页面骨架:App 底色 + 顶栏(Collapse、[header] Small图、Title、Status句)+ 一道细线,[content] 排在Down面。 */
 @Composable
 private fun CallPage(
     onCollapse: () -> Unit,
@@ -438,7 +438,7 @@ private fun SaidBubble(item: VoiceCallFeedItem.Said, max: androidx.compose.ui.un
 }
 
 /**
- * 前台派出的一件任务:Title和此刻的阶段,前面的步骤都打勾,Last一步On it时转圈", "办完时打勾。
+ * 前台派出的一件任务:Title和此刻的阶段,前面的步骤都打勾,Last一步On it时转圈、办完时打勾。
  * 步骤多了只露最New [VISIBLE_STEPS] 条,Earlier的在卡片里往Up滑看,有New进展Automatic滚回最底。
  * Tapping进这件任务的「How it went」(通话收成Small球接着通);On it而且有画面时多一个「View screen」,点了画面出Now通话页Up。
  */
@@ -510,7 +510,7 @@ private fun TaskSteps(item: VoiceCallFeedItem.Task) {
                         }
                     }
                 }
-                // 步骤行可能是任务答复的开头,带 Markdown;一行Small字里不排版,去掉符号", "并成一行
+                // 步骤行可能是任务答复的开头,带 Markdown;一行Small字里不排版,去掉符号、并成一行
                 val plain = remember(step) { MarkdownModel.toPlainText(step).replace(LINE_BREAKS, " ") }
                 Text(
                     plain, Modifier.padding(start = 10.dp), style = VexiaZovexType.Body,
@@ -539,8 +539,8 @@ private fun FailedCard(text: String, onRetry: () -> Unit) {
 }
 
 /**
- * 底部控制台:声波条(YouTalk是Accent color,Vexia Zovex Talk是次级墨色,Mute时平躺)", "可Expand的Type行,
- * 一排按钮:Mute", "Type", "Hang up(带计时)", "Speaker。没接通前Mute与TypeUnavailable。
+ * 底部控制台:声波条(YouTalk是Accent color,Vexia Zovex Talk是次级墨色,Mute时平躺)、可Expand的Type行,
+ * 一排按钮:Mute、Type、Hang up(带计时)、Speaker。没接通前Mute与TypeUnavailable。
  */
 @Composable
 private fun CallDock(
@@ -593,7 +593,7 @@ private fun CallDock(
     }
 }
 
-/** 圆形开关按钮:平时淡底墨色图标,Open时反色(墨色底", "底色图标)。 */
+/** 圆形开关按钮:平时淡底墨色图标,Open时反色(墨色底、底色图标)。 */
 @Composable
 private fun RoundToggle(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -619,7 +619,7 @@ private fun RoundToggle(
 @Composable
 private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
-    var text by remember { mutableStateOf(" ") }
+    var text by remember { mutableStateOf("") }
     Row(
         modifier.fillMaxWidth().background(c.fill, VexiaZovexShapes.Composer).padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -636,7 +636,7 @@ private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
             Modifier.size(34.dp).clip(CircleShape).background(if (canSend) c.accent else Color.Transparent)
                 .clickable(enabled = canSend, onClickLabel = stringResource(R.string.chat_send)) {
                     onSend(text)
-                    text = " "
+                    text = ""
                 }
                 .testTag("voicecall-send"),
             contentAlignment = Alignment.Center,
@@ -695,13 +695,13 @@ private fun PillButton(label: String, modifier: Modifier = Modifier, onClick: ()
 }
 
 /**
- * 进通话前的门:没Permissions", "Permissions被拒过", "没配Credentials", "Configuring的协议Not supported通话,各占一页;
+ * 进通话前的门:没Permissions、Permissions被拒过、没配Credentials、Configuring的协议Not supported通话,各占一页;
  * 都在页内给按钮,不Automatic弹系统框。
  */
 enum class VoiceCallGateStage { NeedPermission, PermissionDenied, NeedCredentials, UnsupportedProtocol, NeedListenSpeak }
 
 /**
- * 门禁页:和通话页同一个骨架(App 底色", "同一顶栏),Medium间一颗安静的球 + Speak明 + 主按钮。
+ * 门禁页:和通话页同一个骨架(App 底色、同一顶栏),Medium间一颗安静的球 + Speak明 + 主按钮。
  * [stage] 决定文案与主按钮:请求Permissions / Set up / Set up。
  */
 @Composable
@@ -789,7 +789,7 @@ private const val VISIBLE_STEPS = 2
 /** 还没量出最New几步多High时,步骤窗口先按这个High度。 */
 private val STEPS_WINDOW_FALLBACK = 64.dp
 
-/** 看着的那件任务没画面了(办完", "屏释放),面板停在Last一帧这么久再Collapse。 */
+/** 看着的那件任务没画面了(办完、屏释放),面板停在Last一帧这么久再Collapse。 */
 private const val SCREEN_LINGER_MS = 2_000L
 
 /**

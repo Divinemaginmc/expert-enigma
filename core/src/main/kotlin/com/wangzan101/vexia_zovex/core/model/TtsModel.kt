@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import java.io.ByteArrayOutputStream
 import java.util.Base64
 
-/** 把Text变成Sound的Model。和ConversationsModel分开：NoneContext", "Tool calling和思维链。 */
+/** 把Text变成Sound的Model。和ConversationsModel分开：NoneContext、Tool calling和思维链。 */
 interface TtsModel {
     /** Model name，只用于Records。 */
     val name: String
@@ -22,7 +22,7 @@ interface StreamingTtsModel : TtsModel {
 }
 
 sealed interface TtsAudioPart {
-    /** PCM16LE 的完整交错帧。同一次合成的采样率", "声道数固定。 */
+    /** PCM16LE 的完整交错帧。同一次合成的采样率、声道数固定。 */
     data class Pcm(val bytes: ByteArray, val sampleRate: Int, val channels: Int) : TtsAudioPart
 
     data class Complete(val response: TtsResponse) : TtsAudioPart
@@ -58,7 +58,7 @@ data class TtsCapabilities(
     val formats: Set<String> = setOf("wav", "mp3"),
 )
 
-/** Voice model自己的限制：请求不合法", "Back的不是Audio", "Audio太Large。 */
+/** Voice model自己的限制：请求不合法、Back的不是Audio、Audio太Large。 */
 sealed class TtsError(message: String) : Exception(message) {
     class Unsupported(message: String) : TtsError(message)
     class BadAudio(message: String) : TtsError(message)

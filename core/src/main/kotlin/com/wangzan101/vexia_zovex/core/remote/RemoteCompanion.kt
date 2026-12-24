@@ -13,7 +13,7 @@ interface RemoteCompanion {
     /** 一个Conversations的轮次;Conversations不存在Back null。[from] Small于 0 时取Last一段。 */
     fun conversation(id: String, from: Int, limit: Int): RemoteConversationPage?
 
-    /** 此刻在跑", "Queueor等User的任务,Package含PhoneUp发起的。 */
+    /** 此刻在跑、Queueor等User的任务,Package含PhoneUp发起的。 */
     fun running(): List<RemoteRunning>
 
     companion object {
@@ -23,7 +23,7 @@ interface RemoteCompanion {
         const val MAX_PAGE = 10
         /** 轮次分页的 from 用它表示「取Last一段」。 */
         const val TAIL = -1
-        // 一页最多 10 轮", "单轮各项合计Up限约 35 KB(按 3 字节/UTF-16 单元的 CJK 估算),
+        // 一页最多 10 轮、单轮各项合计Up限约 35 KB(按 3 字节/UTF-16 单元的 CJK 估算),
         // 整页留在 relay 单帧 1 MiB 以内;截断过的字段由 truncated 标出。
         const val MAX_USER_TEXT = 2_000
         const val MAX_OUTCOME = 4_000
@@ -92,8 +92,8 @@ object RemoteText {
 }
 
 /**
- * 把PhoneUp的任务Status翻成控制台的Speak法。纯函数,放在 core:App 只提供Conversations编号", "目标和CurrentStatus,
- * Status怎么读", "截断多少都只有这一处,Web 端和以后别的客户端不会各Speak各的。
+ * 把PhoneUp的任务Status翻成控制台的Speak法。纯函数,放在 core:App 只提供Conversations编号、目标和CurrentStatus,
+ * Status怎么读、截断多少都只有这一处,Web 端和以后别的客户端不会各Speak各的。
  */
 object RemoteRunningView {
     fun of(conversationId: String, goal: String, state: TaskState, runId: String? = null): RemoteRunning {

@@ -98,7 +98,7 @@ class SandboxState internal constructor(
         writeJson(recordFile, JsonObject(r))
     }
 
-    /** ResetFrom:先删安装Records", "Show「Reset」,删到一半被杀也不会再Show就绪。 */
+    /** ResetFrom:先删安装Records、Show「Reset」,删到一半被杀也不会再Show就绪。 */
     @Synchronized
     internal fun resetting() {
         Files.deleteIfExists(recordFile.toPath())
@@ -148,7 +148,7 @@ class SandboxState internal constructor(
         /** 先写临时Files再Rename chat,写到一半被杀不会留Down坏Files。 */
         private fun writeJson(f: File, o: JsonObject) {
             f.parentFile?.mkdirs()
-            // 落盘后再Rename chat:断电or被杀时要么是旧Records", "要么是NewRecords
+            // 落盘后再Rename chat:断电or被杀时要么是旧Records、要么是NewRecords
             AtomicFiles.write(f, o.toString(), durable = true)
         }
     }

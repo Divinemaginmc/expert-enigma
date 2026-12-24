@@ -10,7 +10,7 @@ import android.os.Parcelable
 import android.os.Process
 import com.wangzan101.vexia_zovex.chat.SharedDraftStore
 
-/** 系统Share进来的Content:一段Text,or带附言的一个or多个Files;对不Up", "过长", "非法的一律拒收。 */
+/** 系统Share进来的Content:一段Text,or带附言的一个or多个Files;对不Up、过长、非法的一律拒收。 */
 internal sealed interface ShareContent {
     data class Text(val text: String) : ShareContent
     data class Files(
@@ -38,7 +38,7 @@ internal sealed interface ParsedShare<out U> {
 internal fun isShareIntent(intent: Intent): Boolean =
     intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE
 
-/** 纯逻辑解析Share字段,便于在 JVM 单测里覆盖单Files", "多Files与各类异常Input。 */
+/** 纯逻辑解析Share字段,便于在 JVM 单测里覆盖单Files、多Files与各类异常Input。 */
 internal fun <U> parseShareInput(
     multiple: Boolean,
     type: String?,
@@ -103,7 +103,7 @@ internal fun readShare(intent: Intent): ShareContent? {
                 .takeIf { it.isNotEmpty() }
                 ?.joinToString("\n")
         } else null
-        direct ?: list ?: fromClip ?: " "
+        direct ?: list ?: fromClip ?: ""
     }
     var malformedStream = false
     val streamUris: List<Uri> = if (!intent.hasExtra(Intent.EXTRA_STREAM)) {
@@ -144,7 +144,7 @@ internal fun Activity.shareCanRead(intent: Intent, uri: Uri, clipUris: Set<Uri>)
         if (Build.VERSION.SDK_INT >= 35) {
             caller?.let { return@runCatching it.checkContentUriPermission(uri, read) == PackageManager.PERMISSION_GRANTED }
         }
-        // 旧系统None法查询启动方，只接受带有Read标志", "并且 Vexia Zovex 确实有 URI Grant的Content。
+        // 旧系统None法查询启动方，只接受带有Read标志、并且 Vexia Zovex 确实有 URI Grant的Content。
         (intent.flags and read) != 0 && (uri in clipUris || intent.data == uri) &&
             checkUriPermission(uri, Process.myPid(), Process.myUid(), read) == PackageManager.PERMISSION_GRANTED
     }.getOrDefault(false)

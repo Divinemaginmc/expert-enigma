@@ -43,7 +43,7 @@ internal suspend fun carryInboxFiles(workspace: AndroidBranchWorkspace, parent: 
 
 /**
  * 每条会话一个常驻前台,按会话编号懒建:建的时候从会话里Remember的 `deskTasks` 接回之前派过的任务。
- * 各入口(Chat页", "Voice call……)从这里拿同一个前台", "它的Tools执行器和每次调Model前的背景;会话删掉后它的前台一并收掉。
+ * 各入口(Chat页、Voice call……)从这里拿同一个前台、它的Tools执行器和每次调Model前的背景;会话删掉后它的前台一并收掉。
  * 每个前台在自己的 [SupervisorJob] 作用域里跑,一个前台的协程Error不影响别的。
  */
 class DeskRegistry(
@@ -51,7 +51,7 @@ class DeskRegistry(
     private val tasks: DeskTaskPort,
     private val sink: DeskSink,
     private val memory: suspend (String) -> String?,
-    /** User的Mini apps，每个一行Name和用处（按User这句话排）；None", "总开关关着时为 null。 */
+    /** User的Mini apps，每个一行Name和用处（按User这句话排）；None、总开关关着时为 null。 */
     private val miniApps: suspend (String) -> String? = { null },
     private val clock: () -> Long = System::currentTimeMillis,
     context: CoroutineContext = Dispatchers.Default,
@@ -110,15 +110,15 @@ class DeskRegistry(
         return DeskToolExecutor(tasks, entry.ledger, words, clock, conversationId) { entry.desk.track(it.taskId, it.title) }
     }
 
-    /** 每次调Model前给前台备的背景:这条会话的任务板", "这句话的相关Memory和User的Mini apps。 */
+    /** 每次调Model前给前台备的背景:这条会话的任务板、这句话的相关Memory和User的Mini apps。 */
     fun background(conversationId: String): DeskBackground =
         deskBackground({ desk(conversationId).active.value }, memory, miniApps)
 
     /**
-     * 运行 [runKey] 以 [end] 收尾时,是不是有一个前台此刻正跟着这次运行", "会把这个结局Speak出来(页面开着在Chat里Speak,
+     * 运行 [runKey] 以 [end] 收尾时,是不是有一个前台此刻正跟着这次运行、会把这个结局Speak出来(页面开着在Chat里Speak,
      * 不在时兜底发一条Notifications)。是的话前台就是唯一的Sound,任务不再自己发「Task done」。
-     * 不算的:子会话里直接开的另一次运行(Port跟的不是它)", "前台会话已删(前台收掉了)", "进程重启后没接回", "
-     * User自己Cancel的(前台不Speak)", "还没收尾的。
+     * 不算的:子会话里直接开的另一次运行(Port跟的不是它)、前台会话已删(前台收掉了)、进程重启后没接回、
+     * User自己Cancel的(前台不Speak)、还没收尾的。
      */
     fun reportsEnding(runKey: String, end: TaskState): Boolean {
         if (end !is TaskState.Terminal || !ReportPolicy.saysEnding(end)) return false
@@ -149,7 +149,7 @@ class DeskRegistry(
     }
 
     /**
-     * 会话里记着的", "前台派过的任务(按第一次出现的先后)。Title取子会话的Title,None就用子会话第一句话,
+     * 会话里记着的、前台派过的任务(按第一次出现的先后)。Title取子会话的Title,None就用子会话第一句话,
      * 再None用派单那一轮UserSpeak的话;原话取子会话第一句话。
      */
     private fun restoredEntries(conversationId: String): List<DeskTaskEntry> {
@@ -167,7 +167,7 @@ class DeskRegistry(
 
 /**
  * 给在跑的任务补一句话,走本机插话:收件箱收Down(Next就带Up)or转成任务收尾后的Down一件事都算收Down,
- * 任务已停", "这句作废or根本没Remember才算没收Down。不走Remote追加:那条要求任务带 MCP 外部编号,前台派出的子任务None。
+ * 任务已停、这句作废or根本没Remember才算没收Down。不走Remote追加:那条要求任务带 MCP 外部编号,前台派出的子任务None。
  */
 internal fun steerLocally(words: String, steer: (text: String, messageId: String) -> Unit, notes: () -> List<SteerNote>): Boolean {
     val id = UUID.randomUUID().toString()

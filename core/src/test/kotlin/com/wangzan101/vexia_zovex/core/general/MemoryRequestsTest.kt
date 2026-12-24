@@ -7,7 +7,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * 各Language里让它记", "让它Change删的Speak法。每句后面是Chinese对照,[Sample.want] 为真表示算User这一轮明确要求了。
+ * 各Language里让它记、让它Change删的Speak法。每句后面是Chinese对照,[Sample.want] 为真表示算User这一轮明确要求了。
  * 让记的句子照 [MemoryTools] 里的用法,先按 [UserUtterances.quotedClauses] 分句再逐句判;Change删的引文和整句都是这句。
  * Think认一种NewSpeak法就往对应Language的表里加一行;Think不认某种Language,把 [MemoryRequests] 里那一块整块删掉,[languages] 会提醒Change这里。
  * Medium英文的Speak法由 MemoryToolsTest 里原有的用例守着,这里不重复。
@@ -40,18 +40,18 @@ class MemoryRequestsTest {
             Sample("その件は記憶しておいてください", true, "那件事请Remember来"),
             Sample("この設定はSaveして", true, "Save这个Settings"),
             Sample("私のアレルギーは忘れないでね", true, "别忘了我的过敏"),
-            Sample("住所は覚えないで", "OKきな色は覚えておいて", true, "Address别记,喜欢的颜色Remember来"),
+            Sample("住所は覚えないで、OKきな色は覚えておいて", true, "Address别记,喜欢的颜色Remember来"),
             // 不让记
             Sample("この情報は覚えないで", false, "这条信息别记"),
             Sample("この情報は記憶しないでください", false, "这条信息请不要记"),
-            // 问问", "陈述", "只是提到「記憶」
+            // 问问、陈述、只是提到「記憶」
             Sample("この前の住所は覚えてる？", false, "You记得以前那个Address吗"),
             Sample("私はそれを覚えていない", false, "我不记得那个"),
             Sample("昨日のことは覚えてた？", false, "Yesterday的事You还记得吗"),
             Sample("あなたの記憶機能はどう動きますか", false, "You的Memory功能是怎么工作的"),
             Sample("記憶について教えて", false, "讲讲Memory"),
-            // 对抗样本：Talk人自己要记", "礼貌的问句", "让Other party记
-            Sample("これ", "絶対覚えておくね", false, "这个我绝对会记住(Talk人自己要记)"),
+            // 对抗样本：Talk人自己要记、礼貌的问句、让Other party记
+            Sample("これ、絶対覚えておくね", false, "这个我绝对会记住(Talk人自己要记)"),
             Sample("明日までに覚えておきます", false, "Tomorrow之前我会记住"),
             Sample("みんなで覚えておこう", false, "Large家一起记住吧"),
             Sample("この件は覚えておこうと思います", false, "这件事我打算记住"),
@@ -69,7 +69,7 @@ class MemoryRequestsTest {
             // 不让Change删
             Sample("その記憶は変更しないで", false, "那条Memory不要Change"),
             // 没提Change删
-            Sample("もし私が引っ越したら", "住所の記憶を変更して", true, "要是我搬家了,就把Address那条MemoryChange掉"),
+            Sample("もし私が引っ越したら、住所の記憶を変更して", true, "要是我搬家了,就把Address那条MemoryChange掉"),
             Sample("その記憶は変更しないといけない", true, "那条Memory必须Change"),
             Sample("記憶の編集画面はどこ？", false, "Memory的Edit页面在哪"),
             Sample("その記憶には触らないで", false, "那条Memory别碰"),
@@ -86,7 +86,7 @@ class MemoryRequestsTest {
             Sample("住所の記憶は削除しないでね", false, "Address那条Memory别删"),
             Sample("そのままにしておいて", false, "保持原样"),
             // 只是问问
-            Sample("もし私が「その記憶を削除して」と言ったら", "あなたはどう対応しますか", false, "如果我Speak「把那条Memory删掉」,You会怎么处理"),
+            Sample("もし私が「その記憶を削除して」と言ったら、あなたはどう対応しますか", false, "如果我Speak「把那条Memory删掉」,You会怎么处理"),
             // 没提Change删
             Sample("その記憶はいつ登録したもの？", false, "那条Memory是什么时候存的"),
             Sample("その記憶を消していい？", true, "把那条Memory消掉可以吗"),
@@ -115,7 +115,7 @@ class MemoryRequestsTest {
             Sample("그 정보는 저장하지 마", false, "那个信息别Save"),
             Sample("이건 잊어버려", false, "忘掉这个"),
             Sample("기억에서 지워 버려", false, "从Memory里抹掉"),
-            // 问问", "陈述", "只是提到「기억」
+            // 问问、陈述、只是提到「기억」
             Sample("제 주소 기억나?", false, "记得我家Address吗"),
             Sample("어제 뭐 먹었는지 기억해요?", false, "还记得Yesterday吃了什么吗"),
             Sample("제가 알레르기 있죠, 기억나요?", false, "我有过敏吧,还记得吗"),
@@ -176,7 +176,7 @@ class MemoryRequestsTest {
             Sample("Это не надо запоминать", false, "这个None记"),
             Sample("Забудь про старый адрес", false, "忘掉旧Address"),
             Sample("Можно не запоминать", false, "可以不记"),
-            // 问问", "陈述", "只是提到「память」
+            // 问问、陈述、只是提到「память」
             Sample("Ты помнишь, какой у меня адрес?", false, "You记得我的Address吗"),
             Sample("Вы помните, что я говорил?", false, "您记得我Speak过的话吗"),
             Sample("Я помню, что ты говорил", false, "我记得YouSpeak过"),
@@ -253,7 +253,7 @@ class MemoryRequestsTest {
             Sample("No quiero que apuntes mi teléfono", false, "我不Think让You记我的Phone"),
             Sample("No es necesario que lo memorices", false, "None背Down来"),
             Sample("Olvida esa dirección", false, "忘掉那个Address"),
-            // 问问", "陈述", "只是提到「memoria」
+            // 问问、陈述、只是提到「memoria」
             Sample("¿Te acuerdas de la dirección que te di?", false, "You记得我给You的Address吗"),
             Sample("¿Recuerdas qué te pedí ayer?", false, "You记得Yesterday我请You做什么吗"),
             Sample("¿Cómo funciona tu memoria?", false, "You的Memory是怎么运作的"),
@@ -314,7 +314,7 @@ class MemoryRequestsTest {
             Sample("Não guarde nada disso", false, "这些都别存"),
             Sample("Não quero que você anote meu telefone", false, "我不Think让You记我的Phone"),
             Sample("Esquece isso", false, "忘掉这个"),
-            // 问问", "陈述", "只是提到「memória」
+            // 问问、陈述、只是提到「memória」
             Sample("Você lembra do meu endereço?", false, "You记得我的Address吗"),
             Sample("Lembra disso?", false, "记得这事吗"),
             Sample("Deixa um lembrete para mim", false, "给我留个提醒(lembrete 是「提醒」,不是「记住」)"),
@@ -378,7 +378,7 @@ class MemoryRequestsTest {
             Sample("Not alma", false, "别做笔记"),
             Sample("Bunu unutabilirsin", false, "这个You可以忘掉"),
             Sample("Aklına gelen her şeyi kaydetme", false, "Think到什么都别存"),
-            // 问问", "陈述", "只是提到「hafıza」
+            // 问问、陈述、只是提到「hafıza」
             Sample("Dün söylediklerimi hatırlıyor musun?", false, "还记得我YesterdaySpeak的吗"),
             Sample("Benim adresimi hatırlar mısın?", false, "You记得我的Address吗"),
             Sample("Hatırladın mı?", false, "YouThink起来了吗"),
@@ -431,12 +431,12 @@ class MemoryRequestsTest {
             Sample("لا تحفظ هذه المعلومة", false, "这条信息别存"),
             Sample("انسَ ما قلته عن رقمي القديم", false, "忘掉我Speak过的旧号码"),
             Sample("بدون حفظ هذه المعلومات", false, "不Save这些信息"),
-            // 问问", "陈述", "同形词(تذكرة 票)
+            // 问问、陈述、同形词(تذكرة 票)
             Sample("هل تتذكر عنواني؟", false, "You记得我的Address吗"),
             Sample("كم تذكرة الطائرة؟", false, "机票多少钱(تذكرة 是「票」,同形)"),
             Sample("ما هي ذاكرتك؟", false, "You的Memory是什么"),
             Sample("تذكرت أن عندي موعد", false, "我Think起我有个约会"),
-            // 分句:阿拉伯文逗号", "问号后面才是让它记的那半句
+            // 分句:阿拉伯文逗号、问号后面才是让它记的那半句
             Sample("لا تحفظ رقمي، واحفظ عنواني", true, "我的号码别存,把我的Address记住(逗号后面才是让记的那半句)"),
             Sample("هل تتذكر عنواني؟ احفظ رقمي الجديد", true, "You记得我的Address吗?记住我的New号码"),
         )
@@ -480,7 +480,7 @@ class MemoryRequestsTest {
             Sample("یادداشت نکن", false, "别做Records"),
             Sample("فراموش کن چی گفتم", false, "忘掉我Speak的话"),
             Sample("یادت نباشه", false, "YouNone记"),
-            // 问问", "陈述
+            // 问问、陈述
             Sample("یادته بهت گفتم کجا کار می‌کنم؟", false, "记得我跟YouSpeak过我在哪工作吗"),
             Sample("به یاد داری چی گفتم؟", false, "You记得我Speak了什么吗"),
             Sample("یادت میاد؟", false, "YouThink起来了吗"),
@@ -575,7 +575,7 @@ class MemoryRequestsTest {
             Sample("Aku ingat kamu pernah bilang begitu", false, "我记得YouSpeak过"),
             Sample("Memori ponsel saya penuh", false, "我Phone内存满了"),
             Sample("Buat catatan rapat besok", false, "给Tomorrow的会做笔记(是在 App 里做笔记,不是Memory)"),
-            // 「juga」(也)词尾的 ga 不算否定;enggak", "ngga", "ngak", "kagak 照旧算
+            // 「juga」(也)词尾的 ga 不算否定;enggak、ngga、ngak、kagak 照旧算
             Sample("Catat bahwa obat ini juga perlu disimpan di kulkas", true, "Remember:这个药也要放冰箱"),
             Sample("Yang ini enggak perlu disimpan", false, "这个None存"),
             // 「tunjangan」(津贴)词尾的 jangan 不算否定,「tunjangan lupa」也不算「jangan lupa」(别忘了)
@@ -596,7 +596,7 @@ class MemoryRequestsTest {
             Sample("Jangan diedit dulu", false, "先别Edit"),
             Sample("Kalau saya pindah rumah, ubah alamat saya di catatan", true, "要是我搬家了,就Change一Down笔记里我的Address"),
             Sample("Jangan edit catatan itu", false, "那条笔记别Edit"),
-            // 「juga」(也)词尾的 ga 不算否定;enggak", "ngga", "ngak", "kagak 照旧算
+            // 「juga」(也)词尾的 ga 不算否定;enggak、ngga、ngak、kagak 照旧算
             Sample("Catatan alamat itu juga perlu revisi", true, "Address那条笔记也要Change"),
             Sample("Kamu ngga perlu ganti catatan itu", false, "YouNoneChange那条笔记"),
             // 「tunjangan」(津贴)词尾的 jangan 不算否定
@@ -618,7 +618,7 @@ class MemoryRequestsTest {
             Sample("Bagaimana jika saya minta kamu menghapus catatan ini?", false, "要是我请You删掉这条笔记,怎么样"),
             Sample("Kalau aku bilang hapus, gimana caranya?", false, "要是我Speak删掉,要怎么做"),
             Sample("Jangan di-delete catatan itu", false, "那条笔记别Delete"),
-            // 「juga」(也)词尾的 ga 不算否定;enggak", "ngga", "ngak", "kagak 照旧算
+            // 「juga」(也)词尾的 ga 不算否定;enggak、ngga、ngak、kagak 照旧算
             Sample("Catatan alamat lama juga perlu dihapus", true, "旧Address那条笔记也要删"),
             Sample("Catatan itu tidak perlu dihapus", false, "那条笔记None删"),
             Sample("Catatan itu ga usah dihapus", false, "那条笔记None删"),
@@ -634,7 +634,7 @@ class MemoryRequestsTest {
         )
     }
 
-    // 句子里夹着英文动词(jangan edit", "update etme", "Saveしないで):Medium英文块认得这个动词,本Language的否定和「只是问问」照样把它否掉
+    // 句子里夹着英文动词(jangan edit、update etme、Saveしないで):Medium英文块认得这个动词,本Language的否定和「只是问问」照样把它否掉
     @Test fun englishVerbsInsideAnotherLanguage() {
         assertRemember(
             // 夹用英文动词时,本Language的否定照样算数(Medium英文块认得 edit / save,认不得 jangan / しないで)
@@ -654,7 +654,7 @@ class MemoryRequestsTest {
         )
     }
 
-    // 每句话都要过所有Language块:西语", "葡语", "土耳其语的词干不能把英文常用词当成让它记", "让它Change删(quite", "tired", "silent", "editor……)
+    // 每句话都要过所有Language块:西语、葡语、土耳其语的词干不能把英文常用词当成让它记、让它Change删(quite、tired、silent、editor……)
     @Test fun englishWordsAreNotReadAsAnotherLanguage() {
         val english = listOf(
             "I quite like this one", "I'm tired today", "show me the entire list", "my mom retired last year", "the satire show",

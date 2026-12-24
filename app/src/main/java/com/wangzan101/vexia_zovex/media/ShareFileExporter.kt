@@ -14,8 +14,8 @@ import java.io.ByteArrayInputStream
 import java.io.InputStream
 
 /**
- * Share前把Workspace里的一个Files(Images", "Video)Copy到「Download/Vexia Zovex/share」:MediaStore 的 content URI 可以被Other party App Read,
- * 不需要 FileProvider,也不需要存储Permissions。Copy出来的是独立的一份,任务Until", "Workspace被Clear后Other party仍能读。
+ * Share前把Workspace里的一个Files(Images、Video)Copy到「Download/Vexia Zovex/share」:MediaStore 的 content URI 可以被Other party App Read,
+ * 不需要 FileProvider,也不需要存储Permissions。Copy出来的是独立的一份,任务Until、Workspace被Clear后Other party仍能读。
  */
 class ShareFileExporter(private val context: Context) {
     suspend fun save(bytes: ByteArray, mime: String, name: String): ShareableFile =
@@ -24,7 +24,7 @@ class ShareFileExporter(private val context: Context) {
     /** 边读边写,不把整个Files读进内存(Video可以有几百 MB);协程Cancel时删掉写了一半的副本。 */
     suspend fun save(input: InputStream, mime: String, name: String): ShareableFile = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
-        val display = if (name.substringAfterLast('.', " ").isEmpty()) "$name.${extensionOf(mime)}" else name
+        val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, display)
             put(MediaStore.Downloads.RELATIVE_PATH, "$DIRECTORY/")
@@ -51,7 +51,7 @@ class ShareFileExporter(private val context: Context) {
         ShareableFile(uri, mime)
     }
 
-    /** 删掉Up次进程留Down的", "没写完的Share副本;启动时Calls。 */
+    /** 删掉Up次进程留Down的、没写完的Share副本;启动时Calls。 */
     fun cleanPending() {
         val resolver = context.contentResolver
         val args = Bundle().apply {
@@ -73,10 +73,10 @@ class ShareFileExporter(private val context: Context) {
     }
 }
 
-/** NoneExtensions名的ShareFiles按 MIME 补一个;认不出的Images按 png", "Video按 mp4。 */
+/** NoneExtensions名的ShareFiles按 MIME 补一个;认不出的Images按 png、Video按 mp4。 */
 internal fun shareExtension(mime: String): String {
     val type = mime.substringBefore('/').lowercase()
-    return when (mime.substringAfter('/', " ").lowercase()) {
+    return when (mime.substringAfter('/', "").lowercase()) {
         "jpeg", "jpg" -> "jpg"
         "webp" -> "webp"
         "gif" -> "gif"

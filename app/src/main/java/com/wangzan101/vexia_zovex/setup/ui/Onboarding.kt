@@ -8,8 +8,8 @@ enum class OnboardingStep { Welcome, Model, Phone }
 
 /**
  * 首次Open时走哪几步(纯函数,便于Test)。和PhoneSteer一样按「看过None」判断,不每次都弹:
- * - 欢迎和Set up a model:None yetMain model", "也没在Up手流程里配过Model时才走。已经配过Model的(Package括老User)直接Skipped。
- * - Phone control:系统够New", "Phone control还没就绪", "Steer没看过时走。
+ * - 欢迎和Set up a model:None yetMain model、也没在Up手流程里配过Model时才走。已经配过Model的(Package括老User)直接Skipped。
+ * - Phone control:系统够New、Phone control还没就绪、Steer没看过时走。
  */
 object Onboarding {
     data class Inputs(

@@ -28,7 +28,7 @@ import org.junit.rules.TemporaryFolder
 
 /**
  * 一件任务收尾时任务自己的「Task done」和前台兜底Notifications加起来的条数:前台此刻正跟着这次运行时只有前台那一条;
- * 前台没在跟的(子会话里直接开的另一件", "进程没了以后补送的", "前台会话已删的)任务照旧自己发。
+ * 前台没在跟的(子会话里直接开的另一件、进程没了以后补送的、前台会话已删的)任务照旧自己发。
  */
 class DeskResultNoticeTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -109,7 +109,7 @@ class DeskResultNoticeTest {
         assertEquals("desk stays quiet about a run it does not follow", 1, rig.deskNotices())
     }
 
-    // 进程没了以后Restore", "补送的结果:任务自己发,前台此刻跟不跟都一样。
+    // 进程没了以后Restore、补送的结果:任务自己发,前台此刻跟不跟都一样。
     @Test fun aRecoveredResendNotifiesItself() = runBlocking {
         val rig = Rig()
         val child = rig.dispatch("查天气")
@@ -134,7 +134,7 @@ class DeskResultNoticeTest {
         assertFalse(rig.registry.reportsEnding("k1", TaskState.Succeeded("晴")))
     }
 
-    // 前台跟着的那件Stop来问User", "页面不在:只有任务自己那条带Reply框的Notifications;前台不写行(Chat页有问题卡),也不另发。
+    // 前台跟着的那件Stop来问User、页面不在:只有任务自己那条带Reply框的Notifications;前台不写行(Chat页有问题卡),也不另发。
     @Test fun aDeskFollowedQuestionWritesNoLineAndNoSecondNotification() = runBlocking {
         val rig = Rig()
         val child = rig.dispatch("订票")

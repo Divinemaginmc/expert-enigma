@@ -63,7 +63,7 @@ internal class CardRows {
     }
 }
 
-/** 一张卡拆成懒加载的行时,每行的圆角:首行Up圆", "末行Down圆。 */
+/** 一张卡拆成懒加载的行时,每行的圆角:首行Up圆、末行Down圆。 */
 private fun cardRowShape(i: Int, n: Int): RoundedCornerShape {
     val r = VexiaZovexRadius.Card
     return RoundedCornerShape(

@@ -23,8 +23,8 @@ class FileLibraryLoadTest {
             if (failing && it.name == "broken.json") throw IOException("unreadable")
             it.readText()
         })
-        store.append("good", Turn(AttachmentLines.compose("look", listOf("/workspace/a.txt" to "1 B")), " ", "succeeded"))
-        store.append("broken", Turn("message", " ", "succeeded"))
+        store.append("good", Turn(AttachmentLines.compose("look", listOf("/workspace/a.txt" to "1 B")), "", "succeeded"))
+        store.append("broken", Turn("message", "", "succeeded"))
         failing = true
         fun load() = loadLibraryData(
             snapshot = { FileLibrary(store).snapshot() },
@@ -65,8 +65,8 @@ class FileLibraryLoadTest {
     /** ArchiveStatus和Title一起读出来,Files行据此标出「FromArchivedConversations」。 */
     @Test fun archivedConversationsAreReportedAlongsideTitles() {
         val store = ConversationStore(tmp.newFolder())
-        store.append("kept", Turn("message", " ", "succeeded"))
-        store.append("old", Turn("message", " ", "succeeded"))
+        store.append("kept", Turn("message", "", "succeeded"))
+        store.append("old", Turn("message", "", "succeeded"))
         store.setArchived("old", archived = true)
         val result = loadLibraryData(
             snapshot = { FileLibrary(store).snapshot() },
@@ -81,7 +81,7 @@ class FileLibraryLoadTest {
 
     @Test fun projectMembershipIsReturnedAndFormattedAlongsideTitles() {
         val store = ConversationStore(tmp.newFolder())
-        store.append("c1", Turn("设计评审", " ", "succeeded"))
+        store.append("c1", Turn("设计评审", "", "succeeded"))
         store.setProject("c1", "proj-1")
         val result = loadLibraryData(
             snapshot = { FileLibrary(store).snapshot() },

@@ -6,11 +6,11 @@ package com.wangzan101.vexia_zovex.core.device.shell
  */
 object DevtoolsSocket {
     private const val PREFIX = "webview_devtools_remote_"
-    private val NAME = Regex(" ""webview_devtools_remote_([1-9][0-9]{0,9})" "")
+    private val NAME = Regex("""webview_devtools_remote_([1-9][0-9]{0,9})""")
 
     fun name(pid: Int): String = "$PREFIX$pid"
 
-    /** Name里的 pid;不是这个Look(多了前后缀", "前导 0", "超出范围)Back null。 */
+    /** Name里的 pid;不是这个Look(多了前后缀、前导 0、超出范围)Back null。 */
     fun pidOf(name: String): Int? = NAME.matchEntire(name)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }
 
     /** `/proc/<pid>/status` 里的真实 uid(Uid 行第一列);None这一行Back null。 */

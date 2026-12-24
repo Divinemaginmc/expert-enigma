@@ -8,17 +8,17 @@ class PermissionDenialTest {
     private val single = PermissionDenial("p", "k", "android.permission.CAMERA")
     private val pair = PermissionDenial("p", "k", "a", "b")
 
-    /** 没被拒过（首次", "orUp次的结果没记成Refuse）：rationale 为 false 也照常弹系统框，不Set up页。 */
+    /** 没被拒过（首次、orUp次的结果没记成Refuse）：rationale 为 false 也照常弹系统框，不Set up页。 */
     @Test fun neverDeniedIsNotBlockedEvenWithoutRationale() {
         assertFalse(single.isBlocked(denied = false) { false })
     }
 
-    /** 拒过", "系统不再要求解释：系统不会再弹框，只能去 App 信息页。 */
+    /** 拒过、系统不再要求解释：系统不会再弹框，只能去 App 信息页。 */
     @Test fun deniedWithoutRationaleIsBlocked() {
         assertTrue(single.isBlocked(denied = true) { false })
     }
 
-    /** 拒过", "但系统还要求解释（拒了一次）：还能再问，不算被挡。 */
+    /** 拒过、但系统还要求解释（拒了一次）：还能再问，不算被挡。 */
     @Test fun deniedWithRationaleCanStillAsk() {
         assertFalse(single.isBlocked(denied = true) { true })
     }

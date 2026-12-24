@@ -23,9 +23,9 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 /**
- * 自身Tools:读自身Status", "Open自己的页面/Files", "发Notifications", "写Clipboard。
+ * 自身Tools:读自身Status、Open自己的页面/Files、发Notifications、写Clipboard。
  *
- * 这些Tools不动屏幕(offScreen),不经过Phone/Web那套屏幕关卡;只给PhoneUp", "有User的 UI 主任务,
+ * 这些Tools不动屏幕(offScreen),不经过Phone/Web那套屏幕关卡;只给PhoneUp、有User的 UI 主任务,
  * 敏感动作还要在 execute 里用 [com.wangzan101.vexia_zovex.core.tool.AskPort] 当次问User。
  * PhoneTools仍然不能碰 Vexia Zovex 自己的Package(见 ConfirmDecision.ownApp),这里不是绕过它,而是另一条正门。
  */
@@ -45,7 +45,7 @@ internal object VexiaZovexStatus : SelfTool {
     override val verb = Verb.SelfStatus
     override val label = "View自身Status"
     override val risk = Risk.Read
-    /** Read only", "不碰屏幕;走Read onlyCalls那条路,不经过写Actions入口。 */
+    /** Read only、不碰屏幕;走Read onlyCalls那条路,不经过写Actions入口。 */
     override val offScreen = false
     override val concurrency = Concurrency.ParallelSafe
     override val def = ToolDef("vexia_zovex_status", Prompts.tool("vexia_zovex_status"))
@@ -229,7 +229,7 @@ internal object VexiaZovexSearchInBrowser : SelfTool {
     override fun logTarget(o: kotlinx.serialization.json.JsonObject, r: ToolExecution, ctx: ToolContext): String? = o.argStr("query")
 }
 
-/** 站点登记表:哪些Signed in", "哪些Recent被CAPTCHA/风控拦过。Read only。 */
+/** 站点登记表:哪些Signed in、哪些Recent被CAPTCHA/风控拦过。Read only。 */
 internal object VexiaZovexSites : SelfTool {
     override val verb = Verb.SelfSites
     override val label = "View网站Sign in"

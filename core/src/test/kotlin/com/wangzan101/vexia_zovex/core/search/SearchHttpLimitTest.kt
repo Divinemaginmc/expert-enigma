@@ -48,7 +48,7 @@ class SearchHttpLimitTest {
         }
 
     private fun json(length: Int): String {
-        val prefix = " ""{"results":[{"title":"Title","url":"https://example.com/","content":"摘要"}],"padding":" "" "
+        val prefix = """{"results":[{"title":"Title","url":"https://example.com/","content":"摘要"}],"padding":""""
         val suffix = "\"}"
         return prefix + "Medium".repeat(length - prefix.length - suffix.length) + suffix
     }

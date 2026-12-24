@@ -39,7 +39,7 @@ internal const val HOLD_FLUSH_MS = 95L
 
 /**
  * Fast速轻触（未越过 `touchSlop` 且在 [HOLD_FLUSH_MS] 前抬手）注入Virtual display前的最短跨屏焦点稳定Wait（毫秒）：
- * 确保主屏手指已抬起", "且主屏引发的Virtual display `Focus leaving` 及其主线程 `MSG_WINDOW_FOCUS_CHANGED(false)` 已先处理完毕，
+ * 确保主屏手指已抬起、且主屏引发的Virtual display `Focus leaving` 及其主线程 `MSG_WINDOW_FOCUS_CHANGED(false)` 已先处理完毕，
  * 再注入干净None干扰的 `ACTION_DOWN -> ACTION_UP` Tap对。
  */
 internal const val FOCUS_SETTLE_MIN_MS = 65L
@@ -360,7 +360,7 @@ private suspend fun consumeTouchChannel(
             var packet = pending ?: channel.receiveCatching().getOrNull() ?: break
             pending = null
             val action = packet.action and MotionEvent.ACTION_MASK
-            // 只合并同一手势的 MOVE，保留按Down", "抬起和多指变更的顺序。
+            // 只合并同一手势的 MOVE，保留按Down、抬起和多指变更的顺序。
             if (action == MotionEvent.ACTION_MOVE) {
                 while (true) {
                     val next = channel.tryReceive().getOrNull() ?: break
@@ -459,9 +459,9 @@ private suspend fun consumeTouchChannel(
  * Virtual displayRealtime流式多指触摸修饰符（供Expand态 [AgentPip] Use）：
  * - Realtime透传 `DOWN` / `POINTER_DOWN` / `MOVE` / `POINTER_UP` / `UP` 到 [PipInput.injectTouch]；
  * - Pass [StreamTouchTracker] 结合宿主窗口焦点监Listen化解共享焦点系统Up的跨屏焦点抢占，并执行触摸死区钳制，
- *   确保轻触Tap稳定触发，同时保留零延迟Swipe", "原地Long-pressing与双指缩放；
+ *   确保轻触Tap稳定触发，同时保留零延迟Swipe、原地Long-pressing与双指缩放；
  * - 单协程Background保序Send并Automatic合并积压的 `MOVE`，不阻塞 UI 主线程；
- * - 手势Interrupt", "协程Cancelor组件Uninstall时必补发 `ACTION_CANCEL`，杜绝Virtual display残留按Down态；
+ * - 手势Interrupt、协程Cancelor组件Uninstall时必补发 `ACTION_CANCEL`，杜绝Virtual display残留按Down态；
  * - 若底层助手尚未升级Not supported流式注入，AutomaticNone感降级到 [PipInput.tap] / [PipInput.swipe]。
  */
 @Composable

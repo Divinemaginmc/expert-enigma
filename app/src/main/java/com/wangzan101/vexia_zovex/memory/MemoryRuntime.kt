@@ -45,7 +45,7 @@ data class RunNotes(
 data class MemoryOpen(val draftId: String? = null, val import: com.wangzan101.vexia_zovex.skills.ui.SkillImportRequest? = null)
 
 /**
- * Memory存储", "个人Skills", "开关与结果卡片Notes。由 App 建一份", "经 [Owner] 给出:并行的几个任务共用同一个 [MemoryStore],
+ * Memory存储、个人Skills、开关与结果卡片Notes。由 App 建一份、经 [Owner] 给出:并行的几个任务共用同一个 [MemoryStore],
  * 写入由它自己的锁串行。第一次取用会读盘解密,别在主线程Up调。
  */
 class MemoryRuntime(context: Context) {
@@ -111,7 +111,7 @@ class MemoryRuntime(context: Context) {
         taskMemory ?: TaskMemoryStore(taskMemoryFile(), System::currentTimeMillis, { UUID.randomUUID().toString() }).also { taskMemory = it }
 
     /**
-     * 「AllClear」:Memory", "另存的坏Files", "个人Skills与草稿都删掉,并重建Memory密钥;Conversations里的MemoryNotes也去掉。
+     * 「AllClear」:Memory、另存的坏Files、个人Skills与草稿都删掉,并重建Memory密钥;Conversations里的MemoryNotes也去掉。
      * Last同步一次Sandbox的SkillsDirectory,Import skills的Script和参考资料不留在里面;Calls方放到Background线程Up。
      */
     fun wipeAll() {

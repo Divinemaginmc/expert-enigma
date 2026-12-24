@@ -35,11 +35,11 @@ import java.util.Locale
 const val HISTORY_READ = "history_read"
 
 /**
- * 查这个Conversations之前几轮的Records:Don’t send turn 列出之前的轮次(New的在前:第几轮", "UserSpeak了什么", "结局", "时刻),
- * 带 turn 读那一轮Remember的东西(完整结局", "验收与已确认进度", "Vexia Zovex 的Progress notes", "读到的原文),按条分页。
+ * 查这个Conversations之前几轮的Records:Don’t send turn 列出之前的轮次(New的在前:第几轮、UserSpeak了什么、结局、时刻),
+ * 带 turn 读那一轮Remember的东西(完整结局、验收与已确认进度、Vexia Zovex 的Progress notes、读到的原文),按条分页。
  * 只认本次运行开局带来的那几轮([com.wangzan101.vexia_zovex.core.run.RunSpec.priorTurns],同一个Conversations),Read only;
- * 原文取自Run records(落盘时已脱敏", "截短),Don’t sendScreenshot。读到的原文作为观察交给Check,Answer里可以Quoted。
- * 只在给了Run records", "而之前有记过运行的轮次时提供。
+ * 原文取自Run records(落盘时已脱敏、截短),Don’t sendScreenshot。读到的原文作为观察交给Check,Answer里可以Quoted。
+ * 只在给了Run records、而之前有记过运行的轮次时提供。
  */
 internal object HistoryRead : AgentTool {
     /** 列表最多列几轮(New的在前)。 */
@@ -50,7 +50,7 @@ internal object HistoryRead : AgentTool {
     const val ITEM_CHARS = 2_000
     /** 读一轮时结局最多留多少字。 */
     const val OUTCOME_CHARS = 3_000
-    /** 列表里User原话", "结局各留多少字。 */
+    /** 列表里User原话、结局各留多少字。 */
     private const val GIST_CHARS = 200
 
     private val TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ENGLISH)
@@ -142,7 +142,7 @@ internal object HistoryRead : AgentTool {
         return ToolExecution(content, observations = observations)
     }
 
-    /** Records里一条可读的东西:验收/进度", "Vexia Zovex 的Progress notes(note),or读到的原文(观察的种类)。 */
+    /** Records里一条可读的东西:验收/进度、Vexia Zovex 的Progress notes(note),or读到的原文(观察的种类)。 */
     private class Item(val kind: String, val text: String, val where: String?, val untrusted: Boolean, val obsKind: ObsKind?)
 
     private fun items(events: List<RunEvent>): List<Item> {
@@ -184,7 +184,7 @@ internal object HistoryRead : AgentTool {
     private fun clip(s: String, max: Int) = if (s.length <= max) s else s.takeWhole(max - 1) + "…"
 
     /**
-     * 一轮的结果。Notifications提醒那一轮([NoticeTurn])列的是别的 App", "别人写的字:套Up不可信Mark再给,并标Up [NOTICE]——
+     * 一轮的结果。Notifications提醒那一轮([NoticeTurn])列的是别的 App、别人写的字:套Up不可信Mark再给,并标Up [NOTICE]——
      * Model据此知道这一轮不是UserSpeak的;记Run records时据此不记它的Content([com.wangzan101.vexia_zovex.core.run.record.Redactor.result])。
      */
     private fun outcome(t: Turn, max: Int): String = clip(t.outcome, max).let { if (NoticeTurn.isNotice(t)) NoticeTurn.untrusted(it) else it }

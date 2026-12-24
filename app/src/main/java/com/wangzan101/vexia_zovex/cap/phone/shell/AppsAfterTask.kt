@@ -3,9 +3,9 @@ package com.wangzan101.vexia_zovex.cap.phone.shell
 /**
  * 任务Until时 Vexia Zovex 屏Up的 App 怎么办(外壳一侧的规则,不碰系统API type,单元Test直接测)。
  *
- * Default留Down:挪到主屏", "排在Last面,User在Recent任务里看得到它停在 Vexia Zovex 做完的那一页,Down次 Vexia Zovex Open它也接着这一页。
- * 此刻正在出声(Play音Video)的Default关掉,免得任务Until", "Mute还原时突然响起来。Model按User的话标过的([keep] / [close])
- * 优先于Default。Vexia Zovex 自己的页面", "不是普通 App 页面的(桌面", "Recent任务一类)一律随屏关掉。
+ * Default留Down:挪到主屏、排在Last面,User在Recent任务里看得到它停在 Vexia Zovex 做完的那一页,Down次 Vexia Zovex Open它也接着这一页。
+ * 此刻正在出声(Play音Video)的Default关掉,免得任务Until、Mute还原时突然响起来。Model按User的话标过的([keep] / [close])
+ * 优先于Default。Vexia Zovex 自己的页面、不是普通 App 页面的(桌面、Recent任务一类)一律随屏关掉。
  */
 object AppsAfterTask {
     /** 一个任务的去留为什么这样定;[wire] 写进结果和Run records。 */
@@ -61,7 +61,7 @@ object AppsAfterTask {
     }
 
     /**
-     * 挪过去之后再看一眼:没标过 keep", "这会儿From出声的,Change成关掉(Mute一还原就会响)。标过 keep 的照留。
+     * 挪过去之后再看一眼:没标过 keep、这会儿From出声的,Change成关掉(Mute一还原就会响)。标过 keep 的照留。
      */
     fun recheck(fate: Fate, playingNow: Boolean?): Fate =
         if (fate.keep && fate.why != Why.Marked && playingNow == true) fate.copy(keep = false, why = Why.Playing) else fate
@@ -84,7 +84,7 @@ object AppsAfterTask {
     fun closedEntry(f: Fate): String = "${f.key}:${f.why.wire}"
 
     /**
-     * Diagnostics里的一行:只数个数,不列Package名(Diagnostics不写装了什么", "开过什么)。
+     * Diagnostics里的一行:只数个数,不列Package名(Diagnostics不写装了什么、开过什么)。
      * 如「kept 1, closed 1 (playing 1)」「closed 2 (move not supported)」「none」。
      */
     fun diagnosticsLine(kept: Int, closed: List<String>, note: String?): String {
@@ -93,9 +93,9 @@ object AppsAfterTask {
             .entries.sortedBy { it.key }.joinToString(", ") { "${it.key.replace('_', ' ')} ${it.value}" }
         val parts = listOfNotNull(
             "kept $kept".takeIf { kept > 0 },
-            if (closed.isEmpty()) null else "closed ${closed.size}" + (if (reasons.isEmpty()) " " else " ($reasons)"),
+            if (closed.isEmpty()) null else "closed ${closed.size}" + (if (reasons.isEmpty()) "" else " ($reasons)"),
         )
-        return parts.joinToString(", ") + (note?.let { "; $it" } ?: " ")
+        return parts.joinToString(", ") + (note?.let { "; $it" } ?: "")
     }
 
     // finishDisplay 的 Bundle
@@ -116,7 +116,7 @@ object AppsAfterTask {
     // AudioPlaybackConfiguration.PLAYER_STATE_STARTED
     const val PLAYER_STATE_STARTED = 2
     private const val PLAYBACK_SECTION = "PlaybackActivityMonitor"
-    private val PLAYER = Regex(" ""u/pid:(-?\d+)/-?\d+\s+state:(\w+)" "")
+    private val PLAYER = Regex("""u/pid:(-?\d+)/-?\d+\s+state:(\w+)""")
 }
 
 /**
@@ -125,7 +125,7 @@ object AppsAfterTask {
 internal data class KeptTask(val key: String, val keptAt: Long) {
     /**
      * 留Down之后User自己把它拉到过前台(系统记的Last活跃时刻 [lastActiveTime] 晚于留Down时刻)就是User的了:
-     * Vexia Zovex 再开这个 App 不挪它", "重开不关它。读不到Last活跃时刻(null)照旧算 Vexia Zovex 留Down的。
+     * Vexia Zovex 再开这个 App 不挪它、重开不关它。读不到Last活跃时刻(null)照旧算 Vexia Zovex 留Down的。
      */
     fun userTookOver(lastActiveTime: Long?): Boolean = lastActiveTime != null && lastActiveTime > keptAt
 }

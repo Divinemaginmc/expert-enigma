@@ -26,9 +26,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /**
- * Phone:Phone那一套屏幕Tools", "Open app 与链接。
+ * Phone:Phone那一套屏幕Tools、Open app 与链接。
  * [pacing] 是在 App 里一步一步Actions的节奏(见 [AppPacing]):Change动屏幕的动作之前补足停留,限制浏览Fast慢的 App 屏数有Up限;
- * [appTempo] 按Package名给出这个 App 的实际节奏([AppTempo]),[appCapped] Speak哪些 App 限制浏览Fast慢(计屏数", "受Up限);
+ * [appTempo] 按Package名给出这个 App 的实际节奏([AppTempo]),[appCapped] Speak哪些 App 限制浏览Fast慢(计屏数、受Up限);
  * [idle] 给了时New的一屏Up的停留里轻轻滚几Down(见 [IdleScroll])。
  */
 internal class PhoneCapability(
@@ -59,7 +59,7 @@ internal class PhoneCapability(
     }, targetNote = "the exact package name of the app")
 
     /**
-     * Phone一段跟着Open", "列出 App 的Tools走;Phone那一组收着时不给。
+     * Phone一段跟着Open、列出 App 的Tools走;Phone那一组收着时不给。
      * App access的规则只在User禁用了 App(orSettings读不出来)时接在后面:List empty时PhoneTools不会因它被拒,Model用不着这段。
      */
     override fun sections(env: PromptEnv): List<String> {
@@ -79,13 +79,13 @@ internal class PhoneCapability(
     /** User答过话:限制浏览Fast慢的 App 的屏数重New算(User答应了接着看)。 */
     override fun onUserAnswered(ctx: ToolContext) = dwell.userAnswered()
 
-    /** App 里的对外动作做成之后,这个 App 不再设屏数Up限(成批联系", "投递做到 App 自己的Up限为止)。 */
+    /** App 里的对外动作做成之后,这个 App 不再设屏数Up限(成批联系、投递做到 App 自己的Up限为止)。 */
     override fun onOutwardEnd(ctx: ToolContext, site: String, done: Boolean) = dwell.outwardEnd(site, done)
 
     /**
-     * Change动屏幕的动作之前按 App 里的节奏停:此刻在哪个 App", "this screen多少字By modelRecent读到的那一屏算。
-     * 在 App 里Use屏的动作(点", "滑", "Back", "Press key", "手势)在限制浏览Fast慢的 App 里到了屏数Up限就不做,报 page_limit;Type", "Clear", "Scroll", "
-     * Turn picker wheel", "Open别的 App 和对外动作本身不拦。接Down来的动作不按屏Up的Location做(Back", "Press key", "按方向滚)时,停留里可以轻轻滚几Down。
+     * Change动屏幕的动作之前按 App 里的节奏停:此刻在哪个 App、this screen多少字By modelRecent读到的那一屏算。
+     * 在 App 里Use屏的动作(点、滑、Back、Press key、手势)在限制浏览Fast慢的 App 里到了屏数Up限就不做,报 page_limit;Type、Clear、Scroll、
+     * Turn picker wheel、Open别的 App 和对外动作本身不拦。接Down来的动作不按屏Up的Location做(Back、Press key、按方向滚)时,停留里可以轻轻滚几Down。
      */
     override suspend fun beforeWrite(ctx: ToolContext, verb: Verb?, outward: Boolean): Paced {
         if (!dwell.paced) return Paced.NONE
@@ -134,7 +134,7 @@ internal class PhoneCapability(
         /** 不按屏Up的Location做的动作:之前的停留里轻轻滚几Down不会让它点偏。 */
         private val IDLE_BEFORE = setOf(Verb.Back, Verb.PressKey, Verb.Scroll)
 
-        /** 一屏Up给人看的字数(Input框里的字", "Notes语不算)。 */
+        /** 一屏Up给人看的字数(Input框里的字、Notes语不算)。 */
         internal fun textChars(s: ScreenSnapshot): Int =
             s.elements.filter { !it.editable && !it.hint }.sumOf { it.name.codePointCount(0, it.name.length) }
 

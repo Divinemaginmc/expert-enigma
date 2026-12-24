@@ -14,7 +14,7 @@ import com.wangzan101.vexia_zovex.core.tool.Verb
  * Rename chat前的Run records里的旧名按 [legacy] 认成Now的Tools。
  *
  * Tools声明第一次建起来要把所有Tools组初始化一遍(真机调试PackageUp一秒多),所以到第一次真要叫出某个Tools的Name时才建:
- * 启动", "Open chat这些只是「拿着备用」的地方不再在主线程Up白等。之后再取几乎不花Time。
+ * 启动、Open chat这些只是「拿着备用」的地方不再在主线程Up白等。之后再取几乎不花Time。
  */
 class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> LegacyNames = ::legacyNames) {
     constructor(tools: ToolIndex) : this({ tools })

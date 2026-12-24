@@ -4,15 +4,15 @@ import com.wangzan101.vexia_zovex.core.learn.memory.SensitiveFilter
 import java.text.Normalizer
 
 /**
- * 归纳出来要落盘的Text(句子", "话题名", "联系人的Show名)共用的几样处理。URL", "单号", "Phone照原样留着:
+ * 归纳出来要落盘的Text(句子、话题名、联系人的Show名)共用的几样处理。URL、单号、Phone照原样留着:
  * User以后要找的正是这些;只挡Sign in用的Credentials([sensitive])。
  */
 internal object LearnText {
     fun nfkc(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFKC)
 
     /**
-     * 归纳出来要落盘的Text(句子", "话题名", "联系人的Show名)过不过敏感信息这一关:主程序的 [SensitiveFilter] 之外,
-     * 再查它不认的Sign inCredentials写法([authCode])。命Medium的整条不要。[full] 是清洗过", "没截短的整段。
+     * 归纳出来要落盘的Text(句子、话题名、联系人的Show名)过不过敏感信息这一关:主程序的 [SensitiveFilter] 之外,
+     * 再查它不认的Sign inCredentials写法([authCode])。命Medium的整条不要。[full] 是清洗过、没截短的整段。
      */
     fun sensitive(full: String): Boolean = SensitiveFilter.hit(full) != null || authCode(nfkc(full))
 
@@ -30,7 +30,7 @@ internal object LearnText {
         return full.substring(0, end).trim().ifEmpty { null }
     }
 
-    /** Text里Medium日韩的字(汉字", "假名", "谚文)占三成以Up。 */
+    /** Text里Medium日韩的字(汉字、假名、谚文)占三成以Up。 */
     private fun mostlyCjk(s: String): Boolean {
         var cjk = 0
         var total = 0
@@ -55,7 +55,7 @@ internal object LearnText {
     // Password这一类后面跟的可以是字母数字混着的(「密碼 abc12345」),但得带数字:不然拉丁字母的Language里后面随便一个词都算
     private const val SECRET = "(?=[a-z0-9]*\\p{Nd})[a-z0-9]{4,}"
 
-    // [SensitiveFilter] 不认的「用来Sign in", "确认身份的码」的叫法。只收这一类:取件码", "兑Use码", "邀请码", "邮编这些不是Credentials,不在这里。
+    // [SensitiveFilter] 不认的「用来Sign in、确认身份的码」的叫法。只收这一类:取件码、兑Use码、邀请码、邮编这些不是Credentials,不在这里。
     private const val AUTH_WORDS =
         "Sign in码|登陆码|登入码|确认码|认证码|Code|短信码|随机码|注册码|绑定码|核验码|交易码|提现码|" +
             "驗證碼|校驗碼|動態碼|安全碼|登錄碼|登入碼|確認碼|認證碼|授權碼|簡訊碼|隨機碼|註冊碼|綁定碼|" +
@@ -74,7 +74,7 @@ internal object LearnText {
         Regex("(?<!\\p{Nd})\\p{Nd}{4,}[ \t]*(?:就是|是|为|為)(?:You的|您的|我的)?[ \t]*(?:$AUTH_WORDS|$PASSWORD_WORDS)")
     private val SPACES = Regex("[ \t]+")
 
-    // 英文里单Speak一个 code:前面那个词Speak明它不是Credentials的(zip code", "error code…)不算。Medium间有冒号", "等号", "is 的,4 位就算;
+    // 英文里单Speak一个 code:前面那个词Speak明它不是Credentials的(zip code、error code…)不算。Medium间有冒号、等号、is 的,4 位就算;
     // 只隔着空格的要 5 位以Up——4 位的多半是年份(「… of Code 2026」)
     private val ENGLISH_CODE = Regex(
         "(?<![a-z])codes?(?![a-z])(?:[ \t]*(?:[：:=]|(?:is|was)(?![a-z])[ \t]*[：:]?)[ \t]*(?:$CODE)" +
@@ -97,7 +97,7 @@ internal object LearnText {
         if (AUTH_THEN_CODE.containsMatchIn(t) || PASSWORD_THEN_SECRET.containsMatchIn(t) || CODE_THEN_AUTH.containsMatchIn(t)) return true
         // 码Medium间夹着空格的(「Sign in码 4 8 2 9 1 3」):去掉空白再查一遍。只对「码」的叫法:Password那一条后面认的是字母数字,
         // 去掉空白会把后面的整句话并成一个词(「senha alterada em 12 de …」);英文的 code 要看前一个词,也不能并
-        val compact = SPACES.replace(t, " ")
+        val compact = SPACES.replace(t, "")
         if (AUTH_THEN_CODE.containsMatchIn(compact)) return true
         if (ENGLISH_CODE.findAll(t).any { wordBefore(t, it.range.first) !in NOT_AUTH }) return true
         return CODE_IS_YOUR.findAll(t).any { m ->

@@ -12,12 +12,12 @@ data class WebInfo(
     val truncated: Boolean = false,
     /** 元素融合超出预算没列出的元素个数。 */
     val omitted: Int = 0,
-    /** 页面弹出", "还在等回话的弹框;有它时页面Script停着,元素表读不到。 */
+    /** 页面弹出、还在等回话的弹框;有它时页面Script停着,元素表读不到。 */
     val dialog: PageDialog? = null,
 )
 
 /**
- * 页面自己弹的框(window.alert/confirm/prompt", "Leave页面确认)。[kind] 是 [ALERT]", "[CONFIRM]", "[PROMPT]", "[BEFORE_UNLOAD] 之一;
+ * 页面自己弹的框(window.alert/confirm/prompt、Leave页面确认)。[kind] 是 [ALERT]、[CONFIRM]、[PROMPT]、[BEFORE_UNLOAD] 之一;
  * [message] 是页面给的字(页面Data,不是Instructions);[defaultText] 是Input框弹框里预填的字。
  */
 data class PageDialog(val kind: String, val message: String, val defaultText: String? = null) {

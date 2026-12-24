@@ -18,7 +18,7 @@ import org.junit.Test
 import java.net.Inet4Address
 import java.net.InetAddress
 
-/** Via USB 的Computer connection:只绑回环", "回环来的才认 USB 令牌", "Connection信息Files和ComputerUp跑的Script。 */
+/** Via USB 的Computer connection:只绑回环、回环来的才认 USB 令牌、Connection信息Files和ComputerUp跑的Script。 */
 class McpUsbTest {
     private fun req(token: String?, from: String) = HttpRequest(
         "POST", "/mcp", token?.let { mapOf("authorization" to "Bearer $it") }.orEmpty(), ByteArray(0), InetAddress.getByName(from),
@@ -81,7 +81,7 @@ class McpUsbTest {
             val client = OkHttpClient()
             fun post(token: String) = client.newCall(
                 Request.Builder().url("http://127.0.0.1:${host.boundPort}/mcp")
-                    .post(" ""{"jsonrpc":"2.0","id":1,"method":"ping"}" "".toRequestBody("application/json".toMediaType()))
+                    .post("""{"jsonrpc":"2.0","id":1,"method":"ping"}""".toRequestBody("application/json".toMediaType()))
                     .header("Accept", "application/json, text/event-stream").header("Authorization", "Bearer $token").build(),
             ).execute().use { it.code }
             assertEquals(200, post(USB))
@@ -100,7 +100,7 @@ class McpUsbTest {
         assertEquals("adb forward tcp:8765 tcp:8765", o["forward"]!!.jsonPrimitive.content)
         assertEquals("17", o["boot"]!!.jsonPrimitive.content)
         // Script按 "boot": "<编号>" 认这次开机写的Files
-        assertTrue(Regex("\"boot\": *\"17\" ").containsMatchIn(text))
+        assertTrue(Regex("\"boot\": *\"17\"").containsMatchIn(text))
     }
 
     @Test fun scriptOnlyRunsAsShellAndHoldsNoSecret() {

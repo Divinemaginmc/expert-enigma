@@ -65,7 +65,7 @@ class VideoGenerationTest {
     @Test fun generateRunsThroughThePortAndAttachesThePoster() = runTest {
         val gen = FakeGeneration()
         val r = dispatcher(gen).execute(
-            Part.ToolCall("c", "video_generate", " ""{"prompt":"a cat surfing","durationSec":6,"aspect":"9:16","resolution":"1080p"}" ""),
+            Part.ToolCall("c", "video_generate", """{"prompt":"a cat surfing","durationSec":6,"aspect":"9:16","resolution":"1080p"}"""),
             ActionPass(),
         )
         assertEquals("true", r.content.s("ok"))
@@ -79,7 +79,7 @@ class VideoGenerationTest {
 
     @Test fun posterIsNotAttachedWhenTheModelCannotSee() = runTest {
         val r = dispatcher(FakeGeneration(), vision = false).execute(
-            Part.ToolCall("c", "video_generate", " ""{"prompt":"a cat"}" ""), ActionPass(),
+            Part.ToolCall("c", "video_generate", """{"prompt":"a cat"}"""), ActionPass(),
         )
         assertEquals("true", r.content.s("ok"))
         assertTrue(r.images.isEmpty())
@@ -88,7 +88,7 @@ class VideoGenerationTest {
     @Test fun defaultsComeFromTheCapability() = runTest {
         val gen = FakeGeneration()
         val d = dispatcher(gen)
-        d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"a cat"}" ""), ActionPass())
+        d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"a cat"}"""), ActionPass())
         // VideoCapability 的DefaultValue就是Tools没给时的 5/16:9/720p
         assertEquals(5, gen.last!!.durationSec)
         assertEquals("16:9", gen.last!!.aspect)
@@ -99,7 +99,7 @@ class VideoGenerationTest {
         val gen = FakeGeneration(VideoCapabilities(durations = 4..10, aspects = setOf("9:16"), resolutions = setOf("720p")))
         val d = toolDispatcher(LocScreen(), visionEnabled = true, video = FakePort(), videoGeneration = gen,
             videoDurationSec = 60, videoAspect = "16:9", videoResolution = "4k")
-        assertEquals("true", d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"a cat"}" ""), ActionPass()).content.s("ok"))
+        assertEquals("true", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"a cat"}"""), ActionPass()).content.s("ok"))
         assertEquals(10, gen.last!!.durationSec)
         assertEquals("9:16", gen.last!!.aspect)
         assertEquals("720p", gen.last!!.resolution)
@@ -108,8 +108,8 @@ class VideoGenerationTest {
     @Test fun refusedWhenOverThePerTaskAllowance() = runTest {
         val gen = FakeGeneration()
         val d = dispatcher(gen)
-        assertEquals("true", d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"one"}" ""), ActionPass()).content.s("ok"))
-        val second = d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"two"}" ""), ActionPass()).content
+        assertEquals("true", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"one"}"""), ActionPass()).content.s("ok"))
+        val second = d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"two"}"""), ActionPass()).content
         assertEquals("task_video_limit_reached", second.s("error"))
         assertEquals(1, gen.calls)
     }
@@ -117,24 +117,24 @@ class VideoGenerationTest {
     @Test fun aFailedJobRefundsTheAllowance() = runTest {
         val gen = FakeGeneration(fail = VideoModelError.Failed("service said no"), failOnlyFirst = true)
         val d = dispatcher(gen)
-        val first = d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"one"}" ""), ActionPass()).content
+        val first = d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"one"}"""), ActionPass()).content
         assertEquals("video_generation_failed", first.s("error"))
         // Error不占额度:同一个任务还能Try again
-        assertEquals("true", d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"two"}" ""), ActionPass()).content.s("ok"))
+        assertEquals("true", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"two"}"""), ActionPass()).content.s("ok"))
     }
 
     @Test fun unsupportedArgumentsAreRejectedBeforeCallingTheService() = runTest {
         val gen = FakeGeneration(VideoCapabilities(durations = 4..10, aspects = setOf("16:9"), resolutions = setOf("720p")))
         val d = dispatcher(gen)
-        assertEquals("invalid_arguments", d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"x","durationSec":30}" ""), ActionPass()).content.s("error"))
-        assertEquals("invalid_arguments", d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"x","aspect":"1:1"}" ""), ActionPass()).content.s("error"))
+        assertEquals("invalid_arguments", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"x","durationSec":30}"""), ActionPass()).content.s("error"))
+        assertEquals("invalid_arguments", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"x","aspect":"1:1"}"""), ActionPass()).content.s("error"))
         assertEquals(0, gen.calls)
     }
 
     @Test fun noGenerationPortMeansNoTool() = runTest {
         val d = dispatcher(null)
         assertFalse("video_generate" in d.definitions().map { it.name })
-        assertEquals("unknown_tool", d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"x"}" ""), ActionPass()).content.s("error"))
+        assertEquals("unknown_tool", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"x"}"""), ActionPass()).content.s("error"))
     }
 
     // ---- 火山方舟 Seedance 适配器 ----
@@ -155,9 +155,9 @@ class VideoGenerationTest {
 
     @Test fun arkSubmitsPollsAndReturnsTheDownloadUrl() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody(" ""{"id":"job-1"}" ""))
-        server.enqueue(MockResponse().setBody(" ""{"status":"running"}" ""))
-        server.enqueue(MockResponse().setBody(" ""{"status":"succeeded","content":{"video_url":"http://cdn/v.mp4"}}" ""))
+        server.enqueue(MockResponse().setBody("""{"id":"job-1"}"""))
+        server.enqueue(MockResponse().setBody("""{"status":"running"}"""))
+        server.enqueue(MockResponse().setBody("""{"status":"succeeded","content":{"video_url":"http://cdn/v.mp4"}}"""))
         val progress = mutableListOf<VideoJobStage>()
         val out = ark(server).generate(VideoRequest("a cat surfing", 5, "16:9", "720p")) { progress += it }
         assertEquals("http://cdn/v.mp4", out.url)
@@ -182,8 +182,8 @@ class VideoGenerationTest {
 
     @Test fun arkSendsTheFirstFrameAsADataUrl() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody(" ""{"id":"job-2"}" ""))
-        server.enqueue(MockResponse().setBody(" ""{"status":"succeeded","content":{"video_url":"http://cdn/v.mp4"}}" ""))
+        server.enqueue(MockResponse().setBody("""{"id":"job-2"}"""))
+        server.enqueue(MockResponse().setBody("""{"status":"succeeded","content":{"video_url":"http://cdn/v.mp4"}}"""))
         ark(server).generate(VideoRequest("open", 4, "1:1", "480p", byteArrayOf(1, 2), "image/png"))
         val body = server.takeRequest().body.readUtf8()
         assertTrue(body.contains("data:image/png;base64,"))
@@ -193,8 +193,8 @@ class VideoGenerationTest {
 
     @Test fun arkMapsFailedJobsToVideoModelError() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody(" ""{"id":"job-3"}" ""))
-        server.enqueue(MockResponse().setBody(" ""{"status":"failed","error":{"message":"content blocked"}}" ""))
+        server.enqueue(MockResponse().setBody("""{"id":"job-3"}"""))
+        server.enqueue(MockResponse().setBody("""{"status":"failed","error":{"message":"content blocked"}}"""))
         val e = runCatching { ark(server).generate(VideoRequest("x", 5, "16:9", "720p")) }.exceptionOrNull()
         assertTrue(e is VideoModelError.Failed)
         assertEquals("content blocked", e!!.message)
@@ -213,8 +213,8 @@ class VideoGenerationTest {
 
     @Test fun arkTreatsACancelledJobAsFailedInsteadOfPollingUntilTimeout() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody(" ""{"id":"job-4"}" ""))
-        server.enqueue(MockResponse().setBody(" ""{"status":"cancelled"}" ""))
+        server.enqueue(MockResponse().setBody("""{"id":"job-4"}"""))
+        server.enqueue(MockResponse().setBody("""{"status":"cancelled"}"""))
         val e = runCatching { ark(server).generate(VideoRequest("x", 5, "16:9", "720p")) }.exceptionOrNull()
         assertTrue(e is VideoModelError.Failed)
         assertEquals(2, server.requestCount)
@@ -223,8 +223,8 @@ class VideoGenerationTest {
 
     @Test fun arkCancelsTheRemoteJobWhenTheTaskIsCancelled() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody(" ""{"id":"job-5"}" ""))
-        repeat(50) { server.enqueue(MockResponse().setBody(" ""{"status":"queued"}" "")) }
+        server.enqueue(MockResponse().setBody("""{"id":"job-5"}"""))
+        repeat(50) { server.enqueue(MockResponse().setBody("""{"status":"queued"}""")) }
         val model = ArkSeedanceModel(server.url("/api/v3").toString().trimEnd('/'), "k", "m", ArkSeedance.COMMON, OkHttpClient(),
             pollMs = 20, timeoutMs = 60_000)
         val stages = mutableListOf<VideoJobStage>()
@@ -240,30 +240,30 @@ class VideoGenerationTest {
         // Providers已收Down任务(可能在计费),之后超时:不退额度,Model不能接着再建一个
         val gen = FakeGeneration(fail = VideoModelError.Timeout("slow"), failAfterSubmit = true)
         val d = dispatcher(gen)
-        assertEquals("video_timeout", d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"one"}" ""), ActionPass()).content.s("error"))
-        assertEquals("task_video_limit_reached", d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"two"}" ""), ActionPass()).content.s("error"))
+        assertEquals("video_timeout", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"one"}"""), ActionPass()).content.s("error"))
+        assertEquals("task_video_limit_reached", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"two"}"""), ActionPass()).content.s("error"))
         assertEquals(1, gen.calls)
     }
 
     @Test fun anUnconfirmedSubmitKeepsItsAllowanceAndSaysNotToRetry() = runTest {
         val gen = FakeGeneration(fail = VideoModelError.Unconfirmed(java.io.IOException("reset")))
         val d = dispatcher(gen)
-        val first = d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"one"}" ""), ActionPass()).content
+        val first = d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"one"}"""), ActionPass()).content
         assertEquals("video_submit_unconfirmed", first.s("error"))
         assertEquals("false", first.s("recoverable"))
-        assertEquals("task_video_limit_reached", d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"two"}" ""), ActionPass()).content.s("error"))
+        assertEquals("task_video_limit_reached", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"two"}"""), ActionPass()).content.s("error"))
     }
 
     @Test fun aFailureBeforeSubmissionRefundsTheAllowance() = runTest {
         val gen = FakeGeneration(fail = ModelError.Network(java.io.IOException("offline")), failOnlyFirst = true)
         val d = dispatcher(gen)
-        assertEquals("video_network_failed", d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"one"}" ""), ActionPass()).content.s("error"))
-        assertEquals("true", d.execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"two"}" ""), ActionPass()).content.s("ok"))
+        assertEquals("video_network_failed", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"one"}"""), ActionPass()).content.s("error"))
+        assertEquals("true", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"two"}"""), ActionPass()).content.s("ok"))
     }
 
     @Test fun aClientErrorPassesTheServiceDetailThrough() = runTest {
         val gen = FakeGeneration(fail = ModelError.Server(400, "InvalidParameter: ratio"))
-        val r = dispatcher(gen).execute(Part.ToolCall("c", "video_generate", " ""{"prompt":"one"}" ""), ActionPass()).content
+        val r = dispatcher(gen).execute(Part.ToolCall("c", "video_generate", """{"prompt":"one"}"""), ActionPass()).content
         assertEquals("video_request_rejected", r.s("error"))
         assertTrue(r.s("message").contains("InvalidParameter: ratio"))
     }
@@ -305,9 +305,9 @@ class VideoGenerationTest {
 
     @Test fun arkUsesTheReportedDuration() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody(" ""{"id":"cgt-1"}" ""))
+        server.enqueue(MockResponse().setBody("""{"id":"cgt-1"}"""))
         server.enqueue(MockResponse().setBody(
-            " ""{"id":"cgt-1","model":"$MODEL","status":"succeeded","content":{"video_url":"https://cdn/v.mp4"},"duration":11,"ratio":"16:9","resolution":"720p","framespersecond":24}" "",
+            """{"id":"cgt-1","model":"$MODEL","status":"succeeded","content":{"video_url":"https://cdn/v.mp4"},"duration":11,"ratio":"16:9","resolution":"720p","framespersecond":24}""",
         ))
         val out = ark(server).generate(VideoRequest("x", 5, "16:9", "720p"))
         assertEquals(11_000L, out.durationMs)
@@ -316,10 +316,10 @@ class VideoGenerationTest {
 
     @Test fun arkRidesOutTransientPollErrorsInsteadOfDroppingAPaidJob() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody(" ""{"id":"cgt-2"}" ""))
+        server.enqueue(MockResponse().setBody("""{"id":"cgt-2"}"""))
         server.enqueue(MockResponse().setResponseCode(503))
         server.enqueue(MockResponse().setResponseCode(429))
-        server.enqueue(MockResponse().setBody(" ""{"status":"succeeded","content":{"video_url":"https://cdn/v.mp4"}}" ""))
+        server.enqueue(MockResponse().setBody("""{"status":"succeeded","content":{"video_url":"https://cdn/v.mp4"}}"""))
         assertEquals("https://cdn/v.mp4", ark(server).generate(VideoRequest("x", 5, "16:9", "720p")).url)
         assertEquals(4, server.requestCount)
         server.shutdown()
@@ -327,7 +327,7 @@ class VideoGenerationTest {
 
     @Test fun arkGivesUpOnAuthErrorsWhilePollingAndCancelsTheJob() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody(" ""{"id":"cgt-3"}" ""))
+        server.enqueue(MockResponse().setBody("""{"id":"cgt-3"}"""))
         server.enqueue(MockResponse().setResponseCode(401))
         server.enqueue(MockResponse().setBody("{}"))
         val e = runCatching { ark(server).generate(VideoRequest("x", 5, "16:9", "720p")) }.exceptionOrNull()
@@ -346,8 +346,8 @@ class VideoGenerationTest {
         val release = java.util.concurrent.CountDownLatch(1)
         server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
             override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse = when (request.method) {
-                "POST" -> MockResponse().setBody(" ""{"id":"cgt-4"}" "")
-                "GET" -> { release.await(); MockResponse().setBody(" ""{"status":"queued"}" "") }
+                "POST" -> MockResponse().setBody("""{"id":"cgt-4"}""")
+                "GET" -> { release.await(); MockResponse().setBody("""{"status":"queued"}""") }
                 else -> MockResponse().setBody("{}")
             }
         }
@@ -365,8 +365,8 @@ class VideoGenerationTest {
 
     @Test fun arkDoesNotCancelAJobTheServiceAlreadyEnded() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody(" ""{"id":"cgt-5"}" ""))
-        server.enqueue(MockResponse().setBody(" ""{"status":"expired"}" ""))
+        server.enqueue(MockResponse().setBody("""{"id":"cgt-5"}"""))
+        server.enqueue(MockResponse().setBody("""{"status":"expired"}"""))
         val e = runCatching { ark(server).generate(VideoRequest("x", 5, "16:9", "720p")) }.exceptionOrNull()
         assertTrue(e is VideoModelError.Timeout)
         assertEquals(2, server.requestCount)
@@ -375,8 +375,8 @@ class VideoGenerationTest {
 
     @Test fun arkReportsTheErrorCodeOfAFailedJob() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody(" ""{"id":"cgt-6"}" ""))
-        server.enqueue(MockResponse().setBody(" ""{"status":"failed","error":{"code":"OutputVideoSensitiveContentDetected","message":"blocked"}}" ""))
+        server.enqueue(MockResponse().setBody("""{"id":"cgt-6"}"""))
+        server.enqueue(MockResponse().setBody("""{"status":"failed","error":{"code":"OutputVideoSensitiveContentDetected","message":"blocked"}}"""))
         val e = runCatching { ark(server).generate(VideoRequest("x", 5, "16:9", "720p")) }.exceptionOrNull()
         assertEquals("OutputVideoSensitiveContentDetected: blocked", e!!.message)
         server.shutdown()
@@ -385,7 +385,7 @@ class VideoGenerationTest {
     @Test fun arkNeverResendsASubmitWhoseConnectionDropped() = runBlocking {
         val server = MockWebServer()
         server.enqueue(MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST))
-        server.enqueue(MockResponse().setBody(" ""{"id":"duplicate"}" ""))
+        server.enqueue(MockResponse().setBody("""{"id":"duplicate"}"""))
         val e = runCatching { ark(server).generate(VideoRequest("x", 5, "16:9", "720p")) }.exceptionOrNull()
         assertTrue(e is VideoModelError.Unconfirmed)
         assertEquals(1, server.requestCount)
@@ -394,7 +394,7 @@ class VideoGenerationTest {
 
     @Test fun arkMapsSubmitRejectionsThroughModelHttp() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"code":"InvalidParameter","message":"ratio is invalid"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"code":"InvalidParameter","message":"ratio is invalid"}}"""))
         val e = runCatching { ark(server).generate(VideoRequest("x", 5, "16:9", "720p")) }.exceptionOrNull()
         assertTrue(e is ModelError.Server)
         assertEquals(400, (e as ModelError.Server).status)
@@ -404,7 +404,7 @@ class VideoGenerationTest {
 
     @Test fun arkKeepsTheKeyOutOfErrors() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"bad key"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"message":"bad key"}}"""))
         val e = runCatching {
             ArkSeedanceModel(server.url("/api/v3").toString(), "sk-secret-123", MODEL, ArkSeedance.capabilities(MODEL), OkHttpClient(), pollMs = 1)
                 .generate(VideoRequest("x", 5, "16:9", "720p"))

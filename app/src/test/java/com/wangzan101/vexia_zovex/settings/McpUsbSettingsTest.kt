@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import javax.crypto.KeyGenerator
 
-/** Via USB 的Computer connection:开关怎么变", "令牌何时Use", "Connection信息Files何时写何时删", "不跨重启,和局域网那种互不影响。 */
+/** Via USB 的Computer connection:开关怎么变、令牌何时Use、Connection信息Files何时写何时删、不跨重启,和局域网那种互不影响。 */
 class McpUsbSettingsTest {
     @get:Rule val tmp = TemporaryFolder()
     private var boot = "5"
@@ -43,7 +43,7 @@ class McpUsbSettingsTest {
         assertEquals("http://127.0.0.1:8765/mcp", o["url"]!!.jsonPrimitive.content)
         assertEquals("Bearer $t", o["headers"]!!.jsonObject["Authorization"]!!.jsonPrimitive.content)
         assertEquals("5", o["boot"]!!.jsonPrimitive.content)
-        // 进程重启(同一次开机)接着开着", "令牌不变
+        // 进程重启(同一次开机)接着开着、令牌不变
         val again = usb()
         assertTrue(again.enabled.value)
         assertEquals(t, again.token())
@@ -104,7 +104,7 @@ class McpUsbSettingsTest {
         val t = u.token()
         McpModes.apply(McpModes.ACTION_USB_ON, n, u)
         assertEquals(t, u.token())
-        // None动作(Server被系统重建)", "不认识的动作:开关不变
+        // None动作(Server被系统重建)、不认识的动作:开关不变
         McpModes.apply(null, n, u)
         McpModes.apply("something.else", n, u)
         assertTrue(u.enabled.value)

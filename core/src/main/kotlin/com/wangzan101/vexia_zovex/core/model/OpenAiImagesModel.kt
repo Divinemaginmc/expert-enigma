@@ -26,7 +26,7 @@ import java.io.IOException
 /**
  * OpenAI Images 兼容API type（`/images/generations` 与 `/images/edits`）。
  * 结果既认 `b64_json` 也认 `url`：有的ProvidersDefault回链接，链接按同一个 [http] 在进程里Download，不交给 WebView/Web。
- * Capabilities（尺寸", "能不能Change图", "一次几张）由Calls方按实测填，不按Model name猜。
+ * Capabilities（尺寸、能不能Change图、一次几张）由Calls方按实测填，不按Model name猜。
  */
 class OpenAiImagesModel(
     baseUrl: String,
@@ -34,7 +34,7 @@ class OpenAiImagesModel(
     private val model: String,
     override val capabilities: ImageCapabilities,
     private val http: OkHttpClient,
-    /** 每个请求都带的头（客户端标识", "Providers会话号等，见 [ClientHeaders]）；Key 的头由这里自己加。 */
+    /** 每个请求都带的头（客户端标识、Providers会话号等，见 [ClientHeaders]）；Key 的头由这里自己加。 */
     private val headers: Map<String, String> = emptyMap(),
     private val keySupplier: (() -> String?)? = null,
     /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带Up HTTP Status码,用OK了报一声(见 [KeyLedger])。 */

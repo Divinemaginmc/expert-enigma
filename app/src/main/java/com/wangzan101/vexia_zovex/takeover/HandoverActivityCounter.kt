@@ -4,7 +4,7 @@ import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 
 /**
- * 接管期间数User在主屏Up对 [packageName] 的Tap", "Input", "Scroll次数;一次Swipe会连着发很多Scroll事件,
+ * 接管期间数User在主屏Up对 [packageName] 的Tap、Input、Scroll次数;一次Swipe会连着发很多Scroll事件,
  * Interval不到 [MERGE_MS] 的算同一次;同一个Input框连着的Text变化同理。一串连发最长算 [BURST_CAP_MS],
  * 超过的部分另算一次,免得长TimeSwipeorType只记 1 次。顺带Remember该PackageRecent一次切到的 Activity 简名,取不到页面Title时用。
  * 事件FromNone障碍回调所在的协程,读数From交回的协程,所以加锁。

@@ -45,7 +45,7 @@ class HttpSupportStreamTerminalTest {
     @Test fun openAiDoneFinishesWithoutEofAndKeepsWholeEvent() = runBlocking {
         val server = server(
             "{\"choices\":[{\"delta\":\n{\"content\":\"完整\"}}]}",
-            " ""{"choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":9,"completion_tokens":2}}" "",
+            """{"choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":9,"completion_tokens":2}}""",
             "[DONE]",
         )
         val model = OpenAiCompatModel("${server.baseUrl}/v1", "k", "m", caps, http())
@@ -59,11 +59,11 @@ class HttpSupportStreamTerminalTest {
 
     @Test fun anthropicMessageStopFinishesWithoutEof() = runBlocking {
         val server = server(
-            " ""{"type":"message_start","message":{"usage":{"input_tokens":10,"output_tokens":0}}}" "",
-            " ""{"type":"content_block_start","index":0,"content_block":{"type":"text","text":" "}}" "",
-            " ""{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"完整"}}" "",
-            " ""{"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":3}}" "",
-            " ""{"type":"message_stop"}" "",
+            """{"type":"message_start","message":{"usage":{"input_tokens":10,"output_tokens":0}}}""",
+            """{"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}""",
+            """{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"完整"}}""",
+            """{"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":3}}""",
+            """{"type":"message_stop"}""",
         )
         val model = AnthropicModel(server.baseUrl, "k", "m", caps, http())
         val reply = complete(model, server)
@@ -74,8 +74,8 @@ class HttpSupportStreamTerminalTest {
 
     @Test fun responsesCompletedFinishesWithoutEof() = runBlocking {
         val server = server(
-            " ""{"type":"response.output_text.delta","delta":"完整"}" "",
-            " ""{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":12,"output_tokens":4,"input_tokens_details":{"cached_tokens":8}}}}" "",
+            """{"type":"response.output_text.delta","delta":"完整"}""",
+            """{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":12,"output_tokens":4,"input_tokens_details":{"cached_tokens":8}}}}""",
         )
         val model = ResponsesModel(server.baseUrl, BearerToken.fixed("k"), "m", caps, http())
         val reply = complete(model, server)
@@ -86,9 +86,9 @@ class HttpSupportStreamTerminalTest {
 
     @Test fun geminiReadsTrailingUsageBeforeFinishingWithoutEof() = runBlocking {
         val server = server(
-            " ""{"candidates":[{"content":{"parts":[{"text":"You"}]}}],"usageMetadata":{"promptTokenCount":11,"candidatesTokenCount":1}}" "",
-            " ""{"candidates":[{"content":{"parts":[{"text":"OK"}]},"finishReason":"STOP"}]}" "",
-            " ""{"usageMetadata":{"promptTokenCount":11,"candidatesTokenCount":4}}" "",
+            """{"candidates":[{"content":{"parts":[{"text":"You"}]}}],"usageMetadata":{"promptTokenCount":11,"candidatesTokenCount":1}}""",
+            """{"candidates":[{"content":{"parts":[{"text":"OK"}]},"finishReason":"STOP"}]}""",
+            """{"usageMetadata":{"promptTokenCount":11,"candidatesTokenCount":4}}""",
         )
         val model = GeminiModel(server.baseUrl, "k", "m", caps, http())
         val updates = Collections.synchronizedList(mutableListOf<String>())
@@ -101,7 +101,7 @@ class HttpSupportStreamTerminalTest {
 
     @Test fun nonTerminalEventDoesNotFinishAndEofIsStillTruncated() = runBlocking {
         supervisorScope {
-            val server = server(" ""{"choices":[{"delta":{"content":"半句"}}]}" "")
+            val server = server("""{"choices":[{"delta":{"content":"半句"}}]}""")
             val model = OpenAiCompatModel("${server.baseUrl}/v1", "k", "m", caps, http())
             val textSeen = CountDownLatch(1)
             val pending = async(start = CoroutineStart.UNDISPATCHED) { model.completeStreaming("s", user, emptyList()) { textSeen.countDown() } }

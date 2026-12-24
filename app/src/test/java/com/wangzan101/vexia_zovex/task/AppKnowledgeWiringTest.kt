@@ -34,9 +34,9 @@ class AppKnowledgeWiringTest {
     private fun runEvents(trial: Boolean = false, steps: Int = 5): List<RunEvent> {
         val out = mutableListOf<RunEvent>(RunEvent.Observed(1, 1, "闲鱼首页", place = Place.app("com.taobao.idlefish")))
         listOf("phone_launch_app", "phone_tap", "phone_tap", "phone_scroll", "phone_tap").take(steps).forEachIndexed { i, name ->
-            out += RunEvent.ModelReply((i + 2).toLong(), i + 1, " ", name,
-                if (i == 0) " ""{"package":"com.taobao.idlefish"}" "" else " ""{"x":500,"y":500}" "", null, null, null)
-            out += RunEvent.ToolResult((i + 20).toLong(), i + 1, name, " ""{"ok":true}" "", true, null)
+            out += RunEvent.ModelReply((i + 2).toLong(), i + 1, "", name,
+                if (i == 0) """{"package":"com.taobao.idlefish"}""" else """{"x":500,"y":500}""", null, null, null)
+            out += RunEvent.ToolResult((i + 20).toLong(), i + 1, name, """{"ok":true}""", true, null)
         }
         if (trial) out += RunEvent.State(99, "knowledge_trial_used", "xianyu")
         out += RunEvent.TaskEnded(100, "succeeded", "done")
@@ -51,7 +51,7 @@ class AppKnowledgeWiringTest {
     private fun learning(files: AppKnowledgeFiles, model: TextModel, learn: Boolean = true) = RunLearning(MemorySwitches(learnSkills = learn), null, MapSkills(),
         GuideCatalog.loadBundled(), null, null, { "d${++seq}" }, appDrafter = AppKnowledgeDrafter(model), appDrafts = files)
 
-    /** 起草OK直接进试用,不问User", "结果卡片Up也不Speak;用它办成就转正式。 */
+    /** 起草OK直接进试用,不问User、结果卡片Up也不Speak;用它办成就转正式。 */
     @Test fun draftGoesStraightToTrialThenDoneTrialVerifies() = runBlocking {
         val files = AppKnowledgeFiles(tmp.root)
         val learning = learning(files, TextModel(facts))
@@ -59,7 +59,7 @@ class AppKnowledgeWiringTest {
         assertEquals(AppKnowledgeStage.Trial, files.all().single().stage)
         assertTrue(notes.skillNotes.isEmpty())
         assertTrue(files.notes().getValue("xianyu").trial)
-        // 判Down来办成", "没跑Check:试用转正式
+        // 判Down来办成、没跑Check:试用转正式
         learning.learn(aftermath(runEvents(trial = true, steps = 1)))
         assertEquals(AppKnowledgeStage.Verified, files.all().single().stage)
     }

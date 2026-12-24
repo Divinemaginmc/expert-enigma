@@ -16,7 +16,7 @@ enum class ContactType(val wire: String) {
     }
 }
 
-/** 和User的关系(固定的几种);群也用这几种(家人群", "工作群", "同学群)。 */
+/** 和User的关系(固定的几种);群也用这几种(家人群、工作群、同学群)。 */
 @Serializable
 enum class ContactRelation(val wire: String) {
     @SerialName("family") Family("family"),
@@ -35,7 +35,7 @@ enum class ContactRelation(val wire: String) {
 
 /**
  * 攒出来的一个联系人(一个人or一个群)。[id] 是 [ContactIdentity] 算的,[name] 是NotificationsTitle里Recent一个能用的Show名,
- * 都不FromModel;Model只投类型和关系的票。票按天记:[typeVotes]", "[relationVotes] 是每种Value在哪几天(本地Date的纪元日,升序)投过,
+ * 都不FromModel;Model只投类型和关系的票。票按天记:[typeVotes]、[relationVotes] 是每种Value在哪几天(本地Date的纪元日,升序)投过,
  * 同一天同一种Value只算一票(一天里十条Messages也是一票)。[days] 是在哪几天出现过。不存Messages原文,也不存Daily几条。
  * [topics] 是连着的话题 id:是我们按「这个会话的Notifications被归到了哪个话题」机械地连的,不是Model给的。
  * [userRelation] 是User自己设的,一直压过票数。
@@ -62,7 +62,7 @@ data class ObservedContact(
             ?: ContactType.Person
 
     /**
-     * Show的关系:User设过的就用它;否则票最多的那种,只有它在至少 [LearnTuning.RELATION_MIN_DAYS] 个不同的日子里被投过", "
+     * Show的关系:User设过的就用它;否则票最多的那种,只有它在至少 [LearnTuning.RELATION_MIN_DAYS] 个不同的日子里被投过、
      * 并且超过All关系票的一半(「不Confirm」的票也算在总数里)才Show,不然就是 [ContactRelation.Unknown]。
      */
     val relation: ContactRelation
@@ -91,7 +91,7 @@ data class ObservedContact(
     fun score(nowMs: Long): Double = strength * retention(nowMs)
 }
 
-/** 联系人落盘的Look:别人的Show名", "类型和关系的票", "日子", "连着的话题;[blocked] 是删掉后「不再Records」的身份 id(只有 id)。 */
+/** 联系人落盘的Look:别人的Show名、类型和关系的票、日子、连着的话题;[blocked] 是删掉后「不再Records」的身份 id(只有 id)。 */
 @Serializable
 data class ContactPoolData(
     val version: Int = 1,
@@ -99,7 +99,7 @@ data class ContactPoolData(
     val blocked: List<String> = emptyList(),
 )
 
-/** 校验过的一条联系人归类:Quoted这一批里的几条Notifications([events] 是Down标),Speak它们是谁发的(类型)", "和User什么关系。NoneName。 */
+/** 校验过的一条联系人归类:Quoted这一批里的几条Notifications([events] 是Down标),Speak它们是谁发的(类型)、和User什么关系。NoneName。 */
 data class ContactSignal(val events: List<Int>, val type: ContactType, val relation: ContactRelation)
 
 /** 联系人归类被丢掉的原因(给计数用,不含Content)。 */
@@ -124,7 +124,7 @@ enum class ContactDrop {
  * 联系人池:纯逻辑,不是线程安全的(在 ProactiveRuntime 那条串行协程Up用)。
  * 谁是一个联系人由 [ContactIdentity] 定,Model只给类型和关系的票;关系一律当猜测,除非User自己设了。
  * 类型(人还是群)在Notifications的写法Speak得清时([LearnEvent.group],见 [NoticeShapes])按写法算,Model的那一票只在Speak不清时用。
- * 不ScheduledEdit:用Up归纳结果", "orOpen页面时Edit一遍([maintain])。
+ * 不ScheduledEdit:用Up归纳结果、orOpen页面时Edit一遍([maintain])。
  */
 class ContactPool(data: ContactPoolData = ContactPoolData()) {
     private val contacts = LinkedHashMap<String, ObservedContact>().apply { data.contacts.forEach { put(it.id, it) } }
@@ -145,7 +145,7 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
      * 一条归类Quoted的Notifications落在几个身份Up,每个身份都记一票。「敏感类推断」关着([allowSensitive] 为 false)时「伴侣」当不Confirm。
      * [topicsByEvent] 是这一批里各条Notifications被归到的话题:属于某个联系人的Notifications,它的话题连到这个联系人Up(机械的,不是Model给的)。
      *
-     * 一次Reply对一个联系人最多记一天", "每种类型和关系最多投一票:几条归类落在同一个身份Up时并在一起,记在它们Quoted的Notifications里
+     * 一次Reply对一个联系人最多记一天、每种类型和关系最多投一票:几条归类落在同一个身份Up时并在一起,记在它们Quoted的Notifications里
      * 最New那条Send的那天。所以跨了午夜的一批不能凭一次判断就凑够Show关系要的两天。日子取NotificationsSend的那天,不是判断的那天。
      */
     fun apply(
@@ -157,11 +157,11 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
         allowSensitive: Boolean = false,
         strategy: ContactIdStrategy = LearnTuning.CONTACT_ID,
     ): Applied {
-        // Title是发言人", "不是会话名的(None会话名的群聊)认不出是哪个会话:不记
+        // Title是发言人、不是会话名的(None会话名的群聊)认不出是哪个会话:不记
         val ids = events.map { if (it.titleIsSpeaker) null else ContactIdentity.of(it.packageName, it.key, it.title, strategy) }
         // 「不再Records」的名单里可能还是按以前的算法(带着Notifications键)记的 id:这条Notifications按以前的算法正OK是它,就把Now的 id 也记进去。
         // 不然Use了算法,User删掉的联系人就悄悄回来了
-        // 名单因此变长也算Change动:要存Up。不然进程一重启", "Notifications键又Use了,以前的 id 对不Up,删掉的就回来了
+        // 名单因此变长也算Change动:要存Up。不然进程一重启、Notifications键又Use了,以前的 id 对不Up,删掉的就回来了
         var carried = false
         if (strategy != ContactIdStrategy.KeyAndTitle) events.forEachIndexed { i, e ->
             val now = ids[i]?.id ?: return@forEachIndexed
@@ -171,7 +171,7 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
             if (now in contacts) return@forEachIndexed
             val before = ContactIdentity.of(e.packageName, e.key, e.title, ContactIdStrategy.KeyAndTitle)?.id
             // Use成Now的 id,不是再添一个:旧的那个以后用不Up了(Now的 id Use了Notifications键也挡得住),两个都留着的话,
-            // 一次Delete占名单里两个Location,名单满着时New code就挤掉一个别的", "还没Use过来的Delete
+            // 一次Delete占名单里两个Location,名单满着时New code就挤掉一个别的、还没Use过来的Delete
             if (before != null && before in blocked) { blocked.remove(before); block(now); carried = true }
         }
         // Show名用这批里这个会话Recent一条能给的;None的话沿用旧的;第一次见就给不出的不记
@@ -179,7 +179,7 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
             .mapNotNull { ids[it]?.name }.lastOrNull()
         val dropped = LinkedHashMap<ContactDrop, Int>()
         fun drop(d: ContactDrop) { dropped[d] = (dropped[d] ?: 0) + 1 }
-        // 这一次里每个身份被Quoted到的Notifications(Down标),和被投过的类型", "关系
+        // 这一次里每个身份被Quoted到的Notifications(Down标),和被投过的类型、关系
         class Cite {
             val cited = LinkedHashSet<Int>()
             val types = LinkedHashSet<ContactType>()
@@ -291,7 +291,7 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
 
     /**
      * 补做一次记着的Delete([id] 是当时删掉的那个联系人):还在就照常删;不在了也把 [id] 记进「不再Records」。
-     * 不在是会有的:把以前的条目Use成Now的身份([adoptIdentities])之后没存Up,User又删了UseOK那一条", "也没存Up,
+     * 不在是会有的:把以前的条目Use成Now的身份([adoptIdentities])之后没存Up,User又删了UseOK那一条、也没存Up,
      * 进程没了——Down次读出来的还是Use之前的Files,里面None这个 id。只是Skipped的话,接着再Use一遍身份,删掉的就回来了。
      * 有Change动Back true。
      */
@@ -311,7 +311,7 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
     /**
      * 把按以前的算法(带着Notifications键)存Down来的联系人Use成Now的身份([strategy],只看会话名):同一个 App 里Name一样的并成一条。
      * 以前同一个群每Use一次Notifications键就多存一条,这里把它们合回去。算不出Now的身份的(Name是空的)原样留着,等它淡忘。
-     * 并的时候:出现过的日子", "类型和关系的票取并集;Name", "User定的关系用Recent出现过的那一条的,它None定过就用另一条的;
+     * 并的时候:出现过的日子、类型和关系的票取并集;Name、User定的关系用Recent出现过的那一条的,它None定过就用另一条的;
      * 连着的话题都留着(超出Up限时留Recent的)。Now的身份在「不再Records」里的,不留。
      * 已经都是Now的身份时什么都不做。有Change动Back true。要在补做完记着的Delete之后调(那些Delete记的是以前的 id)。
      */
@@ -360,7 +360,7 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
     }
 
     companion object {
-        /** 几条Notifications都Speak是群(or都Speak是私聊)时的类型;有Speak不清的", "互相不一致的为 null。 */
+        /** 几条Notifications都Speak是群(or都Speak是私聊)时的类型;有Speak不清的、互相不一致的为 null。 */
         private fun knownType(groups: List<Boolean?>): ContactType? = when {
             groups.isEmpty() || groups.any { it == null } -> null
             groups.all { it == true } -> ContactType.Group
@@ -375,7 +375,7 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
                 id.drop(prefix.length).all { it in '0'..'9' || it in 'a'..'f' }
         }
 
-        /** 两条其实是同一个联系人:并成一条(规则见 [adoptIdentities])。id", "App 用 [a] 的。 */
+        /** 两条其实是同一个联系人:并成一条(规则见 [adoptIdentities])。id、App 用 [a] 的。 */
         private fun merge(a: ObservedContact, b: ObservedContact): ObservedContact {
             val (older, newer) = if (b.lastSeenMs >= a.lastSeenMs) a to b else b to a
             fun <K> votes(x: Map<K, List<Long>>, y: Map<K, List<Long>>): Map<K, List<Long>> =

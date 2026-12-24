@@ -14,7 +14,7 @@ interface TaskActions {
     }
     /** Cancel一条Not started yet的Queue;已经From就Back false。 */
     fun cancelFollowUp(conversationId: String, messageId: String): Boolean = false
-    /** Open这个Conversations时,把排在它Down面", "又没任务在跑的Down一件取出来From。 */
+    /** Open这个Conversations时,把排在它Down面、又没任务在跑的Down一件取出来From。 */
     fun drainFollowUps(conversationId: String) {}
     fun withdrawSteer(conversationId: String, messageId: String): Boolean = false
     /** 并行任务时让ServerShow这个Conversations的任务(只管Show:对外的Status流跟着它)。 */
@@ -43,6 +43,6 @@ interface LearningActions {
     fun viewSkill(draftId: String)
     suspend fun restoreSkill(name: String)
     suspend fun deleteSkill(name: String)
-    /** NotesChange了(Undo", "批准后去掉那一行):存进Conversations并Notifications界面。 */
+    /** NotesChange了(Undo、批准后去掉那一行):存进Conversations并Notifications界面。 */
     suspend fun save(notes: RunNotes)
 }

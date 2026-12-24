@@ -54,7 +54,7 @@ class UpdateCheckerTest {
     )
 
     private fun release(tag: String, notes: String = "- New东西") =
-        MockResponse().setBody(" ""{"tag_name":"$tag","name":"Vexia Zovex $tag","body":"$notes","html_url":"https://github.com/wangzan101/Vexia Zovex/releases/tag/$tag","assets":[]}" "")
+        MockResponse().setBody("""{"tag_name":"$tag","name":"Vexia Zovex $tag","body":"$notes","html_url":"https://github.com/wangzan101/Vexia Zovex/releases/tag/$tag","assets":[]}""")
 
     @Test
     fun newerReleaseFromGitHubShowsUpdate() = runTest {
@@ -85,7 +85,7 @@ class UpdateCheckerTest {
     /** GitHub 限流(403)就是这次没查到:只问 GitHub 一次,不去别处找。 */
     @Test
     fun gitHubRateLimitIsAFailure() = runTest {
-        github = MockResponse().setResponseCode(403).setBody(" ""{"message":"API rate limit exceeded"}" "")
+        github = MockResponse().setResponseCode(403).setBody("""{"message":"API rate limit exceeded"}""")
         val c = checker()
         c.check(manual = true)
         assertEquals(listOf("/api"), hits)
@@ -93,7 +93,7 @@ class UpdateCheckerTest {
         assertNull(c.state.value.update)
     }
 
-    /** 开了镜像后,镜像和官方并行问;官方Error", "镜像OK时照样拿到NewVersions。 */
+    /** 开了镜像后,镜像和官方并行问;官方Error、镜像OK时照样拿到NewVersions。 */
     @Test
     fun enabledMirrorIsQueriedInParallelAndCanWin() = runTest {
         val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
@@ -124,7 +124,7 @@ class UpdateCheckerTest {
         assertEquals("0.3.0", c.state.value.update?.version)
     }
 
-    /** 同Versions先由镜像给出Speak明", "官方后到:以官方的Speak明为准。 */
+    /** 同Versions先由镜像给出Speak明、官方后到:以官方的Speak明为准。 */
     @Test
     fun officialNotesReplaceMirrorNotesForSameVersion() = runTest {
         val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
@@ -227,17 +227,17 @@ class UpdateCheckerTest {
     @Test
     fun sameVersionPreservesNotesAndOnlyReusesIntegrityForSameApk() = runTest {
         fun metadata(url: String, notes: String, integrity: String) = MockResponse().setBody(
-            " ""{"tag_name":"v0.2.0","body":"$notes","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"$url"$integrity}]}" ""
+            """{"tag_name":"v0.2.0","body":"$notes","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"$url"$integrity}]}"""
         )
         val c = checker()
-        github = metadata("https://example.com/a.apk", "release notes", ",\"size\":123,\"digest\":\"sha256:abc\" ")
+        github = metadata("https://example.com/a.apk", "release notes", ",\"size\":123,\"digest\":\"sha256:abc\"")
         c.check(manual = true)
-        github = metadata("https://example.com/a.apk", " ", " ")
+        github = metadata("https://example.com/a.apk", "", "")
         c.check(manual = true)
         assertEquals("release notes", c.state.value.latest?.notes)
         assertEquals(123L, c.state.value.latest?.apkSize)
         assertEquals("sha256:abc", c.state.value.latest?.apkDigest)
-        github = metadata("https://example.com/b.apk", " ", " ")
+        github = metadata("https://example.com/b.apk", "", "")
         c.check(manual = true)
         assertEquals("release notes", c.state.value.latest?.notes)
         assertEquals("https://example.com/a.apk", c.state.value.latest?.apkUrl)
@@ -252,11 +252,11 @@ class UpdateCheckerTest {
     fun moreCompleteAttachmentReplacesDifferentUrl() = runTest {
         val c = checker()
         github = MockResponse().setBody(
-            " ""{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"https://example.com/a.apk","size":456}]}" ""
+            """{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"https://example.com/a.apk","size":456}]}"""
         )
         c.check(manual = true)
         github = MockResponse().setBody(
-            " ""{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"https://example.com/b.apk","size":123,"digest":"sha256:other"}]}" ""
+            """{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"https://example.com/b.apk","size":123,"digest":"sha256:other"}]}"""
         )
         c.check(manual = true)
         assertEquals("https://example.com/b.apk", c.state.value.latest?.apkUrl)
@@ -278,9 +278,9 @@ class UpdateCheckerTest {
                     path.contains("/mirror/") && path.endsWith("/releases/latest") && fallbackAvailable ->
                         MockResponse().setResponseCode(302).setHeader("Location", "/releases/tag/v0.2.0")
                     path.contains("/mirror/") && path.endsWith("/releases/expanded_assets/v0.2.0") ->
-                        MockResponse().setBody(" ")
+                        MockResponse().setBody("")
                     path == "/api" && officialAvailable -> MockResponse().setBody(
-                        " ""{"tag_name":"v0.2.0","body":"notes","assets":[{"name":"Vexia Zovex-v0.2.0-arm64.apk","browser_download_url":"$architectureUrl","size":123,"digest":"sha256:abc"}]}" ""
+                        """{"tag_name":"v0.2.0","body":"notes","assets":[{"name":"Vexia Zovex-v0.2.0-arm64.apk","browser_download_url":"$architectureUrl","size":123,"digest":"sha256:abc"}]}"""
                     )
                     else -> MockResponse().setResponseCode(500)
                 }
@@ -321,7 +321,7 @@ class UpdateCheckerTest {
                     path.endsWith("/releases/latest") ->
                         MockResponse().setResponseCode(302).setHeader("Location", "/releases/tag/v0.2.0")
                     assetsAvailable -> MockResponse().setBody(
-                        " ""<ul><li><a href="/releases/download/v0.2.0/Vexia Zovex-v0.2.0-arm64.apk">arm64</a></li></ul>" "",
+                        """<ul><li><a href="/releases/download/v0.2.0/Vexia Zovex-v0.2.0-arm64.apk">arm64</a></li></ul>""",
                     )
                     else -> MockResponse().setResponseCode(404)
                 }
@@ -346,17 +346,17 @@ class UpdateCheckerTest {
     fun switchingToArchitectureDoesNotReuseUniversalIntegrity() = runTest {
         val c = checker(abis = listOf("arm64-v8a"))
         github = MockResponse().setBody(
-            " ""{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex-v0.2.0.apk","browser_download_url":"https://example.com/Vexia Zovex-v0.2.0.apk","size":456,"digest":"sha256:universal"}]}" ""
+            """{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex-v0.2.0.apk","browser_download_url":"https://example.com/Vexia Zovex-v0.2.0.apk","size":456,"digest":"sha256:universal"}]}"""
         )
         c.check(manual = true)
         github = MockResponse().setBody(
-            " ""{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex-v0.2.0-arm64.apk","browser_download_url":"https://example.com/Vexia Zovex-v0.2.0-arm64.apk"}]}" ""
+            """{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex-v0.2.0-arm64.apk","browser_download_url":"https://example.com/Vexia Zovex-v0.2.0-arm64.apk"}]}"""
         )
         c.check(manual = true)
         assertEquals("https://example.com/Vexia Zovex-v0.2.0.apk", c.state.value.latest?.apkUrl)
         assertEquals("sha256:universal", c.state.value.latest?.apkDigest)
         github = MockResponse().setBody(
-            " ""{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex-v0.2.0-arm64.apk","browser_download_url":"https://example.com/Vexia Zovex-v0.2.0-arm64.apk","size":123,"digest":"sha256:arm64"}]}" ""
+            """{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex-v0.2.0-arm64.apk","browser_download_url":"https://example.com/Vexia Zovex-v0.2.0-arm64.apk","size":123,"digest":"sha256:arm64"}]}"""
         )
         c.check(manual = true)
         assertEquals("https://example.com/Vexia Zovex-v0.2.0-arm64.apk", c.state.value.latest?.apkUrl)
@@ -408,7 +408,7 @@ class UpdateCheckerTest {
         val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
         val settings = MirrorSettings(enabled = true, mirrors = listOf(mirror))
         fun metadata(digest: String) = MockResponse().setBody(
-            " ""{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"https://example.com/Vexia Zovex.apk","size":123,"digest":"sha256:$digest"}]}" ""
+            """{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"https://example.com/Vexia Zovex.apk","size":123,"digest":"sha256:$digest"}]}"""
         )
         var officialAvailable = true
         var slowOfficial = true
@@ -484,9 +484,9 @@ class UpdateCheckerTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val isMirror = request.path.orEmpty().contains("/mirror/")
-                val digest = if (isMirror) ",\"digest\":\"sha256:mirror\" " else " "
+                val digest = if (isMirror) ",\"digest\":\"sha256:mirror\"" else ""
                 val response = MockResponse().setBody(
-                    " ""{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"https://example.com/Vexia Zovex.apk"$digest}]}" ""
+                    """{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"https://example.com/Vexia Zovex.apk"$digest}]}"""
                 )
                 return if (!isMirror) response.setBodyDelay(250, java.util.concurrent.TimeUnit.MILLISECONDS) else response
             }
@@ -503,7 +503,7 @@ class UpdateCheckerTest {
     fun legacyRecordHasUnknownAuthorityUntilOfficialRefresh() = runTest {
         val url = "https://example.com/Vexia Zovex.apk"
         github = MockResponse().setBody(
-            " ""{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"$url","digest":"sha256:legacy"}]}" ""
+            """{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"$url","digest":"sha256:legacy"}]}"""
         )
         checker().check(manual = true)
         val file = tmp.root.resolve("update.json")
@@ -511,7 +511,7 @@ class UpdateCheckerTest {
         file.writeText(kotlinx.serialization.json.JsonObject(record - "latestOfficial").toString())
 
         github = MockResponse().setBody(
-            " ""{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"$url"}]}" ""
+            """{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"$url"}]}"""
         )
         val migrated = checker()
         migrated.load()
@@ -524,7 +524,7 @@ class UpdateCheckerTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse =
                 if (request.path.orEmpty().contains("/mirror/")) MockResponse().setBody(
-                    " ""{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"$url","digest":"sha256:mirror"}]}" ""
+                    """{"tag_name":"v0.2.0","assets":[{"name":"Vexia Zovex.apk","browser_download_url":"$url","digest":"sha256:mirror"}]}"""
                 ) else MockResponse().setResponseCode(500)
         }
         val restarted = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
@@ -538,7 +538,7 @@ class UpdateCheckerTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse =
                 if (request.path.orEmpty().contains("/mirror/"))
-                    MockResponse().setBody(" ""{"tag_name":"v0.2.0","name":"Mirror","assets":[]}" "")
+                    MockResponse().setBody("""{"tag_name":"v0.2.0","name":"Mirror","assets":[]}""")
                 else release("v0.2.0").setBodyDelay(200, java.util.concurrent.TimeUnit.MILLISECONDS)
         }
         val c = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))

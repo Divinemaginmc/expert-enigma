@@ -99,7 +99,7 @@ internal val LocalFindHighlight = compositionLocalOf<FindHighlight?> { null }
 
 /**
  * 某一处界面里 Markdown 的排版口味;不提供时就是各处通用的DefaultLook。
- * Chat页的Answer用它:正文深灰", "加粗纯黑,Title不放Large,列表点淡,Quoted是浅色底块而不是竖线。
+ * Chat页的Answer用它:正文深灰、加粗纯黑,Title不放Large,列表点淡,Quoted是浅色底块而不是竖线。
  */
 @Immutable
 data class MarkdownLook(
@@ -111,7 +111,7 @@ data class MarkdownLook(
     val bodyInk: Color = Color.Unspecified,
     /** 加粗字的颜色。 */
     val strongInk: Color = Color.Unspecified,
-    /** 列表点", "序号的颜色。 */
+    /** 列表点、序号的颜色。 */
     val markerInk: Color = Color.Unspecified,
     /** Quoted的底色;给了就画成浅色底块,不画Left边竖线。 */
     val quoteFill: Color = Color.Unspecified,
@@ -195,7 +195,7 @@ private fun CharSequence.withFind(find: FindHighlight?): AnnotatedString {
     }
 }
 
-// CJK 表意Text", "假名。标点(", "。：等全角符号)不算,间距只在字与字之间拉。
+// CJK 表意Text、假名。标点(、。：等全角符号)不算,间距只在字与字之间拉。
 private fun isCjkLetter(cp: Int) =
     cp in 0x3040..0x30FF || cp in 0x3400..0x4DBF || cp in 0x4E00..0x9FFF ||
         cp in 0xF900..0xFAFF || cp in 0x20000..0x3FFFF
@@ -204,7 +204,7 @@ private val TextStyle.justified: Boolean get() = textAlign == TextAlign.Justify
 
 /**
  * 行内可以摊开的Location:相邻两个汉字(or假名)之间,Back前一个字的区间。
- * 标点", "拉丁字母", "数字旁边不摊——那是排版里最不该拉宽的地方。
+ * 标点、拉丁字母、数字旁边不摊——那是排版里最不该拉宽的地方。
  */
 internal fun cjkGapRanges(text: String, start: Int, end: Int): List<IntRange> {
     val out = ArrayList<IntRange>()
@@ -226,7 +226,7 @@ internal fun cjkGapRanges(text: String, start: Int, end: Int): List<IntRange> {
  * Line end依旧参差不齐,只有夹着英文的那行被硬生生拉开。
  *
  * How-tos:先按同样的宽度量一遍,拿到每一行离Right边还差多少,把余量摊到这一行相邻汉字的字距Up;
- * 再让 [Text] 用同一宽度排版。文案本身不动(不插字符", "不加Use行),选Medium", "Copy", "查找", "Read aloud都不受影响。
+ * 再让 [Text] 用同一宽度排版。文案本身不动(不插字符、不加Use行),选Medium、Copy、查找、Read aloud都不受影响。
  */
 @Composable
 private fun JustifiedText(text: AnnotatedString, style: TextStyle, modifier: Modifier = Modifier) {

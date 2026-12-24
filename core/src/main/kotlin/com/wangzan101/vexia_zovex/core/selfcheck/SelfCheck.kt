@@ -7,29 +7,29 @@ import com.wangzan101.vexia_zovex.core.run.record.Redactor
  * [key] 是Report里的英文名,[timeoutMs] 是这一项最多跑多久(整次自检另有总时限,见 [SelfCheckRunner.TOTAL_BUDGET_MS])。
  */
 enum class SelfCheck(val key: String, val timeoutMs: Long) {
-    /** 机型", "系统Versions", "处理器架构", "内存", "屏幕", "有NoneWireless debugging", "Vexia Zovex 的Versions。 */
+    /** 机型、系统Versions、处理器架构、内存、屏幕、有NoneWireless debugging、Vexia Zovex 的Versions。 */
     DEVICE("device", 5_000),
-    /** None障碍开着且已绑定", "NotificationsAllow", "Unrestricted battery。 */
+    /** None障碍开着且已绑定、NotificationsAllow、Unrestricted battery。 */
     PERMISSIONS("permissions", 5_000),
-    /** Built-in helper在运行", "怎么起来的", "一次简单Calls来回多久。 */
+    /** Built-in helper在运行、怎么起来的、一次简单Calls来回多久。 */
     HELPER("helper", 15_000),
     /** 能建 Vexia Zovex 的Virtual display;安卓 14 起它有None自己的焦点。 */
     VIRTUAL_DISPLAY("virtual display", 10_000),
-    /** 在Virtual displayUpOpen Vexia Zovex 自己的自检页,再Open系统Settings(只看不点),确认开在 Vexia Zovex 的屏Up", "不在主屏。 */
+    /** 在Virtual displayUpOpen Vexia Zovex 自己的自检页,再Open系统Settings(只看不点),确认开在 Vexia Zovex 的屏Up、不在主屏。 */
     APP_LAUNCH("app launch", 20_000),
-    /** 自检页的控件树读得到", "要的控件都在;Virtual display的Screenshot不是一片黑or一片空。 */
+    /** 自检页的控件树读得到、要的控件都在;Virtual display的Screenshot不是一片黑or一片空。 */
     SCREEN_READING("screen reading", 10_000),
-    /** 在自检页Up点按", "打英文和Chinese", "Scroll", "Back,每一样都回读核对。 */
+    /** 在自检页Up点按、打英文和Chinese、Scroll、Back,每一样都回读核对。 */
     ACTIONS("actions", 20_000),
-    /** 自检页一直在动的十几秒里,Virtual display的画面一直在变", "控件树一直读得到。 */
+    /** 自检页一直在动的十几秒里,Virtual display的画面一直在变、控件树一直读得到。 */
     STAYS_ALIVE("stays alive", 25_000),
     /** 主屏最Up面的任务从头到尾没变。 */
     MAIN_SCREEN("main screen", 5_000),
-    /** Built-in browserOpen一页本地Web(Offline),读出Text", "Tapping按钮再核对。 */
+    /** Built-in browserOpen一页本地Web(Offline),读出Text、Tapping按钮再核对。 */
     BROWSER("browser", 15_000),
     /** Sandbox里跑 `echo ok` 和一行 Python(只在 arm64 Up;Runtime没准备OK算Partial,不现装)。 */
     SANDBOX("sandbox", 20_000),
-    /** 能Open里面 App 的另一份User(分身", "工作资料)有几份;只数,不列 App,私密空间不算。 */
+    /** 能Open里面 App 的另一份User(分身、工作资料)有几份;只数,不列 App,私密空间不算。 */
     APP_COPIES("app copies", 10_000),
     ;
 
@@ -51,7 +51,7 @@ enum class SelfCheck(val key: String, val timeoutMs: Long) {
         }
 
     /**
-     * 只排先后", "不要求Pass的项:等这些项跑完(不管结果)再From。几项可以并行跑,但共用同一块Virtual display的
+     * 只排先后、不要求Pass的项:等这些项跑完(不管结果)再From。几项可以并行跑,但共用同一块Virtual display的
      * 动作和观察不能同时来;要不要Skipped仍只看 [needs]。
      */
     val after: List<SelfCheck>
@@ -80,7 +80,7 @@ enum class Advice {
     PhoneTooOld,
     /** 系统里NoneWireless debugging:SwitchComputerVia USB 启动。 */
     NoWirelessDebugging,
-    /** 这个环境里Developer options和Wireless debugging都None,Actions不了Phone里的 App;Chat", "Web", "Files和计算照常Ready。 */
+    /** 这个环境里Developer options和Wireless debugging都None,Actions不了Phone里的 App;Chat、Web、Files和计算照常Ready。 */
     PhoneControlUnavailable,
     /** None障碍没开。 */
     TurnOnAccessibility,
@@ -108,7 +108,7 @@ enum class Advice {
     ReadFailed,
     /** Screenshot是一片黑or一片空。 */
     BlankFrames,
-    /** 点按", "Type", "ScrollorBack没Worked。 */
+    /** 点按、Type、ScrollorBack没Worked。 */
     ActionFailed,
     /** Back等Press key被系统Refuse:Built-in helper缺注入Press key的Permissions(Developer options里的调试安全开关关着,#1107)。界面附Up按厂商的Change法。 */
     KeyInjectDenied,
@@ -137,7 +137,7 @@ enum class Advice {
 }
 
 /**
- * 一项跑完的Conclusion。[detail] 是写进Report的一行事实(英文,不含个人Data:不写Account", "App 列表", "User的Content", "序列号);
+ * 一项跑完的Conclusion。[detail] 是写进Report的一行事实(英文,不含个人Data:不写Account、App 列表、User的Content、序列号);
  * [advice] 让界面给一句本地化的Large白话;Pass时一般为空。
  */
 data class CheckOutcome(val status: CheckStatus, val detail: String, val advice: Advice? = null) {
@@ -152,7 +152,7 @@ data class CheckOutcome(val status: CheckStatus, val detail: String, val advice:
 /**
  * 命令Error时附带的Output:光有退出码看不出原因。只用于自检自己跑的固定命令的Output;
  * 异常的 message 仍不进Report(可能带个人Data),只记类名。
- * 先按Run records的规则打码(API key", "Bearer 等),空白压成一行,只留末尾至多 [MAX_TAIL] 个字符(报错一般在Last)。
+ * 先按Run records的规则打码(API key、Bearer 等),空白压成一行,只留末尾至多 [MAX_TAIL] 个字符(报错一般在Last)。
  */
 object SelfCheckDiagnostics {
     const val MAX_TAIL = 200
@@ -168,18 +168,18 @@ object SelfCheckDiagnostics {
     }
 }
 
-/** 一项此刻的Status:还没跑", "在跑", "or者Conclusion;[blockedBy] 是因为它没过才Skipped的那一项。 */
+/** 一项此刻的Status:还没跑、在跑、or者Conclusion;[blockedBy] 是因为它没过才Skipped的那一项。 */
 data class CheckResult(
     val check: SelfCheck,
     val status: CheckStatus = CheckStatus.Pending,
-    val detail: String = " ",
+    val detail: String = "",
     val advice: Advice? = null,
     val blockedBy: SelfCheck? = null,
     val durationMs: Long = 0,
 )
 
 /**
- * Report抬头的Device事实,都From系统公开的API type;不含序列号", "Account这类能认出人的东西。
+ * Report抬头的Device事实,都From系统公开的API type;不含序列号、Account这类能认出人的东西。
  * [wirelessDebugging] 系统里有NoneWireless debugging这一项,读不准为 null;[developerOptionsPage] 系统里打不打得开Developer options页,不知道为 null。
  * [phoneControlUnavailable] 是这个环境None能起助手的路(和Steer页同一个判断)。
  */
@@ -225,6 +225,6 @@ interface SelfCheckPort {
     /** 跑一项([SelfCheck.DEVICE] 以外;那一项由 [facts] 判)。 */
     suspend fun check(check: SelfCheck): CheckOutcome
 
-    /** 放掉跑的过程Medium占着的一切(Virtual display", "自检页", "Web标签", "助手Connection)。跑完", "Cancel", "Error都会调,可能调不止一次。 */
+    /** 放掉跑的过程Medium占着的一切(Virtual display、自检页、Web标签、助手Connection)。跑完、Cancel、Error都会调,可能调不止一次。 */
     suspend fun release()
 }

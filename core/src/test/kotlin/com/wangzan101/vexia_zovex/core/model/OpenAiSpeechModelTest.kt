@@ -175,10 +175,10 @@ class OpenAiSpeechModelTest {
         val wav = Pcm16.wav(byteArrayOf(1, 2), 24_000)
         val rejections = listOf(
             MockResponse().setResponseCode(422).setBody(
-                " ""{"detail":[{"loc":["body","stream_format"],"msg":"Extra inputs are not permitted"}]}" "",
+                """{"detail":[{"loc":["body","stream_format"],"msg":"Extra inputs are not permitted"}]}""",
             ),
             MockResponse().setResponseCode(400).setBody(
-                " ""{"error":{"message":"Unknown parameter","param":"stream_format"}}" "",
+                """{"error":{"message":"Unknown parameter","param":"stream_format"}}""",
             ),
         )
         for ((index, rejection) in rejections.withIndex()) {
@@ -231,7 +231,7 @@ class OpenAiSpeechModelTest {
     @Test fun preservesAuthAndRateLimitErrorsWithoutRetrying() = runTest {
         val request = TtsRequest("hello", "alloy")
         val tts = model()
-        server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"bad key"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"message":"bad key"}}"""))
         server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "2"))
 
         val auth = runCatching { tts.streamAudio(request).toList() }.exceptionOrNull()
@@ -298,7 +298,7 @@ class OpenAiSpeechModelTest {
     }
 
     @Test fun mapsAuthError() = runTest {
-        server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"bad key"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"message":"bad key"}}"""))
         try {
             model().synthesize(TtsRequest("hello", "alloy"))
             fail("expected auth error")
@@ -314,7 +314,7 @@ class OpenAiSpeechModelTest {
         assertEquals(0, server.requestCount)
     }
 
-    /** Address不合法时构造不抛", "不发请求,合成时报 [TtsError.Unsupported];[OpenAiSpeechModel.endpointOf] 为 null。 */
+    /** Address不合法时构造不抛、不发请求,合成时报 [TtsError.Unsupported];[OpenAiSpeechModel.endpointOf] 为 null。 */
     @Test fun invalidBaseUrlDoesNotThrowOnConstruction() = runTest {
         assertEquals(null, OpenAiSpeechModel.endpointOf("not a url"))
         assertNotNull(OpenAiSpeechModel.endpointOf(server.url("/v1").toString()))

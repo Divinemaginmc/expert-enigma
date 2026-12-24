@@ -17,8 +17,8 @@ sealed interface DialogAnswer {
 }
 
 /**
- * 一个标签Up等回话的页面弹框(alert", "confirm", "prompt", "Leave页面确认)。
- * 弹框出现时只Remember来,不替User点:标签在Background", "Model这一步没处理也一直挂着,Down次Reading the screen照样看得到,直到 [answer] or [close]。
+ * 一个标签Up等回话的页面弹框(alert、confirm、prompt、Leave页面确认)。
+ * 弹框出现时只Remember来,不替User点:标签在Background、Model这一步没处理也一直挂着,Down次Reading the screen照样看得到,直到 [answer] or [close]。
  * Remember不占任何线程:Browser那边只是停住这个页面的Script,界面线程照常。
  * 同一时刻页面只会有一个弹框;万一又来一个(别的框架),旧的按Cancel回掉,只留New的。线程安全。
  */
@@ -42,7 +42,7 @@ class PageDialogs {
         return DialogAnswer.Answered(dialog, accept, textIgnored = text != null && (!prompt || !accept))
     }
 
-    /** 标签关掉", "页面Use走时:按Cancel回掉,免得页面一直停着。 */
+    /** 标签关掉、页面Use走时:按Cancel回掉,免得页面一直停着。 */
     fun close() {
         val old = synchronized(this) { pending.also { pending = null } }
         old?.second?.dismiss()

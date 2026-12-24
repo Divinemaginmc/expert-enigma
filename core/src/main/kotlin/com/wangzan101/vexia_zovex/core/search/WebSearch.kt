@@ -19,7 +19,7 @@ interface WebSearch {
         /** 一次最多要几条:各家Up限不同,统一按这个,免得把太多不可信Content送进ModelContext。 */
         const val MAX_COUNT = 10
 
-        /** 只接受 HTTP(S),不在Address里另带 query or fragment", "Don’t sendAccountPassword,避免和请求参数冲突。 */
+        /** 只接受 HTTP(S),不在Address里另带 query or fragment、Don’t sendAccountPassword,避免和请求参数冲突。 */
         fun parseEndpoint(raw: String): HttpUrl? = raw.trim().toHttpUrlOrNull()?.takeIf {
             (it.scheme == "https" || it.scheme == "http") && it.query == null && it.fragment == null &&
                 it.username.isEmpty() && it.password.isEmpty()

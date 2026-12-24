@@ -8,10 +8,10 @@ import kotlinx.serialization.json.JsonPrimitive
  * Capabilities的Tools名是 `<Capabilities>_<其余>`;几块屏都有的动词以前只有一个Don’t send前缀的Name(`tap`),Now每块屏一个;
  * 只有一块屏有的,以前的Name是 [formerPrefix] 里那个Capabilities的旧前缀加其余(PhoneNone前缀,`launch_app`;Web是 `browser_`);
  * 其余部分也Change过的写在 [renamed] 里(Now的Name → 以前的Name);
- * [retired] 是去掉了", "None替代Tools的旧名(旧名 → Now该怎么做的Speak法),Change写成那句Speak法。
- * [moved] 是不按Up面规则", "整个Use了Name的(旧名 → Now的Name;一个拆成几个的有几个)。
+ * [retired] 是去掉了、None替代Tools的旧名(旧名 → Now该怎么做的Speak法),Change写成那句Speak法。
+ * [moved] 是不按Up面规则、整个Use了Name的(旧名 → Now的Name;一个拆成几个的有几个)。
  *
- * 只用于读旧东西:存Down的经验路线", "Run records的Show", "载入Context的个人Skills与How-tos", "Model calls旧名时的Notes。
+ * 只用于读旧东西:存Down的经验路线、Run records的Show、载入Context的个人Skills与How-tos、Model calls旧名时的Notes。
  * Calls旧名的Tools不会被悄悄Use成New名执行。
  */
 class LegacyNames(
@@ -34,7 +34,7 @@ class LegacyNames(
             val prefix = formerPrefix[cap] ?: continue
             if (!t.name.startsWith("${cap}_")) continue
             val rest = t.name.removePrefix("${cap}_")
-            // 别的屏也有同一个动词", "同样的其余部分:以前是一个Don’t send前缀的共用Name
+            // 别的屏也有同一个动词、同样的其余部分:以前是一个Don’t send前缀的共用Name
             val shared = infos.any { o -> o !== t && o.capability != cap && o.capability in formerPrefix && o.verb == t.verb && o.name == "${o.capability}_$rest" }
             val old = renamed[t.name] ?: if (shared) rest else prefix + rest
             if (old != t.name && old !in index.names) out.getOrPut(old) { mutableListOf() } += t.name
@@ -48,13 +48,13 @@ class LegacyNames(
         table[old].orEmpty()
 
     /**
-     * Model calls旧名 [old] 时该Notes的New名:一个拆成知识", "Skills两个的,按参数里的 kind(or name 的 `kind:` 前缀)挑出对应的那个,
+     * Model calls旧名 [old] 时该Notes的New名:一个拆成知识、Skills两个的,按参数里的 kind(or name 的 `kind:` 前缀)挑出对应的那个,
      * 看不出来时两个都给。
      */
     fun replacements(old: String, args: JsonObject): List<String> {
         val all = replacements(old)
         if (all.size < 2) return all
-        val kind = args.text("kind") ?: args.text("name")?.substringBefore(':', " ")
+        val kind = args.text("kind") ?: args.text("name")?.substringBefore(':', "")
         val verbs = when (kind) {
             "app", "site" -> setOf(Verb.KnowledgeSearch, Verb.KnowledgeRead)
             "skill", "personal" -> setOf(Verb.SkillSearch, Verb.SkillRead)
@@ -65,18 +65,18 @@ class LegacyNames(
 
     private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-    /** 去掉了", "None替代Tools的旧名Now该怎么做;不是这种旧名为 null。 */
+    /** 去掉了、None替代Tools的旧名Now该怎么做;不是这种旧名为 null。 */
     fun retiredAs(old: String): String? = retired[old]
 
     /** 按Name一一登记的旧名。 */
     val names: Set<String> get() = table.keys
 
-    /** 旧名在 [accept] 里的那个New名(例如只认能记进路线的);不是旧名", "orNone合适的为 null。 */
+    /** 旧名在 [accept] 里的那个New名(例如只认能记进路线的);不是旧名、orNone合适的为 null。 */
     fun resolve(old: String, accept: (String) -> Boolean = { true }): String? = replacements(old).firstOrNull(accept)
 
     /**
-     * Text里提到的旧Tools名Use成Now的:带Down划线的旧名(`launch_app`", "`browser_navigate`)在哪都Use;
-     * 本身是英文词的(`tap`", "`back`)只Use反引号里的。几块屏都有的写成「`phone_tap` / `web_tap`」。
+     * Text里提到的旧Tools名Use成Now的:带Down划线的旧名(`launch_app`、`browser_navigate`)在哪都Use;
+     * 本身是英文词的(`tap`、`back`)只Use反引号里的。几块屏都有的写成「`phone_tap` / `web_tap`」。
      */
     fun rewrite(text: String): String = renamedIn(retiredIn(text))
 

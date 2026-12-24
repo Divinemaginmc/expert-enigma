@@ -64,7 +64,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import kotlinx.coroutines.flow.first
 
 /**
- * 干活Medium的步骤(旧的在Up):按ContentHigh", "最多 [max] High。放不Down时最New一步留在底Down,旧的在Up面截掉", "顶Up淡出,往Up滚看Earlier的;
+ * 干活Medium的步骤(旧的在Up):按ContentHigh、最多 [max] High。放不Down时最New一步留在底Down,旧的在Up面截掉、顶Up淡出,往Up滚看Earlier的;
  * 来了New的一步时,本来就在底部才跟着往Down,往Up翻着看时不拽回去(同 [ThreadList])。
  * [tags] 和 [steps] 一一对应:那一步在哪(「Web」「App」),写成步骤前面的Small标签;None为 null。
  */

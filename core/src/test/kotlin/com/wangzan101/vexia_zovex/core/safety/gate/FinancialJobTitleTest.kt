@@ -33,15 +33,15 @@ class FinancialJobTitleTest {
         val title = "跨境支付产品经理"
         val s = screen(element(title))
         for (call in listOf(
-            " ""{"ref":"@e1","snapshotId":"s1"}" "",
-            " ""{"x":500,"y":250}" "",
-            " ""{"x":500,"y":250,"target":"$title","text":"$title","seen":"$title"}" "",
+            """{"ref":"@e1","snapshotId":"s1"}""",
+            """{"x":500,"y":250}""",
+            """{"x":500,"y":250,"target":"$title","text":"$title","seen":"$title"}""",
         )) assertNull(call, detector.classify(GateTarget.Tap, args(call), s, s))
         for (key in listOf("target", "text", "seen")) {
-            assertNull(key, detector.classify(GateTarget.Tap, args(" ""{"x":500,"y":250,"$key":"$title"}" ""), null))
+            assertNull(key, detector.classify(GateTarget.Tap, args("""{"x":500,"y":250,"$key":"$title"}"""), null))
         }
-        val card = screen(element(" "), element(title, "@e2", clickable = false))
-        assertNull(detector.classify(GateTarget.Tap, args(" ""{"ref":"@e1","snapshotId":"s1"}" ""), card))
+        val card = screen(element(""), element(title, "@e2", clickable = false))
+        assertNull(detector.classify(GateTarget.Tap, args("""{"ref":"@e1","snapshotId":"s1"}"""), card))
     }
 
     @Test fun jobTitleDoesNotSupplyPaymentContext() {
@@ -69,7 +69,7 @@ class FinancialJobTitleTest {
 
     @Test fun jobTitleCannotHidePaymentResourceOrFreshPaymentButton() {
         val old = screen(element("跨境支付产品经理"))
-        val tap = args(" ""{"ref":"@e1","snapshotId":"s1"}" "")
+        val tap = args("""{"ref":"@e1","snapshotId":"s1"}""")
         val now = screen(element("立即支付"), id = "fresh")
         assertEquals(IrrevAction.pay, detector.classify(GateTarget.Tap, tap, old, now)?.action)
         val resource = screen(element("跨境支付产品经理").copy(resourceId = "com.example:id/btn_pay"))
@@ -77,7 +77,7 @@ class FinancialJobTitleTest {
         val checkout = screen(element("跨境支付产品经理"),
             element("确认支付", "@e2").copy(bounds = listOf(100, 800, 900, 900)))
         assertEquals(IrrevAction.pay, detector.classify(GateTarget.Tap,
-            args(" ""{"ref":"@e2","snapshotId":"s1"}" ""), checkout)?.action)
+            args("""{"ref":"@e2","snapshotId":"s1"}"""), checkout)?.action)
         assertEquals(IrrevAction.pay, detector.matchName("Confirm", checkout))
     }
 

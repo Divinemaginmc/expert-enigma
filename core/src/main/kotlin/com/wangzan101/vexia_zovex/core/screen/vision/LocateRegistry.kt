@@ -28,7 +28,7 @@ class LocateRegistry(private val capacity: Int = 20) {
 
     fun clear() = entries.clear()
 
-    /** [snapshotId] 是这里登记过", "还留着的点的。 */
+    /** [snapshotId] 是这里登记过、还留着的点的。 */
     fun has(snapshotId: String): Boolean = entries.keys.any { it.startsWith("$snapshotId|") }
 
     private fun key(ref: String, snapshotId: String) = "$snapshotId|$ref"

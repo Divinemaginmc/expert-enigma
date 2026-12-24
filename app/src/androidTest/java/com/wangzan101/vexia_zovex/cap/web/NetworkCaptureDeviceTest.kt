@@ -40,7 +40,7 @@ import kotlin.coroutines.resume
 import com.wangzan101.vexia_zovex.cap.phone.PhoneServices
 
 /**
- * 真机Test:Web标签经 DevTools 记网络", "动作后等网络空闲", "取 fetch 的 JSON 正文", "web_wait_for 的各种条件。
+ * 真机Test:Web标签经 DevTools 记网络、动作后等网络空闲、取 fetch 的 JSON 正文、web_wait_for 的各种条件。
  * 页面和API type都由Test经 WebViewAssetLoader 的路径处理器给出(https 的本地假域名,不走真网络,也不受明文 HTTP 限制);
  * DevTools 会话由Test自己连本进程的调试套接字建OK,交给 [devtools.provider]。
  */
@@ -48,7 +48,7 @@ import com.wangzan101.vexia_zovex.cap.phone.PhoneServices
 class NetworkCaptureDeviceTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
     private val ctx = instr.targetContext
-    /** 本Test自己的一份:Use会话Source", "连法都不影响别的Test。 */
+    /** 本Test自己的一份:Use会话Source、连法都不影响别的Test。 */
     private val devtools = WebDevtools(PhoneServices.of(InstrumentationRegistry.getInstrumentation().targetContext).hub::openDevtoolsSocket)
     private lateinit var host: WebHost
     private lateinit var tab: WebTab
@@ -91,8 +91,8 @@ class NetworkCaptureDeviceTest {
         val r = screen.tapRef(load.ref, s.snapshotId)
         assertTrue("$r", r is ActionResult.Ok)
         assertEquals(true, (r as ActionResult.Ok).settled)
-        // AutomaticWait等到了API typeBack", "页面写完
-        assertEquals("\"n=42\" ", js("document.getElementById('out').textContent"))
+        // AutomaticWait等到了API typeBack、页面写完
+        assertEquals("\"n=42\"", js("document.getElementById('out').textContent"))
 
         val list = screen.captures("data.json", null, sinceLastAction = true)
         assertEquals(1, list.size)
@@ -129,16 +129,16 @@ class NetworkCaptureDeviceTest {
 
     @Test
     fun waitChecksBeyondTheReadPageLimit() = runBlocking<Unit> {
-        js(" ""
+        js("""
             const filler = document.createElement('nav');
-            // 约 22 万字,超过原来按 20 万字读整页的Up限;目标在Last,Read only前 20 万字会白等", "误判已消失
+            // 约 22 万字,超过原来按 20 万字读整页的Up限;目标在Last,Read only前 20 万字会白等、误判已消失
             filler.textContent = 'navigation text '.repeat(14000);
             document.body.prepend(filler);
             const banner = document.createElement('aside');
             banner.id = 'long-page-banner';
             banner.textContent = 'Unique   Wait Target';
             document.body.appendChild(banner);
-        " "".trimIndent())
+        """.trimIndent())
         val text = "unique wait target"
         assertTrue(screen.waitFor(WaitKind.TEXT_PRESENT, text, 2_000).met)
         assertFalse(screen.waitFor(WaitKind.TEXT_ABSENT, text, 500).met)
@@ -202,13 +202,13 @@ class NetworkCaptureDeviceTest {
     }
 
     private companion object {
-        const val DATA = " ""{"ok":true,"n":42}" ""
-        val PAGE = " ""
+        const val DATA = """{"ok":true,"n":42}"""
+        val PAGE = """
             <!doctype html><html><head><meta name="viewport" content="width=device-width"><title>net</title></head><body>
             <button id="load" onclick="fetch('/net/data.json').then(function(r){return r.json()}).then(function(j){document.getElementById('out').textContent='n='+j.n})">加载Data</button>
             <button id="hang" onclick="fetch('/net/hang')">一直等</button>
             <p id="out">空</p>
             </body></html>
-        " "".trimIndent()
+        """.trimIndent()
     }
 }

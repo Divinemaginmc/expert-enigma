@@ -8,8 +8,8 @@ import java.io.File
 import java.io.IOException
 
 /**
- * 别的 AI 的一次Calls,Phone最多攥着多久不回(等 Vexia Zovex 回话", "等有要紧的New进展):由Phone定,按每个客户端实际学。
- * 各家客户端等一次Calls的Up限不同", "它的Model也不知道,所以不让Other party猜:没见过它Discard时用 [START_MS];
+ * 别的 AI 的一次Calls,Phone最多攥着多久不回(等 Vexia Zovex 回话、等有要紧的New进展):由Phone定,按每个客户端实际学。
+ * 各家客户端等一次Calls的Up限不同、它的Model也不知道,所以不让Other party猜:没见过它Discard时用 [START_MS];
  * 见过它在多久时Discard(Connection被关掉),之后就攥到那之前的 3/4,留出网络和转发的余量。Discard了也不丢东西:Vexia Zovex 照常做,
  * Down一次看从游标接Up。记在 [file] 里,Use进程None再学一遍;[file] 为 null 时只记在内存。
  */

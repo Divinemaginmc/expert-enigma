@@ -9,8 +9,8 @@ data class PreparedInboundImage(val bytes: ByteArray, val extension: String)
 
 /**
  * Chat通道收到的Images进任务Workspace前缩一缩,落在 read_file 的Images预算内(5 MiB,见 SandboxTools 的 MAX_IMAGE),
- * Format只留 read_file 认的 png / jpg / webp。本来就在预算里的 png", "jpg", "webp 原样Back;其余(gif", "超预算的", "别的Format)
- * 按边界采样解码后重编码,最长边 4096", "像素不超过 8M,不整张解原尺寸。解不开抛 [IOException],Calls方按Images收不Down来处理。
+ * Format只留 read_file 认的 png / jpg / webp。本来就在预算里的 png、jpg、webp 原样Back;其余(gif、超预算的、别的Format)
+ * 按边界采样解码后重编码,最长边 4096、像素不超过 8M,不整张解原尺寸。解不开抛 [IOException],Calls方按Images收不Down来处理。
  */
 fun prepareInboundImage(bytes: ByteArray, extension: String): PreparedInboundImage {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -48,7 +48,7 @@ fun prepareInboundImage(bytes: ByteArray, extension: String): PreparedInboundIma
 /** Images的Extensions名(Small写):Files名里是认识的ImagesExtensions名就沿用(IMG.jpg 不会因为 Content-Type 是 image/jpeg 变成 .jpeg),
  *  否则看 Content-Type(image/heic → heic),都给不出按 [fallback]。 */
 fun inboundImageExtension(contentType: String?, filename: String, fallback: String = "jpg"): String {
-    val fromName = filename.lowercase().substringAfterLast('.', " ").takeIf { it in IMAGE_EXTENSIONS }
+    val fromName = filename.lowercase().substringAfterLast('.', "").takeIf { it in IMAGE_EXTENSIONS }
     val type = contentType?.lowercase().orEmpty()
     return fromName ?: type.takeIf { it.startsWith("image/") && it.length > "image/".length }
         ?.removePrefix("image/")?.substringBefore(';') ?: fallback

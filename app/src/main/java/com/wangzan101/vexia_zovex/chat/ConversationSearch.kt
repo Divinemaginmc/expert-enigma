@@ -86,8 +86,8 @@ class ConversationSearch(
             if (inTitle.indices.any { !inTitle[it] && !inBody[it] }) continue
             val titleAll = inTitle.all { it }
             val best = bestSegment(body.segments, terms)
-            // Title就是第一句话(or只发了一个Files时就是Files名)", "而且Title已经命Medium时,不再把同一句话当片段重复一遍;
-            // Title是起OKorChange过的", "和第一句话不同时照样给片段
+            // Title就是第一句话(or只发了一个Files时就是Files名)、而且Title已经命Medium时,不再把同一句话当片段重复一遍;
+            // Title是起OKorChange过的、和第一句话不同时照样给片段
             val sameAsTitle = { text: String -> text == c.title || (text == body.firstUser && ChatCopy.plainTitle(text) == c.title) }
             val snippet = best?.takeIf { !(titleAll && sameAsTitle(it.text)) }?.let(::window)
             hits += ConversationHit(
@@ -112,7 +112,7 @@ class ConversationSearch(
         val turns = runCatching { turnsOf(fileOf(c.id)) }.getOrNull().orEmpty()
         val segments = ArrayList<Segment>()
         turns.forEachIndexed { index, turn -> segments += visibleText(turn, index) }
-        // 只看第一轮:第一句只发了Attachments", "屏幕时它打的字是空的,不拿后面一轮的话顶Up
+        // 只看第一轮:第一句只发了Attachments、屏幕时它打的字是空的,不拿后面一轮的话顶Up
         val firstUser = turns.firstOrNull()?.let { shown(it.userText).first() }?.takeIf(String::isNotBlank)
         val body = Body(segments, firstUser)
         synchronized(lock) { cache[c.id] = Entry(c.updatedAt, body) }
@@ -121,7 +121,7 @@ class ConversationSearch(
 
     /**
      * 一轮里User和助手看得见的字;同一轮里重复的只留一份。User的话和插话按 [shown] 取;
-     * [Turn.result] 是判出的结局代码(done", "partial…),Conversations页不Show,不拿来搜。
+     * [Turn.result] 是判出的结局代码(done、partial…),Conversations页不Show,不拿来搜。
      */
     private fun visibleText(t: Turn, turnIndex: Int): List<Segment> = buildList {
         fun put(s: String?, target: ChatTarget) {
@@ -143,8 +143,8 @@ class ConversationSearch(
     }.distinctBy { it.text }
 
     /**
-     * User的一句话(开局的话", "插话)在气泡UpShow出来的字,拆法和气泡一样:WebShow网站和选Medium的字,QuotedShow引的那段,
-     * Files卡片ShowFiles名(Photo只Show图),屏幕ShowScreenshot。页面Speak明那几行", "Quoted的头", "Attachments行里的路径", "屏幕那一行不Show,
+     * User的一句话(开局的话、插话)在气泡UpShow出来的字,拆法和气泡一样:WebShow网站和选Medium的字,QuotedShow引的那段,
+     * Files卡片ShowFiles名(Photo只Show图),屏幕ShowScreenshot。页面Speak明那几行、Quoted的头、Attachments行里的路径、屏幕那一行不Show,
      * 不拿来搜(SidebarTitle也是去掉这些再比的);FilesLargeSmall卡片Up有,也不拿来搜,免得搜「KB」命Medium每个带Attachments的Conversations。
      * 第一项是User这次打的字,可能是空串。
      */
@@ -191,8 +191,8 @@ class ConversationSearch(
         val text = best.text
         val start = (best.index - SNIPPET_BEFORE).coerceAtLeast(0)
         val end = (best.index + best.length + SNIPPET_AFTER).coerceAtMost(text.length)
-        val head = if (start > 0) "…" else " "
-        val tail = if (end < text.length) "…" else " "
+        val head = if (start > 0) "…" else ""
+        val tail = if (end < text.length) "…" else ""
         val piece = text.substring(safeStart(text, start), safeEnd(text, end)).replace(SPACE, " ").trim()
         return head + piece + tail
     }

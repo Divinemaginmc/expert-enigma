@@ -1,11 +1,11 @@
 package com.wangzan101.vexia_zovex.core.screen.map
 
-/** 认屏结果：认成哪个屏 [id]", "置信度 [confidence]", "命Medium了哪些骨架锚点 [matched]。 */
+/** 认屏结果：认成哪个屏 [id]、置信度 [confidence]、命Medium了哪些骨架锚点 [matched]。 */
 data class Recognition(val id: String, val confidence: Double, val matched: Set<String>)
 
 /**
- * 认屏：纯函数", "零Model calls。给Current屏的骨架Text集合 [texts]（复用 `RouteAnchors.texts` 的口径，
- * 去数字", "去列表Content", "去Input框", "去User打的字），在 [nodes] 里找最像的一屏。
+ * 认屏：纯函数、零Model calls。给Current屏的骨架Text集合 [texts]（复用 `RouteAnchors.texts` 的口径，
+ * 去数字、去列表Content、去Input框、去User打的字），在 [nodes] 里找最像的一屏。
  *
  * 排序靠 `(重合数, 覆盖率, 稀有度)` 折成的一个分：`confidence = 覆盖率 × 稀有度均Value`。
  * 覆盖率 = |S ∩ anchors| / |anchors|；稀有度 = Σ 1/max(1, 该Text在多少屏出现过)。

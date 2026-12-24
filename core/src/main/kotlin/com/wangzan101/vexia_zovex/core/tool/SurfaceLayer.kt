@@ -3,8 +3,8 @@ package com.wangzan101.vexia_zovex.core.tool
 import kotlinx.serialization.json.JsonObject
 
 /**
- * 有界面的Capabilities(Phone", "Web)共用的那一层在每次Calls前后做的事:在Actions哪块屏", "动作前后看一眼报实际效果", "附Up动作之后的界面", "
- * 等界面稳定", "此刻的Look。分发器只经这个API type用到它,不认识Reading the screen", "元素", "编号这些界面Status;具体实现由装配层在开局给。
+ * 有界面的Capabilities(Phone、Web)共用的那一层在每次Calls前后做的事:在Actions哪块屏、动作前后看一眼报实际效果、附Up动作之后的界面、
+ * 等界面稳定、此刻的Look。分发器只经这个API type用到它,不认识Reading the screen、元素、编号这些界面Status;具体实现由装配层在开局给。
  * 屏用Capabilities的 id 指。
  */
 internal interface SurfaceLayer {
@@ -28,7 +28,7 @@ internal interface SurfaceLayer {
 
     /**
      * Package住一次Tools执行:之前做界面Up的准备,[body] 拿到「这次由界面一侧报实际效果」与否,之后做界面Up的收尾
-     * (按 [inlineScreen] 附界面差异", "附画面", "报效果", "清掉View image得来的点)。
+     * (按 [inlineScreen] 附界面差异、附画面、报效果、清掉View image得来的点)。
      */
     suspend fun around(tool: AgentTool, args: JsonObject, inlineScreen: Boolean, body: suspend (reportsEffect: Boolean) -> ToolExecution): ToolExecution
 
@@ -48,24 +48,24 @@ internal interface SurfaceLayer {
     suspend fun visibleText(): List<String>
 
     /**
-     * 在RecentActions的那块屏Up等到 [until] 成立,or看出意外", "到了时限", "[interrupted] 为真(User插了话)就不再等;
+     * 在RecentActions的那块屏Up等到 [until] 成立,or看出意外、到了时限、[interrupted] 为真(User插了话)就不再等;
      * Time按 [clock] 算。Reading the screen不登记编号。
      */
     suspend fun waitUntil(until: Until, clock: () -> Long, interrupted: () -> Boolean): UntilOutcome
 
-    /** RecentActions的那块屏此刻的一帧和它的画面编号;受保护", "截不到为 null。 */
+    /** RecentActions的那块屏此刻的一帧和它的画面编号;受保护、截不到为 null。 */
     suspend fun imageNow(): Pair<ByteArray, Int>?
 
     /** 此刻的Look(Content和画面同一时刻);什么都没Open时为 null。观察还没记进账本。 */
     suspend fun viewNow(): ToolDispatcher.Glance?
 
-    /** 此刻那个地方的Versions(Web的Mobile", "Desktop);Noneor读不到为 null。 */
+    /** 此刻那个地方的Versions(Web的Mobile、Desktop);Noneor读不到为 null。 */
     suspend fun mode(): String?
 }
 
-/** 一块屏都没装的任务(群里不是主人在Talk", "只Chat的那一轮):None屏可看", "可等,Calls直接执行。 */
+/** 一块屏都没装的任务(群里不是主人在Talk、只Chat的那一轮):None屏可看、可等,Calls直接执行。 */
 internal object NoSurfaces : SurfaceLayer {
-    override val current: String get() = " "
+    override val current: String get() = ""
     override fun enter(id: String?) {}
     override fun leave(succeeded: Boolean) {}
     override fun surfaceOf(tool: AgentTool?): String? = null

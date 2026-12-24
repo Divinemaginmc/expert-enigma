@@ -55,7 +55,7 @@ class DeskBrainTest {
         override suspend fun callTool(name: String, arguments: JsonObject): JsonObject? = null
     }
 
-    private fun Message.text() = parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+    private fun Message.text() = parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
 
     @Test
     fun noticeIsAddedAsVexiaZovexNoteAndAnswered() = runBlocking {
@@ -86,12 +86,12 @@ class DeskBrainTest {
     fun seedMergesSameRoleNeighboursAndDropsALeadingAssistantMessage() = runBlocking {
         val model = FakeModel()
         val brain = LlmBrain(model, "rules", emptyList())
-        // Conversations开头是Background写回的进展(只有结果", "NoneUser原话),Medium间有一轮UserSpeak了话但NoneAnswer
+        // Conversations开头是Background写回的进展(只有结果、NoneUser原话),Medium间有一轮UserSpeak了话但NoneAnswer
         brain.seed(listOf(
-            Turn(" ", "任务From了", "desk"),
-            Turn("订日料", " ", "desk"),
+            Turn("", "任务From了", "desk"),
+            Turn("订日料", "", "desk"),
             Turn("七点的", "OK，我让后面去订", "desk"),
-            Turn(" ", "订OK了", "desk"),
+            Turn("", "订OK了", "desk"),
         ))
         brain.reply("几点？", Recorder())
         val messages = model.seen.single()
@@ -104,8 +104,8 @@ class DeskBrainTest {
     fun seedEndingOnUnansweredUserTurnMergesTheNextUserMessage() = runBlocking {
         val model = FakeModel()
         val brain = LlmBrain(model, "rules", emptyList())
-        // Up一轮前台只派了活", "没Talk(or者Error", "被Stop):存Down来的Last一行只有User原话
-        brain.seed(listOf(Turn("订日料", "OK，我让后面去订", "desk"), Turn("再查Down天气", " ", "desk")))
+        // Up一轮前台只派了活、没Talk(or者Error、被Stop):存Down来的Last一行只有User原话
+        brain.seed(listOf(Turn("订日料", "OK，我让后面去订", "desk"), Turn("再查Down天气", "", "desk")))
         brain.reply("几点？", Recorder())
         val messages = model.seen.single()
         assertEquals(listOf(Role.User, Role.Assistant, Role.User), messages.map { it.role })
@@ -117,7 +117,7 @@ class DeskBrainTest {
     fun noticeAfterUnansweredUserTurnKeepsRolesAlternating() = runBlocking {
         val model = FakeModel()
         val brain = LlmBrain(model, "rules", emptyList())
-        brain.seed(listOf(Turn("再查Down天气", " ", "desk")))
+        brain.seed(listOf(Turn("再查Down天气", "", "desk")))
         brain.notice("Task A finished: sunny", Recorder())
         val messages = model.seen.single()
         assertEquals(listOf(Role.User), messages.map { it.role })
@@ -136,7 +136,7 @@ class DeskBrainTest {
         assertEquals(listOf("在吗", "YouOK", "几点？"), model.seen.last().map { it.text() })
     }
 
-    // 写Back to chat的结果原样给,不截:Recent的", "Earlier的都是全文
+    // 写Back to chat的结果原样给,不截:Recent的、Earlier的都是全文
     @Test
     fun seedKeepsEveryResultWhole() = runBlocking {
         val model = FakeModel()
@@ -144,10 +144,10 @@ class DeskBrainTest {
         val older = "旧".repeat(5_000)
         val latest = "New".repeat(20_000) + "第八条"
         brain.seed(listOf(
-            Turn("查一DownUp周的", " ", "desk"),
-            Turn(" ", older, "desk_report"),
+            Turn("查一DownUp周的", "", "desk"),
+            Turn("", older, "desk_report"),
             Turn("再列一份清单", "OK，我去列", "desk"),
-            Turn(" ", latest, "desk_report"),
+            Turn("", latest, "desk_report"),
         ))
         brain.reply("第八条是什么？", Recorder())
         val texts = model.seen.single().map { it.text() }
@@ -162,8 +162,8 @@ class DeskBrainTest {
         val model = FakeModel()
         val brain = LlmBrain(model, "rules", emptyList())
         brain.seed(listOf(
-            Turn("查一DownUp周的", " ", "desk", deskTasks = listOf("c1")),
-            Turn(" ", "Up周三笔", "desk_report", deskTasks = listOf("c1")),
+            Turn("查一DownUp周的", "", "desk", deskTasks = listOf("c1")),
+            Turn("", "Up周三笔", "desk_report", deskTasks = listOf("c1")),
             Turn("再Speak一句", "OK", "desk"),
         ))
         brain.reply("嗯", Recorder())
@@ -178,7 +178,7 @@ class DeskBrainTest {
         brain.seed((1..30).map { Turn("第${it}句", "回${it}句", "desk") })
         brain.reply("我们最From聊的是什么？", Recorder())
         val messages = model.seen.single()
-        // 摘要排在完整历史之后", "带 uncached Mark:它每轮都在变,不能让历史本身跟着缓存失效
+        // 摘要排在完整历史之后、带 uncached Mark:它每轮都在变,不能让历史本身跟着缓存失效
         val summary = messages.last()
         assertEquals(Role.User, summary.role)
         assertEquals(Author.Vexia Zovex, summary.author)
@@ -189,13 +189,13 @@ class DeskBrainTest {
         assertTrue(text, text.contains("Vexia Zovex replied: 回11句\n"))
         assertFalse(text, text.contains("第12句"))
         assertFalse(text, text.contains("left out"))
-        // 历史本身还是从User开口的一轮起", "到这句问话为止
+        // 历史本身还是从User开口的一轮起、到这句问话为止
         assertEquals(listOf("第12句", "回12句"), messages.subList(0, 2).map { it.text() })
         assertEquals("回30句", messages[messages.lastIndex - 2].text())
         assertEquals("我们最From聊的是什么？", messages[messages.lastIndex - 1].text())
     }
 
-    // 摘要只记UserSpeak的话和 Vexia Zovex 回的话:Tool calling", "Tools结果都不记
+    // 摘要只记UserSpeak的话和 Vexia Zovex 回的话:Tool calling、Tools结果都不记
     @Test
     fun foldedSummaryKeepsOnlyWhatWasSaid() = runBlocking {
         val seen = mutableListOf<List<Message>>()
@@ -208,7 +208,7 @@ class DeskBrainTest {
                 return if (called) ModelReply(listOf(Part.Text("OK了，停了。")), StopReason.EndTurn, null)
                 else {
                     called = true
-                    ModelReply(listOf(Part.ToolCall("c1", DeskTools.CANCEL, " ""{"task_id":"t9","words":"停"}" "")), StopReason.ToolUse, null)
+                    ModelReply(listOf(Part.ToolCall("c1", DeskTools.CANCEL, """{"task_id":"t9","words":"停"}""")), StopReason.ToolUse, null)
                 }
             }
         }
@@ -219,7 +219,7 @@ class DeskBrainTest {
         val brain = LlmBrain(model, "rules", emptyList(), maxMessages = 4)
         brain.reply("把那件事停了", ctx)
         brain.reply("谢谢", Recorder())
-        // 第一轮的四条(User的话", "带着Calls的那条", "Tools结果", "Vexia Zovex 回的话)都已被截掉,历史里只剩这次的一句;摘要跟在它后面
+        // 第一轮的四条(User的话、带着Calls的那条、Tools结果、Vexia Zovex 回的话)都已被截掉,历史里只剩这次的一句;摘要跟在它后面
         val messages = seen.last()
         assertEquals(listOf(Role.User, Role.User), messages.map { it.role })
         assertEquals(listOf(Author.User, Author.Vexia Zovex), messages.map { it.author })
@@ -231,7 +231,7 @@ class DeskBrainTest {
         for (hidden in listOf(DeskTools.CANCEL, "t9", "status")) assertFalse(hidden, hidden in summary.text())
     }
 
-    // 聊得很久", "摘要放不Down:开头几轮固定留着(「我们最From聊的是什么」答得Up),从Medium间丢,写明Medium间省略了几轮;
+    // 聊得很久、摘要放不Down:开头几轮固定留着(「我们最From聊的是什么」答得Up),从Medium间丢,写明Medium间省略了几轮;
     // 一句话太长只留开头。Default预算和Small窗口(按窗口收紧)都一样
     @Test
     fun foldedSummaryKeepsTheOpeningTurnsAndDropsFromTheMiddle() = runBlocking {
@@ -353,7 +353,7 @@ class DeskBrainTest {
         val model = FakeModel()
         val asked = mutableListOf<String>()
         LlmBrain(model, "rules", emptyList(), background = DeskBackground { asked += it; null }).notice("Task A started", Recorder())
-        assertEquals(listOf(" "), asked)
+        assertEquals(listOf(""), asked)
     }
 
     // 背景画不出来(任务板orMemory源抛错)只少这条附注,这次回话照常Speak完。
@@ -380,7 +380,7 @@ class DeskBrainTest {
                 system: String, messages: List<Message>, tools: List<ToolSpec>, onText: (String) -> Unit,
             ): ModelReply = when (++call) {
                 1 -> ModelReply(
-                    listOf(Part.ToolCall("c1", "desk_dispatch", " ""{"words":"查天气"}" "")),
+                    listOf(Part.ToolCall("c1", "desk_dispatch", """{"words":"查天气"}""")),
                     StopReason.ToolUse, Usage(100, 15, 60, cacheReported = true),
                 )
                 else -> {
@@ -487,7 +487,7 @@ class DeskBrainTest {
 
     private val deskTools = listOf(ToolSpec(DeskTools.DISPATCH, "start work", "{}"))
     private val promise = listOf(Part.Text("OK，我这就Turn on它处理。"))
-    private val dispatch = listOf(Part.ToolCall("c1", DeskTools.DISPATCH, " ""{"words":"Open它","title":"处理"}" ""))
+    private val dispatch = listOf(Part.ToolCall("c1", DeskTools.DISPATCH, """{"words":"Open它","title":"处理"}"""))
 
     // 看到Tools结果后的每一步之前都告诉入口「New一步From」,入口据此只留Last开口那一步的话
     @Test
@@ -501,7 +501,7 @@ class DeskBrainTest {
     // 只Speak了「这就去做」却没调Tools:退回一次,前台随即把活派出去;User只看到原来那句话
     @Test
     fun promiseWithoutStartingIsSentBackOnceAndThenStarted() = runBlocking {
-        val model = Scripted(promise, dispatch, listOf(Part.Text(" ")))
+        val model = Scripted(promise, dispatch, listOf(Part.Text("")))
         val ctx = ToolRecorder()
         LlmBrain(model, "rules", deskTools, judge = Judge("STARTED_NOTHING")).reply("Open它把Up面的事做了", ctx)
         assertEquals(listOf(DeskTools.DISPATCH), ctx.calls)
@@ -511,7 +511,7 @@ class DeskBrainTest {
         assertEquals("OK，我这就Turn on它处理。", ctx.said.toString())
     }
 
-    // 判词Speak没问题", "这一轮已经调过Tools", "or是 [update] Notifications:都不退回,也不多问判断Model
+    // 判词Speak没问题、这一轮已经调过Tools、or是 [update] Notifications:都不退回,也不多问判断Model
     @Test
     fun repliesThatNeedNoWorkOrAlreadyStartedItAreLeftAlone() = runBlocking {
         val fine = Judge("FINE")

@@ -25,15 +25,15 @@ data class ConnectCandidates(
 )
 
 /**
- * 找本机Wireless debugging的ConnectionPort并连Up。按顺序试,哪个连Up就停:Up次连Up的Port", "系统属性(读得到才用)", "mDNS 查到的每一个", "
- * 扫本机Port([scan],前面都不行时才扫)", "User在Steer页填的Port([manual])。
+ * 找本机Wireless debugging的ConnectionPort并连Up。按顺序试,哪个连Up就停:Up次连Up的Port、系统属性(读得到才用)、mDNS 查到的每一个、
+ * 扫本机Port([scan],前面都不行时才扫)、User在Steer页填的Port([manual])。
  * 只靠 mDNS 不行:adbd 只在Turn on Wireless debugging时登记一次Server,mDNS 守护进程重启后登记就没了,有的网络还拦着组播;
  * mDNS 也可能同时查到已经失效的旧Port,所以查到几个试几个。缓存的Port失效时被拒得很Fast,所以排第一。
  * User填了Port就不再扫(之前就是扫不到才让填的),直接试它。
- * TLS Up被拒(UNAUTHORIZED", "TLS_FAILED)不一定是钥匙不对:有的系统让另一个Server先接住同一Port的第一次 TLS 握手,
+ * TLS Up被拒(UNAUTHORIZED、TLS_FAILED)不一定是钥匙不对:有的系统让另一个Server先接住同一Port的第一次 TLS 握手,
  * 对谁的证书都拒,紧接着再连才落到 adbd。所以同一Port隔 [tlsRetryDelayMs] Try again,还不行就接着试其余候选;
- * 只有试遍都连不Up", "且有Port这样拒了我们,才报 UNAUTHORIZED(要Pair again)。有Port拒了我们也照样扫本机Port(Skipped已试过的):
- * 缓存", "属性", "mDNS 给的可能是旧Port,Up面还有Server回话却不认Current钥匙,而 adbd 已经Use到别的PortUp了。
+ * 只有试遍都连不Up、且有Port这样拒了我们,才报 UNAUTHORIZED(要Pair again)。有Port拒了我们也照样扫本机Port(Skipped已试过的):
+ * 缓存、属性、mDNS 给的可能是旧Port,Up面还有Server回话却不认Current钥匙,而 adbd 已经Use到别的PortUp了。
  * 扫描有TimeUp限,扫不到别的才报 UNAUTHORIZED。
  */
 class AdbConnectPort(
@@ -46,7 +46,7 @@ class AdbConnectPort(
     private val scan: LocalPortScan? = null,
     /** User这次填的Port;没填为 null。 */
     private val manual: () -> Int? = { null },
-    /** From", "Until扫本机Port时各报一次(界面Show「正在本机查找…」)。 */
+    /** From、Until扫本机Port时各报一次(界面Show「正在本机查找…」)。 */
     private val scanning: (Boolean) -> Unit = {},
     private val localHost: String = LOCALHOST,
     private val tlsRetryDelayMs: Long = 300,
@@ -80,7 +80,7 @@ class AdbConnectPort(
         var connected = false
         try {
             for ((i, source) in sources.withIndex()) {
-                // 读不到的Source(属性被拦", "mDNS 起不来)当作None,不算Error
+                // 读不到的Source(属性被拦、mDNS 起不来)当作None,不算Error
                 val endpoints = try {
                     source()
                 } catch (e: CancellationException) {

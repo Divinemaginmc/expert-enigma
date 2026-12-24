@@ -15,8 +15,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.*
 
 /**
- * Phone dataCapabilities:直接读写短信", "通话Records", "联系人", "日历", "健康", "媒体", "Clipboard", "系统Settings", "App 管理等,不经界面。
- * Permissions由Built-in helper(shell 身份)替 Vexia Zovex 一次授OK,之后走StandardAPI type;只有 shell 才有的(BackgroundClipboard", "部分开关)每次经助手做。
+ * Phone dataCapabilities:直接读写短信、通话Records、联系人、日历、健康、媒体、Clipboard、系统Settings、App 管理等,不经界面。
+ * Permissions由Built-in helper(shell 身份)替 Vexia Zovex 一次授OK,之后走StandardAPI type;只有 shell 才有的(BackgroundClipboard、部分开关)每次经助手做。
  * 某项拿不到Permissions时如实报 permission_missing,原来经界面Actions的路照样能用。
  */
 const val PHONE_DATA = "phonedata"
@@ -31,9 +31,9 @@ object PhoneDataKinds {
         "sms_insert", "sms_mark_read", "sms_delete", "call_log_delete", "contact_save", "contact_delete",
         "calendar_save", "calendar_delete", "health_write", "clipboard", "system_setting", "toggle", "app", "screen",
     )
-    /** 删掉一条短信", "通话Records", "联系人", "日程:收不回,但照做不问(审批Records里Remember)。 */
+    /** 删掉一条短信、通话Records、联系人、日程:收不回,但照做不问(审批Records里Remember)。 */
     val irreversible = setOf("sms_delete", "call_log_delete", "contact_delete", "calendar_delete")
-    /** Uninstall", "Clear一个 App 的AllData:Reset", "Clear一类,每次先问User。 */
+    /** Uninstall、Clear一个 App 的AllData:Reset、Clear一类,每次先问User。 */
     val resetAppOps = setOf("uninstall", "clear_data")
 }
 
@@ -55,7 +55,7 @@ fun interface MediaImporter {
     suspend fun import(id: String, workspace: String): DeviceFileImport
 }
 
-/** [mediaTools]:装配层给的", "要同时用到Sandbox的Tools(copy_media_to_workspace),有 [media] 时才给。 */
+/** [mediaTools]:装配层给的、要同时用到Sandbox的Tools(copy_media_to_workspace),有 [media] 时才给。 */
 internal class PhoneDataCapability(val port: PhoneDataPort, val media: MediaImporter? = null,
     private val mediaTools: List<AgentTool> = emptyList()) : Capability {
     override val id = PHONE_DATA

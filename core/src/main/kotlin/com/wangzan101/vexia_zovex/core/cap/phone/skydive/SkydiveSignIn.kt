@@ -20,17 +20,17 @@ import java.util.Base64
 
 /**
  * 给 Skydive 用的 ChatGPT Sign in。Skydive None开放给第三方的API type,这里用 Codex CLI 的公开 OAuth client
- * (和它一样:PKCE", "回调固定 `http://localhost:1455/auth/callback`),拿到的是User自己 ChatGPT Account的令牌。
+ * (和它一样:PKCE、回调固定 `http://localhost:1455/auth/callback`),拿到的是User自己 ChatGPT Account的令牌。
  * 和「Sign in with ChatGPT」(官方第三方通道,调Model用)是两份Sign in,互不影响。
  */
 @Serializable
 data class SkydiveAccount(
     val accessToken: String,
-    val refreshToken: String = " ",
-    val idToken: String = " ",
+    val refreshToken: String = "",
+    val idToken: String = "",
     val accountId: String,
-    val email: String = " ",
-    val plan: String = " ",
+    val email: String = "",
+    val plan: String = "",
     val expiresAtMs: Long = 0,
 ) {
     fun toJson(): String = JSON.encodeToString(serializer(), this)
@@ -116,7 +116,7 @@ class SkydiveAuth(
 
 /**
  * 走一遍Sign in:在 1455 Up开本机回调 → [openBrowser] OpenGrant页 → 等回调 → Use令牌。[page] 给Browser回的结果页(null 是OK)。
- * 超时", "User没Approve", "Use令牌Error都抛异常;Cancel照常往外抛。
+ * 超时、User没Approve、Use令牌Error都抛异常;Cancel照常往外抛。
  */
 suspend fun signInForSkydive(
     auth: SkydiveAuth,

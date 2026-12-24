@@ -7,20 +7,20 @@ import kotlinx.serialization.json.JsonObject
 
 /**
  * Tools自己声明会对外部世界做什么。
- * Read:Read only(Reading the screen", "Read web page", "查Memory", "报Error一类),Read onlyCalls可以直接做;
- * Write:Change变屏幕", "页面orSandbox,只能经执行入口;
- * External:除了Change变界面,还可能按目标元素Send", "Pay", "Submit(不可逆判定要看它的目标)。
+ * Read:Read only(Reading the screen、Read web page、查Memory、报Error一类),Read onlyCalls可以直接做;
+ * Write:Change变屏幕、页面orSandbox,只能经执行入口;
+ * External:除了Change变界面,还可能按目标元素Send、Pay、Submit(不可逆判定要看它的目标)。
  */
 enum class Risk { Read, Write, External }
 
-/** 入口Tools:[Opens] Calls后Expand它那一组;[Alone] 单用就够(列出 App", "读一个URL的正文),Calls不Expand。 */
+/** 入口Tools:[Opens] Calls后Expand它那一组;[Alone] 单用就够(列出 App、读一个URL的正文),Calls不Expand。 */
 enum class Entry { Opens, Alone }
 
 /** 能不能和别的Calls同时做;Default一次一个。 */
 enum class Concurrency { Serial, ParallelSafe }
 
 /**
- * Tools做的是什么动作。按动作做判断的地方(守卫", "裁剪", "路线", "批量", "Model分工……)都看它,不看Tools名;
+ * Tools做的是什么动作。按动作做判断的地方(守卫、裁剪、路线、批量、Model分工……)都看它,不看Tools名;
  * 屏幕Up的动作与Reading the screen在几种界面Up各有一个同动词的Tools。
  */
 enum class Verb {
@@ -57,11 +57,11 @@ interface ToolInfo {
     val capability: String?
     /** 能放进一次多步(do_steps)。 */
     val batchable: Boolean
-    /** 经验路线记它", "回放它。 */
+    /** 经验路线记它、回放它。 */
     val routable: Boolean
     /** 界面Up的Speak法;None时ShowTools名。 */
     val label: String?
-    /** Sandbox里的 `vexia_zovex phone <Actions>` 能调它(PhoneCapabilities", "结果是Text);其余一律Refuse。 */
+    /** Sandbox里的 `vexia_zovex phone <Actions>` 能调它(PhoneCapabilities、结果是Text);其余一律Refuse。 */
     val sandboxCallable: Boolean get() = false
 }
 
@@ -87,7 +87,7 @@ class ToolIndex(tools: Collection<ToolInfo>, private val former: (String) -> Str
 }
 
 /**
- * 一个Tools:定义(Name", "Speak明", "参数)+ 声明的风险 + 执行。NewTools = New增一个实现并在所属Capabilities里登记,分发器不认识具体Tools。
+ * 一个Tools:定义(Name、Speak明、参数)+ 声明的风险 + 执行。NewTools = New增一个实现并在所属Capabilities里登记,分发器不认识具体Tools。
  * Status都在 [ToolContext] 里,Tools本身NoneStatus。
  */
 internal interface AgentTool : ToolInfo {
@@ -96,14 +96,14 @@ internal interface AgentTool : ToolInfo {
     override val batchable: Boolean get() = false
     override val routable: Boolean get() = false
     override val label: String? get() = null
-    /** 不动屏幕(Sandbox一类):不过锁屏关卡", "不进屏幕守卫,结果里的图是Files不是屏幕画面。 */
+    /** 不动屏幕(Sandbox一类):不过锁屏关卡、不进屏幕守卫,结果里的图是Files不是屏幕画面。 */
     val offScreen: Boolean get() = false
     val risk: Risk
     /** A read tool may have an optional write mode; that invocation must use the execution entry point. */
     fun readOnly(args: JsonObject): Boolean = readOnly
     /** 非界面Capabilities可直接声明审批风险；界面Tools仍按目标和Current观察判。 */
     val approvalRisk: ApprovalRisk? get() = null
-    /** 按这次Calls的参数声明的审批风险(同一个Tools有的Calls要问", "有的None,如 Root command);Default同 [approvalRisk]。 */
+    /** 按这次Calls的参数声明的审批风险(同一个Tools有的Calls要问、有的None,如 Root command);Default同 [approvalRisk]。 */
     fun approvalRisk(args: JsonObject): ApprovalRisk? = approvalRisk
     val concurrency: Concurrency get() = Concurrency.Serial
     /** 不可逆判定按什么看这次Calls的目标;External 的Tools必须给,其余为 null(不判)。 */
@@ -111,7 +111,7 @@ internal interface AgentTool : ToolInfo {
     /** 自己不动界面,里面的动作一个个经执行入口回来(页面Script):不过锁屏关卡,也不能作为Read onlyCalls。 */
     val composite: Boolean get() = false
     /**
-     * 里面的动作各自经执行入口", "各有时限(页面Script", "do_each", "Sandbox命令),or者里面是另一个完整的任务循环(子代理):
+     * 里面的动作各自经执行入口、各有时限(页面Script、do_each、Sandbox命令),or者里面是另一个完整的任务循环(子代理):
      * 外层不再套单步动作总时限([com.wangzan101.vexia_zovex.core.action.OriginPolicy.actionCapMs]),否则Works的长容器会被掐断。
      */
     val boundedInside: Boolean get() = composite
@@ -120,10 +120,10 @@ internal interface AgentTool : ToolInfo {
      * 不是入口为 null。
      */
     val entry: Entry? get() = null
-    /** 不属于哪个Capabilities", "只在有屏幕的那几组Expand时才提供的通用Tools(接管", "报障碍", "回View screen)。 */
+    /** 不属于哪个Capabilities、只在有屏幕的那几组Expand时才提供的通用Tools(接管、报障碍、回View screen)。 */
     val withScreens: Boolean get() = false
     /**
-     * 撤掉也什么都不丢的Calls(只是Wait,or只问Vision model", "不动界面):User插话一到就撤掉,
+     * 撤掉也什么都不丢的Calls(只是Wait,or只问Vision model、不动界面):User插话一到就撤掉,
      * 结果报 [com.wangzan101.vexia_zovex.core.run.SKIPPED_FOR_NEW_MESSAGE],Model先读这句话,还要的话再调一次。
      */
     val yieldsToSteer: Boolean get() = false
@@ -143,7 +143,7 @@ internal interface AgentTool : ToolInfo {
      */
     fun aimAt(o: JsonObject): String? = capability
 
-    /** 本任务能不能Calls(看Configuring:有NoneVision model", "SkillsDirectory", "WebPort……)。 */
+    /** 本任务能不能Calls(看Configuring:有NoneVision model、SkillsDirectory、WebPort……)。 */
     fun available(ctx: ToolContext): Boolean = true
 
     /** 此刻放不放进发给Model的Tools列表;Default同 [available]。 */
@@ -155,12 +155,12 @@ internal interface AgentTool : ToolInfo {
     val showsScreenAfter: Boolean get() = false
 
     /**
-     * Change变界面的动作(点", "Input", "Clear", "Press key", "Back", "Swipe……):分发器在动作前后各看一眼屏幕(元素表 + 画面),
+     * Change变界面的动作(点、Input、Clear、Press key、Back、Swipe……):分发器在动作前后各看一眼屏幕(元素表 + 画面),
      * 把实际效果写进结果的 effect 字段(见界面Status一侧的 ActionEffect)。Read only屏,不另做动作。
      */
     val reportsEffect: Boolean get() = false
 
-    /** 进动作清单(Phone", "Web", "Sandbox里会Change变什么or去到哪里的动作);[wideTarget] 时对象留长一点。 */
+    /** 进动作清单(Phone、Web、Sandbox里会Change变什么or去到哪里的动作);[wideTarget] 时对象留长一点。 */
     val logged: Boolean get() = false
     val wideTarget: Boolean get() = false
     /** 动作清单里写的对象;要按编号写出元素的Name时从 [ctx] 取这块屏Recent一次Reading the screen。 */
@@ -169,14 +169,14 @@ internal interface AgentTool : ToolInfo {
     fun logTyped(o: JsonObject, r: ToolExecution): String? = null
 
     /**
-     * 结果里Model可能在最终Answer里Quoted", "执行时None另给的观察(Open了哪个Web", "命令的Output……);分发器把它们和结果里的
-     * [ToolExecution.observations] 一起记进Check材料。[log] 里是跨Tools的少量Status(列出过的 App Name", "写过的Files)。
+     * 结果里Model可能在最终Answer里Quoted、执行时None另给的观察(Open了哪个Web、命令的Output……);分发器把它们和结果里的
+     * [ToolExecution.observations] 一起记进Check材料。[log] 里是跨Tools的少量Status(列出过的 App Name、写过的Files)。
      */
     fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog): List<Observation> = emptyList()
 }
 
-/** 会Change变屏幕", "页面Status的Tools:要过锁屏/Pause关卡。由声明的风险推出,不动屏幕的与页面Script不在其Medium。 */
+/** 会Change变屏幕、页面Status的Tools:要过锁屏/Pause关卡。由声明的风险推出,不动屏幕的与页面Script不在其Medium。 */
 internal val AgentTool.writesScreen: Boolean get() = risk != Risk.Read && !offScreen && !composite
 
-/** Read onlyCalls能不能做:Read only", "动屏幕(不动屏幕的另有守卫)", "不是页面Script。 */
+/** Read onlyCalls能不能做:Read only、动屏幕(不动屏幕的另有守卫)、不是页面Script。 */
 internal val AgentTool.readOnly: Boolean get() = risk == Risk.Read && !offScreen && !composite

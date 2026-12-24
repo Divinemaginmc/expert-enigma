@@ -41,7 +41,7 @@ class ElementListCostTest {
         el("text", "假一赔十", 700)
         el("text", "Fastest发货", 700)
         el("text", "7天None理由", 700)
-        // 优惠券", "Server
+        // 优惠券、Server
         el("text", "领券", 780, clickable = true)
         el("text", "满899减100", 780)
         el("text", "Server", 860, clickable = true)
@@ -145,7 +145,7 @@ class ElementListCostTest {
             if (cost > 0) sb.append("  %-12s %5d token  (%4.0f%%)\n".format(f, cost, cost * 100.0 / t(fullRaw)))
         }
 
-        // Use算到一次任务：8 次看屏", "16 轮，每轮全量Resend一次（差分链每 5 次断一次 ≈ 全量占一部分，这里按全量计是Up界）
+        // Use算到一次任务：8 次看屏、16 轮，每轮全量Resend一次（差分链每 5 次断一次 ≈ 全量占一部分，这里按全量计是Up界）
         val perScreenSave = t(oldBoundsRaw) - t(fullRaw)
         sb.append("\nD（bounds→size）每屏省 %d token；8 次看屏 ≈ 省 %d token（%d 计价单位，1.25× 首次写入）。\n".format(
             perScreenSave, perScreenSave * 8, (perScreenSave * 8 * 1.25).toInt()))

@@ -35,7 +35,7 @@ class UnsafeArchiveException(msg: String) : Exception(msg)
  *
  * - 符号链接的目标原样保留(哪怕是绝对路径,它在 PRoot 里按根Files系统解释)。
  * - 安卓Up App 不能建硬链接,硬链接Change为Copy已解出的目标。
- * - DeviceFiles", "FIFO Skipped,记进 skipped。
+ * - DeviceFiles、FIFO Skipped,记进 skipped。
  * - 任何条目(以及硬链接目标)规范化后不在 dest 里,or要穿过一个已解出的符号链接,抛 UnsafeArchiveException;
  *   已解出的Content由Calls方用 [deleteTree] Delete——不能用 File.deleteRecursively,它会跟随(绝对)符号链接删到 dest 外面。
  * - 条目数超过 maxEntries,or普通Files与硬链接副本的总字节数超过 maxBytes,同样抛 UnsafeArchiveException。
@@ -171,7 +171,7 @@ object RootfsExtractor {
         if (name.startsWith("/")) throw UnsafeArchiveException("absolute path in archive: $name")
         var n = name
         while (n.startsWith("./")) n = n.substring(2)
-        if (n == ".") n = " "
+        if (n == ".") n = ""
         return n.trimEnd('/')
     }
 
@@ -205,7 +205,7 @@ object RootfsExtractor {
         }
     }
 
-    /** 只取 0777;属主始终Read and write,Directory始终可进入,否则之后写不进", "删不掉。 */
+    /** 只取 0777;属主始终Read and write,Directory始终可进入,否则之后写不进、删不掉。 */
     private fun setMode(target: Path, tarMode: Int, isDir: Boolean) {
         var m = (tarMode and 0x1ff) or 0x180
         if (isDir) m = m or 0x40

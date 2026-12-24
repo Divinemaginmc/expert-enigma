@@ -11,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.STANDARD_PROFILE_ID
 
-// Phone运行时:Voice档案", "Call voiceChoose与试音
+// Phone运行时:Voice档案、Call voiceChoose与试音
 fun CallRuntime.activeVoiceProfile(): CallVoiceProfile {
     val config = settings.state.value
     if (standardCalls) {
@@ -118,7 +118,7 @@ suspend fun CallRuntime.selectVoiceProfile(id: String): CallActionResult = onMai
  * 迁移后选Phone用的Realtime voice:[ref] 为 null 跟随「Voice call」,否则Phone单独用 [ref](可带Just for phone callsVoice [speaker])。
  * Credentials镜像由Directory同步;Change model不影响AutomaticAnswer。
  */
-suspend fun CallRuntime.selectCallVoice(ref: VoiceModelRef?, speaker: String = " "): CallActionResult = onMain {
+suspend fun CallRuntime.selectCallVoice(ref: VoiceModelRef?, speaker: String = ""): CallActionResult = onMain {
     if (work != null || lockedDial != null) return@onMain fail(CallMsg.END_CALL_FIRST())
     if (!realtimeController.migrated) return@onMain fail(CallMsg.VOICE_NOT_MIGRATED())
     val before = realtimeController.callCurrent()
@@ -139,7 +139,7 @@ suspend fun CallRuntime.selectCallVoice(ref: VoiceModelRef?, speaker: String = "
  * Phone calls' own engine and listen/speak models ([com.wangzan101.vexia_zovex.voice.model.VoiceCatalogStore.setPhoneVoice]);
  * a null [engine] with no models makes phone calls follow the voice settings again, realtime choice included.
  */
-suspend fun CallRuntime.selectPhoneVoice(engine: CallEngine?, stt: VoiceModelRef?, tts: VoiceModelRef?, ttsVoice: String = " "): CallActionResult = onMain {
+suspend fun CallRuntime.selectPhoneVoice(engine: CallEngine?, stt: VoiceModelRef?, tts: VoiceModelRef?, ttsVoice: String = ""): CallActionResult = onMain {
     if (work != null || lockedDial != null) return@onMain fail(CallMsg.END_CALL_FIRST())
     if (!realtimeController.migrated) return@onMain fail(CallMsg.VOICE_NOT_MIGRATED())
     val before = standardCalls to callVoiceRef()

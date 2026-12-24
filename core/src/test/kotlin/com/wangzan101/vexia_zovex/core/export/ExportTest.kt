@@ -137,7 +137,7 @@ class ExportTest {
             val json = Json.parseToJsonElement(File(root, "document.json").readText()).jsonObject
             val answer = json.getValue("blocks").jsonArray.single().jsonObject
             assertEquals(summary, answer.getValue("outcome").jsonObject.getValue("summary").jsonPrimitive.content)
-            assertEquals(" ", answer.getValue("markdown").jsonPrimitive.content)
+            assertEquals("", answer.getValue("markdown").jsonPrimitive.content)
         } finally {
             root.deleteRecursively()
         }
@@ -147,7 +147,7 @@ class ExportTest {
         val document = doc(source = Source(status = "cancelled", outcome = Conversation.CANCELLED_OUTCOME))
         val answer = document.blocks.filterIsInstance<ExportBlock.Answer>().single()
         assertEquals(AnswerOutcome.Cancelled(null), answer.outcome)
-        assertEquals(" ", answer.markdown)
+        assertEquals("", answer.markdown)
     }
 
     @Test fun namesAreSafeAndUnique() {
@@ -279,9 +279,9 @@ class ExportTest {
             MarkdownExportBackend(labels).render(document, Reader, DirectoryExportSink(root)) {}
             val text = File(root, "document.md").readText()
             assertFalse(text.contains("[x](javascript:"))
-            assertFalse(Regex(" ""(?<!\\)\]\(javascript:" "").containsMatchIn(text))
+            assertFalse(Regex("""(?<!\\)\]\(javascript:""").containsMatchIn(text))
             assertFalse(text.substringBefore("### Tool steps").contains("<script>"))
-            assertFalse(Regex(" ""(?<!\\)<img" "").containsMatchIn(text))
+            assertFalse(Regex("""(?<!\\)<img""").containsMatchIn(text))
             assertTrue(text.contains("\\[x\\]"))
             assertTrue(text.contains("&lt;script>"))
             assertTrue(text.contains("`List<String>`"))
@@ -312,7 +312,7 @@ class ExportTest {
             override suspend fun run(runId: String) = null
             override suspend fun resolve(request: AssetRequest) =
                 if (request is AssetRequest.Workspace) {
-                    ExportAsset(" ", AssetKind.File, "alice@example.com.pdf", "application/pdf", 1, request)
+                    ExportAsset("", AssetKind.File, "alice@example.com.pdf", "application/pdf", 1, request)
                 } else null
         }
         val document = ExportDocumentBuilder(source, labels, "test", "en") { 1_000L }.build(
@@ -371,8 +371,8 @@ class ExportTest {
                 runId = "r1",
                 atMs = 1_000L,
                 steers = listOf("Change成这个"),
-                interruptedReplies = listOf(" "),
-                finishedReplies = listOf(" "),
+                interruptedReplies = listOf(""),
+                finishedReplies = listOf(""),
             ),
         )
 
@@ -383,8 +383,8 @@ class ExportTest {
         )
 
         override suspend fun resolve(request: AssetRequest): ExportAsset? = when (request) {
-            is AssetRequest.UserScreen -> ExportAsset(" ", AssetKind.UserScreen, "screen-s1.jpg", "image/jpeg", 10, request)
-            is AssetRequest.Workspace -> ExportAsset(" ", AssetKind.File, "a.txt", "text/plain", 2_048, request)
+            is AssetRequest.UserScreen -> ExportAsset("", AssetKind.UserScreen, "screen-s1.jpg", "image/jpeg", 10, request)
+            is AssetRequest.Workspace -> ExportAsset("", AssetKind.File, "a.txt", "text/plain", 2_048, request)
             else -> null
         }
 

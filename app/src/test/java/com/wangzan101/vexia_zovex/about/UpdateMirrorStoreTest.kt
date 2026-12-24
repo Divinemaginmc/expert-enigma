@@ -35,7 +35,7 @@ class UpdateMirrorStoreTest {
 
     @Test fun addNormalizesPrefixAndFallsBackToHostForName() {
         val store = loaded(store())
-        assertNull(store.add(" ", "https://mirror.example.test"))
+        assertNull(store.add("", "https://mirror.example.test"))
         val added = store.mirrors.value.last()
         assertEquals("https://mirror.example.test/", added.prefix)
         assertEquals("mirror.example.test", added.name)
@@ -53,12 +53,12 @@ class UpdateMirrorStoreTest {
             "https://mirror.example.test/?token=1",
             "https://mirror.example.test/#x",
             "not a url",
-            " ",
+            "",
         )) {
-            assertEquals(bad, UpdateMirrorError.InvalidPrefix, store.add(" ", bad))
+            assertEquals(bad, UpdateMirrorError.InvalidPrefix, store.add("", bad))
         }
         assertEquals(UpdateMirrorError.InvalidName, store.add("x".repeat(UpdateMirrors.NAME_MAX + 1), "https://m.example.test/"))
-        assertEquals(UpdateMirrorError.Duplicate, store.add(" ", "https://ghfast.top"))
+        assertEquals(UpdateMirrorError.Duplicate, store.add("", "https://ghfast.top"))
         assertEquals(UpdateMirrors.PRESETS.size, store.mirrors.value.size)
         assertFalse(file().readText().contains("m.example.test"))
     }
@@ -68,9 +68,9 @@ class UpdateMirrorStoreTest {
         val store = loaded(UpdateMirrorStore(file(), { "id-${i++}" }))
         var n = 0
         while (store.mirrors.value.size < UpdateMirrors.MAX) {
-            assertNull(store.add(" ", "https://m${n++}.example.test/"))
+            assertNull(store.add("", "https://m${n++}.example.test/"))
         }
-        assertEquals(UpdateMirrorError.TooMany, store.add(" ", "https://extra.example.test/"))
+        assertEquals(UpdateMirrorError.TooMany, store.add("", "https://extra.example.test/"))
         assertEquals(UpdateMirrors.MAX, store.mirrors.value.size)
     }
 
@@ -104,8 +104,8 @@ class UpdateMirrorStoreTest {
     }
 
     @Test fun oldFilesAreSwitchedOnOnceThenUserChoiceSticks() {
-        // DefaultOpen之前存Down的Files:开关是关的", "NoneMark
-        file().writeText(" ""{"enabled":false,"mirrors":[{"id":"1","name":"One","prefix":"https://one.example.test/"}]}" "")
+        // DefaultOpen之前存Down的Files:开关是关的、NoneMark
+        file().writeText("""{"enabled":false,"mirrors":[{"id":"1","name":"One","prefix":"https://one.example.test/"}]}""")
         val store = loaded(store())
         assertTrue(store.enabled.value)
         assertEquals(listOf("1"), store.mirrors.value.map { it.id })
@@ -124,13 +124,13 @@ class UpdateMirrorStoreTest {
 
     @Test fun readsExistingFilesWithInvalidEntriesAndPersistsEmptyList() {
         file().writeText(
-            " ""{"enabled":true,"mirrors":[
+            """{"enabled":true,"mirrors":[
                 {"id":"1","name":"One","prefix":"https://one.example.test"},
                 {"id":"1","name":"Duplicate","prefix":"https://two.example.test/"},
                 {"id":"2","name":"Bad","prefix":"http://bad.example.test/"},
                 {"id":3,"name":"Bad","prefix":"https://bad.example.test/"},
                 null
-            ]}" "".trimIndent(),
+            ]}""".trimIndent(),
         )
         val store = loaded(store())
         assertEquals(listOf(UpdateMirror("1", "One", "https://one.example.test/")), store.mirrors.value)
@@ -147,7 +147,7 @@ class UpdateMirrorStoreTest {
         val store = loaded(store())
         assertTrue(store.unreadable.value)
         assertTrue(store.mirrors.value.isEmpty())
-        assertEquals(UpdateMirrorError.Unreadable, store.add(" ", "https://m.example.test/"))
+        assertEquals(UpdateMirrorError.Unreadable, store.add("", "https://m.example.test/"))
         assertEquals(UpdateMirrorError.Unreadable, store.setEnabled(true))
         assertEquals("{not json", file().readText())
 

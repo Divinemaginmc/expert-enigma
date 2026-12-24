@@ -16,7 +16,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.ScreenPort
  * 「Stop」([stop])之后它再发的Instructions不执行(回执写被User停了),Down一句话再接着做;User自己碰屏([pause])时同样不执行,
  * Hand back([resume])时告诉它从Now的画面接着做。
  *
- * 界面看 [state](Connecting", "等YouSpeak", "在做", "You在Actions", "Until)", "[step](它这一步在做什么)", "[pointer](它的手指,画面Up的比例坐标)
+ * 界面看 [state](Connecting、等YouSpeak、在做、You在Actions、Until)、[step](它这一步在做什么)、[pointer](它的手指,画面Up的比例坐标)
  * 和 [taps](落指,画波纹)。
  */
 class SkydiveLive(
@@ -53,7 +53,7 @@ class SkydiveLive(
     private val _taps = MutableSharedFlow<Pair<Float, Float>>(extraBufferCapacity = 8)
     val taps: SharedFlow<Pair<Float, Float>> = _taps.asSharedFlow()
     /** 它RecentSpeak的一句(有Text的事件);None为空。 */
-    private val _said = MutableStateFlow(" ")
+    private val _said = MutableStateFlow("")
     val said: StateFlow<String> = _said.asStateFlow()
 
     @Volatile private var conn: SkydiveConnection? = null
@@ -79,7 +79,7 @@ class SkydiveLive(
         return true
     }
 
-    /** Speak一句(第一句是要做的事,之后是插话);Stop", "Pause都解除。 */
+    /** Speak一句(第一句是要做的事,之后是插话);Stop、Pause都解除。 */
     fun say(text: String) {
         val c = conn ?: return
         if (_state.value is State.Ended) return

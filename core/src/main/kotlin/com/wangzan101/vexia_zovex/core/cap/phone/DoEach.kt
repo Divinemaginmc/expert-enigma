@@ -23,7 +23,7 @@ import kotlinx.serialization.json.put
 /**
  * `do_each`:对列表里的每个条目跑同一段步骤(Open→Actions→Back),一轮一条,不让Model逐条过脑子。
  * 循环引擎(找Next match→Skipped已做→Scroll找More→到底即停)是 [EachRunner]/ScrollCursor,本Tools只负责三件事:
- * 按 item 匹配Current屏的条目", "把 body 整段交给 phone_run(复用它的逐步重找与条件Wait)", "Scroll找More。
+ * 按 item 匹配Current屏的条目、把 body 整段交给 phone_run(复用它的逐步重找与条件Wait)、Scroll找More。
  * 每条Until给一份紧凑摘要,N 轮压成 1 轮,而不是逐条Screenshot。
  */
 internal object DoEach : PhoneTool {

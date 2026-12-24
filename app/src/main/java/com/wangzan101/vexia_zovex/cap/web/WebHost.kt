@@ -27,22 +27,22 @@ import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.nio.ByteBuffer
 
-/** Web标签挂在哪里:私有ShowUp的 Presentation", "直接加到该Show的窗口", "or不挂窗口(页面可能没完全渲染)。 */
+/** Web标签挂在哪里:私有ShowUp的 Presentation、直接加到该Show的窗口、or不挂窗口(页面可能没完全渲染)。 */
 enum class HostMode { Presentation, WindowManager, Detached }
 
 /**
  * Web标签的Background宿主:App Self-hosted的私有虚拟Show(Don’t send PUBLIC 标志,不经 shell 身份的助手),
- * Up面放一个窗口承载Current标签的 WebView。页面因此认为自己可见,Scheduled器", "动画帧", "懒加载照常运转;
+ * Up面放一个窗口承载Current标签的 WebView。页面因此认为自己可见,Scheduled器、动画帧、懒加载照常运转;
  * Show的画面进 ImageReader,只给Screenshot和视觉定位用。
  *
  * 两块Show:Mobile标签挂在与主屏一样Large的那块Up;桌面版标签挂在桌面视口LargeSmall的那块Up。每块都只在有标签要Time taken才建
- * (桌面版是Default,所以建宿主时先建它;建不起来就用Phone那块),不白建", "白拆Show;
- * 页面按 1 CSS 像素对 1 像素画,Screenshot清楚", "坐标不被压缩。同一Time只挂一个视图,[width]", "[height]", "Screenshot都按它所在的那块。
+ * (桌面版是Default,所以建宿主时先建它;建不起来就用Phone那块),不白建、白拆Show;
+ * 页面按 1 CSS 像素对 1 像素画,Screenshot清楚、坐标不被压缩。同一Time只挂一个视图,[width]、[height]、Screenshot都按它所在的那块。
  *
- * 构造", "attach/detach", "close 都在主线程Calls。
+ * 构造、attach/detach、close 都在主线程Calls。
  */
 class WebHost(private val context: Context, widthPx: Int, heightPx: Int, densityDpi: Int) : Closeable {
-    /** 一块私有Show及其Up的窗口", "帧。 */
+    /** 一块私有Show及其Up的窗口、帧。 */
     private inner class Layer(val width: Int, val height: Int, dpi: Int, name: String) {
         val reader: ImageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3)
         val virtualDisplay: VirtualDisplay
@@ -114,7 +114,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
         }
 
         private fun addWindow(display: Display): FrameLayout? {
-            // createWindowContext 是安卓 11 起才有的;Earlier的系统退回None宿主的 WebView(照常渲染", "Screenshot)。
+            // createWindowContext 是安卓 11 起才有的;Earlier的系统退回None宿主的 WebView(照常渲染、Screenshot)。
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
             return try {
                 val wctx = context.createDisplayContext(display)
@@ -329,7 +329,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
 
         /**
          * 视图所在标签Use了Mobile/桌面版:它若正挂在某个宿主Up,就Use到对应LargeSmall的那块ShowUp。不论当初是谁挂Up去的。
-         * 不在宿主Up(接管Medium在User手Up", "在Background)的不动,Down次挂Up时按Versions挂。主线程Calls。
+         * 不在宿主Up(接管Medium在User手Up、在Background)的不动,Down次挂Up时按Versions挂。主线程Calls。
          */
         fun followMode(tab: WebTab) {
             val host = (tab.view.parent as? View)?.tag as? WebHost ?: return

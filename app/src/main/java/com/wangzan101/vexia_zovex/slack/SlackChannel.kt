@@ -29,7 +29,7 @@ import java.io.IOException
 
 /**
  * Slack 渠道:私信只收主人在和Apply的私信里发的Messages;频道里只收 @Vexia Zovex 的Messages(app_mention),而且要群聊开关让收
- * ([SlackStore.groups])。收件规则(提问编号", "Stop", "Images收不Down来)走共用的 [ChannelInbox],和WeChat", "Telegram", "Discord 一致。
+ * ([SlackStore.groups])。收件规则(提问编号、Stop、Images收不Down来)走共用的 [ChannelInbox],和WeChat、Telegram、Discord 一致。
  */
 class SlackChannel(
     private val api: SlackApi,
@@ -113,8 +113,8 @@ class SlackChannel(
     private fun targetOf(peer: ChannelPeer): String = peer.group ?: peer.threadId
 
     /**
-     * 这条Messages是谁", "在哪Speak的,以及要办的事(频道里去掉 @Vexia Zovex 之后的那段)。私信要是主人的;
-     * 频道里要 @ 到 Vexia Zovex", "开关让收,还得带了点东西(只 @ 一Down不算)。都不是时为 null,这条什么也不做。
+     * 这条Messages是谁、在哪Speak的,以及要办的事(频道里去掉 @Vexia Zovex 之后的那段)。私信要是主人的;
+     * 频道里要 @ 到 Vexia Zovex、开关让收,还得带了点东西(只 @ 一Down不算)。都不是时为 null,这条什么也不做。
      */
     private fun addressed(message: SlackMessage, account: SlackAccount): Pair<ChannelPeer, String>? = when (message.channelType) {
         "im" -> ChannelPeer(ID, message.userId, message.channelId) to message.text.trim()

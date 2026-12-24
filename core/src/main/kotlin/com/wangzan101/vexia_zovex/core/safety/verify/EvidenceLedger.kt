@@ -8,17 +8,17 @@ import com.wangzan101.vexia_zovex.core.screen.observation.Observation
 import com.wangzan101.vexia_zovex.core.run.record.Redactor
 
 /**
- * 一次任务里助手实际读到的All材料(证据账本):Reading the screen", "Read web page", "命令Output与读到的Files", "Tools结果里的事实。
+ * 一次任务里助手实际读到的All材料(证据账本):Reading the screen、Read web page、命令Output与读到的Files、Tools结果里的事实。
  * 运行时的Check器和评测的核对用的是同一套账本和同一个挑选规则([forAnswer]),两边不会各看各的。
  *
- * - 进账前遮掉形如 API key 的串([Redactor.text];CAPTCHA", "单号照原样留着,User问的常常就是它们),每条按Source截短;同样的原文只留Recent一次(来处跟着Update)。
+ * - 进账前遮掉形如 API key 的串([Redactor.text];CAPTCHA、单号照原样留着,User问的常常就是它们),每条按Source截短;同样的原文只留Recent一次(来处跟着Update)。
  *   接管之后读到的Input框里不是助手打的字(User在接管时填的)不记;命令Output里原样出Now命令本身里的行(回显)不记。
  * - 总量有Up限([capChars]):超了从最早的丢起。这是内存Up的安全Up限,Works任务碰不到。
- * - 交给核对的条目([forAnswer]):含有Answer里某条事实的每一条(一条也不丢)", "这些条目和Answer提到的每个 App orURLRecent的那一条
- *   (后来读到的可能和Answer矛盾)", "Recent读到的 [RECENT] 条。按读到的先后排。代码的核对看这些条目的全文;
- *   CheckModel只看它们的节选([excerpt]:对Up事实的行和前后几行,总字数有Up限),带着来处(第几步", "哪种Source", "哪个 App orURL", "WebTitle)。
+ * - 交给核对的条目([forAnswer]):含有Answer里某条事实的每一条(一条也不丢)、这些条目和Answer提到的每个 App orURLRecent的那一条
+ *   (后来读到的可能和Answer矛盾)、Recent读到的 [RECENT] 条。按读到的先后排。代码的核对看这些条目的全文;
+ *   CheckModel只看它们的节选([excerpt]:对Up事实的行和前后几行,总字数有Up限),带着来处(第几步、哪种Source、哪个 App orURL、WebTitle)。
  *   挑选只决定给看哪些,核对规则([Grounding])不变:没读到过的东西,账本里None,挑多少都证不了。
- * - 助手打进Input框的字不给Answer作证:那个Input框里的字", "Input框还有焦点时以这些字开头的联Think行,挑选时去掉;
+ * - 助手打进Input框的字不给Answer作证:那个Input框里的字、Input框还有焦点时以这些字开头的联Think行,挑选时去掉;
  *   结果里恰OK和Search词一样的Title照样留着。不知道哪些是Input框的(旧Records)按整行等于打进去的字去掉。
  */
 class EvidenceLedger(private val capChars: Int = STORE_CHARS) {
@@ -32,7 +32,7 @@ class EvidenceLedger(private val capChars: Int = STORE_CHARS) {
     val isEmpty: Boolean get() = entries.isEmpty()
 
     /**
-     * 记一条观察;脱敏", "截短后为空的不记,BackRemember的那一条(填OK编号", "第几步", "时刻;[step]", "[atMs] 是此刻的)。
+     * 记一条观察;脱敏、截短后为空的不记,BackRemember的那一条(填OK编号、第几步、时刻;[step]、[atMs] 是此刻的)。
      * 观察里的 [Observation.inputs] 是那一次Input框里的字;[Observation.authored] 是助手自己写的东西(跑的命令):原样出Now里面的行是回显,不记。
      */
     fun add(o: Observation, step: Int = o.step, atMs: Long = o.atMs): Observation? {
@@ -51,8 +51,8 @@ class EvidenceLedger(private val capChars: Int = STORE_CHARS) {
     }
 
     /**
-     * 照原样放回一条运行时已经Remember的观察(Run records里的 observed,已脱敏", "截短", "去掉回显,编号也是那时的):
-     * 不再过滤,只照进账时一样去掉同样的旧一条", "守住总量Up限。离线重建账本用,和运行时的账本一样。
+     * 照原样放回一条运行时已经Remember的观察(Run records里的 observed,已脱敏、截短、去掉回显,编号也是那时的):
+     * 不再过滤,只照进账时一样去掉同样的旧一条、守住总量Up限。离线重建账本用,和运行时的账本一样。
      */
     fun restore(o: Observation): Observation {
         seq = maxOf(seq, o.id)
@@ -67,7 +67,7 @@ class EvidenceLedger(private val capChars: Int = STORE_CHARS) {
         return stored
     }
 
-    /** 这段原文(按进账时一样处理", "截短后)已经在账本里。 */
+    /** 这段原文(按进账时一样处理、截短后)已经在账本里。 */
     fun has(kind: ObsKind, text: String): Boolean = clip(kind, Redactor.text(text)).let { t -> entries.any { it.text == t } }
 
     /** 助手用 type_text 打进去的字;只记不是Password框的。 */
@@ -99,7 +99,7 @@ class EvidenceLedger(private val capChars: Int = STORE_CHARS) {
     /** Recent进账的那一条的编号(还没进账为 0);和 [readSince] 一起判断某个时刻之后有None重New读过。 */
     val lastId: Int get() = seq
 
-    /** 编号 [id] 之后读到过东西(Reading the screen", "Web", "命令Output与Files;ToolsReport的事实不算读)。 */
+    /** 编号 [id] 之后读到过东西(Reading the screen、Web、命令Output与Files;ToolsReport的事实不算读)。 */
     fun readSince(id: Int): Boolean = entries.any { it.id > id && it.kind != ObsKind.Fact }
 
     /** Answer里的事实在其Medium对得Up的条目(已去掉Input框回显,按读到的先后);Answer里None可核对的事Realtime为空。Answer的Source由它来找。 */
@@ -113,7 +113,7 @@ class EvidenceLedger(private val capChars: Int = STORE_CHARS) {
         val kept = if (ins == null) lines.filterNot { norm(it) in typed } else {
             // 装着打进去的字的Input框,每个去掉一行(同样字的结果Title照样留着)
             val left = ins.filter { n -> typed.any { it in n } }.groupingBy { it }.eachCount().toMutableMap()
-            // 还有焦点的Input框里是打进去的字:以这些字开头", "更长的行是联Think
+            // 还有焦点的Input框里是打进去的字:以这些字开头、更长的行是联Think
             val suggesting = e.inputs?.focused?.let { f -> typed.filter { it in f } }.orEmpty()
             lines.filterNot { l ->
                 val n = norm(l)
@@ -131,23 +131,23 @@ class EvidenceLedger(private val capChars: Int = STORE_CHARS) {
         const val EXCERPT_CHARS = 6_000
         /** 节选时对Up事实的行前后各留几行(放不Down时逐步减到 0)。 */
         const val EXCERPT_CONTEXT = 2
-        /** None对Up事实的条目(某处Recent的一次", "Recent读的)只给开头这么多字。 */
+        /** None对Up事实的条目(某处Recent的一次、Recent读的)只给开头这么多字。 */
         const val HEAD_CHARS = 600
         /** 放不Down时每条节选至少留这么多字。 */
         const val MIN_EXCERPT = 300
         /** 交给核对的Recent几条。 */
         const val RECENT = 1
-        /** Reading the screen", "Web", "别的 AI 的Answer每条至多这么多字。 */
+        /** Reading the screen、Web、别的 AI 的Answer每条至多这么多字。 */
         const val READ_CHARS = 6_000
-        /** 命令Output", "FilesContent", "Tools事实每条至多这么多字(按头尾截短)。 */
+        /** 命令Output、FilesContent、Tools事实每条至多这么多字(按头尾截短)。 */
         const val OUTPUT_CHARS = 4_000
 
         private val WS = Regex("\\s+")
-        private fun norm(s: String) = s.replace(WS, " ")
+        private fun norm(s: String) = s.replace(WS, "")
         private val PLACE_SPLIT = Regex("[^\\p{L}\\p{N}]+")
         private val PLACE_NOISE = setOf("com", "cn", "net", "org", "www", "http", "https", "android", "app", "html", "m")
 
-        /** App orURL里能在题目", "Answer里提到的词(Package名", "域名的各段,太短太常见的不算)。 */
+        /** App orURL里能在题目、Answer里提到的词(Package名、域名的各段,太短太常见的不算)。 */
         private fun placeNames(where: String): List<String> =
             where.lowercase().split(PLACE_SPLIT).filter { it.length >= 3 && it !in PLACE_NOISE }
 

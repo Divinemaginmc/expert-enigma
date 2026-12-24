@@ -21,7 +21,7 @@ class ChannelGroupMentionsTest {
         // 正文里多打的空格照旧并成一个,Mark两侧的空隙收干净,首尾的空白去掉
         assertEquals("check battery", ChannelGroupMentions.extractUserIdMention("<@!123>   check   battery", "123"))
         assertEquals("check battery", ChannelGroupMentions.extractTelegramGroupText("@VexiaZovex_Bot   check   battery", "vexia_zovex_bot", isReplyToBot = false))
-        assertEquals(" ", ChannelGroupMentions.extractUserIdMention("<@123>   ", "123"))
+        assertEquals("", ChannelGroupMentions.extractUserIdMention("<@123>   ", "123"))
         // 代码块Until之后的正文照旧
         assertEquals("```\n  a  b\n```\ncheck battery", ChannelGroupMentions.extractUserIdMention("<@123> ```\n  a  b\n```\ncheck   battery", "123"))
     }
@@ -37,7 +37,7 @@ class ChannelGroupMentionsTest {
 
     @Test
     fun `a mention with nothing after it is bare, anything carried makes it a request`() {
-        // 各渠道去掉 @ 之后的Text都走这一条:只 @ 一Down才Ignore,带了字", "AttachmentsorQuoted都照常收
+        // 各渠道去掉 @ 之后的Text都走这一条:只 @ 一Down才Ignore,带了字、AttachmentsorQuoted都照常收
         val bare = ChannelGroupMentions.extractUserIdMention("<@123>  ", "123")!!
         assertTrue(ChannelGroupMentions.isBareMention(bare, hasAttachments = false, quotesMessage = false))
         assertTrue(ChannelGroupMentions.isBareMention(

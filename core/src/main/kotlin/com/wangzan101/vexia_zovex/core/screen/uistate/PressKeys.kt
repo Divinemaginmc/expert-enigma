@@ -1,13 +1,13 @@
 package com.wangzan101.vexia_zovex.core.screen.uistate
 
 /**
- * press_key 能按的键:导航和Edit键(投给任务Actions的屏幕),加Up音量", "媒体键([DEVICE],作用于整台Phone:
- * 调音量", "Pause/切Use正在放的音乐;安卓Up由系统AudioServer处理,不需要Open哪个 App)。
- * 电源/休眠/唤醒", "Home", "Recent任务", "Search/助手", "Camera不在表里:它们各有专门的Toolsor会把屏幕交出去。
+ * press_key 能按的键:导航和Edit键(投给任务Actions的屏幕),加Up音量、媒体键([DEVICE],作用于整台Phone:
+ * 调音量、Pause/切Use正在放的音乐;安卓Up由系统AudioServer处理,不需要Open哪个 App)。
+ * 电源/休眠/唤醒、Home、Recent任务、Search/助手、Camera不在表里:它们各有专门的Toolsor会把屏幕交出去。
  * 外壳进程注入Press key时再查一遍同一张表。
  */
 object PressKeys {
-    /** 音量", "媒体键:整机Worked,不投给某一块屏。 */
+    /** 音量、媒体键:整机Worked,不投给某一块屏。 */
     val DEVICE: Map<String, Int> = linkedMapOf(
         "KEYCODE_VOLUME_UP" to 24, "KEYCODE_VOLUME_DOWN" to 25, "KEYCODE_VOLUME_MUTE" to 164,
         "KEYCODE_MEDIA_PLAY_PAUSE" to 85, "KEYCODE_MEDIA_PLAY" to 126, "KEYCODE_MEDIA_PAUSE" to 127,
@@ -26,7 +26,7 @@ object PressKeys {
 
     fun isAllowed(keyCode: Int): Boolean = keyCode in CODES
 
-    /** 音量", "媒体键(整机Worked)。 */
+    /** 音量、媒体键(整机Worked)。 */
     fun isDeviceKey(keyCode: Int): Boolean = keyCode in DEVICE_CODES
 
     /** Nameor数字;不在表里Back null。 */

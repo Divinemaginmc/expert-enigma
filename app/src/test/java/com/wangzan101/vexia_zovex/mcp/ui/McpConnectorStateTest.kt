@@ -56,19 +56,19 @@ class McpConnectorStateTest {
         override suspend fun run(workspace: String, argv: List<String>, cwd: String?, timeoutMs: Long, onProgress: (String) -> Unit): CommandResult {
             runs += argv
             return when (argv.firstOrNull()) {
-                "test" -> CommandResult(if ("$workspace|${argv.last()}" in markers) 0 else 1, false, false, 1, " ", 0, network)
-                "touch" -> { markers += "$workspace|${argv.last()}"; CommandResult(0, false, false, 1, " ", 0, network) }
-                "mkdir", "rm" -> CommandResult(0, false, false, 1, " ", 0, network)
-                else -> CommandResult(0, false, false, 10, " ", 0, network)
+                "test" -> CommandResult(if ("$workspace|${argv.last()}" in markers) 0 else 1, false, false, 1, "", 0, network)
+                "touch" -> { markers += "$workspace|${argv.last()}"; CommandResult(0, false, false, 1, "", 0, network) }
+                "mkdir", "rm" -> CommandResult(0, false, false, 1, "", 0, network)
+                else -> CommandResult(0, false, false, 10, "", 0, network)
             }
         }
         override fun hostPath(workspace: String, sandboxPath: String, forWrite: Boolean): java.io.File? = null
         override val files = WorkspaceFileGate(NioFdSys)
         override fun hostRoot(workspace: String, normalized: String, forWrite: Boolean): Pair<java.io.File, String>? = null
-        override suspend fun share(file: java.io.File, name: String, download: Boolean): String = " "
+        override suspend fun share(file: java.io.File, name: String, download: Boolean): String = ""
         override fun freeBytes(): Long = 1L shl 30
         override fun workspaceBytes(workspace: String): Long = 0
-        override fun saveOutput(workspace: String, text: String): String = " "
+        override fun saveOutput(workspace: String, text: String): String = ""
         override fun scriptManifest(skillPath: String): List<ScriptEntry> = emptyList()
     }
 
@@ -202,7 +202,7 @@ class McpConnectorStateTest {
         assertEquals("new-secret", store.secret(config.id, "token"))
         assertNull(store.secret(config.id, "nope"))
 
-        connector.replaceSecrets(config, mapOf("token" to " "))
+        connector.replaceSecrets(config, mapOf("token" to ""))
         assertEquals("new-secret", store.secret(config.id, "token"))
     }
 

@@ -56,7 +56,7 @@ class SttSelectionController(private val environment: VoiceModelEnvironment) {
 
     /**
      * 开一次Speech input。[backups] 是这一次的备援链(运行时由Calls方传 [backupsFor],Preview/Test不传,只试选Medium的那个)。
-     * 链头是整段Up传Speech input", "且有备援or借用的ConversationsAccount有多把密钥时,松手后的这段录音按链和密钥池依次转写
+     * 链头是整段Up传Speech input、且有备援or借用的ConversationsAccount有多把密钥时,松手后的这段录音按链和密钥池依次转写
      * ([transcribeChain]);其余照旧交给协议自己的会话。
      */
     fun start(

@@ -110,7 +110,7 @@ class VoiceCallSessionTest {
         }
         var acceptsText = false
         val texts = mutableListOf<String>()
-        /** 能让Model接着回话的Notes(Standard模式", "能加 system 项的Realtime协议)收不收;不收时会话Change成照念 [notices]。 */
+        /** 能让Model接着回话的Notes(Standard模式、能加 system 项的Realtime协议)收不收;不收时会话Change成照念 [notices]。 */
         var acceptsCue = true
         val cues = mutableListOf<String>()
         val notices = mutableListOf<String>()
@@ -847,7 +847,7 @@ class VoiceCallSessionTest {
         val h = harness(backgroundScope, clockNanos = { currentTime * 1_000_000L }, nowMillis = { currentTime }, connect = { throw VolcRealtimeException(VolcRealtimeException.Kind.AUTH) })
         runCurrent()
         assertEquals(VoiceCallState.Failed(VoiceCallError.Auth, 1), h.session.state.value)
-        // User不Retry", "直接Leave:通话页负责把 Failed 落进 Ended,前台Server据此收工
+        // User不Retry、直接Leave:通话页负责把 Failed 落进 Ended,前台Server据此收工
         h.session.end(EndReason.Hangup)
         assertEquals(VoiceCallState.Ended(EndReason.Hangup), h.session.state.value)
         h.session.retry() // 落了 Ended 之后Retry不再有效
@@ -866,7 +866,7 @@ class VoiceCallSessionTest {
         assertEquals(listOf("查一Down天气"), typed)
         assertEquals(listOf("查一Down天气" to true), h.userTranscripts)
         h.session.sendUserText("   ")
-        h.session.sendUserText(" ")
+        h.session.sendUserText("")
         assertEquals("空白不派发", listOf("查一Down天气"), typed)
         // 会话收Text(Standard模式):当一句话交给它回,不走兜底
         h.rt.acceptsText = true
@@ -1108,7 +1108,7 @@ class VoiceCallSessionTest {
         h.session.sendUserText("Now几点")
         assertEquals(VoiceCallTurn.Thinking, h.session.turn.value)
         h.session.onLocalReply()
-        assertEquals("Type的结果只在本地Show", "不会播出来,Show了就轮回到Listen", VoiceCallTurn.Listening, h.session.turn.value)
+        assertEquals("Type的结果只在本地Show、不会播出来,Show了就轮回到Listen", VoiceCallTurn.Listening, h.session.turn.value)
     }
 
     @Test fun `a local reply does not cut off vexia_zovex while she is talking`() = runTest {

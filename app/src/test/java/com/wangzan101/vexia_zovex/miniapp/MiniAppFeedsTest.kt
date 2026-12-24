@@ -31,7 +31,7 @@ import org.junit.rules.TemporaryFolder
 import java.time.ZoneOffset
 import kotlin.random.Random
 
-/** 开关Data source（设计稿 §9.1）：真的存储，排计划", "撤计划Use成Remember来的假函数。 */
+/** 开关Data source（设计稿 §9.1）：真的存储，排计划、撤计划Use成Remember来的假函数。 */
 class MiniAppFeedsTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -105,7 +105,7 @@ class MiniAppFeedsTest {
 
     /**
      * 存了NewVersions（设计稿 §11.3）：Save经 [MiniAppSaver] 的回调重排——开着的按New清单UseTime，
-     * New清单删掉的关掉", "撤计划，New加的", "没开过的照旧关着。
+     * New清单删掉的关掉、撤计划，New加的、没开过的照旧关着。
      */
     @Test fun savingANewVersionReplansEnabledFeeds() = runBlocking {
         val app = priceWatch()
@@ -190,7 +190,7 @@ class MiniAppFeedsTest {
     }
 
     @Test fun indexGoesToPresentSourcesAndFeedRunsOnly() {
-        // 设计稿 §10.2：User在场的Source全给；Data source的 Run 给自己那个；Scheduled", "子任务", "条件检查不给
+        // 设计稿 §10.2：User在场的Source全给；Data source的 Run 给自己那个；Scheduled、子任务、条件检查不给
         assertTrue(MiniApps.indexWanted(RunOrigin.Ui, null, conditionCheck = false))
         assertTrue(MiniApps.indexWanted(RunOrigin.Channel, null, conditionCheck = false))
         assertTrue(MiniApps.indexWanted(RunOrigin.Mcp, null, conditionCheck = false))
@@ -201,7 +201,7 @@ class MiniAppFeedsTest {
     }
 
     @Test fun taskGetsMiniAppToolsUnlessItIsAConditionCheck() {
-        // 条件检查Read only", "只看条件，不装Mini appsTools；其余任务（含子任务", "Scheduled）都装
+        // 条件检查Read only、只看条件，不装Mini appsTools；其余任务（含子任务、Scheduled）都装
         assertFalse(MiniApps.toolsWanted(conditionCheck = true))
         assertTrue(MiniApps.toolsWanted(conditionCheck = false))
     }

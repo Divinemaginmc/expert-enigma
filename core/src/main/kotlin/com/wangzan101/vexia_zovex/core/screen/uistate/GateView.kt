@@ -14,7 +14,7 @@ import kotlinx.serialization.json.put
 import kotlin.math.roundToInt
 
 /**
- * 给执行入口(不可逆判定", "Run records", "路线)看的一次Calls的目标:按哪一屏判", "@vN Use成什么坐标", "Port编号是什么", "
+ * 给执行入口(不可逆判定、Run records、路线)看的一次Calls的目标:按哪一屏判、@vN Use成什么坐标、Port编号是什么、
  * 写Actions前的目标元素与锚点。都按Calls所属那块屏的Reading the screenStatus([session])看;Read only,不执行任何动作。
  */
 internal class GateView {
@@ -41,8 +41,8 @@ internal class GateView {
     }
 
     /**
-     * 点 @vN 时Use成它登记的坐标,连同找的是什么(target)", "原文(text)", "视觉Model看到的字(seen),按坐标Tap来判;
-     * 往 @vN UpType", "Clear时同样Use成坐标,其余参数(Enter)照留。
+     * 点 @vN 时Use成它登记的坐标,连同找的是什么(target)、原文(text)、视觉Model看到的字(seen),按坐标Tap来判;
+     * 往 @vN UpType、Clear时同样Use成坐标,其余参数(Enter)照留。
      * 其余原样Back(不认识的 @vN 执行时会是 ref_expired,不会点Down去)。
      */
     fun gateArgs(session: ScreenSession, verb: Verb?, args: JsonObject): JsonObject {
@@ -75,7 +75,7 @@ internal class GateView {
         return session.locatedInfo[ref.first]?.seen?.takeIf { it.isNotBlank() }
     }
 
-    /** Tap,和往一点UpType", "Clear接受 @vN。 */
+    /** Tap,和往一点UpType、Clear接受 @vN。 */
     private fun locatedRef(verb: Verb?, args: JsonObject): Pair<String, String>? {
         if (verb != Verb.Tap && verb != Verb.TypeText && verb != Verb.ClearText) return null
         val ref = args.argStr("ref")?.takeIf(LOCATED_REF::matches) ?: return null
@@ -83,7 +83,7 @@ internal class GateView {
         return ref to sid
     }
 
-    /** 路线用:写Actions执行前从当时的Reading the screen取的目标元素", "锚点和那一屏。 */
+    /** 路线用:写Actions执行前从当时的Reading the screen取的目标元素、锚点和那一屏。 */
     class Capture(val target: Selector?, val before: Anchors, val snapshot: ScreenSnapshot?)
     var capture: Capture? = null
 
@@ -104,7 +104,7 @@ internal class GateView {
         val el = when {
             ref != null -> own?.elements?.firstOrNull { it.ref == ref }
             verb == Verb.Tap && x != null && y != null -> s?.let { RouteAnchors.elementAt(it, x, y) }
-            // Input", "Clear作用在有焦点的Input框
+            // Input、Clear作用在有焦点的Input框
             verb == Verb.TypeText || verb == Verb.ClearText -> s?.elements?.firstOrNull { it.focused && it.editable }
             else -> null
         }

@@ -20,8 +20,8 @@ import com.wangzan101.vexia_zovex.ui.theme.animationsOff
 import com.wangzan101.vexia_zovex.ui.theme.systemBarsFor
 
 /**
- * App 里的FilesView页:Web", "Markdown", "PDF", "Images和文本类Files在这里直接看,None另找 App。
- * 自成一个 Activity,Conversations里的Files卡片之外,别处(Floating capsule", "Notifications)也能用 [FileViewer.open] Open。
+ * App 里的FilesView页:Web、Markdown、PDF、Images和文本类Files在这里直接看,None另找 App。
+ * 自成一个 Activity,Conversations里的Files卡片之外,别处(Floating capsule、Notifications)也能用 [FileViewer.open] Open。
  */
 class FileViewerActivity : ComponentActivity() {
     // 安卓 12 及以前套Up App 里选的Language;13 起系统自己套

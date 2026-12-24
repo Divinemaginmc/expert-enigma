@@ -33,8 +33,8 @@ object LinkPolicy {
     private const val MAX_URI = 2000
 
     /**
-     * [uri] 是不是 [sites] 里某个(Package名, 域名)Up的Web链接,并且指定由那个PackageOpen:http(s)", "主机就是那个域名or它的子域名,
-     * Don’t sendUser名", "Port。只看「是不是这个Server自家的URL」;那个 App 接不接这个URL,Open时由系统按它声明的链接范围判断
+     * [uri] 是不是 [sites] 里某个(Package名, 域名)Up的Web链接,并且指定由那个PackageOpen:http(s)、主机就是那个域名or它的子域名,
+     * Don’t sendUser名、Port。只看「是不是这个Server自家的URL」;那个 App 接不接这个URL,Open时由系统按它声明的链接范围判断
      * (外壳带着Package名查,没人接就Back link_unresolved,不会落到Browser)。
      */
     fun onSite(uri: String?, pkg: String?, sites: Set<Pair<String, String>>): Boolean {

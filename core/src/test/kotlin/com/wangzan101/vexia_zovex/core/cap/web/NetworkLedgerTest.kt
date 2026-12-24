@@ -58,7 +58,7 @@ class NetworkLedgerTest {
         assertEquals("net::ERR_CONNECTION_REFUSED", c.error)
         assertEquals("POST", c.method)
         l.onEvent("Network.requestWillBeSent", sent("2", "https://a.test/b"), 0)
-        l.onEvent("Network.loadingFailed", failed("2", " ", canceled = true), 50)
+        l.onEvent("Network.loadingFailed", failed("2", "", canceled = true), 50)
         assertEquals("canceled", l.get("2")!!.error)
     }
 

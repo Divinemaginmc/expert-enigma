@@ -51,7 +51,7 @@ class SiteRegistryTest {
     @Test
     fun ignoresBlankAndNonHosts() {
         val r = registry()
-        r.visited(" ")
+        r.visited("")
         r.visited("not a host")
         r.visited("https://x.example.com/path")
         assertEquals(listOf("x.example.com"), r.list().map { it.host })
@@ -131,7 +131,7 @@ class SiteRegistryTest {
         now += SiteRegistry.CHALLENGE_REFRESH_MS - 1
         r.challenged("shop.example.com", "captcha")
         assertEquals(first, file.readText())
-        // Use了种类", "or过了RefreshTime才重写
+        // Use了种类、or过了RefreshTime才重写
         r.challenged("shop.example.com", "access_blocked")
         assertEquals("access_blocked", registry().list().single().challenge)
         now += SiteRegistry.CHALLENGE_REFRESH_MS

@@ -5,10 +5,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Hold to talk的Status机:按Down", "Up滑CancelorSend now送", "松开", "到点收尾", "收会话的事件,算出界面此刻该Show什么。
+ * Hold to talk的Status机:按Down、Up滑CancelorSend now送、松开、到点收尾、收会话的事件,算出界面此刻该Show什么。
  * 不碰界面也不碰手势,ConversationsInput栏和Floating capsule共用;会话由Calls方开OK再交进来([press]),
- * 事件由Calls方收了转进来([onEvent]),[tick] 由Calls方按住时Scheduled调(计时", "到 [maxMs] 收尾;会话不封顶时不收尾)。
- * 手还按着时会话自己先Until了(PhoneSpeech input一段Speak完不再重开", "Medium途Error但已Listen到字):结果先留着,
+ * 事件由Calls方收了转进来([onEvent]),[tick] 由Calls方按住时Scheduled调(计时、到 [maxMs] 收尾;会话不封顶时不收尾)。
+ * 手还按着时会话自己先Until了(PhoneSpeech input一段Speak完不再重开、Medium途Error但已Listen到字):结果先留着,
  * 等手指Leave再按那时的落点处理——停在CancelUp就丢掉,否则才交出去;这样不会在UserThinkCancel时把字Send去。
  * 只在一个线程(主线程)Up调。
  */
@@ -17,9 +17,9 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
         data object Idle : State
 
         /**
-         * 按着(or刚松开", "PhoneSpeech input还在收尾):[stable] 已经定Down的字,[tail] 末尾还可能变的几个字。
-         * [ended]:手还按着,会话却已经Until", "结果留着等松开。
-         * [sendArmed]:手指在「Let go to send」Up(Input框的「Listening」卡片里),松开后字Send now出", "不进Input框。
+         * 按着(or刚松开、PhoneSpeech input还在收尾):[stable] 已经定Down的字,[tail] 末尾还可能变的几个字。
+         * [ended]:手还按着,会话却已经Until、结果留着等松开。
+         * [sendArmed]:手指在「Let go to send」Up(Input框的「Listening」卡片里),松开后字Send now出、不进Input框。
          * [unlimited]:这次不封顶(见 [SpeechSession.unlimited]),不倒数。
          */
         data class Listening(
@@ -49,7 +49,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
 
     private var session: SpeechSession? = null
     private var startedAt = 0L
-    /** 已经松开(or到点)交给会话收尾;之后再松开", "再到点都不重复调。 */
+    /** 已经松开(or到点)交给会话收尾;之后再松开、再到点都不重复调。 */
     private var released = false
     /** 手还按着时会话已经给出的结果(Done or Problem(null)),等松开再交出去。 */
     private var pending: State? = null
@@ -64,7 +64,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
         released = false
         pending = null
         sendOnFinal = false
-        _state.value = State.Listening(" ", " ", 0f, 0, cancelArmed = false, live = session.live, unlimited = session.unlimited)
+        _state.value = State.Listening("", "", 0f, 0, cancelArmed = false, live = session.live, unlimited = session.unlimited)
     }
 
     /** 手指从按Down处往Move up了 [upPx];超过 [thresholdPx] 就是「松开Cancel」,移回来又Restore。 */
@@ -73,7 +73,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
     /** 手指此刻在不在「Cancel」Up;Floating capsule的落点不是Up滑距离,由它直接告诉这里。 */
     fun armCancel(armed: Boolean) = aim(cancel = armed, send = false)
 
-    /** 手指此刻的落点:Cancel", "Send now送,or都不是(松开填进Input框)。两个不会同时为真,Cancel优先。 */
+    /** 手指此刻的落点:Cancel、Send now送,or都不是(松开填进Input框)。两个不会同时为真,Cancel优先。 */
     fun aim(cancel: Boolean, send: Boolean) {
         val s = _state.value as? State.Listening ?: return
         if (released) return
@@ -116,7 +116,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
         }
     }
 
-    /** 按着时Scheduled调:UpdateTime taken;到 [maxMs] 当松开处理——录音到点会自己停", "不另外Notifications,不收尾字就丢了。 */
+    /** 按着时Scheduled调:UpdateTime taken;到 [maxMs] 当松开处理——录音到点会自己停、不另外Notifications,不收尾字就丢了。 */
     fun tick() {
         val s = _state.value as? State.Listening ?: return
         if (released || (session == null && pending == null)) return
@@ -146,7 +146,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
                 } else {
                     // 手还按着:先留着,界面照旧ShowListen到的字;松开时停在CancelUp就丢掉,否则才交出去
                     pending = result
-                    _state.value = now.copy(stable = text, tail = " ", level = 0f, ended = true)
+                    _state.value = now.copy(stable = text, tail = "", level = 0f, ended = true)
                 }
             }
             is SpeechEvent.Failed -> {
@@ -163,7 +163,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
         }
     }
 
-    /** Leave页面", "转屏", "App 到Background:丢掉这一段,回到平时。可以重复调。 */
+    /** Leave页面、转屏、App 到Background:丢掉这一段,回到平时。可以重复调。 */
     fun dispose() {
         session?.cancel()
         session = null
@@ -173,7 +173,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
         _state.value = State.Idle
     }
 
-    /** 界面用完了 [State.Done]/[State.Problem] 之后回到平时;还Listening", "在转时不动。 */
+    /** 界面用完了 [State.Done]/[State.Problem] 之后回到平时;还Listening、在转时不动。 */
     fun reset() {
         val s = _state.value
         if (s is State.Done || s is State.Problem) _state.value = State.Idle

@@ -25,9 +25,9 @@ import java.io.IOException
 import java.util.UUID
 
 /**
- * 个人Skills `skills/personal/<name>/`", "待收Down草稿 `skills/pending/<id>/`,各含 `SKILL.md` + `meta.json`,明文
+ * 个人Skills `skills/personal/<name>/`、待收Down草稿 `skills/pending/<id>/`,各含 `SKILL.md` + `meta.json`,明文
  * (沉淀时已去掉个人信息,便于View与调试)。SKILL.md 读不出or缺失时照样列出,由SkillsDirectory报「坏了」,不静默消失。
- * Imported别家StandardSkills整个Directory原样存在同一处(SKILL.md 之外还有 scripts/", "references/ 等Attachments),Source写在 meta.json 的 `origin`;
+ * Imported别家StandardSkills整个Directory原样存在同一处(SKILL.md 之外还有 scripts/、references/ 等Attachments),Source写在 meta.json 的 `origin`;
  * In use和试用的这些Skills的Files经 [importedFiles] 同步进Sandbox的 `/opt/vexia_zovex/skills/imported/<name>/`。
  */
 class PersonalSkillFiles(dir: File) : PersonalSkills {
@@ -43,9 +43,9 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
         restoreDir.listFiles().orEmpty()
             .filter { it.isDirectory && PersonalSkills.NAME.matches(it.name) }
             .forEach { finishRestore(it) }
-        // 以前的Versions把 Vexia Zovex 自己起草的Skills留着等User在Skills页收Down,那一页NowNone了:照New规矩收Down进试用。留着的话它不注入", "
-        // Skills页Up看不到,还占着Name(Save", "再起草遇到同名都让开)。示范教学的草稿有自己的审阅界面,不动。
-        // 对着旧Versions起草", "原Skills已经Change过的Update草稿收不了:按「不要」收走,别让它Resume占着Name。
+        // 以前的Versions把 Vexia Zovex 自己起草的Skills留着等User在Skills页收Down,那一页NowNone了:照New规矩收Down进试用。留着的话它不注入、
+        // Skills页Up看不到,还占着Name(Save、再起草遇到同名都让开)。示范教学的草稿有自己的审阅界面,不动。
+        // 对着旧Versions起草、原Skills已经Change过的Update草稿收不了:按「不要」收走,别让它Resume占着Name。
         drafts().forEach { (id, draft) -> if (!TeachSkill.isDemonstrated(draft)) approve(id) ?: reject(id) }
     }
 
@@ -65,8 +65,8 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
         val current = get(name) ?: return null
         val next = transform(current) ?: return null
         require(next.name == name) { "update must keep the name" }
-        // 每跑完一次任务都会来记一笔结果(试用转正", "停用);只有结果/Status变了不算ChangeSkillsContent,
-        // 不Copy整份SkillsDirectory", "不写Change动日志——否则每次Use都把Imported整份Skills(Up限 10MB/1000 个Files)Archive一遍,
+        // 每跑完一次任务都会来记一笔结果(试用转正、停用);只有结果/Status变了不算ChangeSkillsContent,
+        // 不Copy整份SkillsDirectory、不写Change动日志——否则每次Use都把Imported整份Skills(Up限 10MB/1000 个Files)Archive一遍,
         // changes.jsonl 也跟着None限增长。
         val sameContent = next.copy(outcomes = current.outcomes, status = current.status) == current
         if (!sameContent) archive(name, "update")
@@ -103,7 +103,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
         val name = draft.replacesDraftOf?.takeIf { PersonalSkills.NAME.matches(it) } ?: draft.name
         if (draft.replacesDraftOf != null && draft.baseHash != null &&
             get(name)?.markdown?.let { PersonalSkills.fingerprint(it) } != draft.baseHash) return null
-        // 头部Name跟存放的Name走:Update草稿", "UserChange过的全文都可能对不Up;别家StandardFormat的原样Save,不Change头部
+        // 头部Name跟存放的Name走:Update草稿、UserChange过的全文都可能对不Up;别家StandardFormat的原样Save,不Change头部
         val text = editedMarkdown ?: draft.markdown
         val markdown = if (draft.standardImport) text else PersonalSkills.withName(text, name)
         val skill = draft.copy(name = name, markdown = markdown, status = SkillStatus.trial, replacesDraftOf = null, baseHash = null,
@@ -191,7 +191,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
     }
 
     /**
-     * 「AllClear」:整个SkillsDirectory(Skills", "草稿", "Archive", "Change动日志,以及「Restore previous version」Medium途留Down的暂存)都删掉。
+     * 「AllClear」:整个SkillsDirectory(Skills、草稿、Archive、Change动日志,以及「Restore previous version」Medium途留Down的暂存)都删掉。
      * 放进了缓存的Import skillsFiles([importedFiles])一并作废,Sandbox里 `/opt/vexia_zovex/skills/imported/` 的那份Down次同步时跟着没了。
      */
     @Synchronized fun clearAll() {
@@ -232,7 +232,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
     private fun changed() { generation++ }
 
     /**
-     * In use", "试用的ImportStandardSkills要放进Sandbox的Files:`imported/<name>/<相对路径>`,再加一份按Script和依赖Generate的
+     * In use、试用的ImportStandardSkills要放进Sandbox的Files:`imported/<name>/<相对路径>`,再加一份按Script和依赖Generate的
      * `imported/<name>/scripts/manifest.json`(run_bundled_script 认的清单)。按Change动代数缓存。
      */
     fun importedFiles(): Map<String, ByteArray> {
@@ -255,7 +255,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
         return out
     }
 
-    /** Directory里 SKILL.md", "meta.json 之外的普通Files(相对路径 → Content)。 */
+    /** Directory里 SKILL.md、meta.json 之外的普通Files(相对路径 → Content)。 */
     private fun filesOf(d: File): Map<String, ByteArray> {
         if (!d.isDirectory) return emptyMap()
         val base = d.toPath()
@@ -292,12 +292,12 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
     }
 
     /**
-     * Archive的留存Up限。ImportedStandardSkills整份可达 10MB/1000 个Files,不裁的话每次Change动都留一份", "永远不删:
+     * Archive的留存Up限。ImportedStandardSkills整份可达 10MB/1000 个Files,不裁的话每次Change动都留一份、永远不删:
      * - 每份Skills留Recent [KEEP_PER_SKILL] 个能Restore的旧版;
      * - 拒收的草稿NoneRestore入口,只留Recent [KEEP_REJECTED] 份;
      * - ArchiveDirectory总数不超过 [MAX_ARCHIVES],超了先删最旧的,但每份Skills最New的那个旧版一定留着(「Restore previous version」靠它);
-     * - 没被Change动日志提到的ArchiveDirectory(Copy到一半", "or那一行没写Up)NoneRestore入口,一并清掉;
-     * - Change动日志只留还指向着Archive的行——指向已删Archive的行 [revisions] 本来就不列", "[restore] 也读不到。
+     * - 没被Change动日志提到的ArchiveDirectory(Copy到一半、or那一行没写Up)NoneRestore入口,一并清掉;
+     * - Change动日志只留还指向着Archive的行——指向已删Archive的行 [revisions] 本来就不列、[restore] 也读不到。
      *
      * 全程尽力而为:日志读不出来就什么都不动;先把日志原子UseOK再删ArchiveDirectory,任何一步Error都不影响刚才的写入,
      * 多出来的DirectoryDown次再清。[protect] 是正在读的Archive(Restore时),这一份留着不动。
@@ -313,7 +313,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
                 ArchiveRow(i, line, revision, (row["name"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
                     row["hadPrevious"] == JsonPrimitive(true))
             }.toList() } ?: return
-            // 一行都认不出来(日志坏了", "or者全指向已删的Archive):分不清哪些Archive还在被Quoted,什么都不动
+            // 一行都认不出来(日志坏了、or者全指向已删的Archive):分不清哪些Archive还在被Quoted,什么都不动
             if (rows.isEmpty()) return
             val restorable = rows.filter { it.restorable }
             val keep = LinkedHashSet<String>()
@@ -325,7 +325,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
             val doomed = archiveDir.listFiles().orEmpty().filter { it.isDirectory && it.name !in keep }
             val live = rows.filter { it.revision in keep }
             if (doomed.isEmpty() && live.size == total) return
-            if (!AtomicFiles.write(journal, live.joinToString("\n", postfix = if (live.isEmpty()) " " else "\n") { it.raw }, durable = false)) return
+            if (!AtomicFiles.write(journal, live.joinToString("\n", postfix = if (live.isEmpty()) "" else "\n") { it.raw }, durable = false)) return
             doomed.forEach { runCatching { it.deleteRecursively() } }
         }
     }
@@ -345,7 +345,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
             null
         }
         fun str(k: String) = (meta?.get(k) as? JsonPrimitive)?.contentOrNull
-        val md = File(d, SKILL_FILE).takeIf { it.exists() }?.readText() ?: " "
+        val md = File(d, SKILL_FILE).takeIf { it.exists() }?.readText() ?: ""
         return PersonalSkill(
             name = expectedName ?: str("name") ?: d.name,
             markdown = md,
@@ -385,11 +385,11 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
         const val SKILL_FILE = "SKILL.md"
         const val META = "meta.json"
         val ID = Regex("[A-Za-z0-9_-]+")
-        /** 每份Skills保留几个可Restore的旧版(界面只提供「Restore previous version」,多留几版是为了连着Restore", "UndoRestore)。 */
+        /** 每份Skills保留几个可Restore的旧版(界面只提供「Restore previous version」,多留几版是为了连着Restore、UndoRestore)。 */
         const val KEEP_PER_SKILL = 5
         /** 拒收的草稿整份留在Archive里,NoneRestore入口,只是留个底:最多留几份。 */
         const val KEEP_REJECTED = 3
-        /** ArchiveDirectory的总数Up限:Skills多", "每份都Change过多次时兜个底(每份Skills最New的那个旧版一定留着)。 */
+        /** ArchiveDirectory的总数Up限:Skills多、每份都Change过多次时兜个底(每份Skills最New的那个旧版一定留着)。 */
         const val MAX_ARCHIVES = 50
     }
 }

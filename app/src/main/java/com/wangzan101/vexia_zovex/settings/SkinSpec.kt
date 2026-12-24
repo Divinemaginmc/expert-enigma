@@ -14,7 +14,7 @@ enum class SkinBlur {
  *
  * - [version]:0 是None图(纯色底),每Choose another image图New codeNewValue,界面据此重New读图。
  * - [scrim]:盖在图Up的页面底色遮罩,百分比,限定在 [MIN_SCRIM]–[MAX_SCRIM],Text靠它看得清。
- * - [focus]:Images裁剪时露出的Location,-1 最Up", "0 居Medium", "1 最Down。
+ * - [focus]:Images裁剪时露出的Location,-1 最Up、0 居Medium、1 最Down。
  * - [accentFromImage] Open且Import时取到了颜色([hue],色相 0–360)时,Accent color跟着Images走,NoneSettings里选的。
  */
 data class SkinSpec(

@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.core.tool.AgentTool
 
 /**
  * 前台看得到的任务Tools索引:一件任务能用的Tools,按Capabilities分组(顺序同 [allTools])。
- * 直接从Tools声明现Generate,Tools的增删", "Rename chat", "UseSpeak明Automatic跟Up,不另手抄一份。
+ * 直接从Tools声明现Generate,Tools的增删、Rename chat、UseSpeak明Automatic跟Up,不另手抄一份。
  *
  * 索引住在装配层:前台那边(core/frontdesk)按规矩不认识Capabilities,只有这里同时认识几种Capabilities。
  * 前台Notes词 [com.wangzan101.vexia_zovex.core.frontdesk.DeskPrompt.user] 由Calls方把这段字传进去。
@@ -30,7 +30,7 @@ object DeskToolIndex {
 
     /**
      * 各Capabilities在索引里的Speak法。New加Capabilities时Test会指出漏了哪个;漏了也会退回Capabilities id,不会NoneTitle。
-     * Capabilities id 见各Capabilities的常量(Phone", "Web", "Sandbox……),核心自己的ToolsNoneCapabilities id(null)。
+     * Capabilities id 见各Capabilities的常量(Phone、Web、Sandbox……),核心自己的ToolsNoneCapabilities id(null)。
      */
     private val LABELS: Map<String?, String> = mapOf(
         null to "General (task basics: questions, memory, knowledge, web search, scheduling, Vexia Zovex itself)",
@@ -87,7 +87,7 @@ object DeskToolIndex {
         return cut.substringBeforeLast(' ', cut).trimEnd() + "…"
     }
 
-    /** 句号", "问号", "叹号后面是空白or结尾;Small数", "路径里的点不算。 */
-    private val SENTENCE = Regex(" ""^(.+?[.!?])(?:\s|$)" "", RegexOption.DOT_MATCHES_ALL)
-    private val WHITESPACE = Regex(" ""\s+" "")
+    /** 句号、问号、叹号后面是空白or结尾;Small数、路径里的点不算。 */
+    private val SENTENCE = Regex("""^(.+?[.!?])(?:\s|$)""", RegexOption.DOT_MATCHES_ALL)
+    private val WHITESPACE = Regex("""\s+""")
 }

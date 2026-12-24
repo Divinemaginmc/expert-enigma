@@ -16,7 +16,7 @@ import java.nio.channels.SocketChannel
 import java.util.TreeSet
 import java.util.concurrent.ConcurrentHashMap
 
-/** ConnectionPort的一个候选:本机的哪个Address", "哪个Port。 */
+/** ConnectionPort的一个候选:本机的哪个Address、哪个Port。 */
 data class AdbEndpoint(val host: String, val port: Int)
 
 /** Vexia Zovex 自己在本机开着的Listening port(如Sign in回调):扫Port时Skipped,免得连到自己。 */
@@ -32,11 +32,11 @@ interface LocalPortScanner {
     /** [host] Up [ports] 里哪些能建立 TCP Connection(升序),Skipped [skip];[budgetMs] 用完就停,已找到的照给。 */
     suspend fun openPorts(host: String, ports: IntRange, skip: Set<Int>, budgetMs: Long): List<Int>
 
-    /** 发 CNXN", "Other party回 STLS 才算Wireless debugging的 adbd(别的Server", "自己连自己都不会回 STLS)。 */
+    /** 发 CNXN、Other party回 STLS 才算Wireless debugging的 adbd(别的Server、自己连自己都不会回 STLS)。 */
     fun speaksAdbTls(host: String, port: Int, timeoutMs: Int): Boolean
 }
 
-/** 一次本机扫描的结果:几个Port开着", "几个像 adbd(Diagnostics只记个数)。 */
+/** 一次本机扫描的结果:几个Port开着、几个像 adbd(Diagnostics只记个数)。 */
 data class ScanResult(val endpoints: List<AdbEndpoint>, val open: Int, val adb: Int)
 
 /**
@@ -44,7 +44,7 @@ data class ScanResult(val endpoints: List<AdbEndpoint>, val open: Int, val adb: 
  * Wireless debugging的 adbd 监Listen一个系统随手分配的Port,落在临时Port范围里([range],读不到就用 [FALLBACK_RANGE])。
  * 按 [hosts] 的顺序一个Address一个Address扫(先 127.0.0.1,再本机 Wi-Fi Address;adbd 可能只绑其Medium一个),
  * 每个开着的Port发 CNXN 看回不回 STLS;一个AddressUp有像 adbd 的就不再扫Next match。只扫本机,不碰别的Device。
- * 每次扫 [PORT_BATCH_SIZE] 个Port", "扫完这一段就核对其Medium开着的;核对出像 adbd 的就停,不再扫后面的段,否则再扫Down一段。
+ * 每次扫 [PORT_BATCH_SIZE] 个Port、扫完这一段就核对其Medium开着的;核对出像 adbd 的就停,不再扫后面的段,否则再扫Down一段。
  * 扫描和核对合计不超过 [budgetMs]。
  */
 class LocalPortScan(
@@ -64,7 +64,7 @@ class LocalPortScan(
         val found = ArrayList<AdbEndpoint>()
         var open = 0
         hosts@ for (host in hosts().distinct()) {
-            // 分段扫", "每段扫完马Up核对:整段一口气扫完再核对,扫得慢时预算全花在扫描Up,早就开着的 adbd 来不及核对
+            // 分段扫、每段扫完马Up核对:整段一口气扫完再核对,扫得慢时预算全花在扫描Up,早就开着的 adbd 来不及核对
             var first = ports.first
             while (first <= ports.last) {
                 val left = deadline - now()
@@ -93,7 +93,7 @@ class LocalPortScan(
         val FALLBACK_RANGE = 30_000..65_535
 
         /**
-         * 解析 `/proc/sys/net/ipv4/ip_local_port_range`(两个数,空白分隔)。读不到", "Format不对or范围不合理时用 [FALLBACK_RANGE]。
+         * 解析 `/proc/sys/net/ipv4/ip_local_port_range`(两个数,空白分隔)。读不到、Format不对or范围不合理时用 [FALLBACK_RANGE]。
          */
         fun parseRange(text: String?): IntRange {
             val nums = text?.trim()?.split(Regex("\\s+"))?.mapNotNull { it.toIntOrNull() } ?: return FALLBACK_RANGE

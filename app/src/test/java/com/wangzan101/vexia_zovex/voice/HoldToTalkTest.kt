@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HoldToTalkTest {
-    /** 假会话:只记松开", "Cancel各被调了几次;事件由Test直接喂给 [HoldToTalk.onEvent]。 */
+    /** 假会话:只记松开、Cancel各被调了几次;事件由Test直接喂给 [HoldToTalk.onEvent]。 */
     private class FakeSession(override val live: Boolean = true, override val unlimited: Boolean = false) : SpeechSession {
         override val events: Flow<SpeechEvent> = emptyFlow()
         var released = 0
@@ -155,7 +155,7 @@ class HoldToTalkTest {
         assertEquals(1, session.released)
         hold.tick()
         assertEquals(HoldToTalk.State.Converting, hold.state.value)
-        hold.onEvent(SpeechEvent.Final(" "))
+        hold.onEvent(SpeechEvent.Final(""))
         assertEquals(HoldToTalk.State.Problem(null), hold.state.value)
     }
 
@@ -279,7 +279,7 @@ class HoldToTalkTest {
 
     @Test
     fun pressWhileConvertingDropsTheOldSession() {
-        // Providers转写卡住时User重New按:旧的那段Cancel,New的一段照常Listen", "照常出结果
+        // Providers转写卡住时User重New按:旧的那段Cancel,New的一段照常Listen、照常出结果
         val first = pressed(live = false)
         now = 2_000
         hold.release()
@@ -297,12 +297,12 @@ class HoldToTalkTest {
 
     @Test
     fun joinRules() {
-        assertEquals("YouOK", HoldToTalk.join(" ", "YouOK"))
+        assertEquals("YouOK", HoldToTalk.join("", "YouOK"))
         assertEquals("帮我订票", HoldToTalk.join("帮我", "订票"))
         assertEquals("book a train", HoldToTalk.join("book", "a train"))
         assertEquals("帮我 book", HoldToTalk.join("帮我", "book"))
         assertEquals("OK，订票", HoldToTalk.join("OK，", "订票"))
-        assertEquals("book ", HoldToTalk.join("book ", " "))
+        assertEquals("book ", HoldToTalk.join("book ", ""))
         assertEquals("book a", HoldToTalk.join("book ", "a"))
     }
 

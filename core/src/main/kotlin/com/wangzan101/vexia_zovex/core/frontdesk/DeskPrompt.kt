@@ -11,7 +11,7 @@ data class DeskPersona(val assistant: String = PersonaPrompt.DEFAULT_NICKNAME, v
 
 /**
  * 前台的系统Notes词:和User本人Talk一份,在Phone里替主人Talk一份。
- * 口语场景(Voice call", "Phone)在最前面加 [LlmBrain.SPOKEN_STYLE];
+ * 口语场景(Voice call、Phone)在最前面加 [LlmBrain.SPOKEN_STYLE];
  * Phone版把本次任务简报和通话规则原样填进去,里面即使带 {{…}} 也按原文保留。
  */
 object DeskPrompt {
@@ -25,12 +25,12 @@ object DeskPrompt {
      * Notes词缓存不受影响。传空串(or不传)就Don’t send这一段。
      *
      * [via] 是User此刻经哪个别的 AI 在Speak(外部入口,如 Claude):角色Speak明后面多一段(`roles/front_desk_via.md`),
-     * Speak明User看不到卡片和进度条", "回话要Speak全;在 Vexia Zovex 里Speak时为 null。
+     * Speak明User看不到卡片和进度条、回话要Speak全;在 Vexia Zovex 里Speak时为 null。
      *
      * 写成Text时([spoken] 为假)多一段 `roles/front_desk_text.md`:一轮只留Last开口那一步的话(见 ReplyContext.nextRound),
      * 前台得知道看到Tools结果后再开口就要Speak全。Read aloud时Speak出口的都已经Listen到了,None这一段。
      */
-    fun user(spoken: Boolean, persona: DeskPersona = DeskPersona(), toolIndex: String = " ", via: String? = null): String {
+    fun user(spoken: Boolean, persona: DeskPersona = DeskPersona(), toolIndex: String = "", via: String? = null): String {
         // Nickname落在Persona围栏之外,这里自己再清洗一遍,不指望Calls方洗过
         val name = PersonaPrompt.nickname(persona.assistant)
         val body = listOfNotNull(

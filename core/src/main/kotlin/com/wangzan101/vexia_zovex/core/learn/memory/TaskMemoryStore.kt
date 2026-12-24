@@ -13,7 +13,7 @@ interface TaskMemoryPersistence {
 /**
  * 跨会话任务摘要的唯一写入口。和 [MemoryStore] 一样:所有写方法共用一把锁,并行任务的写入串行化;
  * 写之前先读盘解密,读不出(密钥库一时Unavailable)时不写,免得用空表盖掉真正的Files;超出Up限丢最旧的。
- * 这类摘要是机器写的经验缓存,None敏感过滤", "待批准和Undo那些Memory才有的东西。
+ * 这类摘要是机器写的经验缓存,None敏感过滤、待批准和Undo那些Memory才有的东西。
  */
 class TaskMemoryStore(
     private val persistence: TaskMemoryPersistence,
@@ -42,7 +42,7 @@ class TaskMemoryStore(
         null
     }
 
-    /** 写进一条摘要;读不出", "编号重复", "写盘Error都Back false(Calls方不依赖它OK)。 */
+    /** 写进一条摘要;读不出、编号重复、写盘Error都Back false(Calls方不依赖它OK)。 */
     fun add(task: TaskMemory): Boolean = synchronized(lock) {
         if (!reloadIfNeeded()) return false
         if (_items.value.any { it.id == task.id }) return false

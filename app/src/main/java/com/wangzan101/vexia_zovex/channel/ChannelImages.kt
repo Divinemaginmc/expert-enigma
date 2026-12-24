@@ -25,9 +25,9 @@ import kotlin.math.min
 /**
  * 四个渠道收图的同一套规则:
  * - **Up限**:一条Messages最多 [MAX_IMAGES] 张;单张不超过Settings里的AttachmentsUp限,渠道协议自己更Small的Up限另算([byteLimit])。
- * - **坏图**:任何一张Down不来", "空的", "超Up限", "解不开,整条Messages都不起任务,只回一句「Images没收Down来」;
+ * - **坏图**:任何一张Down不来、空的、超Up限、解不开,整条Messages都不起任务,只回一句「Images没收Down来」;
  *   不悄悄丢掉其Medium一张让任务带着缺了的Attachments开跑。
- * - **Quoted图**:Messages本身没带图", "但Quoted(Reply)了一条带图的Messages时,用被QuotedMessages的图([withQuoted]);
+ * - **Quoted图**:Messages本身没带图、但Quoted(Reply)了一条带图的Messages时,用被QuotedMessages的图([withQuoted]);
  *   平台不在Messages里给出被QuotedMessages的图时(Slack 的Messages列Reply)只带Quoted的Text。
  */
 object ChannelImagePolicy {
@@ -47,7 +47,7 @@ object ChannelImagePolicy {
 }
 
 internal fun sha256Hex(bytes: ByteArray): String =
-    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(" ") { "%02x".format(it) }
+    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
 /** 按 URL Download的一张入站图。[name] 给出WorkspaceFiles名(参数是处理后的Extensions名)。 */
 class RemoteImage(
@@ -63,7 +63,7 @@ data class SavedChannelImage(
 )
 
 /**
- * 按 URL 收图的渠道(Discord", "Slack)共用的落盘:按 [ChannelImagePolicy] 校验,缩到Model预算内,
+ * 按 URL 收图的渠道(Discord、Slack)共用的落盘:按 [ChannelImagePolicy] 校验,缩到Model预算内,
  * 整批原子地放进任务Workspace;Send去的图从Workspace inbox orExport的 content:// 读。
  */
 class StoredRemoteImages(
@@ -141,7 +141,7 @@ class StoredRemoteImages(
     }
 
     companion object {
-        /** 只留Files名安全字符", "去掉开头的点;空了用 [fallback]。 */
+        /** 只留Files名安全字符、去掉开头的点;空了用 [fallback]。 */
         fun safeName(raw: String, fallback: String): String =
             raw.replace(Regex("[^A-Za-z0-9._-]"), "_").trimStart('.').ifBlank { fallback }
 

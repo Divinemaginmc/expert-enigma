@@ -22,7 +22,7 @@ import com.wangzan101.vexia_zovex.calls.CallRuntime.Tracked
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Work
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.TOKEN
 
-// Phone运行时:Status发布", "前置条件与通话判定
+// Phone运行时:Status发布、前置条件与通话判定
 internal fun CallRuntime.publish() {
     dtmf.invalidate()
     val config = settings.state.value

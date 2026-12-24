@@ -29,7 +29,7 @@ class ResourceScheduler(
         return true
     }
 
-    /** [owner] 此刻能不能占 [packageName]:没人占", "自己占着", "占着的任务已经不在or不再用它([stillUsed] 为假)。只查不占。 */
+    /** [owner] 此刻能不能占 [packageName]:没人占、自己占着、占着的任务已经不在or不再用它([stillUsed] 为假)。只查不占。 */
     @Synchronized
     fun appFree(packageName: String, owner: String, holderActive: (String) -> Boolean, stillUsed: () -> Boolean): Boolean {
         val holder = apps[packageName]
@@ -45,7 +45,7 @@ class ResourceScheduler(
 
     /**
      * [owner] 等 [packageName] 被放开,最多 [timeoutMs]。[free] 是Calls方的完整判断(登记之外还看别的屏Up有None它),
-     * 每 [pollMs] 看一次,有任务放开 App 时马Up再看。只等不占:等到了Calls方自己再去占", "去开。
+     * 每 [pollMs] 看一次,有任务放开 App 时马Up再看。只等不占:等到了Calls方自己再去占、去开。
      *
      * 互相等的不等:占着它的任务(顺着「谁在等谁手里的 App」一路找Down去)Last在等 [owner] 手里的 App 时,
      * Back [AppWait.WouldDeadlock];查与登记在同一把锁里,两个任务同时From等时后来的那个看得见先来的。

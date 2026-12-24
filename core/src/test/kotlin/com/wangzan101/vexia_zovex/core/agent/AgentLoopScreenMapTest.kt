@@ -50,7 +50,7 @@ class AgentLoopScreenMapTest {
 
     private fun run(screen: ScreenPort, store: ScreenMapStore?, vararg script: Any): List<Message> {
         val knowledge = KnowledgeStore(listOf(KnowledgeEntry("alpha", "alpha", Surface.Android, listOf("p.a"),
-            emptyList(), listOf("alpha"), null, " ", "APP.md正文")))
+            emptyList(), listOf("alpha"), null, "", "APP.md正文")))
         val model = FakeModel(*script)
         runBlocking { AgentLoop(model, toolDispatcher(screen), "B", knowledge = knowledge, screenMaps = store).run("随便") }
         return model.requests.last()
@@ -104,12 +104,12 @@ class AgentLoopScreenMapTest {
 
     @Test fun screenMapSurvivesCompression() {
         val model = FakeModel(reply(call("phone_observe")),
-            *(1..15).map { reply(call("wait", " ""{"seconds":${it / 10.0}}" "")) }.toTypedArray(), finish, contextTokens = 100)
+            *(1..15).map { reply(call("wait", """{"seconds":${it / 10.0}}""")) }.toTypedArray(), finish, contextTokens = 100)
         // 虚拟Time:15 次 wait 不真等
         runTest {
             AgentLoop(model, toolDispatcher(MapScreen(listOf(el("@h", "首页"), el("@m", "我的")))),
                 "B", knowledge = KnowledgeStore(listOf(KnowledgeEntry("alpha", "alpha", Surface.Android, listOf("p.a"),
-                    emptyList(), listOf("alpha"), null, " ", "APP.md正文"))),
+                    emptyList(), listOf("alpha"), null, "", "APP.md正文"))),
                 screenMaps = MemMapStore(mapOf("p.a" to graph))).run("随便")
         }
         val last = model.requests.last()

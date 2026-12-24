@@ -44,8 +44,8 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 
 /**
  * Settings › Phone control里的「Screen off and locked」一组:Wake and unlock(所有Source共用一个开关,开关和Credential合一行,见 [DeviceAccessSection])。
- * 管的是熄屏", "锁屏时 Vexia Zovex 还能不能干活,所有任务共用,不只Scheduled task。电池", "Exact alarms是系统Permissions,在Settings › Permissions里开;
- * 这里只在Restricted", "没开时出一行Notes,点了 [onOpenPermission] 跳到Permissions页那一行。
+ * 管的是熄屏、锁屏时 Vexia Zovex 还能不能干活,所有任务共用,不只Scheduled task。电池、Exact alarms是系统Permissions,在Settings › Permissions里开;
+ * 这里只在Restricted、没开时出一行Notes,点了 [onOpenPermission] 跳到Permissions页那一行。
  * Scheduled task页只在有要处理的项时放一行 [ScreenOffSummaryRow],点了跳到这里。
  */
 @Composable
@@ -70,7 +70,7 @@ internal fun ScreenOffGroup(settings: DeviceAccessSettings, onOpenPermission: (S
     }
 }
 
-/** 读三项条件;从系统Settings回来时重读,刚Change的Permissions", "电池Strategy", "锁屏方式要立刻反映出来。 */
+/** 读三项条件;从系统Settings回来时重读,刚Change的Permissions、电池Strategy、锁屏方式要立刻反映出来。 */
 @Composable
 private fun rememberScreenOffReadiness(settings: DeviceAccessSettings): ScreenOffReadiness {
     val context = LocalContext.current

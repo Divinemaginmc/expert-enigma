@@ -44,7 +44,7 @@ class LearnTextTest {
         ).forEach { assertFalse(it, auth(it)) }
     }
 
-    // URL", "单号", "Phone照原样留着:User以后要找的正是这些
+    // URL、单号、Phone照原样留着:User以后要找的正是这些
     @Test fun briefKeepsLinksAndLongNumbers() {
         val text = "Delivery单号 SF1234567890,Phone 138 1234 5678,Details https://example.com/a"
         assertEquals(text, LearnText.brief(text))

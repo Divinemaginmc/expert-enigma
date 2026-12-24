@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReleasesTest {
-    private val github = " ""
+    private val github = """
         {
           "tag_name": "v0.2.0",
           "name": "Vexia Zovex 0.2.0",
@@ -19,7 +19,7 @@ class ReleasesTest {
             {"name": "vexia_zovex-0.2.0.apk", "browser_download_url": "https://github.com/x/vexia_zovex-0.2.0.apk", "size": 12345, "digest": "sha256:abc"}
           ]
         }
-    " "".trimIndent()
+    """.trimIndent()
 
     @Test
     fun readsGitHubRelease() {
@@ -37,10 +37,10 @@ class ReleasesTest {
 
     @Test
     fun gitHubReleaseWithoutApkOrBody() {
-        val r = Releases.fromGitHub(" ""{"tag_name":"0.3.0","name":" ","body":null,"html_url":"https://github.com/wangzan101/Vexia Zovex/releases/tag/0.3.0","assets":[]}" "")
+        val r = Releases.fromGitHub("""{"tag_name":"0.3.0","name":"","body":null,"html_url":"https://github.com/wangzan101/Vexia Zovex/releases/tag/0.3.0","assets":[]}""")
         assertEquals("0.3.0", r.version)
         assertEquals("0.3.0", r.name)
-        assertEquals(" ", r.notes)
+        assertEquals("", r.notes)
         assertNull(r.apkUrl)
         assertNull(r.apkSize)
         assertNull(r.apkDigest)
@@ -50,7 +50,7 @@ class ReleasesTest {
 
     @Test(expected = Exception::class)
     fun gitHubErrorBodyIsRejected() {
-        Releases.fromGitHub(" ""{"message":"API rate limit exceeded","documentation_url":"https://docs.github.com"}" "")
+        Releases.fromGitHub("""{"message":"API rate limit exceeded","documentation_url":"https://docs.github.com"}""")
     }
 
     @Test
@@ -61,7 +61,7 @@ class ReleasesTest {
         assertEquals(bare, Releases.fromJson(Releases.toJson(bare)))
     }
 
-    private val split = " ""
+    private val split = """
         {
           "tag_name": "v0.1.40",
           "html_url": "https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.1.40",
@@ -70,7 +70,7 @@ class ReleasesTest {
             {"name": "Vexia Zovex-v0.1.40.apk", "browser_download_url": "https://github.com/x/Vexia Zovex-v0.1.40.apk", "size": 80, "digest": "sha256:all"}
           ]
         }
-    " "".trimIndent()
+    """.trimIndent()
 
     @Test
     fun arm64DevicePicksTheArm64Apk() {
@@ -91,8 +91,8 @@ class ReleasesTest {
 
     @Test
     fun archApkForAnotherDeviceIsNotOffered() {
-        val only = " ""{"tag_name":"v0.1.40","html_url":"https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.1.40",
-            "assets":[{"name":"Vexia Zovex-v0.1.40-arm64.apk","browser_download_url":"https://github.com/x/Vexia Zovex-v0.1.40-arm64.apk"}]}" ""
+        val only = """{"tag_name":"v0.1.40","html_url":"https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.1.40",
+            "assets":[{"name":"Vexia Zovex-v0.1.40-arm64.apk","browser_download_url":"https://github.com/x/Vexia Zovex-v0.1.40-arm64.apk"}]}"""
         val r = Releases.fromGitHub(only, listOf("x86_64", "x86"))
         assertNull(r.apkUrl)
         assertEquals(r.pageUrl, r.downloadUrl)

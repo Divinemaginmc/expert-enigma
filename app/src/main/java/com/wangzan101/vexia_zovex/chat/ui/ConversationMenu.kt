@@ -56,11 +56,11 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** Long-pressingMenu摆在哪:抬起的那一行的顶边(可能为了放DownMenu挪过)", "Menu的顶边", "Menu是不是在那一行Up面。 */
+/** Long-pressingMenu摆在哪:抬起的那一行的顶边(可能为了放DownMenu挪过)、Menu的顶边、Menu是不是在那一行Up面。 */
 internal data class MenuPlacement(val rowTop: Float, val menuTop: Float, val above: Boolean)
 
 /**
- * Long-pressingMenu的Location。[top]", "[bottom] 是能放东西的UpDown边(去掉Status栏", "导航栏", "键盘)。
+ * Long-pressingMenu的Location。[top]、[bottom] 是能放东西的UpDown边(去掉Status栏、导航栏、键盘)。
  * 那一行先挪进这个范围;Down面放得DownMenu就放Down面,不然Up面放得Down就放Up面;两边都放不Down(键盘占了Large半屏)时把那一行往Up挪,
  * Menu接在它Down面,还不够就让那一行顶到最Up面。
  */
@@ -73,8 +73,8 @@ internal fun placeMenu(rowTop: Float, rowHeight: Float, menuHeight: Float, gap: 
 }
 
 /**
- * Sidebar里Long-pressing一条Conversations后的Menu(见 [LongPressMenu]):那一行抬起成一张白卡,Menu里是Pin / Unpin", "
- * Archive / Unarchive", "Rename chat", "红字Delete。Archive了的Conversations不在主列表里,NonePin可谈;还没存过的草稿和正在跑任务的不能Archive。
+ * Sidebar里Long-pressing一条Conversations后的Menu(见 [LongPressMenu]):那一行抬起成一张白卡,Menu里是Pin / Unpin、
+ * Archive / Unarchive、Rename chat、红字Delete。Archive了的Conversations不在主列表里,NonePin可谈;还没存过的草稿和正在跑任务的不能Archive。
  * [bounds] 是那一行在窗口里的Location和LargeSmall。
  */
 @Composable
@@ -112,7 +112,7 @@ internal fun ConversationMenu(
     ) { LiftedRow(item) }
 }
 
-/** Long-pressingSidebarProject分组头后的Menu:New chat in project", "重命名", "Environment variables", "Open terminal", "DeleteProject。 */
+/** Long-pressingSidebarProject分组头后的Menu:New chat in project、重命名、Environment variables、Open terminal、DeleteProject。 */
 @Composable
 internal fun ProjectMenu(
     project: Project,
@@ -152,14 +152,14 @@ internal fun ProjectMenu(
     }
 }
 
-/** Long-pressingMenu里的一项:Text", "Right边的图标", "Test标签", "颜色(为 null 是正文色)。 */
+/** Long-pressingMenu里的一项:Text、Right边的图标、Test标签、颜色(为 null 是正文色)。 */
 internal class MenuEntry(val text: String, val icon: ImageVector, val tag: String, val color: Color? = null, val onClick: () -> Unit)
 
 /**
- * Long-pressing某样东西后原地弹出的Menu(Sidebar里的Conversations", "Conversations页里的Messages共用):后面整屏变暗(安卓 12 起还Blur,由外面给后面的Content加,见 [MenuBlur]),
- * 那样东西原地「抬起」([lifted],自己画成白卡之类,略微放Large),Down面(放不Down就Up面)一张窄一点的白卡列出 [entries],Text在Left", "图标在Right。
- * 点外面", "按Back都Collapse。[progress] 是出现的进度(0 到 1),外面按关没关动画决定是动着过去还是直接到位;
- * 只在绘制", "摆放时读,动画时不重组。[bounds] 是那样东西在窗口里的Location和LargeSmall:抬起的那张和它一样宽,High按自己的Content,
+ * Long-pressing某样东西后原地弹出的Menu(Sidebar里的Conversations、Conversations页里的Messages共用):后面整屏变暗(安卓 12 起还Blur,由外面给后面的Content加,见 [MenuBlur]),
+ * 那样东西原地「抬起」([lifted],自己画成白卡之类,略微放Large),Down面(放不Down就Up面)一张窄一点的白卡列出 [entries],Text在Left、图标在Right。
+ * 点外面、按Back都Collapse。[progress] 是出现的进度(0 到 1),外面按关没关动画决定是动着过去还是直接到位;
+ * 只在绘制、摆放时读,动画时不重组。[bounds] 是那样东西在窗口里的Location和LargeSmall:抬起的那张和它一样宽,High按自己的Content,
  * Maximum半屏(很长的Answer只抬起开头那一截,由 [lifted] 自己裁掉)。[alignEnd] 时Menu和它的Right边对齐(User自己的话靠Right)。
  */
 @Composable
@@ -229,7 +229,7 @@ internal fun LongPressMenu(
     }
 }
 
-/** 抬起的那一行:和Sidebar里那一行一样的Content,Use成白底圆角", "带阴影。 */
+/** 抬起的那一行:和Sidebar里那一行一样的Content,Use成白底圆角、带阴影。 */
 @Composable
 private fun LiftedRow(item: DrawerConversation) {
     val c = VexiaZovexTheme.colors

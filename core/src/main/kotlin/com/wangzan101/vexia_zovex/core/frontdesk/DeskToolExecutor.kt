@@ -22,13 +22,13 @@ const val DISPATCH_DEDUPE_MS = 30_000L
 
 /**
  * 执行前台的Tool calling。四个Tools都带User原话(words),先过 [words](代码核对这段确实是UserSpeak过的),对不Up就Refuse;
- * 交给Background", "记进账本的是这段所在的整句,不是前台摘的片段。所以一句话只派一件:Background拿到整句,会把里面的事都办了,
- * 同一句再派一件(哪怕前台摘的是另一段", "Title不同)也只会把整句重做一遍,回第一件。Cancel只认User这一轮的原话。
+ * 交给Background、记进账本的是这段所在的整句,不是前台摘的片段。所以一句话只派一件:Background拿到整句,会把里面的事都办了,
+ * 同一句再派一件(哪怕前台摘的是另一段、Title不同)也只会把整句重做一遍,回第一件。Cancel只认User这一轮的原话。
  * 任务编号只认 [ledger] 里这次Conversations派过的。派出的任务挂在 [conversationId] Down,Fromor排Up队后交给 [onDispatched]。[DeskTools.ASK_OWNER] 由Phone适配层自己处理,这里不接;
  * Other不认识的Tools名(Package括已去掉的查询类Tools)一律回 unsupported。
  *
  * Task results不截断:前台看到的是任务写给User的Answer(Conclusion和要点),长材料在它交给User的文档里;[DeskTools.READ_RESULT]
- * 整篇给出结果和文档。派单", "补话带Up [DeskTools.RESULT_OF] 时,那件任务的结果作为Quoted的「You之前的Answer」放在原话前面
+ * 整篇给出结果和文档。派单、补话带Up [DeskTools.RESULT_OF] 时,那件任务的结果作为Quoted的「You之前的Answer」放在原话前面
  * 交过去,不经前台转抄;派单时它交给User的Files也放进New任务的Workspace。
  */
 class DeskToolExecutor(
@@ -69,13 +69,13 @@ class DeskToolExecutor(
         }
     }
 
-    /** 这次Conversations派过的任务 [id] 办完后的完整结果(去掉首尾空白,和写回会话的那一行一样);没办完", "None结果时为 null。 */
+    /** 这次Conversations派过的任务 [id] 办完后的完整结果(去掉首尾空白,和写回会话的那一行一样);没办完、None结果时为 null。 */
     private fun result(id: String): String? =
         (tasks.state(id)?.value as? TaskState.Succeeded)?.answer?.trim()?.ifEmpty { null }
 
     /**
      * 带了 [DeskTools.RESULT_OF] 时把那件任务的完整结果引在原话前面;第二项是这一项的处理结果(没带时为 null,
-     * 带了但不认识", "None结果时为 not_found,这时照常只交原话)。
+     * 带了但不认识、None结果时为 not_found,这时照常只交原话)。
      */
     private fun withResult(words: String, args: JsonObject): Pair<String, String?> {
         val ref = args.scalar(DeskTools.RESULT_OF)?.trim()?.ifEmpty { null } ?: return words to null
@@ -123,7 +123,7 @@ class DeskToolExecutor(
 
     /**
      * User在Input框带着Files发来的一句:不经前台Model,直接派成一件New任务(前台的Tools不收Files)。[typed] 是User打的整句,
-     * 不空时照样要过核对(只有Files", "没写话时交给Background的只有代码写的Files行);[prepare] 见 [DeskTaskPort.dispatchWithFiles]。
+     * 不空时照样要过核对(只有Files、没写话时交给Background的只有代码写的Files行);[prepare] 见 [DeskTaskPort.dispatchWithFiles]。
      * 结果和 dispatch_task 同形。不查重:每次带的Files不同。放Files期间不占派单的锁,前台照样能派别的。
      */
     suspend fun dispatchWithFiles(typed: String, title: String, prepare: suspend (child: String) -> String?): JsonObject {
@@ -151,7 +151,7 @@ class DeskToolExecutor(
 
     private fun record(entry: DeskTaskEntry) {
         ledger.add(entry)
-        // 派单时的Name存Down来:重开Conversations", "重启之后这件事还叫这个Name,不再另起一个
+        // 派单时的Name存Down来:重开Conversations、重启之后这件事还叫这个Name,不再另起一个
         tasks.named(entry.taskId, entry.title)
         onDispatched(entry)
     }
@@ -164,7 +164,7 @@ class DeskToolExecutor(
         return action(id, words)
     }
 
-    /** 停一件任务:编号得是派过的,原话得是User这一轮Speak的(汇报", "任务板Up的话都不能让它停)。 */
+    /** 停一件任务:编号得是派过的,原话得是User这一轮Speak的(汇报、任务板Up的话都不能让它停)。 */
     private fun cancel(args: JsonObject): JsonObject {
         val id = knownTask(args) ?: return status("unknown_task")
         args.scalar("words")?.takeIf { it.isNotBlank() }?.let(words::saidNow) ?: return wordsRejected()

@@ -30,8 +30,8 @@ class SettingsToolsTest {
     @Test fun listingIsAReadAndChangingIsNot() = runTest {
         val d = toolDispatcher(FakeScreen(), selfConfig = port)
         val list = d.executeRead(Part.ToolCall("l", SETTINGS_LIST, "{}")).content.toString()
-        assertTrue(list, list.contains("\"key\":\"appearance\" ") && list.contains("\"dark\" "))
-        val set = d.executeRead(Part.ToolCall("s", SETTINGS_SET, " ""{"key":"appearance","value":"dark"}" "")).content.toString()
+        assertTrue(list, list.contains("\"key\":\"appearance\"") && list.contains("\"dark\""))
+        val set = d.executeRead(Part.ToolCall("s", SETTINGS_SET, """{"key":"appearance","value":"dark"}""")).content.toString()
         assertTrue(set, set.contains("not_a_read"))
         assertEquals("system", values["appearance"])
     }

@@ -58,7 +58,7 @@ import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Built-in helper的真实现:Pairing", "经本机 adbd or su 起助手", "看门狗。由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份,
+ * Built-in helper的真实现:Pairing、经本机 adbd or su 起助手、看门狗。由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份,
  * App 启动时由 [start] From看着助手;[hub] 是助手交来 Binder 的落点;[consent] 是User对那几项Capabilities的Choose(「AutomaticTurn on Wireless debugging」看它)。
  */
 class BuiltinShellManager(context: Context, private val hub: HelperHub, private val consent: () -> RecoveryConsent) {
@@ -90,7 +90,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
     @Volatile var lastConnectCandidates: ConnectCandidates? = null
         private set
 
-    /** Recent一次启动助手走到的Confirm阶段;不Package含口令", "Address", "Command lineor异常原文。 */
+    /** Recent一次启动助手走到的Confirm阶段;不Package含口令、Address、Command lineor异常原文。 */
     @Volatile var lastHelperLaunchStage: String? = null
         private set
 
@@ -233,8 +233,8 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
 
         /**
          * Shizuku 的 root 模式Down UserService 是 uid 0,建不了Virtual display(见 [HelperHandoff.mustDropRoot])。
-         * 请它起一个Built-in helper:那个助手和 adbd 是 root 时一样先降成 shell 再起,经 provider 交接(口令", "APK", "签名照旧核对)。
-         * 交接到了就放掉 Shizuku 的这一个;没起成", "没交接到就照旧用 root 的这一个。
+         * 请它起一个Built-in helper:那个助手和 adbd 是 root 时一样先降成 shell 再起,经 provider 交接(口令、APK、签名照旧核对)。
+         * 交接到了就放掉 Shizuku 的这一个;没起成、没交接到就照旧用 root 的这一个。
          */
         private suspend fun dropRootShizukuHelper() {
             val bound = withTimeoutOrNull(HANDOFF_WAIT_MS) { hub.shell.first { it != null } } ?: return
@@ -264,8 +264,8 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         }
 
         /**
-         * 经 su 以 shell 身份起同一个助手:`su 2000 -c '<id -u; 和Wireless debugging同样的命令>'`。先读到 2000(su 答应了", "也切到了 shell)
-         * 才把口令写进StandardInput;交接核对和Wireless debugging起的完全一样(shell 身份", "APK", "口令", "签名指纹)。
+         * 经 su 以 shell 身份起同一个助手:`su 2000 -c '<id -u; 和Wireless debugging同样的命令>'`。先读到 2000(su 答应了、也切到了 shell)
+         * 才把口令写进StandardInput;交接核对和Wireless debugging起的完全一样(shell 身份、APK、口令、签名指纹)。
          * 交接到了(or超时)再关StandardInput,sh 读到结尾就退出;助手在 setsid 另起的会话里,不受影响。
          */
         override suspend fun launchHelperAsRoot(): SuAnswer? {
@@ -417,10 +417,10 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         const val MIN_SDK = Build.VERSION_CODES.S
         private const val PREFS = "builtin_shell"
         private const val SHIZUKU_COMMAND_WAIT_MS = 5_000L
-        /** 和Pairing其余几处(PairingCoordinator", "PairingCodeReader)用同一个,按它一条命令就能看完Pairing经过。 */
+        /** 和Pairing其余几处(PairingCoordinator、PairingCodeReader)用同一个,按它一条命令就能看完Pairing经过。 */
         private const val PAIRING_TAG = "VexiaZovexPairing"
         private const val TAG = "VexiaZovexBuiltinShell"
-        /** 安卓原版 adbd 把Wireless debugging的ConnectionPort写在这个系统属性里;读不到时靠缓存", "mDNS", "扫本机Port和User填的Port。 */
+        /** 安卓原版 adbd 把Wireless debugging的ConnectionPort写在这个系统属性里;读不到时靠缓存、mDNS、扫本机Port和User填的Port。 */
         private const val TLS_PORT_PROPERTY = "service.adb.tls.port"
         private const val LOCALHOST = AdbConnectPort.LOCALHOST
         private const val KEY_LOCAL_PORT = "localPortAuthorized"

@@ -87,19 +87,19 @@ class SpeechSettingsTest {
 
     @Test fun earlierStoredMethodStillReads() {
         val prefs = MemoryPrefs()
-        prefs.edit().putString("speech_choice", " ""{"type":"provider","providerId":"p2","model":"m","method":"ChatInputAudio"}" "").commit()
+        prefs.edit().putString("speech_choice", """{"type":"provider","providerId":"p2","model":"m","method":"ChatInputAudio"}""").commit()
         assertEquals(SpeechChoice.Provider("p2", "m", TranscribeMethod.ChatInputAudio), SpeechSettings(prefs).choice.value)
     }
 
     @Test fun brokenJsonReadsAsAuto() {
-        for (bad in listOf("{not json", "[]", " ""{"type":"nope"}" "", " ""{"type":"provider","providerId":"p1"}" "")) {
+        for (bad in listOf("{not json", "[]", """{"type":"nope"}""", """{"type":"provider","providerId":"p1"}""")) {
             val prefs = MemoryPrefs()
             prefs.edit().putString("speech_choice", bad).commit()
             assertEquals(bad, SpeechChoice.Auto, SpeechSettings(prefs).choice.value)
         }
     }
 
-    /** 点名试通的ServerRemember来", "重开 App 还在;之后System default的回了话,就不再记着点名的那个。 */
+    /** 点名试通的ServerRemember来、重开 App 还在;之后System default的回了话,就不再记着点名的那个。 */
     @Test fun theServiceThatAnsweredIsRemembered() {
         val prefs = MemoryPrefs()
         SpeechSettings(prefs).noteSystemAnswered("a.b/.Two")

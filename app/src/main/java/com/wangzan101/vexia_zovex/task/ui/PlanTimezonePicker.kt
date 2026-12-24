@@ -41,7 +41,7 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**
- * Time zoneChoose:按界面LanguageShow城市和Time zone名,可按城市", "编号", "Time zone名or「+8」「GMT+8」这样的偏移搜。
+ * Time zoneChoose:按界面LanguageShow城市和Time zone名,可按城市、编号、Time zone名or「+8」「GMT+8」这样的偏移搜。
  * 几百个Time zone的本地化Name在Background线程建一次索引,Input时只在索引里筛,不再逐个查Name。
  */
 @Composable
@@ -51,7 +51,7 @@ internal fun PlanTimezonePickerDialog(
     onPicked: (String) -> Unit,
 ) {
     val locale = uiLocale()
-    var query by remember { mutableStateOf(" ") }
+    var query by remember { mutableStateOf("") }
     // Edit器Open时已在Background预热,通常这里直接拿到现成索引;还没建OK就Background建完再Show。
     val index by produceState(PlanZoneIndex.cached(locale), locale) {
         if (value == null) value = withContext(Dispatchers.Default) { PlanZoneIndex.get(locale) }

@@ -69,9 +69,9 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
     val savedLabel = stringResource(R.string.call_instructions_saved)
     val failedLabel = stringResource(R.string.call_instructions_failed)
     val presets = listOf(
-        "delivery" to CallInstruction(" ", stringResource(R.string.call_instructions_delivery),
+        "delivery" to CallInstruction("", stringResource(R.string.call_instructions_delivery),
             stringResource(R.string.call_instructions_delivery_when), stringResource(R.string.call_instructions_delivery_reply)),
-        "business" to CallInstruction(" ", stringResource(R.string.call_instructions_business),
+        "business" to CallInstruction("", stringResource(R.string.call_instructions_business),
             stringResource(R.string.call_instructions_business_when), stringResource(R.string.call_instructions_business_reply)),
     )
 
@@ -94,7 +94,7 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
         Modifier.testTag("call-instructions").imePadding()) {
         PageIntro(stringResource(R.string.call_instructions_intro))
         storageError?.let { NoticeBanner(it.display(), Modifier.padding(bottom = 12.dp)) }
-        VexiaZovexButton(stringResource(R.string.call_instructions_add), { open(CallInstruction(" ", " ", " ", " ")) },
+        VexiaZovexButton(stringResource(R.string.call_instructions_add), { open(CallInstruction("", "", "", "")) },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-instruction-add"))
         if (storageError == null) feedback?.let {
             if (it == failedLabel) NoticeBanner(it, Modifier.padding(bottom = 12.dp))

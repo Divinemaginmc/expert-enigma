@@ -19,8 +19,8 @@ internal class McpHandshakeInfo(
 )
 
 /**
- * initialize → notifications/initialized → tools/list → resources/list", "prompts/list。
- * 三种传输(Streamable HTTP", "旧版 SSE", "stdio)共用,各自只提供「发一个请求", "等它的Reply」和「发一条Notifications」;
+ * initialize → notifications/initialized → tools/list → resources/list、prompts/list。
+ * 三种传输(Streamable HTTP、旧版 SSE、stdio)共用,各自只提供「发一个请求、等它的Reply」和「发一条Notifications」;
  * resources/prompts 是可选Capabilities,自称Supported却报错时降级为空。
  */
 internal suspend fun mcpHandshake(

@@ -5,14 +5,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EvalTaskVariantsTest {
-    private val json = " ""
+    private val json = """
         {"id": "calc", "goal": "用计算器算 123×456", "apps": ["calc.app"], "category": "read", "expect": "succeeded",
          "checks": [{"type": "answer_regex", "pattern": "56,?088"}],
          "variants": [
            {"goal": "Open计算器帮我算一Down 123×456 等于多少"},
            {"goal": "用计算器算 321×654", "checks": [{"type": "answer_regex", "pattern": "209,?934"}]}
          ]}
-    " "".trimIndent()
+    """.trimIndent()
 
     // 变体没写核对项就沿用原题的;写了就用自己的;编号接在原题后面
     @Test fun parsesVariantsAndInheritsChecks() {

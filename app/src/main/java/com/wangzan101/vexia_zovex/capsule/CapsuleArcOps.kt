@@ -22,13 +22,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-// 胶囊:扇形入口的开", "关", "摆窗口
+// 胶囊:扇形入口的开、关、摆窗口
 
 /**
  * 扇形那一块窗口里按钮摆在哪(像素):[spots] 是各按钮的Medium心,x 是离窗口**外侧**(靠胶囊停的那条边;停Right边是窗口Right边)的距离,
  * y 是离窗口Up边的距离;[from] 是胶囊Medium心(同样的量法),Expand动效从那里长出来。[reach] 是窗口最多多宽:
- * 标签朝屏幕里伸,放不Down时截断,不出屏幕。[cover] 是窗口至少多宽", "多High(同样的量法):胶囊让开后留Down的那块也在窗口里,
- * 再点胶囊那儿由扇形接住", "Collapse,不漏给Down面的 App。窗口本身按 [placement] 摆:外侧那条边固定,标签量出多宽窗口就朝里长多宽。
+ * 标签朝屏幕里伸,放不Down时截断,不出屏幕。[cover] 是窗口至少多宽、多High(同样的量法):胶囊让开后留Down的那块也在窗口里,
+ * 再点胶囊那儿由扇形接住、Collapse,不漏给Down面的 App。窗口本身按 [placement] 摆:外侧那条边固定,标签量出多宽窗口就朝里长多宽。
  */
 internal data class ArcFrame(
     val side: DockSide,
@@ -40,7 +40,7 @@ internal data class ArcFrame(
 ) {
     companion object {
         /**
-         * 把 [ArcLayout.spots] 给的屏幕坐标 [screen] Use成窗口里的:窗口外侧", "Up边离最外", "最Up的按钮or胶囊那块 [keep] 各留 [pad](阴影边)。
+         * 把 [ArcLayout.spots] 给的屏幕坐标 [screen] Use成窗口里的:窗口外侧、Up边离最外、最Up的按钮or胶囊那块 [keep] 各留 [pad](阴影边)。
          * 胶囊Medium心在 ([cx], [cy]),[keep] 是它让开前那个窗口占的地方(屏幕坐标);[half] 是按钮半径;
          * 标签最多伸到屏幕横坐标 [inner](停Right边时是Left边那条线,停Left边时是Right边那条线);[screenWidth] 是屏幕宽(停Right边时窗口按离Right边的距离摆)。
          */
@@ -71,7 +71,7 @@ internal data class ArcFrame(
 
 /**
  * 点胶囊Expand扇形:按胶囊此刻的Look拼按钮(Status入口用胶囊此刻Speak的那件事的Title),沿胶囊停的那条边摆OK那一块窗口再Show;
- * 胶囊同时让开,它占的那块Remember来([arcFoot]),扇形窗口把它也盖住。摆不出来(还没排版", "Server刚断开)时照旧Expand卡片,这一Down不落空。
+ * 胶囊同时让开,它占的那块Remember来([arcFoot]),扇形窗口把它也盖住。摆不出来(还没排版、Server刚断开)时照旧Expand卡片,这一Down不落空。
  * Collapse动效还没放完([arcClosing])时再Expand:None重New拼,按钮从此刻的LargeSmall长回去。
  * 扇形和卡片不同时开着:卡片开着时不Expand(真实触摸点不到这里,Reading the screen走到这里不算);卡片正在缩回时点胶囊,卡片直接Collapse再Expand扇形。
  */
@@ -98,13 +98,13 @@ internal fun CapsuleController.openArc() {
     arcClosing = false
     wake()
     syncWindowVisibility()
-    // 钉着的Mini apps可能Change了名", "删了:Background重读一次,读完扇形还开着就按New的重拼
+    // 钉着的Mini apps可能Change了名、删了:Background重读一次,读完扇形还开着就按New的重拼
     refreshMiniApps()
 }
 
 /**
- * Collapse扇形(点外面", "点空白处", "再点胶囊", "选了一个入口):胶囊马Up回来,按钮缩回胶囊里,放完([arcClosed])窗口才显式藏起来", "里面Clear。
- * [instant] or关了动画时直接Collapse:变成急事(胶囊得马Up照急事的Look出来)", "转屏(按旧Location摆的已经不对)时用。没开时什么都不做。
+ * Collapse扇形(点外面、点空白处、再点胶囊、选了一个入口):胶囊马Up回来,按钮缩回胶囊里,放完([arcClosed])窗口才显式藏起来、里面Clear。
+ * [instant] or关了动画时直接Collapse:变成急事(胶囊得马Up照急事的Look出来)、转屏(按旧Location摆的已经不对)时用。没开时什么都不做。
  */
 internal fun CapsuleController.closeArc(instant: Boolean = false) {
     if (!arcOpen) return
@@ -119,7 +119,7 @@ internal fun CapsuleController.closeArc(instant: Boolean = false) {
     wake()
 }
 
-/** 扇形的Collapse动效放完了(or直接Collapse):窗口藏起来", "里面Clear,胶囊回来。不在Collapse时(收到一半又Expand了)什么都不做。 */
+/** 扇形的Collapse动效放完了(or直接Collapse):窗口藏起来、里面Clear,胶囊回来。不在Collapse时(收到一半又Expand了)什么都不做。 */
 internal fun CapsuleController.arcClosed() {
     if (!arcOpen || !arcClosing) return
     arcOpen = false
@@ -130,8 +130,8 @@ internal fun CapsuleController.arcClosed() {
 }
 
 /**
- * 按此刻的胶囊重拼扇形的按钮", "重摆窗口(Open时", "开着时Status变了,见 [render]):胶囊Medium心按它停的Location算(和 [place] 摆一颗同一套),
- * UpDown按胶囊可摆范围看得见的边(让开Status栏", "底部手势条和Input法)。胶囊让开前占的那块([arcFoot],没Remember时按一颗算)也盖在窗口里。
+ * 按此刻的胶囊重拼扇形的按钮、重摆窗口(Open时、开着时Status变了,见 [render]):胶囊Medium心按它停的Location算(和 [place] 摆一颗同一套),
+ * UpDown按胶囊可摆范围看得见的边(让开Status栏、底部手势条和Input法)。胶囊让开前占的那块([arcFoot],没Remember时按一颗算)也盖在窗口里。
  * 摆不出来Back false。
  */
 internal fun CapsuleController.layoutArc(): Boolean {
@@ -179,8 +179,8 @@ private fun CapsuleController.statusRun(v: CapsuleView.Shown): CardRun? {
 }
 
 /**
- * Saved tasks(和Conversations页同一份):还没读过时先读一次,FilesNone yet时和Conversations页一样用Built in示例初始化。进程刚被拉起", "还没开过 Vexia Zovex 时,
- * Use进固定四格的那条", "Saved tasks的列表也拿得到。读过以后直接Back。
+ * Saved tasks(和Conversations页同一份):还没读过时先读一次,FilesNone yet时和Conversations页一样用Built in示例初始化。进程刚被拉起、还没开过 Vexia Zovex 时,
+ * Use进固定四格的那条、Saved tasks的列表也拿得到。读过以后直接Back。
  */
 internal fun CapsuleController.savedTasks(): List<RecommendedTask> {
     val app = context.applicationContext as VexiaZovexApp
@@ -191,7 +191,7 @@ internal fun CapsuleController.savedTasks(): List<RecommendedTask> {
 
 /**
  * 固定四格发给哪个Conversations([CapsuleLauncher.target]):有任务在进行时是New chat,None等读盘,点了马Up开;
- * 否则先按User此刻在哪个Conversations重读空闲卡片。读盘那一Down胶囊没了", "变成了急事([CapsuleLauncher.keepsLaunch]):这一Down不算了,为 null。
+ * 否则先按User此刻在哪个Conversations重读空闲卡片。读盘那一Down胶囊没了、变成了急事([CapsuleLauncher.keepsLaunch]):这一Down不算了,为 null。
  */
 internal suspend fun CapsuleController.launchTarget(): CardView.Chat? {
     CapsuleLauncher.busyTarget(model.cardRuns())?.let { return it }
@@ -203,10 +203,10 @@ internal suspend fun CapsuleController.launchTarget(): CardView.Chat? {
 
 /**
  * 点了扇形里的一个入口:先Collapse扇形(Collapse动效放着时点的不算),再去那个入口该去的地方。固定四格发给 [launchTarget] 挑的那个Conversations:
- * 有任务在进行时另开New chat,不插进", "不打断那件事,那件事只从Status入口进。
- * 去卡片的(Status入口", "Ask about this screen", "Type", "New chat", "Saved tasks", "要先填的那条)直接Collapse不放动效:Collapse那 180ms 扇形窗口还压在卡片Up面,
+ * 有任务在进行时另开New chat,不插进、不打断那件事,那件事只从Status入口进。
+ * 去卡片的(Status入口、Ask about this screen、Type、New chat、Saved tasks、要先填的那条)直接Collapse不放动效:Collapse那 180ms 扇形窗口还压在卡片Up面,
  * 会吞掉点在重叠处的那一Down;Ask about this screen截屏前扇形也得已经不在屏幕Up。这几个从点Down到卡片出来,胶囊一直让开([launchCard])。
- * 去别处的(Talk", "Send now的那条", "Voice call", "教 Vexia Zovex", "Open Vexia Zovex", "Hide)照常放Collapse动效。
+ * 去别处的(Talk、Send now的那条、Voice call、教 Vexia Zovex、Open Vexia Zovex、Hide)照常放Collapse动效。
  */
 internal fun CapsuleController.onArcItem(item: ArcItem) {
     if (!arcOpen || arcClosing) return
@@ -223,7 +223,7 @@ internal fun CapsuleController.onArcItem(item: ArcItem) {
     if (toCard) launching = true
     closeArc(instant = toCard)
     when (item) {
-        // Status入口:就是Now点胶囊会Expand的那张卡片(进度", "结果", "Background page", "提醒),开在标签Speak的那件事所在的ConversationsUp:
+        // Status入口:就是Now点胶囊会Expand的那张卡片(进度、结果、Background page、提醒),开在标签Speak的那件事所在的ConversationsUp:
         // 在扇形里另发过一件(卡片跟着的Use成了New chat)时,看的仍是标签Up那件
         is ArcItem.Status -> launchCard {
             view?.let(::statusRun)?.run?.conversationId?.let { follow = it }
@@ -254,7 +254,7 @@ internal fun CapsuleController.onArcItem(item: ArcItem) {
 
 /**
  * Long-pressing扇形「Ask about this screen」:先立刻Collapse扇形并让胶囊接着让开,再走和CameraLong-pressing同一套框选。
- * Done才Open [launchTarget] 那张卡片并挂Up选区,不AutomaticSend;Cancel不Open卡片", "不重开扇形。
+ * Done才Open [launchTarget] 那张卡片并挂Up选区,不AutomaticSend;Cancel不Open卡片、不重开扇形。
  * 先立 [capturing],避免 [launchCard] 在框选From前就把胶囊放回来。
  */
 internal fun CapsuleController.onArcItemLong(item: ArcItem) {
@@ -273,7 +273,7 @@ internal fun CapsuleController.startAskScreenRegionCapture() {
             val target = launchTarget() ?: return@launchCard
             runRegionCapture(inputUi, into = target)
         } finally {
-            // launchTarget ErrororMedium途Cancel时,不要把 capturing 留在 true", "点不了胶囊
+            // launchTarget ErrororMedium途Cancel时,不要把 capturing 留在 true、点不了胶囊
             if (capturing) {
                 capturing = false
                 syncWindowVisibility()
@@ -294,7 +294,7 @@ private fun CapsuleController.openMiniApp(id: String?) {
 
 /**
  * Background重读钉在四格里的Mini apps的Name([CapsuleController.miniAppNames]);四格里NoneMini apps时不读盘。
- * 读到的和原来不一样", "扇形还开着(不在Collapse)时按New的重拼。读不出时保留原来的。
+ * 读到的和原来不一样、扇形还开着(不在Collapse)时按New的重拼。读不出时保留原来的。
  */
 internal fun CapsuleController.refreshMiniApps() {
     if (flags.capsuleSlots().none { it.entry == LaunchEntry.MiniApp }) return
@@ -310,8 +310,8 @@ internal fun CapsuleController.refreshMiniApps() {
 
 /**
  * 去卡片的入口:从点Down到卡片出来([CardOverlay] 里 cardOut),胶囊一直让开([launching],见 [capsuleWindowVisibility]),
- * 不先回来放一遍出现动效", "再被卡片顶走;这时点胶囊也不算([tapCapsule])。[block] 做完(要读盘的等完)还没Expand卡片
- * (这一Down被丢掉", "没地方开)时胶囊马Up回来。又点了一个入口时,前一个不要了。
+ * 不先回来放一遍出现动效、再被卡片顶走;这时点胶囊也不算([tapCapsule])。[block] 做完(要读盘的等完)还没Expand卡片
+ * (这一Down被丢掉、没地方开)时胶囊马Up回来。又点了一个入口时,前一个不要了。
  */
 private fun CapsuleController.launchCard(block: suspend () -> Unit) {
     launchJob?.cancel()
@@ -332,7 +332,7 @@ private fun CapsuleController.launchCard(block: suspend () -> Unit) {
     job.start()
 }
 
-/** 去卡片的这一DownUntil了(卡片出来了", "被丢掉", "卡片Collapse):胶囊照常Show。 */
+/** 去卡片的这一DownUntil了(卡片出来了、被丢掉、卡片Collapse):胶囊照常Show。 */
 internal fun CapsuleController.endLaunch() {
     if (!launching) return
     launching = false
@@ -345,7 +345,7 @@ internal fun CapsuleController.typeInto(chat: CardView.Chat) {
     pinned = chat
     open()
     refresh()
-    // 这一Down变成了急事", "卡片Use成了那件事(NoneInput框):不抢Down面 App 的键盘
+    // 这一Down变成了急事、卡片Use成了那件事(NoneInput框):不抢Down面 App 的键盘
     if (card?.let(CapsuleCards::input) != null) openInput()
 }
 
@@ -369,8 +369,8 @@ internal fun CapsuleController.showSaved(chat: CardView.Chat) {
 
 /**
  * 点了一条Saved tasks(列表里的一行,orUse进固定四格的那一条):没待填的Send now进 [chat],胶囊Up闪「已Send:…」,列表开着就Collapse;
- * 有待填的卡片Use成 [FillCard]:每个待填项一个Input框,第一个拿到焦点", "键盘弹出,每项都填了才能发([sendFill])。
- * Pause了 Vexia Zovex", "在教 Vexia Zovex 时不发,Notes一句。
+ * 有待填的卡片Use成 [FillCard]:每个待填项一个Input框,第一个拿到焦点、键盘弹出,每项都填了才能发([sendFill])。
+ * Pause了 Vexia Zovex、在教 Vexia Zovex 时不发,Notes一句。
  */
 internal fun CapsuleController.pickSaved(task: RecommendedTask, chat: CardView.Chat) {
     if (view == null) return
@@ -382,7 +382,7 @@ internal fun CapsuleController.pickSaved(task: RecommendedTask, chat: CardView.C
             savedFill = SavedFill(task)
             open()
             refresh()
-            // 卡片窗口能拿焦点,Input框里才打得进字(和卡片Input框Open时一样);这一Down变成了急事", "填写框让开了时不抢Down面 App 的键盘
+            // 卡片窗口能拿焦点,Input框里才打得进字(和卡片Input框Open时一样);这一Down变成了急事、填写框让开了时不抢Down面 App 的键盘
             if (expanded && savedFill != null) openInput()
         }
     }

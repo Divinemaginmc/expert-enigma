@@ -61,12 +61,12 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlinx.coroutines.launch
 
 /** 备援链里的一项:[name] 是Model name(等宽Show),[detail] 是它属于哪家/哪个Server;[missing] 为 true 时变淡。 */
-data class FallbackChainItem(val name: String, val detail: String = " ", val missing: Boolean = false)
+data class FallbackChainItem(val name: String, val detail: String = "", val missing: Boolean = false)
 
 /**
  * 「Main model ➔ 备援 1 ➔ 备援 2 …」这张可折叠的卡片:ConversationsModel的备援链和Voice的备援链共用。
  * 点一行Change model,Right边Move up/Move down/Remove(点按区 48dp),Reading the screen在行Up就有这三个动作;Remove先确认。
- * Test标签是 `[tagPrefix]-<位>`", "`-up`", "`-down`", "`-remove`,末尾的「Add」是 `[tagPrefix]-<链长>`。
+ * Test标签是 `[tagPrefix]-<位>`、`-up`、`-down`、`-remove`,末尾的「Add」是 `[tagPrefix]-<链长>`。
  *
  * @param title 卡片Title(一般是 `model_fallback_chain_title` 套Up角色名)。
  * @param removeBody 确认Remove的正文,参数是要Remove的Model name。
@@ -229,7 +229,7 @@ fun FallbackChainCard(
                         Modifier
                             .fillMaxWidth()
                             .clickable { onPick(slot) }
-                            // Reading the screen:在这一行Up就能Move up", "Move down", "Remove,None逐个找Right边的Small按钮
+                            // Reading the screen:在这一行Up就能Move up、Move down、Remove,None逐个找Right边的Small按钮
                             .semantics {
                                 customActions = listOfNotNull(
                                     CustomAccessibilityAction(moveUp) { onMove(slot, slot - 1); true }.takeIf { canUp },
@@ -364,7 +364,7 @@ private fun ChainRow(number: Int, badge: String, badgeAccent: Boolean, item: Fal
     }
 }
 
-/** 备援一行Right边的图标按钮:点按区域 48dp,图标 16dp;不能Time taken变淡", "不可点。 */
+/** 备援一行Right边的图标按钮:点按区域 48dp,图标 16dp;不能Time taken变淡、不可点。 */
 @Composable
 private fun ChainIconButton(
     icon: ImageVector,

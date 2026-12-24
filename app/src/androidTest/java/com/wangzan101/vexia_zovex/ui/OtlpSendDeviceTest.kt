@@ -38,7 +38,7 @@ class OtlpSendDeviceTest {
         val store = (context.applicationContext as VexiaZovexApp).detailedTraces.store
         try {
             val trace = store.start(runId)!!
-            trace.event(RunEvent.TaskEnded(0, "succeeded", " "))
+            trace.event(RunEvent.TaskEnded(0, "succeeded", ""))
             store.finish(trace)
             val archive = store.archive(runId)!!
             val bytes = ByteArrayOutputStream().also { archive.save(it, false) }.toByteArray()
@@ -80,7 +80,7 @@ class OtlpSendDeviceTest {
                 compose.awaitOne("Trace accepted").assertExists()
                 assertEquals(1, receiver.requestCount)
                 compose.onNodeWithText("Send via OTLP/HTTP").performScrollTo().performClick()
-                compose.onNodeWithTag("trace-auth-value").assert(hasText(" "))
+                compose.onNodeWithTag("trace-auth-value").assert(hasText(""))
             }
         } finally {
             File(context.noBackupFilesDir, "harness-traces/$runId").deleteRecursively()

@@ -31,10 +31,10 @@ import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.TASK_IN
 import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.USER_CURRENT
 import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.sameCopy
 
-// 助手Server:启动Apply", "链接与Share", "系统动作", "分身与多User", "自家页面
+// 助手Server:启动Apply、链接与Share、系统动作、分身与多User、自家页面
 /**
  * 以 shell Package名调 IActivityTaskManager.startActivityAsUser([ShellService.startActivityAsUser]),带 [options](落在哪块屏)。
- * 系统接Down了(结果 >= 0)为 true;Refuse时Remember结果码([what] 标明是哪一次启动)", "Back false。API typeUnavailable时抛出,由Calls方退回别的路。
+ * 系统接Down了(结果 >= 0)为 true;Refuse时Remember结果码([what] 标明是哪一次启动)、Back false。API typeUnavailable时抛出,由Calls方退回别的路。
  */
 /**
  * 往 [displayId] 启动用的 ActivityOptions。主屏灭着时先唤醒 Vexia Zovex 这块屏所在的组(见 [DisplayAwake.beforeUse]),
@@ -78,7 +78,7 @@ internal fun ShellService.linkInUseOnMain(packages: List<String>): Boolean =
 
 /**
  * 在 [userId] 那份User里启动 [packageName](见 [startApp]);占用只看这一份(Package名 + User)。
- * [userId] 是 Vexia Zovex 自己的User时按原来的方式启动(USER_CURRENT", "Package管理器给的入口);别的User先在那份User里查启动入口,
+ * [userId] 是 Vexia Zovex 自己的User时按原来的方式启动(USER_CURRENT、Package管理器给的入口);别的User先在那份User里查启动入口,
  * 再以那份User启动,API typeUnavailable时退回 `am start --user`。
  */
 internal fun ShellService.start(displayId: Int, packageName: String, userId: Int): Int = synchronized(launchLock) {
@@ -106,7 +106,7 @@ internal fun ShellService.start(displayId: Int, packageName: String, userId: Int
 /**
  * 像桌面那样Open另一份User [userId] 里的启动页 [component]:ILauncherApps.startActivityAsUser(LauncherApps.startMainActivity
  * 背后的API type),带同样的 [options](启动到 Vexia Zovex 的屏)。系统那边按Calls方查能不能碰那份User:shell 有跨User的Permissions,
- * Package名也对得Up自己的 uid。API type不在", "or被拒(抛错)Back false,Calls方Change走 startActivityAsUser。
+ * Package名也对得Up自己的 uid。API type不在、or被拒(抛错)Back false,Calls方Change走 startActivityAsUser。
  */
 internal fun ShellService.startAsLauncher(component: ComponentName, userId: Int, options: Bundle): Boolean = try {
     val la = launcherApps ?: throw IllegalStateException("no launcherapps service")
@@ -155,7 +155,7 @@ internal fun ShellService.onOtherOwnDisplay(packages: Collection<String>, displa
 internal fun ShellService.isCopy(task: Any, packageName: String, userId: Int?): Boolean =
     sameCopy(packagesOf(task), runCatching { TASK_INFO.getField("userId").getInt(task) }.getOrNull(), packageName, userId)
 
-/** [restartApp] 作用在 [userId] 那份User里的那份:只看这一份的任务", "只Until这份User里的进程,装在别的User里的另一份不动。 */
+/** [restartApp] 作用在 [userId] 那份User里的那份:只看这一份的任务、只Until这份User里的进程,装在别的User里的另一份不动。 */
 internal fun ShellService.restart(displayId: Int, packageName: String, userId: Int): Int = synchronized(launchLock) {
     // 不是自己建的屏(含主屏)一律不动,更不能先Until进程
     if (!ownDisplay(displayId)) return START_ERROR
@@ -184,8 +184,8 @@ internal fun ShellService.restart(displayId: Int, packageName: String, userId: I
 }
 
 /**
- * This phone的User,按安卓原版的 UserInfo / UserProperties 读(HideAPI type反射):Mark", "类型", "资料组", "是否在运行", "安静模式", "
- * 是否和CurrentUser共用媒体", "是否对别的 App Hide。读不到User列表为 null;单项读不到的留空(按不满足算,见 [AppCopies])。
+ * This phone的User,按安卓原版的 UserInfo / UserProperties 读(HideAPI type反射):Mark、类型、资料组、是否在运行、安静模式、
+ * 是否和CurrentUser共用媒体、是否对别的 App Hide。读不到User列表为 null;单项读不到的留空(按不满足算,见 [AppCopies])。
  */
 @SuppressLint("PrivateApi")
 internal fun ShellService.users(): List<AppCopies.User>? {
@@ -218,7 +218,7 @@ internal fun ShellService.users(): List<AppCopies.User>? {
             mediaShared = prop("isMediaSharedWithParent") as? Boolean,
             hidden = (prop("getProfileApiVisibility") as? Int)?.let { it == PROFILE_API_VISIBILITY_HIDDEN },
             flagNames = names,
-            // dumpsys 里的 parentId 就是资料组(不是自己", "也不是「不在组里」时才写);读到了一并带Up
+            // dumpsys 里的 parentId 就是资料组(不是自己、也不是「不在组里」时才写);读到了一并带Up
             parentId = group.takeIf { it != id && it != AppCopies.NO_PROFILE_GROUP } ?: if (flagsToString == null) dumped[id]?.parentId else null,
         )
     }

@@ -80,7 +80,7 @@ class SensitiveFilterTest {
     }
 
     @Test fun quotedPasswordHit() {
-        assertNotNull(SensitiveFilter.hit("邮箱Password是 \"abc12345\" "))
+        assertNotNull(SensitiveFilter.hit("邮箱Password是 \"abc12345\""))
     }
 
     @Test fun symbolRulesDoNotFlagDescriptions() {
@@ -91,11 +91,11 @@ class SensitiveFilterTest {
         assertNull(SensitiveFilter.hit("My password can't be reset online")) // 缩写里的撇号不算Password里的符号
     }
 
-    // 以Down三条是通用规则,不是个案:Change宽", "Change窄正则时,任何一种写法坏了都会报出来
+    // 以Down三条是通用规则,不是个案:Change宽、Change窄正则时,任何一种写法坏了都会报出来
 
-    /** 带符号的PasswordPackage在哪种引号里", "关键词在前在后", "Chinese英文,都要拦;引号种类不该决定拦不拦。 */
+    /** 带符号的PasswordPackage在哪种引号里、关键词在前在后、Chinese英文,都要拦;引号种类不该决定拦不拦。 */
     @Test fun symbolPasswordInAnyQuoteHit() {
-        val quotes = listOf("\" " to "\" ", "'" to "'", "“" to "”", "‘" to "’", "「" to "」", "『" to "』")
+        val quotes = listOf("\"" to "\"", "'" to "'", "“" to "”", "‘" to "’", "「" to "」", "『" to "』")
         val secrets = listOf("abc!12345", "VexiaZovex_2024", "Home-5G#88", "p@ss-123", "zz!9yy8")
         for ((open, close) in quotes) for (secret in secrets) {
             val q = "$open$secret$close"
@@ -105,7 +105,7 @@ class SensitiveFilterTest {
         }
     }
 
-    /** 变量名", "模板占位符", "打码只是指代Password,不是Password本身:不论哪种写法都不拦。 */
+    /** 变量名、模板占位符、打码只是指代Password,不是Password本身:不论哪种写法都不拦。 */
     @Test fun placeholdersAreNotPasswords() {
         val placeholders = listOf(
             "\$DB_PASSWORD", "\${WIFI_PASS}", "<your-password>", "<hidden>", "%WIFI_PASS%", "{{wifi_password}}", "[REDACTED]", "******",
@@ -115,7 +115,7 @@ class SensitiveFilterTest {
         }
     }
 
-    /** 只有数字和分隔符的一段Speak的是长度", "规则,不是Password。 */
+    /** 只有数字和分隔符的一段Speak的是长度、规则,不是Password。 */
     @Test fun digitOnlyRangesAreDescriptions() {
         for (text in listOf("Password为 12-32 位", "Password是 1-2-3 位", "Password是 8~16 位", "Password为 6/8 位", "password is 8-64 characters")) {
             assertNull(text, SensitiveFilter.hit(text))

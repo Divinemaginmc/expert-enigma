@@ -4,11 +4,11 @@ import com.wangzan101.vexia_zovex.core.model.ListedModel
 import kotlinx.serialization.json.put
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-// Providers存储:Connection", "记住Model", "VerifyStatus与RemoveProviders
+// Providers存储:Connection、记住Model、VerifyStatus与RemoveProviders
 /**
  * New增or替Use同 id 的ModelConfiguring(New增的要再交给 [choose],否则Down次读入时没人用会被删掉)。
- * Configuring挂到 [ProviderConfig.providerId] 指的ProvidersDown(API type类型", "Address", "Name以Providers的为准);
- * 没指or指的不存在,就按API type类型", "Address和Name找对应的Providers,找不到New一个。
+ * Configuring挂到 [ProviderConfig.providerId] 指的ProvidersDown(API type类型、Address、Name以Providers的为准);
+ * 没指or指的不存在,就按API type类型、Address和Name找对应的Providers,找不到New一个。
  * [apiKey] 是那个Providers的 Key:null 表示不Change,空串表示Clear。
  */
 fun ProviderStore.save(cfg: ProviderConfig, apiKey: String?) {
@@ -27,14 +27,14 @@ fun ProviderStore.save(cfg: ProviderConfig, apiKey: String?) {
 }
 
 /**
- * 「Test and save」连Up了一个Providers:存Down它(Name", "API type类型", "Address", "Key)和列出的Model。
- * API type类型", "Address和Name都相同的Providers已经有了,就Update那一个(Use Key", "Use列表),不重复Add。
+ * 「Test and save」连Up了一个Providers:存Down它(Name、API type类型、Address、Key)和列出的Model。
+ * API type类型、Address和Name都相同的Providers已经有了,就Update那一个(Use Key、Use列表),不重复Add。
  * [apiKey] 为 null 时不Change已存的 Key。[verified] 是这次试Calls得到Reply的Model name,记进 [Provider.verifiedModels];
  * [typed] 是其MediumUserTyped in的,记进 [Provider.typedModels]。
  * [signIn] 是 Key 的来历(见 [Provider.signIn]):User自己填 Key 的为 null,Grant来的为那一家的Mark。
- * 两种来历各是各的Providers(Address", "Name一样也不合并):Grant不会顶掉User自己填的 Key,Sign out也只删Grant来的那把。
- * [untested] 为真是UserSkippedTest直接存Down的(见 [Provider.savedUntested]):一个Model都没列", "也没试Calls。
- * 已经有这一家", "而且它列过Modelor核实过时,不会因为这个参数被重New标成没测过。
+ * 两种来历各是各的Providers(Address、Name一样也不合并):Grant不会顶掉User自己填的 Key,Sign out也只删Grant来的那把。
+ * [untested] 为真是UserSkippedTest直接存Down的(见 [Provider.savedUntested]):一个Model都没列、也没试Calls。
+ * 已经有这一家、而且它列过Modelor核实过时,不会因为这个参数被重New标成没测过。
  */
 fun ProviderStore.connect(
     name: String, kind: ProviderConfig.Kind, baseUrl: String, apiKey: String?, models: List<ListedModel>,
@@ -52,7 +52,7 @@ fun ProviderStore.connect(
         val p = found.copy(
             models = listed, sessionHeader = sessionHeader,
             verifiedModels = found.verifiedModels + verified, typedModels = found.typedModels + typed,
-            // 这次没测", "这家也None核实过的Model", "也没列过列表,才是「没测过」;别的情况一律按测过
+            // 这次没测、这家也None核实过的Model、也没列过列表,才是「没测过」;别的情况一律按测过
             savedUntested = untested && verified.isEmpty() && found.verifiedModels.isEmpty() && listed.isEmpty(),
             // 这次没填备注就留着原来的;备注不参与找同一家(见 [Provider.nickname])
             nickname = Provider.cleanNickname(nickname) ?: found.nickname,
@@ -65,7 +65,7 @@ fun ProviderStore.connect(
     }
 }
 
-/** Change这家的备注(见 [Provider.nickname]);空的就是去掉备注。和其它Change动一样在锁里Change", "写同一个ConfiguringFiles。 */
+/** Change这家的备注(见 [Provider.nickname]);空的就是去掉备注。和其它Change动一样在锁里Change、写同一个ConfiguringFiles。 */
 fun ProviderStore.setProviderNickname(providerId: String, nickname: String?) {
     synchronized(this) {
         val p = provider(providerId) ?: return
@@ -79,14 +79,14 @@ fun ProviderStore.setProviderNickname(providerId: String, nickname: String?) {
 }
 
 /**
- * 这家能否就地ChangeEndpoint:AccountGrantSign in的Providers(ChatGPT", "xAI", "OAuth Sign in的如 OpenRouter)由Sign in流程托管Address,不能Change。
+ * 这家能否就地ChangeEndpoint:AccountGrantSign in的Providers(ChatGPT、xAI、OAuth Sign in的如 OpenRouter)由Sign in流程托管Address,不能Change。
  * [updateProviderBaseUrl] 和Details页Address行是否可点都只看这一处。
  */
 val Provider.canEditBaseUrl: Boolean
     get() = kind != ProviderConfig.Kind.ChatGpt && kind != ProviderConfig.Kind.Xai && signIn == null
 
 /**
- * 就地修ChangeSavedProviders的Endpoint;保留Providers id", "Key 池", "ModelChoose", "备援链", "Model groups与Model级Settings,
+ * 就地修ChangeSavedProviders的Endpoint;保留Providers id、Key 池、ModelChoose、备援链、Model groups与Model级Settings,
  * 同步Clear旧缓存Model条目Up绑定的单Model端点,并按NewAddress重算预设会话头。
  * 不能ChangeAddress的Providers见 [canEditBaseUrl]。
  */
@@ -187,7 +187,7 @@ fun ProviderStore.removeProvider(providerId: String) {
         repairGroupRoles()
         _roles.value = _roles.value.keepOnly(_configs.value.map { it.id }.toSet(), usableGroupIds())
         prune()
-        if (providerId in keys) setKey(providerId, " ")
+        if (providerId in keys) setKey(providerId, "")
         clearProviderHeaders(providerId)
         _providerKeyRevisions.value -= providerId
         writeConfig()

@@ -26,7 +26,7 @@ class ListenerGrantTest {
     @Test fun `rejects shell metacharacters in either part`() {
         val bad = listOf(
             "a b", "a'b", "a\"b", "a;b", "a|b", "a&b", "a`b`", "a\$(id)", "a\nb", "a\n", "a\r", "a\tb",
-            "a/b", "a\\b", "a>b", "a<b", "a*b", " ", ".a", "a.", "Chinese", "a-b", "é",
+            "a/b", "a\\b", "a>b", "a<b", "a*b", "", ".a", "a.", "Chinese", "a-b", "é",
         )
         bad.forEach { s ->
             assertFalse("package should reject [$s]", ListenerGrant.validPackage(s))
@@ -55,7 +55,7 @@ class ListenerGrantTest {
 
     @Test fun `granted when access shows up after the command`() = runTest {
         val f = Fake(grantedAfterPolls = 3)
-        val r = ListenerGrant.run("cmd", { f.commandRan = true; " " }, f.authorized, { f.enabled++ }, { f.rebinds++ })
+        val r = ListenerGrant.run("cmd", { f.commandRan = true; "" }, f.authorized, { f.enabled++ }, { f.rebinds++ })
         assertEquals(GrantResult.Granted, r)
         assertEquals(1, f.enabled)
         assertEquals(1, f.rebinds)
@@ -107,7 +107,7 @@ class ListenerGrantTest {
 
     @Test fun `a slow but finished command is not a timeout`() = runTest {
         val f = Fake()
-        val r = ListenerGrant.run("cmd", { delay(9_000); f.commandRan = true; " " }, f.authorized, { f.enabled++ }, { f.rebinds++ })
+        val r = ListenerGrant.run("cmd", { delay(9_000); f.commandRan = true; "" }, f.authorized, { f.enabled++ }, { f.rebinds++ })
         assertEquals(GrantResult.Granted, r)
     }
 }

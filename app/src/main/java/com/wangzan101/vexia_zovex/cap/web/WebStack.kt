@@ -20,7 +20,7 @@ import java.io.File
 import com.wangzan101.vexia_zovex.core.workspace.SandboxTree
 
 /**
- * 一个任务的Built-in browser:自己的一块Background pageShow", "一池标签", "WebPort与隔离Script引擎。
+ * 一个任务的Built-in browser:自己的一块Background pageShow、一池标签、WebPort与隔离Script引擎。
  * 每个任务一套(并行时各自的Current标签都挂在自己的ShowUp照常渲染)。在主线程Up建和关。
  */
 class WebStack private constructor(
@@ -34,7 +34,7 @@ class WebStack private constructor(
 ) {
     /**
      * 本Chat workspaces:[dir] 是宿主Directory(work/<Conversations>,不存在就建,不要求SandboxInstalled);
-     * Download写进去", "Up传从里面读,都经 [gate](Open一次", "按句柄核实)。
+     * Download写进去、Up传从里面读,都经 [gate](Open一次、按句柄核实)。
      */
     class Workspace(val dir: File, val gate: WorkspaceFileGate, val tree: SandboxTree)
 
@@ -52,7 +52,7 @@ class WebStack private constructor(
 
     val screen: WebScreen = WebScreen(pool, taskId, host, SystemClock::uptimeMillis, files, keptNow = keeper?.let { k -> { k.page.value } })
 
-    /** 留Down的那一页记在谁名Down(Conversations", "Run records", "原话);任务Until时取。没给时不留页。 */
+    /** 留Down的那一页记在谁名Down(Conversations、Run records、原话);任务Until时取。没给时不留页。 */
     @Volatile var keepOrigin: (() -> KeptOrigin)? = null
 
     init {
@@ -86,7 +86,7 @@ class WebStack private constructor(
         }
     }
 
-    /** 两个URL同源(协议", "主机", "Port都一样);有一个None为 false。 */
+    /** 两个URL同源(协议、主机、Port都一样);有一个None为 false。 */
     private fun sameOrigin(a: String, b: String?): Boolean {
         fun origin(u: String?) = u?.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}:${it.port}" }
         val x = origin(a) ?: return false
@@ -102,18 +102,18 @@ class WebStack private constructor(
     /** 这个任务有NoneCurrent标签(Current标签挂在WebShowUp,看得见);只在Background临时标签里读过Web时None。 */
     val hasVisibleTab: Boolean get() = pool.current(taskId) != null
 
-    /** Current标签是借来的", "User看着的那一页(见 [borrow]):它不在WebShowUp,画Medium画不放画面。 */
+    /** Current标签是借来的、User看着的那一页(见 [borrow]):它不在WebShowUp,画Medium画不放画面。 */
     val onBorrowedTab: Boolean get() = pool.current(taskId)?.let { pool.isExternal(it.id) } == true
 
     // ---------- 借来的标签 ----------
 
     /**
      * 借来User在Browser页Up看着的标签 [tab],当成这个任务的Current标签(见 [WebTabPool.attachExternal]);生死仍归原来的主人。
-     * 借不进来(已关", "崩了)Back false。主线程。
+     * 借不进来(已关、崩了)Back false。主线程。
      */
     fun borrow(tab: WebTab): Boolean = pool.attachExternal(taskId, tab).also { if (it) Log.i(TAG, "task $taskId borrowed tab ${tab.id}") }
 
-    /** 还回借来的标签 [tab](任务Until", "User那边不再给了);不是借来的不动。主线程。 */
+    /** 还回借来的标签 [tab](任务Until、User那边不再给了);不是借来的不动。主线程。 */
     fun giveBack(tab: WebTab) {
         if (pool.detachExternal(tab.id)) Log.i(TAG, "task $taskId returned tab ${tab.id}")
     }
@@ -130,7 +130,7 @@ class WebStack private constructor(
 
     /**
      * User关掉了借出页面所在的Browser页,标签交给这个任务([adopt]):还回借的那一份,在池里收Down同一个 WebView 当普通标签,
-     * 挂到WebShowUp照常运行,页面Status(Scroll", "表单", "单页Apply的Status)不丢;任务Until时随别的标签一起关。收不Down(已关", "崩了)Back false,
+     * 挂到WebShowUp照常运行,页面Status(Scroll、表单、单页Apply的Status)不丢;任务Until时随别的标签一起关。收不Down(已关、崩了)Back false,
      * Calls方自己销毁。主线程。
      */
     fun adopt(tab: WebTab): Boolean {
@@ -140,8 +140,8 @@ class WebStack private constructor(
     }
 
     /**
-     * 接管:把Current标签锁住,拿到主屏的接管界面里。NoneCurrent标签", "or界面打不开时Back false。
-     * [actions] 把界面Up的按钮交给任务(Done", "I did it myself", "Cancel", "先放着);[currentKey] 是任务此刻的Wait编号。
+     * 接管:把Current标签锁住,拿到主屏的接管界面里。NoneCurrent标签、or界面打不开时Back false。
+     * [actions] 把界面Up的按钮交给任务(Done、I did it myself、Cancel、先放着);[currentKey] 是任务此刻的Wait编号。
      */
     fun showForTakeover(reason: String, message: String?, waitKey: Int, actions: (WebHandover.Action) -> Unit, currentKey: () -> Int?): Boolean {
         val tab = pool.current(taskId) ?: return false
@@ -157,7 +157,7 @@ class WebStack private constructor(
         return shown
     }
 
-    /** 交回:Until接管界面", "标签放回Background并解锁;[loggedIn] 时页面看得出Signed in就把网站记为Signed in。不在接管Medium为 null。 */
+    /** 交回:Until接管界面、标签放回Background并解锁;[loggedIn] 时页面看得出Signed in就把网站记为Signed in。不在接管Medium为 null。 */
     fun returnFromTakeover(loggedIn: Boolean): HandoverActivity? {
         val tab = handedTab ?: return null
         handedTab = null
@@ -176,7 +176,7 @@ class WebStack private constructor(
 
     /**
      * 任务Until:还在接管就先收回,再关掉这个任务的标签和Show。Model用 web_keep_open 标过一页时,那一页连同这块Show交给 [keeper]
-     * 留在Background接着运行(Show就不关了);交不出(那一页已关", "崩了)时照常全关。
+     * 留在Background接着运行(Show就不关了);交不出(那一页已关、崩了)时照常全关。
      */
     fun close() {
         runCatching { returnFromTakeover(loggedIn = false) }.onFailure { VexiaZovexLog.w(TAG, "takeover not returned cleanly", it) }

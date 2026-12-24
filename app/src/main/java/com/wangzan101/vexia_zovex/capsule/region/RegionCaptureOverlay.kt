@@ -110,7 +110,7 @@ internal object RegionCopy {
 
 /**
  * 1:1 铺满屏幕的冻结帧。先播一遍框选示例,手指按Down就停。
- * 松手以后才出现Redraw", "Edit", "Done。Edit里再UseMosaic", "Mark", "Text。
+ * 松手以后才出现Redraw、Edit、Done。Edit里再UseMosaic、Mark、Text。
  */
 @Composable
 internal fun RegionCaptureOverlay(
@@ -521,7 +521,7 @@ private fun DrawScope.drawLabel(map: FrameMap, label: RegionMark.Label, selected
     }
     val placeholder = label.text.isEmpty()
     val shown = if (placeholder) {
-        if (editing || selected) RegionCopy.textHint else " "
+        if (editing || selected) RegionCopy.textHint else ""
     } else label.text
     if (shown.isEmpty() && !editing) return
     val font = (labelFontPx(label) * map.scale).coerceAtLeast(1f)

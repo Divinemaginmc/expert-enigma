@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Background image:取色认得出主色", "认得出灰图;取出的Accent color和遮罩Down的Text都看得清。 */
+/** Background image:取色认得出主色、认得出灰图;取出的Accent color和遮罩Down的Text都看得清。 */
 class SkinAccentTest {
     private fun argb(r: Int, g: Int, b: Int, a: Int = 255) = (a shl 24) or (r shl 16) or (g shl 8) or b
     private fun fill(n: Int, color: Int) = IntArray(n) { color }

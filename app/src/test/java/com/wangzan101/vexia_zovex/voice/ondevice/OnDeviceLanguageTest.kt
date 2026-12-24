@@ -16,7 +16,7 @@ class OnDeviceLanguageTest {
         assertEquals("pt", OnDeviceLanguage.languagePart("pt-BR"))
         assertEquals("id", OnDeviceLanguage.languagePart("in-ID"))
         assertNull(OnDeviceLanguage.languagePart(null))
-        assertNull(OnDeviceLanguage.languagePart(" "))
+        assertNull(OnDeviceLanguage.languagePart(""))
     }
 
     @Test

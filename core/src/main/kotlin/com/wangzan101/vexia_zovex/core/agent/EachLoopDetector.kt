@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.core.tool.Verb
 
 /**
  * 逐条干活的Speech input:Recent动词序列里「开Details→动作→Back」的 motif 完整重复 [REPEATS] 次时提醒一次 do_each。
- * 只看形状不看Content;Error", "非屏动词都打断;Model自己用了 do_each 就解除武装。纯Status机,每任务一个实例。
+ * 只看形状不看Content;Error、非屏动词都打断;Model自己用了 do_each 就解除武装。纯Status机,每任务一个实例。
  */
 internal class EachLoopDetector {
     private val seq = ArrayDeque<Verb>()

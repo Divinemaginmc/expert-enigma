@@ -57,11 +57,11 @@ class MarkdownModelTest {
         assertEquals("bash", fenced.language)
 
         val plain = MarkdownModel.parse("```\n{\"ok\": true}\n```").single() as MdBlock.Code
-        assertEquals(" ", plain.info)
-        assertEquals(" ", plain.language)
+        assertEquals("", plain.info)
+        assertEquals("", plain.language)
 
         val indented = MarkdownModel.parse("    val a = 1").single() as MdBlock.Code
-        assertEquals(" ", indented.language)
+        assertEquals("", indented.language)
     }
 
     @Test
@@ -80,17 +80,17 @@ class MarkdownModelTest {
     fun tableRowsPaddedToHeader() {
         val t = MarkdownModel.parse("| Name | 价格 |\n|---|---|\n| **苹果** | 5 |\n| 梨 |\n").single() as MdBlock.Table
         assertEquals(listOf("Name", "价格"), t.header.map { it.text })
-        assertEquals(listOf(listOf("苹果", "5"), listOf("梨", " ")), t.rows.map { r -> r.map { it.text } })
+        assertEquals(listOf(listOf("苹果", "5"), listOf("梨", "")), t.rows.map { r -> r.map { it.text } })
     }
 
-    /** 流式Output写到一半", "orFormat写坏了,都照常出结果,不抛异常。 */
+    /** 流式Output写到一半、orFormat写坏了,都照常出结果,不抛异常。 */
     @Test
     fun partialAndMalformedInputNeverThrows() {
         val code = MarkdownModel.parse("看这里:\n```py\nprint(1)").last() as MdBlock.Code
         assertEquals("print(1)", code.code)
         assertEquals("**没写完", para("**没写完").text)
         assertEquals("| a | b |\n|--", para("| a | b |\n|--").text)
-        assertEquals(emptyList<MdBlock>(), MarkdownModel.parse(" "))
+        assertEquals(emptyList<MdBlock>(), MarkdownModel.parse(""))
         val deep = MarkdownModel.parse(">".repeat(500) + " 很深")
         assertTrue(deep.isNotEmpty())
         MarkdownModel.parse("[x](  \n ![](<) <div> \u0000 ` `` *_*_ \\")
@@ -123,7 +123,7 @@ class MarkdownModelTest {
         assertTrue(heading[0] is MdBlock.Heading)
         assertTrue(heading[1] is MdBlock.ListBlock)
         assertEquals(MdBlock.Code("kotlin", "val x = 1"), MarkdownModel.parseStreaming("```kotlin\nval x = 1").single())
-        assertEquals(MdBlock.Code(" ", "[x](https://unfinished"), MarkdownModel.parseStreaming("```\n[x](https://unfinished").single())
+        assertEquals(MdBlock.Code("", "[x](https://unfinished"), MarkdownModel.parseStreaming("```\n[x](https://unfinished").single())
 
         val pendingTable = (MarkdownModel.parseStreaming("| Name | 价格 |\n|---").single() as MdBlock.Para).text
         assertEquals("Name · 价格", pendingTable.text)

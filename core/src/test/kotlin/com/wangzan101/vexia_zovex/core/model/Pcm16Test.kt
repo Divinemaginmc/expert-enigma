@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class Pcm16Test {
-    /** 通话录音", "系统Sound采集用的双声道头:块对齐 4", "每秒字节数 = 采样率 × 4。 */
+    /** 通话录音、系统Sound采集用的双声道头:块对齐 4、每秒字节数 = 采样率 × 4。 */
     @Test fun stereoHeaderIsStandard() {
         val h = Pcm16.wavHeader(4_000, 16_000, channels = 2)
         val b = ByteBuffer.wrap(h).order(ByteOrder.LITTLE_ENDIAN)

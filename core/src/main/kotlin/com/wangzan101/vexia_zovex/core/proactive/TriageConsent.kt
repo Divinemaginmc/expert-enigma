@@ -6,14 +6,14 @@ import com.wangzan101.vexia_zovex.core.model.ChatModel
 data class TriageTarget(val providerId: String, val providerName: String, val model: String)
 
 /**
- * Background的Model请求是哪一种。Reply有多长差得很远:判定", "归纳话题回的是几条短的Mark;分段", "当日", "周", "月归纳回的是
- * 十几句", "每句Up百字的话([long])。建Model时据此定ReplyUp限,不能一个Up限管所有的。
+ * Background的Model请求是哪一种。Reply有多长差得很远:判定、归纳话题回的是几条短的Mark;分段、当日、周、月归纳回的是
+ * 十几句、每句Up百字的话([long])。建Model时据此定ReplyUp限,不能一个Up限管所有的。
  */
 enum class ProactiveCall(val long: Boolean) {
     Triage(false), Learn(false), Notes(true), Day(true), Span(true),
 }
 
-/** 建OKModel和它用的Providers", "Model:两样出自同一次读Configuring,发请求前就对着这个 [target] 查Approve。 */
+/** 建OKModel和它用的Providers、Model:两样出自同一次读Configuring,发请求前就对着这个 [target] 查Approve。 */
 class TargetedModel(val target: TriageTarget, val model: ChatModel)
 
 /**

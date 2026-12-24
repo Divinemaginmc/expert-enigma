@@ -54,11 +54,11 @@ class LoopPoliciesTest {
         val n = TurnPolicy.language(ReplyLanguage.Mismatch(ReplyLanguage.CHINESE, ReplyLanguage.Family("Latin script")))
         assertEquals(Feedback["language_source"], n.source)
         assertTrue(n.text, "mostly in Chinese" in n.text && "is in Latin script" in n.text)
-        assertTrue(n.text, "Translate what you read" in n.text && "\"translation (original)\" " in n.text && "Do not change any value" in n.text)
+        assertTrue(n.text, "Translate what you read" in n.text && "\"translation (original)\"" in n.text && "Do not change any value" in n.text)
     }
 
     @Test fun finalTurnOffersOnlyReportFailure() {
-        val specs = listOf("ask_user", "end_not_done", "phone_tap").map { ToolSpec(it, " ", "{}") }
+        val specs = listOf("ask_user", "end_not_done", "phone_tap").map { ToolSpec(it, "", "{}") }
         val verbs = mapOf("ask_user" to Verb.AskUser, "end_not_done" to Verb.EndNotDone, "phone_tap" to Verb.Tap)
         assertEquals(listOf("end_not_done"), TurnPolicy.finalTools(specs, verbs::get).map { it.name })
         assertEquals(Feedback["final_turn"], TurnPolicy.finalTurn().text)
@@ -174,9 +174,9 @@ class LoopPoliciesTest {
         val (s, again) = CompactionPolicy.overflow(CompactionState(), retried = false) { true }
         assertTrue(again && s.aggressive)
         assertFalse(CompactionPolicy.overflow(CompactionState(), retried = false) { false }.second)
-        // 已是狠压缩的任务再次超长:历史长了", "压得更Small就再Resend一次
+        // 已是狠压缩的任务再次超长:历史长了、压得更Small就再Resend一次
         assertTrue(CompactionPolicy.overflow(s, retried = false) { true }.second)
-        // 同一次超长已经Resend过:不再算", "不再发
+        // 同一次超长已经Resend过:不再算、不再发
         assertFalse(CompactionPolicy.overflow(s, retried = true) { error("不该再算") }.second)
     }
 

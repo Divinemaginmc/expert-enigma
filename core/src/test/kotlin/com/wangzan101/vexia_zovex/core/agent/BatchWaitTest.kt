@@ -28,7 +28,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 一屏的Look:Package名", "元素Name", "窗口(编号, 类型, Package名)", "页面。 */
+/** 一屏的Look:Package名、元素Name、窗口(编号, 类型, Package名)、页面。 */
 private data class Look(
     val pkg: String = "com.x",
     val names: List<String> = listOf("Search框"),
@@ -149,7 +149,7 @@ class BatchWaitTest {
     }
 
     @Test fun expectAloneStillWorksAndTextAlreadyThereMatchesAtOnce() = runTest {
-        val (steps, problem) = BatchRunner.parse(" ""{"steps":[{"tool":"phone_back","args":{},"expect":"Search results"}]}" "", BATCHABLE.toSet(), BATCHABLE)
+        val (steps, problem) = BatchRunner.parse("""{"steps":[{"tool":"phone_back","args":{},"expect":"Search results"}]}""", BATCHABLE.toSet(), BATCHABLE)
         assertNull(problem)
         assertEquals(Until(appears = "Search results", timeoutMs = Until.DEFAULT_MS), steps!!.single().until)
         val s = TimedScreen({ testScheduler.currentTime }, 0L to results)
@@ -202,15 +202,15 @@ class BatchWaitTest {
 
     @Test fun parseChecksTheWaitFields() {
         val avail = BATCHABLE.toSet()
-        fun p(step: String) = BatchRunner.parse(" ""{"steps":[{"tool":"phone_back","args":{},$step}]}" "", avail, BATCHABLE)
+        fun p(step: String) = BatchRunner.parse("""{"steps":[{"tool":"phone_back","args":{},$step}]}""", avail, BATCHABLE)
         assertEquals(Until(gone = "加载Medium", place = "com.x", stable = true, timeoutMs = 12_500),
-            p(" "" "expect_gone":"加载Medium","expect_app":"com.x","wait_stable":true,"timeout_s":12.5" "").first!!.single().until)
-        assertTrue(p(" "" "timeout_s":5" "").second!!.contains("only goes with"))
-        assertTrue(p(" "" "expect":"x","timeout_s":30" "").second!!.contains("1-20"))
-        assertTrue(p(" "" "expect":"x","timeout_s":"5" "" ").second!!.contains("timeout_s"))
-        assertTrue(p(" "" "wait_stable":"yes" "" ").second!!.contains("wait_stable"))
-        assertTrue(p(" "" "expect_gone":"  " "" ").second!!.contains("expect_gone"))
-        assertNull(p(" "" "wait_stable":false" "").first!!.single().until)
-        assertTrue(p(" "" "until":{}" "").second!!.contains("unknown field"))
+            p(""""expect_gone":"加载Medium","expect_app":"com.x","wait_stable":true,"timeout_s":12.5""").first!!.single().until)
+        assertTrue(p(""""timeout_s":5""").second!!.contains("only goes with"))
+        assertTrue(p(""""expect":"x","timeout_s":30""").second!!.contains("1-20"))
+        assertTrue(p(""""expect":"x","timeout_s":"5"""").second!!.contains("timeout_s"))
+        assertTrue(p(""""wait_stable":"yes"""").second!!.contains("wait_stable"))
+        assertTrue(p(""""expect_gone":"  """").second!!.contains("expect_gone"))
+        assertNull(p(""""wait_stable":false""").first!!.single().until)
+        assertTrue(p(""""until":{}""").second!!.contains("unknown field"))
     }
 }

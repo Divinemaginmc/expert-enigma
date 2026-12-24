@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.core.learn.knowledge
 
-/** 解析 APP.md 的头部:`key: value`", "`key: [a, b]`", "带引号字符串。Value为 String or List<String>。 */
+/** 解析 APP.md 的头部:`key: value`、`key: [a, b]`、带引号字符串。Value为 String or List<String>。 */
 object FrontMatter {
     fun parse(md: String): Pair<Map<String, Any>, String> {
         val text = md.removePrefix("﻿").replace("\r\n", "\n")

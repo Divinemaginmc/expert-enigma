@@ -10,10 +10,10 @@ import java.time.ZoneId
 import java.util.UUID
 
 /**
- * 开关Mini apps的Data source（设计稿 §9.1）。Scheduled", "Web check的Turn on = 排一条普通计划（[Feeds.trigger]），计划编号记进 [FeedState]；
- * 关掉", "删掉Mini apps时撤掉对应计划。Notifications类只Change [FeedState]，分发在Notifications那边（[NoticeFeedDispatcher]），这里不排任何东西；
- * 每次开关之后经 [NoticeFeedListener.sync] 对齐Notifications监Listen（有开着的Notifications类时启用组件", "请系统绑Up）。
- * 一次开关是先后几步（排计划", "Change登记", "撤旧计划），整个对象串行。
+ * 开关Mini apps的Data source（设计稿 §9.1）。Scheduled、Web check的Turn on = 排一条普通计划（[Feeds.trigger]），计划编号记进 [FeedState]；
+ * 关掉、删掉Mini apps时撤掉对应计划。Notifications类只Change [FeedState]，分发在Notifications那边（[NoticeFeedDispatcher]），这里不排任何东西；
+ * 每次开关之后经 [NoticeFeedListener.sync] 对齐Notifications监Listen（有开着的Notifications类时启用组件、请系统绑Up）。
+ * 一次开关是先后几步（排计划、Change登记、撤旧计划），整个对象串行。
  */
 object MiniAppFeeds {
     /** Turn on [appId] 的Data source [feedId]；[apps] 是Notifications类绑定的ApplyPackage名（别的种类照存，None）。 */
@@ -51,7 +51,7 @@ object MiniAppFeeds {
 }
 
 /**
- * [MiniAppFeeds] 的规则本身，不碰安卓：排计划", "撤计划", "列计划", "找绑定Conversations都由Calls方给。
+ * [MiniAppFeeds] 的规则本身，不碰安卓：排计划、撤计划、列计划、找绑定Conversations都由Calls方给。
  * [conversationFor] 给出Mini apps绑定的Conversations（None就New并绑Up），Data source的 Run 写在那里。
  */
 internal class FeedSwitch(
@@ -82,7 +82,7 @@ internal class FeedSwitch(
             runCatching { unschedule(plan.id) }
             throw e
         }
-        // 再开一次（Change了Time", "Use了Versions）：旧的那条撤掉
+        // 再开一次（Change了Time、Use了Versions）：旧的那条撤掉
         old.triggerId?.takeIf { it != plan.id }?.let(unschedule)
     }
 

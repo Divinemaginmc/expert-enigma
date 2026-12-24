@@ -66,7 +66,7 @@ class AgentLoopTimingTest {
     // 等UserAnswer(ask_user)的Time不算进Tools耗时:那是等人,不是 Vexia Zovex 慢
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test fun durationMsExcludesUserWaits() = runTest {
-        val m = FakeModel(reply(call("ask_user", " ""{"prompt":"发给谁?"}" "")), com.wangzan101.vexia_zovex.core.testing.answerReply("x"))
+        val m = FakeModel(reply(call("ask_user", """{"prompt":"发给谁?"}""")), com.wangzan101.vexia_zovex.core.testing.answerReply("x"))
         val l = AgentLoop(m, toolDispatcher(FakeScreen(), false), "BASE", sink = sink, clock = { now })
         val run = async { l.run("查一Down") }
         runCurrent()

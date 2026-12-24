@@ -9,7 +9,7 @@ import com.wangzan101.vexia_zovex.core.learn.skills.SkillStatus
 import com.wangzan101.vexia_zovex.core.learn.teach.TeachSkill
 import com.wangzan101.vexia_zovex.core.model.takeWhole
 
-/** Built in的 App 知识(kind `app`)", "站点知识(`site`)", "Skills(`skill`),User的个人Skills(`personal`),orPluginsSkills(`plugin`);[files] 是可读的Files(主Files在前,其余是Attachments)。 */
+/** Built in的 App 知识(kind `app`)、站点知识(`site`)、Skills(`skill`),User的个人Skills(`personal`),orPluginsSkills(`plugin`);[files] 是可读的Files(主Files在前,其余是Attachments)。 */
 data class GuideInfo(
     val kind: String,
     val name: String,
@@ -21,7 +21,7 @@ data class GuideInfo(
     /** 关联的 App / 站点名。 */
     val apps: List<String> = emptyList(),
     val sites: List<String> = emptyList(),
-    /** 进不进开局索引:原文标了只能手动Calls的Import skills不进(还能 skill_search 找到", "点名读)。 */
+    /** 进不进开局索引:原文标了只能手动Calls的Import skills不进(还能 skill_search 找到、点名读)。 */
     val indexed: Boolean = true,
     /** 从别处Imported(开局索引超预算时排在Last)。 */
     val imported: Boolean = false,
@@ -46,7 +46,7 @@ const val UNAVAILABLE_TOOLS_NOTE = "(Note: scripts mentioned in the text and too
 /** DeviceSupportedSandbox时的附注:SkillsScript按清单可以跑。 */
 const val SANDBOX_TOOLS_NOTE = "(Note: scripts marked runnable can be run with run_bundled_script; other scripts and tools this phone does not have are not available.)"
 
-/** 注入参考资料", "knowledge_read / skill_read 时的附注,按SandboxTools是否提供。 */
+/** 注入参考资料、knowledge_read / skill_read 时的附注,按SandboxTools是否提供。 */
 fun toolsNote(sandboxAvailable: Boolean): String = if (sandboxAvailable) SANDBOX_TOOLS_NOTE else UNAVAILABLE_TOOLS_NOTE
 const val VIEW_LIMIT = 12_000
 const val FIND_LIMIT = 10
@@ -58,7 +58,7 @@ val KNOWLEDGE_KINDS = setOf(KnowledgeIndex.APP, KnowledgeIndex.SITE)
 val SKILL_KINDS = setOf(KnowledgeIndex.SKILL, PERSONAL_KIND, PLUGIN_KIND)
 
 /**
- * Read only的Directory:按Name/别名/描述查找", "Read文本。Built in部分From构建时Generate的 [KnowledgeIndex.RESOURCE] 与各自的Directory,
+ * Read only的Directory:按Name/别名/描述查找、Read文本。Built in部分From构建时Generate的 [KnowledgeIndex.RESOURCE] 与各自的Directory,
  * 再合并User的个人Skills(kind = `personal`,In use的才算;同名整体覆盖Built in)。
  */
 class GuideCatalog private constructor(
@@ -72,7 +72,7 @@ class GuideCatalog private constructor(
 ) {
     private val bundledItems: List<GuideInfo> = rows.map(::info)
 
-    /** 个人与PluginsSkills每次现读:收Down", "停用", "启停Plugins随时发生。Plugins不覆盖Built in/个人Skills。 */
+    /** 个人与PluginsSkills每次现读:收Down、停用、启停Plugins随时发生。Plugins不覆盖Built in/个人Skills。 */
     val items: List<GuideInfo>
         get() {
             val mine = personalEntries().map { it.info }
@@ -95,7 +95,7 @@ class GuideCatalog private constructor(
 
     /**
      * 评分:Name/Show名/别名整词相同 > Package含(or整个出Now查询词里) > 检索词 > 描述;每个空白分隔的词分别计分,
-     * 至少一个词命Medium", "且总分不Low于 [minScore] 才Back。[among] 给了时只查这几种(见 [KNOWLEDGE_KINDS]", "[SKILL_KINDS])。
+     * 至少一个词命Medium、且总分不Low于 [minScore] 才Back。[among] 给了时只查这几种(见 [KNOWLEDGE_KINDS]、[SKILL_KINDS])。
      */
     fun find(query: String, kind: String? = null, limit: Int = FIND_LIMIT, minScore: Int = 0, among: Set<String>? = null): List<GuideInfo> {
         val tokens = query.lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -129,7 +129,7 @@ class GuideCatalog private constructor(
     /** [note] 是放在正文前的附注(见 [toolsNote])。[among] 给了时Read only这几种,Name是另一组的时Speak清该用哪个Tools读。 */
     fun view(name: String, file: String? = null, note: String = UNAVAILABLE_TOOLS_NOTE, among: Set<String>? = null): GuideView {
         val n = name.trim()
-        val prefixed = n.substringBefore(':', " ").takeIf { it in KnowledgeIndex.KINDS || it == PERSONAL_KIND || it == PLUGIN_KIND }
+        val prefixed = n.substringBefore(':', "").takeIf { it in KnowledgeIndex.KINDS || it == PERSONAL_KIND || it == PLUGIN_KIND }
         val id = if (prefixed != null) n.substringAfter(':') else n
         val named = items.filter { it.name == id && (prefixed == null || it.kind == prefixed) }
         val hits = named.filter { among == null || it.kind in among }
@@ -204,10 +204,10 @@ class GuideCatalog private constructor(
     private fun read(info: GuideInfo, file: String): String? =
         resource("${KnowledgeIndex.dirOf(info.kind)}/${info.name}/$file")?.let { FrontMatter.parse(it.toString(Charsets.UTF_8)).second }
 
-    /** 在Sandbox里的Directory(`/opt/vexia_zovex/skills` 之Down),也是 run_bundled_script 的 source 参数,如 `skills/documents`", "`skills/research`。PluginsSkills不走这个入口。 */
+    /** 在Sandbox里的Directory(`/opt/vexia_zovex/skills` 之Down),也是 run_bundled_script 的 source 参数,如 `skills/documents`、`skills/research`。PluginsSkills不走这个入口。 */
     fun scriptSource(info: GuideInfo): String = when {
-        info.kind == PLUGIN_KIND -> " "
-        info.kind == PERSONAL_KIND -> if (info.imported && personal?.get(info.name)?.standardImport == true) ImportedSkillNote.scriptSource(info.name) else " "
+        info.kind == PLUGIN_KIND -> ""
+        info.kind == PERSONAL_KIND -> if (info.imported && personal?.get(info.name)?.standardImport == true) ImportedSkillNote.scriptSource(info.name) else ""
         else -> "${KnowledgeIndex.dirOf(info.kind).substringAfterLast('/')}/${info.name}"
     }
 
@@ -260,10 +260,10 @@ class GuideCatalog private constructor(
         SiteMatch.best(host, rows.filter { it.kind == KnowledgeIndex.SITE }) { it.domains }.firstOrNull()?.pace
 
     /**
-     * 个人Skills [name] 头部写明的 App 和网站,Use成Package名和域名。每一项按 App / 网站知识的Name", "别名认(LargeSmall写不计),
-     * 认出来的Use成那份知识登记的Package名", "域名,并顺着 App 与网站知识互相登记的关联一起算(写了网站", "实际在它的 App 里做也算);
-     * 认不出来的,长得像Package名", "域名(带点", "None空格)的照原样留着(自学的Skills写Package名),别的(Show名", "写错的)不算写了,
-     * 免得一项对不Up就让这份Skills永远认不出照着做了。None这份个人Skills(or它不In use", "不在试用)为 null。
+     * 个人Skills [name] 头部写明的 App 和网站,Use成Package名和域名。每一项按 App / 网站知识的Name、别名认(LargeSmall写不计),
+     * 认出来的Use成那份知识登记的Package名、域名,并顺着 App 与网站知识互相登记的关联一起算(写了网站、实际在它的 App 里做也算);
+     * 认不出来的,长得像Package名、域名(带点、None空格)的照原样留着(自学的Skills写Package名),别的(Show名、写错的)不算写了,
+     * 免得一项对不Up就让这份Skills永远认不出照着做了。None这份个人Skills(or它不In use、不在试用)为 null。
      */
     fun skillPlaces(name: String): SkillPlaces? {
         val skill = personal?.get(name)?.takeIf { it.status == SkillStatus.active || it.status == SkillStatus.trial } ?: return null
@@ -297,13 +297,13 @@ class GuideCatalog private constructor(
 
     private fun resource(rel: String): ByteArray? = loader.getResourceAsStream(rel)?.use { it.readBytes() }
 
-    /** [body] 为 null:SKILL.md 头部缺失", "Name对不Upor正文为空。 */
+    /** [body] 为 null:SKILL.md 头部缺失、Name对不Upor正文为空。 */
     private class PersonalEntry(val info: GuideInfo, val body: String?)
 
     private fun personalEntries(): List<PersonalEntry> =
         personal?.list().orEmpty().filter { it.status == SkillStatus.active || it.status == SkillStatus.trial }.map { s ->
-            val trialNote = if (s.status == SkillStatus.trial) "[Unverified personal skill draft: use it only as a trial; the result must be checked.]\n" else " "
-            val trialTag = if (s.status == SkillStatus.trial) "[unverified: check the result when trying it] " else " "
+            val trialNote = if (s.status == SkillStatus.trial) "[Unverified personal skill draft: use it only as a trial; the result must be checked.]\n" else ""
+            val trialTag = if (s.status == SkillStatus.trial) "[unverified: check the result when trying it] " else ""
             if (s.standardImport) {
                 // 别家StandardFormat:原文不Change,Name以存放的为准,缺的描述按同一套规则补(见 SkillMeta)
                 val meta = SkillMeta.of(s.markdown)
@@ -325,11 +325,11 @@ class GuideCatalog private constructor(
             fun many(k: String) = (meta[k] as? List<*>)?.filterIsInstance<String>() ?: listOfNotNull(one(k)?.takeIf { it.isNotEmpty() })
             val valid = one("name") == s.name && body.isNotBlank()
             val demonstrated = TeachSkill.isDemonstrated(s)
-            val demoNote = if (demonstrated) TeachSkill.USE_NOTE + "\n" else " "
+            val demoNote = if (demonstrated) TeachSkill.USE_NOTE + "\n" else ""
             PersonalEntry(
                 GuideInfo(
                     kind = PERSONAL_KIND, name = s.name, display = one("display")?.takeIf { it.isNotEmpty() } ?: s.name,
-                    description = trialTag + (if (demonstrated) TeachSkill.INDEX_NOTE else " ") + (one("description") ?: " "),
+                    description = trialTag + (if (demonstrated) TeachSkill.INDEX_NOTE else "") + (one("description") ?: ""),
                     aliases = many("aliases"),
                     terms = many("apps") + many("domains"), files = listOf(SKILL_FILE),
                     apps = many("apps"), sites = many("sites") + many("domains"),

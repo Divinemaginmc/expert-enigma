@@ -21,8 +21,8 @@ import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Slack Socket Mode WebSocket client: offers DM messages to the inbox before acknowledging their envelopes.
- * Slack Down发 `disconnect`(Refresh", "警告)orServer端Works关掉Connection时 [runSession] WorksBack,Calls方接着重连;
- * Connection error才抛异常。[http] 由Calls方构造:长Connection不设读超时", "开 ping。
+ * Slack Down发 `disconnect`(Refresh、警告)orServer端Works关掉Connection时 [runSession] WorksBack,Calls方接着重连;
+ * Connection error才抛异常。[http] 由Calls方构造:长Connection不设读超时、开 ping。
  */
 class SlackSocket(
     private val http: OkHttpClient,

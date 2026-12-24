@@ -24,7 +24,7 @@ fun interface ShellCommandRunner {
  */
 enum class RecoveryCapability {
     Accessibility, BatteryWhitelist, RestoreAfterReboot,
-    /** 要重New启动Built-in helper", "Wireless debugging却关着时替UserOpen(见 [WirelessDebuggingAutoOn])。 */
+    /** 要重New启动Built-in helper、Wireless debugging却关着时替UserOpen(见 [WirelessDebuggingAutoOn])。 */
     AutoWirelessDebugging;
 
     /** 要靠修Change系统Settings的Grant。 */
@@ -32,7 +32,7 @@ enum class RecoveryCapability {
 }
 
 /**
- * 每项Capabilities的两件事分开记:[applied] 是 Vexia Zovex 已经替User在系统里Open", "此刻有效的;
+ * 每项Capabilities的两件事分开记:[applied] 是 Vexia Zovex 已经替User在系统里Open、此刻有效的;
  * [declined] 是User亲手关掉的,之后不再Turn on for me。两边都None的就是「没动过」,按DefaultOpen。
  */
 data class RecoveryConsent(
@@ -44,7 +44,7 @@ data class RecoveryConsent(
 
     fun isApplied(c: RecoveryCapability): Boolean = c in applied
 
-    /** User要", "却还没Worked的几项:Connection一Ready就补Up。 */
+    /** User要、却还没Worked的几项:Connection一Ready就补Up。 */
     val pending: List<RecoveryCapability> get() = RecoveryCapability.entries.filter { wants(it) && !isApplied(it) }
 
     fun chose(c: RecoveryCapability, on: Boolean): RecoveryConsent = copy(declined = if (on) declined - c else declined + c)
@@ -61,7 +61,7 @@ sealed interface PermissionResult {
     data object Done : PermissionResult
     /** Phone control isn’t set upOK,None能用的Connection。 */
     data object NoRunner : PermissionResult
-    /** [detail] 是系统给的原因(哪条命令", "系统怎么Speak),一路带到Settings页和Diagnostics里。 */
+    /** [detail] 是系统给的原因(哪条命令、系统怎么Speak),一路带到Settings页和Diagnostics里。 */
     data class Failed(val detail: String) : PermissionResult
 }
 
@@ -88,7 +88,7 @@ object PermissionCommands {
 
     fun quote(s: String): String = "'" + s.replace("'", "'\\''") + "'"
 
-    /** exec Server拿不到退出码:在Output末尾补一行Mark。pm", "cmd Error时多半只在Output里写一句,不能只看有NoneOutput。 */
+    /** exec Server拿不到退出码:在Output末尾补一行Mark。pm、cmd Error时多半只在Output里写一句,不能只看有NoneOutput。 */
     fun checked(command: String): String = "$command 2>&1; echo $EXIT_MARK\$?"
 
     fun exitCode(output: String): Int? =
@@ -171,7 +171,7 @@ class RecoveryPermissions(
     }
 
     /**
-     * Connection刚Ready时调:把User没关掉", "也还没Worked的几项Open。不弹任何东西;Error的记进 [autoFailed],
+     * Connection刚Ready时调:把User没关掉、也还没Worked的几项Open。不弹任何东西;Error的记进 [autoFailed],
      * Down次ConnectionReady时再试。NoneConnection就什么都不做。
      */
     suspend fun applyPending(): PermissionResult = lock.withLock {

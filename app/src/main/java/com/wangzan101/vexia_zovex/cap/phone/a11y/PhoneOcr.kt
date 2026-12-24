@@ -25,7 +25,7 @@ import kotlin.coroutines.resumeWithException
 internal object PhoneOcr {
     private const val TAG = "PhoneOcr"
 
-    /** App 启动时装Up;没装(Test", "别的进程)就只有两套Built inModel。 */
+    /** App 启动时装Up;没装(Test、别的进程)就只有两套Built inModel。 */
     @Volatile var arabicScript: ArabicScriptOcr? = null
     private val arabicThread by lazy { Executors.newSingleThreadExecutor { Thread(it, "arabic-ocr").apply { isDaemon = true } } }
 

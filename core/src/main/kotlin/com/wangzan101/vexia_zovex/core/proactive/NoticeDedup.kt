@@ -18,7 +18,7 @@ import kotlinx.serialization.json.long
  * 内存里和 [encode] 写出去的都只是键的 SHA-256 取前 [ID_HEX] 位十六进制([idOf]),落盘的东西倒推不出原来的键。
  *
  * Messages的Time是发Notifications的 App 填的,不能全信([trusted]):只看Time的话,填到将来的被原样记成水位,之后真的NewMessages永远比它「旧」;
- * 都填 0", "几条挤在同一毫秒的,后面的也永远不算New。所以信不过的Time不进水位,而且有Up回的Content可比时就比Content:
+ * 都填 0、几条挤在同一毫秒的,后面的也永远不算New。所以信不过的Time不进水位,而且有Up回的Content可比时就比Content:
  * 这回的Messages里有NoneUp回没见过的。每条Messages的指纹只在内存里(不落盘:落盘的那份SpeakOK了只有Time),
  * 所以进程重启后头一回没得比,只能看Time——那一回Time又信不过的,算见过。
  */
@@ -52,7 +52,7 @@ class NoticeDedup(private val capacity: Int = DEFAULT_CAPACITY) {
         val known = before?.sigs
         val new = when {
             before == null -> record.messages
-            // 有Up回的Content可比:这回的Messages里Up回没见过的(App 只是把最旧的几条挤出列表", "Time填得不对,都不会算错)
+            // 有Up回的Content可比:这回的Messages里Up回没见过的(App 只是把最旧的几条挤出列表、Time填得不对,都不会算错)
             known != null -> record.messages.filterIndexed { i, _ -> sigs[i] !in known }
             // 重启后头一回:只能看Time,而且只认信得过的Time
             else -> record.messages.filter { trusted(it.atMs, record.postedAtMs) && it.atMs > mark }
@@ -101,12 +101,12 @@ class NoticeDedup(private val capacity: Int = DEFAULT_CAPACITY) {
 
         /**
          * Messages自己带的Time([atMs],发Notifications的 App 填的)信不信得过:得在 1 和系统Remember的SendTime([postedAtMs])之间,
-         * 晚一点点([CLOCK_SKEW_MS])也算。没填的", "填 0 的", "比NotificationsSend晚得多的(填错", "故意填到将来)都信不过。
+         * 晚一点点([CLOCK_SKEW_MS])也算。没填的、填 0 的、比NotificationsSend晚得多的(填错、故意填到将来)都信不过。
          * Notifications日志给条目定Time也用这一条。
          */
         fun trusted(atMs: Long, postedAtMs: Long): Boolean = atMs in 1..postedAtMs + CLOCK_SKEW_MS
 
-        /** 一条Messages的指纹(谁Speak的", "Speak了什么", "几点):SHA-256 的前 8 个字节。只用来在内存里比「Up回见没见过」。 */
+        /** 一条Messages的指纹(谁Speak的、Speak了什么、几点):SHA-256 的前 8 个字节。只用来在内存里比「Up回见没见过」。 */
         private fun fingerprint(m: NoticeMessage): Long {
             val d = MessageDigest.getInstance("SHA-256").digest((m.sender.orEmpty() + "\u0000" + m.text + "\u0000" + m.atMs).toByteArray(Charsets.UTF_8))
             var out = 0L
@@ -114,7 +114,7 @@ class NoticeDedup(private val capacity: Int = DEFAULT_CAPACITY) {
             return out
         }
 
-        /** 读回 [encode] 的结果;读不懂的(损坏", "别的FormatVersions", "id 不像 id)当空的。 */
+        /** 读回 [encode] 的结果;读不懂的(损坏、别的FormatVersions、id 不像 id)当空的。 */
         fun decode(text: String?, capacity: Int = DEFAULT_CAPACITY): NoticeDedup {
             val d = NoticeDedup(capacity)
             if (text.isNullOrBlank()) return d

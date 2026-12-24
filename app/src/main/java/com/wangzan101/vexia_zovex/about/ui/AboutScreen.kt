@@ -78,8 +78,8 @@ import com.wangzan101.vexia_zovex.ui.MarkdownText
 private enum class AboutSheet { Update, Changelog, Feedback, Group, Diagnostics }
 
 /**
- * 关于 Vexia Zovex:顶Up图标", "Name", "一句话介绍", "Versions(Beta Mark", "构建编号);Down面一张Update卡(Check for updates", "Auto-update", "
- * Download sources", "Release notes),一张联系与Project卡;页底一行DataSpeak明", "License证与作者。镜像的开关和列表在「Download sources」页。
+ * 关于 Vexia Zovex:顶Up图标、Name、一句话介绍、Versions(Beta Mark、构建编号);Down面一张Update卡(Check for updates、Auto-update、
+ * Download sources、Release notes),一张联系与Project卡;页底一行DataSpeak明、License证与作者。镜像的开关和列表在「Download sources」页。
  * 外部链接都交给 [onOpenUrl](系统Browser);手动检查的结果到了([UpdateState.manualRounds] 变了)才Notes。
  * [diagnostics] 写出Diagnostics(反馈面板里「Copy diagnostics」点开Preview时在Background线程调)。
  */
@@ -96,7 +96,7 @@ fun AboutScreen(
     onSaveQr: () -> Boolean,
     onOpenLicense: () -> Unit,
     onBack: () -> Unit,
-    diagnostics: () -> String = { " " },
+    diagnostics: () -> String = { "" },
     autoUpdate: Boolean = false,
     onAutoUpdate: (Boolean) -> Unit = {},
     mirrorEnabled: Boolean = false,
@@ -169,7 +169,7 @@ fun AboutScreen(
             Text(AboutCopy.DATA_NOTE, Modifier.padding(bottom = 8.dp), style = VexiaZovexType.Hint, color = c.ink3, textAlign = TextAlign.Center)
             Text(
                 buildAnnotatedString {
-                    val (before, after) = stringResource(R.string.about_released_under).split("%1\$s").let { it[0] to it.getOrElse(1) { " " } }
+                    val (before, after) = stringResource(R.string.about_released_under).split("%1\$s").let { it[0] to it.getOrElse(1) { "" } }
                     append(before)
                     withStyle(SpanStyle(color = c.ink)) { append(AboutCopy.LICENSE_LINK) }
                     append(after)
@@ -225,7 +225,7 @@ private fun Hero(versionName: String, build: String, beta: Boolean) {
     }
 }
 
-/** Line end的Value:转圈", "红点加Text,or一段普通的Value。 */
+/** Line end的Value:转圈、红点加Text,or一段普通的Value。 */
 @Composable
 internal fun RowScope.TrailingValue(v: AboutCopy.CheckValue) {
     if (v.spinner) {
@@ -252,7 +252,7 @@ private fun AboutSheetFrame(title: String, sub: String?, tag: String, onDismiss:
     VexiaZovexSheet(
         onDismissRequest = onDismiss,
     ) {
-        // 面板Content太High(矮屏", "Large字号)时整体能滚,底Down的按钮总够得着
+        // 面板Content太High(矮屏、Large字号)时整体能滚,底Down的按钮总够得着
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp).testTag(tag),
@@ -264,7 +264,7 @@ private fun AboutSheetFrame(title: String, sub: String?, tag: String, onDismiss:
     }
 }
 
-/** UpdateSpeak明(Markdown),浅底", "太长时在框里滚。 */
+/** UpdateSpeak明(Markdown),浅底、太长时在框里滚。 */
 @Composable
 private fun NotesBox(notes: String) {
     val c = VexiaZovexTheme.colors
@@ -298,7 +298,7 @@ private fun ChangelogSheet(latest: ReleaseInfo?, onOpenAll: () -> Unit, onDismis
             Text(AboutCopy.CHANGELOG_EMPTY, Modifier.padding(top = 10.dp), style = VexiaZovexType.Caption, color = c.ink3)
         } else {
             Text(
-                latest.version + (latest.date?.let { " · $it" } ?: " "), Modifier.padding(top = 10.dp),
+                latest.version + (latest.date?.let { " · $it" } ?: ""), Modifier.padding(top = 10.dp),
                 style = VexiaZovexType.Label, color = c.ink,
             )
             if (latest.notes.isNotBlank()) NotesBox(latest.notes)

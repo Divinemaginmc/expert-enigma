@@ -139,7 +139,7 @@ class PhoneSetupFlowTest {
         // Pairing窗口关掉也可能是开关的事
         val closed = BuiltinShellStatus.Failed(BuiltinShellFailure.PairingWindowClosed)
         assertEquals(SetupStep.WirelessDebugging, PhoneSetupFlow.view(switchesOn.copy(wirelessDebugging = null, status = closed)).suspect?.step)
-        // 都读到开着,or是Pairing code不对", "助手起不来:不乱指
+        // 都读到开着,or是Pairing code不对、助手起不来:不乱指
         assertNull(PhoneSetupFlow.view(switchesOn.copy(status = connect)).suspect)
         assertNull(PhoneSetupFlow.view(switchesOn.copy(wirelessDebugging = null, status = BuiltinShellStatus.Failed(BuiltinShellFailure.WrongCode))).suspect)
         assertNull(PhoneSetupFlow.view(switchesOn.copy(wirelessDebugging = null, status = BuiltinShellStatus.Failed(BuiltinShellFailure.HelperStartFailed))).suspect)
@@ -161,7 +161,7 @@ class PhoneSetupFlowTest {
         assertEquals(StepMark.Failed, failed.marks[SetupStep.Connect])
         // 也能回去Pair again
         assertEquals(SetupStep.PairingCode, PhoneSetupFlow.view(atPairing.copy(status = BuiltinShellStatus.Failed(BuiltinShellFailure.HelperStartFailed), revisit = SetupStep.PairingCode)).current)
-        // Connect automatically那一步不能点;Connecting", "已经OK时以助手为准
+        // Connect automatically那一步不能点;Connecting、已经OK时以助手为准
         assertEquals(SetupStep.PairingCode, PhoneSetupFlow.view(atPairing.copy(revisit = SetupStep.Connect)).current)
         assertEquals(SetupPhase.Working, PhoneSetupFlow.view(atPairing.copy(status = BuiltinShellStatus.Connecting, revisit = SetupStep.DeveloperOptions)).phase)
         assertEquals(SetupPhase.Success, PhoneSetupFlow.view(atPairing.copy(status = BuiltinShellStatus.Running, revisit = SetupStep.DeveloperOptions)).phase)
@@ -196,7 +196,7 @@ class PhoneSetupFlowTest {
 
     @Test
     fun usbDebuggingOffBlocksSetupButNotARunningHelper() {
-        // USB debugging关着:Pairing过", "Wireless debugging开着也停在这一步
+        // USB debugging关着:Pairing过、Wireless debugging开着也停在这一步
         val v = PhoneSetupFlow.view(switchesOn.copy(usbDebugging = false, status = BuiltinShellStatus.Connecting))
         assertEquals(SetupStep.UsbDebugging, v.current)
         assertEquals(SetupPhase.Guide, v.phase)
@@ -206,7 +206,7 @@ class PhoneSetupFlowTest {
 
     @Test
     fun turningASwitchOffGoesBackToThatStep() {
-        // Pairing过", "Wireless debugging被关掉:回到那一步,不要求Pair again
+        // Pairing过、Wireless debugging被关掉:回到那一步,不要求Pair again
         val v = PhoneSetupFlow.view(SetupInputs(true, false, BuiltinShellStatus.WirelessDebuggingOff))
         assertEquals(SetupStep.WirelessDebugging, v.current)
         // Developer options被关:哪怕之前Error过,也先回第一步
@@ -298,11 +298,11 @@ class PhoneSetupFlowTest {
         assertEquals("123456", PairingCode.normalize(" 123 456 "))
         assertEquals("123456", PairingCode.normalize("123-456"))
         assertEquals("123456", PairingCode.normalize("１２３４５６"))
-        // 全角空格", "全角横线", "Input法的长短横线
+        // 全角空格、全角横线、Input法的长短横线
         assertEquals("123456", PairingCode.normalize("１２３\u3000４５６"))
         assertEquals("123456", PairingCode.normalize("123－456"))
         assertEquals("123456", PairingCode.normalize("12–34—56"))
-        assertNull(PairingCode.normalize(" "))
+        assertNull(PairingCode.normalize(""))
         assertNull(PairingCode.normalize("123 45"))
         assertNull(PairingCode.normalize("12345"))
         assertNull(PairingCode.normalize("1234567"))
@@ -332,7 +332,7 @@ class PhoneSetupFlowTest {
 
     @Test
     fun usbFallbackIsHiddenInTheNormalFlow() {
-        // Works一路走Down来:每一步", "Connecting", "OK,都不给
+        // Works一路走Down来:每一步、Connecting、OK,都不给
         listOf(
             fresh, fresh.copy(developerOptions = true), atWireless, switchesOn,
             switchesOn.copy(discovery = PairingDiscovery.Found(37000)),
@@ -348,7 +348,7 @@ class PhoneSetupFlowTest {
     @Test
     fun usbFallbackWhenTheSystemHasNoWirelessDebugging() {
         assertTrue(PhoneSetupFlow.view(atWireless.copy(wirelessMissing = true)).usbFallback)
-        // 前两步(Developer options", "USB debugging)Computer启动也要用,没做完时先不给
+        // 前两步(Developer options、USB debugging)Computer启动也要用,没做完时先不给
         assertFalse(PhoneSetupFlow.view(fresh.copy(wirelessMissing = true)).usbFallback)
         // OK了就不给
         assertFalse(PhoneSetupFlow.view(switchesOn.copy(wirelessMissing = true, status = BuiltinShellStatus.Running)).usbFallback)
@@ -391,7 +391,7 @@ class PhoneSetupFlowTest {
             assertEquals(SetupPhase.Failed, v.phase)
             assertTrue(f.name, v.usbFallback)
         }
-        // UserSpeak开了Wireless debugging,助手却读到关着", "不去连
+        // UserSpeak开了Wireless debugging,助手却读到关着、不去连
         val claimed = atWireless.copy(confirmed = setOf(SetupStep.WirelessDebugging), wirelessDebugging = null, status = BuiltinShellStatus.WirelessDebuggingOff)
         val v = PhoneSetupFlow.view(claimed)
         assertEquals(SetupStep.WirelessDebugging, v.suspect?.step)
@@ -413,19 +413,19 @@ class PhoneSetupFlowTest {
         assertFalse(v.usbFallback)
     }
 
-    /** 正在交接(助手Use手", "App 刚起来等它来):ShowConnecting,不因为Wireless debugging is off退回那一步。 */
+    /** 正在交接(助手Use手、App 刚起来等它来):ShowConnecting,不因为Wireless debugging is off退回那一步。 */
     @Test
     fun handoverDoesNotFlipBackToWirelessStep() {
         val v = PhoneSetupFlow.view(usbOnly.copy(status = BuiltinShellStatus.Connecting))
         assertEquals(SetupPhase.Working, v.phase)
         assertNull(v.current)
-        // Pairing过的Phone正在替UserTurn on Wireless debugging", "正在连时也一样
+        // Pairing过的Phone正在替UserTurn on Wireless debugging、正在连时也一样
         assertEquals(SetupPhase.Working, PhoneSetupFlow.view(atWireless.copy(status = BuiltinShellStatus.Connecting)).phase)
         // 前面的开关真被关掉时照旧回那一步
         assertEquals(SetupStep.UsbDebugging, PhoneSetupFlow.view(usbOnly.copy(usbDebugging = false, status = BuiltinShellStatus.Connecting)).current)
     }
 
-    /** 助手停了:停在Connection一步Speak它停了", "给 USB 命令,不引Open Wireless debugging;ThinkPairing的人仍可以点回Pairing那一步。 */
+    /** 助手停了:停在Connection一步Speak它停了、给 USB 命令,不引Open Wireless debugging;ThinkPairing的人仍可以点回Pairing那一步。 */
     @Test
     fun usbHelperStoppedShowsTheCommandNotWirelessDebugging() {
         val stopped = BuiltinShellStatus.Failed(BuiltinShellFailure.UsbHelperStopped)
@@ -446,7 +446,7 @@ class PhoneSetupFlowTest {
         assertTrue(back.revisiting)
     }
 
-    /** Pairing过", "能用Wireless debugging的Phone不受影响:Wireless debugging is off", "助手不在时照旧回到那一步(Open后Automatic连Up)。 */
+    /** Pairing过、能用Wireless debugging的Phone不受影响:Wireless debugging is off、助手不在时照旧回到那一步(Open后Automatic连Up)。 */
     @Test
     fun pairedPhoneStillGoesBackToWirelessStep() {
         val v = PhoneSetupFlow.view(atWireless.copy(status = BuiltinShellStatus.WirelessDebuggingOff, restart = HelperRestart.Wireless))
@@ -465,7 +465,7 @@ class PhoneSetupFlowTest {
         assertNull(v.current)
         assertFalse(v.usbFallback)
         assertTrue(v.markList().all { it == StepMark.Todo })
-        // PairingError过", "点了「Pair again」也一样
+        // PairingError过、点了「Pair again」也一样
         assertEquals(SetupPhase.Unavailable, PhoneSetupFlow.view(noWay.copy(status = BuiltinShellStatus.Failed(BuiltinShellFailure.ConnectFailed))).phase)
         assertEquals(SetupPhase.Unavailable, PhoneSetupFlow.view(noWay.copy(repair = true)).phase)
     }

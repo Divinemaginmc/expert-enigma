@@ -25,7 +25,7 @@ internal class ToolRegistry(
         if (dynamic(tool)) tool.takeIf { it.available(ctx) } else tools[name]
     }
 
-    /** 按Name查Tools的声明(风险", "判定目标……),本任务没提供的也查得到;不认识的为 null。 */
+    /** 按Name查Tools的声明(风险、判定目标……),本任务没提供的也查得到;不认识的为 null。 */
     fun declared(name: String): AgentTool? = declared[name]
 
     private data class RegisteredSlot(val tool: AgentTool, val slot: ToolGroups.Slot)
@@ -51,7 +51,7 @@ internal class ToolRegistry(
         !dynamic(registered.tool) || registered.tool.available(ctx) && registered.tool.offered(ctx)
     }.map { it.slot }
 
-    /** 本任务此刻提供的AllTools(每组都Expand", "全文)。 */
+    /** 本任务此刻提供的AllTools(每组都Expand、全文)。 */
     fun definitions(): List<ToolSpec> = currentSlots().map { it.full }
 
     /** 此刻发给Model的Tools:只Expand [expanded] 里的组(见 [ToolGroups.layout])。 */

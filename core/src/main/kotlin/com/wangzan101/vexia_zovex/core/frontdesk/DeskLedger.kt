@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.frontdesk
 /** 前台派出去的一件任务:[words] 是派单时的User原话,[at] 是派单时刻。 */
 data class DeskTaskEntry(val taskId: String, val title: String, val words: String, val at: Long)
 
-/** 这次Conversations里前台派过的任务,按派单先后;防重复派单", "核对任务编号都看它。线程安全。 */
+/** 这次Conversations里前台派过的任务,按派单先后;防重复派单、核对任务编号都看它。线程安全。 */
 class DeskLedger {
     private val entries = mutableListOf<DeskTaskEntry>()
 
@@ -18,7 +18,7 @@ class DeskLedger {
     @Synchronized
     fun get(taskId: String): DeskTaskEntry? = entries.firstOrNull { it.taskId == taskId }
 
-    /** [since] 及之后派过的", "原话相同(Ignore首尾空白)的Recent一件;None时为 null。 */
+    /** [since] 及之后派过的、原话相同(Ignore首尾空白)的Recent一件;None时为 null。 */
     @Synchronized
     fun find(words: String, since: Long): DeskTaskEntry? {
         val key = words.trim()

@@ -22,14 +22,14 @@ class ElementFusionTest {
     private val scale = 2.0
 
     private fun page(vararg els: String): List<UiElement> =
-        PageTree.parse(" ""{"els":[${els.joinToString(",")}],"vw":400,"vh":800,"dpr":2,"trunc":false,"mut":0}" "", w, h, "w1-1", info).elements
+        PageTree.parse("""{"els":[${els.joinToString(",")}],"vw":400,"vh":800,"dpr":2,"trunc":false,"mut":0}""", w, h, "w1-1", info).elements
 
     private fun el(r: String, n: String, x: Int, y: Int, ww: Int = 100, hh: Int = 30, c: Int = 0, e: Int = 0) =
-        " ""{"r":"$r","n":"$n","x":$x,"y":$y,"w":$ww,"h":$hh,"c":$c,"e":$e,"s":0}" ""
+        """{"r":"$r","n":"$n","x":$x,"y":$y,"w":$ww,"h":$hh,"c":$c,"e":$e,"s":0}"""
 
     private var order = 0
     private fun ax(
-        id: String, backendId: Int?, role: String, name: String = " ", parent: String? = "root", frame: String = MAIN,
+        id: String, backendId: Int?, role: String, name: String = "", parent: String? = "root", frame: String = MAIN,
         ignored: Boolean = false, states: Set<String> = emptySet(),
     ) = AxNode(id, parent, frame, order++, backendId, role, name, ignored, states)
 
@@ -54,7 +54,7 @@ class ElementFusionTest {
     }
 
     @Test fun nameRoleAndStatesComeFromAxWhenBothKnowTheElement() {
-        val p = page(el("button", " ", 10, 10, c = 1), el("link", "首页", 10, 60, c = 1), el("button", "Submit", 10, 110, c = 1))
+        val p = page(el("button", "", 10, 10, c = 1), el("link", "首页", 10, 60, c = 1), el("button", "Submit", 10, 110, c = 1))
         val a = listOf(
             root(),
             ax("1", 11, "button", "Turn offConversations框", states = setOf("focused")),
@@ -75,7 +75,7 @@ class ElementFusionTest {
 
     /** Name按单元截到 80:切点落在 emoji Medium间时退一格,不以半个High代理结尾;不在Medium间的照旧。 */
     @Test fun aNameIsNotCutInsideAnEmoji() {
-        val p = page(el("button", " ", 10, 10, c = 1))
+        val p = page(el("button", "", 10, 10, c = 1))
         fun fused(name: String) = ElementFusion.fuse(input(p, listOf(11), listOf(root(), ax("1", 11, "button", name)))).elements[0].name
         assertEquals("n".repeat(79), fused("n".repeat(79) + "🎉tail"))
         assertEquals("n".repeat(80), fused("n".repeat(80) + "🎉tail"))
@@ -83,7 +83,7 @@ class ElementFusionTest {
     }
 
     @Test fun fieldsKeepThePageNameThatCarriesTheValue() {
-        val p = page(el("textbox", "邮箱：a@b.c", 10, 10, e = 1), el("textbox", "已填 6 位", 10, 60, e = 1), el("textbox", " ", 10, 110, e = 1))
+        val p = page(el("textbox", "邮箱：a@b.c", 10, 10, e = 1), el("textbox", "已填 6 位", 10, 60, e = 1), el("textbox", "", 10, 110, e = 1))
         val a = listOf(root(), ax("1", 1, "textbox", "邮箱"), ax("2", 2, "textbox", "Password"), ax("3", 3, "searchbox", "Search站内"))
         val r = ElementFusion.fuse(input(p, listOf(1, 2, 3), a))
         assertEquals(listOf("邮箱：a@b.c", "已填 6 位", "Search站内"), r.elements.map { it.name })
@@ -138,7 +138,7 @@ class ElementFusionTest {
             ax("xb", 79, "button", "CrossChild", parent = "xroot", frame = XF),
             ax("xt", 80, "StaticText", "CrossChild", parent = "xb", frame = XF),
             ax("xh", 81, "button", "Hidden", parent = "xroot", frame = XF, ignored = true),
-            ax("xx", 82, "generic", " ", parent = "xroot", frame = XF),
+            ax("xx", 82, "generic", "", parent = "xroot", frame = XF),
         )
         val inp = input(
             p, listOf(1, 2, 3), a, owners = mapOf(2 to XF), frames = listOf(Frame(MAIN, null), Frame(XF, MAIN)),
@@ -260,7 +260,7 @@ class ElementFusionTest {
 
     @Test fun budgetDropsLeastUsefulFirstAndCountsThem() {
         val p = page(
-            el("text", " ", 10, 0), el("button", "甲", 10, 40, c = 1), el("text", "Speak明一", 10, 80),
+            el("text", "", 10, 0), el("button", "甲", 10, 40, c = 1), el("text", "Speak明一", 10, 80),
             el("button", "乙", 10, 120, c = 1), el("text", "Speak明二", 10, 160), el("link", "丙", 10, 200, c = 1),
         )
         val r = ElementFusion.fuse(input(p, List(6) { null }, budget = 4))

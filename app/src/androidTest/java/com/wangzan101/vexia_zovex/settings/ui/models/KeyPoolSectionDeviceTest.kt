@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * ProvidersDetails里的密钥区:Title", "每把 Key", "Add行和脚注都按池里 Key 的数量Talk,而且跟着界面Language走
+ * ProvidersDetails里的密钥区:Title、每把 Key、Add行和脚注都按池里 Key 的数量Talk,而且跟着界面Language走
  * (断言写的是简体Chinese;这一块以前是写死的英文)。
  */
 @RunWith(AndroidJUnit4::class)

@@ -7,7 +7,7 @@ import android.os.Bundle;
 
 /**
  * 正在出声的探针页:Open后一直循环Play一段None声的Sound(Play器Status是「在播」,Listen不到),关掉时Stop。
- * 其余同 {@link ShellProbeActivity}(把屏", "任务报给Test)。任务Until时「正在出声的 App Default关掉」用它来测。
+ * 其余同 {@link ShellProbeActivity}(把屏、任务报给Test)。任务Until时「正在出声的 App Default关掉」用它来测。
  */
 public class AudioProbeActivity extends ShellProbeActivity {
     private static final int RATE = 8000;

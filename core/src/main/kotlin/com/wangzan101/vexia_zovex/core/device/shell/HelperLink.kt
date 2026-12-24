@@ -9,8 +9,8 @@ import kotlinx.coroutines.launch
 
 /**
  * 一条到常驻助手的「Connection」:助手进程不跟着解绑Until,Binder 由 [source] 提供(None时为 null)。
- * 对外和按Server绑定的Connection一样:[shell] 只在绑定期间有Value,[dropped] 表示连Up过", "仍需要", "但Now断了。
- * 解绑时用 [release] 让助手撤掉这次绑定留Down的Change动(Virtual display", "Mute", "Clipboard),效果等同于ServerUntil。
+ * 对外和按Server绑定的Connection一样:[shell] 只在绑定期间有Value,[dropped] 表示连Up过、仍需要、但Now断了。
+ * 解绑时用 [release] 让助手撤掉这次绑定留Down的Change动(Virtual display、Mute、Clipboard),效果等同于ServerUntil。
  *
  * [scope] 必须是单线程顺序执行的:解绑的Undo排在之后再绑定的发布前面,New任务建的屏不会被Up一次的Undo误删。
  */

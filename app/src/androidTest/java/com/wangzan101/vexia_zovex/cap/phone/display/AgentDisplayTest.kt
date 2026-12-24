@@ -40,7 +40,7 @@ import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 真机Test:需要Built-in helper在运行(Paired", "Wireless debugging开着)。 */
+/** 真机Test:需要Built-in helper在运行(Paired、Wireless debugging开着)。 */
 @RunWith(AndroidJUnit4::class)
 class AgentDisplayTest {
     // 整个Test类共用一条Connection,与 App 里长期持有一条Connection的用法一致
@@ -286,7 +286,7 @@ class AgentDisplayTest {
             assertNotNull(pollUntil(5_000) { shell.topTaskId(other.displayId).takeIf { it != -1 } })
             val pid = pollUntil(3_000) { shellCommand("pidof $SETTINGS").trim().takeIf { it.isNotEmpty() } }
             assertNotNull(pid)
-            // 另一块屏也是 Vexia Zovex 的屏(代表另一个任务):直接Refuse", "不强停,Back「被别的任务占用」
+            // 另一块屏也是 Vexia Zovex 的屏(代表另一个任务):直接Refuse、不强停,Back「被别的任务占用」
             assertEquals(ShellService.START_IN_USE_BY_OTHER, shell.restartApp(d.displayId, SETTINGS))
             assertEquals("settings process was killed", pid, shellCommand("pidof $SETTINGS").trim())
         } finally {
@@ -333,7 +333,7 @@ class AgentDisplayTest {
         assertNotNull(otherBefore)
         try {
             repeat(2) {
-                // 与真实任务一致:每一轮都有New的 AppMuter", "AudioMute 和独立Records,不能跨任务复用内存里的 muted 集。
+                // 与真实任务一致:每一轮都有New的 AppMuter、AudioMute 和独立Records,不能跨任务复用内存里的 muted 集。
                 var values: Map<String, String?>? = null
                 val store = object : MarkerStore {
                     override fun load() = values

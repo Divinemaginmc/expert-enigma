@@ -6,14 +6,14 @@ import com.wangzan101.vexia_zovex.core.model.TokenEstimate
 data class MemoryBlock(val message: String?, val usedIds: List<String>)
 
 /**
- * 每个任务的Memory块:作为一条UserMessages放在ConversationsUp文之后", "任务原文之前。
+ * 每个任务的Memory块:作为一条UserMessages放在ConversationsUp文之后、任务原文之前。
  *
  * 两种给法:
  * - [Mode.Relevant]:Pin的 + 过阈Value的检索结果(已批准的How-tos单列且有Up限),总长受 [MAX_TOKENS] 约束。Memory多的老How-tos。
  * - [Mode.Full]:一条不落全给(How-tos仍受 [MAX_PROCEDURES] 约束),总长受 [FULL_MAX_TOKENS] 约束。
  *
  * 产品的Default是 [Mode.Auto]:Memory加起来没超过 [FULL_MAX_TOKENS] 就全量注入(How-tos也全给),超了才退回检索。
- * Memory本来就不多(几十条", "几千字),而Now的ModelContext动辄几十万;全量注入不会漏,
+ * Memory本来就不多(几十条、几千字),而Now的ModelContext动辄几十万;全量注入不会漏,
  * 前缀还固定,命MediumContext缓存后比"每次检索出来的都不一样"更便宜。
  * 但Memory涨到几万字以后全塞会把Context吃光,所以保留检索这条退路。
  */
@@ -133,7 +133,7 @@ object MemoryContext {
             header + "\n" + list.withIndex().joinToString("\n") { (i, m) ->
                 "${i + 1}. ${if (m.kind == MemoryKind.procedure) rewrite(m.content) else m.content}" +
                     // Vexia Zovex 自己归纳出来的那几条不是UserSpeak的:这一段的TitleSpeak的是「User告诉You的」,逐条标出来
-                    if (m.source.type == INFERRED) INFERRED_MARK else " "
+                    if (m.source.type == INFERRED) INFERRED_MARK else ""
             }
         }
         return message to (facts + procedures).map { it.id }

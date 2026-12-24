@@ -53,7 +53,7 @@ private class BatchScreen(vararg val screens: List<Pair<String, List<Int>>>) : S
     private fun next(): ActionResult = results.removeFirstOrNull() ?: ActionResult.Ok(changed = true)
     override suspend fun tapRef(ref: String, snapshotId: String): ActionResult { calls += "tapRef $ref $snapshotId"; return next() }
     override suspend fun tapXY(x: Int, y: Int): ActionResult { calls += "tapXY $x $y"; return next() }
-    // Port写完读回过", "一致(真实Port都会读回)
+    // Port写完读回过、一致(真实Port都会读回)
     override suspend fun typeText(ref: String?, snapshotId: String?, text: String): ActionResult {
         calls += "type $text"; return results.removeFirstOrNull() ?: ActionResult.Ok(verification = Verification.MATCH)
     }
@@ -77,7 +77,7 @@ class BatchRunnerTest {
     @Test fun allStepsPassReturnsOk() = runTest {
         val s = BatchScreen(home)
         val d = toolDispatcher(s).also { it.execute(com.wangzan101.vexia_zovex.core.model.Part.ToolCall("o", "phone_observe", "{}")) }
-        val r = runner(d).run(steps(st("phone_tap", " ""{"ref":"@e1","snapshotId":"p1"}" ""), st("phone_type_text", " ""{"text":"咖啡"}" ""), st("phone_back")), "c1", 3).content
+        val r = runner(d).run(steps(st("phone_tap", """{"ref":"@e1","snapshotId":"p1"}"""), st("phone_type_text", """{"text":"咖啡"}"""), st("phone_back")), "c1", 3).content
         assertEquals("true", r.s("ok")); assertEquals(3, r["completed"]!!.jsonPrimitive.int); assertEquals(3, r["total"]!!.jsonPrimitive.int)
         assertEquals(listOf("tapRef @e1 p1", "type 咖啡", "back"), s.calls)
         assertEquals(3, gates)
@@ -114,7 +114,7 @@ class BatchRunnerTest {
         val inbox = com.wangzan101.vexia_zovex.core.run.RunInbox()
         launch { delay(1_000); inbox.send(com.wangzan101.vexia_zovex.core.run.RunInput.Steer("m1", "停一Down")) }
         val r = withContext(inbox.signal) {
-            runner(toolDispatcher(s)).run(steps(st("phone_back"), st("wait", " ""{"seconds":10}" ""), st("phone_back")), "c1").content
+            runner(toolDispatcher(s)).run(steps(st("phone_back"), st("wait", """{"seconds":10}"""), st("phone_back")), "c1").content
         }
         assertEquals(1_000L, currentTime)
         assertEquals(listOf("back"), s.calls)
@@ -161,15 +161,15 @@ class BatchRunnerTest {
 
     @Test fun waitMayBeUnchanged() = runTest {
         val s = BatchScreen(home)
-        val r = runner(toolDispatcher(s)).run(steps(st("wait", " ""{"seconds":0.5}" ""), st("phone_back")), "c1").content
+        val r = runner(toolDispatcher(s)).run(steps(st("wait", """{"seconds":0.5}"""), st("phone_back")), "c1").content
         assertEquals("true", r.s("ok")); assertEquals(listOf("back"), s.calls)
     }
 
     @Test fun stopsBeforeIrreversible() = runTest {
         val s = BatchScreen(home)
         val d = toolDispatcher(s).also { it.execute(com.wangzan101.vexia_zovex.core.model.Part.ToolCall("o", "phone_observe", "{}")) }
-        val r = runner(d).run(steps(st("phone_tap", " ""{"ref":"@e1","snapshotId":"p1"}" ""), st("phone_type_text", " ""{"text":"YouOK"}" ""),
-            st("phone_tap", " ""{"ref":"@e3","snapshotId":"p1"}" "")), "c1").content
+        val r = runner(d).run(steps(st("phone_tap", """{"ref":"@e1","snapshotId":"p1"}"""), st("phone_type_text", """{"text":"YouOK"}"""),
+            st("phone_tap", """{"ref":"@e3","snapshotId":"p1"}""")), "c1").content
         assertEquals("confirmation_required", r.s("error"))
         assertEquals(2, r["completed"]!!.jsonPrimitive.int)
         assertEquals("false", r["steps"]!!.jsonArray.last().jsonObject.s("executed"))
@@ -180,7 +180,7 @@ class BatchRunnerTest {
 
     @Test fun coordinateTapOnSendStopsBefore() = runTest {
         val s = BatchScreen(home)
-        val r = runner(toolDispatcher(s)).run(steps(st("phone_back"), st("phone_tap", " ""{"x":900,"y":950}" "")), "c1").content
+        val r = runner(toolDispatcher(s)).run(steps(st("phone_back"), st("phone_tap", """{"x":900,"y":950}""")), "c1").content
         assertEquals("confirmation_required", r.s("error"))
         assertTrue("Submit订单" in r.s("matched"))
         assertEquals(listOf("back"), s.calls)
@@ -188,7 +188,7 @@ class BatchRunnerTest {
 
     @Test fun blindCoordinateTapStops() = runTest {
         val s = BatchScreen(listOf("Back" to listOf(0, 900, 100, 999)))
-        val r = runner(toolDispatcher(s)).run(steps(st("phone_back"), st("phone_tap", " ""{"x":500,"y":500}" "")), "c1").content
+        val r = runner(toolDispatcher(s)).run(steps(st("phone_back"), st("phone_tap", """{"x":500,"y":500}""")), "c1").content
         assertEquals("target_unresolved", r.s("reason")); assertEquals(listOf("back"), s.calls)
     }
 
@@ -199,7 +199,7 @@ class BatchRunnerTest {
         val s = BatchScreen(before, after)
         val d = toolDispatcher(s, inlineScreen = true)
         d.execute(com.wangzan101.vexia_zovex.core.model.Part.ToolCall("o", "phone_observe", "{}"))
-        val r = runner(d).run(steps(st("phone_tap", " ""{"ref":"@e1","snapshotId":"p1"}" ""), st("phone_tap", " ""{"ref":"@e2","snapshotId":"p1"}" "")), "c1").content
+        val r = runner(d).run(steps(st("phone_tap", """{"ref":"@e1","snapshotId":"p1"}"""), st("phone_tap", """{"ref":"@e2","snapshotId":"p1"}""")), "c1").content
         assertEquals("true", r.s("ok"))
         assertEquals(listOf("tapRef @e1 p1", "tapRef @e3 p2"), s.calls)
         assertEquals("true", r["steps"]!!.jsonArray[1].jsonObject.s("ok"))
@@ -212,10 +212,10 @@ class BatchRunnerTest {
         val d = toolDispatcher(s, visionEnabled = true, adaptiveVision = true, inlineScreen = true)
         assertTrue(d.execute(com.wangzan101.vexia_zovex.core.model.Part.ToolCall("o", "phone_observe", "{}")).images.isEmpty())
         val result = runner(d).run(steps(
-            st("phone_tap", " ""{"ref":"@e1","snapshotId":"p1"}" ""),
-            st("phone_type_text", " ""{"text":"午餐"}" ""),
-            st("phone_tap", " ""{"ref":"@e2","snapshotId":"p1"}" ""),
-            st("phone_type_text", " ""{"text":"350"}" ""),
+            st("phone_tap", """{"ref":"@e1","snapshotId":"p1"}"""),
+            st("phone_type_text", """{"text":"午餐"}"""),
+            st("phone_tap", """{"ref":"@e2","snapshotId":"p1"}"""),
+            st("phone_type_text", """{"text":"350"}"""),
         ), "c1")
         assertEquals("true", result.content.s("ok"))
         assertEquals(listOf("tapRef @e1 p1", "type 午餐", "tapRef @e2 p3", "type 350"), s.calls)
@@ -224,7 +224,7 @@ class BatchRunnerTest {
     }
 
     @Test fun adaptiveBatchStopsBeforeNextStepWhenScreenNeedsImage() = runTest {
-        val unlabeled = listOf(" " to listOf(0, 0, 100, 100), " " to listOf(120, 0, 220, 100))
+        val unlabeled = listOf("" to listOf(0, 0, 100, 100), "" to listOf(120, 0, 220, 100))
         val s = BatchScreen(home, unlabeled)
         val d = toolDispatcher(s, visionEnabled = true, adaptiveVision = true, inlineScreen = true)
         d.execute(com.wangzan101.vexia_zovex.core.model.Part.ToolCall("o", "phone_observe", "{}"))
@@ -236,21 +236,21 @@ class BatchRunnerTest {
 
     @Test fun rejectsNonBatchableTool() {
         val avail = BATCHABLE.toSet() + "finish"
-        val (none, msg) = BatchRunner.parse(" ""{"steps":[{"tool":"phone_back","args":{}},{"tool":"finish","args":{"answer":"x"}}]}" "", avail, BATCHABLE)
+        val (none, msg) = BatchRunner.parse("""{"steps":[{"tool":"phone_back","args":{}},{"tool":"finish","args":{"answer":"x"}}]}""", avail, BATCHABLE)
         assertNull(none); assertTrue(msg!!, "steps[2].tool" in msg && "finish" in msg)
-        assertTrue("steps" in BatchRunner.parse(" ""{"steps":[]}" "", avail, BATCHABLE).second!!)
-        assertEquals(1, BatchRunner.parse(" ""{"steps":[{"tool":"phone_back","args":{}}]}" "", avail, BATCHABLE).first!!.size)
-        assertTrue("expect" in BatchRunner.parse(" ""{"steps":[{"tool":"phone_back","args":{},"expect":"${"x".repeat(201)}"},{"tool":"phone_back","args":{}}]}" "", avail, BATCHABLE).second!!)
+        assertTrue("steps" in BatchRunner.parse("""{"steps":[]}""", avail, BATCHABLE).second!!)
+        assertEquals(1, BatchRunner.parse("""{"steps":[{"tool":"phone_back","args":{}}]}""", avail, BATCHABLE).first!!.size)
+        assertTrue("expect" in BatchRunner.parse("""{"steps":[{"tool":"phone_back","args":{},"expect":"${"x".repeat(201)}"},{"tool":"phone_back","args":{}}]}""", avail, BATCHABLE).second!!)
         // 此刻没提供的Tools(开关关着的 phone_open_link)也不行
-        assertTrue("phone_open_link" in BatchRunner.parse(" ""{"steps":[{"tool":"phone_back","args":{}},{"tool":"phone_open_link","args":{}}]}" "", setOf("phone_back"), BATCHABLE).second!!)
-        assertEquals(2, BatchRunner.parse(" ""{"steps":[{"tool":"phone_back","args":{}},{"tool":"phone_back"}]}" "", avail, BATCHABLE).first!!.size)
+        assertTrue("phone_open_link" in BatchRunner.parse("""{"steps":[{"tool":"phone_back","args":{}},{"tool":"phone_open_link","args":{}}]}""", setOf("phone_back"), BATCHABLE).second!!)
+        assertEquals(2, BatchRunner.parse("""{"steps":[{"tool":"phone_back","args":{}},{"tool":"phone_back"}]}""", avail, BATCHABLE).first!!.size)
     }
 
     @Test fun gateBeforeIrreversibleCheck() = runTest {
         // 等锁屏/被拿走的关卡期间屏幕Use了:同一LocationNow是「Submit订单」,按过关卡之后的屏幕判,不点
         val s = BatchScreen(listOf("Confirm" to listOf(400, 450, 600, 550), "Back" to listOf(0, 900, 100, 999)))
         onGate = { if (gates == 2) s.replaced = listOf("Submit订单" to listOf(400, 450, 600, 550)) }
-        val r = runner(toolDispatcher(s)).run(steps(st("phone_back"), st("phone_tap", " ""{"x":500,"y":500}" "")), "c1").content
+        val r = runner(toolDispatcher(s)).run(steps(st("phone_back"), st("phone_tap", """{"x":500,"y":500}""")), "c1").content
         assertEquals("confirmation_required", r.s("error"))
         assertEquals(listOf("back"), s.calls)
     }
@@ -260,7 +260,7 @@ class BatchRunnerTest {
             val s = BatchScreen(home).also { it.revision = revision; it.stable = stable }
             val d = toolDispatcher(s, inlineScreen = true)
             d.execute(com.wangzan101.vexia_zovex.core.model.Part.ToolCall("o", "phone_observe", "{}"))
-            val tap = st("phone_tap", " ""{"ref":"@e1","snapshotId":"p1"}" "")
+            val tap = st("phone_tap", """{"ref":"@e1","snapshotId":"p1"}""")
             val guards = OperationGuards()
             val batch = BatchRunner(d, guards, ActionExecutor(d, guards, ConfirmationGate(), gate = {},
                 recorder = ActionRecorder(sink)), steerWaiting = {
@@ -279,7 +279,7 @@ class BatchRunnerTest {
     }
 
     @Test fun tapFollowedByAnotherActionOrAnExplicitConditionStillWaits() = runTest {
-        val tap = st("phone_tap", " ""{"ref":"@e1","snapshotId":"p1"}" "")
+        val tap = st("phone_tap", """{"ref":"@e1","snapshotId":"p1"}""")
         for (pair in listOf(steps(tap, st("phone_back")), steps(tap.copy(third = "Search"), tap))) {
             val s = BatchScreen(home).also { it.revision = 1L }
             val d = toolDispatcher(s, inlineScreen = true)
@@ -301,16 +301,16 @@ class BatchRunnerTest {
         val ran = runner(toolDispatcher(BatchScreen(home))).run(steps(st("phone_back", expect = "None的字"), st("phone_back")), "c1").content
         assertEquals("true", ran["steps"]!!.jsonArray.last().jsonObject.s("executed"))
         assertTrue(ran.s("message"), "was run but did not pass its check (expectation_unmet)" in ran.s("message"))
-        val notRun = runner(toolDispatcher(BatchScreen(listOf("Back" to listOf(0, 900, 100, 999))))).run(steps(st("phone_back"), st("phone_tap", " ""{"x":500,"y":500}" "")), "c2").content
+        val notRun = runner(toolDispatcher(BatchScreen(listOf("Back" to listOf(0, 900, 100, 999))))).run(steps(st("phone_back"), st("phone_tap", """{"x":500,"y":500}""")), "c2").content
         assertEquals("false", notRun["steps"]!!.jsonArray.last().jsonObject.s("executed"))
         assertTrue("was not run (target_unresolved)" in notRun.s("message"))
     }
 
     @Test fun withoutConfirmationToolMessageDoesNotAskForIt() = runTest {
-        val r = runner(toolDispatcher(BatchScreen(home)), confirmations = null).run(steps(st("phone_back"), st("phone_tap", " ""{"x":900,"y":950}" "")), "c1").content
+        val r = runner(toolDispatcher(BatchScreen(home)), confirmations = null).run(steps(st("phone_back"), st("phone_tap", """{"x":900,"y":950}""")), "c1").content
         assertEquals("confirmation_required", r.s("error"))
         assertTrue("request_confirmation" !in r.s("message"))
-        val with = runner(toolDispatcher(BatchScreen(home))).run(steps(st("phone_back"), st("phone_tap", " ""{"x":900,"y":950}" "")), "c2").content
+        val with = runner(toolDispatcher(BatchScreen(home))).run(steps(st("phone_back"), st("phone_tap", """{"x":900,"y":950}""")), "c2").content
         assertTrue("request_confirmation" in with.s("message"))
     }
 }

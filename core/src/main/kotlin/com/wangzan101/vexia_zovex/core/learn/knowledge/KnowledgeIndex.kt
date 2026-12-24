@@ -8,7 +8,7 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.system.exitProcess
 
-/** 索引里的一条:App(APP.md)", "站点(SITE.md)orSkills(SKILL.md)的头部;[files] 是同DirectoryDown的Attachments(相对路径)。 */
+/** 索引里的一条:App(APP.md)、站点(SITE.md)orSkills(SKILL.md)的头部;[files] 是同DirectoryDown的Attachments(相对路径)。 */
 @Serializable
 data class IndexEntry(
     val kind: String,
@@ -33,8 +33,8 @@ data class IndexEntry(
 )
 
 /**
- * Built in知识的Directory约定与构建期索引:`knowledge/apps/<id>/APP.md`", "`knowledge/sites/<域名>/SITE.md`", "`skills/<id>/SKILL.md`。
- * 运行时列不了资源Directory,所以构建时扫一遍", "校验头部,写成 [RESOURCE];校验不过构建Error。
+ * Built in知识的Directory约定与构建期索引:`knowledge/apps/<id>/APP.md`、`knowledge/sites/<域名>/SITE.md`、`skills/<id>/SKILL.md`。
+ * 运行时列不了资源Directory,所以构建时扫一遍、校验头部,写成 [RESOURCE];校验不过构建Error。
  */
 object KnowledgeIndex {
     const val RESOURCE = "knowledge/index.json"
@@ -57,7 +57,7 @@ object KnowledgeIndex {
         "name", "display", "description", "packages", "domains", "aliases", "terms", "apps", "sites", "open", "mode", "pace",
         "links", "package_aliases", "assistant", "assistant_entries", "assistant_wait_ms",
     )
-    /** App", "站点头部 pace 能写的Value。 */
+    /** App、站点头部 pace 能写的Value。 */
     val PACES = setOf("careful")
     private val ENTRY_REF = Regex("\\b(app|site|skill):([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)")
 
@@ -108,12 +108,12 @@ object KnowledgeIndex {
             is String -> listOf(v.trim()).filter(String::isNotEmpty)
             else -> emptyList()
         }
-        val name = one("name") ?: run { e("缺少 name"); " " }
+        val name = one("name") ?: run { e("缺少 name"); "" }
         if (name != dir.name) e("name($name)必须与Directory名(${dir.name})一致")
         if (kind == SITE) {
             if (!DOMAIN.matches(name)) e("站点Directory名必须是它的主域名(Small写)")
-        } else if (!PersonalSkills.NAME.matches(name)) e("Name只能用Small写字母", "数字和连字符")
-        val description = one("description") ?: run { e("缺少 description"); " " }
+        } else if (!PersonalSkills.NAME.matches(name)) e("Name只能用Small写字母、数字和连字符")
+        val description = one("description") ?: run { e("缺少 description"); "" }
         if (description.codePointCount(0, description.length) > DESCRIPTION_LIMIT) e("description 超过 $DESCRIPTION_LIMIT 字")
         if (one("display") == null) e("缺少 display")
         if (body.isBlank()) e("正文为空")

@@ -28,7 +28,7 @@ class FileChildRunStoreTest {
         assertEquals(listOf("ended2", "ended3"), FileChildRunStore(file).all().map { it.id }.filter { it != "running" })
     }
 
-    /** 和运行账本", "送达账本一样先写盘再Change内存:写Error时内存仍和盘Up一致,被裁掉的旧Records也还在。 */
+    /** 和运行账本、送达账本一样先写盘再Change内存:写Error时内存仍和盘Up一致,被裁掉的旧Records也还在。 */
     @Test fun failedWriteKeepsTheDiskAndMemoryAtThePreviousCommittedState() {
         val dir = Files.createTempDirectory("child-failure").toFile()
         try {

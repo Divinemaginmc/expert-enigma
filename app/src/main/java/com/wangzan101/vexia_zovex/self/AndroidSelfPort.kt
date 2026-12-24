@@ -40,7 +40,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * 自身Port的安卓实现。只给PhoneUp", "有User的 UI 主任务;每个任务一份,Read onlyStatus + Open展示。
+ * 自身Port的安卓实现。只给PhoneUp、有User的 UI 主任务;每个任务一份,Read onlyStatus + Open展示。
  *
  * 前台走进程内 [SelfUi] 请求(界面在导航栈里开);Background只发Notifications,User点了才进,
  * 不在Background启动 Activity,也不假装User已经看见了。

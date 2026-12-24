@@ -32,7 +32,7 @@ class WebSearchSettingsTest {
         googleSearch: () -> WebSearch? = { null },
     ) = WebSearchSettings(prefs, identityCipher, groundingStatus, googleSearch)
 
-    /** 升级前只存了 enabled", "endpoint", "api_key_encrypted。 */
+    /** 升级前只存了 enabled、endpoint、api_key_encrypted。 */
     private fun legacy(prefs: MemoryPrefs, endpoint: String, key: String) {
         prefs.edit().putBoolean("enabled", true).putString("endpoint", endpoint)
             .putString("api_key_encrypted", Base64.getEncoder().encodeToString(key.toByteArray())).commit()
@@ -99,7 +99,7 @@ class WebSearchSettingsTest {
         val config = settings(prefs).get()
         assertFalse(config.enabled)
         assertEquals(WebSearchProvider.You, config.provider)
-        assertEquals(" ", config.current.apiKey)
+        assertEquals("", config.current.apiKey)
         assertNull(settings(prefs).service())
     }
 

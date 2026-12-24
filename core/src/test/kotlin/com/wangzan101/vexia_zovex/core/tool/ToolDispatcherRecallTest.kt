@@ -35,7 +35,7 @@ class ToolDispatcherRecallTest {
     private var seq = 0
     private fun call(name: String, args: String = "{}") = Part.ToolCall("r${++seq}", name, args)
     private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
-    private suspend fun ToolDispatcher.recall(vararg ids: Int) = execute(call("view_past_screens", " ""{"ids":[${ids.joinToString()}]}" ""))
+    private suspend fun ToolDispatcher.recall(vararg ids: Int) = execute(call("view_past_screens", """{"ids":[${ids.joinToString()}]}"""))
     private fun shots(r: ToolExecution) = r.content["screenshots"]!!.jsonArray.map { it.jsonObject }
 
     @Test fun idsIncrementPerObservation() = runTest {
@@ -43,7 +43,7 @@ class ToolDispatcherRecallTest {
         val ids = (1..3).map { d.execute(call(if (it == 2) "phone_list_elements" else "phone_observe")).content.s("screenshotId").toInt() }
         assertEquals(listOf(1, 2, 3), ids)
         // 动作不占编号
-        d.execute(call("phone_tap", " ""{"x":1,"y":1}" ""))
+        d.execute(call("phone_tap", """{"x":1,"y":1}"""))
         assertEquals("4", d.execute(call("phone_observe")).content.s("screenshotId"))
     }
 
@@ -116,10 +116,10 @@ class ToolDispatcherRecallTest {
         val d = toolDispatcher(CountingScreen())
         d.execute(call("phone_observe"))
         for (a in listOf("[0]", "[-1]", "[1,2,3,4,5,6]", "[]", "[1.5]", "[\"1\"]", "1")) {
-            assertEquals(a, "invalid_arguments", d.execute(call("view_past_screens", " ""{"ids":$a}" "")).content.s("error"))
+            assertEquals(a, "invalid_arguments", d.execute(call("view_past_screens", """{"ids":$a}""")).content.s("error"))
         }
         assertEquals("invalid_arguments", d.execute(call("view_past_screens", "{}")).content.s("error"))
-        assertEquals("true", d.execute(call("view_past_screens", " ""{"ids":[1],"reason":"再看一眼价格"}" "")).content.s("ok"))
+        assertEquals("true", d.execute(call("view_past_screens", """{"ids":[1],"reason":"再看一眼价格"}""")).content.s("ok"))
     }
 
     @Test fun recallImagesKeptOnlyForVisionModel() = runTest {

@@ -17,7 +17,7 @@ class HandoverActivityCounterTest {
         counter.onEvent(0, "a.app", TYPE_VIEW_CLICKED, null, 100)
         counter.onEvent(0, "a.app", TYPE_VIEW_TEXT_CHANGED, null, 200)
         counter.onEvent(0, "a.app", TYPE_VIEW_TEXT_CHANGED, null, 2_300)
-        // 别的屏", "别的Package", "不算Actions的事件都不计
+        // 别的屏、别的Package、不算Actions的事件都不计
         counter.onEvent(9, "a.app", TYPE_VIEW_CLICKED, null, 400)
         counter.onEvent(0, "other.app", TYPE_VIEW_CLICKED, null, 500)
         counter.onEvent(0, "a.app", TYPE_VIEW_FOCUSED, null, 600)
@@ -68,7 +68,7 @@ class HandoverActivityCounterTest {
     fun remembersLastActivitySimpleName() {
         assertNull(counter.lastActivity)
         counter.onEvent(0, "a.app", TYPE_WINDOW_STATE_CHANGED, "a.app.pay.PayActivity", 100)
-        // 别的Package", "别的屏不覆盖
+        // 别的Package、别的屏不覆盖
         counter.onEvent(0, "other.app", TYPE_WINDOW_STATE_CHANGED, "o.MainActivity", 200)
         counter.onEvent(9, "a.app", TYPE_WINDOW_STATE_CHANGED, "a.app.OtherActivity", 300)
         assertEquals("PayActivity", counter.lastActivity)

@@ -55,8 +55,8 @@ class MiniAppsAction(val label: String, val icon: ImageVector, val tag: String, 
 private const val COLUMNS = 4
 
 /**
- * AllMini apps(设计稿 §8.4):顶Up是动作(「New」= 开一个New chat", "Input框预填「"Build me a mini app: "」,再加 [extraActions]),
- * Down面是图标网格,Last used的在前,点一个Open它的界面。登记在Background读:进来时", "回到前台时", "Mini apps的Data变了时重读。
+ * AllMini apps(设计稿 §8.4):顶Up是动作(「New」= 开一个New chat、Input框预填「帮我做一个Mini apps：」,再加 [extraActions]),
+ * Down面是图标网格,Last used的在前,点一个Open它的界面。登记在Background读:进来时、回到前台时、Mini apps的Data变了时重读。
  */
 @Composable
 fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<MiniAppsAction> = emptyList()) {
@@ -77,7 +77,7 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
     val actions = listOf(MiniAppsAction(stringResource(R.string.miniapp_new), VexiaZovexIcons.Plus, "miniapps-new", onNew)) + extraActions
 
     PageScaffold(stringResource(R.string.miniapp_flag_title), onBack, modifier = Modifier.testTag("miniapps-page")) {
-        // 先摆You的Mini apps,New", "Import", "Directory放在Down面
+        // 先摆You的Mini apps,New、Import、Directory放在Down面
         val list = apps
         if (list != null && list.isNotEmpty()) {
             Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -96,7 +96,7 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
     }
 }
 
-/** 网格里的一个:图标在Up", "Name在Down(最多两行)。 */
+/** 网格里的一个:图标在Up、Name在Down(最多两行)。 */
 @Composable
 private fun AppTile(e: MiniAppEntry, modifier: Modifier, onClick: () -> Unit) {
     Column(

@@ -10,7 +10,7 @@ data class CapsuleDock(val side: DockSide = DockSide.Right, val fraction: Float 
 
 /**
  * 胶囊窗口能摆的范围,都是窗口坐标(像素,窗口含四周留给阴影的边):停靠时窗口Left边在 [left],orRight边在 [right];
- * UpDown在 [top]..[bottom] 之间(避开Status栏", "刘海和底部手势条)。拖动时LeftRight可以一直拖到 [edgeLeft]..[edgeRight]
+ * UpDown在 [top]..[bottom] 之间(避开Status栏、刘海和底部手势条)。拖动时LeftRight可以一直拖到 [edgeLeft]..[edgeRight]
  * (看得见的胶囊贴到屏幕边)。
  */
 data class DockArea(
@@ -26,7 +26,7 @@ data class DockArea(
 
     companion object {
         /**
-         * 从屏幕和系统栏算出来:停靠时看得见的胶囊离屏幕LeftRight边 [margin]", "离Status栏和底部手势条 [gap];
+         * 从屏幕和系统栏算出来:停靠时看得见的胶囊离屏幕LeftRight边 [margin]、离Status栏和底部手势条 [gap];
          * [room] 是窗口里留给阴影的那圈边。
          */
         fun of(area: OverlayArea, margin: Int, gap: Int, room: Int) = DockArea(
@@ -41,13 +41,13 @@ data class DockArea(
     }
 }
 
-/** 拖动", "贴边", "按比例摆High度的算法(纯函数,像素)。 */
+/** 拖动、贴边、按比例摆High度的算法(纯函数,像素)。 */
 object CapsuleDocking {
     /** High为 [h] 的窗口按 [fraction] 摆时的Up边。 */
     fun y(fraction: Float, area: DockArea, h: Int): Int = area.top + (fraction.coerceIn(0f, 1f) * range(area, h)).roundToInt()
 
     /**
-     * 这一轮Input法弹出期间摆卡片用的Up边:Up边越Small,键盘越High(拼音候选行", "Tools栏多出来一行)。
+     * 这一轮Input法弹出期间摆卡片用的Up边:Up边越Small,键盘越High(拼音候选行、Tools栏多出来一行)。
      * 变High时马Up跟,卡片Down沿不会被Input法盖住;变矮时只有一Down矮过 [jump](Use了表情面板这类)才跟,
      * 候选行多一行少一行不跟,卡片就不跟着反复变High矮。Input法Collapse([top] 为 null)时清掉,Down次重New记。
      */
@@ -97,10 +97,10 @@ object CapsuleDocking {
 }
 
 /**
- * Expand的卡片摆在哪", "多High(纯函数,像素):卡片很宽,LeftRight居Medium", "只UpDown拖。Conversations卡片固定 [maxHeight] High;任务卡片按ContentHigh,
+ * Expand的卡片摆在哪、多High(纯函数,像素):卡片很宽,LeftRight居Medium、只UpDown拖。Conversations卡片固定 [maxHeight] High;任务卡片按ContentHigh,
  * 最多也是 [maxHeight],超过的在里面滚。Location按卡片的Up边记:Up边在可摆范围里的比例([release]),和胶囊分开记;
  * Up边能摆的范围按Maximum的卡片(窗口High [full],即 [maxHeight] 加UpDown阴影边)算,所以High矮不同的卡片按同一个比例Up边对齐,
- * Use卡片时Up边不动", "往Down长or缩;往Down放不Down(底部手势条", "Input法)时往Up挪到刚OK放Down。转屏后按比例摆回。
+ * Use卡片时Up边不动、往Down长or缩;往Down放不Down(底部手势条、Input法)时往Up挪到刚OK放Down。转屏后按比例摆回。
  */
 object CardDocking {
     /** 卡片Maximum占屏幕High度的比例。 */
@@ -116,7 +116,7 @@ object CardDocking {
         minOf((screenHeight * SHARE).roundToInt(), area.bottom - area.top - 2 * room).coerceAtLeast(0)
 
     /**
-     * 按比例 [fraction] 摆", "High为 [h] 的卡片窗口的Up边:先在没让Input法的范围 [base] 里按Maximum的卡片(窗口High [full])定Up边,
+     * 按比例 [fraction] 摆、High为 [h] 的卡片窗口的Up边:先在没让Input法的范围 [base] 里按Maximum的卡片(窗口High [full])定Up边,
      * 再挪进此刻的范围 [area](往Down放不Down就往Up挪)。
      */
     fun y(fraction: Float, base: DockArea, area: DockArea, full: Int, h: Int): Int =

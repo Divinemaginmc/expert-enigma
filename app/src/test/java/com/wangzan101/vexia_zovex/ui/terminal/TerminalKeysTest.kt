@@ -190,7 +190,7 @@ class TerminalKeysTest {
     }
 
     @Test fun shellSymbolsContainCommonCharactersWithUniqueTags() {
-        val required = listOf("~", "`", "|", "$", "&", ";", ">", "<", "_", "\\", "'", "\" ", "=", ":", "*", "(", ")", "[", "]", "{", "}", "#")
+        val required = listOf("~", "`", "|", "$", "&", ";", ">", "<", "_", "\\", "'", "\"", "=", ":", "*", "(", ")", "[", "]", "{", "}", "#")
         val actual = TerminalShellSymbols.map { it.text }.toSet()
         required.forEach { sym -> assertTrue("missing symbol $sym", sym in actual) }
         assertEquals(TerminalShellSymbols.size, TerminalShellSymbols.map { it.tag }.toSet().size)
@@ -220,7 +220,7 @@ class TerminalKeysTest {
         assertEquals('~', TerminalKeyMapper.singlePrintableAsciiOrNull("~"))
 
         assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull(null))
-        assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull(" "))
+        assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull(""))
         assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("ab"))
         assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("hello"))
         assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("You"))
@@ -290,7 +290,7 @@ class TerminalKeysTest {
         controller.tapCtrl()
         val armed = controller.state.value
 
-        // 汉字", "Chinese词组与英文整词直接透传，不消耗 Ctrl
+        // 汉字、Chinese词组与英文整词直接透传，不消耗 Ctrl
         assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onCommitText("You"))
         assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onCommitText("YouOK"))
         assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onCommitText("hello"))
@@ -318,7 +318,7 @@ class TerminalKeysTest {
         interceptor.onFinishComposingText()
         assertTrue(interceptor.shouldHideSurroundingContext)
         assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onSetComposingText("Chinese"))
-        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onSetComposingText(" "))
+        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onSetComposingText(""))
         assertTrue(interceptor.shouldHideSurroundingContext)
     }
 }

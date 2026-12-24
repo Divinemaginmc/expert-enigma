@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.core.learn.knowledge
 
 /**
- * User常按「种类」Speak的 App(计算器", "备忘录", "Camera……)。各厂商自带的那一个叫法和Package名各不相同,
+ * User常按「种类」Speak的 App(计算器、备忘录、Camera……)。各厂商自带的那一个叫法和Package名各不相同,
  * 所以这里只记种类和人们怎么Speak它;This phoneUp是哪个,问系统([AppKindLookup])or比对PhoneUp的 App Name。
  */
 enum class AppKind(val words: List<String>) {
@@ -23,14 +23,14 @@ enum class AppKind(val words: List<String>) {
     RECORDER(listOf("录音", "錄音", "voice recorder")),
 }
 
-/** This phoneUp系统登记的", "负责某一类的 App Package名(DefaultApply", "角色", "能接这类动作的);查不到为空。 */
+/** This phoneUp系统登记的、负责某一类的 App Package名(DefaultApply、角色、能接这类动作的);查不到为空。 */
 fun interface AppKindLookup {
     suspend fun holders(kind: AppKind): List<String>
 }
 
 /**
- * 开局时找出User这句话可能指的", "This phoneUp装着的 App,作为候选交给Model(省掉先列出All apps 的那一轮)。
- * 只给候选", "不替Model决定", "不Open;都对不Upor太多时不给,Model照旧自己列。
+ * 开局时找出User这句话可能指的、This phoneUp装着的 App,作为候选交给Model(省掉先列出All apps 的那一轮)。
+ * 只给候选、不替Model决定、不Open;都对不Upor太多时不给,Model照旧自己列。
  *
  * 两层,共用一套「这段字算不算在Speak一个 App」的规矩:
  * 1. 话里出现了某个已装 App 的完整Show名;
@@ -61,7 +61,7 @@ object AppCandidates {
         val labels = installed.filter { it.second.trim().length >= 2 }
         // 太泛的Show名不当Name用,那段字留给种类那一层(「New一条笔记」按「笔记」这一类找)
         val named = labels.filter { it.second.trim().lowercase() !in GENERIC_LABELS }
-        // 所有可能算数的片段:已装 App 的Name", "别处(知识条目)认得的Name", "种类Speak法
+        // 所有可能算数的片段:已装 App 的Name、别处(知识条目)认得的Name、种类Speak法
         val raw = mutableListOf<Span>()
         // 片段的长度按转Small写后的写法算(个别字母转Small写后变长,如土耳其语的 İ)
         named.forEach { (pkg, label) ->
@@ -107,7 +107,7 @@ object AppCandidates {
     fun line(candidates: List<Candidate>): String? {
         if (candidates.isEmpty()) return null
         return HEADER + candidates.joinToString(" | ") { c ->
-            "${c.label} (${c.pkg}" + (c.kind?.let { ", ${it.name.lowercase().replace('_', ' ')}" } ?: " ") + ")"
+            "${c.label} (${c.pkg}" + (c.kind?.let { ", ${it.name.lowercase().replace('_', ' ')}" } ?: "") + ")"
         }
     }
 
@@ -132,7 +132,7 @@ object AppCandidates {
 
     private fun Char.isAsciiAlnum() = this in 'a'..'z' || this in '0'..'9'
 
-    /** 太泛", "常在话里当普通词用的Show名:不按Show名算(「Settings一个闹钟」不是要开Settings)。 */
+    /** 太泛、常在话里当普通词用的Show名:不按Show名算(「Settings一个闹钟」不是要开Settings)。 */
     private val GENERIC_LABELS = setOf(
         "Settings", "設定", "settings", "Camera", "相機", "camera", "Phone", "電話", "phone", "信息", "訊息", "messages", "Files", "檔案", "files",
         "Phone", "手機", "音乐", "音樂", "music", "Video", "影片", "videos", "主题", "主題", "themes", "Tools", "tools", "健康", "health",

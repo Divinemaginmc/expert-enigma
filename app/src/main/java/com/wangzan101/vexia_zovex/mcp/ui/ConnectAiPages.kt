@@ -73,7 +73,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
  * 「让 AI 用 Vexia Zovex」各页。别的 AI 都经 MCP 连 Vexia Zovex,路Default是Remote connection(Tailscale),别的路(USB, Wi-Fi, self-hosted gateway)收在「Other ways to connect」。
  * 一层一页:主页顶Up一行是Remote connection(就绪时一行,要处理时Use成Speak明卡),Down面「Connect a new AI」「和 Vexia Zovex 的Conversations」,
  * 再Down面Connected AIs 一个一行(Name后面的Small标签是Connected),点进去是它自己那页;最底Down「Other ways to connect」。
- * 这里只是展示和User动作回调,连法", "鉴权都在 McpRuntime,页面不碰。
+ * 这里只是展示和User动作回调,连法、鉴权都在 McpRuntime,页面不碰。
  */
 
 /** 页内的几页;主页之外都从主页点进去,Back一层一层回来。 */
@@ -86,11 +86,11 @@ internal data class ConnectAiUi(
     val wifi: Boolean,
     val port: Int,
     val addresses: List<String> = emptyList(),
-    /** Down一次Copy要Send去的令牌(CopySetup instructions", "Request headers", "Configuring", "Command line时才算数,Copy完New code)。 */
+    /** Down一次Copy要Send去的令牌(CopySetup instructions、Request headers、Configuring、Command line时才算数,Copy完New code)。 */
     val token: String? = null,
-    /** Remote用 Tailscale(This phone带了它", "没SwitchSelf-hosted gateway);否则Remote是Self-hosted gateway。 */
+    /** Remote用 Tailscale(This phone带了它、没SwitchSelf-hosted gateway);否则Remote是Self-hosted gateway。 */
     val tailscaleMode: Boolean = true,
-    /** 点过「Sign in to Tailscale」", "还没退出。 */
+    /** 点过「Sign in to Tailscale」、还没退出。 */
     val tailscaleOn: Boolean = false,
     val tailscale: TailscaleNode.State = TailscaleNode.State.Off,
     val relayPaired: Boolean = false,
@@ -100,9 +100,9 @@ internal data class ConnectAiUi(
     val publicBase: String? = null,
     /** 经Grant接入的 AI(Web版 AI 走Code那一路)。 */
     val clients: List<OAuthClientInfo> = emptyList(),
-    /** 凭令牌连进来过的 AI(MCP", "Command line),Last used的在前。 */
+    /** 凭令牌连进来过的 AI(MCP、Command line),Last used的在前。 */
     val tokenClients: List<TokenClientInfo> = emptyList(),
-    val code: String = " ",
+    val code: String = "",
     /** 「和 Vexia Zovex 的Conversations」有几段。 */
     val conversations: Int = 0,
     /** 接入的 AI 交来的Conversations(New的在前),单个 AI 那页按Name挑出它的。 */
@@ -110,7 +110,7 @@ internal data class ConnectAiUi(
     /** 点开的是哪个 AI([ConnectedAi.key])。 */
     val selected: String? = null,
     /** 「发一段话」Copy的那段Speak明。 */
-    val prompt: String = " ",
+    val prompt: String = "",
 ) {
     /** Connected AIs:经Code的和凭令牌的放一起,Last used的在前。 */
     val ais: List<ConnectedAi> get() = (clients.map {
@@ -167,7 +167,7 @@ internal data class ConnectAiUi(
     }
 }
 
-/** 怎么接进来的:Code", "Copy的Setup instructions / Request headers / Configuring / Command line令牌", "Old shared token", "USB cable。 */
+/** 怎么接进来的:Code、Copy的Setup instructions / Request headers / Configuring / Command line令牌、Old shared token、USB cable。 */
 internal enum class ConnectHow { Code, Message, Header, Config, Cli, Shared, Usb }
 
 /** 「Connected AIs」里的一个。[key] 是 `oauth:编号` or `token:编号`;[name] 是它报的Name(凭令牌的没报时为空)。 */
@@ -186,7 +186,7 @@ internal sealed interface ConnectHero {
     data class Login(val url: String) : ConnectHero
     data class Funnel(val user: String, val url: String) : ConnectHero
     data object TailscaleFailed : ConnectHero
-    /** 用Self-hosted gateway", "开着但还没连Up。 */
+    /** 用Self-hosted gateway、开着但还没连Up。 */
     data class Gateway(val state: RelayState) : ConnectHero
     /** Remote没开,只开了 USB or Wi-Fi;Address为空时还在开。 */
     data class Local(val address: String?) : ConnectHero
@@ -236,7 +236,7 @@ internal fun ConnectPage.title(): String = stringResource(when (this) {
 internal fun ColumnScope.ConnectHome(ui: ConnectAiUi, a: ConnectActions, busy: Boolean = false, now: Long = System.currentTimeMillis()) {
     Hero(ui, a, busy)
     val ais = ui.ais
-    // 还没开OK(Sign in", "开公网这几步)又None AI 时,整页只有Up面那张Steer卡
+    // 还没开OK(Sign in、开公网这几步)又None AI 时,整页只有Up面那张Steer卡
     val setup = ui.hero.let { it is ConnectHero.Off || it is ConnectHero.Login || it is ConnectHero.Funnel || it is ConnectHero.Starting }
     if (!setup || ais.isNotEmpty()) {
         Spacer(Modifier.height(4.dp))
@@ -302,7 +302,7 @@ private fun Hero(ui: ConnectAiUi, a: ConnectActions, busy: Boolean) {
     val open = if (ui.tailscaleMode) a.startTailscale else ({ a.go(ConnectPage.Gateway) })
     GroupCard(Modifier.testTag("connect-hero")) {
         when (h) {
-            // 就绪时只要一行:Address在「Connect a new AI」里拿,Account", "退出在点进去的那页
+            // 就绪时只要一行:Address在「Connect a new AI」里拿,Account、退出在点进去的那页
             is ConnectHero.Ready -> ListRow(VexiaZovexIcons.Globe, stringResource(R.string.mcp_relay_row), first = true, tone = TileTone.Ok,
                 onClick = { a.go(if (ui.tailscaleMode) ConnectPage.Remote else ConnectPage.Gateway) },
                 modifier = Modifier.testTag("connect-remote")) {
@@ -381,7 +381,7 @@ private fun Cancel(busy: Boolean, onCancel: () -> Unit) {
     }
 }
 
-/** 行Right边的灰胶囊:点了做一件事(Copy", "New code", "Turn on)。整个「让 AI 用 Vexia Zovex」只用这一种按钮Look。 */
+/** 行Right边的灰胶囊:点了做一件事(Copy、New code、Turn on)。整个「让 AI 用 Vexia Zovex」只用这一种按钮Look。 */
 @Composable
 private fun Pill(text: String, onClick: () -> Unit, tag: String? = null, enabled: Boolean = true) {
     VexiaZovexButton(text, onClick, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = enabled,
@@ -395,7 +395,7 @@ private fun Danger(text: String, onClick: () -> Unit, tag: String? = null) {
         .padding(horizontal = 6.dp, vertical = 6.dp), style = VexiaZovexType.Body, color = VexiaZovexTheme.colors.bad)
 }
 
-/** 一行:可选的Title,Down面一个等宽的Value(Address", "令牌),Right边「Copy」。 */
+/** 一行:可选的Title,Down面一个等宽的Value(Address、令牌),Right边「Copy」。 */
 @Composable
 private fun ValueRow(title: String?, value: String, copy: (String) -> Unit, shown: String = value, tag: String? = null,
                      copyTag: String? = tag?.let { "$it-action" }, enabled: Boolean = true, more: @Composable () -> Unit = {}) {
@@ -474,7 +474,7 @@ internal fun ColumnScope.ConnectRemote(ui: ConnectAiUi, a: ConnectActions, busy:
 
 // ---- 一个 AI ----
 
-/** 它是谁", "Set up with", "交来的Conversations,最Down面Remove。用以前共用令牌的,Remove会连着别的一起断开,先问一句。 */
+/** 它是谁、Set up with、交来的Conversations,最Down面Remove。用以前共用令牌的,Remove会连着别的一起断开,先问一句。 */
 @Composable
 internal fun ColumnScope.ConnectAiDetail(ui: ConnectAiUi, a: ConnectActions, now: Long = System.currentTimeMillis()) {
     val context = LocalContext.current
@@ -555,7 +555,7 @@ private fun clientLabel(raw: String): String = when (raw.lowercase()) {
 
 /**
  * Connect a new AI:顶Up一段话Speak能接哪些 AI,Down面三种接法三选一(不按产品分:同一个 AI 往往几种都行),按用得多少排:
- * Enter the address and token", "只填URL加Code", "发一段Setup instructions。块与块之间写「or」,Title前是图标不是序号,读起来不是三步。
+ * Enter the address and token、只填URL加Code、发一段Setup instructions。块与块之间写「or」,Title前是图标不是序号,读起来不是三步。
  */
 @Composable
 internal fun ColumnScope.ConnectAdd(ui: ConnectAiUi, a: ConnectActions) {

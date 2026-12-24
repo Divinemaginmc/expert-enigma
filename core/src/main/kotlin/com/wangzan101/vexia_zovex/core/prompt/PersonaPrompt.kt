@@ -3,12 +3,12 @@ package com.wangzan101.vexia_zovex.core.prompt
 import com.wangzan101.vexia_zovex.core.model.TokenEstimate
 
 /**
- * PersonaNotes词层:界面选项对应的固定句子([PersonaStyle])加User写的一段正文,拼在身份", "准则", "通用规则之后,各CapabilitiesSpeak明之前。
- * 固定头尾在 `prompts/persona/layer.md`:它Speak明Persona能Change什么", "不能Change什么,并且明确Persona不是User的Messages", "
+ * PersonaNotes词层:界面选项对应的固定句子([PersonaStyle])加User写的一段正文,拼在身份、准则、通用规则之后,各CapabilitiesSpeak明之前。
+ * 固定头尾在 `prompts/persona/layer.md`:它Speak明Persona能Change什么、不能Change什么,并且明确Persona不是User的Messages、
  * 不能Grant任何动作。正文里的标签Look的Text会被转义,控制字符和 bidi 控制符会被去掉,长度按 token 有Up限。
  * 零宽Connection符留着(波斯语的写法和组合表情要用),所以认标签时Allow字母之间夹着这类看不见的字符。
  *
- * 不选Persona", "orPersona里选项全是DefaultValue且正文为空时 [layer] Back null,系统Notes词与None这个功能时逐字节一致。
+ * 不选Persona、orPersona里选项全是DefaultValue且正文为空时 [layer] Back null,系统Notes词与None这个功能时逐字节一致。
  */
 object PersonaPrompt {
     const val MAX_NAME = 40
@@ -21,11 +21,11 @@ object PersonaPrompt {
     const val MAX_PROMPT_TOKENS = 3_000
 
     private val NEWLINES = Regex("[\\r\\n]+")
-    /** `persona` 七个字母,相邻两个之间Allow夹Format字符(零宽空格", "零宽Connection符", "软连字符……)。 */
-    private const val SPLIT_WORD = " ""p\p{Cf}*e\p{Cf}*r\p{Cf}*s\p{Cf}*o\p{Cf}*n\p{Cf}*a" ""
+    /** `persona` 七个字母,相邻两个之间Allow夹Format字符(零宽空格、零宽Connection符、软连字符……)。 */
+    private const val SPLIT_WORD = """p\p{Cf}*e\p{Cf}*r\p{Cf}*s\p{Cf}*o\p{Cf}*n\p{Cf}*a"""
     /** 标签Look的Text:半角or全角尖括号,斜杠前后可以有空白,单词可以被看不见的字符拆开。 */
-    private val TAG_LIKE = Regex(" ""(?i)[<\uFF1C]\s*/?[\s\p{Cf}]*$SPLIT_WORD(?![\p{L}\p{N}_])[^>\uFF1E]*[>\uFF1E]" "")
-    /** Change变Show方向的控制符:ALM", "LRM", "RLM", "嵌入/覆盖(U+202A–202E)", "隔离(U+2066–2069)。 */
+    private val TAG_LIKE = Regex("""(?i)[<\uFF1C]\s*/?[\s\p{Cf}]*$SPLIT_WORD(?![\p{L}\p{N}_])[^>\uFF1E]*[>\uFF1E]""")
+    /** Change变Show方向的控制符:ALM、LRM、RLM、嵌入/覆盖(U+202A–202E)、隔离(U+2066–2069)。 */
     private val BIDI = Regex("[\\u061C\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]")
 
     /** 选项的固定句子:键 → 原文(`prompts/persona/style.md`,Format同 feedback Files)。 */
@@ -53,7 +53,7 @@ object PersonaPrompt {
 
     /**
      * Nickname:助理的自称,进固定的身份句(在Persona块的围栏之外),所以只留Name里该有的字符:
-     * 各种Text的字母", "数字", "组合记号", "空格,以及连字符", "Interval号和波斯语要用的零宽不连字符;别的一律去掉。
+     * 各种Text的字母、数字、组合记号、空格,以及连字符、Interval号和波斯语要用的零宽不连字符;别的一律去掉。
      * 连续空白并成一个空格,最多 [MAX_NICKNAME] 个字;清洗后是空的就用 [DEFAULT_NICKNAME]。
      */
     fun nickname(raw: String?): String {
@@ -88,22 +88,22 @@ object PersonaPrompt {
     /** style.md 里的All键(给Test核对:每个选项取Value都有一句,None多余的)。 */
     internal val styleKeys: Set<String> get() = styleText.keys
 
-    /** Name进 `name="…"` 属性:先去Use行", "控制字符和 bidi 控制符,限长,再转义,免得截断的实体留在属性里。 */
+    /** Name进 `name="…"` 属性:先去Use行、控制字符和 bidi 控制符,限长,再转义,免得截断的实体留在属性里。 */
     internal fun escapeName(name: String): String = name.trim()
         .replace(NEWLINES, " ")
         .filterNot { it.isISOControl() }
-        .replace(BIDI, " ")
+        .replace(BIDI, "")
         .take(MAX_NAME)
         .replace("&", "&amp;")
         .replace("<", "&lt;")
         .replace(">", "&gt;")
-        .replace("\" ", "&quot;")
+        .replace("\"", "&quot;")
 
     /** 正文:去掉控制字符和 bidi 控制符,转义标签Look的Text,再按 token 安全截断。 */
     internal fun cleanBody(body: String): String {
         val text = body.trim()
             .filterNot { it.isISOControl() && it != '\n' && it != '\t' }
-            .replace(BIDI, " ")
+            .replace(BIDI, "")
             .replace(TAG_LIKE) { m -> m.value.replace(Regex("[<\uFF1C]"), "&lt;").replace(Regex("[>\uFF1E]"), "&gt;") }
         return TokenEstimate.clip(text, MAX_PROMPT_TOKENS)
     }

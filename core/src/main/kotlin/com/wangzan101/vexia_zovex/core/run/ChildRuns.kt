@@ -17,7 +17,7 @@ import kotlinx.serialization.json.Json
 @Serializable data class ChildRecord(val id: String, val parentId: String, val phase: ChildPhase,
     val result: String? = null, val atMs: Long,
     /** 派Down去的问题;界面Up一行字Speak清这个子任务在干什么。 */
-    val goal: String = " ")
+    val goal: String = "")
 
 interface ChildRunStore {
     fun save(record: ChildRecord)

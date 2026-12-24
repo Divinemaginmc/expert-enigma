@@ -29,7 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import com.wangzan101.vexia_zovex.a11y.VexiaZovexAccessibilityService
 
-/** 真机Test:需要Built-in helper在运行(Paired", "Wireless debugging开着),且 Vexia Zovex Accessibility serviceOn。 */
+/** 真机Test:需要Built-in helper在运行(Paired、Wireless debugging开着),且 Vexia Zovex Accessibility serviceOn。 */
 @RunWith(AndroidJUnit4::class)
 class A11yOnDisplayTest {
     companion object {
@@ -53,7 +53,7 @@ class A11yOnDisplayTest {
         }
 
         /**
-         * 启动Test时系统会强停本 App,Accessibility service随之被记为「已崩溃」", "不再Automatic重绑。
+         * 启动Test时系统会强停本 App,Accessibility service随之被记为「已崩溃」、不再Automatic重绑。
          * On时把它从Turn on列表里摘Down再放回,促使系统Link again到当Forward程;没Turn on就不动。
          */
         private fun rebindAccessibility() {
@@ -63,7 +63,7 @@ class A11yOnDisplayTest {
             val enabled = shellCommand("settings get secure $key").trim().split(':')
             if (vexia_zovex !in enabled) return
             try {
-                shellCommand("settings put secure $key ${enabled.filter { it != vexia_zovex }.joinToString(":").ifEmpty { "\"\" " }}")
+                shellCommand("settings put secure $key ${enabled.filter { it != vexia_zovex }.joinToString(":").ifEmpty { "\"\"" }}")
                 Thread.sleep(500)
             } finally {
                 // None论如何Restore原来的完整列表(含Other App 的Server)

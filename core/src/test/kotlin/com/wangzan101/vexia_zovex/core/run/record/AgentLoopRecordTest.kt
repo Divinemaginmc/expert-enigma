@@ -44,7 +44,7 @@ class AgentLoopRecordTest {
     @Test fun emitsStartReplyResultEnd() {
         val m = FakeModel(
             reply(Part.Text("先Take a look"), call("phone_observe")),
-            reply(call("phone_tap", " ""{"x":500,"y":500}" "")),
+            reply(call("phone_tap", """{"x":500,"y":500}""")),
             com.wangzan101.vexia_zovex.core.testing.answerReply("OK了"),
         )
         // 开局各段耗时(opening_ms)另有Test,这里不看
@@ -135,7 +135,7 @@ class AgentLoopRecordTest {
 
     @Test fun passwordTypedIntoSecretFieldMasked() {
         val screen = FakeScreen().apply { result = ActionResult.Ok(secret = true) }
-        val m = FakeModel(reply(call("phone_type_text", " ""{"text":"hunter2"}" "")), com.wangzan101.vexia_zovex.core.testing.answerReply("x"))
+        val m = FakeModel(reply(call("phone_type_text", """{"text":"hunter2"}""")), com.wangzan101.vexia_zovex.core.testing.answerReply("x"))
         val ev = run(m, screen).events
         val r = ev.filterIsInstance<RunEvent.ModelReply>().first()
         assertFalse(r.argsJson!!.contains("hunter2"))
@@ -144,14 +144,14 @@ class AgentLoopRecordTest {
     }
 
     @Test fun typedTextKeptOnlyWhenPortSaysNotSecret() {
-        val m = FakeModel(reply(call("phone_type_text", " ""{"text":"天气"}" "")), com.wangzan101.vexia_zovex.core.testing.answerReply("x"))
+        val m = FakeModel(reply(call("phone_type_text", """{"text":"天气"}""")), com.wangzan101.vexia_zovex.core.testing.answerReply("x"))
         val r = run(m).events.filterIsInstance<RunEvent.ModelReply>().first()
         assertTrue(r.argsJson!!.contains("天气"))
     }
 
     @Test fun failedTypeTextMasked() {
         val screen = FakeScreen().apply { result = ActionResult.Failed("no_focus") }
-        val m = FakeModel(reply(call("phone_type_text", " ""{"text":"hunter2"}" "")), com.wangzan101.vexia_zovex.core.testing.answerReply("x"))
+        val m = FakeModel(reply(call("phone_type_text", """{"text":"hunter2"}""")), com.wangzan101.vexia_zovex.core.testing.answerReply("x"))
         val ev = run(m, screen).events
         assertTrue(ev.none { it.toString().contains("hunter2") })
         assertTrue(ev.filterIsInstance<RunEvent.ModelReply>().first().argsJson!!.contains("***"))
@@ -159,7 +159,7 @@ class AgentLoopRecordTest {
 
     @Test fun guardStopBeforeExecutionMasked() {
         // 同一个Input反复做，只有实际界面不变才会被守卫叫停；Records仍要脱敏
-        val m = FakeModel(reply(call("phone_type_text", " ""{"text":"hunter2"}" "")), repeatLast = true)
+        val m = FakeModel(reply(call("phone_type_text", """{"text":"hunter2"}""")), repeatLast = true)
         val ev = run(m, FakeScreen().apply { result = ActionResult.Ok(changed = false, secret = true) }).events
         val end = ev.last() as RunEvent.TaskEnded
         assertEquals("failed", end.outcome)
@@ -202,13 +202,13 @@ class AgentLoopRecordTest {
             assertFalse(line.contains('\n'))
             assertEquals(e, RunEvent.decode(line))
         }
-        assertTrue(RunEvent.encode(all[0]).contains("\"type\":\"task_started\" "))
+        assertTrue(RunEvent.encode(all[0]).contains("\"type\":\"task_started\""))
     }
 
     @Test fun oldScreenEventsDecodeAsObservationAndMedia() {
-        val read = RunEvent.decode(" ""{"type":"screen_text","atMs":7,"step":2,"app":"com.x","names":["Search","结果"],"inputs":["关键字"],"focused":"关键字"}" "")
+        val read = RunEvent.decode("""{"type":"screen_text","atMs":7,"step":2,"app":"com.x","names":["Search","结果"],"inputs":["关键字"],"focused":"关键字"}""")
         assertEquals(RunEvent.Observed(7, 2, "Search\n结果", source = "phone", place = Place.app("com.x"), inputs = listOf("关键字"), focused = "关键字"), read)
-        val frame = RunEvent.decode(" ""{"type":"screen_saved","atMs":8,"step":2,"screenshotId":3,"app":"com.x"}" "")
+        val frame = RunEvent.decode("""{"type":"screen_saved","atMs":8,"step":2,"screenshotId":3,"app":"com.x"}""")
         assertEquals(RunEvent.Media(8, 3, 2, "com.x"), frame)
     }
 
@@ -217,7 +217,7 @@ class AgentLoopRecordTest {
         val screen = object : ScreenPort by FakeScreen() {
             override suspend fun snapshot() = ScreenSnapshot("s1", "com.x", els, 1080, 2400)
         }
-        val m = FakeModel(reply(call("phone_observe")), reply(call("phone_tap", " ""{"x":1,"y":1}" "")), com.wangzan101.vexia_zovex.core.testing.answerReply("x"))
+        val m = FakeModel(reply(call("phone_observe")), reply(call("phone_tap", """{"x":1,"y":1}""")), com.wangzan101.vexia_zovex.core.testing.answerReply("x"))
         val texts = run(m, screen).events.filterIsInstance<RunEvent.Observed>()
         // 读界面记一份(和账本里那一条一样,带编号);tap 带回的那一屏也记(见 actionReturnedScreenIsRecorded)
         assertEquals(1, texts[0].step)
@@ -232,12 +232,12 @@ class AgentLoopRecordTest {
             val screen = object : ScreenPort by FakeScreen() {
                 override suspend fun snapshot() = ScreenSnapshot("s1", "com.x", els, 1080, 2400)
             }
-            val m = FakeModel(reply(call("phone_tap", " ""{"x":1,"y":1}" "")), com.wangzan101.vexia_zovex.core.testing.answerReply("Tomorrow晴 25 度"))
+            val m = FakeModel(reply(call("phone_tap", """{"x":1,"y":1}""")), com.wangzan101.vexia_zovex.core.testing.answerReply("Tomorrow晴 25 度"))
             val sink = run(m, screen, vision = vision, inline = inline)
             val texts = sink.events.filterIsInstance<RunEvent.Observed>()
             assertEquals("inline=$inline vision=$vision", listOf("Current App:com.x", "Tomorrow晴 25 度"), texts.single().text.lines())
             // 评测取证据的口径能找到只出Now动作带回的屏幕里的答案
-            assertTrue(com.wangzan101.vexia_zovex.core.eval.Checks.grounded("Tomorrow晴 25 度", com.wangzan101.vexia_zovex.core.eval.RunFacts.evidence(sink.events, TOOLS, " ", "Tomorrow晴 25 度"), 1))
+            assertTrue(com.wangzan101.vexia_zovex.core.eval.Checks.grounded("Tomorrow晴 25 度", com.wangzan101.vexia_zovex.core.eval.RunFacts.evidence(sink.events, TOOLS, "", "Tomorrow晴 25 度"), 1))
         }
     }
 
@@ -254,16 +254,16 @@ class AgentLoopRecordTest {
         assertTrue(t.text.length <= EvidenceLedger.READ_CHARS)
     }
 
-    // NewRecords里每条进账的观察都Remember了:离线重建的账本和运行时的一模一样(读界面", "动作带回的界面", "命令Output", "Tools事实)
+    // NewRecords里每条进账的观察都Remember了:离线重建的账本和运行时的一模一样(读界面、动作带回的界面、命令Output、Tools事实)
     @Test fun recordedObservationsRebuildTheSameLedger() {
         val sb = com.wangzan101.vexia_zovex.core.cap.sandbox.FakeSandbox().apply {
             next = { r -> com.wangzan101.vexia_zovex.core.cap.sandbox.CommandResult(0, false, false, 10, "共 42 行 ${r.argv}", 0, false) }
         }
         val m = FakeModel(
             reply(call("phone_observe")),
-            reply(call("phone_launch_app", " ""{"package":"com.x"}" "")),
-            reply(call("phone_tap", " ""{"x":1,"y":1}" "")),
-            reply(call("run_command", " ""{"command":"wc -l data.csv"}" "")),
+            reply(call("phone_launch_app", """{"package":"com.x"}""")),
+            reply(call("phone_tap", """{"x":1,"y":1}""")),
+            reply(call("run_command", """{"command":"wc -l data.csv"}""")),
             com.wangzan101.vexia_zovex.core.testing.answerReply("共 42 行"),
         )
         val sink = ListSink()
@@ -279,8 +279,8 @@ class AgentLoopRecordTest {
 
     @Test fun barrierEventRecorded() {
         val m = FakeModel(
-            reply(call("handle_obstacle", " ""{"kind":"access_blocked","reason":"Actions频繁"}" "")),
-            reply(call("handle_obstacle", " ""{"kind":"bogus"}" "")),
+            reply(call("handle_obstacle", """{"kind":"access_blocked","reason":"Actions频繁"}""")),
+            reply(call("handle_obstacle", """{"kind":"bogus"}""")),
             com.wangzan101.vexia_zovex.core.testing.answerReply("x"),
         )
         // 开局各段耗时(opening_ms)另有Test,这里不看

@@ -7,7 +7,7 @@ import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 
-/** Settings › Network proxy:可能带AccountPassword,加密存成Files", "不落明文;Address先核对再存;给人看的写法Don’t sendAccountPassword;旧版只给容器Time taken存的那份照样接Up。 */
+/** Settings › Network proxy:可能带AccountPassword,加密存成Files、不落明文;Address先核对再存;给人看的写法Don’t sendAccountPassword;旧版只给容器Time taken存的那份照样接Up。 */
 class NetProxyStoreTest {
     private val dir: File = Files.createTempDirectory("proxy").toFile()
 
@@ -32,9 +32,9 @@ class NetProxyStoreTest {
         val store = NetProxyStore(dir, cipher)
         store.set("socks5://127.0.0.1:1080")
         store.set("  ")
-        assertEquals(" ", store.get())
+        assertEquals("", store.get())
         assertFalse(File(dir, "net-proxy.bin").exists())
-        assertEquals(" ", NetProxyStore(dir, cipher).get())
+        assertEquals("", NetProxyStore(dir, cipher).get())
     }
 
     /** 解不开(密钥没了)当没设,不让命令带着乱码去连。 */
@@ -44,11 +44,11 @@ class NetProxyStoreTest {
             override fun encrypt(plain: ByteArray) = plain
             override fun decrypt(data: ByteArray): ByteArray = throw IllegalStateException("key gone")
         }
-        assertEquals(" ", NetProxyStore(dir, broken).get())
+        assertEquals("", NetProxyStore(dir, broken).get())
     }
 
     @Test fun onlyProxyAddressesAreAccepted() {
-        for (ok in listOf(" ", "http://127.0.0.1:7890", "https://proxy.example.com:443", "socks5h://u:p@[::1]:1080", "HTTP://host:80/")) {
+        for (ok in listOf("", "http://127.0.0.1:7890", "https://proxy.example.com:443", "socks5h://u:p@[::1]:1080", "HTTP://host:80/")) {
             assertTrue(ok, NetProxyStore.valid(ok))
         }
         for (bad in listOf("127.0.0.1:7890", "ftp://h:21", "http://host", "http://host:0", "http://host:70000", "http://h:80/path", "http://h :80", "http://h:80?x=1")) {
@@ -67,7 +67,7 @@ class NetProxyStoreTest {
         override fun decrypt(data: ByteArray) = ByteArray(data.size) { (data[it] - 1).toByte() }
     }
 
-    /** 旧版只给容器Time taken存的代理:升级后照样读得出,Change存成NewFiles", "删掉旧的,之后只认New的。 */
+    /** 旧版只给容器Time taken存的代理:升级后照样读得出,Change存成NewFiles、删掉旧的,之后只认New的。 */
     @Test fun containerOnlySettingIsCarriedOver() {
         val old = File(dir, "container-proxy.bin")
         old.writeBytes(legacyCipher.encrypt("socks5://bob:pw@10.0.0.9:1080".toByteArray()))
@@ -97,6 +97,6 @@ class NetProxyStoreTest {
             override fun encrypt(plain: ByteArray) = plain
             override fun decrypt(data: ByteArray): ByteArray = throw IllegalStateException("key gone")
         }
-        assertEquals(" ", NetProxyStore(dir, cipher, broken).get())
+        assertEquals("", NetProxyStore(dir, cipher, broken).get())
     }
 }

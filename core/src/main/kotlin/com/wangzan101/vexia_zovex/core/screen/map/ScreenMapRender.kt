@@ -7,7 +7,7 @@ package com.wangzan101.vexia_zovex.core.screen.map
 object ScreenMapRender {
     /** YouNow在哪个屏；认不出Back空串。 */
     fun renderPosition(graph: ScreenGraph, currentId: String?): String {
-        val node = currentId?.let { graph.nodes[it] } ?: return " "
+        val node = currentId?.let { graph.nodes[it] } ?: return ""
         return "YouNow在「${label(node)}」屏"
     }
 
@@ -23,11 +23,11 @@ object ScreenMapRender {
     }
 
     /**
-     * 屏清单 + 从Current屏出发的路。超 [maxScreens] 截屏清单", "超 [maxChars] 截整段。
+     * 屏清单 + 从Current屏出发的路。超 [maxScreens] 截屏清单、超 [maxChars] 截整段。
      * 图空Back空串。
      */
     fun renderMap(graph: ScreenGraph, currentId: String?, maxScreens: Int = 12, maxChars: Int = 1200): String {
-        if (graph.nodes.isEmpty()) return " "
+        if (graph.nodes.isEmpty()) return ""
         val lines = mutableListOf<String>()
         val all = graph.nodes.values.sortedBy { label(it) }
         lines.add("屏（${all.size}）：" + all.take(maxScreens).joinToString(" / ") { label(it) })
@@ -49,5 +49,5 @@ object ScreenMapRender {
     }
 
     private fun label(node: ScreenNode): String =
-        node.anchors.keys.sorted().joinToString("", "").ifEmpty { node.id.take(8) }
+        node.anchors.keys.sorted().joinToString("、").ifEmpty { node.id.take(8) }
 }

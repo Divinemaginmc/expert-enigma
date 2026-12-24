@@ -13,7 +13,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Ollama 的Search", "抓取的请求形状和解析;直接取一页读成Text;取不到时Speak清楚原因。 */
+/** Ollama 的Search、抓取的请求形状和解析;直接取一页读成Text;取不到时Speak清楚原因。 */
 class OllamaAndDirectFetchTest {
     private val client = OkHttpClient()
 
@@ -31,10 +31,10 @@ class OllamaAndDirectFetchTest {
 
     // ---------- Ollama Search ----------
 
-    @Test fun ollamaSearchIsABearerPostWithQueryAndMaxResults() = withServer(json(" ""{"results":[
+    @Test fun ollamaSearchIsABearerPostWithQueryAndMaxResults() = withServer(json("""{"results":[
         {"title":"Ollama","url":"https://ollama.com/","content":"Cloud models are now available"},
-        {"title":" ","url":" ","content":"no url"},
-        {"title":"Docs","url":"https://docs.ollama.com/","content":"Docs"}]}" "")) { server ->
+        {"title":"","url":"","content":"no url"},
+        {"title":"Docs","url":"https://docs.ollama.com/","content":"Docs"}]}""")) { server ->
         val result = OllamaSearch(" ollama-key ", client, server.url("/api/web_search")).search("what is ollama?", 3)
         val request = server.takeRequest()
         assertEquals("POST", request.method)
@@ -49,27 +49,27 @@ class OllamaAndDirectFetchTest {
         )
     }
 
-    @Test fun ollamaSearchAsksForAtMostTen() = withServer(json(" ""{"results":[]}" "")) { server ->
+    @Test fun ollamaSearchAsksForAtMostTen() = withServer(json("""{"results":[]}""")) { server ->
         OllamaSearch("k", client, server.url("/")).search("q", 50)
         assertEquals(10, Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject["max_results"]!!.jsonPrimitive.int)
     }
 
-    @Test fun ollamaSearchErrorsAreReported() = withServer(json("{}", 401), json(" ""{"ok":true}" "")) { server ->
+    @Test fun ollamaSearchErrorsAreReported() = withServer(json("{}", 401), json("""{"ok":true}""")) { server ->
         assertEquals("authentication_failed", (OllamaSearch("bad", client, server.url("/")).search("q", 5) as WebSearchResult.Failure).code)
         assertEquals("invalid_response", (OllamaSearch("k", client, server.url("/")).search("q", 5) as WebSearchResult.Failure).code)
     }
 
     @Test fun ollamaNeedsAKey() {
-        assertEquals(WebSearchProvider.Problem.Key, WebSearchProvider.Ollama.problem(" ", " "))
-        assertEquals(null, WebSearchProvider.Ollama.problem(" ", "k"))
+        assertEquals(WebSearchProvider.Problem.Key, WebSearchProvider.Ollama.problem("", " "))
+        assertEquals(null, WebSearchProvider.Ollama.problem("", "k"))
         assertEquals(WebSearchProvider.Ollama, WebSearchProvider.of("ollama"))
     }
 
     // ---------- Ollama 抓取 ----------
 
-    @Test fun ollamaFetchPostsTheUrlAndReadsTitleContentLinks() = withServer(json(" ""{"title":"Ollama",
+    @Test fun ollamaFetchPostsTheUrlAndReadsTitleContentLinks() = withServer(json("""{"title":"Ollama",
         "content":"[Cloud models](https://ollama.com/blog/cloud-models) are now available",
-        "links":["http://ollama.com/","http://ollama.com/models"]}" "")) { server ->
+        "links":["http://ollama.com/","http://ollama.com/models"]}""")) { server ->
         val result = OllamaFetch("k", client, server.url("/api/web_fetch")).fetch("https://ollama.com/")
         val request = server.takeRequest()
         assertEquals("POST", request.method)
@@ -83,11 +83,11 @@ class OllamaAndDirectFetchTest {
 
     // ---------- 直接取 ----------
 
-    @Test fun directFetchReadsTheMainTextOfAnHtmlPage() = withServer(html(" ""<html><head><title>Example</title>
+    @Test fun directFetchReadsTheMainTextOfAnHtmlPage() = withServer(html("""<html><head><title>Example</title>
         <script>var x = "do not show";</script><style>p{}</style></head><body>
         <nav><a href="/home">Home</a> <a href="/about">About</a></nav>
         <main><h1>Heading</h1>$article<ul><li>First</li><li>Second</li></ul><a href="/next">Next page</a></main>
-        <footer>Copyright footer</footer></body></html>" "")) { server ->
+        <footer>Copyright footer</footer></body></html>""")) { server ->
         val result = DirectFetch(client).fetch(server.url("/a").toString())
         val page = (result as WebFetchResult.Success).page
         assertEquals("Example", page.title)
@@ -154,7 +154,7 @@ class OllamaAndDirectFetchTest {
 
     @Test fun directFetchFailsWhereOnlyTheBrowserCanRead() = withServer(
         html("Forbidden", 403),
-        html(" ""<html><body><div id="app"></div><script src="/app.js"></script><noscript>Enable JavaScript</noscript></body></html>" ""),
+        html("""<html><body><div id="app"></div><script src="/app.js"></script><noscript>Enable JavaScript</noscript></body></html>"""),
         MockResponse().setHeader("Content-Type", "application/pdf").setBody("%PDF-1.7"),
     ) { server ->
         val fetch = DirectFetch(client)
@@ -168,13 +168,13 @@ class OllamaAndDirectFetchTest {
 
     @Test fun directFetchGivesShortStaticPagesAndRefusesScriptShells() = withServer(
         // 本来就短的静态页:字少,但None要靠Script的迹象(外链Script不算)
-        html(" ""<html><head><title>Example Domain</title></head><body><p>This domain is for use in documentation examples.</p>
-            <script src="/s.js"></script></body></html>" ""),
+        html("""<html><head><title>Example Domain</title></head><body><p>This domain is for use in documentation examples.</p>
+            <script src="/s.js"></script></body></html>"""),
         // 人机Verify页:字少,内联Script比正文长
-        html(" ""<html><head><title>Just a moment...</title></head><body><p>Checking your browser.</p>
-            <script>${"window._cf_chl_opt={cvId:'3',cType:'managed'};".repeat(10)}</script></body></html>" ""),
+        html("""<html><head><title>Just a moment...</title></head><body><p>Checking your browser.</p>
+            <script>${"window._cf_chl_opt={cvId:'3',cType:'managed'};".repeat(10)}</script></body></html>"""),
         // 单页Apply的壳:一个字None
-        html(" ""<html><body><div id="root"></div><script src="/bundle.js"></script></body></html>" ""),
+        html("""<html><body><div id="root"></div><script src="/bundle.js"></script></body></html>"""),
     ) { server ->
         val fetch = DirectFetch(client)
         val short = (fetch.fetch(server.url("/short").toString()) as WebFetchResult.Success).page
@@ -184,7 +184,7 @@ class OllamaAndDirectFetchTest {
         assertEquals("no_text", (fetch.fetch(server.url("/shell").toString()) as WebFetchResult.Failure).code)
     }
 
-    // ---------- 先经Server", "没取到再直接取 ----------
+    // ---------- 先经Server、没取到再直接取 ----------
 
     private class Fixed(val result: WebFetchResult) : WebFetch {
         val calls = mutableListOf<String>()

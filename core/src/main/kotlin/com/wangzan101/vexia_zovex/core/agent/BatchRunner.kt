@@ -49,21 +49,21 @@ private val STEP_FIELDS = setOf("tool", "args", EXPECT, EXPECT_GONE, EXPECT_APP,
 /** App access被挡:批里要Stop,并把执行入口的Speak明原样带给Model。 */
 private fun appAccessDenied(code: String) = com.wangzan101.vexia_zovex.core.device.access.AppAccessDenied.isAppAccessCode(code)
 
-/** 一批里的一步;[until] 是做完之后", "接着做之前要等到的Look,没给为 null。 */
+/** 一批里的一步;[until] 是做完之后、接着做之前要等到的Look,没给为 null。 */
 data class BatchStep(val tool: String, val argsJson: String, val until: Until? = null)
 
 /**
  * 一次执行多个连续动作,逐步核对,出意外就停。每一步(第二步起先等界面稳定)经 [ActionExecutor] 执行,
- * 和单步同一套顺序;批里Don’t use", "也不假设任何Approve,不可逆的一步命Medium就停在它之前,不执行。
- * 核对不Pass:ToolsError", "被切到别的 App", "Input回读不一致。一步带了Wait条件([Until])时做完先等它成立
- * ([ToolDispatcher.waitUntil]:Reading the screen比字面,不问Model),到时限", "看出弹框orUse了 App 就停;等了多久写进这一步的结果。
+ * 和单步同一套顺序;批里Don’t use、也不假设任何Approve,不可逆的一步命Medium就停在它之前,不执行。
+ * 核对不Pass:ToolsError、被切到别的 App、Input回读不一致。一步带了Wait条件([Until])时做完先等它成立
+ * ([ToolDispatcher.waitUntil]:Reading the screen比字面,不问Model),到时限、看出弹框orUse了 App 就停;等了多久写进这一步的结果。
  * 每一步对守卫和Run records都是一个动作(Run records里 source = "batch")。
  */
 class BatchRunner(
     private val tools: ToolDispatcher,
     private val guards: OperationGuards,
     private val executor: ActionExecutor,
-    /** 每个子步的守卫Conclusion(执行前", "执行后各一次)交回循环,计入卡住提醒与重复Input;Back要附给Model的建议。 */
+    /** 每个子步的守卫Conclusion(执行前、执行后各一次)交回循环,计入卡住提醒与重复Input;Back要附给Model的建议。 */
     private val noteVerdicts: (step: BatchStep, exec: ToolExecution?, verdicts: List<GuardVerdict>) -> String? = { _, _, _ -> null },
     /** User此刻有NoneNew插话在等(只看内存里的收件箱);有就在两个子步之间Stop,交给循环去送。 */
     private val steerWaiting: () -> Boolean = { false },
@@ -99,7 +99,7 @@ class BatchRunner(
             }
             // Previous的界面还在变时判定会读到过渡画面,expect 也会误判
             if (i > 0) {
-                // 连续点按", "PreviousNone额外Wait条件时,AllowPort核对Up次Reading the screen后是否仍然稳定。
+                // 连续点按、PreviousNone额外Wait条件时,AllowPort核对Up次Reading the screen后是否仍然稳定。
                 val consecutive = steps[i - 1].until == null && tools.verb(s.tool) == Verb.Tap && tools.surfaceOf(s.tool) == tools.surface
                 tools.settle(SETTLE_MS, if (consecutive) last?.stableRevision else null)
             }
@@ -123,7 +123,7 @@ class BatchRunner(
                 }
                 is ActionOutcome.Cancelled -> { stop = notRun("cancelled"); break }
             }
-            // 这一步之前的停留", "Intervalor这次Wait被User插话截断:这一步什么也没做,和后面的一起Skipped,交给循环去送那句话
+            // 这一步之前的停留、Intervalor这次Wait被User插话截断:这一步什么也没做,和后面的一起Skipped,交给循环去送那句话
             if (exec.content["error"] == JsonPrimitive(NEW_MESSAGE)) {
                 waitedMs += exec.waitMs
                 stop = skipFrom(i)
@@ -145,7 +145,7 @@ class BatchRunner(
                 c["app_switched"] != null -> "app_switched"
                 // 开到了User的主屏Up(挪回来了也是Use了地方):后面的步骤是按原来那一屏排的
                 c["opened"] != null -> "opened_elsewhere"
-                // 网站", "App Speak到Up限了:后面的步骤不再做
+                // 网站、App Speak到Up限了:后面的步骤不再做
                 c["limitReached"] != null -> "limit_reached"
                 else -> null
             }
@@ -265,7 +265,7 @@ class BatchRunner(
 
         /**
          * 校验 do_steps 的参数;[available] 是此刻提供给Model的Tools名,[batchable] 是能放进一批的Tools(按Tools声明,
-         * 只有屏幕动作和Wait;观察", "追问", "接管", "确认都不行)。
+         * 只有屏幕动作和Wait;观察、追问、接管、确认都不行)。
          * Back步骤,or点名第几步的错误Speak明。
          */
         fun parse(argsJson: String, available: Set<String>, batchable: List<String>): Pair<List<BatchStep>?, String?> {

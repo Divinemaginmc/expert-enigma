@@ -12,7 +12,7 @@ import com.wangzan101.vexia_zovex.core.screen.user.UserScreenMessage
 import java.util.Locale
 
 /**
- * 把Conversations", "Run records和资产解析成与渲染None关的 [ExportDocument]。
+ * 把Conversations、Run records和资产解析成与渲染None关的 [ExportDocument]。
  * Content过滤只在这里做一次:后端拿到的就是最终要Export的Content。
  */
 class ExportDocumentBuilder(
@@ -134,7 +134,7 @@ class ExportDocumentBuilder(
     private fun selected(id: ExportBlockId, selection: ExportSelection) = selection.allSelected || id in selection.blocks
 
     private fun outcomeOf(turn: ExportTurnRecord, content: ExportContent): AnswerOutcome = when (turn.status) {
-        // 前台回的话", "前台的汇报都是Works的回话
+        // 前台回的话、前台的汇报都是Works的回话
         "succeeded", DeskTurn.STATUS, DeskTurn.REPORT_STATUS -> AnswerOutcome.Succeeded
         "unverified" -> AnswerOutcome.Unverified(
             turn.note?.let { redact(it, content) },
@@ -167,11 +167,11 @@ class ExportDocumentBuilder(
 
     /** Error/Cancel的原因已经放在 outcome 里,正文不重复;OK的Answer和未核实的Answer保留原文。 */
     private fun answerMarkdown(turn: ExportTurnRecord): String = when (turn.status) {
-        "failed", "cancelled" -> " "
+        "failed", "cancelled" -> ""
         else -> turn.outcome
     }
 
-    private fun kindFor(path: String): AssetKind = when (path.substringAfterLast('.', " ").lowercase()) {
+    private fun kindFor(path: String): AssetKind = when (path.substringAfterLast('.', "").lowercase()) {
         "jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif" -> AssetKind.Image
         else -> AssetKind.File
     }

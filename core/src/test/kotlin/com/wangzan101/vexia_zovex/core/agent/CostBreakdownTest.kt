@@ -16,9 +16,9 @@ import org.junit.Test
 
 /**
  * 成本剖析:跑真实 AgentLoop 拿每轮的确切 token 结构,再套一个缓存Model估「钱」花在哪。
- * 口径:overhead = 系统Notes词 + Tools定义(每轮Resend", "可缓存);history = Messages文本(可缓存);
+ * 口径:overhead = 系统Notes词 + Tools定义(每轮Resend、可缓存);history = Messages文本(可缓存);
  * image = 每次看屏一张 ~1280px JPEG(983 token)。假ModelNone视觉,Screenshot按 983/次估算,落在观察结果进入的Down一轮。
- * 缓存Model(Anthropic 式):命Medium前缀 ×0.1", "New写入 ×1.25。
+ * 缓存Model(Anthropic 式):命Medium前缀 ×0.1、New写入 ×1.25。
  * 跑法:./gradlew :core:test --tests '*CostBreakdownTest' --info
  */
 class CostBreakdownTest {
@@ -65,7 +65,7 @@ class CostBreakdownTest {
 
         val sb = StringBuilder()
         sb.append("=== 成本剖析(真实 AgentLoop 的 token 结构 + 估算缓存成本) ===\n\n")
-        sb.append("缓存Model:Anthropic 式 —— 命Medium前缀 ×0.1", "New写入 ×1.25;Images是NewContent(×1.25 首次,随历史复读 ×0.1)。\n\n")
+        sb.append("缓存Model:Anthropic 式 —— 命Medium前缀 ×0.1、New写入 ×1.25;Images是NewContent(×1.25 首次,随历史复读 ×0.1)。\n\n")
 
         for ((name, cycles) in scenarios) {
             val requests = phoneScenario(name, cycles)

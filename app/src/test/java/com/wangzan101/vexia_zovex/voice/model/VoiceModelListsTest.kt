@@ -88,7 +88,7 @@ class VoiceModelListsTest {
             m.copy(tts = m.tts?.copy(region = m.id))
         }
         assertEquals("x", merged.single { it.id == "x" }.tts?.region)
-        assertEquals(" ", merged.single { it.id == "tts-1" }.tts?.region)
+        assertEquals("", merged.single { it.id == "tts-1" }.tts?.region)
     }
 
     @Test fun `a typed-in id becomes a manual model or adds the capability to an existing one`() {

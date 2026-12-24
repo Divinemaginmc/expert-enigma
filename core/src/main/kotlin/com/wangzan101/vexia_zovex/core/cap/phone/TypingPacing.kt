@@ -9,16 +9,16 @@ import kotlin.random.Random
 
 /**
  * 往Input框里Type的节奏(纯逻辑,不碰Input框):人Type是一个字一个字出来的,Medium日韩Text经Input法一个词一个词地Up屏,
- * 字与字之间Fast慢不一,标点", "空格之后偶尔停一Down。[plan] 把一段字排成一串越来越长的前缀和每一段之前等多久;
+ * 字与字之间Fast慢不一,标点、空格之后偶尔停一Down。[plan] 把一段字排成一串越来越长的前缀和每一段之前等多久;
  * Last一段总是全文。
  *
- * - 拉丁字母", "数字", "标点每个字等 [Limits.latinMs] 里随机取的一段;Medium日韩Text每个字等 [Limits.cjkMs],
+ * - 拉丁字母、数字、标点每个字等 [Limits.latinMs] 里随机取的一段;Medium日韩Text每个字等 [Limits.cjkMs],
  *   连着的几个([Limits.cjkGroup])一起Up屏;
- * - 每一段之后有机会([Limits.pauseChance],标点", "空格之后加倍)多停 [Limits.pauseMs];
+ * - 每一段之后有机会([Limits.pauseChance],标点、空格之后加倍)多停 [Limits.pauseMs];
  * - 字多时几个字并成一段,至多 [Limits.maxSteps] 段;总时长超过 [Limits.maxTotalMs] 时每段按比例缩短,长Messages也不会打Up几分钟。
- * - 一个字不拆开:代理对", "组合附加符号", "变体Choose符", "零宽Connection的表情序列都和前面的字算一个。
+ * - 一个字不拆开:代理对、组合附加符号、变体Choose符、零宽Connection的表情序列都和前面的字算一个。
  *
- * [Instant] 一次写入全文", "不Wait(「Fast」", "Test", "不需要节奏的Calls方用它)。
+ * [Instant] 一次写入全文、不Wait(「Fast」、Test、不需要节奏的Calls方用它)。
  */
 class TypingPacing(private val random: Random?, val limits: Limits = Limits()) {
     /** 时长单位毫秒。 */
@@ -32,7 +32,7 @@ class TypingPacing(private val random: Random?, val limits: Limits = Limits()) {
         val maxTotalMs: Long = 6_000L,
     ) {
         companion object {
-            /** 限制浏览Fast慢的 App(和「Human-like」时All apps):打得更慢", "停得More,长Messages至多 12 秒。 */
+            /** 限制浏览Fast慢的 App(和「Human-like」时All apps):打得更慢、停得More,长Messages至多 12 秒。 */
             val CAREFUL = Limits(
                 latinMs = 90L..230L, cjkMs = 220L..520L, pauseChance = 0.1, pauseMs = 500L..1_400L, maxSteps = 60, maxTotalMs = 12_000L,
             )
@@ -45,7 +45,7 @@ class TypingPacing(private val random: Random?, val limits: Limits = Limits()) {
     /** 有节奏(不是 [Instant])。 */
     val paced: Boolean get() = random != null
 
-    /** 把 [text] 排成一段一段;[Instant]", "空串时只有一段(全文", "不等)。 */
+    /** 把 [text] 排成一段一段;[Instant]、空串时只有一段(全文、不等)。 */
     fun plan(text: String): List<Step> {
         val r = random ?: return listOf(Step(text.length, 0))
         val units = units(text)
@@ -85,8 +85,8 @@ class TypingPacing(private val random: Random?, val limits: Limits = Limits()) {
 
     /**
      * 按 [plan] 一段一段把 [text] 的前缀写进 [field],全文那一段留给Calls方(照旧整段写入并读回核对),等完Last一段的停顿再Back。
-     * 写第一段后读回核对:框不接受半截字(读回对不Up", "读不出)or写不进时立刻Stop,Back false,Calls方照旧一次写入全文。
-     * 写完了所有前缀Back true;不分段([Instant]", "只有一个字)时什么也不写,Back false。
+     * 写第一段后读回核对:框不接受半截字(读回对不Up、读不出)or写不进时立刻Stop,Back false,Calls方照旧一次写入全文。
+     * 写完了所有前缀Back true;不分段([Instant]、只有一个字)时什么也不写,Back false。
      */
     suspend fun leadIn(field: TextField, text: String, sleep: suspend (Long) -> Unit = { delay(it) }): Boolean {
         val steps = plan(text)
@@ -111,7 +111,7 @@ class TypingPacing(private val random: Random?, val limits: Limits = Limits()) {
         /** Human-likeType的节奏;[random] 可Use成固定种子(Test)。 */
         fun human(random: Random = Random.Default, limits: Limits = Limits()) = TypingPacing(random, limits)
 
-        /** [text] 里每个字的起点(UTF-16 Down标):代理对", "附加符号", "变体Choose符", "零宽Connection的序列和前面的字算一个。 */
+        /** [text] 里每个字的起点(UTF-16 Down标):代理对、附加符号、变体Choose符、零宽Connection的序列和前面的字算一个。 */
         internal fun units(text: String): List<Int> {
             val out = mutableListOf<Int>()
             var i = 0

@@ -110,8 +110,8 @@ class SherpaOnnxBackend : OnDeviceSttBackend {
             fun path(role: String) = pack.file(role).path
             val m = OfflineModelConfig(tokens = path("tokens"), numThreads = options.threads)
             when (pack.entry.family) {
-                SENSE_VOICE -> m.senseVoice = OfflineSenseVoiceModelConfig(model = path("model"), language = " ")
-                WHISPER -> m.whisper = OfflineWhisperModelConfig(encoder = path("encoder"), decoder = path("decoder"), language = " ", task = "transcribe")
+                SENSE_VOICE -> m.senseVoice = OfflineSenseVoiceModelConfig(model = path("model"), language = "")
+                WHISPER -> m.whisper = OfflineWhisperModelConfig(encoder = path("encoder"), decoder = path("decoder"), language = "", task = "transcribe")
                 DOLPHIN -> m.dolphin = OfflineDolphinModelConfig(model = path("model"))
                 else -> throw OnDeviceSttException(OnDeviceSttException.Kind.Unsupported, "sherpa-onnx family ${pack.entry.family}")
             }

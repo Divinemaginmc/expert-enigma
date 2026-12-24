@@ -20,8 +20,8 @@ import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.OPENROUTER_SI
 import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.XAI_ACCOUNT
 import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.get
 
-// Providers存储:ChatGPT", "xAI", "OpenRouter AccountSign in与令牌Refresh
-/** ChatGPT Providers的Sign in(和 API key 存在同一处", "同样加密);Noneor解不开为 null。 */
+// Providers存储:ChatGPT、xAI、OpenRouter AccountSign in与令牌Refresh
+/** ChatGPT Providers的Sign in(和 API key 存在同一处、同样加密);Noneor解不开为 null。 */
 fun ProviderStore.chatGptSession(providerId: String): ChatGptSession? = ChatGptSession.fromJson(providerKey(providerId))
 
 /** Connected的 ChatGPT Providers(只有一家)。 */
@@ -33,8 +33,8 @@ fun ProviderStore.connectChatGpt(session: ChatGptSession, models: List<ListedMod
 
 /**
  * Sign out:先在Server端注销Refresh令牌(确认不了也照样清),再清掉本机的令牌,并忘掉注册到的 client_id。
- * client_id 绑定注册时的Account和Workspace(个人空间", "某个 Business Workspace),沿用它就Use不了;忘掉后Down次Sign in重New注册,
- * Grant页会重New让人选Account和Workspace。BackServer端是否确认了注销。Providers和它的Model", "Roles都不动。
+ * client_id 绑定注册时的Account和Workspace(个人空间、某个 Business Workspace),沿用它就Use不了;忘掉后Down次Sign in重New注册,
+ * Grant页会重New让人选Account和Workspace。BackServer端是否确认了注销。Providers和它的Model、Roles都不动。
  */
 suspend fun ProviderStore.signOutChatGpt(providerId: String): Boolean {
     val s = chatGptSession(providerId) ?: return true
@@ -87,7 +87,7 @@ internal fun ProviderStore.tokensFor(providerId: String): ChatGptTokens = synchr
     }
 }
 
-/** 订阅Account的Sign in(和 API key 存在同一处", "同样加密);Noneor解不开为 null。 */
+/** 订阅Account的Sign in(和 API key 存在同一处、同样加密);Noneor解不开为 null。 */
 fun ProviderStore.accountSession(providerId: String): AccountSession? = AccountSession.fromJson(providerKey(providerId))
 
 fun ProviderStore.xaiProvider(): Provider? = _providers.value.firstOrNull { it.kind == ProviderConfig.Kind.Xai }
@@ -143,10 +143,10 @@ fun ProviderStore.openRouterAccount(): Provider? = _providers.value.firstOrNull 
 fun ProviderStore.connectOpenRouter(apiKey: String, models: List<ListedModel>): Provider = synchronized(this) {
     connect(OPENROUTER_NAME, ProviderConfig.Kind.OpenAiCompat, OpenRouterAuth.API_BASE, apiKey, models, signIn = OPENROUTER_SIGN_IN) }
 
-/** 退出 OpenRouter Sign in:删掉This phoneUp的 Key;Providers", "Model和Roles留着。OpenRouter 那边的 Key 要User到 Keys 页面删。 */
+/** 退出 OpenRouter Sign in:删掉This phoneUp的 Key;Providers、Model和Roles留着。OpenRouter 那边的 Key 要User到 Keys 页面删。 */
 fun ProviderStore.signOutOpenRouter(providerId: String) {
     synchronized(this) {
-        if (provider(providerId)?.signIn == OPENROUTER_SIGN_IN && providerId in keys) setKey(providerId, " ")
+        if (provider(providerId)?.signIn == OPENROUTER_SIGN_IN && providerId in keys) setKey(providerId, "")
     }
 }
 

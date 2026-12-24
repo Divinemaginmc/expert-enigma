@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * 一条「Worth a look」:判定为 [TriageDecision.Surface] 时那条Records的Look和Model写的理由。Text都FromNotifications(和Model),只当普通TextShow。
- * [seen] 是User点开过提醒", "它已经写进了提醒Conversations。
+ * [seen] 是User点开过提醒、它已经写进了提醒Conversations。
  */
 data class NoticeHint(
     val key: String,
@@ -27,17 +27,17 @@ data class HintFeedback(
 )
 
 /**
- * 「Worth a look", "还没看」的那几条:纯逻辑,只在内存里,不碰Notifications以外的东西。
+ * 「Worth a look、还没看」的那几条:纯逻辑,只在内存里,不碰Notifications以外的东西。
  *
- * 由 [sync] 喂收件箱的Records和判定结果(SendTime对Up", "判为Worth a look的才算);[list] 是还在收件箱里的提醒(New的在前,最多 [limit] 条),
+ * 由 [sync] 喂收件箱的Records和判定结果(SendTime对Up、判为Worth a look的才算);[list] 是还在收件箱里的提醒(New的在前,最多 [limit] 条),
  * [unseen] 是其Medium还没看过的条数(胶囊Up的数)。
  * - 点开提醒([markSeen]):写进提醒Conversations的那几条记为看过,条数归零;它们还留在 [list] 里(主动Capabilities页Up的计数用)。
- * - Records从收件箱里没了(User点开or划掉了Notifications", "App 不再勾选", "功能关掉),它的提醒随之没了;User点开or划掉的先经 [dismissed] 记一笔。
+ * - Records从收件箱里没了(User点开or划掉了Notifications、App 不再勾选、功能关掉),它的提醒随之没了;User点开or划掉的先经 [dismissed] 记一笔。
  * - 判定关掉([sync] 的 triageOn 为 false):列表Clear;看过到哪条的Records留着,再Open时看过的不再冒出来。
  * - 反馈计数([State.feedback])跟着进程,功能关掉也不清(暂时只在主动Capabilities页UpShow两个数)。
  * - 同一个键又被判为Worth a look:看过之后,只有Notifications的SendTime比看过的那次New才算New的。
- * - NotificationsUpdate了", "New的这次还没判完(orTriage failed):先留着原来那条;判完不是Worth a look的就拿掉。
- * - 超过 [limit] 条时最旧的挤掉,不计数,之后也不再冒出来(除非那条Notifications又Update", "又判为Worth a look)。
+ * - NotificationsUpdate了、New的这次还没判完(orTriage failed):先留着原来那条;判完不是Worth a look的就拿掉。
+ * - 超过 [limit] 条时最旧的挤掉,不计数,之后也不再冒出来(除非那条Notifications又Update、又判为Worth a look)。
  */
 class NoticeHints(private val limit: Int = LIMIT) {
     data class State(val list: List<NoticeHint> = emptyList(), val feedback: Map<String, HintFeedback> = emptyMap()) {
@@ -97,7 +97,7 @@ class NoticeHints(private val limit: Int = LIMIT) {
 
     /**
      * User点开了提醒,[shown] 这几条已经写进了提醒Conversations:记为看过。只认键和SendTime都对得Up的——
-     * 写的过程Medium同一条Notifications又Update了", "又来了New的提醒,那些还没给User看过,照样算没看。
+     * 写的过程Medium同一条Notifications又Update了、又来了New的提醒,那些还没给User看过,照样算没看。
      */
     @Synchronized fun markSeen(shown: List<NoticeHint>) {
         var changed = false

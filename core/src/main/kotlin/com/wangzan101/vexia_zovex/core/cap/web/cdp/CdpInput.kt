@@ -25,8 +25,8 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.CdpKeys
 import com.wangzan101.vexia_zovex.core.screen.uistate.KeyCombo
 import com.wangzan101.vexia_zovex.core.screen.uistate.KeyModifier
 
-// WebUp的真实鼠标", "键盘(Input 域)。坐标一律是主框架视口的 CSS 像素,和页面Script给的一致。
-// 节奏(轨迹", "按住时长", "键Interval", "滚轮分格)由 [InputPacing] 给,Default [InputPacing.Instant] 不加停顿。
+// WebUp的真实鼠标、键盘(Input 域)。坐标一律是主框架视口的 CSS 像素,和页面Script给的一致。
+// 节奏(轨迹、按住时长、键Interval、滚轮分格)由 [InputPacing] 给,Default [InputPacing.Instant] 不加停顿。
 // 滚轮只能用在正在Show的标签Up:Background标签Up mouseWheel 会挂住,并卡死这个页面之后的所有 Input 命令(Calls方负责判断)。
 
 /** view 像素与 CSS 像素的Use算;[scale] 是每个 CSS 像素占多少 view 像素(view 宽 ÷ 页面视口宽)。 */
@@ -40,9 +40,9 @@ object CdpGeometry {
 // ---------- 一次Input动作 ----------
 
 /**
- * 一次Input动作的结果。[NotSent]:一个会Change动页面的事件都没Send去(会话已断", "第一发就被协议Refuse),
+ * 一次Input动作的结果。[NotSent]:一个会Change动页面的事件都没Send去(会话已断、第一发就被协议Refuse),
  * Use原生Input重做是安全的。[Uncertain]:Send过事件后Error(Package括超时),页面可能已经收到,不能再做一遍;
- * 此时按着的鼠标键", "键盘键已尽力抬起。
+ * 此时按着的鼠标键、键盘键已尽力抬起。
  */
 sealed interface InputOutcome<out T> {
     data class Done<T>(val value: T) : InputOutcome<T>
@@ -52,7 +52,7 @@ sealed interface InputOutcome<out T> {
 
 /**
  * 一次Input动作里Send的命令都经它:Remember是否可能已有事件到达页面,以及此刻按着的鼠标键和键盘键,
- * Error时据此抬起。Read only的查询(取视口", "读选项)不算事件。
+ * Error时据此抬起。Read only的查询(取视口、读选项)不算事件。
  */
 class InputTrack internal constructor(
     val session: CdpSession,
@@ -193,7 +193,7 @@ suspend fun InputTrack.viewportCssWidth(): Double {
     return width("cssVisualViewport") ?: width("cssLayoutViewport") ?: throw CdpException(0, "no viewport size", "Page.getLayoutMetrics")
 }
 
-/** 移过去(按节奏沿一段轨迹,停一Down)", "按Down", "按住一会儿", "抬起;页面看到的是可信的鼠标Tap(pointerType mouse)。 */
+/** 移过去(按节奏沿一段轨迹,停一Down)、按Down、按住一会儿、抬起;页面看到的是可信的鼠标Tap(pointerType mouse)。 */
 suspend fun InputTrack.mouseClick(x: Double, y: Double) {
     approach(x, y)
     pause(pacing.dwell())
@@ -240,7 +240,7 @@ suspend fun InputTrack.wheelInPlace(x: Double, y: Double, distance: Double) {
 }
 
 /**
- * 按住Left键从起点分 [steps] 步拖到终点。按指针事件写的拖动(滑块", "拖排序)直接收到移动;
+ * 按住Left键从起点分 [steps] 步拖到终点。按指针事件写的拖动(滑块、拖排序)直接收到移动;
  * 页面用 HTML 原生拖放(draggable)时,先让Browser把拖动交给我们(setInterceptDrags),
  * 拿到拖动Data后在终点补 dragEnter/dragOver/drop。Back是否走了原生拖放。
  */
@@ -293,8 +293,8 @@ suspend fun InputTrack.pressCombo(combo: KeyCombo) {
 }
 
 /**
- * Type:有节奏时字母", "数字", "空格逐键敲(Large写字母带 Shift),键Interval长短不一;其余的字(标点", "Chinese", "Use行)
- * 一段一段整段交给焦点,像Input法Submit。None节奏", "orText长过 [InputPacing.Limits.maxKeyedChars] 时整段交给焦点(像Paste)。
+ * Type:有节奏时字母、数字、空格逐键敲(Large写字母带 Shift),键Interval长短不一;其余的字(标点、Chinese、Use行)
+ * 一段一段整段交给焦点,像Input法Submit。None节奏、orText长过 [InputPacing.Limits.maxKeyedChars] 时整段交给焦点(像Paste)。
  * 不会因为Text里的Use行按DownEnter。
  */
 suspend fun InputTrack.typeText(text: String) {
@@ -398,7 +398,7 @@ private fun callResult(r: JsonObject): JsonObject {
  * 选Medium (x, y) 处原生Down拉框里的一项。How-tos:按坐标找到节点(DOM.getNodeForLocation,穿透 shadow 与 iframe),
  * 往Up找到 select;聚焦后用方向键一格一格移到目标项,每按一次读回Current项。
  * 方向键是可信的键盘事件,页面框架看到的是真实的 input/change,也不会弹出系统Choose框。
- * 方向键走不到(页面拦了Press key", "Select框)时才用Script设Value并补发 input/change。聚焦", "Press key", "Script设Value都算Change动页面的事件。
+ * 方向键走不到(页面拦了Press key、Select框)时才用Script设Value并补发 input/change。聚焦、Press key、Script设Value都算Change动页面的事件。
  */
 suspend fun InputTrack.selectOptionAt(x: Double, y: Double, wanted: String): SelectOutcome {
     runCatching { query("DOM.enable") }

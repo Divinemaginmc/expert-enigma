@@ -9,7 +9,7 @@ import okhttp3.RequestBody
 import okhttp3.Response
 
 /**
- * 各家Search service商共用的那一段:发请求", "把常见的 HTTP StatusUse成给Model的Error", "读 JSON。
+ * 各家Search service商共用的那一段:发请求、把常见的 HTTP StatusUse成给Model的Error、读 JSON。
  * 各家特殊的Status由 [special] 先认:可以是一种Error(比如 SearXNG 的 403),也可以是结果(比如 Jina 零命Medium回的 422)。
  */
 internal object SearchHttp {

@@ -40,7 +40,7 @@ class AppAccessDeviceTest {
     }
 
     /**
-     * 从没Settings过的ApplyDefaultAllow:能Open", "能Reading the screen。任务Running把它设为禁用,Down一次Reading the screen立刻被拒;
+     * 从没Settings过的ApplyDefaultAllow:能Open、能Reading the screen。任务Running把它设为禁用,Down一次Reading the screen立刻被拒;
      * 再Allow后又能读 —— Permissions每次都读最NewStatus,None重启任务;沿用核对结果时名单一变也不再沿用。
      */
     @Test fun blockingWhileRunningStopsTheNextRead() = runBlocking {

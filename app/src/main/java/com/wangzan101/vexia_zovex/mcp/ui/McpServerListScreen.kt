@@ -125,7 +125,7 @@ internal object McpCategory {
 
 /**
  * Settings › MCP servers:一页Speak完。从Up到Down:一句Speak明 → Custom MCP server → Added(加过才出现,每行开关和Status,点进去管理)
- * → ServerDirectory(Search", "按粗分类筛选,点一条进Steer式Connection)。[testing] 为 true 时开着的Server器那一行写「正在Test」。
+ * → ServerDirectory(Search、按粗分类筛选,点一条进Steer式Connection)。[testing] 为 true 时开着的Server器那一行写「正在Test」。
  */
 @Composable
 fun McpServerListScreen(
@@ -142,7 +142,7 @@ fun McpServerListScreen(
     val context = LocalContext.current
     val langTag = remember(context) { AppLanguage.resolved(context).tag ?: "en" }
     val logos = remember(context) { McpLogos.load(context) }
-    var query by rememberSaveable { mutableStateOf(" ") }
+    var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf(McpCategory.ALL) }
     val c = VexiaZovexTheme.colors
     val addedPresetIds = servers.mapNotNull { it.presetId }.toSet()
@@ -228,7 +228,7 @@ fun McpServerListScreen(
                             { query = it },
                             stringResource(R.string.mcp_catalog_search_hint),
                             Modifier.testTag("mcp-catalog-search"),
-                            onClear = { query = " " },
+                            onClear = { query = "" },
                         )
                     }
                     item(key = "chips") { CategoryChips(availableCategories, category) { category = it } }
@@ -308,7 +308,7 @@ private fun CategoryChips(categories: List<String>, selected: String, onSelect: 
     }
 }
 
-/** 一张卡拆成懒加载的行时,每行的圆角:首行Up圆", "末行Down圆。 */
+/** 一张卡拆成懒加载的行时,每行的圆角:首行Up圆、末行Down圆。 */
 @Composable
 private fun rowShape(i: Int, n: Int): RoundedCornerShape {
     val r = if (LocalPlainList.current) 22.dp else VexiaZovexRadius.Card

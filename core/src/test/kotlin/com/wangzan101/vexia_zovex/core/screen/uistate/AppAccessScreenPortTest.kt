@@ -152,7 +152,7 @@ class AppAccessScreenPortTest {
                 Long::class.javaPrimitiveType -> 0L
                 Double::class.javaPrimitiveType -> 0.0
                 Boolean::class.javaPrimitiveType -> false
-                String::class.java -> " "
+                String::class.java -> ""
                 Int::class.javaObjectType -> null
                 List::class.java -> emptyList<Any>()
                 Set::class.java -> emptySet<Any>()
@@ -254,7 +254,7 @@ class AppAccessScreenPortTest {
         /** 边界自己的Members。 */
         val OWN = setOf("getAppAccess", "checkAppAccess")
 
-        /** 不碰任何 App 界面", "原样转交的Members;按目标挑 App 的系统动作由Port自己看名单。加进来要Speak得出为什么。 */
+        /** 不碰任何 App 界面、原样转交的Members;按目标挑 App 的系统动作由Port自己看名单。加进来要Speak得出为什么。 */
         val PASS_THROUGH = setOf("systemAction", "systemCommand", "bulkCalendarInsert", "listApps", "otherProfiles", "appCopies", "getAfterTask", "getCanShareAudio", "getCanShareImage", "getCanShareVideo",
             // 只是「界面变了」的信号,Don’t sendContent
             "uiChanges",

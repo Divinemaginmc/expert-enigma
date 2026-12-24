@@ -41,7 +41,7 @@ import androidx.compose.ui.draw.clip
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** Advanced settings里某个Roles的Thinking effort一行:Right边写Current档位,点开选。跟随Main model的Roles", "None档位可选的Model不出这一行(见 [hasReasoningAction])。 */
+/** Advanced settings里某个Roles的Thinking effort一行:Right边写Current档位,点开选。跟随Main model的Roles、None档位可选的Model不出这一行(见 [hasReasoningAction])。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ReasoningRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, onSelect: (String?) -> Unit) {

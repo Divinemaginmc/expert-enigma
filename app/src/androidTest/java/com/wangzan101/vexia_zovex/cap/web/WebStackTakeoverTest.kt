@@ -39,7 +39,7 @@ import kotlin.coroutines.resume
 
 /**
  * 真机Test:任务里真实的Web接管路径。接管Status机 → 任务的接管Port(和 TaskRun 里同样委托给 [WebStack])
- * → 标签锁住", "同一个页面到主屏 → User点「Done」→ Hand backStatus机 → 标签放回", "解锁", "计数与Sign inMark交给 Agent。
+ * → 标签锁住、同一个页面到主屏 → User点「Done」→ Hand backStatus机 → 标签放回、解锁、计数与Sign inMark交给 Agent。
  */
 @RunWith(AndroidJUnit4::class)
 class WebStackTakeoverTest {
@@ -138,7 +138,7 @@ class WebStackTakeoverTest {
         // User手Up的页面 Agent 动不了
         assertEquals(ActionResult.Failed("handed_over"), s.tapXY(10, 10))
         assertEquals("请Sign in示例商城\n金额：9.90", WebHandover.session.value?.message)
-        assertEquals("\"填了一半\" ", js(tab, "document.getElementById('plain').value"))
+        assertEquals("\"填了一半\"", js(tab, "document.getElementById('plain').value"))
 
         DeviceSupport.pollUntil(3_000) { WebHandover.session.value?.url }
         click(tab, "Done")
@@ -147,7 +147,7 @@ class WebStackTakeoverTest {
         assertEquals(HandBackOutcome.complete, results.single().outcome)
         assertEquals("inputs", results.single().stoppedAt)
         assertFalse(withContext(Dispatchers.Main) { stack.pool.isLocked(tab.id) })
-        assertEquals("\"填了一半\" ", js(tab, "document.getElementById('plain').value"))
+        assertEquals("\"填了一半\"", js(tab, "document.getElementById('plain').value"))
         assertTrue(WebSites.registry(ctx).list().any { it.host == "appassets.androidplatform.net" && it.loggedInByUser })
         assertEquals(Takeover.Stage.None, takeover.stage.value)
     }

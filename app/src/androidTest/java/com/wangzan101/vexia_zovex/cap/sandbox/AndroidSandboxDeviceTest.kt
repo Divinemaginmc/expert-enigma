@@ -31,8 +31,8 @@ class AndroidSandboxDeviceTest {
 
     @Test fun commandTimezoneFollowsPhone() {
         val zone = java.time.ZoneId.systemDefault()
-        assertEquals(ProcRunner.timezone(), sh("printf '%s' \"\$TZ\" ").output)
-        checkTimezone(zone, " ")
+        assertEquals(ProcRunner.timezone(), sh("printf '%s' \"\$TZ\"").output)
+        checkTimezone(zone, "")
     }
 
     @Test fun bundledTimezonesSupportDstAndFractionalOffsets() {
@@ -51,10 +51,10 @@ class AndroidSandboxDeviceTest {
             val shell = sh(prefix + "date -d '@$seconds' '+%Y-%m-%d %H:%M:%S %z'")
             assertEquals(shell.output, 0, shell.exitCode)
             assertEquals(expected, shell.output.trim())
-            val python = sh(prefix + "python3 -c \"import time; print(time.strftime('%Y-%m-%d %H:%M:%S %z', time.localtime($seconds)))\" ")
+            val python = sh(prefix + "python3 -c \"import time; print(time.strftime('%Y-%m-%d %H:%M:%S %z', time.localtime($seconds)))\"")
             assertEquals(python.output, 0, python.exitCode)
             assertEquals(expected, python.output.trim())
-            val node = sh(prefix + "node -e \"console.log(-new Date(${seconds}000).getTimezoneOffset()*60)\" ")
+            val node = sh(prefix + "node -e \"console.log(-new Date(${seconds}000).getTimezoneOffset()*60)\"")
             assertEquals(node.output, 0, node.exitCode)
             assertEquals(zone.rules.getOffset(instant).totalSeconds, node.output.trim().toInt())
         }
@@ -127,7 +127,7 @@ class AndroidSandboxDeviceTest {
     }
 
     /**
-     * RELEASE-GATING:经 /proc/self/root", "/proc/1/root 到不了宿主,宿主的 App DataDirectory和本 App 的 shared_prefs 都读不到。
+     * RELEASE-GATING:经 /proc/self/root、/proc/1/root 到不了宿主,宿主的 App DataDirectory和本 App 的 shared_prefs 都读不到。
      * `readlink /proc/self/root` Show的是宿主Up根Files系统的路径(PRoot 不翻译这个链接):只是一串路径,
      * 顺着它走还在Sandbox里,同样到不了。
      */
@@ -137,7 +137,7 @@ class AndroidSandboxDeviceTest {
             "/proc/self/root/data/data",
             "/proc/self/root/data/data/$pkg/shared_prefs",
             "/proc/self/root/data/user/0/$pkg/shared_prefs",
-            "\"$(readlink /proc/self/root)/../../shared_prefs\" ",
+            "\"$(readlink /proc/self/root)/../../shared_prefs\"",
             "/proc/1/root",
         )) {
             val r = sh("ls $p 2>&1")

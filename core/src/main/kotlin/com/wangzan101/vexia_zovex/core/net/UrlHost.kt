@@ -4,7 +4,7 @@ import java.net.IDN
 import java.net.URI
 import java.net.URLDecoder
 
-/** URL里的主机名与站点:「在哪个网站」的Speak法(Reading the screen", "运行Status", "知识匹配", "Skills草稿)都按它算。 */
+/** URL里的主机名与站点:「在哪个网站」的Speak法(Reading the screen、运行Status、知识匹配、Skills草稿)都按它算。 */
 object UrlHost {
     /** 常见的两段公共后缀。 */
     private val TWO_PART_SUFFIXES = setOf(
@@ -51,7 +51,7 @@ object UrlHost {
         return a.substringBefore(':').ifEmpty { null }
     }
 
-    /** 可注册域名(公共后缀再加一段);后缀拿不准", "or主机名就是后缀本身时为 null。 */
+    /** 可注册域名(公共后缀再加一段);后缀拿不准、or主机名就是后缀本身时为 null。 */
     fun registrable(host: String): String? {
         if (host.startsWith("[") || host.all { it.isDigit() || it == '.' }) return null
         val labels = host.split('.')

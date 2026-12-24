@@ -42,7 +42,7 @@ class MiniAppCardTest {
         assertFalse(card, "origin" in card)
     }
 
-    // 还关着的Data source：名片写明只有User能开", "去哪开；Notifications类还要Notification access。都开着就不写
+    // 还关着的Data source：名片写明只有User能开、去哪开；Notifications类还要Notification access。都开着就不写
     @Test fun feedsStillOffSayOnlyTheUserCanSwitchThemOnAndWhere() {
         val offNote = Feedback.format("miniapp.feeds_off_notification", "feeds" to "bank (银行扣款NotificationsAutomatic记账)")
         val off = MiniAppCard.render(entry("ledger-3f9a", "账本"), ledger, mapOf("entries" to 0), emptyMap(), emptyMap(), ZoneOffset.UTC)
@@ -81,7 +81,7 @@ class MiniAppCardTest {
     }
 
     @Test fun outlineFindsComponentsAndFunctions() {
-        val html = " ""
+        val html = """
             <vexia_zovex-form action="add"></vexia_zovex-form>
             <vexia_zovex-list action="summary"></vexia_zovex-list>
             <vexia_zovex-form action="remove"></vexia_zovex-form>
@@ -92,7 +92,7 @@ class MiniAppCardTest {
               const label = "const fake = 1"
               async function load() {}
             </script>
-        " "".trimIndent()
+        """.trimIndent()
         assertEquals(listOf("vexia_zovex-form", "vexia_zovex-list", "refresh", "total", "asyncSum", "load"), MiniAppCard.outline(html))
     }
 }

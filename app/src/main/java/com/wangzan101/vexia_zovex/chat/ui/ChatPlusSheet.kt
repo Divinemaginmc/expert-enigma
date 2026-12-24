@@ -83,7 +83,7 @@ private enum class PlusView { Main, Photos, Skills, Tasks }
 private val PlusHandleHeight = 22.dp
 private val PlusInset = 12.dp
 
-/** Clipboard里的Text;None", "or者只有非TextContent时为 null。 */
+/** Clipboard里的Text;None、or者只有非TextContent时为 null。 */
 internal fun readClipboardText(context: Context): String? {
     val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip ?: return null
     if (clip.itemCount == 0) return null
@@ -91,15 +91,15 @@ internal fun readClipboardText(context: Context): String? {
 }
 
 /**
- * 「＋」Open的功能面板:从底部升起,先占半屏;往Up拖(or滚)到 82%,往Down拖", "点遮罩orBack关掉。
- * 分三层:最Up面一排四个按钮和RecentPhoto,往这条Messages里放东西;Medium间两张Large卡片(教 Vexia Zovex", "Skills)决定这一轮怎么做;
- * 最Down面「常用」一行,进去是常用Speak法", "已存清单和流程。Photos", "Skills", "常用在面板里翻到二级页。
+ * 「＋」Open的功能面板:从底部升起,先占半屏;往Up拖(or滚)到 82%,往Down拖、点遮罩orBack关掉。
+ * 分三层:最Up面一排四个按钮和RecentPhoto,往这条Messages里放东西;Medium间两张Large卡片(教 Vexia Zovex、Skills)决定这一轮怎么做;
+ * 最Down面「常用」一行,进去是常用Speak法、已存清单和流程。Photos、Skills、常用在面板里翻到二级页。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ChatPlusSheet(
     selected: List<PendingAttachment>,
-    /** DeviceSupportedRuntime", "能附Images和Files;Not supported时第一块只留Clipboard,Down面一句Speak明,也None「Device files」。 */
+    /** DeviceSupportedRuntime、能附Images和Files;Not supported时第一块只留Clipboard,Down面一句Speak明,也None「Device files」。 */
     canAttach: Boolean = true,
     /** 第二块第一行「Change model」:Right边写Current用的Model;没配Model时这一行不出现。 */
     mainModel: MainModelUi = MainModelUi(),
@@ -139,7 +139,7 @@ internal fun ChatPlusSheet(
         scrimColor = Color.Black.copy(alpha = 0.28f),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            // 首页多High面板就多High,拉不出空白;Photo", "Skills", "常用这些子页Content多,长到整屏的 82%(把手加Content正OK这么High)
+            // 首页多High面板就多High,拉不出空白;Photo、Skills、常用这些子页Content多,长到整屏的 82%(把手加Content正OK这么High)
             val body = (maxHeight * 0.82f - PlusHandleHeight).coerceAtLeast(0.dp)
             val main = view == PlusView.Main
             Column(
@@ -173,7 +173,7 @@ internal fun ChatPlusSheet(
                             )
                         }
                         Spacer(Modifier.height(12.dp))
-                        // 第二块:这一轮怎么做", "存Down来的拿来再用。和Settings页一样的列表
+                        // 第二块:这一轮怎么做、存Down来的拿来再用。和Settings页一样的列表
                         VexiaZovexCard {
                             var first = true
                             if (mainModel.available) {
@@ -183,7 +183,7 @@ internal fun ChatPlusSheet(
                                     trailing = {
                                         val current = when {
                                             mainModel.override == null && !mainModel.fallback ->
-                                                stringResource(R.string.chat_model_chip_follow) + (mainModel.label?.let { " · $it" } ?: " ")
+                                                stringResource(R.string.chat_model_chip_follow) + (mainModel.label?.let { " · $it" } ?: "")
                                             else -> mainModel.label.orEmpty()
                                         }
                                         Text(current, Modifier.widthIn(max = 160.dp), style = VexiaZovexType.Caption,
@@ -255,7 +255,7 @@ private fun PlusHandle() {
 }
 
 /**
- * 面板里的一行:图标块", "Title", "一句Speak明,Right边可以带Arrowor别的。
+ * 面板里的一行:图标块、Title、一句Speak明,Right边可以带Arrowor别的。
  * [first] 为卡片首行时不画Up分隔线;分隔线从Text处From。
  */
 @Composable
@@ -291,7 +291,7 @@ private fun PlusRow(
     }
 }
 
-/** 二级页顶Up的一行:Back", "Title,Right边放链接。 */
+/** 二级页顶Up的一行:Back、Title,Right边放链接。 */
 @Composable
 private fun SheetHead(title: String, onBack: () -> Unit, trailing: (@Composable RowScope.() -> Unit)? = null) {
     val c = VexiaZovexTheme.colors

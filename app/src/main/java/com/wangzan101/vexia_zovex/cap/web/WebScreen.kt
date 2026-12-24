@@ -80,16 +80,16 @@ import kotlin.math.roundToInt
 
 /**
  * WebPort:在Current标签Up实现和Phone同一套Reading the screen与动作。
- * Tap", "Swipe", "Type", "Press key都走真实Input,事后诚实核实。标签有 DevTools 会话时Tap", "Press key", "InsertText走它的鼠标键盘(桌面版Web要真实鼠标语义),
+ * Tap、Swipe、Type、Press key都走真实Input,事后诚实核实。标签有 DevTools 会话时Tap、Press key、InsertText走它的鼠标键盘(桌面版Web要真实鼠标语义),
  * NoneorCallsError时走 [WebInput] 的原生触摸和Press key;Scroll([scroll])在桌面版且标签正在Show时用滚轮,否则用原生Swipe。核实:
- * 「变了None」比较Address", "页面变动计数和元素树指纹,等页面安静(连续 500 毫秒None变动且主文档不在加载)", "至多 3 秒;
- * 标签有 DevTools 会话时,本次动作Send的请求还在途就再等它们", "合计至多 5 秒([settle]),等不到在结果里记 settled=false;
+ * 「变了None」比较Address、页面变动计数和元素树指纹,等页面安静(连续 500 毫秒None变动且主文档不在加载)、至多 3 秒;
+ * 标签有 DevTools 会话时,本次动作Send的请求还在途就再等它们、合计至多 5 秒([settle]),等不到在结果里记 settled=false;
  * Use了主机名记在 appSwitched;Type后回读,折叠空白后整段比较,Password框不读Value(UNKNOWN)。
- * 编号:snapshotId 形如 w<标签>-<n>,页面Script按Fast照号保留编号表;元素已不在时按角色", "Name", "Location在New树里找唯一对应者。
+ * 编号:snapshotId 形如 w<标签>-<n>,页面Script按Fast照号保留编号表;元素已不在时按角色、Name、Location在New树里找唯一对应者。
  * 标签由 [currentTab] 提供(标签池接手后是Current任务的Current标签)。
  * Current标签是借来的(User在Browser页Up看着的那一个,见 [WebTabPool.attachExternal])时:它不在WebShowUp,Screenshot直接画这个视图;
  * Reading the screen前把User的双指放Large缩回整页(编号的坐标按整页算);停留时不轻滚;Open URL另开New标签,不把User的这一页Use走。
- * 读Script(web_evaluate_js", "站点命令)在Current标签的Read世界里Read only地跑,每个标签一个 [ReadScriptRunner]。
+ * 读Script(web_evaluate_js、站点命令)在Current标签的Read世界里Read only地跑,每个标签一个 [ReadScriptRunner]。
  */
 class WebScreen(
     internal val currentTab: () -> WebTab?,
@@ -97,7 +97,7 @@ class WebScreen(
     internal val clock: () -> Long,
     internal val pool: WebTabPool? = null,
     internal val taskId: String? = null,
-    /** Download与Up传走的Workspace;为空时Download报Unavailable", "Up传报Unavailable。 */
+    /** Download与Up传走的Workspace;为空时Download报Unavailable、Up传报Unavailable。 */
     internal val files: WebFiles? = null,
     /** 此刻留在Background的那一页(见 [PageKeeper]);为空时不能留页,web_keep_open 报Unavailable。 */
     internal val keptNow: (() -> KeptPage?)? = null,
@@ -117,14 +117,14 @@ class WebScreen(
     internal val inputs = WeakHashMap<WebTab, WebInput>()
     /** Input Calls超时过的会话:Background页面的 Input 可能整体卡住,同一个会话不再用来Input,免得每个动作都等超时。 */
     internal val inputStuck = WeakHashMap<WebTab, CdpSession>()
-    /** DevTools 鼠标键盘的节奏:轨迹", "按住时长", "键Interval", "滚轮分格(见 [InputPacing])。 */
+    /** DevTools 鼠标键盘的节奏:轨迹、按住时长、键Interval、滚轮分格(见 [InputPacing])。 */
     internal val pacing = InputPacing.human()
     internal val history = ArrayDeque<Snap>()
     internal var counter = 0
     internal var internalReads = 0
 
     /**
-     * 一次Reading the screen:交给Model的元素", "认元素用的特征", "CSS 像素到视图像素的倍数。[key] 是页面里编号表的Name。
+     * 一次Reading the screen:交给Model的元素、认元素用的特征、CSS 像素到视图像素的倍数。[key] 是页面里编号表的Name。
      * 经过元素融合时编号重排:[pageRefs] 是Fast照编号 → 页面Script编号表里的编号(null 表示两者相同),
      * 只有None障碍树有的元素不在里面,Switch [anchors] 经 DevTools 找;[backendIds] 是能对Up的 DOM 节点号。
      */
@@ -198,7 +198,7 @@ class WebScreen(
         return read(tab, null, "w${tab.id}-peek", fuse = true).snapshot
     }
 
-    /** this screen里 [ref] 对应的 DOM 节点号(backendNodeId);没登记", "对不Up", "没走 DevTools 时为 null。 */
+    /** this screen里 [ref] 对应的 DOM 节点号(backendNodeId);没登记、对不Up、没走 DevTools 时为 null。 */
     internal fun backendNodeId(ref: String, snapshotId: String): Int? =
         synchronized(history) { history.firstOrNull { it.id == snapshotId } }?.backendIds?.get(ref)
 
@@ -256,7 +256,7 @@ class WebScreen(
         awaitQuiet(tab, QUIET_MS, timeoutMs)
     }
 
-    /** 页面的Down一次变动(文档变动计数", "Address", "加载Medium", "弹框),和等安静同一套信号;None标签时等满时限。 */
+    /** 页面的Down一次变动(文档变动计数、Address、加载Medium、弹框),和等安静同一套信号;None标签时等满时限。 */
     override suspend fun awaitChange(timeoutMs: Long): Boolean {
         // 页面弹框挂着时页面停着,不会再变,Script也读不动
         val tab = currentTab()?.takeIf { !it.crashed && it.dialogs.current == null } ?: run { delay(timeoutMs.coerceAtLeast(0)); return false }
@@ -373,7 +373,7 @@ class WebScreen(
             distance = h * 4 / 10
         }
         val before = s.scrollState(target?.ref, target?.key ?: PageScript.DEFAULT_KEY)
-        // 桌面版且标签正在Show:用鼠标滚轮一格一格地滚(桌面身份不出触摸);否则", "or滚轮发不出去时用原生Swipe
+        // 桌面版且标签正在Show:用鼠标滚轮一格一格地滚(桌面身份不出触摸);否则、or滚轮发不出去时用原生Swipe
         val wheeled = wheelable(tab) && try {
             cdp(tab, "wheel") {
                 val k = cssScale(tab)
@@ -397,8 +397,8 @@ class WebScreen(
     }
 
     /**
-     * 停留时顺手轻轻滚一Down整页:有页面弹框", "Input法开着", "Input框拿着焦点", "标签不在Show时不滚。
-     * 桌面版用滚轮(指针不动),否则用一Down慢慢的原生Swipe;都不移动鼠标", "不点。
+     * 停留时顺手轻轻滚一Down整页:有页面弹框、Input法开着、Input框拿着焦点、标签不在Show时不滚。
+     * 桌面版用滚轮(指针不动),否则用一Down慢慢的原生Swipe;都不移动鼠标、不点。
      */
     override suspend fun idleScroll(fraction: Double): Boolean {
         // User看着的那一页不替他滚
@@ -491,7 +491,7 @@ class WebScreen(
                 verification = Verification.MATCH,
                 hint = listOfNotNull(
                     r.hint,
-                    "Selected ${JsonPrimitive(o.text)} (option text comes from the page)." + if (o.changed) " " else " It was already selected.",
+                    "Selected ${JsonPrimitive(o.text)} (option text comes from the page)." + if (o.changed) "" else " It was already selected.",
                     "The arrow keys did not change it, so it was set by script; check that the page reacted.".takeIf { o.byScript },
                 ).joinToString(" "),
             )
@@ -552,7 +552,7 @@ class WebScreen(
 
     override suspend fun readPage(maxChars: Int, offset: Int, scrollLazy: Boolean): PageText {
         crashedTab()?.takeIf { currentTab() == null }?.let { throw WebTabCrashed(it) }
-        val tab = currentTab() ?: return PageText(" ", " ", " ", emptyList(), emptyList(), false, null)
+        val tab = currentTab() ?: return PageText("", "", "", emptyList(), emptyList(), false, null)
         if (tab.crashed) throw WebTabCrashed(tab.id)
         if (pool?.isLocked(tab.id) == true) throw WebTabHandedOver(tab.id)
         dialogGuard(tab)
@@ -581,7 +581,7 @@ class WebScreen(
     override suspend fun read(req: PageRead): PageText {
         if (req.url != null) return readInBackground(req, req.url!!)
         crashedTab()?.takeIf { currentTab() == null }?.let { throw WebTabCrashed(it) }
-        val tab = currentTab() ?: return PageText(" ", " ", " ", emptyList(), emptyList(), false, null)
+        val tab = currentTab() ?: return PageText("", "", "", emptyList(), emptyList(), false, null)
         if (tab.crashed) throw WebTabCrashed(tab.id)
         if (pool?.isLocked(tab.id) == true) throw WebTabHandedOver(tab.id)
         dialogGuard(tab)
@@ -633,7 +633,7 @@ class WebScreen(
 
     /**
      * Open URL:None标签or要求New标签时在池里开一个,否则用Current标签。等主文档加载完(Up限 20 秒)再等页面安静
-     * (Script跳转也跟Up),Back跳转后的实际Address", "Title", "主文档 HTTP Status(拿得到时)和拦Down的跳 App 链接。
+     * (Script跳转也跟Up),Back跳转后的实际Address、Title、主文档 HTTP Status(拿得到时)和拦Down的跳 App 链接。
      */
     override suspend fun navigate(url: String, newTab: Boolean): NavResult {
         val pool = pool ?: throw UnsupportedOperationException(NO_POOL)
@@ -682,9 +682,9 @@ class WebScreen(
     }
 
     /**
-     * 这个标签还没连过 DevTools(页面弹出的窗口", "内存回收后重New加载的", "从Browser页借来or收Down的):先连Up", "等页面安静,再读", "再Actions。
+     * 这个标签还没连过 DevTools(页面弹出的窗口、内存回收后重New加载的、从Browser页借来or收Down的):先连Up、等页面安静,再读、再Actions。
      * 页面在连Up之前已按退路加载过时,第一次连Up会为Use成桌面版(or选定的Language)重New加载一次;不先等完,
-     * 读到的编号", "Send的Tap就落在正在重New加载的页面Up(Tap落空)。连不Up(Not on this phone DevTools)立刻Back。
+     * 读到的编号、Send的Tap就落在正在重New加载的页面Up(Tap落空)。连不Up(Not on this phone DevTools)立刻Back。
      */
     internal suspend fun attachFirst(tab: WebTab) {
         if (tab.devtools.targetId(tab) != null) return
@@ -703,7 +703,7 @@ class WebScreen(
         return withContext(Dispatchers.Main) { pool.list(taskId!!) }
     }
 
-    /** 只能切到本任务的标签;别的任务的", "不存在的为 null。 */
+    /** 只能切到本任务的标签;别的任务的、不存在的为 null。 */
     override suspend fun switchTab(tabId: String): TabInfo? {
         val pool = pool ?: throw UnsupportedOperationException(NO_POOL)
         // Current页面在User手Up:不切走(切走会把它从接管界面里UseDown来)
@@ -800,16 +800,16 @@ class WebScreen(
     /** 让 [tab] 的页面Script把一个 blob: URL读出来(Download用)。 */
     internal suspend fun readBlob(tab: WebTab, url: String, maxBytes: Long): PageScript.Blob = script(tab).readBlob(url, maxBytes)
 
-    /** 页面在指向 [url] 的链接Up给的Download名(`<a download>`);None", "or页面读不到时为 null。 */
+    /** 页面在指向 [url] 的链接Up给的Download名(`<a download>`);None、or页面读不到时为 null。 */
     internal suspend fun downloadName(tab: WebTab, url: String): String? = script(tab).downloadName(url)
 
-    /** 本任务的Download(Sandbox路径", "LargeSmall", "类型", "Status);NoneWorkspace时报Unavailable。 */
+    /** 本任务的Download(Sandbox路径、LargeSmall、类型、Status);NoneWorkspace时报Unavailable。 */
     override suspend fun downloads(): List<DownloadInfo> =
         files?.downloads?.list() ?: throw UnsupportedOperationException(DOWNLOADS_UNAVAILABLE)
 
     /**
      * Up传:先把WorkspaceFiles登记为「待交」,再真实TappingFiles控件;页面弹出Choose框时交出这些Files。
-     * 路径不在Workspace", "不存在(Tools层Checked,这里交出前再核一次)分别报 path_outside_workspace / file_not_found。
+     * 路径不在Workspace、不存在(Tools层Checked,这里交出前再核一次)分别报 path_outside_workspace / file_not_found。
      * 点了却None弹出Choose框:如实Speak,待交的Files作废。
      */
     override suspend fun upload(ref: String, snapshotId: String, paths: List<String>): ActionResult {
@@ -839,7 +839,7 @@ class WebScreen(
         }
     }
 
-    /** [x]", "[y] 是 view 像素(原生触摸用),[cssX]", "[cssY] 是页面视口的 CSS 像素(DevTools 用)。 */
+    /** [x]、[y] 是 view 像素(原生触摸用),[cssX]、[cssY] 是页面视口的 CSS 像素(DevTools 用)。 */
     internal sealed interface Reach {
         class Point(val x: Int, val y: Int, val cssX: Int, val cssY: Int) : Reach
         class Blocked(val result: ActionResult) : Reach
@@ -959,7 +959,7 @@ class WebScreen(
         const val DEVTOOLS_REF = "devtools:"
         val STALE = ActionResult.Failed("ref_expired")
 
-        /** WebUp只接受Enter", "Delete", "Delete", "Tab", "方向键", "翻页键。 */
+        /** WebUp只接受Enter、Delete、Delete、Tab、方向键、翻页键。 */
         val ALLOWED_KEYS = setOf(
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_DEL, KeyEvent.KEYCODE_FORWARD_DEL,
             KeyEvent.KEYCODE_TAB, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT,

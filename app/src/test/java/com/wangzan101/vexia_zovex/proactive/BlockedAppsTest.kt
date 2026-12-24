@@ -32,7 +32,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 「App access」里禁用一个 App 之后:它已收的Records", "待判定", "提醒", "待归纳的事件都去掉,在发的请求Cancel,不再发它的。 */
+/** 「App access」里禁用一个 App 之后:它已收的Records、待判定、提醒、待归纳的事件都去掉,在发的请求Cancel,不再发它的。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BlockedAppsTest {
     private class Fake(var reply: String) : ChatModel {
@@ -71,8 +71,8 @@ class BlockedAppsTest {
         val busy = MutableStateFlow(false)
         val inbox = NoticeInbox(clock = { scope.testScheduler.currentTime }, zone = { ZoneOffset.UTC })
         val hints = NoticeHints()
-        val judge = Fake(" ""{"items":[{"id":"n1","decision":"surface","reason":"r"},{"id":"n2","decision":"surface","reason":"r"}]}" "")
-        val distil = Fake(" ""{"signals":[]}" "")
+        val judge = Fake("""{"items":[{"id":"n1","decision":"surface","reason":"r"},{"id":"n2","decision":"surface","reason":"r"}]}""")
+        val distil = Fake("""{"signals":[]}""")
         private fun hooks(m: ChatModel) = TriageHooks(
             target = { target }, model = { TargetedModel(target, m) },
             tokensToday = { 0 }, callsToday = { 0 }, usageVersion = { MutableStateFlow(0L) }, busy = busy,
@@ -136,12 +136,12 @@ class BlockedAppsTest {
 
     @Test fun blockingPurgesQueuedRecordsHintsAndEvents() = runTest {
         val e = Env(this)
-        // 先有一条判成Worth a look", "在提醒列表里
+        // 先有一条判成Worth a look、在提醒列表里
         e.post("com.chat")
         wait(TriagePlanner.WINDOW_MS)
         e.syncHints()
         assertEquals(1, e.hints.state.value.list.size)
-        // 再来几条待判定", "待归纳的
+        // 再来几条待判定、待归纳的
         e.post("com.chat"); e.post("com.other")
         assertEquals(2, e.triage.state.value.counts.pending)
         assertEquals(3, e.learn.state.value.pending)
@@ -153,7 +153,7 @@ class BlockedAppsTest {
         assertTrue(e.hints.state.value.list.isEmpty())
         assertEquals(1, e.learn.state.value.pending)
         assertEquals(1, e.learn.state.value.buffered)
-        // 凑批到点", "归纳到期:只发别的 App 的
+        // 凑批到点、归纳到期:只发别的 App 的
         wait(TriagePlanner.WINDOW_MS)
         wait(LearnTuning.DUE_AGE_MS)
         e.post("com.other")
@@ -176,7 +176,7 @@ class BlockedAppsTest {
         assertEquals(1, e.distil.cancelled)
         assertEquals(0, e.learn.state.value.buffered)
         assertTrue(e.inbox.state.value.records.isEmpty())
-        // 放行也None结果", "也不再发
+        // 放行也None结果、也不再发
         e.judge.gate!!.complete(Unit)
         e.distil.gate!!.complete(Unit)
         wait(24 * 3_600_000L)

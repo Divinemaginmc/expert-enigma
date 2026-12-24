@@ -59,7 +59,7 @@ internal object HttpSupport {
         return response
     }
 
-    /** 记一次请求(Reasoning请求计进 [ModelHttpAttempts]);有人在等进展([ModelProgress])时交回它,收到Reply", "正文每来一块字节也记。 */
+    /** 记一次请求(Reasoning请求计进 [ModelHttpAttempts]);有人在等进展([ModelProgress])时交回它,收到Reply、正文每来一块字节也记。 */
     private suspend fun countAttempt(req: Request): ModelProgress? {
         if (req.tag(InferenceRequest::class.java) != null) {
             currentCoroutineContext()[ModelHttpAttempts]?.start()
@@ -68,8 +68,8 @@ internal object HttpSupport {
     }
 
     /**
-     * Reply正文每读到一块字节记一次进展([ModelProgress]):不分流的正文", "流里的一行慢慢来时也算在动
-     * (OkHttp 的读超时是按每次读算的,字节一直在来就一直等,这边也得一样)。进展计数各次Calls各有一份", "可以跨线程记;没人等进展原样Back。
+     * Reply正文每读到一块字节记一次进展([ModelProgress]):不分流的正文、流里的一行慢慢来时也算在动
+     * (OkHttp 的读超时是按每次读算的,字节一直在来就一直等,这边也得一样)。进展计数各次Calls各有一份、可以跨线程记;没人等进展原样Back。
      */
     private fun ResponseBody.counted(progress: ModelProgress?): ResponseBody {
         if (progress == null) return this
@@ -112,12 +112,12 @@ internal object HttpSupport {
 
     /**
      * SSE 按事件交付；Cancel协程会同时Cancel HTTP 请求。[onEvent] Back true 表示协议层已到
-     * 终态(如 OpenAI 的 [DONE]", "Anthropic 的 message_stop),读循环就此收尾并Turn offConnection——
+     * 终态(如 OpenAI 的 [DONE]、Anthropic 的 message_stop),读循环就此收尾并Turn offConnection——
      * 有的Server器发完终态后并不主动关流(经隧道时Generate完却静默挂到读超时),
      * 此时不能干等 EOF。Calls者仍按各自协议判断有NoneWorks收尾,没收尾算 [ModelError.StreamCut]。
-     * 一个事件都None", "又不是事件流Format的OK响应(比如Address指到了Web)算 [ModelError.BadResponse](Configuring问题,不Retry);
+     * 一个事件都None、又不是事件流Format的OK响应(比如Address指到了Web)算 [ModelError.BadResponse](Configuring问题,不Retry);
      * OK响应却None正文算流里的问题([ModelError.BadResponse.inStream],和 [ModelError.StreamCut] 一样Retry)。
-     * 读超时在这里按Data计:只有保活行(注释", "空行", "event / id / retry", "Data为空白的事件)时最多再等一个读超时,
+     * 读超时在这里按Data计:只有保活行(注释、空行、event / id / retry、Data为空白的事件)时最多再等一个读超时,
      * 见 [SseStallWatch]。
      */
     suspend fun stream(http: OkHttpClient, req: Request, onEvent: (String) -> Boolean): RawResponse =
@@ -169,7 +169,7 @@ internal object HttpSupport {
                                 dispatch(framer.flush())
                                 val eventStream = it.header("Content-Type")?.contains("event-stream", ignoreCase = true) == true
                                 if (events == 0 && !eventStream) throw ModelError.BadResponse("Back的不是流式Content(Content-Type: ${it.header("Content-Type").orEmpty()})")
-                                cont.resume(RawResponse(it.code, it.header("retry-after"), " "))
+                                cont.resume(RawResponse(it.code, it.header("retry-after"), ""))
                             }
                         } catch (e: Exception) {
                             if (cont.isActive) cont.resumeWithException(if (e is IOException) ModelError.Network(e) else e)
@@ -180,7 +180,7 @@ internal object HttpSupport {
         }
     }
 
-    private val RETRY_AFTER_BODY = Regex(" ""(?:try again in|retry after|wait|retry in)\s+(\d+(?:\.\d+)?)\s*(?:s|sec|second)" "", RegexOption.IGNORE_CASE)
+    private val RETRY_AFTER_BODY = Regex("""(?:try again in|retry after|wait|retry in)\s+(\d+(?:\.\d+)?)\s*(?:s|sec|second)""", RegexOption.IGNORE_CASE)
 
     fun retryAfterMs(header: String?, body: String? = null): Long? {
         header?.trim()?.toDoubleOrNull()?.let { return (it * 1000).toLong() }

@@ -13,11 +13,11 @@ import org.junit.Test
 class ReadScriptProtocolTest {
     private fun o(s: String): JsonObject = Json.parseToJsonElement(s).jsonObject
 
-    private fun request(method: String, url: String, scriptFrame: Boolean = true, redirect: Boolean = false) = o(" ""
+    private fun request(method: String, url: String, scriptFrame: Boolean = true, redirect: Boolean = false) = o("""
         {"request":{"method":"$method","url":"$url"},
-         ${if (redirect) "\"redirectResponse\":{\"status\":302}," else " "}
+         ${if (redirect) "\"redirectResponse\":{\"status\":302}," else ""}
          "initiator":{"type":"script","stack":{"callFrames":[{"url":"page.js"}],
-           "parent":{"callFrames":[{"url":"${if (scriptFrame) ReadScriptProtocol.PRELUDE_URL else "app.js"}"}]}}}}" "")
+           "parent":{"callFrames":[{"url":"${if (scriptFrame) ReadScriptProtocol.PRELUDE_URL else "app.js"}"}]}}}}""")
 
     @Test fun anyRequestFromTheScriptIsAViolation() {
         // 读Script不碰网络:同源 GET 也不行
@@ -35,7 +35,7 @@ class ReadScriptProtocolTest {
 
     @Test fun preludeHasNoWayToTheNetwork() {
         val p = ReadScriptProtocol.PRELUDE
-        // 原生 fetch 不再留给Read世界;fetch 和能发请求的函数", "构造器一律报 blocked_network
+        // 原生 fetch 不再留给Read世界;fetch 和能发请求的函数、构造器一律报 blocked_network
         assertFalse(p.contains("G.fetch"))
         assertFalse(p.contains("nativeFetch"))
         assertTrue(p.contains(ReadScriptProtocol.NETWORK_MESSAGE))
@@ -51,31 +51,31 @@ class ReadScriptProtocolTest {
 
     @Test fun resultsAreRedactedAndCapped() {
         val jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U"
-        val r = ReadScriptProtocol.result(o(" ""{"ok":true,"json":"{\"title\":\"Shoes\",\"token\":\"abc123\",\"u\":\"https://shop.test/a/b/c\",\"j\":\"$jwt\"}","truncated":false}" ""), fresh = true)
+        val r = ReadScriptProtocol.result(o("""{"ok":true,"json":"{\"title\":\"Shoes\",\"token\":\"abc123\",\"u\":\"https://shop.test/a/b/c\",\"j\":\"$jwt\"}","truncated":false}"""), fresh = true)
         r as EvalJs.Ok
-        assertTrue(r.json, r.json.contains("\"token\":\"***\" ") && r.json.contains("Shoes") && r.json.contains("https://shop.test/a/b/c"))
+        assertTrue(r.json, r.json.contains("\"token\":\"***\"") && r.json.contains("Shoes") && r.json.contains("https://shop.test/a/b/c"))
         assertFalse(r.json, r.json.contains(jwt))
         assertTrue(r.fresh)
         val big = "x".repeat(EVAL_RESULT_MAX_CHARS + 50)
-        val cut = ReadScriptProtocol.result(o(" ""{"ok":true,"json":"\"$big\" ","truncated":false}" ""), fresh = false) as EvalJs.Ok
+        val cut = ReadScriptProtocol.result(o("""{"ok":true,"json":"\"$big\"","truncated":false}"""), fresh = false) as EvalJs.Ok
         assertEquals(EVAL_RESULT_MAX_CHARS, cut.json.length)
         assertTrue(cut.truncated)
     }
 
     /** 结果按单元截短:切点落在 emoji Medium间时退一格,不以半个代理结尾(「\" + (Up限 - 2) 个 x + 🎉 + \"」的Up限处是High代理)。 */
     @Test fun aResultIsNotCutInsideAnEmoji() {
-        val r = ReadScriptProtocol.result(o(" ""{"ok":true,"json":"\"${"x".repeat(EVAL_RESULT_MAX_CHARS - 2)}🎉\" ","truncated":false}" ""), fresh = false)
-        assertEquals(EvalJs.Ok("\" " + "x".repeat(EVAL_RESULT_MAX_CHARS - 2), truncated = true, fresh = false), r)
+        val r = ReadScriptProtocol.result(o("""{"ok":true,"json":"\"${"x".repeat(EVAL_RESULT_MAX_CHARS - 2)}🎉\"","truncated":false}"""), fresh = false)
+        assertEquals(EvalJs.Ok("\"" + "x".repeat(EVAL_RESULT_MAX_CHARS - 2), truncated = true, fresh = false), r)
     }
 
     @Test fun failuresKeepTheirCodeAndLine() {
         assertEquals(EvalJs.Failed("read_only", "line 3: read_only: changing the page is not allowed"),
-            ReadScriptProtocol.result(o(" ""{"ok":false,"error":"read_only","message":"read_only: changing the page is not allowed","line":3}" ""), false))
+            ReadScriptProtocol.result(o("""{"ok":false,"error":"read_only","message":"read_only: changing the page is not allowed","line":3}"""), false))
         assertEquals("script_error", (ReadScriptProtocol.result(null, false) as EvalJs.Failed).error)
     }
 
     @Test fun runExpressionCarriesCodeArgsAndLimits() {
-        val e = ReadScriptProtocol.run("return \"a\" ", o(" ""{"q":1}" ""), 99)
+        val e = ReadScriptProtocol.run("return \"a\"", o("""{"q":1}"""), 99)
         assertTrue(e, e.startsWith("globalThis.__vexia_zovexReadRun(\"return \\\"a\\\"\", {\"q\":1}, {resultChars: 99"))
         assertTrue(e, e.contains("resultChars: 99"))
         assertTrue(ReadScriptProtocol.run("1", null, 5).contains("\"1\", null,"))

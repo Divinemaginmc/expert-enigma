@@ -37,7 +37,7 @@ private class FakeRoot(var answer: RootRun? = null) : RootPort {
     val ran = mutableListOf<String>()
     override suspend fun run(command: String, timeoutMs: Long): RootRun {
         ran += command
-        return answer ?: RootRun.Done(0, false, "out:$command", " ", 0, 5)
+        return answer ?: RootRun.Done(0, false, "out:$command", "", 0, 5)
     }
 }
 
@@ -59,7 +59,7 @@ private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
 
 /**
  * Root command:只在给了Port时登记;Read only的直接跑;会Change动东西的询问时先用确认卡片问User(卡片Up就是这条命令),
- * Approve了才跑", "Decline不跑;Autonomous mode不问;问不到人的运行里不跑。
+ * Approve了才跑、Decline不跑;Autonomous mode不问;问不到人的运行里不跑。
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RootCommandToolTest {
@@ -72,7 +72,7 @@ class RootCommandToolTest {
         assertTrue(toolDispatcher(FakeScreen()).offeredNow(all = true).none { it.name == "root_run_command" })
         val with = toolDispatcher(FakeScreen(), root = FakeRoot())
         assertTrue(with.offeredNow().any { it.name == "root_run_command" })
-        // Skills", "知识里提到它也认得(Name登记过)
+        // Skills、知识里提到它也认得(Name登记过)
         assertTrue("root_run_command" in knownToolNames())
     }
 
@@ -108,7 +108,7 @@ class RootCommandToolTest {
         assertEquals(listOf("rm /sdcard/x"), port.ran)
     }
 
-    /** 问不到人的运行(Scheduled", "None人Value守):会Change的不跑,Read only的照跑。 */
+    /** 问不到人的运行(Scheduled、None人Value守):会Change的不跑,Read only的照跑。 */
     @Test
     fun scheduledRunsChangeButGroupChatsDoNot() = runTest {
         // Scheduled task是机主自己的:开关开着就照做

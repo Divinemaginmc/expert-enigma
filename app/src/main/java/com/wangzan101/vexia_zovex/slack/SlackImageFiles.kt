@@ -48,7 +48,7 @@ class StoredSlackImages(
 
     override suspend fun saveIncoming(botToken: String, message: SlackMessage, peer: ChannelPeer, maxBytes: Long): List<SavedSlackImage> {
         val images = message.files.filter { it.isImage() }.mapIndexed { index, f ->
-            // 前缀同样清洗并限长:Works的 Slack file.id 很短,截到 32 字符既保留区分度,又保证整串不超长", "Don’t send路径分隔符。
+            // 前缀同样清洗并限长:Works的 Slack file.id 很短,截到 32 字符既保留区分度,又保证整串不超长、Don’t send路径分隔符。
             val prefix = StoredRemoteImages.safeName(f.id.ifBlank { index.toString() }, "file").take(32)
             val clean = StoredRemoteImages.safeName(f.name, "img.jpg")
             // 只截清洗后的Files名本身,并给唯一前缀留出Location;截断整串会把 file.id 前缀丢掉,导致同名Files相互覆盖。

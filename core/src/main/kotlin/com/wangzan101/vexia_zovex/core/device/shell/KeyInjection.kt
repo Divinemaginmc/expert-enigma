@@ -1,10 +1,10 @@
 package com.wangzan101.vexia_zovex.core.device.shell
 
 /**
- * Built-in helper注入Press key(Back", "Delete", "Ctrl+A/V", "键盘Type)的结果,经 `IVexiaZovexShell.keyInjectState` 报给 Vexia Zovex(#1107)。
+ * Built-in helper注入Press key(Back、Delete、Ctrl+A/V、键盘Type)的结果,经 `IVexiaZovexShell.keyInjectState` 报给 Vexia Zovex(#1107)。
  * 助手以 shell 身份注入Press key要 `INJECT_EVENTS`;有的系统在Developer options里另设安全开关(如「USB debugging(安全Settings)」),
- * 关着时 shell None这个Permissions,注入一律被系统以 SecurityException Refuse。点按", "Scroll先走None障碍手势,不受影响,
- * 所以只有Press key这一类会Error,要单独认出来", "告诉User去哪里Open。
+ * 关着时 shell None这个Permissions,注入一律被系统以 SecurityException Refuse。点按、Scroll先走None障碍手势,不受影响,
+ * 所以只有Press key这一类会Error,要单独认出来、告诉User去哪里Open。
  */
 object KeyInjection {
     /** 还没注入过Press key,Permissions也没查出问题。 */

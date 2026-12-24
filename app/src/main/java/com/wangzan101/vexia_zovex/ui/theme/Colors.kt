@@ -8,17 +8,17 @@ import com.wangzan101.vexia_zovex.settings.ThemeAccent
 
 /**
  * 界面用到的All颜色。页面一律从 [VexiaZovexTheme.colors] 取,不写死色Value。
- * 实色只用在强调(主按钮", "选Medium", "开关", "UserMessages)和Status(OK", "需要You", "Error);图标块一律Medium性。
+ * 实色只用在强调(主按钮、选Medium、开关、UserMessages)和Status(OK、需要You、Error);图标块一律Medium性。
  */
 @Immutable
 class VexiaZovexColors(
     /** 页面背景。 */
     val bg: Color,
-    /** 卡片", "分组。 */
+    /** 卡片、分组。 */
     val surface: Color,
-    /** 浅填充:次按钮", "分段控件底", "代码块底。 */
+    /** 浅填充:次按钮、分段控件底、代码块底。 */
     val fill: Color,
-    /** Text三级:正文", "次要", "辅助。 */
+    /** Text三级:正文、次要、辅助。 */
     val ink: Color,
     val ink2: Color,
     val ink3: Color,
@@ -34,7 +34,7 @@ class VexiaZovexColors(
     val onAccent: Color,
     val ok: Color,
     val okSoft: Color,
-    /** 「需要You」:[warn] 用于Text,[warnSolid] 用于圆点", "描边。 */
+    /** 「需要You」:[warn] 用于Text,[warnSolid] 用于圆点、描边。 */
     val warn: Color,
     val warnSolid: Color,
     val warnSoft: Color,
@@ -44,9 +44,9 @@ class VexiaZovexColors(
     val neutralSoft: Color,
     /** Vexia Zovex Answer的底:比页面背景深一点点的灰,和User的Blue气泡区分开。 */
     val answer: Color,
-    /** 灰色胶囊", "关着的开关。 */
+    /** 灰色胶囊、关着的开关。 */
     val greySoft: Color,
-    /** 悬浮玻璃(Input栏", "浮在ContentUp的按钮)的底和描边。 */
+    /** 悬浮玻璃(Input栏、浮在ContentUp的按钮)的底和描边。 */
     val glass: Color,
     val glassEdge: Color,
     /** 卡片阴影;深色Down卡片只靠描边,为透明。 */
@@ -65,7 +65,7 @@ class VexiaZovexColors(
     val grid: Color,
     val isDark: Boolean,
 ) {
-    /** Use一种Accent color,其余不变;淡底的透明度和原来一样(浅色 10%", "深色 16%)。 */
+    /** Use一种Accent color,其余不变;淡底的透明度和原来一样(浅色 10%、深色 16%)。 */
     fun withAccent(accent: Color, onAccent: Color) = VexiaZovexColors(
         bg = bg, surface = surface, fill = fill, ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft, hair = hair, edge = edge,
         accent = accent, accentSoft = accent.copy(alpha = if (isDark) 0x29 / 255f else 0x1A / 255f), onAccent = onAccent,
@@ -93,7 +93,7 @@ class VexiaZovexColors(
     }
 
     /**
-     * 简约列表页(Settings", "AI calls)的配色:浅灰页面Up放纯白分组,分组不描边不投影。
+     * 简约列表页(Settings、AI calls)的配色:浅灰页面Up放纯白分组,分组不描边不投影。
      * 深色Down页面纯黑,分组深灰。
      */
     fun forPlainList(): VexiaZovexColors = VexiaZovexColors(
@@ -190,7 +190,7 @@ fun palette(dark: Boolean, accent: ThemeAccent): VexiaZovexColors {
 }
 
 /**
- * Accent color在浅色 / 深色Down的取Value,和它Up面的Text", "图标色。
+ * Accent color在浅色 / 深色Down的取Value,和它Up面的Text、图标色。
  * Text的对比度不Low于DefaultBlue,和页面背景的对比度不Low于 3:1(见 `AccentPaletteTest`)。
  */
 fun accentTone(accent: ThemeAccent, dark: Boolean): Pair<Color, Color> = when (accent) {

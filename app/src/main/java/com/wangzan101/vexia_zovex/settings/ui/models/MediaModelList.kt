@@ -66,7 +66,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Images", "Video model页共用的列表:AddedProviders里能做这件事的,一家一组,优先列出Built in与已拉取的可选Model直接单选,
+ * Images、Video model页共用的列表:AddedProviders里能做这件事的,一家一组,优先列出Built in与已拉取的可选Model直接单选,
  * Model多时SupportedSearchor按组ExpandAllDirectory;有可选Model时手动Input收成备用入口,None可选列表时直接ExpandTyped in。
  * 选Medium的那一行Right边是「Try / Try」,结果写在这个按钮Up,Error原因写在那一行Down面。
  */
@@ -81,17 +81,17 @@ internal class MediaGroup(
     val onRefresh: (() -> Unit)? = null,
     /** 正在列ModelorUp次RefreshError的Status。 */
     val listState: ListState? = null,
-    /** 列表为空时的Speak明(如ProvidersNo model list", "orSkippedTest尚未拉取)。 */
+    /** 列表为空时的Speak明(如ProvidersNo model list、orSkippedTest尚未拉取)。 */
     val emptyHint: String? = null,
     /** 以前在Images / Video页单独加的Server:组底Down留一行Delete。 */
     val onDelete: (() -> Unit)? = null,
 )
 
-/** 按钮Up的字:没试时的", "正在试时的。 */
+/** 按钮Up的字:没试时的、正在试时的。 */
 internal class MediaTryCopy(val idle: String, val running: String, val deleteService: String)
 
 /**
- * Images", "Video页共用的ProvidersModel list拉取器:
+ * Images、Video页共用的ProvidersModel list拉取器:
  * - AddedProviders还没列过Model([Provider.models] 为 null)时Automatic拉一次并写回 [ProviderStore.rememberModels];
  * - 点Refresh可重拉AddedProvidersor历史独立Server的Model list;并发去重,Error原因收成 [ListState.Failed]。
  */
@@ -179,11 +179,11 @@ internal fun MediaModelGroups(
     test: MediaTest,
     onTest: () -> Unit,
     copy: MediaTryCopy,
-    /** 没试过时写在选Medium那一行Down面的一句(Video:会计费", "要几分钟)。 */
+    /** 没试过时写在选Medium那一行Down面的一句(Video:会计费、要几分钟)。 */
     idleNote: String? = null,
 ) {
     val c = VexiaZovexTheme.colors
-    var filter by rememberSaveable { mutableStateOf(" ") }
+    var filter by rememberSaveable { mutableStateOf("") }
     val q = filter.trim()
     val totalSearchable = groups.sumOf { it.candidates.allCount }
     if (MediaModelOptions.showFilter(totalSearchable, filter)) {
@@ -192,7 +192,7 @@ internal fun MediaModelGroups(
             SearchField(
                 filter, { filter = it }, ModelsCopy.FILTER_HINT,
                 Modifier.testTag("media-model-filter"),
-                onClear = { filter = " " },
+                onClear = { filter = "" },
                 clearTag = "media-model-filter-clear",
             )
         }
@@ -202,7 +202,7 @@ internal fun MediaModelGroups(
         key(g.id) {
             var showAll by rememberSaveable(g.id) { mutableStateOf(false) }
             var manualOpen by rememberSaveable(g.id) { mutableStateOf(false) }
-            var name by rememberSaveable(g.id) { mutableStateOf(" ") }
+            var name by rememberSaveable(g.id) { mutableStateOf("") }
             val activeModel = selectedModel?.takeIf { g.id == selectedGroup }
             val view = MediaModelOptions.visible(g.candidates, q, showAll, activeModel)
             if (q.isEmpty() || view.shown.isNotEmpty()) {
@@ -259,7 +259,7 @@ internal fun MediaModelGroups(
                             InputRow(
                                 ModelsCopy.MODEL_NAME, name, { name = it }, g.example,
                                 first = view.shown.isEmpty() && !view.canShowAll,
-                                onClear = { name = " " },
+                                onClear = { name = "" },
                                 clearDescription = tr(R.string.clear),
                                 modifier = Modifier.testTag("media-manual-${g.id}"),
                             ) {
@@ -267,7 +267,7 @@ internal fun MediaModelGroups(
                                     ModelsCopy.USE,
                                     Modifier.clickable(enabled = name.isNotBlank()) {
                                         onPick(g, name.trim())
-                                        name = " "
+                                        name = ""
                                         manualOpen = false
                                     }.testTag("media-manual-use-${g.id}"),
                                     style = VexiaZovexType.Label,
@@ -323,7 +323,7 @@ internal fun MediaTryPill(test: MediaTest, idle: String, running: String, onTest
 }
 
 /**
- * 页面底部:一家能做的都没接时先列「Can do this, not added yet」的几家,Last总是一行「Add provider」(OpenDirectory", "按这件事筛OK)。
+ * 页面底部:一家能做的都没接时先列「Can do this, not added yet」的几家,Last总是一行「Add provider」(OpenDirectory、按这件事筛OK)。
  */
 @Composable
 internal fun MediaAddProvider(

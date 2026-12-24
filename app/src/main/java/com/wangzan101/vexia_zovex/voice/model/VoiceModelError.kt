@@ -54,12 +54,12 @@ sealed class VoiceModelError(
     class NoSpeechDetected :
         VoiceModelError(VoiceErrorCategory.SYSTEM_UNAVAILABLE, "No speech detected")
 
-    /** 选Medium的(or备援链里的)本机Voice packs没装", "Files不全,or清单里已经None它;界面Notes「Needs download」。 */
+    /** 选Medium的(or备援链里的)本机Voice packs没装、Files不全,or清单里已经None它;界面Notes「Needs download」。 */
     class PackMissing(val packId: String) :
         VoiceModelError(VoiceErrorCategory.INCOMPLETE_CONFIG, "Voice pack is not installed: $packId")
 
     /**
-     * 本机Speech inputError(Files损坏", "内存不足", "超时", "Device跑不了", "Model被释放)。原因链里Don’t sendProviders错误([ModelError]):
+     * 本机Speech inputError(Files损坏、内存不足、超时、Device跑不了、Model被释放)。原因链里Don’t sendProviders错误([ModelError]):
      * [VoiceFailover.canTryNext] 先看原因链里的 ModelError,本机Error不能被当成网络错误。
      */
     class OnDeviceFailed(detail: String, cause: Throwable? = null) :
@@ -69,7 +69,7 @@ sealed class VoiceModelError(
         /** Maps existing protocol errors without changing their request or session implementations. */
         fun from(error: Throwable): VoiceModelError = when (error) {
             is VoiceModelError -> error
-            is OnDeviceSttException -> from(error, packId = " ")
+            is OnDeviceSttException -> from(error, packId = "")
             is TimeoutCancellationException -> Protocol(VoiceErrorCategory.TIMEOUT, detailOf(error), error)
             is CancellationException -> Cancelled(error)
             is SocketTimeoutException -> Protocol(VoiceErrorCategory.TIMEOUT, detailOf(error), error)

@@ -4,8 +4,8 @@ import com.wangzan101.vexia_zovex.core.workspace.AtomicFiles
 import java.io.File
 
 /**
- * 被 Vexia Zovex Mute的 App → Mute前的 PLAY_AUDIO 模式,同时落在Files里:Built-in helper进程在MuteMedium被杀", "
- * Phone重启后,Down次启动靠这份Records把Sound还回去。Mute时记", "RestoreOK后删;Files读写Error时退回只在内存里记。
+ * 被 Vexia Zovex Mute的 App → Mute前的 PLAY_AUDIO 模式,同时落在Files里:Built-in helper进程在MuteMedium被杀、
+ * Phone重启后,Down次启动靠这份Records把Sound还回去。Mute时记、RestoreOK后删;Files读写Error时退回只在内存里记。
  * 只有Records里的Package会被Restore,别人设的Value一概不碰。Records的键见 [AppAudioKey]:另一份User里的那份单独一项。
  */
 class AudioMuteLedger(private val file: File?) {
@@ -47,10 +47,10 @@ class AudioMuteLedger(private val file: File?) {
     }
 
     companion object {
-        private val LINE = Regex(" ""([A-Za-z0-9_.]+(?:@[0-9]+)?) ([a-z_]+)" "")
+        private val LINE = Regex("""([A-Za-z0-9_.]+(?:@[0-9]+)?) ([a-z_]+)""")
 
         /**
-         * Mute时写的 PLAY_AUDIO 模式。用 deny 而不是 ignore:ignore 只压Sound,App 仍「在播」", "仍占Audio焦点,
+         * Mute时写的 PLAY_AUDIO 模式。用 deny 而不是 ignore:ignore 只压Sound,App 仍「在播」、仍占Audio焦点,
          * 会抢走前台 App 的Sound(#483/#228);deny 让它的Audio起不来。Test按这个Value核对,不另写字面量。
          */
         const val MUTED_MODE = "deny"
@@ -64,14 +64,14 @@ class AudioMuteLedger(private val file: File?) {
         fun restoreMode(prior: String?): String = if (prior.isNullOrEmpty() || prior == "default") "allow" else prior
 
         /** `appops get <pkg> PLAY_AUDIO` 的Output:"PLAY_AUDIO: ignore; time=..." → "ignore";"No operations." → null(没Settings过)。 */
-        fun parseSetMode(output: String): String? = Regex(" ""PLAY_AUDIO:\s*([a-z_]+)" "").find(output)?.groupValues?.get(1)
+        fun parseSetMode(output: String): String? = Regex("""PLAY_AUDIO:\s*([a-z_]+)""").find(output)?.groupValues?.get(1)
 
         /** 回读Time zone分Not set(Default allow)与显式的 default。 */
         internal fun readMode(output: String): String? = parseSetMode(output)
-            ?: Regex(" ""(?m)^Default mode: ([a-z_]+)$" "").find(output)?.groupValues?.get(1)
+            ?: Regex("""(?m)^Default mode: ([a-z_]+)$""").find(output)?.groupValues?.get(1)
             ?: "allow".takeIf { output.trim() == "No operations." }
 
-        internal fun format(modes: Map<String, String>): String = modes.entries.joinToString(" ") { "${it.key} ${it.value}\n" }
+        internal fun format(modes: Map<String, String>): String = modes.entries.joinToString("") { "${it.key} ${it.value}\n" }
 
         internal fun parse(text: String): Map<String, String> =
             text.lineSequence().mapNotNull { LINE.matchEntire(it.trim())?.destructured }
@@ -81,10 +81,10 @@ class AudioMuteLedger(private val file: File?) {
 
 /**
  * 一项Mute的键。PLAY_AUDIO 按「Package + User」分开设:本来那份(Vexia Zovex 所在User里的)就是Package名,
- * 装在另一份User里的那份(分身", "工作资料)是「Package名@User编号」,两份各记各的原Value", "各自Restore。
+ * 装在另一份User里的那份(分身、工作资料)是「Package名@User编号」,两份各记各的原Value、各自Restore。
  */
 object AppAudioKey {
-    private val KEY = Regex(" ""([A-Za-z0-9_.]+)(?:@([0-9]+))?" "")
+    private val KEY = Regex("""([A-Za-z0-9_.]+)(?:@([0-9]+))?""")
 
     /** [user] 为空是本来那份。 */
     fun of(packageName: String, user: Int?): String = if (user == null) packageName else "$packageName@$user"

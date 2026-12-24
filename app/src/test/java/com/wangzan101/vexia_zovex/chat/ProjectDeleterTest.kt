@@ -154,17 +154,17 @@ class ProjectDeleterTest {
         assertEquals(listOf("other"), conversations.list(includeArchived = true).map { it.id })
 
         // 旧Members任务这时才收尾:这一轮被代次拒收,不会变成NoneProject的孤儿Conversations
-        conversations.append("m1", Turn("q1", " ", "cancelled", runId = "r-old"), runEpoch = staleEpoch)
-        conversations.append("m2", Turn("q2", " ", "cancelled", runId = "r-old-2"), runEpoch = staleEpoch)
+        conversations.append("m1", Turn("q1", "", "cancelled", runId = "r-old"), runEpoch = staleEpoch)
+        conversations.append("m2", Turn("q2", "", "cancelled", runId = "r-old-2"), runEpoch = staleEpoch)
         assertEquals(listOf("other"), conversations.list(includeArchived = true).map { it.id })
         assertNull(conversations.projectId("m1"))
 
-        // Project外", "没删过的Conversations照常写
+        // Project外、没删过的Conversations照常写
         conversations.append("other", Turn("q4", "a4", "succeeded"), runEpoch = otherEpoch)
         assertEquals(listOf("q3", "q4"), conversations.turns("other").map { it.userText })
     }
 
-    /** New chatSend首句", "任务还在跑:有 `.project` 旁Files,首轮等任务收尾才写进ConversationsFiles,它也是Project里的Conversations。 */
+    /** New chatSend首句、任务还在跑:有 `.project` 旁Files,首轮等任务收尾才写进ConversationsFiles,它也是Project里的Conversations。 */
     @Test fun deleteAlsoStopsAndRemovesAMemberWhoseFirstTurnIsNotSavedYet() = runTest {
         val projects = ProjectStore(tmp.newFolder("projects"))
         val conversations = ConversationStore(tmp.newFolder("chats"))
@@ -196,7 +196,7 @@ class ProjectDeleterTest {
         runCurrent()
         assertEquals(listOf("fresh"), cancelled)
         // 任务Stop时照常补写这一轮,然后才退出
-        conversations.append("fresh", Turn("q", " ", "cancelled"))
+        conversations.append("fresh", Turn("q", "", "cancelled"))
         active.value = listOf("elsewhere", "other")
         job.join()
 

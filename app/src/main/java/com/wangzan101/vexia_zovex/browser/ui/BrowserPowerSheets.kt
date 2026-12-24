@@ -59,7 +59,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlinx.coroutines.delay
 
-/** 起点页RightUp角的Menu:Tabs", "History", "Clear browsing data。 */
+/** 起点页RightUp角的Menu:Tabs、History、Clear browsing data。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrowserMenuSheet(tabsCount: Int, onDismiss: () -> Unit, onTabs: () -> Unit, onHistory: () -> Unit, onClearData: () -> Unit) {
@@ -208,7 +208,7 @@ fun HistorySheet(
     }
 }
 
-/** Clear browsing data:勾选历史", "网站Data", "缓存,一起清。网站Data会退出所有网站。 */
+/** Clear browsing data:勾选历史、网站Data、缓存,一起清。网站Data会退出所有网站。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClearDataSheet(onDismiss: () -> Unit, onClear: (history: Boolean, siteData: Boolean, cache: Boolean) -> Unit) {
@@ -242,7 +242,7 @@ fun ClearDataSheet(onDismiss: () -> Unit, onClear: (history: Boolean, siteData: 
     }
 }
 
-/** 页内查找条:Input后Automatic搜,Show第几处/共几处,Previous match", "Next match", "Turn off。 */
+/** 页内查找条:Input后Automatic搜,Show第几处/共几处,Previous match、Next match、Turn off。 */
 @Composable
 fun BrowserFindBar(find: FindState, onQuery: (String) -> Unit, onPrev: () -> Unit, onNext: () -> Unit, onClose: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -273,7 +273,7 @@ fun BrowserFindBar(find: FindState, onQuery: (String) -> Unit, onPrev: () -> Uni
             )
         }
         val count = when {
-            find.query.isBlank() -> " "
+            find.query.isBlank() -> ""
             find.matches == 0 -> tr(R.string.browser_find_no_matches)
             else -> "${find.index}/${find.matches}"
         }

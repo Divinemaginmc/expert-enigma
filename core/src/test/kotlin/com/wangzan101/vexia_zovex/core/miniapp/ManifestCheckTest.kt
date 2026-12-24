@@ -33,16 +33,16 @@ class ManifestCheckTest {
     }
 
     @Test fun unknownKeysFailToParse() {
-        assertTrue(parseManifest(" ""{"name":"x","colour":"red"}" "").isFailure)
+        assertTrue(parseManifest("""{"name":"x","colour":"red"}""").isFailure)
         assertTrue(parseManifest("not json").isFailure)
     }
 
     @Test fun unknownTableIsNamed() {
         val bad = ledger.copy(actions = ledger.actions + ("x" to ActionDecl("X", ActionKind.insert, table = "entry")))
-        assertEquals(listOf("actions.x.table: no table \"entry\" "), ManifestCheck.issues(bad, files))
+        assertEquals(listOf("actions.x.table: no table \"entry\""), ManifestCheck.issues(bad, files))
     }
 
-    /** insert 的 params 漏了必填又没缺省Value的列：不给被拒为必填", "给了被拒为Unknown参数，这个动作一次也写不进去。 */
+    /** insert 的 params 漏了必填又没缺省Value的列：不给被拒为必填、给了被拒为Unknown参数，这个动作一次也写不进去。 */
     @Test fun insertParamsMustCoverRequiredColumns() {
         val add = ledger.actions.getValue("add")
         assertEquals(
@@ -58,7 +58,7 @@ class ManifestCheckTest {
         val bad = ledger.copy(tables = mapOf("_t" to entries), uses = setOf("camera"))
         val issues = ManifestCheck.issues(bad, files)
         assertTrue(issues.toString(), issues.any { it.startsWith("tables._t:") })
-        assertTrue(issues.toString(), issues.any { it.startsWith("uses: unknown \"camera\" ") })
+        assertTrue(issues.toString(), issues.any { it.startsWith("uses: unknown \"camera\"") })
     }
 
     @Test fun enumDefaultMustBeAValue() {
@@ -95,7 +95,7 @@ class ManifestCheckTest {
             feeds = emptyList(),
         )
         assertEquals(
-            listOf("actions.x.kind: needs uses \"ai\" ", "actions.y.kind: needs uses \"task\" ", "actions.z.kind: needs uses \"script\" "),
+            listOf("actions.x.kind: needs uses \"ai\"", "actions.y.kind: needs uses \"task\"", "actions.z.kind: needs uses \"script\""),
             ManifestCheck.issues(bad, files + "scripts/z.py"),
         )
     }
@@ -109,7 +109,7 @@ class ManifestCheckTest {
         )
         assertEquals(
             listOf(
-                "tables.entries.columns.shop.ref: no table \"shops\" ",
+                "tables.entries.columns.shop.ref: no table \"shops\"",
                 "tables.entries.columns.Kind: bad name",
                 "tables.entries.columns.Kind.values: enum needs values",
                 "tables.empty.columns: no columns",
@@ -135,14 +135,14 @@ class ManifestCheckTest {
         assertEquals(
             listOf(
                 "actions.a.table: required for query",
-                "actions.b.params: no column \"price\" ",
-                "actions.b.filters.p: no column \"price\" ",
+                "actions.b.params: no column \"price\"",
+                "actions.b.filters.p: no column \"price\"",
                 "actions.b.filters.q: expected \"<column> <op>\" with op one of = != < <= > >= like",
                 "actions.b.filters.r: expected \"<column> <op>\" with op one of = != < <= > >= like",
                 "actions.b.limit: must be 1..1000",
-                "actions.c.groupBy: no column \"day\" ",
-                "actions.c.sum: no column \"cost\" ",
-                "actions.d.orderBy: no column \"price\" ",
+                "actions.c.groupBy: no column \"day\"",
+                "actions.c.sum: no column \"cost\"",
+                "actions.d.orderBy: no column \"price\"",
                 "actions.d.limit: must be 1..1000",
                 "actions.e.goal: required for ask_vexia_zovex",
                 "actions.f.prompt: required for ai",
@@ -176,17 +176,17 @@ class ManifestCheckTest {
                 "feeds.web.on.webCheck.everyMinutes: must be at least 15",
                 "feeds.web.goal: required for webCheck",
                 "feeds.re.on.notification.match: bad regex",
-                "feeds.re.then: no action \"nope\" ",
+                "feeds.re.then: no action \"nope\"",
                 "feeds.re.id: duplicate",
                 "feeds.Fill.id: bad name",
-                "feeds.Fill.fill: no column \"color\" ",
-                "feeds.Fill.ai: needs uses \"ai\" ",
+                "feeds.Fill.fill: no column \"color\"",
+                "feeds.Fill.ai: needs uses \"ai\"",
             ),
             ManifestCheck.issues(bad, files),
         )
     }
 
-    /** fill 照 then 动作收参数的规则查：动作没收的列", "引擎自己填的内部列交过去每次写入都被拒，存的时候就指出来。 */
+    /** fill 照 then 动作收参数的规则查：动作没收的列、引擎自己填的内部列交过去每次写入都被拒，存的时候就指出来。 */
     @Test fun feedFillMustBeParamsOfThen() {
         val bank = ledger.feeds.single()
         val add = ledger.actions.getValue("add").copy(params = listOf("amount", "note"))
@@ -199,15 +199,15 @@ class ManifestCheckTest {
             listOf("feeds.bank.fill: \"_source\" is filled in automatically", "feeds.bank.fill: \"_id\" is filled in automatically"),
             ManifestCheck.issues(ledger.copy(feeds = listOf(internal)), files),
         )
-        // 删", "Change要 _id 指行，fill 里给 _id 引擎照收
+        // 删、Change要 _id 指行，fill 里给 _id 引擎照收
         val remove = bank.copy(then = "remove", fill = mapOf("_id" to JsonPrimitive(1)))
         assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(remove)), files))
     }
 
     /**
      * Notifications类Data source:then 动作的每个必填参数都要有来处——fill 写了;正则命名组取得到且是动作收的列;开了 ai 且是动作收的列。
-     * 哪里都None时每条命Medium都写不进", "不留痕迹,存的时候就指出来。Change", "删的 _id 和 insert 的必填列是同一条规则。
-     * Scheduled", "Web check的由 Vexia Zovex 去办,参数它自己给,不看这些。
+     * 哪里都None时每条命Medium都写不进、不留痕迹,存的时候就指出来。Change、删的 _id 和 insert 的必填列是同一条规则。
+     * Scheduled、Web check的由 Vexia Zovex 去办,参数它自己给,不看这些。
      */
     @Test fun notificationFeedRequiredParamsNeedASource() {
         val bank = ledger.feeds.single()
@@ -216,12 +216,12 @@ class ManifestCheckTest {
         val amountIssue = "feeds.bank.fill: required param \"amount\" of add has no source: put it in fill, " +
             "capture it with a named group (?<amount>…) in match, or set \"ai\": true"
 
-        // insert:必填的 amount 正则组取得到(样板原样)就行;组没了", "没开 ai 就拦;开 ai or fill 写了放行
+        // insert:必填的 amount 正则组取得到(样板原样)就行;组没了、没开 ai 就拦;开 ai or fill 写了放行
         val noGroup = bank.copy(on = FeedOn(notification = NotificationOn(match = "(支出|消费|扣款)\\D*\\d+元")))
         assertEquals(listOf(amountIssue), ManifestCheck.issues(ledger.copy(feeds = listOf(noGroup)), files))
         assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(noGroup.copy(ai = true))), files))
         assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(noGroup.copy(fill = mapOf("amount" to JsonPrimitive(1))))), files))
-        // 加一列必填的 note2:正则None这个组", "没开 ai 就拦;开了 ai 放行
+        // 加一列必填的 note2:正则None这个组、没开 ai 就拦;开了 ai 放行
         val withNote2 = ledger.copy(tables = mapOf("entries" to TableDecl(entries.columns + ("note2" to ColumnDecl(ColType.text, required = true)))))
         val note2Issues = ManifestCheck.issues(withNote2, files)
         assertTrue(note2Issues.toString(), note2Issues.single().startsWith("feeds.bank.fill: required param \"note2\" of add has no source"))
@@ -237,7 +237,7 @@ class ManifestCheckTest {
             listOf(idIssue("update", "mark")),
             ManifestCheck.issues(withMark.copy(feeds = listOf(bank.copy(then = "mark", fill = mapOf("note" to JsonPrimitive("已核对")), ai = true))), files),
         )
-        // Change", "动作收 _id", "开了 ai:Model补得到,不拦;没开 ai 仍拦
+        // Change、动作收 _id、开了 ai:Model补得到,不拦;没开 ai 仍拦
         val withMarkById = ledger.copy(actions = ledger.actions + ("mark" to mark.copy(params = listOf("_id", "note"))))
         val toMark = bank.copy(then = "mark", fill = emptyMap(), ai = true)
         assertEquals(emptyList<String>(), ManifestCheck.issues(withMarkById.copy(feeds = listOf(toMark)), files))

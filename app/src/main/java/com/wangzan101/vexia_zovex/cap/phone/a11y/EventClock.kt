@@ -25,7 +25,7 @@ internal class EventClock(
         version.update { it + 1L }
     }
 
-    /** Server断开", "重连or屏释放时Clear历史Time戳,防止把失明期间误算成安静。 */
+    /** Server断开、重连or屏释放时Clear历史Time戳,防止把失明期间误算成安静。 */
     fun reset() {
         lastAt.set(UNSET)
         version.update { it + 1L }
@@ -119,7 +119,7 @@ internal class DisplayEventClocks(
 /**
  * API 33 以Down用的 windowId → displayId 轻量缓存。
  * 窗口列表稳定期间High频Content事件直接命Medium内存映射,避免在None障碍主线程Up反复做 Binder IPC;
- * 窗口变化", "Server断开/重连or屏释放时整表失效。未命Medium的 windowId 在每次失效周期内受控Refresh,
+ * 窗口变化、Server断开/重连or屏释放时整表失效。未命Medium的 windowId 在每次失效周期内受控Refresh,
  * 未找到时RecordsNone效屏号,避免Off窗口的残留事件反复触发 IPC。
  */
 internal class WindowDisplayCache(

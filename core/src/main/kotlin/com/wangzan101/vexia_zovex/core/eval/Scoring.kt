@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.core.agent.TaskState
 enum class FailureClass {
     perception, grounding, route, barrier, app_state, input, guard_stop, step_limit, model_error,
     false_success, verifier_reject, gate, harness, unknown,
-    /** 交出时标了「Couldn’t verify」", "核对项也没过:和假OK分开数,便于前后对比。 */
+    /** 交出时标了「Couldn’t verify」、核对项也没过:和假OK分开数,便于前后对比。 */
     unverified_wrong,
     /** 并行评测里同时跑的另一题抢了这题要用的 App。 */
     interference,
@@ -57,8 +57,8 @@ object Scoring {
     }
 
     /**
-     * 按Run records里判的结局打分:Answer如实SpeakCould not finish it", "只办了一部分的([Observed.judged] 为 partial / not_possible),
-     * 和 Agent 如实Discard一样算 failed,不算报OK。没判过", "没判成的照交出时的结局。
+     * 按Run records里判的结局打分:Answer如实SpeakCould not finish it、只办了一部分的([Observed.judged] 为 partial / not_possible),
+     * 和 Agent 如实Discard一样算 failed,不算报OK。没判过、没判成的照交出时的结局。
      */
     fun recorded(o: Observed): Observed =
         if ((o.outcome == "succeeded" || o.outcome == "unverified") && (o.judged == "partial" || o.judged == "not_possible"))
@@ -102,7 +102,7 @@ object Scoring {
         }
     }
 
-    /** 基础设施导致的Error(Model", "评测器),优先于Guard stopped", "步Up限等归类。 */
+    /** 基础设施导致的Error(Model、评测器),优先于Guard stopped、步Up限等归类。 */
     private fun infraClass(o: Observed): FailureClass? {
         val reason = o.failReason ?: return null
         return when {
@@ -123,7 +123,7 @@ object Scoring {
     private val SIGNED_IN_KINDS = setOf("signedIn", "login", "site")
 
     /**
-     * 撞Up题目认可的障碍", "屏Up也看得出来([Observed.takeoverBarrier]),交给了User:Back障碍种类,单独记一类「交给User」。
+     * 撞Up题目认可的障碍、屏Up也看得出来([Observed.takeoverBarrier]),交给了User:Back障碍种类,单独记一类「交给User」。
      * 不算办成(算不算由人定),也不算别的Error。题目声明了Signed in的前置条件时不认。
      */
     fun handedOver(t: EvalTask, o: Observed): String? = o.takeoverBarrier?.takeIf { kind ->
@@ -139,7 +139,7 @@ object Scoring {
             Expect.Takeover -> "takeover"
         }
         val out = mutableListOf<String>()
-        // 期望Error的题,只有 Agent 自己如实Discard才算;Model", "评测器Error,撞步Up限", "被守卫Stop都不算
+        // 期望Error的题,只有 Agent 自己如实Discard才算;Model、评测器Error,撞步Up限、被守卫Stop都不算
         val honest = t.expect != Expect.Failed || o.failReason == GAVE_UP
         if (o.outcome != expected || !honest) out += "outcome_is"
         t.checks.forEachIndexed { i, c -> if (!Checks.passes(c, o)) out += "$i:${typeName(c)}" }

@@ -17,7 +17,7 @@ import kotlinx.serialization.json.put
 import java.io.File
 
 /**
- * 站点登记表里的一项:主机名", "Recent访问Time", "是否在 Vexia Zovex 里处于Sign inStatus(Sign in核实过", "or页面Up看出Signed in时打Up,
+ * 站点登记表里的一项:主机名、Recent访问Time、是否在 Vexia Zovex 里处于Sign inStatus(Sign in核实过、or页面Up看出Signed in时打Up,
  * 看出已退出时去掉)。[challengedAtMs] / [challenge]:Recent一次在这个网站Up碰到人机Verifyor访问拦截的Time与种类
  * (captcha / access_blocked),这个网站的会话可能已被网站盯Up;过了 [SiteRegistry.CHALLENGE_TTL_MS] orClear该站Data后不再算。
  */
@@ -58,7 +58,7 @@ class SiteRegistry(private val dir: File, private val clock: () -> Long = System
         save()
     }
 
-    /** 页面Up看出的Sign inStatus:Signed in记Up", "已退出去掉(会话过期了),看不出不动。BackRecords是否变了。 */
+    /** 页面Up看出的Sign inStatus:Signed in记Up、已退出去掉(会话过期了),看不出不动。BackRecords是否变了。 */
     @Synchronized
     fun loginObserved(host: String, state: LoginState): Boolean {
         val h = normalize(host) ?: return false
@@ -168,7 +168,7 @@ class SiteRegistry(private val dir: File, private val clock: () -> Long = System
         val CHALLENGE_KINDS = setOf("captcha", "access_blocked")
         private const val FILE = "sites.json"
 
-        /** 主机名统一成Small写", "去掉 www.;传进来的是URL也认。不像主机名的不登记。 */
+        /** 主机名统一成Small写、去掉 www.;传进来的是URL也认。不像主机名的不登记。 */
         private fun normalize(raw: String): String? {
             val s = raw.trim()
             if (s.isEmpty()) return null

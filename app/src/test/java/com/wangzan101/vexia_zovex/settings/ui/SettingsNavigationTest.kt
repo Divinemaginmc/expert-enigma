@@ -6,10 +6,10 @@ import org.junit.Test
 
 /**
  * Settings子页的Up一层:顶栏Back按钮和系统Back键共用 [parent] 这一张表。
- * 以前两处各写一套,Plugins", "清单和工作流在Back时Skipped了Up一层,直接回到Settings首页。
+ * 以前两处各写一套,Plugins、清单和工作流在Back时Skipped了Up一层,直接回到Settings首页。
  */
 class SettingsNavigationTest {
-    /** 从别处直接Open的页(Sidebar的Saved tasks", "修复里的Phone control):Back回到原处,不先退到Settings首页;往里点的Down一层照常一层层回。 */
+    /** 从别处直接Open的页(Sidebar的Saved tasks、修复里的Phone control):Back回到原处,不先退到Settings首页;往里点的Down一层照常一层层回。 */
     @Test
     fun aPageOpenedDirectlyReturnsToWhereItWasOpenedFrom() {
         for (page in listOf(SettingsPage.Recommendations, SettingsPage.PhoneOps)) {
@@ -50,7 +50,7 @@ class SettingsNavigationTest {
             SettingsPage.Sandbox, SettingsPage.Plugins,
             SettingsPage.Root, SettingsPage.Developer,
         )) assertEquals("$page 应BackAdvanced", SettingsPage.Advanced, page.parent())
-        // ConnectionComputer(Remote)", "MCP servers(Capabilities)都在Settings首页Up,BackSettings首页
+        // ConnectionComputer(Remote)、MCP servers(Capabilities)都在Settings首页Up,BackSettings首页
         assertEquals(SettingsPage.PhoneOps, SettingsPage.SelfCheck.parent())
         assertEquals(SettingsPage.Home, SettingsPage.ComputerAccess.parent())
         assertEquals(SettingsPage.Home, SettingsPage.McpServers.parent())

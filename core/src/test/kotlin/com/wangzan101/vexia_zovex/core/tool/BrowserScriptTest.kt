@@ -45,14 +45,14 @@ class BrowserScriptTest {
     private val subCalls = mutableListOf<Part.ToolCall>()
 
     private suspend fun dispatcher(web: WebPort): ToolDispatcher = toolDispatcher(FakeScreen(), web = web).also {
-        it.execute(Part.ToolCall("n", "web_navigate", " ""{"url":"https://shop.example.com/"}" ""))
+        it.execute(Part.ToolCall("n", "web_navigate", """{"url":"https://shop.example.com/"}"""))
     }
 
     /** 直接交给分发器执行的子步(真实路径由循环接Up关卡,见 ScriptStepsTest)。 */
     private fun passthrough(d: ToolDispatcher) = SubActions { c -> subCalls += c; d.execute(c) }
 
-    private suspend fun ToolDispatcher.script(code: String = "return 1", sub: SubActions? = null, extra: String = " ") =
-        execute(Part.ToolCall("c1", WEB_SCRIPT_TOOL, " ""{"code":${JsonPrimitive(code)}$extra}" ""), 2, sub).content
+    private suspend fun ToolDispatcher.script(code: String = "return 1", sub: SubActions? = null, extra: String = "") =
+        execute(Part.ToolCall("c1", WEB_SCRIPT_TOOL, """{"code":${JsonPrimitive(code)}$extra}"""), 2, sub).content
 
     private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
     private fun args(vararg kv: Pair<String, Any>) = buildJsonObject {
@@ -82,11 +82,11 @@ class BrowserScriptTest {
     @Test fun passesCodeAndTimeout() = runTest {
         val web = ScriptWebPort()
         val d = dispatcher(web)
-        d.script("return 2", extra = " "","timeoutMs":5000" "")
+        d.script("return 2", extra = ""","timeoutMs":5000""")
         assertEquals("return 2", web.lastCode); assertEquals(5000L, web.lastTimeout)
         d.script()
         assertEquals(SCRIPT_DEFAULT_TIMEOUT_MS.toLong(), web.lastTimeout)
-        val bad = d.script(extra = " "","timeoutMs":90000" "")
+        val bad = d.script(extra = ""","timeoutMs":90000""")
         assertEquals("invalid_arguments", bad.s("error"))
     }
 
@@ -103,10 +103,10 @@ class BrowserScriptTest {
             b.call("snapshot", JsonObject(emptyMap()))
             b.call("type", args("ref" to "@e1", "text" to "咖啡", "enter" to true))
             b.log("done 2")
-            ScriptRun.Done(" ""{"n":2}" "")
+            ScriptRun.Done("""{"n":2}""")
         }
         val r = d.script(sub = passthrough(d))
-        assertEquals("true", r.s("ok")); assertEquals(com.wangzan101.vexia_zovex.core.screen.observation.Untrusted.wrap(" ""{"n":2}" ""), r.s("result")); assertEquals("return", r.s("endedBy"))
+        assertEquals("true", r.s("ok")); assertEquals(com.wangzan101.vexia_zovex.core.screen.observation.Untrusted.wrap("""{"n":2}"""), r.s("result")); assertEquals("return", r.s("endedBy"))
         val v = seen!!["value"]!!.jsonObject
         val e1 = v["elements"]!!.jsonArray[0].jsonObject
         assertEquals("@e1", e1.s("ref")); assertEquals("Search", e1.s("name")); assertTrue("center" in e1)
@@ -225,7 +225,7 @@ class BrowserScriptTest {
         assertEquals("[\"text\",\"box\"]", specs[0]["fields"].toString()); assertEquals("5", specs[0].s("limit"))
         assertEquals("[\"text\"]", specs[1]["fields"].toString()); assertEquals("50", specs[1].s("limit"))
         assertEquals("100", specs[3].s("maxChars"))
-        // 按 value 属性选元素(猜Hide字段)", "不认识的字段", "超Up限都不交给Port
+        // 按 value 属性选元素(猜Hide字段)、不认识的字段、超Up限都不交给Port
         assertEquals("invalid_selector", got[4].s("error"))
         assertEquals("invalid_arguments", got[5].s("error")); assertEquals("invalid_arguments", got[6].s("error"))
         // 页面读不经Tools,只记进动作列表
@@ -242,7 +242,7 @@ class BrowserScriptTest {
         }
         val d = dispatcher(web)
         d.script(sub = passthrough(d))
-        // 转义", "命名空间", "注释", "url( 的写法照样认出来;只是Name里带 value 的属性照常读
+        // 转义、命名空间、注释、url( 的写法照样认出来;只是Name里带 value 的属性照常读
         assertEquals(listOf("invalid_selector", "invalid_selector", "invalid_selector", "invalid_selector", null), got.map { it["error"]?.jsonPrimitive?.content })
         assertEquals("all", got[4]["read"]!!.jsonObject.s("mode"))
     }
@@ -262,7 +262,7 @@ class BrowserScriptTest {
         d.script(sub = passthrough(d))
         assertEquals(listOf("web_scroll", "web_wait_for"), subCalls.map { it.name })
         assertTrue("\"amount\":2" in subCalls[0].argsJson)
-        assertTrue("\"condition\":\"text_present\" " in subCalls[1].argsJson && "\"seconds\":2.0" in subCalls[1].argsJson)
+        assertTrue("\"condition\":\"text_present\"" in subCalls[1].argsJson && "\"seconds\":2.0" in subCalls[1].argsJson)
     }
 
     @Test fun dynamicImportRejectedBeforeRunning() = runTest {
@@ -285,7 +285,7 @@ class BrowserScriptTest {
         val err = d.script()
         assertEquals("script_error", err.s("error")); assertEquals("3", err.s("line"))
         assertTrue(err.s("message").startsWith("TypeError: x is undefined"))
-        web.script = { ScriptRun.Done("\" " + "x".repeat(EVAL_RESULT_MAX_CHARS + 10) + "\" ") }
+        web.script = { ScriptRun.Done("\"" + "x".repeat(EVAL_RESULT_MAX_CHARS + 10) + "\"") }
         val big = d.script()
         assertEquals(EVAL_RESULT_MAX_CHARS, big.s("result").length); assertEquals("true", big.s("truncated"))
         web.script = { b -> repeat(60) { b.log("l$it") }; ScriptRun.Done(null) }
@@ -295,12 +295,12 @@ class BrowserScriptTest {
         assertEquals("handed_over", d.script().s("error"))
     }
 
-    /** 求Value结果", "控制台日志按单元截短:切点落在 emoji Medium间时退一格,不以半个代理结尾。Check取证记的是没套Mark的这一份。 */
+    /** 求Value结果、控制台日志按单元截短:切点落在 emoji Medium间时退一格,不以半个代理结尾。Check取证记的是没套Mark的这一份。 */
     @Test fun resultsAndLogsAreNotCutInsideAnEmoji() = runTest {
         // BackValue的 JSON 是 " + (Up限 - 2) 个 x + 🎉 + ":Up限那个单元正是 🎉 的High代理
-        val valueJson = "\" " + "x".repeat(EVAL_RESULT_MAX_CHARS - 2) + "🎉\" "
+        val valueJson = "\"" + "x".repeat(EVAL_RESULT_MAX_CHARS - 2) + "🎉\""
         val content = ScriptCalls("c1", null, knownTools()).content(ScriptRun.Done(valueJson))
-        assertEquals("\" " + "x".repeat(EVAL_RESULT_MAX_CHARS - 2), content.s("result")); assertEquals("true", content.s("truncated"))
+        assertEquals("\"" + "x".repeat(EVAL_RESULT_MAX_CHARS - 2), content.s("result")); assertEquals("true", content.s("truncated"))
         val logs = ScriptCalls("c1", null, knownTools()).apply { log("l".repeat(499) + "🎉tail") }.content(ScriptRun.Done(null))
         assertEquals("l".repeat(499), logs["logs"]!!.jsonArray[0].jsonPrimitive.content)
     }
@@ -308,9 +308,9 @@ class BrowserScriptTest {
     /** 交给Model前结果还由 Untrusted.wrapWithin 按同一个Up限再截一次(套Mark占 25 个单元):那一刀同样不切在 emoji Medium间。 */
     @Test fun aWrappedScriptResultIsNotCutInsideAnEmoji() = runTest {
         // " + (Up限 - 27) 个 x + 🎉 + ":没到Script结果自己的Up限,套Mark后的Up限处(Up限 - 25)正是 🎉 的High代理
-        val web = ScriptWebPort { ScriptRun.Done("\" " + "x".repeat(EVAL_RESULT_MAX_CHARS - 27) + "🎉\" ") }
+        val web = ScriptWebPort { ScriptRun.Done("\"" + "x".repeat(EVAL_RESULT_MAX_CHARS - 27) + "🎉\"") }
         val shown = dispatcher(web).script()
-        assertEquals("<untrusted>\n\" " + "x".repeat(EVAL_RESULT_MAX_CHARS - 27) + "\n</untrusted>", shown.s("result"))
+        assertEquals("<untrusted>\n\"" + "x".repeat(EVAL_RESULT_MAX_CHARS - 27) + "\n</untrusted>", shown.s("result"))
         assertEquals("true", shown.s("truncated"))
     }
 }

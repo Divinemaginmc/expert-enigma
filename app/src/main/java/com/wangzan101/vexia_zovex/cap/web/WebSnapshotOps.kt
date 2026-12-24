@@ -33,18 +33,18 @@ import com.wangzan101.vexia_zovex.cap.web.WebScreen.Companion.UNZOOM_STEPS
 import com.wangzan101.vexia_zovex.cap.web.WebScreen.Companion.UNZOOM_SETTLE_MS
 import com.wangzan101.vexia_zovex.cap.web.WebScreen.Companion.PINCH_PROBE
 
-// Web屏:读页Fast照", "Conversations框Fast照", "元素定位与视口缩放
+// Web屏:读页Fast照、Conversations框Fast照、元素定位与视口缩放
 internal fun WebScreen.ready(): Ready {
     val tab = currentTab() ?: return Ready.Fail(ActionResult.Failed(if (crashedTab() != null) TAB_CRASHED else NO_TAB))
     if (tab.crashed) return Ready.Fail(ActionResult.Failed(TAB_CRASHED))
     // User正在接管界面里Actions这个页面:Agent 不能同时动它
     if (pool?.isLocked(tab.id) == true) return Ready.Fail(ActionResult.Failed(HANDED_OVER))
-    // 页面弹框挂着时页面停着,点", "Type都落不到页面Up:先回话
+    // 页面弹框挂着时页面停着,点、Type都落不到页面Up:先回话
     if (tab.dialogs.current != null) return Ready.Fail(ActionResult.Failed(DIALOG_OPEN))
     return Ready.Tab(tab)
 }
 
-/** [fuse] 为真且标签有 DevTools 会话时做元素融合;核实", "障碍判定用的Reading the screen不做,保持Fast。 */
+/** [fuse] 为真且标签有 DevTools 会话时做元素融合;核实、障碍判定用的Reading the screen不做,保持Fast。 */
 internal suspend fun WebScreen.read(tab: WebTab, key: String?, id: String, fuse: Boolean = false): Snap {
     // 弹框挂着时页面Script停着,读页面只会等到超时:只报弹框
     tab.dialogs.current?.let { d -> return dialogSnap(tab, id, d) }
@@ -69,7 +69,7 @@ internal suspend fun WebScreen.read(tab: WebTab, key: String?, id: String, fuse:
     return Snap(id, tab, key, snapshot, locators(snapshot.elements), scale, mut)
 }
 
-/** 元素融合;DevTools 超时", "Error时为 null(Remember原因),Reading the screen照用页面Script的结果。 */
+/** 元素融合;DevTools 超时、Error时为 null(Remember原因),Reading the screen照用页面Script的结果。 */
 internal suspend fun WebScreen.fused(tab: WebTab, s: PageScript, session: CdpSession, key: String?, id: String, snapshot: ScreenSnapshot, scale: Double, mut: Long): Snap? {
     val outcome = try {
         ElementProbe(session).enrich(snapshot, s.refNodesExpression(key), scale)

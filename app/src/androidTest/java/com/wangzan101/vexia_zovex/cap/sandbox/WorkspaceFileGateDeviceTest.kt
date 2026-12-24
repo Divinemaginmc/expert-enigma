@@ -15,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-/** 按句柄的安卓实现跑同一套关口规则,另加只在真机Up测得了的:FIFO 不阻塞", "检查之后再UseFiles也碰不到外面。 */
+/** 按句柄的安卓实现跑同一套关口规则,另加只在真机Up测得了的:FIFO 不阻塞、检查之后再UseFiles也碰不到外面。 */
 @RunWith(AndroidJUnit4::class)
 class WorkspaceFileGateDeviceTest : WorkspaceFileGateContract() {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext

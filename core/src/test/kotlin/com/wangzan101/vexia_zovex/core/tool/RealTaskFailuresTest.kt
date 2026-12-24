@@ -23,13 +23,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 真机任务里几类Error的通用修法:读不到窗口不等于没Open", "Web打不开照实报", "Search框里Enter不算Send。 */
+/** 真机任务里几类Error的通用修法:读不到窗口不等于没Open、Web打不开照实报、Search框里Enter不算Send。 */
 class RealTaskFailuresTest {
     private var n = 0
     private fun call(name: String, args: String = "{}") = Part.ToolCall("c${++n}", name, args)
     private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
 
-    /** Open了 App", "窗口却读不到(安全窗口", "启动画面):Reading the screen只有Package名,None元素。 */
+    /** Open了 App、窗口却读不到(安全窗口、启动画面):Reading the screen只有Package名,None元素。 */
     private class UnreadableScreen(private val inner: FakeScreen = FakeScreen(), var unreadable: String? = "com.bank") : ScreenPort by inner {
         override suspend fun snapshot() = ScreenSnapshot("p${++reads}", null, emptyList(), 1080, 2400, unreadableApp = unreadable)
         override suspend fun peek() = snapshot()
@@ -45,7 +45,7 @@ class RealTaskFailuresTest {
         assertTrue(hint, "do not launch it again" in hint && "hand_to_user" in hint)
         assertFalse("back once" in hint)
         // 启动后到了前台却读不到:照实Speak,不叫人再启动
-        val l = d.execute(call("phone_launch_app", " ""{"package":"com.bank"}" "")).content
+        val l = d.execute(call("phone_launch_app", """{"package":"com.bank"}""")).content
         assertEquals("true", l.s("ok")); assertEquals("false", l.s("readable"))
         assertTrue(l.s("hint"), "do not launch it again" in l.s("hint"))
         val c = d.execute(call("phone_diagnose")).content
@@ -65,7 +65,7 @@ class RealTaskFailuresTest {
 
     @Test fun appThatNeverReachesTheForegroundIsAFailure() = runTest {
         val screen = FakeScreen().apply { result = com.wangzan101.vexia_zovex.core.screen.uistate.ActionResult.Failed("app_not_in_front", hint = "In the foreground now: com.launcher.") }
-        val r = toolDispatcher(screen).execute(call("phone_launch_app", " ""{"package":"com.x"}" "")).content
+        val r = toolDispatcher(screen).execute(call("phone_launch_app", """{"package":"com.x"}""")).content
         assertEquals("false", r.s("ok")); assertEquals("app_not_in_front", r.s("error"))
         assertTrue(r.s("message"), "did not come to the foreground" in r.s("message") && "com.launcher" in r.s("message"))
     }
@@ -76,7 +76,7 @@ class RealTaskFailuresTest {
 
     @Test fun navigationErrorsAreNotReportedAsSuccess() = runTest {
         val web = NavWeb { it.copy(loaded = false, httpStatus = null, netError = "net::ERR_NAME_NOT_RESOLVED") }
-        val r = toolDispatcher(FakeScreen(), web = web).execute(call("web_navigate", " ""{"url":"https://nope.example.com/"}" "")).content
+        val r = toolDispatcher(FakeScreen(), web = web).execute(call("web_navigate", """{"url":"https://nope.example.com/"}""")).content
         assertEquals("false", r.s("ok")); assertEquals("navigation_failed", r.s("error"))
         assertEquals("net::ERR_NAME_NOT_RESOLVED", r.s("netError"))
         assertTrue(r.s("message"), "net::ERR_NAME_NOT_RESOLVED" in r.s("message"))
@@ -84,10 +84,10 @@ class RealTaskFailuresTest {
 
     @Test fun cleartextUpgradeAndDownloadsAreSaid() = runTest {
         val up = NavWeb { it.copy(upgradedFrom = "http://shop.example.com/") }
-        val u = toolDispatcher(FakeScreen(), web = up).execute(call("web_navigate", " ""{"url":"http://shop.example.com/"}" "")).content
+        val u = toolDispatcher(FakeScreen(), web = up).execute(call("web_navigate", """{"url":"http://shop.example.com/"}""")).content
         assertEquals("true", u.s("ok")); assertEquals("true", u.s("upgradedToHttps")); assertEquals("http://shop.example.com/", u.s("requestedUrl"))
         val dl = NavWeb { it.copy(loaded = false, download = DownloadInfo("/workspace/downloads/a.pdf", 0, "application/pdf", "running", null)) }
-        val d = toolDispatcher(FakeScreen(), web = dl).execute(call("web_navigate", " ""{"url":"https://shop.example.com/a.pdf"}" "")).content
+        val d = toolDispatcher(FakeScreen(), web = dl).execute(call("web_navigate", """{"url":"https://shop.example.com/a.pdf"}""")).content
         assertEquals("true", d.s("ok")); assertEquals("false", d.s("loaded"))
         val info = d["download"]!!.jsonObject
         assertEquals("/workspace/downloads/a.pdf", info.s("file")); assertEquals("running", info.s("status"))
@@ -98,10 +98,10 @@ class RealTaskFailuresTest {
         UiElement("@e1", role, name, 540, 50, listOf(0, 0, 999, 100), null, true, true, false, hint = hint, focused = true, placeholder = placeholder, searchField = search)
     private fun snap(vararg e: UiElement) = ScreenSnapshot("p1", "com.app", e.toList(), 1080, 2400)
     private fun args(json: String) = Json.parseToJsonElement(json).jsonObject
-    private val enter = args(" ""{"text":"耳机","pressEnter":true}" "")
+    private val enter = args("""{"text":"耳机","pressEnter":true}""")
 
     @Test fun enterInASearchFieldIsReversibleByElementSemantics() {
-        // 打了字之后Name就是打的字:靠控件自己的Notes语", "角色or语义认出Search框
+        // 打了字之后Name就是打的字:靠控件自己的Notes语、角色or语义认出Search框
         assertNull(IrreversibleDetector.classify("phone_type_text", enter, snap(el("耳机", placeholder = "Search商品"))))
         assertNull(IrreversibleDetector.classify("phone_type_text", enter, snap(el("耳机", role = "SearchView\$SearchAutoComplete"))))
         assertNull(IrreversibleDetector.classify("web_type_text", enter, snap(el("耳机", role = "searchbox"))))
@@ -111,17 +111,17 @@ class RealTaskFailuresTest {
         assertEquals(IrrevAction.send, IrreversibleDetector.classify("phone_type_text", enter, snap(el("帮我Search一Down")))?.action)
     }
 
-    /** 用错了屏的编号", "被拒的Calls不Change「RecentActions的屏」:之后不点名屏幕的确认", "接管照旧Speak的是原来那块。 */
+    /** 用错了屏的编号、被拒的Calls不Change「RecentActions的屏」:之后不点名屏幕的确认、接管照旧Speak的是原来那块。 */
     @Test fun misaimedCallsDoNotMoveTheRememberedScreen() = runTest {
         val d = toolDispatcher(FakeScreen(), web = FakeWebPort())
         val ex = com.wangzan101.vexia_zovex.core.action.ActionExecutor(d, com.wangzan101.vexia_zovex.core.safety.guard.OperationGuards(), null, gate = {},
             recorder = com.wangzan101.vexia_zovex.core.action.ActionRecorder(com.wangzan101.vexia_zovex.core.run.record.RunSink.NONE))
-        d.execute(call("web_navigate", " ""{"url":"https://shop.example.com/"}" ""))
+        d.execute(call("web_navigate", """{"url":"https://shop.example.com/"}"""))
         val webSid = d.execute(call("web_observe")).content.s("snapshotId")
         d.execute(call("phone_observe"))
         assertEquals("phone", d.surface)
         // 交给另一块屏的Tools:被拒,不Change
-        val wrong = ex.run(call("web_tap", " ""{"ref":"@e1","snapshotId":"${d.execute(call("phone_observe")).content.s("snapshotId")}"}" ""), com.wangzan101.vexia_zovex.core.action.Origin.Model(2))
+        val wrong = ex.run(call("web_tap", """{"ref":"@e1","snapshotId":"${d.execute(call("phone_observe")).content.s("snapshotId")}"}"""), com.wangzan101.vexia_zovex.core.action.Origin.Model(2))
         assertTrue(wrong.toString(), "wrong_surface" in wrong.toString())
         assertEquals("phone", d.surface)
         assertTrue(webSid.startsWith("w"))

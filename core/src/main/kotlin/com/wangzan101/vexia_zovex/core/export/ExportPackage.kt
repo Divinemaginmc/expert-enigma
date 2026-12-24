@@ -8,7 +8,7 @@ import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** 暂存Directory与最终Package之间的那一步:清单", "校验和", "zip。 */
+/** 暂存Directory与最终Package之间的那一步:清单、校验和、zip。 */
 object ExportPackage {
     const val MANIFEST = "manifest.json"
 
@@ -57,7 +57,7 @@ object ExportPackage {
                 digest.update(buf, 0, n)
             }
         }
-        return digest.digest().joinToString(" ") { "%02x".format(it) }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     /** 只收普通Files;符号链接不跟,Directory不递归进去再绕回来。 */

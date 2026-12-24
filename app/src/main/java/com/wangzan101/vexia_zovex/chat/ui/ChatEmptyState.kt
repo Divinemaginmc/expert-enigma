@@ -59,7 +59,7 @@ import java.time.LocalTime
 
 /**
  * 空Conversations:顶栏和Input框之间UpDownLeftRight居Medium,两行问候(按时段的「Good morning」和「Think让 Vexia Zovex 做什么？」),Down面三条示例。
- * 示例是细线框胶囊", "灰色线条Small图标,整页None彩色;推广排前面,点过的以后让给案例库。
+ * 示例是细线框胶囊、灰色线条Small图标,整页None彩色;推广排前面,点过的以后让给案例库。
  * 键盘弹起时示例Collapse,Input框Up方只剩问候。点示例把Notes词填进Input框。
  * 有 [onSkydive] 时示例Down面隔开一点,固定一条黑底白字的实心胶囊「在 Vexia Zovex 里用 ChatGPT 的 Skydive」:
  * 和细线框的示例一眼分开,点了不填Input框,直接进 Skydive 页;第一次点之前带一个Small「New」字。

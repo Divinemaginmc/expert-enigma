@@ -10,26 +10,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** Recent一次Sign inError,只给Diagnostics用:Time", "原因的类别", "Server端的错误代码", "一Small段Speak明(已脱敏)。 */
+/** Recent一次Sign inError,只给Diagnostics用:Time、原因的类别、Server端的错误代码、一Small段Speak明(已脱敏)。 */
 data class ChatGptSignInFailureRecord(val atMs: Long, val kind: String, val code: String?, val detail: String)
 
 /** 这次Sign in是哪一家。前台Server和界面重建时靠它认,避免把别家的Sign inShow成 ChatGPT。 */
 enum class SignInTarget { None, ChatGpt, Xai, OpenRouter }
 
-/** Device码Sign in给User看的User码", "Verify页和到什么时候失效。Device码本身不在这里。 */
+/** Device码Sign in给User看的User码、Verify页和到什么时候失效。Device码本身不在这里。 */
 data class DevicePrompt(val userCode: String, val openUrl: String, val expiresAtMs: Long = 0)
 
 /**
- * 一次AccountSign in(xAI", "OpenRouter)的结果:OK是存Down的Providers id,Error是给User看的原因。
+ * 一次AccountSign in(xAI、OpenRouter)的结果:OK是存Down的Providers id,Error是给User看的原因。
  * 放在 [ChatGptSignIns] 里而不是界面Status里:Sign in期间界面可能重建,结果要交给当时在的那一个界面。
  */
 data class AccountOutcome(val target: SignInTarget, val providerId: String? = null, val failure: String? = null)
 
 /**
- * Sign in with an account(ChatGPT", "xAI", "OpenRouter)在进程里的那一份。Sign in要等User在外部Browser里输Password", "过两步Verify,期间 Vexia Zovex 在Background:
- * 跑在 App 的作用域 [scope] 里(界面重建", "退到Background都不断),From时调 [keepAlive] 撑住进程(前台Server,
- * 免得进程被冻住", "本机回调没人接);它起不来只记一句,Sign in照常。前台Server看着 [running],变回假就自己停,
- * 所以OK", "Error", "Cancel", "超时都会停。同一时刻只有一次Sign in;[cancel] Discard(NotificationsUp的「Cancel」也走这里)。
+ * Sign in with an account(ChatGPT、xAI、OpenRouter)在进程里的那一份。Sign in要等User在外部Browser里输Password、过两步Verify,期间 Vexia Zovex 在Background:
+ * 跑在 App 的作用域 [scope] 里(界面重建、退到Background都不断),From时调 [keepAlive] 撑住进程(前台Server,
+ * 免得进程被冻住、本机回调没人接);它起不来只记一句,Sign in照常。前台Server看着 [running],变回假就自己停,
+ * 所以OK、Error、Cancel、超时都会停。同一时刻只有一次Sign in;[cancel] Discard(NotificationsUp的「Cancel」也走这里)。
  */
 class ChatGptSignIns(
     private val scope: CoroutineScope,
@@ -46,7 +46,7 @@ class ChatGptSignIns(
     @Volatile var lastFailure: ChatGptSignInFailureRecord? = null
         private set
 
-    /** 别的AccountSign in(xAI", "OpenRouter)Recent一次Sign inError;Speak明同样已脱敏。 */
+    /** 别的AccountSign in(xAI、OpenRouter)Recent一次Sign inError;Speak明同样已脱敏。 */
     @Volatile var lastAccountFailure: ChatGptSignInFailureRecord? = null
         private set
 

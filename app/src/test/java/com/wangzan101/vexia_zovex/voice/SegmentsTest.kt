@@ -33,14 +33,14 @@ class SegmentsTest {
     fun blankSegmentsAreIgnored() {
         val s = Segments()
         s.segmentDone("YouOK")
-        s.segmentDone(" ")
+        s.segmentDone("")
         assertEquals("YouOK", s.full())
     }
 
     @Test
     fun partialSplitsLastFourCodePointsAsTail() {
         assertEquals(SpeechEvent.Partial("帮我订", "TomorrowDown午"), Segments.split("帮我订TomorrowDown午"))
-        assertEquals(SpeechEvent.Partial(" ", "hi"), Segments.split("hi"))
+        assertEquals(SpeechEvent.Partial("", "hi"), Segments.split("hi"))
         // 表情占两个 UTF-16 单位,按码点数不拆开
         assertEquals(SpeechEvent.Partial("a", "b😀cd"), Segments.split("ab😀cd"))
     }

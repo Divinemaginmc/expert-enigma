@@ -25,7 +25,7 @@ import kotlinx.serialization.json.put
 import java.util.UUID
 import kotlin.coroutines.resume
 
-/** 按编号做Tap前的核对:点得到([x],[y] 为顶层视口 CSS 像素)", "被别的元素盖住", "在视口外", "元素已不在。 */
+/** 按编号做Tap前的核对:点得到([x],[y] 为顶层视口 CSS 像素)、被别的元素盖住、在视口外、元素已不在。 */
 sealed interface HitResult {
     data class Hit(val x: Int, val y: Int) : HitResult
     data class Obscured(val byName: String) : HitResult
@@ -44,15 +44,15 @@ sealed interface FieldValue {
 }
 
 /**
- * 页面Script assets/web/page.js 的 App 端:注入", "Calls", "轮询异步结果。Model写的Script不经这里
- * (读Script", "页面Script各在自己的隔离世界里跑),这里只Calls我们自己的固定代码。
+ * 页面Script assets/web/page.js 的 App 端:注入、Calls、轮询异步结果。Model写的Script不经这里
+ * (读Script、页面Script各在自己的隔离世界里跑),这里只Calls我们自己的固定代码。
  * 系统Supported时在每个文档From时注入(先于页面自己的Script,原始入口不会被页面先Change掉),否则在加载Done后注入。
  * 页面Up只有一个随机Name的桥函数,要用只有这里知道的密钥才能取到API type;页面拿不到任何通往 App 的入口,
  * 结果All由这里经 evaluateJavascript 取回。主文档Use了而Script不在时,Down次CallsAutomatic补注入。
  */
 /**
  * [useDocumentStart] 为 false 时只在加载Done后注入(系统Not supported文档From注入时就是这样;Test也用它)。
- * [downloadsOnly] 为真时页面里只装Download要用的部分(读 blob:", "取Download名),不挂Reading the screen用的 DOM 监Listen:User自己的Browser用它。
+ * [downloadsOnly] 为真时页面里只装Download要用的部分(读 blob:、取Download名),不挂Reading the screen用的 DOM 监Listen:User自己的Browser用它。
  */
 class PageScript(private val tab: WebTab, private val useDocumentStart: Boolean = true, private val downloadsOnly: Boolean = false) {
     /** 页面Up桥函数的Name;加载Done后注入时每个文档New code(连同密钥),文档From注入时固定用注册时的那一对。 */
@@ -63,7 +63,7 @@ class PageScript(private val tab: WebTab, private val useDocumentStart: Boolean 
         tab.view.context.assets.open(ASSET).bufferedReader().use { it.readText() }
     }
     private val bootstrap: String get() =
-        "(\n$source\n)(${quote(bridgeName)},${quote(secret)}${if (downloadsOnly) ",{downloadsOnly:true}" else " "})"
+        "(\n$source\n)(${quote(bridgeName)},${quote(secret)}${if (downloadsOnly) ",{downloadsOnly:true}" else ""})"
     private var documentStartRegistered = false
 
     /** 是否走文档From注入;为 false 时页面Script可能先于本ScriptChange动全局对象。 */
@@ -77,7 +77,7 @@ class PageScript(private val tab: WebTab, private val useDocumentStart: Boolean 
     }
 
     /**
-     * 只注册文档From注入(只做一次;主线程),Current文档不管:标签刚建OK", "还没加载时调,第一页起就在。
+     * 只注册文档From注入(只做一次;主线程),Current文档不管:标签刚建OK、还没加载时调,第一页起就在。
      * 系统Not supported时什么也不做,Script留到第一次调Time taken再补注入。
      */
     fun registerDocumentStart() {
@@ -138,7 +138,7 @@ class PageScript(private val tab: WebTab, private val useDocumentStart: Boolean 
     }
 
     /** [ref] 为 null 时读Current焦点所在的Input框。 */
-    /** 页面里一个 blob: URL的Content;读不出", "超过 [maxBytes] 时给原因。 */
+    /** 页面里一个 blob: URL的Content;读不出、超过 [maxBytes] 时给原因。 */
     sealed interface Blob {
         class Ok(val mime: String?, val bytes: ByteArray) : Blob
         class Failed(val error: String) : Blob
@@ -147,7 +147,7 @@ class PageScript(private val tab: WebTab, private val useDocumentStart: Boolean 
     /**
      * 让页面Script把 blob: Content读成 base64,分段取回再解码。页面报的长度与每段Content都按 [BlobChunks] 的Up限核;
      * Web已经 revoke 掉的 blob: URL,页面Script用注入时Remember的Content读(见 page.js「blob: Download」)。
-     * 每段约 2MB 的回话解析", "拼接与解码都在Background线程。等结果超时", "Error", "被Cancel都让页面丢掉这份Content(页面那边另有到期自清)。
+     * 每段约 2MB 的回话解析、拼接与解码都在Background线程。等结果超时、Error、被Cancel都让页面丢掉这份Content(页面那边另有到期自清)。
      */
     suspend fun readBlob(url: String, maxBytes: Long): Blob = withContext(Dispatchers.Default) { readBlobChunks(url, maxBytes) }
 
@@ -219,7 +219,7 @@ class PageScript(private val tab: WebTab, private val useDocumentStart: Boolean 
     suspend fun containsText(value: String): Boolean? =
         (call("containsText(${quote(value)})") as? JsonPrimitive)?.booleanOrNull
 
-    /** web_read_page 的整页Read(分段", "可折叠的列表块", "质量迹象;Format见 PageDigest),不Scroll;读不到为 null。 */
+    /** web_read_page 的整页Read(分段、可折叠的列表块、质量迹象;Format见 PageDigest),不Scroll;读不到为 null。 */
     suspend fun digest(): JsonObject? {
         val token = nextToken()
         if (call("startDigest(${quote(token)},${PageDigest.scriptOptions})") == null) return null
@@ -301,18 +301,18 @@ class PageScript(private val tab: WebTab, private val useDocumentStart: Boolean 
     private fun quote(s: String) = JsonPrimitive(s).toString()
 
     companion object {
-        private fun newBridgeName() = "_" + UUID.randomUUID().toString().replace("-", " ").take(16)
+        private fun newBridgeName() = "_" + UUID.randomUUID().toString().replace("-", "").take(16)
         private const val ASSET = "web/page.js"
         private const val MAX_NAMED_URL_CHARS = 100_000
         /** 不指定Fast照号时页面Script用的编号表。 */
         const val DEFAULT_KEY = "default"
         private const val MAX_READ_CHARS = 30_000
         private const val READ_TIMEOUT_MS = 15_000L
-        /** 滚几屏", "每屏等一会儿,Works两秒内滚完;页面卡住时不为它拖住读页。 */
+        /** 滚几屏、每屏等一会儿,Works两秒内滚完;页面卡住时不为它拖住读页。 */
         private const val LAZY_TIMEOUT_MS = 5_000L
         private const val BLOB_TIMEOUT_MS = 30_000L
         private const val CALL_TIMEOUT_MS = 5_000L
         private const val POLL_MS = 100L
-        private const val EMPTY_TREE = " ""{"els":[],"vw":0,"vh":0,"dpr":1,"trunc":false,"mut":0}" ""
+        private const val EMPTY_TREE = """{"els":[],"vw":0,"vh":0,"dpr":1,"trunc":false,"mut":0}"""
     }
 }

@@ -74,7 +74,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 @Composable
 fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActions, onBack: () -> Unit) {
     val c = VexiaZovexTheme.colors
-    var filter by rememberSaveable { mutableStateOf(" ") }
+    var filter by rememberSaveable { mutableStateOf("") }
     var using by remember { mutableStateOf<String?>(null) }
     val state = ui.listing[p.id]
     val all = ui.sortedOptions(p)
@@ -112,7 +112,7 @@ fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActio
     using?.let { model -> UseAsSheet(ui, p, model, actions, onDismiss = { using = null }) }
 }
 
-/** 一张卡拆成懒加载的行时,每行的圆角:首行Up圆", "末行Down圆。 */
+/** 一张卡拆成懒加载的行时,每行的圆角:首行Up圆、末行Down圆。 */
 private fun rowShape(i: Int, n: Int): RoundedCornerShape {
     val r = VexiaZovexRadius.Card
     return RoundedCornerShape(topStart = if (i == 0) r else 0.dp, topEnd = if (i == 0) r else 0.dp,
@@ -152,7 +152,7 @@ internal fun UseAsSheet(ui: ModelSetupUi, p: Provider, model: String, actions: P
     val chatCapable = option != null || p.models.orEmpty().none { it.id == model }
     val pick = ui.manualPick[p.id]
     val running = pick == ListState.Running
-    // Up次在别处Save", "试Calls的结果Don’t send进来
+    // Up次在别处Save、试Calls的结果Don’t send进来
     LaunchedEffect(p.id, model) { actions.clearPick() }
     VexiaZovexSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 8.dp).testTag("use-as")) {

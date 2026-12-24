@@ -29,8 +29,8 @@ class ChatCompletionsAudioTtsTest {
     @After fun stop() = server.shutdown()
 
     private fun audioReply() = MockResponse().setHeader("Content-Type", "application/json").setBody(
-        " ""{"choices":[{"index":0,"message":{"role":"assistant","content":" "," "" +
-            " "" "audio":{"data":"${Base64.getEncoder().encodeToString(Pcm16.wav(Pcm16.toBytes(samples), 24_000))}"}}}]}" "",
+        """{"choices":[{"index":0,"message":{"role":"assistant","content":"",""" +
+            """"audio":{"data":"${Base64.getEncoder().encodeToString(Pcm16.wav(Pcm16.toBytes(samples), 24_000))}"}}}]}""",
     )
 
     private fun resolved(binding: TtsBinding, account: ResolvedAccount) = ResolvedVoiceModel(
@@ -76,11 +76,11 @@ class ChatCompletionsAudioTtsTest {
         val request = server.takeRequest()
         assertEquals("/v1/chat/completions", request.path)
         assertEquals("Bearer chat-key", request.getHeader("Authorization"))
-        assertTrue(request.body.readUtf8().contains("\"voice\":\"Chloe\" "))
+        assertTrue(request.body.readUtf8().contains("\"voice\":\"Chloe\""))
     }
 
     @Test fun `a reply without audio is an error`() {
-        server.enqueue(MockResponse().setBody(" ""{"choices":[{"message":{"role":"assistant","content":"hi"}}]}" ""))
+        server.enqueue(MockResponse().setBody("""{"choices":[{"message":{"role":"assistant","content":"hi"}}]}"""))
         val binding = TtsBinding(TtsProtocol.ChatCompletionsAudio, server.url("/v1/chat/completions").toString())
         assertThrows(VoiceModelError::class.java) {
             speak(resolved(binding, ResolvedAccount.VoiceOwned("s", VoiceCredentials(apiKey = "k"))), TtsRequest("hi"))

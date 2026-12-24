@@ -32,7 +32,7 @@ internal object PersonaCalls {
             commonAsks = brief.sceneKind?.let(CallScenes::commonAsksZh),
             chat = { system, user ->
                 model.complete(system, listOf(Message(Role.User, listOf(Part.Text(user)), Author.User)), emptyList())
-                    .parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+                    .parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
             },
             decide = { state, intro, options ->
                 val choice = decision.choose(buildJsonObject { state.forEach { (k, v) -> put(k, v) } }, intro, options, null)

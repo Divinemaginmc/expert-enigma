@@ -9,7 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Phone座位:有空座立即占", "满了先来先等", "Cancel不吞座位", "座位变少不抢已占的。 */
+/** Phone座位:有空座立即占、满了先来先等、Cancel不吞座位、座位变少不抢已占的。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PhoneSeatsTest {
     private val noWait: (List<String>) -> Unit = { error("不该等座位,当时持有者:$it") }

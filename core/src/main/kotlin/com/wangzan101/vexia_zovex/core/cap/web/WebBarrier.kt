@@ -10,8 +10,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.net.URI
 
 /**
- * WebUp采集到的事实:[base] 同Phone(可见Text", "Password框", "黑帧…),另加主文档 HTTP Status", "
- * 页面里框架的Address(只算跨源的)", "Current页面主机名。
+ * WebUp采集到的事实:[base] 同Phone(可见Text、Password框、黑帧…),另加主文档 HTTP Status、
+ * 页面里框架的Address(只算跨源的)、Current页面主机名。
  */
 data class WebFacts(val base: ScreenFacts, val httpStatus: Int?, val frameUrls: List<String>, val host: String?)
 
@@ -24,12 +24,12 @@ object WebBarrier {
     private val CAPTCHA_HOSTS = listOf(
         "recaptcha.net", "hcaptcha.com", "challenges.cloudflare.com", "geetest.com", "arkoselabs.com", "funcaptcha.com",
     )
-    /** 主机名本身不专门做Verify", "靠路径区分的(主机, 路径前缀)。 */
+    /** 主机名本身不专门做Verify、靠路径区分的(主机, 路径前缀)。 */
     private val CAPTCHA_PATHS = listOf("google.com" to "/recaptcha", "gstatic.com" to "/recaptcha")
     private val CAPTCHA_HOST_WORDS = listOf("captcha")
 
     /**
-     * 风控拦截页(网站觉得这次访问不Human-like", "环境不对)Up的Speak法,单独出现就算(比对时去掉空白", "不分LargeSmall写)。
+     * 风控拦截页(网站觉得这次访问不Human-like、环境不对)Up的Speak法,单独出现就算(比对时去掉空白、不分LargeSmall写)。
      * 只在页面字不多时认:正文很长的页面(讲这类问题的文章)不算。
      */
     private val INTERSTITIAL_WORDS = listOf(
@@ -38,10 +38,10 @@ object WebBarrier {
         "unusualtraffic", "unusualactivity", "suspiciousactivity", "automatedqueries", "automatedrequests", "checkingyourbrowser",
         "accesstemporarilyrestricted", "requestwasblocked", "requesthasbeenblocked",
     )
-    /** 只是Title(「安全Notes」「安全检查」)的,还要同页有异常", "Verify", "频繁一类的字。 */
+    /** 只是Title(「安全Notes」「安全检查」)的,还要同页有异常、Verify、频繁一类的字。 */
     private val INTERSTITIAL_TITLES = listOf("安全Notes", "安全检查", "安全警告", "securitycheck", "securitynotice", "securityverification")
     private val INTERSTITIAL_CUES = listOf("异常", "Verify", "频繁", "风险", "unusual", "verify", "suspicious", "robot", "automated")
-    /** 算「页面字不多」的Up限:可见Text合计字数(去掉空白)", "条数。 */
+    /** 算「页面字不多」的Up限:可见Text合计字数(去掉空白)、条数。 */
     private const val INTERSTITIAL_MAX_CHARS = 800
     private const val INTERSTITIAL_MAX_TEXTS = 40
 
@@ -59,7 +59,7 @@ object WebBarrier {
     )
 
     fun classify(f: WebFacts): ScreenCheck {
-        // Phone同一套规则已经判出要人处理(Password框", "CAPTCHA字样", "Pay),以它为准
+        // Phone同一套规则已经判出要人处理(Password框、CAPTCHA字样、Pay),以它为准
         val base = ScreenDiagnosis.classify(f.base)
         if (base.state == ScreenState.NEEDS_HUMAN) return base
         val text = f.base.texts.joinToString("\n").lowercase()
@@ -74,7 +74,7 @@ object WebBarrier {
             return ScreenCheck(ScreenState.NEEDS_HUMAN, app, true, "captcha", "verification frame from ${WebUrlPolicy.host(it)}")
         }
         interstitial(f.base.texts, compact)?.let {
-            return ScreenCheck(ScreenState.NEEDS_HUMAN, app, true, "access_blocked", "risk-control page: \"$it\" ")
+            return ScreenCheck(ScreenState.NEEDS_HUMAN, app, true, "access_blocked", "risk-control page: \"$it\"")
         }
         UNSUPPORTED_WORDS.firstOrNull { it in compact }?.let {
             return ScreenCheck(ScreenState.NORMAL, app, false, ScreenDiagnosis.UNSUPPORTED_BROWSER,
@@ -92,8 +92,8 @@ object WebBarrier {
     }
 
     /**
-     * 页面自己收到的API type响应 [body] 是不是在Speak被风控拦Down了:JSON 对象顶层报信息的字段(message", "msg", "error…)里有那类Speak法。
-     * Back那段Speak法(截短);不是 JSON", "None这类字段or没Speak到为 null。
+     * 页面自己收到的API type响应 [body] 是不是在Speak被风控拦Down了:JSON 对象顶层报信息的字段(message、msg、error…)里有那类Speak法。
+     * Back那段Speak法(截短);不是 JSON、None这类字段or没Speak到为 null。
      */
     fun apiRisk(body: String?): String? {
         val text = body?.trim()?.takeIf { it.startsWith("{") } ?: return null

@@ -14,7 +14,7 @@ import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService
 
 /**
  * Web里的Edit区(contenteditable)只认真实Input:SET_TEXT 只Change了WebUp的字,Edit器收不到 input 事件,
- * App 会当作没Input(「Done」不亮", "退出不Save)。这类Input框Switch选Medium原Content再Pasteor按Delete键。
+ * App 会当作没Input(「Done」不亮、退出不Save)。这类Input框Switch选Medium原Content再Pasteor按Delete键。
  */
 internal fun AndroidScreen.inWebView(node: AccessibilityNodeInfo) = ancestorOrSelf(node) { it.className == WEB_VIEW } != null
 

@@ -6,7 +6,7 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * 仓库规则里能机械检查的部分（原先写在 CLAUDE.md", "CONTRIBUTING 里的Text）。Error信息Speak明规则本身和怎么Change。
+ * 仓库规则里能机械检查的部分（原先写在 CLAUDE.md、CONTRIBUTING 里的Text）。Error信息Speak明规则本身和怎么Change。
  * 存量例外冻结在各条的 baseline 里：只拦New增，不要求一次Change完旧的。
  * 工作Directory是 core/，仓库根是Up一级。
  */
@@ -39,7 +39,7 @@ class RepoRulesTest {
         )
         val tracked = gitFiles() ?: return
         val bad = tracked.map { it.substringBefore('/') }.toSet() - allowed
-        assertTrue("仓库根出现了New条目 $bad：配套程序放 companions/，开发Script放 tools/，设计稿", "计划", "原型放 docs/design/", bad.isEmpty())
+        assertTrue("仓库根出现了New条目 $bad：配套程序放 companions/，开发Script放 tools/，设计稿、计划、原型放 docs/design/", bad.isEmpty())
     }
 
     @Test fun designDocsUseKnownFolders() {
@@ -47,7 +47,7 @@ class RepoRulesTest {
         val tracked = gitFiles() ?: return
         val bad = tracked.filter { it.startsWith("docs/design/") }.map { it.removePrefix("docs/design/") }
             .filter { '/' !in it || it.substringBefore('/') !in allowed }
-        assertTrue("docs/design/ Down只用 specs", "plans", "prototypes", "acceptance 四个Directory：\n" + bad.joinToString("\n"), bad.isEmpty())
+        assertTrue("docs/design/ Down只用 specs、plans、prototypes、acceptance 四个Directory：\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
     /** 页面（@Composable 的 XxxScreen）放在所属功能Package的 ui/ 子Package里，不放功能Package根Directory，也不平铺在全局 ui/ 根Directory。 */
@@ -57,13 +57,13 @@ class RepoRulesTest {
             "proactive/ProactiveLearnScreen.kt",
             "proactive/ProactiveScreen.kt",
         )
-        val page = Regex(" ""fun\s+[A-Z]\w*Screen\s*\(" "")
+        val page = Regex("""fun\s+[A-Z]\w*Screen\s*\(""")
         val bad = kt(app).filter { f ->
             val r = f.relativeTo(app).invariantSeparatorsPath
             r !in baseline && "@Composable" in f.readText() && codeLines(f).any { page.containsMatchIn(it.value) } &&
                 !(r.contains("/ui/") || r.startsWith("ui/") && r.count { it == '/' } >= 2)
         }.map { it.relativeTo(app).invariantSeparatorsPath }.toList()
-        assertTrue("页面要放进所属功能Package的 ui/ 子Package（如 settings/ui/", "chat/ui/）；全局 ui/ 根Directory只放共用的东西：\n" + bad.joinToString("\n"), bad.isEmpty())
+        assertTrue("页面要放进所属功能Package的 ui/ 子Package（如 settings/ui/、chat/ui/）；全局 ui/ 根Directory只放共用的东西：\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
     /** core New代码先放进已有的组，不随手New开只有一两个Files的顶层Package。 */
@@ -71,18 +71,18 @@ class RepoRulesTest {
         val baseline = setOf("capability", "personal")
         val bad = core.listFiles()!!.filter { it.isDirectory && it.name !in baseline }
             .map { it.name to kt(it).count() }.filter { it.second < 3 }
-        assertTrue("core New开的顶层PackageFiles太少 $bad：先放进已有的组（agent", "run", "tool", "cap", "screen", "safety", "learn", "model", "device……）", bad.isEmpty())
+        assertTrue("core New开的顶层PackageFiles太少 $bad：先放进已有的组（agent、run、tool、cap、screen、safety、learn、model、device……）", bad.isEmpty())
     }
 
     // ── ModelOutput ──
 
     /**
-     * Model起的Name(ConversationsTitle", "任务名)过 ModelName.accept:超长就不收", "退回User原话,不截一段凑数。
+     * Model起的Name(ConversationsTitle、任务名)过 ModelName.accept:超长就不收、退回User原话,不截一段凑数。
      * 起因:Light modelAnswer了那句话(「抱歉，我None法……」),被截到 16 字存成Title,任务卡Up一直挂着半句Answer。
-     * 这里拦的是:存Title(setTitle / rename)", "读Model给的 title / name 参数的同一行里用 .take( 截短。
+     * 这里拦的是:存Title(setTitle / rename)、读Model给的 title / name 参数的同一行里用 .take( 截短。
      */
     @Test fun modelNamesAreNotCutToFit() {
-        val namedHere = Regex(" ""(setTitle|rename)\(|(arg|scalar|str|string)\("(title|name)"\)" "")
+        val namedHere = Regex("""(setTitle|rename)\(|(arg|scalar|str|string)\("(title|name)"\)""")
         val bad = (kt(app) + kt(core)).flatMap { f ->
             codeLines(f).filter { (_, l) -> namedHere.containsMatchIn(l) && ".take(" in l }.map { (i, _) -> "${rel(f)}:${i + 1}" }
         }.toList()
@@ -92,8 +92,8 @@ class RepoRulesTest {
     // ── 界面 ──
 
     /**
-     * 弹窗", "底部面板", "Input框", "按钮用 ui/components/ 里的统一组件(VexiaZovexDialog", "Vexia ZovexSheet / ActionSheet", "Vexia ZovexTextField", "Vexia ZovexButton),
-     * 不在页面里直接用 Material 的原件:原件带着 Material Default的圆角", "底色", "描边,页面之间就对不Up了。
+     * 弹窗、底部面板、Input框、按钮用 ui/components/ 里的统一组件(VexiaZovexDialog、Vexia ZovexSheet / ActionSheet、Vexia ZovexTextField、Vexia ZovexButton),
+     * 不在页面里直接用 Material 的原件:原件带着 Material Default的圆角、底色、描边,页面之间就对不Up了。
      * 统一组件自己用原件实现,所以 ui/components/ 不查。
      */
     @Test fun pagesUseVexiaZovexComponents() {
@@ -101,7 +101,7 @@ class RepoRulesTest {
             // 拨号盘的圆形Press key,VexiaZovexButton None这种形状
             "calls/ui/CallDialPad.kt",
         )
-        val raw = Regex(" ""(?<![\w.])(AlertDialog|ModalBottomSheet|OutlinedTextField|TextField|OutlinedButton|Button|FilledTonalButton|ElevatedButton)\(" "")
+        val raw = Regex("""(?<![\w.])(AlertDialog|ModalBottomSheet|OutlinedTextField|TextField|OutlinedButton|Button|FilledTonalButton|ElevatedButton)\(""")
         val bad = kt(app).filter { f ->
             val r = f.relativeTo(app).invariantSeparatorsPath
             !r.startsWith("ui/components/") && r !in baseline && "import androidx.compose.material3." in f.readText()
@@ -117,19 +117,19 @@ class RepoRulesTest {
 
     // ── 清单组件 ──
 
-    /** 系统里存着清单组件的全名（Accessibility service", "磁贴", "Notifications监Listen……），Rename chator挪Package会让User已开的Grant失效。 */
+    /** 系统里存着清单组件的全名（Accessibility service、磁贴、Notifications监Listen……），Rename chator挪Package会让User已开的Grant失效。 */
     @Test fun manifestComponentsKeepTheirNames() {
         val golden = resource("manifest-components.txt")
         val now = manifestComponents()
         val gone = golden - now
         val added = now - golden
-        assertTrue("清单组件不ChangePackage名", "不Change类名（系统里存着全名）。不见了：\n" + gone.joinToString("\n"), gone.isEmpty())
+        assertTrue("清单组件不ChangePackage名、不Change类名（系统里存着全名）。不见了：\n" + gone.joinToString("\n"), gone.isEmpty())
         assertTrue("New登记的清单组件，把这几行加进 core/src/test/resources/repo-rules/manifest-components.txt，以后就受保护：\n" +
             added.joinToString("\n"), added.isEmpty())
     }
 
     private fun manifestComponents(): Set<String> {
-        val ns = Regex(" ""namespace\s*=\s*"([^"]+)" "" ").find(File(root, "app/build.gradle.kts").readText())!!.groupValues[1]
+        val ns = Regex("""namespace\s*=\s*"([^"]+)"""").find(File(root, "app/build.gradle.kts").readText())!!.groupValues[1]
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
             .newDocumentBuilder().parse(File(root, "app/src/main/AndroidManifest.xml"))
         val android = "http://schemas.android.com/apk/res/android"
@@ -146,7 +146,7 @@ class RepoRulesTest {
 
     /** 按品牌适配统一经过 core/device/DeviceProfile 认厂商族，认不出走通用How-tos；别处不再各自维护品牌名单。 */
     @Test fun vendorNamesOnlyInDeviceProfile() {
-        val brand = Regex(" "" "(?i)(xiaomi|redmi|poco|oppo|oneplus|realme|vivo|iqoo|honor|huawei|samsung|nubia|redmagic|meizu|zte|motorola|lenovo|asus|tecno|infinix|transsion|hyperos|miui|coloros|oxygenos|magicos|originos|funtouch|harmonyos|emui|one ?ui|flyme)" "" ")
+        val brand = Regex(""""(?i)(xiaomi|redmi|poco|oppo|oneplus|realme|vivo|iqoo|honor|huawei|samsung|nubia|redmagic|meizu|zte|motorola|lenovo|asus|tecno|infinix|transsion|hyperos|miui|coloros|oxygenos|magicos|originos|funtouch|harmonyos|emui|one ?ui|flyme)"""")
         val home = File(core, "device/DeviceProfile.kt").canonicalFile
         val bad = (kt(app) + kt(core)).filter { it.canonicalFile != home }.flatMap { f ->
             codeLines(f).filter { brand.containsMatchIn(it.value) }.map { "${rel(f)}:${it.index + 1}: ${it.value.trim()}" }
@@ -156,12 +156,12 @@ class RepoRulesTest {
     }
 
     /**
-     * 认厂商只经Device档案入口：App 进程里用 `DeviceProfiles.family` / `DeviceProfiles.current`，不再各自读 Build 字段", "各传一部分
+     * 认厂商只经Device档案入口：App 进程里用 `DeviceProfiles.family` / `DeviceProfiles.current`，不再各自读 Build 字段、各传一部分
      * （少传 PRODUCT 时官方模拟器会被认错）。shell 进程None App Context，`ShellCallAudio` 直接读三个字段交给 core；
-     * Diagnostics（Device信息", "诊断Package", "自检", "Phone data）只把厂商写进Report，不做判断。
+     * Diagnostics（Device信息、诊断Package、自检、Phone data）只把厂商写进Report，不做判断。
      */
     @Test fun vendorBuildFieldsOnlyReadThroughDeviceProfiles() {
-        val read = Regex(" ""\bBuild\.(MANUFACTURER|BRAND)\b" "")
+        val read = Regex("""\bBuild\.(MANUFACTURER|BRAND)\b""")
         val allowed = setOf(
             "device/DeviceProfiles.kt", "cap/phone/shell/ShellCallAudio.kt",
             "ui/MainActivity.kt", "about/DiagnosticsCollector.kt", "selfcheck/AndroidSelfCheck.kt", "cap/phonedata/DeviceData.kt",
@@ -169,23 +169,23 @@ class RepoRulesTest {
         val bad = (kt(app) + kt(core)).filter { it.canonicalFile !in allowed }.flatMap { f ->
             codeLines(f).filter { read.containsMatchIn(it.value) }.map { "${rel(f)}:${it.index + 1}: ${it.value.trim()}" }
         }.toList()
-        assertTrue("Build.MANUFACTURER / Build.BRAND 只在Device档案入口（app/.../device/DeviceProfiles.kt）", "shell 进程（ShellCallAudio）和Diagnostics里读；" +
+        assertTrue("Build.MANUFACTURER / Build.BRAND 只在Device档案入口（app/.../device/DeviceProfiles.kt）、shell 进程（ShellCallAudio）和Diagnostics里读；" +
             "按厂商分别处理Switch DeviceProfiles.family（只认厂商族）or DeviceProfiles.current（带系统皮肤），Test时把 VendorFamily / DeviceProfile 当参数传进去：\n" +
             bad.joinToString("\n"), bad.isEmpty())
     }
 
     // ── ModelProviders ──
 
-    /** New增Providers要先审：主流可信", "User真有需求", "不是借Project曝光引流；Small众Providers和三方Medium转", "聚合平台不收。 */
+    /** New增Providers要先审：主流可信、User真有需求、不是借Project曝光引流；Small众Providers和三方Medium转、聚合平台不收。 */
     @Test fun providerPresetsAreReviewed() {
         val golden = resource("providers.txt")
         val src = File(app, "settings/ProviderPresets.kt").readText()
-        val now = Regex(" ""ProviderPreset\(\s*"([^"]+)"\s*,\s*ProviderConfig\.Kind\.\w+\s*,\s*"([^"]+)" "" ")
+        val now = Regex("""ProviderPreset\(\s*"([^"]+)"\s*,\s*ProviderConfig\.Kind\.\w+\s*,\s*"([^"]+)"""")
             .findAll(src).map { "${it.groupValues[1]}\t${it.groupValues[2]}" }.toSet()
         assertTrue("找不到Providers预设，ProviderPresets.kt 的写法变了，同步Change这条Test", now.size > 5)
         val added = now - golden
         val gone = golden - now
-        assertTrue("New增Providers $added：先按审查要求过一遍（主流可信", "User真有需求", "不是引流），Pass后把这几行加进 " +
+        assertTrue("New增Providers $added：先按审查要求过一遍（主流可信、User真有需求、不是引流），Pass后把这几行加进 " +
             "core/src/test/resources/repo-rules/providers.txt", added.isEmpty())
         assertTrue("Providers预设去掉了 $gone：确认后从 providers.txt 里删掉对应行", gone.isEmpty())
     }
@@ -196,8 +196,8 @@ class RepoRulesTest {
     @Test fun adaptedFilesAreListedInNotices() {
         val notices = File(root, "licenses/THIRD_PARTY_NOTICES.md").readText()
         val listed = Regex("`([^`\\s]+)`").findAll(notices).map { it.groupValues[1] }.filter { '/' in it }.toList()
-        val origin = Regex(" ""(?i)(copyright(?!.*vexia_zovex authors)|(adapted|ported|derived|copied) from|\bportions\b|仿照|移植自|源自)" "")
-        val comment = Regex(" ""^\s*(\*|//|#|/\*)" "")
+        val origin = Regex("""(?i)(copyright(?!.*vexia_zovex authors)|(adapted|ported|derived|copied) from|\bportions\b|仿照|移植自|源自)""")
+        val comment = Regex("""^\s*(\*|//|#|/\*)""")
         val exts = setOf("kt", "java", "py", "go", "c", "h", "cpp", "js", "ts", "sh", "rs")
         val bad = listOf("app/src", "core/src/main", "companions", "tools", "plugins").map { File(root, it) }.filter { it.isDirectory }
             .flatMap { dir -> dir.walkTopDown().onEnter { it.name != "build" && it.name != "node_modules" }.filter { it.isFile && it.extension in exts }.toList() }

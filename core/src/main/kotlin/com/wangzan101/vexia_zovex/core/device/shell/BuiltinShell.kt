@@ -3,8 +3,8 @@ package com.wangzan101.vexia_zovex.core.device.shell
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Built-in helper(经本机「Wireless debugging」", "Computeror su 以 shell 身份拉起的特权进程)此刻的Status。
- * 界面", "Settings页和任务入口都只看它;Pairing", "Connection", "看门狗的实现各自把结果写成这几种之一。
+ * Built-in helper(经本机「Wireless debugging」、Computeror su 以 shell 身份拉起的特权进程)此刻的Status。
+ * 界面、Settings页和任务入口都只看它;Pairing、Connection、看门狗的实现各自把结果写成这几种之一。
  */
 sealed interface BuiltinShellStatus {
     /** 还Not paired过(or解除了Pairing):要走一遍Steer。 */
@@ -13,7 +13,7 @@ sealed interface BuiltinShellStatus {
     /** Pairing过,但Wireless debugging is off:Open后会Automatic连Up。 */
     data object WirelessDebuggingOff : BuiltinShellStatus
 
-    /** 正在Pairing", "Connectionor启动助手。 */
+    /** 正在Pairing、Connectionor启动助手。 */
     data object Connecting : BuiltinShellStatus
 
     data object Running : BuiltinShellStatus
@@ -80,7 +80,7 @@ enum class BuiltinShellFix {
 }
 
 /**
- * 助手停了以后靠什么再起来,取决于它Up次是怎么起的。停了时往哪儿Quoted户", "OK页和Settings页怎么Speak,都看它。
+ * 助手停了以后靠什么再起来,取决于它Up次是怎么起的。停了时往哪儿Quoted户、OK页和Settings页怎么Speak,都看它。
  */
 enum class HelperRestart {
     /** 还没Settings过。 */
@@ -88,13 +88,13 @@ enum class HelperRestart {
     /** Pairing过Wireless debugging:Vexia Zovex 自己经它再起;Phone重启后Turn on Wireless debugging就行(能替UserOpen时连这一步也None)。 */
     Wireless,
     /**
-     * 只用 USB 启动命令起过", "Not paired过Wireless debugging:Vexia Zovex 自己起不来,停了(比如Phone重启后)要再运行一次命令。
+     * 只用 USB 启动命令起过、Not paired过Wireless debugging:Vexia Zovex 自己起不来,停了(比如Phone重启后)要再运行一次命令。
      * 有的PhoneNone能用的Wireless debugging,只能走这条路,所以这时不NotesTurn on Wireless debugging。
      */
     UsbCommand,
     /**
      * 用 USB 启动命令起过,命令顺带Open了本机 `adb tcpip` Port,Vexia Zovex 的钥匙也被认了:到Down次重启前,
-     * 助手停了", "Vexia Zovex Update了,Vexia Zovex 都自己经这个Port起助手;重启后Port关了,再运行一次命令。
+     * 助手停了、Vexia Zovex Update了,Vexia Zovex 都自己经这个Port起助手;重启后Port关了,再运行一次命令。
      */
     LocalPort,
     /** 经 Shizuku 起助手:不需要Wireless debuggingorComputer命令。 */
@@ -109,14 +109,14 @@ sealed interface PairingDiscovery {
 }
 
 /**
- * Built-in helper对界面的API type。实现负责Pairing(mDNS 找Port", "6 位码)", "Connection本机 adbd", "拉起并看住助手;
+ * Built-in helper对界面的API type。实现负责Pairing(mDNS 找Port、6 位码)、Connection本机 adbd、拉起并看住助手;
  * 所有结果都Pass [status] 反映出来,动作本身不抛异常。
  */
 interface BuiltinShellControl {
     val status: StateFlow<BuiltinShellStatus>
     val pairingDiscovery: StateFlow<PairingDiscovery>
 
-    /** Pairing过Wireless debugging(Vexia Zovex 能自己经它起助手", "跑命令)。助手也可能是ComputerVia USB 起的,所以在运行不等于Pairing过。 */
+    /** Pairing过Wireless debugging(Vexia Zovex 能自己经它起助手、跑命令)。助手也可能是ComputerVia USB 起的,所以在运行不等于Pairing过。 */
     val paired: Boolean get() = status.value != BuiltinShellStatus.NotPaired
 
     /** 助手停了以后靠什么再起来(见 [HelperRestart])。 */
@@ -142,21 +142,21 @@ interface BuiltinShellControl {
     /** 用Paired的钥匙Reconnect并启动助手。 */
     suspend fun retry()
 
-    /** DeletePairing钥匙", "停掉助手", "Undo助手给 Vexia Zovex 的Grant;之后Status是 [BuiltinShellStatus.NotPaired]。 */
+    /** DeletePairing钥匙、停掉助手、Undo助手给 Vexia Zovex 的Grant;之后Status是 [BuiltinShellStatus.NotPaired]。 */
     suspend fun unpair()
 }
 
-/** Pairing code:6 digits。User可能带空格", "横线or全角数字,一并规范掉;不是 6 digits就Back null。 */
+/** Pairing code:6 digits。User可能带空格、横线or全角数字,一并规范掉;不是 6 digits就Back null。 */
 object PairingCode {
     const val LENGTH = 6
 
-    /** Input法可能打出的各种横线:半角", "全角", "连字号", "短横", "长横。 */
+    /** Input法可能打出的各种横线:半角、全角、连字号、短横、长横。 */
     private const val DASHES = "-－‐‑–—"
 
     fun normalize(input: String): String? {
         val digits = input.filterNot { it.isWhitespace() || it in DASHES }
             .map { c -> if (c in '０'..'９') '0' + (c - '０') else c }
-            .joinToString(" ")
+            .joinToString("")
         return digits.takeIf { it.length == LENGTH && it.all { c -> c in '0'..'9' } }
     }
 

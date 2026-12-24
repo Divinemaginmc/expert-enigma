@@ -68,7 +68,7 @@ class TakeoverControllerTest {
         override fun stopWatching() { watching = null }
         override suspend fun resume(result: HandBack) {
             results += result
-            log += "resume:${result.outcome}" + if (result.userFinished) "/finished" else " "
+            log += "resume:${result.outcome}" + if (result.userFinished) "/finished" else ""
         }
         override fun cancel() { log += "cancel" }
     }
@@ -192,7 +192,7 @@ class TakeoverControllerTest {
 
     @Test
     fun finishedMyselfWithoutHandOverResumesWithoutMoving() = test {
-        // User可能在别处(另一台Device", "Computer)办完了,没点「I’ll handle it」
+        // User可能在别处(另一台Device、Computer)办完了,没点「I’ll handle it」
         takeover.onState(waiting)
         assertTrue(takeover.finishedMyself())
         assertEquals(listOf("resume:complete/finished"), port.log)

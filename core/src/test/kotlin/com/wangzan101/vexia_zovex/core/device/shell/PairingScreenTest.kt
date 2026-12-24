@@ -67,7 +67,7 @@ class PairingScreenTest {
     @Test
     fun nothingToRead() {
         assertEquals(PairingScreenReading(null, null), read())
-        assertEquals(PairingScreenReading(null, null), read(" ", "  ", "Wireless debugging"))
+        assertEquals(PairingScreenReading(null, null), read("", "  ", "Wireless debugging"))
     }
 
     @Test

@@ -14,8 +14,8 @@ import com.wangzan101.vexia_zovex.core.net.ProxyAddress
 /**
  * Built-in browser(本进程所有 WebView)的Network proxy,跟Settings › Network proxy 走同一个Address。
  * 安卓的 WebView 只有Supported「代理覆盖」(androidx.webkit 的 [ProxyController])时才能单独给 App 设代理;
- * Not supported的", "or代理是带AccountPassword的 SOCKS(Browser内核Not supported SOCKS 认证)时,Browser直连,Settings页写明。
- * 本机", "局域网Address照旧直连;HTTP 代理要AccountPassword时由 [credentialsFor] Answer(见 `WebTab`)。
+ * Not supported的、or代理是带AccountPassword的 SOCKS(Browser内核Not supported SOCKS 认证)时,Browser直连,Settings页写明。
+ * 本机、局域网Address照旧直连;HTTP 代理要AccountPassword时由 [credentialsFor] Answer(见 `WebTab`)。
  */
 object WebProxy {
     /** Browser这边此刻的情况。 */
@@ -55,7 +55,7 @@ object WebProxy {
     fun mode(): Mode = NetProxy.shared.current().let { mode(it, it != null && supported()) }
 
     /**
-     * 按此刻的Settings给本进程的 WebView 设Up(or撤掉)代理。没设代理", "也没设过时什么都不做(不为此加载 WebView)。
+     * 按此刻的Settings给本进程的 WebView 设Up(or撤掉)代理。没设代理、也没设过时什么都不做(不为此加载 WebView)。
      * 在主线程Up做;可以从任何线程调。
      */
     fun apply(context: Context) {

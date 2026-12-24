@@ -33,7 +33,7 @@ class ProxiedApkDownload(
     @Volatile private var target: File? = null
 
     /**
-     * 按 [sources] 的顺序Download,前一个Error就UseNext match;每个SourceDown完都先过 [verify](LargeSmall", "摘要),
+     * 按 [sources] 的顺序Download,前一个Error就UseNext match;每个SourceDown完都先过 [verify](LargeSmall、摘要),
      * 不Pass也当这个SourceError。AllError时进程里不留目标Files,Status回到 Failed,User可Retry。
      */
     @Synchronized
@@ -57,7 +57,7 @@ class ProxiedApkDownload(
         downloads.start(KEY, listOf(DownloadFile(file, sources, verify)), client)
     }
 
-    /** [file] 这一份的Status:正在Down", "DownOK了,orError(没在Down", "也None完整的Files)。 */
+    /** [file] 这一份的Status:正在Down、DownOK了,orError(没在Down、也None完整的Files)。 */
     @Synchronized
     fun state(file: File): ApkDownloadState {
         val progress = downloads.progress(KEY).value
@@ -101,7 +101,7 @@ class ProxiedApkDownload(
                 .connectionPool(ConnectionPool()).build()
         }
 
-        /** 把 [url] Down到 [file]:边Down边报进度(已Down", "总共,不知道总共为 -1);不是 2xx", "or没Down完整就抛错,不留目标Files。 */
+        /** 把 [url] Down到 [file]:边Down边报进度(已Down、总共,不知道总共为 -1);不是 2xx、or没Down完整就抛错,不留目标Files。 */
         suspend fun fetch(http: OkHttpClient, url: String, file: File, onCall: (Call) -> Unit = {}, progress: (Long, Long) -> Unit) =
             VerifiedDownload.fetch(http, url, file, onCall, progress)
     }

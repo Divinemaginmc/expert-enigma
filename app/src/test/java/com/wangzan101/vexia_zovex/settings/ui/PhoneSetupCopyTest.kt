@@ -80,14 +80,14 @@ class PhoneSetupCopyTest {
         assertEquals(41235, ConnectPortInput.parse("192.0.2.10：41235"))
         assertEquals(1, ConnectPortInput.parse("1"))
         assertEquals(65535, ConnectPortInput.parse("65535"))
-        for (bad in listOf(" ", " ", "0", "65536", "70000", "abc", "41a35", "-1", "192.0.2.10:")) assertNull(bad, ConnectPortInput.parse(bad))
+        for (bad in listOf("", " ", "0", "65536", "70000", "abc", "41a35", "-1", "192.0.2.10:")) assertNull(bad, ConnectPortInput.parse(bad))
     }
 
     @Test
     fun reconnectOnlyWhenRetryingIsTheFix() {
         val reconnectable = statuses.filter { PhoneSetupCopy.canReconnect(it) }
         assertEquals(
-            // root Rejected", "没回应:点Retry再问一次 su；Shizuku Server未跑/绑定Error同样直接点Retry；非Address on this network修正后也可Retry。
+            // root Rejected、没回应:点Retry再问一次 su；Shizuku Server未跑/绑定Error同样直接点Retry；非Address on this network修正后也可Retry。
             listOf(
                 BuiltinShellFailure.ConnectFailed, BuiltinShellFailure.NotLocal, BuiltinShellFailure.HelperStartFailed,
                 BuiltinShellFailure.RootDenied, BuiltinShellFailure.RootNoAnswer,
@@ -145,7 +145,7 @@ class PhoneSetupCopyTest {
         assertEquals("Retry", PhoneSetupCopy.fixLabel(BuiltinShellStatus.Failed(BuiltinShellFailure.HelperStartFailed).fix))
     }
 
-    /** USB 命令起的助手停了:Settings页", "横幅都直Speak停了", "再运行命令;不往Wireless debugging引(有的Phone根本None)。 */
+    /** USB 命令起的助手停了:Settings页、横幅都直Speak停了、再运行命令;不往Wireless debugging引(有的Phone根本None)。 */
     @Test
     fun usbHelperStoppedSaysHowToStartItAgain() {
         val stopped = BuiltinShellStatus.Failed(BuiltinShellFailure.UsbHelperStopped)
@@ -169,7 +169,7 @@ class PhoneSetupCopyTest {
         assertTrue(PhoneSetupCopy.USB_BODY.contains("重启后"))
     }
 
-    /** 「用 root 启动」用不了时,Settings页", "横幅都直Speak原因和怎么办;Refuse", "没回应的给Retry。正In use root 启动时照实Speak。 */
+    /** 「用 root 启动」用不了时,Settings页、横幅都直Speak原因和怎么办;Refuse、没回应的给Retry。正In use root 启动时照实Speak。 */
     @Test
     fun rootStartStatusSaysWhyAndWhatToDo() {
         val denied = BuiltinShellStatus.Failed(BuiltinShellFailure.RootDenied)
@@ -225,7 +225,7 @@ class PhoneSetupCopyTest {
         assertFalse(PhoneSetupCopy.successNote(HelperRestart.Wireless).contains("拔掉USB cable"))
     }
 
-    /** Shizuku Error文案", "Retry/Set up分支", "启动Medium/运行MediumStatus行和重启后Notes。 */
+    /** Shizuku Error文案、Retry/Set up分支、启动Medium/运行MediumStatus行和重启后Notes。 */
     @Test
     fun shizukuFailuresHaveClearCopyAndActions() {
         listOf(

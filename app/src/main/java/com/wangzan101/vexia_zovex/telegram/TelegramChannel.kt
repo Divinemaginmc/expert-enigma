@@ -117,7 +117,7 @@ class TelegramChannel(
         store.pending().forEach { pending ->
             if (!current(account, input)) return@withLock null
             if (!store.accepts(pending.peer, account)) {
-                // 群聊开关关了", "这一方Now不收:和 Discord", "Slack 一样确认丢弃。留着它,每次轮询都会在这里早退,连私信也收不到
+                // 群聊开关关了、这一方Now不收:和 Discord、Slack 一样确认丢弃。留着它,每次轮询都会在这里早退,连私信也收不到
                 store.acknowledge(pending.messageId, account)
                 return@forEach
             }
@@ -193,8 +193,8 @@ class TelegramChannel(
     private fun isAlbumUpdate(update: TelegramUpdate): Boolean = update.message?.mediaGroupId != null
 
     /**
-     * 一条Messages,or者一次Photos([parts] 是同一次Photos的几条):整组只登记一条", "只起一个任务。
- * 组里混着收不了的(Video", "Files)时,那几条各自只登记一条Notes,Photo照常起任务。
+     * 一条Messages,or者一次Photos([parts] 是同一次Photos的几条):整组只登记一条、只起一个任务。
+ * 组里混着收不了的(Video、Files)时,那几条各自只登记一条Notes,Photo照常起任务。
      * Back false 表示接收Status变了,这一轮不再往Down处理(进来的Update不确认,留着Down次补收)。
      */
     private suspend fun processIncoming(
@@ -219,7 +219,7 @@ class TelegramChannel(
                 body = userText
             }
             "group", "supergroup" -> {
-                // 群里只认 @Vexia Zovex orReply Vexia Zovex 的Messages;别的Messages不落盘", "不回话
+                // 群里只认 @Vexia Zovex orReply Vexia Zovex 的Messages;别的Messages不落盘、不回话
                 body = ChannelGroupMentions.extractTelegramGroupText(userText, account.botUsername,
                     isReplyToBot = parts.any { it.replyToMessage?.from?.id == account.botId }) ?: return true
                 if (ChannelGroupMentions.isBareMention(body,
@@ -233,7 +233,7 @@ class TelegramChannel(
         val rawText = composePromptText(body, quotedText)
         val askId = inbox.inputAskId(peer.threadId)
         val directImages = parts.mapNotNull { directImageOf(it) }
-        // 同一组Photos可以Photo", "Video混发。组里有Photo时,Don’t sendImages又带了别的Attachments的那几条不参与「收不收得了」的判断
+        // 同一组Photos可以Photo、Video混发。组里有Photo时,Don’t sendImages又带了别的Attachments的那几条不参与「收不收得了」的判断
         // (否则一条Video就让整组Photo也被判成Not supported),它们各自回一句Notes;Photo和整组的Speak明Text(写在哪一条Up都有)照常合成一个任务
         val unsupportedParts = if (directImages.isEmpty()) emptyList() else
             parts.filter { directImageOf(it) == null && it.hasNonImageAttachment() }
@@ -251,7 +251,7 @@ class TelegramChannel(
             store.pending().firstOrNull { it.messageId == partId }?.let { dispatchPending(it, account, input) }
         }
 
-        // 被Reply的那条带着收不了的Attachments(Voice", "Video", "Files……)时,Attachments进不了任务:这条Messages自己没带图,就和它自己带了收不了的Attachments一样回Notes,
+        // 被Reply的那条带着收不了的Attachments(Voice、Video、Files……)时,Attachments进不了任务:这条Messages自己没带图,就和它自己带了收不了的Attachments一样回Notes,
         // 不丢DownAttachments按那句话起任务(#1535 给WeChat修的同一形态)。自己带了图时Images本身就是Content,照常起任务
         val repliedUnsupported = directImages.isEmpty() &&
             parts.firstNotNullOfOrNull { it.replyToMessage }?.hasNonImageAttachment() == true

@@ -56,7 +56,7 @@ import com.wangzan101.vexia_zovex.core.screen.user.UserScreenSource
 import java.io.File
 
 /**
- * 一个任务的Tools:装UpPhone", "Web", "Sandbox三种Capabilities和核心Tools。这是唯一同时认识几种Capabilities的地方。
+ * 一个任务的Tools:装UpPhone、Web、Sandbox三种Capabilities和核心Tools。这是唯一同时认识几种Capabilities的地方。
  * 没给Port的Capabilities照样装Up(Tools都不提供),按Name查声明时它们的Tools也查得到。Root command例外:没给Port就整个不装。
  */
 fun toolDispatcher(
@@ -70,7 +70,7 @@ fun toolDispatcher(
     vision: VisionService? = null,
     /** Built-in browser;为空时不提供任何WebTools,只有Phone界面。 */
     web: WebPort? = null,
-    /** WebUp传的Workspace路径检查(规范化", "符号链接解析由 app 侧做)。 */
+    /** WebUp传的Workspace路径检查(规范化、符号链接解析由 app 侧做)。 */
     workspacePath: ((String) -> WorkspacePathCheck)? = null,
     /** Web一页一页看的节奏(Use页前补足停留,见 [PagePacing]);Default不等。 */
     webPacing: () -> PagePacing = { PagePacing.Off },
@@ -82,7 +82,7 @@ fun toolDispatcher(
     appPacing: () -> AppPacing = { AppPacing.Off },
     /** App 的实际Operating pace(按Package名,见 [AppTempo]);Default按 [skills] 里 App 知识的 pace。 */
     appTempo: (String) -> AppTempo = { pkg -> AppTempo.of(skills?.appPace(pkg)) },
-    /** 哪些 App 限制浏览Fast慢(按Package名,计屏数", "受Up限);Default同 [appTempo] 取 App 知识里标 careful 的。 */
+    /** 哪些 App 限制浏览Fast慢(按Package名,计屏数、受Up限);Default同 [appTempo] 取 App 知识里标 careful 的。 */
     appCapped: (String) -> Boolean = { pkg -> PlacePace.of(skills?.appPace(pkg)) == PlacePace.CAREFUL },
     /** App 里New的一屏Up的停留时轻轻滚几Down(见 [IdleScroll]);Default不滚。 */
     appIdleScroll: () -> IdleScroll? = { null },
@@ -127,11 +127,11 @@ fun toolDispatcher(
     childHost: ChildRunHost? = null,
     /** 这个Conversations里User发来的屏幕;给了而这次的话or之前几轮里带着屏幕时提供 view_user_screen。 */
     userScreens: UserScreenSource? = null,
-    /** User的个人Skills;和 [skills]", "[utterances] 都给了才提供 skill_save(User要求时写DownorChange一份个人Skills)。 */
+    /** User的个人Skills;和 [skills]、[utterances] 都给了才提供 skill_save(User要求时写DownorChange一份个人Skills)。 */
     personalSkills: PersonalSkills? = null,
-    /** Change Vexia Zovex 自己Settings的白名单入口;为空时不提供 settings_list", "settings_set(见 [SelfConfig])。 */
+    /** Change Vexia Zovex 自己Settings的白名单入口;为空时不提供 settings_list、settings_set(见 [SelfConfig])。 */
     selfConfig: com.wangzan101.vexia_zovex.core.self.SelfConfig? = null,
-    /** 存Down的Run records;给了", "而这个Conversations之前有记过运行的轮次时提供 history_read(查之前几轮读到的东西)。 */
+    /** 存Down的Run records;给了、而这个Conversations之前有记过运行的轮次时提供 history_read(查之前几轮读到的东西)。 */
     runRecords: RunRecords? = null,
     /** SoundGenerate/Save;为空时不装AudioCapabilities(没ConfiguringVoice modelorUser没Open)。 */
     audio: com.wangzan101.vexia_zovex.core.cap.audio.AudioPort? = null,
@@ -169,18 +169,18 @@ fun toolDispatcher(
     webSearch: com.wangzan101.vexia_zovex.core.search.WebSearch? = null,
     /** 不开BrowserRead web page(直接取,Web search选了 Ollama 时先经 Ollama);为空时不提供 web_fetch,只能用Browser读页面。 */
     webFetch: com.wangzan101.vexia_zovex.core.search.WebFetch? = null,
-    /** 读 Vexia Zovex 自己的Status;只对PhoneUp", "有User的 UI 主任务给。 */
+    /** 读 Vexia Zovex 自己的Status;只对PhoneUp、有User的 UI 主任务给。 */
     self: com.wangzan101.vexia_zovex.core.self.SelfPort? = null,
-    /** Actions Vexia Zovex 自己的界面/Files/Notifications/Clipboard;和 [self] 一样只对PhoneUp", "有User的 UI 主任务给。 */
+    /** Actions Vexia Zovex 自己的界面/Files/Notifications/Clipboard;和 [self] 一样只对PhoneUp、有User的 UI 主任务给。 */
     selfOperate: com.wangzan101.vexia_zovex.core.self.SelfPort? = null,
     phoneCalls: com.wangzan101.vexia_zovex.core.calls.PhoneCallPort? = null,
-    /** 直接读写Phone data(短信", "通话Records", "联系人", "日历", "健康", "Settings……);为空时不登记。 */
+    /** 直接读写Phone data(短信、通话Records、联系人、日历、健康、Settings……);为空时不登记。 */
     phoneData: com.wangzan101.vexia_zovex.core.cap.phonedata.PhoneDataPort? = null,
     /** 把Photos里找到的FilesCopy进Workspace;为空时不提供 copy_media_to_workspace。 */
     mediaImporter: com.wangzan101.vexia_zovex.core.cap.phonedata.MediaImporter? = null,
     /** 跨会话任务摘要;给了才提供 task_memory_search / task_memory_timeline / task_memory_step。 */
     taskMemory: com.wangzan101.vexia_zovex.core.learn.memory.TaskMemoryStore? = null,
-    /** 这两天的Notifications原文和存着的各天", "各周", "各月的归纳(主动Capabilities攒Down的", "够格带进任务的);给了才提供 notices_read。 */
+    /** 这两天的Notifications原文和存着的各天、各周、各月的归纳(主动Capabilities攒Down的、够格带进任务的);给了才提供 notices_read。 */
     notices: com.wangzan101.vexia_zovex.core.proactive.NoticeSource? = null,
     /** 机主任务可访问的Device files夹。 */
     deviceFiles: com.wangzan101.vexia_zovex.core.cap.devicefiles.DeviceFilesPort? = null,
@@ -192,14 +192,14 @@ fun toolDispatcher(
     pluginScriptRunner: ScriptRunner? = null,
     /** PluginsScript参数临时Files放哪;App 用 cacheDir,JVM Test用 java.io.tmpdir。 */
     pluginArgsDir: File = File(System.getProperty("java.io.tmpdir"), "vexia_zovex-plugin-args"),
-    /** Mini apps;为空(条件检查的 Run", "取不到Port)时不装 miniapp Capabilities。 */
+    /** Mini apps;为空(条件检查的 Run、取不到Port)时不装 miniapp Capabilities。 */
     miniapps: com.wangzan101.vexia_zovex.core.miniapp.MiniAppPort? = null,
     /** Download别人Share的Skills;给了才提供 skill_import。 */
     skillFetch: com.wangzan101.vexia_zovex.core.learn.skills.SkillFetch? = null,
     /** Sign in了 ChatGPT Skydive 才给:提供 skydive_operate,把Phone屏Up的一段Actions交给它。 */
     skydive: com.wangzan101.vexia_zovex.core.cap.phone.skydive.SkydivePort? = null,
 ): ToolDispatcher {
-    // DeviceFiles", "GrantDevice folders:机主自己的任务(PhoneUp", "私聊渠道", "Scheduled)都能用
+    // DeviceFiles、GrantDevice folders:机主自己的任务(PhoneUp、私聊渠道、Scheduled)都能用
     val phoneFiles = deviceFiles?.takeIf {
         runSpec.provenance.ownerTask && runSpec.provenance.origin != com.wangzan101.vexia_zovex.core.run.RunOrigin.Child &&
             !runSpec.readOnly && (runSpec.capabilities == null || DEVICE_FILES in runSpec.capabilities)
@@ -297,8 +297,8 @@ fun toolDispatcher(
 }
 
 /** Rename chat前各CapabilitiesTools名的前缀:Phone的None前缀,Web的是 browser_。 */
-private val FORMER_PREFIX = mapOf(PHONE to " ", WEB to "browser_")
-/** 屏幕Tools第二次Rename chat时动词部分的变化(以前 → Now),Phone", "Web两套一样。 */
+private val FORMER_PREFIX = mapOf(PHONE to "", WEB to "browser_")
+/** 屏幕Tools第二次Rename chat时动词部分的变化(以前 → Now),Phone、Web两套一样。 */
 private val SCREEN_VERBS_MOVED = mapOf(
     "dump_elements" to "list_elements", "locate_on_screen" to "find_visually",
     "screen_description" to "describe", "check_screen" to "diagnose",
@@ -309,7 +309,7 @@ private val RENAMED = mapOf("web_wait_for" to "browser_wait") +
     SCREEN_VERBS_MOVED.flatMap { (old, now) -> listOf(PHONE, WEB).map { "${it}_$now" to old } }
 
 /**
- * 整个Use了Name的(以前的Name → Now的Name)。一个拆成知识", "Skills两个的列两个:Model调旧名时按参数挑(见 [LegacyNames.replacements]),
+ * 整个Use了Name的(以前的Name → Now的Name)。一个拆成知识、Skills两个的列两个:Model调旧名时按参数挑(见 [LegacyNames.replacements]),
  * Text里的旧名两个都写Up。
  */
 private val MOVED: Map<String, List<String>> = mapOf(
@@ -326,17 +326,17 @@ private val MOVED: Map<String, List<String>> = mapOf(
     "list_device_directory_hints" to listOf("list_device_files"),
 ) + SCREEN_VERBS_MOVED.flatMap { (old, now) -> listOf(PHONE, WEB).map { "${it}_$old" to listOf("${it}_$now") } }
 
-/** 去掉了", "None替代Tools的(以前的Name → Now怎么做):以前用Tools交结果,NowDon’t sendCalls的Reply就是Answer。 */
+/** 去掉了、None替代Tools的(以前的Name → Now怎么做):以前用Tools交结果,NowDon’t sendCalls的Reply就是Answer。 */
 private val RETIRED = mapOf(
     "finish" to "reply to the user with your answer as text, without calling any tool",
     "phone_ask_app_ai" to "read the app's own screens yourself (asking an app's built-in AI assistant is no longer available)",
 )
 
-/** Rename chat前的Tools名 → Now的Name(读旧的路线", "Run records", "个人Skills时用)。 */
+/** Rename chat前的Tools名 → Now的Name(读旧的路线、Run records、个人Skills时用)。 */
 fun legacyNames(): LegacyNames =
     LegacyNames(knownTools(), FORMER_PREFIX, RENAMED, retired = RETIRED, moved = MOVED)
 
-/** 读Run records用的Tools声明:Rename chat前Remember的旧名也认成Now的Tools(动作", "Capabilities相同),旧的Records和New的评分一样。 */
+/** 读Run records用的Tools声明:Rename chat前Remember的旧名也认成Now的Tools(动作、Capabilities相同),旧的Records和New的评分一样。 */
 fun recordedTools(): ToolIndex = legacyNames().let { legacy -> ToolIndex(allTools()) { legacy.resolve(it) } }
 
 /** Vexia Zovex 所有可能提供的Tools,按发给Model的顺序。 */

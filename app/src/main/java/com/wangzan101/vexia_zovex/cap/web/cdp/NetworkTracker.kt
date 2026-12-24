@@ -25,7 +25,7 @@ import kotlinx.serialization.json.put
 import java.util.WeakHashMap
 
 /**
- * 一个标签的网络Records:第一次用到(动作后的AutomaticWait", "web_capture)时才Open Network,
+ * 一个标签的网络Records:第一次用到(动作后的AutomaticWait、web_capture)时才Open Network,
  * 订阅这个标签会话的 `Network.*` 事件喂给 [NetworkLedger]。会话断了or标签关了就停,Down次用到时按New会话重建。
  * 只有一个会话的事件进来,所以不必再按标签筛;子会话(sessionId 非空)的请求按会话分开记。
  */
@@ -109,7 +109,7 @@ class NetworkTracker private constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // 页面已丢掉这个响应(导航后常见)", "orCalls超时:照常Back,Don’t send正文
+                // 页面已丢掉这个响应(导航后常见)、orCalls超时:照常Back,Don’t send正文
                 Log.i(TAG, "getResponseBody $id failed: ${e.message}")
             }
         }
@@ -136,7 +136,7 @@ class NetworkTracker private constructor(
         private val creating = Mutex()
 
         /**
-         * 这个标签的网络Records,第一次调Time takenOpen Network。None DevTools 会话", "orOpenError时为 null(Calls方走老路)。
+         * 这个标签的网络Records,第一次调Time takenOpen Network。None DevTools 会话、orOpenError时为 null(Calls方走老路)。
          * 会话Use了(重连)or标签已关时按Current conversation重建。
          */
         suspend fun of(tab: WebTab, clock: () -> Long): NetworkTracker? {

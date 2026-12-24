@@ -23,8 +23,8 @@ import java.util.Base64
 data class OAuthClientInfo(val id: String, val name: String, val host: String, val approvedAt: Long, val lastUsedAt: Long?)
 
 /**
- * Web版 AI(claude.ai", "ChatGPT 等)Remotely网关连 Vexia Zovex 用的GrantServer:OAuth 2.1 Code + PKCE(只认 S256)+ 动态登记客户端,
- * 照 MCP Grant规范提供两份元Data。Grant页由这里出,网关只转发;令牌也在这里发", "在这里认,网关不存任何令牌。
+ * Web版 AI(claude.ai、ChatGPT 等)Remotely网关连 Vexia Zovex 用的GrantServer:OAuth 2.1 Code + PKCE(只认 S256)+ 动态登记客户端,
+ * 照 MCP Grant规范提供两份元Data。Grant页由这里出,网关只转发;令牌也在这里发、在这里认,网关不存任何令牌。
  *
  * Grant时要填PhoneUpShow的 6 位Code([code]),对Up一次就New code;全局连错 [maxFailures] 次先锁 [lockMs]。
  * Send的Access token和「CopyConfiguring」里的令牌同一个归属([RemoteOwnership.NETWORK]),能做的事一样。
@@ -81,7 +81,7 @@ class RemoteOAuth(
     }
 
     /** 401 时告诉客户端去哪找GrantServer(MCP Grant规范的 resource_metadata)。Not paired时给普通的 Bearer。 */
-    fun challenge(): String = issuer()?.let { "Bearer resource_metadata=\"$it$RESOURCE_METADATA\" " } ?: "Bearer"
+    fun challenge(): String = issuer()?.let { "Bearer resource_metadata=\"$it$RESOURCE_METADATA\"" } ?: "Bearer"
 
     /** Access token有效就记一Down用过的Time。 */
     fun accepts(token: String): Boolean = clientFor(token) != null
@@ -148,7 +148,7 @@ class RemoteOAuth(
         val name = (o["client_name"] as? JsonPrimitive)?.content?.trim()?.take(80)?.takeIf { it.isNotEmpty() } ?: URI(redirects.first()).host
         val client = Client(token(16), name, redirects, clock())
         synchronized(this) {
-            // 没Grant过的登记最多留 [MAX_PENDING] 个", "7 days;谁都能登记,不能让它把存储撑Large
+            // 没Grant过的登记最多留 [MAX_PENDING] 个、7 days;谁都能登记,不能让它把存储撑Large
             val now = clock()
             clientMap.entries.removeAll { it.value.approvedAt == null && now - it.value.createdAt > 7 * DAY }
             val unapproved = clientMap.values.filter { it.approvedAt == null }.sortedBy { it.createdAt }
@@ -199,9 +199,9 @@ class RemoteOAuth(
                 t.abilities.forEach { append("<p>").append(esc(it)).append("</p>") }
                 append("</div>")
             }
-            append("<form method=\"post\" action=\" ").append(AUTHORIZE).append("\">")
-            hidden.forEach { (k, v) -> append("<input type=\"hidden\" name=\" ").append(k).append("\" value=\" ").append(esc(v)).append("\">") }
-            append("<label class=\"field").append(if (error != null) " err" else " ").append("\"><span>").append(esc(t.codeLabel)).append("</span>")
+            append("<form method=\"post\" action=\"").append(AUTHORIZE).append("\">")
+            hidden.forEach { (k, v) -> append("<input type=\"hidden\" name=\"").append(k).append("\" value=\"").append(esc(v)).append("\">") }
+            append("<label class=\"field").append(if (error != null) " err" else "").append("\"><span>").append(esc(t.codeLabel)).append("</span>")
             append("<input name=\"code\" inputmode=\"numeric\" autocomplete=\"one-time-code\" maxlength=\"7\" placeholder=\"000000\" autofocus></label>")
             when {
                 locked -> append("<p class=\"ferr\">").append(esc(t.locked)).append("</p>")
@@ -297,10 +297,10 @@ class RemoteOAuth(
 
     private fun publish() {
         mutableClients.value = clientMap.values.filter { it.approvedAt != null }.sortedByDescending { it.approvedAt }
-            .map { OAuthClientInfo(it.id, it.name, URI(it.redirects.first()).host ?: " ", it.approvedAt!!, it.lastUsedAt) }
+            .map { OAuthClientInfo(it.id, it.name, URI(it.redirects.first()).host ?: "", it.approvedAt!!, it.lastUsedAt) }
     }
 
-    private fun newDigits() = (0 until 6).joinToString(" ") { random.nextInt(10).toString() }
+    private fun newDigits() = (0 until 6).joinToString("") { random.nextInt(10).toString() }
     private fun token(bytes: Int) = ByteArray(bytes).also(random::nextBytes).let { Base64.getUrlEncoder().withoutPadding().encodeToString(it) }
 
     private fun get(req: HttpRequest, ok: () -> HttpResponse) = if (req.method == "GET") ok() else methodNotAllowed("GET")
@@ -367,7 +367,7 @@ class RemoteOAuth(
         private const val MAX_PENDING = 20
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
 
-        /** 网关和Phone都只转发", "只处理这些路径。 */
+        /** 网关和Phone都只转发、只处理这些路径。 */
         fun owns(path: String) = path.startsWith(RESOURCE_METADATA) || path == SERVER_METADATA || path.startsWith("/oauth/")
 
         private fun validRedirect(u: String): Boolean {
@@ -376,7 +376,7 @@ class RemoteOAuth(
             return uri.scheme == "https" || (uri.scheme == "http" && uri.host in setOf("localhost", "127.0.0.1", "[::1]", "::1"))
         }
 
-        fun hash(s: String): String = MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString(" ") { "%02x".format(it) }
+        fun hash(s: String): String = MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
         fun s256(verifier: String): String = Base64.getUrlEncoder().withoutPadding()
             .encodeToString(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)))
@@ -385,12 +385,12 @@ class RemoteOAuth(
             val i = part.indexOf('=')
             runCatching {
                 val k = URLDecoder.decode(if (i < 0) part else part.substring(0, i), Charsets.UTF_8)
-                val v = if (i < 0) " " else URLDecoder.decode(part.substring(i + 1), Charsets.UTF_8)
+                val v = if (i < 0) "" else URLDecoder.decode(part.substring(i + 1), Charsets.UTF_8)
                 k to v
             }.getOrNull()
         }.toMap()
 
-        private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\" ", "&quot;").replace("'", "&#39;")
+        private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
 
         private fun jsonResponse(status: Int, o: JsonObject) = HttpResponse.json(status, o.toString())
         private fun oauthError(status: Int, error: String, description: String, headers: Map<String, String> = emptyMap()) =

@@ -143,9 +143,9 @@ private fun CallVoiceProfileDialog(
     var endpoint by remember(profile) { mutableStateOf(profile?.endpoint ?: VolcRealtimeProtocol.ENDPOINT) }
     var model by remember(profile) { mutableStateOf(profile?.model ?: VolcRealtimeConfig.MODEL) }
     var speaker by remember(profile) { mutableStateOf(profile?.speaker ?: VolcRealtimeConfig.DEFAULT_SPEAKER) }
-    var apiKey by remember(profile) { mutableStateOf(" ") }
-    var appId by remember(profile) { mutableStateOf(" ") }
-    var accessKey by remember(profile) { mutableStateOf(" ") }
+    var apiKey by remember(profile) { mutableStateOf("") }
+    var appId by remember(profile) { mutableStateOf("") }
+    var accessKey by remember(profile) { mutableStateOf("") }
     var legacy by remember(profile) { mutableStateOf(false) }
     val id = profile?.id.orEmpty()
     val configured = profile?.credentialsConfigured == true
@@ -169,9 +169,9 @@ private fun CallVoiceProfileDialog(
                                     endpoint = if (useOpenAi) OpenAiCallProtocol.ENDPOINT else VolcRealtimeProtocol.ENDPOINT
                                     model = if (useOpenAi) OpenAiCallProtocol.MODEL else VolcRealtimeConfig.MODEL
                                     speaker = if (useOpenAi) OpenAiCallProtocol.VOICE else VolcRealtimeConfig.DEFAULT_SPEAKER
-                                    apiKey = " "
-                                    appId = " "
-                                    accessKey = " "
+                                    apiKey = ""
+                                    appId = ""
+                                    accessKey = ""
                                     legacy = false
                                 }
                             }, label = { Text(label) })

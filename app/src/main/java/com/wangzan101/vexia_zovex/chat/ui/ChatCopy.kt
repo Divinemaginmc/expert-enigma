@@ -41,12 +41,12 @@ object ChatCopy {
     enum class ExampleKind { Web, Follow, GroupChat, Share, Alarm, Schedule }
     data class Example(val kind: ExampleKind, val title: String, val prompt: String)
 
-    /** 界面是不是Chinese。Chinese界面的推广卡用国内 App(Small红书", "WeChat),OtherLanguage用海外的。 */
+    /** 界面是不是Chinese。Chinese界面的推广卡用国内 App(Small红书、WeChat),OtherLanguage用海外的。 */
     private fun chineseUi(): Boolean = uiLocale().language == "zh"
 
     /**
      * 空Conversations问候Down面排最前的推广,写死在这里,每次按Current界面Language取,点了填进去的也是CurrentLanguage。
-     * Chinese:GitHub star", "Small红书关注", "WeChat群总结;OtherLanguage:GitHub star", "X 关注", "把 Vexia Zovex Share给朋友。
+     * Chinese:GitHub star、Small红书关注、WeChat群总结;OtherLanguage:GitHub star、X 关注、把 Vexia Zovex Share给朋友。
      * User自己加的任务不在这里,在Input框加号面板里。
      */
     val promos get() = listOf(
@@ -68,7 +68,7 @@ object ChatCopy {
     fun recommendationSeeds(): List<Pair<String, String>> = examples.map { it.title to it.prompt }
 
     /**
-     * 曾经放进Recommended任务", "Now不放了的示例:PDF 总结,还有挪到顶部推广卡写死的那三条。
+     * 曾经放进Recommended任务、Now不放了的示例:PDF 总结,还有挪到顶部推广卡写死的那三条。
      * 升级时把User没动过的从Recommended列表里清掉;Change过的留着——那已经是User自己的任务了。
      * 当初是按那时的界面Language存的,所以每种Language的原文都比一遍。
      */
@@ -95,7 +95,7 @@ object ChatCopy {
         exchanges.firstOrNull { it.goal.isNotBlank() }?.goal?.let(::plainTitle).orEmpty()
 
     /**
-     * 一句User的话当Title怎么写:去掉WebSpeak明([AttachedPage])", "Quoted([QuoteMessage])", "Attachments那几行(只发了Attachments时是「Photo」「合同.pdf」之类)和屏幕那一行(只发了屏幕时是「Your screen right now」),
+     * 一句User的话当Title怎么写:去掉WebSpeak明([AttachedPage])、Quoted([QuoteMessage])、Attachments那几行(只发了Attachments时是「Photo」「合同.pdf」之类)和屏幕那一行(只发了屏幕时是「Your screen right now」),
      * 只取第一行。
      */
     fun plainTitle(text: String): String =
@@ -150,12 +150,12 @@ object ChatCopy {
         "small_change" -> tr(R.string.effect_small_change)
         "unchanged", "no_effect" -> tr(R.string.result_unchanged)
         "completed" -> tr(R.string.result_completed)
-        null, " " -> " "
+        null, "" -> ""
         else -> declinedLabel(effect) ?: tr(R.string.step_failed)
     }
 
     /**
-     * 写Memory", "存Skills", "Change资料时按规矩没收(不是User亲口Speak的", "敏感", "没明确要Change删):这不是出了故障,
+     * 写Memory、存Skills、Change资料时按规矩没收(不是User亲口Speak的、敏感、没明确要Change删):这不是出了故障,
      * 写「Failed」会让人以为坏了。Speak清没收和原因;别的错误码Back null。
      */
     fun declinedLabel(code: String?): String? = when (code) {
@@ -172,7 +172,7 @@ object ChatCopy {
         ComposerMode.Idle -> if (hasHistory) tr(R.string.chat_placeholder_more) else EMPTY_PROMPT
     }
 
-    /** 能Hold to talk时的居Medium灰字:告诉人能按住Speak", "TappingType;任务在跑时Speak的就是补充Messages。 */
+    /** 能Hold to talk时的居Medium灰字:告诉人能按住Speak、TappingType;任务在跑时Speak的就是补充Messages。 */
     fun voicePlaceholder(mode: ComposerMode): String = when (mode) {
         ComposerMode.Busy -> tr(R.string.voice_placeholder_busy)
         ComposerMode.Answer -> tr(R.string.voice_placeholder_answer)

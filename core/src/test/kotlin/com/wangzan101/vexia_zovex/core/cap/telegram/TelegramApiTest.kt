@@ -39,7 +39,7 @@ class TelegramApiTest {
     @Test
     fun `getMe parses bot info`() = runBlocking {
         server.enqueue(
-            MockResponse().setBody(" ""{"ok":true,"result":{"id":42,"username":"vexia_zovex_demo_bot","first_name":"Vexia Zovex"}}" ""),
+            MockResponse().setBody("""{"ok":true,"result":{"id":42,"username":"vexia_zovex_demo_bot","first_name":"Vexia Zovex"}}"""),
         )
         val info = api.getMe("123456:ABCdefGHIjklMNOpqrsTUVwxyz")
         assertEquals(42L, info.id)
@@ -51,8 +51,8 @@ class TelegramApiTest {
 
     @Test
     fun `sendMessage splits oversized messages into multiple requests`() = runBlocking {
-        server.enqueue(MockResponse().setBody(" ""{"ok":true,"result":{"message_id":1,"chat":{"id":99,"type":"private"}}}" ""))
-        server.enqueue(MockResponse().setBody(" ""{"ok":true,"result":{"message_id":2,"chat":{"id":99,"type":"private"}}}" ""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":1,"chat":{"id":99,"type":"private"}}}"""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":2,"chat":{"id":99,"type":"private"}}}"""))
         val big = "a".repeat(4096) + " b".repeat(50)
         api.sendMessage("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, big)
         assertEquals(2, server.requestCount)
@@ -61,9 +61,9 @@ class TelegramApiTest {
     /** token 被拒(401/404)不管错误体能不能解析都算失效;别的错误码和网络错误不算。 */
     @Test
     fun `revoked token is recognized from both error shapes`() = runBlocking {
-        server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"ok":false,"error_code":401,"description":"Unauthorized"}" ""))
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"ok":false,"error_code":401,"description":"Unauthorized"}"""))
         server.enqueue(MockResponse().setResponseCode(404).setBody("not json"))
-        server.enqueue(MockResponse().setResponseCode(409).setBody(" ""{"ok":false,"error_code":409,"description":"Conflict"}" ""))
+        server.enqueue(MockResponse().setResponseCode(409).setBody("""{"ok":false,"error_code":409,"description":"Conflict"}"""))
         server.enqueue(MockResponse().setResponseCode(502).setBody("bad gateway"))
         val errors = List(4) { runCatching { api.getUpdatesCancellable("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 0) }.exceptionOrNull()!! }
         assertEquals(listOf(true, true, false, false), errors.map { it.isRevokedToken() })
@@ -72,8 +72,8 @@ class TelegramApiTest {
 
     @Test
     fun `sendMessage returns first message id and deleteMessage removes it`() = runBlocking {
-        server.enqueue(MockResponse().setBody(" ""{"ok":true,"result":{"message_id":77,"chat":{"id":99,"type":"private"}}}" ""))
-        server.enqueue(MockResponse().setBody(" ""{"ok":true,"result":true}" ""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":77,"chat":{"id":99,"type":"private"}}}"""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":true}"""))
 
         val sentId = api.sendMessage("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, "Vexia Zovex is thinking…")
         assertEquals(77L, sentId)
@@ -86,13 +86,13 @@ class TelegramApiTest {
     }
 
     private fun rateLimited(seconds: Int) = MockResponse().setResponseCode(429)
-        .setBody(" ""{"ok":false,"error_code":429,"description":"Too Many Requests: retry after $seconds","parameters":{"retry_after":$seconds}}" "")
+        .setBody("""{"ok":false,"error_code":429,"description":"Too Many Requests: retry after $seconds","parameters":{"retry_after":$seconds}}""")
 
     /** 被限流(429)时按Server端Speak的秒数等一次,把同一个请求原样Resend;长Reply分片连发时同一个会话Large约只放行每秒一条。 */
     @Test
     fun `sendMessage retries once after rate limit`() = runBlocking {
         server.enqueue(rateLimited(1))
-        server.enqueue(MockResponse().setBody(" ""{"ok":true,"result":{"message_id":5,"chat":{"id":99,"type":"private"}}}" ""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":5,"chat":{"id":99,"type":"private"}}}"""))
 
         val started = System.nanoTime()
         val sentId = api.sendMessage("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, "second half")

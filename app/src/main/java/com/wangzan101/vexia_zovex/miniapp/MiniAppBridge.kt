@@ -37,7 +37,7 @@ import kotlinx.serialization.json.put
  * - query：Read only SQL，最多 1,000 行（不是给Model的 50 行），Value原样（money 是分）
  * - undo：按Undo编号，or按行（Insert这一行的那一批）；Source `user`
  * - schema：[scriptsAvailable] 为假（Not on this phoneSandbox）时Script动作带 `"unavailable": "no_sandbox"`，组件据此把按钮置灰（设计稿 §7.5）
- * - toast", "share", "openFile", "pickFile：交给界面一侧 [ui]；None（试跑", "单测）时回 unsupported
+ * - toast、share、openFile、pickFile：交给界面一侧 [ui]；None（试跑、单测）时回 unsupported
  *
  * 只有注解From Android：在 JVM 单测里能直接跑。[scope] 决定在哪个线程办（界面给 IO 线程），[post] 自己回主线程。
  * [page] 是原生Remember的「User刚点过这个页面」（见 [PageTouch]）；不给就当从没点过。
@@ -56,10 +56,10 @@ class MiniAppBridge(
         suspend fun toast(text: String)
         suspend fun shareText(text: String)
         suspend fun shareFile(path: String)
-        /** Open data/files/ Down的Files；[asText] 为真时只当纯Text给人看（Web", "SVG 这类会跑东西的Content）。 */
+        /** Open data/files/ Down的Files；[asText] 为真时只当纯Text给人看（Web、SVG 这类会跑东西的Content）。 */
         suspend fun openFile(path: String, asText: Boolean)
 
-        /** Files开头最多 [ACTIVE_SNIFF] 个字节，用来认出NoneExtensions名的Web", "SVG。 */
+        /** Files开头最多 [ACTIVE_SNIFF] 个字节，用来认出NoneExtensions名的Web、SVG。 */
         suspend fun head(path: String): ByteArray
 
         /** 让UserChooseFiles，存进 data/files/ 后Back相对路径；Cancel了为 null。 */
@@ -121,7 +121,7 @@ class MiniAppBridge(
             }
         }
         "schema" -> {
-            val text = port.file(appId, "app.json") ?: throw BridgeError("no_app", "no mini app \"$appId\" ")
+            val text = port.file(appId, "app.json") ?: throw BridgeError("no_app", "no mini app \"$appId\"")
             schema(parseManifest(text).getOrElse { throw BridgeError("failed", it.message ?: "bad app.json") }, scriptsAvailable())
         }
         "undo" -> {
@@ -131,7 +131,7 @@ class MiniAppBridge(
             val b = when {
                 batch != null -> batch
                 table != null && row != null -> port.batchOf(appId, table, row) ?: run {
-                    if (port.file(appId, "app.json") == null) throw BridgeError("no_app", "no mini app \"$appId\" ")
+                    if (port.file(appId, "app.json") == null) throw BridgeError("no_app", "no mini app \"$appId\"")
                     throw BridgeError("no_batch", "no insert of $table #$row in the change log (it keeps 30 days)")
                 }
                 else -> bad("undo needs {\"batch\"} or {\"table\", \"row\"}")
@@ -153,7 +153,7 @@ class MiniAppBridge(
             ui().openFile(p, asText = activeContent(p, ui().head(p)))
         }
         "pickFile" -> ui().pickFile(args.string("accept"))?.let(::JsonPrimitive) ?: JsonNull
-        else -> throw BridgeError("unknown_method", "no method \"$method\" ")
+        else -> throw BridgeError("unknown_method", "no method \"$method\"")
     }
 
     private fun ui(): Ui = ui ?: throw BridgeError("unsupported", "not available here")
@@ -174,7 +174,7 @@ class MiniAppBridge(
 
     private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-    /** 写入", "Undo的结果；Refuse变成错误。 */
+    /** 写入、Undo的结果；Refuse变成错误。 */
     private fun value(r: ActionResult): JsonElement = when (r) {
         is ActionResult.Wrote -> buildJsonObject {
             put("batch", r.batch)
@@ -195,12 +195,12 @@ class MiniAppBridge(
         /** 认Content时看Files开头多少字节。 */
         const val ACTIVE_SNIFF = 512
 
-        /** Browser", "View器会当WeborScript跑的Extensions名。 */
+        /** Browser、View器会当WeborScript跑的Extensions名。 */
         private val ACTIVE_EXT = setOf("html", "htm", "xhtml", "xht", "shtml", "svg", "svgz", "xml", "xsl", "xslt", "mht", "mhtml", "hta")
 
         /**
-         * data/files/ 里的Files是不是会跑东西的Content：按Extensions名，or开头（去掉 BOM", "空白", "NUL）是 `<`。
-         * ImportedData能带进别人放的Web", "SVG（设计稿 §12.2），交给别的 App 用Web方式Open就能Run scripts", "Go online，
+         * data/files/ 里的Files是不是会跑东西的Content：按Extensions名，or开头（去掉 BOM、空白、NUL）是 `<`。
+         * ImportedData能带进别人放的Web、SVG（设计稿 §12.2），交给别的 App 用Web方式Open就能Run scripts、Go online，
          * 所以这类Files一律只当Text给人看。
          */
         internal fun activeContent(path: String, head: ByteArray): Boolean {

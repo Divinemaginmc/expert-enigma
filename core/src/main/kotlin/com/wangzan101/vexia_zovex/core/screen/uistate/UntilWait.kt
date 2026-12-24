@@ -16,9 +16,9 @@ private const val STABLE_SLICE_MS = 1_500L
 private const val CONFIRM_READS = 2
 
 /**
- * 一批动作里一步做完后的Wait:按 [Until] 逐次Reading the screen(不登记编号)做字面比较,Phone", "Web同一套,只经 [ScreenPort] 与Reading the screen结果。
- * Port有界面事件时提前醒来([ScreenPort.awaitChange]),否则隔一会儿重读。看出意外(弹框", "别的Package盖Up来", "Use了 App)", "
- * User插话", "到了时限就不再等,交回去由Model判断。基准是From等时的那一屏:这一步本身引起的切Use由执行入口另外核对。
+ * 一批动作里一步做完后的Wait:按 [Until] 逐次Reading the screen(不登记编号)做字面比较,Phone、Web同一套,只经 [ScreenPort] 与Reading the screen结果。
+ * Port有界面事件时提前醒来([ScreenPort.awaitChange]),否则隔一会儿重读。看出意外(弹框、别的Package盖Up来、Use了 App)、
+ * User插话、到了时限就不再等,交回去由Model判断。基准是From等时的那一屏:这一步本身引起的切Use由执行入口另外核对。
  */
 internal class UntilWait(
     private val screen: ScreenPort,
@@ -29,7 +29,7 @@ internal class UntilWait(
     suspend fun run(until: Until): UntilOutcome {
         val start = clock()
         val timeout = until.timeoutMs.coerceIn(0, Until.MAX_MS)
-        // 时钟不走(Test", "时钟Error)时也一定Until:每轮至少花 MIN_GAP_MS
+        // 时钟不走(Test、时钟Error)时也一定Until:每轮至少花 MIN_GAP_MS
         val maxRounds = timeout / MIN_GAP_MS + 2
         var base: ScreenSnapshot? = null
         var stableNow = false
@@ -71,7 +71,7 @@ internal class UntilWait(
         fun holds(until: Until, s: ScreenSnapshot): Boolean {
             val names = s.elements.map { it.name }
             until.appears?.trim()?.let { want -> if (names.none { it.contains(want, ignoreCase = true) }) return false }
-            // 什么都没读到(受保护", "读不到)不算「已经没了」
+            // 什么都没读到(受保护、读不到)不算「已经没了」
             until.gone?.trim()?.let { gone -> if (names.isEmpty() || names.any { it.contains(gone, ignoreCase = true) }) return false }
             until.place?.trim()?.let { p -> if (!inPlace(s, p)) return false }
             return true
@@ -82,7 +82,7 @@ internal class UntilWait(
 
         /**
          * 和From等时那一屏 [base] 比,此刻 [now] 有None明显的意外;None为 null。
-         * 页面弹框挂着", "同一 App 多出一个Apply窗口为 [UntilOutcome.POPUP];多出别的Package的Applyor系统窗口为 [UntilOutcome.SYSTEM_DIALOG];
+         * 页面弹框挂着、同一 App 多出一个Apply窗口为 [UntilOutcome.POPUP];多出别的Package的Applyor系统窗口为 [UntilOutcome.SYSTEM_DIALOG];
          * 前台Use成别的 App(且不是 [until] 要等的那个)为 [UntilOutcome.APP_SWITCHED]。WebUse站点是Works的跳转,不算Use了 App。
          */
         fun unexpected(base: ScreenSnapshot, now: ScreenSnapshot, until: Until): String? {

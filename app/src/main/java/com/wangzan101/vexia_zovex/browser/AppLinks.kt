@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.cap.web.ExternalLink
 import com.wangzan101.vexia_zovex.core.cap.web.WebUrlPolicy
 
 /**
- * UserBrowser里跳 App 的链接(intent:", "weixin:// 这类Custom协议", "tel:", "mailto:", "Apply商店链接)怎么办,按安卓通用的 Intent 解析:
+ * UserBrowser里跳 App 的链接(intent:、weixin:// 这类Custom协议、tel:、mailto:、Apply商店链接)怎么办,按安卓通用的 Intent 解析:
  * 有 App 接 → 问User要不要Open;None → 网站给了备用URL就在这个标签里Open它;链接写明了Package名 → 问要不要去Apply商店;都None → 告诉User打不开。
  * Agent 的标签不走这里(照旧不跳,告诉Model)。
  */
@@ -55,6 +55,6 @@ internal object AppLinks {
         val apps = pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
             .filter { it.activityInfo.packageName != context.packageName }
         if (apps.isEmpty()) return null
-        return if (apps.distinctBy { it.activityInfo.packageName }.size == 1) apps.first().loadLabel(pm).toString() else " "
+        return if (apps.distinctBy { it.activityInfo.packageName }.size == 1) apps.first().loadLabel(pm).toString() else ""
     }
 }

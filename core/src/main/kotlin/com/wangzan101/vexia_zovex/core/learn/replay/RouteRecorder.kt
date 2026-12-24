@@ -13,21 +13,21 @@ import kotlinx.serialization.json.contentOrNull
 import java.util.UUID
 
 /**
- * 把一次办成的运行记成路线。只看 [RunEvent.ActionTarget] 与接管", "追问", "确认", "障碍", "结局一类事件;
- * 有任何一项Speak明这次不该记(要User出手", "Pay", "Password框", "防截屏", "用了BrowserToolsorSandboxTools),Back null。
+ * 把一次办成的运行记成路线。只看 [RunEvent.ActionTarget] 与接管、追问、确认、障碍、结局一类事件;
+ * 有任何一项Speak明这次不该记(要User出手、Pay、Password框、防截屏、用了BrowserToolsorSandboxTools),Back null。
  */
 object RouteRecorder {
     /** 用过就Speak明这次How-tos离不开Useror别的通道,照着回放不安全。 */
     private val NO_ROUTE_VERBS = setOf(Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser)
     private val WAITING_STATES = setOf("waiting_input", "waiting_takeover", "no_answer")
-    private val PROTECTED = Regex("\"protected\"\\s*:\\s*true|\"state\"\\s*:\\s*\"protected\" ")
+    private val PROTECTED = Regex("\"protected\"\\s*:\\s*true|\"state\"\\s*:\\s*\"protected\"")
     private val NOT_SECRET = Regex("\"secret\"\\s*:\\s*false")
 
     /** 槽Value至少这么长:太短的字在原话里容易碰巧出现。 */
     private const val MIN_SLOT = 2
 
     /**
-     * Input的字只能是本次原话里恰OK出现一次的片段(记成槽);不是的(固定词", "追问来的", "从别处抄来的)整条不记,
+     * Input的字只能是本次原话里恰OK出现一次的片段(记成槽);不是的(固定词、追问来的、从别处抄来的)整条不记,
      * 路线里永远不存User没在原话里Speak过的字。目标元素的Name在原话里出现时也必须绑成槽,回放时按New原话认。
      * 办Could not finish it由Calls方按 [com.wangzan101.vexia_zovex.core.agent.LearnGate] 判过才来记,这里只看路线本身记不记得Down。
      */
@@ -39,7 +39,7 @@ object RouteRecorder {
         val acts = events.filterIsInstance<RunEvent.ActionTarget>().filter { it.effective && tools[it.tool]?.routable == true }
         if (acts.isEmpty() || acts.size > MAX_ROUTE_STEPS || acts.any { it.protected }) return null
         val results = events.filterIsInstance<RunEvent.ToolResult>()
-        // 按原字找槽", "比对:Mini apps页面填进来的Value带着一对看不见的Mark(见 PageValues),不然TypeSpeak的同一句对不Up
+        // 按原字找槽、比对:Mini apps页面填进来的Value带着一对看不见的Mark(见 PageValues),不然TypeSpeak的同一句对不Up
         val words = PageValues.plain(goal)
 
         // 槽Value按第一次用到的先后编号
@@ -71,7 +71,7 @@ object RouteRecorder {
                     n.isEmpty() -> t
                     n in words -> if (bind(n)) t.copy(name = "{${slots.indexOf(n) + 1}}") else return null
                     // Name里夹着本次的参数(如「发给张三」):不按Name认
-                    slots.any { it in n } -> t.copy(name = " ", uniqueAtRecord = false)
+                    slots.any { it in n } -> t.copy(name = "", uniqueAtRecord = false)
                     else -> t
                 }
             }
@@ -109,7 +109,7 @@ object RouteRecorder {
         else -> false
     }
 
-    /** 路线只记能回放的那种界面Up的How-tos:用过别的Capabilities(Web", "Sandbox)的Tools,照着回放不完整。 */
+    /** 路线只记能回放的那种界面Up的How-tos:用过别的Capabilities(Web、Sandbox)的Tools,照着回放不完整。 */
     private fun barred(tool: String, tools: ToolIndex): Boolean {
         val t = tools[tool] ?: return false
         if (t.verb in NO_ROUTE_VERBS) return true

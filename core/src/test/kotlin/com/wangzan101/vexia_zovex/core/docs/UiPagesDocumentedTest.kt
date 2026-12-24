@@ -10,7 +10,7 @@ import java.io.File
  *
  * [DocsConsistencyTest] 查的是「文档提到的东西在不在」,这条反过来:代码里有的页面,文档写没写。
  * 加了一页却没写进文档时这里Error,写一句到 docs/dev/ui.md(or这一页该归的那份文档)即可。
- * 文档里用别的Speak法指它(`Route.Plans` 写成「Scheduled task」)时登记进 [NAMED];不给人看的入口(只转个手就Until", "不画界面)登记进 [NOT_A_PAGE]。
+ * 文档里用别的Speak法指它(`Route.Plans` 写成「Scheduled task」)时登记进 [NAMED];不给人看的入口(只转个手就Until、不画界面)登记进 [NOT_A_PAGE]。
  * 两张表里的页面在代码里没了也会Error,免得表越攒越旧。
  */
 class UiPagesDocumentedTest {
@@ -64,12 +64,12 @@ class UiPagesDocumentedTest {
     }
 
     private companion object {
-        private val ENUM = Regex(" ""enum class Route \{([^}]*)}" "")
+        private val ENUM = Regex("""enum class Route \{([^}]*)}""")
 
         /** activity-alias 写的是同一个页面的另一个Name(`<activity-alias` 不匹配这里的 `<activity` 加空白)。 */
-        private val ACTIVITY = Regex(" ""<activity\s[^>]*?android:name="\.([\w.]+)" "" ", RegexOption.DOT_MATCHES_ALL)
+        private val ACTIVITY = Regex("""<activity\s[^>]*?android:name="\.([\w.]+)"""", RegexOption.DOT_MATCHES_ALL)
 
-        /** 文档里不写类名", "用这个Speak法指它的页面。 */
+        /** 文档里不写类名、用这个Speak法指它的页面。 */
         private val NAMED = mapOf(
             "RealtimeVoice" to "Realtime voice",
             "MiniAppImportActivity" to "Mini apps",

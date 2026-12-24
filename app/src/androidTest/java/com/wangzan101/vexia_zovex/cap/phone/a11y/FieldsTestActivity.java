@@ -17,7 +17,7 @@ import android.widget.TextView;
  * - 「热词示例」是只ShowNotes语的Search框;
  * - 「会Use的框」Input后被Use成一个New的Input控件(有些 App Content一变就重建Input视图);
  * - 「假Search框」只是一段可点的Text,点了才出现真正的Input框并拿到焦点(很多首页的Search条就是这样)。
- * Test APK 的页面运行在TestPackage自己的进程里", "Don’t send Kotlin Standard库,所以用 Java 写。
+ * Test APK 的页面运行在TestPackage自己的进程里、Don’t send Kotlin Standard库,所以用 Java 写。
  */
 public class FieldsTestActivity extends Activity {
     private LinearLayout holder;
@@ -47,7 +47,7 @@ public class FieldsTestActivity extends Activity {
         root.addView(hinted);
         holder = new LinearLayout(this);
         root.addView(holder);
-        holder.addView(swapping(" "), fullWidth());
+        holder.addView(swapping(""), fullWidth());
         EditText real = new EditText(this);
         real.setHint("真正的Input框");
         real.setVisibility(View.GONE);
@@ -85,7 +85,7 @@ public class FieldsTestActivity extends Activity {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void afterTextChanged(Editable s) {
-                String text = s == null ? " " : s.toString();
+                String text = s == null ? "" : s.toString();
                 if (text.isEmpty()) return;
                 field.post(() -> {
                     holder.removeAllViews();

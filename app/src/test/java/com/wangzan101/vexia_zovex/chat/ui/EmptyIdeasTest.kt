@@ -41,7 +41,7 @@ class EmptyIdeasTest {
         assertEquals(3, picked.size)
     }
 
-    /** 每套案例都能凑出三条不同场景,而且不放领金币", "签到这类。 */
+    /** 每套案例都能凑出三条不同场景,而且不放领金币、签到这类。 */
     @Test fun librarySetsCoverThreeScenes() {
         val root = Json.parseToJsonElement(File("src/main/assets/chat/empty_ideas.json").readText()).jsonObject
         listOf("zh", "intl").forEach { set ->

@@ -37,10 +37,10 @@ object MiniAppShortcuts {
     }
 
     /**
-     * CurrentVersions的 icon.png 解出来的图;None", "解不出", "尺寸离谱时为 null。读盘,放在Background线程调。
+     * CurrentVersions的 icon.png 解出来的图;None、解不出、尺寸离谱时为 null。读盘,放在Background线程调。
      * icon.png FromMini appsPackage(Imported不可信):几 KB 的 PNG 也能声明Up万像素的边,整张解出来要么爆内存,
      * 要么画的时候抛「too large bitmap」(在绘制路径Up接不住,Sidebar一开就崩)。所以先Read only尺寸,按 [sampleSize]
-     * 拒掉离谱的", "缩到 [ICON_PX] 附近再解。
+     * 拒掉离谱的、缩到 [ICON_PX] 附近再解。
      */
     fun icon(store: MiniAppStore, appId: String): Bitmap? = runCatching {
         store.read(appId, "icon.png")?.let { bytes ->
@@ -70,13 +70,13 @@ object MiniAppShortcuts {
     }
 
     /**
-     * 请桌面加一个Open [entry] 的Fast捷方式([icon] 为 null 时画Name的第一个字)。桌面Not supported固定Fast捷方式", "请求没Send去时Back false。
+     * 请桌面加一个Open [entry] 的Fast捷方式([icon] 为 null 时画Name的第一个字)。桌面Not supported固定Fast捷方式、请求没Send去时Back false。
      * Back true 只表示桌面接了请求(会问User要不要加),不保证User点了Add。
      */
     fun pin(context: Context, entry: MiniAppEntry, icon: Bitmap?): Boolean {
         val manager = context.getSystemService(ShortcutManager::class.java) ?: return false
         if (!manager.isRequestPinShortcutSupported) return false
-        // Fast捷方式的 intent 必须带 action;另起任务", "每个Mini apps一个Recent任务格子(intent 按 id 区分)
+        // Fast捷方式的 intent 必须带 action;另起任务、每个Mini apps一个Recent任务格子(intent 按 id 区分)
         val open = MiniAppActivity.intent(context, entry.id).setAction(Intent.ACTION_VIEW)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val info = ShortcutInfo.Builder(context, shortcutId(entry.id))
@@ -86,7 +86,7 @@ object MiniAppShortcuts {
             .setIntent(open)
             .build()
         return runCatching {
-            // 已经放过(还启用着)的那个:UpdateName", "图标,桌面Up那个跟着变
+            // 已经放过(还启用着)的那个:UpdateName、图标,桌面Up那个跟着变
             if (manager.pinnedShortcuts.any { it.id == info.id && it.isEnabled }) manager.updateShortcuts(listOf(info))
             manager.requestPinShortcut(info, null)
         }.onFailure { VexiaZovexLog.w(TAG, "pin ${entry.id}", it) }.getOrDefault(false)
@@ -114,7 +114,7 @@ object MiniAppShortcuts {
         return bmp
     }
 
-    /** 自适应图标的安全区只占Medium间 72/108:图标缩进去", "四周留白,桌面裁圆", "裁方都不切掉图。 */
+    /** 自适应图标的安全区只占Medium间 72/108:图标缩进去、四周留白,桌面裁圆、裁方都不切掉图。 */
     private fun adaptive(src: Bitmap): Bitmap {
         val size = ICON_PX * 108 / 72
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)

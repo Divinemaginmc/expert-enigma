@@ -85,7 +85,7 @@ class ToolLabelsTest {
         }
     }
 
-    /** 建 ToolLabels 不建Tools声明(启动", "Open chat时只是拿着备用);第一次叫出Tools名时才建,且只建一次。 */
+    /** 建 ToolLabels 不建Tools声明(启动、Open chat时只是拿着备用);第一次叫出Tools名时才建,且只建一次。 */
     @Test
     fun toolDeclarationsAreBuiltOnFirstLabelOnly() {
         var built = 0

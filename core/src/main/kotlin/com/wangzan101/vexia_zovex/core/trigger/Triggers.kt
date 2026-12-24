@@ -7,7 +7,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** 计划是谁建的:User手动", "Model(schedule_task)", "外部Script(broadcast);只影响展示,出事能追溯。 */
+/** 计划是谁建的:User手动、Model(schedule_task)、外部Script(broadcast);只影响展示,出事能追溯。 */
 @Serializable
 enum class TriggerSource { User, Model, External }
 
@@ -59,7 +59,7 @@ data class TriggerDefinition(
     val miniappId: String? = null,
     /** 同Up:那条Data source的 id。 */
     val miniappFeed: String? = null,
-    /** 在Messaging channels里建的计划:建它的渠道和主人;每次到点的结果", "提醒发回这里。PhoneUp建的为 null。 */
+    /** 在Messaging channels里建的计划:建它的渠道和主人;每次到点的结果、提醒发回这里。PhoneUp建的为 null。 */
     val channelPeer: com.wangzan101.vexia_zovex.core.run.ChannelPeer? = null,
 ) {
     init {
@@ -82,7 +82,7 @@ data class TriggerDefinition(
         else nextExecutionWindowAt(executionWindows, executionWindowZone!!, atMs)
 }
 
-/** 对照Edit器规范化后的钟点", "Time zone和星期。 */
+/** 对照Edit器规范化后的钟点、Time zone和星期。 */
 internal fun TriggerDefinition.matchesCalendarRule(clocks: List<String>, zone: String, days: List<Int>): Boolean =
     calendarTime != null && calendarDays.distinct().sorted() == days && runCatching {
         ZoneId.of(calendarZone).id == zone && normalizedCalendarTimes(calendarClocks()) == clocks
@@ -105,7 +105,7 @@ data class TriggerWindow(
 
 /**
  * 这个计划在 [currentKey] 这一次之前已经接连Error了几次:从紧挨着的Up一次往前数Error的,遇到送达了的or结果不明的就停;
- * 条件没满足而Skipped的", "还没出结果的不算数,也不打断。认不出 [currentKey] 时为 0。
+ * 条件没满足而Skipped的、还没出结果的不算数,也不打断。认不出 [currentKey] 时为 0。
  */
 fun failureStreakBefore(windows: List<TriggerWindow>, currentKey: String): Int {
     val current = windows.firstOrNull { it.key == currentKey } ?: return 0
@@ -289,7 +289,7 @@ fun nextCalendarAt(times: List<String>, zone: String, days: List<Int>, afterMs: 
 
 private val CALENDAR_CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 
-/** UI 和Model共用的分钟钟点校验", "去重与排序。 */
+/** UI 和Model共用的分钟钟点校验、去重与排序。 */
 fun normalizedCalendarTimes(times: List<String>): List<String> {
     require(times.isNotEmpty())
     return times.map { raw ->
@@ -301,7 +301,7 @@ fun normalizedCalendarTimes(times: List<String>): List<String> {
 
 /**
  * 修ChangeDown次Time时,日历计划把被挪的那个钟点(CurrentDown次Time对应的钟点)Use成New钟点,Other钟点保留;
- * 对不Up任何钟点时,只有一个钟点就Use掉它,有多个就都保留", "加UpNew钟点。Save与Preview必须共用这份转Use。
+ * 对不Up任何钟点时,只有一个钟点就Use掉它,有多个就都保留、加UpNew钟点。Save与Preview必须共用这份转Use。
  * 开关:UserPause的计划Change完还是Pause,要再跑得另外Restore([TriggerEngine.setEnabled]);跑完被认领时Automatic关掉的一次性计划
  * (这次时段已经记过账,见 [slotTaken],User关不了这种计划,见 [canToggle])Change了Time就是要再来一次,Open again。
  * [windows] 是执行账本,用来区分这两种「关着」。
@@ -386,7 +386,7 @@ class TriggerEngine(private val store: TriggerStore, private val scheduleAlarm: 
     }
 
     /**
-     * PauseorRestore [id];None这个计划", "or要Restore的计划这一次的时段已经记过账([slotTaken],认领过的一次性计划)时不Change,Back false:
+     * PauseorRestore [id];None这个计划、or要Restore的计划这一次的时段已经记过账([slotTaken],认领过的一次性计划)时不Change,Back false:
      * Restore了也不会再跑,要再跑用ChangeTime(会Open again,见 [rescheduledTo])orRun now(计划页对这种计划也不给开关)。
      */
     fun setEnabled(id: String, enabled: Boolean, nowMs: Long): Boolean {
@@ -438,6 +438,6 @@ class TriggerEngine(private val store: TriggerStore, private val scheduleAlarm: 
     }
 }
 
-/** 计划会一直留着", "每次到点都用:渠道那一方只记是谁,不记建计划那条Messages的ReplyLocation(见 [com.wangzan101.vexia_zovex.core.run.ChannelPeer.replyReference])。 */
+/** 计划会一直留着、每次到点都用:渠道那一方只记是谁,不记建计划那条Messages的ReplyLocation(见 [com.wangzan101.vexia_zovex.core.run.ChannelPeer.replyReference])。 */
 private fun TriggerDefinition.storable(): TriggerDefinition =
     if (channelPeer?.replyReference == null) this else copy(channelPeer = channelPeer.withoutReplyReference())

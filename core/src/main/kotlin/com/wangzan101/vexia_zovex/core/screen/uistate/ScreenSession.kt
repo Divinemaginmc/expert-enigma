@@ -50,14 +50,14 @@ private const val RECENT_SNAPSHOTS = 8
 private const val ISSUED_MEMORY = 256
 /** 结果里「到Up限了」那句话最多留这么长。 */
 private const val LIMIT_TEXT_MAX = 120
-/** 一次就读到空树时等这么久再重读一次:窗口刚切走", "正在重绘", "None障碍还没吐出节点,都会让this screen暂时是空的。 */
+/** 一次就读到空树时等这么久再重读一次:窗口刚切走、正在重绘、None障碍还没吐出节点,都会让this screen暂时是空的。 */
 private const val BLANK_RETRY_MS = 300L
 
-/** find_visually 找到的一个点:找的是什么", "给的原文", "视觉Model看到的字;不可逆判定都要看。[unverified]:只靠View image", "None佐证。 */
+/** find_visually 找到的一个点:找的是什么、给的原文、视觉Model看到的字;不可逆判定都要看。[unverified]:只靠View image、None佐证。 */
 internal class Located(val target: String, val text: String?, val seen: String?, val unverified: Boolean = false)
 
 /**
- * 一块屏的Reading the screenStatus:稳定编号", "ModelRecent拿到的屏幕与差异链", "Recent几次Reading the screen", "View image找到的点。每块屏一份,
+ * 一块屏的Reading the screenStatus:稳定编号、ModelRecent拿到的屏幕与差异链、Recent几次Reading the screen、View image找到的点。每块屏一份,
  * 那一套屏幕Tools只用自己的这份;画面编号与回看几块屏共用([shots])。
  */
 internal class ScreenSession(
@@ -175,7 +175,7 @@ internal class ScreenSession(
         return s.elements.isEmpty() || (named == 0 && s.elements.size <= 1)
     }
 
-    /** 此刻重New读一屏,不登记编号", "不ChangeModel手里的Reading the screen;读不到为 null。 */
+    /** 此刻重New读一屏,不登记编号、不ChangeModel手里的Reading the screen;读不到为 null。 */
     suspend fun peek(): ScreenSnapshot? = screenAttempt { screen.peek() }
 
     suspend fun observe(withImage: Boolean, adaptiveImage: Boolean = false, recordFrame: Boolean = true): ToolExecution {
@@ -233,7 +233,7 @@ internal class ScreenSession(
 
     /**
      * Main modelCan see images时此刻屏幕的一帧(原图)和它的 screenshotId,登记进回看。和Reading the screen同样的规则:
-     * 受保护页面不截；屏UpNone yet App", "截不到时为 null。
+     * 受保护页面不截；屏UpNone yet App、截不到时为 null。
      */
     /** 本地回放帧：不依赖Vision model，不登记ModelScreenshot编号，也不UpdateReading the screenStatus。 */
     suspend fun playbackFrame(): ByteArray? = kotlinx.coroutines.withTimeoutOrNull(1_000L) {
@@ -419,7 +419,7 @@ internal class ScreenSession(
      * 动作OK之后判它对界面Status的实际效果(见 [ActionEffect]),写进结果的 effect 字段,并按效果给Notes;结果的 changed 跟着效果走。
      * 动作之后已经读过([readsAtAction] 之后又读过,即结果里带了界面)就用那一份。否则:Port在动作里已等过界面(报了变没变or页面静没静)
      * 就直接看一眼,没等过才等界面稳定(Up限 [EffectTuning.SETTLE_MS])。看起来没变时再等 [EffectTuning.RECHECK_MS] 重看一次(异步Update)。
-     * 整个判断最多多花 [EffectTuning.BUDGET_MS],到了就按Port的事实DownConclusion。Read only界面", "取画面,不做任何动作。
+     * 整个判断最多多花 [EffectTuning.BUDGET_MS],到了就按Port的事实DownConclusion。Read only界面、取画面,不做任何动作。
      * 界面变了而结果里NoneNew的界面时,MarkModel手里的那份已过时([stale])。
      */
     suspend fun withEffect(
@@ -494,7 +494,7 @@ internal class ScreenSession(
     private fun openedJson(o: OpenedElsewhere): JsonObject = JsonObject(o.toJson() + ("note" to JsonPrimitive(openedHint(o))))
 
     /**
-     * 前台 App Open着", "窗口却读不到时给Model的Speak明(不是「没Open」,不要再启动);读得到or不知道前台是谁时为 null。
+     * 前台 App Open着、窗口却读不到时给Model的Speak明(不是「没Open」,不要再启动);读得到or不知道前台是谁时为 null。
      */
     private fun unreadable(s: ScreenSnapshot): String? {
         val app = s.unreadableApp ?: return null
@@ -508,7 +508,7 @@ internal class ScreenSession(
         return Feedback.format("unreadable_window.fallback", "app" to s.unreadableApp!!, "fallback" to fallback)
     }
 
-    /** 这一次读到的界面Status:可读元素的Text", "在哪", "WebTitle", "Input框里的字。 */
+    /** 这一次读到的界面Status:可读元素的Text、在哪、WebTitle、Input框里的字。 */
     private fun interfaceRead(s: ScreenSnapshot, ocr: List<VisibleTextLine> = emptyList()): Observation {
         val f = inputFields(s)
         val place = s.web?.url?.let(Place::page) ?: s.packageName?.let(Place::app)
@@ -517,9 +517,9 @@ internal class ScreenSession(
     }
 
     /**
-     * this screen的树够不够用([TreeAdequacy]),和要补Up的屏UpText(OCR,只留树里None的", "去掉认错的行)。
-     * 树明显够用", "受保护时不读字;判不准时读字再定;树不够Time taken一定读字:看不到图的Main model靠它,
-     * Can see images的Main model也拿它的Location去点,证据账本(AnswerSource", "Check)和 phone_collect 也只能从这里拿到屏Up写着什么。
+     * this screen的树够不够用([TreeAdequacy]),和要补Up的屏UpText(OCR,只留树里None的、去掉认错的行)。
+     * 树明显够用、受保护时不读字;判不准时读字再定;树不够Time taken一定读字:看不到图的Main model靠它,
+     * Can see images的Main model也拿它的Location去点,证据账本(AnswerSource、Check)和 phone_collect 也只能从这里拿到屏Up写着什么。
      */
     private suspend fun readTree(s: ScreenSnapshot): TreeRead {
         val tree = TreeAdequacy.ofTree(s)
@@ -527,14 +527,14 @@ internal class ScreenSession(
         val (ocr, status) = visibleText(s, if (tree.poor) OCR_WAIT_POOR_MS else OCR_WAIT_MS)
         val checked = TreeAdequacy.withText(tree, ocr)
         lastTree = checked
-        // 树不够用", "屏UpText也一行None:照实Speak为什么,Model才知道该View image找,而不是再读一次
+        // 树不够用、屏UpText也一行None:照实Speak为什么,Model才知道该View image找,而不是再读一次
         return TreeRead(checked, ocr, status.takeIf { quality(checked) != null && ocr.isNullOrEmpty() })
     }
 
     /**
-     * 屏Up树里None的Text,和一行也没读到时的原因:empty(画面Up没认出字)", "illegible(认出的都是认错的)", "
-     * timeout(时限内没认完)", "unavailable(Port给不出:None画面", "画面一直在Large变)", "failed(Speech inputError)。
-     * 不读(Web", "受保护", "没窗口)时都为 null。树在读的过程Medium变了也照样读:字的LocationFrom画面本身,
+     * 屏Up树里None的Text,和一行也没读到时的原因:empty(画面Up没认出字)、illegible(认出的都是认错的)、
+     * timeout(时限内没认完)、unavailable(Port给不出:None画面、画面一直在Large变)、failed(Speech inputError)。
+     * 不读(Web、受保护、没窗口)时都为 null。树在读的过程Medium变了也照样读:字的LocationFrom画面本身,
      * Port自己会Waiting for the screen停稳,认的过程Medium整页变了会重认。
      */
     private suspend fun visibleText(s: ScreenSnapshot, waitMs: Long): Pair<List<VisibleTextLine>?, String?> {
@@ -550,10 +550,10 @@ internal class ScreenSession(
         return VisibleText.missing(s, legible) to null
     }
 
-    /** 写进Reading the screen结果的 treeQuality:只在PhoneUp", "树不够Time taken写(WebNone屏UpText可补)。 */
+    /** 写进Reading the screen结果的 treeQuality:只在PhoneUp、树不够Time taken写(WebNone屏UpText可补)。 */
     private fun quality(tree: TreeCheck): String? = tree.quality?.takeIf { surface.id == "phone" && tree.poor }?.wire
 
-    /** 树不够Time taken给Model的Speak明:屏UpText从哪来", "怎么点;配了Vision model时再SpeakNone字的图标怎么找;连字也读不到时Speak为什么", "该怎么找。 */
+    /** 树不够Time taken给Model的Speak明:屏UpText从哪来、怎么点;配了Vision model时再SpeakNone字的图标怎么找;连字也读不到时Speak为什么、该怎么找。 */
     private fun treeHint(tree: TreeCheck, ocrStatus: String? = null): String? = when {
         quality(tree) == null -> null
         ocrStatus != null && locator != null -> Feedback.format("tree_poor.no_text.visual", "ocr" to ocrStatus)
@@ -585,7 +585,7 @@ internal class ScreenSession(
     }
 }
 
-/** this screenInput框(不是Notes语", "不是Password框)里的字,和有Input焦点的那个;证据账本据此分辨Input框回显", "接管时User填的字。 */
+/** this screenInput框(不是Notes语、不是Password框)里的字,和有Input焦点的那个;证据账本据此分辨Input框回显、接管时User填的字。 */
 internal fun inputFields(s: ScreenSnapshot): InputFields {
     val fields = s.elements.filter { it.editable && !it.hint && !it.secret && it.name.isNotBlank() }
     return InputFields(fields.map { it.name.replace('\n', ' ') }, fields.firstOrNull { it.focused }?.name?.replace('\n', ' '))
@@ -593,13 +593,13 @@ internal fun inputFields(s: ScreenSnapshot): InputFields {
 
 internal class InputFields(val names: List<String>, val focused: String?)
 
-/** 一次Reading the screen的树判断", "补Up的屏UpText,和树不够用而Text一行也None时的原因(见 ScreenSession.visibleText)。 */
+/** 一次Reading the screen的树判断、补Up的屏UpText,和树不够用而Text一行也None时的原因(见 ScreenSession.visibleText)。 */
 internal data class TreeRead(val tree: TreeCheck, val ocr: List<VisibleTextLine>?, val ocrStatus: String?)
 
 /** Reading the screen的元素Text,一行一个;第一行是前台 App。NoneText时为空串。Password框里的字不记。 */
 internal fun screenText(s: ScreenSnapshot): String = (elementLines(s) + linkLines(s)).joinToString("\n").take(MAX_READ_CHARS)
 
-/** this screen的Location", "WebTitle / 弹框和元素Text;什么Text都None时为空。 */
+/** this screen的Location、WebTitle / 弹框和元素Text;什么Text都None时为空。 */
 private fun elementLines(s: ScreenSnapshot): List<String> {
     val names = s.elements.filter { it.meaningful && it.name.isNotBlank() && !it.secret }.map { it.name.replace('\n', ' ') }
     // WebTitle不在元素里,也是this screen的事实(页面给的,和元素Text一样是待核对的材料);None可读元素的Web也照样留着
@@ -610,7 +610,7 @@ private fun elementLines(s: ScreenSnapshot): List<String> {
     return listOfNotNull(where, title, dialog) + names
 }
 
-/** Model读到的Web链接目标(Video号", "商品编号常只在这里)也是this screen的事实;总排在Last,放不Down时先截掉它们。 */
+/** Model读到的Web链接目标(Video号、商品编号常只在这里)也是this screen的事实;总排在Last,放不Down时先截掉它们。 */
 private fun linkLines(s: ScreenSnapshot): List<String> {
     if (elementLines(s).isEmpty()) return emptyList()
     return s.elements.mapNotNull { e -> e.href?.takeIf { !e.secret && it.isNotBlank() } }.distinct().map { "链接目标:$it" }

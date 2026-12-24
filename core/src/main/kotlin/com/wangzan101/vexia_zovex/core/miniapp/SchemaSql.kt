@@ -1,8 +1,8 @@
 package com.wangzan101.vexia_zovex.core.miniapp
 
 /**
- * 建表用的 SQL。表名", "列名已由 [ManifestCheck] 限定为Small写字母数字Down划线，
- * 但 order", "group 这类关键字也合规，所以一律加双引号。
+ * 建表用的 SQL。表名、列名已由 [ManifestCheck] 限定为Small写字母数字Down划线，
+ * 但 order、group 这类关键字也合规，所以一律加双引号。
  */
 object SchemaSql {
     /** 每张User表最前面的内部列（设计稿 §6.3）。 */
@@ -16,11 +16,11 @@ object SchemaSql {
         ColType.money, ColType.bool, ColType.time, ColType.ref -> "INTEGER"
     }
 
-    fun quote(name: String): String = "\" " + name.replace("\" ", "\"\" ") + "\" "
+    fun quote(name: String): String = "\"" + name.replace("\"", "\"\"") + "\""
 
     /** 一张User表的 CREATE TABLE：内部列在前，再按清单里的顺序放声明的列。表已存在时执行会报错（迁移靠这个发现残留）。 */
     fun createTable(name: String, t: TableDecl): String {
-        val cols = t.columns.entries.joinToString(" ") { (col, decl) -> ", ${quote(col)} ${sqlType(decl.type)}" }
+        val cols = t.columns.entries.joinToString("") { (col, decl) -> ", ${quote(col)} ${sqlType(decl.type)}" }
         return "CREATE TABLE ${quote(name)} ($INTERNAL_COLUMNS$cols)"
     }
 

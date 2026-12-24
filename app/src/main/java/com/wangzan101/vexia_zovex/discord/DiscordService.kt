@@ -14,7 +14,7 @@ class DiscordService : ChannelKeepAliveService() {
 
     companion object {
         const val ACTION_TURN_OFF = "com.wangzan101.vexia_zovex.discord.TURN_OFF"
-        /** 和 McpService(30_001)", "ChatGptSignInService(30_002)", "WechatService(30_003)", "TelegramService(30_004)错开。 */
+        /** 和 McpService(30_001)、ChatGptSignInService(30_002)、WechatService(30_003)、TelegramService(30_004)错开。 */
         internal const val NOTIFICATION_ID = 30_005
     }
 }

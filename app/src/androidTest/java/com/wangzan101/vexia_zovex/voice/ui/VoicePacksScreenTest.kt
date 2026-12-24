@@ -58,7 +58,7 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * Offline voice packs页:卡片随Download走(Not downloaded → Downloading", "Reading the screen读得到进度 → Installed),按流量计费先问;
+ * Offline voice packs页:卡片随Download走(Not downloaded → Downloading、Reading the screen读得到进度 → Installed),按流量计费先问;
  * Choose列表里Files不在的Voice packs标「Needs download」;没引擎时的Speak明页给「Download an offline voice pack」。
  * Offline:Download由假的安装Actions驱动,Files是Test自己写进临时Directory的。
  */
@@ -149,7 +149,7 @@ class VoicePacksScreenTest {
         compose.onNodeWithTag("voice-pack-status-test-pack").assertTextContains("Downloaded", substring = true)
     }
 
-    /** 装OKPackage只有一个「Delete」,点了先问,确认才删;不再有从FilesImport", "CopyDownloadAddress。 */
+    /** 装OKPackage只有一个「Delete」,点了先问,确认才删;不再有从FilesImport、CopyDownloadAddress。 */
     @Test fun installedPackOnlyOffersDeleteAfterAsking() {
         val ops = FakeOps(listOf(pack)).apply { statuses["test-pack"] = VoicePackStatus.Installed }
         showSection(ops)
@@ -161,7 +161,7 @@ class VoicePacksScreenTest {
         waitTag("voice-pack-download-test-pack")
     }
 
-    /** Download failed", "没开镜像:Notes指向Down面的镜像开关,按钮是「Retry」;Open后回到普通的ErrorNotes。 */
+    /** Download failed、没开镜像:Notes指向Down面的镜像开关,按钮是「Retry」;Open后回到普通的ErrorNotes。 */
     @Test fun failedDownloadPointsToTheMirrorSwitchUntilItIsOn() {
         val ops = FakeOps(listOf(pack))
         showSection(ops)
@@ -217,7 +217,7 @@ class VoicePacksScreenTest {
         )
     }
 
-    /** Choose里留着本机Voice packs", "Files却被删了(比如从备份Restore):回到页面后那一项标「Needs download」。 */
+    /** Choose里留着本机Voice packs、Files却被删了(比如从备份Restore):回到页面后那一项标「Needs download」。 */
     @Test fun pickerMarksAMissingPackNeedsDownload() {
         val modelFile = File(root, "test-pack/1/m.onnx").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(100)) }
         val env = environment()

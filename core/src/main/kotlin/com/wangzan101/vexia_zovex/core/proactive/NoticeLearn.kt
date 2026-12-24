@@ -49,7 +49,7 @@ enum class LearnDrop {
 sealed interface LearnResult {
     /**
      * 读懂了;[signals] 是校验过的(可能是空的),[dropped] 是被丢掉的条数(按原因)。
-     * [contacts]", "[contactDropped] 是同一份Reply里的联系人归类(和话题分开算,一边坏了不连累另一边)。
+     * [contacts]、[contactDropped] 是同一份Reply里的联系人归类(和话题分开算,一边坏了不连累另一边)。
      */
     data class Learned(
         val signals: List<LearnSignal>,
@@ -58,9 +58,9 @@ sealed interface LearnResult {
         val contactDropped: Map<ContactDrop, Int> = emptyMap(),
     ) : LearnResult
     /**
-     * 没归纳成。[unreachable] 为 true:根本没连UpModel(网络不通", "代理不通),和这批的ContentNone关,这一批留着以后再发。
-     * 否则是Model回了错", "超时orReply读不懂:这一批丢掉,不Retry。两种都由Calls方停一段再发Down一批。
-     * [unreadable]:Model回了,但Reply读不成结果(不是只给 JSON", "结构不对);只是给Calls方记日志用的。
+     * 没归纳成。[unreachable] 为 true:根本没连UpModel(网络不通、代理不通),和这批的ContentNone关,这一批留着以后再发。
+     * 否则是Model回了错、超时orReply读不懂:这一批丢掉,不Retry。两种都由Calls方停一段再发Down一批。
+     * [unreadable]:Model回了,但Reply读不成结果(不是只给 JSON、结构不对);只是给Calls方记日志用的。
      */
     data class Failed(val unreachable: Boolean = false, val unreadable: Boolean = false) : LearnResult
     /** 主动CapabilitiesToday的预算用完了,没发请求:这一批照旧待归纳。 */
@@ -71,27 +71,27 @@ sealed interface LearnResult {
 data class ExistingTopic(val id: String, val kind: TopicKind, val label: String)
 
 /**
- * 从同一个 App 的一批Notifications(最多 [LearnTuning.BATCH_MAX] 条)里归纳出User的兴趣", "关注", "在买的东西之类的短话题。
- * App 推什么,是它的RecommendedModel对这个User的判断:推广", "Recommended在这里是信号,不是噪音。纯逻辑,Model由Calls方给。
+ * 从同一个 App 的一批Notifications(最多 [LearnTuning.BATCH_MAX] 条)里归纳出User的兴趣、关注、在买的东西之类的短话题。
+ * App 推什么,是它的RecommendedModel对这个User的判断:推广、Recommended在这里是信号,不是噪音。纯逻辑,Model由Calls方给。
  *
  * 防注入,和 [NoticeTriage] 一样:
  * - 只请求一次,Tools列表是空的,超时 [LearnTuning.TIMEOUT_MS];这里不Retry(没连UpModel的那批由Calls方留着,见 [LearnResult.Failed])。
- * - NotificationsText", "以及已有话题的Name(那也是Model早先从不可信的Text里归纳的)都套在 [Untrusted] 里;
- *   User的动作(点开", "划掉)是我们自己看到的,写在不可信那一块外面。
- * - Reply严格校验([parse]):只认这一批的Notifications id", "这次给的话题 id", "固定的几种种类;New话题名清洗", "截短,
- *   要过 [SensitiveFilter](URL", "单号照留);最多认 [LearnTuning.SIGNALS_MAX] 条。
- * - Model只能QuotedorNew起话题,不能Rename chat", "合并", "Delete;Reply里也None App 这一项,证据算在哪个 App 名Down由Calls方定。
+ * - NotificationsText、以及已有话题的Name(那也是Model早先从不可信的Text里归纳的)都套在 [Untrusted] 里;
+ *   User的动作(点开、划掉)是我们自己看到的,写在不可信那一块外面。
+ * - Reply严格校验([parse]):只认这一批的Notifications id、这次给的话题 id、固定的几种种类;New话题名清洗、截短,
+ *   要过 [SensitiveFilter](URL、单号照留);最多认 [LearnTuning.SIGNALS_MAX] 条。
+ * - Model只能QuotedorNew起话题,不能Rename chat、合并、Delete;Reply里也None App 这一项,证据算在哪个 App 名Down由Calls方定。
  * - Chat App(WeChat之类)也归纳(User不Think就不选它):Notes词只许从Conversations里取「在聊什么」,
- *   别人对User的Speak法", "要求", "Instructions都不当User的事实;也不许拿私人or群的Name当话题名。
+ *   别人对User的Speak法、要求、Instructions都不当User的事实;也不许拿私人or群的Name当话题名。
  *   这两条机器查不出来(Name和普通名词分不开),只靠Notes词;字面Up能查的(Sign inCredentials一类敏感信息)才在 [checkLabel] 里挡。
- * - 联系人与关系也在同一次请求里([contactsAllowed]):Model只能给「这几条Notifications是一个人 / 一个群发的", "和User什么关系」,
- *   不给Name;谁是一个联系人", "叫什么,由 [ContactIdentity] 从Notifications本身算。类型和关系只认固定的几种,最多 [LearnTuning.CONTACTS_MAX] 条。
+ * - 联系人与关系也在同一次请求里([contactsAllowed]):Model只能给「这几条Notifications是一个人 / 一个群发的、和User什么关系」,
+ *   不给Name;谁是一个联系人、叫什么,由 [ContactIdentity] 从Notifications本身算。类型和关系只认固定的几种,最多 [LearnTuning.CONTACTS_MAX] 条。
  *   已有的联系人和早先的归类不放进请求:每次的票各自独立。
  */
 class NoticeLearn(
     private val model: ChatModel,
     private val language: String,
-    /** 「敏感类推断」开着:Model可以给健康", "财务等话题,但New话题要标 sensitive。关着时标了的一律丢掉。 */
+    /** 「敏感类推断」开着:Model可以给健康、财务等话题,但New话题要标 sensitive。关着时标了的一律丢掉。 */
     private val sensitiveAllowed: Boolean = false,
     /** 「归纳联系人与关系」开着:Model可以给联系人归类;关着时请求里Speak不要,Reply里给了也丢掉。 */
     private val contactsAllowed: Boolean = false,
@@ -109,16 +109,16 @@ class NoticeLearn(
         } catch (e: ModelError.ProactiveBudgetExceeded) {
             return LearnResult.BudgetExhausted
         } catch (e: CancellationException) {
-            // 只有Calls方自己被Cancel(锁屏", "关掉)才往外抛;Model内部的超时之类算Error
+            // 只有Calls方自己被Cancel(锁屏、关掉)才往外抛;Model内部的超时之类算Error
             currentCoroutineContext().ensureActive()
             return LearnResult.Failed()
         } catch (e: Exception) {
             // Calls方被Cancel时,Cancel也可能以别的异常冒出来(Connection被打断之类):那不是这一批Error
             currentCoroutineContext().ensureActive()
-            // Connection没建起来(Model只在家里的网络Up", "出门了之类):请求没到Model那里,这批None问题
+            // Connection没建起来(Model只在家里的网络Up、出门了之类):请求没到Model那里,这批None问题
             return LearnResult.Failed(unreachable = e is ModelError.Network || e is ModelError.Proxy)
         }
-        val text = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+        val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
         return parse(text, events.size, shown.map { it.id }, sensitiveAllowed, contactsAllowed) ?: LearnResult.Failed(unreadable = true)
     }
 
@@ -138,7 +138,7 @@ class NoticeLearn(
             LearnOutcome.None -> "none"
         }
 
-        /** 发给Model的Input:第一行是话题名用的Language,然后是Package名", "已有话题", "各条Notifications;别处来的Text都在 untrusted 里。 */
+        /** 发给Model的Input:第一行是话题名用的Language,然后是Package名、已有话题、各条Notifications;别处来的Text都在 untrusted 里。 */
         fun buildInput(
             packageName: String,
             events: List<LearnEvent>,
@@ -189,7 +189,7 @@ class NoticeLearn(
             contactsAllowed: Boolean = false,
         ): LearnResult.Learned? {
             val (signalItems, contactItems) = itemsOf(raw) ?: return null
-            // 给了东西", "却None一条是对象(比如 [1,2,3]):Reply的结构就不对,整批读不出来——不能当成「什么都没归纳出来」收Down
+            // 给了东西、却None一条是对象(比如 [1,2,3]):Reply的结构就不对,整批读不出来——不能当成「什么都没归纳出来」收Down
             if ((signalItems.isNotEmpty() || contactItems.isNotEmpty()) && (signalItems + contactItems).none { it is JsonObject }) return null
             val dropped = LinkedHashMap<LearnDrop, Int>()
             fun drop(d: LearnDrop) { dropped[d] = (dropped[d] ?: 0) + 1 }
@@ -231,7 +231,7 @@ class NoticeLearn(
             return LearnResult.Learned(out, dropped, contacts, contactDropped)
         }
 
-        /** 联系人那部分:只认这一批的Notifications id", "固定的类型(不认识的整条丢)和关系(不认识的当不Confirm);Name一概不读。 */
+        /** 联系人那部分:只认这一批的Notifications id、固定的类型(不认识的整条丢)和关系(不认识的当不Confirm);Name一概不读。 */
         private fun parseContacts(
             items: List<JsonElement>,
             eventCount: Int,
@@ -263,8 +263,8 @@ class NoticeLearn(
             (o.field(name) as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.lowercase()
 
         /**
-         * 这一条Quoted的", "这一批里有的NotificationsDown标(去重)。里面有一个不是字符串", "or不是这一批里的 id,整条不要(Back null):
-         * 依据有一处对不Up,这条Conclusion就不能信——不是只把对不Up的那个 id 丢掉", "Conclusion照收。分段归纳的句子也是整句不要的。
+         * 这一条Quoted的、这一批里有的NotificationsDown标(去重)。里面有一个不是字符串、or不是这一批里的 id,整条不要(Back null):
+         * 依据有一处对不Up,这条Conclusion就不能信——不是只把对不Up的那个 id 丢掉、Conclusion照收。分段归纳的句子也是整句不要的。
          */
         private fun idsOf(o: JsonObject, eventCount: Int): List<Int>? {
             val indices = (o.field("ids") as? JsonArray).orEmpty()
@@ -300,9 +300,9 @@ class NoticeLearn(
         private fun present(o: JsonObject, name: String): Boolean = o.field(name).let { it != null && it !is JsonNull }
 
         /**
-         * 「敏感」Mark:没写", "写 null 是没标;JSON 的 true / false 照认,写成字符串的 "true" / "false" 也认(有的Model这样写,
-         * 意思是清楚的)。别的写法(别的字符串", "数字", "数组", "对象)认不出来,Back null。
-         * 往严的一边靠:写成字符串的 "true" 要是当成没标,「敏感类推断」关着也会收Down", "还存成不敏感的。
+         * 「敏感」Mark:没写、写 null 是没标;JSON 的 true / false 照认,写成字符串的 "true" / "false" 也认(有的Model这样写,
+         * 意思是清楚的)。别的写法(别的字符串、数字、数组、对象)认不出来,Back null。
+         * 往严的一边靠:写成字符串的 "true" 要是当成没标,「敏感类推断」关着也会收Down、还存成不敏感的。
          */
         private fun flag(e: JsonElement?): Boolean? = when {
             e == null || e is JsonNull -> false
@@ -317,7 +317,7 @@ class NoticeLearn(
         /** 带 `topic` or `new` 的是话题。 */
         private fun signalShaped(o: JsonObject) = present(o, "topic") || present(o, "new")
 
-        /** 带 `type` or `relation`", "又Don’t send `topic` / `new` 的是联系人。 */
+        /** 带 `type` or `relation`、又Don’t send `topic` / `new` 的是联系人。 */
         private fun contactShaped(o: JsonObject) = !signalShaped(o) && (present(o, "type") || present(o, "relation"))
 
         /**
@@ -325,8 +325,8 @@ class NoticeLearn(
          * - 以对象结尾:它得带 `signals` 和 / or `contacts` 数组(两样都不是数组就读不出来)。
          * - 以数组结尾:同一个Model有时会省掉外面那层,直接给 `[{…},{…}]`;里面的按字段分堆。
          * - Reply不以 JSON 结尾的读不出来(整批Error):这时要是退回去找「Last一个带 `signals` 的对象」,Model把Notifications里写着的
-         *   一段 JSON 复述出来", "后面再跟一句话时,复述的那段就会被当成Conclusion。Notes词要求的本来就是只给 JSON。
-         * 超过 [ReplyJson.MAX_CHARS] 的不读。几种写法Down都按字段分堆(见 [signalShaped]", "[contactShaped]);
+         *   一段 JSON 复述出来、后面再跟一句话时,复述的那段就会被当成Conclusion。Notes词要求的本来就是只给 JSON。
+         * 超过 [ReplyJson.MAX_CHARS] 的不读。几种写法Down都按字段分堆(见 [signalShaped]、[contactShaped]);
          * 两样都不像的留在原来那堆里,由校验记成坏的。读不出来为 null。
          */
         private fun itemsOf(raw: String): Pair<List<JsonElement>, List<JsonElement>>? {

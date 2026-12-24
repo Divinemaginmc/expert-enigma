@@ -10,7 +10,7 @@ class AttachedPageTest {
     @Test fun composesEnglishBlockThenWordsAsTyped() {
         val text = AttachedPage.compose(AttachedPage.Page("https://shop.example.com/s?k=耳机", "耳机 - Search", "B2 Pro\n¥649"), "  这页里挑一个  ")
         assertEquals(
-            " ""
+            """
             [Web page I'm viewing in Vexia Zovex's browser. It is attached to this task as your current web tab.]
             Title: 耳机 - Search
             URL: https://shop.example.com/s?k=耳机
@@ -20,7 +20,7 @@ class AttachedPageTest {
             [End of page]
 
             这页里挑一个
-            " "".trimIndent(),
+            """.trimIndent(),
             text,
         )
         assertTrue(AttachedPage.has(text))
@@ -35,11 +35,11 @@ class AttachedPageTest {
     }
 
     @Test fun noTitleNoSelectionNoWords() {
-        val text = AttachedPage.compose(AttachedPage.Page("https://a.example/", "  "), " ")
+        val text = AttachedPage.compose(AttachedPage.Page("https://a.example/", "  "), "")
         assertEquals("[Web page I'm viewing in Vexia Zovex's browser. It is attached to this task as your current web tab.]\nURL: https://a.example/\n[End of page]", text)
         val p = AttachedPage.parse(text)
-        assertEquals(AttachedPage.Page("https://a.example/", " ", null), p.page)
-        assertEquals(" ", p.words)
+        assertEquals(AttachedPage.Page("https://a.example/", "", null), p.page)
+        assertEquals("", p.words)
     }
 
     @Test fun plainTextIsLeftAlone() {
@@ -47,7 +47,7 @@ class AttachedPageTest {
         assertNull(p.page)
         assertEquals("hello\n[End of page]", p.words)
         assertFalse(AttachedPage.has("hello"))
-        // 只有开头一行", "Didn’t end行的不算
+        // 只有开头一行、Didn’t end行的不算
         assertNull(AttachedPage.parse(AttachedPage.HEADER + "\nURL: x").page)
     }
 
@@ -68,7 +68,7 @@ class AttachedPageTest {
         assertEquals("字".repeat(AttachedPage.MAX_SELECTION - 1) + "…", AttachedPage.clip("字".repeat(AttachedPage.MAX_SELECTION - 1) + "🎉还有")!!)
     }
 
-    /** 页面Title(MAX_TITLE 个单元)", "URL(MAX_URL 个单元)按单元截短:切点落在 emoji Medium间时退一格。 */
+    /** 页面Title(MAX_TITLE 个单元)、URL(MAX_URL 个单元)按单元截短:切点落在 emoji Medium间时退一格。 */
     @Test fun aPageTitleIsNotCutInsideAnEmoji() {
         val title = "字".repeat(AttachedPage.MAX_TITLE - 1) + "🎉Title"
         val url = "https://a.example/" + "p".repeat(AttachedPage.MAX_URL - 19) + "🎉/x"

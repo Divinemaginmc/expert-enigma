@@ -41,13 +41,13 @@ import java.util.concurrent.TimeoutException
 
 /**
  * NotificationsData source的分发（设计稿 §9.2）：Notifications监Listen收到一条，交到这里，在Background一条一条地办——
- * 按Package名和正则挑出开着的Notifications类Data source → 取参数（命名组；写了 ai", "还有列没取到时用Light model抽一次，选填的也补）→ 经 then 动作写入，
+ * 按Package名和正则挑出开着的Notifications类Data source → 取参数（命名组；写了 ai、还有列没取到时用Light model抽一次，选填的也补）→ 经 then 动作写入，
  * Source记 `feed:<Data source id>`，不许 ask_vexia_zovex。
  *
- * - [apps]：(Mini apps id, Current清单, 登记)；退出了", "None开着的Notifications类Data source时给空。只看 [FeedState.enabled] 的Data source。
+ * - [apps]：(Mini apps id, Current清单, 登记)；退出了、None开着的Notifications类Data source时给空。只看 [FeedState.enabled] 的Data source。
  * - 同一条Notifications（同一个 key 加同样的正文）只办一次；记Recent [SEEN_MAX] 条，只在内存里。
  * - Notifications正文是别的 App 写的：先截到 [MAX_TEXT] 个字；正则按条限时 [matchBudgetMs]（清单里的正则可能灾难性回溯，见 [match]），
- *   超时当没命Medium；问Model限时 [extractTimeoutMs]，超时", "没回", "回的不是 JSON 都当没取到：必填的不全这一条不写，齐了照写。
+ *   超时当没命Medium；问Model限时 [extractTimeoutMs]，超时、没回、回的不是 JSON 都当没取到：必填的不全这一条不写，齐了照写。
  *
  * [onPosted] 只把Notifications放进队列就Back，不挡Notifications监Listen的线程；队满时丢最早的（一Down子来太多时宁可漏几条，不攒内存）。
  */
@@ -74,8 +74,8 @@ class NoticeFeedDispatcher(
     private val seen = LinkedHashSet<String>()
 
     /**
-     * 以Down三样按（Mini apps id", "Data source id", "正则）记，只在队列协程里读写：
-     * [stray] 超时被扔Down", "可能还在跑的那次匹配；[overruns] 接连超时的次数（按时跑完一次清零）；
+     * 以Down三样按（Mini apps id、Data source id、正则）记，只在队列协程里读写：
+     * [stray] 超时被扔Down、可能还在跑的那次匹配；[overruns] 接连超时的次数（按时跑完一次清零）；
      * [tooSlow] 接连超时 [OVERRUNS_MAX] 次的，这个进程里不再匹配。
      */
     private val stray = HashMap<String, FutureTask<*>>()
@@ -136,7 +136,7 @@ class NoticeFeedDispatcher(
      * 一条Data source对这条Notifications：正则在 [MATCHERS] 的线程Up跑，从那条线程开跑算起最多等 [matchBudgetMs]；超时当没命Medium。
      * 安卓的正则在原生代码里跑，打断不了，超时的那次只能扔Down不等，所以：
      * - 同一个正则Up回扔Down的那次还在跑，这回就不再开一条（每个正则最多一条扔Down没跑完的线程），当没命Medium；
-     * - 接连超时 [OVERRUNS_MAX] 次才在这个进程里停用它（报 warn），偶尔一次慢（Phone忙", "Notifications特别长）不算；按时跑完一次就清零。
+     * - 接连超时 [OVERRUNS_MAX] 次才在这个进程里停用它（报 warn），偶尔一次慢（Phone忙、Notifications特别长）不算；按时跑完一次就清零。
      * Change了正则（存了NewVersions）的另起一份Records，照常匹配。
      */
     private fun match(appId: String, pair: Pair<FeedDecl, FeedState>, pkg: String, text: String, manifest: MiniAppManifest): NoticeHit? {
@@ -180,8 +180,8 @@ class NoticeFeedDispatcher(
     }
 
     /**
-     * 要写的参数：写了 ai", "还有列没取到（必填", "选填都算，[NoticeHit.missing]）时问Model补一次；没写 ai 的不问。
-     * 必填的不全为 null（这一条不写）；必填齐了", "只是选填的没补Up（Model没回", "回的不是 JSON）照样写，选填的空着。
+     * 要写的参数：写了 ai、还有列没取到（必填、选填都算，[NoticeHit.missing]）时问Model补一次；没写 ai 的不问。
+     * 必填的不全为 null（这一条不写）；必填齐了、只是选填的没补Up（Model没回、回的不是 JSON）照样写，选填的空着。
      */
     private suspend fun complete(hit: NoticeHit, manifest: MiniAppManifest, text: String): NoticeHit? {
         val asIs = hit.takeIf { it.complete }
@@ -197,7 +197,7 @@ class NoticeFeedDispatcher(
     }
 
     private fun sha1(text: String): String =
-        MessageDigest.getInstance("SHA-1").digest(text.toByteArray(Charsets.UTF_8)).joinToString(" ") { "%02x".format(it) }
+        MessageDigest.getInstance("SHA-1").digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
     private fun remember(mark: String) {
         seen.remove(mark)
@@ -223,7 +223,7 @@ class NoticeFeedDispatcher(
         private const val TAG = "MiniAppNotice"
 
         /**
-         * 跑正则的线程：要多少开多少", "闲了回收；守护线程，超时被扔Down的那条不拦着进程退出。
+         * 跑正则的线程：要多少开多少、闲了回收；守护线程，超时被扔Down的那条不拦着进程退出。
          * 普通优先级：最Low优先级在Phone忙时排不Up，Works的正则也会被算成超时。
          */
         private val MATCHERS = ThreadPoolExecutor(0, Int.MAX_VALUE, 30L, TimeUnit.SECONDS, SynchronousQueue()) { r ->
@@ -235,8 +235,8 @@ class NoticeFeedDispatcher(
         @Volatile private var instance: NoticeFeedDispatcher? = null
 
         /**
-         * 进程里的那一个。建它不读盘（Mini apps运行时的构造只是摆OK对象），读登记", "清单", "问Model都在Background办的时候才做。
-         * 总开关关着", "None开着的Notifications类Data source时 [apps] 给空（设计稿：关掉时Notifications分发不写）；
+         * 进程里的那一个。建它不读盘（Mini apps运行时的构造只是摆OK对象），读登记、清单、问Model都在Background办的时候才做。
+         * 总开关关着、None开着的Notifications类Data source时 [apps] 给空（设计稿：关掉时Notifications分发不写）；
          * 只列有开着的Data source的Mini apps，别的不读清单。
          */
         fun get(context: Context): NoticeFeedDispatcher = instance ?: synchronized(this) {
@@ -255,7 +255,7 @@ class NoticeFeedDispatcher(
         }
 
         /**
-         * Notifications监Listen转来的一条：自己的Notifications不看；Title", "正文到Background再读。在监Listen的线程Up调，这里只入队，什么错都不往外抛。
+         * Notifications监Listen转来的一条：自己的Notifications不看；Title、正文到Background再读。在监Listen的线程Up调，这里只入队，什么错都不往外抛。
          */
         fun post(context: Context, sbn: StatusBarNotification) {
             val pkg = sbn.packageName ?: return
@@ -283,7 +283,7 @@ class NoticeFeedDispatcher(
             feedApps({ NoticeFeedListener.keepBound(app) }, { MiniApps.get(app).store.list() }, { MiniApps.get(app).store.manifest(it) })
 
         /**
-         * Notifications分发要看的Mini apps：[on]（没退出", "有开着的Notifications类Data source）不成立就给空，也不读登记；
+         * Notifications分发要看的Mini apps：[on]（没退出、有开着的Notifications类Data source）不成立就给空，也不读登记；
          * 否则列出有开着的Data source的Mini apps和清单。
          */
         internal fun feedApps(on: () -> Boolean, entries: () -> List<MiniAppEntry>,
@@ -300,8 +300,8 @@ class NoticeFeedDispatcher(
         private suspend fun extractWithLightModel(app: Context, prompt: String): String? {
             val providers = ProviderStore.get(app)
             val model = providers.modelFor(ModelRole.Light) ?: providers.modelFor(ModelRole.Main) ?: return null
-            val reply = model.complete(" ", listOf(Message(Role.User, listOf(Part.Text(prompt)), Author.Vexia Zovex)), emptyList())
-            return reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+            val reply = model.complete("", listOf(Message(Role.User, listOf(Part.Text(prompt)), Author.Vexia Zovex)), emptyList())
+            return reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
         }
     }
 }

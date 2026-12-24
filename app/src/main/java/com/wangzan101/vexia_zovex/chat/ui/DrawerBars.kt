@@ -105,7 +105,7 @@ internal fun ArchiveEntry(count: Int, onClick: () -> Unit) {
     }
 }
 
-/** Select时Show计数", "Select all和Delete；选Medium项ArchiveStatus一致时还可批量ArchiveorUnarchive。 */
+/** Select时Show计数、Select all和Delete；选Medium项ArchiveStatus一致时还可批量ArchiveorUnarchive。 */
 @Composable
 internal fun SelectBar(
     selectedCount: Int, allSelected: Boolean, onSelectAll: () -> Unit,
@@ -182,7 +182,7 @@ internal fun ArchiveUndoBar(undo: ArchiveUndo, onUndo: () -> Unit) {
     }
 }
 
-/** 批量Delete的进度和结果:删的时候是「正在Delete N 个Conversations…」,删完写OK几条", "Error几条。 */
+/** 批量Delete的进度和结果:删的时候是「正在Delete N 个Conversations…」,删完写OK几条、Error几条。 */
 @Composable
 internal fun DeleteStatusBar(batch: DeleteBatch) {
     val c = VexiaZovexTheme.colors
@@ -249,7 +249,7 @@ internal fun UpdateButton(haze: HazeState, onClick: () -> Unit) {
     }
 }
 
-/** SidebarRightUp角的Settings:玻璃圆按钮,和底部「New chat」同一种材质", "UpDown对齐;有要处理的问题时RightUp角一个Small红点(有New版走旁边的 [UpdateButton])。 */
+/** SidebarRightUp角的Settings:玻璃圆按钮,和底部「New chat」同一种材质、UpDown对齐;有要处理的问题时RightUp角一个Small红点(有New版走旁边的 [UpdateButton])。 */
 @Composable
 internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors

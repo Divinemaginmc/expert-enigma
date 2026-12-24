@@ -29,7 +29,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 
-/** 一个任务按顺序Down多个Files,每个Files各自UseSource", "各自校验;不同任务互不影响。 */
+/** 一个任务按顺序Down多个Files,每个Files各自UseSource、各自校验;不同任务互不影响。 */
 class VerifiedDownloadTest {
     private lateinit var server: MockWebServer
     private val dir: File = Files.createTempDirectory("verified").toFile()
@@ -130,7 +130,7 @@ class VerifiedDownloadTest {
         }
     }
 
-    /** scope 在任务开跑前就被Cancel:任务体一行不跑,key 也得放出来,不能Always在Download", "再也开不了。 */
+    /** scope 在任务开跑前就被Cancel:任务体一行不跑,key 也得放出来,不能Always在Download、再也开不了。 */
     @Test fun cancelledScopeDoesNotStickTheKey() {
         val dead = CoroutineScope(Job().apply { cancel() })
         val d = VerifiedDownload(http, dead)

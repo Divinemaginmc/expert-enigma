@@ -21,7 +21,7 @@ class SystemSpeechTest {
         assertEquals(SpeechFailure.Unavailable(SpeechEngineSpec.Why.SystemFailed), SystemSpeech.failureOf(SpeechRecognizer.ERROR_CLIENT))
     }
 
-    /** Server已经登记", "按Down后才报的错,不能Speak成「Not on this phone自带Speech input」(#795)。 */
+    /** Server已经登记、按Down后才报的错,不能Speak成「Not on this phone自带Speech input」(#795)。 */
     @Test
     fun runtimeServiceErrorsAreFailuresNotMissingRecognition() {
         val failed = SpeechFailure.Unavailable(SpeechEngineSpec.Why.SystemFailed)
@@ -32,7 +32,7 @@ class SystemSpeechTest {
         assertEquals(failed, SystemSpeech.failureOf(999))
     }
 
-    /** 本机Speech input一开口就Error", "什么都没Listen到:UseGo onlineSpeech inputTry again;网络", "Permissions", "Microphone这类Use了也没用的不Use。 */
+    /** 本机Speech input一开口就Error、什么都没Listen到:UseGo onlineSpeech inputTry again;网络、Permissions、Microphone这类Use了也没用的不Use。 */
     @Test
     fun onDeviceServiceFailureFallsBackOnline() {
         assertEquals(true, SystemSpeech.onDeviceFallsBack(SpeechRecognizer.ERROR_CLIENT))
@@ -99,7 +99,7 @@ class SystemSpeechTest {
         assertEquals("en-US", SystemSpeech.installedTag("en", pixel))
         assertEquals("cmn-Hans-CN", SystemSpeech.installedTag("zh-CN", listOf("en-US", "cmn-Hans-CN")))
         assertEquals("id-ID", SystemSpeech.installedTag("in-ID", listOf("id-ID")))
-        // 地区不同", "Language不同的不算
+        // 地区不同、Language不同的不算
         assertNull(SystemSpeech.installedTag("zh-CN", pixel))
         assertNull(SystemSpeech.installedTag("en-GB", pixel))
         assertNull(SystemSpeech.installedTag("ja-JP", pixel))
@@ -135,7 +135,7 @@ class SystemSpeechTest {
         assertEquals(SystemSpeech.MAX_ATTEMPTS, SystemSpeech.attempts(services + svc("Fourth"), null).size)
     }
 
-    /** 之前点名试通的排最前", "不重复;它已经不在PhoneUp了就不管它。 */
+    /** 之前点名试通的排最前、不重复;它已经不在PhoneUp了就不管它。 */
     @Test
     fun theServiceThatAnsweredBeforeGoesFirst() {
         val services = listOf(svc("One"), svc("Two"))
@@ -148,12 +148,12 @@ class SystemSpeechTest {
         assertEquals(true, compat(36, VendorFamily.Xiaomi, SystemSkin.HyperOS))
         assertEquals(true, compat(34, VendorFamily.Xiaomi, SystemSkin.HyperOS))
         assertEquals(false, compat(33, VendorFamily.Xiaomi, SystemSkin.HyperOS))
-        // 同族的老系统", "认不出皮肤的都不走兼容路径
+        // 同族的老系统、认不出皮肤的都不走兼容路径
         assertEquals(false, compat(36, VendorFamily.Xiaomi, SystemSkin.MIUI))
         assertEquals(false, compat(36, VendorFamily.Xiaomi, null))
         // 别的族不读皮肤
         assertEquals(false, SystemSpeech.serviceCompatibility(36, VendorFamily.Generic) { error("skin read for another family") })
-        // 厂商族按Device档案认:Redmi", "POCO 都是Small米族
+        // 厂商族按Device档案认:Redmi、POCO 都是Small米族
         assertEquals(true, compat(36, DeviceProfile.family(" Redmi ", null), SystemSkin.HyperOS))
         assertEquals(true, compat(36, DeviceProfile.family("unknown", "POCO"), SystemSkin.HyperOS))
     }

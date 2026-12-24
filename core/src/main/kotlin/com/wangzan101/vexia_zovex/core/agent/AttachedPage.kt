@@ -3,8 +3,8 @@ package com.wangzan101.vexia_zovex.core.agent
 import com.wangzan101.vexia_zovex.core.model.takeWhole
 
 /**
- * User在 Vexia Zovex 的Browser里", "对着正看的那一页问 Vexia Zovex 时,这句话怎么写:最前面一段Speak明是哪一页(固定的英文,Model一看就懂;
- * Conversations页", "卡片认这一段),空一行后是User这次Speak的话(原样)。例如
+ * User在 Vexia Zovex 的Browser里、对着正看的那一页问 Vexia Zovex 时,这句话怎么写:最前面一段Speak明是哪一页(固定的英文,Model一看就懂;
+ * Conversations页、卡片认这一段),空一行后是User这次Speak的话(原样)。例如
  * ```
  * [Web page I'm viewing in Vexia Zovex's browser. It is attached to this task as your current web tab.]
  * Title: 降噪耳机 - Search results
@@ -15,9 +15,9 @@ import com.wangzan101.vexia_zovex.core.model.takeWhole
  *
  * 这页里 700 以内的挑一个
  * ```
- * 这句话原样存进Conversations", "交给任务,Model看到的就是这样;从Browser页From的任务带它,插话里带着New选Medium的字时也带。
- * LanguageNotes", "Answer的Language检查和Memory引文只认Speak明后面User打的字([words])。
- * 选Medium的字每行以「| 」开头,和Speak明的其余几行分得开;页面Title", "选Medium的字都会截短。
+ * 这句话原样存进Conversations、交给任务,Model看到的就是这样;从Browser页From的任务带它,插话里带着New选Medium的字时也带。
+ * LanguageNotes、Answer的Language检查和Memory引文只认Speak明后面User打的字([words])。
+ * 选Medium的字每行以「| 」开头,和Speak明的其余几行分得开;页面Title、选Medium的字都会截短。
  */
 object AttachedPage {
     const val HEADER = "[Web page I'm viewing in Vexia Zovex's browser. It is attached to this task as your current web tab.]"
@@ -30,7 +30,7 @@ object AttachedPage {
     /** 页面Title最多这么多字。 */
     const val MAX_TITLE = 200
 
-    /** 选Medium的字最多交给Model这么多字,多的截掉", "末尾加「…」。 */
+    /** 选Medium的字最多交给Model这么多字,多的截掉、末尾加「…」。 */
     const val MAX_SELECTION = 2000
 
     /** URL最多这么长(极长的跟踪参数不全带)。 */
@@ -62,8 +62,8 @@ object AttachedPage {
         if (lines.firstOrNull()?.trim() != HEADER) return Parsed(null, text)
         val end = lines.indexOfFirst { it.trim() == END }
         if (end < 0) return Parsed(null, text)
-        var title = " "
-        var url = " "
+        var title = ""
+        var url = ""
         val selected = mutableListOf<String>()
         var inSelection = false
         for (l in lines.subList(1, end)) {

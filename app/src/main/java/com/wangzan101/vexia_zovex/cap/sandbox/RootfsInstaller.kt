@@ -54,8 +54,8 @@ internal val InstallStep.label: String get() = when (this) {
 }
 
 /**
- * apk ErrorOutput里表示网络", "Download临时出问题的字样(apk-tools 2 的 `apk_error_str`,libfetch 的错误都映射到这些;
- * Last几条是 musl `strerror` 直接给出的套接字错误)。出现这些就Value得Down次再试,其它Error(选不出Package", "Files冲突", "安装ScriptError等)Retry也不会OK。
+ * apk ErrorOutput里表示网络、Download临时出问题的字样(apk-tools 2 的 `apk_error_str`,libfetch 的错误都映射到这些;
+ * Last几条是 musl `strerror` 直接给出的套接字错误)。出现这些就Value得Down次再试,其它Error(选不出Package、Files冲突、安装ScriptError等)Retry也不会OK。
  */
 private val TRANSIENT_APK_ERRORS = listOf(
     "network connection aborted",
@@ -72,7 +72,7 @@ private val TRANSIENT_APK_ERRORS = listOf(
     "Network is down",
 )
 
-/** 这次 apk Error是不是网络", "Download这类Down次可能就OK临时问题。 */
+/** 这次 apk Error是不是网络、Download这类Down次可能就OK临时问题。 */
 internal fun isTransientApkFailure(output: String): Boolean =
     TRANSIENT_APK_ERRORS.any { output.contains(it, ignoreCase = true) }
 
@@ -82,7 +82,7 @@ internal fun isTransientApkFailure(output: String): Boolean =
  * 自带的Versions变了(Vexia Zovex 升级)就重NewUnpacking:解到NewDirectory,校验Pass后UseUp,Workspace和家Directory([SandboxDirs.home])不动;
  * User自己 `apk add` 过的Package在AllowGo online时重装;Down不到索引orDownload failed(网络问题)就留着清单Down次再试,其它原因装不Up的PackageDiscard。
  *
- * 参数除 [dirs]", "[state]", "[bundle] 外是Test用的接缝,DefaultValue即真机行为。
+ * 参数除 [dirs]、[state]、[bundle] 外是Test用的接缝,DefaultValue即真机行为。
  */
 class RootfsInstaller(
     private val dirs: SandboxDirs,
@@ -105,10 +105,10 @@ class RootfsInstaller(
     private val fresh get() = File(dirs.root, "rootfs.new")
     private val old get() = File(dirs.root, "rootfs.old")
     private val pendingPackages get() = state.pendingPackageRestore
-    /** 有待重装的Package", "而且Now能Go online去装。 */
+    /** 有待重装的Package、而且Now能Go online去装。 */
     private val restoreDue get() = runApk != null && pendingPackages.isFile && state.networkAllowed
 
-    /** 和Reset", "Skills同步", "跑命令等一切写 `files/sandbox/` 的Actions经 [SandboxTree] 互斥。 */
+    /** 和Reset、Skills同步、跑命令等一切写 `files/sandbox/` 的Actions经 [SandboxTree] 互斥。 */
     suspend fun install(onProgress: (InstallStep, Int) -> Unit) = dirs.tree.exclusive {
         withContext(Dispatchers.IO) {
             val upToDate = state.installedVersion == bundle.version
@@ -190,7 +190,7 @@ class RootfsInstaller(
                 val buf = ByteArray(1 shl 16)
                 while (raw.read(buf) >= 0) Unit // xz 尾部没读到的字节也要算进校验
             }
-            val actual = digest.digest().joinToString(" ") { "%02x".format(it) }
+            val actual = digest.digest().joinToString("") { "%02x".format(it) }
             if (actual != bundle.sha256) throw IOException(tr(R.string.install_checksum))
         } catch (e: Exception) {
             RootfsExtractor.deleteTree(fresh)
@@ -200,7 +200,7 @@ class RootfsInstaller(
             // 还没搬过家Directory的(这版之前装的)先搬出来,再RememberUser自己装过的Package,然后才Use
             dirs.ensureHome()
             val extra = userPackages(readWorld(dirs.rootfs), readWorld(fresh))
-            // 和Up次没重装完的合在一起(Medium途被杀", "UseUp后又从Unpacking重来时,旧的那份已经是New的了)
+            // 和Up次没重装完的合在一起(Medium途被杀、UseUp后又从Unpacking重来时,旧的那份已经是New的了)
             val pending = (readPending() + extra).distinct()
             if (pending.isNotEmpty()) writePending(pending)
             Files.move(dirs.rootfs.toPath(), old.toPath(), StandardCopyOption.ATOMIC_MOVE)
@@ -226,7 +226,7 @@ class RootfsInstaller(
 
     private suspend fun configure() {
         writeInRootfs("etc/hosts", "127.0.0.1 localhost\n::1 localhost\n")
-        writeInRootfs("etc/resolv.conf", dnsServers().ifEmpty { FALLBACK_DNS }.joinToString(" ") { "nameserver $it\n" })
+        writeInRootfs("etc/resolv.conf", dnsServers().ifEmpty { FALLBACK_DNS }.joinToString("") { "nameserver $it\n" })
         val client = clientScript() ?: throw IOException(tr(R.string.install_no_client))
         writeInRootfs("usr/local/bin/vexia_zovex", client, executable = true)
         prepareDev(dirs.rootfs)
@@ -250,9 +250,9 @@ class RootfsInstaller(
     }
 
     /**
-     * 先Down索引:Down不到算网络不通,整份留着。Down到了先一起装(`apk add` 全有or全None);Error是网络", "Download这类临时问题就整份留着Down次再试,
-     * 否则逐个装:逐个Error也只有临时问题留Down,其余(New版 Alpine 里None了", "Rename chat了", "Files冲突", "安装ScriptError等)记日志Discard,
-     * 不让一个坏Package拖住OtherPackage", "也不None限Retry。
+     * 先Down索引:Down不到算网络不通,整份留着。Down到了先一起装(`apk add` 全有or全None);Error是网络、Download这类临时问题就整份留着Down次再试,
+     * 否则逐个装:逐个Error也只有临时问题留Down,其余(New版 Alpine 里None了、Rename chat了、Files冲突、安装ScriptError等)记日志Discard,
+     * 不让一个坏Package拖住OtherPackage、也不None限Retry。
      */
     private suspend fun restore(apk: suspend (List<String>) -> Pair<Int, String>, packages: List<String>): List<String> {
         val (updated, updateOut) = apk(listOf("update", "-q"))
@@ -290,7 +290,7 @@ class RootfsInstaller(
         runCatching { dirs.gate.openRead(rootfs, "etc/apk/world").use { String(it.input().readBytes(), Charsets.UTF_8) } }
             .map(::worldEntries).getOrDefault(emptyList())
 
-    /** 根Files系统里的Files:经关口在同一Directory写OKNew的再整份UseUp;原来那一项是链接(哪怕悬空)", "硬链接都只是被Use掉。 */
+    /** 根Files系统里的Files:经关口在同一Directory写OKNew的再整份UseUp;原来那一项是链接(哪怕悬空)、硬链接都只是被Use掉。 */
     private fun writeInRootfs(rel: String, text: String) = writeInRootfs(rel, text.toByteArray(), executable = false)
 
     private fun writeInRootfs(rel: String, bytes: ByteArray, executable: Boolean) {
@@ -318,13 +318,13 @@ class RootfsInstaller(
 
     companion object {
         private const val TAG = "RootfsInstaller"
-        /** 每次 `apk` 的时限:Down索引", "DownPackage。 */
+        /** 每次 `apk` 的时限:Down索引、DownPackage。 */
         private const val RESTORE_TIMEOUT_SEC = 600
 
         /** world Files里的条目(空白分隔,可带Versions约束,如 `foo>=1.2`)。 */
         internal fun worldEntries(text: String): List<String> = text.split(Regex("\\s+")).filter { it.isNotEmpty() }
 
-        /** User自己装过", "NewRuntime没自带的Package:旧 world 比New world 多出来的条目,按旧的顺序。 */
+        /** User自己装过、NewRuntime没自带的Package:旧 world 比New world 多出来的条目,按旧的顺序。 */
         internal fun userPackages(oldWorld: List<String>, newWorld: List<String>): List<String> {
             val bundled = newWorld.toSet()
             return oldWorld.filter { it !in bundled }.distinct()
@@ -335,7 +335,7 @@ class RootfsInstaller(
             InstallStep.Check to 0, InstallStep.Extract to 5, InstallStep.Configure to 90, InstallStep.Skills to 95, InstallStep.Done to 100,
         )
 
-        /** 真机用的安装器:自带的Runtime", "assets 里的桥客户端", "Current网络的 DNS。 */
+        /** 真机用的安装器:自带的Runtime、assets 里的桥客户端、Current网络的 DNS。 */
         fun create(context: Context): RootfsInstaller {
             val app = context.applicationContext
             val dirs = SandboxDirs(app)
@@ -346,20 +346,20 @@ class RootfsInstaller(
                 syncSkills = { SkillsSync.sync(dirs) },
                 runApk = { args ->
                     val network = SandboxState.get(app).networkAllowed
-                    launchApk(dirs, network, if (network) NetProxyStore.get(app).get() else " ", args)
+                    launchApk(dirs, network, if (network) NetProxyStore.get(app).get() else "", args)
                 },
             )
         }
 
-        /** 在(已UseUp", "已ConfiguringOK)Sandbox里跑 `apk <args>`;参数直接作为 argv 传,不拼进命令。 */
+        /** 在(已UseUp、已ConfiguringOK)Sandbox里跑 `apk <args>`;参数直接作为 argv 传,不拼进命令。 */
         private suspend fun launchApk(dirs: SandboxDirs, network: Boolean, proxy: String, args: List<String>): Pair<Int, String> {
             val ws = File(dirs.tmp, "apk-restore")
             dirs.ensureBindSources(ws)
             val cmd = ProcRunner.argv(
-                dirs, ws, " ", RESTORE_TIMEOUT_SEC, network, dirs.procStandIns.list()?.sorted().orEmpty(),
-                listOf("/bin/sh", "-c", "exec apk \"\$@\" ", "sh") + args,
+                dirs, ws, "", RESTORE_TIMEOUT_SEC, network, dirs.procStandIns.list()?.sorted().orEmpty(),
+                listOf("/bin/sh", "-c", "exec apk \"\$@\"", "sh") + args,
             )
-            val o = AndroidSandbox.launch(cmd, ProcRunner.env(dirs, null, null, " ", proxy), RESTORE_TIMEOUT_SEC * 1000L + 10_000)
+            val o = AndroidSandbox.launch(cmd, ProcRunner.env(dirs, null, null, "", proxy), RESTORE_TIMEOUT_SEC * 1000L + 10_000)
             return o.exitCode to String(o.output, Charsets.UTF_8)
         }
 

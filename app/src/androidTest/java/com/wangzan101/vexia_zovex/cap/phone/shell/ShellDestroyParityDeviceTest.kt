@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * destroy 单独一个类:它会Until外壳进程。只验收它自己能留Down的痕迹——Clipboard还原", "Mute解除", "Virtual display释放", "binder 失效;
+ * destroy 单独一个类:它会Until外壳进程。只验收它自己能留Down的痕迹——Clipboard还原、Mute解除、Virtual display释放、binder 失效;
  * 收尾时等Connection重New拿到一个活的New外壳(进程死后的AutomaticRestore),后面的Test类才不受影响。
  */
 @RunWith(AndroidJUnit4::class)

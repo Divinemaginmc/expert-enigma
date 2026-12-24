@@ -50,9 +50,9 @@ import kotlinx.coroutines.withContext
 
 /**
  * Settings › Read notifications。只放要User拿主意的:
- * Status卡(总开关", "一句Now的Status;没Grant时一个「Grant」按钮)→ Worth a look(有没看的才出现)→ Which apps to read(一行写几个;点进去在
- * [ProactiveAppsScreen] 里选)→ 页尾一句(发给谁", "存多久)。Open就用Model页里选OKModel,不另外确认。
- * 归纳出的话题", "联系人和各级归纳不在界面Up,由 Vexia Zovex 自己用(判定", "任务里查Notifications);关掉开关时一起删。
+ * Status卡(总开关、一句Now的Status;没Grant时一个「Grant」按钮)→ Worth a look(有没看的才出现)→ Which apps to read(一行写几个;点进去在
+ * [ProactiveAppsScreen] 里选)→ 页尾一句(发给谁、存多久)。Open就用Model页里选OKModel,不另外确认。
+ * 归纳出的话题、联系人和各级归纳不在界面Up,由 Vexia Zovex 自己用(判定、任务里查Notifications);关掉开关时一起删。
  * 任务里一直可以问Notifications;敏感类推断不做;每日Up限由 Vexia Zovex 定;诊断在Developer options([ProactiveDiagScreen])。
  */
 @Composable
@@ -87,7 +87,7 @@ fun ProactiveScreen(
     val setReading: (String, Boolean) -> Unit = { pkg, read ->
         unsaved = !runtime.setAppReading(pkg, read) || runtime.allowed.dirty
     }
-    // 「Grant」:Built-in helper能用就由它替YouOpenNotification access;用不了or没成,Open系统的Notification access页。跑的时候转圈", "不能再点
+    // 「Grant」:Built-in helper能用就由它替YouOpenNotification access;用不了or没成,Open系统的Notification access页。跑的时候转圈、不能再点
     val phone = remember { PhoneServices.of(context) }
     val shellStatus by phone.shellControl.status.collectAsState()
     val helperShell by phone.hub.shell.collectAsState()
@@ -115,14 +115,14 @@ fun ProactiveScreen(
     }
     // 超时后命令仍可能Worked:监Listen连Up时也重读Grant
     LaunchedEffect(connected) { authorized = runtime.authorized() }
-    // 从系统Settings", "Model页回来时重读Grant和Model
+    // 从系统Settings、Model页回来时重读Grant和Model
     LifecycleResumeEffect(Unit) {
         authorized = runtime.authorized()
         targetRead++
         onPauseOrDispose {}
     }
     LaunchedEffect(Unit) {
-        // Vexia Zovex 自己的各个安装Package(正式版", ".dev 等)不给选
+        // Vexia Zovex 自己的各个安装Package(正式版、.dev 等)不给选
         apps = withContext(Dispatchers.IO) {
             runCatching { launchableApps(app.packageManager, app.packageName) }.getOrDefault(emptyList())
                 .filterNot { NoticeFilter.isSelf(it.first) }
@@ -160,7 +160,7 @@ fun ProactiveScreen(
                 }
                 gate == TriageGate.NoModel -> ListRow(null, stringResource(R.string.proactive_triage_no_model))
                 budgetOut -> ListRow(null, stringResource(R.string.proactive_learn_state_budget))
-                // 连不Up判定用的Model", "正停着:不写「正在工作」
+                // 连不Up判定用的Model、正停着:不写「正在工作」
                 triage.status == TriageStatus.Unreachable -> ListRow(null, stringResource(R.string.proactive_triage_state_unreachable))
                 !connected -> ListRow(null, stringResource(R.string.proactive_listener, stringResource(R.string.proactive_state_unbound)))
                 else -> ListRow(null, stringResource(R.string.proactive_status_working, inbox.received))
@@ -184,7 +184,7 @@ fun ProactiveScreen(
         }
         if (!runtime.allowed.readable || unsaved) FooterNote(stringResource(if (unsaved) R.string.proactive_apps_unsaved else R.string.proactive_apps_unreadable))
 
-        // ---- 页尾:一句发给谁", "存多久 ----
+        // ---- 页尾:一句发给谁、存多久 ----
         FooterNote(stringResource(R.string.proactive_footer))
     }
 }

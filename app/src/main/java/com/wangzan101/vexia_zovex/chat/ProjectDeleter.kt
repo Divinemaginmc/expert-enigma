@@ -9,8 +9,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.CoroutineContext
 
 /**
- * 删掉一个Project会连带什么:有多少条Conversations", "多少个运行MediumorQueued的任务", "绑在这些ConversationsUp的Scheduled task数(Scheduled计划保留),
- * 以及Project外", "由这些Conversations派活开的子Conversations数(保留,删完回到Conversations列表里)。
+ * 删掉一个Project会连带什么:有多少条Conversations、多少个运行MediumorQueued的任务、绑在这些ConversationsUp的Scheduled task数(Scheduled计划保留),
+ * 以及Project外、由这些Conversations派活开的子Conversations数(保留,删完回到Conversations列表里)。
  */
 data class ProjectDeleteImpact(val conversations: Int, val runningTasks: Int, val schedules: Int, val keptChildren: Int = 0)
 

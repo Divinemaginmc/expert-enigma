@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicLong
  * 旧版 MCP 传输(HTTP+SSE,2024-11-05):先 GET 一条 SSE 流,Server端发 `endpoint` 事件给出 POST Address;
  * 之后 JSON-RPC 请求都 POST 到该Address,响应从 SSE 流回来。
  *
- * 只在User明确Choose旧版", "orServer端只Supported旧版时Use。和 [HttpMcpEndpoint] 一样:DirectoryConnection时冻结,
+ * 只在User明确Choose旧版、orServer端只Supported旧版时Use。和 [HttpMcpEndpoint] 一样:DirectoryConnection时冻结,
  * 已送达的 `tools/call` 不AutomaticRetry,Turn off时Cancel SSE Connection并让Running的CallsError。
  * SSE 流断开后记成已断([McpLinkState]),之后的请求立即抛 [McpSessionLostException],由 [ResilientMcpEndpoint] 重连。
  */
@@ -221,12 +221,12 @@ class LegacySseMcpEndpoint private constructor(
         ) {
             val json = Json { ignoreUnknownKeys = true }
             val source = body.source()
-            var event = " "
+            var event = ""
             val data = StringBuilder()
             fun dispatch() {
                 val name = event.ifEmpty { "message" }
                 val payload = data.toString()
-                event = " "
+                event = ""
                 data.clear()
                 if (payload.isEmpty()) return
                 when (name) {
@@ -266,7 +266,7 @@ class LegacySseMcpEndpoint private constructor(
             }
         }
 
-        /** endpoint 事件会给绝对or相对Address;不Allow跳协议", "带 userinfo orUse主机。 */
+        /** endpoint 事件会给绝对or相对Address;不Allow跳协议、带 userinfo orUse主机。 */
         private fun resolveEndpoint(base: HttpUrl, payload: String): HttpUrl? {
             val url = base.resolve(payload.trim()) ?: return null
             if (url.scheme != "http" && url.scheme != "https") return null

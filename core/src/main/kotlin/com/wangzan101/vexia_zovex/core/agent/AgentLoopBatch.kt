@@ -35,7 +35,7 @@ internal suspend fun AgentLoop.batch(
 ): TaskState? {
     // 一批打断了逐条干活的连击(这正是提醒Think要的方向):连着次数清零重算
     eachLoop.reset()
-    // 收着的组里的Tools也能放进批里(和单步一样照常执行", "Expand它那一组)
+    // 收着的组里的Tools也能放进批里(和单步一样照常执行、Expand它那一组)
     val (parsed, problem) = BatchRunner.parse(first.argsJson, tools.definitions().map { it.name }.toSet(), tools.batchable())
     // 一批只在一块屏Up做:混了两块屏的整批不做
     val mixed = parsed?.let { BatchRunner.mixedSurface(it, tools::surfaceOf) }
@@ -72,7 +72,7 @@ internal suspend fun AgentLoop.batch(
     // 为New插话Stop的批同样不算Error
     val confirm = exec.content["error"] == JsonPrimitive("confirmation_required") || exec.content["reason"] == JsonPrimitive(BatchRunner.NEW_MESSAGE)
     track.after(tools.verb(first.name), !isError || confirm, runner?.verdicts?.isNotEmpty() == true || exec.content["advice"] != null, exec.changed, false, currentPlace?.name)
-    // 批Stop(核对没过", "要确认):Next交给Main model
+    // 批Stop(核对没过、要确认):Next交给Main model
     if (isError) track.markRecovery()
     if (picture != null && shotId != null) {
         record { sink.media(shotId, picture) }
@@ -93,17 +93,17 @@ internal fun AgentLoop.previewFor(step: Int): ((String) -> Unit)? = if (!streamR
 internal fun AgentLoop.ranAnyStep(content: JsonObject): Boolean =
     (content["steps"] as? JsonArray)?.any { (it as? JsonObject)?.get("executed") != JsonPrimitive(false) } == true
 
-/** Run records里按结果另记的事:Report的障碍(供评测按 barrier 类归因;Invalid arguments被拒的不算)", "看过的个人Skills", "存Down的Memory。 */
+/** Run records里按结果另记的事:Report的障碍(供评测按 barrier 类归因;Invalid arguments被拒的不算)、看过的个人Skills、存Down的Memory。 */
 internal fun AgentLoop.noteResultEvents(verb: Verb?, content: JsonObject) {
     if (verb == Verb.HandleObstacle && content["ok"] == JsonPrimitive(true)) {
         (content["kind"] as? JsonPrimitive)?.contentOrNull?.let { emit(RunEvent.Barrier(now(), it)) }
     }
     GuideRecommender.viewedPersonal(verb, content)?.let { emit(RunEvent.SkillUsed(now(), it, "viewed")) }
     if (verb == Verb.MemorySave && content["ok"] == JsonPrimitive(true)) emit(RunEvent.MemorySaved(now(),
-        content["id"]?.jsonPrimitive?.content ?: " ", content["kind"]?.jsonPrimitive?.content ?: " ", content["status"]?.jsonPrimitive?.content ?: " "))
+        content["id"]?.jsonPrimitive?.content ?: "", content["kind"]?.jsonPrimitive?.content ?: "", content["status"]?.jsonPrimitive?.content ?: ""))
 }
 
-/** MCP CallsRunning把 Running 标UpConnection器名,Until(含Error", "Cancel)时收回;Back的闭Package由Calls方在 finally 里调。 */
+/** MCP CallsRunning把 Running 标UpConnection器名,Until(含Error、Cancel)时收回;Back的闭Package由Calls方在 finally 里调。 */
 internal fun AgentLoop.showMcpCall(connector: String): () -> Unit {
     val before = _state.value
     if (before !is TaskState.Running) return {}

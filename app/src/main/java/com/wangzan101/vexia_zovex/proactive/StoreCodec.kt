@@ -12,19 +12,19 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 
 /**
- * 这份存盘是Update的Versions写的:Now的代码不认得它的写法。读的这一层原样留着它,不读进来", "不Change", "不另存;Use回NewVersions还读得出来。
+ * 这份存盘是Update的Versions写的:Now的代码不认得它的写法。读的这一层原样留着它,不读进来、不Change、不另存;Use回NewVersions还读得出来。
  * (User自己要删的照删:「Clear all」之类对读不出来的存盘是整份删,不分是为什么读不出来。)
  */
 class NewerStoreVersion(val found: Int, val known: Int) : IOException("store written by a newer version: $found > $known")
 
 /**
- * 主动Capabilities四份存盘(话题", "联系人", "Notifications原文", "各级归纳;只有Notifications原文还加密,别的明文,见 PlainData)共用的读法:分清「Files确实坏了」和「这会儿读不了」。
+ * 主动Capabilities四份存盘(话题、联系人、Notifications原文、各级归纳;只有Notifications原文还加密,别的明文,见 PlainData)共用的读法:分清「Files确实坏了」和「这会儿读不了」。
  *
- * 只有拿得出证据的才算坏:认证没过(密文被Change过,or密钥Use了", "再也解不开)", "短得不成一份密文。
- * 别的Error一律算这会儿读不了,照常抛出", "Files不动:
- * - 密钥库忙", "取钥时 IO Error", "没解锁……这些都不Speak明密文坏了;
+ * 只有拿得出证据的才算坏:认证没过(密文被Change过,or密钥Use了、再也解不开)、短得不成一份密文。
+ * 别的Error一律算这会儿读不了,照常抛出、Files不动:
+ * - 密钥库忙、取钥时 IO Error、没解锁……这些都不Speak明密文坏了;
  * - 解开了却读不懂的也不算坏:认证过了,Speak明这就是 Vexia Zovex 自己写的那份,读不懂多半是别的Versions写的
- *   (NewVersions加的枚举Value", "Use过的写法),Use回能读它的Versions还读得出来,删了就没了。
+ *   (NewVersions加的枚举Value、Use过的写法),Use回能读它的Versions还读得出来,删了就没了。
  * 反过来(只认几种异常是「读不了」,其余都当坏Files删掉or另存)的话,一次取钥时的 IO 错就能删掉留两年的月归纳。
  *
  * Versions号:每份存盘最外层写着 `version`([write] 总是写,不靠Data类的DefaultValue——DefaultValue序列化时会被省掉)。

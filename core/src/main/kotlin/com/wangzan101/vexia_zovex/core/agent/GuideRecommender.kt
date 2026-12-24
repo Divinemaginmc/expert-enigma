@@ -17,7 +17,7 @@ import com.wangzan101.vexia_zovex.core.tool.Verb
 internal const val SKILL_INDEX_HEADER = "All skills you have, one line each (when one fits this task, read its full text with skill_read before acting on it):"
 internal const val KNOWLEDGE_INDEX_HEADER = "App and website knowledge you can refer to (read the full text with knowledge_read when needed):"
 private const val RECOMMEND_COUNT = 3
-/** 索引里每份Skills的描述先截到这么长;完整描述 skill_search", "skill_read 照样用。 */
+/** 索引里每份Skills的描述先截到这么长;完整描述 skill_search、skill_read 照样用。 */
 internal const val INDEX_DESCRIPTION_CHARS = 200
 /** 不知道Context多Large时Skills索引的预算(字)。 */
 internal const val INDEX_DEFAULT_BUDGET = 8000
@@ -26,10 +26,10 @@ private const val INDEX_MIN_DESCRIPTION = 60
 /**
  * 任务From时的索引(开局Context里写一次,Medium途不Change):
  * App/站点知识按任务Text检索,沿用原来的取法(与Skills一起取前 3 条,只留知识);
- * Skills不挑,按预算列出——Built in在前", "Vexia Zovex 自己的个人Skills其次", "PluginsSkills", "ImportedSkillsLast,各按Name排,每份一行(id", "Show名", "描述),
- * 用None", "用哪份由Model按描述判断,要Time taken自己用 skill_read 读全文。
+ * Skills不挑,按预算列出——Built in在前、Vexia Zovex 自己的个人Skills其次、PluginsSkills、ImportedSkillsLast,各按Name排,每份一行(id、Show名、描述),
+ * 用None、用哪份由Model按描述判断,要Time taken自己用 skill_read 读全文。
  * 预算([budget])只管这第一层:描述先截到 [INDEX_DESCRIPTION_CHARS] 字;超了再按比例截短;还超就按Up面的次序留,
- * 末尾写一句还有几份没列", "用 skill_search 找。原文标了只能手动Calls的Import skills不进索引。
+ * 末尾写一句还有几份没列、用 skill_search 找。原文标了只能手动Calls的Import skills不进索引。
  */
 internal object GuideRecommender {
     fun id(info: GuideInfo) = "${info.kind}:${info.name}"

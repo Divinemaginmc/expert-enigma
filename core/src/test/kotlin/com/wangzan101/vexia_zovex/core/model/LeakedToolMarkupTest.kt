@@ -10,7 +10,7 @@ import org.junit.Test
 
 /**
  * Model把Tool callingMark吐进正文时的清洗与还原。
- * 样本按实际见过的泄漏Output(双竖线 DSML", "Calls名 memory_write,一个不存在的Tools)。
+ * 样本按实际见过的泄漏Output(双竖线 DSML、Calls名 memory_write,一个不存在的Tools)。
  */
 class LeakedToolMarkupTest {
     private val bars = "｜｜"
@@ -24,7 +24,7 @@ class LeakedToolMarkupTest {
         val scan = LeakedToolMarkup.scan(dsml)
         assertEquals(1, scan.calls.size)
         assertEquals("memory_write", scan.calls[0].name)
-        assertEquals(" ", scan.text)
+        assertEquals("", scan.text)
         val args = Json.parseToJsonElement(scan.calls[0].argsJson).jsonObject
         assertEquals("到手价=韩元×0.9160125-2681.25", args["content"]!!.jsonPrimitive.content)
         assertEquals("User要求把公式写进Memory", args["reason"]!!.jsonPrimitive.content)
@@ -62,7 +62,7 @@ class LeakedToolMarkupTest {
         val scan = LeakedToolMarkup.scan(text)
         assertEquals("phone_tap", scan.calls.single().name)
         assertEquals("{\"ref\":\"a1\"}", scan.calls.single().argsJson)
-        assertEquals(" ", scan.text)
+        assertEquals("", scan.text)
     }
 
     @Test fun plainTextIsUntouched() {
@@ -115,7 +115,7 @@ class LeakedToolMarkupTest {
         val fixed = LeakedToolMarkup.repair(reply)
         assertEquals(StopReason.ToolUse, fixed.stopReason)
         assertTrue(fixed.parts.contains(Part.Thinking("Think一Think")))
-        val text = fixed.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+        val text = fixed.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
         assertTrue(text.contains("我查一Down"))
         assertTrue(text.contains("等一Down"))
         assertFalse(text.contains("DSML"))

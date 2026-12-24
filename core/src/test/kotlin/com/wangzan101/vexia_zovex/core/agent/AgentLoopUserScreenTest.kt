@@ -21,7 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.ZoneOffset
 
-/** User发来此刻的屏幕时,Model看到的Look:那句话", "Screenshot", "Details;之前几轮里的只剩一行;只发屏幕时不问意图判断。 */
+/** User发来此刻的屏幕时,Model看到的Look:那句话、Screenshot、Details;之前几轮里的只剩一行;只发屏幕时不问意图判断。 */
 class AgentLoopUserScreenTest {
     private val at = 1_761_624_120_000L // 2025-10-28 04:02 UTC
     private val chat = UserScreen("s1", at, "com.example.chat", "Chat", lines = listOf(
@@ -46,7 +46,7 @@ class AgentLoopUserScreenTest {
 
     @Test fun screenWithoutWordsBecomesSentenceImageAndDetail() = runBlocking {
         val model = FakeModel(answerReply("OK"))
-        val goal = UserScreenMessage.compose("s1", " ")
+        val goal = UserScreenMessage.compose("s1", "")
         loop(model, goal, vision = true).run(goal)
         val msgs = model.requests.first().withoutRuntime()
         val said = msgs.first { it.author == com.wangzan101.vexia_zovex.core.model.Author.User }
@@ -80,12 +80,12 @@ class AgentLoopUserScreenTest {
         loop(model, goal).run(goal)
         assertEquals(1, model.requests.size)
         val hint = model.requests[0].runtimeHint()
-        assertTrue(hint, "latest message: \"第二句是谁Speak的\" " in hint)
+        assertTrue(hint, "latest message: \"第二句是谁Speak的\"" in hint)
     }
 
-    // 只发了屏幕", "没Type:None可照的Language,不给LanguageNotes,也不查
+    // 只发了屏幕、没Type:None可照的Language,不给LanguageNotes,也不查
     @Test fun screenWithoutWordsIsNotLanguageChecked() = runBlocking {
-        val goal = UserScreenMessage.compose("s1", " ")
+        val goal = UserScreenMessage.compose("s1", "")
         val model = FakeModel(answerReply(screenAnswer), repeatLast = true)
         loop(model, goal).run(goal)
         assertEquals(1, model.requests.size)
@@ -98,7 +98,7 @@ class AgentLoopUserScreenTest {
 
     @Test fun blockedScreenSaysItCouldNotBeCaptured() = runBlocking {
         val model = FakeModel(answerReply("OK"))
-        val goal = UserScreenMessage.compose("s2", " ")
+        val goal = UserScreenMessage.compose("s2", "")
         loop(model, goal, vision = true).run(goal)
         val msgs = model.requests.first().withoutRuntime()
         val said = msgs.first { it.author == com.wangzan101.vexia_zovex.core.model.Author.User }
@@ -125,8 +125,8 @@ class AgentLoopUserScreenTest {
     }
 
     @Test fun viewUserScreenReturnsTextAndImage() = runBlocking {
-        val main = FakeModel(ModelReply(listOf(Part.ToolCall("c1", "view_user_screen", " ""{"id":"s1"}" "")), StopReason.ToolUse, null), answerReply("OK"))
-        val goal = UserScreenMessage.compose("s1", " ")
+        val main = FakeModel(ModelReply(listOf(Part.ToolCall("c1", "view_user_screen", """{"id":"s1"}""")), StopReason.ToolUse, null), answerReply("OK"))
+        val goal = UserScreenMessage.compose("s1", "")
         loop(main, goal, vision = true).run(goal)
         val result = main.requests[1].last { it.parts.any { p -> p is Part.ToolResult } }.parts.filterIsInstance<Part.ToolResult>().single()
         assertTrue(result.content.contains("周六那个聚会You还去吗"))

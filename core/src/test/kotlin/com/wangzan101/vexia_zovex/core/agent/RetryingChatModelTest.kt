@@ -42,7 +42,7 @@ class RetryingChatModelTest {
         ): ModelReply {
             calls++
             return onStream?.invoke(onText) ?: onComplete().also { reply ->
-                val text = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+                val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
                 if (text.isNotEmpty()) onText(text)
             }
         }
@@ -82,8 +82,8 @@ class RetryingChatModelTest {
         val chunks = mutableListOf<String>()
         val streamReply = model.completeStreaming("sys", emptyList(), emptyList()) { chunks += it }
         assertEquals("from-third", (streamReply.parts.first() as Part.Text).text)
-        // 每Use一次Model先发一个 " " Clear已吐的字,Last才是备援的Answer
-        assertEquals(listOf(" ", " ", "from-third"), chunks)
+        // 每Use一次Model先发一个 "" Clear已吐的字,Last才是备援的Answer
+        assertEquals(listOf("", "", "from-third"), chunks)
         assertEquals(2, primary.calls)
         assertEquals(2, second.calls)
         assertEquals(2, third.calls)
@@ -157,7 +157,7 @@ class RetryingChatModelTest {
         val assistant = backupSaw!![1].parts
         assertTrue(assistant.none { it is Part.Thinking })
         assertEquals(null, (assistant.single() as Part.ToolCall).opaque)
-        assertEquals(listOf("half", " ", "ok"), streamed)
+        assertEquals(listOf("half", "", "ok"), streamed)
     }
 
     /** 一时的故障先在同一个ModelUpRetry,单Model也一样;流式Retry前先Clear已吐的字。 */
@@ -177,7 +177,7 @@ class RetryingChatModelTest {
         val reply = RetryingChatModel(listOf(only), RetryPolicy(maxRetries = 3, jitter = { 0.0 })).completeStreaming("sys", emptyList(), emptyList()) { chunks += it }
         assertEquals("ok", (reply.parts.first() as Part.Text).text)
         assertEquals(4, only.calls)
-        assertEquals(listOf(" ", " ", " ", "ok"), chunks)
+        assertEquals(listOf("", "", "", "ok"), chunks)
     }
 
     /** Retry耗尽才Use备援;不是一时的故障(额度用完)不在同一个ModelUpRetry,直接Use。 */
@@ -192,7 +192,7 @@ class RetryingChatModelTest {
         assertEquals(1, broke.calls)
     }
 
-    /** Main model还在限流冷却", "后面有备援:Down一次Calls不等Main model的冷却,直接问备援;只剩Last一个Model时照旧等。 */
+    /** Main model还在限流冷却、后面有备援:Down一次Calls不等Main model的冷却,直接问备援;只剩Last一个Model时照旧等。 */
     @Test
     fun coolingModelIsSkippedWhileBackupRemains() = runTest {
         RateLimitGovernor.reset { testScheduler.currentTime }

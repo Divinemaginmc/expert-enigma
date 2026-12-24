@@ -23,7 +23,7 @@ class RetiredVoiceModelsTest {
             assertEquals("gpt-realtime-2.1-mini", retirement.to)
             assertEquals(TtsProtocol.OpenAiRealtimeSpeech, retirement.ttsProtocol)
         }
-        // 不认识的 id", "别家主机:原样
+        // 不认识的 id、别家主机:原样
         assertEquals("my-asr", RetiredVoiceModels.current(openAi, VoiceCapability.STT, "my-asr"))
         assertEquals("whisper-1", RetiredVoiceModels.current("localhost", VoiceCapability.STT, "whisper-1"))
         assertNull(RetiredVoiceModels.replacement("relay.example.com", VoiceCapability.TTS, "tts-1"))

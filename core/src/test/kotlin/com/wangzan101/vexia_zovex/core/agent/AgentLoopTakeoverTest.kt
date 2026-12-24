@@ -47,7 +47,7 @@ private fun tools(vararg calls: Part.ToolCall) = ModelReply(calls.toList(), Stop
 private fun text(s: String) = ModelReply(listOf(Part.Text(s)), StopReason.EndTurn, null)
 private const val ANSWER = "付OK了"
 private fun finish() = com.wangzan101.vexia_zovex.core.testing.answerReply("付OK了")
-private const val FAIL = " ""{"checks": [{"criterion": "已Pay", "status": "unmet", "quote": null}], "verdict": "fail", "reason": "接管被Skipped,NonePay"}" ""
+private const val FAIL = """{"checks": [{"criterion": "已Pay", "status": "unmet", "quote": null}], "verdict": "fail", "reason": "接管被Skipped,NonePay"}"""
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AgentLoopTakeoverTest {
@@ -56,7 +56,7 @@ class AgentLoopTakeoverTest {
         override fun event(e: RunEvent) { events += e }
     }
 
-    private fun takeover(args: String = " ""{"reason":"login","message":"请Sign in"}" "") = call("hand_to_user", args)
+    private fun takeover(args: String = """{"reason":"login","message":"请Sign in"}""") = call("hand_to_user", args)
 
     /** 跑到Wait接管,交回 [back],BackUntilStatus和交回后的那次Model请求里的Last一条Messages。 */
     private suspend fun TestScope.handBack(
@@ -80,7 +80,7 @@ class AgentLoopTakeoverTest {
     private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
 
     @Test fun paymentFieldsCarriedToState() = runTest {
-        val main = FakeModel(tools(takeover(" ""{"reason":"payment","message":"请Pay","item":"咖啡豆 500g ×1","amount":"¥89.00","address":"Up海市某路 1 号"}" "")), finish())
+        val main = FakeModel(tools(takeover("""{"reason":"payment","message":"请Pay","item":"咖啡豆 500g ×1","amount":"¥89.00","address":"Up海市某路 1 号"}""")), finish())
         val l = AgentLoop(main, toolDispatcher(FakeScreen()), "BASE")
         val run = async { l.run("t") }
         advanceUntilIdle()
@@ -112,7 +112,7 @@ class AgentLoopTakeoverTest {
 
     @Test fun skippedIsNotSuccess() = runTest {
         // Skipped后Model直接Answer:Pay是不可逆的事,另请Check;Check器拿到的动作清单写明接管被Skipped,判不Pass,Answer标成未确认
-        val main = FakeModel(tools(takeover(" ""{"reason":"payment","message":"请Pay","amount":"¥89.00"}" "")), finish(), finish(), finish())
+        val main = FakeModel(tools(takeover("""{"reason":"payment","message":"请Pay","amount":"¥89.00"}""")), finish(), finish(), finish())
         val checker = FakeModel(text(FAIL), text(FAIL), text(FAIL))
         val (end, _) = handBack(HandBack(HandBackOutcome.skipped), main, verifier = Verifier(checker, null))
         val r = main.takeoverResult()
@@ -181,7 +181,7 @@ class AgentLoopTakeoverTest {
         val i = history.indexOfFirst { m -> m.parts.any { it is Part.ToolCall && it.id == c.id } }
         val result = history[i + 1].parts.filterIsInstance<Part.ToolResult>().single()
         assertEquals(c.id, result.callId)
-        assertTrue(result.content, "\"outcome\":\"complete\" " in result.content)
+        assertTrue(result.content, "\"outcome\":\"complete\"" in result.content)
         // 交回结果就是Tools结果,后面不再另起一条UserMessages
         assertEquals(i + 2, history.size)
     }
@@ -237,7 +237,7 @@ class AgentLoopTakeoverTest {
     }
 
     @Test fun childRunReturnsStructuredUnavailableAndCanReportBlocker() = runTest {
-        val blocked = call("end_not_done", " ""{"message":"Sign in需要Speak personally，Current子任务None法Done","subtype":"blocked"}" "")
+        val blocked = call("end_not_done", """{"message":"Sign in需要Speak personally，Current子任务None法Done","subtype":"blocked"}""")
         val main = FakeModel(tools(takeover()), tools(blocked))
         val spec = RunSpec(RunId("child-1"), "t", "thread", provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended), parent = RunId("parent-1"))
         val l = AgentLoop(main, toolDispatcher(FakeScreen()), "BASE")

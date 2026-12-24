@@ -42,7 +42,7 @@ class ProactiveLockWatchTest {
         advanceTimeBy(3_600_000); runCurrent()
         assertEquals(before, reads)
         assertNull(w.pollJob)
-        // 熄屏时锁屏界面不在(刚熄", "还没Up锁)也一样
+        // 熄屏时锁屏界面不在(刚熄、还没Up锁)也一样
         keyguardLocked = false
         w.refresh()
         assertTrue(w.locked.value)

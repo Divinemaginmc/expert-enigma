@@ -47,23 +47,23 @@ import kotlinx.coroutines.withContext
 
 /** 面板里此刻的Look(Compose Status,只在主线程Change)。 */
 internal class AssistantUi {
-    /** this screen截Down来", "EditOK了;没截(前台是 Vexia Zovex", "认不出 App)为 null。 */
+    /** this screen截Down来、EditOK了;没截(前台是 Vexia Zovex、认不出 App)为 null。 */
     class Screen(val shot: CapturedScreen, val thumb: ImageBitmap?)
 
-    var draft by mutableStateOf(" ")
-    /** 还在等系统交来界面结构和Screenshot", "or在Edit。 */
+    var draft by mutableStateOf("")
+    /** 还在等系统交来界面结构和Screenshot、or在Edit。 */
     var collecting by mutableStateOf(false)
     var screen by mutableStateOf<Screen?>(null)
     /** User点了「不附this screen」。 */
     var attach by mutableStateOf(true)
     /** this screen的 App 在禁止名单里:Package名和Name,等User在面板Up放行。 */
     var shareBlocked by mutableStateOf<Pair<String, String>?>(null)
-    /** 面板Up的一句Notes(没Listen清", "Voice用不了……);[noteOpensVexiaZovex] 时点它Open Vexia Zovex。 */
+    /** 面板Up的一句Notes(没Listen清、Voice用不了……);[noteOpensVexiaZovex] 时点它Open Vexia Zovex。 */
     var note by mutableStateOf<String?>(null)
     var noteOpensVexiaZovex by mutableStateOf(false)
 
     fun reset(collecting: Boolean) {
-        draft = " "
+        draft = ""
         this.collecting = collecting
         screen = null
         attach = true
@@ -74,9 +74,9 @@ internal class AssistantUi {
 }
 
 /**
- * Vexia Zovex 是Default数字助理时,UserLong-pressing电源键 / 主屏幕键", "从屏幕底角Up滑叫出来的那一次:在系统给助手的窗口里画一个Small面板
+ * Vexia Zovex 是Default数字助理时,UserLong-pressing电源键 / 主屏幕键、从屏幕底角Up滑叫出来的那一次:在系统给助手的窗口里画一个Small面板
  * (不要「Show在OtherApplyUp层」,也不靠Floating capsule),收Down系统交来的前台界面结构和ScreenshotEdit成「this screen」([AssistScreen]),
- * UserSpeak一句(Hold to talk", "TappingListen写,和胶囊同一套 [CapsuleTalk])orType,发给 Vexia Zovex:和双击胶囊发屏幕走同一条路([handIn])。
+ * UserSpeak一句(Hold to talk、TappingListen写,和胶囊同一套 [CapsuleTalk])orType,发给 Vexia Zovex:和双击胶囊发屏幕走同一条路([handIn])。
  * Send后面板Collapse,Answer在胶囊卡片和Conversations里看。
  */
 class AssistantSession(context: Context) : VoiceInteractionSession(context) {
@@ -210,7 +210,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
                 Toast.makeText(context, CapsuleVoice.sent(kind, label), Toast.LENGTH_SHORT).show()
             }
             if (ok) {
-                ui.draft = " "
+                ui.draft = ""
                 hide()
             }
         }
@@ -228,14 +228,14 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     private fun begin(byTouch: Boolean) {
         tapMode = false
         ui.note = null
-        when (talk.begin(" ", byTouch)) {
+        when (talk.begin("", byTouch)) {
             CapsuleTalk.Begin.Started -> Unit
             CapsuleTalk.Begin.NoPermission -> note(tr(R.string.capsule_voice_need_mic), opensVexiaZovex = true)
             is CapsuleTalk.Begin.Unavailable -> note(tr(R.string.capsule_voice_not_ready), opensVexiaZovex = true)
         }
     }
 
-    /** Speak完了:TappingListen写的字接进Input框,按住Speak的Send now出;没Listen清", "Error时面板UpSpeak一句(Speak法和胶囊一样)。 */
+    /** Speak完了:TappingListen写的字接进Input框,按住Speak的Send now出;没Listen清、Error时面板UpSpeak一句(Speak法和胶囊一样)。 */
     private fun spoken(drop: CapsuleVoice.Drop, state: HoldToTalk.State) {
         val tapped = tapMode
         tapMode = false
@@ -260,7 +260,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         ui.noteOpensVexiaZovex = opensVexiaZovex
     }
 
-    /** Open Vexia Zovex(录音Permissions", "Voice chat settings在那里处理),面板Collapse。 */
+    /** Open Vexia Zovex(录音Permissions、Voice chat settings在那里处理),面板Collapse。 */
     private fun openVexiaZovex() {
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
             runCatching { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

@@ -12,7 +12,7 @@ import com.wangzan101.vexia_zovex.files.ui.LibraryFileHandle
 import com.wangzan101.vexia_zovex.files.ui.LibraryMergeResult
 import com.wangzan101.vexia_zovex.files.ui.LibraryStaged
 
-/** Input框Up方的Attachments:CameraPhotosFiles", "DeviceFiles", "Files库。 */
+/** Input框Up方的Attachments:CameraPhotosFiles、DeviceFiles、Files库。 */
 internal class ChatAttachmentOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui
     private val drafts = session.drafts
@@ -30,13 +30,13 @@ internal class ChatAttachmentOps(private val vm: ChatViewModel, private val sess
     private val describeAttachments = vm.describeAttachments
     private val sharedDrafts = vm.sharedDrafts
 
-    /** 从Camera", "Photos", "FilesChoose器拿到的Files:能加Attachments时(见 [ChatSession.canAttach])", "Sandbox就绪时才收;读出Name和LargeSmall后挂在Input框Up方,随Down一句话Send去。 */
+    /** 从Camera、Photos、FilesChoose器拿到的Files:能加Attachments时(见 [ChatSession.canAttach])、Sandbox就绪时才收;读出Name和LargeSmall后挂在Input框Up方,随Down一句话Send去。 */
     fun attach(uris: List<String>, conversationId: String? = _ui.value.conversationId) {
         if (uris.isEmpty() || conversationId != _ui.value.conversationId || !session.canAttach(_ui.value)) return
         val id = session.draftConversation()
         val sharedBefore = _ui.value.sharedDraft
         val serialBefore = sharedDraftSerial
-        // 不走前台时(没接前台", "子任务的Conversations)Attachments随New任务直接开:Read file期间这条会话From了任务就不收了;走前台时有None任务在跑都收
+        // 不走前台时(没接前台、子任务的Conversations)Attachments随New任务直接开:Read file期间这条会话From了任务就不收了;走前台时有None任务在跑都收
         val wasIdle = vm.deskFor(id) == null && _ui.value.composer == ComposerMode.Idle
         scope.launch {
             val items = try { describeAttachments(uris) } catch (e: CancellationException) { throw e } catch (e: Exception) { emptyList() }

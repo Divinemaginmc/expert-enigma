@@ -13,8 +13,8 @@ import com.wangzan101.vexia_zovex.core.model.OpenAiServiceTier
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
- * 一个Model接入:属于哪个Providers([providerId])", "Model name", "Capabilities。API type类型", "Address和Name照抄所属Providers(建Model时用);
- * Key 存在ProvidersUp。这是存储内部的一层:User选「哪个Roles用哪个Model」or把Model加进组,Configuring随Choose建;没人用", "也不在任何组里就删。
+ * 一个Model接入:属于哪个Providers([providerId])、Model name、Capabilities。API type类型、Address和Name照抄所属Providers(建Model时用);
+ * Key 存在ProvidersUp。这是存储内部的一层:User选「哪个Roles用哪个Model」or把Model加进组,Configuring随Choose建;没人用、也不在任何组里就删。
  */
 data class ProviderConfig(
     val id: String,
@@ -23,13 +23,13 @@ data class ProviderConfig(
     val model: String,
     val capabilities: Capabilities,
     /** 界面UpShow的Name。 */
-    val name: String = " ",
-    /** 所属 [Provider] 的 id;为空时由 [ProviderStore.save] 按API type类型", "Address和Name归到对应Providers。 */
-    val providerId: String = " ",
+    val name: String = "",
+    /** 所属 [Provider] 的 id;为空时由 [ProviderStore.save] 按API type类型、Address和Name归到对应Providers。 */
+    val providerId: String = "",
 ) {
     /**
-     * API type类型。[OpenAiResponses] 用在Model list给某个Model写明 Responses 协议时", "预设「OpenAI」,以及AddCustomProviders时选了它;
-     * [ChatGpt] 是用 ChatGPT AccountSign in", "用套餐额度Calls的那一家:Credentials是Sign in(见 [ChatGptSession]),不是 API key。
+     * API type类型。[OpenAiResponses] 用在Model list给某个Model写明 Responses 协议时、预设「OpenAI」,以及AddCustomProviders时选了它;
+     * [ChatGpt] 是用 ChatGPT AccountSign in、用套餐额度Calls的那一家:Credentials是Sign in(见 [ChatGptSession]),不是 API key。
      * [Xai] 同样是AccountSign in(Device码),Credentials是Sign in不是 API key,Calls xAI 自己的 Responses API type。
      */
     enum class Kind {
@@ -37,7 +37,7 @@ data class ProviderConfig(
 
         /**
          * 这个API type类型发请求走哪种协议。用它筛掉API type写明了Not supported的Model,见 [com.wangzan101.vexia_zovex.settings.ui.models.ModelSetupViewModel]
-         * 的试Calls。AccountSign in的两家(ChatGpt", "Xai)都走 Responses;这两家不走那张表单的试Calls(Sign in时已经核对过),
+         * 的试Calls。AccountSign in的两家(ChatGpt、Xai)都走 Responses;这两家不走那张表单的试Calls(Sign in时已经核对过),
          * 所以这里只求写对,不影响筛谁。
          */
         val protocol: ModelProtocol
@@ -64,16 +64,16 @@ data class ProviderConfig(
 }
 
 /**
- * 一个Connected的Providers:Name", "API type类型", "Address;Key 单独加密Save。
+ * 一个Connected的Providers:Name、API type类型、Address;Key 单独加密Save。
  * [models] 是Recent一次列出的Model(「Test and save」orRefresh时Remember,和Configuring存在同一个Files里);
  * 为 null 表示还没列过,空列表表示列过但Server不提供列表(or一个也None)。
  * [sessionHeader] 是它要求放Conversations会话号的Request headers名(From预设,见 [ProviderPreset.sessionHeader]);不要的为 null。
  * [verifiedModels] 是在这家试Calls(见 [ProviderStore.probe])得到过Reply的Model name:不提供列表的Providers,Model name是Typed in的,
  * 没在这里的就没核实过(旧Versions存Down的都None,那时不提供列表的Providers不试Calls)。
- * [typedModels] 是UserTyped in", "试CallsPass后加进来的Model name(列表里None", "or这家列不出Model):Refresh列表不丢,选Model时标「Typed in」。
- * [savedUntested] 是UserSkippedTest直接存Down的一家(见 [ProviderStore.connect]):既没列过Model", "也没试Calls过,
- * 所以 [models] 是空列表", "[verifiedModels] 是空的,但那些「这家不提供列表」的Speak法对它不成立。
- * 之后OK列过一次Modelor试Pass一次就清掉(见 [ProviderStore.rememberModels]", "[ProviderStore.markVerified])。
+ * [typedModels] 是UserTyped in、试CallsPass后加进来的Model name(列表里None、or这家列不出Model):Refresh列表不丢,选Model时标「Typed in」。
+ * [savedUntested] 是UserSkippedTest直接存Down的一家(见 [ProviderStore.connect]):既没列过Model、也没试Calls过,
+ * 所以 [models] 是空列表、[verifiedModels] 是空的,但那些「这家不提供列表」的Speak法对它不成立。
+ * 之后OK列过一次Modelor试Pass一次就清掉(见 [ProviderStore.rememberModels]、[ProviderStore.markVerified])。
  */
 data class Provider(
     val id: String,
@@ -86,7 +86,7 @@ data class Provider(
     val typedModels: Set<String> = emptySet(),
     /**
      * Key 是怎么来的:用AccountGrantUse来的(目前只有 [ProviderStore.OPENROUTER_SIGN_IN])为那一家的Mark,User自己填的为 null。
-     * 标了的ProvidersDetails里是AccountSign in的Look(Sign out", "到Other party页面删 Key),不是「Change Key」。
+     * 标了的ProvidersDetails里是AccountSign in的Look(Sign out、到Other party页面删 Key),不是「Change Key」。
      */
     val signIn: String? = null,
     val savedUntested: Boolean = false,
@@ -100,7 +100,7 @@ data class Provider(
     val ttsModels: Set<String> = emptySet(),
     /**
      * User给这个Account起的备注(如「工作」「个人」),只用来Show,界面Up写成「Name(备注)」(见 ModelsCopy.providerName)。
-     * 不进 [key]", "不进 id,也不参与找同一家Providers:Change备注不会NewProviders,也碰不到 Key。没起为 null;存之前经 [cleanNickname]。
+     * 不进 [key]、不进 id,也不参与找同一家Providers:Change备注不会NewProviders,也碰不到 Key。没起为 null;存之前经 [cleanNickname]。
      */
     val nickname: String? = null,
 ) {
@@ -183,7 +183,7 @@ sealed interface ModelChoice {
     data class Group(val groupId: String) : ModelChoice
 }
 
-/** 一个Roles选了什么:一个具体Model", "一个Model groups", "Use main model,orNone(只有View image可以None)。 */
+/** 一个Roles选了什么:一个具体Model、一个Model groups、Use main model,orNone(只有View image可以None)。 */
 sealed interface RoleChoice {
     /** 用 [configId] 这条ModelConfiguring。 */
     data class Model(val configId: String) : RoleChoice
@@ -236,7 +236,7 @@ data class RoleChoices(
         ModelRole.Light -> light
     }
 
-    /** 这个Roles实际用的Configuring id:「Use main model」取Main model的;组", "None", "orMain model not chosen yet时为 null。 */
+    /** 这个Roles实际用的Configuring id:「Use main model」取Main model的;组、None、orMain model not chosen yet时为 null。 */
     fun resolveConfig(role: ModelRole): String? = when (val c = get(role)) {
         is RoleChoice.Model -> c.configId
         RoleChoice.SameAsMain -> resolveConfig(ModelRole.Main)
@@ -250,7 +250,7 @@ data class RoleChoices(
         return g == resolveGroup(second)
     }
 
-    /** 这个Roles实际用的组 id:「Use main model」取Main model的;具体Model", "None", "orMain model not chosen yet时为 null。 */
+    /** 这个Roles实际用的组 id:「Use main model」取Main model的;具体Model、None、orMain model not chosen yet时为 null。 */
     fun resolveGroup(role: ModelRole): String? = when (val c = get(role)) {
         is RoleChoice.Group -> c.groupId
         RoleChoice.SameAsMain -> resolveGroup(ModelRole.Main)
@@ -284,7 +284,7 @@ data class RoleChoices(
 
     /**
      * 指向 [validConfigs] / [validGroups] 之外的Choose退回Default:Main model变成没选,View imageNone,轻量Use main model。
-     * 组为空", "or组里NoneReadyMembers时由Calls方把它从 [validGroups] 里拿掉。
+     * 组为空、or组里NoneReadyMembers时由Calls方把它从 [validGroups] 里拿掉。
      */
     fun keepOnly(validConfigs: Set<String>, validGroups: Set<String> = emptySet()): RoleChoices {
         fun RoleChoice.gone() = when (this) {
@@ -314,12 +314,12 @@ data class RoleChoices(
 }
 
 /**
- * 建一个Model客户端时额外给的:[headers] 每个请求都带(客户端标识", "会话号,见 [ClientHeaders]);
- * [maxOutputTokens] 限制Reply长度(Connection test", "主动Capabilities的短Reply用),null 按适配器Default(Model资料写明的Up限orDefaultValue,见 [com.wangzan101.vexia_zovex.core.model.OutputLimit]);[reasoningEffort] 是这个Roles选的Thinking effort;
+ * 建一个Model客户端时额外给的:[headers] 每个请求都带(客户端标识、会话号,见 [ClientHeaders]);
+ * [maxOutputTokens] 限制Reply长度(Connection test、主动Capabilities的短Reply用),null 按适配器Default(Model资料写明的Up限orDefaultValue,见 [com.wangzan101.vexia_zovex.core.model.OutputLimit]);[reasoningEffort] 是这个Roles选的Thinking effort;
  * [thinkingTypes] 是Model list写明这个Model接受的思考方式(见 [ListedModel.thinkingTypes]),没Speak为 null;
  * [readTimeoutSeconds] 是这条Configuring单独的读超时,慢速本地Reasoning(#295)可调Large,null 用全局Default(120 秒)。
  * [promptCacheKey] 是这次请求所属Conversations的会话号([com.wangzan101.vexia_zovex.core.model.ModelSession.id]),Chat Completions 和 Responses
- * 发作 `prompt_cache_key`,让同一段Conversations的请求落到同一处", "命MediumNotes词缓存;null 不发。
+ * 发作 `prompt_cache_key`,让同一段Conversations的请求落到同一处、命MediumNotes词缓存;null 不发。
  */
 data class ClientSetup(
     val headers: Map<String, String> = emptyMap(),
@@ -335,7 +335,7 @@ data class ClientSetup(
 sealed interface ProbeResult {
     /** Model calls了试用的Tools:API type通,也会CallsTools。 */
     data object ToolCalled : ProbeResult
-    /** API type通,Model只回了话", "没CallsTools:Vexia Zovex 干活靠Tools,这个Model当不了Main model。 */
+    /** API type通,Model只回了话、没CallsTools:Vexia Zovex 干活靠Tools,这个Model当不了Main model。 */
     data object NoToolCall : ProbeResult
     /** 请求Error;[error] 带着Server端的报错。 */
     data class Failed(val error: ModelError) : ProbeResult

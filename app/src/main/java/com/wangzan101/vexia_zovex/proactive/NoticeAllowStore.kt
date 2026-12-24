@@ -10,7 +10,7 @@ import kotlinx.serialization.json.*
 /**
  * 主动CapabilitiesWhich apps to read 的Notifications:Package名白名单,自己一个 JSON Files,整份原子替Use。Default空:一个都不读。
  *
- * Files读不出来(坏了", "是Update的Versions写的)按空的算——宁可少读;但这不等于User一个都没选:[readable] 这时为 false,
+ * Files读不出来(坏了、是Update的Versions写的)按空的算——宁可少读;但这不等于User一个都没选:[readable] 这时为 false,
  * 别处不能凭这份空名单去删已经攒Down的东西(见 LearnRunner.poke)。UserDown一次Rename chat单时照常写,之后就读得出来了。
  *
  * 写不Down去(存储满了之类)时往少读的一边靠:去掉一个 App 照样在内存里Worked(这次运行里不再读它),加一个 App 不Worked;
@@ -34,7 +34,7 @@ class NoticeAllowStore(private val file: File) {
         private set
 
     /**
-     * 读不读这个 App 的Notifications。Back是不是已经存Down来了(名单本来就是这样", "Files也对得Up的,None写,算存Down来了)。
+     * 读不读这个 App 的Notifications。Back是不是已经存Down来了(名单本来就是这样、Files也对得Up的,None写,算存Down来了)。
      * 没存Down来时:去掉的照样在内存里去掉,加的不加(这个 App 本来就在名单里的不受影响,仍算成)。
      */
     @Synchronized fun setAllowed(pkg: String, allowed: Boolean): Boolean {
@@ -58,7 +58,7 @@ class NoticeAllowStore(private val file: File) {
         return false
     }
 
-    /** 整份写Down去;成了才Use内存里的那份。写不Down去(存储满了", "Directory不可写)Back false,内存里的不动。 */
+    /** 整份写Down去;成了才Use内存里的那份。写不Down去(存储满了、Directory不可写)Back false,内存里的不动。 */
     private fun persist(next: Set<String>): Boolean {
         try {
             file.parentFile?.mkdirs()
@@ -92,7 +92,7 @@ class NoticeAllowStore(private val file: File) {
     }
 }
 
-/** User选了「不读」", "名单Files却没写成的 App(只有Package名):存在Preferences里,重启后先照办。 */
+/** User选了「不读」、名单Files却没写成的 App(只有Package名):存在Preferences里,重启后先照办。 */
 interface AllowRevokes {
     var allowRevoked: Set<String>
 }

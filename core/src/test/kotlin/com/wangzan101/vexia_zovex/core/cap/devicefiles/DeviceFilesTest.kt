@@ -97,12 +97,12 @@ class DeviceFilesTest {
             assertEquals(opens, tools.promptSections(next).any { "share_file with folderPath" in it })
         }
         checkTurn(call("list_device_files", "{}"), true)
-        checkTurn(call("list_device_files", " ""{"path":"/folders/docs"}" ""), true)
+        checkTurn(call("list_device_files", """{"path":"/folders/docs"}"""), true)
         checkTurn(call("search_device_files", "{}"), true)
-        checkTurn(call("search_device_files", " ""{"path":"/folders/docs"}" ""), true)
-        checkTurn(call("list_device_files", " ""{"path":"/folders"}" ""), false)
-        checkTurn(call("list_device_files", " ""{"path":"/folders/download"}" ""), false)
-        checkTurn(call("search_device_files", " ""{"path":"/folders/download"}" ""), false)
+        checkTurn(call("search_device_files", """{"path":"/folders/docs"}"""), true)
+        checkTurn(call("list_device_files", """{"path":"/folders"}"""), false)
+        checkTurn(call("list_device_files", """{"path":"/folders/download"}"""), false)
+        checkTurn(call("search_device_files", """{"path":"/folders/download"}"""), false)
         checkTurn(call("list_device_files", "{}"), false, FakeSandbox(SandboxStatus.Unsupported("unsupported")))
     }
 
@@ -115,7 +115,7 @@ class DeviceFilesTest {
         assertFalse(tools.definitions().any { it.name == "read_file" })
         port.available = false
         assertFalse(tools.definitions().any { it.name in names })
-        val copy = call("copy_device_file", " ""{"path":"/folders/download/note.txt"}" "")
+        val copy = call("copy_device_file", """{"path":"/folders/download/note.txt"}""")
         tools.execute(copy, ActionPass())
         assertNull(port.imported)
         port.available = true
@@ -126,7 +126,7 @@ class DeviceFilesTest {
     @Test fun searchForwardsFiltersAndReportsTruncation() = runTest {
         val port = Port()
         val dispatcher = toolDispatcher(FakeScreen(), deviceFiles = port)
-        val response = dispatcher.execute(call("search_device_files", " ""{"path":"/folders/docs","name":"report","extension":"pdf","modified_after":"1700000000000","max_depth":2,"max_entries":12,"timeout_ms":500}" ""), ActionPass()).content
+        val response = dispatcher.execute(call("search_device_files", """{"path":"/folders/docs","name":"report","extension":"pdf","modified_after":"1700000000000","max_depth":2,"max_entries":12,"timeout_ms":500}"""), ActionPass()).content
         assertEquals(DeviceFileSearchQuery("/folders/docs", "report", "pdf", 1700000000000, null, 2, 12, 500), port.query)
         assertEquals("true", response.getValue("truncated").jsonPrimitive.content)
         assertEquals("max_entries", response.getValue("reason").jsonPrimitive.content)
@@ -138,27 +138,27 @@ class DeviceFilesTest {
     @Test fun searchAcceptsMultipleFoldersOrAllAndDescriptionCanBeCleared() = runTest {
         val port = Port()
         val tools = toolDispatcher(FakeScreen(), deviceFiles = port)
-        tools.execute(call("search_device_files", " ""{"paths":["/folders/a","/folders/b"]}" ""), ActionPass())
+        tools.execute(call("search_device_files", """{"paths":["/folders/a","/folders/b"]}"""), ActionPass())
         assertEquals(listOf("/folders/a", "/folders/b"), port.query?.paths)
         tools.execute(call("search_device_files", "{}"), ActionPass())
         assertNull(port.query!!.path)
         assertTrue(port.query!!.paths.isEmpty())
-        tools.execute(call("update_device_directory_description", " ""{"path":"/folders/a","description":" "}" ""), ActionPass())
-        assertEquals("/folders/a" to " ", port.saved)
+        tools.execute(call("update_device_directory_description", """{"path":"/folders/a","description":""}"""), ActionPass())
+        assertEquals("/folders/a" to "", port.saved)
     }
 
     @Test fun listAndImportForwardArgumentsAndErrors() = runTest {
         val port = Port()
         val dispatcher = toolDispatcher(FakeScreen(), deviceFiles = port, workspace = { "conversation" })
-        val list = dispatcher.execute(call("list_device_files", " ""{"path":"/folders/docs","cursor":"a","limit":2}" ""), ActionPass()).content
+        val list = dispatcher.execute(call("list_device_files", """{"path":"/folders/docs","cursor":"a","limit":2}"""), ActionPass()).content
         assertEquals(Triple("/folders/docs", "a", 2), port.listed)
         assertEquals("next", list.getValue("nextCursor").jsonPrimitive.content)
         assertEquals("/folders/docs/a.txt", list.getValue("entries").jsonArray.single().jsonObject.getValue("path").jsonPrimitive.content)
-        val copied = dispatcher.execute(call("copy_device_file", " ""{"path":"/folders/docs/a.txt"}" ""), ActionPass()).content
+        val copied = dispatcher.execute(call("copy_device_file", """{"path":"/folders/docs/a.txt"}"""), ActionPass()).content
         assertEquals("/folders/docs/a.txt" to "conversation", port.imported)
         assertEquals("/workspace/inbox/a.txt", copied.getValue("path").jsonPrimitive.content)
         port.fail = true
-        val failure = dispatcher.execute(call("copy_device_file", " ""{"path":"bad"}" ""), ActionPass()).content
+        val failure = dispatcher.execute(call("copy_device_file", """{"path":"bad"}"""), ActionPass()).content
         assertEquals("denied", failure.getValue("error").jsonPrimitive.content)
     }
 }

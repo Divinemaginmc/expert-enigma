@@ -10,17 +10,17 @@ import java.nio.channels.Channels
 import java.util.UUID
 
 /**
- * 宿主侧进出SandboxDirectory(Workspace", "SkillsDirectory", "根Files系统)的Files都过这一道。
+ * 宿主侧进出SandboxDirectory(Workspace、SkillsDirectory、根Files系统)的Files都过这一道。
  *
- * Sandbox里的命令和 Vexia Zovex 是同一个User,随时能把FilesorDirectoryUse成符号链接", "硬链接or FIFO,所以「先按路径检查", "再按路径Use」
- * 挡不住。这里每一段都相对Up一段已经Open的Directory句柄Open", "不跟随链接;Last的Files只Open一次,在句柄Up核实
- * (实际Location仍在根Directory里", "是普通Files", "只有一个硬链接),之后的读写都在这同一个句柄Up。Delete也先这样核实。
+ * Sandbox里的命令和 Vexia Zovex 是同一个User,随时能把FilesorDirectoryUse成符号链接、硬链接or FIFO,所以「先按路径检查、再按路径Use」
+ * 挡不住。这里每一段都相对Up一段已经Open的Directory句柄Open、不跟随链接;Last的Files只Open一次,在句柄Up核实
+ * (实际Location仍在根Directory里、是普通Files、只有一个硬链接),之后的读写都在这同一个句柄Up。Delete也先这样核实。
  *
- * [rel] 是根DirectoryDown的相对路径(`/` 分隔);`..`", "空字节一律算越界。错误都抛 [SandboxError],Messages里Don’t send宿主路径。
+ * [rel] 是根DirectoryDown的相对路径(`/` 分隔);`..`、空字节一律算越界。错误都抛 [SandboxError],Messages里Don’t send宿主路径。
  */
 class WorkspaceFileGate(private val sys: FdSys) {
 
-    /** 读:普通Files", "只有一个硬链接;[under] 给出时Files必须直接在 `<root>/<under>/` 里。 */
+    /** 读:普通Files、只有一个硬链接;[under] 给出时Files必须直接在 `<root>/<under>/` 里。 */
     fun openRead(root: File, rel: String, under: String? = null): GatedFile = open(root, rel, under, OpenHow.READ, createDirs = false)
 
     /** New(已有同名的报 file_exists,从不覆盖);缺的Directory(Package括根Directory本身)逐段建。 */
@@ -64,7 +64,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
     }
 
     /**
-     * 整个Use掉 [rel]:在同一Directory里写OK一份New的再Rename chat盖Up。原来那一项是链接", "FIFO or硬链接都只是被Use掉,不会写进它指向的东西。
+     * 整个Use掉 [rel]:在同一Directory里写OK一份New的再Rename chat盖Up。原来那一项是链接、FIFO or硬链接都只是被Use掉,不会写进它指向的东西。
      */
     fun replace(root: File, rel: String, bytes: ByteArray, mode: Int = 420 /* 0644 */) {
         val segs = segments(rel)
@@ -100,7 +100,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
     }
 
     /**
-     * 删掉 `<root>/<rel>` 整棵树:每一层都相对Up一层的句柄Open", "不跟随链接,链接只删链接本身。
+     * 删掉 `<root>/<rel>` 整棵树:每一层都相对Up一层的句柄Open、不跟随链接,链接只删链接本身。
      * 删的过程Medium被Use成链接的Directory不会被跟进去。Read onlyDirectory先Change成可写。
      */
     fun deleteTree(root: File, rel: String) {
@@ -117,7 +117,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
         val st = sys.lstat(dir, name) ?: return
         if (st.kind == FdStat.Kind.DIR) {
             if (depth > MAX_DEPTH) throw IOException("directory tree too deep to delete")
-            // Open前先按Name把DirectoryChange成可写(不Open", "不跟链接):Read onlyDirectory也能Open再删,而不是卡在 EACCES(#629)。
+            // Open前先按Name把DirectoryChange成可写(不Open、不跟链接):Read onlyDirectory也能Open再删,而不是卡在 EACCES(#629)。
             runCatching { sys.chmodAt(dir, name, 448 /* 0700 */) }
             val sub = try { sys.openDir(dir, name, create = false) } catch (e: FdSysException) { null }
             if (sub != null) sub.use {
@@ -200,7 +200,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
     private fun file(dir: OpenFd, name: String, how: OpenHow): OpenFd =
         try { sys.openFile(dir, name, how) } catch (e: FdSysException) { throw map(e, dirStep = false) }
 
-    /** 在句柄Up核实:实际Location就是Open它的那个Directory里的那个Name", "在根Directory里;普通Files;只有一个硬链接。 */
+    /** 在句柄Up核实:实际Location就是Open它的那个Directory里的那个Name、在根Directory里;普通Files;只有一个硬链接。 */
     private fun verify(f: OpenFd, rootReal: String, dir: OpenFd, name: String): FdStat {
         val real = f.realPath()
         if (!inside(real, rootReal) || real != dir.realPath().trimEnd('/') + "/" + name) throw outside()
@@ -231,7 +231,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
         const val OUTSIDE = "path_outside_workspace"
         private const val MAX_DEPTH = 256
 
-        /** 根DirectoryDown的各段;`..`", "空字节越界。 */
+        /** 根DirectoryDown的各段;`..`、空字节越界。 */
         fun segments(rel: String): List<String> {
             if ('\u0000' in rel) throw SandboxError(OUTSIDE, "The path is not allowed.", recoverable = true)
             return rel.split('/').filter { it.isNotEmpty() && it != "." }.onEach {

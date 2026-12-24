@@ -9,9 +9,9 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * 元素融合:页面Script的元素表(看得见", "没被盖住的才列)与 DevTools None障碍树按 backendNodeId 合成一份元素列表。纯函数。
- * - 两边都有:Name", "角色", "禁用/焦点等Status取None障碍树,Location", "可见", "遮挡取页面Script。None障碍树里被Ignore的节点不采信。
- *   Input框", "Down拉框的Name里带着已填的Value,保留页面Script的;Files控件", "内嵌页面占位的角色保留页面Script的。
+ * 元素融合:页面Script的元素表(看得见、没被盖住的才列)与 DevTools None障碍树按 backendNodeId 合成一份元素列表。纯函数。
+ * - 两边都有:Name、角色、禁用/焦点等Status取None障碍树,Location、可见、遮挡取页面Script。None障碍树里被Ignore的节点不采信。
+ *   Input框、Down拉框的Name里带着已填的Value,保留页面Script的;Files控件、内嵌页面占位的角色保留页面Script的。
  * - 只有None障碍树有:只收可交互的角色。页面Script读不到的跨源框架(它只列出一个「内嵌页面」占位)里的,
  *   框剪到占位的可见范围内,插在占位后面;页面Script读得到的文档里的(如封闭的 shadow root),要命Medium检测确认在最Up面才收。
  * - 只有页面Script有:原样保留;元素自己挂着Tap类监Listen器的纯Text/Images升为可点。
@@ -20,7 +20,7 @@ import kotlin.math.roundToInt
  */
 object ElementFusion {
     const val DEFAULT_BUDGET = 400
-    /** 只有None障碍树有的元素最多补这么多个(每个要一次取框", "一次命Medium检测)。 */
+    /** 只有None障碍树有的元素最多补这么多个(每个要一次取框、一次命Medium检测)。 */
     const val MAX_CANDIDATES = 60
     /** 最多给这么多个页面Script元素查监Listen器。 */
     const val MAX_LISTENER_PROBES = 40
@@ -28,7 +28,7 @@ object ElementFusion {
 
     /**
      * None障碍树的一个节点。[id]/[parent] 是本帧树里的节点号,[order] 是本帧树深度优先的先后;
-     * [states] 是为真的布尔/三态属性名(disabled", "focused", "readonly", "editable", "checked…)。
+     * [states] 是为真的布尔/三态属性名(disabled、focused、readonly、editable、checked…)。
      */
     data class AxNode(
         val id: String,
@@ -96,7 +96,7 @@ object ElementFusion {
     private val KEEP_PAGE_ROLES = setOf("file", "frame")
     private val NON_INTERACTIVE_ROLES = setOf("heading", "image")
 
-    /** None障碍树的角色 → 和页面Script同一套词;None语义的(generic", "StaticText…)为 null。 */
+    /** None障碍树的角色 → 和页面Script同一套词;None语义的(generic、StaticText…)为 null。 */
     fun role(ax: String): String? = when (ax) {
         "searchbox", "spinbutton" -> "textbox"
         "img" -> "image"
@@ -111,7 +111,7 @@ object ElementFusion {
 
     // ---------- 第一步:要补框的候选 ----------
 
-    /** 只有None障碍树有", "可交互", "Value得补的节点;页面Script读不到的跨源框架里的排前面。 */
+    /** 只有None障碍树有、可交互、Value得补的节点;页面Script读不到的跨源框架里的排前面。 */
     fun candidates(input: Input): List<Candidate> {
         val matched = input.pageIds.filterNotNull().toSet()
         val byFrame = input.ax.groupBy { it.frameId }.mapValues { (_, l) -> l.associateBy { it.id } }
@@ -181,7 +181,7 @@ object ElementFusion {
         return Box(r.l / k, r.t / k, r.r / k, r.b / k)
     }
 
-    /** 要查监Listen器的页面Script元素Down标:不可点的纯Text", "Images,且None障碍树也没Speak它可交互。 */
+    /** 要查监Listen器的页面Script元素Down标:不可点的纯Text、Images,且None障碍树也没Speak它可交互。 */
     fun listenerProbes(input: Input): List<Int> {
         val axById = axByBackend(input.ax)
         return input.page.indices.filter { i ->
@@ -257,7 +257,7 @@ object ElementFusion {
             else -> base.role
         }
         val axName = cut(ax.name)
-        // Input框", "Down拉框", "滑块的Name里有Value(Password框只Speak填了几位):保留页面Script的
+        // Input框、Down拉框、滑块的Name里有Value(Password框只Speak填了几位):保留页面Script的
         val valued = base.editable || base.role in setOf("textbox", "combobox", "slider") || roleOut in EDIT_ROLES
         val name = when {
             valued -> base.name.ifBlank { axName }
@@ -297,7 +297,7 @@ object ElementFusion {
             if (vis.r - vis.l < 1 || vis.b - vis.t < 1) continue
             val roleOut = role(c.node.role) ?: continue
             val name = cut(c.node.name)
-            // 页面Script那边没对Up节点号", "但其实是同一个元素(同名or可交互且Large半重合):不重复列
+            // 页面Script那边没对Up节点号、但其实是同一个元素(同名or可交互且Large半重合):不重复列
             val dup = input.page.indices.any { i ->
                 val e = input.page[i]
                 if (input.pageIds[i] != null || e.role == "frame") return@any false
@@ -305,7 +305,7 @@ object ElementFusion {
                 r.contains(vis.cx, vis.cy) && (e.name.equals(name, ignoreCase = true) || ((e.clickable || e.editable) && r.iou(vis) > 0.5))
             }
             if (dup) continue
-            // None障碍树里套着的同名可交互节点(链接里的按钮)", "同角色同名几乎同框的:只留外层/第一个
+            // None障碍树里套着的同名可交互节点(链接里的按钮)、同角色同名几乎同框的:只留外层/第一个
             val nested = keptRects.any { (k, r) ->
                 val sameName = k.item.element.name.equals(name, ignoreCase = true)
                 (sameName || name.isBlank()) && isAncestor(nodesByFrame[c.node.frameId].orEmpty(), k.node, c.node) ||
@@ -318,7 +318,7 @@ object ElementFusion {
             val r = vis.r.roundToInt()
             val b = vis.b.roundToInt()
             val el = UiElement(
-                ref = " ",
+                ref = "",
                 role = roleOut,
                 name = name,
                 centerX = ((l + r) / 2).coerceIn(0, max(0, w - 1)),
@@ -330,7 +330,7 @@ object ElementFusion {
                 scrollable = false,
                 focused = "focused" in c.node.states,
                 states = c.node.states.filter { it in UiStates.ALL }.toSet(),
-                // 只有None障碍树看得到的Input框(跨源框架", "Reading the screenScript没列的):看不出是不是Password框,按Password框算
+                // 只有None障碍树看得到的Input框(跨源框架、Reading the screenScript没列的):看不出是不是Password框,按Password框算
                 secret = !disabled && "readonly" !in c.node.states && roleOut in EDIT_ROLES,
             )
             val x = Extra(c.node, c.placeholder, Item(el, id, null, Origin.AX, c.ownerId))
@@ -351,7 +351,7 @@ object ElementFusion {
         return false
     }
 
-    /** 超预算时按「没信息量 → 纯Text等不可交互 → 可交互」的次序", "各自从后往前丢,保留的仍按原顺序。 */
+    /** 超预算时按「没信息量 → 纯Text等不可交互 → 可交互」的次序、各自从后往前丢,保留的仍按原顺序。 */
     private fun budget(all: List<Item>, budget: Int): List<Item> {
         if (all.size <= budget) return all
         fun tier(e: UiElement) = when {

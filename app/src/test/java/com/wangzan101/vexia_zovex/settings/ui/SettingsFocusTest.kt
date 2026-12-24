@@ -6,7 +6,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 页内定位请求Status机的分配", "去重消费与Reset。 */
+/** 页内定位请求Status机的分配、去重消费与Reset。 */
 class SettingsFocusTest {
     @Test
     fun requestAssignsIncreasingNoncesEvenForSameId() {

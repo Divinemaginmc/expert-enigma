@@ -41,7 +41,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlinx.coroutines.launch
 
-/** Settings › MCP servers › Server管理:View真实Tools", "启停", "Test again", "重NewGrant", "替UseCredentials", "Delete。 */
+/** Settings › MCP servers › Server管理:View真实Tools、启停、Test again、重NewGrant、替UseCredentials、Delete。 */
 @Composable
 fun McpServerManageScreen(
     store: McpServerStore,
@@ -237,8 +237,8 @@ fun McpServerManageScreen(
     }
 
     if (replacing && hasCredentials) {
-        var secretValues by remember(current.id) { mutableStateOf(secretFields.associate { it.id to " " }) }
-        var token by remember(current.id) { mutableStateOf(" ") }
+        var secretValues by remember(current.id) { mutableStateOf(secretFields.associate { it.id to "" }) }
+        var token by remember(current.id) { mutableStateOf("") }
         var saveFailed by remember(current.id) { mutableStateOf(false) }
         val hasInput = mcpReplaceCredentialCanSave(secretFields.size, secretValues, token)
         VexiaZovexDialog(
@@ -340,7 +340,7 @@ fun McpServerManageScreen(
 
 /**
  * Replace credentials弹窗的Notes文案资源：
- * - 多密钥字段预设（> 1 项）Allow只填其Medium一项", "其余留空保留CurrentValue；
+ * - 多密钥字段预设（> 1 项）Allow只填其Medium一项、其余留空保留CurrentValue；
  * - 单字段场景（Custom令牌or单密钥预设）需InputNewValue后才启用Save，避免与禁用态矛盾。
  */
 internal fun mcpReplaceCredentialHintRes(secretFieldCount: Int): Int =

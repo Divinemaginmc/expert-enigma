@@ -20,7 +20,7 @@ data class Transition(
     val offTrack: Int = 0,
 ) {
     /** 去重键：同一 (动作, 目标, 效果, 到哪屏) 是一条边，次数/跑偏另计。 */
-    fun key(): String = "$action\u0000${target ?: " "}\u0000${effect.name}\u0000${to ?: " "}"
+    fun key(): String = "$action\u0000${target ?: ""}\u0000${effect.name}\u0000${to ?: ""}"
 }
 
 /**
@@ -31,7 +31,7 @@ data class Transition(
 data class ScreenNode(
     val id: String,
     val app: String,
-    val name: String = " ",
+    val name: String = "",
     val anchors: Map<String, Int> = emptyMap(),
     val levels: Map<String, Int> = emptyMap(),
     val transitions: Map<String, Transition> = emptyMap(),
@@ -44,7 +44,7 @@ object ScreenId {
     fun of(app: String, signature: String): String {
         val bytes = MessageDigest.getInstance("SHA-256")
             .digest((app + "\u0000" + signature).toByteArray(Charsets.UTF_8))
-        return bytes.take(8).joinToString(" ") { "%02x".format(it.toInt() and 0xff) }
+        return bytes.take(8).joinToString("") { "%02x".format(it.toInt() and 0xff) }
     }
 
     /** 骨架锚点签名：稳定骨架Text去重后排序拼接。建图与自检共用同一口径。 */

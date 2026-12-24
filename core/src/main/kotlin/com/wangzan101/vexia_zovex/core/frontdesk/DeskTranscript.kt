@@ -7,11 +7,11 @@ import java.util.Base64
 
 /**
  * 「Conversations看起来什么样」的Text:存Down的每一轮和此刻On it的事,写成一段给Model看的字。
- * 前台自己看的历史([LlmBrain.seed] 用 [user]", "[vexia_zovex])", "任务板([active] 就是 [DeskBoard])和外部入口(别的 AI)拿到的是同一套写法;
- * 以后加New卡片,只要它在这里写成一行,外部就Automatic看到。不截", "不定数:一轮有多长写多长,On it的事走过的每一步都在。
+ * 前台自己看的历史([LlmBrain.seed] 用 [user]、[vexia_zovex])、任务板([active] 就是 [DeskBoard])和外部入口(别的 AI)拿到的是同一套写法;
+ * 以后加New卡片,只要它在这里写成一行,外部就Automatic看到。不截、不定数:一轮有多长写多长,On it的事走过的每一步都在。
  */
 object DeskTranscript {
-    /** 一轮里带的Files:[id] 用FilesTools取;[kind] 是 file", "image", "video", "audio。 */
+    /** 一轮里带的Files:[id] 用FilesTools取;[kind] 是 file、image、video、audio。 */
     data class Item(val id: String, val name: String, val size: Long?, val kind: String = "file")
 
     /** 存Down的一轮和它带的东西。 */
@@ -26,10 +26,10 @@ object DeskTranscript {
         return reportOf?.let { "${turn.outcome}\n[task_id $it]" } ?: turn.outcome
     }
 
-    /** 一轮写成的几行:谁Speak了什么", "Vexia Zovex Speak了什么(没Speak成的", "Speak了一半没回完的写原因)", "这一轮派出的任务", "带的Files。 */
+    /** 一轮写成的几行:谁Speak了什么、Vexia Zovex Speak了什么(没Speak成的、Speak了一半没回完的写原因)、这一轮派出的任务、带的Files。 */
     fun row(row: Row): String = buildList {
         val turn = row.turn
-        if (turn.userText.isNotBlank()) add("User${turn.via?.let { " (via $it)" } ?: " "}: ${turn.userText}")
+        if (turn.userText.isNotBlank()) add("User${turn.via?.let { " (via $it)" } ?: ""}: ${turn.userText}")
         val failure = DeskTurn.failure(turn) ?: turn.note?.takeIf { !DeskTurn.isDesk(turn) && turn.outcome.isBlank() }
         when {
             // Speak了话又没回完的(后面一步Error):Speak过的话和原因都给,和界面Up标成Error的一致
@@ -40,7 +40,7 @@ object DeskTranscript {
             failure != null -> add("Vexia Zovex could not reply: $failure")
         }
         if (turn.status == DeskTurn.STATUS) turn.deskTasks.forEach { add("  started task_id $it") }
-        row.items.forEach { add("  ${it.kind} ${it.id}: ${it.name}${it.size?.let { s -> " (${bytes(s)})" } ?: " "}") }
+        row.items.forEach { add("  ${it.kind} ${it.id}: ${it.name}${it.size?.let { s -> " (${bytes(s)})" } ?: ""}") }
     }.joinToString("\n")
 
     /** 此刻On it的事:和前台每轮看的任务板同一份;None时为 null。 */
@@ -60,8 +60,8 @@ object DeskTranscript {
 }
 
 /**
- * 外部入口按游标看「Up次之后」的New东西:New存Down的轮次", "On it的事New走的步", "Status变了的", "等User的。一步不丢,也不定数。
- * 游Mark的是看到第几轮", "每件On it的事看到第几步和当时的Status;Conversations被Change短了(EditResend", "截掉)就从头给。
+ * 外部入口按游标看「Up次之后」的New东西:New存Down的轮次、On it的事New走的步、Status变了的、等User的。一步不丢,也不定数。
+ * 游Mark的是看到第几轮、每件On it的事看到第几步和当时的Status;Conversations被Change短了(EditResend、截掉)就从头给。
  */
 object DeskFeed {
     /** 看到哪了。 */
@@ -105,7 +105,7 @@ object DeskFeed {
         }
     }
 
-    /** [since] 之后的New东西。[text] 为空串时NoneNew东西;[urgent]:有Value得马Up叫醒Calls方的(Vexia Zovex Speak了话", "有事等User", "Done)。 */
+    /** [since] 之后的New东西。[text] 为空串时NoneNew东西;[urgent]:有Value得马Up叫醒Calls方的(Vexia Zovex Speak了话、有事等User、Done)。 */
     data class Delta(val text: String, val urgent: Boolean, val cursor: Cursor)
 
     // Conversations按发话TimeInsert，迟到的Reply不一定在末尾。只逐条记Recent的Versions，避免游标随历史None限增长。
@@ -165,11 +165,11 @@ object DeskFeed {
                 DeskBoard.render(listOf(v))?.let { lines += it }
             }
         }
-        // Up次On it", "这次不在板Up的(收掉了):结局在New存Down的轮次里
+        // Up次On it、这次不在板Up的(收掉了):结局在New存Down的轮次里
         return Delta(lines.joinToString("\n"), urgent, now)
     }
 
-    /** 一件事此刻的Status记成一个词,变了就算有New东西:阶段", "排第几", "在等的事。 */
+    /** 一件事此刻的Status记成一个词,变了就算有New东西:阶段、排第几、在等的事。 */
     private fun key(v: DeskTaskView): String =
         listOfNotNull(v.state.name, v.position?.toString(), v.need?.let(::needKey)).joinToString(".")
 

@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 data class LogoCrop(val left: Int, val top: Int, val side: Int)
 
 /**
- * Custom logo:User从Photos选的一张图,居Medium裁成正方形", "边长不超过 [SIDE],存在 `files/logo/logo.webp`。
+ * Custom logo:User从Photos选的一张图,居Medium裁成正方形、边长不超过 [SIDE],存在 `files/logo/logo.webp`。
  * 重New编码,原图的 EXIF Don’t send进来。Versions号在 [FeatureFlags.logoVersion],0 是Default logo。
  * App 内和Floating capsule的 logo 跟着Use;关于页始终用原 logo。
  */
@@ -34,7 +34,7 @@ object LogoImage {
         return LogoCrop((width - side) / 2, (height - side) / 2, side)
     }
 
-    /** 读图", "裁成正方形", "存Down,OK后UseNewVersions让界面当场UseUp。读不出Back false,原来的不动。 */
+    /** 读图、裁成正方形、存Down,OK后UseNewVersions让界面当场UseUp。读不出Back false,原来的不动。 */
     suspend fun import(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO) {
         val decoded = try {
             ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->

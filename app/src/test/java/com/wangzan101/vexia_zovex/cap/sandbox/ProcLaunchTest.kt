@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** 起进程", "收Output", "兜底时限:用宿主的 /bin/sh 跑(不经启动器与 PRoot)。 */
+/** 起进程、收Output、兜底时限:用宿主的 /bin/sh 跑(不经启动器与 PRoot)。 */
 class ProcLaunchTest {
     private val env = mapOf("PATH" to "/usr/bin:/bin")
 

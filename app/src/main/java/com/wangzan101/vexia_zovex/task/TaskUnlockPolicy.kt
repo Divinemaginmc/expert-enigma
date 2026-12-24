@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.core.run.ChannelPeer
 import com.wangzan101.vexia_zovex.core.run.RunOrigin
 
 /**
- * 开跑时决定这个任务锁屏时能不能自己解锁:Scheduled task总能;界面任务", "Computer和Web版 AI 交来的任务(MCP)", "
+ * 开跑时决定这个任务锁屏时能不能自己解锁:Scheduled task总能;界面任务、Computer和Web版 AI 交来的任务(MCP)、
  * Chat软件交来的任务都跟着「Phone control › 锁屏时 › Wake and unlock」这一个开关([unlockEnabled])。实际解锁时仍重NewRead。
  * 子任务永远拿不到解锁Grant。
  *

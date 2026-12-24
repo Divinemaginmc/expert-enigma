@@ -67,7 +67,7 @@ class KnowledgeStore(private val bundled: List<KnowledgeEntry>, learnedNotes: Ma
         }
         for (d in e.domains) {
             val x = d.trim().lowercase()
-            // 域名也是英文词,一样要边界:否则 x.com 会命Medium xx.com", "zhihu.com 会命Medium nzhihu.com
+            // 域名也是英文词,一样要边界:否则 x.com 会命Medium xx.com、zhihu.com 会命Medium nzhihu.com
             if (x.length >= 3 && containsTerm(text, x)) best = maxOf(best, x.length)
         }
         return best.takeIf { it >= 0 }

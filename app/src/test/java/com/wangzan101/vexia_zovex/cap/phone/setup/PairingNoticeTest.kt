@@ -124,7 +124,7 @@ class PairingNoticeTest {
     @Test
     fun aSubmittedCodeShowsPairingUntilThePairingStarts() {
         val revoked = BuiltinShellStatus.Failed(BuiltinShellFailure.AuthorizationRevoked)
-        // 填了码", "PairingNot started yet:不按填码前的Status算,也不Until(助手原本在运行时也一样,PairingFrom后Status还会变)
+        // 填了码、PairingNot started yet:不按填码前的Status算,也不Until(助手原本在运行时也一样,PairingFrom后Status还会变)
         assertEquals(PairingNotice.Working to false, PairingNotice.follow(revoked, PairingDiscovery.Searching, repairing = false, submitted = true))
         assertEquals(PairingNotice.Working to false, PairingNotice.follow(BuiltinShellStatus.Running, PairingDiscovery.Searching, repairing = false, submitted = true))
         // 没填码时照常按Status算
@@ -156,7 +156,7 @@ class PairingNoticeTest {
             ),
             steps,
         )
-        // 找到窗口后那条是会弹", "会再提醒的
+        // 找到窗口后那条是会弹、会再提醒的
         assertEquals(PairingNotice.REALERT_MS[0], PairingNotice.realertAfter(steps[1].first!!, 0))
     }
 
@@ -170,12 +170,12 @@ class PairingNoticeTest {
     fun channelKeepsWhatWorksMigratesOldOnesAndRespectsTheUser() {
         val old = PairingChannel.IDS.first()
         val new = PairingChannel.IDS.last()
-        // 旧Versions建的", "够High:接着用,不Use id
+        // 旧Versions建的、够High:接着用,不Use id
         assertEquals(
             ChannelPlan.Use(old, PairingChannelHealth.Ready),
             PairingChannel.plan(listOf(ChannelSnapshot(old, NotificationManager.IMPORTANCE_HIGH, userSet = false))),
         )
-        // 旧Versions建得不够High", "User没动过:UseNew id 重建
+        // 旧Versions建得不够High、User没动过:UseNew id 重建
         assertEquals(
             ChannelPlan.Create(new),
             PairingChannel.plan(listOf(ChannelSnapshot(old, NotificationManager.IMPORTANCE_DEFAULT, userSet = false))),
@@ -190,7 +190,7 @@ class PairingNoticeTest {
             ChannelPlan.Use(new, PairingChannelHealth.Off),
             PairingChannel.plan(listOf(ChannelSnapshot(new, NotificationManager.IMPORTANCE_NONE, userSet = true))),
         )
-        // 最New的 id 也不够High", "又NoneUpdate的可Use:只能Notes
+        // 最New的 id 也不够High、又NoneUpdate的可Use:只能Notes
         assertEquals(
             ChannelPlan.Use(new, PairingChannelHealth.Lowered),
             PairingChannel.plan(listOf(ChannelSnapshot(new, NotificationManager.IMPORTANCE_LOW, userSet = false))),

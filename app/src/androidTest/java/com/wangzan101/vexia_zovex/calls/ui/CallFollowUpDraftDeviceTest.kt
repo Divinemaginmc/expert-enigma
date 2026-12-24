@@ -43,7 +43,7 @@ class CallFollowUpDraftDeviceTest {
         val record = CallRecord("follow-up-fixture", "Test客户", CallDirection.OUTGOING,
             1794691200000, 1794691260000, "Call ended", emptyList(),
             summary = CallSummary(purpose = "Learn more床垫采购需求", highlights = listOf("需要床垫报价"),
-                uncertainties = listOf("尺寸", "数量Unknown"), followUpDraft = draft), summaryStatus = SummaryStatus.READY)
+                uncertainties = listOf("尺寸、数量Unknown"), followUpDraft = draft), summaryStatus = SummaryStatus.READY)
         var stored = listOf(record)
         var failWrite = true
         val storage = object : CallHistory.Storage {
@@ -60,10 +60,10 @@ class CallFollowUpDraftDeviceTest {
             val records by history.state.collectAsState()
             VexiaZovexTheme {
                 Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                    CallHistorySection(records, false, { _, _ -> CallActionResult(true, " ") },
-                        { CallActionResult(true, " ") }, { CallActionResult(true, " ") }, { CallActionResult(true, " ") },
+                    CallHistorySection(records, false, { _, _ -> CallActionResult(true, "") },
+                        { CallActionResult(true, "") }, { CallActionResult(true, "") }, { CallActionResult(true, "") },
                         focusRecordId = record.id,
-                        onSaveDraft = { id, text -> CallActionResult(history.saveFollowUpDraft(id, text) == CallHistory.Result.SAVED, " ") })
+                        onSaveDraft = { id, text -> CallActionResult(history.saveFollowUpDraft(id, text) == CallHistory.Result.SAVED, "") })
                 }
             }
         }

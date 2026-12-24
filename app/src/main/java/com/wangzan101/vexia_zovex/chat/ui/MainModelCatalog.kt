@@ -50,7 +50,7 @@ interface MainModelCatalog {
     fun globalReasoningEffort(): String? = null
 }
 
-/** 全局 ProviderStore 的Read onlyDirectory；任何Configuring", "组or角色变化都NotificationsCurrentConversations重算。 */
+/** 全局 ProviderStore 的Read onlyDirectory；任何Configuring、组or角色变化都NotificationsCurrentConversations重算。 */
 class ProviderMainModelCatalog(private val store: ProviderStore) : MainModelCatalog {
     override val changes: Flow<Unit> =
         combine(store.providers, store.configs, store.groups, store.roles) { _, _, _, _ -> }

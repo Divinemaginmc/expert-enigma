@@ -11,12 +11,12 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * 点开胶囊后的扇形入口:固定四格怎么存", "读坏了怎么兜底,此刻该拼出哪几个按钮,固定四格发给哪个Conversations。纯逻辑,不读盘。
+ * 点开胶囊后的扇形入口:固定四格怎么存、读坏了怎么兜底,此刻该拼出哪几个按钮,固定四格发给哪个Conversations。纯逻辑,不读盘。
  */
 class CapsuleLauncherTest {
     @get:Rule val texts = EnglishTexts()
 
-    private val idle = CapsuleView.Shown(CapsuleKind.Idle, " ")
+    private val idle = CapsuleView.Shown(CapsuleKind.Idle, "")
     private val lastChat = CardView.Chat("c-old", title = "订票")
 
     private fun slots(items: List<ArcItem>) = items.filterIsInstance<ArcItem.Slot>().map { it.slot }
@@ -61,7 +61,7 @@ class CapsuleLauncherTest {
     }
 
     @Test fun brokenStringFallsBackToDefault() {
-        // 不是四个", "有重复", "认不出:整份回Default,不拼半份
+        // 不是四个、有重复、认不出:整份回Default,不拼半份
         assertEquals(CapsuleLauncher.DEFAULT, CapsuleLauncher.parse("AskScreen,Talk"))
         assertEquals(CapsuleLauncher.DEFAULT, CapsuleLauncher.parse("Talk,Talk,Type,Favorites"))
         assertEquals(CapsuleLauncher.DEFAULT, CapsuleLauncher.parse("x,y,z,w"))
@@ -77,7 +77,7 @@ class CapsuleLauncherTest {
     }
 
     @Test fun urgentClosesTheArc() {
-        // 扇形开着时变成急事:Collapse;不是急事", "or扇形本来就没开:不动
+        // 扇形开着时变成急事:Collapse;不是急事、or扇形本来就没开:不动
         assertTrue(CapsuleLauncher.closesOnChange(true, CapsuleKind.NeedConfirm))
         assertFalse(CapsuleLauncher.closesOnChange(true, CapsuleKind.Running))
         assertFalse(CapsuleLauncher.closesOnChange(false, CapsuleKind.NeedConfirm))
@@ -101,7 +101,7 @@ class CapsuleLauncherTest {
     }
 
     @Test fun unseenResultStaysInTheArcAfterIdle() {
-        val done = CardRun(CapsuleRun("a", "c-a", TaskState.Succeeded("OK了"), goal = "订周六的票\n两张"), CapsuleKind.Done, " ")
+        val done = CardRun(CapsuleRun("a", "c-a", TaskState.Succeeded("OK了"), goal = "订周六的票\n两张"), CapsuleKind.Done, "")
         val items = CapsuleLauncher.items(idle, null, CapsuleLauncher.DEFAULT, emptyList(), canTalk = true, unseen = listOf(done))
         assertEquals(ArcItem.Result(CapsuleKind.Done, "订周六的票 两张", "c-a"), items[0])
         assertEquals("看结果 · 订周六的票 两张 · Done", CapsuleLauncher.statusLabel((items[0] as ArcItem.Result).status))
@@ -117,7 +117,7 @@ class CapsuleLauncherTest {
     }
 
     @Test fun noticeStatusCarriesCount() {
-        val view = CapsuleView.Shown(CapsuleKind.Notice, " ", count = 3)
+        val view = CapsuleView.Shown(CapsuleKind.Notice, "", count = 3)
         val items = CapsuleLauncher.items(view, null, CapsuleLauncher.DEFAULT, emptyList(), canTalk = true)
         assertEquals(ArcItem.Status(CapsuleKind.Notice, null, 3), items[0])
     }
@@ -135,7 +135,7 @@ class CapsuleLauncherTest {
     }
 
     @Test fun deletedSavedTaskNeverDropsAnEntry() {
-        // 这个Location的Default入口(Type)已经在别格:不撞", "不少一格,Use成还没用Up的Ask about this screen
+        // 这个Location的Default入口(Type)已经在别格:不撞、不少一格,Use成还没用Up的Ask about this screen
         val mine = listOf(LaunchSlot(LaunchEntry.Type), LaunchSlot(LaunchEntry.Talk), LaunchSlot(LaunchEntry.Saved, "gone"), LaunchSlot(LaunchEntry.Favorites))
         assertEquals(
             listOf(LaunchEntry.Type, LaunchEntry.Talk, LaunchEntry.AskScreen, LaunchEntry.Favorites),
@@ -155,7 +155,7 @@ class CapsuleLauncherTest {
         assertEquals(listOf(LaunchSlot(LaunchEntry.AskScreen), LaunchSlot(LaunchEntry.Type), LaunchSlot(LaunchEntry.Favorites), LaunchSlot(LaunchEntry.NewChat)),
             CapsuleLauncher.resolve(mine, emptyList(), canTalk = false))
         assertEquals(4, slots(CapsuleLauncher.items(idle, null, mine, emptyList(), canTalk = false)).size)
-        // Default入口都占了", "New chat也在别格:接着往后找(Voice call)
+        // Default入口都占了、New chat也在别格:接着往后找(Voice call)
         val more = listOf(LaunchSlot(LaunchEntry.AskScreen), LaunchSlot(LaunchEntry.NewChat), LaunchSlot(LaunchEntry.Type), LaunchSlot(LaunchEntry.Saved, "gone"))
         val noTalk = listOf(LaunchSlot(LaunchEntry.Favorites)) + more.drop(1)
         assertEquals(LaunchSlot(LaunchEntry.Talk), CapsuleLauncher.resolve(more, emptyList(), canTalk = true)[3])
@@ -184,10 +184,10 @@ class CapsuleLauncherTest {
 
     @Test fun unpinningADeletedMiniAppFillsTheSlotWithAFreeEntry() {
         val mine = listOf(LaunchSlot(LaunchEntry.MiniApp, "ledger-3f9a"), LaunchSlot(LaunchEntry.Talk), LaunchSlot(LaunchEntry.Type), LaunchSlot(LaunchEntry.Favorites))
-        // 删Mini apps时那一格存成还不在四格里的Default入口,和Settings页", "扇形按「删了」算出来的一样
+        // 删Mini apps时那一格存成还不在四格里的Default入口,和Settings页、扇形按「删了」算出来的一样
         assertEquals(CapsuleLauncher.resolve(mine, emptyList(), canTalk = true, miniApps = emptyMap()), CapsuleLauncher.unpin(mine, "ledger-3f9a", canTalk = true))
         assertEquals(LaunchSlot(LaunchEntry.AskScreen), CapsuleLauncher.unpin(mine, "ledger-3f9a", canTalk = true)[0])
-        // 别的Mini apps", "Saved tasks那格不动;没钉着时原样Back
+        // 别的Mini apps、Saved tasks那格不动;没钉着时原样Back
         val two = listOf(LaunchSlot(LaunchEntry.MiniApp, "a-0001"), LaunchSlot(LaunchEntry.MiniApp, "b-0002"), LaunchSlot(LaunchEntry.Saved, "t1"), LaunchSlot(LaunchEntry.Type))
         assertEquals(listOf(LaunchSlot(LaunchEntry.MiniApp, "a-0001"), LaunchSlot(LaunchEntry.AskScreen), LaunchSlot(LaunchEntry.Saved, "t1"), LaunchSlot(LaunchEntry.Type)),
             CapsuleLauncher.unpin(two, "b-0002", canTalk = true))
@@ -202,11 +202,11 @@ class CapsuleLauncherTest {
         for (kind in listOf(CapsuleKind.Idle, CapsuleKind.Running, CapsuleKind.Held, CapsuleKind.Done, CapsuleKind.Failed, CapsuleKind.KeptPage, CapsuleKind.Notice)) {
             assertEquals(kind.name, "Open shortcuts", CapsuleLauncher.tapLabel(kind, noteOpensVexiaZovex = false))
         }
-        // 急事", "交到You手Up时照旧直接Expand卡片,Speak法不变
+        // 急事、交到You手Up时照旧直接Expand卡片,Speak法不变
         for (kind in listOf(CapsuleKind.NeedConfirm, CapsuleKind.NeedAnswer, CapsuleKind.NeedTakeover, CapsuleKind.NeedStep, CapsuleKind.HandedOver)) {
             assertEquals(kind.name, "Expand this task", CapsuleLauncher.tapLabel(kind, noteOpensVexiaZovex = false))
         }
-        // 胶囊Up闪着一句", "点它Open Vexia Zovex 时照旧
+        // 胶囊Up闪着一句、点它Open Vexia Zovex 时照旧
         assertEquals("Open Vexia Zovex", CapsuleLauncher.tapLabel(CapsuleKind.Idle, noteOpensVexiaZovex = true))
     }
 
@@ -225,7 +225,7 @@ class CapsuleLauncherTest {
         assertEquals("See progress", CapsuleLauncher.statusLabel(ArcItem.Status(CapsuleKind.Running, null)))
         assertEquals("See progress", CapsuleLauncher.statusLabel(ArcItem.Status(CapsuleKind.Held, "  ")))
         assertEquals("看结果 · Done", CapsuleLauncher.statusLabel(ArcItem.Status(CapsuleKind.Done, null)))
-        assertEquals("看结果 · Could not finish it", CapsuleLauncher.statusLabel(ArcItem.Status(CapsuleKind.Failed, " ")))
+        assertEquals("看结果 · Could not finish it", CapsuleLauncher.statusLabel(ArcItem.Status(CapsuleKind.Failed, "")))
     }
 
     @Test fun targetIsFreshWhileATaskIsActive() {
@@ -239,7 +239,7 @@ class CapsuleLauncherTest {
 
     @Test fun savedTaskWithoutBlanksIsSentStraightAway() {
         assertEquals(SavedAction.Send, CapsuleLauncher.savedAction(RecommendedTask("t", "查Delivery", "查Delivery", fillIn = false)))
-        // 标了要填", "Notes词里却None待填的空:None可填的,照样Send now(和Conversations页一样)
+        // 标了要填、Notes词里却None待填的空:None可填的,照样Send now(和Conversations页一样)
         assertEquals(SavedAction.Send, CapsuleLauncher.savedAction(RecommendedTask("t", "查Delivery", "查Delivery", fillIn = true)))
     }
 
@@ -258,7 +258,7 @@ class CapsuleLauncherTest {
     }
 
     @Test fun launchIsDroppedWhenTheCapsuleTurnsUrgentOrGoes() {
-        // 读盘那一Down胶囊变成了急事", "交到You手Up,or者没了:这一Down不算了
+        // 读盘那一Down胶囊变成了急事、交到You手Up,or者没了:这一Down不算了
         listOf(CapsuleKind.NeedConfirm, CapsuleKind.NeedAnswer, CapsuleKind.NeedStep, CapsuleKind.NeedTakeover, CapsuleKind.HandedOver)
             .forEach { assertFalse(it.name, CapsuleLauncher.keepsLaunch(it)) }
         assertFalse(CapsuleLauncher.keepsLaunch(null))
@@ -290,7 +290,7 @@ class CapsuleLauncherTest {
     @Test fun candidatesSkipWhatIsAlreadyInTheFour() {
         val saved = listOf(RecommendedTask("t1", "查Delivery", "查Delivery"), RecommendedTask("t2", "订外卖", "订外卖"))
         val mine = listOf(LaunchSlot(LaunchEntry.Type), LaunchSlot(LaunchEntry.NewChat), LaunchSlot(LaunchEntry.Saved, "t2"), LaunchSlot(LaunchEntry.Favorites))
-        // New chat", "Voice call", "教 Vexia Zovex", "Open Vexia Zovex", "每条Saved tasks", "Default四个里不在四格的;已在四格里的都不列
+        // New chat、Voice call、教 Vexia Zovex、Open Vexia Zovex、每条Saved tasks、Default四个里不在四格的;已在四格里的都不列
         assertEquals(
             listOf(
                 LaunchSlot(LaunchEntry.VoiceCall), LaunchSlot(LaunchEntry.Teach), LaunchSlot(LaunchEntry.OpenVexiaZovex),
@@ -306,7 +306,7 @@ class CapsuleLauncherTest {
             listOf(LaunchSlot(LaunchEntry.NewChat), LaunchSlot(LaunchEntry.Talk), LaunchSlot(LaunchEntry.Type), LaunchSlot(LaunchEntry.Favorites)),
             CapsuleLauncher.replace(four, 0, LaunchSlot(LaunchEntry.NewChat)),
         )
-        // Use成别格已有的", "越界:原样不动,存Down的总是四个不重复的
+        // Use成别格已有的、越界:原样不动,存Down的总是四个不重复的
         assertEquals(four, CapsuleLauncher.replace(four, 0, LaunchSlot(LaunchEntry.Talk)))
         assertEquals(four, CapsuleLauncher.replace(four, 4, LaunchSlot(LaunchEntry.NewChat)))
         assertEquals(four, CapsuleLauncher.replace(four, -1, LaunchSlot(LaunchEntry.NewChat)))
@@ -317,7 +317,7 @@ class CapsuleLauncherTest {
         val keys = four.map(CapsuleLauncher::key)
         assertEquals(listOf("Type", "Saved:t1", "Talk", "Favorites"), keys)
         assertEquals(listOf(four[1], four[0], four[2], four[3]), CapsuleLauncher.reorder(four, listOf(keys[1], keys[0], keys[2], keys[3])))
-        // 不是这四格的一种排法(少了", "多了", "认不出):原样不动
+        // 不是这四格的一种排法(少了、多了、认不出):原样不动
         assertEquals(four, CapsuleLauncher.reorder(four, keys.take(3)))
         assertEquals(four, CapsuleLauncher.reorder(four, listOf(keys[0], keys[0], keys[2], keys[3])))
         assertEquals(four, CapsuleLauncher.reorder(four, listOf("NewChat", keys[1], keys[2], keys[3])))
@@ -327,7 +327,7 @@ class CapsuleLauncherTest {
         assertEquals(CapsuleLongPress.Talk, CapsuleLauncher.longPress(canTalk = true, holdToTalk = true))
         // 关了「Hold capsule to talk」:Long-pressing什么都不做(不Talk,也不当成点了一DownExpand扇形)
         assertEquals(CapsuleLongPress.Ignore, CapsuleLauncher.longPress(canTalk = true, holdToTalk = false))
-        // 本来就Speak不了话(Voice inputNone", "那一条", "藏在边Up):照旧是点按
+        // 本来就Speak不了话(Voice inputNone、那一条、藏在边Up):照旧是点按
         assertEquals(CapsuleLongPress.Tap, CapsuleLauncher.longPress(canTalk = false, holdToTalk = true))
         assertEquals(CapsuleLongPress.Tap, CapsuleLauncher.longPress(canTalk = false, holdToTalk = false))
     }

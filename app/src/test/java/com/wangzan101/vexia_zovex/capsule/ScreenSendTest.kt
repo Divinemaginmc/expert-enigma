@@ -8,15 +8,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 截屏Preview发进哪个Conversations", "带屏幕的话在列表里怎么Nickname。 */
+/** 截屏Preview发进哪个Conversations、带屏幕的话在列表里怎么Nickname。 */
 class ScreenSendTest {
     @get:Rule val texts = EnglishTexts()
 
     private fun run(key: String, conversation: String, state: TaskState, kind: CapsuleKind, onScreen: Boolean = false) =
-        CardRun(CapsuleRun(key, conversation, state, goal = "g", onScreen = onScreen), kind, " ")
+        CardRun(CapsuleRun(key, conversation, state, goal = "g", onScreen = onScreen), kind, "")
 
     @Test fun screenGoesToTheConversationTheCardShows() {
-        val running = run("a", "c1", TaskState.Running(1, " "), CapsuleKind.Running, onScreen = true)
+        val running = run("a", "c1", TaskState.Running(1, ""), CapsuleKind.Running, onScreen = true)
         val done = run("b", "c2", TaskState.Succeeded("OK"), CapsuleKind.Done)
         assertEquals("c1", CapsuleCards.conversationOf(CapsuleCards.of(listOf(running), null)!!))
         assertEquals("c2", CapsuleCards.conversationOf(CapsuleCards.of(listOf(done), null)!!))
@@ -31,7 +31,7 @@ class ScreenSendTest {
     }
 
     @Test fun inputKindDecidesHowTheScreenIsSent() {
-        val running = run("a", "c1", TaskState.Running(1, " "), CapsuleKind.Running, onScreen = true)
+        val running = run("a", "c1", TaskState.Running(1, ""), CapsuleKind.Running, onScreen = true)
         assertEquals(CardInputKind.Steer, CapsuleCards.input(CapsuleCards.of(listOf(running), null)!!)!!.kind)
         val asking = run("b", "c2", TaskState.WaitingInput("记一笔吗?", listOf("记一笔", "None")), CapsuleKind.NeedAnswer)
         assertEquals(CardInputKind.Answer, CapsuleCards.input(CapsuleCards.of(listOf(asking), null)!!)!!.kind)

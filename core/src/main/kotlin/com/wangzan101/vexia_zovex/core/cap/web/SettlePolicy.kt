@@ -30,7 +30,7 @@ object SettlePolicy {
     }
 
     /**
-     * 读页之前等正文稳定(不只是页面安静:懒加载", "分批渲染时 DOM 可能一会儿静一会儿动)。
+     * 读页之前等正文稳定(不只是页面安静:懒加载、分批渲染时 DOM 可能一会儿静一会儿动)。
      * 每隔 [intervalMs] 取一次正文的(长度, 摘要),连续 [stableIntervals] 次都和Up一次一样算稳定;
      * 还一个字都None时要连续 [emptyIntervals] 次(页面多半还在加载)。到 [capMs] 还不稳定Back false;取不到样本也Back false。
      */

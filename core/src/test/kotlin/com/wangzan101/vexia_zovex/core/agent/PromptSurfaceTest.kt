@@ -26,7 +26,7 @@ import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 import com.wangzan101.vexia_zovex.core.learn.knowledge.KnowledgeStore
 
 /**
- * Model能看到的AllNotes词表面:每种Capabilities组合的完整系统Notes词", "每个Tools的定义(Name", "Speak明", "参数 schema)", "
+ * Model能看到的AllNotes词表面:每种Capabilities组合的完整系统Notes词、每个Tools的定义(Name、Speak明、参数 schema)、
  * 内部角色的Notes词。金样在 core/src/test/resources/prompt-surface/;重构前后必须一字不差。
  * 重NewGenerate:./gradlew :core:test --tests '*PromptSurface*' -PupdateSnapshots
  */
@@ -36,7 +36,7 @@ class PromptSurfaceTest {
         override fun save(items: List<MemoryItem>) {}
     }
 
-    /** 有Mini appsCapabilities", "但一个Mini apps都None:开局只多 miniapp_open 的入口。 */
+    /** 有Mini appsCapabilities、但一个Mini apps都None:开局只多 miniapp_open 的入口。 */
     private object NoMiniApps : com.wangzan101.vexia_zovex.core.miniapp.MiniAppPort {
         override fun list() = emptyList<com.wangzan101.vexia_zovex.core.miniapp.IndexApp>()
         override fun card(id: String): String? = null
@@ -80,7 +80,7 @@ class PromptSurfaceTest {
                     runSpec = com.wangzan101.vexia_zovex.core.run.RunSpec(com.wangzan101.vexia_zovex.core.run.RunId("t"), "t", "thread",
                         priorTurns = listOf(Turn("之前", "OK", "succeeded", runId = "r1"))),
                     childHost = com.wangzan101.vexia_zovex.core.run.ChildRunHost { spec, _ ->
-                        com.wangzan101.vexia_zovex.core.run.ChildResult(spec.id, com.wangzan101.vexia_zovex.core.run.ChildPhase.Completed, " ") },
+                        com.wangzan101.vexia_zovex.core.run.ChildResult(spec.id, com.wangzan101.vexia_zovex.core.run.ChildPhase.Completed, "") },
                     runRecords = NoRecords,
                     miniapps = NoMiniApps,
                 )
@@ -112,8 +112,8 @@ class PromptSurfaceTest {
     }
 
     /**
-     * 分层之后各情形Down第一次请求的全貌(系统Notes词 + 每个Tools的定义全文),组合同 everything", "按产品路径不给确认Tools:
-     * chat 只Chat(都收着)", "phone / web Up一轮用过那一组(开局Expand)", "all 三组都Expand。LargeSmall另写进 layers/sizes。
+     * 分层之后各情形Down第一次请求的全貌(系统Notes词 + 每个Tools的定义全文),组合同 everything、按产品路径不给确认Tools:
+     * chat 只Chat(都收着)、phone / web Up一轮用过那一组(开局Expand)、all 三组都Expand。LargeSmall另写进 layers/sizes。
      */
     @Test fun layeredSurfaces() {
         val c = combos.getValue("everything")
@@ -126,7 +126,7 @@ class PromptSurfaceTest {
             val system = m.system!!.toByteArray().size
             val tools = m.tools.sumOf { (it.name + it.description + it.parametersJsonSchema).toByteArray().size }
             val tokens = TokenEstimate.of(listOf(com.wangzan101.vexia_zovex.core.model.Message(com.wangzan101.vexia_zovex.core.model.Role.User,
-                listOf(Part.Text(m.system!! + m.tools.joinToString(" ") { it.name + it.description + it.parametersJsonSchema })), com.wangzan101.vexia_zovex.core.model.Author.Vexia Zovex)))
+                listOf(Part.Text(m.system!! + m.tools.joinToString("") { it.name + it.description + it.parametersJsonSchema })), com.wangzan101.vexia_zovex.core.model.Author.Vexia Zovex)))
             sizes.appendLine("$name: system $system bytes, ${m.tools.size} tools $tools bytes, total ${system + tools} bytes, ~$tokens tokens")
         }
         print(sizes)
@@ -142,7 +142,7 @@ class PromptSurfaceTest {
         PromptSurface.check("persona/layer", com.wangzan101.vexia_zovex.core.prompt.PersonaPrompt.layer("TestPersona", "先给Conclusion,再Expand;少用感叹号。")!!)
     }
 
-    /** Change了Nickname之后Model多看到", "看到不一样的那几段:身份那一段", "「Vexia Zovex 是 App 的Name」的Speak明", "Persona层的固定头。 */
+    /** Change了Nickname之后Model多看到、看到不一样的那几段:身份那一段、「Vexia Zovex 是 App 的Name」的Speak明、Persona层的固定头。 */
     @Test fun personaRenamed() {
         val identity = SystemPrompt.identity("辉夜").substringBefore("\n\nPrinciples:")
         val layer = com.wangzan101.vexia_zovex.core.prompt.PersonaPrompt.layer("TestPersona", "先给Conclusion。", assistant = "辉夜")!!.substringBefore("\n\nWhat the persona may change")

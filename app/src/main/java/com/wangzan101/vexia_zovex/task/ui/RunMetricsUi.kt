@@ -90,7 +90,7 @@ object RunMetricsCopy {
     fun share(ms: Long, totalMs: Long): String =
         if (totalMs <= 0) duration(ms) else "${duration(ms)} · ${UsageCopy.percent(ms.toDouble() / totalMs)}"
 
-    /** 点开后的细目:Time去向", "token", "Steps与次数。 */
+    /** 点开后的细目:Time去向、token、Steps与次数。 */
     fun breakdown(m: RunMetrics): List<Pair<String, String>> = buildList {
         add(MODEL to share(m.modelMs, m.totalMs))
         add(OBSERVE to share(m.observeMs, m.totalMs))
@@ -131,7 +131,7 @@ object RunMetricsCopy {
     private fun ratio(a: Long, b: Long) = if (b <= 0) 0.0 else a.toDouble() / b
 }
 
-/** 「See how it went」顶Up的一行Small结;TappingExpandTime去向", "token 和Steps。 */
+/** 「See how it went」顶Up的一行Small结;TappingExpandTime去向、token 和Steps。 */
 @Composable
 fun RunMetricsSummary(m: RunMetrics) {
     val c = VexiaZovexTheme.colors

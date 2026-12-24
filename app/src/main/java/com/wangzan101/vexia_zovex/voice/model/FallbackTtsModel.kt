@@ -25,7 +25,7 @@ internal class FallbackTtsModel(
     override val name: String get() = head.name
     override val capabilities: TtsCapabilities get() = head.capabilities
 
-    /** 建OKModel按「第几个 + 哪把密钥」留着:系统引擎", "HTTP 客户端不必每句话重建。 */
+    /** 建OKModel按「第几个 + 哪把密钥」留着:系统引擎、HTTP 客户端不必每句话重建。 */
     private val built = mutableMapOf<Pair<Int, String>, TtsModel>()
 
     @Synchronized

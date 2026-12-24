@@ -70,7 +70,7 @@ class PlanRunsInFlightTest {
         assertTrue(planRunsInFlight(snap(w("p1", 1, TriggerWindowState.Delivered), w("p1", 2, TriggerWindowState.Unknown))))
     }
 
-    // 「Result needs checking」有的永远定不Down来（派发Forward程重启", "派发Error）：页面开着也不能一直每 2 秒重读。
+    // 「Result needs checking」有的永远定不Down来（派发Forward程重启、派发Error）：页面开着也不能一直每 2 秒重读。
     // 从头一次看到它Unknown算起过了Up限就当它定Down了；之后又冒出来的New一次照样重读
     @Test fun aResultThatNeverGetsConfirmedStopsTheRefreshAfterAWhile() {
         val runs = PlanRunsInFlight(pendingMaxMs = 60_000L)

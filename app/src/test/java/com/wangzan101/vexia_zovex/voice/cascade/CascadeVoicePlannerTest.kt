@@ -28,7 +28,7 @@ class CascadeVoicePlannerTest {
         private val queue = ArrayDeque(texts.toList())
         override fun invoke(feed: FeedRecorder): SpeechSession {
             feed.start()
-            val text = queue.removeFirstOrNull() ?: " "
+            val text = queue.removeFirstOrNull() ?: ""
             return object : SpeechSession {
                 val out = Channel<SpeechEvent>(Channel.UNLIMITED)
                 override val events: Flow<SpeechEvent> = out.receiveAsFlow()
@@ -81,7 +81,7 @@ class CascadeVoicePlannerTest {
         pcm.toList().chunked(640).forEach { sendPcm16(it.toByteArray()) }
     }
 
-    private fun List<VolcRealtimeEvent>.spoken() = filterIsInstance<VolcRealtimeEvent.AssistantTranscript>().joinToString(" ") { it.delta }
+    private fun List<VolcRealtimeEvent>.spoken() = filterIsInstance<VolcRealtimeEvent.AssistantTranscript>().joinToString("") { it.delta }
 
     @Test
     fun `a prepared line is spoken without asking the model and both sides are remembered`() = runTest {
@@ -107,7 +107,7 @@ class CascadeVoicePlannerTest {
         val (session, events) = session(brain, Listen("嗯"), Planner(PlannedTurn.Quiet))
         session.talk()
         advanceUntilIdle()
-        assertEquals(" ", events.spoken())
+        assertEquals("", events.spoken())
         assertEquals(listOf("嗯"), brain.heard)
         assertEquals(emptyList<String>(), brain.replied)
         session.close()
@@ -131,7 +131,7 @@ class CascadeVoicePlannerTest {
         val (session, events) = session(Brain("[Ignore]"), Listen("妈You把电视关Small点"), marks = listOf("[Ignore]", "【Ignore】"))
         session.talk()
         advanceUntilIdle()
-        assertEquals(" ", events.spoken())
+        assertEquals("", events.spoken())
         session.close()
     }
 

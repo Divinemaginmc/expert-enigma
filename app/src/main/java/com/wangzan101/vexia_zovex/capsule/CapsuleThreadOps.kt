@@ -18,7 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import com.wangzan101.vexia_zovex.capsule.CapsuleController.Companion.IME_SHRINK_JUMP_DP
 
-// 胶囊:空闲Conversations的加载", "翻历史与Scheduled淡出
+// 胶囊:空闲Conversations的加载、翻历史与Scheduled淡出
 /** 点开空闲图标:先读User此刻在哪个Conversations([loadIdle]),再Expand(来回由 [updateThread] 读)。 */
 internal fun CapsuleController.openIdle(): Job =
     scope.launch {
@@ -43,7 +43,7 @@ internal suspend fun CapsuleController.loadIdle(): CardView.Chat = withContext(D
 }
 
 /**
- * Conversations卡片要的来回:Use了Conversations从头读(先读Recent [CapsuleThreads.PAGE] 轮);这个Conversations里的任务出现", "Until", "拿掉时重读Remember的轮次
+ * Conversations卡片要的来回:Use了Conversations从头读(先读Recent [CapsuleThreads.PAGE] 轮);这个Conversations里的任务出现、Until、拿掉时重读Remember的轮次
  * (任务Until后那一轮才记进Conversations);其余时候只按此刻的任务重排(在Answer的字跟着长)。不是Conversations卡片时清掉。
  */
 internal fun CapsuleController.updateThread(chat: CardView.Chat?, runs: List<CapsuleRun>) {
@@ -114,7 +114,7 @@ internal fun CapsuleController.loadEarlier() {
     loadPast(id)
 }
 
-/** 跟着User屏幕Up的Input法:弹出", "Collapse", "变High时重New摆。卡片只按这一轮Maximum的Look摆,Type时不跟着候选行反复变(见 [cardImeTop])。 */
+/** 跟着User屏幕Up的Input法:弹出、Collapse、变High时重New摆。卡片只按这一轮Maximum的Look摆,Type时不跟着候选行反复变(见 [cardImeTop])。 */
 internal fun CapsuleController.watchIme(service: ScreenAccessibility) {
     imeJob?.cancel()
     imeJob = scope.launch {
@@ -126,7 +126,7 @@ internal fun CapsuleController.watchIme(service: ScreenAccessibility) {
     }
 }
 
-/** 到了ModelSpeak的时刻再算一次(Use句", "办完后缩Small", "消失)。 */
+/** 到了ModelSpeak的时刻再算一次(Use句、办完后缩Small、消失)。 */
 internal fun CapsuleController.schedule(at: Long?) {
     tick?.cancel()
     tick = at?.let { t ->
@@ -149,8 +149,8 @@ internal fun CapsuleController.fade() {
     val idleFor = if (lastActive == 0L) CapsuleFade.IDLE_MS else (System.currentTimeMillis() - lastActive).coerceAtLeast(0L)
     val wantHidden = CapsuleEdge.hidden(last?.hideAtEdge == true, v.kind, v.pill, v.needCount,
         expanded || arcOpen || capturing, dragging, talk.active, note != null, idleFor)
-    // Collapse:先让一颗放一遍Collapse动效([OverlayMotion] 的 open=false),播完由 [finishTuck] 挪窗口", "Down一帧Use半圆;
-    // Collapse过程Medium又醒了(点它", "拖它", "来了New事项)就把动效放回去
+    // Collapse:先让一颗放一遍Collapse动效([OverlayMotion] 的 open=false),播完由 [finishTuck] 挪窗口、Down一帧Use半圆;
+    // Collapse过程Medium又醒了(点它、拖它、来了New事项)就把动效放回去
     if (tucking && !wantHidden) tucking = false
     if (tuckPending && !wantHidden) {
         // 刚OK在Use半圆之前那一帧醒了:窗口挪回停靠位,不Use半圆
@@ -183,7 +183,7 @@ internal fun CapsuleController.finishTuck() {
     tuckPending = true
     place()
     tuckJob?.cancel()
-    // 浮层收不到Down一帧时也Change过去:不能一直停在"一颗已经淡没了", "半圆还没出来"
+    // 浮层收不到Down一帧时也Change过去:不能一直停在"一颗已经淡没了、半圆还没出来"
     tuckJob = scope.launch {
         delay(CapsuleController.TUCK_COMMIT_MS)
         commitTuck()

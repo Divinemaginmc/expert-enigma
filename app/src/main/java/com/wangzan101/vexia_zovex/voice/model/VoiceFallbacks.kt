@@ -40,7 +40,7 @@ object VoiceFallbacks {
 
     /**
      * Change第 [slot] 位:[ref] 为 null 是撤掉这一位(后面的往前补);已在链里的是移到目标位(不重复占位);
-     * New的在目标位有人时替Use", "链没满时接在末尾。越界or链满Back null。
+     * New的在目标位有人时替Use、链没满时接在末尾。越界or链满Back null。
      */
     fun set(chain: List<VoiceModelRef>, slot: Int, ref: VoiceModelRef?): List<VoiceModelRef>? {
         if (slot < 0 || slot >= MAX) return null
@@ -60,7 +60,7 @@ object VoiceFallbacks {
     fun moved(chain: List<VoiceModelRef>, from: Int, to: Int): List<VoiceModelRef>? = movedFallbacks(chain, from, to)
 
     /**
-     * 存之前收拾一遍:去重,去掉链头 [primary] 自己", "Capabilities不对的", "[usable] Speak已经不在Directory里or不能进链的,截到 [MAX]。
+     * 存之前收拾一遍:去重,去掉链头 [primary] 自己、Capabilities不对的、[usable] Speak已经不在Directory里or不能进链的,截到 [MAX]。
      */
     fun normalized(
         chain: List<VoiceModelRef>,
@@ -77,9 +77,9 @@ object VoiceFallbacks {
 
 /**
  * Voice这一步Error后要不Change链Up的Next match:判断只有这一处。ProvidersBack的错误([ModelError],可能被Voice层Package了一层)
- * 交给ConversationsModel链同一个判断 [FailoverPolicy.canFailover](限流", "5xx", "网络", "鉴权", "额度", "Model不在……Use;
- * Content被拒", "请求不对", "Reply解析不了不Use)。Voice自己的分类里:超时", "网络", "限流", "鉴权", "这个Model没配OK
- * (缺Credentials", "缺Address)", "DeviceUp的引擎不在,都是这个Model/Account的事,Use;Cancel", "Reply解析不了不Use。
+ * 交给ConversationsModel链同一个判断 [FailoverPolicy.canFailover](限流、5xx、网络、鉴权、额度、Model不在……Use;
+ * Content被拒、请求不对、Reply解析不了不Use)。Voice自己的分类里:超时、网络、限流、鉴权、这个Model没配OK
+ * (缺Credentials、缺Address)、DeviceUp的引擎不在,都是这个Model/Account的事,Use;Cancel、Reply解析不了不Use。
  */
 object VoiceFailover {
     fun canTryNext(error: Throwable): Boolean {
@@ -102,7 +102,7 @@ object VoiceFailover {
 
     /**
      * 按 [candidates] 的顺序试:每个先 [resolve](读Account;没配OK备援直接Skipped,链头没配OK照常抛),再 [attempt]。
-     * Error了 [canTryNext] SpeakUse", "且 [mayContinue] 还Allow(比如流式Read aloud还没交出Sound)才试Next match;
+     * Error了 [canTryNext] SpeakUse、且 [mayContinue] 还Allow(比如流式Read aloud还没交出Sound)才试Next match;
      * 都不行抛Last一次真正Send去的请求的错误,没Send去过才抛Configuring错误。
      */
     suspend fun <C, M, T> run(

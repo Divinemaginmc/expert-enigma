@@ -80,7 +80,7 @@ class ReadAloudTest {
         val requests = streamingRequests(text)
 
         assertEquals(first, requests.first().text)
-        assertEquals(text, requests.joinToString(" ") { it.text })
+        assertEquals(text, requests.joinToString("") { it.text })
     }
 
     /** 不限字数:再长的Answer也整条读完;不能流式的Model同样分段,每段都在单次请求的长度以内。 */
@@ -90,7 +90,7 @@ class ReadAloudTest {
             val requests = streamingRequests(text, model)
             assertTrue(text.length > 4000)
             assertTrue(requests.size > 10)
-            assertEquals(text.replace(Regex("\\s+"), " "), requests.joinToString(" ") { it.text }.replace(Regex("\\s+"), " "))
+            assertEquals(text.replace(Regex("\\s+"), ""), requests.joinToString("") { it.text }.replace(Regex("\\s+"), ""))
             assertTrue(requests.all { it.text.length <= 228 })
         }
     }
@@ -99,7 +99,7 @@ class ReadAloudTest {
         val text = "ordinary words ".repeat(28)
         val requests = streamingRequests(text)
 
-        assertEquals(text, requests.joinToString(" ") { it.text })
+        assertEquals(text, requests.joinToString("") { it.text })
         assertEquals(true, requests.dropLast(1).all { it.text.endsWith(" ") })
         assertEquals(true, requests.all { it.text.trim().length <= 228 })
     }

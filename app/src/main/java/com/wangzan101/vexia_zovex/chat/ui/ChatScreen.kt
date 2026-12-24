@@ -96,7 +96,7 @@ import com.wangzan101.vexia_zovex.ui.LocalAdaptiveLayout
 import com.wangzan101.vexia_zovex.voice.ui.voiceDim
 
 /**
- * Conversations页:顶栏(Left边OpenSidebar", "Medium间ConversationsTitle和此刻在做什么", "Right边New chat),Conversations在顶栏和玻璃Input栏之间Scroll。
+ * Conversations页:顶栏(Left边OpenSidebar、Medium间ConversationsTitle和此刻在做什么、Right边New chat),Conversations在顶栏和玻璃Input栏之间Scroll。
  * Running是一行Status加一条竖线步骤,不套卡片;Needs you时停在Current步,Down面一张白卡;Done后过程收成一行,Answer直接排在背景Up。
  * Agent 的Virtual display以悬浮Small窗([AgentPip])盖在ConversationsUp,不占布局。
  */
@@ -188,8 +188,8 @@ fun ChatScreen(
     }
     val frame = live ?: lastFrame.takeIf { ui.pip.visible && ui.pip.mode == PipMode.Done }
     val webContent = if (ui.pip.mode == PipMode.Done) lastFrameWasWeb else webLive
-    // 前台接的会话自己None任务在跑时,Small窗跟它派出去的事:在做orNeeds you", "有画面的几件里,Needs you的优先,再取Recent动过的;
-    // 让ServerShow它,画面跟着Use。放Large", "关掉记在页面里,按事情分开;不止一件On it时Small窗Up写是哪件
+    // 前台接的会话自己None任务在跑时,Small窗跟它派出去的事:在做orNeeds you、有画面的几件里,Needs you的优先,再取Recent动过的;
+    // 让ServerShow它,画面跟着Use。放Large、关掉记在页面里,按事情分开;不止一件On it时Small窗Up写是哪件
     val screenTasks by screens.collectAsState()
     val deskPip = if (ui.pip.visible) null else ui.deskTasks
         .filter { (it.state == DeskTaskPhase.Running || it.state == DeskTaskPhase.NeedsYou) && it.taskId in screenTasks }
@@ -225,7 +225,7 @@ fun ChatScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     var saveTaskPrompt by remember(ui.conversationId) { mutableStateOf<String?>(null) }
     var fillTaskPrompt by rememberSaveable(ui.conversationId) { mutableStateOf<String?>(null) }
-    var fillTaskTitle by rememberSaveable(ui.conversationId) { mutableStateOf(" ") }
+    var fillTaskTitle by rememberSaveable(ui.conversationId) { mutableStateOf("") }
     val fillDraft: (String) -> Unit = { prompt ->
         if (vm.ui.value.input.isEmpty()) vm.input(prompt) else pendingExample = prompt
     }
@@ -283,9 +283,9 @@ fun ChatScreen(
     // 目标行直接由Current UI Status计算:layoutInfo 还是Up一帧的测量结果,Send后立即读它会滚到旧的末尾。
     val last = ui.exchanges.lastOrNull()
     val setupRow = phoneSetupRow(phoneSetupNeed, ui.conversationId, ui.exchanges)
-    // 前台派出去的每件事挂在发起它那一轮Down面一张卡片;找不到那一轮", "此刻又在等You的几件:Conversations末尾各一张问题卡
+    // 前台派出去的每件事挂在发起它那一轮Down面一张卡片;找不到那一轮、此刻又在等You的几件:Conversations末尾各一张问题卡
     val desk = remember(ui.exchanges, ui.deskTasks) { DeskCards.of(ui.exchanges, ui.deskTasks) }
-    // 没经前台直接开跑的第一件,卡片Up用Conversations起OKTitle(起Title在开跑之后,所以多做了一步", "Status变了都再读一次)
+    // 没经前台直接开跑的第一件,卡片Up用Conversations起OKTitle(起Title在开跑之后,所以多做了一步、Status变了都再读一次)
     val lastTurn = ui.exchanges.lastOrNull()
     val conversationTitle by produceState<String?>(null, ui.conversationId, ui.exchanges.size, lastTurn?.steps?.size, lastTurn?.status?.javaClass) {
         value = ui.conversationId?.let { id -> vm.deskTaskTitles(listOf(id))[id] }
@@ -376,7 +376,7 @@ fun ChatScreen(
         listState.scrollToItem(end, offset)
     }
 
-    // Input栏变High(多半是Input法弹起,也可能是Attachments", "多行Input):原本跟着最NewMessages时,Conversations流一起往Up顶同样的距离,
+    // Input栏变High(多半是Input法弹起,也可能是Attachments、多行Input):原本跟着最NewMessages时,Conversations流一起往Up顶同样的距离,
     // Last一条仍贴着Input栏;User正往Up翻看时不动。变矮时列表到底自己会收回来。
     var lastComposerHeight by remember { mutableIntStateOf(composerHeight) }
     LaunchedEffect(composerHeight) {
@@ -466,7 +466,7 @@ fun ChatScreen(
                         gapAbove = turnGapAbove(ui.exchanges, i),
                         deskCards = desk.at(i),
                         onTaskDetail = openDeskTask,
-                        taskTitle = if (ex.deskReply == null) directTitle(ui.exchanges, i, conversationTitle) else " ",
+                        taskTitle = if (ex.deskReply == null) directTitle(ui.exchanges, i, conversationTitle) else "",
                         via = viaShown(ui.exchanges, i),
                     )
                     // 「Set up」挂在发现Phone没就绪的那一轮后面;配不Up具体轮次时(Down面)照旧挂在Last
@@ -489,10 +489,10 @@ fun ChatScreen(
             }
         }
 
-        // Status栏和顶栏后面从页面底色淡出到透明:往Up滚的Content不和Time", "电量叠在一起
+        // Status栏和顶栏后面从页面底色淡出到透明:往Up滚的Content不和Time、电量叠在一起
         val topFade = VexiaZovexTheme.colors.bg.let { bg -> remember(bg) { Brush.verticalGradient(0f to bg, 0.4f to bg, 1f to bg.copy(alpha = 0f)) } }
         Column(Modifier.behindMenu(menuOpen) { lift.value }.background(topFade).onSizeChanged { topHeight = it.height }) {
-            // 悬浮玻璃三块:Left组(Menu", "New chat) / Title / Right组(通话", "More),不铺一整条
+            // 悬浮玻璃三块:Left组(Menu、New chat) / Title / Right组(通话、More),不铺一整条
             Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
                 // Title按整行居Medium,不跟着两边挤
                 Box(
@@ -1021,5 +1021,5 @@ private fun LazyListState.nearTail(thresholdPx: Int): Boolean {
 
 // ---------- 空Conversations ----------
 
-/** 跳到一张任务卡片后的短暂High亮:哪个Conversations", "哪一行;[at] 让连点同一张也重New计时。 */
+/** 跳到一张任务卡片后的短暂High亮:哪个Conversations、哪一行;[at] 让连点同一张也重New计时。 */
 private data class CardFlash(val conversationId: String?, val key: String, val at: Long)

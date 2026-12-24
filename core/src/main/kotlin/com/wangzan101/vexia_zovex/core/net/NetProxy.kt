@@ -30,14 +30,14 @@ enum class ProxyFailure {
 }
 
 /**
- * Vexia Zovex 自己的网络Connection(调Model", "列Model", "AccountSign inUse令牌", "DownUpdate", "Built-in browserDownload)用的Network proxy。
+ * Vexia Zovex 自己的网络Connection(调Model、列Model、AccountSign inUse令牌、DownUpdate、Built-in browserDownload)用的Network proxy。
  * [source] 每次给出此刻存着的代理Address(空串None);按原文缓存解析结果,Change了Settings后调 [changed]。
  *
- * - 经 [client] 建的 OkHttp 客户端每个请求都问 [selector]:本机", "局域网Address([LocalHosts.bypassesProxy])直连,别的走代理;
+ * - 经 [client] 建的 OkHttp 客户端每个请求都问 [selector]:本机、局域网Address([LocalHosts.bypassesProxy])直连,别的走代理;
  *   没设代理or代理不适用([ProxyAddress.forApp] 为假)时直连。流式Reply照旧逐段读,不经过缓冲。
  * - HTTP 代理的AccountPassword在代理要求时(以及建隧道前)带Up `Proxy-Authorization`;同一请求带过还被拒就不再Retry。
  * - SOCKS 代理的AccountPassword只能经全进程一个的 [java.net.Authenticator] 给:[installSocksAuth] 装Up的那个
- *   只Answer发给Current SOCKS 代理(主机", "Port都对Up)的询问,别的一律不答。
+ *   只Answer发给Current SOCKS 代理(主机、Port都对Up)的询问,别的一律不答。
  */
 class NetProxy(private val source: () -> String) {
     private class Parsed(val raw: String, val address: ProxyAddress?)
@@ -45,16 +45,16 @@ class NetProxy(private val source: () -> String) {
     @Volatile private var parsed: Parsed? = null
     private val pools = CopyOnWriteArrayList<WeakReference<okhttp3.ConnectionPool>>()
 
-    /** 此刻 Vexia Zovex 自己的Connection要走的代理;没设", "写法不对or不适Time taken为 null。 */
+    /** 此刻 Vexia Zovex 自己的Connection要走的代理;没设、写法不对or不适Time taken为 null。 */
     fun current(): ProxyAddress? {
-        val raw = runCatching(source).getOrDefault(" ")
+        val raw = runCatching(source).getOrDefault("")
         parsed?.takeIf { it.raw == raw }?.let { return it.address }
         val address = ProxyAddress.parse(raw)?.takeIf { it.forApp }
         parsed = Parsed(raw, address)
         return address
     }
 
-    /** 连这个主机要走的代理;本机", "局域网Address直连(为 null)。 */
+    /** 连这个主机要走的代理;本机、局域网Address直连(为 null)。 */
     fun proxyFor(host: String): ProxyAddress? = current()?.takeUnless { LocalHosts.bypassesProxy(host) }
 
     val selector: ProxySelector = Selector()
@@ -113,21 +113,21 @@ class NetProxy(private val source: () -> String) {
         private const val PROXY_AUTHORIZATION = "Proxy-Authorization"
 
         /** 产品里的那一份:App 启动时把 [sharedSource] 接到存着的SettingsUp。 */
-        @Volatile var sharedSource: () -> String = { " " }
+        @Volatile var sharedSource: () -> String = { "" }
         val shared: NetProxy = NetProxy { sharedSource() }
 
         /** 经 [client] 建的客户端对应的那一份;别的客户端为 null。 */
         fun of(http: OkHttpClient): NetProxy? = (http.proxySelector as? Selector)?.owner
 
-        /** 这次Error是不是代理的问题:[http] 连 [url] 时走了代理,且错在连代理", "过代理那一段。 */
+        /** 这次Error是不是代理的问题:[http] 连 [url] 时走了代理,且错在连代理、过代理那一段。 */
         fun failure(http: OkHttpClient, url: HttpUrl, e: IOException): ProxyFailure? {
             of(http)?.proxyFor(url.host) ?: return null
             return classify(e)
         }
 
         /**
-         * 走代理时网络错误的归类:代理拒了AccountPassword算 [ProxyFailure.AuthFailed];连不Up代理(RefuseConnection", "找不到主机", "Connection超时)", "
-         * 代理建隧道Error", "SOCKS 握手Error算 [ProxyFailure.Unreachable];读Reply时断了之类的不算代理的问题(为 null)。
+         * 走代理时网络错误的归类:代理拒了AccountPassword算 [ProxyFailure.AuthFailed];连不Up代理(RefuseConnection、找不到主机、Connection超时)、
+         * 代理建隧道Error、SOCKS 握手Error算 [ProxyFailure.Unreachable];读Reply时断了之类的不算代理的问题(为 null)。
          */
         fun classify(e: IOException): ProxyFailure? {
             val chain = generateSequence(e as Throwable) { it.cause }.take(6).toList()

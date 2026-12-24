@@ -28,7 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 一个Mini apps的图标(Sidebar", "列表页", "Conversations里的卡片共用):CurrentVersions有 icon.png 就用它,None时是黑底(深色模式白底)UpName的第一个字。
+ * 一个Mini apps的图标(Sidebar、列表页、Conversations里的卡片共用):CurrentVersions有 icon.png 就用它,None时是黑底(深色模式白底)UpName的第一个字。
  * 图标在Background读;[version] 变了(存了NewVersions)重读。
  */
 @Composable
@@ -46,5 +46,5 @@ fun MiniAppIcon(id: String, name: String, version: Int, size: Dp, modifier: Modi
     }
 }
 
-/** 列表页", "Sidebar里图标Default的LargeSmall。 */
+/** 列表页、Sidebar里图标Default的LargeSmall。 */
 val MiniAppIconSize = 44.dp

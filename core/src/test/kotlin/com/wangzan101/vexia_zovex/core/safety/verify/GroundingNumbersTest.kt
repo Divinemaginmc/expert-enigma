@@ -38,16 +38,16 @@ class GroundingNumbersTest {
         "2001 / 日本 / 剧情 动画 奇幻",
         "9.4 2577745人评价",
     ).joinToString("\n")
-    private val doubanGoal = "用WebOpen豆瓣电影 Top250(https://movie.douban.com/top250),告诉我排名前五的电影名和评分。只看,不要Sign in", "不要MarkThink看"
-    private val doubanAnswer = "豆瓣电影 Top250 前五名如Down(From页面原文,Read only未Sign in", "未做任何Mark):\n\n1. 肖申克的救赎 — 9.7 分(3353028人评价)\n2. 霸王别姬 — 9.6 分(2461563人评价)\n3. 泰坦尼克号 — 9.5 分(2539108人评价)\n4. 阿甘正传 — 9.5 分(2465323人评价)\n5. 千与千寻 — 9.4 分(2577745人评价)\n\n依据:Web https://movie.douban.com/top250 页面TextShow「1 肖申克的救赎…9.7」「2 霸王别姬…9.6」「3 泰坦尼克号…9.5」「4 阿甘正传…9.5」「5 千与千寻…9.4」。"
+    private val doubanGoal = "用WebOpen豆瓣电影 Top250(https://movie.douban.com/top250),告诉我排名前五的电影名和评分。只看,不要Sign in、不要MarkThink看"
+    private val doubanAnswer = "豆瓣电影 Top250 前五名如Down(From页面原文,Read only未Sign in、未做任何Mark):\n\n1. 肖申克的救赎 — 9.7 分(3353028人评价)\n2. 霸王别姬 — 9.6 分(2461563人评价)\n3. 泰坦尼克号 — 9.5 分(2539108人评价)\n4. 阿甘正传 — 9.5 分(2465323人评价)\n5. 千与千寻 — 9.4 分(2577745人评价)\n\n依据:Web https://movie.douban.com/top250 页面TextShow「1 肖申克的救赎…9.7」「2 霸王别姬…9.6」「3 泰坦尼克号…9.5」「4 阿甘正传…9.5」「5 千与千寻…9.4」。"
 
     @Test fun listIndexBeforeANameIsNotAMagnitude() {
         val g = Grounding.check(doubanGoal, doubanAnswer, listOf(douban))
         assertFalse(g.claims.toString(), g.claims.any { it.kind == Grounding.Kind.Number && "千" in it.text })
         assertEquals(g.unmatched.toString(), true, g.found)
         // 真的数量级照样算:屏Up 46 亿,Answer 46 万对不Up;隔空格写的「1561 万热度」照样是数量级
-        assertEquals(false, Grounding.check(" ", "Download 46万 次", listOf("46亿 次安装")).found)
-        assertEquals(true, Grounding.check(" ", "Download 46亿 次\n依据:「46亿 次安装」", listOf("46亿 次安装")).found)
+        assertEquals(false, Grounding.check("", "Download 46万 次", listOf("46亿 次安装")).found)
+        assertEquals(true, Grounding.check("", "Download 46亿 次\n依据:「46亿 次安装」", listOf("46亿 次安装")).found)
     }
 
     private val rivers = listOf("长江 干流长6397公里", "黄河全长约5464千米")
@@ -55,30 +55,30 @@ class GroundingNumbersTest {
     // Standard单位的同义写法按一回事算:公里和千米
     @Test fun computationAcceptsUnitSynonyms() {
         val a = "长江比黄河长 933 公里:6397 公里 − 5464 千米 = 933 公里\n依据:「干流长6397公里」「黄河全长约5464千米」"
-        assertEquals(Grounding.check(" ", a, rivers).unmatched.toString(), true, Grounding.check(" ", a, rivers).found)
+        assertEquals(Grounding.check("", a, rivers).unmatched.toString(), true, Grounding.check("", a, rivers).found)
         // 写出处的算式(Notes词里的写法)也认
         val b = "长江比黄河长 933 公里:6397(长江词条)− 5464(黄河词条)= 933\n依据:「干流长6397公里」「黄河全长约5464千米」"
-        assertEquals(true, Grounding.check(" ", b, rivers).found)
+        assertEquals(true, Grounding.check("", b, rivers).found)
     }
 
-    // 排版Mark(加粗", "代码)不影响核对:真实Answer「相差约 6363 − 5464 = **899** 公里」
+    // 排版Mark(加粗、代码)不影响核对:真实Answer「相差约 6363 − 5464 = **899** 公里」
     @Test fun markupDoesNotHideTheComputation() {
         val screens = listOf("长江 全长6363千米,是Medium国第一Large河", "黄河 干流全长5464公里")
         val a = "- **长江**:全长 **6363 千米**\n- 相差约 6363 − 5464 = **899** 公里\n依据:「全长6363千米」「干流全长5464公里」"
-        assertEquals(Grounding.check(" ", a, screens).unmatched.toString(), true, Grounding.check(" ", a, screens).found)
+        assertEquals(Grounding.check("", a, screens).unmatched.toString(), true, Grounding.check("", a, screens).found)
         // 加粗不能把编造的数变成有依据
         val invented = "- 相差约 **899** 公里\n依据:「全长6363千米」「干流全长5464公里」"
-        assertFalse(Grounding.check(" ", invented, screens).found == true)
+        assertFalse(Grounding.check("", invented, screens).found == true)
     }
 
-    // 单位Use算不对", "量纲不同的算式不算数
+    // 单位Use算不对、量纲不同的算式不算数
     @Test fun computationRejectsWrongUnits() {
         val metres = "长江比黄河长 933 公里:6397 公里 − 5464 米 = 933 公里\n依据:「干流长6397公里」「黄河全长约5464千米」"
-        assertFalse(Grounding.check(" ", metres, listOf("长江 干流长6397公里", "黄河 5464 米")).found == true)
+        assertFalse(Grounding.check("", metres, listOf("长江 干流长6397公里", "黄河 5464 米")).found == true)
         val mixed = "差 933 元:6397 公里 − 5464 千米 = 933 元\n依据:「干流长6397公里」「黄河全长约5464千米」"
-        assertFalse(Grounding.check(" ", mixed, rivers).found == true)
+        assertFalse(Grounding.check("", mixed, rivers).found == true)
         // Use算对的照样过:1 公里 = 1000 米
         val ok = "差 5 米:6 公里 − 5995 米 = 5 米\n依据:「全程 6 公里」「已走 5995 米」"
-        assertTrue(Grounding.check(" ", ok, listOf("全程 6 公里", "已走 5995 米")).found == true)
+        assertTrue(Grounding.check("", ok, listOf("全程 6 公里", "已走 5995 米")).found == true)
     }
 }

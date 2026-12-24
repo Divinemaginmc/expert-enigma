@@ -98,7 +98,7 @@ class JdbcSqlDb(file: File, private val readOnly: Boolean) : SqlDb {
         }
     }
 
-    /** JDBC 读出的 Integer", "Float 等统一成 Long", "Double，和安卓那边的实现一致。 */
+    /** JDBC 读出的 Integer、Float 等统一成 Long、Double，和安卓那边的实现一致。 */
     private fun normalize(v: Any?): Any? = when (v) {
         null, is Long, is Double, is String, is ByteArray -> v
         is Int, is Short, is Byte -> (v as Number).toLong()

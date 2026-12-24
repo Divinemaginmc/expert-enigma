@@ -18,7 +18,7 @@ import java.io.File
 
 /**
  * 路线存成 `<dir>/<首个Package名>/<id>.json`;超过 [max] 条时删最久没用的。
- * 读不了的Files直接删掉(开发期Format变了不做兼容)。产品路径用 [shared],全进程一个实例", "一把锁。
+ * 读不了的Files直接删掉(开发期Format变了不做兼容)。产品路径用 [shared],全进程一个实例、一把锁。
  */
 class FileRouteStore(
     private val dir: File, private val max: Int = 200,
@@ -102,7 +102,7 @@ class FileRouteStore(
         /** 产品里的那份(App 建):files/routes Down。 */
         fun create(context: Context): FileRouteStore = FileRouteStore(File(context.applicationContext.filesDir, DIR))
 
-        /** App 内共用的那份(经 [Owner] 给出;任务UntilRecords", "Settings页Clear都用它):全进程一个实例", "一把锁。 */
+        /** App 内共用的那份(经 [Owner] 给出;任务UntilRecords、Settings页Clear都用它):全进程一个实例、一把锁。 */
         fun shared(context: Context): FileRouteStore = (context.applicationContext as? Owner)?.routes
             ?: error("the Application (${context.applicationContext.javaClass.name}) must implement FileRouteStore.Owner to give the route store")
     }

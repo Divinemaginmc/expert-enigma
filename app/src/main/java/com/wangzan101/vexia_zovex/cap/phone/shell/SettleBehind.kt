@@ -40,9 +40,9 @@ object SettleBehind {
     }
 
     /**
-     * 等完以后", "回到锁里再定一次(等的时候不占锁,这段Time里任务可能被别的任务拿走)。[moved] 是挪过去的All,
-     * [fallback] 是等到超时还看得见的,[seen] 是此刻主屏Up的Look:不在主屏的不再算留Down;走退路的只限超时那几个", "此刻仍看得见的;
-     * 原本已退到后面", "此刻又看得见的是User自己点开的,照留不动。
+     * 等完以后、回到锁里再定一次(等的时候不占锁,这段Time里任务可能被别的任务拿走)。[moved] 是挪过去的All,
+     * [fallback] 是等到超时还看得见的,[seen] 是此刻主屏Up的Look:不在主屏的不再算留Down;走退路的只限超时那几个、此刻仍看得见的;
+     * 原本已退到后面、此刻又看得见的是User自己点开的,照留不动。
      */
     fun closeOut(moved: Set<Int>, fallback: Set<Int>, seen: List<Seen>): Plan.Done {
         val byId = seen.associateBy { it.id }

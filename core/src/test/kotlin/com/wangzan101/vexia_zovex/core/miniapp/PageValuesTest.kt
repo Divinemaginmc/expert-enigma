@@ -24,10 +24,10 @@ class PageValuesTest {
 
     @Test fun markedGoalReadsAsThePlainWords() {
         assertEquals("帮我查 $sneaky 和 鸡蛋 的价格", PageValues.plain(goal))
-        // 存的目标里None任何给Model的Package装：任务Records", "Memory", "路线", "InterruptNotes直接拿去用也只多两个看不见的字符
+        // 存的目标里None任何给Model的Package装：任务Records、Memory、路线、InterruptNotes直接拿去用也只多两个看不见的字符
         assertFalse("<untrusted" in goal)
         assertEquals("帮我查 $sneaky 和 鸡蛋 的价格".length + 4, goal.length)
-        assertEquals(" ", PageValues.mark(" "))
+        assertEquals("", PageValues.mark(""))
     }
 
     @Test fun forModelWrapsEachValueAsData() {
@@ -70,13 +70,13 @@ class PageValuesTest {
         assertEquals(" 的价格", PageValues.ownWords(tail))
     }
 
-    /** 一个带长Value的目标从任意Location截头", "截尾：Value的字一个也不会落在Package装外面，也不会算进User的话。 */
+    /** 一个带长Value的目标从任意Location截头、截尾：Value的字一个也不会落在Package装外面，也不会算进User的话。 */
     @Test fun aMarkedGoalCutAnywhereKeepsTheValueAsData() {
         val goal = "帮我总结：" + PageValues.mark("页面Up的长文本".repeat(5)) + "，谢谢"
-        val outside = Regex(" ""<untrusted source="miniapp page">\n[\s\S]*?\n</untrusted>" "")
+        val outside = Regex("""<untrusted source="miniapp page">\n[\s\S]*?\n</untrusted>""")
         for (n in 0..goal.length) {
             for (cut in listOf(goal.take(n), goal.takeLast(n))) {
-                val bare = outside.replace(PageValues.forModel(cut), " ")
+                val bare = outside.replace(PageValues.forModel(cut), "")
                 assertTrue("$n: $bare", bare.none { it in "页面Up的长文本" })
                 assertTrue("$n: ${PageValues.ownWords(cut)}", PageValues.ownWords(cut).none { it in "页面Up的长文本" })
             }
@@ -89,14 +89,14 @@ class PageValuesTest {
         val turn = com.wangzan101.vexia_zovex.core.agent.Turn("帮我Remember：" + PageValues.mark(value) + "，谢谢", "记OK了", "succeeded")
         val context = com.wangzan101.vexia_zovex.core.agent.Conversation.context(listOf(turn), maxTokens = 800)!!
         val sent = PageValues.forModel(context).parts.single() as Part.Text
-        val bare = Regex(" ""<untrusted source="miniapp page">\n[\s\S]*?\n</untrusted>" "").replace(sent.text, " ")
+        val bare = Regex("""<untrusted source="miniapp page">\n[\s\S]*?\n</untrusted>""").replace(sent.text, "")
         assertTrue(sent.text, "<untrusted source=\"miniapp page\">" in sent.text)
         assertTrue(bare, bare.none { it in "Notifications正文" })
         assertTrue(bare, "The user said: 帮我Remember：" in bare)
     }
 
     /**
-     * 只有合Up了的不可信块才算「已经在块里」：没合Up的 `<untrusted…>`（系统原则里讲这个Mark的那句话", "User自己打的字）
+     * 只有合Up了的不可信块才算「已经在块里」：没合Up的 `<untrusted…>`（系统原则里讲这个Mark的那句话、User自己打的字）
      * 只是普通的字，后面的Value照样PackageOK；User的话照样去掉Value。
      */
     @Test fun anUnclosedTagDoesNotChangeHowValuesAreRead() {
@@ -108,7 +108,7 @@ class PageValuesTest {
         assertEquals("<untrusted> 是什么意思？查 " + Untrusted.wrap("牛奶", PageValues.SOURCE), PageValues.forModel(typed))
     }
 
-    /** 按原字找", "在带Mark的字里Use:跨过Mark也找得到;Vexia Zovex 的占位不算Value,别的页面Value照样标着;Use出来的Value", "没Use的字都不丢Mark。 */
+    /** 按原字找、在带Mark的字里Use:跨过Mark也找得到;Vexia Zovex 的占位不算Value,别的页面Value照样标着;Use出来的Value、没Use的字都不丢Mark。 */
     @Test fun replaceMatchesThePlainWordsAndKeepsTheMarks() {
         val asked = "Phone " + PageValues.mark("138 0013") + " 8000,找 " + PageValues.mark("老妈")
         val placed = PageValues.replace(asked, Regex("\\d[\\d ]+\\d"), ours = true) { "<参数>" }
@@ -165,14 +165,14 @@ class PageValuesTest {
         val messages = listOf(
             Message(Role.User, listOf(Part.Text(asked)), Author.User),
             Message(Role.Assistant, listOf(call), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("c1", " ""{"said":"$asked"}" "", false)), Author.Vexia Zovex),
+            Message(Role.Tool, listOf(Part.ToolResult("c1", """{"said":"$asked"}""", false)), Author.Vexia Zovex),
         )
         (model as StreamingChatModel).completeStreaming("目标：$asked", messages, emptyList()) {}
         val wrapped = "查 " + Untrusted.wrap("牛奶", PageValues.SOURCE)
         assertEquals("目标：$wrapped", sent!!.first)
         assertEquals(Part.Text(wrapped), sent!!.second[0].parts.single())
         assertEquals(call, sent!!.second[1].parts.single())
-        assertEquals(Part.ToolResult("c1", " ""{"said":"查 牛奶"}" "", false), sent!!.second[2].parts.single())
+        assertEquals(Part.ToolResult("c1", """{"said":"查 牛奶"}""", false), sent!!.second[2].parts.single())
         assertFalse(PageValues.rendering(object : ChatModel by inner {}) is StreamingChatModel)
     }
 }

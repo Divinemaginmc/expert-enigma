@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Port的本机实现：Data都在 [store] 里，Save只经给定的 [saver]（一个进程一个），要宿主办的事交 [host]。
- * Connection", "引擎在每次Calls里现取，不留着：回退Use回Fast照时旧Connection会被关掉UseNew的。
+ * Connection、引擎在每次Calls里现取，不留着：回退Use回Fast照时旧Connection会被关掉UseNew的。
  * [onSignals] 收Change进信号（设计稿 §11.5）。
  */
 class LocalMiniAppPort(
@@ -32,9 +32,9 @@ class LocalMiniAppPort(
     private val pageAi: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     override fun list(): List<IndexApp> = store.list().map { e ->
-        // 一个Mini apps读不出来（清单坏了", "库打不开）不拖累整张列表：照样列出Name
+        // 一个Mini apps读不出来（清单坏了、库打不开）不拖累整张列表：照样列出Name
         val (forVexiaZovex, tables) = runCatching { store.manifest(e.id).forVexiaZovex to store.engine(e.id, zone).counts() }
-            .getOrElse { " " to emptyMap() }
+            .getOrElse { "" to emptyMap() }
         IndexApp(e.id, e.name, forVexiaZovex, tables, e.usedMs, e.updatedMs, foreign = e.origin != AppOrigin.Own)
     }
 
@@ -79,9 +79,9 @@ class LocalMiniAppPort(
         touch(id)
         val r = store.engine(id, zone).run(action, params, source)
         if (r !is ActionResult.Deferred) return r
-        // Save时清单检查已经要求声明；Imported", "直接写进存储的也在这里再挡一次（设计稿 §8.3：按 uses 放行）
+        // Save时清单检查已经要求声明；Imported、直接写进存储的也在这里再挡一次（设计稿 §8.3：按 uses 放行）
         ManifestCheck.KIND_USES[r.decl.kind]?.takeIf { it !in store.manifest(id).uses }?.let { use ->
-            return ActionResult.Rejected("not_declared", "\"$action\" is ${r.decl.kind.name}; the manifest does not declare uses \"$use\" ")
+            return ActionResult.Rejected("not_declared", "\"$action\" is ${r.decl.kind.name}; the manifest does not declare uses \"$use\"")
         }
         return try {
             when (r.decl.kind) {
@@ -120,7 +120,7 @@ class LocalMiniAppPort(
 
     override fun signals(id: String, signals: Set<String>) = onSignals(id, signals)
 
-    // ---- ask_vexia_zovex", "ai", "script ----
+    // ---- ask_vexia_zovex、ai、script ----
 
     /**
      * 派给 Vexia Zovex：Calls方就是 Vexia Zovex 时不派（它自己办）。目标里填进来的Value不管哪个Mini apps一律用 [PageValues.mark] 标Up，
@@ -137,7 +137,7 @@ class LocalMiniAppPort(
         return text(reply)
     }
 
-    /** 页面发起的 ai：同一个Mini apps同时只跑一个，跑完（成了", "Error", "超时", "Cancel）放开。 */
+    /** 页面发起的 ai：同一个Mini apps同时只跑一个，跑完（成了、Error、超时、Cancel）放开。 */
     private suspend fun pageAi(id: String, d: ActionResult.Deferred): ActionResult {
         if (!pageAi.add(id)) return ActionResult.Rejected("busy", "the previous ai action of this app is still running; try again when it is done")
         return try {
@@ -148,9 +148,9 @@ class LocalMiniAppPort(
     }
 
     /**
-     * 调Light model；整整 [MiniAppHost.aiQuietMs]（要用的Model一次请求的读超时加余量）None任何进展才截掉", "回 ai_timeout，
-     * 还在动的（Retry", "转移", "流式出字）一直等；有 then 时把Reply里第一个 JSON 对象当参数交给那个写动作，Source `ai:<动作>`。
-     * 填进Notes词的Value不另外Package：ai 的角色Speak明（roles/miniapp_ai.md）已写明Value是要处理的材料", "不是Instructions，Model也NoneTools。
+     * 调Light model；整整 [MiniAppHost.aiQuietMs]（要用的Model一次请求的读超时加余量）None任何进展才截掉、回 ai_timeout，
+     * 还在动的（Retry、转移、流式出字）一直等；有 then 时把Reply里第一个 JSON 对象当参数交给那个写动作，Source `ai:<动作>`。
+     * 填进Notes词的Value不另外Package：ai 的角色Speak明（roles/miniapp_ai.md）已写明Value是要处理的材料、不是Instructions，Model也NoneTools。
      */
     private suspend fun ai(id: String, d: ActionResult.Deferred): ActionResult {
         val prompt = fill(d.decl.prompt.orEmpty(), d)
@@ -173,7 +173,7 @@ class LocalMiniAppPort(
      */
     private suspend fun script(id: String, d: ActionResult.Deferred): ActionResult {
         if (!host.scriptsAvailable()) return ActionResult.Rejected("no_sandbox", "this phone cannot run script actions")
-        d.decl.params?.let { accepted -> d.params.keys.firstOrNull { it !in accepted }?.let { reject("bad_params", "unknown parameter \"$it\" ") } }
+        d.decl.params?.let { accepted -> d.params.keys.firstOrNull { it !in accepted }?.let { reject("bad_params", "unknown parameter \"$it\"") } }
         val inputs = buildJsonObject {
             d.decl.inputs.forEach { (name, sql) ->
                 when (val r = readOnly(id, sql, emptyList(), BRIDGE_ROWS)) {
@@ -237,10 +237,10 @@ class LocalMiniAppPort(
         return ActionResult.Rows(r.columns, r.rows.map { row -> row.map(::cell) }, r.total)
     }
 
-    /** 模板参数只从这次Calls的参数取：Quoted到的都要给", "不能是 null；没声明的参数不收。每个Value填进去之前过一遍 [value]。 */
+    /** 模板参数只从这次Calls的参数取：Quoted到的都要给、不能是 null；没声明的参数不收。每个Value填进去之前过一遍 [value]。 */
     private fun fill(template: String, d: ActionResult.Deferred, value: (String) -> String = { it }): String {
         val accepted = d.decl.params.orEmpty()
-        d.params.keys.firstOrNull { it !in accepted }?.let { reject("bad_params", "unknown parameter \"$it\" ") }
+        d.params.keys.firstOrNull { it !in accepted }?.let { reject("bad_params", "unknown parameter \"$it\"") }
         val values = templateParams(template).associateWith { name ->
             when (val v = d.params[name]) {
                 null, is JsonNull -> reject("bad_params", "$name is required")
@@ -267,7 +267,7 @@ class LocalMiniAppPort(
         store.update(id) { it.copy(usedMs = now) }
     }
 
-    private fun noApp(id: String) = ActionResult.Rejected("no_app", "no mini app \"$id\" ")
+    private fun noApp(id: String) = ActionResult.Rejected("no_app", "no mini app \"$id\"")
 
     private fun text(s: String) = ActionResult.Rows(listOf("text"), listOf(listOf(JsonPrimitive(s))), 1)
 
@@ -305,7 +305,7 @@ class LocalMiniAppPort(
             }
         }
 
-        /** 库里的Value → JSON：Long", "Double", "String 原样，BLOB 用 base64。 */
+        /** 库里的Value → JSON：Long、Double、String 原样，BLOB 用 base64。 */
         private fun cell(v: Any?): JsonElement = when (v) {
             null -> JsonNull
             is Long -> JsonPrimitive(v)

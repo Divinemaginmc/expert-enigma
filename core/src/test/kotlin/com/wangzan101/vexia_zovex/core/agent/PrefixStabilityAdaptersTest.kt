@@ -40,10 +40,10 @@ import java.time.ZoneOffset
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * [PrefixStabilityTest] 的同一个假任务,Use成另外几种API type的适配器(Responses", "Anthropic", "Gemini,以及带显式缓存Mark的
- * OpenAI-compatibleAPI type),按线Up字节查同样几条:区 0(系统Notes词", "Tools)只在Expand一组时变,Expand时排在前面的Tools逐字不变;
- * 历史只追加,只有压缩的那几次Change写;回放的思考(加密思考", "带签名的思考", "thoughtSignature)每一步都带齐;
- * 区 0 和Messages以外的顶层字段(思考档位", "OutputUp限等)每次相同。
+ * [PrefixStabilityTest] 的同一个假任务,Use成另外几种API type的适配器(Responses、Anthropic、Gemini,以及带显式缓存Mark的
+ * OpenAI-compatibleAPI type),按线Up字节查同样几条:区 0(系统Notes词、Tools)只在Expand一组时变,Expand时排在前面的Tools逐字不变;
+ * 历史只追加,只有压缩的那几次Change写;回放的思考(加密思考、带签名的思考、thoughtSignature)每一步都带齐;
+ * 区 0 和Messages以外的顶层字段(思考档位、OutputUp限等)每次相同。
  * 缓存Mark(cache_control)每次挪到Last一条,Mark本身不进缓存的键,比对前去掉;Anthropic 一次请求的Mark不超过 4 个。
  */
 class PrefixStabilityAdaptersTest {
@@ -52,7 +52,7 @@ class PrefixStabilityAdaptersTest {
 
     @After fun tearDown() = servers.forEach { it.shutdown() }
 
-    /** 一种API type:怎么建适配器", "请求怎么拆成区 0 与逐条Messages", "怎么回Tool calling和最终Answer。 */
+    /** 一种API type:怎么建适配器、请求怎么拆成区 0 与逐条Messages、怎么回Tool calling和最终Answer。 */
     private interface Api {
         fun model(url: String, vision: Boolean, contextTokens: Int): ChatModel
         /** 区 0 与逐条Messages占的顶层字段;其余顶层字段每次请求都该一样。 */
@@ -72,7 +72,7 @@ class PrefixStabilityAdaptersTest {
 
     private fun json(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
     private fun sse(vararg data: String) = MockResponse().setHeader("Content-Type", "text/event-stream")
-        .setBody(data.joinToString(" ") { "data: $it\n\n" })
+        .setBody(data.joinToString("") { "data: $it\n\n" })
 
     private fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull
 
@@ -98,17 +98,17 @@ class PrefixStabilityAdaptersTest {
                 put("type", "function_call"); put("id", "fc_$step"); put("call_id", "call_$step"); put("name", name); put("arguments", args.toString())
             }
             return sse(
-                " ""{"type":"response.output_item.done","item":{"type":"reasoning","id":"rs_$step","summary":[],"encrypted_content":"ENC$step"}}" "",
-                " ""{"type":"response.output_item.done","item":$call}" "",
+                """{"type":"response.output_item.done","item":{"type":"reasoning","id":"rs_$step","summary":[],"encrypted_content":"ENC$step"}}""",
+                """{"type":"response.output_item.done","item":$call}""",
                 completed(promptTokens),
             )
         }
         override fun answer(promptTokens: Int) = sse(
-            " ""{"type":"response.output_item.done","item":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"看完了"}]}}" "",
+            """{"type":"response.output_item.done","item":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"看完了"}]}}""",
             completed(promptTokens),
         )
         private fun completed(promptTokens: Int) =
-            " ""{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":$promptTokens,"output_tokens":10}}}" ""
+            """{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":$promptTokens,"output_tokens":10}}}"""
     }
 
     private val anthropic = object : Api {
@@ -121,12 +121,12 @@ class PrefixStabilityAdaptersTest {
         override fun messages(body: JsonObject) = body["messages"]!!.jsonArray.map { strip(it).toString() }
         override fun tools(body: JsonObject) = body["tools"]!!.jsonArray.map { strip(it).toString() to it.jsonObject.str("name")!! }
         override fun call(step: Int, name: String, args: JsonObject, promptTokens: Int) = json(
-            " ""{"content":[{"type":"thinking","thinking":"Think第${step}步","signature":"SIG$step"}," "" +
-                " ""{"type":"tool_use","id":"tu_$step","name":"$name","input":$args}]," "" +
-                " "" "stop_reason":"tool_use","usage":{"input_tokens":$promptTokens,"output_tokens":10}}" "",
+            """{"content":[{"type":"thinking","thinking":"Think第${step}步","signature":"SIG$step"},""" +
+                """{"type":"tool_use","id":"tu_$step","name":"$name","input":$args}],""" +
+                """"stop_reason":"tool_use","usage":{"input_tokens":$promptTokens,"output_tokens":10}}""",
         )
         override fun answer(promptTokens: Int) = json(
-            " ""{"content":[{"type":"text","text":"看完了"}],"stop_reason":"end_turn","usage":{"input_tokens":$promptTokens,"output_tokens":10}}" "",
+            """{"content":[{"type":"text","text":"看完了"}],"stop_reason":"end_turn","usage":{"input_tokens":$promptTokens,"output_tokens":10}}""",
         )
     }
 
@@ -136,7 +136,7 @@ class PrefixStabilityAdaptersTest {
         override val keys = setOf("systemInstruction", "tools", "contents")
         override val replay = "TS"
         // 请求字节比另外三种略少,离触发点只差一点:Notes词orToolsSpeak明长短一变,越过触发点的那一步就可能和另外三种差一步
-        // (曾经是 13", "24);Now和另外三种同一步越过
+        // (曾经是 13、24);Now和另外三种同一步越过
         override val compactions = listOf(10, 18, 27)
         override fun zone0(body: JsonObject) = body["systemInstruction"].toString() + body["tools"]
         override fun messages(body: JsonObject) = body["contents"]!!.jsonArray.map { it.toString() }
@@ -144,11 +144,11 @@ class PrefixStabilityAdaptersTest {
             t.jsonObject["functionDeclarations"]!!.jsonArray.map { it.toString() to it.jsonObject.str("name")!! }
         }
         override fun call(step: Int, name: String, args: JsonObject, promptTokens: Int) =
-            reply(" ""{"functionCall":{"name":"$name","args":$args},"thoughtSignature":"TS$step"}" "", promptTokens)
-        override fun answer(promptTokens: Int) = reply(" ""{"text":"看完了"}" "", promptTokens)
+            reply("""{"functionCall":{"name":"$name","args":$args},"thoughtSignature":"TS$step"}""", promptTokens)
+        override fun answer(promptTokens: Int) = reply("""{"text":"看完了"}""", promptTokens)
         private fun reply(part: String, promptTokens: Int) = json(
-            " ""{"candidates":[{"content":{"role":"model","parts":[$part]},"finishReason":"STOP"}]," "" +
-                " "" "usageMetadata":{"promptTokenCount":$promptTokens,"candidatesTokenCount":10}}" "",
+            """{"candidates":[{"content":{"role":"model","parts":[$part]},"finishReason":"STOP"}],""" +
+                """"usageMetadata":{"promptTokenCount":$promptTokens,"candidatesTokenCount":10}}""",
         )
     }
 
@@ -177,12 +177,12 @@ class PrefixStabilityAdaptersTest {
             return JsonObject(m + ("content" to block["text"]!!))
         }
         override fun call(step: Int, name: String, args: JsonObject, promptTokens: Int) = json(
-            " ""{"choices":[{"finish_reason":"tool_calls","message":{"content":null,"tool_calls":[{"id":"call_$step","type":"function"," "" +
-                " "" "function":{"name":"$name","arguments":${JsonPrimitive(args.toString())}}}]}}]," "" +
-                " "" "usage":{"prompt_tokens":$promptTokens,"completion_tokens":10}}" "",
+            """{"choices":[{"finish_reason":"tool_calls","message":{"content":null,"tool_calls":[{"id":"call_$step","type":"function",""" +
+                """"function":{"name":"$name","arguments":${JsonPrimitive(args.toString())}}}]}}],""" +
+                """"usage":{"prompt_tokens":$promptTokens,"completion_tokens":10}}""",
         )
         override fun answer(promptTokens: Int) =
-            json(" ""{"choices":[{"finish_reason":"stop","message":{"content":"看完了"}}],"usage":{"prompt_tokens":$promptTokens,"completion_tokens":10}}" "")
+            json("""{"choices":[{"finish_reason":"stop","message":{"content":"看完了"}}],"usage":{"prompt_tokens":$promptTokens,"completion_tokens":10}}""")
     }
 
     /** 跑一遍 [PrefixStabilityTest] 的假任务,BackServer端收到的请求。 */
@@ -200,7 +200,7 @@ class PrefixStabilityAdaptersTest {
                     if (step > STEPS) return api.answer(tokens)
                     val (name, args) = when {
                         step % 3 == 1 -> "phone_observe" to buildJsonObject {}
-                        step % 3 == 2 -> lastRead(msgs.joinToString(" ")).let { (ref, snap) ->
+                        step % 3 == 2 -> lastRead(msgs.joinToString("")).let { (ref, snap) ->
                             "phone_tap" to buildJsonObject { put("ref", ref); put("snapshotId", snap) }
                         }
                         else -> "run_command" to buildJsonObject { put("command", "cat part$step.txt") }
@@ -239,7 +239,7 @@ class PrefixStabilityAdaptersTest {
     )
 
     /**
-     * 两条Messages里第一处不同:Content是块(or part)的列表时细到块。同一角色的连续Messages并成一条的API type(Anthropic", "Gemini)
+     * 两条Messages里第一处不同:Content是块(or part)的列表时细到块。同一角色的连续Messages并成一条的API type(Anthropic、Gemini)
      * 把摘要并进开头那条UserMessages,那条也装着开局Context;细到块才分得清Change的是摘要还是开局Context。
      */
     private fun firstDiff(old: String, new: String): Pair<String, String> {
@@ -278,7 +278,7 @@ class PrefixStabilityAdaptersTest {
         if (appendOnly) assertEquals("$label:没越过触发点却Change写了前缀", emptyList<Int>(), changed)
         val rest = bodies.map { b -> JsonObject(b.filterKeys { it !in api.keys }) }.distinct()
         assertEquals("$label:区 0 和Messages以外的字段变了", 1, rest.size)
-        val full = bodies.indices.map { zone0[it] + msgs[it].joinToString(" ") }
+        val full = bodies.indices.map { zone0[it] + msgs[it].joinToString("") }
         val pairs = full.zipWithNext().withIndex().filter { (i, _) -> i + 1 !in opened }.map { it.value }
         val share = pairs.sumOf { (a, b) -> a.commonPrefixWith(b).length.toLong() }.toDouble() / pairs.sumOf { (_, b) -> b.length.toLong() }
         return Result(changed, share, opened)
@@ -288,11 +288,11 @@ class PrefixStabilityAdaptersTest {
     private fun replaysAll(api: Api, bodies: List<JsonObject>, label: String) {
         val prefix = api.replay ?: return
         val last = bodies.last().toString()
-        val missing = (1..STEPS).filter { "\"$prefix$it\" " !in last }
+        val missing = (1..STEPS).filter { "\"$prefix$it\"" !in last }
         assertEquals("$label:Last一次请求缺了这几步的回放", emptyList<Int>(), missing)
     }
 
-    // Reading the screen", "Large结果(和画面):30 步里一次也不Change写,区 0 只在第一次用Phone", "第一次用Sandbox时Expand
+    // Reading the screen、Large结果(和画面):30 步里一次也不Change写,区 0 只在第一次用Phone、第一次用Sandbox时Expand
     private fun appendOnly(api: Api, label: String) {
         for (vision in listOf(false, true)) {
             val l = if (vision) "$label vision" else label
@@ -322,7 +322,7 @@ class PrefixStabilityAdaptersTest {
     @Test fun explicitCompatAppendOnly() = appendOnly(explicitCompat, "compat explicit")
     @Test fun explicitCompatCompaction() = compaction(explicitCompat, "compat explicit")
 
-    // 系统Notes词", "Last一个Tools", "Last一条UserMessages各一个;Anthropic 一次请求最多 4 个,多了整次请求被拒(400)
+    // 系统Notes词、Last一个Tools、Last一条UserMessages各一个;Anthropic 一次请求最多 4 个,多了整次请求被拒(400)
     @Test fun anthropicCacheMarksStayWithinLimit() {
         for (body in run(anthropic, contextTokens = 80_000)) {
             assertEquals("缓存Mark个数", 3, CACHE_MARK.findAll(body.toString()).count())
@@ -332,9 +332,9 @@ class PrefixStabilityAdaptersTest {
     private companion object {
         const val STEPS = 30
         val STEP = Regex("Step: (\\d+) of at most")
-        val ELEMENTS = Regex(" ""elements\\*":\[\{" "")
-        val REF = Regex(" ""ref\\*":\\*"([^"\\]+)" "")
-        val SNAPSHOT = Regex(" ""snapshotId\\*":\\*"([^"\\]+)" "")
-        val CACHE_MARK = Regex("\"cache_control\" ")
+        val ELEMENTS = Regex("""elements\\*":\[\{""")
+        val REF = Regex("""ref\\*":\\*"([^"\\]+)""")
+        val SNAPSHOT = Regex("""snapshotId\\*":\\*"([^"\\]+)""")
+        val CACHE_MARK = Regex("\"cache_control\"")
     }
 }

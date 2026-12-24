@@ -10,7 +10,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 
 /**
- * 助手进程把 Binder 交给 Vexia Zovex 时双方共用的约定:provider 的方法名和 Bundle 键", "助手的进程名", "启动命令,
+ * 助手进程把 Binder 交给 Vexia Zovex 时双方共用的约定:provider 的方法名和 Bundle 键、助手的进程名、启动命令,
  * 以及 Vexia Zovex 一侧收Down之前要过的检查。
  */
 object HelperHandoff {
@@ -46,7 +46,7 @@ object HelperHandoff {
     /**
      * 经 adbd 的 exec: Server执行的命令(adbd 用 `sh -c` 跑它)。流一关,adbd 就把 sh 那一组进程都杀掉,
      * 所以助手用 setsid 另起会话;sh 再 `read` 等着,直到 App 收到交接后关流,
-     * 免得 setsid 还没Worked sh 就退出", "助手被连带杀掉。
+     * 免得 setsid 还没Worked sh 就退出、助手被连带杀掉。
      *
      * 口令不进Command line(同为 shell 的进程能读 /proc/<pid>/cmdline):App 开流后写一行 [stdinLine],
      * sh 读进变量,再用内建 echo 经管道交给助手;助手的StandardInput是这条管道,不是 adb 的流。
@@ -63,19 +63,19 @@ object HelperHandoff {
 
     /**
      * 助手以 root(uid 0)跑着时要降成 shell 另起:安卓建Virtual display等API type核对「Package名属于Calls方 uid」,root 名DownNonePackage;
-     * Vexia Zovex 的交接也只收 shell。adbd 是 root 时Wireless debugging起的助手", "Shizuku 的 root 模式起的 UserService 都按这一条走。
+     * Vexia Zovex 的交接也只收 shell。adbd 是 root 时Wireless debugging起的助手、Shizuku 的 root 模式起的 UserService 都按这一条走。
      */
     fun mustDropRoot(uid: Int): Boolean = uid == ROOT_UID
 
     /**
-     * 不经 sh", "直接起助手的参数(另起会话,口令照旧经StandardInput一行交过去,CLASSPATH 由Calls方放进环境)。
+     * 不经 sh、直接起助手的参数(另起会话,口令照旧经StandardInput一行交过去,CLASSPATH 由Calls方放进环境)。
      * 起出来的若还是 root,助手入口自己再降成 shell 起一次(见 [mustDropRoot])。
      */
     fun helperArgs(packageName: String, appUid: Int, certPin: String): List<String> =
         listOf("setsid", "app_process", "/system/bin", "--nice-name=${processName(packageName)}", HELPER_CLASS, packageName, appUid.toString(), certPin)
 
     /**
-     * 经 su 起助手时交给 `su 2000 -c` 的命令:先打一行 `id -u`,App 读到 2000(su 答应了", "也切到了 shell 身份)才写口令;
+     * 经 su 起助手时交给 `su 2000 -c` 的命令:先打一行 `id -u`,App 读到 2000(su 答应了、也切到了 shell 身份)才写口令;
      * 之后和 [command] 一样(口令走StandardInput,App 收到交接后关流)。su 没答应时一行也None,口令就不写出去。
      */
     fun rootCommand(apkPath: String, packageName: String, appUid: Int, certPin: String): String =
@@ -90,20 +90,20 @@ object HelperHandoff {
     /**
      * ComputerUp要跑的那条命令。[scriptPath] 是Script在PhoneUp的实际路径。
      * 先 `adb tcpip` Open本机 adb Port(到Down次重启前一直开着,adbd 重启时会带走正在跑的助手),等 adbd 回来再起助手;
-     * 助手起来后 Vexia Zovex 让这个Port认Down自己的钥匙,之后助手停了", "Vexia Zovex Update了都能自己经它再起。
-     * `adb tcpip` Back时 adbd 往往还没重启,`wait-for-device` 会马Up放行", "Down一条撞Up「closed」:先停 3 秒
-     * (bash", "zsh", "PowerShell 都认 `sleep 3`)。`adb tcpip` 不成也不拦着:用分号连,照旧起助手。
+     * 助手起来后 Vexia Zovex 让这个Port认Down自己的钥匙,之后助手停了、Vexia Zovex Update了都能自己经它再起。
+     * `adb tcpip` Back时 adbd 往往还没重启,`wait-for-device` 会马Up放行、Down一条撞Up「closed」:先停 3 秒
+     * (bash、zsh、PowerShell 都认 `sleep 3`)。`adb tcpip` 不成也不拦着:用分号连,照旧起助手。
      */
     fun usbCommand(scriptPath: String): String =
         "adb tcpip ${AdbConnectPort.TCPIP_PORT}; sleep 3; adb wait-for-device; " + usbScriptCommand(scriptPath)
 
-    /** 只起助手", "不动本机Port的那一段(Script里Notes「再运行一次」时也用它)。 */
+    /** 只起助手、不动本机Port的那一段(Script里Notes「再运行一次」时也用它)。 */
     fun usbScriptCommand(scriptPath: String): String =
         "adb shell sh " + (if (scriptPath.startsWith(PRIMARY_STORAGE)) "/sdcard/" + scriptPath.removePrefix(PRIMARY_STORAGE) else scriptPath)
 
     /**
-     * ComputerVia USB debugging跑的启动Script:起的是和 [command] 同一个助手", "同样的参数,口令Use成 [nonce](写在Script里,见 [HandoffNonces.usbNonce])。
-     * adb shell 的会话一Until(命令跑完", "拔线),adbd 就把它那一组进程杀掉:助手用 nohup IgnoreHang up信号,再用 setsid 另起会话,放到Background的子 shell 里起
+     * ComputerVia USB debugging跑的启动Script:起的是和 [command] 同一个助手、同样的参数,口令Use成 [nonce](写在Script里,见 [HandoffNonces.usbNonce])。
+     * adb shell 的会话一Until(命令跑完、拔线),adbd 就把它那一组进程杀掉:助手用 nohup IgnoreHang up信号,再用 setsid 另起会话,放到Background的子 shell 里起
      * (子 shell 退出后它归 init 管),StandardOutput和错误丢掉,不再连着 adb 的流;Script再等一会儿让 setsid Worked,
      * 看助手进程还在就Speak一句「正在启动」,不在(多半是口令过期or Vexia Zovex 不认)就请UserOpen Vexia Zovex 再跑一次。
      * 多数Phone这样起助手后拔线也能Resume用;部分系统会在拔线时Stop助手,这时插回USB cable再跑一次本命令即可Restore,Script不保证拔线后一定能用。
@@ -112,7 +112,7 @@ object HelperHandoff {
     fun usbScript(apkPath: String, packageName: String, appUid: Int, certPin: String, nonce: String, scriptPath: String): String {
         val name = quote(processName(packageName))
         val again = usbCommand(scriptPath)
-        return " ""
+        return """
             |#!/system/bin/sh
             |# Written by Vexia Zovex. Starts Vexia Zovex's phone helper from a computer: $again
             |if [ "${'$'}(id -u)" != "$SHELL_UID" ]; then
@@ -133,7 +133,7 @@ object HelperHandoff {
             |  echo "Vexia Zovex helper did not start. Open Vexia Zovex once, then run this command again."
             |  exit 1
             |fi
-            |" "".trimMargin()
+            |""".trimMargin()
     }
 
     /**
@@ -144,7 +144,7 @@ object HelperHandoff {
 
     /**
      * 此刻该写的Script:助手连着([connected])就写Don’t send口令的 [usbStub],也不去要口令;否则写带New口令的 [usbScript]。
-     * [certPin]", "[nonce] 只在要写带口令的Script时才取。
+     * [certPin]、[nonce] 只在要写带口令的Script时才取。
      */
     fun usbFile(
         connected: Boolean, apkPath: String, packageName: String, appUid: Int, certPin: () -> String, nonce: () -> String, scriptPath: String,
@@ -152,10 +152,10 @@ object HelperHandoff {
         if (connected) usbStub(packageName, scriptPath)
         else usbScript(apkPath, packageName, appUid, certPin(), nonce(), scriptPath)
 
-    /** 助手已连着时UseUp的Script:Don’t send口令,只Speak一句。进程不在了(比如Phone重启过", "Vexia Zovex 还没Open)就请User先Open Vexia Zovex。 */
+    /** 助手已连着时UseUp的Script:Don’t send口令,只Speak一句。进程不在了(比如Phone重启过、Vexia Zovex 还没Open)就请User先Open Vexia Zovex。 */
     fun usbStub(packageName: String, scriptPath: String): String {
         val name = quote(processName(packageName))
-        return " ""
+        return """
             |#!/system/bin/sh
             |# Written by Vexia Zovex. The phone helper is connected, so this file holds no start code.
             |if pidof $name >/dev/null 2>&1; then
@@ -164,13 +164,13 @@ object HelperHandoff {
             |  echo "Vexia Zovex helper is not running. Open Vexia Zovex once, then run this command again: ${usbCommand(scriptPath)}"
             |  exit 1
             |fi
-            |" "".trimMargin()
+            |""".trimMargin()
     }
 
     /** 签名证书(DER)的 SHA-256 指纹;多个签名者时排序后用逗号连起来。None证书Back null。 */
     fun certPin(certs: List<ByteArray>?): String? {
         if (certs.isNullOrEmpty()) return null
-        return certs.map { c -> MessageDigest.getInstance("SHA-256").digest(c).joinToString(" ") { "%02x".format(it) } }
+        return certs.map { c -> MessageDigest.getInstance("SHA-256").digest(c).joinToString("") { "%02x".format(it) } }
             .sorted().joinToString(",")
     }
 
@@ -216,7 +216,7 @@ object HelperHandoff {
     }
 }
 
-/** Current启动尝试的交接Refuse;New启动", "OK交接or解除Pairing后不再展示Up一次的原因。 */
+/** Current启动尝试的交接Refuse;New启动、OK交接or解除Pairing后不再展示Up一次的原因。 */
 class HandoffDiagnostics {
     @Volatile var lastRejection: String? = null
         private set
@@ -248,7 +248,7 @@ interface NonceStore {
 }
 
 /**
- * Vexia Zovex Generate", "一次有效的交API type令。任何一枚被用掉,几枚都作废,并Use发一枚New的 [NonceSlots.resume] 给收Down的助手;
+ * Vexia Zovex Generate、一次有效的交API type令。任何一枚被用掉,几枚都作废,并Use发一枚New的 [NonceSlots.resume] 给收Down的助手;
  * 存Down来是为了 Vexia Zovex 进程被杀后,还活着的助手拿它重New交接时New进程认得。
  * [clock] 量启动口令的时效(开机以来),[wallClock] 量「Start from a computer」口令的时效。
  */
@@ -306,14 +306,14 @@ class HandoffNonces(
         b != null && MessageDigest.isEqual(a.toByteArray(Charsets.UTF_8), b.toByteArray(Charsets.UTF_8))
 
     companion object {
-        /** 覆盖 App 开着流等交接", "引擎再等一轮交接的总时长。 */
+        /** 覆盖 App 开着流等交接、引擎再等一轮交接的总时长。 */
         const val LAUNCH_TTL_MS = 30_000L
         /**
          * 「Start from a computer」口令的时效:Script写OK后,User可能过一阵才插线跑命令(or重启后再跑一次)。
-         * Vexia Zovex 每次Open", "看不到助手", "OpenSteer页时都会重写Script,用了一半就UseNew的。
+         * Vexia Zovex 每次Open、看不到助手、OpenSteer页时都会重写Script,用了一半就UseNew的。
          */
         const val USB_TTL_MS = 24 * 60 * 60_000L
         private val rng = SecureRandom()
-        fun randomNonce(): String = ByteArray(32).also(rng::nextBytes).joinToString(" ") { "%02x".format(it) }
+        fun randomNonce(): String = ByteArray(32).also(rng::nextBytes).joinToString("") { "%02x".format(it) }
     }
 }

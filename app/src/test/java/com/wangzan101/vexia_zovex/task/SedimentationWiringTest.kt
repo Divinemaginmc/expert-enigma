@@ -43,14 +43,14 @@ class SedimentationWiringTest {
         var t = 99L
         val ev = mutableListOf<RunEvent>(RunEvent.TaskStarted(1, "发WeChat", "m"))
         listOf("phone_launch_app", "phone_tap", "phone_tap", "phone_type_text", "phone_tap", "phone_tap").forEachIndexed { i, tool ->
-            ev += RunEvent.ModelReply(++t, i + 1, " ", tool, "{}", null, null, null)
-            val result = if (tool == "phone_launch_app") " ""{"ok":true,"opened":{"package":"$app"}}" ""
-                else " ""{"ok":true,"screen":{"currentApp":"$app"}}" ""
+            ev += RunEvent.ModelReply(++t, i + 1, "", tool, "{}", null, null, null)
+            val result = if (tool == "phone_launch_app") """{"ok":true,"opened":{"package":"$app"}}"""
+                else """{"ok":true,"screen":{"currentApp":"$app"}}"""
             ev += RunEvent.ToolResult(++t, i + 1, tool, result, true, null)
             ev += RunEvent.Observed(++t, i + 1, "界面", place = Place.app(app))
         }
         ev += extra
-        ev += RunEvent.Verifier(++t, verdict, " ""{"reason":" ","checks":[]}" "")
+        ev += RunEvent.Verifier(++t, verdict, """{"reason":"","checks":[]}""")
         ev += RunEvent.TaskEnded(++t, "succeeded", "ok")
         return ev
     }
@@ -68,7 +68,7 @@ class SedimentationWiringTest {
         runBlocking { learning(off, learn = false, model = offModel).learn(after(events())) }
         assertTrue(off.drafted.isEmpty() && offModel.requests.isEmpty())
 
-        // 学习看结局不看Check:没跑Check", "判Down来办成的照样起草;Check跑过却没Pass的不起草
+        // 学习看结局不看Check:没跑Check、判Down来办成的照样起草;Check跑过却没Pass的不起草
         val unreviewed = MapSkills()
         runBlocking { learning(unreviewed, learn = true).learn(after(events(), end = TaskState.Succeeded("ok", verified = false, reviewed = false))) }
         assertEquals(listOf("draft-1"), unreviewed.drafted.toList())
@@ -76,7 +76,7 @@ class SedimentationWiringTest {
         runBlocking { learning(doubtful, learn = true).learn(after(events(), end = TaskState.Succeeded("ok", verified = false, note = "x"))) }
         assertTrue(doubtful.drafted.isEmpty())
 
-        // Answer核实过,但判Down来只办了一部分", "Could not finish itor没判成:不起草
+        // Answer核实过,但判Down来只办了一部分、Could not finish itor没判成:不起草
         for (o in listOf(RunOutcome.Partial, RunOutcome.NotPossible, RunOutcome.Unknown)) {
             val notDone = MapSkills()
             val model = TextModel(draftMd)
@@ -86,7 +86,7 @@ class SedimentationWiringTest {
 
         // 走的是回放路线:不再起草
         val replayed = MapSkills()
-        runBlocking { learning(replayed, learn = true).learn(after(events(extra = listOf(RunEvent.Replay(50, "r", 1, 3, true, " "))))) }
+        runBlocking { learning(replayed, learn = true).learn(after(events(extra = listOf(RunEvent.Replay(50, "r", 1, 3, true, ""))))) }
         assertTrue(replayed.drafted.isEmpty())
 
         val on = MapSkills()
@@ -133,7 +133,7 @@ class SedimentationWiringTest {
         runBlocking { learning(ok, learn = true).learn(after(events(extra = used))) }
         assertEquals(listOf("verified"), ok.get("wechat-msg")!!.outcomes)
         assertTrue(ok.drafted.isEmpty())
-        // 没跑Check", "判Down来办成:也算照着做成了
+        // 没跑Check、判Down来办成:也算照着做成了
         val unreviewed = MapSkills(skill)
         runBlocking { learning(unreviewed, learn = true).learn(after(events(extra = used), TaskState.Succeeded("ok", verified = false, reviewed = false))) }
         assertEquals(listOf("verified"), unreviewed.get("wechat-msg")!!.outcomes)
@@ -147,7 +147,7 @@ class SedimentationWiringTest {
         assertNull(cancelled.get("wechat-msg")!!.outcomes.firstOrNull())
     }
 
-    // 一次读了两份个人Skills", "这次Could not finish it:分不清照着哪份做的,两份都不记", "都不停用(#569)
+    // 一次读了两份个人Skills、这次Could not finish it:分不清照着哪份做的,两份都不记、都不停用(#569)
     @Test fun skillsOnlyBrowsedTogetherAreNotBlamed() {
         val md = draftMd.replace("send-wechat-message", "wechat-msg")
         val keepOn = PersonalSkill("keep-screen-on", md.replace("wechat-msg", "keep-screen-on"), SkillStatus.active, "r0", null, 0, emptyList())
@@ -174,7 +174,7 @@ class SedimentationWiringTest {
         assertTrue(notes.skillNotes.single().text.endsWith("keep-screen-on"))
     }
 
-    // 读过", "但没照着做:读完之后在别的 App 里动手,or者读完没再动手,结果都不记到它头Up(#569)
+    // 读过、但没照着做:读完之后在别的 App 里动手,or者读完没再动手,结果都不记到它头Up(#569)
     @Test fun skillReadButNotFollowedIsNotBlamed() {
         val skill = PersonalSkill("wechat-msg", draftMd.replace("send-wechat-message", "wechat-msg"), SkillStatus.active, "r0", null, 0, emptyList())
         val rejected = TaskState.Failed("CheckFailed:Could not finish it", FailKind.GaveUp)
@@ -190,7 +190,7 @@ class SedimentationWiringTest {
         assertEquals(SkillStatus.active, late.get("wechat-msg")!!.status)
     }
 
-    // 读过一份没照着做", "这次自己Done:不记到它头Up,也不挡起草
+    // 读过一份没照着做、这次自己Done:不记到它头Up,也不挡起草
     @Test fun skillReadButNotFollowedStillDrafts() {
         val skill = PersonalSkill("wechat-msg", draftMd.replace("send-wechat-message", "wechat-msg"), SkillStatus.active, "r0", null, 0, emptyList())
         val skills = MapSkills(skill)
@@ -211,7 +211,7 @@ class SedimentationWiringTest {
         assertEquals(emptyList<String>(), skills.get("douyin-like")!!.outcomes)
     }
 
-    // 试用Medium的个人Skills:Agent 用 skill_read 读过", "这次Done,转为正式
+    // 试用Medium的个人Skills:Agent 用 skill_read 读过、这次Done,转为正式
     @Test fun viewedTrialSkillPromotesOnDoneRun() {
         val skill = PersonalSkill("wechat-msg", draftMd.replace("send-wechat-message", "wechat-msg"), SkillStatus.trial, "r0", null, 0, emptyList())
         val skills = MapSkills(skill)
@@ -232,7 +232,7 @@ class SedimentationWiringTest {
         assertEquals("wechat-msg", notes.skillNotes.single().suspended)
     }
 
-    /** 一条办成过", "Paused的路线,放在内存里的仓库。 */
+    /** 一条办成过、Paused的路线,放在内存里的仓库。 */
     private class SavedRoutes(vararg routes: Route) : RouteStore {
         private val saved = routes.associateBy { it.id }.toMutableMap()
         override fun all(): List<Route> = saved.values.toList()

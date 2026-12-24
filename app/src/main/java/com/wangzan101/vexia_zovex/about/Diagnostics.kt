@@ -18,8 +18,8 @@ import com.wangzan101.vexia_zovex.settings.ChatGptSignInFailureRecord
 import java.net.URI
 
 /**
- * 「Copy diagnostics」那一刻读到的Status。只放排查要用的:Versions", "机型", "Phone control每一步的Status", "Model的API type类型和Address", "
- * Recent几次运行的结局;不放 Key", "Sign in", "ChatContent", "任务目标和屏幕Content,也不放 IP", "Port和 Wi-Fi 名。
+ * 「Copy diagnostics」那一刻读到的Status。只放排查要用的:Versions、机型、Phone control每一步的Status、Model的API type类型和Address、
+ * Recent几次运行的结局;不放 Key、Sign in、ChatContent、任务目标和屏幕Content,也不放 IP、Port和 Wi-Fi 名。
  * Steer页的几项直接是Steer页自己的Input [setup](同一份Status机算出步骤),不另算一遍。
  */
 data class DiagnosticsSnapshot(
@@ -32,7 +32,7 @@ data class DiagnosticsSnapshot(
     val models: Models,
     val runs: List<Run>,
     val update: Update,
-    /** Speech to text:选了什么", "PhoneSpeech input的情况;旧的Calls处不给就不写这一段。 */
+    /** Speech to text:选了什么、PhoneSpeech input的情况;旧的Calls处不给就不写这一段。 */
     val speech: Speech? = null,
     /** Recent的崩溃Records(Vexia Zovex 自己记的和系统Remember的退出),New的在前。 */
     val crashes: List<Crash> = emptyList(),
@@ -43,7 +43,7 @@ data class DiagnosticsSnapshot(
     /** 这个进程的冷启动耗时(主线程Up各步);旧的Calls处不给就不写这一段。 */
     val startup: com.wangzan101.vexia_zovex.diag.StartupReport? = null,
 ) {
-    /** 一次崩溃:Time", "类别(crash", "anr", "native", "lowmemory)", "哪个进程", "一行Title(异常类名和Messages)。 */
+    /** 一次崩溃:Time、类别(crash、anr、native、lowmemory)、哪个进程、一行Title(异常类名和Messages)。 */
     data class Crash(val atMs: Long, val kind: String, val process: String, val headline: String)
 
     data class App(val versionName: String, val build: String, val installer: String?, val language: String)
@@ -72,13 +72,13 @@ data class DiagnosticsSnapshot(
         /** Recent一次PairingorConnection failed的原文(渲染时脱敏)。 */
         val lastError: String?,
         /**
-         * 另一份User里的 App(分身", "工作资料):Built-in helper对每份别的User的判定(编号", "Mark", "类型", "资料组,不含Name)和能Open的另一份有几个;
+         * 另一份User里的 App(分身、工作资料):Built-in helper对每份别的User的判定(编号、Mark、类型、资料组,不含Name)和能Open的另一份有几个;
          * 助手没连着or问不到为 null。
          */
         val appCopies: String? = null,
-        /** Pairing钥匙在这个进程里的状况(没用过", "读回", "New", "读不出及原因);读不到为 null。 */
+        /** Pairing钥匙在这个进程里的状况(没用过、读回、New、读不出及原因);读不到为 null。 */
         val adbKey: String? = null,
-        /** 这个进程里Recent一次任务Until时 Vexia Zovex 屏Up的 App 留Down", "关掉了几个(只有个数,不列Package名);None yet过为 null。 */
+        /** 这个进程里Recent一次任务Until时 Vexia Zovex 屏Up的 App 留Down、关掉了几个(只有个数,不列Package名);None yet过为 null。 */
         val appsAfterTask: String? = null,
         /** Recent启动助手到达的固定阶段;这次进程还没启动过为 null。 */
         val helperLaunchStage: String? = null,
@@ -118,20 +118,20 @@ data class DiagnosticsSnapshot(
         val accountLastFailure: ChatGptSignInFailureRecord? = null,
     )
 
-    /** 一个Providers:API type类型", "Address(只取主机名)", "列过几个Model(没列过为 null)。 */
+    /** 一个Providers:API type类型、Address(只取主机名)、列过几个Model(没列过为 null)。 */
     data class Provider(val kind: String, val baseUrl: String, val listedModels: Int?)
 
     data class RoleModel(val model: String, val baseUrl: String)
 
-    /** 一次运行:FromTime", "结局", "Error的类别(不是原话)", "走了几步", "用的Model。 */
+    /** 一次运行:FromTime、结局、Error的类别(不是原话)、走了几步、用的Model。 */
     data class Run(val startedAtMs: Long, val outcome: String, val failKind: String?, val judged: String?, val steps: Int, val model: String?)
 
     data class Update(val status: String, val latest: String?, val available: String?)
 
     /**
-     * [choice] 是User的Choose(auto", "system", "off,orProvidersModel「Model @ Address」);[systemAvailable]", "[onDevice] 是系统Speak的Capabilities,
+     * [choice] 是User的Choose(auto、system、off,orProvidersModel「Model @ Address」);[systemAvailable]、[onDevice] 是系统Speak的Capabilities,
      * [silent] 是记成了不响应;[remembered] 是点名试Pass的Speech inputServer;[services] 是PhoneUp登记的Speech inputServer,每个一行
-     * (带着它所在的Apply有None录音Permissions);[defaultService] 是系统设的DefaultSpeech inputServer(没设", "读不出来为 null)。
+     * (带着它所在的Apply有None录音Permissions);[defaultService] 是系统设的DefaultSpeech inputServer(没设、读不出来为 null)。
      */
     data class Speech(
         val choice: String,
@@ -178,7 +178,7 @@ object Diagnostics {
         line("last reboot restore", r.lastRestore ?: "none")
         line("restored by helper", r.helperRestores?.let { h ->
             (if (h.lastRestoredAtMs > 0) "${ago(s.generatedAtMs - h.lastRestoredAtMs)}, ${h.recent} recently" else "never") +
-                (if (h.gaveUpAtMs > 0) ", backed off ${ago(s.generatedAtMs - h.gaveUpAtMs)}" else " ")
+                (if (h.gaveUpAtMs > 0) ", backed off ${ago(s.generatedAtMs - h.gaveUpAtMs)}" else "")
         } ?: "never")
         r.lastRepair?.let { o ->
             line("accessibility auto restart", (if (o.restarted) "ok" else "failed") + " ${ago(s.generatedAtMs - o.atMillis)}, ${o.attempts} attempts" +
@@ -190,24 +190,24 @@ object Diagnostics {
         section("Models")
         val m = s.models
         line("providers", if (m.providers.isEmpty()) "none" else "${m.providers.size}")
-        m.providers.forEach { p -> appendLine("- ${p.kind} ${host(p.baseUrl)}" + (p.listedModels?.let { " ($it models listed)" } ?: " ")) }
+        m.providers.forEach { p -> appendLine("- ${p.kind} ${host(p.baseUrl)}" + (p.listedModels?.let { " ($it models listed)" } ?: "")) }
         line("main", m.main?.let(::role) ?: "not set")
         line("vision", m.vision?.let(::role) ?: "off")
         line("light", m.light?.let(::role) ?: "off")
         line("ChatGPT sign-in", yes(m.chatGptSignedIn))
         m.chatGptLastFailure?.let { f ->
             line("ChatGPT last sign-in failure", "${ago(s.generatedAtMs - f.atMs)}: ${f.kind}" +
-                (f.code?.let { " (code $it)" } ?: " ") + f.detail.takeIf { it.isNotBlank() }?.let { " — ${it.take(MAX_ERROR)}" }.orEmpty())
+                (f.code?.let { " (code $it)" } ?: "") + f.detail.takeIf { it.isNotBlank() }?.let { " — ${it.take(MAX_ERROR)}" }.orEmpty())
         }
         m.accountLastFailure?.let { f ->
             line("account last sign-in failure", "${ago(s.generatedAtMs - f.atMs)}: ${f.kind}" +
-                (f.code?.let { " (code $it)" } ?: " ") + f.detail.takeIf { it.isNotBlank() }?.let { " — ${it.take(MAX_ERROR)}" }.orEmpty())
+                (f.code?.let { " (code $it)" } ?: "") + f.detail.takeIf { it.isNotBlank() }?.let { " — ${it.take(MAX_ERROR)}" }.orEmpty())
         }
 
         s.speech?.let { v ->
             section("Speech")
             line("speech to text", v.choice)
-            line("built-in recognition", if (!v.systemAvailable) "none" else "present" + (if (v.onDevice) ", on-device" else " ") + (if (v.silent) ", marked no response" else " "))
+            line("built-in recognition", if (!v.systemAvailable) "none" else "present" + (if (v.onDevice) ", on-device" else "") + (if (v.silent) ", marked no response" else ""))
             v.remembered?.let { line("recognition service used", it) }
             line("default recognition service", v.defaultService ?: "not set")
             line("recognition services", if (v.services.isEmpty()) "none" else "${v.services.size}")
@@ -219,8 +219,8 @@ object Diagnostics {
         s.runs.forEach { run ->
             appendLine(
                 "- ${ago(s.generatedAtMs - run.startedAtMs)}: ${run.outcome}" +
-                    (run.failKind?.let { " ($it)" } ?: " ") + (run.judged?.let { ", judged $it" } ?: " ") +
-                    ", ${run.steps} steps" + (run.model?.takeIf { it.isNotBlank() }?.let { ", $it" } ?: " "),
+                    (run.failKind?.let { " ($it)" } ?: "") + (run.judged?.let { ", judged $it" } ?: "") +
+                    ", ${run.steps} steps" + (run.model?.takeIf { it.isNotBlank() }?.let { ", $it" } ?: ""),
             )
         }
 
@@ -261,9 +261,9 @@ object Diagnostics {
             HelperRestart.Shizuku -> "Shizuku"
             HelperRestart.None -> "not set up"
         })
-        line("setup", "phase=${view.phase}" + (view.current?.let { ", current=${step(it)}" } ?: " "))
+        line("setup", "phase=${view.phase}" + (view.current?.let { ", current=${step(it)}" } ?: ""))
         line("steps", SetupStep.entries.joinToString(", ") { "${it.ordinal + 1} ${view.marks[it]}" })
-        view.suspect?.let { line("suspect", step(it.step) + if (it.unreadable) " (switch unreadable)" else " ") }
+        view.suspect?.let { line("suspect", step(it.step) + if (it.unreadable) " (switch unreadable)" else "") }
         line("confirmed by user", i.confirmed.sortedBy { it.ordinal }.joinToString(", ") { step(it) }.ifEmpty { "none" })
         if (i.accessibilitySkipped) line("accessibility step", "skipped")
         if (i.repair) line("repair", "yes")
@@ -332,14 +332,14 @@ object Diagnostics {
 
     private fun role(r: DiagnosticsSnapshot.RoleModel) = "${r.model} @ ${host(r.baseUrl)}"
 
-    /** Address只留主机名(路径", "查询里可能有别的东西);解析不了就不写。 */
+    /** Address只留主机名(路径、查询里可能有别的东西);解析不了就不写。 */
     fun host(url: String): String = runCatching { URI(url.trim()).host }.getOrNull()?.takeIf { it.isNotBlank() } ?: "(unparsed host)"
 
     private fun onOff(b: Boolean) = if (b) "on" else "off"
 
     private fun yes(b: Boolean) = if (b) "yes" else "no"
 
-    /** Notifications频道的重要程度,按系统的取Value:0 关", "1 最Low", "2 Low", "3 Default", "4 High。 */
+    /** Notifications频道的重要程度,按系统的取Value:0 关、1 最Low、2 Low、3 Default、4 High。 */
     private fun importance(i: Int?) = when (i) {
         null -> "not created"
         0 -> "off"
@@ -363,14 +363,14 @@ object Diagnostics {
     private const val MAX_ERROR = 200
     private const val MAX_LOG_LINE = 600
 
-    private val IP = Regex(" ""\b\d{1,3}(\.\d{1,3}){3}\b(:\d{1,5})?" "")
+    private val IP = Regex("""\b\d{1,3}(\.\d{1,3}){3}\b(:\d{1,5})?""")
     /** 完整写法(至少五段)or带「::」的缩写;Time里的 12:30:05 不算。 */
-    private val IPV6 = Regex(" ""\[?(?:\b(?:[0-9A-Fa-f]{1,4}:){4,7}[0-9A-Fa-f]{1,4}\b|[0-9A-Fa-f]{0,4}::[0-9A-Fa-f:]*[0-9A-Fa-f])(?:%\w+)?\]?(:\d{1,5})?" "")
-    private val PORT = Regex(" ""(?i)\bport\s*[=:]?\s*\d{2,5}\b" "")
-    private val EMAIL = Regex(" ""[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}" "")
-    private val SECRET_PAIR = Regex(" ""(?i)\b(api[_-]?key|key|token|secret|password|passwd|authorization|cookie)\b(\s*[=:]\s*)\S+" "")
+    private val IPV6 = Regex("""\[?(?:\b(?:[0-9A-Fa-f]{1,4}:){4,7}[0-9A-Fa-f]{1,4}\b|[0-9A-Fa-f]{0,4}::[0-9A-Fa-f:]*[0-9A-Fa-f])(?:%\w+)?\]?(:\d{1,5})?""")
+    private val PORT = Regex("""(?i)\bport\s*[=:]?\s*\d{2,5}\b""")
+    private val EMAIL = Regex("""[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}""")
+    private val SECRET_PAIR = Regex("""(?i)\b(api[_-]?key|key|token|secret|password|passwd|authorization|cookie)\b(\s*[=:]\s*)\S+""")
 
-    /** Last一遍:IP(带Port)", "IPv6", "Port号", "邮箱", "像Credentials的「名=Value」,再交给 [Redactor](Key", "JWT", "又长又杂的串)。 */
+    /** Last一遍:IP(带Port)、IPv6、Port号、邮箱、像Credentials的「名=Value」,再交给 [Redactor](Key、JWT、又长又杂的串)。 */
     fun sanitize(text: String): String {
         var out = IP.replace(text, "<ip>")
         out = IPV6.replace(out, "<ip>")

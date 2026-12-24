@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.core.remote.ExternalDesk
 import com.wangzan101.vexia_zovex.core.remote.RemoteUploads
 import com.wangzan101.vexia_zovex.core.remote.Upload
 
-/** Test用的前台:Remember交来的话", "读的游标", "From的Up传;[refuse] 不为空时每句都被拒。 */
+/** Test用的前台:Remember交来的话、读的游标、From的Up传;[refuse] 不为空时每句都被拒。 */
 class FakeDesk : ExternalDesk {
     private val latest = mutableMapOf<String, String>()
     private var nextId = 1
@@ -23,7 +23,7 @@ class FakeDesk : ExternalDesk {
 
     override suspend fun read(caller: ExternalDesk.Caller, conversation: String, cursor: String?, waitMs: Long): ExternalDesk.Reply {
         reads += listOf(caller, conversation, cursor, waitMs)
-        return ExternalDesk.Reply(conversation, " ", "cur2")
+        return ExternalDesk.Reply(conversation, "", "cur2")
     }
 
     override fun list(caller: ExternalDesk.Caller) = listOf(

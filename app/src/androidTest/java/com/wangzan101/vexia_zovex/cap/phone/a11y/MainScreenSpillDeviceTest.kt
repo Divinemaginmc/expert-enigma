@@ -22,14 +22,14 @@ import org.junit.runner.RunWith
 
 /**
  * 真机Test:Vexia Zovex 屏Up的页面经另一个进程里的ServerOpen另一个 App(和从BackgroundOpen一样),系统把它放到主屏;
- * 点的那一Down的结果要报 opened", "它要被挪回 Vexia Zovex 的屏,主屏最Up面回到原来那个。
+ * 点的那一Down的结果要报 opened、它要被挪回 Vexia Zovex 的屏,主屏最Up面回到原来那个。
  * Open哪个 App 由仪器参数 spillTarget 指定(Default系统Settings);它已经有任务时不跑(挪过来再随屏销毁会丢掉那个任务)。
- * 装了两份的 App 会先问Open哪一个:那个问题不挪", "留在主屏,报 picker", "onUserScreen,任务等User选;
- * 仪器参数 pickOption 给了时Test当User在主屏Up选(or back 关掉),再看选出来的被挪回 Vexia Zovex 的屏", "报开的是哪一份。
+ * 装了两份的 App 会先问Open哪一个:那个问题不挪、留在主屏,报 picker、onUserScreen,任务等User选;
+ * 仪器参数 pickOption 给了时Test当User在主屏Up选(or back 关掉),再看选出来的被挪回 Vexia Zovex 的屏、报开的是哪一份。
  */
 @RunWith(AndroidJUnit4::class)
 class MainScreenSpillDeviceTest {
-    // 和任务里一样,屏的尺寸", "密度同主屏:挪过来的页面不必因尺寸变了重建(系统的Choose框重建时会自己关掉)
+    // 和任务里一样,屏的尺寸、密度同主屏:挪过来的页面不必因尺寸变了重建(系统的Choose框重建时会自己关掉)
     private val agent = run {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val m = android.util.DisplayMetrics().also {
@@ -48,13 +48,13 @@ class MainScreenSpillDeviceTest {
     fun tearDown() {
         // 没挪回来时,把留在主屏Up的那个挪到 Vexia Zovex 的屏,随屏一起销毁
         val main = shell.topTaskId(Display.DEFAULT_DISPLAY)
-        // Medium途Error", "问题还留在主屏Up:按Back关掉它
+        // Medium途Error、问题还留在主屏Up:按Back关掉它
         screen.userPick.value?.let { p -> if (main >= 0 && shell.packageOfTask(main) == p.packageName) sh("input keyevent 4") }
         if (main >= 0 && shell.packageOfTask(main) == target) shell.moveTask(main, agent.display.displayId)
         agent.release()
     }
 
-    /** 仪器参数 allowExisting=true 时也跑(那个任务会被挪过来", "随屏关掉,和从Recent任务里划掉一样)。 */
+    /** 仪器参数 allowExisting=true 时也跑(那个任务会被挪过来、随屏关掉,和从Recent任务里划掉一样)。 */
     private fun noTaskYet() {
         if (InstrumentationRegistry.getArguments().getString("allowExisting") == "true") return
         assumeFalse("$target already has a task",
@@ -69,7 +69,7 @@ class MainScreenSpillDeviceTest {
         return s!!
     }
 
-    /** 对照:不经 Vexia Zovex 的动作", "直接往 Vexia Zovex 的屏Up注入一Down点按,开出来的落在主屏(这就是要修的现象)。 */
+    /** 对照:不经 Vexia Zovex 的动作、直接往 Vexia Zovex 的屏Up注入一Down点按,开出来的落在主屏(这就是要修的现象)。 */
     @Test
     fun withoutTheWatchTheLaunchLandsOnTheMainScreen() = runBlocking<Unit> {
         noTaskYet()
@@ -104,7 +104,7 @@ class MainScreenSpillDeviceTest {
             assertEquals("main screen top did not come back", mainBefore, pollUntil(3_000) { shell.topTaskId(Display.DEFAULT_DISPLAY).takeIf { it == mainBefore } })
             return@runBlocking
         }
-        // 系统在User屏Up问Open哪一个:不挪", "不重开,留在主屏等User选
+        // 系统在User屏Up问Open哪一个:不挪、不重开,留在主屏等User选
         assertTrue("question was moved: $opened", !opened.pulledBack && opened.onUserScreen)
         val chooserTask = shell.topTaskId(Display.DEFAULT_DISPLAY)
         assertEquals("question is not on the main screen", opened.packageName, shell.packageOfTask(chooserTask))
@@ -138,7 +138,7 @@ class MainScreenSpillDeviceTest {
         assertEquals("main screen top did not come back", mainBefore, pollUntil(3_000) { shell.topTaskId(Display.DEFAULT_DISPLAY).takeIf { it == mainBefore } })
     }
 
-    /** 真实任务栈里先回桌面", "再Open app：即使None语义Tap，这条User导航也不能判成 Agent 外溢。 */
+    /** 真实任务栈里先回桌面、再Open app：即使None语义Tap，这条User导航也不能判成 Agent 外溢。 */
     @Test
     fun returningHomeBeforeOpeningAnAppIsUserNavigation() = runBlocking<Unit> {
         noTaskYet()

@@ -16,7 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.wangzan101.vexia_zovex.core.testing.TOOLS
 
-/** Reading the screen以外的Large结果(Read web page", "命令Output", "Read file……)按同一条裁剪线裁:线前的只剩短字段。 */
+/** Reading the screen以外的Large结果(Read web page、命令Output、Read file……)按同一条裁剪线裁:线前的只剩短字段。 */
 class HistoryPrunerBigReadsTest {
     private fun round(id: String, tool: String, content: String) = listOf(
         Message(Role.Assistant, listOf(Part.ToolCall(id, tool, "{}")), Author.Vexia Zovex),

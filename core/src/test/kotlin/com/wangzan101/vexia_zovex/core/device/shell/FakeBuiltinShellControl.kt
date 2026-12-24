@@ -24,7 +24,7 @@ class FakeBuiltinShellControl(
     }
 
     override suspend fun startPairing(code: String, port: Int?) {
-        calls += "pair $code" + (port?.let { " $it" } ?: " ")
+        calls += "pair $code" + (port?.let { " $it" } ?: "")
         status.value = BuiltinShellStatus.Connecting
         status.value = pairingResult
     }

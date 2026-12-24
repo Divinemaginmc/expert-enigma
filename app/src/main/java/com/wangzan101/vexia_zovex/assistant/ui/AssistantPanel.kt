@@ -56,8 +56,8 @@ import com.wangzan101.vexia_zovex.voice.HoldToTalk
 private const val HOLD_MS = 300L
 
 /**
- * Default数字助理的面板:铺在系统给助手的窗口底部,点Up面空白处Collapse。Up面一行是this screen(缩略图", "App 名,可以不附;
- * 防截屏的页面只Speak截不到;禁止名单里的 App 先问放不放行),Medium间是Listening的字和Notes,底DownInput框", "话筒", "Send。
+ * Default数字助理的面板:铺在系统给助手的窗口底部,点Up面空白处Collapse。Up面一行是this screen(缩略图、App 名,可以不附;
+ * 防截屏的页面只Speak截不到;禁止名单里的 App 先问放不放行),Medium间是Listening的字和Notes,底DownInput框、话筒、Send。
  */
 @Composable
 internal fun AssistantPanel(
@@ -166,7 +166,7 @@ private fun ScreenRow(ui: AssistantUi, onShareChoice: (Int) -> Unit) {
     }
 }
 
-/** Listening时的字(按住Speak的", "TappingListen写的都Show在这里),or一句Notes。 */
+/** Listening时的字(按住Speak的、TappingListen写的都Show在这里),or一句Notes。 */
 @Composable
 private fun Heard(ui: AssistantUi, talk: CapsuleTalk, onOpenVexiaZovex: () -> Unit) {
     val colors = VexiaZovexTheme.colors
@@ -186,7 +186,7 @@ private fun Heard(ui: AssistantUi, talk: CapsuleTalk, onOpenVexiaZovex: () -> Un
     }
 }
 
-/** 话筒:Hold to talk", "松开Send;TappingFromListen写", "再TappingUntil(字进Input框)。 */
+/** 话筒:Hold to talk、松开Send;TappingFromListen写、再TappingUntil(字进Input框)。 */
 @Composable
 private fun MicButton(talk: CapsuleTalk, onTap: () -> Unit, onHoldStart: () -> Unit, onHoldEnd: () -> Unit) {
     val colors = VexiaZovexTheme.colors

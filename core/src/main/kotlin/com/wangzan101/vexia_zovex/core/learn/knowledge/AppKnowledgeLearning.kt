@@ -33,27 +33,27 @@ data class AppKnowledgeDraft(val id: String, val appName: String, val packageNam
     val markdown: String, val sourceRun: String, val stage: AppKnowledgeStage, val createdAt: Long,
     val trialOutcomes: List<Boolean> = emptyList(), val lesson: Boolean = false, val revises: String? = null,
     /** 给User看的 App Name(如「Settings」);旧RecordsNone,界面退回 [appName]。 */
-    val display: String = " ")
+    val display: String = "")
 
 /** 注入时附在 App Speak明后面的自学补充;[trial] 为 true 时还在试用,没被办成的任务用过。 */
 data class LearnedNote(val text: String, val trial: Boolean)
 
 
 /**
- * 自学的 App 知识。每个 App 至多一份Unknown的([AppKnowledgeStage.Draft])", "只注入一份([inUse])。
- * 收Down的修订试用期间暂时顶替它修订的那份(那份不注入", "也不删);修订转正式才把旧的Archive,修订被Archive就Use回旧的。
+ * 自学的 App 知识。每个 App 至多一份Unknown的([AppKnowledgeStage.Draft])、只注入一份([inUse])。
+ * 收Down的修订试用期间暂时顶替它修订的那份(那份不注入、也不删);修订转正式才把旧的Archive,修订被Archive就Use回旧的。
  */
 interface AppKnowledgeDraftStore {
     fun all(): List<AppKnowledgeDraft>
     /** 同一个 App 已有Unknown的,or [AppKnowledgeDraft.revises] 不是Now注入的那份(过时的修订),就不收,Back false。 */
     fun putPending(draft: AppKnowledgeDraft): Boolean
     /**
-     * 修订的不是Now注入的那份(过时了)就不收,当场Archive,Back false。收Down", "Archive和试用Change了In use的那份之后,
+     * 修订的不是Now注入的那份(过时了)就不收,当场Archive,Back false。收Down、Archive和试用Change了In use的那份之后,
      * 同一个 App 过时的Unknown修订一并Archive,不让它挡住往后的草稿。
      */
     fun approve(id: String): Boolean
     fun reject(id: String): Boolean
-    /** 用过试用Medium那份的运行Until了:[good] 是这次算办成([LearnGate]);按 [AppKnowledgeTrial.next] 转正式", "留着orArchive。 */
+    /** 用过试用Medium那份的运行Until了:[good] 是这次算办成([LearnGate]);按 [AppKnowledgeTrial.next] 转正式、留着orArchive。 */
     fun recordTrial(appName: String, good: Boolean): AppKnowledgeDraft?
     fun notes(): Map<String, LearnedNote>
 
@@ -90,16 +90,16 @@ data class AppRunInput(
 )
 
 /**
- * 一次运行在某个 App 里的经过属于哪种:[Done] 顺利办成;[Bumpy] Done但途MediumError", "界面没变or来回Back;
+ * 一次运行在某个 App 里的经过属于哪种:[Done] 顺利办成;[Bumpy] Done但途MediumError、界面没变or来回Back;
  * [NotDone] Could not finish itor只办成一部分。后两种是「Down次能少走弯路」的教训。[wire] 是请求里写给Model的结局。
  */
 enum class AppRunKind(val wire: String) { Done("done"), Bumpy("bumpy"), NotDone("not_done") }
 
 /**
- * 把一次运行在某个 App 里的经过,写成对这个 App 知识补充的修订:请一次Model(Don’t sendTools),交给它这个 App 的Built inSpeak明", "
- * In use的补充", "结局和精简的动作清单(带Error码", "界面变没变),要回补充Change完以后的全文;NoneValue得补的(最常见)什么也不产出。
+ * 把一次运行在某个 App 里的经过,写成对这个 App 知识补充的修订:请一次Model(Don’t sendTools),交给它这个 App 的Built inSpeak明、
+ * In use的补充、结局和精简的动作清单(带Error码、界面变没变),要回补充Change完以后的全文;NoneValue得补的(最常见)什么也不产出。
  *
- * 交回的补充照原样收;写了Password", "CAPTCHA这类东西的整份不收。
+ * 交回的补充照原样收;写了Password、CAPTCHA这类东西的整份不收。
  */
 class AppKnowledgeDrafter(private val model: ChatModel) {
     suspend fun draft(run: AppRunInput, app: KnowledgeEntry, builtIn: String?, current: AppKnowledgeDraft?, id: String, atMs: Long): AppKnowledgeDraft? {
@@ -128,7 +128,7 @@ class AppKnowledgeDrafter(private val model: ChatModel) {
             model.complete(PROMPT, listOf(Message(Role.User, listOf(Part.Text(request)), Author.Vexia Zovex)), emptyList())
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { return null }
-        val raw = SkillDrafter.stripFence(reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text })
+        val raw = SkillDrafter.stripFence(reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
         if (raw.isEmpty() || raw.equals(NOTHING, ignoreCase = true)) return null
         if (!valid(raw, run.tools)) return null
         val facts = raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
@@ -140,13 +140,13 @@ class AppKnowledgeDrafter(private val model: ChatModel) {
     companion object {
         /** 顺利办成时,这个 App 里至少这么多步Worked的动作才Value得写(和个人Skills起草同一个门槛)。 */
         const val MIN_DONE_ACTIONS = Eligibility.MIN_ACTIONS
-        /** 教训至少要在这个 App 里动过这么多步:一两步就Stop的多半卡在开头(没Sign in", "打不开),Speak明不了界面。 */
+        /** 教训至少要在这个 App 里动过这么多步:一两步就Stop的多半卡在开头(没Sign in、打不开),Speak明不了界面。 */
         const val MIN_LESSON_ACTIONS = 3
         /** Erroror界面没变的动作到这么多就算磕绊:一次没点Medium常有,两次Speak明入口or界面和预Think的不一样。 */
         const val BUMPY_MISSES = 2
         /** Back到这么多次就算绕了路:看完Details退回一次是常事,两次多半是走错了入口又退回来。 */
         const val BUMPY_BACKS = 2
-        /** 补充至多这么多条", "这么多字:注入时附在Speak明后面,不该比Speak明本身还长。 */
+        /** 补充至多这么多条、这么多字:注入时附在Speak明后面,不该比Speak明本身还长。 */
         const val MAX_FACTS = 12
         const val MAX_CHARS = 1500
         /** ModelSpeak「NoneValue得补的」时只回这个词。 */
@@ -157,14 +157,14 @@ class AppKnowledgeDrafter(private val model: ChatModel) {
 
         private val TOOL_MENTION = Regex("`([a-z][a-z0-9_]*)`")
         /**
-         * 一份补充的事实行:去掉头部", "Title和空行,不是「- 」开头的补Up。旧Versions起草的是整份 APP.md,
-         * 这样也能接着修订", "比较Change了哪些行。
+         * 一份补充的事实行:去掉头部、Title和空行,不是「- 」开头的补Up。旧Versions起草的是整份 APP.md,
+         * 这样也能接着修订、比较Change了哪些行。
          */
         fun facts(markdown: String): String = FrontMatter.parse(markdown).second.lines().map { it.trim() }
             .filter { it.isNotEmpty() && !it.startsWith("#") }
             .joinToString("\n") { if (it.startsWith("- ")) it else "- " + it.removePrefix("-").removePrefix("*").trim() }
 
-        /** 这次运行在 [app] 里的经过算哪种;不Value得学的为 null(Cancel的", "判不成的", "Check没过的", "动作太少的)。 */
+        /** 这次运行在 [app] 里的经过算哪种;不Value得学的为 null(Cancel的、判不成的、Check没过的、动作太少的)。 */
         fun kind(end: TaskState, outcome: RunOutcome, lines: List<ActionLine>, tools: ToolIndex): AppRunKind? {
             val misses = lines.count { it.error != null || it.changed == false }
             val backs = lines.count { tools.verb(it.tool) == Verb.Back }
@@ -187,7 +187,7 @@ class AppKnowledgeDrafter(private val model: ChatModel) {
             ActionDigest.of(events, tools).mapNotNull { it.where }.distinct()
                 .mapNotNull { knowledge.byPackage(it)?.takeIf { e -> e.surface == Surface.Android } }.distinctBy { it.name }
 
-        /** 只有以「- 」开头的事实行,条数", "字数在Up限内,不提没登记的Tools名,敏感过滤不命Medium。 */
+        /** 只有以「- 」开头的事实行,条数、字数在Up限内,不提没登记的Tools名,敏感过滤不命Medium。 */
         private fun valid(facts: String, tools: ToolIndex): Boolean {
             val lines = facts.lines().filter { it.isNotBlank() }
             return lines.isNotEmpty() && lines.size <= MAX_FACTS && facts.length <= MAX_CHARS &&

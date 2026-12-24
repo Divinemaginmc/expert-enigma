@@ -29,8 +29,8 @@ enum class CallVoiceProtocol {
 
 @Serializable
 data class CallVoiceProfile(
-    val id: String = " ",
-    val name: String = " ",
+    val id: String = "",
+    val name: String = "",
     val protocol: CallVoiceProtocol = CallVoiceProtocol.VOLC_DUPLEX,
     val endpoint: String = VolcRealtimeProtocol.ENDPOINT,
     val model: String = VolcRealtimeConfig.MODEL,
@@ -51,7 +51,7 @@ data class CallVoiceProfile(
 }
 
 @Serializable
-private data class StoredVoiceCredentials(val apiKey: String = " ", val appId: String = " ", val accessKey: String = " ")
+private data class StoredVoiceCredentials(val apiKey: String = "", val appId: String = "", val accessKey: String = "")
 
 @Serializable
 private data class StoredVoiceProfiles(

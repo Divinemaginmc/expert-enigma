@@ -9,7 +9,7 @@ import org.junit.Test
 private fun entry(
     name: String, display: String = name, pkgs: List<String> = emptyList(), domains: List<String> = emptyList(),
     aliases: List<String> = emptyList(), body: String? = "正文$name", surface: Surface = Surface.Android,
-) = KnowledgeEntry(name, display, surface, pkgs, domains, aliases, null, " ", body)
+) = KnowledgeEntry(name, display, surface, pkgs, domains, aliases, null, "", body)
 
 class KnowledgeStoreTest {
     private val bundled by lazy { KnowledgeStore.loadBundled() }

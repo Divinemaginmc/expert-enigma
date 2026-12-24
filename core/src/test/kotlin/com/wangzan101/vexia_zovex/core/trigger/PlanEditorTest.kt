@@ -176,7 +176,7 @@ class PlanEditorTest {
         assertEquals(upcoming(preview, copiedAt, 2), upcoming(saved, savedAt, 2))
     }
 
-    /** Model用 ISO Time建的一次性计划可以落在回拨后重复的钟点Up：Copy", "Save都还是那一刻，不早一Small时，也不被判成「Time不在将来」。 */
+    /** Model用 ISO Time建的一次性计划可以落在回拨后重复的钟点Up：Copy、Save都还是那一刻，不早一Small时，也不被判成「Time不在将来」。 */
     @Test fun copyingAOncePlanKeepsTheLaterOccurrenceOfARepeatedClockTime() {
         val zone = "America/New_York"
         // 回拨后的 01:30(EST)；早的那次 01:30(EDT) 是 05:30Z
@@ -266,7 +266,7 @@ class PlanEditorTest {
     }
 
     @Test fun contentEditsKeepTheIdleWaitOfPlansWithoutAnExecutionWindow() {
-        // 随时执行", "只在空闲时执行:到点时忙,没被认领,排期停在Today 08:00
+        // 随时执行、只在空闲时执行:到点时忙,没被认领,排期停在Today 08:00
         val due = Instant.parse("2026-11-20T00:00:00Z").toEpochMilli()
         val savedAt = due + 30 * 60_000
         val original = TriggerDefinition(
@@ -431,7 +431,7 @@ class PlanEditorTest {
             cooldownMs = 600_000,
             lastValue = "yes",
         )
-        val edited = editedTrigger(original.toPlanDraft().copy(condition = " "), original, "x", "y", now)
+        val edited = editedTrigger(original.toPlanDraft().copy(condition = ""), original, "x", "y", now)
 
         assertNull(edited.conditionGoal)
         assertNull(edited.cooldownMs)

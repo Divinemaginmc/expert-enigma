@@ -67,13 +67,13 @@ data class GlassMaterial(
 /** Input栏 / 底栏 / 浮钮。 */
 val GlassBarMaterial = GlassMaterial(blur = 22f, tint = 0.55f, specular = 0.35f)
 
-/** Small玻璃块", "胶囊", "按钮。 */
+/** Small玻璃块、胶囊、按钮。 */
 val GlassSurfaceMaterial = GlassMaterial(blur = 26f, tint = 0.5f, specular = 0.5f)
 
 /** 卡片 / 分组面板：更实一点，保证Text可读。 */
 val GlassPanelMaterial = GlassMaterial(blur = 24f, tint = 0.62f, specular = 0.4f)
 
-/** hero 面（Status卡", "Conversations框）：真折射 + 色散。radius 16 对齐 VexiaZovexShapes.Card。 */
+/** hero 面（Status卡、Conversations框）：真折射 + 色散。radius 16 对齐 VexiaZovexShapes.Card。 */
 val GlassHeroMaterial = GlassMaterial(
     blur = 12f, tint = 0.42f, refraction = 1.35f, dispersion = 0.18f, saturation = 1.45f, rim = 24f, specular = 0.5f,
     radius = 16f, brightness = 1.08f, darkBackdrop = Color(0xFF16161A),
@@ -94,10 +94,10 @@ val LocalGlassBackdrop = staticCompositionLocalOf<GlassBackdrop?> { null }
 
 /**
  * 统一的玻璃面：Haze 背景Blur + 罩层 + 镜面High光边 + 顶部辉光 + 悬浮阴影 + 按压回弹。
- * [haze] 显式传哪块玻璃源；不传就用 [LocalGlassHaze]（主题根提供", "PageBackground 记源）。
+ * [haze] 显式传哪块玻璃源；不传就用 [LocalGlassHaze]（主题根提供、PageBackground 记源）。
  * 两者都None（or系统 < Android 12，Haze Automatic退回）时退回实色底，永不出白盒。
  * [backdrop] 显式传折射背景；不传就用 [LocalGlassBackdrop]。[material.refraction] > 0 且
- * 有背景", "系统 ≥ Android 13 时用真折射 + 色散，否则退回Blur。
+ * 有背景、系统 ≥ Android 13 时用真折射 + 色散，否则退回Blur。
  */
 @Composable
 fun VexiaZovexGlass(

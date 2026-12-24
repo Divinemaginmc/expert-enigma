@@ -8,8 +8,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 
 /**
- * 自己画的线条图标:24 视窗", "DefaultShow 22dp", "线宽 1.7", "圆头圆角。颜色由 Icon 的 tint 给。
- * 都是 object 里的常量,只建一次;个别要在Small尺寸Down看清的(勾", "Send", "Arrow", "Turn off)线宽加粗一点。
+ * 自己画的线条图标:24 视窗、DefaultShow 22dp、线宽 1.7、圆头圆角。颜色由 Icon 的 tint 给。
+ * 都是 object 里的常量,只建一次;个别要在Small尺寸Down看清的(勾、Send、Arrow、Turn off)线宽加粗一点。
  */
 object VexiaZovexIcons {
     private fun stroke(name: String, vararg paths: String, width: Float = VexiaZovexSize.IconStroke): ImageVector =
@@ -117,7 +117,7 @@ object VexiaZovexIcons {
         "alarm", "M5 13 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0", "M12 10 v3 l2 1.5 M5 4 L2.5 6.5 M19 4 l2.5 2.5",
     )
     val Message = stroke("message", "M21 12 a8 8 0 0 1 -11.6 7.1 L4 20 l1 -4.6 A8 8 0 1 1 21 12 z")
-    /** 人:关注某个人", "对某个人做什么。 */
+    /** 人:关注某个人、对某个人做什么。 */
     val Person = stroke(
         "person", "M8.5 8 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0",
         "M4.5 20 a7.5 7.5 0 0 1 15 0",
@@ -135,7 +135,7 @@ object VexiaZovexIcons {
             "a1.7 1.7 0 0 0 1.8 -0.3 l0.1 -0.1 a2 2 0 1 1 2.8 2.8 l-0.1 0.1 a1.7 1.7 0 0 0 -0.3 1.8 V9 " +
             "a1.7 1.7 0 0 0 1.5 1 H21 a2 2 0 1 1 0 4 h-0.1 a1.7 1.7 0 0 0 -1.5 1 z",
     )
-    /** 调节:两根横杠各带一个圆钮,Settings里的「Advanced」。None三个点(像省略号", "像「More」),也None齿轮(Sidebar进Settings就是齿轮)。 */
+    /** 调节:两根横杠各带一个圆钮,Settings里的「Advanced」。None三个点(像省略号、像「More」),也None齿轮(Sidebar进Settings就是齿轮)。 */
     val Sliders = stroke(
         "sliders", "M4 7 h9", "M17 7 h3", "M4 17 h3", "M11 17 h9",
         "M13 7 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0", "M7 17 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
@@ -149,7 +149,7 @@ object VexiaZovexIcons {
     val PhotoCamera = stroke(
         "photo-camera", "M4 8 h3 l2 -2.5 h6 l2 2.5 h3 v11 H4 z", "M8.4 13 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0",
     )
-    /** Photo:相框里一座山", "一个太阳。 */
+    /** Photo:相框里一座山、一个太阳。 */
     val Photo = stroke(
         "photo",
         "M6 4.5 h12 a2.5 2.5 0 0 1 2.5 2.5 v10 a2.5 2.5 0 0 1 -2.5 2.5 h-12 a2.5 2.5 0 0 1 -2.5 -2.5 v-10 a2.5 2.5 0 0 1 2.5 -2.5 z",
@@ -177,7 +177,7 @@ object VexiaZovexIcons {
     /** Listen筒:打Voice call(与「Phone」区分,一眼看出是打Phone)。 */
     val Handset = stroke(
         "handset",
-        // 手柄朝LeftDown鼓", "Listen筒在LeftUp，和通用的Phone图标同向(原路径绕Medium心转 180°)。
+        // 手柄朝LeftDown鼓、Listen筒在LeftUp，和通用的Phone图标同向(原路径绕Medium心转 180°)。
         "M17.61 18.83 A9.1 9.1 0 0 1 5.18 6.4 A2.5 2.5 0 0 1 7.68 10.73 A4.1 4.1 0 0 0 13.28 16.33 A2.5 2.5 0 0 1 17.61 18.83 Z",
     )
     val Moon = stroke("moon", "M20 14.5 A8 8 0 0 1 9.5 4 a8 8 0 1 0 10.5 10.5 z")
@@ -213,7 +213,7 @@ object VexiaZovexIcons {
     )
     val Info = stroke("info", "M3 12 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0", "M12 11 v5.5 M12 7.8 v0.2")
 
-    // 关于页:Release notes", "Send feedback", "Chat(Contact the author)", "X", "Speak明文档
+    // 关于页:Release notes、Send feedback、Chat(Contact the author)、X、Speak明文档
     val Lines = stroke("lines", "M9 7 h11 M9 12 h11 M9 17 h11", "M4.5 7 h0.01 M4.5 12 h0.01 M4.5 17 h0.01", width = 2f)
     val Bug = stroke(
         "bug", "M8 9 h8 v6 a4 4 0 0 1 -8 0 z",
@@ -277,7 +277,7 @@ object VexiaZovexIcons {
     val Car = stroke("car", "M5 16 v-5 l2 -4.5 h10 l2 4.5 v5", "M4 16 h16", "M7.5 19 v-3 M16.5 19 v-3", "M8 13 h0.1 M16 13 h0.1")
     /** 购物袋:购物。 */
     val Bag = stroke("bag", "M5.5 8 h13 l-1 12 h-11 z", "M9 8 v-1.5 a3 3 0 0 1 6 0 V8")
-    /** Box里一个Play三角:Look at video", "Listen歌。 */
+    /** Box里一个Play三角:Look at video、Listen歌。 */
     val Video = stroke("video", "M6.5 5.5 h11 a3 3 0 0 1 3 3 v7 a3 3 0 0 1 -3 3 h-11 a3 3 0 0 1 -3 -3 v-7 a3 3 0 0 1 3 -3 z", "M10.5 9.5 l4 2.5 l-4 2.5 z")
     /** Bookmarks:Down面一个 V 形缺口。 */
     val Bookmark = stroke("bookmark", "M7 4.5 h10 v15 l-5 -3.5 l-5 3.5 z")
@@ -310,7 +310,7 @@ object VexiaZovexIcons {
             "M18.1 12.2 a1.4 1.4 0 0 1 2.4 1.0 V15.0 a5.5 5.5 0 0 1 -5.5 5.5 H11.0 a4.8 4.8 0 0 1 -4.1 -2.3 " +
             "L4.8 14.8 a1.55 1.55 0 0 1 2.5 -1.8 L9 14.5",
     )
-    /** 太阳:屏幕常亮", "省电。 */
+    /** 太阳:屏幕常亮、省电。 */
     val Sun = stroke(
         "sun", "M8.4 12 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0",
         "M12 3 v1.8 M12 19.2 v1.8 M3 12 H4.8 M19.2 12 h1.8 M5.64 5.64 l1.2 1.2 M17.16 17.16 l1.2 1.2 M5.64 18.36 l1.2 -1.2 M17.16 6.84 l1.2 -1.2",

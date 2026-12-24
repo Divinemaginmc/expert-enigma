@@ -20,7 +20,7 @@ import com.wangzan101.vexia_zovex.core.tool.PACKAGE_NAME_RE
 
 /**
  * 确认卡片和NotificationsUp的Text。字段都是Model写的:只当Plain text用(不解析任何Mark);
- * Use行", "行分隔符压成空格,去掉控制字符", "零宽字符和Text方向控制符;
+ * Use行、行分隔符压成空格,去掉控制字符、零宽字符和Text方向控制符;
  * 字段里的「·」和冒号Use成别的符号,拼不出假的「· 金额:」一类字段。
  */
 object ConfirmationCopy {
@@ -83,10 +83,10 @@ object ConfirmationCopy {
 
     private val INVISIBLE = Regex("[\\u061C\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2069\\uFEFF]")
     private val SPACES = Regex("[\\s\\u2028\\u2029\\u0085\\u00A0\\u3000]+")
-    /** Tools申报的Capabilities编号(`vexia_zovex:gallery`", "`vexia_zovex:phonedata` 这类):不是Apply名。 */
+    /** Tools申报的Capabilities编号(`vexia_zovex:gallery`、`vexia_zovex:phonedata` 这类):不是Apply名。 */
     private val CAPABILITY_ID = Regex("^vexia_zovex:")
 
-    private fun plain(s: String) = s.replace(INVISIBLE, " ").replace(SPACES, " ")
+    private fun plain(s: String) = s.replace(INVISIBLE, "").replace(SPACES, " ")
         .filterNot { Character.isISOControl(it) }
         .replace('·', '/').replace(':', '∶').replace('：', '∶')
         .trim()
@@ -94,10 +94,10 @@ object ConfirmationCopy {
 
 /** 确认关卡的醒目Notifications:和接管同一个High优先级频道,按钮「Approve」「Decline」。 */
 object ConfirmationNotifier {
-    /** Notifications按钮和卡片按钮带Up它,Server据此丢掉点在旧Notifications", "旧卡片Up的Answer。 */
+    /** Notifications按钮和卡片按钮带Up它,Server据此丢掉点在旧Notifications、旧卡片Up的Answer。 */
     const val EXTRA_REQUEST = "confirmation_request"
 
-    /** App 的Show名;读不到(没装", "Package不可见)时用Package名。 */
+    /** App 的Show名;读不到(没装、Package不可见)时用Package名。 */
     fun appLabel(context: Context, packageName: String): String = if (packageName == ROOT_CONFIRM_APP) tr(R.string.confirm_root_where) else try {
         val pm = context.packageManager
         pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString().ifBlank { packageName }
@@ -108,7 +108,7 @@ object ConfirmationNotifier {
     /** 每次申报一个编号:循环每次申报都New一个WaitStatus,同一进程里的Server和界面拿到的是同一个对象。 */
     fun requestKey(state: TaskState.WaitingConfirmation): Int = System.identityHashCode(state)
 
-    /** 按钮 Intent 的 data:每次申报", "每个按钮各不相同,系统不会把旧NotificationsUp的按钮Use成New申报的。 */
+    /** 按钮 Intent 的 data:每次申报、每个按钮各不相同,系统不会把旧NotificationsUp的按钮Use成New申报的。 */
     fun intentData(key: Int, approve: Boolean, forTask: Boolean = false) =
         "vexia_zovex-confirm://request/$key/" + if (!approve) "decline" else if (forTask) "approve-task" else "approve"
 
@@ -118,7 +118,7 @@ object ConfirmationNotifier {
         /** 几个任务同时等确认时各用一段请求码,按钮再带Up [runExtra] 标明是哪个任务的。 */
         codeOffset: Int = 0,
         runExtra: Pair<String, String>? = null,
-        /** 照发但不响", "不弹横幅(Floating capsule正在Show时),见 [alertQuietly]。 */
+        /** 照发但不响、不弹横幅(Floating capsule正在Show时),见 [alertQuietly]。 */
         quiet: Boolean = false,
         /** 给了而且这次确认能选「这次任务内同类都Allow」([TaskState.WaitingConfirmation.taskWide])时多一个按钮。 */
         approveTaskAction: String? = null,

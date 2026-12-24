@@ -45,7 +45,7 @@ class McpPresetTest {
                 "signingKey" to "env-secret-two",
             ),
         )
-        assertEquals(" ", stdio.url)
+        assertEquals("", stdio.url)
         assertEquals(listOf("--workspace", "demo space", "--readonly"), stdio.argv)
         assertEquals(
             mapOf("ACCESS_TOKEN" to "env-secret-one", "SIGNING_KEY" to "env-secret-two"),
@@ -58,25 +58,25 @@ class McpPresetTest {
     @Test
     fun rejectsSecretExfiltrationAndUnsupportedTargets() {
         val invalid = linkedMapOf(
-            "duplicate preset id" to catalog(validHttpPreset, validStdioPreset.replace("\"id\": \"stdio\" ", "\"id\": \"http\" ")),
-            "duplicate field id" to catalog(validHttpPreset.replace("\"id\": \"apiKey\" ", "\"id\": \"token\" ")),
+            "duplicate preset id" to catalog(validHttpPreset, validStdioPreset.replace("\"id\": \"stdio\"", "\"id\": \"http\"")),
+            "duplicate field id" to catalog(validHttpPreset.replace("\"id\": \"apiKey\"", "\"id\": \"token\"")),
             "secret in URL" to catalog(
                 validHttpPreset
                     .replace("{{tenant}}/mcp", "{{token}}/mcp")
-                    .replace("\"id\": \"token\", \"label\": { \"en\": \"Token\" }, \"secret\": true, \"required\": true, \"target\": \"bearer\" ", "\"id\": \"token\", \"label\": { \"en\": \"Token\" }, \"secret\": true, \"required\": true, \"target\": \"url\" "),
+                    .replace("\"id\": \"token\", \"label\": { \"en\": \"Token\" }, \"secret\": true, \"required\": true, \"target\": \"bearer\"", "\"id\": \"token\", \"label\": { \"en\": \"Token\" }, \"secret\": true, \"required\": true, \"target\": \"url\""),
             ),
             "secret in argv" to catalog(
                 validStdioPreset
-                    .replace("\"{{workspace}}\" ", "\"{{accessToken}}\" ")
-                    .replace("\"id\": \"accessToken\", \"label\": { \"en\": \"Access token\" }, \"secret\": true, \"required\": true, \"target\": \"env\", \"name\": \"ACCESS_TOKEN\" ", "\"id\": \"accessToken\", \"label\": { \"en\": \"Access token\" }, \"secret\": true, \"required\": true, \"target\": \"argv\" "),
+                    .replace("\"{{workspace}}\"", "\"{{accessToken}}\"")
+                    .replace("\"id\": \"accessToken\", \"label\": { \"en\": \"Access token\" }, \"secret\": true, \"required\": true, \"target\": \"env\", \"name\": \"ACCESS_TOKEN\"", "\"id\": \"accessToken\", \"label\": { \"en\": \"Access token\" }, \"secret\": true, \"required\": true, \"target\": \"argv\""),
             ),
             "unknown transport" to catalog(validHttpPreset.replace("streamable-http", "websocket")),
-            "unknown auth" to catalog(validHttpPreset.replace("\"auth\": \"fields\" ", "\"auth\": \"password\" ")),
-            "unknown target" to catalog(validHttpPreset.replace("\"target\": \"bearer\" ", "\"target\": \"cookie\" ")),
-            "blank official source" to catalog(validHttpPreset.replace("https://example.com/docs/mcp", " ")),
-            "unpinned package" to catalog(validStdioPreset.replace("\"version\": \"1.4.2\" ", "\"version\": \"^1.4.2\" ")),
-            "reserved header overwrite" to catalog(validHttpPreset.replace("\"name\": \"X-Region\" ", "\"name\": \"Authorization\" ")),
-            "OAuth with required secret" to catalog(validHttpPreset.replace("\"auth\": \"fields\" ", "\"auth\": \"oauth\" ")),
+            "unknown auth" to catalog(validHttpPreset.replace("\"auth\": \"fields\"", "\"auth\": \"password\"")),
+            "unknown target" to catalog(validHttpPreset.replace("\"target\": \"bearer\"", "\"target\": \"cookie\"")),
+            "blank official source" to catalog(validHttpPreset.replace("https://example.com/docs/mcp", "")),
+            "unpinned package" to catalog(validStdioPreset.replace("\"version\": \"1.4.2\"", "\"version\": \"^1.4.2\"")),
+            "reserved header overwrite" to catalog(validHttpPreset.replace("\"name\": \"X-Region\"", "\"name\": \"Authorization\"")),
+            "OAuth with required secret" to catalog(validHttpPreset.replace("\"auth\": \"fields\"", "\"auth\": \"oauth\"")),
         )
         invalid.forEach { (name, text) ->
             assertThrows("Expected rejection: $name", IllegalArgumentException::class.java) {
@@ -124,7 +124,7 @@ class McpPresetTest {
         postfix = "] }",
     )
 
-    private val validHttpPreset = " ""
+    private val validHttpPreset = """
         {
           "id": "http", "name": "Acme Data",
           "summary": { "en": "Query team data", "zh-CN": "查询团队Data" },
@@ -139,9 +139,9 @@ class McpPresetTest {
           ],
           "officialSource": "https://example.com/docs/mcp"
         }
-    " "".trimIndent()
+    """.trimIndent()
 
-    private val validStdioPreset = " ""
+    private val validStdioPreset = """
         {
           "id": "stdio", "name": "Local Files",
           "summary": { "en": "Read approved files", "zh-CN": "ReadGrantFiles" },
@@ -155,5 +155,5 @@ class McpPresetTest {
           "packageSpec": { "ecosystem": "npm", "name": "@example/files-mcp", "version": "1.4.2", "source": "https://www.npmjs.com/package/@example/files-mcp" },
           "officialSource": "https://example.com/docs/local-mcp"
         }
-    " "".trimIndent()
+    """.trimIndent()
 }

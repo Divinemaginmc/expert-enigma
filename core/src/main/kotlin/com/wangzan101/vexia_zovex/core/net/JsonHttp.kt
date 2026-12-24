@@ -13,9 +13,9 @@ import okhttp3.Response
 import java.io.IOException
 
 /**
- * 各家外部 JSON API type(Web search", "Web抓取)共用的那一段:发请求", "把常见的 HTTP StatusUse成给Model的Error", "读 JSON。
+ * 各家外部 JSON API type(Web search、Web抓取)共用的那一段:发请求、把常见的 HTTP StatusUse成给Model的Error、读 JSON。
  * 各家特殊的Status由 [call] 的 special 先认:可以是一种Error,也可以是结果(比如 Jina 零命Medium回的 422)。
- * [service] 只进给Model的Speak法("search service"", ""fetch service")。
+ * [service] 只进给Model的Speak法("search service"、"fetch service")。
  */
 internal object JsonHttp {
     private const val MAX_RESPONSE_CHARS = 1_000_000
@@ -79,6 +79,6 @@ internal object JsonHttp {
         else -> Failure("service_unavailable", "The $service service returned HTTP ${response.code}.")
     }
 
-    /** 读一个字符串字段;None", "不是字符串", "全是空白都按空串。 */
+    /** 读一个字符串字段;None、不是字符串、全是空白都按空串。 */
     fun text(o: JsonObject, name: String): String = (o[name] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
 }

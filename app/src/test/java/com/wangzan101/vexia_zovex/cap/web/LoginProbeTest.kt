@@ -33,7 +33,7 @@ class LoginProbeTest {
     }
 
     @Test fun helpAndLookalikeLinksAreNotLogout() {
-        // 注销Account的Speak明", "帮助页,以及「退出」开头的别的意思
+        // 注销Account的Speak明、帮助页,以及「退出」开头的别的意思
         assertEquals(LoginState.Unknown, state("Account注销"))
         assertEquals(LoginState.Unknown, state("注销Speak明"))
         assertEquals(LoginState.Unknown, state("Exit full screen"))
@@ -52,7 +52,7 @@ class LoginProbeTest {
         // ChangePassword页:Password框和退出链接都在
         assertEquals(LoginState.Unknown, state("Sign out", pw = true))
         assertEquals(LoginState.Unknown, state("Sign in", "个人Medium心"))
-        // 单点Sign in", "通行证跳转途Medium不DownConclusion,哪怕有Password框
+        // 单点Sign in、通行证跳转途Medium不DownConclusion,哪怕有Password框
         assertEquals(LoginState.Unknown, state(pw = true, url = "https://passport.example.com/login?return=/"))
         assertEquals(LoginState.Unknown, state("Sign out", url = "https://example.com/sso/callback"))
     }
@@ -67,7 +67,7 @@ class LoginProbeTest {
     }
 
     @Test fun parsesTheScriptResult() {
-        val inner = " ""{"url":"https://a.example.com/","pw":true,"account":["Sign in"],"avatars":2}" ""
+        val inner = """{"url":"https://a.example.com/","pw":true,"account":["Sign in"],"avatars":2}"""
         val s = LoginProbe.parse(JsonPrimitive(inner).toString())!!
         assertEquals("https://a.example.com/", s.url)
         assertTrue(s.passwordVisible)
@@ -75,6 +75,6 @@ class LoginProbeTest {
         assertEquals(2, s.avatars)
         assertNull(LoginProbe.parse("null"))
         assertNull(LoginProbe.parse(null))
-        assertNull(LoginProbe.parse("\"not json\" "))
+        assertNull(LoginProbe.parse("\"not json\""))
     }
 }

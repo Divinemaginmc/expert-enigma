@@ -19,7 +19,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** 问题送到了哪儿:弹了Notifications(会话里也有)", "只进了会话(Notifications发不出去)", "哪儿都没送到。 */
+/** 问题送到了哪儿:弹了Notifications(会话里也有)、只进了会话(Notifications发不出去)、哪儿都没送到。 */
 enum class OwnerReach { Notified, InConversation, Unreachable }
 
 /** Phone里请示主人的通道:写进这通Phone所属的会话,同时发一条能直接Reply的Notifications。 */
@@ -33,11 +33,11 @@ interface OwnerAsk {
 
 /**
  * AI calls里的前台:Phone那头是第三方,所以它只有一个Tools [DeskTools.ASK_OWNER](请示主人),
- * None派活", "补充", "Cancel,也None查询类Tools;User那套前台Tools名到这里一律 unsupported,绝不走User前台的执行器。
+ * None派活、补充、Cancel,也None查询类Tools;User那套前台Tools名到这里一律 unsupported,绝不走User前台的执行器。
  *
- * 主人的Reply和所属任务的Status都只交给Model", "由它转述,绝不原样念给Other party:
+ * 主人的Reply和所属任务的Status都只交给Model、由它转述,绝不原样念给Other party:
  * - Reply用 [cue](一条Notes,Model读了接着Speak);没Speak出去(被打断)Resend一次;两次都没Speak出去就留着,ModelDown次请示时作为结果拿到。
- * - 协议收不了Notes([canCue] 为 false):Reply一律留着,请示结果和Notes词都明SpeakReply不会自己到", "要再请示一次去取;
+ * - 协议收不了Notes([canCue] 为 false):Reply一律留着,请示结果和Notes词都明SpeakReply不会自己到、要再请示一次去取;
  *   再请示时还没回就是 still_waiting(不算忙)。Hang up时还没取走的交给 [unrelayed] 记进通话Records。
  * - Status:Standard通话每轮作为尾随附注([Companion.background]);Live call开场写进Notes词,之后变了用 [context] 当背景推,
  *   推不了就只在请示结果里带着。
@@ -55,7 +55,7 @@ class PhoneDesk(
     private val lock = Any()
     private var pending = false
     private var closed = false
-    /** 主人回了", "还没能交给Model的那句。 */
+    /** 主人回了、还没能交给Model的那句。 */
     private var held: String? = null
     private val ended = CompletableDeferred<Unit>()
 
@@ -188,7 +188,7 @@ class PhoneDesk(
         /** 主人Reply交给Model的那条Notes。 */
         fun replyCue(reply: String, languageTag: String? = null): String =
             if (isChinese(languageTag)) CUE_MARK + "主人Reply了You刚才的请示：「" + reply + "」。用You自己的话Brief转告Other party。"
-            else CUE_MARK_EN + "The owner replied to your question: \" " + reply + "\". Relay this briefly in your own words."
+            else CUE_MARK_EN + "The owner replied to your question: \"" + reply + "\". Relay this briefly in your own words."
 
         /** Standard通话的尾随附注:每次调Model前取一次 [owner] 的CurrentStatus,不进 system Notes(保住缓存前缀)。 */
         fun background(owner: StateFlow<TaskState>, languageTag: String? = null): DeskBackground =
@@ -248,7 +248,7 @@ class PhoneDesk(
         private const val POLICY_EN = "Follow the call rules and authorization boundaries above; if anything conflicts, apply the stricter rule."
 
         /**
-         * 这条通话能不能把Notes交给Model", "让它接着Speak:Standard通话(记进Model历史的一轮)和能加 system Text项的Realtime协议(加一项再请它回话)能;
+         * 这条通话能不能把Notes交给Model、让它接着Speak:Standard通话(记进Model历史的一轮)和能加 system Text项的Realtime协议(加一项再请它回话)能;
          * 双工Conversations协议能交给Model的Text只有照念的 speech_text_buffer,不能。和各会话的 sendCue 保持一致。
          */
         fun canCue(standard: Boolean, protocol: CallVoiceProtocol): Boolean = standard || protocol == CallVoiceProtocol.OPENAI_REALTIME

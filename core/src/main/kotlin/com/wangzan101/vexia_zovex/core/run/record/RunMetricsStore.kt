@@ -9,7 +9,7 @@ import java.io.File
  * 每次运行一份Small结([RunMetrics]),一行一份存在 [file](JSON Lines),只留Recent [keep] 份;Run records只留Recent 30 次,
  * Small结不跟着清,统计看得到More次。运行收尾时记一份,交出Answer后判了结局再补Up([update])。
  * 读不出的行Skipped,整个Files坏了按空的算;写是整份写到临时Files再UseUp,写不成只丢这一次。
- * 同一个Files可能有几个实例(每个页面", "每次运行各开一个),读写用进程内同一把锁。
+ * 同一个Files可能有几个实例(每个页面、每次运行各开一个),读写用进程内同一把锁。
  */
 class RunMetricsStore(private val file: File, private val keep: Int = DEFAULT_KEEP) {
     init { require(keep > 0) { "keep must be positive" } }
@@ -56,7 +56,7 @@ class RunMetricsStore(private val file: File, private val keep: Int = DEFAULT_KE
     private fun write(list: List<RunMetrics>) {
         runCatching {
             file.parentFile?.mkdirs()
-            AtomicFiles.write(file, list.takeLast(keep).joinToString(" ") { JSON.encodeToString(RunMetrics.serializer(), it) + "\n" }, durable = false)
+            AtomicFiles.write(file, list.takeLast(keep).joinToString("") { JSON.encodeToString(RunMetrics.serializer(), it) + "\n" }, durable = false)
         }
     }
 

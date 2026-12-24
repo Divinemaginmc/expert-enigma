@@ -9,7 +9,7 @@ import java.util.UUID
 /** PhoneReading the screen的 snapshotId:Phone的前缀加随机串(看编号就知道是Phone的,和Web的分得开)。 */
 internal fun snapshotId(): String = PHONE_SNAPSHOT_PREFIX + UUID.randomUUID()
 
-/** Fast照里的一个元素:交给Model的 [element]", "认元素用的 [locator]", "可直接Actions的 [node]。 */
+/** Fast照里的一个元素:交给Model的 [element]、认元素用的 [locator]、可直接Actions的 [node]。 */
 internal class NodeEntry(val element: UiElement, val locator: ElementLocator, val node: AccessibilityNodeInfo)
 
 internal class NodeSnapshot(val id: String, val entries: List<NodeEntry>) {

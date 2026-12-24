@@ -17,8 +17,8 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 /**
- * Agent 的 Root command:经 `su -c` 以 root 跑,StandardOutput", "Standard错误分开收(各最多 1 MB),到时限Until。
- * 命令先编成 base64 再在 root 的 sh 里解开交给 `sh -c`:外层那一行总是合法的 sh,命令里的引号", "Use行原样到达,
+ * Agent 的 Root command:经 `su -c` 以 root 跑,StandardOutput、Standard错误分开收(各最多 1 MB),到时限Until。
+ * 命令先编成 base64 再在 root 的 sh 里解开交给 `sh -c`:外层那一行总是合法的 sh,命令里的引号、Use行原样到达,
  * 写错的命令由里层 sh 报错,和「su Refuse了」分得开(外层先打一行Mark,拿不到Mark就是 su 没跑)。
  * Root 侧独立监督命令进程组。App 到时限orCancel时Turn offStandardInput，Notifications Root 侧Until进程组。
  * [allowed] 每次执行前都重New检查:任务装着Port时User关掉Settings,后面的Calls也不能再启动 su。
@@ -84,7 +84,7 @@ class RootCommands(
         val b64 = Base64.encodeToString(command.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
         val path = if (RootCommandClass.classify(command) == RootCommandClass.Kind.ReadOnly) {
             "export PATH=${RootCommandClass.SYSTEM_COMMAND_PATH}; "
-        } else " "
+        } else ""
         return path + "echo $MARK; c=\"\$(echo $b64 | base64 -d)\"; " +
             RootCommandSession.androidScript
     }
@@ -94,7 +94,7 @@ class RootCommands(
     } catch (e: InterruptedException) {
         throw e
     } catch (_: Exception) {
-        " " to 0L
+        "" to 0L
     }
 
     /** 读完一个流,最多留 [MAX_BYTES],多的数着丢掉。 */

@@ -39,7 +39,7 @@ internal class PhoneCallsCapability(
         private const val MAX_TEMPLATE_LABEL = 40
 
         /**
-         * User存的Template;一个都None时不出这一段。User点名用某个模板时,Model从模板任务出发", "按User这次Speak的Change,
+         * User存的Template;一个都None时不出这一段。User点名用某个模板时,Model从模板任务出发、按User这次Speak的Change,
          * 填进 task.goal,模板有类别就填 task.scene。号码只认User这次Speak的,orUser点名的模板里预存的;拨号照常要User确认。
          */
         internal fun templatesSection(templates: List<PhoneCallTemplate>): String? {
@@ -120,7 +120,7 @@ private class CallAgentTool(
                     }
                     ConfirmationRequest(IrrevAction.other, number, content, null, capability)
                 }
-                // Answer", "Hang up照做不问(审批Records里Remember);只有拨出去要先问
+                // Answer、Hang up照做不问(审批Records里Remember);只有拨出去要先问
                 "answer", "hangup" -> return ApprovalRisk(ActionRisk.Irreversible)
                 else -> null
             }

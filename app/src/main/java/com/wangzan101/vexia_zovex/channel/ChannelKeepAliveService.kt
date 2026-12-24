@@ -14,8 +14,8 @@ import com.wangzan101.vexia_zovex.task.TaskService
 
 /**
  * Remote渠道的保活前台Server:只把渠道的长Connection留在前台,任务照旧在 [TaskService] 里跑。
- * 每个渠道只给出登记 id", "Notifications编号", "Turn off动作和三句NotificationsText;启停规则全在这里:
- * - 进不了前台", "渠道没绑定or没Open([ChannelRuntime.sync] 为 false)时Stop,Back START_NOT_STICKY;
+ * 每个渠道只给出登记 id、Notifications编号、Turn off动作和三句NotificationsText;启停规则全在这里:
+ * - 进不了前台、渠道没绑定or没Open([ChannelRuntime.sync] 为 false)时Stop,Back START_NOT_STICKY;
  * - Notifications用Apply统一的Small图标和Task progressNotifications频道,点Notifications回到Apply。
  */
 abstract class ChannelKeepAliveService : Service() {

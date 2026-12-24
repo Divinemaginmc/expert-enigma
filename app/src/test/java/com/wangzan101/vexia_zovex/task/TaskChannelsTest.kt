@@ -7,7 +7,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class TaskChannelsTest {
-    // 修复 1 M4:「需要You」频道(接管", "提问", "确认共用)建成High优先级
+    // 修复 1 M4:「需要You」频道(接管、提问、确认共用)建成High优先级
     @Test fun attentionChannelCreatedHigh() {
         assertEquals(NotificationManager.IMPORTANCE_HIGH, TaskService.CHANNEL_IMPORTANCE[TaskService.CHANNEL_ATTENTION])
     }
@@ -18,7 +18,7 @@ class TaskChannelsTest {
         assertEquals(NotificationManager.IMPORTANCE_LOW, TaskService.CHANNEL_IMPORTANCE["task_progress"])
     }
 
-    // 旧结果频道建成了较Low级别", "调不High:UseNew id,旧 id 要删掉
+    // 旧结果频道建成了较Low级别、调不High:UseNew id,旧 id 要删掉
     @Test fun resultChannelUsesNewIdAndOldIsDeleted() {
         assertEquals("task_result_v2", TaskService.CHANNEL_RESULT)
         assertEquals("task_result", TaskService.OLD_CHANNEL_RESULT)

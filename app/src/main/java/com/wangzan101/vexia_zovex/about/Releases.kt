@@ -9,7 +9,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
-/** 一个发布的Versions:Versions号(Don’t send v)", "Title", "UpdateSpeak明(Markdown)", "发布Date", "发布页", "APK 直链。 */
+/** 一个发布的Versions:Versions号(Don’t send v)、Title、UpdateSpeak明(Markdown)、发布Date、发布页、APK 直链。 */
 data class ReleaseInfo(
     val version: String,
     val name: String,
@@ -21,7 +21,7 @@ data class ReleaseInfo(
     val apkUrl: String?,
     /** APK Attachments的字节数;API type没给时为空。 */
     val apkSize: Long? = null,
-    /** APK Attachments的摘要,形如 `sha256:<hex>`;较早的AttachmentsNone,这时只靠Package名", "Versions号和签名把关。 */
+    /** APK Attachments的摘要,形如 `sha256:<hex>`;较早的AttachmentsNone,这时只靠Package名、Versions号和签名把关。 */
     val apkDigest: String? = null,
     /** 已读到Attachments列表，空的 apkUrl 表示列表里None兼容Package。 */
     val apkListKnown: Boolean = false,
@@ -31,7 +31,7 @@ data class ReleaseInfo(
 }
 
 /**
- * 读 GitHub 发布页API type(releases/latest)的Versions信息:tag_name", "name", "body", "published_at", "html_url,
+ * 读 GitHub 发布页API type(releases/latest)的Versions信息:tag_name、name、body、published_at、html_url,
  * 以及 assets 里适合本机的 APK 的 browser_download_url(见 [pickApk])。
  */
 object Releases {
@@ -79,7 +79,7 @@ object Releases {
         return ReleaseInfo(
             version = version,
             name = version,
-            notes = " ",
+            notes = "",
             date = null,
             pageUrl = "$base/tag/$tag",
             apkUrl = apk?.url ?: if (assets == null) "$base/download/$tag/Vexia Zovex-$tag.apk" else null,
@@ -90,7 +90,7 @@ object Releases {
     }
 
     /**
-     * 本机Supported某个架构", "发布里又有这个架构的专用Package时取专用Package(更Small);否则取全架构Package。
+     * 本机Supported某个架构、发布里又有这个架构的专用Package时取专用Package(更Small);否则取全架构Package。
      * 只有别的架构的专用Package时不取(装不Up),这时Open发布页。
      */
     internal fun pickAsset(assets: List<ReleaseAsset>, deviceAbis: List<String>): ReleaseAsset? {

@@ -89,7 +89,7 @@ import java.io.File
 /**
  * 一个Mini apps的界面（设计稿 §8）：外框是 [MiniAppScaffold]，里面一个 WebView 跑CurrentVersions的页面，页面经 [MiniAppBridge] 用Data。
  * 每个Mini apps在Recent任务里各占一格（intent 按 id 区分）；Mini apps不在了就Notes一句关掉。
- * 存了NewVersions", "深浅色orAccent color变了", "渲染进程没了都New codeNew的 WebView；Data变了只Notifications页面重查。
+ * 存了NewVersions、深浅色orAccent color变了、渲染进程没了都New codeNew的 WebView；Data变了只Notifications页面重查。
  */
 class MiniAppActivity : ComponentActivity() {
     private val mini by lazy { MiniApps.get(this) }
@@ -140,7 +140,7 @@ class MiniAppActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    /** 打不开了(桌面Fast捷方式", "胶囊那格还在,Mini apps已经删了):SpeakThis mini app is no longer available。 */
+    /** 打不开了(桌面Fast捷方式、胶囊那格还在,Mini apps已经删了):SpeakThis mini app is no longer available。 */
     private fun gone() {
         Toast.makeText(this, R.string.miniapp_unavailable, Toast.LENGTH_SHORT).show()
         finishAndRemoveTask()
@@ -196,7 +196,7 @@ class MiniAppActivity : ComponentActivity() {
     private var manage by mutableStateOf<Manage?>(null)
 
     /**
-     * 顶栏Menu：Data source", "Versions", "Change log（Task 23），Export（Task 25），Add to home screen", "Pin to capsule（Task 21），Delete（Task 23）放Last。
+     * 顶栏Menu：Data source、Versions、Change log（Task 23），Export（Task 25），Add to home screen、Pin to capsule（Task 21），Delete（Task 23）放Last。
      */
     private fun menuItems(entry: MiniAppEntry): List<MiniAppMenuItem> = listOf(
         MiniAppMenuItem(getString(R.string.miniapp_menu_feeds), VexiaZovexIcons.Refresh, "miniapp-menu-feeds") { manage = Manage.Feeds },
@@ -229,7 +229,7 @@ class MiniAppActivity : ComponentActivity() {
         )
     }
 
-    /** User确认后在Background删（[MiniApps.delete]：计划", "桌面Fast捷方式", "胶囊那格", "存储），删完关掉这一页和它的Recent任务格子。 */
+    /** User确认后在Background删（[MiniApps.delete]：计划、桌面Fast捷方式、胶囊那格、存储），删完关掉这一页和它的Recent任务格子。 */
     private fun delete(name: String) {
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
@@ -300,7 +300,7 @@ class MiniAppActivity : ComponentActivity() {
         }
     }
 
-    // ---- Add to home screen", "Pin to capsule ----
+    // ---- Add to home screen、Pin to capsule ----
 
     /** 「Add to home screen」:Background读图标,请桌面加Fast捷方式;桌面接了请求就Remember放过(删Mini apps时按它停用)。桌面Not supported时Notes一句。 */
     private fun addToHome(entry: MiniAppEntry) {
@@ -314,7 +314,7 @@ class MiniAppActivity : ComponentActivity() {
         }
     }
 
-    /** 「Pin to capsule」选哪一格Use掉:四格各一项(Name", "图标和Settings › Capsule shortcuts里一样)。 */
+    /** 「Pin to capsule」选哪一格Use掉:四格各一项(Name、图标和Settings › Capsule shortcuts里一样)。 */
     private class CapsulePick(val actions: List<SheetAction>)
 
     private var capsulePick by mutableStateOf<CapsulePick?>(null)
@@ -344,7 +344,7 @@ class MiniAppActivity : ComponentActivity() {
         }
     }
 
-    /** 四格各自的Name:Saved tasks用Title", "Mini apps用Name(都读盘,Background调);找不到时用入口的通用Name。 */
+    /** 四格各自的Name:Saved tasks用Title、Mini apps用Name(都读盘,Background调);找不到时用入口的通用Name。 */
     private fun slotLabels(slots: List<LaunchSlot>): List<String> {
         val app = applicationContext as? VexiaZovexApp
         val saved = if (slots.none { it.entry == LaunchEntry.Saved }) emptyList()
@@ -363,7 +363,7 @@ class MiniAppActivity : ComponentActivity() {
         }
     }
 
-    /** Current主题给页面的颜色", "圆角", "字体（`--vexia_zovex-*`）与组件里的固定Text（`window.vexia_zovexStrings`）。 */
+    /** Current主题给页面的颜色、圆角、字体（`--vexia_zovex-*`）与组件里的固定Text（`window.vexia_zovexStrings`）。 */
     @Composable
     private fun look(): MiniAppWebSetup.Look {
         val c = VexiaZovexTheme.colors
@@ -403,7 +403,7 @@ class MiniAppActivity : ComponentActivity() {
 
     /**
      * New一个页面的 WebView。用深色or浅色主题的 context 建：页面里 prefers-color-scheme 跟着 App 的AppearanceSettings，
-     * 而不是系统的（组件库的线", "图表色按它分深浅）。
+     * 而不是系统的（组件库的线、图表色按它分深浅）。
      */
     private fun newPage(manifest: MiniAppManifest, dark: Boolean, look: MiniAppWebSetup.Look, bg: Color, onGone: () -> Unit): PageView {
         val theme = if (dark) android.R.style.Theme_DeviceDefault_NoActionBar else android.R.style.Theme_DeviceDefault_Light_NoActionBar
@@ -422,8 +422,8 @@ class MiniAppActivity : ComponentActivity() {
 
     /**
      * Mini apps页面的 WebView：桥的协程跟着它走，拆掉时一起Cancel。
-     * User真的点这个页面时记进 [touch]（页面发起 ask_vexia_zovex 要它，见 [PageTouch]）：手指按Down", "抬起，
-     * 确认键（外接键盘", "方向键），Accessibility service（TalkBack 双击）点页面里的元素。页面Script造不出这几样。
+     * User真的点这个页面时记进 [touch]（页面发起 ask_vexia_zovex 要它，见 [PageTouch]）：手指按Down、抬起，
+     * 确认键（外接键盘、方向键），Accessibility service（TalkBack 双击）点页面里的元素。页面Script造不出这几样。
      */
     private class PageView(context: Context) : WebView(context) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -432,7 +432,7 @@ class MiniAppActivity : ComponentActivity() {
         private var a11y: ClickNoting? = null
 
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-            // 按Down", "抬起都算：页面的Tap处理在抬起后跑，也有页面在 touchstart", "pointerdown 里就调桥
+            // 按Down、抬起都算：页面的Tap处理在抬起后跑，也有页面在 touchstart、pointerdown 里就调桥
             if (event.actionMasked == MotionEvent.ACTION_DOWN || event.actionMasked == MotionEvent.ACTION_UP) touch.touched()
             return super.dispatchTouchEvent(event)
         }
@@ -560,7 +560,7 @@ class MiniAppActivity : ComponentActivity() {
 
         override suspend fun openFile(path: String, asText: Boolean) {
             val file = dataFile(path)
-            // Web", "SVG 这类会跑东西的ContentChange叫 .txt，View器只当TextShow，不交给Web视图or别的 App
+            // Web、SVG 这类会跑东西的ContentChange叫 .txt，View器只当TextShow，不交给Web视图or别的 App
             val name = if (asText) "${file.name}.txt" else file.name
             val uri = withContext(Dispatchers.IO) { MiniAppFilesProvider.copy(this@MiniAppActivity, file, name) }
             withContext(Dispatchers.Main) { FileViewer.open(this@MiniAppActivity, uri, name) }
@@ -635,7 +635,7 @@ class MiniAppActivity : ComponentActivity() {
         private const val MAX_PICK_BYTES = 50L * 1024 * 1024
         private val UNSAFE = Regex("[^A-Za-z0-9_.-]")
 
-        /** 在页面Up算「点了一Down」的Press key：Enter", "空格", "方向键Medium间键。 */
+        /** 在页面Up算「点了一Down」的Press key：Enter、空格、方向键Medium间键。 */
         private val CONFIRM_KEYS = setOf(
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_DPAD_CENTER,
         )
@@ -675,11 +675,11 @@ class MiniAppActivity : ComponentActivity() {
             Intent(context, MiniAppActivity::class.java).setData(Uri.parse(documentData(appId)))
                 .putExtra(EXTRA_APP, appId).setIdentifier("miniapp:$appId")
 
-        /** Mini apps界面 intent 的 data：每个Mini apps一个", "每次一样，系统据此把它放回自己的Recent任务格子。 */
+        /** Mini apps界面 intent 的 data：每个Mini apps一个、每次一样，系统据此把它放回自己的Recent任务格子。 */
         internal fun documentData(appId: String): String = "vexia_zovex-miniapp://app/$appId"
 
         /**
-         * 从入口（列表页", "Conversations卡片", "胶囊）Open [appId]：不是从界面里Open（胶囊在Server里）时另起任务。
+         * 从入口（列表页、Conversations卡片、胶囊）Open [appId]：不是从界面里Open（胶囊在Server里）时另起任务。
          * Mini apps不在了由界面自己Notes并关掉。
          */
         fun open(context: Context, appId: String) {

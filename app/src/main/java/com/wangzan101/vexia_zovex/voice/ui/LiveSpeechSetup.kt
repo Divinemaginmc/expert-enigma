@@ -56,7 +56,7 @@ data class LiveProbeUi(val testing: Boolean = false, val error: String? = null)
 
 /**
  * 「Live speech services」里的一行:没Settings过时点它进Settings页;Settings过以后点Circle就用它,Right边「Settings」进去Change。
- * 豆Package", "Self-hosted Fun-ASR", "百炼都长这样。
+ * 豆Package、Self-hosted Fun-ASR、百炼都长这样。
  */
 @Composable
 internal fun LiveServiceRow(
@@ -105,7 +105,7 @@ internal fun funAsrTabName(tab: FunAsrTab): String = when (tab) {
     FunAsrTab.Singapore -> tr(R.string.speech_bailian_tab, tr(R.string.speech_bailian_singapore))
 }
 
-/** Settings页每个分页的已存Content:Self-hostedServer的Address,各Region有None存 Key", "Up次的Model和Workspace ID。 */
+/** Settings页每个分页的已存Content:Self-hostedServer的Address,各Region有None存 Key、Up次的Model和Workspace ID。 */
 data class FunAsrSaved(
     val url: String? = null,
     val keys: Set<BailianRegion> = emptySet(),
@@ -165,8 +165,8 @@ internal fun AsrLanguageRow(selected: AsrLanguage, onSelect: (AsrLanguage) -> Un
 }
 
 /**
- * 「Qwen real-time speech recognition」的Settings页:顶Up三个分页并排——Self-hosted", "百炼·Beijing", "百炼·Singapore,各管各的Settings。
- * Self-hosted:填ServerAddress(只写「主机:Port」时按 ws", "DefaultPort补全)。百炼:API key(各Region一份,已存的不回填,留空沿用)和Model。
+ * 「Qwen real-time speech recognition」的Settings页:顶Up三个分页并排——Self-hosted、百炼·Beijing、百炼·Singapore,各管各的Settings。
+ * Self-hosted:填ServerAddress(只写「主机:Port」时按 ws、DefaultPort补全)。百炼:API key(各Region一份,已存的不回填,留空沿用)和Model。
  * 「Connect and use」先连一次走一遍开场(不送Audio),通了才存Down并选用。
  */
 @Composable
@@ -246,7 +246,7 @@ private fun BailianFunAsr(
     onSave: (BailianInput) -> Unit, onClear: (BailianRegion) -> Unit,
 ) {
     val c = VexiaZovexTheme.colors
-    var key by remember { mutableStateOf(" ") }
+    var key by remember { mutableStateOf("") }
     var model by remember { mutableStateOf(savedModel) }
     var workspaceText by remember { mutableStateOf(savedWorkspace) }
     var language by remember { mutableStateOf(savedLanguage) }
@@ -277,7 +277,7 @@ private fun BailianFunAsr(
             RadioRow(id, selected = model == id, first = i == 0, onClick = { model = id }, titleStyle = ModelIdStyle)
         }
         InputRow(
-            tr(R.string.speech_bailian_other_model), if (model in listed) " " else model,
+            tr(R.string.speech_bailian_other_model), if (model in listed) "" else model,
             { model = it.trim().ifEmpty { BailianProtocol.DEFAULT_MODEL } }, BailianProtocol.DEFAULT_MODEL, labelWidth = 116.dp,
         )
     }
@@ -285,7 +285,7 @@ private fun BailianFunAsr(
     FooterNote(tr(R.string.speech_bailian_privacy), Modifier.padding(top = 8.dp))
     VexiaZovexButton(
         tr(if (probe.testing) R.string.speech_live_testing else R.string.speech_live_save),
-        onClick = { workspace?.let { onSave(BailianInput(key.trim(), model.trim(), region, it, language)) }; key = " " },
+        onClick = { workspace?.let { onSave(BailianInput(key.trim(), model.trim(), region, it, language)) }; key = "" },
         Modifier.fillMaxWidth().padding(top = 8.dp).testTag("speech-bailian-save"),
         enabled = !probe.testing && modelOk && workspace != null && (key.isNotBlank() || configured),
     )

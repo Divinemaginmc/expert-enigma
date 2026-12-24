@@ -7,15 +7,15 @@ import com.wangzan101.vexia_zovex.core.miniapp.MiniAppPort
 import com.wangzan101.vexia_zovex.core.miniapp.PackageContent
 import kotlinx.serialization.json.JsonObject
 
-/** 给Computer用的一件Tools:Name", "Speak明", "参数的 JSON Schema", "是否Read only。MCP 的 tools/list 和 HTTP API type用同一份。 */
+/** 给Computer用的一件Tools:Name、Speak明、参数的 JSON Schema、是否Read only。MCP 的 tools/list 和 HTTP API type用同一份。 */
 data class RemoteTool(val name: String, val description: String, val schema: JsonObject, val readOnly: Boolean)
 
 /** ToolsInvalid arguments:MCP 回成Tools错误,HTTP API type回 400 invalid_argument。 */
 class RemoteToolError(message: String) : Exception(message)
 
 /**
- * 任务之外Computer能直接用的PhoneCapabilities:亮屏/解锁", "通话", "Mini apps。MCP(`vexia_zovex_*` Tools)和 HTTP API type(`/api/v1/device`", "
- * `/calls`", "`/miniapps`,CLI 用)调的是这同一份,参数名", "校验和结果都一样,两边不各写一套。
+ * 任务之外Computer能直接用的PhoneCapabilities:亮屏/解锁、通话、Mini apps。MCP(`vexia_zovex_*` Tools)和 HTTP API type(`/api/v1/device`、
+ * `/calls`、`/miniapps`,CLI 用)调的是这同一份,参数名、校验和结果都一样,两边不各写一套。
  * 某项Capabilities没传进来(比如经网关又没开屏幕Capabilities)时对应Tools不存在。
  */
 class PhoneTools(

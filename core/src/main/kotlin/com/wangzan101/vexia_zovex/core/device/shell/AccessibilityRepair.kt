@@ -21,17 +21,17 @@ data class A11yObservation(val enabled: Boolean, val connected: Boolean) {
 
 /** Automatic重启Accessibility service进行到哪一步:要用Server的一方据此决定多等一会儿还是马UpDiscard。 */
 enum class RepairPhase {
-    /** None要修的(Server连着", "User在 Vexia Zovex 里关掉了替我Open", "助手不在", "试过两次Discard了)。 */
+    /** None要修的(Server连着、User在 Vexia Zovex 里关掉了替我Open、助手不在、试过两次Discard了)。 */
     Idle,
     /** 卡住了,先等一会儿看系统自己会不会连Up。 */
     Pending,
-    /** 正在去掉再加回", "等Server连Up。 */
+    /** 正在去掉再加回、等Server连Up。 */
     Repairing,
 }
 
 /**
- * Up一次Automatic重启Accessibility service的结果(只记在内存里,给Settings页", "自检和DiagnosticsSpeak一句)。
- * [error] 是Failed时Last一次写系统SettingsError的原因;命令都OK", "只是Server没连Up时为 null。
+ * Up一次Automatic重启Accessibility service的结果(只记在内存里,给Settings页、自检和DiagnosticsSpeak一句)。
+ * [error] 是Failed时Last一次写系统SettingsError的原因;命令都OK、只是Server没连Up时为 null。
  */
 data class RepairOutcome(val restarted: Boolean, val atMillis: Long, val attempts: Int, val error: String? = null)
 
@@ -39,9 +39,9 @@ data class RepairOutcome(val restarted: Boolean, val atMillis: Long, val attempt
  * Vexia Zovex 的Accessibility service没在运行时Turn on for me:Built-in helper在运行时,用它把 Vexia Zovex 的Server写回系统列表
  * ([RecoveryPermissions.restartAccessibility]:列表里有就去掉再加回让系统Link again,None就直接加Up)。
  * App 自己有修Change系统Settings的Grant时([direct])直接写,None等助手(Wireless debugging is off也能修)。
- * 只看三路Status:Server([A11yObservation])", "Built-in helper和User是否已解锁;任一变化都重New判断,不轮询。
+ * 只看三路Status:Server([A11yObservation])、Built-in helper和User是否已解锁;任一变化都重New判断,不轮询。
  *
- * - 只要没在运行就修;User在 Vexia Zovex 里关掉了「替我Turn on accessibility」", "or在系统Settings里亲手关掉了 Vexia Zovex 的Server([userOff])才不管。
+ * - 只要没在运行就修;User在 Vexia Zovex 里关掉了「替我Turn on accessibility」、or在系统Settings里亲手关掉了 Vexia Zovex 的Server([userOff])才不管。
  *   亲手关掉是看得出来的:Vexia Zovex 开着时看着它从系统列表里没了,过了 [GRACE_MS] 还没回来。强行Stop时进程先被杀,
  *   看不到这一Down,Down次启动照旧当被拿掉来修;自己去掉再加回只停一两秒,也不会被当成亲手关掉。User再Open(系统Settings里or Vexia Zovex 的修复按钮)就清掉。
  * - 开机后User还没解锁过一次时(Credentials加密的存储还没解开),Not supported直接启动的Server本来就绑不Up:这时不修,
@@ -107,7 +107,7 @@ class AccessibilityRepair(
             try {
                 _phase.value = RepairPhase.Pending
                 delay(GRACE_MS)
-                // 之前看到没了", "or等的这段Time里没了(先断开", "后出列表),过了WaitTime还没回来:当亲手关掉,Remember来不再写回
+                // 之前看到没了、or等的这段Time里没了(先断开、后出列表),过了WaitTime还没回来:当亲手关掉,Remember来不再写回
                 if ((removedWhileWatching || s.enabled) && !service.value.enabled) {
                     userOff.value = true
                     return@collect
@@ -157,15 +157,15 @@ class AccessibilityRepair(
     companion object {
         const val GRACE_MS = 3_000L
         const val MAX_ATTEMPTS = 2
-        /** 去掉和加回之间的停顿,逐次拉长(1 秒", "2 秒):两次写入挨得太近,系统可能只看到Last的列表。 */
+        /** 去掉和加回之间的停顿,逐次拉长(1 秒、2 秒):两次写入挨得太近,系统可能只看到Last的列表。 */
         const val GAP_MS = 1_000L
         const val BACKOFF_MS = 5_000L
         const val CONNECT_TIMEOUT_MS = 8_000L
-        /** 从卡住到Discard最长要多久:先等一会儿,两次去掉再加回", "各等连Up,Medium间退避一次,再留些跑命令的余量。 */
+        /** 从卡住到Discard最长要多久:先等一会儿,两次去掉再加回、各等连Up,Medium间退避一次,再留些跑命令的余量。 */
         const val WORST_CASE_MS = GRACE_MS + MAX_ATTEMPTS * CONNECT_TIMEOUT_MS + GAP_MS * 3 + BACKOFF_MS + 2_000L
 
         /**
-         * 要用Accessibility service时等它:先照常等 [baseMs];还没连Up", "但正要修or正在修([phase] 不是 Idle),
+         * 要用Accessibility service时等它:先照常等 [baseMs];还没连Up、但正要修or正在修([phase] 不是 Idle),
          * 就接着等到连Upor修的那一边Stop(修OK了Server已经连着,Discard了Back null),总共不超过 [capMs]。
          * None要修的就和以前一样,[baseMs] 到了Back null。
          */

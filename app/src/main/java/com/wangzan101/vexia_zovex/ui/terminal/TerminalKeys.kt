@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** 修饰键（Ctrl / Alt）的保持Status：Turn off", "单次Worked", "Hold to lock。 */
+/** 修饰键（Ctrl / Alt）的保持Status：Turn off、单次Worked、Hold to lock。 */
 internal enum class ModifierState {
     Off,
     OneShot,
@@ -60,7 +60,7 @@ internal enum class TerminalCombo(val badge: String, val byte: Byte, val tag: St
 
 internal data class TerminalSymbol(val text: String, val tag: String)
 
-/** 常用 Shell 符号（3×8 排列，覆盖管道", "重定向", "引号", "括号等常用字符）。 */
+/** 常用 Shell 符号（3×8 排列，覆盖管道、重定向、引号、括号等常用字符）。 */
 internal val TerminalShellSymbols: List<TerminalSymbol> = listOf(
     TerminalSymbol("~", "tilde"),
     TerminalSymbol("`", "backtick"),
@@ -73,7 +73,7 @@ internal val TerminalShellSymbols: List<TerminalSymbol> = listOf(
     TerminalSymbol("_", "underscore"),
     TerminalSymbol("\\", "backslash"),
     TerminalSymbol("'", "squote"),
-    TerminalSymbol("\" ", "dquote"),
+    TerminalSymbol("\"", "dquote"),
     TerminalSymbol("=", "eq"),
     TerminalSymbol(":", "colon"),
     TerminalSymbol("*", "star"),
@@ -112,7 +112,7 @@ internal object TerminalKeyMapper {
     private val ESC_HOME = byteArrayOf(ESC, '['.code.toByte(), 'H'.code.toByte())
     private val ESC_END = byteArrayOf(ESC, '['.code.toByte(), 'F'.code.toByte())
 
-    /** 若Input恰OK是单个可打印 ASCII 字符则Back该字符，否则Back null（多字符词组", "汉字", "控制字符等均Back null）。 */
+    /** 若Input恰OK是单个可打印 ASCII 字符则Back该字符，否则Back null（多字符词组、汉字、控制字符等均Back null）。 */
     fun singlePrintableAsciiOrNull(text: CharSequence?): Char? {
         if (text == null || text.length != 1) return null
         val ch = text[0]
@@ -177,7 +177,7 @@ internal object TerminalKeyMapper {
         return TerminalKeyResult(bytes, modifiers.consumeOneShot())
     }
 
-    /** 编码Fast捷键/符号键Send的单字符（如 /", "-", "~ 等）；ASCII 字符与Current Ctrl/Alt 组合并消耗单次Status。 */
+    /** 编码Fast捷键/符号键Send的单字符（如 /、-、~ 等）；ASCII 字符与Current Ctrl/Alt 组合并消耗单次Status。 */
     fun encodeChar(ch: Char, modifiers: TerminalModifiers = TerminalModifiers()): TerminalKeyResult {
         if (!modifiers.anyActive || ch.code !in 0x20..0x7E) {
             return TerminalKeyResult(ch.toString().toByteArray(Charsets.UTF_8), modifiers)
@@ -197,8 +197,8 @@ internal object TerminalKeyMapper {
 
     /**
      * 处理From WebView / 系统Input法的Input字节。
-     * 只有非Paste", "非组字", "非替Use词的单个 ASCII Press keyorStandard控制序列才会与 Ctrl/Alt 组合；
-     * Chinese", "拼音组字", "联Think词和Paste文本原样透传，不被误转成控制字符。
+     * 只有非Paste、非组字、非替Use词的单个 ASCII Press keyorStandard控制序列才会与 Ctrl/Alt 组合；
+     * Chinese、拼音组字、联Think词和Paste文本原样透传，不被误转成控制字符。
      */
     fun applyWebInput(
         bytes: ByteArray,
@@ -284,7 +284,7 @@ internal class TerminalModifierController {
 
 /** 修饰键激活期间对 Android InputConnection 文本回调的拦截决策。 */
 internal sealed interface TerminalImeInterceptDecision {
-    /** 交给底层 WebView InputConnection 照常处理（Chinese", "词组", "Paste", "修饰键未激活等）。 */
+    /** 交给底层 WebView InputConnection 照常处理（Chinese、词组、Paste、修饰键未激活等）。 */
     data object PassThrough : TerminalImeInterceptDecision
 
     /**
@@ -308,7 +308,7 @@ internal sealed interface TerminalImeInterceptDecision {
 /**
  * 修饰键激活期间的 IME 拦截Status机（纯逻辑，供 ModifierInputConnection Calls）。
  * 在Input法None视 TYPE_NULL 仍走 setComposingText / commitText 时，把单次按Down的 ASCII 字符直接与 Ctrl/Alt 组合；
- * 同时放行非 ASCII", "多字符词组，以及已经进入多字符透传组字的LaterUpdate与Submit，不误伤Chinese和联Think词。
+ * 同时放行非 ASCII、多字符词组，以及已经进入多字符透传组字的LaterUpdate与Submit，不误伤Chinese和联Think词。
  */
 internal class TerminalImeModifierInterceptor(
     private val modifiers: TerminalModifierController,

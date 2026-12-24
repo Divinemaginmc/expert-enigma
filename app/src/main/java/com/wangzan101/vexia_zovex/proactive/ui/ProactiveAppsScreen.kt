@@ -49,7 +49,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * Read notifications › Which apps to read:Up面Search,Down面「在读」「Other App」两组,每行 App 图标", "Name和Circle勾选。
+ * Read notifications › Which apps to read:Up面Search,Down面「在读」「Other App」两组,每行 App 图标、Name和Circle勾选。
  * 分组按进这一页时的名单定:点一行只切Use勾选,这一行原地不动(点错了马Up点回来),Down次进来才重New归组。
  * 「在读」组名Right边是「Deselect all」,只管眼前这一组(Search时只管搜出来的);一次Cancel一整组会删掉从它们学到的东西,先问一句。
  * 「Other App」不给Select all:一Down勾UpAll apps,所有Notifications都会发给Model,没人真Think这样。
@@ -59,7 +59,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 internal fun ProactiveAppsScreen(
     apps: List<Pair<String, String>>?,
     allowed: Set<String>,
-    /** Open时Automatic选的", "User还没Change过:「在读」Down面Speak一句。 */
+    /** Open时Automatic选的、User还没Change过:「在读」Down面Speak一句。 */
     auto: Boolean,
     /** 名单读不出来 / Change动没存Down来:页面最Up面Speak一句。 */
     unreadable: Boolean,
@@ -68,8 +68,8 @@ internal fun ProactiveAppsScreen(
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
-    var search by rememberSaveable { mutableStateOf(" ") }
-    // 分组按进来时的名单;之后勾Up", "Cancel都不挪Location
+    var search by rememberSaveable { mutableStateOf("") }
+    // 分组按进来时的名单;之后勾Up、Cancel都不挪Location
     val reading = rememberSaveable { ArrayList(allowed) }.toSet()
     var confirmOff by remember { mutableStateOf<List<String>?>(null) }
     val state = rememberLazyListState()
@@ -143,7 +143,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
     }
 }
 
-/** 一个 App:图标", "Name", "Circle勾选;整行Tapping切Use。 */
+/** 一个 App:图标、Name、Circle勾选;整行Tapping切Use。 */
 @Composable
 private fun AppPickRow(pkg: String, name: String, on: Boolean, first: Boolean, onChange: (Boolean) -> Unit) {
     val c = VexiaZovexTheme.colors

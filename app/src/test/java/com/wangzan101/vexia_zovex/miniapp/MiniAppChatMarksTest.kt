@@ -19,7 +19,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Conversations里的Mini apps卡片:任务里存OK", "写进去的事Remember来([MiniAppTaskPort]),Conversations页拼成卡片和「已记进…」那一行。 */
+/** Conversations里的Mini apps卡片:任务里存OK、写进去的事Remember来([MiniAppTaskPort]),Conversations页拼成卡片和「已记进…」那一行。 */
 class MiniAppChatMarksTest {
     private val entry = MiniAppEntry("ledger-3f9a", "记账", 1, 0L, 0L, 0L, AppOrigin.Own)
 
@@ -36,7 +36,7 @@ class MiniAppChatMarksTest {
         override fun signals(id: String, signals: Set<String>) {}
     }
 
-    private val req = SaveRequest(null, null, JsonObject(emptyMap()), null, emptyList(), " ", confirmDestructive = false, conversationId = null)
+    private val req = SaveRequest(null, null, JsonObject(emptyMap()), null, emptyList(), "", confirmDestructive = false, conversationId = null)
 
     @Test fun taskPortNotesSavesAndWrites() = runBlocking {
         val marks = mutableListOf<MiniAppMark>()

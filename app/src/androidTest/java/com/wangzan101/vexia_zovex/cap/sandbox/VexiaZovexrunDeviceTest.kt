@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 /**
- * 启动器 vexia_zovexrun 的真机用例:退出码", "超时", "Offline", "清场(脱离父进程的后代", "Vexia Zovex 被杀)。
+ * 启动器 vexia_zovexrun 的真机用例:退出码、超时、Offline、清场(脱离父进程的后代、Vexia Zovex 被杀)。
  * 根Files系统与 SandboxSmokeTest 共用。
  */
 @RunWith(AndroidJUnit4::class)
@@ -101,7 +101,7 @@ class VexiaZovexrunDeviceTest {
     fun netOffAllowsUnixSocket() {
         // busybox 的 nc Not supported AF_UNIX;Switch syslogd(在 /dev/log Up bind)与 logger(connect)互通。
         // /dev/log 绑到缓存Directory里的一个Files,syslogd 会把它Use成套接字。
-        val devLog = File(SandboxSmokeTest.prootTmp.parentFile, "vexia_zovexrun-test-devlog").apply { delete(); writeText(" ") }
+        val devLog = File(SandboxSmokeTest.prootTmp.parentFile, "vexia_zovexrun-test-devlog").apply { delete(); writeText("") }
         val script = "syslogd -n -O /tmp/vexia_zovexrun-unix.log & sleep 1; logger -t vexia_zovexprobe hello-unix; sleep 1; " +
             "kill \$!; cat /tmp/vexia_zovexrun-unix.log; rm -f /tmp/vexia_zovexrun-unix.log"
         val r = run(
@@ -171,7 +171,7 @@ class VexiaZovexrunDeviceTest {
     private fun run(cmd: List<String>, withLoader: Boolean = true): Result {
         val begin = System.nanoTime()
         val p = start(cmd, withLoader)
-        var out = " "
+        var out = ""
         val reader = thread { out = p.inputStream.bufferedReader().readText() }
         if (!p.waitFor(60, TimeUnit.SECONDS)) {
             p.destroyForcibly()
@@ -183,7 +183,7 @@ class VexiaZovexrunDeviceTest {
         return Result(p.exitValue(), out, elapsedMs)
     }
 
-    /** 本 App 身份能看到的", "Command line参数里有一项恰OK等于 marker 的进程。 */
+    /** 本 App 身份能看到的、Command line参数里有一项恰OK等于 marker 的进程。 */
     private fun findProcesses(marker: String): List<Int> =
         File("/proc").listFiles().orEmpty().mapNotNull { dir ->
             dir.name.toIntOrNull()?.takeIf { cmdline(it).contains(marker) }

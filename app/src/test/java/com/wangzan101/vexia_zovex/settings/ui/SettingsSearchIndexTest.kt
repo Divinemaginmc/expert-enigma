@@ -90,7 +90,7 @@ class SettingsSearchIndexTest {
         assertEquals("plans", SettingsSearch.search(items, "Scheduled").first().item.entry.id)
         assertEquals("proxy", SettingsSearch.search(items, "代理").first().item.entry.id)
         assertEquals("appearance", SettingsSearch.search(items, "深色").first().item.entry.id)
-        // 每个任务的 Token 预算", "Show任务Cost不再是Settings项
+        // 每个任务的 Token 预算、Show任务Cost不再是Settings项
         assertTrue(entries.none { it.id == "task_token_budget" || it.id == "show_task_cost" })
         assertEquals("helper", SettingsSearch.search(items, "Wireless debugging").first().item.entry.id)
         assertEquals("helper", SettingsSearch.search(items, "Built-in helper").first().item.entry.id)
@@ -103,7 +103,7 @@ class SettingsSearchIndexTest {
         assertTrue(sandbox.path.startsWith(ResFileTexts.english.strings.getValue("settings_advanced")))
     }
 
-    /** Autonomous mode", "Operating pace搜到后OpenPhone control并定位;口袋模式不再是Settings,搜不到。 */
+    /** Autonomous mode、Operating pace搜到后OpenPhone control并定位;口袋模式不再是Settings,搜不到。 */
     @Test
     fun workItemsLiveInPhoneOpsAndModels() {
         for (key in listOf(SettingsFocusKey.AUTONOMOUS, SettingsFocusKey.OPERATING_PACE)) {
@@ -113,7 +113,7 @@ class SettingsSearchIndexTest {
         assertTrue(entries.none { it.id == "pocket_guard" })
     }
 
-    /** 系统Permissions搜到后都落到Permissions页那一行,不再落到Phone control", "各功能页。 */
+    /** 系统Permissions搜到后都落到Permissions页那一行,不再落到Phone control、各功能页。 */
     @Test
     fun permissionsLiveInPermissionsPage() {
         for (key in listOf(
@@ -133,7 +133,7 @@ class SettingsSearchIndexTest {
         assertTrue(entries.filter { it.id !in sidebar }.none { it.path.firstOrNull() == com.wangzan101.vexia_zovex.R.string.settings_path_sidebar })
     }
 
-    /** 首页不写组名,Search路径也不写:路径里只有Up级页(Model", "Advanced", "Phone control……)or「Sidebar」。 */
+    /** 首页不写组名,Search路径也不写:路径里只有Up级页(Model、Advanced、Phone control……)or「Sidebar」。 */
     @Test
     fun pathsNeverNameHomeGroups() {
         val groupNames = setOf("Capabilities", "Remote", "Preferences", "系统", "Data与隐私")

@@ -26,7 +26,7 @@ private val WEEKDAYS = (1..5).toList()
 private val WEEKEND = listOf(6, 7)
 
 /**
- * DeepSeek 公布的Weekdays峰段为 01:00–04:00", "06:00–10:00 UTC，其余Time与Weekends半价。
+ * DeepSeek 公布的Weekdays峰段为 01:00–04:00、06:00–10:00 UTC，其余Time与Weekends半价。
  * 法定节假日也全天半价，但不Built in会Update的节假日表；这里保守地仍按普通Weekdays避开峰段。
  */
 val DEEPSEEK_OFF_PEAK_WINDOWS = listOf(

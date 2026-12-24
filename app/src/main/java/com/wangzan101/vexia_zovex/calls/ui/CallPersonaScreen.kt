@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /*
- * Call persona:总开关和两个Talk方式开关", "What to call you", "Persona cards(选一张In use)", "Your details(逐项开关)。
+ * Call persona:总开关和两个Talk方式开关、What to call you、Persona cards(选一张In use)、Your details(逐项开关)。
  * 人设和资料只用于ChinesePhone;卡和资料项的Content是给Model的ChineseNotes词材料,界面Text走字符串资源。
  */
 
@@ -111,7 +111,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
                 modifier = Modifier.testTag("call-persona-owner-name")) { RowChevron() }
         }
 
-        // 选一张就是用它;第一张「No persona」就是不按人设Talk。Change", "删卡在每行Right边
+        // 选一张就是用它;第一张「No persona」就是不按人设Talk。Change、删卡在每行Right边
         GroupLabel(stringResource(R.string.call_persona_cards))
         GroupCard(Modifier.testTag("call-persona-cards"), note = stringResource(R.string.call_persona_honest)) {
             RadioRow(stringResource(R.string.call_persona_none), selected = !cfg.enabled, first = true, enabled = editable,
@@ -133,7 +133,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
             }
         }
         VexiaZovexButton(stringResource(R.string.call_persona_card_add),
-            { error = null; editingCard = PersonaCard(" ", " ", " ") },
+            { error = null; editingCard = PersonaCard("", "", "") },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-persona-card-add"),
             enabled = editable && cfg.personas.size < CallPersonaStore.MAX_CARDS)
 
@@ -148,7 +148,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
             }
         }
         VexiaZovexButton(stringResource(R.string.call_persona_profile_add),
-            { error = null; editingOwner = null to OwnerItem(" ", " ", true) },
+            { error = null; editingOwner = null to OwnerItem("", "", true) },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-persona-profile-add"),
             enabled = editable && cfg.owner.size < CallPersonaStore.MAX_OWNER_ITEMS)
     }

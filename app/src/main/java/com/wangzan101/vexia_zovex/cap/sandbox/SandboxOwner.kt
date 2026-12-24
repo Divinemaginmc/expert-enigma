@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.cap.sandbox
 import android.content.Context
 import com.wangzan101.vexia_zovex.core.workspace.SandboxTree
 
-/** Sandbox在进程里的那一份Status与树锁:由 App 给出,Settings页", "安装", "Agent 看到的是同一份。 */
+/** Sandbox在进程里的那一份Status与树锁:由 App 给出,Settings页、安装、Agent 看到的是同一份。 */
 interface SandboxOwner {
     val sandboxState: SandboxState
     val sandboxTree: SandboxTree

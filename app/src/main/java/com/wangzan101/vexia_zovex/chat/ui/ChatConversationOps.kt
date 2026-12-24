@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.wangzan101.vexia_zovex.settings.ui.models.refresh
 
-/** Conversations与Project:Open", "切Use", "New", "跳转", "Delete", "Archive", "Rename chat", "Pin。 */
+/** Conversations与Project:Open、切Use、New、跳转、Delete、Archive、Rename chat、Pin。 */
 internal class ChatConversationOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui
     private val _jump = session._jump
@@ -98,7 +98,7 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
             workspaceResolver?.setDraftProject(id, null)
             _deleted.update { it + id }
             // 和删单条 / 批量一样:确认时就丢掉等Reply的Text。删Project要先等Project里的任务收尾(最长 15 秒)才删到Conversations,
-            // 这段Time里Queue的Messages照旧会去请求Model", "派任务。
+            // 这段Time里Queue的Messages照旧会去请求Model、派任务。
             vm.desking?.discardTextReplies(id)
             if (id == _ui.value.conversationId) startOver(id) else vm.live.unpark(id)
         }
@@ -121,7 +121,7 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
 
     /** 切到某个Conversations;任务子Conversations的前台Conversations还在时,Open它所属的那条Chat。 */
     fun openConversation(requested: String) {
-        // Vexia Zovex 办一件事用的子Conversations不给User看(Notifications", "Small画面", "旧链接都可能指向它):Open它所属的那条Chat
+        // Vexia Zovex 办一件事用的子Conversations不给User看(Notifications、Small画面、旧链接都可能指向它):Open它所属的那条Chat
         val id = store.shownConversation(requested)
         if (_ui.value.conversationId == id) return
         if (_ui.value.conversationId == null) vm.clearUnnumberedMainChoice()
@@ -148,12 +148,12 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
     /** 屏Up这个Conversations此刻有None任务在跑orQueue。 */
     fun currentRunning(): Boolean = _ui.value.conversationId?.let { it in activeConversations.value } == true
 
-    /** 删掉 [id] 会连带什么:Sidebar的确认弹窗据此写明会停掉任务", "删掉Scheduled task。 */
+    /** 删掉 [id] 会连带什么:Sidebar的确认弹窗据此写明会停掉任务、删掉Scheduled task。 */
     fun deleteImpact(id: String): DeleteImpact = deletionImpact(id)
 
     /**
      * 删掉Conversations [id](User在Sidebar确认过):当场从Sidebar拿掉;是屏Up这个Conversations就Use成一个New的空Conversations。
-     * 停任务", "删Scheduled task", "删Files在Background做(见 `ConversationDeleter`)。
+     * 停任务、删Scheduled task、删Files在Background做(见 `ConversationDeleter`)。
      */
     fun deleteConversation(id: String) {
         deleteConversations(listOf(id), report = false)
@@ -165,7 +165,7 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
 
     /**
      * User在SidebarSelect后一次删掉 [ids]:当场把它们从Sidebar拿掉,再逐条在Background删。
-     * 删的时候 [deleteBatch] 里写着一共几条", "删完几条", "Error几条,Sidebar据此Show进度和结果。
+     * 删的时候 [deleteBatch] 里写着一共几条、删完几条、Error几条,Sidebar据此Show进度和结果。
      */
     fun deleteConversations(ids: Collection<String>) {
         deleteConversations(ids, report = true)
@@ -220,7 +220,7 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
     }
 
     /**
-     * Sidebar里ArchiveConversations [id]:从列表Collapse,Content", "Workspace", "Scheduled task都不动。
+     * Sidebar里ArchiveConversations [id]:从列表Collapse,Content、Workspace、Scheduled task都不动。
      * Archive的是屏Up这个Conversations时,先确认Now能UseConversations,再Use成一个New的空Conversations(草稿留着,Unarchive后接着用)。
      * 跑着or排着任务的Conversations不Archive,Back false。
      */
@@ -247,7 +247,7 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
     }
 
     /**
-     * 普通Sidebar里Select后一次Archive [ids]:未Save首轮的草稿", "在跑的", "删掉的", "Current正在看的Skipped
+     * 普通Sidebar里Select后一次Archive [ids]:未Save首轮的草稿、在跑的、删掉的、Current正在看的Skipped
      * (CurrentConversationsArchiveChangeNew chat,批量里不悄悄Use)。Back实际Archive了几个。
      */
     fun archiveConversations(ids: Collection<String>): Int {

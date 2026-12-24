@@ -17,8 +17,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * [ModelCaller.lastRetryWaitMs] 从第一次真正Send请求起算(Error的请求", "退避才算RetryWait);
- * 开工到第一次Send之间的准备(压缩", "冷却Wait)不算。钟每取一次走 10ms,Model calls按 [advanceMs] 走钟。
+ * [ModelCaller.lastRetryWaitMs] 从第一次真正Send请求起算(Error的请求、退避才算RetryWait);
+ * 开工到第一次Send之间的准备(压缩、冷却Wait)不算。钟每取一次走 10ms,Model calls按 [advanceMs] 走钟。
  */
 class ModelCallerRetryWaitTest {
     private class Scripted(
@@ -44,7 +44,7 @@ class ModelCallerRetryWaitTest {
     private val history = listOf(Message(Role.User, listOf(Part.Text("查一Down")), Author.User))
 
     private fun caller(model: ChatModel, retry: RetryPolicy) =
-        ModelCaller(model, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF, retry, {}, now).also { it.reset(" ") }
+        ModelCaller(model, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF, retry, {}, now).also { it.reset("") }
 
     @Test fun retryWaitStartsAtTheFirstRequest() = runTest {
         val model = Scripted(now, 100, ModelError.Server(500))

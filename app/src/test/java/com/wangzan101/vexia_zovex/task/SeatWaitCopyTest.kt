@@ -31,6 +31,6 @@ class SeatWaitCopyTest {
     fun jumpTargetPrefersRef() {
         assertEquals("holder", TaskState.Held(GateReason.waitingSeat("等「买菜」用完Phone", "holder")).jumpTarget("own"))
         assertEquals("own", TaskState.Held(GateReason.waitingSeat("Waiting for another task to finish with the phone", null)).jumpTarget("own"))
-        assertEquals("own", TaskState.Running(step = 1, note = " ").jumpTarget("own"))
+        assertEquals("own", TaskState.Running(step = 1, note = "").jumpTarget("own"))
     }
 }

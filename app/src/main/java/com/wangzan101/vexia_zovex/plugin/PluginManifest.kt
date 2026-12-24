@@ -5,13 +5,13 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
-/** Plugins manifest(Schema 1);P1a 只接受Skills,P1b/P2/P3 再逐步放开Tools", "页面与Settings。 */
+/** Plugins manifest(Schema 1);P1a 只接受Skills,P1b/P2/P3 再逐步放开Tools、页面与Settings。 */
 @Serializable
 data class PluginManifest(
     val schema: Int = 0,
-    val id: String = " ",
-    val name: String = " ",
-    val version: String = " ",
+    val id: String = "",
+    val name: String = "",
+    val version: String = "",
     val kind: String = KIND_CAPABILITY,
     val minApp: String? = null,
     val author: String? = null,
@@ -25,7 +25,7 @@ data class PluginManifest(
 ) {
     /**
      * 校验 manifest;Back问题编码(空表示Pass)。P1a 的 fail closed:只接受只带Skills的Plugins,
-     * 任何Permissions", "Tools", "页面orSettings都Refuse安装。[currentAppVersion] 用于 `minApp` 比较。
+     * 任何Permissions、Tools、页面orSettings都Refuse安装。[currentAppVersion] 用于 `minApp` 比较。
      */
     fun validate(currentAppVersion: String = BuildConfig.VERSION_NAME): List<String> = buildList {
         if (schema != SCHEMA) add(ERR_SCHEMA)
@@ -48,7 +48,7 @@ data class PluginManifest(
         val seen = mutableSetOf<String>()
         for (s in skills) {
             if (!SKILL_NAME.matches(s.name) || !seen.add(s.name)) add(ERR_SKILL)
-            // SkillsDirectory只能是Package内 skills/<name>,不Allow ..", "绝对路径or别名
+            // SkillsDirectory只能是Package内 skills/<name>,不Allow ..、绝对路径or别名
             if (s.path != "skills/${s.name}" || s.path.contains("..")) add(ERR_SKILL_PATH)
         }
     }
@@ -85,8 +85,8 @@ data class PluginManifest(
 
 @Serializable
 data class PluginToolDecl(
-    val name: String = " ",
-    val description: String = " ",
+    val name: String = "",
+    val description: String = "",
     val script: String? = null,
     val timeoutSec: Int = 60,
     val risk: String? = null,
@@ -96,13 +96,13 @@ data class PluginToolDecl(
 )
 
 @Serializable
-data class PluginSkillDecl(val name: String = " ", val path: String = " ", val display: String? = null)
+data class PluginSkillDecl(val name: String = "", val path: String = "", val display: String? = null)
 
 @Serializable
-data class PluginPageDecl(val id: String = " ", val entry: String = " ", val title: String? = null)
+data class PluginPageDecl(val id: String = "", val entry: String = "", val title: String? = null)
 
 @Serializable
-data class PluginSettingDecl(val key: String = " ", val type: String = "string", val label: String? = null)
+data class PluginSettingDecl(val key: String = "", val type: String = "string", val label: String? = null)
 
 /** 注册表里的一条;manifest 是Content真源,这里存启用Status与安装信息。 */
 @Serializable
@@ -165,7 +165,7 @@ internal object SemVer {
 /** PluginsScript目前能声明的Permissions白名单;不在这里的一律拒装。 */
 private val ALLOWED_PLUGIN_PERMISSIONS = setOf("run-scripts", "rewrite-prompt")
 
-/** Script路径必须落在PluginsPackage内且是 `.sh`:非空", "以 `.sh` 结尾", "非绝对路径", "None反斜杠", "不含 `..` or空段。 */
+/** Script路径必须落在PluginsPackage内且是 `.sh`:非空、以 `.sh` 结尾、非绝对路径、None反斜杠、不含 `..` or空段。 */
 private fun validScriptPath(p: String?): Boolean =
     p != null && p.endsWith(".sh") && !p.startsWith("/") && !p.contains('\\') &&
         p.split('/').none { it == ".." || it.isEmpty() }

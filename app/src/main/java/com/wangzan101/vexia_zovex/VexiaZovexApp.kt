@@ -71,8 +71,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * App 容器:进程里共用的Server都在这里建一份,经各自的 Owner API type交给安卓入口(界面", "Server", "广播", "provider),
- * 其余代码经构造参数拿到。助手进程(HelperMain", "ShellService)None这个对象,None这里的任何Server。
+ * App 容器:进程里共用的Server都在这里建一份,经各自的 Owner API type交给安卓入口(界面、Server、广播、provider),
+ * 其余代码经构造参数拿到。助手进程(HelperMain、ShellService)None这个对象,None这里的任何Server。
  */
 class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, PhoneServices.Owner,
     MemoryRuntime.Owner, ProviderStore.Owner, FileRouteStore.Owner, TaskRecovery.Owner,
@@ -82,7 +82,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
     /** 比页面长寿的作用域:页面销毁后仍要跑完的收尾(如通话转写写回)放这里。 */
     val appScope: CoroutineScope get() = scope
 
-    /** PhoneCapabilities的Server:Built-in helper", "共用的 shell Connection", "Pairing", "「Set up」Notes。 */
+    /** PhoneCapabilities的Server:Built-in helper、共用的 shell Connection、Pairing、「Set up」Notes。 */
     override val phone: PhoneServices by lazy { PhoneServices(this) }
 
     /** Web标签的 DevTools 会话入口:整个进程一份;连不Up时经Built-in helper代连。 */
@@ -104,7 +104,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
     internal val runningCalls get() = if (callRuntime.isInitialized()) calls else null
     val callPort by lazy { com.wangzan101.vexia_zovex.calls.AndroidPhoneCallPort(calls) }
 
-    /** Phone dataTools(短信", "通话Records", "联系人", "日历", "健康", "Settings……)的 App 侧实现。 */
+    /** Phone dataTools(短信、通话Records、联系人、日历、健康、Settings……)的 App 侧实现。 */
     val phoneData by lazy {
         val phone = com.wangzan101.vexia_zovex.cap.phone.PhoneServices.of(this)
         com.wangzan101.vexia_zovex.cap.phonedata.AndroidPhoneData(this, { phone.shellManager.commandRunner }, { phone.hub.shell.value })
@@ -115,7 +115,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
         com.wangzan101.vexia_zovex.chat.RemoteConversationReader(conversations) { taskState.runs.value }
     }
 
-    /** WeChat渠道：凭证", "监Listen和渠道适配器整个进程一份；任务仍由 TaskService 执行。 */
+    /** WeChat渠道：凭证、监Listen和渠道适配器整个进程一份；任务仍由 TaskService 执行。 */
     val wechat by lazy {
         com.wangzan101.vexia_zovex.wechat.WechatRuntime(this,
             com.wangzan101.vexia_zovex.wechat.WechatStore(java.io.File(filesDir, "wechat"),
@@ -129,15 +129,15 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
                 com.wangzan101.vexia_zovex.settings.KeystoreKeyCipher("vexia_zovex-telegram-account")))
     }
 
-    /** Discord 渠道：Bot Token", "Gateway 监Listen与渠道适配器；任务仍由 TaskService 执行。 */
+    /** Discord 渠道：Bot Token、Gateway 监Listen与渠道适配器；任务仍由 TaskService 执行。 */
     val discord by lazy { com.wangzan101.vexia_zovex.discord.DiscordRuntime(this) }
 
-    /** Slack 渠道：Bot/App Token", "Socket Mode 监Listen与渠道适配器；任务仍由 TaskService 执行。 */
+    /** Slack 渠道：Bot/App Token、Socket Mode 监Listen与渠道适配器；任务仍由 TaskService 执行。 */
     val slack by lazy { com.wangzan101.vexia_zovex.slack.SlackRuntime(this) }
 
     /**
-     * Remote渠道登记表:按 id 找渠道", "问能否解锁", "启动时拉起", "Turn off时Stop都走这里。
-     * New增渠道在这里加一行(再加Settings页入口", "清单里的Server", "备份列表里的加密Files各一行)。
+     * Remote渠道登记表:按 id 找渠道、问能否解锁、启动时拉起、Turn off时Stop都走这里。
+     * New增渠道在这里加一行(再加Settings页入口、清单里的Server、备份列表里的加密Files各一行)。
      */
     val channels by lazy {
         com.wangzan101.vexia_zovex.channel.RemoteChannels(listOf(
@@ -152,7 +152,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
     val deviceAccess by lazy { com.wangzan101.vexia_zovex.device.AndroidDeviceAccess(this) { phone.hub.shell.value } }
 
     /**
-     * Computer connection(MCP):开关", "Access token(和Providers的 Key 一样加密存)", "监Listen。局域网那种Default关着;
+     * Computer connection(MCP):开关、Access token(和Providers的 Key 一样加密存)、监Listen。局域网那种Default关着;
      * USB 那种由Computer经 adb Open,只到这次关机为止(开机编号和 shell 里 `settings get global boot_count` 读到的一样)。
      */
     val mcp by lazy {
@@ -195,7 +195,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
             packageProvisioner = com.wangzan101.vexia_zovex.mcp.McpPackageManager(AndroidSandbox(this, SandboxState.get(this))),
         )
     }
-    /** Installed的Plugins:zip 安装", "启停与Read onlySkills;任务From时给SkillsDirectory一份固定Fast照。 */
+    /** Installed的Plugins:zip 安装、启停与Read onlySkills;任务From时给SkillsDirectory一份固定Fast照。 */
     val plugins by lazy {
         com.wangzan101.vexia_zovex.plugin.PluginRegistry(filesDir, scope,
             log = { msg, e -> VexiaZovexLog.w("VexiaZovexPlugin", msg, e) })
@@ -219,7 +219,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
         }
     }
 
-    /** Memory", "个人Skills", "开关与结果卡片Notes。 */
+    /** Memory、个人Skills、开关与结果卡片Notes。 */
     override val memory: MemoryRuntime by lazy { MemoryRuntime(this) }
 
     /** 本机的 token 用量账本:经ModelConfiguring建出的每个Model的每次Calls都记在这里。 */
@@ -275,7 +275,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
         )
     }
 
-    /** 没Until的运行的善后(标Interrupt", "补送", "告知):进程里只做一次,App 启动和任务Server启动都调它。 */
+    /** 没Until的运行的善后(标Interrupt、补送、告知):进程里只做一次,App 启动和任务Server启动都调它。 */
     val runRecovery: RunRecovery by lazy {
         val app = this
         val local = LocalChannel { _, delivery ->
@@ -297,16 +297,16 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
     /** 站点登记表(Sign in过的网站等):Settings页和标签池共用。 */
     override val webSites: SiteRegistry by lazy { SiteRegistry(java.io.File(filesDir, "web")) }
 
-    /** `files/sandbox/` 的树锁:安装", "Reset", "命令", "Download", "Attachments都在它的License里写。 */
+    /** `files/sandbox/` 的树锁:安装、Reset、命令、Download、Attachments都在它的License里写。 */
     override val sandboxTree = SandboxTree()
 
-    /** 任务从 App 拿的Model source", "评测钩子", "屏幕画面的开关。 */
+    /** 任务从 App 拿的Model source、评测钩子、屏幕画面的开关。 */
     override val tasks = TaskEnvironment()
 
     /** SandboxStatus:安装ServerUpdate的,Settings页与 Agent 看到的是同一份。 */
     override val sandboxState: SandboxState by lazy { SandboxState(this) }
 
-    /** ConversationsRecords:整个进程一份,任务Server", "Chat界面", "结果卡片的按钮共用。 */
+    /** ConversationsRecords:整个进程一份,任务Server、Chat界面、结果卡片的按钮共用。 */
     val conversations: ConversationStore by lazy { ConversationStore(this) }
 
     /**
@@ -318,7 +318,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
         com.wangzan101.vexia_zovex.calls.OwnerQuestions(
             write = { id, turn -> scope.launch(io) { runCatching { conversations.append(id, turn) } } },
             askedLine = { question, notified ->
-                tr(R.string.calls_owner_ask_line, question) + if (notified) " " else "\n" + tr(R.string.calls_owner_ask_notify_off)
+                tr(R.string.calls_owner_ask_line, question) + if (notified) "" else "\n" + tr(R.string.calls_owner_ask_notify_off)
             },
             answeredLine = { tr(R.string.calls_owner_ask_answered) },
             withdrawnLine = { tr(R.string.calls_owner_ask_withdrawn) },
@@ -351,7 +351,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
         com.wangzan101.vexia_zovex.terminal.TerminalHub(this, conversations, projects)
     }
 
-    /** 删Project:停掉旗DownConversations的Current任务", "DeleteProject内Conversations与Project定义,并清掉共享Workspace `p-<id>`。 */
+    /** 删Project:停掉旗DownConversations的Current任务、DeleteProject内Conversations与Project定义,并清掉共享Workspace `p-<id>`。 */
     val projectDeleter: ProjectDeleter by lazy {
         val app = this
         ProjectDeleter(
@@ -373,10 +373,10 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
 
     private val deskRegistry = lazy { DeskRegistry(this) }
 
-    /** 每条会话一个常驻前台:Chat页", "Voice call等入口从这里拿同一个前台", "它的Tools执行器和背景。 */
+    /** 每条会话一个常驻前台:Chat页、Voice call等入口从这里拿同一个前台、它的Tools执行器和背景。 */
     val desks: DeskRegistry by deskRegistry
 
-    /** 前台的一轮(回话队列", "原话核对", "存Down这一轮):Chat页和外部入口(别的 AI)共用,同一段Conversations只有一个回话队列。 */
+    /** 前台的一轮(回话队列、原话核对、存Down这一轮):Chat页和外部入口(别的 AI)共用,同一段Conversations只有一个回话队列。 */
     val deskTurns: com.wangzan101.vexia_zovex.frontdesk.DeskTurns by lazy {
         val app = this
         com.wangzan101.vexia_zovex.frontdesk.DeskTurns(
@@ -389,7 +389,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
     }
 
     /**
-     * 给任务Server问的:运行 runKey 以 end 收尾时,是不是有前台正跟着这次运行", "会把结局Speak出来(见 [DeskRegistry.reportsEnding]);
+     * 给任务Server问的:运行 runKey 以 end 收尾时,是不是有前台正跟着这次运行、会把结局Speak出来(见 [DeskRegistry.reportsEnding]);
      * 是的话任务不再自己发「Task done」。一个前台都还没建过时不为这一问去建。
      */
     val deskReportsEnding: (runKey: String, end: TaskState) -> Boolean =
@@ -406,7 +406,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
             cancelTasks = { id -> taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
             schedulesOf = { id -> TriggerRuntime.list(app).filter { it.threadId == id }.map { it.id } },
             deleteWorkspace = { id ->
-                // Workspace里有Attachments", "User发来的屏幕", "任务写的Files;Sandbox里的命令碰得到这里,和命令", "Import", "Reset互斥着删
+                // Workspace里有Attachments、User发来的屏幕、任务写的Files;Sandbox里的命令碰得到这里,和命令、Import、Reset互斥着删
                 SandboxDirs(app).deleteWorkspace(WorkspaceKey.Conversation(id))
             },
             isSharedWorkspace = { id -> workspaceResolver.isShared(id) },
@@ -434,15 +434,15 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
             tokensToday = { usage.proactiveTokensToday() }, callsToday = { usage.proactiveCallsToday() },
             usageVersion = { usage.version }, busy = taskState.busy,
         ),
-            // Mini apps的NotificationsData source开着时监Listen要一直连着(主动Capabilities关着", "锁屏时也是)
+            // Mini apps的NotificationsData source开着时监Listen要一直连着(主动Capabilities关着、锁屏时也是)
             keepBound = { com.wangzan101.vexia_zovex.miniapp.NoticeFeedListener.keepBound(this) },
         ) { phone.shellManager.commandRunner }
     }
 
-    /** 主动Capabilities:Notifications白名单", "监Listen与本机收件箱。 */
+    /** 主动Capabilities:Notifications白名单、监Listen与本机收件箱。 */
     val proactive by proactiveLazy
 
-    /** [proactive] 建过None。Notifications监Listen在主动Capabilities关着", "又还没建过时不为NotificationsData source把它建起来。 */
+    /** [proactive] 建过None。Notifications监Listen在主动Capabilities关着、又还没建过时不为NotificationsData source把它建起来。 */
     val proactiveCreated: Boolean get() = proactiveLazy.isInitialized()
 
     /** 首页Recommended任务。Files还不存在时,由界面用CurrentLanguage的Built in示例初始化一次。 */
@@ -477,7 +477,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
         com.wangzan101.vexia_zovex.about.UpdateMirrorStore(java.io.File(filesDir, com.wangzan101.vexia_zovex.about.UpdateMirrorStore.FILE))
     }
 
-    /** Check for updates:查到的NewVersions跟进程走,Sidebar", "Settings首页", "关于页的红点看同一份。 */
+    /** Check for updates:查到的NewVersions跟进程走,Sidebar、Settings首页、关于页的红点看同一份。 */
     val updates: com.wangzan101.vexia_zovex.about.UpdateChecker by lazy {
         com.wangzan101.vexia_zovex.about.UpdateChecker(java.io.File(filesDir, "update-v1.json"), BuildConfig.VERSION_NAME,
             mirrorSettings = updateMirrors::snapshot,
@@ -498,7 +498,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
         com.wangzan101.vexia_zovex.settings.VoiceSettings(getSharedPreferences(FeatureFlags.PREFS, MODE_PRIVATE))
     }
 
-    /** Chat页在本机放的Audio", "Video", "Read aloud和Video封面。 */
+    /** Chat页在本机放的Audio、Video、Read aloud和Video封面。 */
     val chatMedia by lazy { com.wangzan101.vexia_zovex.media.ChatMedia(this) }
 
     /** 人工示范。onCreate 里建OK；在那之前的None障碍事件不采集。 */
@@ -525,7 +525,7 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
         super.onCreate()
         // 冷启动度量:主线程Up每一步的耗时,走完记进Diagnostics(见 StartupTimer)
         val t = com.wangzan101.vexia_zovex.diag.StartupTimer()
-        // 最先装Up:之后的启动工作Error也有Records;顺带补记系统Remember的Up次退出(ANR", "native 崩溃", "Low内存),数一Down是不是连着崩
+        // 最先装Up:之后的启动工作Error也有Records;顺带补记系统Remember的Up次退出(ANR、native 崩溃、Low内存),数一Down是不是连着崩
         t.step("log init") { VexiaZovexLog.init(filesDir) }
         t.step("crash guard") { com.wangzan101.vexia_zovex.diag.CrashGuard.install(this) }
         // 发给Model的图一律转 JPEG:哪条路径没传编码器也用这一个(见 ModelImage.installed)
@@ -540,14 +540,14 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
         }
         // One-time legacy voice migration before any migrated consumer is initialized; a failure retains legacy behavior.
         t.step("legacy voice migration") { runCatching { migrateLegacyVoice() } }
-        // 以前加密存的非秘密Data(工作流", "Memory", "人设……)一次Change写成明文,UsePhone时随系统备份带走;要在这些存储读写之前
+        // 以前加密存的非秘密Data(工作流、Memory、人设……)一次Change写成明文,UsePhone时随系统备份带走;要在这些存储读写之前
         t.step("plain data migration") { runCatching { com.wangzan101.vexia_zovex.backup.PlainData.migrate(this) } }
-        // 清Up次进程留Down的东西", "一次性Edit:Background各自跑,一件Error不影响别的(清单见 StartupChores)
+        // 清Up次进程留Down的东西、一次性Edit:Background各自跑,一件Error不影响别的(清单见 StartupChores)
         runStartupChores(scope, startupChores())
-        // 界面以外的Text(Notifications", "Server", "Floating capsule)按 App Language取
+        // 界面以外的Text(Notifications、Server、Floating capsule)按 App Language取
         t.step("app language") { AppLanguage.applyDefaultLocale(this) }
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
-        // core 的任务Error", "Stop原因按Error码取CurrentLanguage的文案
+        // core 的任务Error、Stop原因按Error码取CurrentLanguage的文案
         com.wangzan101.vexia_zovex.core.agent.FailureTexts.localized = { com.wangzan101.vexia_zovex.task.failureText(it) }
         com.wangzan101.vexia_zovex.i18n.ClockFormat.uses24Hour = { android.text.format.DateFormat.is24HourFormat(this) }
         t.step("teach recover") {
@@ -592,13 +592,13 @@ class VexiaZovexApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Own
             t.step("channels") { channels.ensureRunning() }
             if (flags.proactive()) t.step("proactive") { proactive.start() }
         }
-        // Mini apps的NotificationsData source开着时启用监Listen", "请系统绑Up(不看主动Capabilities)
+        // Mini apps的NotificationsData source开着时启用监Listen、请系统绑Up(不看主动Capabilities)
         scope.launch(Dispatchers.IO) { com.wangzan101.vexia_zovex.miniapp.NoticeFeedListener.sync(this@VexiaZovexApp) }
         // 先对一DownDeviceTime zone,再排闹钟
         scope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@VexiaZovexApp); TriggerRuntime.rearm(this@VexiaZovexApp) } }
         // 给Computer跑的「Connect through USB」Script;顺带清掉Up次开机留Down的 USB Connection信息
         scope.launch(Dispatchers.IO) { runCatching { mcp.writeUsbScript() }.onFailure { VexiaZovexLog.w("VexiaZovexMcp", "cannot write USB script", it) } }
-        // Runtime没准备OK(首次启动", "Vexia Zovex 升级后)就在Background setup,Offline", "对User不可见
+        // Runtime没准备OK(首次启动、Vexia Zovex 升级后)就在Background setup,Offline、对User不可见
         t.step("runtime preparer") { RuntimePreparer.ensure(this) }
         // ImportedSkills的Files跟打Package的Script一起同步进Sandbox
         SkillsSync.imported = { memory.skills().importedFiles() }

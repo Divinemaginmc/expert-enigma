@@ -17,7 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 树不够用", "屏UpText也读不到时,Reading the screen结果要Speak为什么(ocr),Notes要指向View image找。 */
+/** 树不够用、屏UpText也读不到时,Reading the screen结果要Speak为什么(ocr),Notes要指向View image找。 */
 class OcrStatusTest {
     private class Screen(
         val ocr: suspend () -> List<VisibleTextLine>?,

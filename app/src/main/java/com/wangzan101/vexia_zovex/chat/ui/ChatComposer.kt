@@ -91,7 +91,7 @@ internal fun Composer(
     onStop: () -> Unit,
     /** 前台在回话or它派出的事还在跑:和 [ComposerMode.Busy] 一样,没字时Right边是Stop。 */
     working: Boolean = false,
-    /** 这个Conversations明确Queue", "Not started yet的Down一件。 */
+    /** 这个Conversations明确Queue、Not started yet的Down一件。 */
     queued: List<com.wangzan101.vexia_zovex.task.QueuedFollowUp> = emptyList(),
     onQueueActions: (com.wangzan101.vexia_zovex.task.QueuedFollowUp) -> Unit = {},
     onCancelQueued: (String) -> Unit = {},
@@ -120,7 +120,7 @@ internal fun Composer(
     onMainModel: () -> Unit = {},
     onResetMainModel: () -> Unit = {},
     editRequest: Int = 0,
-    /** Input栏后面那层Content的画面;为 null 时Input栏不做Blur", "用不透明底。 */
+    /** Input栏后面那层Content的画面;为 null 时Input栏不做Blur、用不透明底。 */
     haze: HazeState? = null,
     reduceMotion: Boolean = false,
     /** Input框聚焦Status变化:空Conversations的示例跟它同步进退,不等收键盘的动画放完。 */
@@ -142,7 +142,7 @@ internal fun Composer(
     onVoiceHolding: (Boolean) -> Unit = {},
     sendFromIme: Boolean = false,
     draftKey: String? = null,
-    /** 前台On it", "此刻卡片不在屏幕Up的几件:有就在Input栏Up方一行Notes。 */
+    /** 前台On it、此刻卡片不在屏幕Up的几件:有就在Input栏Up方一行Notes。 */
     deskHidden: List<com.wangzan101.vexia_zovex.core.frontdesk.DeskTaskView> = emptyList(),
     /** 点那行Notes:滚回那件事的卡片。 */
     onTaskOpen: (String) -> Unit = {},
@@ -172,13 +172,13 @@ internal fun Composer(
             keyboard?.show()
         }
     }
-    // Input框聚焦时Long-pressing留给系统的选字", "Paste(悬浮", "分体", "实体键盘也一样);没聚焦时Input框Up盖一层Hold to talk的手势
+    // Input框聚焦时Long-pressing留给系统的选字、Paste(悬浮、分体、实体键盘也一样);没聚焦时Input框Up盖一层Hold to talk的手势
     val voiceGesture = vh != null && (!fieldFocused || voiceHolding)
-    // 键盘从弹着到Collapse(Back键", "键盘自己的Collapse键):Input框跟着失焦,又能Hold to talk。只看键盘的变化,实体键盘(从不弹出)不受影响
+    // 键盘从弹着到Collapse(Back键、键盘自己的Collapse键):Input框跟着失焦,又能Hold to talk。只看键盘的变化,实体键盘(从不弹出)不受影响
     LaunchedEffect(ime, density, vh != null) {
         if (vh == null) return@LaunchedEffect
         var wasUp = false
-        // 有的Input法在动画", "切候选栏时会短暂报 0 High度：马Up失焦会把正在打的字框收掉，Collapse要持续一会儿才算
+        // 有的Input法在动画、切候选栏时会短暂报 0 High度：马Up失焦会把正在打的字框收掉，Collapse要持续一会儿才算
         snapshotFlow { ime.getBottom(density) > 0 }.collectLatest { up ->
             val dropped = wasUp && !up
             wasUp = up
@@ -188,7 +188,7 @@ internal fun Composer(
             }
         }
     }
-    // Input框外面的字一变(Speak完填进来", "点了示例),光标放到末尾,接着Speakor接着打都在后面
+    // Input框外面的字一变(Speak完填进来、点了示例),光标放到末尾,接着Speakor接着打都在后面
     var fieldValue by remember { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
     val shownValue = if (fieldValue.text == text) fieldValue else TextFieldValue(text, TextRange(text.length))
     Box(
@@ -240,7 +240,7 @@ internal fun Composer(
             GlassBar(Modifier.fillMaxWidth().keepsKeyboard()) {
                 val canSend = if (editing != null) EditableMessageParts.canSave(editing.originalGoal, text)
                 else AttachTray.canSend(text, attachments, importing)
-                // 空着(没点进去", "没字", "也没AttachmentsQuoted这些)时一行:＋ / Notes / 话筒 / Send;点进去or有字变两行:
+                // 空着(没点进去、没字、也没AttachmentsQuoted这些)时一行:＋ / Notes / 话筒 / Send;点进去or有字变两行:
                 // 第一行纯Input,第二行按钮,字再多按钮排布也不动。同一个Input框只挪Location,切Use时不丢焦点
                 val chipShown = mainModel.available && mainModel.label != null && (mainModel.override != null || mainModel.fallback)
                 val oneLine = !fieldFocused && text.isEmpty() && attachments.isEmpty() && quote == null && editing == null && !chipShown
@@ -302,7 +302,7 @@ internal fun Composer(
                                 Icon(VexiaZovexIcons.Mic, hint, Modifier.size(VexiaZovexSize.Icon), tint = c.ink)
                             }
                         }
-                        // Working时(任务在跑", "Vexia Zovex 在回话or派出的事在跑)没字就Stop;写了字Stop让位给Send,Send去的话交给 Vexia Zovex
+                        // Working时(任务在跑、Vexia Zovex 在回话or派出的事在跑)没字就Stop;写了字Stop让位给Send,Send去的话交给 Vexia Zovex
                         if ((busy || working) && !canSend) {
                             Box(
                                 Modifier.size(VexiaZovexSize.IconButton).clip(CircleShape)
@@ -335,8 +335,8 @@ internal fun Composer(
 }
 
 /**
- * Input栏里三块的摆法:[content] 依次是Input框", "Left边的按钮(＋", "Model标签)", "Right边的按钮(话筒", "Send / Stop)。
- * [oneLine] 时排成一行,Input框夹在两组按钮Medium间", "竖着居Medium;否则Input框单占第一行,按钮在第二行LeftRight两头。
+ * Input栏里三块的摆法:[content] 依次是Input框、Left边的按钮(＋、Model标签)、Right边的按钮(话筒、Send / Stop)。
+ * [oneLine] 时排成一行,Input框夹在两组按钮Medium间、竖着居Medium;否则Input框单占第一行,按钮在第二行LeftRight两头。
  * 两种之间按比例插Value,High度和Location一起滑过去;三块始终是同一批节点,Input框不会因为Use行重建而丢焦点。
  */
 @Composable

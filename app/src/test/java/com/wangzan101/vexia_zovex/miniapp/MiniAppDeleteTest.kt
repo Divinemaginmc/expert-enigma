@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 删Mini apps的几步：先撤计划，撤不掉就整个不删；胶囊那格拿不Down来只Remember", "照样删。 */
+/** 删Mini apps的几步：先撤计划，撤不掉就整个不删；胶囊那格拿不Down来只Remember、照样删。 */
 class MiniAppDeleteTest {
     @Test fun stepsRunInOrder() {
         val done = mutableListOf<String>()
@@ -15,7 +15,7 @@ class MiniAppDeleteTest {
     }
 
     @Test fun feedsThatCannotBeRemovedStopTheDelete() {
-        // 计划撤不掉还删存储的话，计划会以「不在了」的Mini apps一次次跑：整个不删", "往外抛
+        // 计划撤不掉还删存储的话，计划会以「不在了」的Mini apps一次次跑：整个不删、往外抛
         val done = mutableListOf<String>()
         val thrown = runCatching {
             MiniApps.deleteSteps({ error("triggers file locked") }, { done += "shortcut" }, { done += "capsule" }, { done += "store" })

@@ -92,7 +92,7 @@ class CallHistoryTest {
         for (id in 1..51) assertEquals(CallHistory.Result.SAVED, history.append(record(id)))
         assertEquals((51 downTo 2).map(Int::toString), storage.records.map(CallRecord::id))
         val legacy = Json.decodeFromString<CallRecord>(
-            " ""{"id":"legacy","number":null,"direction":"INCOMING","startedAtMs":1,"endedAtMs":2,"result":"Call ended","transcript":[]}" "",
+            """{"id":"legacy","number":null,"direction":"INCOMING","startedAtMs":1,"endedAtMs":2,"result":"Call ended","transcript":[]}""",
         )
         assertFalse(legacy.handled)
         assertNull(legacy.task)
@@ -141,7 +141,7 @@ class CallHistoryTest {
     }
 
     @Test fun oldSummaryDecodesWithoutDraft() {
-        val summary = Json.decodeFromString<CallSummary>(" ""{"purpose":"询价","actions":[]}" "")
+        val summary = Json.decodeFromString<CallSummary>("""{"purpose":"询价","actions":[]}""")
         assertNull(summary.followUpDraft)
     }
 

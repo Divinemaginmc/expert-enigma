@@ -45,7 +45,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** AddedUp的Phone侧:shell", "None障碍", "Virtual display", "Mute。 */
+/** AddedUp的Phone侧:shell、None障碍、Virtual display、Mute。 */
 internal class PhoneSide(
     val shell: IVexiaZovexShell, val a11y: ScreenAccessibility, val screen: AndroidScreen,
     val display: LazyAgentDisplay, val audio: AppMuter,
@@ -133,7 +133,7 @@ internal class PipInputImpl(
         }
     }
 
-    /** Calls方持有Input锁，Package括Hand back", "Change尺寸和Turn off屏幕。 */
+    /** Calls方持有Input锁，Package括Hand back、Change尺寸和Turn off屏幕。 */
     suspend fun cancelActiveTouch() {
         val touch = activeTouch ?: return
         activeTouch = null
@@ -200,7 +200,7 @@ internal class PipInputImpl(
 }
 
 /**
- * Phone侧运行时:浮层Sound", "Mute规则", "目标 App 监视", "Browser页触摸Pause", "以及若干Phone侧Small助手。
+ * Phone侧运行时:浮层Sound、Mute规则、目标 App 监视、Browser页触摸Pause、以及若干Phone侧Small助手。
  * 原 TaskRun 里的对应函数整体搬到这里;需要读/写的 TaskRun 瞬时字段经 lambda 注入。
  */
 internal class PhoneRuntime(
@@ -243,7 +243,7 @@ internal class PhoneRuntime(
 
     /**
      * Small窗Current目标此刻有声:接管Medium看交出去的Package,否则看Virtual display目标;键的取法与 unmute/muteAgain 一致。
-     * 只有真静着的([AppMuter.silenced]:静Up了", "核对Down来没在出声)才算没声;UserRestore过的", "没静成的", "静了还在出声的都算有声。
+     * 只有真静着的([AppMuter.silenced]:静Up了、核对Down来没在出声)才算没声;UserRestore过的、没静成的、静了还在出声的都算有声。
      */
     fun pipSoundOn(): Boolean {
         val p = phone() ?: return false
@@ -266,13 +266,13 @@ internal class PhoneRuntime(
             }
         } ?: return@withContext null
         val mime = MimeTypeMap.getSingleton()
-            .getMimeTypeFromExtension(trimmed.substringAfterLast('.', " ").lowercase())
+            .getMimeTypeFromExtension(trimmed.substringAfterLast('.', "").lowercase())
             ?.takeIf { it.startsWith("audio/") } ?: "audio/wav"
         AudioShareExporter(service).save(bytes, mime, trimmed.substringAfterLast('/'))
     }
 
     /**
-     * 这次任务的Mute规则(见 [AppMuter]):Vexia Zovex 自己不静;None桌面入口的系统Package不静(系统界面", "Choose框一类);
+     * 这次任务的Mute规则(见 [AppMuter]):Vexia Zovex 自己不静;None桌面入口的系统Package不静(系统界面、Choose框一类);
      * User在主屏Up看得见的不静;没静成的Remember,Task progressUpNotes可能出声。
      */
     fun appMuter(shell: IVexiaZovexShell, audio: AudioMute): AppMuter {
@@ -316,7 +316,7 @@ internal class PhoneRuntime(
         side.launch(Dispatchers.IO) {
             p.screen.foregroundApps().collect { t ->
                 if (handoverRef()?.handedOver == true) return@collect
-                // User在主屏Up点Notifications", "图标Open的 App 落到了 Vexia Zovex 屏Up(焦点在这块屏时系统往这儿开):挪回User主屏,任务不被顶掉
+                // User在主屏Up点Notifications、图标Open的 App 落到了 Vexia Zovex 屏Up(焦点在这块屏时系统往这儿开):挪回User主屏,任务不被顶掉
                 if (p.screen.openedByUser(t) && p.screen.sendToMain(t)) {
                     Log.i(TAG, "user-opened ${t.packageName} moved off Vexia Zovex's display")
                     return@collect
@@ -325,7 +325,7 @@ internal class PhoneRuntime(
                 delay(FOREGROUND_GAP_MS)
             }
         }
-        // 已静的 App 跑到User主屏Up看得见(自己Open", "挪过去", "点Notifications):窗口一变就把Sound还回去,不管任务Working还是停着
+        // 已静的 App 跑到User主屏Up看得见(自己Open、挪过去、点Notifications):窗口一变就把Sound还回去,不管任务Working还是停着
         side.launch(Dispatchers.IO) {
             p.a11y.windowChanges().conflate().collect {
                 p.audio.releaseShownOnMain()
@@ -338,7 +338,7 @@ internal class PhoneRuntime(
                 state._pipSoundOn.value = pipSoundOn()
             }
         }
-        // 静Up的是不是真没声:系统Report还在出声的照实Notes", "走第二条路,Small窗跟着Change(见 AppMuter.check)
+        // 静Up的是不是真没声:系统Report还在出声的照实Notes、走第二条路,Small窗跟着Change(见 AppMuter.check)
         side.launch(Dispatchers.IO) {
             while (true) {
                 delay(PLAYBACK_CHECK_MS)
@@ -364,7 +364,7 @@ internal class PhoneRuntime(
 
     /**
      * User在Browser页Up亲手摸了借给这个任务的页面:正Working时马UpShowPause,Next match会Change动屏幕的Tools之前Stop,
-     * User点「Resume」再接着做(见 [TaskGate.onUserOnPage])。等UserAnswer", "接管Medium等别的Status不动。主线程。
+     * User点「Resume」再接着做(见 [TaskGate.onUserOnPage])。等UserAnswer、接管Medium等别的Status不动。主线程。
      */
     fun userOnPage() {
         if (state._state.value !is TaskState.Running) return
@@ -389,8 +389,8 @@ internal class PhoneRuntime(
     fun sandboxOnline() = (sandbox().status() as? SandboxStatus.Ready)?.network == true
 
     /**
-     * 等另一个任务放开 [app] 的这段Time:对外的进展写「等另一个任务用完 [app]」,仍是 Running,不是Pause", "也不Needs you;
-     * 等完(放开了", "等不到", "被停掉)把等之前那一句放回去。等之前不Working(比如已经Stop来Needs you)就不Change。
+     * 等另一个任务放开 [app] 的这段Time:对外的进展写「等另一个任务用完 [app]」,仍是 Running,不是Pause、也不Needs you;
+     * 等完(放开了、等不到、被停掉)把等之前那一句放回去。等之前不Working(比如已经Stop来Needs you)就不Change。
      */
     suspend fun <T> waitingForApp(app: String, wait: suspend () -> T): T {
         val before = state._state.value as? TaskState.Running ?: return wait()

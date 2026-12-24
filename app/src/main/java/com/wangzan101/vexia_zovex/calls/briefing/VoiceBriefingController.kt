@@ -41,10 +41,10 @@ enum class VoiceBriefingActivity { IDLE, CONNECTING, LISTENING, CLOSING, AUTHORI
 
 data class VoiceBriefingState(
     val activity: VoiceBriefingActivity = VoiceBriefingActivity.IDLE,
-    val targetKey: String = " ",
-    val ownerTranscript: String = " ",
-    val ownerPartial: String = " ",
-    val assistantTranscript: String = " ",
+    val targetKey: String = "",
+    val ownerTranscript: String = "",
+    val ownerPartial: String = "",
+    val assistantTranscript: String = "",
     val message: CallText? = null,
 ) {
     val active: Boolean get() = activity in setOf(
@@ -178,7 +178,7 @@ class VoiceBriefingController internal constructor(
                                         authorized = conversation.accept(event)
                                         mutable.value = mutable.value.copy(
                                             ownerTranscript = conversation.ownerTranscript,
-                                            ownerPartial = if (event.isFinal) " " else event.text,
+                                            ownerPartial = if (event.isFinal) "" else event.text,
                                         )
                                     }
                                     is VolcRealtimeEvent.AssistantTranscript -> {
@@ -239,7 +239,7 @@ class VoiceBriefingController internal constructor(
             if (brief != null && cleanlyClosed && failure == null && currentCoroutineContext().isActive && valid()) {
                 // Invalidate callbacks/events from this session before entering the ordinary dial path.
                 generation++
-                mutable.value = mutable.value.copy(activity = VoiceBriefingActivity.AUTHORIZED, ownerPartial = " ")
+                mutable.value = mutable.value.copy(activity = VoiceBriefingActivity.AUTHORIZED, ownerPartial = "")
                 onAuthorized(brief.validatedSnapshot())
             } else {
                 mutable.value = mutable.value.copy(activity = VoiceBriefingActivity.IDLE,
@@ -267,7 +267,7 @@ class VoiceBriefingController internal constructor(
         audio?.stopImmediately()
         operation?.cancel()
         mutable.value = mutable.value.copy(activity = if (operation != null) VoiceBriefingActivity.CLOSING else VoiceBriefingActivity.IDLE,
-            ownerPartial = " ", message = message)
+            ownerPartial = "", message = message)
         // A new session cannot start until cleanup (or pre-start completion) releases it.
     }
 

@@ -27,7 +27,7 @@ class ConfirmationGateTest {
         val g = approved(req(IrrevAction.send, "com.a"))
         assertEquals(Permit.Allowed, g.permits(hit(IrrevAction.send), chat(), 2))
         assertEquals(Permit.NoGrant, g.permits(hit(IrrevAction.send), chat(), 2))
-        // 别的动作", "别的 App:对不Up,而且Approve随之作废
+        // 别的动作、别的 App:对不Up,而且Approve随之作废
         val kind = approved(req(IrrevAction.send, "com.a"))
         assertTrue(kind.permits(hit(IrrevAction.delete), chat(), 2) is Permit.Mismatch)
         assertEquals(Permit.NoGrant, kind.permits(hit(IrrevAction.send), chat(), 2))
@@ -41,20 +41,20 @@ class ConfirmationGateTest {
         ), 1080, 2400)
         fun request(amount: String?) = ConfirmationRequest(IrrevAction.submit, "示例对象", "Submit申请", amount, "com.a")
         val hit = Irreversible(IrrevAction.submit, "Submit")
-        // 区间", "只申报一端以及None金额都不是失配;Approve仍只放行一次,不会留DownGrant造成反复核对
+        // 区间、只申报一端以及None金额都不是失配;Approve仍只放行一次,不会留DownGrant造成反复核对
         for (amount in listOf("150-200元/天", "150", "200元", null)) {
             val gate = approved(request(amount))
             assertEquals(amount ?: "none", Permit.Allowed, gate.permits(hit, page, 2))
             assertEquals(amount ?: "none", Permit.NoGrant, gate.permits(hit, page, 2))
         }
-        // 应付Context不因动作叫「Submit」而Skipped金额:None金额", "错金额仍不放行
+        // 应付Context不因动作叫「Submit」而Skipped金额:None金额、错金额仍不放行
         val due = page.copy(elements = page.elements + el("合计 ¥25", top = 800))
         assertTrue(approved(request(null)).permits(hit, due, 2) is Permit.Mismatch)
         assertTrue(approved(request("150-200元/天")).permits(hit, due, 2) is Permit.Mismatch)
         assertEquals(Permit.Allowed, approved(request("¥25")).permits(hit, due, 2))
     }
 
-    // 联系", "投申请的按钮按Submit核对:对象(职位", "公司)在屏Up任何地方都行,None要核的Input框Text
+    // 联系、投申请的按钮按Submit核对:对象(职位、公司)在屏Up任何地方都行,None要核的Input框Text
     @Test fun contactButtonApprovalChecksTargetOnScreen() {
         val page = ScreenSnapshot("s", "www.jobs.example", listOf(el("产品经理 · 某公司", top = 400), el("¥25", top = 430), el("立即Communication", top = 460)), 1080, 2400)
         val r = req(IrrevAction.submit, "www.jobs.example", target = "产品经理", content = "点立即Communication,Send预设的招呼语")
@@ -94,13 +94,13 @@ class ConfirmationGateTest {
         assertTrue(approved(req(IrrevAction.send, "com.a")).permits(hit(IrrevAction.send), bubble, 2) is Permit.Mismatch)
         // 场景 A:Approve「Tomorrow见」,打进去的是「Tomorrow见 + 链接」
         assertTrue(approved(req(IrrevAction.send, "com.a")).permits(hit(IrrevAction.send), chat(typed = "Tomorrow见 http://x.example"), 2) is Permit.Mismatch)
-        assertTrue(approved(req(IrrevAction.send, "com.a")).permits(hit(IrrevAction.send), chat(typed = " "), 2, typing = "Tomorrow见 http://x.example") is Permit.Mismatch)
+        assertTrue(approved(req(IrrevAction.send, "com.a")).permits(hit(IrrevAction.send), chat(typed = ""), 2, typing = "Tomorrow见 http://x.example") is Permit.Mismatch)
         // 申报Content被截短(以 … 结尾)时比前缀
         val long = "很长的一段话".repeat(40)
         val capped = long.take(199) + "…"
         assertEquals(Permit.Allowed, approved(req(IrrevAction.send, "com.a", content = capped)).permits(hit(IrrevAction.send), chat(typed = long), 2))
         // phone_type_text Enter:比的是这一步要Input的字
-        val empty = chat(typed = " ")
+        val empty = chat(typed = "")
         assertEquals(Permit.Allowed, approved(req(IrrevAction.send, "com.a")).permits(hit(IrrevAction.send), empty, 2, typing = "Tomorrow见"))
         assertTrue(approved(req(IrrevAction.send, "com.a")).permits(hit(IrrevAction.send), empty, 2, typing = "别的话") is Permit.Mismatch)
         // Delete不比Content;对象可以在屏Up任何不可Edit的地方
@@ -108,7 +108,7 @@ class ConfirmationGateTest {
         assertEquals(Permit.Allowed, approved(req(IrrevAction.delete, "com.a", content = "整个会话")).permits(hit(IrrevAction.delete), del, 2))
     }
 
-    // 第二轮 2:对象要在Title栏(Send)", "不能只在Input框里", "至少两个字
+    // 第二轮 2:对象要在Title栏(Send)、不能只在Input框里、至少两个字
     @Test fun targetBindingIsStrict() {
         // 在李四的Chat里打了「张三SpeakTomorrow见」
         val other = chat(peer = "李四", typed = "张三SpeakTomorrow见")
@@ -135,7 +135,7 @@ class ConfirmationGateTest {
         assertTrue(approved(order("NT$60")).permits(hit(IrrevAction.order), page, 2) is Permit.Mismatch)
     }
 
-    // Approve的是那一步本身:Medium间点别处", "Swipe", "Back", "过了几步都不作废;用一次就没了
+    // Approve的是那一步本身:Medium间点别处、Swipe、Back、过了几步都不作废;用一次就没了
     @Test fun approvalSurvivesOtherGesturesAndIsUsedOnce() {
         val g = approved(req(IrrevAction.send, "com.a"), step = 1)
         assertEquals(Permit.Allowed, g.permits(hit(IrrevAction.send), chat(), 20))
@@ -176,7 +176,7 @@ class ConfirmationGateTest {
         assertEquals(Permit.Allowed, approved(order("88元")).permits(hit(IrrevAction.order), inline, 2))
         // Scroll区里的价格不算
         val scrolled = ScreenSnapshot("s", "com.a", listOf(
-            UiElement("@e9", "v", " ", 0, 0, listOf(0, 0, 999, 800), null, false, false, true),
+            UiElement("@e9", "v", "", 0, 0, listOf(0, 0, 999, 800), null, false, false, true),
             el("耳机", top = 100), el("¥2599", top = 200), el("¥19", top = 850),
         ), 1080, 2400)
         assertTrue(approved(order("2599")).permits(hit(IrrevAction.order), scrolled, 2) is Permit.Mismatch)
@@ -199,10 +199,10 @@ class ConfirmationGateTest {
         assertTrue(approved(order("2599")).permits(Irreversible(IrrevAction.order, "Submit订单"), unreadable, 2) is Permit.Mismatch)
     }
 
-    // 修复 1 I1(b):备注框里打的「合计¥1」", "列表里各店的合计都不算;优惠一类的金额不算
+    // 修复 1 I1(b):备注框里打的「合计¥1」、列表里各店的合计都不算;优惠一类的金额不算
     @Test fun typedAndPerShopTotalsIgnored() {
         val p = page(
-            at(" ", 0, 0, 999, 800, scrollable = true),
+            at("", 0, 0, 999, 800, scrollable = true),
             at("店铺Small计 合计 ¥30", 0, 200, 999, 260),
             at("合计¥1", 0, 400, 999, 460, editable = true),
             at("已优惠 ¥5", 0, 850, 400, 900),
@@ -210,7 +210,7 @@ class ConfirmationGateTest {
         )
         assertEquals(Permit.Allowed, approved(order("95")).permits(Irreversible(IrrevAction.order, "Submit订单"), p, 2))
         for (a in listOf("1", "30", "5")) assertTrue(a, approved(order(a)).permits(Irreversible(IrrevAction.order, "Submit订单"), p, 2) is Permit.Mismatch)
-        // None合计时:优惠", "运费不算最Large金额
+        // None合计时:优惠、运费不算最Large金额
         val noTotal = page(at("¥99", 0, 300, 999, 360), at("运费 ¥120", 0, 400, 999, 460), at("满200减150", 0, 500, 999, 560), at("立即购买", 0, 900, 999, 960))
         assertEquals(Permit.Allowed, approved(order("99")).permits(Irreversible(IrrevAction.order, "立即购买"), noTotal, 2))
     }
@@ -218,7 +218,7 @@ class ConfirmationGateTest {
     // 修复 1 I1(c):合计只在Scroll区里,外面有张优惠券:取离按钮Recent的合计
     @Test fun totalInsideScrollWithCouponOutside() {
         val p = page(
-            at(" ", 0, 0, 999, 800, scrollable = true),
+            at("", 0, 0, 999, 800, scrollable = true),
             at("合计 ¥10", 0, 100, 999, 160),
             at("合计 ¥88", 0, 700, 999, 760),
             at("优惠券 -¥10", 0, 820, 999, 880),

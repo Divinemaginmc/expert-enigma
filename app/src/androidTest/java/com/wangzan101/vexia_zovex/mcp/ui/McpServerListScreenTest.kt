@@ -27,7 +27,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
-/** MCP servers首页(Directory在这页)与Steer式Connection页面的 UI 冒烟:条目渲染", "Search过滤", "Custom入口", "Added一组", "预设页只呈现声明字段。 */
+/** MCP servers首页(Directory在这页)与Steer式Connection页面的 UI 冒烟:条目渲染、Search过滤、Custom入口、Added一组、预设页只呈现声明字段。 */
 @RunWith(AndroidJUnit4::class)
 class McpServerListScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = com.wangzan101.vexia_zovex.ChineseUi()
@@ -45,7 +45,7 @@ class McpServerListScreenTest {
     ) = McpPreset(
         id = id, name = name, summary = McpCopy(mapOf("en" to "$name summary")),
         category = category, transport = transport, auth = auth,
-        endpoint = if (transport == "stdio") " " else "https://example.com/mcp",
+        endpoint = if (transport == "stdio") "" else "https://example.com/mcp",
         command = if (transport == "stdio") listOf("mcp-$id") else emptyList(),
         fields = fields, packageSpec = packageSpec, officialSource = "https://example.com/docs",
     )

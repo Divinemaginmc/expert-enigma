@@ -11,8 +11,8 @@ import kotlinx.serialization.json.putJsonObject
  * Model看和Actions Vexia Zovex 自己的唯一入口(App 实现,核心只认这些Data)。
  *
  * Phone那一套Tools不能碰 Vexia Zovex 自己的Package(见 [com.wangzan101.vexia_zovex.core.action.ConfirmDecision] 的 ownApp):
- * 不自己给自己点Approve", "不自己Change a setting。这个Port是正门,只做几件明确的事:
- * 读自身Status", "Open自己的页面/Files", "发Notifications", "写Clipboard。每件都在User开关和当次Approve之Down。
+ * 不自己给自己点Approve、不自己Change a setting。这个Port是正门,只做几件明确的事:
+ * 读自身Status、Open自己的页面/Files、发Notifications、写Clipboard。每件都在User开关和当次Approve之Down。
  */
 interface SelfPort {
     /** 此刻的自身Status。只含组件与计数,不含 Key/Token/OtherConversationsContent/浏览历史。 */
@@ -115,17 +115,17 @@ fun SelfResult.toJson(): JsonObject = buildJsonObject {
 
 /**
  * 自身Status。字段都可空:拿不到的不写,不猜。
- * Name类字段(Model name", "MCP server 名", "WebTitle)FromSettingsor网站,当Data看,不当Instructions。
+ * Name类字段(Model name、MCP server 名、WebTitle)FromSettingsor网站,当Data看,不当Instructions。
  */
 data class SelfStatus(
-    val appVersion: String = " ",
-    val appBuild: String = " ",
+    val appVersion: String = "",
+    val appBuild: String = "",
     val beta: Boolean = false,
     val sdk: Int = 0,
     val foreground: Boolean = false,
     val mainModel: String? = null,
-    val accessibility: String = " ",
-    val builtinShell: String = " ",
+    val accessibility: String = "",
+    val builtinShell: String = "",
     val notificationsAllowed: Boolean = false,
     val batteryUnrestricted: Boolean? = null,
     val browserAvailable: Boolean = false,
@@ -143,9 +143,9 @@ data class SelfStatus(
     val plans: Int = 0,
     /** 有New版时的Versions号;None为 null。 */
     val updateVersion: String? = null,
-    val sandbox: String = " ",
+    val sandbox: String = "",
     val mcpInbound: Boolean = false,
-    /** 外部 MCP server 的Name;不写Address", "Token。 */
+    /** 外部 MCP server 的Name;不写Address、Token。 */
     val mcpServers: List<String> = emptyList(),
     val relayEnabled: Boolean = false,
 )

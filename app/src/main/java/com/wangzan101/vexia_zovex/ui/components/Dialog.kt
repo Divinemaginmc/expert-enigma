@@ -30,8 +30,8 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexRadius
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 
 /**
- * App 内统一弹窗：保留Calls方的Content", "动作和Test标识，只统一容器", "正文层级与Actions区。
- * Actions仍由Calls方提供；这里只给它们一致的浅色底", "圆角和排布，不把确认逻辑收进组件。
+ * App 内统一弹窗：保留Calls方的Content、动作和Test标识，只统一容器、正文层级与Actions区。
+ * Actions仍由Calls方提供；这里只给它们一致的浅色底、圆角和排布，不把确认逻辑收进组件。
  */
 @Composable
 fun VexiaZovexDialog(

@@ -9,8 +9,8 @@ import kotlin.coroutines.CoroutineContext
 
 /**
  * 一次运行里经计量的Model calls与实际 HTTP 请求合计。运行把它放进自己的协程Context,[metered] 套Up的Model每次CallsUntil顺手加一笔,
- * 所以主循环之外的旁路Calls(意图判断", "Check", "View image", "压缩……)和ErrorRetry的每一次都算在这次运行名Down;
- * 适配器内部的兼容Resend增加实际请求数,但不增加逻辑Calls数。不在这个Context里的Calls(交出Answer后的结局判定", "Memory提取)不算,
+ * 所以主循环之外的旁路Calls(意图判断、Check、View image、压缩……)和ErrorRetry的每一次都算在这次运行名Down;
+ * 适配器内部的兼容Resend增加实际请求数,但不增加逻辑Calls数。不在这个Context里的Calls(交出Answer后的结局判定、Memory提取)不算,
  * Token usage页照样都记。只在内存里加,多线程安全。
  */
 class RunUsageTally(val cost: RunCost? = null) : AbstractCoroutineContextElement(Key) {

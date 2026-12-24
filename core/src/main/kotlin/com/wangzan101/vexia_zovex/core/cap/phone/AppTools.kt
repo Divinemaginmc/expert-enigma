@@ -33,7 +33,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.AppWait
 import com.wangzan101.vexia_zovex.core.screen.uistate.action
 import com.wangzan101.vexia_zovex.core.screen.uistate.session
 
-/** 列出", "OpenPhoneUp的 App:永远作用于Phone。 */
+/** 列出、OpenPhoneUp的 App:永远作用于Phone。 */
 internal object ListApps : PhoneTool {
     override val verb = Verb.ListApps
     override val label = "List installed apps"
@@ -43,7 +43,7 @@ internal object ListApps : PhoneTool {
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val apps = ctx.phone.screen.listApps()
-        // 也装在分身", "工作资料一类的另一份User里的:每一份单列一项,带UpOpen它要用的 user
+        // 也装在分身、工作资料一类的另一份User里的:每一份单列一项,带UpOpen它要用的 user
         val copies = ctx.phone.screen.appCopies().groupBy { it.packageName }
         val access = ctx.phone.screen.appAccess.current()
         return ok {
@@ -103,7 +103,7 @@ internal object LaunchApp : PhoneTool {
         val user = a.int("user", 0, MAX_USER)
         val cold = a.bool("cold", false)
         val wait = a.int("wait", 1, MAX_WAIT_S)
-        // 只Open列出过的那几份:不在Ready的另一份User里(私密空间", "别人的User", "没装)的一律不碰
+        // 只Open列出过的那几份:不在Ready的另一份User里(私密空间、别人的User、没装)的一律不碰
         if (user != null && ctx.phone.screen.appCopies().none { it.packageName == p && it.userId == user }) {
             return ctx.action(ActionResult.Failed(COPY_NOT_FOUND))
         }
@@ -111,7 +111,7 @@ internal object LaunchApp : PhoneTool {
         ctx.refusedPay = null
         suspend fun open() = if (user != null) ctx.phone.screen.openAppCopy(p, user, cold) else ctx.phone.screen.openApp(p, cold)
         var opened = open()
-        // 别的任务正用着", "Model要了等:等它放开再开一次;互相等(谁也等不到)", "等到时限仍被占着,照实Speak
+        // 别的任务正用着、Model要了等:等它放开再开一次;互相等(谁也等不到)、等到时限仍被占着,照实Speak
         if (wait != null && opened is ActionResult.Failed && opened.reason == APP_IN_USE_BY_OTHER_TASK) {
             when (ctx.phone.screen.awaitAppFree(p, user, wait * 1_000L)) {
                 AppWait.Free -> opened = open()
@@ -133,7 +133,7 @@ internal object LaunchApp : PhoneTool {
         if (r.content["ok"] != JsonPrimitive(true)) return emptyList()
         return listOfNotNull(o.argStr("package")?.let { p ->
             val copy = (o["user"] as? JsonPrimitive)?.contentOrNull?.let { "(另一份,User $it)" }.orEmpty()
-            Observation(ObsKind.Fact, "$name Open了 $p$copy" + (log.appLabels[p]?.let { "(App Name「$it」)" } ?: " "), source = PHONE)
+            Observation(ObsKind.Fact, "$name Open了 $p$copy" + (log.appLabels[p]?.let { "(App Name「$it」)" } ?: ""), source = PHONE)
         })
     }
 
@@ -148,7 +148,7 @@ internal object LaunchApp : PhoneTool {
 
 /**
  * 任务Until时这个 App 留着还是关掉。Default留着(放回Background,停在做完的那一页,Down次接着用),Until时正在出声的关掉;
- * UserSpeak了要它接着放", "or做完就关(临时Sign in一类)时用它标出来。只Remember,此刻什么也不动;同一份 App 再标一次以Last一次为准。
+ * UserSpeak了要它接着放、or做完就关(临时Sign in一类)时用它标出来。只Remember,此刻什么也不动;同一份 App 再标一次以Last一次为准。
  */
 internal object AppAfterTask : PhoneTool {
     override val verb = Verb.AppAfterTask
@@ -195,7 +195,7 @@ internal object AppAfterTask : PhoneTool {
 }
 
 /**
- * 把一段TextShare给一个 App(ACTION_SEND text/plain),在 Vexia Zovex 的屏UpOpen它的Share页:收件人", "Send都在那一页Up点,
+ * 把一段TextShare给一个 App(ACTION_SEND text/plain),在 Vexia Zovex 的屏UpOpen它的Share页:收件人、Send都在那一页Up点,
  * 这里不Send任何东西。读不到的界面里打不进字时,经Share把字带进去。
  */
 internal object ShareText : PhoneTool {
@@ -221,7 +221,7 @@ internal object ShareText : PhoneTool {
         val r = ctx.action(ctx.phone.screen.shareText(p, text))
         if (r.content["ok"] != JsonPrimitive(true)) return r
         ctx.appOpened = true
-        // 系统先问用哪一个(装了两份", "Share页不止一个)时Notes已经Speak了怎么选;到了Share页再SpeakNext
+        // 系统先问用哪一个(装了两份、Share页不止一个)时Notes已经Speak了怎么选;到了Share页再SpeakNext
         val opened = if (r.content["chooser"] != null) r else withHint(r, Feedback["share.opened"])
         return unreadable(ctx, p, opened)
     }
@@ -231,7 +231,7 @@ internal object ShareText : PhoneTool {
     override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog): List<Observation> {
         if (r.content["ok"] != JsonPrimitive(true)) return emptyList()
         return listOfNotNull(o.argStr("package")?.let { p ->
-            Observation(ObsKind.Fact, "$name Open了 $p 的Share页(还没Send)" + (log.appLabels[p]?.let { "(App Name「$it」)" } ?: " "), source = PHONE)
+            Observation(ObsKind.Fact, "$name Open了 $p 的Share页(还没Send)" + (log.appLabels[p]?.let { "(App Name「$it」)" } ?: ""), source = PHONE)
         })
     }
 }
@@ -243,7 +243,7 @@ private fun withHint(r: ToolExecution, hint: String): ToolExecution {
 
 /**
  * Open之后先把开屏广告点掉(见 [SplashAdSkipper]),结果里写点了几个,Model拿到的就是广告之后的页面。
- * 系统在问Open哪一个", "开到了User主屏Up", "被别的窗口盖着时不动。
+ * 系统在问Open哪一个、开到了User主屏Up、被别的窗口盖着时不动。
  */
 private suspend fun skipSplashAd(ctx: ToolContext, p: String, opened: ActionResult, r: ToolExecution): ToolExecution {
     val ok = opened as? ActionResult.Ok ?: return r
@@ -257,7 +257,7 @@ private suspend fun skipSplashAd(ctx: ToolContext, p: String, opened: ActionResu
     return ToolExecution(JsonObject(r.content + ("splashAdSkipped" to JsonPrimitive(tapped.size))), changed = r.changed)
 }
 
-/** 到了前台却读不到窗口(安全窗口", "启动画面……):照实Speak,免得Model以为没Open又去启动。 */
+/** 到了前台却读不到窗口(安全窗口、启动画面……):照实Speak,免得Model以为没Open又去启动。 */
 private suspend fun unreadable(ctx: ToolContext, p: String, r: ToolExecution): ToolExecution {
     val s = ctx.session.peek()
     if (s?.unreadableApp != p || s.elements.any { it.meaningful }) return r

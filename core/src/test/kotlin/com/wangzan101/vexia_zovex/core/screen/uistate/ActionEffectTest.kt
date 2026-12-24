@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 动作效果按前后两屏(元素表 + 画面)判:结构差异的分类", "Input读回", "Use地方。屏幕取自真实运行里常见的几种界面。 */
+/** 动作效果按前后两屏(元素表 + 画面)判:结构差异的分类、Input读回、Use地方。屏幕取自真实运行里常见的几种界面。 */
 class ActionEffectTest {
     private var n = 0
     private fun el(name: String, b: List<Int>, role: String = "text", editable: Boolean = false, focused: Boolean = false,
@@ -95,7 +95,7 @@ class ActionEffectTest {
         assertEquals(EffectKind.Done, ok.kind)
         assertEquals(Readback("咖啡豆", secret = false, matches = true), ok.readback)
         assertEquals(1, ok.diff!!.edited)
-        // 框里变成了别的(被 App Change写", "截断):读回不一致,要看一眼
+        // 框里变成了别的(被 App Change写、截断):读回不一致,要看一眼
         val other = classify(Verb.TypeText, before, screen("com.shop", el("咖啡", f, "edit", editable = true, focused = true, id = "q")), target = field, typed = "咖啡豆")
         assertEquals(EffectKind.SmallChange, other.kind)
         assertFalse(other.readback!!.matches)
@@ -110,7 +110,7 @@ class ActionEffectTest {
 
     @Test fun secretFieldsAreNeverReadBack() {
         val f = listOf(0, 100, 999, 180)
-        val pw = el(" ", f, "edit", editable = true, focused = true, secret = true, id = "pw")
+        val pw = el("", f, "edit", editable = true, focused = true, secret = true, id = "pw")
         val after = screen("com.bank", el("••••••", f, "edit", editable = true, focused = true, secret = true, id = "pw"))
         val e = classify(Verb.TypeText, screen("com.bank", pw), after, target = pw, typed = "pw123456", secret = true)
         assertEquals(ActionEffect.HIDDEN, e.toJson()["readback"]!!.jsonPrimitive.content)
@@ -137,14 +137,14 @@ class ActionEffectTest {
         val full = el("旧的字", f, "edit", editable = true, focused = true, id = "q")
         val e = classify(Verb.ClearText, screen("com.x", full), screen("com.x", el("Search", f, "edit", editable = true, hint = true, focused = true, id = "q")), target = full)
         assertEquals(EffectKind.Done, e.kind)
-        assertEquals(" ", e.readback!!.text)
+        assertEquals("", e.readback!!.text)
     }
 
     @Test fun frameDecidesWhenTheTreeSaysNothing() {
         val s = settings()
-        // 画面在目标处变了一块(开关", "涟漪之后的Status):Small变化
+        // 画面在目标处变了一块(开关、涟漪之后的Status):Small变化
         assertEquals(EffectKind.SmallChange, classify(Verb.Tap, s, s, frame = FrameChange(0.02, 0.4)).kind)
-        // 只有画面在动而元素表没变:最多算Small变化(Video", "动画不当成「做成了」)
+        // 只有画面在动而元素表没变:最多算Small变化(Video、动画不当成「做成了」)
         assertEquals(EffectKind.SmallChange, classify(Verb.Tap, s, s, frame = FrameChange(0.6, 0.6)).kind)
         // 自绘界面(几乎None元素):Large面积变了算做成了
         val drawn = screen("com.game")
@@ -159,7 +159,7 @@ class ActionEffectTest {
         assertNull(ActionEffect.classify(Verb.Tap, null, a, PortFacts(), null))
     }
 
-    /** 开关一拨:Name", "Location都没变,只有控件Status变了。 */
+    /** 开关一拨:Name、Location都没变,只有控件Status变了。 */
     @Test fun toggledSwitchIsSeenFromItsState() {
         val off = screen("com.android.settings", el("WLAN", listOf(0, 100, 999, 180), "Switch", id = "android:id/switch_widget"), el("Saved的网络", listOf(0, 300, 999, 380)))
         val on = screen("com.android.settings", el("WLAN", listOf(0, 100, 999, 180), "Switch", id = "android:id/switch_widget", states = setOf(UiStates.CHECKED)), el("Saved的网络", listOf(0, 300, 999, 380)))

@@ -15,7 +15,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.File
 
-/** 存Down的一页Bookmarks:URL", "Title(可以为空,Show时用网站名)", "加入的Time;[edited] 是User自己Change过Title。 */
+/** 存Down的一页Bookmarks:URL、Title(可以为空,Show时用网站名)、加入的Time;[edited] 是User自己Change过Title。 */
 data class PageBookmark(val url: String, val title: String, val addedAtMs: Long, val edited: Boolean = false)
 
 /**
@@ -29,7 +29,7 @@ class PageBookmarks(dir: File, private val limit: Int = LIMIT, private val clock
     /** Recent加入的在前。 */
     val entries: StateFlow<List<PageBookmark>> = _entries.asStateFlow()
 
-    /** 加入Bookmarks;URL不是 http/https Web时为 false。同一URL再存一次会挪到最前", "TitleUse成New的。 */
+    /** 加入Bookmarks;URL不是 http/https Web时为 false。同一URL再存一次会挪到最前、TitleUse成New的。 */
     @Synchronized
     fun add(url: String, title: String?): Boolean {
         val u = clean(url) ?: return false
@@ -78,7 +78,7 @@ class PageBookmarks(dir: File, private val limit: Int = LIMIT, private val clock
     private fun clean(url: String): String? {
         val u = url.trim()
         if (!u.startsWith("http://") && !u.startsWith("https://")) return null
-        val rest = u.substringAfter("://", " ")
+        val rest = u.substringAfter("://", "")
         return u.takeIf { rest.isNotEmpty() && !rest.startsWith("/") && !rest.startsWith("?") && !rest.startsWith("#") }
     }
 

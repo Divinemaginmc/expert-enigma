@@ -25,7 +25,7 @@ import kotlinx.coroutines.sync.withLock
 /**
  * UserTerminal:进程里一份,按SandboxWorkspace([WorkspaceKey])管理会话(同ProjectConversations共用同一个ProjectTerminal)。
  * Terminal不属于任何任务,不经过Model,也不写Run records;同一Workspace只开一个,全局最多 [MAX_SESSIONS] 个。
- * ConversationsorProjectDelete", "树锁收回", "UserTurn off都会Until对应会话。
+ * ConversationsorProjectDelete、树锁收回、UserTurn off都会Until对应会话。
  */
 class TerminalHub internal constructor(
     private val conversations: ConversationStore,
@@ -101,7 +101,7 @@ class TerminalHub internal constructor(
                 if (it.phase.value == TerminalSession.Phase.Running) return@withLock it
                 closeWorkspace(key)
             }
-            // 退出", "被收回", "被关掉的会话不再占名额。
+            // 退出、被收回、被关掉的会话不再占名额。
             _sessions.update { map -> map.filterValues { it.phase.value == TerminalSession.Phase.Running } }
             if (_sessions.value.size >= MAX_SESSIONS) {
                 throw SandboxError("terminal_limit", "Close another terminal first.", recoverable = true)

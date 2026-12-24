@@ -26,7 +26,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * Settings › Network proxy 的文案(纯函数,便于Test)。Address只写协议", "主机", "Port,Don’t sendAccountPassword(这一行随时看得到)。
+ * Settings › Network proxy 的文案(纯函数,便于Test)。Address只写协议、主机、Port,Don’t sendAccountPassword(这一行随时看得到)。
  * 只在Settings首页这一处Change;Files与计算环境页那一行只是引过来看。
  */
 object NetProxyCopy {
@@ -39,7 +39,7 @@ object NetProxyCopy {
     fun value(proxy: String): String = NetProxyStore.display(proxy).ifEmpty { tr(R.string.settings_not_set) }
 
     /**
-     * 那一行Down面的Speak明:平时不写;只给容器用的写法", "Browser用不Up时照实Speak。
+     * 那一行Down面的Speak明:平时不写;只给容器用的写法、Browser用不Up时照实Speak。
      * [browser] 为空表示还没查出Browser这边的情况。
      */
     fun subtitle(proxy: String, browser: WebProxy.Mode?): String? {

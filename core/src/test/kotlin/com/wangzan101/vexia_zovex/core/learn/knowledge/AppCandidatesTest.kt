@@ -89,7 +89,7 @@ class AppCandidatesTest {
         assertNull(AppCandidates.line(emptyList()))
     }
 
-    /** 系统查不了(没接", "orError)时只按Show名找,不报错。 */
+    /** 系统查不了(没接、orError)时只按Show名找,不报错。 */
     @Test fun lookupFailureFallsBackToLabels() = runTest {
         val broken = AppKindLookup { error("no") }
         assertEquals(listOf("com.hihonor.calculator"), pkgs("用计算器算一Down", broken))

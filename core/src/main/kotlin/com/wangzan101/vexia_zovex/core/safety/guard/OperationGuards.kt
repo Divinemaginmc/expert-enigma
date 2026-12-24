@@ -15,7 +15,7 @@ import kotlin.math.floor
 enum class Severity(val wire: String) { Warn("warn"), Stop("stop") }
 
 /**
- * 守卫的码:Send方", "叫停Speak明", "卡住提醒", "Time线标签都按它认。[wire] 是写进Tools结果和Run records的Name,不变。
+ * 守卫的码:Send方、叫停Speak明、卡住提醒、Time线标签都按它认。[wire] 是写进Tools结果和Run records的Name,不变。
  */
 enum class GuardCode(val wire: String) {
     /** 动作None效果(动过之后界面不变)。 */
@@ -40,7 +40,7 @@ enum class GuardCode(val wire: String) {
 }
 
 /**
- * 守卫的一条Conclusion。提醒([Severity.Warn])带 [nudge]:Speak清卡在哪", "给几条出路的一段话(发给Model);叫停的None。
+ * 守卫的一条Conclusion。提醒([Severity.Warn])带 [nudge]:Speak清卡在哪、给几条出路的一段话(发给Model);叫停的None。
  */
 data class GuardVerdict(val code: GuardCode, val severity: Severity, val evidence: JsonObject, val nudge: String? = null) {
     fun toJson(): JsonObject = buildJsonObject {
@@ -80,7 +80,7 @@ fun actionSignature(tool: String, args: JsonObject): String {
 }
 
 /**
- * 每次任务一份的Actions守卫。只有动作确实None效果", "重复ReadNoneNewContentorTools连续Error时才提醒并最终叫停。
+ * 每次任务一份的Actions守卫。只有动作确实None效果、重复ReadNoneNewContentorTools连续Error时才提醒并最终叫停。
  * 相同的Tap/Scroll和已见过的界面指纹本身不代表停滞；New的页面orReadContent会清掉None进展计数。
  */
 class OperationGuards(private val stepBudget: Int? = null) {
@@ -147,7 +147,7 @@ class OperationGuards(private val stepBudget: Int? = null) {
 
     /**
      * 动作报回的实际效果(effect 的 kind,见 core.uistate.EffectKind):no_effect 记一次「None效果」,
-     * 明显变了", "Use了 App orUse了页就从头计;Small的局部变化也从头计。
+     * 明显变了、Use了 App orUse了页就从头计;Small的局部变化也从头计。
      * 同一轮None效果Medium有两次 [treeBlind] 时先提醒,总次数到三次就叫停:连画面也None可见变化,
      * 既不能用控件树查HideStatus,也不该Use着坐标一直试。只有一次空树证据时仍走普通阶梯,
      * 不把之前None关的Scroll到底等None效果当成「注入不响应」的佐证。
@@ -183,7 +183,7 @@ class OperationGuards(private val stepBudget: Int? = null) {
 
     /**
      * Model拿到了一份界面(读界面,or动作结果里带的),[hash] 是它的指纹。只有「动过之后界面仍一样」才算None效果
-     * (动作已报过效果的不再重复记);单纯反复看不算。动作之后到了哪个Status还用来看回到同一Status", "兜圈", "一直没到NewStatus。
+     * (动作已报过效果的不再重复记);单纯反复看不算。动作之后到了哪个Status还用来看回到同一Status、兜圈、一直没到NewStatus。
      */
     fun frame(id: String, hash: Long): List<GuardVerdict> {
         if (frameId == id) return emptyList()
@@ -237,9 +237,9 @@ class OperationGuards(private val stepBudget: Int? = null) {
     }
 
     /**
-     * 一次Reading the screen/Read web page/WebScript:画面没变", "也没做有效Actions时反复读,读不出New东西(要找的东西不在这一页Up)。
+     * 一次Reading the screen/Read web page/WebScript:画面没变、也没做有效Actions时反复读,读不出New东西(要找的东西不在这一页Up)。
      * [fresh] 为 true 表示这次读到了之前没读到过的Content(如读整页Use了起点),不算重读。
-     * Use着Tools", "Use着Script读也算:页面没变,答案就是页面Up现有的这些。
+     * Use着Tools、Use着Script读也算:页面没变,答案就是页面Up现有的这些。
      * [window] 给了就在它里面单独计数(页面Script一次Calls里的读),不动任务的计数。
      */
     fun read(tool: String, fresh: Boolean, window: GuardScope = reads, fingerprint: Long? = null): List<GuardVerdict> {
@@ -314,7 +314,7 @@ class OperationGuards(private val stepBudget: Int? = null) {
 }
 
 /**
- * 一段读的计数:读到过的结果指纹", "又读了一遍没变的页面的次数。
+ * 一段读的计数:读到过的结果指纹、又读了一遍没变的页面的次数。
  * [canStop] 为 false 时最多提醒,不叫停任务。读的计数Drawing面变了([OperationGuards.pageChanged])时作废重计。
  */
 class GuardScope(val canStop: Boolean) {

@@ -7,12 +7,12 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 方舟 Seedance 的声明对照Official documentation(创建VideoGenerate任务", "Base URL 及鉴权,2026-11 核对)。 */
+/** 方舟 Seedance 的声明对照Official documentation(创建VideoGenerate任务、Base URL 及鉴权,2026-11 核对)。 */
 class ArkSeedanceTest {
     @Test fun servesOnlyTheDocumentedDataPlaneBaseUrl() {
         assertTrue(ArkSeedance.serves("https://ark.cn-beijing.volces.com/api/v3"))
         assertTrue(ArkSeedance.serves(" https://ark.cn-beijing.volces.com/api/v3/ "))
-        // Coding Plan Address", "明文 http", "Change了Port", "Medium转", "别家
+        // Coding Plan Address、明文 http、Change了Port、Medium转、别家
         assertFalse(ArkSeedance.serves("https://ark.cn-beijing.volces.com/api/coding/v3"))
         assertFalse(ArkSeedance.serves("http://ark.cn-beijing.volces.com/api/v3"))
         assertFalse(ArkSeedance.serves("https://ark.cn-beijing.volces.com:8443/api/v3"))

@@ -126,10 +126,10 @@ class NoticeFeedDispatcherTest {
         assertTrue(prompts.isEmpty())
     }
 
-    /** 必填的正则取到了", "选填的没取到（取件地点）：写了 ai 就问Model补Up（真机验收 E11）。 */
+    /** 必填的正则取到了、选填的没取到（取件地点）：写了 ai 就问Model补Up（真机验收 E11）。 */
     @Test fun aiFillsOptionalFieldsTheRegexMissed() = runTest {
         val id = parcelApp()
-        reply = { " ""{"place":"Small区东门驿站"}" "" }
+        reply = { """{"place":"Small区东门驿站"}""" }
         dispatcher().onPosted(SHELL, "k1", "您的Delivery已到，取件码 8-2-1034，请到Small区东门驿站取件")
         advanceUntilIdle()
         assertTrue(prompts.single().contains("- place (text)"))
@@ -147,7 +147,7 @@ class NoticeFeedDispatcherTest {
         store.update(id) { e ->
             e.copy(feeds = e.feeds + ("notice" to e.feeds.getValue("notice").copy(enabled = false)))
         }
-        modelReply.complete(" ""{"place":"Small区东门驿站"}" "")
+        modelReply.complete("""{"place":"Small区东门驿站"}""")
         advanceUntilIdle()
         assertEquals(emptyList<Pair<String, String>>(), parcels(id))
     }
@@ -163,12 +163,12 @@ class NoticeFeedDispatcherTest {
         store.update(id) { e ->
             e.copy(feeds = e.feeds + ("notice" to e.feeds.getValue("notice").copy(apps = listOf("com.example.parcel"))))
         }
-        modelReply.complete(" ""{"place":"Small区东门驿站"}" "")
+        modelReply.complete("""{"place":"Small区东门驿站"}""")
         advanceUntilIdle()
         assertEquals(emptyList<Pair<String, String>>(), parcels(id))
     }
 
-    /** 补选填的那次Model没回", "回的不是 JSON：必填的已经齐了，照样写，只是选填的空着。 */
+    /** 补选填的那次Model没回、回的不是 JSON：必填的已经齐了，照样写，只是选填的空着。 */
     @Test fun optionalFillFailingStillWritesWhatTheRegexGot() = runTest {
         val id = parcelApp()
         reply = { "没看懂" }
@@ -199,7 +199,7 @@ class NoticeFeedDispatcherTest {
 
     @Test fun aiFillsMissingParams() = runTest {
         val id = ledgerApp("(支出|消费|扣款)", ai = true)
-        reply = { " ""{"amount":12}" "" }
+        reply = { """{"amount":12}""" }
         val d = dispatcher()
         d.onPosted(SHELL, "k1", "招商银行\n您尾号1234卡消费十二元")
         advanceUntilIdle()
@@ -235,7 +235,7 @@ class NoticeFeedDispatcherTest {
 
     @Test fun catastrophicRegexIsCutOffAndOtherFeedsStillWrite() = runTest {
         // 清单里写了会灾难性回溯的正则，Notifications正文由别的 App 决定：匹配要有时限，不能卡住串行队列。
-        // `(a+)+$` 在安卓（ICU）Up是指数级的，桌面 JVM 有Memory化", "很Fast；`((a+)+)+(?<=b)` 在 JVM Up也是指数级的，用它验时限
+        // `(a+)+$` 在安卓（ICU）Up是指数级的，桌面 JVM 有Memory化、很Fast；`((a+)+)+(?<=b)` 在 JVM Up也是指数级的，用它验时限
         val classic = ledgerApp("(a+)+$", ai = false)
         val jvmSlow = ledgerApp("((a+)+)+(?<=b)", ai = false)
         val codes = parcelApp()
@@ -250,7 +250,7 @@ class NoticeFeedDispatcherTest {
         assertTrue(rows(jvmSlow, "select _id from entries").isEmpty())
         assertEquals(listOf("8-2-1034"), parcels(codes).map { it.first })
         assertEquals(logs.toString(), 1, logs.count { "ran over" in it })
-        // Up回扔Down的那次还在跑：这回不再开一条线程", "也不等它，别的Data source照写
+        // Up回扔Down的那次还在跑：这回不再开一条线程、也不等它，别的Data source照写
         val again = System.nanoTime()
         d.onPosted(SHELL, "k2", "a".repeat(28) + "b 取件码 3-1-0001")
         advanceUntilIdle()
@@ -335,9 +335,9 @@ class NoticeFeedDispatcherTest {
         // 只有其Medium一样
         assertEquals("取件码 8-2-1034", NoticeFeedDispatcher.noticeText(null, null, "取件码 8-2-1034"))
         assertEquals("菜鸟驿站", NoticeFeedDispatcher.noticeText("菜鸟驿站", null, "   "))
-        // 什么都None", "全是空白为 null（不办这条）
+        // 什么都None、全是空白为 null（不办这条）
         assertEquals(null, NoticeFeedDispatcher.noticeText(null, null, null))
-        assertEquals(null, NoticeFeedDispatcher.noticeText(" ", " ", "\n"))
+        assertEquals(null, NoticeFeedDispatcher.noticeText(" ", "", "\n"))
     }
 
     @Test fun manifestAppsApplyUntilTheUserBindsOthers() = runTest {
@@ -364,7 +364,7 @@ class NoticeFeedDispatcherTest {
         parcelApp(FeedState(enabled = false))
         var listed = 0
         val entries = { listed++; store.list() }
-        // 退出了", "None开着的Notifications类Data source：给空，也不去读登记
+        // 退出了、None开着的Notifications类Data source：给空，也不去读登记
         assertEquals(emptyList<Any>(), NoticeFeedDispatcher.feedApps({ false }, entries, store::manifest))
         assertEquals(0, listed)
         // 要连着：只列有开着的Data source的Mini apps

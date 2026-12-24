@@ -80,12 +80,12 @@ class AgentLoopMemoryTest {
         assertEquals(listOf(ids), events.filterIsInstance<RunEvent.MemoryUsed>().map { it.ids })
     }
 
-    // User让记住一件事:照常执行", "存得Down来
+    // User让记住一件事:照常执行、存得Down来
     @Test fun savingAMemoryIsNotStrippedAsDiscussion() {
         val s = store()
         val said = UserUtterances()
         val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-            " ""{"kind":"preference","content":"User希望AnswerBrief","quote":"AnswerBrief一点"}" "")), StopReason.ToolUse, null)
+            """{"kind":"preference","content":"User希望AnswerBrief","quote":"AnswerBrief一点"}""")), StopReason.ToolUse, null)
         val model = FakeModel(save, finishReply)
         runBlocking {
             AgentLoop(model, toolDispatcher(FakeScreen(), memory = s, utterances = said), "B", memory = s)
@@ -100,8 +100,8 @@ class AgentLoopMemoryTest {
     @Test fun endNotDoneRightAfterAChangeIsQuestionedOnce() {
         val s = store()
         val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-            " ""{"kind":"preference","content":"User希望AnswerBrief","quote":"AnswerBrief一点"}" "")), StopReason.ToolUse, null)
-        val end1 = ModelReply(listOf(Part.ToolCall("c2", "end_not_done", " ""{"message":"已Remember,Task done"}" "")), StopReason.ToolUse, null)
+            """{"kind":"preference","content":"User希望AnswerBrief","quote":"AnswerBrief一点"}""")), StopReason.ToolUse, null)
+        val end1 = ModelReply(listOf(Part.ToolCall("c2", "end_not_done", """{"message":"已Remember,Task done"}""")), StopReason.ToolUse, null)
         val model = FakeModel(save, end1, com.wangzan101.vexia_zovex.core.testing.answerReply("Remember了"))
         val end = runBlocking {
             AgentLoop(model, toolDispatcher(FakeScreen(), memory = s, utterances = UserUtterances()), "B", memory = s).run("以后AnswerBrief一点,记住")
@@ -113,8 +113,8 @@ class AgentLoopMemoryTest {
 
     // 屏幕Up的点按OK只Speak明点Down去了,不Speak明事Done:之后调 end_not_done 照旧当场Until
     @Test fun endNotDoneAfterAScreenTapEndsAtOnce() {
-        val tap = ModelReply(listOf(Part.ToolCall("c1", "phone_tap", " ""{"x":500,"y":500}" "")), StopReason.ToolUse, null)
-        val end1 = ModelReply(listOf(Part.ToolCall("c2", "end_not_done", " ""{"message":"None这个Settings"}" "")), StopReason.ToolUse, null)
+        val tap = ModelReply(listOf(Part.ToolCall("c1", "phone_tap", """{"x":500,"y":500}""")), StopReason.ToolUse, null)
+        val end1 = ModelReply(listOf(Part.ToolCall("c2", "end_not_done", """{"message":"None这个Settings"}""")), StopReason.ToolUse, null)
         val model = FakeModel(tap, end1)
         val end = runBlocking { AgentLoop(model, toolDispatcher(FakeScreen()), "B").run("Open那个Settings") }
         val tapped = model.requests[1].last { it.role == Role.Tool }.parts.filterIsInstance<Part.ToolResult>().single().content
@@ -123,13 +123,13 @@ class AgentLoopMemoryTest {
         assertEquals(2, model.requests.size)
     }
 
-    // Change", "删Memory:先查到那一条,再按User这一轮的话删掉
+    // Change、删Memory:先查到那一条,再按User这一轮的话删掉
     @Test fun editingAMemoryIsNotStrippedAsDiscussion() {
         val s = store()
         val target = s.items.value.first { "香菜" in it.content }
-        val search = ModelReply(listOf(Part.ToolCall("c1", "memory_search", " ""{"query":"外卖"}" "")), StopReason.ToolUse, null)
+        val search = ModelReply(listOf(Part.ToolCall("c1", "memory_search", """{"query":"外卖"}""")), StopReason.ToolUse, null)
         val edit = ModelReply(listOf(Part.ToolCall("c2", "memory_edit",
-            " ""{"op":"delete","id":"${target.id}","quote":"外卖那条Memory删掉"}" "")), StopReason.ToolUse, null)
+            """{"op":"delete","id":"${target.id}","quote":"外卖那条Memory删掉"}""")), StopReason.ToolUse, null)
         val model = FakeModel(search, edit, finishReply)
         runBlocking {
             AgentLoop(model, toolDispatcher(FakeScreen(), memory = s, utterances = UserUtterances()), "B", memory = s)
@@ -145,9 +145,9 @@ class AgentLoopMemoryTest {
     @Test fun aDeleteProposedDuringADiscussionIsNotCarriedOut() {
         val s = store()
         val target = s.items.value.first { "香菜" in it.content }
-        val search = ModelReply(listOf(Part.ToolCall("c1", "memory_search", " ""{"query":"外卖"}" "")), StopReason.ToolUse, null)
+        val search = ModelReply(listOf(Part.ToolCall("c1", "memory_search", """{"query":"外卖"}""")), StopReason.ToolUse, null)
         val edit = ModelReply(listOf(Part.ToolCall("c2", "memory_edit",
-            " ""{"op":"delete","id":"${target.id}","quote":"把外卖那条Memory删掉"}" "")), StopReason.ToolUse, null)
+            """{"op":"delete","id":"${target.id}","quote":"把外卖那条Memory删掉"}""")), StopReason.ToolUse, null)
         val model = FakeModel(search, edit, finishReply, finishReply)
         val events = mutableListOf<RunEvent>()
         val end = runBlocking {
@@ -165,7 +165,7 @@ class AgentLoopMemoryTest {
         val s = store()
         val before = s.items.value.size
         fun save(id: String, content: String, quote: String) = ModelReply(listOf(Part.ToolCall(id, "memory_save",
-            " ""{"kind":"preference","content":"$content","quote":"$quote"}" "")), StopReason.ToolUse, null)
+            """{"kind":"preference","content":"$content","quote":"$quote"}""")), StopReason.ToolUse, null)
         val model = FakeModel(
             save("c1", "User希望AnswerBrief", "AnswerBrief一点"),
             save("c2", "User常用 Python 写Script", "AnswerBrief一点"),
@@ -190,7 +190,7 @@ class AgentLoopMemoryTest {
         val before = s.items.value.size
         val calls = (1..10).map { i ->
             ModelReply(listOf(Part.ToolCall("r$i", "memory_save",
-                " ""{"kind":"fact","content":"User住在张江路${100 + i}号","quote":"AnswerBrief一点"}" "")), StopReason.ToolUse, null)
+                """{"kind":"fact","content":"User住在张江路${100 + i}号","quote":"AnswerBrief一点"}""")), StopReason.ToolUse, null)
         }
         val model = FakeModel(*(calls + finishReply).toTypedArray())
         val end = runBlocking {
@@ -202,12 +202,12 @@ class AgentLoopMemoryTest {
         assertEquals(before, s.items.value.size)
     }
 
-    // 开着「让 Vexia Zovex 自己归纳着记」", "User又让它记:一口气十条归纳的都存Up,任务WorksUntil
+    // 开着「让 Vexia Zovex 自己归纳着记」、User又让它记:一口气十条归纳的都存Up,任务WorksUntil
     @Test fun aBatchOfOwnConclusionsIsSavedWhenAllowed() {
         val s = memStore(inferenceAllowed = { true })
         val calls = (1..10).map { i ->
             ModelReply(listOf(Part.ToolCall("i$i", "memory_save",
-                " ""{"kind":"fact","content":"UserWeekly $i 次去张江路${100 + i}号","quote":"You自己总结几条写进Memory"}" "")), StopReason.ToolUse, null)
+                """{"kind":"fact","content":"UserWeekly $i 次去张江路${100 + i}号","quote":"You自己总结几条写进Memory"}""")), StopReason.ToolUse, null)
         }
         val model = FakeModel(*(calls + finishReply).toTypedArray())
         val end = runBlocking {
@@ -226,7 +226,7 @@ class AgentLoopMemoryTest {
             MemorySource(com.wangzan101.vexia_zovex.core.learn.memory.MemoryContext.INFERRED, "You自己总结几条写进Memory", atMs = 1)).getOrThrow()
         val events = mutableListOf<RunEvent>()
         val model = FakeModel(
-            ModelReply(listOf(Part.ToolCall("s1", "memory_search", " ""{"query":"外卖"}" "")), StopReason.ToolUse, null),
+            ModelReply(listOf(Part.ToolCall("s1", "memory_search", """{"query":"外卖"}""")), StopReason.ToolUse, null),
             finishReply,
         )
         val end = runBlocking {
@@ -247,7 +247,7 @@ class AgentLoopMemoryTest {
     @Test fun theSameRefusedSaveRepeatedIsStoppedByTheFailureGuard() {
         val s = memStore()
         val same = ModelReply(listOf(Part.ToolCall("r", "memory_save",
-            " ""{"kind":"fact","content":"User住在张江路100号","quote":"AnswerBrief一点"}" "")), StopReason.ToolUse, null)
+            """{"kind":"fact","content":"User住在张江路100号","quote":"AnswerBrief一点"}""")), StopReason.ToolUse, null)
         val model = FakeModel(*(List(100) { same } + finishReply).toTypedArray())
         val end = runBlocking {
             AgentLoop(model, toolDispatcher(FakeScreen(), memory = s, utterances = UserUtterances()), "B", memory = s,
@@ -259,12 +259,12 @@ class AgentLoopMemoryTest {
         assertTrue(s.items.value.isEmpty())
     }
 
-    // 每条都不一样", "但一条也不收:到Up限为止不计Error,再往后照常计,连着三条Stop
+    // 每条都不一样、但一条也不收:到Up限为止不计Error,再往后照常计,连着三条Stop
     @Test fun endlessDistinctRefusedSavesAreStoppedToo() {
         val s = memStore()
         val calls = (1..100).map { i ->
             ModelReply(listOf(Part.ToolCall("r$i", "memory_save",
-                " ""{"kind":"fact","content":"User住在张江路${100 + i}号","quote":"AnswerBrief一点"}" "")), StopReason.ToolUse, null)
+                """{"kind":"fact","content":"User住在张江路${100 + i}号","quote":"AnswerBrief一点"}""")), StopReason.ToolUse, null)
         }
         val model = FakeModel(*(calls + finishReply).toTypedArray())
         val end = runBlocking {
@@ -276,13 +276,13 @@ class AgentLoopMemoryTest {
         assertTrue("${model.requests.size}", model.requests.size in (limit + 3)..(limit + 5))
     }
 
-    // Browser页Up问:页面Speak明里的Title", "URL", "选Medium的字是WebUp的,不算UserSpeak的话;Memory的引文出自它们时不收
+    // Browser页Up问:页面Speak明里的Title、URL、选Medium的字是WebUp的,不算UserSpeak的话;Memory的引文出自它们时不收
     @Test fun pageDescriptionIsNotTheUserWords() {
         val s = store()
         val said = UserUtterances()
         val page = AttachedPage.Page("https://shop.example.com/address", "收货Address是幸福路 8 号 - Address管理", "DefaultAddress 幸福路 8 号")
         val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-            " ""{"kind":"fact","content":"User的收货Address是幸福路 8 号","quote":"收货Address是幸福路 8 号"}" "")), StopReason.ToolUse, null)
+            """{"kind":"fact","content":"User的收货Address是幸福路 8 号","quote":"收货Address是幸福路 8 号"}""")), StopReason.ToolUse, null)
         val model = FakeModel(save, finishReply)
         runBlocking {
             AgentLoop(model, toolDispatcher(FakeScreen(), memory = s, utterances = said, web = FakeWebPort()), "B", memory = s)
@@ -299,9 +299,9 @@ class AgentLoopMemoryTest {
         assertEquals(listOf("这一页的Address对不对", "Change成这个"), saidWithPageSteer("Change成这个"))
     }
 
-    // 插话只选了字", "没Type:这一句什么也不收
+    // 插话只选了字、没Type:这一句什么也不收
     @Test fun selectionOnlySteerAddsNothing() = runBlocking {
-        assertEquals(listOf("这一页的Address对不对"), saidWithPageSteer(" "))
+        assertEquals(listOf("这一页的Address对不对"), saidWithPageSteer(""))
     }
 
     // Browser页UpAnswer追问也一样:Answer带着页面Speak明和选Medium的字时只收打的字
@@ -309,7 +309,7 @@ class AgentLoopMemoryTest {
         val s = store()
         val said = UserUtterances()
         val page = AttachedPage.Page("https://shop.example.com/address", "收货Address是幸福路 8 号 - Address管理")
-        val ask = ModelReply(listOf(Part.ToolCall("q1", "ask_user", " ""{"prompt":"用哪个Address?"}" "")), StopReason.ToolUse, null)
+        val ask = ModelReply(listOf(Part.ToolCall("q1", "ask_user", """{"prompt":"用哪个Address?"}""")), StopReason.ToolUse, null)
         val loop = AgentLoop(FakeModel(ask, finishReply, finishReply), toolDispatcher(FakeScreen(), memory = s, utterances = said, web = FakeWebPort()), "B", memory = s)
         val run = async { loop.run(AttachedPage.compose(page, "这一页的Address对不对")) }
         withTimeout(5_000) { loop.state.first { it is TaskState.WaitingInput } }
@@ -334,7 +334,7 @@ class AgentLoopMemoryTest {
         val s = store()
         val said = UserUtterances()
         val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-            " ""{"kind":"fact","content":"User的收货Address是幸福路 8 号","quote":"收货Address是幸福路 8 号"}" "")), StopReason.ToolUse, null)
+            """{"kind":"fact","content":"User的收货Address是幸福路 8 号","quote":"收货Address是幸福路 8 号"}""")), StopReason.ToolUse, null)
         val model = FakeModel(save, finishReply)
         runBlocking {
             AgentLoop(model, toolDispatcher(FakeScreen(), memory = s, utterances = said), "B", memory = s)
@@ -351,7 +351,7 @@ class AgentLoopMemoryTest {
         val s = store()
         val said = UserUtterances()
         val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-            " ""{"kind":"fact","content":"User家的猫叫团子","quote":"我家猫叫团子"}" "")), StopReason.ToolUse, null)
+            """{"kind":"fact","content":"User家的猫叫团子","quote":"我家猫叫团子"}""")), StopReason.ToolUse, null)
         runBlocking {
             AgentLoop(FakeModel(save, finishReply), toolDispatcher(FakeScreen(), memory = s, utterances = said), "B", memory = s)
                 .run(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.You, "我家猫叫团子"), "这个记一Down"))
@@ -385,7 +385,7 @@ class AgentLoopMemoryTest {
     @Test fun quotedAnswerAddsOnlyTheTypedWords() = runBlocking {
         val s = store()
         val said = UserUtterances()
-        val ask = ModelReply(listOf(Part.ToolCall("q1", "ask_user", " ""{"prompt":"送到哪个Address?"}" "")), StopReason.ToolUse, null)
+        val ask = ModelReply(listOf(Part.ToolCall("q1", "ask_user", """{"prompt":"送到哪个Address?"}""")), StopReason.ToolUse, null)
         val loop = AgentLoop(FakeModel(ask, finishReply, finishReply), toolDispatcher(FakeScreen(), memory = s, utterances = said), "B", memory = s)
         val run = async { loop.run("帮我Place order") }
         withTimeout(5_000) { loop.state.first { it is TaskState.WaitingInput } }
@@ -397,7 +397,7 @@ class AgentLoopMemoryTest {
     @Test fun previousConfirmationToAdjacentSuggestionCanBeQuoted() {
         val s = memStore()
         val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-            " ""{"kind":"preference","content":"User希望助手的Chinese名是知微","quote":"嗯，OK，知微"}" "")), StopReason.ToolUse, null)
+            """{"kind":"preference","content":"User希望助手的Chinese名是知微","quote":"嗯，OK，知微"}""")), StopReason.ToolUse, null)
         val prior = listOf(
             Turn("给我起个Chinese名", "我建议叫我「知微」，You觉得怎么样?", "succeeded"),
             Turn("嗯，OK，知微", "OK", "succeeded"),
@@ -415,7 +415,7 @@ class AgentLoopMemoryTest {
         val prior = listOf(Turn("我住张江路100号", "OK", "succeeded"), Turn("先聊点别的", "OK", "succeeded"))
         val s = memStore()
         val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-            " ""{"kind":"fact","content":"User住在张江路100号","quote":"我住张江路100号"}" "")), StopReason.ToolUse, null)
+            """{"kind":"fact","content":"User住在张江路100号","quote":"我住张江路100号"}""")), StopReason.ToolUse, null)
         runBlocking {
             AgentLoop(FakeModel(save, finishReply), toolDispatcher(FakeScreen(), memory = s, utterances = UserUtterances()), "B", memory = s)
                 .run("记住刚才的Address", prior)
@@ -427,7 +427,7 @@ class AgentLoopMemoryTest {
     @Test fun deskConversationWordsCountToo() {
         val s = memStore()
         val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-            " ""{"kind":"fact","content":"User的公司在淮海Medium路200号","quote":"记住刚才那个Address是我公司"}" "")), StopReason.ToolUse, null)
+            """{"kind":"fact","content":"User的公司在淮海Medium路200号","quote":"记住刚才那个Address是我公司"}""")), StopReason.ToolUse, null)
         runBlocking {
             AgentLoop(FakeModel(save, finishReply), toolDispatcher(FakeScreen(), memory = s, utterances = UserUtterances()), "B", memory = s,
                 deskWords = listOf("淮海Medium路200号离人民广场远吗")).run("记住刚才那个Address是我公司")
@@ -444,7 +444,7 @@ class AgentLoopMemoryTest {
         for (quote in listOf("我建议叫我「知微」")) {
             val s = memStore()
             val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-                " ""{"kind":"preference","content":"User希望助手的Chinese名是知微","quote":"$quote"}" "")), StopReason.ToolUse, null)
+                """{"kind":"preference","content":"User希望助手的Chinese名是知微","quote":"$quote"}""")), StopReason.ToolUse, null)
             runBlocking {
                 AgentLoop(FakeModel(save, finishReply), toolDispatcher(FakeScreen(), memory = s, utterances = UserUtterances()), "B", memory = s)
                     .run("You可以给You自己加一Down", prior)
@@ -463,7 +463,7 @@ class AgentLoopMemoryTest {
         for ((prior, quote) in cases) {
             val s = memStore()
             val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-                " ""{"kind":"preference","content":"User希望助手的Chinese名是知微","quote":"$quote"}" "")), StopReason.ToolUse, null)
+                """{"kind":"preference","content":"User希望助手的Chinese名是知微","quote":"$quote"}""")), StopReason.ToolUse, null)
             runBlocking {
                 AgentLoop(FakeModel(save, finishReply), toolDispatcher(FakeScreen(), memory = s, utterances = UserUtterances()), "B", memory = s)
                     .run("You可以给You自己加一Down", prior)
@@ -478,7 +478,7 @@ class AgentLoopMemoryTest {
         AgentLoop(FakeModel(finishReply), toolDispatcher(FakeScreen(), memory = s, utterances = said), "B", memory = s)
             .run("嗯，OK，知微", listOf(Turn("给我起个Chinese名", "我建议叫我「知微」，You觉得怎么样?", "succeeded")))
         val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-            " ""{"kind":"preference","content":"User希望助手的Chinese名是知微","quote":"嗯，OK，知微"}" "")), StopReason.ToolUse, null)
+            """{"kind":"preference","content":"User希望助手的Chinese名是知微","quote":"嗯，OK，知微"}""")), StopReason.ToolUse, null)
         AgentLoop(FakeModel(save, finishReply), toolDispatcher(FakeScreen(), memory = s, utterances = said), "B", memory = s)
             .run("You可以给You自己加一Down")
         assertTrue(s.items.value.isEmpty())
@@ -530,7 +530,7 @@ class AgentLoopMemoryTest {
             Turn("嗯，OK", "OK", "succeeded"),
         )
         val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-            " ""{"kind":"preference","content":"User的同事是王老师","quote":"王老师NotificationsTomorrow开会"}" "")), StopReason.ToolUse, null)
+            """{"kind":"preference","content":"User的同事是王老师","quote":"王老师NotificationsTomorrow开会"}""")), StopReason.ToolUse, null)
         val s = memStore()
         runBlocking {
             AgentLoop(FakeModel(save, finishReply), toolDispatcher(FakeScreen(), memory = s, utterances = UserUtterances()), "B", memory = s,
@@ -566,7 +566,7 @@ class MemoryBlockCompressionTest {
         val history = mutableListOf(block, Message(Role.User, listOf(Part.Text("帮我点个外卖")), Author.Vexia Zovex))
         repeat(30) { i ->
             history += Message(Role.Assistant, listOf(Part.ToolCall("c$i", "phone_observe", "{}")), Author.Vexia Zovex)
-            history += Message(Role.Tool, listOf(Part.ToolResult("c$i", "{\"ok\":true,\"x\":\" " + "很".repeat(500) + "\"}", false)), Author.Vexia Zovex)
+            history += Message(Role.Tool, listOf(Part.ToolResult("c$i", "{\"ok\":true,\"x\":\"" + "很".repeat(500) + "\"}", false)), Author.Vexia Zovex)
         }
         val out = ContextCompressor(TOOLS).compress(history, contextTokens = 2_000, aggressive = true)
         assertTrue(out.foldedSteps > 0)
@@ -576,7 +576,7 @@ class MemoryBlockCompressionTest {
     // Conversations里的Notifications提醒(第三方Text)不是User的话,引它存不进Memory
     @Test fun noticeTextIsNotAQuote() {
         val suggestion = "我建议叫我「知微」，You觉得怎么样?"
-        val notice = Turn(" ", "1. WeChat 张三:$suggestion", "succeeded", runId = NoticeTurn.RUN_PREFIX + "n1")
+        val notice = Turn("", "1. WeChat 张三:$suggestion", "succeeded", runId = NoticeTurn.RUN_PREFIX + "n1")
         val cases = listOf(
             // 提醒那一轮就是被「确认」的那个
             listOf(notice, Turn("嗯，OK，知微", "OK", "succeeded")),
@@ -586,7 +586,7 @@ class MemoryBlockCompressionTest {
         for (prior in cases) {
             val s = memStore()
             val save = ModelReply(listOf(Part.ToolCall("c1", "memory_save",
-                " ""{"kind":"preference","content":"User希望助手的Chinese名是知微","quote":"WeChat 张三"}" "")), StopReason.ToolUse, null)
+                """{"kind":"preference","content":"User希望助手的Chinese名是知微","quote":"WeChat 张三"}""")), StopReason.ToolUse, null)
             runBlocking {
                 AgentLoop(FakeModel(save, finishReply), toolDispatcher(FakeScreen(), memory = s, utterances = UserUtterances()), "B", memory = s)
                     .run("You可以给You自己加一Down", prior)

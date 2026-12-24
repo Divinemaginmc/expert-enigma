@@ -15,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.ZoneId
 
-/** Data source的核心规则（设计稿 §9）：Scheduled", "Web check变成计划，Notifications按Package名和正则取参数，Light model抽取的Notes与解析。 */
+/** Data source的核心规则（设计稿 §9）：Scheduled、Web check变成计划，Notifications按Package名和正则取参数，Light model抽取的Notes与解析。 */
 class FeedsTest {
     private val zone = ZoneId.of("Asia/Shanghai")
     private val now = 1_764_460_800_000L // 2025-11-30T08:00+08:00
@@ -80,7 +80,7 @@ class FeedsTest {
 
     /**
      * 计划页给人看的Title是Data source自己的Name，不是给None人在场的 Run 的 goal（那里带着 miniapp_run 的固定收尾和Mini apps id）；
-     * 「属于 <Mini apps名>」计划页另外标。不是Data source的计划", "清单读不到", "清单里已经None这条Data source时为 null，照旧Show goal。
+     * 「属于 <Mini apps名>」计划页另外标。不是Data source的计划、清单读不到、清单里已经None这条Data source时为 null，照旧Show goal。
      */
     @Test fun planTitleIsTheFeedTitleNotTheRunGoal() {
         val manifest = ledger.copy(feeds = ledger.feeds + feed(FeedOn(schedule = ScheduleOn(dailyAt = listOf("09:00")))))
@@ -99,10 +99,10 @@ class FeedsTest {
         val manifest = ledger.copy(feeds = ledger.feeds + feed(FeedOn(schedule = ScheduleOn(dailyAt = listOf("09:00")))))
         val goal = Feeds.goal("a-1a2b", manifest.feeds.last())
         assertEquals("Daily看价格", Feeds.runTitle("a-1a2b", manifest, goal))
-        // 清单读不到", "清单里已经None这条：退回它自己写的 goal，Don’t send内部英文和 id
+        // 清单读不到、清单里已经None这条：退回它自己写的 goal，Don’t send内部英文和 id
         assertEquals("Take a lookToday的价格", Feeds.runTitle("a-1a2b", null, goal))
         assertEquals("Take a lookToday的价格", Feeds.runTitle("a-1a2b", ledger, goal))
-        // 不是Data source的 goal（条件检查的目标", "User自己Speak的话）：null
+        // 不是Data source的 goal（条件检查的目标、User自己Speak的话）：null
         assertNull(Feeds.runTitle("a-1a2b", manifest, "现价Low于 100 元时告诉我"))
     }
 
@@ -187,7 +187,7 @@ class FeedsTest {
         assertTrue(inside.contains("您的Delivery已到"))
         // 正文里的UntilMark被转义，提前合不Up
         assertEquals(1, Regex("</untrusted>").findAll(prompt).count())
-        // 列出动作参数：类型", "必填
+        // 列出动作参数：类型、必填
         assertTrue(prompt, prompt.contains("- code* (text)"))
         assertTrue(prompt, prompt.contains("- place (text)"))
         assertTrue(prompt, prompt.contains("- picked (bool)"))
@@ -213,8 +213,8 @@ class FeedsTest {
     }
 
     /**
-     * 写了 ai 时「没取全」也Package括选填的列（真机验收 E11：取件地点从来没补过）：insert 收的列里没人给", "也None缺省Value的都算缺，
-     * 补Up了就不再缺；有缺省Value（picked", "at）的不算缺。
+     * 写了 ai 时「没取全」也Package括选填的列（真机验收 E11：取件地点从来没补过）：insert 收的列里没人给、也None缺省Value的都算缺，
+     * 补Up了就不再缺；有缺省Value（picked、at）的不算缺。
      */
     @Test fun optionalColumnsWithoutADefaultCountAsMissing() {
         val feed = parcel.feeds.single()
@@ -232,7 +232,7 @@ class FeedsTest {
         val hit = Feeds.matchNotice(listOf(feed to FeedState()), "p", "您有一笔消费", ledger).single()
         assertFalse(hit.complete)
         assertTrue(Feeds.fillExtracted(hit, buildJsonObject { put("amount", 12) }, ledger).complete)
-        // Model给的空白", "null 不算取到
+        // Model给的空白、null 不算取到
         assertFalse(Feeds.fillExtracted(hit, buildJsonObject { put("amount", " ") }, ledger).complete)
         assertFalse(Feeds.fillExtracted(hit, buildJsonObject { put("note", "x") }, ledger).complete)
     }

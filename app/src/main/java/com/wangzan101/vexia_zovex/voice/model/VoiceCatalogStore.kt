@@ -134,8 +134,8 @@ class VoiceCatalogStore(
     }
 
     /**
-     * 启动时补登记:Files装着", "Fast照里却NoneModel的Voice packs(Up次进程在Submit和登记之间被杀)。
-     * 只加缺的Model(第一次时连同本机Server),Choose", "备援链一概不动;什么都不缺,orFast照读不出来时不写。
+     * 启动时补登记:Files装着、Fast照里却NoneModel的Voice packs(Up次进程在Submit和登记之间被杀)。
+     * 只加缺的Model(第一次时连同本机Server),Choose、备援链一概不动;什么都不缺,orFast照读不出来时不写。
      */
     @Synchronized
     fun restoreVoicePacks(entries: List<VoicePackEntry>) {
@@ -153,7 +153,7 @@ class VoiceCatalogStore(
     /**
      * User删掉一个Voice packs:删它的Model,备援链里有它的照 [deleteModel] 去掉。
      * 和 [deleteModel] 有一处故意不同:Voice input选Medium的是它时回到「Automatic」,不是「Turn off」。
-     * 删Model设成Turn off,是为了不悄悄Use成要花钱的Providers;「Automatic」只用PhoneSpeech inputor别的本机Voice packs,不花钱", "不出Phone。
+     * 删Model设成Turn off,是为了不悄悄Use成要花钱的Providers;「Automatic」只用PhoneSpeech inputor别的本机Voice packs,不花钱、不出Phone。
      */
     @Synchronized
     fun removeVoicePack(packId: String) {
@@ -205,7 +205,7 @@ class VoiceCatalogStore(
         }
     }
 
-    /** 显式DeleteServer（UserDelete", "Providers联动Delete）共用的清壳逻辑；Credentials不进入DirectoryFast照。 */
+    /** 显式DeleteServer（UserDelete、Providers联动Delete）共用的清壳逻辑；Credentials不进入DirectoryFast照。 */
     private fun VoiceCatalogSnapshot.withoutVoiceServices(serviceIds: Set<String>): VoiceCatalogSnapshot {
         val models = models.filterNot { it.serviceId in serviceIds }
         return copy(
@@ -236,7 +236,7 @@ class VoiceCatalogStore(
 
     /**
      * Change [capability](STT / TTS)备援链的第 [slot] 位,规则见 [VoiceFallbacks.set];[ref] 为 null 是撤掉这一位。
-     * 越界", "链满", "or [ref] 进不了这条链(Capabilities不对", "流式Speech input", "就是链头本身)时不Change,Back false。
+     * 越界、链满、or [ref] 进不了这条链(Capabilities不对、流式Speech input、就是链头本身)时不Change,Back false。
      */
     @Synchronized
     fun setFallback(capability: VoiceCapability, slot: Int, ref: VoiceModelRef?): Boolean {
@@ -264,9 +264,9 @@ class VoiceCatalogStore(
 
     /** Null makes calls follow the shared Realtime selection again and drops the call-only voice. */
     @Synchronized
-    fun setCallRealtimeSelection(ref: VoiceModelRef?, speaker: String = " ") {
+    fun setCallRealtimeSelection(ref: VoiceModelRef?, speaker: String = "") {
         commit {
-            it.copy(selections = it.selections.copy(callRealtime = ref, callSpeaker = if (ref == null) " " else speaker.trim()))
+            it.copy(selections = it.selections.copy(callRealtime = ref, callSpeaker = if (ref == null) "" else speaker.trim()))
         }
     }
 
@@ -362,13 +362,13 @@ class VoiceCatalogStore(
                 callEngine = engine,
                 callStt = stt,
                 callTts = tts,
-                callTtsVoice = if (tts == null) " " else ttsVoice.trim(),
+                callTtsVoice = if (tts == null) "" else ttsVoice.trim(),
             ))
         }
     }
 
     @Synchronized
-    fun markVerification(ref: VoiceModelRef, status: VoiceVerification, scope: String = " ") {
+    fun markVerification(ref: VoiceModelRef, status: VoiceVerification, scope: String = "") {
         commit { current ->
             val others = current.verifications.filterNot { it.ref == ref && it.scope == scope }
             current.copy(
@@ -378,7 +378,7 @@ class VoiceCatalogStore(
         }
     }
 
-    fun verification(ref: VoiceModelRef, scope: String = " "): VoiceVerification =
+    fun verification(ref: VoiceModelRef, scope: String = ""): VoiceVerification =
         state.value.verifications.firstOrNull { it.ref == ref && it.scope == scope }?.status ?: VoiceVerification.Unverified
 
     fun requireModel(ref: VoiceModelRef): VoiceModel {
@@ -389,12 +389,12 @@ class VoiceCatalogStore(
     }
 
     /**
-     * 把Directory里Providers已Down线的Model处理掉(表见 [RetiredVoiceModels]):有替代的Use成替代 id,Choose", "备援链", "VerifyRecords跟着Use;
-     * 到期停用", "None替代的去掉这项Capabilities,选着它的由 [pruneSelections] 清掉,Read aloud退回系统Read aloud,Name记进
+     * 把Directory里Providers已Down线的Model处理掉(表见 [RetiredVoiceModels]):有替代的Use成替代 id,Choose、备援链、VerifyRecords跟着Use;
+     * 到期停用、None替代的去掉这项Capabilities,选着它的由 [pruneSelections] 清掉,Read aloud退回系统Read aloud,Name记进
      * [VoiceCatalogSnapshot.shutDownNotice] Notes一次。
      * 请求发往哪台主机:绑定里填的Endpoint;没填时借用ChatAccount的([providerBaseUrl] 按Account id 查),
      * Realtime model退回协议DefaultAddress。替代走另一个Read aloudAPI type的,Read aloudConfiguringUse成NewAPI type(SoundNewAPI typeNone的UseDefault)。
-     * 同一Server里已有替代 id 时并进那一条,各项Capabilities取原有的", "缺的补Up。NoneChange的不写。
+     * 同一Server里已有替代 id 时并进那一条,各项Capabilities取原有的、缺的补Up。NoneChange的不写。
      */
     @Synchronized
     fun retireModels(
@@ -438,7 +438,7 @@ class VoiceCatalogStore(
                     tts = kept.tts?.let { tts -> retirement.ttsProtocol?.let { tts.movedTo(it) } ?: tts },
                 )
             }
-                // 同一Server里替代 id 已经有了(or几个旧ModelUse成同一个):并成一条,先来的Capabilities为准", "缺的补Up
+                // 同一Server里替代 id 已经有了(or几个旧ModelUse成同一个):并成一条,先来的Capabilities为准、缺的补Up
                 .groupBy { it.serviceId to it.id }.values
                 .map { same -> same.reduce { a, b -> a.copy(stt = a.stt ?: b.stt, tts = a.tts ?: b.tts, realtime = a.realtime ?: b.realtime) } }
             val s = snapshot.selections
@@ -609,7 +609,7 @@ class VoiceCatalogStore(
         ref.capability == capability &&
             models.any { it.sameIdentity(ref.serviceId, ref.modelId) && VoiceFallbacks.eligible(it, capability) }
 
-    /** 备援链去重", "去掉链头自己和已删/不能进链的Model。链头Use成流式Speech input时链照存,用不Up而已(见 SttSelectionController.backupsFor)。 */
+    /** 备援链去重、去掉链头自己和已删/不能进链的Model。链头Use成流式Speech input时链照存,用不Up而已(见 SttSelectionController.backupsFor)。 */
     private fun tidyFallbacks(selections: VoiceSelections, models: List<VoiceModel>): VoiceSelections = selections.copy(
         sttFallbacks = VoiceFallbacks.normalized(selections.sttFallbacks, primaryOf(selections, VoiceCapability.STT), VoiceCapability.STT) {
             fallbackUsable(it, VoiceCapability.STT, models)
@@ -626,10 +626,10 @@ class VoiceCatalogStore(
             tts = selections.tts?.takeIf { it == SYSTEM_TTS_REF || it.selectable(models) },
             realtime = selections.realtime?.takeIf { it.selectable(models) },
             callRealtime = selections.callRealtime?.takeIf { it.selectable(models) },
-            callSpeaker = if (selections.callRealtime?.selectable(models) == true) selections.callSpeaker else " ",
+            callSpeaker = if (selections.callRealtime?.selectable(models) == true) selections.callSpeaker else "",
             callStt = selections.callStt?.takeIf { it.selectable(models) },
             callTts = selections.callTts?.takeIf { it == SYSTEM_TTS_REF || it.selectable(models) },
-            callTtsVoice = if (selections.callTts?.let { it == SYSTEM_TTS_REF || it.selectable(models) } == true) selections.callTtsVoice else " ",
+            callTtsVoice = if (selections.callTts?.let { it == SYSTEM_TTS_REF || it.selectable(models) } == true) selections.callTtsVoice else "",
         )
     }
 
@@ -647,8 +647,8 @@ class VoiceCatalogStore(
 
     /** Binding fields that determine connection identity; cosmetic fields (Realtime speaker) are ignored. */
     private fun verificationIdentity(binding: Any?): Any? = when (binding) {
-        is RealtimeBinding -> RealtimeBinding(binding.protocol, binding.endpoint, speaker = " ")
-        is TtsBinding -> binding.copy(voice = " ", voices = emptyList(), voiceNames = emptyMap())
+        is RealtimeBinding -> RealtimeBinding(binding.protocol, binding.endpoint, speaker = "")
+        is TtsBinding -> binding.copy(voice = "", voices = emptyList(), voiceNames = emptyMap())
         else -> binding
     }
 
@@ -700,7 +700,7 @@ internal fun TtsBinding.movedTo(protocol: TtsProtocol): TtsBinding {
     val voices = VoiceVoices.tts(protocol)
     return TtsBinding(
         protocol = protocol,
-        endpoint = if (protocol == TtsProtocol.OpenAiRealtimeSpeech) OpenAiCallProtocol.ENDPOINT else " ",
+        endpoint = if (protocol == TtsProtocol.OpenAiRealtimeSpeech) OpenAiCallProtocol.ENDPOINT else "",
         voice = voice.takeIf { it in voices } ?: voices.firstOrNull().orEmpty(),
         voices = voices,
     )

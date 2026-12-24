@@ -35,7 +35,7 @@ data class DraftInput(
     val toolNames: Set<String>, val tools: ToolIndex,
 )
 
-/** 做事的动作(Phone", "Web", "Sandbox);Reading the screen", "查Skills", "收尾这类不算Steps。 */
+/** 做事的动作(Phone、Web、Sandbox);Reading the screen、查Skills、收尾这类不算Steps。 */
 internal val ACTION_VERBS = setOf(Verb.Tap, Verb.Scroll, Verb.Swipe, Verb.TypeText, Verb.ClearText, Verb.Back, Verb.PressKey, Verb.LaunchApp, Verb.ShareText,
     Verb.Navigate, Verb.Upload, Verb.Tabs, Verb.RunCommand, Verb.RunBundledScript, Verb.WriteFile, Verb.ShareFile)
 
@@ -57,7 +57,7 @@ object Eligibility {
         }
     }
 
-    /** 这次的经过有一段不是 Vexia Zovex 自己走的(Skipped了接管", "User自己办完", "Decline确认),从它学不到东西:Back原因,否则 null。 */
+    /** 这次的经过有一段不是 Vexia Zovex 自己走的(Skipped了接管、User自己办完、Decline确认),从它学不到东西:Back原因,否则 null。 */
     fun interrupted(events: List<RunEvent>): String? = when {
         events.any { it is RunEvent.Takeover && it.outcome == "skipped" } -> "takeover_skipped"
         // User自己办完的:那段路线 Vexia Zovex 没走过
@@ -70,7 +70,7 @@ object Eligibility {
 }
 
 /**
- * 动作清单的一行:只有Tools", "目标元素Name", "所在 App or网站([where],网站写成「网站 主机名」)", "是否Worked", "错误码。
+ * 动作清单的一行:只有Tools、目标元素Name、所在 App or网站([where],网站写成「网站 主机名」)、是否Worked、错误码。
  * [typed]:这一步是Type text。
  */
 data class ActionLine(
@@ -81,14 +81,14 @@ data class ActionLine(
 /** 从运行事件里取精简的动作清单。不取屏幕全文;`type_text` 的Text不取(渲染成 `<InputContent>`)。 */
 object ActionDigest {
     private val ELEMENT = Regex("\"ref\":\"(@e\\d+)\",\"role\":\"[^\"]*\",\"name\":(\"(?:[^\"\\\\]|\\\\.)*\")")
-    private val CURRENT_APP = Regex("\"currentApp\":\"([^\"]+)\" ")
-    private val CURRENT_SITE = Regex("\"currentSite\":\"([^\"]+)\" ")
+    private val CURRENT_APP = Regex("\"currentApp\":\"([^\"]+)\"")
+    private val CURRENT_SITE = Regex("\"currentSite\":\"([^\"]+)\"")
     private val READS = setOf(Verb.Observe, Verb.ListElements)
 
     fun of(events: List<RunEvent>, tools: ToolIndex, maxLines: Int = 60): List<ActionLine> {
         val args = HashMap<Int, JsonObject>()
         var names = emptyMap<String, String>()
-        // PhoneUp在哪个 App", "WebUp在哪个站点;onWeb 是此刻在哪一边
+        // PhoneUp在哪个 App、WebUp在哪个站点;onWeb 是此刻在哪一边
         var app: String? = null
         var site: String? = null
         var onWeb = false
@@ -126,7 +126,7 @@ object ActionDigest {
                         // 只记站点,不记URL:查询串里可能有个人信息
                         Verb.Navigate -> arg("url")?.let(UrlHost::of)
                         Verb.Tabs -> arg("action")
-                        // 命令", "路径", "Up传的Files可能带个人信息:不记
+                        // 命令、路径、Up传的Files可能带个人信息:不记
                         Verb.RunCommand, Verb.RunBundledScript, Verb.WriteFile, Verb.ShareFile, Verb.Upload -> null
                         else -> arg("ref")?.let { names[it] }?.takeIf { it.isNotBlank() }
                     }
@@ -164,9 +164,9 @@ object ActionDigest {
     }
 
     private fun unquote(s: String) = try {
-        (Json.parseToJsonElement(s) as? JsonPrimitive)?.contentOrNull ?: " "
+        (Json.parseToJsonElement(s) as? JsonPrimitive)?.contentOrNull ?: ""
     } catch (e: Exception) {
-        " "
+        ""
     }
 }
 
@@ -181,13 +181,13 @@ sealed interface DraftResult {
 
 /**
  * 一次单独的Model calls(Don’t sendTools)把办成的任务写成Skills草稿,再由代码校验;不过就丢弃,不打扰User。
- * 发给Model的是目标", "最终Answer", "Answer的Source(哪一步在哪儿读的)和动作清单;目标里的Value", "Input的TextUse成占位,不含读到的原文。
+ * 发给Model的是目标、最终Answer、Answer的Source(哪一步在哪儿读的)和动作清单;目标里的Value、Input的TextUse成占位,不含读到的原文。
  * 另列出已有的个人Skills(连同Unknown的草稿):这次的事和哪份是同一类事,由Model在头部写 `updates: <Name>` Speak明,代码只核对Name确有其事。
  */
 class SkillDrafter(private val model: ChatModel) {
     suspend fun draft(input: DraftInput, existing: PersonalSkills, catalog: GuideCatalog): DraftResult {
-        // 这一次的Value(目标里引号内的", "这次Input的Text", "数字)Use成占位,SkillsDown次Use个对象也用得Up;
-        // Answer和屏Up的字照原样给", "照原样收:里面的页面", "按钮Name正是How-tos本身
+        // 这一次的Value(目标里引号内的、这次Input的Text、数字)Use成占位,SkillsDown次Use个对象也用得Up;
+        // Answer和屏Up的字照原样给、照原样收:里面的页面、按钮Name正是How-tos本身
         val literals = SkillRedactor.literals(input.goal, emptyList()) + SkillRedactor.textLiterals(typedTexts(input.events, input.tools))
         val keepDigits = catalogDigits(catalog)
         // 已有Skills的Name照原样给(Use了数字就对不Up了);它们是User自己的Skills,不是这一次的Value
@@ -199,8 +199,8 @@ class SkillDrafter(private val model: ChatModel) {
         } catch (e: Exception) {
             return DraftResult.Dropped("model_error")
         }
-        val redacted = SkillRedactor.redact(stripFence(reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }), literals)
-        // 先按原样查一遍:草稿里写了Password", "卡号这类东西,Speak明起草走偏了,数字Use掉也不收
+        val redacted = SkillRedactor.redact(stripFence(reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }), literals)
+        // 先按原样查一遍:草稿里写了Password、卡号这类东西,Speak明起草走偏了,数字Use掉也不收
         if (SensitiveFilter.hit(redacted) != null) return DraftResult.Dropped("sensitive")
         // 要Update哪份在Use数字之前取:Skills名里的数字是Name的一部分
         val updates = (FrontMatter.parse(redacted).first["updates"] as? String)?.trim()?.takeIf { it.isNotEmpty() }
@@ -211,11 +211,11 @@ class SkillDrafter(private val model: ChatModel) {
         val name = meta["name"] as String
 
         // Model指的是一份Unknown的草稿:Use掉那份(它若是某份已有Skills的Update,New草稿接着Update那份);
-        // 指的是已收Down的(In use", "试用or停用的):作为它的Update。Name对不Up的(None这份", "是Built inSkills)不算,当作New的一份
+        // 指的是已收Down的(In use、试用or停用的):作为它的Update。Name对不Up的(None这份、是Built inSkills)不算,当作New的一份
         val pending = updates?.let { u -> existing.drafts().entries.firstOrNull { it.value.name == u } }
         // Imported别家Skills原样Save,不起它的Update草稿(学到的另起一份)
         val updateOf = if (pending != null) pending.value.replacesDraftOf else updates?.takeIf { existing.get(it)?.let { s -> !s.standardImport } == true }
-        // New起草的不能顶掉Built inSkills", "已有个人Skillsor草稿;Update草稿一律用被Update那份的Name(收Down时覆盖它,头部Name要对得Up)
+        // New起草的不能顶掉Built inSkills、已有个人Skillsor草稿;Update草稿一律用被Update那份的Name(收Down时覆盖它,头部Name要对得Up)
         if (pending == null && updateOf == null &&
             (existing.get(name) != null || existing.pending().any { it.name == name } || catalog.items.any { it.name == name }))
             return DraftResult.Dropped("name_taken")
@@ -231,11 +231,11 @@ class SkillDrafter(private val model: ChatModel) {
         return DraftResult.Draft(skill, updateOf, pending?.key)
     }
 
-    /** 已有的个人Skills(已收Down的在前,Unknown的草稿在后,各按Name排),每份一行:Name", "Show名", "描述。 */
+    /** 已有的个人Skills(已收Down的在前,Unknown的草稿在后,各按Name排),每份一行:Name、Show名、描述。 */
     private fun existingSkills(existing: PersonalSkills): String {
         val lines = (existing.list().sortedBy { it.name } + existing.pending().sortedBy { it.name }).map { s ->
             val meta = FrontMatter.parse(s.markdown).first
-            "- ${s.name}(${meta["display"] as? String ?: s.name}):${meta["description"] as? String ?: " "}"
+            "- ${s.name}(${meta["display"] as? String ?: s.name}):${meta["description"] as? String ?: ""}"
         }
         return "已有的个人Skills(含待User确认的草稿):" + if (lines.isEmpty()) "None" else "\n" + lines.joinToString("\n")
     }
@@ -249,7 +249,7 @@ class SkillDrafter(private val model: ChatModel) {
             (o?.get("text") as? JsonPrimitive)?.contentOrNull?.takeIf { it != "***" }
         }
 
-    /** Built inSkillsName", "Show名", "别名里自带的数字(如铁路 App 的Name),草稿里保留。 */
+    /** Built inSkillsName、Show名、别名里自带的数字(如铁路 App 的Name),草稿里保留。 */
     private fun catalogDigits(catalog: GuideCatalog): Set<String> =
         catalog.items.filter { it.kind != PERSONAL_KIND }.flatMap { listOf(it.name, it.display) + it.aliases }
             .flatMap { Regex("\\d{2,}").findAll(SkillRedactor.norm(it)).map { m -> m.value }.toList() }.toSet()
@@ -278,9 +278,9 @@ class SkillDrafter(private val model: ChatModel) {
         const val MAX_CHARS = 4000
 
         /**
-         * Skills文档的Format与安全校验(起草的草稿", "UserChange过再收Down的全文都过这一关);PassBack null,否则Back原因:
-         * Name合法", "有描述", "五个Small节齐全", "不超过 [MAX_CHARS] 字", "反引号里的Tools名都在 [toolNames] 里", "敏感过滤不命Medium;
-         * 提到跑SkillsScript的Tools([scriptTool])时,文Medium的Script路径至少有一个", "且都得是 [runnableScripts](清单里标为可运行的)里的。
+         * Skills文档的Format与安全校验(起草的草稿、UserChange过再收Down的全文都过这一关);PassBack null,否则Back原因:
+         * Name合法、有描述、五个Small节齐全、不超过 [MAX_CHARS] 字、反引号里的Tools名都在 [toolNames] 里、敏感过滤不命Medium;
+         * 提到跑SkillsScript的Tools([scriptTool])时,文Medium的Script路径至少有一个、且都得是 [runnableScripts](清单里标为可运行的)里的。
          */
         fun validate(md: String, toolNames: Set<String>, scriptTool: String?, runnableScripts: Set<String> = emptySet(), userAsked: Boolean = false): String? {
             val (meta, body) = FrontMatter.parse(md)
@@ -296,7 +296,7 @@ class SkillDrafter(private val model: ChatModel) {
                 fun runnable(path: String) = runnableScripts.any { it == path || it.endsWith("/$path") }
                 if (scripts.isEmpty() || !scripts.all(::runnable)) return "unrunnable_script"
             }
-            // User自己写", "自己Change", "亲口让存的([userAsked])不查:User的要求就是依据;自学", "Imported草稿照查
+            // User自己写、自己Change、亲口让存的([userAsked])不查:User的要求就是依据;自学、Imported草稿照查
             if (!userAsked && SensitiveFilter.hit(md) != null) return "sensitive"
             return null
         }

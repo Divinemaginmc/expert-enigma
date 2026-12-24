@@ -31,7 +31,7 @@ internal class InjectedGestures(private val isolate: (Boolean) -> Unit) {
                     if (depth == 0) isolate(false)
                 }
             } catch (restoration: Throwable) {
-                // ClearError不能盖住Cancelor手势", "窗口隔离原本的错误。
+                // ClearError不能盖住Cancelor手势、窗口隔离原本的错误。
                 val original = failure
                 if (original == null) throw restoration
                 if (original !== restoration) original.addSuppressed(restoration)

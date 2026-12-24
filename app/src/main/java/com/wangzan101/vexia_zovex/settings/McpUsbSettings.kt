@@ -20,7 +20,7 @@ import java.util.Base64
  *
  * - Open时Generate一个New令牌;已经开着再Open沿用原来的(Computer重跑一次命令,已经配OK不失效)。
  * - 监Listen起来后 [publish] 把Connection信息写到 [infoFile](外部FilesDirectory,安卓 11 起只有 Vexia Zovex 和 shell 读得到)。
- * - 关掉时忘掉令牌(Down次OpenUseNew的)", "删掉Connection信息Files。
+ * - 关掉时忘掉令牌(Down次OpenUseNew的)、删掉Connection信息Files。
  * - 不跨重启:开关记着是哪次开机([bootId])Open的,Use了一次开机就当关着,顺手清掉Up次留Down的Files。
  *
  * 令牌同时以明文写在Connection信息Files里(Computer要读),所以 App 自己的私有Directory里也存明文,不另加密。
@@ -85,7 +85,7 @@ class McpUsbSettings(
         check(ok) { "rename failed" }
     }
 
-    /** 没在监Listen(没开起来", "关了):删掉Connection信息Files,Computer那边的Script就知道没开成。 */
+    /** 没在监Listen(没开起来、关了):删掉Connection信息Files,Computer那边的Script就知道没开成。 */
     @Synchronized fun unpublish() {
         runCatching { infoFile()?.delete() }
     }

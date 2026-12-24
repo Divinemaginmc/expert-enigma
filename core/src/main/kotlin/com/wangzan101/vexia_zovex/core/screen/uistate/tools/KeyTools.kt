@@ -30,7 +30,7 @@ internal class Back(f: ScreenFamily) : ScreenTool(f, "back") {
     override suspend fun execute(a: Args, ctx: ToolContext) = ctx.action(ctx.screen.back())
 }
 
-/** Press key(Enter", "确认键可能是Submit,要按目标判不可逆)。 */
+/** Press key(Enter、确认键可能是Submit,要按目标判不可逆)。 */
 internal class PressKey(f: ScreenFamily) : ScreenTool(f, "press_key") {
     override val verb = Verb.PressKey
     override val batchable = true

@@ -9,9 +9,9 @@ import kotlinx.serialization.json.contentOrNull
 
 /**
  * 各适配器共用:HTTP 400 / 403 / 404 的报错ContentSpeak的是「这个Model不行」,而不是 Key or请求本身不对时,认出是哪一种。
- * 各家的报错Format", "措辞不同,这里只看Content里有None这几类Speak法(不分LargeSmall写):
+ * 各家的报错Format、措辞不同,这里只看Content里有None这几类Speak法(不分LargeSmall写):
  * - Not supportedCallsTools(「does not support tools」「function calling is not supported」「Not supportedTools」…)→ [ModelError.ToolsUnsupported];
- * - 这个Model不能走Current这个API type(Providers要求另一套API type形状,如「Model … must be called via /messages」", "
+ * - 这个Model不能走Current这个API type(Providers要求另一套API type形状,如「Model … must be called via /messages」、
  *   「unsupported_model」…,见 [ENDPOINT_MISMATCH])→ [ModelError.ModelNotAvailable],带UpServer端的原话:
  *   New codeModelorUseAPI type类型才行,和「这个Account用不了它」一样处理,接着试Next match;
  * - 这个Account用不了这个Model(「not activated」「not authorized to access this model」「does not have access to the model」
@@ -49,8 +49,8 @@ object ModelAccessErrors {
 
     /**
      * Speak「这个Model不能走这个API type」的:一家Providers把Model按API type形状分开放(如某一系Model只挂在 `/messages`,
-     * 在 OpenAI-compatible的那条路UpCalls它一律 400 「must be called via /provider/v1/messages」),Use一种API type类型", "
-     * orUseDown面一个Model才通。这不是 Key", "Addressor网络的问题,当这个Model用不了,接着试Next match。
+     * 在 OpenAI-compatible的那条路UpCalls它一律 400 「must be called via /provider/v1/messages」),Use一种API type类型、
+     * orUseDown面一个Model才通。这不是 Key、Addressor网络的问题,当这个Model用不了,接着试Next match。
      * 只在报错Speak的是Model时才算(见 [aboutTheModel]):「Your API key is not supported for this endpoint」这类Speak的是 Key,
      * 照旧交给Calls方按Status码处理(403 是 Key 的问题,整次Save照旧挡住)。
      */
@@ -63,11 +63,11 @@ object ModelAccessErrors {
     )
 
     /** Speak「Model … 已弃用 / 已Down线」:单Speak deprecated 也可能是某个参数弃用了,要和 model 连着Speak才算。 */
-    private val MODEL_RETIRED = Regex(" ""\bmodels?\b[^;,\n]{0,80}?\b(?:is|has been|was)\s+(?:deprecated|retired)|\bdeprecated\s+models?\b" "")
+    private val MODEL_RETIRED = Regex("""\bmodels?\b[^;,\n]{0,80}?\b(?:is|has been|was)\s+(?:deprecated|retired)|\bdeprecated\s+models?\b""")
 
-    /** 429 里Speak这个Account在这个ModelUp的额度为零:数到 `limit: 0`", "`"quotaValue": "0"`,or明SpeakNoneFree额度档。 */
+    /** 429 里Speak这个Account在这个ModelUp的额度为零:数到 `limit: 0`、`"quotaValue": "0"`,or明SpeakNoneFree额度档。 */
     private val QUOTA_ZERO = Regex(
-        " ""\blimit\s*:\s*0(?![\d.])|"quotavalue"\s*:\s*"?0"?\s*[,}]|(?:doesn't|does not|don't|do not) have (?:a |any )?free quota tier|has no free quota tier" "",
+        """\blimit\s*:\s*0(?![\d.])|"quotavalue"\s*:\s*"?0"?\s*[,}]|(?:doesn't|does not|don't|do not) have (?:a |any )?free quota tier|has no free quota tier""",
     )
 
     private val NOT_FOUND = listOf(
@@ -89,21 +89,21 @@ object ModelAccessErrors {
         }
     }
 
-    /** 报错Speak的是Model本身:提到 model(含 `unsupported_model`", "`"param":"model"`),or原话里直接点了请求的Model name。 */
+    /** 报错Speak的是Model本身:提到 model(含 `unsupported_model`、`"param":"model"`),or原话里直接点了请求的Model name。 */
     private fun aboutTheModel(lower: String, body: String, model: String): Boolean =
         "model" in lower || (model.isNotBlank() && model.lowercase() in (said(body) ?: body).lowercase())
 
     /** Server端的原话:JSON 里的([said]),不是 JSON 就是整段;太长的截短([clip])。 */
     internal fun detail(body: String): String = clip(said(body) ?: body)
 
-    /** 同 [detail],但只要 JSON 里的原话:不是 JSON 的(Address不对时反向代理回的 HTML 页", "空Content)为空。 */
+    /** 同 [detail],但只要 JSON 里的原话:不是 JSON 的(Address不对时反向代理回的 HTML 页、空Content)为空。 */
     internal fun jsonDetail(body: String): String = said(body)?.let(::clip).orEmpty()
 
     /** 去掉首尾空白;超过 [DETAIL_MAX] 个字时截短,末尾加「…」,看得出后面还有。 */
     internal fun clip(text: String): String =
         text.trim().let { if (it.length <= DETAIL_MAX) it else it.takeWhole(DETAIL_MAX).trimEnd() + "…" }
 
-    /** JSON 对象(有的Server回数组,取第一个)里的 `error.message`", "`error`(是字符串时)", "`message`", "`msg`", "`detail`;都None为 null。 */
+    /** JSON 对象(有的Server回数组,取第一个)里的 `error.message`、`error`(是字符串时)、`message`、`msg`、`detail`;都None为 null。 */
     private fun said(body: String): String? {
         val parsed = runCatching { json.parseToJsonElement(body) }.getOrNull()
         val root = parsed as? JsonObject ?: (parsed as? JsonArray)?.firstOrNull() as? JsonObject

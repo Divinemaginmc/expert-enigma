@@ -43,7 +43,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** Settings › Plugins:安装 zip", "启停", "Uninstall,只看Details(Skills/Permissions),不提供Tools和页面入口。 */
+/** Settings › Plugins:安装 zip、启停、Uninstall,只看Details(Skills/Permissions),不提供Tools和页面入口。 */
 @Composable
 fun PluginsScreen(
     registry: PluginRegistry,
@@ -142,8 +142,8 @@ fun PluginsScreen(
             title = { Text(stringResource(R.string.plugins_disclosure_title)) },
             text = {
                 Text(
-                    (if (d.tools.isNotEmpty()) d.tools.joinToString("\n") { "• ${it.first} (${it.second})" } + "\n\n" else " ") +
-                        (if (d.rewritesPrompt) "• $promptLine\n\n" else " ") +
+                    (if (d.tools.isNotEmpty()) d.tools.joinToString("\n") { "• ${it.first} (${it.second})" } + "\n\n" else "") +
+                        (if (d.rewritesPrompt) "• $promptLine\n\n" else "") +
                         readsLine,
                 )
             },

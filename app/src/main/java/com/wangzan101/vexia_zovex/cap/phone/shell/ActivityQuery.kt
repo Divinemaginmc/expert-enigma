@@ -5,7 +5,7 @@ package com.wangzan101.vexia_zovex.cap.phone.shell
  * Change问 `cmd package query-activities`:查询在系统Server里做,只认外壳身份。不依赖安卓类,单元Test直接调。
  */
 internal object ActivityQuery {
-    /** 命令参数:[action]", "可选 [type]", "[uri]", "[category],限定 [packageName] 时只查这个Package;[user] 查哪份User(DefaultCurrentUser)。 */
+    /** 命令参数:[action]、可选 [type]、[uri]、[category],限定 [packageName] 时只查这个Package;[user] 查哪份User(DefaultCurrentUser)。 */
     fun args(action: String, type: String? = null, uri: String? = null, category: String? = null, packageName: String? = null, user: String = "current"): List<String> =
         listOf("cmd", "package", "query-activities", "--brief", "--user", user, "-a", action) +
             listOfNotNull(type?.let { "-t" }, type) + listOfNotNull(uri?.let { "-d" }, uri) +
@@ -18,5 +18,5 @@ internal object ActivityQuery {
         pkg to if (cls.startsWith(".")) pkg + cls else cls
     }.distinct().toList()
 
-    private val COMPONENT = Regex(" ""([A-Za-z][\w.]*)/([\w.$]+)" "")
+    private val COMPONENT = Regex("""([A-Za-z][\w.]*)/([\w.$]+)""")
 }

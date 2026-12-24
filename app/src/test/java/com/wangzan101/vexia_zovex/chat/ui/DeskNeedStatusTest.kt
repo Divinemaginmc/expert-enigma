@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 主Chat的问题卡按正On it的那件事此刻的Status画按钮:接管", "要You先办OK一件事画出来,Queue", "锁屏", "在跑不画。 */
+/** 主Chat的问题卡按正On it的那件事此刻的Status画按钮:接管、要You先办OK一件事画出来,Queue、锁屏、在跑不画。 */
 class DeskNeedStatusTest {
     @Test fun takeoverKeepsReasonMessageAndPaymentLines() {
         val status = ChatReduce.needStatus(TaskState.WaitingTakeover("payment", "确认Pay", "电影票", "¥45", "万达影城"), { it })
@@ -37,6 +37,6 @@ class DeskNeedStatusTest {
         val held = TaskState.Held(GateReason.waitingSeat("等「买菜」用完Phone", "c2"))
         val waiting = ChatReduce.state(Exchange("订票", emptyList(), ExchangeStatus.Working, live = true), held, { it })
         assertEquals("c2", waiting.seatHolder)
-        assertNull(ChatReduce.state(waiting, TaskState.Running(step = 1, note = " "), { it }).seatHolder)
+        assertNull(ChatReduce.state(waiting, TaskState.Running(step = 1, note = ""), { it }).seatHolder)
     }
 }

@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机:在 Vexia Zovex 的屏Up冷启动几个常带开屏广告的 App,Open之后跑 [SplashAdSkipper],看点没点掉", "点完还在不在广告页。
+ * 真机:在 Vexia Zovex 的屏Up冷启动几个常带开屏广告的 App,Open之后跑 [SplashAdSkipper],看点没点掉、点完还在不在广告页。
  * 广告不是每次都出,所以只要求出了广告的那几个都点掉了。要测的 App 没装就Skipped。
  */
 @RunWith(AndroidJUnit4::class)
@@ -61,7 +61,7 @@ class SplashAdDeviceTest {
         assertTrue("still on a splash ad: $stuck", stuck.isEmpty())
     }
 
-    /** 对比:整个Open步骤(Open", "跳广告", "等稳再读一屏给Model)有Skipped和没Skipped各要多久,Last那屏是不是还在广告Up。手动跑,不做断言。 */
+    /** 对比:整个Open步骤(Open、跳广告、等稳再读一屏给Model)有Skipped和没Skipped各要多久,Last那屏是不是还在广告Up。手动跑,不做断言。 */
     @Test fun launchTimeWithAndWithoutSkip() = runBlocking {
         assumeTrue(InstrumentationRegistry.getArguments().getString("abRounds") != null)
         val rounds = InstrumentationRegistry.getArguments().getString("abRounds")!!.toInt()

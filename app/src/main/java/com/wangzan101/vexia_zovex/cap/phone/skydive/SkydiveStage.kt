@@ -35,8 +35,8 @@ import kotlin.math.roundToInt
 
 /**
  * Realtime操控页自己的一块Virtual display:经Built-in helper建屏,Up面先放 Vexia Zovex 的「桌面」页(列出PhoneUp的 App);
- * Skydive 的Instructions和User在页面Up的触摸都由Built-in helper直接注入这块屏,不走任务那套每步核实", "Waiting for the screen稳定的流程。
- * 一次只开一块([current]);Leave页面时 [close] 放掉屏", "还原Clipboard。
+ * Skydive 的Instructions和User在页面Up的触摸都由Built-in helper直接注入这块屏,不走任务那套每步核实、Waiting for the screen稳定的流程。
+ * 一次只开一块([current]);Leave页面时 [close] 放掉屏、还原Clipboard。
  */
 internal class SkydiveStage private constructor(
     val context: Context,
@@ -56,7 +56,7 @@ internal class SkydiveStage private constructor(
         override suspend fun snapshot() = ScreenSnapshot("skydive", null, emptyList(), width, height)
         override suspend fun screenshotPng(): ByteArray? = display.latestFramePng()
         override suspend fun tapRef(ref: String, snapshotId: String) = ActionResult.Failed("unsupported")
-        // Skydive 的Tap:点在空白", "附近有能点的控件时靠过去(见 TapSnap)
+        // Skydive 的Tap:点在空白、附近有能点的控件时靠过去(见 TapSnap)
         override suspend fun tapXY(x: Int, y: Int) = io {
             val (tx, ty) = snapped(x, y)
             shell.injectTap(displayId, tx, ty)
@@ -93,8 +93,8 @@ internal class SkydiveStage private constructor(
     }
 
     /**
-     * 屏Up的 App 都退掉了(Back退到底", "App 自己关了)时把桌面页放回去:空屏Up什么都点不到,
-     * 推出去的却还是Last一帧,Skydive 会以为画面没变", "一直点空。
+     * 屏Up的 App 都退掉了(Back退到底、App 自己关了)时把桌面页放回去:空屏Up什么都点不到,
+     * 推出去的却还是Last一帧,Skydive 会以为画面没变、一直点空。
      */
     private suspend fun keepSomethingShown() {
         kotlinx.coroutines.delay(400)
@@ -134,7 +134,7 @@ internal class SkydiveStage private constructor(
     /** 吸附半径:Large约半个手指宽(24dp)。 */
     private val snapRadius: Int = (24 * context.resources.displayMetrics.density).roundToInt()
 
-    /** 落点按屏Up能点的控件吸附;None障碍没开", "读不到树时照原样。 */
+    /** 落点按屏Up能点的控件吸附;None障碍没开、读不到树时照原样。 */
     private fun snapped(x: Int, y: Int): Pair<Int, Int> {
         val a11y = ScreenAccessibility.instance.value ?: return x to y
         val targets = runCatching {
@@ -144,7 +144,7 @@ internal class SkydiveStage private constructor(
                 if (n == null || depth > 40 || out.size > 400) return
                 if (n.isVisibleToUser && n.isEnabled && (n.isClickable || n.isEditable || n.isCheckable || n.isLongClickable)) {
                     n.getBoundsInScreen(r)
-                    // 太Large的(整屏", "整块列表)不算目标:靠过去等于没靠
+                    // 太Large的(整屏、整块列表)不算目标:靠过去等于没靠
                     if (r.width() > 0 && r.height() > 0 && r.width() * r.height() < width * height / 4) out += TapSnap.Box(r.left, r.top, r.right, r.bottom)
                 }
                 for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)
@@ -157,7 +157,7 @@ internal class SkydiveStage private constructor(
         return s
     }
 
-    /** 这块屏Up拿着Input焦点", "能Edit的那个控件;None障碍没开or树里None为 null。 */
+    /** 这块屏Up拿着Input焦点、能Edit的那个控件;None障碍没开or树里None为 null。 */
     private fun focusedField(): AccessibilityNodeInfo? {
         val a11y = ScreenAccessibility.instance.value ?: return null
         return runCatching {
@@ -167,7 +167,7 @@ internal class SkydiveStage private constructor(
 
     /** Input框里此刻的字;Show的是Notes语(还没Type)时当作空。 */
     private fun AccessibilityNodeInfo.currentText(): String =
-        if (isShowingHintText) " " else text?.toString().orEmpty()
+        if (isShowingHintText) "" else text?.toString().orEmpty()
 
     /** 等一Down再读:字和 [before] 不一样了才算写进去了。 */
     private fun AccessibilityNodeInfo.changedFrom(before: String): Boolean {
@@ -196,7 +196,7 @@ internal class SkydiveStage private constructor(
         if (ok) ActionResult.Ok() else ActionResult.Failed("inject_failed")
     }
 
-    /** 在这块屏UpOpen一个 App(桌面页点了图标", "orUser的话里点了名);Open了记进「Last used」。 */
+    /** 在这块屏UpOpen一个 App(桌面页点了图标、orUser的话里点了名);Open了记进「Last used」。 */
     fun openAppNow(packageName: String): Boolean =
         runCatching { shell.startApp(displayId, packageName) == 0 }.getOrDefault(false).also { if (it) SkydiveRecents.add(context, packageName) }
 
@@ -215,7 +215,7 @@ internal class SkydiveStage private constructor(
 
     private val searchGate = SearchFocusGate(SEARCH_FOCUS_MS)
 
-    /** 桌面页的Search框拿到焦点", "可以Type了(桌面页自己来Speak)。 */
+    /** 桌面页的Search框拿到焦点、可以Type了(桌面页自己来Speak)。 */
     fun onSearchReady(token: Int) { searchGate.notifyReady(token) }
 
     /** 这块屏的桌面。进Search时等到Search框真拿到焦点再Back:它常常紧接着就Type,早了字会丢。 */
@@ -232,7 +232,7 @@ internal class SkydiveStage private constructor(
         }
     }
 
-    /** User在页面Up点了一Down([nx]", "[ny] 是 0–1 的比例)。 */
+    /** User在页面Up点了一Down([nx]、[ny] 是 0–1 的比例)。 */
     /** User自己点:点在哪就是哪,不吸附。 */
     suspend fun userTap(nx: Float, ny: Float) {
         val x = (nx * width).roundToInt().coerceIn(0, width - 1)
@@ -284,14 +284,14 @@ internal class SkydiveStage private constructor(
         /** 组装在Virtual display拉起桌面页的 am start 命令。 */
         internal fun homeStartCommand(displayId: Int, component: String, search: Boolean, searchId: Int = 0): String {
             val flags = "0x${HOME_LAUNCH_FLAGS.toString(16)}"
-            val extra = if (search) " --ez $EXTRA_SEARCH true --ei $EXTRA_SEARCH_ID $searchId" else " "
+            val extra = if (search) " --ez $EXTRA_SEARCH true --ei $EXTRA_SEARCH_ID $searchId" else ""
             return "am start --display $displayId -n $component -f $flags$extra"
         }
 
         /**
          * 执行一次「切到Virtual display桌面」:
          * - 非Search模式只需唤起命令OK;
-         * - Search模式必须先登记带编号的Wait者再唤起,等对应编号的聚焦就绪回调;超时", "CancelorTurn off时明确BackError。
+         * - Search模式必须先登记带编号的Wait者再唤起,等对应编号的聚焦就绪回调;超时、CancelorTurn off时明确BackError。
          */
         internal suspend fun launchHome(
             search: Boolean,
@@ -312,7 +312,7 @@ internal class SkydiveStage private constructor(
         @Volatile var current: SkydiveStage? = null
             private set
 
-        /** 连Built-in helper", "建屏", "放Up桌面页;助手没在运行Back null。 */
+        /** 连Built-in helper、建屏、放Up桌面页;助手没在运行Back null。 */
         suspend fun open(context: Context, homeActivity: String): SkydiveStage? = withContext(Dispatchers.IO) {
             val app = context.applicationContext
             val conn = PhoneServices.of(app).sharedShell.acquire()
@@ -342,7 +342,7 @@ internal class SkydiveStage private constructor(
 /**
  * Virtual display桌面Search框聚焦Wait闸门:
  * 每次Search分配递增编号 [token],仅匹配同编号的 [notifyReady];
- * 超时", "Failed to start", "协程Cancel", "被New请求覆盖or舞台 [close] 时均立刻ClearSuspendWait者并明确BackError。
+ * 超时、Failed to start、协程Cancel、被New请求覆盖or舞台 [close] 时均立刻ClearSuspendWait者并明确BackError。
  */
 internal class SearchFocusGate(
     private val timeoutMs: Long = SkydiveStage.SEARCH_FOCUS_MS,

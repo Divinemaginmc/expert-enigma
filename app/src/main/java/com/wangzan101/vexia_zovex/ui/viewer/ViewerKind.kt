@@ -17,7 +17,7 @@ object ViewerKinds {
     )
 
     /**
-     * 按Content提供方给的 MIME 类型认,认不出(空", "`application/octet-stream`", "泛泛的 `text/plain`)时看Extensions名。
+     * 按Content提供方给的 MIME 类型认,认不出(空、`application/octet-stream`、泛泛的 `text/plain`)时看Extensions名。
      * 明确的 HTML / Markdown / PDF / Images类型直接定;`text/plain` 的 .md 仍按 Markdown Show。都不是Back null。
      */
     fun of(mime: String?, name: String): ViewerKind? {
@@ -28,7 +28,7 @@ object ViewerKinds {
             m == "application/pdf" -> return ViewerKind.Pdf
             m in imageMimes -> return ViewerKind.Image
         }
-        val ext = name.substringAfterLast('.', " ").lowercase()
+        val ext = name.substringAfterLast('.', "").lowercase()
         return when {
             ext == "html" || ext == "htm" || ext == "xhtml" -> ViewerKind.Html
             ext == "md" || ext == "markdown" -> ViewerKind.Markdown

@@ -41,7 +41,7 @@ import com.wangzan101.vexia_zovex.task.TaskService.Companion.cancel
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.answer
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.describe
 
-// 任务Server:New任务From", "命名Conversations与运行启动
+// 任务Server:New任务From、命名Conversations与运行启动
 /** 正在采集orPause的示范里不Start，也不把Queue项取走。 */
 internal fun TaskService.teachingBlocks(): Boolean {
     val app = application as? com.wangzan101.vexia_zovex.VexiaZovexApp ?: return false
@@ -158,9 +158,9 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
             acknowledgeChannel(channelPeer, channelMessageId)
             taskState._busy.value = true
             taskState._conversationId.value = conversationId
-            // 先登记再Show:界面收到它的Status时,任务列表里已经有它(Conversations", "原话)
+            // 先登记再Show:界面收到它的Status时,任务列表里已经有它(Conversations、原话)
             publishRuns()
-            // ClearOKStandard", "运行编号,ShowQueue
+            // ClearOKStandard、运行编号,ShowQueue
             if (center.running().none { it.conversationId == conversationId }) r.run.show()
             r.run.queue(r.position)
             keepForeground()
@@ -169,7 +169,7 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
             nameConversation(store, conversationId, newGoal, provenance)
             taskState._busy.value = true
             taskState._conversationId.value = conversationId
-            // ClearOKStandard", "运行编号,Status置为「Preparing」
+            // ClearOKStandard、运行编号,Status置为「Preparing」
             val run = r.run
             run.conversationEpoch = epoch
             run.provenance = provenance.inChat(channelPeer)
@@ -187,7 +187,7 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
             run.channelMessageId = channelMessageId
             acceptChannel(run)
             acknowledgeChannel(channelPeer, channelMessageId)
-            // 先登记再Show:界面收到它的Status时,任务列表里已经有它(Conversations", "原话)
+            // 先登记再Show:界面收到它的Status时,任务列表里已经有它(Conversations、原话)
             publishRuns()
             run.show()
             val fg = foreground
@@ -272,7 +272,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
         val draft = if (end == TaskState.Cancelled) run.draftText() else null
         val stopRunId = run.runId.value?.takeIf { end == TaskState.Cancelled && !run.conditionCheck && run.hasStopMaterial(draft) }
         stopRunId?.let { id -> taskState._summarizing.update { it + id } }
-        // 要补写交代的(Stop有交代可写", "Could not finish it):收尾前登记,前台收到终态时就知道还有交代要来
+        // 要补写交代的(Stop有交代可写、Could not finish it):收尾前登记,前台收到终态时就知道还有交代要来
         val failNote = end is TaskState.Failed && !run.conditionCheck && run.runId.value != null
         if (stopRunId != null || failNote) taskState._closing.update { it + run.conversationId }
         run.mcpExternalId?.let { (application as com.wangzan101.vexia_zovex.VexiaZovexApp).remoteTasks.ended(it, end, run.steers.value, run.runId.value, run.sharedFiles.value) }
@@ -303,7 +303,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
         val deliveryId = RunDeliveryIds.result(run.key)
         run.clearTakeoverStage()
         synchronized(notifyLock) { getSystemService(NotificationManager::class.java).cancel(id(ID_ATTENTION, run)) }
-        // 先发结果Notifications,再在Background学(提取Memory", "记Skills结果", "起草Skills);用进程级作用域,Server退出也做完
+        // 先发结果Notifications,再在Background学(提取Memory、记Skills结果、起草Skills);用进程级作用域,Server退出也做完
         var delivered = false
         val app = applicationContext
         runCatching {
@@ -322,7 +322,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
             }) {
                 // 交出之后:Answer按User的要求判结局(记进Run records和这一轮Conversations),只从办成的学
                 val judged = runCatching { run.settleOutcome(end, store) }.onFailure { VexiaZovexLog.w(TAG, "outcome judging failed", it) }.getOrNull()
-                // Answer如实SpeakCould not finish it", "只办了一部分的,和Discard一样记成Could not finish it;没判成的照交出算
+                // Answer如实SpeakCould not finish it、只办了一部分的,和Discard一样记成Could not finish it;没判成的照交出算
                 val notDone = judged?.outcome == RunOutcome.Partial || judged?.outcome == RunOutcome.NotPossible
                 if (delivered && notDone && end is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
                     runCatching { TriggerRuntime.actionFailed(app, key, judged?.reason?.ifBlank { null } ?: describe(end).second) }
@@ -345,6 +345,6 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
         }
         onRunEnded(run, store)
     }
-    // 收尾前被Cancel(Server退出)", "放出来还没跑就被停掉时,替它拿着的屏幕锁没交出去也没放开:这里放开
+    // 收尾前被Cancel(Server退出)、放出来还没跑就被停掉时,替它拿着的屏幕锁没交出去也没放开:这里放开
     run.job?.invokeOnCompletion { waitingLockWatcher.cancel(); cpu.close(); run.wakeHandoff?.release(); run.wakeHandoff = null }
 }

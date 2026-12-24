@@ -15,7 +15,7 @@ enum class StopReason {
     NotPaired,
     /** Wireless debugging is off:等它Open时再来(由监Listen开关的一方重New触发)。 */
     WirelessDebuggingOff,
-    /** Error的类别要User出手(Pair again", "连 Wi-Fi),Retry没用。 */
+    /** Error的类别要User出手(Pair again、连 Wi-Fi),Retry没用。 */
     NeedsUser,
     OutOfAttempts,
 }
@@ -32,8 +32,8 @@ sealed interface RecoveryDecision {
 data class RecoveryOutcome(val recovered: Boolean, val attempts: Int, val stoppedBecause: StopReason?)
 
 /**
- * 助手不在时什么时候重起", "隔多久", "试几次。拔 USB", "adbd 重启会带走所有 shell 身份的进程,
- * 所以不区分「怎么没的」:只要Pairing还在", "Wireless debugging没被确认关掉", "Error不需要User出手,就按退避重连。
+ * 助手不在时什么时候重起、隔多久、试几次。拔 USB、adbd 重启会带走所有 shell 身份的进程,
+ * 所以不区分「怎么没的」:只要Pairing还在、Wireless debugging没被确认关掉、Error不需要User出手,就按退避重连。
  * 信任网络与否读不到,一律先试,Error由Connection结果Talk。
  */
 object RecoveryPolicy {
@@ -41,7 +41,7 @@ object RecoveryPolicy {
     const val BASE_DELAY_MS = 2_000L
     const val MAX_DELAY_MS = 30_000L
 
-    /** 第一次马Up试,之后 2", "4", "8", "16 秒……封顶 30 秒。 */
+    /** 第一次马Up试,之后 2、4、8、16 秒……封顶 30 秒。 */
     fun backoffMs(attempt: Int): Long =
         if (attempt <= 0) 0L else (BASE_DELAY_MS shl (attempt - 1).coerceAtMost(20)).coerceAtMost(MAX_DELAY_MS)
 
@@ -81,7 +81,7 @@ object RecoveryPolicy {
     }
 }
 
-/** 开机时「重启后AutomaticRestore」要不要动手:看它是否已经Worked(DefaultOpen", "补Up过的也算),不看User有None拨过开关。 */
+/** 开机时「重启后AutomaticRestore」要不要动手:看它是否已经Worked(DefaultOpen、补Up过的也算),不看User有None拨过开关。 */
 object BootRestore {
     const val MIN_SDK = 31
 

@@ -34,8 +34,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Talk面板([CapsuleVoicePanel]):扇形「Talk」None手指按着,面板Up有一个点得到的「Cancel」,点了这一段丢掉", "不发;
- * Long-pressingTalk时「Cancel」「Edit」只是拖过去的落点,点不了。用假的VoiceSource,NoneMicrophone", "不Grant access。
+ * Talk面板([CapsuleVoicePanel]):扇形「Talk」None手指按着,面板Up有一个点得到的「Cancel」,点了这一段丢掉、不发;
+ * Long-pressingTalk时「Cancel」「Edit」只是拖过去的落点,点不了。用假的VoiceSource,NoneMicrophone、不Grant access。
  */
 @RunWith(AndroidJUnit4::class)
 class CapsuleVoicePanelTest {

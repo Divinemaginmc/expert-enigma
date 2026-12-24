@@ -36,14 +36,14 @@ const val RELOCATE_MAX_SHIFT = 0.15
 const val SAME_SPOT_SHIFT = 0.02
 
 /**
- * 编号过期后在 [after] 里找 [previous] 的唯一对应者。同时满足才算找到:类型", "Name", "资源 ID 相同,
+ * 编号过期后在 [after] 里找 [previous] 的唯一对应者。同时满足才算找到:类型、Name、资源 ID 相同,
  * 且在旧列表 [before] 和New列表里都只有这一个;Context相同;Medium心挪动不超过短边的 [RELOCATE_MAX_SHIFT]。
  *
- * 页面整体没动(见 [stationary])时再放宽两点,应对轮播", "倒计时这类只有局部在变的页面:
+ * 页面整体没动(见 [stationary])时再放宽两点,应对轮播、倒计时这类只有局部在变的页面:
  * - Context变了但元素还在原地,且不在列表容器里(列表项会复用),照样算找到;
- * - Name变了,但New旧都有同一个资源 ID", "类型相同", "还在原地且原地只有它,并且Name只差数字和空白
+ * - Name变了,但New旧都有同一个资源 ID、类型相同、还在原地且原地只有它,并且Name只差数字和空白
  *   (「Skipped 3」→「Skipped 2」),or旧Name是Input框轮Use的预置词(hint),也算找到。
- *   「关注」→「已关注」", "「Next」→「确认支付」这类Use了含义的不算。
+ *   「关注」→「已关注」、「Next」→「确认支付」这类Use了含义的不算。
  */
 fun relocate(previous: ElementLocator, before: List<ElementLocator>, after: List<ElementLocator>, shortSide: Int): Relocation {
     if (previous.name.isBlank() && previous.resourceId.isNullOrBlank()) return Relocation.Ambiguous
@@ -70,8 +70,8 @@ fun relocate(previous: ElementLocator, before: List<ElementLocator>, after: List
 
 /**
  * 同一个控件(系统认得是同一个节点)只是挪了一Small段:NoneName也None资源 ID 的控件 [relocate] 认不出来
- * (图标按钮", "原版数字滚轮),页面Open的动画", "Content被顶Up去一点就会过期。其余特征都没变", "不在列表里
- * (列表项会复用)", "挪动不超过 [RELOCATE_MAX_SHIFT] 时还是它。有Name的照旧走 [relocate],那里还核对Context。
+ * (图标按钮、原版数字滚轮),页面Open的动画、Content被顶Up去一点就会过期。其余特征都没变、不在列表里
+ * (列表项会复用)、挪动不超过 [RELOCATE_MAX_SHIFT] 时还是它。有Name的照旧走 [relocate],那里还核对Context。
  */
 fun nudged(previous: ElementLocator, now: ElementLocator, shortSide: Int): Boolean =
     previous.name.isBlank() && previous.resourceId.isNullOrBlank() && !previous.inList && !now.inList &&
@@ -85,7 +85,7 @@ private fun shift(a: ElementLocator, b: ElementLocator) =
 
 /**
  * 页面整体没动:前后都唯一出现的有名元素至少 2 个(开屏页这类页面元素很少),其Medium八成以Up还在原地。
- * 列表Scroll", "Use页时Large部分元素都挪了or没了,不满足。
+ * 列表Scroll、Use页时Large部分元素都挪了or没了,不满足。
  */
 internal fun stationary(before: List<ElementLocator>, after: List<ElementLocator>, spot: Double): Boolean {
     fun key(e: ElementLocator) = Triple(e.role, e.name, e.resourceId)
@@ -101,7 +101,7 @@ internal fun stationary(before: List<ElementLocator>, after: List<ElementLocator
     return shared >= 2 && inPlace >= shared * 0.8
 }
 
-/** Input框读写。[read] BackUser可见的实际Text(ShowNotes语时为空串),读不出(Password框", "节点已不在)为 null。 */
+/** Input框读写。[read] BackUser可见的实际Text(ShowNotes语时为空串),读不出(Password框、节点已不在)为 null。 */
 interface TextField {
     fun read(): String?
     fun write(text: String): Boolean
@@ -111,7 +111,7 @@ interface TextField {
 
 /**
  * 读回核对前统一写法:去掉所有空白(Input框可能Automatic给号码分组加空格);全角半角先统一(NFKC),Input法Automatic转成全角时不算打错。
- * 各条Input通道读回比较都用它(SET_TEXT / 逐键的 [typeAndVerify]", "安卓 13+ Input法通道的一次Submit)。
+ * 各条Input通道读回比较都用它(SET_TEXT / 逐键的 [typeAndVerify]、安卓 13+ Input法通道的一次Submit)。
  */
 fun normText(s: String): String = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFKC).filterNot { it.isWhitespace() }
 
@@ -121,7 +121,7 @@ const val CLEAR_TRIES = 2
 /** 尽量Clear到读回是空的,最多 [CLEAR_TRIES] 次(有的框会自己带Up「¥」,永远清不空)。清的时候读不回了回 false。 */
 private suspend fun clearToEmpty(field: TextField, settle: suspend () -> Unit): Boolean {
     repeat(CLEAR_TRIES) {
-        if (!field.write(" ")) return@repeat
+        if (!field.write("")) return@repeat
         settle()
         val now = field.read() ?: return false
         if (normText(now).isEmpty()) return true
@@ -147,10 +147,10 @@ fun ambiguousFieldReadback(shown: String, placeholder: String?, typing: String?)
  * 写入 [text] 并读回核对,不一致Retry,最多 [attempts] 次;[settle] 在每次写入后等Input框Update。
  * 只认「写入后读到的Text恰OK是目标」;写入前就已经是目标时先Clear,清不掉就None法区分写没写进去,Back UNKNOWN。
  * 空串表示Clear,读回为空即 MATCH。
- * 有的Input框对None障碍一直报同一段Text(如Notes语),读回永远对不Up:每次读回都和写入前一样", "
- * 至少有一次写入OK", "而 [reacted] Speak界面在Input后出现了含所输Text的NewText(联Think词等)时,
+ * 有的Input框对None障碍一直报同一段Text(如Notes语),读回永远对不Up:每次读回都和写入前一样、
+ * 至少有一次写入OK、而 [reacted] Speak界面在Input后出现了含所输Text的NewText(联Think词等)时,
  * App 其实收到了Input,Back UNKNOWN 而不是 MISMATCH。
- * [secret](Password框)只写一次", "不Retry", "不读回:Password框读不回原文,Retry只会把同一段字又往框里写一遍。
+ * [secret](Password框)只写一次、不Retry、不读回:Password框读不回原文,Retry只会把同一段字又往框里写一遍。
  */
 suspend fun typeAndVerify(
     field: TextField,
@@ -169,7 +169,7 @@ suspend fun typeAndVerify(
         return if (field.write(text)) Verification.UNKNOWN else Verification.MISMATCH
     }
     if (want.isNotEmpty() && normText(baseline) == want) {
-        val cleared = field.write(" ")
+        val cleared = field.write("")
         settle()
         baseline = field.read() ?: return if (cleared) Verification.UNKNOWN else Verification.MISMATCH
         if (normText(baseline) == want) {

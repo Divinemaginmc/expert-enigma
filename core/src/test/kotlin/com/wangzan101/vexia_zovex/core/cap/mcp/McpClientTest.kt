@@ -91,7 +91,7 @@ class McpClientTest {
     }
 
     @Test fun nullPropertiesIsTreatedAsNoParameters() = runBlocking {
-        val endpoint = endpointWithSchema(" ""{"type":"object","properties":null}" "")
+        val endpoint = endpointWithSchema("""{"type":"object","properties":null}""")
         val tools = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(endpoint)))
         assertEquals(setOf("reason"), parameters(tools)["properties"]!!.jsonObject.keys)
         val result = tools.execute(Part.ToolCall("c", "mcp_demo__search", "{}"), ActionPass())
@@ -101,74 +101,74 @@ class McpClientTest {
 
     @Test fun booleanPropertySchemaBecomesPermissiveObject() = runBlocking {
         val endpoint = endpointWithSchema(
-            " ""{"type":"object","properties":{"q":true,"n":{"type":"number","minimum":0}},"required":["q"]}" "",
+            """{"type":"object","properties":{"q":true,"n":{"type":"number","minimum":0}},"required":["q"]}""",
         )
         val tools = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(endpoint)))
         val properties = parameters(tools)["properties"]!!.jsonObject
         assertEquals(JsonObject(emptyMap()), properties["q"])
-        assertEquals(Json.parseToJsonElement(" ""{"type":"number","minimum":0}" ""), properties["n"])
-        val result = tools.execute(Part.ToolCall("c", "mcp_demo__search", " ""{"q":42}" ""), ActionPass())
+        assertEquals(Json.parseToJsonElement("""{"type":"number","minimum":0}"""), properties["n"])
+        val result = tools.execute(Part.ToolCall("c", "mcp_demo__search", """{"q":42}"""), ActionPass())
         assertEquals(JsonPrimitive(true), result.content["ok"])
         assertEquals(1, endpoint.calls)
     }
 
     @Test fun malformedRequiredIsIgnoredAndNonStringEntriesAreDropped() {
         val scalar = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(
-            endpointWithSchema(" ""{"type":"object","properties":{"q":{"type":"string"}},"required":"q"}" ""),
+            endpointWithSchema("""{"type":"object","properties":{"q":{"type":"string"}},"required":"q"}"""),
         )))
         assertEquals(emptyList<String>(), parameters(scalar)["required"]!!.jsonArray.map { it.jsonPrimitive.content })
 
         val mixed = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(
-            endpointWithSchema(" ""{"type":"object","properties":{"q":{},"n":{}},"required":["q",1,true,null,"n"]}" ""),
+            endpointWithSchema("""{"type":"object","properties":{"q":{},"n":{}},"required":["q",1,true,null,"n"]}"""),
         )))
         assertEquals(listOf("q", "n"), parameters(mixed)["required"]!!.jsonArray.map { it.jsonPrimitive.content })
     }
 
     @Test fun wellFormedSchemaKeepsPropertyConstraintsAndRequired() {
         val tools = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(endpointWithSchema(
-            " ""{"type":"object","properties":{"q":{"type":"string","description":"Query","minLength":1,"enum":["a","b"],"default":"a"},"n":{"type":"integer","minimum":1}},"required":["q"],"additionalProperties":false}" "",
+            """{"type":"object","properties":{"q":{"type":"string","description":"Query","minLength":1,"enum":["a","b"],"default":"a"},"n":{"type":"integer","minimum":1}},"required":["q"],"additionalProperties":false}""",
         ))))
         val schema = parameters(tools)
         val properties = schema["properties"]!!.jsonObject
         assertEquals(Json.parseToJsonElement(
-            " ""{"type":"string","description":"Query","minLength":1,"enum":["a","b"],"default":"a"}" "",
+            """{"type":"string","description":"Query","minLength":1,"enum":["a","b"],"default":"a"}""",
         ), properties["q"])
-        assertEquals(Json.parseToJsonElement(" ""{"type":"integer","minimum":1}" ""), properties["n"])
+        assertEquals(Json.parseToJsonElement("""{"type":"integer","minimum":1}"""), properties["n"])
         assertEquals(listOf("q"), schema["required"]!!.jsonArray.map { it.jsonPrimitive.content })
     }
 
     @Test fun requiredParameterMissingFromPropertiesStaysCallable() = runBlocking {
         val endpoint = endpointWithSchema(
-            " ""{"type":"object","properties":{"q":{"type":"string"}},"required":["missing"]}" "",
+            """{"type":"object","properties":{"q":{"type":"string"}},"required":["missing"]}""",
         )
         val tools = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(endpoint)))
         val schema = parameters(tools)
         // 缺席的 required 补成空的宽松 schema,Args 的 allowed 才会Package含它
         assertEquals(JsonObject(emptyMap()), schema["properties"]!!.jsonObject["missing"])
         assertEquals(listOf("missing"), schema["required"]!!.jsonArray.map { it.jsonPrimitive.content })
-        val result = tools.execute(Part.ToolCall("c", "mcp_demo__search", " ""{"missing":"x"}" ""), ActionPass())
+        val result = tools.execute(Part.ToolCall("c", "mcp_demo__search", """{"missing":"x"}"""), ActionPass())
         assertEquals(JsonPrimitive(true), result.content["ok"])
         assertEquals(1, endpoint.calls)
     }
 
     @Test fun blankRequiredNamesAreDropped() = runBlocking {
         val endpoint = endpointWithSchema(
-            " ""{"type":"object","properties":{"q":{"type":"string"}},"required":[" ","  ","q"]}" "",
+            """{"type":"object","properties":{"q":{"type":"string"}},"required":["","  ","q"]}""",
         )
         val tools = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(endpoint)))
         assertEquals(listOf("q"), parameters(tools)["required"]!!.jsonArray.map { it.jsonPrimitive.content })
-        val result = tools.execute(Part.ToolCall("c", "mcp_demo__search", " ""{"q":"x"}" ""), ActionPass())
+        val result = tools.execute(Part.ToolCall("c", "mcp_demo__search", """{"q":"x"}"""), ActionPass())
         assertEquals(JsonPrimitive(true), result.content["ok"])
         assertEquals(1, endpoint.calls)
     }
 
     @Test fun serverCallForwardsOnlyServerArgumentsAndKeepsAnExplicitServerReason() = runBlocking {
         // reason 是我们给Tools统一加的用意Speak明;Server端自己声明了(属性or required)才当Server端参数原样转发
-        val query = Part.ToolCall("c", "mcp_demo__search", " ""{"q":"lights","reason":"check status"}" "")
+        val query = Part.ToolCall("c", "mcp_demo__search", """{"q":"lights","reason":"check status"}""")
         for ((schema, expected) in listOf(
-            " ""{"properties":{"q":{}}}" "" to " ""{"q":"lights"}" "",
-            " ""{"properties":{"q":{},"reason":{}}}" "" to query.argsJson,
-            " ""{"properties":{"q":{}},"required":["reason"]}" "" to query.argsJson,
+            """{"properties":{"q":{}}}""" to """{"q":"lights"}""",
+            """{"properties":{"q":{},"reason":{}}}""" to query.argsJson,
+            """{"properties":{"q":{}},"required":["reason"]}""" to query.argsJson,
         )) {
             val endpoint = endpointWithSchema(schema)
             val tools = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(endpoint)))
@@ -330,14 +330,14 @@ class McpClientTest {
         assertEquals(ActionRisk.Read, tools.approvalRisk("mcp_demo__prompt_get")?.level)
 
         val resource = tools.execute(
-            Part.ToolCall("c", "mcp_demo__resource_read", " ""{"uri":"file://a"}" ""),
+            Part.ToolCall("c", "mcp_demo__resource_read", """{"uri":"file://a"}"""),
             ActionPass(),
         )
         assertEquals("resource:file://a", resource.observations.single().text)
         assertEquals(Trust.Untrusted, resource.observations.single().trust)
 
         val prompt = tools.execute(
-            Part.ToolCall("c", "mcp_demo__prompt_get", " ""{"name":"summarize","arguments":{"topic":"x"}}" ""),
+            Part.ToolCall("c", "mcp_demo__prompt_get", """{"name":"summarize","arguments":{"topic":"x"}}"""),
             ActionPass(),
         )
         assertTrue(prompt.observations.single().text.contains("prompt:summarize"))
@@ -357,13 +357,13 @@ class McpClientTest {
     }
 
     @Test fun audioAndResourceLinkContentGetPlaceholdersLikeImages() {
-        fun only(item: String) = mcpToolResult(Json.parseToJsonElement(" ""{"content":[$item]}" "").jsonObject)
-        val audio = only(" ""{"type":"audio","data":"AAAA","mimeType":"audio/wav"}" "")
+        fun only(item: String) = mcpToolResult(Json.parseToJsonElement("""{"content":[$item]}""").jsonObject)
+        val audio = only("""{"type":"audio","data":"AAAA","mimeType":"audio/wav"}""")
         assertFalse(audio.isError)
         assertEquals("[audio: audio/wav, attachment 1]", audio.text)
         assertEquals(3, audio.attachments.single().bytes.size)
-        assertEquals("[audio]", only(" ""{"type":"audio"}" "").text)
-        val link = only(" ""{"type":"resource_link","uri":"file:///r.txt","name":"r.txt"}" "")
+        assertEquals("[audio]", only("""{"type":"audio"}""").text)
+        val link = only("""{"type":"resource_link","uri":"file:///r.txt","name":"r.txt"}""")
         assertFalse(link.isError)
         assertEquals("[resource_link: file:///r.txt]", link.text)
     }
@@ -372,12 +372,12 @@ class McpClientTest {
         val png = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte())
         val b64 = java.util.Base64.getEncoder().encodeToString(png)
         val endpoint = FakeEndpoint().apply {
-            result = mcpToolResult(Json.parseToJsonElement(" ""{"content":[
+            result = mcpToolResult(Json.parseToJsonElement("""{"content":[
                 {"type":"text","text":"chart"},
                 {"type":"image","data":"$b64","mimeType":"image/png"},
                 {"type":"audio","data":"AAAA","mimeType":"audio/wav"},
                 {"type":"resource","resource":{"uri":"file:///r.pdf","mimeType":"application/pdf","blob":"AAAA"}}
-            ]}" "").jsonObject)
+            ]}""").jsonObject)
         }
         val saved = mutableListOf<Pair<String, ByteArray>>()
         val store = object : McpResultStore {
@@ -394,7 +394,7 @@ class McpClientTest {
         assertEquals(listOf("image", "audio", "file"), files.map { it["kind"]!!.jsonPrimitive.content })
         assertEquals("/workspace/mcp-results/1", files[0]["path"]!!.jsonPrimitive.content)
         assertTrue(result.content["text"].toString().contains("attachment 1: image/png, 4 bytes, saved to /workspace/mcp-results/1"))
-        // Can see images的Model直接看到Images;Audio", "Files只给路径
+        // Can see images的Model直接看到Images;Audio、Files只给路径
         assertEquals(listOf(png.toList()), result.images.map { it.toList() })
         // 不Can see images时只落盘
         val blind = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(endpoint, store)))
@@ -407,9 +407,9 @@ class McpClientTest {
         val png = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte())
         val b64 = java.util.Base64.getEncoder().encodeToString(png)
         val endpoint = FakeEndpoint().apply {
-            result = mcpToolResult(Json.parseToJsonElement(" ""{"content":[
+            result = mcpToolResult(Json.parseToJsonElement("""{"content":[
                 {"type":"image","data":"$b64","mimeType":"image/png; charset=binary"}
-            ]}" "").jsonObject)
+            ]}""").jsonObject)
         }
         val tools = toolDispatcher(FakeScreen(), visionEnabled = true, mcpServers = listOf(McpConnection(endpoint)))
         assertEquals(listOf(png.toList()), tools.execute(Part.ToolCall("c", "mcp_demo__search", "{}"), ActionPass()).images.map { it.toList() })
@@ -418,15 +418,15 @@ class McpClientTest {
         assertTrue(blind.images.isEmpty())
     }
 
-    /** 嵌入资源按 MIME 的类型部分归类:Large写的 Image/JPEG", "带参数的 audio/ogg; codecs=opus 也一样。 */
+    /** 嵌入资源按 MIME 的类型部分归类:Large写的 Image/JPEG、带参数的 audio/ogg; codecs=opus 也一样。 */
     @Test fun embeddedResourceIsClassifiedByTheMediaType() = runBlocking {
         val jpg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte())
         val b64 = java.util.Base64.getEncoder().encodeToString(jpg)
         val endpoint = FakeEndpoint().apply {
-            result = mcpToolResult(Json.parseToJsonElement(" ""{"content":[
+            result = mcpToolResult(Json.parseToJsonElement("""{"content":[
                 {"type":"resource","resource":{"uri":"file:///b.jpg","mimeType":"Image/JPEG; name=b.jpg","blob":"$b64"}},
                 {"type":"resource","resource":{"uri":"file:///b.ogg","mimeType":"audio/ogg; codecs=opus","blob":"AAAA"}}
-            ]}" "").jsonObject)
+            ]}""").jsonObject)
         }
         val tools = toolDispatcher(FakeScreen(), visionEnabled = true, mcpServers = listOf(McpConnection(endpoint)))
         val result = tools.execute(Part.ToolCall("c", "mcp_demo__search", "{}"), ActionPass())
@@ -437,23 +437,23 @@ class McpClientTest {
 
     @Test fun resourceAndPromptBinaryBecomeAttachments() {
         val resource = mcpResourceResult(Json.parseToJsonElement(
-            " ""{"contents":[{"uri":"file:///a.png","mimeType":"image/png","blob":"AAAA"}]}" "").jsonObject)
+            """{"contents":[{"uri":"file:///a.png","mimeType":"image/png","blob":"AAAA"}]}""").jsonObject)
         assertEquals("[image: image/png, attachment 1]", resource.text)
         assertEquals("image", resource.attachments.single().kind)
         val prompt = mcpPromptResult(Json.parseToJsonElement(
-            " ""{"messages":[{"role":"user","content":{"type":"image","data":"AAAA","mimeType":"image/jpeg"}}]}" "").jsonObject)
+            """{"messages":[{"role":"user","content":{"type":"image","data":"AAAA","mimeType":"image/jpeg"}}]}""").jsonObject)
         assertEquals("user: [image: image/jpeg, attachment 1]", prompt.text)
         assertEquals(1, prompt.attachments.size)
     }
 
     @Test fun placeholderOnlyContentStillCarriesStructuredContent() {
         fun result(items: String) = mcpToolResult(Json.parseToJsonElement(
-            " ""{"content":[$items],"structuredContent":{"k":1}}" "").jsonObject).text
-        assertEquals("[audio: audio/wav, attachment 1]\n{\"k\":1}", result(" ""{"type":"audio","data":"AAAA","mimeType":"audio/wav"}" ""))
-        assertEquals("[resource_link: file:///r.txt]\n{\"k\":1}", result(" ""{"type":"resource_link","uri":"file:///r.txt","name":"r.txt"}" ""))
-        assertEquals("[image: image/png, attachment 1]\n{\"k\":1}", result(" ""{"type":"image","data":"AAAA","mimeType":"image/png"}" ""))
+            """{"content":[$items],"structuredContent":{"k":1}}""").jsonObject).text
+        assertEquals("[audio: audio/wav, attachment 1]\n{\"k\":1}", result("""{"type":"audio","data":"AAAA","mimeType":"audio/wav"}"""))
+        assertEquals("[resource_link: file:///r.txt]\n{\"k\":1}", result("""{"type":"resource_link","uri":"file:///r.txt","name":"r.txt"}"""))
+        assertEquals("[image: image/png, attachment 1]\n{\"k\":1}", result("""{"type":"image","data":"AAAA","mimeType":"image/png"}"""))
         // 有正文时照旧只给正文,占位Speak明各占一行
-        assertEquals("found\n[audio: audio/wav, attachment 1]", result(" ""{"type":"text","text":"found"},{"type":"audio","data":"AAAA","mimeType":"audio/wav"}" ""))
+        assertEquals("found\n[audio: audio/wav, attachment 1]", result("""{"type":"text","text":"found"},{"type":"audio","data":"AAAA","mimeType":"audio/wav"}"""))
     }
 
     @Test fun unattendedExternalMcpCallIsNotAskedAndNotCalledByTheJudge() = runBlocking {
@@ -562,7 +562,7 @@ class McpClientTest {
     }
 
     @Test fun resolvesLocalDefsAndDefinitionsRefs() = runBlocking {
-        val ep = endpointWithSchema(" ""
+        val ep = endpointWithSchema("""
             {
               "type": "object",
               "${'$'}defs": {
@@ -581,7 +581,7 @@ class McpClientTest {
               },
               "required": ["filter"]
             }
-        " "".trimIndent())
+        """.trimIndent())
         val schema = parameters(toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(ep))))
         val text = schema.toString()
         assertFalse(text.contains("\$defs"))
@@ -598,7 +598,7 @@ class McpClientTest {
     }
 
     @Test fun cycleAndDanglingRefsFallBackToStringPreservingDescription() = runBlocking {
-        val ep = endpointWithSchema(" ""
+        val ep = endpointWithSchema("""
             {
               "type": "object",
               "${'$'}defs": {
@@ -615,7 +615,7 @@ class McpClientTest {
                 "dangling": {"${'$'}ref": "#/${'$'}defs/DoesNotExist", "description": "Fallback field"}
               }
             }
-        " "".trimIndent())
+        """.trimIndent())
         val schema = parameters(toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(ep))))
         assertFalse(schema.toString().contains("\$ref"))
         val props = schema["properties"]!!.jsonObject
@@ -627,7 +627,7 @@ class McpClientTest {
     }
 
     @Test fun flattensCombinatorsTypeArraysConstAndMissingItems() = runBlocking {
-        val ep = endpointWithSchema(" ""
+        val ep = endpointWithSchema("""
             {
               "type": "object",
               "allOf": [
@@ -646,13 +646,13 @@ class McpClientTest {
                 "optText": {"anyOf": [{"type": "string"}, {"type": "null"}]}
               }
             }
-        " "".trimIndent())
+        """.trimIndent())
         val schema = parameters(toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(ep))))
         val text = schema.toString()
         assertFalse(text.contains("allOf"))
         assertFalse(text.contains("oneOf"))
         assertFalse(text.contains("anyOf"))
-        assertFalse(text.contains("\"const\" "))
+        assertFalse(text.contains("\"const\""))
         val props = schema["properties"]!!.jsonObject
         assertTrue(props.containsKey("extra"))
         assertEquals(listOf("extra"), schema["required"]!!.jsonArray.map { it.jsonPrimitive.content })
@@ -669,7 +669,7 @@ class McpClientTest {
     }
 
     @Test fun capsDeeplyNestedRefSchemas() = runBlocking {
-        val ep = endpointWithSchema(" ""
+        val ep = endpointWithSchema("""
             {
               "type": "object",
               "${'$'}defs": {
@@ -686,14 +686,14 @@ class McpClientTest {
               },
               "properties": {"deep": {"${'$'}ref": "#/${'$'}defs/L1"}}
             }
-        " "".trimIndent())
+        """.trimIndent())
         val schema = parameters(toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(ep))))
         assertFalse(schema.toString().contains("\$ref"))
         assertEquals("object", schema["properties"]!!.jsonObject["deep"]!!.jsonObject["type"]!!.jsonPrimitive.content)
     }
 
     @Test fun normalizesRealisticNotionStyleSchemaWithoutDanglingPointers() = runBlocking {
-        val ep = endpointWithSchema(" ""
+        val ep = endpointWithSchema("""
             {
               "${'$'}schema": "https://json-schema.org/draft/2020-12/schema",
               "type": "object",
@@ -720,7 +720,7 @@ class McpClientTest {
               },
               "additionalProperties": false
             }
-        " "".trimIndent())
+        """.trimIndent())
         val schema = parameters(toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(ep))))
         val text = schema.toString()
         assertFalse(text.contains("\$schema"))
@@ -735,7 +735,7 @@ class McpClientTest {
     }
 
     @Test fun topLevelRequiredOnlyOneOfDoesNotForceFirstBranchRequired() = runBlocking {
-        val ep = endpointWithSchema(" ""
+        val ep = endpointWithSchema("""
             {
               "type": "object",
               "properties": {
@@ -747,7 +747,7 @@ class McpClientTest {
                 {"required": ["mode"]}
               ]
             }
-        " "".trimIndent())
+        """.trimIndent())
         val schema = parameters(toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(ep))))
         assertFalse(schema.toString().contains("oneOf"))
         assertEquals(emptyList<String>(), schema["required"]!!.jsonArray.map { it.jsonPrimitive.content })
@@ -757,7 +757,7 @@ class McpClientTest {
     }
 
     @Test fun discriminatedUnionMergesCollidingPropertySchemasWithoutLockingFirstBranch() = runBlocking {
-        val ep = endpointWithSchema(" ""
+        val ep = endpointWithSchema("""
             {
               "type": "object",
               "properties": {
@@ -784,7 +784,7 @@ class McpClientTest {
               },
               "required": ["parent"]
             }
-        " "".trimIndent())
+        """.trimIndent())
         val schema = parameters(toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(ep))))
         val parent = schema["properties"]!!.jsonObject["parent"]!!.jsonObject
         val typeEnum = parent["properties"]!!.jsonObject["type"]!!.jsonObject["enum"]!!.jsonArray.map { it.jsonPrimitive.content }
@@ -793,7 +793,7 @@ class McpClientTest {
     }
 
     @Test fun refMergesSiblingKeywordsAndPrefersUsageDescription() = runBlocking {
-        val ep = endpointWithSchema(" ""
+        val ep = endpointWithSchema("""
             {
               "type": "object",
               "${'$'}defs": {
@@ -821,7 +821,7 @@ class McpClientTest {
                 }
               }
             }
-        " "".trimIndent())
+        """.trimIndent())
         val schema = parameters(toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(ep))))
         val props = schema["properties"]!!.jsonObject
         assertEquals("Specific author ID", props["authorId"]!!.jsonObject["description"]!!.jsonPrimitive.content)

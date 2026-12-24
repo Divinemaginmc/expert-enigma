@@ -8,7 +8,7 @@ internal fun List<Message>.withoutRuntime(): List<Message> = map(ContextBuilder:
 
 /** Messages的Text(不含运行时Status):Context拆掉外壳只留正文,其余原样。 */
 internal fun Message.plainText(): String = ContextBuilder.withoutRuntimeState(this).let { m ->
-    ContextBuilder.bodyOf(m) ?: m.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+    ContextBuilder.bodyOf(m) ?: m.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
 }
 
 /** 某种Context的正文,按出现顺序。 */

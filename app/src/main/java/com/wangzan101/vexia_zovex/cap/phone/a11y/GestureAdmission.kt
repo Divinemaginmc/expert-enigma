@@ -16,7 +16,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** 系统拒收", "or回报手势被Cancel(App 收到的是Cancel,不会当成Tap)时可以Use通道。窗口过期", "Queue超时等也没Send,但不能再用旧坐标。 */
+/** 系统拒收、or回报手势被Cancel(App 收到的是Cancel,不会当成Tap)时可以Use通道。窗口过期、Queue超时等也没Send,但不能再用旧坐标。 */
 internal enum class GestureDelivery {
     BLOCKED, NOT_SENT, UNCONFIRMED, COMPLETED;
 

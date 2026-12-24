@@ -134,7 +134,7 @@ fun BackupScreen(onBack: () -> Unit) {
     }
 
     PageScaffold(stringResource(R.string.backup_title), onBack) {
-        // 一张卡:Export(不加密的提醒压成它Down面一行)", "Import", "What is included;Uninstall前先Export写在脚注
+        // 一张卡:Export(不加密的提醒压成它Down面一行)、Import、What is included;Uninstall前先Export写在脚注
         GroupCard(note = stringResource(R.string.backup_restart_note)) {
             ListRow(
                 VexiaZovexIcons.Share, stringResource(R.string.backup_export), stringResource(R.string.backup_export_sub),
@@ -223,7 +223,7 @@ fun BackupRestoredDialog(manifest: BackupManifest, onCloseApp: () -> Unit) {
     )
 }
 
-/** ImportError时给User看的一句话：备份FromUpdate的 Vexia Zovex", "超过LargeSmallUp限时给本地化Notes，其余沿用引擎的Speak明。 */
+/** ImportError时给User看的一句话：备份FromUpdate的 Vexia Zovex、超过LargeSmallUp限时给本地化Notes，其余沿用引擎的Speak明。 */
 private fun backupErrorText(context: android.content.Context, e: BackupException): String = when (e) {
     is BackupFromNewerAppException -> context.getString(R.string.backup_from_newer_app)
     is BackupTooLargeException -> context.getString(R.string.backup_import_too_large, e.limitBytes / (1024 * 1024))

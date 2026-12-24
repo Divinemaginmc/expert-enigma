@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.cap.phone.shell.ShellClip.Restore
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** PasteInputUseClipboard", "再还原:读不到绝不当成空的,Clipboard不是 Vexia Zovex 的就不动。 */
+/** PasteInputUseClipboard、再还原:读不到绝不当成空的,Clipboard不是 Vexia Zovex 的就不动。 */
 class ShellClipTest {
     @Test fun readDistinguishesEmptyFromUnreadable() {
         assertEquals(Read.Has, ShellClip.read(clipPresent = true, hasPrimaryClip = true, descriptionPresent = true))
@@ -19,7 +19,7 @@ class ShellClipTest {
     @Test fun restoreOnlyTouchesOursOrEmpty() {
         assertEquals(Restore.PutBack, ShellClip.restore(priorEmpty = false, now = Now.Ours))
         assertEquals(Restore.Clear, ShellClip.restore(priorEmpty = true, now = Now.Ours))
-        // UserMedium途Copy了别的", "or此刻读不到:不动
+        // UserMedium途Copy了别的、or此刻读不到:不动
         for (prior in listOf(true, false)) {
             assertEquals(Restore.Leave, ShellClip.restore(prior, Now.Other))
             assertEquals(Restore.Leave, ShellClip.restore(prior, Now.Unreadable))

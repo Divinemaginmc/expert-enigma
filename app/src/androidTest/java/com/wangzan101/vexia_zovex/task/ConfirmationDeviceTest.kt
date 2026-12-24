@@ -32,8 +32,8 @@ import com.wangzan101.vexia_zovex.task.TaskEnvironment
 
 /**
  * 真机Test:ScriptModel在Virtual display的Settings里申报一次花钱的Actions(只是申报,从不真的去做;只有花钱要Approve,申报都带金额),
- * 检查High优先级Notifications的Title", "正文和「Approve」「Decline」按钮,以及Decline", "Approve", "评测AutomaticRefuse三条路。
- * 需要Built-in helper在运行", "Vexia Zovex Accessibility serviceOn。
+ * 检查High优先级Notifications的Title、正文和「Approve」「Decline」按钮,以及Decline、Approve、评测AutomaticRefuse三条路。
+ * 需要Built-in helper在运行、Vexia Zovex Accessibility serviceOn。
  */
 @RunWith(AndroidJUnit4::class)
 class ConfirmationDeviceTest {
@@ -83,10 +83,10 @@ class ConfirmationDeviceTest {
     private fun startAndRequest() {
         TaskService.start(context, "Test确认关卡")
         assertEquals(1, model.awaitCall().number)
-        model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
+        model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
         assertEquals(2, model.awaitCall().number)
         appTask = shell.topTaskId(testTasks.agentDisplayId.value)
-        model.feed("request_confirmation", " ""{"action":"order","target":"Test项","content":"买Test项\n第二行","amount":"¥25","app":"$SETTINGS"}" "")
+        model.feed("request_confirmation", """{"action":"order","target":"Test项","content":"买Test项\n第二行","amount":"¥25","app":"$SETTINGS"}""")
         awaitState { it is TaskState.WaitingConfirmation }
     }
 
@@ -122,7 +122,7 @@ class ConfirmationDeviceTest {
         val result = lastToolResult(model.awaitCall())
         assertTrue(result, "confirmation_declined" in result)
         assertEquals(true, pollUntil(3_000) { if (attention() == null) true else null })
-        model.feed("end_not_done", " ""{"message":"UserNoneApprovePlace order,None做这一步"}" "")
+        model.feed("end_not_done", """{"message":"UserNoneApprovePlace order,None做这一步"}""")
         val end = pollUntil(15_000) { DeviceTaskState.state.value.takeIf { !it.running() } }
         assertTrue(end.toString(), end is TaskState.Failed && "UserNoneApprovePlace order" in end.reason)
     }
@@ -137,7 +137,7 @@ class ConfirmationDeviceTest {
         assertTrue(result, "\"approved\":true" in result)
         assertTrue(DeviceTaskState.state.value.toString(), DeviceTaskState.state.value !is TaskState.WaitingConfirmation)
         // Approve之后不真的去做:直接Until
-        model.feed("end_not_done", " ""{"message":"Test到此为止"}" "")
+        model.feed("end_not_done", """{"message":"Test到此为止"}""")
         pollUntil(15_000) { DeviceTaskState.state.value.takeIf { !it.running() } }
     }
 
@@ -146,13 +146,13 @@ class ConfirmationDeviceTest {
         testTasks.evalHooks.autoDecideConfirmation = { false }
         TaskService.start(context, "Test确认关卡")
         assertEquals(1, model.awaitCall().number)
-        model.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
+        model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
         assertEquals(2, model.awaitCall().number)
         appTask = shell.topTaskId(testTasks.agentDisplayId.value)
-        model.feed("request_confirmation", " ""{"action":"send","target":"Test","content":"转账","amount":"¥25","app":"$SETTINGS"}" "")
+        model.feed("request_confirmation", """{"action":"send","target":"Test","content":"转账","amount":"¥25","app":"$SETTINGS"}""")
         val result = lastToolResult(model.awaitCall())
         assertTrue(result, "confirmation_declined" in result)
-        model.feed("end_not_done", " ""{"message":"NoneApprove"}" "")
+        model.feed("end_not_done", """{"message":"NoneApprove"}""")
         val end = pollUntil(15_000) { DeviceTaskState.state.value.takeIf { !it.running() } }
         assertTrue(end.toString(), end is TaskState.Failed)
     }
@@ -166,7 +166,7 @@ class ConfirmationDeviceTest {
         TaskService.decline(context, ConfirmationNotifier.requestKey(DeviceTaskState.state.value as TaskState.WaitingConfirmation))
         assertTrue(lastToolResult(model.awaitCall()).contains("confirmation_declined"))
         // Use一类动作再申报一次(同类同 App 被拒过就不会再问)
-        model.feed("request_confirmation", " ""{"action":"submit","target":"Test项","content":"SubmitTest项","amount":"¥25","app":"$SETTINGS"}" "")
+        model.feed("request_confirmation", """{"action":"submit","target":"Test项","content":"SubmitTest项","amount":"¥25","app":"$SETTINGS"}""")
         awaitState { it is TaskState.WaitingConfirmation && it.request.action.name == "submit" }
         pollUntil(5_000) { attention()?.takeIf { it.extras.getCharSequence(Notification.EXTRA_TITLE).toString() == "Needed your OK:Submit" } }
         runCatching { firstApprove.send() } // 旧按钮可能已被系统作废,作废也算Pass

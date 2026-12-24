@@ -23,11 +23,11 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** 选Medium的路线和本次原话里的槽Value(按 `{1}`", "`{2}` 的顺序)。 */
+/** 选Medium的路线和本次原话里的槽Value(按 `{1}`、`{2}` 的顺序)。 */
 data class RouteChoice(val route: Route, val slots: List<String>)
 
 /**
- * 任务From时找一条以往OK的路线:先按 App 与字面相似度取候选,再用一次Model calls(None候选", "or只有一条Don’t send参数且逐字就是原话的就不调)选定并抽出槽Value。
+ * 任务From时找一条以往OK的路线:先按 App 与字面相似度取候选,再用一次Model calls(None候选、or只有一条Don’t send参数且逐字就是原话的就不调)选定并抽出槽Value。
  * 代码再核一遍:槽Value个数要对,且每个都是本次原话里逐字出现的一段。[store] 也供循环Update路线计数。
  */
 class RouteMatcher(
@@ -53,11 +53,11 @@ class RouteMatcher(
     suspend fun choose(goal: String): RouteChoice? {
         val list = candidates(goal)
         if (list.isEmpty()) return null
-        // 抽槽", "核对按原字(Mini apps页面填进来的Value带着Mark,见 PageValues);交给Model的照旧是带Mark的原话,出口处Package成Data
+        // 抽槽、核对按原字(Mini apps页面填进来的Value带着Mark,见 PageValues);交给Model的照旧是带Mark的原话,出口处Package成Data
         val words = PageValues.plain(goal)
-        // 参数可由原话唯一Confirm", "填回模板正OK是原话的路线
+        // 参数可由原话唯一Confirm、填回模板正OK是原话的路线
         val choices = list.mapNotNull { route -> RouteSlots.extract(route, words)?.let { validated(route, it, words) } }
-        // 只有一条", "而且None参数", "模板逐字就是原话:None再问Model选哪条(回放每一步照样核对,对不UpHand backModel)。
+        // 只有一条、而且None参数、模板逐字就是原话:None再问Model选哪条(回放每一步照样核对,对不UpHand backModel)。
         // 有参数的照旧问:槽Value可能把多出来的要求整个吞进去(「写{1}」对Up「写买牛奶然后Share给张三」)
         choices.singleOrNull()?.takeIf { it.route.slots == 0 }?.let {
             onDecision("single")
@@ -65,7 +65,7 @@ class RouteMatcher(
         }
         if (decision != null) {
             // 只把参数可由原话唯一Confirm的路线交给Decision model,None它GenerateText。
-            // 歧义模板", "None匹配", "ServerErroror不Confirm均保留原Model抽取和原来的严格校验。
+            // 歧义模板、None匹配、ServerErroror不Confirm均保留原Model抽取和原来的严格校验。
             if (choices.isNotEmpty()) {
                 val routesById = choices.mapIndexed { i, c -> "route_$i" to c }.toMap()
                 val options = routesById.mapValues { it.value.route.template } +
@@ -112,7 +112,7 @@ class RouteMatcher(
         } catch (e: Exception) {
             return null
         }
-        return parse(reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }, list, words)
+        return parse(reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }, list, words)
     }
 
     companion object {
@@ -150,7 +150,7 @@ class RouteMatcher(
             // (「张三」不能从「张三丰」里抠出来)
             if (slots.any { it.isBlank() || occurrences(goal, it) != 1 }) return null
             var unknown = false
-            val filled = SLOT_N.replace(PageValues.plain(route.template)) { m -> slots.getOrNull(m.groupValues[1].toInt() - 1) ?: run { unknown = true; " " } }
+            val filled = SLOT_N.replace(PageValues.plain(route.template)) { m -> slots.getOrNull(m.groupValues[1].toInt() - 1) ?: run { unknown = true; "" } }
             if (unknown || squash(filled) != squash(goal)) return null
             return RouteChoice(route, slots)
         }

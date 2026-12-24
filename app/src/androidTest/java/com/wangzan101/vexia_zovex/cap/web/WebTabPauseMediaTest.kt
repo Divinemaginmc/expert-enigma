@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.coroutines.resume
 
-/** 真机Test:标签还留着", "界面UpNone地方关它的Sound时,让页面里的媒体Stop来(LeaveBrowser页用)。 */
+/** 真机Test:标签还留着、界面UpNone地方关它的Sound时,让页面里的媒体Stop来(LeaveBrowser页用)。 */
 @RunWith(AndroidJUnit4::class)
 class WebTabPauseMediaTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
@@ -64,7 +64,7 @@ class WebTabPauseMediaTest {
             "w(document);return n})()",
     )).jsonPrimitive.int
 
-    /** 两个Audio此刻的Status,诊断用:Pause了None", "错误码", "readyState", "播到第几秒。 */
+    /** 两个Audio此刻的Status,诊断用:Pause了None、错误码、readyState、播到第几秒。 */
     private suspend fun states(): String = js(
         "(function(){var f=document.querySelector('iframe'),b=f&&f.contentDocument?f.contentDocument.getElementById('b'):null;" +
             "function s(x){return x?[x.paused,x.error?x.error.code:0,x.readyState,Math.floor(x.currentTime*10)]:null}" +

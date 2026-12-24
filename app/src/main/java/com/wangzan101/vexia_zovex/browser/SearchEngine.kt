@@ -22,7 +22,7 @@ sealed interface SearchEngineSpec {
     fun queryOf(url: String): String?
 
     companion object {
-        /** URL是 [engines] 里哪个引擎的Search results页", "搜的是什么;都不是为 null。只解码一次。 */
+        /** URL是 [engines] 里哪个引擎的Search results页、搜的是什么;都不是为 null。只解码一次。 */
         fun match(url: String, engines: List<SearchEngineSpec>): Pair<SearchEngineSpec, String>? =
             engines.firstNotNullOfOrNull { e -> e.queryOf(url)?.let { e to it } }
 
@@ -70,7 +70,7 @@ data class CustomSearchEngine private constructor(
     override val displayName: String get() = name
 
     private val prefix = template.substringBefore(PLACEHOLDER)
-    private val suffix = template.substringAfter(PLACEHOLDER, " ")
+    private val suffix = template.substringAfter(PLACEHOLDER, "")
 
     override fun searchUrl(query: String): String =
         template.replace(PLACEHOLDER, URLEncoder.encode(query.trim(), "UTF-8"))
@@ -86,7 +86,7 @@ data class CustomSearchEngine private constructor(
         return decode(raw)
     }
 
-    /** 模板后半段出现的Location:后面得是结尾", "`&` or `#`,免得Search词里正OK也有这一段时截错。 */
+    /** 模板后半段出现的Location:后面得是结尾、`&` or `#`,免得Search词里正OK也有这一段时截错。 */
     private fun suffixStart(rest: String): Int? {
         var from = 0
         while (true) {
@@ -101,11 +101,11 @@ data class CustomSearchEngine private constructor(
     companion object {
         const val PLACEHOLDER = "%s"
 
-        /** 按UserInput的Name和URL建一个;Name为空", "URL不是 http(s) or不是正OK一个占位符时为 null。 */
+        /** 按UserInput的Name和URL建一个;Name为空、URL不是 http(s) or不是正OK一个占位符时为 null。 */
         fun create(name: String, template: String): CustomSearchEngine? =
             create("custom:" + UUID.randomUUID(), name, template)
 
-        /** 从存Down的Content还原;不合法(旧Versions", "Files被Change坏)时为 null。 */
+        /** 从存Down的Content还原;不合法(旧Versions、Files被Change坏)时为 null。 */
         internal fun create(id: String, name: String, template: String): CustomSearchEngine? {
             val n = name.trim()
             val t = template.trim()

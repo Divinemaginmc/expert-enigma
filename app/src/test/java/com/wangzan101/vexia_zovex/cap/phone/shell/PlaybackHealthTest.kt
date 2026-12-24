@@ -9,12 +9,12 @@ class PlaybackHealthTest {
     @Test
     fun headStallNeedsFrozenHeadAndLiveAudio() {
         val d = ShellCallAudio.PlaybackDiagnostics()
-        // NonePlay头观测", "NoneData:不算死
+        // NonePlay头观测、NoneData:不算死
         assertFalse(d.headStalled(10_000))
 
         d.recordWrite(480, 1_000)
         d.recordPlaybackHead(0, 1_000)
-        // Data在走", "头冻了 500ms:还没到阈Value
+        // Data在走、头冻了 500ms:还没到阈Value
         assertFalse(d.headStalled(1_500))
         // 头冻满 1s:死
         assertTrue(d.headStalled(2_100))
@@ -30,7 +30,7 @@ class PlaybackHealthTest {
         d.recordWrite(480, 1_000) // 240 帧进了 track
         d.recordPlaybackHead(240, 1_100) // 全播完了
         d.recordWrite(960, 1_200) // 又进 480 帧
-        // Data早停了,但 track 里还压着 480 帧没播", "头也不动:静默死
+        // Data早停了,但 track 里还压着 480 帧没播、头也不动:静默死
         assertTrue(d.headStalled(9_000))
     }
 
@@ -39,7 +39,7 @@ class PlaybackHealthTest {
         val d = ShellCallAudio.PlaybackDiagnostics()
         d.recordWrite(480, 1_000)
         d.recordPlaybackHead(240, 1_100)
-        // 播完", "NoneNewData:Works静默,不是死
+        // 播完、NoneNewData:Works静默,不是死
         assertFalse(d.headStalled(9_000))
     }
 

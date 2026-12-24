@@ -40,11 +40,11 @@ data class DeskNotice(val conversationId: String, val title: String, val text: S
 
 /**
  * None入口在线时前台的兜底:收尾了的汇报作为一行前台回话(`status = desk_report`)写回会话;哪些再发一条Notifications由
- * [ReportPolicy.notifies] 定(收尾了的", "前置条件不满足的发;From", "Queue", "进度不发;要Answer", "确认", "接管的由任务自己那条
+ * [ReportPolicy.notifies] 定(收尾了的、前置条件不满足的发;From、Queue、进度不发;要Answer、确认、接管的由任务自己那条
  * 带按钮的Notifications提醒,这里不再发)。
- * 写哪些行:只写收尾的——Done写Background给的完整结果原文,Could not finish it写「这件:Could not finish it…」一句。From", "Queue", "进度", "Needs you不写
- * (Chat页的进度条和问题卡看的是任务的RealtimeStatus,不靠会话里的行)。写Down的行带Up那件任务Recent一轮Export的Files", "存和写过的Mini apps", "Generate的图和音Video([taskOutput]),
- * Open会话时Down面出Files卡片", "Mini apps卡片", "Photo和音Video,和页面开着时写的一样。前台正跟着的那次运行收尾时任务不再自己发「Task done」
+ * 写哪些行:只写收尾的——Done写Background给的完整结果原文,Could not finish it写「这件:Could not finish it…」一句。From、Queue、进度、Needs you不写
+ * (Chat页的进度条和问题卡看的是任务的RealtimeStatus,不靠会话里的行)。写Down的行带Up那件任务Recent一轮Export的Files、存和写过的Mini apps、Generate的图和音Video([taskOutput]),
+ * Open会话时Down面出Files卡片、Mini apps卡片、Photo和音Video,和页面开着时写的一样。前台正跟着的那次运行收尾时任务不再自己发「Task done」
  * ([DeskRegistry.reportsEnding]),所以一件任务办完只有这一条。
  * 只有这条会话None入口接着时才会走到这里(User没在看它),所以不管 Vexia Zovex 在不在前台都发。
  */
@@ -59,7 +59,7 @@ class DeskNotifier(
         val outcome = rowText(report)
         if (outcome != null) withContext(Dispatchers.IO) {
             val output = taskOutput(conversations, event.taskId)
-            conversations.append(conversationId, Turn(userText = " ", outcome = outcome, status = STATUS,
+            conversations.append(conversationId, Turn(userText = "", outcome = outcome, status = STATUS,
                 runId = DeskTurn.RUN_PREFIX + UUID.randomUUID(), deskTasks = listOf(event.taskId), miniapps = output.miniapps,
                 photos = output.photos, videos = output.videos, audios = output.audios), output.files)
         }
@@ -78,7 +78,7 @@ class DeskNotifier(
 
         /**
          * 收尾的汇报写回会话的那一行:Done是完整结果原文(结果为空时退回「这件:Done」),Stop的是补写的交代原文,Could not finish it是「这件:…」一句再接Up已做完的进度;
-         * From", "Queue", "进度", "Needs you不写行,为 null。
+         * From、Queue、进度、Needs you不写行,为 null。
          */
         fun rowText(report: DeskReport): String? = when (val event = report.event) {
             is DeskEvent.Succeeded -> event.answer.trim().ifBlank { tr(R.string.desk_report_line, report.title, line(event)) }
@@ -90,9 +90,9 @@ class DeskNotifier(
         }
 
         /**
-         * Background任务 [taskId](它的子会话)Recent一轮留Down的", "汇报那一行跟着画出来的东西:Export的Files(Files卡片),
-         * 存的Mini apps和写进Mini apps的几批(Mini apps卡片", "「已记进…」那一行),Generate的图和音Video(Photo格子", "音Video卡片)。
-         * 汇报时就记进汇报那一轮,任务之后被续聊也不会变成New一轮的东西。None", "读不到时为空。要读盘,别在主线程调。
+         * Background任务 [taskId](它的子会话)Recent一轮留Down的、汇报那一行跟着画出来的东西:Export的Files(Files卡片),
+         * 存的Mini apps和写进Mini apps的几批(Mini apps卡片、「已记进…」那一行),Generate的图和音Video(Photo格子、音Video卡片)。
+         * 汇报时就记进汇报那一轮,任务之后被续聊也不会变成New一轮的东西。None、读不到时为空。要读盘,别在主线程调。
          */
         fun taskOutput(conversations: ConversationStore, taskId: String): TaskOutput =
             runCatching { conversations.records(taskId).lastOrNull() }.getOrNull()

@@ -197,7 +197,7 @@ class VoiceInputUnifiedTest {
     @Test fun `selecting STT model does not probe other protocols`() {
         val server = MockWebServer().apply { start() }
         try {
-            server.enqueue(MockResponse().setResponseCode(200).setBody(" ""{"text":"hello"}" ""))
+            server.enqueue(MockResponse().setResponseCode(200).setBody("""{"text":"hello"}"""))
             val provider = voiceTestProvider(baseUrl = server.url("/v1").toString().trimEnd('/'))
             val source = FakeVoiceProviderAccountSource(provider)
             val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = true)
@@ -271,7 +271,7 @@ class VoiceInputUnifiedTest {
         )
     }
 
-    /** Remember Auto 开会话时实际走到哪个适配器", "带什么Language;备援链开会话不经 [SttAdapter.start],所以这里有Records就Speak明没走链。 */
+    /** Remember Auto 开会话时实际走到哪个适配器、带什么Language;备援链开会话不经 [SttAdapter.start],所以这里有Records就Speak明没走链。 */
     private class RecordingAdapter(override val protocol: SttProtocol) : com.wangzan101.vexia_zovex.voice.model.adapters.SttAdapter {
         val started = mutableListOf<Pair<String, String?>>()
         override fun spec(model: com.wangzan101.vexia_zovex.voice.model.ResolvedVoiceModel): SpeechEngineSpec =
@@ -286,7 +286,7 @@ class VoiceInputUnifiedTest {
             return FakeSpeechSession()
         }
         override fun utterance(context: Context, model: com.wangzan101.vexia_zovex.voice.model.ResolvedVoiceModel, language: String?):
-            com.wangzan101.vexia_zovex.voice.model.adapters.UtteranceTranscribe = { " " }
+            com.wangzan101.vexia_zovex.voice.model.adapters.UtteranceTranscribe = { "" }
     }
 
     private class AutoFixture {

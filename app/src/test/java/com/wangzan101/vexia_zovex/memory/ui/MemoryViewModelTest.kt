@@ -56,7 +56,7 @@ class MemoryViewModelTest {
         assertEquals("You在 10 月 23 日Speak：『以后点外卖都不要香菜』", vm.ui.value.rows.first { it.kind == MemoryKind.preference }.source)
     }
 
-    /** How-tos是User亲口要求的,和Preferences一样直接Remember", "列在Memory里,不等批准。 */
+    /** How-tos是User亲口要求的,和Preferences一样直接Remember、列在Memory里,不等批准。 */
     @Test fun proceduresAreListedWithoutApproval() = runTest {
         val vm = vm()
         runCurrent()
@@ -67,7 +67,7 @@ class MemoryViewModelTest {
         val vm = vm()
         vm.search("咖啡"); runCurrent()
         assertEquals(listOf("User喝咖啡不加糖"), vm.ui.value.rows.map { it.content })
-        vm.search(" "); runCurrent()
+        vm.search(""); runCurrent()
         // 空查询按UpdateTime倒序(How-tos也在里面)
         assertEquals(4, vm.ui.value.rows.size)
     }

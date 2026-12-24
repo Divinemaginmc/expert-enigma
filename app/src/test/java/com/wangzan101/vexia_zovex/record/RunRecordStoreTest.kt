@@ -31,17 +31,17 @@ class RunRecordStoreTest {
         val dir = tmp.root.resolve("files/runs/$id").also { it.mkdirs() }
         val events = dir.resolve("events.jsonl")
         val log = buildString {
-            appendLine(" ""{"type":"task_started","atMs":1,"goal":"private goal","model":"main"}" "")
+            appendLine("""{"type":"task_started","atMs":1,"goal":"private goal","model":"main"}""")
             for (step in 1..78) {
                 if (step == 42) {
-                    appendLine(" ""{"type":"compressed","atMs":420,"foldedSteps":16}" "")
-                    appendLine(" ""{"type":"model_reply","atMs":421,"step":42,"role":"light_rejected","text":"private reply","inputTokens":null,"cachedTokens":null}" "")
+                    appendLine("""{"type":"compressed","atMs":420,"foldedSteps":16}""")
+                    appendLine("""{"type":"model_reply","atMs":421,"step":42,"role":"light_rejected","text":"private reply","inputTokens":null,"cachedTokens":null}""")
                 }
-                appendLine(" ""{"type":"model_reply","atMs":${step * 10 + 2},"step":$step,"inputTokens":200,"cachedTokens":${if (step == 1) 0 else 128},"outputTokens":4,"argsJson":"private arguments"}" "")
+                appendLine("""{"type":"model_reply","atMs":${step * 10 + 2},"step":$step,"inputTokens":200,"cachedTokens":${if (step == 1) 0 else 128},"outputTokens":4,"argsJson":"private arguments"}""")
             }
-            appendLine(" ""{"type":"tool_result","atMs":783,"step":78,"resultJson":"private content","screenshotId":1}" "")
-            appendLine(" ""{"type":"compressed","atMs":784,"foldedSteps":20}" "")
-            appendLine(" ""{"type":"task_ended","atMs":785,"outcome":"cancelled","answerOrReason":"private answer"}" "")
+            appendLine("""{"type":"tool_result","atMs":783,"step":78,"resultJson":"private content","screenshotId":1}""")
+            appendLine("""{"type":"compressed","atMs":784,"foldedSteps":20}""")
+            appendLine("""{"type":"task_ended","atMs":785,"outcome":"cancelled","answerOrReason":"private answer"}""")
         }
         events.writeText(log)
 
@@ -55,8 +55,8 @@ class RunRecordStoreTest {
         assertEquals("light_rejected", replies[41].getValue("role").jsonPrimitive.content)
         assertEquals("128", replies.last().getValue("cachedTokens").jsonPrimitive.content)
         assertEquals("200", replies.last().getValue("inputTokens").jsonPrimitive.content)
-        assertEquals(Json.parseToJsonElement(" ""{"type":"compressed","atMs":420,"foldedSteps":16}" ""), rows[42])
-        assertEquals(Json.parseToJsonElement(" ""{"type":"compressed","atMs":784,"foldedSteps":20}" ""), rows[rows.lastIndex - 1])
+        assertEquals(Json.parseToJsonElement("""{"type":"compressed","atMs":420,"foldedSteps":16}"""), rows[42])
+        assertEquals(Json.parseToJsonElement("""{"type":"compressed","atMs":784,"foldedSteps":20}"""), rows[rows.lastIndex - 1])
         assertFalse(exported.contains("private"))
         assertFalse(exported.contains("screenshotId"))
         assertEquals(log, events.readText())
@@ -65,14 +65,14 @@ class RunRecordStoreTest {
     @Test fun usageLogMarksADamagedLineAndPreservesMissingCounters() {
         val s = store()
         val id = s.open("g").also { it.close() }.runId
-        tmp.root.resolve("files/runs/$id/events.jsonl").writeText(" ""
+        tmp.root.resolve("files/runs/$id/events.jsonl").writeText("""
             {"type":"model_reply","atMs":1,"step":1,"inputTokens":50}
             {"type":"tool_result","private":
             {"type":"compressed","atMs":3,"foldedSteps":1}
-        " "".trimIndent())
+        """.trimIndent())
         val rows = s.usageLog(id).trimEnd().lines().map { Json.parseToJsonElement(it).jsonObject }
         assertFalse(rows[0].containsKey("cachedTokens"))
-        assertEquals(Json.parseToJsonElement(" ""{"type":"unreadable_event","line":2}" ""), rows[1])
+        assertEquals(Json.parseToJsonElement("""{"type":"unreadable_event","line":2}"""), rows[1])
         assertEquals("compressed", rows[2].getValue("type").jsonPrimitive.content)
     }
 
@@ -85,14 +85,14 @@ class RunRecordStoreTest {
         h.event(RunEvent.ToolResult(clock, 1, "phone_observe", "{\"ok\":true}", null, 1))
         h.media(1, byteArrayOf(1, 2))
         h.event(RunEvent.Media(clock, 1, 1, "com.x"))
-        h.event(RunEvent.ModelReply(clock, 2, " ", "finish", "{}", 200, 20, null))
+        h.event(RunEvent.ModelReply(clock, 2, "", "finish", "{}", 200, 20, null))
         h.event(RunEvent.Verifier(clock, "pass", "{}"))
         clock += 5_000
         h.event(RunEvent.TaskEnded(clock, "succeeded", "25 度"))
         h.close()
 
         val dir = tmp.root.resolve("files/runs/${h.runId}")
-        assertTrue(h.runId, Regex(" ""\d{8}-\d{6}-[a-z0-9]{6}" "").matches(h.runId))
+        assertTrue(h.runId, Regex("""\d{8}-\d{6}-[a-z0-9]{6}""").matches(h.runId))
         assertTrue(dir.resolve("run.json").isFile)
         assertEquals(8, dir.resolve("events.jsonl").readLines().size)
         assertArrayEquals(byteArrayOf(1, 2, 9), dir.resolve("screens/0001.jpg").readBytes())
@@ -117,7 +117,7 @@ class RunRecordStoreTest {
         val s = store(keep = 1)
         val h = s.open("查天气")
         h.event(RunEvent.TaskStarted(clock, "查天气", "m1"))
-        h.event(RunEvent.ModelReply(clock + 2_000, 1, " ", null, null, 100, 10, null, 1_500, repliedAtMs = clock + 2_000))
+        h.event(RunEvent.ModelReply(clock + 2_000, 1, "", null, null, 100, 10, null, 1_500, repliedAtMs = clock + 2_000))
         h.event(RunEvent.TaskEnded(clock + 3_000, "succeeded", "晴"))
         h.close()
         val m = s.metrics.all().single()
@@ -239,7 +239,7 @@ class RunRecordStoreTest {
     @Test fun runJsonRefreshedBeforeClose() {
         val s = store()
         val h = s.open("g")
-        for (step in 1..RunHandle.SUMMARY_EVERY) h.event(RunEvent.ModelReply(clock, step, " ", "phone_observe", "{}", 10, 1, null))
+        for (step in 1..RunHandle.SUMMARY_EVERY) h.event(RunEvent.ModelReply(clock, step, "", "phone_observe", "{}", 10, 1, null))
         val deadline = System.currentTimeMillis() + 5_000
         while (s.list().single().steps < RunHandle.SUMMARY_EVERY && System.currentTimeMillis() < deadline) Thread.sleep(10)
         assertEquals(RunHandle.SUMMARY_EVERY, s.list().single().steps)

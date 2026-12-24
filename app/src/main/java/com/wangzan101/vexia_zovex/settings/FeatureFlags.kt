@@ -46,7 +46,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         edit.commit()
     }
 
-    /** 在 App 里Actions的节奏:Fast(Default)", "Standard", "Human-like(见 [OperatingPace])。 */
+    /** 在 App 里Actions的节奏:Fast(Default)、Standard、Human-like(见 [OperatingPace])。 */
     fun operatingPace(): OperatingPace = OperatingPace.parse(prefs.getString(OPERATING_PACE, null)) ?: OperatingPace.DEFAULT
 
     fun setOperatingPace(pace: OperatingPace) {
@@ -84,10 +84,10 @@ class FeatureFlags(private val prefs: SharedPreferences) {
             }
         }
 
-    /** 界面配色:Follow the system", "Always light", "Always dark(见 [ThemeMode])。界面跟着 [themeModeChanges] 当场Use,None重建。 */
+    /** 界面配色:Follow the system、Always light、Always dark(见 [ThemeMode])。界面跟着 [themeModeChanges] 当场Use,None重建。 */
     fun themeMode(): ThemeMode = ThemeMode.parse(prefs.getString(THEME_MODE, null))
 
-    /** Appearance的CurrentValue,之后每次Change动再发一次(Settings页Change的", "任务里Change的都一样)。 */
+    /** Appearance的CurrentValue,之后每次Change动再发一次(Settings页Change的、任务里Change的都一样)。 */
     fun themeModeChanges(): Flow<ThemeMode> = changes(setOf(THEME_MODE), ::themeMode)
 
     fun setThemeMode(mode: ThemeMode) {
@@ -152,7 +152,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     fun setPersona(on: Boolean) {
         prefs.edit().putBoolean(PERSONA, on).commit()
     }
-    /** Floating capsule:Turn off", "During tasks(Default)", "Always。 */
+    /** Floating capsule:Turn off、During tasks(Default)、Always。 */
     fun capsuleMode(): CapsuleMode = CapsuleMode.parse(prefs.getString(CAPSULE_MODE, null))
 
     fun setCapsuleMode(mode: CapsuleMode) {
@@ -222,7 +222,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     fun setCapsuleHoldToTalk(on: Boolean) { prefs.edit().putBoolean(CAPSULE_HOLD_TO_TALK, on).commit() }
     fun capsuleHoldToTalkChanges(): Flow<Boolean> = changes(setOf(CAPSULE_HOLD_TO_TALK), ::capsuleHoldToTalk)
 
-    /** 胶囊停在哪:Left边还是Right边", "High度占可摆范围的比例;没拖过时在RightUp角。 */
+    /** 胶囊停在哪:Left边还是Right边、High度占可摆范围的比例;没拖过时在RightUp角。 */
     fun capsuleDock(): CapsuleDock = CapsuleDock(
         if (prefs.getString(CAPSULE_SIDE, null) == DockSide.Left.name) DockSide.Left else DockSide.Right,
         prefs.getFloat(CAPSULE_HEIGHT, 0f).coerceIn(0f, 1f),
@@ -246,8 +246,8 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         const val PREFS = "feature_flags"
         private const val SPEED_FLAGS = "speed_flags"
         /**
-         * 提速开关DefaultValue的升级,各做一次(键Remember做过None)。以前分 v2–v5 逐项Open,v6 把六项(分级Reading the screen", "连续Actions", "按需View image", "
-         * 经验回放", "LargeSmallModel分工", "界面元素压成表)一起转正", "以前在调试版关掉过的一并Open,已覆盖前几次,只留这一条
+         * 提速开关DefaultValue的升级,各做一次(键Remember做过None)。以前分 v2–v5 逐项Open,v6 把六项(分级Reading the screen、连续Actions、按需View image、
+         * 经验回放、LargeSmallModel分工、界面元素压成表)一起转正、以前在调试版关掉过的一并Open,已覆盖前几次,只留这一条
          * (直接Open页面不动,仍在Experiments)。之后只有评测经 [setSpeed] 临时关掉它们做对比。
          */
         private val SPEED_UPGRADES: List<Pair<String, (SpeedFlags) -> SpeedFlags>> = listOf(

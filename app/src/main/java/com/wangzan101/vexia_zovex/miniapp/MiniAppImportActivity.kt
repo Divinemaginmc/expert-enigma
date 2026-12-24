@@ -21,7 +21,7 @@ import com.wangzan101.vexia_zovex.ui.theme.systemBarsFor
 
 /**
  * Add mini app（设计稿 §12.2）。三种来路：别的 App 用「Open方式」「Share」给的 `.vexia_zovexapp`（只收别的 App 的 content:// Address，
- * 见 [MiniAppTransfer.acceptsUri]），列表页「Import」选的Files，以及Apply内放Down的Package（Conversations里的Attachments", "DirectoryDownload的，
+ * 见 [MiniAppTransfer.acceptsUri]），列表页「Import」选的Files，以及Apply内放Down的Package（Conversations里的Attachments、DirectoryDownload的，
  * 见 [MiniAppTransfer.handoff]）。都先在Import页给人看，点了Add才装。
  */
 class MiniAppImportActivity : ComponentActivity() {

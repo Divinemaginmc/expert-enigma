@@ -30,12 +30,12 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.withPortRef
 import com.wangzan101.vexia_zovex.core.screen.uistate.DwellStop
 import com.wangzan101.vexia_zovex.core.screen.uistate.dwellStopped
 
-/** Copy", "剪切", "Paste。 */
+/** Copy、剪切、Paste。 */
 private val CLIPBOARD_KEYS = setOf("KeyC", "KeyX", "KeyV")
 
 /**
  * web_interact:按 action 校验参数(多给的参数报错,不默默Ignore),坐标按Recent一屏Use成 view 像素,
- * 稳定编号开着时两头的编号都先翻译成Port编号。组合键", "拖动", "Down拉Choose可能触发Submit,要按目标判不可逆。
+ * 稳定编号开着时两头的编号都先翻译成Port编号。组合键、拖动、Down拉Choose可能触发Submit,要按目标判不可逆。
  */
 internal object Interact : WebTool {
     override val verb = Verb.Interact
@@ -87,7 +87,7 @@ internal object Interact : WebTool {
                 if (combo.modifiers.any { it == KeyModifier.Control || it == KeyModifier.Meta } && combo.key.code in CLIPBOARD_KEYS) {
                     throw ArgError("key", "clipboard shortcuts (copy, cut, paste) are not allowed; use web_type_text to enter text")
                 }
-                // Enter一类的键可能Submit", "Use页:和Tap一样先补足这一页的停留
+                // Enter一类的键可能Submit、Use页:和Tap一样先补足这一页的停留
                 try { ctx.dwell?.before(port = w) } catch (e: DwellStop) { return dwellStopped(e) }
                 ctx.action(w.pressCombo(combo))
             }
@@ -111,7 +111,7 @@ internal object Interact : WebTool {
         }
     }
 
-    /** 一个落点:编号([refKey],snapshotId 共用)or 0–999 坐标;两样都给", "坐标只给一半时报错,都没给为 null。 */
+    /** 一个落点:编号([refKey],snapshotId 共用)or 0–999 坐标;两样都给、坐标只给一半时报错,都没给为 null。 */
     private suspend fun point(a: Args, ctx: ToolContext, refKey: String, xKey: String, yKey: String): WebPoint? {
         val ref = a.str(refKey)
         val x = a.coord(xKey); val y = a.coord(yKey)

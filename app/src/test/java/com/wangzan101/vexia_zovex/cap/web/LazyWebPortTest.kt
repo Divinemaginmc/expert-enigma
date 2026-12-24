@@ -36,7 +36,7 @@ class LazyWebPortTest {
         override suspend fun listApps(): List<Pair<String, String>> = emptyList()
         override suspend fun navigate(url: String, newTab: Boolean): NavResult {
             calls += "navigate $url"
-            return NavResult(TabInfo("t1", url, " ", true), true, 200, newTab, null)
+            return NavResult(TabInfo("t1", url, "", true), true, 200, newTab, null)
         }
         override suspend fun readPage(maxChars: Int, offset: Int, scrollLazy: Boolean) = PageText("u", "t", "正文", emptyList(), emptyList(), false, null)
         override suspend fun evaluate(script: String, timeoutMs: Long, args: kotlinx.serialization.json.JsonObject?): EvalJs = EvalJs.Ok("1", false)
@@ -58,7 +58,7 @@ class LazyWebPortTest {
         assertTrue(lazy.tabs().isEmpty())
         // Download还没接入:不论建没建都SpeakUnavailable
         assertTrue(runCatching { lazy.downloads() }.exceptionOrNull() is UnsupportedOperationException)
-        assertEquals(" ", lazy.readPage(100, 0, true).text)
+        assertEquals("", lazy.readPage(100, 0, true).text)
         assertEquals("no_tab_open", (lazy.evaluate("1", 5_000) as EvalJs.Failed).error)
         assertEquals(ActionResult.Failed("no_tab_open"), lazy.tapXY(1, 1))
         assertFalse(lazy.snapshot().hasWindow)

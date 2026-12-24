@@ -13,7 +13,7 @@ data class TeachRoute(
 ) {
     /**
      * 把「人的Actions」Edit成「Vexia Zovex 的How-tos」的Confirm性第一步:
-     * 回桌面", "找图标", "点开 App 这些只是为了让人进到 App 里,Skills里写成「启动/Switch/回到 <App>」。
+     * 回桌面、找图标、点开 App 这些只是为了让人进到 App 里,Skills里写成「启动/Switch/回到 <App>」。
      *
      * Speech input不到桌面时([launcherPackages] 为空)整段原样保留,不误删任何步骤。
      * Speech input不到Browser时只是不给角色Notes,不影响折叠。
@@ -40,7 +40,7 @@ data class TeachRoute(
                     viaLauncher = true
                     return@forEach
                 }
-                // 窗口本身不是Actions:它可能是负一屏", "Input法", "系统弹层,不能因此把那个Package当成这次要用的 App。
+                // 窗口本身不是Actions:它可能是负一屏、Input法、系统弹层,不能因此把那个Package当成这次要用的 App。
                 if (step.kind == TeachKind.Window) return@forEach
                 if (pkg == null) {
                     out += RouteStep(null, teachLine(step), step.kind)

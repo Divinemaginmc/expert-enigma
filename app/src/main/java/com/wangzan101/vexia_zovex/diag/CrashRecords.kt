@@ -5,9 +5,9 @@ import java.time.Instant
 
 /**
  * `files/crash/` Down的崩溃Records:一次崩溃一个Files `<毫秒Time>-<类别>.txt`,最多留 [MAX_FILES] 个。
- * Source有两处:进程里没接住的异常(全局 handler 当场写),和系统Remember的Up次进程怎么退出的(ANR", "native 崩溃", "Low内存被杀,
+ * Source有两处:进程里没接住的异常(全局 handler 当场写),和系统Remember的Up次进程怎么退出的(ANR、native 崩溃、Low内存被杀,
  * 启动时补记;[importExits] 按Time记到哪了,同一次退出只记一次)。
- * 同一份Records也用来数「短Time里连着崩」([inCrashLoop]):连着崩时启动不Automatic拉起渠道", "主动Capabilities这些Background活。
+ * 同一份Records也用来数「短Time里连着崩」([inCrashLoop]):连着崩时启动不Automatic拉起渠道、主动Capabilities这些Background活。
  */
 class CrashRecords(private val dir: File, private val clock: () -> Long = System::currentTimeMillis) {
 
@@ -91,7 +91,7 @@ class CrashRecords(private val dir: File, private val clock: () -> Long = System
         fun headline(error: Throwable): String {
             val root = generateSequence(error) { it.cause.takeIf { c -> c !== it } }.take(20).last()
             fun one(t: Throwable) = t.javaClass.name + (t.message?.lineSequence()?.firstOrNull()?.let { ": $it" }.orEmpty())
-            return one(error) + if (root !== error) " (caused by ${one(root)})" else " "
+            return one(error) + if (root !== error) " (caused by ${one(root)})" else ""
         }
     }
 }

@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * 收到过的一段NotificationsText。[title] 是会话的Name(人or群,or「到账Notifications」这类),[sender] 是群里Talk的人(None就是 null),
- * [text] 是那句话。Text都是别的 App", "别人写的。
+ * [text] 是那句话。Text都是别的 App、别人写的。
  *
  * [keyId] 是Notifications键的哈希([NoticeDedup.idOf],倒推不出原来的键),[sig] 是这一段Content的指纹,[styled] Speak它From带会话样式的Notifications:
  * 这三样只用来认「这条Notifications的这段话记过None」,存Down来之后重启也认得。
@@ -16,12 +16,12 @@ data class NoticeEntry(
     val title: String,
     val sender: String? = null,
     val text: String,
-    val keyId: String = " ",
+    val keyId: String = "",
     val sig: Int = 0,
     val styled: Boolean = false,
     /** 这一段已经做过分段归纳(第 1 级,见 [NoticeNotes]);归纳没成的也算做过,不再发。 */
     val noted: Boolean = false,
-    /** 群聊(true)", "私聊(false),看不出来为 null(见 [NoticeRecord.group])。 */
+    /** 群聊(true)、私聊(false),看不出来为 null(见 [NoticeRecord.group])。 */
     val group: Boolean? = null,
 )
 
@@ -33,18 +33,18 @@ data class NoticeEntry(
 data class NoticeJournalData(val version: Int = 1, val sinceMs: Long, val entries: List<NoticeEntry> = emptyList(), val cutMs: Long = 0)
 
 /**
- * Notifications日志(当日Messages归纳的第 0 级):收进来的每一段NotificationsText按TimeRemember(已经过了白名单", "筛选", "去重", "清洗", "拆分)。
- * 和 [NoticeInbox] 不同,User点开", "划掉Notifications之后这里的还在——「Today都收到了什么」读的是它。
+ * Notifications日志(当日Messages归纳的第 0 级):收进来的每一段NotificationsText按TimeRemember(已经过了白名单、筛选、去重、清洗、拆分)。
+ * 和 [NoticeInbox] 不同,User点开、划掉Notifications之后这里的还在——「Today都收到了什么」读的是它。
  *
- * 纯逻辑,不是线程安全的(在 ProactiveRuntime 那条串行协程Up用)。存不存盘", "什么时候存由Calls方定([data] 给出要存的Look,
+ * 纯逻辑,不是线程安全的(在 ProactiveRuntime 那条串行协程Up用)。存不存盘、什么时候存由Calls方定([data] 给出要存的Look,
  * 构造时给回来就接着Up次的)。锁屏期间不Read notifications(解锁后只补得回还留在Notifications栏里的),所以 [sinceMs] 记着这一份是从什么时候From记的,
- * 读的人要把「从几点起", "可能不全」Speak清楚。
+ * 读的人要把「从几点起、可能不全」Speak清楚。
  *
  * 只留Recent [keepMs] 的([expire];NoneNewNotifications来也要有人调),最多 [capacity] 条,满了丢最旧的。
  *
- * 同一条Notifications里同样的Content只记一次:带会话样式的Notifications每次Resend都带着前面几条Messages,按(谁Speak的", "Text", "Time)认;
- * 别的Notifications(WeChat", "QQ 每来一句把同一条NotificationsResend一遍)按会话名", "Talk人", "正文认,和这条NotificationsUp一次的一样就不记。
- * 认的依据([NoticeEntry.keyId]", "[NoticeEntry.sig])跟着条目存着,重启之后同一条Notifications原样Resend也不会再记一遍。
+ * 同一条Notifications里同样的Content只记一次:带会话样式的Notifications每次Resend都带着前面几条Messages,按(谁Speak的、Text、Time)认;
+ * 别的Notifications(WeChat、QQ 每来一句把同一条NotificationsResend一遍)按会话名、Talk人、正文认,和这条NotificationsUp一次的一样就不记。
+ * 认的依据([NoticeEntry.keyId]、[NoticeEntry.sig])跟着条目存着,重启之后同一条Notifications原样Resend也不会再记一遍。
  */
 class NoticeJournal(
     data: NoticeJournalData? = null,
@@ -54,7 +54,7 @@ class NoticeJournal(
 ) {
     private val entries = ArrayDeque<NoticeEntry>()
 
-    /** 这一份从什么时候From记(第一次建出来", "orUp次 [clear] 的Time)。 */
+    /** 这一份从什么时候From记(第一次建出来、orUp次 [clear] 的Time)。 */
     var sinceMs: Long = data?.sinceMs ?: clock()
         private set
 
@@ -81,7 +81,7 @@ class NoticeJournal(
 
     fun data(): NoticeJournalData = NoticeJournalData(sinceMs = sinceMs, entries = entries.toList(), cutMs = cutMs)
 
-    /** Remember一条已清洗", "拆OKRecords里New的Content。BackNew记了几段。 */
+    /** Remember一条已清洗、拆OKRecords里New的Content。BackNew记了几段。 */
     fun add(record: NoticeRecord): Int {
         val keyId = NoticeDedup.idOf(record.key)
         var added = 0
@@ -93,7 +93,7 @@ class NoticeJournal(
                 // 指纹只有 32 位,不同的两句会撞Up:撞Up了再比一遍原文(日志里留着原文),真一样才算记过
                 if (seen.any { it.sig == sig && it.sender == m.sender && it.text == m.text }) continue
                 entries += NoticeEntry(
-                    // Messages自己带的Time是发Notifications的 App 填的:None就用Notifications的SendTime,比Notifications还晚的(填错", "故意填到将来)也按Notifications的算,
+                    // Messages自己带的Time是发Notifications的 App 填的:None就用Notifications的SendTime,比Notifications还晚的(填错、故意填到将来)也按Notifications的算,
                     // 不然它过不了期,还会被算到将来的某一天里
                     record.packageName, m.atMs.takeIf { NoticeDedup.trusted(it, record.postedAtMs) }?.coerceAtMost(record.postedAtMs) ?: record.postedAtMs, record.title, m.sender, m.text,
                     keyId = keyId, sig = sig, styled = true, group = record.group,
@@ -126,7 +126,7 @@ class NoticeJournal(
     fun between(fromMs: Long, toMs: Long): List<NoticeEntry> = entries.filter { it.atMs in fromMs until toMs }.sortedBy { it.atMs }
 
     /**
-     * 一句分段归纳([DigestNote])是照着哪些Notifications写的:它只记了 App", "会话名和起止Time,None记是哪几段——所以给的是
+     * 一句分段归纳([DigestNote])是照着哪些Notifications写的:它只记了 App、会话名和起止Time,None记是哪几段——所以给的是
      * 这个 App 在 [fromMs] 到 [toMs](都含)之间的Notifications;[title] 不为 null 时只要这个会话的(按存句子时同样的办法从Title算出
      * 会话名来比,见 [ContactIdentity.displayName])。可能比当时依据的多几段(同一段Time里没被Quoted的)。由旧到New。
      */
@@ -178,14 +178,14 @@ class NoticeJournal(
     /** 过了保留期的去掉。有去掉的Back true。不只在来NewNotifications时调:NoneNewNotifications,到期的也得删。 */
     fun expire(): Boolean = removeBefore(clock() - keepMs)
 
-    /** [beforeMs] 之前的去掉(过了保留期的", "已经归纳完的那一天)。有去掉的Back true。 */
+    /** [beforeMs] 之前的去掉(过了保留期的、已经归纳完的那一天)。有去掉的Back true。 */
     fun removeBefore(beforeMs: Long): Boolean = entries.removeAll { it.atMs < beforeMs }
 
-    /** 某个 App 不再归纳(Cancel勾选", "被禁用", "不从它归纳", "清掉它的)时,它的Records一并去掉。有去掉的Back true。 */
+    /** 某个 App 不再归纳(Cancel勾选、被禁用、不从它归纳、清掉它的)时,它的Records一并去掉。有去掉的Back true。 */
     fun removePackages(keep: (String) -> Boolean): Boolean = entries.removeAll { !keep(it.packageName) }
 
     /**
-     * 这个键([keyId] 是Notifications键的哈希)其实是一条被反复Resend的StatusShow(见 [LiveUpdates]):它从 [sinceMs] 起Remember", "还没做分段归纳的那几段去掉。
+     * 这个键([keyId] 是Notifications键的哈希)其实是一条被反复Resend的StatusShow(见 [LiveUpdates]):它从 [sinceMs] 起Remember、还没做分段归纳的那几段去掉。
      * Earlier的(同一个键Up以前的WorksNotifications)和已经归纳过的不动(句子已经写出来了,原文留着给它作依据)。有去掉的Back true。
      */
     fun removeKey(keyId: String, sinceMs: Long, untilMs: Long = Long.MAX_VALUE): Boolean =

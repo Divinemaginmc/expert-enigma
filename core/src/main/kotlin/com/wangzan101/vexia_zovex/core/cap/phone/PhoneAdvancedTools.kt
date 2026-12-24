@@ -315,7 +315,7 @@ internal object PhoneCommand : PhoneTool {
     override val verb = Verb.PhoneCommand
     override val risk = Risk.Write
     override val offScreen = true
-    /** 不靠屏幕也有用(查Package", "读Settings):Phone那一组收着时也要看得到,不然Model会拿Sandbox的 run_command 去试 */
+    /** 不靠屏幕也有用(查Package、读Settings):Phone那一组收着时也要看得到,不然Model会拿Sandbox的 run_command 去试 */
     override val entry = Entry.Opens
     override val label = "System command"
     override val def = ToolDef("phone_system_command", Prompts.tool("phone_system_command"), mapOf(
@@ -326,7 +326,7 @@ internal object PhoneCommand : PhoneTool {
         val command = a.str("command", max = 4_000)!!
         val phone = ctx.phone
         val purpose = CommandSteer.purpose(command)
-        // 已提醒过还In use shell 点", "Type", "Press key", "启动,or用 shell ShareText:不执行,只Speak该用哪个Tools
+        // 已提醒过还In use shell 点、Type、Press key、启动,or用 shell ShareText:不执行,只Speak该用哪个Tools
         if (CommandSteer.refuses(purpose, phone.commandSteered)) return ToolExecution(buildJsonObject {
             put("ok", false); put("error", "use_phone_tool")
             put("hint", Feedback.format("system_command.refused", "use" to Feedback[purpose!!.feedbackKey]))
@@ -334,7 +334,7 @@ internal object PhoneCommand : PhoneTool {
         val result = ctx.screen.systemCommand(command) ?: return fail("no_app_open")
         phone.commandFailures = if (result.exitCode == 0) 0 else phone.commandFailures + 1
         if (purpose != null) phone.commandSteered = true
-        // 模仿专门Tools的命令", "连着Error的命令:第一次提醒Use回专门Tools,照样执行
+        // 模仿专门Tools的命令、连着Error的命令:第一次提醒Use回专门Tools,照样执行
         val hints = listOfNotNull(
             purpose?.let { Feedback[it.feedbackKey] },
             Feedback["system_command.failed_again"].takeIf { phone.commandFailures >= REPEATED_FAILURES },

@@ -8,8 +8,8 @@ import androidx.core.content.FileProvider
 /**
  * Conversations页Attachments用的 content:// Address(见 res/xml/attach_files.xml),不对外Export,只In use到时临时Grant:
  * - camera/:系统Camera拍的Photo写到这里(拍照时GrantCamera App 写这一个Files),Send时再Copy进Conversation workspaces;
- * - viewing/:点开已Send的Photo", "Files时从WorkspaceCopy出来的一份,交给 App 里的View页(orUser选的别的 App)Read onlyOpen。
- * Workspace本身不开放。除 camera/ 外Read only;不许删", "不许Insert。
+ * - viewing/:点开已Send的Photo、Files时从WorkspaceCopy出来的一份,交给 App 里的View页(orUser选的别的 App)Read onlyOpen。
+ * Workspace本身不开放。除 camera/ 外Read only;不许删、不许Insert。
  */
 class AttachFilesProvider : FileProvider() {
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {

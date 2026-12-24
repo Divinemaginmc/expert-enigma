@@ -5,7 +5,7 @@ import java.util.UUID
 import kotlinx.serialization.Serializable
 
 /**
- * 一句分段归纳(第 1 级):哪个 App", "哪一天(本地Date的纪元日,取它依据的Notifications里最New那段的日子)", "依据的Notifications从几点到几点", "
+ * 一句分段归纳(第 1 级):哪个 App、哪一天(本地Date的纪元日,取它依据的Notifications里最New那段的日子)、依据的Notifications从几点到几点、
  * 有几段;[title] 是这几段共同的会话名(都一样时才有,取自Notifications本身,不是Model给的);[text] 是Model写的那句话(校验过)。
  * 不存Notifications原文。
  */
@@ -24,9 +24,9 @@ data class DigestNote(
 )
 
 /**
- * 当日", "周", "月归纳里的一句,连同它是从哪来的(一路往Down记到底,删掉Down面任何一样时这句跟着去掉):
+ * 当日、周、月归纳里的一句,连同它是从哪来的(一路往Down记到底,删掉Down面任何一样时这句跟着去掉):
  * [notes] 是它依据的分段归纳的 id(只留还在的:分段归纳到期删掉之后就从这里划掉),[apps] 是那些句子From哪些 App,
- * [days] 是它依据的当日归纳是哪几天的(周", "月归纳的句子才有),[weeks] 是它依据的周归纳是哪几周的(月归纳的句子才有)。
+ * [days] 是它依据的当日归纳是哪几天的(周、月归纳的句子才有),[weeks] 是它依据的周归纳是哪几周的(月归纳的句子才有)。
  */
 @Serializable
 data class DigestLine(
@@ -37,33 +37,33 @@ data class DigestLine(
     val weeks: List<Long> = emptyList(),
 )
 
-/** 周归纳(第 3 级)", "月归纳(第 4 级)。 */
+/** 周归纳(第 3 级)、月归纳(第 4 级)。 */
 enum class SpanKind { Week, Month }
 
 /**
- * 一周or一个月的归纳。[start] 是这一周的周一", "这个月的一号(本地Date的纪元日)。
+ * 一周or一个月的归纳。[start] 是这一周的周一、这个月的一号(本地Date的纪元日)。
  * [partial] 为 true 是还没过完时User要的「到Now为止」,过完之后会重做一份完整的;[inputCount] 是做的时候放进去了几句。
- * [leftOut]:Down一级的句子太多", "一次请求放不Down,没放进去的有几句——这一份不是照着All写的,给任务", "给User看时要Speak。
+ * [leftOut]:Down一级的句子太多、一次请求放不Down,没放进去的有几句——这一份不是照着All写的,给任务、给User看时要Speak。
  */
 @Serializable
 data class SpanDigest(
     val start: Long, val madeAtMs: Long, val lines: List<DigestLine>, val partial: Boolean = false, val inputCount: Int = 0,
     val leftOut: Int = 0,
     /** 这一份的一句概述(Model和句子一起给的,见 [DayDigest.brief]);None是空的。 */
-    val brief: String = " ",
+    val brief: String = "",
     /** 概述是照着哪些 App 的句子写的(见 [DayDigest.briefApps])。 */
     val briefApps: List<String> = emptyList(),
     /** User删掉了这一周(这个月)的归纳:只是个记号,记着「不要再Automatic做」。见 [DigestPool.deleteSpan]。 */
     val removed: Boolean = false,
 )
 
-/** 放进周", "月归纳请求里的一句:[from] 是它出自哪一天的当日归纳(周归纳用)", "哪一周的周归纳(月归纳用)。 */
+/** 放进周、月归纳请求里的一句:[from] 是它出自哪一天的当日归纳(周归纳用)、哪一周的周归纳(月归纳用)。 */
 class SpanInput(val from: Long, val line: DigestLine)
 
 /**
  * 某一天的当日归纳(第 2 级)。[partial] 为 true 是这一天还没过完时User要的「到Now为止」,过完之后会重做一份完整的;
- * [noteCount] 是做的时候放进请求的分段归纳有几句。[leftOut]:这一天的句子太多", "一次请求放不Down,没放进去的有几句——
- * 这一份不是照着这一天的All写的(「完整」只是Speak这一天过完了),给任务", "给User看时要Speak;周", "月归纳接着用它,也就带着这个缺口。
+ * [noteCount] 是做的时候放进请求的分段归纳有几句。[leftOut]:这一天的句子太多、一次请求放不Down,没放进去的有几句——
+ * 这一份不是照着这一天的All写的(「完整」只是Speak这一天过完了),给任务、给User看时要Speak;周、月归纳接着用它,也就带着这个缺口。
  */
 @Serializable
 data class DayDigest(
@@ -71,14 +71,14 @@ data class DayDigest(
     val leftOut: Int = 0,
     /**
      * 这一份的一句概述:Model和句子一起给的,给页面Up的索Quoted,不给任务。它Speak的是这一份里的All句子,不指向哪一句,
-     * 所以这一份里只要有句子被去掉(删了它依据的东西", "清了某个 App),概述就一并清掉——留着的话删掉的事还在概述里;
-     * 删一句分段归纳", "删一天(一周)的归纳", "清某个 App 时,管着那一天的各份概述也都清掉(见 [DigestPool.clearBriefs])。
-     * None是空的(Model没给", "不合格", "清掉了)。
+     * 所以这一份里只要有句子被去掉(删了它依据的东西、清了某个 App),概述就一并清掉——留着的话删掉的事还在概述里;
+     * 删一句分段归纳、删一天(一周)的归纳、清某个 App 时,管着那一天的各份概述也都清掉(见 [DigestPool.clearBriefs])。
+     * None是空的(Model没给、不合格、清掉了)。
      */
-    val brief: String = " ",
+    val brief: String = "",
     /**
      * 概述是照着哪些 App 的句子写的:发给Model的All句子出自的 App,不只是存Down来的那几句的。清某个 App 时按它认——
-     * 存Down的句子Up记的 App 不够用:Model写多了", "没存Down来的那几句里可能Speak过这个 App,概述跟着提了;分段归纳又只留几天,
+     * 存Down的句子Up记的 App 不够用:Model写多了、没存Down来的那几句里可能Speak过这个 App,概述跟着提了;分段归纳又只留几天,
      * 过后没法再从它们查这一天有过哪些 App。None概述时是空的。
      */
     val briefApps: List<String> = emptyList(),
@@ -105,15 +105,15 @@ data class DigestData(
  * 每一级只拿Down一级的句子当Input(周用当日归纳,月用周归纳),只在那段Time过完之后做;Down一级后来重做过,Up一级跟着重做。
  * 一周是周一到周日;一周算进它Until(周日)的那个月。
  *
- * Delete往Up传:删掉一句分段归纳", "一天的当日归纳", "一周的周归纳,or清掉某个 App 时,Up面各级里依据过它的句子一并去掉
+ * Delete往Up传:删掉一句分段归纳、一天的当日归纳、一周的周归纳,or清掉某个 App 时,Up面各级里依据过它的句子一并去掉
  * (合并出来的句子里还带着它Speak的事)。到期删掉的不往Up传:Up一级就是为了比Down一级留得久。
  *
- * 删了就不再Automatic做:User删掉某一天", "某一周", "某个月的归纳后,那里留一个「删掉了」的记号(None句子),之后不管是它还欠着", "
- * 又来了New句子", "还是Down一级重做过,都不再Automatic做;只有User自己再要一次「到Now为止」才重New做(记号随之没了)。
- * 记号对谁都当它不在:读的人([days]", "[day]", "[spans]", "[span])看不到它,Up一级也不拿它当Input", "不因为它重做。
+ * 删了就不再Automatic做:User删掉某一天、某一周、某个月的归纳后,那里留一个「删掉了」的记号(None句子),之后不管是它还欠着、
+ * 又来了New句子、还是Down一级重做过,都不再Automatic做;只有User自己再要一次「到Now为止」才重New做(记号随之没了)。
+ * 记号对谁都当它不在:读的人([days]、[day]、[spans]、[span])看不到它,Up一级也不拿它当Input、不因为它重做。
  * 记号和那一级的归纳留得一样久;Clear all时一起清掉。
  */
-class DigestPool(data: DigestData = DigestData(), private val newId: () -> String = { "d" + UUID.randomUUID().toString().replace("-", " ").take(12) }) {
+class DigestPool(data: DigestData = DigestData(), private val newId: () -> String = { "d" + UUID.randomUUID().toString().replace("-", "").take(12) }) {
     private val notes = ArrayList<DigestNote>(data.notes)
     private val days = LinkedHashMap<Long, DayDigest>().apply { data.days.forEach { put(it.day, it) } }
     private val weeks = LinkedHashMap<Long, SpanDigest>().apply { data.weeks.forEach { put(it.start, it) } }
@@ -139,7 +139,7 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
     fun removedSpans(kind: SpanKind): Set<Long> = store(kind).values.filter { it.removed }.mapTo(HashSet()) { it.start }
 
     /**
-     * 该给哪一天做当日归纳:[today] 之前", "有分段归纳", "[settled] 认的那些天里最早的一天,只要它None yet完整的当日归纳,
+     * 该给哪一天做当日归纳:[today] 之前、有分段归纳、[settled] 认的那些天里最早的一天,只要它None yet完整的当日归纳,
      * or者完整的那份做完之后又写Down了这一天的New句子(解锁时先做了Yesterday的归纳,昨晚的Notifications之后才补收进来:得重做,不然那些句子哪一份里都None)。
      * [settled] Speak这一天的Notifications是不是都做过分段归纳了(还有没做的On hold,不然归纳的是半天的)。None为 null。
      */
@@ -154,7 +154,7 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
     }
 
     /**
-     * 发给第 2 级的那一天的句子:按Time由旧到New,最多 [LearnTuning.DAY_NOTES_MAX] 句。多了就各个 App 轮流取", "每个 App 先留New的:
+     * 发给第 2 级的那一天的句子:按Time由旧到New,最多 [LearnTuning.DAY_NOTES_MAX] 句。多了就各个 App 轮流取、每个 App 先留New的:
      * 不让一个话多的 App 把别的 App 一整天的事都挤出去(只要Last的那些句的话,Up午的事整段没了)。没放进去的由 [setDay] 记数。
      */
     fun dayInput(day: Long): List<DigestNote> {
@@ -191,12 +191,12 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
             day, maxOf(nowMs, input.maxOfOrNull { it.madeAtMs } ?: 0), out, partial, input.size,
             leftOut = (notes.count { it.day == day } - input.size).coerceAtLeast(0),
             // Send去的句子里有请求在途时被删掉的:概述是照着All写的,可能正Speak着删掉的那句——哪怕存Down的句子一句没少
-            // (Model写多了", "没存Down来的那几句里引过它,概述也跟着提了),也不要
-            brief = if (input.all { it.id in alive }) kept(brief, out.size, lines.size) else " ",
+            // (Model写多了、没存Down来的那几句里引过它,概述也跟着提了),也不要
+            brief = if (input.all { it.id in alive }) kept(brief, out.size, lines.size) else "",
         ).let { d -> if (d.brief.isEmpty()) d else d.copy(briefApps = input.map { it.packageName }.distinct()) }
     }
 
-    // ---- 周归纳(第 3 级)", "月归纳(第 4 级) ----
+    // ---- 周归纳(第 3 级)、月归纳(第 4 级) ----
 
     private fun store(kind: SpanKind) = if (kind == SpanKind.Week) weeks else months
 
@@ -205,7 +205,7 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
 
     fun span(kind: SpanKind, start: Long): SpanDigest? = store(kind)[start]?.takeIf { !it.removed }
 
-    /** Down一级的一份:哪一天(哪一周)的", "什么时候做的", "是不是「到Now为止」的", "里面的句子,和它自己做的时候漏了几句。 */
+    /** Down一级的一份:哪一天(哪一周)的、什么时候做的、是不是「到Now为止」的、里面的句子,和它自己做的时候漏了几句。 */
     private class Lower(val key: Long, val madeAtMs: Long, val partial: Boolean, val lines: List<DigestLine>, val leftOut: Int)
 
     /**
@@ -217,10 +217,10 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
         SpanKind.Month -> weeks.values.filter { !it.removed && monthOfWeek(it.start) == start }.sortedBy { it.start }.map { Lower(it.start, it.madeAtMs, it.partial, it.lines, it.leftOut) }
     }
 
-    /** 完整的Down一级做完的Time(一份都None为空):Up一级有None", "要不要重做,只看完整的。 */
+    /** 完整的Down一级做完的Time(一份都None为空):Up一级有None、要不要重做,只看完整的。 */
     private fun settledLower(kind: SpanKind, start: Long): List<Long> = lower(kind, start).filter { !it.partial }.map { it.madeAtMs }
 
-    /** 这一周(这个月)要不要(重)做:Down一级有完整的,而这一级None yet", "只有「到Now为止」的,or做完之后Down一级又重做过。 */
+    /** 这一周(这个月)要不要(重)做:Down一级有完整的,而这一级None yet、只有「到Now为止」的,or做完之后Down一级又重做过。 */
     private fun needsSpan(kind: SpanKind, start: Long): Boolean {
         val made = settledLower(kind, start)
         if (made.isEmpty()) return false
@@ -230,16 +230,16 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
         return d.partial || made.any { it > d.madeAtMs }
     }
 
-    /** 这一天还欠着当日归纳(有句子,却None完整的", "or做完之后又来了New句子)。 */
+    /** 这一天还欠着当日归纳(有句子,却None完整的、or做完之后又来了New句子)。 */
     private fun dayOwed(day: Long): Boolean = notes.any { it.day == day } && needsDigest(day)
 
     /** 这一周还欠着周归纳:要(重)做,or它里面还有欠着当日归纳的日子(做完之后这一周就要做了)。 */
     private fun weekOwed(week: Long): Boolean = needsSpan(SpanKind.Week, week) || (week..week + 6).any(::dayOwed)
 
     /**
-     * 该给哪一周做周归纳:[today] 所在那一周之前", "要(重)做的周里最早的一周。这一周的每一天都先问 [waitForDay]
-     * (那一天", "它是不是还欠着当日归纳):Speak要等的话这一周先不做——欠着的等它做完,试了几次都不成的就不等了,
-     * 还有Notifications没做过分段归纳的也等。[skip] Speak这一周试了几次都不成", "这次不做。None为 null。
+     * 该给哪一周做周归纳:[today] 所在那一周之前、要(重)做的周里最早的一周。这一周的每一天都先问 [waitForDay]
+     * (那一天、它是不是还欠着当日归纳):Speak要等的话这一周先不做——欠着的等它做完,试了几次都不成的就不等了,
+     * 还有Notifications没做过分段归纳的也等。[skip] Speak这一周试了几次都不成、这次不做。None为 null。
      */
     fun dueWeek(today: Long, waitForDay: (day: Long, owed: Boolean) -> Boolean, skip: (Long) -> Boolean): Long? {
         val thisWeek = weekOf(today)
@@ -249,12 +249,12 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
     }
 
     /**
-     * 该给哪个月做月归纳:[today] 所在那个月之前", "要(重)做的月里最早的一个。这个月的每一周(Until在这个月的)都先问 [waitForWeek]
-     * (那一周", "它是不是还欠着周归纳):Speak要等的话这个月先不做。[skip] Speak这个月这次不做。None为 null。
+     * 该给哪个月做月归纳:[today] 所在那个月之前、要(重)做的月里最早的一个。这个月的每一周(Until在这个月的)都先问 [waitForWeek]
+     * (那一周、它是不是还欠着周归纳):Speak要等的话这个月先不做。[skip] Speak这个月这次不做。None为 null。
      */
     fun dueMonth(today: Long, waitForWeek: (week: Long, owed: Boolean) -> Boolean, skip: (Long) -> Boolean): Long? {
         val thisMonth = monthOf(today)
-        // 这个月里有东西的周:有当日归纳的", "有句子的
+        // 这个月里有东西的周:有当日归纳的、有句子的
         val known = (days.keys.asSequence() + notes.asSequence().map { it.day }).map(::weekOf).distinct().toList()
         return weeks.keys.asSequence().map(::monthOfWeek).distinct().sorted().firstOrNull { m ->
             m < thisMonth && needsSpan(SpanKind.Month, m) && !skip(m) &&
@@ -278,7 +278,7 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
 
     fun todayStale(today: Long): Boolean {
         val d = days[today]
-        // Today的被User删掉了:要了This week", "This month的,不顺带把它做回来
+        // Today的被User删掉了:要了This week、This month的,不顺带把它做回来
         if (d?.removed == true) return false
         return notes.any { it.day == today && (d == null || it.madeAtMs > d.madeAtMs) }
     }
@@ -307,7 +307,7 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
 
     /**
      * Remember一周(一个月)的归纳,替Use原来的那份。[input] 是Send去的那些句子(Down标对应 [NoteSignal.entries])。
-     * 一句都None也记(做过了,NoneValue得Speak的)。每句往Down记到底:依据的是哪几天(哪几周)", "哪些分段归纳", "哪些 App。
+     * 一句都None也记(做过了,NoneValue得Speak的)。每句往Down记到底:依据的是哪几天(哪几周)、哪些分段归纳、哪些 App。
      */
     fun setSpan(kind: SpanKind, start: Long, input: List<SpanInput>, lines: List<NoteSignal>, nowMs: Long, partial: Boolean, brief: String? = null) {
         val alive = notes.mapTo(HashSet()) { it.id }
@@ -318,7 +318,7 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
         }?.any { it.text == i.line.text && it.apps == i.line.apps } == true
         val out = lines.mapNotNull { l ->
             val cited = l.entries.distinct().filter { it in input.indices }.map { input[it] }
-            // 依据的句子里有已经不在了的(请求在途时被删掉", "它的 App 被清掉了):整句不要
+            // 依据的句子里有已经不在了的(请求在途时被删掉、它的 App 被清掉了):整句不要
             if (cited.isEmpty() || l.text.isBlank() || cited.any { !there(it) }) null
             else DigestLine(
                 l.text,
@@ -330,64 +330,64 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
         }
         // 做的Time不早于Down一级任何一份做完的Time:不然刚做完就又「Down一级重做过」
         val made = maxOf(nowMs, lower(kind, start).maxOfOrNull { it.madeAtMs } ?: 0)
-        // Down一级一共有几句", "放进去了几句:差的就是放不Down的。Down一级自己做的时候漏掉的也算Up——
+        // Down一级一共有几句、放进去了几句:差的就是放不Down的。Down一级自己做的时候漏掉的也算Up——
         // 照着一份不全的当日归纳写出来的周归纳,同样None看到那一周的All
         val used = lower(kind, start).filter { partial || !it.partial }
         val available = used.sumOf { l -> l.lines.count { it.text.isNotBlank() } }
         store(kind)[start] = SpanDigest(
             start, made, out, partial, input.size,
             leftOut = (available - input.size).coerceAtLeast(0) + used.sumOf { it.leftOut },
-            // 同 [setDay]:Send去的句子里有请求在途时没了的(那一天", "那一周的归纳被删了,它的 App 被清了),概述不要
-            brief = if (input.all(::there)) kept(brief, out.size, lines.size) else " ",
+            // 同 [setDay]:Send去的句子里有请求在途时没了的(那一天、那一周的归纳被删了,它的 App 被清了),概述不要
+            brief = if (input.all(::there)) kept(brief, out.size, lines.size) else "",
         ).let { d -> if (d.brief.isEmpty()) d else d.copy(briefApps = input.flatMap { it.line.apps }.distinct()) }
     }
 
     /**
      * User删掉某一周(某个月)的归纳:原地留一个「删掉了」的记号,不再Automatic做;删的是周归纳时,月归纳里依据过它的句子一并去掉。
-     * None这一份", "or已经删过了,Back false。
+     * None这一份、or已经删过了,Back false。
      */
     fun deleteSpan(kind: SpanKind, start: Long): Boolean {
         val d = store(kind)[start]?.takeIf { !it.removed } ?: return false
         store(kind)[start] = SpanDigest(start, d.madeAtMs, emptyList(), removed = true)
         if (kind == SpanKind.Week) {
             dropLines(fromDays = false) { start in it.weeks }
-            // 月归纳的概述连同清掉(周一那天就落在这一周", "这个月里)
+            // 月归纳的概述连同清掉(周一那天就落在这一周、这个月里)
             clearBriefs(start, fromDay = false)
         }
         return true
     }
 
     /**
-     * [day] 这一天的事被删了:这一天", "它那一周", "那个月的概述都清掉,不管它们有None句子因此被去掉。
-     * 概述可能提到Model写多了", "没存Down来的那几句([NoteDrop.OverLimit]);那样的句子NoneRecords可查,删的时候只能连概述一起清。
+     * [day] 这一天的事被删了:这一天、它那一周、那个月的概述都清掉,不管它们有None句子因此被去掉。
+     * 概述可能提到Model写多了、没存Down来的那几句([NoteDrop.OverLimit]);那样的句子NoneRecords可查,删的时候只能连概述一起清。
      * [fromDay] 为 false 时只清周和月的。有清掉的Back true。
      */
     private fun clearBriefs(day: Long, fromDay: Boolean = true): Boolean {
         var changed = false
-        if (fromDay) days[day]?.takeIf { it.brief.isNotEmpty() }?.let { days[day] = it.copy(brief = " "); changed = true }
+        if (fromDay) days[day]?.takeIf { it.brief.isNotEmpty() }?.let { days[day] = it.copy(brief = ""); changed = true }
         val week = weekOf(day)
-        weeks[week]?.takeIf { it.brief.isNotEmpty() }?.let { weeks[week] = it.copy(brief = " "); changed = true }
+        weeks[week]?.takeIf { it.brief.isNotEmpty() }?.let { weeks[week] = it.copy(brief = ""); changed = true }
         val month = monthOfWeek(week)
-        months[month]?.takeIf { it.brief.isNotEmpty() }?.let { months[month] = it.copy(brief = " "); changed = true }
+        months[month]?.takeIf { it.brief.isNotEmpty() }?.let { months[month] = it.copy(brief = ""); changed = true }
         return changed
     }
 
-    /** 概述只在收Down的句子一句没少", "也不是一句都None时留着(请求在途时依据没了的句子会被整句丢掉,见 [setDay])。 */
-    private fun kept(brief: String?, stored: Int, given: Int): String = if (stored > 0 && stored == given) brief.orEmpty() else " "
+    /** 概述只在收Down的句子一句没少、也不是一句都None时留着(请求在途时依据没了的句子会被整句丢掉,见 [setDay])。 */
+    private fun kept(brief: String?, stored: Int, given: Int): String = if (stored > 0 && stored == given) brief.orEmpty() else ""
 
     /**
-     * Up面各级里符合 [gone] 的句子去掉:[fromDays] 为 true 从当日归纳起,否则只动周", "月。有去掉的Back true。
+     * Up面各级里符合 [gone] 的句子去掉:[fromDays] 为 true 从当日归纳起,否则只动周、月。有去掉的Back true。
      * 去掉了句子的那一份,概述一并清掉(见 [DayDigest.brief])。
      */
     private fun dropLines(fromDays: Boolean, gone: (DigestLine) -> Boolean): Boolean {
         var changed = false
         if (fromDays) for ((k, d) in days.entries.toList()) {
             val left = d.lines.filterNot(gone)
-            if (left.size != d.lines.size) { days[k] = d.copy(lines = left, brief = " "); changed = true }
+            if (left.size != d.lines.size) { days[k] = d.copy(lines = left, brief = ""); changed = true }
         }
         for (m in listOf(weeks, months)) for ((k, d) in m.entries.toList()) {
             val left = d.lines.filterNot(gone)
-            if (left.size != d.lines.size) { m[k] = d.copy(lines = left, brief = " "); changed = true }
+            if (left.size != d.lines.size) { m[k] = d.copy(lines = left, brief = ""); changed = true }
         }
         return changed
     }
@@ -445,7 +445,7 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
         for (m in listOf(weeks, months)) for ((k, d) in m.entries.toList()) trim(d.lines)?.let { m[k] = d.copy(lines = it) }
     }
 
-    /** 不再归纳的 App:它的分段归纳去掉;当日", "周", "月归纳里依据过它的那几句也去掉(哪怕同时依据了别的 App)。有Change动Back true。 */
+    /** 不再归纳的 App:它的分段归纳去掉;当日、周、月归纳里依据过它的那几句也去掉(哪怕同时依据了别的 App)。有Change动Back true。 */
     fun removePackages(keep: (String) -> Boolean): Boolean {
         // 它有句子的那几天:哪怕None存着的句子依据过它,概述也清掉(见 [clearBriefs])
         val touched = notes.filter { !keep(it.packageName) }.mapTo(HashSet()) { it.day }
@@ -456,16 +456,16 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
         // 分段归纳已经到期删掉了的那些天查不到了:按概述自己记的Source认。没记Source的概述(加这一项之前存Down的)
         // Speak不清照着谁写的,清 App 时一并清掉
         fun stale(brief: String, apps: List<String>) = brief.isNotEmpty() && (apps.isEmpty() || !apps.all(keep))
-        for ((k, d) in days.entries.toList()) if (stale(d.brief, d.briefApps)) { days[k] = d.copy(brief = " ", briefApps = emptyList()); c = true }
+        for ((k, d) in days.entries.toList()) if (stale(d.brief, d.briefApps)) { days[k] = d.copy(brief = "", briefApps = emptyList()); c = true }
         for (m in listOf(weeks, months)) for ((k, d) in m.entries.toList()) {
-            if (stale(d.brief, d.briefApps)) { m[k] = d.copy(brief = " ", briefApps = emptyList()); c = true }
+            if (stale(d.brief, d.briefApps)) { m[k] = d.copy(brief = "", briefApps = emptyList()); c = true }
         }
         return a || b || c
     }
 
     /**
      * User删掉某一天的当日归纳:原地留一个「删掉了」的记号,不再Automatic做(哪怕之后又补收到这一天的Notifications);
-     * 周", "月归纳里依据过这一天的句子一并去掉。None这一份", "or已经删过了,Back false。
+     * 周、月归纳里依据过这一天的句子一并去掉。None这一份、or已经删过了,Back false。
      */
     fun deleteDay(day: Long): Boolean {
         val d = days[day]?.takeIf { !it.removed } ?: return false
@@ -476,7 +476,7 @@ class DigestPool(data: DigestData = DigestData(), private val newId: () -> Strin
     }
 
     /**
-     * User删掉一句分段归纳。当日", "周", "月归纳里依据过它的那几句也去掉:合并出来的句子里还带着它Speak的事,只删这一句等于没删。
+     * User删掉一句分段归纳。当日、周、月归纳里依据过它的那几句也去掉:合并出来的句子里还带着它Speak的事,只删这一句等于没删。
      * 有Change动Back true。
      */
     fun delete(id: String): Boolean {

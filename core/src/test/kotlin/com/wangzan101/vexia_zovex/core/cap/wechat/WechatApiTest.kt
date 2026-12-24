@@ -24,12 +24,12 @@ class WechatApiTest {
     private fun response(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
 
     @Test fun qrLoginCarriesBotTypeAndRestoresAccount() = server { server, api ->
-        server.enqueue(response(" ""{"qrcode":"qr-key","qrcode_img_content":"https://example.test/qr"}" ""))
+        server.enqueue(response("""{"qrcode":"qr-key","qrcode_img_content":"https://example.test/qr"}"""))
         val start = api.startLogin()
         assertEquals("qr-key", start.qrcode)
         assertEquals("3", server.takeRequest(1, TimeUnit.SECONDS)?.requestUrl?.queryParameter("bot_type"))
 
-        server.enqueue(response(" ""{"status":"confirmed","bot_token":"secret","ilink_bot_id":"bot","baseurl":"https://example.test","ilink_user_id":"owner"}" ""))
+        server.enqueue(response("""{"status":"confirmed","bot_token":"secret","ilink_bot_id":"bot","baseurl":"https://example.test","ilink_user_id":"owner"}"""))
         val account = api.pollLogin("qr-key").account()
         assertNotNull(account)
         assertEquals("owner", account?.ownerId)
@@ -37,12 +37,12 @@ class WechatApiTest {
     }
 
     @Test fun updatesAcceptNumericMessageIdAndIgnoreUnsupportedItems() = server { server, api ->
-        server.enqueue(response(" ""{
+        server.enqueue(response("""{
             "get_updates_buf":"next",
             "msgs":[{"message_id":123456,"from_user_id":"owner","message_type":1,
               "context_token":"context","item_list":[{"type":1,"text_item":{"text":"OpenBrowser"}}]},
               {"message_id":"other","from_user_id":"owner","message_type":1,"item_list":[{"type":3}]}]
-        }" ""))
+        }"""))
         val updates = api.updates(WechatAccount("token", server.url("/").toString(), "bot", "owner"), "old")
         assertEquals("next", updates.cursor)
         assertEquals("123456", updates.msgs[0].messageId)
@@ -54,7 +54,7 @@ class WechatApiTest {
     }
 
     @Test fun sendTextUsesDeliveryIdAndContextToken() = server { server, api ->
-        server.enqueue(response(" ""{"ret":0}" ""))
+        server.enqueue(response("""{"ret":0}"""))
         api.sendText(WechatAccount("token", server.url("/").toString(), "bot", "owner"),
             "owner", "result:run-1", "Done", "context")
         val request = server.takeRequest(1, TimeUnit.SECONDS)

@@ -23,7 +23,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * 把一个滚轮Choose器(Time", "Date", "地区……)转到一个Value:一次Calls在Port里转到位(能Input就Input,能None障碍滚就滚,
+ * 把一个滚轮Choose器(Time、Date、地区……)转到一个Value:一次Calls在Port里转到位(能Input就Input,能None障碍滚就滚,
  * 不行就按一格多High拖),NoneModel一格一格看。转不到时照实报此刻Show的Value。
  */
 internal object SetWheel : PhoneTool {

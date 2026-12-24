@@ -30,7 +30,7 @@ fun personalSkill(
     display: String = name,
     description: String = "描述$name",
     status: SkillStatus = SkillStatus.active,
-    extraMeta: String = " ",
+    extraMeta: String = "",
 ) = PersonalSkill(
     name = name,
     markdown = "---\nname: $name\ndisplay: $display\ndescription: $description\n${extraMeta}source: learned\n---\n$body",

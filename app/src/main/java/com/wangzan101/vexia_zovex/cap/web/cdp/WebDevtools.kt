@@ -50,16 +50,16 @@ import java.util.concurrent.ConcurrentHashMap
 import com.wangzan101.vexia_zovex.cap.web.WebOwner
 
 /**
- * 每个Web标签的 DevTools 会话入口。连不Up(系统Not supported", "被拦", "标签已关)时为 null,
+ * 每个Web标签的 DevTools 会话入口。连不Up(系统Not supported、被拦、标签已关)时为 null,
  * Calls方退回注入Script的How-tos。所有标签Default桌面版,这是New的基线,不依赖会话:None会话时 WebView Settings里的
- * 桌面 UA", "UA-CH(Supported时)和宽视口照样Worked,只是少了仿真那一层(视口宽度", "navigator.platform)。
+ * 桌面 UA、UA-CH(Supported时)和宽视口照样Worked,只是少了仿真那一层(视口宽度、navigator.platform)。
  *
- * 连法按顺序试", "记住结果:直连本进程的 `webview_devtools_remote_<pid>`;被拒就经 [relay] 代连(Built-in helper,shell 身份;由装配层给);都不行就None。
- * 进程里通常一份(App 给出,见 [of]);Test可以自己造一份,Use会话Source", "连法都只影响自己。
- * 每个标签第一次Time taken写DownMark", "逐个目标找到它并记住 targetId,之后一直用这一条会话;断了重连一次,再不行这个标签降级(过一阵再试)。
+ * 连法按顺序试、记住结果:直连本进程的 `webview_devtools_remote_<pid>`;被拒就经 [relay] 代连(Built-in helper,shell 身份;由装配层给);都不行就None。
+ * 进程里通常一份(App 给出,见 [of]);Test可以自己造一份,Use会话Source、连法都只影响自己。
+ * 每个标签第一次Time taken写DownMark、逐个目标找到它并记住 targetId,之后一直用这一条会话;断了重连一次,再不行这个标签降级(过一阵再试)。
  *
  * 桌面版Web也在这里:标签一建OK就把 WebView SettingsUse成桌面 UA(连不Up DevTools 时的退路)并在文档From注入身份补丁,
- * 会话连Up后再用仿真把 UA-CH", "视口", "触摸与指针一并Use成桌面(见 [DesktopProfile]);按站点记住的Mobile站点都Use回Default。
+ * 会话连Up后再用仿真把 UA-CH、视口、触摸与指针一并Use成桌面(见 [DesktopProfile]);按站点记住的Mobile站点都Use回Default。
  * User在 Vexia Zovex 里选定了界面Language时,两种Versions的Web都按那种Language请求(见 [PageLanguage]);Follow the system时不动。
  */
 class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
@@ -103,7 +103,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         init(context, st)
         val link = Link(tab)
         links[tab] = link
-        // 视图Use了LargeSmall(Use了宿主Show", "进出接管界面):桌面版的视口缩放跟着重算
+        // 视图Use了LargeSmall(Use了宿主Show、进出接管界面):桌面版的视口缩放跟着重算
         tab.view.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
             if (r - l != or - ol || b - t != ob - ot) onViewResized(link)
         }
@@ -117,7 +117,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         link.acceptLanguage = chosenAcceptLanguage()
     }
 
-    /** 主文档加载前(主线程,可Suspend):按目标网站选OKMobileor桌面版,并尽量在第一次导航前连OK会话", "设OK仿真。 */
+    /** 主文档加载前(主线程,可Suspend):按目标网站选OKMobileor桌面版,并尽量在第一次导航前连OK会话、设OK仿真。 */
     suspend fun beforeLoad(tab: WebTab, url: String) {
         val link = links[tab] ?: return
         val mobile = wantsMobile(link, url) ?: false
@@ -145,7 +145,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
     }
 
     /**
-     * 主文档From加载(主线程):点链接", "跳转到了另一种Versions的网站时Use过来,并重New加载一次。
+     * 主文档From加载(主线程):点链接、跳转到了另一种Versions的网站时Use过来,并重New加载一次。
      * 不是Web(about:blank 等)的不动。
      */
     fun onPageStarted(tab: WebTab, url: String?) {
@@ -170,7 +170,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
     }
 
     /**
-     * 这个标签由User亲手看", "亲手点(Browser页里的标签):桌面版也不加视口仿真,页面能双指缩放(见 [DesktopProfile.viewportCall])。
+     * 这个标签由User亲手看、亲手点(Browser页里的标签):桌面版也不加视口仿真,页面能双指缩放(见 [DesktopProfile.viewportCall])。
      * Down一次Configuring会话时Worked。主线程Calls。
      */
     fun setHandOperated(tab: WebTab) {
@@ -223,7 +223,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         }
     }
 
-    /** 标签关了:断开会话", "忘掉它。 */
+    /** 标签关了:断开会话、忘掉它。 */
     fun release(tab: WebTab) {
         val link = links.remove(tab) ?: return
         link.session?.let { s -> scope.launch { s.close() } }
@@ -259,7 +259,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         @Volatile var policy: ((String?) -> Boolean)? = null
         /** User亲手Actions的标签(见 [setHandOperated]):不加视口仿真。 */
         @Volatile var handOperated = false
-        /** Web按哪种Language请求(Accept-Language 的Value);null 是Follow the system", "不覆盖。建标签和每次主文档加载前按 Vexia Zovex 的Language取。 */
+        /** Web按哪种Language请求(Accept-Language 的Value);null 是Follow the system、不覆盖。建标签和每次主文档加载前按 Vexia Zovex 的Language取。 */
         @Volatile var acceptLanguage: String? = null
         /** 会话Up已设OKVersions;null 是还没设。 */
         @Volatile var configured: Boolean? = null
@@ -295,7 +295,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
     @Volatile private var desktopMetadata: UserAgentMetadata? = null
     @Volatile private var defaultMetadata: UserAgentMetadata? = null
     /** WebView 的DefaultPhone身份(UA 与 CDP Look的 UA-CH):Mobile选定了Language时照搬它,只UseLanguage。 */
-    @Volatile private var defaultUa: String = " "
+    @Volatile private var defaultUa: String = ""
     @Volatile private var defaultMetadataJson: JsonObject? = null
     @Volatile private var appContext: Context? = null
     @Volatile private var debuggingOn = false
@@ -311,7 +311,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         if (modes == null) modes = SiteModes(File(context.applicationContext.filesDir, "web"))
         if (appContext == null) appContext = context.applicationContext
         if (desktopUa != null) return
-        val defaultUa = runCatching { WebSettings.getDefaultUserAgent(context) }.getOrDefault(" ")
+        val defaultUa = runCatching { WebSettings.getDefaultUserAgent(context) }.getOrDefault("")
         this.defaultUa = defaultUa
         val (major, full) = DesktopProfile.version(defaultUa) ?: ("120" to "120.0.0.0")
         val metadataOk = WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)
@@ -324,14 +324,14 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
             DesktopProfile.metadata(
                 m.brandVersionList.map { Brand(it.brand, it.majorVersion, it.fullVersion) }, m.fullVersion.orEmpty(), m.platform.orEmpty(),
                 m.platformVersion.orEmpty(), m.architecture.orEmpty(), m.model.orEmpty(), m.isMobile,
-                if (m.bitness == UserAgentMetadata.BITNESS_DEFAULT) " " else m.bitness.toString(), m.isWow64,
+                if (m.bitness == UserAgentMetadata.BITNESS_DEFAULT) "" else m.bitness.toString(), m.isWow64,
             )
         }
         desktopMetadata = if (metadataOk) {
             UserAgentMetadata.Builder()
                 .setBrandVersionList(brands.map { UserAgentMetadata.BrandVersion.Builder().setBrand(it.brand).setMajorVersion(it.major).setFullVersion(it.full).build() })
-                .setFullVersion(full).setPlatform(DesktopProfile.PLATFORM).setPlatformVersion(" ").setArchitecture("x86")
-                .setModel(" ").setMobile(false).setBitness(64).setWow64(false).build()
+                .setFullVersion(full).setPlatform(DesktopProfile.PLATFORM).setPlatformVersion("").setArchitecture("x86")
+                .setModel("").setMobile(false).setBitness(64).setWow64(false).build()
         } else null
         desktop = DesktopProfile.userAgentOverride(major, full, brands)
         desktopUa = DesktopProfile.userAgent(major)
@@ -346,7 +346,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         return PageLanguage.acceptLanguage(ULocale.addLikelySubtags(ULocale.forLanguageTag(tag)).toLanguageTag())
     }
 
-    // 退路这一层:UA", "UA-CH(Supported时)", "宽视口。仿真连Up后以仿真为准(Language只有仿真能设,见 [attach] 里的重New加载)
+    // 退路这一层:UA、UA-CH(Supported时)、宽视口。仿真连Up后以仿真为准(Language只有仿真能设,见 [attach] 里的重New加载)
     private fun applySettings(st: WebSettings, mobile: Boolean) {
         st.userAgentString = if (mobile) null else desktopUa
         st.useWideViewPort = !mobile
@@ -394,7 +394,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         link.sessionScriptId = null
         runCatching { configure(link, s) }.onFailure { VexiaZovexLog.w(TAG, "emulation on tab ${tab.id}: ${it.message}") }
         if (!link.everAttached && link.loadedBeforeAttach && (!link.mobile || link.acceptLanguage != null)) {
-            // 页面在仿真设OK之前就加载了(弹出的标签", "第一页没等到会话等):按桌面版or选定的Language重New加载一次。
+            // 页面在仿真设OK之前就加载了(弹出的标签、第一页没等到会话等):按桌面版or选定的Language重New加载一次。
             // WebView Settings里NoneLanguage这一项,只有仿真能UseRequest headers,所以Mobile选定了Language时也要重载
             withContext(Dispatchers.Main) { if (!tab.destroyed) tab.view.reload() }
         }
@@ -406,7 +406,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
     private suspend fun configure(link: Link, s: CdpSession) {
         val mobile = link.mobile
         if (mobile) {
-            // Follow the system时空 UA 即Undo覆盖,回到 WebView Settings里的(已Use回Default);选定了Language时照搬Default身份", "只UseLanguage
+            // Follow the system时空 UA 即Undo覆盖,回到 WebView Settings里的(已Use回Default);选定了Language时照搬Default身份、只UseLanguage
             s.send("Emulation.setUserAgentOverride", PageLanguage.mobileOverride(defaultUa, defaultMetadataJson, link.acceptLanguage), timeoutMs = CALL_TIMEOUT_MS)
             s.send("Emulation.clearDeviceMetricsOverride", timeoutMs = CALL_TIMEOUT_MS)
             link.metricsSet = false
@@ -425,7 +425,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
             }
             val (w, h) = size
             desktop?.let { s.send("Emulation.setUserAgentOverride", PageLanguage.withLanguage(it, link.acceptLanguage), timeoutMs = CALL_TIMEOUT_MS) }
-            // 触摸", "指针与悬停:每条单独发,内核不认的那条不影响别的
+            // 触摸、指针与悬停:每条单独发,内核不认的那条不影响别的
             for ((m, p) in DesktopProfile.emulationCalls()) {
                 runCatching { s.send(m, p, timeoutMs = CALL_TIMEOUT_MS) }.onFailure { Log.i(TAG, "$m not applied on tab ${link.tab.id}: ${it.message}") }
             }

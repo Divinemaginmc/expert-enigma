@@ -26,7 +26,7 @@ class TtsSelectionController(private val environment: VoiceModelEnvironment) {
     }
 
     /**
-     * 全New安装的DefaultChoose:Directory还没迁移", "且NoneRead aloudChoose时,落在Built in系统 TTS Up。
+     * 全New安装的DefaultChoose:Directory还没迁移、且NoneRead aloudChoose时,落在Built in系统 TTS Up。
      * 迁移产生的Choose(含Cloud端)从不被Change写;迁移后的Directory交给迁移结果。
      */
     internal fun ensureDefault() {
@@ -69,14 +69,14 @@ class TtsSelectionController(private val environment: VoiceModelEnvironment) {
         return environment.accountResolver.resolve(service, model)
     }
 
-    /** 只建 [ref] 这一个Model(Preview", "Test用它:试的是哪个就是哪个,不悄悄Use别的)。 */
+    /** 只建 [ref] 这一个Model(Preview、Test用它:试的是哪个就是哪个,不悄悄Use别的)。 */
     fun createTts(context: Context, ref: VoiceModelRef, capabilities: TtsCapabilities): TtsModel {
         val model = requireModel(ref)
         return environment.registry.tts(model).create(context, model, capabilities)
     }
 
     /**
-     * 真正Read aloud时用:[backups](一般是 [backupsFor])不为空", "or借用的ConversationsAccount有多把密钥时,Package成 [FallbackTtsModel]
+     * 真正Read aloud时用:[backups](一般是 [backupsFor])不为空、or借用的ConversationsAccount有多把密钥时,Package成 [FallbackTtsModel]
      * 按备援链和密钥池依次试;否则和 [createTts] 一样。链头没配OK照常抛。
      */
     fun createSpeaker(

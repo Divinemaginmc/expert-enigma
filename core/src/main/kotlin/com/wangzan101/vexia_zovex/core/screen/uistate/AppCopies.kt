@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.core.screen.uistate
 
 /**
- * 装在另一份User(分身", "工作资料一类的资料)里的那份 App:[packageName] Package名,[userId] 那份User的编号(Open时用它指定),
+ * 装在另一份User(分身、工作资料一类的资料)里的那份 App:[packageName] Package名,[userId] 那份User的编号(Open时用它指定),
  * [userName] 系统给那份User起的Name(随系统Language,不写死;读不到为空)。
  */
 data class AppCopy(val packageName: String, val userId: Int, val userName: String) {
@@ -10,12 +10,12 @@ data class AppCopy(val packageName: String, val userId: Int, val userName: Strin
 }
 
 /**
- * 哪几份别的User里的 App 能给 Vexia Zovex Open,以及列出来的那几项。纯逻辑,Built-in helper(判哪几份UserReady)和 Vexia Zovex(列出", "核对)共用。
+ * 哪几份别的User里的 App 能给 Vexia Zovex Open,以及列出来的那几项。纯逻辑,Built-in helper(判哪几份UserReady)和 Vexia Zovex(列出、核对)共用。
  *
- * 判一份User能不能用(按安卓的多User概念,读 UserManager 给的 UserInfo", "UserProperties 和系统自己给Mark起的Name,不看UserName):
+ * 判一份User能不能用(按安卓的多User概念,读 UserManager 给的 UserInfo、UserProperties 和系统自己给Mark起的Name,不看UserName):
  * 1. 先排除,不管别的怎样:User类型带 private;系统的Mark名里带 HIDDEN or PRIVATE;系统标明对别的 App Hide
- *    (UserProperties 的 profileApiVisibility);访客", "演示", "临时", "Paused(Mark名 GUEST / DEMO / EPHEMERAL / DISABLED,
- *    读不到Mark名时按原版的这几个Mark位)。私密空间一类的一律不列也不Open,哪怕它Running now", "和CurrentUser连在一起。
+ *    (UserProperties 的 profileApiVisibility);访客、演示、临时、Paused(Mark名 GUEST / DEMO / EPHEMERAL / DISABLED,
+ *    读不到Mark名时按原版的这几个Mark位)。私密空间一类的一律不列也不Open,哪怕它Running now、和CurrentUser连在一起。
  * 2. Running now且已解锁;不在安静模式(工作资料Pause时是安静模式)。
  * 3. 和CurrentUser连在一起:资料组(profileGroupId)和CurrentUser的那一组相同,or系统报的Up级User(parentId)就是CurrentUser。
  * 4. 而且看得出是分身or工作资料:User类型带 clone,or系统的Mark名里带 CLONE,or UserProperties Speak它和Up级User共用媒体,
@@ -86,26 +86,26 @@ object AppCopies {
         return users.filter { verdict(it, current, group) == Verdict.Copy }.map { it.id }
     }
 
-    /** 给Diagnostics的一行:每份别的User的编号", "Mark(和系统给的Mark名)", "类型", "资料组", "Up级", "判定;不含Name和装了什么。 */
+    /** 给Diagnostics的一行:每份别的User的编号、Mark(和系统给的Mark名)、类型、资料组、Up级、判定;不含Name和装了什么。 */
     fun summary(current: Int, users: List<User>): String {
         val group = groupOf(current, users)
         val others = users.filter { it.id != current }
         val usable = others.count { verdict(it, current, group) == Verdict.Copy }
         if (others.isEmpty()) return "no other users"
         return "${others.size} other, $usable usable: " + others.joinToString("; ") { u ->
-            "${u.id} flags=0x${Integer.toHexString(u.flags)}" + (u.flagNames?.let { " (${it.joinToString("|")})" } ?: " ") +
-                " type=${u.type ?: "?"} group=${u.profileGroupId}" + (u.parentId?.let { " parent=$it" } ?: " ") +
+            "${u.id} flags=0x${Integer.toHexString(u.flags)}" + (u.flagNames?.let { " (${it.joinToString("|")})" } ?: "") +
+                " type=${u.type ?: "?"} group=${u.profileGroupId}" + (u.parentId?.let { " parent=$it" } ?: "") +
                 (if (!u.running) " stopped" else if (u.unlocked) " unlocked" else " locked") +
                 " -> ${verdict(u, current, group).name.lowercase()}"
         }
     }
 
-    /** `dumpsys user` 里一份User的几项:系统给Mark起的Name(括号里的)", "Up级User(parentId)。 */
+    /** `dumpsys user` 里一份User的几项:系统给Mark起的Name(括号里的)、Up级User(parentId)。 */
     data class Dumped(val flagNames: List<String>?, val parentId: Int?)
 
-    private val DUMP_USER = Regex(" ""UserInfo\{(\d+):" "")
-    private val DUMP_PARENT = Regex(" ""parentId=(-?\d+)" "")
-    private val DUMP_FLAGS = Regex(" ""^\s*Flags:\s*-?\d+\s*\(([^)]*)\)" "")
+    private val DUMP_USER = Regex("""UserInfo\{(\d+):""")
+    private val DUMP_PARENT = Regex("""parentId=(-?\d+)""")
+    private val DUMP_FLAGS = Regex("""^\s*Flags:\s*-?\d+\s*\(([^)]*)\)""")
 
     /** 读 `dumpsys user`:每份User(编号)的Mark名和Up级User;读不到Mark名的为 null。反射读不到Mark名时用。 */
     fun parseDumpsys(output: String): Map<Int, Dumped> {

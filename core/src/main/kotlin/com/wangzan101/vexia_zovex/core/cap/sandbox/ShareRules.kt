@@ -11,8 +11,8 @@ object ShareRules {
     const val MAX_BYTES = 100L shl 20
 
     /**
-     * [path] 是Sandbox路径(相对路径以 /workspace 为基),必须在Workspace里", "经 [SandboxPort.hostPath] 解析(链接逃逸为 null),
-     * 是普通Files(不跟随链接)", "不超过 100 MB;[name] Default用Files自己的Name,必须是不含控制字符的单个Files名。
+     * [path] 是Sandbox路径(相对路径以 /workspace 为基),必须在Workspace里、经 [SandboxPort.hostPath] 解析(链接逃逸为 null),
+     * 是普通Files(不跟随链接)、不超过 100 MB;[name] Default用Files自己的Name,必须是不含控制字符的单个Files名。
      * Back宿主Files与Save名;不合规则抛 [SandboxError]。
      */
     fun check(sandbox: SandboxPort, workspace: String, path: String, name: String?): Pair<File, String> {
@@ -42,7 +42,7 @@ object ShareRules {
         fun chars(t: String) = t.codePointCount(0, t.length)
         if (bytes(name) <= maxBytes && chars(name) <= maxChars) return name
         val dot = name.lastIndexOf('.')
-        val ext = if (dot > 0) name.substring(dot) else " "
+        val ext = if (dot > 0) name.substring(dot) else ""
         val keepExt = ext.isNotEmpty() && bytes(ext) <= 32 && chars(ext) < maxChars
         val base = if (keepExt) name.substring(0, dot) else name
         val roomBytes = maxBytes - if (keepExt) bytes(ext) else 0
@@ -60,7 +60,7 @@ object ShareRules {
             count++
             i += Character.charCount(cp)
         }
-        return sb.toString() + if (keepExt) ext else " "
+        return sb.toString() + if (keepExt) ext else ""
     }
 
     fun hiddenChar(cp: Int): Boolean = SandboxPaths.hiddenChar(cp)

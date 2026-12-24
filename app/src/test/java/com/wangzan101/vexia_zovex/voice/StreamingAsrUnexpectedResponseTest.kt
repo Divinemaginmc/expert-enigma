@@ -24,7 +24,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * 流式Speech input(百炼", "Self-hosted Fun-ASR", "豆Package)连到的不是对应的 WebSocket Server时(#1118:把 HTTPS 的整段Speech inputAPI type填进了流式协议),
+ * 流式Speech input(百炼、Self-hosted Fun-ASR、豆Package)连到的不是对应的 WebSocket Server时(#1118:把 HTTPS 的整段Speech inputAPI type填进了流式协议),
  * or连Up后回的东西读不懂:都以一个 Failed 事件Until这次Speech input,不抛到任何线程Up(不闪退)。
  * 握手被拒报ServerRefuse和Status码,不Speak成网络不通。只连本机的 MockWebServer。
  */
@@ -86,7 +86,7 @@ class StreamingAsrUnexpectedResponseTest {
     @Test fun anHttpsEndpointThatRefusesTheUpgradeIsAServerRefusalForEveryStreamingProtocol() {
         for ((name, start) in listOf("bailian" to ::bailian, "funasr" to ::funAsr, "doubao" to ::doubao)) {
             for (status in listOf(200, 400, 404, 405)) {
-                server.enqueue(MockResponse().setResponseCode(status).setBody(" ""{"code":"InvalidParameter","output":{"text":"x"}}" ""))
+                server.enqueue(MockResponse().setResponseCode(status).setBody("""{"code":"InvalidParameter","output":{"text":"x"}}"""))
                 val error = failure(start())
                 assertTrue("$name $status: $error", error is ModelError.Server)
                 assertEquals("$name $status", status, (error as ModelError.Server).status)
@@ -96,8 +96,8 @@ class StreamingAsrUnexpectedResponseTest {
 
     @Test fun messagesThatAreNotTheExpectedShapeEndTheRecognitionWithAnError() {
         val replies = listOf(
-            "bailian" to "not json", "bailian" to "[1,2]", "bailian" to " ""{"header":{"event":"result-generated"},"payload":"oops"}" "",
-            "funasr" to "not json", "funasr" to "[1,2]", "funasr" to " ""{"is_final":{"x":1}}" "",
+            "bailian" to "not json", "bailian" to "[1,2]", "bailian" to """{"header":{"event":"result-generated"},"payload":"oops"}""",
+            "funasr" to "not json", "funasr" to "[1,2]", "funasr" to """{"is_final":{"x":1}}""",
         )
         for ((name, reply) in replies) {
             run {
@@ -109,7 +109,7 @@ class StreamingAsrUnexpectedResponseTest {
                 assertTrue("$name <$reply>: $error", error is ModelError.BadResponse)
             }
         }
-        // 豆Package是二进制帧:随便几个字节", "or者回了Text
+        // 豆Package是二进制帧:随便几个字节、or者回了Text
         for (send in listOf<(WebSocket) -> Unit>({ it.send(ByteArray(12) { 7 }.toByteString()) }, { it.send("{}") })) {
             server.enqueue(MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) { send(webSocket) }

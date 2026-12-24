@@ -25,8 +25,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 「OpenAI-compatible service」表单存Down的不加密Address(自己在局域网跑的Server)一路走到请求:从表单的Input到Directory", "
- * Account解析", "Read aloud和转Text的适配器,请求发到那个 http Address,带着填的 Key。
+ * 「OpenAI-compatible service」表单存Down的不加密Address(自己在局域网跑的Server)一路走到请求:从表单的Input到Directory、
+ * Account解析、Read aloud和转Text的适配器,请求发到那个 http Address,带着填的 Key。
  */
 class OpenAiCompatibleLocalServiceTest {
     private val server = MockWebServer().apply { start() }
@@ -54,11 +54,11 @@ class OpenAiCompatibleLocalServiceTest {
 
     @After fun stop() = server.shutdown()
 
-    /** 表单里填Address", "Key 和Model name,存进Directory,再照运行时那样解析出来。 */
-    private fun saved(sttModel: String = " ", ttsModel: String = " ", ttsVoice: String = " "): ResolvedVoiceModel {
+    /** 表单里填Address、Key 和Model name,存进Directory,再照运行时那样解析出来。 */
+    private fun saved(sttModel: String = "", ttsModel: String = "", ttsVoice: String = ""): ResolvedVoiceModel {
         val address = server.url("/v1").toString()
         assertTrue(address, address.startsWith("http://"))
-        val plan = VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", address, "lan-key", sttModel = sttModel, ttsModel = ttsModel, ttsVoice = ttsVoice))
+        val plan = VoicePresets.plan(VoicePreset.OpenAiCompatible("", address, "lan-key", sttModel = sttModel, ttsModel = ttsModel, ttsVoice = ttsVoice))
         val ref = VoicePresets.apply(VoiceAccountManager(catalog, credentials), catalog, plan).single()
         val snapshot = catalog.state.value
         val model = snapshot.models.single { it.serviceId == ref.serviceId && it.id == ref.modelId }
@@ -81,7 +81,7 @@ class OpenAiCompatibleLocalServiceTest {
         assertFalse(request.requestUrl!!.isHttps)
         assertEquals("/v1/audio/speech", request.path)
         assertEquals("Bearer lan-key", request.getHeader("Authorization"))
-        assertTrue(request.body.readUtf8().contains("\"model\":\"speak\" "))
+        assertTrue(request.body.readUtf8().contains("\"model\":\"speak\""))
     }
 
     private fun wavReply() = MockResponse().setHeader("Content-Type", "audio/wav").setBody(
@@ -99,15 +99,15 @@ class OpenAiCompatibleLocalServiceTest {
         // 「Save and test」「Preview」发的就是Don’t sendVoice的请求
         server.enqueue(wavReply())
         tts.synthesize(TtsRequest("hello"))
-        assertTrue(server.takeRequest().body.readUtf8().contains("\"voice\":\"zh_female\" "))
+        assertTrue(server.takeRequest().body.readUtf8().contains("\"voice\":\"zh_female\""))
         // 流式Read aloud走的是另一个入口,同样补Up
         server.enqueue(wavReply())
-        (tts as StreamingTtsModel).streamAudio(TtsRequest("hello", voice = " ")).single()
-        assertTrue(server.takeRequest().body.readUtf8().contains("\"voice\":\"zh_female\" "))
+        (tts as StreamingTtsModel).streamAudio(TtsRequest("hello", voice = "")).single()
+        assertTrue(server.takeRequest().body.readUtf8().contains("\"voice\":\"zh_female\""))
         // User在Read aloud页选过Voice的,照User选的
         server.enqueue(wavReply())
         tts.synthesize(TtsRequest("hello", voice = "picked"))
-        assertTrue(server.takeRequest().body.readUtf8().contains("\"voice\":\"picked\" "))
+        assertTrue(server.takeRequest().body.readUtf8().contains("\"voice\":\"picked\""))
     }
 
     @Test fun `without a voice anywhere the request is refused before it is sent`() = runBlocking {
@@ -118,7 +118,7 @@ class OpenAiCompatibleLocalServiceTest {
     }
 
     @Test fun `speech to text reaches the plain http address with the key`() = runBlocking {
-        server.enqueue(MockResponse().setBody(" ""{"text":"YouOK"}" ""))
+        server.enqueue(MockResponse().setBody("""{"text":"YouOK"}"""))
 
         val model = saved(sttModel = "listen")
         val spec = ProviderSttAdapter(SttProtocol.AudioTranscriptions).spec(model) as SpeechEngineSpec.Provider

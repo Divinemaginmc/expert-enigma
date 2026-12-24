@@ -30,7 +30,7 @@ class SystemTtsDeviceTest {
             outputDir = { File(context.cacheDir, "voice") },
         ).synthesize(TtsRequest(text, voice = voice))
 
-    /** Error只许是显式的系统Unavailable,不许崩溃", "卡住orUse成Cloud端。 */
+    /** Error只许是显式的系统Unavailable,不许崩溃、卡住orUse成Cloud端。 */
     private fun assertOkOrUnavailable(result: Result<com.wangzan101.vexia_zovex.core.model.TtsResponse>) {
         val error = result.exceptionOrNull()
         if (error != null) {

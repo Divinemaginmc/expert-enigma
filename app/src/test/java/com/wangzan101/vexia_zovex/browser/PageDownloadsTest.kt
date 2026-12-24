@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Base64
 
-/** Built-in browser里 blob:/data: Download的路由", "取名与Content解码;不在DeviceUp跑。 */
+/** Built-in browser里 blob:/data: Download的路由、取名与Content解码;不在DeviceUp跑。 */
 class PageDownloadsTest {
     @Test
     fun routesOnlyWebBlobAndDataAddresses() {
@@ -19,7 +19,7 @@ class PageDownloadsTest {
         assertNull(PageDownloads.kind("intent://scan/#Intent;scheme=zxing;end"))
         assertNull(PageDownloads.kind("file:///sdcard/a.pdf"))
         assertNull(PageDownloads.kind("content://com.example/a.pdf"))
-        assertNull(PageDownloads.kind(" "))
+        assertNull(PageDownloads.kind(""))
     }
 
     @Test
@@ -28,11 +28,11 @@ class PageDownloadsTest {
         assertEquals("https://example.com/a.pdf", PageDownloads.normalized("HtTpS://example.com/a.pdf"))
         assertEquals("data:text/plain,hi", PageDownloads.normalized("DATA:text/plain,hi"))
         assertEquals("blob:https://a/1", PageDownloads.normalized("blob:https://a/1"))
-        // 认不出的协议", "None协议的原样给回
+        // 认不出的协议、None协议的原样给回
         assertEquals("not a url", PageDownloads.normalized("not a url"))
-        assertEquals(" ", PageDownloads.normalized(" "))
+        assertEquals("", PageDownloads.normalized(""))
         assertEquals("intent://scan/#Intent;scheme=zxing;end", PageDownloads.normalized("intent://scan/#Intent;scheme=zxing;end"))
-        // 只动协议名,不动后面的主机名", "路径
+        // 只动协议名,不动后面的主机名、路径
         assertEquals("http://Example.COM/A?B=C", PageDownloads.normalized("HTTP://Example.COM/A?B=C"))
         // 分流与解码用同一个Address:Large写协议认成 WEB,再规范化就是Small写
         assertEquals(PageDownloads.Kind.WEB, PageDownloads.kind("HtTpS://example.com/a.pdf"))
@@ -41,13 +41,13 @@ class PageDownloadsTest {
 
     @Test
     fun pickedNameFollowsHeaderThenPageThenMime() {
-        assertEquals("from-header.pdf", PageDownloads.name("attachment; filename=\"from-header.pdf\" ", "page.csv", "text/plain"))
+        assertEquals("from-header.pdf", PageDownloads.name("attachment; filename=\"from-header.pdf\"", "page.csv", "text/plain"))
         assertEquals("page.csv", PageDownloads.name(null, "page.csv", "text/plain"))
         // 页面给的Name照样清洗:去掉路径
         assertEquals("x.sh", PageDownloads.name(null, "../../x.sh", null))
         // 都None时用 download,NoneExtensions名时按类型补一个
         assertEquals("download", PageDownloads.name(null, null, null))
-        assertEquals("download.csv", PageDownloads.name(null, " ", "text/csv"))
+        assertEquals("download.csv", PageDownloads.name(null, "", "text/csv"))
         assertEquals("report.csv", PageDownloads.name(null, "report", "text/csv"))
         // 已经很长的Name被截短,保留Extensions名
         val capped = PageDownloads.name(null, "a".repeat(200) + ".pdf", null)
@@ -66,7 +66,7 @@ class PageDownloadsTest {
     fun contentTypeIsKeptOnlyWhenItLooksLikeOne() {
         assertEquals("text/csv", PageDownloads.mimeOf("text/csv; charset=utf-8"))
         assertEquals("image/png", PageDownloads.mimeOf("IMAGE/PNG"))
-        assertNull(PageDownloads.mimeOf(" "))
+        assertNull(PageDownloads.mimeOf(""))
         assertNull(PageDownloads.mimeOf(null))
         // Web报的奇怪类型不往Download库交
         assertNull(PageDownloads.mimeOf("<script>"))

@@ -68,9 +68,9 @@ internal class AuthenticatedBrowserDownloads(context: Context) {
     }.getOrNull()
 
     /**
-     * 页面自己Generate的Content(blob:", "data:)已在内存里:直接写进DownloadDirectory,和别的Download一样出NowDownload面板里。
+     * 页面自己Generate的Content(blob:、data:)已在内存里:直接写进DownloadDirectory,和别的Download一样出NowDownload面板里。
      * 和 [enqueue] 一样先清掉Up次进程留Down的半截Records;分块写入,块与块之间让协程检查Cancel;
-     * 写完才发布(IS_PENDING),任何Error", "发布Erroror被Cancel都会删掉这条没发布的Records,不留占位。
+     * 写完才发布(IS_PENDING),任何Error、发布Erroror被Cancel都会删掉这条没发布的Records,不留占位。
      * Back实际Save的Name(重名时系统会加编号);写不进去时为 null。
      */
     suspend fun save(bytes: ByteArray, name: String, mime: String?): String? =

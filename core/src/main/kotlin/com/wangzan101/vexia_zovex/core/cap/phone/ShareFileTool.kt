@@ -21,7 +21,7 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * 把Workspace里的一个FilesShare给一个 App(ACTION_SEND + EXTRA_STREAM),在 Vexia Zovex 的屏UpOpen它的Share页:
  * 只Open,不Send;收件人和「Send」由Model在那一页Up用屏幕ToolsDone,Send仍走现有的确认关卡。
- * Audio", "Images", "Video三个Tools只差Files种类", "文案和屏Up的那一个Calls。
+ * Audio、Images、Video三个Tools只差Files种类、文案和屏Up的那一个Calls。
  *
  * @param kind 英文种类词(audio / image / video),拼进参数Speak明和报错
  * @param kindZh Chinese种类词,拼进观察文本

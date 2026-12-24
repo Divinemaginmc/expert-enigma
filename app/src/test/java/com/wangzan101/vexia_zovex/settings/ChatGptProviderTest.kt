@@ -81,7 +81,7 @@ class ChatGptProviderTest {
     @Test fun expiringAccessTokenIsRefreshedBeforeListing() = runTest {
         val s = store()
         val p = s.connectChatGpt(session(expiresAt = 0), emptyList())
-        auth.enqueue(MockResponse().setBody(" ""{"access_token":"secret-new","refresh_token":"secret-r2","expires_in":3600,"scope":"${ChatGptAuth.PLAN_SCOPE}"}" ""))
+        auth.enqueue(MockResponse().setBody("""{"access_token":"secret-new","refresh_token":"secret-r2","expires_in":3600,"scope":"${ChatGptAuth.PLAN_SCOPE}"}"""))
         s.listModels(p)
         assertEquals("secret-new", listCalls.single().third)
         assertEquals("/api/accounts/oauth/token", auth.takeRequest().path)

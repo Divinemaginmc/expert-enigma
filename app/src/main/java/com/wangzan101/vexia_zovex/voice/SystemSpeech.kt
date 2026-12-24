@@ -24,11 +24,11 @@ import java.util.Locale
 /** PhoneUp登记的一个Speech inputServer,见 [SystemSpeech.services]。[component] 是「Package名/类名」的短写。 */
 data class RecognizerService(val component: String, val open: Boolean, val permission: String?)
 
-/** PhoneSpeech input:Capabilities检测", "错误码怎么归类", "Speech input用的Language。 */
+/** PhoneSpeech input:Capabilities检测、错误码怎么归类、Speech input用的Language。 */
 object SystemSpeech {
     /**
      * 安卓 11 起要在清单里声明查询 RecognitionService,否则这里永远是Unavailable。
-     * [silent] 是之前试过", "Server不响应的记号(见 [SpeechSettings.systemSilent]):系统只能Speak有None,理不理要试了才知道。
+     * [silent] 是之前试过、Server不响应的记号(见 [SpeechSettings.systemSilent]):系统只能Speak有None,理不理要试了才知道。
      */
     fun capability(context: Context, silent: Boolean = false): SystemCapability {
         val onDevice = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
@@ -39,9 +39,9 @@ object SystemSpeech {
     }
 
     /**
-     * Speech inputServer的错误码归到哪种Error;null 表示「这一段没Listen到话」(没匹配Up", "没开口),按着时重开", "松开后照已有的给结果。
-     * 列表外的码(Server端错误", "LanguageNot supported", "各家自定的码等)按Server出了问题处理。
-     * 这些错都是Server已经登记", "FromSpeech input后才报的,不能Speak成「Not on this phone自带Speech input」:
+     * Speech inputServer的错误码归到哪种Error;null 表示「这一段没Listen到话」(没匹配Up、没开口),按着时重开、松开后照已有的给结果。
+     * 列表外的码(Server端错误、LanguageNot supported、各家自定的码等)按Server出了问题处理。
+     * 这些错都是Server已经登记、FromSpeech input后才报的,不能Speak成「Not on this phone自带Speech input」:
      * 那是Capabilities检测([capability])的Conclusion,Settings页同时会ShowReady,两边对不Up(#795)。
      */
     fun failureOf(code: Int): SpeechFailure? = when (code) {
@@ -56,12 +56,12 @@ object SystemSpeech {
     }
 
     /**
-     * 本机Speech input报了这个码", "还什么都没Listen到时,要不ChangeGo onlineSpeech inputTry again:Server本身Error的Use(本机Model没准备OK", "
-     * 不认这个请求等);网络", "忙", "Permissions", "Microphone这类Use了Server也一样的不Use,没Listen到话的照常重开。
+     * 本机Speech input报了这个码、还什么都没Listen到时,要不ChangeGo onlineSpeech inputTry again:Server本身Error的Use(本机Model没准备OK、
+     * 不认这个请求等);网络、忙、Permissions、Microphone这类Use了Server也一样的不Use,没Listen到话的照常重开。
      */
     fun onDeviceFallsBack(code: Int): Boolean = failureOf(code) is SpeechFailure.Unavailable
 
-    /** 一个错误码到了之后怎么办:重开", "按已Listen到的收尾", "报Error。 */
+    /** 一个错误码到了之后怎么办:重开、按已Listen到的收尾、报Error。 */
     sealed interface Outcome {
         data object Retry : Outcome
         /** Current入口用不了,Change试这次会话的Next matchSpeech inputServer。 */
@@ -71,7 +71,7 @@ object SystemSpeech {
     }
 
     /**
-     * [holding] 是手还按着,[heard] 是已经Listen到过字。已经Listen到的字不丢:松开后", "or按着时Medium途Error,都按Listen到的收尾。
+     * [holding] 是手还按着,[heard] 是已经Listen到过字。已经Listen到的字不丢:松开后、or按着时Medium途Error,都按Listen到的收尾。
      * 松开后有的Server在 stopListening 之后报 ERROR_CLIENT,什么都没Listen到时那是没Listen清,不是Microphone坏了。
      */
     fun afterError(code: Int, holding: Boolean, heard: Boolean, canTryNext: Boolean = false): Outcome {
@@ -123,13 +123,13 @@ object SystemSpeech {
             ?.let(ComponentName::unflattenFromString)?.packageName == context.packageName
     }.getOrDefault(false)
 
-    /** [attempts] 接UpThis phone:登记的Speech inputServer(不含 Vexia Zovex 自己)", "Default的是不是 Vexia Zovex。 */
+    /** [attempts] 接UpThis phone:登记的Speech inputServer(不含 Vexia Zovex 自己)、Default的是不是 Vexia Zovex。 */
     fun attempts(context: Context, remembered: String?, compatibility: Boolean = false): List<String?> =
         attempts(services(context), remembered, compatibility, skipDefault = defaultIsSelf(context))
 
     /**
      * 一次会话依次去试的Speech inputServer,null 是System default的那个(不点名,由系统挑)。
-     * 之前点名试过", "回了话的([remembered],还在PhoneUp)排最前;Default的一个回调都不给时,再点名试其余的,对别的 App 开放的先试。
+     * 之前点名试过、回了话的([remembered],还在PhoneUp)排最前;Default的一个回调都不给时,再点名试其余的,对别的 App 开放的先试。
      * 兼容模式Down即使只登记了一个Server,也保留点名的候选:登记了Server不代表系统已选OKDefault的。
      * OtherDevice保持原有的候选规则;最多试 [MAX_ATTEMPTS] 个,免得按着的人干等。
      * [skipDefault]:System default的是 Vexia Zovex 自己(见 [defaultIsSelf]),不试Default的,Change为点名试其余登记的(只有一个也试)。
@@ -166,21 +166,21 @@ object SystemSpeech {
         language == AppLanguage.System -> languageRegion(system)
         // Chinese按选的简繁定地区,不跟系统
         language.language == "zh" -> language.speechTag!!
-        // 系统也是这种Language时用系统的地区(英式English", "墨西哥西班牙语…),否则用这种Language最常见的地区。
-        // 在 App 里选了Language后进程的DefaultLanguage就是它", "Don’t send地区(en):这时None地区可沿用,只送 en Speech inputServer不认
+        // 系统也是这种Language时用系统的地区(英式English、墨西哥西班牙语…),否则用这种Language最常见的地区。
+        // 在 App 里选了Language后进程的DefaultLanguage就是它、Don’t send地区(en):这时None地区可沿用,只送 en Speech inputServer不认
         AppLanguage.modernCode(system.language) == language.language && system.country.isNotEmpty() -> languageRegion(system)
         else -> language.speechTag!!
     }
 
     /**
      * 只留「Language-地区」:系统Language常带Text子标签(en-CN),Speech inputServer普遍只认 zh-CN 这样的写法,
-     * 多一段就可能当成Not supported的Language。Extensions", "变体也一并去掉。
+     * 多一段就可能当成Not supported的Language。Extensions、变体也一并去掉。
      */
     private fun languageRegion(locale: Locale): String =
         Locale.Builder().setLanguage(locale.language).setRegion(locale.country).build().toLanguageTag()
 
     /**
-     * 本机Speech input装了的Language([installed],From checkRecognitionSupport)里,和 [tag] 同一种Language", "同一地区的那个写法;None就是 null。
+     * 本机Speech input装了的Language([installed],From checkRecognitionSupport)里,和 [tag] 同一种Language、同一地区的那个写法;None就是 null。
      * 各家登记的写法不一:Pixel 的本机Speech input把台湾Chinese登记成 zh-Hant-TW 和 cmn-Hant-TW,送 zh-TW 它按「没装」报错。
      * 比的时候不看Text子标签,cmn(普通话)当作 zh;[tag] Don’t send地区时同一种Language的就算。[tag] 本身装了就用它。
      */
@@ -211,10 +211,10 @@ object SystemSpeech {
  * PhoneSpeech input的一次会话。[SpeechRecognizer] 只能在主线程建和调,所以这里所有对它的Actions都投到主线程。
  * 按着期间Speech inputServer自己Until一段(出最终结果or「没Listen到」)就立刻重开,各段由 [Segments] 拼起来;
  * 松开后 stopListening,最多等 [FINAL_WAIT_MS] 拿最终结果,等不到就用Last一次Medium间结果。
- * 每次 startListening 后 [NO_RESPONSE_MS] 内Server一个回调都None:手还按着", "[attempts] 里还有没试的Server,就UseNext match去Listen;
+ * 每次 startListening 后 [NO_RESPONSE_MS] 内Server一个回调都None:手还按着、[attempts] 里还有没试的Server,就UseNext match去Listen;
  * 都试过了按 [SystemSpeech.afterSilence] 收尾。从没回过话时调 [onNoResponse],回过话时调一次 [onAnswered] 并带Up回话的Server
  * (null 是System default的):Settings据此数连着几次不响应,够了才Remember,也记住点名试通的那个。
- * 本机Speech input报这个Language用不了时,先问它装了哪些Language:有同一种Language", "只是写法不同的(见 [SystemSpeech.installedTag])
+ * 本机Speech input报这个Language用不了时,先问它装了哪些Language:有同一种Language、只是写法不同的(见 [SystemSpeech.installedTag])
  * 就Use那个写法接着用本机Speech input,None才UseGo onlineSpeech input。
  */
 class SystemSpeechSession(
@@ -228,7 +228,7 @@ class SystemSpeechSession(
     /** Default关着:只由入口对已经确认需要兼容的DeviceTurn on。 */
     private val compatibility: Boolean = false,
     /**
-     * Speech inputServerSpeakNonePermissions时问一句:是不是这次用的那个Server自己None录音Permissions。给的是这次点名的Server的Package名(没点名为 null)", "
+     * Speech inputServerSpeakNonePermissions时问一句:是不是这次用的那个Server自己None录音Permissions。给的是这次点名的Server的Package名(没点名为 null)、
      * 用的是不是本机Speech input;Confirm是它缺Permissions才Back它(见 [SpeechServiceMic.missing]),别的情况为 null。
      */
     private val serviceWithoutMic: (String?, Boolean) -> SpeechServiceTarget? = { _, _ -> null },
@@ -287,7 +287,7 @@ class SystemSpeechSession(
         } else concludeSilence()
     }
 
-    /** 静默到点", "且不再UseNext matchServer:按有None回过话收尾。不响应同一次会话只记一次。 */
+    /** 静默到点、且不再UseNext matchServer:按有None回过话收尾。不响应同一次会话只记一次。 */
     private fun concludeSilence() {
         if (done()) return
         when (val o = SystemSpeech.afterSilence(answered)) {
@@ -337,7 +337,7 @@ class SystemSpeechSession(
             return@onMain
         }
         if (restartPending) {
-            // Up一段已经Until", "还没重开:NoneListening的,直接按已Listen到的收尾
+            // Up一段已经Until、还没重开:NoneListening的,直接按已Listen到的收尾
             finish(SpeechEvent.Final(segments.full()))
             return@onMain
         }
@@ -385,7 +385,7 @@ class SystemSpeechSession(
             if (rec == null) handleError(SpeechRecognizer.ERROR_CLIENT) else startRecognizer(rec)
         }
         // Default入口照旧由系统绑定。兼容路径点名的公开Server,在本次Voice会话期间带UpCalls方已有的前台Capabilities;
-        // 等Connection建立才FromListen,不ChangeDefaultServer", "不替User授予Permissions,Until时由 teardown 一并解绑。
+        // 等Connection建立才FromListen,不ChangeDefaultServer、不替User授予Permissions,Until时由 teardown 一并解绑。
         val lease = if (compatibility && named != null) SpeechServiceLease.forService(context, named,
             onReady = {
                 if (generation == thisGeneration && !done() && bindingPending) {
@@ -425,7 +425,7 @@ class SystemSpeechSession(
         }
     }
 
-    /** 初始化Error可在兼容模式内New code入口;已Listen到的字", "松开后的收尾优先,绝不重New录音。 */
+    /** 初始化Error可在兼容模式内New code入口;已Listen到的字、松开后的收尾优先,绝不重New录音。 */
     private fun handleError(error: Int) {
         if (done()) return
         if (usingOnDevice && SystemSpeech.languageMissing(error) && segments.full().isEmpty()) {
@@ -488,8 +488,8 @@ class SystemSpeechSession(
     }
 
     /**
-     * 本机Speech input报这个Language用不了:问它装了哪些Language(安卓 13 起),有同一种Language", "写法不同的就Use那个写法再Listen。
-     * Back false 是问不了(系统太旧", "这次会话问过了", "CallsError),由Calls方UseGo onlineSpeech input。
+     * 本机Speech input报这个Language用不了:问它装了哪些Language(安卓 13 起),有同一种Language、写法不同的就Use那个写法再Listen。
+     * Back false 是问不了(系统太旧、这次会话问过了、CallsError),由Calls方UseGo onlineSpeech input。
      */
     private fun retag(): Boolean {
         val rec = recognizer ?: return false
@@ -539,7 +539,7 @@ class SystemSpeechSession(
         teardown()
     }
 
-    /** 按着时这一段空了:按 [Restarts] 决定隔多久重开,or者不再重开", "按已Listen到的收尾。重开总是投到主线程稍后做,不在回调里直接开。 */
+    /** 按着时这一段空了:按 [Restarts] 决定隔多久重开,or者不再重开、按已Listen到的收尾。重开总是投到主线程稍后做,不在回调里直接开。 */
     private fun emptySegment() {
         when (val d = restarts.onEmpty(android.os.SystemClock.elapsedRealtime())) {
             Restarts.Decision.GiveUp -> finish(SpeechEvent.Final(segments.full()))
@@ -640,7 +640,7 @@ class SystemSpeechSession(
 
     // 放在所有属性之后:onMain 在主线程Up是当场执行,open 用到的计时器等属性此时都已初始化
     init {
-        // Default的排第一(没记住点名试通的那个),orDefault的是 Vexia Zovex 自己", "不在候选里时,先用本机Speech input
+        // Default的排第一(没记住点名试通的那个),orDefault的是 Vexia Zovex 自己、不在候选里时,先用本机Speech input
         onMain { open(onDevice && (attempts.firstOrNull() == null || null !in attempts)) }
     }
 

@@ -20,7 +20,7 @@ sealed interface GrantResult {
 
 /**
  * 以 shell 身份给 Vexia Zovex 的Notifications监Listen开「Notification access」:只在User点按钮并确认后跑一次,不在BackgroundAutomatic跑。
- * 纯逻辑:跑命令", "等系统那边Worked都经参数传入,便于用假的测。
+ * 纯逻辑:跑命令、等系统那边Worked都经参数传入,便于用假的测。
  */
 object ListenerGrant {
     const val EXEC_TIMEOUT_MS = 10_000L
@@ -29,7 +29,7 @@ object ListenerGrant {
     const val OUTPUT_LOG_LIMIT = 120
 
     /**
-     * 拼出Grant命令。Package名和类名先按严格的字符集整串校验(只认 ASCII 字母", "数字", "`_`", "`.`,类名多认 `$`),
+     * 拼出Grant命令。Package名和类名先按严格的字符集整串校验(只认 ASCII 字母、数字、`_`、`.`,类名多认 `$`),
      * 不合格就抛 [IllegalArgumentException],绝不把没校验过的字符串拼进 shell 命令。
      * 组件名再整体加单引号:类名里的 `$` 不会被 sh 当成变量Expand(校验已保证里面None单引号)。
      */
@@ -42,7 +42,7 @@ object ListenerGrant {
     fun validPackage(s: String): Boolean = valid(s, allowDollar = false)
     fun validClass(s: String): Boolean = valid(s, allowDollar = true)
 
-    // 逐个字符判断,None正则:不受各平台正则方言(比如 \w 认不认非 ASCII 字母", "$ 能不能匹配到末尾Use行之前)影响
+    // 逐个字符判断,None正则:不受各平台正则方言(比如 \w 认不认非 ASCII 字母、$ 能不能匹配到末尾Use行之前)影响
     private fun valid(s: String, allowDollar: Boolean): Boolean {
         if (s.isEmpty() || s.length > 255) return false
         if (s.first() == '.' || s.last() == '.') return false
@@ -90,7 +90,7 @@ object ListenerGrant {
         return GrantResult.Refused(shorten(output))
     }
 
-    /** 命令Output只留一行", "截短,给日志用。 */
+    /** 命令Output只留一行、截短,给日志用。 */
     fun shorten(output: String): String {
         val one = output.trim().replace(Regex("\\s+"), " ")
         return if (one.length <= OUTPUT_LOG_LIMIT) one else one.takeWhole(OUTPUT_LOG_LIMIT) + "…"

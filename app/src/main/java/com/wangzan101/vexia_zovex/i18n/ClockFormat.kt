@@ -11,7 +11,7 @@ import java.util.Locale
 
 /**
  * 界面UpShow钟点的统一How-tos:取界面Language的短TimeFormat,再Use成系统Settings的 12/24 hours制,Up午/Down午放哪边跟Language走。
- * 只管给人看的Text;日志", "Files名", "给Model看的Time不走这里。
+ * 只管给人看的Text;日志、Files名、给Model看的Time不走这里。
  */
 object ClockFormat {
     /** 系统此刻是不是 24 hours制。App 启动时装Up读系统Settings的实现;单测里Default 24 hours制。 */
@@ -49,7 +49,7 @@ object ClockFormat {
                     },
                 )
                 in DAY_PERIOD -> if (!use24Hour) out.append('a')
-                'm' -> out.append(base, i, j).append(if (withSeconds) ":ss" else " ")
+                'm' -> out.append(base, i, j).append(if (withSeconds) ":ss" else "")
                 else -> out.append(base, i, j)
             }
             i = j
@@ -77,9 +77,9 @@ object ClockFormat {
     private val HOURS = setOf('h', 'H', 'k', 'K')
     private val DAY_PERIOD = setOf('a', 'b', 'B')
 
-    /** Medium日韩的 12 Small时制把Up午/Down午写在前面(「Up午9:05」)。只在这种LanguageDefault 24 hours制", "要补Up午/Down午时用。 */
+    /** Medium日韩的 12 Small时制把Up午/Down午写在前面(「Up午9:05」)。只在这种LanguageDefault 24 hours制、要补Up午/Down午时用。 */
     private fun dayPeriodLeads(locale: Locale) = locale.language in setOf("zh", "ja", "ko")
 
     internal fun unquoted(pattern: String): String =
-        pattern.split('\'').filterIndexed { i, _ -> i % 2 == 0 }.joinToString(" ")
+        pattern.split('\'').filterIndexed { i, _ -> i % 2 == 0 }.joinToString("")
 }

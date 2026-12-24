@@ -17,7 +17,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * 留Down的那一页为什么关了;[wire] 记进Conversations。到Time", "内存不够被系统收回", "渲染进程崩了", "User关的", "留了另一页", "Vexia Zovex 退出了。
+ * 留Down的那一页为什么关了;[wire] 记进Conversations。到Time、内存不够被系统收回、渲染进程崩了、User关的、留了另一页、Vexia Zovex 退出了。
  */
 enum class KeptPageClose(val wire: String) {
     Expired("expired"), Memory("memory"), Crashed("crashed"), User("user"), Replaced("replaced"), AppExit("app_exit");
@@ -31,7 +31,7 @@ enum class KeptPageClose(val wire: String) {
 const val KEEP_OPEN_HOURS = 2
 
 /**
- * 任务Until时Default关掉这个任务的AllWeb;要页面在Answer之后接着运行(接着Play", "挂着", "等它自己走完)时,用它把Current这一页留Down。
+ * 任务Until时Default关掉这个任务的AllWeb;要页面在Answer之后接着运行(接着Play、挂着、等它自己走完)时,用它把Current这一页留Down。
  * 只是Remember「Until时留Down」,此刻什么也不动;全局只留一页,留New的会关掉旧的;Undo用 keep=false。
  */
 internal object KeepOpen : WebTool {

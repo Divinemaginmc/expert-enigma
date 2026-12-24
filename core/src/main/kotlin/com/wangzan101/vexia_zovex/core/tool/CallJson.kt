@@ -23,12 +23,12 @@ internal fun placeOf(content: JsonObject): Place? {
     return (f(content, "currentSite") ?: f(screen, "currentSite"))?.let(Place::site)
 }
 
-/** 结果里带着站点的动作(Reading the screen的 currentSite", "Open web page与读页的URL)。 */
+/** 结果里带着站点的动作(Reading the screen的 currentSite、Open web page与读页的URL)。 */
 private val SITE_RESULT_VERBS = setOf(Verb.Observe, Verb.ListElements, Verb.Navigate, Verb.ReadPage)
 
 /**
- * 这次Calls之后任务在哪;结果没Speak为 null(沿用之前的)。「在哪」分Phone App 与网站:Use到Web", "Use了站点都算Use了地方。
- * Open web page", "读页的结果只带URL:按URL的主机算到了哪个站点(和Reading the screen报的 currentSite 同一算法)。
+ * 这次Calls之后任务在哪;结果没Speak为 null(沿用之前的)。「在哪」分Phone App 与网站:Use到Web、Use了站点都算Use了地方。
+ * Open web page、读页的结果只带URL:按URL的主机算到了哪个站点(和Reading the screen报的 currentSite 同一算法)。
  */
 internal fun placeAfter(verb: Verb?, content: JsonObject): Place? =
     placeOf(content) ?: if (verb in SITE_RESULT_VERBS && content["ok"] == JsonPrimitive(true))

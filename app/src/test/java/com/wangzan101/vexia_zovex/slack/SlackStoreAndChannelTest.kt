@@ -141,7 +141,7 @@ class SlackStoreAndChannelTest {
 
     @Test fun leftoverPerChannelGrantFileIsRemovedOnOpen() {
         val dir = tmp.newFolder()
-        val grantFile = File(dir, "unlock.json").apply { writeText(" ""{"allowed":true}" "") }
+        val grantFile = File(dir, "unlock.json").apply { writeText("""{"allowed":true}""") }
         SlackStore(dir, passthroughCipher)
         assertFalse(grantFile.exists())
     }
@@ -221,7 +221,7 @@ class SlackStoreAndChannelTest {
         assertEquals(2, h.notices.size)
     }
 
-    /** 只有Text和Files", "NoneImages:仍然整条只回一句Notes,不起任务(不能丢DownAttachments开跑)。 */
+    /** 只有Text和Files、NoneImages:仍然整条只回一句Notes,不起任务(不能丢DownAttachments开跑)。 */
     @Test fun fileWithoutImagesSendsNoticeAndNeverStartsTask() = runTest {
         val h = harness()
         val pdf = SlackFile("F1", "report.pdf", "application/pdf", 10L, "https://files.slack.com/report.pdf")
@@ -278,14 +278,14 @@ class SlackStoreAndChannelTest {
                 SlackApi(OkHttpClient(), baseUrl = server.url("/api").toString().trimEnd('/')),
                 store, images(false), { 1024L }, { "images failed" },
             )
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"ts":"200.1"}" ""))
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"ts":"200.2"}" ""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"200.1"}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"200.2"}"""))
             channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-1"), peer.threadId, "Vexia Zovex is thinking…"))
             channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-2"), peer.threadId, "Vexia Zovex is thinking…"))
             server.takeRequest(); server.takeRequest()
 
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"ts":"200.3"}" ""))
-            server.enqueue(MockResponse().setBody(" ""{"ok":true}" ""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"200.3"}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":true}"""))
             assertEquals(SendOutcome.Delivered, channel.send(peer,
                 Delivery.Ask(RunDeliveryIds.ask("run-2", "a1"), peer.threadId, "ask-1", Delivery.Ask.Kind.Input, "Which one?")))
 
@@ -294,7 +294,7 @@ class SlackStoreAndChannelTest {
             assertTrue(ask.body.readUtf8().contains("Which one?"))
             val delete = server.takeRequest()
             assertEquals("/api/chat.delete", delete.path)
-            assertTrue(delete.body.readUtf8().contains("\"ts\":\"200.2\" "))
+            assertTrue(delete.body.readUtf8().contains("\"ts\":\"200.2\""))
         } finally {
             server.shutdown()
         }
@@ -318,12 +318,12 @@ class SlackStoreAndChannelTest {
             channel.stageIncoming(mention("EvGroup", "U_OWNER", "<@U_BOT> another task", "1700000003.001000"), account)
             channel.drainIncoming(account)
             received.clear()
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"messages":[
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[
                 {"type":"message","user":"U_BOT","bot_id":"B1","text":"reply","ts":"1700000002.000100"},
                 {"type":"message","user":"U_OWNER","text":"second","ts":"1700000001.000200"},
                 {"type":"message","user":"U_OWNER","text":"first","ts":"1700000001.000100"},
                 {"type":"message","subtype":"message_changed","ts":"1700000001.000300"}
-            ]}" ""))
+            ]}"""))
 
             channel.catchUp(account)
             channel.drainIncoming(account)
@@ -340,7 +340,7 @@ class SlackStoreAndChannelTest {
         }
     }
 
-    /** 断线期间User在私信Messages列里Reply追问:重连补收拉回列里Reply,与顶层私信按Time合并", "带Up提问编号,并按 ts 去重不重复扫列。 */
+    /** 断线期间User在私信Messages列里Reply追问:重连补收拉回列里Reply,与顶层私信按Time合并、带Up提问编号,并按 ts 去重不重复扫列。 */
     @Test fun reconnectCatchesUpOfflineThreadReplyToAskInOrderAndDedupes() = runTest {
         val server = MockWebServer()
         server.start()
@@ -360,19 +360,19 @@ class SlackStoreAndChannelTest {
             channel.drainIncoming(account)
             received.clear()
 
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"ts":"1700000001.000100"}" ""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"1700000001.000100"}"""))
             assertEquals(SendOutcome.Delivered, channel.send(peer, ask))
             assertEquals("/api/chat.postMessage", server.takeRequest().path)
 
             // 断线期间User先在追问的Messages列里Reply,随后又发了一条顶层私信
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"messages":[
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[
                 {"type":"message","user":"U_OWNER","text":"afterward","ts":"1700000003.000100"},
                 {"type":"message","user":"U_BOT","bot_id":"B1","text":"Which one?","ts":"1700000001.000100","thread_ts":"1700000001.000100","reply_count":1,"latest_reply":"1700000002.000100"}
-            ]}" ""))
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"messages":[
+            ]}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[
                 {"type":"message","user":"U_BOT","bot_id":"B1","text":"Which one?","ts":"1700000001.000100","thread_ts":"1700000001.000100"},
                 {"type":"message","user":"U_OWNER","text":"the blue one","ts":"1700000002.000100","thread_ts":"1700000001.000100"}
-            ]}" ""))
+            ]}"""))
 
             channel.catchUp(account)
             channel.drainIncoming(account)
@@ -393,7 +393,7 @@ class SlackStoreAndChannelTest {
 
             // 追问Until后再次重连且NoneNewMessages,仅查 history,不再重复拉Messages列
             openAsk = null
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"messages":[]}" ""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[]}"""))
             channel.catchUp(account)
             channel.drainIncoming(account)
             assertEquals(2, received.size)
@@ -427,17 +427,17 @@ class SlackStoreAndChannelTest {
             channel.drainIncoming(account)
             received.clear()
 
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"ts":"1700000012.000100"}" ""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"1700000012.000100"}"""))
             assertEquals(SendOutcome.Delivered, channel.send(peer, ask))
             val sentAsk = server.takeRequest()
-            assertTrue(sentAsk.body.readUtf8().contains("\"thread_ts\":\"1700000001.000100\" "))
+            assertTrue(sentAsk.body.readUtf8().contains("\"thread_ts\":\"1700000001.000100\""))
 
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"messages":[]}" ""))
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"messages":[
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[]}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[
                 {"type":"message","user":"U_OWNER","text":"old root","ts":"1700000001.000100","thread_ts":"1700000001.000100"},
                 {"type":"message","user":"U_BOT","bot_id":"B1","text":"Confirm?","ts":"1700000012.000100","thread_ts":"1700000001.000100"},
                 {"type":"message","user":"U_OWNER","text":"yes please","ts":"1700000013.000100","thread_ts":"1700000001.000100"}
-            ]}" ""))
+            ]}"""))
 
             channel.catchUp(account)
             channel.drainIncoming(account)
@@ -477,10 +477,10 @@ class SlackStoreAndChannelTest {
             channel.drainIncoming(account)
             received.clear()
 
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"messages":[
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[
                 {"type":"message","user":"U_OWNER","text":"normal dm","ts":"1700000012.000100"}
-            ]}" ""))
-            server.enqueue(MockResponse().setBody(" ""{"ok":false,"error":"thread_not_found"}" ""))
+            ]}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":false,"error":"thread_not_found"}"""))
 
             channel.catchUp(account)
             assertNull(store.lastThread(peer))
@@ -518,9 +518,9 @@ class SlackStoreAndChannelTest {
             // 先在旧Messages列里收过一条Messages,再发确认类提问(落在该旧列里),随后又有Update的顶层私信推进游标
             channel.stageIncoming(dm("EvThread", "call mom", threadTs = "1700000001.000100").copy(ts = "1700000002.000100"), account)
             channel.drainIncoming(account)
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"ts":"1700000003.000100"}" ""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"1700000003.000100"}"""))
             assertEquals(SendOutcome.Delivered, channel.send(peer, confirmAsk))
-            assertTrue(server.takeRequest().body.readUtf8().contains("\"thread_ts\":\"1700000001.000100\" "))
+            assertTrue(server.takeRequest().body.readUtf8().contains("\"thread_ts\":\"1700000001.000100\""))
 
             // Clear recentThreads 对旧列的指向(如又收到一条顶层私信),确保本用例Verify的是活跃 Confirm 提问的追踪列
             channel.stageIncoming(dm("EvTop", "ping").copy(ts = "1700000010.000100"), account)
@@ -528,11 +528,11 @@ class SlackStoreAndChannelTest {
             received.clear()
             assertNull(store.lastThread(peer))
 
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"messages":[]}" ""))
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"messages":[
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[]}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[
                 {"type":"message","user":"U_OWNER","text":"old root","ts":"1700000001.000100","thread_ts":"1700000001.000100"},
                 {"type":"message","user":"U_OWNER","text":"1","ts":"1700000011.000100","thread_ts":"1700000001.000100"}
-            ]}" ""))
+            ]}"""))
 
             channel.catchUp(account)
             channel.drainIncoming(account)
@@ -573,19 +573,19 @@ class SlackStoreAndChannelTest {
             channel.drainIncoming(account)
             received.clear()
 
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"ts":"1700000001.000100"}" ""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"1700000001.000100"}"""))
             assertEquals(SendOutcome.Delivered, channel.send(peer, ask))
             server.takeRequest()
 
             // 断线期间:追问Messages本身NoneReply;User在自己Up一条顶层私信(1700000000.000100)Down开了Messages列Reply,随后又发了一条New顶层私信
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"messages":[
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[
                 {"type":"message","user":"U_OWNER","text":"also set alarm","ts":"1700000003.000100"},
                 {"type":"message","user":"U_BOT","bot_id":"B1","text":"Which city?","ts":"1700000001.000100"}
-            ]}" ""))
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"messages":[
+            ]}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[
                 {"type":"message","user":"U_OWNER","text":"check weather","ts":"1700000000.000100","thread_ts":"1700000000.000100"},
                 {"type":"message","user":"U_OWNER","text":"Shanghai","ts":"1700000002.000100","thread_ts":"1700000000.000100"}
-            ]}" ""))
+            ]}"""))
 
             channel.catchUp(account)
             channel.drainIncoming(account)
@@ -624,8 +624,8 @@ class SlackStoreAndChannelTest {
             received.clear()
             // API type按New到旧给;第 n 条Messages的 ts 是 1700000000+n 秒
             fun historyPage(numbers: List<Int>, more: Boolean) =
-                " ""{"ok":true,"has_more":$more,"messages":[" "" + numbers.joinToString(",") { n ->
-                    " ""{"type":"message","user":"U_OWNER","text":"task $n","ts":"${1700000000L + n}.000000"}" ""
+                """{"ok":true,"has_more":$more,"messages":[""" + numbers.joinToString(",") { n ->
+                    """{"type":"message","user":"U_OWNER","text":"task $n","ts":"${1700000000L + n}.000000"}"""
                 } + "]}"
             server.enqueue(MockResponse().setBody(historyPage((102 downTo 3).toList(), more = true)))
             server.enqueue(MockResponse().setBody(historyPage(listOf(2, 1), more = false)))
@@ -657,7 +657,7 @@ class SlackStoreAndChannelTest {
         assertTrue(h.store.pending().isEmpty())
     }
 
-    /** 频道里一人一条Conversations线(别人Answer不了", "停不了主人的任务),Reply发回频道", "挂在那条MessagesDown面。 */
+    /** 频道里一人一条Conversations线(别人Answer不了、停不了主人的任务),Reply发回频道、挂在那条MessagesDown面。 */
     @Test fun channelMentionsAreKeyedPerSenderAndRepliesGoBackToTheChannelThread() = runTest {
         val server = MockWebServer()
         server.start()
@@ -680,10 +680,10 @@ class SlackStoreAndChannelTest {
             val (owner, bob) = received.map { it.peer }
             assertTrue(owner.group == "C_TEAM" && bob.group == "C_TEAM" && owner.threadId != bob.threadId)
 
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"ts":"301.1"}" ""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"301.1"}"""))
             assertEquals(SendOutcome.Delivered, channel.send(owner, Delivery.Result(RunDeliveryIds.result("run-1"), owner.threadId, "All good")))
             val post = server.takeRequest().body.readUtf8()
-            assertTrue(post, post.contains("\"channel\":\"C_TEAM\" ") && post.contains("\"thread_ts\":\"300.1\" "))
+            assertTrue(post, post.contains("\"channel\":\"C_TEAM\"") && post.contains("\"thread_ts\":\"300.1\""))
         } finally {
             server.shutdown()
         }
@@ -715,17 +715,17 @@ class SlackStoreAndChannelTest {
             channel.stageIncoming(mention("Ev2", "U_OWNER", "<@U_BOT> another task", "300.2"), account)
             channel.drainIncoming(account)
             assertEquals(owner.threadId, received.last().peer.threadId)
-            server.enqueue(MockResponse().setBody(" ""{"ok":true,"ts":"301.1"}" ""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"301.1"}"""))
             assertEquals(SendOutcome.Delivered, channel.send(owner, Delivery.Result("result:first", owner.threadId, "First result")))
             val reply = server.takeRequest().body.readUtf8()
-            assertTrue(reply, reply.contains("\"thread_ts\":\"299.1\" "))
+            assertTrue(reply, reply.contains("\"thread_ts\":\"299.1\""))
             val image = Delivery.Image(RunDeliveryIds.result("run-1"), owner.threadId, "/workspace/out/cat.png", "cat.png", 3)
 
-            // 两次发图,各三步:取Up传Address", "传二进制", "确认
+            // 两次发图,各三步:取Up传Address、传二进制、确认
             repeat(2) {
-                server.enqueue(MockResponse().setBody(" ""{"ok":true,"upload_url":"${server.url("/upload")}","file_id":"F1"}" ""))
+                server.enqueue(MockResponse().setBody("""{"ok":true,"upload_url":"${server.url("/upload")}","file_id":"F1"}"""))
                 server.enqueue(MockResponse().setResponseCode(200))
-                server.enqueue(MockResponse().setBody(" ""{"ok":true}" ""))
+                server.enqueue(MockResponse().setBody("""{"ok":true}"""))
             }
             assertEquals(SendOutcome.Delivered, channel.send(owner, image))
             assertEquals(SendOutcome.Delivered, channel.send(peer, image.copy(threadId = peer.threadId)))
@@ -735,7 +735,7 @@ class SlackStoreAndChannelTest {
             val inThread = server.takeRequest()
             assertEquals("/api/files.completeUploadExternal", inThread.path)
             val inThreadBody = inThread.body.readUtf8()
-            assertTrue(inThreadBody, inThreadBody.contains("\"thread_ts\":\"299.1\" "))
+            assertTrue(inThreadBody, inThreadBody.contains("\"thread_ts\":\"299.1\""))
             repeat(2) { server.takeRequest() }
             val inDm = server.takeRequest()
             assertEquals("/api/files.completeUploadExternal", inDm.path)

@@ -24,7 +24,7 @@ class XaiAuth(
     private val http: OkHttpClient,
     private val issuer: String = ISSUER,
     private val clientId: String = CLIENT_ID,
-    /** 令牌", "发现", "Device码端点Allow的主机。Default只有 auth.x.ai。Test里Use成本机。 */
+    /** 令牌、发现、Device码端点Allow的主机。Default只有 auth.x.ai。Test里Use成本机。 */
     private val issuerHosts: Set<String> = setOf(HOST),
     /** 给UserOpen的Verify页Allow的主机。 */
     private val verifyHosts: Set<String> = setOf(HOST, "accounts.x.ai"),
@@ -148,7 +148,7 @@ class XaiAuth(
             val root = raw?.takeIf { it.status == 200 }?.let { jsonObject(it.body) }
             if (root != null) {
                 val sub = root.str("sub").orEmpty()
-                val email = root.str("email") ?: root.str("preferred_username") ?: " "
+                val email = root.str("email") ?: root.str("preferred_username") ?: ""
                 if (sub.isNotEmpty() || email.isNotEmpty()) return sub to email
             }
         }
@@ -180,14 +180,14 @@ class XaiAuth(
 
         /** ID 令牌Medium间一段的声明,解不开就空。不验签:只用来Show邮箱。 */
         fun idClaims(idToken: String?): Pair<String, String> {
-            val payload = idToken?.split('.')?.getOrNull(1) ?: return " " to " "
+            val payload = idToken?.split('.')?.getOrNull(1) ?: return "" to ""
             val bytes = runCatching {
                 java.util.Base64.getUrlDecoder().decode(payload.trimEnd('='))
-            }.getOrNull() ?: return " " to " "
+            }.getOrNull() ?: return "" to ""
             val obj = runCatching {
                 Json { ignoreUnknownKeys = true }.parseToJsonElement(String(bytes, Charsets.UTF_8)) as? JsonObject
-            }.getOrNull() ?: return " " to " "
-            val email = obj.str("email") ?: (obj["https://api.x.ai/profile"] as? JsonObject)?.str("email") ?: " "
+            }.getOrNull() ?: return "" to ""
+            val email = obj.str("email") ?: (obj["https://api.x.ai/profile"] as? JsonObject)?.str("email") ?: ""
             return obj.str("sub").orEmpty() to email
         }
     }

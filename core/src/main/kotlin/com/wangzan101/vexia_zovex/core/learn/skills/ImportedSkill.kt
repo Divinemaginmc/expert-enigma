@@ -3,15 +3,15 @@ package com.wangzan101.vexia_zovex.core.learn.skills
 import com.wangzan101.vexia_zovex.core.workspace.SandboxPaths
 
 /**
- * 一份 SKILL.md(别家StandardFormat,也认 Vexia Zovex 自己的)读出来的信息。原文不Change:缺Name", "缺描述这类按规则在Read时补,
+ * 一份 SKILL.md(别家StandardFormat,也认 Vexia Zovex 自己的)读出来的信息。原文不Change:缺Name、缺描述这类按规则在Read时补,
  * 和Import时 [SkillDiscovery] 用的是同一套规则,所以存Down来的原文怎么读都一致。
  */
 data class SkillMeta(
     val name: String?,
     val display: String?,
-    /** 描述:`description`(别名 summary", "desc),None就取正文第一段。 */
+    /** 描述:`description`(别名 summary、desc),None就取正文第一段。 */
     val description: String,
-    /** Claude 的 `when_to_use`(别名 triggers", "use_when),进索引时接在描述后面。 */
+    /** Claude 的 `when_to_use`(别名 triggers、use_when),进索引时接在描述后面。 */
     val whenToUse: String?,
     val license: String?,
     val compatibility: String?,
@@ -19,7 +19,7 @@ data class SkillMeta(
     /** 原文标了只能手动Calls(`disable-model-invocation: true`)。 */
     val manualOnly: Boolean,
     val argumentHint: String?,
-    /** 声明要用的 MCP servers(Composio 的 `requires.mcp`", "`metadata.requires.mcp`", "`mcp`)。 */
+    /** 声明要用的 MCP servers(Composio 的 `requires.mcp`、`metadata.requires.mcp`、`mcp`)。 */
     val mcp: List<String>,
     val aliases: List<String>,
     val body: String,
@@ -28,7 +28,7 @@ data class SkillMeta(
     val lenient: Boolean,
     val fields: Map<String, Any?>,
 ) {
-    /** 进索引", "给Model挑Skills用的一句话:描述后面接Up什么时候用。 */
+    /** 进索引、给Model挑Skills用的一句话:描述后面接Up什么时候用。 */
     val summary: String get() = listOfNotNull(description.takeIf { it.isNotBlank() }, whenToUse).joinToString(" ")
 
     companion object {
@@ -57,7 +57,7 @@ data class SkillMeta(
             )
         }
 
-        /** 正文第一段(SkippedTitle", "代码块),最多 300 字。 */
+        /** 正文第一段(SkippedTitle、代码块),最多 300 字。 */
         fun firstParagraph(body: String): String {
             val para = StringBuilder()
             var fence = false
@@ -67,7 +67,7 @@ data class SkillMeta(
                 if (fence) continue
                 if (line.isEmpty()) { if (para.isNotEmpty()) break; continue }
                 if (line.startsWith("#") || line.startsWith("<!--") || line.startsWith("![")) { if (para.isNotEmpty()) break; continue }
-                para.append(if (para.isEmpty()) " " else " ").append(line)
+                para.append(if (para.isEmpty()) "" else " ").append(line)
             }
             return para.toString().take(300)
         }

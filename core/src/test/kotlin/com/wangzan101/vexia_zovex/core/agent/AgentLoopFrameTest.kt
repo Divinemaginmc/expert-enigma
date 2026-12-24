@@ -21,8 +21,8 @@ class AgentLoopFrameTest {
     private fun images(msgs: List<Message>) = msgs.flatMap { it.parts }.filterIsInstance<Part.Image>()
 
     @Test fun actionResultFollowedByFrameAndSentFramesAreKeptInOrder() = runTest {
-        val tap = call("phone_tap", " ""{"x":500,"y":500}" "")
-        val m = FakeModel(tools(call("phone_observe")), tools(tap), *(1..5).map { tools(call("phone_tap", " ""{"x":${it * 100},"y":300}" "")) }.toTypedArray(), finish())
+        val tap = call("phone_tap", """{"x":500,"y":500}""")
+        val m = FakeModel(tools(call("phone_observe")), tools(tap), *(1..5).map { tools(call("phone_tap", """{"x":${it * 100},"y":300}""")) }.toTypedArray(), finish())
         AgentLoop(m, toolDispatcher(FakeScreen(), visionEnabled = true), "BASE").run("t")
         val msgs = m.requests[2]
         val at = msgs.indexOfFirst { it.parts.any { p -> p is Part.ToolResult && p.callId == tap.id } }
@@ -42,7 +42,7 @@ class AgentLoopFrameTest {
     }
 
     @Test fun textOnlyMainGetsNoFrames() = runTest {
-        val m = FakeModel(tools(call("phone_observe")), tools(call("phone_tap", " ""{"x":500,"y":500}" "")), finish())
+        val m = FakeModel(tools(call("phone_observe")), tools(call("phone_tap", """{"x":500,"y":500}""")), finish())
         AgentLoop(m, toolDispatcher(FakeScreen()), "BASE").run("t")
         assertTrue("images in requests: ${m.requests.map { images(it).map(Part.Image::screenshotId) }}", m.requests.all { images(it).isEmpty() })
         assertEquals(5, m.requests[2].withoutRuntime().size)
@@ -53,12 +53,12 @@ class AgentLoopFrameTest {
         AgentLoop(m, toolDispatcher(FakeScreen(), visionEnabled = true, adaptiveVision = true, inlineScreen = true), "BASE").run("t")
         assertTrue(m.requests.all { images(it).isEmpty() })
         assertTrue(m.requests[2].any { message -> message.parts.any { part ->
-            part is Part.ToolResult && "\"screen\" " in part.content
+            part is Part.ToolResult && "\"screen\"" in part.content
         } })
     }
 
     @Test fun batchEndAttachesOneFrame() = runTest {
-        val batch = call("do_steps", " ""{"steps":[{"tool":"phone_back","args":{}},{"tool":"phone_back","args":{}}]}" "")
+        val batch = call("do_steps", """{"steps":[{"tool":"phone_back","args":{}},{"tool":"phone_back","args":{}}]}""")
         val m = FakeModel(tools(batch), finish())
         AgentLoop(m, toolDispatcher(FakeScreen(), visionEnabled = true), "BASE", flags = SpeedFlags(batchSteps = true)).run("t")
         val msgs = m.requests[1]
@@ -70,7 +70,7 @@ class AgentLoopFrameTest {
 
     @Test fun adaptiveBatchExecutesTwoActionsInOneModelRoundWithoutImages() = runTest {
         val screen = FakeScreen().apply { result = com.wangzan101.vexia_zovex.core.screen.uistate.ActionResult.Ok(changed = true) }
-        val batch = call("do_steps", " ""{"steps":[{"tool":"phone_back","args":{}},{"tool":"phone_back","args":{}}]}" "")
+        val batch = call("do_steps", """{"steps":[{"tool":"phone_back","args":{}},{"tool":"phone_back","args":{}}]}""")
         val m = FakeModel(tools(batch), finish())
         AgentLoop(m, toolDispatcher(screen, visionEnabled = true, adaptiveVision = true, inlineScreen = true), "BASE",
             flags = SpeedFlags(batchSteps = true, inlineScreen = true, adaptiveVision = true)).run("t")

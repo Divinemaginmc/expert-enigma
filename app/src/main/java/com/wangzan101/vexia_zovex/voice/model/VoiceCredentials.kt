@@ -14,7 +14,7 @@ import java.security.MessageDigest
 import java.util.Base64
 
 /** Secret material exists only at resolution/use time. This is deliberately not a data class. */
-class VoiceCredentials(apiKey: String = " ", appId: String = " ", accessKey: String = " ") {
+class VoiceCredentials(apiKey: String = "", appId: String = "", accessKey: String = "") {
     val apiKey: String = apiKey
     val appId: String = appId
     val accessKey: String = accessKey
@@ -89,10 +89,10 @@ class VoiceCredentialStore(
 
     @Synchronized
     override fun configurationToken(secretId: String): String {
-        if (!validSecretId(secretId)) return " "
-        val encrypted = backend.read(secretId) ?: return " "
+        if (!validSecretId(secretId)) return ""
+        val encrypted = backend.read(secretId) ?: return ""
         return MessageDigest.getInstance("SHA-256").digest(encrypted.toByteArray(Charsets.UTF_8))
-            .joinToString(" ") { "%02x".format(it) }
+            .joinToString("") { "%02x".format(it) }
     }
 
     @Synchronized
@@ -121,21 +121,21 @@ class VoiceCredentialStore(
             )
         }
 
-        /** Credentials编号只收字母", "数字和 `._:-`,最长 160 个字符。 */
+        /** Credentials编号只收字母、数字和 `._:-`,最长 160 个字符。 */
         internal fun validSecretId(secretId: String): Boolean = SECRET_ID.matches(secretId)
 
         private val SECRET_ID_UNSAFE = Regex("[^A-Za-z0-9._:-]")
 
         /**
-         * 任意Name(User起的ChineseAccount名", "带 `/` 的Server编号……)Use成能存的Credentials编号:[prefix] + [name] 本来就能用的原样Back
-         * (以前存Down的 Key 还找得到);不能用的把别的字符Use成 `_`", "截短,再接一段 [name] 的摘要,两个Name不会Use出同一个编号。
-         * 凡是拿外部Input当Credentials编号的都先过这里,[VoiceCredentialStore.save] 才不会因为Name里有Chinese", "空格而抛异常。
+         * 任意Name(User起的ChineseAccount名、带 `/` 的Server编号……)Use成能存的Credentials编号:[prefix] + [name] 本来就能用的原样Back
+         * (以前存Down的 Key 还找得到);不能用的把别的字符Use成 `_`、截短,再接一段 [name] 的摘要,两个Name不会Use出同一个编号。
+         * 凡是拿外部Input当Credentials编号的都先过这里,[VoiceCredentialStore.save] 才不会因为Name里有Chinese、空格而抛异常。
          */
-        fun secretIdFor(name: String, prefix: String = " "): String {
+        fun secretIdFor(name: String, prefix: String = ""): String {
             val plain = prefix + name
             if (validSecretId(plain)) return plain
             val digest = MessageDigest.getInstance("SHA-256").digest(name.toByteArray(Charsets.UTF_8))
-                .joinToString(" ") { "%02x".format(it) }.take(12)
+                .joinToString("") { "%02x".format(it) }.take(12)
             return prefix + name.replace(SECRET_ID_UNSAFE, "_").take(120) + "." + digest
         }
         private fun key(secretId: String) = "voice_owned_$secretId"

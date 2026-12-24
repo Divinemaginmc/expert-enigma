@@ -22,8 +22,8 @@ import java.util.concurrent.TimeUnit
  * 拿到公网 https Address(Funnel),把每个请求转给这里只在本机回环Up监Listen的入口,入口再交给 [handler]——和经Self-hosted gateway来的
  * 请求走同一个认证门口。子进程认不出 Vexia Zovex 也就不收它的请求:每个请求带着启动时给它的 [secret](不对一律 403)。
  *
- * 进程的事件(要Sign in", "要开 Funnel", "就绪)变成 [state];进程意外退出就隔一会儿重起,Sign inStatus留在 [stateDir] 里不丢。
- * [network] 是Current网络的 JSON(网卡", "Default网卡", "DNS),安卓不让子进程自己读,由 App 给", "Use网时再给。
+ * 进程的事件(要Sign in、要开 Funnel、就绪)变成 [state];进程意外退出就隔一会儿重起,Sign inStatus留在 [stateDir] 里不丢。
+ * [network] 是Current网络的 JSON(网卡、Default网卡、DNS),安卓不让子进程自己读,由 App 给、Use网时再给。
  */
 class TailscaleNode(
     private val binary: File,
@@ -46,7 +46,7 @@ class TailscaleNode(
         data class Failed(val message: String) : State
     }
 
-    @Serializable private data class Event(val state: String, val url: String = " ", val user: String = " ", val message: String = " ")
+    @Serializable private data class Event(val state: String, val url: String = "", val user: String = "", val message: String = "")
 
     private val mutable = MutableStateFlow<State>(State.Off)
     val state: StateFlow<State> = mutable.asStateFlow()
@@ -70,7 +70,7 @@ class TailscaleNode(
             while (true) {
                 val started = System.currentTimeMillis()
                 val code = try { runOnce(server.port) } catch (e: Exception) {
-                    // 起不来(程序缺了", "None执行Permissions):照常当一次Error,隔一会儿再试
+                    // 起不来(程序缺了、None执行Permissions):照常当一次Error,隔一会儿再试
                     onError(e); mutable.value = State.Failed(e.message ?: e::class.simpleName.orEmpty()); -1
                 }
                 if (code == null) return@launch // WorksStoporSign out
@@ -90,12 +90,12 @@ class TailscaleNode(
             ProcessBuilder(binary.absolutePath).apply {
                 environment().putAll(mapOf("VEXIA_ZOVEX_TS_DIR" to stateDir.absolutePath, "VEXIA_ZOVEX_TS_UPSTREAM" to "127.0.0.1:$port",
                     "VEXIA_ZOVEX_TS_SECRET" to secret, "VEXIA_ZOVEX_TS_HOSTNAME" to hostname, "HOME" to stateDir.absolutePath))
-                // 子进程自己的日志(Sign in", "Funnel", "证书)留一份Recent一次的,排查用;安卓UpNone Redirect.DISCARD
+                // 子进程自己的日志(Sign in、Funnel、证书)留一份Recent一次的,排查用;安卓UpNone Redirect.DISCARD
                 redirectError(ProcessBuilder.Redirect.to(File(stateDir.parentFile, "tailscale.log")))
             }.start().also { proc ->
                 process = proc
                 stdin = proc.outputStream.bufferedWriter()
-                // 子进程可能启动后立刻退出（Configuring坏了", "程序报错），这时管道可能已经断了：
+                // 子进程可能启动后立刻退出（Configuring坏了、程序报错），这时管道可能已经断了：
                 // 写第一行网络信息不能把这一轮带崩，否则读不到它退出前Output的真正错误，
                 // Status会变成 Broken pipe 而不是它报的 message。
                 send("{\"net\":$network}")
@@ -122,7 +122,7 @@ class TailscaleNode(
         }
     }
 
-    /** Use网了:把New的网络交给子进程,它重New读网卡", "重绑Connection。 */
+    /** Use网了:把New的网络交给子进程,它重New读网卡、重绑Connection。 */
     @Synchronized fun networkChanged(network: String) {
         this.network = network
         send("{\"net\":$network}")

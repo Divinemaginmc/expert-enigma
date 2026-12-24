@@ -14,7 +14,7 @@ class SlackService : ChannelKeepAliveService() {
 
     companion object {
         const val ACTION_TURN_OFF = "com.wangzan101.vexia_zovex.slack.TURN_OFF"
-        /** 和 McpService(30_001)", "ChatGptSignInService(30_002)", "WechatService(30_003)", "TelegramService(30_004)", "DiscordService(30_005)错开。 */
+        /** 和 McpService(30_001)、ChatGptSignInService(30_002)、WechatService(30_003)、TelegramService(30_004)、DiscordService(30_005)错开。 */
         internal const val NOTIFICATION_ID = 30_006
     }
 }

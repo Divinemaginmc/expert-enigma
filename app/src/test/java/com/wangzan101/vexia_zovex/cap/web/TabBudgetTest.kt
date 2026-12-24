@@ -51,7 +51,7 @@ class TabBudgetTest {
         assertTrue(b.evictOldest(except = null))
         assertEquals(listOf("a2"), a.evicted)
         a.open("a3")
-        // a1 锁着", "a3 是要保留的:None可关的
+        // a1 锁着、a3 是要保留的:None可关的
         assertFalse(b.evictOldest(except = "a3"))
     }
 }

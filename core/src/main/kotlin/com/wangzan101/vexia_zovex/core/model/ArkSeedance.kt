@@ -8,9 +8,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * - 各Model的取Value(「创建VideoGenerate任务」的 resolution / ratio / duration):
  *   Seedance 2.5:4–30 秒,480p/720p/1080p/4k;Seedance 2.5 flash:4–30 秒,480p/720p;
  *   Seedance 2.0:4–15 秒,480p/720p/1080p/4k;Seedance 2.0 fast / mini:4–15 秒,480p/720p。
- *   宽High比都可选 16:9", "4:3", "1:1", "3:4", "9:16", "21:9;Seedance 2.5 首帧生Video只Supported adaptive(沿用首帧图的比例)。
+ *   宽High比都可选 16:9、4:3、1:1、3:4、9:16、21:9;Seedance 2.5 首帧生Video只Supported adaptive(沿用首帧图的比例)。
  *   generate_audio 2.x 都Supported(Default true)。
- * flash / fast / mini 的完整Model ID 文档里没给,按Name里的词认;认不出的Model(Reasoning接入点 ep-…", "旧Versions)按各Model都Supported的那部分给。
+ * flash / fast / mini 的完整Model ID 文档里没给,按Name里的词认;认不出的Model(Reasoning接入点 ep-…、旧Versions)按各Model都Supported的那部分给。
  */
 object ArkSeedance : VideoBackend {
     override val id = "ark-seedance"

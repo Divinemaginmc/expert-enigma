@@ -66,7 +66,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * Conversations卡片:那个Conversations的来回在Medium间滚;要YouAnswer", "Approve时按钮固定在来回Down面,再Down面是Input框和「回到 Vexia Zovex」。
+ * Conversations卡片:那个Conversations的来回在Medium间滚;要YouAnswer、Approve时按钮固定在来回Down面,再Down面是Input框和「回到 Vexia Zovex」。
  * Don’t send任务时是空闲卡片(Title栏能切New chat)。空闲时「教 Vexia Zovex」收在Input栏Up方的Arrow里,Default不Expand。
  */
 @Composable
@@ -218,7 +218,7 @@ internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: Ca
                                     style = Body, color = c.onAccent,
                                 )
                             }
-                            // 插的话的去向(已收到", "已加入", "Down一件事)
+                            // 插的话的去向(已收到、已加入、Down一件事)
                             item.note?.let { Text(it, Modifier.padding(top = 2.dp, end = 4.dp), style = Sub, color = c.ink3) }
                         }
                     }
@@ -226,7 +226,7 @@ internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: Ca
                         item.text, Modifier.padding(bottom = 4.dp), style = Sub,
                         color = if (item.kind.needsYou) c.warn else c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
-                    // 表格", "代码块在自己那块里LeftRight滑,不撑宽卡片;链接另开任务Open,浮层里也能点
+                    // 表格、代码块在自己那块里LeftRight滑,不撑宽卡片;链接另开任务Open,浮层里也能点
                     is ThreadItem.Answer -> if (!item.cut) {
                         MarkdownText(item.text, Body.copy(color = c.ink), Modifier.fillMaxWidth().padding(bottom = 8.dp), streaming = item.streaming)
                     } else Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {

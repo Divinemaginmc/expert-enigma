@@ -4,7 +4,7 @@ interface ChatModel {
     val capabilities: Capabilities
 
     /** Model name,只用于Records。 */
-    val name: String get() = " "
+    val name: String get() = ""
 
     /** Error时抛 [ModelError]。 */
     suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply

@@ -80,7 +80,7 @@ class TokenProfileTest {
         sb.append("\n合计Input token: $totalInput(系统 $totalSystem + Tools $totalTools + 历史 $totalHistory)\n")
         sb.append("固定开销(每轮都Resend的 系统+Tools): ${totalSystem + totalTools},占 ${"%.1f".format((totalSystem + totalTools) * 100.0 / totalInput)}%%\n")
 
-        // 实机Images:每次 phone_observe 附一张Screenshot,ModelImage 缩到 1280 边", "JPEG 80,约 983 token/张。
+        // 实机Images:每次 phone_observe 附一张Screenshot,ModelImage 缩到 1280 边、JPEG 80,约 983 token/张。
         val observesReal = main.requests.count { "phone_observe" in it.toolNames }
         val imageEstimate = observesReal * 983
         sb.append("实机看屏 $observesReal 次 ≈ Images $imageEstimate token(估,不在Up面历史列里)\n")
@@ -114,7 +114,7 @@ class TokenProfileTest {
 
         // reason 字段的重复成本:每个非 ownReason Tools都带一段 ~24 token 的Speak明。
         val reasonTokens = TokenEstimate.of(com.wangzan101.vexia_zovex.core.tool.REASON_NOTE)
-        val withReason = specs.count { "\"reason\" " in it.parametersJsonSchema }
+        val withReason = specs.count { "\"reason\"" in it.parametersJsonSchema }
         sb.append("\n每个Tools都重复的 reason Speak明:${reasonTokens} token × $withReason 个Tools ≈ ${reasonTokens * withReason} token/轮\n")
         println(sb)
     }

@@ -9,7 +9,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Built in的Model资料(models.dev Generate,见 tools/models/refresh-catalog.py),按预设Providers的Address分。
- * 只补Providers自己的Model list没给的字段:Context", "View image", "Tool calling", "思考;列表给了的照用列表的。
+ * 只补Providers自己的Model list没给的字段:Context、View image、Tool calling、思考;列表给了的照用列表的。
  * ReplyUp限([outputTokens])列表里一般不给,建Model时By providerAddress和Model name查。
  * 认不出AddressorModel时原样Back。
  */
@@ -43,7 +43,7 @@ object ModelFacts {
     fun outputTokens(baseUrl: String, id: String): Int? = lookup(baseUrl, id)?.output
 
     /**
-     * Built in资料里 [baseUrl] 这家的AllModel,当这家的Model list用(这家不提供列表API type", "or列出来是空的时);
+     * Built in资料里 [baseUrl] 这家的AllModel,当这家的Model list用(这家不提供列表API type、or列出来是空的时);
      * 资料里None这个Address为 null。
      */
     fun listed(baseUrl: String): List<ListedModel>? =

@@ -19,16 +19,16 @@ internal object OpenAiCallProtocol {
     const val VOICE = "marin"
 
     /**
-     * Read aloud(Text进", "Sound出)用的Model。OpenAI 的 `/v1/audio/speech` Model(gpt-4o-mini-tts", "tts-1 一族)2027-01-06 Down线,
+     * Read aloud(Text进、Sound出)用的Model。OpenAI 的 `/v1/audio/speech` Model(gpt-4o-mini-tts、tts-1 一族)2027-01-06 Down线,
      * 官方替代 gpt-realtime-2.1-mini 只走 Realtime:https://developers.openai.com/api/docs/guides/text-to-speech
      */
     const val SPEECH_MODEL = "gpt-realtime-2.1-mini"
     const val SPEECH_RATE = 24000
 
-    /** Realtime 的Built inSound;`/audio/speech` 才有的 fable", "nova", "onyx 不在里面。 */
+    /** Realtime 的Built inSound;`/audio/speech` 才有的 fable、nova、onyx 不在里面。 */
     val SPEECH_VOICES = listOf("marin", "cedar", "alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse")
 
-    /** `/audio/speech` 才有", "Realtime None的SoundUse成DefaultSound;别的(CustomSound", "兼容Server自己的)原样。 */
+    /** `/audio/speech` 才有、Realtime None的SoundUse成DefaultSound;别的(CustomSound、兼容Server自己的)原样。 */
     fun speechVoice(voice: String): String = voice.trim().let { if (it.isEmpty() || it in SPEECH_ONLY_VOICES) VOICE else it }
 
     private val SPEECH_ONLY_VOICES = setOf("fable", "nova", "onyx")

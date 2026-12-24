@@ -19,12 +19,12 @@ public class EventOnlyTextActivity extends Activity {
     }
 
     private static final class Display extends View {
-        private String shown = " ";
+        private String shown = "";
 
         Display(Context context) {
             super(context);
             setOnClickListener(v -> show(shown + "7"));
-            setOnLongClickListener(v -> { show(" "); return true; });
+            setOnLongClickListener(v -> { show(""); return true; });
         }
 
         private void show(String text) {

@@ -17,7 +17,7 @@ import okhttp3.Response
 
 /**
  * Jina Search:`POST https://s.jina.ai/`,请求体 `{"q","num"}`,`Authorization: Bearer`;
- * 带 `X-Respond-With: no-content` 只要Title", "URL和摘要,不把每页正文拉回来。结果在 `data[]`,摘要取 description,None时取 content。
+ * 带 `X-Respond-With: no-content` 只要Title、URL和摘要,不把每页正文拉回来。结果在 `data[]`,摘要取 description,None时取 content。
  * 一条都没搜到时 Jina 回的是 422(实测:`{"code":422,"status":42206,"message":"No search results available for query …"}`),
  * 这是「None结果」,不是Error;别的 422 照旧当Error。
  */

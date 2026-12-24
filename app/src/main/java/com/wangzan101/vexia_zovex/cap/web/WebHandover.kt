@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Web接管:把**同一个** WebView 从Background宿主挪到主屏的 [WebTakeoverPage] 里给UserActions,用完放回。
- * 页面Status(表单", "Scroll", "Sign in流程里的一次性令牌)原样保留。进程里同一Time至多一次接管。
+ * 页面Status(表单、Scroll、Sign in流程里的一次性令牌)原样保留。进程里同一Time至多一次接管。
  *
  * 两种用法:
  * - 任务接管([show]):界面Up的按钮经 [Session.onAction] 交给任务Server(Done / I did it myself / Cancel task / Back键先放着);
@@ -57,7 +57,7 @@ object WebHandover {
     val session: StateFlow<Session?> = _session.asStateFlow()
 
     /**
-     * 任务接管:Open接管界面,标签挪过去。已有一次接管在进行", "标签不属于 [taskId] or已不能Time takenBack false。
+     * 任务接管:Open接管界面,标签挪过去。已有一次接管在进行、标签不属于 [taskId] or已不能Time takenBack false。
      * [currentKey] 给出任务此刻的Wait编号:按钮按Down时它已经变了(这次Wait已过去)就不动作。
      */
     fun show(

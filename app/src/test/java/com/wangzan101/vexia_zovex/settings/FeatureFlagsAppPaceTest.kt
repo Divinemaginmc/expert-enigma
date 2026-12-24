@@ -33,11 +33,11 @@ class FeatureFlagsAppPaceTest {
 
     @Test fun survivesOddPackageNamesAndUnknownPaces() {
         val f = flags()
-        f.setAppPaceOverrides(mapOf("com.\"we\\ird\" " to OperatingPace.HUMAN))
-        assertEquals(mapOf("com.\"we\\ird\" " to OperatingPace.HUMAN), f.appPaceOverrides())
+        f.setAppPaceOverrides(mapOf("com.\"we\\ird\"" to OperatingPace.HUMAN))
+        assertEquals(mapOf("com.\"we\\ird\"" to OperatingPace.HUMAN), f.appPaceOverrides())
         // 手写进来的坏Value:认不出的档名Skipped(向前兼容,旧版存的档位New版Rename chat不至于整表作废)
         val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
-        prefs.edit().putString("app_pace_overrides", " ""{"com.a":"FAST","com.b":"quick"}" "").commit()
+        prefs.edit().putString("app_pace_overrides", """{"com.a":"FAST","com.b":"quick"}""").commit()
         assertEquals(mapOf("com.a" to OperatingPace.FAST), FeatureFlags(prefs).appPaceOverrides())
     }
 
@@ -45,7 +45,7 @@ class FeatureFlagsAppPaceTest {
     @Test fun storedFormatIsSortedCompactJson() {
         val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
         FeatureFlags(prefs).setAppPaceOverrides(mapOf("com.b" to OperatingPace.HUMAN, "com.a" to OperatingPace.FAST, "com.\"q\\" to OperatingPace.HUMAN))
-        assertEquals(" ""{"com.\"q\\":"HUMAN","com.a":"FAST","com.b":"HUMAN"}" "", prefs.getString("app_pace_overrides", null))
+        assertEquals("""{"com.\"q\\":"HUMAN","com.a":"FAST","com.b":"HUMAN"}""", prefs.getString("app_pace_overrides", null))
     }
 
     @Test fun corruptStoredJsonFallsBackToSeeding() {

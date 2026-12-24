@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.core.device.shell.SetupInputs
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Steer页画哪一屏:User只开None障碍,其余Automatic;结果是OK", "转手动", "转Computer三种之一。 */
+/** Steer页画哪一屏:User只开None障碍,其余Automatic;结果是OK、转手动、转Computer三种之一。 */
 class SetupScreensTest {
     private val a11yOff = SetupInputs(false, false, BuiltinShellStatus.NotPaired, accessibility = false, accessibilityFirst = true, accessibilityConfirmationPending = true)
     private val a11yOn = a11yOff.copy(accessibility = true)

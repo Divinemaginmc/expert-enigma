@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Vexia Zovex 主动提议Change进（设计稿 §11.5）：什么时候起草", "给Light model的Notes", "Reply怎么收", "最多留几条。 */
+/** Vexia Zovex 主动提议Change进（设计稿 §11.5）：什么时候起草、给Light model的Notes、Reply怎么收、最多留几条。 */
 class SuggestionsTest {
     private val now = 1_800_000_000_000L
     private val day = 24 * 60 * 60 * 1000L
@@ -41,7 +41,7 @@ class SuggestionsTest {
     }
 
     @Test fun parseTakesTextAndGoal() {
-        val got = Suggestions.parse(" ""{"text": " 加一个「报销」字段 ", "goal": "给 entries 表加一个报销字段（bool），记账时可以勾选"}" "", "rejected_params", now, "s1")
+        val got = Suggestions.parse("""{"text": " 加一个「报销」字段 ", "goal": "给 entries 表加一个报销字段（bool），记账时可以勾选"}""", "rejected_params", now, "s1")
         assertEquals(Suggestion("s1", "加一个「报销」字段", "给 entries 表加一个报销字段（bool），记账时可以勾选", "rejected_params", now), got)
         // Model把 JSON Package在Speak明or代码块里也收
         val fenced = Suggestions.parse("OK：\n```json\n{\"text\":\"加报销\",\"goal\":\"加一个报销字段\"}\n```", "raw_sql", now, "s2")
@@ -58,11 +58,11 @@ class SuggestionsTest {
     }
 
     @Test fun parseRejectsMissingOrBlankFields() {
-        assertNull(Suggestions.parse(" ""{"text": "加报销"}" "", "raw_sql", now, "s"))
+        assertNull(Suggestions.parse("""{"text": "加报销"}""", "raw_sql", now, "s"))
         assertNull(Suggestions.parse(json("  ", "加一个报销字段"), "raw_sql", now, "s"))
-        assertNull(Suggestions.parse(json("加报销", " "), "raw_sql", now, "s"))
-        assertNull(Suggestions.parse(" ""{"text": 3, "goal": "加一个报销字段"}" "", "raw_sql", now, "s"))
-        assertNull(Suggestions.parse(" ""{"text": {"a": 1}, "goal": "加一个报销字段"}" "", "raw_sql", now, "s"))
+        assertNull(Suggestions.parse(json("加报销", ""), "raw_sql", now, "s"))
+        assertNull(Suggestions.parse("""{"text": 3, "goal": "加一个报销字段"}""", "raw_sql", now, "s"))
+        assertNull(Suggestions.parse("""{"text": {"a": 1}, "goal": "加一个报销字段"}""", "raw_sql", now, "s"))
         assertNull(Suggestions.parse("没什么可Change的", "raw_sql", now, "s"))
     }
 
@@ -74,7 +74,7 @@ class SuggestionsTest {
         e = Suggestions.add(e, s("d", "raw_sql", now))
         assertEquals(listOf("d", "c", "b"), e.suggestions.map { it.id })
         assertEquals(mapOf("raw_sql" to now, "rejected_params" to now - 3), e.drafted)
-        // 补进一条Earlier的：排在后面", "被挤掉；drafted 不往回退
+        // 补进一条Earlier的：排在后面、被挤掉；drafted 不往回退
         e = Suggestions.add(e, s("e", "raw_sql", now - 10))
         assertEquals(listOf("d", "c", "b"), e.suggestions.map { it.id })
         assertEquals(now, e.drafted["raw_sql"])
@@ -97,7 +97,7 @@ class SuggestionsTest {
 
     /** Notes里解释了ToolsRemember的每种信号。 */
     @Test fun promptExplainsEverySignal() {
-        val prompt = Suggestions.prompt(ledger, "card", both, " ")
+        val prompt = Suggestions.prompt(ledger, "card", both, "")
         assertTrue(prompt, prompt.contains("Signals: raw_sql, rejected_params"))
         both.forEach { assertTrue(it, prompt.contains("- $it:")) }
     }
@@ -109,5 +109,5 @@ class SuggestionsTest {
         assertTrue(prompt, cardAt >= 0 && prompt.substring(cardAt).contains(ledger.name))
     }
 
-    private fun json(text: String, goal: String) = " ""{"text": "$text", "goal": "$goal"}" ""
+    private fun json(text: String, goal: String) = """{"text": "$text", "goal": "$goal"}"""
 }

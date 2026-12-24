@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.receiveAsFlow
 
 /**
- * 一次Hold to talk的会话,两种引擎(PhoneSpeech input", "Providers转写)对界面长一个样:
- * 界面只收 [events]", "在松开时调 [release]", "在Cancel时调 [cancel],None管背后是哪种引擎。
+ * 一次Hold to talk的会话,两种引擎(PhoneSpeech input、Providers转写)对界面长一个样:
+ * 界面只收 [events]、在松开时调 [release]、在Cancel时调 [cancel],None管背后是哪种引擎。
  */
 sealed interface SpeechEvent {
     /** 0..1,画波形。 */
@@ -49,12 +49,12 @@ interface SpeechSession {
     /** 只给一个收集者;每个事件只送一次,[SpeechEvent.Final]/[SpeechEvent.Failed] 之后or [cancel] 之后流就Until。 */
     val events: Flow<SpeechEvent>
 
-    /** 能Text as you speak(系统", "原生流式 ASR 为 true,整段Files转写为 false)。 */
+    /** 能Text as you speak(系统、原生流式 ASR 为 true,整段Files转写为 false)。 */
     val live: Boolean
 
     /**
-     * 按住多久都行:边Speak边传", "不攒整段录音的流式Speech input,不受Hold to talk的 60 秒封顶,也不倒数。
-     * Default false(PhoneSpeech input", "整段转写和其余引擎照旧封顶)。
+     * 按住多久都行:边Speak边传、不攒整段录音的流式Speech input,不受Hold to talk的 60 秒封顶,也不倒数。
+     * Default false(PhoneSpeech input、整段转写和其余引擎照旧封顶)。
      */
     val unlimited: Boolean get() = false
 
@@ -106,7 +106,7 @@ internal class SessionEvents {
     }
 }
 
-/** 一From就用不了的会话(没Permissions", "引擎Unavailable):只发一个 Failed。 */
+/** 一From就用不了的会话(没Permissions、引擎Unavailable):只发一个 Failed。 */
 internal class FailedSession(why: SpeechFailure) : SpeechSession {
     private val out = SessionEvents().also { it.finish(SpeechEvent.Failed(why)) }
     override val events: Flow<SpeechEvent> = out.flow

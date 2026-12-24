@@ -37,14 +37,14 @@ import kotlinx.coroutines.delay
 
 private val RowShape = VexiaZovexShapes.Button
 
-/** 一轮Down面留页的那一行该怎么Show:还开着(绿色那一行,能关)", "已经关了(一句灰字)", "or这一轮没留页。 */
+/** 一轮Down面留页的那一行该怎么Show:还开着(绿色那一行,能关)、已经关了(一句灰字)、or这一轮没留页。 */
 sealed interface KeptRow {
     data class Live(val page: KeptPage) : KeptRow
     data class Closed(val reason: String?) : KeptRow
 
     companion object {
         /**
-         * [ex] 那一轮Down面Show什么:此刻留着的 [live] 就是这一轮留的,是 [Live];这一轮记着留过页", "而它已经不在了,是 [Closed]
+         * [ex] 那一轮Down面Show什么:此刻留着的 [live] 就是这一轮留的,是 [Live];这一轮记着留过页、而它已经不在了,是 [Closed]
          * (没Remember原因的按 Vexia Zovex 退出了Speak);别的为 null。
          */
         fun of(ex: Exchange, live: KeptPage?): KeptRow? = when {

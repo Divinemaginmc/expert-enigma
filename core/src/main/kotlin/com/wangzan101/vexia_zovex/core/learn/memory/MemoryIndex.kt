@@ -5,8 +5,8 @@ import kotlin.math.ln
 import kotlin.math.max
 
 /**
- * 本机词法切词:汉字取相邻两字(单个汉字成词时保留单字),OtherText(拉丁", "西里尔", "阿拉伯", "韩文", "
- * 带组合附加符号的Text等)和数字按词", "Small写。汉字不走词分支,混排时也不会被并进相邻的单词。
+ * 本机词法切词:汉字取相邻两字(单个汉字成词时保留单字),OtherText(拉丁、西里尔、阿拉伯、韩文、
+ * 带组合附加符号的Text等)和数字按词、Small写。汉字不走词分支,混排时也不会被并进相邻的单词。
  * [withUnigrams] 另外给出每个汉字的单字(查询用,让「辣」这类单字检索词能对Up)。
  */
 object Tokenize {
@@ -47,7 +47,7 @@ object Tokenize {
  * content + keywords 建倒排,BM25 打分(k1=1.2,b=0.75;检索词 tf 计两倍)。
  * Memory条数少时 IDF 按至少 [MIN_CORPUS] 条平滑,否则一两条Memory时什么都过不了阈Value。
  * [search] 只Back「相关」的条目:检索词对Up了,or至少两个不同的查询词(两字/单词)命Medium,
- * or唯一命Medium的词只有这一条有", "且是它的检索词。
+ * or唯一命Medium的词只有这一条有、且是它的检索词。
  * 单字只参与打分,不算进这三条判断。
  * [lookup] 是User主动查找:Contentor检索词里Package含查询词的都算,同一个词在OK几条里都有也照样列出。
  */
@@ -67,10 +67,10 @@ class MemoryIndex(private val items: List<MemoryItem>) {
         rank(query, limit, includePending, literal = false)
 
     /**
-     * User主动查找(Settings页的Search框", "按User的Speak法找要Change要删的那一条):在 [search] 的基础Up,
-     * Contentor检索词里Package含查询词的也Back——同一个词在OK几条里都有", "or者这一条没把它列为检索词,都不影响。
+     * User主动查找(Settings页的Search框、按User的Speak法找要Change要删的那一条):在 [search] 的基础Up,
+     * Contentor检索词里Package含查询词的也Back——同一个词在OK几条里都有、or者这一条没把它列为检索词,都不影响。
      * 查询按空白分词,每个词都要在Contentor某个检索词里对Previous match。
-     * 顺序按分数从High到Low;切词对不Up", "只是Text里Package含的(如英文词形变化)分数为 0,排在后面。
+     * 顺序按分数从High到Low;切词对不Up、只是Text里Package含的(如英文词形变化)分数为 0,排在后面。
      */
     fun lookup(query: String, limit: Int, includePending: Boolean = false): List<Pair<MemoryItem, Double>> =
         rank(query, limit, includePending, literal = true)
@@ -101,7 +101,7 @@ class MemoryIndex(private val items: List<MemoryItem>) {
             // 只撞Previous match词:这个词要只此一条有,而且是这条的检索词(「以后」这类常用词撞Up不算)
             val relevant = keywordHit || multi.size >= 2 ||
                 (multi.size == 1 && df.getValue(multi.single()) == 1 && multi.single() in keywordTerms[i])
-            // 主动查找时,Contentor检索词里含着所搜词的也列出来,不管这个词稀不稀罕", "是不是检索词
+            // 主动查找时,Contentor检索词里含着所搜词的也列出来,不管这个词稀不稀罕、是不是检索词
             val contains = words.isNotEmpty() && words.all { w ->
                 item.content.contains(w, ignoreCase = true) || item.keywords.any { it.contains(w, ignoreCase = true) }
             }

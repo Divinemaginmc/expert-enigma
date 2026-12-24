@@ -118,15 +118,15 @@ import com.wangzan101.vexia_zovex.chat.ui.Spinner
 import com.wangzan101.vexia_zovex.settings.ui.models.edit
 
 /**
- * ConversationsInput栏的Hold to talk:Input框Up的手势([holdToTalk])", "按住时整条变蓝的Input栏([VoiceBarCover])", "
- * Input栏Up方的「Listening」卡片和「Slide up to send or cancel」Notes", "没Listen清之类的轻Notes([VoiceFloat])", "
+ * ConversationsInput栏的Hold to talk:Input框Up的手势([holdToTalk])、按住时整条变蓝的Input栏([VoiceBarCover])、
+ * Input栏Up方的「Listening」卡片和「Slide up to send or cancel」Notes、没Listen清之类的轻Notes([VoiceFloat])、
  * 「Voice input isn’t ready」和录音Permissions的Speak明([VoiceSheetHost])。Status都在 [HoldToTalk] 里,这里只管画和接线。
  */
 
 /** 按住约这么久(毫秒)才FromListen;不到就是TappingType。 */
 private const val HOLD_MS = 300L
 
-/** 从手指按Down算,不到这么久(毫秒)松开就当误触", "没Listen清。 */
+/** 从手指按Down算,不到这么久(毫秒)松开就当误触、没Listen清。 */
 private const val MIN_TOTAL_MS = 500L
 
 /** 一次最多Listen这么久;Last [COUNTDOWN_MS] 卡片RightDown角倒数。 */
@@ -139,14 +139,14 @@ private val CancelLift = 80.dp
 /** 手指要往Up滑过这么多,停在「Listening」卡片里才是「Let go to send」;拇指稍微一动不会就Send now出去。 */
 private val SendLift = 32.dp
 
-/** 松开时手指落在哪:Cancel", "Send now送,or都不是(字填进Input框)。 */
+/** 松开时手指落在哪:Cancel、Send now送,or都不是(字填进Input框)。 */
 internal enum class VoiceAim { Fill, Send, Cancel }
 
 /**
  * 按着Talk时手指的落点。[finger] 和 [card](「Listening」卡片)都是根布局坐标,[upPx] 是从按Down处往Move up了多少。
  * 卡片还没排OK版(空的)时照旧只看Up滑距离:过了 [cancelLiftPx] 是Cancel。
- * 排OK版后:手指在卡片Up沿以Up是Cancel(「Slide up to send or cancel」的Small胶囊就在那里);在卡片里", "且Up滑过 [sendLiftPx] 是Send now送;
- * 其余(还在Input栏Up", "or卡片和Input栏之间)是填进Input框。只看纵向,卡片本来就差不多和屏幕一样宽。
+ * 排OK版后:手指在卡片Up沿以Up是Cancel(「Slide up to send or cancel」的Small胶囊就在那里);在卡片里、且Up滑过 [sendLiftPx] 是Send now送;
+ * 其余(还在Input栏Up、or卡片和Input栏之间)是填进Input框。只看纵向,卡片本来就差不多和屏幕一样宽。
  */
 internal fun voiceAim(finger: Offset, card: Rect, upPx: Float, cancelLiftPx: Float, sendLiftPx: Float): VoiceAim = when {
     card.isEmpty -> if (upPx > cancelLiftPx) VoiceAim.Cancel else VoiceAim.Fill
@@ -166,7 +166,7 @@ internal sealed interface VoiceSheet {
 }
 
 /**
- * 按着时Listen到的字:定Down的深色", "还在变的浅色。放不Down [maxLines] 行时按 [VoiceCopy.fitHeard] 去掉前面Speak完的整句,
+ * 按着时Listen到的字:定Down的深色、还在变的浅色。放不Down [maxLines] 行时按 [VoiceCopy.fitHeard] 去掉前面Speak完的整句,
  * 最New的字一直看得见。Input框和Floating capsule共用。
  */
 @Composable
@@ -195,7 +195,7 @@ internal fun HeardText(stable: String, tail: String, style: androidx.compose.ui.
 
 /**
  * 本机Speech inputError给User的那一句:原因链里是「Files损坏」([OnDeviceSttException.Kind.Corrupt])才Speak「Voice packs已损坏,请Download again」;
- * 超时", "内存不足", "解码Error([OnDeviceSttException.Kind.Failed])", "Cancel", "Model被释放", "清单读不了等Download again没用,只Speak「离线Speech inputError,请Retry」。
+ * 超时、内存不足、解码Error([OnDeviceSttException.Kind.Failed])、Cancel、Model被释放、清单读不了等Download again没用,只Speak「离线Speech inputError,请Retry」。
  */
 internal fun onDeviceFailureText(error: VoiceModelError.OnDeviceFailed): Int {
     val corrupt = generateSequence<Throwable>(error) { it.cause }.take(8)
@@ -209,8 +209,8 @@ internal object VoiceCopy {
     private val sentenceEnd = setOf('。', '！', '？', '；', '!', '?', ';', '.', '…', '\n')
 
     /**
-     * 按着时Listen到的字太多", "卡片里放不Down时:从前面去掉已经Speak完的整句([stable] 里句号", "问号等之后断开),前面加「…」,
-     * 留DownRecent的几句和还在Speak的 [tail];只剩还在Speak的那句也放不Down时,留它的末尾。[fits] 量一段字(定Down的", "还在变的)放不放得Down。
+     * 按着时Listen到的字太多、卡片里放不Down时:从前面去掉已经Speak完的整句([stable] 里句号、问号等之后断开),前面加「…」,
+     * 留DownRecent的几句和还在Speak的 [tail];只剩还在Speak的那句也放不Down时,留它的末尾。[fits] 量一段字(定Down的、还在变的)放不放得Down。
      * 只ChangeShow,交出去的Text不变。
      */
     fun fitHeard(stable: String, tail: String, fits: (String, String) -> Boolean): Pair<String, String> {
@@ -242,10 +242,10 @@ internal object VoiceCopy {
         is SpeechEngineSpec.Provider -> spec.model
         is SpeechEngineSpec.Vendor -> spec.model
         is SpeechEngineSpec.OnDevice -> tr(R.string.voice_engine_on_device)
-        is SpeechEngineSpec.Unavailable -> " "
+        is SpeechEngineSpec.Unavailable -> ""
     }
 
-    /** Error时Input栏Up方那一句;Permissions", "引擎用不了平时走Speak明弹层,这里只给一句Title兜底。 */
+    /** Error时Input栏Up方那一句;Permissions、引擎用不了平时走Speak明弹层,这里只给一句Title兜底。 */
     fun failure(why: SpeechFailure): String = when (why) {
         SpeechFailure.Busy -> tr(R.string.voice_busy)
         SpeechFailure.Network -> tr(R.string.voice_network)
@@ -255,7 +255,7 @@ internal object VoiceCopy {
             is VoiceModelError.PackMissing -> unavailable(SpeechEngineSpec.Why.VoicePackMissing)
             // 本机Speech inputError:Speak该怎么办,不露英文的原因(只有Files坏了才叫人Download again)
             is VoiceModelError.OnDeviceFailed -> tr(onDeviceFailureText(why.error))
-            // Providers的错沿用ModelError时的Speak法(额度", "Key", "找不到Model……)
+            // Providers的错沿用ModelError时的Speak法(额度、Key、找不到Model……)
             else -> tr(R.string.voice_provider_failed, why.error.message.orEmpty())
         }
         SpeechFailure.NoPermission -> tr(R.string.voice_permission_title)
@@ -278,7 +278,7 @@ internal object VoiceCopy {
         SpeechEngineSpec.Why.OnDeviceUnsupported -> tr(R.string.voice_unavailable_on_device_unsupported)
     }
 
-    /** 「Voice input isn’t ready」里要不要给「Download an offline voice pack」:None能用的Speech input", "自带Speech input不响应", "选的Voice packs没装。 */
+    /** 「Voice input isn’t ready」里要不要给「Download an offline voice pack」:None能用的Speech input、自带Speech input不响应、选的Voice packs没装。 */
     fun offersVoicePacks(why: SpeechEngineSpec.Why): Boolean = when (why) {
         SpeechEngineSpec.Why.NoSystemNoModel, SpeechEngineSpec.Why.SystemNoResponse, SpeechEngineSpec.Why.VoicePackMissing -> true
         else -> false
@@ -293,8 +293,8 @@ internal object VoiceCopy {
 }
 
 /**
- * Input栏一次Hold to talk的界面Status:手指是不是还按着([holding])", "卡片Up的引擎标签", "弹层和轻Notes。
- * 开会话", "转事件", "收尾都交给 [hold]。
+ * Input栏一次Hold to talk的界面Status:手指是不是还按着([holding])、卡片Up的引擎标签、弹层和轻Notes。
+ * 开会话、转事件、收尾都交给 [hold]。
  */
 @Stable
 internal class VoiceHold(private val voice: VoiceSource, private val scope: CoroutineScope) {
@@ -313,7 +313,7 @@ internal class VoiceHold(private val voice: VoiceSource, private val scope: Coro
     /** Long-pressingFrom以后手指还没Leave。 */
     var holding by mutableStateOf(false)
         private set
-    var engine by mutableStateOf(" ")
+    var engine by mutableStateOf("")
         private set
     var sheet by mutableStateOf<VoiceSheet?>(null)
     var toast by mutableStateOf<String?>(null)
@@ -325,15 +325,15 @@ internal class VoiceHold(private val voice: VoiceSource, private val scope: Coro
 
     /**
      * 「Listening」卡片在根布局里的Location,卡片排OK版后报Up来。松开后卡片还在(在等字)时照样留着:
-     * 这时再按住,卡片没动", "不会再报一次。
+     * 这时再按住,卡片没动、不会再报一次。
      */
     internal var cardAt = Rect.Zero
     /** Calls方能Send now出时才有「Let go to send」;不能时手指在卡片里也只是填进Input框。 */
     internal var canSend = false
 
     /**
-     * Long-pressing到时:先看能不能用", "有NonePermissions,都行才FromListen。
-     * Up一段松开后还在转(Providers卡住", "or自带Speech input在收尾)也可以重New按:Up一段不要了,由 [HoldToTalk.press] Cancel。
+     * Long-pressing到时:先看能不能用、有NonePermissions,都行才FromListen。
+     * Up一段松开后还在转(Providers卡住、or自带Speech input在收尾)也可以重New按:Up一段不要了,由 [HoldToTalk.press] Cancel。
      */
     fun begin() {
         if (holding) return
@@ -361,14 +361,14 @@ internal class VoiceHold(private val voice: VoiceSource, private val scope: Coro
         hold.aim(cancel = aim == VoiceAim.Cancel, send = aim == VoiceAim.Send && canSend)
     }
 
-    /** 手指Leave:交给Status机(Cancel", "Send now送", "太短", "收尾)。 */
+    /** 手指Leave:交给Status机(Cancel、Send now送、太短、收尾)。 */
     fun end() {
         if (!holding) return
         holding = false
         hold.release()
     }
 
-    /** 手势被打断", "Leave页面", "转屏", "App 到Background:这一段不要了。 */
+    /** 手势被打断、Leave页面、转屏、App 到Background:这一段不要了。 */
     fun abort() {
         holding = false
         hold.dispose()
@@ -418,7 +418,7 @@ internal fun rememberVoiceHold(voice: VoiceSource?, onText: (String) -> Unit, on
                     null -> vh.toast = VoiceCopy.NO_MATCH
                     is SpeechFailure.Unavailable -> vh.sheet = VoiceSheet.Unavailable(why.why)
                     // 录音Permissions还没给:照旧弹系统框or「Set up」。已经给了仍报NonePermissions,orSpeech inputServer报录音Error:
-                    // 另弹Speak明(系统的Microphone总开关", "Permissions管理)。Microphone起不来的Other情况照旧Notes可能被占用
+                    // 另弹Speak明(系统的Microphone总开关、Permissions管理)。Microphone起不来的Other情况照旧Notes可能被占用
                     // 查得出来是Speech inputServer自己None录音Permissions:Speak明是它,带User去它的Settings页(去 Vexia Zovex 的Permissions页是指错了地方)
                     is SpeechFailure.ServiceNoPermission -> vh.sheet = VoiceSheet.ServicePermission(why.service)
                     SpeechFailure.NoPermission -> if (vh.ensureMic()) vh.sheet = VoiceSheet.MicBlocked
@@ -430,7 +430,7 @@ internal fun rememberVoiceHold(voice: VoiceSource?, onText: (String) -> Unit, on
             else -> Unit
         }
     }
-    // 按着时由界面推着走:计时", "到 60 秒收尾(录音到点自己停,不收尾字就丢了)
+    // 按着时由界面推着走:计时、到 60 秒收尾(录音到点自己停,不收尾字就丢了)
     val listening = state is HoldToTalk.State.Listening
     LaunchedEffect(listening) {
         while (listening) {
@@ -443,7 +443,7 @@ internal fun rememberVoiceHold(voice: VoiceSource?, onText: (String) -> Unit, on
         delay(if (t == VoiceCopy.NO_MATCH) 2_000 else 3_500)
         vh.toast = null
     }
-    // Leave页面", "转屏", "App 到Background:丢掉正在Speak的这一段
+    // Leave页面、转屏、App 到Background:丢掉正在Speak的这一段
     LifecycleStartEffect(vh) { onStopOrDispose { vh.abort() } }
     return vh
 }
@@ -454,7 +454,7 @@ internal fun voiceState(vh: VoiceHold?): HoldToTalk.State = (vh?.hold?.state ?: 
 
 /**
  * 盖在没聚焦的Input框Up的手势:Tapping照旧Type([onTap] 聚焦弹键盘),按住约 0.3 秒FromListen,
- * 按着往Up滑进「Listening」卡片是Send now送", "滑过卡片Up沿是Cancel(见 [voiceAim]),松开交给Status机。
+ * 按着往Up滑进「Listening」卡片是Send now送、滑过卡片Up沿是Cancel(见 [voiceAim]),松开交给Status机。
  */
 @Composable
 internal fun Modifier.holdToTalk(vh: VoiceHold, onTap: () -> Unit): Modifier {
@@ -488,8 +488,8 @@ internal fun Modifier.holdToTalk(vh: VoiceHold, onTap: () -> Unit): Modifier {
             }
             vh.begin()
             if (!vh.holding) {
-                // 没起Listen:Speak明页/Permissions框已经弹出来了。按住了就留着Speak明页——这是User发现Voice入口", "被带Set up的路;
-                // 不足半秒松手照旧回退点按:收掉Speak明页", "当点按处理,不吃手势
+                // 没起Listen:Speak明页/Permissions框已经弹出来了。按住了就留着Speak明页——这是User发现Voice入口、被带Set up的路;
+                // 不足半秒松手照旧回退点按:收掉Speak明页、当点按处理,不吃手势
                 while (true) {
                     val ch = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
                     if (!ch.pressed) {
@@ -522,7 +522,7 @@ internal fun Modifier.holdToTalk(vh: VoiceHold, onTap: () -> Unit): Modifier {
     }
 }
 
-/** 按着时整条Input栏变蓝(Up滑到Cancel时变红", "滑进卡片要Send now送时变绿),Medium间波形和「Let go to fill in」;盖在玻璃Input栏Up。 */
+/** 按着时整条Input栏变蓝(Up滑到Cancel时变红、滑进卡片要Send now送时变绿),Medium间波形和「Let go to fill in」;盖在玻璃Input栏Up。 */
 @Composable
 internal fun VoiceBarCover(vh: VoiceHold, state: HoldToTalk.State, reduceMotion: Boolean, modifier: Modifier = Modifier) {
     val s = state as? HoldToTalk.State.Listening
@@ -564,8 +564,8 @@ internal fun VoiceWave(level: Float, flat: Boolean, reduceMotion: Boolean, color
 private const val WAVE_BARS = 14
 
 /**
- * Input栏Up方浮起的那一层,不占布局(放在Input栏前面", "High度算 0", "往Up画):
- * 按着时的「Slide up to send or cancel」Notes", "「Listening」卡片,以及没Listen清之类的轻Notes。
+ * Input栏Up方浮起的那一层,不占布局(放在Input栏前面、High度算 0、往Up画):
+ * 按着时的「Slide up to send or cancel」Notes、「Listening」卡片,以及没Listen清之类的轻Notes。
  * [title] 是卡片顶Up那句(平时「Listening」,任务在跑时「插话给『…』」)。
  */
 @Composable
@@ -600,7 +600,7 @@ internal fun VoiceFloat(vh: VoiceHold, state: HoldToTalk.State, title: String, h
     }
 }
 
-/** 「Slide up to send or cancel」的Small胶囊:往Up滑进卡片是Send", "再滑过卡片到这里是Cancel;滑到这里变红写「Let go to cancel」。 */
+/** 「Slide up to send or cancel」的Small胶囊:往Up滑进卡片是Send、再滑过卡片到这里是Cancel;滑到这里变红写「Let go to cancel」。 */
 @Composable
 private fun CancelHint(armed: Boolean, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
@@ -618,8 +618,8 @@ private fun CancelHint(armed: Boolean, modifier: Modifier = Modifier) {
 }
 
 /**
- * 「Listening」卡片:顶Previous match红点(在录)", "Speak给谁", "用的哪个转Text", "Time taken;Medium间Realtime的字(末尾还可能变的几个字浅一些);
- * 底DownSpeak松开以后会怎样,Last十秒倒数。Up滑到Cancel时字划掉", "边框变红;滑进卡片要Send now送时边框变绿。
+ * 「Listening」卡片:顶Previous match红点(在录)、Speak给谁、用的哪个转Text、Time taken;Medium间Realtime的字(末尾还可能变的几个字浅一些);
+ * 底DownSpeak松开以后会怎样,Last十秒倒数。Up滑到Cancel时字划掉、边框变红;滑进卡片要Send now送时边框变绿。
  * 排OK版后把自己在根布局里的Location交给 [onPlaced](手指落在卡片里就是Send now送)。
  */
 @Composable
@@ -668,7 +668,7 @@ private fun ListenCard(
     }
 }
 
-/** 卡片顶Up那个点:在录时Blue一圈一圈往外;要Cancel时变红", "要Send now送时变绿,都不动。 */
+/** 卡片顶Up那个点:在录时Blue一圈一圈往外;要Cancel时变红、要Send now送时变绿,都不动。 */
 @Composable
 private fun RecDot(s: HoldToTalk.State.Listening) {
     val c = VexiaZovexTheme.colors
@@ -687,7 +687,7 @@ private fun RecDot(s: HoldToTalk.State.Listening) {
     )
 }
 
-/** 落点的颜色:Cancel红", "Send now送绿,其余 [idle]。Input栏", "卡片边框和卡片Up的点共用,和Cancel一个样式。 */
+/** 落点的颜色:Cancel红、Send now送绿,其余 [idle]。Input栏、卡片边框和卡片Up的点共用,和Cancel一个样式。 */
 @Composable
 private fun aimTone(s: HoldToTalk.State.Listening, idle: Color): Color {
     val c = VexiaZovexTheme.colors
@@ -698,7 +698,7 @@ private fun aimTone(s: HoldToTalk.State.Listening, idle: Color): Color {
     }
 }
 
-/** Input栏Up方的一句轻Notes(没Listen清", "Speech inputServer忙……),一会儿自己消失。 */
+/** Input栏Up方的一句轻Notes(没Listen清、Speech inputServer忙……),一会儿自己消失。 */
 @Composable
 private fun VoiceToast(text: String) {
     val c = VexiaZovexTheme.colors

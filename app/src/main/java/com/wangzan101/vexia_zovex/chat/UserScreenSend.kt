@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 /**
  * User截Down的屏幕连同附言Send,Floating capsule和Default数字助理共用:先看this screen的 App 还让不让Share,存进这句话要去的那个Conversations
  * ([conversationId] 这时才取,New chat这时就定Down编号),存完再看一次,写成带屏幕的一句话([UserScreenMessage])交给 [submit]。
- * 不让Share了就Notes", "调 [onExpired];存不Down就不发。在主线程调,[scope] 也在主线程。
+ * 不让Share了就Notes、调 [onExpired];存不Down就不发。在主线程调,[scope] 也在主线程。
  */
 object UserScreenSend {
     private const val TAG = "VexiaZovexUserScreenSend"

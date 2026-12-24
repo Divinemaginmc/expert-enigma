@@ -60,7 +60,7 @@ private data class ConditionPlanVersion(val primaryHash: String, val states: Map
 private val CONDITION_JSON = Json { ignoreUnknownKeys = true }
 
 private fun ByteArray.sha256(): String =
-    MessageDigest.getInstance("SHA-256").digest(this).joinToString(" ") { "%02x".format(it) }
+    MessageDigest.getInstance("SHA-256").digest(this).joinToString("") { "%02x".format(it) }
 
 private fun TriggerDefinition.conditionState() = ConditionPlanState(
     notifyWhen, cooldownMs, lastValue, baselineValue, baselineAtMs, lastFiredAtMs, calendarTimes, source,
@@ -90,7 +90,7 @@ private fun TriggerDefinition.legacy() = copy(
 
 private fun TriggerDefinition.withConditionState(state: ConditionPlanState?): TriggerDefinition {
     if (state == null) return this
-    // 旧版Change过首个钟点", "orExtensions列表损坏时，沿用主Files，不让 sidecar 破坏整份计划。
+    // 旧版Change过首个钟点、orExtensions列表损坏时，沿用主Files，不让 sidecar 破坏整份计划。
     val times = state.calendarTimes.takeIf { it.firstOrNull() == calendarTime &&
         runCatching { normalizedCalendarTimes(it) == it }.getOrDefault(false) }.orEmpty()
     val executionZone = state.executionWindowZone.takeIf { zone ->
@@ -102,9 +102,9 @@ private fun TriggerDefinition.withConditionState(state: ConditionPlanState?): Tr
         calendarTimes = times,
         executionWindowZone = executionZone,
         executionWindows = if (executionZone == null) emptyList() else state.executionWindows,
-        // 只认规范写法;读到别的(手Change", "损坏)就当没Grant,到时照常要确认
+        // 只认规范写法;读到别的(手Change、损坏)就当没Grant,到时照常要确认
         preauthorizedCallNumber = state.preauthorizedCallNumber?.let(::normalizedCallNumber),
-        // 两个一起才算:只剩一半(手Change", "损坏)就当普通计划,不让它半截地限定到某个Mini apps
+        // 两个一起才算:只剩一半(手Change、损坏)就当普通计划,不让它半截地限定到某个Mini apps
         miniappId = state.miniappId?.takeIf { state.miniappFeed != null },
         miniappFeed = state.miniappFeed?.takeIf { state.miniappId != null },
         channelPeer = state.channelPeer,

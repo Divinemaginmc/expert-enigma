@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.core.workspace.SandboxPaths
 import java.util.UUID
 
 /**
- * 外部 MCP Tools的长结果和结果里的二进制(Images", "Audio", "Files)写进Current任务Workspace,Model可以用 read_file 等Tools读。
+ * 外部 MCP Tools的长结果和结果里的二进制(Images、Audio、Files)写进Current任务Workspace,Model可以用 read_file 等Tools读。
  * 只写 `mcp-results/`,Files名里的 server/tool 只保留安全字符。
  */
 class ConversationMcpResultStore(

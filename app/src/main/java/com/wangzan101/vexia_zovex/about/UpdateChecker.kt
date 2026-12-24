@@ -44,7 +44,7 @@ data class UpdateState(
 }
 
 /**
- * 每次Open app 都Automatic查一次,只挡住连着来的:离Up次Automatic检查不到 [MIN_GAP_MS](来回切几Down", "旋转屏幕)不再查。
+ * 每次Open app 都Automatic查一次,只挡住连着来的:离Up次Automatic检查不到 [MIN_GAP_MS](来回切几Down、旋转屏幕)不再查。
  * Up次Time比Now还晚(Change过系统Time)也算到期。
  */
 object UpdateSchedule {
@@ -55,9 +55,9 @@ object UpdateSchedule {
 
 /**
  * Check for updates,None自己的Server器:直连 GitHub 发布页API type,开了镜像时也按User的顺序问镜像;
- * 连不Up", "限流", "读不懂都算这次没查到。镜像Not supported API 时退到发布页取 tag 和Attachments信息。
+ * 连不Up、限流、读不懂都算这次没查到。镜像Not supported API 时退到发布页取 tag 和Attachments信息。
  * 查到的Versions和Up次Automatic检查的Time存在 [file],App 重开后红点还在;装了New版后CurrentVersions不再落后,红点自然消失。
- * 这里只检查Versions；User主动Download", "安装由 [ApkUpdater] 处理。
+ * 这里只检查Versions；User主动Download、安装由 [ApkUpdater] 处理。
  */
 class UpdateChecker(
     private val file: File,
@@ -155,7 +155,7 @@ class UpdateChecker(
     /** 各Source并行查询，结果按到达顺序交给同一个协程处理。 */
     private suspend fun fetchLatest(settings: MirrorSettings, onResult: (ReleaseInfo, Boolean) -> Unit) = coroutineScope {
         val sources = buildList {
-            add(" ")
+            add("")
             if (settings.enabled) settings.mirrors.forEach { add(it.prefix) }
         }
         val results = Channel<Pair<ReleaseInfo?, Boolean>>(sources.size)

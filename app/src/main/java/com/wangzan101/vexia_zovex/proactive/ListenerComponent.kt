@@ -7,7 +7,7 @@ import android.content.pm.PackageManager
 
 /**
  * Notifications监Listen组件 [NoticeListenerService] 的启用。主动Capabilities和Mini apps的NotificationsData source共用这一个监Listen（同一个Notification access），
- * 两边都只经这里启用", "谁都不停用：清单里它Default是停用的（没用过这两样的人，系统「Notification access」列表里None Vexia Zovex），
+ * 两边都只经这里启用、谁都不停用：清单里它Default是停用的（没用过这两样的人，系统「Notification access」列表里None Vexia Zovex），
  * 第一次要Time taken启用；之后不再停用——真机Up（Android 16）组件一停用，系统就把Notification access收回，
  * 一边关掉就会把另一边的Use权一起带走，再Open还得让User重NewGrant。
  */

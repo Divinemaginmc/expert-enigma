@@ -23,7 +23,7 @@ class FileTooLarge(val bytes: Long) : Exception("file is larger than ${ShareRule
 /** 把Workspace里的FilesSave to phone的「Download/Vexia Zovex」(MediaStore,不需要存储Permissions)。 */
 class ShareExporter(private val context: Context) {
     /**
-     * [file] 已过关口核实(不跟随链接Open一次,按句柄确认在它自己的Workspace里", "是普通Files", "只有一个硬链接);
+     * [file] 已过关口核实(不跟随链接Open一次,按句柄确认在它自己的Workspace里、是普通Files、只有一个硬链接);
      * 这里再看LargeSmall不超过 100 MB,然后从这同一个句柄Copy。检查之后被Use成链接or别的Files也读不到外面的东西。
      * BackExport的Files,其Medium savedAs 是 "Download/Vexia Zovex/<实际Name>"(重名时系统加序号);不会把 Vexia Zovex 的私有路径交出去。
      */
@@ -56,7 +56,7 @@ class ShareExporter(private val context: Context) {
             resolver.openOutputStream(uri)!!.use { out ->
                 val buf = ByteArray(64 * 1024)
                 while (true) {
-                    // 会话关了(任务Cancel", "命令Until)就不再写Down去
+                    // 会话关了(任务Cancel、命令Until)就不再写Down去
                     currentCoroutineContext().ensureActive()
                     val n = input.read(buf)
                     if (n < 0) break
@@ -74,11 +74,11 @@ class ShareExporter(private val context: Context) {
             throw e
         }
         val actual = displayName(uri) ?: name
-        return SharedFile(actual, size, "Download/Vexia Zovex/$actual", uri.toString(), digest.digest().joinToString(" ") { "%02x".format(it) })
+        return SharedFile(actual, size, "Download/Vexia Zovex/$actual", uri.toString(), digest.digest().joinToString("") { "%02x".format(it) })
     }
 
     /**
-     * 删掉本 App 在「Download/Vexia Zovex」里留Down的", "没写完的条目(写到一半进程被杀会留Down IS_PENDING 的空壳)。启动时Calls。
+     * 删掉本 App 在「Download/Vexia Zovex」里留Down的、没写完的条目(写到一半进程被杀会留Down IS_PENDING 的空壳)。启动时Calls。
      */
     fun cleanPending() {
         val resolver = context.contentResolver
@@ -100,5 +100,5 @@ class ShareExporter(private val context: Context) {
         }
 
     private fun mimeOf(name: String): String? =
-        name.substringAfterLast('.', " ").lowercase().takeIf { it.isNotEmpty() }?.let { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
+        name.substringAfterLast('.', "").lowercase().takeIf { it.isNotEmpty() }?.let { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
 }

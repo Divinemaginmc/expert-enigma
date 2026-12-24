@@ -16,7 +16,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-/** SoundServer的API type形态。存Name，只能往后加", "不能Rename chator删。 */
+/** SoundServer的API type形态。存Name，只能往后加、不能Rename chator删。 */
 enum class TtsProtocol(val wire: String) {
     /** OpenAI Speech:POST /audio/speech。 */
     OpenAiSpeech("openai-speech"),
@@ -35,17 +35,17 @@ enum class TtsProtocol(val wire: String) {
 internal fun normalizeVoiceSpeed(value: Float): Float =
     if (value.isFinite()) value.coerceIn(0.25f, 4f) else 1f
 
-/** User选的Sound", "Model和API type；Key 仍由 [ProviderStore] By providerSave。 */
+/** User选的Sound、Model和API type；Key 仍由 [ProviderStore] By providerSave。 */
 data class VoiceChoice(
     val providerId: String,
     val model: String,
     val protocol: TtsProtocol,
-    val voice: String = " ",
+    val voice: String = "",
     val speed: Float = 1.0f,
 )
 
 /**
- * SoundSettings。DefaultAllowRead aloud（User点按钮才会合成），但不AutomaticRead aloud", "不给 speak Tools：
+ * SoundSettings。DefaultAllowRead aloud（User点按钮才会合成），但不AutomaticRead aloud、不给 speak Tools：
  * [enabled] 是总开关；[autoRead] Open后Done的AnswerAutomatic读；[speakTool] Open后Model可以主动Speak一句。
  * Read aloud不限字数（按句子分段读完），能流式的ModelAutomatic流式；Generate的AudioUser叫存就存，不另设开关。
  */
@@ -53,7 +53,7 @@ data class VoiceSettingsState(
     val enabled: Boolean = true,
     val choice: VoiceChoice? = null,
     /** 迁移后的Voice/SpeedUsePreferences;ModelChoose在Directory里,这里只留UsePreferences。 */
-    val voice: String = " ",
+    val voice: String = "",
     val speed: Float = 1.0f,
     val autoRead: Boolean = false,
     val speakTool: Boolean = false,

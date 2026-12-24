@@ -53,7 +53,7 @@ class TaskStages(private val changed: () -> Unit = {}) {
             withTimeoutOrNull(6_000) {
                 val message = Message(Role.User, listOf(Part.Text(words)), Author.User)
                 model.complete(Prompts.role("task_stages"), listOf(message), emptyList())
-                    .parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+                    .parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
             }
         } catch (e: CancellationException) {
             throw e
@@ -124,11 +124,11 @@ private val commonApps = listOf(
 )
 private val ambiguousOrder = Regex("or者|or是|还是|如果|任选其一|任选|任意顺序|None|不要|别去|之前|以前|\\bor\\b|\\bbefore\\b|or(?=用|去|在|Open)", RegexOption.IGNORE_CASE)
 private val appPrefix = Regex("(?:按|依次|顺序[是为：:]?|在|用|Open|到|Up|切到|切Use到|进入|回到|去|先|然后|接着|Last|再|\\b(?:in|on|open|then|use)\\s+)\\s*$", RegexOption.IGNORE_CASE)
-private val listSeparator = Regex("\\s*(?:→|->|", "|，|,|再|然后|接着)\\s*")
+private val listSeparator = Regex("\\s*(?:→|->|、|，|,|再|然后|接着)\\s*")
 
 // “12306 查票，携程看Hotel” names each app at the head of its own clause.
-private val clauseBoundary = Regex(" ""[,，;；。!！:：→]\s*$" "")
-private val choiceQuestion = Regex(" ""^\s*(?:里|Medium|里面)?\s*(?:哪个|哪一个|Choose|二选一|三选一)" "")
+private val clauseBoundary = Regex("""[,，;；。!！:：→]\s*$""")
+private val choiceQuestion = Regex("""^\s*(?:里|Medium|里面)?\s*(?:哪个|哪一个|Choose|二选一|三选一)""")
 
 private fun stageAppNames(installed: List<Pair<String, String>>, known: List<KnowledgeEntry>): Map<String, App> {
     val installedNames = installed.toMap()
@@ -151,13 +151,13 @@ private fun orderedApps(words: String, names: Map<String, App>): List<Stage> {
     val present = names.keys.filter { words.contains(it, ignoreCase = true) }
     if (present.isEmpty()) return emptyList()
     val pattern = present.sortedByDescending { it.length }.joinToString("|") { name ->
-        val start = if (name.first().code < 128 && name.first().isLetterOrDigit()) "(?<![A-Za-z0-9])" else " "
-        val end = if (name.last().code < 128 && name.last().isLetterOrDigit()) "(?![A-Za-z0-9])" else " "
+        val start = if (name.first().code < 128 && name.first().isLetterOrDigit()) "(?<![A-Za-z0-9])" else ""
+        val end = if (name.last().code < 128 && name.last().isLetterOrDigit()) "(?![A-Za-z0-9])" else ""
         start + Regex.escape(name) + end
     }
     val mentions = Regex(pattern, RegexOption.IGNORE_CASE).findAll(words).toList()
     if (mentions.size < 2 || choiceQuestion.containsMatchIn(words.substring(mentions.last().range.last + 1))) return emptyList()
-    val namesOnly = words.trim().split(Regex(" ""\s+" "")).all { it.lowercase() in names }
+    val namesOnly = words.trim().split(Regex("""\s+""")).all { it.lowercase() in names }
     val targets = mutableListOf<MatchResult>()
     // Inspect the actual text before each name. Adjacent words can be a verb ("High德Search")
     // or the object of a search ("前五条笔记") even when they also name installed apps.

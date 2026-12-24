@@ -12,7 +12,7 @@ class HomeAppMatchTest {
     private fun wechat(q: String) = homeAppMatches("WeChat", "WeChat", "com.tencent.mm", q)
     private fun play(q: String) = homeAppMatches("Play 商店", "Play Store", "com.android.vending", q)
 
-    /** Chinese名", "英文名", "Package名都认;Search词里夹着Name也认(Skydive 先打英文名又补了Chinese)。 */
+    /** Chinese名、英文名、Package名都认;Search词里夹着Name也认(Skydive 先打英文名又补了Chinese)。 */
     @Test fun matchesNamesInEitherLanguage() {
         assertTrue(wechat("微"))
         assertTrue(wechat("wechat"))

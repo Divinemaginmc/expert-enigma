@@ -28,7 +28,7 @@ class AppPaceScreenLogicTest {
             "com.uninstalled.app" to OperatingPace.STANDARD,
         )
         val pinned = setOf("com.a.zeta", "com.uninstalled.app")
-        val (custom, others) = appPaceGroups(installed, overrides, pinned, " ")
+        val (custom, others) = appPaceGroups(installed, overrides, pinned, "")
         assertEquals(listOf("zeta"), custom.map { it.label })
         assertEquals(OperatingPace.FAST, custom.single().pace)
         // beta 是进来后才Change的,留在Down面一组,档位照旧Show

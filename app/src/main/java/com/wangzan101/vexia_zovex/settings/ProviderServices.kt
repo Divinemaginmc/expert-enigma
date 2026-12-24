@@ -50,7 +50,7 @@ import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.PROBE_MAX_TOK
 import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.adapterFor
 import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.get
 
-// Providers存储:主动任务计量", "Search接地", "Voice与图像Model", "探测与列Model
+// Providers存储:主动任务计量、Search接地、Voice与图像Model、探测与列Model
 /**
  * 主动Capabilities用的Model:Light model,None时Use main model;用量记在 [UsagePurpose.Proactive] 名Down。
  * 每次请求前只查主动Capabilities自己的每日预算(见 [ProactiveBudget]),不查也不占Providers的每日预算。
@@ -58,7 +58,7 @@ import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.get
 fun ProviderStore.proactiveModel(session: ModelSession = ModelSession.fresh(), call: ProactiveCall = ProactiveCall.Triage): ChatModel? =
     proactiveTargeted(call, session)?.model
 
-/** [proactiveModel] 实际会用的Providers和Model(同样先轻量", "后Main model);不建Model", "不读 Key。界面据此请User确认。 */
+/** [proactiveModel] 实际会用的Providers和Model(同样先轻量、后Main model);不建Model、不读 Key。界面据此请User确认。 */
 fun ProviderStore.proactiveTarget(): TriageTarget? = proactiveConfig()?.let { (_, cfg) -> targetOf(cfg) }
 
 /**
@@ -128,7 +128,7 @@ internal fun ProviderStore.checkProactiveRetry(started: Int) =
 fun ProviderStore.geminiDeveloperApiKey(): String? = synchronized(this) { geminiDeveloperKey()?.second }
 
 /**
- * Decision model没单独填 Key 时借用 Gemini Providers的密钥池:现取一把", "被拒记账UseDown一把。
+ * Decision model没单独填 Key 时借用 Gemini Providers的密钥池:现取一把、被拒记账UseDown一把。
  * 借哪一家和 [geminiDeveloperApiKey] 同一处决定;NoneReady的 Gemini Providers为 null。
  */
 fun ProviderStore.geminiDeveloperKeyRotation(): ProviderKeyRotation? =
@@ -136,9 +136,9 @@ fun ProviderStore.geminiDeveloperKeyRotation(): ProviderKeyRotation? =
 
 /**
  * 借哪一家 Gemini Providers的哪把密钥:Main model那家是 Gemini 就用它,否则按顺序找第一家。
- * 存着多把 Key(逗号", "分号", "Use行连起来,Settings页和Paste都可能是这些写法)时只取池里的一把,
+ * 存着多把 Key(逗号、分号、Use行连起来,Settings页和Paste都可能是这些写法)时只取池里的一把,
  * 不把整串当成一把Send去;NoneReady的为 null。
- * 取出来的那一把还要像是真的 Key(None空格", "制表符之类):那是Paste时没分开的整串,
+ * 取出来的那一把还要像是真的 Key(None空格、制表符之类):那是Paste时没分开的整串,
  * 不能把其Medium半截当成一把Send去,这一家就None。
  */
 private fun ProviderStore.geminiDeveloperKey(): Pair<String, String>? {
@@ -201,7 +201,7 @@ fun ProviderStore.googleGroundingSearch(session: ModelSession = ModelSession.fre
     }
 
 /**
- * Voice model:Address", "Key", "Request headers取这家Providers;不套ConversationsModel的计量(Read aloud用量由Calls方另记)。
+ * Voice model:Address、Key、Request headers取这家Providers;不套ConversationsModel的计量(Read aloud用量由Calls方另记)。
  * Providers不存在orAddress不合法时为 null。合成比一句话慢，读超时放到 120 秒。
  */
 fun ProviderStore.ttsModel(choice: VoiceChoice, capabilities: TtsCapabilities): TtsModel? {
@@ -224,7 +224,7 @@ fun ProviderStore.ttsModel(choice: VoiceChoice, capabilities: TtsCapabilities): 
 
 /**
  * 这家Providers能不能Images。认得出是哪一家([Vendors.of])时照Providers表:表里写了Images才算(只能Chat的一家不会被当成能Images);
- * 认不出的Custom URL(Medium转", "Self-hosted)可能转发Images,API typeSpeak OpenAI / Gemini 的照旧给User选。
+ * 认不出的Custom URL(Medium转、Self-hosted)可能转发Images,API typeSpeak OpenAI / Gemini 的照旧给User选。
  */
 fun Provider.canGenerateImages(): Boolean = Vendors.of(this)?.let { it.imageFor(this) != null }
     ?: (kind == ProviderConfig.Kind.OpenAiCompat || kind == ProviderConfig.Kind.Gemini || kind == ProviderConfig.Kind.OpenAiResponses)
@@ -234,9 +234,9 @@ fun Provider.imageProtocol(): ImageProtocol = Vendors.of(this)?.imageFor(this)?.
     ?: if (kind == ProviderConfig.Kind.Gemini) ImageProtocol.GeminiImage else ImageProtocol.OpenAiImages
 
 /**
- * ImagesGenerate用的Model。[choice] 指向User在Images页Add的Server时，Address", "Key 取那个Server([settings]);
- * 否则取Added的Providers(Address", "Key", "Request headers)。不套ConversationsModel的计量(Images用量由Calls方另记)。
- * ServerorModel缺失", "Providers不能Images时为 null。图比一句话慢,读超时放到 180 秒。
+ * ImagesGenerate用的Model。[choice] 指向User在Images页Add的Server时，Address、Key 取那个Server([settings]);
+ * 否则取Added的Providers(Address、Key、Request headers)。不套ConversationsModel的计量(Images用量由Calls方另记)。
+ * ServerorModel缺失、Providers不能Images时为 null。图比一句话慢,读超时放到 180 秒。
  */
 fun ProviderStore.imageModel(choice: ImageChoice, capabilities: ImageCapabilities, settings: ImageModelSettings? = null): ImageModel? {
     if (choice.model.isBlank()) return null
@@ -267,7 +267,7 @@ fun ProviderStore.imageModel(choice: ImageChoice, capabilities: ImageCapabilitie
 
 /**
  * VideoGenerate用的Model:只有Choose对得Up一家能Generate video的Server([VideoProviders.resolve] 为 Ready)才建。
- * Added的Providers取它的Address", "Key", "Request headers;在Video页Add的Server取 [settings] 里存的Address和 Key。
+ * Added的Providers取它的Address、Key、Request headers;在Video页Add的Server取 [settings] 里存的Address和 Key。
  * 协议和ModelCapabilities由选Medium的 [com.wangzan101.vexia_zovex.core.model.VideoBackend] 决定。
  * 不套ConversationsModel的计量。None Key or Key 含有不能放进Request headers的字符时为 null。Submit和轮询都是短请求,结果另行Download。
  */
@@ -286,14 +286,14 @@ fun ProviderStore.videoModel(choice: VideoChoice?, settings: VideoSettings? = nu
 
 /**
  * User确认Test指定Model后，按真实任务的适配器和Request headers建出 [model]，
- * 带一个None参数的Tools([PROBE_TOOL])", "请它Calls;Reply限得很短(协议Allow的话,见 [buildModel])。
+ * 带一个None参数的Tools([PROBE_TOOL])、请它Calls;Reply限得很短(协议Allow的话,见 [buildModel])。
  * 回了Tool calling为 [ProbeResult.ToolCalled],只回了话为 [ProbeResult.NoToolCall],请求Error带着Server端的报错原样Back。
  * 不计量:这几个 token 不属于任何Roles。会话号用New的,不属于任何Conversations。超时由Calls方管。
  */
 suspend fun ProviderStore.probe(
     kind: ProviderConfig.Kind, baseUrl: String, apiKey: String?, sessionHeader: String?,
     model: String, endpoint: ModelEndpoint?, caps: Capabilities,
-    providerId: String = " ",
+    providerId: String = "",
 ): ProbeResult {
     val probeKey = apiKey?.let { KeyPoolManager.shared.parseKeys(it).firstOrNull() ?: it }
     val cfg = ProviderConfig(PROBE_ID, kind, baseUrl, model, caps.copy(toolCalls = true), providerId = providerId)
@@ -313,7 +313,7 @@ suspend fun ProviderStore.probe(
     }
 }
 
-/** ProvidersRecent一次列出的这个Model(单独指定的API type", "写明的思考方式等);每次建Model时现查,重New列过就用New的。 */
+/** ProvidersRecent一次列出的这个Model(单独指定的API type、写明的思考方式等);每次建Model时现查,重New列过就用New的。 */
 internal fun ProviderStore.listedOf(cfg: ProviderConfig): ListedModel? =
     provider(cfg.providerId)?.models?.firstOrNull { it.id == cfg.model }
 
@@ -323,7 +323,7 @@ suspend fun ProviderStore.listModels(
 ): ModelListResult {
     val probeKey = apiKey?.let { KeyPoolManager.shared.parseKeys(it).firstOrNull() ?: it }
     val listed = modelLister(kind, baseUrl, probeKey, headers(sessionHeader, ModelSession.fresh(), providerId))
-    // 这家不提供列表", "or列出来是空的:用Built in的这家Model清单。Key 不对", "连不Up这类Error照实Speak,不拿清单盖过去
+    // 这家不提供列表、or列出来是空的:用Built in的这家Model清单。Key 不对、连不Up这类Error照实Speak,不拿清单盖过去
     val noList = (listed as? ModelListResult.Failed)?.reason == ListFailure.NotSupported || (listed as? ModelListResult.Ok)?.models?.isEmpty() == true
     if (!noList) return listed
     return com.wangzan101.vexia_zovex.core.model.ModelFacts.listed(baseUrl)?.let { ModelListResult.Ok(it, fromCatalog = true) } ?: listed

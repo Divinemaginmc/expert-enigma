@@ -105,7 +105,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
                         val task = savedTask(slot, saved)
                         ListRow(
                             launchIcon(slot.entry), slotLabel(slot, task, miniApps),
-                            // 删了的那条(Saved tasks", "Mini apps):写明扇形里此刻用哪个入口代替
+                            // 删了的那条(Saved tasks、Mini apps):写明扇形里此刻用哪个入口代替
                             subtitle = shown.getOrNull(index)?.takeIf { slot.entry.hasId && it != slot }
                                 ?.let { stringResource(R.string.capsule_entries_deleted_detail, slotLabel(it, savedTask(it, saved), miniApps)) },
                             first = first, titleMaxLines = 1,
@@ -161,7 +161,7 @@ private fun slotLabel(slot: LaunchSlot, task: RecommendedTask?, miniApps: Map<St
     else -> CapsuleLauncher.label(slot.entry)
 }
 
-/** 钉着Mini apps的那格叫什么：登记还没读到", "读到了它的Name", "读到了却None它" (deleted)"。 */
+/** 钉着Mini apps的那格叫什么：登记还没读到、读到了它的Name、读到了却None它（Deleted）。 */
 internal sealed interface MiniAppSlotName {
     data object Loading : MiniAppSlotName
     data class Named(val name: String) : MiniAppSlotName

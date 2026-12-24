@@ -7,10 +7,10 @@ import org.junit.Test
 class CallTelecomAccessTest {
     @Test fun recognizesExactShellPermissionDenialWithoutLeakingRawOutput() {
         val privateSuffix = "private-device-data"
-        val output = " ""
+        val output = """
             Exception occurred while executing 'set':
             java.lang.SecurityException: uid 2000 does not have android.permission.MANAGE_APP_OPS_MODES. $privateSuffix
-        " "".trimIndent()
+        """.trimIndent()
         for (exitCode in listOf(255, 0)) {
             val result = CallTelecomCommandOutcome.classify(exitCode, output)
             assertEquals(CallTelecomCommandOutcome.SHELL_APP_OPS_DENIED, result)
@@ -23,7 +23,7 @@ class CallTelecomAccessTest {
     }
 
     @Test fun successfulCommandWithDefaultReadbackReportsSystemRejection() {
-        val result = CallTelecomCommandOutcome.classify(0, " ")
+        val result = CallTelecomCommandOutcome.classify(0, "")
         val readBack = CallPolicy.previousAppOpMode("No operations.\nDefault mode: default")
         assertEquals("已尝试Grant，但系统读回的通话管理Permissions仍为 default，None法启用Phone伴侣",
             result.verificationFailure(readBack, false)?.model)
@@ -67,7 +67,7 @@ class CallTelecomAccessTest {
             assertEquals(CallTelecomCommandOutcome.FAILED, result)
             assertEquals("The system didn\'t grant call-management permission", result.appOpsFailureMessage?.model)
         }
-        assertEquals(CallTelecomCommandOutcome.OK, CallTelecomCommandOutcome.classify(0, " "))
+        assertEquals(CallTelecomCommandOutcome.OK, CallTelecomCommandOutcome.classify(0, ""))
     }
 
     @Test fun setupFromAnEarlierBootIsRedoneOnlyOnce() {

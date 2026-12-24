@@ -51,7 +51,7 @@ internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
     GroupCard {
         ui.providers.forEachIndexed { i, p ->
             val line = if (ui.signedOut(p)) ModelsCopy.CHATGPT_SIGNED_OUT else ModelsCopy.providerLine(p, ui)
-            // 有用着却没试Pass的Model", "orSkippedTest存Down且已经In use:这一行就提醒「没TestPass」
+            // 有用着却没试Pass的Model、orSkippedTest存Down且已经In use:这一行就提醒「没TestPass」
             val warning = ModelsCopy.UNVERIFIED.takeIf {
                 ui.unverified(p).isNotEmpty() || (ui.untested(p) && ui.rolesOf(p).isNotEmpty())
             }
@@ -66,7 +66,7 @@ internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
     FooterNote(ModelsCopy.KEY_NOTE)
 }
 
-/** 存DownProviders时的Speak明;Recommended的Model没试Pass", "None yetMain model时,给「Choose main model」(选的时候先试Calls)。 */
+/** 存DownProviders时的Speak明;Recommended的Model没试Pass、None yetMain model时,给「Choose main model」(选的时候先试Calls)。 */
 @Composable
 internal fun ProbeNote(ui: ModelSetupUi, actions: ModelSetupActions) {
     val c = VexiaZovexTheme.colors
@@ -85,10 +85,10 @@ internal fun ProbeNote(ui: ModelSetupUi, actions: ModelSetupActions) {
     }
 }
 
-/** Model页Up列出来的Roles:Main model", "Vision model。Light model不设也照常工作(跟Main model),收在「Advanced settings」里。 */
+/** Model页Up列出来的Roles:Main model、Vision model。Light model不设也照常工作(跟Main model),收在「Advanced settings」里。 */
 internal val PAGE_ROLES = listOf(ModelRole.Main, ModelRole.Vision)
 
-/** Conversations和Voice model共用一组Roles卡。Thinking effort", "Context这些调法在「Advanced settings」([AdvancedModelsContent])。 */
+/** Conversations和Voice model共用一组Roles卡。Thinking effort、Context这些调法在「Advanced settings」([AdvancedModelsContent])。 */
 @Composable
 internal fun RolesSection(ui: ModelSetupUi, onPick: (ModelRole) -> Unit,
     onVoice: (() -> Unit)? = null, voiceChoice: VoiceChoice? = null,
@@ -109,7 +109,7 @@ internal fun RolesSection(ui: ModelSetupUi, onPick: (ModelRole) -> Unit,
 }
 
 /**
- * Model › Advanced settings:不设也能Works用的调法都在这里——Light model", "各Roles的Thinking effort和Context", "When a model fails", "Decision model。
+ * Model › Advanced settings:不设也能Works用的调法都在这里——Light model、各Roles的Thinking effort和Context、When a model fails、Decision model。
  * 每一项点进去还是原来那个页面orConversations框。
  */
 @Composable
@@ -148,7 +148,7 @@ internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions)
     FooterNote(stringResource(R.string.models_advanced_note))
 }
 
-/** Model页Up的「Web search」一行:Right边写开没开", "用的哪家;页面本身在Settings里([com.wangzan101.vexia_zovex.settings.ui.SettingsPage.WebSearch])。 */
+/** Model页Up的「Web search」一行:Right边写开没开、用的哪家;页面本身在Settings里([com.wangzan101.vexia_zovex.settings.ui.SettingsPage.WebSearch])。 */
 @Composable
 internal fun WebSearchSection(onOpen: (() -> Unit)?) {
     if (onOpen == null) return
@@ -180,7 +180,7 @@ internal fun SpeechSection(ui: ModelSetupUi, onSpeech: (() -> Unit)?) {
     }
 }
 
-/** 「Generate」一组:Image model", "Video model各一行,Right边写用的哪个Model;没选是「Not set」,选了但关着是「Off」。 */
+/** 「Generate」一组:Image model、Video model各一行,Right边写用的哪个Model;没选是「Not set」,选了但关着是「Off」。 */
 @Composable
 internal fun GenerateSection(onImage: (() -> Unit)?, onVideo: (() -> Unit)?) {
     if (onImage == null && onVideo == null) return
@@ -204,7 +204,7 @@ internal fun GenerateSection(onImage: (() -> Unit)?, onVideo: (() -> Unit)?) {
     }
 }
 
-/** 统一Speech modelsDirectory入口:Capabilities与协议在此声明;Voice input", "Read aloud和通话页只负责Choose与UsePreferences。 */
+/** 统一Speech modelsDirectory入口:Capabilities与协议在此声明;Voice input、Read aloud和通话页只负责Choose与UsePreferences。 */
 @Composable
 internal fun VoiceCatalogSection(onOpenVoiceCatalog: (() -> Unit)?) {
     if (onOpenVoiceCatalog == null) return

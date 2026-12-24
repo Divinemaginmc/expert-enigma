@@ -40,7 +40,7 @@ object MiniAppIndex {
     }
 
     /**
-     * 给前台的那一份（前台只Talk", "不调Mini appsTools）：每行 `Name · forVexiaZovex`，不给 id 和行数；排序", "别人写的另起一段", "
+     * 给前台的那一份（前台只Talk、不调Mini appsTools）：每行 `Name · forVexiaZovex`，不给 id 和行数；排序、别人写的另起一段、
      * 放不Down写还有几个，都和 [render] 一样，只是不提 miniapp_open。NoneMini apps为 null。
      */
     fun desk(apps: List<IndexApp>, said: String, nowMs: Long, budgetTokens: Int = DESK_BUDGET_TOKENS): String? =
@@ -67,7 +67,7 @@ object MiniAppIndex {
             a.usedMs > 0 && nowMs - a.usedMs <= RECENT_MS -> 1
             else -> 2
         }
-        // 同一档里的先后：用过的按用的Time", "其余按UpdateTime，越New越前；话里提到的之间不比Time
+        // 同一档里的先后：用过的按用的Time、其余按UpdateTime，越New越前；话里提到的之间不比Time
         fun recency(a: IndexApp) = when (rank(a)) {
             1 -> -a.usedMs
             2 -> -a.updatedMs
@@ -109,7 +109,7 @@ object MiniAppIndex {
 }
 
 /**
- * 前台每次调Model前要的Mini apps清单（[MiniAppIndex.desk]）从这里取：登记每次都读，New", "Rename chat", "删掉", "UseVersionsDown一次就看得到；
+ * 前台每次调Model前要的Mini apps清单（[MiniAppIndex.desk]）从这里取：登记每次都读，New、Rename chat、删掉、UseVersionsDown一次就看得到；
  * 每个Mini apps的 forVexiaZovex 按「id + CurrentVersions」记住——存OKVersionsDirectory不再Change，同一版None每次重读清单。
  * 读不出的不记，Down次再读；登记里None了的一并忘掉。
  */

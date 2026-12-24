@@ -46,7 +46,7 @@ internal interface SandboxTool : AgentTool {
     override fun offered(ctx: ToolContext) = ctx.sandboxAvailable()
 }
 
-/** 命令与Script的Output(Error的Output也是事实,照样记)", "读到的Files", "写入与Export的路径,都是Model可能Quoted的事实。 */
+/** 命令与Script的Output(Error的Output也是事实,照样记)、读到的Files、写入与Export的路径,都是Model可能Quoted的事实。 */
 private fun res(r: ToolExecution, k: String) = (r.content[k] as? JsonPrimitive)?.contentOrNull
 private fun ok(r: ToolExecution) = r.content["ok"] == JsonPrimitive(true)
 
@@ -271,12 +271,12 @@ internal object ShareFile : SandboxTool {
         listOfNotNull(if (ok(r)) output(res(r, "savedAs")?.let { "share_file 已存到 $it" } ?: "share_file 已交给User:${res(r, "shown")}") else null)
 }
 
-/** Sandbox给出的一条观察:命令Output", "FilesContent", "写入与Export的路径。[authored] 是助手自己写的命令(Output里的回显不记)。 */
+/** Sandbox给出的一条观察:命令Output、FilesContent、写入与Export的路径。[authored] 是助手自己写的命令(Output里的回显不记)。 */
 private fun output(text: String, place: Place? = null, authored: String? = null) =
     Observation(ObsKind.Output, text, source = SANDBOX, place = place, authored = authored)
 
 /**
- * 用Vision model读一张Workspace里的图。Main model看不到图", "但Settings里配了Vision model时,Attachments里的Screenshot", "Photo靠它认字", "SpeakContent;
+ * 用Vision model读一张Workspace里的图。Main model看不到图、但Settings里配了Vision model时,Attachments里的Screenshot、Photo靠它认字、SpeakContent;
  * Main model自己能看到图时用 read_file 直接把图带回来。没配Vision model不提供。
  */
 internal object ViewImage : SandboxTool {

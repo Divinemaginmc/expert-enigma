@@ -120,7 +120,7 @@ class ReasoningSettingsTest {
         val viaMessages = ListedModel("m", endpoint = ModelEndpoint(ModelProtocol.Messages, "https://example.test"))
         assertFalse(ReasoningOptions.of(xai, viaMessages)!!.fromProvider)
         assertEquals(ProviderConfig.Kind.Xai, ProviderStore.adapterFor(xai, viaMessages.endpoint).first)
-        // 列表还没加载", "or只Speak了能思考没给档位:OpenAI-compatibleAPI type给通用档位并标Source不是Providers,
+        // 列表还没加载、or只Speak了能思考没给档位:OpenAI-compatibleAPI type给通用档位并标Source不是Providers,
         // Anthropic / Gemini 仍不猜(各Model写法不一样,猜错了每次都被拒)
         val thinking = ListedModel("m", reasoning = true)
         val generic = listOf("none", "minimal", "low", "medium", "high", "xhigh", "max")
@@ -164,10 +164,10 @@ class ReasoningSettingsTest {
         val options = ReasoningOptions.of(official, deepSeek)!!
         assertEquals(listOf("none", "low", "high", "max"), options.levels)
         assertTrue(options.fromProvider)
-        // Address写成 /v1", "对不Up预设时,以前整行None,Now照列表给
+        // Address写成 /v1、对不Up预设时,以前整行None,Now照列表给
         val v1 = official.copy(baseUrl = "https://api.deepseek.com/v1")
         assertEquals(listOf("low", "high", "max"), ReasoningOptions.of(v1, deepSeek)!!.levels)
-        // 列表已有 none", "or这家文档没写 none", "or列表SpeakNone档位:都不补
+        // 列表已有 none、or这家文档没写 none、or列表SpeakNone档位:都不补
         assertEquals(listOf("none", "high"), ReasoningOptions.of(official, ListedModel("m", reasoningEfforts = listOf("none", "high")))!!.levels)
         val agg = ProviderConfig("d2", ProviderConfig.Kind.OpenAiCompat, "https://agg.example/v1", "m", caps)
         assertEquals(listOf("low"), ReasoningOptions.of(agg, ListedModel("m", reasoningEfforts = listOf("low")))!!.levels)
@@ -195,7 +195,7 @@ class ReasoningSettingsTest {
         assertFalse(s.setReasoningEffort(ModelRole.Main, "none"))
     }
 
-    // 列表写明的思考方式随列表存Down,建Model时交给适配器;旧Versions存的列表None这一项,不给档位", "不Error
+    // 列表写明的思考方式随列表存Down,建Model时交给适配器;旧Versions存的列表None这一项,不给档位、不Error
     @Test fun thinkingTypesSurviveReloadAndOldListsGetNoOptions() {
         val s = store()
         val listed = ListedModel("m", reasoning = true, reasoningEfforts = listOf("none", "high"), thinkingTypes = listOf("adaptive", "disabled"))
@@ -210,8 +210,8 @@ class ReasoningSettingsTest {
 
         // 去掉New字段,模拟旧Versions存Down的列表
         val file = tmp.root.resolve("providers.json")
-        file.writeText(file.readText().replace(Regex(" "","reasoningEfforts":\[[^]]*]" ""), " ")
-            .replace(Regex(" "","thinkingTypes":\[[^]]*]" ""), " "))
+        file.writeText(file.readText().replace(Regex(""","reasoningEfforts":\[[^]]*]"""), "")
+            .replace(Regex(""","thinkingTypes":\[[^]]*]"""), ""))
         val old = store()
         val oldListed = old.provider(p.id)!!.models!!.single()
         assertNull(oldListed.reasoningEfforts)
@@ -245,7 +245,7 @@ class ReasoningSettingsTest {
         assertTrue(s.setReasoningEffort(ModelRole.Main, "low"))
         // 模拟旧Versions已经落盘的 ultra:读入时清掉,不能ResumeSend去让每次Calls都 HTTP 400。
         val file = tmp.root.resolve("providers.json")
-        file.writeText(file.readText().replace("\"reasoningEffort\":\"low\" ", "\"reasoningEffort\":\"ultra\" "))
+        file.writeText(file.readText().replace("\"reasoningEffort\":\"low\"", "\"reasoningEffort\":\"ultra\""))
         val reloaded = store()
         assertNull(reloaded.roles.value.reasoningEffort(ModelRole.Main))
         reloaded.modelFor(ModelRole.Main)
@@ -262,7 +262,7 @@ class ReasoningSettingsTest {
             s.setReasoningEffort(ModelRole.Main, "high")
             server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream")
                 .setBody("data: {\"type\":\"response.completed\",\"response\":{\"status\":\"completed\",\"output\":[]}}\n\n"))
-            s.modelFor(ModelRole.Main)!!.complete(" ", emptyList(), emptyList())
+            s.modelFor(ModelRole.Main)!!.complete("", emptyList(), emptyList())
             val body = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
             assertEquals("high", body["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
         }
@@ -279,12 +279,12 @@ class ReasoningSettingsTest {
                 s.use(ModelRole.Main, p.id, "m", caps)
                 assertTrue(s.setReasoningEffort(ModelRole.Main, "high"))
                 val reply = when (protocol) {
-                    ModelProtocol.ChatCompletions -> " ""{"choices":[{"finish_reason":"stop","message":{"content":"ok"}}]}" ""
-                    ModelProtocol.Messages -> " ""{"content":[],"stop_reason":"end_turn"}" ""
-                    else -> " ""{"candidates":[{"content":{"parts":[]},"finishReason":"STOP"}]}" ""
+                    ModelProtocol.ChatCompletions -> """{"choices":[{"finish_reason":"stop","message":{"content":"ok"}}]}"""
+                    ModelProtocol.Messages -> """{"content":[],"stop_reason":"end_turn"}"""
+                    else -> """{"candidates":[{"content":{"parts":[]},"finishReason":"STOP"}]}"""
                 }
                 server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(reply))
-                s.modelFor(ModelRole.Main)!!.complete(" ", emptyList(), emptyList())
+                s.modelFor(ModelRole.Main)!!.complete("", emptyList(), emptyList())
                 val body = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
                 val sent = when (protocol) {
                     ModelProtocol.ChatCompletions -> body["reasoning_effort"]

@@ -87,7 +87,7 @@ internal fun resolveTerminalInputType(baseInputType: Int, modifierActive: Boolea
  * Terminal专用 WebView:
  * - 平常保留 TYPE_CLASS_TEXT 并关掉Automatic纠错/建议，不阻碍Chinese/日文/韩文Input法Works组字；
  * - Ctrl/Alt 激活期间临时声明为 TYPE_NULL 逐键Input，并Package裹 InputConnection 兜底拦截None视 TYPE_NULL 的单字符组字/Submit，
- *   让搜狗英文单词模式", "Gboard 等常见Input法按单键Send Ctrl/Alt 组合而不被词联Think替Use。
+ *   让搜狗英文单词模式、Gboard 等常见Input法按单键Send Ctrl/Alt 组合而不被词联Think替Use。
  */
 private class TerminalWebView(
     context: Context,
@@ -109,7 +109,7 @@ private class TerminalWebView(
         outAttrs.initialSelEnd = -1
         outAttrs.imeOptions = outAttrs.imeOptions or EditorInfo.IME_FLAG_NO_FULLSCREEN
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            outAttrs.setInitialSurroundingText(" ")
+            outAttrs.setInitialSurroundingText("")
         }
         val interceptor = TerminalImeModifierInterceptor(modifiers)
         val sendDirect: (ByteArray) -> Unit = { bytes -> onDirectBytes?.invoke(bytes) }
@@ -183,10 +183,10 @@ private open class ModifierInputConnection(
         if (interceptor.shouldHideSurroundingContext) true else super.setComposingRegion(start, end)
 
     override fun getTextBeforeCursor(n: Int, flags: Int): CharSequence? =
-        if (interceptor.shouldHideSurroundingContext) " " else super.getTextBeforeCursor(n, flags)
+        if (interceptor.shouldHideSurroundingContext) "" else super.getTextBeforeCursor(n, flags)
 
     override fun getTextAfterCursor(n: Int, flags: Int): CharSequence? =
-        if (interceptor.shouldHideSurroundingContext) " " else super.getTextAfterCursor(n, flags)
+        if (interceptor.shouldHideSurroundingContext) "" else super.getTextAfterCursor(n, flags)
 
     override fun getSelectedText(flags: Int): CharSequence? =
         if (interceptor.shouldHideSurroundingContext) null else super.getSelectedText(flags)
@@ -203,7 +203,7 @@ private open class Api31ModifierInputConnection(
     onResetImeComposition: () -> Unit,
 ) : ModifierInputConnection(target, interceptor, onDirectBytes, onResetImeComposition) {
     override fun getSurroundingText(beforeLength: Int, afterLength: Int, flags: Int): SurroundingText? =
-        if (interceptor.shouldHideSurroundingContext) SurroundingText(" ", 0, 0, 0)
+        if (interceptor.shouldHideSurroundingContext) SurroundingText("", 0, 0, 0)
         else super.getSurroundingText(beforeLength, afterLength, flags)
 }
 

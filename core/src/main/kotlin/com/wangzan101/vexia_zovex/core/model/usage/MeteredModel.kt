@@ -26,7 +26,7 @@ enum class UsagePurpose(val key: String) {
     }
 }
 
-/** 一个Model是谁的", "为哪个Roles建的:记用量时原样带Up。[providerName] 是建Model时Providers的Name(Providers删了也留着)。 */
+/** 一个Model是谁的、为哪个Roles建的:记用量时原样带Up。[providerName] 是建Model时Providers的Name(Providers删了也留着)。 */
 data class UsageSource(
     val providerId: String, val providerName: String, val model: String, val purpose: UsagePurpose,
     /** 这个Model走的Providers的计价(见 [Tariffs]);None价目为 null。 */
@@ -46,13 +46,13 @@ fun interface UsageSink {
 /**
  * 给Model套Up计量:每次 [ChatModel.complete](及逐段Text的那一路)Until都记一笔,OK且带用量的记 token。
  * 适配器为兼容Server而Resend的每个 HTTP 请求都计入次数,最终Reply的 token 只记一次;没发请求的本地Error不算 HTTP 请求。
- * 对Calls方透明:Name", "Capabilities照旧,异常原样抛出,逐段Text照常回调;原ModelSupported逐段Text,套Up的也Supported。
+ * 对Calls方透明:Name、Capabilities照旧,异常原样抛出,逐段Text照常回调;原ModelSupported逐段Text,套Up的也Supported。
  * 记账本身Error不影响Calls。
  */
 fun ChatModel.metered(
     source: UsageSource, sink: UsageSink,
     /**
-     * 适配器在同一次Calls里再发一个请求(兼容Retry", "Refresh令牌后Resend)之前调,第二个参数是这次Calls已经Send的请求数——
+     * 适配器在同一次Calls里再发一个请求(兼容Retry、Refresh令牌后Resend)之前调,第二个参数是这次Calls已经Send的请求数——
      * 它们要等这次CallsUntil才记进账本,按次数设Up限的Calls方得自己把它们加Up。抛出就不再发,这次Calls以这个错误Until。
      */
     beforeRetry: (UsageSource, Int) -> Unit = { _, _ -> },

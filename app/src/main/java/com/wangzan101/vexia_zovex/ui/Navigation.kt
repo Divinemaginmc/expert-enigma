@@ -31,9 +31,9 @@ enum class Route { Chat, Settings, Memory, Skills, Plans, Browser, Files, Run, S
 
 /** 页面的整体样式。 */
 enum class PageStyle {
-    /** 简约列表:浅灰页面", "纯白分组(Settings和从Settings", "Sidebar进去的列表页)。 */
+    /** 简约列表:浅灰页面、纯白分组(Settings和从Settings、Sidebar进去的列表页)。 */
     PlainList,
-    /** 页面自己定样式:Conversations页", "通话", "Up手流程", "Run records这类不是分组列表的页。 */
+    /** 页面自己定样式:Conversations页、通话、Up手流程、Run records这类不是分组列表的页。 */
     Own,
 }
 
@@ -158,9 +158,9 @@ fun rememberNavStack(first: Route = Route.Chat): NavStack =
     rememberSaveable(saver = NavStack.Saver) { NavStack(listOf(first)) }
 
 /**
- * Use页时各页的界面Status(ScrollLocation", "Input框", "Expand的子页……)。规则跟Back栈一致:
- * 页面还压在栈里(比Current页浅)时留着,按Back回去原样Restore;退出栈(Back到更浅的页", "同层Use成别的页)就丢掉,
- * Down次从入口重New进来是New的一页。[keep] 为真的页面一直留着(Conversations页", "个人助理这类根页面来回切)。
+ * Use页时各页的界面Status(ScrollLocation、Input框、Expand的子页……)。规则跟Back栈一致:
+ * 页面还压在栈里(比Current页浅)时留着,按Back回去原样Restore;退出栈(Back到更浅的页、同层Use成别的页)就丢掉,
+ * Down次从入口重New进来是New的一页。[keep] 为真的页面一直留着(Conversations页、个人助理这类根页面来回切)。
  *
  * 由Calls方 remember 在Use页动效外面:页面框架(Sidebar常驻/抽屉)Use形态时 [NavSlide] 会重New组合,Status不能跟着丢。
  */
@@ -180,7 +180,7 @@ class PageStates internal constructor(
     }
 
     internal companion object {
-        /** 进入 [key]/[depth] 时该丢掉的页面:层级不比它浅", "不是它自己", "也不是常驻页。 */
+        /** 进入 [key]/[depth] 时该丢掉的页面:层级不比它浅、不是它自己、也不是常驻页。 */
         fun stalePages(known: Map<String, Int>, key: String, depth: Int, keep: (String) -> Boolean): List<String> =
             known.filter { (k, d) -> k != key && d >= depth && !keep(k) }.keys.toList()
 
@@ -199,7 +199,7 @@ fun rememberPageStates(keep: (String) -> Boolean = { false }): PageStates {
 }
 
 /**
- * 页面切Use的Swipe推入过渡:[depth] 变深时New页从Right滑入", "旧页Small幅Left移(视差),变浅时反向。
+ * 页面切Use的Swipe推入过渡:[depth] 变深时New页从Right滑入、旧页Small幅Left移(视差),变浅时反向。
  * 同级替Use按推入处理;系统关了动画([VexiaZovexTheme.reduceMotion])时直接替Use。
  * Content里要用 [targetState] 的Value(动画期间旧页还在),别读导航的RealtimeStatus。
  *

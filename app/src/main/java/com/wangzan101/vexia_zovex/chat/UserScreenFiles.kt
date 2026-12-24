@@ -25,7 +25,7 @@ class UserScreenFiles(
     /** 存进Conversations [conversationId],Back带编号的Speak明。 */
     suspend fun save(conversationId: String, shot: CapturedScreen): UserScreen = dirs.tree.shared {
         withContext(Dispatchers.IO) {
-            val id = "s" + UUID.randomUUID().toString().replace("-", " ").take(12)
+            val id = "s" + UUID.randomUUID().toString().replace("-", "").take(12)
             val screen = shot.screen.copy(id = id)
             val ws = dirs.workspace(resolveWorkspace(conversationId))
             ws.mkdirs()

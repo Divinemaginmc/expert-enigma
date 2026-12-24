@@ -14,7 +14,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.ambiguousFieldReadback
 import com.wangzan101.vexia_zovex.core.screen.uistate.normalize
 
 /**
- * 读一次屏的结果。[hash] 覆盖所有可见节点(含标成「对None障碍不重要」的)的Text", "类型", "Location", "勾选", "
+ * 读一次屏的结果。[hash] 覆盖所有可见节点(含标成「对None障碍不重要」的)的Text、类型、Location、勾选、
  * Input焦点和光标/选区,用来判断界面变没变:点Input框只Use了焦点也算变了。
  */
 internal class ScreenRead(
@@ -29,7 +29,7 @@ internal class ScreenRead(
     val anyAppWindow: Boolean = hasAppWindow,
 )
 
-/** 从某块屏的窗口里读出元素列表", "界面指纹和诊断用的Text。 */
+/** 从某块屏的窗口里读出元素列表、界面指纹和诊断用的Text。 */
 internal object ScreenReader {
     private const val MIN_SIZE = 5
     private const val MAX_DEPTH = 80
@@ -44,11 +44,11 @@ internal object ScreenReader {
         AccessibilityWindowInfo.TYPE_SPLIT_SCREEN_DIVIDER,
     )
 
-    /** 从Up到Down排OK", "属于界面Content的窗口。 */
+    /** 从Up到Down排OK、属于界面Content的窗口。 */
     fun contentWindows(windows: List<AccessibilityWindowInfo>): List<AccessibilityWindowInfo> =
         windows.filter { it.type !in SKIPPED_TYPES }.sortedByDescending { it.layer }
 
-    // 最Up面的Apply窗口可能是读不到Content的浮层(弹出Menu", "Input框的选字浮窗等),Skipped它们
+    // 最Up面的Apply窗口可能是读不到Content的浮层(弹出Menu、Input框的选字浮窗等),Skipped它们
     fun topPackage(windows: List<AccessibilityWindowInfo>): String? =
         contentWindows(windows).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
             .firstNotNullOfOrNull { it.root?.packageName?.toString() }
@@ -87,7 +87,7 @@ internal object ScreenReader {
                 clippedBounds = listOf(normalize(rect.left, width), normalize(rect.top, height),
                     normalize(rect.right, width), normalize(rect.bottom, height))
                 val usable = rect.width() >= MIN_SIZE && rect.height() >= MIN_SIZE
-                // 只能Long-pressing的(列表里按住才出Menu的一行)也给编号,不然自己没字的行拿不到编号", "Long-pressingNone处Down手;
+                // 只能Long-pressing的(列表里按住才出Menu的一行)也给编号,不然自己没字的行拿不到编号、Long-pressingNone处Down手;
                 // 它没Name也不可点,元素表靠 longClickable 留Down它(ScreenJson),窗口树的节点Up也标出来
                 val interactive = n.isClickable || n.isLongClickable || editable || n.isScrollable
                 if (usable && (own != null || interactive)) {
@@ -184,7 +184,7 @@ internal object ScreenReader {
     }
 
     /**
-     * 看Up去是滚轮Choose器:原版的数字滚轮控件,or能滚", "里面是几项在正Medium竖着等距排开的短Value(规则见 [WheelMath.looksLikeWheel],
+     * 看Up去是滚轮Choose器:原版的数字滚轮控件,or能滚、里面是几项在正Medium竖着等距排开的短Value(规则见 [WheelMath.looksLikeWheel],
      * 宁可漏认)。有一项读不出字就不算。
      */
     fun isWheel(n: AccessibilityNodeInfo): Boolean {
@@ -224,7 +224,7 @@ internal object ScreenReader {
         n: AccessibilityNodeInfo,
         own: String?,
         fallback: (AccessibilityNodeInfo) -> String?,
-    ) = own ?: if (n.isClickable) descendantLabel(n, fallback) else " "
+    ) = own ?: if (n.isClickable) descendantLabel(n, fallback) else ""
 
     /** 只算界面指纹,不建元素表(动作前后比对用)。 */
     fun hash(
@@ -256,7 +256,7 @@ internal object ScreenReader {
     }
 
     /**
-     * 把一个可见节点并进界面指纹:类名", "Text", "描述", "屏UpLocation([rect],Calls方刚读OK)和控件Status。
+     * 把一个可见节点并进界面指纹:类名、Text、描述、屏UpLocation([rect],Calls方刚读OK)和控件Status。
      * Location和Status直接按数Value混进去,不拼字符串;指纹只在同一进程里前后比对,算法变了不影响别处。
      */
     // isChecked 在 API 36 起被三态的 checked 取代;minSdk 29 仍需用它
@@ -285,7 +285,7 @@ internal object ScreenReader {
         return mixInt(h, n.textSelectionEnd)
     }
 
-    /** 仅当节点非Password", "未显式处于Notes语态且自身 `text` 与 `contentDescription` 均为空时，才查询事件补盲文本。 */
+    /** 仅当节点非Password、未显式处于Notes语态且自身 `text` 与 `contentDescription` 均为空时，才查询事件补盲文本。 */
     internal fun resolveFallbackText(
         text: CharSequence?,
         description: CharSequence?,
@@ -348,7 +348,7 @@ internal object ScreenReader {
         else ownLabelFrom(n.text, n.contentDescription, n.hintText, fallbackText)
 
     /**
-     * 节点UpShow的是Notes语:系统标了 showingHintText,orNone实际Text", "NameFromNotes语,
+     * 节点UpShow的是Notes语:系统标了 showingHintText,orNone实际Text、NameFromNotes语,
      * or报出的Text就是Notes语本身(有的Input框不设那个Mark)。
      */
     private fun showingHint(n: AccessibilityNodeInfo, fallbackText: String? = null): Boolean =
@@ -372,13 +372,13 @@ internal object ScreenReader {
      */
     fun fieldText(n: AccessibilityNodeInfo, placeholder: String? = null, typing: String? = null): String? {
         if (n.secretEditor) return null
-        if (n.isShowingHintText) return " "
+        if (n.isShowingHintText) return ""
         val raw = n.text?.toString()
         val fallbackText = if (raw.isNullOrBlank()) fallbackTextOf(n, defaultFallback, secret = false) else null
-        val text = fallbackText ?: raw ?: return " "
+        val text = fallbackText ?: raw ?: return ""
         val shown = text.trim()
         if (typing != null && shown == typing.trim()) return text
-        if (showingHint(n, fallbackText) || (placeholder != null && shown == placeholder)) return " "
+        if (showingHint(n, fallbackText) || (placeholder != null && shown == placeholder)) return ""
         if (ambiguousFieldReadback(shown, placeholder, typing)) return null
         return text
     }

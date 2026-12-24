@@ -18,15 +18,15 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * 当日Messages归纳的第 3 级(周)和第 4 级(月):把Down一级的句子合成这一周(这个月)的一份——周归纳的Input是那几天的当日归纳,
- * 月归纳的Input是那几周的周归纳。放进请求的只有Down一级的句子(Model写的", "校验过的),NoneNotifications原文,也None再Down一级的。
- * 句子追根到底是从别人写的字里来的,所以照样套 [Untrusted]", "Don’t sendTools", "只请求一次;每句Output必须指向它依据的那几句,
+ * 月归纳的Input是那几周的周归纳。放进请求的只有Down一级的句子(Model写的、校验过的),NoneNotifications原文,也None再Down一级的。
+ * 句子追根到底是从别人写的字里来的,所以照样套 [Untrusted]、Don’t sendTools、只请求一次;每句Output必须指向它依据的那几句,
  * 指不Up的不要(读法见 [CitedLines])。
  *
- * Down一级的句子里常有「Tomorrow」「周五」这种相对的Speak法,合到一周", "一个月里就不对了:每句Input前面写着它出自哪一天(哪一周),
+ * Down一级的句子里常有「Tomorrow」「周五」这种相对的Speak法,合到一周、一个月里就不对了:每句Input前面写着它出自哪一天(哪一周),
  * 那是我们自己写的(不在不可信那一块里),Notes词要求Output里一律写成Date。App 的Name由Calls方按Package名从系统读([appLabel])。
  */
 class NoticeSpan(private val model: ChatModel, private val language: String, private val timeoutMs: Long = LearnTuning.SPAN_TIMEOUT_MS) {
-    /** [start] 是这一周的周一", "这个月的一号(纪元日)。结果的Look和当日归纳一样([DayResult])。 */
+    /** [start] 是这一周的周一、这个月的一号(纪元日)。结果的Look和当日归纳一样([DayResult])。 */
     suspend fun digest(kind: SpanKind, start: Long, input: List<SpanInput>, appLabel: (String) -> String): DayResult {
         require(input.isNotEmpty()) { "empty input" }
         val messages = listOf(Message(Role.User, listOf(Part.Text(buildInput(kind, start, input, language, appLabel))), Author.Vexia Zovex))
@@ -42,7 +42,7 @@ class NoticeSpan(private val model: ChatModel, private val language: String, pri
             currentCoroutineContext().ensureActive()
             return DayResult.Failed(unreachable = e is ModelError.Network || e is ModelError.Proxy)
         }
-        val text = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+        val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
         return parse(text, input.size) ?: DayResult.Failed()
     }
 
@@ -62,7 +62,7 @@ class NoticeSpan(private val model: ChatModel, private val language: String, pri
         private fun date(day: Long): String = DATE.format(LocalDate.ofEpochDay(day))
 
         /**
-         * 发给Model的Input:Language", "这一周(这个月)是哪几天,然后逐句列出。Date", "App 名是我们自己的,句子在不可信那一块里。
+         * 发给Model的Input:Language、这一周(这个月)是哪几天,然后逐句列出。Date、App 名是我们自己的,句子在不可信那一块里。
          * 周归纳的每句写着它出自哪一天;月归纳的每句写着它出自哪一周(周一到周日)。
          */
         fun buildInput(kind: SpanKind, start: Long, input: List<SpanInput>, language: String, appLabel: (String) -> String): String = buildString {
@@ -80,7 +80,7 @@ class NoticeSpan(private val model: ChatModel, private val language: String, pri
                 appendLine()
                 val whence = if (kind == SpanKind.Week) "date: ${date(it.from)}" else "week: ${date(it.from)} to ${date(it.from + 6)}"
                 val apps = it.line.apps.map { p -> NoticeFilter.appName(appLabel(p), p) }.filter(String::isNotEmpty).distinct()
-                appendLine("[${lineId(i)}] $whence" + if (apps.isEmpty()) " " else ", apps: ${apps.joinToString(", ")}")
+                appendLine("[${lineId(i)}] $whence" + if (apps.isEmpty()) "" else ", apps: ${apps.joinToString(", ")}")
                 appendLine("line: ${untrusted(NoticeFilter.clean(it.line.text, LearnTuning.SPAN_LINE_MAX))}")
             }
         }.trimEnd()

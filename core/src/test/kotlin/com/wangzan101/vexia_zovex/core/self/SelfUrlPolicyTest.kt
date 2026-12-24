@@ -16,7 +16,7 @@ class SelfUrlPolicyTest {
     @Test fun refusesNonWebSchemes() {
         for (url in listOf(
             "javascript:alert(1)", "file:///etc/passwd", "content://x/y", "intent://x#Intent;package=a.b;end",
-            "data:text/html,hi", "about:blank", "example.com", " ",
+            "data:text/html,hi", "about:blank", "example.com", "",
         )) {
             assertNotNull(url, SelfUrlPolicy.check(url))
         }

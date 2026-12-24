@@ -28,6 +28,6 @@ class NumberTextTest {
     @Test fun shortGroupsAndPlainTextStayAsTheyAre() {
         assertEquals("1 2", NumberText.collapse("1 2"))
         assertEquals("CAPTCHA ab12", NumberText.collapse("CAPTCHA ab12"))
-        assertEquals(" ", NumberText.collapse(" "))
+        assertEquals("", NumberText.collapse(""))
     }
 }

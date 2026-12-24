@@ -34,7 +34,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.put
 import java.util.concurrent.atomic.AtomicInteger
 
-/** 短信", "通话Records", "联系人的读写。 */
+/** 短信、通话Records、联系人的读写。 */
 internal class CommsData(private val context: Context, private val shell: ShellBroker) {
     private val resolver = context.contentResolver
 
@@ -78,7 +78,7 @@ internal class CommsData(private val context: Context, private val shell: ShellB
 
     /**
      * 等CAPTCHA短信:先看Recent 2 分钟(or from 之后)收到的,None就每秒看一次,最多等 seconds 秒(Default 60)。
-     * Back最New一条带CAPTCHA的短信里的码", "发件人和原文;query 只看正文or发件人里有这几个字的。
+     * Back最New一条带CAPTCHA的短信里的码、发件人和原文;query 只看正文or发件人里有这几个字的。
      */
     suspend fun smsCode(args: JsonObject): JsonObject {
         val wait = (args.i("seconds") ?: 60).coerceIn(1, 600)
@@ -169,7 +169,7 @@ internal class CommsData(private val context: Context, private val shell: ShellB
 
     suspend fun send(to: String, text: String, sim: String?): JsonObject {
         val subId = sim?.toIntOrNull()
-        // createForSubscriptionId 是安卓 12 才有的;安卓 10", "11 用同样作用的 getSmsManagerForSubscriptionId。
+        // createForSubscriptionId 是安卓 12 才有的;安卓 10、11 用同样作用的 getSmsManagerForSubscriptionId。
         val manager = if (Build.VERSION.SDK_INT >= 31) {
             val base = context.getSystemService(SmsManager::class.java)
             subId?.let { base.createForSubscriptionId(it) } ?: base

@@ -52,7 +52,7 @@ internal fun CapsuleController.startRegionCapture() {
 
 /**
  * 藏起浮层后截整屏并框选。[into] 为空时挂回Current已开的卡片(CameraLong-pressing);
- * 为扇形「Ask about this screen」挑OK那张Chat卡片时,Done才Open它并挂Up选区,Cancel不Open", "不ChangeInput。
+ * 为扇形「Ask about this screen」挑OK那张Chat卡片时,Done才Open它并挂Up选区,Cancel不Open、不ChangeInput。
  * Calls前须已把 [capturing] 立为 true,框选期间胶囊和扇形都保持藏着。
  */
 internal suspend fun CapsuleController.runRegionCapture(snapshot: CardInputUi, into: CardView.Chat?) {
@@ -94,7 +94,7 @@ internal suspend fun CapsuleController.runRegionCapture(snapshot: CardInputUi, i
                             Toast.makeText(context, tr(R.string.appaccess_share_expired), Toast.LENGTH_SHORT).show()
                             confirmed = false
                         } else {
-                            // Speech input放到Done之后。框选过程Medium不拷整图", "不做 OCR。
+                            // Speech input放到Done之后。框选过程Medium不拷整图、不做 OCR。
                             val recognized = if (snap != null && UserScreenText.needsOcr(snap)) recognizeRegion(bmp) else null
                             val spans = spansOf(
                                 fresh.read?.entries?.map { it.element }.orEmpty(),
@@ -160,7 +160,7 @@ internal fun CapsuleController.restoreRegionInput(snapshot: CardInputUi, pending
 
 private fun CapsuleController.blockedScreen(fresh: FreshShot): PendingScreen {
     val pkg = fresh.read?.topPackage
-    val shot = CapturedScreen(null, UserScreen(" ", System.currentTimeMillis(), pkg, pkg?.let { appLabel(it) }, blocked = true), fresh.sources)
+    val shot = CapturedScreen(null, UserScreen("", System.currentTimeMillis(), pkg, pkg?.let { appLabel(it) }, blocked = true), fresh.sources)
     return PendingScreen(shot, null)
 }
 
@@ -192,7 +192,7 @@ private fun CapsuleController.encodeRegion(
         val pkg = fresh.read?.topPackage
         return CapturedScreen(
             jpeg,
-            UserScreen(" ", System.currentTimeMillis(), pkg, pkg?.let { appLabel(it) }, lines = lines, fromOcr = fromOcr),
+            UserScreen("", System.currentTimeMillis(), pkg, pkg?.let { appLabel(it) }, lines = lines, fromOcr = fromOcr),
             fresh.sources,
         )
     } finally {

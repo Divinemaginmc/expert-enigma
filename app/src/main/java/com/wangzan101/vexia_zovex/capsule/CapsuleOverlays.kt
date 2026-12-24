@@ -24,9 +24,9 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.animationsOff
 import kotlinx.coroutines.delay
 
-// 胶囊:卡片", "Voice面板与胶囊本体的界面
-/** 卡片窗口里:Expand时是卡片,Collapse时窗口先显式Hide", "Content随后Clear。Title栏的电源按钮点过时Use成退出的确认,扇形里点了「Saved tasks」时是那个Small列表,点了要先填的那条时是填写框。
- * 非Standard档时整张卡Use [Density.zoomed] 的密度渲染:宽", "字", "间距等比缩放;High度Up限仍按真实屏幕HighUse算(在 Provider 里 toDp)。 */
+// 胶囊:卡片、Voice面板与胶囊本体的界面
+/** 卡片窗口里:Expand时是卡片,Collapse时窗口先显式Hide、Content随后Clear。Title栏的电源按钮点过时Use成退出的确认,扇形里点了「Saved tasks」时是那个Small列表,点了要先填的那条时是填写框。
+ * 非Standard档时整张卡Use [Density.zoomed] 的密度渲染:宽、字、间距等比缩放;High度Up限仍按真实屏幕HighUse算(在 Provider 里 toDp)。 */
 @Composable
 internal fun CapsuleController.CardOverlay() {
     val c = card ?: return
@@ -86,14 +86,14 @@ internal fun CapsuleController.VoicePanelOverlay() {
     }
 }
 
-/** 边Up那个窗口里:一颗", "胶囊or那一条;卡片出来后", "扇形开着(Not started yetCollapse)时是空的,卡片往回缩时一颗同时从边Up冒出来。胶囊Up闪着一句时Show那句。 */
+/** 边Up那个窗口里:一颗、胶囊or那一条;卡片出来后、扇形开着(Not started yetCollapse)时是空的,卡片往回缩时一颗同时从边Up冒出来。胶囊Up闪着一句时Show那句。 */
 @Composable
 internal fun CapsuleController.CapsuleOverlay() {
     val shown = view ?: return
     if (card != null && cardOut && !closing) return
     // 扇形开着:一颗让开(窗口同时显式Hide),扇形一FromCollapse就从边Up冒出来,按钮缩回它那里
     if (arcOpen && !arcClosing) return
-    // 点了扇形里去卡片的入口", "卡片还没出来:接着让开(窗口同时显式Hide),不先回来再被卡片顶走
+    // 点了扇形里去卡片的入口、卡片还没出来:接着让开(窗口同时显式Hide),不先回来再被卡片顶走
     if (launching) return
     val n = note
     val v = if (n == null || shown.kind == CapsuleKind.HandedOver) shown
@@ -101,7 +101,7 @@ internal fun CapsuleController.CapsuleOverlay() {
     if (edgeHidden) {
         VexiaZovexTheme(reduceMotion = animationsOff(context)) {
             // 窗口和一颗一样Large,藏起来时整块挪到屏幕外,只留Down贴着实边的那 20dp 半圆:
-            // UseStatus时窗口尺寸不变,系统就不会跑窗口缩放过渡(那会让胶囊先钉在边Up", "过一会儿才跟手)
+            // UseStatus时窗口尺寸不变,系统就不会跑窗口缩放过渡(那会让胶囊先钉在边Up、过一会儿才跟手)
             Box(
                 Modifier.size(CapsuleController.BALL_DP.dp),
                 contentAlignment = if (dock.side == DockSide.Right) Alignment.CenterStart else Alignment.CenterEnd,

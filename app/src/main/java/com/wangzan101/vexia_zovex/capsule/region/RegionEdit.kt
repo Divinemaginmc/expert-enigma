@@ -22,7 +22,7 @@ internal class CameraPress(private val slopPx: Float) {
         return phase
     }
 
-    /** 只有还停在按Down", "没滑开时才算Long-pressing,并且只算一次。 */
+    /** 只有还停在按Down、没滑开时才算Long-pressing,并且只算一次。 */
     fun longPress(): Boolean {
         if (phase != Phase.Down) return false
         phase = Phase.Long
@@ -87,17 +87,17 @@ internal data class HintFrame(
     val fingerY: Float,
 )
 
-/** Mosaic是一级打码。Mark里是Box", "Circle和Arrow。涂抹不再提供。 */
+/** Mosaic是一级打码。Mark里是Box、Circle和Arrow。涂抹不再提供。 */
 internal enum class RegionTool { Mosaic, Box, Oval, Smear, Arrow, Text }
 
-/** MarkUp弹框：Box", "Circle", "Arrow。None涂抹。 */
+/** MarkUp弹框：Box、Circle、Arrow。None涂抹。 */
 internal val editorMarkTools = listOf(RegionTool.Box, RegionTool.Oval, RegionTool.Arrow)
 
 internal enum class RegionStage { Hint, Idle, Dragging, Selected, Editing }
 
 /**
- * 框选前和拖动Medium只有Cancel。松手后才是Redraw", "Edit", "Done。
- * EditUse成Mosaic", "Mark", "Text", "Undo", "Done;Mark再向Up弹出Box", "Circle", "Arrow。
+ * 框选前和拖动Medium只有Cancel。松手后才是Redraw、Edit、Done。
+ * EditUse成Mosaic、Mark、Text、Undo、Done;Mark再向Up弹出Box、Circle、Arrow。
  */
 internal enum class RegionChrome { None, Actions, Tools }
 
@@ -173,7 +173,7 @@ internal fun regionInputAfter(previous: RegionInputState, replacement: String?):
 /**
  * Capture a regionUntil后怎么挂Back to chat。
  * 扇形「Ask about this screen」Long-pressing([fromAskScreen]):只有确认才Open [launchTarget] 那张卡片并挂Up选区;
- * Cancel什么都不挂", "不Open卡片", "不重开扇形。Type卡片里的Camera:始终留在Current卡片,Cancel还原已有Input。
+ * Cancel什么都不挂、不Open卡片、不重开扇形。Type卡片里的Camera:始终留在Current卡片,Cancel还原已有Input。
  */
 internal enum class RegionCaptureAttach { RestoreCard, StageOnCard, OpenTarget, None }
 
@@ -557,7 +557,7 @@ internal data class RegionFlow(
         val font = labelPx.toFloat().coerceAtLeast(8f)
         val bounds = newLabelBounds(x, y, font, selection) ?: return copy(model = model.copy(drag = null))
         val before = model.marks
-        val marks = before + RegionMark.Label(" ", bounds, font)
+        val marks = before + RegionMark.Label("", bounds, font)
         return copy(
             history = history + listOf(before),
             reshaping = false,
@@ -720,12 +720,12 @@ internal fun wrapText(text: String, fontPx: Float, innerWidth: Float): List<Stri
     if (text.isEmpty()) return emptyList()
     val limit = innerWidth.coerceAtLeast(1f)
     val lines = mutableListOf<String>()
-    var line = " "
+    var line = ""
     var width = 0f
     for (ch in text) {
         if (ch == '\n') {
             lines.add(line)
-            line = " "
+            line = ""
             width = 0f
             continue
         }

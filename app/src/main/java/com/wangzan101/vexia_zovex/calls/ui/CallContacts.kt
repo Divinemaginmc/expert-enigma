@@ -96,7 +96,7 @@ internal fun rememberCallContacts(loadRows: Boolean = true): CallContacts {
     return result
 }
 
-/** 从系统号码Choose器选来的一个号码。[number] 按外拨规则规整过,拨不了的号码(短号", "紧急号码", "带分机)为 null;[raw] 是原样。 */
+/** 从系统号码Choose器选来的一个号码。[number] 按外拨规则规整过,拨不了的号码(短号、紧急号码、带分机)为 null;[raw] 是原样。 */
 internal data class PickedPhone(val name: String, val raw: String, val number: String?) {
     override fun toString() = "PickedPhone(dialable=${number != null})"
 }

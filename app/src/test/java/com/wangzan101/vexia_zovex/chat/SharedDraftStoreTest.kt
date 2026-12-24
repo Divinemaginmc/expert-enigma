@@ -74,7 +74,7 @@ class SharedDraftStoreTest {
 
     @Test fun legacySingleDraftFileIsPreservedWhenAnotherConversationIsAdded() {
         val dir = tmp.newFolder()
-        File(dir, "draft.json").writeText(" ""{"conversation":"old","text":"keep me"}" "")
+        File(dir, "draft.json").writeText("""{"conversation":"old","text":"keep me"}""")
         val store = SharedDraftStore(dir)
         assertEquals(SharedDraft("old", "keep me"), store.read())
         assertTrue(store.save(SharedDraft("new", "second")))
@@ -86,15 +86,15 @@ class SharedDraftStoreTest {
         val store = SharedDraftStore(dir)
         val photo = image(store, "old.jpg", byteArrayOf(1))
         File(dir, "draft.json").writeText(
-            " ""{"drafts":[{"conversation":"old","text":" ","image":{"file":"old.jpg","name":"photo.jpg","size":1}}]}" "",
+            """{"drafts":[{"conversation":"old","text":"","image":{"file":"old.jpg","name":"photo.jpg","size":1}}]}""",
         )
-        val oldDraft = SharedDraft("old", " ", photo)
+        val oldDraft = SharedDraft("old", "", photo)
         assertEquals(oldDraft, store.read())
 
         val document = SharedDraftAttachment("copy.pdf", "Report.pdf", 2, photo = false)
         val bytes = byteArrayOf(2, 3)
         store.attachmentFile(document.fileName)!!.writeBytes(bytes)
-        val replacement = SharedDraft("old", " ", document)
+        val replacement = SharedDraft("old", "", document)
         assertTrue(store.savePending(replacement))
 
         val restored = SharedDraftStore(dir)
@@ -219,9 +219,9 @@ class SharedDraftStoreTest {
 
         // 超过Up限or重复 fileName 时RefuseSave。
         val ten = (1..10).map { i -> image(store, "f$i.jpg", byteArrayOf(i.toByte())) }
-        assertFalse(store.save(SharedDraft("c2", " ", ten)))
-        assertFalse(store.save(SharedDraft("c2", " ", listOf(ten[0], ten[0]))))
-        assertTrue(store.save(SharedDraft("c2", " ", ten.take(SharedDraftStore.MAX_ATTACHMENTS))))
+        assertFalse(store.save(SharedDraft("c2", "", ten)))
+        assertFalse(store.save(SharedDraft("c2", "", listOf(ten[0], ten[0]))))
+        assertTrue(store.save(SharedDraft("c2", "", ten.take(SharedDraftStore.MAX_ATTACHMENTS))))
         assertEquals(SharedDraftStore.MAX_ATTACHMENTS, SharedDraftStore(dir).read()?.attachments?.size)
     }
 
@@ -231,7 +231,7 @@ class SharedDraftStoreTest {
         val doc = SharedDraftAttachment("legacy.pdf", "旧文档.pdf", 2, photo = false)
         store.attachmentFile(doc.fileName)!!.writeBytes(byteArrayOf(9, 8))
         File(dir, "draft.json").writeText(
-            " ""{"drafts":[{"conversation":"c1","text":"hi","attachment":{"file":"legacy.pdf","name":"旧文档.pdf","size":2,"photo":false}}]}" "",
+            """{"drafts":[{"conversation":"c1","text":"hi","attachment":{"file":"legacy.pdf","name":"旧文档.pdf","size":2,"photo":false}}]}""",
         )
         assertEquals(SharedDraft("c1", "hi", listOf(doc)), store.read())
     }

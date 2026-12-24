@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 真机:系统Choose器", "FilesChoose器", "Permissions框的Package名按Standard Intent 能解析出来,且不会把普通 App 算进去。 */
+/** 真机:系统Choose器、FilesChoose器、Permissions框的Package名按Standard Intent 能解析出来,且不会把普通 App 算进去。 */
 @RunWith(AndroidJUnit4::class)
 class SystemPickersTest {
     @Test

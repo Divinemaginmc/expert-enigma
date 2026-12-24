@@ -23,7 +23,7 @@ object ScreenText {
     private fun footer(n: Int) = "…$n more nodes not shown; scroll or narrow the range"
 
     private fun line(e: UiElement, s: ScreenSnapshot): String {
-        val name = if (e.name.isBlank()) " " else " \"${e.name.replace('\n', ' ')}\" "
-        return "${e.ref} ${e.role}$name${if (e.hint) " hint" else " "} (${normalize(e.centerX, s.width)},${normalize(e.centerY, s.height)})"
+        val name = if (e.name.isBlank()) "" else " \"${e.name.replace('\n', ' ')}\""
+        return "${e.ref} ${e.role}$name${if (e.hint) " hint" else ""} (${normalize(e.centerX, s.width)},${normalize(e.centerY, s.height)})"
     }
 }

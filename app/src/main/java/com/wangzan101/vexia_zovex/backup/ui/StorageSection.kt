@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Storage:按Directory求和,进页面时在 IO 线程量一遍。已有Clear动作的项(Conversation workspaces", "运行Screenshot", "Web data)
+ * Storage:按Directory求和,进页面时在 IO 线程量一遍。已有Clear动作的项(Conversation workspaces、运行Screenshot、Web data)
  * 可以直接清,清完重New量;其余只ShowLargeSmall。
  */
 @Composable
@@ -78,7 +78,7 @@ fun StorageSection() {
 
     GroupLabel(stringResource(R.string.storage_label))
     val list = entries
-    // 合计是All占用;列出来的只是有Content", "看得懂的几项(见 StorageUsage.shown)
+    // 合计是All占用;列出来的只是有Content、看得懂的几项(见 StorageUsage.shown)
     GroupCard(note = list?.let { stringResource(R.string.storage_total, SandboxCopy.size(it.sumOf { e -> e.bytes })) }) {
         if (list == null) {
             ListRow(null, stringResource(R.string.storage_measuring), first = true) { }

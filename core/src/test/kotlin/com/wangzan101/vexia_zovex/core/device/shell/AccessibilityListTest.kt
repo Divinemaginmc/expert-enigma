@@ -13,11 +13,11 @@ class AccessibilityListTest {
 
     @Test
     fun emptyOrUnsetValues() {
-        listOf(null, " ", "   ", "null", "null\n", ":", " : ").forEach { raw ->
+        listOf(null, "", "   ", "null", "null\n", ":", " : ").forEach { raw ->
             assertEquals("raw=$raw", emptyList<String>(), AccessibilityList.entries(raw))
             assertFalse(AccessibilityList.contains(raw, vexia_zovex))
             assertEquals(vexia_zovex, AccessibilityList.with(raw, vexia_zovex))
-            assertEquals(" ", AccessibilityList.without(raw, vexia_zovex))
+            assertEquals("", AccessibilityList.without(raw, vexia_zovex))
         }
     }
 
@@ -40,7 +40,7 @@ class AccessibilityListTest {
         assertEquals("$other:$other2", AccessibilityList.without("$other:$vexia_zovex:$other2", vexia_zovex))
         assertEquals(other, AccessibilityList.without("$vexia_zovexLong:$other", vexia_zovex))
         assertEquals(other, AccessibilityList.without(other, vexia_zovex))
-        assertEquals(" ", AccessibilityList.without(vexia_zovex, vexia_zovex))
+        assertEquals("", AccessibilityList.without(vexia_zovex, vexia_zovex))
     }
 
     @Test

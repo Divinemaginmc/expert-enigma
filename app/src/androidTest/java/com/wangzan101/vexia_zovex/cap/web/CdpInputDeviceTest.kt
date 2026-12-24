@@ -33,15 +33,15 @@ import kotlin.math.roundToInt
 import com.wangzan101.vexia_zovex.cap.phone.PhoneServices
 
 /**
- * 真机Test:有 DevTools 会话时Tap", "悬停", "拖动", "Down拉Choose", "组合键", "InsertText都是可信的鼠标键盘事件;
- * 会话强制为空时退回原生Input,原有行为照旧(触摸带手指类型,悬停", "拖动", "Down拉报 devtools_unavailable)。
+ * 真机Test:有 DevTools 会话时Tap、悬停、拖动、Down拉Choose、组合键、InsertText都是可信的鼠标键盘事件;
+ * 会话强制为空时退回原生Input,原有行为照旧(触摸带手指类型,悬停、拖动、Down拉报 devtools_unavailable)。
  * 有会话的几项要等Connection接入(devtools.provider)后才跑,None会话时Skipped。
  */
 @RunWith(AndroidJUnit4::class)
 class CdpInputDeviceTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
     private val ctx = instr.targetContext
-    /** 本Test自己的一份:Use会话Source", "连法都不影响别的Test。 */
+    /** 本Test自己的一份:Use会话Source、连法都不影响别的Test。 */
     private val devtools = WebDevtools(PhoneServices.of(InstrumentationRegistry.getInstrumentation().targetContext).hub::openDevtoolsSocket)
     private lateinit var host: WebHost
     private lateinit var tab: WebTab
@@ -115,7 +115,7 @@ class CdpInputDeviceTest {
         assertTrue("$r", r is ActionResult.Ok && r.changed == true)
         assertEquals("1", js("window.clicks"))
         assertEquals("true", js("window.lastTrusted"))
-        assertEquals("\"mouse\" ", js("window.lastPointer"))
+        assertEquals("\"mouse\"", js("window.lastPointer"))
         // 按坐标点也一样
         assertTrue(screen.tapXY(viewCenter("btn").x, viewCenter("btn").y) is ActionResult.Ok)
         assertEquals("2", js("window.clicks"))
@@ -127,7 +127,7 @@ class CdpInputDeviceTest {
         val s = screen.snapshot()
         val r = screen.hover(WebPoint.Ref(s.ref("#menu"), s.snapshotId))
         assertTrue("$r", r is ActionResult.Ok)
-        assertEquals("\"block\" ", js("getComputedStyle(document.querySelector('#menu .items')).display"))
+        assertEquals("\"block\"", js("getComputedStyle(document.querySelector('#menu .items')).display"))
         val s2 = screen.snapshot()
         assertTrue(screen.tapRef(s2.ref("#item"), s2.snapshotId) is ActionResult.Ok)
         assertEquals("1", js("window.itemClicks"))
@@ -140,8 +140,8 @@ class CdpInputDeviceTest {
         val r = screen.selectOption(s.ref("#city"), s.snapshotId, "Up海")
         assertTrue("$r", r is ActionResult.Ok)
         assertEquals(Verification.MATCH, (r as ActionResult.Ok).verification)
-        assertEquals("\"sh\" ", js("document.getElementById('city').value"))
-        assertEquals("\"sh:true\" ", js("window.change"))
+        assertEquals("\"sh\"", js("document.getElementById('city').value"))
+        assertEquals("\"sh:true\"", js("window.change"))
         val s2 = screen.snapshot()
         val missing = screen.selectOption(s2.ref("#city"), s2.snapshotId, "广州")
         assertEquals("no_such_option", (missing as ActionResult.Failed).reason)
@@ -155,10 +155,10 @@ class CdpInputDeviceTest {
         val s = screen.snapshot()
         val r = screen.typeText(s.ref("#text"), s.snapshotId, "hello YouOK")
         assertEquals(Verification.MATCH, (r as ActionResult.Ok).verification)
-        assertEquals("\"hello YouOK\" ", js("document.getElementById('text').value"))
+        assertEquals("\"hello YouOK\"", js("document.getElementById('text').value"))
         assertTrue(screen.pressCombo(CdpKeys.parseCombo("Control+A")!!) is ActionResult.Ok)
         assertTrue(screen.pressCombo(CdpKeys.parseCombo("Backspace")!!) is ActionResult.Ok)
-        assertEquals("\"\" ", js("document.getElementById('text').value"))
+        assertEquals("\"\"", js("document.getElementById('text').value"))
         assertTrue(js("window.keys.join('|')"), js("window.keys.join('|')").contains("Control+a:true"))
         assertTrue(screen.pressKey(android.view.KeyEvent.KEYCODE_ENTER) is ActionResult.Ok)
         assertTrue(js("window.keys.join('|')").contains("Enter:true"))
@@ -184,7 +184,7 @@ class CdpInputDeviceTest {
         assertTrue(screen.tapRef(s.ref("#btn"), s.snapshotId) is ActionResult.Ok)
         assertEquals("1", js("window.clicks"))
         assertEquals("true", js("window.lastTrusted"))
-        assertEquals("\"touch\" ", js("window.lastPointer"))
+        assertEquals("\"touch\"", js("window.lastPointer"))
     }
 
     @Test
@@ -194,7 +194,7 @@ class CdpInputDeviceTest {
         assertEquals(DEVTOOLS_UNAVAILABLE, (screen.hover(WebPoint.Ref(s.ref("#menu"), s.snapshotId)) as ActionResult.Failed).reason)
         assertEquals(DEVTOOLS_UNAVAILABLE, (screen.drag(knob(s), viewCenter("knob", 200.0), 5) as ActionResult.Failed).reason)
         assertEquals(DEVTOOLS_UNAVAILABLE, (screen.selectOption(s.ref("#city"), s.snapshotId, "Up海") as ActionResult.Failed).reason)
-        assertEquals("\"\" ", js("document.getElementById('city').value"))
+        assertEquals("\"\"", js("document.getElementById('city').value"))
     }
 
     @Test
@@ -205,7 +205,7 @@ class CdpInputDeviceTest {
         assertEquals(Verification.MATCH, (r as ActionResult.Ok).verification)
         assertTrue(screen.pressCombo(CdpKeys.parseCombo("Control+A")!!) is ActionResult.Ok)
         assertTrue(screen.pressCombo(CdpKeys.parseCombo("Backspace")!!) is ActionResult.Ok)
-        assertEquals("\"\" ", js("document.getElementById('text').value"))
+        assertEquals("\"\"", js("document.getElementById('text').value"))
         assertTrue(js("window.keys.join('|')"), js("window.keys.join('|')").contains("Control+a:true"))
     }
 }

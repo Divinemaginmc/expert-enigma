@@ -5,7 +5,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Test用「假图」:前 8 字节是宽", "High(Large端 Int),后面每像素一个灰度字节。
+ * Test用「假图」:前 8 字节是宽、High(Large端 Int),后面每像素一个灰度字节。
  * 纯 JVM 解不了 PNG,Test只需要一个能被各Actions一致处理的Format。
  */
 object JvmTestImageOps : ImageOps {

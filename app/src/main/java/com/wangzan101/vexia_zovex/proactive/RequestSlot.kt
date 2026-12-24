@@ -8,7 +8,7 @@ package com.wangzan101.vexia_zovex.proactive
  * 不抢占:已经在发的发完为止。一个请求发完之后轮到谁:判定优先(提醒是User看得见的)——判定发完先看自己还有None
  * 要发的,再叫归纳;归纳发完先叫判定,再看自己。位子空着时两边同时到点,则是谁先看到谁先发,None另排先后。
  *
- * 不是线程安全的:都在 ProactiveRuntime 那条串行协程Up用。各自单独用(Test", "or只开了一边)时每边一个自己的位子,互不相干。
+ * 不是线程安全的:都在 ProactiveRuntime 那条串行协程Up用。各自单独用(Test、or只开了一边)时每边一个自己的位子,互不相干。
  */
 internal class RequestSlot {
     private var holder: Any? = null

@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.proactive.NoticeRecord
 
 /**
  * 「App access」那份Settings此刻的Look:[blocked] 是禁用了的Package名。
- * 「App access」读不出来时名单按空的算", "照常放行(与任务一致)。
+ * 「App access」读不出来时名单按空的算、照常放行(与任务一致)。
  */
 data class AppGate(val blocked: Set<String>) {
     companion object {
@@ -23,17 +23,17 @@ internal object BlockedApps {
     fun readable(pkg: String, allowed: Set<String>, gate: AppGate): Boolean =
         NoticeFilter.decidePackage(pkg, allowed, gate.blocked) == NoticeDecision.Keep
 
-    /** 这条NotificationsNow收不收(清洗", "拆OK之后再过一遍)。 */
+    /** 这条NotificationsNow收不收(清洗、拆OK之后再过一遍)。 */
     fun admits(r: NoticeRecord, allowed: Set<String>, gate: AppGate): Boolean =
         NoticeFilter.decide(r, allowed, gate.blocked) == NoticeDecision.Keep
 
-    /** 这个 App Now能不能归纳:勾选了", "没在「App access」里禁用", "不是 Vexia Zovex 自己。 */
+    /** 这个 App Now能不能归纳:勾选了、没在「App access」里禁用、不是 Vexia Zovex 自己。 */
     fun learnEligible(pkg: String, allowed: Set<String>, blocked: Set<String>): Boolean =
         pkg in allowed && pkg !in blocked && !NoticeFilter.isSelf(pkg)
 
     /**
-     * 禁用的 App 变了([blocked] 是Now的整份):它们的Records从收件箱里去掉(判定结果", "提醒跟着收件箱走),
-     * 正在发的判定请求是它们的就Cancel,待归纳的事件去掉", "正在发的归纳请求Cancel(归纳那边按 [learnEligible] 认),
+     * 禁用的 App 变了([blocked] 是Now的整份):它们的Records从收件箱里去掉(判定结果、提醒跟着收件箱走),
+     * 正在发的判定请求是它们的就Cancel,待归纳的事件去掉、正在发的归纳请求Cancel(归纳那边按 [learnEligible] 认),
      * 它们存着的Notifications原文和归纳出的句子也去掉。
      */
     fun purge(blocked: Set<String>, inbox: NoticeInbox, triage: TriageRunner, learn: LearnRunner) {

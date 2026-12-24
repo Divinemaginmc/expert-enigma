@@ -18,10 +18,10 @@ import java.util.UUID
 /**
  * ChatGPT Skydive(RealtimeActionsComputer)的线Up协议,只有Messages的Look,不碰网络。
  *
- * 一次会话:客户端带着 WebRTC offer `POST /realtime/sd`([handshakeBody]),拿回 201 和 answer;之后Video(H.264)", "
+ * 一次会话:客户端带着 WebRTC offer `POST /realtime/sd`([handshakeBody]),拿回 201 和 answer;之后Video(H.264)、
  * Sound(Opus)走媒体轨,其余都在有序Data通道 `skydive_v1` Up收发 JSON:
- * - Down行:`session.created`", "`input.accepted`", "`computer.commands`(一串要执行的Instructions)", "`computer.safety.*`", "`error`", "`closed`……
- * - Up行:`input.text.append`(TextInstructions)", "`computer.command.results`(每条Instructions做完的回执)。
+ * - Down行:`session.created`、`input.accepted`、`computer.commands`(一串要执行的Instructions)、`computer.safety.*`、`error`、`closed`……
+ * - Up行:`input.text.append`(TextInstructions)、`computer.command.results`(每条Instructions做完的回执)。
  * Server端只认 macOS / Windows 两种平台,Phone按 macOS 报;Instructions是桌面的鼠标键盘语义,由 [SkydiveDriver] Use成触屏。
  */
 object SkydiveProtocol {
@@ -41,7 +41,7 @@ object SkydiveProtocol {
 
     /**
      * 每次连Up先发的一条Speak明(User看不到):Server端以为这是一台 Mac,PhoneUp有几件事和Computer不一样,不Speak它就会卡住。
-     * 最要紧的一条:Virtual displayUp点了Input框不会弹键盘", "也不Show光标(键盘跟着User的主屏走),它看不到点进去了就不敢Type。
+     * 最要紧的一条:Virtual displayUp点了Input框不会弹键盘、也不Show光标(键盘跟着User的主屏走),它看不到点进去了就不敢Type。
      */
     private const val PHONE_PRIMER = "Setup note for this session (no action needed now, wait for the user's request): " +
         "the screen you see is an Android phone, not a Mac. Tap things with a single click. " +
@@ -54,7 +54,7 @@ object SkydiveProtocol {
     /** [PHONE_PRIMER] 加Up这块屏怎么开 App([launcher]:有None自己的桌面页)。 */
     fun phonePrimer(launcher: Boolean): String = PHONE_PRIMER + if (launcher) WITH_LAUNCHER else WITHOUT_LAUNCHER
 
-    /** 握手Request headers(令牌", "Account之外的几项)。 */
+    /** 握手Request headers(令牌、Account之外的几项)。 */
     fun headers(clientVersion: String = CLIENT_VERSION) = mapOf(
         "User-Agent" to USER_AGENT,
         "OAI-Client-Version" to clientVersion,
@@ -104,7 +104,7 @@ object SkydiveProtocol {
 
     fun textAppend(text: String): String = buildJsonObject {
         put("type", "input.text.append")
-        put("event_id", "event_" + UUID.randomUUID().toString().replace("-", " "))
+        put("event_id", "event_" + UUID.randomUUID().toString().replace("-", ""))
         put("submission_id", UUID.randomUUID().toString())
         put("text", text)
         put("source", "typed")
@@ -128,7 +128,7 @@ object SkydiveProtocol {
 
     /** 一条Down行Messages。认不出的类型给 [ServerEvent.Other],原文留着(记进Run records,看Server端还发了什么)。 */
     fun parse(text: String): ServerEvent {
-        val v = runCatching { JSON.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return ServerEvent.Other(" ", text)
+        val v = runCatching { JSON.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return ServerEvent.Other("", text)
         return when (val type = v.str("type").orEmpty()) {
             "session.created" -> ServerEvent.SessionCreated
             "input.accepted" -> ServerEvent.InputAccepted
@@ -181,7 +181,7 @@ object SkydiveProtocol {
     /** 按哪个键:有Name的键在 key 里(「cmd」「tab」),打得出来的字符在 character 里(「a」)。 */
     private fun JsonObject.key(): String = str("key") ?: str("character") ?: str("name") ?: str("keys").orEmpty()
 
-    /** 坐标三种写法:`{"absolute":n}`", "`{"relative":n}`", "直接一个数(绝对)。 */
+    /** 坐标三种写法:`{"absolute":n}`、`{"relative":n}`、直接一个数(绝对)。 */
     private fun JsonObject.coord(key: String): Coord? = when (val e: JsonElement? = this[key]) {
         is JsonPrimitive -> e.doubleOrNull?.let { Coord(it, relative = false) }
         is JsonObject -> (e["absolute"] as? JsonPrimitive)?.doubleOrNull?.let { Coord(it, false) }
@@ -190,7 +190,7 @@ object SkydiveProtocol {
     }
 
     private val JSON = Json { ignoreUnknownKeys = true }
-    private val VERSION = Regex(" ""\d{1,9}(\.\d{1,9}){1,3}" "")
+    private val VERSION = Regex("""\d{1,9}(\.\d{1,9}){1,3}""")
 }
 
 /** 一个坐标分量:Video画面Up的像素;[relative] 时是相对Current光标挪多少。 */
@@ -205,7 +205,7 @@ sealed interface Command {
     data class Drag(val x: Coord?, val y: Coord?) : Command
     /** 松开:鼠标Left键和按住的键都是它。 */
     data object Release : Command
-    /** 按住一个键,到 [Release] 为止;组合键就是 hold cmd", "press a", "release。 */
+    /** 按住一个键,到 [Release] 为止;组合键就是 hold cmd、press a、release。 */
     data class Hold(val key: String) : Command
     data class Scroll(val dx: Coord?, val dy: Coord?, val x: Coord?, val y: Coord?) : Command
     data class Sleep(val ms: Long) : Command
@@ -214,7 +214,7 @@ sealed interface Command {
     data class LongPress(val x: Coord?, val y: Coord?, val ms: Long?) : Command
     /** Mac 的系统Fast捷键,按Name给:真机Up见过 spotlight。 */
     data class Hotkey(val name: String) : Command
-    /** 系统键:back", "home。 */
+    /** 系统键:back、home。 */
     data class Key(val name: String) : Command
     /** Model认为Done。 */
     data object Stop : Command

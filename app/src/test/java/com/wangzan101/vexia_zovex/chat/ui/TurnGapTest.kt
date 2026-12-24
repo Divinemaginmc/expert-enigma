@@ -11,7 +11,7 @@ class TurnGapTest {
 
     @Test
     fun anotherTurnWithoutUserWordsStandsApart() {
-        val list = listOf(desk("问", "第一条"), desk(" ", "汇报"), desk(" ", "接着Speak"), desk("再问", "再答"))
+        val list = listOf(desk("问", "第一条"), desk("", "汇报"), desk("", "接着Speak"), desk("再问", "再答"))
         assertEquals(0.dp, turnGapAbove(list, 0))
         assertEquals(TurnGap, ReplyGap + turnGapAbove(list, 1))
         assertEquals(TurnGap, ReplyGap + turnGapAbove(list, 2))

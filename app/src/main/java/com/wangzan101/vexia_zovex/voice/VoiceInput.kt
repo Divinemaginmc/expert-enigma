@@ -23,7 +23,7 @@ import com.wangzan101.vexia_zovex.voice.ondevice.OnDeviceAuto
 import com.wangzan101.vexia_zovex.voice.ondevice.OnDeviceCatalog
 import kotlinx.coroutines.CancellationException
 
-/** 界面(Input栏", "Floating capsule)拿Voice会话的地方;App 里是 [VoiceInput],界面TestUse成假的。 */
+/** 界面(Input栏、Floating capsule)拿Voice会话的地方;App 里是 [VoiceInput],界面TestUse成假的。 */
 interface VoiceSource {
     fun spec(): SpeechEngineSpec
     fun start(language: String? = null): SpeechSession
@@ -50,7 +50,7 @@ class VoiceInput(
 ) : VoiceSource {
     private val context = context.applicationContext
 
-    /** 界面先问一Down能不能用", "用的是哪个(卡片顶Up那个Small标签)。 */
+    /** 界面先问一Down能不能用、用的是哪个(卡片顶Up那个Small标签)。 */
     override fun spec(): SpeechEngineSpec {
         if (!voiceModels.stt.migrated) return legacySpec()
         return try {
@@ -97,7 +97,7 @@ class VoiceInput(
 
     /**
      * 开一次会话,按Down时调(要在主线程)。[language] 是Recognition language(BCP-47);null 跟 App 界面Language(Self-hosted流式Speech input不看它,用Server自己设的Language)。
-     * None录音Permissions", "引擎用不了时,给出只发一个 Failed 的会话,界面按同一套处理。
+     * None录音Permissions、引擎用不了时,给出只发一个 Failed 的会话,界面按同一套处理。
      */
     override fun start(language: String?): SpeechSession =
         if (voiceModels.stt.migrated) startMigrated(language) else startLegacy(language)

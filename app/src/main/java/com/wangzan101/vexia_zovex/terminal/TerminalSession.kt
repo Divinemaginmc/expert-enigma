@@ -59,7 +59,7 @@ class TerminalRingBuffer(private val cap: Int) {
 }
 
 /**
- * 一个UserTerminal的会话:shell 进程", "Output缓冲", "Input和历史。
+ * 一个UserTerminal的会话:shell 进程、Output缓冲、Input和历史。
  * Output同时进环形缓冲(给重New附着的界面)和 [output](给正在看的界面)。
  */
 class TerminalSession internal constructor(
@@ -148,7 +148,7 @@ class TerminalSession internal constructor(
         runCatching { writer.execute { runCatching { shell.input.write(bytes); shell.input.flush() } } }
     }
 
-    /** 界面LargeSmall变了(转屏", "字体变化", "分屏);vexia_zovexrun 会把New的行列数写进 pty。 */
+    /** 界面LargeSmall变了(转屏、字体变化、分屏);vexia_zovexrun 会把New的行列数写进 pty。 */
     fun resize(cols: Int, rows: Int) {
         if (cols !in 1..1000 || rows !in 1..1000) return
         runCatching { shell.resize(cols, rows) }

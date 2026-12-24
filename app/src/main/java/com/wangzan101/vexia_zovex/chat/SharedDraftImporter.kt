@@ -52,10 +52,10 @@ class SharedDraftImporter(private val context: Context, private val store: Share
                     copiedFiles.forEach { it.delete() }
                     return@withContext null
                 }
-                SharedDraftImportResult(SharedDraft(" ", text, succeeded), failures)
+                SharedDraftImportResult(SharedDraft("", text, succeeded), failures)
             }
         } catch (e: CancellationException) {
-            // withContext 在Copy刚Done", "结果尚未交给界面的那一刻也可能被Cancel;这些副本还没绑到草稿,不能留Down。
+            // withContext 在Copy刚Done、结果尚未交给界面的那一刻也可能被Cancel;这些副本还没绑到草稿,不能留Down。
             copiedFiles.forEach { it.delete() }
             throw e
         } catch (e: Exception) {
@@ -106,7 +106,7 @@ class SharedDraftImporter(private val context: Context, private val store: Share
                 return SingleOutcome.Failed(AttachmentFailure(Attachments.safeName(fallbackLabel), AttachmentFailureReason.TOO_LARGE))
             }
             val mimeMap = MimeTypeMap.getSingleton()
-            val suffix = sourceName?.substringAfterLast('.', " ")?.lowercase()?.takeIf { it.matches(EXTENSION) }
+            val suffix = sourceName?.substringAfterLast('.', "")?.lowercase()?.takeIf { it.matches(EXTENSION) }
             val mime = listOfNotNull(providerType, declaredType).firstOrNull {
                 it.contains('/') && '*' !in it && it != "application/octet-stream"
             } ?: suffix?.let { mimeMap.getMimeTypeFromExtension(it) }

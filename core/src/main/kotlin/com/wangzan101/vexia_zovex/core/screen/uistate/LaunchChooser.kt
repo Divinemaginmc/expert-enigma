@@ -5,7 +5,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** 系统问「Open哪一个」时列出的一项。[clone]:是不是另一份User里的那个(分身", "工作资料);看不出为 null。 */
+/** 系统问「Open哪一个」时列出的一项。[clone]:是不是另一份User里的那个(分身、工作资料);看不出为 null。 */
 data class ChoiceOption(val label: String, val clone: Boolean?)
 
 /** Open app 后系统弹出的「Open哪一个」:[packageName] 是问的那个窗口所在的Package,[options] 是提到这个 App 的选项。 */
@@ -20,7 +20,7 @@ data class LaunchChoice(val packageName: String, val options: List<ChoiceOption>
 
 /**
  * 认「Open哪一个」:Open app 之后,最Up面Use成了别的系统Package的窗口,而且窗口里的选项提到了这个 App 的Name。
- * 同一 App 装在两份User里(分身", "工作资料)时,有的系统先问用哪一份;不认的话会当成没Open,Model就一遍遍重开", "一遍遍被问。
+ * 同一 App 装在两份User里(分身、工作资料)时,有的系统先问用哪一份;不认的话会当成没Open,Model就一遍遍重开、一遍遍被问。
  */
 object LaunchChooser {
     /**
@@ -56,13 +56,13 @@ object LaunchChooser {
     private fun key(s: String) = s.filterNot(Char::isWhitespace).lowercase()
 }
 
-/** This phone的一份User(`pm list users` 的一行):[id] User号,[name] Name(如分身", "工作资料),[running] Running now。 */
+/** This phone的一份User(`pm list users` 的一行):[id] User号,[name] Name(如分身、工作资料),[running] Running now。 */
 data class UserProfile(val id: Int, val name: String, val running: Boolean)
 
-/** 读 `pm list users`", "`pm list packages` 的Output。 */
+/** 读 `pm list users`、`pm list packages` 的Output。 */
 object AppProfiles {
-    private val USER = Regex(" ""UserInfo\{(\d+):(.*):[0-9a-fA-F]+\}(\s+running)?" "")
-    private val PACKAGE = Regex(" ""^package:([A-Za-z0-9_.]+)\s*$" "")
+    private val USER = Regex("""UserInfo\{(\d+):(.*):[0-9a-fA-F]+\}(\s+running)?""")
+    private val PACKAGE = Regex("""^package:([A-Za-z0-9_.]+)\s*$""")
 
     fun parseUsers(output: String): List<UserProfile> = output.lineSequence().mapNotNull { line ->
         val m = USER.find(line) ?: return@mapNotNull null

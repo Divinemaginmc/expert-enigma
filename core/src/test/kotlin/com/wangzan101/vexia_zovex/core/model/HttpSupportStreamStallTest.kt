@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Server端在等Up游时Scheduled发 SSE 注释or空 `data:` 事件保活:字节一直在来,套接字的读超时永远不触发。
- * 只有保活", "NoneData的流要在两倍读超时后按网络超时Until;Data之间夹着保活的健康流不受影响。
+ * 只有保活、NoneData的流要在两倍读超时后按网络超时Until;Data之间夹着保活的健康流不受影响。
  */
 class HttpSupportStreamStallTest {
     private val servers = mutableListOf<KeepAliveSseServer>()
@@ -29,7 +29,7 @@ class HttpSupportStreamStallTest {
     private fun http(readTimeoutMs: Long = READ_TIMEOUT_MS) =
         OkHttpClient.Builder().readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS).build()
 
-    /** 一种协议:适配器", "一段完整Reply(前几件带Text,其余到终态;每件是它的 `data:` 行)和读完得到的Text。 */
+    /** 一种协议:适配器、一段完整Reply(前几件带Text,其余到终态;每件是它的 `data:` 行)和读完得到的Text。 */
     private class Protocol(
         val name: String,
         val build: (KeepAliveSseServer, OkHttpClient) -> StreamingChatModel,
@@ -43,38 +43,38 @@ class HttpSupportStreamStallTest {
 
     private val protocols = listOf(
         Protocol("Chat Completions", { s, http -> OpenAiCompatModel("${s.baseUrl}/v1", "k", "m", caps, http) },
-            listOf(listOf(" ""{"choices":[{"delta":{"content":"完整"}}]}" "")),
+            listOf(listOf("""{"choices":[{"delta":{"content":"完整"}}]}""")),
             listOf(
-                listOf(" ""{"choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":9,"completion_tokens":2}}" ""),
+                listOf("""{"choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":9,"completion_tokens":2}}"""),
                 listOf("[DONE]"),
             ), "完整"),
         Protocol("Messages", { s, http -> AnthropicModel(s.baseUrl, "k", "m", caps, http) },
             listOf(
-                listOf(" ""{"type":"message_start","message":{"usage":{"input_tokens":10,"output_tokens":0}}}" ""),
-                listOf(" ""{"type":"content_block_start","index":0,"content_block":{"type":"text","text":" "}}" ""),
-                listOf(" ""{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"完整"}}" ""),
+                listOf("""{"type":"message_start","message":{"usage":{"input_tokens":10,"output_tokens":0}}}"""),
+                listOf("""{"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}"""),
+                listOf("""{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"完整"}}"""),
             ),
             listOf(
-                listOf(" ""{"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":3}}" ""),
-                listOf(" ""{"type":"message_stop"}" ""),
+                listOf("""{"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":3}}"""),
+                listOf("""{"type":"message_stop"}"""),
             ), "完整"),
         Protocol("Responses", { s, http -> ResponsesModel(s.baseUrl, BearerToken.fixed("k"), "m", caps, http) },
-            listOf(listOf(" ""{"type":"response.output_text.delta","delta":"完整"}" "")),
+            listOf(listOf("""{"type":"response.output_text.delta","delta":"完整"}""")),
             listOf(
-                listOf(" ""{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":12,"output_tokens":4,"input_tokens_details":{"cached_tokens":8}}}}" ""),
+                listOf("""{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":12,"output_tokens":4,"input_tokens_details":{"cached_tokens":8}}}}"""),
             ), "完整"),
         Protocol("generateContent", { s, http -> GeminiModel(s.baseUrl, "k", "m", caps, http) },
-            listOf(listOf(" ""{"candidates":[{"content":{"parts":[{"text":"You"}]}}],"usageMetadata":{"promptTokenCount":11,"candidatesTokenCount":1}}" "")),
+            listOf(listOf("""{"candidates":[{"content":{"parts":[{"text":"You"}]}}],"usageMetadata":{"promptTokenCount":11,"candidatesTokenCount":1}}""")),
             listOf(
-                listOf(" ""{"candidates":[{"content":{"parts":[{"text":"OK"}]},"finishReason":"STOP"}]}" ""),
-                listOf(" ""{"usageMetadata":{"promptTokenCount":11,"candidatesTokenCount":4}}" ""),
+                listOf("""{"candidates":[{"content":{"parts":[{"text":"OK"}]},"finishReason":"STOP"}]}"""),
+                listOf("""{"usageMetadata":{"promptTokenCount":11,"candidatesTokenCount":4}}"""),
             ), "YouOK"),
     )
 
     private fun KeepAliveSseServer.Sink.events(list: List<List<String>>): Boolean =
         list.fold(true) { ok, lines -> ok && event(*lines.toTypedArray()) }
 
-    /** 读循环在 OkHttp 的回调线程Up抛出", "协程Restore时又Make a copy(栈Restore),原异常挂在 cause Up,所以顺着链找。 */
+    /** 读循环在 OkHttp 的回调线程Up抛出、协程Restore时又Make a copy(栈Restore),原异常挂在 cause Up,所以顺着链找。 */
     private fun isReadTimeout(error: Throwable?): Boolean =
         generateSequence(error) { it.cause }.any { it is SocketTimeoutException }
 
@@ -128,13 +128,13 @@ class HttpSupportStreamStallTest {
 
     /**
      * 只有空 `data:` 事件的流(分帧层不交出这种事件):它Don’t sendContent,不能让停顿看门狗以为Data还在来,
-     * 否则网关一直保活", "Up游卡住时ReplyNone限期挂着。
+     * 否则网关一直保活、Up游卡住时ReplyNone限期挂着。
      */
     @Test fun blankDataKeepAliveOnlyStreamTimesOutAtTwiceTheReadTimeout() = runBlocking {
         assertOnlyKeepAliveTimesOut { blankEvent() && blankEvent(spaced = true) }
     }
 
-    /** Data之间夹着保活", "Interval不超过读超时:照常读完。 */
+    /** Data之间夹着保活、Interval不超过读超时:照常读完。 */
     private suspend fun assertHealthyWithKeepAliveBetween(keepAlive: KeepAliveSseServer.Sink.() -> Unit) {
         each({ s, p ->
             (p.head + p.tail).forEach { lines ->
@@ -154,7 +154,7 @@ class HttpSupportStreamStallTest {
         assertHealthyWithKeepAliveBetween { comment() }
     }
 
-    /** Data之间夹着空 `data:` 事件:照常读完,空白事件不交出去", "也不触发停顿。 */
+    /** Data之间夹着空 `data:` 事件:照常读完,空白事件不交出去、也不触发停顿。 */
     @Test fun blankDataKeepAliveBetweenDataLinesDoesNotTimeOutAHealthyStream() = runBlocking {
         assertHealthyWithKeepAliveBetween { blankEvent() }
     }

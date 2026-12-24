@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.core.prompt
 
 /**
- * Tools结果与主循环里给Model的反馈Text(Notes", "错误Speak明", "提醒", "参考资料的Title),都在 prompts/feedback/ Down的 .md Files里:
+ * Tools结果与主循环里给Model的反馈Text(Notes、错误Speak明、提醒、参考资料的Title),都在 prompts/feedback/ Down的 .md Files里:
  * 每条以一行「## 键」开头,Down面到Down一条之前是原文(可以多行,首尾空行不算);{{name}} 由Calls方填。
  */
 object Feedback {

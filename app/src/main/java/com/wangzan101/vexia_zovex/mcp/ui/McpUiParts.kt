@@ -69,7 +69,7 @@ internal fun McpFieldBox(
     }
 }
 
-/** 可Expand的Tools列表卡片：在加载", "Error", "空Tools与Works列表四种StatusDown都给出清晰反馈。 */
+/** 可Expand的Tools列表卡片：在加载、Error、空Tools与Works列表四种StatusDown都给出清晰反馈。 */
 @Composable
 internal fun McpToolsFoldCard(
     expanded: Boolean,

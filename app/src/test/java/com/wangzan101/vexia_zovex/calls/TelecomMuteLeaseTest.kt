@@ -115,7 +115,7 @@ class TelecomMuteLeaseTest {
         assertNull(shellAudioStopDiagnostic("Call PCM pipe closed.")?.model) // May be caused by normal app-side release.
     }
 
-    /** Stop原因附带的路由只由数Value字段拼成:后端", "收发Device类型码", "系统采集Format。 */
+    /** Stop原因附带的路由只由数Value字段拼成:后端、收发Device类型码、系统采集Format。 */
     @Test fun shellAudioRouteNamesBackendDevicesAndCaptureFormat() {
         assertEquals("(direct, rx type 18, tx type 2, capture 48000Hz/1ch)", shellAudioRoute(1, 18, 2, 48000, 1))
         assertEquals("(redirect, rx type -1, tx type -1)", shellAudioRoute(2, -1, -1, -1, -1))

@@ -60,11 +60,11 @@ class DeviceStateWatcher(
         lock.refresh() // 注册前后之间的变化
     }
 
-    /** 别的Show组(Vexia Zovex 的Virtual display", "副屏)醒着时主屏灭了None SCREEN_OFF,看主屏自己的Status变化补Up。 */
+    /** 别的Show组(Vexia Zovex 的Virtual display、副屏)醒着时主屏灭了None SCREEN_OFF,看主屏自己的Status变化补Up。 */
     private val unwatchMain = mainScreen.watch { lock.refresh() }
 
     /**
-     * 轮询两块屏最Up面的任务:[taskId] 不在Virtual display最Up面", "却在主屏最Up面,就是被User挪走了。
+     * 轮询两块屏最Up面的任务:[taskId] 不在Virtual display最Up面、却在主屏最Up面,就是被User挪走了。
      * 每次「挪走」只发一次,挪回来后再被挪走会再发。查询Error(shell 断开)时Skipped这一轮。
      */
     fun taskMovedAway(displayId: Int, taskId: Int): Flow<Unit> = flow {
@@ -101,11 +101,11 @@ class DeviceStateWatcher(
 /**
  * 主屏是否不可Actions(熄屏or锁屏)。广播来了重读一次;但解锁时系统先发 USER_PRESENT,
  * [android.app.KeyguardManager.isKeyguardLocked] 要等锁屏界面真的退Down去才变,这一刻读到的还是「锁着」,
- * 之后不会再有广播。所以只要有人在看这份Status", "且Up一次读到的还是「锁着」(熄屏也是锁着的一种),
+ * 之后不会再有广播。所以只要有人在看这份Status、且Up一次读到的还是「锁着」(熄屏也是锁着的一种),
  * 就每 [DeviceStateWatcher.POLL_MS] 重读一次,直到读到解锁。熄屏期间同样重读:SCREEN_ON / USER_PRESENT
  * 在部分 ROM Up会漏发,若只等广播,亮屏解锁后None任何事件触发重读,任务就永远停在「Waiting for you to unlock」(#638)。
  * 轮询的判据用 [Reading.locked](= 熄屏or deviceLocked),而不是 keyguardLocked:部分 ROM Up锁屏界面
- * 先于Device解锁Status退Down去(keyguardLocked 已变 false", "deviceLocked 仍 true),若只看 keyguardLocked 会提前停轮询,
+ * 先于Device解锁Status退Down去(keyguardLocked 已变 false、deviceLocked 仍 true),若只看 keyguardLocked 会提前停轮询,
  * 任务就卡在「Waiting for you to unlock」(#590 / #627)。
  */
 internal class LockState(private val read: () -> Reading, scope: CoroutineScope) {

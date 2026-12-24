@@ -22,7 +22,7 @@ class SseFramerTest {
     /** 停顿看门狗只认带Content的 `data:` 行:空白事件是保活,不算Data。 */
     @Test fun onlyDataLinesWithContentCarryData() {
         val content = listOf("data: a", "data:  a", "data:{}", "data: [DONE]", "data:\t{}")
-        val keepAlive = listOf("data:", "data: ", "data:  ", "data:\t", " ", " ", ": OPENROUTER PROCESSING", "event: ping", "id: 7", "retry: 100")
+        val keepAlive = listOf("data:", "data: ", "data:  ", "data:\t", "", " ", ": OPENROUTER PROCESSING", "event: ping", "id: 7", "retry: 100")
         content.forEach { assertTrue("「$it」带Content", SseFramer.carriesData(it)) }
         keepAlive.forEach { assertFalse("「$it」Don’t sendContent", SseFramer.carriesData(it)) }
     }

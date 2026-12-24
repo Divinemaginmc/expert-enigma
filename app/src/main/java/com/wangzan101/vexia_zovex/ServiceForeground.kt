@@ -7,7 +7,7 @@ import android.content.pm.ServiceInfo
 
 /**
  * Server进前台,OKBack true。安卓 [typeSince] 起带Up前台Server类型 [type](特殊Roles类从安卓 14 起要声明,Microphone类从安卓 11 起);
- * Earlier的系统Don’t send类型。系统不让进前台(Background启动被拒", "缺Permissions)时Back false 并交给 [onFailure],不让进程崩。
+ * Earlier的系统Don’t send类型。系统不让进前台(Background启动被拒、缺Permissions)时Back false 并交给 [onFailure],不让进程崩。
  * Notifications在里面建:建NotificationsError也算进不了前台。
  */
 internal inline fun Service.enterForeground(

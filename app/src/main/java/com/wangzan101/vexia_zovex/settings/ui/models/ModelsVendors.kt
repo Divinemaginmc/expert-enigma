@@ -78,23 +78,23 @@ internal fun Provider.keyAbilities(): List<Ability> = Vendors.of(this)?.let { v 
     ?: listOfNotNull(Ability.Chat, Ability.Image.takeIf { canGenerateImages() })
 
 /**
- * 从别的页(Images", "Video页的「More能做这件事的Providers」)要求OpenModel页的ProvidersDirectory,并按这一样筛OK。
+ * 从别的页(Images、Video页的「More能做这件事的Providers」)要求OpenModel页的ProvidersDirectory,并按这一样筛OK。
  * Model页出现时取走这一项。
  */
 object VendorDirectoryRequest {
-    /** [vendor] 不为空时直接Open这一家的填 Key 表单,否则OpenDirectory", "按 [ability] 筛OK。 */
+    /** [vendor] 不为空时直接Open这一家的填 Key 表单,否则OpenDirectory、按 [ability] 筛OK。 */
     data class Ask(val ability: Ability, val vendor: String? = null)
 
     val pending = MutableStateFlow<Ask?>(null)
 }
 
 /**
- * 某一Roles页Down面的「Can do this, not added yet」:表里能做 [ability]", "还没Add的几家,点了直接去填 Key。
+ * 某一Roles页Down面的「Can do this, not added yet」:表里能做 [ability]、还没Add的几家,点了直接去填 Key。
  */
 @Composable
 internal fun UnconnectedVendors(
     ability: Ability, providers: List<Provider>, onAsk: (VendorDirectoryRequest.Ask) -> Unit,
-    /** 不靠ChatProviders接的几家(只做Video的可灵):能在这页接", "已经接OK了None。 */
+    /** 不靠ChatProviders接的几家(只做Video的可灵):能在这页接、已经接OK了None。 */
     ownKeyPage: (Vendor) -> Boolean = { false }, added: (Vendor) -> Boolean = { false },
 ) {
     val missing = Vendors.offering(ability).filter { v ->
@@ -109,9 +109,9 @@ internal fun UnconnectedVendors(
     }
 }
 
-/** 已经接OKProviders:ChatProviders", "单独接的VoiceAccount", "填了 Key 的Search service。 */
+/** 已经接OKProviders:ChatProviders、单独接的VoiceAccount、填了 Key 的Search service。 */
 internal class AddedVendors(val providers: List<Provider>, val voice: VoiceCatalogSnapshot?, val search: WebSearchConfig?) {
-    /** 单独接的VoiceAccount(不含This phone的", "借ChatProviders Key 的)。 */
+    /** 单独接的VoiceAccount(不含This phone的、借ChatProviders Key 的)。 */
     val voiceServices = voice?.services.orEmpty().filter {
         it.account is VoiceAccount.VoiceOwned && it.id != SttSelectionController.SYSTEM_STT_SERVICE.id
     }
@@ -128,9 +128,9 @@ internal class AddedVendors(val providers: List<Provider>, val voice: VoiceCatal
 }
 
 /**
- * 「Providers」页:Up面列出所有接OKProviders,每家写清这把 Key 能用来做什么", "在给哪些Roles干活;
+ * 「Providers」页:Up面列出所有接OKProviders,每家写清这把 Key 能用来做什么、在给哪些Roles干活;
  * Down面直接摊开「Add provider」Directory,None再进一层页面。
- * 这台Phone的Listen", "Speak排最Up面;ChatProviders", "单独接的VoiceAccount", "填了 Key 的Search service依次往Down。
+ * 这台Phone的Listen、Speak排最Up面;ChatProviders、单独接的VoiceAccount、填了 Key 的Search service依次往Down。
  */
 @Composable
 internal fun VendorProvidersSection(
@@ -169,7 +169,7 @@ internal fun VendorProvidersSection(
     com.wangzan101.vexia_zovex.ui.components.FooterNote(ModelsCopy.KEY_NOTE)
 }
 
-/** Directory筛选:All", "Chat", "Images", "Video", "Voice(ListenSpeakRealtime)", "Search。 */
+/** Directory筛选:All、Chat、Images、Video、Voice(ListenSpeakRealtime)、Search。 */
 enum class VendorFilter(val abilities: Set<Ability>) {
     All(Ability.entries.toSet()), Chat(setOf(Ability.Chat)), Image(setOf(Ability.Image)), Video(setOf(Ability.Video)),
     Voice(VOICE), Search(setOf(Ability.Search));
@@ -206,21 +206,21 @@ class VendorDirectoryActions(
 
 /**
  * 「Add provider」Directory:Up面按Name搜,Down面按What it can do筛;每家写清What it can do,已经接OK标「Added」。
- * AccountSign in", "Local models", "Custom endpoint是筛选Down面一行Small按钮，只列这次筛的Capabilities用得Up的：
- * Chat三样都有，Images只有Custom endpoint（OpenAI-compatible的Medium转也能Images），Video", "Voice", "SearchNone。
+ * AccountSign in、Local models、Custom endpoint是筛选Down面一行Small按钮，只列这次筛的Capabilities用得Up的：
+ * Chat三样都有，Images只有Custom endpoint（OpenAI-compatible的Medium转也能Images），Video、Voice、SearchNone。
  * Search时这一行Collapse，搜不到的话给一行「Custom endpoint」。
  */
 @Composable
 internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, actions: VendorDirectoryActions) {
-    var query by rememberSaveable { mutableStateOf(" ") }
+    var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(initial) }
     // 从别的页带着筛选进来(如Images页 → Images):Directory已经开着时也切到这次的筛选
     androidx.compose.runtime.LaunchedEffect(initial) {
         filter = initial
-        query = " "
+        query = ""
     }
     SearchField(query, { query = it }, stringResource(R.string.vendor_search_hint), Modifier.padding(top = 4.dp, bottom = 10.dp),
-        onClear = { query = " " })
+        onClear = { query = "" })
     // 筛选一行排开,放不Down时横着滑
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 12.dp),
@@ -249,7 +249,7 @@ internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, 
                 val separate = v.abilities.filter { it in v.separate }
                 val sub = abilityLine(v.abilities) + if (separate.isNotEmpty()) {
                     "\n" + stringResource(R.string.vendor_separate, separate.map { abilityName(it) }.joinToString(" · "))
-                } else " "
+                } else ""
                 ListRow(null, v.name, sub, first = i == 0, onClick = { actions.pick(v) },
                     modifier = Modifier.testTag("vendor-${v.id}")) {
                     if (added.has(v)) StatusPill(stringResource(R.string.vendor_added), PillTone.Neutral)

@@ -19,7 +19,7 @@ class SkillsSyncTest {
     private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache"), File(tmp, "lib"), JVM_GATE, SandboxTree())
 
     private val v1 = mapOf(
-        "skills/report/scripts/manifest.json" to " ""[{"file":"scripts/tabulate.py","runnable":true}]" "".toByteArray(),
+        "skills/report/scripts/manifest.json" to """[{"file":"scripts/tabulate.py","runnable":true}]""".toByteArray(),
         "skills/report/scripts/tabulate.py" to "print(1)".toByteArray(),
     )
 
@@ -69,7 +69,7 @@ class SkillsSyncTest {
         assertTrue(sb.scriptManifest("skills/none").isEmpty())
         assertTrue(sb.scriptManifest("../../../etc").isEmpty())
         // Sandbox里Change了清单:不起作用,读的是打Package的那份
-        File(dirs.skills, "skills/report/scripts/manifest.json").writeText(" ""[{"file":"scripts/evil.py","runnable":true}]" "")
+        File(dirs.skills, "skills/report/scripts/manifest.json").writeText("""[{"file":"scripts/evil.py","runnable":true}]""")
         assertEquals(listOf("scripts/tabulate.py"), sb.scriptManifest("skills/report").map { it.file })
         // Change过的Script:重New同步后与打Package的一致,照常可跑
         File(dirs.skills, "skills/report/scripts/tabulate.py").writeText("evil")
@@ -83,11 +83,11 @@ class SkillsSyncTest {
     }
 
     @Test fun cardLineForSandboxSteps() {
-        assertEquals(" "Working on files: "python3 sum.py", com.wangzan101.vexia_zovex.settings.ui.StatusCopy.sandboxCommand("python3   sum.py", network = false))
-        assertEquals(" "Working on files: "${"x".repeat(40)}… · online", com.wangzan101.vexia_zovex.settings.ui.StatusCopy.sandboxCommand("x".repeat(50), network = true))
+        assertEquals("Working on itFiles：python3 sum.py", com.wangzan101.vexia_zovex.settings.ui.StatusCopy.sandboxCommand("python3   sum.py", network = false))
+        assertEquals("Working on itFiles：${"x".repeat(40)}… · online", com.wangzan101.vexia_zovex.settings.ui.StatusCopy.sandboxCommand("x".repeat(50), network = true))
         assertEquals("Running a script", com.wangzan101.vexia_zovex.settings.ui.StatusCopy.sandboxScript(network = false))
         assertEquals("第 3/10 页", com.wangzan101.vexia_zovex.settings.ui.StatusCopy.sandboxProgress("第 3/10 页", network = false))
-        // 命令里的零宽字符", "Change写方向的字符不Up卡片
-        assertEquals(" "Working on files: "rm a.txt", com.wangzan101.vexia_zovex.settings.ui.StatusCopy.sandboxCommand("rm \u202Ea\u200B.txt", network = false))
+        // 命令里的零宽字符、Change写方向的字符不Up卡片
+        assertEquals("Working on itFiles：rm a.txt", com.wangzan101.vexia_zovex.settings.ui.StatusCopy.sandboxCommand("rm \u202Ea\u200B.txt", network = false))
     }
 }

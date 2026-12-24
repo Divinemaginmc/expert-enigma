@@ -8,14 +8,14 @@ import org.junit.Test
 class PluginManifestTest {
     private fun json(
         schema: String = "1",
-        id: String = "\"com.example.feishu\" ",
-        name: String = "\"飞书Notifications\" ",
-        version: String = "\"1.0.0\" ",
-        extra: String = " ",
-    ) = " ""
+        id: String = "\"com.example.feishu\"",
+        name: String = "\"飞书Notifications\"",
+        version: String = "\"1.0.0\"",
+        extra: String = "",
+    ) = """
         {"schema":$schema,"id":$id,"name":$name,"version":$version,
          "kind":"capability","skills":[{"name":"feishu","path":"skills/feishu","display":"飞书"}]$extra}
-    " "".trimIndent()
+    """.trimIndent()
 
     private fun problems(text: String, app: String = "0.1.33") = PluginManifest.parse(text).validate(app)
 
@@ -40,13 +40,13 @@ class PluginManifestTest {
     }
 
     @Test fun invalidIdRejected() {
-        for (id in listOf("\"Feishu\" ", "\"com/example\" ", "\"../evil\" ", "\"com..example\" ")) {
+        for (id in listOf("\"Feishu\"", "\"com/example\"", "\"../evil\"", "\"com..example\"")) {
             assertTrue(id, PluginManifest.ERR_ID in problems(json(id = id)))
         }
     }
 
     @Test fun invalidSemanticVersionRejected() {
-        for (v in listOf("\"1.0\" ", "\"v1.0.0\" ", "\"1.0.0.0\" ")) {
+        for (v in listOf("\"1.0\"", "\"v1.0.0\"", "\"1.0.0.0\"")) {
             assertTrue(v, PluginManifest.ERR_VERSION in problems(json(version = v)))
         }
     }
@@ -56,13 +56,13 @@ class PluginManifestTest {
         assertTrue(PluginManifest.ERR_ONLY_SKILLS in problems(json(extra = ",\"settings\":[{\"key\":\"webhook\"}]")))
     }
 
-    private val validP1b = " ""
+    private val validP1b = """
         {"schema":1,"id":"com.example.translate","name":"x","version":"1.0.0","kind":"capability",
          "permissions":["run-scripts"],
          "tools":[{"name":"translate","description":"d","script":"scripts/translate.sh","timeoutSec":120,"risk":"read","inputSchema":{"type":"object","properties":{}}}],
          "promptTransform":"scripts/rewrite_prompt.sh",
          "skills":[]}
-    " "".trimIndent()
+    """.trimIndent()
 
     @Test fun toolsPermissionsPromptTransformAccepted() {
         val m = PluginManifest.parse(validP1b)
@@ -86,8 +86,8 @@ class PluginManifestTest {
     }
 
     @Test fun promptTransformPathValidated() {
-        assertTrue("invalid_prompt_transform" in problems(json(extra = ",\"promptTransform\":\"../evil.sh\" ")))
-        assertTrue("invalid_prompt_transform" in problems(json(extra = ",\"promptTransform\":\"scripts/hook.py\" ")))
+        assertTrue("invalid_prompt_transform" in problems(json(extra = ",\"promptTransform\":\"../evil.sh\"")))
+        assertTrue("invalid_prompt_transform" in problems(json(extra = ",\"promptTransform\":\"scripts/hook.py\"")))
     }
 
     @Test fun disclosureListsToolsAndRisks() {
@@ -103,20 +103,20 @@ class PluginManifestTest {
     }
 
     @Test fun duplicateToolNamesRejected() {
-        val dup = " ""
+        val dup = """
             {"schema":1,"id":"com.example.x","name":"x","version":"1.0.0","kind":"capability",
              "permissions":["run-scripts"],
              "tools":[{"name":"scan","script":"scripts/scan.sh"},{"name":"scan","script":"scripts/patch.sh"}],
              "skills":[]}
-        " "".trimIndent()
+        """.trimIndent()
         assertTrue("invalid_tool" in problems(dup))
     }
 
     @Test fun minAppMustBeCompatibleWithThisApp() {
-        assertTrue(PluginManifest.ERR_MIN_APP_TOO_HIGH in problems(json(extra = ",\"minApp\":\"9.0.0\" "), app = "0.1.33"))
-        assertTrue(problems(json(extra = ",\"minApp\":\"0.1.33\" "), app = "0.1.33").isEmpty())
-        assertTrue(PluginManifest.ERR_MIN_APP_TOO_HIGH in problems(json(extra = ",\"minApp\":\"0.1.34\" "), app = "0.1.33"))
-        assertTrue(PluginManifest.ERR_MIN_APP in problems(json(extra = ",\"minApp\":\"nope\" "), app = "0.1.33"))
+        assertTrue(PluginManifest.ERR_MIN_APP_TOO_HIGH in problems(json(extra = ",\"minApp\":\"9.0.0\""), app = "0.1.33"))
+        assertTrue(problems(json(extra = ",\"minApp\":\"0.1.33\""), app = "0.1.33").isEmpty())
+        assertTrue(PluginManifest.ERR_MIN_APP_TOO_HIGH in problems(json(extra = ",\"minApp\":\"0.1.34\""), app = "0.1.33"))
+        assertTrue(PluginManifest.ERR_MIN_APP in problems(json(extra = ",\"minApp\":\"nope\""), app = "0.1.33"))
     }
 
     @Test fun prereleaseIsOlderThanRelease() {
@@ -141,23 +141,23 @@ class PluginManifestTest {
     }
 
     @Test fun skillPathMustStayInsideSkills() {
-        val bad = " ""
+        val bad = """
             {"schema":1,"id":"com.example.feishu","name":"x","version":"1.0.0",
              "skills":[{"name":"feishu","path":"../feishu"}]}
-        " "".trimIndent()
+        """.trimIndent()
         assertTrue(PluginManifest.ERR_SKILL_PATH in problems(bad))
-        val mismatch = " ""
+        val mismatch = """
             {"schema":1,"id":"com.example.feishu","name":"x","version":"1.0.0",
              "skills":[{"name":"feishu","path":"skills/other"}]}
-        " "".trimIndent()
+        """.trimIndent()
         assertTrue(PluginManifest.ERR_SKILL_PATH in problems(mismatch))
     }
 
     @Test fun duplicateSkillNamesRejected() {
-        val dup = " ""
+        val dup = """
             {"schema":1,"id":"com.example.feishu","name":"x","version":"1.0.0",
              "skills":[{"name":"feishu","path":"skills/feishu"},{"name":"feishu","path":"skills/feishu"}]}
-        " "".trimIndent()
+        """.trimIndent()
         assertTrue(PluginManifest.ERR_SKILL in problems(dup))
     }
 }

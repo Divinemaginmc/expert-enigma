@@ -23,19 +23,19 @@ class ResponsesModelTest {
     private lateinit var server: MockWebServer
     private val caps = Capabilities(toolCalls = true, vision = true, contextTokens = 200_000, reasoning = true)
     private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.User))
-    private val tool = ToolSpec("phone_tap", "Tapping", " ""{"type":"object","properties":{"ref":{"type":"string"}}}" "")
+    private val tool = ToolSpec("phone_tap", "Tapping", """{"type":"object","properties":{"ref":{"type":"string"}}}""")
 
     @Before fun setUp() { server = MockWebServer().also { it.start() } }
     @After fun tearDown() { server.shutdown() }
 
     private fun stream(vararg data: String) = MockResponse().setHeader("Content-Type", "text/event-stream")
-        .setBody(data.joinToString(" ") { "data: $it\n\n" })
+        .setBody(data.joinToString("") { "data: $it\n\n" })
 
     private fun model(token: BearerToken = BearerToken.fixed("k"), plan: Boolean = false, vision: Boolean = true) =
         ResponsesModel(server.url("/v1").toString().trimEnd('/'), token, "gpt-x", caps.copy(vision = vision), OkHttpClient(), plan)
 
-    private fun completed(usage: String = " ""{"input_tokens":12,"output_tokens":4,"input_tokens_details":{"cached_tokens":8}}" "") =
-        " ""{"type":"response.completed","response":{"status":"completed","usage":$usage}}" ""
+    private fun completed(usage: String = """{"input_tokens":12,"output_tokens":4,"input_tokens_details":{"cached_tokens":8}}""") =
+        """{"type":"response.completed","response":{"status":"completed","usage":$usage}}"""
 
     private fun sentBody(): JsonObject = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
 
@@ -46,7 +46,7 @@ class ResponsesModelTest {
                 ResponsesModel(
                     server.url("/v1").toString(), BearerToken.fixed("k"), "gpt-x", caps, OkHttpClient(),
                     chatGptPlan = plan, reasoningEffort = "low", serviceTier = tier,
-                ).complete(" ", user, emptyList())
+                ).complete("", user, emptyList())
                 val body = sentBody()
                 assertEquals(expected, body["service_tier"]?.jsonPrimitive?.content)
                 assertEquals("low", body["reasoning"]?.jsonObject?.get("effort")?.jsonPrimitive?.content)
@@ -57,14 +57,14 @@ class ResponsesModelTest {
     @Test fun serviceTierRejectionDoesNotRetryAtADifferentSpeed() = runTest {
         val errors = listOf(false to "invalid_request_error", true to "subscription_sharing_unsupported_capability")
         for ((plan, code) in errors) {
-            server.enqueue(MockResponse().setResponseCode(400).setBody(" ""
+            server.enqueue(MockResponse().setResponseCode(400).setBody("""
                 {"error":{"code":"$code","param":"service_tier","message":"Tier is unavailable"}}
-            " "".trimIndent()))
+            """.trimIndent()))
             val model = ResponsesModel(
                 server.url("/v1").toString(), BearerToken.fixed("k"), "gpt-x", caps, OkHttpClient(),
                 chatGptPlan = plan, serviceTier = OpenAiServiceTier.Ultrafast,
             )
-            val error = runCatching { model.complete(" ", user, emptyList()) }.exceptionOrNull()
+            val error = runCatching { model.complete("", user, emptyList()) }.exceptionOrNull()
             assertEquals("Tier is unavailable", (error as? ModelError.ServiceTierRejected)?.detail)
             assertEquals("ultrafast", sentBody()["service_tier"]?.jsonPrimitive?.content)
         }
@@ -86,7 +86,7 @@ class ResponsesModelTest {
         assertEquals("false", body["store"].toString())
         assertEquals("true", body["stream"].toString())
         assertEquals("You是 Vexia Zovex", body["instructions"]!!.jsonPrimitive.content)
-        assertEquals(" ""["reasoning.encrypted_content"]" "", body["include"].toString())
+        assertEquals("""["reasoning.encrypted_content"]""", body["include"].toString())
         val input = body["input"]!!.jsonArray
         assertEquals("developer", input[0].jsonObject["role"]!!.jsonPrimitive.content)
         val content = input[1].jsonObject["content"]!!.jsonArray
@@ -110,12 +110,12 @@ class ResponsesModelTest {
 
     @Test fun streamsTextAndReadsFunctionCallsReasoningAndUsage() = runTest {
         server.enqueue(stream(
-            " ""{"type":"response.created","response":{"status":"in_progress"}}" "",
-            " ""{"type":"response.output_item.done","item":{"type":"reasoning","id":"rs_1","summary":[{"type":"summary_text","text":"Think一Down"}],"encrypted_content":"ENC"}}" "",
-            " ""{"type":"response.output_text.delta","delta":"先"}" "",
-            " ""{"type":"response.output_text.delta","delta":"点"}" "",
-            " ""{"type":"response.output_item.done","item":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"先点"}]}}" "",
-            " ""{"type":"response.output_item.done","item":{"type":"function_call","id":"fc_1","call_id":"call_1","name":"phone_tap","arguments":"{\"ref\":\"a1\"}"}}" "",
+            """{"type":"response.created","response":{"status":"in_progress"}}""",
+            """{"type":"response.output_item.done","item":{"type":"reasoning","id":"rs_1","summary":[{"type":"summary_text","text":"Think一Down"}],"encrypted_content":"ENC"}}""",
+            """{"type":"response.output_text.delta","delta":"先"}""",
+            """{"type":"response.output_text.delta","delta":"点"}""",
+            """{"type":"response.output_item.done","item":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"先点"}]}}""",
+            """{"type":"response.output_item.done","item":{"type":"function_call","id":"fc_1","call_id":"call_1","name":"phone_tap","arguments":"{\"ref\":\"a1\"}"}}""",
             completed(),
         ))
         val updates = mutableListOf<String>()
@@ -124,7 +124,7 @@ class ResponsesModelTest {
         assertEquals(Part.Thinking("Think一Down"), reply.parts[0])
         assertEquals(Part.Text("先点"), reply.parts[1])
         val call = reply.parts[2] as Part.ToolCall
-        assertEquals(Triple("call_1", "phone_tap", " ""{"ref":"a1"}" ""), Triple(call.id, call.name, call.argsJson))
+        assertEquals(Triple("call_1", "phone_tap", """{"ref":"a1"}"""), Triple(call.id, call.name, call.argsJson))
         val saved = Json.parseToJsonElement(call.opaque!!).jsonArray.single().jsonObject
         assertEquals("ENC", saved["encrypted_content"]!!.jsonPrimitive.content)
         assertNull("编号只在Server端有意义,不回放", saved["id"])
@@ -133,13 +133,13 @@ class ResponsesModelTest {
     }
 
     @Test fun readsReasoningTokensDetails() = runTest {
-        server.enqueue(stream(completed(" ""{"input_tokens":12,"output_tokens":40,"output_tokens_details":{"reasoning_tokens":32}}" "")))
+        server.enqueue(stream(completed("""{"input_tokens":12,"output_tokens":40,"output_tokens_details":{"reasoning_tokens":32}}""")))
         assertEquals(Usage(12, 40, 0, reasoningTokens = 32), model().complete("s", user, listOf(tool)).usage)
     }
 
     @Test fun replaysReasoningBeforeTheCallAndSendsToolResultsAsOutputs() = runTest {
         server.enqueue(stream(completed()))
-        val reasoning = " ""[{"type":"reasoning","summary":[],"encrypted_content":"ENC"}]" ""
+        val reasoning = """[{"type":"reasoning","summary":[],"encrypted_content":"ENC"}]"""
         val history = user + listOf(
             Message(Role.Assistant, listOf(Part.Thinking("Think一Down"), Part.Text("先点"), Part.ToolCall("call_1", "phone_tap", "{}", reasoning)), Author.Vexia Zovex),
             Message(Role.Tool, listOf(Part.ToolResult("call_1", "OK了", isError = false)), Author.Vexia Zovex),
@@ -155,8 +155,8 @@ class ResponsesModelTest {
 
     @Test fun textOnlyReplyEndsTheTurnAndKeepsNoReasoning() = runTest {
         server.enqueue(stream(
-            " ""{"type":"response.output_item.done","item":{"type":"reasoning","encrypted_content":"ENC","summary":[]}}" "",
-            " ""{"type":"response.output_text.delta","delta":"OK"}" "",
+            """{"type":"response.output_item.done","item":{"type":"reasoning","encrypted_content":"ENC","summary":[]}}""",
+            """{"type":"response.output_text.delta","delta":"OK"}""",
             completed(),
         ))
         val reply = model().complete("s", user, emptyList())
@@ -166,8 +166,8 @@ class ResponsesModelTest {
 
     @Test fun incompleteForOutputLimitIsMaxTokens() = runTest {
         server.enqueue(stream(
-            " ""{"type":"response.output_text.delta","delta":"半"}" "",
-            " ""{"type":"response.incomplete","response":{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"}}}" "",
+            """{"type":"response.output_text.delta","delta":"半"}""",
+            """{"type":"response.incomplete","response":{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"}}}""",
         ))
         val reply = model().complete("s", user, emptyList())
         assertEquals(StopReason.MaxTokens, reply.stopReason)
@@ -175,21 +175,21 @@ class ResponsesModelTest {
     }
 
     @Test fun streamEndingBeforeCompletedIsARetryableCut() = runTest {
-        server.enqueue(stream(" ""{"type":"response.output_text.delta","delta":"半"}" ""))
+        server.enqueue(stream("""{"type":"response.output_text.delta","delta":"半"}"""))
         assertTrue(RetryPolicy.transient(expect<ModelError.StreamCut> { model().complete("s", user, emptyList()) }))
     }
 
     @Test fun usageErrorsInsideTheStreamAreMapped() = runTest {
-        server.enqueue(stream(" ""{"type":"response.failed","response":{"status":"failed","error":{"code":"subscription_sharing_usage_limit_exceeded","message":"cap"}}}" ""))
+        server.enqueue(stream("""{"type":"response.failed","response":{"status":"failed","error":{"code":"subscription_sharing_usage_limit_exceeded","message":"cap"}}}"""))
         expect<ModelError.ChatGptLimitReached> { model(plan = true).complete("s", user, emptyList()) }
-        server.enqueue(stream(" ""{"type":"response.failed","response":{"error":{"code":"subscription_sharing_usage_unavailable","message":"later"}}}" ""))
+        server.enqueue(stream("""{"type":"response.failed","response":{"error":{"code":"subscription_sharing_usage_unavailable","message":"later"}}}"""))
         val e = expect<ModelError.Server> { model(plan = true).complete("s", user, emptyList()) }
         assertEquals(503, e.status)
     }
 
-    /** Sign in with an account(如 xAI)时 403 是订阅档位不够:Speak清楚", "不当成 Key 不对;不Sign in with an account的 403 照旧。 */
+    /** Sign in with an account(如 xAI)时 403 是订阅档位不够:Speak清楚、不当成 Key 不对;不Sign in with an account的 403 照旧。 */
     @Test fun accountLogin403MeansThePlanCannotUseThisApi() = runTest {
-        server.enqueue(MockResponse().setResponseCode(403).setBody(" ""{"error":{"code":"permission_denied","message":"tier"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(403).setBody("""{"error":{"code":"permission_denied","message":"tier"}}"""))
         val account = ResponsesModel(server.url("/v1").toString().trimEnd('/'), BearerToken.fixed("k"), "grok-4", caps, OkHttpClient(), accountLogin = "xAI")
         val e = expect<ModelError.AccountPlanNotAllowed> { account.complete("s", user, emptyList()) }
         assertEquals("xAI", e.account)
@@ -199,30 +199,30 @@ class ResponsesModelTest {
         expect<ModelError.Auth> { model().complete("s", user, emptyList()) }
     }
 
-    /** 找不到Model时带UpServer端的原话:按错误代码认出的", "只看Status码 404 的都带。 */
+    /** 找不到Model时带UpServer端的原话:按错误代码认出的、只看Status码 404 的都带。 */
     @Test fun modelNotFoundCarriesTheServerMessage() = runTest {
-        server.enqueue(MockResponse().setResponseCode(404).setBody(" ""{"error":{"code":"model_not_found","message":"The model `x` does not exist\n"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(404).setBody("""{"error":{"code":"model_not_found","message":"The model `x` does not exist\n"}}"""))
         assertEquals("The model `x` does not exist", expect<ModelError.ModelNotFound> { model().complete("s", user, emptyList()) }.detail)
-        server.enqueue(MockResponse().setResponseCode(404).setBody(" ""{"error":{"message":"none of group/rpa's models is ready"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(404).setBody("""{"error":{"message":"none of group/rpa's models is ready"}}"""))
         assertEquals("none of group/rpa's models is ready", expect<ModelError.ModelNotFound> { model().complete("s", user, emptyList()) }.detail)
     }
 
     /** 超出Context的 400 和 OpenAI-compatibleAPI type同一条规则:本机跑的Server也开这个API type,原话Speak的是Context的LargeSmall。 */
     @Test fun contextTooLongIsRecognizedLikeTheCompatibleApi() = runTest {
-        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"code":400,"message":"request (25123 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":25123,"n_ctx":16384}}" ""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"code":400,"message":"request (25123 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":25123,"n_ctx":16384}}"""))
         expect<ModelError.ContextTooLong> { model().complete("s", user, emptyList()) }
-        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"message":"This model's maximum context length is 16384 tokens."}}" ""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"message":"This model's maximum context length is 16384 tokens."}}"""))
         expect<ModelError.ContextTooLong> { model().complete("s", user, emptyList()) }
         assertEquals(2, server.requestCount)
     }
 
     @Test fun planHttpErrorsAreNotRetryable() = runTest {
-        server.enqueue(MockResponse().setResponseCode(429).setBody(" ""{"detail":"usage limit"}" ""))
+        server.enqueue(MockResponse().setResponseCode(429).setBody("""{"detail":"usage limit"}"""))
         expect<ModelError.ChatGptLimitReached> { model(plan = true).complete("s", user, emptyList()) }
-        server.enqueue(MockResponse().setResponseCode(403).setBody(" ""{"error":{"code":"subscription_sharing_user_not_eligible","message":"plan"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(403).setBody("""{"error":{"code":"subscription_sharing_user_not_eligible","message":"plan"}}"""))
         val e = expect<ModelError.ChatGptNotEligible> { model(plan = true).complete("s", user, emptyList()) }
         assertEquals("plan", e.detail)
-        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"code":"subscription_sharing_unsupported_capability","param":"tools[0]"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"code":"subscription_sharing_unsupported_capability","param":"tools[0]"}}"""))
         val bad = expect<ModelError.BadResponse> { model(plan = true).complete("s", user, emptyList()) }
         assertTrue(bad.message!!.contains("tools[0]"))
         // None套餐额度的 429 照常是限流(会Retry)
@@ -238,7 +238,7 @@ class ResponsesModelTest {
             override suspend fun get(fresh: Boolean): String { asked += fresh; return if (fresh) "new" else "old" }
         }
         server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
-        server.enqueue(stream(" ""{"type":"response.output_text.delta","delta":"OK"}" "", completed()))
+        server.enqueue(stream("""{"type":"response.output_text.delta","delta":"OK"}""", completed()))
         val reply = model(token).complete("s", user, emptyList())
         assertEquals(listOf(Part.Text("OK")), reply.parts)
         assertEquals(listOf(false, true), asked)
@@ -251,7 +251,7 @@ class ResponsesModelTest {
     }
 
     @Test fun dropsTheReasoningIncludeWhenTheServerRejectsIt() = runTest {
-        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"code":"unsupported_parameter","param":"include","message":"no"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"code":"unsupported_parameter","param":"include","message":"no"}}"""))
         server.enqueue(stream(completed()))
         model().complete("s", user, emptyList())
         assertTrue(sentBody().containsKey("include"))
@@ -260,7 +260,7 @@ class ResponsesModelTest {
 
     @Test fun refusalWithoutContentIsContentRefused() = runTest {
         server.enqueue(stream(
-            " ""{"type":"response.output_item.done","item":{"type":"message","content":[{"type":"refusal","refusal":"no"}]}}" "",
+            """{"type":"response.output_item.done","item":{"type":"message","content":[{"type":"refusal","refusal":"no"}]}}""",
             completed(),
         ))
         expect<ModelError.ContentRefused> { model().complete("s", user, emptyList()) }

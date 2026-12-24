@@ -86,7 +86,7 @@ class McpManageScreenTest {
 
     @Test fun manageScreenHidesCredentialsForCustomStdioServer() {
         val store = McpServerStore(tmp.root, TrivialCipher(), OkHttpClient())
-        val config = store.add(McpServerConfig(name = "Local Tool", url = " ", transport = "stdio", command = "npx demo-mcp")).getOrThrow()
+        val config = store.add(McpServerConfig(name = "Local Tool", url = "", transport = "stdio", command = "npx demo-mcp")).getOrThrow()
         val connector = McpConnectorState(store, McpCatalog.Empty, CoroutineScope(Dispatchers.Unconfined))
         compose.setContent { McpServerManageScreen(store, connector, config, onEdit = {}, onDeleted = {}, onBack = {}) }
 

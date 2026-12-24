@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Built-in browser怎么用Network proxy:Supported才设", "带AccountPassword的 SOCKS 用不了;只替Current的 HTTP 代理答AccountPassword。 */
+/** Built-in browser怎么用Network proxy:Supported才设、带AccountPassword的 SOCKS 用不了;只替Current的 HTTP 代理答AccountPassword。 */
 class WebProxyTest {
     private val saved = NetProxy.sharedSource
 
@@ -82,7 +82,7 @@ class WebProxyTest {
         assertNull("网站自己的Sign in框不答", WebProxy.credentialsFor("site.example.test"))
         NetProxy.sharedSource = { "socks5://alice:pw@proxy.example.test:1080" }
         assertNull(WebProxy.credentialsFor("proxy.example.test"))
-        NetProxy.sharedSource = { " " }
+        NetProxy.sharedSource = { "" }
         assertNull(WebProxy.credentialsFor("proxy.example.test"))
     }
 }

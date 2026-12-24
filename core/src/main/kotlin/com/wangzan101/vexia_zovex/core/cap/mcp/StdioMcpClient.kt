@@ -40,7 +40,7 @@ fun interface McpStdioLauncher {
  * MCP 的 stdio 传输(Use行分隔的 JSON-RPC):stdin 写请求,stdout 读响应,stderr Read only不解析。
  *
  * 进程必须在 Linux Sandbox里启动,而不是 App 进程直接 exec:stdio server 是User装的第三方程序,
- * 不应该拿到 App 私有Directory(令牌", "Conversations)的ReadPermissions。这里的 [McpStdioLauncher] 由 App 的Sandbox实现。
+ * 不应该拿到 App 私有Directory(令牌、Conversations)的ReadPermissions。这里的 [McpStdioLauncher] 由 App 的Sandbox实现。
  *
  * 和别的传输一样:Directory在Connection时冻结,已送达的 `tools/call` 不AutomaticRetry,Turn off时杀掉整条进程树。
  * 进程OutputTurn off后记成已断([McpLinkState]),之后的请求立即抛 [McpSessionLostException],由 [ResilientMcpEndpoint] 重连。

@@ -13,7 +13,7 @@ class UnseenFieldTest {
     @Test fun typedTextNewlyOnScreenMatches() {
         val after = chat + line("OK, 我 7 点到", 850)
         assertEquals(Verification.MATCH, UnseenField.verify("OK,我7点到", chat, after, changed = true))
-        // 标点", "空格认得不一样也算
+        // 标点、空格认得不一样也算
         assertEquals(Verification.MATCH, UnseenField.verify("OK，我 7 点到。", chat, after, changed = false))
     }
 
@@ -37,7 +37,7 @@ class UnseenFieldTest {
         assertEquals(Verification.UNKNOWN, UnseenField.verify("YouOK", null, chat, changed = false))
         assertEquals(Verification.UNKNOWN, UnseenField.verify("YouOK", chat, null, changed = false))
         assertEquals(Verification.UNKNOWN, UnseenField.verify("YouOK", chat, chat, changed = true))
-        // 全是表情", "标点:None能比的字
+        // 全是表情、标点:None能比的字
         assertEquals(Verification.UNKNOWN, UnseenField.verify("👍!!", chat, chat + line("👍", 850), changed = true))
     }
 

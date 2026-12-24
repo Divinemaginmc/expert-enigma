@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 执行安全闸:5 条规则各有正反例,另含跨轮重放", "同轮多次 offer", "回声按整句判定", "回声窗环形边界。 */
+/** 执行安全闸:5 条规则各有正反例,另含跨轮重放、同轮多次 offer、回声按整句判定、回声窗环形边界。 */
 class VoiceCallRequestTest {
 
     // 规则①:None当轮转写 → Reject
@@ -71,7 +71,7 @@ class VoiceCallRequestTest {
         assertEquals(VoiceCallDecision.Accept("OpenWeChat"), gate.offer("c2", "OpenWeChat"))
     }
 
-    // 规则②:offer 过的 callId 即作废——即使Up次被拒", "这次转写匹配,重放仍 Reject
+    // 规则②:offer 过的 callId 即作废——即使Up次被拒、这次转写匹配,重放仍 Reject
     @Test
     fun seenCallIdRejectsEvenWithMatchingTranscript() {
         val gate = VoiceCallRequest(RingBuffer(10))
@@ -98,7 +98,7 @@ class VoiceCallRequestTest {
     fun oneUtteranceAuthorizesSeveralCalls() {
         val gate = VoiceCallRequest(RingBuffer(10))
         gate.onUserTranscript("帮我订晚饭,再叫个车")
-        // 各件都带整句(User原话),哪件办哪部分由前台的Title", "备注Speak明
+        // 各件都带整句(User原话),哪件办哪部分由前台的Title、备注Speak明
         assertEquals(VoiceCallDecision.Accept("帮我订晚饭,再叫个车"), gate.offer("c1", "帮我订晚饭"))
         assertEquals(VoiceCallDecision.Accept("帮我订晚饭,再叫个车"), gate.offer("c2", "再叫个车"))
         assertEquals("帮我订晚饭,再叫个车", gate.said("帮我订晚饭,再叫个车"))
@@ -237,7 +237,7 @@ class VoiceCallRequestTest {
         assertEquals("别订了", gate.said("别订了"))
         assertNull(gate.saidNow("别订了"))
     }
-    // 规则③:Realtime modelListen的是Sound,复述时Change了写法(数字", "省略词", "Language变体)照样过,交出去的仍是整句转写
+    // 规则③:Realtime modelListen的是Sound,复述时Change了写法(数字、省略词、Language变体)照样过,交出去的仍是整句转写
     @Test
     fun aParaphraseOfTheTranscriptAccepts() {
         val gate = VoiceCallRequest(RingBuffer(10))

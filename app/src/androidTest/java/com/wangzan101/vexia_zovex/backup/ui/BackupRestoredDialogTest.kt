@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 
 /**
  * 备份RestoreDone后的弹窗:只有「Turn off Vexia Zovex」一个出口。
- * Back键不该把它关掉——进程里还是Import前的Providers", "Conversations和Project,放User回到界面,
+ * Back键不该把它关掉——进程里还是Import前的Providers、Conversations和Project,放User回到界面,
  * 之后写的东西就落在刚Restore回来的FilesUp。
  */
 @RunWith(AndroidJUnit4::class)

@@ -17,8 +17,8 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 /**
- * Remote收件库里终态和插话去向的存储Format,只在收件这一层用:领域类型([TaskState]", "[FailKind])Rename chat", "加Value不动盘Up的字。
- * 读不出来的(Format坏了", "Update的Versions写的类别)不抛异常,按读不出来的ErrorBack,Computer照样拿到一个终态。
+ * Remote收件库里终态和插话去向的存储Format,只在收件这一层用:领域类型([TaskState]、[FailKind])Rename chat、加Value不动盘Up的字。
+ * 读不出来的(Format坏了、Update的Versions写的类别)不抛异常,按读不出来的ErrorBack,Computer照样拿到一个终态。
  */
 internal object RemoteTaskRecord {
     private val json = Json { ignoreUnknownKeys = true }

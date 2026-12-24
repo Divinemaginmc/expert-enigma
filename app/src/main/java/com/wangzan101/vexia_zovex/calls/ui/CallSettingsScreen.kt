@@ -60,7 +60,7 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
     initialHistoryCallId: String? = null,
     updateAvailable: Boolean = false, focusRequest: Int = 0, onOpenVoiceCatalog: () -> Unit = {},
     openStandbyChecklist: Boolean = false, onStandbyChecklistOpened: () -> Unit = {},
-    /** 缺Phone", "Notifications", "电池这类系统Permissions时跳到Settings › Permissions那一行(SettingsFocusKey)。 */
+    /** 缺Phone、Notifications、电池这类系统Permissions时跳到Settings › Permissions那一行(SettingsFocusKey)。 */
     onOpenPermission: ((String) -> Unit)? = null) {
     var instructionsOpen by rememberSaveable { mutableStateOf(false) }
     var templatesOpen by rememberSaveable { mutableStateOf(false) }
@@ -94,7 +94,7 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
         templatesOpen = false
         personaOpen = false
     }
-    // Phone几页用简约列表:浅灰页面", "纯白分组", "图标不垫底块
+    // Phone几页用简约列表:浅灰页面、纯白分组、图标不垫底块
     val subPage = when {
         voiceProfilesOpen && runtime.realtimeMigrated -> 1
         voiceProfilesOpen -> 2
@@ -652,8 +652,8 @@ internal fun CallReceivePage(
     onProfile: (() -> Unit)?,
     onResume: () -> Unit, onInstructions: () -> Unit, onStartStandby: () -> Unit,
     onPersona: (() -> Unit)? = null,
-    personaSummary: String = " ",
-    /** In use的交代有几条(开着", "没过期),写在「Instructions for the AI」Line end;0 条不写。 */
+    personaSummary: String = "",
+    /** In use的交代有几条(开着、没过期),写在「Instructions for the AI」Line end;0 条不写。 */
     instructionsCount: Int = 0,
 ) {
     // 都准备OK了就不再占一张卡;缺什么才在顶UpNotes
@@ -690,12 +690,12 @@ internal fun CallReceivePage(
         }
         if (paused) ListRow(null, stringResource(R.string.calls_auto_resume), titleColor = VexiaZovexTheme.colors.ink,
             onClick = onResume.takeIf { controlsEnabled }, modifier = Modifier.testTag("call-resume-auto"))
-        // Background standbyWorks时None看;停了", "Needs attention时才出来
+        // Background standbyWorks时None看;停了、Needs attention时才出来
         val standbyStopped = !state.backgroundStandbyRunning && !state.backgroundStandbyStarting
         if (config.autoAnswer && standbyStopped && (canStartStandby || standbyNeedsSetup)) {
             CallBackgroundStandbyRow(config, state, canStartStandby, onStartStandby, onSetup.takeIf { standbyNeedsSetup })
         }
-        // 接哪些", "等几秒在同一个弹窗里Change,这里合成一行
+        // 接哪些、等几秒在同一个弹窗里Change,这里合成一行
         ListRow(VexiaZovexIcons.Person, stringResource(R.string.calls_rule_scope),
             stringResource(R.string.calls_rule_delay_summary, config.autoAnswerDelaySeconds), onClick = onRules,
             modifier = Modifier.testTag("call-rules-scope")) { RowValue(rulesSummary(config)); RowChevron() }
@@ -725,7 +725,7 @@ internal fun CallReceivePage(
     }
 }
 
-/** ⑭: 不常Change的:Call voice", "双卡时的Default拨号卡", "Records,和Disable AI calls。Setup checklist从顶Up的「还差几步」进,不在这里常驻。 */
+/** ⑭: 不常Change的:Call voice、双卡时的Default拨号卡、Records,和Disable AI calls。Setup checklist从顶Up的「还差几步」进,不在这里常驻。 */
 @Composable
 private fun CallPreferencesPage(
     config: CallConfig, state: CallRuntimeState, voiceNeedsChange: Boolean,

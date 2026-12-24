@@ -23,7 +23,7 @@ import org.junit.Test
 
 /**
  * 通话静默到点前那句「还在不在」交给会话的 sendCue。Gemini Live 的Notes走 realtimeInput.text:Model读了用自己的话Speak。
- * 协议不给TextInput编号,回话按先后认——Send去之后Model先开口", "再Speak完的那一轮算Speak完。
+ * 协议不给TextInput编号,回话按先后认——Send去之后Model先开口、再Speak完的那一轮算Speak完。
  */
 class GeminiLiveCueTest {
     private class RecordingWebSocket : WebSocket {
@@ -41,10 +41,10 @@ class GeminiLiveCueTest {
     private val pcm = Base64.getEncoder().encodeToString(ByteArray(32))
 
     /** Model开口:一段Sound加一句Reply转写。 */
-    private fun speech() = " ""{"serverContent":{"modelTurn":{"parts":[{"inlineData":{"mimeType":"audio/pcm;rate=24000"," "" +
-        " "" "data":"$pcm"}}]},"outputTranscription":{"text":"Are you still there?"}}}" ""
-    private val done = " ""{"serverContent":{"turnComplete":true}}" ""
-    private val cut = " ""{"serverContent":{"interrupted":true}}" ""
+    private fun speech() = """{"serverContent":{"modelTurn":{"parts":[{"inlineData":{"mimeType":"audio/pcm;rate=24000",""" +
+        """"data":"$pcm"}}]},"outputTranscription":{"text":"Are you still there?"}}}"""
+    private val done = """{"serverContent":{"turnComplete":true}}"""
+    private val cut = """{"serverContent":{"interrupted":true}}"""
 
     /** 一路Ready的会话:有人收着事件(通道只有 32 格,没人收会判背压),套接字只记就绪之后Send去的帧。 */
     private class Live {
@@ -53,10 +53,10 @@ class GeminiLiveCueTest {
         val events = CopyOnWriteArrayList<VolcRealtimeEvent>()
 
         suspend fun open(collector: kotlinx.coroutines.CoroutineScope) {
-            val response = Response.Builder().request(socket.request()).protocol(Protocol.HTTP_1_1).code(101).message(" ").build()
+            val response = Response.Builder().request(socket.request()).protocol(Protocol.HTTP_1_1).code(101).message("").build()
             collector.launch { session.events.collect { events += it } }
             session.listener.onOpen(socket, response)
-            session.listener.onMessage(socket, " ""{"setupComplete":{}}" "")
+            session.listener.onMessage(socket, """{"setupComplete":{}}""")
             socket.sent.clear()
         }
 

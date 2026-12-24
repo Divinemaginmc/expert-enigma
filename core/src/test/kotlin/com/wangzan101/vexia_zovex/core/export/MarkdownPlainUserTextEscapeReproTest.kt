@@ -10,8 +10,8 @@ import java.io.InputStream
 
 /**
  * User正文的字面Text整段经 [MarkdownExportBackend] 写进Export的 .md 时,
- * Line start的 -", "+", "N.", "N) 与成对 ~~", "整行 === 曾被原样放行,
- * 被渲染器解释成None序/有序列表", "Delete线和 setext Title,ExportFiles与Conversations原文不符。
+ * Line start的 -、+、N.、N) 与成对 ~~、整行 === 曾被原样放行,
+ * 被渲染器解释成None序/有序列表、Delete线和 setext Title,ExportFiles与Conversations原文不符。
  */
 class MarkdownPlainUserTextEscapeReproTest {
     @Test fun userLiteralListMarkersStrikethroughAndSetextSurviveEscaped() = kotlinx.coroutines.runBlocking {

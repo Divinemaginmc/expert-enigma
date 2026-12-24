@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** Connection外部 MCP server Error(网络", "HTTP", "JSON-RPC or协议不匹配)。Messages不Package含令牌/Request headers。 */
+/** Connection外部 MCP server Error(网络、HTTP、JSON-RPC or协议不匹配)。Messages不Package含令牌/Request headers。 */
 class McpClientException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /**
@@ -39,7 +39,7 @@ class McpClientException(message: String, cause: Throwable? = null) : Exception(
  * [call] 只发 tools/call。Directory在Connection时冻结,和 [McpEndpoint] 的约定一致。
  *
  * 不AutomaticRetry已送达的 tools/call(结果Unknown,避免重复副作用);会话失效(404)时抛 [McpSessionLostException],
- * 由 [ResilientMcpEndpoint] 重New握手后Resend。网络", "HTTP 非 2xx", "JSON-RPC error 都转成
+ * 由 [ResilientMcpEndpoint] 重New握手后Resend。网络、HTTP 非 2xx、JSON-RPC error 都转成
  * [McpResult.isError] or [McpClientException],不抛到任务循环外。
  * 令牌等Custom头只放在请求里,不写日志。
  */

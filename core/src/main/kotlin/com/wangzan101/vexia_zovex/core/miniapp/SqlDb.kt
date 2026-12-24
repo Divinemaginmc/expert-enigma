@@ -5,10 +5,10 @@ import java.io.File
 
 /**
  * 一个Mini apps的 SQLite 库。核心只认这个API type：App 里由安卓系统的 SQLite 实现，
- * JVM Test里用 testFixtures 的 JdbcSqlDb。Open时都是 WAL", "外键Turn off。
+ * JVM Test里用 testFixtures 的 JdbcSqlDb。Open时都是 WAL、外键Turn off。
  */
 interface SqlDb : Closeable {
-    /** 执行一条不取行的语句（建表", "写入", "PRAGMA Settings），BackChange动的行数；不Change行的语句Back 0。 */
+    /** 执行一条不取行的语句（建表、写入、PRAGMA Settings），BackChange动的行数；不Change行的语句Back 0。 */
     fun exec(sql: String, args: List<Any?> = emptyList()): Int
 
     /**
@@ -20,14 +20,14 @@ interface SqlDb : Closeable {
     /** 在一个事务里跑 [block]，抛出就整体回滚。可嵌套：内层直接并进外层执行。 */
     fun <T> tx(block: () -> T): T
 
-    /** 把整个库拷成一个独立的库Files（Fast照", "Export用）；[target] 不能已存在且非空，也不能在 [tx] 里Calls。 */
+    /** 把整个库拷成一个独立的库Files（Fast照、Export用）；[target] 不能已存在且非空，也不能在 [tx] 里Calls。 */
     fun vacuumInto(target: File)
 
     /** 把 WAL 里的Content写回主库Files。 */
     fun checkpoint()
 }
 
-/** 查询结果。Value只有 Long", "Double", "String", "ByteArray", "null 这几种；[total] 是不截断时的行数。 */
+/** 查询结果。Value只有 Long、Double、String、ByteArray、null 这几种；[total] 是不截断时的行数。 */
 data class SqlRows(val columns: List<String>, val rows: List<List<Any?>>, val total: Int)
 
 /** 查询超过时限被Interrupt。 */

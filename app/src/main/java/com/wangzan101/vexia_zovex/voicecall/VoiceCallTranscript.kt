@@ -17,9 +17,9 @@ import kotlinx.coroutines.withContext
  * 会话Until([close])补写还没写的。没给时到Until才一次写完。
  *
  * 装配:会话编排的User/助手转写回调(只要 final)喂进来;[conversationId] 是发起这次通话
- * 的会话(从胶囊直开", "None发起会话时为 null,不写回);[appendTurn] 接Conversations存储的逐轮写入。
+ * 的会话(从胶囊直开、None发起会话时为 null,不写回);[appendTurn] 接Conversations存储的逐轮写入。
  *
- * 通话Records:接通时([onConnected])给会话记一条 [ConversationCall],Until时([close])补UpHang up时刻", "原因和有NoneSpeakUp话;
+ * 通话Records:接通时([onConnected])给会话记一条 [ConversationCall],Until时([close])补UpHang up时刻、原因和有NoneSpeakUp话;
  * 写进会话的每一轮都带Up [callId],Chat页据此画通话的起止线。没接通的不记。
  */
 class VoiceCallTranscript(
@@ -33,7 +33,7 @@ class VoiceCallTranscript(
     /** 写一条通话Records(同编号的替Use旧的)。 */
     private val recordCall: suspend (conversationId: String, call: ConversationCall) -> Unit = { _, _ -> },
 ) {
-    /** 一轮问答:User问的", "助手答的(多段按行拼)", "问的时刻(毫秒)", "这轮前台派出的任务编号。 */
+    /** 一轮问答:User问的、助手答的(多段按行拼)、问的时刻(毫秒)、这轮前台派出的任务编号。 */
     data class Turn(val question: String, val answer: String, val at: Long, val tasks: List<String> = emptyList())
 
     private val lock = Any()
@@ -45,7 +45,7 @@ class VoiceCallTranscript(
     private val queue = Channel<Pair<String, Int>>(Channel.UNLIMITED)
     private var writer: Job? = null
 
-    /** [done] 里前这么多条已经写过(or不Value得写", "Skipped);写入协程和 [close] 都只往后推。 */
+    /** [done] 里前这么多条已经写过(or不Value得写、Skipped);写入协程和 [close] 都只往后推。 */
     @Volatile private var written = 0
 
     /** 接通的时刻;没接通为 null。 */
@@ -73,7 +73,7 @@ class VoiceCallTranscript(
                 done += it
                 handOver(done.lastIndex)
             }
-            open = Turn(text.trim(), " ", nowMillis())
+            open = Turn(text.trim(), "", nowMillis())
         }
     }
 
@@ -83,7 +83,7 @@ class VoiceCallTranscript(
         synchronized(lock) {
             if (closed) return
             val current = open
-            open = if (current == null) Turn(" ", text.trim(), nowMillis())
+            open = if (current == null) Turn("", text.trim(), nowMillis())
             else current.copy(answer = if (current.answer.isEmpty()) text.trim() else current.answer + "\n" + text.trim())
         }
     }
@@ -120,7 +120,7 @@ class VoiceCallTranscript(
      * 会话Until写回:把有问有答的轮次逐条写进发起会话,只写一次——
      * 重复Until不再写;收尾在通话协程域被Cancel时也照常写完(NonCancellable),
      * 装配方在通话收尾的 finally 里直接调即可。空问轮(只有助手Speak过话,如纯问候)不写;
-     * 有问None答", "也没派任务的轮次(没等来Answer就挂了)也不写——空 outcome 的Chat气泡None意义;
+     * 有问None答、也没派任务的轮次(没等来Answer就挂了)也不写——空 outcome 的Chat气泡None意义;
      * 派了任务的轮次照写,带Up任务编号。
      */
     suspend fun close(endReason: String = ConversationCall.END_HANGUP) {

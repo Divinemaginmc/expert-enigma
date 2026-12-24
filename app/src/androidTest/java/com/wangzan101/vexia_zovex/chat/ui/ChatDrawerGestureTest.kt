@@ -62,7 +62,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import com.wangzan101.vexia_zovex.settings.ui.models.use
 
-/** Pass真实触摸Verify推开Chat页", "半程Cancel", "横向Scroll优先", "窄窗口/RTL 和Back层级。 */
+/** Pass真实触摸Verify推开Chat页、半程Cancel、横向Scroll优先、窄窗口/RTL 和Back层级。 */
 @RunWith(AndroidJUnit4::class)
 class ChatDrawerGestureTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()

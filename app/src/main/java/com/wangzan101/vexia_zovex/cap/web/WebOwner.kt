@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.cap.web
 import android.content.Context
 import com.wangzan101.vexia_zovex.cap.web.cdp.WebDevtools
 
-/** Web在进程里的那一份 DevTools 会话入口", "站点登记表", "标签总数Up限与留在Background的那一页:由 App 给出,Settings页和各任务共用。 */
+/** Web在进程里的那一份 DevTools 会话入口、站点登记表、标签总数Up限与留在Background的那一页:由 App 给出,Settings页和各任务共用。 */
 interface WebOwner {
     val webDevtools: WebDevtools
     val webSites: SiteRegistry

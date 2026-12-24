@@ -8,8 +8,8 @@ import com.wangzan101.vexia_zovex.core.testing.TOOLS
 
 class RunFactsTest {
     private fun screen(step: Int, vararg names: String, app: String? = "com.x") = com.wangzan101.vexia_zovex.core.testing.legacyScreenText(step.toLong(), step, app, names.toList())
-    private fun typed(step: Int, text: String) = RunEvent.ModelReply(step.toLong(), step, " ", "phone_type_text", " ""{"text":${kotlinx.serialization.json.JsonPrimitive(text)}}" "", null, null, null)
-    private fun launch(step: Int, pkg: String) = RunEvent.ModelReply(step.toLong(), step, " ", "phone_launch_app", " ""{"package":"$pkg"}" "", null, null, null)
+    private fun typed(step: Int, text: String) = RunEvent.ModelReply(step.toLong(), step, "", "phone_type_text", """{"text":${kotlinx.serialization.json.JsonPrimitive(text)}}""", null, null, null)
+    private fun launch(step: Int, pkg: String) = RunEvent.ModelReply(step.toLong(), step, "", "phone_launch_app", """{"package":"$pkg"}""", null, null, null)
 
     @Test fun ledgerKeepsEveryScreenWhole() {
         val long = (1..500).map { "第 $it 条Title" }.toTypedArray()
@@ -24,20 +24,20 @@ class RunFactsTest {
     @Test fun typedEchoExcludedOnlyWhenWholeElement() {
         val ev = listOf(typed(1, "时光 回溯"), screen(2, "时光回溯", "Search results:时光回溯 None匹配", "Settings"))
         // Input框回显(整条等于打进去的字)去掉;别处Package含这几个字的元素留着
-        assertEquals(listOf("Search results:时光回溯 None匹配\nSettings"), RunFacts.evidence(ev, TOOLS, " ", "时光回溯"))
+        assertEquals(listOf("Search results:时光回溯 None匹配\nSettings"), RunFacts.evidence(ev, TOOLS, "", "时光回溯"))
     }
 
     @Test fun namesWithQuotesAndNewlinesKept() {
-        val ev = listOf(screen(1, "他Speak\"YouOK\" ", "第一行\n第二行", "反斜杠\\"))
-        assertEquals(listOf("他Speak\"YouOK\"\n第一行\n第二行\n反斜杠\\"), RunFacts.evidence(ev, TOOLS, " ", "x"))
+        val ev = listOf(screen(1, "他Speak\"YouOK\"", "第一行\n第二行", "反斜杠\\"))
+        assertEquals(listOf("他Speak\"YouOK\"\n第一行\n第二行\n反斜杠\\"), RunFacts.evidence(ev, TOOLS, "", "x"))
     }
 
     // Tools结果里写给干活Model的Notes不是读到的材料;Error的结果也不算
     @Test fun ledgerTakesReadResultsWithoutHints() {
         fun result(step: Int, tool: String, json: String) = RunEvent.ToolResult(step.toLong(), step, tool, json, null, null)
         val ev = listOf(
-            result(1, "web_read_page", " ""{"ok":true,"url":"https://a.example.com/","text":"长江全长 6300 公里","hint":"Vexia Zovex Notes 9999 公里"}" ""),
-            result(2, "web_read_page", " ""{"ok":false,"error":"timeout","message":"超时 8888 公里"}" ""),
+            result(1, "web_read_page", """{"ok":true,"url":"https://a.example.com/","text":"长江全长 6300 公里","hint":"Vexia Zovex Notes 9999 公里"}"""),
+            result(2, "web_read_page", """{"ok":false,"error":"timeout","message":"超时 8888 公里"}"""),
         )
         val l = RunFacts.ledger(ev, TOOLS).all.filter { it.kind == com.wangzan101.vexia_zovex.core.screen.observation.ObsKind.Read }
         assertEquals(1, l.size)

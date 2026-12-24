@@ -5,9 +5,9 @@ import com.wangzan101.vexia_zovex.core.cap.web.WebUrlPolicy
 /**
  * Address栏和首页Search框里Input的一句话 → 要Open的URL。
  * - 带 `://` 的原样Open(能不能Open由 [WebUrlPolicy.checkNavigable] 再判);
- * - localhost", "IPv4", "方括号里的 IPv6(可带Port和路径)补Up http://;
- * - 像域名的(由点隔开的英Text母", "数字", "连字符,Last一段是至少两个字母or xn-- 开头,可带Port和路径)补Up https://;
- * - 其余(含空格", "Chinese", "只有一个词", "邮箱这类)用 [engine] Search,DefaultBing。
+ * - localhost、IPv4、方括号里的 IPv6(可带Port和路径)补Up http://;
+ * - 像域名的(由点隔开的英Text母、数字、连字符,Last一段是至少两个字母or xn-- 开头,可带Port和路径)补Up https://;
+ * - 其余(含空格、Chinese、只有一个词、邮箱这类)用 [engine] Search,DefaultBing。
  */
 object AddressInput {
     private val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")

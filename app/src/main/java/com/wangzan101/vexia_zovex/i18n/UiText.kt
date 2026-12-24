@@ -8,7 +8,7 @@ import androidx.annotation.StringRes
 
 /**
  * 界面Text从哪里取。App 里是按 App Language取的安卓资源([ResourceTexts]);JVM 单测里Use成直接读资源Files的实现。
- * Compose 里能用 stringResource 的地方照常用;这里给界面以外算Text的代码(Status文案", "Notifications", "Server", "Floating capsule的Data)用。
+ * Compose 里能用 stringResource 的地方照常用;这里给界面以外算Text的代码(Status文案、Notifications、Server、Floating capsule的Data)用。
  */
 interface UiTexts {
     fun string(@StringRes id: Int, args: Array<out Any?>): String
@@ -38,5 +38,5 @@ class ResourceTexts(private val resources: () -> Resources) : UiTexts {
         resources().getQuantityString(id, count, *(if (args.isEmpty()) arrayOf(count) else args))
 }
 
-/** 界面Language对应的 Locale:星期", "月份的Name按它写。 */
+/** 界面Language对应的 Locale:星期、月份的Name按它写。 */
 fun uiLocale(): Locale = Locale.forLanguageTag(tr(R.string.ui_locale))

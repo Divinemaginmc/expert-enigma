@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.core.export
 
 import java.io.InputStream
 
-/** Fast照Input:app 侧把ConversationsFiles", "Run records和Workspace资产映射成这几类Records。 */
+/** Fast照Input:app 侧把ConversationsFiles、Run records和Workspace资产映射成这几类Records。 */
 interface ExportSource {
     suspend fun turns(conversationId: String): List<ExportTurnRecord>
     suspend fun run(runId: String): ExportRunRecord?

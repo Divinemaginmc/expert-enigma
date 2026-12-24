@@ -25,7 +25,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.lastSnapshot
 import com.wangzan101.vexia_zovex.core.screen.uistate.screen
 import com.wangzan101.vexia_zovex.core.screen.uistate.session
 
-/** 读这块屏:元素表(observe 按Configuring补Screenshot)", "单独Screenshot。 */
+/** 读这块屏:元素表(observe 按Configuring补Screenshot)、单独Screenshot。 */
 internal class Observe(f: ScreenFamily) : ScreenTool(f, "observe") {
     override val verb = Verb.Observe
     override val label = "Look at screen"

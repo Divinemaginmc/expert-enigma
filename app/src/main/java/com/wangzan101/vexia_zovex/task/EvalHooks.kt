@@ -23,7 +23,7 @@ class EvalHooks {
     @Volatile var skipReplay: Boolean = false
 
     /**
-     * 确认关卡的AutomaticAnswer;非空时不等User,直接用它的结果(评测里恒为 false:绝不真的Send", "Delete", "Place order)。
+     * 确认关卡的AutomaticAnswer;非空时不等User,直接用它的结果(评测里恒为 false:绝不真的Send、Delete、Place order)。
      * 关卡照常记事件,卡片Content留给评测核对。
      */
     @Volatile var autoDecideConfirmation: ((ConfirmationRequest) -> Boolean)? = null

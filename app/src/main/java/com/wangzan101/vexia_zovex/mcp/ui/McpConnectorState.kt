@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** Steer式接入的Connection阶段。Directory浏览与Connection编排的Status机,UI Read only这份Status", "不自行拼装 URL/header/argv。 */
+/** Steer式接入的Connection阶段。Directory浏览与Connection编排的Status机,UI Read only这份Status、不自行拼装 URL/header/argv。 */
 sealed interface McpConnectStage {
     /** 正在浏览Directory(or未Open任何预设)。 */
     data object Browsing : McpConnectStage

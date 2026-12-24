@@ -10,7 +10,7 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * 「Model看到了什么」的Fast照:每次请求的系统Notes词(摘要)", "Tools列表", "逐条Messages(角色", "Context种类与Source", "首行", "全文摘要)。
+ * 「Model看到了什么」的Fast照:每次请求的系统Notes词(摘要)、Tools列表、逐条Messages(角色、Context种类与Source、首行、全文摘要)。
  * 首行便于看差异,摘要保证任何一个字变了都会被发现。系统Notes词和Tools列表只在变了时记。
  *
  * 金样Files在 core/src/test/resources/loop-snapshots/;重NewGenerate:
@@ -32,7 +32,7 @@ object LoopSnapshot {
         assertEquals("Fast照 $name 变了;确认是有意的Change动后用 -PupdateSnapshots 重NewGenerate", file.readText(), actual)
     }
 
-    /** 一个场景的Fast照:结局,然后各个Model(Main model", "辅助角色)收到的请求。 */
+    /** 一个场景的Fast照:结局,然后各个Model(Main model、辅助角色)收到的请求。 */
     fun render(outcome: String, models: List<Pair<String, FakeChatModel>>): String = buildString {
         appendLine("outcome: " + outcome.replace("\n", "⏎"))
         for ((role, m) in models) {
@@ -50,7 +50,7 @@ object LoopSnapshot {
                     appendLine("tools: #${hash(r.tools.joinToString("\n") { it.name + "\n" + it.description + "\n" + it.parametersJsonSchema })} ${r.toolNames}")
                     tools = r.tools
                 }
-                // 和Up一次请求相同的开头只记条数:请求前缀逐步只增,变了(压缩", "裁剪)就会从变的那条起All列出
+                // 和Up一次请求相同的开头只记条数:请求前缀逐步只增,变了(压缩、裁剪)就会从变的那条起All列出
                 val same = r.messages.zip(previous).takeWhile { (a, b) -> a == b }.size
                 if (same > 0) appendLine("… $same messages unchanged")
                 r.messages.drop(same).forEach { append(message(it)) }
@@ -69,14 +69,14 @@ object LoopSnapshot {
             val kind = ContextBuilder.kindOf(p.text)
             if (kind == null) "text #${hash(p.text)} | ${oneLine(p.text, 120)}"
             else {
-                val source = p.text.substringAfter(" source=\" ").substringBefore('"')
+                val source = p.text.substringAfter(" source=\"").substringBefore('"')
                 val body = p.text.substringAfter(">\n")
                 "ctx:${kind.wire} source=\"$source\" #${hash(p.text)} | ${oneLine(body, 120)}"
             }
         }
         is Part.Thinking -> "thinking #${hash(p.text)} | ${oneLine(p.text, 80)}"
-        is Part.ToolCall -> "call ${p.id} ${p.name} ${oneLine(p.argsJson, 160)}" + (p.opaque?.let { " opaque" } ?: " ")
-        is Part.ToolResult -> "result ${p.callId}${if (p.isError) " error" else " "} #${hash(p.content)} | ${oneLine(p.content, 200)}"
+        is Part.ToolCall -> "call ${p.id} ${p.name} ${oneLine(p.argsJson, 160)}" + (p.opaque?.let { " opaque" } ?: "")
+        is Part.ToolResult -> "result ${p.callId}${if (p.isError) " error" else ""} #${hash(p.content)} | ${oneLine(p.content, 200)}"
         is Part.Image -> "image ${p.mime} ${p.width}x${p.height} shot=${p.screenshotId} #${hash(p.pngBase64)}"
     }
 
@@ -88,5 +88,5 @@ object LoopSnapshot {
     }
 
     private fun hash(s: String): String =
-        MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).take(4).joinToString(" ") { "%02x".format(it) }
+        MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).take(4).joinToString("") { "%02x".format(it) }
 }

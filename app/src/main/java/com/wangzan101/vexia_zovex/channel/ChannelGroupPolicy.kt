@@ -10,7 +10,7 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
- * 群聊", "Server器频道里 @Vexia Zovex 的三个开关,Default全关(只收主人私信)。
+ * 群聊、Server器频道里 @Vexia Zovex 的三个开关,Default全关(只收主人私信)。
  * - [allowGroupMentions]:群里 @Vexia Zovex 时Reply(只认主人);
  * - [allowAnyone]:群里别人 @Vexia Zovex 也Reply;
  * - [allowNonOwnerPhoneTasks]:别人也能让 Vexia Zovex 用Phone办事。关着时别人只能Chat,碰不到主人的Phone和资料。
@@ -38,7 +38,7 @@ data class ChannelGroupPolicy(
 }
 
 /**
- * 一个渠道的群聊开关和群里的身份判定,Telegram", "Discord", "Slack 共用。开关存在渠道DirectoryDown的 [file],
+ * 一个渠道的群聊开关和群里的身份判定,Telegram、Discord、Slack 共用。开关存在渠道DirectoryDown的 [file],
  * 读不出来按全关算。[ownerId] 是Paired owner在这个平台Up的User id。
  */
 class ChannelGroups(private val file: File, private val ownerId: () -> String?) {
@@ -84,15 +84,15 @@ fun groupPeer(channelId: String, senderId: String, groupId: String): ChannelPeer
 /** 认出群里叫 Vexia Zovex 的Messages,去掉 @ Mark后剩Down的才是要办的事。 */
 object ChannelGroupMentions {
     /**
-     * 群里只 @ 了一Down", "什么也没带:去掉Mark后NoneText,没带图orFiles,也没Quoted别的Messages。
-     * 这不是要办的事,各渠道都直接Ignore:不落盘", "不回话,也不回「暂Not supported」。
+     * 群里只 @ 了一Down、什么也没带:去掉Mark后NoneText,没带图orFiles,也没Quoted别的Messages。
+     * 这不是要办的事,各渠道都直接Ignore:不落盘、不回话,也不回「暂Not supported」。
      */
     fun isBareMention(body: String, hasAttachments: Boolean, quotesMessage: Boolean): Boolean =
         body.isBlank() && !hasAttachments && !quotesMessage
 
     /**
-     * Discord", "Slack 的 `<@Botid>`(Discord 还有 `<@!id>`):没 @ 到时为 null;
-     * @ 到了就去掉MarkBack其余Text,只 @ 了一Down", "只带了图时为空串。
+     * Discord、Slack 的 `<@Botid>`(Discord 还有 `<@!id>`):没 @ 到时为 null;
+     * @ 到了就去掉MarkBack其余Text,只 @ 了一Down、只带了图时为空串。
      */
     fun extractUserIdMention(text: String, botUserId: String?): String? {
         val id = botUserId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
@@ -140,12 +140,12 @@ object ChannelGroupMentions {
     private fun isIdentChar(c: Char): Boolean =
         c in 'A'..'Z' || c in 'a'..'z' || c in '0'..'9' || c == '_'
 
-    /** 一行里面(前面是非空白)连续的空格", "制表符;Line start的缩进不在这里面。 */
+    /** 一行里面(前面是非空白)连续的空格、制表符;Line start的缩进不在这里面。 */
     private val innerSpaces = Regex("(?<=\\S)[ \\t]{2,}")
 
     /**
-     * 去掉Mark后收拾空格:首尾的空白去掉,正文里一行之内连续的空格", "制表符并成一个;Use行照留,分行写的要求不被压成一行。
-     * 代码块(三个反引号围栏之间)里和每行开头的缩进不动:群里贴的代码", "堆栈靠它们表意。
+     * 去掉Mark后收拾空格:首尾的空白去掉,正文里一行之内连续的空格、制表符并成一个;Use行照留,分行写的要求不被压成一行。
+     * 代码块(三个反引号围栏之间)里和每行开头的缩进不动:群里贴的代码、堆栈靠它们表意。
      */
     private fun collapseWhitespace(raw: String): String {
         val out = StringBuilder(raw.length)

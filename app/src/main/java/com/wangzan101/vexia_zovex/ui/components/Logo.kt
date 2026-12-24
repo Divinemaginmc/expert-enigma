@@ -58,7 +58,7 @@ fun rememberVexiaZovexLogoPainter(): Painter {
 }
 
 /**
- * 超椭圆(|x|^5 + |y|^5 = 1):曲率连续变化,角比普通圆角饱满", "边更挺,和系统图标一个Language。
+ * 超椭圆(|x|^5 + |y|^5 = 1):曲率连续变化,角比普通圆角饱满、边更挺,和系统图标一个Language。
  * Sidebar刊头的 logo 用它;UserUse成自己的图也裁成这个形状。
  */
 object SquircleShape : Shape {

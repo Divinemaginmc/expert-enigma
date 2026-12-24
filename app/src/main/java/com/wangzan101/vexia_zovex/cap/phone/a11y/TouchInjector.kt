@@ -11,7 +11,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 
-// 底层触摸:None障碍Tap", "手势,不行时由Built-in helper注入触摸。都是 [AndroidScreen] Up的Extensions,和它同Package。
+// 底层触摸:None障碍Tap、手势,不行时由Built-in helper注入触摸。都是 [AndroidScreen] Up的Extensions,和它同Package。
 
 internal fun AndroidScreen.isClickableTarget(node: AccessibilityNodeInfo): Boolean =
     node.isEnabled && (node.isClickable || node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_CLICK })
@@ -73,7 +73,7 @@ internal fun AndroidScreen.underKeyboard(x: Int, y: Int): Boolean = ClickFallbac
 internal suspend fun AndroidScreen.tapAt(x: Int, y: Int): GestureDelivery = touch(pacing.near(x, y))
 
 /**
- * 在这一点Up原地按住 [holdMs] 毫秒再抬手(Long-pressing):一笔起点", "终点相同的按住,按节奏走时只加长不缩短。
+ * 在这一点Up原地按住 [holdMs] 毫秒再抬手(Long-pressing):一笔起点、终点相同的按住,按节奏走时只加长不缩短。
  * 有节奏的一笔由助手按时刻注入,注不了时退回None障碍手势,按住时长不变。
  */
 internal suspend fun AndroidScreen.holdAt(at: Pair<Int, Int>, holdMs: Long): GestureDelivery =

@@ -5,7 +5,7 @@ import com.wangzan101.vexia_zovex.core.model.ModelError
 /**
  * 主动Capabilities(Background自己发的便宜Calls,如给Notifications分拣)的每日 Token 预算:各Providers合计,按本地日历日算,
  * 和Providers的每日预算互不相干——主动Capabilities的用量不算进Providers的,Providers的也不挡主动Capabilities。
- * None「不限制」:没设", "设得不对都按 [DEFAULT_DAILY_LIMIT]。用完后Calls方应安静Stop,不打扰User。
+ * None「不限制」:没设、设得不对都按 [DEFAULT_DAILY_LIMIT]。用完后Calls方应安静Stop,不打扰User。
  *
  * 另有一道按请求次数算的Up限([callLimit],跟着 Token Up限走):有的Providers不报用量,Error的请求也None用量,
  * 那时 Token 数一直是 0,只按 Token 算等于NoneUp限;BackgroundCalls没人盯着,不能NoneUp限。
@@ -40,7 +40,7 @@ object ProactiveBudget {
     fun triageShare(limit: Long): Long = limit * TRIAGE_SHARE_PERCENT / 100
 
     /**
-     * Today已用 [tokensToday] Token", "发了 [callsToday] 次时,按 Token Up限 [tokenLimit] 的整份算,哪一项用完了;都没用完为 null。
+     * Today已用 [tokensToday] Token、发了 [callsToday] 次时,按 Token Up限 [tokenLimit] 的整份算,哪一项用完了;都没用完为 null。
      * 别的Roles按整份用这个;判定用 [triageExhausted]。
      */
     fun exhausted(tokensToday: Long, callsToday: Long, tokenLimit: Long): Limit? = when {
@@ -64,8 +64,8 @@ object ProactiveBudget {
 
     /**
      * 不能再发时抛 [ModelError.ProactiveBudgetExceeded];每次实际请求前调——一次Calls开头调一次,适配器在同一次Calls里
-     * 再发请求(兼容Retry", "Refresh令牌后Resend)之前也调(见 [metered] 的 beforeRetry)。
-     * [callsToday] 是Today已经Send的请求数(连同这次Calls里已经Send", "还没记进账本的),到 [callLimit] 也停(这时错误里的 [ModelError.ProactiveBudgetExceeded.byCalls] 为真)。
+     * 再发请求(兼容Retry、Refresh令牌后Resend)之前也调(见 [metered] 的 beforeRetry)。
+     * [callsToday] 是Today已经Send的请求数(连同这次Calls里已经Send、还没记进账本的),到 [callLimit] 也停(这时错误里的 [ModelError.ProactiveBudgetExceeded.byCalls] 为真)。
      * 这是整份的硬Up限,各Roles共用。
      */
     fun check(usedToday: Long, limit: Long, callsToday: Long = 0) {

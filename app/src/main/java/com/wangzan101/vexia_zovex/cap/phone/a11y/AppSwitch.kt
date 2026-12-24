@@ -6,11 +6,11 @@ internal object AppSwitch {
     data class Switch(val packageName: String, val byTarget: Boolean)
 
     /**
-     * 不算被切走:系统的Choose器", "Files/PhotoChoose器", "Permissions框([partOfTask]),以及目标 App 在自己的任务里
+     * 不算被切走:系统的Choose器、Files/PhotoChoose器、Permissions框([partOfTask]),以及目标 App 在自己的任务里
      * Open的系统Settings页面([settingsPage],如由系统Settings提供的城市Choose页)。目标任务里的Other App
-     * (Package括预装的Browser", "Apply商店)仍报,但标 byTarget。
-     * [sameTask] 只在Package名不同", "又不是Choose器时才查。
-     * Package名相同时只看 [otherCopy]:同一个 App 装了两份(分身", "工作资料),最Up面Use成了不是目标的那一份,也算被切走。
+     * (Package括预装的Browser、Apply商店)仍报,但标 byTarget。
+     * [sameTask] 只在Package名不同、又不是Choose器时才查。
+     * Package名相同时只看 [otherCopy]:同一个 App 装了两份(分身、工作资料),最Up面Use成了不是目标的那一份,也算被切走。
      */
     fun switchedTo(
         target: String?,

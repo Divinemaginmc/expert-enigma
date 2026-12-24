@@ -77,7 +77,7 @@ class WechatImageFilesTest {
     }
 
     @Test fun exportedImageMustStillMatchItsRecordedSizeAndDigest() = runBlocking {
-        val digest = MessageDigest.getInstance("SHA-256").digest(png).joinToString(" ") { "%02x".format(it) }
+        val digest = MessageDigest.getInstance("SHA-256").digest(png).joinToString("") { "%02x".format(it) }
         val image = Delivery.Image("result:1:image:0", "thread", "content://media/external/downloads/12", "shot.png", png.size.toLong(), digest)
         assertArrayEquals(png, readWechatExport(image) { ByteArrayInputStream(png) })
         for (changed in listOf(image.copy(size = image.size - 1), image.copy(size = image.size + 1), image.copy(sha256 = "0".repeat(64)))) {

@@ -17,7 +17,7 @@ class DeskBackgroundTest {
         val prior = listOf(
             Turn("帮我订日料", "OK", DeskTurn.STATUS),
             Turn("Tomorrow订个川菜馆", "OK", DeskTurn.STATUS),
-            Turn(" ", "订OK了", DeskTurn.REPORT_STATUS),
+            Turn("", "订OK了", DeskTurn.REPORT_STATUS),
         )
         val opening = background.opening(prior)!!
         assertEquals(listOf("Tomorrow订个川菜馆"), asked)
@@ -36,7 +36,7 @@ class DeskBackgroundTest {
         assertTrue(text, text.endsWith("${DeskBackground.miniAppsHeading()}\n账本 · 记花销时用"))
     }
 
-    // Data source只有User能在Mini apps页里Open(真机 27e:前台派子任务去开,子任务折腾十步后叫User去系统Settings):Mini apps那一段要写明", "并Speak去哪点
+    // Data source只有User能在Mini apps页里Open(真机 27e:前台派子任务去开,子任务折腾十步后叫User去系统Settings):Mini apps那一段要写明、并Speak去哪点
     @Test fun miniAppsSectionSaysOnlyTheUserSwitchesDataSourcesOnAndWhere() {
         val heading = DeskBackground.miniAppsHeading()
         assertTrue(heading, "only be switched on by the user" in heading && "menu → Data sources" in heading && "notification access" in heading)

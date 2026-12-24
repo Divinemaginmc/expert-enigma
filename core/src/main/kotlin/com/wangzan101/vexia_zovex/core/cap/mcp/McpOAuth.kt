@@ -44,7 +44,7 @@ data class McpOAuthServer(
 /** 动态注册得到的公开客户端(RFC 7591)。 */
 data class McpOAuthRegistration(val clientId: String, val clientSecret: String?)
 
-/** 加密存储的令牌;Refresh时只需要 tokenEndpoint", "clientId 和 refreshToken。 */
+/** 加密存储的令牌;Refresh时只需要 tokenEndpoint、clientId 和 refreshToken。 */
 @Serializable
 data class McpOAuthTokens(
     val accessToken: String,
@@ -206,7 +206,7 @@ class McpOAuth(
     ): McpOAuthTokens {
         if (response.code !in 200..299) {
             val error = runCatching { parseObject(response.body)?.get("error")?.jsonPrimitive?.contentOrNull }.getOrNull()
-            throw McpOAuthException("oauth_token_http_${response.code}" + (error?.let { "_$it" } ?: " "))
+            throw McpOAuthException("oauth_token_http_${response.code}" + (error?.let { "_$it" } ?: ""))
         }
         val root = parseObject(response.body) ?: throw McpOAuthException("oauth_token_invalid")
         val access = root["access_token"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
@@ -225,7 +225,7 @@ class McpOAuth(
 
     /**
      * GrantServer器元Data的Address,按 MCP 规范的先后试。issuer 带路径(如 `https://auth.example.com/tenant1`)时,
-     * RFC 8414 把 well-known 插在主机和路径之间,OpenID 先同样Insert", "再按 OIDC Discovery 接在路径后面;
+     * RFC 8414 把 well-known 插在主机和路径之间,OpenID 先同样Insert、再按 OIDC Discovery 接在路径后面;
      * Don’t send路径时就是根Up的两处。
      */
     private fun authServerMetadataUrls(issuer: HttpUrl): List<HttpUrl> {
@@ -266,7 +266,7 @@ class McpOAuth(
         }
         if (response.code != 401) return null
         val header = response.headers["WWW-Authenticate"] ?: return null
-        val match = Regex(" ""resource_metadata=(?:"([^"]+)"|([^,\s]+))" "").find(header) ?: return null
+        val match = Regex("""resource_metadata=(?:"([^"]+)"|([^,\s]+))""").find(header) ?: return null
         val url = (match.groupValues[1].ifEmpty { match.groupValues[2] }).toHttpUrlOrNull() ?: return null
         return fetchMetadata(listOf(url))
     }

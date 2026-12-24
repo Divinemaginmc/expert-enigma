@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * 订阅AccountSign in没成的原因。界面按它Speak人话。异常Text里只有类别和错误代码,不放令牌", "Code", "Device码。
+ * 订阅AccountSign in没成的原因。界面按它Speak人话。异常Text里只有类别和错误代码,不放令牌、Code、Device码。
  * [NoSubscription] 是AccountNone这项订阅;[BadIssuer] 是发现到的Address不在Allow的主机Up,请求不会Send去。
  */
 enum class AccountSignInFailure { Denied, Expired, TimedOut, Rejected, NoSubscription, Network, BadIssuer }
@@ -49,21 +49,21 @@ sealed interface OauthTokenResult {
 @Serializable
 data class AccountSession(
     val provider: String,
-    val accountId: String = " ",
-    val label: String = " ",
-    val accessToken: String = " ",
-    val refreshToken: String = " ",
+    val accountId: String = "",
+    val label: String = "",
+    val accessToken: String = "",
+    val refreshToken: String = "",
     val expiresAtMs: Long = 0,
     val scopes: List<String> = emptyList(),
-    val apiBase: String = " ",
-    val clientId: String = " ",
-    val issuer: String = " ",
-    /** Sign in时从发现文档读到", "核对过主机的令牌Address;Refresh用它。旧Versions存Down的None,Refresh时按签发方推。 */
-    val tokenUrl: String = " ",
+    val apiBase: String = "",
+    val clientId: String = "",
+    val issuer: String = "",
+    /** Sign in时从发现文档读到、核对过主机的令牌Address;Refresh用它。旧Versions存Down的None,Refresh时按签发方推。 */
+    val tokenUrl: String = "",
 ) {
     val signedIn: Boolean get() = accessToken.isNotEmpty() || refreshToken.isNotEmpty()
 
-    fun signedOut() = copy(accessToken = " ", refreshToken = " ", expiresAtMs = 0)
+    fun signedOut() = copy(accessToken = "", refreshToken = "", expiresAtMs = 0)
 
     fun toJson(): String = JSON.encodeToString(serializer(), this)
 
@@ -77,7 +77,7 @@ data class AccountSession(
 
 /**
  * 调Time taken用的Access token。Fast过期orPrevious match被拒了就经 [refresh] UseNew的,同一时刻只有一个在Use。
- * Use到的令牌先 [save] 再拿去用;[save] 同时收到Use之前的那份,存储据此判断这期间User有None退出orSign in again(那样就不该写回)。Grant已不能用就清掉令牌", "抛 [ModelError.SignInExpired];网络orServer端一时Error照常抛,令牌留着。
+ * Use到的令牌先 [save] 再拿去用;[save] 同时收到Use之前的那份,存储据此判断这期间User有None退出orSign in again(那样就不该写回)。Grant已不能用就清掉令牌、抛 [ModelError.SignInExpired];网络orServer端一时Error照常抛,令牌留着。
  */
 class AccountTokens(
     /** 哪一家的Sign in(界面Up的Name),Sign in失效时Speak给UserListen。 */

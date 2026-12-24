@@ -48,9 +48,9 @@ data class TeachUi(
     val notice: TeachNotice? = null,
     /** Input框里还没Send的字，只作预填，不会自己From。 */
     val hint: String? = null,
-    /** EditOK", "等着User收Down的Skills。 */
+    /** EditOK、等着User收Down的Skills。 */
     val draft: PersonalSkill? = null,
-    /** 被折叠掉", "None写进Skills的人工步骤，只用于总结页Speak明。 */
+    /** 被折叠掉、None写进Skills的人工步骤，只用于总结页Speak明。 */
     val folded: List<String> = emptyList(),
     /** 这次NoneSet up a model，Skills由本机规则Edit。 */
     val basic: Boolean = false,
@@ -250,7 +250,7 @@ class TeachRuntime(
         if (rejected != null) skills().reject(rejected)
     }
 
-    /** 草稿Rejected", "Deleteor收Down：轨迹不再需要。 */
+    /** 草稿Rejected、Deleteor收Down：轨迹不再需要。 */
     fun forget(skill: PersonalSkill) {
         val traceId = synchronized(lock) { session?.id ?: files.load()?.id } ?: return
         if (!TeachSkill.retiresTrace(skill, traceId)) return
@@ -294,13 +294,13 @@ class TeachRuntime(
         if (outcome == TeachSummary.Outcome.Failed) failDraft(snapshot, TeachNotice.DraftFailed)
     }
 
-    /** Now还是不是这一次示范：User已经丢弃", "or已经From了New的一次，晚到的Edit结果就不能再写。 */
+    /** Now还是不是这一次示范：User已经丢弃、or已经From了New的一次，晚到的Edit结果就不能再写。 */
     private fun isCurrent(snapshot: TeachSession): Boolean = synchronized(lock) {
         val cur = session
         cur?.id == snapshot.id && cur.phase == TeachPhase.Drafting
     }
 
-    /** 草稿Up次已经写完", "会话没来得及落盘：只补记会话，不再写一遍。 */
+    /** 草稿Up次已经写完、会话没来得及落盘：只补记会话，不再写一遍。 */
     private fun adoptDraft(snapshot: TeachSession, route: TeachRoute, draftId: String, result: TeachDraft.Result) {
         synchronized(lock) {
             val cur = session ?: return
@@ -350,7 +350,7 @@ class TeachRuntime(
         }
     }
 
-    /** 草稿已经存过", "会话没来得及落盘：按轨迹编号找回，不重复Generate。 */
+    /** 草稿已经存过、会话没来得及落盘：按轨迹编号找回，不重复Generate。 */
     private suspend fun restoreDraft(snapshot: TeachSession) {
         val found = try {
             withContext(Dispatchers.IO) {
@@ -391,7 +391,7 @@ class TeachRuntime(
             val cur = session
             if (cur?.id != snapshot.id || cur.phase != TeachPhase.Drafting) return
             session = cur.copy(phase = TeachPhase.Reviewing, updatedAt = System.currentTimeMillis())
-            // 写盘Error也要把「没能写成草稿", "可以重来」的页面给出来,不能再抛回去把进程带走
+            // 写盘Error也要把「没能写成草稿、可以重来」的页面给出来,不能再抛回去把进程带走
             runCatching { files.save(session!!) }
             publish(notice)
         }
@@ -473,5 +473,5 @@ class TeachRuntime(
         return notice
     }
 
-    private fun newId(): String = UUID.randomUUID().toString().replace("-", " ")
+    private fun newId(): String = UUID.randomUUID().toString().replace("-", "")
 }

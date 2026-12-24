@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.wangzan101.vexia_zovex.settings.ui.models.ModelSetupViewModel.ProbeOutcome
 
-// ModelSettings:选Roles", "备用", "Model groups", "Speech models与各ModelSettings
+// ModelSettings:选Roles、备用、Model groups、Speech models与各ModelSettings
 /** 把这家Default的那个Model(见 [ModelOptions.defaultMain])Set as main model:和 [pick] 一样先试Calls,进度在 [ModelSetupUi.manualPick]。 */
 fun ModelSetupViewModel.useAsMain(providerId: String) {
     val p = store.provider(providerId) ?: return
@@ -73,13 +73,13 @@ fun ModelSetupViewModel.setModelServiceTier(providerId: String, model: String, t
 
 /**
  * ProvidersDetails「用作」里明确Change选Roles。
- * Main model和 [pick] 一样先试Calls;View image", "轻量是Typed in的(列表里None)时也先试Calls(见 [verifyTyped])。没Pass不Change;
+ * Main model和 [pick] 一样先试Calls;View image、轻量是Typed in的(列表里None)时也先试Calls(见 [verifyTyped])。没Pass不Change;
  * 进度和原因在 [ModelSetupUi.manualPick]。SaveOK后调 [onDone]。
  */
 fun ModelSetupViewModel.useFromProvider(role: ModelRole, providerId: String, model: String, onDone: () -> Unit = {}) {
     saveModelSelection(
         providerId, model, clearNote = role == ModelRole.Main,
-        // Main model照样先试Calls;View image", "轻量只有Typed in的(列表里None)才试,列表里的不试
+        // Main model照样先试Calls;View image、轻量只有Typed in的(列表里None)才试,列表里的不试
         verify = when {
             role == ModelRole.Main -> { p, name -> verifyMain(p, name) }
             else -> { p, name -> if (listed(p, name)) null else verifyTyped(p, name, role) }
@@ -94,7 +94,7 @@ fun ModelSetupViewModel.useFromProvider(role: ModelRole, providerId: String, mod
 
 /**
  * Save从列表里选的ConversationsModel。Main model先试Calls这一个Model(见 [verifyMain]),Pass才Use,
- * 没Pass原来的Main model不动;View image", "轻量不试Calls。Typed in的走 [pickManual]。
+ * 没Pass原来的Main model不动;View image、轻量不试Calls。Typed in的走 [pickManual]。
  */
 fun ModelSetupViewModel.pick(role: ModelRole, providerId: String, model: String, onPicked: () -> Unit = {}) =
     pickRole(role, providerId, model, onPicked, if (role == ModelRole.Main) { p, name -> verifyMain(p, name) } else null)
@@ -121,13 +121,13 @@ internal fun ModelSetupViewModel.pickRole(
 /** Save从列表里选的Backup models,一般不试Calls;Main model的备援例外见Down。Typed in的走 [pickFallbackManual]。 */
 fun ModelSetupViewModel.pickFallback(role: ModelRole, slot: Int, providerId: String, model: String, onPicked: () -> Unit = {}) =
     saveFallback(role, slot, providerId, model, onPicked, verify = if (role != ModelRole.Main) null else { p, name ->
-        // Main model的备援:SkippedTest存Down的那家", "or列表里None的(Typed in的),先试Calls一次
+        // Main model的备援:SkippedTest存Down的那家、or列表里None的(Typed in的),先试Calls一次
         if (!p.savedUntested && listed(p, name)) null else verifyTyped(p, name, ModelRole.Main)
     })
 
 /**
  * [model] 在这家列出的ModelDirectory里,且 Vexia Zovex 用得Up([ListedModel.usable]:Directory写明只有别的API type的不算)。
- * 用不Up的按Typed in处理,先试Calls——Directory里有", "Vexia Zovex 不会Speak的Model不能被静默设成View image/轻量/备援。
+ * 用不Up的按Typed in处理,先试Calls——Directory里有、Vexia Zovex 不会Speak的Model不能被静默设成View image/轻量/备援。
  */
 internal fun ModelSetupViewModel.listed(p: Provider, model: String): Boolean = p.models.orEmpty().any { it.id == model && it.usable }
 
@@ -158,7 +158,7 @@ internal fun ModelSetupViewModel.saveFallback(
 }
 
 /**
- * Choose页", "「用作」面板Save一个Model:有 [verify] 的先过它(设Main model的试Calls),
+ * Choose页、「用作」面板Save一个Model:有 [verify] 的先过它(设Main model的试Calls),
  * 再 [save]。进度和原因记在 [ModelSetupUi.manualPick]。
  */
 internal fun ModelSetupViewModel.saveModelSelection(
@@ -211,7 +211,7 @@ fun ModelSetupViewModel.clearFallback(role: ModelRole, slot: Int) {
 /** 撤掉第 [slot] 位Main model备援(Project 3)。 */
 fun ModelSetupViewModel.clearFallback(slot: Int) = clearFallback(ModelRole.Main, slot)
 
-/** View image", "轻量的固定选项:「Use main model」or(只有View image)「None」。 */
+/** View image、轻量的固定选项:「Use main model」or(只有View image)「None」。 */
 fun ModelSetupViewModel.choose(role: ModelRole, choice: RoleChoice) {
     scope.launch {
         withContext(io) { store.choose(role, choice) }
@@ -227,7 +227,7 @@ fun ModelSetupViewModel.chooseGroup(role: ModelRole, groupId: String) {
     }
 }
 
-/** Save组(Newor替Use同 id);MembersConfiguring不存在", "orMain model组不满足全员SupportedTools时Back false。 */
+/** Save组(Newor替Use同 id);MembersConfiguring不存在、orMain model组不满足全员SupportedTools时Back false。 */
 suspend fun ModelSetupViewModel.saveGroup(group: ModelGroup): Boolean = withContext(io) { store.saveGroup(group) }
 
 suspend fun ModelSetupViewModel.deleteGroup(groupId: String) = withContext(io) { store.deleteGroup(groupId) }
@@ -258,7 +258,7 @@ fun ModelSetupViewModel.pickSpeech(choice: SpeechChoice) {
     sync()
 }
 
-/** 迁移后的DirectoryChoose只写ModelQuoted,不试转", "不探测协议。 */
+/** 迁移后的DirectoryChoose只写ModelQuoted,不试转、不探测协议。 */
 fun ModelSetupViewModel.pickSttModel(ref: VoiceModelRef, onPicked: () -> Unit = {}) {
     val controller = stt?.takeIf { it.migrated } ?: return
     controller.select(ref)
@@ -304,7 +304,7 @@ internal fun ModelSetupViewModel.proxyReason(e: ModelError.Proxy): String = tr(
 /** Choose页Open时,Up次试转的结果作废。 */
 fun ModelSetupViewModel.clearSpeechProbe() { _speechProbe.value = emptyMap() }
 
-/** Choose页", "「用作」面板Open时清掉Up次Save的结果;还在试Calls的留着(Until时自己Update)。 */
+/** Choose页、「用作」面板Open时清掉Up次Save的结果;还在试Calls的留着(Until时自己Update)。 */
 fun ModelSetupViewModel.clearManualPick() = _state.update { it.copy(manualPick = it.manualPick.filterValues { v -> v == ListState.Running }) }
 
 /** 只TestUser在Providers页确认的这一个Model。 */

@@ -16,7 +16,7 @@ import com.wangzan101.vexia_zovex.ui.components.PageScaffold
 
 /**
  * 「别的 AI 的Conversations」:别的 AI Speak过话的Conversations(第一句经它Speak的),以及 CLI 开的老Conversations(`mcp-` 开头),New的在前。
- * 一行一段:Title,Down面写经谁", "什么时候;TappingBack to chat页Open它。Conversations本身就是Records,这里不另存流水。
+ * 一行一段:Title,Down面写经谁、什么时候;TappingBack to chat页Open它。Conversations本身就是Records,这里不另存流水。
  */
 @Composable
 internal fun ExternalConversationsScreen(

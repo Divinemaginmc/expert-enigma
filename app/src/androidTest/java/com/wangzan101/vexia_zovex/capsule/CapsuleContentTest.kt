@@ -50,9 +50,9 @@ class CapsuleContentTest {
         assertEquals(listOf("open"), clicks)
     }
 
-    /** Tapping出扇形的Look(空闲", "干活Medium):Reading the screenSpeak「Open shortcuts」;Needs you时照旧「Expand this task」。 */
+    /** Tapping出扇形的Look(空闲、干活Medium):Reading the screenSpeak「Open shortcuts」;Needs you时照旧「Expand this task」。 */
     @Test fun tapSaysItOpensShortcuts() {
-        var view by mutableStateOf(CapsuleView.Shown(CapsuleKind.Idle, " "))
+        var view by mutableStateOf(CapsuleView.Shown(CapsuleKind.Idle, ""))
         compose.setContent {
             VexiaZovexTheme(dark = false, reduceMotion = true) { CapsuleContent(view, {}, {}, {}) }
         }
@@ -83,14 +83,14 @@ class CapsuleContentTest {
         view = CapsuleView.Shown(CapsuleKind.NeedConfirm, "Needed your OK：Send", count = 1, needCount = 1)
         compose.onNodeWithContentDescription("Needed your OK：Send，点开处理").assertIsDisplayed()
         compose.onNodeWithTag("capsule-ring", useUnmergedTree = true).assertIsDisplayed()
-        // Done", "Could not finish it", "Stopped:角标,None圈
+        // Done、Could not finish it、Stopped:角标,None圈
         for (kind in listOf(CapsuleKind.Done, CapsuleKind.Failed, CapsuleKind.Cancelled)) {
             view = CapsuleView.Shown(kind, "结果")
             compose.onNodeWithTag("capsule-badge", useUnmergedTree = true).assertIsDisplayed()
             compose.onNodeWithTag("capsule-ring", useUnmergedTree = true).assertDoesNotExist()
         }
         // 空闲:只有图标
-        view = CapsuleView.Shown(CapsuleKind.Idle, " ")
+        view = CapsuleView.Shown(CapsuleKind.Idle, "")
         compose.onNodeWithContentDescription(CapsuleCopy.IDLE).assertIsDisplayed()
         compose.onNodeWithTag("capsule-badge", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag("capsule-ring", useUnmergedTree = true).assertDoesNotExist()
@@ -118,7 +118,7 @@ class CapsuleContentTest {
         assertEquals(listOf("open"), clicks)
     }
 
-    /** Expand", "缩回:同一块底Use宽度,缩回后是一颗那么宽。 */
+    /** Expand、缩回:同一块底Use宽度,缩回后是一颗那么宽。 */
     @Test fun pillShrinksBackToBall() {
         var view by mutableStateOf(CapsuleView.Shown(CapsuleKind.Done, "Done · tap to see the result", pill = true))
         compose.setContent {
@@ -181,7 +181,7 @@ class CapsuleContentTest {
         compose.setContent {
             VexiaZovexTheme(dark = false, reduceMotion = true) {
                 CapsuleContent(
-                    CapsuleView.Shown(CapsuleKind.Idle, " "), {}, {}, {},
+                    CapsuleView.Shown(CapsuleKind.Idle, ""), {}, {}, {},
                     holding = true, onTalk = { talked++ }, talkLabel = "Talk",
                 )
             }

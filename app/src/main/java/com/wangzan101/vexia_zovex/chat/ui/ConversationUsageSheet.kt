@@ -106,7 +106,7 @@ internal fun ConversationUsageContent(
             result == null -> CircularProgressIndicator(Modifier.padding(top = 12.dp).size(24.dp))
             else -> Text(stringResource(R.string.usage_allowance_unavailable), color = c.ink2)
         }
-        // 明细", "历史和各家全量额度都留在「Token usage」页,面板只给一个就近入口
+        // 明细、历史和各家全量额度都留在「Token usage」页,面板只给一个就近入口
         UsageDetailLink { onDismiss(); onOpenUsage() }
     }
 }
@@ -132,7 +132,7 @@ private fun CurrentModelSection(store: ProviderStore, mainOverride: ModelChoice?
     val groups by store.groups.collectAsState()
     val providers by store.providers.collectAsState()
     val revisions by store.providerKeyRevisions.collectAsState()
-    // 收集这四个流只为在全局Choose", "Configuring", "组", "Providers变化时重算;取Value与解析覆盖走 store 同一刻的Fast照
+    // 收集这四个流只为在全局Choose、Configuring、组、Providers变化时重算;取Value与解析覆盖走 store 同一刻的Fast照
     val current = remember(roles, configs, groups, providers, mainOverride) { currentModelAllowance(store, mainOverride) }
         ?: return
     GroupLabel(stringResource(R.string.chat_current_model), Modifier.padding(top = 12.dp))

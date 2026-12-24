@@ -116,10 +116,10 @@ internal fun ModelContextDialog(
                 if (problem != null) Text(problem, style = VexiaZovexType.Hint, color = c.bad)
                 if (!badWindow && (trigger.isBlank() || settings.triggerTokens != null)) Text(
                     stringResource(R.string.model_context_effective, limits.window, limits.trigger) +
-                        if (limits.usable > 0) " · " + stringResource(R.string.model_context_range, limits.minTrigger.coerceAtLeast(1), limits.usable) else " ",
+                        if (limits.usable > 0) " · " + stringResource(R.string.model_context_range, limits.minTrigger.coerceAtLeast(1), limits.usable) else "",
                     Modifier.testTag("$tagPrefix-effective"), style = VexiaZovexType.Hint, color = c.ink3)
                 Text(stringResource(R.string.reset), Modifier.clip(VexiaZovexShapes.Chip)
-                    .clickable { window = " "; trigger = " "; readTimeout = " "; saveFailed = false }
+                    .clickable { window = ""; trigger = ""; readTimeout = ""; saveFailed = false }
                     .padding(vertical = 6.dp), style = VexiaZovexType.Label, color = c.ink2)
             }
         },

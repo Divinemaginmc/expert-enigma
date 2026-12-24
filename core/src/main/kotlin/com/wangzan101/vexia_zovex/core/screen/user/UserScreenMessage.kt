@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.core.screen.user
 
 /**
  * User的一句话里带着他此刻的屏幕时怎么写:单独一行 `[[screen:<编号>]]`,其余各行是附言(可以None)。
- * 这句话照常存进Conversations", "交给任务", "作为插话orAnswer;Conversations页", "卡片据此画成Screenshot气泡,给Model时据此Use成Speak明(见 [UserScreenPrompt])。
+ * 这句话照常存进Conversations、交给任务、作为插话orAnswer;Conversations页、卡片据此画成Screenshot气泡,给Model时据此Use成Speak明(见 [UserScreenPrompt])。
  */
 object UserScreenMessage {
     private val LINE = Regex("^\\[\\[screen:([A-Za-z0-9_-]{1,64})]]$")

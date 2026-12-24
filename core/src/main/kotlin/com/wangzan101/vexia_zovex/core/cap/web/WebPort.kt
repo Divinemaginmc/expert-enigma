@@ -30,7 +30,7 @@ data class NavResult(
 )
 
 /**
- * 整页正文的一段;[links]", "[images] 为 (TextorSpeak明, Address);[nextOffset] 为Down一段的起点,读完为 null。
+ * 整页正文的一段;[links]、[images] 为 (TextorSpeak明, Address);[nextOffset] 为Down一段的起点,读完为 null。
  * [quality] 是读页的质量信号(按 [PageRead] 读时有);[netError] 是在Background标签里Open URLError时Browser给的错误码。
  */
 data class PageText(
@@ -49,7 +49,7 @@ data class PageText(
 data class DownloadInfo(val file: String, val bytes: Long, val mime: String?, val status: String, val error: String?)
 
 /**
- * web_keep_open 的结果:[keep] 为 true 时这一页([tabId]", "[url]", "[title]", "站点 [host])在任务Until后留在Background接着运行,
+ * web_keep_open 的结果:[keep] 为 true 时这一页([tabId]、[url]、[title]、站点 [host])在任务Until后留在Background接着运行,
  * 至多 [hours] Small时;[replaces] 是此刻留着的另一页的站点(任务Until时它会被关掉),None为 null。[keep] 为 false 时Undo了这个任务里的留页。
  */
 data class KeepOpenResult(
@@ -69,7 +69,7 @@ class WebTabIsUsers(val tabId: String) : Exception("tab $tabId is the user's own
 data class SiteModeResult(val host: String, val mobile: Boolean, val reloaded: Boolean)
 
 sealed interface EvalJs {
-    /** [json] 是脱敏", "截断后的结果;[fresh]:这次New了标签的Read世界,之前存在 state 里的都没了。 */
+    /** [json] 是脱敏、截断后的结果;[fresh]:这次New了标签的Read世界,之前存在 state 里的都没了。 */
     data class Ok(val json: String, val truncated: Boolean, val fresh: Boolean = false) : EvalJs
 
     /**
@@ -91,17 +91,17 @@ enum class WaitKind(val wire: String) {
 /** [met]:条件在时限内成立;[url] 为Until时的Address。 */
 data class WaitOutcome(val met: Boolean, val waitedMs: Long, val url: String?)
 
-/** Current标签None DevTools 会话(系统Not supported", "连不Up):要用网络Records的Tools结果是 devtools_unavailable。 */
+/** Current标签None DevTools 会话(系统Not supported、连不Up):要用网络Records的Tools结果是 devtools_unavailable。 */
 class DevtoolsUnavailable : Exception("devtools unavailable")
 
-/** Web标签:在PhoneReading the screen/Actions的同一套API typeUp,加Web独有的导航", "读页", "标签", "DownloadUp传。 */
+/** Web标签:在PhoneReading the screen/Actions的同一套API typeUp,加Web独有的导航、读页、标签、DownloadUp传。 */
 interface WebPort : ScreenPort {
     suspend fun navigate(url: String, newTab: Boolean): NavResult
     /** [scrollLazy]:读之前把懒加载ContentScroll触发一遍(会动页面);Check取证时为 false,Read only不滚。 */
     suspend fun readPage(maxChars: Int, offset: Int, scrollLazy: Boolean = true): PageText
 
     /**
-     * web_read_page 的读法:带质量信号", "折叠列表块;[PageRead.url] 给了时在临时Background标签里Open", "读完关掉,不动Current标签。
+     * web_read_page 的读法:带质量信号、折叠列表块;[PageRead.url] 给了时在临时Background标签里Open、读完关掉,不动Current标签。
      * Not supportedBackground读时给了 url 抛 [UnsupportedOperationException]。
      */
     suspend fun read(req: PageRead): PageText =
@@ -154,7 +154,7 @@ interface WebPort : ScreenPort {
     /** Current标签Remember的 XHR/fetch 响应(Don’t send正文),旧的在前。None DevTools 时抛 [DevtoolsUnavailable]。 */
     suspend fun captures(urlContains: String?, method: String?, sinceLastAction: Boolean): List<CapturedResponse> = throw DevtoolsUnavailable()
 
-    /** 取一个响应,能取正文(JSON/文本", "不太Large)时带Up;不在Records里为 null。None DevTools 时抛 [DevtoolsUnavailable]。 */
+    /** 取一个响应,能取正文(JSON/文本、不太Large)时带Up;不在Records里为 null。None DevTools 时抛 [DevtoolsUnavailable]。 */
     suspend fun capture(id: String): CapturedResponse? = throw DevtoolsUnavailable()
 
     /** 等 [kind] 成立,至多 [timeoutMs]。要看网络的条件在None DevTools 时抛 [DevtoolsUnavailable]。 */
@@ -176,7 +176,7 @@ const val DIALOG_OPEN = "dialog_open"
 /** Current标签正交给User处理(接管Medium);Back非 ActionResult 的方法用它报,Tools结果是 handed_over。 */
 class WebTabHandedOver(val tabId: String) : Exception("tab $tabId is with the user")
 
-/** Current标签Up页面弹框挂着(页面停着):要读页面", "开URL的方法用它报,Tools结果是 dialog_open。 */
+/** Current标签Up页面弹框挂着(页面停着):要读页面、开URL的方法用它报,Tools结果是 dialog_open。 */
 class WebDialogOpen(val tabId: String) : Exception("tab $tabId has a page dialog open")
 
 /** 标签的渲染进程崩溃(or被系统回收),标签已销毁;Back非 ActionResult 的方法用它报,Tools结果是 tab_crashed。 */

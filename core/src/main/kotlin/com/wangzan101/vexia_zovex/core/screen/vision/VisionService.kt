@@ -9,10 +9,10 @@ import com.wangzan101.vexia_zovex.core.model.Role
 
 /**
  * 让视觉ModelView imageAnswer一个问题。只在Settings里有Can see images的Model时才建;
- * Calls方负责不把受保护页面", "Pay页的画面传进来。
+ * Calls方负责不把受保护页面、Pay页的画面传进来。
  *
  * 现Supported通用多级瀑布流备援 (Waterfall Chain):
- * 主视觉Model遇 429", "503", "超时or配额耗尽时，Automatic平滑切Use到备援视觉Model，保障任务不Interrupt", "不致盲。
+ * 主视觉Model遇 429、503、超时or配额耗尽时，Automatic平滑切Use到备援视觉Model，保障任务不Interrupt、不致盲。
  */
 class VisionService(
     private val model: ChatModel,
@@ -52,7 +52,7 @@ class VisionService(
             val candidate = chain[i]
             try {
                 val reply = candidate.complete(system, messages, emptyList())
-                val answer = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+                val answer = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
                 if (answer.isBlank()) throw ModelError.BadResponse("视觉ModelNone给出Answer")
                 return Answer(answer, candidate.capabilities.groundingVerified)
             } catch (e: ModelError) {

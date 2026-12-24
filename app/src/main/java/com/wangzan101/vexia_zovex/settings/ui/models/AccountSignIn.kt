@@ -46,7 +46,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexRadius
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 import com.wangzan101.vexia_zovex.ui.openInBrowser
 
-/** 「Add model」里「Sign in with an account」那一组的三家。ChatGPT 的Sign in另有一套,xAI", "OpenRouter 对应 [AccountProvider]。 */
+/** 「Add model」里「Sign in with an account」那一组的三家。ChatGPT 的Sign in另有一套,xAI、OpenRouter 对应 [AccountProvider]。 */
 enum class SignInKind(val account: AccountProvider?, val label: String, val tag: String) {
     ChatGpt(null, "ChatGPT", "chatgpt"),
     Xai(AccountProvider.Xai, "xAI / Grok", "xai"),
@@ -64,7 +64,7 @@ enum class SignInKind(val account: AccountProvider?, val label: String, val tag:
     }
 }
 
-/** 这一家在AccountSign in里的Look:Signed in的Providers id(Noneor已退出为 null)", "正在Sign in", "Error的原因。 */
+/** 这一家在AccountSign in里的Look:Signed in的Providers id(Noneor已退出为 null)、正在Sign in、Error的原因。 */
 internal fun ModelSetupUi.signInState(kind: SignInKind): Triple<String?, Boolean, String?> = when (kind) {
     SignInKind.ChatGpt -> Triple(
         providers.firstOrNull { it.kind == ProviderConfig.Kind.ChatGpt }?.id?.takeIf { chatGptAccount?.signedIn == true },
@@ -83,7 +83,7 @@ internal fun ModelSetupUi.signInState(kind: SignInKind): Triple<String?, Boolean
 }
 
 /**
- * 「Sign in with an account」面板里的三家:ChatGPT", "xAI / Grok", "OpenRouter 各一行。Signed in的写「Signed in」,点进ProvidersDetails;
+ * 「Sign in with an account」面板里的三家:ChatGPT、xAI / Grok、OpenRouter 各一行。Signed in的写「Signed in」,点进ProvidersDetails;
  * 没Sign in的点开Speak明面板([onOpen]),在面板里才FromSign in。正在Sign in的写「Signing in…」,点开See progress。
  */
 @Composable
@@ -124,7 +124,7 @@ internal fun AccountsSheet(ui: ModelSetupUi, onOpen: (SignInKind) -> Unit, openP
     }
 }
 
-/** Sign in面板的动作:From", "Cancel", "Use an API key instead(选OK那家的预设", "Open填 Key 的表单)", "关掉。 */
+/** Sign in面板的动作:From、Cancel、Use an API key instead(选OK那家的预设、Open填 Key 的表单)、关掉。 */
 class SignInSheetActions(
     val start: (SignInKind) -> Unit = {},
     val cancel: (SignInKind) -> Unit = {},
@@ -133,8 +133,8 @@ class SignInSheetActions(
 )
 
 /**
- * 一家AccountSign in的面板。先Speak明会发生什么(和风险),点「Continue」才From;Sign inMedium:xAI Show短码(Copy并Open again确认页)", "
- * 别的写「在Browser里Done」,都可以Cancel;Error在面板里Speak原因,可以再试。OK后由页面关掉面板", "OpenDetails。
+ * 一家AccountSign in的面板。先Speak明会发生什么(和风险),点「Continue」才From;Sign inMedium:xAI Show短码(Copy并Open again确认页)、
+ * 别的写「在Browser里Done」,都可以Cancel;Error在面板里Speak原因,可以再试。OK后由页面关掉面板、OpenDetails。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -194,7 +194,7 @@ private fun IntroBody(kind: SignInKind, running: Boolean, failure: String?, busy
     }
 }
 
-/** xAI Device码:和Browser确认页Up一样的短码", "Valid for;Copy并Open again确认页;Waiting可以Cancel。 */
+/** xAI Device码:和Browser确认页Up一样的短码、Valid for;Copy并Open again确认页;Waiting可以Cancel。 */
 @Composable
 private fun DeviceCodeBody(s: AccountSignInUi, code: String, cancel: () -> Unit) {
     val c = VexiaZovexTheme.colors

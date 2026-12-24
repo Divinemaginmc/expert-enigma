@@ -16,7 +16,7 @@ internal object ResultDelivery {
 
     suspend fun prepare(outbox: Outbox, channel: Channel, peer: ChannelPeer, result: Delivery.Result, files: List<SharedFile>) {
         val images = if (!channel.supportsImages) emptyList() else files
-            .filter { it.name.substringAfterLast('.', " ").lowercase() in IMAGE_EXTENSIONS }
+            .filter { it.name.substringAfterLast('.', "").lowercase() in IMAGE_EXTENSIONS }
             .distinctBy { it.uri }
             .mapIndexed { index, file ->
                 Delivery.Image("${result.id}:image:$index", result.threadId, file.uri, file.name, file.size, file.sha256)

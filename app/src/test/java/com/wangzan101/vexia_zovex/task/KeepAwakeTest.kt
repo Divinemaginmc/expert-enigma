@@ -24,7 +24,7 @@ class KeepAwakeTest {
     fun expiredReleaseCannotDropLockAfterResume() = runTest {
         val lock = FakeLock()
         val awake = KeepAwake(lock, backgroundScope)
-        awake.onState(TaskState.Running(1, " "))
+        awake.onState(TaskState.Running(1, ""))
         awake.onState(TaskState.WaitingTakeover("login", "请Sign in"))
         advanceTimeBy(KeepAwake.GRACE_MS)
 
@@ -37,7 +37,7 @@ class KeepAwakeTest {
                 Thread.yield()
             }
             assertEquals(Thread.State.BLOCKED, timer.state)
-            awake.onState(TaskState.Running(2, " "))
+            awake.onState(TaskState.Running(2, ""))
         }
         timer.join(5000)
         assertFalse(timer.isAlive)
@@ -48,7 +48,7 @@ class KeepAwakeTest {
     fun holdsWhileRunningAndReleasesAtEnd() = runTest {
         val lock = FakeLock()
         val awake = KeepAwake(lock, backgroundScope)
-        awake.onState(TaskState.Running(1, " "))
+        awake.onState(TaskState.Running(1, ""))
         assertTrue(lock.held)
         awake.onState(TaskState.Succeeded("ok"))
         assertFalse(lock.held)
@@ -58,7 +58,7 @@ class KeepAwakeTest {
     fun waitingKeepsScreenOnForGraceThenReleases() = runTest {
         val lock = FakeLock()
         val awake = KeepAwake(lock, backgroundScope)
-        awake.onState(TaskState.Running(1, " "))
+        awake.onState(TaskState.Running(1, ""))
         awake.onState(TaskState.WaitingTakeover("login", "请Sign in"))
         advanceTimeBy(KeepAwake.GRACE_MS - 1)
         runCurrent()
@@ -67,8 +67,8 @@ class KeepAwakeTest {
         runCurrent()
         assertFalse(lock.held)
 
-        // User处理完", "任务Resume跑:重New常亮
-        awake.onState(TaskState.Running(2, " "))
+        // User处理完、任务Resume跑:重New常亮
+        awake.onState(TaskState.Running(2, ""))
         assertTrue(lock.held)
     }
 
@@ -76,10 +76,10 @@ class KeepAwakeTest {
     fun resumingWithinGraceKeepsHolding() = runTest {
         val lock = FakeLock()
         val awake = KeepAwake(lock, backgroundScope)
-        awake.onState(TaskState.Running(1, " "))
+        awake.onState(TaskState.Running(1, ""))
         awake.onState(TaskState.Held(TaskGate.paused("x")))
         advanceTimeBy(KeepAwake.GRACE_MS / 2)
-        awake.onState(TaskState.Running(2, " "))
+        awake.onState(TaskState.Running(2, ""))
         advanceTimeBy(KeepAwake.GRACE_MS)
         runCurrent()
         assertTrue(lock.held)
@@ -94,12 +94,12 @@ class KeepAwakeTest {
         val awake = KeepAwake(lock, backgroundScope)
         awake.onState(TaskState.Held(GateReason.queued("等屏")))
         assertTrue(lock.held)
-        awake.onState(TaskState.Running(1, " "))
+        awake.onState(TaskState.Running(1, ""))
         awake.onState(TaskState.Held(GateReason.queued("等屏")))
         advanceTimeBy(KeepAwake.GRACE_MS * 2)
         runCurrent()
         assertTrue(lock.held)
-        awake.onState(TaskState.Running(2, " "))
+        awake.onState(TaskState.Running(2, ""))
         awake.onState(TaskState.Succeeded("ok"))
         assertFalse(lock.held)
     }
@@ -109,7 +109,7 @@ class KeepAwakeTest {
         for (end in listOf(TaskState.Failed("x", FailKind.GaveUp), TaskState.Cancelled)) {
             val lock = FakeLock()
             val awake = KeepAwake(lock, backgroundScope)
-            awake.onState(TaskState.Running(1, " "))
+            awake.onState(TaskState.Running(1, ""))
             awake.onState(end)
             assertFalse(lock.held)
         }
@@ -119,11 +119,11 @@ class KeepAwakeTest {
     fun noReacquireAfterClose() = runTest {
         val lock = FakeLock()
         val awake = KeepAwake(lock, backgroundScope)
-        awake.onState(TaskState.Running(1, " "))
+        awake.onState(TaskState.Running(1, ""))
         awake.close()
         assertFalse(lock.held)
         // 任务Until后迟到的Status发布不能把锁重New拿回来
-        awake.onState(TaskState.Running(2, " "))
+        awake.onState(TaskState.Running(2, ""))
         assertFalse(lock.held)
     }
 
@@ -134,8 +134,8 @@ class KeepAwakeTest {
         val shared = SharedWakeLock(lock)
         val a = KeepAwake(shared.lease(), backgroundScope)
         val b = KeepAwake(shared.lease(), backgroundScope)
-        a.onState(TaskState.Running(1, " "))
-        b.onState(TaskState.Running(1, " "))
+        a.onState(TaskState.Running(1, ""))
+        b.onState(TaskState.Running(1, ""))
         assertTrue(lock.held)
         a.onState(TaskState.Succeeded("ok"))
         assertTrue(lock.held)
@@ -143,7 +143,7 @@ class KeepAwakeTest {
         assertTrue(lock.held)
         b.onState(TaskState.Cancelled)
         assertFalse(lock.held)
-        b.onState(TaskState.Running(2, " "))
+        b.onState(TaskState.Running(2, ""))
         assertTrue(lock.held)
         b.close()
         assertFalse(lock.held)
@@ -155,15 +155,15 @@ class KeepAwakeTest {
         val lock = FakeLock()
         val shared = SharedWakeLock(lock)
         val a = KeepAwake(shared.lease(), backgroundScope)
-        a.onState(TaskState.Running(1, " "))
+        a.onState(TaskState.Running(1, ""))
         val handoff = shared.lease().also { it.acquire() }
         a.close()
         assertTrue(lock.held)
         val b = KeepAwake(shared.lease(), backgroundScope)
-        b.onState(TaskState.Running(0, " "))
+        b.onState(TaskState.Running(0, ""))
         handoff.release()
         assertTrue(lock.held)
-        // 重复放开(开跑时放过", "协程Until时又放一次)不多算
+        // 重复放开(开跑时放过、协程Until时又放一次)不多算
         handoff.release()
         assertTrue(lock.held)
         b.close()
@@ -177,25 +177,25 @@ class KeepAwakeTest {
         assertEquals(android.os.PowerManager.SCREEN_DIM_WAKE_LOCK, ScreenWakeLock.LEVEL)
     }
 
-    /** 任务的 CPU 锁:开跑前就拿Up,终态后也撑着(结果送达", "账本记OK),Needs you过了宽限照样放开,close 才真正放。 */
+    /** 任务的 CPU 锁:开跑前就拿Up,终态后也撑着(结果送达、账本记OK),Needs you过了宽限照样放开,close 才真正放。 */
     @Test
     fun cpuLeaseHoldsThroughEndButNotWhileWaitingOnUser() = runTest {
         val lock = FakeLock()
         val cpu = KeepAwake(lock, backgroundScope, keepThroughEnd = true)
         cpu.onState(TaskState.Idle)
         assertTrue(lock.held)
-        cpu.onState(TaskState.Running(1, " "))
+        cpu.onState(TaskState.Running(1, ""))
         cpu.onState(TaskState.WaitingInput("要哪一个?"))
         advanceTimeBy(KeepAwake.GRACE_MS + 1)
         runCurrent()
         assertFalse(lock.held)
-        cpu.onState(TaskState.Running(2, " "))
+        cpu.onState(TaskState.Running(2, ""))
         assertTrue(lock.held)
         cpu.onState(TaskState.Succeeded("ok"))
         assertTrue(lock.held)
         cpu.close()
         assertFalse(lock.held)
-        cpu.onState(TaskState.Running(3, " "))
+        cpu.onState(TaskState.Running(3, ""))
         assertFalse(lock.held)
     }
 

@@ -18,7 +18,7 @@ class TaskServiceBriefTest {
         assertFalse(TaskService.EXTRA_CONVERSATION in plain)
     }
 
-    /** 只有Mini apps页面派的活带着页面Value的Mark进任务;别处进来的字(Paste", "Share", "前台转来的)碰巧带着也去掉,不会被当成页面Value。 */
+    /** 只有Mini apps页面派的活带着页面Value的Mark进任务;别处进来的字(Paste、Share、前台转来的)碰巧带着也去掉,不会被当成页面Value。 */
     @Test fun onlyPageAsksCarryPageValueMarks() {
         val asked = "查 " + PageValues.mark("牛奶")
         assertEquals("查 牛奶", TaskService.startExtras(asked, "c1", null, brief = asked).toMap()[TaskService.EXTRA_GOAL])

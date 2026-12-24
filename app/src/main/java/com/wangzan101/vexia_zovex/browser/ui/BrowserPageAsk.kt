@@ -141,12 +141,12 @@ object PageAskCopy {
     fun continuing(title: String): String = tr(R.string.browser_ask_continuing, title)
 }
 
-/** Resume聊时顶Up那句里的Conversations名:去掉WebSpeak明", "Quoted这些,只取第一行,超长时截到 [TITLE_MAX] 个单元,不把一个字符切成两半。 */
+/** Resume聊时顶Up那句里的Conversations名:去掉WebSpeak明、Quoted这些,只取第一行,超长时截到 [TITLE_MAX] 个单元,不把一个字符切成两半。 */
 internal fun pageAskTitle(raw: String?): String = ChatCopy.plainTitle(AttachedPage.words(raw.orEmpty())).takeWhole(TITLE_MAX)
 
 /**
  * Browser页Up对着这一页问 Vexia Zovex 的Status:这一页接着哪个Conversations([conversationId],同一页or同一网站Recent问过的,见 [PageConversations];
- * 选了「New chat」时 [fresh])", "底部那一块开着None([open])", "Input框里的字和带Up的选Chinese字;那个Conversations里此刻的任务([run]", "[card])
+ * 选了「New chat」时 [fresh])、底部那一块开着None([open])、Input框里的字和带Up的选Chinese字;那个Conversations里此刻的任务([run]、[card])
  * 和Conversations的来回([thread],和Floating capsule的Conversations卡片同一套排法)。
  * Send去的第一句带Up这一页的Speak明([AttachedPage]),页面借给那个任务([UserBrowser.lend]);任务在跑时Speak的话是插话(Answer提问时是Answer),
  * 都走任务Server现有的入口。只在主线程用。
@@ -169,7 +169,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         private set
     var fresh by mutableStateOf(false)
     var open by mutableStateOf(false)
-    var draft by mutableStateOf(" ")
+    var draft by mutableStateOf("")
     var selection by mutableStateOf<String?>(null)
     /** 点了TextChooseMenu里的「问 Vexia Zovex」:Input框要拿焦点(每次加一)。 */
     var focusAsk by mutableIntStateOf(0)
@@ -236,7 +236,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
                 val text = sel?.let { browser.pageInfo()?.let { p -> AttachedPage.compose(p.copy(selection = it), words) } } ?: words
                 TaskService.start(context, text, live.conversationId, messageId = UUID.randomUUID().toString())
             }
-            draft = " "
+            draft = ""
             selection = null
             return
         }
@@ -247,7 +247,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         browser.lend(id)
         TaskService.start(context, AttachedPage.compose(page.copy(selection = sel), words), id)
         if (origin != null) scope.launch(Dispatchers.IO) { runCatching { store.setPageOrigin(id, origin) } }
-        draft = " "
+        draft = ""
         selection = null
         fresh = false
         started = true
@@ -350,7 +350,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
 
     private fun appLabel(pkg: String): String = appLabels.getOrPut(pkg) { ConfirmationNotifier.appLabel(context, pkg) }
 
-    /** 面板", "Small卡片Up的按钮:都走任务Server现有的动作,带着那件事的编号。 */
+    /** 面板、Small卡片Up的按钮:都走任务Server现有的动作,带着那件事的编号。 */
     val actions = object : CardActions {
         override fun collapse() { open = false }
         override fun stop(runKey: String) = TaskService.cancel(context, runKey)
@@ -451,8 +451,8 @@ class PageFrame(context: Context, private val onTouch: () -> Unit, private val o
 }
 
 /**
- * 盖在WebUp的那几样(放在Web区域的 Box 里):干活时四周的光边;You在页面Up动手", "Vexia Zovex Pause时顶Up一条「Resume」;
- * 面板开着时Down半截的Conversations面板([PagePanel]),收着", "那件事还没Until时底部的Small卡片([PageCard])。平时的Input条不在这里(在WebDown面)。
+ * 盖在WebUp的那几样(放在Web区域的 Box 里):干活时四周的光边;You在页面Up动手、Vexia Zovex Pause时顶Up一条「Resume」;
+ * 面板开着时Down半截的Conversations面板([PagePanel]),收着、那件事还没Until时底部的Small卡片([PageCard])。平时的Input条不在这里(在WebDown面)。
  */
 @Composable
 fun BoxScope.PageAskOverlay(chat: PageChat, site: String, pageTitle: String) {
@@ -590,9 +590,9 @@ private val PanelShape = VexiaZovexShapes.SheetTop
 private val CardShape = VexiaZovexShapes.Card
 
 /**
- * 半屏Conversations面板:盖在WebDown半截,Up面露出来的Web就是 Vexia Zovex 正在Actions的那一页。顶Up是网站名", "「From this page · 页面Title」", "
+ * 半屏Conversations面板:盖在WebDown半截,Up面露出来的Web就是 Vexia Zovex 正在Actions的那一页。顶Up是网站名、「From this page · 页面Title」、
  * 「Open in chat」和Collapse;Medium间是这个Conversations的来回(和Floating capsule的Conversations卡片同一套排法);干活MediumDown面是步骤,标出那一步在Web还是 App Up;
- * 要You点的按钮(Answer的选项", "Approve", "接手", "Resume)固定在Down面;最Down面是Input框:在跑时Speak的话是插话(Right边Stop键),Vexia Zovex 问You时是Answer,
+ * 要You点的按钮(Answer的选项、Approve、接手、Resume)固定在Down面;最Down面是Input框:在跑时Speak的话是插话(Right边Stop键),Vexia Zovex 问You时是Answer,
  * Until后是在这一页Up接着问。页面在You手Up(接手Medium)时是「Done」。
  */
 @Composable
@@ -693,7 +693,7 @@ fun PageCard(chat: PageChat, modifier: Modifier = Modifier) {
     }
 }
 
-/** You在页面Up动手", "Vexia Zovex Stop时顶Up那一条:「You在Actions，Vexia Zovex Paused · Resume」。 */
+/** You在页面Up动手、Vexia Zovex Stop时顶Up那一条:「You在Actions，Vexia Zovex Paused · Resume」。 */
 @Composable
 fun PausedBanner(onResume: () -> Unit, modifier: Modifier = Modifier) {
     Row(

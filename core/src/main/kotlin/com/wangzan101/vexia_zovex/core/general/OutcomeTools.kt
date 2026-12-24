@@ -21,7 +21,7 @@ import com.wangzan101.vexia_zovex.core.tool.str
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** 做不成", "问Useror交给User的Tools:结果里带给循环的 [Outcome]。 */
+/** 做不成、问Useror交给User的Tools:结果里带给循环的 [Outcome]。 */
 internal object EndNotDone : AgentTool {
     override val verb = Verb.EndNotDone
     override val label = "Explain why it didn’t work"

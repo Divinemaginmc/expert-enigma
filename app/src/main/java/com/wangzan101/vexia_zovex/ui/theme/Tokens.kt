@@ -7,16 +7,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** 词标「Vexia Zovex」统一用这个字重:比Title轻一档,顶栏", "Sidebar", "Answer头看起来是同一个Name。 */
+/** 词标「Vexia Zovex」统一用这个字重:比Title轻一档,顶栏、Sidebar、Answer头看起来是同一个Name。 */
 val WordmarkWeight = FontWeight.Medium
 
-/** 字号与字重。只定LargeSmall", "字重", "行High,颜色由用的地方给。 */
+/** 字号与字重。只定LargeSmall、字重、行High,颜色由用的地方给。 */
 object VexiaZovexType {
-    /** LargeTitle:空Status", "欢迎页。 */
+    /** LargeTitle:空Status、欢迎页。 */
     val LargeTitle = TextStyle(fontSize = 28.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold)
     /** 页面Title:顶栏。 */
     val Title = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
-    /** 正文", "行Title。 */
+    /** 正文、行Title。 */
     val Body = TextStyle(fontSize = 15.5.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal)
     /** 卡片Title等需要强调的正文。 */
     val BodyStrong = TextStyle(fontSize = 15.5.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
@@ -24,13 +24,13 @@ object VexiaZovexType {
     val Caption = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal)
     /** 分组SmallTitle。 */
     val Label = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
-    /** Notes", "页脚。 */
+    /** Notes、页脚。 */
     val Hint = TextStyle(fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Normal)
     /** Line end的Value。 */
     val Value = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)
-    /** 徽标", "标签", "极Small的计数。 */
+    /** 徽标、标签、极Small的计数。 */
     val Micro = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Normal)
-    /** 超Large数字:总量", "CAPTCHA等展示用Large数字。 */
+    /** 超Large数字:总量、CAPTCHA等展示用Large数字。 */
     val Display = TextStyle(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
 }
 
@@ -63,18 +63,18 @@ object VexiaZovexSize {
 
 /** 圆角。 */
 object VexiaZovexRadius {
-    /** 极Small:徽标", "圆点。 */
+    /** 极Small:徽标、圆点。 */
     val Micro = 4.dp
     val BubbleTail = 6.dp
     val Tile = 9.dp
-    /** Small卡片", "Images", "芯片。 */
+    /** Small卡片、Images、芯片。 */
     val Chip = 12.dp
     val Button = 14.dp
     val Card = 16.dp
     val Bubble = 20.dp
-    /** Chat里User", "Answer气泡的圆角。 */
+    /** Chat里User、Answer气泡的圆角。 */
     val ChatBubble = 16.dp
-    /** Large卡片", "Conversations框", "底部弹窗。 */
+    /** Large卡片、Conversations框、底部弹窗。 */
     val Sheet = 24.dp
 }
 
@@ -84,11 +84,11 @@ object VexiaZovexShapes {
     val Card = RoundedCornerShape(VexiaZovexRadius.Card)
     val Chip = RoundedCornerShape(VexiaZovexRadius.Chip)
     val Sheet = RoundedCornerShape(VexiaZovexRadius.Sheet)
-    /** 底部弹窗:Up面两个角圆", "Down面直角。 */
+    /** 底部弹窗:Up面两个角圆、Down面直角。 */
     val SheetTop = RoundedCornerShape(topStart = VexiaZovexRadius.Bubble, topEnd = VexiaZovexRadius.Bubble)
     /** UserMessages气泡:四角一样,和卡片同一种圆角;谁Speak的靠颜色和LeftRight分。 */
     val UserBubble = RoundedCornerShape(VexiaZovexRadius.ChatBubble)
-    /** Vexia Zovex 的Answer:四角一样,和User气泡", "Down面的任务卡片", "Files卡片一致。 */
+    /** Vexia Zovex 的Answer:四角一样,和User气泡、Down面的任务卡片、Files卡片一致。 */
     val AnswerBubble = RoundedCornerShape(VexiaZovexRadius.ChatBubble)
     val Button = RoundedCornerShape(VexiaZovexRadius.Button)
     val Tile = RoundedCornerShape(VexiaZovexRadius.Tile)

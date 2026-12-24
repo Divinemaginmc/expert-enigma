@@ -17,7 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 分发器判动作效果:异步Update再看一次", "Port等过就不再等", "多花的Time有Up限", "changed 跟着效果走。 */
+/** 分发器判动作效果:异步Update再看一次、Port等过就不再等、多花的Time有Up限、changed 跟着效果走。 */
 class ToolDispatcherEffectTest {
     private fun call(name: String, args: String = "{}") = Part.ToolCall("c1", name, args)
     private fun JsonObject.kind() = this["effect"]!!.jsonObject["kind"]!!.jsonPrimitive.content
@@ -43,14 +43,14 @@ class ToolDispatcherEffectTest {
 
     @Test fun asyncUpdateIsCaughtByTheRecheck() = runTest {
         val s = LateScreen({ currentTime }, page("列表", "一", "二"), page("Details", "价格", "加入购物车", "评价"), afterMs = EffectTuning.RECHECK_MS / 2)
-        val r = toolDispatcher(s).execute(call("phone_tap", " ""{"x":500,"y":500}" ""))
+        val r = toolDispatcher(s).execute(call("phone_tap", """{"x":500,"y":500}"""))
         assertEquals("done", r.content.kind())
         assertEquals(true, r.changed)
     }
 
     @Test fun actionRecordsTheSourceAppWhenTheScreenChangesApps() = runTest {
         val s = LateScreen({ currentTime }, page("列表"), page("Settings").copy(packageName = "com.android.settings"), afterMs = 0)
-        val r = toolDispatcher(s, inlineScreen = false).execute(call("phone_tap", " ""{"x":500,"y":500}" ""))
+        val r = toolDispatcher(s, inlineScreen = false).execute(call("phone_tap", """{"x":500,"y":500}"""))
         assertEquals("place_changed", r.content.kind())
         assertEquals("com.x", r.record["actionApp"]?.jsonPrimitive?.content)
         assertEquals(null, r.content["actionApp"])
@@ -59,23 +59,23 @@ class ToolDispatcherEffectTest {
     // 动作之后New出现「到Up限了」的Notes:结果里写 limitReached 和Stop的Notes;动作前就在屏Up的Speak明Text不算
     @Test fun limitNoticeAfterTheActionIsReported() = runTest {
         val s = LateScreen({ currentTime }, page("职位Details", "立即Communication"), page("职位Details", "立即Communication", "今日Communication次数已用完，Tomorrow再来吧"), afterMs = 0)
-        val c = toolDispatcher(s).execute(call("phone_tap", " ""{"x":500,"y":500}" "")).content
+        val c = toolDispatcher(s).execute(call("phone_tap", """{"x":500,"y":500}""")).content
         assertEquals("今日Communication次数已用完，Tomorrow再来吧", c["limitReached"]!!.jsonPrimitive.content)
         assertTrue(c["hint"]!!.jsonPrimitive.content.contains("stop here"))
         val faq = LateScreen({ currentTime }, page("常见问题", "次数已达Up限怎么办"), page("常见问题", "次数已达Up限怎么办", "答案"), afterMs = 0)
-        assertEquals(null, toolDispatcher(faq).execute(call("phone_tap", " ""{"x":500,"y":500}" "")).content["limitReached"])
+        assertEquals(null, toolDispatcher(faq).execute(call("phone_tap", """{"x":500,"y":500}""")).content["limitReached"])
     }
 
-    // Notes条来得晚一点(第一次看None", "重看时才有)也算
+    // Notes条来得晚一点(第一次看None、重看时才有)也算
     @Test fun lateLimitToastIsCaughtByTheRecheck() = runTest {
         val s = LateScreen({ currentTime }, page("列表"), page("列表", "Actions过于频繁，请稍后再试"), afterMs = EffectTuning.RECHECK_MS / 2)
-        val c = toolDispatcher(s).execute(call("phone_tap", " ""{"x":500,"y":500}" "")).content
+        val c = toolDispatcher(s).execute(call("phone_tap", """{"x":500,"y":500}""")).content
         assertEquals("Actions过于频繁，请稍后再试", c["limitReached"]!!.jsonPrimitive.content)
     }
 
     @Test fun stillNothingAfterTheRecheckIsNoEffect() = runTest {
         val s = LateScreen({ currentTime }, page("列表"), page("列表"), afterMs = 0)
-        val r = toolDispatcher(s).execute(call("phone_tap", " ""{"x":500,"y":500}" ""))
+        val r = toolDispatcher(s).execute(call("phone_tap", """{"x":500,"y":500}"""))
         assertEquals("no_effect", r.content.kind())
         assertEquals(false, r.changed)
     }
@@ -91,7 +91,7 @@ class ToolDispatcherEffectTest {
         val d = toolDispatcher(s)
         assertEquals("unusable", d.execute(call("phone_observe")).content["treeQuality"]!!.jsonPrimitive.content)
         empty = false
-        val c = d.execute(call("phone_tap", " ""{"x":500,"y":500}" "")).content
+        val c = d.execute(call("phone_tap", """{"x":500,"y":500}""")).content
         assertEquals("no_effect", c.kind())
         assertEquals(null, c["effect"]!!.jsonObject["treeBlind"])
     }
@@ -125,7 +125,7 @@ class ToolDispatcherEffectTest {
         val start = currentTime
         val c = d.execute(call("phone_back")).content
         val spent = currentTime - start
-        // 动作前看一眼", "动作后的判断各有Up限
+        // 动作前看一眼、动作后的判断各有Up限
         assertTrue("spent $spent", spent <= EffectTuning.PROBE_MS + EffectTuning.BUDGET_MS)
         assertEquals("small_change", c.kind())
     }

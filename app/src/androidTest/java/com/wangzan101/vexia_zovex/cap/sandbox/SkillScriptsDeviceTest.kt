@@ -62,7 +62,7 @@ class SkillScriptsDeviceTest {
         assertEquals(r.toString(), "0", r.s("exitCode"))
     }
 
-    /** 两页", "每页一行Text的最Small PDF(Helvetica,None压缩),由Test当场Generate。 */
+    /** 两页、每页一行Text的最Small PDF(Helvetica,None压缩),由Test当场Generate。 */
     private fun samplePdf(vararg pages: String): ByteArray {
         val objs = mutableListOf<String>()
         val kids = pages.indices.joinToString(" ") { "${3 + it * 2} 0 R" }

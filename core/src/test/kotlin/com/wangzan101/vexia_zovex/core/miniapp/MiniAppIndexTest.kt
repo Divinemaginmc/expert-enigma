@@ -22,7 +22,7 @@ class MiniAppIndexTest {
 
     private fun ids(text: String) = text.lines().map { it.substringBefore(" · ") }
 
-    // 前台那一份(E3):只要Name和 forVexiaZovex,不给 id", "不给行数;别人写的照样另起一段", "套不可信Mark
+    // 前台那一份(E3):只要Name和 forVexiaZovex,不给 id、不给行数;别人写的照样另起一段、套不可信Mark
     @Test fun deskListsNamesAndForVexiaZovexOnly() {
         val apps = listOf(
             app("ledger-3f9a", "账本", "UserSpeak花了多少钱时用「记一笔」", linkedMapOf("entries" to 312), updatedMs = 2 * day),
@@ -110,7 +110,7 @@ class MiniAppIndexTest {
         assertEquals(((40 - shown + 1)..40).toSet(), kept)
     }
 
-    // 预算管的是这段在请求里的LargeSmall：连开局Context的外壳一起不超过预算。id 带随机尾巴", "UpdateTime相同时按 id 排，
+    // 预算管的是这段在请求里的LargeSmall：连开局Context的外壳一起不超过预算。id 带随机尾巴、UpdateTime相同时按 id 排，
     // 放进去的组合每次不同，剩Down的余量也不同；Use多少种 id 都不能因为外壳超出去
     @Test fun budgetCountsTheEnvelopeItIsSentIn() {
         val samples = listOf("账本" to "UserSpeak花了多少钱时用「记一笔」", "价格盯梢" to "User问价格变了None时用「最New价」",

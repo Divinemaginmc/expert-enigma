@@ -23,8 +23,8 @@ import org.junit.Test
 private fun text(s: String) = ModelReply(listOf(Part.Text(s)), StopReason.EndTurn, null)
 
 private val CRITERIA = Criteria(listOf("AnswerPackage含Current电量百分比且From屏幕"), "read", fallback = false)
-private const val PASS = " ""{"checks": [{"criterion": "AnswerPackage含Current电量百分比且From屏幕", "status": "met", "quote": "86%"}], "verdict": "pass", "reason": "屏Up有 86%"}" ""
-private const val FAIL = " ""{"checks": [{"criterion": "AnswerPackage含Current电量百分比且From屏幕", "status": "unmet", "quote": null}], "verdict": "fail", "reason": "屏UpNone电量"}" ""
+private const val PASS = """{"checks": [{"criterion": "AnswerPackage含Current电量百分比且From屏幕", "status": "met", "quote": "86%"}], "verdict": "pass", "reason": "屏Up有 86%"}"""
+private const val FAIL = """{"checks": [{"criterion": "AnswerPackage含Current电量百分比且From屏幕", "status": "unmet", "quote": null}], "verdict": "fail", "reason": "屏UpNone电量"}"""
 
 private fun evidence(
     fresh: String = "Current App:com.android.settings\n电池\n86%\n正在充电",
@@ -43,7 +43,7 @@ class VerifierTest {
         assertEquals(1, msgs.size)
         assertEquals(Role.User, msgs.single().role)
         val body = (msgs.single().parts.single() as Part.Text).text
-        // 只有目标", "Standard", "Answer", "证据,None干活Model的历史和思考
+        // 只有目标、Standard、Answer、证据,None干活Model的历史和思考
         assertTrue(body, "查电量" in body && "AnswerPackage含Current电量百分比且From屏幕" in body && "电量 86%" in body && "正在充电" in body)
         assertTrue(body, "phone_launch_app(com.android.settings)" in body)
         assertTrue(body, "HISTORY_MARKER" !in body && "BASE" !in body)
@@ -90,7 +90,7 @@ class VerifierTest {
         assertEquals(Verdict.Fail, v.verdict)
         assertEquals(listOf("AnswerPackage含Current电量百分比且From屏幕"), v.unmet)
         // Speak pass 却有一条 unmet:按 fail 算
-        val mixed = " ""{"checks": [{"criterion": "a", "status": "met", "quote": "86%"}, {"criterion": "b", "status": "unmet"}], "verdict": "pass", "reason": " "}" ""
+        val mixed = """{"checks": [{"criterion": "a", "status": "met", "quote": "86%"}, {"criterion": "b", "status": "unmet"}], "verdict": "pass", "reason": ""}"""
         val v2 = Verifier(FakeModel(text(mixed)), null).verify("查电量", CRITERIA, "电量 86%\n依据: 「86%」", evidence())
         assertEquals(Verdict.Fail, v2.verdict)
         assertEquals(listOf("b"), v2.unmet)
@@ -98,20 +98,20 @@ class VerifierTest {
 
     @Test fun protectedScreenCannotVerify() = runTest {
         val m = FakeModel()
-        val v = Verifier(m, null).verify("查余额", CRITERIA, "余额 10 元\n依据: 「10 元」", evidence(fresh = " ", protected = true))
+        val v = Verifier(m, null).verify("查余额", CRITERIA, "余额 10 元\n依据: 「10 元」", evidence(fresh = "", protected = true))
         assertEquals(Verdict.CannotVerify, v.verdict)
         assertTrue(v.reason, "防截屏" in v.reason)
         assertTrue(m.requests.isEmpty()) // None可看的东西,不调Model
         // 前几屏有Text时照常Check
         val m2 = FakeModel(text(PASS))
-        val v2 = Verifier(m2, null).verify("查电量", CRITERIA, "电量 86%\n依据: 「86%」", evidence(fresh = " ", recent = listOf("86%"), protected = true))
+        val v2 = Verifier(m2, null).verify("查电量", CRITERIA, "电量 86%\n依据: 「86%」", evidence(fresh = "", recent = listOf("86%"), protected = true))
         assertEquals(Verdict.Pass, v2.verdict)
     }
 
     @Test fun garbageOutputCannotVerify() = runTest {
         val garbage = Verifier(FakeModel(text("我觉得没问题")), null).verify("查电量", CRITERIA, "电量 86%\n依据: 「86%」", evidence())
         assertEquals(Verdict.CannotVerify, garbage.verdict)
-        val badVerdict = Verifier(FakeModel(text(" ""{"checks": [], "verdict": "maybe"}" "")), null).verify("查电量", CRITERIA, "电量 86%\n依据: 「86%」", evidence())
+        val badVerdict = Verifier(FakeModel(text("""{"checks": [], "verdict": "maybe"}""")), null).verify("查电量", CRITERIA, "电量 86%\n依据: 「86%」", evidence())
         assertEquals(Verdict.CannotVerify, badVerdict.verdict)
         val error = Verifier(FakeModel(ModelError.Server(500)), null).verify("查电量", CRITERIA, "电量 86%\n依据: 「86%」", evidence())
         assertEquals(Verdict.CannotVerify, error.verdict)
@@ -185,7 +185,7 @@ class VerifierTest {
         assertEquals(Verdict.CannotVerify, wan.verdict)
     }
 
-    // Conclusion里的数也要在屏Up(题目里的数除外);序号(第N", "前N条", "列表编号)不算要核对的数
+    // Conclusion里的数也要在屏Up(题目里的数除外);序号(第N、前N条、列表编号)不算要核对的数
     @Test fun numbersInAnswerBodyMustBeOnScreen() = runTest {
         val wrong = Verifier(FakeModel(text(PASS)), null).verify(
             "用计算器算 123×456", CRITERIA, "123×456=56089\n依据: 计算器Show 123×456", evidence(fresh = "计算器\n56,088"),
@@ -221,19 +221,19 @@ class VerifierTest {
 
     @Test fun nothingCheckableNeedsAQuotedMetCheckOnScreen() = runTest {
         val noBasis = "OK了\n依据:"
-        val offScreen = " ""{"checks": [{"criterion": "c", "status": "met", "quote": "86%"}], "verdict": "pass", "reason": " "}" ""
+        val offScreen = """{"checks": [{"criterion": "c", "status": "met", "quote": "86%"}], "verdict": "pass", "reason": ""}"""
         assertEquals(Verdict.CannotVerify, Verifier(FakeModel(text(offScreen)), null).verify("t", CRITERIA, noBasis, evidence(fresh = "Search")).verdict)
-        val onScreen = " ""{"checks": [{"criterion": "c", "status": "met", "quote": "Search"}], "verdict": "pass", "reason": " "}" ""
+        val onScreen = """{"checks": [{"criterion": "c", "status": "met", "quote": "Search"}], "verdict": "pass", "reason": ""}"""
         assertEquals(Verdict.Pass, Verifier(FakeModel(text(onScreen)), null).verify("t", CRITERIA, noBasis, evidence(fresh = "Search")).verdict)
     }
 
     @Test fun checksMustCoverEveryCriterion() = runTest {
         val two = Criteria(listOf("a", "b"), "read", false)
-        val empty = " ""{"checks": [], "verdict": "pass", "reason": "都对"}" ""
+        val empty = """{"checks": [], "verdict": "pass", "reason": "都对"}"""
         assertEquals(Verdict.CannotVerify, Verifier(FakeModel(text(empty)), null).verify("查电量", CRITERIA, "电量 86%\n依据: 「86%」", evidence()).verdict)
-        val one = " ""{"checks": [{"criterion": "a", "status": "met", "quote": "86%"}], "verdict": "pass", "reason": " "}" ""
+        val one = """{"checks": [{"criterion": "a", "status": "met", "quote": "86%"}], "verdict": "pass", "reason": ""}"""
         assertEquals(Verdict.CannotVerify, Verifier(FakeModel(text(one)), null).verify("查电量", two, "电量 86%\n依据: 「86%」", evidence()).verdict)
-        val failNoReason = " ""{"checks": [{"criterion": "a", "status": "met", "quote": "86%"}], "verdict": "fail", "reason": " "}" ""
+        val failNoReason = """{"checks": [{"criterion": "a", "status": "met", "quote": "86%"}], "verdict": "fail", "reason": ""}"""
         val f = Verifier(FakeModel(text(failNoReason)), null).verify("查电量", CRITERIA, "电量 86%\n依据: 「86%」", evidence())
         assertEquals(Verdict.Fail, f.verdict)
         assertEquals(Verifier.FAIL_WITHOUT_REASON, f.reason)
@@ -273,7 +273,7 @@ class VerifierTest {
     }
 
     @Test fun definitiveNoneOnScreenPassesGrounding() = runTest {
-        val met = " ""{"checks": [{"criterion": "c", "status": "met", "quote": "未Search到相关User"}], "verdict": "pass", "reason": "屏Up明确None"}" ""
+        val met = """{"checks": [{"criterion": "c", "status": "met", "quote": "未Search到相关User"}], "verdict": "pass", "reason": "屏Up明确None"}"""
         val v = Verifier(FakeModel(text(met)), null).verify(
             "查知乎User zq9x7k 的关注者数", CRITERIA, "知乎UpNone这个User。\n依据: User分类结果页Show「未Search到相关User」",
             evidence(fresh = "Current App:com.zhihu.android\nUser\n未Search到相关User"),
@@ -282,8 +282,8 @@ class VerifierTest {
     }
 
     private val chatCriteria = Criteria(listOf("回应User的问候"), "chat", fallback = false)
-    private val noApp = Evidence(freshOf(" "), null, EvidenceLedger(), emptyList(), protected = false, appOpened = false)
-    private val metNoQuote = " ""{"checks": [{"criterion": "回应User的问候", "status": "met", "quote": null}], "verdict": "pass", "reason": "Answer切题"}" ""
+    private val noApp = Evidence(freshOf(""), null, EvidenceLedger(), emptyList(), protected = false, appOpened = false)
+    private val metNoQuote = """{"checks": [{"criterion": "回应User的问候", "status": "met", "quote": null}], "verdict": "pass", "reason": "Answer切题"}"""
 
     @Test fun noAppAnswerIsNotHeldToScreenEvidence() = runTest {
         val m = FakeModel(text(metNoQuote))
@@ -301,8 +301,8 @@ class VerifierTest {
     }
 
     @Test fun openedAppWithEmptyScreenKeepsBackstop() = runTest {
-        // Open过 App", "只是此刻读不到字:照旧兜底,不当成「None屏幕」
-        val e = Evidence(freshOf(" "), null, EvidenceLedger(), emptyList(), protected = false, appOpened = true)
+        // Open过 App、只是此刻读不到字:照旧兜底,不当成「None屏幕」
+        val e = Evidence(freshOf(""), null, EvidenceLedger(), emptyList(), protected = false, appOpened = true)
         val v = Verifier(FakeModel(text(metNoQuote)), null).verify("YouOK", chatCriteria, "YouOK\n依据:Conversations", e)
         assertEquals(Verdict.CannotVerify, v.verdict)
     }

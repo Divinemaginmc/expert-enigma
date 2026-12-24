@@ -5,7 +5,7 @@ import com.wangzan101.vexia_zovex.core.safety.gate.ConfirmationGate
 
 /**
  * 一个任务自己的审批Settings:自主与否是开工时取全局的,之后跟着Phone control里的「Autonomous mode」变([set])。
- * 询问时Pay", "打Phone", "UninstallorClear App 先问;自主时这些也不问。
+ * 询问时Pay、打Phone、UninstallorClear App 先问;自主时这些也不问。
  */
 class RunApproval(startAutonomous: Boolean) : ApprovalSettings {
     /** 开工时就是自主:这个任务None确认关卡,也不给 request_confirmation;Medium途关掉自主留给Next match任务。 */
@@ -30,9 +30,9 @@ class ApprovalControl(private val store: ApprovalStore) {
     private val runs = mutableSetOf<RunApproval>()
 
     /**
-     * [alwaysAsk] 为 true 的任务不管开关,一律按询问开工", "也不跟着开关变(别人写的字不能让 Vexia Zovex 不问就动手)。两种:
+     * [alwaysAsk] 为 true 的任务不管开关,一律按询问开工、也不跟着开关变(别人写的字不能让 Vexia Zovex 不问就动手)。两种:
      * - Computer经 MCP 交来的任务:Pay这一步在这类任务里永远不做(审批判定对非Phone发起的一律Refuse),远端None办法让它放行。
-     * - Conversations里有Notifications提醒的任务(见 [com.wangzan101.vexia_zovex.core.agent.NoticeTurn]):Conversations里带着别人写的字,Pay", "打Phone这些照样先问User。
+     * - Conversations里有Notifications提醒的任务(见 [com.wangzan101.vexia_zovex.core.agent.NoticeTurn]):Conversations里带着别人写的字,Pay、打Phone这些照样先问User。
      */
     @Synchronized fun start(alwaysAsk: Boolean = false): RunApproval =
         if (alwaysAsk) RunApproval(false) else RunApproval(store.autonomous.value).also { runs += it }

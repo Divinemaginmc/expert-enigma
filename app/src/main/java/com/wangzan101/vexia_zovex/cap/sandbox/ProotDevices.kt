@@ -5,8 +5,8 @@ import java.io.File
 
 /**
  * PRoot 里能看到的 /dev。不绑整个 /dev:`/dev/socket/`(比如 dnsproxyd,经它能让系统替Sandbox做域名解析)
- * 和 binder Device(`/dev/binder`", "`/dev/hwbinder`", "`/dev/vndbinder`,经系统Server能把Data带出去)
- * 都能绕过Offline,所以只绑Down面这些字符Device;`/dev/fd`", "`/dev/stdin` 等在根Files系统里建成指向 /proc 的符号链接。
+ * 和 binder Device(`/dev/binder`、`/dev/hwbinder`、`/dev/vndbinder`,经系统Server能把Data带出去)
+ * 都能绕过Offline,所以只绑Down面这些字符Device;`/dev/fd`、`/dev/stdin` 等在根Files系统里建成指向 /proc 的符号链接。
  */
 object ProotDevices {
     /** 宿主Up存在才绑;同一路径绑到Sandbox里同一Location。 */

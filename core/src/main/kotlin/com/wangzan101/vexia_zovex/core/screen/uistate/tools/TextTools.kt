@@ -39,7 +39,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.withPortRef
 
 private const val KEYCODE_ENTER = 66
 
-/** Input", "Clear另收的参数:一个点的坐标(ref 也可以是View image找到的 @vN),树读不到Input框时直接往那一点Type。 */
+/** Input、Clear另收的参数:一个点的坐标(ref 也可以是View image找到的 @vN),树读不到Input框时直接往那一点Type。 */
 private val POINT_ARGS = mapOf(
     "x" to int("Instead of a ref: the input box's point (e.g. a visibleText center), tapped before typing. $COORD", 0, 999),
     "y" to int(COORD, 0, 999),
@@ -72,7 +72,7 @@ private suspend fun aim(a: Args, ctx: ToolContext): Pair<FieldAim?, ToolExecutio
     return FieldAim.Ref(ref) to null
 }
 
-/** 往View image找到的点UpType", "Clear时结果里写Up找的是什么;没佐证的点标出来。 */
+/** 往View image找到的点UpType、Clear时结果里写Up找的是什么;没佐证的点标出来。 */
 private fun located(ctx: ToolContext, aim: FieldAim?, r: ToolExecution): ToolExecution {
     val ref = (aim as? FieldAim.Point)?.located ?: return r
     val info = ctx.locatedInfo[ref] ?: return r
@@ -179,5 +179,5 @@ internal class ClearText(f: ScreenFamily) : ScreenTool(f, "clear_text") {
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) = refTarget(o, r, ctx.lastSnapshot) ?: pointTarget(o)
 }
 
-/** 往坐标点UpType", "Clear时动作清单里写的对象。 */
+/** 往坐标点UpType、Clear时动作清单里写的对象。 */
 private fun pointTarget(o: JsonObject): String? = o["x"]?.let { x -> "${x},${o["y"]}" }

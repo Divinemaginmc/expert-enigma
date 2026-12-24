@@ -70,15 +70,15 @@ class RelayGatewayIntegrationTest {
             repeat(5) { assertEquals(401, post("{}", "anonymous-client", caller = "203.0.113.9").first) }
             assertEquals(429, post("{}", "anonymous-client", caller = "203.0.113.9").first)
             // A locked-out caller learns nothing, not even with the right token; other callers are unaffected.
-            assertEquals(429, post(" ""{"jsonrpc":"2.0","id":0,"method":"tools/list"}" "", caller = "203.0.113.9").first)
-            assertEquals(200, post(" ""{"jsonrpc":"2.0","id":0,"method":"tools/list"}" "").first)
+            assertEquals(429, post("""{"jsonrpc":"2.0","id":0,"method":"tools/list"}""", caller = "203.0.113.9").first)
+            assertEquals(200, post("""{"jsonrpc":"2.0","id":0,"method":"tools/list"}""").first)
             assertEquals(401, post("{}", pairing.deviceToken).first)
             assertEquals(401, post("{}", "usb-only-token").first)
-            val init = post(" ""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"remote-check","version":"1"}}}" "")
+            val init = post("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"remote-check","version":"1"}}}""")
             assertEquals(200, init.first); assertTrue(init.second.contains("2025-11-25"))
-            val tools = post(" ""{"jsonrpc":"2.0","id":2,"method":"tools/list"}" "")
+            val tools = post("""{"jsonrpc":"2.0","id":2,"method":"tools/list"}""")
             assertEquals(200, tools.first); assertTrue(tools.second.contains("vexia_zovex_send"))
-            val send = post(" ""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"vexia_zovex_send","arguments":{"text":"test remote dispatch"}}}" "")
+            val send = post("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"vexia_zovex_send","arguments":{"text":"test remote dispatch"}}}""")
             assertEquals(200, send.first)
             val sent = Json.parseToJsonElement(send.second).jsonObject["result"]!!.jsonObject
             assertFalse(send.second, sent["isError"]!!.jsonPrimitive.boolean)
@@ -88,9 +88,9 @@ class RelayGatewayIntegrationTest {
             assertTrue(endpoints.activity.value.recentClients > 0)
             // Down面 CLI 查的 t1 经网关由任务 API 开(MCP 不再直接开任务)
             val started = http.newCall(Request.Builder().url("$base/api/v1/tasks").header("Authorization", "Bearer ${phoneToken.get()}")
-                .header("X-Forwarded-For", "198.51.100.7").post(" ""{"goal":"test remote dispatch"}" "".toRequestBody("application/json".toMediaType()))
+                .header("X-Forwarded-For", "198.51.100.7").post("""{"goal":"test remote dispatch"}""".toRequestBody("application/json".toMediaType()))
                 .build()).execute().use { it.code to it.body!!.string() }
-            assertEquals(started.second, 201, started.first); assertTrue(started.second, started.second.contains("\"task_id\":\"t1\" "))
+            assertEquals(started.second, 201, started.first); assertTrue(started.second, started.second.contains("\"task_id\":\"t1\""))
             tasks.set("t1", TaskState.Succeeded("remote result"))
             // Run the shipped Python CLI through the real Go gateway and Kotlin phone API.
             val tokenFile = tmp.newFile("phone-token").apply { writeText(phoneToken.get()) }
@@ -127,13 +127,13 @@ class RelayGatewayIntegrationTest {
                 .use { Triple(it.code, it.headers, it.body!!.string()) }
             val challenge = http.newCall(Request.Builder().url("$base/mcp").post("{}".toRequestBody("application/json".toMediaType())).build()).execute()
                 .use { assertEquals(401, it.code); it.header("WWW-Authenticate")!! }
-            assertEquals("Bearer resource_metadata=\"$base/.well-known/oauth-protected-resource\" ", challenge)
+            assertEquals("Bearer resource_metadata=\"$base/.well-known/oauth-protected-resource\"", challenge)
             val resource = Json.parseToJsonElement(get("/.well-known/oauth-protected-resource/mcp").third).jsonObject
             assertEquals(base, resource["authorization_servers"]!!.jsonArray.single().jsonPrimitive.content)
             val meta = Json.parseToJsonElement(get("/.well-known/oauth-authorization-server").third).jsonObject
             val redirect = "https://claude.ai/api/mcp/auth_callback"
             val client = http.newCall(Request.Builder().url(meta["registration_endpoint"]!!.jsonPrimitive.content)
-                .post(" ""{"client_name":"Claude","redirect_uris":["$redirect"]}" "".toRequestBody("application/json".toMediaType())).build()).execute()
+                .post("""{"client_name":"Claude","redirect_uris":["$redirect"]}""".toRequestBody("application/json".toMediaType())).build()).execute()
                 .use { assertEquals(201, it.code); Json.parseToJsonElement(it.body!!.string()).jsonObject["client_id"]!!.jsonPrimitive.content }
             val verifier = "v".repeat(64)
             val auth = listOf("client_id" to client, "redirect_uri" to redirect, "response_type" to "code",
@@ -152,7 +152,7 @@ class RelayGatewayIntegrationTest {
                 .add("redirect_uri", redirect).add("code_verifier", verifier).build()).build()).execute()
                 .use { assertEquals(200, it.code); Json.parseToJsonElement(it.body!!.string()).jsonObject }
             val webToken = tokens["access_token"]!!.jsonPrimitive.content
-            val webTools = post(" ""{"jsonrpc":"2.0","id":9,"method":"tools/list"}" "", webToken)
+            val webTools = post("""{"jsonrpc":"2.0","id":9,"method":"tools/list"}""", webToken)
             assertEquals(200, webTools.first); assertTrue(webTools.second.contains("vexia_zovex_send"))
             assertFalse(tmp.root.resolve("relay.json").readText().contains(webToken))
             oauth.remove(client)
@@ -160,7 +160,7 @@ class RelayGatewayIntegrationTest {
             // No gateway update or re-pairing: phone token rotation governs both protocols immediately.
             val oldToken = phoneToken.getAndSet("rotated-phone-common-access-token")
             assertEquals(401, post("{}", oldToken).first)
-            assertEquals(200, post(" ""{"jsonrpc":"2.0","id":5,"method":"tools/list"}" "").first)
+            assertEquals(200, post("""{"jsonrpc":"2.0","id":5,"method":"tools/list"}""").first)
             tokenFile.writeText(phoneToken.get())
             assertTrue(cli("connect")["connected"]!!.jsonPrimitive.boolean)
             val state = tmp.root.resolve("relay.json").readText()

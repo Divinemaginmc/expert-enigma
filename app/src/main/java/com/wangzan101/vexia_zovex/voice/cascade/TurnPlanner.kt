@@ -11,7 +11,7 @@ interface TurnPlanner {
     /** Other partySpeak完一句,决定怎么回。Error由会话当作 [PlannedTurn.Live] 处理。 */
     suspend fun turn(heard: String): PlannedTurn
 
-    /** 我们Speak出口的一段话(Greeting", "选播的句子", "垫话加现Think的Reply),记进计划器的通话Records。 */
+    /** 我们Speak出口的一段话(Greeting、选播的句子、垫话加现Think的Reply),记进计划器的通话Records。 */
     fun said(text: String)
 
     /** 通话Until时由建它的一方调;之后的 [turn] 一律交给Model现Think。 */

@@ -35,9 +35,9 @@ import kotlin.math.roundToInt
  * 也不靠坐标命Medium(命Medium的常是按钮里的Text子元素,要再往Up找)。N 个 describeNode 同时Send,往返只算一轮。
  *
  * 之后:Page.getFrameTree → 每帧 Accessibility.getFullAXTree(frameId)(跨源框架和主文档在同一目标里,按帧取);
- * 只有None障碍树有的候选:DOM.getBoxModel 取框", "DOM.getNodeForLocation 确认在最Up面;
- * 不可点的Text", "Images:DOMDebugger.getEventListeners 看有NoneTap类监Listen器。
- * 整个过程限时 [timeoutMs];超时", "Error都Back [Outcome.Skipped],Calls方照用页面Script的结果。
+ * 只有None障碍树有的候选:DOM.getBoxModel 取框、DOM.getNodeForLocation 确认在最Up面;
+ * 不可点的Text、Images:DOMDebugger.getEventListeners 看有NoneTap类监Listen器。
+ * 整个过程限时 [timeoutMs];超时、Error都Back [Outcome.Skipped],Calls方照用页面Script的结果。
  */
 class ElementProbe(private val session: CdpSession, private val timeoutMs: Long = DEFAULT_TIMEOUT_MS) {
     // 单个Calls的Up限放宽些:总时限先到,整次Discard,而不是某一步超时后带着残缺的Data往Down走
@@ -63,7 +63,7 @@ class ElementProbe(private val session: CdpSession, private val timeoutMs: Long 
 
     private class Skip(message: String) : Exception(message)
 
-    /** [refNodes] 是在页面主环境里求Value", "Back本次编号表元素数组的表达式;[scale] 是 CSS 像素 → 视图像素。 */
+    /** [refNodes] 是在页面主环境里求Value、Back本次编号表元素数组的表达式;[scale] 是 CSS 像素 → 视图像素。 */
     suspend fun enrich(page: ScreenSnapshot, refNodes: String, scale: Double): Outcome {
         val started = System.nanoTime()
         return try {
@@ -129,7 +129,7 @@ class ElementProbe(private val session: CdpSession, private val timeoutMs: Long 
         Outcome.Fused(result, refAnchors, stats)
     }
 
-    /** 主文档", "跨源占位里的框架优先,至多 [MAX_FRAMES] 个(不含主文档)。 */
+    /** 主文档、跨源占位里的框架优先,至多 [MAX_FRAMES] 个(不含主文档)。 */
     private fun framesToRead(input: ElementFusion.Input, frames: List<ElementFusion.Frame>): List<String> {
         val behind = HashSet<String>()
         input.pageIds.forEachIndexed { i, id -> if (id != null && input.page[i].role == "frame") input.owners[id]?.let(behind::add) }
@@ -203,7 +203,7 @@ class ElementProbe(private val session: CdpSession, private val timeoutMs: Long 
     }.getOrElse { if (it is CancellationException) throw it else false }
 
     /**
-     * 取框并做命Medium检测(点取框在 [clip] 里可见部分的Medium心)。坐标按顶层视口理解没命Medium", "而它在框架里时,
+     * 取框并做命Medium检测(点取框在 [clip] 里可见部分的Medium心)。坐标按顶层视口理解没命Medium、而它在框架里时,
      * 再按「框架内坐标 + 框架Content区LeftUp角」试一次:不同Versions的内核对框架里节点给的坐标系可能不同。
      */
     suspend fun place(anchor: Anchor, clip: ElementFusion.Box? = null): Placed? {
@@ -319,7 +319,7 @@ class ElementProbe(private val session: CdpSession, private val timeoutMs: Long 
             }
         }
 
-        // 布尔为真", "三态为 true/mixed", "记号不是 false 的属性名
+        // 布尔为真、三态为 true/mixed、记号不是 false 的属性名
         private fun states(props: JsonArray?): Set<String> {
             val out = HashSet<String>()
             for (p in props.orEmpty()) {

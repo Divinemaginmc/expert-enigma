@@ -21,7 +21,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import com.wangzan101.vexia_zovex.core.screen.uistate.session
 
-/** 不截屏地按Text", "资源 ID or控件类型查询CurrentNone障碍树,结果保留父子线索。 */
+/** 不截屏地按Text、资源 ID or控件类型查询CurrentNone障碍树,结果保留父子线索。 */
 internal object PhoneQuery : PhoneTool {
     override val verb = Verb.Query
     override val risk = Risk.Read
@@ -42,7 +42,7 @@ internal object PhoneQuery : PhoneTool {
     }
 }
 
-/** 一次采集多屏Text。每次Scroll仍Pass子动作入口,因此Cancel", "StatusRecords和动作结果与单步一致。 */
+/** 一次采集多屏Text。每次Scroll仍Pass子动作入口,因此Cancel、StatusRecords和动作结果与单步一致。 */
 internal object PhoneCollect : PhoneTool {
     override val verb = Verb.Collect
     override val risk = Risk.Write

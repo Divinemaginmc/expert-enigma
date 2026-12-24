@@ -26,7 +26,7 @@ class ContextCompressorTest {
         Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.Memory, "Memory", "1. 喜欢摄氏度"))), Author.Vexia Zovex),
     )
 
-    private fun round(name: String, args: String = "{}", result: String = " ""{"ok":true,"changed":true,"pad":"$pad"}" ""): List<Message> {
+    private fun round(name: String, args: String = "{}", result: String = """{"ok":true,"changed":true,"pad":"$pad"}"""): List<Message> {
         val id = "c${++seq}"
         return listOf(
             Message(Role.Assistant, listOf(Part.ToolCall(id, name, args)), Author.Vexia Zovex),
@@ -34,10 +34,10 @@ class ContextCompressorTest {
         )
     }
 
-    private fun taps(n: Int) = (1..n).flatMap { round("phone_tap", " ""{"target":"按钮$it"}" "") }
+    private fun taps(n: Int) = (1..n).flatMap { round("phone_tap", """{"target":"按钮$it"}""") }
 
     @Test fun modelOverrideReachesTheCallerAndMovesTheFirstCompaction() = runTest {
-        val history = head + (1..40).flatMap { round("phone_tap", result = " ""{"pad":"${"x".repeat(1_360)}"}" "") }
+        val history = head + (1..40).flatMap { round("phone_tap", result = """{"pad":"${"x".repeat(1_360)}"}""") }
         assertTrue(uncalibrated(history) in 16_001..18_000)
         suspend fun sent(trigger: Int?): List<Message> {
             val transport = FakeModel(answerReply("ok"), contextTokens = 32_000)
@@ -45,7 +45,7 @@ class ContextCompressorTest {
                 override val capabilities = transport.capabilities.copy(compactionTriggerTokens = trigger)
             }
             val caller = ModelCaller(model, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF, RetryPolicy.NONE, {}, { 0 })
-            caller.reset(" ")
+            caller.reset("")
             caller.ask(history, emptyList(), step = 1)
             return transport.requests.single()
         }
@@ -57,7 +57,7 @@ class ContextCompressorTest {
         // 32K 窗口，Automatic目标 12K；Typed in 16K 触发时目标为 10K。
         val user = Message(Role.User, listOf(Part.Text("x".repeat(26_000))), Author.User)
         val history = listOf(user) + (1..20).flatMap {
-            round("phone_tap", " ""{"target":"ok","note":"${"x".repeat(1_600)}"}" "", "{}")
+            round("phone_tap", """{"target":"ok","note":"${"x".repeat(1_600)}"}""", "{}")
         }
         fun retrySize(trigger: Int?): Int {
             val compressor = ContextCompressor(TOOLS, triggerOverride = trigger)
@@ -129,7 +129,7 @@ class ContextCompressorTest {
     }
 
     @Test fun keepsTheLatestCollectRoundWhole() {
-        val rows = (1..60).joinToString(",") { "\"第${it}行 12月${it % 28 + 1}日\" " }
+        val rows = (1..60).joinToString(",") { "\"第${it}行 12月${it % 28 + 1}日\"" }
         val older = round("phone_collect", "{}", "{\"ok\":true,\"rows\":[\"旧列表\"],\"pad\":\"$pad\"}")
         val latest = round("phone_collect", "{}", "{\"ok\":true,\"complete\":true,\"rows\":[$rows]}")
         val h = head + older + taps(5) + latest + taps(40)
@@ -145,12 +145,12 @@ class ContextCompressorTest {
         // by the progress report, or the user's answer is folded away.
         val ask = listOf(
             Message(Role.Assistant, listOf(
-                Part.ToolCall("p1", "task_progress", " ""{"updates":[]}" ""),
-                Part.ToolCall("a1", "ask_user", " ""{"question":"Continue?"}" ""),
+                Part.ToolCall("p1", "task_progress", """{"updates":[]}"""),
+                Part.ToolCall("a1", "ask_user", """{"question":"Continue?"}"""),
             ), Author.Vexia Zovex),
             Message(Role.Tool, listOf(
-                Part.ToolResult("p1", " ""{"ok":true}" "", isError = false),
-                Part.ToolResult("a1", " ""{"answer":"yes"}" "", isError = false),
+                Part.ToolResult("p1", """{"ok":true}""", isError = false),
+                Part.ToolResult("a1", """{"answer":"yes"}""", isError = false),
             ), Author.Vexia Zovex),
         )
         val h = head + taps(30) + ask + taps(20)
@@ -182,8 +182,8 @@ class ContextCompressorTest {
     }
 
     @Test fun oversizedNewestResultIsShrunkToFitTheWindow() {
-        val huge = round("run_command", " ""{"command":"cat big.log"}" "",
-            " ""{"ok":true,"exitCode":0,"output":"${"日志".repeat(40_000)}"}" "")
+        val huge = round("run_command", """{"command":"cat big.log"}""",
+            """{"ok":true,"exitCode":0,"output":"${"日志".repeat(40_000)}"}""")
         val h = head + taps(3) + huge
         val ctx = 16_000
         val c = ContextCompressor(TOOLS).compress(h, contextTokens = ctx, fixedOverhead = 1000)
@@ -197,12 +197,12 @@ class ContextCompressorTest {
 
     @Test fun downwardCalibrationCannotLetOneHugeScreenBypassCompaction() = runTest {
         val first = ModelReply(
-            listOf(Part.ToolCall("open_settings", "phone_launch_app", " ""{"package":"com.android.settings"}" "")),
+            listOf(Part.ToolCall("open_settings", "phone_launch_app", """{"package":"com.android.settings"}""")),
             StopReason.ToolUse, Usage(inputTokens = 972, outputTokens = 20),
         )
         val transport = FakeModel(first, answerReply("done"), contextTokens = 32_768)
         val caller = ModelCaller(transport, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF, RetryPolicy.NONE, {}, { 0 })
-        caller.reset(" ")
+        caller.reset("")
         // 字符数不是 token 数:这份开局原文约 8K 字符;假Server端报 972 Input token,旧逻辑会把增量估算压到Down限 0.5。
         val opening = listOf(Message(Role.User, listOf(Part.Text("x".repeat(8_000))), Author.User))
         caller.ask(opening, emptyList(), step = 1)
@@ -210,12 +210,12 @@ class ContextCompressorTest {
         caller.noteReply(reply, transport, first.usage)
 
         val elements = (1..400).joinToString(",") { i ->
-            " ""{"ref":"@e$i","role":"TextView","name":"Setting item $i","center":{"x":500,"y":100},"bounds":[0,0,1080,120],"resourceId":"android:id/title"}" ""
+            """{"ref":"@e$i","role":"TextView","name":"Setting item $i","center":{"x":500,"y":100},"bounds":[0,0,1080,120],"resourceId":"android:id/title"}"""
         }
         val nodes = (1..400).joinToString(",") { i ->
-            " ""{"role":"TextView","ref":"@e$i","text":"Setting item $i","resourceId":"android:id/title","bounds":[0,0,1080,120]}" ""
+            """{"role":"TextView","ref":"@e$i","text":"Setting item $i","resourceId":"android:id/title","bounds":[0,0,1080,120]}"""
         }
-        val screen = " ""{"ok":true,"snapshotId":"settings","elements":[$elements],"tree":[{"id":1,"type":"application","nodes":[$nodes]}]}" ""
+        val screen = """{"ok":true,"snapshotId":"settings","elements":[$elements],"tree":[{"id":1,"type":"application","nodes":[$nodes]}]}"""
         assertTrue("test fixture chars=${screen.length}", screen.length > 90_000)
         assertTrue(
             "test fixture must reproduce the old trigger bypass",
@@ -247,8 +247,8 @@ class ContextCompressorTest {
     }
 
     @Test fun foldedObservationsKeepScreenshotId() {
-        val obs = round("phone_observe", "{}", " ""{"ok":true,"snapshotId":"s1","screenshotId":7,"elements":[],"pad":"$pad"}" "")
-        val dump = round("phone_list_elements", "{}", " ""{"ok":true,"snapshotId":"s2","screenshotId":8,"pad":"$pad"}" "")
+        val obs = round("phone_observe", "{}", """{"ok":true,"snapshotId":"s1","screenshotId":7,"elements":[],"pad":"$pad"}""")
+        val dump = round("phone_list_elements", "{}", """{"ok":true,"snapshotId":"s2","screenshotId":8,"pad":"$pad"}""")
         val h = head + obs + dump + taps(20)
         val s = summary(ContextCompressor(TOOLS).compress(h, contextTokens = 1000).messages)!!
         assertTrue(s, "Step 1 phone_observe #7 → applied" in s && "Step 2 phone_list_elements #8 → applied" in s)
@@ -256,12 +256,12 @@ class ContextCompressorTest {
 
     @Test fun pinnedMessagesKept() {
         val knowledge = Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.AppKnowledge, "天气 App", "…"))), Author.Vexia Zovex)
-        val inputRound = round("ask_user", " ""{"prompt":"哪个城市?"}" "", " ""{"ok":true}" "") +
+        val inputRound = round("ask_user", """{"prompt":"哪个城市?"}""", """{"ok":true}""") +
             Message(Role.User, listOf(Part.Text("Beijing")), Author.Vexia Zovex)
         // 追问的Answer也可能直接作为Tools结果
-        val inputAsResult = round("ask_user", " ""{"prompt":"哪天?"}" "", " ""{"ok":true,"answer":"Tomorrow"}" "")
-        val confirmRound = round("request_confirmation", " ""{"action":"send"}" "", " ""{"ok":true,"approved":true}" "")
-        val takeoverRound = round("hand_to_user", " ""{"reason":"login","message":"请Sign in"}" "", " ""{"outcome":"complete","ok":true}" "")
+        val inputAsResult = round("ask_user", """{"prompt":"哪天?"}""", """{"ok":true,"answer":"Tomorrow"}""")
+        val confirmRound = round("request_confirmation", """{"action":"send"}""", """{"ok":true,"approved":true}""")
+        val takeoverRound = round("hand_to_user", """{"reason":"login","message":"请Sign in"}""", """{"outcome":"complete","ok":true}""")
         val h = head + taps(2) + knowledge + inputRound + taps(2) + takeoverRound + inputAsResult + confirmRound + taps(20)
         val c = ContextCompressor(TOOLS).compress(h, contextTokens = 1000)
         for (m in head + knowledge + inputRound + takeoverRound + inputAsResult + confirmRound) assertTrue("$m", m in c.messages)
@@ -274,8 +274,8 @@ class ContextCompressorTest {
     }
 
     @Test fun domainKnowledgeAfterWebRoundStaysPinned() {
-        val nav = round("web_navigate", " ""{"url":"https://shop.example.com/"}" "",
-            " ""{"ok":true,"surface":"web","tabId":"t1","url":"https://shop.example.com/","pad":"$pad"}" "")
+        val nav = round("web_navigate", """{"url":"https://shop.example.com/"}""",
+            """{"ok":true,"surface":"web","tabId":"t1","url":"https://shop.example.com/","pad":"$pad"}""")
         val siteKnowledge = Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.SiteKnowledge, "OK店", "WebHow-tos…"))), Author.Vexia Zovex)
         val h = head + taps(2) + nav + siteKnowledge + taps(20)
         val c = ContextCompressor(TOOLS).compress(h, contextTokens = 1000)
@@ -288,8 +288,8 @@ class ContextCompressorTest {
         val skipped = Part.ToolCall("p2", "phone_tap", "{}")
         val parallel = listOf(
             Message(Role.Assistant, listOf(Part.ToolCall("p1", "phone_observe", "{}"), skipped), Author.Vexia Zovex),
-            Message(Role.Tool, listOf(Part.ToolResult("p1", " ""{"ok":true,"elements":[]}" "", false),
-                Part.ToolResult("p2", " ""{"ok":false,"error":"parallel_tool_call_skipped"}" "", true)), Author.Vexia Zovex),
+            Message(Role.Tool, listOf(Part.ToolResult("p1", """{"ok":true,"elements":[]}""", false),
+                Part.ToolResult("p2", """{"ok":false,"error":"parallel_tool_call_skipped"}""", true)), Author.Vexia Zovex),
             Message(Role.User, listOf(Part.Text("Current phone screenshot"), Part.Image("aaa")), Author.Vexia Zovex),
         )
         val h = head + taps(3) + parallel + taps(3) + parallel.map { m ->
@@ -322,13 +322,13 @@ class ContextCompressorTest {
 
     @Test fun summaryLineFormat() {
         val h = head +
-            round("phone_tap", " ""{"ref":"@e3","snapshotId":"s1","target":"Settings"}" "", " ""{"ok":true,"changed":true}" "") +
-            round("phone_scroll", " ""{"direction":"down"}" "", " ""{"ok":true,"changed":false}" "") +
-            round("phone_launch_app", " ""{"package":"com.x"}" "", " ""{"ok":false,"error":"app_not_found","message":"…"}" "") +
+            round("phone_tap", """{"ref":"@e3","snapshotId":"s1","target":"Settings"}""", """{"ok":true,"changed":true}""") +
+            round("phone_scroll", """{"direction":"down"}""", """{"ok":true,"changed":false}""") +
+            round("phone_launch_app", """{"package":"com.x"}""", """{"ok":false,"error":"app_not_found","message":"…"}""") +
             round("phone_back") +
-            round("phone_type_text", " ""{"text":"${"天气".repeat(30)}"}" "", " ""{"ok":true}" "") +
+            round("phone_type_text", """{"text":"${"天气".repeat(30)}"}""", """{"ok":true}""") +
             listOf(Message(Role.Assistant, listOf(Part.Text("我ThinkThink")), Author.Vexia Zovex), Message(Role.User, listOf(Part.Text("nudge")), Author.Vexia Zovex)) +
-            round("phone_observe", "{}", " ""{"ok":true,"elements":[]}" "") +
+            round("phone_observe", "{}", """{"ok":true,"elements":[]}""") +
             taps(12)
         val s = ContextCompressor(TOOLS).compress(h, contextTokens = 100).let { summary(it.messages)!! }
         assertEquals(
@@ -346,16 +346,16 @@ class ContextCompressorTest {
         )
     }
 
-    /** 摘要里每一步的目标(20 个单元)", "User自己发的原话(120 个单元)按单元截短:切点落在 emoji Medium间时退一格,不以半个代理结尾。 */
+    /** 摘要里每一步的目标(20 个单元)、User自己发的原话(120 个单元)按单元截短:切点落在 emoji Medium间时退一格,不以半个代理结尾。 */
     @Test fun summaryGoalAndTargetsAreNotCutInsideAnEmoji() {
         val h = listOf(Message(Role.User, listOf(Part.Text("字".repeat(119) + "🎉还有话")), Author.User)) +
-            round("phone_tap", " ""{"ref":"@e3","snapshotId":"s1","target":"${"x".repeat(19)}🎉还有"}" "", " ""{"ok":true,"changed":true}" "") + taps(12)
+            round("phone_tap", """{"ref":"@e3","snapshotId":"s1","target":"${"x".repeat(19)}🎉还有"}""", """{"ok":true,"changed":true}""") + taps(12)
         val step = "Step 1 phone_tap(${"x".repeat(19)}…) → applied"
         assertTrue(summary(ContextCompressor(TOOLS).compress(h, contextTokens = 100).messages)!!.lines().any { it == step })
     }
 
     @Test fun oneSummaryPerContiguousRun() {
-        val takeover = round("hand_to_user", " ""{"reason":"login"}" "", " ""{"outcome":"complete","ok":true}" "")
+        val takeover = round("hand_to_user", """{"reason":"login"}""", """{"outcome":"complete","ok":true}""")
         val h = head + taps(3) + takeover + taps(2) + taps(12)
         // Model报过超长:留Recent 6 次往返
         val out = ContextCompressor(TOOLS).compress(h, contextTokens = 1_000_000, aggressive = true).messages
@@ -379,11 +379,11 @@ class ContextCompressorTest {
             return summary(ContextCompressor(TOOLS).compress(h, contextTokens = 100).messages)!!.lines()[2].substringAfter(" → ")
         }
         assertEquals("no result", one(null))
-        assertEquals("failed", one(Part.ToolResult(" ", " ""{"message":"boom"}" "", isError = true)))
-        assertEquals("ref_expired", one(Part.ToolResult(" ", " ""{"error":"ref_expired"}" "", isError = true)))
-        assertEquals("timeout", one(Part.ToolResult(" ", "timeout", isError = true)))
-        assertEquals("failed", one(Part.ToolResult(" ", "Something went wrong", isError = true)))
-        assertEquals("applied", one(Part.ToolResult(" ", "done", isError = false)))
+        assertEquals("failed", one(Part.ToolResult("", """{"message":"boom"}""", isError = true)))
+        assertEquals("ref_expired", one(Part.ToolResult("", """{"error":"ref_expired"}""", isError = true)))
+        assertEquals("timeout", one(Part.ToolResult("", "timeout", isError = true)))
+        assertEquals("failed", one(Part.ToolResult("", "Something went wrong", isError = true)))
+        assertEquals("applied", one(Part.ToolResult("", "done", isError = false)))
     }
 
     @Test fun fixedOverheadCountsAgainstBudget() {
@@ -394,70 +394,70 @@ class ContextCompressorTest {
     }
 
     @Test fun keepsLatestFullReadAndDiffChain() {
-        val full = round("phone_observe", "{}", " ""{"ok":true,"snapshotId":"s1","elements":[{"ref":"@e1"}],"pad":"$pad"}" "")
-        val diffs = (2..3).flatMap { round("phone_back", "{}", " ""{"ok":true,"screen":{"snapshotId":"s$it","full":false,"added":[]},"pad":"$pad"}" "") }
+        val full = round("phone_observe", "{}", """{"ok":true,"snapshotId":"s1","elements":[{"ref":"@e1"}],"pad":"$pad"}""")
+        val diffs = (2..3).flatMap { round("phone_back", "{}", """{"ok":true,"screen":{"snapshotId":"s$it","full":false,"added":[]},"pad":"$pad"}""") }
         val h = head + taps(3) + full + diffs + taps(20)
         val out = ContextCompressor(TOOLS,diffScreens = true).compress(h, contextTokens = 1000).messages
         val kept = out.flatMap { it.parts }.filterIsInstance<Part.ToolResult>().map { it.content }
-        assertTrue(kept.any { "\"s1\" " in it })
+        assertTrue(kept.any { "\"s1\"" in it })
         // 之前的普通往返照常折叠
         assertTrue(summary(out)!!.contains("tap(按钮1)"))
         // 狠压缩时不保留
         val hard = ContextCompressor(TOOLS,diffScreens = true).compress(h, contextTokens = 1000, aggressive = true).messages
-        assertTrue(hard.flatMap { it.parts }.filterIsInstance<Part.ToolResult>().none { "\"s1\" " in it.content })
+        assertTrue(hard.flatMap { it.parts }.filterIsInstance<Part.ToolResult>().none { "\"s1\"" in it.content })
     }
 
     // #263:只折到留 12 轮那一档时,留Down的往返里的屏幕自己看得懂(第一份是全量 s9),边界前那份全量 s1 照常折叠;
     // s9 是接在 s3 后面的差异时 s1 照旧留着(沿用原来的How-tos;s3 已Use成占位,s1 并不足以看懂 s9)
     @Test fun dropsEarlierFullReadWhenKeptScreensAreSelfContained() {
-        val (folded, kept) = compressWithLatest(" ""{"snapshotId":"s9","full":true,"elements":[{"ref":"@e1"}]}" "")
-        assertTrue(kept.any { "\"s9\" " in it } && kept.none { "\"s1\" " in it })
-        val (foldedWithBase, keptWithBase) = compressWithLatest(" ""{"snapshotId":"s9","base":"s3","full":false,"added":[]}" "")
-        assertTrue(keptWithBase.any { "\"s9\" " in it } && keptWithBase.any { "\"s1\" " in it })
-        // 两次都停在留 12 轮那一档:前 30 次点按", "两次差异和(第一次)s1 折掉
+        val (folded, kept) = compressWithLatest("""{"snapshotId":"s9","full":true,"elements":[{"ref":"@e1"}]}""")
+        assertTrue(kept.any { "\"s9\"" in it } && kept.none { "\"s1\"" in it })
+        val (foldedWithBase, keptWithBase) = compressWithLatest("""{"snapshotId":"s9","base":"s3","full":false,"added":[]}""")
+        assertTrue(keptWithBase.any { "\"s9\"" in it } && keptWithBase.any { "\"s1\"" in it })
+        // 两次都停在留 12 轮那一档:前 30 次点按、两次差异和(第一次)s1 折掉
         assertEquals(listOf(38, 37), listOf(folded, foldedWithBase))
     }
 
     @Test fun keepsTableObservationAsBaseForLaterDiff() {
-        val (_, kept) = compressWithLatest(" ""{"snapshotId":"s9","base":"s1","full":false,"added":[]}" "",
-            rows = " "" "elementTables":[{"columns":["ref"],"rows":[["@e1"]]}]" "")
-        assertTrue(kept.any { "elementTables" in it && "\"s1\" " in it })
+        val (_, kept) = compressWithLatest("""{"snapshotId":"s9","base":"s1","full":false,"added":[]}""",
+            rows = """"elementTables":[{"columns":["ref"],"rows":[["@e1"]]}]""")
+        assertTrue(kept.any { "elementTables" in it && "\"s1\"" in it })
     }
 
     // Phone和Web各有各的差异链:留Down的往返里先有Web的全量,Phone的差异仍接在边界前Phone那份全量后面,它不能折
     @Test fun keepsPhoneBaseWhenKeptRoundsStartWithAWebFullScreen() {
-        val web = round("web_interact", "{}", " ""{"ok":true,"screen":{"snapshotId":"w1","full":true,"elements":[{"ref":"@w1"}]},"pad":"$pad"}" "")
-        val (folded, kept) = compressWithLatest(" ""{"snapshotId":"p2","base":"s3","full":false,"added":[]}" "", before = web)
-        assertTrue(kept.any { "\"w1\" " in it } && kept.any { "\"s1\" " in it })
+        val web = round("web_interact", "{}", """{"ok":true,"screen":{"snapshotId":"w1","full":true,"elements":[{"ref":"@w1"}]},"pad":"$pad"}""")
+        val (folded, kept) = compressWithLatest("""{"snapshotId":"p2","base":"s3","full":false,"added":[]}""", before = web)
+        assertTrue(kept.any { "\"w1\"" in it } && kept.any { "\"s1\"" in it })
         assertEquals(37, folded)
     }
 
-    /** 边界前:30 次点按", "全量 s1", "两次差异", "5 次点按;留Down的 12 次:[before]", "带 [screen] 的一次Back", "其余点按。Back折了几步和留Down的Tools结果。 */
-    private fun compressWithLatest(screen: String, before: List<Message> = emptyList(), rows: String = " "" "elements":[{"ref":"@e1"}]" ""): Pair<Int, List<String>> {
-        val full = round("phone_observe", "{}", " ""{"ok":true,"snapshotId":"s1",$rows,"pad":"$pad"}" "")
-        val diffs = (2..3).flatMap { round("phone_back", "{}", " ""{"ok":true,"screen":{"snapshotId":"s$it","base":"s${it - 1}","full":false,"added":[]},"pad":"$pad"}" "") }
-        val latest = round("phone_back", "{}", " ""{"ok":true,"screen":$screen,"pad":"$pad"}" "")
+    /** 边界前:30 次点按、全量 s1、两次差异、5 次点按;留Down的 12 次:[before]、带 [screen] 的一次Back、其余点按。Back折了几步和留Down的Tools结果。 */
+    private fun compressWithLatest(screen: String, before: List<Message> = emptyList(), rows: String = """"elements":[{"ref":"@e1"}]"""): Pair<Int, List<String>> {
+        val full = round("phone_observe", "{}", """{"ok":true,"snapshotId":"s1",$rows,"pad":"$pad"}""")
+        val diffs = (2..3).flatMap { round("phone_back", "{}", """{"ok":true,"screen":{"snapshotId":"s$it","base":"s${it - 1}","full":false,"added":[]},"pad":"$pad"}""") }
+        val latest = round("phone_back", "{}", """{"ok":true,"screen":$screen,"pad":"$pad"}""")
         val h = head + taps(30) + full + diffs + taps(5) + before + latest + taps(11 - before.size / 2)
         val c = ContextCompressor(TOOLS, diffScreens = true).compress(h, contextTokens = 10_000)
         return c.foldedSteps to c.messages.flatMap { it.parts }.filterIsInstance<Part.ToolResult>().map { it.content }
     }
 
-    /** 折叠后每步读到的要点(Tools结果里的Text", "Model当步Speak的话)留在摘要里;定位字段不进;总量受预算约束。 */
+    /** 折叠后每步读到的要点(Tools结果里的Text、Model当步Speak的话)留在摘要里;定位字段不进;总量受预算约束。 */
     @Test fun foldedStepsKeepWhatTheyRead() {
         fun page(n: Int): List<Message> {
             val id = "p$n"
             return listOf(
-                Message(Role.Assistant, listOf(Part.Text("Remember第 $n 页"), Part.ToolCall(id, "web_read_page", " ""{"url":"https://shop.example.com/?p=$n"}" "")), Author.Vexia Zovex),
-                Message(Role.Tool, listOf(Part.ToolResult(id, " ""{"ok":true,"snapshotId":"s$n","text":"商品$n 价格 ${n}9 元"}" "", false)), Author.Vexia Zovex),
+                Message(Role.Assistant, listOf(Part.Text("Remember第 $n 页"), Part.ToolCall(id, "web_read_page", """{"url":"https://shop.example.com/?p=$n"}""")), Author.Vexia Zovex),
+                Message(Role.Tool, listOf(Part.ToolResult(id, """{"ok":true,"snapshotId":"s$n","text":"商品$n 价格 ${n}9 元"}""", false)), Author.Vexia Zovex),
             )
         }
         val s = summary(ContextCompressor(TOOLS).compress(head + (1..5).flatMap(::page) + taps(6), contextTokens = 1_000_000, aggressive = true).messages)!!
         for (n in 1..5) assertTrue(s, "  said: Remember第 $n 页" in s && "商品$n 价格 ${n}9 元" in s)
         assertTrue(s, "s1" !in s.lines().filter { it.startsWith("  read: ") }.joinToString())
 
-        // Steps很多", "每步读得很长:要点总量仍在预算内,Recent折叠的那步有要点
+        // Steps很多、每步读得很长:要点总量仍在预算内,Recent折叠的那步有要点
         val long = "很长的正文".repeat(2_000)
-        val many = head + (1..300).flatMap { round("web_read_page", result = " ""{"ok":true,"text":"第${it}页 $long"}" "") } + taps(6)
+        val many = head + (1..300).flatMap { round("web_read_page", result = """{"ok":true,"text":"第${it}页 $long"}""") } + taps(6)
         val big = summary(ContextCompressor(TOOLS).compress(many, contextTokens = 1_000_000, aggressive = true).messages)!!
         val notes = big.lines().filter { it.startsWith("  ") }
         assertTrue("${notes.sumOf { it.length }}", notes.sumOf { it.length } < 14_000)

@@ -86,7 +86,7 @@ internal fun formatFailureMessage(base: String, detail: String?): String =
 
 /**
  * Settings › App access:Choose Vexia Zovex 能Open和Actions的 App,DefaultAllAllow。一页只做这一件事:
- * Search", "禁用了的排最Up面一组", "其余All apps,每个一个开关,点整行也切Use。
+ * Search、禁用了的排最Up面一组、其余All apps,每个一个开关,点整行也切Use。
  * Open页面Read only本机能启动的 App,不发给任何Model。
  * 只在特殊情况出现:被禁用的 App You主动截屏时选过「Allow screen sharing only」,那一行Down面能Undo;SettingsFiles读不出来时给Reset。
  */
@@ -102,7 +102,7 @@ fun AppAccessScreen(
     val c = VexiaZovexTheme.colors
     var apps by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
-    var search by remember { mutableStateOf(" ") }
+    var search by remember { mutableStateOf("") }
     var failure by remember { mutableStateOf<Failure?>(null) }
     DisposableEffect(accessStore) { val protection = accessStore.protectUi(); onDispose { protection.close() } }
 
@@ -159,7 +159,7 @@ fun AppAccessScreen(
                 onValueChange = { search = it },
                 placeholder = stringResource(R.string.appaccess_search),
                 modifier = Modifier.testTag("appaccess-search"),
-                onClear = { search = " " },
+                onClear = { search = "" },
                 clearTag = "appaccess-search-clear",
             )
         }
@@ -178,7 +178,7 @@ fun AppAccessScreen(
                     Text(stringResource(R.string.appaccess_empty_search), style = VexiaZovexType.Body, color = c.ink3, textAlign = TextAlign.Center)
                     VexiaZovexButton(
                         text = stringResource(R.string.appaccess_clear_search),
-                        onClick = { search = " " },
+                        onClick = { search = "" },
                         kind = ButtonKind.Tonal,
                         size = ButtonSize.Small,
                         modifier = Modifier.testTag("appaccess-empty-clear-search"),

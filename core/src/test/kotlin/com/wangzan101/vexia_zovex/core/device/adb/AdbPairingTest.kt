@@ -194,7 +194,7 @@ class AdbIdentityTest {
         assertEquals(a.publicKey, b.publicKey)
         assertEquals(a.adbPublicKey, b.adbPublicKey)
 
-        // Use了Package装密钥(如 Keystore 被清)就读不出:报出来,不Use钥匙", "不动Files
+        // Use了Package装密钥(如 Keystore 被清)就读不出:报出来,不Use钥匙、不动Files
         val other = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
         val otherStore = WrappedKeyFile(file) { other }
         assertThrows(AdbKeyUnreadableException::class.java) { otherStore.read() }

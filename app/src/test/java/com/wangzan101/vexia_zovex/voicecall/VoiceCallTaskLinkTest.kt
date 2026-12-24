@@ -10,7 +10,7 @@ class VoiceCallTaskLinkTest {
     private val saved = listOf(
         ChatTurn("开Settings", "开OK了", "succeeded", runId = "run-1"),
         ChatTurn("再看Down蓝牙", "看了", "succeeded", runId = "run-2"),
-        ChatTurn("谢谢", " ", "desk"),
+        ChatTurn("谢谢", "", "desk"),
     )
 
     @Test fun `On it的Open正在跑的那次`() {

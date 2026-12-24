@@ -36,10 +36,10 @@ internal fun chooseSystemTtsEngine(tts: TtsSelectionController, settings: VoiceS
     val changed = try {
         tts.setSystemEngine(engine)
     } catch (e: Exception) {
-        // Directory读不出", "写不进(VoiceCatalogStore.commit 的检查)or系统Read aloud没登记:什么都不Change
+        // Directory读不出、写不进(VoiceCatalogStore.commit 的检查)or系统Read aloud没登记:什么都不Change
         return false
     }
-    if (changed) settings.setVoice(" ")
+    if (changed) settings.setVoice("")
     return changed
 }
 
@@ -87,7 +87,7 @@ internal fun SystemTtsRows(
     }
     if (enginesOpen) {
         val actions = listOf(SheetAction(tr(R.string.voice_engine_default)) {
-            if (chooseSystemTtsEngine(voiceModels.tts, settings, " ")) onChanged()
+            if (chooseSystemTtsEngine(voiceModels.tts, settings, "")) onChanged()
         }) + engines.map { info ->
             SheetAction(labels[info.packageName] ?: info.label) {
                 if (chooseSystemTtsEngine(voiceModels.tts, settings, info.packageName)) onChanged()
@@ -103,7 +103,7 @@ internal fun SystemTtsRows(
     }
     if (voicesOpen) {
         val actions = listOf(SheetAction(tr(R.string.voice_voice_default), searchable = false) {
-            settings.setVoice(" ")
+            settings.setVoice("")
             onChanged()
         }) + voices.orEmpty().map { voice ->
             val playing = auditioningVoice == voice.name

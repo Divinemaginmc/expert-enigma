@@ -77,7 +77,7 @@ private const val RAMP_SECONDS = 0.07f
 
 /**
  * 连续平滑滚回列表真正的末尾：
- * 不经过「先停在Last一项顶部", "再二次补滚到底部」的分段跳转，全程在同一帧循环里平滑加速并减速落到底部边缘。
+ * 不经过「先停在Last一项顶部、再二次补滚到底部」的分段跳转，全程在同一帧循环里平滑加速并减速落到底部边缘。
  */
 internal suspend fun scrollListToBottom(listState: LazyListState, density: Density, reduceMotion: Boolean) {
     val initialLayout = listState.layoutInfo

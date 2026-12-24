@@ -60,15 +60,15 @@ class CallPcmBridgeTest {
         session.listener.onOpen(socket, Response.Builder().request(socket.request()).protocol(Protocol.HTTP_1_1)
             .code(101).message("Switching Protocols").build())
         fun receiveFrame(frame: String) = session.listener.onMessage(socket, frame)
-        fun callerTurn(id: String) = receiveFrame(" ""{"type":"conversation.item.input_audio_transcription.started","item_id":"$id"}" "")
-        fun finishCallerTurn(id: String) = receiveFrame(" ""{"type":"conversation.item.input_audio_transcription.completed","item_id":"$id","transcript":"还有一个问题"}" "")
+        fun callerTurn(id: String) = receiveFrame("""{"type":"conversation.item.input_audio_transcription.started","item_id":"$id"}""")
+        fun finishCallerTurn(id: String) = receiveFrame("""{"type":"conversation.item.input_audio_transcription.completed","item_id":"$id","transcript":"还有一个问题"}""")
         fun reply(id: String, delta: String) {
-            receiveFrame(" ""{"type":"response.output_audio.started","response_id":"$id"}" "")
-            receiveFrame(" ""{"type":"response.output_audio.delta","response_id":"$id","delta":"$delta"}" "")
+            receiveFrame("""{"type":"response.output_audio.started","response_id":"$id"}""")
+            receiveFrame("""{"type":"response.output_audio.delta","response_id":"$id","delta":"$delta"}""")
         }
-        receiveFrame(" ""{"type":"session.created"}" "")
+        receiveFrame("""{"type":"session.created"}""")
         val running = launch(start = CoroutineStart.UNDISPATCHED) {
-            bridge.run(session, " ", counters = null, onTranscript = { _, _ -> })
+            bridge.run(session, "", counters = null, onTranscript = { _, _ -> })
         }
         try {
             withTimeout(4_000L) {
@@ -80,14 +80,14 @@ class CallPcmBridgeTest {
                 flushCounts += flushes
 
                 callerTurn("turn2")
-                receiveFrame(" ""{"type":"response.canceled"}" "")
+                receiveFrame("""{"type":"response.canceled"}""")
                 finishCallerTurn("turn2")
                 reply("reply2", "AwQ=")
                 assertArrayEquals(byteArrayOf(3, 4), playback.receive())
                 flushCounts += flushes
 
                 // A standalone cancellation while audio exists must still clear playback.
-                receiveFrame(" ""{"type":"response.canceled"}" "")
+                receiveFrame("""{"type":"response.canceled"}""")
                 callerTurn("turn3")
                 finishCallerTurn("turn3")
                 reply("reply3", "BQY=")
@@ -111,13 +111,13 @@ class CallPcmBridgeTest {
         session.listener.onOpen(socket, Response.Builder().request(socket.request()).protocol(Protocol.HTTP_1_1)
             .code(101).message("Switching Protocols").build())
         fun receive(frame: String) = session.listener.onMessage(socket, frame)
-        receive(" ""{"type":"session.created"}" "")
-        receive(" ""{"type":"session.updated"}" "")
+        receive("""{"type":"session.created"}""")
+        receive("""{"type":"session.updated"}""")
         var flushes = 0
         var headReads = 0
         val bridge = CallPcmBridge(BlockingCapture(), OutputStream.nullOutputStream()) { flushes++; true }
         val running = launch(start = CoroutineStart.UNDISPATCHED) {
-            bridge.run(session, " ", null, { _, _ -> }, playedOutputFrames = {
+            bridge.run(session, "", null, { _, _ -> }, playedOutputFrames = {
                 headReads++
                 assertEquals("sample before Android resets its playback head", 0, flushes)
                 240L + 120L
@@ -126,11 +126,11 @@ class CallPcmBridgeTest {
         try {
             val audio = Base64.getEncoder().encodeToString(ByteArray(480)) // 240 frames = 10 ms
             for (item in listOf("heard", "interrupted")) {
-                receive(" ""{"type":"response.output_audio.delta","response_id":"r","item_id":"$item","content_index":1,"delta":"$audio"}" "")
-                receive(" ""{"type":"response.output_audio.done","response_id":"r"}" "")
+                receive("""{"type":"response.output_audio.delta","response_id":"r","item_id":"$item","content_index":1,"delta":"$audio"}""")
+                receive("""{"type":"response.output_audio.done","response_id":"r"}""")
             }
             // The server finished both items before the phone finished playing the second.
-            receive(" ""{"type":"input_audio_buffer.speech_started","item_id":"caller"}" "")
+            receive("""{"type":"input_audio_buffer.speech_started","item_id":"caller"}""")
             val frame = Json.parseToJsonElement(withTimeout(4000) { truncated.await() }).jsonObject
             assertEquals("interrupted", frame["item_id"]!!.jsonPrimitive.content)
             assertEquals("1", frame["content_index"].toString())
@@ -158,7 +158,7 @@ class CallPcmBridgeTest {
         val played = java.util.concurrent.atomic.AtomicReference<Long?>(0L)
         val bridge = CallPcmBridge(BlockingCapture(), OutputStream.nullOutputStream()) { true }
         val running = launch(Dispatchers.Default) {
-            bridge.run(session, " ", null, { _, _ -> }, playedFramesInEpoch = { epoch -> assertEquals(0L, epoch); played.get() })
+            bridge.run(session, "", null, { _, _ -> }, playedFramesInEpoch = { epoch -> assertEquals(0L, epoch); played.get() })
         }
         try {
             withTimeout(4_000L) {
@@ -194,7 +194,7 @@ class CallPcmBridgeTest {
         }
         val bridge = CallPcmBridge(BlockingCapture(), OutputStream.nullOutputStream()) { true }
         val running = launch(start = CoroutineStart.UNDISPATCHED) {
-            bridge.run(session, " ", null, { _, _ -> }, desk = { _, _ ->
+            bridge.run(session, "", null, { _, _ -> }, desk = { _, _ ->
                 started.complete(Unit)
                 try {
                     awaitCancellation()
@@ -232,9 +232,9 @@ class CallPcmBridgeTest {
         session.listener.onOpen(socket, Response.Builder().request(socket.request()).protocol(Protocol.HTTP_1_1)
             .code(101).message("Switching Protocols").build())
         fun receive(frame: String) = session.listener.onMessage(socket, frame)
-        receive(" ""{"type":"session.created"}" "")
+        receive("""{"type":"session.created"}""")
         val running = launch(start = CoroutineStart.UNDISPATCHED) {
-            bridge.run(session, " ", counters = null,
+            bridge.run(session, "", counters = null,
                 onTranscript = { role, text ->
                     if (role == "caller") history += text
                     if (text == "迟到的第一句") lateArchived.complete(Unit)
@@ -244,16 +244,16 @@ class CallPcmBridgeTest {
                 commitFarewell = { committed = true; true })
         }
         try {
-            if (knownPrior) receive(" ""{"type":"conversation.item.input_audio_transcription.started","item_id":"u1"}" "")
-            receive(" ""{"type":"conversation.item.input_audio_transcription.started","item_id":"u2"}" "")
-            receive(" ""{"type":"conversation.item.input_audio_transcription.completed","item_id":"u2","transcript":"谢谢，再见"}" "")
-            receive(" ""{"type":"response.output_audio.started","response_id":"reply2"}" "")
-            receive(" ""{"type":"response.output_audio.delta","response_id":"reply2","delta":"AQI="}" "")
-            receive(" ""{"type":"response.output_text.delta","response_id":"reply2","delta":"OK，再见"}" "")
-            receive(" ""{"type":"response.output_text.done","response_id":"reply2"}" "")
-            receive(" ""{"type":"response.output_audio.done","response_id":"reply2"}" "")
+            if (knownPrior) receive("""{"type":"conversation.item.input_audio_transcription.started","item_id":"u1"}""")
+            receive("""{"type":"conversation.item.input_audio_transcription.started","item_id":"u2"}""")
+            receive("""{"type":"conversation.item.input_audio_transcription.completed","item_id":"u2","transcript":"谢谢，再见"}""")
+            receive("""{"type":"response.output_audio.started","response_id":"reply2"}""")
+            receive("""{"type":"response.output_audio.delta","response_id":"reply2","delta":"AQI="}""")
+            receive("""{"type":"response.output_text.delta","response_id":"reply2","delta":"OK，再见"}""")
+            receive("""{"type":"response.output_text.done","response_id":"reply2"}""")
+            receive("""{"type":"response.output_audio.done","response_id":"reply2"}""")
             if (!knownPrior) withTimeout(3_000L) { queryStarted.await() }
-            receive(" ""{"type":"conversation.item.input_audio_transcription.completed","item_id":"u1","transcript":"迟到的第一句"}" "")
+            receive("""{"type":"conversation.item.input_audio_transcription.completed","item_id":"u1","transcript":"迟到的第一句"}""")
             withTimeout(3_000L) { lateArchived.await() }
             kotlinx.coroutines.yield()
             if (knownPrior) {
@@ -393,11 +393,11 @@ class CallPcmBridgeTest {
     }
 
     @Test fun `a silent opener does not mistake absent playback for a dead bridge`() {
-        assertFalse(callAudioHasStarted(" ", downBytes = 0, upBytes = 0))
-        assertTrue(callAudioHasStarted(" ", downBytes = 640, upBytes = 0))
+        assertFalse(callAudioHasStarted("", downBytes = 0, upBytes = 0))
+        assertTrue(callAudioHasStarted("", downBytes = 640, upBytes = 0))
         assertFalse(callAudioHasStarted("Greeting", downBytes = 640, upBytes = 0))
         assertTrue(callAudioHasStarted("Greeting", downBytes = 640, upBytes = 960))
-        // Other party先Speak了话", "Greeting还没出声:已经Listen到Other party,也算通了
+        // Other party先Speak了话、Greeting还没出声:已经Listen到Other party,也算通了
         assertTrue(callAudioHasStarted("Greeting", downBytes = 640, upBytes = 0, heardOther = true))
     }
 

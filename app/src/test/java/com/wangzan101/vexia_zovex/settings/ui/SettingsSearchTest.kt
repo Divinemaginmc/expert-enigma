@@ -4,9 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** SettingsSearch的匹配", "排序与High亮:只看已经Use成CurrentLanguage的Title", "所在Location和同义词,与界面None关。 */
+/** SettingsSearch的匹配、排序与High亮:只看已经Use成CurrentLanguage的Title、所在Location和同义词,与界面None关。 */
 class SettingsSearchTest {
-    private fun item(id: String, title: String, path: String = " ", aliases: List<String> = emptyList()) =
+    private fun item(id: String, title: String, path: String = "", aliases: List<String> = emptyList()) =
         SettingsSearchItem(SettingsSearchEntry(id, SettingsDestination.Models, 0), title, path, aliases)
 
     private val sample = listOf(
@@ -22,7 +22,7 @@ class SettingsSearchTest {
 
     @Test
     fun blankOrUnknownQueryFindsNothing() {
-        assertTrue(ids(" ").isEmpty())
+        assertTrue(ids("").isEmpty())
         assertTrue(ids("   ").isEmpty())
         assertTrue(ids("nonexistent").isEmpty())
     }

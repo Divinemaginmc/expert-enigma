@@ -34,7 +34,7 @@ internal class CallRecordingAccess(
     val delete: suspend (String) -> Unit,
 )
 
-/** Play / Stop", "Delete recording。Play时先解密到缓存Directory,StoporLeave页面就删掉临时Files。 */
+/** Play / Stop、Delete recording。Play时先解密到缓存Directory,StoporLeave页面就删掉临时Files。 */
 @Composable
 internal fun CallRecordingPlayer(id: String, access: CallRecordingAccess) {
     val context = LocalContext.current

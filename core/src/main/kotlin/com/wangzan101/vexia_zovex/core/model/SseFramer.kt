@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.core.model
 
 /**
- * SSE 分帧:一行行喂进来,攒Down `data:` 行,遇到空行拼成一件事件交出去;Other字段(event:", "id:", "注释)不看。
+ * SSE 分帧:一行行喂进来,攒Down `data:` 行,遇到空行拼成一件事件交出去;Other字段(event:、id:、注释)不看。
  * 流式读和「整份Reply其实是 SSE」两处共用。
  * Data为空白的事件(有的网关用空的 `data:` 行保活)不交出:它Don’t sendContent,各家协议都None空负载的事件,
  * 交给Down游只会被当成坏 JSON 打断整条Reply。
@@ -25,7 +25,7 @@ internal class SseFramer {
     }
 
     companion object {
-        /** 这一行在交付Data(`data:` 字段);注释", "event / id / retry 和空行都只是流的框架,Don’t sendContent。 */
+        /** 这一行在交付Data(`data:` 字段);注释、event / id / retry 和空行都只是流的框架,Don’t sendContent。 */
         fun isData(line: String): Boolean = line.startsWith("data:")
 
         /**

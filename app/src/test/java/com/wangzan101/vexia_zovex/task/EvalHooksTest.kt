@@ -19,7 +19,7 @@ class EvalHooksTest {
         assertEquals("选第一个", hooks.answerFor(TaskState.WaitingInput("要哪一个?", listOf("A", "B"))))
         assertEquals("要哪一个?" to listOf("A", "B"), asked)
         // 只Answer追问,别的Status不碰
-        assertNull(hooks.answerFor(TaskState.Running(3, " ")))
+        assertNull(hooks.answerFor(TaskState.Running(3, "")))
     }
 
     @Test fun noHookMeansWaitForUser() {

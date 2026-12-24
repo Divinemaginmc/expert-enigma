@@ -45,7 +45,7 @@ class DownloadUrlsTest {
         DownloadUrls.requireTrusted(upstream, upstream, mirrors, null)
     }
 
-    /** 随 APK 带的清单里每个Files的 Release", "镜像和Up游Address都能过。 */
+    /** 随 APK 带的清单里每个Files的 Release、镜像和Up游Address都能过。 */
     @Test fun packAcceptsEveryBundledCatalogUrl() {
         val catalog = VoicePackCatalog.parse(File("src/main/assets/voice-models/catalog.json").readText()) { _, _ -> true }
         for (entry in catalog.packs) for (f in entry.files) {

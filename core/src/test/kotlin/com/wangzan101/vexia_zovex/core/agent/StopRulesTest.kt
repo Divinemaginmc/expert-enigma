@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 自绘/反Automatic化界面（WeChat", "GitHub 客户端等）注入None效时的结局文案：要告诉User「This app不响应Automatic化」，
+ * 自绘/反Automatic化界面（WeChat、GitHub 客户端等）注入None效时的结局文案：要告诉User「This app不响应Automatic化」，
  * 而不是只Speak「读不到控件」这种症状。
  */
 class StopRulesTest {

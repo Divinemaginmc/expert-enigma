@@ -33,7 +33,7 @@ import com.wangzan101.vexia_zovex.settings.ui.models.use
 object Licenses {
     data class Entry(val name: String, val license: String, val note: String)
 
-    /** Speak明按界面Language写;Versions号", "URL", "版权行原样作参数填进去。Name与 THIRD_PARTY_NOTICES.md 的Title一致,不翻译。 */
+    /** Speak明按界面Language写;Versions号、URL、版权行原样作参数填进去。Name与 THIRD_PARTY_NOTICES.md 的Title一致,不翻译。 */
     val GPL_SOURCE_OFFER: String get() = tr(R.string.licenses_gpl_source_offer)
 
     val RUNTIME_NOTE: String get() = tr(R.string.licenses_runtime_note, "3.22")
@@ -99,14 +99,14 @@ object Licenses {
 
 /**
  * License证页(关于页底部「Apache-2.0 license」进来):先是License证原文(assets/licenses/Apache-2.0.txt),
- * Down面列出随 Vexia Zovex 发布的第三方组件,一个组件一行(Name", "License证),Speak明在行Down面;页脚指向完整文本。
+ * Down面列出随 Vexia Zovex 发布的第三方组件,一个组件一行(Name、License证),Speak明在行Down面;页脚指向完整文本。
  */
 @Composable
 fun LicensesScreen(onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val licenseText = remember {
-        runCatching { context.assets.open(LICENSE_ASSET).use { it.readBytes().decodeToString() } }.getOrDefault(" ")
+        runCatching { context.assets.open(LICENSE_ASSET).use { it.readBytes().decodeToString() } }.getOrDefault("")
     }
     val runtime = remember {
         runCatching { context.assets.open("runtime/packages.json").use { Licenses.runtimePackages(it.readBytes().decodeToString()) } }

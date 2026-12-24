@@ -20,9 +20,9 @@ object RunRecordExport {
     const val FORMAT = 1
 
     /** 和Phone `files/runs/<id>/` 的Directory名同一套。 */
-    val RUN_ID = Regex(" ""\d{8}-\d{6}-[a-z0-9]{6}" "")
+    val RUN_ID = Regex("""\d{8}-\d{6}-[a-z0-9]{6}""")
 
-    /** 参数", "Tools结果", "Check细节是嵌在字符串里的 JSON,按Web data那条脱敏路再走一遍。 */
+    /** 参数、Tools结果、Check细节是嵌在字符串里的 JSON,按Web data那条脱敏路再走一遍。 */
     private val JSON_TEXT = setOf("argsJson", "resultJson", "detailJson")
 
     data class Payload(val json: JsonObject, val jsonl: String)
@@ -56,7 +56,7 @@ object RunRecordExport {
         return Payload(json, jsonl)
     }
 
-    /** 所有字符串再过 [Redactor.text];嵌套 JSON 文本再过 [Redactor.pageData](含 Key", "JWT", "Credentials字段)。 */
+    /** 所有字符串再过 [Redactor.text];嵌套 JSON 文本再过 [Redactor.pageData](含 Key、JWT、Credentials字段)。 */
     fun redact(element: JsonElement): JsonElement = when (element) {
         is JsonObject -> JsonObject(element.mapValues { (key, value) ->
             if (key in JSON_TEXT && value is JsonPrimitive && value.isString) JsonPrimitive(Redactor.pageData(value.content))
@@ -91,7 +91,7 @@ sealed interface RunExportLookup {
 }
 
 /**
- * [runId] 与 [summary] 同有同None:任务已经交出去", "Run records还没开,两者都空,Export标 partial。
+ * [runId] 与 [summary] 同有同None:任务已经交出去、Run records还没开,两者都空,Export标 partial。
  */
 data class RunExportRecord(
     val taskId: String?,

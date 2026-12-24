@@ -58,7 +58,7 @@ class BridgeDeviceTest {
         // Name带随机串,DownloadDirectory里不会撞名;Workspace外的Files先被路径规则拒掉
         val name = "vexia_zovex-bridge-test-${UUID.randomUUID().toString().take(8)}.txt"
         val r = sh("echo hi > $name; vexia_zovex share $name; echo rc=$?; vexia_zovex share /etc/passwd; echo rc=$?")
-        assertTrue(r.output, r.output.contains("\"savedAs\":\"Download/Vexia Zovex/$name\" "))
+        assertTrue(r.output, r.output.contains("\"savedAs\":\"Download/Vexia Zovex/$name\""))
         assertTrue(r.output, r.output.contains("rc=0"))
         assertTrue(r.output, r.output.contains("path_outside_workspace"))
         assertEquals(r.output, 1, Regex("rc=1").findAll(r.output).count())
@@ -69,7 +69,7 @@ class BridgeDeviceTest {
         val r = sh("vexia_zovex info")
         assertEquals(r.output, 0, r.exitCode)
         assertTrue(r.output, r.output.contains("\"network\":false"))
-        assertTrue(r.output, r.output.contains("\"workspace\":\"/workspace\" "))
+        assertTrue(r.output, r.output.contains("\"workspace\":\"/workspace\""))
     }
 
     @Test fun sessionClosedAfterCommand() {

@@ -80,8 +80,8 @@ class FileRunStateStoreTest {
             assertEquals("20261107-010203-abc123", reopened.get(RunId("run-1"))?.recordId)
             assertEquals(1, reopened.interruptUnfinished().size)
             assertEquals(RunPhase.Interrupted, FileRunStateStore(file).get(RunId("run-1"))?.phase)
-            // 账本只记阶段与交付:不存发给Model的Context(Images", "原始参数", "密钥都不落盘)
-            assertFalse(file.readText().contains("\"context\" "))
+            // 账本只记阶段与交付:不存发给Model的Context(Images、原始参数、密钥都不落盘)
+            assertFalse(file.readText().contains("\"context\""))
         } finally {
             dir.deleteRecursively()
         }
@@ -91,13 +91,13 @@ class FileRunStateStoreTest {
         val dir = Files.createTempDirectory("vexia_zovex-run-store").toFile()
         try {
             val file = dir.resolve("runs.json")
-            file.writeText(" ""[{"id":"run-1","threadId":"t","goal":"g","phase":"running","roundInProgress":true," "" +
-                " "" "context":{"messages":[],"summary":null,"userOriginals":[],"atMs":1}}]" "")
+            file.writeText("""[{"id":"run-1","threadId":"t","goal":"g","phase":"running","roundInProgress":true,""" +
+                """"context":{"messages":[],"summary":null,"userOriginals":[],"atMs":1}}]""")
             val store = FileRunStateStore(file)
             assertEquals(true, store.get(RunId("run-1"))?.roundInProgress)
             assertEquals(null, store.get(RunId("run-1"))?.userText)
             store.save(store.get(RunId("run-1"))!!.copy(phase = RunPhase.Ended))
-            assertFalse(file.readText().contains("\"context\" "))
+            assertFalse(file.readText().contains("\"context\""))
         } finally {
             dir.deleteRecursively()
         }
@@ -112,7 +112,7 @@ class FileRunStateStoreTest {
             assertEquals(2L, FileRunStateStore(file).get(RunId("run-new"))?.epoch)
             assertTrue(file.readText().contains("\"epoch\":2"))
 
-            file.writeText(" ""[{"id":"run-old","threadId":"t","goal":"g","phase":"running"}]" "")
+            file.writeText("""[{"id":"run-old","threadId":"t","goal":"g","phase":"running"}]""")
             assertEquals(0L, FileRunStateStore(file).get(RunId("run-old"))?.epoch)
         } finally {
             dir.deleteRecursively()

@@ -50,8 +50,8 @@ import java.io.File
 import java.util.UUID
 
 /**
- * SidebarLong-pressing一条Conversations在原地弹出Menu(Pin", "Rename chat", "Delete,点外面Collapse):Delete先确认", "删掉", "列表当场Update;Rename chat后列表Use成NewName;Pin后排到最Up面带图钉。
- * 还有Conversations页里Long-pressingAnswer", "User的话弹出Copy / Quoted / Select text:Select text后能选Medium,Quoted随Down一句话Send去。None真机的任务环境。
+ * SidebarLong-pressing一条Conversations在原地弹出Menu(Pin、Rename chat、Delete,点外面Collapse):Delete先确认、删掉、列表当场Update;Rename chat后列表Use成NewName;Pin后排到最Up面带图钉。
+ * 还有Conversations页里Long-pressingAnswer、User的话弹出Copy / Quoted / Select text:Select text后能选Medium,Quoted随Down一句话Send去。None真机的任务环境。
  */
 @RunWith(AndroidJUnit4::class)
 class ChatDeleteAndSelectTest {
@@ -85,7 +85,7 @@ class ChatDeleteAndSelectTest {
         MutableStateFlow(TaskState.Idle), MutableStateFlow(Takeover.Stage.None), actions, store,
         deletionImpact = { impact },
         removeConversation = { removed += it; store.delete(it) },
-        branchTitle = { it + " · branch" },
+        branchTitle = { it + " · 分支" },
         sandboxReady = MutableStateFlow(attachments),
         io = Dispatchers.Main.immediate,
     )
@@ -128,7 +128,7 @@ class ChatDeleteAndSelectTest {
         compose.onNodeWithTag("composer-field").performClick().performTextInput("第一份草稿")
         compose.onNodeWithTag("composer-field").assertIsFocused()
         compose.onNode(hasContentDescription("New chat") and hasAnyAncestor(hasTestTag("drawer")).not()).performClick()
-        compose.onNodeWithTag("composer-field").assert(hasText(" "))
+        compose.onNodeWithTag("composer-field").assert(hasText(""))
         compose.onNodeWithTag("composer-field").performTextReplacement("第二份草稿")
         compose.onNodeWithContentDescription("Menu").performClick()
         compose.onNode(hasTestTag("conversation-row") and hasText("第一份草稿")).performClick()
@@ -155,7 +155,7 @@ class ChatDeleteAndSelectTest {
         compose.onNodeWithContentDescription("Menu").performClick()
         compose.onNode(hasScrollAction() and hasAnyAncestor(hasTestTag("drawer"))).performScrollToNode(hasText("订票"))
         compose.onNode(hasTestTag("conversation-row") and hasText("订票")).performClick()
-        compose.onNodeWithTag("composer-field").assert(hasText(" "))
+        compose.onNodeWithTag("composer-field").assert(hasText(""))
         compose.onNodeWithText("plan.pdf").assertDoesNotExist()
         compose.onNodeWithTag("composer-field").performTextReplacement("Weekends的车票")
         compose.onNodeWithContentDescription("Menu").performClick()
@@ -215,7 +215,7 @@ class ChatDeleteAndSelectTest {
         compose.onNodeWithText("订票").assertExists()
     }
 
-    /** Select批量Delete:顶部「Select」进入,勾选 / Select all,底部写着已选几条;确认弹窗写明删几个", "停几个任务;删完列表当场只剩没选的。 */
+    /** Select批量Delete:顶部「Select」进入,勾选 / Select all,底部写着已选几条;确认弹窗写明删几个、停几个任务;删完列表当场只剩没选的。 */
     @Test fun selectModeDeletesSeveralChatsAtOnce() {
         listOf("a" to "天气", "b" to "订票", "c" to "周报").forEach { (id, title) ->
             store.append(id, Turn("SpeakSpeak $title", "OK", "succeeded"))
@@ -274,7 +274,7 @@ class ChatDeleteAndSelectTest {
         compose.waitUntil(5_000) { vm.ui.value.conversationId == "b" }
     }
 
-    /** Long-pressing在原地弹出Menu:抬起的那一行(还是那个Title)和三项Pin", "Rename chat", "Delete;只是OpenMenu什么都不Change。 */
+    /** Long-pressing在原地弹出Menu:抬起的那一行(还是那个Title)和三项Pin、Rename chat、Delete;只是OpenMenu什么都不Change。 */
     @Test fun longPressShowsTheThreeActions() {
         store.append("a", Turn("查天气", "晴", "succeeded"))
         store.setTitle("a", "天气")
@@ -332,7 +332,7 @@ class ChatDeleteAndSelectTest {
         assertTrue(!store.setTitle("a", "天气"))
     }
 
-    /** Pin:排到「Pin」一段最Up面", "带图钉;再Unpin回到「Recent」。 */
+    /** Pin:排到「Pin」一段最Up面、带图钉;再Unpin回到「Recent」。 */
     @Test fun pinMovesTheRowToTheTop() {
         store.append("a", Turn("查天气", "晴", "succeeded"))
         store.setTitle("a", "天气")

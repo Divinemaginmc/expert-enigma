@@ -13,7 +13,7 @@ class ViaShownTest {
         val list = listOf(
             desk("帮我订High铁", "Claude"),
             desk("要二等座", "Claude"),
-            desk(" ", null), // 汇报那一轮NoneUser的话,不写Source
+            desk("", null), // 汇报那一轮NoneUser的话,不写Source
             desk("再加一张", "Claude"),
             desk("要靠窗的"),
             desk("付OK了", "Claude"),

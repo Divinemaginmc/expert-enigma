@@ -32,7 +32,7 @@ class DeskBoardTest {
         )
     }
 
-    // 要User做的事(问题", "接手", "前提)原文照列,带选项时连选项
+    // 要User做的事(问题、接手、前提)原文照列,带选项时连选项
     @Test
     fun whatTheTaskIsWaitingOnIsListedInFull() {
         val question = "Mini apps已经建OK了（t27e-取件码，Versions 1）。NotificationsSource只能You自己开：Open mini app，Menu里点「Data source」，把「取件码Notifications」Open，再点「Turn on notification access」给 Vexia Zovex Notification access。要Now去开吗？"
@@ -110,7 +110,7 @@ class DeskBoardTest {
     @Test
     fun noMemoryLookupWithoutUserWords() = runBlocking {
         var asked = false
-        assertNull(deskBackground({ emptyList() }, { asked = true; "x" }).render(" "))
+        assertNull(deskBackground({ emptyList() }, { asked = true; "x" }).render(""))
         assertEquals(false, asked)
     }
 }

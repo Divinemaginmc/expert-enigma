@@ -57,8 +57,8 @@ import java.time.ZoneId
 import java.util.UUID
 
 /**
- * Mini apps的运行时，一个进程一份：存储（`files/miniapps/`，系统 SQLite）", "唯一的 [MiniAppSaver]", "Port。
- * 库Connection和动作引擎每次Calls现从 [store] 取（回退", "存NewVersions后会Use），这里不留。
+ * Mini apps的运行时，一个进程一份：存储（`files/miniapps/`，系统 SQLite）、唯一的 [MiniAppSaver]、Port。
+ * 库Connection和动作引擎每次Calls现从 [store] 取（回退、存NewVersions后会Use），这里不留。
  */
 class MiniApps private constructor(context: Context) {
     private val app = context.applicationContext
@@ -71,7 +71,7 @@ class MiniApps private constructor(context: Context) {
     /** Mini apps id → DataVersions号；Open着的界面看自己那一项变了就Refresh。 */
     val changes: StateFlow<Map<String, Long>> = _changes.asStateFlow()
 
-    // 存了NewVersions", "回退OK后Data source按Current清单重排（设计稿 §11.3", "§11.4）；重排不成只记日志，Versions照样算Use了
+    // 存了NewVersions、回退OK后Data source按Current清单重排（设计稿 §11.3、§11.4）；重排不成只记日志，Versions照样算Use了
     private val saver = MiniAppSaver(store, WebUiProbe(app), zone, onVersionChanged = ::resyncFeeds)
 
     /** Port要宿主办的事；界面的桥也问它This phone能不能Run scripts动作（不能时按钮置灰）。 */
@@ -87,7 +87,7 @@ class MiniApps private constructor(context: Context) {
     }
 
     /**
-     * 一次任务用的Port（见 [MiniAppTaskPort]）：和 [port] 一样，存OK", "写进去之后回调 [onMark]，Conversations页据此画卡片。
+     * 一次任务用的Port（见 [MiniAppTaskPort]）：和 [port] 一样，存OK、写进去之后回调 [onMark]，Conversations页据此画卡片。
      * 接ModelTools时（RunToolStage）用这个，传 `run::addMiniApp`。
      */
     fun taskPort(onMark: (MiniAppMark) -> Unit): MiniAppPort =
@@ -95,7 +95,7 @@ class MiniApps private constructor(context: Context) {
 
     /**
      * Conversations [conversationId] 绑定的Mini apps（设计稿 §11.2），前台Conversations和它派活开的子Conversations算同一个Conversations（见 [boundInDesk]）。
-     * 开局索引后面接名片", "开局预先Expand miniapp 组都按它。读盘，Background调。
+     * 开局索引后面接名片、开局预先Expand miniapp 组都按它。读盘，Background调。
      */
     fun boundTo(conversationId: String): String? {
         val conversations = (app as VexiaZovexApp).conversations
@@ -103,14 +103,14 @@ class MiniApps private constructor(context: Context) {
     }
 
     /**
-     * Mini apps [appId] 的Data source Run（目标 [goal]）在Conversations", "Notifications里给人看的那句：Data source的Name，现读清单
+     * Mini apps [appId] 的Data source Run（目标 [goal]）在Conversations、Notifications里给人看的那句：Data source的Name，现读清单
      * （见 [com.wangzan101.vexia_zovex.core.miniapp.Feeds.runTitle]）；[goal] 不是Data source的目标时为 null。读盘。
      */
     fun feedRunTitle(appId: String, goal: String): String? =
         com.wangzan101.vexia_zovex.core.miniapp.Feeds.runTitle(appId, runCatching { store.manifest(appId) }.getOrNull(), goal)
 
     /**
-     * Mini apps绑定的Conversations（设计稿 §11.2）：「派 Vexia Zovex 去办」", "「Edit」", "建议的「OK」都进这一个；没绑过就New开一个并绑Up。
+     * Mini apps绑定的Conversations（设计稿 §11.2）：「派 Vexia Zovex 去办」、「Edit」、建议的「OK」都进这一个；没绑过就New开一个并绑Up。
      * 判断和绑定在登记的同一把锁里，同时来的两次只绑一个。Mini apps不在了为 null。
      */
     fun conversationFor(appId: String): String? {
@@ -127,11 +127,11 @@ class MiniApps private constructor(context: Context) {
     suspend fun rollback(id: String, version: Int, useSnapshot: Boolean): RollbackResult =
         saver.rollback(id, version, useSnapshot)
 
-    /** Import", "DirectoryDownload来的Mini apps（[MiniAppTransfer.install]）：和SaveQueue，过同样的清单检查和试跑。读写盘，Background调。 */
+    /** Import、DirectoryDownload来的Mini apps（[MiniAppTransfer.install]）：和SaveQueue，过同样的清单检查和试跑。读写盘，Background调。 */
     suspend fun install(m: MiniAppManifest, files: Map<String, ByteArray>, origin: AppOrigin, note: String): SaveOutcome =
         saver.install(m, files, origin, note)
 
-    /** 开着的Data source按CurrentVersions重排", "CurrentVersionsNone的关掉；Error只记日志。 */
+    /** 开着的Data source按CurrentVersions重排、CurrentVersionsNone的关掉；Error只记日志。 */
     private fun resyncFeeds(id: String) {
         runCatching { MiniAppFeeds.resync(app, id) }
             .onSuccess { if (it.isNotEmpty()) VexiaZovexLog.w(TAG, "feeds of $id not re-planned for the new version: $it") }
@@ -140,7 +140,7 @@ class MiniApps private constructor(context: Context) {
 
     /**
      * 删掉Mini apps（管理页的「Delete」，User确认过）：撤掉它All的计划 → 停用桌面Fast捷方式 → 从胶囊四格里拿Down来 → 删存储。
-     * 撤计划Error就整个不删（抛出）：不然计划还会以「不在了」的Mini apps一次次跑；Fast捷方式", "胶囊那格Error只记日志，
+     * 撤计划Error就整个不删（抛出）：不然计划还会以「不在了」的Mini apps一次次跑；Fast捷方式、胶囊那格Error只记日志，
      * 它们点开时本来就按「不在了」兜底。读写盘，Background调。
      */
     fun delete(id: String) {
@@ -158,7 +158,7 @@ class MiniApps private constructor(context: Context) {
         )?.let { VexiaZovexLog.w(TAG, "unpin $id from the capsule", it) }
     }
 
-    /** 把每个Mini apps库的 WAL 写回主库（备份", "Export前）；一个Error不挡别的。 */
+    /** 把每个Mini apps库的 WAL 写回主库（备份、Export前）；一个Error不挡别的。 */
     fun checkpointAll() {
         store.list().forEach { e ->
             runCatching { store.db(e.id).checkpoint() }.onFailure { VexiaZovexLog.w(TAG, "checkpoint ${e.id} failed", it) }
@@ -169,7 +169,7 @@ class MiniApps private constructor(context: Context) {
     fun releaseForRestore() = store.beginRestore()
 
     /**
-     * 备份Restore之后（Use完orUse到一半Error）：放开开库，Open着的界面按盘Up的库重读", "重New取Connection；
+     * 备份Restore之后（Use完orUse到一半Error）：放开开库，Open着的界面按盘Up的库重读、重New取Connection；
      * Notifications监Listen按Restore的登记对齐。Data source的计划（`triggers-v3.json`）和登记在同一份备份里，编号本来就对得Up，None重排。
      */
     fun restored() {
@@ -195,7 +195,7 @@ class MiniApps private constructor(context: Context) {
 
     /**
      * 给前台的Mini apps清单（[MiniAppIndex.desk]）：Name和 forVexia Zovex，按User这句话 [said] 排。前台每次调Model前都要，
-     * 所以Read only登记", "不开库数行数，清单按Versions记住不重读（[DeskApps]）；一个清单读不出照样列Name。NoneMini apps为 null。读盘，Background调。
+     * 所以Read only登记、不开库数行数，清单按Versions记住不重读（[DeskApps]）；一个清单读不出照样列Name。NoneMini apps为 null。读盘，Background调。
      */
     fun deskIndex(said: String): String? = MiniAppIndex.desk(deskApps.list(), said, store.clock())
 
@@ -226,15 +226,15 @@ class MiniApps private constructor(context: Context) {
         if (todo.isEmpty()) return
         val providers = ProviderStore.get(app)
         val model = providers.modelFor(ModelRole.Light) ?: providers.modelFor(ModelRole.Main) ?: return
-        val prompt = Suggestions.prompt(store.manifest(id), port.card(id).orEmpty(), todo, userWords = " ")
+        val prompt = Suggestions.prompt(store.manifest(id), port.card(id).orEmpty(), todo, userWords = "")
         val reply = withTimeoutOrNull(DRAFT_TIMEOUT_MS) {
             // Notes里已经把名片和User的话PackageOK了，整段当一条Messages发
-            model.complete(" ", listOf(Message(Role.User, listOf(Part.Text(prompt)), Author.Vexia Zovex)), emptyList())
+            model.complete("", listOf(Message(Role.User, listOf(Part.Text(prompt)), Author.Vexia Zovex)), emptyList())
         } ?: run {
             VexiaZovexLog.w(TAG, "drafting a suggestion for $id timed out")
             return
         }
-        val text = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+        val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
         val primary = PRIMARY.firstOrNull { it in todo } ?: todo.first()
         val suggestion = Suggestions.parse(text, primary, now, "s-" + UUID.randomUUID().toString().take(8))
             ?: run {
@@ -251,8 +251,8 @@ class MiniApps private constructor(context: Context) {
     internal fun selfTest(): List<String> = SqlDbChecks.run(AndroidSqlOpener, File(app.cacheDir, SELF_TEST_DIR))
 
     /**
-     * 试跑自检：一页带一条 console.error", "一个Quoted了不存在的列的表单", "没声明 net 却要Go online的一张图和一个 WebSocket，
-     * 试跑都应当报出来；页面窗口Up", "页面自己加的 iframe 里都不该拿得到 WebRTC，插进文档的 link 不该还是预Connection。
+     * 试跑自检：一页带一条 console.error、一个Quoted了不存在的列的表单、没声明 net 却要Go online的一张图和一个 WebSocket，
+     * 试跑都应当报出来；页面窗口Up、页面自己加的 iframe 里都不该拿得到 WebRTC，插进文档的 link 不该还是预Connection。
      * 不符时BackSpeak明（含试跑实际收集到的），符合时为空。
      */
     internal suspend fun probeSelfTest(): List<String> {
@@ -260,20 +260,20 @@ class MiniApps private constructor(context: Context) {
             name = "Probe self-test",
             tables = mapOf("entries" to TableDecl(mapOf("note" to ColumnDecl(ColType.text)))),
         )
-        val page = " ""
+        val page = """
             <!doctype html><html><head><meta charset="utf-8">
             <link rel="stylesheet" href="https://lib.vexia_zovex.local/1/vexia_zovex-ui.css">
             <script src="https://lib.vexia_zovex.local/1/vexia_zovex-ui.js"></script>
             <link rel="preconnect" href="https://example.com/" id="static-hint"></head>
             <body><vexia_zovex-form table="entries" fields="nope"></vexia_zovex-form>
             <vexia_zovex-list query="SELECT note FROM entries"></vexia_zovex-list>
-            <img src="https://example.com/probe.png" alt=" ">
+            <img src="https://example.com/probe.png" alt="">
             <script>
               console.error('$PROBE_MARK');
               try { new WebSocket('wss://example.com/probe-ws'); } catch (e) { console.error('websocket threw: ' + e); }
               function leak(where, w) { try { if (w && (w.RTCPeerConnection || w.webkitRTCPeerConnection)) console.error('$RTC_LEAK ' + where); } catch (e) {} }
               leak('window', window);
-              // 页面自己加的同源 iframe：各种Insert写法", "从 iframe 借来的原始方法
+              // 页面自己加的同源 iframe：各种Insert写法、从 iframe 借来的原始方法
               var f = document.createElement('iframe');
               document.body.appendChild(f);
               leak('appendChild', f.contentWindow);
@@ -291,15 +291,15 @@ class MiniApps private constructor(context: Context) {
               h.srcdoc = '<script>if (window.RTCPeerConnection || window.webkitRTCPeerConnection) console.error("$RTC_LEAK srcdoc-inner")<\/script>';
               document.body.append(h);
               leak('srcdoc', window.frames[window.frames.length - 1]);
-              // 预Connection不归 CSP 管：几种写法插进文档的 link 都不该还带着 preconnect", "dns-prefetch
+              // 预Connection不归 CSP 管：几种写法插进文档的 link 都不该还带着 preconnect、dns-prefetch
               function hint(where, el) { var r = el && el.getAttribute('rel'); if (r && /preconnect|dns-prefetch/i.test(r)) console.error('$HINT_LEAK ' + where); }
               var l1 = document.createElement('link'); l1.rel = 'preconnect'; l1.href = 'https://example.com/'; document.head.appendChild(l1); hint('append', l1);
               var l2 = document.createElement('link'); document.head.appendChild(l2); l2.setAttribute('rel', 'dns-prefetch'); hint('setAttribute', l2);
               var l3 = document.createElement('link'); document.head.appendChild(l3); l3.relList.add('preconnect'); hint('relList', l3);
               holder.innerHTML = '<link rel=preconnect href=https://example.com/>'; hint('innerHTML', holder.querySelector('link'));
               hint('static', document.getElementById('static-hint'));
-              // 已有的 iframe 被搬动（Range.surroundContents", "execCommand）是一个New窗口；和框架一起插进来的Script", "Custom元素
-              // 回调", "同步派发的 input 在Insert方法Back之前就运行：经 window[n] 取，这些时候都不该拿得到
+              // 已有的 iframe 被搬动（Range.surroundContents、execCommand）是一个New窗口；和框架一起插进来的Script、Custom元素
+              // 回调、同步派发的 input 在Insert方法Back之前就运行：经 window[n] 取，这些时候都不该拿得到
               (function () {
                 var ran = '';
                 window.__peek = function (where) { ran += where + ' '; for (var i = 0; i < window.length; i++) leak(where + '-inside', window[i]); };
@@ -328,7 +328,7 @@ class MiniApps private constructor(context: Context) {
                   for (var j = before; j < window.length; j++) leak('moved', window[j]);
                 } catch (e) { console.error('$MOVE_THREW: ' + e); }
               })();
-              // 页面先Change坏内建原型（tagName", "querySelectorAll", "数组方法", "addEventListener", "Object.prototype.get）再插 iframe，
+              // 页面先Change坏内建原型（tagName、querySelectorAll、数组方法、addEventListener、Object.prototype.get）再插 iframe，
               // 经 window[n] 取（不走Package过的 contentWindow）也不该拿得到；查完马Up还原，免得影响后面组件异步渲染
               (function () {
                 var EP = Element.prototype, DP = Document.prototype, FP = DocumentFragment.prototype, AP = Array.prototype;
@@ -359,12 +359,12 @@ class MiniApps private constructor(context: Context) {
                 }
               })();
             </script></body></html>
-        " "".trimIndent()
+        """.trimIndent()
         val got = WebUiProbe(app).probe(m, mapOf(m.ui to page.toByteArray()))
         Log.i(TAG, "probe self-test collected: $got")
-        // 要报的：页面自己的 console.error", "不存在的列", "没声明 net 时被挡的Images和 WebSocket；
-        // 不该有的：页面窗口Up", "页面自己加的 iframe 里（几种Insert写法", "搬动之后", "Insert方法Back之前", "Change坏内建原型之后）
-        // 拿得到 WebRTC；预Connection还在；搬动那段", "Change坏那段抛错（抛了Speak明检查没跑完，同样算Error）
+        // 要报的：页面自己的 console.error、不存在的列、没声明 net 时被挡的Images和 WebSocket；
+        // 不该有的：页面窗口Up、页面自己加的 iframe 里（几种Insert写法、搬动之后、Insert方法Back之前、Change坏内建原型之后）
+        // 拿得到 WebRTC；预Connection还在；搬动那段、Change坏那段抛错（抛了Speak明检查没跑完，同样算Error）
         val expected = listOf(PROBE_MARK, "no_column", "example.com/probe.png", "wss://example.com/probe-ws")
         val missing = expected.filter { e -> got.none { e in it } }
         val leaks = got.filter { RTC_LEAK in it || HINT_LEAK in it || TAMPER_THREW in it || MOVE_THREW in it }
@@ -390,17 +390,17 @@ class MiniApps private constructor(context: Context) {
         private val USER_PRESENT = setOf(RunOrigin.Ui, RunOrigin.Channel, RunOrigin.Mcp)
 
         /**
-         * 这次运行开局要不要Mini apps索引（设计稿 §10.2）：User在场的Source（Ui", "Channel", "Mcp）要，Data source的 Run（[scope] 不为 null）
-         * 要它自己那一个；普通Scheduled", "子任务", "条件检查都不要。
+         * 这次运行开局要不要Mini apps索引（设计稿 §10.2）：User在场的Source（Ui、Channel、Mcp）要，Data source的 Run（[scope] 不为 null）
+         * 要它自己那一个；普通Scheduled、子任务、条件检查都不要。
          */
         fun indexWanted(origin: RunOrigin, scope: String?, conditionCheck: Boolean): Boolean =
             !conditionCheck && (scope != null || origin in USER_PRESENT)
 
-        /** 这次任务装不装Mini appsTools（设计稿 §10.1）：条件检查不装，其余（含子任务", "Scheduled）都装。 */
+        /** 这次任务装不装Mini appsTools（设计稿 §10.1）：条件检查不装，其余（含子任务、Scheduled）都装。 */
         fun toolsWanted(conditionCheck: Boolean): Boolean = !conditionCheck
 
         /**
-         * [delete] 的几步和先后：撤计划 → 停用Fast捷方式 → 从胶囊拿Down → 删存储。撤计划抛出就到此为止（往外抛", "什么都不删）；
+         * [delete] 的几步和先后：撤计划 → 停用Fast捷方式 → 从胶囊拿Down → 删存储。撤计划抛出就到此为止（往外抛、什么都不删）；
          * 拿不Down胶囊那格不挡Delete，把错交回去让Calls处记日志。Fast捷方式自己吞掉错。
          */
         internal fun deleteSteps(removeFeeds: () -> Unit, disableShortcut: () -> Unit, unpin: () -> Unit,
@@ -413,7 +413,7 @@ class MiniApps private constructor(context: Context) {
         }
 
         /**
-         * [conversationId] 绑定的Mini apps：先认绑在它自己身Up的；None时认绑在同一个前台ConversationsUp的（前台Conversations自己", "它派活开的子Conversations，
+         * [conversationId] 绑定的Mini apps：先认绑在它自己身Up的；None时认绑在同一个前台ConversationsUp的（前台Conversations自己、它派活开的子Conversations，
          * [parentOf] 给出子Conversations所属的前台Conversations），取登记里Last的（Recent建立or绑定的）。
          * 前台Conversations里建的Mini apps绑在建它的那个子ConversationsUp；「Edit」Open的是它所属的前台Conversations，User在那里Speak的话由前台再开一个New的子Conversations去办，
          * 那个New的子Conversations也是这个Mini apps的迭代Conversations。登记不Change，绑定照旧记在原来那个ConversationsUp（Data source的 Run 照旧写在那里）。

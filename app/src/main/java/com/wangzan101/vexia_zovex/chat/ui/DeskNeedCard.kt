@@ -24,7 +24,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** 前台派出去", "此刻Needs you的每件任务([DeskTaskView.need] 不为空)在Conversations末尾一张问题卡;行 key 见 [needCardKey]。 */
+/** 前台派出去、此刻Needs you的每件任务([DeskTaskView.need] 不为空)在Conversations末尾一张问题卡;行 key 见 [needCardKey]。 */
 internal fun LazyListScope.deskNeedRows(
     tasks: List<DeskTaskView>, highlightKey: String?, reduceMotion: Boolean,
     answer: (taskId: String, words: String) -> Unit, cancel: (taskId: String) -> Unit, vm: ChatViewModel,
@@ -41,7 +41,7 @@ internal fun LazyListScope.deskNeedRows(
 
 /**
  * 一件任务在等You:有选项时「要You选」(点一个直接回给这件事,都不是就在Down面Type);只问不给选项时「要YouAnswer」;
- * 要You接管", "Approve一次or先办OK一件事时,就在这张卡片Up办:和Chat页同一种按钮([NeedStatusCard]),只作用于这一件,
+ * 要You接管、Approve一次or先办OK一件事时,就在这张卡片Up办:和Chat页同一种按钮([NeedStatusCard]),只作用于这一件,
  * 不再跳去别的页面。这件事的Status一时读不到时只给「Stop this task」。
  */
 @Composable

@@ -20,7 +20,7 @@ internal class ProcOutcome(val exitCode: Int, val output: ByteArray, val dropped
 object ProcRunner {
     const val OUTPUT_LIMIT = 1 shl 20
     const val PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-    /** 走代理时本机", "局域网Address照旧直连(和 Vexia Zovex 自己的Connection同一套,见 [LocalHosts])。 */
+    /** 走代理时本机、局域网Address照旧直连(和 Vexia Zovex 自己的Connection同一套,见 [LocalHosts])。 */
     const val NO_PROXY = LocalHosts.NO_PROXY
     /** 显式追加的Environment variables名Format(和 preset 的 env 目标一致)。 */
     private val ENV_NAME = Regex("[A-Za-z_][A-Za-z0-9_]*")
@@ -32,7 +32,7 @@ object ProcRunner {
         "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
     )
 
-    /** User", "Configuring能加进Sandbox环境的Name:Format合法,且不是 Vexia Zovex 自己填的那些。 */
+    /** User、Configuring能加进Sandbox环境的Name:Format合法,且不是 Vexia Zovex 自己填的那些。 */
     fun isAllowedEnvName(name: String): Boolean = ENV_NAME.matches(name) && name !in RESERVED_ENV
 
     /**
@@ -77,9 +77,9 @@ object ProcRunner {
     fun env(
         dirs: SandboxDirs, bridgeName: String?, token: String?, conversationId: String,
         /** 容器的Network proxy;空串表示None(见 NetProxyStore)。不AllowGo online时Calls方给空串。 */
-        proxy: String = " ",
+        proxy: String = "",
         pty: Boolean = false,
-        /** 解析出的显式环境(stdio 秘密经这里进进程);只追加", "不覆盖基础项,键/Value经校验。 */
+        /** 解析出的显式环境(stdio 秘密经这里进进程);只追加、不覆盖基础项,键/Value经校验。 */
         extra: Map<String, String> = emptyMap(),
     ): Map<String, String> = buildMap {
         put("PROOT_LOADER", dirs.lib("libproot_loader.so").path)
@@ -129,7 +129,7 @@ object ProcRunner {
         val a = abs(s)
         val hm = String.format(Locale.ROOT, "%02d%02d", a / 3600, a / 60 % 60)
         val posix = String.format(Locale.ROOT, "%02d:%02d", a / 3600, a / 60 % 60) +
-            (if (a % 60 != 0) String.format(Locale.ROOT, ":%02d", a % 60) else " ")
+            (if (a % 60 != 0) String.format(Locale.ROOT, ":%02d", a % 60) else "")
         return if (s > 0) "<+$hm>-$posix" else "<-$hm>$posix"
     }
 

@@ -144,7 +144,7 @@ class VoiceCatalogStoreTest {
         seed.setSttSelection(SttSelection.Model(sttRef))
         seed.setTtsSelection(ttsRef)
         val known = seedBackend.value!!
-        val unknown = known.replace("\"OpenAiSpeech\" ", "\"FutureTts\" ")
+        val unknown = known.replace("\"OpenAiSpeech\"", "\"FutureTts\"")
         assertNotEquals(known, unknown)
         val backend = FakeBackend(unknown)
 
@@ -272,7 +272,7 @@ class VoiceCatalogStoreTest {
         store.upsertService(testService)
         store.upsertModel(testModel(stt = sttBinding, tts = ttsBinding))
         store.setTtsSelection(ttsRef)
-        val old = backend.value!!.replace(Regex(" "","?"(stt|tts|thinkOwn)Fallbacks":\[[^\]]*\]" ""), " ")
+        val old = backend.value!!.replace(Regex(""","?"(stt|tts|thinkOwn)Fallbacks":\[[^\]]*\]"""), "")
         assertFalse(old.contains("Fallbacks"))
 
         val restored = VoiceCatalogStore(FakeBackend(old))

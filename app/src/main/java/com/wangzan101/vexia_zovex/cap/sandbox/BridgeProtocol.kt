@@ -43,7 +43,7 @@ object BridgeProtocol {
 
     /**
      * [progress] Back false 表示这次被限流丢掉了;[share] 收到Sandbox路径与可选的Save名,Error抛 [SandboxError];
-     * [info] 给出 Vexia Zovex Versions", "是否Go online等。令牌不对", "请求不是 JSON 对象or太Large:回一个错误并断开。
+     * [info] 给出 Vexia Zovex Versions、是否Go online等。令牌不对、请求不是 JSON 对象or太Large:回一个错误并断开。
      */
     suspend fun handle(
         line: String, token: String,
@@ -99,7 +99,7 @@ object BridgeProtocol {
     }
 
     /**
-     * 任务卡片Up的一行字:去掉控制字符", "Format字符(零宽字符", "Change写方向的字符等,能让Show的字和实际的字对不Up)
+     * 任务卡片Up的一行字:去掉控制字符、Format字符(零宽字符、Change写方向的字符等,能让Show的字和实际的字对不Up)
      * 和行/段分隔符,按码点截到 [MAX_PROGRESS] 个(不劈开代理对)。
      */
     internal fun cleanProgress(s: String): String {

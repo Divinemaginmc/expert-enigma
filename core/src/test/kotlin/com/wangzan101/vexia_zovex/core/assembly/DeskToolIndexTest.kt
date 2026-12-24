@@ -13,7 +13,7 @@ class DeskToolIndexTest {
     private fun line(name: String): String? =
         index.lines().firstOrNull { it == "- $name" || it.startsWith("- $name — ") }
 
-    /** 任务那边每一个Tools都在索引里,一个不多一个不少:Tools增删", "Rename chatNone手抄。 */
+    /** 任务那边每一个Tools都在索引里,一个不多一个不少:Tools增删、Rename chatNone手抄。 */
     @Test fun listsEveryTaskToolExactlyOnce() {
         for (tool in tools) {
             val lines = index.lines().filter { it == "- ${tool.name}" || it.startsWith("- ${tool.name} — ") }
@@ -63,7 +63,7 @@ class DeskToolIndexTest {
         }
     }
 
-    /** 同一份Tools表每次Generate同样的字(缓存前缀稳),而且一眼看得出是知识", "不是能调的Tools。 */
+    /** 同一份Tools表每次Generate同样的字(缓存前缀稳),而且一眼看得出是知识、不是能调的Tools。 */
     @Test fun theIndexIsStableAndReadOnlyKnowledge() {
         assertEquals(index, DeskToolIndex.render(tools))
         assertEquals(index, DeskToolIndex.text)

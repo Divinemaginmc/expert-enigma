@@ -182,6 +182,6 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
     }
 }
 
-@Serializable internal data class RelayFrame(val type: String, val id: String, val method: String = " ", val path: String = " ",
-    val headers: Map<String, String> = emptyMap(), val body: String = " ", val status: Int = 0, val query: String = " ",
-    val client: String = " ")
+@Serializable internal data class RelayFrame(val type: String, val id: String, val method: String = "", val path: String = "",
+    val headers: Map<String, String> = emptyMap(), val body: String = "", val status: Int = 0, val query: String = "",
+    val client: String = "")

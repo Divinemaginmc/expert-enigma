@@ -69,7 +69,7 @@ internal fun formatDuration(deltaMs: Long, locale: Locale): String {
         .formatMeasures(*measures.toTypedArray())
 }
 
-/** Date", "钟点那样的Large块点按区:整块可点,至少 48dp High。 */
+/** Date、钟点那样的Large块点按区:整块可点,至少 48dp High。 */
 @Composable
 internal fun PickerTapTile(
     icon: ImageVector,
@@ -147,7 +147,7 @@ internal fun QuickTimeChips(zone: ZoneId, use24Hour: Boolean, locale: Locale, on
     }
 }
 
-/** Daily/Weekly的钟点:一个钟点一块,点钟点Change", "点叉删;每个点按区至少 48dp。 */
+/** Daily/Weekly的钟点:一个钟点一块,点钟点Change、点叉删;每个点按区至少 48dp。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ClockChips(

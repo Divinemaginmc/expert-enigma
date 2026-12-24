@@ -4,7 +4,7 @@ import kotlinx.serialization.json.JsonObject
 import java.io.File
 
 /**
- * 开局索引里的一个Mini apps（设计稿 §10.2）：[tables] 是各表行数，[foreign] 为 true 时Speak明是别人写的（Import", "Directory）。
+ * 开局索引里的一个Mini apps（设计稿 §10.2）：[tables] 是各表行数，[foreign] 为 true 时Speak明是别人写的（Import、Directory）。
  */
 data class IndexApp(
     val id: String,
@@ -17,10 +17,10 @@ data class IndexApp(
 )
 
 /**
- * Port自己办不了", "要宿主（App）办的事。核心只认这个API type，App 侧实现；Test里用假的。
+ * Port自己办不了、要宿主（App）办的事。核心只认这个API type，App 侧实现；Test里用假的。
  */
 interface MiniAppHost {
-    /** This phone能不能Run scripts动作（Sandbox装OK", "是 arm64）。 */
+    /** This phone能不能Run scripts动作（Sandbox装OK、是 arm64）。 */
     fun scriptsAvailable(): Boolean
 
     /** 把 [goal] 派给 Vexia Zovex 当一个User在场的任务；Back「已派出」的Speak明。 */
@@ -30,8 +30,8 @@ interface MiniAppHost {
     suspend fun ai(appId: String, prompt: String): String
 
     /**
-     * [ai] 可以多久None任何进展（发请求", "收到Reply", "流里来Data）：这次要用的Model一次请求的读超时（User可为慢速本地Reasoning调Large）
-     * 加 [AI_QUIET_MARGIN_MS]。Port只截一直没动静的Calls；在动的（Retry", "Use密钥", "组里转移", "流式出字）不截，所以以前能答完的照样答完。
+     * [ai] 可以多久None任何进展（发请求、收到Reply、流里来Data）：这次要用的Model一次请求的读超时（User可为慢速本地Reasoning调Large）
+     * 加 [AI_QUIET_MARGIN_MS]。Port只截一直没动静的Calls；在动的（Retry、Use密钥、组里转移、流式出字）不截，所以以前能答完的照样答完。
      * DefaultBy model请求Default的读超时（120 秒）算。
      */
     fun aiQuietMs(appId: String): Long = DEFAULT_AI_QUIET_MS
@@ -46,23 +46,23 @@ interface MiniAppHost {
 }
 
 /**
- * 页面经桥发起的Calls（设计稿 §8.3）。页面ScriptThink调就调：一Open就调", "循环调", "Scheduled调都行，
+ * 页面经桥发起的Calls（设计稿 §8.3）。页面ScriptThink调就调：一Open就调、循环调、Scheduled调都行，
  * 所以交给Model的活由Port按这一条看User是不是真在场（§6：ask_vexia_zovex 是「User在场」的派活）。
  */
 fun interface PageCaller {
     /**
-     * User刚真的点过这个页面（原生收到的触摸", "Press key", "None障碍Tap，页面Script造不出来）：有就拿走这一次并Back true，
+     * User刚真的点过这个页面（原生收到的触摸、Press key、None障碍Tap，页面Script造不出来）：有就拿走这一次并Back true，
      * 同一Down点按只放行一次派活；NoneBack false。
      */
     fun takeTouch(): Boolean
 }
 
 /**
- * 所有Calls方（ModelTools", "界面的桥", "MCP", "Data source）Use mini app都经这里。
+ * 所有Calls方（ModelTools、界面的桥、MCP、Data source）Use mini app都经这里。
  * 找不到Mini apps时：读的Back null，动作Back `Rejected("no_app", …)`。
  */
 interface MiniAppPort {
-    /** AllMini apps，每个一项（开局索引", "列表）。 */
+    /** AllMini apps，每个一项（开局索引、列表）。 */
     fun list(): List<IndexApp>
 
     /** Mini apps的「名片」（[MiniAppCard]）；None这个Mini apps为 null。 */
@@ -79,7 +79,7 @@ interface MiniAppPort {
     fun query(id: String, action: String?, sql: String?, params: JsonObject, forModel: Boolean): ActionResult
 
     /**
-     * 跑一个声明的动作；写入的Source记 [source]。ask_vexia_zovex", "ai", "script 也在这里办完；
+     * 跑一个声明的动作；写入的Source记 [source]。ask_vexia_zovex、ai、script 也在这里办完；
      * [allowAsk] 为 false（Calls方就是 Vexia Zovex）时 ask_vexia_zovex 被拒。
      * [page] 不为 null 表示是页面发起的（界面的桥）：ask_vexia_zovex 要User刚点过页面（不然 `needs_gesture`），
      * ai 同一个Mini apps同时只跑一个（不然 `busy`）。别的Calls方给 null。
@@ -91,7 +91,7 @@ interface MiniAppPort {
 
     /**
      * Insert了 [table] 里第 [row] 行的那一批（Change log里最New的一次Insert，Undo放回的也算）；
-     * 界面Up按行「Undo this」靠它找Undo编号。Change log里None（超过 30 days被清掉", "行是迁移带来的）orNone这个Mini apps为 null。
+     * 界面Up按行「Undo this」靠它找Undo编号。Change log里None（超过 30 days被清掉、行是迁移带来的）orNone这个Mini apps为 null。
      */
     fun batchOf(id: String, table: String, row: Long): Long?
 

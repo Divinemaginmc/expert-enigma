@@ -73,7 +73,7 @@ class StatusCopyTest {
         assertNull(StatusCopy.paymentLines(null, null, null))
     }
 
-    // 照着记住的路线做", "一次做几步时,卡片Up写明在干什么
+    // 照着记住的路线做、一次做几步时,卡片Up写明在干什么
     @Test
     fun replayAndBatchCopy() {
         assertEquals("按以往的How-tosFast速Running（第 2/5 步）", StatusCopy.progress(RunProgress.Replay(2, 5)))

@@ -69,7 +69,7 @@ class ChannelOutboxTest {
         assertEquals(emptyList<String>(), events)
     }
 
-    // 等机主Approve(拨号", "ResetClear)时:回「1」Approve,别的ReplyDecline,都不另开任务;陌生人的Reply不算
+    // 等机主Approve(拨号、ResetClear)时:回「1」Approve,别的ReplyDecline,都不另开任务;陌生人的Reply不算
     @Test fun replyOneApprovesAnyOtherReplyDeclines() = runBlocking {
         val channel = FakeChannel(confirms = false)
         var active: Delivery.Ask? = null
@@ -178,7 +178,7 @@ class ChannelOutboxTest {
         listOf("Stop", "Stop任务", "Cancel task", "AllStop", "stop", "/stop", "/Stop", "Stop ").forEach {
             assertEquals(it, true, ChannelCommands.isStop(it))
         }
-        listOf("Cancel", "停", "StopPlay", "please stop the music", " ").forEach {
+        listOf("Cancel", "停", "StopPlay", "please stop the music", "").forEach {
             assertEquals(it, false, ChannelCommands.isStop(it))
         }
     }

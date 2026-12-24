@@ -60,7 +60,7 @@ internal class ChatDrawerState(initial: DrawerValue, density: Density) {
         initialValue = initial,
         positionalThreshold = { distance ->
             // Foundation 会在拖动Medium途Update currentValue。反向距离须用 60%,
-            // 才能始终以绝对ExpandLocation 40% 分界,避免 45% Expand", "55% 反而回弹。
+            // 才能始终以绝对ExpandLocation 40% 分界,避免 45% Expand、55% 反而回弹。
             distance * if (isCurrentAnchorOpen()) 1f - CHAT_DRAWER_OPEN_FRACTION else CHAT_DRAWER_OPEN_FRACTION
         },
         velocityThreshold = { with(this.density) { 400.dp.toPx() } },
@@ -128,7 +128,7 @@ internal fun rememberChatDrawerState(initial: DrawerValue = DrawerValue.Closed):
     return state
 }
 
-/** Sidebar在Down", "Chat卡片在Up;手势", "RTL", "Back可访问性和TapCollapse共用同一份Location。 */
+/** Sidebar在Down、Chat卡片在Up;手势、RTL、Back可访问性和TapCollapse共用同一份Location。 */
 @Composable
 internal fun ChatNavigationDrawer(
     drawerContent: @Composable () -> Unit,

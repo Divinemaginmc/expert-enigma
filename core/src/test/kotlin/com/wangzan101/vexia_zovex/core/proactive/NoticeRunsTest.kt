@@ -58,7 +58,7 @@ class NoticeRunsTest {
     }
 
     @Test fun carryingTheDigestBlockAloneDoesNotCount() {
-        // 开工时带着「FromNotifications」的那一段归纳", "但没Read notifications原文:照常记。不然非保守档Down几乎每个任务的摘要都没了Answer
+        // 开工时带着「FromNotifications」的那一段归纳、但没Read notifications原文:照常记。不然非保守档Down几乎每个任务的摘要都没了Answer
         val events: List<RunEvent> = listOf(
             RunEvent.State(10L, ObservedContext.RUN_STATE, "420"),
             act(1, "act", "launch_app", target = "com.example.shop"), act(2, "act", "tap", target = "com.example.shop"),
@@ -82,9 +82,9 @@ class NoticeRunsTest {
 
     @Test fun outcomeAloneCoversEveryEndingAndAnEmptyOne() {
         fun ended(outcome: String) = TaskMemoryRecorder.outcome(listOf(RunEvent.TaskEnded(1L, outcome, private)))
-        assertEquals(listOf("Done", "Done(未核实)", "Error", "Cancelled", "Error", " "),
+        assertEquals(listOf("Done", "Done(未核实)", "Error", "Cancelled", "Error", ""),
             listOf("succeeded", "unverified", "failed", "cancelled", "error", "something_else").map(::ended))
-        assertEquals(" ", TaskMemoryRecorder.outcome(emptyList()))
+        assertEquals("", TaskMemoryRecorder.outcome(emptyList()))
         assertEquals("Could not finish it", TaskMemoryRecorder.outcome(listOf(RunEvent.OutcomeJudged(1L, "not_possible", private))))
     }
 }

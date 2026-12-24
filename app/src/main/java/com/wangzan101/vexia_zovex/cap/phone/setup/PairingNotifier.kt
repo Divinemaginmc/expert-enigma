@@ -23,7 +23,7 @@ import com.wangzan101.vexia_zovex.setup.PairingCodeReceiver
 sealed interface PairingNotice {
     /**
      * 带Input框的「Enter pairing code」;[error] 是Up一次Failed的原因和怎么办,Input框照样留着。
-     * [quiet] 为真时只放进Notifications栏", "不响不弹:还没找到Pairing窗口时先备OK(见 [of])。
+     * [quiet] 为真时只放进Notifications栏、不响不弹:还没找到Pairing窗口时先备OK(见 [of])。
      */
     data class EnterCode(val port: Int?, val error: String? = null, val quiet: Boolean = false) : PairingNotice
     data object Working : PairingNotice
@@ -36,7 +36,7 @@ sealed interface PairingNotice {
          * 只在User正在Pairing的这段Time里用([PairingCoordinator] 开着时)。找到Pairing窗口才弹Input框;
          * 还在找时先在Notifications栏里静静放一个(Don’t sendPort,Pairing时再找):系统可能在切到系统Settings后冻结Background的 Vexia Zovex,
          * 等找到窗口再发就发不出去了,UserDown拉Notifications栏要能找到它;
-         * Pairing阶段的Error(码不对", "过期", "窗口关了)留在Notifications里重填;要Pair again的Error(Pairing失效)找到Pairing窗口后也给Input框,
+         * Pairing阶段的Error(码不对、过期、窗口关了)留在Notifications里重填;要Pair again的Error(Pairing失效)找到Pairing窗口后也给Input框,
          * 和None障碍读码认的一样(PairingScreen.attempt),还在找时同样先静静备OK;别的Error请User回 Vexia Zovex。
          */
         fun of(status: BuiltinShellStatus, discovery: PairingDiscovery): PairingNotice? {
@@ -73,8 +73,8 @@ sealed interface PairingNotice {
 
         /**
          * [PairingCoordinator] 跟着StatusUpdateNotifications时的一次计算:这时该Show哪条,Show完是否不再跟。
-         * 填了码", "PairingNot started yet([submitted])时一律是「正在Pairing」,也不在这时Until(助手原本就在运行也一样,PairingFrom后Status还会变);
-         * 「Pair again」时运行Medium的旧Status不算配OK([PhoneSetupFlow.effectiveStatus]),助手在运行", "又不在Pair again才Until。
+         * 填了码、PairingNot started yet([submitted])时一律是「正在Pairing」,也不在这时Until(助手原本就在运行也一样,PairingFrom后Status还会变);
+         * 「Pair again」时运行Medium的旧Status不算配OK([PhoneSetupFlow.effectiveStatus]),助手在运行、又不在Pair again才Until。
          */
         fun follow(
             status: BuiltinShellStatus,
@@ -104,7 +104,7 @@ sealed interface ChannelPlan {
 
 /**
  * Pairing频道的Choose(纯函数,便于Test)。频道的重要程度建OK后 App Change不了:
- * 旧Versions建得不够High", "User也没动过,就New codeNew id 重建;User自己调Lowor关掉的不Change回去,交给Steer页Notes。
+ * 旧Versions建得不够High、User也没动过,就New codeNew id 重建;User自己调Lowor关掉的不Change回去,交给Steer页Notes。
  */
 object PairingChannel {
     /** 用过的频道 id,越往后越New;New装的直接用Last一个。 */
@@ -127,7 +127,7 @@ object PairingChannel {
 }
 
 /**
- * PairingNotifications:High优先级", "带Sound和振动(勿扰时Listen系统的),在系统Settings的Pairing窗口Up方弹出来;
+ * PairingNotifications:High优先级、带Sound和振动(勿扰时Listen系统的),在系统Settings的Pairing窗口Up方弹出来;
  * Input框用 RemoteInput,UserNoneLeavePairing窗口。Input的码交给 [PairingCodeInput]。
  */
 object PairingNotifier {
@@ -139,12 +139,12 @@ object PairingNotifier {
     private const val INPUT_TIMEOUT_MS = 10 * 60_000L
     private const val TAG = "VexiaZovexPairing"
     /**
-     * 静静备OK填码Notifications单放一组", "只让组摘要出声:组里None摘要,它就不响不弹(minSdk 29 Up的Mute办法,
+     * 静静备OK填码Notifications单放一组、只让组摘要出声:组里None摘要,它就不响不弹(minSdk 29 Up的Mute办法,
      * 和 AndroidX 的 setSilent 在旧系统Up的How-tos一样)。不另建Low优先级频道:有的系统把Low优先级Notifications折进「不重要的Notifications」,不OK找。
      */
     private const val QUIET_GROUP = "pairing_quiet"
 
-    /** 确保有一个Pairing频道,Back要用的那个(Steer页据此Notes", "Open它的Settings页)。 */
+    /** 确保有一个Pairing频道,Back要用的那个(Steer页据此Notes、Open它的Settings页)。 */
     fun ensureChannel(context: Context): ChannelPlan {
         val nm = context.getSystemService(NotificationManager::class.java)
         val existing = PairingChannel.IDS.mapNotNull { id ->
@@ -196,7 +196,7 @@ object PairingNotifier {
                     .setContentText(text)
                     .setStyle(Notification.BigTextStyle().bigText(text))
                     .setOngoing(true)
-                    // 每次发都要响铃", "弹出,Package括没人填时的再次提醒和填错后的Notes
+                    // 每次发都要响铃、弹出,Package括没人填时的再次提醒和填错后的Notes
                     .setOnlyAlertOnce(false)
                     .setTimeoutAfter(INPUT_TIMEOUT_MS)
                     .addAction(action.build())
@@ -212,7 +212,7 @@ object PairingNotifier {
         if (notice is PairingNotice.EnterCode && notice.quiet) b.setOnlyAlertOnce(true).setGroup(QUIET_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
         // 没Allow notifications时系统会丢掉它;Steer页在Pairing这一步先请UserAllow
         runCatching { nm.notify(ID, b.build()) }.onFailure { VexiaZovexLog.w(TAG, "pairing notification not posted", it) }
-        // Send去了也可能不弹:总开关", "频道的重要程度都记一句(厂商另外的「悬浮Notifications」开关读不到)
+        // Send去了也可能不弹:总开关、频道的重要程度都记一句(厂商另外的「悬浮Notifications」开关读不到)
         if (!nm.areNotificationsEnabled()) VexiaZovexLog.w(TAG, "notifications are off for Vexia Zovex; the pairing notice is dropped")
         else nm.getNotificationChannel(channel)?.let { if (it.importance < NotificationManager.IMPORTANCE_HIGH) Log.i(TAG, "pairing channel importance ${it.importance}; it won't pop up") }
     }

@@ -8,13 +8,13 @@ import com.wangzan101.vexia_zovex.ui.MdBlock
 import com.wangzan101.vexia_zovex.ui.findRanges
 
 /**
- * View页的查找Status:开没开", "搜什么", "命Medium多少处", "Now第几处。
+ * View页的查找Status:开没开、搜什么、命Medium多少处、Now第几处。
  * 命MediumContent由正在Show的视图算OK,再用 [report] 回报;Input框和计数条Read only这里。
  */
 internal class FindState {
     var active by mutableStateOf(false)
         private set
-    var query by mutableStateOf(" ")
+    var query by mutableStateOf("")
         private set
     var count by mutableStateOf(0)
         private set
@@ -29,7 +29,7 @@ internal class FindState {
 
     fun close() {
         active = false
-        query = " "
+        query = ""
         count = 0
         index = 0
         more = false
@@ -102,7 +102,7 @@ internal fun findInBlocks(blocks: List<MdBlock>, query: String): BlockFinds {
     return BlockFinds(hits, more = false)
 }
 
-/** Markdown 按Show顺序排开的各段Text:段落", "Title", "代码", "Quoted和列表里的块", "表格的格。 */
+/** Markdown 按Show顺序排开的各段Text:段落、Title、代码、Quoted和列表里的块、表格的格。 */
 internal fun MdBlock.textPieces(out: MutableList<CharSequence>) {
     when (this) {
         is MdBlock.Para -> out += text

@@ -10,7 +10,7 @@ import com.wangzan101.vexia_zovex.core.assembly.pagePacing
 import kotlin.random.Random
 
 /**
- * App 里的节奏:同一屏短停", "New的一屏长停,限制浏览Fast慢的 App 按字数加读的Time", "停得更久,都有Up限;
+ * App 里的节奏:同一屏短停、New的一屏长停,限制浏览Fast慢的 App 按字数加读的Time、停得更久,都有Up限;
  * Model花掉的Time算在内;屏数Up限只给限制浏览Fast慢的 App,User答话后重来,做成对外动作后不再设;「Fast」从不等。
  */
 class AppPacingTest {
@@ -93,7 +93,7 @@ class AppPacingTest {
     @Test fun carefulAppsHaveAScreenBudgetThatResetsWhenTheUserAnswers() {
         val p = AppPacing(Random(1), screenCap = 3)
         repeat(3) { p.noteAction("com.slow", 0, newScreen = true, tempo = AppTempo.CAREFUL, capped = true) }
-        // 同一屏Up的动作", "往Down滚读余Down的Content不算;节奏慢(careful)但不限屏的 App 也不算
+        // 同一屏Up的动作、往Down滚读余Down的Content不算;节奏慢(careful)但不限屏的 App 也不算
         p.noteAction("com.slow", 0, newScreen = false, tempo = AppTempo.CAREFUL, capped = true)
         p.noteAction("com.slow", 0, newScreen = true, tempo = AppTempo.CAREFUL, capped = true, counts = false)
         p.noteAction("com.calm", 0, newScreen = true, tempo = AppTempo.CAREFUL, capped = false)
@@ -121,7 +121,7 @@ class AppPacingTest {
         assertFalse(p.capReached("com.slow", capped = true))
     }
 
-    /** Default不限屏数:读", "汇总一类的任务和没人在旁边的任务在限制浏览Fast慢的 App 里也能做完,只是停得更久。 */
+    /** Default不限屏数:读、汇总一类的任务和没人在旁边的任务在限制浏览Fast慢的 App 里也能做完,只是停得更久。 */
     @Test fun carefulAppsHaveNoScreenBudgetByDefault() {
         val p = AppPacing.human(Random(1))
         assertEquals(null, p.screenCap)
@@ -190,7 +190,7 @@ class AppPacingTest {
         assertSame(AppPacing.Off, AppPacePlan(OperatingPace.FAST).appPacing())
     }
 
-    /** Default是「Fast」:普通 App 不停", "一次写入;预置为「Human-like」的限制浏览Fast慢的 App 照旧放慢。 */
+    /** Default是「Fast」:普通 App 不停、一次写入;预置为「Human-like」的限制浏览Fast慢的 App 照旧放慢。 */
     @Test fun defaultIsFastWhileCarefulAppsStaySlow() {
         assertEquals(OperatingPace.FAST, OperatingPace.DEFAULT)
         val plan = AppPacePlan(OperatingPace.DEFAULT, mapOf("com.tencent.mm" to OperatingPace.HUMAN))
@@ -200,7 +200,7 @@ class AppPacingTest {
         assertTrue(plan.appPacing().paced)
     }
 
-    /** 「Fast」:连着Send", "Submit之间不另等,WebUse页不另停;只有选了慢一些档位的 App", "网站才隔开。 */
+    /** 「Fast」:连着Send、Submit之间不另等,WebUse页不另停;只有选了慢一些档位的 App、网站才隔开。 */
     @Test fun fastPaceAddsNoGapBetweenSendsOrPages() {
         val fast = AppPacePlan(OperatingPace.FAST)
         assertSame(com.wangzan101.vexia_zovex.core.action.OutwardPacing.Off, fast.outwardPacing())

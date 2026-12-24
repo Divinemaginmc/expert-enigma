@@ -23,7 +23,7 @@ import java.nio.file.LinkOption
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.MessageDigest
 
-/** 自带的RuntimeUse成用宿主 tar 现做", "再用 xz 压的SmallPackage;Offline。 */
+/** 自带的RuntimeUse成用宿主 tar 现做、再用 xz 压的SmallPackage;Offline。 */
 class RootfsInstallerTest {
     @get:Rule val texts = EnglishTexts()
 
@@ -149,7 +149,7 @@ class RootfsInstallerTest {
         File(dirs.rootfs, "root/.profile").writeText("export A=1\n")
         File(dirs.rootfs, "etc/apk/world").appendText("ffmpeg\n")
         val asked = mutableListOf<List<String>>()
-        val restore: suspend (List<String>) -> Pair<Int, String> = { asked += it; 0 to " " }
+        val restore: suspend (List<String>) -> Pair<Int, String> = { asked += it; 0 to "" }
         installer(bundle(makeBundle("two"), version = "v2"), restore = restore).install { _, _ -> }
         assertEquals("two\n", File(dirs.rootfs, "etc/marker").readText())
         assertEquals("export A=1\n", File(dirs.home, ".profile").readText())
@@ -169,7 +169,7 @@ class RootfsInstallerTest {
         File(dirs.rootfs, "root").mkdirs()
         File(dirs.rootfs, "root/a").writeText("a")
         val ws = dirs.workspace(WorkspaceKey.Conversation("c1"))
-        val before = ProcRunner.argv(dirs, ws, " ", 5, network = false, standIns = emptyList(), command = listOf("true"), devices = emptyList())
+        val before = ProcRunner.argv(dirs, ws, "", 5, network = false, standIns = emptyList(), command = listOf("true"), devices = emptyList())
         assertFalse("not bound before the move", before.contains("${dirs.home.path}:/root"))
         dirs.ensureBindSources(ws)
         assertEquals("a", File(dirs.home, "a").readText())
@@ -177,7 +177,7 @@ class RootfsInstallerTest {
         File(dirs.rootfs, "root/b").writeText("b")
         dirs.ensureBindSources(ws)
         assertFalse("moved only once", File(dirs.home, "b").exists())
-        val after = ProcRunner.argv(dirs, ws, " ", 5, network = false, standIns = emptyList(), command = listOf("true"), devices = emptyList())
+        val after = ProcRunner.argv(dirs, ws, "", 5, network = false, standIns = emptyList(), command = listOf("true"), devices = emptyList())
         val i = after.indexOf("${dirs.home.path}:/root")
         assertEquals("-b", after[i - 1])
     }
@@ -226,7 +226,7 @@ class RootfsInstallerTest {
     }
 
     /**
-     * 写 files/sandbox/ 的(Skills同步", "跑命令……)和Reset互斥:Reset等正在写的写完再删,删到一半没人往里建Directory;
+     * 写 files/sandbox/ 的(Skills同步、跑命令……)和Reset互斥:Reset等正在写的写完再删,删到一半没人往里建Directory;
      * 等License期间被Reset了的同步不再写(真机Up App 启动时的同步正撞UpReset,Last的 rmdir 报 ENOTEMPTY)。
      */
     @Test
@@ -274,9 +274,9 @@ class RootfsInstallerTest {
         fail("expected install to fail")
     }
 
-    private fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString(" ") { "%02x".format(it) }
+    private fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 
-    /** Small根Files系统:bin/sh", "etc/marker", "若干Files;宿主 tar 打Package后用 xz 压。 */
+    /** Small根Files系统:bin/sh、etc/marker、若干Files;宿主 tar 打Package后用 xz 压。 */
     private fun makeBundle(marker: String): ByteArray {
         val src = Files.createTempDirectory(tmp.toPath(), "src").toFile()
         File(src, "bin").mkdirs()

@@ -55,7 +55,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -88,7 +87,7 @@ import com.wangzan101.vexia_zovex.ui.MarkdownModel
 import com.wangzan101.vexia_zovex.ui.MarkdownText
 
 /**
- * 一次运行的Time线(Read only):顶部是目标", "Standard", "一行Small结(点开看Time去向)和结局(Model calls次数这类细节收在「More details」里),
+ * 一次运行的Time线(Read only):顶部是目标、Standard、一行Small结(点开看Time去向)和结局(Model calls次数这类细节收在「More details」里),
  * Down面是竖线步骤,每步一行,点有画面的步骤看当时的画面。
  */
 /** 任务还在跑时,Run records多久重读一次。 */
@@ -143,7 +142,7 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
                 } else {
                     val send = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    send.clipData = ClipData.newUri(context.contentResolver, " ", uri)
+                    send.clipData = ClipData.newUri(context.contentResolver, "", uri)
                     runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.timeline_export_run))) }
                         .onFailure { Toast.makeText(context, R.string.timeline_export_run_failed, Toast.LENGTH_LONG).show() }
                 }
@@ -211,7 +210,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
             }
         }
     }
-    // 3. 技术Details(折叠):Model来回", "Token", "StepsUp限这些细节Collapse来
+    // 3. 技术Details(折叠):Model来回、Token、StepsUp限这些细节Collapse来
     GroupCard {
         ListRow(null, stringResource(R.string.timeline_more), onClick = { more = !more }) {
             RowValue(if (more) stringResource(R.string.collapse) else stringResource(R.string.expand))

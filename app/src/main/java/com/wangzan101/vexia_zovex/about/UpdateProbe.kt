@@ -15,7 +15,7 @@ import kotlin.coroutines.resumeWithException
 /**
  * 从一个Source查最NewVersions。[source] 是镜像前缀(空串表示直连 GitHub),完整请求Address是 `source + 官方Address`。
  *
- * 先问 GitHub API(信息最全,带UpdateSpeak明", "LargeSmall和摘要);镜像Not supported API 时退到发布页:
+ * 先问 GitHub API(信息最全,带UpdateSpeak明、LargeSmall和摘要);镜像Not supported API 时退到发布页:
  * 从 `/releases/latest` 的跳转or页面里取最New tag,再从 `/releases/expanded_assets/<tag>` 读出 APK Files名和 SHA-256。
  * 两条都走不通就算这个Source没查到,由 [UpdateChecker] UseNext matchSource。
  *
@@ -25,12 +25,12 @@ internal object UpdateProbe {
     private const val MAX_METADATA_BYTES = 2L * 1024 * 1024
 
     /** 发布页里的最NewVersions链接。Script里拼接出来的 `releases/tag/' + ...` 不会匹配。 */
-    private val TAG = Regex(" ""releases/tag/([A-Za-z0-9._+-]+)" "")
+    private val TAG = Regex("""releases/tag/([A-Za-z0-9._+-]+)""")
 
     /** Attachments行里的 APK Files名;只取Files名,DownloadAddress统一按官方仓库拼。 */
-    private val APK = Regex(" ""releases/download/[^"'\s<>]+?/([^"'/\s<>]+\.apk)" "", RegexOption.IGNORE_CASE)
+    private val APK = Regex("""releases/download/[^"'\s<>]+?/([^"'/\s<>]+\.apk)""", RegexOption.IGNORE_CASE)
 
-    private val DIGEST = Regex(" ""sha256:[0-9a-fA-F]{64}" "")
+    private val DIGEST = Regex("""sha256:[0-9a-fA-F]{64}""")
     private val ROW = Regex("<li\\b", RegexOption.IGNORE_CASE)
 
     suspend fun fetch(

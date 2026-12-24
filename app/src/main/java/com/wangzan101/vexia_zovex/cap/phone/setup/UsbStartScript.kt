@@ -15,7 +15,7 @@ import java.io.File
 
 /**
  * 「Start from a computer」的Script:ComputerVia USB debugging跑 `adb shell sh <外部FilesDirectory>/usb-start.sh`,起的是和Wireless debugging同一个助手,
- * 交接也走同一个 [HelperHub.offer](同样核对 shell 身份", "口令", "签名)。
+ * 交接也走同一个 [HelperHub.offer](同样核对 shell 身份、口令、签名)。
  * 助手不在时写带一次性口令的Script;助手连着时Use成Don’t send口令的Speak明,磁盘Up不留能用的口令。
  * 外部FilesDirectory App 自己写NonePermissions,shell 也读得到;别的 App 读不到。
  */
@@ -27,11 +27,11 @@ class UsbStartScript(context: Context, private val hub: HelperHub) {
     /** Script在PhoneUp的Location;外部存储暂时Unavailable时为 null。 */
     private fun file(): File? = app.getExternalFilesDir(null)?.let { File(it, HelperHandoff.USB_SCRIPT) }
 
-    /** ComputerUp要跑的那条命令(Steer页Show", "Copy的就是它)。 */
+    /** ComputerUp要跑的那条命令(Steer页Show、Copy的就是它)。 */
     fun command(): String =
         HelperHandoff.usbCommand(file()?.absolutePath ?: "/storage/emulated/0/Android/data/${app.packageName}/files/${HelperHandoff.USB_SCRIPT}")
 
-    /** App 启动时调:跟着助手在不在", "口令有None被作废(解除Pairing)重写Script。 */
+    /** App 启动时调:跟着助手在不在、口令有None被作废(解除Pairing)重写Script。 */
     @Synchronized
     fun start() {
         if (started) return
@@ -39,7 +39,7 @@ class UsbStartScript(context: Context, private val hub: HelperHub) {
         scope.launch { HelperHandoff.usbScriptWrites(hub.shell, hub.nonceResets).collect { write(connected = it) } }
     }
 
-    /** 有人要用助手却None", "OpenSteer页时调:再写一遍(口令还New就沿用,见 [HelperHub.usbNonce])。 */
+    /** 有人要用助手却None、OpenSteer页时调:再写一遍(口令还New就沿用,见 [HelperHub.usbNonce])。 */
     fun refresh() {
         scope.launch { write(connected = hub.shell.value != null) }
     }

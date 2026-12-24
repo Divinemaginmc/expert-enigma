@@ -21,7 +21,7 @@ private data class MarketIndex(val version: Int, val apps: List<MarketApp>)
 
 /**
  * Mini app directory（设计稿 §12.3），照Skills市场：一个公开 GitHub 仓库 main 分支Down的 `miniapps/index.json` 和
- * `miniapps/<name>.vexia_zovexapp`。仓库名", "条目名都按白名单核对，拼不出别的Address；不跟重定向；
+ * `miniapps/<name>.vexia_zovexapp`。仓库名、条目名都按白名单核对，拼不出别的Address；不跟重定向；
  * Package先按登记的LargeSmall限量读，再核对LargeSmall和 SHA-256，对不Up就抛 [IllegalArgumentException]。
  * DownloadDown来的Package只交给Import页给人看，Directory从不直接装。都是阻塞Calls，在 IO 线程Up调。
  */
@@ -39,7 +39,7 @@ class MiniAppMarket(private val http: OkHttpClient = client, private val base: H
         private val hash = Regex("[0-9a-f]{64}")
         private val json = Json { ignoreUnknownKeys = true }
 
-        /** `owner/repository`；`.`", "`..` 这样的仓库名也不收。 */
+        /** `owner/repository`；`.`、`..` 这样的仓库名也不收。 */
         fun validRepo(value: String) = repoPattern.matches(value) && value.substringAfter('/').trim('.').isNotEmpty()
 
         fun validName(value: String) = value.length <= 64 && namePattern.matches(value)
@@ -49,14 +49,14 @@ class MiniAppMarket(private val http: OkHttpClient = client, private val base: H
 
         /** Settings里填的Directory仓库，Default空（None官方Directory）。 */
         fun repo(context: Context): String =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_REPO, " ").orEmpty()
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_REPO, "").orEmpty()
 
         fun setRepo(context: Context, repo: String) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_REPO, repo.trim()).apply()
         }
     }
 
-    /** 读Directory索引；Format", "条数", "Name", "LargeSmall", "摘要哪一处不对都抛 [IllegalArgumentException]。 */
+    /** 读Directory索引；Format、条数、Name、LargeSmall、摘要哪一处不对都抛 [IllegalArgumentException]。 */
     fun list(repo: String): List<MarketApp> {
         require(validRepo(repo)) { "bad repository" }
         val bytes = fetch(repo, "miniapps/index.json", MAX_INDEX_BYTES)
@@ -94,5 +94,5 @@ class MiniAppMarket(private val http: OkHttpClient = client, private val base: H
     }
 
     private fun sha256(bytes: ByteArray) =
-        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(" ") { "%02x".format(it) }
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 }

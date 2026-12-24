@@ -5,10 +5,10 @@ import java.net.URI
 import java.net.URLDecoder
 import com.wangzan101.vexia_zovex.core.net.UrlHost
 
-/** 页面Think跳去 App 的链接;[packageName] 能从链接里解析出来", "且是合法Package名时才有。 */
+/** 页面Think跳去 App 的链接;[packageName] 能从链接里解析出来、且是合法Package名时才有。 */
 data class ExternalLink(val url: String, val packageName: String?)
 
-/** URL规则:能Open什么", "哪些是跳 App 的链接", "两个Address是否同一站点。 */
+/** URL规则:能Open什么、哪些是跳 App 的链接、两个Address是否同一站点。 */
 object WebUrlPolicy {
     /** Browser自身协议:既不能导航,也不是跳 App。 */
     private val BROWSER_SCHEMES = setOf("http", "https", "file", "content", "javascript", "data", "about", "blob")
@@ -37,13 +37,13 @@ object WebUrlPolicy {
         return null
     }
 
-    /** intent:", "Custom协议", "Apply商店链接(含商店Web) → 跳 App 的链接;普通Web与Browser自身协议为 null。 */
+    /** intent:、Custom协议、Apply商店链接(含商店Web) → 跳 App 的链接;普通Web与Browser自身协议为 null。 */
     fun external(url: String): ExternalLink? {
         val u = url.trim()
         val scheme = scheme(u) ?: return null
         when (scheme) {
             "intent" -> {
-                val pkg = u.substringAfter("#Intent;", " ").split(';')
+                val pkg = u.substringAfter("#Intent;", "").split(';')
                     .firstOrNull { it.startsWith("package=") }?.removePrefix("package=")
                 return ExternalLink(u, validPackage(pkg))
             }
@@ -65,7 +65,7 @@ object WebUrlPolicy {
     fun fallbackUrl(link: ExternalLink): String? {
         val u = link.url.trim()
         val raw = when (scheme(u)) {
-            "intent" -> u.substringAfter("#Intent;", " ").split(';')
+            "intent" -> u.substringAfter("#Intent;", "").split(';')
                 .firstOrNull { it.startsWith("S.browser_fallback_url=") }?.removePrefix("S.browser_fallback_url=")
                 ?.let { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() }
             else -> null
@@ -84,7 +84,7 @@ object WebUrlPolicy {
     /** 可注册域名,见 [UrlHost.registrable]。 */
     fun registrable(host: String): String? = UrlHost.registrable(host)
 
-    /** 同源:协议", "主机名", "Port都相同(缺省Port按协议补齐)。 */
+    /** 同源:协议、主机名、Port都相同(缺省Port按协议补齐)。 */
     fun sameOrigin(a: String, b: String): Boolean {
         val oa = origin(a) ?: return false
         return oa == origin(b)
@@ -99,7 +99,7 @@ object WebUrlPolicy {
     }
 
     private fun portOf(authority: String?): Int? =
-        authority?.substringAfterLast('@')?.substringAfterLast(']')?.substringAfter(':', " ")?.toIntOrNull()
+        authority?.substringAfterLast('@')?.substringAfterLast(']')?.substringAfter(':', "")?.toIntOrNull()
 
     private fun validPackage(raw: String?): String? {
         val p = raw?.let { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() }?.trim() ?: return null
@@ -119,6 +119,6 @@ object WebUrlPolicy {
     }
 
     private fun queryParam(url: String, name: String): String? =
-        url.substringBefore('#').substringAfter('?', " ").split('&')
+        url.substringBefore('#').substringAfter('?', "").split('&')
             .firstOrNull { it.startsWith("$name=") }?.removePrefix("$name=")?.takeIf { it.isNotBlank() }
 }

@@ -23,23 +23,23 @@ object ReadOnlySql {
 
     /** null 表示可以执行；否则是错误码 multiple_statements / not_select / forbidden_keyword / internal_table。 */
     fun check(sql: String): String? {
-        // 字面量", "标识符or块注释没关Up：语句本身就不完整，不放行
+        // 字面量、标识符or块注释没关Up：语句本身就不完整，不放行
         val scanned = strip(sql) ?: return "not_select"
         val code = scanned.code.trim().removeSuffix(";").trimEnd()
         if (';' in code) return "multiple_statements"
         val first = FIRST_WORD.find(code)?.value?.uppercase()
         if (first != "SELECT" && first != "WITH") return "not_select"
         if (FORBIDDEN.containsMatchIn(code)) return "forbidden_keyword"
-        // 引号里的Content也算：SQLite 认 '_vexia_zovex_log'", ""_vexia_zovex_log" 作表名，pragma_table_info('_vexia_zovex_log') 也能读结构；
+        // 引号里的Content也算：SQLite 认 '_vexia_zovex_log'、"_vexia_zovex_log" 作表名，pragma_table_info('_vexia_zovex_log') 也能读结构；
         // 字面量里写 _vexia_zovex_（如 LIKE '%_vexia_zovex_%'）跟着被拒，可以接受，注释不算
         if ((listOf(code) + scanned.quoted).any { INTERNAL in it.lowercase() }) return "internal_table"
         return null
     }
 
-    /** [code] 是去掉注释", "单引号字面量和双引号标识符（都Use成空格）后的语句；[quoted] 是单", "双引号里的Content。 */
+    /** [code] 是去掉注释、单引号字面量和双引号标识符（都Use成空格）后的语句；[quoted] 是单、双引号里的Content。 */
     private class Scanned(val code: String, val quoted: List<String>)
 
-    /** 按 SQLite 的词法去掉 `--` 行注释", "块注释", "单引号字面量和双引号标识符（两个引号连写是转义）；有没关Up的Back null。 */
+    /** 按 SQLite 的词法去掉 `--` 行注释、块注释、单引号字面量和双引号标识符（两个引号连写是转义）；有没关Up的Back null。 */
     private fun strip(sql: String): Scanned? {
         val code = StringBuilder(sql.length)
         val quoted = mutableListOf<String>()
@@ -110,10 +110,10 @@ object ReadOnlySql {
         return RenderedRows(text.toString(), shown, total, truncated = shown < total)
     }
 
-    /** JSON null Show为空；字符串", "数字", "布尔ShowContent本身；对象", "数组Show紧凑 JSON。 */
+    /** JSON null Show为空；字符串、数字、布尔ShowContent本身；对象、数组Show紧凑 JSON。 */
     private fun cell(v: JsonElement): String {
         val raw = when (v) {
-            is JsonNull -> " "
+            is JsonNull -> ""
             is JsonPrimitive -> v.content
             else -> v.toString()
         }

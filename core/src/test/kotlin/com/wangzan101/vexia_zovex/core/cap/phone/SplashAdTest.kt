@@ -29,14 +29,14 @@ class SplashAdTest {
     @Test fun recognisesCommonSkipLabels() {
         listOf("Skipped", "Skipped 3", "3s Skipped", "Skipped广告 5", "5 | Skipped", "Skipped(3)", "Skip", "Skip Ad", "SKIP 5s", "跳過", "Turn off广告", "3 Turn off")
             .forEach { assertTrue(it, SplashAd.isSkipText(it)) }
-        listOf("Skipped此步骤并Resume阅读文章", "Turn off", "立即跳转", "广告", "Tap跳转Details页or第三方Apply", "Skipped片头", " ")
+        listOf("Skipped此步骤并Resume阅读文章", "Turn off", "立即跳转", "广告", "Tap跳转Details页or第三方Apply", "Skipped片头", "")
             .forEach { assertFalse(it, SplashAd.isSkipText(it)) }
     }
 
     @Test fun picksSmallSkipButtonOrUnlabelledSkipIdOnTheLaunchedApp() {
         assertEquals("Skipped 3", SplashAd.pick(scan(node("Tap跳转Details页", listOf(100, 850, 900, 900)), node("Skipped 3")), "com.shop")?.text)
-        assertEquals("com.shop:id/tt_splash_skip_btn", SplashAd.pick(scan(node(" ", id = "com.shop:id/tt_splash_skip_btn")), "com.shop")?.id)
-        // 别的 App 的窗口", "Large按钮都不点
+        assertEquals("com.shop:id/tt_splash_skip_btn", SplashAd.pick(scan(node("", id = "com.shop:id/tt_splash_skip_btn")), "com.shop")?.id)
+        // 别的 App 的窗口、Large按钮都不点
         assertNull(SplashAd.pick(scan(node("Skipped"), pkg = "com.other"), "com.shop"))
         assertNull(SplashAd.pick(scan(node("Skipped", listOf(0, 800, 999, 999))), "com.shop"))
     }
@@ -77,7 +77,7 @@ class SplashAdTest {
         override suspend fun tapSkip(x: Int, y: Int): Boolean { tapXY(x, y); return true }
     }
 
-    private suspend fun launch(s: ScreenPort) = toolDispatcher(s).execute(Part.ToolCall("l", "phone_launch_app", " ""{"package":"com.shop"}" ""))
+    private suspend fun launch(s: ScreenPort) = toolDispatcher(s).execute(Part.ToolCall("l", "phone_launch_app", """{"package":"com.shop"}"""))
 
     @Test fun launchSkipsTheSplashAdWithAnAccessibilityClick() = runTest {
         val s = SplashScreen(mutableListOf(frame(), frame(), frame(node("Skipped 5"))))
@@ -161,9 +161,9 @@ class SplashAdTest {
     @Test fun aSkipButtonThatWorkedIsRememberedAndAskedForFirstNextTime() = runTest {
         val memory = Memory()
         val id = "com.shop:id/tt_splash_skip_btn"
-        launch(SplashScreen(mutableListOf(frame(), frame(node(" ", id = id))), splashMemory = memory))
+        launch(SplashScreen(mutableListOf(frame(), frame(node("", id = id))), splashMemory = memory))
         assertEquals(listOf(id), memory.ids("com.shop"))
-        val next = SplashScreen(mutableListOf(frame(node(" ", id = id))), splashMemory = memory)
+        val next = SplashScreen(mutableListOf(frame(node("", id = id))), splashMemory = memory)
         launch(next)
         assertEquals(listOf(id), next.asked.first())
     }

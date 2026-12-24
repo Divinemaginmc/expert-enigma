@@ -96,7 +96,7 @@ class PageScrollsDeviceTest {
         roundTrip("第 ${ROWS / 2} 行")
     }
 
-    // Use界面Language", "进程被回收后页面重建:Location经 PageScrolls.Saver 存Down来,重建后接Up。停在底部,重建的首帧同样被截短
+    // Use界面Language、进程被回收后页面重建:Location经 PageScrolls.Saver 存Down来,重建后接Up。停在底部,重建的首帧同样被截短
     @Test fun positionsComeBackAfterThePageIsRebuilt() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent { Screens(rememberSaveable(saver = PageScrolls.Saver) { PageScrolls() }) }

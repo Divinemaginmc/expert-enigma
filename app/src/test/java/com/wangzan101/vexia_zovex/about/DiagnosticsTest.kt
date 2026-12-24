@@ -43,7 +43,7 @@ class DiagnosticsTest {
         runs: List<DiagnosticsSnapshot.Run> = listOf(
             DiagnosticsSnapshot.Run(now - 12 * 60_000, "failed", "model_error", null, 4, "deepseek-chat"),
             DiagnosticsSnapshot.Run(now - 3 * 3_600_000, "succeeded", null, "done", 11, "deepseek-chat"),
-            DiagnosticsSnapshot.Run(now - 2 * 86_400_000, "cancelled", null, null, 2, " "),
+            DiagnosticsSnapshot.Run(now - 2 * 86_400_000, "cancelled", null, null, 2, ""),
         ),
         wirelessSetting: Boolean? = true,
         installer: String? = "com.android.packageinstaller",
@@ -101,7 +101,7 @@ class DiagnosticsTest {
         assertTrue(t.contains("update available: 0.1.8"))
     }
 
-    /** Speech to text一段:Choose", "自带Speech input的情况", "PhoneUp登记的Speech inputServer(组件名", "开不开放", "要的Permissions);在Model之后。 */
+    /** Speech to text一段:Choose、自带Speech input的情况、PhoneUp登记的Speech inputServer(组件名、开不开放、要的Permissions);在Model之后。 */
     @Test
     fun speechSectionListsRecognitionServices() {
         val speech = DiagnosticsSnapshot.Speech(
@@ -168,7 +168,7 @@ class DiagnosticsTest {
         assertEquals("ok", KeyInjection.diagnostics(KeyInjection.OK))
     }
 
-    /** 扫过本机", "User填过Port:只写个数和有None填,不写Port号。 */
+    /** 扫过本机、User填过Port:只写个数和有None填,不写Port号。 */
     @Test
     fun connectServiceShowsScanAndManualWithoutPortNumbers() {
         val c = ConnectCandidates(0, 0, 0, connected = true, scanned = true, scanOpen = 2, scanAdb = 1, manual = true)
@@ -203,7 +203,7 @@ class DiagnosticsTest {
         assertTrue(none, none.contains("pairing channel: Ready (not created)"))
     }
 
-    /** Don’t send Key", "令牌", "邮箱", "IP", "Port:哪怕它们藏在Address", "Error信息里。 */
+    /** Don’t send Key、令牌、邮箱、IP、Port:哪怕它们藏在Address、Error信息里。 */
     @Test
     fun noSecretsAddressesOrPorts() {
         val t = Diagnostics.render(
@@ -233,7 +233,7 @@ class DiagnosticsTest {
         assertTrue(t, t.contains("key=***"))
     }
 
-    /** Recent的运行:相对Time", "结局", "Error类别", "Steps", "Model;None目标和Answer。 */
+    /** Recent的运行:相对Time、结局、Error类别、Steps、Model;None目标和Answer。 */
     @Test
     fun recentRuns() {
         val t = Diagnostics.render(snapshot())
@@ -258,7 +258,7 @@ class DiagnosticsTest {
         assertTrue(t, t.contains("last reboot restore: NotRecovered"))
     }
 
-    /** Built-in helper拉起 Vexia Zovex 的Records", "启动时Accessibility service的问题:有就写何时", "几次,None写 never / ok。 */
+    /** Built-in helper拉起 Vexia Zovex 的Records、启动时Accessibility service的问题:有就写何时、几次,None写 never / ok。 */
     @Test
     fun helperRestoresAndAccessibilityLoss() {
         val base = snapshot()
@@ -273,7 +273,7 @@ class DiagnosticsTest {
         assertTrue(t, t.contains("accessibility on start: removed 2h ago"))
     }
 
-    /** Recent一次 ChatGPT Sign inError:写类别", "错误代码和Speak明;Speak明里像令牌的串遮住。 */
+    /** Recent一次 ChatGPT Sign inError:写类别、错误代码和Speak明;Speak明里像令牌的串遮住。 */
     @Test
     fun chatGptSignInFailureShowsCodeWithoutTokens() {
         val jwt = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1c2VyLTEyMzQ1Njc4OTAifQ.c2lnbmF0dXJlLWJ5dGVzLWhlcmUtMTIzNDU2Nzg5MA"
@@ -285,7 +285,7 @@ class DiagnosticsTest {
         assertFalse("NoneError就不写这一行", Diagnostics.render(base).contains("last sign-in failure"))
     }
 
-    /** 脱敏不误伤:Time", "Versions号", "型号里的数字照写。 */
+    /** 脱敏不误伤:Time、Versions号、型号里的数字照写。 */
     @Test
     fun sanitizeKeepsTimesAndVersions() {
         assertEquals("at 12:30:05 v0.1.7 SDK 34 Pixel 8", Diagnostics.sanitize("at 12:30:05 v0.1.7 SDK 34 Pixel 8"))

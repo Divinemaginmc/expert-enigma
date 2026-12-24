@@ -34,7 +34,7 @@ data class ExportLabels(
     val toolError: String,
     val step: String,
 ) {
-    /** 文档末尾警告列表里的一行;Markdown", "HTML 共用。 */
+    /** 文档末尾警告列表里的一行;Markdown、HTML 共用。 */
     fun line(warning: ExportWarning): String = when (warning.code) {
         ExportWarning.Code.RunRecordMissing -> runRecordMissing
         ExportWarning.Code.AssetMissing, ExportWarning.Code.AssetUnreadable -> missingAsset.format(warning.detail)

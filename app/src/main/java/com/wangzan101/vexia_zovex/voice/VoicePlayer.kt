@@ -39,8 +39,8 @@ sealed interface VoicePlayback {
 
 /**
  * 本机Read aloud。流式 PCM Data到达后送入 AudioTrack，已合成的Audio写Cached files交给 MediaPlayer。
- * 同一Time只播一条,New的替Use旧的:每次开播领一个代次,prepare 在路Up的回调", "旧Play器Up的回调一律不落地。
- * 申请系统Audio焦点(VoiceContent", "短暂独占),Incomingor别的 App 出声时Pause/降Low,PlayUntil", "Erroror被Stop来时释放。
+ * 同一Time只播一条,New的替Use旧的:每次开播领一个代次,prepare 在路Up的回调、旧Play器Up的回调一律不落地。
+ * 申请系统Audio焦点(VoiceContent、短暂独占),Incomingor别的 App 出声时Pause/降Low,PlayUntil、Erroror被Stop来时释放。
  */
 class VoicePlayer(private val context: Context) {
     private val _state = MutableStateFlow<VoicePlayback>(VoicePlayback.Idle)
@@ -64,7 +64,7 @@ class VoicePlayer(private val context: Context) {
         prepareFile(ticket, bytes, mime)
     }
 
-    /** 播一段合成OKAudio并等到播完orError;适合PreviewTest需要知道是否真出声", "并Supported随时Stop的场景。 */
+    /** 播一段合成OKAudio并等到播完orError;适合PreviewTest需要知道是否真出声、并Supported随时Stop的场景。 */
     suspend fun playAndAwait(bytes: ByteArray, mime: String, onStarted: () -> Unit = {}) = loadAndPlay { ticket ->
         val completion = CompletableDeferred<VoicePlayback>(currentCoroutineContext().job)
         prepareFile(ticket, bytes, mime, onStarted, completion)
@@ -102,7 +102,7 @@ class VoicePlayer(private val context: Context) {
                 val audio = when {
                     fallback?.index == index -> fallback.response
                     next != null -> next.await().getOrThrow()
-                    // 合成可能阻塞(系统 TTS 初始化/合成", "供应商解析),放到 IO 线程,别卡主线程
+                    // 合成可能阻塞(系统 TTS 初始化/合成、供应商解析),放到 IO 线程,别卡主线程
                     else -> withContext(Dispatchers.IO) { model.synthesize(requests[index]) }
                 }
                 val hasNext = index < requests.lastIndex
@@ -274,7 +274,7 @@ class VoicePlayer(private val context: Context) {
                 dir.mkdirs()
                 f.writeBytes(bytes)
             }
-            // Write file期间来了New请求:本次代次作废,不建Play器", "不碰Status(Files由 finally 清掉)。
+            // Write file期间来了New请求:本次代次作废,不建Play器、不碰Status(Files由 finally 清掉)。
             // 必须抛出Cancel而不是静默Back,否则等这个 deferred 的协程会永远挂住
             if (!tickets.owns(ticket)) throw CancellationException("playback was replaced")
             file = f
@@ -314,7 +314,7 @@ class VoicePlayer(private val context: Context) {
             if (!tickets.owns(ticket)) throw CancellationException("playback was replaced")
             finishSegment(VoicePlayback.Error(e.message ?: "cannot play audio"))
         } finally {
-            // 没落地的临时Files(被New请求顶替", "Medium途Cancel)不留盘Up
+            // 没落地的临时Files(被New请求顶替、Medium途Cancel)不留盘Up
             if (file !== f) f.delete()
         }
     }
@@ -362,12 +362,12 @@ class VoicePlayer(private val context: Context) {
     }
 
     private fun release(state: VoicePlayback) {
-        // 作废Current代次:prepare 在路Up的回调", "旧Play器Up的回调此后一律丢弃
+        // 作废Current代次:prepare 在路Up的回调、旧Play器Up的回调此后一律丢弃
         tickets.invalidate()
         releaseMedia(state)
     }
 
-    /** 只释放Play器", "PCM", "焦点和临时Files,不作废代次:同轮分段之间仍要Resume用。 */
+    /** 只释放Play器、PCM、焦点和临时Files,不作废代次:同轮分段之间仍要Resume用。 */
     private fun releaseMedia(state: VoicePlayback) {
         val oldPlayer = player
         player = null
@@ -381,7 +381,7 @@ class VoicePlayer(private val context: Context) {
         _state.value = state
     }
 
-    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', " ").lowercase()) {
+    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', "").lowercase()) {
         "mpeg", "mp3" -> "mp3"
         "ogg", "opus" -> "ogg"
         "aac" -> "aac"

@@ -65,7 +65,7 @@ class PluginRegistry(
             PluginToolSpec(
                 name = "plugin_${record.id.replace('.', '_')}_${tool.name}",
                 description = tool.description,
-                scriptPath = tool.script ?: " ",
+                scriptPath = tool.script ?: "",
                 scriptDir = dir,
                 inputSchema = tool.inputSchema ?: JsonObject(emptyMap()),
                 timeoutSec = tool.timeoutSec,

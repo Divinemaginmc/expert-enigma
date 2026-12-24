@@ -45,7 +45,7 @@ class AgentLoopSkillTest {
 
     private fun List<Message>.userTexts() = filter { it.role == Role.User }.map { it.plainText() }
     private fun List<Message>.index() = userTexts().filter { it.startsWith(SKILL_INDEX_HEADER) || it.startsWith(KNOWLEDGE_INDEX_HEADER) }
-    private fun List<Message>.skillLines() = index().flatMap { it.substringAfter(SKILL_INDEX_HEADER + "\n", " ").lines() }.filter { it.startsWith("- ") }
+    private fun List<Message>.skillLines() = index().flatMap { it.substringAfter(SKILL_INDEX_HEADER + "\n", "").lines() }.filter { it.startsWith("- ") }
     private val zhihu = personalSkill("zhihu-collections", display = "View知乎收藏夹列表", description = "Open知乎我的收藏,数收藏夹和条数",
         extraMeta = "aliases: [知乎收藏夹, 我的收藏, 收藏夹条数]\n")
 
@@ -92,8 +92,8 @@ class AgentLoopSkillTest {
 
     @Test fun skillReadOfPersonalRecordsSkillUsed() {
         val r = run("知乎Up我一共建了几个收藏夹？", zhihu, personalSkill("my-trip", display = "我的出行"), script = listOf(
-            reply(call("skill_read", " ""{"name":"zhihu-collections"}" "")),
-            reply(call("knowledge_read", " ""{"name":"app:wechat"}" "")), // Built in的不记
+            reply(call("skill_read", """{"name":"zhihu-collections"}""")),
+            reply(call("knowledge_read", """{"name":"app:wechat"}""")), // Built in的不记
             finish,
         ))
         // 全文由 skill_read 的结果给出

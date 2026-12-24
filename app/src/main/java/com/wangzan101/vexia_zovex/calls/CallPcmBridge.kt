@@ -42,7 +42,7 @@ internal class CallPcmBridge(
         playedOutputFrames: suspend () -> Long = { 0L },
         /**
          * Play轨在第 epoch 段(每次成对Clear +2,和 [CallFarewellFence] 同一计数)里真正播出去的帧数;
-         * 段号对不Up(Medium途Clearor重建过)", "Play头不New鲜时为 null。给要校准Play进度的会话用([CallRealtimeSession.tracksPlayback])。
+         * 段号对不Up(Medium途Clearor重建过)、Play头不New鲜时为 null。给要校准Play进度的会话用([CallRealtimeSession.tracksPlayback])。
          */
         playedFramesInEpoch: (suspend (epoch: Long) -> Long?)? = null,
         awaitFarewellDrain: suspend (CallFarewellFence) -> Boolean = { false },
@@ -51,7 +51,7 @@ internal class CallPcmBridge(
         onStage: (CallVoiceStage) -> Unit = {},
         /** 拨号键以外的Tools交给Phone前台([PhoneDesk.execute]);None前台时一律 unsupported。 */
         desk: (suspend (String, JsonObject) -> JsonObject)? = null,
-        /** User开了通话录音时:Other party送出去的帧", "AI 真正写进Up行的块各抄一份(#820)。 */
+        /** User开了通话录音时:Other party送出去的帧、AI 真正写进Up行的块各抄一份(#820)。 */
         recorder: CallRecorder? = null,
     ): Unit = coroutineScope {
         var stage = CallVoiceStage.Listening
@@ -299,7 +299,7 @@ internal class CallPcmBridge(
     }
 }
 
-/** 通话里Model调的Tools交给谁:拨号键由桥自己按,其余(请示主人", "编造or不属于Phone的Name)都交给Phone前台。 */
+/** 通话里Model调的Tools交给谁:拨号键由桥自己按,其余(请示主人、编造or不属于Phone的Name)都交给Phone前台。 */
 internal enum class CallToolRoute { Dtmf, Desk }
 
 internal fun callToolRoute(name: String): CallToolRoute =
@@ -384,7 +384,7 @@ internal class CallPlaybackQueue(capacityBytes: Int = MAX_PENDING_BYTES) {
     companion object {
         private const val BYTES_PER_SECOND = VolcRealtimeClient.OUTPUT_SAMPLE_RATE * 2
         const val WRITE_BYTES = BYTES_PER_SECOND / 50
-        // Cloud端按 24kHz RealtimeGenerate，Play必须跟Up。个别Phone(见 #695)的Phone AudioTrack 会反复死/重建", "
+        // Cloud端按 24kHz RealtimeGenerate，Play必须跟Up。个别Phone(见 #695)的Phone AudioTrack 会反复死/重建、
         // Play线程欠载，消费阶段性落后于Generate；8 秒太Small，会把这可Restore的Device抖动升级成「积压超限」。
         // 放宽到 20 秒吸收累计缺口，同时保留硬Up限：真卡死仍会Hand back系统，不会让AudioNone限延迟。
         const val MAX_PENDING_BYTES = BYTES_PER_SECOND * 20
@@ -393,7 +393,7 @@ internal class CallPlaybackQueue(capacityBytes: Int = MAX_PENDING_BYTES) {
 
 /**
  * 双向Audio算建OK了:收到了Other party的Sound,并且Greeting已经送出去Sound,or者已经Listen出Other partySpeak的话。
- * Other party一接起来就Talk时Greeting会晚出声,等一轮「Listen", "Think", "Speak」常超过门狗的 7 秒;Listen得出Other party的话就Speak明Phone是通的。
+ * Other party一接起来就Talk时Greeting会晚出声,等一轮「Listen、Think、Speak」常超过门狗的 7 秒;Listen得出Other party的话就Speak明Phone是通的。
  */
 internal fun callAudioHasStarted(greeting: String, downBytes: Long, upBytes: Long, heardOther: Boolean = false): Boolean =
     downBytes > 0 && (greeting.isBlank() || upBytes > 0 || heardOther)

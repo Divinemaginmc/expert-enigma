@@ -39,14 +39,14 @@ class BackAffordanceTest {
 
     @Test fun picksBackByResourceIdWhenUnlabeled() {
         val list = listOf(
-            el("@e1", " ", role = "ImageButton", clickable = true, centerX = 50, centerY = 80, resourceId = "com.foo:id/action_bar_up"),
+            el("@e1", "", role = "ImageButton", clickable = true, centerX = 50, centerY = 80, resourceId = "com.foo:id/action_bar_up"),
             el("@e2", "Search", role = "Button", clickable = true, centerX = 400, centerY = 80),
         )
         assertEquals("@e1", BackAffordance.find(list, 1080, 2400)?.ref)
     }
 
     @Test fun ignoresUnrelatedResourceId() {
-        val list = listOf(el("@e1", " ", role = "ImageButton", clickable = true, centerX = 500, centerY = 500, resourceId = "com.foo:id/refresh"))
+        val list = listOf(el("@e1", "", role = "ImageButton", clickable = true, centerX = 500, centerY = 500, resourceId = "com.foo:id/refresh"))
         assertNull(BackAffordance.find(list, 1080, 2400))
     }
 
@@ -57,7 +57,7 @@ class BackAffordanceTest {
 
     @Test fun fallsBackToTopLeftIconWhenNoLabel() {
         val list = listOf(
-            el("@e1", " ", role = "ImageButton", clickable = true, centerX = 40, centerY = 70),
+            el("@e1", "", role = "ImageButton", clickable = true, centerX = 40, centerY = 70),
             el("@e2", "Search", role = "Button", clickable = true, centerX = 400, centerY = 80),
         )
         assertEquals("@e1", BackAffordance.find(list, 1080, 2400)?.ref)

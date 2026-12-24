@@ -30,7 +30,7 @@ object MiniAppSamples {
     private val priceWatch = example("price-watch")
     private val parcel = example("parcel-codes")
 
-    /** 账本：记花销", "按分类汇总，银行扣款NotificationsAutomatic记账。 */
+    /** 账本：记花销、按分类汇总，银行扣款NotificationsAutomatic记账。 */
     val LEDGER_JSON: String = manifest(ledger)
     val LEDGER_HTML: String = ui(ledger)
 

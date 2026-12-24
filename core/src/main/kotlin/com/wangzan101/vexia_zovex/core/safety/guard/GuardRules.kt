@@ -1,21 +1,21 @@
 package com.wangzan101.vexia_zovex.core.safety.guard
 
 /**
- * Actions守卫的判定规则。每条规则看的都是同一种事实:动作的实际效果(effect)", "读到的Content是不是New的", "Tools成没成,
+ * Actions守卫的判定规则。每条规则看的都是同一种事实:动作的实际效果(effect)、读到的Content是不是New的、Tools成没成,
  * 以及之后界面到了哪个Status;[OperationGuards] 按这些事实记计数,这里只把计数Use成该给的级别。纯函数。
  *
- * 走进死胡同时先提醒(nudge):Speak清卡在哪,并给三条出路(Use一条明显不同的路", "问User", "把已有的交出来并Speak明缺什么)。
+ * 走进死胡同时先提醒(nudge):Speak清卡在哪,并给三条出路(Use一条明显不同的路、问User、把已有的交出来并Speak明缺什么)。
  * 每条阶梯的Last一级才叫停,它只是Last的安全网,门槛远在提醒之后;慢慢兜圈子的几条按本次任务的StepsUp限定(见 [lateStop]):
  *
  * | 信号 | 提醒 | 叫停(安全网) |
  * |---|---|---|
- * | 动作None效果(effect 为 no_effect,or动过之后界面不变),连续 | 3", "6", "9 | 12 |
- * | 页面没变时又读了一遍", "没读出NewContent | 5", "8 | 12 |
- * | 连续Error(第 4 次起附出路) | 2", "4 | 8 |
+ * | 动作None效果(effect 为 no_effect,or动过之后界面不变),连续 | 3、6、9 | 12 |
+ * | 页面没变时又读了一遍、没读出NewContent | 5、8 | 12 |
+ * | 连续Error(第 4 次起附出路) | 2、4 | 8 |
  * | 不可Restore的Error | 1 | 3 |
- * | 回到同一Status(兜圈时不重复,由兜圈那条Speak) | 3", "6 | StepsUp限的 1/4(至少 10) |
- * | 在两三个Status之间兜圈(整圈数) | 3", "4 | StepsUp限的 1/5(至少 6) |
- * | 连续 N 个动作没到过任何NewStatus | 8", "16 | StepsUp限的 1/2(至少 24) |
+ * | 回到同一Status(兜圈时不重复,由兜圈那条Speak) | 3、6 | StepsUp限的 1/4(至少 10) |
+ * | 在两三个Status之间兜圈(整圈数) | 3、4 | StepsUp限的 1/5(至少 6) |
+ * | 连续 N 个动作没到过任何NewStatus | 8、16 | StepsUp限的 1/2(至少 24) |
  *
  * 不知道StepsUp限时按 [DEFAULT_BUDGET] 算。
  */
@@ -86,7 +86,7 @@ internal object GuardRules {
         return best
     }
 
-    /** 连续Error [consecutive] 次", "其Medium不可Restore [unrecoverable] 次时该给的级别;不到为 null。 */
+    /** 连续Error [consecutive] 次、其Medium不可Restore [unrecoverable] 次时该给的级别;不到为 null。 */
     fun failures(consecutive: Int, unrecoverable: Int): Severity? = when {
         consecutive >= FAILURE_LADDER.last() || unrecoverable >= UNRECOVERABLE_LADDER.last() -> Severity.Stop
         consecutive >= FAILURE_LADDER.first() || unrecoverable >= UNRECOVERABLE_LADDER.first() -> Severity.Warn

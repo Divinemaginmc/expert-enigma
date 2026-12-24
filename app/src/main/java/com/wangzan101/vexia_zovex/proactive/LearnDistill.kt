@@ -22,17 +22,17 @@ internal fun LearnRunner.evaluate() {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        // 外面的东西(ModelConfiguring", "用量账本)Error不能带垮看守(和锁屏", "判定在同一个作业里)
+        // 外面的东西(ModelConfiguring、用量账本)Error不能带垮看守(和锁屏、判定在同一个作业里)
         log("learn evaluate failed: ${e.javaClass.simpleName}")
-        // 已开了一批", "请求却没Send去:Error的是外面的东西,不是这批,留着,停一段再发
+        // 已开了一批、请求却没Send去:Error的是外面的东西,不是这批,留着,停一段再发
         if (inFlight == null && buffer.sending().isNotEmpty()) keepBatch(clock())
         // 已经在发的请求不动:读一DownConfiguringError不Speak明它该停(停了它已经算过钱,回头还得再发一遍)。只是这一回不发New的。
-        // 但只在确实没锁屏时才留着:锁屏Status读不出来", "or锁着,照旧停——锁屏不发是硬规矩
+        // 但只在确实没锁屏时才留着:锁屏Status读不出来、or锁着,照旧停——锁屏不发是硬规矩
         if (inFlight != null && unlockedForSure()) publish(LearnStatus.Sending) else stopAndPublish(LearnStatus.Idle)
     }
 }
 
-/** 锁屏Status读得出来", "而且没锁。读不出来的不算。 */
+/** 锁屏Status读得出来、而且没锁。读不出来的不算。 */
 internal fun LearnRunner.unlockedForSure(): Boolean =
     try { !readLocked() } catch (e: CancellationException) { throw e } catch (e: Exception) { false }
 
@@ -48,11 +48,11 @@ internal fun LearnRunner.evaluateOrThrow() {
     if (inFlight != null) return publish(LearnStatus.Sending)
     // 归纳那份Up回没存Up的:每次有事先补存一次(不等到又有归纳要做)
     if (digestUnsaved) digestPool?.let(::saveDigest)
-    // 「当日Messages归纳」开着时,Notifications日志里还没做过分段归纳的", "该做当日归纳的那一天也是待办
+    // 「当日Messages归纳」开着时,Notifications日志里还没做过分段归纳的、该做当日归纳的那一天也是待办
     val notesPending = digest() && (loadedJournal()?.pendingCount ?: 0) > 0
     val now = clock()
     val dayDue = dayToDigest(now)
-    // 周", "月归纳排在当日归纳后面:有哪一天该做,先做那一天
+    // 周、月归纳排在当日归纳后面:有哪一天该做,先做那一天
     val spanDue = if (dayDue == null) spanToDigest(now) else null
     if (buffer.pendingCount == 0 && !notesPending && dayDue == null && spanDue == null) return publish(LearnStatus.Idle)
     if (hooks.busy.value) return publish(LearnStatus.Busy)
@@ -62,7 +62,7 @@ internal fun LearnRunner.evaluateOrThrow() {
     if (slot.heldByOther(this)) return publish(LearnStatus.Waiting)
     // 先发归纳话题的那一批;None到期的,再看分段归纳有None到期的。一次只发一个请求
     buffer.due(now, eligible)?.let { return send(scope, it) }
-    // 归纳那份还是没存Up(Up面刚补存过一次):不发分段", "当日", "周", "月的请求(见 digestUnsaved)
+    // 归纳那份还是没存Up(Up面刚补存过一次):不发分段、当日、周、月的请求(见 digestUnsaved)
     if (digestUnsaved && (notesPending || dayDue != null || spanDue != null)) return publish(LearnStatus.StoreUnavailable)
     if (notesPending) {
         journal?.due(now, eligible, LearnTuning.NOTES_DUE_COUNT, LearnTuning.NOTES_DUE_AGE_MS)?.let { return sendNotes(scope, it) }
@@ -108,7 +108,7 @@ internal fun LearnRunner.send(scope: CoroutineScope, packageName: String) {
     publish(LearnStatus.Sending)
     // 先Remember作业再From跑:请求体里要拿它和 inFlight 比
     val job = scope.launch(start = CoroutineStart.LAZY) {
-        // 这里抛出去会带垮整个看守(锁屏", "判定都在里面):读Reply时出了意外也只算这批Error
+        // 这里抛出去会带垮整个看守(锁屏、判定都在里面):读Reply时出了意外也只算这批Error
         val result = try {
             NoticeLearn(model, lang, allowSensitive, contactsOn).learn(packageName, events, shown)
         } catch (e: CancellationException) {
@@ -141,8 +141,8 @@ internal fun LearnRunner.send(scope: CoroutineScope, packageName: String) {
                 }
             }
             val drops = (result as? LearnResult.Learned)?.dropped.orEmpty().entries.joinToString(",") { "${it.key}=${it.value}" }
-            val why = (result as? LearnResult.Failed)?.let { if (it.unreachable) " unreachable" else if (it.unreadable) " unreadable" else " " }.orEmpty()
-            log("learn batch: ${result.javaClass.simpleName}$why, ${events.size} events" + if (drops.isEmpty()) " " else ", dropped $drops")
+            val why = (result as? LearnResult.Failed)?.let { if (it.unreachable) " unreachable" else if (it.unreadable) " unreadable" else "" }.orEmpty()
+            log("learn batch: ${result.javaClass.simpleName}$why, ${events.size} events" + if (drops.isEmpty()) "" else ", dropped $drops")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -158,7 +158,7 @@ internal fun LearnRunner.send(scope: CoroutineScope, packageName: String) {
     job.start()
 }
 
-/** 用Up一批的结果:用的是这批Now的Look(点开", "划掉可能是Send之后才到的)。Medium间NoneSuspend点。 */
+/** 用Up一批的结果:用的是这批Now的Look(点开、划掉可能是Send之后才到的)。Medium间NoneSuspend点。 */
 internal fun LearnRunner.applyResult(p: TopicPool, packageName: String, result: LearnResult.Learned) {
     val events = buffer.sending()
     val now = clock()
@@ -183,7 +183,7 @@ internal fun LearnRunner.applyResult(p: TopicPool, packageName: String, result: 
     bump(packageName) { f ->
         val dropped = HashMap(f.dropped)
         result.dropped.forEach { (k, v) -> dropped[k] = (dropped[k] ?: 0) + v }
-        // 校验过了", "池子却没收的(请求途Medium话题被删", "敏感类在途Medium关掉)也算丢弃
+        // 校验过了、池子却没收的(请求途Medium话题被删、敏感类在途Medium关掉)也算丢弃
         if (applied.missing > 0) dropped[LearnDrop.NotApplied] = (dropped[LearnDrop.NotApplied] ?: 0) + applied.missing
         if (applied.blocked > 0) dropped[LearnDrop.Blocked] = (dropped[LearnDrop.Blocked] ?: 0) + applied.blocked
         val cd = HashMap(f.contactDropped)
@@ -204,7 +204,7 @@ internal fun LearnRunner.dropBatch(now: Long) {
     if (pkg != null) bump(pkg) { it.copy(failed = it.failed + 1) }
 }
 
-/** 这批没发成", "但不是它的问题(没连UpModel", "建ModelError):留着待归纳;同样记一次Error,停一段再发。 */
+/** 这批没发成、但不是它的问题(没连UpModel、建ModelError):留着待归纳;同样记一次Error,停一段再发。 */
 internal fun LearnRunner.keepBatch(now: Long) {
     val pkg = buffer.sending().firstOrNull()?.packageName
     failed(now)

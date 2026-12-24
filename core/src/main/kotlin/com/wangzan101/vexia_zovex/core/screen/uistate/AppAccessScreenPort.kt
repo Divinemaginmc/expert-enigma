@@ -9,11 +9,11 @@ import kotlinx.coroutines.delay
  * PhonePort的App access边界:每个 [ScreenPort] Members都在这里显式写出(None `by` 委托),Port以后加的Members不会不经检查就漏过去;
  * Test里逐个Members核对这一点。
  *
- * Reading the screen", "动作前后各核对一次前台窗口的归属;按目标Open(App", "Share", "指定了 App 的链接)只看目标。
+ * Reading the screen、动作前后各核对一次前台窗口的归属;按目标Open(App、Share、指定了 App 的链接)只看目标。
  * 窗口探针 [packages] Read only归属,不采集Content,也不为检查创建屏幕。禁用List empty时什么也不多做。
  *
- * 少问窗口:[snapshot]", "[peek] 直接用读到的this screen里的窗口归属核对,不另问;给了 [windowToken](窗口一变就变的计数)时,
- * 核对过的结果在窗口没变", "名单没变", "且不超过 [CHECK_TTL_MS] 时直接沿用(同一次Reading the screen紧接着的Screenshot", "Preview的一帧帧画面)。
+ * 少问窗口:[snapshot]、[peek] 直接用读到的this screen里的窗口归属核对,不另问;给了 [windowToken](窗口一变就变的计数)时,
+ * 核对过的结果在窗口没变、名单没变、且不超过 [CHECK_TTL_MS] 时直接沿用(同一次Reading the screen紧接着的Screenshot、Preview的一帧帧画面)。
  */
 class AppAccessScreenPort(
     private val inner: ScreenPort,
@@ -24,7 +24,7 @@ class AppAccessScreenPort(
     private val windowToken: (() -> Long)? = null,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : ScreenPort {
-    /** Up一次核对Pass时的窗口计数", "名单Versions", "是否在保护 Vexia Zovex 自己的界面", "时刻。 */
+    /** Up一次核对Pass时的窗口计数、名单Versions、是否在保护 Vexia Zovex 自己的界面、时刻。 */
     private class Verified(val token: Long, val revision: Long, val guarded: Boolean, val at: Long)
 
     @Volatile private var verified: Verified? = null
@@ -177,7 +177,7 @@ class AppAccessScreenPort(
         return inner.openLink(action, uri, packageName)
     }
 
-    /** 只等占用登记", "不Reading the screen;目标照Open时一样先看,Restricted的 App 不必等,当场拒。 */
+    /** 只等占用登记、不Reading the screen;目标照Open时一样先看,Restricted的 App 不必等,当场拒。 */
     override suspend fun awaitAppFree(packageName: String, userId: Int?, timeoutMs: Long): AppWait {
         target(packageName)
         return inner.awaitAppFree(packageName, userId, timeoutMs)
@@ -208,7 +208,7 @@ class AppAccessScreenPort(
 
 /**
  * this screen里各 App 窗口的归属,规则同Port的窗口探针:有 App 窗口就是它们的Package名(读不到根节点的为 null);
- * None App 窗口时是认得出的前台 App,也None就是空屏(空列表)。Port没给窗口层级(Web", "TestPort)时为 null,由Calls方另问。
+ * None App 窗口时是认得出的前台 App,也None就是空屏(空列表)。Port没给窗口层级(Web、TestPort)时为 null,由Calls方另问。
  */
 internal fun ScreenSnapshot.accessPackages(): List<String?>? {
     val apps = windows.filter { it.type == "application" }

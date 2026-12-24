@@ -10,7 +10,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.Pace
 import kotlin.random.Random
 
 /**
- * DevTools 鼠标键盘的节奏:鼠标沿一Small段弧线移过去再按", "按住一会儿再抬", "键与键之间有长短不一的Interval", "滚轮一格一格地转。
+ * DevTools 鼠标键盘的节奏:鼠标沿一Small段弧线移过去再按、按住一会儿再抬、键与键之间有长短不一的Interval、滚轮一格一格地转。
  * 所有时长与幅度都有UpDown限([Limits]),一次动作的总时长因此有界。[Instant] 不加任何停顿和Medium间点
  * (事件序列与不加节奏时一样,Test和不需要节奏的Calls方用它)。
  */
@@ -89,7 +89,7 @@ class InputPacing(private val random: Random?, val limits: Limits = Limits()) {
     }
 
     companion object {
-        /** 不加停顿", "不加Medium间点。 */
+        /** 不加停顿、不加Medium间点。 */
         val Instant = InputPacing(null)
 
         /** Human-like手的节奏;[random] 可Use成固定种子(Test)。 */

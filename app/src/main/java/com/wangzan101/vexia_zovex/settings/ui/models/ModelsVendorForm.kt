@@ -56,9 +56,9 @@ internal class VendorFormActions(
 
 /**
  * 填 Key 页,Add provider都走这一页。从Directory点一家进来时 [presets] 是这家的几个Address(预设),再加「Custom URL」;
- * Local models是 Ollama", "LM Studio 两个,Custom endpoint", "Cloudflare 各一个(只有一个时不Show capsule)。
+ * Local models是 Ollama、LM Studio 两个,Custom endpoint、Cloudflare 各一个(只有一个时不Show capsule)。
  * Down面一句Speak这个Address的 Key 能用来做什么;一张卡片里是Endpoint(Custom时先选API type类型,Cloudflare 填 Account ID)→ API key → Account nickname;
- * 然后「Test and save」。存OK后同一页Use成结果:拿到哪些Model", "Main model设成谁。
+ * 然后「Test and save」。存OK后同一页Use成结果:拿到哪些Model、Main model设成谁。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -67,7 +67,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
     val c = VexiaZovexTheme.colors
     val f = ui.form
     var confirmUntested by remember { mutableStateOf(false) }
-    // Address固定的Providers才给「Custom URL」(Medium转", "代理);本地", "Custom", "Cloudflare 本来就自己填
+    // Address固定的Providers才给「Custom URL」(Medium转、代理);本地、Custom、Cloudflare 本来就自己填
     val customUrlChip = vendor != null && presets.none { AddForm.presetFor(it).let { p -> p.selfHosted || p.urlEditable } }
     if (presets.size > 1 || customUrlChip) FlowRow(
         Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -197,7 +197,7 @@ private fun TestSteps(p: TestProgress?) {
     }
 }
 
-/** 存OK之后:拿到几个Model", "Main model设成谁;能Chat的和别的Roles的分开列,各先露几个。 */
+/** 存OK之后:拿到几个Model、Main model设成谁;能Chat的和别的Roles的分开列,各先露几个。 */
 @Composable
 private fun VendorSaved(ui: ModelSetupUi, saved: SavedProvider, done: () -> Unit) {
     val c = VexiaZovexTheme.colors

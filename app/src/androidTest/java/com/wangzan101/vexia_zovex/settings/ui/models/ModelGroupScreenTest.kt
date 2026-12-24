@@ -33,7 +33,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Model groupsEdit页:空Members态", "Members行图标Actions", "AddMembers弹窗的筛选。 */
+/** Model groupsEdit页:空Members态、Members行图标Actions、AddMembers弹窗的筛选。 */
 @RunWith(AndroidJUnit4::class)
 class ModelGroupScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()

@@ -8,9 +8,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Q2 原型Verify：Scroll找More（reveal）时，contentKey 仍稳", "到底能停；ordinal Location依赖", "不能当跨屏键。
+ * Q2 原型Verify：Scroll找More（reveal）时，contentKey 仍稳、到底能停；ordinal Location依赖、不能当跨屏键。
  *
- * 模拟一个可Scroll列表：`views` 是Scroll过程Medium逐屏读到的元素（每滚一次，窗口Move down", "露出New条目）。
+ * 模拟一个可Scroll列表：`views` 是Scroll过程Medium逐屏读到的元素（每滚一次，窗口Move down、露出New条目）。
  */
 class ScrollCursorTest {
 
@@ -23,7 +23,7 @@ class ScrollCursorTest {
     private fun view(vararg names: String): List<JsonObject> =
         names.mapIndexed { i, n -> el("@e${i + 1}", "ViewGroup", n) }
 
-    /** 驱动一遍：按游标决定做/滚，Back处理顺序", "最终 done 集合与Last一步。 */
+    /** 驱动一遍：按游标决定做/滚，Back处理顺序、最终 done 集合与Last一步。 */
     private fun simulate(views: List<List<JsonObject>>, role: String?, text: String?): Triple<List<String>, Set<String>, ScrollCursor.Step> {
         val cursor = ScrollCursor(role, text)
         val order = mutableListOf<String>()
@@ -45,7 +45,7 @@ class ScrollCursorTest {
         return Triple(order, cursor.done.toSet(), final)
     }
 
-    /** 5 条Content唯一的列表：逐条做一遍", "滚到底", "准确停。 */
+    /** 5 条Content唯一的列表：逐条做一遍、滚到底、准确停。 */
     @Test
     fun revealsAndStopsAtEnd() {
         val views = listOf(view("A", "B", "C"), view("B", "C", "D"), view("C", "D", "E"), view("D", "E"))

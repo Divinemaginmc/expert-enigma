@@ -12,7 +12,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 机主渠道推送:Default发Recent活跃的渠道", "可指定渠道", "Medium途Use绑不发", "同文只发一次。四个渠道同一套规则。 */
+/** 机主渠道推送:Default发Recent活跃的渠道、可指定渠道、Medium途Use绑不发、同文只发一次。四个渠道同一套规则。 */
 class ChannelOwnerSenderTest {
     private class CountingChannel(override val id: String, var outcome: SendOutcome = SendOutcome.Delivered) : Channel {
         override val confirms = false

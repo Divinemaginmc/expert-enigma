@@ -53,7 +53,7 @@ class PageLoans<T : Any> {
         offered = conversationId
     }
 
-    /** 答应过", "还没被取走的那个Conversations。 */
+    /** 答应过、还没被取走的那个Conversations。 */
     val offeredTo: String? get() = offered
 
     /** 页面没了,答应过的作废。 */
@@ -62,7 +62,7 @@ class PageLoans<T : Any> {
     }
 
     /**
-     * Conversations [conversationId] 的任务 [runKey] 开跑时来取:答应过给这个Conversations", "此刻有看得见的页面 [tab]", "又没借给别人时借出,
+     * Conversations [conversationId] 的任务 [runKey] 开跑时来取:答应过给这个Conversations、此刻有看得见的页面 [tab]、又没借给别人时借出,
      * 答应的随之用掉;否则为 null。
      */
     fun claim(conversationId: String, runKey: String, tab: T?): Loan<T>? {
@@ -75,7 +75,7 @@ class PageLoans<T : Any> {
     }
 
     /**
-     * 任务一侧准备OK了:接Up [borrower] 并把Current的标签借进去。借出的已经收回(页面在这之前关了)", "or借不进去时Back false,
+     * 任务一侧准备OK了:接Up [borrower] 并把Current的标签借进去。借出的已经收回(页面在这之前关了)、or借不进去时Back false,
      * 借不进去的这一份随之作废。
      */
     fun bind(l: Loan<T>, borrower: Borrower<T>): Boolean {
@@ -104,7 +104,7 @@ class PageLoans<T : Any> {
 
     /**
      * Browser页要关掉标签 [tab]:借着它的任务收Down了就Back true(Calls方不再销毁它,也不再管它),否则 false。
-     * 不论收没收Down,这一份都Until了;答应过", "还没取走的也作废。
+     * 不论收没收Down,这一份都Until了;答应过、还没取走的也作废。
      */
     fun closing(tab: T): Boolean {
         offered = null

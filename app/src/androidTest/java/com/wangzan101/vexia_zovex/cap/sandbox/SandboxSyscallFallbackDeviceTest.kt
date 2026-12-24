@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 有的安卓Versions给 App 装的 seccomp Strategy对New系统Calls(io_uring", "clone3", "faccessat2", "epoll_pwait2", "rseq……)
+ * 有的安卓Versions给 App 装的 seccomp Strategy对New系统Calls(io_uring、clone3、faccessat2、epoll_pwait2、rseq……)
  * 发 SIGSYS,有的直接放行。两种平台UpSandbox里的程序都不能被信号杀掉:被拦Down的Calls收到「Not supported」(ENOSYS)
  * 走自己的退路,放行的Calls拿到内核自己的结果;带路径的CallsNone论哪种都必须按Sandbox内的路径判断。
  * All经产品路径 AndroidSandbox.run → vexia_zovexrun → PRoot。
@@ -31,7 +31,7 @@ class SandboxSyscallFallbackDeviceTest {
     }
 
     @Test fun nodeFsAndTimers() {
-        val script = " ""
+        val script = """
             const fs = require('fs');
             fs.writeFileSync('sigsys-node.txt', 'written');
             setTimeout(async () => {
@@ -39,7 +39,7 @@ class SandboxSyscallFallbackDeviceTest {
               fs.unlinkSync('sigsys-node.txt');
               setImmediate(() => console.log('read:' + text));
             }, 50);
-        " "".trimIndent()
+        """.trimIndent()
         val r = sh("cat > sigsys-node.js <<'EOF'\n$script\nEOF\nnode sigsys-node.js; rc=\$?; rm -f sigsys-node.js; exit \$rc")
         assertEquals(r.output, 0, r.exitCode)
         assertEquals("read:written", r.output.trim())
@@ -47,7 +47,7 @@ class SandboxSyscallFallbackDeviceTest {
 
     /** musl 的 faccessat(…, AT_EACCESS) 先试 faccessat2;答案必须和真实Permissions一致。 */
     @Test fun effectiveAccessChecks() {
-        val script = " ""
+        val script = """
             import os
             open('sigsys-acc.txt', 'w').close()
             os.chmod('sigsys-acc.txt', 0o644)
@@ -56,7 +56,7 @@ class SandboxSyscallFallbackDeviceTest {
                   os.access('/bin/sh', os.X_OK, effective_ids=True),
                   os.access('sigsys-missing', os.F_OK, effective_ids=True))
             os.remove('sigsys-acc.txt')
-        " "".trimIndent()
+        """.trimIndent()
         val r = sh(
             "cat > sigsys-acc.py <<'EOF'\n$script\nEOF\npython3 sigsys-acc.py; rc=\$?; rm -f sigsys-acc.py; " +
                 "touch sigsys-t; [ -r sigsys-t ] && echo test-r-ok; rm -f sigsys-t; exit \$rc",
@@ -71,14 +71,14 @@ class SandboxSyscallFallbackDeviceTest {
      */
     @Test fun trappedSyscallsReturnEnosys() {
         // io_uring_setup, clone3, epoll_pwait2, rseq(arm64 编号)
-        val script = " ""
+        val script = """
             import ctypes, errno
             libc = ctypes.CDLL(None, use_errno=True)
             for nr in (425, 435, 441, 293):
                 ctypes.set_errno(0)
                 rc = libc.syscall(nr, 0, 0, 0, 0, 0, 0)
                 print(nr, rc, errno.errorcode.get(ctypes.get_errno()))
-        " "".trimIndent()
+        """.trimIndent()
         val r = sh("cat > sigsys-nr.py <<'EOF'\n$script\nEOF\npython3 sigsys-nr.py; rc=\$?; rm -f sigsys-nr.py; exit \$rc")
         assertEquals(r.output, 0, r.exitCode)
         val lines = r.output.trim().lines()

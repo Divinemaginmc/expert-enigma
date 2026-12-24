@@ -107,7 +107,7 @@ class AndroidSandbox internal constructor(
     private val dnsServers: () -> List<String>,
     /** 每次运行开一个桥会话;JVM Test里None安卓套接字,传 false。 */
     private val bridges: Boolean = false,
-    private val version: String = " ",
+    private val version: String = "",
     /** 存到「Download/Vexia Zovex」:(已过关口核实的Files, Save名) → Export的Files;为空时不能Export。 */
     private val exporter: (suspend (GatedFile, String) -> SharedFile)? = null,
     /** 放进Conversations:(已过关口核实的Files, Save名) → Conversations里的Files;为空(NoneConversations)时Hand over file一律存到「Download/Vexia Zovex」。 */
@@ -123,7 +123,7 @@ class AndroidSandbox internal constructor(
     /** User的Go onlineSettings;不给时按就绪Status里的。 */
     private val allowNetwork: (() -> Boolean)? = null,
     /** Network proxy(Settings › Network proxy,见 [NetProxyStore]);空串None。只在AllowGo online的命令里给。 */
-    private val proxy: () -> String = { " " },
+    private val proxy: () -> String = { "" },
     /** APK 内的桥客户端；已有Runtime也要随 APK Update。 */
     private val clientScript: () -> ByteArray? = { null },
     override val folderFiles: com.wangzan101.vexia_zovex.core.cap.sandbox.FolderFiles? = null,
@@ -202,16 +202,16 @@ class AndroidSandbox internal constructor(
                 dir(workspace).also {
                     dirs.ensureBindSources(it)
                     syncClientScript()
-                    // cwd 在Workspace里不存在就建Up(逐段", "不跟随链接);建不了的不建,让 PRoot 自己报错
+                    // cwd 在Workspace里不存在就建Up(逐段、不跟随链接);建不了的不建,让 PRoot 自己报错
                     rel.takeIf { c -> c.isNotEmpty() }?.let { c -> runCatching { files.mkdirs(it, c) } }
                     if (network) writeResolvConf()
                 }
             }
             val cmd = ProcRunner.argv(dirs, ws, rel, timeoutSec, network, standIns(), argv, maxFileMb = maxFileMb())
-            // 命令Until(含超时", "被杀", "Cancel)就关掉桥:旧的Name和令牌不再能用
+            // 命令Until(含超时、被杀、Cancel)就关掉桥:旧的Name和令牌不再能用
             val session = if (bridges) bridgeFor(workspace, network, onProgress, phone).open() else null
             try {
-                launch(cmd, ProcRunner.env(dirs, session?.name, session?.token, workspace, if (network) proxy() else " ", extra = envOf(workspace)), timeoutSec * 1000L + FALLBACK_GRACE_MS)
+                launch(cmd, ProcRunner.env(dirs, session?.name, session?.token, workspace, if (network) proxy() else "", extra = envOf(workspace)), timeoutSec * 1000L + FALLBACK_GRACE_MS)
             } finally {
                 session?.close()
             }
@@ -238,11 +238,11 @@ class AndroidSandbox internal constructor(
     }
 
     /**
-     * 在Sandbox里启动长驻 stdio 进程。和一次性命令一样先准备Runtime", "建Workspace", "写 resolv.conf;不提供PhoneTools桥
+     * 在Sandbox里启动长驻 stdio 进程。和一次性命令一样先准备Runtime、建Workspace、写 resolv.conf;不提供PhoneTools桥
      * (stdio server 只拿它自己的 stdin/stdout)。
      *
-     * 进程存活期间拿着树的租约([SandboxTree.lease]),不是普通的 shared:要独占的(Use根Files系统", "Reset", "清Workspace)
-     * 一来就先停掉进程", "收回License,不会被一个任务里开着的 server 挡Previous matchSmall时;之后再调这个进程就报Connection已断。
+     * 进程存活期间拿着树的租约([SandboxTree.lease]),不是普通的 shared:要独占的(Use根Files系统、Reset、清Workspace)
+     * 一来就先停掉进程、收回License,不会被一个任务里开着的 server 挡Previous matchSmall时;之后再调这个进程就报Connection已断。
      * 建Directory到启动这一段另拿一次短的 shared,独占的要等它做完才删,启动完再核一次有None被收回。
      */
     override suspend fun openProcess(workspace: String, argv: List<String>, cwd: String?, environment: Map<String, String>): SandboxProcess {
@@ -266,7 +266,7 @@ class AndroidSandbox internal constructor(
                     }
                 }
                 val cmd = ProcRunner.argv(dirs, ws, rel, 3600, network, standIns(), argv, maxFileMb = maxFileMb())
-                val env = ProcRunner.env(dirs, null, null, workspace, if (network) proxy() else " ", extra = envOf(workspace) + environment)
+                val env = ProcRunner.env(dirs, null, null, workspace, if (network) proxy() else "", extra = envOf(workspace) + environment)
                 val p = withContext(launcherThread + NonCancellable) {
                     sandboxProcess(cmd, env, mergeStderr = false).start()
                 }
@@ -289,8 +289,8 @@ class AndroidSandbox internal constructor(
     suspend fun openShell(key: WorkspaceKey, cols: Int = 80, rows: Int = 24): SandboxShell = openShell(key.wire, cols, rows)
 
     /**
-     * User自己Open的Terminal:在 [workspace] 里起一个带伪Terminal的 `/bin/sh`。和一次性命令同一套启动器", "
-     * 同一份Workspace", "同一个Go onlineStatus;不接Phone桥,不设时限,由User关掉or树锁收回Until。
+     * User自己Open的Terminal:在 [workspace] 里起一个带伪Terminal的 `/bin/sh`。和一次性命令同一套启动器、
+     * 同一份Workspace、同一个Go onlineStatus;不接Phone桥,不设时限,由User关掉or树锁收回Until。
      */
     override suspend fun openShell(workspace: String, cols: Int, rows: Int): SandboxShell {
         val ready = status() as? SandboxStatus.Ready
@@ -322,10 +322,10 @@ class AndroidSandbox internal constructor(
                     }
                 }
                 val cmd = ProcRunner.argv(
-                    dirs, ws, " ", 0, network, standIns(), listOf("/bin/sh"),
+                    dirs, ws, "", 0, network, standIns(), listOf("/bin/sh"),
                     pty = true, ptyCols = c, ptyRows = r, ptySizePath = sizeFile, maxFileMb = maxFileMb(),
                 )
-                val env = ProcRunner.env(dirs, null, null, workspace, if (network) proxy() else " ", pty = true, extra = envOf(workspace))
+                val env = ProcRunner.env(dirs, null, null, workspace, if (network) proxy() else "", pty = true, extra = envOf(workspace))
                 val p = withContext(launcherThread + NonCancellable) {
                     sandboxProcess(cmd, env, mergeStderr = true).start().also(started::set)
                 }
@@ -432,7 +432,7 @@ class AndroidSandbox internal constructor(
 
     /**
      * 这个Workspace还放不放得Down [incoming] 字节:Phone至少留 [Attachments.MIN_FREE],Workspace不超过Current档位([workspaceMaxBytes])。
-     * 渠道Images", "Computer传来的Files都按它判断余量;单个Files多Large由各自的定额管。
+     * 渠道Images、Computer传来的Files都按它判断余量;单个Files多Large由各自的定额管。
      */
     fun hasRoom(key: WorkspaceKey, incoming: Long = 0): Boolean =
         freeBytes() - incoming >= Attachments.MIN_FREE && workspaceBytes(key) + incoming <= workspaceMaxBytes()
@@ -521,7 +521,7 @@ class AndroidSandbox internal constructor(
 
     /**
      * 启动器原样转达 PRoot 的 255 且一行Output都None:PRoot 没能把命令跑起来(加载器/exec Error)就退了,
-     * 不是命令自己 exit 255(那种会有Output", "or至少能跑出 `echo` 之类的简单命令)。命令真的 exit 255 且NoneOutput时
+     * 不是命令自己 exit 255(那种会有Output、or至少能跑出 `echo` 之类的简单命令)。命令真的 exit 255 且NoneOutput时
      * 也会被当成Failed to start,但那比把Failed to start报成「命令退出码 255」更接近真相,也更OK补救。
      */
     internal fun launcherFailedToStart(exitCode: Int, output: String): Boolean =
@@ -532,7 +532,7 @@ class AndroidSandbox internal constructor(
     /** Go online时把Current网络的 DNS 写进根Files系统:经关口整份UseUp(根Files系统里的东西命令Change得了,原来是链接也只是被Use掉)。 */
     private fun writeResolvConf() {
         val servers = runCatching(dnsServers).getOrNull().orEmpty().ifEmpty { FALLBACK_DNS }
-        files.replace(dirs.rootfs, "etc/resolv.conf", servers.joinToString(" ") { "nameserver $it\n" }.toByteArray())
+        files.replace(dirs.rootfs, "etc/resolv.conf", servers.joinToString("") { "nameserver $it\n" }.toByteArray())
     }
 
     internal companion object {
@@ -561,7 +561,7 @@ class AndroidSandbox internal constructor(
         }
 
         /**
-         * 在专用线程Up start(),其余在 IO 线程:读Output(Up限 1 MB)", "等Until。到 [limitMs] 仍没Until就强杀。
+         * 在专用线程Up start(),其余在 IO 线程:读Output(Up限 1 MB)、等Until。到 [limitMs] 仍没Until就强杀。
          * 协程Cancel时先 SIGTERM(启动器收到后清掉整个进程树),[DESTROY_GRACE_MS] 后还在就 SIGKILL。
          */
         internal suspend fun launch(
@@ -657,7 +657,7 @@ private class SandboxProcessHandle(
     override fun close() {
         runCatching { process.outputStream.close() }
         runCatching { process.destroy() }
-        // 进程树退干净了才Hand back租约:还在写Workspace的进程不该和Reset撞Up(Reset会先收回", "自己停进程,不等这里)
+        // 进程树退干净了才Hand back租约:还在写Workspace的进程不该和Reset撞Up(Reset会先收回、自己停进程,不等这里)
         reapAsync(process, "vexia_zovex-sandbox-stdio-reaper") { lease.close() }
         runCatching { process.inputStream.close() }
         runCatching { process.errorStream.close() }

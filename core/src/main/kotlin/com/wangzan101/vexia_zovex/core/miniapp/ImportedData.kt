@@ -33,7 +33,7 @@ enum class DataProblem {
 sealed interface DataCheck {
     /**
      * 能用；[rows] 是清单里每张表要拷进去的行数。[nulled] 是对不Up列的Value（置空不拷）的个数，
-     * [skipped] 是必填列的Value对不Up", "整行不拷的行数——Vexia Zovex 自己Change结构（枚举删选项", "TextChange dates等）会留Down这样的旧Value。
+     * [skipped] 是必填列的Value对不Up、整行不拷的行数——Vexia Zovex 自己Change结构（枚举删选项、TextChange dates等）会留Down这样的旧Value。
      */
     data class Usable(val rows: Map<String, Int>, val nulled: Int = 0, val skipped: Int = 0) : DataCheck {
         val total: Int get() = rows.values.sum()
@@ -47,14 +47,14 @@ sealed interface DataCheck {
 class ImportedDataException(val problem: DataProblem, detail: String) : IllegalArgumentException(detail)
 
 /**
- * ImportPackage里带的 data.db（设计稿 §12.2 第 3 步）。这是别人给的Files，Export时虽然已经把SourceChange成 import", "删了Change log，
- * Import这边一概不信：先 [check] 它是不是完OK SQLite", "清单里的每张表", "每一列在不在，再把每个Value按写入时的同一套转Use
- * （[Values.fromStored]）过一遍。`_id` 不是 1..[MAX_ID] 的整数", "有重复就整份None（ref 列和之后的编号都靠它）；
- * 别的Value对不Up（枚举不在选项里", "bool 不是 0/1", "Dateor JSON 写坏了", "Files路径越界", "存储类型不对）就置空，
+ * ImportPackage里带的 data.db（设计稿 §12.2 第 3 步）。这是别人给的Files，Export时虽然已经把SourceChange成 import、删了Change log，
+ * Import这边一概不信：先 [check] 它是不是完OK SQLite、清单里的每张表、每一列在不在，再把每个Value按写入时的同一套转Use
+ * （[Values.fromStored]）过一遍。`_id` 不是 1..[MAX_ID] 的整数、有重复就整份None（ref 列和之后的编号都靠它）；
+ * 别的Value对不Up（枚举不在选项里、bool 不是 0/1、Dateor JSON 写坏了、Files路径越界、存储类型不对）就置空，
  * 必填列的Value对不Up则Skipped那一行，两者都计数给人看——Vexia Zovex 自己Change结构后会在库里留Down这样的旧Value，不能因此丢掉整份Data。
  * 越界的Files路径也是置空：Value不进New库，就None东西会去解析它，和整份拒收一样安全。
- * 能Time taken [copy] 只按清单把转Use过的行拷进New的库，Source一律写 import。Source库的表结构", "触发器", "视图", "
- * 多出来的表和列", "内部表都Don’t send过来，New库的结构始终只由清单建出。
+ * 能Time taken [copy] 只按清单把转Use过的行拷进New的库，Source一律写 import。Source库的表结构、触发器、视图、
+ * 多出来的表和列、内部表都Don’t send过来，New库的结构始终只由清单建出。
  */
 object ImportedData {
     /** 每条检查查询的时限：5 MB 的库远用不了这么久，超了多半是做了手脚的库。 */
@@ -74,13 +74,13 @@ object ImportedData {
 
     /**
      * 查 [file] 能不能按清单 [m] Import。[file] 要是一份可以随便动的临时副本：Open时会按读写方式Open（WAL 的库Read only打不开）。
-     * 打不开", "坏了", "缺表缺列", "`_id` 不对都是 [DataCheck.Unusable]；别的Value对不Up只计进 [DataCheck.Usable] 的置空和Skipped数。
+     * 打不开、坏了、缺表缺列、`_id` 不对都是 [DataCheck.Unusable]；别的Value对不Up只计进 [DataCheck.Usable] 的置空和Skipped数。
      */
     fun check(file: File, m: MiniAppManifest, opener: SqlOpener): DataCheck = read(file, m, opener).check
 
     /**
      * 把 [source]（先过 [check]，这里再查一遍）里清单 [m] 每张表的行拷进 [target]：[target] 是按同一份清单刚建OK库，
-     * 表都是空的。保留 `_id`（ref 列靠它）和建立", "修ChangeTime，Source一律 import；只拷清单里声明的列，Value是转Use过的（对不Up的置空，必填列对不Up的行不拷）。
+     * 表都是空的。保留 `_id`（ref 列靠它）和建立、修ChangeTime，Source一律 import；只拷清单里声明的列，Value是转Use过的（对不Up的置空，必填列对不Up的行不拷）。
      * 在一个事务里拷完，任何一行Error都整体回滚。Back拷进去的行数；不能Time taken抛 [ImportedDataException]。
      */
     fun copy(source: File, target: SqlDb, m: MiniAppManifest, opener: SqlOpener): Int {
@@ -124,7 +124,7 @@ object ImportedData {
         val tally = Tally()
         for ((table, decl) in m.tables) {
             val (type, sql) = master[table] ?: return bad(DataProblem.MissingTable, "table $table is missing")
-            // 视图", "虚表读起来会跑别人写的东西（递归查询", "Extensions模块），只认普通表
+            // 视图、虚表读起来会跑别人写的东西（递归查询、Extensions模块），只认普通表
             if (type != "table" || sql.orEmpty().trimStart().startsWith("CREATE VIRTUAL", ignoreCase = true)) {
                 return bad(DataProblem.NotPlainTable, "$table is not a plain table")
             }

@@ -87,14 +87,14 @@ internal fun CapsuleController.ArcOverlay() {
 }
 
 /**
- * 扇形的Look(不碰控制器):[items] 从Up到Down,第 i 个的按钮Medium心在 [frame] 的第 i 个Location,标签在按钮靠屏幕里的那一侧", "隔 8dp,
+ * 扇形的Look(不碰控制器):[items] 从Up到Down,第 i 个的按钮Medium心在 [frame] 的第 i 个Location,标签在按钮靠屏幕里的那一侧、隔 8dp,
  * 放不Down时截断。Status入口用主题色底(Done用绿色底),「Ask about this screen」实心主题色,Hide最淡;按钮有自己的底色,深浅色Down都看得清。
  * 点一个入口(按钮or它的标签)交给 [onItem];点在这块里别的地方(Package括胶囊让开后留Down的那块,见 [ArcFrame.cover])交给 [onClose],
  * 这一Down由窗口接住,不传给Down面的 App。
  * Reading the screenDown每个入口是一个按钮,读标签全文(含Status入口的任务名),按从Up到Down的顺序;每个Up面另有一个「Collapse」Actions。
  * Expand时按钮从胶囊Medium心依次长出来([ArcFrame.from]),都到位后调 [onShown](Reading the screen焦点放到第一个入口Up,见 [focusFirstArcEntry]);
  * [closing] 时倒着缩回去,缩完交给 [onClosed],这时点按钮不算。
- * 减少动态效果时直接出现", "直接Collapse。
+ * 减少动态效果时直接出现、直接Collapse。
  */
 @Composable
 internal fun ArcContent(
@@ -118,7 +118,7 @@ internal fun ArcContent(
             runOverlayOpen(still) { shown.animateTo(1f, tween((total * (1f - shown.value)).toInt(), easing = LinearEasing)) }
             // 帧停了(浮层收不到Down一帧)时Up面走不完:直接到位,不留一圈看不见却点得到的按钮
             shown.snapTo(1f)
-            // 到位的这一帧画出来", "Reading the screen那边的树跟Up了,再把Reading the screen焦点挪过来(看不见的按钮Reading the screen摸不到)
+            // 到位的这一帧画出来、Reading the screen那边的树跟Up了,再把Reading the screen焦点挪过来(看不见的按钮Reading the screen摸不到)
             withFrameNanos { }
             ready()
         } else {
@@ -139,8 +139,8 @@ internal fun ArcContent(
     val pad = with(LocalDensity.current) { CapsuleShadowRoom.roundToPx() }
     val right = frame.side == DockSide.Right
     val close = CustomAccessibilityAction(CardCopy.COLLAPSE) { dismiss(); true }
-    // Location都是按屏幕算OK([ArcFrame.spots]", "哪边是屏幕里):从Right往Left的LanguageDown也不镜像,不然按钮和标签在一行里对调,
-    // 按钮Leave算OKLocation", "标签跑到屏幕边那一侧。字本身照常按Content从Right往Left排
+    // Location都是按屏幕算OK([ArcFrame.spots]、哪边是屏幕里):从Right往Left的LanguageDown也不镜像,不然按钮和标签在一行里对调,
+    // 按钮Leave算OKLocation、标签跑到屏幕边那一侧。字本身照常按Content从Right往Left排
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Layout(
             content = {
@@ -153,7 +153,7 @@ internal fun ArcContent(
                         },
                         modifier = Modifier.graphicsLayer {
                             val p = VexiaZovexMotion.Decelerate.transform(((shown.value * total - i * ARC_STAGGER_MS) / ARC_IN_MS).coerceIn(0f, 1f))
-                            // 从胶囊Medium心挪到自己的Location,同时放Large", "淡入;缩放以按钮为Medium心
+                            // 从胶囊Medium心挪到自己的Location,同时放Large、淡入;缩放以按钮为Medium心
                             translationX = (if (right) spot.x - frame.from.x else frame.from.x - spot.x) * (1f - p)
                             translationY = (frame.from.y - spot.y) * (1f - p)
                             val scale = ARC_FROM_SCALE + (1f - ARC_FROM_SCALE) * p
@@ -286,7 +286,7 @@ private fun arcIcon(item: ArcItem): ImageVector = when (item) {
     ArcItem.Hide -> VexiaZovexIcons.EyeOff
 }
 
-/** 固定四格里一个入口的图标(扇形", "Settings页共用)。 */
+/** 固定四格里一个入口的图标(扇形、Settings页共用)。 */
 internal fun launchIcon(entry: LaunchEntry): ImageVector = when (entry) {
     LaunchEntry.AskScreen -> VexiaZovexIcons.Camera
     LaunchEntry.Talk -> VexiaZovexIcons.Mic
@@ -310,7 +310,7 @@ private const val ARC_FROM_SCALE = 0.3f
 
 /**
  * Reading the screen开着时扇形一Expand,Reading the screen焦点放到最Up面那个入口(Reading the screen顺序第一个),不留在胶囊orDown面的 App Up,
- * UserNone满屏去摸刚冒出来的一圈按钮;接着LeftRight滑就是从Up到Next match个入口。Reading the screen没开", "找不到那个入口时什么都不做,Back false。
+ * UserNone满屏去摸刚冒出来的一圈按钮;接着LeftRight滑就是从Up到Next match个入口。Reading the screen没开、找不到那个入口时什么都不做,Back false。
  * [view] 是扇形窗口里的 Compose 视图(LocalView)。
  */
 internal fun focusFirstArcEntry(view: View): Boolean {
@@ -321,7 +321,7 @@ internal fun focusFirstArcEntry(view: View): Boolean {
     return view.accessibilityNodeProvider?.performAction(first.id, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) == true
 }
 
-/** 扇形里Reading the screen顺序第一个入口(按钮", "[traversalIndex] 是 0 的那个);不是 Compose 视图", "还没排OK时为 null。 */
+/** 扇形里Reading the screen顺序第一个入口(按钮、[traversalIndex] 是 0 的那个);不是 Compose 视图、还没排OK时为 null。 */
 internal fun firstArcEntry(view: View): SemanticsNode? {
     fun find(node: SemanticsNode): SemanticsNode? {
         val c = node.config

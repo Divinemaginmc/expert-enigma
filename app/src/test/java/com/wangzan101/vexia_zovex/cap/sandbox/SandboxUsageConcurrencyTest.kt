@@ -105,7 +105,7 @@ class SandboxUsageConcurrencyTest {
         verifyWritesWaitForCleanup { dirs.deleteWorkspace(WorkspaceKey.Conversation("a")); true }
     }
 
-    // 删一个没往Workspace写过东西的Conversations(NoneWorkspace):没东西可删,不拿独占License,也就不收回别的Conversations开着的Terminal", "stdio MCP server 拿着的租约
+    // 删一个没往Workspace写过东西的Conversations(NoneWorkspace):没东西可删,不拿独占License,也就不收回别的Conversations开着的Terminal、stdio MCP server 拿着的租约
     @Test(timeout = 10_000) fun deletingAConversationWithoutAWorkspaceKeepsOtherLeases() = runBlocking {
         workspace("b")
         var revoked = false

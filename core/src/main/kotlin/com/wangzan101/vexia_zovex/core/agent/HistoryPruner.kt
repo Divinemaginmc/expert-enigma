@@ -17,12 +17,12 @@ import com.wangzan101.vexia_zovex.core.tool.Verb
 /**
  * 压缩时裁掉过时的Content:旧的界面早已不是现状,旧的Large结果可以按Location重读,留着只会撑LargeContext。
  * 只在 [ContextCompressor] 压缩的那一次Calls(平常发过的Messages原样再发);只Back副本,Calls方Save的完整历史不变;
- * Calls与结果的 id Pairing", "OtherMessages都原样保留。
+ * Calls与结果的 id Pairing、OtherMessages都原样保留。
  *
  * 按一条裁剪线([Cut]):线之后的往返原样,线之前的按结果里读到的观察是什么样的东西([ObsForm],见 [BY_FORM])缩短:
- * 界面Status(读界面", "动作带回的界面", "回看的元素Text)一律Use成 [OMITTED];页面Content", "命令Output", "Files", "Reply只在结果很Large
+ * 界面Status(读界面、动作带回的界面、回看的元素Text)一律Use成 [OMITTED];页面Content、命令Output、Files、Reply只在结果很Large
  * (超过 [BIG_RESULT_TOKENS] 个 token)时把长字段Use成 [OMITTED_READ];UserSpeak的(Memory)和参考资料不裁。None观察的结果按动作认。
- * 缩短后的结果留着结局(ok", "错误与原因)。线之前Recent的一次全量界面不裁:之后的动作", "差异要靠它才看得懂。
+ * 缩短后的结果留着结局(ok、错误与原因)。线之前Recent的一次全量界面不裁:之后的动作、差异要靠它才看得懂。
  * 线之前的图Use成占位(界面画面是可回看的 [olderImage],读到的ImagesFiles是 [OMITTED_IMAGE]);User的话连同Photo不裁。
  *
  * Providers有明确的ImagesUp限时([limitImages]),超出才从最早的助手ImagesFromUse占位。
@@ -43,7 +43,7 @@ object HistoryPruner {
     /** 线之前各种观察怎么缩短。 */
     private enum class Shrink { Interface, IfBig, Never }
 
-    /** 按观察的形态定缩短方式:界面Status一律缩短,页面", "命令Output", "Files", "Reply", "事实只在Large时缩短,UserSpeak的不缩。 */
+    /** 按观察的形态定缩短方式:界面Status一律缩短,页面、命令Output、Files、Reply、事实只在Large时缩短,UserSpeak的不缩。 */
     private val BY_FORM = mapOf(
         ObsForm.Interface to Shrink.Interface,
         ObsForm.Page to Shrink.IfBig, ObsForm.Command to Shrink.IfBig, ObsForm.File to Shrink.IfBig,
@@ -148,7 +148,7 @@ object HistoryPruner {
         return if (content == p.content) p else p.copy(content = content)
     }
 
-    /** 长字段(长字符串", "Large数组/对象)Use成 [OMITTED_READ],结局字段留着;不是 JSON 的整段Use掉。 */
+    /** 长字段(长字符串、Large数组/对象)Use成 [OMITTED_READ],结局字段留着;不是 JSON 的整段Use掉。 */
     private fun shrinkRead(content: String): String {
         val obj = parse(content) ?: return OMITTED_READ
         return JsonObject(obj.mapValues { (k, v) ->
@@ -195,7 +195,7 @@ object HistoryPruner {
         null
     }
 
-    /** 界面Status:元素表", "窗口树和长字段Use成 [OMITTED],结局字段留着。 */
+    /** 界面Status:元素表、窗口树和长字段Use成 [OMITTED],结局字段留着。 */
     private fun shrinkInterface(content: String): String {
         val obj = parse(content) ?: return content
         val small = obj.mapValues { (k, v) ->

@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap
 fun AppIcon(pkg: String, size: Dp = 30.dp) {
     val pm = LocalContext.current.packageManager
     val px = with(LocalDensity.current) { size.roundToPx() }
-    // 同一个LocationUse成别的 App 时(列表重排", "Search筛选)整块按Package名重来:produceState Use key 时会留着Previous match App 的图,不能沿用
+    // 同一个LocationUse成别的 App 时(列表重排、Search筛选)整块按Package名重来:produceState Use key 时会留着Previous match App 的图,不能沿用
     key(pkg, px) {
         val bitmap by produceState(AppIcons.cached(pkg, px)) {
             if (value == null) value = withContext(Dispatchers.IO) { AppIcons.load(pm, pkg, px) }

@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * 按此刻Settings里的ModelNew造一个Conversations [conversationId] 的Text前台(Chat页和外部入口用同一个);没配Model时为 null。
- * 每一轮(回话", "汇报)都New造一个,所以Settings里Use了Model,Down一句就用New的。
+ * 每一轮(回话、汇报)都New造一个,所以Settings里Use了Model,Down一句就用New的。
  * [via] 是User此刻经哪个别的 AI 在Speak(外部入口);在 Vexia Zovex 里Speak时为 null。
  */
 fun textDeskBrain(app: VexiaZovexApp, conversationId: String, mainOverride: ModelChoice?, via: String? = null): DeskBrain? {

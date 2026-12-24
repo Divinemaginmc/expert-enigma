@@ -5,7 +5,7 @@ import org.junit.Test
 import kotlin.math.abs
 import kotlin.random.Random
 
-/** 停留时顺手滚几Down的安排:够长才滚,Down数", "幅度", "净移动都有界,时刻落在停留里。 */
+/** 停留时顺手滚几Down的安排:够长才滚,Down数、幅度、净移动都有界,时刻落在停留里。 */
 class IdleScrollTest {
     private val l = IdleScroll.Limits()
 

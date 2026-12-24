@@ -136,7 +136,7 @@ class TaskGateTest {
         assertEquals(listOf(TaskState.Held(TaskGate.LOCKED)), reported)
     }
 
-    /** 已From", "本地Grant的任务解锁Error:不再杀任务", "不再重复注入Credentials,停在锁屏等User手动解锁。 */
+    /** 已From、本地Grant的任务解锁Error:不再杀任务、不再重复注入Credentials,停在锁屏等User手动解锁。 */
     @Test
     fun midRunFailedUnlockWaitsForManualUnlockWithoutRetryingCredential() = runTest {
         var attempts = 0
@@ -162,7 +162,7 @@ class TaskGateTest {
         assertEquals(1, attempts)
     }
 
-    /** 已From", "本地Grant的任务Automatic解锁OK:关卡告诉Calls方锁屏周期发生过,准备OK动作要重Reading the screen再做。 */
+    /** 已From、本地Grant的任务Automatic解锁OK:关卡告诉Calls方锁屏周期发生过,准备OK动作要重Reading the screen再做。 */
     @Test
     fun midRunSuccessfulAutoUnlockAlsoRequiresFreshScreen() = runTest {
         val recovering = TaskGate(locked, shellUp,
@@ -214,7 +214,7 @@ class TaskGateTest {
         assertEquals("internal_error", (outcome.exceptionOrNull() as UnattendedLockException).status)
     }
 
-    /** User在场的任务Medium途锁屏", "手动解锁回来:关卡同样报锁屏周期,准备OK动作先重Reading the screen。 */
+    /** User在场的任务Medium途锁屏、手动解锁回来:关卡同样报锁屏周期,准备OK动作先重Reading the screen。 */
     @Test
     fun attendedRunResumedFromManualUnlockRequiresFreshScreen() = runTest {
         assertFalse(gate.pass { reported += it })
@@ -455,7 +455,7 @@ class TaskGateTest {
         coroutineContext.cancelChildren()
     }
 
-    /** 锁屏时Web", "Sandbox步骤照常走,不去解锁;轮到Phone步骤才按解锁Strategy办(None人Value守的先试解锁,解不开就Error收尾,不盲目Actions)。 */
+    /** 锁屏时Web、Sandbox步骤照常走,不去解锁;轮到Phone步骤才按解锁Strategy办(None人Value守的先试解锁,解不开就Error收尾,不盲目Actions)。 */
     @Test
     fun lockedScreenBlocksOnlyPhoneStepsAndOnlyThoseTryToUnlock() = runTest {
         var unlocks = 0

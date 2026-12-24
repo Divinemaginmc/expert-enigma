@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
-/** Conversations页那一轮Down面留页的那一行:还开着", "关了(带原因orDon’t send),和剩余Time的Speak法。 */
+/** Conversations页那一轮Down面留页的那一行:还开着、关了(带原因orDon’t send),和剩余Time的Speak法。 */
 class KeptPageCopyTest {
     @get:Rule val texts = EnglishTexts()
 
@@ -17,7 +17,7 @@ class KeptPageCopyTest {
 
     @Test fun rowFollowsTheLivePageAndTheTurnRecord() {
         assertEquals(KeptRow.Live(page), KeptRow.of(ex("r1", kept = "course.example.com"), page))
-        // 刚收尾", "那一轮还没读回留页的Records时,照样按此刻留着的那一页Show
+        // 刚收尾、那一轮还没读回留页的Records时,照样按此刻留着的那一页Show
         assertEquals(KeptRow.Live(page), KeptRow.of(ex("r1"), page))
         assertEquals(KeptRow.Closed("expired"), KeptRow.of(ex("r1", kept = "course.example.com", closed = "expired"), null))
         // 别的一轮留的页不挂到这一轮Down面

@@ -308,6 +308,6 @@ private fun migrationSecretId(serviceId: String) = "legacy-migration:$serviceId"
 
 private fun funAsrServiceId(normalizedUrl: String): String {
     val hash = MessageDigest.getInstance("SHA-256").digest(normalizedUrl.toByteArray(Charsets.UTF_8))
-        .joinToString(" ") { "%02x".format(it) }
+        .joinToString("") { "%02x".format(it) }
     return "stt-funasr:$hash"
 }

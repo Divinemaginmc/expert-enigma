@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonElement
 /** 读写 app.json 用的 Json：不认识的键直接报错（清单写错字要早发现），DefaultValue不写出去。 */
 val MiniAppJson = Json { ignoreUnknownKeys = false; encodeDefaults = false }
 
-/** uses 里能声明的额外Capabilities：ai 调Light model", "net 页面Go online", "task 派 Vexia Zovex 去办", "script Script动作。 */
+/** uses 里能声明的额外Capabilities：ai 调Light model、net 页面Go online、task 派 Vexia Zovex 去办、script Script动作。 */
 val KNOWN_USES = setOf("ai", "net", "task", "script")
 
 /** Mini apps的清单 app.json（设计稿 §6.2）。是否合法由 [ManifestCheck] 判断，解析只管形状。 */
@@ -15,9 +15,9 @@ val KNOWN_USES = setOf("ai", "net", "task", "script")
 data class MiniAppManifest(
     val schema: Int = 1,
     val name: String,
-    val description: String = " ",
-    /** 给 Vexia Zovex 看的「什么时候用", "怎么用」，进开局索引。 */
-    val forVexiaZovex: String = " ",
+    val description: String = "",
+    /** 给 Vexia Zovex 看的「什么时候用、怎么用」，进开局索引。 */
+    val forVexiaZovex: String = "",
     val tables: Map<String, TableDecl> = emptyMap(),
     val actions: Map<String, ActionDecl> = emptyMap(),
     val feeds: List<FeedDecl> = emptyList(),
@@ -35,7 +35,7 @@ data class TableDecl(val columns: Map<String, ColumnDecl>)
 data class ColumnDecl(
     val type: ColType,
     val required: Boolean = false,
-    /** 缺省Value；time 列可写 "now"", ""today"，date 列可写 "today"（随写入时刻变，见 [Values.defaultDependsOnNow]）。 */
+    /** 缺省Value；time 列可写 "now"、"today"，date 列可写 "today"（随写入时刻变，见 [Values.defaultDependsOnNow]）。 */
     val default: JsonElement? = null,
     /** enum 列可选的Value。 */
     val values: List<String> = emptyList(),
@@ -43,7 +43,7 @@ data class ColumnDecl(
     val ref: String? = null,
 )
 
-/** 列类型（设计稿 §6.3）：money 存整数分", "time 存毫秒", "date 存 yyyy-MM-dd", "file 存 data/files/ Down的相对路径。 */
+/** 列类型（设计稿 §6.3）：money 存整数分、time 存毫秒、date 存 yyyy-MM-dd、file 存 data/files/ Down的相对路径。 */
 @Serializable
 enum class ColType { text, number, money, bool, time, date, `enum`, ref, json, file }
 
@@ -90,7 +90,7 @@ data class FeedDecl(
     val title: String,
     val on: FeedOn,
     val then: String,
-    /** Scheduled", "Web check这两种由None人在场的 Run 去办的目标。 */
+    /** Scheduled、Web check这两种由None人在场的 Run 去办的目标。 */
     val goal: String? = null,
     /** 固定填进写动作的参数。 */
     val fill: Map<String, JsonElement> = emptyMap(),
@@ -113,10 +113,10 @@ data class WebCheckOn(val condition: String, val everyMinutes: Int)
 @Serializable
 data class NotificationOn(val apps: List<String> = emptyList(), val match: String)
 
-/** ask_vexia_zovex 的 goal", "ai 的 prompt 里的 `{{参数名}}`（花括号里两侧可以有空格）。 */
+/** ask_vexia_zovex 的 goal、ai 的 prompt 里的 `{{参数名}}`（花括号里两侧可以有空格）。 */
 private val PLACEHOLDER = Regex("\\{\\{\\s*([^{}\\s]+)\\s*\\}\\}")
 
-/** 模板里Quoted到的参数名，按出现先后", "去重。 */
+/** 模板里Quoted到的参数名，按出现先后、去重。 */
 fun templateParams(template: String): List<String> = PLACEHOLDER.findAll(template).map { it.groupValues[1] }.distinct().toList()
 
 /**

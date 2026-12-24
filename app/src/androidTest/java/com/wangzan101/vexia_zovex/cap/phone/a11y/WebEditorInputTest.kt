@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 
 /**
  * 真机Test:Web富文本Edit区。None障碍的 SET_TEXT 只Change了Web里的Text,Edit器收不到 input 事件,
- * App 会以为没Input(例如「Done」按钮不亮", "退出时不Save)。Type必须让Edit器收到真正的Input。
+ * App 会以为没Input(例如「Done」按钮不亮、退出时不Save)。Type必须让Edit器收到真正的Input。
  */
 @RunWith(AndroidJUnit4::class)
 class WebEditorInputTest {

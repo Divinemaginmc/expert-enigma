@@ -15,8 +15,8 @@ import java.util.zip.ZipInputStream
 
 /**
  * 把各种Source都变成一棵Files树([SkillTree]),交给 [SkillDiscovery]:
- * GitHub(`owner/repo`", "`owner/repo@tag`", "`github.com/o/r`", "`/tree/<ref>/<路径>`", "`/blob/<ref>/<路径>`", "raw 链接)
- * 先问一次 API 拿 commit,再从 codeload 一次Down整个仓库的 zip;任意 https 链接按Content认 zip(含 Claude Export的 `.skill`)", "tar.gz", "单个 md;
+ * GitHub(`owner/repo`、`owner/repo@tag`、`github.com/o/r`、`/tree/<ref>/<路径>`、`/blob/<ref>/<路径>`、raw 链接)
+ * 先问一次 API 拿 commit,再从 codeload 一次Down整个仓库的 zip;任意 https 链接按Content认 zip(含 Claude Export的 `.skill`)、tar.gz、单个 md;
  * 本地选的Files和Paste的全文直接成树。网络走Calls方给的 [http](带Up Vexia Zovex 的Network proxySettings)。
  */
 class SkillFetch(private val http: OkHttpClient) {
@@ -34,19 +34,19 @@ class SkillFetch(private val http: OkHttpClient) {
         return fromBytes(name, bytes, now, kind ?: SkillOrigin.KIND_URL, url = s)
     }
 
-    /** 本地Files", "Share来的Files", "ConversationsAttachments:按Content认 zip", "tar.gz,否则当一份 Markdown。 */
+    /** 本地Files、Share来的Files、ConversationsAttachments:按Content认 zip、tar.gz,否则当一份 Markdown。 */
     fun fromBytes(name: String, bytes: ByteArray, now: Long, kind: String, url: String? = null): Fetched {
         val tree = unpack(bytes) ?: mapOf((name.takeIf { it.endsWith(".md", true) || it.endsWith(".mdc", true) } ?: ImportCandidate.SKILL_FILE) to bytes)
-        return Fetched(tree, " ", SkillOrigin(kind = kind, url = url ?: name, importedAt = now))
+        return Fetched(tree, "", SkillOrigin(kind = kind, url = url ?: name, importedAt = now))
     }
 
     /** Paste的全文。 */
     fun fromText(text: String, now: Long, kind: String = SkillOrigin.KIND_PASTE): Fetched =
-        Fetched(mapOf(ImportCandidate.SKILL_FILE to text.toByteArray(Charsets.UTF_8)), " ", SkillOrigin(kind = kind, importedAt = now))
+        Fetched(mapOf(ImportCandidate.SKILL_FILE to text.toByteArray(Charsets.UTF_8)), "", SkillOrigin(kind = kind, importedAt = now))
 
     /** 一个本地Device folders:相对路径 → Content。 */
     fun fromFolder(name: String, files: Map<String, ByteArray>, now: Long): Fetched =
-        Fetched(files.filterKeys(SkillTree::safe), " ", SkillOrigin(kind = SkillOrigin.KIND_FOLDER, url = name, importedAt = now))
+        Fetched(files.filterKeys(SkillTree::safe), "", SkillOrigin(kind = SkillOrigin.KIND_FOLDER, url = name, importedAt = now))
 
     private fun fetchGitHub(g: GitHubRef, now: Long, kind: String?): Fetched {
         val ref = g.ref ?: runCatching { defaultBranch(g.owner, g.repo) }.getOrNull()
@@ -55,7 +55,7 @@ class SkillFetch(private val http: OkHttpClient) {
         val tree = unpack(zip) ?: throw IOException("not a zip archive")
         val root = stripRoot(tree)
         // raw / blob 指到 SKILL.md 时取它所在的Directory(连同Attachments),指到别的Files就是那一份
-        val focus = g.path.trim('/').let { p -> if (p.substringAfterLast('/').equals(ImportCandidate.SKILL_FILE, true)) p.substringBeforeLast('/', " ") else p }
+        val focus = g.path.trim('/').let { p -> if (p.substringAfterLast('/').equals(ImportCandidate.SKILL_FILE, true)) p.substringBeforeLast('/', "") else p }
         return Fetched(root, focus, SkillOrigin(
             kind = kind ?: SkillOrigin.KIND_GITHUB, url = "https://github.com/${g.owner}/${g.repo}", ref = ref, commit = commit, importedAt = now,
         ))
@@ -92,12 +92,12 @@ class SkillFetch(private val http: OkHttpClient) {
         private val SKIP = setOf("node_modules", ".git", "__pycache__", ".venv", "venv")
 
         /**
-         * 认 GitHub Source;不是为 null。打PackageDownload(`/archive/<ref>.zip`", "`/archive/refs/tags/<标签>.tar.gz`)按仓库认,带Up那个 ref;
-         * 带 http(s):// 的发布Attachments(`/releases/download/<标签>/<Files>`", "`/releases/latest/download/<Files>`)为 null,按普通链接Download。
+         * 认 GitHub Source;不是为 null。打PackageDownload(`/archive/<ref>.zip`、`/archive/refs/tags/<标签>.tar.gz`)按仓库认,带Up那个 ref;
+         * 带 http(s):// 的发布Attachments(`/releases/download/<标签>/<Files>`、`/releases/latest/download/<Files>`)为 null,按普通链接Download。
          */
         fun github(source: String): GitHubRef? {
             val s = source.trim().removeSuffix("/")
-            OWNER_REPO.matchEntire(s)?.let { m -> return GitHubRef(m.groupValues[1], m.groupValues[2], m.groupValues[3].ifEmpty { null }, " ") }
+            OWNER_REPO.matchEntire(s)?.let { m -> return GitHubRef(m.groupValues[1], m.groupValues[2], m.groupValues[3].ifEmpty { null }, "") }
             val u = s.removePrefix("https://").removePrefix("http://").removePrefix("www.")
             val parts = u.substringBefore('?').substringBefore('#').split('/')
             return when (parts.firstOrNull()) {
@@ -109,9 +109,9 @@ class SkillFetch(private val http: OkHttpClient) {
                     val sub = parts.drop(4)
                     if (mode == "tree" || mode == "blob") GitHubRef(parts[1], repo, parts.getOrNull(4), parts.drop(5).joinToString("/"))
                     else if (mode == "archive") GitHubRef(parts[1], repo, sub.drop(if (sub.firstOrNull() == "refs") 2 else 0).joinToString("/")
-                        .removeSuffix(".zip").removeSuffix(".tar.gz").ifEmpty { null }, " ")
+                        .removeSuffix(".zip").removeSuffix(".tar.gz").ifEmpty { null }, "")
                     else if (link && mode == "releases" && (sub.firstOrNull() == "download" || sub.take(2) == listOf("latest", "download"))) null
-                    else GitHubRef(parts[1], repo, null, " ")
+                    else GitHubRef(parts[1], repo, null, "")
                 }
                 "raw.githubusercontent.com" -> if (parts.size < 5) null
                     else GitHubRef(parts[1], parts[2], parts[3].takeIf { it != "refs" } ?: parts.getOrNull(5), parts.drop(if (parts[3] == "refs") 6 else 4).joinToString("/"))
@@ -119,7 +119,7 @@ class SkillFetch(private val http: OkHttpClient) {
             }
         }
 
-        /** zip or tar.gz 解成树;都不是为 null。只取普通Files,Skipped node_modules", ".git,路径不安全的丢掉。 */
+        /** zip or tar.gz 解成树;都不是为 null。只取普通Files,Skipped node_modules、.git,路径不安全的丢掉。 */
         fun unpack(bytes: ByteArray): Map<String, ByteArray>? = when {
             bytes.size > 3 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte() -> unzip(bytes)
             bytes.size > 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte() -> untar(GzipCompressorInputStream(ByteArrayInputStream(bytes)))
@@ -178,7 +178,7 @@ class SkillFetch(private val http: OkHttpClient) {
 
         /** GitHub zip 外面套的一层 `repo-<sha>/` 去掉。 */
         fun stripRoot(tree: Map<String, ByteArray>): Map<String, ByteArray> {
-            val first = tree.keys.firstOrNull()?.substringBefore('/', " ") ?: return tree
+            val first = tree.keys.firstOrNull()?.substringBefore('/', "") ?: return tree
             if (first.isEmpty() || tree.keys.any { !it.startsWith("$first/") }) return tree
             return tree.mapKeys { it.key.removePrefix("$first/") }
         }

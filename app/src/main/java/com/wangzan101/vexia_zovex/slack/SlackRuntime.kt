@@ -36,8 +36,8 @@ data class SlackPairingSession(
 )
 
 /**
- * 单Account", "只收主人私信的 Slack Apply运行时(Socket Mode)。长Connection由 [SlackService] 保活,
- * 任务进 TaskService;路由", "收件规则", "保活Server", "网络切Use都用 `channel/` 里各渠道共用的那一套。
+ * 单Account、只收主人私信的 Slack Apply运行时(Socket Mode)。长Connection由 [SlackService] 保活,
+ * 任务进 TaskService;路由、收件规则、保活Server、网络切Use都用 `channel/` 里各渠道共用的那一套。
  */
 class SlackRuntime(
     context: Context,
@@ -131,7 +131,7 @@ class SlackRuntime(
 
     /**
      * 等User在私信里发Pairing code。Slack 随时可能Down发 disconnect 让会话WorksUntil(RefreshConnection),那就接着连,
-     * 直到收到Pairing code;Connection error(token 被拒", "Socket Mode 没开等)直接抛给Calls方,不会一直卡在Wait里。
+     * 直到收到Pairing code;Connection error(token 被拒、Socket Mode 没开等)直接抛给Calls方,不会一直卡在Wait里。
      */
     suspend fun awaitPairing(
         rawBotToken: String,

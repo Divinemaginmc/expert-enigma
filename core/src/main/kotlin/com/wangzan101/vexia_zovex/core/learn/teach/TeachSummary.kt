@@ -4,9 +4,9 @@ import com.wangzan101.vexia_zovex.core.learn.skills.PersonalSkill
 import kotlinx.coroutines.CancellationException
 
 /**
- * 一次Edit的编排:Edit出Skills", "写进Unknown。
+ * 一次Edit的编排:Edit出Skills、写进Unknown。
  *
- * User在总结期间丢弃这次示范", "or已经FromNew的示范,就什么都不写——Model已经回来的稿也不能落到Unknown里,
+ * User在总结期间丢弃这次示范、or已经FromNew的示范,就什么都不写——Model已经回来的稿也不能落到Unknown里,
  * 否则Skills清单里会出现一份没人认领的草稿。写盘本身由Calls方在同一把锁里再核对一次会话,
  * 这里的两道 [current] 检查只是把「None再往Down走」早一点发现(Model calls也是一笔花费)。
  */

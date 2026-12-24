@@ -64,8 +64,8 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf(false) }
     var kind by remember { mutableStateOf(CredentialKind.Pin) }
-    var value by remember { mutableStateOf(" ") }
-    var repeat by remember { mutableStateOf(" ") }
+    var value by remember { mutableStateOf("") }
+    var repeat by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -80,10 +80,10 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
             finally { busy = false }
         }
     }
-    fun closeEditor() { value = " "; repeat = " "; editing = false }
+    fun closeEditor() { value = ""; repeat = ""; editing = false }
 
     val on = config.enabled
-    // Swipe解锁orNone锁屏的PhoneNoneCredentials也能解;只有设了安全锁屏(PIN", "Password", "图案)时才提醒。读不到按设了算。
+    // Swipe解锁orNone锁屏的PhoneNoneCredentials也能解;只有设了安全锁屏(PIN、Password、图案)时才提醒。读不到按设了算。
     val deviceSecure = runCatching { context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure }.getOrNull() ?: true
     // 安卓 13 以Down设了锁屏Password:锁屏时输不了Credentials,如实Speak明,不让存用不Up的Credentials(已存的仍可Clear)
     val unsupported = deviceSecure && !CredentialUnlock.supported()
@@ -147,7 +147,7 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
                         if (kind == CredentialKind.Pin) 0 else 1,
                         onSelect = { idx ->
                             val next = if (idx == 0) CredentialKind.Pin else CredentialKind.Password
-                            if (!busy && next != kind) { kind = next; value = " "; repeat = " " }
+                            if (!busy && next != kind) { kind = next; value = ""; repeat = "" }
                         },
                         Modifier.fillMaxWidth(),
                     )

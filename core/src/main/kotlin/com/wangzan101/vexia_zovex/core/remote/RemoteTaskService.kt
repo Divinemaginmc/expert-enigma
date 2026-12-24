@@ -39,7 +39,7 @@ class RemoteTaskService(
     val exportEnabled get() = records != null
 
     fun start(goal: String, conversation: String? = null, requestId: String? = null, attachments: List<String> = emptyList()): RemoteTask = fileIO {
-        val clean = if (attachments.isNotEmpty() && goal.isBlank()) " " else required(goal, "goal", MAX_GOAL)
+        val clean = if (attachments.isNotEmpty() && goal.isBlank()) "" else required(goal, "goal", MAX_GOAL)
         if (attachments.isNotEmpty() && fileAccess == null) invalid("This phone does not support task attachments")
         val thread = conversation?.trim()?.takeIf { it.isNotEmpty() }
         if (thread != null && !isConversation(thread)) throw RemoteTaskError.BadConversation()
@@ -105,14 +105,14 @@ class RemoteTaskService(
 
     /**
      * 分块Export:Medium继单次ReplyUp限 1 MiB,整份Export可能更Large。每块最多 [EXPORT_CHUNK_BYTES] 字节,Base64 后仍在Up限内;
-     * 局域网", "USB", "Medium继三种Connection走同一条路。[jsonl] 为 false 时是整份 JSON 对象的文本。
+     * 局域网、USB、Medium继三种Connection走同一条路。[jsonl] 为 false 时是整份 JSON 对象的文本。
      */
     fun exportChunk(id: String, jsonl: Boolean, offset: Long): RemoteExportChunk {
         val payload = export(id)
         val all = (if (jsonl) payload.jsonl else payload.json.toString()).toByteArray(Charsets.UTF_8)
         if (offset !in 0..all.size.toLong()) invalid("Invalid export offset")
         val end = minOf(all.size.toLong(), offset + EXPORT_CHUNK_BYTES).toInt()
-        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(all).joinToString(" ") { "%02x".format(it) }
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(all).joinToString("") { "%02x".format(it) }
         return RemoteExportChunk(RemoteFileChunk(offset, all.copyOfRange(offset.toInt(), end), all.size.toLong()), digest)
     }
 

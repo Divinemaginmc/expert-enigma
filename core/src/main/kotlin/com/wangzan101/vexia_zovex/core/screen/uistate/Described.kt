@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.screen.uistate
 import kotlin.math.hypot
 
 /**
- * 不给编号", "按描述指一个元素:[text] 是它Show的字orNone障碍Name(Type时也可以是Input框的Notes语),[role] 可选,
+ * 不给编号、按描述指一个元素:[text] 是它Show的字orNone障碍Name(Type时也可以是Input框的Notes语),[role] 可选,
  * [field] 为真时只找Input框(Type用)。
  */
 data class ElementQuery(val text: String, val role: String? = null, val field: Boolean = false)
@@ -17,10 +17,10 @@ sealed interface DescribedMatch {
 }
 
 /**
- * 在一屏里按描述找唯一的元素。比较前去掉空白", "不分LargeSmall写。按从严到宽分层找,哪一层先有结果就用哪一层:
+ * 在一屏里按描述找唯一的元素。比较前去掉空白、不分LargeSmall写。按从严到宽分层找,哪一层先有结果就用哪一层:
  * Name(orNotes语)完全相同 → Name以描述开头 → NamePackage含描述(这一层只认能Actions的元素,免得一段正文里碰巧含这几个字)。
  * 同一层里能Actions的(Type看能不能Input,其余看能不能点;Unavailable的不算)优先:恰OK一个就是它;
- * OK几个", "or一个能Actions的都None却有OK几个对Up,是 [DescribedMatch.Ambiguous],不猜。[role] 给了时只看这个角色。
+ * OK几个、or一个能Actions的都None却有OK几个对Up,是 [DescribedMatch.Ambiguous],不猜。[role] 给了时只看这个角色。
  */
 object DescribedTarget {
     fun match(elements: List<UiElement>, q: ElementQuery): DescribedMatch {

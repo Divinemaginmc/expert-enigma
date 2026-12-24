@@ -17,7 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 
-/** 排在From队列里", "Not started yet的任务:各处都写Queued,不写Paused,也不给「Resume」(点了也From不了)。 */
+/** 排在From队列里、Not started yet的任务:各处都写Queued,不写Paused,也不给「Resume」(点了也From不了)。 */
 class QueuedStateTest {
     @get:Rule val texts = EnglishTexts()
 
@@ -48,6 +48,6 @@ class QueuedStateTest {
     }
 
     @Test fun capsuleCardHasNoContinue() {
-        assertEquals(CardContent.Held(why, false), CapsuleCards.content(CardRun(CapsuleRun("a", "c-a", queued, goal = "订会议室"), CapsuleKind.Held, " ")))
+        assertEquals(CardContent.Held(why, false), CapsuleCards.content(CardRun(CapsuleRun("a", "c-a", queued, goal = "订会议室"), CapsuleKind.Held, "")))
     }
 }

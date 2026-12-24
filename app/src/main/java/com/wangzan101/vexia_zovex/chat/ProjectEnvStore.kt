@@ -12,9 +12,9 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * Project级Environment variables:Project里每个Conversations", "它派出的任务和子任务在Sandbox里跑的命令(一次性命令", "Background命令", "MCP 进程", "Terminal)都带Up。
- * Value多半是密钥,整份加密存在 `files/projects/env/<Project>.bin`;只经进程环境进Sandbox,不进Command line", "不写日志。
- * Name按 [ProcRunner.isAllowedEnvName] 校验,Vexia Zovex 自己填的那些(PATH", "HOME", "代理……)不能Change。
+ * Project级Environment variables:Project里每个Conversations、它派出的任务和子任务在Sandbox里跑的命令(一次性命令、Background命令、MCP 进程、Terminal)都带Up。
+ * Value多半是密钥,整份加密存在 `files/projects/env/<Project>.bin`;只经进程环境进Sandbox,不进Command line、不写日志。
+ * Name按 [ProcRunner.isAllowedEnvName] 校验,Vexia Zovex 自己填的那些(PATH、HOME、代理……)不能Change。
  */
 class ProjectEnvStore(private val dir: File, private val cipher: KeyCipher) {
     private val cache = HashMap<String, Map<String, String>>()
@@ -69,7 +69,7 @@ class ProjectEnvStore(private val dir: File, private val cipher: KeyCipher) {
                 ProjectStore.isValidId(relativePath.removePrefix("$DIRECTORY/").removeSuffix(".bin"))
 
         /**
-         * Edit框里的Text解析成变量:每行 `Name=Value`,空行和 `#` 开头的行Skipped,Name两边的空白去掉", "Value原样保留。
+         * Edit框里的Text解析成变量:每行 `Name=Value`,空行和 `#` 开头的行Skipped,Name两边的空白去掉、Value原样保留。
          * 有一行不合法就BackError,Messages是那一行的行号(从 1 起)。
          */
         fun parse(text: String): Result<Map<String, String>> = runCatching {
@@ -77,7 +77,7 @@ class ProjectEnvStore(private val dir: File, private val cipher: KeyCipher) {
             text.lines().forEachIndexed { i, line ->
                 if (line.isBlank() || line.trimStart().startsWith("#")) return@forEachIndexed
                 val eq = line.indexOf('=')
-                val name = if (eq > 0) line.substring(0, eq).trim() else " "
+                val name = if (eq > 0) line.substring(0, eq).trim() else ""
                 require(ProcRunner.isAllowedEnvName(name)) { (i + 1).toString() }
                 out[name] = line.substring(eq + 1)
             }

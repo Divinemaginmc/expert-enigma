@@ -33,8 +33,8 @@ class AgentLoopReplayTest {
     private fun call(name: String, args: String = "{}") = ModelReply(listOf(Part.ToolCall("m${++seq}", name, args)), StopReason.ToolUse, null)
     private fun text(s: String) = ModelReply(listOf(Part.Text(s)), StopReason.EndTurn, null)
     private val finish = text("写OK了,屏Up有New笔记")
-    private val pick = " ""{"route": 1, "slots": ["Today天气不错"]}" ""
-    private val pass = " ""{"checks": [{"criterion": "t", "status": "met", "quote": "New笔记"}], "verdict": "pass", "reason": "屏Up有"}" ""
+    private val pick = """{"route": 1, "slots": ["Today天气不错"]}"""
+    private val pass = """{"checks": [{"criterion": "t", "status": "met", "quote": "New笔记"}], "verdict": "pass", "reason": "屏Up有"}"""
     private val goal = "在备忘录里写Today天气不错"
 
     private class Run(val sink: Events, val main: FakeModel, val store: MemRoutes, val screen: ScreenPort)
@@ -56,12 +56,12 @@ class AgentLoopReplayTest {
         return Run(sink, main, store, screen)
     }
 
-    /** Hand back时补进Conversations的AllText:Speak明", "以及Reading the screen那对Calls的结果。 */
-    private fun firstPrompt(r: Run) = r.main.requests.first().drop(1).flatMap { it.parts }.joinToString(" ") {
+    /** Hand back时补进Conversations的AllText:Speak明、以及Reading the screen那对Calls的结果。 */
+    private fun firstPrompt(r: Run) = r.main.requests.first().drop(1).flatMap { it.parts }.joinToString("") {
         when (it) {
             is Part.Text -> it.text
             is Part.ToolResult -> it.content
-            else -> " "
+            else -> ""
         }
     }
 
@@ -92,7 +92,7 @@ class AgentLoopReplayTest {
         assertTrue(msg, msg.contains("Step 2 expected"))
         assertTrue(msg, msg.contains("请先Sign in"))
         // 带着一份全量Reading the screen(编号与 snapshotId),Model可直接接着做
-        assertTrue(msg, msg.contains("\"snapshotId\" ") && msg.contains("\"ref\":\"@e4\" "))
+        assertTrue(msg, msg.contains("\"snapshotId\"") && msg.contains("\"ref\":\"@e4\""))
         // Reading the screen是一对Calls与结果(助手的Calls在前,结果紧跟),各家API type的Pairing要求都满足
         val h = r.main.requests.first().withoutRuntime()
         val callAt = h.indexOfFirst { m -> m.role == Role.Assistant && m.parts.any { it is Part.ToolCall && it.id == "replay_handback" && it.name == "phone_list_elements" } }
@@ -126,11 +126,11 @@ class AgentLoopReplayTest {
         assertTrue(ok.sink.all.none { it is RunEvent.Verifier })
         assertEquals(1, ok.store.m["r1"]!!.successes)
 
-        val gaveUp = run(main = FakeModel(call("end_not_done", " ""{"message":"没写Up"}" "")), verifier = Verifier(FakeModel(text(pass)), null))
+        val gaveUp = run(main = FakeModel(call("end_not_done", """{"message":"没写Up"}""")), verifier = Verifier(FakeModel(text(pass)), null))
         assertTrue(gaveUp.sink.all.none { it is RunEvent.Verifier })
         assertEquals(0, gaveUp.store.m["r1"]!!.successes)
 
-        // Answer里None可核对的Value", "也没请Check:判Down来办成就记OK(学习看结局,不看Check)
+        // Answer里None可核对的Value、也没请Check:判Down来办成就记OK(学习看结局,不看Check)
         assertEquals(1, run().store.m["r1"]!!.successes)
         // 核对过却没对Up(退回一次后仍标成未确认):不记OK
         val doubtful = run(main = FakeModel(text("写OK了,在「旧草稿 42 号」里"), text("写OK了,在「旧草稿 42 号」里")))
@@ -138,7 +138,7 @@ class AgentLoopReplayTest {
     }
 
     @Test fun routeSuccessOnlyWhenJudgedDone() {
-        // Answer核实过,但判Down来只办了一部分", "Could not finish itor没判成:都不记OK
+        // Answer核实过,但判Down来只办了一部分、Could not finish itor没判成:都不记OK
         for (o in listOf(RunOutcome.Partial, RunOutcome.NotPossible, RunOutcome.Unknown)) {
             val r = run(main = FakeModel(text("写OK了,在「New笔记」里")), verifier = Verifier(FakeModel(text(pass)), null), outcome = o)
             assertEquals(o.wire, 0, r.store.m["r1"]!!.successes)

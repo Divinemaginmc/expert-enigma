@@ -134,7 +134,7 @@ class MemoryToolsTest {
         assertEquals(1, store.items.value.size)
     }
 
-    // User亲口让记的照存:Password", "CAPTCHA一类也一样,User的要求就是依据
+    // User亲口让记的照存:Password、CAPTCHA一类也一样,User的要求就是依据
     @Test fun userAskedSecretsAreSaved() {
         val store = memStore()
         val d = dispatcher(store, UserUtterances().apply { add("记住我家 WiFi Password是 P@ssw0rd!") })
@@ -196,7 +196,7 @@ class MemoryToolsTest {
         assertEquals(2, store.items.value.size)
         val tools = events.filter { it is RunEvent.ModelReply || it is RunEvent.ToolResult }.joinToString("\n") { RunEvent.encode(it) }
         for (secret in listOf("不要香菜", "漕河泾", "老婆的Phone号")) assertFalse(secret, tools.contains(secret))
-        assertTrue(tools.contains("preference")) // 编号", "种类照记
+        assertTrue(tools.contains("preference")) // 编号、种类照记
     }
 
     @Test fun sourceCarriesConversationAndStoreClock() {
@@ -220,7 +220,7 @@ class MemoryToolsTest {
         assertEquals("true", ok.s("ok"))
     }
 
-    // 转述时Use个Speak法,难免带出「知道」「公园」「味道」这类以「道", "园", "里", "市…」结尾的普通词:它们不是Address,不能算成User没Speak过的具体Value
+    // 转述时Use个Speak法,难免带出「知道」「公园」「味道」这类以「道、园、里、市…」结尾的普通词:它们不是Address,不能算成User没Speak过的具体Value
     @Test fun ordinaryWordsThatEndLikeAPlaceNameAreNotTakenForDetails() {
         val cases = listOf(
             "记住我Weekends喜欢逛公园" to "UserWeekends喜欢去公园散步",
@@ -242,7 +242,7 @@ class MemoryToolsTest {
         assertEquals("true", ok.s("ok"))
     }
 
-    // 真的Address片段照旧要UserSpeak过才行:路名", "Small区名", "行政区", "带号的楼
+    // 真的Address片段照旧要UserSpeak过才行:路名、Small区名、行政区、带号的楼
     @Test fun realAddressFragmentsStillNeedTheUsersWords() {
         val said = "帮我把这个AddressRemember来,以后都寄这里"
         fun bad(content: String) = UserUtterances().apply { add(said) }.unsupportedMemorySpecifics(content, said)
@@ -252,7 +252,7 @@ class MemoryToolsTest {
         assertEquals(listOf("幸福村"), bad("User老家在幸福村"))
         assertEquals(listOf("万科Small区"), bad("User住在万科Small区"))
         assertTrue(bad("User住在人民路附近,常去公园").contains("人民路"))
-        // 同时也是普通词的地名后缀", "跟在真地名后面的方位Speak法:照样算
+        // 同时也是普通词的地名后缀、跟在真地名后面的方位Speak法:照样算
         assertEquals(listOf("安Large街"), bad("User住在长安Large街"))
         assertEquals(listOf("福家园"), bad("User住在幸福家园"))
         assertEquals(listOf("贸Large楼"), bad("User在国贸Large楼Up班"))
@@ -303,7 +303,7 @@ class MemoryToolsTest {
         assertEquals("false", d.run("memory_save", saveArgs("fact", "User的收货Address是浦东张江路200号", "以后都寄这里")).s("counts_as_failure"))
     }
 
-    // 要Change", "要删的各种平常Speak法都认(「Change得简洁一点」「精简一Down」「合并」「去掉」);Speak了不要的", "只是问问的", "没提要Change的不认
+    // 要Change、要删的各种平常Speak法都认(「Change得简洁一点」「精简一Down」「合并」「去掉」);Speak了不要的、只是问问的、没提要Change的不认
     @Test fun everydayWaysOfAskingToEditAreRecognised() {
         fun attempt(said: String, op: String): JsonObject {
             val store = memStore()
@@ -329,19 +329,19 @@ class MemoryToolsTest {
             "If I asked you to delete that memory, what would you do?")) {
             assertEquals(no, "edit_not_requested", attempt(no, "delete").s("error"))
         }
-        // 条件句本身是要记的Content", "None在问「You会怎么做」:照Change
+        // 条件句本身是要记的Content、None在问「You会怎么做」:照Change
         assertEquals("true", attempt("把外卖那条Change成:如果我Speak老Look,就是不要香菜", "update").s("ok"))
     }
 
-    // 分句的句读也认日文逗号", "阿拉伯文逗号和问号:引后半句时只压着后半句
+    // 分句的句读也认日文逗号、阿拉伯文逗号和问号:引后半句时只压着后半句
     @Test fun clauseEndsIncludeJapaneseAndArabicPunctuation() {
         fun clauses(said: String, quote: String) = UserUtterances().apply { add(said) }.quotedClauses(quote).single().map { it.trim() }
-        assertEquals(listOf("OKきな色は覚えておいて"), clauses("住所は覚えないで", "OKきな色は覚えておいて", "OKきな色は覚えておいて"))
+        assertEquals(listOf("OKきな色は覚えておいて"), clauses("住所は覚えないで、OKきな色は覚えておいて", "OKきな色は覚えておいて"))
         assertEquals(listOf("واحفظ عنواني"), clauses("لا تحفظ رقمي، واحفظ عنواني", "واحفظ عنواني"))
         assertEquals(listOf("احفظ رقمي الجديد"), clauses("هل تتذكر عنواني؟ احفظ رقمي الجديد", "احفظ رقمي الجديد"))
     }
 
-    // 其余Language经Tools入口同样判得出:西语", "土耳其语的Change删照办;Speak了不让删的", "只是问问它会怎么做的拒
+    // 其余Language经Tools入口同样判得出:西语、土耳其语的Change删照办;Speak了不让删的、只是问问它会怎么做的拒
     @Test fun editsInOtherLanguagesGoThroughTheTool() {
         fun attempt(said: String, op: String): JsonObject {
             val store = memStore()
@@ -355,10 +355,10 @@ class MemoryToolsTest {
         assertEquals("true", attempt("O kaydı sil", "delete").s("ok"))
         assertEquals("edit_not_requested", attempt("No borres el recuerdo del pedido de comida", "delete").s("error"))
         assertEquals("edit_not_requested", attempt("لا تحذف العنوان", "delete").s("error"))
-        assertEquals("edit_not_requested", attempt("もし「その記憶を削除して」と言ったら", "あなたはどう対応しますか", "delete").s("error"))
+        assertEquals("edit_not_requested", attempt("もし「その記憶を削除して」と言ったら、あなたはどう対応しますか", "delete").s("error"))
     }
 
-    // 「把那条Change得简洁一点」:条目里本来就有的Address", "数字照样带着,不算New补的;另外补进来的还是不收
+    // 「把那条Change得简洁一点」:条目里本来就有的Address、数字照样带着,不算New补的;另外补进来的还是不收
     @Test fun rewordingAnEntryMayKeepTheDetailsItAlreadyHas() {
         val store = memStore()
         val item = store.add(MemoryKind.fact, "User常在张江路100号附近点外卖,一周 3 次", listOf("外卖", "Meituan"), MemorySource("manual", atMs = 1)).getOrThrow().item
@@ -367,7 +367,7 @@ class MemoryToolsTest {
         val shorter = d.run("memory_edit", editArgs("update", item.id, "把外卖那条Change的简洁一点", "User常点张江路100号的外卖,Weekly 3 次"))
         assertEquals("true", shorter.s("ok"))
         assertEquals("User常点张江路100号的外卖,Weekly 3 次", store.items.value.single().content)
-        // 原来None", "User这一轮也没Speak的:不收,条目不动
+        // 原来None、User这一轮也没Speak的:不收,条目不动
         val added = d.run("memory_edit", editArgs("update", item.id, "把外卖那条Change的简洁一点", "User常点张江路100号和世纪Large道200号的外卖"))
         assertEquals("content_not_from_user", added.s("error"))
         assertEquals("User常点张江路100号的外卖,Weekly 3 次", store.items.value.single().content)
@@ -394,7 +394,7 @@ class MemoryToolsTest {
         assertEquals("user_said", store.items.value.single().source.type)
     }
 
-    // ChangeMemory也一样:没明确要Change", "NewContent里有User没Speak过的具体Value,都是对这一条的答复,不计入连续Error
+    // ChangeMemory也一样:没明确要Change、NewContent里有User没Speak过的具体Value,都是对这一条的答复,不计入连续Error
     @Test fun refusedEditsDoNotCountAsOperationFailuresEither() {
         val store = memStore()
         val item = store.add(MemoryKind.fact, "User家住浦东", listOf("Address"), MemorySource("manual", atMs = 1)).getOrThrow().item
@@ -416,7 +416,7 @@ class MemoryToolsTest {
         assertFalse(missing.containsKey("counts_as_failure"))
     }
 
-    // ---- 「让 Vexia Zovex 自己归纳着记」:开着", "User这一轮又亲口让它记时,带着User没Speak过的具体Value的Content照存,Source标成 Vexia Zovex 归纳的 ----
+    // ---- 「让 Vexia Zovex 自己归纳着记」:开着、User这一轮又亲口让它记时,带着User没Speak过的具体Value的Content照存,Source标成 Vexia Zovex 归纳的 ----
 
     private val askedToSum = "根据Today的MessagesTake a look我是个什么样的人,然后写入一些You觉得合适的东西到Memory里"
 
@@ -488,7 +488,7 @@ class MemoryToolsTest {
         assertTrue(store.items.value.isEmpty())
     }
 
-    // User这一轮没让它记:随便一句话不能拿来当引文,把屏幕", "WebUp的字存进来
+    // User这一轮没让它记:随便一句话不能拿来当引文,把屏幕、WebUp的字存进来
     @Test fun inferredSavesNeedARequestToRememberInTheQuotedMessage() {
         val store = memStore(inferenceAllowed = { true })
         val d = dispatcher(store, UserUtterances().apply { add("帮我Take a look这个WebUp写了什么") })
@@ -523,7 +523,7 @@ class MemoryToolsTest {
         assertTrue(store.items.value.isEmpty())
     }
 
-    // Chinese", "英文里让它记的Speak法认得出来(句首Large写", "弯引号也认);别的话", "Speak了不让记的按没让它记。
+    // Chinese、英文里让它记的Speak法认得出来(句首Large写、弯引号也认);别的话、Speak了不让记的按没让它记。
     // 其余Language的Speak法在 MemoryRequestsTest 里逐种过,这里只带几句确认经Tools入口同样收
     @Test fun requestsToRememberAreRecognisedInEveryInterfaceLanguage() {
         fun save(said: String, quote: String = said): JsonObject =
@@ -538,7 +538,7 @@ class MemoryToolsTest {
             // 让记,只是其Medium一样不让记:整句引来,让记的那半句算数
             "总结几条写进Memory,别记我的Phone号", "Save a summary of my habits, but don't save my phone number",
             "别记错了,把这些记到Memory里", "别忘了把这些Remember来",
-            // Japanese", "Korean", "西语", "俄语里让它记的
+            // Japanese、Korean、西语、俄语里让它记的
             "これまでのContentをまとめて覚えておいて", "지금까지 내용을 정리해서 기억해 줘", "Recuerda lo que creas importante sobre mí", "Запомни, что считаешь важным обо мне",
         )
         for (ask in asks) assertTrue("$ask -> ${save(ask)}", save(ask).toString().contains("\"inferred\":true"))
@@ -547,7 +547,7 @@ class MemoryToolsTest {
             "这些不要记到Memory里,帮我核对一Down就行", "先别存,我再ThinkThink", "别把这些存进去", "None帮我记",
             // 光提到「Memory」「memory」这个词不算让它记
             "YouMemory功能是怎么工作的?", "This page has a memory error; explain what it means.", "Do you remember what I said yesterday?",
-            // 不让记:直引号", "弯引号都认
+            // 不让记:直引号、弯引号都认
             "Don't remember any of this", "Don’t remember any of this", "Please do not save anything from this page",
             // 其余Language里不让记的
             "この情報を記憶しないでください", "이 정보는 기억하지 마세요", "No guardes nada de esta página", "Не сохраняй эту информацию",
@@ -590,11 +590,11 @@ class MemoryToolsTest {
         assertTrue(store.items.value.isEmpty())
     }
 
-    // Up一轮的明确肯定在其余界面Language里同样登记(Speak法表在 MemoryConfirmations.kt):晚一轮Save", "引Up一轮的确认不再被拒
+    // Up一轮的明确肯定在其余界面Language里同样登记(Speak法表在 MemoryConfirmations.kt):晚一轮Save、引Up一轮的确认不再被拒
     @Test fun previousConfirmationIsRecognisedInOtherLanguages() {
         val cases = listOf(
-            // はい", "住所は張江路100号です / 住所を覚えておきましょうか。(None问号的提问)
-            Triple("はい", "住所は張江路100号です", "住所を覚えておきましょうか。", "住所は張江路100号です" to "ユーザーの住所は張江路100号"),
+            // はい、住所は張江路100号です / 住所を覚えておきましょうか。(None问号的提问)
+            Triple("はい、住所は張江路100号です", "住所を覚えておきましょうか。", "住所は張江路100号です" to "ユーザーの住所は張江路100号"),
             // نعم، رقم المنزل 100 / هل أحفظ هذا العنوان؟(阿拉伯文问号)
             Triple("نعم، رقم المنزل 100", "هل أحفظ هذا العنوان؟", "رقم المنزل 100" to "User的门牌是100"),
         )

@@ -53,8 +53,8 @@ import com.wangzan101.vexia_zovex.task.TaskService.Companion.send
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.resultDelivery
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.describe
 
-// 任务Server:进度", "Needs attention与结果Notifications
-/** 已Hand back", "循环还没往Down走的那一Small段:不再Show接管按钮。 */
+// 任务Server:进度、Needs attention与结果Notifications
+/** 已Hand back、循环还没往Down走的那一Small段:不再Show接管按钮。 */
 internal fun TaskService.awaitingUser(run: TaskRun, state: TaskState) =
     state !is TaskState.WaitingTakeover || run.takeoverStage.value != Takeover.Stage.None
 
@@ -77,7 +77,7 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
     val text = if (chip != null && state is TaskState.Running) chipDetail(state, stage)
         else describe(state) { ConfirmationNotifier.appLabel(this, it) }.second
     val warning = run.muteFailedFor?.let { "\n" + tr(R.string.task_may_make_sound) }.orEmpty() +
-        (if (state is TaskState.WaitingTakeover && !takeoverFirst(run)) "\n$TAKEOVER_QUEUED" else " ")
+        (if (state is TaskState.WaitingTakeover && !takeoverFirst(run)) "\n$TAKEOVER_QUEUED" else "")
     val b = Notification.Builder(this, CHANNEL_PROGRESS)
         .setSmallIcon(R.drawable.ic_notification)
         .setContentTitle(tr(R.string.task_notif_title, ScreenCopy.plain(run.shownGoal)))
@@ -127,7 +127,7 @@ internal fun TaskService.answerTooLate() = Handler(Looper.getMainLooper()).post 
 
 /**
  * Wait接管orAnswer时另发的醒目Notifications;其余StatusNone。
- * Floating capsule正Show在亮着的屏幕Up时照发,但安静地进Notifications栏(胶囊已经变橙,见 [alertQuietly]);锁屏", "胶囊关着or画不出来时照旧弹出。
+ * Floating capsule正Show在亮着的屏幕Up时照发,但安静地进Notifications栏(胶囊已经变橙,见 [alertQuietly]);锁屏、胶囊关着or画不出来时照旧弹出。
  */
 internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): Notification? {
     if (!awaitingUser(run, state)) return null
@@ -254,7 +254,7 @@ internal suspend fun TaskService.notifyResult(run: TaskRun, result: Delivery.Res
 
 /**
  * Scheduled task这次又没成,连Up之前接连Error的到了 [FAILURE_STREAK_NOTICE] 次及以Up时是总次数(含这次):
- * NotificationsTitle写明连着Error了几次", "提醒去Pauseor修Change,免得每次只看到一条普通的Error。查不到Records时按None连续Error算。
+ * NotificationsTitle写明连着Error了几次、提醒去Pauseor修Change,免得每次只看到一条普通的Error。查不到Records时按None连续Error算。
  */
 internal fun TaskService.failureStreak(run: TaskRun, end: TaskState): Int? {
     val key = run.triggerWindowKey ?: return null

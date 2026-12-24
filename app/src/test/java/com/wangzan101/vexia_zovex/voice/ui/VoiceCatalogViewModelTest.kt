@@ -214,7 +214,7 @@ class VoiceCatalogViewModelTest {
     @Test fun `stopProbe cancels active listening and resets probe to idle`() = runTest {
         val env = environment()
         val session = FakeSession(kotlinx.coroutines.flow.flow {
-            emit(SpeechEvent.Partial(stable = " ", tail = " "))
+            emit(SpeechEvent.Partial(stable = "", tail = ""))
             kotlinx.coroutines.awaitCancellation()
         })
         val probe = VoiceModelProbe(
@@ -235,7 +235,7 @@ class VoiceCatalogViewModelTest {
         )
         vm.verifyStt(ref)
         runCurrent()
-        assertEquals(VoiceProbeUi.Listening(" "), vm.probeState(ref))
+        assertEquals(VoiceProbeUi.Listening(""), vm.probeState(ref))
 
         vm.stopProbe(ref)
         runCurrent()
@@ -246,7 +246,7 @@ class VoiceCatalogViewModelTest {
     @Test fun `stopAllProbes cancels active probe and resets state to idle`() = runTest {
         val env = environment()
         val session = FakeSession(kotlinx.coroutines.flow.flow {
-            emit(SpeechEvent.Partial(stable = " ", tail = " "))
+            emit(SpeechEvent.Partial(stable = "", tail = ""))
             kotlinx.coroutines.awaitCancellation()
         })
         val probe = VoiceModelProbe(

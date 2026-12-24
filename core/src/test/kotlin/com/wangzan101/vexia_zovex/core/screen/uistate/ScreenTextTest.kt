@@ -14,7 +14,7 @@ class ScreenTextTest {
     private fun snap(vararg e: UiElement) = ScreenSnapshot("sid", "pkg", e.toList(), 1080, 2400)
 
     @Test fun rendersOnlyMeaningfulNodes() {
-        val out = ScreenText.render(snap(el(1, "Search"), el(2, " ", clickable = false)))
+        val out = ScreenText.render(snap(el(1, "Search"), el(2, "", clickable = false)))
         assertTrue("@e1" in out); assertFalse("@e2" in out)
     }
 
@@ -31,7 +31,7 @@ class ScreenTextTest {
     }
 
     @Test fun jsonElementsShapeAndCap() {
-        val (arr, truncated) = ScreenJson.elements(snap(el(1, rid = "a:id/x"), el(2), el(3, " ", clickable = false)), 1)
+        val (arr, truncated) = ScreenJson.elements(snap(el(1, rid = "a:id/x"), el(2), el(3, "", clickable = false)), 1)
         assertEquals(1, arr.size); assertEquals(1, truncated)
         val o = arr[0].jsonObject
         assertEquals("@e1", o["ref"]!!.jsonPrimitive.content)

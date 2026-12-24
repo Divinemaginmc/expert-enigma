@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** 通话页的错误/Until/Status文案映射:8+1 类错误", "5 种Until原因各占一条;RESUMED 超时落的 Ended(Background) 也有独立Speak法。 */
+/** 通话页的错误/Until/Status文案映射:8+1 类错误、5 种Until原因各占一条;RESUMED 超时落的 Ended(Background) 也有独立Speak法。 */
 class VoiceCallCopyTest {
 
     @get:Rule val texts = EnglishTexts()

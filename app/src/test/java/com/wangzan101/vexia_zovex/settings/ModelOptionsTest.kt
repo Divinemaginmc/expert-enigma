@@ -51,7 +51,7 @@ class ModelOptionsTest {
         assertEquals(null, ModelOptions.defaultMain(ModelOptions.merge(listOf(ListedModel("embed", toolCalls = false)), base)))
     }
 
-    /** 先自家的(预设的Model词),再API type明Speak能CallsTools的,其余照列表顺序;明Speak不会CallsTools的", "像向量 / Voice / 画图的不试。 */
+    /** 先自家的(预设的Model词),再API type明Speak能CallsTools的,其余照列表顺序;明Speak不会CallsTools的、像向量 / Voice / 画图的不试。 */
     @Test fun candidatesPreferTheProvidersOwnFamily() {
         val listed = listOf(
             ListedModel("antdigital/Ling-3.1-flash", toolCalls = true),
@@ -81,13 +81,13 @@ class ModelOptionsTest {
 
     private fun ids(listed: List<ListedModel>, tokens: List<String>) = ModelOptions.candidates(ModelOptions.merge(listed, base), tokens)
 
-    /** 自家的Model按VersionsNew的在前,不管API type给的顺序;同Versions的照列表顺序,不评 flash", "pro", "lite 哪个OK。 */
+    /** 自家的Model按VersionsNew的在前,不管API type给的顺序;同Versions的照列表顺序,不评 flash、pro、lite 哪个OK。 */
     @Test fun ownModelsNewestVersionFirst() {
         assertEquals(
             listOf("x4", "x-3.1-pro", "x-3-flash", "x-3-pro", "x-2.5-flash", "x-2.0-flash-001"),
             ids(listOf("x-2.5-flash", "x-3-flash", "x-2.0-flash-001", "x-3.1-pro", "x4", "x-3-pro").map { ListedModel(it) }, listOf("x")),
         )
-        // 横线分开的SmallVersions", "带字母的Versions号;b / k 结尾的是参数量", "Context长度,不算Versions
+        // 横线分开的SmallVersions、带字母的Versions号;b / k 结尾的是参数量、Context长度,不算Versions
         assertEquals(
             listOf("claude-haiku-4-5-20251001", "claude-opus-4-1-20250805", "claude-3-5-haiku-20241022"),
             ids(listOf("claude-3-5-haiku-20241022", "claude-opus-4-1-20250805", "claude-haiku-4-5-20251001").map { ListedModel(it) }, listOf("claude")),
@@ -95,7 +95,7 @@ class ModelOptionsTest {
         assertEquals(listOf("qwen3-max", "qwen2.5-72b-instruct"), ids(listOf(ListedModel("qwen2.5-72b-instruct"), ListedModel("qwen3-max")), listOf("qwen")))
     }
 
-    /** 同一个Versions:正式版在前,再是 latest 别名,Preview", "试验的在后;同一档里没写Date的在前,再按DateNew的在前。 */
+    /** 同一个Versions:正式版在前,再是 latest 别名,Preview、试验的在后;同一档里没写Date的在前,再按DateNew的在前。 */
     @Test fun stableBeforePreviewAtTheSameVersion() {
         assertEquals(
             listOf("x-2.5-flash", "x-2.5-flash-2025-08-07", "x-2.5-flash-latest", "x-2.5-flash-preview-09-2025", "x-2.5-flash-exp-0827", "x-2.5-flash-preview-05-20"),
@@ -132,7 +132,7 @@ class ModelOptionsTest {
         assertEquals(listOf("x-1", "x-2", "other-1", "other-9", "x-3", "other-5"), ids(listed, emptyList()))
     }
 
-    /** API type列出来老的 2.5 在前:先试的是最New的,向量Model", "别家的 gemma 不先试。 */
+    /** API type列出来老的 2.5 在前:先试的是最New的,向量Model、别家的 gemma 不先试。 */
     @Test fun realisticGeminiListTriesTheNewestFirst() {
         val listed = listOf(
             ListedModel("gemini-2.5-flash", displayName = "Gemini 2.5 Flash"),

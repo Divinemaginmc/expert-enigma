@@ -38,7 +38,7 @@ import java.util.concurrent.atomic.AtomicReference
  * (DMs always; server channels only when [runSession] is called with `includeGuilds`).
  */
 class DiscordGateway(
-    /** Calls方给:走 NetProxy 的代理Settings,readTimeout 设 0", "带 ping(长Connection)。 */
+    /** Calls方给:走 NetProxy 的代理Settings,readTimeout 设 0、带 ping(长Connection)。 */
     private val http: OkHttpClient,
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
@@ -192,7 +192,7 @@ class DiscordGateway(
                     }
                 }
             }
-            val outcome = if (closed.isCompleted) closed.await() else CloseOutcome(1000, " ", null)
+            val outcome = if (closed.isCompleted) closed.await() else CloseOutcome(1000, "", null)
             when (outcome.code) {
                 4004 -> throw DiscordAuthException("Discord gateway authentication failed (4004)")
             }

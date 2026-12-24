@@ -48,7 +48,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** 插话是补充:撤掉等着的Model请求", "提前Until纯Wait", "收尾前到的话接着做;做过的一概保留,节奏保护不丢。 */
+/** 插话是补充:撤掉等着的Model请求、提前Until纯Wait、收尾前到的话接着做;做过的一概保留,节奏保护不丢。 */
 class SteerInterruptTest {
     private fun spec() = RunSpec(RunId("r1"), "Take a look", "thread-1")
     private fun call(id: String, name: String, args: String = "{}") = ModelReply(listOf(Part.ToolCall(id, name, args)), StopReason.ToolUse, null)
@@ -149,7 +149,7 @@ class SteerInterruptTest {
         var askedAgainAt = -1L
         val model = Scripted { n ->
             when (n) {
-                1 -> { launch { delay(1_000); inbox.send(RunInput.Steer("m1", "别等了")) }; call("c1", "wait", " ""{"seconds":10}" "") }
+                1 -> { launch { delay(1_000); inbox.send(RunInput.Steer("m1", "别等了")) }; call("c1", "wait", """{"seconds":10}""") }
                 else -> { if (askedAgainAt < 0) askedAgainAt = currentTime; answerReply("Done") }
             }
         }
@@ -167,7 +167,7 @@ class SteerInterruptTest {
                 if (e is RunEvent.ToolResult && e.callId == "c1") runBlocking { inbox.send(RunInput.Steer("m1", "Use个办法试试")) }
             }
         }
-        val model = Scripted { n -> if (n == 1) call("c1", "end_not_done", " ""{"message":"找不到入口"}" "") else answerReply("Use了办法,Done") }
+        val model = Scripted { n -> if (n == 1) call("c1", "end_not_done", """{"message":"找不到入口"}""") else answerReply("Use了办法,Done") }
         val end = AgentLoop(model, toolDispatcher(FakeScreen()), "BASE", sink = sink).run(spec(), inbox)
         assertEquals("Use了办法,Done", (end as TaskState.Succeeded).answer)
         assertTrue(model.requests[1].results().any { it.callId == "c1" })
@@ -177,7 +177,7 @@ class SteerInterruptTest {
     @Test fun steerBeforeTheAnswerIsHandedOverContinuesAndOnlyAClosedRunTakesNextTasks() = runTest {
         val inbox = RunInbox()
         var asked = 0
-        // Answer已经写完", "正要交出时到的话:不收尾,带着它接着做
+        // Answer已经写完、正要交出时到的话:不收尾,带着它接着做
         val loop = AgentLoop(Scripted { n -> answerReply("第${n}次") }, toolDispatcher(FakeScreen()), "BASE", beforeAccept = {
             if (++asked == 1) inbox.send(RunInput.Steer("m1", "再加一条"))
             com.wangzan101.vexia_zovex.core.agent.BeforeAccept.Accept
@@ -214,7 +214,7 @@ class SteerInterruptTest {
         val pacing = OutwardPacing.human(Random(9))
         val executor = ActionExecutor(tools, OperationGuards(), null, gate = {}, recorder = ActionRecorder(RunSink.NONE, { currentTime }), autonomous = true, pacing = pacing)
         suspend fun tap(id: String) = withContext(inbox.signal) {
-            executor.run(Part.ToolCall(id, "phone_tap", " ""{"ref":"@e1","snapshotId":"s1"}" ""), Origin.Model(1))
+            executor.run(Part.ToolCall(id, "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""), Origin.Model(1))
         }
         tap("c1")
         val gap = pacing.waitBefore("com.jobs", currentTime)

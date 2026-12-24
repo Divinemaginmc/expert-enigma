@@ -36,7 +36,7 @@ import javax.xml.transform.stream.StreamResult
  * New增一个用 cipher 写 prefs 的存储却没登记，BackupAliasRegistryTest 会Error。
  */
 object BackupPrefs {
-    /** Value的形状：整个Value是一段密文，or是一个 JSON 对象", "其Medium每个Value是一段密文（如「Server id → Key」）。 */
+    /** Value的形状：整个Value是一段密文，or是一个 JSON 对象、其Medium每个Value是一段密文（如「Server id → Key」）。 */
     enum class Shape { WHOLE, JSON_MAP }
 
     sealed interface EncryptedPrefKey {
@@ -212,7 +212,7 @@ object BackupPrefs {
             if (node.nodeType != Node.ELEMENT_NODE || node.nodeName != "string") continue
             val element = node as Element
             val key = element.getAttribute("name")
-            val value = element.textContent ?: " "
+            val value = element.textContent ?: ""
             val replacement = transform(key, value)
             if (replacement == null) toRemove += node else element.textContent = replacement
         }

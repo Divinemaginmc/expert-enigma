@@ -16,9 +16,9 @@ import kotlinx.serialization.json.jsonPrimitive
  * 每份都是整份替Use(`sentences` 是定Down来的句子,`partial` 是还在变的那句);
  * Text `STOP` 收尾:先回 `is_final` 为 true 的终结果,再回 `{"event":"stopped"}`。
  * 指定Recognition language时先发 `LANGUAGE:<ChineseLanguage名>`(Server端回 `language_set`),再发 `START`,确认Language的回应排在「From」前面。
- * 一段话Speak得长(Medium间None停顿", "VAD 还没切句)时,Server端只拿Recent 15 秒(`--partial-window-sec`)去解 `partial`,
+ * 一段话Speak得长(Medium间None停顿、VAD 还没切句)时,Server端只拿Recent 15 秒(`--partial-window-sec`)去解 `partial`,
  * 前面的字就从 `partial` 里掉出去了,要等这段Speak完才整段放进 `sentences`。所以窗口往后挪时
- * (`partial_start_ms` 变Large", "`sentences` 没变),这里把一份份 `partial` 接成到此刻的全文([PartialStitch]):
+ * (`partial_start_ms` 变Large、`sentences` 没变),这里把一份份 `partial` 接成到此刻的全文([PartialStitch]):
  * 留住的字当作定Down的接在句子后面;等Server端把这段放进 `sentences`(or给终结果)就丢掉它。终结果只用Server端的。
  * 每次Hold to talk用一个NewConnection,不复用。
  *
@@ -37,17 +37,17 @@ internal class FunAsrProtocol(private val language: AsrLanguage = AsrLanguage.Au
         val root = Json.parseToJsonElement(message).jsonObject
         when (root["event"]?.jsonPrimitive?.contentOrNull) {
             "started" -> return LiveAsrUpdate.Started
-            // 没送过Audio时Server端不给终结果", "直接回 stopped:当没Listen清
-            "stopped" -> return LiveAsrUpdate.Ended(final ?: " ")
+            // 没送过Audio时Server端不给终结果、直接回 stopped:当没Listen清
+            "stopped" -> return LiveAsrUpdate.Ended(final ?: "")
             null -> Unit
-            else -> return LiveAsrUpdate.None // hotwords_set", "language_set 等确认
+            else -> return LiveAsrUpdate.None // hotwords_set、language_set 等确认
         }
         val sentences = (root["sentences"] as? JsonArray).orEmpty()
             .mapNotNull { (it as? JsonObject)?.get("text")?.jsonPrimitive?.contentOrNull?.trim() }
         val stable = joinAsr(sentences)
         if (root["is_final"]?.jsonPrimitive?.booleanOrNull == true) {
             final = stable
-            return LiveAsrUpdate.Text(stable, " ")
+            return LiveAsrUpdate.Text(stable, "")
         }
         val partial = root["partial"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
         if (sentences.size != lockedCount) {
@@ -60,22 +60,22 @@ internal class FunAsrProtocol(private val language: AsrLanguage = AsrLanguage.Au
             root["partial_start_ms"]?.jsonPrimitive?.contentOrNull?.toLongOrNull(),
             root["duration_ms"]?.jsonPrimitive?.contentOrNull?.toLongOrNull(),
         )
-        return LiveAsrUpdate.Text(joinAsr(listOf(stable, stitch.carried)), if (partial.isEmpty()) " " else stitch.tail)
+        return LiveAsrUpdate.Text(joinAsr(listOf(stable, stitch.carried)), if (partial.isEmpty()) "" else stitch.tail)
     }
 
     companion object {
-        /** Self-hostedServer怎么部署(Fun-ASR-Nano 的RealtimeServer", "Qwen3-ASR + vLLM)写在这份文档里;Settings页的「Deployment guide」Open它。 */
+        /** Self-hostedServer怎么部署(Fun-ASR-Nano 的RealtimeServer、Qwen3-ASR + vLLM)写在这份文档里;Settings页的「Deployment guide」Open它。 */
         const val DEPLOY_GUIDE = "https://github.com/wangzan101/Vexia Zovex/blob/main/docs/dev/live-asr.md"
 
         /** Server端DefaultPort。 */
         const val DEFAULT_PORT = 10095
 
-        /** 卡片", "诊断里只写主机和Port,不写路径和参数。 */
-        fun hostOf(url: String): String = runCatching { URI(url).let { u -> u.host + if (u.port > 0) ":${u.port}" else " " } }.getOrDefault(url)
+        /** 卡片、诊断里只写主机和Port,不写路径和参数。 */
+        fun hostOf(url: String): String = runCatching { URI(url).let { u -> u.host + if (u.port > 0) ":${u.port}" else "" } }.getOrDefault(url)
 
         /**
          * User填的ServerAddress规范成 ws(s) Address:没写协议当 ws,http(s) Use成 ws(s),没写Port补 [DEFAULT_PORT];
-         * 不是合法Address(None主机", "协议不对", "带AccountPassword)Back null。
+         * 不是合法Address(None主机、协议不对、带AccountPassword)Back null。
          */
         fun normalize(input: String): String? {
             val raw = input.trim()
@@ -93,7 +93,7 @@ internal class FunAsrProtocol(private val language: AsrLanguage = AsrLanguage.Au
             val hostPart = if (':' in host && !host.startsWith("[")) "[$host]" else host
             val path = uri.rawPath.orEmpty().trimEnd('/')
             val query = uri.rawQuery?.let { "?$it" }.orEmpty()
-            return "$scheme://$hostPart${if (port > 0) ":$port" else " "}$path$query"
+            return "$scheme://$hostPart${if (port > 0) ":$port" else ""}$path$query"
         }
     }
 }

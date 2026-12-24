@@ -19,7 +19,7 @@ import kotlinx.serialization.json.contentOrNull
 /**
  * 从Run records重建证据账本。NewRecords里每条进账的观察都记成了 observed(带编号):照原样放回([EvidenceLedger.restore]),和运行时的账本一样。
  * 旧Records(None带编号的 observed)按当时各Tools记进账本的字段重建:读界面的元素Text(旧的 screen_text,Read时已Use成编号为 0 的 observed)
- * 和Tools结果里读到的字段,结果里给干活Model的Notes", "Speak明", "错误不算;助手自己写的东西(跑的命令", "写进Files后又读回来的Content)不作证据,
+ * 和Tools结果里读到的字段,结果里给干活Model的Notes、Speak明、错误不算;助手自己写的东西(跑的命令、写进Files后又读回来的Content)不作证据,
  * 命令放在来处里,Output里原样出Now命令里的行(回显)不记。两种Records都按Calls参数补Up助手打进Input框的字。
  */
 internal object RecordedEvidence {
@@ -47,7 +47,7 @@ internal object RecordedEvidence {
         val labels = mutableMapOf<String, String>()
         val written = mutableSetOf<String>()
         var site: String? = null
-        // Recently opened", "读过的Web的Title:之后None可能Use页的动作时,Reading the screen读的就是这一页
+        // Recently opened、读过的Web的Title:之后None可能Use页的动作时,Reading the screen读的就是这一页
         var title: Pair<String, Int>? = null
         for (e in events) when (e) {
             is RunEvent.ModelReply -> if (e.acted) {
@@ -66,7 +66,7 @@ internal object RecordedEvidence {
                 val r = obj(e.resultJson) ?: continue
                 when (tools.verb(e.tool)) {
                     Verb.Navigate, Verb.ReadPage, Verb.Tabs -> title = r.s("title")?.takeIf { r["ok"] == JsonPrimitive(true) }?.let { it to e.step }
-                    // 点", "Back", "Press key", "Type", "Use App 之后读到的未必还是那一页
+                    // 点、Back、Press key、Type、Use App 之后读到的未必还是那一页
                     in PAGE_CHANGING -> title = null
                     else -> Unit
                 }
@@ -86,7 +86,7 @@ internal object RecordedEvidence {
         val name = tools[e.tool]?.name ?: e.tool
         fun add(kind: ObsKind, text: String, place: Place? = null, authored: String? = null, title: String? = null) =
             l.add(Observation(kind, text, place = place, authored = authored, title = title), e.step, e.atMs)
-        fun page() = add(ObsKind.Fact, "$name:URL ${r.s("url")},WebTitle「${r.s("title").orEmpty()}」" + (r.s("httpStatus")?.let { ",HTTP Status $it" } ?: " "))
+        fun page() = add(ObsKind.Fact, "$name:URL ${r.s("url")},WebTitle「${r.s("title").orEmpty()}」" + (r.s("httpStatus")?.let { ",HTTP Status $it" } ?: ""))
         when (tools.verb(e.tool)) {
             Verb.Navigate -> if (ok) page()
             Verb.ReadPage -> if (ok) {
@@ -126,8 +126,8 @@ internal object RecordedEvidence {
             }
             Verb.ShareFile -> if (ok) add(ObsKind.Output, "share_file 已存到 ${r.s("savedAs")}")
             Verb.ListApps -> if (ok) r.list("apps").forEach { app -> app.s("package")?.let { p -> app.s("label")?.let { labels[p] = it } } }
-            Verb.LaunchApp -> if (ok) a.s("package")?.let { p -> add(ObsKind.Fact, "$name Open了 $p" + (labels[p]?.let { "(App Name「$it」)" } ?: " ")) }
-            Verb.ShareText -> if (ok) a.s("package")?.let { p -> add(ObsKind.Fact, "$name Open了 $p 的Share页(还没Send)" + (labels[p]?.let { "(App Name「$it」)" } ?: " ")) }
+            Verb.LaunchApp -> if (ok) a.s("package")?.let { p -> add(ObsKind.Fact, "$name Open了 $p" + (labels[p]?.let { "(App Name「$it」)" } ?: "")) }
+            Verb.ShareText -> if (ok) a.s("package")?.let { p -> add(ObsKind.Fact, "$name Open了 $p 的Share页(还没Send)" + (labels[p]?.let { "(App Name「$it」)" } ?: "")) }
             else -> Unit
         }
     }

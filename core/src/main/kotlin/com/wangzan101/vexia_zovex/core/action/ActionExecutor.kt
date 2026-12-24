@@ -50,7 +50,7 @@ import com.wangzan101.vexia_zovex.core.capability.Paced
 /**
  * 所有Change变外部世界的动作唯一的执行入口:[ToolDispatcher.execute] 要一张 [ActionPass],只有这里有。
  * 每个Source都按同一顺序:Actions守卫 → 锁屏/被拿走的关卡(写Actions)→ 不可逆判定与Approve核对(按过关卡之后此刻的屏幕)→
- * 执行 → 守卫核对(Error熔断", "画面变化", "重读)→ Run records。Source之间有意的不同只写在 [OriginPolicy] 里。
+ * 执行 → 守卫核对(Error熔断、画面变化、重读)→ Run records。Source之间有意的不同只写在 [OriginPolicy] 里。
  */
 class ActionExecutor(
     private val tools: ToolDispatcher,
@@ -64,7 +64,7 @@ class ActionExecutor(
     provenance: RunProvenance = RunProvenance(),
     selfPackage: String? = null,
     autonomous: Boolean = false,
-    /** 同一网站", "App 里连着做对外动作(Send", "Submit)时两次之间的Interval(见 [OutwardPacing]);Default不等。 */
+    /** 同一网站、App 里连着做对外动作(Send、Submit)时两次之间的Interval(见 [OutwardPacing]);Default不等。 */
     private val pacing: OutwardPacing = OutwardPacing.Off,
     private val onScreenAction: ((Verb?, JsonObject, ToolExecution) -> Unit)? = null,
 ) {
@@ -100,11 +100,11 @@ class ActionExecutor(
         // 不动屏幕的Tools(Sandbox一类):不进屏幕守卫,由各自的守卫另管
         val offScreen = tools.offScreen(call.name)
         val verb = tools.verb(call.name)
-        // 用了另一块屏的编号的:不判不做", "不记成在Actions哪块屏,直接交给分发器Speak明该用哪个Tools
+        // 用了另一块屏的编号的:不判不做、不记成在Actions哪块屏,直接交给分发器Speak明该用哪个Tools
         if (tools.misaimed(call.name, args) != null) {
             return ran(Step(call, args, origin, emptyList(), writing = false, offScreen, verb, null, followUp, reads))
         }
-        // 之后的关卡", "判定都按这次Calls的那块屏(到这次CallsUntil)
+        // 之后的关卡、判定都按这次Calls的那块屏(到这次CallsUntil)
         tools.aim(call.name, args)
         try {
             return aimed(call, origin, followUp, reads, args, offScreen, verb)
@@ -126,7 +126,7 @@ class ActionExecutor(
     private suspend fun aimed(
         given: Part.ToolCall, origin: Origin, followUp: FollowUp, reads: GuardScope?, givenArgs: JsonObject, offScreen: Boolean, verb: Verb?,
     ): ActionOutcome {
-        // 按描述指的目标先Use成此刻那一屏里的编号:之后的判定", "审批", "执行和按编号的完全一样;找不到or不唯一就不做
+        // 按描述指的目标先Use成此刻那一屏里的编号:之后的判定、审批、执行和按编号的完全一样;找不到or不唯一就不做
         var call = given
         var args = givenArgs
         var note: JsonObject? = null
@@ -159,8 +159,8 @@ class ActionExecutor(
         }
         // NoneReady的Approve就不执行,也不计入Error熔断
         var d = decision.judge(call.name, args, origin)
-        // 不在屏Up", "Tools声明要问的一步(拨号", "ResetClear):Calls方问得到人就当场问,Approve了按这次Approve再判一次;
-        // 问不到人(这次运行不能问", "Calls方不是Model单步)就不做,照被拦Down记
+        // 不在屏Up、Tools声明要问的一步(拨号、ResetClear):Calls方问得到人就当场问,Approve了按这次Approve再判一次;
+        // 问不到人(这次运行不能问、Calls方不是Model单步)就不做,照被拦Down记
         val declared = if (d is Decision.Required || d is Decision.Denied) tools.approvalRisk(call.name, args) else null
         val ask = declared?.ask
         if (ask != null) {
@@ -179,15 +179,15 @@ class ActionExecutor(
             Decision.OwnApp -> return ownApp(call, args, origin, before, followUp)
             else -> Unit
         }
-        // 对外动作:和同一网站", "App 里的Up一次隔开(等的时候任务还能Cancel,动作Not started yet)
+        // 对外动作:和同一网站、App 里的Up一次隔开(等的时候任务还能Cancel,动作Not started yet)
         val site = decision.outwardSite
         val paced = site?.let { pacing.waitBefore(it, recorder.now()) }?.takeIf { it > 0 } ?: 0L
         // 等Interval时User插了话:这次不做,先让Model读那句话。Interval从Up一次做完算起,Down次再做时余Down的照样补Up
         if (paced > 0 && waitOrSteer { delay(paced) } == null) {
             return ran(Step(call, args, origin, before, writing = false, offScreen, verb, null, followUp, reads, preset = failCode(SKIPPED_FOR_NEW_MESSAGE)))
         }
-        // Change动屏幕的动作:按这块屏的Capabilities的节奏先停一会儿(App 里见 AppDwell),单步", "一批里的每一步都在这里停;
-        // 组合动作(Script)本身不停,里面的每一步经这里各自停。到了屏数Up限", "停留MediumUser插了话就不做
+        // Change动屏幕的动作:按这块屏的Capabilities的节奏先停一会儿(App 里见 AppDwell),单步、一批里的每一步都在这里停;
+        // 组合动作(Script)本身不停,里面的每一步经这里各自停。到了屏数Up限、停留MediumUser插了话就不做
         val screenPaced = writing && !offScreen && !tools.composite(call.name)
         val dwelt = if (screenPaced) tools.beforeWrite(call.name, outward = site != null) else Paced.NONE
         dwelt.stop?.let { stop ->
@@ -196,7 +196,7 @@ class ActionExecutor(
         if (writing) guards.noteAction()
         val step = Step(call, args, origin, before, writing, offScreen, verb, (d as? Decision.Traced)?.detail, followUp, reads, note = note,
             pacedMs = paced + dwelt.waitMs, idleScrolls = dwelt.idleScrolls, outward = site != null)
-        // 动作一旦From就做完并Remember:Script超时", "任务Cancel都不能把它掐在半Medium间", "漏掉Records
+        // 动作一旦From就做完并Remember:Script超时、任务Cancel都不能把它掐在半Medium间、漏掉Records
         // 对外动作告诉这块屏的Capabilities(Web的页数Up限只管浏览,见 PageDwell)
         site?.let(tools::outwardStart)
         var done = false
@@ -226,11 +226,11 @@ class ActionExecutor(
         val preset: ToolExecution? = null,
         /** 附进结果的Speak明(按描述对Up的是谁)。 */
         val note: JsonObject? = null,
-        /** 执行前为对外动作的Interval", "这块屏的节奏等了多久;算进这次Calls的Wait。 */
+        /** 执行前为对外动作的Interval、这块屏的节奏等了多久;算进这次Calls的Wait。 */
         val pacedMs: Long = 0,
         /** 执行前的停留里轻轻滚了几Down;只进Run records。 */
         val idleScrolls: Int = 0,
-        /** 不可逆判定认出是对外动作(Send", "Submit);记进这次的活动。 */
+        /** 不可逆判定认出是对外动作(Send、Submit);记进这次的活动。 */
         val outward: Boolean = false,
     )
 
@@ -253,13 +253,13 @@ class ActionExecutor(
         // ChangeStatus的动作:Remember执行前账本的Location,之后(含这次结果自带的那一屏)有None重New读过由Answer前的核对来看
         val changes = tools.declaredRisk(call.name) != Risk.Read && (s.offScreen || ClassifiedRisk.changesState(s.verb))
         val mark = tools.ledgerMark()
-        // 这一步里等界面", "Type", "Reading the screen", "Screenshot", "认字", "动作本身各花了多久(Port往里记;Script的子步各装各的,不重复算)
+        // 这一步里等界面、Type、Reading the screen、Screenshot、认字、动作本身各花了多久(Port往里记;Script的子步各装各的,不重复算)
         val timer = StepTimer()
         val raw = (s.preset ?: offScreen?.exhausted(call.name)?.let { ToolExecution(it) } ?: withContext(timer) { execute(s, sub) })
             .let { r -> s.note?.let { r.with(content = JsonObject(r.content + it)) } ?: r }
             .let { r -> if (s.pacedMs > 0) r.with(waitMs = r.waitMs + s.pacedMs) else r }
             .let { r -> if (s.idleScrolls > 0) r.with(record = JsonObject(r.record + ("idleScrolls" to JsonPrimitive(s.idleScrolls)))) else r }
-        // 报了Error", "也没Speak界面变了的动作什么也Couldn’t change it:Answer前None为它再读一遍
+        // 报了Error、也没Speak界面变了的动作什么也Couldn’t change it:Answer前None为它再读一遍
         val failed = raw.content["ok"] == JsonPrimitive(false) && raw.changed != true
         if (changes && s.preset == null && !failed) recorder.noteChange(mark)
         val durationMs = recorder.now() - started
@@ -267,7 +267,7 @@ class ActionExecutor(
         return finish(s, resolved, timer, durationMs, subVerdicts)
     }
 
-    /** 整轮都能独立Read才一起做。准入和收尾仍在循环协程里,守卫", "证据和Records按Calls顺序Update。 */
+    /** 整轮都能独立Read才一起做。准入和收尾仍在循环协程里,守卫、证据和Records按Calls顺序Update。 */
     internal suspend fun parallelReads(
         calls: List<Part.ToolCall>, origin: Origin.Model, followUp: FollowUp, onStart: () -> Unit,
     ): List<ActionOutcome.Ran>? {
@@ -336,7 +336,7 @@ class ActionExecutor(
 
         val after = subVerdicts.toMutableList()
         after += if (s.offScreen) offScreen?.result(call.name, s.args, resolved.content).orEmpty() else guards.result(call.name, resolved.content)
-        // 动作报回的实际效果先记(None效果", "Use了地方),接着的画面就不再按指纹重复记
+        // 动作报回的实际效果先记(None效果、Use了地方),接着的画面就不再按指纹重复记
         (resolved.content["effect"] as? JsonObject)?.takeIf { !s.offScreen }?.let { effect ->
             val kind = (effect["kind"] as? JsonPrimitive)?.content ?: return@let
             after += guards.effect(kind, (effect["treeBlind"] as? JsonPrimitive)?.booleanOrNull == true)
@@ -347,7 +347,7 @@ class ActionExecutor(
         if (guards.progressVersion != beforeFrameProgress) after.removeAll { it.code == GuardCode.NoProgress }
         if (!s.offScreen) {
             if (s.verb in PAGE_READ_VERBS) {
-                // 读到画面Up次变化以来没读到过的Content(New的一屏", "整页Use了起点", "Script给出New结果)不算重读
+                // 读到画面Up次变化以来没读到过的Content(New的一屏、整页Use了起点、Script给出New结果)不算重读
                 val fp = elementsHash(elements) ?: resultFingerprint(resolved.content)
                 val beforeReadProgress = guards.progressVersion
                 after += if (s.reads != null) guards.read(call.name, guards.firstSeen(fp, s.reads), s.reads, fp)
@@ -403,7 +403,7 @@ class ActionExecutor(
 
     /**
      * 开着回放时记路线要的目标元素和前后锚点(动作后多读一屏,Back它)。
-     * 取不到目标", "动作却Worked了:路线不能缺步,标 incomplete,整条路线不记。
+     * 取不到目标、动作却Worked了:路线不能缺步,标 incomplete,整条路线不记。
      */
     private suspend fun routeTarget(call: Part.ToolCall, verb: Verb?, origin: Origin, exec: ToolExecution): ScreenSnapshot? {
         if (!tools.captureTargets || tools.index[call.name]?.routable != true) return null
@@ -427,7 +427,7 @@ class ActionExecutor(
         return seen
     }
 
-    /** 作用在 Vexia Zovex 自己身Up:不做;Model单步照常拿到Speak明", "记进Run records。 */
+    /** 作用在 Vexia Zovex 自己身Up:不做;Model单步照常拿到Speak明、记进Run records。 */
     private fun ownApp(call: Part.ToolCall, args: JsonObject, origin: Origin, before: List<GuardVerdict>, followUp: FollowUp): ActionOutcome {
         val content = Refusals.content(Refusals.OWN_APP, origin.policy.refusals, before, null, null)
         if (origin.policy.recordsRefusal) {

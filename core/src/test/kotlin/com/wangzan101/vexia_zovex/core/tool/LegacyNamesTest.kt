@@ -40,7 +40,7 @@ class LegacyNamesTest {
     @Test fun unknownLegacyCallNamesTheReplacementAndDoesNothing() = runTest {
         val screen = FakeScreen()
         val d = toolDispatcher(screen, web = FakeWebPort())
-        val r = d.execute(Part.ToolCall("c", "tap", " ""{"x":1,"y":1}" "")).content
+        val r = d.execute(Part.ToolCall("c", "tap", """{"x":1,"y":1}""")).content
         assertEquals("unknown_tool", r["error"]!!.jsonPrimitive.content)
         val m = r["message"]!!.jsonPrimitive.content
         assertTrue(m, "phone_tap or web_tap" in m && "renamed" in m)
@@ -52,7 +52,7 @@ class LegacyNamesTest {
         assertTrue(launch, "phone_launch_app" in launch)
     }
 
-    // 去掉了的 finish:存Down的Skills", "How-tos里叫它的地方Use成Now的How-tos;Model调它时Speak清Now怎么Until
+    // 去掉了的 finish:存Down的Skills、How-tos里叫它的地方Use成Now的How-tos;Model调它时Speak清Now怎么Until
     @Test fun retiredFinishIsRewrittenAndExplained() = runTest {
         val legacy = legacyNames()
         val zh = legacy.rewrite("查完后Calls finish 交结果")
@@ -62,12 +62,12 @@ class LegacyNamesTest {
         assertTrue(en, "When done, reply to the user with your answer as text" in en)
         // 不是在叫Tools的 finish(英文里的动词)不动
         assertTrue(en, "may finish loading" in en)
-        val r = toolDispatcher(FakeScreen()).execute(Part.ToolCall("c", "finish", " ""{"answer":"x"}" "")).content
+        val r = toolDispatcher(FakeScreen()).execute(Part.ToolCall("c", "finish", """{"answer":"x"}""")).content
         val m = r["message"]!!.jsonPrimitive.content
         assertTrue(m, "no tool 'finish'" in m && "without calling any tool" in m)
     }
 
-    // 去掉了的 phone_ask_app_ai:旧Records", "旧Skills里叫它的地方Use成Now的How-tos,Model调它时Speak清已经None
+    // 去掉了的 phone_ask_app_ai:旧Records、旧Skills里叫它的地方Use成Now的How-tos,Model调它时Speak清已经None
     @Test fun retiredAskAppAiIsRewrittenAndExplained() = runTest {
         val zh = legacyNames().rewrite("先 `phone_ask_app_ai` 问一Down")
         assertFalse(zh, "phone_ask_app_ai" in zh)
@@ -109,27 +109,27 @@ class LegacyNamesTest {
         // 最早那代几块屏共用的Name直接对到Now的
         assertEquals(setOf("phone_find_visually", "web_find_visually"), hint("locate_on_screen").toSet())
         assertEquals(setOf("phone_describe", "web_describe"), hint("screen_description").toSet())
-        val m = d.execute(Part.ToolCall("c", "report_failure", " ""{"message":"x"}" "")).content["message"]!!.jsonPrimitive.content
+        val m = d.execute(Part.ToolCall("c", "report_failure", """{"message":"x"}""")).content["message"]!!.jsonPrimitive.content
         assertTrue(m, "end_not_done" in m && "renamed" in m)
         val text = legacyNames().rewrite("先 phone_dump_elements,不行就Calls `user_takeover`,再 phone_check_screen")
         assertEquals("先 phone_list_elements,不行就Calls `hand_to_user`,再 phone_diagnose", text)
     }
 
-    // 拆成知识", "Skills两个的旧名:按 kind orName前缀挑出对应的那个,看不出来时两个都提
+    // 拆成知识、Skills两个的旧名:按 kind orName前缀挑出对应的那个,看不出来时两个都提
     @Test fun splitNamesPickByKind() = runTest {
         val d = toolDispatcher(FakeScreen(), skills = GuideCatalog.loadBundled())
         suspend fun message(name: String, args: String) = d.execute(Part.ToolCall("c", name, args)).content["message"]!!.jsonPrimitive.content
-        val app = message("find_skills", " ""{"query":"外卖","kind":"app"}" "")
+        val app = message("find_skills", """{"query":"外卖","kind":"app"}""")
         assertTrue(app, "knowledge_search" in app && "skill_search" !in app)
-        val skill = message("find_skills", " ""{"query":"文档","kind":"skill"}" "")
+        val skill = message("find_skills", """{"query":"文档","kind":"skill"}""")
         assertTrue(skill, "skill_search" in skill && "knowledge_search" !in skill)
-        val either = message("find_skills", " ""{"query":"外卖"}" "")
+        val either = message("find_skills", """{"query":"外卖"}""")
         assertTrue(either, "knowledge_search or skill_search" in either)
-        val site = message("skill_view", " ""{"name":"site:jd.com"}" "")
+        val site = message("skill_view", """{"name":"site:jd.com"}""")
         assertTrue(site, "knowledge_read" in site && "skill_read" !in site)
-        val personal = message("skill_view", " ""{"name":"personal:my-trip"}" "")
+        val personal = message("skill_view", """{"name":"personal:my-trip"}""")
         assertTrue(personal, "skill_read" in personal && "knowledge_read" !in personal)
-        val bare = message("skill_view", " ""{"name":"meituan"}" "")
+        val bare = message("skill_view", """{"name":"meituan"}""")
         assertTrue(bare, "knowledge_read or skill_read" in bare)
         // 存Down的Text里看不出是哪个,两个都写Up
         assertEquals("用 `knowledge_read` / `skill_read` View full text", legacyNames().rewrite("用 `skill_view` View full text"))

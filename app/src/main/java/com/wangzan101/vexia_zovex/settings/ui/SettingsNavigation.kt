@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.settings.ui
 
-/** Settings里能进入的子页面;[Home] 是Settings首页,[Advanced] 只放Extensions和排查", "调试用的入口。 */
+/** Settings里能进入的子页面;[Home] 是Settings首页,[Advanced] 只放Extensions和排查、调试用的入口。 */
 enum class SettingsPage { Home, Advanced, AppAccess, PhoneOps, MessagingChannels, Wechat, Telegram, Discord, Slack, AppPace, Capsule, CapsuleEntries, Language, Recommendations, Sandbox, Plugins, EnvVars, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, ProactiveDiag, Backup, WebSearch, Permissions }
 
 /**

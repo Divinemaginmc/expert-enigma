@@ -13,7 +13,7 @@ import java.time.ZoneId
  *
  * 递归找DirectoryDown所有 events.jsonl;每次Check(verifier 事件)按 [RecordedVerifications] 配Up它核的那次 finish(不论先后)取Answer,
  * 证据用Check之前的AllReading the screenText和Tools结果里的All字符串(不含那次 finish 自己的),相对Date按那次Check的时刻Use算(Time zone取
- * VEXIA_ZOVEX_RESCORE_ZONE,没设用本机的)。结果写到 <Directory>/rescore.tsv:运行", "当时的Conclusion与理由", "Now的兜底Conclusion", "找不到的事实。
+ * VEXIA_ZOVEX_RESCORE_ZONE,没设用本机的)。结果写到 <Directory>/rescore.tsv:运行、当时的Conclusion与理由、Now的兜底Conclusion、找不到的事实。
  */
 class RescoreRecordedRuns {
     @Test fun rescore() {

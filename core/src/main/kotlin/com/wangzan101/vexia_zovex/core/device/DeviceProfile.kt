@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.device
 import java.util.Locale
 
 /**
- * 厂商族:同一家公司", "同一套系统皮肤的几个品牌算一族。按 Build.MANUFACTURER 认,认不出再看 Build.BRAND;
+ * 厂商族:同一家公司、同一套系统皮肤的几个品牌算一族。按 Build.MANUFACTURER 认,认不出再看 Build.BRAND;
  * 都认不出是 [Generic],走通用(AOSP)How-tos。续加品牌:往对应一族的 [names] 里加。
  */
 enum class VendorFamily(vararg val names: String) {
@@ -39,9 +39,9 @@ enum class SystemSkin(val label: String) {
 }
 
 /**
- * Device档案:厂商族", "系统皮肤名", "皮肤Versions(原文)和LargeVersions。Input只用公开信息:Build 字段和系统属性,
+ * Device档案:厂商族、系统皮肤名、皮肤Versions(原文)和LargeVersions。Input只用公开信息:Build 字段和系统属性,
  * 由 App 读OK传进来(这里不碰安卓API type)。认不出皮肤时 [skin] 为 null,按 [family] 走;族也认不出是 [VendorFamily.Generic]。
- * 各处按品牌分别适配(Developer optionsSteer", "调试安全开关Notes", "通话AudioNotes……)都查这里,不再各自维护品牌名单。
+ * 各处按品牌分别适配(Developer optionsSteer、调试安全开关Notes、通话AudioNotes……)都查这里,不再各自维护品牌名单。
  */
 data class DeviceProfile(
     val family: VendorFamily,
@@ -82,8 +82,8 @@ data class DeviceProfile(
             "ro.build.magic.version",
             "ro.build.version.magicos",
         )
-        private val versionPrefix = Regex(" ""^(?:V|OS)?\s*([0-9]{1,2})(?:$|[.\s_-])" "", RegexOption.IGNORE_CASE)
-        private val originOcean = Regex(" ""^OriginOS[\s_-]+Ocean(?:$|[.\s_-])" "", RegexOption.IGNORE_CASE)
+        private val versionPrefix = Regex("""^(?:V|OS)?\s*([0-9]{1,2})(?:$|[.\s_-])""", RegexOption.IGNORE_CASE)
+        private val originOcean = Regex("""^OriginOS[\s_-]+Ocean(?:$|[.\s_-])""", RegexOption.IGNORE_CASE)
 
         /** 只认厂商族,不读系统属性,随处可调。官方模拟器(product 是 sdk_gphone…/sdk_phone…)算 Google。 */
         fun family(manufacturer: String?, brand: String?, product: String? = null): VendorFamily {

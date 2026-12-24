@@ -82,11 +82,11 @@ class KeyPoolSingleKeyTest {
 
     @Test fun keyRotationIsNullWithoutAStoredKey() {
         val s = store()
-        val p = connected(s, "P", ProviderConfig.Kind.OpenAiCompat, "https://p.test/v1", " ")
+        val p = connected(s, "P", ProviderConfig.Kind.OpenAiCompat, "https://p.test/v1", "")
         assertNull(s.keyRotation(p.id))
     }
 
-    /** Images", "Read aloud建出来的Model真发一次请求:Request headers里只放池里的一把,不是逗号连起来的整串。 */
+    /** Images、Read aloud建出来的Model真发一次请求:Request headers里只放池里的一把,不是逗号连起来的整串。 */
     @Test fun providerBackedModelsNeverPutTheJoinedKeyListOnTheWire() = runTest {
         val server = MockWebServer().also { it.start() }
         try {
@@ -97,7 +97,7 @@ class KeyPoolSingleKeyTest {
             ))
 
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json")
-                .setBody(" ""{"data":[{"b64_json":"$png"}]}" ""))
+                .setBody("""{"data":[{"b64_json":"$png"}]}"""))
             s.imageModel(ImageChoice(p.id, "image-model", ImageProtocol.OpenAiImages), ImageCapabilities(true))!!
                 .generate(com.wangzan101.vexia_zovex.core.model.ImageRequest("a cat"))
             val imageKey = server.takeRequest(2, TimeUnit.SECONDS)!!.getHeader("Authorization")
@@ -111,7 +111,7 @@ class KeyPoolSingleKeyTest {
         } finally { server.shutdown() }
     }
 
-    /** 额度查询", "列Model", "试Calls", "Decision model借用的 Key 都只取一把。 */
+    /** 额度查询、列Model、试Calls、Decision model借用的 Key 都只取一把。 */
     @Test fun singleKeySitesNeverReturnTheJoinedKeyList() {
         val s = store()
         val p = connected(s, "Gemini", ProviderConfig.Kind.Gemini, "https://generativelanguage.googleapis.com",
@@ -136,7 +136,7 @@ class KeyPoolSingleKeyTest {
 
             server.enqueue(MockResponse().setResponseCode(429).setBody("{}"))
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"candidates":[{"content":{"parts":[{"text":"Sunny."}]},"groundingMetadata":{"groundingChunks":[{"web":{"uri":"https://example.com/wx","title":"Tokyo"}}]}}]}" "",
+                """{"candidates":[{"content":{"parts":[{"text":"Sunny."}]},"groundingMetadata":{"groundingChunks":[{"web":{"uri":"https://example.com/wx","title":"Tokyo"}}]}}]}""",
             ))
 
             val search = s.googleGroundingSearch()
@@ -180,9 +180,9 @@ class KeyPoolSingleKeyTest {
                 model = DecisionConfig.GOOGLE_MODEL,
                 protocol = DecisionProtocol.Google,
             )
-            server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":{"code":401}}" ""))
+            server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"code":401}}"""))
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-                " ""{"model":"gemini-decision-1","answers":{"choice":{"type":"choice","choice":"a","probabilities":{"a":0.9,"b":0.1}}}}" "",
+                """{"model":"gemini-decision-1","answers":{"choice":{"type":"choice","choice":"a","probabilities":{"a":0.9,"b":0.1}}}}""",
             ))
 
             s.testModel(cfg, "AIza-e1,AIza-e2").choose(JsonPrimitive("hi"), "Pick", mapOf("a" to "A", "b" to "B"), null)

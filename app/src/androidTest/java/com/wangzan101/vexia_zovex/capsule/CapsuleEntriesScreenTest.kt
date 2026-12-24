@@ -25,7 +25,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Settings › Floating capsule › Capsule shortcuts:四格按存Down的顺序列出,点一行New code", "Reading the screen「Move down」Change顺序", "Long-pressingTalk开关,Change了当场存Down。
+ * Settings › Floating capsule › Capsule shortcuts:四格按存Down的顺序列出,点一行New code、Reading the screen「Move down」Change顺序、Long-pressingTalk开关,Change了当场存Down。
  * 读写的是PhoneUp真的开关:测前Remember,测完放回。
  */
 @RunWith(AndroidJUnit4::class)

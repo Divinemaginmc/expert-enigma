@@ -23,7 +23,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 /**
- * Scheduled task运行期间Conversations被删", "随后InterruptRestore补写「结果不明」:补写带Up运行创建时的Conversations代次,
+ * Scheduled task运行期间Conversations被删、随后InterruptRestore补写「结果不明」:补写带Up运行创建时的Conversations代次,
  * 已删的Conversations不复活;同代次(没删过)的Conversations照常写入。
  */
 class TriggerRuntimeTest {
@@ -136,7 +136,7 @@ class TriggerRuntimeTest {
         assertTrue(restarted.list().isEmpty())
         assertEquals(epoch + 1, restarted.epoch(thread))
 
-        // 对照:没删过", "代次一致时照常写入
+        // 对照:没删过、代次一致时照常写入
         val liveThread = "thread-live"
         beforeRestart.append(liveThread, Turn("看天气", "晴", "succeeded"))
         val liveEpoch = beforeRestart.epoch(liveThread)
@@ -148,12 +148,12 @@ class TriggerRuntimeTest {
         assertEquals("看天气", written.userText)
     }
 
-    // 重启Restore时:这个时段派出去的那次任务还排着队", "一次都没From执行 → 重New派发,不当成结果不明
+    // 重启Restore时:这个时段派出去的那次任务还排着队、一次都没From执行 → 重New派发,不当成结果不明
     @Test fun onlyARunStillQueuedBeforeItStartedIsRestarted() {
         val queued = StoredRun(RunId("run-queued"), thread, "看天气", RunPhase.Queued, triggerWindowKey = key)
         assertEquals(queued.id, neverStartedScheduledRun(listOf(queued), key)?.id)
 
-        // 开跑过的", "善后已标Interrupt的照旧按结果不明交代;别的计划", "账本里NoneRecords的也一样
+        // 开跑过的、善后已标Interrupt的照旧按结果不明交代;别的计划、账本里NoneRecords的也一样
         assertNull(neverStartedScheduledRun(listOf(queued.copy(phase = RunPhase.Running)), key))
         assertNull(neverStartedScheduledRun(listOf(queued.copy(phase = RunPhase.Interrupted)), key))
         assertNull(neverStartedScheduledRun(listOf(queued.copy(triggerWindowKey = "plan:other")), key))
@@ -161,7 +161,7 @@ class TriggerRuntimeTest {
     }
 
     // 派发到任务Server登记之间进程被杀:交接Records已在盘Up,Restore时按Queue重派(不报Result needs checking);
-    // 首次派发", "条件计划的动作派发", "重启后重派都是同一条Records,任务Server登记New运行时同一次写盘替Down它
+    // 首次派发、条件计划的动作派发、重启后重派都是同一条Records,任务Server登记New运行时同一次写盘替Down它
     @Test fun handoffSurvivesAKillBeforeRegistrationAndIsReplacedWhenTheRunRegisters() {
         val file = tmp.newFolder().resolve("runs.json")
         FileRunStateStore(file).save(triggerHandoff(key, thread, "看天气", epoch = 3))

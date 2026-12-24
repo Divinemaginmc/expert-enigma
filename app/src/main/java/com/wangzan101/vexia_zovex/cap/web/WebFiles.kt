@@ -13,7 +13,7 @@ import java.io.File
 /**
  * 一个任务在WebUp的Files:Download落到 [workspaceDir](本Conversation workspaces)的 downloads/,Up传只交这个Workspace里的Files。
  * Up传不把WorkspaceFiles本身交出去:经关口Copy到 App 私有的Medium转区([UploadStaging]),FileProvider 只开放Medium转区。
- * Choose框取走后副本留 [keepMs](页面Submit表单时才读),之后", "or任务Until时删掉;没取走的马Up删。
+ * Choose框取走后副本留 [keepMs](页面Submit表单时才读),之后、or任务Until时删掉;没取走的马Up删。
  */
 class WebFiles(
     private val context: Context,
@@ -28,7 +28,7 @@ class WebFiles(
 
     sealed interface Upload {
         class Ok(val uris: List<Uri>, val names: List<String>, val staged: UploadStaging.Staged) : Upload
-        /** [error] 为 file_not_found", "path_outside_workspace", "linked_file or file_too_large。 */
+        /** [error] 为 file_not_found、path_outside_workspace、linked_file or file_too_large。 */
         class Refused(val error: String, val path: String) : Upload
     }
 

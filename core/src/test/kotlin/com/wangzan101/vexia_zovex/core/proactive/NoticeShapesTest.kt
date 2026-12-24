@@ -49,7 +49,7 @@ class NoticeShapesTest {
         assertEquals("王老师", group.sender)
         assertEquals("Tomorrow开会", group.text)
         assertEquals(true, group.group)
-        // None条数的第一条", "None「某人: 」的(看不出是不是群):只去掉条数,别的不动
+        // None条数的第一条、None「某人: 」的(看不出是不是群):只去掉条数,别的不动
         assertEquals("王老师", shaped("com.tencent.mm", "家长群", "王老师: Tomorrow开会").sender)
         val plain = shaped("com.tencent.mm", "WeChat支付", "[2条]You有一笔New的收款")
         assertEquals("You有一笔New的收款", plain.text)
@@ -57,7 +57,7 @@ class NoticeShapesTest {
         assertNull(plain.group)
     }
 
-    // 拆不出来就原样留着:Name太长", "Name里有冒号", "冒号后面None空格", "冒号后面是空的
+    // 拆不出来就原样留着:Name太长、Name里有冒号、冒号后面None空格、冒号后面是空的
     @Test fun textThatIsNotSomeoneSayingSomethingIsLeftAlone() {
         val pkg = "com.tencent.mobileqq"
         for (text in listOf("x".repeat(41) + ": YouOK", "URL http://a.b: Take a look", "Time:Tomorrow", "王老师: ", "只有一句话")) {
@@ -67,7 +67,7 @@ class NoticeShapesTest {
         }
     }
 
-    // 别的 App 的Notifications不动;带会话样式", "None会话名的(私聊)也不动
+    // 别的 App 的Notifications不动;带会话样式、None会话名的(私聊)也不动
     @Test fun otherAppsAndMessagingStyleAreUntouched() {
         val other = rec("com.shop", "订单(2条NewMessages)", "客服: 已发货")
         assertSame(other, NoticeShapes.apply(other))
@@ -94,7 +94,7 @@ class NoticeShapesTest {
         assertNull(styled("Weekends爬山群", "Weekends爬山群", true, "张三").sender)
         // 发言人就是会话名的(以Other party的Name当会话名的私聊):不另记
         assertNull(styled("张三: 张三", "张三", false, "张三").sender)
-        // 系统Speak不是群", "却有会话名:看不出来(老写法只设会话名不另Speak是群,New写法也能给私聊起会话名),不硬Speak是私聊
+        // 系统Speak不是群、却有会话名:看不出来(老写法只设会话名不另Speak是群,New写法也能给私聊起会话名),不硬Speak是私聊
         val unsure = styled("备注名: 张三", "备注名", false, "张三")
         assertNull(unsure.group)
         assertEquals("备注名", unsure.title)
@@ -108,7 +108,7 @@ class NoticeShapesTest {
         val p = styled("张三", null, false, "张三")
         assertEquals("张三", p.title)
         assertEquals(false, p.group)
-        // 会话名只有空白", "控制字符的当None
+        // 会话名只有空白、控制字符的当None
         assertEquals("Weekends爬山群: 张三", styled("Weekends爬山群: 张三", " \u200B ", true, "张三").title)
     }
 
@@ -119,7 +119,7 @@ class NoticeShapesTest {
         assertEquals("Time", r.sender)
     }
 
-    // 拆OK之后各处看到的:判定的Input", "提醒", "归纳的事件", "收件箱里先后的几段,群里的都带着是谁Speak的,Title是干净的会话名
+    // 拆OK之后各处看到的:判定的Input、提醒、归纳的事件、收件箱里先后的几段,群里的都带着是谁Speak的,Title是干净的会话名
     @Test fun shapedRecordIsWhatEveryConsumerSees() {
         val r = NoticeShapes.apply(NoticeRecord("k", "com.tencent.mobileqq", 10, "家长群(3条NewMessages)", "王老师: Tomorrow开会"))
         val input = NoticeTriage.buildInput(listOf(TriageItem(r)), "English")

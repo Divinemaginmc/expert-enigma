@@ -17,7 +17,7 @@ class AndroidSandboxContractTest : SandboxPathContract() {
     override fun sandbox(): SandboxPort = AndroidSandbox(dirs(), { SandboxStatus.Ready(false) }, { emptyList() })
     override fun outsideDir(): File = File(tmp, "outside").apply { mkdirs() }
 
-    // Read file", "搜Files", "查Up传路径不持有写树的License:它们要是顺手建出WorkspaceDirectory,Reset删到一半时Last的 rmdir 就会 ENOTEMPTY
+    // Read file、搜Files、查Up传路径不持有写树的License:它们要是顺手建出WorkspaceDirectory,Reset删到一半时Last的 rmdir 就会 ENOTEMPTY
     @Test fun lookingUpPathsNeverCreatesTheWorkspace() {
         val sb = AndroidSandbox(dirs(), { SandboxStatus.Ready(false) }, { emptyList() })
         assertNotNull(sb.hostRoot("fresh", "/workspace/a.txt", forWrite = false))

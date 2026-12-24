@@ -28,7 +28,7 @@ class SkillSaveTest {
     private val bundled = GuideCatalog.loadBundled()
     private val ask = "帮我建一个Skills:点咖啡先看优惠券再Place order"
 
-    private fun md(name: String = "order-coffee", steps: String = "1. Open咖啡 App\n2. 先看优惠券再Place order") = " ""
+    private fun md(name: String = "order-coffee", steps: String = "1. Open咖啡 App\n2. 先看优惠券再Place order") = """
         |---
         |name: $name
         |display: 点咖啡
@@ -45,7 +45,7 @@ class SkillSaveTest {
         |订单页能看到这一单。
         |## 什么时候Stop交给User
         |Pay前交给User。
-        |" "".trimMargin()
+        |""".trimMargin()
 
     private class Setup(val store: InMemoryPersonalSkills, val tools: ToolDispatcher)
 
@@ -77,7 +77,7 @@ class SkillSaveTest {
         assertEquals(SkillStatus.trial, saved.status)
         assertTrue(saved.createdByUser)
         assertEquals("user", FrontMatter.parse(saved.markdown).first["source"])
-        // 存Down就在SkillsDirectory里:搜得到", "读得到,读到的Versions号和存Down时给的一致
+        // 存Down就在SkillsDirectory里:搜得到、读得到,读到的Versions号和存Down时给的一致
         val catalog = GuideCatalog.withPersonal(bundled, s.store)
         assertTrue(catalog.find("点咖啡").any { it.name == "order-coffee" && it.kind == "personal" })
         val read = s.tools.call("skill_read", buildJsonObject { put("name", "personal:order-coffee") })
@@ -119,8 +119,8 @@ class SkillSaveTest {
     @Test fun validatesFormat() {
         val s = setup()
         assertEquals("invalid_name", s.tools.call("skill_save", save(md("Order Coffee"))).s("error"))
-        assertEquals("missing_description", s.tools.call("skill_save", save(md().replace("description: User要点咖啡时用\n", " "))).s("error"))
-        val noSection = s.tools.call("skill_save", save(md().replace("## 怎样算办成\n", " ")))
+        assertEquals("missing_description", s.tools.call("skill_save", save(md().replace("description: User要点咖啡时用\n", ""))).s("error"))
+        val noSection = s.tools.call("skill_save", save(md().replace("## 怎样算办成\n", "")))
         assertEquals("missing_section", noSection.s("error"))
         assertTrue("## 怎样算办成" in noSection.s("message"))
         assertEquals("too_long", s.tools.call("skill_save", save(md(steps = "1. " + "很长".repeat(SkillDrafter.MAX_CHARS / 2)))).s("error"))
@@ -162,7 +162,7 @@ class SkillSaveTest {
 
     @Test fun runThatSavedASkillIsNotDraftedAgain() {
         val tools = setup().tools.index
-        val events = listOf(RunEvent.ToolResult(1L, 1, "skill_save", " ""{"ok":true,"name":"order-coffee"}" "", null, null))
+        val events = listOf(RunEvent.ToolResult(1L, 1, "skill_save", """{"ok":true,"name":"order-coffee"}""", null, null))
         assertEquals("skill_saved", Eligibility.check(events + RunEvent.TaskEnded(2L, "succeeded", "ok"), null, tools, done = true))
     }
 

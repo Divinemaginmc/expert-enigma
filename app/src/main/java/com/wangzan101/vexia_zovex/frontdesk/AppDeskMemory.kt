@@ -18,7 +18,7 @@ const val DESK_MEMORY_TIMEOUT_MS = 3_000L
 
 /**
  * 前台每句User原话的相关Memory:按这句话检索,一条一行,总长不超过 [DESK_MEMORY_MAX_CHARS];
- * 没检索到", "or超过 [timeoutMs] 还没读出来时为 null。Read only本机Memory,Offline。
+ * 没检索到、or超过 [timeoutMs] 还没读出来时为 null。Read only本机Memory,Offline。
  */
 class AppDeskMemory(
     private val items: () -> List<MemoryItem>,

@@ -17,7 +17,7 @@ class ClassifiedRiskTest {
         el("@e1", "Switch", "隐私保护", listOf(0, 0, 999, 100)),
         el("@e2", "TextView", "隐私政策", listOf(0, 100, 999, 200)),
         el("@e3", "Button", "修ChangePassword", listOf(0, 200, 999, 300)),
-        el("@e4", "EditText", " ", listOf(0, 300, 999, 400), editable = true, secret = true, focused = true),
+        el("@e4", "EditText", "", listOf(0, 300, 999, 400), editable = true, secret = true, focused = true),
         el("@e5", "Button", "Uninstall", listOf(0, 400, 999, 500)),
         el("@e6", "Button", "OK", listOf(0, 500, 999, 600)),
     ), 1080, 2400)
@@ -36,12 +36,12 @@ class ClassifiedRiskTest {
     }
 
     @Test fun onlySpendingMoneyIsPayment() {
-        // Pay", "Place order就是花钱
+        // Pay、Place order就是花钱
         assertEquals(Risk(ActionRisk.Irreversible, payment = true), assess("phone_tap", Irreversible(IrrevAction.pay, "Pay")))
         assertEquals(Risk(ActionRisk.Irreversible, payment = true), assess("phone_tap", Irreversible(IrrevAction.order, "Submit订单")))
-        // 屏Up有金额时不可逆的动作(Delete)按花钱算;Send", "Submit放开,不再按花钱
+        // 屏Up有金额时不可逆的动作(Delete)按花钱算;Send、Submit放开,不再按花钱
         assertEquals(Risk(ActionRisk.External), assess("phone_tap", Irreversible(IrrevAction.submit, "Submit"), on = shop))
-        // Account", "Password", "安全Settings", "Password框", "看不清的都不是花钱
+        // Account、Password、安全Settings、Password框、看不清的都不是花钱
         for (tool in listOf("phone_tap", "phone_type_text")) assertEquals(false, assess(tool).payment)
         assertEquals(false, assess("phone_tap", Irreversible(IrrevAction.delete, "注销Account")).payment)
         assertEquals(false, assess("phone_tap", Irreversible(IrrevAction.send, "Send")).payment)
@@ -56,11 +56,11 @@ class ClassifiedRiskTest {
             el("@e7", "TextView", "150-200元/天", listOf(0, 600, 999, 660)),
             el("@e8", "Button", "Submit", listOf(0, 700, 999, 760)),
         ))
-        // 金额只是页面Content,不是这一步要付的钱;区间也不能把Submit", "联系orDelete升级成Pay
+        // 金额只是页面Content,不是这一步要付的钱;区间也不能把Submit、联系orDelete升级成Pay
         assertEquals(Risk(ActionRisk.External), assess("phone_tap", Irreversible(IrrevAction.submit, "Submit"), on = salary))
         assertEquals(Risk(ActionRisk.External), assess("phone_tap", Irreversible(IrrevAction.submit, "立即Communication"), on = salary))
         assertEquals(Risk(ActionRisk.Irreversible), assess("phone_tap", Irreversible(IrrevAction.delete, "Delete"), on = salary))
-        // Submit放开", "不再看金额;合计", "Pay面板仍把Delete升级成Pay;明确Place order", "Pay不依赖页面金额
+        // Submit放开、不再看金额;合计、Pay面板仍把Delete升级成Pay;明确Place order、Pay不依赖页面金额
         assertEquals(false, assess("phone_tap", Irreversible(IrrevAction.submit, "Submit"), on = shop).payment)
         val unreadableTotal = screen.copy(elements = screen.elements + el("@e9", "TextView", "合计", listOf(0, 600, 999, 660)))
         assertEquals(false, assess("phone_tap", Irreversible(IrrevAction.submit, "Submit"), on = unreadableTotal).payment)

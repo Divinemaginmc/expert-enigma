@@ -135,7 +135,7 @@ class PrerequisitesTest {
         assertTrue(c.canStartTask)
     }
 
-    // Settings首页顶Up只Notes要先处理的问题:Notifications", "焦点这类Preferences和提醒都不占那里,有挡任务的问题时照旧排在前面
+    // Settings首页顶Up只Notes要先处理的问题:Notifications、焦点这类Preferences和提醒都不占那里,有挡任务的问题时照旧排在前面
     @Test
     fun headlineSkipsPreferenceWarnings() {
         val warnings = listOf(
@@ -168,7 +168,7 @@ class PrerequisitesTest {
         assertEquals(listOf<Problem>(Problem.NotificationsOff), c.problems)
     }
 
-    // Web", "Sandbox任务不需要Built-in helper:照样能From,用到Phone时才报 phone_unavailable;问题照样列出来Notes
+    // Web、Sandbox任务不需要Built-in helper:照样能From,用到Phone时才报 phone_unavailable;问题照样列出来Notes
     @Test
     fun phoneHelperOnlyNeededForPhoneApps() {
         listOf(

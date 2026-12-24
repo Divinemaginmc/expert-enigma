@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Project 3 的切Use决策表:哪种错误UseNext match", "哪种不Use,逐类钉住。 */
+/** Project 3 的切Use决策表:哪种错误UseNext match、哪种不Use,逐类钉住。 */
 class FailoverTest {
     @Test fun quotaSwitchesImmediately() {
         assertEquals(1, Failover.nextIndex(ModelError.QuotaExceeded(), 0, 3))

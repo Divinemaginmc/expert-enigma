@@ -41,7 +41,7 @@ class ImportedDataTest {
         val r = ImportedData.check(file, m, JdbcOpener)
         assertTrue("expected unusable, got $r", r is DataCheck.Unusable)
         assertEquals(problem, (r as DataCheck.Unusable).problem)
-        assertTrue("detail \"${r.detail}\" should mention \"$part\" ", part in r.detail)
+        assertTrue("detail \"${r.detail}\" should mention \"$part\"", part in r.detail)
     }
 
     private val entriesTable = SchemaSql.createTable("entries", ledger.tables.getValue("entries"))
@@ -65,9 +65,9 @@ class ImportedDataTest {
     )
 
     @Test fun missingOrRetypedColumnIsUnusable() {
-        unusable(handMade(entriesTable.replace(", \"note\" TEXT", " ")), DataProblem.ColumnMismatch, "entries.note")
+        unusable(handMade(entriesTable.replace(", \"note\" TEXT", "")), DataProblem.ColumnMismatch, "entries.note")
         unusable(handMade(entriesTable.replace("\"amount\" INTEGER", "\"amount\" TEXT")), DataProblem.ColumnMismatch, "entries.amount")
-        unusable(handMade(entriesTable.replace("_source TEXT, ", " ")), DataProblem.ColumnMismatch, "entries._source")
+        unusable(handMade(entriesTable.replace("_source TEXT, ", "")), DataProblem.ColumnMismatch, "entries._source")
     }
 
     @Test fun valuesOfTheWrongKindAreNulledOrTheirRowSkipped() {
@@ -96,7 +96,7 @@ class ImportedDataTest {
     }
 
     @Test fun copyTakesOnlyTheRowsNotTheSchemaTricks() {
-        // Source库里自带的触发器", "多出来的表和列", "自称From Vexia Zovex 的SourceMark，都不该进New库
+        // Source库里自带的触发器、多出来的表和列、自称From Vexia Zovex 的SourceMark，都不该进New库
         val source = handMade(
             entriesTable.replace("\"note\" TEXT", "\"note\" TEXT, \"extra\" TEXT"),
             "CREATE TABLE secrets (x TEXT)",
@@ -230,7 +230,7 @@ class ImportedDataTest {
             "day" to ColumnDecl(ColType.text),
             "note" to ColumnDecl(ColType.text),
         )
-        // 枚举各删一个选项（一个选填", "一个必填），TextChange成Date
+        // 枚举各删一个选项（一个选填、一个必填），TextChange成Date
         val after = table(
             "cat" to ColumnDecl(ColType.enum, values = listOf("a", "b")),
             "kind" to ColumnDecl(ColType.enum, required = true, values = listOf("x")),
@@ -253,7 +253,7 @@ class ImportedDataTest {
             assertEquals("y", db.query("SELECT kind FROM t WHERE _id = 3").rows.single().single())
             MiniAppPackage.exportData(db, out, JdbcOpener)
         }
-        // 第 2 行的 cat", "day 置空（2 个），第 3 行必填的 kind 对不Up整行Skipped；第 1", "4 行原样
+        // 第 2 行的 cat、day 置空（2 个），第 3 行必填的 kind 对不Up整行Skipped；第 1、4 行原样
         assertEquals(DataCheck.Usable(mapOf("t" to 3), nulled = 2, skipped = 1), ImportedData.check(out, after, JdbcOpener))
         JdbcOpener.open(tmp.root.resolve("imported.db"), false).use { db ->
             SchemaSql.init(db, after)

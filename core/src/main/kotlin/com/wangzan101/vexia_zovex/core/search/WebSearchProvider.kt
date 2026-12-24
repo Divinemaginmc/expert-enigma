@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.search
 /**
  * Web search由哪家Server提供。各家的请求方式和BackFormat各不相同,None通用约定,所以By provider分别实现,不设「Custom端点」:
  * 要接别的Search,可以Self-hosted SearXNG(它本身就能聚合几十个Search engine),or者接一个提供SearchTools的 MCP servers。
- * 几家托管的ServerAddress固定,只填密钥;SearXNG 填Instance URL", "不要密钥。[wire] 存进Settings,只能往后加", "不能Rename chator删。
+ * 几家托管的ServerAddress固定,只填密钥;SearXNG 填Instance URL、不要密钥。[wire] 存进Settings,只能往后加、不能Rename chator删。
  */
 enum class WebSearchProvider(val wire: String) {
     /** Google Search grounding via Gemini API (`tools: [{googleSearch: {}}]`). */
@@ -30,7 +30,7 @@ enum class WebSearchProvider(val wire: String) {
     /** 不填密钥不能用,也不让Save。 */
     val keyRequired: Boolean get() = this == Jina || this == Exa || this == DeepSeek || this == Ollama
 
-    /** 照 [endpoint]", "[apiKey]", "[groundingAvailable] 这一家能不能用;能用为 null。 */
+    /** 照 [endpoint]、[apiKey]、[groundingAvailable] 这一家能不能用;能用为 null。 */
     fun problem(endpoint: String, apiKey: String, groundingAvailable: Boolean = true): Problem? = when {
         this == Google && !groundingAvailable -> Problem.UnsupportedProvider
         needsEndpoint && WebSearch.parseEndpoint(endpoint) == null -> Problem.Endpoint

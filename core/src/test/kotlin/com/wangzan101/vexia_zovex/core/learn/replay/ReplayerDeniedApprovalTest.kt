@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Remote(MCP)", "Scheduled等非 Ui Source的运行也照常回放路线(TaskRun 对所有Source都接了 routes)。
+ * Remote(MCP)、Scheduled等非 Ui Source的运行也照常回放路线(TaskRun 对所有Source都接了 routes)。
  * 路线里Records过的Pay步骤,在这些运行里此刻一律被拒(#217 的 approval_unavailable),
  * Replayer 应把它当作对不UpHand backModel,而不是和 AgentLoop 修掉的那次一样直接抛
  * "unexpected refusal" 崩掉整个任务(RouteReplay 的契约:路线出问题都不影响任务)。
@@ -41,7 +41,7 @@ class ReplayerDeniedApprovalTest {
         assertTrue("the denied tap must not run", s.taps.isEmpty())
     }
 
-    /** 对照:同样的路线在 Ui/在场运行里走既有 confirmation_required 路径,照常Hand backModel", "不崩。 */
+    /** 对照:同样的路线在 Ui/在场运行里走既有 confirmation_required 路径,照常Hand backModel、不崩。 */
     @Test fun confirmationRequiredStepStillStopsForConfirmation() = runTest {
         val shop = listOf(
             ui("@e1", "text", "订单确认", listOf(0, 0, 999, 60), clickable = false),

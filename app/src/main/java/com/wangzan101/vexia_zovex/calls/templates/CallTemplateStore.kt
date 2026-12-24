@@ -21,9 +21,9 @@ data class CallTemplate(
     val id: String,
     val name: String,
     val task: String,
-    val scene: String = " ",
-    val number: String = " ",
-    val contact: String = " ",
+    val scene: String = "",
+    val number: String = "",
+    val contact: String = "",
 ) {
     val sceneKind: PhoneCallScene? get() = PhoneCallScene.of(scene)
 

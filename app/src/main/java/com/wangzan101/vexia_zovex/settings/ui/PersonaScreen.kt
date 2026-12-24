@@ -43,7 +43,7 @@ import com.wangzan101.vexia_zovex.settings.ui.models.pick
 /**
  * Settings › Persona。一页到底,就是NowIn use的那一套:选项点了就存,Nickname和InstructionsLeave页面(or App 退到Background)时存,
  * 从Down一条Messages起对所有ConversationsWorked。None yetIn use的时页面Show全Default,第一次Change才建一套(Name「My style」)并设为In use。
- * 只有一套:以前存过多套的,其余的留在存储里", "不Show。
+ * 只有一套:以前存过多套的,其余的留在存储里、不Show。
  */
 @Composable
 fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
@@ -53,7 +53,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
     val myStyle = stringResource(R.string.persona_my_style)
     val saveFailed = stringResource(R.string.persona_save_failed)
 
-    // 页面Up的Value:进页面时取一次,之后只由这一页Change。不跟着存储重取:第一次Change会New一套", "In use的 id 随之变化,
+    // 页面Up的Value:进页面时取一次,之后只由这一页Change。不跟着存储重取:第一次Change会New一套、In use的 id 随之变化,
     // 重取会Use掉这几个Status,Leave时存的就成了Use掉之前的旧Value
     var style by remember { mutableStateOf(active?.style ?: PersonaStyle.DEFAULT) }
     var prompt by remember { mutableStateOf(active?.prompt.orEmpty()) }
@@ -147,7 +147,7 @@ internal fun personaSummaryValue(store: PersonaStore): String {
     }
 }
 
-/** 一个三档选项在界面Up的Look:Title", "(可选)一句Speak明", "三档的叫法", "Now选的是第几档,以及选了第 i 档之后的 [PersonaStyle]。 */
+/** 一个三档选项在界面Up的Look:Title、(可选)一句Speak明、三档的叫法、Now选的是第几档,以及选了第 i 档之后的 [PersonaStyle]。 */
 private class StyleOption(
     val tag: String,
     val title: Int,
@@ -157,7 +157,7 @@ private class StyleOption(
     val pick: (PersonaStyle, Int) -> PersonaStyle,
 )
 
-/** 三个三档选项:Emoji", "Answer length", "Progress notes,放在一张卡片里。 */
+/** 三个三档选项:Emoji、Answer length、Progress notes,放在一张卡片里。 */
 private fun levelOptions(style: PersonaStyle): List<StyleOption> {
     val levels = PersonaStyle.Level.entries
     val scale = listOf(R.string.persona_level_less, R.string.persona_level_default, R.string.persona_level_more)

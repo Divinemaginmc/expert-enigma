@@ -61,7 +61,7 @@ class CapsuleArcTest {
     private var arcView: android.view.View? = null
     private var accent = Color.Unspecified
 
-    /** 胶囊停在Right边", "屏幕Medium间,按 [ArcLayout.spots] 摆OK扇形再画;[rtl] 时整个界面是从Right往Left的Language,[backdrop] 是扇形底Down的颜色。 */
+    /** 胶囊停在Right边、屏幕Medium间,按 [ArcLayout.spots] 摆OK扇形再画;[rtl] 时整个界面是从Right往Left的Language,[backdrop] 是扇形底Down的颜色。 */
     private fun show(items: List<ArcItem>, rtl: Boolean = false, backdrop: Color = Color.Transparent) {
         compose.setContent {
             val density = LocalDensity.current.density
@@ -88,7 +88,7 @@ class CapsuleArcTest {
         compose.waitForIdle()
     }
 
-    private fun idleItems() = CapsuleLauncher.items(CapsuleView.Shown(CapsuleKind.Idle, " "), null, CapsuleLauncher.DEFAULT, emptyList(), canTalk = true)
+    private fun idleItems() = CapsuleLauncher.items(CapsuleView.Shown(CapsuleKind.Idle, ""), null, CapsuleLauncher.DEFAULT, emptyList(), canTalk = true)
 
     @Test fun idleShowsFiveButtonsInOrder() {
         show(idleItems())
@@ -103,8 +103,8 @@ class CapsuleArcTest {
     }
 
     /**
-     * 从Right往Left的Language(阿拉伯语", "波斯语)Down扇形不跟着镜像:每个按钮仍在算OK那个Location", "标签仍在按钮靠屏幕里那一侧。
-     * 按钮是圆的", "比标签High:在按钮Medium心UpDown各偏 3/4 个半径处取色,是按钮的底色(「Ask about this screen」是主题色)而不是底Down的颜色;
+     * 从Right往Left的Language(阿拉伯语、波斯语)Down扇形不跟着镜像:每个按钮仍在算OK那个Location、标签仍在按钮靠屏幕里那一侧。
+     * 按钮是圆的、比标签High:在按钮Medium心UpDown各偏 3/4 个半径处取色,是按钮的底色(「Ask about this screen」是主题色)而不是底Down的颜色;
      * 标签那一行比按钮矮,镜像了的话这里只剩底色。按钮靠里那一侧隔开字距再往里,是标签的底。
      */
     @Test fun rtlKeepsEachButtonOnItsSpotWithTheLabelInside() {
@@ -148,7 +148,7 @@ class CapsuleArcTest {
 
     @Test fun tappingBlankSpaceCloses() {
         show(idleItems())
-        // 最Up和最Down两个按钮Medium间", "靠胶囊那一侧:弧里面空着的地方
+        // 最Up和最Down两个按钮Medium间、靠胶囊那一侧:弧里面空着的地方
         val first = frame.spots.first()
         val last = frame.spots.last()
         compose.onNodeWithTag("capsule-arc").performTouchInput {

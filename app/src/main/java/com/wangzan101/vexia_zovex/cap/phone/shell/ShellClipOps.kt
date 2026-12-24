@@ -29,7 +29,7 @@ internal fun ShellService.putClipText(text: String): Int = synchronized(clipLock
         if (!clipSaved) {
             if (!canReadClipboard()) return CLIP_UNREADABLE
             val prior = clipboard.primaryClip
-            // 读到空不一定是空:系统可能悄悄拦Down了Read,这时有None", "描述还会Speak有Content
+            // 读到空不一定是空:系统可能悄悄拦Down了Read,这时有None、描述还会Speak有Content
             when (ShellClip.read(prior != null, clipboard.hasPrimaryClip(), clipboard.primaryClipDescription != null)) {
                 ShellClip.Read.Unreadable -> {
                     Log.i(TAG, "setClipText: clip present but unreadable, not replacing")
@@ -75,7 +75,7 @@ internal fun ShellService.savedClipTextNow(): String? = synchronized(clipLock) {
 
 /** [ShellService.restoreClipText] 的实现:还原成Calls方Remember的 [original](空串表示原来是空的)。 */
 internal fun ShellService.restoreClipTextTo(original: String, ours: String): Boolean = synchronized(clipLock) {
-    applyRestore("restoreClipText", ours, original.takeIf { it.isNotEmpty() }?.let { { ClipData.newPlainText(" ", it) } })
+    applyRestore("restoreClipText", ours, original.takeIf { it.isNotEmpty() }?.let { { ClipData.newPlainText("", it) } })
 }
 
 /**
@@ -110,7 +110,7 @@ internal fun ShellService.nowState(ours: String?): ShellClip.Now {
     }
 }
 
-/** shell 要有Background读Clipboard的Permissions", "且读Clipboard的PermissionsActions没被关掉,才算读得到。 */
+/** shell 要有Background读Clipboard的Permissions、且读Clipboard的PermissionsActions没被关掉,才算读得到。 */
 internal fun ShellService.canReadClipboard(): Boolean = runCatching {
     val granted = context.checkPermission(READ_CLIPBOARD_IN_BACKGROUND, Process.myPid(), Process.myUid()) ==
         PackageManager.PERMISSION_GRANTED
@@ -127,7 +127,7 @@ internal fun ShellService.suppressOverlay(clip: ClipData): ClipData {
 }
 
 /**
- * Vexia Zovex Paste的Content(可能是Address", "Phone号等)标成敏感:系统和Input法的ClipboardPreview", "历史不Show原文。
+ * Vexia Zovex Paste的Content(可能是Address、Phone号等)标成敏感:系统和Input法的ClipboardPreview、历史不Show原文。
  * 只标 Vexia Zovex 自己放进去的,还原User的Clipboard时保持原样。
  */
 internal fun ShellService.markSensitive(clip: ClipData): ClipData {

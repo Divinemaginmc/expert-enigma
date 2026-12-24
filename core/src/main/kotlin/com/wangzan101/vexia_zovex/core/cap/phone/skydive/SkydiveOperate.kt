@@ -19,7 +19,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 /**
- * skydive_operate:把一段Phone屏Up的Actions交给 ChatGPT Skydive。它看Phone屏的Live view,自己点", "滑", "Type,
+ * skydive_operate:把一段Phone屏Up的Actions交给 ChatGPT Skydive。它看Phone屏的Live view,自己点、滑、Type,
  * 做完(or到时限)把做了什么交回来。之后照常Reading the screen核对。
  */
 internal object SkydiveOperate : AgentTool {

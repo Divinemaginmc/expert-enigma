@@ -37,7 +37,7 @@ class FileLibrary(private val conversations: ConversationStore) {
                 }
                 files.forEach { file ->
                     val occurrence = SharedFileSource(source, file)
-                    // 空 URI None法证明是同一个Files；Files名", "路径和摘要也None于推断身份。
+                    // 空 URI None法证明是同一个Files；Files名、路径和摘要也None于推断身份。
                     val uri = file.uri.takeIf { it.isNotBlank() }
                     val index = uri?.let { outputsByUri[it] }
                     if (index == null) {

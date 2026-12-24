@@ -7,11 +7,11 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.UiStates
 import kotlin.math.abs
 
 /**
- * 数字键盘Up的「Delete / Confirm」是在ChangeInput框里的数,不是删东西", "Submit东西。只按结构认,不认某个 App 的字段名:
- * - 一副完整", "排得整齐的十键盘(1–9 三行三列,Down面一行Small数点和 0,各只有一个),在屏幕Down半部;
+ * 数字键盘Up的「Delete / Confirm」是在ChangeInput框里的数,不是删东西、Submit东西。只按结构认,不认某个 App 的字段名:
+ * - 一副完整、排得整齐的十键盘(1–9 三行三列,Down面一行Small数点和 0,各只有一个),在屏幕Down半部;
  * - Delete键在键盘Right侧Up两行,Confirm键在Right侧Down面,LargeSmall和数字键相当;
  * - 键盘Up方有正在Edit的数(获得焦点or可Edit的Input框,or自己画的框里Show着数字);
- * - 不在Pay页,屏Up除了这把Delete键也None别的Pay", "Place order", "Delete一类的控件。
+ * - 不在Pay页,屏Up除了这把Delete键也None别的Pay、Place order、Delete一类的控件。
  * 坐标都是Reading the screen的归一化坐标(0–999)。
  */
 internal object NumericKeypadEditing {
@@ -20,7 +20,7 @@ internal object NumericKeypadEditing {
     private val confirmNames = setOf("Confirm", "Done", "ok", "confirm")
     private val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"))
 
-    /** 同一行", "同一列的键Medium心最多差这么多。 */
+    /** 同一行、同一列的键Medium心最多差这么多。 */
     private const val ALIGN = 30
     /** 相邻两列的键Medium心至少隔这么远。 */
     private const val MIN_COLUMN_GAP = 60
@@ -29,7 +29,7 @@ internal object NumericKeypadEditing {
     /** 键盘的顶不High于屏幕Medium线,整副键盘不High于半屏。 */
     private const val KEYPAD_MIN_TOP = 500
     private const val KEYPAD_MAX_HEIGHT = 500
-    /** Delete", "Confirm键最多比数字键宽两倍", "High三倍(再Large是一整块容器,不是一个键)。 */
+    /** Delete、Confirm键最多比数字键宽两倍、High三倍(再Large是一整块容器,不是一个键)。 */
     private const val MAX_KEY_WIDTH_RATIO = 2
     private const val MAX_KEY_HEIGHT_RATIO = 3
 
@@ -71,7 +71,7 @@ internal object NumericKeypadEditing {
         if (y(target) !in (rowY.last() - ALIGN)..(y(zero) + ALIGN)) return false
         if (screen.elements.none { editingNumber(it, keypadTop) }) return false
         if (IrreversibleDetector.paymentPage(screen) != null) return false
-        // 屏Up另有Pay", "Place order", "Delete对象一类的控件时,Confirm键照常拦
+        // 屏Up另有Pay、Place order、Delete对象一类的控件时,Confirm键照常拦
         return screen.elements.none {
             it !== target && !(name(it) in backspaceNames && validButton(it) &&
                 it.resourceId?.let(IrreversibleDetector::matchResource) == null &&

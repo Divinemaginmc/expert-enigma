@@ -27,8 +27,8 @@ sealed interface DayResult {
 
 /**
  * 当日Messages归纳的第 2 级:把一天里各个 App 的分段归纳([DigestNote],第 1 级)合成当天的一份。
- * 这是多个 App 第一次放进同一个请求:放进去的只有第 1 级的句子(Model照着Notifications写的", "已经校验过的),NoneNotifications原文。
- * 句子本身仍然是从别人写的字里来的,所以照样套 [Untrusted]", "Don’t sendTools", "只请求一次;每句Output必须指向它依据的那几句分段归纳,
+ * 这是多个 App 第一次放进同一个请求:放进去的只有第 1 级的句子(Model照着Notifications写的、已经校验过的),NoneNotifications原文。
+ * 句子本身仍然是从别人写的字里来的,所以照样套 [Untrusted]、Don’t sendTools、只请求一次;每句Output必须指向它依据的那几句分段归纳,
  * 指不Up的不要(读法见 [CitedLines])。App 的Name由Calls方按Package名从系统读([appLabel]),写在不可信那一块外面。
  */
 class NoticeDay(private val model: ChatModel, private val language: String, private val timeoutMs: Long = LearnTuning.TIMEOUT_MS) {
@@ -47,7 +47,7 @@ class NoticeDay(private val model: ChatModel, private val language: String, priv
             currentCoroutineContext().ensureActive()
             return DayResult.Failed(unreachable = e is ModelError.Network || e is ModelError.Proxy)
         }
-        val text = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
+        val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
         return parse(text, notes.size) ?: DayResult.Failed()
     }
 

@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.calls.CallRuntime.Tracked
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Work
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.CALL_CHANGED
 
-// Phone运行时:拨号", "Answer", "Press key", "Hang up与接管
+// Phone运行时:拨号、Answer、Press key、Hang up与接管
 /** [ownerConversationId]:发起这通Phone的任务所在的Conversations;这时就认定这件任务,Phone里的前台读它的Status。 */
 suspend fun CallRuntime.dial(
     number: String,

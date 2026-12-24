@@ -7,8 +7,8 @@ import com.wangzan101.vexia_zovex.core.model.ImageRequest
 import com.wangzan101.vexia_zovex.core.model.ImageResponse
 
 /**
- * ImagesCapabilities的 App 侧实现:调Image model", "把产物写进Workspace", "把Workspace里的图存进Photos。
- * Workspace路径的规范化", "符号链接检查", "Files句柄核实都由 App 侧做;核心只认 `/workspace/...` 这种路径。
+ * ImagesCapabilities的 App 侧实现:调Image model、把产物写进Workspace、把Workspace里的图存进Photos。
+ * Workspace路径的规范化、符号链接检查、Files句柄核实都由 App 侧做;核心只认 `/workspace/...` 这种路径。
  */
 interface ImagePort {
     /** Current选的Image model名，只用于Records。 */
@@ -20,10 +20,10 @@ interface ImagePort {
     /** 发一次Generate/Change图请求；Error抛 [com.wangzan101.vexia_zovex.core.model.ModelError] or [com.wangzan101.vexia_zovex.core.model.ImageError]。 */
     suspend fun generate(request: ImageRequest): ImageResponse
 
-    /** 读Workspace里的一张参考图；路径越界", "不是Images", "太Large时抛 [com.wangzan101.vexia_zovex.core.model.ImageError]。 */
+    /** 读Workspace里的一张参考图；路径越界、不是Images、太Large时抛 [com.wangzan101.vexia_zovex.core.model.ImageError]。 */
     suspend fun readReference(path: String): ImageReference
 
-    /** 把一张图写进Workspace `/workspace/out/images/`，Back最终路径和字节数；写入经Workspace gate，不覆盖", "不跟随链接。 */
+    /** 把一张图写进Workspace `/workspace/out/images/`，Back最终路径和字节数；写入经Workspace gate，不覆盖、不跟随链接。 */
     suspend fun store(image: GeneratedImage, nameHint: String?, prompt: String): StoredImage
 
     /** 把Workspace里的一张图存进Photos `Pictures/Vexia Zovex`，BackPhotos路径和 content URI。 */

@@ -15,8 +15,8 @@ import java.io.File
 import java.util.Locale
 
 /**
- * 用系统 [TextToSpeech] 合成完整 WAV 的非流式Voice model。每次合成New一个引擎", "初始化后合成到临时Files", "
- * 等 [SystemTtsEngine.setOnUtteranceProgressListener] 的Done回调再读出字节,Done", "ErrororCancel都一定 stop/shutdown。
+ * 用系统 [TextToSpeech] 合成完整 WAV 的非流式Voice model。每次合成New一个引擎、初始化后合成到临时Files、
+ * 等 [SystemTtsEngine.setOnUtteranceProgressListener] 的Done回调再读出字节,Done、ErrororCancel都一定 stop/shutdown。
  * 交回 [TtsResponse] 后由现有 [VoicePlayer] Play,不另开Play路径orBackgroundServer。初始化和合成各有Up限,
  * 引擎不响应orMedium途死掉时按超时Error。用哪个引擎由 [engineFactory] 决定(适配器按Directory里的 [com.wangzan101.vexia_zovex.voice.model.TtsBinding.engine] 建)。
  */
@@ -37,7 +37,7 @@ class SystemTtsModel(
         return try {
             val ready = CompletableDeferred<Int>()
             engine.init { ready.complete(it) }
-            // 引擎No response(进程起不来", "被杀)时不一直等
+            // 引擎No response(进程起不来、被杀)时不一直等
             val status = withTimeoutOrNull(initTimeoutMs) { ready.await() }
                 ?: throw VoiceModelError.Protocol(
                     VoiceErrorCategory.TIMEOUT, "System text-to-speech engine did not respond",
@@ -48,7 +48,7 @@ class SystemTtsModel(
                 )
             }
 
-            // User选的Voice自带Language,用Up了就不再按界面Language挑;这个引擎None它(Use过引擎", "旧Settings留Down的别家Voice名", "
+            // User选的Voice自带Language,用Up了就不再按界面Language挑;这个引擎None它(Use过引擎、旧Settings留Down的别家Voice名、
             // VoiceData被删)时按界面Language用引擎Default的Voice
             val voiceName = request.voice?.trim().orEmpty()
             val voiceApplied = voiceName.isNotEmpty() && when (engine.setVoice(voiceName)) {

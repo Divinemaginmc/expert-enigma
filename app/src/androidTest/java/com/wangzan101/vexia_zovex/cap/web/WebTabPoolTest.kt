@@ -34,7 +34,7 @@ import java.io.ByteArrayInputStream
 import java.util.Collections
 import kotlin.coroutines.resume
 
-/** 真机Test:标签池的导航", "弹窗", "外跳", "Permissions", "崩溃", "Cookie 保留", "内存回收与任务隔离。不需要Built-in helper,不碰主屏。 */
+/** 真机Test:标签池的导航、弹窗、外跳、Permissions、崩溃、Cookie 保留、内存回收与任务隔离。不需要Built-in helper,不碰主屏。 */
 @RunWith(AndroidJUnit4::class)
 class WebTabPoolTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
@@ -139,7 +139,7 @@ class WebTabPoolTest {
         val snap = s.snapshot()
         val r = s.tapRef(snap.elements.first { it.resourceId == "#one" }.ref, snap.snapshotId) as ActionResult.Ok
         val opened = awaitEvent<PoolEvent.NewTab> { it.taskId == "A" && it.fromPopup }
-        // Model从动作结果里知道开了New标签", "已经切过去
+        // Model从动作结果里知道开了New标签、已经切过去
         assertTrue("${r.hint}", r.hint.orEmpty().contains("new tab ${opened.tabId}") && r.hint.orEmpty().contains("current tab"))
         assertEquals(2, s.tabs().size)
         assertEquals(opened.tabId, s.tabs().single { it.current }.tabId)
@@ -186,7 +186,7 @@ class WebTabPoolTest {
         val snap = s.snapshot()
         s.tapRef(snap.elements.first { it.resourceId == "#closer" }.ref, snap.snapshotId)
         val popup = awaitEvent<PoolEvent.NewTab> { it.fromPopup }
-        // 动作结果交回时弹出的页面已经连OK", "安静Down来:不再另外等,马Up读", "马Up点(和Model一样)
+        // 动作结果交回时弹出的页面已经连OK、安静Down来:不再另外等,马Up读、马Up点(和Model一样)
         assertTrue(current("A")!!.view.let { v -> runBlocking(Dispatchers.Main) { v.url } }.orEmpty().endsWith("closer.html"))
         val inPopup = s.snapshot()
         val r = s.tapRef(inPopup.elements.first { it.resourceId == "#close" }.ref, inPopup.snapshotId) as ActionResult.Ok
@@ -219,10 +219,10 @@ class WebTabPoolTest {
         val s = screen("A")
         s.navigate(fixture("perm.html"), newTab = false)
         val tab = current("A")!!
-        val geo = DeviceSupport.pollUntil(5_000) { runBlocking { js(tab, "window.geo") }.takeIf { it != "\"pending\" " } }
-        val cam = DeviceSupport.pollUntil(5_000) { runBlocking { js(tab, "window.cam") }.takeIf { it != "\"pending\" " } }
-        assertEquals("\"denied\" ", geo)
-        assertTrue(cam, cam == "\"NotAllowedError\" " || cam == "\"unavailable\" ")
+        val geo = DeviceSupport.pollUntil(5_000) { runBlocking { js(tab, "window.geo") }.takeIf { it != "\"pending\"" } }
+        val cam = DeviceSupport.pollUntil(5_000) { runBlocking { js(tab, "window.cam") }.takeIf { it != "\"pending\"" } }
+        assertEquals("\"denied\"", geo)
+        assertTrue(cam, cam == "\"NotAllowedError\"" || cam == "\"unavailable\"")
     }
 
     @Test

@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.miniapp
 import java.io.File
 
 /**
- * [SqlDb] 的契约检查，不依赖 JUnit：Value类型归一", "事务回滚", "WAL 与外键", "Read only", "截断计数", "超时", "VACUUM INTO", "事务外 VACUUM。
+ * [SqlDb] 的契约检查，不依赖 JUnit：Value类型归一、事务回滚、WAL 与外键、Read only、截断计数、超时、VACUUM INTO、事务外 VACUUM。
  * Test里的 `SqlDbContract`（core testFixtures，JVM 与真机 androidTest 共用）逐条调 [check]；
  * App 开发者Menu的「Mini app self-test」调 [run]。加检查只加在这里，两边都跟着有。
  */

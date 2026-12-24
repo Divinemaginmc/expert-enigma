@@ -41,7 +41,7 @@ class VoiceCallFeedTest {
     @Test fun `blank text is ignored`() {
         val feed = VoiceCallFeed()
         feed.onUser("  ", isFinal = true)
-        feed.onAssistant(" ")
+        feed.onAssistant("")
         assertTrue(feed.items.value.isEmpty())
     }
 

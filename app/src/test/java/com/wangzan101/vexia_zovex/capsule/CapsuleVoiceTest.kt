@@ -11,7 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-/** 胶囊Long-pressingTalk:松开时手指落在哪个圆Up", "Long-pressing和拖动怎么分", "Send后胶囊Up闪的那句。 */
+/** 胶囊Long-pressingTalk:松开时手指落在哪个圆Up、Long-pressing和拖动怎么分、Send后胶囊Up闪的那句。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CapsuleVoiceTest {
     @get:Rule val texts = EnglishTexts()
@@ -31,7 +31,7 @@ class CapsuleVoiceTest {
 
     @Test fun farFromBothCirclesIsSend() {
         assertEquals(CapsuleVoice.Drop.Send, CapsuleVoice.drop(230f, 900f, cancel, edit, slopPx = 14))
-        // 两个圆Medium间", "都不够近
+        // 两个圆Medium间、都不够近
         assertEquals(CapsuleVoice.Drop.Send, CapsuleVoice.drop(231f, 230f, cancel, edit, slopPx = 14))
     }
 

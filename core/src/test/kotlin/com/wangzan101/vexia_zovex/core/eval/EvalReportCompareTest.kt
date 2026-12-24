@@ -36,7 +36,7 @@ class EvalReportCompareTest {
     }
 
     @Test fun mediansWhenObserved() {
-        fun o(steps: Int, ms: Long) = Observed("succeeded", " ", emptyList(), null, emptyMap(), emptyMap(), steps, ms, 0, 0, 0, null)
+        fun o(steps: Int, ms: Long) = Observed("succeeded", "", emptyList(), null, emptyMap(), emptyMap(), steps, ms, 0, 0, 0, null)
         val r = EvalReport.compare(base, base, emptyMap(), listOf(o(10, 60_000), o(20, 80_000)), listOf(o(8, 50_000), o(12, 70_000)))
         assertTrue(r.contains("| StepsMedium位数 | 15 | 10 | -5 |"))
         assertTrue(r.contains("| 耗时Medium位数(秒) | 70 | 60 | -10 |"))
@@ -45,8 +45,8 @@ class EvalReportCompareTest {
 
     @Test fun tokensPairedByTaskId() {
         fun o(input: Long, cached: Long, output: Long) =
-            Observed("succeeded", " ", emptyList(), null, emptyMap(), emptyMap(), 1, 1, input, output, cached, null)
-        // 基线 a b c d,带Skills一轮只跑了 a c:只比 a", "c 两题
+            Observed("succeeded", "", emptyList(), null, emptyMap(), emptyMap(), 1, 1, input, output, cached, null)
+        // 基线 a b c d,带Skills一轮只跑了 a c:只比 a、c 两题
         val treated = listOf(s("c", true), s("a", true))
         val r = EvalReport.compare(base, treated, emptyMap(),
             listOf(o(1000, 200, 50), o(99_999, 0, 9_999), o(3000, 600, 70), o(99_999, 0, 9_999)), listOf(o(2400, 1800, 60), o(800, 600, 40)))

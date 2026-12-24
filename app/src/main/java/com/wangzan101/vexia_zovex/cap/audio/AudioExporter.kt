@@ -17,7 +17,7 @@ import java.io.ByteArrayInputStream
 class AudioExporter(private val context: Context) {
     suspend fun save(bytes: ByteArray, mime: String, name: String): SavedAudio = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
-        val display = if (name.substringAfterLast('.', " ").isEmpty()) "$name.${extensionOf(mime)}" else name
+        val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
         val values = ContentValues().apply {
             put(MediaStore.Audio.Media.DISPLAY_NAME, display)
             put(MediaStore.Audio.Media.RELATIVE_PATH, "$DIRECTORY/")
@@ -47,7 +47,7 @@ class AudioExporter(private val context: Context) {
         SavedAudio("$DIRECTORY/$actual", uri.toString(), bytes.size.toLong())
     }
 
-    /** 删掉Up次进程留Down的", "没写完的音乐库条目;启动时Calls。 */
+    /** 删掉Up次进程留Down的、没写完的音乐库条目;启动时Calls。 */
     fun cleanPending() {
         val resolver = context.contentResolver
         val args = Bundle().apply {
@@ -67,7 +67,7 @@ class AudioExporter(private val context: Context) {
             if (c.moveToFirst()) c.getString(0) else null
         }
 
-    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', " ").lowercase()) {
+    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', "").lowercase()) {
         "mpeg", "mp3" -> "mp3"
         "ogg", "opus" -> "ogg"
         "aac" -> "aac"

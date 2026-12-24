@@ -38,8 +38,8 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 /*
- * 闹钟", "计时器", "日程:经安卓的StandardAPI type交给PhoneUp的时钟", "日历 App,不去一格一格Actions它们的界面。
- * None App 接时报 not_supported,Model退回去Actions界面。只ChangePhoneUp的东西", "不花钱:风险同Open app。
+ * 闹钟、计时器、日程:经安卓的StandardAPI type交给PhoneUp的时钟、日历 App,不去一格一格Actions它们的界面。
+ * None App 接时报 not_supported,Model退回去Actions界面。只ChangePhoneUp的东西、不花钱:风险同Open app。
  */
 
 /** 一周七天在参数里的写法 → java.util.Calendar 的星期(周日 = 1)。 */
@@ -136,7 +136,7 @@ internal object SetTimer : PhoneTool {
     }
 }
 
-/** 在 Vexia Zovex 的屏UpOpen时钟的闹钟列表:核对", "Delete", "Change闹钟都在那一页UpActions。 */
+/** 在 Vexia Zovex 的屏UpOpen时钟的闹钟列表:核对、Delete、Change闹钟都在那一页UpActions。 */
 internal object ShowAlarms : PhoneTool {
     override val verb = Verb.ShowAlarms
     override val label = "Show alarms"
@@ -292,7 +292,7 @@ private fun systemResult(ctx: ToolContext, res: SystemActionResult, more: JsonOb
         if (res.showing) put("screenOpened", true)
         more()
     }
-    // Port给的Notes(被切走", "开到主屏Up……)排在前面,这里的Speak明接在后面
+    // Port给的Notes(被切走、开到主屏Up……)排在前面,这里的Speak明接在后面
     val hints = listOfNotNull((r.content["hint"] as? JsonPrimitive)?.content, (extra["hint"] as? JsonPrimitive)?.content)
     val merged = r.content + extra + (if (hints.isEmpty()) emptyMap() else mapOf("hint" to JsonPrimitive(hints.joinToString(" "))))
     return ToolExecution(JsonObject(merged), changed = r.changed)

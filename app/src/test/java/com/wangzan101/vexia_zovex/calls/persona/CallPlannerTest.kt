@@ -10,10 +10,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CallPlannerTest {
-    private val plan = " ""OK：{"purpose":"嗯，是这样，Think订周五晚Up的位子。","replies":[
+    private val plan = """OK：{"purpose":"嗯，是这样，Think订周五晚Up的位子。","replies":[
         {"id":"yes","when":"Other partySpeak有位","say":"太OK啦，谢谢您！再见。"},
-        {"id":"full","when":"Other partySpeak满了","say":"啊，那七点半以后呢？"}]}" ""
-    private val faq = " ""{"faq":[{"id":"diet","when":"Other party问有None忌口","say":"None忌口的。"}]}" ""
+        {"id":"full","when":"Other partySpeak满了","say":"啊，那七点半以后呢？"}]}"""
+    private val faq = """{"faq":[{"id":"diet","when":"Other party问有None忌口","say":"None忌口的。"}]}"""
 
     private fun planner(
         cfg: CallPersonaConfig = CallPersonaConfig(enabled = true, ownerName = "李女士"),
@@ -119,7 +119,7 @@ class CallPlannerTest {
 
     @Test
     fun lineIdsAreSanitizedAndUnique() {
-        val json = CallPlanner.parseJson(" ""{"replies":[{"id":"a b","when":"x","say":"1"},{"id":"a b","when":"y","say":"2"},{"id":"c","when":" ","say":"3"}]}" "")
+        val json = CallPlanner.parseJson("""{"replies":[{"id":"a b","when":"x","say":"1"},{"id":"a b","when":"y","say":"2"},{"id":"c","when":"","say":"3"}]}""")
         val lines = CallPlanner.lines(json?.get("replies"), "r_")
         assertEquals(listOf("r_a_b", "r_a_b_"), lines.map { it.id })
     }

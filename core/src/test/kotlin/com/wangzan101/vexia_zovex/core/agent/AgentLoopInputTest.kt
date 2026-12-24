@@ -37,7 +37,7 @@ class AgentLoopInputTest {
         override fun event(e: RunEvent) { events += e }
     }
 
-    private fun ask(options: String = " "","options":["同事张伟","同学张伟"]" "") = call("ask_user", " ""{"prompt":"发给哪个张伟?"$options}" "")
+    private fun ask(options: String = ""","options":["同事张伟","同学张伟"]""") = call("ask_user", """{"prompt":"发给哪个张伟?"$options}""")
     private fun loop(m: FakeModel, timeoutMs: Long = 15 * 60_000L, sink: RunSink = RunSink.NONE) =
         AgentLoop(m, toolDispatcher(FakeScreen()), "BASE", sink = sink, inputTimeoutMs = timeoutMs)
 
@@ -62,7 +62,7 @@ class AgentLoopInputTest {
         assertEquals(TaskState.WaitingInput("发给哪个张伟?", listOf("同事张伟", "同学张伟")), l.state.value)
         assertTrue(l.answerInput("就第一个吧"))
         com.wangzan101.vexia_zovex.core.testing.assertAnswered(DONE, run.await())
-        // User答了", "Model什么也没做就要交Answer:提醒一次照做(orSpeak明为什么不做),第二次照常收Down
+        // User答了、Model什么也没做就要交Answer:提醒一次照做(orSpeak明为什么不做),第二次照常收Down
         val nudge = com.wangzan101.vexia_zovex.core.agent.ContextBuilder.bodyOf(m.requests[2].last()).orEmpty()
         assertTrue(nudge, "发给哪个张伟?" in nudge && "Carry it out" in nudge)
         assertEquals(3, m.requests.size)
@@ -128,7 +128,7 @@ class AgentLoopInputTest {
 
     @Test fun answerNotWrittenToRunRecord() = runTest {
         val sink = ListSink()
-        val m = FakeModel(tools(ask(options = " ")), finish())
+        val m = FakeModel(tools(ask(options = "")), finish())
         val l = loop(m, sink = sink)
         val run = async { l.run("t") }
         runCurrent() // advanceUntilIdle 会把虚拟Time推过追问时限

@@ -28,16 +28,16 @@ sealed interface ConditionOutcome {
             return Checked(met, evidence, value)
         }
 
-        /** 字符串", "数字", "布尔照原样取;JSON null", "对象", "数组当作None。 */
+        /** 字符串、数字、布尔照原样取;JSON null、对象、数组当作None。 */
         private fun text(e: JsonElement?): String? = (e as? JsonPrimitive)?.takeUnless { it is JsonNull }?.content
 
         private val FORMAT = Regex("\\p{Cf}")
-        // 安卓的正则(ICU)不认 (?U) 这类内联Mark;用 \p{Z} 收全角空格", "不Use行空格和行/段分隔符
+        // 安卓的正则(ICU)不认 (?U) 这类内联Mark;用 \p{Z} 收全角空格、不Use行空格和行/段分隔符
         private val BLANK = Regex("[\\s\\p{Cc}\\p{Z}]+")
 
         /** 观测Value会进计划页和Down一次的检查Instructions:去掉Format字符,空白与控制字符合成一个空格,按字符(码点)截到 [VALUE_MAX]。 */
         private fun normalize(raw: String): String {
-            val flat = raw.replace(FORMAT, " ").replace(BLANK, " ").trim()
+            val flat = raw.replace(FORMAT, "").replace(BLANK, " ").trim()
             return cut(flat, VALUE_MAX).trimEnd()
         }
 

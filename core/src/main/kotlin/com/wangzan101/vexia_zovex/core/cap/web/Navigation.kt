@@ -102,14 +102,14 @@ internal object Navigate : WebTool {
     override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog) = listOfNotNull(pageFact(name, r))
 }
 
-/** Open的Web的URL", "Title", "HTTP Status也是可Quoted的事实。 */
+/** Open的Web的URL、Title、HTTP Status也是可Quoted的事实。 */
 internal fun pageFact(name: String, r: ToolExecution): Observation? {
     if (r.content["ok"] != JsonPrimitive(true)) return null
     fun res(k: String) = (r.content[k] as? JsonPrimitive)?.contentOrNull
-    return webFact("$name:URL ${res("url")},WebTitle「${res("title").orEmpty()}」" + (res("httpStatus")?.let { ",HTTP Status $it" } ?: " "))
+    return webFact("$name:URL ${res("url")},WebTitle「${res("title").orEmpty()}」" + (res("httpStatus")?.let { ",HTTP Status $it" } ?: ""))
 }
 
-/** Web给出的一条事实(URL", "Title", "标签)。 */
+/** Web给出的一条事实(URL、Title、标签)。 */
 internal fun webFact(text: String) = Observation(ObsKind.Fact, text, source = WEB)
 
 internal object Tabs : WebTool {

@@ -8,8 +8,8 @@ import kotlinx.serialization.json.*
 data class PhoneCallTask(
     val goal: String,
     val questions: List<String> = emptyList(),
-    val context: String = " ",
-    val constraints: String = " ",
+    val context: String = "",
+    val constraints: String = "",
     /** 这通Phone属于哪类事(User的Template带来的);null = 没Speak,Phone照通用办法打。 */
     val scene: PhoneCallScene? = null,
 ) {
@@ -43,8 +43,8 @@ data class PhoneCallTemplate(
     val name: String,
     val task: String,
     val scene: PhoneCallScene? = null,
-    val number: String = " ",
-    val contact: String = " ",
+    val number: String = "",
+    val contact: String = "",
 ) {
     override fun toString() = "PhoneCallTemplate(scene=${scene?.id})"
 }
@@ -113,7 +113,7 @@ internal fun parsePhoneCallTask(value: JsonElement?): PhoneCallTask? {
 }
 
 private fun parseText(value: JsonElement?, field: String, max: Int, min: Int = 0): String {
-    if (value == null && min == 0) return " "
+    if (value == null && min == 0) return ""
     val text = (value as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
         ?: throw ArgError(field, "must be a string")
     if (text.length < min) throw ArgError(field, "must not be blank")

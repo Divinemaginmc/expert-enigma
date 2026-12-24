@@ -105,7 +105,7 @@ class CallPolicyTest {
         assertTrue(prompt.indexOf("不得索取or透露Password") in 0 until prompt.indexOf(ownerRules))
         assertTrue(prompt.contains("机主明确Save的通话规则"))
         assertTrue(prompt.contains("确认Other partyNickname。"))
-        assertFalse(CallPolicy.prompt(" ", CallDirection.INCOMING).contains("机主明确Save的通话规则"))
+        assertFalse(CallPolicy.prompt("", CallDirection.INCOMING).contains("机主明确Save的通话规则"))
     }
 
     @Test fun legacyGreetingMigratesOnlyTheExactOldDefault() {
@@ -124,8 +124,8 @@ class CallPolicyTest {
     @Test fun explicitGreetingIsUsedExactlyAndBlankMeansSilence() {
         for (hasTask in listOf(false, true)) {
             assertEquals("YouOK", CallPolicy.spokenGreeting("YouOK", hasTask))
-            assertEquals(" ", CallPolicy.spokenGreeting(" ", hasTask))
-            assertEquals(" ", CallPolicy.spokenGreeting(" \n\t", hasTask))
+            assertEquals("", CallPolicy.spokenGreeting("", hasTask))
+            assertEquals("", CallPolicy.spokenGreeting(" \n\t", hasTask))
         }
     }
 
@@ -189,22 +189,22 @@ class CallPolicyTest {
     }
 
     @Test fun promptUsesUserLanguageWhenNonChinese() {
-        val enPrompt = CallPolicy.prompt(" ", CallDirection.OUTGOING, languageTag = "en")
+        val enPrompt = CallPolicy.prompt("", CallDirection.OUTGOING, languageTag = "en")
         assertTrue(enPrompt.contains("Default spoken language for this call is English"))
-        assertFalse(enPrompt.contains("UseBrief", "自然的Chinese"))
+        assertFalse(enPrompt.contains("UseBrief、自然的Chinese"))
 
-        val zhPrompt = CallPolicy.prompt(" ", CallDirection.OUTGOING, languageTag = "zh-CN")
-        assertTrue(zhPrompt.contains("UseBrief", "自然的Chinese"))
+        val zhPrompt = CallPolicy.prompt("", CallDirection.OUTGOING, languageTag = "zh-CN")
+        assertTrue(zhPrompt.contains("UseBrief、自然的Chinese"))
     }
 
     @Test fun promptNamesTheSpokenLanguageForAnyTag() {
         // 界面Language只Supported 15 种,但Phone能Speak界面UpNone的Language(希伯来语等);
         // 传进来的标签是什么,Notes词里就点名让ModelSpeak什么Language。
-        val hePrompt = CallPolicy.prompt(" ", CallDirection.OUTGOING, languageTag = "he")
+        val hePrompt = CallPolicy.prompt("", CallDirection.OUTGOING, languageTag = "he")
         assertTrue(hePrompt.contains("Default spoken language for this call is Hebrew"))
         assertFalse(hePrompt.contains("Default spoken language for this call is English"))
 
-        val iwPrompt = CallPolicy.prompt(" ", CallDirection.OUTGOING, languageTag = "iw-IL")
+        val iwPrompt = CallPolicy.prompt("", CallDirection.OUTGOING, languageTag = "iw-IL")
         assertTrue(iwPrompt.contains("Default spoken language for this call is Hebrew"))
     }
 
@@ -224,7 +224,7 @@ class CallPolicyTest {
                 listOf(null, task).forEach { brief ->
                     var prompt = CallPolicy.prompt("确认Other partyNickname。", direction, "Save的规则", brief, languageTag = tag) +
                         CallRuntime.phoneDtmfPrompt(tag)
-                    userText.forEach { prompt = prompt.replace(it, " ") }
+                    userText.forEach { prompt = prompt.replace(it, "") }
                     assertNull("$tag $direction ${brief != null}: $prompt", cjk.find(prompt))
                 }
             }
@@ -237,6 +237,6 @@ class CallPolicyTest {
         assertTrue(CallRuntime.phoneDtmfPrompt("en").contains("遇到PhoneVoiceMenu时"))
         assertTrue(VolcRealtimeProtocol.phoneTools("zh-Hant").toString().contains("Send真正的PhoneDTMFPress key"))
         assertTrue(VolcRealtimeProtocol.phoneTools().toString().contains("按顺序Send的PhonePress key"))
-        assertFalse(CallPolicy.prompt(" ", CallDirection.OUTGOING, languageTag = "en").contains("CRITICAL LANGUAGE RULE"))
+        assertFalse(CallPolicy.prompt("", CallDirection.OUTGOING, languageTag = "en").contains("CRITICAL LANGUAGE RULE"))
     }
 }

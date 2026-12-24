@@ -6,13 +6,13 @@ import com.wangzan101.vexia_zovex.core.miniapp.PageValues
 import com.wangzan101.vexia_zovex.core.screen.user.UserScreenMessage
 
 /**
- * 第 [turn] 轮(0 起)此刻能不能作为分支点:轮次在范围内", "这一轮已经Until", "ConversationsNone被挡住([blocked]:有任务在跑orQueue", "
- * 正在删", "Input框正忙等,由Calls方算OK)。Menu显不Show「Branch from here」和点了之后做不做,都只看它。
+ * 第 [turn] 轮(0 起)此刻能不能作为分支点:轮次在范围内、这一轮已经Until、ConversationsNone被挡住([blocked]:有任务在跑orQueue、
+ * 正在删、Input框正忙等,由Calls方算OK)。Menu显不Show「Branch from here」和点了之后做不做,都只看它。
  */
 internal fun canBranchAt(exchanges: List<Exchange>, turn: Int, blocked: Boolean): Boolean =
     !blocked && turn in exchanges.indices && exchanges[turn].status.branchable
 
-/** 第 [turn] 轮此刻能不能「Ask again from here」,也能不能原地Edit", "Edit后Resend:能分支([canBranchAt]),而且这一轮UserSpeak的话不是空的。Menu和动作都只看它。 */
+/** 第 [turn] 轮此刻能不能「Ask again from here」,也能不能原地Edit、Edit后Resend:能分支([canBranchAt]),而且这一轮UserSpeak的话不是空的。Menu和动作都只看它。 */
 internal fun canRetryAt(exchanges: List<Exchange>, turn: Int, blocked: Boolean): Boolean =
     canBranchAt(exchanges, turn, blocked) && exchanges[turn].goal.isNotBlank()
 
@@ -29,19 +29,19 @@ internal fun readableReply(exchanges: List<Exchange>, key: String): Boolean {
 
 /**
  * Long-pressing的这条Messages能不能作为分支点:只有 Vexia Zovex 的Answer(`r<轮次>`)且 [canBranchAt] 成立时Back轮次,否则 null。
- * User的话", "插话", "Status卡", "过程行都不算。
+ * User的话、插话、Status卡、过程行都不算。
  */
 internal fun branchableTurn(exchanges: List<Exchange>, key: String, blocked: Boolean): Int? =
     turnOf(key, "r")?.takeIf { canBranchAt(exchanges, it, blocked) }
 
-/** 这一轮已经Until(OK", "Error", "被Stop都算);在跑", "Needs you", "Queue的不算。 */
+/** 这一轮已经Until(OK、Error、被Stop都算);在跑、Needs you、Queue的不算。 */
 internal val ExchangeStatus.branchable: Boolean
     get() = when (this) {
         is ExchangeStatus.Done, is ExchangeStatus.Failed, is ExchangeStatus.Cancelled -> true
         else -> false
     }
 
-/** 「Ask again from here」的结果:New chat编号", "预填的Text", "原Messages是否带了要重NewAdd的Attachments/屏幕。 */
+/** 「Ask again from here」的结果:New chat编号、预填的Text、原Messages是否带了要重NewAdd的Attachments/屏幕。 */
 data class BranchRetry(
     val conversationId: String,
     val prefill: String,
@@ -52,12 +52,12 @@ data class BranchRetry(
 
 /**
  * Long-pressing的是哪条User自己的话能「Ask again from here」:`u<轮次>` 且 [canRetryAt] 成立时Back轮次,否则 null。
- * 插话(`m…`)", "Answer", "Status卡都不算。
+ * 插话(`m…`)、Answer、Status卡都不算。
  */
 internal fun retryableTurn(exchanges: List<Exchange>, key: String, blocked: Boolean): Int? =
     turnOf(key, "u")?.takeIf { canRetryAt(exchanges, it, blocked) }
 
-/** 原来那句话里能重New问的Text:去掉WebSpeak明", "Quoted", "Attachments行和屏幕行;只发了Attachments/屏幕时为空。 */
+/** 原来那句话里能重New问的Text:去掉WebSpeak明、Quoted、Attachments行和屏幕行;只发了Attachments/屏幕时为空。 */
 internal fun retryText(raw: String): String =
     UserScreenMessage.parse(AttachmentMessage.parse(QuoteMessage.words(AttachedPage.words(PageValues.plain(raw)))).words).words.trim()
 
@@ -84,8 +84,8 @@ internal data class EditableMessageParts(
     fun canSave(newWords: String): Boolean = newWords.trim().isNotEmpty() || hasNonTextPayload
 
     /**
-     * Edit界面把Quoted放在待发列表里(可以写批注", "可以有多段):按 [QuoteMessage.compose] 的多段写法拼回,
-     * 存Down的话才读得回来;只有一段", "None批注时和单条的写法逐字节一致。
+     * Edit界面把Quoted放在待发列表里(可以写批注、可以有多段):按 [QuoteMessage.compose] 的多段写法拼回,
+     * 存Down的话才读得回来;只有一段、None批注时和单条的写法逐字节一致。
      */
     fun compose(newWords: String, newQuotes: QuoteMessage.Quotes?): String {
         var body = screens.foldRight(PageValues.plain(newWords).trim()) { id, acc -> UserScreenMessage.compose(id, acc) }

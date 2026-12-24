@@ -9,12 +9,12 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * 前台用哪一套Tools:和User本人Talk时派单", "补充", "转达Answer", "Cancel", "读一件任务的完整结果;在Phone里替UserTalk时只能请示主人。
- * 前台None查询类Tools:任务Status和相关Memory由代码每轮放进Context(见 [DeskBackground]),要查资料", "Web的派给Background。
+ * 前台用哪一套Tools:和User本人Talk时派单、补充、转达Answer、Cancel、读一件任务的完整结果;在Phone里替UserTalk时只能请示主人。
+ * 前台None查询类Tools:任务Status和相关Memory由代码每轮放进Context(见 [DeskBackground]),要查资料、Web的派给Background。
  */
 enum class DeskToolSet { User, Phone }
 
-/** 前台的Tools定义(Name", "Speak明", "参数的 JSON Schema),形状和Realtime voice协议的Tools一致,[LlmBrain.toolSpec] 能直接转Use。 */
+/** 前台的Tools定义(Name、Speak明、参数的 JSON Schema),形状和Realtime voice协议的Tools一致,[LlmBrain.toolSpec] 能直接转Use。 */
 object DeskTools {
     const val DISPATCH = "dispatch_task"
     const val ADD = "add_to_task"

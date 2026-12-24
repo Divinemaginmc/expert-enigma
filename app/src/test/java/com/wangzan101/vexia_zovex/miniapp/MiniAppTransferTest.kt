@@ -14,10 +14,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** Export前按读Package同样的Up限核对（设计稿 §12.1", "§12.2），收Package时只认别的 App 给的ContentAddress。 */
+/** Export前按读Package同样的Up限核对（设计稿 §12.1、§12.2），收Package时只认别的 App 给的ContentAddress。 */
 class MiniAppTransferTest {
     private val ledger = parseManifest(MiniAppSamples.LEDGER_JSON).getOrThrow()
-    private val meta = PackageMeta(vexia_zovexVersion = "1", lib = 1, note = " ", withData = false)
+    private val meta = PackageMeta(vexia_zovexVersion = "1", lib = 1, note = "", withData = false)
     private val ui = "ui/index.html" to MiniAppSamples.LEDGER_HTML.toByteArray()
 
     private fun content(files: Map<String, ByteArray>, data: ByteArray? = null) =
@@ -57,7 +57,7 @@ class MiniAppTransferTest {
         val own = "com.wangzan101.vexia_zovex"
         assertTrue(MiniAppTransfer.acceptsUri("content", "com.android.externalstorage.documents", own))
         assertTrue(MiniAppTransfer.acceptsUri("CONTENT", "com.example.files", own))
-        // 自己的Content提供方（Attachments", "Mini appsFiles）和 file:// 都不收：外面的 App 借它读不到 Vexia Zovex 自己的Files
+        // 自己的Content提供方（Attachments、Mini appsFiles）和 file:// 都不收：外面的 App 借它读不到 Vexia Zovex 自己的Files
         assertFalse(MiniAppTransfer.acceptsUri("content", "com.wangzan101.vexia_zovex.attachfiles", own))
         assertFalse(MiniAppTransfer.acceptsUri("content", own, own))
         assertFalse(MiniAppTransfer.acceptsUri("content", "com.wangzan101.vexia_zovex.debug.miniappfiles", "com.wangzan101.vexia_zovex.debug"))
@@ -72,7 +72,7 @@ class MiniAppTransferTest {
         val got = MiniAppTransfer.handed(key)!!
         assertArrayEquals(bytes, got.bytes)
         assertEquals(AppOrigin.Directory, got.origin)
-        // 转屏", "回来再看还在；放掉之后没了
+        // 转屏、回来再看还在；放掉之后没了
         assertArrayEquals(bytes, MiniAppTransfer.handed(key)!!.bytes)
         MiniAppTransfer.release(key)
         assertNull(MiniAppTransfer.handed(key))

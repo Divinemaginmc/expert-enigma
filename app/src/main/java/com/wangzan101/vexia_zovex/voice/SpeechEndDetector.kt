@@ -1,8 +1,8 @@
 package com.wangzan101.vexia_zovex.voice
 
 /**
- * None手指按着的Talk(TappingFrom,如胶囊扇形的「Talk」", "Reading the screen的「Talk」", "助手面板点Microphone)按音量判断Speak完了None。
- * PhoneSpeech input自己会断句,Speak完就给结果;本机Voice packs", "Providers整段转写", "流式Speech input都不会自己停,None这一层就会一直录到封顶。
+ * None手指按着的Talk(TappingFrom,如胶囊扇形的「Talk」、Reading the screen的「Talk」、助手面板点Microphone)按音量判断Speak完了None。
+ * PhoneSpeech input自己会断句,Speak完就给结果;本机Voice packs、Providers整段转写、流式Speech input都不会自己停,None这一层就会一直录到封顶。
  *
  * 喂 [SpeechEvent.Level] 的音量(0..1,和波形同一个刻度)。Listen到过Talk(音量到 [speechLevel])之后,
  * 连续 [silenceMs] 都Low于 [quietLevel] 就算Speak完;一直没Listen到Talk,[noSpeechMs] 后也停(交出去的是空的,界面Speak没Listen清)。

@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.core.cap.web
 
 /**
- * 一次Web动作前后,本任务的标签有什么变化(页面开了New窗口", "页面关掉了自己", "为腾Location关掉了旧标签),写成给Model的一句Notes。
+ * 一次Web动作前后,本任务的标签有什么变化(页面开了New窗口、页面关掉了自己、为腾Location关掉了旧标签),写成给Model的一句Notes。
  * WebTools只作用于Current标签:Current标签Use了而Model不知道,它会以为点了没反应,or在错的页面Up接着做。
  */
 object TabChanges {
@@ -20,12 +20,12 @@ object TabChanges {
                 if (t.current) " and it is now the current tab: the web_ tools act on it." else "."
         }
         for (t in closed) {
-            val which = if (t.tabId == actedOn) " (the page you acted on)" else " "
+            val which = if (t.tabId == actedOn) " (the page you acted on)" else ""
             val why = when (reason(t.tabId)) {
                 "limit" -> " to stay within the tab limit"
                 "page_closed" -> " by the page itself"
                 "crashed" -> " because it crashed"
-                else -> " "
+                else -> ""
             }
             parts += "Tab ${t.tabId}$which was closed$why."
         }

@@ -125,9 +125,9 @@ class RecommendedTaskStoreTest {
     @Test fun retiredSeedIsRemovedOnlyWhenUntouched() {
         val file = File(tmp.root, "recommended-tasks.json")
         file.writeText(
-            " ""[{"id":"a","title":"Summarize a PDF","prompt":"Summarize the PDF you send into a short digest."}," "" +
-                " ""{"id":"b","title":"Set some alarms","prompt":"Set alarms for 9:40, 9:50 and 10:00 tomorrow morning."}," "" +
-                " ""{"id":"c","title":"我自己的任务","prompt":"Summarize the PDF you send into a short digest."}]" "",
+            """[{"id":"a","title":"Summarize a PDF","prompt":"Summarize the PDF you send into a short digest."},""" +
+                """{"id":"b","title":"Set some alarms","prompt":"Set alarms for 9:40, 9:50 and 10:00 tomorrow morning."},""" +
+                """{"id":"c","title":"我自己的任务","prompt":"Summarize the PDF you send into a short digest."}]""",
         )
         val retired = listOf("Summarize a PDF" to "Summarize the PDF you send into a short digest.")
         val tasks = RecommendedTaskStore(file)
@@ -143,7 +143,7 @@ class RecommendedTaskStoreTest {
 
     @Test fun legacyMarkersStayLiteralAndFillInOptInSurvivesReloadAndEdit() {
         val file = File(tmp.root, "tasks.json")
-        file.writeText(" ""[{"id":"old","title":"旧任务","prompt":"保留{{原样}}"}]" "")
+        file.writeText("""[{"id":"old","title":"旧任务","prompt":"保留{{原样}}"}]""")
         val tasks = RecommendedTaskStore(file)
         tasks.ensureLoaded { emptyList() }
         assertFalse(tasks.tasks.value.single().fillIn)

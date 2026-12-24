@@ -49,7 +49,7 @@ class ScriptStepsTest {
     }
 
     private suspend fun onWeb(web: FakeWebPort) = toolDispatcher(FakeScreen(), web = ScriptWebPort(web)).also {
-        it.execute(Part.ToolCall("n", "web_navigate", " ""{"url":"https://shop.example.com/"}" ""))
+        it.execute(Part.ToolCall("n", "web_navigate", """{"url":"https://shop.example.com/"}"""))
     }
 
     /** 页面Script的子步:经执行入口,Source为 Script;守卫Conclusion攒Down来供断言。 */
@@ -70,7 +70,7 @@ class ScriptStepsTest {
         val s = steps(d)
         val snap = s.run(Part.ToolCall("c1.1", "web_list_elements", "{}")).content
         val sid = snap["snapshotId"]!!.jsonPrimitive.content
-        val tap = s.run(Part.ToolCall("c1.2", "web_tap", " ""{"ref":"@e1","snapshotId":"$sid"}" "")).content
+        val tap = s.run(Part.ToolCall("c1.2", "web_tap", """{"ref":"@e1","snapshotId":"$sid"}""")).content
         assertEquals(JsonPrimitive(true), tap["ok"])
         assertEquals(1, gates) // 只有写Actions过锁屏关卡
         assertTrue(web.calls.any { it.startsWith("tapRef @e1") })
@@ -85,7 +85,7 @@ class ScriptStepsTest {
         val d = onWeb(web)
         val s = steps(d)
         val sid = s.run(Part.ToolCall("c1.1", "web_list_elements", "{}")).content["snapshotId"]!!.jsonPrimitive.content
-        val r = s.run(Part.ToolCall("c1.2", "web_tap", " ""{"ref":"@e2","snapshotId":"$sid"}" "")).content
+        val r = s.run(Part.ToolCall("c1.2", "web_tap", """{"ref":"@e2","snapshotId":"$sid"}""")).content
         assertEquals("confirmation_required", r["error"]!!.jsonPrimitive.content)
         assertEquals(JsonPrimitive(false), r["executed"])
         assertFalse(web.calls.any { it.startsWith("tapRef") })
@@ -102,12 +102,12 @@ class ScriptStepsTest {
             }
         }
         val d = toolDispatcher(FakeScreen(), web = slow)
-        d.execute(Part.ToolCall("n", "web_navigate", " ""{"url":"https://shop.example.com/"}" ""))
+        d.execute(Part.ToolCall("n", "web_navigate", """{"url":"https://shop.example.com/"}"""))
         val s = steps(d)
         val sid = s.run(Part.ToolCall("c1.1", "web_list_elements", "{}")).content["snapshotId"]!!.jsonPrimitive.content
-        val job = launch { s.run(Part.ToolCall("c1.2", "web_tap", " ""{"ref":"@e1","snapshotId":"$sid"}" "")) }
+        val job = launch { s.run(Part.ToolCall("c1.2", "web_tap", """{"ref":"@e1","snapshotId":"$sid"}""")) }
         kotlinx.coroutines.delay(1_000)
-        job.cancel() // Script超时", "任务Cancel:动作已经From
+        job.cancel() // Script超时、任务Cancel:动作已经From
         job.join()
         assertTrue(web.calls.any { it.startsWith("tapRef @e1") })
         assertEquals(listOf("c1.1", "c1.2"), events.filterIsInstance<RunEvent.ToolResult>().map { it.callId })
@@ -119,7 +119,7 @@ class ScriptStepsTest {
         val s = steps(d, g)
         // 同一个动作反复执行不因签名相同而叫停
         var last: JsonObject? = null
-        repeat(14) { last = s.run(Part.ToolCall("c1.$it", "web_tap", " ""{"x":500,"y":50}" "")).content }
+        repeat(14) { last = s.run(Part.ToolCall("c1.$it", "web_tap", """{"x":500,"y":50}""")).content }
         assertTrue(last!!["error"]?.jsonPrimitive?.content != "guard_stopped")
     }
 
@@ -130,11 +130,11 @@ class ScriptStepsTest {
             b.call("tap", buildJsonObject { put("ref", "@e1") })
             b.call("snapshot", JsonObject(emptyMap()))
             b.call("tap", buildJsonObject { put("ref", "@e2") })
-            ScriptRun.Done("\"unreachable\" ")
+            ScriptRun.Done("\"unreachable\"")
         }
         val model = FakeModel(
-            ModelReply(listOf(Part.ToolCall("a", "web_navigate", " ""{"url":"https://shop.example.com/"}" "")), StopReason.ToolUse, null),
-            ModelReply(listOf(Part.ToolCall("b", WEB_SCRIPT_TOOL, " ""{"code":"await vexia_zovex.tap('@e2')"}" "")), StopReason.ToolUse, null),
+            ModelReply(listOf(Part.ToolCall("a", "web_navigate", """{"url":"https://shop.example.com/"}""")), StopReason.ToolUse, null),
+            ModelReply(listOf(Part.ToolCall("b", WEB_SCRIPT_TOOL, """{"code":"await vexia_zovex.tap('@e2')"}""")), StopReason.ToolUse, null),
             com.wangzan101.vexia_zovex.core.testing.answerReply("ok"),
         )
         AgentLoop(model, toolDispatcher(FakeScreen(), web = port), "BASE", sink = sink).run("搜一Down再发")

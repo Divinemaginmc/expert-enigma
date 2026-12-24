@@ -32,13 +32,13 @@ import kotlinx.coroutines.flow.first
 
 class SkydiveTest {
     private fun cmds(vararg c: String) =
-        " ""{"type":"computer.commands","batch_seq":1,"updates":[${c.mapIndexed { i, s -> " ""{"op":"ready","command_id":"c$i","command":$s}" "" }.joinToString(",")}]}" ""
+        """{"type":"computer.commands","batch_seq":1,"updates":[${c.mapIndexed { i, s -> """{"op":"ready","command_id":"c$i","command":$s}""" }.joinToString(",")}]}"""
 
     @Test fun parsesReadyCommandsAndSkipsPreviews() {
-        val ev = SkydiveProtocol.parse(" ""{"type":"computer.commands","updates":[
+        val ev = SkydiveProtocol.parse("""{"type":"computer.commands","updates":[
             {"op":"delta","command_id":"p","command":{"type":"computer.text","text":"x"}},
             {"op":"ready","command_id":"a","command":{"type":"computer.move","x":{"absolute":10},"y":{"relative":-5}}},
-            {"command_id":"b","command":{"type":"computer.key","name":"enter"}}]}" "") as ServerEvent.Commands
+            {"command_id":"b","command":{"type":"computer.key","name":"enter"}}]}""") as ServerEvent.Commands
         assertEquals(listOf("a", "b"), ev.commands.map { it.id })
         assertEquals(Command.Move(Coord(10.0, false), Coord(-5.0, true)), ev.commands[0].command)
         assertEquals(Command.Press("enter"), ev.commands[1].command)
@@ -71,7 +71,7 @@ class SkydiveTest {
         ), screen.calls)
     }
 
-    /** Swipe不甩:按距离Scheduled长", "越到终点越慢,终点停够 HOLD_MS 再抬手;一笔不超过 32 个点。 */
+    /** Swipe不甩:按距离Scheduled长、越到终点越慢,终点停够 HOLD_MS 再抬手;一笔不超过 32 个点。 */
     @Test fun strokesSettleBeforeLift() {
         for (dist in listOf(80, 600, 2000)) {
             val (pts, ms) = SkydiveDriver.settledStroke(listOf(500 to 2000, 500 to 2000 - dist), 120)
@@ -90,14 +90,14 @@ class SkydiveTest {
         assertTrue(long > short)
     }
 
-    /** Cmd+空格(Mac 的 Spotlight)", "主页键Use成这块屏自己的桌面。 */
+    /** Cmd+空格(Mac 的 Spotlight)、主页键Use成这块屏自己的桌面。 */
     @Test fun cmdSpaceMeansSearch() = runBlocking {
         val screen = FakeScreen()
         val shown = mutableListOf<Boolean>()
         val d = SkydiveDriver(screen, 540, 1200, 1080, 2400) { search -> shown += search; ActionResult.Ok() }
         assertEquals(null, d.execute(Command.Press("cmd+space")))
         assertEquals(null, d.execute(Command.Key("home")))
-        val hotkey = " ""{"type":"computer.hotkey","name":"spotlight"}" ""
+        val hotkey = """{"type":"computer.hotkey","name":"spotlight"}"""
         assertEquals(null, d.execute((SkydiveProtocol.parse(cmds(hotkey)) as ServerEvent.Commands).commands.single().command))
         assertEquals("unsupported_key", d.execute(Command.Hotkey("dictation")))
         assertEquals(listOf(true, false, true), shown)
@@ -131,7 +131,7 @@ class SkydiveTest {
         assertEquals(listOf("type null null a", "type null null A", "type null null +", "type null null -", "back", "key 62"), base.calls)
     }
 
-    /** 真机Up抓到的写法:组合键是 hold", "press", "release 三条,字符在 character 里。 */
+    /** 真机Up抓到的写法:组合键是 hold、press、release 三条,字符在 character 里。 */
     @Test fun heldKeysMakeShortcutsUntilReleased() = runBlocking {
         val chords = mutableListOf<Int>()
         val base = FakeScreen()
@@ -141,22 +141,22 @@ class SkydiveTest {
         val searches = mutableListOf<Boolean>()
         val d = SkydiveDriver(able, 540, 1200, 1080, 2400) { searches += it; ActionResult.Ok() }
         suspend fun run(vararg c: String) = (SkydiveProtocol.parse(cmds(*c)) as ServerEvent.Commands).commands.map { d.execute(it.command) }
-        val cmd = " ""{"type":"computer.hold","key":"cmd"}" ""
-        val a = " ""{"type":"computer.press","character":"a"}" ""
-        val release = " ""{"type":"computer.release"}" ""
+        val cmd = """{"type":"computer.hold","key":"cmd"}"""
+        val a = """{"type":"computer.press","character":"a"}"""
+        val release = """{"type":"computer.release"}"""
         assertEquals(listOf(null, null, null, null), run(cmd, a, release, a))
         assertEquals(listOf(29), chords)
         assertEquals(listOf("type null null a"), base.calls)
-        run(cmd, " ""{"type":"computer.press","key":"space"}" "", release, cmd, " ""{"type":"computer.press","character":" "}" "", release)
+        run(cmd, """{"type":"computer.press","key":"space"}""", release, cmd, """{"type":"computer.press","character":" "}""", release)
         assertEquals(listOf(true, true), searches)
         // 按住之后被打断,release 没来:Down一次Press key不能变成Fast捷键
         run(cmd); d.letGo(); run(a)
         assertEquals(listOf(29), chords)
         // 松开键不是Swipe,松开拖动才是
         run(cmd, release); assertEquals(false, d.releasedDrag)
-        run(" ""{"type":"computer.drag"}" "", " ""{"type":"computer.move","y":{"relative":-300}}" "", release); assertEquals(true, d.releasedDrag)
+        run("""{"type":"computer.drag"}""", """{"type":"computer.move","y":{"relative":-300}}""", release); assertEquals(true, d.releasedDrag)
         // 当字符发来的Use行是Enter
-        base.calls.clear(); run(" ""{"type":"computer.press","character":"\n"}" ""); assertEquals(listOf("key 66"), base.calls)
+        base.calls.clear(); run("""{"type":"computer.press","character":"\n"}"""); assertEquals(listOf("key 66"), base.calls)
     }
 
     @Test fun doubleClickUsesTheScreensOwnDoubleTap() = runBlocking {
@@ -176,11 +176,11 @@ class SkydiveTest {
         assertTrue(SkydiveProtocol.isNewer("26.1217.1002610", "26.1212.21740"))
         assertTrue(SkydiveProtocol.isNewer("27.1", "26.1217.1002610"))
         assertTrue(!SkydiveProtocol.isNewer("26.1217", "26.1217.0"))
-        assertEquals("26.1301.5", SkydiveProtocol.parseClientVersion(" ""{"client_version":"26.1301.5","later":1}" ""))
-        assertEquals(null, SkydiveProtocol.parseClientVersion(" ""{"client_version":"x\ny"}" ""))
+        assertEquals("26.1301.5", SkydiveProtocol.parseClientVersion("""{"client_version":"26.1301.5","later":1}"""))
+        assertEquals(null, SkydiveProtocol.parseClientVersion("""{"client_version":"x\ny"}"""))
         assertEquals(null, SkydiveProtocol.parseClientVersion("<html>"))
         // 仓库里那份不能比Built in的旧
-        val file = generateSequence(java.io.File(" ").absoluteFile) { it.parentFile }.map { java.io.File(it, "docs/skydive-client.json") }.first { it.exists() }
+        val file = generateSequence(java.io.File("").absoluteFile) { it.parentFile }.map { java.io.File(it, "docs/skydive-client.json") }.first { it.exists() }
         val published = SkydiveProtocol.parseClientVersion(file.readText())!!
         assertTrue(!SkydiveProtocol.isNewer(SkydiveProtocol.CLIENT_VERSION, published))
     }
@@ -189,8 +189,8 @@ class SkydiveTest {
     @Test fun clientVersionFallsThroughMirrorsAndIsRemembered() = runBlocking {
         val server = MockWebServer()
         server.enqueue(MockResponse().setResponseCode(404))
-        server.enqueue(MockResponse().setBody(" ""{"client_version":"99.1.1"}" ""))
-        server.enqueue(MockResponse().setBody(" ""{"client_version":"99.1.1"}" ""))
+        server.enqueue(MockResponse().setBody("""{"client_version":"99.1.1"}"""))
+        server.enqueue(MockResponse().setBody("""{"client_version":"99.1.1"}"""))
         server.start()
         var saved: String? = "1.0"
         val urls = mutableListOf("/a", "/b").map { server.url(it).toString() }
@@ -207,7 +207,7 @@ class SkydiveTest {
         for (accepted in listOf(true, false)) {
             val server = MockWebServer()
             server.enqueue(MockResponse().setResponseCode(403).setBody("old"))
-            server.enqueue(if (accepted) MockResponse().setResponseCode(201).setBody(" ""{"session":{"id":"s1"},"transport":{"sdp":"answer"}}" "")
+            server.enqueue(if (accepted) MockResponse().setResponseCode(201).setBody("""{"session":{"id":"s1"},"transport":{"sdp":"answer"}}""")
                 else MockResponse().setResponseCode(403).setBody("no access"))
             server.start()
             val link = FakeLink()
@@ -217,7 +217,7 @@ class SkydiveTest {
                 override suspend fun newerClientVersion() = "99.1.1"
                 override suspend fun open(): SkydiveLink = link
             }
-            link.messages.send(cmds(" ""{"type":"computer.stop"}" ""))
+            link.messages.send(cmds("""{"type":"computer.stop"}"""))
             val out = SkydiveSession(port, FakeScreen(), url = server.url("/sd").toString()).run("x", 5_000)
             assertEquals(if (accepted) SkydiveEnd.Done else SkydiveEnd.NotEligible, out.end)
             if (!accepted) assertTrue(out.error!!.contains("no access"))
@@ -230,7 +230,7 @@ class SkydiveTest {
 
     @Test fun sessionRunsUntilStopAndAcks() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setResponseCode(201).setBody(" ""{"session":{"id":"s1"},"transport":{"sdp":"answer"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(201).setBody("""{"session":{"id":"s1"},"transport":{"sdp":"answer"}}"""))
         server.start()
         val link = FakeLink()
         val port = object : SkydivePort {
@@ -238,8 +238,8 @@ class SkydiveTest {
             override suspend fun credentials(fresh: Boolean) = SkydiveCredentials("tok", "acc")
             override suspend fun open(): SkydiveLink = link
         }
-        link.messages.send(cmds(" ""{"type":"computer.click","x":10,"y":20}" ""))
-        link.messages.send(cmds(" ""{"type":"computer.stop"}" ""))
+        link.messages.send(cmds("""{"type":"computer.click","x":10,"y":20}"""))
+        link.messages.send(cmds("""{"type":"computer.stop"}"""))
         val out = SkydiveSession(port, FakeScreen(), url = server.url("/realtime/sd").toString()).run("OpenSettings", 10_000)
         assertEquals(SkydiveEnd.Done, out.end)
         assertEquals(2, out.executed)
@@ -248,7 +248,7 @@ class SkydiveTest {
         assertEquals("acc", req.getHeader("ChatGPT-Account-ID"))
         // Server端按客户端Versions放行,漏发orRename chat都会被当成NonePermissions
         assertEquals(SkydiveProtocol.CLIENT_VERSION, req.getHeader("OAI-Client-Version"))
-        assertTrue(req.body.readUtf8().contains("\"platform\":\"macos\" "))
+        assertTrue(req.body.readUtf8().contains("\"platform\":\"macos\""))
         assertEquals("answer", link.answer.await())
         assertTrue(link.sent[0].contains("input.text.append") && link.sent[0].contains("OpenSettings"))
         // 先Speak明这是安卓Phone:点了Input框直接Type,不会有键盘和光标
@@ -274,7 +274,7 @@ class SkydiveTest {
     /** 首次未建屏时先 ensureDisplay 再 peek/open,拿到真实屏幕尺寸并Works开流执行Instructions。 */
     @Test fun sessionEnsuresDisplayBeforeOpeningAndReadsRealSize() = runBlocking {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setResponseCode(201).setBody(" ""{"session":{"id":"s1"},"transport":{"sdp":"answer"}}" ""))
+        server.enqueue(MockResponse().setResponseCode(201).setBody("""{"session":{"id":"s1"},"transport":{"sdp":"answer"}}"""))
         server.start()
         val fake = FakeScreen()
         val order = mutableListOf<String>()
@@ -300,8 +300,8 @@ class SkydiveTest {
                 return link
             }
         }
-        link.messages.send(cmds(" ""{"type":"computer.click","x":10,"y":20}" ""))
-        link.messages.send(cmds(" ""{"type":"computer.stop"}" ""))
+        link.messages.send(cmds("""{"type":"computer.click","x":10,"y":20}"""))
+        link.messages.send(cmds("""{"type":"computer.stop"}"""))
         val out = SkydiveSession(port, screen, url = server.url("/realtime/sd").toString()).run("OpenSettings", 10_000)
         assertEquals(SkydiveEnd.Done, out.end)
         assertEquals(2, out.executed)
@@ -327,7 +327,7 @@ class SkydiveTest {
         }
         val http = OkHttpClient.Builder().addInterceptor { chain ->
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(201).message("Created")
-                .body(" ""{"session":{"id":"s1"},"transport":{"sdp":"answer"}}" "".toResponseBody("application/json".toMediaType())).build()
+                .body("""{"session":{"id":"s1"},"transport":{"sdp":"answer"}}""".toResponseBody("application/json".toMediaType())).build()
         }.build()
         val links = ArrayDeque<FakeLink>()
         val port = object : SkydivePort {
@@ -340,7 +340,7 @@ class SkydiveTest {
             }
         }
         val dispatcher = toolDispatcher(screen, skydive = port)
-        val call = Part.ToolCall("c1", "skydive_operate", " ""{"goal":"OpenSettings"}" "")
+        val call = Part.ToolCall("c1", "skydive_operate", """{"goal":"OpenSettings"}""")
 
         // Phone未就绪:不尝试开流,按既有 phone_unavailable 语义Back
         val unavailable = dispatcher.execute(call)
@@ -354,8 +354,8 @@ class SkydiveTest {
         // 首次未建屏Ready:按需就绪Virtual display并DoneActions
         available = true
         val first = FakeLink().apply {
-            messages.send(cmds(" ""{"type":"computer.click","x":10,"y":20}" ""))
-            messages.send(cmds(" ""{"type":"computer.stop"}" ""))
+            messages.send(cmds("""{"type":"computer.click","x":10,"y":20}"""))
+            messages.send(cmds("""{"type":"computer.stop"}"""))
         }
         links += first
         val ok1 = dispatcher.execute(call)
@@ -367,9 +367,9 @@ class SkydiveTest {
         assertEquals(listOf("tapXY 20 40"), fake.calls)
 
         // 已建屏Works路径回归
-        val second = FakeLink().apply { messages.send(cmds(" ""{"type":"computer.stop"}" "")) }
+        val second = FakeLink().apply { messages.send(cmds("""{"type":"computer.stop"}""")) }
         links += second
-        val ok2 = dispatcher.execute(Part.ToolCall("c2", "skydive_operate", " ""{"goal":"ResumeActions"}" ""))
+        val ok2 = dispatcher.execute(Part.ToolCall("c2", "skydive_operate", """{"goal":"ResumeActions"}"""))
         assertEquals("true", ok2.content["ok"]!!.jsonPrimitive.content)
         assertEquals("done", ok2.content["end"]!!.jsonPrimitive.content)
         assertEquals(2, opens)
@@ -405,7 +405,7 @@ class SkydiveLiveTest {
     /** 它做完不一定发 computer.stop:在做时一阵NoneNewInstructions,就回到「等YouSpeak」;Stop之后它再发的Instructions不执行。 */
     @Test fun quietAfterWorkMeansDoneAndStopSkipsCommands() = kotlinx.coroutines.runBlocking {
         val server = okhttp3.mockwebserver.MockWebServer()
-        server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(201).setBody(" ""{"session":{"id":"s"},"transport":{"sdp":"a"}}" ""))
+        server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(201).setBody("""{"session":{"id":"s"},"transport":{"sdp":"a"}}"""))
         server.start()
         val link = Link()
         val screen = com.wangzan101.vexia_zovex.core.tool.FakeScreen()
@@ -420,7 +420,7 @@ class SkydiveLiveTest {
         // 连Up先发一条PhoneSpeak明(点了Input框直接Type,不会有键盘和光标),然后才是User的话
         org.junit.Assert.assertTrue(link.sent[0].contains("Android phone") && link.sent[0].contains("no text cursor"))
         live.say("open settings")
-        val cmd = " ""{"type":"computer.commands","updates":[{"op":"ready","command_id":"c1","command":{"type":"computer.click","x":10,"y":20}}]}" ""
+        val cmd = """{"type":"computer.commands","updates":[{"op":"ready","command_id":"c1","command":{"type":"computer.click","x":10,"y":20}}]}"""
         link.messages.send(cmd)
         kotlinx.coroutines.withTimeout(3000) { live.state.first { it == SkydiveLive.State.Idle(done = true) } }
         org.junit.Assert.assertEquals(listOf("tapXY 20 40"), screen.calls)
@@ -433,7 +433,7 @@ class SkydiveLiveTest {
     }
 
     /**
-     * 取令牌时要Refresh,Refresh遇UpOffline", "令牌API type 5xx 这类不是「要Sign in again」的Error:按连不Up处理(Ended/Failed", "带着原因),
+     * 取令牌时要Refresh,Refresh遇UpOffline、令牌API type 5xx 这类不是「要Sign in again」的Error:按连不Up处理(Ended/Failed、带着原因),
      * 不能让异常从 start() 飞出去——Realtime操控页的 connect 协程None异常处理器,飞出去就是崩溃(任务那条路外面有 ToolDispatcher 兜着)。
      */
     @Test fun tokenRefreshFailureEndsAsFailedInsteadOfEscaping() = runBlocking {

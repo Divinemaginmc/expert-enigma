@@ -103,7 +103,7 @@ class OnDeviceSttAdapter(
                 currentCoroutineContext().ensureActive()
                 throw VoiceModelError.OnDeviceFailed("On-device recognition was cancelled", e)
             } catch (e: Exception) {
-                // Audio解不开", "选LanguageError等意外:也算本机Error,一定能UseNext match(否则会被当成协议错误停在这里)
+                // Audio解不开、选LanguageError等意外:也算本机Error,一定能UseNext match(否则会被当成协议错误停在这里)
                 throw VoiceModelError.OnDeviceFailed("On-device recognition failed: ${e.message}", e)
             }
         }
@@ -111,7 +111,7 @@ class OnDeviceSttAdapter(
 
     /**
      * Files不在([OnDeviceSttException.Kind.Missing])只有Package这时真的没装才Speak「Needs download」;
-     * Package还装着(Model被释放", "UseVersions时正在Speech input)就是这一次本机Error,UseNext match,不让User去Download again。
+     * Package还装着(Model被释放、UseVersions时正在Speech input)就是这一次本机Error,UseNext match,不让User去Download again。
      */
     private fun mapped(error: OnDeviceSttException, entry: VoicePackEntry): VoiceModelError =
         if (error.kind == OnDeviceSttException.Kind.Missing && store.installedAny(entry) != null) {

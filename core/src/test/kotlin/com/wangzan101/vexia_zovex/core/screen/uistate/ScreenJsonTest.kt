@@ -14,12 +14,12 @@ import org.junit.Test
 class ScreenJsonTest {
     private val box = UiElement("@e1", "checkbox", "记住我", 100, 100, listOf(0, 0, 100, 100), null, true, false, false,
         focused = true, states = setOf(UiStates.DISABLED, UiStates.CHECKED))
-    private val field = UiElement("@e2", "textbox", " ", 100, 300, listOf(0, 200, 100, 400), null, false, true, false, secret = true)
+    private val field = UiElement("@e2", "textbox", "", 100, 300, listOf(0, 200, 100, 400), null, false, true, false, secret = true)
     private val link = UiElement("@e3", "link", "Details", 100, 500, listOf(0, 450, 100, 550), null, true, false, false, href = "/item/9")
-    private val list = UiElement("@e4", "list", " ", 100, 800, listOf(0, 600, 999, 999), null, false, false, true)
+    private val list = UiElement("@e4", "list", "", 100, 800, listOf(0, 600, 999, 999), null, false, false, true)
 
-    /** 只能Long-pressing的列表行:自己没字", "不可点(#1242 起也建条目", "拿编号)。 */
-    private val row = UiElement("@e5", "View", " ", 100, 650, listOf(0, 600, 999, 700), null, false, false, false, longClickable = true)
+    /** 只能Long-pressing的列表行:自己没字、不可点(#1242 起也建条目、拿编号)。 */
+    private val row = UiElement("@e5", "View", "", 100, 650, listOf(0, 600, 999, 700), null, false, false, false, longClickable = true)
 
     private fun shot(windows: List<UiWindowTree>) =
         ScreenSnapshot("s1", null, listOf(box, field, link, list), 1000, 1000, windows = windows)
@@ -36,7 +36,7 @@ class ScreenJsonTest {
         assertEquals(0, hidden)
         val e = els.single().jsonObject
         assertEquals("@e5", e.flag("ref"))
-        assertEquals(" ", e.flag("name"))
+        assertEquals("", e.flag("name"))
         assertNull(e["longClickable"])
     }
 
@@ -46,7 +46,7 @@ class ScreenJsonTest {
     }
 
     @Test fun longClickableAloneIsNotInformationForEffectJudgments() {
-        // 效果判定", "质量判定照旧不看它:带Long-pressing的列表里每一行的父节点都算进去,元素数会翻倍", "门槛跟着变
+        // 效果判定、质量判定照旧不看它:带Long-pressing的列表里每一行的父节点都算进去,元素数会翻倍、门槛跟着变
         assertFalse(row.meaningful)
     }
 

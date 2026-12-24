@@ -14,7 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Read notifications页只留开关和Status", "Which apps to read", "页尾一句;归纳出的东西", "DetailedSpeak明", "用法", "敏感类推断", "Up限", "诊断都不在这页。 */
+/** Read notifications页只留开关和Status、Which apps to read、页尾一句;归纳出的东西、DetailedSpeak明、用法、敏感类推断、Up限、诊断都不在这页。 */
 @RunWith(AndroidJUnit4::class)
 class ProactiveScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()

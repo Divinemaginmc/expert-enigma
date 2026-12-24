@@ -25,7 +25,7 @@ class TaskRelockTest {
         c.unlocked(3)
         // Wait期间主屏有New交互:先等空闲,不按旧基线锁
         assertEquals(TaskRelock.Decision.WAIT_IDLE, c.decide(runsRemain = false, locked = false, interactions = 4, canLock = true))
-        // 空闲期里交互又变了:不接受", "义务还在
+        // 空闲期里交互又变了:不接受、义务还在
         assertFalse(c.acceptIdle(start = 4, current = 5))
         assertTrue(c.hasPending())
         // 空闲期Until交互没再变:接受此刻的计数为New基线

@@ -49,7 +49,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 private const val CARD_STEPS_SHOWN = 6
 
 /**
- * 前台派出的每件事在发起它那一轮Down面一张卡片(行 key 见 [deskCardKey]),画法见 [TaskCard]", "[TaskDoneRow]。
+ * 前台派出的每件事在发起它那一轮Down面一张卡片(行 key 见 [deskCardKey]),画法见 [TaskCard]、[TaskDoneRow]。
  * 卡片按 [DeskTaskView] 画:步骤是任务实际做过的事(见 [deskActionSteps]),Needs you时问题和按钮在卡里([DeskNeedCard] 内嵌)。
  */
 internal fun LazyListScope.deskTaskCards(
@@ -85,9 +85,9 @@ private fun DeskTaskCard(view: DeskTaskView, key: String, reduceMotion: Boolean,
 }
 
 /**
- * 一件On it的任务的卡片(前台派出的", "没经前台直接开跑的都是它):在做", "Queue时是Status点", "Name", "此刻这一句和Time taken,
+ * 一件On it的任务的卡片(前台派出的、没经前台直接开跑的都是它):在做、Queue时是Status点、Name、此刻这一句和Time taken,
  * 有步骤时点卡头ExpandRecent几步。[line] 为 null 时写Recent做的那一步,还没做事写「Preparing」;[onLine] 给了时这一句点得动。
- * 只有Needs you时带颜色:橙点", "橙描边", "橙字,[need] 是卡里内嵌的问题和按钮。底Down「Stop」「See how it went」;[onDetail] 为 null 时不给「See how it went」。
+ * 只有Needs you时带颜色:橙点、橙描边、橙字,[need] 是卡里内嵌的问题和按钮。底Down「Stop」「See how it went」;[onDetail] 为 null 时不给「See how it went」。
  */
 @Composable
 internal fun TaskCard(
@@ -126,7 +126,7 @@ internal fun TaskCard(
                 Text(
                     line ?: steps.lastOrNull()?.text ?: stringResource(R.string.desk_card_preparing),
                     Modifier.padding(top = 1.dp).then(onLine?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier),
-                    // 此刻这一步是任务写的原话(App 名", "Title都在),最多折两行
+                    // 此刻这一步是任务写的原话(App 名、Title都在),最多折两行
                     style = TrayText, color = if (waiting) c.warn else c.ink2,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
@@ -171,7 +171,7 @@ internal fun TaskCard(
     }
 }
 
-/** 办完的一件收成灰色一行:✓/✕ Name · 结局,Right边「See how it went」;Steps", "Time taken在过程页里看,长Name也不会把结局挤掉。 */
+/** 办完的一件收成灰色一行:✓/✕ Name · 结局,Right边「See how it went」;Steps、Time taken在过程页里看,长Name也不会把结局挤掉。 */
 @Composable
 internal fun TaskDoneRow(title: String, phase: DeskTaskPhase, key: String, onDetail: (() -> Unit)?) {
     val c = VexiaZovexTheme.colors
@@ -205,7 +205,7 @@ internal fun deskActionSteps(
 ): List<DeskStep> {
     if (activities.isEmpty()) return emptyList()
     val startedAt = activities.groupBy { it.step }.mapValues { (_, list) -> list.first().atMs }
-    val ex = Exchange(" ", emptyList(), ExchangeStatus.Working, live = true, activities = activities)
+    val ex = Exchange("", emptyList(), ExchangeStatus.Working, live = true, activities = activities)
     // ToolLabels 不认识的Tools会原样Back内部Name。
     val rows = ChatReduce.rows(ex, { name -> toolLabel(name).takeUnless { it == name } ?: tr(R.string.confirm_other) }, appLabel)
     return rows.mapNotNull { row ->

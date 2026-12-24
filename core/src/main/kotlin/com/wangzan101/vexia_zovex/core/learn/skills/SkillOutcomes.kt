@@ -13,7 +13,7 @@ import com.wangzan101.vexia_zovex.core.agent.TaskState
 enum class SkillResult { verified, unverified, failed, verifier_rejected, unreviewed }
 
 /**
- * 结果卡片Down的SkillsNotes:「Vexia Zovex Learned一项Skills:… · Take a look」([draftId])", "
+ * 结果卡片Down的SkillsNotes:「Vexia Zovex Learned一项Skills:… · Take a look」([draftId])、
  * 「这项SkillsRecent不灵,先停用了 · Restore · Delete」([suspended] 是Skills名);
  * 「一条记住的Actions路线停用了 · Restore · Delete」([route] 是路线的编号)。
  */
@@ -31,7 +31,7 @@ object SkillOutcomes {
     /**
      * 追加一次结果并只留Recent [KEEP] 次;按规则可能转为停用。
      * 试用和正式用同一套停用门槛:只在「照着做被Sent back by the check」or「Recent几次里有多次不灵」时才停用。
-     * 试用Skills一次 [SkillResult.failed] 不再直接停用——一次Error可能是任务别处的问题(Steps用完", "Discard),
+     * 试用Skills一次 [SkillResult.failed] 不再直接停用——一次Error可能是任务别处的问题(Steps用完、Discard),
      * Speak明不了Skills本身不灵,误停用还会把「Could not finish it」挂到根本没跑过的SkillsUp(见 #569)。
      */
     fun record(s: PersonalSkill, r: SkillResult, followed: Boolean): PersonalSkill {
@@ -55,9 +55,9 @@ object SkillOutcomes {
 
     /**
      * 任务结局对应的结果;Cancel的不记(null)。[outcome] 是交出Answer后判的结局([RunOutcome]):
-     * Answer如实SpeakCould not finish it", "只办了一部分的算 failed;没判成的不Speak明Skills灵不灵,算 unreviewed;
+     * Answer如实SpeakCould not finish it、只办了一部分的算 failed;没判成的不Speak明Skills灵不灵,算 unreviewed;
      * 办成的按 [LearnGate] 算 verified(没跑Check也算),Check跑过却没Pass的算 unverified;
-     * Error的只有Discard", "Steps用完算 failed,ModelError", "环境出问题", "Actions保护Stop", "进程Interrupt", "Token 预算用完的算 unreviewed。
+     * Error的只有Discard、Steps用完算 failed,ModelError、环境出问题、Actions保护Stop、进程Interrupt、Token 预算用完的算 unreviewed。
      */
     fun resultOf(end: TaskState, outcome: RunOutcome): SkillResult? = when (end) {
         is TaskState.Succeeded -> when {
@@ -71,7 +71,7 @@ object SkillOutcomes {
         is TaskState.Failed -> when {
             VERIFIER_REJECTED_MARK in end.reason -> SkillResult.verifier_rejected
             end.kind == FailKind.GaveUp || end.kind == FailKind.StepLimit -> SkillResult.failed
-            // ModelError", "Runtime出问题", "Actions保护Stop", "进程Interrupt", "Token 预算orScheduled task运行Time用完:和照着做灵不灵None关(#569)
+            // ModelError、Runtime出问题、Actions保护Stop、进程Interrupt、Token 预算orScheduled task运行Time用完:和照着做灵不灵None关(#569)
             else -> SkillResult.unreviewed
         }
         else -> null

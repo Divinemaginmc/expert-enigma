@@ -23,7 +23,7 @@ class CapsuleCardModelTest {
     @get:Rule val texts = EnglishTexts()
 
     private fun card(
-        key: String, state: TaskState, kind: CapsuleKind = CapsuleKind.Running, line: String = " ", ahead: Int = 0, behind: Int = 0,
+        key: String, state: TaskState, kind: CapsuleKind = CapsuleKind.Running, line: String = "", ahead: Int = 0, behind: Int = 0,
         exchange: Exchange? = null, onScreen: Boolean = true,
     ) = CardRun(CapsuleRun(key, "c-$key", state, goal = "目标$key", exchange = exchange, onScreen = onScreen), kind, line, ahead = ahead, behind = behind)
 
@@ -42,7 +42,7 @@ class CapsuleCardModelTest {
         val kept = KeptPage(3, "c-k", "r-k", "Play课程", "course.example.com", null, null, 0, 7_200_000)
         val v = CapsuleCards.of(emptyList(), null, idle = CardView.Chat("c-x"), kept = kept)
         assertEquals(CardView.Kept(kept), v)
-        // 卡片UpNoneInput框", "NoneStop;「Open chat」去它From的Conversations
+        // 卡片UpNoneInput框、NoneStop;「Open chat」去它From的Conversations
         assertNull(CapsuleCards.input(v!!))
         assertNull(CapsuleCards.stopKey(v))
         assertEquals("c-k", CapsuleCards.conversationOf(v))
@@ -56,7 +56,7 @@ class CapsuleCardModelTest {
     }
 
     @Test fun severalRunsShowOnlyTheFirstInImportanceOrder() {
-        // 按 cardRuns 的先后(Needs you", "Running", "刚Until)只取第一件,None列表
+        // 按 cardRuns 的先后(Needs you、Running、刚Until)只取第一件,None列表
         val need = card("n", TaskState.WaitingInput("几点？"), CapsuleKind.NeedAnswer)
         val done = card("d", TaskState.Succeeded("OK了"), CapsuleKind.Done)
         assertEquals("n", keyOf(CapsuleCards.of(listOf(need, card("a", running), done))))
@@ -78,7 +78,7 @@ class CapsuleCardModelTest {
         )
         for ((s, k) in waits) {
             assertTrue("$s on screen", CapsuleCards.of(listOf(card("a", s, k)), null) is CardView.Detail)
-            // 纯Chat(NoneVirtual display", "没开Web)同样的Status是Conversations卡片
+            // 纯Chat(NoneVirtual display、没开Web)同样的Status是Conversations卡片
             val chat = CapsuleCards.of(listOf(card("a", s, k, onScreen = false)), null) as CardView.Chat
             assertEquals("c-a", chat.target)
             assertEquals(CapsuleCards.content(card("a", s, k)), chat.content)
@@ -86,7 +86,7 @@ class CapsuleCardModelTest {
     }
 
     @Test fun finishedAppTaskIsAChatCard() {
-        // Actions过 App", "办完回了话:按此刻的Status,是Conversations卡片(画面还没放掉也一样)
+        // Actions过 App、办完回了话:按此刻的Status,是Conversations卡片(画面还没放掉也一样)
         for ((s, k) in listOf(
             TaskState.Succeeded("OK了") to CapsuleKind.Done,
             TaskState.Failed("没找到", FailKind.GaveUp) to CapsuleKind.Failed,
@@ -112,7 +112,7 @@ class CapsuleCardModelTest {
     // ---------- 每种Status放什么 ----------
 
     @Test fun workingListsAllStepsEndingWithTheCurrentLine() {
-        val ex = Exchange("g", listOf("Open购物", "点Search框", "Input牙膏", "看结果").map { StepRow(1, it, " ", StepState.Ok) }, ExchangeStatus.Working, live = true)
+        val ex = Exchange("g", listOf("Open购物", "点Search框", "Input牙膏", "看结果").map { StepRow(1, it, "", StepState.Ok) }, ExchangeStatus.Working, live = true)
         assertEquals(listOf("Open购物", "点Search框", "Input牙膏", "看结果", "挑销量High的"), CapsuleCards.steps(ex, "挑销量High的"))
         // 此刻那句就是Last一步:不重复
         assertEquals(listOf("Open购物", "点Search框", "Input牙膏", "看结果"), CapsuleCards.steps(ex, "看结果"))
@@ -137,14 +137,14 @@ class CapsuleCardModelTest {
         val s = TaskState.WaitingConfirmation(ConfirmationRequest(IrrevAction.order, "店", "两支牙膏", "¥19.9", "com.shop"))
         val ex = Exchange("g", emptyList(), ExchangeStatus.NeedsConfirmation("Needed your OK：Place order", "在 购物\n金额：¥19.9", 42), live = true)
         assertEquals(CardContent.Confirm("Needed your OK：Place order", "在 购物\n金额：¥19.9", 42), CapsuleCards.content(card("a", s, CapsuleKind.NeedConfirm, exchange = ex)))
-        // None yet这一问一答时也能Approve:编号和Conversations页", "Notifications用的同一个
+        // None yet这一问一答时也能Approve:编号和Conversations页、Notifications用的同一个
         val raw = CapsuleCards.content(card("a", s, CapsuleKind.NeedConfirm)) as CardContent.Confirm
         assertEquals(ConfirmationNotifier.requestKey(s), raw.key)
         assertTrue(raw.body.contains("金额：¥19.9"))
     }
 
     @Test fun questionHeldAndResults() {
-        assertEquals(CardContent.Question("要哪个？", listOf("Large", "Small")), CapsuleCards.content(card("a", TaskState.WaitingInput(" 要哪个？ ", listOf("Large", " ", "Small")))))
+        assertEquals(CardContent.Question("要哪个？", listOf("Large", "Small")), CapsuleCards.content(card("a", TaskState.WaitingInput(" 要哪个？ ", listOf("Large", "", "Small")))))
         assertEquals(CardContent.Question("几点？", emptyList()), CapsuleCards.content(card("a", TaskState.WaitingInput("几点？"))))
         assertEquals(CardContent.Held("Queued", true), CapsuleCards.content(card("a", TaskState.Held(GateReason("q", "Queued", resumable = true)))))
         assertEquals(CardContent.Held("On hold", false), CapsuleCards.content(card("a", TaskState.Held(GateReason("q")))))
@@ -154,7 +154,7 @@ class CapsuleCardModelTest {
     }
 
     @Test fun workingStepsAreCappedKeepingTheNewest() {
-        val ex = Exchange("g", (1..80).map { StepRow(1, "第 $it 步", " ", StepState.Ok) }, ExchangeStatus.Working, live = true)
+        val ex = Exchange("g", (1..80).map { StepRow(1, "第 $it 步", "", StepState.Ok) }, ExchangeStatus.Working, live = true)
         val steps = CapsuleCards.steps(ex, "Thinking of the next step")
         assertEquals(CapsuleCards.STEPS, steps.size)
         assertEquals("第 32 步", steps.first())
@@ -163,9 +163,9 @@ class CapsuleCardModelTest {
 
     @Test fun screenOnlyBesideWorkTakeoverAndHeld() {
         assertTrue(CapsuleCards.showsScreen(CardContent.Working(emptyList())))
-        assertTrue(CapsuleCards.showsScreen(CardContent.Takeover(" ", " ", null, true)))
-        assertTrue(CapsuleCards.showsScreen(CardContent.Held(" ", false)))
-        assertTrue(!CapsuleCards.showsScreen(CardContent.Question(" ", emptyList())))
+        assertTrue(CapsuleCards.showsScreen(CardContent.Takeover("", "", null, true)))
+        assertTrue(CapsuleCards.showsScreen(CardContent.Held("", false)))
+        assertTrue(!CapsuleCards.showsScreen(CardContent.Question("", emptyList())))
         assertTrue(!CapsuleCards.showsScreen(CardContent.Result(CapsuleKind.Done)))
     }
 
@@ -178,7 +178,7 @@ class CapsuleCardModelTest {
         assertEquals(CardInputKind.Answer, inputOf(TaskState.WaitingInput("几点？", listOf("8 点")), CapsuleKind.NeedAnswer))
         assertEquals(CardInputKind.Continue, inputOf(TaskState.Succeeded("OK了"), CapsuleKind.Done))
         assertEquals(CardInputKind.Continue, inputOf(TaskState.Failed("x", FailKind.Model), CapsuleKind.Failed))
-        // 要You接管", "Needed your OK时先处理那件事,不给Input框
+        // 要You接管、Needed your OK时先处理那件事,不给Input框
         assertNull(inputOf(TaskState.WaitingTakeover("login", "Sign in"), CapsuleKind.NeedTakeover))
         val confirm = TaskState.WaitingConfirmation(ConfirmationRequest(IrrevAction.send, "张三", "Tomorrow见", null, "com.chat"))
         assertNull(inputOf(confirm, CapsuleKind.NeedConfirm))
@@ -192,7 +192,7 @@ class CapsuleCardModelTest {
     @Test fun afterSendingTheCardFollowsThatConversation() {
         val done = card("a", TaskState.Succeeded("OK了"), CapsuleKind.Done)
         val other = card("b", running)
-        // 发完话", "New任务还没起来:跟着的Conversations里只有Until的那件
+        // 发完话、New任务还没起来:跟着的Conversations里只有Until的那件
         assertEquals("a", keyOf(CapsuleCards.of(listOf(other, done), follow = "c-a")))
         // New任务起来了:Running的优先
         val again = card("a2", running).let { it.copy(run = it.run.copy(conversationId = "c-a")) }
@@ -211,20 +211,20 @@ class CapsuleCardModelTest {
     }
 
     /**
-     * User此刻在的Conversations比别的Conversations里已Until", "还挂着的那件优先:否则在Conversations页New开一个Conversations以后,点开胶囊还是那个旧Conversations的结果卡片。
+     * User此刻在的Conversations比别的Conversations里已Until、还挂着的那件优先:否则在Conversations页New开一个Conversations以后,点开胶囊还是那个旧Conversations的结果卡片。
      * 同一Conversations里刚Until的照旧算它的,Running task照旧优先。
      */
     @Test fun idleCardOfTheConversationOnScreenBeatsAnEndedRunFromAnother() {
         val ended = card("a", TaskState.Succeeded("OK了"), CapsuleKind.Done)
         val fresh = CardView.Chat(null, fresh = true, current = true)
         assertEquals(fresh, CapsuleCards.of(listOf(ended), null, idle = fresh))
-        // New chatSend去了", "正在跑:任务卡片照旧
+        // New chatSend去了、正在跑:任务卡片照旧
         assertTrue(CapsuleCards.of(listOf(card("r", running)), null, idle = fresh) is CardView.Detail)
         // 同一Conversations里刚Until的那件:Show它(带结果),不Use成空卡片
         assertEquals("a", keyOf(CapsuleCards.of(listOf(ended), null, idle = CardView.Chat("c-a", current = true))))
         // 兜底那张「RecentConversations」不抢:它不是User此刻在的
         assertEquals("a", keyOf(CapsuleCards.of(listOf(ended), null, idle = CardView.Chat("c-z", title = "别的"))))
-        // None任务", "Background还留着一页:照旧是那一页的卡片,不被空闲卡片顶掉
+        // None任务、Background还留着一页:照旧是那一页的卡片,不被空闲卡片顶掉
         val kept = KeptPage(3, "c-k", "r-k", "Play课程", "course.example.com", null, null, 0, 7_200_000)
         assertEquals(CardView.Kept(kept), CapsuleCards.of(emptyList(), null, idle = fresh, kept = kept))
     }

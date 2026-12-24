@@ -22,8 +22,8 @@ class ViewerFindTest {
     }
 
     @Test fun emptyQueryHasNoHits() {
-        assertEquals(emptyList<TextHit>(), findInChunks(listOf("anything"), " ").hits)
-        assertEquals(emptyList<BlockHit>(), findInBlocks(MarkdownModel.parse("# Title"), " ").hits)
+        assertEquals(emptyList<TextHit>(), findInChunks(listOf("anything"), "").hits)
+        assertEquals(emptyList<BlockHit>(), findInBlocks(MarkdownModel.parse("# Title"), "").hits)
     }
 
     @Test fun markdownHitsPointAtTheBlockAndThePiece() {

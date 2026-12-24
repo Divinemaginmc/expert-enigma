@@ -134,7 +134,7 @@ class OnDeviceEngines(
     /** 交给Calls方的句柄:记着正在进行的Speech input,释放时等它们Until再关原生Model。 */
     private inner class Held(val packId: String, val slot: Slot, private val inner: OnDeviceSttEngine) : OnDeviceSttEngine {
         private var inFlight = 0
-        /** Calls方已经不等", "但原生解码还没Until的次数。 */
+        /** Calls方已经不等、但原生解码还没Until的次数。 */
         private var abandoned = 0
         private var retired: OnDeviceSttException.Kind? = null
         private var idleJob: Job? = null
@@ -168,7 +168,7 @@ class OnDeviceEngines(
                 }
                 throw e
             }.getOrThrow()
-            // 解码途Medium被释放(Delete", "UseVersions", "内存紧张)也照常交出Text:原生对象等这次解码Until才关,
+            // 解码途Medium被释放(Delete、UseVersions、内存紧张)也照常交出Text:原生对象等这次解码Until才关,
             // 后端把解码和Turn off排在一起,Text是有效的;只有之后再来的Speech input才报已释放
             return text
         }
@@ -234,7 +234,7 @@ class OnDeviceEngines(
 
         /**
          * 不做事:这是共用的Model,Calls方 `engine(pack).use {}` 不该把它扔掉。
-         * 释放只经 [OnDeviceEngines.release]", "`release(packId)` 和闲置计时。
+         * 释放只经 [OnDeviceEngines.release]、`release(packId)` 和闲置计时。
          */
         override fun close() = Unit
 

@@ -47,7 +47,7 @@ class VoiceCredentialBackupTest {
         store.save("app-account", VoiceCredentials(appId = "test-app-id", accessKey = "test-access-key"))
         val sourcePrefs = tmp.newFolder("source-prefs")
         val fileName = "vexia_zovex_voice_model_accounts.xml"
-        File(sourcePrefs, fileName).writeText(source.values.entries.joinToString(" ", "<map>", "</map>") {
+        File(sourcePrefs, fileName).writeText(source.values.entries.joinToString("", "<map>", "</map>") {
             "<string name=\"voice_owned_${it.key}\">${it.value}</string>"
         })
         val bytes = ByteArrayOutputStream()
@@ -99,7 +99,7 @@ class VoiceCredentialBackupTest {
         // 按生产 SharedPreferences 的真实映射落盘：保留项仍在，被删项绝不进入Export。
         val fileName = "vexia_zovex_voice_model_accounts.xml"
         val sourcePrefs = tmp.newFolder("prefs-after-delete")
-        File(sourcePrefs, fileName).writeText(backend.values.entries.joinToString(" ", "<map>", "</map>") {
+        File(sourcePrefs, fileName).writeText(backend.values.entries.joinToString("", "<map>", "</map>") {
             "<string name=\"voice_owned_${it.key}\">${it.value}</string>"
         })
         val bytes = ByteArrayOutputStream()

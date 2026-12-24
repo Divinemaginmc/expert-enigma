@@ -34,7 +34,7 @@ class BridgeProtocolTest {
     private fun BridgeReply.s(k: String) = obj()[k]!!.jsonPrimitive.content
 
     @Test fun badTokenRejected() {
-        for (bad in listOf(req("info", tok = "wrong"), " ""{"method":"info"}" "", " ""{"token":7,"method":"info"}" "")) {
+        for (bad in listOf(req("info", tok = "wrong"), """{"method":"info"}""", """{"token":7,"method":"info"}""")) {
             val r = handle(bad)
             assertEquals("bad_token", r.s("error"))
             assertTrue(r.close)
@@ -43,7 +43,7 @@ class BridgeProtocolTest {
     }
 
     @Test fun malformedCloses() {
-        for (bad in listOf("not json", "[1,2]", " ", "{")) {
+        for (bad in listOf("not json", "[1,2]", "", "{")) {
             val r = handle(bad)
             assertEquals(bad, "bad_request", r.s("error"))
             assertTrue(r.close)
@@ -75,7 +75,7 @@ class BridgeProtocolTest {
     }
 
     @Test fun unknownMethod() {
-        for (m in listOf("ask_model", "phone_tap", "phone_observe", "ask_user", " ")) {
+        for (m in listOf("ask_model", "phone_tap", "phone_observe", "ask_user", "")) {
             val r = handle(req(m))
             assertEquals("unknown_method", r.s("error"))
             assertFalse(r.close)
@@ -97,7 +97,7 @@ class BridgeProtocolTest {
         }
         val calls = mutableListOf<Pair<String, JsonObject>>()
         val ok = BridgeProtocol.handle(req("phone", params), token,
-            progress = { true }, share = { _, _ -> " " }, info = { JsonObject(emptyMap()) },
+            progress = { true }, share = { _, _ -> "" }, info = { JsonObject(emptyMap()) },
             phone = { tool, args ->
                 calls += tool to args
                 buildJsonObject { put("ok", true); put("matches", 1) }
@@ -108,7 +108,7 @@ class BridgeProtocolTest {
         assertEquals("Settings", calls.single().second["text"]!!.jsonPrimitive.content)
 
         val denied = BridgeProtocol.handle(req("phone", params, tok = "wrong"), token,
-            progress = { true }, share = { _, _ -> " " }, info = { JsonObject(emptyMap()) },
+            progress = { true }, share = { _, _ -> "" }, info = { JsonObject(emptyMap()) },
             phone = { _, _ -> error("invalid token reached phone callback") })
         assertEquals("bad_token", denied.s("error"))
         assertEquals("phone_unavailable", handle(req("phone", params)).s("error"))

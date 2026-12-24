@@ -11,7 +11,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * 库契约在 app 的单测里也能编译", "跑通（JdbcSqlDb）。AndroidSqlDb 要真机的系统 SQLite：
+ * 库契约在 app 的单测里也能编译、跑通（JdbcSqlDb）。AndroidSqlDb 要真机的系统 SQLite：
  * androidTest 的 AndroidSqlContractTest 跑同一份契约，开发者Menu的「Mini app self-test」跑同一份 [SqlDbChecks]。
  */
 class SqlContractTest : SqlDbContract() {

@@ -162,9 +162,9 @@ class FileTriggerStoreTest {
         assertEquals(listOf(due to "new goal"), dispatched)
     }
 
-    private val windowedTask = PlanDraft("old goal", repeat = PlanRepeat.Daily, firstAt = " ", clock = "08:00", zone = "UTC",
+    private val windowedTask = PlanDraft("old goal", repeat = PlanRepeat.Daily, firstAt = "", clock = "08:00", zone = "UTC",
         executionWindow = PlanExecutionWindow.Custom, windowStart = "09:00", windowEnd = "10:00")
-    private val anytimeTask = PlanDraft("old goal", repeat = PlanRepeat.Daily, firstAt = " ", clock = "08:00", zone = "UTC")
+    private val anytimeTask = PlanDraft("old goal", repeat = PlanRepeat.Daily, firstAt = "", clock = "08:00", zone = "UTC")
 
     @Test fun savingAnOpenCalendarEditorKeepsTheChatRescheduleUnlessTheClockWasEdited() {
         val openedAt = Instant.parse("2026-12-14T08:00:00Z").toEpochMilli()
@@ -354,12 +354,12 @@ class FileTriggerStoreTest {
         FileTriggerStore(file).upsert(TriggerDefinition("multi", "thread", "check", 1000,
             calendarTime = "08:00", calendarZone = "UTC", calendarTimes = listOf("08:00", "20:00")))
         val sidecar = File(file.parentFile, file.name + ".conditions")
-        sidecar.writeText(" ""{"states":{"multi":{"calendarTimes":["08:00","20:00"]}}}" "")
+        sidecar.writeText("""{"states":{"multi":{"calendarTimes":["08:00","20:00"]}}}""")
         assertEquals(listOf("08:00", "20:00"), FileTriggerStore(file).get("multi")!!.calendarClocks())
-        sidecar.writeText(" ""{"states":{"multi":{"calendarTimes":["08:00","bad"]}}}" "")
+        sidecar.writeText("""{"states":{"multi":{"calendarTimes":["08:00","bad"]}}}""")
         assertEquals(listOf("08:00"), FileTriggerStore(file).get("multi")!!.calendarClocks())
         assertEquals(emptyList<File>(), file.corruptCopies())
-        sidecar.writeText(" ""{"states":{"multi":{"calendarTimes":["09:00","20:00"]}}}" "")
+        sidecar.writeText("""{"states":{"multi":{"calendarTimes":["09:00","20:00"]}}}""")
         assertEquals(listOf("08:00"), FileTriggerStore(file).get("multi")!!.calendarClocks())
     }
 
@@ -427,7 +427,7 @@ class FileTriggerStoreTest {
     // 升级前存Down的计划FilesNoneNew字段:照常读,按DefaultValue算
     @Test fun planFileFromBeforeConditionStateStillLoads() {
         val file = Files.createTempDirectory("trigger-test").resolve("triggers.json").toFile()
-        file.writeText(" ""{"triggers":[{"id":"old","threadId":"thread","goal":"告诉我","nextAtMs":1000,"conditionGoal":"Down雨","lastConditionMet":true}],"windows":[]}" "")
+        file.writeText("""{"triggers":[{"id":"old","threadId":"thread","goal":"告诉我","nextAtMs":1000,"conditionGoal":"Down雨","lastConditionMet":true}],"windows":[]}""")
         val restored = FileTriggerStore(file).get("old")!!
         assertEquals(true, restored.lastConditionMet)
         assertEquals(ConditionNotify.BecomesMet, restored.notifyWhen)
@@ -471,7 +471,7 @@ class FileTriggerStoreTest {
         val file = Files.createTempDirectory("trigger-window").resolve("triggers.json").toFile()
         FileTriggerStore(file).upsert(TriggerDefinition("windowed", "thread", "check", 1_000))
         val sidecar = File(file.parentFile, file.name + ".conditions")
-        sidecar.writeText(" ""{"states":{"windowed":{"executionWindowZone":"not/a zone","executionWindows":[{"startMinute":1320,"endMinute":120,"days":[]}]}}}" "")
+        sidecar.writeText("""{"states":{"windowed":{"executionWindowZone":"not/a zone","executionWindows":[{"startMinute":1320,"endMinute":120,"days":[]}]}}}""")
 
         val restored = FileTriggerStore(file).get("windowed")!!
         assertEquals("windowed", restored.id)
@@ -507,7 +507,7 @@ class FileTriggerStoreTest {
         // 旧Versions写的：主Files加一份NoneMini apps字段的ExtensionsStatus
         val old = TriggerDefinition("plain", "conv", "提醒", 1_000, reminderText = "喝水")
         file.writeText(Json.encodeToString(TriggerSnapshot.serializer(), TriggerSnapshot(listOf(old), emptyList())))
-        File(file.parentFile, file.name + ".conditions").writeText(" ""{"states":{"plain":{"source":"User"}}}" "")
+        File(file.parentFile, file.name + ".conditions").writeText("""{"states":{"plain":{"source":"User"}}}""")
 
         val restored = FileTriggerStore(file).get("plain")!!
         assertEquals(old.copy(source = TriggerSource.User), restored)
@@ -522,12 +522,12 @@ class FileTriggerStoreTest {
         FileTriggerStore(file).upsert(plan)
 
         assertEquals(plan, FileTriggerStore(file).get("ch-1"))
-        assertEquals(false, file.readText().contains("telegram\" "))
+        assertEquals(false, file.readText().contains("telegram\""))
         assertEquals(null, Json.decodeFromString<TriggerSnapshot>(file.readText()).triggers.single().channelPeer)
     }
 
     @Test fun aPlanMadeInAGroupKeepsWhoItIsForButNotTheMessageItWasMadeFrom() {
-        // 群里建计划的那一方带着那条Messages的ReplyLocation;计划存Down来(New", "Edit)只记是谁,以后每次到点不再回到那条MessagesDown面
+        // 群里建计划的那一方带着那条Messages的ReplyLocation;计划存Down来(New、Edit)只记是谁,以后每次到点不再回到那条MessagesDown面
         val file = Files.createTempDirectory("trigger-channel-reply").resolve("triggers.json").toFile()
         val peer = com.wangzan101.vexia_zovex.core.run.ChannelPeer("slack", "U1", "slack-group_C1_U1", group = "C1", replyReference = "123.1")
         val plan = TriggerDefinition("ch-2", peer.threadId, "Daily早Up报天气", 1_000, intervalMs = 86_400_000, channelPeer = peer)

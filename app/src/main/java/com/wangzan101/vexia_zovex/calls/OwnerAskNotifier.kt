@@ -14,7 +14,7 @@ import com.wangzan101.vexia_zovex.ui.MainActivity
 /**
  * Phone里请示主人:问题登记进 [questions](写进这通Phone所属的会话 [conversationId]),
  * 同时在请示频道([CallNotifications.OWNER_ASK_CHANNEL],High重要性,会弹出)发一条带直接Reply(RemoteInput,Standard API)的Notifications。
- * 主人在会话里回", "or在Notifications里回,先到的算数;另一边随即作废(Notifications撤掉)。
+ * 主人在会话里回、or在Notifications里回,先到的算数;另一边随即作废(Notifications撤掉)。
  * 频道被关了:问题照样进会话(那一行提醒Turn on),通话告诉Other party回头答复;连会话也None才算没送到。
  */
 internal class OwnerAskNotifier(

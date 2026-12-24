@@ -39,7 +39,7 @@ internal class NotificationData(private val context: Context, private val shell:
         val out = shell.run("dumpsys notification --noredact")?.takeIf { it.first == 0 }?.second
             ?: return failResult("notifications_unavailable",
                 "Vexia Zovex has no notification access and the built-in helper is not running. Pull down the notification shade on screen instead.")
-        // dumpsys 的Format各家不一:按 NotificationRecord 切段,只挑Package名", "Title", "正文几行
+        // dumpsys 的Format各家不一:按 NotificationRecord 切段,只挑Package名、Title、正文几行
         val items = out.split("NotificationRecord(").drop(1).mapNotNull { block ->
             val p = Regex("pkg=(\\S+)").find(block)?.groupValues?.get(1) ?: return@mapNotNull null
             val title = Regex("android\\.title=\\S+ \\((.*)\\)").find(block)?.groupValues?.get(1)

@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.core.screen.visual
 
 /** 动作前后两帧画面的粗比较用的格子与阈Value(判动作效果的旁证)。 */
 object FrameTuning {
-    /** 画面格子的列数", "行数。 */
+    /** 画面格子的列数、行数。 */
     const val GRID_COLS = 24
     const val GRID_ROWS = 48
     /** 一格亮度差超过这么多算这格变了。 */

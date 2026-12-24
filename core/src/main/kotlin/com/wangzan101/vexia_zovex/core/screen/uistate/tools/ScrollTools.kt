@@ -55,8 +55,8 @@ internal class Scroll(f: ScreenFamily) : ScreenTool(f, "scroll") {
         val dx = when (dir) { "left" -> dist; "right" -> -dist; else -> 0 }
         val dy = when (dir) { "up" -> dist; "down" -> -dist; else -> 0 }
         fun bound(v: Double) = max(50, min(949, v.roundToInt()))
-        // 不给坐标", "Default幅度的纵向Scroll交给Port自己滚:Phone让None障碍控件执行Scroll,Web桌面版用滚轮(桌面身份不出触摸)", "
-        // 顺带认「Load more」;Port滚不了时自己退到手势。给了坐标", "横滑orChange了幅度才在这里按手势滑。
+        // 不给坐标、Default幅度的纵向Scroll交给Port自己滚:Phone让None障碍控件执行Scroll,Web桌面版用滚轮(桌面身份不出触摸)、
+        // 顺带认「Load more」;Port滚不了时自己退到手势。给了坐标、横滑orChange了幅度才在这里按手势滑。
         val r = if (dir in setOf("up", "down") && x == null && amount == 3)
             ctx.action(ctx.screen.scroll(null, null, dir == "down"))
         else swipeNormalized(ctx, bound(cx - dx / 2.0), bound(cy - dy / 2.0), bound(cx + dx / 2.0), bound(cy + dy / 2.0))

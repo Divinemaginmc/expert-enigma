@@ -38,7 +38,7 @@ class PageReadSegmentTest {
         assertEquals(2, tiny.nextOffset)
     }
 
-    /** 一段只许一个单元", "Down一段正从 emoji 起头:退了就空了", "nextOffset 停在原地,这时不退。 */
+    /** 一段只许一个单元、Down一段正从 emoji 起头:退了就空了、nextOffset 停在原地,这时不退。 */
     @Test fun aOneUnitSegmentDoesNotGetStuckOnAnEmoji() {
         val seg = PageRead(maxChars = 1, offset = 3).segment("促销 $emoji 全场")
         assertEquals(1, seg.text.length)
@@ -47,7 +47,7 @@ class PageReadSegmentTest {
 
     @Test fun anOffsetPastTheEndGivesAnEmptyLastSegment() {
         val seg = PageRead(maxChars = 100, offset = 50).segment("促销 $emoji 全场")
-        assertEquals(" ", seg.text)
+        assertEquals("", seg.text)
         assertFalse(seg.truncated)
         assertNull(seg.nextOffset)
     }
@@ -70,7 +70,7 @@ class PageReadSegmentTest {
                 assertFalse("max=$max 段尾是半个High代理", s.isNotEmpty() && s.last().isHighSurrogate())
                 assertFalse("max=$max 段首是半个Low代理", s.isNotEmpty() && s.first().isLowSurrogate())
             }
-            assertEquals("max=$max", text, segments.joinToString(" "))
+            assertEquals("max=$max", text, segments.joinToString(""))
         }
     }
 }

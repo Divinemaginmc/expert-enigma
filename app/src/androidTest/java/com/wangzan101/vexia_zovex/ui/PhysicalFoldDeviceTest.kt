@@ -42,7 +42,7 @@ class PhysicalFoldDeviceTest {
     private val context = instrumentation.targetContext
     private val prefs = listOf("onboarding" to "model_setup_done", "phone_setup" to "guide_seen", "app_language" to "language_prompted")
     private var saved = emptyList<Boolean?>()
-    private val draft = "物理折叠回归Test：合屏", "半折", "Expand后保留（未Send）"
+    private val draft = "物理折叠回归Test：合屏、半折、Expand后保留（未Send）"
 
     @get:Rule(order = 0) val setup = object : ExternalResource() {
         override fun before() {

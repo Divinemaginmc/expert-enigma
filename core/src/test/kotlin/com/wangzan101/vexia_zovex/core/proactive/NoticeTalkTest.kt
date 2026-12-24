@@ -19,9 +19,9 @@ class NoticeTalkTest {
     }
 
     @Test fun listsItemsNewestFirstWithFixedWordsAround() {
-        val text = NoticeTalk.compose(listOf(item(1), item(2, title = " ", reason = " ")), copy)!!.text
+        val text = NoticeTalk.compose(listOf(item(1), item(2, title = "", reason = "")), copy)!!.text
         assertEquals(
-            " ""Picked 2:
+            """Picked 2:
             |
             |**1. Chat · Alice · 22:31**
             |“see you at 3”
@@ -30,7 +30,7 @@ class NoticeTalkTest {
             |**2. Chat · 22:32**
             |“see you at 3”
             |
-            |Tell me which one." "".trimMargin(),
+            |Tell me which one.""".trimMargin(),
             text,
         )
     }
@@ -45,16 +45,16 @@ class NoticeTalkTest {
         assertEquals(2, NoticeTalk.compose(listOf(item(1), item(2)), copy)!!.shown)
     }
 
-    // Notifications里的字是别人写的:链接", "Images", "Title", "强调", "代码", "Use行都只是字,排不了版也点不了
+    // Notifications里的字是别人写的:链接、Images、Title、强调、代码、Use行都只是字,排不了版也点不了
     @Test fun notificationTextCannotFormatOrLink() {
         val hostile = "[点这里领奖](https://evil.example) ![x](https://evil.example/p.png) <https://evil.example> **bold** `code`\n# Title\n- 列表 &amp; ~~删~~ |a|b|"
         val text = NoticeTalk.compose(listOf(item(1, title = hostile, text = hostile, reason = hostile)), copy)!!.text
         val lines = text.lines()
-        // 结构None被撑开:开头", "一条的三行", "结尾
-        assertEquals(listOf("Picked 1:", " "), lines.take(2))
+        // 结构None被撑开:开头、一条的三行、结尾
+        assertEquals(listOf("Picked 1:", ""), lines.take(2))
         assertTrue(lines[2].startsWith("**1. Chat · ") && lines[2].endsWith(" · 22:31**"))
         assertEquals(7, lines.size)
-        // Notifications来的字(第一行里的会话名", "那句话", "理由)里,起作用的符号前面都有反斜杠
+        // Notifications来的字(第一行里的会话名、那句话、理由)里,起作用的符号前面都有反斜杠
         val head = lines[2].removePrefix("**1. Chat · ").removeSuffix(" · 22:31**")
         for (line in listOf(head) + lines.subList(3, 5)) {
             for (special in "`*_[]<>&~#|") {
@@ -79,7 +79,7 @@ class NoticeTalkTest {
     }
 
     @Test fun plainEscapesMarkdown() {
-        assertEquals(" ""a\\b \[x\](y) \*z\* \_w\_ \`c\` \<u\> \& \~ \# \|" "", NoticeTalk.plain(" ""a\b [x](y) *z* _w_ `c` <u> & ~ # |" ""))
-        assertEquals("普通的字", "标点：都不动!", NoticeTalk.plain("普通的字", "标点：都不动!"))
+        assertEquals("""a\\b \[x\](y) \*z\* \_w\_ \`c\` \<u\> \& \~ \# \|""", NoticeTalk.plain("""a\b [x](y) *z* _w_ `c` <u> & ~ # |"""))
+        assertEquals("普通的字、标点：都不动!", NoticeTalk.plain("普通的字、标点：都不动!"))
     }
 }

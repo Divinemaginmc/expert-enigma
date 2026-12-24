@@ -18,7 +18,7 @@ object Pkce {
     fun challenge(verifier: String): String =
         b64url(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)))
 
-    /** 回调里原样带回", "用来认出是不是这次Sign in的随机串(state)。 */
+    /** 回调里原样带回、用来认出是不是这次Sign in的随机串(state)。 */
     fun state(): String = randomString(24)
 
     private fun randomString(bytes: Int): String = ByteArray(bytes).also(random::nextBytes).let(::b64url)

@@ -87,7 +87,7 @@ class WechatStoreTest {
 
         store.saveAccount(WechatAccount("secret", "https://example.test", "bot", "new-owner"))
         assertFalse(store.enabled())
-        assertEquals(" ", store.cursor())
+        assertEquals("", store.cursor())
         assertEquals(null, store.contextToken("owner"))
         assertEquals(emptyList<PendingWechatMessage>(), store.pending())
         val newPeer = store.peer("new-owner")
@@ -110,7 +110,7 @@ class WechatStoreTest {
         assertEquals(null, store.account())
         assertFalse(store.enabled())
         assertFalse(store.canUnlock(oldPeer))
-        assertEquals(" ", store.cursor())
+        assertEquals("", store.cursor())
         val reopened = WechatStore(dir, cipher)
         assertEquals(null, reopened.account())
         assertFalse(reopened.canUnlock(oldPeer))
@@ -180,7 +180,7 @@ class WechatStoreTest {
         val dir = tmp.newFolder()
         val peer = boundStore(dir).peer("owner")
         val grantFile = File(dir, "unlock.json")
-        grantFile.writeText(" ""{"ownerId":"owner","botId":"bot","allowed":false}" "")
+        grantFile.writeText("""{"ownerId":"owner","botId":"bot","allowed":false}""")
 
         val reopened = WechatStore(dir, cipher)
         assertFalse(grantFile.exists())

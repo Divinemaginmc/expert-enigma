@@ -47,7 +47,7 @@ class ProjectStoreTest {
     @Test fun invalidInputsAreRejected() {
         val dir = tmp.newFolder("projects")
         val store = ProjectStore(dir)
-        assertTrue(store.create(" ").isFailure)
+        assertTrue(store.create("").isFailure)
         assertTrue(store.create("   ").isFailure)
         assertTrue(store.create("x".repeat(ProjectStore.MAX_NAME + 1)).isFailure)
         assertTrue(store.projects.value.isEmpty())
@@ -72,7 +72,7 @@ class ProjectStoreTest {
         assertTrue(ProjectStore.isValidId("abc-123_X"))
         assertFalse(ProjectStore.isValidId("../escape"))
         assertFalse(ProjectStore.isValidId("p:colon"))
-        assertFalse(ProjectStore.isValidId(" "))
+        assertFalse(ProjectStore.isValidId(""))
         assertFalse(ProjectStore.isValidId(null))
     }
 }

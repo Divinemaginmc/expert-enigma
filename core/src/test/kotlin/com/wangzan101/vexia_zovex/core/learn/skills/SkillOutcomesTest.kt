@@ -62,17 +62,17 @@ class SkillOutcomesTest {
         assertNull(SkillOutcomes.resultOf(TaskState.Cancelled, RunOutcome.Unknown))
         assertEquals(SkillResult.verified, SkillOutcomes.resultOf(TaskState.Succeeded("ok", verified = true), RunOutcome.Done))
         assertEquals(SkillResult.unverified, SkillOutcomes.resultOf(TaskState.Succeeded("ok", verified = false, note = "x"), RunOutcome.Done))
-        // 判Down来办成", "没跑Check:和核实过一样算OK(试用据此转正式)
+        // 判Down来办成、没跑Check:和核实过一样算OK(试用据此转正式)
         assertEquals(SkillResult.verified, SkillOutcomes.resultOf(TaskState.Succeeded("ok", verified = false, reviewed = false), RunOutcome.Done))
         assertEquals(SkillResult.unreviewed, SkillOutcomes.resultOf(TaskState.Succeeded("ok", verified = false, reviewed = false), RunOutcome.Unknown))
         assertEquals(SkillResult.verifier_rejected, SkillOutcomes.resultOf(TaskState.Failed("CheckFailed:没Send去", FailKind.GaveUp), RunOutcome.Unknown))
-        // Answer如实SpeakCould not finish it", "只办了一部分:算Error;没判成:不算灵也不算不灵
+        // Answer如实SpeakCould not finish it、只办了一部分:算Error;没判成:不算灵也不算不灵
         assertEquals(SkillResult.failed, SkillOutcomes.resultOf(TaskState.Succeeded("找不到这个Menu", verified = true), RunOutcome.NotPossible))
         assertEquals(SkillResult.failed, SkillOutcomes.resultOf(TaskState.Succeeded("只看了两条", verified = true), RunOutcome.Partial))
         assertEquals(SkillResult.unreviewed, SkillOutcomes.resultOf(TaskState.Succeeded("ok", verified = true), RunOutcome.Unknown))
         assertEquals(SkillResult.failed, SkillOutcomes.resultOf(TaskState.Failed("找不到", FailKind.GaveUp), RunOutcome.Unknown))
         assertEquals(SkillResult.failed, SkillOutcomes.resultOf(TaskState.Failed("Steps用完", FailKind.StepLimit), RunOutcome.Unknown))
-        // ModelError", "Runtime出问题", "Actions保护Stop", "Token 预算用完:Speak明不了Skillsor知识灵不灵
+        // ModelError、Runtime出问题、Actions保护Stop、Token 预算用完:Speak明不了Skillsor知识灵不灵
         for (k in listOf(FailKind.Model, FailKind.Environment, FailKind.Guard, FailKind.Interrupted, FailKind.TokenLimit))
             assertEquals(k.name, SkillResult.unreviewed, SkillOutcomes.resultOf(TaskState.Failed("x", k), RunOutcome.Unknown))
     }

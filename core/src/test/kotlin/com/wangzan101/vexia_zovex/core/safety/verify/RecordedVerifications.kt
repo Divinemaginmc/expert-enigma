@@ -12,10 +12,10 @@ import kotlinx.serialization.json.contentOrNull
 
 /**
  * 录Down来的运行里,每次Check(verifier 事件)和它核的那次最终AnswerPairing(NewRecords是Don’t sendCalls的Reply,旧Records是 finish Calls,
- * 见 [RunFacts.isFinalAnswer]),不依赖两者的先后:平常的一步先Check", "核完才记Reply,Last一轮先记Reply再Check。
+ * 见 [RunFacts.isFinalAnswer]),不依赖两者的先后:平常的一步先Check、核完才记Reply,Last一轮先记Reply再Check。
  *
  * - 事件带 step:配同一步的Answer。
- * - 旧RecordsNone step:它之后的第一条ModelReply是还没配过的Answer,就是它(先Check后记Reply);否则配它之前Recent的", "还没配过的Answer。
+ * - 旧RecordsNone step:它之后的第一条ModelReply是还没配过的Answer,就是它(先Check后记Reply);否则配它之前Recent的、还没配过的Answer。
  *
  * Back (verifier Down标, AnswerDown标);配不Up的Check不在里面。
  */

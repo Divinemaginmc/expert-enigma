@@ -14,7 +14,7 @@ import com.wangzan101.vexia_zovex.core.tool.ToolContext
 import com.wangzan101.vexia_zovex.core.workspace.SandboxPaths
 
 /**
- * Linux Sandbox:命令", "SkillsScript", "WorkspaceFiles。DeviceSupported时提供Tools(Runtime没准备OK时Tool calling会等它);
+ * Linux Sandbox:命令、SkillsScript、WorkspaceFiles。DeviceSupported时提供Tools(Runtime没准备OK时Tool calling会等它);
  * 不是屏幕Actions,不过锁屏关卡,也不进屏幕守卫,由 [SandboxGuard] 另管。
  */
 internal class SandboxCapability(

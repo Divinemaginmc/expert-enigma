@@ -29,11 +29,11 @@ class ManualControlExecutionTest {
         }
         val control = ManualControl()
         val tools = toolDispatcher(FakeScreen(), web = web).also { it.manualControl = control }
-        tools.execute(Part.ToolCall("nav", "web_navigate", " ""{"url":"https://example.com"}" ""))
+        tools.execute(Part.ToolCall("nav", "web_navigate", """{"url":"https://example.com"}"""))
         val executor = ActionExecutor(tools, OperationGuards(), null, gate = {},
             recorder = ActionRecorder(com.wangzan101.vexia_zovex.core.run.record.RunSink.NONE), autonomous = true)
         val script = async {
-            executor.run(Part.ToolCall("script", com.wangzan101.vexia_zovex.core.testing.WEB_SCRIPT_TOOL, " ""{"code":"wait"}" ""), Origin.Model(1))
+            executor.run(Part.ToolCall("script", com.wangzan101.vexia_zovex.core.testing.WEB_SCRIPT_TOOL, """{"code":"wait"}"""), Origin.Model(1))
         }
         firstStep.await()
         assertTrue(control.begin(timeoutMs = 100))
@@ -60,7 +60,7 @@ class ManualControlExecutionTest {
                 override fun event(e: com.wangzan101.vexia_zovex.core.run.record.RunEvent) = Unit
             })
             val executor = ActionExecutor(tools, OperationGuards(), null, gate = {}, recorder = recorder, autonomous = true)
-            val tap = Part.ToolCall("tap", "phone_tap", " ""{"x":50,"y":50}" "")
+            val tap = Part.ToolCall("tap", "phone_tap", """{"x":50,"y":50}""")
             assertTrue(control.begin())
             control.end()
             val refused = executor.run(tap, origin)
@@ -73,7 +73,7 @@ class ManualControlExecutionTest {
         }
     }
 
-    // Model单步", "批里的步", "回放", "MCP Low层Calls都有总时限:卡死的动作到点按 action_timeout 交回,不把任务一直挂住
+    // Model单步、批里的步、回放、MCP Low层Calls都有总时限:卡死的动作到点按 action_timeout 交回,不把任务一直挂住
     @Test fun aHungActionTimesOutForEveryOrigin() = runTest {
         for (origin in listOf(Origin.Model(1), Origin.Batch(1), Origin.Replay, Origin.McpTool(1))) {
             val screen = object : ScreenPort by FakeScreen() {
@@ -83,13 +83,13 @@ class ManualControlExecutionTest {
             tools.execute(Part.ToolCall("read", "phone_observe", "{}"))
             val executor = ActionExecutor(tools, OperationGuards(), null, gate = {},
                 recorder = ActionRecorder(com.wangzan101.vexia_zovex.core.run.record.RunSink.NONE), autonomous = true)
-            val out = executor.run(Part.ToolCall("tap", "phone_tap", " ""{"x":50,"y":50}" ""), origin)
+            val out = executor.run(Part.ToolCall("tap", "phone_tap", """{"x":50,"y":50}"""), origin)
             assertTrue("$origin: $out", out is ActionOutcome.Ran)
             assertEquals("$origin", kotlinx.serialization.json.JsonPrimitive("action_timeout"), (out as ActionOutcome.Ran).exec.content["error"])
         }
     }
 
-    // 容器(do_each", "phone_run 这类里面的动作各自有时限的)外层不套单步总时限,单步动作照套
+    // 容器(do_each、phone_run 这类里面的动作各自有时限的)外层不套单步总时限,单步动作照套
     @Test fun containersAreNotCappedButLeafActionsAre() {
         val tools = toolDispatcher(FakeScreen())
         assertTrue(tools.boundedInside("do_each"))

@@ -26,7 +26,7 @@ import org.junit.Test
 
 /**
  * Tools分两层:一直都在的通用Tools加各组的入口(短Speak明),第一次用到一组时Expand整组(全文)并留到任务Until;
- * 顺序固定,Expand只Change从那一组起的部分;开局按Up一轮用过的组", "带着的WorkspaceFiles预先Expand。
+ * 顺序固定,Expand只Change从那一组起的部分;开局按Up一轮用过的组、带着的WorkspaceFiles预先Expand。
  */
 class ToolGroupsTest {
     private var seq = 0
@@ -34,7 +34,7 @@ class ToolGroupsTest {
     private fun all() = toolDispatcher(FakeScreen(), web = FakeWebPort(), sandbox = FakeSandbox(), workspace = { "w" })
     private fun names(specs: List<ToolSpec>) = specs.map { it.name }
 
-    /** 只Chat时发给Model的:通用Tools(接管", "报障碍", "回View screen不在内)加各Capabilities的入口。 */
+    /** 只Chat时发给Model的:通用Tools(接管、报障碍、回View screen不在内)加各Capabilities的入口。 */
     private val chatOnly = listOf(
         "wait", "ask_user", "request_confirmation", "end_not_done",
         "phone_system_command", "phone_list_apps", "phone_launch_app", "phone_take_user_app", "phone_set_alarm", "phone_set_timer", "phone_add_calendar_event",
@@ -59,8 +59,8 @@ class ToolGroupsTest {
 
     /**
      * 不靠屏幕也能用的Tools,收着时Model也得知道有它:要么自己是入口,要么在发给Model的入口Speak明or系统Notes词里点了名。
-     * 漏了Model就会拿别的Tools硬试(#1045:看不到 phone_system_command,拿Sandbox的 run_command 跑 pm", "settings,报None通道)。
-     * 要Reading the screen", "要先Open app orWeb才有用的Tools不在此列,入口Speak明会Speak「带出Actions屏幕的Tools」。
+     * 漏了Model就会拿别的Tools硬试(#1045:看不到 phone_system_command,拿Sandbox的 run_command 跑 pm、settings,报None通道)。
+     * 要Reading the screen、要先Open app orWeb才有用的Tools不在此列,入口Speak明会Speak「带出Actions屏幕的Tools」。
      */
     @Test fun offScreenToolsAreNamedWhileTheirGroupIsFolded() {
         val d = allCapabilitiesDispatcher()
@@ -77,29 +77,29 @@ class ToolGroupsTest {
 
     @Test fun entryCallExpandsItsGroup() = runTest {
         val d = all()
-        val r = d.execute(call("phone_launch_app", " ""{"package":"com.x"}" "")).content
+        val r = d.execute(call("phone_launch_app", """{"package":"com.x"}""")).content
         assertTrue("phone" in r["moreTools"]!!.jsonPrimitive.content)
         assertEquals(setOf("phone"), d.expanded)
         val now = d.offeredNow()
         // 整组和有屏时才有的通用Tools都来了,入口Use回全文
         assertTrue(names(now).containsAll(listOf("phone_observe", "phone_tap", "hand_to_user", "handle_obstacle", "view_past_screens")))
         assertEquals(d.definitions().single { it.name == "phone_launch_app" }, now.single { it.name == "phone_launch_app" })
-        // Web", "Sandbox还收着
+        // Web、Sandbox还收着
         assertFalse("web_tap" in names(now))
         assertEquals(Prompts.entry("web_navigate"), now.single { it.name == "web_navigate" }.description)
         // 第二次Calls不再Speak
-        assertNull(d.execute(call("phone_launch_app", " ""{"package":"com.x"}" "")).content["moreTools"])
+        assertNull(d.execute(call("phone_launch_app", """{"package":"com.x"}""")).content["moreTools"])
         assertEquals(setOf("phone"), d.used)
     }
 
     @Test fun readersAloneDoNotExpand() = runTest {
         val d = all()
         d.execute(call("phone_list_apps"))
-        // Set alarm", "计时器单用就够:不ExpandPhone一组
-        d.execute(call("phone_set_alarm", " ""{"hour":9,"minute":40}" ""))
-        d.execute(call("phone_set_timer", " ""{"seconds":600}" ""))
-        d.execute(call("phone_calendar_bulk_insert", " ""{"events":[{"title":"t","start":"2026-11-02T14:30"}]}" ""))
-        d.execute(call("web_read_page", " ""{"url":"https://example.com"}" ""))
+        // Set alarm、计时器单用就够:不ExpandPhone一组
+        d.execute(call("phone_set_alarm", """{"hour":9,"minute":40}"""))
+        d.execute(call("phone_set_timer", """{"seconds":600}"""))
+        d.execute(call("phone_calendar_bulk_insert", """{"events":[{"title":"t","start":"2026-11-02T14:30"}]}"""))
+        d.execute(call("web_read_page", """{"url":"https://example.com"}"""))
         assertEquals(emptySet<String>(), d.expanded)
         assertEquals(emptySet<String>(), d.used)
         assertEquals(chatOnly, names(d.offeredNow()))
@@ -113,7 +113,7 @@ class ToolGroupsTest {
         assertTrue(r["moreTools"] != null)
         assertEquals(setOf("phone"), d.expanded)
         // Invalid arguments也Expand:Down一次看得到全文再Change
-        val w = d.execute(call("web_tap", " ""{"bogus":1}" "")).content
+        val w = d.execute(call("web_tap", """{"bogus":1}""")).content
         assertEquals("false", w["ok"]!!.jsonPrimitive.content)
         assertTrue(w["moreTools"] != null)
         assertEquals(setOf("phone", "web"), d.expanded)
@@ -122,26 +122,26 @@ class ToolGroupsTest {
     @Test fun orderIsFixedAndExpandingOnlyChangesFromItsGroup() = runTest {
         val d = all()
         val collapsed = d.offeredNow()
-        d.execute(call("web_navigate", " ""{"url":"https://example.com"}" ""))
+        d.execute(call("web_navigate", """{"url":"https://example.com"}"""))
         val web = d.offeredNow()
-        d.execute(call("phone_launch_app", " ""{"package":"com.x"}" ""))
+        d.execute(call("phone_launch_app", """{"package":"com.x"}"""))
         val both = d.offeredNow()
-        d.execute(call("run_command", " ""{"command":"ls"}" ""))
+        d.execute(call("run_command", """{"command":"ls"}"""))
         val everything = d.offeredNow()
-        // 一直都在的那几个始终在最前面", "逐字不变
+        // 一直都在的那几个始终在最前面、逐字不变
         val base = collapsed.takeWhile { it.name !in setOf("phone_system_command", "phone_list_apps", "phone_launch_app") }
         for (l in listOf(web, both, everything)) assertEquals(base, l.take(base.size))
         // 先开Web再开Phone,和反过来一样:顺序只看组,不看Expand的先后
         assertEquals(both, toolDispatcher(FakeScreen(), web = FakeWebPort(), sandbox = FakeSandbox(), workspace = { "w" }).also {
             it.expand("phone"); it.expand("web")
         }.offeredNow())
-        // ExpandSandbox(排在Last)只在末尾Change:前面的Phone", "Web两组逐字不变
+        // ExpandSandbox(排在Last)只在末尾Change:前面的Phone、Web两组逐字不变
         val runCommandAt = both.indexOfFirst { it.name == "run_command" }
         assertEquals(both.take(runCommandAt), everything.take(runCommandAt))
         // 每组都Expand了:就是All的Tools(顺序按组)
         assertEquals(d.definitions().map { it.name }.toSet(), names(everything).toSet())
         assertEquals(everything, d.offeredNow(all = true))
-        // 有屏的通用Tools一组排在一直都在的后面", "Phone一组前面
+        // 有屏的通用Tools一组排在一直都在的后面、Phone一组前面
         val i = names(everything)
         assertTrue(i.indexOf("end_not_done") < i.indexOf("hand_to_user") && i.indexOf("view_past_screens") < i.indexOf("phone_observe"))
     }
@@ -198,14 +198,14 @@ class ToolGroupsTest {
         assertEquals(listOf("web_navigate", "web_read_page"), start.filter { it.startsWith("web_") || it.startsWith("phone_") })
         assertTrue("run_command" in start)
         assertTrue(child.expanded.isEmpty())
-        child.execute(call("web_navigate", " ""{"url":"https://example.com"}" ""))
+        child.execute(call("web_navigate", """{"url":"https://example.com"}"""))
         assertEquals(setOf("web"), child.expanded)
         assertTrue("web_observe" in names(child.offeredNow()) && "web_tap" in names(child.offeredNow()))
         // Scheduled触发的任务(没人在场):接管不给,其余同样分层
         val scheduled = toolDispatcher(FakeScreen(), web = FakeWebPort(), runSpec = RunSpec(RunId("s"), "查", "t",
             provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended)))
         assertFalse("phone_observe" in names(scheduled.offeredNow()))
-        scheduled.execute(call("phone_launch_app", " ""{"package":"com.x"}" ""))
+        scheduled.execute(call("phone_launch_app", """{"package":"com.x"}"""))
         val now = names(scheduled.offeredNow())
         assertTrue("phone_observe" in now && "handle_obstacle" in now && "hand_to_user" !in now)
     }

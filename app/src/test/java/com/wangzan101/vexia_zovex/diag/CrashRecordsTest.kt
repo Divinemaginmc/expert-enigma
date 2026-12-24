@@ -24,7 +24,7 @@ class CrashRecordsTest {
     @Test fun systemExitsAreImportedOnce() {
         val anr = CrashRecords.Exit(now - 5_000, CrashRecords.Kind.Anr, "p", "input dispatching timed out", "importance: 100") { "\"main\" tid=1" }
         assertEquals(1, records.importExits(listOf(anr)))
-        val native = CrashRecords.Exit(now - 1_000, CrashRecords.Kind.Native, "p", " ", " ")
+        val native = CrashRecords.Exit(now - 1_000, CrashRecords.Kind.Native, "p", "", "")
         assertEquals(1, records.importExits(listOf(anr, native)))
         assertEquals(listOf(CrashRecords.Kind.Native, CrashRecords.Kind.Anr), records.list().map { it.kind })
         assertTrue(records.list().last().file.readText().contains("tid=1"))
@@ -32,17 +32,17 @@ class CrashRecordsTest {
 
     /** 10 分钟里Error的崩溃到 3 次才算连着崩;Low内存被杀和Earlier的不算。 */
     @Test fun crashLoopCountsRecentFaultsOnly() {
-        records.record(CrashRecords.Kind.Crash, now - 20 * 60_000, "p", "old", " ")
-        records.record(CrashRecords.Kind.LowMemory, now - 60_000, "p", "lmk", " ")
-        records.record(CrashRecords.Kind.Crash, now - 120_000, "p", "a", " ")
-        records.record(CrashRecords.Kind.Anr, now - 60_000, "p", "b", " ")
+        records.record(CrashRecords.Kind.Crash, now - 20 * 60_000, "p", "old", "")
+        records.record(CrashRecords.Kind.LowMemory, now - 60_000, "p", "lmk", "")
+        records.record(CrashRecords.Kind.Crash, now - 120_000, "p", "a", "")
+        records.record(CrashRecords.Kind.Anr, now - 60_000, "p", "b", "")
         assertFalse(records.inCrashLoop())
-        records.record(CrashRecords.Kind.Native, now - 1_000, "p", "c", " ")
+        records.record(CrashRecords.Kind.Native, now - 1_000, "p", "c", "")
         assertTrue(records.inCrashLoop())
     }
 
     @Test fun keepsOnlyTheNewestFiles() {
-        repeat(CrashRecords.MAX_FILES + 5) { i -> records.record(CrashRecords.Kind.Crash, now - i * 1_000L, "p", "#$i", " ") }
+        repeat(CrashRecords.MAX_FILES + 5) { i -> records.record(CrashRecords.Kind.Crash, now - i * 1_000L, "p", "#$i", "") }
         val left = records.list()
         assertEquals(CrashRecords.MAX_FILES, left.size)
         assertEquals("#0", left.first().headline)

@@ -62,7 +62,7 @@ class SavedTasksDeviceTest {
 
     @After fun cleanUp() { scope.cancel(); directory.deleteRecursively() }
 
-    /** 同一用例里Chat屏与Saved tasks页来回切:Compose Test规则只Allow setContent 一次,所以只挂一个宿主", "Use页靠Status。 */
+    /** 同一用例里Chat屏与Saved tasks页来回切:Compose Test规则只Allow setContent 一次,所以只挂一个宿主、Use页靠Status。 */
     private var page by mutableStateOf<(@Composable () -> Unit)?>(null)
     private var hosted = false
 
@@ -210,17 +210,17 @@ class SavedTasksDeviceTest {
         pickInChat("EditCommunication需求")
         compose.onNodeWithTag("task-fill-apply").assertIsNotEnabled()
         compose.onNodeWithText("Cancel").performClick()
-        compose.onNodeWithTag("composer-field").assertTextEquals(" ")
+        compose.onNodeWithTag("composer-field").assertTextEquals("")
 
-        var previous = " "
+        var previous = ""
         val scenarios = listOf(
-            listOf("Test采购", "近三天", "尺寸", "数量和交期"),
+            listOf("Test采购", "近三天", "尺寸、数量和交期"),
             listOf("Japanese学习群", "Today", "五十音Memory方法"),
-            listOf("维修师傅", "This week", "故障现象", "Address和Up门Time"),
+            listOf("维修师傅", "This week", "故障现象、Address和Up门Time"),
         )
         for ((index, values) in scenarios.withIndex()) {
             pickInChat("EditCommunication需求")
-            compose.onNodeWithTag("task-fill-0").assert(hasText(" "))
+            compose.onNodeWithTag("task-fill-0").assert(hasText(""))
             compose.onNodeWithTag("task-fill-apply").assertIsNotEnabled()
             values.forEachIndexed { i, value -> compose.onNodeWithTag("task-fill-$i").performTextReplacement(value) }
             if (index == 0) snapshot("template-form")

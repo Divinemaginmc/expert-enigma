@@ -19,7 +19,7 @@ sealed interface SchemaStep {
 }
 
 /**
- * 一处会丢Data的变化，要先问过User。[what] 形如 `entries.note`", "`entries`", "`entries.amount type money→text`", "
+ * 一处会丢Data的变化，要先问过User。[what] 形如 `entries.note`、`entries`、`entries.amount type money→text`、
  * `entries.category values -零食`；[rowsWithValue] 是受影响的行数。
  */
 data class Destructive(val what: String, val rowsWithValue: Int)
@@ -27,8 +27,8 @@ data class Destructive(val what: String, val rowsWithValue: Int)
 data class SchemaPlan(val steps: List<SchemaStep>, val destructive: List<Destructive>)
 
 /**
- * New旧清单的表结构差异（设计稿 §11.3）。加表", "加列Automatic迁移；删列", "删表", "Change类型", "枚举删Value记成 [Destructive]；
- * 必填Change选填", "枚举加Value", "Change缺省Value库里None动。系统 SQLite None DROP COLUMN", "RENAME COLUMN，Rename chat", "删列", "Change类型一律重建表。
+ * New旧清单的表结构差异（设计稿 §11.3）。加表、加列Automatic迁移；删列、删表、Change类型、枚举删Value记成 [Destructive]；
+ * 必填Change选填、枚举加Value、Change缺省Value库里None动。系统 SQLite None DROP COLUMN、RENAME COLUMN，Rename chat、删列、Change类型一律重建表。
  */
 object SchemaDiff {
     private val INTERNAL_COLUMNS = listOf("_id", "_created", "_updated", "_source")
@@ -75,7 +75,7 @@ object SchemaDiff {
                     }
                 }
             }
-            // 旧列没被New表的任何一列接过去就算删掉：Package括别的列Rename chatChange到它的NameUp", "把它原来的Value盖掉的情况。
+            // 旧列没被New表的任何一列接过去就算删掉：Package括别的列Rename chatChange到它的NameUp、把它原来的Value盖掉的情况。
             // 回退后库里留着的Hide列被Rename chat占了Name，同样会丢
             val dropped = oldDecl.columns.keys.filter { it !in sources } +
                 physical.keys.filter { it !in oldDecl.columns && it in renamedFrom }
@@ -123,7 +123,7 @@ object SchemaDiff {
 
     /**
      * 建 `<表>__new` → 按New类型拷过去（内部列原样）→ 删旧表 → Rename chat；AUTOINCREMENT 的序号也接Up，删过的 _id 不会被再用。
-     * 库里有", "New清单里None", "也没被删orRename chat用掉的列（回退到子集结构后留Down的，设计稿 §11.4）按原存储类型接在声明的列后面一起带过去。
+     * 库里有、New清单里None、也没被删orRename chat用掉的列（回退到子集结构后留Down的，设计稿 §11.4）按原存储类型接在声明的列后面一起带过去。
      */
     private fun rebuild(db: SqlDb, step: SchemaStep.Rebuild, zone: ZoneId) {
         val table = step.table
@@ -167,7 +167,7 @@ object SchemaDiff {
 
     /**
      * New加的列给旧行补的Value：常量缺省Value照 [Values.defaultOf] Use算（不合法就抛，迁移整体回滚）；
-     * 随写入时刻变的缺省Value（time 的 "now"", ""today"，date 的 "today"，见 [Values.defaultDependsOnNow]）指写入那一刻（or那天），
+     * 随写入时刻变的缺省Value（time 的 "now"、"today"，date 的 "today"，见 [Values.defaultDependsOnNow]）指写入那一刻（or那天），
      * 旧行不知道，留空不编造。
      */
     private fun backfill(d: ColumnDecl, zone: ZoneId): Any? {

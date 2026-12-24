@@ -16,15 +16,15 @@ import java.io.File
 import java.util.UUID
 
 /**
- * [enabled]:「Phone control › 锁屏时 › Wake and unlock」,一个开关管所有Source(界面", "Scheduled", "Computer和Web版 AI", "Chat软件),Default开。
- * [virtualDisplayWhileLocked]:「Work on the virtual display while locked」——不管哪个Source来的任务都不物理解锁", "只在 Vexia Zovex 的
- * HideVirtual displayUp读写,Phone一直锁着", "黑着(回归 0.1.62 之前的How-tos)。与 [enabled] 互Don’t send动,Default开。
+ * [enabled]:「Phone control › 锁屏时 › Wake and unlock」,一个开关管所有Source(界面、Scheduled、Computer和Web版 AI、Chat软件),Default开。
+ * [virtualDisplayWhileLocked]:「Work on the virtual display while locked」——不管哪个Source来的任务都不物理解锁、只在 Vexia Zovex 的
+ * HideVirtual displayUp读写,Phone一直锁着、黑着(回归 0.1.62 之前的How-tos)。与 [enabled] 互Don’t send动,Default开。
  * 两个占位还是各记各的:本机任务和RemoteSource的一次Error互不连累。
  */
 data class DeviceAccessConfig(val enabled: Boolean = true,
     val virtualDisplayWhileLocked: Boolean = true,
     val kind: CredentialKind? = null, val blocked: Boolean = false, val localBlocked: Boolean = false,
-    val revision: String = " ")
+    val revision: String = "")
 
 /** AllSettings加密原子写入。仅保留非秘密Status流,不缓存解密后的Credentials。读不出时按Turn off处理。 */
 class DeviceAccessSettings(private val dir: File, private val cipher: KeyCipher) : DeviceAccessStore {
@@ -56,7 +56,7 @@ class DeviceAccessSettings(private val dir: File, private val cipher: KeyCipher)
         save(config.value.copy(kind = kind, blocked = false, localBlocked = false, revision = UUID.randomUUID().toString()), value)
     }
 
-    @Synchronized fun clearCredential() { save(config.value.copy(kind = null, blocked = false, localBlocked = false, revision = " "), null) }
+    @Synchronized fun clearCredential() { save(config.value.copy(kind = null, blocked = false, localBlocked = false, revision = ""), null) }
 
     @Synchronized override fun credential(): DeviceCredential? = runCatching {
         val o = read() ?: return null
@@ -71,12 +71,12 @@ class DeviceAccessSettings(private val dir: File, private val cipher: KeyCipher)
         return true
     }
 
-    /** Press key被系统Refuse", "Credentials一个键都没进锁屏:撤掉这次落的那个占位(落占位前它一定是开着的)。 */
+    /** Press key被系统Refuse、Credentials一个键都没进锁屏:撤掉这次落的那个占位(落占位前它一定是开着的)。 */
     @Synchronized override fun releaseAttempt(local: Boolean) {
         update(if (local) config.value.copy(localBlocked = false) else config.value.copy(blocked = false))
     }
 
-    /** 本机任务的独立占位:与 [beginAttempt] 的占位互不通,同样Input前落", "Error即停。 */
+    /** 本机任务的独立占位:与 [beginAttempt] 的占位互不通,同样Input前落、Error即停。 */
     @Synchronized override fun beginLocalAttempt(): Boolean {
         if (!localEnabled || config.value.localBlocked || config.value.kind == null) return false
         update(config.value.copy(localBlocked = true))
@@ -102,10 +102,10 @@ class DeviceAccessSettings(private val dir: File, private val cipher: KeyCipher)
         finally { chars?.fill('\u0000') }
         val revision = (o["revision"] as? JsonPrimitive)?.content.orEmpty()
         check(kind == null || revision.isNotEmpty())
-        // 旧Files是Remote", "本机两个开关:任一开着or存过锁屏Password就算开
+        // 旧Files是Remote、本机两个开关:任一开着or存过锁屏Password就算开
         fun flag(key: String) = (o[key] as? JsonPrimitive)?.booleanOrNull == true
         val enabled = (o["unlock"] as? JsonPrimitive)?.booleanOrNull ?: (flag("enabled") || flag("local_enabled") || kind != null)
-        // 0.1.66 曾把「Work on the virtual display while locked」Default关", "并把 false 写进Files;NowDefault开,没迁过Mark的旧Files一律按开
+        // 0.1.66 曾把「Work on the virtual display while locked」Default关、并把 false 写进Files;NowDefault开,没迁过Mark的旧Files一律按开
         val vdlRaw = (o["virtual_display_while_locked"] as? JsonPrimitive)?.booleanOrNull
         val vdlMigrated = (o["vdl_migrated"] as? JsonPrimitive)?.booleanOrNull == true
         return DeviceAccessConfig(enabled = enabled,

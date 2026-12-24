@@ -20,12 +20,12 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.WebInfo
 class ElementProbeTest {
     private val info = WebInfo("https://a.test/", "t", "t1", null)
 
-    // 主文档:按钮(29)", "跨源框架占位(8,里面是帧 X);跨源框架里有一个按钮(79)
+    // 主文档:按钮(29)、跨源框架占位(8,里面是帧 X);跨源框架里有一个按钮(79)
     private val page = PageTree.parse(
-        " ""{"els":[{"r":"button","n":" ","x":10,"y":10,"w":100,"h":40,"c":1},
+        """{"els":[{"r":"button","n":"","x":10,"y":10,"w":100,"h":40,"c":1},
             {"r":"text","n":"Expand","x":10,"y":60,"w":100,"h":20},
             {"r":"frame","n":"内嵌页面:x.test","x":0,"y":100,"w":300,"h":100}],
-            "vw":400,"vh":800,"dpr":2,"trunc":false,"mut":0}" "",
+            "vw":400,"vh":800,"dpr":2,"trunc":false,"mut":0}""",
         800, 1600, "w1-1", info,
     )
 
@@ -42,44 +42,44 @@ class ElementProbeTest {
         return s
     }
 
-    private val axMain = " ""{"nodes":[
+    private val axMain = """{"nodes":[
         {"nodeId":"1","ignored":false,"role":{"value":"RootWebArea"},"childIds":["2","3","4"]},
         {"nodeId":"2","ignored":false,"role":{"value":"button"},"name":{"value":"Turn off"},"backendDOMNodeId":29,"parentId":"1"},
         {"nodeId":"3","ignored":false,"role":{"value":"generic"},"backendDOMNodeId":31,"parentId":"1"},
-        {"nodeId":"4","ignored":false,"role":{"value":"Iframe"},"backendDOMNodeId":8,"parentId":"1"}]}" ""
-    private val axCross = " ""{"nodes":[
+        {"nodeId":"4","ignored":false,"role":{"value":"Iframe"},"backendDOMNodeId":8,"parentId":"1"}]}"""
+    private val axCross = """{"nodes":[
         {"nodeId":"10","ignored":false,"role":{"value":"RootWebArea"},"childIds":["11"]},
         {"nodeId":"11","ignored":false,"role":{"value":"button"},"name":{"value":"CrossChild"},"backendDOMNodeId":79,"parentId":"10","childIds":["12"],
          "properties":[{"name":"focusable","value":{"type":"booleanOrUndefined","value":true}}]},
-        {"nodeId":"12","ignored":false,"role":{"value":"StaticText"},"name":{"value":"CrossChild"},"backendDOMNodeId":80,"parentId":"11"}]}" ""
+        {"nodeId":"12","ignored":false,"role":{"value":"StaticText"},"name":{"value":"CrossChild"},"backendDOMNodeId":80,"parentId":"11"}]}"""
 
     private fun quad(l: Int, t: Int, r: Int, b: Int) = "[$l,$t,$r,$t,$r,$b,$l,$b]"
 
     private fun routes(crossBox: String = quad(10, 110, 130, 150), hitAt: (Int, Int) -> Int? = { _, _ -> 80 }, listenerOn: String = "o1"): (String, JsonObject) -> String? = { method, p ->
         when (method) {
-            "Runtime.evaluate" -> " ""{"result":{"type":"object","subtype":"array","objectId":"arr"}}" ""
-            "Runtime.getProperties" -> " ""{"result":[
+            "Runtime.evaluate" -> """{"result":{"type":"object","subtype":"array","objectId":"arr"}}"""
+            "Runtime.getProperties" -> """{"result":[
                 {"name":"0","value":{"type":"object","subtype":"node","objectId":"o0"}},
                 {"name":"1","value":{"type":"object","subtype":"node","objectId":"o1"}},
                 {"name":"2","value":{"type":"object","subtype":"node","objectId":"o2"}},
-                {"name":"length","value":{"type":"number","value":3}}]}" ""
+                {"name":"length","value":{"type":"number","value":3}}]}"""
             "DOM.describeNode" -> when (p.getValue("objectId").jsonPrimitive.content) {
-                "o0" -> " ""{"node":{"backendNodeId":29,"nodeName":"BUTTON"}}" ""
-                "o1" -> " ""{"node":{"backendNodeId":31,"nodeName":"DIV"}}" ""
-                else -> " ""{"node":{"backendNodeId":8,"nodeName":"IFRAME","frameId":"X"}}" ""
+                "o0" -> """{"node":{"backendNodeId":29,"nodeName":"BUTTON"}}"""
+                "o1" -> """{"node":{"backendNodeId":31,"nodeName":"DIV"}}"""
+                else -> """{"node":{"backendNodeId":8,"nodeName":"IFRAME","frameId":"X"}}"""
             }
-            "Page.getFrameTree" -> " ""{"frameTree":{"frame":{"id":"M"},"childFrames":[{"frame":{"id":"X","parentId":"M"}}]}}" ""
+            "Page.getFrameTree" -> """{"frameTree":{"frame":{"id":"M"},"childFrames":[{"frame":{"id":"X","parentId":"M"}}]}}"""
             "Accessibility.getFullAXTree" -> if (p.getValue("frameId").jsonPrimitive.content == "X") axCross else axMain
             "DOM.getBoxModel" -> when (p.getValue("backendNodeId").jsonPrimitive.int) {
-                79 -> " ""{"model":{"border":$crossBox,"content":$crossBox}}" ""
-                8 -> " ""{"model":{"border":${quad(0, 100, 300, 200)},"content":${quad(2, 102, 298, 198)}}}" ""
+                79 -> """{"model":{"border":$crossBox,"content":$crossBox}}"""
+                8 -> """{"model":{"border":${quad(0, 100, 300, 200)},"content":${quad(2, 102, 298, 198)}}}"""
                 else -> null
             }
             "DOM.getNodeForLocation" -> hitAt(p.getValue("x").jsonPrimitive.int, p.getValue("y").jsonPrimitive.int)
-                ?.let { " ""{"backendNodeId":$it}" "" } ?: " ""{"backendNodeId":1}" ""
+                ?.let { """{"backendNodeId":$it}""" } ?: """{"backendNodeId":1}"""
             "DOMDebugger.getEventListeners" -> if (p.getValue("objectId").jsonPrimitive.content == listenerOn) {
-                " ""{"listeners":[{"type":"click","useCapture":false}]}" ""
-            } else " ""{"listeners":[]}" ""
+                """{"listeners":[{"type":"click","useCapture":false}]}"""
+            } else """{"listeners":[]}"""
             "DOM.scrollIntoViewIfNeeded", "Runtime.releaseObjectGroup" -> "{}"
             else -> "{}"
         }
@@ -139,7 +139,7 @@ class ElementProbeTest {
     @Test fun refTableOfWrongSizeIsSkipped() {
         val base = routes()
         val server = server { m, p ->
-            if (m == "Runtime.getProperties") " ""{"result":[{"name":"0","value":{"type":"object","subtype":"node","objectId":"o0"}}]}" "" else base(m, p)
+            if (m == "Runtime.getProperties") """{"result":[{"name":"0","value":{"type":"object","subtype":"node","objectId":"o0"}}]}""" else base(m, p)
         }
         val out = withSession(server) { ElementProbe(it).enrich(page, "refs()", 2.0) }
         assertTrue(out is ElementProbe.Outcome.Skipped)
@@ -147,7 +147,7 @@ class ElementProbeTest {
 
     @Test fun missingPageScriptIsSkipped() {
         val base = routes()
-        val server = server { m, p -> if (m == "Runtime.evaluate") " ""{"result":{"type":"object","subtype":"null","value":null}}" "" else base(m, p) }
+        val server = server { m, p -> if (m == "Runtime.evaluate") """{"result":{"type":"object","subtype":"null","value":null}}""" else base(m, p) }
         val out = withSession(server) { ElementProbe(it).enrich(page, "refs()", 2.0) }
         assertTrue(out is ElementProbe.Outcome.Skipped)
     }
@@ -190,12 +190,12 @@ class ElementProbeTest {
 
     @Test fun axTreeOrderFollowsChildIds() {
         val nodes = Json.parseToJsonElement(
-            " ""[{"nodeId":"3","role":{"value":"button"},"parentId":"1","backendDOMNodeId":3},
+            """[{"nodeId":"3","role":{"value":"button"},"parentId":"1","backendDOMNodeId":3},
                 {"nodeId":"1","role":{"value":"RootWebArea"},"childIds":["2","3"]},
                 {"nodeId":"2","role":{"value":"link"},"name":{"value":"a"},"parentId":"1","childIds":["4"],
                  "properties":[{"name":"disabled","value":{"type":"boolean","value":true}},{"name":"checked","value":{"type":"tristate","value":"false"}},
                                {"name":"editable","value":{"type":"token","value":"plaintext"}}]},
-                {"nodeId":"4","role":{"value":"StaticText"},"parentId":"2","ignored":true}]" "",
+                {"nodeId":"4","role":{"value":"StaticText"},"parentId":"2","ignored":true}]""",
         ).let { (it as kotlinx.serialization.json.JsonArray).map { e -> e.jsonObject } }
         val ax = ElementProbe.parseAxTree(nodes, "F")
         assertEquals(listOf("1", "2", "4", "3"), ax.sortedBy { it.order }.map { it.id })
@@ -208,7 +208,7 @@ class ElementProbeTest {
 
     @Test fun frameTreeIsPreorder() {
         val t = Json.parseToJsonElement(
-            " ""{"frame":{"id":"M"},"childFrames":[{"frame":{"id":"A","parentId":"M"},"childFrames":[{"frame":{"id":"A1","parentId":"A"}}]},{"frame":{"id":"B","parentId":"M"}}]}" "",
+            """{"frame":{"id":"M"},"childFrames":[{"frame":{"id":"A","parentId":"M"},"childFrames":[{"frame":{"id":"A1","parentId":"A"}}]},{"frame":{"id":"B","parentId":"M"}}]}""",
         ).jsonObject
         assertEquals(
             listOf(ElementFusion.Frame("M", null), ElementFusion.Frame("A", "M"), ElementFusion.Frame("A1", "A"), ElementFusion.Frame("B", "M")),

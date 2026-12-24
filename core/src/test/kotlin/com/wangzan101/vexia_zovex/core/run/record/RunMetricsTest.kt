@@ -12,7 +12,7 @@ class RunMetricsTest {
     private fun reply(
         at: Long, step: Int, tool: String?, latency: Long = 0, retry: Long = 0, repliedAt: Long? = null,
         input: Int? = 100, output: Int? = 10, cached: Int? = 0, role: String? = null,
-    ) = RunEvent.ModelReply(at, step, " ", tool, null, input, output, cached, latency, role = role, retryWaitMs = retry, repliedAtMs = repliedAt)
+    ) = RunEvent.ModelReply(at, step, "", tool, null, input, output, cached, latency, role = role, retryWaitMs = retry, repliedAtMs = repliedAt)
 
     private fun result(at: Long, step: Int, tool: String, duration: Long, callId: String, source: String = "model", wait: Long = 0) =
         RunEvent.ToolResult(at, step, tool, "{\"ok\":true}", true, null, duration, wait, source = source, callId = callId)
@@ -20,7 +20,7 @@ class RunMetricsTest {
     private fun activity(at: Long, step: Int, kind: String, label: String, callId: String, source: String = "model") =
         RunEvent.Activity(at, step, kind, label, source = source, callId = callId)
 
-    /** Open app", "读一屏", "交Answer:每一项都能对Up。 */
+    /** Open app、读一屏、交Answer:每一项都能对Up。 */
     @Test fun computesEachFieldFromASimpleRun() {
         val events = listOf(
             started(),
@@ -249,21 +249,21 @@ class RunMetricsTest {
     }
 
     @Test fun newEventFieldsDecodeFromOldLines() {
-        val e = RunEvent.decode(" ""{"type":"task_ended","atMs":1,"outcome":"failed","answerOrReason":"x"}" "") as RunEvent.TaskEnded
+        val e = RunEvent.decode("""{"type":"task_ended","atMs":1,"outcome":"failed","answerOrReason":"x"}""") as RunEvent.TaskEnded
         assertNull(e.kind)
-        val r = RunEvent.decode(" ""{"type":"model_reply","atMs":1,"step":1,"text":" ","tool":null,"argsJson":null,"inputTokens":null,"outputTokens":null,"cachedTokens":null}" "")
+        val r = RunEvent.decode("""{"type":"model_reply","atMs":1,"step":1,"text":"","tool":null,"argsJson":null,"inputTokens":null,"outputTokens":null,"cachedTokens":null}""")
             as RunEvent.ModelReply
         assertNull(r.repliedAtMs)
         val calls = RunEvent.decode(RunEvent.encode(RunEvent.ModelCalls(5, 3, 1, 10, 2, 0))) as RunEvent.ModelCalls
         assertEquals(RunEvent.ModelCalls(5, 3, 1, 10, 2, 0), calls)
         assertNull(calls.httpCalls)
         assertNull(calls.httpUnreported)
-        val old = RunEvent.decode(" ""{"type":"model_calls","atMs":5,"calls":3,"unreported":1,"inputTokens":10,"outputTokens":2,"cachedTokens":0}" "") as RunEvent.ModelCalls
+        val old = RunEvent.decode("""{"type":"model_calls","atMs":5,"calls":3,"unreported":1,"inputTokens":10,"outputTokens":2,"cachedTokens":0}""") as RunEvent.ModelCalls
         assertNull(old.httpCalls)
         assertNull(old.httpUnreported)
     }
 
-    /** 各步(含一批里的子步)的等界面", "Type", "节奏停留", "Reading the screen", "Screenshot", "认字", "动作本身分别加起来;没拆的旧Records不算。 */
+    /** 各步(含一批里的子步)的等界面、Type、节奏停留、Reading the screen、Screenshot、认字、动作本身分别加起来;没拆的旧Records不算。 */
     @Test fun sumsStepTimingAcrossStepsAndSubSteps() {
         val events = listOf(
             started(),

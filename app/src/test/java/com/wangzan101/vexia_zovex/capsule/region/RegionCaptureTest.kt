@@ -15,7 +15,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Capture a region:选区映射", "裁剪", "Text脱敏", "长短按和Cancel后的InputStatus。 */
+/** Capture a region:选区映射、裁剪、Text脱敏、长短按和Cancel后的InputStatus。 */
 class RegionCaptureTest {
     @Test fun longPressDoesNotAlsoClickAndShortPressStillClicks() {
         val press = CameraPress(slopPx = 8f)
@@ -442,7 +442,7 @@ class RegionCaptureTest {
         flow = flow.pointerDown(map, 90f, 40f, 12f)
         flow = flow.pointerUp(map)
         assertEquals(0, flow.model.editing)
-        assertEquals(" ", (flow.model.marks.single() as RegionMark.Label).text)
+        assertEquals("", (flow.model.marks.single() as RegionMark.Label).text)
         flow = flow.typeText("汉字")
         val label = flow.model.marks.single() as RegionMark.Label
         assertEquals("汉字", label.text)
@@ -453,7 +453,7 @@ class RegionCaptureTest {
         assertNull(flow.model.editing)
         assertEquals("汉字", (flow.model.marks.single() as RegionMark.Label).text)
         var blank = flow.undo().pointerDown(map, 40f, 20f, 12f).pointerUp(map)
-        assertEquals(" ", (blank.model.marks.single() as RegionMark.Label).text)
+        assertEquals("", (blank.model.marks.single() as RegionMark.Label).text)
         blank = blank.pointerDown(map, 90f, 45f, 12f).pointerUp(map)
         assertTrue(blank.model.marks.isEmpty())
         assertTrue(blank.history.isEmpty())

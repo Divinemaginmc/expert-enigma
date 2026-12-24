@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Realtime操控页背后的东西:Sign in", "开Virtual display([SkydiveStage])", "连 Skydive([SkydiveLive])", "Stop / You接管 / Hand back。
+ * Realtime操控页背后的东西:Sign in、开Virtual display([SkydiveStage])、连 Skydive([SkydiveLive])、Stop / You接管 / Hand back。
  * 进程里一份:User去BrowserSign in时页面不在前台,Sign in照样跑完;Leave页面([leave])时屏和Connection一起放掉。
  */
 internal object SkydiveController {
@@ -34,10 +34,10 @@ internal object SkydiveController {
 
     enum class Phase { SignIn, SigningIn, NoPlan, NoPhone, Unsupported, Connecting, Live, Paused, Ended }
 
-    /** 为什么Pause:User按的", "一会儿没动静", "Vexia Zovex 退到Background(回来时Automatic续Up)。 */
+    /** 为什么Pause:User按的、一会儿没动静、Vexia Zovex 退到Background(回来时Automatic续Up)。 */
     enum class PauseReason { Manual, Idle, Background }
 
-    /** 连着却这么久没动静(You没Talk", "没Type", "没碰屏,它也没干活)就AutomaticPause:连着就在耗额度。 */
+    /** 连着却这么久没动静(You没Talk、没Type、没碰屏,它也没干活)就AutomaticPause:连着就在耗额度。 */
     const val IDLE_PAUSE_MS = 120_000L
     /** Microphone音量超过这个算You在Talk。 */
     private const val SPEAKING_LEVEL = 0.12f
@@ -64,7 +64,7 @@ internal object SkydiveController {
     val pauseReason: StateFlow<PauseReason?> = _pauseReason.asStateFlow()
     @Volatile private var lastActivity = 0L
 
-    /** 有动静了(Talk", "Type", "碰屏", "它Working):AutomaticPause从Now重New算。 */
+    /** 有动静了(Talk、Type、碰屏、它Working):AutomaticPause从Now重New算。 */
     private fun touch() { lastActivity = System.currentTimeMillis() }
 
     private fun hasMicPermission(context: Context): Boolean =
@@ -77,7 +77,7 @@ internal object SkydiveController {
     }
 
     /**
-     * Pause:断开 Skydive(画面不推", "Sound不传", "不耗额度),Virtual display和Up面的 App 都留着,续Up时还是原来的画面。
+     * Pause:断开 Skydive(画面不推、Sound不传、不耗额度),Virtual display和Up面的 App 都留着,续Up时还是原来的画面。
      */
     fun pause(reason: PauseReason) {
         if (_phase.value != Phase.Live && _phase.value != Phase.Connecting) return
@@ -107,7 +107,7 @@ internal object SkydiveController {
 
     fun account(context: Context) = SkydiveAccountStore.get(context).account
 
-    /** 进页面:没Sign in先Sign in;Phone control从没Settings过([phoneReady] 为假)直接Speak没SettingsOK;否则开屏", "连Up。 */
+    /** 进页面:没Sign in先Sign in;Phone control从没Settings过([phoneReady] 为假)直接Speak没SettingsOK;否则开屏、连Up。 */
     fun enter(context: Context, phoneReady: Boolean = true) {
         val app = context.applicationContext
         if (signingIn?.isActive == true) return
@@ -182,13 +182,13 @@ internal object SkydiveController {
             if (ok) {
                 SkydiveWebRtc.setSpeakerOn(voice.value)
                 SkydiveWebRtc.routeToSpeaker(app, true)
-                // Voice是主角:Allow过Microphone就一进来就Listening;没Permissions就保持Turn off", "不启底层录音
+                // Voice是主角:Allow过Microphone就一进来就Listening;没Permissions就保持Turn off、不启底层录音
                 val micOn = skydiveMicForConnect(hasMicPermission(app))
                 mic.value = micOn
                 SkydiveWebRtc.setMicOn(micOn)
                 _phase.value = Phase.Live
                 touch()
-                // AutomaticPause:Talk", "它Working都算有动静;等着YouSpeak的时候一阵没动静就断开
+                // AutomaticPause:Talk、它Working都算有动静;等着YouSpeak的时候一阵没动静就断开
                 launch { SkydiveWebRtc.micLevel.collect { if (it > SPEAKING_LEVEL) touch() } }
                 // 它在Talk也算有动静;第一次Listen到它出声记一笔(看它这个模式到底Speak不Talk)
                 launch {
@@ -210,7 +210,7 @@ internal object SkydiveController {
                         }
                     }
                 }
-                // Connecting途断了", "Server端关了:页面Use成「断开了」,给Reconnect
+                // Connecting途断了、Server端关了:页面Use成「断开了」,给Reconnect
                 ended(live.state.first { it is SkydiveLive.State.Ended } as SkydiveLive.State.Ended, store)
             } else {
                 resetMic()
@@ -232,7 +232,7 @@ internal object SkydiveController {
     }
 
     /** UserRecentSpeak(打)的一句,舞台Down沿的字幕Large字写它。 */
-    private val _lastSaid = MutableStateFlow(" ")
+    private val _lastSaid = MutableStateFlow("")
     val lastSaid: StateFlow<String> = _lastSaid.asStateFlow()
     val micLevel get() = SkydiveWebRtc.micLevel
 
@@ -240,8 +240,8 @@ internal object SkydiveController {
     @Volatile private var labels: List<Pair<String, String>>? = null
 
     /**
-     * Speak一句。话里提到了PhoneUp装着的 App 时,把它的准确Name附Up;开不开", "开哪个由 Skydive 按意思决定,
-     * 它用 Cmd+空格 搜Name", "Enter就能Open。
+     * Speak一句。话里提到了PhoneUp装着的 App 时,把它的准确Name附Up;开不开、开哪个由 Skydive 按意思决定,
+     * 它用 Cmd+空格 搜Name、Enter就能Open。
      */
     fun say(text: String) {
         touch()
@@ -261,7 +261,7 @@ internal object SkydiveController {
         val pm = context.packageManager
         val intent = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER)
         val en = android.content.res.Configuration(context.resources.configuration).apply { setLocale(java.util.Locale.ENGLISH) }
-        // Chinese名", "英文名各一条:话里Speak「WeChat」「WeChat」都认得出
+        // Chinese名、英文名各一条:话里Speak「WeChat」「WeChat」都认得出
         return pm.queryIntentActivities(intent, 0).filter { it.activityInfo.packageName != context.packageName }
             .distinctBy { it.activityInfo.packageName }
             .flatMap { ri ->
@@ -287,7 +287,7 @@ internal object SkydiveController {
         scope.launch { stage.userStroke(points) }
     }
 
-    fun giveBack() { _lastSaid.value = " "; _live.value?.resume(tr(R.string.skydive_resume_note)) }
+    fun giveBack() { _lastSaid.value = ""; _live.value?.resume(tr(R.string.skydive_resume_note)) }
 
     /** 刚点了喇叭:true = Open了,false = Mute了;两秒后清掉(屏Down那行短暂写一句)。 */
     private val _soundNote = MutableStateFlow<Boolean?>(null)
@@ -316,7 +316,7 @@ internal object SkydiveController {
         if (_phase.value == Phase.Live) connect(context)
     }
 
-    /** Leave页面:断开", "放掉屏。Sign in还在跑时留着(User在Browser里)。 */
+    /** Leave页面:断开、放掉屏。Sign in还在跑时留着(User在Browser里)。 */
     fun leave() {
         closeSession()
         if (signingIn?.isActive != true) _phase.value = Phase.SignIn
@@ -331,7 +331,7 @@ internal object SkydiveController {
         _stage.value?.close()
         _stage.value = null
         resetMic()
-        _lastSaid.value = " "
+        _lastSaid.value = ""
     }
 }
 

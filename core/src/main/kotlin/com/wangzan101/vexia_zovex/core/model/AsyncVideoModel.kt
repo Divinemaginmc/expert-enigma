@@ -19,7 +19,7 @@ import java.net.UnknownHostException
 import java.util.Base64
 
 /**
- * 「Submit任务 → 轮询 → 拿DownloadAddress」这一类VideoAPI type的共同流程;各家只写怎么Submit", "怎么读任务号", "怎么查", "怎么读Status。
+ * 「Submit任务 → 轮询 → 拿DownloadAddress」这一类VideoAPI type的共同流程;各家只写怎么Submit、怎么读任务号、怎么查、怎么读Status。
  *
  * 计费安全和 [ArkSeedanceModel] 一样:Submit不AutomaticResend(Connection failed不Retry);请求Send后Connection断了抛 [VideoModelError.Unconfirmed];
  * 轮询有总时限,偶发的网络 / 5xx / 限流容忍几次。这几家的文档都NoneCancel task的API type,本地Discard时任务在Providers那边照样跑完。
@@ -159,7 +159,7 @@ abstract class AsyncVideoModel(
             return (cur as? JsonPrimitive)?.contentOrNull
         }
 
-        /** Address的 scheme + host(+ Port),各家任务API type挂在根Up", "不在兼容Address的路径Down。 */
+        /** Address的 scheme + host(+ Port),各家任务API type挂在根Up、不在兼容Address的路径Down。 */
         internal fun origin(baseUrl: String): String {
             val u = baseUrl.trim().toHttpUrlOrNull() ?: return baseUrl.trimEnd('/')
             return u.newBuilder().encodedPath("/").query(null).build().toString().trimEnd('/')

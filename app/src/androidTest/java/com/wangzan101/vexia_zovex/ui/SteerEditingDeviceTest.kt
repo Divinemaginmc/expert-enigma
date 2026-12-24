@@ -157,7 +157,7 @@ class SteerEditingDeviceTest {
         shot("processed-menu")
     }
 
-    // Computer追加的插话只归Current任务:PhoneUpLong-pressing只有Copy", "Quoted", "Select text,撤回也被拒,照常交给Model
+    // Computer追加的插话只归Current任务:PhoneUpLong-pressing只有Copy、Quoted、Select text,撤回也被拒,照常交给Model
     @Test fun remoteSteersOfferNoWithdrawOrEdit() {
         val started = app.remoteTasks.start("请核对Today的资料", conversation)
         val task = (started as com.wangzan101.vexia_zovex.core.remote.StartOutcome.Started).task

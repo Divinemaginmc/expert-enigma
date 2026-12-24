@@ -8,14 +8,14 @@ import kotlinx.serialization.json.put
 
 /** OCR 只补None障碍树None的可见Text，不把图Up的字误认为可Tap控件。 */
 internal object VisibleText {
-    /** ML Kit 给了置信度", "又Low于这个Value的行不要;没给的照留。 */
+    /** ML Kit 给了置信度、又Low于这个Value的行不要;没给的照留。 */
     private const val MIN_CONFIDENCE = 0.4f
-    /** 以Chinese为主的屏Up,不含Chinese", "字母数字不超过这么多个的零碎串才可能是认错的。 */
+    /** 以Chinese为主的屏Up,不含Chinese、字母数字不超过这么多个的零碎串才可能是认错的。 */
     private const val FRAGMENT = 4
 
     /**
      * 去掉认错的行:置信度Low的;一个字母or数字也None的;符号比字还多的;以Chinese为主的屏Up不含Chinese的零碎串
-     * (单个字母,or [FRAGMENT] 个以内", "字母和数字or符号混在一起的,多半是头像", "图标被认成了字)。纯数字(Time", "数量)和完整的短词照留。
+     * (单个字母,or [FRAGMENT] 个以内、字母和数字or符号混在一起的,多半是头像、图标被认成了字)。纯数字(Time、数量)和完整的短词照留。
      */
     fun legible(lines: List<VisibleTextLine>): List<VisibleTextLine> {
         val letters = lines.flatMap { line -> line.text.filter(Char::isLetter).toList() }

@@ -70,7 +70,7 @@ fun VoiceCallBall(
     }
 }
 
-/** 一个点:球面静止Location", "初始方位角", "所属轨道与轨道相位。 */
+/** 一个点:球面静止Location、初始方位角、所属轨道与轨道相位。 */
 private class Dot(val x: Float, val y: Float, val z: Float, val theta: Float, val orbit: Int, val orbitAngle: Float)
 
 /** 点Cloud与每帧的投影计算;几何常量初始化一次,帧内只有数学,None分配。 */
@@ -118,7 +118,7 @@ private class DotBall(count: Int) {
         order = IntArray(count) { it }
     }
 
-    /** 轨道面的倾角与转速:三条倾斜轨道,方向", "速度各异。 */
+    /** 轨道面的倾角与转速:三条倾斜轨道,方向、速度各异。 */
     private val orbitTiltX = floatArrayOf(0.5f, -0.9f, 1.9f)
     private val orbitTiltY = floatArrayOf(0f, 0.7f, -0.5f)
     private val orbitSpeed = floatArrayOf(0.9f, -0.7f, 1.15f)

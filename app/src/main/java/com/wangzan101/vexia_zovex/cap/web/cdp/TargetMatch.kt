@@ -12,7 +12,7 @@ object TargetMatch {
     const val CLEAR_SCRIPT = "delete window['$KEY'];1"
 
     /**
-     * 要逐个试的目标:只要页面", "没被别的客户端连着(有 webSocketDebuggerUrl)", "不是别的标签已认领的;
+     * 要逐个试的目标:只要页面、没被别的客户端连着(有 webSocketDebuggerUrl)、不是别的标签已认领的;
      * URL和标签CurrentURL相同的排前面(多半就是它)。
      */
     fun candidates(targets: List<CdpTargetInfo>, claimed: Set<String>, tabUrl: String?): List<CdpTargetInfo> =

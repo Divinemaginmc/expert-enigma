@@ -92,19 +92,19 @@ internal fun cleanReplyParts(parts: List<Part>, text: String): List<Part> {
 }
 
 private val MEMORY_VERBS = setOf(Verb.MemorySearch, Verb.MemorySave, Verb.MemoryEdit)
-/** 查本地Memory与Skills资料", "之前几轮的Records:这些Calls不会Open app or网站,不算动手。 */
+/** 查本地Memory与Skills资料、之前几轮的Records:这些Calls不会Open app or网站,不算动手。 */
 private val DISCUSSION_LOOKUP_VERBS = setOf(Verb.MemorySearch, Verb.KnowledgeSearch, Verb.KnowledgeRead, Verb.SkillSearch, Verb.SkillRead, Verb.HistoryRead, Verb.NoticesRead)
 
 /**
  * 驱动“Model ↔ Tools”的循环,只做调度:问Model([ModelCaller])→ 交执行入口([ActionExecutor])→
- * 按Strategy([TurnPolicy]", "[StopRules]", "[StuckAdvice]", "[NoticePolicy])决定提醒", "建议与结局 → 写进历史。
+ * 按Strategy([TurnPolicy]、[StopRules]、[StuckAdvice]、[NoticePolicy])决定提醒、建议与结局 → 写进历史。
  * 结局:Don’t sendTool calling的Reply就是给User的最终Answer(核对见 [AnswerReview],Source由代码从证据账本里找);
- * 随Calls写的Text是Progress notes([TaskState.Running.narration])。做不成", "要问User", "要User亲手做,各走 end_not_done", "
- * ask_user", "hand_to_user。只有空Reply(or被OutputUp限截断的Reply)会被提醒,而且只提醒一次。
+ * 随Calls写的Text是Progress notes([TaskState.Running.narration])。做不成、要问User、要User亲手做,各走 end_not_done、
+ * ask_user、hand_to_user。只有空Reply(or被OutputUp限截断的Reply)会被提醒,而且只提醒一次。
  * 整轮都是可并行的Read才一起做,否则只执Line start个动作。写Actions前过 [gate](Capabilities的前置条件不满足时Suspend,如Phone锁屏),守卫Conclusion放进Tools结果的 guard 字段。
  * gate Suspend前用 setWaiting Report原因(Capabilities给的 [TaskState.Held]),放行时传 null;
  * Wait期间对外Show该Status,Until后Restore Running。
- * How it went以 [RunEvent] 交给 [sink](已脱敏", "Large字段截短),存Down的画面经 [RunSink.media] 交出。
+ * How it went以 [RunEvent] 交给 [sink](已脱敏、Large字段截短),存Down的画面经 [RunSink.media] 交出。
  */
 class AgentLoop(
     internal val model: ChatModel,
@@ -118,9 +118,9 @@ class AgentLoop(
     sink: RunSink = RunSink.NONE,
     /** Installed App(Package名, Show名),只用于按任务Text挑参考资料;取不到时按空列表处理。 */
     internal val installedApps: suspend () -> List<Pair<String, String>> = { emptyList() },
-    /** 问系统This phoneUp负责某一类(计算器", "日历……)的是哪个 App,开局给 App 候选用(见 [AppCandidates]);为 null 时只按Show名找。 */
+    /** 问系统This phoneUp负责某一类(计算器、日历……)的是哪个 App,开局给 App 候选用(见 [AppCandidates]);为 null 时只按Show名找。 */
     internal val appKinds: AppKindLookup? = null,
-    /** 最终Answer交出前", "按风险才请的独立Check(见 [AnswerReview]);为 null 时只做字面核对(产品路径必须给)。 */
+    /** 最终Answer交出前、按风险才请的独立Check(见 [AnswerReview]);为 null 时只做字面核对(产品路径必须给)。 */
     internal val verifier: Verifier? = null,
     /** Pay的确认关卡；自主执行路径传 null，也不向Model提供 request_confirmation。 */
     internal val confirmations: ConfirmationGate? = ConfirmationGate(),
@@ -147,22 +147,22 @@ class AgentLoop(
     /** SkillsDirectory(含个人Skills);任务From时列出AllSkills,并按目标给几条 App/站点知识的索引。为 null or [recommendSkills] 关着时不给索引。 */
     internal val skills: GuideCatalog? = null,
     internal val recommendSkills: Boolean = true,
-    /** Memory;为 null(or总开关关)时不检索", "不注入", "不提供 memory_* Tools。 */
+    /** Memory;为 null(or总开关关)时不检索、不注入、不提供 memory_* Tools。 */
     internal val memory: MemoryStore? = null,
     /** 运行时Status里的本地Time按这个Time zone写。 */
     internal val zone: ZoneId = ZoneId.systemDefault(),
-    /** Model calls遇到一时的故障(限流", "5xx", "网络)时的Retry。 */
+    /** Model calls遇到一时的故障(限流、5xx、网络)时的Retry。 */
     retry: RetryPolicy = RetryPolicy(),
     /** Don’t sendCalls的Reply收Down当最终Answer之前问一次(见 [BeforeAccept]);Default照收。Steps用完后的Last一轮不问。 */
     internal val beforeAccept: suspend (answer: String) -> BeforeAccept = { BeforeAccept.Accept },
     internal val interaction: Interaction = LocalInteraction,
     internal val profileSnapshot: List<ProfileEntry> = emptyList(),
     internal val autonomous: Boolean = false,
-    /** 主动Capabilities从Notifications里攒Down", "够格带进这次任务的那一段(见 [com.wangzan101.vexia_zovex.core.proactive.ObservedContext]);None为 null。 */
+    /** 主动Capabilities从Notifications里攒Down、够格带进这次任务的那一段(见 [com.wangzan101.vexia_zovex.core.proactive.ObservedContext]);None为 null。 */
     internal val observed: String? = null,
     /** 前台派活时附的补充Speak明(背景和Edit);以 Vexia Zovex 的Speak明进Context,不进User原话([utterances])。None为 null。 */
     internal val deskNote: String? = null,
-    /** 派活的前台Conversations里User自己Speak过的话:只用来认Memory", "Skills的引文(「记住刚才那个Address」),不进Context。 */
+    /** 派活的前台Conversations里User自己Speak过的话:只用来认Memory、Skills的引文(「记住刚才那个Address」),不进Context。 */
     internal val deskWords: List<String> = emptyList(),
     /** 开局的Mini apps索引(见 [com.wangzan101.vexia_zovex.core.miniapp.MiniAppIndex]),由Calls方按Source取OK;None为 null。 */
     internal val miniapps: String? = null,
@@ -172,7 +172,7 @@ class AgentLoop(
     internal val userScreens: UserScreenSource? = null,
     /** 评测可保留旧收尾Check；交互产品由执行过程观察结果，收尾只EditSource。 */
     internal val reviewFinalAnswer: Boolean = true,
-    /** 同一网站", "App 里连着做对外动作(Send", "Submit)时两次之间的Interval;Default不等。 */
+    /** 同一网站、App 里连着做对外动作(Send、Submit)时两次之间的Interval;Default不等。 */
     internal val outwardPacing: OutwardPacing = OutwardPacing.Off,
     /** Main model的备援链。 */
     internal val modelFallbacks: List<ChatModel> = emptyList(),
@@ -201,18 +201,18 @@ class AgentLoop(
     }
 
     internal val caller = ModelCaller(model, tools, router, flags, retry, ::emit, ::now, autonomous, trace, modelFallbacks)
-    /** 本任务的ContextGenerate器(外壳", "预算", "已给过的参考资料)。 */
+    /** 本任务的ContextGenerate器(外壳、预算、已给过的参考资料)。 */
     internal var ctx = ContextBuilder()
     /** 本任务里User发来的屏幕(开局时建)。 */
     internal var screens: UserScreenTurns? = null
-    /** 这次的原话给Model时的Look(带着屏幕时Use成了Speak明,见 [UserScreenTurns]);Not started yet为 null。判结局", "提取Memory按它读。 */
+    /** 这次的原话给Model时的Look(带着屏幕时Use成了Speak明,见 [UserScreenTurns]);Not started yet为 null。判结局、提取Memory按它读。 */
     @Volatile var taskText: String? = null
         internal set
     /**
-     * UserRecent一句话(开局原话or插话)里他这次打的字,见 [ownWords];插话里没Type(只发了屏幕", "只选了字)时沿用Up一句的。
-     * LanguageNotes和Answer的Language检查按它;Memory", "Skills的引文收的是 [UserWords.said](还认他引的自己Speak过的话)。
+     * UserRecent一句话(开局原话or插话)里他这次打的字,见 [ownWords];插话里没Type(只发了屏幕、只选了字)时沿用Up一句的。
+     * LanguageNotes和Answer的Language检查按它;Memory、Skills的引文收的是 [UserWords.said](还认他引的自己Speak过的话)。
      */
-    internal var latestWords = " "
+    internal var latestWords = ""
 
     internal val _state = MutableStateFlow<TaskState>(TaskState.Idle)
     val state: StateFlow<TaskState> = _state.asStateFlow()
@@ -227,7 +227,7 @@ class AgentLoop(
     /** 本次任务真的用过的Capabilities组(记进这一轮,Down一轮开局预先Expand);任务Until后Read。 */
     val usedGroups: Set<String> get() = tools.used
 
-    /** User本次Speak的话(memory_save", "skill_save 的引文校验用);给了就收集,只在内存里", "每个任务FromClear。 */
+    /** User本次Speak的话(memory_save、skill_save 的引文校验用);给了就收集,只在内存里、每个任务FromClear。 */
     internal val utterances get() = tools.utterances
 
     internal val user = UserExchange(tools, confirmations, confirmTimeoutMs, inputTimeoutMs, { utterances }, { _state.value = it }, ::emit, ::now)
@@ -239,7 +239,7 @@ class AgentLoop(
     internal val replay = routes?.let { RouteReplay(it, tools, ::awaitGate, { r -> gateState = r; _state.value = r }, ::emit, clock) }
 
     @Volatile internal var job: Job? = null
-    /** 锁屏/被拿走关卡等完之后Restore的界面Status(Current这一步", "批or回放)。 */
+    /** 锁屏/被拿走关卡等完之后Restore的界面Status(Current这一步、批or回放)。 */
     @Volatile internal var gateState: TaskState = TaskState.Idle
     @Volatile internal var cancelRequested = false
     /** 被插话撤掉请求的那一步;之后迟到的流式Text不再Show。 */
@@ -250,7 +250,7 @@ class AgentLoop(
     internal var earlierGoals: List<String> = emptyList()
     /** 本次运行的结局;判过结局后路线计数要用([noteOutcome])。 */
     @Volatile internal var lastEnd: TaskState? = null
-    /** 本次运行动过手:调过查阅(Memory", "知识", "Skills", "历史", "Notifications)以外的Tools,or照路线回放过。纯问答为 false,收尾据此决定要不要判结局。 */
+    /** 本次运行动过手:调过查阅(Memory、知识、Skills、历史、Notifications)以外的Tools,or照路线回放过。纯问答为 false,收尾据此决定要不要判结局。 */
     @Volatile var handsOn: Boolean = false
         private set
     internal val review = AnswerReview(tools, verifier, ::emit, ::now)
@@ -348,7 +348,7 @@ class AgentLoop(
 
     /**
      * 交出的Answer判过结局([OutcomeJudge])之后Calls:回放走完的路线只On it成([LearnGate])时记一次OK。
-     * Error", "Cancel的任务不判也NoneCalls;不Calls就不记OK。
+     * Error、Cancel的任务不判也NoneCalls;不Calls就不记OK。
      */
     suspend fun noteOutcome(outcome: RunOutcome) {
         val end = lastEnd ?: return
@@ -362,7 +362,7 @@ class AgentLoop(
     suspend fun resumeAfterTakeover(note: String) =
         resumeAfterTakeover(HandBack(HandBackOutcome.complete, userFinished = note == USER_FINISHED_NOTE))
 
-    /** Answer追问;None在等的问题(已超时", "已答过)时Back false,由界面告诉UserAnswer来晚了。 */
+    /** Answer追问;None在等的问题(已超时、已答过)时Back false,由界面告诉UserAnswer来晚了。 */
     suspend fun answerInput(text: String): Boolean = user.answerInput(text)
 
     fun cancelInput(askId: String): Boolean = user.cancelInput(askId)
@@ -436,7 +436,7 @@ class AgentLoop(
         gapsNudged = false
         interruptedStep = 0
         carriedBody = null
-        // 除User原话以外的Context都经它Generate:统一外壳", "统一预算
+        // 除User原话以外的Context都经它Generate:统一外壳、统一预算
         ctx = ContextBuilder(ContextBudget.forWindow(model.capabilities.contextTokens), zone = zone)
         val (history, labels) = prepareHistory(opening)
         return LoopSession(opening, offer, allToolNames, guards, recorder, executor, history, labels, inbox).run()
@@ -455,21 +455,21 @@ class AgentLoop(
         private val inbox: RunInbox?,
     ) {
         private val task = opening.task
-        private var note = " "
+        private var note = ""
         private var emptyNudged = false
         private var progressOnlyTurns = 0
         private var truncatedCallTurns = 0
         // 调过Tools才有可核对的材料;交给UserPay和放行过对外动作一样,Answer要另请Check
         private var acted = false
         private var paymentHandedOver = false
-        // UserAnswer了追问", "还没做别的事:这时就要交Answer,先提醒一次照做(见 [owedFollowUp])
+        // UserAnswer了追问、还没做别的事:这时就要交Answer,先提醒一次照做(见 [owedFollowUp])
         private var answered: String? = null
         private var followUpNudged = false
         private var resultReadNudged = false
         private var languageNudged = false
         // Tool calling漏成Text的Reply刚退回过一次(见 [LeakedToolCall]);Works调了Tools就重New算
         private var leakNudged = false
-        // Up一次结果自己Speak明Change动成了的Calls(Tools在结果Up声明 committed,见 [ToolExecution.committed]:存Mini apps", "记一笔orUndo一批", "写Memory", "ChangeScheduled task和 Vexia Zovex 自己的Settings)之后None yetCallsError过。
+        // Up一次结果自己Speak明Change动成了的Calls(Tools在结果Up声明 committed,见 [ToolExecution.committed]:存Mini apps、记一笔orUndo一批、写Memory、ChangeScheduled task和 Vexia Zovex 自己的Settings)之后None yetCallsError过。
         // 这时调 end_not_done 多半是拿它当「收尾」:「任务Done，None需UntilError。」,任务却记成Could not finish it。先提醒一次,再调才算数
         private var changeWentThrough = false
         private var endQuestioned = false
@@ -477,7 +477,7 @@ class AgentLoop(
         // WebUp每个站点只在第一次进入时按域名找一次知识
         private val visitedSites = mutableSetOf<String>()
 
-        // 任务此刻在哪(App", "站点……);由Capabilities一侧按每次Calls的结果给出
+        // 任务此刻在哪(App、站点……);由Capabilities一侧按每次Calls的结果给出
         private var place: Place? = null
         private var stuck = StuckState()
         private var lastProgressVersion = guards.progressVersion
@@ -542,7 +542,7 @@ class AgentLoop(
                 return null
             }
             val (reply, used) = routed
-            val rawText = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.trim()
+            val rawText = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.trim()
             val parsed = CompletionPlanBlock.extract(rawText)
             parsed.stage?.let { stages?.reported(it) }
             acceptProgress(parsed, step)
@@ -586,7 +586,7 @@ class AgentLoop(
             }
         }
 
-        /** Don’t sendCalls的Reply:Progress notes", "最终Answer,和交出去之前的各道核对。 */
+        /** Don’t sendCalls的Reply:Progress notes、最终Answer,和交出去之前的各道核对。 */
         private suspend fun handleAnswer(
             step: Int,
             calls: ReplyCalls,
@@ -604,7 +604,7 @@ class AgentLoop(
             recordReply(null)
             // Model给出最终Answer时,先收Down在途的User插话,再决定是否交出Answer。
             if (keepFinished(history, inbox)) return null
-            // 空Reply", "被OutputUp限截断的半截话不是Answer:提醒一次,再这样就Until
+            // 空Reply、被OutputUp限截断的半截话不是Answer:提醒一次,再这样就Until
             if (text.isEmpty() || stopReason == StopReason.MaxTokens) {
                 val n = TurnPolicy.afterEmpty(emptyNudged, truncated = text.isNotEmpty()) ?: return StopRules.noAnswer()
                 emptyNudged = true
@@ -622,7 +622,7 @@ class AgentLoop(
                 TurnPolicy.leakedToolCall(leaked).let { history += ctx.notice(it.source, it.text) }
                 return null
             }
-            // User刚ApproveorAnswer了什么", "之后却什么也没做:先提醒一次照做orSpeak明为什么不做;之后照常核对
+            // User刚ApproveorAnswer了什么、之后却什么也没做:先提醒一次照做orSpeak明为什么不做;之后照常核对
             val owed = owedFollowUp(answered).takeIf { !followUpNudged }
             if (owed != null) {
                 followUpNudged = true
@@ -652,14 +652,14 @@ class AgentLoop(
             // Don’t sendCalls的Reply就是最终Answer；产品路径只EditSource。
             val result = conclude(task, text, step, currentFacts, history)
             if (result != null) {
-                // 交出之前还有插话(核对", "EditSource时到的):不收尾,带着它接着做;None就关Up收件箱,之后的话才是Down一件事
+                // 交出之前还有插话(核对、EditSource时到的):不收尾,带着它接着做;None就关Up收件箱,之后的话才是Down一件事
                 if (inbox?.closeUnlessSteered() == false) { keepFinished(history, inbox); return null }
                 return result
             }
             return null
         }
 
-        /** 带Calls的Reply:批量步", "确认关卡", "单步执行和执行后的收尾判断。 */
+        /** 带Calls的Reply:批量步、确认关卡、单步执行和执行后的收尾判断。 */
         private suspend fun handleTool(
             step: Int,
             calls: ReplyCalls,
@@ -737,7 +737,7 @@ class AgentLoop(
                 override suspend fun resolve(exec: ToolExecution): ToolExecution? {
                     var e = exec
                     (e.outcome as? Outcome.Confirm)?.let { e = user.confirm(it, step, running) }
-                    // 要等User的(追问", "接管):等之前先Remember这次Reply,WaitingCancel task,Run records里也留得住
+                    // 要等User的(追问、接管):等之前先Remember这次Reply,WaitingCancel task,Run records里也留得住
                     waitsForUser = e.outcome is Outcome.Input || e.outcome is Outcome.Takeover
                     if (waitsForUser) recordReply(Redactor.args(tools.verb(first.name), first.argsJson, secretField = true))
                     // 追问的Answer(or超时)就是这次Calls的Tools结果,Calls与结果Pairing
@@ -767,7 +767,7 @@ class AgentLoop(
                     recordReply(Redactor.args(tools.verb(first.name), first.argsJson, secretField = true))
                 }
 
-                // 不在屏Up", "Tools声明要问的一步(拨号", "ResetClear):用和Pay同一张确认卡片当场问,申报就是这一步本身
+                // 不在屏Up、Tools声明要问的一步(拨号、ResetClear):用和Pay同一张确认卡片当场问,申报就是这一步本身
                 override suspend fun approve(request: ConfirmationRequest, taskWide: Boolean): ToolExecution =
                     user.confirm(Outcome.Confirm(request, request.app, taskWide, payment = false), step, running)
             })
@@ -783,7 +783,7 @@ class AgentLoop(
                         track.after(tools.verb(first.name), ok = false, guard = false, changed = null, recovery = false, app = null)
                         return null
                     }
-                    // Model单步只会被守卫叫停", "被确认关卡拦Downor因作用在 Vexia Zovex 自己身Up不做;别的RefuseSpeak明执行入口和这里对不Up
+                    // Model单步只会被守卫叫停、被确认关卡拦Downor因作用在 Vexia Zovex 自己身Up不做;别的RefuseSpeak明执行入口和这里对不Up
                     check(action.hit != null || action.code == Refusals.OWN_APP) { "unexpected refusal ${action.code} for ${first.name}" }
                     // 被确认关卡拦Down:不计入Error熔断,交给Model走确认流程
                     track.after(tools.verb(first.name), ok = false, guard = action.before.isNotEmpty(), changed = null, recovery = false, app = null)
@@ -938,7 +938,7 @@ class AgentLoop(
     internal fun emit(e: RunEvent) = record { sink.event(e) }
 
     internal fun ended(end: TaskState?): RunEvent.TaskEnded = when (end) {
-        // 核对过却Couldn’t verify(含标成未确认的):记成 unverified,和评测", "ConversationsRecords同一个Speak法
+        // 核对过却Couldn’t verify(含标成未确认的):记成 unverified,和评测、ConversationsRecords同一个Speak法
         is TaskState.Succeeded -> RunEvent.TaskEnded(now(), if (end.doubtful) "unverified" else "succeeded", Redactor.text(end.answer))
         is TaskState.Failed -> RunEvent.TaskEnded(now(), "failed", Redactor.text(end.reason), end.kind.name.lowercase())
         TaskState.Cancelled -> RunEvent.TaskEnded(now(), "cancelled", FailureTexts.text(FailureCode.Cancelled))
@@ -947,6 +947,6 @@ class AgentLoop(
 
     internal fun waitingEvent(s: TaskState): RunEvent.State = when (s) {
         is TaskState.Held -> RunEvent.State(now(), s.reason.code, detail(s.reason.why))
-        else -> RunEvent.State(now(), s::class.simpleName.orEmpty(), " ")
+        else -> RunEvent.State(now(), s::class.simpleName.orEmpty(), "")
     }
 }

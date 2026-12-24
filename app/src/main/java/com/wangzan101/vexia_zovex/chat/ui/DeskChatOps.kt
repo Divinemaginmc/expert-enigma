@@ -56,10 +56,10 @@ class DeskChatDeps(
     val executor: (conversationId: String, words: DeskWords) -> DeskToolExecutor,
     /**
      * 按此刻Settings里的ModelNew造一个这条会话的Text前台;没配Model时为 null(Send去拦Down,Steer去ModelSettings)。
-     * 每一轮(回话", "汇报)都New造一个,所以Settings里Use了Model,Down一句就用New的。
+     * 每一轮(回话、汇报)都New造一个,所以Settings里Use了Model,Down一句就用New的。
      */
     val brain: (conversationId: String, mainOverride: ModelChoice?) -> DeskBrain?,
-    /** 给None yetTitle", "也还没存过一轮的会话按第一句话起Title(见 [com.wangzan101.vexia_zovex.chat.ConversationTitler.ensure])。 */
+    /** 给None yetTitle、也还没存过一轮的会话按第一句话起Title(见 [com.wangzan101.vexia_zovex.chat.ConversationTitler.ensure])。 */
     val title: suspend (conversationId: String, first: String) -> Unit = { _, _ -> },
     /** 和外部入口共用的前台一轮(同一段Conversations一个回话队列);为 null 时Chat页按Up面几样自己建一份(Test用)。 */
     val turns: DeskTurns? = null,
@@ -67,7 +67,7 @@ class DeskChatDeps(
 
 /**
  * Chat页和前台之间的一层,跟着屏Up的会话:收这条会话的任务板(卡片和「On it」条看它);
- * 页面开着时接Up这条会话的前台,Background的汇报由这里Speak;页面不在时不接,汇报交给兜底(写回会话", "发Notifications),这里不另做节流。
+ * 页面开着时接Up这条会话的前台,Background的汇报由这里Speak;页面不在时不接,汇报交给兜底(写回会话、发Notifications),这里不另做节流。
  */
 internal class ChatDesk(private val vm: ChatViewModel, private val session: ChatSession, private val deps: DeskChatDeps) {
     private val _ui = session._ui
@@ -88,7 +88,7 @@ internal class ChatDesk(private val vm: ChatViewModel, private val session: Chat
 
     /**
      * 这条会话由前台接。前台派出去的子任务的Conversations([com.wangzan101.vexia_zovex.chat.ConversationStore.deskParent])不另起前台:
-     * 在那里打的字照旧直接对它的任务Speak(在跑时插话", "等Answer时Answer", "空着时开New的一件)。None yet编号的New chat由前台接。
+     * 在那里打的字照旧直接对它的任务Speak(在跑时插话、等Answer时Answer、空着时开New的一件)。None yet编号的New chat由前台接。
      * 是不是子Conversations在派出时就定了,记一次。
      */
     fun handles(conversationId: String?): Boolean =
@@ -149,7 +149,7 @@ internal class ChatDesk(private val vm: ChatViewModel, private val session: Chat
         vm.scope.launch(vm.io) { deps.desk(id).cancel(taskId) }
     }
 
-    /** Input框的Stop键:Stop屏Up这条会话里前台还没回完的话,和它派出去", "还在跑的每一件。 */
+    /** Input框的Stop键:Stop屏Up这条会话里前台还没回完的话,和它派出去、还在跑的每一件。 */
     fun stopAll() {
         val id = _ui.value.conversationId ?: return
         line(id).stopReplies()
@@ -187,7 +187,7 @@ internal class ChatDesk(private val vm: ChatViewModel, private val session: Chat
         val surface = line(id)
         var handle: AutoCloseable? = null
         try {
-            // 页面开着才接Up前台;别的入口(比如通话)正接着时不抢,它断开", "空出来了再接回
+            // 页面开着才接Up前台;别的入口(比如通话)正接着时不抢,它断开、空出来了再接回
             if (attach) launch { desk.attached.collect { if (it == null) handle = desk.attach(surface) } }
             // 和界面Status一起看:UseConversations重建界面时任务板Clear了,编号没变也要补回去
             combine(desk.active, _ui) { views, _ -> views }.collect { views ->
@@ -202,7 +202,7 @@ internal class ChatDesk(private val vm: ChatViewModel, private val session: Chat
 /**
  * Chat页里一条会话的前台:User打的字交给这条会话的前台一轮([DeskLine],和外部入口共用),它的回话一段一段流进那一问一答
  * ([Exchange.deskReply]),派出的任务挂成同一轮Down面的卡片([Exchange.deskTasks])。
- * Background有该Speak的变化", "页面正开着这条会话时,由前台Speak一句,存成一行 `desk_report`;页面不在时Back false,交给兜底。
+ * Background有该Speak的变化、页面正开着这条会话时,由前台Speak一句,存成一行 `desk_report`;页面不在时Back false,交给兜底。
  *
  * 回话和汇报一条一条来(前一句回完才回Down一句,见 [DeskLine.queue]):前台还在回的时候Input框照样能发,Send去的排在后面,派单不会因为抢话丢掉。
  * 带Attachments的一句不经前台Model,直接派成一件New任务([sendFiles])。
@@ -220,7 +220,7 @@ internal class DeskChatOps(
     /** 这条入口所用前台一轮的Conversations代次;删后复用编号时UseNew入口([ChatDesk.line])。 */
     val epoch: Long get() = line.epoch
 
-    /** 还没回完的话(含汇报", "QueueReply)和Attachments派发;Input框的Stop键一起停掉。 */
+    /** 还没回完的话(含汇报、QueueReply)和Attachments派发;Input框的Stop键一起停掉。 */
     private val replies = java.util.concurrent.ConcurrentHashMap.newKeySet<Job>()
     private val textReplies = ConcurrentHashMap.newKeySet<Job>()
 
@@ -252,7 +252,7 @@ internal class DeskChatOps(
         job.invokeOnCompletion { replies -= job }
     }
 
-    /** Attachments还在ImportCurrent conversation", "尚未派给子任务时也属于这次Send。 */
+    /** Attachments还在ImportCurrent conversation、尚未派给子任务时也属于这次Send。 */
     fun trackAttachmentImport(job: Job) { tracked(job) }
 
     /**
@@ -283,7 +283,7 @@ internal class DeskChatOps(
             live = true,
             runId = runId,
             startedAt = startedAt,
-            deskReply = " ",
+            deskReply = "",
             editHistory = editHistory,
         )
         synchronized(pendingText) {
@@ -310,7 +310,7 @@ internal class DeskChatOps(
                         }
                     } catch (e: CancellationException) {
                         if (!answering && acceptsReply(runId)) {
-                            line.persist(Turn(text, " ", DeskTurn.STATUS, runId = runId, atMs = startedAt))
+                            line.persist(Turn(text, "", DeskTurn.STATUS, runId = runId, atMs = startedAt))
                         }
                         throw e
                     }
@@ -322,7 +322,7 @@ internal class DeskChatOps(
         job.invokeOnCompletion { cause ->
             replies -= job
             textReplies -= job
-            // 停在Queue里", "Not started yet回的一句:这一轮也收尾,不一直转圈
+            // 停在Queue里、Not started yet回的一句:这一轮也收尾,不一直转圈
             if (cause != null) update(runId) { if (it.status == ExchangeStatus.Working) it.copy(status = ExchangeStatus.Done(it.deskReply.orEmpty(), null)) else it }
             synchronized(pendingText) {
                 pendingText.remove(runId)
@@ -343,7 +343,7 @@ internal class DeskChatOps(
         line.name(text)
         val runId = newRunId()
         val startedAt = vm.clock()
-        val row = Exchange(goal, emptyList(), ExchangeStatus.Working, live = true, runId = runId, startedAt = startedAt, deskReply = " ",
+        val row = Exchange(goal, emptyList(), ExchangeStatus.Working, live = true, runId = runId, startedAt = startedAt, deskReply = "",
             editHistory = editHistory)
         _ui.update {
             if (it.conversationId != null && it.conversationId != conversationId) it
@@ -360,9 +360,9 @@ internal class DeskChatOps(
                 tasks = dispatched
             } finally {
                 withContext(NonCancellable) {
-                    update(runId) { it.copy(deskTasks = tasks, status = failure?.let(ExchangeStatus::Failed) ?: ExchangeStatus.Done(" ", null)) }
+                    update(runId) { it.copy(deskTasks = tasks, status = failure?.let(ExchangeStatus::Failed) ?: ExchangeStatus.Done("", null)) }
                     // StopAttachments准备也要收尾;已经派出的任务编号不能因Wait回话锁而丢掉。
-                    line.queue.withLock { line.persist(Turn(goal, " ", DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks)) }
+                    line.queue.withLock { line.persist(Turn(goal, "", DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks)) }
                 }
             }
         })
@@ -381,9 +381,9 @@ internal class DeskChatOps(
     }
 
     /**
-     * 页面开着这条会话时Speak一句汇报。From", "Queue", "进度在进度条里Realtime看得到,Needs you在Conversations里有问题卡,都不另Speak一句;
-     * Done把Background的完整结果原文写成一行汇报,Stop的把任务补写的交代原文写成一行,都不经前台Model转述;Could not finish it由前台Speak(原因", "已做到哪", "Next),写成一行汇报。
-     * 页面不在", "没配Model", "前台什么也没Speak时Back false(交给兜底);前台SpeakError时去掉这一行", "抛出,也交给兜底。
+     * 页面开着这条会话时Speak一句汇报。From、Queue、进度在进度条里Realtime看得到,Needs you在Conversations里有问题卡,都不另Speak一句;
+     * Done把Background的完整结果原文写成一行汇报,Stop的把任务补写的交代原文写成一行,都不经前台Model转述;Could not finish it由前台Speak(原因、已做到哪、Next),写成一行汇报。
+     * 页面不在、没配Model、前台什么也没Speak时Back false(交给兜底);前台SpeakError时去掉这一行、抛出,也交给兜底。
      * Stop键只停前台Speak的那一句:Speak出一部分的写Down,一个字没Speak的交给兜底;Done的结果原文不经Model,不随StopCancel。
      */
     override suspend fun deliver(report: DeskReport): Boolean {
@@ -420,8 +420,8 @@ internal class DeskChatOps(
             val startedAt = vm.clock()
             _ui.update {
                 if (it.conversationId != conversationId) it
-                else it.copy(exchanges = it.exchanges + Exchange(" ", emptyList(), ExchangeStatus.Working, live = true, runId = runId,
-                    startedAt = startedAt, deskReply = " ", deskTasks = listOf(taskId)))
+                else it.copy(exchanges = it.exchanges + Exchange("", emptyList(), ExchangeStatus.Working, live = true, runId = runId,
+                    startedAt = startedAt, deskReply = "", deskTasks = listOf(taskId)))
             }
             val reply = StringBuilder()
             val tasks = mutableListOf(taskId)
@@ -430,7 +430,7 @@ internal class DeskChatOps(
                 update(runId) { it.copy(deskReply = text, status = ExchangeStatus.Done(text, null), files = output.files, miniapps = output.miniapps,
                     photos = output.photos, videos = output.videos, audios = output.audios) }
                 if (!stopped) autoRead(runId)
-                line.persist(Turn(" ", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = startedAt, deskTasks = tasks, miniapps = output.miniapps,
+                line.persist(Turn("", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = startedAt, deskTasks = tasks, miniapps = output.miniapps,
                     photos = output.photos, videos = output.videos, audios = output.audios), output.files)
             }
             try {
@@ -464,17 +464,17 @@ internal class DeskChatOps(
         val at = vm.clock()
         _ui.update {
             if (it.conversationId != conversationId) it
-            else it.copy(exchanges = it.exchanges + Exchange(" ", emptyList(), ExchangeStatus.Done(text, null), live = true, runId = runId,
+            else it.copy(exchanges = it.exchanges + Exchange("", emptyList(), ExchangeStatus.Done(text, null), live = true, runId = runId,
                 startedAt = at, deskReply = text, deskTasks = listOf(taskId)))
         }
         autoRead(runId)
         withContext(NonCancellable) {
-            // Files卡片", "Mini apps卡片", "Photo和音Video后补:读子会话要走 IO,不能挡在结果原文前面,也不随Stop丢掉
+            // Files卡片、Mini apps卡片、Photo和音Video后补:读子会话要走 IO,不能挡在结果原文前面,也不随Stop丢掉
             val output = line.taskOutput(taskId)
             if (output != TaskOutput()) update(runId) {
                 it.copy(files = output.files, miniapps = output.miniapps, photos = output.photos, videos = output.videos, audios = output.audios)
             }
-            line.persist(Turn(" ", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = at, deskTasks = listOf(taskId), miniapps = output.miniapps,
+            line.persist(Turn("", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = at, deskTasks = listOf(taskId), miniapps = output.miniapps,
                 photos = output.photos, videos = output.videos, audios = output.audios), output.files)
         }
         return true
@@ -484,7 +484,7 @@ internal class DeskChatOps(
         line.reply(brain, text, runId, startedAt, sink(runId))
     }
 
-    /** 前台这一轮Speak到哪", "派了什么,画进 [runId] 那一问一答。 */
+    /** 前台这一轮Speak到哪、派了什么,画进 [runId] 那一问一答。 */
     private fun sink(runId: String) = object : DeskTurnSink {
         override suspend fun said(now: String) {
             update(runId) { it.copy(deskReply = now) }
@@ -504,7 +504,7 @@ internal class DeskChatOps(
         }
     }
 
-    /** 给前台的一条汇报:带Up任务编号(它要接着回话", "补话时用),后面是这件任务这次的变化。 */
+    /** 给前台的一条汇报:带Up任务编号(它要接着回话、补话时用),后面是这件任务这次的变化。 */
     private fun noticeText(report: DeskReport): String {
         val head = "task_id ${report.event.taskId} · " + tr(R.string.desk_report_line, report.title, DeskNotifier.line(report.event))
         // Could not finish it:Error前已确认做完的进度一起交给前台,它才Speak得出做到了哪一步
@@ -512,7 +512,7 @@ internal class DeskChatOps(
         return head + "\n" + progress
     }
 
-    /** 前台给已有任务补话", "回话", "Cancel后,那一行Up的Small标签。 */
+    /** 前台给已有任务补话、回话、Cancel后,那一行Up的Small标签。 */
     private fun toolLabel(name: String, taskId: String?): String? {
         val title = _ui.value.deskTasks.firstOrNull { it.taskId == taskId }?.title.orEmpty()
         return when (name) {
@@ -533,7 +533,7 @@ internal class DeskChatOps(
 
     /**
      * WorksSpeak完的这一轮按SettingsAutomaticRead aloud;Stop的不读(任务路径Stop的一轮为 Cancelled,也不读)。
-     * 只派了任务", "没Talk的一轮不读:迁移后的Read aloud入口对空文本也会先解析Read aloudModel,解析Error会报错。
+     * 只派了任务、没Talk的一轮不读:迁移后的Read aloud入口对空文本也会先解析Read aloudModel,解析Error会报错。
      * 汇报在Background线程Up收尾;去重键和任务路径一样在 [ChatViewModel.scope] 里读写,所以切回那里再做。
      */
     private fun autoRead(runId: String) {

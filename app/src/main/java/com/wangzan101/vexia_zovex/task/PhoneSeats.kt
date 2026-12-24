@@ -4,7 +4,7 @@ import kotlinx.coroutines.CompletableDeferred
 
 /**
  * Phone座位:「同时ActionsPhone」的名额(见 docs/design/specs/2026-11-28-phone-seats-design.md)。
- * Chat", "查Web", "跑Sandbox不占座位;任务第一次碰Phone时 [take],收尾时 [release]。
+ * Chat、查Web、跑Sandbox不占座位;任务第一次碰Phone时 [take],收尾时 [release]。
  *
  * - 座位数由 [count] 每次现读,SettingsChangeSmall时不抢已占的座位,只是放出来的座位不再补给Wait者,直到持有数降到NewUp限以Down。
  * - 满了按先来先等Queue;Wait者被Cancel时从队里移出,座位若已交给它就转给Down一位,不会被吞掉。

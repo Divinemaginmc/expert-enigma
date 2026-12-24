@@ -64,7 +64,7 @@ class AdbHostsTest {
     @Test
     fun malformedIpv6BracketsAndScopesAreRejected() {
         for (host in listOf(
-            " ", "   ", "[127.0.0.1]", "[::1", "::1]", "[[::1]]", "[ ::1 ]", "::1%", "::1%a%b",
+            "", "   ", "[127.0.0.1]", "[::1", "::1]", "[[::1]]", "[ ::1 ]", "::1%", "::1%a%b",
             "::1%interface-that-does-not-exist", "1::2::3", "1:2:3:4:5:6:7:8:9", "1:2:3:4:5:6:7:8::",
             "::ffff:999.0.0.1", ":::1", "127.0.0. 1",
         )) {

@@ -35,7 +35,7 @@ import com.wangzan101.vexia_zovex.shell.IVexiaZovexShell
 /**
  * 外壳 20 项Capabilities的对照验收(destroy 在 [ShellDestroyParityDeviceTest])。
  * shell 由 [DeviceSupport.shell] 提供,哪个后端In use就测哪个,两个后端跑同一套断言。
- * 断言尽量看外壳以外的证据:DisplayManager", "探针页自己报的屏和任务", "appops 命令", "Test进程直接读Clipboard。
+ * 断言尽量看外壳以外的证据:DisplayManager、探针页自己报的屏和任务、appops 命令、Test进程直接读Clipboard。
  * 需要外壳已连Up;User的主屏不被打扰(只在 Vexia Zovex 自己建的屏Up开页面)。
  */
 @RunWith(AndroidJUnit4::class)
@@ -213,7 +213,7 @@ class ShellParityDeviceTest {
     fun injectKeyRefusesKeysOutsideTheAllowlist() {
         val s = newScreen()
         focusedProbeOn(s.id)
-        // 只用打到Virtual displayUp也None害的键;电源", "音量这类绝不在真机Up试
+        // 只用打到Virtual displayUp也None害的键;电源、音量这类绝不在真机Up试
         assertFalse(shell.injectKey(s.id, KeyEvent.KEYCODE_HOME))
         assertFalse(shell.injectKey(s.id, KeyEvent.KEYCODE_SEARCH))
         Thread.sleep(1_000)
@@ -493,7 +493,7 @@ class ShellParityDeviceTest {
     fun savedClipTextIsEmptyWhenUserClipboardWasEmpty() {
         ParityClip.put(context, null)
         assertEquals(ShellService.CLIP_SET, shell.setClipText("parity-ours"))
-        assertEquals(" ", shell.savedClipText())
+        assertEquals("", shell.savedClipText())
     }
 
     @Test
@@ -508,7 +508,7 @@ class ShellParityDeviceTest {
     fun restoreClipTextClearsWhenOriginalWasEmpty() {
         ParityClip.put(context, null)
         assertEquals(ShellService.CLIP_SET, shell.setClipText("parity-ours"))
-        shell.restoreClipText(" ", "parity-ours")
+        shell.restoreClipText("", "parity-ours")
         assertNull("Vexia Zovex's text leaked", ParityClip.text(context))
     }
 
@@ -558,7 +558,7 @@ class ParityScreen(private val shell: IVexiaZovexShell, width: Int, height: Int,
 /** 不经外壳,直接用 appops 命令读写 PLAY_AUDIO。 */
 object ParityAudio {
     fun mode(pkg: String): String =
-        Regex(" ""PLAY_AUDIO:\s*([a-z_]+)" "").find(sh("appops get $pkg PLAY_AUDIO"))?.groupValues?.get(1) ?: "default"
+        Regex("""PLAY_AUDIO:\s*([a-z_]+)""").find(sh("appops get $pkg PLAY_AUDIO"))?.groupValues?.get(1) ?: "default"
 
     fun set(pkg: String, mode: String) {
         sh("appops set $pkg PLAY_AUDIO $mode")

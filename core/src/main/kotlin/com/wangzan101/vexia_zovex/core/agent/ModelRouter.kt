@@ -10,7 +10,7 @@ data class StepContext(
     val lastHadGuard: Boolean,
     /** Previous之后画面变没变;Reading the screen一类不报时为 null。 */
     val lastChanged: Boolean?,
-    /** 回放Hand back", "批量Stop", "Sent back by the check", "接管or追问Restore。 */
+    /** 回放Hand back、批量Stop、Sent back by the check、接管or追问Restore。 */
     val lastWasRecovery: Boolean,
     val sameAppAsLast: Boolean,
     /** 要Send的Context里有Screenshot;不View image的Light model不能接。 */
@@ -21,11 +21,11 @@ data class StepContext(
 
 /**
  * Experiments开关 lightSteps 的分工:简单步给Light model,其余给Main model。
- * Light model没配", "No tool calling时恒Use main model。一步出了错误", "守卫Notesor画面没变,接Down来 [TROUBLE_STEPS] 步强制Main model。
+ * Light model没配、No tool calling时恒Use main model。一步出了错误、守卫Notesor画面没变,接Down来 [TROUBLE_STEPS] 步强制Main model。
  * User刚插了话的那一步([StepContext.userSpoke])也给Main model。
  *
  * 轻量侧沿用多级备援(Light Waterfall Chain):CurrentLight modelUnavailable时依次切到Next match,All用尽才回退Main model。
- * Main model", "Light model都可以是Model groups([ModelPool]);[pick] Back的是池本身,池再按Members选,ErrorUseMembers。
+ * Main model、Light model都可以是Model groups([ModelPool]);[pick] Back的是池本身,池再按Members选,ErrorUseMembers。
  */
 class ModelRouter(
     private val main: ChatModel,
@@ -48,7 +48,7 @@ class ModelRouter(
     val active: Boolean get() = !disabled && currentPool?.members?.any { it.model.capabilities.toolCalls } == true
 
     /**
-     * Light model出了Retry也没用的错(Key", "额度", "Model name", "请求不对):
+     * Light model出了Retry也没用的错(Key、额度、Model name、请求不对):
      * 若有备援Light model，切Use到Next match备援；否则余Down都Use main model。
      */
     fun disable() {
@@ -78,7 +78,7 @@ class ModelRouter(
         return if (simple) l else main
     }
 
-    /** 出了状况(含Light modelCallsError", "Reply被Change派给Main model):之后 [TROUBLE_STEPS] 步Use main model。 */
+    /** 出了状况(含Light modelCallsError、Reply被Change派给Main model):之后 [TROUBLE_STEPS] 步Use main model。 */
     fun noteTrouble() { forcedMain = TROUBLE_STEPS }
 
     /** 这个Model是不是轻量侧(含备援)的Members(不是按对象相等:组里Use过Members也要认得出);轻量池本身也算。 */
@@ -96,7 +96,7 @@ class ModelRouter(
 
     companion object {
         const val TROUBLE_STEPS = 2
-        /** Light model给出这些Calls(还有 do_steps)时不执行,这一步Change问Main model:Discard", "确认", "接管", "追问", "Sandbox命令", "Root command都由Main model决定。 */
+        /** Light model给出这些Calls(还有 do_steps)时不执行,这一步Change问Main model:Discard、确认、接管、追问、Sandbox命令、Root command都由Main model决定。 */
         private val MAIN_ONLY_VERBS = setOf(Verb.EndNotDone, Verb.RequestConfirmation, Verb.HandToUser, Verb.AskUser, Verb.HandleObstacle,
             Verb.PhoneRun, Verb.Collect, Verb.PhoneFind, Verb.PhoneDialog, Verb.PhoneGesture, Verb.PhoneCommand,
             // 以 root 身份跑的是Model写的命令,和 phone_system_command 一样只让Main model写
@@ -109,7 +109,7 @@ class ModelRouter(
 
         /** 这些动作之后的一步算Restore(等过User)。 */
         internal val RECOVERY_VERBS = setOf(Verb.HandToUser, Verb.AskUser, Verb.RequestConfirmation)
-        /** 这些动作会Use前台 App orWeb(Open URL", "Use标签);之后的一步不算同一个地方。 */
+        /** 这些动作会Use前台 App orWeb(Open URL、Use标签);之后的一步不算同一个地方。 */
         internal val APP_SWITCH_VERBS = setOf(Verb.LaunchApp, Verb.OpenLink, Verb.ShareText, Verb.ShowAlarms, Verb.AddCalendarEvent, Verb.Navigate, Verb.Tabs)
     }
 }
@@ -128,7 +128,7 @@ internal class StepTrack {
         StepContext(step, ok, guard, changed, recovery, !switched && app != null && app == appBefore, hasImages)
 
     /** [app] 为 null 表示这一步的结果没报前台 App,沿用之前的。 */
-    /** 刚从回放Hand back", "批量Stop这类状况里Restore:Next按Restore步算。在 [after] 之后Calls。 */
+    /** 刚从回放Hand back、批量Stop这类状况里Restore:Next按Restore步算。在 [after] 之后Calls。 */
     fun markRecovery() { recovery = true }
 
     fun after(verb: Verb?, ok: Boolean, guard: Boolean, changed: Boolean?, recovery: Boolean, app: String?) {

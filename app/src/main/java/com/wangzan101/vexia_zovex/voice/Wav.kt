@@ -10,7 +10,7 @@ object Wav {
 
     /**
      * 取出 16 位单声道 WAV 里的 PCM 采样(Small端)。按块找 `data`,前面有别的块(LIST 等)也能读;
-     * 找不到 `data` 块时按Standard 44 字节头之后的Data处理。不做重采样", "不混音,Format要和 [encode] 一致。见 [Pcm16.rawSamples]。
+     * 找不到 `data` 块时按Standard 44 字节头之后的Data处理。不做重采样、不混音,Format要和 [encode] 一致。见 [Pcm16.rawSamples]。
      */
     fun decode(wav: ByteArray): ShortArray = Pcm16.rawSamples(wav)
 
