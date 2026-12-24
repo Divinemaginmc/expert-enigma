@@ -1,20 +1,20 @@
-## 1. 静音台账（AppMuter）
+## 1. Mute ledger (AppMuter)
 
-- [x] 1.1 `AppMuter` 增加 `muteAgain(packageName, user): Boolean`（直接 `audio.mute`，键从 `unmuted` 移回 `muted`、清出 `early`；失败留 `unmuted` 可重试），并把 `unmuted` 集合以 `StateFlow<Set<String>>` 暴露（`unmute`/`muteAgain` 时更新）
-- [x] 1.2 `AppMuterTest` 补用例：恢复后再静回到自动管理、再静后 `restoreAll` 台账仍还原、再静失败保留重试、`userUnmuted` 流随操作更新
+- [x] 1.1 `AppMuter` gains `muteAgain(packageName, user): Boolean` (direct `audio.mute`, key moves from `unmuted` back to `muted` and out of `early`; on failure it stays in `unmuted` for retry), and exposes the `unmuted` set as `StateFlow<Set<String>>` (updated on `unmute`/`muteAgain`)
+- [x] 1.2 `AppMuterTest` gains cases: re-mute after restore returns to automatic management, `restoreAll` still restores after a re-mute, failed re-mute kept for retry, the `userUnmuted` flow updates with operations
 
-## 2. 任务与接管路由（TaskRun / Takeover）
+## 2. Task and takeover routing (TaskRun / Takeover)
 
-- [x] 2.1 `TakeoverPort` 增 `muteAgain(packageName)`（TaskRun 匿名实现直接调 `p.audio.muteAgain`），`Takeover` 增对称 `muteBack(): Boolean`
-- [x] 2.2 `TaskRun.unmute()` 改为 `togglePipSound()`：目标键 ∈ `unmuted` → 走「再静上」（接管经 `Takeover.muteBack()`，否则 `p.audio.muteAgain`），否则维持现有恢复路径
-- [x] 2.3 `TaskRun` 暴露 `pipSoundOn: StateFlow<Boolean>`（`combine` 目标 App 流与 `userUnmuted` 流；接管时以被接管包为准），TaskService 按显示中的任务对外提供
+- [x] 2.1 `TakeoverPort` gains `muteAgain(packageName)` (TaskRun's anonymous implementation calls `p.audio.muteAgain` directly), `Takeover` gains the symmetric `muteBack(): Boolean`
+- [x] 2.2 `TaskRun.unmute()` becomes `togglePipSound()`: target key ∈ `unmuted` → the "re-mute" branch (via `Takeover.muteBack()` during takeover, else `p.audio.muteAgain`), otherwise keep the existing restore path
+- [x] 2.3 `TaskRun` exposes `pipSoundOn: StateFlow<Boolean>` (`combine` of the target-app flow and the `userUnmuted` flow; during takeover it follows the taken-over package), surfaced by TaskService for the displayed task
 
-## 3. 小窗 UI 与文案
+## 3. PiP UI and copy
 
-- [x] 3.1 `AgentPip` 声音按钮状态化：`soundOn: Boolean` 参数，已恢复时图标/文案为「静音」（`pip_mute`），点击调 `onToggleSound`；ChatViewModel/ChatScreen/MainActivity 按 `frames`/`pipInput` 同款接线
-- [x] 3.2 新增 `pip_mute` 文案并同步 8 个语言目录（values、zh、b+zh+Hant、ko、fa、in、ar、pt）
+- [x] 3.1 `AgentPip` sound button made stateful: a `soundOn: Boolean` parameter; when restored, icon/copy are "Mute" (`pip_mute`), tap calls `onToggleSound`; ChatViewModel/ChatScreen/MainActivity wired the same way as `frames`/`pipInput`
+- [x] 3.2 New `pip_mute` copy synced to 8 locale directories (values, zh, b+zh+Hant, ko, fa, in, ar, pt)
 
-## 4. 验证
+## 4. Verification
 
-- [x] 4.1 `./gradlew :app:testDebugUnitTest`（AppMuter 新用例与既有全绿）+ `:app:assembleDebug` 构建
-- [x] 4.2 真机验证：任务自动静音 → 小窗恢复声音 → 再按静回去（appops/dumpsys 取证）→ 收尾还原；截图与时间线存 `openspec/changes/fix-589-pip-sound-toggle/evidence/`
+- [x] 4.1 `./gradlew :app:testDebugUnitTest` (new AppMuter cases and existing all green) + `:app:assembleDebug` build
+- [x] 4.2 On-device verification: task auto-mutes → restore sound from the PiP → press again to re-mute (appops/dumpsys evidence) → restored at finalization; screenshots and timeline stored in `openspec/changes/fix-589-pip-sound-toggle/evidence/`

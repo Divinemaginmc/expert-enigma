@@ -1,36 +1,40 @@
-# device-lock-pause-recovery 能力规格（新增）
+# device-lock-pause-recovery capability spec (new)
 
 ## ADDED Requirements
 
-### Requirement: 锁屏暂停的恢复不依赖广播必达
-任务因熄屏/锁屏暂停在「等你解锁手机」后，恢复判定必须由主动重读系统状态驱动：
-只要有任务在等这份状态，且上一次读到的仍是「锁着」（熄屏或锁屏都算），就按既定轮询周期持续重读；
-广播（SCREEN_ON / USER_PRESENT）只作为立即重读的加速信号，不允许成为恢复的唯一途径。
+### Requirement: lock-screen pause recovery does not depend on broadcasts arriving
 
-#### Scenario: 广播全丢仍能自动继续
-- **WHEN** 任务暂停在等解锁，系统此后不投递任何 SCREEN_ON / USER_PRESENT 广播，用户亮屏并解锁手机
-- **THEN** 下一次轮询读到「亮屏且已解锁」时，暂停自动解除、任务继续，无需用户点任何按钮
+After a task pauses at "waiting for you to unlock the phone" due to screen-off/lock, the recovery determination MUST be driven by actively re-reading system state: while any task is waiting on this state and the last read was still "locked" (screen off or lock screen both count), keep re-reading at the established polling period; broadcasts (SCREEN_ON / USER_PRESENT) serve only as an acceleration signal for an immediate re-read and MUST NOT be the only path to recovery.
 
-#### Scenario: 熄屏期间轮询不停止
-- **WHEN** 上一次读到的是熄屏（interactive=false）
-- **THEN** 轮询仍持续进行（否则亮屏后没有任何事件触发重读）
+#### Scenario: recovery still works with all broadcasts lost
 
-#### Scenario: 无人等待时不读系统
-- **WHEN** 没有任何订阅者在等这份锁屏状态
-- **THEN** 不发起周期性系统读取
+- **WHEN** a task is paused awaiting unlock, the system subsequently delivers no SCREEN_ON / USER_PRESENT broadcasts at all, and the user turns the screen on and unlocks the phone
+- **THEN** when the next poll reads "screen on and unlocked", the pause lifts automatically and the task continues, with the user pressing no button
 
-### Requirement: 订阅开始时校准旧状态
-新的订阅者开始等待锁屏状态时，应立即重读一次系统状态，使停更的旧值在等待开始时就得到校准，
-而不是等待第一个轮询周期。
+#### Scenario: polling does not stop while the screen is off
 
-#### Scenario: 订阅即自愈
-- **WHEN** 状态里停着过期的「锁着」，此刻系统实际已解锁，且有订阅者开始等待
-- **THEN** 订阅开始后立即重读，状态马上变为「未锁」，等待者立刻放行
+- **WHEN** the last read was screen-off (interactive=false)
+- **THEN** polling continues (otherwise nothing would trigger a re-read after the screen turns on)
 
-### Requirement: 恢复判定仍以系统真值为准
-恢复只认重读到的真值（亮屏且设备未锁），不因广播到达、解锁流程自称成功而放行；
-真锁屏期间（如解锁广播早于锁屏界面退下的窗口）不得提前放行。
+#### Scenario: no system reads with no waiters
 
-#### Scenario: 解锁广播先到、设备仍锁
-- **WHEN** 重读到亮屏但 `isDeviceLocked` 仍为 true
-- **THEN** 保持暂停，直到读到设备真正解锁
+- **WHEN** no subscriber is waiting on this lock state
+- **THEN** no periodic system reads are issued
+
+### Requirement: stale state calibrated when subscription starts
+
+A new subscriber waiting on the lock state should re-read system state once immediately, so a stale stopped value is calibrated the moment waiting begins rather than after the first polling period.
+
+#### Scenario: subscribing self-heals
+
+- **WHEN** the state holds a stale "locked" value, the system is actually unlocked now, and a subscriber starts waiting
+- **THEN** the state immediately becomes "unlocked" upon subscription, releasing the waiter at once
+
+### Requirement: recovery still judged by system truth
+
+Recovery recognizes only the re-read truth (screen on and device unlocked); it must not release because a broadcast arrived or because an unlock flow claims success; while genuinely locked (e.g. the window where the unlock broadcast precedes the lock screen's dismissal) it must not release early.
+
+#### Scenario: unlock broadcast first, device still locked
+
+- **WHEN** a re-read shows the screen on but `isDeviceLocked` is still true
+- **THEN** the pause is held until the device is truly read as unlocked

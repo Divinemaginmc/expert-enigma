@@ -1,26 +1,25 @@
 ## ADDED Requirements
 
-### Requirement: 办事步骤卡不丢中间状态行
+### Requirement: the errand-steps card never loses intermediate state lines
 
-语音通话页的办事步骤卡（`VoiceCallFeed`）MUST 把任务快照（`DeskTaskView`）里**每一次新
-出现的**状态行都排进对应卡片：单次快照携带多行新状态时这些行 MUST 全部成为步骤（顺序
-保留）；快照的 recent 滚动窗口滚出的行 MUST 从快照自带的全程 `steps` 历史补齐——即无论
-收集方合并丢了多少次中间快照，卡上步骤 MUST 与前台账本一致。快照没有带来新行时 MUST NOT
-产生新步骤；任务首次上卡时携带的已有进展 MUST 直接成为卡上步骤。
+The voice-call page's errand-steps card (`VoiceCallFeed`) MUST put **every newly appearing** state line from a task snapshot (`DeskTaskView`) into the corresponding card: when a single snapshot carries multiple new-state lines, those lines MUST all become steps (order preserved); lines scrolled out of the snapshot's recent rolling window MUST be filled from the snapshot's own full-history `steps` — i.e. no matter how many intermediate snapshots the collector conflated away, the card's steps MUST match the front-desk ledger. When a snapshot brings no new lines, no new step MUST be produced; progress a task already has when first landing on a card MUST directly become card steps.
 
-#### Scenario: 收集方合并丢中间快照、窗口滚出中间步骤
-- **WHEN** 任务连续产出多条进展，两次 `desk.active` 收集之间超过 recent 窗口容量（3 条），
-  中间步骤已滚出 recent 窗口
-- **THEN** 下一次收集到的快照凭全程 `steps` 把滚出窗口的步骤全部补进卡，不丢任何一步
+#### Scenario: collector conflates intermediate snapshots, window scrolls steps out
 
-#### Scenario: 任务首次上卡时已带进展
-- **WHEN** 通话开始时任务已在做（快照的全程 `steps` 已有多步），该任务第一次上卡
-- **THEN** 卡以快照全程步骤开卡，而不是只有最近几行
+- **WHEN** a task produces several progress lines in a row, more than the recent window capacity (3) between two `desk.active` collections, with intermediate steps already scrolled out of the recent window
+- **THEN** the next collected snapshot fills every scrolled-out step into the card from its full `steps`, losing none
 
-#### Scenario: 单次快照多行新状态
-- **WHEN** 一次快照的 `recent`/`line` 携带多行新状态（StateFlow 合并后的快照）
-- **THEN** 这些行全部成为步骤，顺序保留
+#### Scenario: task already carries progress when first landing on a card
 
-#### Scenario: 无新行的快照不产生步骤
-- **WHEN** 一次快照携带的状态行与卡上已有步骤相比没有新行（重复通知）
-- **THEN** 步骤卡内容不变
+- **WHEN** the task was already running when the call started (the snapshot's full `steps` already has several steps) and the task lands on a card for the first time
+- **THEN** the card opens with the snapshot's full-history steps rather than only the last few lines
+
+#### Scenario: multiple new-state lines in one snapshot
+
+- **WHEN** one snapshot's `recent`/`line` carries multiple new-state lines (a post-conflation snapshot)
+- **THEN** those lines all become steps, order preserved
+
+#### Scenario: snapshot with no new lines produces no steps
+
+- **WHEN** a snapshot's state lines add nothing new compared to the card's existing steps (a repeated notification)
+- **THEN** the steps card's content is unchanged

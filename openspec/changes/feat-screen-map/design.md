@@ -75,7 +75,7 @@ From the current `ScreenSnapshot` extract the **stable skeleton text set S** (re
 
 ### D3: semantic names / levels — not in this version (settled)
 
-Screen identity **self-describes** through skeleton anchors (the anchor 「关于本机」 is the screen's name); no need for a vision model to label a semantic name. The `ScreenNode.name` / `ScreenNode.levels` fields stay but remain empty in this version, to be labeled later if needed. Levels (home/top/inner) likewise do not vote in this version.
+Screen identity **self-describes** through skeleton anchors (the anchor "About phone" is the screen's name); no need for a vision model to label a semantic name. The `ScreenNode.name` / `ScreenNode.levels` fields stay but remain empty in this version, to be labeled later if needed. Levels (home/top/inner) likewise do not vote in this version.
 
 ### D4: map building — replay run records, deterministic, read-only at runtime
 

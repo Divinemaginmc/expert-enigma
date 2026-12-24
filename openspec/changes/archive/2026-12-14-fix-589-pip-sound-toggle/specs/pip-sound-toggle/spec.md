@@ -1,25 +1,30 @@
 ## ADDED Requirements
 
-### Requirement: 小窗声音按钮可双向切换
+### Requirement: the PiP sound button toggles both ways
 
-小窗展开后的声音按钮 MUST 同时承担「恢复声音」与「再静上」两个方向：目标 App 的声音已被用户恢复过时，按下把它再静上（沿用任务静音台账，收尾照常还原）；否则按下恢复声音（维持现状行为）。按钮的图标与文案 MUST 跟随真实状态：已恢复显示「静音」，未恢复显示「恢复声音」。
+The sound button on the expanded PiP window MUST serve both "restore sound" and "re-mute": when the target app's sound has been restored by the user, pressing it re-mutes (reusing the task mute ledger, restored as usual at finalization); otherwise pressing restores the sound (keeping today's behavior). The button's icon and copy MUST follow the real state: once restored it shows "Mute", when not restored it shows "Restore sound".
 
-#### Scenario: 恢复后再按一次能静回去
-- **WHEN** 任务自动静音的目标 App 被用户从小窗恢复了声音，用户再按一次声音按钮
-- **THEN** 该 App 重新被静音，按钮回到「恢复声音」
+#### Scenario: pressing again after restoring mutes it back
 
-#### Scenario: 再静后收尾仍还原
-- **WHEN** 用户把恢复过的声音再静上，任务随后正常收尾
-- **THEN** 收尾的统一还原把该 App 的声音恢复为任务开始前的原模式
+- **WHEN** the user restores the sound of a task-auto-muted target app from the PiP window and presses the sound button again
+- **THEN** the app is muted again and the button returns to "Restore sound"
 
-#### Scenario: 再静失败可重试
-- **WHEN** 按下「静音」但静音操作失败（如 shell 暂不可用）
-- **THEN** 按钮保持「静音」状态，再次按下可重试，任务收尾的兜底还原不受影响
+#### Scenario: finalization still restores after a re-mute
 
-#### Scenario: 接管路径同样可切换
-- **WHEN** 任务处于「已交到用户手上」的接管状态，用户从小窗恢复声音后再按一次
-- **THEN** 被接管的 App 同样被再静上，按钮状态与虚拟屏路径一致
+- **WHEN** the user re-mutes previously restored sound and the task then finalizes normally
+- **THEN** the finalization's unified restore returns the app's sound to the original mode from before the task started
 
-#### Scenario: 状态如实显示
-- **WHEN** 小窗当前目标 App 的声音未被用户恢复过（含从未静过、自动静音中）
-- **THEN** 按钮显示「恢复声音」，与改动前一致；按一下恢复，按钮翻转为「静音」
+#### Scenario: failed re-mute is retryable
+
+- **WHEN** "Mute" is pressed but the mute operation fails (e.g. shell temporarily unavailable)
+- **THEN** the button stays in the "Mute" state, pressing again retries, and the finalization backstop restore is unaffected
+
+#### Scenario: the takeover path toggles too
+
+- **WHEN** the task is in the takeover state ("handed to the user") and the user restores sound from the PiP window then presses again
+- **THEN** the taken-over app is likewise re-muted, with the button state identical to the virtual-screen path
+
+#### Scenario: state shown truthfully
+
+- **WHEN** the current target app's sound has not been restored by the user (including never-muted and auto-muted)
+- **THEN** the button shows "Restore sound", identical to before the change; one press restores, and the button flips to "Mute"

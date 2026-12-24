@@ -1,20 +1,20 @@
 ## Why
 
-#747 给密钥池接上了动态轮询：`GeminiModel` / `OpenAiCompatModel` 在 HTTP 429、401、403 时回调 `onRateLimit`，`ProviderStore` 接线处一律调 `KeyPoolManager.markRateLimited`（60 秒冷却后自动复活）。但 `KeyPoolManager.markExhausted`（401/403 永久失效，#747 提交信息里写明"Automatically mark rate-limited **or exhausted** keys on HTTP 429, 401, 403"）在生产代码里**零调用**——401/403 的坏 key 只会被冷却 60 秒，到期复活，再次被轮询选中，再次 401，永远循环。
+#747 wired dynamic round-robin into the key pool: `GeminiModel` / `OpenAiCompatModel` call back `onRateLimit` on HTTP 429, 401, 403, and the `ProviderStore` wiring site calls `KeyPoolManager.markRateLimited` uniformly (auto-reviving after a 60-second cooldown). But `KeyPoolManager.markExhausted` (permanent invalidation for 401/403, spelled out in #747's commit message as "Automatically mark rate-limited **or exhausted** keys on HTTP 429, 401, 403") has **zero calls** in production code — a bad 401/403 key only cools down for 60 seconds, revives when due, gets selected by round-robin again, 401s again, forever.
 
-后果：多 key 池里混进一个失效 key（过期/删号/抄错）时，每次轮到它都白烧一次请求往返；60 秒一轮，永不自愈。回调签名 `(key, retryAfterMs) -> Unit` 不带 HTTP 状态，接线处想区分也区分不了。
+Consequence: when a multi-key pool mixes in one dead key (expired/deleted/typo'd), every turn burns one wasted request round trip; once a minute, never self-healing. The callback signature `(key, retryAfterMs) -> Unit` carries no HTTP status, so the wiring site cannot branch even if it wanted to.
 
 ## What Changes
 
-- `GeminiModel` / `OpenAiCompatModel` 的回调带上 HTTP 状态码：`onRateLimit: ((key: String, retryAfterMs: Long?) -> Unit)?` 改为 `onKeyRejected: ((key: String, retryAfterMs: Long?, status: Int) -> Unit)?`（#747 未发版，改名无兼容负担；原名对 401/403 本就是误导）。触发集合仍是 429/401/403，模型内换 key 重试逻辑不变。
-- `ProviderStore.buildModel` 接线处按状态分流：429 → `markRateLimited(key, retryAfterMs)`；401/403 → `markExhausted(key)`，把"耗尽"语义真正接上。
+- `GeminiModel` / `OpenAiCompatModel`'s callback carries the HTTP status: `onRateLimit: ((key: String, retryAfterMs: Long?) -> Unit)?` becomes `onKeyRejected: ((key: String, retryAfterMs: Long?, status: Int) -> Unit)?` (#747 unreleased, the rename has no compatibility burden; the old name was already misleading for 401/403). The trigger set stays 429/401/403, and the in-model swap-key retry logic is unchanged.
+- `ProviderStore.buildModel`'s wiring branches by status: 429 → `markRateLimited(key, retryAfterMs)`; 401/403 → `markExhausted(key)` — actually connecting the "exhaustion" semantics.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `key-pool-auth-exhaustion`: 密钥池对 401/403（认证失败/封禁）的 key 永久标记耗尽，不再以 60 秒限流冷却的方式反复复活；429 仍按 Retry-After/默认冷却临时避开。
+- `key-pool-auth-exhaustion`: the key pool permanently marks 401/403 (auth failure/banned) keys as exhausted instead of repeatedly reviving them via a 60-second rate-limit cooldown; 429 is still temporarily avoided per Retry-After/default cooldown.
 
 ### Modified Capabilities
 
-（无——#747 尚未发版，`key-pooling` 的对外行为在发版前修正，不构成已发布能力的变更。）
+(None — #747 is unreleased; `key-pooling`'s outward behavior is corrected before release, not a change to a released capability.)

@@ -1,49 +1,34 @@
 ## Context
 
-上游 2026-11-24 重构（bbf2872d/17a30645/19c8ff89）后的链路：
+Pipeline after the upstream 2026-11-24 refactor (bbf2872d/17a30645/19c8ff89):
 
-- `FrontDesk.updateView`（`core/.../frontdesk/FrontDesk.kt`）按任务状态流逐条维护
-  `views: StateFlow<List<DeskTaskView>>`：每件任务的 `recent` 是最近 3 条不同进展行
-  （`DESK_RECENT_LINES`=3，滚动淘汰），`steps` 是全程走过的每一步
-  （`DeskStep(text, atMs)`，最多 `DESK_STEPS_MAX`=60，尾部追加）。
-- `VoiceCallController` 在 `callScope` 里 `desk.active.collect { feed.onTasks(it) }`——
-  StateFlow 收集方跟不上时合并丢中间快照。
-- `VoiceCallFeed.onTasks`/`withTask`（`VoiceCallFeed.kt`）：卡片步骤取
-  `steps(view) = (view.recent + listOfNotNull(view.line)).distinct()`，与卡内已有步骤按
-  `!in` 去重合并。单次快照多行已能全收；但 `recent` 窗口只有 3 条，两次收集之间任务产出
-  超过 3 条不同进展行时，滚出窗口的行不再出现在任何被收集的快照里，卡上永久丢失——
-  尽管每个快照的 `steps` 字段始终带着全程历史。
+- `FrontDesk.updateView` (`core/.../frontdesk/FrontDesk.kt`) maintains `views: StateFlow<List<DeskTaskView>>` per task-state event: each task's `recent` is the last 3 distinct progress lines (`DESK_RECENT_LINES`=3, rolling eviction), `steps` is every step walked over the whole run
+  (`DeskStep(text, atMs)`, capped at `DESK_STEPS_MAX`=60, appended at the tail).
+- `VoiceCallController` in `callScope` does `desk.active.collect { feed.onTasks(it) }` —
+  when a StateFlow collector cannot keep up, intermediate snapshots are conflated away.
+- `VoiceCallFeed.onTasks`/`withTask` (`VoiceCallFeed.kt`): card steps take
+  `steps(view) = (view.recent + listOfNotNull(view.line)).distinct()`, merged with the card's existing steps by `!in` dedup. A single snapshot's multiple lines are fully captured; but the `recent` window is only 3 lines — when a task produces more than 3 distinct progress lines between two collections, lines scrolled out of the window never appear in any collected snapshot and are permanently lost on the card — even though every snapshot's `steps` field always carries the full history.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- 卡片步骤对「收集方合并丢快照」免疫：以快照自带的全程 `steps` 为准，无论丢了多少次
-  中间快照，卡上步骤与前台账本一致。
-- 任务首次上卡（通话开始时已在做、或派单后第一次快照才被收集）时，卡直接带上已有的
-  全部进展。
-- 保留现有行为：单次快照 `recent + line` 的多行仍全部上卡；重复快照不产生步骤；
-  已收尾旧任务不上卡的 `ignored` 基线语义不变。
+- Card steps become immune to "the collector conflates snapshots away": the snapshot's own full-history `steps` is authoritative, so no matter how many intermediate snapshots were dropped, the card's steps match the front-desk ledger.
+- When a task first lands on a card (already running when the call started, or only collected on the first snapshot after dispatch), the card directly carries all existing progress.
+- Preserve existing behavior: a single snapshot's multi-line `recent + line` all still land on the card; repeated snapshots produce no steps; the `ignored` baseline semantics for finished old tasks staying off the card are unchanged.
 
 **Non-Goals:**
-- 不改 `FrontDesk` 的 `recent`/`steps` 维护（窗口行为是前台的显示契约，卡侧用全程历史
-  即可对合并免疫）。
-- 不改 `VoiceCallController` 的收集接线、不给步骤卡加数量上限、不改渲染样式。
+- No change to `FrontDesk`'s `recent`/`steps` maintenance (the window behavior is the front desk's display contract; the card side simply uses the full history to become conflation-immune).
+- No change to `VoiceCallController`'s collection wiring, no cap on the step-card count, no rendering-style changes.
 
 ## Decisions
 
-1. **步骤来源改为「全程 steps 优先，recent + line 兜底」。**
-   `steps(view) = (view.steps.map { it.text } + view.recent + listOfNotNull(view.line)).distinct()`。
-   `distinct()` 保首次出现顺序，`steps` 本身按发生先后追加，顺序天然正确；`recent + line`
-   留作兜底覆盖 `steps` 未记的形态（如非 moving 阶段的 `line`）。下游 `withTask` 的
-   `card.steps + seen.filter { it !in card.steps }` 去重合并逻辑不动。
-2. **不在卡侧做差分。** 旧方案的基线差分是为「快照只带窗口」设计的；快照带全程历史后，
-   差分退化为多余状态（还要处理基线失效），直接全量去重合并更简单且更强。
-3. **`DeskTaskView.steps` 的 60 步上限可接受。** 超过 60 步的极长任务丢最旧步骤是前台
-   账本自身的取舍，卡与账本保持一致即可。
+1. **Step source becomes "full-history steps first, recent + line as fallback".**
+   `steps(view) = (view.steps.map { it.text } + view.recent + listOfNotNull(view.line)).distinct()`.
+   `distinct()` preserves first-occurrence order; `steps` itself is appended chronologically, so the order is naturally correct; `recent + line` stays as a fallback covering shapes `steps` did not record (e.g. a non-moving phase's `line`). The downstream `withTask` dedup-merge logic (`card.steps + seen.filter { it !in card.steps }`) is untouched.
+2. **No diffing on the card side.** The old plan's baseline diffing was designed for "snapshots only carry the window"; once snapshots carry full history, diffing degenerates into redundant state (and baseline invalidation to handle) — a plain full dedup-merge is simpler and stronger.
+3. **`DeskTaskView.steps`'s 60-step cap is acceptable.** For ultra-long tasks over 60 steps, dropping the oldest steps is the front-desk ledger's own trade-off; the card staying consistent with the ledger is enough.
 
 ## Risks / Trade-offs
 
-- 首次上卡即带全程步骤：极长任务在开卡瞬间就有满卡步骤（旧实现只带 ≤4 行）。这是
-  「不丢步骤」的直接推论，且 UI 只展示最新两步，满卡无视觉负担。
-- `view.steps` 若未来被上游改语义（如改成摘要），`recent + line` 兜底仍在，行为退化为
-  现状，不会更差。
+- First landing on a card carries the full history: an ultra-long task has a full card of steps the moment the card opens (the old implementation carried ≤4 lines). This is the direct implication of "no step lost", and the UI only shows the latest two steps, so a full card carries no visual burden.
+- If `view.steps`'s semantics are changed upstream in the future (e.g. into a summary), the `recent + line` fallback remains, behavior degrades to today's — never worse.

@@ -1,34 +1,34 @@
-# #589 真机验证时间线（华为 Mate X2, HarmonyOS 4.2, API 31）
+# #589 on-device verification timeline (Huawei Mate X2, HarmonyOS 4.2, API 31)
 
-## 环境
+## Environment
 
-- 构建分支 `fix/589-pip-sound-toggle` @ 143e6576（22 文件 +171/−25，含全部修复），debug 包安装于真机。
-- 任务经 USB 连接通道 `POST /api/v1/tasks` 提交：**打开华为音乐播放每日推荐歌曲，保持播放不要停**（run `28846183-…`）。
-- 声音开关经 debug-only 临时广播触发 `TaskRun.togglePipSound()`（与 pip 按钮同一入口；验证后已移除临时代码，不进 PR）。
+- Build branch `fix/589-pip-sound-toggle` @ 143e6576 (22 files +171/−25, including all fixes); debug package installed on the device.
+- The task was submitted via the USB connection API `POST /api/v1/tasks`: **open Huawei Music and play the daily recommendation, keep playing, do not stop** (run `28846183-…`).
+- The sound toggle was triggered via a debug-only temporary broadcast invoking `TaskRun.togglePipSound()` (the same entry as the PiP button; the temporary code was removed after verification and does not ship in the PR).
 
-**为何用广播而不是点按钮**：任务在虚拟屏上操作 App 期间，系统输入焦点被虚拟屏 display 持有（`mFocusedWindow=com.huawei.music`，display 94），`adb shell input tap` 全部路由进虚拟屏，主屏 Vexia Zovex 窗口的 overlay 收不到注入；`input` 无 `--display` 参数（API 31），`sendevent` 被 ROM 拒绝（Permission denied）。此为该设备的环境限制，与修复本身无关；按钮点击链路（`AgentPip` → `ChatViewModel.togglePipSound` → `togglePipSoundIn` → `TaskRun.togglePipSound`）由 `ChatViewModelTest` 覆盖。
+**Why a broadcast instead of tapping the button**: while the task operates apps on the virtual screen, the system input focus is held by the virtual-screen display (`mFocusedWindow=com.huawei.music`, display 94); every `adb shell input tap` is routed into the virtual screen, and the main-screen Vexia Zovex window's overlay never receives the injection; `input` has no `--display` flag (API 31), and `sendevent` is rejected by the ROM (Permission denied). This is an environment limitation of this device, unrelated to the fix itself; the button-tap chain (`AgentPip` → `ChatViewModel.togglePipSound` → `togglePipSoundIn` → `TaskRun.togglePipSound`) is covered by `ChatViewModelTest`.
 
-## appops 时间线（PLAY_AUDIO of com.huawei.music）
+## appops timeline (PLAY_AUDIO of com.huawei.music)
 
-| 时刻 | 动作 | appops | 结论 |
+| Time | Action | appops | Conclusion |
 | --- | --- | --- | --- |
-| T0 | 任务打开华为音乐（自动静音生效） | `ignore` | 前置成立 |
-| T1 | 触发声音开关（第 1 次，应恢复） | `Default mode: allow` | 恢复 ✓ |
-| T2 | 触发声音开关（第 2 次，应再静上） | `ignore` | **反向静音 ✓** |
-| T3 | 触发声音开关（第 3 次，应再恢复） | `Default mode: allow` | 可反复 ✓ |
-| T4 | 取消任务，收尾 `restoreAll` | `Default mode: allow` | 收尾还原 ✓ |
+| T0 | task opens Huawei Music (auto-mute in effect) | `ignore` | precondition holds |
+| T1 | trigger the sound toggle (1st time, should restore) | `Default mode: allow` | restored ✓ |
+| T2 | trigger the sound toggle (2nd time, should re-mute) | `ignore` | **reverse mute ✓** |
+| T3 | trigger the sound toggle (3rd time, should restore again) | `Default mode: allow` | repeatable ✓ |
+| T4 | cancel the task, finalization `restoreAll` | `Default mode: allow` | restored at finalization ✓ |
 
-logcat 全程无 `could not restore/mute again` 失败日志。
+logcat showed no `could not restore/mute again` failure lines throughout.
 
-另一轮独立任务（`c2d97c75-…` 打开华为音乐停留首页）同样验证了 T0 自动静音（`ignore`）与 T4 收尾还原（`allow`）。
+Another independent task (`c2d97c75-…`, open Huawei Music and stay on the home page) likewise verified T0 auto-mute (`ignore`) and T4 finalization restore (`allow`).
 
-## 单测
+## Unit tests
 
-- `AppMuterTest` 新增 4 例：恢复后再静回到自动管理、收尾仍还原；主屏可见也静（显式意图优先）；再静失败保留恢复态可重试；`userUnmuted` 流随操作更新。
-- `./gradlew :app:testDebugUnitTest :app:assembleDebug` 全绿；`:core:test` 全绿（未触碰 core）。
+- `AppMuterTest` gains 4 cases: re-mute after restore returns to automatic management and finalization still restores; mutes even when visible on the main screen (explicit intent wins); failed re-mute keeps the restored state for retry; the `userUnmuted` flow updates with operations.
+- `./gradlew :app:testDebugUnitTest :app:assembleDebug` all green; `:core:test` all green (core untouched).
 
-## 截图（本地留存，不随 PR 发布）
+## Screenshots (kept locally, not shipped with the PR)
 
-- `vexia_zovex-pip2.png`：任务运行中展开的小窗，左上角「恢复声音」按钮（改动前行为：按一次恢复、再按无效）。
-- `vexia_zovex-tk2.png`：等待接管时自动展开的预览（该布局无控制按钮，验证期间用于定位）。
-- `evidence-running.png`：验证期间主屏状态。
+- `vexia_zovex-pip2.png`: the expanded PiP window during a running task, with the top-left "Restore sound" button (pre-change behavior: one press restores, a second press does nothing).
+- `vexia_zovex-tk2.png`: the auto-expanded preview while waiting for takeover (that layout has no control buttons; used for orientation during verification).
+- `evidence-running.png`: main-screen state during verification.

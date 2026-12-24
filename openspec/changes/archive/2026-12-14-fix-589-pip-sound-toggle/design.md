@@ -1,38 +1,38 @@
 ## Context
 
-小窗声音的现有链路：任务自动静音（`AppMuter`，appops 按「包+用户」静音，原模式记进持久化台账）→ 用户点小窗「恢复声音」（`ChatViewModel.unmutePip` → `ChatActions.unmuteIn` → `TaskRun.unmute()` → `restorePipSound()` 路由）→ 接管中走 `Takeover.unmute()` → `TakeoverPort.unmute` → `AppMuter.unmute()`；否则走虚拟屏目标 App → `AppMuter.unmute()`。后者把键放进 `unmuted` 集合（本次任务不再自动静它），整条链路没有反向操作。`AudioMute.mute()` 本身是安全的再静入口：键不在台账时先记录当前（已还原的）原模式，收尾 `restoreAll` 照旧能还原。
+Current pipeline for PiP sound: the task auto-mutes (`AppMuter`, mutes via appops by "package + user", recording the original mode in a persistent ledger) → the user taps "Restore sound" on the PiP window (`ChatViewModel.unmutePip` → `ChatActions.unmuteIn` → `TaskRun.unmute()` → `restorePipSound()` routing) → during takeover it goes `Takeover.unmute()` → `TakeoverPort.unmute` → `AppMuter.unmute()`; otherwise it goes via the virtual-screen target app → `AppMuter.unmute()`. The latter puts the key into the `unmuted` set (so it is not auto-muted again this task), and the whole chain has no reverse operation. `AudioMute.mute()` itself is a safe re-mute entry: when the key is not in the ledger it first records the current (already-restored) original mode, and the final `restoreAll` can still restore as before.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- 小窗声音按钮可开可关：恢复过声音后再按一次能把目标 App 再静上，图标/文案随真实状态切换。
-- 虚拟屏路径与接管路径行为一致。
-- 反向静音沿用既有台账机制，任务收尾仍把声音还原（进程中途被杀的恢复逻辑同样覆盖）。
+- The PiP sound button works both ways: after sound has been restored, pressing again re-mutes the target app, with icon/copy switching on the real state.
+- The virtual-screen path and the takeover path behave identically.
+- The reverse mute reuses the existing ledger mechanism; task finalization still restores the sound (the mid-process kill recovery logic covers this too).
 
 **Non-Goals:**
-- 不改自动静音判定（`wanted`、主屏可见性、「不碰的包」）与设置开关。
-- 不做按媒体流/音量的精细控制，仍按包静音（与现状同机制）。
-- 不改核心 `TaskState`/主循环语义。
+- No change to the auto-mute determination (`wanted`, main-screen visibility, "do-not-touch packages") or the settings switch.
+- No fine-grained per-media-stream/volume control; still muting by package (same mechanism as today).
+- No change to the core `TaskState`/main-loop semantics.
 
 ## Decisions
 
-1. **状态源用 `AppMuter` 的 `unmuted` 集合，以 `StateFlow<Set<String>>` 暴露**——它是「用户明确恢复过声音」的真实台账，按钮状态据此翻转，延续「不伪造与真实音频无关的开关状态」的原则。备选「渲染时查 appops 实际模式」被否：异步 shell 调用、无法响应式刷新，且目标 App 切换频繁。
+1. **State source is `AppMuter`'s `unmuted` set, exposed as `StateFlow<Set<String>>`** — it is the real ledger of "the user explicitly restored sound"; the button state flips on it, continuing the principle of "never fake a toggle state unrelated to real audio". The rejected alternative "query the actual appops mode at render time": an async shell call, cannot refresh reactively, and the target app switches frequently.
 
-2. **`AppMuter.muteAgain()` 直接调 `audio.mute(key)`，不走 `wanted()`/主屏可见性判定**——与 `unmute()` 直接 `audio.restore(key)` 对称：都是用户显式意图，优先于启发式。成功后键从 `unmuted` 移回 `muted`（回到自动管理），失败留在 `unmuted`（按钮保持「静音」可重试，收尾 `restoreAll` 兜底）——与 `unmute()` 的失败语义对称。
+2. **`AppMuter.muteAgain()` calls `audio.mute(key)` directly, skipping the `wanted()`/main-screen-visibility judgment** — symmetric to `unmute()` calling `audio.restore(key)` directly: both are explicit user intent, taking precedence over heuristics. On success the key moves from `unmuted` back to `muted` (returns to automatic management); on failure it stays in `unmuted` (the button keeps showing "Mute" for retry, with the final `restoreAll` as backstop) — symmetric to `unmute()`'s failure semantics.
 
-3. **`TaskRun.unmute()` 改为切换开关 `togglePipSound()`**：当前目标键 ∈ `unmuted` → 走「再静上」，否则维持现有「恢复声音」。接管路径在 `TakeoverPort` 上加 `muteAgain(packageName)`（TaskRun 的匿名实现里直接调 `p.audio.muteAgain`），`Takeover` 加对称的 `muteBack()`；不借用 `setSound(pkg, false)`——它的现实现映射到 `opened()`，在接管场景会被「主屏可见不静」判定拒绝并误报「可能出声」。
+3. **`TaskRun.unmute()` becomes a toggle, `togglePipSound()`**: if the current target key ∈ `unmuted` → take the "re-mute" branch, else keep today's "restore sound". The takeover path adds `muteAgain(packageName)` on `TakeoverPort` (TaskRun's anonymous implementation calls `p.audio.muteAgain` directly), and `Takeover` gains the symmetric `muteBack()`; do not borrow `setSound(pkg, false)` — its current implementation maps to `opened()`, which in takeover scenarios would be rejected by the "visible on main screen → don't mute" judgment and falsely report "may be making sound".
 
-4. **状态接线沿用 `frames`/`pipInput` 的旁路 StateFlow 模式**：`TaskRun` 内 `combine(目标 App 流, userUnmuted 流)` 得到 `pipSoundOn: StateFlow<Boolean>`，经 TaskService 对外（跟随显示中的任务），ChatScreen 以参数收、`AgentPip` 以 `soundOn: Boolean` 收。不进 `PipUi`/`TaskState`——那会把 appops 静音概念漏进核心发布状态。
+4. **State wiring reuses the `frames`/`pipInput` bypass-StateFlow pattern**: inside `TaskRun`, `combine(target-app flow, userUnmuted flow)` yields `pipSoundOn: StateFlow<Boolean>`, surfaced through TaskService (following the displayed task), received as a parameter by ChatScreen and as `soundOn: Boolean` by `AgentPip`. Not entering `PipUi`/`TaskState` — that would leak the appops-mute concept into the core published state.
 
-5. **无记录时按钮维持「恢复声音」**：自动静音关闭、目标从未被静过时，键 ∉ `unmuted`，按钮显示与现状一致；按一下进入 `unmuted`（现状行为），之后即可反向。不额外区分「从未静过」的形态，避免引入第二种开关态。
+5. **With no records the button keeps showing "Restore sound"**: when auto-mute is off or the target was never muted, the key ∉ `unmuted`, and the button shows exactly as today; one press enters `unmuted` (today's behavior), after which reversing works. No extra "never muted" form is distinguished, avoiding a second toggle state.
 
 ## Risks / Trade-offs
 
-- [再静仍是按包静音，同包在主屏可见的那份一起没声] → 与既有自动静音同机制；用户显式按下才发生，且收尾/恢复兜底还原，风险窗口只在任务期间。
-- [`unmuted` 只在 `AppMuter` 内存里，进程重启后丢失，按钮回到「恢复声音」] → 重启后任务也在恢复流程里重建静音状态，与现状一致；不做持久化（现状 `unmuted` 也不持久化）。
-- [目标 App 快速切换时状态短暂滞后] → `combine` 两个响应式流，切换即重算；不追加防抖。
-- [接管期间再静会影响用户手上的主屏 App 声音] → 这正是用户按下按钮的要求；文案用「静音」明示。
+- [Re-muting is still by package; another instance of the same package visible on the main screen goes silent with it] → same mechanism as the existing auto-mute; it only happens when the user explicitly presses, and finalization/recovery restores it as a backstop — the risk window exists only during the task.
+- [`unmuted` lives only in `AppMuter` memory, lost on process restart, button back to "Restore sound"] → after a restart the task also rebuilds mute state during its recovery flow, consistent with today; no persistence (today's `unmuted` is not persisted either).
+- [State briefly lags when the target app switches fast] → `combine` recomputes reactively on switch; no debounce added.
+- [Re-muting during takeover affects the main-screen app's sound in the user's hand] → that is exactly what pressing the button asks for; the copy says "Mute" explicitly.
 
 ## Migration Plan
 
-纯增量行为变更，无数据迁移。回滚即还原代码；台账里的再静记录由收尾 `restoreAll` / 启动恢复照常清理，不留脏状态。
+Pure incremental behavior change, no data migration. Rollback = restore the code; re-mute records in the ledger are cleaned up as usual by the final `restoreAll` / startup recovery, leaving no dirty state.

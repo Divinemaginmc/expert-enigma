@@ -1,61 +1,61 @@
 ## ADDED Requirements
 
-### Requirement: 按应用覆盖操作节奏
+### Requirement: operating pace overridable per app
 
-用户可以在设置里为单个 App 指定操作节奏档位（快 / 标准 / 像人）。任务运行时，每个 App 的生效档位 SHALL 为「该 App 的覆盖值，无覆盖时为全局档位」，并在任务开始时一次性解析（与全局档位「下一个任务起生效」的既有语义一致）。
+The user can specify an operating-pace tier (Fast / Standard / Human) for an individual app in settings. During a task run, each app's effective tier SHALL be "that app's override value, or the global tier when there is no override", resolved once at task start (consistent with the existing "takes effect from the next task" semantics of the global tier).
 
-#### Scenario: 覆盖优先于全局
+#### Scenario: override beats global
 
-- **WHEN** 全局操作节奏为「标准」，用户把某 App 覆盖为「像人」
-- **THEN** 任务里该 App 按「像人」的停留与打字节奏执行，其他未覆盖 App 仍按「标准」执行
+- **WHEN** the global operating pace is Standard and the user overrides one app to Human
+- **THEN** in the task that app runs with Human dwell and typing pace, while other uncovered apps still run at Standard
 
-#### Scenario: 删除覆盖即回到跟随全局
+#### Scenario: deleting the override returns to following global
 
-- **WHEN** 用户删除某 App 的覆盖项，全局档位为「快」
-- **THEN** 该 App 在后续任务里按「快」执行，不再有任何单独节奏
+- **WHEN** the user deletes an app's override while the global tier is Fast
+- **THEN** that app runs at Fast in subsequent tasks with no separate pace of its own
 
-### Requirement: 内置 careful 名单作为列表初始内容
+### Requirement: built-in careful list as the list's initial content
 
-按应用列表首次初始化时，SHALL 把 App 知识中标记 `pace: careful` 的内置 App 预置为「像人」。初始化之后，手机操作的节奏判定 SHALL 只看按应用列表与全局档位，不再运行时查询 App 知识的 pace；站点（网页）知识的 pace 判定不受影响。
+When the per-app list first initializes, the built-in apps marked `pace: careful` in app knowledge SHALL be pre-seeded as Human. After initialization, the phone's operating-pace judgment SHALL consult only the per-app list and the global tier, no longer querying app knowledge's pace at runtime; site (web) knowledge's pace judgment is unaffected.
 
-#### Scenario: 首次使用预置内置名单
+#### Scenario: first use seeds the built-in list
 
-- **WHEN** 按应用列表从未初始化过（存储为空）
-- **THEN** 初始化后内置 careful App（微信、小红书、抖音等 8 个）均出现在列表中且档位为「像人」，行为与预置前一致
+- **WHEN** the per-app list has never been initialized (storage empty)
+- **THEN** after initialization the built-in careful apps (WeChat, Xiaohongshu, Douyin, etc. — 8 in total) all appear in the list at the Human tier, with behavior identical to before seeding
 
-#### Scenario: 删除预置项后不再被知识拉回
+#### Scenario: deleted presets are not pulled back by knowledge
 
-- **WHEN** 用户删除了预置的某个 careful App 的覆盖项，全局为「标准」
-- **THEN** 该 App 按全局「标准」执行，即使 App 知识仍标记它 careful
+- **WHEN** the user deletes the override of a pre-seeded careful app while the global tier is Standard
+- **THEN** that app runs at the global Standard even though app knowledge still marks it careful
 
-### Requirement: 快档位的按应用语义
+### Requirement: per-app semantics of the Fast tier
 
-某 App 生效档位为「快」时，该 App SHALL 不做动作间停留、打字一次写入、不设屏数上限；「像人」时 SHALL 按 careful 停留（更久、按字数读、打字更慢）并设屏数上限；「标准」按正常停留。全局「快」不再使覆盖为「像人」的 App 失去放慢。
+When an app's effective tier is Fast, that app SHALL not dwell between actions, SHALL type in one shot, and SHALL have no screen cap; at Human it SHALL dwell carefully (longer, read by word count, type slower) and have a screen cap; at Standard it dwells normally. A global Fast no longer strips the slowdown from apps overridden to Human.
 
-#### Scenario: 全局快下覆盖像人的 App 仍放慢
+#### Scenario: Human-overridden apps stay slow under global Fast
 
-- **WHEN** 全局操作节奏为「快」，某 App 覆盖为「像人」
-- **THEN** 该 App 按 careful 停留与打字节奏执行，其余 App 不停留
+- **WHEN** the global operating pace is Fast and one app is overridden to Human
+- **THEN** that app runs with careful dwell and typing pace while the other apps do not dwell
 
-#### Scenario: 屏数上限只跟覆盖像人走
+#### Scenario: the screen cap follows only Human overrides
 
-- **WHEN** 全局为「像人」且无任何覆盖
-- **THEN** 所有 App 按 careful 停留与打字，但只有覆盖为「像人」的 App 才计屏数并受上限约束（与现状一致：上限只给限制浏览快慢的 App）
+- **WHEN** the global tier is Human with no overrides at all
+- **THEN** all apps dwell and type carefully, but only apps overridden to Human count screens and fall under the cap (identical to today: the cap only applies to apps that limit browsing speed)
 
-### Requirement: 按应用设置界面
+### Requirement: per-app settings UI
 
-设置 › 干活时 › 操作节奏下 SHALL 提供「按应用设置」入口：列表展示每个已覆盖 App 的当前档位，支持从已安装 App（带搜索）新增、修改档位、删除覆盖；未列入的 App 说明其跟随全局。
+Settings › During work › Operating pace SHALL provide a "Set per app" entry: the list shows each covered app's current tier, supports adding from installed apps (with search), changing the tier, and deleting the override; apps not on the list are explained as following the global tier.
 
-#### Scenario: 修改档位立即写入
+#### Scenario: tier change writes through immediately
 
-- **WHEN** 用户在按应用列表里把某 App 从「像人」改为「快」并确认
-- **THEN** 列表显示更新为「快」，下一个任务起该 App 按「快」执行
+- **WHEN** the user changes an app from Human to Fast in the per-app list and confirms
+- **THEN** the list displays Fast and, from the next task, that app runs at Fast
 
-### Requirement: 评测钩子保持确定性
+### Requirement: eval hooks stay deterministic
 
-评测/验收钩子设置了操作节奏时，SHALL 忽略按应用覆盖，所有 App 按钩子档位执行。
+When an evaluation/acceptance hook sets the operating pace, per-app overrides SHALL be ignored and all apps run at the hook's tier.
 
-#### Scenario: 评测覆盖按应用列表
+#### Scenario: eval overrides the per-app list
 
-- **WHEN** 评测钩子设定操作节奏为「快」，用户按应用列表里有「像人」覆盖
-- **THEN** 该评测运行里所有 App 按「快」执行
+- **WHEN** the eval hook sets the operating pace to Fast and the user's per-app list contains a Human override
+- **THEN** in that eval run all apps run at Fast

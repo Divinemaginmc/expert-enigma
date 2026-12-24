@@ -1,26 +1,26 @@
 ## Why
 
-#323（荣耀 30 Pro+ / HarmonyOS 4.2）：点悬浮球展开的卡片停在半开状态——画面缩小、偏向停靠边（「打开的软件画面没有全屏」）；点右上角 ×，整张往停靠边缩走却留一半在屏上；边上那颗胶囊还画在残卡后面，点它又回到半开。三点症状循环，v0.1.37 上报告人复测仍在。收起路径已有三层防卡死（`runOverlayClose` 帧停超时、97053397 收尾看门狗、ce037717 关闭后强制不可见 + 像素对比真机测试），但**展开路径完全没有同类守卫**：`OverlayMotion` 里 `repeat(SETTLE_FRAMES) { withFrameNanos {} }` 和 `animateTo(1f)` 都挂在帧时钟上，浮层一收不到帧就永久挂起——`opened()` 不执行，`cardOut` 不置位（边上的胶囊继续画），窗口可见性状态机卡死在 opening，卡片停在中间缩放值。
+#323 (Honor 30 Pro+ / HarmonyOS 4.2): tapping the floating ball to expand leaves the card half-open — the picture shrunk and biased toward the docked edge ("the opened app screen is not full screen"); tapping × in the top-right slides the whole card toward the docked edge yet leaves half of it on screen; the capsule on the side still draws behind the residual card, and tapping it returns to half-open. The three symptoms loop, and the reporter re-tested on v0.1.37 with the same result. The collapse path already has three layers of anti-freeze protection (`runOverlayClose` frame-stall timeout, the 97053397 finishing watchdog, ce037717 forced hidden after close + a pixel-comparison device test), but **the expand path has no comparable guard at all**: in `OverlayMotion`, `repeat(SETTLE_FRAMES) { withFrameNanos {} }` and `animateTo(1f)` both hang off the frame clock — once the overlay stops receiving frames they hang forever: `opened()` never runs, `cardOut` is never set (the side capsule keeps drawing), the window-visibility state machine wedges at opening, and the card freezes at an intermediate scale.
 
 ## What Changes
 
-- 给 `OverlayMotion` 的展开路径加与收起对称的帧停守卫 `runOverlayOpen`：按 `MotionDurationScale` 换算超时，帧停时兜底 `snapTo(1f)` 并补调 `opened()`，保证状态机（`cardOut`、`syncWindowVisibility`）总能落位。
-- 边窗（`CapsuleOverlay`，恒 `open = true`）的同一处 `SETTLE_FRAMES` 等待同样纳入守卫：胶囊不会因帧停而永远不出现。
-- 单测镜像 `OverlayMotionTest`：正常动画、关动画、缺帧超时、系统慢动作倍率四类场景。
-- 真机（华为 Mate X2 / HarmonyOS 4.2，与报告机同 OS 族）取证：跑现有 `CapsuleWindowDeviceTest.closedCardLeavesNoPixelsBehind`（收起残帧回归），并新增展开态几何断言——卡片可见尺寸达到缩放档位的完整大小、水平居中、无贴边裁切（#323 第 1 点的断面）。
+- Add a frame-stall guard to `OverlayMotion`'s expand path symmetric to the collapse side, `runOverlayOpen`: compute the timeout from `MotionDurationScale`, fall back with `snapTo(1f)` on a stall and call `opened()` afterwards, ensuring the state machine (`cardOut`, `syncWindowVisibility`) always settles.
+- The side window (`CapsuleOverlay`, always `open = true`) waits on the same `SETTLE_FRAMES` and is covered by the guard too: the capsule can no longer never appear because of a frame stall.
+- Unit tests mirror `OverlayMotionTest` across four scenario classes: normal animation, animations off, missing-frame timeout, system slow-motion scale.
+- Physical device (Huawei Mate X2 / HarmonyOS 4.2, same OS family as the reporter's) evidence: run the existing `CapsuleWindowDeviceTest.closedCardLeavesNoPixelsBehind` (collapse residual-frame regression), plus a new expand-state geometry assertion — the card's visible size reaches the full size of its scale tier, horizontally centered, with no edge clipping (the cross-section of #323 point 1).
 
 ## Capabilities
 
 ### New Capabilities
-- `capsule-overlay-motion`: 悬浮胶囊浮层（卡片展开/收起、边窗出现）动效的帧停防护——展开与收起两条路径都必须在有限时间内落位到终态，帧时钟停摆不能把状态机卡在中间。
+- `capsule-overlay-motion`: frame-stall protection for the floating capsule overlay's motion (card expand/collapse, side-window appearance) — both the expand and collapse paths must settle to a terminal state within bounded time; a stalled frame clock must not wedge the state machine mid-way.
 
 ### Modified Capabilities
 
-（无——`openspec/specs/` 尚无主规格，本变更首次为该能力立规格。）
+(None — `openspec/specs/` has no main spec yet; this change establishes the first spec for that capability.)
 
 ## Impact
 
-- `app/src/main/java/com/wangzan101/vexia_zovex/capsule/CapsuleCardContent.kt`（`OverlayMotion`、新增 `runOverlayOpen`）
-- `app/src/test/java/com/wangzan101/vexia_zovex/capsule/OverlayMotionTest.kt`（新增用例）
-- `app/src/androidTest/java/com/wangzan101/vexia_zovex/capsule/CapsuleWindowDeviceTest.kt`（新增展开态几何断言；真机取证用）
-- 不改停靠几何、不动 `CardDocking`/`CapsuleDocking` 纯函数，不涉及其它浮层行为。
+- `app/src/main/java/com/wangzan101/vexia_zovex/capsule/CapsuleCardContent.kt` (`OverlayMotion`, new `runOverlayOpen`)
+- `app/src/test/java/com/wangzan101/vexia_zovex/capsule/OverlayMotionTest.kt` (new cases)
+- `app/src/androidTest/java/com/wangzan101/vexia_zovex/capsule/CapsuleWindowDeviceTest.kt` (new expand-state geometry assertion; for device evidence)
+- No docking-geometry changes, no touching the `CardDocking`/`CapsuleDocking` pure functions, no other overlay behavior involved.

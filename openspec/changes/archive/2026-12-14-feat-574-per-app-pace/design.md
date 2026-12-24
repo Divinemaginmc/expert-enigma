@@ -1,82 +1,82 @@
-# 设计：操作节奏按应用覆盖（#574）
+# Design: operating pace per-app override (#574)
 
 ## Context
 
-现状链路（explore 结论）：
+Current pipeline (from explore conclusions):
 
 ```
-设置›干活时›操作节奏（单选 快/标准/像人） FeatureFlags.operatingPace()（prefs "operating_pace"）
-  └─ TaskRun.kt:699  pace = evalHooks.operatingPace ?: 设置值
-       ├─ pace.appPacing() → AppPacing 实例（FAST→Off；STANDARD→正常两套 limits；HUMAN→全 CAREFUL limits）
+Settings › During work › Operating pace (single choice: Fast/Standard/Human) FeatureFlags.operatingPace() (prefs "operating_pace")
+  └─ TaskRun.kt:699  pace = evalHooks.operatingPace ?: settings value
+       ├─ pace.appPacing() → AppPacing instance (FAST→Off; STANDARD→normal limits set; HUMAN→full CAREFUL limits)
        │    └─ PhoneCapability → AppDwell(pacing, pace=lambda)
-       │         pace lambda = PlacePace.of(catalog.appPace(pkg))  ← App 知识 APP.md `pace: careful`
-       │         CAREFUL → careful limits（停更久、按字数读、屏数上限 24、打字更慢）
+       │         pace lambda = PlacePace.of(catalog.appPace(pkg))  ← App knowledge APP.md `pace: careful`
+       │         CAREFUL → careful limits (longer dwells, read by word count, screen cap 24, slower typing)
        └─ pace.typing(placePace) → TypingPacing
 ```
 
-痛点：careful 名单（8 个内置 App）对用户不可见不可改；全局「快」时 `AppPacing.Off` 让 careful 判定一并失效；单 App 无法独立放慢/放快。
+Pain points: the careful list (8 built-in apps) is invisible and uneditable by the user; under a global "Fast", `AppPacing.Off` also disables the careful judgment; a single app cannot be slowed down or sped up independently.
 
-先例：`AppAccessStore`（JSON 文件 + StateFlow）是按应用设置的存储先例；`AppAccessScreen` 是按应用列表页先例（`launchableApps` 列 App + 搜索 + ListRow/VexiaZovexDialog）；`SettingsScreen` 用 `SettingsPage` 枚举路由子页。
+Precedents: `AppAccessStore` (JSON file + StateFlow) is the storage precedent for per-app settings; `AppAccessScreen` is the per-app list screen precedent (`launchableApps` lists apps + search + ListRow/VexiaZovexDialog); `SettingsScreen` routes sub-pages with the `SettingsPage` enum.
 
 ## Goals / Non-Goals
 
-**Goals：**
-- 每个 App 可独立设 快/标准/像人；未覆盖跟随全局；内置 careful 名单变成列表初始内容（可见可改可删）。
-- 手机的停留、打字、屏数上限三件事按「生效档位」解析；评测钩子优先且确定。
-- 改动集中在 core 节奏引擎入参与 app 设置/接线，网页（sitePace）不动。
+**Goals:**
+- Every app can independently set Fast/Standard/Human; uncovered apps follow the global tier; the built-in careful list becomes the list's initial content (visible, editable, deletable).
+- The phone's dwell, typing, and screen-cap behaviors resolve by the "effective tier"; eval hooks take precedence and are deterministic.
+- Changes concentrate on the core pace engine's inputs and the app's settings/wiring; the web (sitePace) is untouched.
 
-**Non-Goals：**
-- 不做按任务类型/时间段/网络环境的更细维度（issue 明说可后置）。
-- 不改网页 PagePacing/站点 careful 判定。
-- 不改手势本身的节奏（GesturePacing 三档都像人，与本设置正交）。
+**Non-Goals:**
+- No finer dimensions by task type / time window / network environment (the issue explicitly defers these).
+- No change to web PagePacing / site careful judgment.
+- No change to the gestures' own pacing (GesturePacing's three tiers are all human-like; orthogonal to this setting).
 
 ## Decisions
 
-### D1：生效档位解析——「覆盖值 ?: 全局」，快照时机与全局一致
+### D1: effective tier resolution — "override ?: global", snapshot timing identical to the global tier
 
-任务开始时解析一次：`effective(pkg) = overrides[pkg] ?: global`。与全局档位「下一个任务起生效」一致，任务中改设置不影响当次。评测钩子设了档位时 overrides 视为空（确定性）。
+Resolved once at task start: `effective(pkg) = overrides[pkg] ?: global`. Consistent with the global tier's "takes effect from the next task"; changing settings mid-task does not affect the current run. When an eval hook sets a tier, overrides are treated as empty (determinism).
 
-### D2：三档语义全走 per-app 解析，AppPacing 实例不再按全局档位变形
+### D2: all three tiers resolve per-app; the AppPacing instance no longer deforms with the global tier
 
-实例统一 `AppPacing.human(random)`（正常 limits + careful limits 两套），全局档位只进 `effective()`：
-- effective=FAST → 该 App 不停留（引擎的 off）、打字 Instant、不计屏不设上限；
-- effective=STANDARD → PlacePace.NORMAL（正常 limits）；
-- effective=HUMAN → PlacePace.CAREFUL（careful limits + 读时间 + 打字更慢）。
+The instance is uniformly `AppPacing.human(random)` (both the normal and careful limits sets); only the global tier feeds `effective()`:
+- effective=FAST → that app does not dwell (the engine's off), typing is Instant, screens not counted, no cap;
+- effective=STANDARD → PlacePace.NORMAL (normal limits);
+- effective=HUMAN → PlacePace.CAREFUL (careful limits + read time + slower typing).
 
-全员 FAST（全局 FAST 且无覆盖）时保持 `AppPacing.Off` 快路径，行为与今天一致。
-替代方案（保留 `OperatingPace.appPacing()` 的实例变形）被否：全局 HUMAN + 单 App 覆盖 STANDARD 无法用一套实例 limits 表达。
+When everyone is FAST (global FAST with no overrides), the `AppPacing.Off` fast path is kept, behavior identical to today.
+The rejected alternative (keeping `OperatingPace.appPacing()`'s instance deformation): global HUMAN + one app overridden to STANDARD cannot be expressed with a single instance's limits set.
 
-### D3：屏数上限与「慢」解耦——上限只跟「覆盖为像人」走
+### D3: screen cap decoupled from "slow" — the cap follows only "overridden to Human"
 
-现状：全局 HUMAN 时所有 App 用 CAREFUL limits，但只有 knowledge-careful App 计屏受上限。若把 effective=HUMAN 一律映射 PlacePace.CAREFUL，全局 HUMAN 会让所有 App 突然受 24 屏上限（行为回归）。因此 core 侧把「节奏快慢」与「是否限屏」拆成两个入参：
-- 节奏：`AppTempo`（新三态 FAST/NORMAL/CAREFUL，仅 phone 域；`PlacePace` 保持两态不动，网页侧继续用）；
-- 限屏：`capped: (String) -> Boolean`，由 app 层给 `overrides[pkg] == HUMAN`。
+Today: under global HUMAN all apps use CAREFUL limits, but only knowledge-careful apps count screens under the cap. Mapping every effective=HUMAN to PlacePace.CAREFUL would suddenly put all apps under the 24-screen cap under global HUMAN (a behavior regression). So the core side splits "pace speed" from "screen-capped" into two inputs:
+- pace: `AppTempo` (new three-state FAST/NORMAL/CAREFUL, phone domain only; `PlacePace` stays two-state and unchanged, still used by the web side);
+- cap: `capped: (String) -> Boolean`, supplied by the app layer as `overrides[pkg] == HUMAN`.
 
-seed 后 capped 只来源于用户覆盖，内置 8 App 预置 HUMAN → 行为与今天 STANDARD 下一致；删除预置即无上限（符合「删掉=跟随全局」）。
+After seeding, capped derives only from user overrides; the 8 built-in apps are pre-seeded HUMAN → behavior identical to today's STANDARD; deleting a preset removes the cap (matching "delete = follow global").
 
-### D4：存储用 SharedPreferences（JSON 串），lazy seed
+### D4: storage via SharedPreferences (JSON string), lazy seed
 
-`FeatureFlags` 同一 prefs 文件新增 `app_pace_overrides`（`{"pkg":"HUMAN",...}` JSON）。首次读取（值为空）时把 `GuideCatalog.carefulApps()`（新增查询）写入并返回，之后运行时不再查知识。列表预计 <20 项，prefs 足够；不做 AppAccessStore 式文件存储（那份有复杂 classifications 结构，这里没有）。写操作 `commit()`（与 FeatureFlags 现有写法一致）。
+A new `app_pace_overrides` key in the same `FeatureFlags` prefs file (`{"pkg":"HUMAN",...}` JSON). On first read (empty value), write `GuideCatalog.carefulApps()` (new query) and return it; afterwards the runtime never queries knowledge again. The list is expected to hold <20 items, prefs suffice; no AppAccessStore-style file storage (that one has a complex classifications structure; this does not). Writes use `commit()` (consistent with FeatureFlags' existing style).
 
-### D5：core 接线保持默认行为兼容
+### D5: core wiring keeps default behavior compatible
 
-`TaskTools`/`PhoneCapability` 的 per-app pace 参数默认值仍从 App 知识解析（`AppTempo.of(skills?.appPace(pkg))`、capped 同源），core 单测/CLI 默认路径不变；`TaskRun` 显式传入按应用解析结果。`AppDwell.pace` 参数类型 `(String) -> PlacePace` 改为 `(String?) -> AppTempo`（FAST 在引擎内表达，不再需要独立 off lambda）。
+The per-app pace parameters of `TaskTools`/`PhoneCapability` still default to resolving from app knowledge (`AppTempo.of(skills?.appPace(pkg))`, capped from the same source); core unit tests / CLI default paths unchanged; `TaskRun` explicitly passes the per-app resolution results. `AppDwell.pace`'s parameter type `(String) -> PlacePace` becomes `(String?) -> AppTempo` (FAST is expressed inside the engine, no separate off lambda needed).
 
-### D6：UI——设置子页 + 添加对话框
+### D6: UI — settings sub-page + add dialog
 
-`SettingsPage` 加 `AppPace`，从 `DuringWorkScreen` 操作节奏组下新入口进入。子页复用 AppAccessScreen 的形态：覆盖项 ListRow（label + 档位，点击弹 快/标准/像人/删除 四选），「添加」进 VexiaZovexDialog（launchableApps + 搜索，排除已覆盖项）。新字符串补齐全部 11 个语言目录。
+`SettingsPage` gains `AppPace`, entered from a new entry under `DuringWorkScreen`'s operating-pace group. The sub-page reuses AppAccessScreen's shape: override rows as ListRow (label + tier, tap opens a Fast/Standard/Human/Delete four-way picker), "Add" opens a VexiaZovexDialog (launchableApps + search, excluding already-covered items). New strings filled into all 11 locale directories.
 
 ## Risks / Trade-offs
 
-- [App 知识未来新增 careful App 不再自动进已有用户列表] → issue 作者明确接受（「不再存在用户无法覆盖的例外」）；新装用户仍会 seed 最新名单。
-- [prefs JSON 手写/损坏解析失败] → 解析失败按空处理（下次读取会重新 seed），不崩溃。
-- [AppDwell/AppPacing 签名变更波及现有单测] → 同步改 AppPacingTest/AppDwellTest 用例语义（tempo/capped），core 全量测试把关。
-- [M3 RadioRow 在部分 ROM 上 adb 不可点（AGENTS 已知坑）] → 真机验证以直写 prefs + 任务行为证据为准，辅以 UI 截图。
+- [Future careful apps added to app knowledge no longer auto-join existing users' lists] → the issue author explicitly accepts this ("no more exceptions the user cannot override"); fresh installs still seed the latest list.
+- [Hand-written/corrupted prefs JSON fails to parse] → parse failure is treated as empty (the next read re-seeds); no crash.
+- [AppDwell/AppPacing signature changes ripple into existing unit tests] → update AppPacingTest/AppDwellTest case semantics (tempo/capped) in lockstep; the full core test suite gates it.
+- [M3 RadioRow is not adb-tappable on some ROMs (known AGENTS pitfall)] → on-device verification relies on writing prefs directly plus task-behavior evidence, supplemented by UI screenshots.
 
 ## Migration Plan
 
-无存量数据迁移：prefs 无键即首次 seed。回滚 = 撤销提交，prefs 里多出的键无人读取，无副作用。
+No existing-data migration: a missing prefs key simply seeds on first use. Rollback = revert the commit; the extra prefs key is read by nobody, no side effects.
 
 ## Open Questions
 
-无——issue 已给出可接受简化范围，本设计覆盖其完整诉求（三档、可增改删、内置预置）。
+None — the issue already gives the acceptable simplification scope, and this design covers its full request (three tiers, add/edit/delete, built-in presets).

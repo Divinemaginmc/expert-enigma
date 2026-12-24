@@ -10,13 +10,13 @@ Branch: `arena/4532c632-expert-enigma` (pushed). Base: `463161f` (values-zh sour
 | plugins | 5 | 140 | **done** — remainder is functional language data |
 | tools | 2 | 512 | **done** — remainder is functional multilingual maps |
 | eval | 90 | 1,219 | instructions done — remainder is fixture data (see carve-outs) |
-| openspec | 76 | 42,588 | not started |
+| openspec | 9 | 3,322 | **done** — remainder: 4 evidence files (3,253) + feature example strings (ja-step-reason JP/CN samples, workspace-ref `报告.png`) |
 | docs | 213 | 430,798 | not started (biggest: `architecture.md` 39,675, `capabilities.md` 33,064, `ui.md` 23,293) |
 | core | 1,383 | 404,924 | resource-mirroring literals done; remaining = comments/KDoc + test literals |
 | app | 1,835 | 449,565 | same as core |
-| **total** | **3,606** | **1,329,752** | ≈25 % of the original 1.77 M chars converted across four commits |
+| **total** | **3,539** | **1,290,486** | ≈27 % of the original 1.77 M chars converted |
 
-Commits (all pushed): `53c3ba3` phase 1 → `949fa30` deep rename → `4a60995` phase-2 literals → `3809dee` map-damage repair → `453d309` desk English + de-glue repair → `a2c847a` plugins → `9d2bfa1` eval.
+Commits (all pushed): `53c3ba3` phase 1 → `949fa30` deep rename → `4a60995` phase-2 literals → `3809dee` map-damage repair → `453d309` desk English + de-glue repair → `a2c847a` plugins → `9d2bfa1` eval → `5f373bc` this report → `1a089a33` openspec active changes (screen-map, annotated-quote) → openspec archive (66 docs).
 
 ## What was completed this session
 
@@ -54,7 +54,7 @@ Cannot run here (no Java/Android SDK/Go): Gradle unit/instrumented tests, `core`
 
 Order of attack (smallest / most visible first):
 
-1. **openspec** (76 files / 42.6 K): translate the 72 `.md` change docs (`proposal.md`/`design.md`/`tasks.md`/`spec.md`); keep `evidence/*.jsonl` run logs verbatim as captured history.
+1. ~~**openspec**~~ **done** (66 archive `.md` + 6 active-change docs translated; evidence files kept verbatim).
 2. **docs** (213 files / 431 K): start with the top three (`architecture.md`, `capabilities.md`, `ui.md`), then the rest; `.en.md` consolidation already happened in phase 1.
 3. **app/core comments** (~854 K): Chinese KDoc/comments — safe to translate in place; after each batch run the punctuation-aware sweep and the i18n unittest as a smoke check.
 4. **Final sweep**: repo-wide scan with `[\u4e00-\u9fff]` **plus** fullwidth punctuation outside strings/comments; re-run the whole verification battery; re-check the mika baseline (49 files/122 hits, all upstream) has not regressed; commit and push.
