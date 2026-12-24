@@ -1,5 +1,5 @@
 #!/bin/sh
-# 参数在 $VEXIA_ZOVEX_ARGS_FILE 里(JSON)。这里只用 sed 抠字段,不依赖 jq。
+# Arguments are in $VEXIA_ZOVEX_ARGS_FILE (JSON). Fields are pulled with sed only, no jq.
 args="$1"
 [ -n "$args" ] || args="$VEXIA_ZOVEX_ARGS_FILE"
 
@@ -30,7 +30,7 @@ echo "scan: $dir"
 echo "pattern: system prompt / persona / instructions / 你是 / You are"
 echo
 
-# 只看文本类文件,跳过 .git、node_modules 之类的噪音
+# only text-like files; skip noise like .git and node_modules
 work="$dir/.vexia_zovex-scan"
 found=0
 list=$(mktemp 2>/dev/null || echo "/tmp/vexia_zovex-scan.$$")

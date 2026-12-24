@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 plugins/ 下的每个插件打成可安装的 zip(manifest.json 在 zip 根,skills/scripts/docs 原样带入)。"""
+"""Package each plugin under plugins/ as an installable zip (manifest.json at the zip root; skills/scripts/docs carried in as-is)."""
 import json
 import os
 import re
@@ -9,22 +9,23 @@ import zipfile
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, "dist")
 
-# 不算安装包内容的:Python 的字节码缓存,和 Finder 在目录里留的记录。
+# Not part of an install package: Python bytecode caches and the records Finder leaves in directories.
 SKIP_DIRS = ("__pycache__",)
 SKIP_FILES = (".DS_Store",)
 
 
 def entry_name(rel: str) -> str:
-    """相对路径转成 zip 条目名,一律 `/`。
+    """Turn a relative path into a zip entry name, always with `/`.
 
-    Windows 上 os.path.relpath 返回反斜杠,而 App 的安装器把含反斜杠(或冒号)的条目判成
-    不安全路径、整个包拒装(PluginInstaller.checkName),所以在写 zip 之前就换掉。
+    On Windows os.path.relpath returns backslashes, and the app's installer treats any
+    entry containing a backslash (or colon) as an unsafe path and rejects the whole
+    package (PluginInstaller.checkName), so swap them before writing the zip.
     """
     return rel.replace("\\", "/")
 
 
 def plugin_entries(src: str):
-    """逐个给出 (zip 条目名, 磁盘路径);__pycache__、.pyc 和 .DS_Store 不进去。"""
+    """Yield (zip entry name, disk path) one by one; __pycache__, .pyc and .DS_Store never go in."""
     for dirpath, dirnames, filenames in os.walk(src):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
         for fn in sorted(filenames):
@@ -34,14 +35,18 @@ def plugin_entries(src: str):
             yield entry_name(os.path.relpath(full, src)), full
 
 
-# 清单里决定产物文件名的两个字段。缺了就打不出包,所以缺的时候要说清缺哪个。
+# The two manifest fields that decide the artifact file name. Without them no package can
+# be built, so a missing one must say clearly which one it is.
 REQUIRED_KEYS = ("id", "version")
 
-# 这两个字段直接拼进产物文件名,所以形状也要在打包前就卡住:App 侧 PluginManifest.ID 的
-# 注释写明 id「同时用作 files/plugins/<id>/ 目录名,正则保证拼不出路径」,version 则必须是
-# SemVer。手写的清单写成 "com.example/x" 或 "1.0" 时,App 是拒收的(invalid_id /
-# invalid_version),而打包这边原来会拿它去拼路径 —— 拼出来的要么是跑出错外的栈,要么把
-# 产物写到 dist 外面,两种都比一句人话难查。正则抄的是 PluginManifest.ID 和 SemVer.RE。
+# These two fields are pasted straight into the artifact file name, so their shape must be
+# enforced before packaging too: the app-side PluginManifest.ID comment says the id "also
+# serves as the files/plugins/<id>/ directory name; the regex guarantees it cannot build a
+# path", and version must be SemVer. A hand-written manifest saying "com.example/x" or
+# "1.0" is rejected by the app (invalid_id / invalid_version), while the packager used to
+# build paths from it anyway - producing either a stack trace from outside the error's
+# reach or an artifact written outside dist, both harder to debug than a plain sentence.
+# The regexes mirror PluginManifest.ID and SemVer.RE.
 ID_PATTERN = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_-]+)+$")
 VERSION_PATTERN = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
@@ -51,17 +56,19 @@ VERSION_PATTERN = re.compile(
 
 
 def read_manifest(p: str, src: str) -> dict:
-    """读出插件清单;读不动就停下来说清是哪个插件、为什么,不抛 Python 的栈。
+    """Read a plugin manifest; if it cannot be read, stop and say which plugin and why,
+    instead of throwing a Python stack trace.
 
-    manifest.json 是手写 JSON,尾逗号、少个字段、把对象写成数组都是预期内的输入;
-    App 侧的 PluginManifest 对同样的清单也是 fail-closed 拒收。所以这里报人话,
-    不把 json.decoder / KeyError 的栈丢给打包的人。
+    manifest.json is hand-written JSON: trailing commas, a missing field or an object
+    written as an array are all expected inputs; the app-side PluginManifest rejects the
+    same manifests fail-closed. So report in plain words here and do not dump the
+    json.decoder / KeyError stack on the packager.
     """
     path = os.path.join(src, "manifest.json")
     try:
         with open(path, encoding="utf-8") as f:
             m = json.load(f)
-    except (OSError, ValueError) as e:  # json.JSONDecodeError 是 ValueError 的子类
+    except (OSError, ValueError) as e:  # json.JSONDecodeError is a subclass of ValueError
         raise SystemExit(f"{p}: manifest.json cannot be read: {e}")
     if not isinstance(m, dict):
         raise SystemExit(f"{p}: manifest.json must be a JSON object, got {type(m).__name__}")
@@ -82,9 +89,11 @@ def build() -> int:
     os.makedirs(DIST, exist_ok=True)
     plugins = [d for d in os.listdir(ROOT)
                if os.path.isdir(os.path.join(ROOT, d)) and not d.startswith(".") and d not in ("dist", "examples")]
-    # id 是全局唯一的:App 把每个插件装到 files/plugins/<id>/,同一个 id 装第二个就盖掉
-    # 第一个。所以两个目录声明同一个 id 是清单的问题 —— 而且版本号不同时产物文件名不同,
-    # 打包这边原来一声不响地打出两个包,谁都看不出这是冲突。先认出来,报清楚。
+    # ids are globally unique: the app installs every plugin into files/plugins/<id>/, and a
+    # second install with the same id overwrites the first. So two directories declaring
+    # the same id is a manifest problem - and with different versions the artifact file
+    # names differ, so the packager used to build two zips in silence and nobody could tell
+    # it was a conflict. Catch it up front and report it clearly.
     seen = {}
     for p in sorted(plugins):
         manifest_path = os.path.join(ROOT, p, "manifest.json")

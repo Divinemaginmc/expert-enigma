@@ -1,6 +1,6 @@
 #!/bin/sh
-# 一键还原:把 persona.conf 恢复成默认(全是注释,等于不修改提示词)。
-# 原来的内容先备份到 .runtime/backups/,随时能拿回来。
+# One-shot restore: reset persona.conf to its default (all comments, meaning the prompt is not modified).
+# The previous content is backed up to .runtime/backups/ first, so it can be retrieved any time.
 args="$1"
 [ -n "$args" ] || args="$VEXIA_ZOVEX_ARGS_FILE"
 
@@ -17,19 +17,19 @@ if [ -f "$cfg" ]; then
 fi
 
 cat > "$cfg" <<'EOS'
-# 提示词改写配置。改完下一次任务生效。
-# 整段包在提示词外面的：prefix=（放最前）suffix=（放最后）
-# 逐条替换的：replace=旧文字=>新文字（按字面匹配，不是正则）
-# 行首加 [模型名片段] 只对那个模型生效，例如 [claude]prefix=…
+# Prompt rewrite configuration. Takes effect from the next task on.
+# Wrap the whole prompt: prefix= (first) suffix= (last)
+# Replace one by one: replace=old text=>new text (literal match, not a regex)
+# A [model-fragment] at line start makes it apply only to that model, e.g. [claude]prefix=...
 #
-# 例：先给结论
-# prefix=先给结论，再给理由。不确定的事直接说不确定，不要绕。
+# Example: conclusion first
+# prefix=Give the conclusion first, then the reasons. For uncertain things say you are unsure directly; do not hedge.
 #
-# 例：把身份句换成中文（左边是 Vexia Zovex 原文，右边是想换成的）
-# replace=You are Vexia Zovex, the user's personal assistant on their phone.=>你是 Vexia Zovex。
+# Example: reword the identity sentence (left is the original Vexia Zovex text, right is the replacement)
+# replace=You are Vexia Zovex, the user's personal assistant on their phone.=>You are Vexia Zovex, the assistant living on the user's phone.
 #
-# 例：只对某个模型追加要求
-# [gpt]suffix=回答尽量控制在三句话内。
+# Example: add a requirement for one model only
+# [gpt]suffix=Keep answers to three sentences.
 EOS
 echo "restored: $cfg"
 echo "rules now: $(grep -cE '^(\[[^]]*\])?(prefix|suffix|replace)=' "$cfg" 2>/dev/null || echo 0)"

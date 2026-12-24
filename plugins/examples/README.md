@@ -1,45 +1,45 @@
-# 插件示例
+# Plugin examples
 
-这两个示例都以飞书为例，分别对应插件系统的两类形态：
+Both examples use Feishu and show the two shapes the plugin system supports:
 
-| 目录 | 形态 | 现在能做什么 | 依赖 |
+| Directory | Shape | What it can do today | Depends on |
 |---|---|---|---|
-| [`com.example.feishu/`](com.example.feishu/) | capability pack（能力包） | `manifest.json` 是纯技能插件，可以直接装；`manifest.full.json` 加了一个 webhook 工具，是旧形状，现在装不上（见下） | 技能；工具 |
-| [`com.example.feishu-connector/`](com.example.feishu-connector/) | connector（外部连接器） | 只是 manifest 形状样例，展示安装指引/命令/状态字段；不运行 App 内代码，App 现在不收 `kind: "connector"` | — |
+| [`com.example.feishu/`](com.example.feishu/) | capability pack | `manifest.json` is a pure skill plugin and installs directly; `manifest.full.json` adds a webhook tool but is the old shape and no longer installs (see below) | skills; tools |
+| [`com.example.feishu-connector/`](com.example.feishu-connector/) | connector (external) | just a manifest shape sample showing install instructions/command/status fields; runs no in-app code and the app no longer accepts `kind: "connector"` | — |
 
-## 和官方飞书连接器的关系
+## Relationship to the official Feishu connector
 
-官方飞书连接器跑在电脑上（`vexia_zovex-feishu` / `/api/v1`），负责把飞书私聊转成 Vexia Zovex 任务、再把结果发回飞书。按规格，它属于 `kind: "connector"`，**不把代码搬进 App**。
+The official Feishu connector runs on a computer (`vexia_zovex-feishu` / `/api/v1`) and turns Feishu direct messages into Vexia Zovex tasks, then sends results back to Feishu. By spec it is `kind: "connector"` and **never moves code into the app**.
 
-`com.example.feishu/` 是另一条路：一个装在 App 里的能力包，提供飞书操作技能，并可选用自定义机器人 webhook 直接发消息。两者可以并存：
+`com.example.feishu/` takes the other path: a capability pack installed inside the app, providing Feishu operation skills and optionally sending messages directly through a custom-bot webhook. The two can coexist:
 
-- 私聊消息由电脑端连接器接进来；
-- 定时提醒、群通知这类「主动发一条」用能力包里的 webhook 工具；
-- 读消息、回消息仍走手机上的飞书 App 或连接器。
+- direct messages come in through the computer-side connector;
+- proactive one-offs like scheduled reminders and group notices use the capability pack's webhook tool;
+- reading and replying to messages still go through the Feishu app or connector on the phone.
 
-## 安装技能版
+## Installing the skill build
 
-1. 生成 zip：
+1. Build the zip:
 
    ```bash
    python plugins/examples/com.example.feishu/build.py
    ```
 
-   产物在 `plugins/examples/com.example.feishu/dist/com.example.feishu-skill-0.1.0.zip`。
+   The artifact lands at `plugins/examples/com.example.feishu/dist/com.example.feishu-skill-0.1.0.zip`.
 
-2. 在 App 里打开 设置 › 高级 › 插件 › 安装插件，选这个 zip。
-3. 启用后，下一次任务里 `skill_search` 能搜到 `com.example.feishu/feishu`，`skill_read` 能读，正文前会带「第三方插件技能」标记。
+2. In the app open Settings › Advanced › Plugins › Install plugin and pick that zip.
+3. Once enabled, the next task's `skill_search` finds `com.example.feishu/feishu`, `skill_read` can read it, and the body carries a "third-party plugin skill" marker.
 
-## 工具版
+## Tool build
 
-App 已经支持插件带工具（官方插件 [`vexia_zovex.translate`](../vexia_zovex.translate/) 就是一个能装的工具插件，照它写）。`build.py` 同时生成的 `com.example.feishu-full-0.2.0.zip` 还是早期写的形状，现行校验会拒收：工具脚本必须是 `.sh`（`script_not_sh`，示例是 `send.py`），权限只认 `run-scripts`、`rewrite-prompt`（`invalid_permission`，示例写的是 `sandbox.run`、`network`）。要让它能装，按 `vexia_zovex.translate` 的写法把脚本换成 `.sh`、权限换成 `run-scripts`。
+The app already supports plugins with tools (the official [`vexia_zovex.translate`](../vexia_zovex.translate/) plugin is an installable tool plugin - copy its shape). The `com.example.feishu-full-0.2.0.zip` that `build.py` also produces is still the early shape and current validation rejects it: tool scripts must be `.sh` (`script_not_sh`, the example uses `send.py`) and permissions only accept `run-scripts` and `rewrite-prompt` (`invalid_permission`, the example says `sandbox.run` and `network`). To make it installable, follow `vexia_zovex.translate`: swap the script for a `.sh` and the permissions for `run-scripts`.
 
-## connector 样例
+## Connector sample
 
-`com.example.feishu-connector/manifest.json` 里的 `installDocs`/`command`/`statusApi` 来自计划中的形状。官方飞书连接器已经在仓库里（[`companions/vexia_zovex-feishu`](../../companions/vexia_zovex-feishu/)，用法见 [`docs/feishu.md`](../../docs/feishu.md)），走电脑端 `/api/v1`，不经插件安装。校验器只接受 `kind: "capability"`，所以这份样例不能安装，只作形状参考。
+The `installDocs`/`command`/`statusApi` fields in `com.example.feishu-connector/manifest.json` come from a planned shape. The official Feishu connector is already in the repo ([`companions/vexia_zovex-feishu`](../../companions/vexia_zovex-feishu/), usage in [`docs/feishu.md`](../../docs/feishu.md)); it goes through the computer-side `/api/v1` and never installs as a plugin. The validator only accepts `kind: "capability"`, so this sample cannot be installed - it is shape reference only.
 
-## 安全约定
+## Safety rules
 
-- 技能和工具都不能改 App 全局设置、模型/Key、个人技能或其他插件的数据。
-- webhook、secret 不应写进日志或对话；示例工具从参数读取。
-- 示例只调用飞书官方自定义机器人域名；脚本不重试、不跟随任意跳转。
+- Neither skills nor tools may change app-wide settings, models/keys, personal skills or other plugins' data.
+- webhooks and secrets must not end up in logs or the conversation; the example tools read them from arguments.
+- The examples only call Feishu's official custom-bot domain; the scripts do not retry and do not follow arbitrary redirects.

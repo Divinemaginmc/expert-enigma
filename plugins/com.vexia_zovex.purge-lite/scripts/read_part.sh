@@ -1,5 +1,5 @@
 #!/bin/sh
-# 只看前 N 行,别把整份文件灌进上下文。
+# Read only the first N lines; do not flood the context with the whole file.
 args="$1"
 [ -n "$args" ] || args="$VEXIA_ZOVEX_ARGS_FILE"
 
@@ -33,5 +33,5 @@ echo "---"
 head -n "$lines" "$path"
 echo "---"
 if [ "$total" -gt "$lines" ] 2>/dev/null; then
-    echo "(还有 $((total - lines)) 行没显示)"
+    echo "($((total - lines)) more lines not shown)"
 fi

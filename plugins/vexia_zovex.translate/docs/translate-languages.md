@@ -1,39 +1,38 @@
-# 语言怎么选
+# Choosing the language
 
-插件里没有「语言开关」这一层：**翻译成什么语言由你在对话里说**，Vexia Zovex 把它当参数传给 `translate`。
-所以任何语言都能翻，不限于列表里的这几种。
+There is no "language switch" in the plugin: **you say in the conversation which language to translate into**, and Vexia Zovex passes it as a parameter to `translate`.
+So any language works, not just the ones in the list below.
 
-## 怎么说
+## How to ask
 
-| 你想要 | 你就说 | Vexia Zovex 传的 |
+| You want | You say | What Vexia Zovex passes |
 |---|---|---|
-| 默认中文 | 「翻译这页」 | `target: 简体中文` |
-| 繁体 | 「翻成繁体」/「转成台湾用语」 | `target: 繁體中文（台灣用語）` |
-| 英文 | 「译成英文」 | `target: English` |
-| 日文 | 「翻成日文」 | `target: 日本語` |
-| 韩文 | 「这页翻成韩语」 | `target: 한국어` |
-| 其他任何语言 | 「翻成德语/法语/越南语/阿拉伯语…」 | `target: 德语` 等，用中文说也行，用原文拼写也行 |
+| Default (English) | "Translate this page" | `target: English` |
+| Traditional Chinese | "translate to Traditional Chinese" / "use Taiwan wording" | `target: 繁體中文` |
+| English | "translate to English" | `target: English` |
+| Japanese | "translate to Japanese" | `target: 日本語` |
+| Korean | "translate this page to Korean" | `target: 한국어` |
+| Any other language | "translate to German / French / Vietnamese / Arabic …" | `target: 德语` etc.; say it in English or in the language's own spelling |
 
-## 「翻译这页」默认翻成什么
+## What "translate this page" defaults to
 
-默认 **简体中文**。想改成别的默认，在 [设置 → 环境变量](minis://settings/environments) 里新建：
+Default **English**. To change the default, create a variable in [Settings → Environment variables](minis://settings/environments):
 
-| 变量 | 作用 | 例子 |
+| Variable | Effect | Example |
 |---|---|---|
-| `VEXIA_ZOVEX_TRANSLATE_TARGET` | 默认目标语言 | `繁體中文`、`English`、`日本語` |
+| `VEXIA_ZOVEX_TRANSLATE_TARGET` | Default target language | `繁體中文`, `English`, `日本語` |
 
-设了以后，说「翻译这页」就按这个语言来；对话里明确说了语言，仍以说的为准。
+Once set, "translate this page" uses that language; if you name a language explicitly in the conversation, that still wins.
 
-## 同一页翻两种语言
+## Two languages from the same page
 
-直接说就行：「先翻中文，再给我一份英文」——Vexia Zovex 会对同一页调两次 `translate`，两次都用同一份正文。
+Just ask: "translate it to Chinese first, then give me an English copy" - Vexia Zovex calls `translate` twice on the same page, both times with the same body text.
 
-## 原文是什么语言
+## What language the source is
 
-不用管。`translate` 会自己判断；你要是不放心，可以补一句「原文是日文」，Vexia Zovex 会作为 `source` 传进去，
-术语和专有名词的还原会更准。
+You do not need to say. `translate` detects it; if you want to be sure, add "the original is Japanese" and Vexia Zovex passes it as `source`, which makes terms and proper nouns come back more accurately.
 
-## 双语对照
+## Side-by-side bilingual
 
-想要原文和译文并排，说「对照着给我」。Vexia Zovex 会把每段原文和译文成对列出，而不是只给译文。
-（默认只给译文——用户要的是看懂，不是练习翻译。）
+For the original and translation side by side, ask "give it to me side by side". Vexia Zovex lists each paragraph's original and translation as pairs instead of only the translation.
+(The default is translation only - the point is to understand, not to practise translating.)

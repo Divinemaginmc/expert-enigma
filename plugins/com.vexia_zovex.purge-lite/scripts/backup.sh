@@ -1,5 +1,5 @@
 #!/bin/sh
-# 备份只落在插件自己的 .runtime/backups 里,不动原文件、不碰别的目录。
+# Backups land only in the plugin's own .runtime/backups; the original file and other directories are untouched.
 args="$1"
 [ -n "$args" ] || args="$VEXIA_ZOVEX_ARGS_FILE"
 
