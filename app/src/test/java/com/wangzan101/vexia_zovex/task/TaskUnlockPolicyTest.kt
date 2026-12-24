@@ -37,7 +37,7 @@ class TaskUnlockPolicyTest {
         }
     }
 
-    /** 能否解锁看渠道自己的声明,不看渠道 id 是不是某几个写死的值:任何声明了的渠道都按自己的授权走。 */
+    /** 能否解锁看渠道自己的声明,不看渠道 id 是不是某几个写死的Value:任何声明了的渠道都按自己的Grant走。 */
     @Test fun anyDeclaringChannelAuthorizesByItsOwnPermission() {
         for (id in listOf(WechatChannel.ID, TelegramChannel.ID, "future-channel")) {
             val channelPeer = ChannelPeer(id, "owner", "thread")
@@ -64,7 +64,7 @@ class TaskUnlockPolicyTest {
         assertTrue(requireNotNull(nextTask).invoke())
     }
 
-    /** 界面任务和电脑交来的任务都跟着同一个开关走:判定 lambda 每次调用都重查,不缓存开跑那一刻的值。 */
+    /** 界面任务和From a computer的任务都跟着同一个开关走:判定 lambda 每次Calls都重查,不缓存开跑那一刻的Value。 */
     @Test fun uiAndMcpTasksFollowTheOneUnlockSwitchInRealTime() {
         for (origin in listOf(RunOrigin.Ui, RunOrigin.Mcp)) {
             assertNull(taskUnlockAuthorization(origin, null, unlockEnabled = { false }, channelUnlock = noChannel))
@@ -80,7 +80,7 @@ class TaskUnlockPolicyTest {
         }
     }
 
-    /** 聊天软件交来的任务同样看这个开关:关着时渠道认得这个人也不解锁,开跑后关掉也立刻不解锁。 */
+    /** Chat软件交来的任务同样看这个开关:关着时渠道认得这个人也不解锁,开跑后关掉也立刻不解锁。 */
     @Test fun channelTasksAlsoFollowTheOneUnlockSwitch() {
         assertNull(taskUnlockAuthorization(RunOrigin.Channel, peer, unlockEnabled = { false },
             channelUnlock = channels(WechatChannel.ID) { true }))

@@ -20,16 +20,16 @@ private data class IndexedWechatMessage(val threadId: String, val messageId: Str
 @Serializable
 private data class WechatState(
     val enabled: Boolean = false,
-    val cursor: String = "",
+    val cursor: String = " ",
     val threads: Map<String, String> = emptyMap(),
     val contextTokens: Map<String, String> = emptyMap(),
     val pending: List<PendingWechatMessage> = emptyList(),
     val recentSources: List<IndexedWechatMessage> = emptyList(),
-    /** 按确认先后保留最近一段，游标回退或进程恢复时也不会再次登记同一消息。 */
+    /** 按确认先后保留Recent一段，游标回退or进程Restore时也不会再次登记同一Messages。 */
     val acknowledgedMessages: List<String> = emptyList(),
 )
 
-/** 凭证与运行状态分开保存：令牌加密，游标和未交任务的消息原子落盘。 */
+/** 凭证与运行Status分开Save：令牌加密，游标和未交任务的Messages原子落盘。 */
 class WechatStore(
     private val dir: File,
     private val cipher: KeyCipher,
@@ -41,7 +41,7 @@ class WechatStore(
     private var state = readState()
 
     init {
-        // 解锁改由「手机操作」统一开关管，旧版单渠道授权文件不再使用
+        // 解锁Change由「Phone control」统一开关管，旧版单渠道GrantFiles不再Use
         runCatching { File(dir, "unlock.json").delete() }
     }
 
@@ -50,7 +50,7 @@ class WechatStore(
     @Synchronized fun saveAccount(value: WechatAccount) {
         val sameAccount = account?.let { it.ownerId == value.ownerId && it.botId == value.botId } == true
         if (!sameAccount) {
-            // 先清旧账号的游标与账本；同账号重绑则保留原来的消息状态。
+            // 先清旧Account的游标与账本；同Account重绑则保留原来的MessagesStatus。
             state = WechatState()
             saveState()
         }
@@ -68,13 +68,13 @@ class WechatStore(
     @Synchronized fun enabled() = state.enabled
     @Synchronized fun setEnabled(value: Boolean) {
         val next = state.copy(enabled = value)
-        // 关闭时先在内存里生效，落盘失败也立刻停止接收和解锁
+        // Turn off时先在内存里Worked，落盘Error也立刻Stop接收和解锁
         if (!value) state = next
         saveState(next)
         state = next
     }
 
-    /** 每次实际解锁前重验来源：只有已绑定的机主在自己的私聊线程里才行。 */
+    /** 每次实际解锁前重验Source：只有已绑定的机主在自己的私聊线程里才行。 */
     @Synchronized fun canUnlock(peer: ChannelPeer?): Boolean {
         val current = account ?: return false
         return state.enabled && peer != null &&
@@ -132,7 +132,7 @@ class WechatStore(
         return ChannelPeer(WechatChannel.ID, owner, thread)
     }
 
-    /** 同一消息只入站一次；未确认的会在下次启动由 [pending] 补交。 */
+    /** 同一Messages只入站一次；未确认的会在Down次启动由 [pending] 补交。 */
     @Synchronized fun journal(messageId: String, peer: ChannelPeer, text: String, replyToAskId: String? = null,
         noticeOnly: Boolean = false, expectedAccount: WechatAccount? = null, requireMatchingAsk: Boolean? = null,
         sourceImages: List<SavedWechatImage>? = null): Boolean {
@@ -166,7 +166,7 @@ class WechatStore(
         state = next
     }
 
-    /** 机主结果推送的投递目标:已启用、有账号、机主的回复令牌与已有线程都在才返回;缺一项就没有可投递的出口,也不为此新建线程。 */
+    /** 机主结果推送的投递目标:Enabled", "有Account", "机主的Reply令牌与已有线程都在才Back;缺一项就None可投递的出口,也不为此New线程。 */
     @Synchronized fun boundOwnerPeer(): ChannelPeer? {
         val current = account ?: return null
         if (!state.enabled) return null

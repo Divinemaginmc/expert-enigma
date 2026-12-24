@@ -9,12 +9,12 @@ import kotlinx.coroutines.flow.StateFlow
 import com.wangzan101.vexia_zovex.shell.IVexiaZovexShell
 
 /**
- * 内置助手的连接。助手进程常驻,不跟着解绑结束:解绑时让它撤掉这次的改动([IVexiaZovexShell.releaseAll]),
- * 效果与服务结束相同;再绑定时直接用手里的 Binder。没有助手时请看门狗起一个。
+ * Built-in helper的Connection。助手进程常驻,不跟着解绑Until:解绑时让它撤掉这次的Change动([IVexiaZovexShell.releaseAll]),
+ * 效果与ServerUntil相同;再绑Scheduled直接用手里的 Binder。None助手时请看门狗起一个。
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BuiltinShellConnection(hub: HelperHub, need: () -> Unit) : ShellBinding {
-    // 单线程:撤销和下一次发布按先后执行;撤销是同步 binder 调用,不放主线程
+    // 单线程:Undo和Down一次发布按先后执行;Undo是同步 binder Calls,不放主线程
     private val link = HelperLink(
         hub.shell,
         CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1)),

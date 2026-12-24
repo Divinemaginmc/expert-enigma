@@ -12,7 +12,7 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 /**
- * JVM 测试用的 [SqlDb]：sqlite-jdbc 打开一个连接。同一时刻只有一个线程用这个连接，
+ * JVM Test用的 [SqlDb]：sqlite-jdbc Open一个Connection。同一时刻只有一个线程用这个Connection，
  * 事务期间别的线程等着（锁可重入，所以 tx 嵌套和事务里的 exec/query 不会卡住自己）。
  */
 class JdbcSqlDb(file: File, private val readOnly: Boolean) : SqlDb {
@@ -22,7 +22,7 @@ class JdbcSqlDb(file: File, private val readOnly: Boolean) : SqlDb {
 
     init {
         conn.createStatement().use { st ->
-            // WAL 是写进库文件的设置，只读连接设不了也不用设：写连接打开时已经设好
+            // WAL 是写进库Files的Settings，Read onlyConnection设不了也None设：写ConnectionOpen时已经设OK
             if (!readOnly) st.execute("PRAGMA journal_mode=WAL")
             st.execute("PRAGMA foreign_keys=OFF")
         }
@@ -35,7 +35,7 @@ class JdbcSqlDb(file: File, private val readOnly: Boolean) : SqlDb {
     override fun query(sql: String, args: List<Any?>, maxRows: Int, timeoutMs: Long?): SqlRows = lock.withLock {
         prepare(sql, args).use { st ->
             val fired = AtomicBoolean(false)
-            // setQueryTimeout 只认整秒，向上取整兜底；精确到毫秒靠计时器到点 cancel()
+            // setQueryTimeout 只认整秒，向Up取整兜底；精确到毫秒靠计时器到点 cancel()
             timeoutMs?.let { st.queryTimeout = ((it + 999) / 1000).toInt().coerceAtLeast(1) }
             val timer = timeoutMs?.let { ms -> TIMER.schedule({ fired.set(true); st.cancel() }, ms, TimeUnit.MILLISECONDS) }
             try {
@@ -98,7 +98,7 @@ class JdbcSqlDb(file: File, private val readOnly: Boolean) : SqlDb {
         }
     }
 
-    /** JDBC 读出的 Integer、Float 等统一成 Long、Double，和安卓那边的实现一致。 */
+    /** JDBC 读出的 Integer", "Float 等统一成 Long", "Double，和安卓那边的实现一致。 */
     private fun normalize(v: Any?): Any? = when (v) {
         null, is Long, is Double, is String, is ByteArray -> v
         is Int, is Short, is Byte -> (v as Number).toLong()
@@ -107,12 +107,12 @@ class JdbcSqlDb(file: File, private val readOnly: Boolean) : SqlDb {
     }
 
     private companion object {
-        /** 所有连接共用的超时计时线程；守护线程，不拦着测试进程退出。 */
+        /** 所有Connection共用的超时计时线程；守护线程，不拦着Test进程退出。 */
         val TIMER = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "jdbc-sql-timeout").apply { isDaemon = true } }
     }
 }
 
-/** 测试里打开库的入口，对应 App 里的安卓实现。 */
+/** Test里Open库的入口，对应 App 里的安卓实现。 */
 object JdbcOpener : SqlOpener {
     override fun open(file: File, readOnly: Boolean): SqlDb = JdbcSqlDb(file, readOnly)
 }

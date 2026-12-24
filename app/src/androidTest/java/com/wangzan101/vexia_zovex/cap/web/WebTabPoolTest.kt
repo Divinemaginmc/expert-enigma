@@ -34,7 +34,7 @@ import java.io.ByteArrayInputStream
 import java.util.Collections
 import kotlin.coroutines.resume
 
-/** 真机测试:标签池的导航、弹窗、外跳、权限、崩溃、Cookie 保留、内存回收与任务隔离。不需要内置助手,不碰主屏。 */
+/** 真机Test:标签池的导航", "弹窗", "外跳", "Permissions", "崩溃", "Cookie 保留", "内存回收与任务隔离。不需要Built-in helper,不碰主屏。 */
 @RunWith(AndroidJUnit4::class)
 class WebTabPoolTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
@@ -52,14 +52,14 @@ class WebTabPoolTest {
         instr.runOnMainSync {
             host = WebHost(ctx, bounds.width(), bounds.height(), ctx.resources.displayMetrics.densityDpi)
             val assets = WebViewAssetLoader.AssetsPathHandler(instr.context)
-            // /status/403:返回 403 的页面,测主文档状态
+            // /status/403:Back 403 的页面,测主文档Status
             val status = WebViewAssetLoader.PathHandler { path ->
-                WebResourceResponse("text/html", "utf-8", ByteArrayInputStream("<title>forbidden</title>访问受限".toByteArray()))
+                WebResourceResponse("text/html", "utf-8", ByteArrayInputStream("<title>forbidden</title>访问Restricted".toByteArray()))
                     .apply { setStatusCodeAndReasonPhrase(path.toIntOrNull() ?: 200, "Status") }
             }
             val main = WebViewAssetLoader.Builder().addPathHandler("/assets/", assets).addPathHandler("/status/", status).build()
             val other = WebViewAssetLoader.Builder().setDomain("fixtures2.androidplatform.net").addPathHandler("/assets/", assets).build()
-            // 另一个可注册域名:androidplatform.net 下的子域与 appassets 同站
+            // 另一个可注册域名:androidplatform.net Down的子域与 appassets 同站
             val foreign = WebViewAssetLoader.Builder().setDomain("fixtures.vexia_zovex-other.test").addPathHandler("/assets/", assets).build()
             pool = WebTabPool(ctx, host, assetLoaders = listOf(main, other, foreign))
         }
@@ -139,7 +139,7 @@ class WebTabPoolTest {
         val snap = s.snapshot()
         val r = s.tapRef(snap.elements.first { it.resourceId == "#one" }.ref, snap.snapshotId) as ActionResult.Ok
         val opened = awaitEvent<PoolEvent.NewTab> { it.taskId == "A" && it.fromPopup }
-        // 模型从动作结果里知道开了新标签、已经切过去
+        // Model从动作结果里知道开了New标签", "已经切过去
         assertTrue("${r.hint}", r.hint.orEmpty().contains("new tab ${opened.tabId}") && r.hint.orEmpty().contains("current tab"))
         assertEquals(2, s.tabs().size)
         assertEquals(opened.tabId, s.tabs().single { it.current }.tabId)
@@ -173,7 +173,7 @@ class WebTabPoolTest {
         awaitEvent<PoolEvent.NewTab> { it.fromPopup }
         delay(1_500)
         assertEquals("${s.tabs()}", 2, s.tabs().size)
-        // 不经用户操作的弹窗照旧不开
+        // 不经UserActions的弹窗照旧不开
         s.navigate(fixture("popup-auto.html"), newTab = false)
         delay(1_000)
         assertEquals("${s.tabs()}", 2, s.tabs().size)
@@ -186,7 +186,7 @@ class WebTabPoolTest {
         val snap = s.snapshot()
         s.tapRef(snap.elements.first { it.resourceId == "#closer" }.ref, snap.snapshotId)
         val popup = awaitEvent<PoolEvent.NewTab> { it.fromPopup }
-        // 动作结果交回时弹出的页面已经连好、安静下来:不再另外等,马上读、马上点(和模型一样)
+        // 动作结果交回时弹出的页面已经连OK", "安静Down来:不再另外等,马Up读", "马Up点(和Model一样)
         assertTrue(current("A")!!.view.let { v -> runBlocking(Dispatchers.Main) { v.url } }.orEmpty().endsWith("closer.html"))
         val inPopup = s.snapshot()
         val r = s.tapRef(inPopup.elements.first { it.resourceId == "#close" }.ref, inPopup.snapshotId) as ActionResult.Ok
@@ -219,10 +219,10 @@ class WebTabPoolTest {
         val s = screen("A")
         s.navigate(fixture("perm.html"), newTab = false)
         val tab = current("A")!!
-        val geo = DeviceSupport.pollUntil(5_000) { runBlocking { js(tab, "window.geo") }.takeIf { it != "\"pending\"" } }
-        val cam = DeviceSupport.pollUntil(5_000) { runBlocking { js(tab, "window.cam") }.takeIf { it != "\"pending\"" } }
-        assertEquals("\"denied\"", geo)
-        assertTrue(cam, cam == "\"NotAllowedError\"" || cam == "\"unavailable\"")
+        val geo = DeviceSupport.pollUntil(5_000) { runBlocking { js(tab, "window.geo") }.takeIf { it != "\"pending\" " } }
+        val cam = DeviceSupport.pollUntil(5_000) { runBlocking { js(tab, "window.cam") }.takeIf { it != "\"pending\" " } }
+        assertEquals("\"denied\" ", geo)
+        assertTrue(cam, cam == "\"NotAllowedError\" " || cam == "\"unavailable\" ")
     }
 
     @Test
@@ -271,7 +271,7 @@ class WebTabPoolTest {
         val popup = awaitEvent<PoolEvent.NewTab> { it.fromPopup }
         DeviceSupport.pollUntil(5_000) { current("A")?.view?.let { v -> runBlocking(Dispatchers.Main) { v.url } }?.takeIf { it.endsWith("host.html") } }
         val tab = current("A")!!
-        // 另一个可注册域名(androidplatform.net 下的子域彼此同站):弹出的标签和普通标签一样能去,不被关掉
+        // 另一个可注册域名(androidplatform.net Down的子域彼此同站):弹出的标签和普通标签一样能去,不被关掉
         js(tab, "location.href = 'https://fixtures.vexia_zovex-other.test/assets/web-fixtures/host.html'")
         DeviceSupport.pollUntil(5_000) { runBlocking(Dispatchers.Main) { tab.view.url }?.takeIf { it.contains("vexia_zovex-other.test") } }
         assertTrue(s.tabs().any { it.tabId == popup.tabId })
@@ -325,7 +325,7 @@ class WebTabPoolTest {
         assertTrue(s.tabs().isEmpty())
     }
 
-    /** 两个任务各一个标签池,共用一份全局上限:合起来不超过上限,关的是最久没用的那个(哪怕在别的任务里)。 */
+    /** 两个任务各一个标签池,共用一份全局Up限:合起来不超过Up限,关的是最久没用的那个(哪怕在别的任务里)。 */
     @Test
     fun globalCapIsSharedAcrossRuns() = runBlocking<Unit> {
         val budget = TabBudget(3)
@@ -340,13 +340,13 @@ class WebTabPoolTest {
             withContext(Dispatchers.Main) { a.open("A", null) }
             withContext(Dispatchers.Main) { b.open("B", null) }
             assertEquals(3, budget.total())
-            // 满了:先关本任务(B)自己最久没用的;B 只有一个,换下的是它,A 的两个都留着(makeRoom 的顺序)
+            // 满了:先关本任务(B)自己最久没用的;B 只有一个,UseDown的是它,A 的两个都留着(makeRoom 的顺序)
             withContext(Dispatchers.Main) { b.open("B", null) }
             assertEquals(3, budget.total())
             assertTrue(runBlocking(Dispatchers.Main) { a.isLive(first) })
             assertEquals(1, runBlocking(Dispatchers.Main) { b.list("B").size })
             assertEquals(2, runBlocking(Dispatchers.Main) { a.list("A").size })
-            // 本任务没有可关的(新任务 C 的第一个标签):才关别处最久没用的,即 A 的第一个
+            // 本任务None可关的(New任务 C 的第一个标签):才关别处最久没用的,即 A 的第一个
             lateinit var c: WebTabPool
             instr.runOnMainSync { c = WebTabPool(ctx, host, budget = budget) }
             try {

@@ -3,19 +3,19 @@ package com.wangzan101.vexia_zovex.calls
 /**
  * Accepts only an unambiguous closing from a caller's or assistant's final utterance. No transcript is retained.
  *
- * 中文和其他语言分两条路径各判各的,任一条认下就算:中文路径的规则和切分与原来逐字相同(只多认繁体字形),
- * 其他语言的词表、否定和转述规则都不影响中文。
+ * Chinese和OtherLanguage分两条路径各判各的,任一条认Down就算:Chinese路径的规则和切分与原来逐字相同(只多认繁体字形),
+ * OtherLanguage的词表", "否定和转述规则都不影响Chinese。
  */
 internal object CallFarewellPolicy {
-    // --- 中文(简体、繁体) ---
-    private const val ZH_THANKS = "[谢謝]{2}(?:你|您)?(?:啊|了)?|多[谢謝]|辛苦了"
-    private const val ZH_COURTESY = "好(?:的|吧|啊)?|行(?:吧|啊)?|嗯{1,3}|那(?:好吧?)?|$ZH_THANKS"
-    private const val ZH_CLOSING_CONTEXT = "(?:那)?就(?:先)?[这這][样樣]吧|(?:我[这這][边邊]|我)?[没沒](?:有)?[别別]的事了|不打[扰擾]了|(?:改天|回[头頭])再聊"
-    private const val ZH_SEE_WHEN = "(?:[周週]|星期|[礼禮]拜)[一二三四五六日天]|明天|后天|後天|今晚|晚上|下午|上午|中午|[周週]末|到[时時]候?|回[头頭]|改天|下次|待[会會][儿兒]?|一[会會][儿兒]?"
+    // --- Chinese(简体", "繁体) ---
+    private const val ZH_THANKS = "[谢謝]{2}(?:You|您)?(?:啊|了)?|多[谢謝]|辛苦了"
+    private const val ZH_COURTESY = "OK(?:的|吧|啊)?|行(?:吧|啊)?|嗯{1,3}|那(?:OK吧?)?|$ZH_THANKS"
+    private const val ZH_CLOSING_CONTEXT = "(?:那)?就(?:先)?[这這][样樣]吧|(?:我[这這][边邊]|我)?[没沒](?:有)?[别別]的事了|不打[扰擾]了|(?:Change天|回[头頭])再聊"
+    private const val ZH_SEE_WHEN = "(?:[周週]|星期|[礼禮]拜)[一二三四五六日天]|Tomorrow|后天|後天|今晚|晚Up|Down午|Up午|Medium午|[周週]末|到[时時]候?|回[头頭]|Change天|Down次|待[会會][儿兒]?|一[会會][儿兒]?"
     private const val ZH_GOODBYE = "(?:再[见見]|拜拜)(?:啊|啦|了)?"
     private const val ZH_SELF_HANGUP = "(?:我(?:[们們]|[这這][边邊])?)(?:就)?(?:先)?[挂掛](?:[断斷])?(?:[电電][话話])?了(?:啊|啦|吧)?"
-    private const val ZH_REQUEST_HANGUP = "(?:(?:麻[烦煩]|[请請])(?:你|您)?(?:[帮幫]我)?(?:先)?(?:[挂掛][断斷](?:[电電][话話])?(?:吧|了|一下)?|[挂掛](?:一下)?[电電][话話](?:吧|了)?)|" +
-        "(?:你|您)(?:可以|先)?[挂掛](?:[断斷])?(?:[电電][话話])?(?:了|吧|了吧)|" +
+    private const val ZH_REQUEST_HANGUP = "(?:(?:麻[烦煩]|[请請])(?:You|您)?(?:[帮幫]我)?(?:先)?(?:[挂掛][断斷](?:[电電][话話])?(?:吧|了|一Down)?|[挂掛](?:一Down)?[电電][话話](?:吧|了)?)|" +
+        "(?:You|您)(?:可以|先)?[挂掛](?:[断斷])?(?:[电電][话話])?(?:了|吧|了吧)|" +
         "(?:可以|[请請])(?:直接)?[结結]束(?:[这這]次)?通[话話](?:了|吧)?|" +
         "(?:可以|[请請])(?:直接)?[挂掛][断斷](?:[电電][话話])?(?:了|吧)?|[挂掛](?:[断斷])?[电電][话話]吧|[挂掛][断斷]吧|可以[挂掛]了)"
 
@@ -34,7 +34,7 @@ internal object CallFarewellPolicy {
             "no\\s+(?:problem|worries)|you(?:'re|\\s+are)\\s+welcome|" +
             "vale|de\\s+acuerdo|está\\s+bien|d'accord|très\\s+bien|alles\\s+klar|gut|in\\s+ordnung|" +
             "tudo\\s+bem|certo|va\\s+bene|perfetto|хорошо|ладно|понятно|" +
-            "はい|わかりました|了解(?:です)?|네|알겠습니다|좋아요|ठीक\\s+है|अच्छा|जी|" +
+            "はい|わかりました|Learn more(?:です)?|네|알겠습니다|좋아요|ठीक\\s+है|अच्छा|जी|" +
             "بولىدۇ|ماقۇل|بوپتۇ|bolidu|maqul|boptu|" +
             "baik|tamam|vâng|được\\s+rồi|ครับ|ค่ะ|โอเค|goed|dobrze|حسنا|تمام|" +
             "$MULTI_THANKS"
@@ -46,7 +46,7 @@ internal object CallFarewellPolicy {
             "we(?:'re|\\s+are)\\s+(?:all\\s+)?done|that\\s+will\\s+be\\s+all|" +
             "eso\\s+es\\s+todo|nada\\s+más|c'est\\s+tout|das\\s+wär(?:'s|\\s+es)|alles\\s+erledigt|" +
             "é\\s+só\\s+isso|è\\s+tutto|на\\s+этом\\s+всё|больше\\s+ничего|" +
-            "以上です|それだけです|더\\s+이상\\s+없어요|बस\\s+इतना\\s+ही|और\\s+कुछ\\s+नहीं"
+            "以Upです|それだけです|더\\s+이상\\s+없어요|बस\\s+इतना\\s+ही|और\\s+कुछ\\s+नहीं"
 
     private const val MULTI_GOODBYE =
         "(?:good\\s*)?bye(?:\\s+bye)?|see\\s+(?:you|ya)(?:\\s+(?:later|soon|around))?|" +
@@ -69,7 +69,7 @@ internal object CallFarewellPolicy {
             "tạm\\s+biệt|chào\\s+tạm\\s+biệt|hẹn\\s+gặp\\s+lại|" +
             "ลาก่อน|บ๊ายบาย|tot\\s+ziens|doei|do\\s+widzenia"
 
-    // 挂断只认自述(我要挂了)或请对方挂(你可以挂了);光一个动词「colgar」「hang up」可能是在问、在转述,不算
+    // Hang up只认自述(我要挂了)or请Other party挂(You可以挂了);光一个动词「colgar」「hang up」可能是在问", "在转述,不算
     private const val MULTI_HANGUP =
         "(?:i(?:'m|\\s+am)\\s+)?hanging\\s+up(?:\\s+now)?|" +
             "(?:i(?:'ll|\\s+will)|i(?:'m|\\s+am)\\s+going\\s+to|i(?:'m|\\s+am)\\s+gonna|let\\s+me|you\\s+can|you\\s+may|please|go\\s+ahead\\s+and)\\s+" +
@@ -89,27 +89,27 @@ internal object CallFarewellPolicy {
 
     private val spaces = Regex("[ \\t\\r\\n　]+")
 
-    private val zhSplitClause = Regex("[,，、。.!！；;]+")
+    private val zhSplitClause = Regex("[,，", "。.!！；;]+")
     private val zhClosing = Regex("(?:$ZH_COURTESY){0,4}(?:(?:$ZH_GOODBYE){1,2}|$ZH_SELF_HANGUP|$ZH_REQUEST_HANGUP)(?:$ZH_THANKS)?")
     private val zhBefore = Regex("(?:$ZH_COURTESY)|(?:$ZH_CLOSING_CONTEXT)")
     private val zhAfter = Regex(ZH_THANKS)
     private val zhQuoteOrQuestion = "?？\"'“”‘’「」『』《》〈〉＂＇"
-    // 「就说到这里」是收尾(见 zhSettledEnding),不算教对方怎么说
+    // 「就Speak到这里」是收尾(见 zhSettledEnding),不算教Other party怎么Speak
     private val zhReportedSpeech = Regex(
-        "例如|比如|[举舉]例|示例|假如|假[设設]|假[设設][说說]|引用|原[话話]|(?:的|[这這])句(?:[话話])?|" +
-            "(?:可以|可|建[议議]|不妨|就|[应應][该該]|[请請]|要|[试試][着著]|用[来來])(?:先|直接|跟\\S{1,8}|[对對]\\S{1,8}|[这這][么麼]|[这這][样樣])?(?:[说說](?!到[这這][里裡])|回答|回[复覆復]|念)|" +
-            "(?:他[说說]|她[说說]|[对對]方[说說]|他[当當][时時][说說]|她[当當][时時][说說]|[转轉]述|[复複覆]述)[：:]?",
+        "例如|比如|[举舉]例|示例|假如|假[设設]|假[设設][Speak說]|Quoted|原[话話]|(?:的|[这這])句(?:[话話])?|" +
+            "(?:可以|可|建[议議]|不妨|就|[应應][该該]|[请請]|要|[试試][着著]|用[来來])(?:先|直接|跟\\S{1,8}|[对對]\\S{1,8}|[这這][么麼]|[这這][样樣])?(?:[Speak說](?!到[这這][里裡])|Answer|回[复覆復]|念)|" +
+            "(?:他[Speak說]|她[Speak說]|[对對]方[Speak說]|他[当當][时時][Speak說]|她[当當][时時][Speak說]|[转轉]述|[复複覆]述)[：:]?",
     )
     private val zhSettledEnding = Regex(
-        "(?:那|好|行)?(?:我[们們])?(?:就(?:先)?[这這][样樣]|先[这這][样樣]|(?:就|先)(?:到[这這][里裡]|聊到[这這][里裡]|[说說]到[这這][里裡]))(?:吧|了)?|" +
-            "(?:那)?(?:我)?(?:就)?(?:先)?不打[扰擾](?:您|你)?了|祝您(?:[顺順]利|生活愉快)|" +
-            // 约好时间后的「那周五见」「到时候见」,以及句末单独一句「再见」,也是收尾
-            "(?:那|好|好的|好呀|行)?(?:咱[们們]|我[们們])?(?:就)?(?:$ZH_SEE_WHEN)[见見](?:啦|了|哈|呀)?|" +
-            "(?:那|好|好的|好呀|行)?(?:$ZH_GOODBYE){1,2}",
+        "(?:那|OK|行)?(?:我[们們])?(?:就(?:先)?[这這][样樣]|先[这這][样樣]|(?:就|先)(?:到[这這][里裡]|聊到[这這][里裡]|[Speak說]到[这這][里裡]))(?:吧|了)?|" +
+            "(?:那)?(?:我)?(?:就)?(?:先)?不打[扰擾](?:您|You)?了|祝您(?:[顺順]利|生活愉Fast)|" +
+            // 约OKTime后的「那周五见」「到时候见」,以及句末单独一句「再见」,也是收尾
+            "(?:那|OK|OK|OK呀|行)?(?:咱[们們]|我[们們])?(?:就)?(?:$ZH_SEE_WHEN)[见見](?:啦|了|哈|呀)?|" +
+            "(?:那|OK|OK|OK呀|行)?(?:$ZH_GOODBYE){1,2}",
     )
 
-    // --- 其他语言:按小写、保留单词间空格匹配 ---
-    private val multiSplitClause = Regex("[,，、。.!！；;।،·~～…]+")
+    // --- OtherLanguage:按Small写", "保留单词间空格匹配 ---
+    private val multiSplitClause = Regex("[,，", "。.!！；;।،·~～…]+")
     private val boundaryQuote = Regex("(?:^|[\\s:：,，(（])['’]|['’](?:$|[\\s,，.。!！)）])")
     private val alwaysQuoteOrQuestion = "?？¿؟\"“”「」『』《》〈〉＂"
 
@@ -156,7 +156,7 @@ internal object CallFarewellPolicy {
     private fun zhAssistantClosing(text: String): Boolean {
         if (zhCallerFarewell(text)) return true
         if (text.length !in 1..180 || text.any { it in zhQuoteOrQuestion }) return false
-        val normalized = text.replace(spaces, "")
+        val normalized = text.replace(spaces, " ")
         if (zhReportedSpeech.containsMatchIn(normalized)) return false
         val ending = normalized.split(zhSplitClause).lastOrNull(String::isNotEmpty) ?: return false
         return zhSettledEnding.matches(ending)
@@ -164,7 +164,7 @@ internal object CallFarewellPolicy {
 
     private fun zhCallerFarewell(text: String): Boolean {
         if (text.length !in 1..100 || text.any { it in zhQuoteOrQuestion }) return false
-        val clauses = text.split(zhSplitClause).map { it.replace(spaces, "") }.filter(String::isNotEmpty)
+        val clauses = text.split(zhSplitClause).map { it.replace(spaces, " ") }.filter(String::isNotEmpty)
         if (clauses.size !in 1..8) return false
 
         var foundClosing = false
@@ -184,7 +184,7 @@ internal object CallFarewellPolicy {
 
     // 「¡」只标出感叹句的开头,先去掉;不当分句符,前面还有话的「se dice ¡adiós!」就不会只剩道别
     private fun multiClauses(text: String): List<String> =
-        text.replace("¡", "").split(multiSplitClause).map { it.replace(spaces, " ").trim().lowercase() }.filter(String::isNotEmpty)
+        text.replace("¡", " ").split(multiSplitClause).map { it.replace(spaces, " ").trim().lowercase() }.filter(String::isNotEmpty)
 
     private fun multiAssistantClosing(text: String): Boolean {
         if (multiCallerFarewell(text)) return true

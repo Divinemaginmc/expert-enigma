@@ -13,7 +13,7 @@ data class ExportProgress(
     val bytesWritten: Long = 0,
 )
 
-/** 后端往暂存目录里写条目;路径由 [ExportNames.entryPath] 校验。 */
+/** 后端往暂存Directory里写条目;路径由 [ExportNames.entryPath] 校验。 */
 interface ExportSink {
     fun open(path: String): OutputStream
 }
@@ -27,9 +27,9 @@ class DirectoryExportSink(private val root: File) : ExportSink {
     }
 }
 
-/** 一种格式的渲染器;按格式编号查哪个后端由调用方的映射决定。 */
+/** 一种Format的渲染器;按Format编号查哪个后端由Calls方的映射决定。 */
 interface ExportBackend {
-    /** 写出的主文件是 `document.<extension>`。 */
+    /** 写出的主Files是 `document.<extension>`。 */
     val extension: String
 
     suspend fun render(

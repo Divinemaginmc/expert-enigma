@@ -36,14 +36,14 @@ class ProcRunnerArgsTest {
         assertEquals(listOf("/bin/sh", "-lc", "echo hi"), argv.takeLast(3))
         assertTrue(argv.indexOf("-w") < argv.size - 3)
 
-        val root = ProcRunner.argv(dirs, ws, "", 5, network = true, standIns = emptyList(), command = listOf("true"), devices = emptyList())
+        val root = ProcRunner.argv(dirs, ws, " ", 5, network = true, standIns = emptyList(), command = listOf("true"), devices = emptyList())
         assertTrue(root.hasPair("-w", "/workspace"))
         assertTrue(root.hasPair("--net", "on"))
     }
 
     @Test fun shellArgvUsesPtyAndNoTimeout() {
         val argv = ProcRunner.argv(
-            dirs, ws, "", 0, network = false, standIns = emptyList(), command = listOf("/bin/sh"),
+            dirs, ws, " ", 0, network = false, standIns = emptyList(), command = listOf("/bin/sh"),
             devices = emptyList(), pty = true, ptyCols = 100, ptyRows = 30,
         )
         assertTrue(argv.contains("--pty"))
@@ -54,11 +54,11 @@ class ProcRunnerArgsTest {
         assertEquals("/bin/sh", argv.last())
     }
 
-    /** 工作区档位调大后,启动器的单文件上限跟着档位走,不再固定 2048 MB。 */
+    /** Workspace档位调Large后,启动器的单FilesUp限跟着档位走,不再固定 2048 MB。 */
     @Test fun maxFileLimitFollowsTheWorkspaceTier() {
         for (mb in listOf(4096L, 8192L, 16384L, 32768L)) {
             val argv = ProcRunner.argv(
-                dirs, ws, "", 60, network = false, standIns = emptyList(), command = listOf("true"),
+                dirs, ws, " ", 60, network = false, standIns = emptyList(), command = listOf("true"),
                 devices = emptyList(), maxFileMb = mb,
             )
             assertTrue(argv.hasPair("--max-file-mb", mb.toString()))
@@ -68,7 +68,7 @@ class ProcRunnerArgsTest {
     @Test fun shellArgvPassesSizeFile() {
         val size = File(java.io.File("/tmp").path, "pty.size")
         val argv = ProcRunner.argv(
-            dirs, ws, "", 0, network = true, standIns = emptyList(), command = listOf("/bin/sh"),
+            dirs, ws, " ", 0, network = true, standIns = emptyList(), command = listOf("/bin/sh"),
             devices = emptyList(), pty = true, ptySizePath = size,
         )
         assertTrue(argv.hasPair("--pty-size", size.path))
@@ -92,7 +92,7 @@ class ProcRunnerArgsTest {
         assertEquals("vexia_zovex-bridge-x", bridged["VEXIA_ZOVEX_BRIDGE"]); assertEquals("tok", bridged["VEXIA_ZOVEX_TOKEN"])
     }
 
-    /** 解析出的 stdio 秘密环境只在显式 allowlist 上追加:保留 PATH/HOME/TZ 等基础项,不继承宿主/App 环境,非法键与 NUL 拒绝。 */
+    /** 解析出的 stdio 秘密环境只在显式 allowlist Up追加:保留 PATH/HOME/TZ 等基础项,不继承宿主/App 环境,非法键与 NUL Refuse。 */
     @Test fun sandboxProcessEnvironmentUsesExplicitAllowlist() {
         val env = ProcRunner.env(dirs, null, null, "conv1", extra = mapOf("SECRET_API_KEY" to "k", "REGION" to "cn"))
         // 基础项仍在
@@ -104,7 +104,7 @@ class ProcRunnerArgsTest {
         assertEquals("cn", env["REGION"])
         // 不继承宿主 / App 环境:键只落在显式 allowlist 内
         assertTrue(env.keys.none { it == "LD_PRELOAD" || it.startsWith("ANDROID_") || it == "JAVA_HOME" })
-        // 非法键(格式不符)与 NUL 值拒绝;不允许覆盖基础项
+        // 非法键(Format不符)与 NUL ValueRefuse;不Allow覆盖基础项
         for (bad in listOf("1BAD", "A-B", "A.B", "PATH")) {
             assertThrows(IllegalArgumentException::class.java) {
                 ProcRunner.env(dirs, null, null, "conv1", extra = mapOf(bad to "v"))
@@ -115,9 +115,9 @@ class ProcRunnerArgsTest {
         }
     }
 
-    /** 代理只在给了时出现:大小写两套变量都给(有的工具只认大写),本机地址照旧直连。 */
+    /** 代理只在给了时出现:LargeSmall写两套变量都给(有的Tools只认Large写),Address on this network照旧直连。 */
     @Test fun proxyIsPassedOnlyWhenGiven() {
-        val none = ProcRunner.env(dirs, null, null, "conv1", proxy = "")
+        val none = ProcRunner.env(dirs, null, null, "conv1", proxy = " ")
         assertTrue(none.keys.none { it.lowercase().endsWith("_proxy") })
         val p = "http://u:pw@10.0.0.2:8080"
         val env = ProcRunner.env(dirs, null, null, "conv1", proxy = p)
@@ -139,7 +139,7 @@ class ProcRunnerArgsTest {
     }
 
     @Test fun fixedOffsetTimezonesKeepTheirSign() {
-        // POSIX 的 TZ 里 GMT+8 表示比 UTC 慢 8 小时,不能把 GMT+08:00 原样给出。
+        // POSIX 的 TZ 里 GMT+8 表示比 UTC 慢 8 Small时,不能把 GMT+08:00 原样给出。
         val cases = mapOf(
             "GMT+08:00" to "Etc/GMT-8", "GMT-05:00" to "Etc/GMT+5", "GMT+05:45" to "<+0545>-05:45",
             "GMT-03:30" to "<-0330>03:30", "GMT" to "UTC", "UTC" to "UTC",
@@ -150,13 +150,13 @@ class ProcRunnerArgsTest {
     }
 
     @Test fun oddConversationIdsStayInsideWork() {
-        for (id in listOf("../../etc", "a/b", "", "对话一", "p:abc")) {
+        for (id in listOf("../../etc", "a/b", " ", "Conversations一", "p:abc")) {
             val f = dirs.workspace(WorkspaceKey.Conversation(id))
             assertEquals(id, dirs.work, f.parentFile)
             assertFalse(id, f.name.contains(".."))
         }
         assertEquals(dirs.workspace(WorkspaceKey.Conversation("x/y")), dirs.workspace(WorkspaceKey.Conversation("x/y")))
-        // 简单名字和哈希名字分在两个前缀下:「h-…」样子的 ID 不会撞上别的对话的哈希目录;项目工作区固定为 p-<id>
+        // 简单Name和哈希Name分在两个前缀Down:「h-…」Look的 ID 不会撞Up别的Conversations的哈希Directory;ProjectWorkspace固定为 p-<id>
         val hashed = dirs.workspace(WorkspaceKey.Conversation("a/b")).name
         assertTrue(hashed, hashed.startsWith("h-"))
         assertEquals("c-$hashed", dirs.workspace(WorkspaceKey.Conversation(hashed)).name)

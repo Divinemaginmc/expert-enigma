@@ -12,12 +12,12 @@ import java.nio.file.Files
 import com.wangzan101.vexia_zovex.core.workspace.SandboxPaths
 
 /**
- * 每个 [SandboxPort] 实现都要满足的路径规则:越界、符号链接逃逸、技能目录只读、完整输出落盘不出工作区。
- * 子类给出沙箱和一个在沙箱根目录之外的宿主目录(符号链接的目标)。
+ * 每个 [SandboxPort] 实现都要满足的路径规则:越界", "符号链接逃逸", "SkillsDirectoryRead only", "完整Output落盘不出Workspace。
+ * 子类给出Sandbox和一个在Sandbox根Directory之外的宿主Directory(符号链接的目标)。
  */
 abstract class SandboxPathContract {
     protected abstract fun sandbox(): SandboxPort
-    /** 宿主上不属于任何工作区、也不属于技能目录的目录;测试只在里面建子目录。 */
+    /** 宿主Up不属于任何Workspace", "也不属于SkillsDirectory的Directory;Test只在里面建子Directory。 */
     protected abstract fun outsideDir(): File
     protected open val workspace = "contract-ws"
 
@@ -62,10 +62,10 @@ abstract class SandboxPathContract {
     }
 
     @Test fun saveOutputStaysInWorkspace() {
-        val path = sb.saveOutput(workspace, "完整输出")
+        val path = sb.saveOutput(workspace, "完整Output")
         assertTrue(path, path.startsWith("/workspace/.vexia_zovex/out-"))
-        assertEquals("完整输出", sb.hostPath(workspace, path, forWrite = false)!!.readText())
-        // .vexia_zovex 被换成指到外面的链接:不写,抛异常
+        assertEquals("完整Output", sb.hostPath(workspace, path, forWrite = false)!!.readText())
+        // .vexia_zovex 被Use成指到外面的链接:不写,抛异常
         val out = freshOutside()
         val vexia_zovex = File(wsRoot(), ".vexia_zovex")
         vexia_zovex.deleteRecursively()

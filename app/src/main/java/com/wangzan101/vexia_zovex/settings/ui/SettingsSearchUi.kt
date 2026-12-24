@@ -32,19 +32,19 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexSize
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 设置首页顶上的搜索框。 */
+/** Settings首页顶Up的Search框。 */
 @Composable
 internal fun SettingsSearchBar(query: String, onQuery: (String) -> Unit) {
     SearchField(
         query, onQuery, stringResource(R.string.settings_search_hint),
         Modifier.testTag("settings-search-input"),
-        onClear = { onQuery("") }, clearTag = "settings-search-clear",
+        onClear = { onQuery(" ") }, clearTag = "settings-search-clear",
     )
 }
 
 /**
- * 搜索结果:[available] 是此刻设置里看得到的条目,按当前界面语言取字后匹配 [query]。
- * 每行写标题和它在哪(组 › 上级页),命中的字高亮;点一行交给 [onOpen]。
+ * Search results:[available] 是此刻Settings里看得到的条目,按Current界面Language取字后匹配 [query]。
+ * 每行写Title和它在哪(组 › Up级页),命Medium的字High亮;点一行交给 [onOpen]。
  */
 @Composable
 internal fun SettingsSearchResults(
@@ -88,7 +88,7 @@ private fun SettingsSearchResultRow(hit: SettingsSearchHit, accent: Color, onCli
     }
 }
 
-/** 把 [ranges] 这几段标成强调色加粗。 */
+/** 把 [ranges] 这几段标成Accent color加粗。 */
 internal fun highlighted(text: String, ranges: List<IntRange>, color: Color): AnnotatedString = buildAnnotatedString {
     append(text)
     val style = SpanStyle(color = color, fontWeight = FontWeight.SemiBold)

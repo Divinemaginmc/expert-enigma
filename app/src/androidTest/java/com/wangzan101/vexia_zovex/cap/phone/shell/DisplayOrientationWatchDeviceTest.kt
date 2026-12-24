@@ -15,7 +15,7 @@ class DisplayOrientationWatchDeviceTest {
     @Test fun unavailableTaskListenerFallsBackToPollingAndStopsOnClose() {
         val calls = AtomicInteger()
         val twice = CountDownLatch(2)
-        // 无注册接口的对象模拟系统不提供任务监听;不向真实任务管理器登记。
+        // None注册API type的对象模拟系统不提供任务监Listen;不向真实任务管理器登记。
         val watch = DisplayOrientationWatch(Any(), active = { true }) { calls.incrementAndGet(); twice.countDown() }
         try {
             assertTrue("polling fallback did not run", twice.await(4, TimeUnit.SECONDS))

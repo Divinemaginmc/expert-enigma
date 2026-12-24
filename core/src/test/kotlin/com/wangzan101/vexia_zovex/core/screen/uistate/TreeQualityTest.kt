@@ -22,7 +22,7 @@ class TreeQualityTest {
     private fun el(i: Int, name: String, bounds: List<Int>, clickable: Boolean = false) =
         UiElement("@e$i", "TextView", name, 0, 0, bounds, null, clickable, false, false)
 
-    /** 竖着排一列有名字的元素,每个 60 高。 */
+    /** 竖着排一列有Name的元素,每个 60 High。 */
     private fun rows(n: Int, top: Int = 100) = (0 until n).map { i -> el(i + 1, "第${i + 1}行", listOf(50, top + i * 60, 950, top + i * 60 + 50), clickable = true) }
 
     private fun shot(elements: List<UiElement>, nodes: List<UiTreeNode> = emptyList(), protected: Boolean = false, unreadable: String? = null) =
@@ -37,16 +37,16 @@ class TreeQualityTest {
         assertEquals(TreeCheck(TreeQuality.Protected), TreeAdequacy.ofTree(shot(rows(10), protected = true)))
         assertEquals(TreeCheck(TreeQuality.Unusable, "empty_elements"), TreeAdequacy.ofTree(shot(emptyList())))
         assertEquals(TreeCheck(TreeQuality.Unusable, "unreadable_window"), TreeAdequacy.ofTree(shot(emptyList(), unreadable = "com.example")))
-        // 没有窗口也没有 App:空屏,没什么可补
+        // None窗口也None App:空屏,没什么可补
         assertEquals(TreeQuality.Adequate, TreeAdequacy.ofTree(ScreenSnapshot("p", null, emptyList(), 1080, 2400, hasWindow = false)).quality)
     }
 
     @Test fun unlabeledControlsArePartialOrUnusable() {
-        val blank = (1..4).map { el(it, "", listOf(0, it * 100, 100, it * 100 + 50), clickable = true) }
+        val blank = (1..4).map { el(it, " ", listOf(0, it * 100, 100, it * 100 + 50), clickable = true) }
         assertEquals(TreeCheck(TreeQuality.Unusable, "unlabeled_controls"), TreeAdequacy.ofTree(shot(blank)))
-        assertEquals(TreeCheck(TreeQuality.Partial, "unlabeled_controls"), TreeAdequacy.ofTree(shot(blank + el(9, "标题", listOf(0, 0, 999, 80)))))
-        // 只有一个没名字的可滚动容器:树里一个字也没有
-        val list = UiElement("@e1", "RecyclerView", "", 0, 0, listOf(0, 0, 999, 999), null, false, false, true)
+        assertEquals(TreeCheck(TreeQuality.Partial, "unlabeled_controls"), TreeAdequacy.ofTree(shot(blank + el(9, "Title", listOf(0, 0, 999, 80)))))
+        // 只有一个没Name的可Scroll容器:树里一个字也None
+        val list = UiElement("@e1", "RecyclerView", " ", 0, 0, listOf(0, 0, 999, 999), null, false, false, true)
         assertEquals(TreeCheck(TreeQuality.Unusable, "no_text"), TreeAdequacy.ofTree(shot(listOf(list))))
     }
 
@@ -56,19 +56,19 @@ class TreeQualityTest {
     }
 
     @Test fun richNamedTreeIsNotDowngradedByUnlabeledControls() {
-        // 商品页:大量带名字的文本(标题/价格),少数可点控件没有名字——树文字已足够,不该因无名控件转 OCR
+        // 商品页:Large量带Name的文本(Title/价格),少数可点控件NoneName——树Text已足够,不该因None名控件转 OCR
         val rich = (1..65).map { i -> el(i, "商品$i", listOf(50, 100 + i * 30, 900, 120 + i * 30)) }
-        val unnamedButton = el(70, "", listOf(0, 0, 999, 80), clickable = true)
+        val unnamedButton = el(70, " ", listOf(0, 0, 999, 80), clickable = true)
         assertEquals(TreeCheck(TreeQuality.Adequate), TreeAdequacy.ofTree(shot(rich + unnamedButton)))
     }
 
     @Test fun largeTextlessAreaNeedsOcrUnlessItOnlyBacksNamedElements() {
         val named = rows(8)
         val textNodes = named.map { UiTreeNode("TextView", it.bounds, text = it.name) }
-        // 屏幕下半一大块没有字的画布,有名字的元素都在上面
+        // 屏幕Down半一Large块None字的画布,有Name的元素都在Up面
         val canvas = UiTreeNode("View", listOf(0, 600, 999, 999))
         assertEquals(TreeCheck(null), TreeAdequacy.ofTree(shot(named, textNodes + canvas)))
-        // 垫在整屏下面的背景图:有名字的元素都落在它里面,不算盲区
+        // 垫在整屏Down面的背景图:有Name的元素都落在它里面,不算盲区
         val backdrop = UiTreeNode("ImageView", listOf(0, 0, 999, 999))
         assertEquals(TreeCheck(TreeQuality.Adequate), TreeAdequacy.ofTree(shot(named, listOf(backdrop) + textNodes)))
     }
@@ -81,22 +81,22 @@ class TreeQualityTest {
         assertEquals(TreeCheck(TreeQuality.Adequate), TreeAdequacy.withText(unsure, listOf(line("甲", 100))))
         // 没读到字:照旧判不准,不写 treeQuality
         assertEquals(unsure, TreeAdequacy.withText(unsure, null))
-        // 树已经判定的不改
+        // 树已经判定的不Change
         val empty = TreeCheck(TreeQuality.Unusable, "empty_elements")
         assertEquals(empty, TreeAdequacy.withText(empty, emptyList()))
     }
 
     @Test fun legibleDropsMisreadLines() {
         val lines = listOf(
-            line("张三", 100), line("明天见", 150), line("12:30", 200), line("Tom", 250), line("OK", 300), line("¥89", 350),
-            line("HA3)", 400), line("A", 450), line("・・・", 500), line("(1)", 550), line("5G", 600), line("模糊的字", 650, confidence = 0.2f),
+            line("张三", 100), line("Tomorrow见", 150), line("12:30", 200), line("Tom", 250), line("OK", 300), line("¥89", 350),
+            line("HA3)", 400), line("A", 450), line("・・・", 500), line("(1)", 550), line("5G", 600), line("Blur的字", 650, confidence = 0.2f),
         )
-        assertEquals(listOf("张三", "明天见", "12:30", "Tom", "OK", "¥89"), VisibleText.legible(lines).map { it.text })
-        // 以西文为主的屏上,短串照留
+        assertEquals(listOf("张三", "Tomorrow见", "12:30", "Tom", "OK", "¥89"), VisibleText.legible(lines).map { it.text })
+        // 以西文为主的屏Up,短串照留
         assertEquals(listOf("HA3)", "5G", "Settings"), VisibleText.legible(listOf(line("HA3)", 100), line("5G", 200), line("Settings", 300))).map { it.text })
     }
 
-    // ---- 读屏结果 ----
+    // ---- Reading the screen结果 ----
 
     private class OcrScreen(var elements: List<UiElement>, val lines: List<VisibleTextLine>) : ScreenPort by FakeScreen() {
         var ocrReads = 0
@@ -109,7 +109,7 @@ class TreeQualityTest {
 
     private val chat = listOf(
         VisibleTextLine("张三", listOf(200, 100, 400, 140)),
-        VisibleTextLine("明天见", listOf(200, 150, 500, 190)),
+        VisibleTextLine("Tomorrow见", listOf(200, 150, 500, 190)),
         VisibleTextLine("李四", listOf(200, 250, 400, 290)),
         VisibleTextLine("HA3)", listOf(20, 100, 120, 190)),
     )
@@ -122,7 +122,7 @@ class TreeQualityTest {
         assertEquals("unusable", r.content.s("treeQuality"))
         assertEquals(Feedback["tree_poor"], r.content.s("hint"))
         val text = r.content["visibleText"]!!.jsonArray.map { it.jsonObject }
-        assertEquals(listOf("张三", "明天见", "李四"), text.map { it.s("text") })
+        assertEquals(listOf("张三", "Tomorrow见", "李四"), text.map { it.s("text") })
         assertEquals(listOf(300, 120), text.first()["center"]!!.jsonArray.map { it.jsonPrimitive.content.toInt() })
         assertNull(r.image)
     }
@@ -155,13 +155,13 @@ class TreeQualityTest {
     @Test fun elementListAndFreshLookReadTextOnDemandWhenTreeIsPoor() = runTest {
         val s = OcrScreen(emptyList(), chat)
         val d = toolDispatcher(s)
-        // phone_collect 逐屏读的就是 list_elements:树不够用时照样带上屏上文字
+        // phone_collect 逐屏读的就是 list_elements:树不够Time taken照样带Up屏UpText
         val listed = d.executeRead(Part.ToolCall("l", "phone_list_elements", "{}"))
         assertEquals(3, listed.content["visibleText"]!!.jsonArray.size)
-        // 核查前再看一眼也读屏上文字
+        // Check前再看一眼也Reading the screenUpText
         val fresh = d.evidence().fresh.joinToString("\n") { it.text }
-        assertTrue(fresh, "明天见" in fresh)
-        // 树够用时不读字
+        assertTrue(fresh, "Tomorrow见" in fresh)
+        // 树够Time taken不读字
         s.elements = rows(8)
         val before = s.ocrReads
         d.evidence()

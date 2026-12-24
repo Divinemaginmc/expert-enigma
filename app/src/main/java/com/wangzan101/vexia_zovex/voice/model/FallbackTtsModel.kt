@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * 朗读的备援链和密钥池轮换:每次合成先用链头,失败了由 [VoiceFailover] 决定换不换下一个;每个模型都走自己账号的
- * 密钥池([VoiceAccountResolver.withPooledKey])。备援用自己的默认音色(请求里的音色是给链头选的,别家多半不认),
- * 语速照用。流式朗读只在还没交出声音前换,已经开始播了就照常报错,不会一句话换个声音接着念。
+ * Read aloud的备援链和密钥池轮Use:每次合成先用链头,Error了由 [VoiceFailover] 决定Use不UseNext match;每个Model都走自己Account的
+ * 密钥池([VoiceAccountResolver.withPooledKey])。备援用自己的DefaultVoice(请求里的Voice是给链头选的,别家多半不认),
+ * Speed照用。流式Read aloud只在还没交出Sound前Use,已经From播了就照常报错,不会一句话Use个Sound接着念。
  */
 internal class FallbackTtsModel(
     private val chain: List<VoiceModelRef>,
@@ -25,7 +25,7 @@ internal class FallbackTtsModel(
     override val name: String get() = head.name
     override val capabilities: TtsCapabilities get() = head.capabilities
 
-    /** 建好的模型按「第几个 + 哪把密钥」留着:系统引擎、HTTP 客户端不必每句话重建。 */
+    /** 建OKModel按「第几个 + 哪把密钥」留着:系统引擎", "HTTP 客户端不必每句话重建。 */
     private val built = mutableMapOf<Pair<Int, String>, TtsModel>()
 
     @Synchronized
@@ -44,7 +44,7 @@ internal class FallbackTtsModel(
             accounts.withPooledKey(resolved) { keyed -> modelFor(index, keyed).synthesize(request.forIndex(index)) }
         }
 
-    /** 链头能边合成边播时才是 [StreamingTtsModel];备援不能流式的,整段合成好当一份完整音频交出。 */
+    /** 链头能边合成边播时才是 [StreamingTtsModel];备援不能流式的,整段合成OK当一份完整Audio交出。 */
     fun streamAudio(request: TtsRequest): Flow<TtsAudioPart> = flow {
         var started = false
         VoiceFailover.run(chain, ::resolveAt, mayContinue = { !started }) { resolved, index ->
@@ -53,7 +53,7 @@ internal class FallbackTtsModel(
                 val piece = request.forIndex(index)
                 if (model is StreamingTtsModel) {
                     model.streamAudio(piece).collect { part ->
-                        // 先记下再交:下游出的错也算已经开始,不再换模型重来
+                        // 先Remember再交:Down游出的错也算已经From,不再Change model重来
                         started = true
                         emit(part)
                     }

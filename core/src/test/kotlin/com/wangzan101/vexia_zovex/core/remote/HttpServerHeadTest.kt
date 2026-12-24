@@ -15,7 +15,7 @@ class HttpServerHeadTest {
     private val loopback = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
 
     @Test fun headPreservesHeadersAndClosesWithoutSendingTheBody() {
-        withServer({ HttpResponse(200, "你好".toByteArray(Charsets.UTF_8), mapOf("Content-Type" to "text/plain; charset=utf-8")) }) { port ->
+        withServer({ HttpResponse(200, "YouOK".toByteArray(Charsets.UTF_8), mapOf("Content-Type" to "text/plain; charset=utf-8")) }) { port ->
             val reply = exchange(port, "HEAD / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
             assertEquals(
                 "HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=utf-8\r\n" +
@@ -49,7 +49,7 @@ class HttpServerHeadTest {
                 client.newCall(Request.Builder().url(url).head().build()).execute().use { response ->
                     assertEquals(401, response.code)
                     assertEquals("Bearer", response.header("WWW-Authenticate"))
-                    assertEquals("", response.body!!.string())
+                    assertEquals(" ", response.body!!.string())
                 }
                 client.newCall(Request.Builder().url(url).header("Authorization", "Bearer head-test-token").build())
                     .execute().use { response ->
@@ -77,7 +77,7 @@ class HttpServerHeadTest {
         socket.connect(InetSocketAddress(loopback, port), 2_000)
         socket.soTimeout = 2_000
         socket.getOutputStream().write(request.toByteArray(Charsets.ISO_8859_1))
-        // 读取至连接关闭，同时验证 HEAD 没有正文和后续 GET 的完整响应。
+        // Read至ConnectionTurn off，同时Verify HEAD None正文和Later GET 的完整响应。
         socket.getInputStream().bufferedReader(Charsets.UTF_8).readText()
     }
 }

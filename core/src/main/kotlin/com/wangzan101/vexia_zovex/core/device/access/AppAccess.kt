@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.device.access
 data class AppAccessState(
     val blocked: Set<String> = emptySet(),
     val shareAllowed: Set<String> = emptySet(),
-    /** 设置文件读不出来时为 false:只用来在设置页提示重置,不拦任何操作(这时名单是空的,一律放行)。 */
+    /** SettingsFiles读不出来时为 false:只用来在Settings页NotesReset,不拦任何Actions(这时名单是空的,一律放行)。 */
     val available: Boolean = true,
     val revision: Long = 0,
 ) {
@@ -16,7 +16,7 @@ data class AppAccessState(
     fun canShare(packageName: String): Boolean = packageName !in blocked || packageName in shareAllowed
 }
 
-/** 每次读取最新状态,不在任务开始时冻结权限。 */
+/** 每次Read最NewStatus,不在任务From时冻结Permissions。 */
 fun interface AppAccessPolicy {
     fun current(): AppAccessState
 
@@ -38,7 +38,7 @@ class AppAccessDenied(val code: String, val packageName: String?) : RuntimeExcep
     },
 ) {
     companion object {
-        /** 应用访问拒绝不是普通操作失败:要交给模型,不能当成任务异常。 */
+        /** App accessRefuse不是普通Something went wrong:要交给Model,不能当成任务异常。 */
         fun isAppAccessCode(code: String): Boolean = code == "app_blocked" || code.startsWith("app_access_")
     }
 }

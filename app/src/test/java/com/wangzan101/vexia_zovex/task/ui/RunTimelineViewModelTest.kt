@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.task.ui
 
 import com.wangzan101.vexia_zovex.core.safety.guard.GuardCode
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.core.safety.guard.GuardVerdict
 import com.wangzan101.vexia_zovex.core.safety.guard.Severity
 import com.wangzan101.vexia_zovex.core.run.record.Redactor
@@ -27,7 +27,7 @@ import com.wangzan101.vexia_zovex.core.tool.Verb
 import com.wangzan101.vexia_zovex.ui.ToolLabels
 
 class RunTimelineViewModelTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     @get:Rule val tmp = TemporaryFolder()
 
@@ -44,11 +44,11 @@ class RunTimelineViewModelTest {
     private fun ready(runId: String) = RunTimelineViewModel(store, runId).load() as TimelineUi.Ready
 
     @Test fun recordedGoalsKeepTheirConfirmationsAfterTheTaskEnds() {
-        val criteria = listOf("确认地址", "确认店名", "给出推荐")
+        val criteria = listOf("确认Address", "确认店名", "给出Recommended")
         val id = run("找咖啡馆") {
             event(RunEvent.Criteria(clock, criteria, emptyList(), confirmedIds = setOf(1)))
             event(RunEvent.Criteria(clock, criteria, emptyList(), complete = true, confirmedIds = setOf(1, 2, 3)))
-            event(RunEvent.TaskEnded(clock, "succeeded", "推荐拿铁"))
+            event(RunEvent.TaskEnded(clock, "succeeded", "Recommended拿铁"))
         }
         assertEquals(criteria, ready(id).header.criteria)
         assertEquals(setOf(1, 2, 3), ready(id).header.confirmedIds)
@@ -56,21 +56,21 @@ class RunTimelineViewModelTest {
         assertNull(ready(old).header.confirmedIds)
     }
 
-    /** 任务还在跑、还没有结束事件时算「进行中」:页面据此每秒重读,跑完就停。 */
+    /** 任务还在跑", "还Didn’t end事件时算「Running」:页面据此每秒重读,跑完就停。 */
     @Test fun anUnfinishedRunOfALiveTaskReadsAsRunning() {
-        val h = store.open("打开设置")
-        store.append(h.runId, RunEvent.ModelReply(clock + 1_000, 1, "", null, null, 500, 10, 0, 900, repliedAtMs = clock + 1_000))
+        val h = store.open("OpenSettings")
+        store.append(h.runId, RunEvent.ModelReply(clock + 1_000, 1, " ", null, null, 500, 10, 0, 900, repliedAtMs = clock + 1_000))
         val live = RunTimelineViewModel(store, h.runId, alive = { it == h.runId }).load() as TimelineUi.Ready
-        assertTrue("没结束就算在跑", live.header.running)
-        store.append(h.runId, RunEvent.TaskEnded(clock + 2_000, "succeeded", "好了"))
+        assertTrue("没Until就算在跑", live.header.running)
+        store.append(h.runId, RunEvent.TaskEnded(clock + 2_000, "succeeded", "OK了"))
         val done = RunTimelineViewModel(store, h.runId, alive = { it == h.runId }).load() as TimelineUi.Ready
-        assertFalse("结束之后不再重读", done.header.running)
+        assertFalse("Until之后不再重读", done.header.running)
     }
 
-    /** 没有结束记录、任务也已经不在了(进程被杀、记录没写完):算已结束,不一直按秒重读。 */
+    /** Didn’t endRecords", "任务也已经不在了(进程被杀", "Records没写完):算已Until,不一直按秒重读。 */
     @Test fun anUnfinishedRunWhoseTaskIsGoneIsNotRunning() {
-        val h = store.open("打开设置")
-        store.append(h.runId, RunEvent.ModelReply(clock + 1_000, 1, "", null, null, 500, 10, 0, 900, repliedAtMs = clock + 1_000))
+        val h = store.open("OpenSettings")
+        store.append(h.runId, RunEvent.ModelReply(clock + 1_000, 1, " ", null, null, 500, 10, 0, 900, repliedAtMs = clock + 1_000))
         val gone = RunTimelineViewModel(store, h.runId, alive = { false }).load() as TimelineUi.Ready
         assertFalse(gone.header.running)
         val other = RunTimelineViewModel(store, h.runId, alive = { it == "another-run" }).load() as TimelineUi.Ready
@@ -79,14 +79,14 @@ class RunTimelineViewModelTest {
 
     @Test fun usedMemoryAppearsInProcessHeader() {
         val id = run("总结") { event(RunEvent.MemoryUsed(clock, listOf("m1", "m2"))) }
-        val ui = RunTimelineViewModel(store, id, resolveMemory = { ids -> ids.map { "记忆 $it" } }).load() as TimelineUi.Ready
-        assertEquals(listOf("记忆 m1", "记忆 m2"), ui.header.usedMemory)
+        val ui = RunTimelineViewModel(store, id, resolveMemory = { ids -> ids.map { "Memory $it" } }).load() as TimelineUi.Ready
+        assertEquals(listOf("Memory m1", "Memory m2"), ui.header.usedMemory)
     }
 
     @Test fun headerCarriesRunMetrics() {
         val id = run("查天气") {
             event(RunEvent.TaskStarted(clock, "查天气", "m1"))
-            event(RunEvent.ModelReply(clock + 3_000, 1, "", null, null, 1_000, 100, 0, 2_500, repliedAtMs = clock + 3_000))
+            event(RunEvent.ModelReply(clock + 3_000, 1, " ", null, null, 1_000, 100, 0, 2_500, repliedAtMs = clock + 3_000))
             event(RunEvent.TaskEnded(clock + 4_000, "succeeded", "晴"))
         }
         val m = ready(id).header.metrics!!
@@ -112,34 +112,34 @@ class RunTimelineViewModelTest {
     @Test fun headerUsesAllMeteredCallsWhenAvailable() {
         val id = run("查天气") {
             event(RunEvent.TaskStarted(clock, "查天气", "m1"))
-            event(RunEvent.ModelReply(clock + 1_000, 1, "", null, null, 100, 20, 0, 900, repliedAtMs = clock + 1_000))
+            event(RunEvent.ModelReply(clock + 1_000, 1, " ", null, null, 100, 20, 0, 900, repliedAtMs = clock + 1_000))
             event(RunEvent.ModelCalls(clock + 2_000, calls = 3, unreported = 0,
                 inputTokens = 300, outputTokens = 80, cachedTokens = 40, httpCalls = 3, httpUnreported = 0))
             event(RunEvent.TaskEnded(clock + 3_000, "succeeded", "晴"))
         }
         val header = ready(id).header
-        assertEquals("主循环和旁路调用合计；缓存输入不再加一次", 380L, header.tokensUsed)
+        assertEquals("主循环和旁路Calls合计；缓存Input不再加一次", 380L, header.tokensUsed)
 
-        val legacy = run("旧记录") {
-            event(RunEvent.TaskStarted(clock, "旧记录", "m1", tokenBudget = 100_000))
-            event(RunEvent.ModelReply(clock + 1_000, 1, "", null, null, 100, 20, 0, 900, repliedAtMs = clock + 1_000))
-            event(RunEvent.TaskEnded(clock + 2_000, "succeeded", "好了"))
+        val legacy = run("旧Records") {
+            event(RunEvent.TaskStarted(clock, "旧Records", "m1", tokenBudget = 100_000))
+            event(RunEvent.ModelReply(clock + 1_000, 1, " ", null, null, 100, 20, 0, 900, repliedAtMs = clock + 1_000))
+            event(RunEvent.TaskEnded(clock + 2_000, "succeeded", "OK了"))
         }
-        assertEquals("没有总计事件的旧记录回退主循环 Token", 120L, ready(legacy).header.tokensUsed)
+        assertEquals("None总计事件的旧Records回退主循环 Token", 120L, ready(legacy).header.tokensUsed)
         assertNull(ready(legacy).header.metrics!!.allInputTokens)
     }
 
-    /** 步数用完后的收尾那一轮记作第上限加一步:显示用了几步时不算它,不会出现 4 / 3。 */
+    /** Steps用完后的收尾那一轮记作第Up限加一步:Show用了几步时不算它,不会出现 4 / 3。 */
     @Test fun stepsUsedNeverExceedsTheLimit() {
-        val id = run("查快递") {
-            event(RunEvent.TaskStarted(clock, "查快递", "m1", stepLimit = 3))
-            (1..4).forEach { step -> event(RunEvent.ModelReply(clock + step * 1_000L, step, "", null, null, 500, 10, 0, 900, repliedAtMs = clock + step * 1_000L)) }
-            event(RunEvent.TaskEnded(clock + 5_000, "failed", "已达到 3 步上限"))
+        val id = run("查Delivery") {
+            event(RunEvent.TaskStarted(clock, "查Delivery", "m1", stepLimit = 3))
+            (1..4).forEach { step -> event(RunEvent.ModelReply(clock + step * 1_000L, step, " ", null, null, 500, 10, 0, 900, repliedAtMs = clock + step * 1_000L)) }
+            event(RunEvent.TaskEnded(clock + 5_000, "failed", "已达到 3 步Up限"))
         }
         assertEquals(3, ready(id).header.stepsUsed)
         val early = run("看电量") {
             event(RunEvent.TaskStarted(clock, "看电量", "m1", stepLimit = 30))
-            event(RunEvent.ModelReply(clock + 1_000, 1, "", null, null, 500, 10, 0, 900, repliedAtMs = clock + 1_000))
+            event(RunEvent.ModelReply(clock + 1_000, 1, " ", null, null, 500, 10, 0, 900, repliedAtMs = clock + 1_000))
             event(RunEvent.ModelReply(clock + 2_000, 2, "85%", null, null, 500, 10, 0, 900, repliedAtMs = clock + 2_000))
             event(RunEvent.TaskEnded(clock + 3_000, "succeeded", "85%"))
         }
@@ -151,16 +151,16 @@ class RunTimelineViewModelTest {
         val id = run("看电量") {
             event(RunEvent.TaskStarted(clock, "看电量", "m1"))
             event(RunEvent.Criteria(clock, listOf("看到电量百分比"), emptyList()))
-            event(RunEvent.ModelReply(clock, 1, long, "phone_launch_app", """{"package":"com.android.settings"}""", 10, 1, null))
-            event(RunEvent.ToolResult(clock, 1, "phone_launch_app", """{"ok":true}""", true, null))
-            event(RunEvent.ModelReply(clock, 2, "看看", "phone_observe", "{}", 10, 1, null))
-            event(RunEvent.ToolResult(clock, 2, "phone_observe", """{"ok":true,"elements":[]}""", null, 1))
+            event(RunEvent.ModelReply(clock, 1, long, "phone_launch_app", " ""{"package":"com.android.settings"}" "", 10, 1, null))
+            event(RunEvent.ToolResult(clock, 1, "phone_launch_app", " ""{"ok":true}" "", true, null))
+            event(RunEvent.ModelReply(clock, 2, "Take a look", "phone_observe", "{}", 10, 1, null))
+            event(RunEvent.ToolResult(clock, 2, "phone_observe", " ""{"ok":true,"elements":[]}" "", null, 1))
             media(1, byteArrayOf(1, 2, 3))
             event(RunEvent.Media(clock, 1, 2, "com.android.settings"))
-            event(RunEvent.ModelReply(clock, 3, "", "phone_tap", """{"ref":"@e3"}""", 10, 1, null))
-            event(RunEvent.ToolResult(clock, 3, "phone_tap", """{"ok":true}""", false, null))
-            event(RunEvent.ModelReply(clock, 4, "", "phone_tap", """{"ref":"@e9"}""", 10, 1, null))
-            event(RunEvent.ToolResult(clock, 4, "phone_tap", """{"ok":false,"error":"ref_expired","message":"x"}""", null, null))
+            event(RunEvent.ModelReply(clock, 3, " ", "phone_tap", " ""{"ref":"@e3"}" "", 10, 1, null))
+            event(RunEvent.ToolResult(clock, 3, "phone_tap", " ""{"ok":true}" "", false, null))
+            event(RunEvent.ModelReply(clock, 4, " ", "phone_tap", " ""{"ref":"@e9"}" "", 10, 1, null))
+            event(RunEvent.ToolResult(clock, 4, "phone_tap", " ""{"ok":false,"error":"ref_expired","message":"x"}" "", null, null))
             clock += 65_000
             event(RunEvent.TaskEnded(clock, "succeeded", "85%"))
         }
@@ -168,66 +168,66 @@ class RunTimelineViewModelTest {
         assertEquals(listOf(1, 2, 3, 4), ui.steps.map { it.step })
         val (launch, look, tap, stale) = ui.steps
         assertEquals(long, launch.said)
-        assertEquals("打开 App", launch.tool)
+        assertEquals("Open app", launch.tool)
         assertEquals("com.android.settings", launch.detail)
-        assertEquals("生效", launch.result)
-        assertEquals("看屏幕", look.tool)
+        assertEquals("Worked", launch.result)
+        assertEquals("Look at screen", look.tool)
         assertEquals(1, look.screenshotId)
         assertTrue(store.screen(id, 1)!!.isFile)
-        assertEquals("没变化", tap.result)
-        assertEquals("出错：界面已经变了，要重新看屏幕", stale.result)
+        assertEquals("No change", tap.result)
+        assertEquals("Error：Screen changed; needs a fresh look", stale.result)
         assertNull(launch.screenshotId)
 
         val h = ui.header
         assertEquals("看电量", h.goal)
         assertEquals(listOf("看到电量百分比"), h.criteria)
-        assertEquals("办成了", h.outcome)
+        assertEquals("Done", h.outcome)
         assertEquals("1 分 5 秒", h.duration)
         assertEquals(4, h.modelCalls)
-        assertEquals("没有核查", h.verdict)
+        assertEquals("Not checked", h.verdict)
     }
 
-    /** 这一步的详情按单元截到 80 个:切点落在 emoji 中间时退一格,不以半个代理结尾。 */
+    /** 这一步的Details按单元截到 80 个:切点落在 emoji Medium间时退一格,不以半个代理结尾。 */
     @Test fun aStepDetailIsNotCutInsideAnEmoji() {
-        val id = run("发消息") {
-            event(RunEvent.TaskStarted(clock, "发消息", "m1"))
-            event(RunEvent.ModelReply(clock, 1, "", "phone_type_text", """{"text":"${"字".repeat(79)}🎉还有"}""", 10, 1, null))
-            event(RunEvent.ToolResult(clock, 1, "phone_type_text", """{"ok":true}""", true, null))
-            event(RunEvent.TaskEnded(clock, "succeeded", "好了"))
+        val id = run("发Messages") {
+            event(RunEvent.TaskStarted(clock, "发Messages", "m1"))
+            event(RunEvent.ModelReply(clock, 1, " ", "phone_type_text", " ""{"text":"${"字".repeat(79)}🎉还有"}" "", 10, 1, null))
+            event(RunEvent.ToolResult(clock, 1, "phone_type_text", " ""{"ok":true}" "", true, null))
+            event(RunEvent.TaskEnded(clock, "succeeded", "OK了"))
         }
         assertEquals("字".repeat(79) + "…", ready(id).steps.single().detail)
     }
 
-    /** 这一步出错的说明按单元截到 240 个（不带省略号）:切点落在 emoji 中间时退一格,不以半个代理结尾。 */
+    /** 这一步Error的Speak明按单元截到 240 个（Don’t send省略号）:切点落在 emoji Medium间时退一格,不以半个代理结尾。 */
     @Test fun anErrorMessageIsNotCutInsideAnEmoji() {
         val message = "字".repeat(239) + "🎉还有"
-        assertEquals("出错：" + "字".repeat(239), RunTimelineViewModel.failureLabel("""{"ok":false,"error":"odd_code","message":"$message"}"""))
+        assertEquals("Error：" + "字".repeat(239), RunTimelineViewModel.failureLabel(" ""{"ok":false,"error":"odd_code","message":"$message"}" ""))
     }
 
     @Test fun rejectedLightReplyCountsAsCallButNotStep() {
         val id = run("看电量") {
-            event(RunEvent.ModelReply(clock, 1, "", "phone_observe", "{}", 10, 1, null, model = "light", role = "light_rejected"))
-            event(RunEvent.ModelReply(clock, 1, "", "phone_tap", """{"ref":"@e3"}""", 10, 1, null, model = "main", role = "main"))
-            event(RunEvent.ToolResult(clock, 1, "phone_tap", """{"ok":true}""", true, null))
+            event(RunEvent.ModelReply(clock, 1, " ", "phone_observe", "{}", 10, 1, null, model = "light", role = "light_rejected"))
+            event(RunEvent.ModelReply(clock, 1, " ", "phone_tap", " ""{"ref":"@e3"}" "", 10, 1, null, model = "main", role = "main"))
+            event(RunEvent.ToolResult(clock, 1, "phone_tap", " ""{"ok":true}" "", true, null))
             event(RunEvent.TaskEnded(clock, "succeeded", "85%"))
         }
         val ui = ready(id)
         assertEquals(2, ui.header.modelCalls)
-        // 改派掉的 observe 不进步骤:这一步显示的是主模型的 tap
+        // Change派掉的 observe 不进步骤:这一步Show的是Main model的 tap
         assertEquals(ToolLabels(knownTools()).label("phone_tap"), ui.steps.single().tool)
     }
 
     @Test fun stepTimingIncludesModelRetryAndToolWithoutCountingBatchChildrenTwice() {
-        val id = run("连续操作") {
-            event(RunEvent.ModelReply(clock, 1, "", "phone_observe", "{}", null, null, null,
+        val id = run("连续Actions") {
+            event(RunEvent.ModelReply(clock, 1, " ", "phone_observe", "{}", null, null, null,
                 latencyMs = 1_200, role = "light_rejected"))
-            event(RunEvent.ModelReply(clock, 1, "", "do_steps", "{}", null, null, null,
+            event(RunEvent.ModelReply(clock, 1, " ", "do_steps", "{}", null, null, null,
                 latencyMs = 2_300, retryWaitMs = 500))
-            event(RunEvent.ToolResult(clock, 1, "phone_tap", """{"ok":true}""", true, null,
+            event(RunEvent.ToolResult(clock, 1, "phone_tap", " ""{"ok":true}" "", true, null,
                 durationMs = 700, source = "batch"))
-            event(RunEvent.ToolResult(clock, 1, "phone_type_text", """{"ok":true}""", true, null,
+            event(RunEvent.ToolResult(clock, 1, "phone_type_text", " ""{"ok":true}" "", true, null,
                 durationMs = 900, source = "batch"))
-            event(RunEvent.ToolResult(clock, 1, "do_steps", """{"ok":true}""", true, null,
+            event(RunEvent.ToolResult(clock, 1, "do_steps", " ""{"ok":true}" "", true, null,
                 durationMs = 2_000, source = "model"))
         }
         val timing = ready(id).steps.single().timing
@@ -235,28 +235,28 @@ class RunTimelineViewModelTest {
         assertEquals(2_000L, timing.toolMs)
         assertEquals(500L, timing.retryMs)
         assertEquals(6_000L, timing.totalMs)
-        assertEquals("约 6.0 秒 · 模型 4.0 秒 · 操作 2.0 秒 · 含重试 500 毫秒",
+        assertEquals("约 6.0 秒 · Model 4.0 秒 · Actions 2.0 秒 · 含Retry 500 毫秒",
             RunTimelineViewModel.timingLabel(timing))
     }
 
     @Test fun replayTimingAndLegacyMissingTimingAreLabeledHonestly() {
         val replay = run("回放") {
-            event(RunEvent.ToolResult(clock, 1, "phone_tap", """{"ok":true}""", true, null,
+            event(RunEvent.ToolResult(clock, 1, "phone_tap", " ""{"ok":true}" "", true, null,
                 durationMs = 850, source = "replay"))
         }
-        assertEquals("操作 850 毫秒", RunTimelineViewModel.timingLabel(ready(replay).steps.single().timing))
+        assertEquals("Actions 850 毫秒", RunTimelineViewModel.timingLabel(ready(replay).steps.single().timing))
 
-        val legacy = run("旧记录") {
-            event(RunEvent.ModelReply(clock, 1, "", "phone_tap", "{}", null, null, null))
-            event(RunEvent.ToolResult(clock, 1, "phone_tap", """{"ok":true}""", true, null))
+        val legacy = run("旧Records") {
+            event(RunEvent.ModelReply(clock, 1, " ", "phone_tap", "{}", null, null, null))
+            event(RunEvent.ToolResult(clock, 1, "phone_tap", " ""{"ok":true}" "", true, null))
         }
-        assertEquals("耗时未记录", RunTimelineViewModel.timingLabel(ready(legacy).steps.single().timing))
+        assertEquals("Time not recorded", RunTimelineViewModel.timingLabel(ready(legacy).steps.single().timing))
         assertNull(ready(legacy).steps.single().timing.totalMs)
     }
 
     @Test fun activitiesMergeReadsAndKeepActionsSeparate() {
-        val id = run("查页面并操作") {
-            event(RunEvent.ModelReply(clock, 1, "", "do_steps", "{}", 10, 1, null))
+        val id = run("查页面并Actions") {
+            event(RunEvent.ModelReply(clock, 1, " ", "do_steps", "{}", 10, 1, null))
             repeat(3) { i ->
                 event(RunEvent.Activity(clock, 1, "observe", "web_read_page", "example.com", "completed", listOf(i + 1), callId = "r$i"))
             }
@@ -270,10 +270,10 @@ class RunTimelineViewModelTest {
         assertEquals(listOf("act", "act"), rows.drop(1).map { it.kind })
     }
 
-    /** 外部 MCP 连接器调用的活动单独成行,标的是连接器配置的名字;普通的读照旧合并。 */
+    /** 外部 MCP Connection器Calls的活动单独成行,标的是Connection器Configuring的Name;普通的读照旧合并。 */
     @Test fun mcpCallShowsTheConnectorName() {
         val id = run("查笔记") {
-            event(RunEvent.ModelReply(clock, 1, "", "mcp_demo__search", "{}", 10, 1, null))
+            event(RunEvent.ModelReply(clock, 1, " ", "mcp_demo__search", "{}", 10, 1, null))
             event(RunEvent.Activity(clock, 1, "observe", "web_read_page", "example.com", "completed", listOf(1), callId = "r1"))
             event(RunEvent.Activity(clock, 1, "act", "mcp_demo__search", null, "completed", callId = "m1", mcpConnector = "Team notes"))
         }
@@ -281,7 +281,7 @@ class RunTimelineViewModelTest {
         assertEquals(2, rows.size)
         assertEquals("observe", rows[0].kind)
         assertEquals("mcp", rows[1].kind)
-        assertEquals("已调用 Team notes MCP", rows[1].label)
+        assertEquals("已Calls Team notes MCP", rows[1].label)
     }
 
     @Test fun showsVerifierAndGuardTags() {
@@ -290,59 +290,59 @@ class RunTimelineViewModelTest {
             JsonObject(mapOf("ok" to JsonPrimitive(true), "guard" to JsonArray(v.map { it.toJson() }))).toString()
         val warn = withGuard(GuardVerdict(GuardCode.NoProgress, Severity.Warn, buildJsonObject { put("same", 3) }))
         val stop = withGuard(GuardVerdict(GuardCode.TooManyFailures, Severity.Stop, buildJsonObject { put("code", "x"); put("n", 3) }))
-        // 键的顺序换了也认得
-        val reordered = """{"ok":true,"guard":[{"evidence":{"a":1},"severity":"warn","code":"too_many_failures"},{"severity":"warn","code":"brand_new"}]}"""
-        val id = run("发消息") {
-            event(RunEvent.ModelReply(clock, 1, "", "phone_scroll", "{}", null, null, null))
+        // 键的顺序Use了也认得
+        val reordered = " ""{"ok":true,"guard":[{"evidence":{"a":1},"severity":"warn","code":"too_many_failures"},{"severity":"warn","code":"brand_new"}]}" ""
+        val id = run("发Messages") {
+            event(RunEvent.ModelReply(clock, 1, " ", "phone_scroll", "{}", null, null, null))
             event(RunEvent.ToolResult(clock, 1, "phone_scroll", warn, false, null))
-            event(RunEvent.ModelReply(clock, 2, "", "phone_scroll", "{}", null, null, null))
+            event(RunEvent.ModelReply(clock, 2, " ", "phone_scroll", "{}", null, null, null))
             // 截短的结果不再是合法 JSON,标签照样认得出
             event(RunEvent.ToolResult(clock, 2, "phone_scroll", RunEvent.clip(stop + " ".repeat(RunEvent.MAX_FIELD)), false, null))
-            event(RunEvent.ModelReply(clock, 4, "", "phone_tap", "{}", null, null, null))
+            event(RunEvent.ModelReply(clock, 4, " ", "phone_tap", "{}", null, null, null))
             event(RunEvent.ToolResult(clock, 4, "phone_tap", reordered, null, null))
-            event(RunEvent.ModelReply(clock, 5, "", "phone_tap", "{}", null, null, null))
-            event(RunEvent.ToolResult(clock, 5, "phone_tap", """{"ok":false,"error":"some_new_code"}""", null, null))
-            event(RunEvent.ModelReply(clock, 6, "", "memory_save", "{}", null, null, null))
-            event(RunEvent.ToolResult(clock, 6, "memory_save", """{"ok":false,"error":"content_not_from_user","message":"m","recoverable":false,"counts_as_failure":false}""", null, null))
-            event(RunEvent.ModelReply(clock, 7, "", "skill_save", "{}", null, null, null))
-            event(RunEvent.ToolResult(clock, 7, "skill_save", """{"ok":false,"error":"sensitive","message":"m","recoverable":false}""", null, null))
-            event(RunEvent.ModelReply(clock, 3, "好了", "finish", """{"answer":"x"}""", null, null, null))
+            event(RunEvent.ModelReply(clock, 5, " ", "phone_tap", "{}", null, null, null))
+            event(RunEvent.ToolResult(clock, 5, "phone_tap", " ""{"ok":false,"error":"some_new_code"}" "", null, null))
+            event(RunEvent.ModelReply(clock, 6, " ", "memory_save", "{}", null, null, null))
+            event(RunEvent.ToolResult(clock, 6, "memory_save", " ""{"ok":false,"error":"content_not_from_user","message":"m","recoverable":false,"counts_as_failure":false}" "", null, null))
+            event(RunEvent.ModelReply(clock, 7, " ", "skill_save", "{}", null, null, null))
+            event(RunEvent.ToolResult(clock, 7, "skill_save", " ""{"ok":false,"error":"sensitive","message":"m","recoverable":false}" "", null, null))
+            event(RunEvent.ModelReply(clock, 3, "OK了", "finish", " ""{"answer":"x"}" "", null, null, null))
             event(RunEvent.Verifier(clock, "fail", "{}"))
-            event(RunEvent.ToolResult(clock, 3, "finish", """{"ok":false,"error":"verification_failed"}""", null, null))
-            event(RunEvent.TaskEnded(clock, "failed", "已安全停止"))
+            event(RunEvent.ToolResult(clock, 3, "finish", " ""{"ok":false,"error":"verification_failed"}" "", null, null))
+            event(RunEvent.TaskEnded(clock, "failed", "已安全Stop"))
         }
         val ui = ready(id)
-        assertEquals(listOf(Tag("守卫提醒:画面一直没变化", TagTone.Warn)), ui.steps[0].tags)
-        assertEquals(listOf(Tag("守卫停止:操作连续失败", TagTone.Bad)), ui.steps[1].tags)
-        assertEquals(listOf(Tag("核查没通过", TagTone.Bad)), ui.steps.single { it.step == 3 }.tags)
+        assertEquals(listOf(Tag("Guard warning:Screen isn’t changing", TagTone.Warn)), ui.steps[0].tags)
+        assertEquals(listOf(Tag("Guard stopped:Actions keep failing", TagTone.Bad)), ui.steps[1].tags)
+        assertEquals(listOf(Tag("Check failed", TagTone.Bad)), ui.steps.single { it.step == 3 }.tags)
         val four = ui.steps.single { it.step == 4 }
-        assertEquals(listOf(Tag("守卫提醒:操作连续失败", TagTone.Warn), Tag("守卫提醒", TagTone.Warn)), four.tags)
-        assertEquals("出错了", ui.steps.single { it.step == 5 }.result)
-        // 按规矩没收的不算出错:不带「出错」(界面按这个前缀把一步标成失败),说没收和原因;工具用界面上的名字
+        assertEquals(listOf(Tag("Guard warning:Actions keep failing", TagTone.Warn), Tag("Guard warning", TagTone.Warn)), four.tags)
+        assertEquals("Error", ui.steps.single { it.step == 5 }.result)
+        // 按规矩没收的不算Error:Don’t send「Error」(界面按这个前缀把一步标成Error),Speak没收和原因;Tools用界面Up的Name
         val declined = ui.steps.single { it.step == 6 }
-        assertEquals("不是你亲口说的，没有写入", declined.result)
-        assertEquals("写入记忆", declined.tool)
-        // 同一个错误码,结果里没写不计入失败的(存技能)照旧算出错
-        assertEquals("出错了", ui.steps.single { it.step == 7 }.result)
+        assertEquals("Not written: not your own words", declined.result)
+        assertEquals("Write to memory", declined.tool)
+        // 同一个错误码,结果里没写不计入Error的(存Skills)照旧算Error
+        assertEquals("Error", ui.steps.single { it.step == 7 }.result)
         assertFalse(ui.toString().contains("brand_new") || ui.toString().contains("some_new_code"))
-        assertEquals("核查没通过", ui.header.verdict)
-        assertEquals("没有完成", ui.header.outcome)
+        assertEquals("Check failed", ui.header.verdict)
+        assertEquals("Not finished", ui.header.outcome)
     }
 
     @Test fun missingRunShowsExpired() {
         assertEquals(TimelineUi.Expired, RunTimelineViewModel(store, "20250101-000000-abcdef").load())
         assertEquals(TimelineUi.Expired, RunTimelineViewModel(store, "../../etc").load())
-        val id = run("x") { event(RunEvent.TaskEnded(clock, "cancelled", "")) }
+        val id = run("x") { event(RunEvent.TaskEnded(clock, "cancelled", " ")) }
         tmp.root.resolve("files/runs/$id").deleteRecursively()
         assertEquals(TimelineUi.Expired, RunTimelineViewModel(store, id).load())
     }
 
     @Test fun maskedFieldsStayMasked() {
         val key = "sk-" + "a".repeat(30)
-        val id = run("登录 $key") {
-            val args = Redactor.args(Verb.TypeText, """{"ref":"@e2","text":"hunter2"}""", secretField = true)
-            event(RunEvent.ModelReply(clock, 1, Redactor.text("我输入密码 $key"), "phone_type_text", args, null, null, null))
-            event(RunEvent.ToolResult(clock, 1, "phone_type_text", """{"ok":true,"secret":true}""", true, null))
+        val id = run("Sign in $key") {
+            val args = Redactor.args(Verb.TypeText, " ""{"ref":"@e2","text":"hunter2"}" "", secretField = true)
+            event(RunEvent.ModelReply(clock, 1, Redactor.text("我InputPassword $key"), "phone_type_text", args, null, null, null))
+            event(RunEvent.ToolResult(clock, 1, "phone_type_text", " ""{"ok":true,"secret":true}" "", true, null))
         }
         val ui = ready(id)
         val all = ui.toString()
@@ -351,14 +351,14 @@ class RunTimelineViewModelTest {
         assertEquals(Redactor.MASK, ui.steps.single().detail)
         assertTrue(ui.steps.single().said.contains(Redactor.MASK))
         assertTrue(ui.header.goal.contains(Redactor.MASK))
-        assertEquals("没有结束", ui.header.outcome)
+        assertEquals("Didn’t end", ui.header.outcome)
     }
-    /** 点击目标的名字要带进步骤,时间线才能说「点击 · 加入购物车」而不是「点击 @e40」。 */
+    /** Tap目标的Name要带进步骤,Time线才能Speak「Tap · 加入购物车」而不是「Tap @e40」。 */
     @Test fun tapStepsCarryTheElementName() {
         val id = run("加购") {
             event(
                 RunEvent.ActionTarget(
-                    clock, 1, "phone_tap", """{"ref":"@e40"}""",
+                    clock, 1, "phone_tap", " ""{"ref":"@e40"}" "",
                     Selector("ViewGroup", "加入购物车", null, listOf(0, 0, 10, 10), 0),
                     Anchors("com.jingdong.app.mall", emptyList()),
                     Anchors("com.jingdong.app.mall", emptyList()),
@@ -370,13 +370,13 @@ class RunTimelineViewModelTest {
         assertEquals("加入购物车", step.targetName)
     }
 
-    /** 标题/动作的措辞由纯函数决定:有控件名优先,包名用应用名,只剩编号时只说工具。 */
+    /** Title/动作的措辞由纯函数决定:有控件名优先,Package名用Apply名,只剩编号时只SpeakTools。 */
     @Test fun actionLabelPrefersNamesOverInternalRefs() {
-        assertEquals("点击 · 加入购物车", RunTimelineViewModel.actionLabel("点击", "加入购物车", "@e40"))
-        assertEquals("打开 App · 京东", RunTimelineViewModel.actionLabel("打开 App", null, "com.jingdong.app.mall", "京东"))
-        assertEquals("点击", RunTimelineViewModel.actionLabel("点击", null, "@e40"))
-        assertEquals("输入文字 · 加绒裤", RunTimelineViewModel.actionLabel("输入文字", null, "加绒裤"))
-        assertEquals("", RunTimelineViewModel.actionLabel(null, null, null))
+        assertEquals("Tap · 加入购物车", RunTimelineViewModel.actionLabel("Tap", "加入购物车", "@e40"))
+        assertEquals("Open app · 京东", RunTimelineViewModel.actionLabel("Open app", null, "com.jingdong.app.mall", "京东"))
+        assertEquals("Tap", RunTimelineViewModel.actionLabel("Tap", null, "@e40"))
+        assertEquals("Type text · 加绒裤", RunTimelineViewModel.actionLabel("Type text", null, "加绒裤"))
+        assertEquals(" ", RunTimelineViewModel.actionLabel(null, null, null))
     }
 
 }

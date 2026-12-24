@@ -5,16 +5,16 @@ import com.wangzan101.vexia_zovex.settings.McpUsbSettings
 import com.wangzan101.vexia_zovex.settings.RelaySettings
 
 /**
- * 局域网和 USB 共用的本地监听:局域网开着就绑所有网卡,只有 USB 开着就只绑回环。
- * 远程网关用独立的出站通道,不改变本地监听范围;三个开关各管各的,通知「关闭」会一起关闭。
- * 不碰安卓接口,在电脑上测。
+ * 局域网和 USB 共用的本地监Listen:局域网开着就绑所有网卡,只有 USB 开着就只绑回环。
+ * Remote网关用独立的出站通道,不Change变本地监Listen范围;三个开关各管各的,Notifications「Turn off」会一起Turn off。
+ * 不碰安卓API type,在ComputerUp测。
  */
 object McpModes {
-    /** 电脑经 adb 打开 USB 方式(`am start-foreground-service -a`)。 */
+    /** Computer经 adb Open USB 方式(`am start-foreground-service -a`)。 */
     const val ACTION_USB_ON = "com.wangzan101.vexia_zovex.mcp.USB_ON"
-    /** 电脑经 adb 关掉 USB 方式。 */
+    /** Computer经 adb 关掉 USB 方式。 */
     const val ACTION_USB_OFF = "com.wangzan101.vexia_zovex.mcp.USB_OFF"
-    /** 通知上的「关闭」:本地监听和远程通道都关。 */
+    /** NotificationsUp的「Turn off」:本地监Listen和Remote通道都关。 */
     const val ACTION_TURN_OFF = "com.wangzan101.vexia_zovex.mcp.TURN_OFF"
 
     enum class Listen { Off, LoopbackOnly, PrivateNetworks }
@@ -25,7 +25,7 @@ object McpModes {
         else -> Listen.Off
     }
 
-    /** 服务收到的动作改哪个开关;别的动作(含没有动作)不改,只按开关现状来。 */
+    /** Server收到的动作Change哪个开关;别的动作(含None动作)不Change,只按开关现状来。 */
     fun apply(action: String?, network: McpSettings, usb: McpUsbSettings, relay: RelaySettings? = null,
         tailscale: com.wangzan101.vexia_zovex.settings.TailscaleSettings? = null) {
         when (action) {

@@ -16,7 +16,7 @@ class LockedDialGateTest {
     @Test fun waitsForSecureLockAndClaimsOnlyTheConfirmedSnapshot() {
         var time = 100L
         val gate = LockedDialGate { time }
-        val questions = mutableListOf(" 几点停止入场？ ")
+        val questions = mutableListOf(" 几点Stop入场？ ")
         val ticket = checkNotNull(gate.arm(" +1 (555) 123-4567 ", "sim-1",
             CallTaskBrief(" 问几点关门 ", questions, " 节假日 ", " 不预约 ")))
         assertEquals(45_100L, ticket.expiresAtMs)
@@ -28,7 +28,7 @@ class LockedDialGateTest {
         val result = gate.poll(ticket, deviceLocked = true, eligible = true) as Decision.Claimed
         assertEquals(NUMBER, result.request.number)
         assertEquals("sim-1", result.request.simId)
-        assertEquals(CallTaskBrief("问几点关门", listOf("几点停止入场？"), "节假日", "不预约"), result.request.task)
+        assertEquals(CallTaskBrief("问几点关门", listOf("几点Stop入场？"), "节假日", "不预约"), result.request.task)
         assertFalse(result.toString().contains(NUMBER))
         assertEquals(Decision.Rejected(Rejection.NOT_PENDING), gate.poll(ticket, deviceLocked = true, eligible = true))
     }
@@ -107,6 +107,6 @@ class LockedDialGateTest {
     private companion object {
         const val NUMBER = "+15551234567"
         const val OTHER_NUMBER = "+15551234568"
-        val TASK = CallTaskBrief("确认店家营业时间")
+        val TASK = CallTaskBrief("确认店家营业Time")
     }
 }

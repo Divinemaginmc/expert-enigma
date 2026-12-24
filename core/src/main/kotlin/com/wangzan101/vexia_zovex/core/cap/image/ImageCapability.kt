@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.prompt.Prompts
 import com.wangzan101.vexia_zovex.core.tool.AgentTool
 import com.wangzan101.vexia_zovex.core.tool.ToolContext
 
-/** 图片能力:生成、改图、存相册。没有配置图片模型时整个能力不装,工具也不发给模型。 */
+/** ImagesCapabilities:Generate", "Change图", "存Photos。NoneConfiguringImage model时整个Capabilities不装,Tools也不发给Model。 */
 const val IMAGE = "image"
 
 internal class ImageCapability(
@@ -34,7 +34,7 @@ internal class ImageCapability(
         ctx[KEY] = this
     }
 
-    /** 本任务已经生成/要生成的张数;超过上限时工具直接拒绝,不去花服务商的钱。 */
+    /** 本任务已经Generate/要Generate的张数;超过Up限时Tools直接Refuse,不去花Providers的钱。 */
     @Synchronized fun reserve(count: Int): Boolean {
         if (count < 1 || used + count > maxPerTask) return false
         used += count

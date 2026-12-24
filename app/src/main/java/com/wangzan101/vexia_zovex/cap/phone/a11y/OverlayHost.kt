@@ -49,22 +49,22 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * 浮层窗口摆在哪:[gravity] 用 [android.view.Gravity] 的组合,[x]/[y] 是离那条边的像素。
- * 坐标按整块屏幕算(包括状态栏、刘海和底部手势条那几条),要避开哪里由调用方按 [OverlayArea] 定。
+ * 坐标按整块屏幕算(Package括Status栏", "刘海和底部手势条那几条),要避开哪里由Calls方按 [OverlayArea] 定。
  */
 data class OverlayPlacement(val gravity: Int, val x: Int = 0, val y: Int = 0)
 
-/** 此刻屏幕(按当前方向)的宽高,和四边被状态栏、刘海、导航栏或手势条占掉的像素。 */
+/** 此刻屏幕(按Current方向)的宽High,和四边被Status栏", "刘海", "导航栏or手势条占掉的像素。 */
 data class OverlayArea(
     val width: Int, val height: Int,
     val insetLeft: Int = 0, val insetTop: Int = 0, val insetRight: Int = 0, val insetBottom: Int = 0,
-    /** 屏幕底部系统一定截走的手势区有多高(上滑回桌面那一带,手势导航时比导航栏高);读不到时为 0。 */
+    /** 屏幕底部系统一定截走的手势区有多High(Up滑回桌面那一带,手势导航时比导航栏High);读不到时为 0。 */
     val gestureBottom: Int = 0,
 )
 
 /**
- * 拖动窗口:手指按下后移过系统的触摸阈值才算拖动,这时窗口里正按着的按钮收到取消,不会再当成点按。
- * 可以只让窗口里的一块(把手,见 [OverlayWindow.draggable])能拖,别处的滑动照常交给里面的内容(例如滚动)。
- * [move]/[end] 给的是手指自按下以来在屏幕上移了多少像素(按屏幕坐标算,窗口跟着手指动也不会抖)。
+ * 拖动窗口:手指按Down后移过系统的触摸阈Value才算拖动,这时窗口里正按着的按钮收到Cancel,不会再当成点按。
+ * 可以只让窗口里的一块(把手,见 [OverlayWindow.draggable])能拖,别处的Swipe照常交给里面的Content(例如Scroll)。
+ * [move]/[end] 给的是手指自按Down以来在屏幕Move up了多少像素(按屏幕坐标算,窗口跟着手指动也不会抖)。
  */
 interface OverlayDrag {
     fun start()
@@ -73,22 +73,22 @@ interface OverlayDrag {
 }
 
 /**
- * 长按:手指按下后不动(没移过触摸阈值)满 holdMs 才算长按,先移过阈值就是拖,之后不再算长按(见 [HoldGesture])。
- * 长按开始后窗口不跟着拖,手指在屏幕上的位置(屏幕坐标)交给这里;窗口里正按着的按钮这时收到取消,单击不再成立。
+ * Long-pressing:手指按Down后不动(没移过触摸阈Value)满 holdMs 才算Long-pressing,先移过阈Value就是拖,之后不再算Long-pressing(见 [HoldGesture])。
+ * Long-pressingFrom后窗口不跟着拖,手指在屏幕Up的Location(屏幕坐标)交给这里;窗口里正按着的按钮这时收到Cancel,单击不再成立。
  */
 interface OverlayHold {
     fun start(rawX: Float, rawY: Float)
     fun move(rawX: Float, rawY: Float)
     fun end(rawX: Float, rawY: Float)
-    /** 系统把这串触摸收走了(例如窗口被拆、来电):这次长按不算数。 */
+    /** 系统把这串触摸收走了(例如窗口被拆", "Incoming):这次Long-pressing不算数。 */
     fun cancel()
-    /** 长按成立时轻震一下;只是把长按吞掉、什么都不做的接收方给 false,不震。 */
+    /** Long-pressing成立时轻震一Down;只是把Long-pressing吞掉", "什么都不做的接收方给 false,不震。 */
     val haptic: Boolean get() = true
 }
 
 /**
- * 一串触摸算点按、拖动还是长按(纯逻辑,时钟由调用方管):[down] 后先是 [Kind.Tap](还可能是点按);
- * 手指离按下处超过 [slopPx] 就是 [Kind.Drag];还是 Tap 时到点([timeout])就是 [Kind.Hold]。定下拖或长按后不再变,下一次 [down] 重来。
+ * 一串触摸算点按", "拖动还是Long-pressing(纯逻辑,时钟由Calls方管):[down] 后先是 [Kind.Tap](还可能是点按);
+ * 手指离按Down处超过 [slopPx] 就是 [Kind.Drag];还是 Tap 时到点([timeout])就是 [Kind.Hold]。定Down拖orLong-pressing后不再变,Down一次 [down] 重来。
  */
 class HoldGesture(private val slopPx: Float) {
     enum class Kind { Tap, Drag, Hold }
@@ -101,7 +101,7 @@ class HoldGesture(private val slopPx: Float) {
         return kind
     }
 
-    /** 手指此刻离按下处 [dist] 像素。 */
+    /** 手指此刻离按Down处 [dist] 像素。 */
     fun move(dist: Float): Kind {
         if (kind == Kind.Tap && dist > slopPx) kind = Kind.Drag
         return kind
@@ -114,10 +114,10 @@ class HoldGesture(private val slopPx: Float) {
 }
 
 /**
- * 借无障碍服务在用户的屏幕(主屏)上画浮层:窗口类型是无障碍浮层,不需要「显示在其他应用上层」权限。
- * 只管机制:加窗口、换位置、拖动、切换能不能接收键盘、拆窗口;画什么由调用方给的 Compose 内容决定。
- * 窗口只有内容那么大,内容以外的地方照常交给下面的 App。
- * 服务断开时由 [ScreenAccessibility] 调 [closeAll],窗口跟着拆掉。只在主线程用。
+ * 借Accessibility service在User的屏幕(主屏)Up画浮层:窗口类型是None障碍浮层,不需要「Show在OtherApplyUp层」Permissions。
+ * 只管机制:加窗口", "UseLocation", "拖动", "切Use能不能接收键盘", "拆窗口;画什么由Calls方给的 Compose Content决定。
+ * 窗口只有Content那么Large,Content以外的地方照常交给Down面的 App。
+ * Server断开时由 [ScreenAccessibility] 调 [closeAll],窗口跟着拆掉。只在主线程用。
  */
 class OverlayHost internal constructor(private val service: ScreenAccessibility) {
     private val windows = mutableListOf<OverlayWindow>()
@@ -129,10 +129,10 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
     internal val gesturesIsolated: Boolean get() = injectedGestures.isolated
 
     /**
-     * 加一个包住内容大小的浮层窗口。平时不抢焦点、点不到的地方照常交给下面的 App;
-     * [onOutside] 给了时,在窗口外面按下会通知它(收起卡片用)。[touchable] 为 false 时窗口只画、不接触摸(按在上面等于按在下面的 App 上)。
-     * [allowOffscreen] 为 true 时窗口可以摆到屏幕外、系统不再把它夹回屏内;只给确实要半露在屏外的窗口(胶囊贴边)用,其余浮层保留这层保护。
-     * 加不上(服务已断开、系统不让)时返回 null,不抛错。
+     * 加一个Package住ContentLargeSmall的浮层窗口。平时不抢焦点", "点不到的地方照常交给Down面的 App;
+     * [onOutside] 给了时,在窗口外面按Down会Notifications它(Collapse卡片用)。[touchable] 为 false 时窗口只画", "不接触摸(按在Up面等于按在Down面的 App Up)。
+     * [allowOffscreen] 为 true 时窗口可以摆到屏幕外", "系统不再把它夹回屏内;只给确实要半露在屏外的窗口(胶囊贴边)用,其余浮层保留这层保护。
+     * 加不Up(Server已断开", "系统不让)时Back null,不抛错。
      */
     fun open(
         placement: OverlayPlacement,
@@ -164,10 +164,10 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
                 (if (secure) WindowManager.LayoutParams.FLAG_SECURE else 0),
             PixelFormat.TRANSLUCENT,
         ).apply {
-            // 按整块屏幕摆,不让系统再把窗口挤进状态栏、导航栏以内:要避开哪里由调用方按 area() 定。
-            // fitInsetsTypes 是安卓 11 起才有的;更早的系统没有这项,窗口本来就按整块屏幕摆。
+            // 按整块屏幕摆,不让系统再把窗口挤进Status栏", "导航栏以内:要避开哪里由Calls方按 area() 定。
+            // fitInsetsTypes 是安卓 11 起才有的;Earlier的系统None这项,窗口本来就按整块屏幕摆。
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) fitInsetsTypes = 0
-            // 伸进刘海得用 ALWAYS(安卓 11 起);更早的系统用 SHORT_EDGES,竖屏下同样能画到刘海区。
+            // 伸进刘海得用 ALWAYS(安卓 11 起);Earlier的系统用 SHORT_EDGES,竖屏Down同样能画到刘海区。
             layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
@@ -180,14 +180,14 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
             windows += window
             window
         } catch (e: RuntimeException) {
-            // 服务刚断开时窗口令牌已失效,或系统不允许这类窗口:当作没有浮层
+            // Server刚断开时窗口令牌已失效,or系统不Allow这类窗口:当作None浮层
             VexiaZovexLog.w(TAG, "overlay unavailable", e)
             owners.destroy()
             null
         }
     }
 
-    /** 此刻屏幕的大小和四边被系统栏、刘海占掉的部分(转屏后跟着变)。读不到时退回显示尺寸,上下各留一条状态栏常见的高度。 */
+    /** 此刻屏幕的LargeSmall和四边被系统栏", "刘海占掉的部分(转屏后跟着变)。读不到时退回Show尺寸,UpDown各留一条Status栏常见的High度。 */
     fun area(): OverlayArea = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) fallbackArea() else runCatching {
         val m = wm().currentWindowMetrics
         val i = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -202,7 +202,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
     }
 
     /**
-     * 用户屏幕上输入法的上边(屏幕坐标);没弹出时为 null。不论输入法是对着哪个 App 弹的(包括 Vexia Zovex 自己的浮层),
+     * User屏幕UpInput法的Up边(屏幕坐标);没弹出时为 null。不论Input法是对着哪个 App 弹的(Package括 Vexia Zovex 自己的浮层),
      * 胶囊和卡片都据此让开。窗口一变就重读,读不到窗口时当作没弹出。
      */
     fun imeTop(): Flow<Int?> = service.windowChanges().onStart { emit(Unit) }
@@ -212,7 +212,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
     /** Enabled only for the optional fullscreen preference. No screenshots, text or app content. */
     fun fullscreenChanges(): Flow<Boolean> = flow {
         while (currentCoroutineContext().isActive) {
-            // 读窗口尺寸和状态栏可见性要 Android 11;更早的系统不识别全屏
+            // 读窗口尺寸和Status栏可见性要 Android 11;Earlier的系统不Speech inputFull screen
             emit(if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) false else runCatching {
                 val metrics = wm().currentWindowMetrics
                 val windows = service.windowsOn(Display.DEFAULT_DISPLAY)
@@ -235,20 +235,20 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
     }.getOrNull()
 
     /**
-     * 自有注入手势执行期间让所有浮层不接触摸,手势落到胶囊或卡片的位置也交给下面的 App。
-     * 结束后恢复每个窗口原本能不能接触摸;原本不接触摸的面板不会被误改成可触摸。嵌套手势只在外层结束时恢复。
-     * 调用方取消协程时也等系统手势收尾再恢复:取消等待并不会撤掉已经注入系统的触摸。
+     * 自有注入手势执行期间让所有浮层不接触摸,手势落到胶囊or卡片的Location也交给Down面的 App。
+     * Until后Restore每个窗口原本能不能接触摸;原本不接触摸的面板不会被误Change成可触摸。嵌套手势只在外层Until时Restore。
+     * Calls方Cancel协程时也等系统手势收尾再Restore:CancelWait并不会撤掉已经注入系统的触摸。
      */
     suspend fun <T> passInjectedGesturesThrough(block: suspend () -> T): T = injectedGestures.passThrough(block)
 
     /**
-     * 把此刻所有浮层临时藏起来,返回恢复动作。区域截图在截屏前调用,避免把球、卡片、键盘以外的自己的条也截进去。
-     * 临时隐藏和窗口主人自己的显隐分开叠加(见 [OverlayWindow.setVisible]):藏着期间主人照样改显隐,恢复时只撤掉临时隐藏。
-     * 之后新加的窗口(冻结帧)不在这份名单里,不会被一起藏住。
+     * 把此刻所有浮层临时藏起来,BackRestore动作。Capture a region在截屏前Calls,避免把球", "卡片", "键盘以外的自己的条也截进去。
+     * 临时Hide和窗口主人自己的显隐分开叠加(见 [OverlayWindow.setVisible]):藏着期间主人照样Change显隐,Restore时只撤掉临时Hide。
+     * 之后New加的窗口(冻结帧)不在这份名单里,不会被一起藏住。
      */
     internal fun conceal(): OverlayConceal = OverlayConceal(windows.map { it.show })
 
-    /** 等藏起来的那一帧交给合成器。没有窗口时也空等两帧,给输入法让开的时间。 */
+    /** 等藏起来的那一帧交给合成器。None窗口时也空等两帧,给Input法让开的Time。 */
     internal suspend fun awaitFrames() {
         val anchor = windows.firstOrNull { it.isOpen }
         if (anchor != null) anchor.awaitPresented()
@@ -259,7 +259,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
         }
     }
 
-    /** 拆掉全部浮层(服务断开时)。 */
+    /** 拆掉All浮层(Server断开时)。 */
     fun closeAll() {
         windows.toList().forEach(OverlayWindow::close)
     }
@@ -277,8 +277,8 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
 }
 
 /**
- * 一个浮层窗口的显隐:窗口主人要不要显示([want])和宿主的临时隐藏([setConcealed])分开记,
- * 实际可见 = 主人要显示 && 没在临时隐藏。临时隐藏期间主人改的显隐照样记下,撤掉临时隐藏后按主人最新的意思显示。
+ * 一个浮层窗口的显隐:窗口主人要不要Show([want])和宿主的临时Hide([setConcealed])分开记,
+ * 实际可见 = 主人要Show && 没在临时Hide。临时Hide期间主人Change的显隐照样Remember,撤掉临时Hide后按主人最New的意思Show。
  */
 internal class OverlayShow(private val apply: (visible: Boolean) -> Unit) {
     var wanted = true
@@ -298,7 +298,7 @@ internal class OverlayShow(private val apply: (visible: Boolean) -> Unit) {
     }
 }
 
-/** 一次 [OverlayHost.conceal]:立刻临时藏起名单里的窗口;[restore] 只撤掉这层临时隐藏,重复调用只有第一次生效。 */
+/** 一次 [OverlayHost.conceal]:立刻临时藏起名单里的窗口;[restore] 只撤掉这层临时Hide,重复Calls只有第一次Worked。 */
 internal class OverlayConceal(private val targets: List<OverlayShow>) {
     private var restored = false
 
@@ -313,7 +313,7 @@ internal class OverlayConceal(private val targets: List<OverlayShow>) {
     }
 }
 
-/** [OverlayHost.open] 加上的一个窗口。拆掉之后再调用什么都不做。 */
+/** [OverlayHost.open] 加Up的一个窗口。拆掉之后再Calls什么都不做。 */
 class OverlayWindow internal constructor(
     private val host: OverlayHost,
     private val frame: OverlayFrame,
@@ -324,7 +324,7 @@ class OverlayWindow internal constructor(
     var isOpen = true
         private set
 
-    /** 主人的显隐([setVisible])和宿主的临时隐藏([OverlayHost.conceal])叠在一起决定实际可见。 */
+    /** 主人的显隐([setVisible])和宿主的临时Hide([OverlayHost.conceal])叠在一起决定实际可见。 */
     internal val show = OverlayShow { visible ->
         if (isOpen) {
             if (!visible && frame.visibility == View.VISIBLE) hiddenAt = SystemClock.uptimeMillis()
@@ -332,11 +332,11 @@ class OverlayWindow internal constructor(
         }
     }
 
-    /** 窗口此刻的宽高(像素);还没排版时为 0。 */
+    /** 窗口此刻的宽High(像素);还没排版时为 0。 */
     val width: Int get() = frame.width
     val height: Int get() = frame.height
 
-    /** 换位置。 */
+    /** UseLocation。 */
     fun place(placement: OverlayPlacement) {
         if (!isOpen || params.gravity == placement.gravity && params.x == placement.x && params.y == placement.y) return
         params.place(placement)
@@ -344,7 +344,7 @@ class OverlayWindow internal constructor(
     }
 
     /**
-     * 能拖动时给 [drag],不能拖给 null。[handle] 是只有按在这块里才拖(窗口内的像素坐标,例如卡片的标题栏),
+     * 能拖动时给 [drag],不能拖给 null。[handle] 是只有按在这块里才拖(窗口内的像素坐标,例如卡片的Title栏),
      * 为 null 时按在哪都能拖;是空的时哪儿都不能拖。
      */
     fun draggable(drag: OverlayDrag?, handle: Rect? = null) {
@@ -354,8 +354,8 @@ class OverlayWindow internal constructor(
     }
 
     /**
-     * 能长按时给 [hold],不能给 null:按着不动 [holdMs] 毫秒是长按(和 [draggable] 的拖动互斥,先动了就是拖)。
-     * 长按开始时轻震一下,窗口里的按钮收到取消。
+     * 能Long-pressing时给 [hold],不能给 null:按着不动 [holdMs] 毫秒是Long-pressing(和 [draggable] 的拖动互斥,先动了就是拖)。
+     * Long-pressingFrom时轻震一Down,窗口里的按钮收到Cancel。
      */
     fun holdable(hold: OverlayHold?, holdMs: Long = 400) {
         if (!isOpen) return
@@ -363,8 +363,8 @@ class OverlayWindow internal constructor(
     }
 
     /**
-     * 铺满整块屏幕(例如按住说话时压暗背后的那一层),或回到包住内容大小。平时空着的窗口包住内容就没有大小,
-     * 不占一块整屏的画布;要铺满时才铺满(包住内容的窗口系统会先按对话框的宽度量,内容填满也到不了整屏)。
+     * 铺满整块屏幕(例如Hold to talk时压暗背后的那一层),or回到Package住ContentLargeSmall。平时空着的窗口Package住Content就NoneLargeSmall,
+     * 不占一块整屏的画布;要铺满时才铺满(Package住Content的窗口系统会先按Conversations框的宽度量,Content填满也到不了整屏)。
      */
     fun setFullScreen(full: Boolean) {
         if (!isOpen) return
@@ -375,19 +375,19 @@ class OverlayWindow internal constructor(
         update()
     }
 
-    /** 能接收键盘时(见 [setFocusable])用户按了返回键;输入法开着时返回键先收起输入法,不到这里。 */
+    /** 能接收键盘时(见 [setFocusable])User按了Back键;Input法开着时Back键先CollapseInput法,不到这里。 */
     fun onBack(onBack: (() -> Unit)?) {
         if (isOpen) frame.onBack = onBack
     }
 
-    /** 按到窗口里面(不论按在哪)时调 [onTouch]:调用方据此恢复透明度,并读取这次真实触摸的落点和来源。 */
+    /** 按到窗口里面(不论按在哪)时调 [onTouch]:Calls方据此Restore透明度,并Read这次真实触摸的落点和Source。 */
     fun onTouch(onTouch: ((MotionEvent) -> Unit)?) {
         if (isOpen) frame.onTouch = onTouch
     }
 
     /**
-     * 接不接触摸:不接时只画,按在上面等于按在下面的 App 上(创建时的 [OverlayHost.open] 的 touchable)。
-     * 正在注入手势时先记下,注入完按这个恢复。
+     * 接不接触摸:不接时只画,按在Up面等于按在Down面的 App Up(创建时的 [OverlayHost.open] 的 touchable)。
+     * 正在注入手势时先Remember,注入完按这个Restore。
      */
     fun setTouchable(touchable: Boolean) {
         if (!isOpen || this.touchable == touchable) return
@@ -395,7 +395,7 @@ class OverlayWindow internal constructor(
         isolateInjectedGestures(host.gesturesIsolated)
     }
 
-    /** 注入手势期间临时不接触摸;结束时按这个窗口此刻的 [touchable] 恢复。 */
+    /** 注入手势期间临时不接触摸;Until时按这个窗口此刻的 [touchable] Restore。 */
     internal fun isolateInjectedGestures(isolate: Boolean) {
         if (!isOpen) return
         val flags = if (touchable && !isolate) params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
@@ -405,33 +405,33 @@ class OverlayWindow internal constructor(
         update()
     }
 
-    /** 内容大小变了(胶囊换成卡片、转屏后重排)时调 [onResize],调用方据此重新摆位置。 */
+    /** ContentLargeSmall变了(胶囊Use成卡片", "转屏后重排)时调 [onResize],Calls方据此重New摆Location。 */
     fun onResize(onResize: (() -> Unit)?) {
         if (isOpen) frame.onResize = onResize
     }
 
     /**
-     * 整个窗口显示或隐藏。只把 Compose 内容清空会等下一次排版和换帧,旧帧可能还留在系统的窗口画布上;
-     * 关闭、交替两个窗口时必须显式切换可见性,不能拿空内容当作已经不可见。
+     * 整个窗口ShoworHide。只把 Compose ContentClear会等Down一次排版和Use帧,旧帧可能还留在系统的窗口画布Up;
+     * Turn off", "交替两个窗口时必须显式切Use可见性,不能拿空Content当作已经不可见。
      */
     fun setVisible(visible: Boolean) {
         if (!isOpen) return
         show.want(visible)
     }
 
-    /** 窗口此刻显示着:还没拆掉,也没被 [setVisible] 藏起来。 */
+    /** 窗口此刻Show着:还没拆掉,也没被 [setVisible] 藏起来。 */
     val visible: Boolean get() = isOpen && frame.visibility == View.VISIBLE
 
-    /** 上次被 [setVisible] 藏起来的时刻([SystemClock.uptimeMillis])。 */
+    /** Up次被 [setVisible] 藏起来的时刻([SystemClock.uptimeMillis])。 */
     private var hiddenAt = 0L
 
     /**
-     * 刚被 [setVisible] 藏起来,系统可能还没把它从屏幕上撤下:藏起来后的那次排版才把窗口设为隐藏,合成器下一个刷新才换上。
-     * 藏起来超过 [GONE_SETTLE_MS] 的、显示着的、拆掉了的都不算。要它真的不在屏幕上(截屏)时见 [awaitOverlaysGone]。
+     * 刚被 [setVisible] 藏起来,系统可能还没把它从屏幕Up撤Down:藏起来后的那次排版才把窗口设为Hide,合成器Next matchRefresh才UseUp。
+     * 藏起来超过 [GONE_SETTLE_MS] 的", "Show着的", "拆掉了的都不算。要它真的不在屏幕Up(截屏)时见 [awaitOverlaysGone]。
      */
     val settling: Boolean get() = isOpen && frame.visibility != View.VISIBLE && SystemClock.uptimeMillis() - hiddenAt < GONE_SETTLE_MS
 
-    /** 内容改成铺满窗口。全屏冻结帧要用它,包住内容的测量到不了屏幕边。 */
+    /** ContentChange成铺满窗口。Full screen冻结帧要用它,Package住Content的测量到不了屏幕边。 */
     fun fillContent() {
         if (!isOpen) return
         val child = frame.getChildAt(0) ?: return
@@ -443,8 +443,8 @@ class OverlayWindow internal constructor(
     }
 
     /**
-     * 能不能接收键盘:要在浮层里打字时打开(输入法才会弹出来对着它),收起时立刻关上,把焦点还给下面的 App。
-     * [showIme] 为 false 时窗口能收返回键,但先不把输入法叫出来(冻结帧要保持 1:1,不能被键盘挤变形)。
+     * 能不能接收键盘:要在浮层里Type时Open(Input法才会弹出来对着它),Collapse时立刻关Up,把焦点还给Down面的 App。
+     * [showIme] 为 false 时窗口能收Back键,但先不把Input法叫出来(冻结帧要保持 1:1,不能被键盘挤变形)。
      */
     fun setFocusable(focusable: Boolean, showIme: Boolean = focusable) {
         if (!isOpen) return
@@ -468,7 +468,7 @@ class OverlayWindow internal constructor(
         }
     }
 
-    /** 藏起来或刚加上的那一帧交给合成器,再等两个刷新。 */
+    /** 藏起来or刚加Up的那一帧交给合成器,再等两个Refresh。 */
     internal suspend fun awaitPresented() {
         if (!isOpen) return
         withTimeoutOrNull(GONE_WAIT_MS) {
@@ -498,10 +498,10 @@ class OverlayWindow internal constructor(
     }
 
     internal companion object {
-        /** 藏起来的那一帧交给系统后再等几个刷新:合成器在下一个刷新才换上它。 */
+        /** 藏起来的那一帧交给系统后再等几个Refresh:合成器在Next matchRefresh才UseUp它。 */
         const val GONE_FRAMES = 2
         const val GONE_WAIT_MS = 300L
-        /** 用 [setVisible] 藏起来过了这么久,系统一定已经把它撤下了(几个刷新就够,这里宽一些)。 */
+        /** 用 [setVisible] 藏起来过了这么久,系统一定已经把它撤Down了(几个Refresh就够,这里宽一些)。 */
         const val GONE_SETTLE_MS = 200L
     }
 }
@@ -511,8 +511,8 @@ private suspend fun nextFrame() {
 }
 
 /**
- * 几个刚被 [OverlayWindow.setVisible] 藏起来的窗口([OverlayWindow.settling]),等它们真的从屏幕上下去:藏起来后那一刷新排版把窗口设为隐藏,
- * 再等 [OverlayWindow.GONE_FRAMES] 个刷新合成器换上。一起等一次,不一个个等;都早已藏好(或显示着)时不等。
+ * 几个刚被 [OverlayWindow.setVisible] 藏起来的窗口([OverlayWindow.settling]),等它们真的从屏幕UpDown去:藏起来后那一Refresh排版把窗口设为Hide,
+ * 再等 [OverlayWindow.GONE_FRAMES] 个Refresh合成器UseUp。一起等一次,不一个个等;都早已藏OK(orShow着)时不等。
  */
 suspend fun awaitOverlaysGone(windows: List<OverlayWindow?>) {
     if (windows.none { it?.settling == true }) return
@@ -520,9 +520,9 @@ suspend fun awaitOverlaysGone(windows: List<OverlayWindow?>) {
 }
 
 /**
- * 浮层窗口的根,里面是 Compose 内容。收窗口外的按下([onOutside]);能拖动时([drag])手指按在把手([handle],没有时整个窗口)里、
- * 移过触摸阈值就把这串触摸截下来,里面的按钮收到取消。拖动按屏幕坐标算。
- * 能长按时([hold])按下就开始计时,不动满时限就截下这串触摸交给 [hold](点按和拖动都不再成立)。
+ * 浮层窗口的根,里面是 Compose Content。收窗口外的按Down([onOutside]);能拖动时([drag])手指按在把手([handle],None时整个窗口)里", "
+ * 移过触摸阈Value就把这串触摸截Down来,里面的按钮收到Cancel。拖动按屏幕坐标算。
+ * 能Long-pressing时([hold])按Down就From计时,不动满时限就截Down这串触摸交给 [hold](点按和拖动都不再成立)。
  */
 internal class OverlayFrame(context: Context) : FrameLayout(context) {
     var onOutside: (() -> Unit)? = null
@@ -542,10 +542,10 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
     private var tracking = false
     private var dragging = false
     private var holding = false
-    /** 长按开始时自己发给里面内容的那个取消:它经过 [track] 时不当成系统的取消。 */
+    /** Long-pressingFrom时自己发给里面Content的那个Cancel:它经过 [track] 时不当成系统的Cancel。 */
     private var ownCancel = false
     private val holdTimer = Runnable(::holdReached)
-    /** 长按计时走主线程的 Handler,不走 View.postDelayed:后者在窗口还没挂上时要等挂上才跑。 */
+    /** Long-pressing计时走主线程的 Handler,不走 View.postDelayed:后者在窗口还没挂Up时要等挂Up才跑。 */
     private val timer = Handler(Looper.getMainLooper())
 
     init {
@@ -555,8 +555,8 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
     }
 
     /**
-     * 换长按的接收方([hold] 为 null 是不能长按了)。同一个接收方再装一次(每次重画都会装)什么都不变;
-     * 换了或拿掉时,正在进行的长按先通知旧的那个取消,这串触摸之后的抬起不再交给谁——否则旧的那个永远等不到收尾。
+     * UseLong-pressing的接收方([hold] 为 null 是不能Long-pressing了)。同一个接收方再装一次(每次Redraw都会装)什么都不变;
+     * Use了or拿掉时,正在进行的Long-pressing先Notifications旧的那个Cancel,这串触摸之后的抬起不再交给谁——否则旧的那个永远等不到收尾。
      */
     fun setHold(hold: OverlayHold?, holdMs: Long) {
         this.holdMs = holdMs
@@ -607,11 +607,11 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
 
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean = track(e) && (dragging || holding)
 
-    /** 按在内容里没有东西接的地方也能拖。 */
-    @SuppressLint("ClickableViewAccessibility") // 拖动只是挪位置;读屏时用胶囊上的「移到另一边」
+    /** 按在Content里None东西接的地方也能拖。 */
+    @SuppressLint("ClickableViewAccessibility") // 拖动只是挪Location;Reading the screen时用胶囊Up的「移到另一边」
     override fun onTouchEvent(e: MotionEvent): Boolean = track(e)
 
-    /** 跟着这串触摸;返回 true 表示还要接着收(能拖、能长按的时候)。 */
+    /** 跟着这串触摸;Back true 表示还要接着收(能拖", "能Long-pressing的时候)。 */
     private fun track(e: MotionEvent): Boolean {
         if (ownCancel) return true
         val d = drag
@@ -668,7 +668,7 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
         return tracking
     }
 
-    /** 按着没动到了时限:成了长按。里面正按着的按钮马上收到取消(不等下一个触摸事件),点按、双击都不再成立。 */
+    /** 按着没动到了时限:成了Long-pressing。里面正按着的按钮马Up收到Cancel(不等Next match触摸事件),点按", "双击都不再成立。 */
     private fun holdReached() {
         val h = hold ?: return
         if (!tracking || dragging || gesture.timeout() != HoldGesture.Kind.Hold) return
@@ -693,7 +693,7 @@ private fun WindowManager.LayoutParams.place(p: OverlayPlacement) {
     y = p.y
 }
 
-/** Compose 在 Activity 之外要自己配上生命周期、状态保存与 ViewModel 的宿主;窗口加上时进入 RESUMED,拆掉时销毁。 */
+/** Compose 在 Activity 之外要自己配Up生命周期", "StatusSave与 ViewModel 的宿主;窗口加Up时进入 RESUMED,拆掉时销毁。 */
 internal class OverlayOwners : SavedStateRegistryOwner, ViewModelStoreOwner {
     private val registry = LifecycleRegistry(this)
     private val saved = SavedStateRegistryController.create(this)
@@ -708,7 +708,7 @@ internal class OverlayOwners : SavedStateRegistryOwner, ViewModelStoreOwner {
 
     fun destroy() {
         if (registry.currentState == Lifecycle.State.DESTROYED) return
-        // 从没启动过的(加窗口前就失败)也要先进入 CREATED 才能销毁
+        // 从没启动过的(加窗口前就Error)也要先进入 CREATED 才能销毁
         if (registry.currentState == Lifecycle.State.INITIALIZED) registry.currentState = Lifecycle.State.CREATED
         registry.currentState = Lifecycle.State.DESTROYED
         viewModelStore.clear()

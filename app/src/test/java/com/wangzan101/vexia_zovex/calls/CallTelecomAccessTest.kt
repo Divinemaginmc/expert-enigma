@@ -7,15 +7,15 @@ import org.junit.Test
 class CallTelecomAccessTest {
     @Test fun recognizesExactShellPermissionDenialWithoutLeakingRawOutput() {
         val privateSuffix = "private-device-data"
-        val output = """
+        val output = " ""
             Exception occurred while executing 'set':
             java.lang.SecurityException: uid 2000 does not have android.permission.MANAGE_APP_OPS_MODES. $privateSuffix
-        """.trimIndent()
+        " "".trimIndent()
         for (exitCode in listOf(255, 0)) {
             val result = CallTelecomCommandOutcome.classify(exitCode, output)
             assertEquals(CallTelecomCommandOutcome.SHELL_APP_OPS_DENIED, result)
             assertEquals(
-                "系统限制 ADB 修改通话管理权限（缺少 MANAGE_APP_OPS_MODES），无法启用电话伴侣",
+                "The system won\'t let ADB change call-management permission (missing MANAGE_APP_OPS_MODES); can\'t enable phone companion",
                 result.appOpsFailureMessage?.model,
             )
             assertFalse(result.appOpsFailureMessage!!.model.contains(privateSuffix))
@@ -23,9 +23,9 @@ class CallTelecomAccessTest {
     }
 
     @Test fun successfulCommandWithDefaultReadbackReportsSystemRejection() {
-        val result = CallTelecomCommandOutcome.classify(0, "")
+        val result = CallTelecomCommandOutcome.classify(0, " ")
         val readBack = CallPolicy.previousAppOpMode("No operations.\nDefault mode: default")
-        assertEquals("已尝试授权，但系统读回的通话管理权限仍为 default，无法启用电话伴侣",
+        assertEquals("已尝试Grant，但系统读回的通话管理Permissions仍为 default，None法启用Phone伴侣",
             result.verificationFailure(readBack, false)?.model)
     }
 
@@ -34,12 +34,12 @@ class CallTelecomAccessTest {
     }
 
     @Test fun failedReadbackIsNotReportedAsPermissionDenied() {
-        assertEquals("授权命令已执行，但无法读回通话管理权限状态，请重试",
+        assertEquals("The grant command ran, but call-management permission couldn\'t be read back; try again",
             CallTelecomCommandOutcome.OK.verificationFailure(null, false)?.model)
     }
 
     @Test fun allowedAppOpStillRequiresTelecomPermission() {
-        assertEquals("通话管理权限已读回 allow，但系统通话服务仍未授权，无法启用电话伴侣",
+        assertEquals("Call-management permission reads allow, but the system call service still isn\'t authorized; can\'t enable phone companion",
             CallTelecomCommandOutcome.OK.verificationFailure("allow", false)?.model)
         assertEquals(null, CallTelecomCommandOutcome.OK.verificationFailure("allow", true)?.model)
     }
@@ -48,10 +48,10 @@ class CallTelecomAccessTest {
         for (outcome in listOf(CallTelecomCommandOutcome.FAILED, CallTelecomCommandOutcome.SHELL_APP_OPS_DENIED)) {
             assertEquals(outcome.appOpsFailureMessage?.model, outcome.verificationFailure("allow", true)?.model)
         }
-        assertEquals("授权命令已执行，但无法读回通话管理权限状态，请重试",
+        assertEquals("The grant command ran, but call-management permission couldn\'t be read back; try again",
             CallTelecomCommandOutcome.OK.verificationFailure("private-device-data", false)?.model)
         for (mode in listOf("ignore", "deny", "errored", "foreground")) {
-            assertEquals("已尝试授权，但系统读回的通话管理权限仍为 $mode，无法启用电话伴侣",
+            assertEquals("已尝试Grant，但系统读回的通话管理Permissions仍为 $mode，None法启用Phone伴侣",
                 CallTelecomCommandOutcome.OK.verificationFailure(mode, true)?.model)
         }
     }
@@ -65,9 +65,9 @@ class CallTelecomAccessTest {
         ).forEach {
             val result = CallTelecomCommandOutcome.classify(255, it)
             assertEquals(CallTelecomCommandOutcome.FAILED, result)
-            assertEquals("系统未授予管理通话权限", result.appOpsFailureMessage?.model)
+            assertEquals("The system didn\'t grant call-management permission", result.appOpsFailureMessage?.model)
         }
-        assertEquals(CallTelecomCommandOutcome.OK, CallTelecomCommandOutcome.classify(0, ""))
+        assertEquals(CallTelecomCommandOutcome.OK, CallTelecomCommandOutcome.classify(0, " "))
     }
 
     @Test fun setupFromAnEarlierBootIsRedoneOnlyOnce() {

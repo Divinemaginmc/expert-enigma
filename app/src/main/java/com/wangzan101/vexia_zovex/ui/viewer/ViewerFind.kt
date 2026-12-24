@@ -8,20 +8,20 @@ import com.wangzan101.vexia_zovex.ui.MdBlock
 import com.wangzan101.vexia_zovex.ui.findRanges
 
 /**
- * 查看页的查找状态:开没开、搜什么、命中多少处、现在第几处。
- * 命中内容由正在显示的视图算好,再用 [report] 回报;输入框和计数条只读这里。
+ * View页的查找Status:开没开", "搜什么", "命Medium多少处", "Now第几处。
+ * 命MediumContent由正在Show的视图算OK,再用 [report] 回报;Input框和计数条Read only这里。
  */
 internal class FindState {
     var active by mutableStateOf(false)
         private set
-    var query by mutableStateOf("")
+    var query by mutableStateOf(" ")
         private set
     var count by mutableStateOf(0)
         private set
     var index by mutableStateOf(0)
         private set
 
-    /** 命中太多,只数到了前 [FIND_LIMIT] 处。 */
+    /** 命Medium太多,只数到了前 [FIND_LIMIT] 处。 */
     var more by mutableStateOf(false)
         private set
 
@@ -29,13 +29,13 @@ internal class FindState {
 
     fun close() {
         active = false
-        query = ""
+        query = " "
         count = 0
         index = 0
         more = false
     }
 
-    /** 换了搜索词就从第一处看起;计数等视图算好再经 [report] 填进来。 */
+    /** Use了Search词就从第一处看起;计数等视图算OK再经 [report] 填进来。 */
     fun updateQuery(value: String) {
         if (value == query) return
         query = value
@@ -46,7 +46,7 @@ internal class FindState {
 
     fun prev() { if (count > 0) index = (index + count - 1) % count }
 
-    /** 视图算完这一轮的命中后回报。 */
+    /** 视图算完这一轮的命Medium后回报。 */
     fun report(hits: Int, more: Boolean) {
         count = hits
         this.more = more
@@ -54,16 +54,16 @@ internal class FindState {
     }
 }
 
-/** 文本类文件里的一处命中:[chunk] 是第几段,range 是这一段里的位置。 */
+/** 文本类Files里的一处命Medium:[chunk] 是第几段,range 是这一段里的Location。 */
 internal data class TextHit(val chunk: Int, val range: IntRange)
 
-/** 文本类文件的全部命中;也记着是不是因为太多被截断了。 */
+/** 文本类Files的All命Medium;也记着是不是因为太多被截断了。 */
 internal class TextFinds(val hits: List<TextHit>, val more: Boolean) {
-    /** 每一段里要标的位置,按段分好,列表只给看得见的几段。 */
+    /** 每一段里要标的Location,按段分OK,列表只给看得见的几段。 */
     val byChunk: Map<Int, List<IntRange>> = hits.groupBy({ it.chunk }, { it.range })
 }
 
-/** 在分段显示的文本里找 [query];位置按段算,跳转时就能直接去那一段。 */
+/** 在分段Show的文本里找 [query];Location按段算,跳转时就能直接去那一段。 */
 internal fun findInChunks(chunks: List<String>, query: String): TextFinds {
     if (query.isEmpty()) return TextFinds(emptyList(), more = false)
     val hits = ArrayList<TextHit>()
@@ -75,16 +75,16 @@ internal fun findInChunks(chunks: List<String>, query: String): TextFinds {
 }
 
 /**
- * Markdown 里的一处命中:[block] 是顶层第几块,[text] 是命中的那段文字本身,
- * [occurrence] 是它在这一段里第几次出现 —— 显示时靠这两个认出「当前这一处」。
- * [piece] 是这段文字在这一块里排第几段:同一块里文字相同的两段(表格里两格都是「是」)也是两处不同的命中。
+ * Markdown 里的一处命Medium:[block] 是顶层第几块,[text] 是命Medium的那段Text本身,
+ * [occurrence] 是它在这一段里第几次出现 —— Show时靠这两个认出「Current这一处」。
+ * [piece] 是这段Text在这一块里排第几段:同一块里Text相同的两段(表格里两格都是「是」)也是两处不同的命Medium。
  */
 internal data class BlockHit(val block: Int, val text: CharSequence, val occurrence: Int, val piece: Int)
 
-/** Markdown 的全部命中;也记着是不是因为太多被截断了。 */
+/** Markdown 的All命Medium;也记着是不是因为太多被截断了。 */
 internal class BlockFinds(val hits: List<BlockHit>, val more: Boolean)
 
-/** 在 Markdown 的各段文字里找 [query];命中记在顶层的块上,跳转时滚到那一块。 */
+/** 在 Markdown 的各段Text里找 [query];命Medium记在顶层的块Up,跳转时滚到那一块。 */
 internal fun findInBlocks(blocks: List<MdBlock>, query: String): BlockFinds {
     if (query.isEmpty()) return BlockFinds(emptyList(), more = false)
     val hits = ArrayList<BlockHit>()
@@ -102,7 +102,7 @@ internal fun findInBlocks(blocks: List<MdBlock>, query: String): BlockFinds {
     return BlockFinds(hits, more = false)
 }
 
-/** Markdown 按显示顺序排开的各段文字:段落、标题、代码、引用和列表里的块、表格的格。 */
+/** Markdown 按Show顺序排开的各段Text:段落", "Title", "代码", "Quoted和列表里的块", "表格的格。 */
 internal fun MdBlock.textPieces(out: MutableList<CharSequence>) {
     when (this) {
         is MdBlock.Para -> out += text

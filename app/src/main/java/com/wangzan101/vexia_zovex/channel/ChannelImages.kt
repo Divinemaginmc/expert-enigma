@@ -24,11 +24,11 @@ import kotlin.math.min
 
 /**
  * 四个渠道收图的同一套规则:
- * - **上限**:一条消息最多 [MAX_IMAGES] 张;单张不超过设置里的附件上限,渠道协议自己更小的上限另算([byteLimit])。
- * - **坏图**:任何一张下不来、空的、超上限、解不开,整条消息都不起任务,只回一句「图片没收下来」;
- *   不悄悄丢掉其中一张让任务带着缺了的附件开跑。
- * - **引用图**:消息本身没带图、但引用(回复)了一条带图的消息时,用被引用消息的图([withQuoted]);
- *   平台不在消息里给出被引用消息的图时(Slack 的消息列回复)只带引用的文字。
+ * - **Up限**:一条Messages最多 [MAX_IMAGES] 张;单张不超过Settings里的AttachmentsUp限,渠道协议自己更Small的Up限另算([byteLimit])。
+ * - **坏图**:任何一张Down不来", "空的", "超Up限", "解不开,整条Messages都不起任务,只回一句「Images没收Down来」;
+ *   不悄悄丢掉其Medium一张让任务带着缺了的Attachments开跑。
+ * - **Quoted图**:Messages本身没带图", "但Quoted(Reply)了一条带图的Messages时,用被QuotedMessages的图([withQuoted]);
+ *   平台不在Messages里给出被QuotedMessages的图时(Slack 的Messages列Reply)只带Quoted的Text。
  */
 object ChannelImagePolicy {
     const val MAX_IMAGES = 10
@@ -47,9 +47,9 @@ object ChannelImagePolicy {
 }
 
 internal fun sha256Hex(bytes: ByteArray): String =
-    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(" ") { "%02x".format(it) }
 
-/** 按 URL 下载的一张入站图。[name] 给出工作区文件名(参数是处理后的扩展名)。 */
+/** 按 URL Download的一张入站图。[name] 给出WorkspaceFiles名(参数是处理后的Extensions名)。 */
 class RemoteImage(
     val url: String,
     val contentType: String?,
@@ -63,8 +63,8 @@ data class SavedChannelImage(
 )
 
 /**
- * 按 URL 收图的渠道(Discord、Slack)共用的落盘:按 [ChannelImagePolicy] 校验,缩到模型预算内,
- * 整批原子地放进任务工作区;发出去的图从工作区 inbox 或导出的 content:// 读。
+ * 按 URL 收图的渠道(Discord", "Slack)共用的落盘:按 [ChannelImagePolicy] 校验,缩到Model预算内,
+ * 整批原子地放进任务Workspace;Send去的图从Workspace inbox orExport的 content:// 读。
  */
 class StoredRemoteImages(
     private val tempDir: File,
@@ -75,10 +75,10 @@ class StoredRemoteImages(
     private val maxDownloadBytes: () -> Long,
     private val room: (String) -> Boolean,
     private val openExport: (String) -> InputStream?,
-    /** 入库前缩到 read_file 的图片预算内(5 MiB),GIF 取首帧。 */
+    /** 入库前缩到 read_file 的Images预算内(5 MiB),GIF 取首帧。 */
     private val prepare: (ByteArray, String) -> PreparedInboundImage = ::prepareInboundImage,
 ) {
-    /** [fetch]:这一批用的下载方式(Slack 要带当前 bot token),默认用构造时给的。 */
+    /** [fetch]:这一批用的Download方式(Slack 要带Current bot token),Default用构造时给的。 */
     suspend fun saveIncoming(
         images: List<RemoteImage>,
         peer: ChannelPeer,
@@ -100,8 +100,8 @@ class StoredRemoteImages(
                     ChannelImagePolicy.checkBytes(bytes, limit)
                     val prepared = prepare(bytes, inboundImageExtension(image.contentType, image.filename))
                     currentCoroutineContext().ensureActive()
-                    // 暂存文件只用批内序号命名,与原始 ID / 文件名的字符和长度彻底隔离,避免同名覆盖或超长写不进去。
-                    // 工作区命名交给 withTaskFiles 编号。
+                    // 暂存Files只用批内序号命名,与原始 ID / Files名的字符和长度彻底隔离,避免同名覆盖or超长写不进去。
+                    // Workspace命名交给 withTaskFiles 编号。
                     image.name(prepared.extension) to File(batch, "img_$index").apply { writeBytes(prepared.bytes) }
                 }
                 val taskContext = currentCoroutineContext()
@@ -125,7 +125,7 @@ class StoredRemoteImages(
                 }
             }.getOrDefault(false)
         }
-        // TaskService 导出的 content:// 图
+        // TaskService Export的 content:// 图
         image.uri.startsWith("content://") && image.size > 0L
     }
 
@@ -141,7 +141,7 @@ class StoredRemoteImages(
     }
 
     companion object {
-        /** 只留文件名安全字符、去掉开头的点;空了用 [fallback]。 */
+        /** 只留Files名安全字符", "去掉开头的点;空了用 [fallback]。 */
         fun safeName(raw: String, fallback: String): String =
             raw.replace(Regex("[^A-Za-z0-9._-]"), "_").trimStart('.').ifBlank { fallback }
 

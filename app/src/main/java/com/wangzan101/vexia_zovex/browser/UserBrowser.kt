@@ -50,8 +50,8 @@ import java.util.IdentityHashMap
 import java.util.UUID
 
 /**
- * 浏览器页此刻打开的网页。[desktop]:标签此刻用的是电脑版网页;[loginFor]:这次是「给 Vexia Zovex 登录」,为要登录的网站
- * (照 Vexia Zovex 办事时的身份打开,见 [BrowserIdentity]),平常浏览为 null。
+ * Browser页此刻Open的Web。[desktop]:标签此刻用的是DesktopWeb;[loginFor]:这次是「给 Vexia Zovex Sign in」,为要Sign in的网站
+ * (照 Vexia Zovex 办事时的身份Open,见 [BrowserIdentity]),平常浏览为 null。
  */
 data class BrowserPage(
     val url: String,
@@ -64,42 +64,42 @@ data class BrowserPage(
     val loginFor: String? = null,
 )
 
-/** 用户浏览器里网页弹出的文件选择框，选好的 URI 只交给发起请求的标签。 */
+/** UserBrowser里Web弹出的FilesChoose框，选OK URI 只交给发起请求的标签。 */
 class FilePickRequest(val tab: WebTab, val callback: ValueCallback<Array<Uri>>, val params: WebChromeClient.FileChooserParams) {
     val id: String = UUID.randomUUID().toString()
     @Volatile var started = false
 }
 
-/** 标签页列表里的一项:[active] 是此刻看着的那一个。 */
+/** Tabs列表里的一项:[active] 是此刻看着的那一个。 */
 data class BrowserTab(val id: String, val title: String, val url: String, val host: String?, val active: Boolean)
 
-/** 全屏视频:网页给的视图和它要求的回调。 */
+/** Full screenVideo:Web给的视图和它要求的回调。 */
 class FullscreenVideo(val view: View, val callback: WebChromeClient.CustomViewCallback)
 
-/** 网页想打开一个 App,等用户点头:[appName] 为 null 时不止一个 App 能接;[store] 为要装的 App 没装、去应用商店。回答时调 [UserBrowser.answerAppLink]。 */
+/** WebThinkOpen一个 App,等User点头:[appName] 为 null 时不止一个 App 能接;[store] 为要装的 App 没装", "去Apply商店。Answer时调 [UserBrowser.answerAppLink]。 */
 class AppLinkAsk(val id: Long, val appName: String?, val store: Boolean, internal val intent: Intent)
 
-/** 页内查找:是否开着、搜的词、共几处、现在是第几处(都从 1 数)。 */
-data class FindState(val active: Boolean = false, val query: String = "", val matches: Int = 0, val index: Int = 0)
+/** 页内查找:是否开着", "搜的词", "共几处", "Now是第几处(都从 1 数)。 */
+data class FindState(val active: Boolean = false, val query: String = " ", val matches: Int = 0, val index: Int = 0)
 
-/** WebView 给的当前匹配序号从 0 数;界面显示从 1 数,没有匹配时为 0。 */
+/** WebView 给的Current匹配序号从 0 数;界面Show从 1 数,None匹配时为 0。 */
 internal fun findMatchIndex(active: Int, matches: Int): Int =
     if (matches > 0) (active + 1).coerceIn(1, matches) else 0
 
 /**
- * 用户自己用的浏览器(侧栏「浏览器」):一个看得见的 [WebTab],和 Agent 的标签同一个网页配置(Cookie、网页存储)。
- * 在这里登录了,Vexia Zovex 办事时也是登录的。用哪一版网页由 [BrowserIdentity] 定:平常默认手机版、按网站可换成电脑版
- * (记在 [modes]),「给 Vexia Zovex 登录」时照 Vexia Zovex 办事时的那一版;规则只装在这个标签上(WebDevtools.setModePolicy),
+ * User自己用的Browser(Sidebar「Browser」):一个看得见的 [WebTab],和 Agent 的标签同一个WebConfiguring(Cookie", "Web存储)。
+ * 在这里Sign in了,Vexia Zovex 办事时也是Sign in的。用哪一版Web由 [BrowserIdentity] 定:平常DefaultMobile", "按网站可Switch to desktop version
+ * (记在 [modes]),「给 Vexia Zovex Sign in」时照 Vexia Zovex 办事时的那一版;规则只装在这个标签Up(WebDevtools.setModePolicy),
  * Agent 的标签不受影响。
  *
- * 不进任何任务的标签池,也不走 [com.wangzan101.vexia_zovex.cap.web.WebHandover] 的那一次接管:Agent 的标签、接管照常进行,互不影响。
- * 标签放在进程里:转屏、页面重建、离开浏览器页再回来都是同一批 WebView 接着用,只在用户关掉时才关。界面不止一个实例时,
- * 浏览器页可能同时有几处:视图挂在哪一处、哪一处走了才算离开,见 [PageHosts]。
- * WebView 的环境是 [MutableContextWrapper]:挂到界面上时换成那个 Activity(下拉框、长按菜单要它),摘下时换回 App。
- * 页面打开前过一遍 [WebUrlPolicy.checkNavigable];访问过的页面记进 [recent];页面停下来后看一眼登录状态,记进站点登记表。
- * 用户在页面上问 Vexia Zovex 时,看着的这一页借给那个对话的任务当当前网页标签(见 [loans]):页面开关弹窗时借的跟着换,
- * 关掉页面时交给任务接着用、不销毁;用户亲手摸页面([userTouched])时告诉借着它的任务。
- * 只在主线程调用。
+ * 不进任何任务的标签池,也不走 [com.wangzan101.vexia_zovex.cap.web.WebHandover] 的那一次接管:Agent 的标签", "接管照常进行,互不影响。
+ * 标签放在进程里:转屏", "页面重建", "LeaveBrowser页再回来都是同一批 WebView 接着用,只在User关掉时才关。界面不止一个实例时,
+ * Browser页可能同时有几处:视图挂在哪一处", "哪一处走了才算Leave,见 [PageHosts]。
+ * WebView 的环境是 [MutableContextWrapper]:挂到界面Up时Use成那个 Activity(Down拉框", "Long-pressingMenu要它),摘Down时Use回 App。
+ * 页面Open前过一遍 [WebUrlPolicy.checkNavigable];访问过的页面记进 [recent];页面Stop来后看一眼Sign inStatus,记进站点登记表。
+ * User在页面Up问 Vexia Zovex 时,看着的这一页借给那个Conversations的任务当CurrentWeb标签(见 [loans]):页面开关弹窗时借的跟着Use,
+ * 关掉页面时交给任务接着用", "不销毁;User亲手摸页面([userTouched])时告诉借着它的任务。
+ * 只在主线程Calls。
  */
 class UserBrowser private constructor(private val app: Context) {
     val sites: SiteRegistry = WebSites.registry(app)
@@ -108,9 +108,9 @@ class UserBrowser private constructor(private val app: Context) {
     val favorites = BrowserFavorites(dir)
     val bookmarks = PageBookmarks(dir)
     val looks = SiteLooks(dir)
-    /** 用户浏览器的下载:交给系统下载,列表也问系统要。 */
+    /** UserBrowser的Download:交给系统Download,列表也问系统要。 */
     val downloads = BrowserDownloads(app, dir)
-    /** 起始页和地址栏用的搜索引擎;用户可以在起始页换,也可以自己加。 */
+    /** Start page和Address栏用的Search engine;User可以在Start pageUse,也可以自己加。 */
     val searchEngine = SearchEngineStore(dir)
     private val modes = UserSiteModes(dir)
     /** 看着的这一页借给任务(见 [PageLoans])。 */
@@ -121,79 +121,79 @@ class UserBrowser private constructor(private val app: Context) {
     private val main = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val wrapper = MutableContextWrapper(app)
-    /** 普通标签(弹出的窗口不在里面),按打开顺序。 */
+    /** 普通标签(弹出的窗口不在里面),按Open顺序。 */
     private val openTabs = ArrayList<WebTab>()
     private var tab: WebTab? = null
         set(value) {
             if (field !== value) denyPendingPermissions()
             field = value
         }
-    /** 页面弹出的窗口(它也是 [openTabs] 里的一个标签) → 打开它的那一页。弹窗关掉时回到那一页。 */
+    /** 页面弹出的窗口(它也是 [openTabs] 里的一个标签) → Open它的那一页。弹窗关掉时回到那一页。 */
     private val openers = IdentityHashMap<WebTab, WebTab>()
     private val hosts = PageHosts<ViewGroup, Context>()
-    /** 每个标签各自的「给 Vexia Zovex 登录」网站;平常浏览为 null。 */
+    /** 每个标签各自的「给 Vexia Zovex Sign in」网站;平常浏览为 null。 */
     private val loginFor = HashMap<WebTab, String?>()
-    /** 每个标签各自的登录探测任务。 */
+    /** 每个标签各自的Sign in探测任务。 */
     private val probes = HashMap<WebTab, Runnable>()
-    /** 每个标签此刻还没做完的本地(blob:、data:)下载;标签关掉、换掉、交给任务时一起取消。 */
+    /** 每个标签此刻还没做完的本地(blob:", "data:)Download;标签关掉", "Use掉", "交给任务时一起Cancel。 */
     private val localDownloads = IdentityHashMap<WebTab, MutableSet<Job>>()
-    /** 每个标签读 blob:、取下载名用的页面脚本(只装下载要用的部分);标签建好时就注册,第一页起在。 */
+    /** 每个标签读 blob:", "取Download名用的页面Script(只装Download要用的部分);标签建OK时就注册,第一页起在。 */
     private val scripts = IdentityHashMap<WebTab, PageScript>()
-    /** 同时在读的本地下载至多这么多个:每个最多在内存里过一遍 [PageDownloads.MAX_BYTES],不一起拉满。 */
+    /** 同时在读的本地Download至多这么多个:每个最多在内存里过一遍 [PageDownloads.MAX_BYTES],不一起拉满。 */
     private val localSlots = Semaphore(LOCAL_DOWNLOAD_SLOTS)
 
     private val _page = MutableStateFlow<BrowserPage?>(null)
-    /** 为 null 时没有打开的网页(显示起始页)。 */
+    /** 为 null 时NoneOpen的Web(ShowStart page)。 */
     val page: StateFlow<BrowserPage?> = _page.asStateFlow()
 
     private val _tabs = MutableStateFlow<List<BrowserTab>>(emptyList())
-    /** 打开的普通标签,按打开顺序;[BrowserTab.active] 是看着的那一个。 */
+    /** Open的普通标签,按Open顺序;[BrowserTab.active] 是看着的那一个。 */
     val tabs: StateFlow<List<BrowserTab>> = _tabs.asStateFlow()
 
     private val _find = MutableStateFlow(FindState())
-    /** 页内查找的状态;关闭时为 [FindState.active] = false。 */
+    /** 页内查找的Status;Turn off时为 [FindState.active] = false。 */
     val find: StateFlow<FindState> = _find.asStateFlow()
 
     private val _fullscreen = MutableStateFlow<FullscreenVideo?>(null)
-    /** 正在全屏播放的视频;没有为 null。 */
+    /** 正在Full screenPlay的Video;None为 null。 */
     val fullscreen: StateFlow<FullscreenVideo?> = _fullscreen.asStateFlow()
 
     private val _dialog = MutableStateFlow<PageDialog?>(null)
-    /** 页面弹出、等用户回话的框。 */
+    /** 页面弹出", "等User回话的框。 */
     val dialog: StateFlow<PageDialog?> = _dialog.asStateFlow()
 
     private val _appLink = MutableStateFlow<AppLinkAsk?>(null)
-    /** 网页想打开的 App,等用户回答;见 [AppLinks]。 */
+    /** WebThinkOpen的 App,等UserAnswer;见 [AppLinks]。 */
     val appLink: StateFlow<AppLinkAsk?> = _appLink.asStateFlow()
     private var appLinkIds = 0L
 
     private val _notice = MutableStateFlow<String?>(null)
-    /** 给用户的一句提示(拦下了什么、页面崩了);显示后调 [noticeShown]。 */
+    /** 给User的一句Notes(拦Down了什么", "页面崩了);Show后调 [noticeShown]。 */
     val notice: StateFlow<String?> = _notice.asStateFlow()
 
     private val _filePick = MutableStateFlow<FilePickRequest?>(null)
-    /** 网页要选文件,等界面弹系统选择器;选好后调 [answerFileChooser]。 */
+    /** Web要Choose file,等界面弹系统Choose器;选OK后调 [answerFileChooser]。 */
     val filePick: StateFlow<FilePickRequest?> = _filePick.asStateFlow()
 
     private val mediaPermissions = BrowserPermissionRequests<PermissionRequest>()
-    /** 网页要摄像头、麦克风等,等界面问用户;回答时调 [answerPagePermission]。 */
+    /** Web要Camera", "Microphone等,等界面问User;Answer时调 [answerPagePermission]。 */
     internal val pagePermission = mediaPermissions.pending
 
     private val locationPermissions = BrowserPermissionRequests<GeolocationPermissions.Callback>()
-    /** 网页要定位,等界面问用户;回答时调 [answerGeolocation]。 */
+    /** Web要定位,等界面问User;Answer时调 [answerGeolocation]。 */
     internal val geoPermission = locationPermissions.pending
 
-    /** 系统选择器回来了:交回网页;取消(空)交 null。 */
+    /** 系统Choose器回来了:交回Web;Cancel(空)交 null。 */
     fun answerFileChooser(id: String, uris: List<Uri>?) {
         val r = _filePick.takeFileRequest(id, FilePickRequest::id) ?: return
         r.callback.onReceiveValue(uris?.takeIf { tab === r.tab && it.isNotEmpty() }?.toTypedArray())
     }
 
-    /** 用户同意或拒绝网页用摄像头、麦克风。 */
+    /** UserApproveorRefuseWeb用Camera", "Microphone。 */
     fun answerPagePermission(id: String, grant: Boolean) {
         val request = mediaPermissions.take(id)?.value ?: return
         if (grant) {
-            // 只授摄像头和麦克风,请求里夹带的 MIDI、受保护媒体不放行
+            // 只授Camera and microphone,请求里夹带的 MIDI", "受保护媒体不放行
             val allowed = request.resources
                 .filter { it == PermissionRequest.RESOURCE_AUDIO_CAPTURE || it == PermissionRequest.RESOURCE_VIDEO_CAPTURE }
                 .toTypedArray()
@@ -203,7 +203,7 @@ class UserBrowser private constructor(private val app: Context) {
         }
     }
 
-    /** 用户同意或拒绝网页用定位。 */
+    /** UserApproveorRefuseWeb用定位。 */
     fun answerGeolocation(id: String, grant: Boolean) {
         val r = locationPermissions.take(id) ?: return
         r.value.invoke(r.origin, grant, false)
@@ -221,20 +221,20 @@ class UserBrowser private constructor(private val app: Context) {
     }
 
     /**
-     * 打开地址栏或搜索框里的一句话(见 [AddressInput])。打不开时返回给用户看的原因,不动当前页面。
+     * OpenAddress栏orSearch框里的一句话(见 [AddressInput])。打不开时Back给User看的原因,不动Current页面。
      */
     fun submit(input: String): String? {
         val url = AddressInput.resolve(input, searchEngine.choices.value.selected) ?: return null
         return open(url)
     }
 
-    /** 平常浏览打开网址;打不开时返回原因。跳 App 的链接(地址栏里输的 weixin:// 这类)和页面上点的一样处理。 */
+    /** 平常浏览Open URL;打不开时Back原因。跳 App 的链接(Address栏里输的 weixin:// 这类)和页面Up点的一样处理。 */
     fun open(url: String): String? {
         WebUrlPolicy.external(url)?.let { appLink(it); return null }
         return load(url, null)
     }
 
-    /** 跳 App 的链接:有 App 接就问用户,没有就开网站给的备用网址,都没有就告诉用户(见 [AppLinks])。 */
+    /** 跳 App 的链接:有 App 接就问User,None就开网站给的备用URL,都None就告诉User(见 [AppLinks])。 */
     private fun appLink(link: ExternalLink) {
         when (val p = AppLinks.plan(app, link)) {
             is AppLinks.Plan.Ask -> _appLink.value = AppLinkAsk(++appLinkIds, p.appName, p.store, p.intent)
@@ -243,7 +243,7 @@ class UserBrowser private constructor(private val app: Context) {
         }
     }
 
-    /** 回答 [appLink]:[open] 为 true 时交给系统打开。 */
+    /** Answer [appLink]:[open] 为 true 时交给系统Open。 */
     fun answerAppLink(id: Long, open: Boolean) {
         val ask = _appLink.value?.takeIf { it.id == id } ?: return
         _appLink.value = null
@@ -256,7 +256,7 @@ class UserBrowser private constructor(private val app: Context) {
         }
     }
 
-    /** 在新标签打开一页;[select] 为 false 时留在后台,不切过去。[login] 同 [load]。打不开时返回原因。 */
+    /** 在New标签Open一页;[select] 为 false 时留在Background,不切过去。[login] 同 [load]。打不开时Back原因。 */
     fun openInNewTab(url: String, select: Boolean, login: String? = null): String? {
         refusal(url)?.let { return it }
         val prev = tab
@@ -272,8 +272,8 @@ class UserBrowser private constructor(private val app: Context) {
     }
 
     /**
-     * 打开常用网站:还没登录的走「给 Vexia Zovex 登录」,照 Vexia Zovex 办事时的那一版打开。
-     * 此刻看着网页时开在新标签里(Vexia Zovex 叫用户去登录时,不换掉用户正在看的页);在起始页上就用这个空标签。
+     * OpenFavorites:还没Sign in的走「给 Vexia Zovex Sign in」,照 Vexia Zovex 办事时的那一版Open。
+     * 此刻看着Web时开在New标签里(Vexia Zovex 叫UserSign in时,不Use掉User正在看的页);在Start pageUp就用这个空标签。
      */
     fun openFavorite(site: FavoriteSite): String? {
         val url = "https://${site.host}/"
@@ -282,8 +282,8 @@ class UserBrowser private constructor(private val app: Context) {
     }
 
     /**
-     * 当前网站换成电脑版([desktop])或换回手机版,记住,下次也这样;不再算「给 Vexia Zovex 登录」。
-     * 按新的版本重新打开当前页。
+     * Current网站Switch to desktop version([desktop])orSwitch to mobile version,记住,Down次也这样;不再算「给 Vexia Zovex Sign in」。
+     * 按New的VersionsOpen againCurrent页。
      */
     fun setDesktop(desktop: Boolean) {
         val t = tab ?: return
@@ -294,12 +294,12 @@ class UserBrowser private constructor(private val app: Context) {
         navigate(t, url)
     }
 
-    /** 「给 Vexia Zovex 登录」此刻要登录的网站;平常浏览为 null。只在主线程调用。 */
+    /** 「给 Vexia Zovex Sign in」此刻要Sign in的网站;平常浏览为 null。只在主线程Calls。 */
     fun loginHost(): String? = tab?.let { loginFor[it] }
 
     /**
-     * 「给 Vexia Zovex 登录」里点了「登录好了」:看一眼页面。看出还没登录时提示一句;看出已登录、或看不出来(信用户的话)时
-     * 把这个网站记成已登录,回到起始页。页面还在加载等看不了时,等 [CONFIRM_WAIT_MS] 后按看不出来算。
+     * 「给 Vexia Zovex Sign in」里点了「Signed in」:看一眼页面。看出还没Sign in时Notes一句;看出Signed in", "or看不出来(信User的话)时
+     * 把这个网站记成Signed in,回到Start page。页面还在加载等看不了时,等 [CONFIRM_WAIT_MS] 后按看不出来算。
      */
     fun confirmLogin() {
         val t = tab ?: return
@@ -334,14 +334,14 @@ class UserBrowser private constructor(private val app: Context) {
         stopFind()
         val t = tab ?: newTopTab()
         loginFor[t] = login
-        _page.value = BrowserPage(url, "", 0, true, false, false, desktop = !t.devtools.isMobile(t), loginFor = login)
+        _page.value = BrowserPage(url, " ", 0, true, false, false, desktop = !t.devtools.isMobile(t), loginFor = login)
         navigate(t, url)
         return null
     }
 
     private fun navigate(t: WebTab, url: String) {
         scope.launch {
-            // 和 Agent 的标签一样:导航前按这个标签的规则把桌面版或手机版的设置与仿真换好(至多等一小会儿)
+            // 和 Agent 的标签一样:导航前按这个标签的规则把桌面版orMobile的Settings与仿真UseOK(至多等一Small会儿)
             t.devtools.beforeLoad(t, url)
             if (!t.destroyed) t.view.loadUrl(url)
         }
@@ -358,9 +358,9 @@ class UserBrowser private constructor(private val app: Context) {
     }
 
     /**
-     * 系统返回键:网页能后退就后退;不能时这一页是页面弹出的窗口、打开它的那一页还在,就关掉它回到那一页。这两种返回 true(返回键用掉了)。
-     * 都不是时返回 false,调用方离开浏览器页,标签留着;[closeTab] 为真(这一页是从 App 里别处的链接打开的)或此刻是起始页上的空标签时,
-     * 离开前先关掉当前标签。
+     * 系统Back键:Web能后退就后退;不能时这一页是页面弹出的窗口", "Open它的那一页还在,就关掉它回到那一页。这两种Back true(Back键用掉了)。
+     * 都不是时Back false,Calls方LeaveBrowser页,标签留着;[closeTab] 为真(这一页是从 App 里别处的链接Open的)or此刻是Start pageUp的空标签时,
+     * Leave前先关掉Current标签。
      */
     fun systemBack(closeTab: Boolean): Boolean {
         val v = tab?.view ?: return false
@@ -378,9 +378,9 @@ class UserBrowser private constructor(private val app: Context) {
     }
 
     /**
-     * 最后一处浏览器页离开了(不是转屏):标签都留着,回来接着看,视图先摘下;等界面回话的请求(选文件、权限)作废,
-     * 页内查找、全屏收起,留着的标签里在播的视频、音频暂停。借给任务的那一页交给任务接着用(和用户关掉它一样,任务要挂到自己的网页显示上才能接着操作),
-     * 任务收下了就从这里拿走;收不下照旧留在这里。
+     * Last一处Browser页Leave了(不是转屏):标签都留着,回来接着看,视图先摘Down;等界面回话的请求(Choose file", "Permissions)作废,
+     * 页内查找", "Full screenCollapse,留着的标签里在播的Video", "AudioPause。借给任务的那一页交给任务接着用(和User关掉它一样,任务要挂到自己的WebShowUp才能接着Actions),
+     * 任务收Down了就从这里拿走;收不Down照旧留在这里。
      */
     private fun leave() {
         answerPendingRequests()
@@ -388,13 +388,13 @@ class UserBrowser private constructor(private val app: Context) {
         clearFullscreen()
         loans.current?.tab?.let { lent -> if (loans.closing(lent)) takeAway(lent) }
         loans.withdraw()
-        // 标签留着,网页里的声音不留:离开浏览器页后界面上没有地方关它(#1251 之前是连标签一起销毁、声音跟着停)
+        // 标签留着,Web里的Sound不留:LeaveBrowser页后界面UpNone地方关它(#1251 之前是连标签一起销毁", "Sound跟着停)
         (listOfNotNull(tab) + openTabs).distinct().forEach { it.pauseMedia() }
         showActive()
         publishTabs()
     }
 
-    /** 标签 [t] 已交给任务:从这里拿走(弹窗回到打开它的那一页,普通标签换到旁边一个)。 */
+    /** 标签 [t] 已交给任务:从这里拿走(弹窗回到Open它的那一页,普通标签Use到旁边一个)。 */
     private fun takeAway(t: WebTab) {
         loginFor.remove(t)
         probes.remove(t)?.let(main::removeCallbacks)
@@ -406,7 +406,7 @@ class UserBrowser private constructor(private val app: Context) {
         if (t === tab) tab = next
     }
 
-    /** 从标签列表里拿掉 [t](在 [index]),忘掉它和弹窗的关系;返回它是看着的那一页时该换到的标签:打开它的那一页,没有就旁边一个。 */
+    /** 从标签列表里拿掉 [t](在 [index]),忘掉它和弹窗的关系;Back它是看着的那一页时该Use到的标签:Open它的那一页,None就旁边一个。 */
     private fun unlink(t: WebTab, index: Int): WebTab? {
         openTabs.removeAt(index)
         val back = openers.remove(t)?.takeIf { it in openTabs }
@@ -414,7 +414,7 @@ class UserBrowser private constructor(private val app: Context) {
         return back ?: openTabs.getOrNull(index) ?: openTabs.lastOrNull()
     }
 
-    /** 开一个空标签并显示起始页。 */
+    /** 开一个空标签并ShowStart page。 */
     fun newTab() {
         stopFind()
         clearFullscreen()
@@ -423,7 +423,7 @@ class UserBrowser private constructor(private val app: Context) {
         _dialog.value = null
     }
 
-    /** 换到标签 [id];找不到不动。 */
+    /** Use到标签 [id];找不到不动。 */
     fun selectTab(id: String) {
         val target = openTabs.firstOrNull { it.id == id } ?: return
         if (target === tab) return
@@ -436,16 +436,16 @@ class UserBrowser private constructor(private val app: Context) {
         publishTabs()
     }
 
-    /** 关掉标签 [id];关的是看着的,就换到旁边一个,没有就回起始页。 */
+    /** 关掉标签 [id];关的是看着的,就Use到旁边一个,None就回Start page。 */
     fun closeTab(id: String) {
         val t = openTabs.firstOrNull { it.id == id } ?: return
         if (t === tab) denyPendingPermissions()
-        // 关的是弹窗:回到打开它的那一页;关的是打开过弹窗的页面:弹窗留着,成了普通标签
+        // 关的是弹窗:回到Open它的那一页;关的是Open过弹窗的页面:弹窗留着,成了普通标签
         val next = unlink(t, openTabs.indexOf(t))
         loginFor.remove(t)
         probes.remove(t)?.let(main::removeCallbacks)
         release(t)
-        // 只借出/看着的标签才走借出逻辑;关后台标签不该把当前页答应借出的那份作废
+        // 只借出/看着的标签才走借出逻辑;关Background标签不该把Current页答应借出的那份作废
         val handed = if (t === tab || loans.current?.tab === t) loans.closing(t) else false
         if (!handed) t.destroy() else handedOff(t)
         if (t === tab) {
@@ -463,7 +463,7 @@ class UserBrowser private constructor(private val app: Context) {
         publishTabs()
     }
 
-    /** 关掉看着的标签(是弹窗就回到打开它的那一页)。 */
+    /** 关掉看着的标签(是弹窗就回到Open它的那一页)。 */
     fun closeActiveTab() {
         tab?.let { closeTab(it.id) } ?: run {
             _page.value = null
@@ -488,7 +488,7 @@ class UserBrowser private constructor(private val app: Context) {
         }
     }
 
-    /** 把看着的标签挂到界面上;新开还没加载的标签回到起始页。 */
+    /** 把看着的标签挂到界面Up;New开还没加载的标签回到Start page。 */
     private fun showActive() {
         val t = tab ?: run {
             _page.value = null
@@ -502,7 +502,7 @@ class UserBrowser private constructor(private val app: Context) {
 
     // ---------- 页内查找 ----------
 
-    /** 打开页内查找条。 */
+    /** Open页内查找条。 */
     fun startFind() {
         if (tab == null) return
         _find.value = FindState(active = true)
@@ -529,9 +529,9 @@ class UserBrowser private constructor(private val app: Context) {
         _find.value = FindState()
     }
 
-    // ---------- 全屏视频 ----------
+    // ---------- Full screenVideo ----------
 
-    /** 退出全屏,让网页恢复内嵌播放。 */
+    /** Exit full screen,让WebRestore内嵌Play。 */
     fun exitFullscreen() {
         val f = _fullscreen.value ?: return
         _fullscreen.value = null
@@ -544,9 +544,9 @@ class UserBrowser private constructor(private val app: Context) {
         (f.view.parent as? ViewGroup)?.removeView(f.view)
     }
 
-    // ---------- 清除浏览数据 ----------
+    // ---------- Clear browsing data ----------
 
-    /** 清掉选中的浏览数据。网站数据会退出所有网站,包括 Vexia Zovex 办事时用的那些。 */
+    /** 清掉选Medium的浏览Data。网站Data会退出所有网站,Package括 Vexia Zovex 办事时用的那些。 */
     fun clearBrowsingData(history: Boolean, siteData: Boolean, cache: Boolean) {
         if (history) recent.clear()
         if (siteData) {
@@ -560,26 +560,26 @@ class UserBrowser private constructor(private val app: Context) {
             loginFor.keys.forEach { loginFor[it] = null }
             refresh()
         }
-        // 缓存整个网页配置共用:有开着的标签就用它清,没有(从设置页清时)临时开一个
+        // 缓存整个WebConfiguring共用:有开着的标签就用它清,None(从Settings页清时)临时开一个
         if (cache) WebSites.clearCache(app, listOfNotNull(tab?.view) + openTabs.map { it.view })
     }
 
-    // 交给任务的标签:不再是这里的(视图已由任务挂到它的网页显示上),环境换回 App(不留着界面)
+    // 交给任务的标签:不再是这里的(视图已由任务挂到它的WebShowUp),环境Use回 App(不留着界面)
     private fun handedOff(t: WebTab) {
         wrapper.baseContext = app
         Log.i(TAG, "browser page ${t.id} handed to the task that borrowed it")
     }
 
-    // ---------- 在这一页上问 Vexia Zovex ----------
+    // ---------- 在这一页Up问 Vexia Zovex ----------
 
-    /** 此刻看着的这一页(给 Vexia Zovex 的说明用);没有打开的网页为 null。 */
+    /** 此刻看着的这一页(给 Vexia Zovex 的Speak明用);NoneOpen的Web为 null。 */
     fun pageInfo(): com.wangzan101.vexia_zovex.core.agent.AttachedPage.Page? {
         val url = currentUrl()?.takeIf { it.startsWith("http") } ?: return null
         val title = tab?.view?.title?.takeIf { it != url }.orEmpty().ifEmpty { _page.value?.title.orEmpty() }
         return com.wangzan101.vexia_zovex.core.agent.AttachedPage.Page(url, title)
     }
 
-    /** 读用户在页面上选中的字,交给 [onText](没选、读不到为 null)。 */
+    /** 读User在页面Up选Medium的字,交给 [onText](没选", "读不到为 null)。 */
     fun readSelection(onText: (String?) -> Unit) {
         val t = tab ?: return onText(null)
         t.view.evaluateJavascript(SELECTION_SCRIPT) { raw ->
@@ -588,19 +588,19 @@ class UserBrowser private constructor(private val app: Context) {
         }
     }
 
-    /** 用户在这一页上问了,页面借给对话 [conversationId] 接下来开跑的任务。 */
+    /** User在这一页Up问了,页面借给Conversations [conversationId] 接Down来开跑的任务。 */
     fun lend(conversationId: String) = loans.offer(conversationId)
 
-    /** 对话 [conversationId] 的任务 [runKey] 开跑时来取答应借给它的页面;没答应过、页面没了、已借出时为 null。 */
+    /** Conversations [conversationId] 的任务 [runKey] 开跑时来取答应借给它的页面;没答应过", "页面没了", "已借出时为 null。 */
     fun claim(conversationId: String, runKey: String): PageLoans.Loan<WebTab>? =
         loans.claim(conversationId, runKey, tab?.takeIf { !it.destroyed && !it.crashed })
 
-    /** 用户亲手摸了看着的页面(真实的触摸,不是 Vexia Zovex 自己发的输入)。 */
+    /** User亲手摸了看着的页面(真实的触摸,不是 Vexia Zovex 自己发的Input)。 */
     fun userTouched() {
         tab?.let(loans::touched)
     }
 
-    /** 回答页面弹框。 */
+    /** Answer页面弹框。 */
     fun answerDialog(accept: Boolean, text: String?) {
         tab?.dialogs?.answer(accept, text)
         _dialog.value = tab?.dialogs?.current
@@ -610,22 +610,22 @@ class UserBrowser private constructor(private val app: Context) {
         _notice.value = null
     }
 
-    /** 一处浏览器页(界面的一个实例上)要用的位置;交给 [openHost]、[setContainer]、[hostStarted]、[closeHost]。 */
+    /** 一处Browser页(界面的一个实例Up)要用的Location;交给 [openHost]", "[setContainer]", "[hostStarted]", "[closeHost]。 */
     fun newHost(activity: Context): PageHosts.Host<ViewGroup, Context> = PageHosts.Host(activity)
 
-    /** 这一处进了浏览器页。 */
+    /** 这一处进了Browser页。 */
     fun openHost(host: PageHosts.Host<ViewGroup, Context>) {
         hosts.open(host)
         place()
     }
 
-    /** 这一处回到了前台:网页视图挂到它这里。 */
+    /** 这一处回到了前台:Web视图挂到它这里。 */
     fun hostStarted(host: PageHosts.Host<ViewGroup, Context>) {
         hosts.started(host)
         place()
     }
 
-    /** 这一处给网页留的容器有了([container])或没了(null)。 */
+    /** 这一处给Web留的容器有了([container])or没了(null)。 */
     fun setContainer(host: PageHosts.Host<ViewGroup, Context>, container: ViewGroup?) {
         val old = host.container
         hosts.setContainer(host, container)
@@ -634,8 +634,8 @@ class UserBrowser private constructor(private val app: Context) {
     }
 
     /**
-     * 这一处离开了浏览器页。是最后一处、又不是转屏([keepPage] 为 false)时算离开([leave]:标签留着,视图摘下);
-     * 不是最后一处时网页留给别处(视图换到别处去)。
+     * 这一处Leave了Browser页。是Last一处", "又不是转屏([keepPage] 为 false)时算Leave([leave]:标签留着,视图摘Down);
+     * 不是Last一处时Web留给别处(视图Use到别处去)。
      */
     fun closeHost(host: PageHosts.Host<ViewGroup, Context>, keepPage: Boolean) {
         host.container?.removeAllViews()
@@ -643,7 +643,7 @@ class UserBrowser private constructor(private val app: Context) {
     }
 
     /**
-     * 把网页视图挂到该挂的那一处([PageHosts.target]),环境换成那一处的界面;没有能挂的地方时摘下,环境换回 App
+     * 把Web视图挂到该挂的那一处([PageHosts.target]),环境Use成那一处的界面;None能挂的地方时摘Down,环境Use回 App
      * (不留着旧界面)。
      */
     private fun place() {
@@ -671,14 +671,14 @@ class UserBrowser private constructor(private val app: Context) {
             builtInZoomControls = true
             displayZoomControls = false
         }
-        // 用户亲手看、亲手点:电脑版也不定死缩放,能双指放大
+        // User亲手看", "亲手点:Desktop也不定死缩放,能双指放Large
         t.devtools.setHandOperated(t)
         t.devtools.setModePolicy(t) { host ->
             BrowserIdentity.mobile(loginForVexiaZovex = loginFor[t] != null, agentMobile = t.devtools.agentWantsMobile(host), userDesktop = modes.isDesktop(host))
         }
         t.view.setFindListener { active, matches, _ ->
             if (t === tab) {
-                // activeMatchOrdinal 从 0 数;界面显示从 1 数,0 处时显示 0
+                // activeMatchOrdinal 从 0 数;界面Show从 1 数,0 处时Show 0
                 _find.value = _find.value.copy(
                     matches = matches.coerceAtLeast(0),
                     index = findMatchIndex(active, matches),
@@ -707,7 +707,7 @@ class UserBrowser private constructor(private val app: Context) {
             if (tab === this@UserBrowser.tab) refresh()
         }
 
-        /** 主文档开始换页:这一页上还没读完的 blob:/data: 下载不必再接着读。 */
+        /** 主文档FromUse页:这一页Up还没读完的 blob:/data: Download不必再接着读。 */
         override fun onNavigationStarted(tab: WebTab) {
             cancelLocalDownloads(tab)
         }
@@ -743,7 +743,7 @@ class UserBrowser private constructor(private val app: Context) {
             }
         }
 
-        /** 用户自己看的这个标签要选文件:交给界面弹系统选择器。 */
+        /** User自己看的这个标签要Choose file:交给界面弹系统Choose器。 */
         override fun onFileChooser(tab: WebTab, callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {
             if (tab !== this@UserBrowser.tab) return false
             val previous = _filePick.value
@@ -752,10 +752,10 @@ class UserBrowser private constructor(private val app: Context) {
             return true
         }
 
-        /** 用户自己看的这个标签要摄像头、麦克风等:交给界面问用户。 */
+        /** User自己看的这个标签要Camera", "Microphone等:交给界面问User。 */
         override fun onPermissionRequest(tab: WebTab, request: PermissionRequest): Boolean {
             if (tab !== this@UserBrowser.tab) return false
-            // 只接摄像头和麦克风;MIDI、受保护媒体这些照旧拒绝
+            // 只接Camera and microphone;MIDI", "受保护媒体这些照旧Refuse
             if (request.resources.none { it == PermissionRequest.RESOURCE_AUDIO_CAPTURE || it == PermissionRequest.RESOURCE_VIDEO_CAPTURE }) return false
             mediaPermissions.replace(request.origin.toString(), request)?.value?.deny()
             return true
@@ -765,7 +765,7 @@ class UserBrowser private constructor(private val app: Context) {
             pagePermission.value?.takeIf { it.value === request }?.let { mediaPermissions.take(it.id) }
         }
 
-        /** 用户自己看的这个标签要定位:交给界面问用户。 */
+        /** User自己看的这个标签要定位:交给界面问User。 */
         override fun onGeolocationRequest(tab: WebTab, origin: String?, callback: GeolocationPermissions.Callback): Boolean {
             if (tab !== this@UserBrowser.tab || origin.isNullOrBlank()) return false
             geoPermission.value?.let { answerGeolocation(it.id, false) }
@@ -798,15 +798,15 @@ class UserBrowser private constructor(private val app: Context) {
             if (loans.current?.tab === tab) _notice.value = tr(R.string.browser_blocked_app_link) else appLink(link)
         }
 
-        /** 页面自己触发的下载:http(s) 交给系统下载(或带 Cookie 由应用下载);blob: 让页面读出;data: 直接解。 */
+        /** 页面自己触发的Download:http(s) 交给系统Download(or带 Cookie 由ApplyDownload);blob: 让页面读出;data: 直接解。 */
         override fun onDownload(tab: WebTab, url: String, userAgent: String, contentDisposition: String?, mime: String?) {
-            // 协议名大小写统一后再分流:判类型、判 Cookie、交给系统下载用同一个地址
+            // 协议名LargeSmall写统一后再分流:判类型", "判 Cookie", "交给系统Download用同一个Address
             val target = PageDownloads.normalized(url)
             val kind = PageDownloads.kind(target) ?: run {
                 if (tab === this@UserBrowser.tab) _notice.value = tr(R.string.browser_download_failed_start)
                 return
             }
-            // 本地读取先挂上再放协程跑,挂完才可能被取消:免得刚记上就已经结束、留下一条没用的记录
+            // 本地Read先挂Up再放协程跑,挂完才可能被Cancel:免得刚记Up就已经Until", "留Down一条没用的Records
             val job = if (kind == PageDownloads.Kind.WEB) null else {
                 scope.launch(start = CoroutineStart.LAZY) {
                     localSlots.withPermit {
@@ -851,9 +851,9 @@ class UserBrowser private constructor(private val app: Context) {
         }
 
         /**
-         * 页面要开新窗口(target=_blank、window.open):只认用户点出来的。新窗口是标签列表里紧挨着当前页的一个新标签,切过去;
-         * 弹窗里还能再开弹窗。打开它的那一页留着([openers]):「用第三方账号登录」这类弹窗登录完要把结果交回打开它的页面,
-         * 页面没了就停在白屏。弹窗关掉自己,或在弹窗里退无可退时,回到打开它的那一页。
+         * 页面要开New窗口(target=_blank", "window.open):只认User点出来的。New窗口是标签列表里紧挨着Current页的一个New标签,切过去;
+         * 弹窗里还能再开弹窗。Open它的那一页留着([openers]):「用第三方AccountSign in」这类弹窗Sign in完要把结果交回Open它的页面,
+         * 页面没了就停在白屏。弹窗关掉自己,or在弹窗里退None可退时,回到Open它的那一页。
          */
         override fun onCreateWindow(tab: WebTab, isUserGesture: Boolean, resultMsg: Message): Boolean {
             if (!isUserGesture || tab !== this@UserBrowser.tab) return false
@@ -871,7 +871,7 @@ class UserBrowser private constructor(private val app: Context) {
             loginFor[popup] = null
             this@UserBrowser.tab = popup
             place()
-            // 借给任务的是看得见的那一个:跟着换成弹出的窗口
+            // 借给任务的是看得见的那一个:跟着Use成弹出的窗口
             loans.swapped(tab, popup)
             publishTabs()
             return true
@@ -884,14 +884,14 @@ class UserBrowser private constructor(private val app: Context) {
     }
 
     /**
-     * 读一个本地(blob:、data:)下载并保存;标签在这期间关掉、换了主文档或交给任务时,
-     * 等到读的这一步回来发现标签已作废,就不保存(取消已由 [cancelLocalDownloads] 发出)。
+     * 读一个本地(blob:", "data:)Download并Save;标签在这期间关掉", "Use了主文档or交给任务时,
+     * 等到读的这一步回来发现标签已作废,就不Save(Cancel已由 [cancelLocalDownloads] Send)。
      */
     private suspend fun localSave(
         tab: WebTab, kind: PageDownloads.Kind, url: String, contentDisposition: String?, mime: String?,
     ): PageDownloads.LocalSave = coroutineScope {
         val script = scripts[tab] ?: return@coroutineScope PageDownloads.LocalSave(null)
-        // blob: 先开始读、同时取名:不为取名耽搁读取
+        // blob: 先From读", "同时取名:不为取名耽搁Read
         val read = if (kind == PageDownloads.Kind.BLOB) async { script.readBlob(url, PageDownloads.MAX_BYTES) } else null
         val pageName = script.downloadName(url)
         if (tab.destroyed || tab.crashed) return@coroutineScope PageDownloads.LocalSave(null).also { read?.cancel() }
@@ -905,7 +905,7 @@ class UserBrowser private constructor(private val app: Context) {
         }
     }
 
-    /** 提示只落在发起下载的那个标签还看着的时候,免得串到别的标签上。 */
+    /** Notes只落在发起Download的那个标签还看着的时候,免得串到别的标签Up。 */
     private fun noticeFor(tab: WebTab, saved: PageDownloads.LocalSave) {
         if (tab !== this.tab) return
         _notice.value = when {
@@ -915,27 +915,27 @@ class UserBrowser private constructor(private val app: Context) {
         }
     }
 
-    /** 本地下载结束(完成、失败或被取消)后去掉它在 [tab] 名下的记录。 */
+    /** 本地DownloadUntil(Done", "Erroror被Cancel)后去掉它在 [tab] 名Down的Records。 */
     private fun settled(tab: WebTab, job: Job) {
         val jobs = localDownloads[tab] ?: return
         jobs -= job
         if (jobs.isEmpty()) localDownloads.remove(tab)
     }
 
-    /** 标签关掉、换了主文档或交给任务时:取消它还没做完的本地读取,别在后台白读、也别再保存。 */
+    /** 标签关掉", "Use了主文档or交给任务时:Cancel它还没做完的本地Read,别在Background白读", "也别再Save。 */
     private fun cancelLocalDownloads(t: WebTab) {
         localDownloads.remove(t)?.forEach { it.cancel() }
     }
 
-    /** 标签不再归这里(关掉、交给任务):取消本地下载,丢掉它的页面脚本。 */
+    /** 标签不再归这里(关掉", "交给任务):Cancel本地Download,丢掉它的页面Script。 */
     private fun release(t: WebTab) {
         cancelLocalDownloads(t)
         scripts.remove(t)
     }
 
     /**
-     * 页面脚本多在加载完后才画出账号区:停一会儿再看登录状态;还在加载或地址变了就再等,至多几次。
-     * 登记表里有的网站按看到的记上或去掉;没有的只在看出已登录时记上(用户在这里登录了新网站)。
+     * 页面Script多在加载完后才画出Account区:停一会儿再看Sign inStatus;还在加载orAddress变了就再等,至多几次。
+     * 登记表里有的网站按看到的记Upor去掉;None的只在看出Signed in时记Up(User在这里Sign in了New网站)。
      */
     private fun scheduleProbe(t: WebTab, attempt: Int) {
         probes.remove(t)?.let(main::removeCallbacks)
@@ -956,7 +956,7 @@ class UserBrowser private constructor(private val app: Context) {
                     state == LoginState.SignedIn -> sites.markLoggedIn(host)
                     else -> Unit
                 }
-                // 「给 Vexia Zovex 登录」时自己看出登录好了:告诉用户一声(横幅随登录状态收起)
+                // 「给 Vexia Zovex Sign in」时自己看出Signed in:告诉User一声(横幅随Sign inStatusCollapse)
                 if (login != null && !wasIn && state == LoginState.SignedIn && BrowserFavorites.siteKey(host) == BrowserFavorites.siteKey(login)) {
                     _notice.value = LOGGED_IN_NOTICE
                 }
@@ -967,7 +967,7 @@ class UserBrowser private constructor(private val app: Context) {
         main.postDelayed(run, PROBE_DELAY_MS)
     }
 
-    /** 页面加载完后读网站名(页面声明的网站名或标题),记进 [looks]。 */
+    /** 页面加载完后读网站名(页面声明的网站名orTitle),记进 [looks]。 */
     private fun readName(t: WebTab, url: String) {
         val host = WebUrlPolicy.host(url) ?: return
         if (AddressInput.searchQuery(url, searchEngine.choices.value.all) != null) return
@@ -986,18 +986,18 @@ class UserBrowser private constructor(private val app: Context) {
         private const val PROBE_DELAY_MS = 1_500L
         private const val PROBE_RETRIES = 3
         private const val CONFIRM_WAIT_MS = 2_500L
-        /** 同时读几个本地下载(见 [localSlots])。 */
+        /** 同时读几个本地Download(见 [localSlots])。 */
         private const val LOCAL_DOWNLOAD_SLOTS = 2
-        /** 收下的网站图标至少这么大,存的时候至多这么大(像素)。 */
+        /** 收Down的网站图标至少这么Large,存的时候至多这么Large(像素)。 */
         private const val MIN_ICON_PX = 16
         private const val MAX_ICON_PX = 128
         val LOGGED_IN_NOTICE: String get() = tr(R.string.browser_logged_in)
-        /** 页面上选中的字(含输入框里选中的那段)。 */
+        /** 页面Up选Medium的字(含Input框里选Medium的那段)。 */
         private const val SELECTION_SCRIPT = "(function(){var s=window.getSelection();var t=s?String(s):'';" +
             "var a=document.activeElement;if(!t&&a&&typeof a.selectionStart==='number'&&a.type!=='password')" +
             "t=String(a.value||'').substring(a.selectionStart,a.selectionEnd);return t;})()"
 
-        /** 进程里已经有的那一份;还没打开过浏览器页为 null(不为它建一份)。 */
+        /** 进程里已经有的那一份;还没Open过Browser页为 null(不为它建一份)。 */
         fun existing(): UserBrowser? = instance
 
         @Volatile private var instance: UserBrowser? = null

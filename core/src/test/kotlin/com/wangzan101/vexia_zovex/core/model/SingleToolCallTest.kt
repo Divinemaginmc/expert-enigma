@@ -16,8 +16,8 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * 调用方声明每轮只执行一个工具调用时,三种协议都请求关掉并行调用;没声明、没带工具时不发;
- * 服务端 400 点名不认这个字段时去掉重发,这个模型之后都不带。
+ * Calls方声明每轮只执行一个Tool calling时,三种协议都请求关掉并行Calls;没声明", "没带Tools时不发;
+ * Server端 400 点名不认这个字段时去掉Resend,这个Model之后都Don’t send。
  */
 class SingleToolCallTest {
     private lateinit var server: MockWebServer
@@ -27,19 +27,19 @@ class SingleToolCallTest {
 
     private val caps = Capabilities(true, false, 128000, false)
     private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.User))
-    private val tools = listOf(ToolSpec("phone_tap", "d", """{"type":"object"}"""))
-    private val parallelReadTools = listOf(ToolSpec("web_search", "read-only", """{"type":"object"}"""))
+    private val tools = listOf(ToolSpec("phone_tap", "d", " ""{"type":"object"}" ""))
+    private val parallelReadTools = listOf(ToolSpec("web_search", "read-only", " ""{"type":"object"}" ""))
     private fun base() = server.url("/v1").toString().trimEnd('/')
     private fun sent(): JsonObject = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
     private fun json(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
     private fun rejected(field: String) =
-        MockResponse().setResponseCode(400).setBody("""{"error":{"message":"Unrecognized request argument: $field","param":"$field"}}""")
+        MockResponse().setResponseCode(400).setBody(" ""{"error":{"message":"Unrecognized request argument: $field","param":"$field"}}" "")
 
     private suspend fun <T> single(block: suspend () -> T): T = withContext(SingleToolCall()) { block() }
 
     @Test fun parallelReadOfferKeepsProviderDefaultAndSingleContextStillDisablesIt() = runTest {
         val m = OpenAiCompatModel(base(), "sk", "m", caps, OkHttpClient())
-        val okBody = """{"choices":[{"message":{"content":"a"}}]}"""
+        val okBody = " ""{"choices":[{"message":{"content":"a"}}]}" ""
 
         server.enqueue(json(okBody))
         m.complete("s", user, parallelReadTools)
@@ -52,7 +52,7 @@ class SingleToolCallTest {
 
     @Test fun openAiCompatSendsParallelFalseAndDropsItWhenRejected() = runTest {
         val m = OpenAiCompatModel(base(), "sk", "m", caps, OkHttpClient())
-        val okBody = """{"choices":[{"message":{"content":"a"}}]}"""
+        val okBody = " ""{"choices":[{"message":{"content":"a"}}]}" ""
 
         server.enqueue(json(okBody))
         m.complete("s", user, tools)
@@ -73,7 +73,7 @@ class SingleToolCallTest {
 
     @Test fun anthropicSendsDisableParallelAndDropsItWhenRejected() = runTest {
         val m = AnthropicModel(server.url("/").toString().trimEnd('/'), "sk-ant", "claude-x", caps, OkHttpClient())
-        val okBody = """{"content":[{"type":"text","text":"a"}],"stop_reason":"end_turn"}"""
+        val okBody = " ""{"content":[{"type":"text","text":"a"}],"stop_reason":"end_turn"}" ""
 
         server.enqueue(json(okBody))
         m.complete("s", user, tools)
@@ -94,7 +94,7 @@ class SingleToolCallTest {
     @Test fun responsesSendsParallelFalseAndDropsItWhenRejected() = runTest {
         val m = ResponsesModel(base(), BearerToken.fixed("k"), "gpt-x", caps, OkHttpClient())
         fun done() = MockResponse().setHeader("Content-Type", "text/event-stream")
-            .setBody("""data: {"type":"response.completed","response":{"status":"completed"}}""" + "\n\n")
+            .setBody(" ""data: {"type":"response.completed","response":{"status":"completed"}}" "" + "\n\n")
 
         server.enqueue(done())
         m.complete("s", user, tools)

@@ -61,8 +61,8 @@ import com.wangzan101.vexia_zovex.settings.ui.StatusCopy
 import com.wangzan101.vexia_zovex.ui.MarkdownText
 
 /**
- * 要你动手的几张卡片(接管、同意一次、暂停)上按钮落到哪件任务:聊天页自己的一问一答用 [of],
- * 正在办的一件事(按它的编号)由主聊天的问题卡给,点了只作用于那一件。
+ * 要You动手的几张卡片(接管", "Approve一次", "Pause)Up按钮落到哪件任务:Chat页自己的一问一答用 [of],
+ * 正On it的一件事(按它的编号)由主Chat的问题卡给,点了只作用于那一件。
  */
 internal class NeedOps(
     val cancel: () -> Unit, val resume: () -> Unit, val takeOver: () -> Unit, val handBack: () -> Unit,
@@ -75,7 +75,7 @@ internal class NeedOps(
     }
 }
 
-/** 接管、同意一次、暂停这三张卡片;[title] 给了就盖过默认标题(主聊天的问题卡带上这件事的名字)。其余状态不画。 */
+/** 接管", "Approve一次", "Pause这三张卡片;[title] 给了就盖过DefaultTitle(主Chat的问题卡带Up这件事的Name)。其余Status不画。 */
 @Composable
 internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: NeedOps, title: String? = null) {
     when (status) {
@@ -84,7 +84,7 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
             val heading = title ?: if (label != null) stringResource(R.string.takeover_title_reason, stringResource(label)) else stringResource(R.string.takeover_title)
             val handedOver = stage == Takeover.Stage.HandedOver
             val text = if (handedOver) stringResource(R.string.takeover_handed_over_hint) else status.message
-            // 付款的商品、金额、地址单独成行:这张卡片就是付款前的确认
+            // Pay的商品", "金额", "Address单独成行:这张卡片就是Pay前的确认
             val body = listOfNotNull(text, StatusCopy.paymentLines(status.item, status.amount, status.address)).joinToString("\n")
             NeedCard(heading, body, footer = { TextLink(stringResource(R.string.action_cancel_task), ops.cancel) }) {
                 if (handedOver) {
@@ -96,7 +96,7 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
                 }
             }
         }
-        // 花钱的操作每次只同意这一次;其余([ExchangeStatus.NeedsConfirmation.taskWide])还能这次任务内同类都同意
+        // 花钱的Actions每次Approve just this once;其余([ExchangeStatus.NeedsConfirmation.taskWide])还能这次任务内同类都Approve
         is ExchangeStatus.NeedsConfirmation -> NeedCard(status.title, status.body + "\n" + ConfirmationCopy.NOTE) {
             CardButton(stringResource(R.string.chat_refuse), onClick = { ops.decline(status.key) })
             if (status.taskWide) CardButton(stringResource(R.string.confirm_allow_task), onClick = { ops.approveForTask(status.key) })
@@ -121,16 +121,16 @@ fun takeoverReasonLabel(reason: String): Int? = when (reason) {
 }
 
 /**
- * 一轮直接开跑的任务办完后的回话(和前台的回话同一种灰块,没有头、没有尾部按钮,短的贴字宽):办好了是回答,
- * 没办成是原因,停下是补上的交代(还在写时一行小字)。在办时不画:进度和要你处理的事都在任务卡片里([TaskCard])。
- * 长按整块回答弹菜单;复制、引用的只是回答的字。
+ * 一轮直接开跑的任务办完后的回话(和前台的回话同一种灰块,None头", "None尾部按钮,短的贴字宽):Done是Answer,
+ * Could not finish it是原因,Stop是补Up的交代(还在写时一行Small字)。On it时不画:进度和Needs you的事都在任务卡片里([TaskCard])。
+ * Long-pressing整块Answer弹Menu;Copy", "Quoted的只是Answer的字。
  */
 @Composable
 internal fun TurnReply(
     status: ExchangeStatus,
-    /** 回答的长按菜单认这一条用的(见 [MessageArea])。 */
+    /** Answer的Long-pressingMenu认这一条用的(见 [MessageArea])。 */
     key: String,
-    /** 回答里的 /workspace 引用卡片点开要走这个对话的工作区。 */
+    /** Answer里的 /workspace Quoted卡片点开要走这个Chat workspaces。 */
     conversationId: String?,
 ) {
     val text = when (status) {
@@ -170,7 +170,7 @@ internal fun TurnReply(
     }
 }
 
-/** 这一轮生成的音频:名字/稿子开头、时长、播放/停止;点整张卡播放,再点停止。 */
+/** 这一轮Generate的Audio:Name/稿子开头", "时长", "Play/Stop;点整张卡Play,再点Stop。 */
 @Composable
 internal fun GeneratedAudioCards(audios: List<com.wangzan101.vexia_zovex.core.agent.GeneratedAudio>, vm: ChatViewModel, owner: String? = null) {
     val playback by vm.voice.collectAsState()
@@ -205,7 +205,7 @@ internal fun GeneratedAudioCards(audios: List<com.wangzan101.vexia_zovex.core.ag
     }
 }
 
-/** 这一轮生成的视频:首帧封面、时长、点开用系统播放器。文件在 [owner] 那条对话的工作区里(null 为当前对话)。 */
+/** 这一轮Generate的Video:首帧封面", "时长", "点开用系统Play器。Files在 [owner] 那条Chat workspaces里(null 为CurrentConversations)。 */
 @Composable
 internal fun GeneratedVideoCards(videos: List<com.wangzan101.vexia_zovex.core.agent.GeneratedVideo>, vm: ChatViewModel, owner: String? = null) {
     val c = VexiaZovexTheme.colors
@@ -251,14 +251,14 @@ private fun secondsLabel(ms: Long): String {
     return "%d:%02d".format(total / 60, total % 60)
 }
 
-/** 终态后旧现场已经释放:两个按钮都开新运行,区别只是是否沿用摘要里的已确认进度。 */
+/** 终态后旧现场已经释放:两个按钮都开New运行,区别只是是否沿用摘要里的已确认进度。 */
 
-/** 为 true 时 [NeedCard] 画在任务卡里面:不再自带白卡,改成一块浅橙底([deskTaskCards] 里那件事自己在问)。 */
+/** 为 true 时 [NeedCard] 画在任务卡里面:不再自带白卡,Change成一块浅橙底([deskTaskCards] 里那件事自己在问)。 */
 internal val LocalNeedInline = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /**
- * 「需要你」卡片(要你处理、提问、确认、暂停、锁屏、被拦下):白卡,标题前一个橙色圆点,下面说明;
- * [options] 是一列可点的答案;按钮并排,次要的在左(浅色)、主要的在右(蓝色);[footer] 在最下面。
+ * 「需要You」卡片(Needs you", "提问", "确认", "Pause", "锁屏", "被拦Down):白卡,Title前一个橙色圆点,Down面Speak明;
+ * [options] 是一列可点的答案;按钮并排,次要的在Left(浅色)", "主要的在Right(Blue);[footer] 在最Down面。
  */
 @Composable
 internal fun NeedCard(
@@ -308,7 +308,7 @@ internal fun TextLink(text: String, onClick: () -> Unit) {
     Text(text, Modifier.clip(VexiaZovexShapes.Pill).clickable(onClick = onClick).padding(4.dp), style = VexiaZovexType.Caption, color = VexiaZovexTheme.colors.ink3)
 }
 
-/** 任务交给用户的文件:小卡片,名字、大小,存到了手机的再写存放处;点了能看的在 App 里打开([FileViewer]),其余交给系统里能打开它的 App。 */
+/** 任务交给User的Files:Small卡片,Name", "LargeSmall,存到了Phone的再写存放处;点了能看的在 App 里Open([FileViewer]),其余交给系统里能Open它的 App。 */
 @Composable
 internal fun FileCards(files: List<SharedFile>) {
     val context = LocalContext.current
@@ -328,8 +328,8 @@ internal fun FileCards(files: List<SharedFile>) {
                 Column(Modifier.weight(1f)) {
                     Text(f.name, style = FileName, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        // 放在对话里的(没存到手机)只写大小
-                        listOf(ChatViewModel.sizeLabel(f.size), f.savedAs.substringBeforeLast('/', "")).filter { it.isNotEmpty() }.joinToString(" · "),
+                        // 放在Conversations里的(Couldn\'t save to the phone)只写LargeSmall
+                        listOf(ChatViewModel.sizeLabel(f.size), f.savedAs.substringBeforeLast('/', " ")).filter { it.isNotEmpty() }.joinToString(" · "),
                         style = FileMeta, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -341,4 +341,4 @@ internal fun FileCards(files: List<SharedFile>) {
 
 private fun openShared(context: Context, f: SharedFile) = FileViewer.open(context, Uri.parse(f.uri), f.name)
 
-// ---------- 输入栏 ----------
+// ---------- Input栏 ----------

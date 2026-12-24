@@ -19,7 +19,7 @@ import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import java.util.Locale
 
-/** 自包含 HTML：内联样式、严格 CSP、无脚本，资产只使用包内相对地址。 */
+/** 自Package含 HTML：内联样式", "严格 CSP", "NoneScript，资产只UsePackage内相对Address。 */
 class HtmlExportBackend(private val labels: ExportLabels = ExportLabels.English) : ExportBackend {
     override val extension = "html"
 
@@ -144,8 +144,8 @@ class HtmlExportBackend(private val labels: ExportLabels = ExportLabels.English)
 
     private fun step(out: Appendable, step: ToolStep) {
         val tool = step.tool?.takeIf { it.isNotBlank() }?.let { " · <code>${HtmlText.escape(it)}</code>" }.orEmpty()
-        val duration = if (step.durationMs > 0) " · ${step.durationMs} ms" else ""
-        val error = if (step.isError) " · ${HtmlText.escape(labels.toolError)}" else ""
+        val duration = if (step.durationMs > 0) " · ${step.durationMs} ms" else " "
+        val error = if (step.isError) " · ${HtmlText.escape(labels.toolError)}" else " "
         val title = HtmlText.escape(String.format(Locale.ROOT, labels.step, step.step))
         out.appendLine("<details class=\"tool\"><summary>$title$tool$duration$error</summary>")
         step.note?.takeIf { it.isNotBlank() }?.let { out.appendLine("<p>${HtmlText.escape(it)}</p>") }
@@ -170,7 +170,7 @@ class HtmlExportBackend(private val labels: ExportLabels = ExportLabels.English)
     }
 
     private companion object {
-        const val CSS = """
+        const val CSS = " ""
 :root{color-scheme:light dark;--bg:#fff;--fg:#1b1b1f;--muted:#61616b;--line:#ddd;--accent:#3d6b5c;--code:#f5f5f7}
 @media (prefers-color-scheme:dark){:root{--bg:#121214;--fg:#ececf1;--muted:#a7a7b0;--line:#33333a;--accent:#8bc3b0;--code:#1e1e23}}
 *{box-sizing:border-box}
@@ -197,6 +197,6 @@ details.tool{border:1px solid var(--line);border-radius:8px;padding:8px 12px;mar
 details.tool summary{cursor:pointer;color:var(--muted)}
 .warnings{border-top:1px solid var(--line);margin-top:24px;padding-top:12px;color:var(--muted)}
 @media print{:root{--bg:#fff;--fg:#000;--muted:#444;--line:#bbb;--code:#f2f2f2}body{font-size:11pt}main{max-width:none;padding:0}.turn{break-inside:avoid}.markdown pre,.tool pre{white-space:pre-wrap}details.tool{break-inside:avoid}}
-"""
+" ""
     }
 }

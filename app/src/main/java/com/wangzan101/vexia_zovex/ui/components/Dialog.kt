@@ -30,8 +30,8 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexRadius
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 
 /**
- * App 内统一弹窗：保留调用方的内容、动作和测试标识，只统一容器、正文层级与操作区。
- * 操作仍由调用方提供；这里只给它们一致的浅色底、圆角和排布，不把确认逻辑收进组件。
+ * App 内统一弹窗：保留Calls方的Content", "动作和Test标识，只统一容器", "正文层级与Actions区。
+ * Actions仍由Calls方提供；这里只给它们一致的浅色底", "圆角和排布，不把确认逻辑收进组件。
  */
 @Composable
 fun VexiaZovexDialog(
@@ -68,7 +68,7 @@ fun VexiaZovexDialog(
             if (actions != null) {
                 actions()
             } else {
-                // 操作区不用强调色:两个按钮同一浅灰底,确认用正文色加粗,取消用次要色;调用方自己给的颜色(如删除的红)照旧
+                // Actions区NoneAccent color:两个按钮同一浅灰底,确认用正文色加粗,Cancel用次要色;Calls方自己给的颜色(如Delete的红)照旧
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (dismissButton != null) {
                         DialogAction(Modifier.weight(1f), c.fill, c.ink2, androidx.compose.ui.text.font.FontWeight.Normal) { dismissButton() }
@@ -93,20 +93,20 @@ private fun DialogAction(
 ) {
     val shape = VexiaZovexShapes.Button
     val scheme = androidx.compose.material3.MaterialTheme.colorScheme
-    // 整块都是按钮:把块的大小当最小尺寸交给里面的按钮,让它撑满,点块上任何地方都算
+    // 整块都是按钮:把块的LargeSmall当最Small尺寸交给里面的按钮,让它撑满,点块Up任何地方都算
     Box(
         modifier.heightIn(min = 44.dp).background(background, shape).clip(shape),
         contentAlignment = Alignment.Center,
         propagateMinConstraints = true,
     ) {
-        // TextButton 取 primary 做文字色;这里换成中性色
+        // TextButton 取 primary 做Text色;这里Use成Medium性色
         androidx.compose.material3.MaterialTheme(colorScheme = scheme.copy(primary = ink)) {
             CompositionLocalProvider(LocalTextStyle provides VexiaZovexType.Body.copy(fontWeight = weight)) { content() }
         }
     }
 }
 
-/** 通知型弹窗的正文和回答使用同一套 Markdown 排版，不把原始标记直接交给用户。 */
+/** Notifications型弹窗的正文和AnswerUse同一套 Markdown 排版，不把原始Mark直接交给User。 */
 @Composable
 fun VexiaZovexNoticeDialog(
     message: String,

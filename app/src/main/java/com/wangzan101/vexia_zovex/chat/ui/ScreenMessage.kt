@@ -53,7 +53,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 
-/** 用户发来的屏幕在界面上的说法(对话页、卡片、截屏按钮共用)。 */
+/** User发来的屏幕在界面Up的Speak法(Conversations页", "卡片", "截屏按钮共用)。 */
 object ScreenCopy {
     val TAG: String get() = tr(R.string.screen_tag)
     val BLOCKED: String get() = tr(R.string.screen_blocked)
@@ -63,15 +63,15 @@ object ScreenCopy {
 
     fun clock(at: Long, zone: ZoneId = ZoneId.systemDefault()): String = ClockFormat.clock(at, zone)
 
-    /** 截图下面那一行:「你此刻的屏幕 · 设置 · 19:42」。 */
+    /** ScreenshotDown面那一行:「Your screen right now · Settings · 19:42」。 */
     fun tag(screen: UserScreen): String = "$TAG · ${screen.app} · ${clock(screen.takenAt)}"
 
-    /** 附件条上的第二行:「设置 · 19:42」。 */
+    /** Attachments条Up的第二行:「Settings · 19:42」。 */
     fun detail(screen: UserScreen): String = "${screen.app} · ${clock(screen.takenAt)}"
 
     /**
-     * 用这句话称呼对话、写在列表里:附言;只发了屏幕时是「你此刻的屏幕」。引用的那几行([QuoteMessage])和网页说明([AttachedPage])不算。
-     * 不带屏幕的原样返回。
+     * 用这句话NicknameConversations", "写在列表里:附言;只发了屏幕时是「Your screen right now」。Quoted的那几行([QuoteMessage])和WebSpeak明([AttachedPage])不算。
+     * Don’t send屏幕的原样Back。
      */
     fun plain(raw: String): String {
         val text = QuoteMessage.words(AttachedPage.words(PageValues.plain(raw)))
@@ -80,18 +80,18 @@ object ScreenCopy {
     }
 }
 
-/** 界面上要画的一屏:说明和缩略图(读不到图时为 null)。 */
+/** 界面Up要画的一屏:Speak明和缩略图(读不到图时为 null)。 */
 class ShownScreen(val screen: UserScreen, val thumb: ImageBitmap?)
 
-/** 按对话和编号读一屏;读不到为 null。界面测试换成假的。 */
+/** 按Conversations和编号读一屏;读不到为 null。界面TestUse成假的。 */
 fun interface ScreenShots {
     suspend fun load(conversationId: String, id: String): ShownScreen?
 }
 
-/** 给了就用它读屏幕(测试);没给时读 App 里存下的那份。 */
+/** 给了就用它Reading the screen幕(Test);没给时读 App 里存Down的那份。 */
 val LocalScreenShots = staticCompositionLocalOf<ScreenShots?> { null }
 
-/** App 里存下的屏幕:说明从对话的工作区读,缩略图按要的宽度缩小后解码,解过的记着。 */
+/** App 里存Down的屏幕:Speak明从Chat workspaces读,缩略图按要的宽度缩Small后解码,解过的记着。 */
 private class StoredScreenShots(private val context: Context) : ScreenShots {
     override suspend fun load(conversationId: String, id: String): ShownScreen? = withContext(Dispatchers.IO) {
         val key = "$conversationId/$id"
@@ -107,10 +107,10 @@ private class StoredScreenShots(private val context: Context) : ScreenShots {
     }
 }
 
-/** 缩略图解到这么宽(像素)就够:对话页里最宽 110dp。 */
+/** 缩略图解到这么宽(像素)就够:Conversations页里最宽 110dp。 */
 private const val THUMB_PX = 360
 
-/** 截图解成缩略图(按 [THUMB_PX] 缩小着解,不解整张);解不开为 null。在后台线程调。 */
+/** Screenshot解成缩略图(按 [THUMB_PX] 缩Small着解,不解整张);解不开为 null。在Background线程调。 */
 fun screenThumbnail(bytes: ByteArray): ImageBitmap? = runCatching {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
@@ -119,7 +119,7 @@ fun screenThumbnail(bytes: ByteArray): ImageBitmap? = runCatching {
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
 }.getOrNull()
 
-/** 读一屏(在后台);还没读到、读不到时为 null。 */
+/** 读一屏(在Background);还没读到", "读不到时为 null。 */
 @Composable
 fun rememberShownScreen(conversationId: String?, id: String): ShownScreen? {
     val context = LocalContext.current
@@ -131,13 +131,13 @@ fun rememberShownScreen(conversationId: String?, id: String): ShownScreen? {
 }
 
 /**
- * 用户的一句话:带着屏幕时是截图缩略图([thumbWidth] 宽)和下面一行「你此刻的屏幕 · App · 时刻」,附言在下面另起一个气泡([bubble]);
- * 不让截图的页面是一行「没截到」;截图已经不在时只有那一行字。不带屏幕时就是 [bubble]。
+ * User的一句话:带着屏幕时是Screenshot缩略图([thumbWidth] 宽)和Down面一行「Your screen right now · App · 时刻」,附言在Down面另起一个气泡([bubble]);
+ * 不让Screenshot的页面是一行「没截到」;Screenshot已经不在时只有那一行字。Don’t send屏幕时就是 [bubble]。
  */
 @Composable
 fun UserMessage(conversationId: String?, raw: String, thumbWidth: Dp, modifier: Modifier = Modifier, bubble: @Composable (String) -> Unit) {
-    // 在浏览器页上对着一页问的:页面说明那几行不显示(对话页在上面另画「网页 · 网站」);只带着选中的字时显示那段字
-    // 小应用页面派的活：页面填进来的值前后那对看不见的标记去掉，复制出去也是原字（见 [PageValues]）
+    // 在Browser页Up对着一页问的:页面Speak明那几行不Show(Conversations页在Up面另画「Web · 网站」);只带着选Medium的字时Show那段字
+    // Mini apps页面派的活：页面填进来的Value前后那对看不见的Mark去掉，Copy出去也是原字（见 [PageValues]）
     val text = AttachedPage.parse(PageValues.plain(raw)).let { pg -> pg.words.ifEmpty { pg.page?.selection?.let { "“$it”" }.orEmpty() } }
     val p = UserScreenMessage.parse(text)
     if (!p.hasScreen) {
@@ -153,7 +153,7 @@ fun UserMessage(conversationId: String?, raw: String, thumbWidth: Dp, modifier: 
 private val ThumbShape = VexiaZovexShapes.Tile
 private val TagText = VexiaZovexType.Micro
 
-/** 一屏:缩略图和下面那一行;还没读到时先占着位置。 */
+/** 一屏:缩略图和Down面那一行;还没读到时先占着Location。 */
 @Composable
 private fun ScreenItem(shown: ShownScreen?, width: Dp) {
     val c = VexiaZovexTheme.colors
@@ -179,7 +179,7 @@ private fun ScreenItem(shown: ShownScreen?, width: Dp) {
     }
 }
 
-/** 截图缩略图:按图的宽高比,圆角细边;没有图时是同样大小的一块淡灰。 */
+/** Screenshot缩略图:按图的宽High比,圆角细边;None图时是同样LargeSmall的一块淡灰。 */
 @Composable
 fun ScreenThumb(thumb: ImageBitmap?, width: Dp, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
@@ -189,5 +189,5 @@ fun ScreenThumb(thumb: ImageBitmap?, width: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** 还没读到图时按常见手机屏的宽高比占位。 */
+/** 还没读到图时按常见Phone屏的宽High比占位。 */
 private const val DEFAULT_RATIO = 0.46f

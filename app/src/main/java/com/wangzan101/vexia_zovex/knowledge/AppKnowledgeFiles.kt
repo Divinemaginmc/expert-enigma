@@ -12,10 +12,10 @@ import java.io.File
 import java.util.UUID
 
 /**
- * App 知识补充的各个版本与阶段账本;待确认的(草稿)不会被知识库读取。每个 App 至多一份待确认的、只注入一份
- * ([AppKnowledgeTrial.inUse]):收下的修订试用期间顶替旧的那份,转正式才把旧的归档,被归档就换回旧的
- * (改动前的文件都留在 archive 里)。
- * 现在起草好直接收下进试用,界面上没有收下的地方;以前版本留下的草稿在打开时收下(见 [init])。
+ * App 知识补充的各个Versions与阶段账本;Unknown的(草稿)不会被知识库Read。每个 App 至多一份Unknown的", "只注入一份
+ * ([AppKnowledgeTrial.inUse]):收Down的修订试用期间顶替旧的那份,转正式才把旧的Archive,被Archive就Use回旧的
+ * (Change动前的Files都留在 archive 里)。
+ * Now起草OK直接收Down进试用,界面UpNone收Down的地方;以前Versions留Down的草稿在Open时收Down(见 [init])。
  */
 class AppKnowledgeFiles(dir: File) : AppKnowledgeDraftStore {
     private val root = File(dir, "knowledge/app-drafts")
@@ -24,9 +24,9 @@ class AppKnowledgeFiles(dir: File) : AppKnowledgeDraftStore {
     private val idPattern = Regex("[A-Za-z0-9_-]+")
 
     init {
-        // 以前的版本把草稿留着等用户在技能页收下,那一页现在没有了。升级前留下的照新规矩收下:
+        // 以前的Versions把草稿留着等User在Skills页收Down,那一页NowNone了。升级前留Down的照New规矩收Down:
         // 留着的话这个 App 的知识既不注入,也不会再为它起草(见 RunLearning.draftApps)。
-        // 过时的修订由 approve 归档,不生效。
+        // 过时的修订由 approve Archive,不Worked。
         all().filter { it.stage == AppKnowledgeStage.Draft }.forEach { approve(it.id) }
     }
 
@@ -67,7 +67,7 @@ class AppKnowledgeFiles(dir: File) : AppKnowledgeDraftStore {
         return true
     }
 
-    /** 试用的是注入的那份;转正式时它顶替过的旧版本一并归档,归档时旧版本自然换回来。 */
+    /** 试用的是注入的那份;转正式时它顶替过的旧Versions一并Archive,Archive时旧Versions自然Use回来。 */
     @Synchronized override fun recordTrial(appName: String, good: Boolean): AppKnowledgeDraft? {
         val rows = all()
         val old = AppKnowledgeTrial.inUse(rows, appName)?.takeIf { it.stage == AppKnowledgeStage.Trial } ?: return null
@@ -80,20 +80,20 @@ class AppKnowledgeFiles(dir: File) : AppKnowledgeDraftStore {
         return next
     }
 
-    /** 每个 App 注入的那份;旧版本起草的是带头部的整份 APP.md,只取正文。 */
+    /** 每个 App 注入的那份;旧Versions起草的是带头部的整份 APP.md,只取正文。 */
     @Synchronized override fun notes(): Map<String, LearnedNote> {
         val rows = all()
         return rows.map { it.appName }.distinct().mapNotNull { app -> AppKnowledgeTrial.inUse(rows, app) }
             .associate { row -> row.appName to LearnedNote(FrontMatter.parse(row.markdown).second.trim(), trial = row.stage == AppKnowledgeStage.Trial) }
     }
 
-    /** 修订起草时对着的那份已经不是现在注入的了(另一份修订先收下了):收下它会丢掉那一份。 */
+    /** 修订起草时对着的那份已经不是Now注入的了(另一份修订先收Down了):收Down它会丢掉那一份。 */
     private fun stale(draft: AppKnowledgeDraft, rows: List<AppKnowledgeDraft>) =
         draft.revises != AppKnowledgeTrial.inUse(rows, draft.appName)?.id
 
     /**
-     * 在用的那份变了(收下、归档、试用改了阶段)之后,对着别的那份起草的待确认修订再也收不下:归档,
-     * 免得它一直占着「每个 App 至多一份待确认的」,挡住这个 App 往后的草稿。
+     * In use的那份变了(收Down", "Archive", "试用Change了阶段)之后,对着别的那份起草的Unknown修订再也收不Down:Archive,
+     * 免得它一直占着「每个 App 至多一份Unknown的」,挡住这个 App 往后的草稿。
      */
     private fun archiveStale(appName: String) {
         val rows = all()
@@ -111,7 +111,7 @@ class AppKnowledgeFiles(dir: File) : AppKnowledgeDraftStore {
         }
         d.mkdirs()
         atomic(File(d, "APP.md"), row.markdown)
-        atomic(File(d, "meta.json"), Json.encodeToString(AppKnowledgeDraft.serializer(), row.copy(markdown = "")))
+        atomic(File(d, "meta.json"), Json.encodeToString(AppKnowledgeDraft.serializer(), row.copy(markdown = " ")))
     }
 
     private fun atomic(file: File, content: String) {

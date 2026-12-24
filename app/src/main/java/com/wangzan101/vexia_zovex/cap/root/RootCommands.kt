@@ -17,12 +17,12 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 /**
- * Agent 的 root 命令:经 `su -c` 以 root 跑,标准输出、标准错误分开收(各最多 1 MB),到时限结束。
- * 命令先编成 base64 再在 root 的 sh 里解开交给 `sh -c`:外层那一行总是合法的 sh,命令里的引号、换行原样到达,
- * 写错的命令由里层 sh 报错,和「su 拒绝了」分得开(外层先打一行标记,拿不到标记就是 su 没跑)。
- * Root 侧独立监督命令进程组。App 到时限或取消时关闭标准输入，通知 Root 侧结束进程组。
- * [allowed] 每次执行前都重新检查:任务装着端口时用户关掉设置,后面的调用也不能再启动 su。
- * [su] 给出 su 的完整路径(找不到为 null);su 没跑这条命令时经 [refused] 报出去(null 是 su 不在了),由设置那边记下并关掉这一项。
+ * Agent 的 Root command:经 `su -c` 以 root 跑,StandardOutput", "Standard错误分开收(各最多 1 MB),到时限Until。
+ * 命令先编成 base64 再在 root 的 sh 里解开交给 `sh -c`:外层那一行总是合法的 sh,命令里的引号", "Use行原样到达,
+ * 写错的命令由里层 sh 报错,和「su Refuse了」分得开(外层先打一行Mark,拿不到Mark就是 su 没跑)。
+ * Root 侧独立监督命令进程组。App 到时限orCancel时Turn offStandardInput，Notifications Root 侧Until进程组。
+ * [allowed] 每次执行前都重New检查:任务装着Port时User关掉Settings,后面的Calls也不能再启动 su。
+ * [su] 给出 su 的完整路径(找不到为 null);su 没跑这条命令时经 [refused] 报出去(null 是 su 不在了),由Settings那边Remember并关掉这一项。
  */
 class RootCommands(
     private val su: () -> String?,
@@ -30,7 +30,7 @@ class RootCommands(
     private val refused: (SuAnswer?) -> Unit,
 ) : RootPort {
     override suspend fun run(command: String, timeoutMs: Long): RootRun = runInterruptible(Dispatchers.IO) {
-        // 设置是任务运行期间也能改的;端口只是装配结果,不是长期有效的授权凭证
+        // Settings是任务运行期间也能Change的;Port只是装配结果,不是Until I change it的Grant凭证
         if (!allowed()) return@runInterruptible RootRun.Denied
         val su = su() ?: return@runInterruptible RootRun.Unavailable.also { refused(null) }
         val started = SystemClock.elapsedRealtime()
@@ -47,7 +47,7 @@ class RootCommands(
         val (stdout, outDropped) = awaitOutput(out)
         val (stderr, errDropped) = awaitOutput(err)
         if (!stdout.startsWith(MARK)) {
-            // 标记都没打出来:su 没跑这条命令
+            // Mark都没打出来:su 没跑这条命令
             val a = if (!exited) SuAnswer.NoAnswer else SuAnswer.Denied
             refused(a)
             return@runInterruptible if (a == SuAnswer.NoAnswer) RootRun.NoAnswer else RootRun.Denied
@@ -57,7 +57,7 @@ class RootCommands(
     }
 
     private fun stop(p: Process) {
-        // 即使 su 是守护进程的客户端，关闭管道也会通知实际执行命令的 Root 端。
+        // 即使 su 是守护进程的客户端，Turn off管道也会Notifications实际执行命令的 Root 端。
         runCatching { p.outputStream.close() }
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(STOP_GRACE_MS)
         var interrupted = false
@@ -71,7 +71,7 @@ class RootCommands(
                 try {
                     if (p.waitFor(remaining, TimeUnit.NANOSECONDS)) return
                 } catch (_: InterruptedException) {
-                    // 给监督脚本时间处理 EOF，避免先杀掉还没开始监听的 su。
+                    // 给监督ScriptTime处理 EOF，避免先杀掉Not started yet监Listen的 su。
                     interrupted = true
                 }
             }
@@ -84,7 +84,7 @@ class RootCommands(
         val b64 = Base64.encodeToString(command.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
         val path = if (RootCommandClass.classify(command) == RootCommandClass.Kind.ReadOnly) {
             "export PATH=${RootCommandClass.SYSTEM_COMMAND_PATH}; "
-        } else ""
+        } else " "
         return path + "echo $MARK; c=\"\$(echo $b64 | base64 -d)\"; " +
             RootCommandSession.androidScript
     }
@@ -94,7 +94,7 @@ class RootCommands(
     } catch (e: InterruptedException) {
         throw e
     } catch (_: Exception) {
-        "" to 0L
+        " " to 0L
     }
 
     /** 读完一个流,最多留 [MAX_BYTES],多的数着丢掉。 */

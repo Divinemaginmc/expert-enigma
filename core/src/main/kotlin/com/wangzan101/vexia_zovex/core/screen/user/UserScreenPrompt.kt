@@ -9,10 +9,10 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * 带着用户屏幕的一句话给模型时的写法,只在这里。和相册里的图片(附件,照旧是文件)分开:
- * - 用户这句话本身写成「用户刚截下他正在看的屏幕(App,时刻),没有附言 / 附言:…」(不让截图时照实说没截到);
- * - 屏上的字和编号是另一段上下文([detail]),没有附言时再带上按屏幕猜意图的规矩;
- * - 之前几轮里的屏幕只剩一行([earlier]):App、时刻和屏上开头几个字,要再看按编号回看。
+ * 带着User屏幕的一句话给Model时的写法,只在这里。和Photos里的Images(Attachments,照旧是Files)分开:
+ * - User这句话本身写成「User刚截Down他正在看的屏幕(App,时刻),None附言 / 附言:…」(不让Screenshot时照实Speak没截到);
+ * - 屏Up的字和编号是另一段Context([detail]),None附言时再带Up按屏幕猜意图的规矩;
+ * - 之前几轮里的屏幕只剩一行([earlier]):App", "时刻和屏Up开头几个字,要再看按编号回看。
  */
 object UserScreenPrompt {
     /** 之前几轮里那一屏留几个字的开头。 */
@@ -22,7 +22,7 @@ object UserScreenPrompt {
 
     fun time(at: Long, zone: ZoneId): String = TIME.format(Instant.ofEpochMilli(at).atZone(zone))
 
-    /** 用户这句话:[screen] 为 null 是截图已经不在了。 */
+    /** User这句话:[screen] 为 null 是Screenshot已经不在了。 */
     fun said(id: String, screen: UserScreen?, words: String, zone: ZoneId): String {
         if (screen == null) return listOf(Feedback.format("user_screen.missing", "id" to id), words).filter(String::isNotBlank).joinToString("\n")
         val vars = arrayOf("app" to screen.app, "time" to time(screen.takenAt, zone), "words" to words)
@@ -35,8 +35,8 @@ object UserScreenPrompt {
     }
 
     /**
-     * 这一屏的详情(上下文正文):编号、App、时刻、屏上的字(套上不可信标记:屏上的字是别人或 App 写的);
-     * [noWords] 时接上按屏幕猜意图的规矩,[askVision] 时说看不到图可以问看图模型。不让截图的页面只说截不到该怎么回。
+     * this screen的Details(Context正文):编号", "App", "时刻", "屏Up的字(套Up不可信Mark:屏Up的字是别人or App 写的);
+     * [noWords] 时接Up按屏幕猜意图的规矩,[askVision] 时Speak看不到图可以问Vision model。不让Screenshot的页面只Speak截不到该怎么回。
      */
     fun detail(screen: UserScreen, noWords: Boolean, askVision: Boolean, zone: ZoneId): String {
         if (screen.blocked) return Feedback["user_screen.blocked_reply"]
@@ -51,7 +51,7 @@ object UserScreenPrompt {
             .joinToString("\n\n")
     }
 
-    /** 之前几轮里的一屏收成一行;截图已经不在时只说不在了。 */
+    /** 之前几轮里的一屏收成一行;Screenshot已经不在时只Speak不在了。 */
     fun earlier(id: String, screen: UserScreen?, zone: ZoneId): String {
         if (screen == null) return Feedback.format("user_screen.missing", "id" to id)
         val vars = arrayOf("id" to id, "app" to screen.app, "time" to time(screen.takenAt, zone))
@@ -60,13 +60,13 @@ object UserScreenPrompt {
         return Feedback.format("user_screen.earlier", *vars, "gist" to gist)
     }
 
-    /** 屏上开头的几个字(跳过很短的零碎),给之前几轮那一行用;没有字为 null。 */
+    /** 屏Up开头的几个字(Skipped很短的零碎),给之前几轮那一行用;None字为 null。 */
     fun gist(screen: UserScreen): String? {
         val text = screen.lines.map { it.text }.filter { it.length >= 2 }.joinToString(" ").ifEmpty { return null }
         return if (text.length <= GIST_CHARS) text else text.takeWhole(GIST_CHARS) + "…"
     }
 
-    /** 之前一轮里用户说的话:屏幕那一行换成 [earlier],附言接在后面(一行)。不带屏幕的原样返回。 */
+    /** 之前一轮里UserSpeak的话:屏幕那一行Use成 [earlier],附言接在后面(一行)。Don’t send屏幕的原样Back。 */
     fun collapse(text: String, lookup: (String) -> UserScreen?, zone: ZoneId): String {
         val p = UserScreenMessage.parse(text)
         if (!p.hasScreen) return text

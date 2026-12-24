@@ -57,7 +57,7 @@ internal suspend inline fun Request.Builder.postInference(
     protocol: InferenceProtocol, payload: JsonObject, provider: () -> String = { protocol.provider },
 ): Request.Builder {
     val context = currentCoroutineContext()
-    // 追踪和请求计数都靠这个标记辨认推理流量；同协程里的令牌刷新、目录请求不能算成模型调用。
+    // 追踪和请求计数都靠这个Mark辨认Reasoning流量；同协程里的令牌Refresh", "Directory请求不能算成Model calls。
     if (context[TraceCall] != null || context[ModelHttpAttempts] != null) {
         tag(InferenceRequest::class.java, InferenceRequest(protocol, payload, provider()))
     }

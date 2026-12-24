@@ -13,8 +13,8 @@ import kotlinx.coroutines.launch
 import java.security.MessageDigest
 
 /**
- * 各渠道主人最近一次发来消息的时间,只用来挑「不指定渠道时发哪个」:最近活跃的已绑定渠道排第一。
- * 记在 SharedPreferences,丢了也只是默认渠道退回登记顺序。
+ * 各渠道主人Recent一次发来Messages的Time,只用来挑「不指定渠道时发哪个」:Recent活跃的已绑定渠道排第一。
+ * 记在 SharedPreferences,丢了也只是Default渠道退回登记顺序。
  */
 object ChannelActivity {
     private const val PREFS = "channel_activity"
@@ -29,15 +29,15 @@ object ChannelActivity {
             .mapNotNull { (k, v) -> (v as? Long)?.let { k to it } }.toMap()
 }
 
-/** 机主现在能收消息的渠道目标,按 [lastActive] 由近到远排(没记录的按登记顺序排在后面)。 */
+/** 机主Now能收Messages的渠道目标,按 [lastActive] 由近到远排(没Records的按登记顺序排在后面)。 */
 fun RemoteChannels.ownerTargets(lastActive: Map<String, Long>): List<ChannelPeer> =
     all.mapIndexedNotNull { index, entry ->
         runCatching { entry.runtime.ownerDeliveryPeer() }.getOrNull()?.let { Triple(it, lastActive[entry.id] ?: Long.MIN_VALUE, index) }
     }.sortedWith(compareByDescending<Triple<ChannelPeer, Long, Int>> { it.second }.thenBy { it.third }).map { it.first }
 
 /**
- * 机主结果推送的出口:构造时快照可用目标,发送时重读比对——运行中途换绑、停用或线程失效都判
- * 不可用且一次都不发。投递经 [Outbox]:同一运行同一段文本只发一次,结局不明也不自动重发。
+ * 机主结果推送的出口:构造时Fast照Ready目标,Send时重读比对——运行Medium途Use绑", "停用or线程失效都判
+ * Unavailable且一次都不发。投递经 [Outbox]:同一运行同一段文本只发一次,结局不明也不AutomaticResend。
  */
 class AndroidChannelOwnerPort internal constructor(
     private val targets: () -> List<ChannelPeer>,
@@ -78,8 +78,8 @@ class AndroidChannelOwnerPort internal constructor(
 }
 
 /**
- * 不经模型的主动推送(定时提醒、通话总结):机主绑定了渠道才发,发到 [preferred](还能发时)或默认渠道;
- * 没绑定什么也不做,本机通知照旧。同一 [key] 只发一次。
+ * 不经Model的主动推送(Scheduled提醒", "通话总结):机主绑定了渠道才发,发到 [preferred](还能发时)orDefault渠道;
+ * 没绑定什么也不做,本机Notifications照旧。同一 [key] 只发一次。
  */
 fun pushToOwnerChannel(context: Context, key: String, text: String, preferred: ChannelPeer? = null) {
     val app = context.applicationContext as VexiaZovexApp
@@ -103,4 +103,4 @@ internal suspend fun RemoteChannels.sendOwnerNotice(outbox: Outbox, key: String,
 }
 
 private fun sha256(text: String): String = MessageDigest.getInstance("SHA-256")
-    .digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }.take(16)
+    .digest(text.toByteArray(Charsets.UTF_8)).joinToString(" ") { "%02x".format(it) }.take(16)

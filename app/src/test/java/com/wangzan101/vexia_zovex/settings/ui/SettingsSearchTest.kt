@@ -4,9 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 设置搜索的匹配、排序与高亮:只看已经换成当前语言的标题、所在位置和同义词,与界面无关。 */
+/** SettingsSearch的匹配", "排序与High亮:只看已经Use成CurrentLanguage的Title", "所在Location和同义词,与界面None关。 */
 class SettingsSearchTest {
-    private fun item(id: String, title: String, path: String = "", aliases: List<String> = emptyList()) =
+    private fun item(id: String, title: String, path: String = " ", aliases: List<String> = emptyList()) =
         SettingsSearchItem(SettingsSearchEntry(id, SettingsDestination.Models, 0), title, path, aliases)
 
     private val sample = listOf(
@@ -22,7 +22,7 @@ class SettingsSearchTest {
 
     @Test
     fun blankOrUnknownQueryFindsNothing() {
-        assertTrue(ids("").isEmpty())
+        assertTrue(ids(" ").isEmpty())
         assertTrue(ids("   ").isEmpty())
         assertTrue(ids("nonexistent").isEmpty())
     }
@@ -39,7 +39,7 @@ class SettingsSearchTest {
         assertEquals(listOf("plans"), ids("SCHEDULED"))
     }
 
-    /** 标题开头 > 标题里某个词开头 > 标题中间 > 只在所在位置里;同分时标题短的在前,再按登记顺序。 */
+    /** Title开头 > Title里某个词开头 > TitleMedium间 > 只在所在Location里;同分时Title短的在前,再按登记顺序。 */
     @Test
     fun titleMatchesRankAbovePathMatches() {
         assertEquals(listOf("files", "sandbox"), ids("files"))

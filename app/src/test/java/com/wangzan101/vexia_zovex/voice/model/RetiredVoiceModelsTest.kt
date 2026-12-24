@@ -17,13 +17,13 @@ class RetiredVoiceModelsTest {
         }
         assertEquals("gpt-realtime-2.1", RetiredVoiceModels.current(openAi, VoiceCapability.REALTIME, "gpt-realtime"))
         assertEquals("gpt-realtime-2.1-mini", RetiredVoiceModels.current(openAi, VoiceCapability.REALTIME, "gpt-realtime-mini"))
-        // /audio/speech 的朗读模型换到 Realtime 朗读
+        // /audio/speech 的Read aloudModelUse到 Realtime Read aloud
         for (old in listOf("gpt-4o-mini-tts", "tts-1", "tts-1-hd")) {
             val retirement = RetiredVoiceModels.retirement(openAi, VoiceCapability.TTS, old)!!
             assertEquals("gpt-realtime-2.1-mini", retirement.to)
             assertEquals(TtsProtocol.OpenAiRealtimeSpeech, retirement.ttsProtocol)
         }
-        // 不认识的 id、别家主机:原样
+        // 不认识的 id", "别家主机:原样
         assertEquals("my-asr", RetiredVoiceModels.current(openAi, VoiceCapability.STT, "my-asr"))
         assertEquals("whisper-1", RetiredVoiceModels.current("localhost", VoiceCapability.STT, "whisper-1"))
         assertNull(RetiredVoiceModels.replacement("relay.example.com", VoiceCapability.TTS, "tts-1"))
@@ -80,7 +80,7 @@ class RetiredVoiceModelsTest {
         assertEquals(listOf(VoiceModelRef("openai", "gpt-transcribe", VoiceCapability.STT)), s.sttFallbacks)
         assertEquals(newRt, s.realtime)
         assertEquals(VoiceVerification.Verified, store.verification(newRt))
-        // 存下来了:重新打开还是新 id
+        // 存Down来了:Open again还是New id
         assertEquals(ids, VoiceCatalogStore(backend).state.value.models.map { it.serviceId to it.id })
     }
 
@@ -95,7 +95,7 @@ class RetiredVoiceModelsTest {
             voices = VoiceVoices.tts(TtsProtocol.OpenAiSpeech))
         store.upsertModel(VoiceModel("openai", "gpt-4o-mini-tts", "gpt-4o-mini-tts", tts = speech))
         store.upsertModel(VoiceModel("openai", "tts-1", "tts-1", tts = speech.copy(voice = "coral")))
-        // 聊天账号下已有实时模型 gpt-realtime-mini(也要换成 gpt-realtime-2.1-mini),朗读模型并进去
+        // ChatAccountDown已有Realtime model gpt-realtime-mini(也Change成 gpt-realtime-2.1-mini),Read aloudModel并进去
         store.upsertModel(VoiceModel("provider:p1", "gpt-realtime-mini", "gpt-realtime-mini",
             realtime = RealtimeBinding(RealtimeProtocol.OpenAiRealtime)))
         store.upsertModel(VoiceModel("provider:p1", "gpt-4o-mini-tts", "gpt-4o-mini-tts", tts = TtsBinding(TtsProtocol.OpenAiSpeech)))
@@ -116,7 +116,7 @@ class RetiredVoiceModelsTest {
         val moved = state.models[0].tts!!
         assertEquals(TtsProtocol.OpenAiRealtimeSpeech, moved.protocol)
         assertEquals(OpenAiCallProtocol.ENDPOINT, moved.endpoint)
-        // nova 只有 /audio/speech 有,换成 Realtime 的默认声音
+        // nova 只有 /audio/speech 有,Use成 Realtime 的DefaultSound
         assertEquals(OpenAiCallProtocol.VOICE, moved.voice)
         assertEquals(OpenAiCallProtocol.SPEECH_VOICES, moved.voices)
         val merged = state.models[1]
@@ -124,7 +124,7 @@ class RetiredVoiceModelsTest {
         assertEquals(TtsProtocol.OpenAiRealtimeSpeech, merged.tts?.protocol)
         assertEquals(picked.copy(modelId = "gpt-realtime-2.1-mini"), state.selections.tts)
         assertEquals(listOf(VoiceModelRef("provider:p1", "gpt-realtime-2.1-mini", VoiceCapability.TTS)), state.selections.ttsFallbacks)
-        // 中转站上同名模型不动;存下来了
+        // Medium转站Up同名Model不动;存Down来了
         assertEquals(TtsProtocol.OpenAiSpeech, state.models[2].tts?.protocol)
         assertEquals(state.models, VoiceCatalogStore(backend).state.value.models)
         assertTrue(state.shutDownNotice.isEmpty())
@@ -144,14 +144,14 @@ class RetiredVoiceModelsTest {
         val bases = mapOf("p2" to "https://relay.example.com/v1")
         val shutdowns = listOf(RetiredVoiceModels.Shutdown(openAi, VoiceCapability.TTS, setOf("old-tts"), SHUTDOWN))
 
-        // 下线日之前什么都不动
+        // Down线日之前什么都不动
         store.retireModels(bases::get, today = SHUTDOWN.minusDays(1), shutdowns = shutdowns)
         assertEquals(picked, store.state.value.selections.tts)
         assertEquals(2, store.state.value.models.size)
 
         store.retireModels(bases::get, today = SHUTDOWN, shutdowns = shutdowns)
         val state = store.state.value
-        // 只去掉 OpenAI 主机上的;中转站上同名模型照常
+        // 只去掉 OpenAI 主机Up的;Medium转站Up同名Model照常
         assertEquals(listOf("provider:p2" to "old-tts"), state.models.map { it.serviceId to it.id })
         assertEquals(TtsSelectionController.SYSTEM_TTS_REF, state.selections.tts)
         assertEquals(listOf("old-tts"), state.shutDownNotice)

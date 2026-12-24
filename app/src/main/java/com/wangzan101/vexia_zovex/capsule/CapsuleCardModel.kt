@@ -12,8 +12,8 @@ import com.wangzan101.vexia_zovex.chat.ui.ExchangeStatus
 import com.wangzan101.vexia_zovex.settings.ui.StatusCopy
 
 /**
- * 卡片里的一件事:[kind]/[line] 和胶囊上那件事的说法一致;[startedAt] 在跑、等条件时有(显示用时);
- * [ahead]/[behind] 是接管队里排在它前面、后面还有几件(主屏一次只交一个 App)。
+ * 卡片里的一件事:[kind]/[line] 和胶囊Up那件事的Speak法一致;[startedAt] 在跑", "等条件时有(ShowTime taken);
+ * [ahead]/[behind] 是接管队里排在它前面", "后面还有几件(主屏一次只交一个 App)。
  */
 data class CardRun(
     val run: CapsuleRun,
@@ -25,17 +25,17 @@ data class CardRun(
 )
 
 /**
- * 卡片此刻显示什么:卡片只说一件事,不是列表(怎么挑见 [CapsuleCards.of])。那件此刻在操作 App 或网页就是任务卡片([Detail]),
- * 否则是那个对话的对话卡片([Chat]);没有任务(开关是「一直显示」)时也是对话卡片,不带任务。
+ * 卡片此刻Show什么:卡片只Speak一件事,不是列表(怎么挑见 [CapsuleCards.of])。那件此刻在Use apps orWeb就是任务卡片([Detail]),
+ * 否则是那个Conversations的Conversations卡片([Chat]);None任务(开关是「Always」)时也是Conversations卡片,Don’t send任务。
  */
 sealed interface CardView {
-    /** 任务卡片:小画面、步骤、要你做的事和按钮。 */
+    /** 任务卡片:Small画面", "步骤", "要You做的事和按钮。 */
     data class Detail(val run: CardRun, val content: CardContent) : CardView
 
     /**
-     * 对话卡片:[conversationId] 那个对话的来回(见 [ChatThread])。带着 [run] 时是那件事所在的对话,[content] 是它此刻的样子
-     * (要你回答、同意时按钮固定在对话下面)。不带任务时是空闲卡片:接着用户此刻在的那个对话([current]),没有记录时接着最近的
-     * 那个([title] 是它的标题);[fresh] 时是新对话;没有任何对话时 [conversationId] 为 null,只能开新对话。
+     * Conversations卡片:[conversationId] 那个Conversations的来回(见 [ChatThread])。带着 [run] 时是那件事所在的Conversations,[content] 是它此刻的Look
+     * (要YouAnswer", "Approve时按钮固定在ConversationsDown面)。Don’t send任务时是空闲卡片:接着User此刻在的那个Conversations([current]),NoneRecords时接着Recent的
+     * 那个([title] 是它的Title);[fresh] 时是New chat;None任何Conversations时 [conversationId] 为 null,只能开New chat。
      */
     data class Chat(
         val conversationId: String?,
@@ -44,71 +44,71 @@ sealed interface CardView {
         val title: String? = null,
         val fresh: Boolean = false,
         /**
-         * 用户此刻在 App 里就在这个对话(见 [CapsuleIdle]):别的对话里已结束、还挂着的那件不把卡片抢过去。
-         * 兜底那张「接着最近对话」是 false。
+         * User此刻在 App 里就在这个Conversations(见 [CapsuleIdle]):别的Conversations里已Until", "还挂着的那件不把卡片抢过去。
+         * 兜底那张「接着RecentConversations」是 false。
          */
         val current: Boolean = false,
     ) : CardView {
-        /** 卡片里列哪个对话、发出去的话进哪个对话:空闲卡片的新对话时为 null(由调用方新开一个)。 */
+        /** 卡片里列哪个Conversations", "Send去的话进哪个Conversations:空闲卡片的New chat时为 null(由Calls方New开一个)。 */
         val target: String? get() = if (fresh) null else conversationId
     }
 
-    /** 留在后台运行的那一页:实时画面、还剩多久自动关、来自哪个对话,「打开对话」「关闭网页」。没有输入框。 */
+    /** 留在Background运行的那一页:Live view", "还剩多久Automatic关", "From哪个Conversations,「Open chat」「Close page」。NoneInput框。 */
     data class Kept(val page: KeptPage) : CardView
 }
 
-/** 卡片底部输入框里的话交给谁:插话给在跑的任务、回答 Vexia Zovex 的提问、同一个对话接着说、空闲时开始说。 */
+/** 卡片底部Input框里的话交给谁:插话给在跑的任务", "Answer Vexia Zovex 的提问", "同一个Conversations接着Speak", "空闲时FromSpeak。 */
 enum class CardInputKind { Steer, Answer, Continue, Start }
 
 data class CardInput(val hint: String, val kind: CardInputKind)
 
-/** 详情里按状态放的内容;按钮都转成任务服务现有的动作。 */
+/** Details里按Status放的Content;按钮都转成任务Server现有的动作。 */
 sealed interface CardContent {
-    /** 干活中:做过的步骤(最多 [CapsuleCards.STEPS] 步),最后一步是此刻在做的;停止在输入框右边。 */
+    /** 干活Medium:做过的步骤(最多 [CapsuleCards.STEPS] 步),Last一步是此刻在做的;Stop在Input框Right边。 */
     data class Working(val steps: List<String>) : CardContent
 
     /**
-     * 要你接管:[need] 是那一句「需要你:…」,[body] 是为什么(模型写的话,付款时加上商品、金额、地址);
+     * 要You接管:[need] 是那一句「需要You:…」,[body] 是为什么(Model写的话,Pay时加Up商品", "金额", "Address);
      * 排在别的接管后面时 [canTakeOver] 为 false,[queueLine] 写明先后。
      */
     data class Takeover(val need: String, val body: String, val queueLine: String?, val canTakeOver: Boolean) : CardContent
 
-    /** 要你同意一次花钱的操作(只能同意这一次):和对话页的确认卡片同一套字和编号 [key]。 */
-    /** [taskWide] 时多给「这次任务内同类都允许」。 */
+    /** Needed your OK一次花钱的Actions(只能Approve这一次):和Conversations页的确认卡片同一套字和编号 [key]。 */
+    /** [taskWide] 时多给「这次任务内同类都Allow」。 */
     data class Confirm(val title: String, val body: String, val key: Int, val taskWide: Boolean = false) : CardContent
 
-    /** Vexia Zovex 问你:给了 [options] 就列成按钮;没有选项的回答在 Vexia Zovex 里打字(卡片里的输入下一步再做)。 */
+    /** Vexia Zovex 问You:给了 [options] 就列成按钮;None选项的Answer在 Vexia Zovex 里Type(卡片里的InputNext再做)。 */
     data class Question(val prompt: String, val options: List<String>) : CardContent
 
-    /** 等条件:为什么停;[resumable] 时给「继续」。 */
+    /** 等条件:为什么停;[resumable] 时给「Resume」。 */
     data class Held(val why: String, val resumable: Boolean) : CardContent
 
-    /** 办好了 / 没办成 / 已停止:回答在对话卡片的来回里。 */
+    /** Done / Could not finish it / Stopped:Answer在Conversations卡片的来回里。 */
     data class Result(val kind: CapsuleKind) : CardContent
 }
 
-/** 卡片内容的纯逻辑:挑哪一件、任务卡片还是对话卡片,每种状态放什么,步骤取哪几条。 */
+/** 卡片Content的纯逻辑:挑哪一件", "任务卡片还是Conversations卡片,每种Status放什么,步骤取哪几条。 */
 object CapsuleCards {
-    /** 干活中最多带几步(只为限住内存):卡片里那段和小画面一样高,放不下的旧步骤往上滚着看。 */
+    /** 干活Medium最多带几步(只为限住内存):卡片里那段和Small画面一样High,放不Down的旧步骤往Up滚着看。 */
     const val STEPS = 50
 
     val QUEUED_AHEAD: String get() = tr(R.string.card_queued_ahead)
 
     /**
-     * 展开时显示哪一件(只一件,没有列表,也不在卡片里切换;同时有别的事,到 Vexia Zovex 的对话页看):
-     * 先是刚在卡片里发了话的那个对话([follow])的任务(进行中的优先),好让用户在卡片里看到回答;
-     * 否则按 [runs] 的先后取第一件——[CapsuleModel.cardRuns] 已排成要你处理(接管、同意、回答)在前,再是进行中的,
-     * 最后是刚结束、还没消失的;一件都没有时,任务结束后留下的那一页还在后台运行([kept])就是它的卡片,
-     * 再没有是 [idle](为 null 就收起)。选出的那件是任务卡片还是对话卡片见 [taskCard]。
+     * Expand时Show哪一件(只一件,None列表,也不在卡片里切Use;同时有别的事,到 Vexia Zovex 的Conversations页看):
+     * 先是刚在卡片里发了话的那个Conversations([follow])的任务(Running的优先),OK让User在卡片里看到Answer;
+     * 否则按 [runs] 的先后取第一件——[CapsuleModel.cardRuns] 已排成Needs you(接管", "Approve", "Answer)在前,再是Running的,
+     * Last是刚Until", "还没消失的;一件都None时,任务Until后留Down的那一页还在Background运行([kept])就是它的卡片,
+     * 再None是 [idle](为 null 就Collapse)。选出的那件是任务卡片还是Conversations卡片见 [taskCard]。
      *
-     * [idle] 是用户此刻在的那个对话([CardView.Chat.current])时,别的对话里已结束、还挂着的结果不把卡片抢过去:
-     * 否则在对话页新开一个对话,点开胶囊看到的还是上一个对话的结果卡片。跟着的对话([follow])里已结束的那件不在此列,照旧显示它的结果。
+     * [idle] 是User此刻在的那个Conversations([CardView.Chat.current])时,别的Conversations里已Until", "还挂着的结果不把卡片抢过去:
+     * 否则在Conversations页New开一个Conversations,点开胶囊看到的还是Previous matchConversations的结果卡片。跟着的Conversations([follow])里已Until的那件不在此列,照旧Show它的结果。
      */
     fun of(runs: List<CardRun>, follow: String? = null, idle: CardView.Chat? = null, kept: KeptPage? = null): CardView? {
         val pick = follow?.let { f ->
             runs.firstOrNull { it.run.conversationId == f && it.kind.active } ?: runs.firstOrNull { it.run.conversationId == f }
         } ?: runs.firstOrNull()
-        // 只顶掉「别的对话里已结束、还挂着」的那件(跟着的对话除外);一件都没有时留下来那页照旧是它的卡片(见 kept 一路)
+        // 只顶掉「别的Conversations里已Until", "还挂着」的那件(跟着的Conversations除外);一件都None时留Down来那页照旧是它的卡片(见 kept 一路)
         val elsewhere = idle?.current == true && pick != null && !pick.kind.active && pick.run.conversationId != idle.conversationId &&
             pick.run.conversationId != follow
         if (elsewhere) return idle
@@ -118,8 +118,8 @@ object CapsuleCards {
     }
 
     /**
-     * 按此刻的状态,不按经过:还没结束、此刻在操作 App 或网页([CapsuleRun.onScreen])的是任务卡片;
-     * 别的(纯聊天、已经结束的,包括操作过 App、办完回了话的)都是对话卡片。
+     * 按此刻的Status,不按经过:还没Until", "此刻在Use apps orWeb([CapsuleRun.onScreen])的是任务卡片;
+     * 别的(纯Chat", "已经Until的,Package括Actions过 App", "办完回了话的)都是Conversations卡片。
      */
     fun taskCard(r: CardRun): Boolean = r.kind.active && r.run.onScreen
 
@@ -128,7 +128,7 @@ object CapsuleCards {
     val HINT_CONTINUE: String get() = tr(R.string.card_hint_continue)
     val HINT_START: String get() = tr(R.string.chat_empty_prompt)
 
-    /** 卡片底部有没有输入框、交给谁:要你接管、要你同意时没有(先处理那件事);空闲卡片是开始说。 */
+    /** 卡片底部有NoneInput框", "交给谁:要You接管", "Needed your OK时None(先处理那件事);空闲卡片是FromSpeak。 */
     fun input(card: CardView): CardInput? = when (card) {
         is CardView.Chat -> card.content?.let(::inputFor) ?: CardInput(HINT_START, CardInputKind.Start).takeIf { card.run == null }
         is CardView.Detail -> inputFor(card.content)
@@ -143,8 +143,8 @@ object CapsuleCards {
     }
 
     /**
-     * 卡片输入框里的话(连同截下的屏幕)进哪个对话:任务卡片、带着任务的对话卡片是那件事所在的对话;空闲卡片是它接着的对话,
-     * 选了新对话或还没有任何对话时为 null(由调用方新开一个)。
+     * 卡片Input框里的话(连同截Down的屏幕)进哪个Conversations:任务卡片", "带着任务的Conversations卡片是那件事所在的Conversations;空闲卡片是它接着的Conversations,
+     * 选了New chatorNone yet任何Conversations时为 null(由Calls方New开一个)。
      */
     fun conversationOf(card: CardView): String? = when (card) {
         is CardView.Detail -> card.run.run.conversationId
@@ -152,7 +152,7 @@ object CapsuleCards {
         is CardView.Kept -> card.page.conversationId
     }
 
-    /** 任务还在进行(干活中、Vexia Zovex 问你、等条件)时输入框右边的停止键停哪件;别的时候为 null。 */
+    /** 任务还在进行(干活Medium", "Vexia Zovex 问You", "等条件)时Input框Right边的Stop键停哪件;别的时候为 null。 */
     fun stopKey(card: CardView): String? {
         val (run, content) = when (card) {
             is CardView.Detail -> card.run to card.content
@@ -178,7 +178,7 @@ object CapsuleCards {
             )
             is TaskState.WaitingConfirmation -> (ex?.status as? ExchangeStatus.NeedsConfirmation)
                 ?.let { CardContent.Confirm(it.title, it.body, it.key, it.taskWide) }
-                // 还没推出这一问一答时(刚开始跟)用包名代替 App 名
+                // 还没推出这一问一答时(刚From跟)用Package名代替 App 名
                 ?: CardContent.Confirm(
                     ConfirmationCopy.title(s.request), ConfirmationCopy.detail(s.request, s.request.app),
                     ConfirmationNotifier.requestKey(s), s.taskWide,
@@ -192,14 +192,14 @@ object CapsuleCards {
         }
     }
 
-    /** 最近 [STEPS] 步(旧的在前):实际做过的事(和对话页的步骤同一套说法),此刻在做的那句和最后一步不同时接在后面。 */
+    /** Recent [STEPS] 步(旧的在前):实际做过的事(和Conversations页的步骤同一套Speak法),此刻在做的那句和Last一步不同时接在后面。 */
     fun steps(ex: Exchange?, line: String): List<String> {
         val done = ex?.steps.orEmpty().map { it.text }
         val all = if (line.isNotBlank() && done.lastOrNull() != line) done + line else done
         return all.takeLast(STEPS)
     }
 
-    /** 卡片顶上的小字说这件事在什么状态。 */
+    /** 卡片顶Up的Small字Speak这件事在什么Status。 */
     fun status(kind: CapsuleKind): String = when (kind) {
         CapsuleKind.HandedOver -> tr(R.string.capsule_handed_over)
         CapsuleKind.NeedTakeover -> tr(R.string.takeover_title)
@@ -216,7 +216,7 @@ object CapsuleCards {
         CapsuleKind.Idle -> "Vexia Zovex"
     }
 
-    /** 这种内容旁边放不放虚拟屏小画面(还要那件事真有画面):干活中、要你接管、等条件时放。 */
+    /** 这种Content旁边放不放Virtual displaySmall画面(还要那件事真有画面):干活Medium", "要You接管", "等条件时放。 */
     fun showsScreen(content: CardContent): Boolean =
         content is CardContent.Working || content is CardContent.Takeover || content is CardContent.Held
 }

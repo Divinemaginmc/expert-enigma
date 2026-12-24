@@ -79,13 +79,13 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexRadius
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 
-/** 按 Markdown 显示一段回答；流式草稿用临时闭合的语法预览。 */
+/** 按 Markdown Show一段Answer；流式草稿用临时闭合的语法Preview。 */
 private val LocalReportStyle = staticCompositionLocalOf { false }
 
 /**
- * 页内查找要在 Markdown 里标出的词:命中的字都标 [soft]。
- * [focus] 指向的那一段文字(按对象本身认)里的第 [focusIndex] 处标 [strong];其余命中不受影响。
- * 为 null 时和平常一样,所以对话里显示回答不会多花一点力气。
+ * 页内查找要在 Markdown 里标出的词:命Medium的字都标 [soft]。
+ * [focus] 指向的那一段Text(按对象本身认)里的第 [focusIndex] 处标 [strong];其余命Medium不受影响。
+ * 为 null 时和平常一样,所以Conversations里ShowAnswer不会多花一点力气。
  */
 internal class FindHighlight(
     val query: String,
@@ -98,22 +98,22 @@ internal class FindHighlight(
 internal val LocalFindHighlight = compositionLocalOf<FindHighlight?> { null }
 
 /**
- * 某一处界面里 Markdown 的排版口味;不提供时就是各处通用的默认样子。
- * 聊天页的回答用它:正文深灰、加粗纯黑,标题不放大,列表点淡,引用是浅色底块而不是竖线。
+ * 某一处界面里 Markdown 的排版口味;不提供时就是各处通用的DefaultLook。
+ * Chat页的Answer用它:正文深灰", "加粗纯黑,Title不放Large,列表点淡,Quoted是浅色底块而不是竖线。
  */
 @Immutable
 data class MarkdownLook(
     /** 段与段之间的距离(dp)。 */
     val gap: Int = 8,
-    /** 标题和正文差不多大,只靠加粗区分。 */
+    /** Title和正文差不多Large,只靠加粗区分。 */
     val flatHeadings: Boolean = false,
-    /** 正文颜色:给了就替换掉调用方给的主文字色。 */
+    /** 正文颜色:给了就替Use掉Calls方给的主Text色。 */
     val bodyInk: Color = Color.Unspecified,
     /** 加粗字的颜色。 */
     val strongInk: Color = Color.Unspecified,
-    /** 列表点、序号的颜色。 */
+    /** 列表点", "序号的颜色。 */
     val markerInk: Color = Color.Unspecified,
-    /** 引用的底色;给了就画成浅色底块,不画左边竖线。 */
+    /** Quoted的底色;给了就画成浅色底块,不画Left边竖线。 */
     val quoteFill: Color = Color.Unspecified,
     /** 行内代码的底色。 */
     val codeFill: Color = Color.Unspecified,
@@ -133,7 +133,7 @@ fun MarkdownText(markdown: String, style: TextStyle, modifier: Modifier = Modifi
 
 @Composable
 internal fun MarkdownDocument(markdown: String, streaming: Boolean = false, reportStyle: Boolean = false, content: @Composable (List<MdBlock>) -> Unit) {
-    // 流式片段更新频繁，在后台解析；上一帧保留到新片段准备好，避免主线程卡顿和文字闪空。
+    // 流式片段Update频繁，在Background解析；Up一帧保留到New片段准备OK，避免主线程卡顿和Text闪空。
     val colors = VexiaZovexTheme.colors
     val look = LocalMarkdownLook.current
     val styles = remember(colors, reportStyle, look) {
@@ -152,7 +152,7 @@ internal fun MarkdownDocument(markdown: String, streaming: Boolean = false, repo
     val uriHandler = remember(context) {
         object : UriHandler {
             override fun openUri(uri: String) {
-                // 网页链接进内置浏览器
+                // Web链接进Built-in browser
                 if ((uri.startsWith("https://", true) || uri.startsWith("http://", true)) && InAppLinks.open?.invoke(uri) == true) return
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -174,13 +174,13 @@ internal fun MarkdownBlocks(blocks: List<MdBlock>, style: TextStyle, modifier: M
     }
 }
 
-/** 单独一块 Markdown:给要按块懒加载的地方(文件查看页)用,块里的样式和 [MarkdownText] 一样。 */
+/** 单独一块 Markdown:给要按块懒加载的地方(FilesView页)用,块里的样式和 [MarkdownText] 一样。 */
 @Composable
 internal fun MarkdownBlock(b: MdBlock, style: TextStyle) {
     Block(b, style, depth = 0)
 }
 
-/** 命中处标底色;[FindHighlight.focus] 那一处用更深的颜色,好让人一眼看到「下一处」跳到了哪里。 */
+/** 命Medium处标底色;[FindHighlight.focus] 那一处用更深的颜色,OK让人一眼看到「Next match」跳到了哪里。 */
 private fun CharSequence.withFind(find: FindHighlight?): AnnotatedString {
     val base = this as? AnnotatedString ?: AnnotatedString(toString())
     if (find == null || find.query.isEmpty()) return base
@@ -195,7 +195,7 @@ private fun CharSequence.withFind(find: FindHighlight?): AnnotatedString {
     }
 }
 
-// CJK 表意文字、假名。标点(、。：等全角符号)不算,间距只在字与字之间拉。
+// CJK 表意Text", "假名。标点(", "。：等全角符号)不算,间距只在字与字之间拉。
 private fun isCjkLetter(cp: Int) =
     cp in 0x3040..0x30FF || cp in 0x3400..0x4DBF || cp in 0x4E00..0x9FFF ||
         cp in 0xF900..0xFAFF || cp in 0x20000..0x3FFFF
@@ -203,8 +203,8 @@ private fun isCjkLetter(cp: Int) =
 private val TextStyle.justified: Boolean get() = textAlign == TextAlign.Justify
 
 /**
- * 行内可以摊开的位置:相邻两个汉字(或假名)之间,返回前一个字的区间。
- * 标点、拉丁字母、数字旁边不摊——那是排版里最不该拉宽的地方。
+ * 行内可以摊开的Location:相邻两个汉字(or假名)之间,Back前一个字的区间。
+ * 标点", "拉丁字母", "数字旁边不摊——那是排版里最不该拉宽的地方。
  */
 internal fun cjkGapRanges(text: String, start: Int, end: Int): List<IntRange> {
     val out = ArrayList<IntRange>()
@@ -220,19 +220,19 @@ internal fun cjkGapRanges(text: String, start: Int, end: Int): List<IntRange> {
 }
 
 /**
- * 中文两端对齐。
+ * Chinese两端对齐。
  *
- * 为什么不用 `TextAlign.Justify`:Android 35 之前它只拉词与词之间的空格,中文整行没有空格,
- * 行尾依旧参差不齐,只有夹着英文的那行被硬生生拉开。
+ * 为什么None `TextAlign.Justify`:Android 35 之前它只拉词与词之间的空格,Chinese整行None空格,
+ * Line end依旧参差不齐,只有夹着英文的那行被硬生生拉开。
  *
- * 做法:先按同样的宽度量一遍,拿到每一行离右边还差多少,把余量摊到这一行相邻汉字的字距上;
- * 再让 [Text] 用同一宽度排版。文案本身不动(不插字符、不加换行),选中、复制、查找、朗读都不受影响。
+ * How-tos:先按同样的宽度量一遍,拿到每一行离Right边还差多少,把余量摊到这一行相邻汉字的字距Up;
+ * 再让 [Text] 用同一宽度排版。文案本身不动(不插字符", "不加Use行),选Medium", "Copy", "查找", "Read aloud都不受影响。
  */
 @Composable
 private fun JustifiedText(text: AnnotatedString, style: TextStyle, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
     val dense = LocalDensity.current
-    // 宽度从文字自己的排版里拿:不能包 BoxWithConstraints,引用块外面是按内容量高的 Row,子组合量不了 intrinsic。
+    // 宽度从Text自己的排版里拿:不能Package BoxWithConstraints,Quoted块外面是按Content量High的 Row,子组合量不了 intrinsic。
     var widthPx by remember { mutableIntStateOf(0) }
     val spaced = remember(text, style, widthPx, measurer) {
         if (widthPx <= 0) return@remember text
@@ -249,11 +249,11 @@ private fun JustifiedText(text: AnnotatedString, style: TextStyle, modifier: Mod
         val plain = text.text
         val out = AnnotatedString.Builder(text)
         for (line in 0 until probe.lineCount - 1) {
-            // 最后一行不拉:和书上的段落一样,末行保持自然长度
+            // Last一行不拉:和书Up的段落一样,末行保持自然长度
             val start = probe.getLineStart(line)
             val end = probe.getLineEnd(line, visibleEnd = true)
             val used = probe.getLineRight(line) - probe.getLineLeft(line)
-            // 留一成余量,免得四舍五入把行尾的字挤到下一行
+            // 留一成余量,免得四舍五入把Line end的字挤到Down一行
             val slack = (widthPx - used) * 0.9f
             if (slack < 0.5f) continue
             val gaps = cjkGapRanges(plain, start, end)
@@ -291,7 +291,7 @@ private fun Block(b: MdBlock, style: TextStyle, depth: Int) {
                 lineHeight = if (look.flatHeadings) style.lineHeight
                     else when (b.level) { 1 -> 25.sp; 2 -> 23.sp; else -> style.lineHeight },
                 fontWeight = if (LocalReportStyle.current) FontWeight.Bold else FontWeight.SemiBold,
-                // 标题保持左对齐:两端对齐会把两行以上的标题也拉满,标题不该被撑开
+                // Title保持Left对齐:两端对齐会把两行以Up的Title也拉满,Title不该被撑开
                 textAlign = TextAlign.Start,
             ),
         )
@@ -321,14 +321,14 @@ private fun Block(b: MdBlock, style: TextStyle, depth: Int) {
     }
 }
 
-/** 表格:各列取本列最宽的格(有上限,超了换行),各行取本行最高的格;整张表可左右滑动。 */
+/** 表格:各列取本列最宽的格(有Up限,超了Use行),各行取本行Maximum的格;整张表可LeftRightSwipe。 */
 @Composable
 private fun TableBlock(t: MdBlock.Table, style: TextStyle) {
     val report = LocalReportStyle.current
     val find = LocalFindHighlight.current
     val cols = t.header.size
     if (cols == 0) return
-    // 单元格按左对齐:表格列宽本来就是定的,两端对齐只会把短句也拉满
+    // 单元格按Left对齐:表格列宽本来就是定的,两端对齐只会把短句也拉满
     val cellStyle = style.copy(fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Start)
     val rows = listOf(t.header) + t.rows
     Box(Modifier.then(if (report) Modifier.clip(VexiaZovexShapes.Card).background(VexiaZovexTheme.colors.surface) else Modifier)
@@ -360,7 +360,7 @@ private fun TableBlock(t: MdBlock.Table, style: TextStyle) {
                 widths[c] = maxOf(widths[c], m.maxIntrinsicWidth(Constraints.Infinity).coerceIn(minCol, maxCol))
             }
             val heights = measurables.chunked(cols).map { row -> row.withIndex().maxOf { (c, m) -> m.minIntrinsicHeight(widths[c]) } }
-            // 同一行的格一样高,边框和表头底色才对齐
+            // 同一行的格一样High,边框和表头底色才对齐
             val placeables = measurables.mapIndexed { i, m -> m.measure(Constraints.fixed(widths[i % cols], heights[i / cols])) }
             layout(widths.sum(), heights.sum()) {
                 var y = 0
@@ -377,7 +377,7 @@ private fun TableBlock(t: MdBlock.Table, style: TextStyle) {
     }
 }
 
-/** 代码块:顶部一条轻量顶栏(左显示语言标签,右放「复制 / 已复制」按钮),下面横向滚动显示代码正文。 */
+/** 代码块:顶部一条轻量顶栏(LeftShowLanguage标签,Right放「Copy / Copied」按钮),Down面横向ScrollShow代码正文。 */
 @Composable
 private fun CodeBlock(b: MdBlock.Code, style: TextStyle) {
     val c = VexiaZovexTheme.colors
@@ -394,7 +394,7 @@ private fun CodeBlock(b: MdBlock.Code, style: TextStyle) {
     val shape = VexiaZovexShapes.Tile
     val language = b.language
     Column(Modifier.fillMaxWidth().clip(shape).background(c.fill)) {
-        // 包进 SelectionContainer(如「选择文字」模式或个人助理回答)时,顶栏标签和按钮不参与拖选。
+        // Package进 SelectionContainer(如「Select text」模式or个人助理Answer)时,顶栏标签和按钮不参与拖选。
         DisableSelection {
             Row(
                 Modifier.fillMaxWidth().padding(start = 11.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),

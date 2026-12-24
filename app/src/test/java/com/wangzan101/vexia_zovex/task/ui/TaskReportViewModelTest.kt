@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.task.ui
 
 import com.wangzan101.vexia_zovex.core.run.record.PlaybackMark
 import com.wangzan101.vexia_zovex.core.run.record.RunEvent
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.record.RunRecordStore
 import org.junit.Assert.*
 import org.junit.Rule
@@ -10,12 +10,12 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class TaskReportViewModelTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
     @get:Rule val tmp = TemporaryFolder()
     private val store by lazy { RunRecordStore(tmp.root, { null }, 30, { 1_760_000_000_000L }) { it } }
 
     @Test fun reportPreservesFullMarkdownAndOutcome() {
-        val answer = "## 结果\n" + "完整回答".repeat(200) + "\n| 车次 | 票价 |\n| --- | --- |\n| G6042 | 302 |"
+        val answer = "## 结果\n" + "完整Answer".repeat(200) + "\n| 车次 | 票价 |\n| --- | --- |\n| G6042 | 302 |"
         val h = store.open("查询车票")
         h.event(RunEvent.TaskStarted(1, "查询车票", "m"))
         h.event(RunEvent.TaskEnded(2001, "succeeded", answer))
@@ -23,13 +23,13 @@ class TaskReportViewModelTest {
         h.close()
         val report = TaskReportViewModel(store, h.runId).load()!!
         assertEquals(answer, report.answer)
-        assertEquals("只办成了一部分", report.header.outcome)
+        assertEquals("Only partly done", report.header.outcome)
         assertTrue(report.playback.isEmpty())
         assertEquals(241, TaskReportViewModel.excerpt(answer).length)
-        assertEquals("简短回答", TaskReportViewModel.excerpt("简短回答"))
+        assertEquals("BriefAnswer", TaskReportViewModel.excerpt("BriefAnswer"))
     }
 
-    /** 节选按单元截到 240 个:切点落在 emoji 中间时退一格,不以半个代理结尾;emoji 整个在上限之内的照旧。 */
+    /** 节选按单元截到 240 个:切点落在 emoji Medium间时退一格,不以半个代理结尾;emoji 整个在Up限之内的照旧。 */
     @Test fun excerptIsNotCutInsideAnEmoji() {
         assertEquals("x".repeat(239) + "…", TaskReportViewModel.excerpt("x".repeat(239) + "🎉还有"))
         assertEquals("x".repeat(238) + "🎉", TaskReportViewModel.excerpt("x".repeat(238) + "🎉"))
@@ -64,24 +64,24 @@ class TaskReportViewModelTest {
         ))
         assertTrue(steps.all { it.mark == null })
         assertNull(TaskReportViewModel(store, "../../other").load())
-        val h = store.open("失败测试")
-        h.event(RunEvent.TaskEnded(2, "failed", "请求受限")); h.close()
+        val h = store.open("ErrorTest")
+        h.event(RunEvent.TaskEnded(2, "failed", "请求Restricted")); h.close()
         val r = TaskReportViewModel(store, h.runId).load()!!
-        assertEquals("请求受限", r.answer)
-        assertNotEquals("办成了", r.header.outcome)
+        assertEquals("请求Restricted", r.answer)
+        assertNotEquals("Done", r.header.outcome)
         assertNull(TaskReportViewModel(store, h.runId).screen(12))
     }
     @Test fun launchWithoutBeforeFrameAndUnavailableFilesNeverCreateBlankPlaybackItems() {
-        val h = store.open("有真实记录的任务")
+        val h = store.open("有真实Records的任务")
         h.media(2, byteArrayOf(1)); h.media(4, byteArrayOf(2))
         h.event(RunEvent.TaskPlayback(1, 1, "phone_launch_app", "a", null, 2))
         h.event(RunEvent.TaskPlayback(2, 2, "phone_tap", "b", 3, 4, PlaybackMark("tap", 500, 500)))
-        h.event(RunEvent.TaskEnded(3, "succeeded", "完成")); h.close()
+        h.event(RunEvent.TaskEnded(3, "succeeded", "Done")); h.close()
         val r = TaskReportViewModel(store, h.runId).load()!!
         assertEquals(listOf(2, 4), r.frames.map { it.frame.screenshotId })
-        assertEquals(1, r.missingFrames) // null 从未采集，不计入缺失文件
-        assertTrue(r.frames.all { it.mark == null }) // 只剩后帧，不得把点击圈移到后帧
-        assertEquals("结束时页面", r.pages.single().title)
+        assertEquals(1, r.missingFrames) // null 从未采集，不计入缺失Files
+        assertTrue(r.frames.all { it.mark == null }) // 只剩后帧，不得把Tap圈移到后帧
+        assertEquals("Final recorded page", r.pages.single().title)
     }
 
     @Test fun keyPagesRequireAnswerEvidenceAndExactCallAssociation() {
@@ -92,14 +92,14 @@ class TaskReportViewModelTest {
         )
         val frames = steps.flatMapIndexed { i, s -> s.frames.map { ReplayFrame(i, it, null) } }
         val events = listOf(
-            RunEvent.Observed(1, 1, "清空了输入框", id = 1),
+            RunEvent.Observed(1, 1, "Clear了Input框", id = 1),
             RunEvent.Activity(2, 1, "act", "phone_clear_text", obsIds = listOf(1), callId = "clear"),
-            RunEvent.Observed(3, 2, "作者\n前海石公园迎来最佳citywalk时期\n无关正文", id = 2),
+            RunEvent.Observed(3, 2, "作者\n前海石公园迎来最佳citywalk时期\nNone关正文", id = 2),
             RunEvent.Activity(4, 2, "act", "phone_tap", obsIds = listOf(2), callId = "read"),
             RunEvent.Observed(5, 2, "前海石公园迎来最佳citywalk时期", id = 3),
             RunEvent.Activity(6, 2, "act", "phone_tap", obsIds = listOf(3), callId = "read"),
         )
-        val pages = TaskReportViewModel.keyPages(events, "推荐「前海石公园迎来最佳 citywalk 时期」这篇笔记。", steps, frames)
+        val pages = TaskReportViewModel.keyPages(events, "Recommended「前海石公园迎来最佳 citywalk 时期」这篇笔记。", steps, frames)
         assertEquals(listOf(ReportPage("前海石公园迎来最佳citywalk时期", 1, 4)), pages)
         assertEquals(listOf(0, 1), TaskReportViewModel.stages(steps, frames, pages).map { it.stepIndex })
         assertTrue(TaskReportViewModel.FRAME_DURATION_MS >= 2400)

@@ -17,9 +17,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 备份恢复完成后的弹窗:只有「关闭 Vexia Zovex」一个出口。
- * 返回键不该把它关掉——进程里还是导入前的服务商、对话和项目,放用户回到界面,
- * 之后写的东西就落在刚恢复回来的文件上。
+ * 备份RestoreDone后的弹窗:只有「Turn off Vexia Zovex」一个出口。
+ * Back键不该把它关掉——进程里还是Import前的Providers", "Conversations和Project,放User回到界面,
+ * 之后写的东西就落在刚Restore回来的FilesUp。
  */
 @RunWith(AndroidJUnit4::class)
 class BackupRestoredDialogTest {
@@ -34,21 +34,21 @@ class BackupRestoredDialogTest {
 
     private fun dialog(onCloseApp: () -> Unit = {}) {
         compose.setContent { VexiaZovexTheme { BackupRestoredDialog(manifest, onCloseApp) } }
-        compose.onNodeWithText("备份已恢复").assertIsDisplayed()
-        compose.onNodeWithText("已恢复 3 个文件。").assertIsDisplayed()
+        compose.onNodeWithText("Backup restored").assertIsDisplayed()
+        compose.onNodeWithText("已Restore 3 个Files。").assertIsDisplayed()
     }
 
     @Test
     fun backPressLeavesTheDialogInPlace() {
         dialog()
         Espresso.pressBack()
-        compose.onNodeWithText("备份已恢复").assertIsDisplayed()
+        compose.onNodeWithText("Backup restored").assertIsDisplayed()
     }
 
     @Test
     fun thereIsNoCancelButton() {
         dialog()
-        compose.onNodeWithText("取消").assertDoesNotExist()
+        compose.onNodeWithText("Cancel").assertDoesNotExist()
     }
 
     @Test
@@ -56,7 +56,7 @@ class BackupRestoredDialogTest {
         var closed = 0
         dialog(onCloseApp = { closed++ })
         Espresso.pressBack()
-        compose.onNodeWithText("关闭 Vexia Zovex").performClick()
+        compose.onNodeWithText("Turn off Vexia Zovex").performClick()
         compose.runOnIdle { assertEquals(1, closed) }
     }
 }

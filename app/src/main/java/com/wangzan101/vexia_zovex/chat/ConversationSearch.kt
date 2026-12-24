@@ -16,8 +16,8 @@ import kotlinx.coroutines.ensureActive
 import java.io.File
 
 /**
- * 一条命中。[inTitle] 表示标题里有词;片段取自正文,没有合适的正文片段时为 null。
- * [target] 是正文命中所在的聊天消息;只有标题命中时为 null。
+ * 一条命Medium。[inTitle] 表示Title里有词;片段取自正文,None合适的正文片段时为 null。
+ * [target] 是正文命Medium所在的ChatMessages;只有Title命Medium时为 null。
  */
 data class ConversationHit(
     val id: String,
@@ -27,14 +27,14 @@ data class ConversationHit(
     val target: ChatTarget? = null,
 )
 
-/** 一次正文搜索的结果;[truncated] 为真表示还有更多命中没返回。 */
+/** 一次正文Search的结果;[truncated] 为真表示还有More命Medium没Back。 */
 data class SearchResult(val hits: List<ConversationHit>, val truncated: Boolean = false)
 
 /**
- * 侧栏搜索:查对话标题和对话里看得见的文字(用户的话和插话按气泡上显示的取,见 [shown];助手的回答)。
+ * SidebarSearch:查ConversationsTitle和Conversations里看得见的Text(User的话和插话按气泡UpShow的取,见 [shown];助手的Answer)。
  *
- * 正文按对话文件的修改时间缓存:文件没变就不再解析。读文件走 [turnsOf](就是 [ConversationStore] 的解析),
- * 不拿 store 的锁,后台任务收尾往对话里补写时不会被搜索挡住。
+ * 正文按ConversationsFiles的修ChangeTime缓存:Files没变就不再解析。Read file走 [turnsOf](就是 [ConversationStore] 的解析),
+ * 不拿 store 的锁,Background任务收尾往Conversations里补写时不会被Search挡住。
  */
 class ConversationSearch(
     private val fileOf: (String) -> File,
@@ -43,18 +43,18 @@ class ConversationSearch(
     /** 缓存的一条正文。[updatedAt] 是 [ConversationSummary.updatedAt],变了就重读。 */
     private data class Entry(val updatedAt: Long, val body: Body)
 
-    /** 一段看得见的文字,以及它在聊天页里对应的消息。 */
+    /** 一段看得见的Text,以及它在Chat页里对应的Messages。 */
     private data class Segment(val text: String, val target: ChatTarget)
 
-    /** 一个对话里看得见的文字,按出现顺序;片段从其中一段里取。 */
+    /** 一个Conversations里看得见的Text,按出现顺序;片段从其Medium一段里取。 */
     private data class Body(val segments: List<Segment>, val firstUser: String?)
 
     private val lock = Any()
     private val cache = HashMap<String, Entry>()
 
     /**
-     * 只查标题(纯内存),输入时立刻显示。所有词都在标题里才算命中;
-     * 有一个词只在正文里也先不显示,等 [search] 扫完正文再说。
+     * 只查Title(纯内存),Input时立刻Show。所有词都在Title里才算命Medium;
+     * 有一个词只在正文里也先不Show,等 [search] 扫完正文再Speak。
      */
     fun titleMatches(query: String, candidates: List<ConversationSummary>): List<ConversationHit> {
         val terms = termsOf(query)
@@ -70,7 +70,7 @@ class ConversationSearch(
         return ranked(hits, candidates).take(MAX_HITS)
     }
 
-    /** 查标题和正文。在 IO 线程调用;读完每个对话检查一次取消,输入变了就早点停。 */
+    /** 查Title和正文。在 IO 线程Calls;读完每个Conversations检查一次Cancel,Input变了就早点停。 */
     suspend fun search(query: String, candidates: List<ConversationSummary>): SearchResult {
         val terms = termsOf(query)
         if (terms.isEmpty()) return SearchResult(emptyList())
@@ -82,12 +82,12 @@ class ConversationSearch(
             val body = if (c.updatedAt == 0L) Body(emptyList(), null) else body(c)
             val inTitle = terms.map { c.title.contains(it, ignoreCase = true) }
             val inBody = terms.map { t -> body.segments.any { it.text.contains(t, ignoreCase = true) } }
-            // 每个词至少出现在标题或正文的一处
+            // 每个词至少出NowTitleor正文的一处
             if (inTitle.indices.any { !inTitle[it] && !inBody[it] }) continue
             val titleAll = inTitle.all { it }
             val best = bestSegment(body.segments, terms)
-            // 标题就是第一句话(或只发了一个文件时就是文件名)、而且标题已经命中时,不再把同一句话当片段重复一遍;
-            // 标题是起好的或改过的、和第一句话不同时照样给片段
+            // Title就是第一句话(or只发了一个Files时就是Files名)", "而且Title已经命Medium时,不再把同一句话当片段重复一遍;
+            // Title是起OKorChange过的", "和第一句话不同时照样给片段
             val sameAsTitle = { text: String -> text == c.title || (text == body.firstUser && ChatCopy.plainTitle(text) == c.title) }
             val snippet = best?.takeIf { !(titleAll && sameAsTitle(it.text)) }?.let(::window)
             hits += ConversationHit(
@@ -101,7 +101,7 @@ class ConversationSearch(
         return SearchResult(sorted.take(MAX_HITS), truncated = sorted.size > MAX_HITS)
     }
 
-    /** 清空正文缓存;侧栏关掉时调用,免得一次搜索过后一直占着所有对话的正文。 */
+    /** Clear正文缓存;Sidebar关掉时Calls,免得一次Search过后一直占着所有Conversations的正文。 */
     fun clear() {
         synchronized(lock) { cache.clear() }
     }
@@ -112,7 +112,7 @@ class ConversationSearch(
         val turns = runCatching { turnsOf(fileOf(c.id)) }.getOrNull().orEmpty()
         val segments = ArrayList<Segment>()
         turns.forEachIndexed { index, turn -> segments += visibleText(turn, index) }
-        // 只看第一轮:第一句只发了附件、屏幕时它打的字是空的,不拿后面一轮的话顶上
+        // 只看第一轮:第一句只发了Attachments", "屏幕时它打的字是空的,不拿后面一轮的话顶Up
         val firstUser = turns.firstOrNull()?.let { shown(it.userText).first() }?.takeIf(String::isNotBlank)
         val body = Body(segments, firstUser)
         synchronized(lock) { cache[c.id] = Entry(c.updatedAt, body) }
@@ -120,8 +120,8 @@ class ConversationSearch(
     }
 
     /**
-     * 一轮里用户和助手看得见的字;同一轮里重复的只留一份。用户的话和插话按 [shown] 取;
-     * [Turn.result] 是判出的结局代码(done、partial…),对话页不显示,不拿来搜。
+     * 一轮里User和助手看得见的字;同一轮里重复的只留一份。User的话和插话按 [shown] 取;
+     * [Turn.result] 是判出的结局代码(done", "partial…),Conversations页不Show,不拿来搜。
      */
     private fun visibleText(t: Turn, turnIndex: Int): List<Segment> = buildList {
         fun put(s: String?, target: ChatTarget) {
@@ -143,10 +143,10 @@ class ConversationSearch(
     }.distinctBy { it.text }
 
     /**
-     * 用户的一句话(开局的话、插话)在气泡上显示出来的字,拆法和气泡一样:网页显示网站和选中的字,引用显示引的那段,
-     * 文件卡片显示文件名(照片只显示图),屏幕显示截图。页面说明那几行、引用的头、附件行里的路径、屏幕那一行不显示,
-     * 不拿来搜(侧栏标题也是去掉这些再比的);文件大小卡片上有,也不拿来搜,免得搜「KB」命中每个带附件的对话。
-     * 第一项是用户这次打的字,可能是空串。
+     * User的一句话(开局的话", "插话)在气泡UpShow出来的字,拆法和气泡一样:WebShow网站和选Medium的字,QuotedShow引的那段,
+     * Files卡片ShowFiles名(Photo只Show图),屏幕ShowScreenshot。页面Speak明那几行", "Quoted的头", "Attachments行里的路径", "屏幕那一行不Show,
+     * 不拿来搜(SidebarTitle也是去掉这些再比的);FilesLargeSmall卡片Up有,也不拿来搜,免得搜「KB」命Medium每个带Attachments的Conversations。
+     * 第一项是User这次打的字,可能是空串。
      */
     private fun shown(text: String): List<String> {
         val paged = AttachedPage.parse(PageValues.plain(text))
@@ -158,7 +158,7 @@ class ConversationSearch(
         return listOf(words) + listOfNotNull(page?.let { WebUrlPolicy.host(it.url) ?: it.url }, page?.selection, quoted.quote?.text) + files
     }
 
-    /** 命中词最多的一段;一样多时取命中位置靠前的。 */
+    /** 命Medium词最多的一段;一样多时取命MediumLocation靠前的。 */
     private data class Best(val text: String, val target: ChatTarget, val index: Int, val length: Int)
 
     private fun bestSegment(segments: List<Segment>, terms: List<String>): Best? {
@@ -186,25 +186,25 @@ class ConversationSearch(
         return best
     }
 
-    /** 命中处前后各留一段,换行压成空格;截断处加省略号。 */
+    /** 命Medium处前后各留一段,Use行压成空格;截断处加省略号。 */
     private fun window(best: Best): String {
         val text = best.text
         val start = (best.index - SNIPPET_BEFORE).coerceAtLeast(0)
         val end = (best.index + best.length + SNIPPET_AFTER).coerceAtMost(text.length)
-        val head = if (start > 0) "…" else ""
-        val tail = if (end < text.length) "…" else ""
+        val head = if (start > 0) "…" else " "
+        val tail = if (end < text.length) "…" else " "
         val piece = text.substring(safeStart(text, start), safeEnd(text, end)).replace(SPACE, " ").trim()
         return head + piece + tail
     }
 
-    /** 别把 emoji 的代理对截成半个:起点落在低位代理上时往前挪一位。 */
+    /** 别把 emoji 的代理对截成半个:起点落在Low位代理Up时往前挪一位。 */
     private fun safeStart(text: String, index: Int): Int {
         var i = index.coerceIn(0, text.length)
         if (i in 1 until text.length && Character.isLowSurrogate(text[i]) && Character.isHighSurrogate(text[i - 1])) i--
         return i
     }
 
-    /** 终点落在低位代理上时往后挪一位,把这一对留全。 */
+    /** 终点落在Low位代理Up时往后挪一位,把这一对留全。 */
     private fun safeEnd(text: String, index: Int): Int {
         var i = index.coerceIn(0, text.length)
         if (i in 1 until text.length && Character.isLowSurrogate(text[i]) && Character.isHighSurrogate(text[i - 1])) i++
@@ -219,7 +219,7 @@ class ConversationSearch(
 
     private fun prefix(title: String, term: String): Boolean = title.startsWith(term, ignoreCase = true)
 
-    /** 分高的在前;同分时置顶的在前,再按最近改过的排。 */
+    /** 分High的在前;同分时Pin的在前,再按RecentChange过的排。 */
     private fun ranked(hits: List<ConversationHit>, candidates: List<ConversationSummary>): List<ConversationHit> {
         val byId = candidates.associateBy { it.id }
         return hits.sortedWith(
@@ -231,13 +231,13 @@ class ConversationSearch(
     }
 
     companion object {
-        /** 一次最多返回多少条;再多就只显示前这么多。 */
+        /** 一次最多Back多少条;再多就只Show前这么多。 */
         const val MAX_HITS = 100
 
         private const val MAX_TERMS = 8
         private const val SNIPPET_BEFORE = 24
         private const val SNIPPET_AFTER = 48
-        // Java 的 \s 只认 ASCII 空白,中文输入法的全角空格和粘贴来的 NBSP 也要算分隔
+        // Java 的 \s 只认 ASCII 空白,ChineseInput法的全角空格和Paste来的 NBSP 也要算分隔
         private val SPACE = Regex("[\\s\\u3000\\u00A0]+")
 
         /** 查询切成关键词:空白分隔,空的和重复的不算,最多 8 个。 */

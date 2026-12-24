@@ -20,15 +20,15 @@ class RunRecordZipTest {
     private val key = "sk-" + "a1B2c3D4e5F6g7H8i9J0k1L2"
     private val runId = "20261207-033700-abc123"
 
-    /** 打出来的 zip 有脱敏后的记录、日志和崩溃记录,不带截图,里面不再有 Key;临时目录用完删掉。 */
+    /** 打出来的 zip 有脱敏后的Records", "日志和崩溃Records,Don’t sendScreenshot,里面不再有 Key;临时Directory用完删掉。 */
     @Test fun zipCarriesRedactedRecordLogsAndCrashes() {
         val files = tmp.root.resolve("files")
         val dir = files.resolve("runs/$runId").also { it.mkdirs() }
         dir.resolve(RunRecordStore.RUN_JSON).writeText(RunEvent.json.encodeToString(RunSummary.serializer(),
-            RunSummary(id = runId, goal = "打开设置 $key", startedAtMs = 10, endedAtMs = 30, outcome = "failed")))
+            RunSummary(id = runId, goal = "OpenSettings $key", startedAtMs = 10, endedAtMs = 30, outcome = "failed")))
         dir.resolve(RunRecordStore.EVENTS).writeText(buildString {
-            appendLine(RunEvent.encode(RunEvent.TaskStarted(10, "打开设置 $key", "main", null)))
-            appendLine(RunEvent.encode(RunEvent.TaskEnded(30, "failed", "没办成")))
+            appendLine(RunEvent.encode(RunEvent.TaskStarted(10, "OpenSettings $key", "main", null)))
+            appendLine(RunEvent.encode(RunEvent.TaskEnded(30, "failed", "Could not finish it")))
         })
         dir.resolve("screens").mkdirs()
         dir.resolve("screens/0001.jpg").writeBytes(byteArrayOf(1, 2, 3))

@@ -52,7 +52,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexRadius
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 
-/** 一次答复的来源:每条是「第几步 · 在哪 · 标题」,下面是当时的画面;没有画面的(后台读的网页正文、文件、命令输出)是摘录原文。 */
+/** 一次答复的Source:每条是「第几步 · 在哪 · Title」,Down面是当时的画面;None画面的(Background读的Web正文", "Files", "命令Output)是摘录原文。 */
 @Composable
 fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
@@ -78,7 +78,7 @@ fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
                                         listOfNotNull(stringResource(R.string.step_number, entry.step), entry.place, entry.title).joinToString(" · "),
                                         style = VexiaZovexType.BodyStrong, color = c.ink,
                                     )
-                                    // 有画面就只给画面:识别出的文字和画面重复;没有画面时摘录就是唯一的依据
+                                    // 有画面就只给画面:Speech input出的Text和画面重复;None画面时摘录就是唯一的依据
                                     if (entry.screenshots.isEmpty()) {
                                         entry.text?.let { Text(it, Modifier.padding(top = 6.dp), style = VexiaZovexType.Caption, color = c.ink2) }
                                     }
@@ -110,7 +110,7 @@ private fun SourceShot(vm: SourceViewModel, id: Int) {
     }
 }
 
-/** 全屏看一张画面,点一下或按返回收起。 */
+/** Full screen看一张画面,Tappingor按BackCollapse。 */
 @Composable
 private fun ZoomedShot(image: ImageBitmap, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {

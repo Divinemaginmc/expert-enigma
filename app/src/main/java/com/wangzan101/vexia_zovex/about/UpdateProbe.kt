@@ -13,24 +13,24 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * 从一个来源查最新版本。[source] 是镜像前缀(空串表示直连 GitHub),完整请求地址是 `source + 官方地址`。
+ * 从一个Source查最NewVersions。[source] 是镜像前缀(空串表示直连 GitHub),完整请求Address是 `source + 官方Address`。
  *
- * 先问 GitHub API(信息最全,带更新说明、大小和摘要);镜像不支持 API 时退到发布页:
- * 从 `/releases/latest` 的跳转或页面里取最新 tag,再从 `/releases/expanded_assets/<tag>` 读出 APK 文件名和 SHA-256。
- * 两条都走不通就算这个来源没查到,由 [UpdateChecker] 换下一个来源。
+ * 先问 GitHub API(信息最全,带UpdateSpeak明", "LargeSmall和摘要);镜像Not supported API 时退到发布页:
+ * 从 `/releases/latest` 的跳转or页面里取最New tag,再从 `/releases/expanded_assets/<tag>` 读出 APK Files名和 SHA-256。
+ * 两条都走不通就算这个Source没查到,由 [UpdateChecker] UseNext matchSource。
  *
- * 请求用 OkHttp 的异步接口,响应体读取期间也保持可取消。
+ * 请求用 OkHttp 的异步API type,响应体Read期间也保持可Cancel。
  */
 internal object UpdateProbe {
     private const val MAX_METADATA_BYTES = 2L * 1024 * 1024
 
-    /** 发布页里的最新版本链接。脚本里拼接出来的 `releases/tag/' + ...` 不会匹配。 */
-    private val TAG = Regex("""releases/tag/([A-Za-z0-9._+-]+)""")
+    /** 发布页里的最NewVersions链接。Script里拼接出来的 `releases/tag/' + ...` 不会匹配。 */
+    private val TAG = Regex(" ""releases/tag/([A-Za-z0-9._+-]+)" "")
 
-    /** 附件行里的 APK 文件名;只取文件名,下载地址统一按官方仓库拼。 */
-    private val APK = Regex("""releases/download/[^"'\s<>]+?/([^"'/\s<>]+\.apk)""", RegexOption.IGNORE_CASE)
+    /** Attachments行里的 APK Files名;只取Files名,DownloadAddress统一按官方仓库拼。 */
+    private val APK = Regex(" ""releases/download/[^"'\s<>]+?/([^"'/\s<>]+\.apk)" "", RegexOption.IGNORE_CASE)
 
-    private val DIGEST = Regex("""sha256:[0-9a-fA-F]{64}""")
+    private val DIGEST = Regex(" ""sha256:[0-9a-fA-F]{64}" "")
     private val ROW = Regex("<li\\b", RegexOption.IGNORE_CASE)
 
     suspend fun fetch(
@@ -61,7 +61,7 @@ internal object UpdateProbe {
                 null
             }?.let { return it }
         }
-        // 直连时 API 已经给了明确回应(比如限流 403):GitHub 是通的,这次就是没查到,不再多打一次网页。
+        // 直连时 API 已经给了明确回应(比如限流 403):GitHub 是通的,这次就是没查到,不再多打一次Web。
         // 镜像的 403 通常只是「不代理 API」,还要试发布页。
         if (source.isEmpty() && apiFailure is HttpFailure) return null
 
@@ -88,7 +88,7 @@ internal object UpdateProbe {
 
     private val testClient by lazy { UpdateChecker.defaultClient() }
 
-    /** 给「测试镜像」用:整次测试限时,并复用客户端。 */
+    /** 给「Test镜像」用:整次Test限时,并复用客户端。 */
     suspend fun test(
         prefix: String,
         client: OkHttpClient = testClient,
@@ -106,8 +106,8 @@ internal object UpdateProbe {
     }
 
     /**
-     * 最新 tag:有的镜像把 `/releases/latest` 原样跳转,`Location` 里就带着 tag;
-     * 有的镜像自己跟到底,返回 200 的发布页,再从页面里找。两种都认。
+     * 最New tag:有的镜像把 `/releases/latest` 原样跳转,`Location` 里就带着 tag;
+     * 有的镜像自己跟到底,Back 200 的发布页,再从页面里找。两种都认。
      */
     private suspend fun latestTag(client: OkHttpClient, url: String, userAgent: String): String? {
         val noRedirect = client.newBuilder().followRedirects(false).build()
@@ -133,7 +133,7 @@ internal object UpdateProbe {
         }
     }
 
-    /** 已知长度可以提前拒绝，实际读取上限也覆盖分块和解压后的响应。 */
+    /** 已知长度可以提前Refuse，实际ReadUp限也覆盖分块和解压后的响应。 */
     private fun Response.readMetadata(): String {
         val metadata = body ?: throw IOException("empty body")
         if (metadata.contentLength() > MAX_METADATA_BYTES || metadata.source().request(MAX_METADATA_BYTES + 1)) {
@@ -163,8 +163,8 @@ internal object UpdateProbe {
         }
 
     /**
-     * 从 GitHub 的附件列表网页里读 APK:每一行一个附件,行内有下载路径和 `sha256:...`。
-     * 网页结构变了就退回全文找文件名(这时没有摘要,安装前仍会验签名)。
+     * 从 GitHub 的Attachments列表Web里读 APK:每一行一个Attachments,行内有Download路径和 `sha256:...`。
+     * Web结构变了就退回全文找Files名(这时None摘要,安装前仍会验签名)。
      */
     private fun parseAssets(html: String, tag: String, base: String): List<Releases.ReleaseAsset> {
         val byName = LinkedHashMap<String, String?>()

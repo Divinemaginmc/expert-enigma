@@ -12,7 +12,7 @@ class TextCutTest {
         assertEquals("ab$emoji ", "ab$emoji tail".takeWhole(5))
     }
 
-    /** 退了会空(上限为 1、开头就是 emoji)时不退:这一处仍是半个字符,但调用方不会拿到空串。 */
+    /** 退了会空(Up限为 1", "开头就是 emoji)时不退:这一处仍是半个字符,但Calls方不会拿到空串。 */
     @Test fun aOneUnitCutIsLeftAlone() {
         assertEquals(loneHigh, emoji.takeWhole(1))
     }
@@ -23,8 +23,8 @@ class TextCutTest {
             val expected = if (max == 2) "a" else s.take(max)
             assertEquals("max=$max", expected, s.takeWhole(max))
         }
-        assertEquals("", "".takeWhole(5))
-        // 切点后面不是低代理(本来就畸形的文字):照旧,不多削
+        assertEquals(" ", " ".takeWhole(5))
+        // 切点后面不是Low代理(本来就畸形的Text):照旧,不多削
         assertEquals("a$loneHigh", "a$loneHigh".takeWhole(5))
         assertEquals("a$loneHigh", "a${loneHigh}b".takeWhole(2))
     }
@@ -39,7 +39,7 @@ class TextCutTest {
     @Test fun takeLastWholeStepsForwardOutOfAnEmoji() {
         assertEquals(" tail", "ab$emoji tail".takeLastWhole(6))
         assertEquals("$emoji tail", "ab$emoji tail".takeLastWhole(7))
-        assertEquals("", "ab".takeLastWhole(0))
+        assertEquals(" ", "ab".takeLastWhole(0))
         assertEquals("ab", "ab".takeLastWhole(5))
     }
 }

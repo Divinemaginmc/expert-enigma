@@ -25,23 +25,23 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * 网页下载:文件落在本对话工作区的 downloads/ 下(沙箱里看到的是 /workspace/downloads/<名字>)。
- * 工作区只是 App 私有目录里的一个文件夹,下载不依赖沙箱。下载的文件只保存,不打开、不安装(APK 也一样)。
+ * WebDownload:Files落在本Conversation workspaces的 downloads/ Down(Sandbox里看到的是 /workspace/downloads/<Name>)。
+ * Workspace只是 App 私有Directory里的一个Device folders,Download不依赖Sandbox。Download的Files只Save,不Open", "不安装(APK 也一样)。
  *
- * - 名字取 Content-Disposition(优先 filename*),否则取页面在链接上给的名字(`<a download>`,由页面脚本问来),再否则取网址最后一段
- *   (blob:/data: 的网址不算);名字的清洗见 [cleanName](内置浏览器的下载也用这一套),重名加「 (2)」。名字是网页给的,交给模型时标明是网页数据。
- * - 落盘经 [gate]:在 downloads/ 里新建(从不覆盖已有的名字),按句柄核实后在同一个句柄上写;失败只删这个文件本身。
- *   downloads/ 被换成链接(沙箱里的命令做得到)时拒绝,标 unsafe_path。
- * - 请求带上该网址的 Cookie(每次跳转都按跳转后的地址取)、UA 与来源页;只取 http/https。
- *   每一跳都过 [addressRefusal](与 web_navigate 同一条规则,另外不许本机与局域网),跳到不许的地址标 blocked_redirect;
- *   域名解析到内网也拒绝([dns])。
- * - 单文件上限 [maxBytes],超出中止、删掉半截文件、标 too_large;blob:/data: 的内容上限 [maxBlobBytes]。
- * - 一个任务至多 [maxFiles] 个文件、共 [maxTotalBytes](download_limit);一次下载(含所有跳转)至多 [timeoutMs](timed_out)。
+ * - Name取 Content-Disposition(优先 filename*),否则取页面在链接Up给的Name(`<a download>`,由页面Script问来),再否则取URLLast一段
+ *   (blob:/data: 的URL不算);Name的清洗见 [cleanName](Built-in browser的Download也用这一套),重名加「 (2)」。Name是Web给的,交给Model时标明是Web data。
+ * - 落盘经 [gate]:在 downloads/ 里New(从不覆盖已有的Name),按句柄核实后在同一个句柄Up写;Error只删这个Files本身。
+ *   downloads/ 被Use成链接(Sandbox里的命令做得到)时Refuse,标 unsafe_path。
+ * - 请求带Up该URL的 Cookie(每次跳转都按跳转后的Address取)", "UA 与Source页;只取 http/https。
+ *   每一跳都过 [addressRefusal](与 web_navigate 同一条规则,另外不许本机与局域网),跳到不许的Address标 blocked_redirect;
+ *   域名解析到内网也Refuse([dns])。
+ * - 单FilesUp限 [maxBytes],超出Medium止", "删掉半截Files", "标 too_large;blob:/data: 的ContentUp限 [maxBlobBytes]。
+ * - 一个任务至多 [maxFiles] 个Files", "共 [maxTotalBytes](download_limit);一次Download(含所有跳转)至多 [timeoutMs](timed_out)。
  */
 class WebDownloads(
     private val workspaceDir: File,
     private val gate: WorkspaceFileGate,
-    /** 工作区所在那棵树的锁:下载落盘在它的许可里写。 */
+    /** Workspace所在那棵树的锁:Download落盘在它的License里写。 */
     private val tree: SandboxTree,
     http: OkHttpClient,
     private val cookies: (String) -> String?,
@@ -51,7 +51,7 @@ class WebDownloads(
     private val maxFiles: Int = 50,
     private val maxTotalBytes: Long = 1L shl 30,
     private val timeoutMs: Long = 10 * 60_000L,
-    /** 不能取的原因(null = 能取);测试里放行本机的测试服务器。 */
+    /** 不能取的原因(null = 能取);Test里放行本机的TestServer器。 */
     private val addressRefusal: (String) -> String? = DownloadAddressPolicy::refusal,
     dns: Dns = DownloadAddressPolicy.guardedDns(),
 ) {
@@ -59,24 +59,24 @@ class WebDownloads(
         @Volatile var bytes = 0L
         @Volatile var status = RUNNING
         @Volatile var error: String? = null
-        /** 写入用的句柄(已过关口核实);结束(完成或失败)时关掉。 */
+        /** 写入用的句柄(已过关口核实);Until(DoneorError)时关掉。 */
         var gated: GatedFile? = null
-        /** 占着任务额度(一个文件 + [charged] 个已写的字节)。 */
+        /** 占着任务额度(一个Files + [charged] 个已写的字节)。 */
         var counted = false
         var charged = 0L
     }
 
     private val entries = mutableListOf<Entry>()
-    /** 额度:占着的文件数与已写字节数,都在 synchronized(entries) 里改。 */
+    /** 额度:占着的Files数与已写字节数,都在 synchronized(entries) 里Change。 */
     private var files = 0
     private var totalBytes = 0L
 
     private val client = http.newBuilder()
-        // 跳转自己一跳一跳走,每一跳都查地址
+        // 跳转自己一跳一跳走,每一跳都查Address
         .followRedirects(false)
         .followSslRedirects(false)
         .dns(dns)
-        // 跳转后的每一次请求都按它自己的地址带 Cookie
+        // 跳转后的每一次请求都按它自己的Address带 Cookie
         .addNetworkInterceptor { chain ->
             val req = chain.request()
             val c = cookies(req.url.toString())
@@ -84,12 +84,12 @@ class WebDownloads(
         }
         .build()
 
-    /** 正在问页面要名字、还没登记的下载。 */
+    /** 正在问页面要Name", "还没登记的Download。 */
     private val naming = AtomicInteger()
 
     /**
-     * 页面给下载起的名字(`<a download>`)只在页面里,下载监听拿不到:先用 [pageName] 问页面,问到(或问不到)后交给 [then] 登记。
-     * 问名字的这一会儿也算下载已开始,[awaitNamed] 等它们登记完。[then] 在写 `files/sandbox/` 的许可里跑(见 SandboxTree)。
+     * 页面给Download起的Name(`<a download>`)只在页面里,Download监Listen拿不到:先用 [pageName] 问页面,问到(or问不到)后交给 [then] 登记。
+     * 问Name的这一会儿也算Download已From,[awaitNamed] 等它们登记完。[then] 在写 `files/sandbox/` 的License里跑(见 SandboxTree)。
      */
     fun withPageName(pageName: suspend () -> String?, then: (String?) -> Unit) {
         naming.incrementAndGet()
@@ -103,16 +103,16 @@ class WebDownloads(
         }
     }
 
-    /** 等正在问名字的下载都登记上,至多 [capMs]。 */
+    /** 等正在问Name的Download都登记Up,至多 [capMs]。 */
     suspend fun awaitNamed(capMs: Long) {
         withTimeoutOrNull(capMs) { while (naming.get() > 0) delay(NAMING_POLL_MS) }
     }
 
     /**
-     * 开始下载 [url];立即返回沙箱路径,状态先是 running。[suggested] 是页面给的名字。
-     * [viaPage]:自己因 TLS / 握手一类的错误连不上时(还没写进任何字节)改由页面用浏览器自己的网络栈去取(至多给的字节数);
-     * 取到为 (内容, 类型),取不到为 null。不给就不换。调用方只在网址和页面同源时给它(页面那边也只取同源、不跟随跳转);
-     * 换路前再过一遍地址规则。
+     * FromDownload [url];立即BackSandbox路径,Status先是 running。[suggested] 是页面给的Name。
+     * [viaPage]:自己因 TLS / 握手一类的错误连不Up时(还没写进任何字节)Change由页面用Browser自己的网络栈去取(至多给的字节数);
+     * 取到为 (Content, 类型),取不到为 null。不给就不Use。Calls方只在URL和页面同源时给它(页面那边也只取同源", "不跟随跳转);
+     * Use路前再过一遍Address规则。
      */
     fun start(
         url: String, ua: String, contentDisposition: String?, mime: String?, referer: String?, suggested: String? = null,
@@ -141,8 +141,8 @@ class WebDownloads(
     }
 
     /**
-     * 自己没连上([reason] 带着真实的出错类型):是 TLS / 握手一类、给了 [viaPage]、地址仍过得了规则时改由页面去取,
-     * 取到就存下;否则照原因记失败。
+     * 自己没连Up([reason] 带着真实的Error类型):是 TLS / 握手一类", "给了 [viaPage]", "Address仍过得了规则时Change由页面去取,
+     * 取到就存Down;否则照原因记Error。
      */
     private suspend fun fallBack(entry: Entry, url: String, reason: String, viaPage: (suspend (Long) -> Pair<ByteArray, String?>?)?) {
         val usable = viaPage?.takeIf { reason.startsWith(TLS_ERROR) && addressRefusal(url) == null }
@@ -154,7 +154,7 @@ class WebDownloads(
         tree.shared { write(entry, got.first) }
     }
 
-    /** 页面脚本读出来的 blob: 内容,或解出来的 data: 内容,直接存下。 */
+    /** 页面Script读出来的 blob: Content,or解出来的 data: Content,直接存Down。 */
     fun save(sourceUrl: String, contentDisposition: String?, mime: String?, bytes: ByteArray, suggested: String? = null): String {
         val name = localName(sourceUrl, contentDisposition, mime, suggested)
         if (bytes.size > maxBlobBytes) return failed(name, mime, TOO_LARGE)
@@ -165,8 +165,8 @@ class WebDownloads(
     }
 
     /**
-     * blob: 下载:先登记(running),再由 [read] 让页面把内容读出来(至多 [maxBlobBytes]);读不出给原因。
-     * [read] 返回 (内容, 页面报的类型) 或失败原因。
+     * blob: Download:先登记(running),再由 [read] 让页面把Content读出来(至多 [maxBlobBytes]);读不出给原因。
+     * [read] Back (Content, 页面报的类型) orError原因。
      */
     fun startFrom(
         sourceUrl: String, contentDisposition: String?, mime: String?, suggested: String? = null,
@@ -193,7 +193,7 @@ class WebDownloads(
         return entry.file
     }
 
-    /** [startFrom] 的读取方报的明确原因(如 too_large)。 */
+    /** [startFrom] 的Read方报的明确原因(如 too_large)。 */
     class BlobRefused(val reason: String) : Exception(reason)
 
     private fun localName(sourceUrl: String, contentDisposition: String?, mime: String?, suggested: String?) =
@@ -210,25 +210,25 @@ class WebDownloads(
         }
     }
 
-    /** data: 网址:按 base64 或百分号编码解出来存下;解不出来记失败(见 [DataUrl])。 */
+    /** data: URL:按 base64 or百分号编码解出来存Down;解不出来记Error(见 [DataUrl])。 */
     fun dataUrl(url: String, contentDisposition: String?, suggested: String? = null): String =
         when (val content = DataUrl.decode(url, maxBlobBytes)) {
             is DataUrl.Content.Ok -> save(url, contentDisposition, content.mime, content.bytes, suggested)
-            is DataUrl.Content.Failed -> failed(fileName(contentDisposition, "", content.mime, suggested), content.mime, content.error)
+            is DataUrl.Content.Failed -> failed(fileName(contentDisposition, " ", content.mime, suggested), content.mime, content.error)
         }
 
     fun list(): List<DownloadInfo> = synchronized(entries) {
         entries.map { DownloadInfo(it.file, it.bytes, it.mime, it.status, it.error) }
     }
 
-    /** 这次之后新开始的下载;用来在触发下载的那次动作结果里提一句。 */
+    /** 这次之后NewFrom的Download;用来在触发Download的那次动作结果里提一句。 */
     fun count(): Int = synchronized(entries) { entries.size }
 
     fun since(count: Int): List<DownloadInfo> = list().drop(count)
 
     /**
-     * 一跳一跳地取:每一跳先查地址;整个下载(含跳转与读正文)不超过 [timeoutMs]。
-     * 连不上(还没写进任何字节)时不记失败,返回原因交给调用方换路;其余情况自己记完,返回 null。
+     * 一跳一跳地取:每一跳先查Address;整个Download(含跳转与读正文)不超过 [timeoutMs]。
+     * 连不Up(还没写进任何字节)时不记Error,Back原因交给Calls方Use路;其余情况自己记完,Back null。
      */
     private fun fetch(url: String, ua: String, referer: String?, entry: Entry): String? {
         val deadline = System.nanoTime() + timeoutMs * 1_000_000
@@ -244,7 +244,7 @@ class WebDownloads(
                 call.execute()
             } catch (e: IOException) {
                 val reason = failureOf(e, hops, deadline)
-                // TLS / 握手一类的错误、而且还在第一跳:交给调用方决定要不要改由页面去取;地址被拒、超时、跳转后的错误照实记
+                // TLS / 握手一类的错误", "而且还在第一跳:交给Calls方决定要不要Change由页面去取;Address被拒", "超时", "跳转后的错误照实记
                 if (reason.startsWith(TLS_ERROR) && hops == 0) return reason
                 return fail(entry, reason).let { null }
             }
@@ -280,7 +280,7 @@ class WebDownloads(
         }
     }
 
-    /** 被地址规则拦下时带上是哪个地址,例如 blocked_address (example.com resolves to 10.0.0.2, a local or private network address)。 */
+    /** 被Address规则拦Down时带Up是哪个Address,例如 blocked_address (example.com resolves to 10.0.0.2, a local or private network address)。 */
     private fun failureOf(e: IOException, hops: Int, deadline: Long): String {
         val blocked = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<DownloadAddressPolicy.BlockedAddress>().firstOrNull()
         return when {
@@ -291,8 +291,8 @@ class WebDownloads(
     }
 
     /**
-     * 网络错误带上真实的出错类型(最里层的原因),例如 tls_error (SSLHandshakeException: …)、network_error (UnknownHostException: …);
-     * 证书、握手一类(SSLException)单独叫 tls_error。
+     * 网络错误带Up真实的Error类型(最里层的原因),例如 tls_error (SSLHandshakeException: …)", "network_error (UnknownHostException: …);
+     * 证书", "握手一类(SSLException)单独叫 tls_error。
      */
     private fun networkError(e: Throwable): String {
         val chain = generateSequence(e) { it.cause }.toList()
@@ -303,12 +303,12 @@ class WebDownloads(
     }
 
     /**
-     * 占一个名字和一份额度:经关口在 downloads/ 里新建空文件(不跟随链接、不覆盖已有的),句柄留着写。
-     * 额度不够或目录不安全时返回一条已失败的记录。
+     * 占一个Name和一份额度:经关口在 downloads/ 里New空Files(不跟随链接", "不覆盖已有的),句柄留着写。
+     * 额度不够orDirectory不安全时Back一条已Error的Records。
      */
     private fun reserve(name: String, mime: String?): Entry = synchronized(entries) {
         if (files >= maxFiles) return failedEntry(name, mime, DOWNLOAD_LIMIT)
-        // 关口拒绝(downloads/ 被换成链接等)或建不了:记 unsafe_path
+        // 关口Refuse(downloads/ 被Use成链接等)or建不了:记 unsafe_path
         val opened = try {
             gate.createNumbered(workspaceDir, DIR, name, MAX_SAME_NAME)
         } catch (e: SandboxError) {
@@ -324,7 +324,7 @@ class WebDownloads(
         }
     }
 
-    /** 记下 [n] 个刚写的字节;任务总量超了为 false。 */
+    /** Remember [n] 个刚写的字节;任务总量超了为 false。 */
     private fun charge(entry: Entry, n: Long): Boolean = synchronized(entries) {
         if (totalBytes + n > maxTotalBytes) return false
         totalBytes += n
@@ -344,7 +344,7 @@ class WebDownloads(
     private fun failedEntry(name: String, mime: String?, error: String): Entry =
         Entry("$SANDBOX_DIR/$name", mime).also { it.status = FAILED; it.error = error; synchronized(entries) { entries += it } }
 
-    /** 失败:删掉这个下载自己建的文件(句柄核实过的那个,名字被换成别的就不动),退回额度。 */
+    /** Error:删掉这个Download自己建的Files(句柄核实过的那个,Name被Use成别的就不动),退回额度。 */
     private fun fail(entry: Entry, error: String) {
         synchronized(entry) {
             if (entry.status != RUNNING) return
@@ -376,7 +376,7 @@ class WebDownloads(
         const val TLS_ERROR = "tls_error"
         private const val MAX_ERROR_DETAIL = 120
         private const val MAX_REDIRECTS = 10
-        /** 名字是网页给的,交给模型前限长。 */
+        /** Name是Web给的,交给Model前限长。 */
         const val MAX_NAME_CHARS = 80
         private const val TAG = "VexiaZovexDownloads"
         private const val DIR = "downloads"
@@ -388,12 +388,12 @@ class WebDownloads(
         private const val FALLBACK = "download"
         private const val NAMING_POLL_MS = 20L
 
-        private val FILENAME_STAR = Regex("""filename\*\s*=\s*([^']*)'[^']*'([^;]+)""", RegexOption.IGNORE_CASE)
-        private val FILENAME_QUOTED = Regex("""filename\s*=\s*"((?:[^"\\]|\\.)*)"""", RegexOption.IGNORE_CASE)
-        private val FILENAME_TOKEN = Regex("""filename\s*=\s*([^;\s]+)""", RegexOption.IGNORE_CASE)
-        /** 系统公共目录(FAT 规则)不认的字符,换成下划线。 */
+        private val FILENAME_STAR = Regex(" ""filename\*\s*=\s*([^']*)'[^']*'([^;]+)" "", RegexOption.IGNORE_CASE)
+        private val FILENAME_QUOTED = Regex(" ""filename\s*=\s*"((?:[^"\\]|\\.)*)" "" ", RegexOption.IGNORE_CASE)
+        private val FILENAME_TOKEN = Regex(" ""filename\s*=\s*([^;\s]+)" "", RegexOption.IGNORE_CASE)
+        /** 系统公共Directory(FAT 规则)不认的字符,Use成Down划线。 */
         private const val RESERVED_CHARS = ":*?\"<>|"
-        /** 控制字符、双向控制符与零宽字符:能把「exe」显示成「pdf」之类。 */
+        /** 控制字符", "双向控制符与零宽字符:能把「exe」Show成「pdf」之类。 */
         private val UNSAFE_CHARS = Regex("[\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u202a-\\u202e\\u2066-\\u2069\\ufeff]")
         private val MIME_EXT = mapOf(
             "application/pdf" to "pdf", "text/csv" to "csv", "text/plain" to "txt", "application/json" to "json",
@@ -403,40 +403,40 @@ class WebDownloads(
             "application/vnd.ms-excel" to "xls", "application/msword" to "doc", "text/html" to "html",
         )
 
-        /** 下载的文件名:见类说明。[suggested] 是页面给的名字(`<a download>`),排在响应头之后、网址之前。 */
+        /** Download的Files名:见类Speak明。[suggested] 是页面给的Name(`<a download>`),排在响应头之后", "URL之前。 */
         fun fileName(contentDisposition: String?, url: String, mime: String?, suggested: String? = null): String {
             val fromHeader = contentDisposition?.let { cd ->
                 FILENAME_STAR.find(cd)?.let { m ->
                     val charset = m.groupValues[1].ifBlank { "UTF-8" }
                     runCatching { URLDecoder.decode(m.groupValues[2].trim().replace("+", "%2B"), charset) }.getOrNull()
-                } ?: FILENAME_QUOTED.find(cd)?.groupValues?.get(1)?.replace(Regex("""\\(.)"""), "$1")
+                } ?: FILENAME_QUOTED.find(cd)?.groupValues?.get(1)?.replace(Regex(" ""\\(.)" ""), "$1")
                     ?: FILENAME_TOKEN.find(cd)?.groupValues?.get(1)
             }
             val fromUrl = runCatching { URI(url).rawPath }.getOrNull()?.substringAfterLast('/')
                 ?.let { runCatching { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }.getOrNull() }
-            var name = clean(fromHeader ?: "").ifEmpty { clean(suggested ?: "") }.ifEmpty { clean(fromUrl ?: "") }.ifEmpty { FALLBACK }
+            var name = clean(fromHeader ?: " ").ifEmpty { clean(suggested ?: " ") }.ifEmpty { clean(fromUrl ?: " ") }.ifEmpty { FALLBACK }
             if (!name.contains('.')) MIME_EXT[mime?.substringBefore(';')?.trim()?.lowercase()]?.let { name = "$name.$it" }
             return fitBytes(name)
         }
 
         /**
-         * 下载文件名的清洗,Agent 下载、网页里点的下载、内置浏览器交给系统下载的都用这一套:
-         * 只留最后一段路径,去掉控制字符、双向控制符与零宽字符,系统公共目录不认的 `:*?"<>|` 换成下划线,
-         * 去掉首尾空白、开头和结尾的点;至多 [MAX_NAME_CHARS] 字、按字节截短(保留扩展名),空名用 download。
+         * DownloadFiles名的清洗,Agent Download", "Web里点的Download", "Built-in browser交给系统Download的都用这一套:
+         * 只留Last一段路径,去掉控制字符", "双向控制符与零宽字符,系统公共Directory不认的 `:*?"<>|` Use成Down划线,
+         * 去掉首尾空白", "开头和结尾的点;至多 [MAX_NAME_CHARS] 字", "按字节截短(保留Extensions名),空名用 download。
          */
         fun cleanName(raw: String): String = fitBytes(clean(raw).ifEmpty { FALLBACK })
 
         private fun clean(raw: String): String {
-            // 只留最后一段:正斜杠、反斜杠都算分隔符
+            // 只留Last一段:正斜杠", "反斜杠都算分隔符
             val last = raw.substringAfterLast('/').substringAfterLast('\\')
-            return last.replace(UNSAFE_CHARS, "").map { if (it in RESERVED_CHARS) '_' else it }.joinToString("")
+            return last.replace(UNSAFE_CHARS, " ").map { if (it in RESERVED_CHARS) '_' else it }.joinToString(" ")
                 .trim().trimStart('.').trimEnd('.').trim().takeUnless { it == "." || it == ".." }.orEmpty()
         }
 
         private fun fitBytes(name: String): String {
             fun chars(t: String) = t.codePointCount(0, t.length)
             if (name.toByteArray().size <= MAX_NAME_BYTES && chars(name) <= MAX_NAME_CHARS) return name
-            val ext = name.substringAfterLast('.', "").takeIf { it.isNotEmpty() && it.toByteArray().size <= MAX_EXT_BYTES }?.let { ".$it" }.orEmpty()
+            val ext = name.substringAfterLast('.', " ").takeIf { it.isNotEmpty() && it.toByteArray().size <= MAX_EXT_BYTES }?.let { ".$it" }.orEmpty()
             var base = name.removeSuffix(ext)
             // 按码点截,不劈开代理对
             while (((base + ext).toByteArray().size > MAX_NAME_BYTES || chars(base + ext) > MAX_NAME_CHARS) && base.isNotEmpty()) {

@@ -46,7 +46,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.coroutines.resume
 
-/** 媒体与文件索引、设备状态、位置、使用时长、App 存储占用、系统设置与开关、屏幕、剪贴板。 */
+/** 媒体与Files索引", "DeviceStatus", "Location", "Use时长", "App Storage", "系统Settings与开关", "屏幕", "Clipboard。 */
 internal class DeviceData(private val context: Context, private val shell: ShellBroker) {
     private val resolver = context.contentResolver
     private val pm = context.packageManager
@@ -81,7 +81,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         return okResult { put("count", items.size); put("files", JsonArray(items)) }
     }
 
-    /** copy_media_to_workspace:id(或 media 结果里的 content:// uri)对应的 uri 和显示名;找不到为 null。 */
+    /** copy_media_to_workspace:id(or media 结果里的 content:// uri)对应的 uri 和Show名;找不到为 null。 */
     fun mediaSource(id: String): Pair<android.net.Uri, String>? {
         val uri = if (id.startsWith("content://")) android.net.Uri.parse(id)
             else ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), id.toLongOrNull() ?: return null)
@@ -91,7 +91,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         return uri to name
     }
 
-    // ---- 设备状态 ----
+    // ---- DeviceStatus ----
 
     @SuppressLint("MissingPermission")
     fun status(): JsonObject = okResult {
@@ -136,7 +136,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         put("model", "${Build.MANUFACTURER} ${Build.MODEL}"); put("android", Build.VERSION.RELEASE)
     }
 
-    // ---- 位置 ----
+    // ---- Location ----
 
     @SuppressLint("MissingPermission")
     suspend fun location(): JsonObject {
@@ -162,7 +162,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         }
     }
 
-    // ---- 使用时长、App ----
+    // ---- Use时长", "App ----
 
     fun usage(args: JsonObject): JsonObject {
         val usm = context.getSystemService(UsageStatsManager::class.java)
@@ -179,7 +179,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         return okResult { put("from", iso(from)); put("to", iso(to)); put("apps", JsonArray(items)) }
     }
 
-    /** 按安装包和用户数据总量倒序列出应用;dataBytes 已包含 cacheBytes。 */
+    /** 按安装Package和UserData总量倒序列出Apply;dataBytes 已Package含 cacheBytes。 */
     suspend fun storage(args: JsonObject): JsonObject {
         val manager = context.getSystemService(StorageStatsManager::class.java)
             ?: return failResult("storage_stats_unavailable", "Android StorageStatsManager is unavailable.")
@@ -191,7 +191,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         }
     }
 
-    /** 已装应用;只看得到 Vexia Zovex 自己时抛 SecurityException(见 [requireOtherApps])。 */
+    /** 已装Apply;只看得到 Vexia Zovex 自己时抛 SecurityException(见 [requireOtherApps])。 */
     private fun installedApps(): List<ApplicationInfo> = requireOtherApps(pm.getInstalledApplications(0), context.packageName) { it.packageName }
 
     private fun label(pkg: String) = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
@@ -199,7 +199,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
     fun apps(args: JsonObject): JsonObject {
         args.s("key")?.let { pkg ->
             val info = runCatching { pm.getPackageInfo(pkg, PackageManager.GET_PERMISSIONS) }.getOrNull()
-                // 查不到可能是看不见别的应用,不是没装:看不见时抛 SecurityException 走补授权
+                // 查不到可能是看不见别的Apply,不是没装:看不见时抛 SecurityException 走补Grant
                 ?: run { installedApps(); return failResult("not_found", "No installed package $pkg.") }
             val ai = info.applicationInfo
             return okResult {
@@ -223,7 +223,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         return okResult { put("count", items.size); put("apps", JsonArray(items)) }
     }
 
-    // ---- 系统设置 ----
+    // ---- 系统Settings ----
 
     private fun namespace(args: JsonObject) = (args.s("type") ?: "system").also {
         if (it !in setOf("system", "secure", "global")) throw IllegalArgumentException("type must be system, secure or global")
@@ -326,11 +326,11 @@ internal class DeviceData(private val context: Context, private val shell: Shell
             return readback(before, granted(), JsonPrimitive(op == "grant")) { put("package", pkg); put("permission", perm) }
         }
         if (op == "force_stop" || op == "clear_data") {
-            suspend fun pid() = JsonPrimitive(shell.run("pidof $pkg")?.second?.takeIf { it.isNotBlank() } ?: "")
+            suspend fun pid() = JsonPrimitive(shell.run("pidof $pkg")?.second?.takeIf { it.isNotBlank() } ?: " ")
             val before = pid()
             val r = shell.run(if (op == "force_stop") "am force-stop --user $u $pkg" else "pm clear --user $u $pkg")
                 ?: return failResult("shell_unavailable", "This needs the built-in helper.")
-            return readback(before, pid(), JsonPrimitive("")) { put("package", pkg); put("op", op); put("exit", r.first); put("output", r.second.take(200)) }
+            return readback(before, pid(), JsonPrimitive(" ")) { put("package", pkg); put("op", op); put("exit", r.first); put("output", r.second.take(200)) }
         }
         val (cmd, expect) = when (op) {
             "disable" -> "pm disable-user --user $u $pkg" to "disabled"
@@ -367,7 +367,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         }
     }
 
-    // ---- 剪贴板 ----
+    // ---- Clipboard ----
 
     private suspend fun clipNow(): String? {
         shell.helper()?.let { sh -> runCatching { sh.readClipText() }.getOrNull()?.let { return it } }
@@ -399,16 +399,16 @@ internal class DeviceData(private val context: Context, private val shell: Shell
     }
 }
 
-/** 一个应用的存储占用;[dataBytes] 已包含 [cacheBytes]。 */
+/** 一个Apply的Storage;[dataBytes] 已Package含 [cacheBytes]。 */
 internal data class StorageRow(val pkg: String, val app: String, val appBytes: Long, val dataBytes: Long, val cacheBytes: Long) {
     val totalBytes get() = appBytes + dataBytes
 }
 
 /**
- * 逐个查已安装应用的存储占用,按总量倒序取前 [limit] 项。
- * 没有「使用情况访问」时查别的应用抛 [SecurityException](查 Vexia Zovex 自己同 uid 不需要权限,会成功):遇到第一个就直接抛出,
- * 交给 [AndroidPhoneData] 补授权再试,仍不行由工具报 permission_missing,不返回只有 Vexia Zovex 一项的列表。
- * 别的失败记下来照常往下;几百个包各一次系统调用,每个之前看一眼任务是否已取消。
+ * 逐个查InstalledApply的Storage,按总量倒序取前 [limit] 项。
+ * None「Use情况访问」时查别的Apply抛 [SecurityException](查 Vexia Zovex 自己同 uid 不需要Permissions,会OK):遇到第一个就直接抛出,
+ * 交给 [AndroidPhoneData] 补Grant再试,仍不行由Tools报 permission_missing,不Back只有 Vexia Zovex 一项的列表。
+ * 别的ErrorRemember来照常往Down;几百个Package各一次系统Calls,每个之前看一眼任务是否Cancelled.
  */
 internal suspend fun <T> storageReport(installed: List<T>, limit: Int, name: (T) -> String, query: (T) -> StorageRow): JsonObject {
     val rows = ArrayList<StorageRow>(installed.size)
@@ -448,7 +448,7 @@ internal suspend fun <T> storageReport(installed: List<T>, limit: Int, name: (T)
     }
 }
 
-/** 系统存储统计初始化期间,第一次查询包可能暂时失败,最多重试一次;没权限([SecurityException])重试也没用,直接抛出。 */
+/** 系统存储统计初始化期间,第一次查询Package可能暂时Error,最多Retry一次;没Permissions([SecurityException])Retry也没用,直接抛出。 */
 internal fun <T> retryStorageQuery(query: () -> T): T = try {
     query()
 } catch (e: CancellationException) {

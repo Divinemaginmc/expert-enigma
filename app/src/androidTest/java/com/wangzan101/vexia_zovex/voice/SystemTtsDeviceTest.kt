@@ -15,8 +15,8 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * 真机冒烟:走真实 [AndroidSystemTtsEngine] 合成一个完整 WAV。设备没有可用引擎或缺语言数据时,
- * 断言得到的是显式的系统不可用结果(而不是崩溃或换成云端);语言恰好支持时不报错直接通过。
+ * 真机冒烟:走真实 [AndroidSystemTtsEngine] 合成一个完整 WAV。DeviceNoneReady引擎or缺LanguageData时,
+ * 断言得到的是显式的系统Unavailable结果(而不是崩溃orUse成Cloud端);Language恰OKSupported时不报错直接Pass。
  */
 @RunWith(AndroidJUnit4::class)
 class SystemTtsDeviceTest {
@@ -30,7 +30,7 @@ class SystemTtsDeviceTest {
             outputDir = { File(context.cacheDir, "voice") },
         ).synthesize(TtsRequest(text, voice = voice))
 
-    /** 失败只许是显式的系统不可用,不许崩溃、卡住或换成云端。 */
+    /** Error只许是显式的系统Unavailable,不许崩溃", "卡住orUse成Cloud端。 */
     private fun assertOkOrUnavailable(result: Result<com.wangzan101.vexia_zovex.core.model.TtsResponse>) {
         val error = result.exceptionOrNull()
         if (error != null) {

@@ -100,44 +100,44 @@ class CallPolicyTest {
     }
 
     @Test fun ownerRulesArePassedAsAnExplicitSectionOfTheBoundedCallPrompt() {
-        val ownerRules = "仅在来电者说包裹到了时，请对方留下取件地点。"
-        val prompt = CallPolicy.prompt("确认对方称呼。", CallDirection.INCOMING, ownerRules)
-        assertTrue(prompt.indexOf("不得索取或透露密码") in 0 until prompt.indexOf(ownerRules))
-        assertTrue(prompt.contains("机主明确保存的通话规则"))
-        assertTrue(prompt.contains("确认对方称呼。"))
-        assertFalse(CallPolicy.prompt("", CallDirection.INCOMING).contains("机主明确保存的通话规则"))
+        val ownerRules = "仅在Incoming者SpeakPackage裹到了时，请Other party留Down取件地点。"
+        val prompt = CallPolicy.prompt("确认Other partyNickname。", CallDirection.INCOMING, ownerRules)
+        assertTrue(prompt.indexOf("不得索取or透露Password") in 0 until prompt.indexOf(ownerRules))
+        assertTrue(prompt.contains("机主明确Save的通话规则"))
+        assertTrue(prompt.contains("确认Other partyNickname。"))
+        assertFalse(CallPolicy.prompt(" ", CallDirection.INCOMING).contains("机主明确Save的通话规则"))
     }
 
     @Test fun legacyGreetingMigratesOnlyTheExactOldDefault() {
-        val legacyDefault = "您好，我是 Vexia Zovex 的 AI 电话助手。请问有什么需要我转告？"
-        val customWithOldName = "您好，我是 Vexia Zovex 的 AI 电话助手。请留下可回拨的时间。"
-        val currentDefault = "您好，我是 Vexia Zovex AI 电话助手。请问有什么需要我转告？"
+        val legacyDefault = "您OK，我是 Vexia Zovex 的 AI calls助手。请问有什么需要我转告？"
+        val customWithOldName = "您OK，我是 Vexia Zovex 的 AI calls助手。请留Down可回拨的Time。"
+        val currentDefault = "您OK，我是 Vexia Zovex AI calls助手。请问有什么需要我转告？"
         assertEquals(currentDefault, CallConfig().greeting)
         assertEquals(currentDefault, CallPolicy.migrateDefaultGreeting(legacyDefault))
         assertEquals(currentDefault, CallPolicy.spokenGreeting(legacyDefault, hasTask = false))
         assertEquals(customWithOldName, CallPolicy.migrateDefaultGreeting(customWithOldName))
         assertEquals(customWithOldName, CallPolicy.spokenGreeting(customWithOldName, hasTask = false))
-        assertEquals("您好，我是 Vexia Zovex AI 电话助手。请问现在方便通话吗？",
+        assertEquals("您OK，我是 Vexia Zovex AI calls助手。请问Now方便通话吗？",
             CallPolicy.spokenGreeting(currentDefault, hasTask = true))
     }
 
     @Test fun explicitGreetingIsUsedExactlyAndBlankMeansSilence() {
         for (hasTask in listOf(false, true)) {
-            assertEquals("你好", CallPolicy.spokenGreeting("你好", hasTask))
-            assertEquals("", CallPolicy.spokenGreeting("", hasTask))
-            assertEquals("", CallPolicy.spokenGreeting(" \n\t", hasTask))
+            assertEquals("YouOK", CallPolicy.spokenGreeting("YouOK", hasTask))
+            assertEquals(" ", CallPolicy.spokenGreeting(" ", hasTask))
+            assertEquals(" ", CallPolicy.spokenGreeting(" \n\t", hasTask))
         }
     }
 
     @Test fun dialogueDoesNotDemandAnotherIntroductionAfterTheConfiguredGreeting() {
         for (direction in CallDirection.entries) {
-            val prompt = CallPolicy.prompt("你好", direction)
-            assertTrue(prompt.contains("你好"))
-            assertFalse(prompt.contains("通话开始时明确说明自己是 AI"))
+            val prompt = CallPolicy.prompt("YouOK", direction)
+            assertTrue(prompt.contains("YouOK"))
+            assertFalse(prompt.contains("通话From时明确Speak明自己是 AI"))
             assertFalse(prompt.contains("Flash phone"))
-            assertTrue(prompt.contains("只有对方直接问接话者的身份"))
-            assertTrue(prompt.contains("‘喂，能听到吗’，只答‘能听到，您说’"))
-            assertFalse(prompt.contains("你是 AI 电话助手"))
+            assertTrue(prompt.contains("只有Other party直接问接话者的身份"))
+            assertTrue(prompt.contains("‘喂，能Listen到吗’，只答‘能Listen到，您Speak’"))
+            assertFalse(prompt.contains("You是 AI calls助手"))
         }
     }
 
@@ -189,22 +189,22 @@ class CallPolicyTest {
     }
 
     @Test fun promptUsesUserLanguageWhenNonChinese() {
-        val enPrompt = CallPolicy.prompt("", CallDirection.OUTGOING, languageTag = "en")
+        val enPrompt = CallPolicy.prompt(" ", CallDirection.OUTGOING, languageTag = "en")
         assertTrue(enPrompt.contains("Default spoken language for this call is English"))
-        assertFalse(enPrompt.contains("使用简短、自然的中文"))
+        assertFalse(enPrompt.contains("UseBrief", "自然的Chinese"))
 
-        val zhPrompt = CallPolicy.prompt("", CallDirection.OUTGOING, languageTag = "zh-CN")
-        assertTrue(zhPrompt.contains("使用简短、自然的中文"))
+        val zhPrompt = CallPolicy.prompt(" ", CallDirection.OUTGOING, languageTag = "zh-CN")
+        assertTrue(zhPrompt.contains("UseBrief", "自然的Chinese"))
     }
 
     @Test fun promptNamesTheSpokenLanguageForAnyTag() {
-        // 界面语言只支持 15 种,但电话能说界面上没有的语言(希伯来语等);
-        // 传进来的标签是什么,提示词里就点名让模型说什么语言。
-        val hePrompt = CallPolicy.prompt("", CallDirection.OUTGOING, languageTag = "he")
+        // 界面Language只Supported 15 种,但Phone能Speak界面UpNone的Language(希伯来语等);
+        // 传进来的标签是什么,Notes词里就点名让ModelSpeak什么Language。
+        val hePrompt = CallPolicy.prompt(" ", CallDirection.OUTGOING, languageTag = "he")
         assertTrue(hePrompt.contains("Default spoken language for this call is Hebrew"))
         assertFalse(hePrompt.contains("Default spoken language for this call is English"))
 
-        val iwPrompt = CallPolicy.prompt("", CallDirection.OUTGOING, languageTag = "iw-IL")
+        val iwPrompt = CallPolicy.prompt(" ", CallDirection.OUTGOING, languageTag = "iw-IL")
         assertTrue(iwPrompt.contains("Default spoken language for this call is Hebrew"))
     }
 
@@ -217,14 +217,14 @@ class CallPolicyTest {
 
     @Test fun nonChinesePromptHasNoChineseOutsideUserText() {
         val cjk = Regex("[\\u3000-\\u30ff\\u3400-\\u9fff\\uff00-\\uffef]")
-        val task = CallTaskBrief(goal = "预约周五晚上七点", questions = listOf("有没有包间"), context = "两位", constraints = "不付定金")
-        val userText = listOf(task.goal, task.questions.single(), task.context, task.constraints, "确认对方称呼。", "保存的规则")
+        val task = CallTaskBrief(goal = "预约周五晚Up七点", questions = listOf("有NonePackage间"), context = "两位", constraints = "不付定金")
+        val userText = listOf(task.goal, task.questions.single(), task.context, task.constraints, "确认Other partyNickname。", "Save的规则")
         listOf("en", "ja", "ko", "es", "pt", "ru", "ar", "fa", "id", "tr", "vi", "he").forEach { tag ->
             CallDirection.entries.forEach { direction ->
                 listOf(null, task).forEach { brief ->
-                    var prompt = CallPolicy.prompt("确认对方称呼。", direction, "保存的规则", brief, languageTag = tag) +
+                    var prompt = CallPolicy.prompt("确认Other partyNickname。", direction, "Save的规则", brief, languageTag = tag) +
                         CallRuntime.phoneDtmfPrompt(tag)
-                    userText.forEach { prompt = prompt.replace(it, "") }
+                    userText.forEach { prompt = prompt.replace(it, " ") }
                     assertNull("$tag $direction ${brief != null}: $prompt", cjk.find(prompt))
                 }
             }
@@ -233,10 +233,10 @@ class CallPolicyTest {
     }
 
     @Test fun chineseCallsKeepChineseDtmfInstructions() {
-        assertTrue(CallRuntime.phoneDtmfPrompt(null).contains("遇到电话语音菜单时"))
-        assertTrue(CallRuntime.phoneDtmfPrompt("zh-Hans").contains("遇到电话语音菜单时"))
-        assertTrue(VolcRealtimeProtocol.phoneTools("zh-Hant").toString().contains("发送真正的电话DTMF按键"))
-        assertTrue(VolcRealtimeProtocol.phoneTools().toString().contains("按顺序发送的电话按键"))
-        assertFalse(CallPolicy.prompt("", CallDirection.OUTGOING, languageTag = "zh-Hans").contains("CRITICAL LANGUAGE RULE"))
+        assertTrue(CallRuntime.phoneDtmfPrompt(null).contains("遇到PhoneVoiceMenu时"))
+        assertTrue(CallRuntime.phoneDtmfPrompt("en").contains("遇到PhoneVoiceMenu时"))
+        assertTrue(VolcRealtimeProtocol.phoneTools("zh-Hant").toString().contains("Send真正的PhoneDTMFPress key"))
+        assertTrue(VolcRealtimeProtocol.phoneTools().toString().contains("按顺序Send的PhonePress key"))
+        assertFalse(CallPolicy.prompt(" ", CallDirection.OUTGOING, languageTag = "en").contains("CRITICAL LANGUAGE RULE"))
     }
 }

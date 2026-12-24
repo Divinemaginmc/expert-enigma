@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/** 一次已提交运行的控制面;取消可以直接发,用户文字经 Inbox 进入。 */
+/** 一次已Submit运行的控制面;Cancel可以Send now,UserText经 Inbox 进入。 */
 class RunHandle internal constructor(
     val spec: RunSpec,
     private val inbox: RunInbox,

@@ -13,7 +13,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 class AppPaceScreenLogicTest {
-    /** 只列装着的 App;进来时单独设置过的在上面一组;都按名字排;空名字用包名;搜索按名字或包名。 */
+    /** 只列装着的 App;进来时Set per app过的在Up面一组;都按Name排;空Name用Package名;Search按NameorPackage名。 */
     @Test
     fun appPaceGroupsListsInstalledAppsSplitByPinned() {
         val installed = listOf(
@@ -28,10 +28,10 @@ class AppPaceScreenLogicTest {
             "com.uninstalled.app" to OperatingPace.STANDARD,
         )
         val pinned = setOf("com.a.zeta", "com.uninstalled.app")
-        val (custom, others) = appPaceGroups(installed, overrides, pinned, "")
+        val (custom, others) = appPaceGroups(installed, overrides, pinned, " ")
         assertEquals(listOf("zeta"), custom.map { it.label })
         assertEquals(OperatingPace.FAST, custom.single().pace)
-        // beta 是进来后才改的,留在下面一组,档位照旧显示
+        // beta 是进来后才Change的,留在Down面一组,档位照旧Show
         assertEquals(listOf("Alpha", "Beta", "com.blank.label"), others.map { it.label })
         assertEquals(listOf(null, OperatingPace.HUMAN, null), others.map { it.pace })
 

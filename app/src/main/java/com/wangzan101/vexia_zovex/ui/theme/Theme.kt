@@ -41,14 +41,14 @@ object VexiaZovexMotion {
     const val PAGE_MS = 220
     const val SWITCH_MS = 200
     const val NAV_PARALLAX = 4
-    /** 减速曲线:起步快、落地慢。 */
+    /** 减速曲线:起步Fast", "落地慢。 */
     val Decelerate: Easing = CubicBezierEasing(0f, 0f, 0.2f, 1f)
 
     fun <T> page(reduceMotion: Boolean): AnimationSpec<T> = if (reduceMotion) snap() else tween(PAGE_MS, easing = Decelerate)
     fun <T> switch(reduceMotion: Boolean): AnimationSpec<T> = if (reduceMotion) snap() else tween(SWITCH_MS, easing = Decelerate)
 }
 
-/** 系统「移除动画」(动画时长缩放为 0)时为真;Vexia Zovex 为干活临时关掉的不算,按用户原来的设置。 */
+/** 系统「Remove动画」(动画时长缩放为 0)时为真;Vexia Zovex 为干活临时关掉的不算,按User原来的Settings。 */
 fun animationsOff(context: Context): Boolean =
     (com.wangzan101.vexia_zovex.task.TaskRecovery.userAnimatorScale(context)
         ?: Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)) == 0f
@@ -64,8 +64,8 @@ object VexiaZovexTheme {
 }
 
 /**
- * 设置里的外观:跟随系统时看系统,一直浅色/深色时照设置。设置一改(设置页或任务里改的)当场换,不重建界面,
- * 所以页面、输入、滚动位置都不丢。
+ * Settings里的Appearance:Follow the system时看系统,Always light/深色时照Settings。Settings一Change(Settings页or任务里Change的)当场Use,不重建界面,
+ * 所以页面", "Input", "ScrollLocation都不丢。
  */
 @Composable
 fun appearanceDark(): Boolean {
@@ -79,7 +79,7 @@ fun appearanceDark(): Boolean {
     }
 }
 
-/** 设置里的强调色(见 [ThemeAccent]);和外观一样,改了当场换、不重建界面。 */
+/** Settings里的Accent color(见 [ThemeAccent]);和Appearance一样,Change了当场Use", "不重建界面。 */
 @Composable
 fun appearanceAccent(): ThemeAccent {
     val context = LocalContext.current
@@ -88,10 +88,10 @@ fun appearanceAccent(): ThemeAccent {
     return accent
 }
 
-/** 状态栏、导航栏的图标深浅跟界面一致:界面强制浅色而系统是深色时,图标也得是深色的才看得见。 */
+/** Status栏", "导航栏的图标深浅跟界面一致:界面强制浅色而系统是深色时,图标也得是深色的才看得见。 */
 fun ComponentActivity.systemBarsFor(dark: Boolean) {
     val transparent = android.graphics.Color.TRANSPARENT
-    // 旧系统上导航栏不能全透明,垫一层半透明的底;取值与 enableEdgeToEdge 默认的一致
+    // 旧系统Up导航栏不能全透明,垫一层半透明的底;取Value与 enableEdgeToEdge Default的一致
     val lightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
     val darkScrim = android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
     enableEdgeToEdge(
@@ -101,8 +101,8 @@ fun ComponentActivity.systemBarsFor(dark: Boolean) {
 }
 
 /**
- * 深浅色按设置里的外观([appearanceDark]),强调色按设置里的强调色([appearanceAccent],背景图片要求跟随图片时用图上的主色);
- * 同时把 Material 组件(弹窗、输入框、底部面板)的颜色对上。
+ * 深浅色按Settings里的Appearance([appearanceDark]),Accent color按Settings里的Accent color([appearanceAccent],Background image要求跟随Images时用图Up的主色);
+ * 同时把 Material 组件(弹窗", "Input框", "底部面板)的颜色对Up。
  */
 @Composable
 fun VexiaZovexTheme(
@@ -111,7 +111,7 @@ fun VexiaZovexTheme(
     reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    // 背景图片设了「强调色跟随图片」时,用图上的主色代替设置里选的强调色
+    // Background image设了「Accent color from the image」时,用图Up的主色代替Settings里选的Accent color
     val imageHue = appearanceSkin().accentHue
     val colors = remember(dark, accent, imageHue) {
         val base = palette(dark, accent)
@@ -123,7 +123,7 @@ fun VexiaZovexTheme(
     } else {
         LayoutDirection.Ltr
     }
-    // 全 app 共用的玻璃状态:PageBackground 把自己记成模糊源,各玻璃面就近取它,不用逐卡片传 haze
+    // 全 app 共用的玻璃Status:PageBackground 把自己记成Blur源,各玻璃面就近取它,None逐卡片传 haze
     val haze = remember { HazeState() }
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
@@ -138,8 +138,8 @@ fun VexiaZovexTheme(
 }
 
 /**
- * Material 的字号表换成 [VexiaZovexType]:没写 style 的 Text(默认取 bodyLarge)、Material 组件自带的字(按钮、菜单、输入框、日期选择)
- * 和直接取 `MaterialTheme.typography` 的页面都落到同一套字号上,不再出现 Material 默认的 16sp / 14sp。
+ * Material 的字号表Use成 [VexiaZovexType]:没写 style 的 Text(Default取 bodyLarge)", "Material 组件自带的字(按钮", "Menu", "Input框", "DateChoose)
+ * 和直接取 `MaterialTheme.typography` 的页面都落到同一套字号Up,不再出现 Material Default的 16sp / 14sp。
  */
 internal val VexiaZovexTypography = Typography(
     displayLarge = VexiaZovexType.Display,
@@ -162,7 +162,7 @@ internal val VexiaZovexTypography = Typography(
 private fun scheme(c: VexiaZovexColors): ColorScheme {
     val base = if (c.isDark) darkColorScheme() else lightColorScheme()
     return base.copy(
-        // Material 自带的按钮、滑块、输入框描边一律黑白;强调色只在对话里明写 c.accent 的地方用
+        // Material 自带的按钮", "滑块", "Input框描边一律黑白;Accent color只在Conversations里明写 c.accent 的地方用
         primary = c.ink, onPrimary = c.surface, primaryContainer = c.fill, onPrimaryContainer = c.ink,
         secondary = c.ink, onSecondary = c.surface,
         background = c.bg, onBackground = c.ink,
@@ -170,7 +170,7 @@ private fun scheme(c: VexiaZovexColors): ColorScheme {
         surfaceContainerLowest = c.surface, surfaceContainerLow = c.surface, surfaceContainer = c.surface,
         surfaceContainerHigh = c.surface, surfaceContainerHighest = c.surface, surfaceTint = c.surface,
         outline = c.ink3, outlineVariant = c.hair,
-        // 出错色上的字不跟着强调色变(深色石墨的强调色上是深色字)
+        // Error色Up的字不跟着Accent color变(深色Graphite的Accent colorUp是深色字)
         error = c.bad, onError = Color.White,
     )
 }

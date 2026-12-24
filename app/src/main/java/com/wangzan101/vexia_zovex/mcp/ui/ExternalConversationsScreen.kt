@@ -15,8 +15,8 @@ import com.wangzan101.vexia_zovex.ui.components.ListRow
 import com.wangzan101.vexia_zovex.ui.components.PageScaffold
 
 /**
- * 「别的 AI 的对话」:别的 AI 说过话的对话(第一句经它说的),以及 CLI 开的老对话(`mcp-` 开头),新的在前。
- * 一行一段:标题,下面写经谁、什么时候;点一下回到聊天页打开它。对话本身就是记录,这里不另存流水。
+ * 「别的 AI 的Conversations」:别的 AI Speak过话的Conversations(第一句经它Speak的),以及 CLI 开的老Conversations(`mcp-` 开头),New的在前。
+ * 一行一段:Title,Down面写经谁", "什么时候;TappingBack to chat页Open它。Conversations本身就是Records,这里不另存流水。
  */
 @Composable
 internal fun ExternalConversationsScreen(
@@ -41,6 +41,6 @@ internal fun ExternalConversationsScreen(
     }
 }
 
-/** 别的 AI(或 CLI)来过的对话,新的在前;归档的也算。 */
+/** 别的 AI(or CLI)来过的Conversations,New的在前;Archive的也算。 */
 internal fun externalConversations(all: List<ConversationSummary>): List<ConversationSummary> =
     all.filter { it.origin != null }.sortedByDescending { it.updatedAt }

@@ -22,7 +22,7 @@ private data class McpDest(
     val customFrom: McpRoute = McpRoute.List,
 )
 
-/** 设置 › MCP 服务器:连接外部 MCP server(outbound),和「连接电脑」的 inbound 设置分开。首页([McpServerListScreen])里就是服务目录。 */
+/** Settings › MCP servers:Connection外部 MCP server(outbound),和「ConnectionComputer」的 inbound Settings分开。首页([McpServerListScreen])里就是ServerDirectory。 */
 @Composable
 fun McpServersScreen(store: McpServerStore, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -32,7 +32,7 @@ fun McpServersScreen(store: McpServerStore, onBack: () -> Unit) {
     SideEffect { servers.forEach { lastKnown[it.id] = it } }
 
     val health by store.health.collectAsState()
-    // 打开这一页时把开着的服务器测一遍,状态写在各自那一行(代替「测试全部」按钮)
+    // Open这一页时把开着的Server器测一遍,Status写在各自那一行(代替「TestAll」按钮)
     var testing by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         if (store.servers.value.any { it.enabled }) {
@@ -43,7 +43,7 @@ fun McpServersScreen(store: McpServerStore, onBack: () -> Unit) {
     var dest by remember { mutableStateOf(McpDest(McpRoute.List)) }
     val pageStates = rememberPageStates()
 
-    // 系统返回键和顶栏返回按钮走同一条路:逐级回到上一层,到了列表才离开这一页
+    // 系统Back键和顶栏Back按钮走同一条路:逐级回到Up一层,到了列表才Leave这一页
     val back: () -> Unit = {
         if (dest.route == McpRoute.Connect) connector.cancel()
         val effectiveCustomFrom = if (dest.serverId != null) McpRoute.Manage else dest.customFrom
@@ -64,7 +64,7 @@ fun McpServersScreen(store: McpServerStore, onBack: () -> Unit) {
         targetState = dest,
         depth = { it.route.depth(if (it.serverId != null) McpRoute.Manage else it.customFrom) },
         states = pageStates,
-        pageKey = { "${it.route.name}:${it.serverId ?: ""}" },
+        pageKey = { "${it.route.name}:${it.serverId ?: " "}" },
     ) { currentDest ->
         when (currentDest.route) {
             McpRoute.List -> McpServerListScreen(

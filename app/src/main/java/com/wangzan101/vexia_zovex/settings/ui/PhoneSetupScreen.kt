@@ -115,17 +115,17 @@ import com.wangzan101.vexia_zovex.setup.ui.Onboarding
 import com.wangzan101.vexia_zovex.setup.ui.OnboardingStep
 import com.wangzan101.vexia_zovex.ui.DiagnosticsSheet
 
-/** 用户确认做好的几步,转屏、进后台后还在。 */
+/** User确认做OK几步,转屏", "进Background后还在。 */
 private val StepSetSaver = Saver<Set<SetupStep>, String>(
     save = { set -> set.joinToString(",") { it.name } },
     restore = { s -> s.split(',').mapNotNull { n -> SetupStep.entries.firstOrNull { it.name == n } }.toSet() },
 )
 
 /**
- * 「设置手机操作」引导页:接上实时状态。每一步按系统开关自动打勾,读不到或读不准时用户点「我已经打开了,下一步」;
- * 点清单里前面的某一步可以回去重做。停在配对一步时开始找配对窗口:无障碍开着就由 Vexia Zovex 自己读配对码,否则发带输入框的通知。
- * 安卓 11 以上、Vexia Zovex 认得这台手机的设置页时,多一层自动协助:无障碍挪到第一步,开了以后由 Vexia Zovex 替用户点开开发者选项、
- * USB 调试和配对窗口。手动的按钮一直都在;自动操作中途没成,就退回原来的手动步骤并说一句。[repair] 是从设置页「重新配对」进来的。
+ * 「Set up phone control」Steer页:接UpRealtimeStatus。每一步按系统开关Automatic打勾,读不到or读不准时User点「我已经Open了,Next」;
+ * 点清单里前面的某一步可以回去重做。停在Pairing一步时From找Pairing窗口:None障碍开着就由 Vexia Zovex 自己读Pairing code,否则发带Input框的Notifications。
+ * 安卓 11 以Up", "Vexia Zovex 认得This phone的Settings页时,多一层Automatic协助:None障碍挪到第一步,开了以后由 Vexia Zovex 替User点开Developer options", "
+ * USB debugging和Pairing窗口。手动的按钮一直都在;AutomaticActionsMedium途没成,就退回原来的手动步骤并Speak一句。[repair] 是从Settings页「Pair again」进来的。
  */
 @Composable
 fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit, onboarding: Boolean = false, onClose: () -> Unit) {
@@ -145,13 +145,13 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     var accessibilityConfirmationPending by rememberSaveable {
         mutableStateOf(status.accessibility != AccessibilityState.On)
     }
-    // 能自动协助时无障碍排第一步;定下来就不再改回去,免得清单中途换顺序
+    // 能Automatic协助时None障碍排第一步;定Down来就不再Change回去,免得清单Medium途Use顺序
     var accessibilityFirst by rememberSaveable { mutableStateOf(false) }
-    // 自动操作没成:这次引导剩下的都走手动
+    // AutomaticActions没成:这次Steer剩Down的都走手动
     var assistFailed by rememberSaveable { mutableStateOf(false) }
-    // 用户自己选了手动设置(「⋯」里,或自动设置时点「停下」)
+    // User自己选了Set up manually(「⋯」里,orAutomaticSettings时点「Stop」)
     var manualChosen by rememberSaveable { mutableStateOf(false) }
-    // Vexia Zovex 正在系统设置里替用户点
+    // Vexia Zovex 正在系统Settings里替User点
     var assisting by remember { mutableStateOf(false) }
 
     var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
@@ -214,7 +214,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         if (!view.revisiting && assistAvailable) startAssistedSetup(service)
     }
 
-    /** 「开始自动设置」「再试一次自动设置」:无障碍开着就从头接着点,做过的几步会跳过。 */
+    /** 「Start automatic setup」「Try automatic setup again」:None障碍开着就从头接着点,做过的几步会Skipped。 */
     fun startAssist() {
         val service = ScreenAccessibility.instance.value ?: return
         assistFailed = false
@@ -224,7 +224,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         startAssistedSetup(service)
     }
 
-    /** 改成手动设置:停下正在做的自动操作;还停在无障碍一步时和原来的「跳过」一样往下走。 */
+    /** Change成Set up manually:Stop正在做的AutomaticActions;还停在None障碍一步时和原来的「Skipped」一样往Down走。 */
     fun chooseManual() {
         navigation?.cancel()
         manualChosen = true
@@ -254,7 +254,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         pairing.begin()
         onFix(Fix.OpenWirelessDebugging)
     }
-    // 停在同一处没有进展时计时,换了地方从头算;到了时限就不用再数
+    // 停在同一处None进展时计时,Use了地方从头算;到了时限就None再数
     val stallPoint = PhoneSetupFlow.stallPoint(view)
     LaunchedEffect(stallPoint) {
         stalledMs = 0L
@@ -265,29 +265,29 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
             stalledMs = SystemClock.elapsedRealtime() - start
         }
     }
-    // 「改用电脑启动」出现过就留着,不因为又开始连接而收回
+    // 「ChangeStart from a computer」出现过就留着,不因为又FromConnection而收回
     LaunchedEffect(view.usbFallback) { if (view.usbFallback) usbAsked = true }
-    // 其他开关检测到开启后可以回到原步骤；无障碍会等用户确认。
+    // Other开关检测到Turn on后可以回到原步骤；None障碍会等User确认。
     val revisitDetected = revisit?.let { PhoneSetupFlow.detected(it, inputs) }
     var revisitSawOff by rememberSaveable(revisit) { mutableStateOf(false) }
     LaunchedEffect(revisit, revisitDetected) {
         if (revisitDetected == false) revisitSawOff = true
         else if (revisitDetected == true && revisitSawOff && !confirmationPending) revisit = null
     }
-    // 开始连接或已经成功:以助手为准,不再停在回头的那一步
+    // FromConnectionor已经OK:以助手为准,不再停在回头的那一步
     LaunchedEffect(view.phase) { if (view.phase == SetupPhase.Working || view.phase == SetupPhase.Success) revisit = null }
-    // 到了配对一步:开始找配对窗口;通知没允许就在这时请求(配对码要填在通知里)。
-    // 「配对」通知被关掉要去系统设置里开,不自动跳过去,页面上给按钮
+    // 到了Pairing一步:From找Pairing窗口;Notifications没Allow就在这时请求(Pairing code要填在Notifications里)。
+    // 「Pairing」Notifications被关掉要去系统Settings里开,不AutomaticSkipped去,页面Up给按钮
     LaunchedEffect(view.current) {
         if (!confirmationPending && view.current == SetupStep.PairingCode) pairing.begin()
     }
-    // 停在配对一步时离开引导页,多半是自己切去系统设置打开配对窗口(不一定点「去无线调试」):从这时起再看 10 分钟,
-    // 免得引导页放久了,读配对码、弹填码通知都已经停了
+    // 停在Pairing一步时LeaveSteer页,多半是自己切去系统SettingsOpen pairing(不一定点「Open Wireless debugging」):从这时起再看 10 分钟,
+    // 免得Steer页放久了,读Pairing code", "弹填码Notifications都已经停了
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (!confirmationPending && view.current == SetupStep.PairingCode) pairing.begin()
     }
-    // 走到配对一步后无障碍被系统断开:不退回无障碍一步,
-    // 和跳过一样留在配对一步、改说在通知里填;又连上了照样自己读
+    // 走到Pairing一步后None障碍被系统断开:不退回None障碍一步,
+    // 和Skipped一样留在Pairing一步", "ChangeSpeak在Notifications里填;又连Up了照样自己读
     LaunchedEffect(view.current) {
         if (view.current == SetupStep.PairingCode) accessibilitySkipped = true
     }
@@ -301,7 +301,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         }
     }
     LaunchedEffect(view.phase) { if (view.phase == SetupPhase.Success) phone.setupPrompt.clear() }
-    // 打开引导页时把「用电脑启动」的脚本备好(助手不在时带新口令)
+    // OpenSteer页时把「Start from a computer」的Script备OK(助手不在时带New口令)
     LaunchedEffect(Unit) { phone.shellManager.usbScript.refresh() }
     val usbCommand = remember { phone.shellManager.usbScript.command() }
 
@@ -309,8 +309,8 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(PhoneSetupCopy.USB_TITLE, usbCommand))
         Toast.makeText(context, PhoneSetupCopy.USB_COPIED, Toast.LENGTH_SHORT).show()
     }
-    // 没配好就不设置了:撤掉配对通知、不再找配对窗口(填码通知一到配对一步就放进通知栏,不撤会挂着;end 也结束重新配对)。
-    // 正在配对、连接时让它做完,配好了留着「配对成功」
+    // 没配OK就不Settings了:撤掉PairingNotifications", "不再找Pairing窗口(填码Notifications一到Pairing一步就放进Notifications栏,不撤会挂着;end 也UntilPair again)。
+    // 正在Pairing", "Connection时让它做完,配OK了留着「Paired」
     val close = {
         navigation?.cancel()
         if (view.phase == SetupPhase.Guide || view.phase == SetupPhase.Failed) pairing.end() else pairing.cancelRepair()
@@ -379,27 +379,27 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         onManualDeveloperOptions = { onFix(Fix.OpenAboutPhone) },
         assistFailed = assistFailed,
     )
-    // 卡在哪一步都能把诊断信息发给作者:用的是引导页此刻的输入,用户确认过的步骤也在里面
+    // 卡在哪一步都能把Diagnostics发给作者:用的是Steer页此刻的Input,User确认过的步骤也在里面
     if (diagnosticsOpen) {
         DiagnosticsSheet(load = { Diagnostics.render(DiagnosticsCollector.collect(context, status, inputs)) }, onDismiss = { diagnosticsOpen = false })
     }
 }
 
-/** 引导页此刻画哪一屏,见 [SetupScreens.pick]。成功和「设置不了」看 [SetupPhase],不在这里。 */
+/** Steer页此刻画哪一屏,见 [SetupScreens.pick]。OK和「Settings不了」看 [SetupPhase],不在这里。 */
 enum class SetupScreen {
-    /** 开始:一句话,一个「打开无障碍」。 */
+    /** From:一句话,一个「Turn on accessibility」。 */
     Start,
-    /** 无障碍开着,等用户点「开始自动设置」(刚开好无障碍回来,或自动设置中途回到了 Vexia Zovex)。 */
+    /** None障碍开着,等User点「Start automatic setup」(刚开OKNone障碍回来,orAutomaticSettingsMedium途回到了 Vexia Zovex)。 */
     Ready,
-    /** Vexia Zovex 正在系统设置里替用户点,或正在连接。 */
+    /** Vexia Zovex 正在系统Settings里替User点,orConnecting。 */
     Running,
-    /** 系统里没有无线调试,开发者选项和 USB 调试已经开好:用电脑运行一次启动命令。 */
+    /** 系统里NoneWireless debugging,Developer options and USB debugging已经开OK:用Computer运行一次启动命令。 */
     Computer,
-    /** 手动设置:步骤清单。 */
+    /** Set up manually:步骤清单。 */
     Checklist,
 }
 
-/** 自动设置那一屏的进度:读到的几个开关;[computer] 为真是没有无线调试,最后一项是「用电脑启动」。 */
+/** AutomaticSettings那一屏的进度:读到的几个开关;[computer] 为真是NoneWireless debugging,Last一项是「Start from a computer」。 */
 data class AutoProgress(
     val developerOptions: Boolean = false,
     val usbDebugging: Boolean = false,
@@ -408,13 +408,13 @@ data class AutoProgress(
 )
 
 internal object SetupScreens {
-    /** 还停在这几步时,没有无线调试的手机也先把它们做完,再给电脑命令。 */
+    /** 还停在这几步时,NoneWireless debugging的Phone也先把它们做完,再给Computer命令。 */
     private val BEFORE_COMPUTER = setOf(SetupStep.Accessibility, SetupStep.DeveloperOptions, SetupStep.UsbDebugging)
 
     /**
-     * 用户只做一件事(打开无障碍),其余由 Vexia Zovex 自动做;结果是成功、没成功(转手动清单)、没有无线调试(转电脑命令)三种之一。
-     * [auto] 是这台手机能自动设置、用户也没选手动;[assisting] 是 Vexia Zovex 此刻正在系统设置里点。
-     * 没有无线调试([wirelessMissing])时,不管自动还是手动,前几步做完就换成电脑命令那一屏。
+     * User只做一件事(Turn on accessibility),其余由 Vexia Zovex Automatic做;结果是OK", "Failed(转手动清单)", "NoneWireless debugging(转Computer命令)三种之一。
+     * [auto] 是This phone能AutomaticSettings", "User也没选手动;[assisting] 是 Vexia Zovex 此刻正在系统Settings里点。
+     * NoneWireless debugging([wirelessMissing])时,不管Automatic还是手动,前几步做完就Use成Computer命令那一屏。
      */
     fun pick(view: SetupView, wirelessMissing: Boolean, auto: Boolean, assisting: Boolean): SetupScreen = when {
         assisting && auto -> SetupScreen.Running
@@ -428,19 +428,19 @@ internal object SetupScreens {
 }
 
 /**
- * 不带状态的引导页,便于测试。[screen] 决定画哪一屏(见 [SetupScreen]):开始、确认、自动设置中、电脑命令是居中的一屏一件事,
- * 底部一个主按钮;[SetupScreen.Checklist] 是手动设置的步骤清单:做完的打勾写「已打开」,当前一步展开,后面的变灰,
- * 当前一步里一个主按钮,其余是浅灰底的次按钮;少见的情况收进「遇到问题?」。
- * 读开关的几步都有 [onConfirmStep](「已打开,下一步」);做完的步骤带箭头可以点,[onRevisit] 回去重做,传 null 是回到原来的步骤。
- * [onboarding] 为真时是首次上手的最后一步,底部多一排分页点。[onSubmit] 收到的码已经校验过是 6 位数字。
- * 配对一步通知发不出来时([SetupView.needsNotifications]),先修通知是主按钮:[onAllowNotifications] 或 [onOpenPairingChannel]。
- * 顶栏「…」里是「手动设置」([onManual],自动设置时才有)和「复制诊断信息」([onDiagnostics]);失败时出错的那一步里也有诊断。
- * 除了成功,哪个阶段都能离开(「稍后再说」或返回):不把用户困在这一页。
- * [scanning] 为真时连接一步说明正在本机找端口;连不上时 [onConnectPort] 收用户填的无线调试端口(已校验 1–65535)。
- * [usbCommand] 不为空时才有「改用电脑启动」:清单里只在无线调试一步有一条「找不到无线调试?」([onAskUsb]);
- * [SetupView.usbFallback] 为真时,在当前这一步里给命令和复制按钮([onCopyUsbCommand])。
- * [onRetryAssist] 不为空时,清单底部有「再试一次自动设置」。
- * [SetupPhase.Unavailable] 时这个环境设置不了手机操作:只有一张说明卡片和「知道了」,不列步骤。
+ * Don’t sendStatus的Steer页,便于Test。[screen] 决定画哪一屏(见 [SetupScreen]):From", "确认", "AutomaticSettingsMedium", "Computer命令是居Medium的一屏一件事,
+ * 底部一个主按钮;[SetupScreen.Checklist] 是Set up manually的步骤清单:做完的打勾写「On」,Current一步Expand,后面的变灰,
+ * Current一步里一个主按钮,其余是浅灰底的次按钮;少见的情况收进「遇到问题?」。
+ * 读开关的几步都有 [onConfirmStep](「On,Next」);做完的步骤带Arrow可以点,[onRevisit] 回去重做,传 null 是Back to where I was。
+ * [onboarding] 为真时是首次Up手的Last一步,底部多一排分页点。[onSubmit] 收到的码已经校验过是 6 digits。
+ * Pairing一步Notifications发不出来时([SetupView.needsNotifications]),先修Notifications是主按钮:[onAllowNotifications] or [onOpenPairingChannel]。
+ * 顶栏「…」里是「Set up manually」([onManual],AutomaticSettings时才有)和「Copy diagnostics」([onDiagnostics]);Error时Error的那一步里也有诊断。
+ * 除了OK,哪个阶段都能Leave(「Not now」orBack):不把User困在这一页。
+ * [scanning] 为真时Connection一步Speak明正在本机找Port;连不Up时 [onConnectPort] 收User填的Wireless debuggingPort(已校验 1–65535)。
+ * [usbCommand] 不为空时才有「ChangeStart from a computer」:清单里只在Wireless debugging一步有一条「找不到Wireless debugging?」([onAskUsb]);
+ * [SetupView.usbFallback] 为真时,在Current这一步里给命令和Copy按钮([onCopyUsbCommand])。
+ * [onRetryAssist] 不为空时,清单底部有「Try automatic setup again」。
+ * [SetupPhase.Unavailable] 时这个环境Settings不了Phone control:只有一张Speak明卡片和「Got it」,不列步骤。
  */
 @Composable
 fun PhoneSetupContent(
@@ -479,7 +479,7 @@ fun PhoneSetupContent(
     fun revisitable(step: SetupStep) = canRevisit && step != view.current && step in PhoneSetupFlow.REVISITABLE &&
         view.marks.getValue(step) in setOf(StepMark.Done, StepMark.Skipped, StepMark.Failed)
     var moreOpen by remember { mutableStateOf(false) }
-    // 成功、设置不了时不分屏;电脑命令那一屏要有命令才画得出来
+    // OK", "Settings不了时不分屏;Computer命令那一屏要有命令才画得出来
     val shown = when {
         view.phase == SetupPhase.Success || view.phase == SetupPhase.Unavailable -> null
         screen == SetupScreen.Computer && usbCommand == null -> SetupScreen.Checklist
@@ -493,7 +493,7 @@ fun PhoneSetupContent(
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
                 val moreLabel = stringResource(R.string.more)
                 val title = when {
-                    !checklist -> ""
+                    !checklist -> " "
                     onRetryAssist != null || assistFailed -> stringResource(R.string.phone_manual)
                     else -> PhoneSetupCopy.BAR_TITLE
                 }
@@ -505,7 +505,7 @@ fun PhoneSetupContent(
                 )
                 when {
                     view.phase == SetupPhase.Unavailable -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
-                        // 这个环境没有能起助手的路:只说明,不列走不通的步骤
+                        // 这个环境None能起助手的路:只Speak明,不列走不通的步骤
                         GroupCard {
                             Column(Modifier.padding(16.dp).testTag("setup-unavailable")) {
                                 Text(PhoneSetupCopy.UNAVAILABLE, style = VexiaZovexType.BodyStrong, color = c.ink)
@@ -584,7 +584,7 @@ fun PhoneSetupContent(
                         view.phase == SetupPhase.Unavailable -> VexiaZovexButton(stringResource(R.string.ok_got_it), onClose, Modifier.fillMaxWidth().testTag("setup-got-it"))
                         shown == SetupScreen.Start -> {
                             VexiaZovexButton(stringResource(R.string.phone_hero_action), { onStepAction(SetupStep.Accessibility) }, Modifier.fillMaxWidth().testTag("setup-action"))
-                            // 没从应用商店装的 App,系统可能不让打开无障碍:先去应用信息里允许受限制的设置
+                            // 没从Apply商店装的 App,系统可能不让Turn on accessibility:先去Apply信息里AllowRestricted制的Settings
                             if (view.showAppInfo) VexiaZovexButton(
                                 PhoneSetupCopy.APP_INFO, onAppInfo, Modifier.padding(top = 10.dp).fillMaxWidth().testTag("setup-app-info"), kind = ButtonKind.Tonal,
                             )
@@ -622,7 +622,7 @@ fun PhoneSetupContent(
     }
 }
 
-/** 一屏一件事时,内容在中间;放不下时能滚动。 */
+/** 一屏一件事时,Content在Medium间;放不Down时能Scroll。 */
 @Composable
 private fun Centered(modifier: Modifier, content: @Composable () -> Unit) {
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -630,7 +630,7 @@ private fun Centered(modifier: Modifier, content: @Composable () -> Unit) {
     }
 }
 
-/** 中间的大图、大标题和一句灰字。 */
+/** Medium间的Large图", "LargeTitle和一句灰字。 */
 @Composable
 private fun Hero(art: @Composable () -> Unit, title: String, lead: String?, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
@@ -644,7 +644,7 @@ private fun Hero(art: @Composable () -> Unit, title: String, lead: String?, modi
 private val HeroTitle = VexiaZovexType.LargeTitle.copy(fontSize = 23.sp, lineHeight = 30.sp)
 private val ArtShape = RoundedCornerShape(32.dp)
 
-/** 圆角方块里一个图标:[dark] 是深底浅图标(做好了),否则白底。 */
+/** 圆角方块里一个图标:[dark] 是深底浅图标(做OK了),否则白底。 */
 @Composable
 private fun ArtTile(icon: ImageVector, dark: Boolean) {
     val c = VexiaZovexTheme.colors
@@ -653,7 +653,7 @@ private fun ArtTile(icon: ImageVector, dark: Boolean) {
     }
 }
 
-/** 自动设置时转着的圈,中间是手机。 */
+/** AutomaticSettings时转着的圈,Medium间是Phone。 */
 @Composable
 private fun Ring() {
     val c = VexiaZovexTheme.colors
@@ -663,7 +663,7 @@ private fun Ring() {
     }
 }
 
-/** 自动设置的几项:做好的打勾,正在做的转圈,后面的灰色。[connecting] 时只剩最后一项。 */
+/** AutomaticSettings的几项:做OK打勾,正在做的转圈,后面的灰色。[connecting] 时只剩Last一项。 */
 @Composable
 private fun RunList(p: AutoProgress, connecting: Boolean) {
     val c = VexiaZovexTheme.colors
@@ -694,7 +694,7 @@ private fun RunList(p: AutoProgress, connecting: Boolean) {
     }
 }
 
-/** 做好了:深色圆点里一个勾。 */
+/** 做OK了:深色圆点里一个勾。 */
 @Composable
 private fun DoneDot(size: Dp) {
     val c = VexiaZovexTheme.colors
@@ -703,7 +703,7 @@ private fun DoneDot(size: Dp) {
     }
 }
 
-/** 底部一行:小圈加一句在等什么。 */
+/** 底部一行:Small圈加一句在等什么。 */
 @Composable
 private fun WaitLine(text: String) {
     Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).testTag("setup-waiting"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -714,8 +714,8 @@ private fun WaitLine(text: String) {
 }
 
 /**
- * 没有无线调试的手机:开发者选项和 USB 调试已经开好,剩下的是用数据线连电脑运行一次启动命令。
- * 助手本来就是这样起的、现在停了([HelperRestart.UsbCommand])时,标题说「再运行一次」,上面写停的原因。
+ * NoneWireless debugging的Phone:Developer options and USB debugging已经开OK,剩Down的是用USB cable连Computer运行一次启动命令。
+ * 助手本来就是这样起的", "Now停了([HelperRestart.UsbCommand])时,TitleSpeak「再运行一次」,Up面写停的原因。
  */
 @Composable
 private fun ComputerStart(view: SetupView, command: String, onCopy: () -> Unit, modifier: Modifier) {
@@ -753,7 +753,7 @@ private fun ComputerStart(view: SetupView, command: String, onCopy: () -> Unit, 
     }
 }
 
-/** 深色底的命令,右下角「复制」。 */
+/** 深色底的命令,RightDown角「Copy」。 */
 @Composable
 private fun CommandBlock(command: String, onCopy: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().background(CommandBg, VexiaZovexShapes.Chip).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 10.dp)) {
@@ -776,8 +776,8 @@ private val CommandInk = Color(0xFFD9D9DE)
 private val CommandButton = Color(0xFF2C2C30)
 
 /**
- * 清单里的另一条路:用电脑经 USB 数据线起助手。放在当前这一步里:标题、一句说明、命令和复制按钮。
- * 助手本来就是这样起的([HelperRestart.UsbCommand])时,标题说「再运行一次」。
+ * 清单里的另一条路:用ComputerVia USB USB cable起助手。放在Current这一步里:Title", "一句Speak明", "命令和Copy按钮。
+ * 助手本来就是这样起的([HelperRestart.UsbCommand])时,TitleSpeak「再运行一次」。
  */
 @Composable
 internal fun UsbStartCard(restart: HelperRestart, command: String, onCopy: () -> Unit) {
@@ -790,7 +790,7 @@ internal fun UsbStartCard(restart: HelperRestart, command: String, onCopy: () ->
     }
 }
 
-/** 清单里的一行:左边是记号(做完打勾、当前一步实心编号、没轮到的空心编号),右边标题和灰字状态;[expanded] 时下面放这一步的内容。 */
+/** 清单里的一行:Left边是记号(做完打勾", "Current一步实心编号", "没轮到的空心编号),Right边Title和灰字Status;[expanded] 时Down面放这一步的Content。 */
 @Composable
 private fun StepRow(
     step: SetupStep,
@@ -849,7 +849,7 @@ private fun StepMarker(n: Int, mark: StepMark, expanded: Boolean) {
     }
 }
 
-/** 当前一步里的一个按钮:第一个 [primary] 的画成主按钮,其余都是文字链接。 */
+/** Current一步里的一个按钮:第一个 [primary] 的画成主按钮,其余都是Text链接。 */
 private class StepAction(val text: String, val tag: String, val primary: Boolean, val onClick: () -> Unit)
 
 @Composable
@@ -884,25 +884,25 @@ private fun CurrentStepBody(
     }
     val actions = mutableListOf<StepAction>()
     var manualOpen by rememberSaveable(step) { mutableStateOf(false) }
-    // 少见的情况:出错、要回前面哪一步、通知有问题。只在发生时出现,各是一块浅色底
+    // 少见的情况:Error", "要回前面哪一步", "Notifications有问题。只在发生时出现,各是一块浅色底
     view.failure?.let { f ->
         val fc = PhoneSetupCopy.failure(f.reason)
         Column(Modifier.padding(top = 8.dp).fillMaxWidth().background(c.badSoft, VexiaZovexShapes.Chip).padding(horizontal = 12.dp, vertical = 9.dp)) {
             Text(fc.title, style = VexiaZovexType.BodyStrong, color = c.bad)
             Text(fc.body, Modifier.padding(top = 2.dp), style = VexiaZovexType.Caption, color = c.ink2)
         }
-        // 要再运行 USB 命令时,下面的卡片里就有命令和复制按钮,不再重复一个
+        // 要再运行 USB 命令时,Down面的卡片里就有命令和Copy按钮,不再重复一个
         if (f.fix != BuiltinShellFix.RunUsbCommand || !view.usbFallback) {
             actions += StepAction(PhoneSetupCopy.fixLabel(f.fix), "setup-fix", true) { onFailureFix(f.fix) }
         }
         if (view.phase == SetupPhase.Failed) onDiagnostics?.let { actions += StepAction(PhoneSetupCopy.DIAGNOSTICS, "setup-diagnostics-failed", false, it) }
     }
-    // 没成功时最可能的原因在前面哪一步:说清楚,给回去的按钮
+    // Failed时最可能的原因在前面哪一步:Speak清楚,给回去的按钮
     view.suspect?.let { s ->
         Notice(PhoneSetupCopy.suspect(s), "setup-suspect")
         actions += StepAction(PhoneSetupCopy.goBackTo(s.step), "setup-suspect-back", view.failure == null) { onRevisit(s.step) }
     }
-    // 没有无障碍时配对码只能填在通知里:通知发不出来就先修它,这是这一步的主按钮
+    // NoneNone障碍时Pairing code只能填在Notifications里:Notifications发不出来就先修它,这是这一步的主按钮
     val fixNotificationsFirst = step == SetupStep.PairingCode && view.needsNotifications && !view.autoRead
     if (step == SetupStep.PairingCode) {
         when (view.notifyIssue) {
@@ -914,7 +914,7 @@ private fun CurrentStepBody(
                 Notice(PhoneSetupCopy.PAIRING_CHANNEL_OFF, null)
                 actions += StepAction(PhoneSetupCopy.OPEN_PAIRING_CHANNEL, "setup-notify-fix", fixNotificationsFirst, onOpenPairingChannel)
             }
-            // 不弹出也能下拉去填:只提醒,不抢主按钮;无障碍开着时用不上通知,不提
+            // 不弹出也能Down拉去填:只提醒,不抢主按钮;None障碍开着时用不UpNotifications,不提
             PairingNotifyIssue.NotHeadsUp -> if (!view.autoRead) {
                 Notice(PhoneSetupCopy.PAIRING_LOWERED, "setup-pairing-lowered")
                 actions += StepAction(PhoneSetupCopy.OPEN_HEADS_UP, "setup-pairing-lowered-open", false, onOpenPairingChannel)
@@ -927,7 +927,7 @@ private fun CurrentStepBody(
         }
     }
 
-    // 一句说明。配对一步:无障碍开着就说 Vexia Zovex 自己读码;没开就是三行「在通知里填码」
+    // 一句Speak明。Pairing一步:None障碍开着就Speak Vexia Zovex 自己读码;没开就是三行「在Notifications里填码」
     val assistedDeveloper = assistDeveloperOptions && step == SetupStep.DeveloperOptions
     val a11y = step == SetupStep.Accessibility
     when {
@@ -938,7 +938,7 @@ private fun CurrentStepBody(
         a11y && assistAccessibility -> BodyText(stringResource(R.string.phone_step_a11y_assisted_body))
         assistedDeveloper -> BodyText(stringResource(R.string.phone_step_dev_assisted_body))
         assistPairing && step == SetupStep.WirelessDebugging -> BodyText(stringResource(R.string.phone_step_wireless_assisted_body))
-        // 连接失败时上面的出错说明已经说了怎么办,不再说「几秒钟就好」
+        // Connection failed时Up面的ErrorSpeak明已经Speak了怎么办,不再Speak「几秒钟就OK」
         step == SetupStep.Connect && view.failure != null -> Unit
         else -> BodyText(copy.body)
     }
@@ -946,8 +946,8 @@ private fun CurrentStepBody(
         Text(PhoneSetupCopy.PORT_FOUND, Modifier.padding(top = 4.dp), style = VexiaZovexType.Caption, color = c.ok)
     }
 
-    // 一个主按钮,其余是文字链接
-    // 不能自动协助时和原来一样:无障碍一步推荐跳过,配对后 Vexia Zovex 自己打开,也不会被「受限制的设置」拦住
+    // 一个主按钮,其余是Text链接
+    // 不能Automatic协助时和原来一样:None障碍一步RecommendedSkipped,Pairing后 Vexia Zovex 自己Open,也不会被「Restricted制的Settings」拦住
     val skipFirst = a11y && !assistAccessibility
     if (skipFirst) actions += StepAction(PhoneSetupCopy.ACCESSIBILITY_SKIP, "setup-skip-a11y", true, onSkipAccessibility)
     if (view.failure == null && copy.action != null) {
@@ -961,7 +961,7 @@ private fun CurrentStepBody(
     }
     if (a11y && view.showAppInfo) actions += StepAction(PhoneSetupCopy.APP_INFO, "setup-app-info", false, onAppInfo)
     if (a11y && !skipFirst) actions += StepAction(PhoneSetupCopy.ACCESSIBILITY_SKIP_MANUAL, "setup-skip-a11y", false, onSkipAccessibility)
-    // 读到的开关只是参考:用户说打开了就往下走,哪一步都不会卡死
+    // 读到的开关只是参考:UserSpeakOpen了就往Down走,哪一步都不会卡死
     if (step in PhoneSetupFlow.CONFIRMABLE) actions += StepAction(PhoneSetupCopy.TURNED_ON_NEXT, "setup-confirm", false) { onConfirmStep(step) }
     if (step == SetupStep.PairingCode) actions += StepAction(PhoneSetupCopy.MANUAL_TOGGLE, "setup-manual", false) { manualOpen = !manualOpen }
     if (view.revisiting) actions += StepAction(PhoneSetupCopy.REVISIT_BACK, "setup-revisit-back", false) { onRevisit(null) }
@@ -969,7 +969,7 @@ private fun CurrentStepBody(
     if (step == SetupStep.WirelessDebugging) onAskUsb?.let { AskLink(PhoneSetupCopy.USB_ASK, "setup-usb-ask", it) }
 
     if (step == SetupStep.PairingCode && manualOpen) ManualCode(askPort = !view.portFound, onSubmit = onSubmit)
-    // 自动找不到端口:让用户照着「无线调试」页面填
+    // Automatic找不到Port:让User照着「Wireless debugging」页面填
     if (step == SetupStep.Connect && view.failure?.reason == BuiltinShellFailure.ConnectFailed) onConnectPort?.let { ConnectPort(it) }
     Trouble(PhoneSetupCopy.trouble(step, assistedDeveloper, view.autoRead))
 }
@@ -1011,7 +1011,7 @@ private fun StepActions(actions: List<StepAction>) {
     }
 }
 
-/** 灰字加箭头的一行,点了展开另一条路。 */
+/** 灰字加Arrow的一行,点了Expand另一条路。 */
 @Composable
 private fun AskLink(text: String, tag: String, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -1036,7 +1036,7 @@ private fun Trouble(lines: List<String>) {
     lines.forEach { Text("· $it", Modifier.padding(top = 2.dp), style = VexiaZovexType.Hint, color = c.ink2) }
 }
 
-/** 无障碍没开:三行说清楚配对码怎么填进通知,不用离开配对窗口。 */
+/** None障碍没开:三行Speak清楚Pairing code怎么填进Notifications,NoneLeavePairing窗口。 */
 @Composable
 private fun NotifyGuide() {
     val c = VexiaZovexTheme.colors
@@ -1050,11 +1050,11 @@ private fun NotifyGuide() {
     }
 }
 
-/** 通知没弹出来时的兜底:在 App 里直接填码(找不到配对窗口时连带填端口)。 */
+/** Notifications没弹出来时的兜底:在 App 里直接填码(找不到Pairing窗口时连带填Port)。 */
 @Composable
 private fun ManualCode(askPort: Boolean, onSubmit: (String, Int?) -> Unit) {
-    var code by rememberSaveable { mutableStateOf("") }
-    var port by rememberSaveable { mutableStateOf("") }
+    var code by rememberSaveable { mutableStateOf(" ") }
+    var port by rememberSaveable { mutableStateOf(" ") }
     var error by remember { mutableStateOf<String?>(null) }
     Text(PhoneSetupCopy.MANUAL_HINT, Modifier.padding(top = 4.dp), style = VexiaZovexType.Hint, color = VexiaZovexTheme.colors.ink3)
     VexiaZovexTextField(
@@ -1082,19 +1082,19 @@ private fun ManualCode(askPort: Boolean, onSubmit: (String, Int?) -> Unit) {
     }
 }
 
-/** 用户填的无线调试端口:可能整段粘了「IP 地址和端口」(取最后一个冒号后面)、带空格或全角数字;不在 1–65535 为 null。 */
+/** User填的Wireless debuggingPort:可能整段粘了「IP Address和Port」(取Last一个冒号后面)", "带空格or全角数字;不在 1–65535 为 null。 */
 internal object ConnectPortInput {
     fun parse(text: String): Int? {
         val tail = text.substringAfterLast(':').substringAfterLast('：')
-        val digits = tail.filterNot { it.isWhitespace() }.map { c -> if (c in '０'..'９') '0' + (c - '０') else c }.joinToString("")
+        val digits = tail.filterNot { it.isWhitespace() }.map { c -> if (c in '０'..'９') '0' + (c - '０') else c }.joinToString(" ")
         return PairingCode.port(digits)
     }
 }
 
-/** 连不上时的兜底:填「无线调试」页面上的端口,点「连接」。 */
+/** 连不Up时的兜底:填「Wireless debugging」页面Up的Port,点「Connection」。 */
 @Composable
 private fun ConnectPort(onConnect: (Int) -> Unit) {
-    var port by rememberSaveable { mutableStateOf("") }
+    var port by rememberSaveable { mutableStateOf(" ") }
     var invalid by remember { mutableStateOf(false) }
     VexiaZovexTextField(
         port, { port = it; invalid = false }, Modifier.fillMaxWidth().padding(top = 10.dp).keepsKeyboard().testTag("setup-connect-port"),
@@ -1129,11 +1129,11 @@ private fun PillButton(text: String, primary: Boolean, tag: String? = null, onCl
     )
 }
 
-// ---------- 设置页「高级」 ----------
+// ---------- Settings页「Advanced」 ----------
 
-// ---------- 对话页 ----------
+// ---------- Conversations页 ----------
 
-/** 任务要用手机而手机操作没准备好时,任务卡片下面的一行。 */
+/** 任务要用Phone而Phone control没准备OK时,任务卡片Down面的一行。 */
 @Composable
 fun PhoneSetupLine(onOpen: () -> Unit) {
     val shape = VexiaZovexShapes.Card

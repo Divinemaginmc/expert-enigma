@@ -18,8 +18,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机测试:只能长按的行(自己没字、文字在子节点上)读屏时拿得到编号,元素表里也有它这一行。
- * 用系统给的窗口树跑一遍读屏,不依赖手机助手和 App 的无障碍服务。
+ * 真机Test:只能Long-pressing的行(自己没字", "Text在子节点Up)Reading the screen时拿得到编号,元素表里也有它这一行。
+ * 用系统给的窗口树跑一遍Reading the screen,不依赖Phone助手和 App 的Accessibility service。
  */
 @RunWith(AndroidJUnit4::class)
 class LongClickableRowDeviceTest {
@@ -40,7 +40,7 @@ class LongClickableRowDeviceTest {
             while (result == null) {
                 val windows = automation.windows.filter { it.root?.packageName?.toString() == pkg }
                 val candidate = ScreenReader.read(windows, metrics.widthPixels, metrics.heightPixels)
-                // 两段文字都读到了,说明页面已经摆好
+                // 两段Text都读到了,Speak明页面已经摆OK
                 if (candidate.entries.count { it.element.name == "第一行" || it.element.name == "第二行" } == 2) result = candidate else delay(200)
             }
             result
@@ -54,7 +54,7 @@ class LongClickableRowDeviceTest {
             n.children.forEach(::walk)
         }
         read.windows.forEach { w -> w.nodes.forEach(::walk) }
-        // 前提:两行(只能长按)和两段文字都拿到了编号
+        // 前提:两行(只能Long-pressing)和两段Text都拿到了编号
         assertTrue("tree refs: $treeRefs", treeRefs.size >= 4)
         assertEquals("树里带 ref 的节点,元素表里都要有一行", emptySet<String>(), treeRefs.toSet() - tableRefs)
         assertTrue(UiTreeJson.windows(snap).toString().contains("\"longClickable\":true"))

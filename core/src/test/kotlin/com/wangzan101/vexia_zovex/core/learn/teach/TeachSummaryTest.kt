@@ -36,7 +36,7 @@ class TeachSummaryTest {
     @Test fun aFailToBuildIsReportedNotThrown() = runBlocking {
         val outcome = TeachSummary.run(
             current = { true },
-            build = { error("模型服务挂了") },
+            build = { error("ModelServer挂了") },
             store = { _, _ -> error("不该写盘") },
             newId = { "d1" },
         )
@@ -47,7 +47,7 @@ class TeachSummaryTest {
         var live = true
         val outcome = TeachSummary.run(
             current = { live },
-            build = { live = false; error("模型服务挂了") },
+            build = { live = false; error("ModelServer挂了") },
             store = { _, _ -> error("不该写盘") },
             newId = { "d1" },
         )
@@ -63,7 +63,7 @@ class TeachSummaryTest {
         )
         val drafted = outcome as TeachSummary.Outcome.Drafted
         assertEquals("d1", drafted.draftId)
-        assertFalse("本机整理的稿不能被标成模型写的", drafted.byModel)
+        assertFalse("本机Edit的稿不能被标成Model写的", drafted.byModel)
     }
 
     @Test fun theStoreSeesTheWholeDraft() = runBlocking {

@@ -26,8 +26,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 朗读回答页:「不用」在最上面,「这台手机」里是系统语音合成,选中的那一行右边「听一下」、下面挂音色和语速;
- * 选「不用」就关掉朗读、收起「什么时候读」,再点系统语音合成就开回来;「添加服务商」打开按语音筛好的目录。
+ * Read replies aloud页:「None」在最Up面,「This phone」里是System text-to-speech,选Medium的那一行Right边「Listen」", "Down面挂Voice和Speed;
+ * 选「None」就关掉Read aloud", "Collapse「When to read」,再点System text-to-speech就开回来;「Add provider」Open按Voice筛OKDirectory。
  */
 @RunWith(AndroidJUnit4::class)
 class ReadAloudPageTest {
@@ -58,17 +58,17 @@ class ReadAloudPageTest {
             VexiaZovexTheme { ReadAloudPage(voiceModels, settings, ProviderStore.get(context), onBack = {}, onAsk = { asked += it }) }
         }
         val system = "voice-choice-${TtsSelectionController.SYSTEM_TTS_REF.serviceId}-${TtsSelectionController.SYSTEM_TTS_REF.modelId}"
-        compose.onNodeWithText("这台手机").assertExists()
+        compose.onNodeWithText("This phone").assertExists()
         compose.onNodeWithTag(system).assertIsSelected()
         compose.onNodeWithTag("read-aloud-try").assertExists()
         compose.onNodeWithTag("tts-voice").assertExists()
-        compose.onNodeWithText("什么时候读").assertExists()
+        compose.onNodeWithText("When to read").assertExists()
 
         compose.onNodeWithTag("read-aloud-off").performClick()
         compose.waitForIdle()
         assertFalse(settings.state.value.enabled)
         compose.onNodeWithTag("read-aloud-off").assertIsSelected()
-        compose.onNodeWithText("什么时候读").assertDoesNotExist()
+        compose.onNodeWithText("When to read").assertDoesNotExist()
         compose.onNodeWithTag("read-aloud-try").assertDoesNotExist()
 
         compose.onNodeWithTag(system).performClick()

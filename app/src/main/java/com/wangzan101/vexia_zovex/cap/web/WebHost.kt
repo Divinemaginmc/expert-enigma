@@ -27,22 +27,22 @@ import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.nio.ByteBuffer
 
-/** 网页标签挂在哪里:私有显示上的 Presentation、直接加到该显示的窗口、或不挂窗口(页面可能没完全渲染)。 */
+/** Web标签挂在哪里:私有ShowUp的 Presentation", "直接加到该Show的窗口", "or不挂窗口(页面可能没完全渲染)。 */
 enum class HostMode { Presentation, WindowManager, Detached }
 
 /**
- * 网页标签的后台宿主:App 自建的私有虚拟显示(不带 PUBLIC 标志,不经 shell 身份的助手),
- * 上面放一个窗口承载当前标签的 WebView。页面因此认为自己可见,定时器、动画帧、懒加载照常运转;
- * 显示的画面进 ImageReader,只给截图和视觉定位用。
+ * Web标签的Background宿主:App Self-hosted的私有虚拟Show(Don’t send PUBLIC 标志,不经 shell 身份的助手),
+ * Up面放一个窗口承载Current标签的 WebView。页面因此认为自己可见,Scheduled器", "动画帧", "懒加载照常运转;
+ * Show的画面进 ImageReader,只给Screenshot和视觉定位用。
  *
- * 两块显示:手机版标签挂在与主屏一样大的那块上;桌面版标签挂在桌面视口大小的那块上。每块都只在有标签要用时才建
- * (桌面版是默认,所以建宿主时先建它;建不起来就用手机那块),不白建、白拆显示;
- * 页面按 1 CSS 像素对 1 像素画,截图清楚、坐标不被压缩。同一时间只挂一个视图,[width]、[height]、截图都按它所在的那块。
+ * 两块Show:Mobile标签挂在与主屏一样Large的那块Up;桌面版标签挂在桌面视口LargeSmall的那块Up。每块都只在有标签要Time taken才建
+ * (桌面版是Default,所以建宿主时先建它;建不起来就用Phone那块),不白建", "白拆Show;
+ * 页面按 1 CSS 像素对 1 像素画,Screenshot清楚", "坐标不被压缩。同一Time只挂一个视图,[width]", "[height]", "Screenshot都按它所在的那块。
  *
- * 构造、attach/detach、close 都在主线程调用。
+ * 构造", "attach/detach", "close 都在主线程Calls。
  */
 class WebHost(private val context: Context, widthPx: Int, heightPx: Int, densityDpi: Int) : Closeable {
-    /** 一块私有显示及其上的窗口、帧。 */
+    /** 一块私有Show及其Up的窗口", "帧。 */
     private inner class Layer(val width: Int, val height: Int, dpi: Int, name: String) {
         val reader: ImageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3)
         val virtualDisplay: VirtualDisplay
@@ -51,7 +51,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
         var presentation: Presentation? = null
         var windowManager: WindowManager? = null
 
-        // pendingImage/copyScheduled/lastCopyAt/scratch 只在帧线程上动;frame 由 frameLock 保护,截图从任意线程读
+        // pendingImage/copyScheduled/lastCopyAt/scratch 只在帧线程Up动;frame 由 frameLock 保护,Screenshot从任意线程读
         val frameLock = Any()
         var frame: Bitmap? = null
         var pendingImage: Image? = null
@@ -65,7 +65,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
             try {
                 reader.setOnImageAvailableListener({ r -> onFrame(r) }, frameHandler)
                 val dm = context.getSystemService(DisplayManager::class.java)
-                // flags=0:私有显示,只有本 App 能往上放内容
+                // flags=0:私有Show,只有本 App 能往Up放Content
                 vd = dm.createVirtualDisplay(name, width, height, dpi, reader.surface, 0)
                     ?: error("createVirtualDisplay returned null")
                 val display = vd.display
@@ -82,7 +82,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
                 virtualDisplay = vd
                 container = box
                 mode = chosen
-                // 视图挂在哪个宿主上,从它的父容器就能找回来(换版本时据此换显示)
+                // 视图挂在哪个宿主Up,从它的父容器就能找回来(UseVersions时据此UseShow)
                 box.tag = this@WebHost
             } catch (e: Throwable) {
                 reader.setOnImageAvailableListener(null, null)
@@ -114,7 +114,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
         }
 
         private fun addWindow(display: Display): FrameLayout? {
-            // createWindowContext 是安卓 11 起才有的;更早的系统退回没有宿主的 WebView(照常渲染、截图)。
+            // createWindowContext 是安卓 11 起才有的;Earlier的系统退回None宿主的 WebView(照常渲染", "Screenshot)。
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
             return try {
                 val wctx = context.createDisplayContext(display)
@@ -155,7 +155,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
             }
         }
 
-        // 每来一帧只留最新一张,至多每 100 毫秒拷一次;静态页面不再出新帧,压着的最后一帧也会被拷下
+        // 每来一帧只留最New一张,至多每 100 毫秒拷一次;静态页面不再出New帧,压着的Last一帧也会被拷Down
         private fun onFrame(r: ImageReader) {
             try {
                 val image = r.acquireLatestImage() ?: return
@@ -177,13 +177,13 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
             pendingImage = null
             try {
                 val plane = image.planes[0]
-                // 行尾可能有对齐填充:位图按行跨度分配一次反复用,截图时再裁到显示宽度
+                // Line end可能有对齐填充:位图按行跨度分配一次反复用,Screenshot时再裁到Show宽度
                 val stridePx = plane.rowStride / plane.pixelStride
                 synchronized(frameLock) {
                     val cur = frame
                     val target = if (cur != null && cur.width == stridePx && cur.height == image.height) cur
                     else Bitmap.createBitmap(stridePx, image.height, Bitmap.Config.ARGB_8888).also { cur?.recycle() }
-                    // 最后一行可能不带填充,缓冲比整块位图短:copyStridedFrame 先垫进一块等长的缓冲
+                    // Last一行可能Don’t send填充,缓冲比整块位图短:copyStridedFrame 先垫进一块等长的缓冲
                     scratch = copyStridedFrame(target, plane.buffer, scratch)
                     frame = target
                 }
@@ -207,14 +207,14 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
     private var desktopFailed = false
     @Volatile private var active: Layer
 
-    /** 当前挂着的那块显示(也就是网页视口)的像素尺寸。 */
+    /** Current挂着的那块Show(也就是Web视口)的像素尺寸。 */
     val width: Int get() = active.width
     val height: Int get() = active.height
-    /** 当前挂着的那块显示的 id 与挂法。 */
+    /** Current挂着的那块Show的 id 与挂法。 */
     val displayId: Int get() = active.displayId
     val mode: HostMode get() = active.mode
 
-    /** [close] 之后为 true:不能再往上挂视图。 */
+    /** [close] 之后为 true:不能再往Up挂视图。 */
     @Volatile var closed: Boolean = false
         private set
 
@@ -222,7 +222,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
         checkMain()
         frameThread = HandlerThread("vexia_zovex-web-frames").apply { start() }
         frameHandler = Handler(frameThread.looper)
-        // 新标签默认桌面版:先建桌面那块;建不起来再建手机那块,两块都不行就抛出(调用方只给手机界面)
+        // New标签Default桌面版:先建桌面那块;建不起来再建Phone那块,两块都不行就抛出(Calls方只给Phone界面)
         active = try {
             desktopLayer() ?: Layer(widthPx, heightPx, densityDpi, PHONE_NAME).also { phone = it }
         } catch (e: Throwable) {
@@ -233,8 +233,8 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
     }
 
     /**
-     * 把标签的视图放进宿主窗口,替换已挂的那个。[desktop] 为 true 时挂到桌面视口那块显示上(建不起来就挂手机那块);
-     * 默认按这个标签现在用的版本。
+     * 把标签的视图放进宿主窗口,替Use已挂的那个。[desktop] 为 true 时挂到桌面视口那块ShowUp(建不起来就挂Phone那块);
+     * Default按这个标签现In use的Versions。
      */
     fun attach(tab: WebTab, desktop: Boolean = tab.devtools.wantsDesktopHost(tab.view)) {
         val view = tab.view
@@ -282,11 +282,11 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
         }
     }
 
-    /** 显示上的最新一帧(裁到显示宽度的副本),给画中画小窗用;还没有画面时为 null。 */
+    /** ShowUp的最New一帧(裁到Show宽度的副本),给画Medium画Small窗用;None yet画面时为 null。 */
     fun latestFrame(): Bitmap? = active.copy()
 
     /**
-     * 显示上的最新一帧(至多晚约 100 毫秒);还没有画出过任何一帧时为 null。
+     * ShowUp的最New一帧(至多晚约 100 毫秒);None yet画出过任何一帧时为 null。
      * PNG 编码要几十毫秒,别在主线程调。
      */
     fun latestFramePng(): ByteArray? {
@@ -311,7 +311,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
         desktop?.release()
     }
 
-    // 不挂窗口时没人给视图排版,手动按显示尺寸量一次
+    // 不挂窗口时没人给视图排版,手动按Show尺寸量一次
     private fun layoutDetached(l: Layer, view: View) {
         val w = View.MeasureSpec.makeMeasureSpec(l.width, View.MeasureSpec.EXACTLY)
         val h = View.MeasureSpec.makeMeasureSpec(l.height, View.MeasureSpec.EXACTLY)
@@ -328,8 +328,8 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
         private const val PHONE_NAME = "vexia_zovex-web"
 
         /**
-         * 视图所在标签换了手机版/桌面版:它若正挂在某个宿主上,就换到对应大小的那块显示上。不论当初是谁挂上去的。
-         * 不在宿主上(接管中在用户手上、在后台)的不动,下次挂上时按版本挂。主线程调用。
+         * 视图所在标签Use了Mobile/桌面版:它若正挂在某个宿主Up,就Use到对应LargeSmall的那块ShowUp。不论当初是谁挂Up去的。
+         * 不在宿主Up(接管Medium在User手Up", "在Background)的不动,Down次挂Up时按Versions挂。主线程Calls。
          */
         fun followMode(tab: WebTab) {
             val host = (tab.view.parent as? View)?.tag as? WebHost ?: return

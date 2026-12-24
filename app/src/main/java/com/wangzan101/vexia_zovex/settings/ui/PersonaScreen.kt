@@ -41,9 +41,9 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import com.wangzan101.vexia_zovex.settings.ui.models.pick
 
 /**
- * 设置 › 人格。一页到底,就是现在在用的那一套:选项点了就存,称呼和指令离开页面(或 App 退到后台)时存,
- * 从下一条消息起对所有对话生效。还没有在用的时页面显示全默认,第一次改才建一套(名称「我的风格」)并设为在用。
- * 只有一套:以前存过多套的,其余的留在存储里、不显示。
+ * Settings › Persona。一页到底,就是NowIn use的那一套:选项点了就存,Nickname和InstructionsLeave页面(or App 退到Background)时存,
+ * 从Down一条Messages起对所有ConversationsWorked。None yetIn use的时页面Show全Default,第一次Change才建一套(Name「My style」)并设为In use。
+ * 只有一套:以前存过多套的,其余的留在存储里", "不Show。
  */
 @Composable
 fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
@@ -53,15 +53,15 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
     val myStyle = stringResource(R.string.persona_my_style)
     val saveFailed = stringResource(R.string.persona_save_failed)
 
-    // 页面上的值:进页面时取一次,之后只由这一页改。不跟着存储重取:第一次改会新建一套、在用的 id 随之变化,
-    // 重取会换掉这几个状态,离开时存的就成了换掉之前的旧值
+    // 页面Up的Value:进页面时取一次,之后只由这一页Change。不跟着存储重取:第一次Change会New一套", "In use的 id 随之变化,
+    // 重取会Use掉这几个Status,Leave时存的就成了Use掉之前的旧Value
     var style by remember { mutableStateOf(active?.style ?: PersonaStyle.DEFAULT) }
     var prompt by remember { mutableStateOf(active?.prompt.orEmpty()) }
     var nickname by remember { mutableStateOf(active?.nickname.orEmpty()) }
 
     val tooLong = prompt.length > PersonaPrompt.MAX_PROMPT_CHARS
     val nicknameOk = PersonaPrompt.nicknameAccepted(nickname)
-    // 存下页面上的值:指令太长或称呼不合规时,那一项先不存(照旧用存着的),页面上提示着
+    // 存Down页面Up的Value:Instructions太长orNickname不合规时,那一项先不存(照旧用存着的),页面UpNotes着
     fun persist() {
         val cur = store.personas.value.firstOrNull { it.id == store.activeId.value }
         val p = if (tooLong) cur?.prompt.orEmpty() else prompt.trim()
@@ -73,11 +73,11 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
         }
     }
     val latestPersist by rememberUpdatedState(::persist)
-    // 离开页面或退到后台时存称呼和指令
+    // Leave页面or退到Background时存Nickname和Instructions
     LifecycleResumeEffect(Unit) { onPauseOrDispose { latestPersist() } }
 
     PageScaffold(stringResource(R.string.persona_title), onBack) {
-        // 称呼:Vexia Zovex 的自称,空着就是 Vexia Zovex;只接受名字里该有的字符,别的当场提示,不悄悄删
+        // Nickname:Vexia Zovex 的自称,空着就是 Vexia Zovex;只接受Name里该有的字符,别的当场Notes,不悄悄删
         GroupCard(
             note = if (nicknameOk) stringResource(R.string.persona_nickname_about)
             else stringResource(R.string.persona_nickname_invalid, PersonaPrompt.MAX_NICKNAME),
@@ -113,7 +113,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
         }
 
         GroupLabel(stringResource(R.string.persona_prompt))
-        // 卡片本身就是输入框的外形:里面是不带描边的输入区(同卡片里的输入行),不再套一层直角的框
+        // 卡片本身就是Input框的外形:里面是Don’t send描边的Input区(同卡片里的Input行),不再套一层直角的框
         val nearLimit = prompt.length > PersonaPrompt.MAX_PROMPT_CHARS * 9 / 10
         val promptNote = listOfNotNull(
             if (tooLong) stringResource(R.string.persona_prompt_too_long, PersonaPrompt.MAX_PROMPT_CHARS)
@@ -134,7 +134,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
     }
 }
 
-/** 设置首页「人格」一行行尾的值:默认 / 存了多套时在用那一套的名称 / 基础风格的叫法 / 已调整。 */
+/** Settings首页「Persona」一行Line end的Value:Default / 存了多套时In use那一套的Name / 基础风格的叫法 / Adjusted。 */
 @Composable
 internal fun personaSummaryValue(store: PersonaStore): String {
     val personas by store.personas.collectAsState()
@@ -147,7 +147,7 @@ internal fun personaSummaryValue(store: PersonaStore): String {
     }
 }
 
-/** 一个三档选项在界面上的样子:标题、(可选)一句说明、三档的叫法、现在选的是第几档,以及选了第 i 档之后的 [PersonaStyle]。 */
+/** 一个三档选项在界面Up的Look:Title", "(可选)一句Speak明", "三档的叫法", "Now选的是第几档,以及选了第 i 档之后的 [PersonaStyle]。 */
 private class StyleOption(
     val tag: String,
     val title: Int,
@@ -157,7 +157,7 @@ private class StyleOption(
     val pick: (PersonaStyle, Int) -> PersonaStyle,
 )
 
-/** 三个三档选项:表情符号、回答篇幅、进度说明,放在一张卡片里。 */
+/** 三个三档选项:Emoji", "Answer length", "Progress notes,放在一张卡片里。 */
 private fun levelOptions(style: PersonaStyle): List<StyleOption> {
     val levels = PersonaStyle.Level.entries
     val scale = listOf(R.string.persona_level_less, R.string.persona_level_default, R.string.persona_level_more)
@@ -185,7 +185,7 @@ private fun baseLabel(base: PersonaStyle.Base): Int = when (base) {
     PersonaStyle.Base.Playful -> R.string.persona_base_playful
 }
 
-/** 基础风格每一项下面那句说明,照 style.md 里模型实际收到的那句写的。 */
+/** 基础风格每一项Down面那句Speak明,照 style.md 里Model实际收到的那句写的。 */
 private fun baseAbout(base: PersonaStyle.Base): Int = when (base) {
     PersonaStyle.Base.Default -> R.string.persona_default_sub
     PersonaStyle.Base.Crisp -> R.string.persona_base_crisp_sub

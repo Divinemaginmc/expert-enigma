@@ -37,8 +37,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 存储占用:按目录求和,进页面时在 IO 线程量一遍。已有清理动作的项(对话工作区、运行截图、网页数据)
- * 可以直接清,清完重新量;其余只显示大小。
+ * Storage:按Directory求和,进页面时在 IO 线程量一遍。已有Clear动作的项(Conversation workspaces", "运行Screenshot", "Web data)
+ * 可以直接清,清完重New量;其余只ShowLargeSmall。
  */
 @Composable
 fun StorageSection() {
@@ -78,7 +78,7 @@ fun StorageSection() {
 
     GroupLabel(stringResource(R.string.storage_label))
     val list = entries
-    // 合计是全部占用;列出来的只是有内容、看得懂的几项(见 StorageUsage.shown)
+    // 合计是All占用;列出来的只是有Content", "看得懂的几项(见 StorageUsage.shown)
     GroupCard(note = list?.let { stringResource(R.string.storage_total, SandboxCopy.size(it.sumOf { e -> e.bytes })) }) {
         if (list == null) {
             ListRow(null, stringResource(R.string.storage_measuring), first = true) { }
@@ -86,7 +86,7 @@ fun StorageSection() {
             StorageUsage.shown(list, showTraces = DetailedTraces.supportedBuild).forEachIndexed { i, e ->
                 val action = clearAction(e.item)
                 ListRow(null, stringResource(titleOf(e.item)), first = i == 0) {
-                    // 大小写在右边,和别的设置页一样;能清的在大小后面跟一个按钮
+                    // LargeSmall写在Right边,和别的Settings页一样;能清的在LargeSmall后面跟一个按钮
                     RowValue(SandboxCopy.size(e.bytes))
                     if (action != null) {
                         TextButton({ confirm = e.item }) { Text(stringResource(action), style = VexiaZovexType.Caption, color = VexiaZovexTheme.colors.ink) }
@@ -122,7 +122,7 @@ private fun titleOf(item: StorageItem): Int = when (item) {
     StorageItem.CACHE, StorageItem.OTHER -> R.string.storage_other
 }
 
-/** 有现成清理动作的项给按钮文字;没有的返回 null,只显示大小。 */
+/** 有现成Clear动作的项给按钮Text;None的Back null,只ShowLargeSmall。 */
 private fun clearAction(item: StorageItem): Int? = when (item) {
     StorageItem.WORKSPACES, StorageItem.WEBVIEW -> R.string.sandbox_usage_clear
     StorageItem.RUNS -> R.string.storage_clear_screens

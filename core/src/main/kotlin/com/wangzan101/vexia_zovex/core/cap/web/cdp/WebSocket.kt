@@ -13,8 +13,8 @@ import java.util.Base64
 class WebSocketException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
 /**
- * RFC 6455 客户端,跑在任意 [CdpStream] 上。不协商扩展和子协议。
- * [receive] 只给一个线程调用;写操作内部串行,任何线程都可以发。
+ * RFC 6455 客户端,跑在任意 [CdpStream] Up。不协商Extensions和子协议。
+ * [receive] 只给一个线程Calls;写Actions内部串行,任何线程都可以发。
  */
 class WebSocketConnection private constructor(
     private val stream: CdpStream,
@@ -27,10 +27,10 @@ class WebSocketConnection private constructor(
     @Volatile private var closeSent = false
     @Volatile private var aborted = false
 
-    /** 对端关闭帧里的状态码和原因;没收到为 null。 */
+    /** 对端Turn off帧里的Status码和原因;没收到为 null。 */
     @Volatile var closeCode: Int? = null
         private set
-    @Volatile var closeReason: String = ""
+    @Volatile var closeReason: String = " "
         private set
 
     fun sendText(text: String) {
@@ -39,8 +39,8 @@ class WebSocketConnection private constructor(
     }
 
     /**
-     * 阻塞到下一条完整的数据消息。ping 自动回 pong,分片自动拼接。
-     * 对端发关闭帧时回一个关闭帧并返回 null。
+     * 阻塞到Down一条完整的DataMessages。ping Automatic回 pong,分片Automatic拼接。
+     * 对端发Turn off帧时回一个Turn off帧并Back null。
      */
     fun receive(): String? {
         var assembling: ByteArrayOutputStream? = null
@@ -98,8 +98,8 @@ class WebSocketConnection private constructor(
         }
     }
 
-    /** 发关闭帧;之后对端回的关闭帧由 [receive] 收走。只发一次。 */
-    fun sendClose(code: Int = CLOSE_NORMAL, reason: String = "") {
+    /** 发Turn off帧;之后对端回的Turn off帧由 [receive] 收走。只发一次。 */
+    fun sendClose(code: Int = CLOSE_NORMAL, reason: String = " ") {
         val r = reason.toByteArray(Charsets.UTF_8).let { if (it.size > 123) it.copyOf(123) else it }
         synchronized(writeLock) {
             if (closeSent) return
@@ -108,7 +108,7 @@ class WebSocketConnection private constructor(
         }
     }
 
-    /** 直接断开底层流,阻塞中的 [receive] 会抛错。 */
+    /** 直接断开底层流,阻塞Medium的 [receive] 会抛错。 */
     fun abort() {
         aborted = true
         runCatching { stream.close() }
@@ -175,7 +175,7 @@ class WebSocketConnection private constructor(
         fun acceptFor(key: String): String =
             Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-1").digest((key + GUID).toByteArray(Charsets.US_ASCII)))
 
-        /** 在 [stream] 上做升级握手;失败时关闭流并抛 [WebSocketException]。阻塞。 */
+        /** 在 [stream] Up做升级握手;Error时Turn off流并抛 [WebSocketException]。阻塞。 */
         fun connect(
             stream: CdpStream,
             path: String,

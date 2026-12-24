@@ -10,7 +10,7 @@ class ActivityQueryTest {
             listOf("cmd", "package", "query-activities", "--brief", "--user", "current", "-a", "android.intent.action.SEND", "-t", "text/plain", "-p", "a.b"),
             ActivityQuery.args("android.intent.action.SEND", type = "text/plain", packageName = "a.b"),
         )
-        // 另一份用户里的启动页:查那份用户
+        // 另一份User里的启动页:查那份User
         assertEquals(
             listOf("cmd", "package", "query-activities", "--brief", "--user", "128", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", "a.b"),
             ActivityQuery.args("android.intent.action.MAIN", category = "android.intent.category.LAUNCHER", packageName = "a.b", user = "128"),
@@ -19,7 +19,7 @@ class ActivityQueryTest {
 
     @Test
     fun parsesComponentsAndExpandsShortNames() {
-        val out = """
+        val out = " ""
             2 activities found:
               Activity #0:
                 priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true
@@ -27,7 +27,7 @@ class ActivityQueryTest {
               Activity #1:
                 priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true
                 a.b/c.d.SaveUI
-        """.trimIndent()
+        " "".trimIndent()
         assertEquals(listOf("a.b" to "a.b.ui.ShareUI", "a.b" to "c.d.SaveUI"), ActivityQuery.parse(out))
     }
 

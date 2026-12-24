@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.core.tool.FakeScreen
 import kotlinx.serialization.json.JsonObject
 import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 
-/** 测试里按工具名判:目标取工具声明的那个(和执行入口传给判定的一样)。 */
+/** Test里按Tools名判:目标取Tools声明的那个(和执行入口传给判定的一样)。 */
 private val declarations by lazy { toolDispatcher(FakeScreen()) }
 
 internal fun gateTargetOf(tool: String): GateTarget? = declarations.gateTarget(tool)

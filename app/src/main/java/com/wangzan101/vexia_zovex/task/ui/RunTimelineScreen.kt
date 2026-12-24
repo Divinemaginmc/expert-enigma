@@ -88,16 +88,16 @@ import com.wangzan101.vexia_zovex.ui.MarkdownModel
 import com.wangzan101.vexia_zovex.ui.MarkdownText
 
 /**
- * 一次运行的时间线(只读):顶部是目标、标准、一行小结(点开看时间去向)和结局(模型调用次数这类细节收在「更多详情」里),
- * 下面是竖线步骤,每步一行,点有画面的步骤看当时的画面。
+ * 一次运行的Time线(Read only):顶部是目标", "Standard", "一行Small结(点开看Time去向)和结局(Model calls次数这类细节收在「More details」里),
+ * Down面是竖线步骤,每步一行,点有画面的步骤看当时的画面。
  */
-/** 任务还在跑时,运行记录多久重读一次。 */
+/** 任务还在跑时,Run records多久重读一次。 */
 private const val LIVE_REFRESH_MS = 1_000L
 
 @Composable
 fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
-    // 还在跑就每秒再读一次运行记录(不自动滚到底:用户翻到哪就停在哪)
+    // 还在跑就每秒再读一次Run records(不Automatic滚到底:User翻到哪就停在哪)
     val ui by produceState<TimelineUi>(TimelineUi.Loading, vm) {
         while (true) {
             val next = withContext(Dispatchers.IO) { vm.load() }
@@ -120,7 +120,7 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
             Toast.makeText(context, if (saved) R.string.timeline_exported else R.string.timeline_export_failed, Toast.LENGTH_SHORT).show()
         }
     }
-    // 导出本次记录:打成 zip 放进缓存,以只读地址交给系统分享面板(和任务报告分享同一个出口)
+    // Export this run record:打成 zip 放进缓存,以Read onlyAddress交给系统Share面板(和Task reportShare同一个出口)
     var sharing by remember { mutableStateOf(false) }
     val shareRecord: () -> Unit = {
         if (!sharing) {
@@ -143,7 +143,7 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
                 } else {
                     val send = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    send.clipData = ClipData.newUri(context.contentResolver, "", uri)
+                    send.clipData = ClipData.newUri(context.contentResolver, " ", uri)
                     runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.timeline_export_run))) }
                         .onFailure { Toast.makeText(context, R.string.timeline_export_run_failed, Toast.LENGTH_LONG).show() }
                 }
@@ -193,9 +193,9 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
 private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> Unit, onExport: () -> Unit) {
     val c = VexiaZovexTheme.colors
     var more by rememberSaveable { mutableStateOf(false) }
-    // 1. 结果总览:一眼看清办没办成 + 目标 + 用时/步数/Token
+    // 1. 结果总览:一眼看清办Could not finish it + 目标 + Time taken/Steps/Token
     ResultSummaryCard(h, stepCount)
-    // 2. 完成标准(有才显示)
+    // 2. DoneStandard(有才Show)
     if (h.criteria.isNotEmpty()) {
         GroupCard {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 13.dp, bottom = 13.dp)) {
@@ -211,7 +211,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
             }
         }
     }
-    // 3. 技术详情(折叠):模型来回、Token、步数上限这些细节收起来
+    // 3. 技术Details(折叠):Model来回", "Token", "StepsUp限这些细节Collapse来
     GroupCard {
         ListRow(null, stringResource(R.string.timeline_more), onClick = { more = !more }) {
             RowValue(if (more) stringResource(R.string.collapse) else stringResource(R.string.expand))
@@ -219,7 +219,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
         }
         if (more) {
             h.metrics?.let { RunMetricsSummary(it) }
-            // 算得出价格才写费用(目前是 DeepSeek 官方 API);算不出不写这一行
+            // 算得出价格才写Cost(目前是 DeepSeek 官方 API);算不出不写这一行
             h.metrics?.cost?.let(ChatTokensCopy::cost)?.let { cost ->
                 ListRow(null, stringResource(R.string.timeline_cost)) { RowValue(cost) }
             }
@@ -252,7 +252,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
     }
 }
 
-/** 结果总览卡:左边圆形状态图标 + 结局一句 + 目标,下面分隔线和用时/步数/Token 三栏,一眼看清办没办成。 */
+/** 结果总览卡:Left边圆形Status图标 + 结局一句 + 目标,Down面分隔线和Time taken/Steps/Token 三栏,一眼看清办Could not finish it。 */
 @Composable
 private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
     val c = VexiaZovexTheme.colors
@@ -306,17 +306,17 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
     val shot = s.screenshotId
     val failed = s.result?.startsWith(stringResource(R.string.result_error_prefix)) == true
     val hasMore = s.said.isNotEmpty() || s.activities.isNotEmpty() || s.tags.isNotEmpty() || shot != null
-    // 经 MCP 的一步:标题说连接器名,不露出 MCP 工具的原始名字
+    // 经 MCP 的一步:TitleSpeakConnection器名,不露出 MCP Tools的原始Name
     val mcpLabels = s.activities.filter { it.kind == "mcp" }.map { it.label }.distinct()
     val context = LocalContext.current
     val target = s.targetName?.takeIf { it.isNotBlank() }
     val detail = s.detail?.takeIf { it.isNotBlank() }
-    // 包名查询走 PackageManager,按参数记忆,别在每次重组里重查
+    // Package名查询走 PackageManager,按参数Memory,别在每次重组里重查
     val appName = remember(detail) { detail?.let { packageLabel(context, it) } }
     val action = if (mcpLabels.isNotEmpty()) mcpLabels.joinToString(" · ")
         else RunTimelineViewModel.actionLabel(s.tool, target, detail, appName)
             .ifEmpty { s.activities.firstOrNull()?.let { listOfNotNull(it.label, it.target).joinToString(" · ") }.orEmpty() }
-    // 标题说"做了什么"(带控件名/应用名);没有就用结果(完成/生效/出错)。模型的话仍在展开里按 Markdown 显示
+    // TitleSpeak"做了什么"(带控件名/Apply名);None就用结果(Done/Worked/Error)。Model的话仍在Expand里按 Markdown Show
     val title = action.ifBlank { s.result.orEmpty() }
     val showResult = s.result != null && s.result != title
     StepItem(
@@ -368,7 +368,7 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
     }
 }
 
-/** 参数里是包名时换成应用名;不是包名或查不到就返回 null。 */
+/** 参数里是Package名时Use成Apply名;不是Package名or查不到就Back null。 */
 private fun packageLabel(context: android.content.Context, detail: String): String? {
     if (!detail.contains('.') || detail.contains(' ')) return null
     return runCatching {
@@ -392,7 +392,7 @@ private fun TagChip(t: Tag) {
     )
 }
 
-/** 当时的画面:在后台线程解码;文件已被清理时只说一句。 */
+/** 当时的画面:在Background线程解码;Files已被Clear时只Speak一句。 */
 @Composable
 private fun Shot(vm: RunTimelineViewModel, id: Int, step: Int) {
     val image by produceState<ImageBitmap?>(null, id) {

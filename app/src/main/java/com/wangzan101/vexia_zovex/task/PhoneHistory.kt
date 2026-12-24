@@ -75,12 +75,12 @@ class PhoneHistory(
         started?.let { put("started_at_ms", it) }
         // A notice turn lists other apps' notifications (third-party text Vexia Zovex showed the user). It is not an answer to a task,
         // and the remote client would read it as Vexia Zovex's own words, so the text stays on the phone.
-        val answer = if (NoticeTurn.isNotice(turn)) "" else turn.outcome
-        // 拿出 App 的字:去掉小应用页面值的标记(见 PageValues)
+        val answer = if (NoticeTurn.isNotice(turn)) " " else turn.outcome
+        // 拿出 App 的字:去掉Mini apps页面Value的Mark(见 PageValues)
         val goal = PageValues.plain(turn.userText)
         put("goal", goal.take(TEXT_LIMIT)); put("answer", answer.take(TEXT_LIMIT))
         put("text_truncated", goal.length > TEXT_LIMIT || answer.length > TEXT_LIMIT)
-        // 前台回的话、前台的汇报都算办完了的回话;前台那句没回出来时,原因记在 note 里
+        // 前台回的话", "前台的汇报都算办完了的回话;前台那句没回出来时,原因记在 note 里
         put("status", when {
             Conversation.replied(turn) -> "done"
             turn.status == "cancelled" -> "cancelled"
@@ -144,7 +144,7 @@ class PhoneHistory(
     }
 
     private fun redactText(text: String?): String {
-        if (text == null) return ""
+        if (text == null) return " "
         val nested = runCatching { Json.parseToJsonElement(text) }.getOrNull()
         return if (nested is JsonObject || nested is JsonArray) RunRecordExport.redact(nested).toString() else Redactor.text(text)
     }

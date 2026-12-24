@@ -64,9 +64,9 @@ import com.wangzan101.vexia_zovex.browser.ui.PageAskCopy
 import com.wangzan101.vexia_zovex.ui.Route
 
 /**
- * 一条对话:点开它;长按(带一下振动)在原地弹出它的操作菜单(置顶、改名、删除)。换不了对话时(任务进行中、没开并行)点不开,长按照样能用。
- * 还没存进对话列表的(没有编号)没东西可改,不响应长按。置顶了的标题前有个小图钉。
- * 多选模式([selecting])下点一行是勾选/取消,左边出现勾选框;没存过的草稿不参与。
+ * 一条Conversations:点开它;Long-pressing(带一Down振动)在原地弹出它的ActionsMenu(Pin", "Rename chat", "Delete)。Use不了Conversations时(任务Running", "没开并行)点不开,Long-pressing照样能用。
+ * 还没存进Conversations列表的(None编号)没东西可Change,不响应Long-pressing。Pin了的Title前有个Small图钉。
+ * Select模式([selecting])Down点一行是勾选/Cancel,Left边出现勾选框;没存过的草稿不参与。
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -74,42 +74,42 @@ internal fun ConversationEntry(
     item: DrawerConversation,
     onOpen: (DrawerConversation) -> Unit,
     onActions: (DrawerConversation, Rect) -> Unit,
-    /** 搜索结果里高亮的关键词;普通列表为空。 */
+    /** Search results里High亮的关键词;普通列表为空。 */
     terms: List<String> = emptyList(),
     selecting: Boolean = false,
     selected: Boolean = false,
     onToggleSelect: (DrawerConversation) -> Unit = {},
-    /** 标题前显不显示归档小图标;归档视图里每一行都是归档的,不用再标。 */
+    /** Title前显不ShowArchiveSmall图标;Archive视图里每一行都是Archive的,None再标。 */
     showArchivedMark: Boolean = true,
-    /** 非项目分组列表(进行中/搜索/归档)里把所属项目用小文件夹标出来。 */
+    /** 非Project分组列表(Running/Search/Archive)里把所属Project用SmallDevice folders标出来。 */
     showProjectMark: Boolean = false,
-    /** 整行往右缩进;项目分组里的对话用 [ProjectRowIndent],和项目名对齐。浅灰底、勾选圈跟着一起缩。 */
+    /** 整行往Right缩进;Project分组里的Conversations用 [ProjectRowIndent],和Project名对齐。浅灰底", "勾选圈跟着一起缩。 */
     indent: Dp = 0.dp,
 ) {
     val c = VexiaZovexTheme.colors
     val deletable = item.id != null
     val selectable = selecting && deletable
     val haptic = LocalHapticFeedback.current
-    // 这一行在窗口里的位置和大小(不裁掉滚出列表的部分),菜单照它摆出抬起的那一行;只在回调里读,不引起重组
+    // 这一行在窗口里的Location和LargeSmall(不裁掉滚出列表的部分),Menu照它摆出抬起的那一行;只在回调里读,不引起重组
     val bounds = remember { mutableStateOf(Rect.Zero) }
     val row: @Composable () -> Unit = {
         Column(
             Modifier.padding(start = DrawerRowOuter + indent, end = DrawerRowOuter).fillMaxWidth()
                 .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
-                // 侧滑时前景必须遮住归档底层，不能让按钮透过标题和时间。
+                // 侧滑时前景必须遮住Archive底层，不能让按钮透过Title和Time。
                 .background(c.bg, NavShape)
-                // 当前对话铺一层浅灰,不用阴影卡片
+                // CurrentConversations铺一层浅灰,None阴影卡片
                 .then(if (item.current) Modifier.background(c.fill, NavShape) else Modifier)
                 .clip(NavShape)
                 .then(
                     when {
                         selectable -> Modifier.toggleable(value = selected, role = Role.Checkbox, onValueChange = { onToggleSelect(item) })
-                        // 多选模式里没存过的草稿不响应,免得点一下退出侧栏
+                        // Select模式里没存过的草稿不响应,免得Tapping退出Sidebar
                         selecting -> Modifier
                         deletable -> Modifier.combinedClickable(
                             onClickLabel = null,
                             onLongClickLabel = stringResource(R.string.drawer_actions),
-                            // 和系统里长按一样振一下
+                            // 和系统里Long-pressing一样振一Down
                             onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onActions(item, bounds.value) },
                             onClick = { if (item.enabled) onOpen(item) },
                         )
@@ -118,7 +118,7 @@ internal fun ConversationEntry(
                 )
                 .testTag("conversation-row")
                 .alpha(if (item.enabled || selectable) 1f else 0.45f)
-                // 单行正好 [DrawerRowHeight]:标题行高 22,上下各 7
+                // 单行正OK [DrawerRowHeight]:Title行High 22,UpDown各 7
                 .padding(horizontal = DrawerRowInner, vertical = (DrawerRowHeight - 22.dp) / 2),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -130,7 +130,7 @@ internal fun ConversationEntry(
     row()
 }
 
-/** 多选模式下每行左边的勾选框:没选是空心圆,选了是实心圆加一个白勾。 */
+/** Select模式Down每行Left边的勾选框:没选是空心圆,选了是实心圆加一个白勾。 */
 @Composable
 private fun SelectMark(selected: Boolean) {
     val c = VexiaZovexTheme.colors
@@ -145,7 +145,7 @@ private fun SelectMark(selected: Boolean) {
     }
 }
 
-/** 一条对话里面的东西:进行中的小圆点、图钉、标题、时间,有副标题时下面一行。侧栏里那一行和长按抬起的那一张都用它。 */
+/** 一条Conversations里面的东西:Running的Small圆点", "图钉", "Title", "Time,有副Title时Down面一行。Sidebar里那一行和Long-pressing抬起的那一张都用它。 */
 @Composable
 internal fun ConversationRowContent(
     item: DrawerConversation,
@@ -200,7 +200,7 @@ internal fun ConversationRowContent(
     }
 }
 
-/** 给对话改名:输入框里是现在的标题(整段选中,直接打字就替换);空的存不了,两头空白去掉。 */
+/** 给ConversationsRename chat:Input框里是Now的Title(整段选Medium,直接Type就替Use);空的存不了,两头空白去掉。 */
 @Composable
 internal fun RenameConversationDialog(title: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var value by remember(title) { mutableStateOf(TextFieldValue(title, TextRange(0, title.length))) }
@@ -230,8 +230,8 @@ internal fun RenameConversationDialog(title: String, onSave: (String) -> Unit, o
 }
 
 /**
- * 删对话前的确认:写明删的是哪个对话;有任务在跑会停掉,绑着定时任务则写明计划会保留,派活开过子对话则写明它们会留着。
- * 和别处删东西的确认一样:右边红字「删除」,左边「取消」。
+ * 删Conversations前的确认:写明删的是哪个Conversations;有任务在跑会停掉,绑着Scheduled task则写明计划会保留,派活开过子Conversations则写明它们会留着。
+ * 和别处删东西的确认一样:Right边红字「Delete」,Left边「Cancel」。
  */
 @Composable
 internal fun DeleteConversationDialog(title: String, impact: DeleteImpact, onConfirm: () -> Unit, onDismiss: () -> Unit) {
@@ -255,8 +255,8 @@ internal fun DeleteConversationDialog(title: String, impact: DeleteImpact, onCon
 }
 
 /**
- * 批量删对话前的确认:写明将删除几个对话;其中有任务在跑的会停掉,绑着定时任务的写明计划会保留。
- * 和单条删除的确认一样:右边红字「删除」,左边「取消」。
+ * 批量删Conversations前的确认:写明将Delete几个Conversations;其Medium有任务在跑的会停掉,绑着Scheduled task的写明计划会保留。
+ * 和单条Delete的确认一样:Right边红字「Delete」,Left边「Cancel」。
  */
 @Composable
 internal fun DeleteManyConversationsDialog(

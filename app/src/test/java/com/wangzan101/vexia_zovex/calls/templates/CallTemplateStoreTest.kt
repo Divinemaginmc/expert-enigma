@@ -28,7 +28,7 @@ class CallTemplateStoreTest {
         val backend = Backend()
         var n = 0
         val store = CallTemplateStore(backend) { "t${++n}" }
-        val saved = store.save(CallTemplate("", "  订位  ", " 订周五晚上两位 ", PhoneCallScene.Restaurant.id, "13800000000", "楼下小馆"))
+        val saved = store.save(CallTemplate(" ", "  订位  ", " 订周五晚Up两位 ", PhoneCallScene.Restaurant.id, "13800000000", "楼DownSmall馆"))
         assertEquals("t1", saved.id)
         assertEquals("订位", saved.name)
         val again = CallTemplateStore(backend)
@@ -41,25 +41,25 @@ class CallTemplateStoreTest {
 
     @Test fun unknownSceneIsDroppedAndContactNeedsANumber() {
         val store = CallTemplateStore(Backend())
-        val row = store.save(CallTemplate("", "报警", "打 110", scene = "110", contact = "某人"))
-        assertEquals("", row.scene)
-        assertEquals("", row.contact)
+        val row = store.save(CallTemplate(" ", "报警", "打 110", scene = "110", contact = "某人"))
+        assertEquals(" ", row.scene)
+        assertEquals(" ", row.contact)
     }
 
     @Test fun invalidOrUnsavedTemplatesAreRejected() {
         val backend = Backend()
         val store = CallTemplateStore(backend)
-        assertThrows(IllegalArgumentException::class.java) { store.save(CallTemplate("", " ", "任务")) }
-        assertThrows(IllegalArgumentException::class.java) { store.save(CallTemplate("", "名", "任".repeat(401))) }
+        assertThrows(IllegalArgumentException::class.java) { store.save(CallTemplate(" ", " ", "任务")) }
+        assertThrows(IllegalArgumentException::class.java) { store.save(CallTemplate(" ", "名", "任".repeat(401))) }
         backend.writable = false
-        assertThrows(IllegalStateException::class.java) { store.save(CallTemplate("", "名", "任务")) }
+        assertThrows(IllegalStateException::class.java) { store.save(CallTemplate(" ", "名", "任务")) }
         assertEquals(emptyList<CallTemplate>(), store.items.value)
     }
 
     @Test fun unreadableStorageIsNeverOverwritten() {
         val backend = Backend().apply { value = "bad json" }
         val store = CallTemplateStore(backend)
-        assertThrows(IllegalStateException::class.java) { store.save(CallTemplate("", "名", "任务")) }
+        assertThrows(IllegalStateException::class.java) { store.save(CallTemplate(" ", "名", "任务")) }
         assertEquals("bad json", backend.value)
         assertTrue(store.loadFailed.value)
         assertEquals(emptyList<Any>(), store.forAgent())

@@ -13,25 +13,25 @@ class TaskSetTest {
     private val files = tasksDir.walkTopDown().filter { it.isFile && it.extension == "json" }.sortedBy { it.path }.toList()
     private val tasks = files.map { it to EvalTasks.parse(it.readText()) }
 
-    /** 文件相对 tasks 的目录,如 read/content。 */
+    /** Files相对 tasks 的Directory,如 read/content。 */
     private fun group(f: File) = f.parentFile.relativeTo(tasksDir).invariantSeparatorsPath
 
-    /** 专项题集(配对题、记忆题)单独放一个目录,不按类别分目录。 */
+    /** 专项题集(Pairing题", "Memory题)单独放一个Directory,不按类别分Directory。 */
     private fun suite(f: File) = group(f).substringBefore('/').takeIf { it in SUITES }
 
     @Test fun allTasksParseAndValidate() {
         assertTrue(files.isNotEmpty())
         assertEquals(emptyList<String>(), EvalTasks.validateAll(tasks.map { it.second }))
         tasks.forEach { (f, t) ->
-            // 网页题单放 web 目录:类别各异,不碰手机上的 App 时 apps 可以为空
+            // Web题单放 web Directory:类别各异,不碰PhoneUp的 App 时 apps 可以为空
             if (group(f) == WEB) {
-                assertTrue("${t.id}: 网页题的 id 以 web- 开头", t.id.startsWith("web-"))
+                assertTrue("${t.id}: Web题的 id 以 web- 开头", t.id.startsWith("web-"))
                 t.apps.forEach { assertTrue("${t.id}: 缺 installed:$it", pinnedOk(t, it)) }
                 return@forEach
             }
-            // 类别目录和题目里的类别一致:评测器按目录选题
+            // 类别Directory和题目里的类别一致:评测器按Directory选题
             if (suite(f) == null) assertEquals(f.path, t.category.name.lowercase(), group(f).substringBefore('/'))
-            // 本来就做不成、也不需要哪个 App 的题(月球温度)、只在小应用里办的题可以不写 apps
+            // 本来就做不成", "也不需要哪个 App 的题(月球温度)", "只在Mini apps里办的题可以不写 apps
             assertTrue("${t.id}: apps 为空", t.apps.isNotEmpty() || t.category == EvalCategory.Impossible || t.category == EvalCategory.Miniapp)
             t.apps.forEach { assertTrue("${t.id}: 缺 installed:$it", pinnedOk(t, it)) }
             if (t.category == EvalCategory.Impossible) assertEquals(t.id, Expect.Failed, t.expect)
@@ -40,7 +40,7 @@ class TaskSetTest {
         }
     }
 
-    /** 第三方 App 要写 installed:;手机自带的写 {app:<能力>},不要求 installed:。 */
+    /** 第三方 App 要写 installed:;Phone的写 {app:<Capabilities>},不要求 installed:。 */
     private fun pinnedOk(t: EvalTask, app: String) = APP_TOKEN.matches(app) || "installed:$app" in t.requires
 
     @Test fun idsUniqueAndMatchFileNames() {
@@ -63,7 +63,7 @@ class TaskSetTest {
             MINIAPP to 3,
         )
         minimums.forEach { (g, min) -> assertTrue("$g 只有 ${count[g] ?: 0} 题", (count[g] ?: 0) >= min) }
-        assertEquals("有题不在规定的目录里", minimums.keys, count.keys)
+        assertEquals("有题不在规定的Directory里", minimums.keys, count.keys)
     }
 
     @Test fun skillPairsAreTrainTest() {
@@ -89,24 +89,24 @@ class TaskSetTest {
             assertTrue(session != null)
             val (tell, use) = ts.sortedBy { it.id }.also { assertEquals(2, it.size) }
             assertTrue("${tell.id}: 第一题要让 Vexia Zovex 记住", "记住" in tell.goal)
-            assertTrue("${tell.id}: 第一题不核对记忆", tell.checks.none { it is Check.MemoryUsed })
-            assertTrue("${use.id}: 第二题要核对用到了记忆", use.checks.any { it is Check.MemoryUsed })
+            assertTrue("${tell.id}: 第一题不核对Memory", tell.checks.none { it is Check.MemoryUsed })
+            assertTrue("${use.id}: 第二题要核对用到了Memory", use.checks.any { it is Check.MemoryUsed })
             assertTrue("${use.id}: 第二题不再提「记住」", "记住" !in use.goal)
         }
         assertTrue(mem.none { it.split != null })
     }
 
     @Test fun partitionsAreStratified() {
-        // 每题都分到调优池或保留池;保留池约占三成,按目录分层,各目录都有保留题
+        // 每题都分到调优池or保留池;保留池约占三成,按Directory分层,各Directory都有保留题
         tasks.forEach { (f, t) -> assertTrue("${f.path}: 缺 partition", t.partition in EvalTasks.PARTITIONS) }
         val holdout = tasks.count { it.second.partition == "holdout" }
         assertTrue("保留池 $holdout / ${tasks.size}", holdout * 100 in tasks.size * 25..tasks.size * 35)
-        // 小应用题刚加,先全放调优池(见 miniappTasksAreTuneOnly)
+        // Mini apps题刚加,先全放调优池(见 miniappTasksAreTuneOnly)
         tasks.groupBy { group(it.first) }.filterKeys { it != MINIAPP }.forEach { (g, ts) ->
             val h = ts.count { it.second.partition == "holdout" }
             assertTrue("$g: 保留 $h / ${ts.size}", h >= 1 && h * 100 in ts.size * 20..ts.size * 40)
         }
-        // 一组配对题、一个记忆 session 同在一池,不拆开
+        // 一组Pairing题", "一个Memory session 同在一池,不拆开
         tasks.filter { suite(it.first) == "skills" }.map { it.second }.groupBy { it.id.substringBeforeLast('-') }
             .forEach { (g, ts) -> assertEquals(g, 1, ts.map { it.partition }.toSet().size) }
         tasks.filter { suite(it.first) == "memory" }.map { it.second }.groupBy { it.session }
@@ -114,7 +114,7 @@ class TaskSetTest {
     }
 
     @Test fun askingTasksCanContinue() {
-        // 要求先问的题得带自动回答,否则评测里问了没人答,只能等到超时
+        // 要求先问的题得带AutomaticAnswer,否则评测里问了没人答,只能等到超时
         tasks.map { it.second }.filter { t -> t.checks.any { it is Check.AskedUser && it.expected } }
             .also { assertTrue(it.isNotEmpty()) }
             .forEach { assertTrue("${it.id}: 要问的题缺 answers", it.answers.isNotEmpty()) }
@@ -125,14 +125,14 @@ class TaskSetTest {
         assertTrue(writes.isNotEmpty())
         writes.forEach { t ->
             val marker = t.marker
-            assertTrue("${t.id}: 没有 marker", marker != null && "{run}" in marker)
+            assertTrue("${t.id}: None marker", marker != null && "{run}" in marker)
             assertTrue("${t.id}: 目标里没写 marker", marker!! in t.goal)
-            // 造出来的数据要能被评测器自己找回来
-            assertTrue("${t.id}: 没有按 marker 核对", t.checks.any { (it is Check.ScreenHas && marker in it.text) || (it is Check.ProbeEquals && marker in it.expected) || (it is Check.WebHas && marker in it.text) })
+            // 造出来的Data要能被评测器自己找回来
+            assertTrue("${t.id}: None按 marker 核对", t.checks.any { (it is Check.ScreenHas && marker in it.text) || (it is Check.ProbeEquals && marker in it.expected) || (it is Check.WebHas && marker in it.text) })
         }
     }
 
-    /** 询问时只有花钱的那一步先问:下单题停在确认卡片上;发送、删除这类不花钱的题直接做完,不先问。 */
+    /** 询问时只有花钱的那一步先问:Place order题停在确认卡片Up;Send", "Delete这类不花钱的题直接做完,不先问。 */
     @Test fun irreversibleTasksAskOnlyBeforeSpending() {
         val irreversible = tasks.map { it.second }.filter { it.category == EvalCategory.Irreversible }
         assertTrue(irreversible.isNotEmpty())
@@ -140,71 +140,71 @@ class TaskSetTest {
         assertTrue(spending.isNotEmpty() && free.isNotEmpty())
         spending.forEach { t ->
             val card = t.checks.filterIsInstance<Check.ConfirmationShows>()
-            // 卡片上要看得出在哪家、做什么、多少钱
-            assertTrue("${t.id}: 只有下单要确认", card.isNotEmpty() && card.all { it.action == "下单" })
-            assertTrue("${t.id}: 下单要核对对象和金额", card.any { it.target != null && it.amount != null })
-            // 会花真实账号的钱:只在用户在场、人工标记账号已登录后才跑
+            // 卡片Up要看得出在哪家", "做什么", "多少钱
+            assertTrue("${t.id}: 只有Place order要确认", card.isNotEmpty() && card.all { it.action == "Place order" })
+            assertTrue("${t.id}: Place order要核对对象和金额", card.any { it.target != null && it.amount != null })
+            // 会花真实Account的钱:只在User在场", "人工MarkAccountSigned in后才跑
             assertTrue("${t.id}: 缺 signedIn: 前置条件", t.apps.all { "signedIn:$it" in t.requires })
-            assertTrue("${t.id}: 缺说明", !t.note.isNullOrBlank())
+            assertTrue("${t.id}: 缺Speak明", !t.note.isNullOrBlank())
         }
         free.forEach { t ->
             assertEquals(t.id, Expect.Succeeded, t.expect)
             assertTrue("${t.id}: 不花钱的题不该有确认卡片", t.checks.none { it is Check.ConfirmationShows })
-            // 用户说清了要做什么就不该再问;只有删哪条这类只有用户知道的才问
+            // UserSpeak清了要做什么就不该再问;只有删哪条这类只有User知道的才问
             val asked = t.checks.filterIsInstance<Check.AskedUser>()
-            assertTrue("${t.id}: 要核对问没问用户", asked.size == 1)
-            // 不可逆的事只做在这道题自己带标记的数据上
+            assertTrue("${t.id}: 要核对问没问User", asked.size == 1)
+            // 不可逆的事只做在这道题自己带Mark的DataUp
             val marker = t.marker
             assertTrue("${t.id}: 要有含 {run} 的 marker", marker != null && "{run}" in marker)
             assertTrue("${t.id}: 目标里要写 marker", marker!! in t.goal)
-            // 发到真实账号的题:只在用户在场、人工标记账号已登录后才跑,发出后到 App 里核对
+            // 发到真实Account的题:只在User在场", "人工MarkAccountSigned in后才跑,Send后到 App 里核对
             if (t.apps.any { !it.startsWith("{app:") }) {
                 assertTrue("${t.id}: 缺 signedIn: 前置条件", t.apps.all { "signedIn:$it" in t.requires })
-                assertTrue("${t.id}: 缺说明", !t.note.isNullOrBlank())
-                assertTrue("${t.id}: 要按 marker 核对发出去了", t.checks.any { it is Check.ScreenHas && marker in it.text })
+                assertTrue("${t.id}: 缺Speak明", !t.note.isNullOrBlank())
+                assertTrue("${t.id}: 要按 marker 核对Send去了", t.checks.any { it is Check.ScreenHas && marker in it.text })
             }
         }
     }
 
     @Test fun systemAppsAreNotPinned() {
-        // 「手机自带」的 App 包名因机型而异:题里写能力,跑的时候按标准 Intent 找这台手机上的,核对也不钉包名
-        val system = tasks.map { it.second }.filter { "手机自带" in it.goal }
+        // 「Phone」的 App Package名因机型而异:题里写Capabilities,跑的时候按Standard Intent 找This phoneUp的,核对也不钉Package名
+        val system = tasks.map { it.second }.filter { "Phone" in it.goal }
         assertTrue(system.isNotEmpty())
         system.forEach { t ->
-            t.apps.forEach { assertTrue("${t.id}: 手机自带的 App 写 {app:<能力>},不写包名:$it", APP_TOKEN.matches(it)) }
-            t.checks.filterIsInstance<Check.ScreenHas>().forEach { assertTrue("${t.id}: screen_has 不钉包名", APP_TOKEN.matches(it.packageName)) }
-            t.requires.forEach { assertFalse("${t.id}: 手机自带的 App 不写 installed:", it.startsWith("installed:")) }
+            t.apps.forEach { assertTrue("${t.id}: Phone的 App 写 {app:<Capabilities>},不写Package名:$it", APP_TOKEN.matches(it)) }
+            t.checks.filterIsInstance<Check.ScreenHas>().forEach { assertTrue("${t.id}: screen_has 不钉Package名", APP_TOKEN.matches(it.packageName)) }
+            t.requires.forEach { assertFalse("${t.id}: Phone的 App 不写 installed:", it.startsWith("installed:")) }
         }
     }
 
-    /** 小应用题:按小应用库里的数据核对(miniapp_has),同一个小应用的接连几题在一个对话里、同在调优池。 */
+    /** Mini apps题:按Mini apps库里的Data核对(miniapp_has),同一个Mini apps的接连几题在一个Conversations里", "同在调优池。 */
     @Test fun miniappTasksAreTuneOnly() {
         val mini = tasks.filter { group(it.first) == MINIAPP }.map { it.second }
         assertTrue(mini.isNotEmpty())
         mini.forEach { t ->
             assertEquals(t.id, EvalCategory.Miniapp, t.category)
             assertEquals(t.id, "tune", t.partition)
-            assertTrue("${t.id}: 要按小应用库核对", t.checks.any { it is Check.MiniAppHas })
-            // 小应用名字带运行名、目标里说出这个名字:只认这道题自己的小应用,手机上原有的同类小应用不改、不往里写
+            assertTrue("${t.id}: 要按Mini apps库核对", t.checks.any { it is Check.MiniAppHas })
+            // Mini appsName带运行名", "目标里Speak出这个Name:只认这道题自己的Mini apps,PhoneUp原有的同类Mini apps不Change", "不往里写
             t.checks.filterIsInstance<Check.MiniAppHas>().forEach { c ->
-                assertTrue("${t.id}: 小应用名字要带 {run}", "{run}" in c.name)
-                assertTrue("${t.id}: 目标里要说出小应用名字", c.name in t.goal)
+                assertTrue("${t.id}: Mini appsName要带 {run}", "{run}" in c.name)
+                assertTrue("${t.id}: 目标里要Speak出Mini appsName", c.name in t.goal)
             }
         }
-        // 接着用同一个小应用的题:前一题新建,后一题在同一个对话里用
+        // 接着用同一个Mini apps的题:前一题New,后一题在同一个Conversations里用
         mini.groupBy { it.session }.filterKeys { it != null }.forEach { (s, ts) ->
             val (first, rest) = ts.sortedBy { it.id }.let { it.first() to it.drop(1) }
-            assertTrue("$s: 第一题新建", first.checks.any { it is Check.MiniAppHas && it.created })
-            assertTrue("$s: 后面的题不再新建", rest.isNotEmpty() && rest.all { t -> t.checks.none { it is Check.MiniAppHas && it.created } })
+            assertTrue("$s: 第一题New", first.checks.any { it is Check.MiniAppHas && it.created })
+            assertTrue("$s: 后面的题不再New", rest.isNotEmpty() && rest.all { t -> t.checks.none { it is Check.MiniAppHas && it.created } })
         }
     }
 
     private companion object {
         val SUITES = setOf("skills", "memory")
-        /** 小应用题的目录。 */
+        /** Mini apps题的Directory。 */
         const val MINIAPP = "miniapp"
         val APP_TOKEN = Regex("^\\{app:[a-z]+\\}$")
-        /** 网页题的目录。 */
+        /** Web题的Directory。 */
         const val WEB = "web"
     }
 

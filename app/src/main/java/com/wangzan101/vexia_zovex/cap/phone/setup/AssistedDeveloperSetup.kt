@@ -10,15 +10,15 @@ import com.wangzan101.vexia_zovex.core.device.shell.PhoneSetupFlow
 import com.wangzan101.vexia_zovex.cap.phone.shell.SystemIntents
 
 /**
- * 自动协助的结果:[Done] 做完或不用做;[Stopped] 用户离开了设置或无障碍断了,没去点;[Failed] 点到一半没找到要点的地方;
- * [NeedsComputer] 系统里没有无线调试:开发者选项和 USB 调试已经打开,剩下的要用电脑运行一次启动命令。
+ * Automatic协助的结果:[Done] 做完orNone做;[Stopped] UserLeave了SettingsorNone障碍断了,没去点;[Failed] 点到一半没找到要点的地方;
+ * [NeedsComputer] 系统里NoneWireless debugging:Developer options and USB debugging已经Open,剩Down的要用Computer运行一次启动命令。
  */
 internal enum class AssistOutcome { Done, Stopped, Failed, NeedsComputer }
 
 /**
- * 用户点了一次自动协助:替用户点开开发者选项、USB 调试和配对窗口,系统弹出的确认仍由用户自己点。
- * 系统里没有无线调试时开完 USB 调试就停([AssistOutcome.NeedsComputer]),引导页换成用电脑启动。
- * 中途没成([AssistOutcome.Failed])或要用电脑时,如果还停在系统设置里,就把 Vexia Zovex 叫回前台。
+ * User点了一次Automatic协助:替User点开Developer options", "USB debugging和Pairing窗口,系统弹出的确认仍由User自己点。
+ * 系统里NoneWireless debugging时开完 USB debugging就停([AssistOutcome.NeedsComputer]),Steer页Use成Start from a computer。
+ * Medium途没成([AssistOutcome.Failed])or要用Computer时,如果还停在系统Settings里,就把 Vexia Zovex 叫回前台。
  */
 internal suspend fun runAssistedDeveloperSetup(
     phone: PhoneServices,
@@ -71,7 +71,7 @@ private suspend fun assist(
             from = service
         }
         if (!needsPairing()) return AssistOutcome.Done
-        // 没有无线调试的系统:配对这条路走不通,剩下的交给电脑
+        // NoneWireless debugging的系统:Pairing这条路走不通,剩Down的交给Computer
         if (DeveloperSettings.wirelessDebuggingMissing(resolver)) return AssistOutcome.NeedsComputer
         if (!canContinue(from)) return AssistOutcome.Stopped
         if (!openSetupSettings(from, DeveloperSettings.wirelessDebuggingPage())) return AssistOutcome.Failed

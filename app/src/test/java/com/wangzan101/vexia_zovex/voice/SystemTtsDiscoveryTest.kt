@@ -21,8 +21,8 @@ class SystemTtsDiscoveryTest {
         val sorted = SystemTtsDiscovery.sortVoices(
             listOf(
                 SystemTtsVoiceInfo("en-1", Locale.US, "English · en-1"),
-                SystemTtsVoiceInfo("zh-2", Locale.SIMPLIFIED_CHINESE, "中文 · zh-2"),
-                SystemTtsVoiceInfo("zh-1", Locale.TRADITIONAL_CHINESE, "中文 · zh-1"),
+                SystemTtsVoiceInfo("zh-2", Locale.SIMPLIFIED_CHINESE, "Chinese · zh-2"),
+                SystemTtsVoiceInfo("zh-1", Locale.TRADITIONAL_CHINESE, "Chinese · zh-1"),
                 SystemTtsVoiceInfo("x", null, "x"),
             ),
             Locale.forLanguageTag("zh-CN"),

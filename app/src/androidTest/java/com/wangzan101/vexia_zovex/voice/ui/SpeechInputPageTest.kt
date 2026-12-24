@@ -34,8 +34,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 语音输入页:「不用」在最上面,「这台手机」里是系统识别,服务商的模型一家一组,
- * 选中的那一行右边「说一句试试」,最下面「添加服务商」打开按语音筛好的目录。
+ * Voice input页:「None」在最Up面,「This phone」里是System recognition,Providers的Model一家一组,
+ * 选Medium的那一行Right边「Say a sentence」,最Down面「Add provider」Open按Voice筛OKDirectory。
  */
 @RunWith(AndroidJUnit4::class)
 class SpeechInputPageTest {
@@ -51,7 +51,7 @@ class SpeechInputPageTest {
             services = listOf(
                 SttSelectionController.SYSTEM_STT_SERVICE,
                 VoiceService("provider:p1", "p1", VoiceAccount.ExistingProvider("p1")),
-                VoiceService("stt-doubao", "豆包语音", VoiceAccount.VoiceOwned("s")),
+                VoiceService("stt-doubao", "豆PackageVoice", VoiceAccount.VoiceOwned("s")),
             ),
             models = listOf(
                 SttSelectionController.SYSTEM_STT_MODEL,
@@ -76,10 +76,10 @@ class SpeechInputPageTest {
         }
         compose.onNodeWithTag("speech-system").assertIsSelected()
         compose.onNodeWithTag("speech-try").assertExists()
-        compose.onNodeWithText("这台手机").assertExists()
+        compose.onNodeWithText("This phone").assertExists()
         compose.onNodeWithText("My OpenAI").performScrollTo()
-        compose.onNodeWithText("豆包语音").performScrollTo()
-        compose.onNodeWithText("说完再出字 · 按用量计费").assertExists()
+        compose.onNodeWithText("豆PackageVoice").performScrollTo()
+        compose.onNodeWithText("Text after you finish · Billed by usage").assertExists()
 
         compose.onNodeWithTag("voice-choice-stt-doubao-doubao").performScrollTo().performClick()
         assertEquals(listOf<Any>(VoiceModelRef("stt-doubao", "doubao", com.wangzan101.vexia_zovex.voice.model.VoiceCapability.STT)), picked)

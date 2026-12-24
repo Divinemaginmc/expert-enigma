@@ -20,12 +20,12 @@ class UsageLedgerTest {
     private val hour = UsageLedger.HOUR_MS
     private var clock = 1_000 * hour + 123
     private val file get() = File(tmp.root, "usage/usage.json")
-    // 写出不靠后台定时:测试里直接调 flush
+    // 写出不靠BackgroundScheduled:Test里直接调 flush
     private fun ledger() = UsageLedger(file, now = { clock }, flushDelayMs = 60_000)
 
-    private val main = UsageSource("p1", "服务商甲", "m1", UsagePurpose.Main)
-    private val light = UsageSource("p1", "服务商甲", "m1", UsagePurpose.Light)
-    private val other = UsageSource("p2", "服务商乙", "m9", UsagePurpose.Vision)
+    private val main = UsageSource("p1", "Providers甲", "m1", UsagePurpose.Main)
+    private val light = UsageSource("p1", "Providers甲", "m1", UsagePurpose.Light)
+    private val other = UsageSource("p2", "Providers乙", "m9", UsagePurpose.Vision)
     private val proactive = main.copy(purpose = UsagePurpose.Proactive)
 
     private fun UsageLedger.row(h: Long, s: UsageSource): UsageCounts? =
@@ -62,7 +62,7 @@ class UsageLedgerTest {
         assertEquals(4, l.snapshot().rows.size)
         assertEquals(UsageCounts(2, 2, 0, 1, 0), l.row(1000, light))
         assertEquals(UsageCounts(4, 4, 0, 1, 0), l.row(1001, main))
-        assertEquals(mapOf("p1" to "服务商甲", "p2" to "服务商乙"), l.snapshot().providerNames)
+        assertEquals(mapOf("p1" to "Providers甲", "p2" to "Providers乙"), l.snapshot().providerNames)
     }
 
     @Test fun proactiveUsageIsSummedAcrossProvidersOnTheLocalDay() {
@@ -73,10 +73,10 @@ class UsageLedgerTest {
         l.record(main, Usage(100, 20))
         l.record(main.copy(purpose = UsagePurpose.Proactive), Usage(40, 2))
         l.record(other.copy(purpose = UsagePurpose.Proactive), Usage(7, 1))
-        assertEquals("各服务商合计", 50L, l.proactiveTokensToday())
+        assertEquals("各Providers合计", 50L, l.proactiveTokensToday())
         assertEquals("统计里照样算进去", 170L, l.snapshot().rows.sumOf { it.counts.input + it.counts.output })
 
-        // 本地零点后重新计数
+        // 本地零点后重New计数
         clock = Instant.parse("2026-11-10T16:00:00Z").toEpochMilli()
         assertEquals(0L, l.proactiveTokensToday())
         l.record(main.copy(purpose = UsagePurpose.Proactive), Usage(5, 5))
@@ -84,7 +84,7 @@ class UsageLedgerTest {
 
         l.flush()
         val reopened = UsageLedger(file, now = { clock }, zone = { zone })
-        assertEquals("用途写进文件、读回来还是主动能力", 10L, reopened.proactiveTokensToday())
+        assertEquals("Roles写进Files", "读回来还是主动Capabilities", 10L, reopened.proactiveTokensToday())
     }
 
     @Test fun proactivePurposeKeyRoundTripsAndUnknownKeysStayOther() {
@@ -118,7 +118,7 @@ class UsageLedgerTest {
     }
 
     @Test fun todayFollowsTheTimeZoneChangedWhileRunning() {
-        // 进程没退出时手机改了时区(系统会改进程的默认时区):「今天」和拆格都按改过之后的时区算,不按建账本时的
+        // 进程没退出时PhoneChange了Time zone(系统会Change进程的DefaultTime zone):「Today」和拆格都按Change过之后的Time zone算,不按建账本时的
         val before = TimeZone.getDefault()
         try {
             TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"))
@@ -126,9 +126,9 @@ class UsageLedgerTest {
             val l = ledger()
             l.record(proactive, Usage(100, 10))
             clock = Instant.parse("2026-11-10T17:00:00Z").toEpochMilli()
-            assertEquals("上海已过午夜", 0L, l.proactiveTokensToday())
+            assertEquals("Up海已过午夜", 0L, l.proactiveTokensToday())
             TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"))
-            assertEquals("加尔各答还是 11 月 10 日,15:30Z 那笔算今天", 110L, l.proactiveTokensToday())
+            assertEquals("加尔各答还是 11 月 10 日,15:30Z 那笔算Today", 110L, l.proactiveTokensToday())
             clock = Instant.parse("2026-11-10T18:25:00Z").toEpochMilli()
             l.record(proactive, Usage(1_000, 0))
             clock = Instant.parse("2026-11-10T18:40:00Z").toEpochMilli()
@@ -149,7 +149,7 @@ class UsageLedgerTest {
         val back = ledger()
         assertEquals(l.snapshot().rows.toSet(), back.snapshot().rows.toSet())
         assertEquals(l.snapshot().providerNames, back.snapshot().providerNames)
-        assertTrue("临时文件不留下", !File(file.parentFile, file.name + ".tmp").exists())
+        assertTrue("临时Files不留Down", !File(file.parentFile, file.name + ".tmp").exists())
     }
 
     @Test fun flushWritesInBackgroundAfterTheDelay() {

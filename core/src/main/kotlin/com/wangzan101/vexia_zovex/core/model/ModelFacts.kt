@@ -8,10 +8,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * 内置的模型资料(models.dev 生成,见 tools/models/refresh-catalog.py),按预设服务商的地址分。
- * 只补服务商自己的模型列表没给的字段:上下文、看图、工具调用、思考;列表给了的照用列表的。
- * 回复上限([outputTokens])列表里一般不给,建模型时按服务商地址和模型名查。
- * 认不出地址或模型时原样返回。
+ * Built in的Model资料(models.dev Generate,见 tools/models/refresh-catalog.py),按预设Providers的Address分。
+ * 只补Providers自己的Model list没给的字段:Context", "View image", "Tool calling", "思考;列表给了的照用列表的。
+ * ReplyUp限([outputTokens])列表里一般不给,建Model时By providerAddress和Model name查。
+ * 认不出AddressorModel时原样Back。
  */
 object ModelFacts {
     private data class Fact(val context: Int?, val vision: Boolean?, val tools: Boolean?, val reasoning: Boolean?, val output: Int?)
@@ -32,19 +32,19 @@ object ModelFacts {
 
     private fun normalize(url: String) = url.trim().trimEnd('/').lowercase()
 
-    /** 服务商列表里的模型名可能带厂商前缀(openai/gpt-x);先按原名找,再按去掉前缀的找。 */
+    /** Providers列表里的Model name可能带厂商前缀(openai/gpt-x);先按原名找,再按去掉前缀的找。 */
     private fun lookup(baseUrl: String, id: String): Fact? {
         val models = byProvider[normalize(baseUrl)] ?: return null
         val key = id.lowercase()
         return models[key] ?: models[key.substringAfterLast('/')]
     }
 
-    /** [baseUrl] 这家的 [id] 一次回复最多多少 token;资料里没有为 null。 */
+    /** [baseUrl] 这家的 [id] 一次Reply最多多少 token;资料里None为 null。 */
     fun outputTokens(baseUrl: String, id: String): Int? = lookup(baseUrl, id)?.output
 
     /**
-     * 内置资料里 [baseUrl] 这家的全部模型,当这家的模型列表用(这家不提供列表接口、或列出来是空的时);
-     * 资料里没有这个地址为 null。
+     * Built in资料里 [baseUrl] 这家的AllModel,当这家的Model list用(这家不提供列表API type", "or列出来是空的时);
+     * 资料里None这个Address为 null。
      */
     fun listed(baseUrl: String): List<ListedModel>? =
         byProvider[normalize(baseUrl)]?.map { (id, f) ->

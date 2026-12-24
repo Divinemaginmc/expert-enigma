@@ -8,8 +8,8 @@ import org.junit.Test
 class DrawerScrollTest {
     private fun row(id: String) = DrawerConversation(
         id = id,
-        title = "对话 $id",
-        subtitle = "",
+        title = "Conversations $id",
+        subtitle = " ",
         running = false,
         current = false,
         enabled = true,
@@ -46,7 +46,7 @@ class DrawerScrollTest {
     fun prependedSectionResetsOnlyWhenAlreadyAtTop() {
         assertTrue(shouldResetDrawerScrollToTop("h-projects", "h-running", "h-projects", 0))
         assertTrue(shouldResetDrawerScrollToTop("h-recent", "h-pinned", "h-recent", 0))
-        // 用户已经往下翻(首项不是旧段头,或首项已有偏移):新段插在上面时不打断当前阅读位置
+        // User已经往Down翻(首项不是旧段头,or首项已有偏移):New段插在Up面时不打断Current阅读Location
         assertFalse(shouldResetDrawerScrollToTop("h-projects", "h-running", "c-18", 0))
         assertFalse(shouldResetDrawerScrollToTop("h-projects", "h-running", "c-18", 24))
         assertFalse(shouldResetDrawerScrollToTop("h-projects", "h-running", "h-projects", 12))

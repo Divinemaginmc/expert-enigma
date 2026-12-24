@@ -34,8 +34,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 说话面板([CapsuleVoicePanel]):扇形「说话」没有手指按着,面板上有一个点得到的「取消」,点了这一段丢掉、不发;
- * 长按说话时「取消」「改一改」只是拖过去的落点,点不了。用假的语音来源,不用麦克风、不去授权。
+ * Talk面板([CapsuleVoicePanel]):扇形「Talk」None手指按着,面板Up有一个点得到的「Cancel」,点了这一段丢掉", "不发;
+ * Long-pressingTalk时「Cancel」「Edit」只是拖过去的落点,点不了。用假的VoiceSource,NoneMicrophone", "不Grant access。
  */
 @RunWith(AndroidJUnit4::class)
 class CapsuleVoicePanelTest {
@@ -67,11 +67,11 @@ class CapsuleVoicePanelTest {
         scope.cancel()
     }
 
-    /** 开始一段说话([byTouch] 为 false 是扇形「说话」),画出面板;[onCancel] 是面板上点「取消」时调的。 */
+    /** From一段Talk([byTouch] 为 false 是扇形「Talk」),画出面板;[onCancel] 是面板Up点「Cancel」时调的。 */
     private fun show(byTouch: Boolean, onCancel: (() -> Unit)?) {
         compose.runOnUiThread {
             talk = CapsuleTalk(compose.activity, { voice }, scope, onResult = { d, s -> results += d to s }, micGranted = { true })
-            assertEquals(CapsuleTalk.Begin.Started, talk.begin("在听", byTouch))
+            assertEquals(CapsuleTalk.Begin.Started, talk.begin("Listening", byTouch))
         }
         compose.setContent {
             VexiaZovexTheme(dark = false, reduceMotion = true) {
@@ -88,13 +88,13 @@ class CapsuleVoicePanelTest {
             talk.finish(CapsuleVoice.Drop.Cancel)
         }
         compose.onNodeWithTag("capsule-voice-cancel", useUnmergedTree = true).assertIsDisplayed()
-        // 没有手指可拖,「改一改」不出现
-        compose.onNodeWithText("改一改").assertDoesNotExist()
-        compose.onNodeWithText("取消").assertHasClickAction().performClick()
+        // None手指可拖,「Edit」不出现
+        compose.onNodeWithText("Edit").assertDoesNotExist()
+        compose.onNodeWithText("Cancel").assertHasClickAction().performClick()
         compose.waitForIdle()
         assertEquals(1, cancels)
-        assertFalse("取消后面板收起", talk.active)
-        assertTrue("取消不发出: $results", results.isEmpty())
+        assertFalse("Cancel后面板Collapse", talk.active)
+        assertTrue("Cancel不Send: $results", results.isEmpty())
         assertEquals(1, sessions.single().cancelled)
         assertEquals(0, sessions.single().released)
         compose.onNodeWithTag("capsule-voice").assertDoesNotExist()
@@ -102,7 +102,7 @@ class CapsuleVoicePanelTest {
 
     @Test fun holdToTalkTargetsAreDropSpotsNotButtons() {
         show(byTouch = true, onCancel = null)
-        compose.onNodeWithText("改一改").assertExists()
-        compose.onNodeWithText("取消").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+        compose.onNodeWithText("Edit").assertExists()
+        compose.onNodeWithText("Cancel").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
     }
 }

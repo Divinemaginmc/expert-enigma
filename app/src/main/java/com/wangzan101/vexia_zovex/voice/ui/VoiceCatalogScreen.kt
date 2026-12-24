@@ -92,8 +92,8 @@ import kotlinx.coroutines.launch
 import com.wangzan101.vexia_zovex.settings.ui.models.edit
 
 /**
- * 设置 › 模型 › 语音模型:统一管理语音转文字、文字转语音和实时通话的模型。
- * 服务商、账号、每个能力各自的协议与接口在此声明;语音输入、朗读和通话设置页只负责选择与使用偏好。
+ * Settings › Model › Speech models:统一管理Speech to text", "Text to speech和Live call的Model。
+ * Providers", "Account", "每个Capabilities各自的协议与API type在此声明;Voice input", "Read aloud和通话Settings页只负责Choose与UsePreferences。
  */
 
 /** Resource id for a built-in system model's localized name, or null for user-defined models. */
@@ -159,7 +159,7 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
             modifier = Modifier.fillMaxWidth().testTag("voice-catalog-add"),
         )
 
-        // 本机语音包由「离线语音包」页管(下载、删除),不在这里当普通服务编辑
+        // 本机Voice packs由「Offline voice packs」页管(Download, delete),不在这里当普通ServerEdit
         val services = snapshot.services.filter { it.id != OnDeviceCatalog.SERVICE_ID }
         val groups = snapshot.models.groupBy { it.serviceId }
         if (services.isEmpty() && snapshot.models.none { it.serviceId != OnDeviceCatalog.SERVICE_ID }) {
@@ -348,7 +348,7 @@ private fun ModelRow(
                         label = stringResource(R.string.voice_catalog_cap_tts),
                         protocol = ttsProtocolLabel(binding.protocol),
                         ui = probeState(ref),
-                        transcript = "",
+                        transcript = " ",
                         verified = snapshot.verified(ref),
                         testLabel = stringResource(R.string.voice_catalog_try_tts),
                         tag = "voice-cap-tts-${model.id}",
@@ -363,7 +363,7 @@ private fun ModelRow(
                         label = stringResource(R.string.voice_catalog_cap_realtime),
                         protocol = realtimeProtocolLabel(binding.protocol),
                         ui = probeState(ref),
-                        transcript = "",
+                        transcript = " ",
                         verified = snapshot.verified(ref),
                         testLabel = stringResource(R.string.voice_catalog_test_realtime),
                         tag = "voice-cap-rt-${model.id}",
@@ -496,8 +496,8 @@ internal data class CatalogFormErrors(
 }
 
 /**
- * 只标出真正缺的那一项:账号来源对应的标识,或新建时的模型 ID。
- * 显示名称沿用原来的回退(留空时用模型 ID),不算必填。
+ * 只标出真正缺的那一项:Account source对应的标识,orNew时的Model ID。
+ * Display name沿用原来的回退(留空时用Model ID),不算必填。
  */
 internal fun validateCatalogForm(
     editing: VoiceModel?,
@@ -522,23 +522,23 @@ private class CatalogForm {
     var accountError by mutableStateOf<AccountFieldError?>(null)
     var modelIdMissing by mutableStateOf(false)
     var accountSource by mutableStateOf(AccountSource.None)
-    var serviceName by mutableStateOf("")
-    var providerId by mutableStateOf("")
-    var secretId by mutableStateOf("")
-    var apiKey by mutableStateOf("")
-    var appId by mutableStateOf("")
-    var accessKey by mutableStateOf("")
-    var modelId by mutableStateOf("")
-    var displayName by mutableStateOf("")
+    var serviceName by mutableStateOf(" ")
+    var providerId by mutableStateOf(" ")
+    var secretId by mutableStateOf(" ")
+    var apiKey by mutableStateOf(" ")
+    var appId by mutableStateOf(" ")
+    var accessKey by mutableStateOf(" ")
+    var modelId by mutableStateOf(" ")
+    var displayName by mutableStateOf(" ")
     var sttOn by mutableStateOf(false)
     var sttProtocol by mutableStateOf(SttProtocol.AudioTranscriptions)
-    var sttEndpoint by mutableStateOf("")
+    var sttEndpoint by mutableStateOf(" ")
     var ttsOn by mutableStateOf(false)
     var ttsProtocol by mutableStateOf(TtsProtocol.OpenAiSpeech)
-    var ttsEndpoint by mutableStateOf("")
+    var ttsEndpoint by mutableStateOf(" ")
     var realtimeOn by mutableStateOf(false)
     var realtimeProtocol by mutableStateOf(RealtimeProtocol.VolcDuplex)
-    var realtimeEndpoint by mutableStateOf("")
+    var realtimeEndpoint by mutableStateOf(" ")
 
     fun applyErrors(errors: CatalogFormErrors) {
         accountError = errors.accountError
@@ -567,7 +567,7 @@ private fun VoiceCatalogSheet(
                 }
                 serviceName = service.name
                 providerId = (service.account as? VoiceAccount.ExistingProvider)?.providerId.orEmpty()
-                secretId = if (service.account is VoiceAccount.VoiceOwned) service.name else ""
+                secretId = if (service.account is VoiceAccount.VoiceOwned) service.name else " "
             }
             editing?.let { model ->
                 modelId = model.id
@@ -680,7 +680,7 @@ private fun VoiceCatalogSheet(
             if (form.sttOn) {
                 ProtocolBlock(
                     stringResource(R.string.voice_catalog_stt_protocol),
-                    // 本机离线识别只由「离线语音包」页登记,不能手填成自建服务的协议
+                    // 本机离线Speech input只由「Offline voice packs」页登记,不能Typed in成Self-hostedServer的协议
                     SttProtocol.entries.filter { it != SttProtocol.OnDevice }.map { it to sttProtocolLabel(it) },
                     form.sttProtocol.name,
                     { name -> form.sttProtocol = SttProtocol.valueOf(name) },
@@ -779,8 +779,8 @@ private fun ProtocolBlock(
 }
 
 /*
- * 表单只露出协议和接口地址。编辑时协议没换,就在原绑定上只改地址,表单之外的参数
- * (计费方案、地域、工作空间、识别语言、音色)原样保留;换了协议,旧协议的参数不再适用,从头建。
+ * 表单只露出协议和Endpoint。Edit时协议没Use,就在原绑定Up只ChangeAddress,表单之外的参数
+ * (计费方案", "Region", "工作空间", "Recognition language", "Voice)原样保留;Use了协议,旧协议的参数不再适用,从头建。
  */
 internal fun editedSttBinding(saved: SttBinding?, protocol: SttProtocol, endpoint: String): SttBinding =
     if (saved?.protocol == protocol) saved.copy(endpoint = endpoint) else SttBinding(protocol, endpoint = endpoint)
@@ -792,8 +792,8 @@ internal fun editedRealtimeBinding(saved: RealtimeBinding?, protocol: RealtimePr
     if (saved?.protocol == protocol) saved.copy(endpoint = endpoint) else RealtimeBinding(protocol, endpoint = endpoint)
 
 /**
- * 「新建语音专用账号」:填的是给人看的账号名(多半是中文,如「豆包实时语音」),凭据编号由它换出来
- * ([VoiceCredentialStore.secretIdFor]),名字里有中文、空格也存得下。
+ * 「NewVoice专用Account」:填的是给人看的Account名(多半是Chinese,如「豆PackageRealtime voice」),Credentials编号由它Use出来
+ * ([VoiceCredentialStore.secretIdFor]),Name里有Chinese", "空格也存得Down。
  */
 internal fun ownedVoiceService(name: String): VoiceService {
     val trimmed = name.trim()
@@ -849,8 +849,8 @@ private fun save(
 }
 
 /**
- * SheetField 保持上游的轻量排版:小标签、一行输入、底下一道细线。
- * 出错时只把这一项的标签、细线和提示变红,不在表单底部重复。
+ * SheetField 保持Up游的轻量排版:Small标签", "一行Input", "底Down一道细线。
+ * Error时只把这一项的标签", "细线和Notes变红,不在表单底部重复。
  */
 @Composable
 private fun SheetField(
@@ -859,9 +859,9 @@ private fun SheetField(
     onChange: (String) -> Unit,
     tag: String,
     secret: Boolean = false,
-    placeholder: String = "",
+    placeholder: String = " ",
     error: Boolean = false,
-    errorText: String = "",
+    errorText: String = " ",
     keyboardType: KeyboardType = KeyboardType.Text,
 ) {
     val c = VexiaZovexTheme.colors
@@ -897,7 +897,7 @@ private fun SheetField(
                 },
             )
             if (secret) {
-                // 保持一行的高度:按钮压到 24dp,和输入文字齐平
+                // 保持一行的High度:按钮压到 24dp,和Type text齐平
                 SecretToggle(revealed, { revealed = !revealed }, Modifier.testTag("$tag-reveal").size(24.dp))
             }
         }
@@ -917,7 +917,7 @@ private fun SheetField(
     }
 }
 
-/** 能力开关:左边文字占满一行,右边开关;整行可点,高度不低于是好点按的 44.dp。 */
+/** Capabilities开关:Left边Text占满一行,Right边开关;整行可点,High度不Low于是OK点按的 44.dp。 */
 @Composable
 private fun CapabilityToggle(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, tag: String) {
     Row(

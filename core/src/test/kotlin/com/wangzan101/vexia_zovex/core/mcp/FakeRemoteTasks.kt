@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.core.remote.RemoteTaskPage
 import com.wangzan101.vexia_zovex.core.remote.RemoteTasks
 import com.wangzan101.vexia_zovex.core.remote.StartOutcome
 
-/** 测试用任务出入口;和生产实现一样,HTTP/MCP 的归属视图不能互看任务。 */
+/** Test用任务出入口;和生产实现一样,HTTP/MCP 的归属视图不能互看任务。 */
 class FakeRemoteTasks : RemoteTasks {
     val tasks = LinkedHashMap<String, RemoteTask>()
     val answers = mutableListOf<Pair<String, String>>()

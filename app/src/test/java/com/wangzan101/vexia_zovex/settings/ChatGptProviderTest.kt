@@ -71,7 +71,7 @@ class ChatGptProviderTest {
         // 客户端标识照带;ChatGPT 没声明会话头,不发会话号
         assertEquals(mapOf("User-Agent" to "Vexia Zovex/1.2.3"), listHeaders.single())
         assertNull(p.sessionHeader)
-        // 再登录一次是更新同一家,不新添
+        // 再Sign in一次是Update同一家,不New添
         s.connectChatGpt(session().copy(accessToken = "secret-2"), emptyList())
         assertEquals(1, s.providers.value.size)
         assertTrue(s.use(ModelRole.Main, p.id, "gpt-x", caps))
@@ -81,7 +81,7 @@ class ChatGptProviderTest {
     @Test fun expiringAccessTokenIsRefreshedBeforeListing() = runTest {
         val s = store()
         val p = s.connectChatGpt(session(expiresAt = 0), emptyList())
-        auth.enqueue(MockResponse().setBody("""{"access_token":"secret-new","refresh_token":"secret-r2","expires_in":3600,"scope":"${ChatGptAuth.PLAN_SCOPE}"}"""))
+        auth.enqueue(MockResponse().setBody(" ""{"access_token":"secret-new","refresh_token":"secret-r2","expires_in":3600,"scope":"${ChatGptAuth.PLAN_SCOPE}"}" ""))
         s.listModels(p)
         assertEquals("secret-new", listCalls.single().third)
         assertEquals("/api/accounts/oauth/token", auth.takeRequest().path)
@@ -100,11 +100,11 @@ class ChatGptProviderTest {
         assertFalse(after.signedIn)
         assertEquals("client-1", after.clientId)
         assertEquals("a@b.test", after.email)
-        // client_id 绑定账号和工作区:退出后忘掉,下次登录重新注册才能换账号或工作区;本机标识不变
+        // client_id Linked account和Workspace:退出后忘掉,Down次Sign in重New注册才能UseAccountorWorkspace;本机标识不变
         assertNull(store().chatGptRegistration().second)
         assertEquals(p.id, store().configFor(ModelRole.Main)?.providerId)
         assertEquals(ListFailure.Auth, (store().listModels(p) as ModelListResult.Failed).reason)
-        assertTrue("退出后列模型不发请求", listCalls.isEmpty())
+        assertTrue("退出后列Model不发请求", listCalls.isEmpty())
     }
 
     @Test fun unconfirmedRevokeStillClearsLocalTokens() = runTest {

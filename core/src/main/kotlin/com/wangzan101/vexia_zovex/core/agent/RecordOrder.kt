@@ -4,8 +4,8 @@ import com.wangzan101.vexia_zovex.core.run.record.RunEvent
 import com.wangzan101.vexia_zovex.core.run.record.RunSink
 
 /**
- * 运行记录按因果先后写:一次调用里读到、记进证据账本的观察([observed])先存着,跟在这次调用的工具结果后面写出;
- * 没有工具结果的读取(交还时读的一屏、批做完后看的一眼)在下一条别的事件之前写出。模型回复与工具结果之间不插别的。
+ * Run records按因果先后写:一次Calls里读到", "记进证据账本的观察([observed])先存着,跟在这次Calls的Tools结果后面写出;
+ * NoneTools结果的Read(Hand back时读的一屏", "批做完后看的一眼)在Down一条别的事件之前写出。ModelReply与Tools结果之间不插别的。
  */
 internal class RecordOrder(private val sink: RunSink) : RunSink {
     private val pending = mutableListOf<RunEvent.Observed>()

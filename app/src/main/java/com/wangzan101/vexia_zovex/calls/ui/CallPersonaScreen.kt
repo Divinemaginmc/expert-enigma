@@ -53,11 +53,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /*
- * 通话人设:总开关和两个说话方式开关、怎么称呼你、人设卡(选一张在用)、机主资料(逐项开关)。
- * 人设和资料只用于中文电话;卡和资料项的内容是给模型的中文提示词材料,界面文字走字符串资源。
+ * Call persona:总开关和两个Talk方式开关", "What to call you", "Persona cards(选一张In use)", "Your details(逐项开关)。
+ * 人设和资料只用于ChinesePhone;卡和资料项的Content是给Model的ChineseNotes词材料,界面Text走字符串资源。
  */
 
-/** AI 电话接听页入口行的摘要:没用人设时写「不用人设」,用着时写在用的卡名。 */
+/** AI callsAnswer页入口行的摘要:没用人设时写「No persona」,用着时写In use的卡名。 */
 @Composable
 internal fun personaSummary(cfg: CallPersonaConfig): String =
     if (cfg.enabled) cfg.card.name else stringResource(R.string.call_persona_none)
@@ -85,7 +85,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
         }
     }
 
-    /** 存一次;成功时 [done] 关掉对应的弹窗,失败时页面上提示。 */
+    /** 存一次;OK时 [done] 关掉对应的弹窗,Error时页面UpNotes。 */
     fun run(done: () -> Unit = {}, action: () -> Unit) {
         saving = true
         error = null
@@ -111,7 +111,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
                 modifier = Modifier.testTag("call-persona-owner-name")) { RowChevron() }
         }
 
-        // 选一张就是用它;第一张「不用人设」就是不按人设说话。改、删卡在每行右边
+        // 选一张就是用它;第一张「No persona」就是不按人设Talk。Change", "删卡在每行Right边
         GroupLabel(stringResource(R.string.call_persona_cards))
         GroupCard(Modifier.testTag("call-persona-cards"), note = stringResource(R.string.call_persona_honest)) {
             RadioRow(stringResource(R.string.call_persona_none), selected = !cfg.enabled, first = true, enabled = editable,
@@ -133,7 +133,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
             }
         }
         VexiaZovexButton(stringResource(R.string.call_persona_card_add),
-            { error = null; editingCard = PersonaCard("", "", "") },
+            { error = null; editingCard = PersonaCard(" ", " ", " ") },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-persona-card-add"),
             enabled = editable && cfg.personas.size < CallPersonaStore.MAX_CARDS)
 
@@ -148,7 +148,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
             }
         }
         VexiaZovexButton(stringResource(R.string.call_persona_profile_add),
-            { error = null; editingOwner = null to OwnerItem("", "", true) },
+            { error = null; editingOwner = null to OwnerItem(" ", " ", true) },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-persona-profile-add"),
             enabled = editable && cfg.owner.size < CallPersonaStore.MAX_OWNER_ITEMS)
     }

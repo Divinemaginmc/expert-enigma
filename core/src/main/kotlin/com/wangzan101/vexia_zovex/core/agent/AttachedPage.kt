@@ -3,11 +3,11 @@ package com.wangzan101.vexia_zovex.core.agent
 import com.wangzan101.vexia_zovex.core.model.takeWhole
 
 /**
- * 用户在 Vexia Zovex 的浏览器里、对着正看的那一页问 Vexia Zovex 时,这句话怎么写:最前面一段说明是哪一页(固定的英文,模型一看就懂;
- * 对话页、卡片认这一段),空一行后是用户这次说的话(原样)。例如
+ * User在 Vexia Zovex 的Browser里", "对着正看的那一页问 Vexia Zovex 时,这句话怎么写:最前面一段Speak明是哪一页(固定的英文,Model一看就懂;
+ * Conversations页", "卡片认这一段),空一行后是User这次Speak的话(原样)。例如
  * ```
  * [Web page I'm viewing in Vexia Zovex's browser. It is attached to this task as your current web tab.]
- * Title: 降噪耳机 - 搜索结果
+ * Title: 降噪耳机 - Search results
  * URL: https://shop.example.com/s?k=降噪耳机
  * Selected text:
  * | 入耳式降噪耳机 B2 Pro
@@ -15,9 +15,9 @@ import com.wangzan101.vexia_zovex.core.model.takeWhole
  *
  * 这页里 700 以内的挑一个
  * ```
- * 这句话原样存进对话、交给任务,模型看到的就是这样;从浏览器页开始的任务带它,插话里带着新选中的字时也带。
- * 语言提示、回答的语言检查和记忆引文只认说明后面用户打的字([words])。
- * 选中的字每行以「| 」开头,和说明的其余几行分得开;页面标题、选中的字都会截短。
+ * 这句话原样存进Conversations", "交给任务,Model看到的就是这样;从Browser页From的任务带它,插话里带着New选Medium的字时也带。
+ * LanguageNotes", "Answer的Language检查和Memory引文只认Speak明后面User打的字([words])。
+ * 选Medium的字每行以「| 」开头,和Speak明的其余几行分得开;页面Title", "选Medium的字都会截短。
  */
 object AttachedPage {
     const val HEADER = "[Web page I'm viewing in Vexia Zovex's browser. It is attached to this task as your current web tab.]"
@@ -27,22 +27,22 @@ object AttachedPage {
     private const val SELECTED = "Selected text:"
     private const val SELECTED_LINE = "| "
 
-    /** 页面标题最多这么多字。 */
+    /** 页面Title最多这么多字。 */
     const val MAX_TITLE = 200
 
-    /** 选中的字最多交给模型这么多字,多的截掉、末尾加「…」。 */
+    /** 选Medium的字最多交给Model这么多字,多的截掉", "末尾加「…」。 */
     const val MAX_SELECTION = 2000
 
-    /** 网址最多这么长(极长的跟踪参数不全带)。 */
+    /** URL最多这么长(极长的跟踪参数不全带)。 */
     const val MAX_URL = 1000
 
-    /** 正看的那一页:[selection] 是用户选中的字,没选为 null。 */
+    /** 正看的那一页:[selection] 是User选Medium的字,没选为 null。 */
     data class Page(val url: String, val title: String, val selection: String? = null)
 
-    /** 拆开的一句话:[page] 是那一页(没带为 null),[words] 是用户这次说的话(没带时是原话)。 */
+    /** 拆开的一句话:[page] 是那一页(没带为 null),[words] 是User这次Speak的话(没带时是原话)。 */
     data class Parsed(val page: Page?, val words: String)
 
-    /** 说明在前,话在后;话为空时只有说明。 */
+    /** Speak明在前,话在后;话为空时只有Speak明。 */
     fun compose(page: Page, words: String): String {
         val lines = mutableListOf(HEADER)
         oneLine(page.title).takeWhole(MAX_TITLE).takeIf(String::isNotEmpty)?.let { lines += TITLE + it }
@@ -62,8 +62,8 @@ object AttachedPage {
         if (lines.firstOrNull()?.trim() != HEADER) return Parsed(null, text)
         val end = lines.indexOfFirst { it.trim() == END }
         if (end < 0) return Parsed(null, text)
-        var title = ""
-        var url = ""
+        var title = " "
+        var url = " "
         val selected = mutableListOf<String>()
         var inSelection = false
         for (l in lines.subList(1, end)) {
@@ -78,13 +78,13 @@ object AttachedPage {
         return Parsed(Page(url.trim(), title.trim(), selection), lines.drop(end + 1).joinToString("\n").trim())
     }
 
-    /** 去掉页面说明后的话;没带的原样返回。 */
+    /** 去掉页面Speak明后的话;没带的原样Back。 */
     fun words(text: String): String = parse(text).words
 
-    /** 这句话带着页面说明。 */
+    /** 这句话带着页面Speak明。 */
     fun has(text: String): Boolean = text.lineSequence().firstOrNull()?.trim() == HEADER
 
-    /** 选中的字:去掉首尾空白,每行去掉行尾空白,超过 [MAX_SELECTION] 截断加「…」;空的为 null。说明的结束行不会出现在里面。 */
+    /** 选Medium的字:去掉首尾空白,每行去掉Line end空白,超过 [MAX_SELECTION] 截断加「…」;空的为 null。Speak明的Until行不会出Now里面。 */
     fun clip(selection: String?): String? {
         val t = selection?.lines()?.joinToString("\n") { it.trimEnd() }?.trim()?.takeIf(String::isNotEmpty) ?: return null
         val cut = if (t.length <= MAX_SELECTION) t else t.takeWhole(MAX_SELECTION).trimEnd() + "…"

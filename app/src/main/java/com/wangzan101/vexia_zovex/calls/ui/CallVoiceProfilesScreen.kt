@@ -143,9 +143,9 @@ private fun CallVoiceProfileDialog(
     var endpoint by remember(profile) { mutableStateOf(profile?.endpoint ?: VolcRealtimeProtocol.ENDPOINT) }
     var model by remember(profile) { mutableStateOf(profile?.model ?: VolcRealtimeConfig.MODEL) }
     var speaker by remember(profile) { mutableStateOf(profile?.speaker ?: VolcRealtimeConfig.DEFAULT_SPEAKER) }
-    var apiKey by remember(profile) { mutableStateOf("") }
-    var appId by remember(profile) { mutableStateOf("") }
-    var accessKey by remember(profile) { mutableStateOf("") }
+    var apiKey by remember(profile) { mutableStateOf(" ") }
+    var appId by remember(profile) { mutableStateOf(" ") }
+    var accessKey by remember(profile) { mutableStateOf(" ") }
     var legacy by remember(profile) { mutableStateOf(false) }
     val id = profile?.id.orEmpty()
     val configured = profile?.credentialsConfigured == true
@@ -157,7 +157,7 @@ private fun CallVoiceProfileDialog(
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Gemini Live 从语音目录里选,旧档案库连不上它,这里不给入口。
+                    // Gemini Live 从VoiceDirectory里选,旧档案库连不Up它,这里不给入口。
                     CallVoiceProtocol.entries.filter { it != CallVoiceProtocol.GEMINI_LIVE }.forEach { choice ->
                         val label = if (choice == CallVoiceProtocol.OPENAI_REALTIME) "OpenAI Realtime" else "Doubao"
                         FilterChip(selected = protocol == choice, enabled = profile == null && !externalBusy,
@@ -169,9 +169,9 @@ private fun CallVoiceProfileDialog(
                                     endpoint = if (useOpenAi) OpenAiCallProtocol.ENDPOINT else VolcRealtimeProtocol.ENDPOINT
                                     model = if (useOpenAi) OpenAiCallProtocol.MODEL else VolcRealtimeConfig.MODEL
                                     speaker = if (useOpenAi) OpenAiCallProtocol.VOICE else VolcRealtimeConfig.DEFAULT_SPEAKER
-                                    apiKey = ""
-                                    appId = ""
-                                    accessKey = ""
+                                    apiKey = " "
+                                    appId = " "
+                                    accessKey = " "
                                     legacy = false
                                 }
                             }, label = { Text(label) })
@@ -198,7 +198,7 @@ private fun CallVoiceProfileDialog(
                     if (legacy) accessKey else apiKey,
                     { if (legacy) accessKey = it else apiKey = it },
                     Modifier.fillMaxWidth().testTag("call-voice-credential"),
-                    label = { Text(if (legacy) "Access Key" else stringResource(R.string.voice_field_api_key)) },
+                    label = { Text(if (legacy) "Access key" else stringResource(R.string.voice_field_api_key)) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true,

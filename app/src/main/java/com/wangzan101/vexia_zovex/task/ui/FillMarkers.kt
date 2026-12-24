@@ -10,8 +10,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
 
 /**
- * 常用任务里「每次要填的空」存成 `{{名字}}`。给人看时不露花括号:
- * 列表里写成 `[名字]`,编辑框里只显示名字并标上强调色(存的文字不变)。
+ * Saved tasks里「Blank to fill each time」存成 `{{Name}}`。给人看时不露花括号:
+ * 列表里写成 `[Name]`,Edit框里只ShowName并标UpAccent color(存的Text不变)。
  */
 internal object FillMarkers {
     private val marker = Regex("\\{\\{([^{}\\r\\n]{1,40})\\}\\}")
@@ -24,7 +24,7 @@ internal object FillMarkers {
         val raw = text.text
         val matches = marker.findAll(raw).toList()
         if (matches.isEmpty()) return TransformedText(text, OffsetMapping.Identity)
-        // 原文每个位置对应显示里的位置;花括号本身映到名字的开头或结尾
+        // 原文每个Location对应Show里的Location;花括号本身映到Name的开头or结尾
         val toShown = IntArray(raw.length + 1)
         val toRaw = ArrayList<Int>(raw.length + 1)
         val shown = buildAnnotatedString {

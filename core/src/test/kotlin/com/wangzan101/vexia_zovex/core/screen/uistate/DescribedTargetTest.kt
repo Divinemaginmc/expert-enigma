@@ -9,12 +9,12 @@ import org.junit.Test
 
 class DescribedTargetTest {
     private val screen = listOf(
-        label("@e1", "登录"),
-        button("@e2", "登录", y = 300),
+        label("@e1", "Sign in"),
+        button("@e2", "Sign in", y = 300),
         button("@e3", "关注", y = 400),
         button("@e4", "关注", y = 500),
         button("@e5", "Sign in with email", y = 600),
-        field("@e6", "搜索商品", y = 700).copy(placeholder = "搜索商品"),
+        field("@e6", "Search商品", y = 700).copy(placeholder = "Search商品"),
         field("@e7", "张三", y = 800, hint = false).copy(placeholder = "收件人"),
         UiElement("@e8", "link", "关注", 540, 2200, listOf(0, 880, 999, 960), null, true, false, false),
     )
@@ -26,7 +26,7 @@ class DescribedTargetTest {
     }
 
     @Test fun sameTextOnALabelAndAButtonPicksTheOneThatCanBeTapped() {
-        assertEquals("@e2", (match("登录") as DescribedMatch.Found).element.ref)
+        assertEquals("@e2", (match("Sign in") as DescribedMatch.Found).element.ref)
     }
 
     @Test fun severalTappableMatchesAreAmbiguous() {
@@ -40,8 +40,8 @@ class DescribedTargetTest {
     }
 
     @Test fun exactMatchWinsOverPartialMatches() {
-        val els = listOf(button("@e1", "提交"), button("@e2", "提交订单"))
-        assertEquals("@e1", (DescribedTarget.match(els, ElementQuery("提交")) as DescribedMatch.Found).element.ref)
+        val els = listOf(button("@e1", "Submit"), button("@e2", "Submit订单"))
+        assertEquals("@e1", (DescribedTarget.match(els, ElementQuery("Submit")) as DescribedMatch.Found).element.ref)
     }
 
     @Test fun partialTextIsUsedWhenNothingMatchesExactly() {
@@ -54,16 +54,16 @@ class DescribedTargetTest {
     }
 
     @Test fun disabledElementsDoNotCountAsActionable() {
-        val off = button("@e1", "下一步").copy(states = setOf(UiStates.DISABLED))
-        val on = button("@e2", "下一步", y = 300)
-        assertEquals("@e2", (DescribedTarget.match(listOf(off, on), ElementQuery("下一步")) as DescribedMatch.Found).element.ref)
+        val off = button("@e1", "Next").copy(states = setOf(UiStates.DISABLED))
+        val on = button("@e2", "Next", y = 300)
+        assertEquals("@e2", (DescribedTarget.match(listOf(off, on), ElementQuery("Next")) as DescribedMatch.Found).element.ref)
     }
 
     @Test fun substringOnlyMatchesActionableElements() {
-        val els = listOf(label("@e1", "请先阅读用户协议"), button("@e2", "同意用户协议并继续", y = 300))
-        // 「用户协议」只是正文里的一段:包含这一层只认能点的
-        assertEquals("@e2", (DescribedTarget.match(els, ElementQuery("用户协议")) as DescribedMatch.Found).element.ref)
-        assertEquals(DescribedMatch.None, DescribedTarget.match(listOf(els[0]), ElementQuery("用户协议")))
+        val els = listOf(label("@e1", "请先阅读User协议"), button("@e2", "ApproveUser协议并Resume", y = 300))
+        // 「User协议」只是正文里的一段:Package含这一层只认能点的
+        assertEquals("@e2", (DescribedTarget.match(els, ElementQuery("User协议")) as DescribedMatch.Found).element.ref)
+        assertEquals(DescribedMatch.None, DescribedTarget.match(listOf(els[0]), ElementQuery("User协议")))
     }
 
     @Test fun ambiguousListsActionableCandidatesFirst() {
@@ -86,7 +86,7 @@ class DescribedTargetTest {
 
     @Test fun typingLooksOnlyAtInputFieldsAndTheirPlaceholders() {
         assertEquals("@e7", (match("收件人", field = true) as DescribedMatch.Found).element.ref)
-        assertEquals("@e6", (match("搜索", field = true) as DescribedMatch.Found).element.ref)
-        assertEquals(DescribedMatch.None, match("登录", field = true))
+        assertEquals("@e6", (match("Search", field = true) as DescribedMatch.Found).element.ref)
+        assertEquals(DescribedMatch.None, match("Sign in", field = true))
     }
 }

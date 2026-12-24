@@ -20,14 +20,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 行尾的值占多宽:标题要得少时,值要多宽给多宽(「关于 Vexia Zovex」旁边的「0.1.62 可更新」一个字都不省);
- * 标题和值都长、一行放不下时,值退到比例上限,标题拿剩下的。
+ * Line end的Value占多宽:Title要得少时,Value要多宽给多宽(「关于 Vexia Zovex」旁边的「0.1.62 可Update」一个字都不省);
+ * Title和Value都长", "一行放不Down时,Value退到比例Up限,Title拿剩Down的。
  */
 @RunWith(AndroidJUnit4::class)
 class RowTrailingWidthTest {
     @get:Rule val compose = createComposeRule()
 
-    private val value = "0.1.62 可更新"
+    private val value = "0.1.62 可Update"
 
     private fun row(title: String) {
         compose.setContent {
@@ -37,7 +37,7 @@ class RowTrailingWidthTest {
                         RowValue(value, modifier = Modifier.testTag("value"))
                         RowChevron()
                     }
-                    // 同样字号单独量一次:放得下时行里的值应当和它一样宽
+                    // 同样字号单独量一次:放得Down时行里的Value应当和它一样宽
                     Text(value, Modifier.testTag("ruler"), style = VexiaZovexType.Value, maxLines = 1)
                 }
             }
@@ -54,11 +54,11 @@ class RowTrailingWidthTest {
 
     @Test
     fun longTitleAndLongValueEachGiveWay() {
-        val title = "这是一个很长很长的设置项标题,长到一行放不下"
+        val title = "这是一个很长很长的Settings项Title,长到一行放不Down"
         row(title)
         val rowWidth = width("row")
         val titleWidth = compose.onNodeWithText(title).getUnclippedBoundsInRoot().let { (it.right - it.left).value }
-        assertTrue("值不该占到半行以上:${width("value")} / $rowWidth", width("value") <= rowWidth * 0.52f)
-        assertTrue("标题不该被挤没:$titleWidth / $rowWidth", titleWidth >= rowWidth * 0.4f)
+        assertTrue("Value不该占到半行以Up:${width("value")} / $rowWidth", width("value") <= rowWidth * 0.52f)
+        assertTrue("Title不该被挤没:$titleWidth / $rowWidth", titleWidth >= rowWidth * 0.4f)
     }
 }

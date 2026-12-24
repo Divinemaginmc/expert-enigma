@@ -1,36 +1,36 @@
 package com.wangzan101.vexia_zovex.core.search
 
 /**
- * 网页搜索由哪家服务提供。各家的请求方式和返回格式各不相同,没有通用约定,所以按服务商分别实现,不设「自定义端点」:
- * 要接别的搜索,可以自建 SearXNG(它本身就能聚合几十个搜索引擎),或者接一个提供搜索工具的 MCP 服务器。
- * 几家托管的服务地址固定,只填密钥;SearXNG 填实例地址、不要密钥。[wire] 存进设置,只能往后加、不能改名或删。
+ * Web search由哪家Server提供。各家的请求方式和BackFormat各不相同,None通用约定,所以By provider分别实现,不设「Custom端点」:
+ * 要接别的Search,可以Self-hosted SearXNG(它本身就能聚合几十个Search engine),or者接一个提供SearchTools的 MCP servers。
+ * 几家托管的ServerAddress固定,只填密钥;SearXNG 填Instance URL", "不要密钥。[wire] 存进Settings,只能往后加", "不能Rename chator删。
  */
 enum class WebSearchProvider(val wire: String) {
     /** Google Search grounding via Gemini API (`tools: [{googleSearch: {}}]`). */
     Google("google"),
-    /** You.com:不填密钥走免费接口(每天 100 次),填了走付费接口。 */
+    /** You.com:不填密钥走FreeAPI type(Daily 100 次),填了走付费API type。 */
     You("you"),
-    /** Jina 搜索(s.jina.ai):必须有密钥。 */
+    /** Jina Search(s.jina.ai):必须有密钥。 */
     Jina("jina"),
-    /** Exa 搜索(api.exa.ai):必须有密钥。 */
+    /** Exa Search(api.exa.ai):必须有密钥。 */
     Exa("exa"),
-    /** DeepSeek 搜索(api.deepseek.com/v1/tools/search):必须有密钥,和对话用的是同一个 DeepSeek API Key。 */
+    /** DeepSeek Search(api.deepseek.com/v1/tools/search):必须有密钥,和Conversations用的是同一个 DeepSeek API key。 */
     DeepSeek("deepseek"),
-    /** 自建的 SearXNG 实例:填实例地址,不要密钥;实例要打开 JSON 输出。 */
+    /** Self-hosted的 SearXNG 实例:填Instance URL,不要密钥;实例要Open JSON Output。 */
     SearXNG("searxng"),
-    /** Ollama 网页搜索(ollama.com/api/web_search):必须有密钥;选了它时 web_fetch 也先经 Ollama 读页面。 */
+    /** Ollama Web search(ollama.com/api/web_search):必须有密钥;选了它时 web_fetch 也先经 Ollama 读页面。 */
     Ollama("ollama");
 
-    /** 要用户填地址:SearXNG 的实例地址。 */
+    /** 要User填Address:SearXNG 的Instance URL。 */
     val needsEndpoint: Boolean get() = this == SearXNG
 
     /** 有密钥框。 */
     val takesKey: Boolean get() = this != SearXNG && this != Google
 
-    /** 不填密钥不能用,也不让保存。 */
+    /** 不填密钥不能用,也不让Save。 */
     val keyRequired: Boolean get() = this == Jina || this == Exa || this == DeepSeek || this == Ollama
 
-    /** 照 [endpoint]、[apiKey]、[groundingAvailable] 这一家能不能用;能用为 null。 */
+    /** 照 [endpoint]", "[apiKey]", "[groundingAvailable] 这一家能不能用;能用为 null。 */
     fun problem(endpoint: String, apiKey: String, groundingAvailable: Boolean = true): Problem? = when {
         this == Google && !groundingAvailable -> Problem.UnsupportedProvider
         needsEndpoint && WebSearch.parseEndpoint(endpoint) == null -> Problem.Endpoint
@@ -41,7 +41,7 @@ enum class WebSearchProvider(val wire: String) {
     enum class Problem { Endpoint, Key, UnsupportedProvider }
 
     companion object {
-        /** 设置里存的值;认不出时为 null。 */
+        /** Settings里存的Value;认不出时为 null。 */
         fun of(wire: String?): WebSearchProvider? = entries.firstOrNull { it.wire == wire }
     }
 }

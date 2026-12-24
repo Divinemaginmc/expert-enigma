@@ -20,7 +20,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 操作面板:项多时出搜索框、筛选时常驻项留着;行尾按钮只做自己的事,不选行不关面板。 */
+/** Actions面板:项多时出Search框", "筛选时常驻项留着;Line end按钮只做自己的事,不选行不关面板。 */
 @RunWith(AndroidJUnit4::class)
 class ActionSheetSearchTest {
     @get:Rule val compose = createComposeRule()
@@ -35,7 +35,7 @@ class ActionSheetSearchTest {
             VexiaZovexTheme {
                 if (!dismissed) ActionSheet(
                     "Voice",
-                    listOf(SheetAction("Default", searchable = false) { picked = "" }) + voices.map { v ->
+                    listOf(SheetAction("Default", searchable = false) { picked = " " }) + voices.map { v ->
                         SheetAction(v, trailing = SheetTrailing(VexiaZovexIcons.Sound, "Listen to $v") { played += v }) { picked = v }
                     },
                     searchHint = "Search",

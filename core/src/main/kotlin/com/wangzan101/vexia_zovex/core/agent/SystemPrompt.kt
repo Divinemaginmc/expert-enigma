@@ -6,19 +6,19 @@ import com.wangzan101.vexia_zovex.core.prompt.PersonaPrompt
 import com.wangzan101.vexia_zovex.core.prompt.Prompts
 
 /**
- * 系统提示词:P0 身份(prompts/system/identity.md)、P1 通用准则(system/principles.md,不点名工具),
- * 接通用工具的总规则(capabilities/general.md,通用工具一直都在),再接核心自己与各能力给的段落。
- * 段落只在那组工具出现在本任务发给模型的工具列表里时才有:说明和工具出自同一个判断。
- * 任务开始时拼一次,任务内一字不变。
+ * 系统Notes词:P0 身份(prompts/system/identity.md)", "P1 通用准则(system/principles.md,不点名Tools),
+ * 接通用Tools的总规则(capabilities/general.md,通用Tools一直都在),再接核心自己与各Capabilities给的段落。
+ * 段落只在那组Tools出Now本任务发给Model的Tools列表里时才有:Speak明和Tools出自同一个判断。
+ * 任务From时拼一次,任务内一字不变。
  */
 object SystemPrompt {
     /**
-     * [assistant] 是助理的自称(人格里的「称呼」),默认 Vexia Zovex;进提示词前在这里由 [PersonaPrompt.nickname] 清洗。
-     * 不是 Vexia Zovex 时身份句用它,并紧跟一段说明:Vexia Zovex 是所在 App 的名字,后文和工具说明里的 Vexia Zovex 指这个 App 和它自己。
-     * 是 Vexia Zovex 时和没有这个参数之前逐字节一样。
+     * [assistant] 是助理的自称(Persona里的「Nickname」),Default Vexia Zovex;进Notes词前在这里由 [PersonaPrompt.nickname] 清洗。
+     * 不是 Vexia Zovex 时身份句用它,并紧跟一段Speak明:Vexia Zovex 是所在 App 的Name,后文和ToolsSpeak明里的 Vexia Zovex 指这个 App 和它自己。
+     * 是 Vexia Zovex 时和None这个参数之前逐字节一样。
      */
     fun identity(assistant: String = PersonaPrompt.DEFAULT_NICKNAME): String {
-        // 称呼落在围栏之外,这里自己再清洗一遍,不指望调用方洗过
+        // Nickname落在围栏之外,这里自己再清洗一遍,不指望Calls方洗过
         val name = PersonaPrompt.nickname(assistant)
         return listOfNotNull(
             Prompts.fill(Prompts.system("identity"), mapOf("assistant" to name)),
@@ -28,13 +28,13 @@ object SystemPrompt {
         ).joinToString("\n\n")
     }
 
-    /** 在身份、准则、通用规则之后接人格层;没有人格时原样返回。 */
+    /** 在身份", "准则", "通用规则之后接Persona层;NonePersona时原样Back。 */
     fun withPersona(base: String, layer: String?): String = if (layer == null) base else "$base\n\n$layer"
 
     /**
-     * 根据语言偏好生成语言指令段落。
-     * 当选定特定语言时（如 English, 中文），指示模型思考、步骤说明、工具用意及最终回复均使用该语言。
-     * 为空或系统自适应时，指示模型严格跟随用户提示词的语言。
+     * 根据LanguageGenerateLanguageInstructions段落。
+     * 当选定特定Language时（如 English, Chinese），指示Model thinking", "步骤Speak明", "Tools用意及最终Reply均Use该Language。
+     * 为空or系统自适应时，指示Model严格跟随UserNotes词的Language。
      */
     fun languageDirective(languageTag: String?): String {
         val tag = languageTag?.trim()?.lowercase()
@@ -44,13 +44,13 @@ object SystemPrompt {
             tag.startsWith("en") ->
                 "## Communication & Reasoning Language\nYou must think, formulate all progress notes, tool call reasons, and final replies in English."
             tag.startsWith("zh") ->
-                "## 语言设定\n所有思考过程、动作用意、执行进度与最终回复均使用中文。"
+                "## Language设定\n所有思考过程", "动作用意", "执行进度与最终Reply均UseChinese。"
             tag.startsWith("ug-latn") ->
                 "## Til belgilimisi\nBarliq oylinish, ilgirilesh xatirisi, qoral ishlitish sewebi we axirqi jawabni Uyghur Latin Yëziqi (ULY) bilen Uyghurche yëzing. Ereb yëziqini ishletmeng."
             tag.startsWith("ug") ->
                 "## تىل بەلگىلىمىسى\nبارلىق ئويلىنىش، ئىلگىرىلەش خاتىرىسى، قورال ئىشلىتىش سەۋەبى ۋە ئاخىرقى جاۋابنى ئۇيغۇرچە (ئەرەب يېزىقىدا) يېزىڭ."
             tag.startsWith("ja") ->
-                "## 言語設定\nすべての思考、進捗メモ、ツールの理由、および回答は日本語で行ってください。"
+                "## 言語設定\nすべての思考", "進捗メモ", "ツールの理由", "およびAnswerは日本語で行ってください。"
             tag.startsWith("es") ->
                 "## Directiva de idioma\nDebes pensar, formular todas las notas de progreso, motivos de llamadas a herramientas y respuestas finales en español."
             tag.startsWith("ko") ->
@@ -72,15 +72,15 @@ object SystemPrompt {
         }
     }
 
-    /** 在 base 提示词后接语言指令层。 */
+    /** 在 base Notes词后接LanguageInstructions层。 */
     fun withLanguage(base: String, languageTag: String?): String {
         val directive = languageDirective(languageTag)
         return if (directive.isBlank()) base else "$base\n\n$directive"
     }
 
     /**
-     * 群里那一轮:说明这是群聊、现在说话的是不是用户本人。不是本人时写上对方在这个群里的 id([member]),
-     * 模型才不会把群友当成用户、把用户的事讲给群友听。
+     * 群里那一轮:Speak明这是群聊", "NowTalk的是不是User本人。不是本人时写UpOther party在这个群里的 id([member]),
+     * Model才不会把群友当成User", "把User的事讲给群友Listen。
      */
     fun inGroup(base: String, owner: Boolean, member: String): String = "$base\n\n" +
         if (owner) Prompts.system("group_owner") else Prompts.fill(Prompts.system("group_member"), mapOf("member" to member))
@@ -89,13 +89,13 @@ object SystemPrompt {
 
     private const val GENERAL = "general"
 
-    /** 一段能力说明。 */
+    /** 一段CapabilitiesSpeak明。 */
     internal fun read(name: String): String = Prompts.capability(name)
 }
 
 /**
- * 核心自己的段落,排在各能力之前:用到才展开的几组从哪个入口进(groups,只列本任务给了入口的;展开后照旧留着,系统提示词少变);
- * 有两块以上的屏时怎么选、怎么在两块屏之间配合(channels);有屏展开后交给用户、下单发送前的核对(handover);
+ * 核心自己的段落,排在各Capabilities之前:用到才Expand的几组从哪个入口进(groups,只列本任务给了入口的;Expand后照旧留着,系统Notes词少变);
+ * 有两块以Up的屏时怎么选", "怎么在两块屏之间配合(channels);有屏Expand后交给User", "Place orderSend前的核对(handover);
  * 动作结果自带屏幕时怎么读它(inline-screen);一次多步(batch)。
  */
 internal object CoreSections : PromptSections {

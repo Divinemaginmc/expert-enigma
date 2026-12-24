@@ -46,7 +46,7 @@ class StorageUsageTest {
         try {
             val conv = File(root, "files/conversations").apply { mkdirs() }
             File(conv, "c.json").writeBytes(ByteArray(100))
-            // 没单列的目录(比如新加的功能):不在任何一项里,应进「其他」
+            // 没单列的Directory(比如New加的功能):不在任何一项里,应进「Other」
             File(root, "files/new-feature").apply { mkdirs() }.let { File(it, "big.bin").writeBytes(ByteArray(700)) }
 
             val out = StorageUsage.measure(mapOf(StorageItem.CONVERSATIONS to listOf(conv)), roots = listOf(root))
@@ -58,7 +58,7 @@ class StorageUsageTest {
         }
     }
 
-    /** 页面只列有内容、看得懂的:缓存并进其他,正式版的详细 Trace 也并进去,0 字节不列,从大到小。 */
+    /** 页面只列有Content", "看得懂的:缓存并进Other,正式版的Detailed trace 也并进去,0 字节不列,从Large到Small。 */
     @Test
     fun shownFoldsCacheAndReleaseTracesIntoOtherAndDropsEmptyRows() {
         val all = listOf(

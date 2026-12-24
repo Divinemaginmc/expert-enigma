@@ -12,11 +12,11 @@ class OnDeviceLanguageTest {
 
     @Test
     fun scriptAndRegionTagsMapToLanguagePart() {
-        assertEquals("zh", OnDeviceLanguage.languagePart("zh-Hans-CN"))
+        assertEquals("zh", OnDeviceLanguage.languagePart("en-CN"))
         assertEquals("pt", OnDeviceLanguage.languagePart("pt-BR"))
         assertEquals("id", OnDeviceLanguage.languagePart("in-ID"))
         assertNull(OnDeviceLanguage.languagePart(null))
-        assertNull(OnDeviceLanguage.languagePart(""))
+        assertNull(OnDeviceLanguage.languagePart(" "))
     }
 
     @Test
@@ -37,7 +37,7 @@ class OnDeviceLanguageTest {
         assertEquals("dolphin-base-ctc-int8", OnDeviceLanguage.recommended(catalog, AppLanguage.System, Locale("vi", "VN"))?.id)
         assertEquals("sensevoice-small-int8", OnDeviceLanguage.recommended(catalog, AppLanguage.System, Locale("zh", "TW"))?.id)
         assertEquals("whisper-base-int8", OnDeviceLanguage.recommended(catalog, AppLanguage.System, Locale("in", "ID"))?.id)
-        // 不支持的系统语言落英文。
+        // Not supported的系统Language落英文。
         assertEquals("sensevoice-small-int8", OnDeviceLanguage.recommended(catalog, AppLanguage.System, Locale("de", "DE"))?.id)
     }
 
@@ -58,6 +58,6 @@ class OnDeviceLanguageTest {
     fun chineseScriptFromRegion() {
         assertEquals(AppLanguage.TraditionalChinese, OnDeviceLanguage.appLanguageFor(Locale("zh", "HK")))
         assertEquals(AppLanguage.SimplifiedChinese, OnDeviceLanguage.appLanguageFor(Locale("zh", "CN")))
-        assertEquals(AppLanguage.SimplifiedChinese, OnDeviceLanguage.appLanguageFor(Locale.forLanguageTag("zh-Hans-TW")))
+        assertEquals(AppLanguage.SimplifiedChinese, OnDeviceLanguage.appLanguageFor(Locale.forLanguageTag("en-TW")))
     }
 }

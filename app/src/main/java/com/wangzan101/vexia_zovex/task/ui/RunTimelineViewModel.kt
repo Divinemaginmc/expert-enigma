@@ -21,10 +21,10 @@ import com.wangzan101.vexia_zovex.ui.ToolLabels
 
 enum class TagTone { Ok, Warn, Bad }
 
-/** 时间线上的标签:守卫、核查、确认、接管、障碍的结论。 */
+/** Time线Up的标签:守卫", "Check", "确认", "接管", "障碍的Conclusion。 */
 data class Tag(val text: String, val tone: TagTone)
 
-/** 实际执行入口报出的活动;连续的读取可以合在一行,动作保持逐条可见。 */
+/** 实际执行入口报出的活动;连续的Read可以合在一行,动作保持逐条可见。 */
 data class TimelineActivity(
     val kind: String,
     val label: String,
@@ -34,7 +34,7 @@ data class TimelineActivity(
     val obsIds: List<Int> = emptyList(),
 )
 
-/** 已记录的耗时。批量/脚本的子动作包含在外层工具耗时里，只计一次。 */
+/** 已Records的耗时。批量/Script的子动作Package含在外层Tools耗时里，只计一次。 */
 data class StepTiming(
     val modelMs: Long? = null,
     val toolMs: Long? = null,
@@ -44,8 +44,8 @@ data class StepTiming(
 }
 
 /**
- * 时间线的一行。[said] 是模型这一步说的话(截到 80 字),[tool] 是工具的中文说法,
- * [detail] 是参数里最能说明对象的那一个(记录里已脱敏,原样显示),[screenshotId] 是这一步存下的画面。
+ * Time线的一行。[said] 是Model这一步Speak的话(截到 80 字),[tool] 是Tools的ChineseSpeak法,
+ * [detail] 是参数里最能Speak明对象的那一个(Records里已脱敏,原样Show),[screenshotId] 是这一步存Down的画面。
  */
 data class TimelineStep(
     val step: Int,
@@ -57,7 +57,7 @@ data class TimelineStep(
     val screenshotId: Int?,
     val activities: List<TimelineActivity> = emptyList(),
     val timing: StepTiming = StepTiming(),
-    /** 这一步点到的控件名(来自 action_target.target.name);取不到为 null。 */
+    /** 这一步点到的控件名(From action_target.target.name);取不到为 null。 */
     val targetName: String? = null,
 )
 
@@ -65,30 +65,30 @@ data class TimelineHeader(
     val goal: String,
     val criteria: List<String>,
     val outcome: String,
-    /** 结局的基调:已办成(绿)、没办成(红)、只办成一部分(黄)、其余(灰)。 */
+    /** 结局的基调:已办成(绿)", "Could not finish it(红)", "只办成一部分(黄)", "其余(灰)。 */
     val outcomeTone: TileTone = TileTone.Neutral,
-    /** 这次运行还没结束:结局、核查、统计都还没写齐,页面按秒接着读(见 [RunTimelineScreen])。 */
+    /** 这次运行还没Until:结局", "Check", "统计都还没写齐,页面按秒接着读(见 [RunTimelineScreen])。 */
     val running: Boolean = false,
     val verdict: String,
     val duration: String?,
     val modelCalls: Int,
-    /** 这次运行的步数上限;不限制或旧记录为 null。 */
+    /** 这次运行的StepsUp限;不限制or旧Records为 null。 */
     val stepLimit: Int? = null,
-    /** 这次运行用的人格(名字 · 修订号);没有为 null。 */
+    /** 这次运行用的Persona(Name · 修订号);None为 null。 */
     val persona: String? = null,
-    /** 用了几步(和 [stepLimit] 一起显示);步数用完后的最后一轮收尾记作第上限加一步,不算一步,所以不超过上限。 */
+    /** 用了几步(和 [stepLimit] 一起Show);Steps用完后的Last一轮收尾记作第Up限加一步,不算一步,所以不超过Up限。 */
     val stepsUsed: Int = 0,
-    /** 全部计量调用的已报告输入加输出；运行中尚无总计事件时先显示主循环用量。 */
+    /** All计量Calls的已ReportInput加Output；运行Medium尚None总计事件时先Show主循环用量。 */
     val tokensUsed: Long = 0,
     val usedMemory: List<String> = emptyList(),
-    /** 这次运行的小结;记录里没有开始事件时为 null(只显示用时)。 */
+    /** 这次运行的Small结;Records里NoneFrom事件时为 null(只ShowTime taken)。 */
     val metrics: RunMetrics? = null,
     val confirmedIds: Set<Int>? = null,
 )
 
 sealed interface TimelineUi {
     data object Loading : TimelineUi
-    /** 记录已被清理(只保留最近 30 次)或编号不对。 */
+    /** Records已被Clear(只保留Recent 30 次)or编号不对。 */
     data object Expired : TimelineUi
     data class Ready(val header: TimelineHeader, val steps: List<TimelineStep>) : TimelineUi
 
@@ -97,13 +97,13 @@ sealed interface TimelineUi {
     }
 }
 
-/** 一次运行的只读时间线。[load] 读盘,要在后台线程调。 */
+/** 一次运行的Read onlyTime线。[load] 读盘,要在Background线程调。 */
 class RunTimelineViewModel(
     private val store: RunRecordStore, val runId: String,
     private val toolLabels: ToolLabels = ToolLabels(),
     private val resolveMemory: (List<String>) -> List<String> = { emptyList() },
     /**
-     * 这次运行的任务此刻还在跑。没有结束记录、任务也不在了(进程被杀、记录写到一半)的运行算已结束,
+     * 这次运行的任务此刻还在跑。Didn’t endRecords", "任务也不在了(进程被杀", "Records写到一半)的运行算已Until,
      * 页面不为它一直按秒重读。
      */
     private val alive: (runId: String) -> Boolean = { false },
@@ -128,7 +128,7 @@ class RunTimelineViewModel(
             outcomeTone = outcomeTone(summary?.outcome ?: ended?.outcome,
                 summary?.judged ?: events.filterIsInstance<RunEvent.OutcomeJudged>().lastOrNull()?.outcome,
                 running = ended == null && summary?.endedAtMs == null && alive(runId)),
-            // 结束事件或结束时间只要有一个就算跑完了;都没有时还要任务真在跑,界面据此决定要不要按秒重读
+            // Until事件orUntilTime只要有一个就算跑完了;都None时还要任务真在跑,界面据此决定要不要按秒重读
             running = ended == null && summary?.endedAtMs == null && alive(runId),
             verdict = verdictLabel(summary?.verdict ?: events.filterIsInstance<RunEvent.Verifier>().lastOrNull()?.verdict),
             duration = endMs?.let { duration(it - startMs) },
@@ -149,24 +149,24 @@ class RunTimelineViewModel(
 
     fun usageLog(): String = store.usageLog(runId)
 
-    /** 本次记录(脱敏)连同日志和崩溃记录打成 zip 写进 [out];见 [com.wangzan101.vexia_zovex.task.RunRecordZip]。 */
+    /** 本次Records(脱敏)连同日志和崩溃Records打成 zip 写进 [out];见 [com.wangzan101.vexia_zovex.task.RunRecordZip]。 */
     fun exportRecord(staging: File, out: java.io.OutputStream, logs: List<File>, crashes: List<File>) =
         com.wangzan101.vexia_zovex.task.RunRecordZip.write(store, runId, staging, out, logs, crashes)
 
     companion object {
         const val SAID_MAX = 80
 
-        /** 按步号归组;没有步号的事件(核查、确认、接管、障碍)挂在它之前最近的一步上。 */
+        /** 按步号归组;None步号的事件(Check", "确认", "接管", "障碍)挂在它之前Recent的一步Up。 */
         internal fun steps(events: List<RunEvent>, toolLabel: (String) -> String = { it }): List<TimelineStep> {
             val rows = LinkedHashMap<Int, TimelineStep>()
             val modelTimes = mutableMapOf<Int, Long>()
             val retryTimes = mutableMapOf<Int, Long>()
             val toolTimes = mutableMapOf<Int, MutableList<RunEvent.ToolResult>>()
             var current: Int? = null
-            fun at(step: Int) = rows.getOrPut(step) { TimelineStep(step, "", null, null, null, emptyList(), null) }.also { current = step }
+            fun at(step: Int) = rows.getOrPut(step) { TimelineStep(step, " ", null, null, null, emptyList(), null) }.also { current = step }
             fun tag(t: Tag) { current?.let { s -> rows[s] = rows.getValue(s).let { it.copy(tags = it.tags + t) } } }
             for (e in events) when (e) {
-                // 改派掉的轻量模型回复没执行,不进步骤;调用次数照算
+                // Change派掉的Light modelReply没执行,不进步骤;Calls次数照算
                 is RunEvent.ModelReply -> {
                     val elapsed = e.latencyMs.coerceAtLeast(0) + e.retryWaitMs.coerceAtLeast(0)
                     if (elapsed > 0) modelTimes[e.step] = modelTimes.getOrDefault(e.step, 0) + elapsed
@@ -198,7 +198,7 @@ class RunTimelineViewModel(
                 }
                 is RunEvent.Activity -> {
                     val row = at(e.step)
-                    // 经 MCP 的调用自成一种行:说连接器名,不把 MCP 工具名露给用户
+                    // 经 MCP 的Calls自成一种行:SpeakConnection器名,不把 MCP Tools名露给User
                     val mcp = e.mcpConnector?.let(StatusCopy::calledMcp)
                     val next = TimelineActivity(if (mcp != null) "mcp" else e.kind, mcp ?: toolLabel(e.label), e.target, e.effect, obsIds = e.obsIds)
                     val last = row.activities.lastOrNull()
@@ -221,7 +221,7 @@ class RunTimelineViewModel(
             }
             return rows.values.map { row ->
                 val results = toolTimes[row.step].orEmpty()
-                // do_steps 和复合工具也会记子动作;外层的 durationMs 已包含它们。
+                // do_steps 和复合Tools也会记子动作;外层的 durationMs 已Package含它们。
                 val outer = results.filter { it.source == "model" && it.durationMs > 0 }
                 val measured = (outer.ifEmpty { results.filter { it.durationMs > 0 } }).sumOf { it.durationMs }
                 row.copy(
@@ -232,8 +232,8 @@ class RunTimelineViewModel(
         }
 
         /**
-         * 一步「做了什么」的直白说法：有控件名就用「工具 · 名字」(界面有多种语言,不用中文引号)，参数是包名时用应用名兜底，
-         * 只剩内部编号(@e40)时只说工具，不把编号露给用户。文案决策放在这里，界面只负责显示。
+         * 一步「做了什么」的直白Speak法：有控件名就用「Tools · Name」(界面有多种Language,NoneChinese引号)，参数是Package名时用Apply名兜底，
+         * 只剩内部编号(@e40)时只SpeakTools，不把编号露给User。文案决策放在这里，界面只负责Show。
          */
         internal fun actionLabel(tool: String?, target: String?, detail: String?, appName: String? = null): String {
             val name = target?.takeIf { it.isNotBlank() } ?: appName?.takeIf { it.isNotBlank() }
@@ -270,12 +270,12 @@ class RunTimelineViewModel(
             return DETAIL_KEYS.firstNotNullOfOrNull { k -> (o[k] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() } }?.let(::clipSaid)
         }
 
-        // 结果可能被截短成不合法的 JSON:ok / error 只按顶层键的写法找(元素文字里的引号是转义过的,不会误中)
-        private val NOT_OK = Regex(""""ok"\s*:\s*false""")
-        private val NOT_COUNTED = Regex(""""counts_as_failure"\s*:\s*false""")
-        private val ERROR = Regex(""""error"\s*:\s*"([a-z_]+)"""")
+        // 结果可能被截短成不合法的 JSON:ok / error 只按顶层键的写法找(元素Text里的引号是转义过的,不会误Medium)
+        private val NOT_OK = Regex(" "" "ok"\s*:\s*false" "")
+        private val NOT_COUNTED = Regex(" "" "counts_as_failure"\s*:\s*false" "")
+        private val ERROR = Regex(" "" "error"\s*:\s*"([a-z_]+)" "" ")
 
-        /** 回放按实际调用匹配结果后复用同一份错误译名，不从轮次或模型计划猜失败原因。 */
+        /** 回放按实际Calls匹配结果后复用同一份错误译名，不从轮次orModel计划猜Error原因。 */
         internal fun failureLabel(json: String): String? {
             val parsed = parse(json)
             if (parsed != null && parsed["ok"] != JsonPrimitive(false)) return null
@@ -289,8 +289,8 @@ class RunTimelineViewModel(
         }
 
         private fun resultLabel(json: String, changed: Boolean?): String = when {
-            // 按规矩没收、结果里写明不计入失败的(写记忆时)不是出错:只说没收和原因,不带「出错」,这一步也就不标成失败。
-            // 同样的错误码别的工具(存技能、改资料)照旧算失败,照旧说出错
+            // 按规矩没收", "结果里写明不计入Error的(写Memory时)不是Error:只Speak没收和原因,Don’t send「Error」,这一步也就不标成Error。
+            // 同样的错误码别的Tools(存Skills", "Change资料)照旧算Error,照旧SpeakError
             NOT_OK.containsMatchIn(json) -> ERROR.find(json)?.groupValues?.get(1).let { code ->
                 ChatCopy.declinedLabel(code)?.takeIf { NOT_COUNTED.containsMatchIn(json) }
                     ?: ERROR_LABELS[code]?.let { tr(R.string.result_error_detail, it) } ?: tr(R.string.result_error)
@@ -333,7 +333,7 @@ class RunTimelineViewModel(
             return out
         }
 
-        private val GUARD_START = Regex(""""guard"\s*:\s*\[""")
+        private val GUARD_START = Regex(" "" "guard"\s*:\s*\[" "")
 
         private fun parse(s: String): JsonObject? = try {
             Json.parseToJsonElement(s) as? JsonObject
@@ -378,7 +378,7 @@ class RunTimelineViewModel(
 
         private fun verdictLabel(verdict: String?) = if (verdict == null) tr(R.string.verify_none) else verifierTag(verdict).text
 
-        /** 结局的基调:已办成绿、没办成红、只办成一部分/做不了黄、进行中或没核实的灰。 */
+        /** 结局的基调:已办成绿", "Could not finish it红", "只办成一部分/做不了黄", "Runningor没核实的灰。 */
         private fun outcomeTone(outcome: String?, judged: String?, running: Boolean): TileTone = when {
             running -> TileTone.Neutral
             outcome == "failed" || outcome == "error" -> TileTone.Bad
@@ -387,7 +387,7 @@ class RunTimelineViewModel(
             else -> TileTone.Neutral
         }
 
-        /** [judged]:交出回答后判的结局;回答如实说没办成、只办了一部分的按它写。 */
+        /** [judged]:交出Answer后判的结局;Answer如实SpeakCould not finish it", "只办了一部分的按它写。 */
         private fun outcomeLabel(outcome: String?, judged: String?) = when {
             outcome != "succeeded" && outcome != "unverified" -> outcomeLabel(outcome)
             judged == "partial" -> tr(R.string.outcome_partial)

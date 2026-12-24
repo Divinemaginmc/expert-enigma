@@ -61,7 +61,7 @@ import com.wangzan101.vexia_zovex.chat.ui.draft
 import com.wangzan101.vexia_zovex.skills.ui.SkillReadingView
 import com.wangzan101.vexia_zovex.skills.ui.skillPreviewBody
 
-/** 总结页要显示的东西，和 runtime 分开，便于单独预览与测试。 */
+/** 总结页要Show的东西，和 runtime 分开，便于单独Preview与Test。 */
 internal data class TeachSummaryView(
     val display: String,
     val description: String,
@@ -94,7 +94,7 @@ fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit) {
             } else {
                 Summarizing(failed = true, notice = ui.notice, onRetry = runtime::retry, onDiscard = runtime::discard)
             }
-            // 收下以后带着新目标再进来:问的是新目标,不该停在上一份的「已学会」
+            // 收Down以后带着New目标再进来:问的是New目标,不该停在Up一份的「已学会」
             TeachPhase.Saved -> if (showDone(session, ui.hint)) TeachDonePage(
                 name = ui.acceptedName ?: metaValue(draft, "display") ?: session.goal,
                 description = metaValue(draft, "description").orEmpty(),
@@ -106,7 +106,7 @@ fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit) {
     }
 }
 
-/** 已经收下、且没有带着新目标进来时，才停在「已学会」页。 */
+/** 已经收Down", "且None带着New目标进来时，才停在「已学会」页。 */
 internal fun showDone(session: TeachSession?, hint: String?): Boolean =
     session?.phase == TeachPhase.Saved && (hint.isNullOrBlank() || hint == session.goal)
 
@@ -146,7 +146,7 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).testTag("teach-form"),
         ) {
-            // 开头:图标、一句话说清这是什么
+            // 开头:图标", "一句话Speak清这是什么
             Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(VexiaZovexIcons.Hand, null, Modifier.size(34.dp), tint = c.ink)
                 Spacer(Modifier.height(10.dp))
@@ -154,13 +154,13 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.teach_intro_body), style = VexiaZovexType.Caption, color = c.ink3, textAlign = TextAlign.Center)
             }
-            // 三步:看完就知道点了开始之后会发生什么
+            // 三步:看完就知道点了From之后会发生什么
             VexiaZovexCard {
                 TeachStep(1, stringResource(R.string.teach_step1), stringResource(R.string.teach_step1_note), first = true)
                 TeachStep(2, stringResource(R.string.teach_step2), stringResource(R.string.teach_step2_note))
                 TeachStep(3, stringResource(R.string.teach_step3), stringResource(R.string.teach_step3_note))
             }
-            // 说清什么值得教:Vexia Zovex 自己摸不到的事
+            // Speak清什么Value得教:Vexia Zovex 自己摸不到的事
             Text(
                 stringResource(R.string.teach_good_for),
                 Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), style = VexiaZovexType.Caption, color = c.ink3,
@@ -184,7 +184,7 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
             if (empty) {
                 Text(stringResource(R.string.teach_need_goal), Modifier.padding(start = 16.dp, top = 6.dp), style = VexiaZovexType.Caption, color = c.bad)
             }
-            // 隐私:一行小字,点开看完整说明
+            // 隐私:一行Small字,点开看完整Speak明
             Row(
                 Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 16.dp).clip(VexiaZovexShapes.Tile)
                     .clickable { detailed = !detailed }.padding(horizontal = 4.dp, vertical = 4.dp).testTag("teach-disclosure"),
@@ -205,7 +205,7 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
     }
 }
 
-/** 三步里的一步:左边黑底序号,右边标题和一句说明。 */
+/** 三步里的一步:Left边黑底序号,Right边Title和一句Speak明。 */
 @Composable
 private fun TeachStep(n: Int, title: String, note: String, first: Boolean = false) {
     val c = VexiaZovexTheme.colors
@@ -227,7 +227,7 @@ private fun TeachStep(n: Int, title: String, note: String, first: Boolean = fals
     }
 }
 
-/** 页面底部的主按钮:铺满、黑底白字,和设置里的黑色开关、单选一致。 */
+/** 页面底部的主按钮:铺满", "黑底白字,和Settings里的黑色开关", "单选一致。 */
 @Composable
 internal fun InkButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors

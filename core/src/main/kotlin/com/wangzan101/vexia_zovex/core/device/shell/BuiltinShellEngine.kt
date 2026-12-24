@@ -20,55 +20,55 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** 引擎要的平台能力。阻塞调用都在 IO 调度器上执行。 */
+/** 引擎要的平台Capabilities。阻塞Calls都在 IO 调度器Up执行。 */
 interface BuiltinShellPlatform {
     fun paired(): Boolean
     fun setPaired(paired: Boolean)
-    /** 无线调试开关;读不到为 null(不拦着往下走)。 */
+    /** Wireless debugging开关;读不到为 null(不拦着往Down走)。 */
     fun wirelessDebugging(): Boolean?
     fun wifiConnected(): Boolean
     suspend fun findPairingPorts(timeoutMs: Long): List<Int>
-    /** 用配对码配对;失败抛 [AdbPairingException]。 */
+    /** Pair with a code;Error抛 [AdbPairingException]。 */
     fun pair(port: Int, code: String)
-    /** 连本机 adbd 并起助手(不等交接);失败抛 [AdbConnectionException],存着的钥匙读不出抛 [AdbKeyUnreadableException]。 */
+    /** 连本机 adbd 并起助手(不等交接);Error抛 [AdbConnectionException],存着的钥匙读不出抛 [AdbKeyUnreadableException]。 */
     suspend fun launchHelper()
-    /** 让正在跑的助手撤掉改动并退出;没有就什么都不做。 */
+    /** 让正在跑的助手撤掉Change动并退出;None就什么都不做。 */
     fun stopHelper()
-    /** 删掉配对钥匙和交接口令;「用 root 启动」也一并关掉(解除配对就是停止手机操作,看门狗不再经 su 把助手起回来)。 */
+    /** 删掉Pairing钥匙和交API type令;「用 root 启动」也一并关掉(解除Pairing就是StopPhone control,看门狗不再经 su 把助手起回来)。 */
     fun forget()
-    /** 没配对时收下过助手(是电脑经 USB 起的):它停了要告诉用户怎么再起,而不是当作从没设置过。持久化。 */
+    /** Not paired时收Down过助手(是ComputerVia USB 起的):它停了要告诉User怎么再起,而不是当作从没Settings过。持久化。 */
     fun usbStarted(): Boolean
     fun setUsbStarted(on: Boolean)
-    /** 「用 root 启动」此刻能不能用(用户的开关、有没有 su、su 上一次的答复);默认没有这条路。 */
+    /** 「用 root 启动」此刻能不能用(User的开关", "有None su", "su Up一次的答复);DefaultNone这条路。 */
     fun rootStart(): RootStart = RootStart.Off
     /**
-     * 经 su 以 shell 身份起助手(不等交接),返回 su 的答复:[SuAnswer.Granted] 时助手已在起,交接由引擎等;
-     * 手机上找不到 su 了为 null。失败抛异常(当作原因不明)。
+     * 经 su 以 shell 身份起助手(不等交接),Back su 的答复:[SuAnswer.Granted] 时助手已在起,交接由引擎等;
+     * PhoneUp找不到 su 了为 null。Error抛异常(当作原因不明)。
      */
     suspend fun launchHelperAsRoot(): SuAnswer? = null
-    /** 记下 su 的答复,持久化;null 是忘掉上一次的拒绝(用户点了重试)。 */
+    /** Remember su 的答复,持久化;null 是忘掉Up一次的Refuse(User点了Retry)。 */
     fun setRootAnswer(answer: SuAnswer?) {}
-    /** 用户明确点了 Root 失败后的重试。返回 true 表示平台已发起异步授权,完成后会通知引擎。 */
+    /** User明确点了 Root Error后的Retry。Back true 表示平台已发起异步Grant,Done后会Notifications引擎。 */
     fun requestRootStart(): Boolean = false
-    /** 此刻 Shizuku 的安装、运行和授权状态;默认不可用。 */
+    /** 此刻 Shizuku 的安装", "运行和GrantStatus;DefaultUnavailable。 */
     fun shizukuState(): ShizukuPlatformState = ShizukuPlatformState.Unavailable
-    /** 经 Shizuku 调起助手(不等交接);成功返回 null,失败返回具体原因。 */
+    /** 经 Shizuku 调起助手(不等交接);OKBack null,ErrorBack具体原因。 */
     suspend fun launchHelperViaShizuku(): BuiltinShellFailure? = BuiltinShellFailure.ShizukuNotRunning
-    /** 本机 `adb tcpip` 端口上 Vexia Zovex 的钥匙被信任过(用户点过「允许 USB 调试」):端口开着时 Vexia Zovex 能自己起助手。持久化。 */
+    /** 本机 `adb tcpip` PortUp Vexia Zovex 的钥匙被信任过(User点过「Allow USB debugging」):Port开着时 Vexia Zovex 能自己起助手。持久化。 */
     fun localPortAuthorized(): Boolean = false
     fun setLocalPortAuthorized(on: Boolean) {}
-    /** 经本机 `adb tcpip` 端口起助手(不等交接);失败抛 [AdbConnectionException]。 */
+    /** 经本机 `adb tcpip` Port起助手(不等交接);Error抛 [AdbConnectionException]。 */
     suspend fun launchHelperViaLocalPort() {
         throw AdbConnectionException(AdbConnectionException.Reason.CONNECT_FAILED, "no local adb port")
     }
     /**
-     * 本机 `adb tcpip` 端口开着时,让它记住 Vexia Zovex 的钥匙:手机会弹「允许 USB 调试吗」。
-     * 认了返回 true;端口没开或没人允许返回 false。
+     * 本机 `adb tcpip` Port开着时,让它记住 Vexia Zovex 的钥匙:Phone会弹「Allow USB debugging吗」。
+     * 认了Back true;Port没开or没人AllowBack false。
      */
     suspend fun authorizeLocalPort(): Boolean = false
 }
 
-/** 看门狗重起助手的间隔:第 n 次失败后等 base·2^(n-1),封顶 [maxMs];连续失败 [maxAttempts] 次后停下等人或等开关变化。 */
+/** 看门狗重起助手的Interval:第 n 次Error后等 base·2^(n-1),封顶 [maxMs];连续Error [maxAttempts] 次后Stop等人or等开关变化。 */
 data class Backoff(val baseMs: Long = 2_000, val maxMs: Long = 60_000, val maxAttempts: Int = 5) {
     fun delayAfter(failures: Int): Long? {
         if (failures >= maxAttempts) return null
@@ -79,7 +79,7 @@ data class Backoff(val baseMs: Long = 2_000, val maxMs: Long = 60_000, val maxAt
 object BuiltinShellFailures {
     fun ofPairing(reason: AdbPairingException.Reason) = when (reason) {
         AdbPairingException.Reason.WRONG_CODE -> BuiltinShellFailure.WrongCode
-        // 所有配对端口都连不上:配对窗口可能已经关了(端口随窗口一起消失)
+        // 所有PairingPort都连不Up:Pairing窗口可能已经关了(Port随窗口一起消失)
         AdbPairingException.Reason.CONNECT_FAILED -> BuiltinShellFailure.PairingWindowClosed
         AdbPairingException.Reason.TLS_FAILED, AdbPairingException.Reason.PROTOCOL -> BuiltinShellFailure.Unknown
         AdbPairingException.Reason.NOT_LOCAL -> BuiltinShellFailure.NotLocal
@@ -93,18 +93,18 @@ object BuiltinShellFailures {
         AdbConnectionException.Reason.PROTOCOL -> BuiltinShellFailure.ConnectFailed
     }
 
-    /** 看门狗自己再试有没有用:钥匙被撤销、地址不合法、没 Wi-Fi、缺 Shizuku/授权要等用户或开关变化。 */
+    /** 看门狗自己再试有None用:钥匙被Undo", "Address不合法", "没 Wi-Fi", "缺 Shizuku/Grant要等Useror开关变化。 */
     fun retryable(f: BuiltinShellFailure) = f == BuiltinShellFailure.ConnectFailed ||
         f == BuiltinShellFailure.HelperStartFailed || f == BuiltinShellFailure.ShizukuBindFailed ||
         f == BuiltinShellFailure.Unknown
 }
 
 /**
- * 内置助手的状态与看门狗。[helper] 有值就是助手的 Binder 在手(Running);
- * 没有时:Vexia Zovex 自己起得来(用户打开了「用 root 启动」且能用,或配过对)就先等 [graceMs](还活着的助手会在 Vexia Zovex 进程起来后自己交接),
- * 再起一个:先经 su(见 [BuiltinShellPlatform.rootStart]),不行或没打开再经 adbd;失败按 [backoff] 重试。
- * su 拒绝或不回话时记下来,不再自己去问,等用户点重试。
- * 要起助手时无线调试关着,有 [autoOn] 就先替用户打开(条件和停下的规矩见 [WirelessDebuggingAutoOn])。
+ * Built-in helper的Status与看门狗。[helper] 有Value就是助手的 Binder 在手(Running);
+ * None时:Vexia Zovex 自己起得来(UserOpen了「用 root 启动」且能用,or配过对)就先等 [graceMs](还活着的助手会在 Vexia Zovex 进程起来后自己交接),
+ * 再起一个:先经 su(见 [BuiltinShellPlatform.rootStart]),不行or没Open再经 adbd;Error按 [backoff] Retry。
+ * su Refuseor不回话时Remember来,不再自己去问,等User点Retry。
+ * 要起助手时Wireless debugging is off,有 [autoOn] 就先替UserOpen(条件和Stop的规矩见 [WirelessDebuggingAutoOn])。
  */
 class BuiltinShellEngine(
     private val platform: BuiltinShellPlatform,
@@ -123,7 +123,7 @@ class BuiltinShellEngine(
     private val _discovery = MutableStateFlow<PairingDiscovery>(PairingDiscovery.Idle)
     override val pairingDiscovery: StateFlow<PairingDiscovery> = _discovery.asStateFlow()
 
-    /** 最近一次配对或连接失败的异常类别和说明(诊断信息用,原文未脱敏);连上后清空。 */
+    /** Recent一次PairingorConnection failed的异常类别和Speak明(Diagnostics用,原文未脱敏);连Up后Clear。 */
     @Volatile var lastError: String? = null
         private set
 
@@ -151,18 +151,18 @@ class BuiltinShellEngine(
 
     override val rootStart: Boolean get() = platform.rootStart() == RootStart.Ready
 
-    /** Vexia Zovex 自己起得来助手:Shizuku 就绪、su、已配对的无线调试或授权过的本机端口。 */
+    /** Vexia Zovex 自己起得来助手:Shizuku 就绪", "su", "Paired的Wireless debuggingorGrant过的本机Port。 */
     private fun selfStart(): Boolean = platform.shizukuState().ready || rootStart || adbStart()
 
-    /** 经 adbd 起得来:配过无线调试,或本机 `adb tcpip` 端口认过 Vexia Zovex 的钥匙。 */
+    /** 经 adbd 起得来:配过Wireless debugging,or本机 `adb tcpip` Port认过 Vexia Zovex 的钥匙。 */
     private fun adbStart(): Boolean = platform.paired() || platform.localPortAuthorized()
 
-    /** 只由助手交接的收集协程访问，防止两次交接同时请求授权。 */
+    /** 只由助手交接的收集协程访问，防止两次交接同时请求Grant。 */
     private var localPortAuthorization: Job? = null
 
     /**
-     * 助手是电脑经 USB 起的(没配对、没授权过本机端口):命令里顺带打开了本机端口时,趁用户就在手机旁边让它认下 Vexia Zovex 的钥匙,
-     * 以后助手停了、Vexia Zovex 更新了,Vexia Zovex 就能自己经这个端口起助手。端口没开就什么都不做。
+     * 助手是ComputerVia USB 起的(Not paired", "没Grant过本机Port):命令里顺带Open了本机Port时,趁User就在Phone旁边让它认Down Vexia Zovex 的钥匙,
+     * 以后助手停了", "Vexia Zovex Update了,Vexia Zovex 就能自己经这个Port起助手。Port没开就什么都不做。
      */
     private fun askLocalPort() {
         if (localPortAuthorization?.isCompleted == false || platform.paired() || platform.localPortAuthorized()) return
@@ -176,14 +176,14 @@ class BuiltinShellEngine(
     private fun initialStatus(): BuiltinShellStatus = when {
         helper.value != null -> BuiltinShellStatus.Running
         selfStart() -> BuiltinShellStatus.Connecting
-        // 电脑起过的助手可能还活着,等它来交接
+        // Computer起过的助手可能还活着,等它来交接
         platform.usbStarted() -> BuiltinShellStatus.Connecting
         else -> idleStatus()
     }
 
     /**
-     * Vexia Zovex 自己起不来、手里也没有助手时的状态:未配对、没用 root、电脑也没起过而装了 Shizuku 时报 Shizuku 缺哪一步;
-     * 否则看 root、电脑启动或未配对。
+     * Vexia Zovex 自己起不来", "手里也None助手时的Status:未Pairing", "没用 root", "Computer也没起过而装了 Shizuku 时报 Shizuku 缺哪一步;
+     * 否则看 root", "Computer启动or未Pairing。
      */
     private fun idleStatus(): BuiltinShellStatus =
         if (!platform.paired() && platform.rootStart() == RootStart.Off && !platform.usbStarted() && platform.shizukuState().installed) {
@@ -197,7 +197,7 @@ class BuiltinShellEngine(
         return if (platform.usbStarted()) BuiltinShellStatus.Failed(BuiltinShellFailure.UsbHelperStopped) else BuiltinShellStatus.NotPaired
     }
 
-    /** 开始看着助手:掉线就重起。只在功能打开时调。 */
+    /** From看着助手:掉线就重起。只在功能Open时调。 */
     @Synchronized
     fun start() {
         if (started) return
@@ -209,15 +209,15 @@ class BuiltinShellEngine(
                     synchronized(this@BuiltinShellEngine) { failures = 0; retryJob?.cancel(); pendingImmediate = false }
                     lastError = null
                     autoOn?.reset()
-                    // 没配对、也没用 root 或 Shizuku 就来了:是电脑经 USB 起的。记下来,它停了才知道该怎么提示
+                    // Not paired", "也没用 root or Shizuku 就来了:是ComputerVia USB 起的。Remember来,它停了才知道该怎么Notes
                     if (!platform.paired() && platform.rootStart() == RootStart.Off && !shizukuStart) {
                         platform.setUsbStarted(true)
                         askLocalPort()
                     }
                     _status.value = BuiltinShellStatus.Running
                 } else if (!selfStart()) {
-                    // App 刚起来时还活着的助手会自己来交接;用着用着断了也可能是正在换一个新的来交接:
-                    // 都先等一会儿再说它停了,免得界面一闪「已停止」
+                    // App 刚起来时还活着的助手会自己来交接;用着用着断了也可能是正在New codeNew的来交接:
+                    // 都先等一会儿再Speak它停了,免得界面一闪「Stopped」
                     if (platform.usbStarted()) {
                         _status.value = BuiltinShellStatus.Connecting
                         schedule(graceMs)
@@ -236,7 +236,7 @@ class BuiltinShellEngine(
         }
     }
 
-    /** 有人要用助手却没有:没在起、也没排着重试就马上起一次。 */
+    /** 有人要用助手却None:没在起", "也没排着Retry就马Up起一次。 */
     fun need() {
         if (helper.value != null || !selfStart()) return
         synchronized(this) { if (retryJob?.isActive == true) return }
@@ -245,8 +245,8 @@ class BuiltinShellEngine(
     }
 
     /**
-     * 「用 root 启动」的开关或 su 的答复变了(用户在设置、引导页里打开、关掉、重新授权):助手不在就按新的情况从头再试;
-     * Vexia Zovex 自己起不来了就照实改状态。
+     * 「用 root 启动」的开关or su 的答复变了(User在Settings", "Steer页里Open", "关掉", "重NewGrant):助手不在就按New的情况从头再试;
+     * Vexia Zovex 自己起不来了就照实ChangeStatus。
      */
     fun rootChanged() {
         if (helper.value != null) return
@@ -259,7 +259,7 @@ class BuiltinShellEngine(
         if (selfStart()) schedule(0) else _status.value = idleStatus()
     }
 
-    /** Shizuku 状态或授权变了:有助手就保持运行;否则按新状态马上试或照实改状态。 */
+    /** Shizuku StatusorGrant变了:有助手就保持运行;否则按NewStatus马Up试or照实ChangeStatus。 */
     fun shizukuChanged() {
         synchronized(this) {
             failures = 0
@@ -272,11 +272,11 @@ class BuiltinShellEngine(
     }
 
     /**
-     * 无线调试开关变了:刚打开就从头再试。关掉时只改状态,不马上替用户打开(用户可能是亲手关的),等要用助手时再说。
-     * Vexia Zovex 自己正在写这个开关时不跟着动:系统可能马上拨回去,由写的那一边判断。
+     * Wireless debugging开关变了:刚Open就从头再试。关掉时只ChangeStatus,不马Up替UserOpen(User可能是亲手关的),等要用助手时再Speak。
+     * Vexia Zovex 自己正在写这个开关时不跟着动:系统可能马Up拨回去,由写的那一边判断。
      */
     fun wirelessDebuggingChanged() {
-        // 经 su 起助手不看无线调试
+        // 经 su 起助手不看Wireless debugging
         if (helper.value != null || !platform.paired() || rootStart) return
         if (autoOn?.writing == true) return
         if (platform.wirelessDebugging() == false) {
@@ -289,8 +289,8 @@ class BuiltinShellEngine(
     }
 
     /**
-     * 连上了 Wi-Fi:之前卡在「没有 Wi-Fi」就马上再试(不用能上网);能替用户打开无线调试时,
-     * 卡在无线调试关着(包括上一个网络不允许)也马上再试。换了网络,上一个网络上的拒绝不再算数。
+     * 连Up了 Wi-Fi:之前卡在「None Wi-Fi」就马Up再试(None能Web);能替UserTurn on Wireless debugging时,
+     * 卡在Wireless debugging is off(Package括Previous match网络不Allow)也马Up再试。Use了网络,Previous match网络Up的Refuse不再算数。
      */
     fun wifiAvailable() {
         autoOn?.reset()
@@ -301,12 +301,12 @@ class BuiltinShellEngine(
         schedule(0)
     }
 
-    /** 无线调试关着时显示的状态:这个 Wi-Fi 上刚被系统拨回过就照实说,否则就是关着。 */
+    /** Wireless debugging is off时Show的Status:这个 Wi-Fi Up刚被系统拨回过就照实Speak,否则就是关着。 */
     private fun offStatus(): BuiltinShellStatus =
         if (autoOn?.blocked?.value == AutoOnBlock.NotAllowedHere) BuiltinShellStatus.Failed(BuiltinShellFailure.WifiNotAllowed)
         else BuiltinShellStatus.WirelessDebuggingOff
 
-    /** 无线调试关着:能替用户打开就打开,开着没被拨回返回 true 接着连;否则写好状态返回 false。 */
+    /** Wireless debugging is off:能替UserOpen就Open,开着没被拨回Back true 接着连;否则写OKStatusBack false。 */
     private suspend fun turnOnWirelessDebugging(): Boolean {
         val auto = autoOn ?: return false.also { _status.value = offStatus() }
         when (val g = auto.gate(platform.wifiConnected())) {
@@ -314,7 +314,7 @@ class BuiltinShellEngine(
                 _status.value = BuiltinShellStatus.Connecting
                 if (withContext(io) { auto.turnOn() }) return true
             }
-            // 离上一次写太近:到时候再来一次
+            // 离Up一次写太近:到时候再来一次
             is AutoOnGate.Wait -> synchronized(this) {
                 retryJob = scope.launch {
                     delay(g.ms)
@@ -343,7 +343,7 @@ class BuiltinShellEngine(
     private suspend fun launchSteps() {
         synchronized(this) { pendingImmediate = false }
         if (helper.value != null) return
-        // Shizuku 就绪就先走它;不行时还有 root 或 adbd 就接着往下走
+        // Shizuku 就绪就先走它;不行时还有 root or adbd 就接着往Down走
         if (platform.shizukuState().ready) {
             _status.value = BuiltinShellStatus.Connecting
             val failure = attemptShizuku()
@@ -357,7 +357,7 @@ class BuiltinShellEngine(
                 return
             }
         }
-        // 先走 root:不用配对、不用 Wi-Fi;不行时配过对就接着走无线调试
+        // 先走 root:NonePairing", "None Wi-Fi;不行时配过对就接着走Wireless debugging
         if (rootStart) {
             _status.value = BuiltinShellStatus.Connecting
             val failure = attemptRoot()
@@ -371,7 +371,7 @@ class BuiltinShellEngine(
                 return
             }
         }
-        // 本机 adb tcpip 端口:不用配对、不用 Wi-Fi;端口没开(多半是重启过)且没配对时,让用户插线再运行一次命令
+        // 本机 adb tcpip Port:NonePairing", "None Wi-Fi;Port没开(多半是重启过)且Not paired时,让User插线再运行一次命令
         if (platform.localPortAuthorized()) {
             _status.value = BuiltinShellStatus.Connecting
             val failure = attemptLocalPort()
@@ -400,7 +400,7 @@ class BuiltinShellEngine(
         failed(failure)
     }
 
-    /** 报失败;看门狗自己再试有用的按 [backoff] 排下一次。 */
+    /** 报Error;看门狗自己再试有用的按 [backoff] 排Down一次。 */
     private fun failed(failure: BuiltinShellFailure) {
         _status.value = BuiltinShellStatus.Failed(failure)
         val next = synchronized(this) { ++failures }
@@ -434,7 +434,7 @@ class BuiltinShellEngine(
         return BuiltinShellFailure.ShizukuBindFailed
     }
 
-    /** 经 su 起一次助手并等交接;su 的答复记下来(拒绝、不回话之后就不再自己去问)。 */
+    /** 经 su 起一次助手并等交接;su 的答复Remember来(Refuse", "不回话之后就不再自己去问)。 */
     private suspend fun attemptRoot(): BuiltinShellFailure? {
         val answer = try {
             withContext(io) { platform.launchHelperAsRoot() }
@@ -455,7 +455,7 @@ class BuiltinShellEngine(
         }
     }
 
-    /** 经本机 adb tcpip 端口起一次助手并等交接。钥匙不被认了(用户撤销了 USB 调试授权)就忘掉这条路。 */
+    /** 经本机 adb tcpip Port起一次助手并等交接。钥匙不被认了(UserUndo了 USB debuggingGrant)就忘掉这条路。 */
     private suspend fun attemptLocalPort(): BuiltinShellFailure? = try {
         withContext(io) { platform.launchHelperViaLocalPort() }
         if (withTimeoutOrNull(handoffTimeoutMs) { helper.first { it != null } } != null) null
@@ -494,17 +494,17 @@ class BuiltinShellEngine(
     }
 
     private fun describe(e: Exception): String =
-        e.javaClass.simpleName + ((e as? AdbConnectionException)?.reason?.let { "($it)" } ?: (e as? AdbPairingException)?.reason?.let { "($it)" } ?: "") +
-            (e.message?.let { ": " + it.take(200) } ?: "")
+        e.javaClass.simpleName + ((e as? AdbConnectionException)?.reason?.let { "($it)" } ?: (e as? AdbPairingException)?.reason?.let { "($it)" } ?: " ") +
+            (e.message?.let { ": " + it.take(200) } ?: " ")
 
     override fun startDiscovery() {
         synchronized(this) {
             if (pairingLock.isLocked) return
-            // 配对码填错后又回到配对这一步(引导页刷新、重开配对框):照常重新找,配对框重开过端口就换了;
-            // 找到之前先留着刚应答过的端口,通知里的输入框不消失,找到新的就换掉它
+            // Pairing code填错后又回到Pairing这一步(Steer页Refresh", "重开Pairing框):照常重New找,Pairing框重开过Port就Use了;
+            // 找到之前先留着刚应答过的Port,Notifications里的Input框不消失,找到New的就Use掉它
             val answered = (_discovery.value as? PairingDiscovery.Found)
                 ?.takeIf { _status.value == BuiltinShellStatus.Failed(BuiltinShellFailure.WrongCode) }
-            // 还在找也重新开始:用户又回到配对这件事上了,找的时限从现在算
+            // 还在找也重NewFrom:User又回到Pairing这件事Up了,找的时限从Now算
             discoveryJob?.cancel()
             if (answered == null) _discovery.value = PairingDiscovery.Searching
             discoveryJob = scope.launch {
@@ -518,7 +518,7 @@ class BuiltinShellEngine(
         }
     }
 
-    // 等上一次搜寻注销系统监听后再查,包括配对时取消的后台搜寻。
+    // 等Up一次搜寻注销系统监Listen后再查,Package括Pairing时Cancel的Background搜寻。
     private suspend fun findPairingPorts(timeoutMs: Long): List<Int> = discoveryLock.withLock {
         withContext(io) { platform.findPairingPorts(timeoutMs) }
     }
@@ -566,7 +566,7 @@ class BuiltinShellEngine(
 
     private class WrongCodeAtPort(val port: Int, val error: AdbPairingException) : Exception(error)
 
-    /** 依次试候选端口,都连不上再找一次配对端口;配不成就抛出。 */
+    /** 依次试候选Port,都连不Up再找一次PairingPort;配不成就抛出。 */
     private suspend fun pairWithFallback(code: String, candidates: List<Int>): Unit = withContext(io) {
         val tried = HashSet<Int>()
         var connectionFailure: AdbPairingException? = null
@@ -599,7 +599,7 @@ class BuiltinShellEngine(
             retryJob = null
             pendingImmediate = false
         }
-        // 用户看着 su 拒绝、没回话的提示点了重试:由平台明确再请求一次,未授权状态不会自动问 su
+        // User看着 su Refuse", "没回话的Notes点了Retry:由平台明确再请求一次,no notification accessStatus不会Automatic问 su
         val s = _status.value
         if (s is BuiltinShellStatus.Failed && s.reason in ROOT_ASKABLE) {
             if (platform.requestRootStart()) {
@@ -608,7 +608,7 @@ class BuiltinShellEngine(
             }
             platform.setRootAnswer(null)
         }
-        // 用户点了重试:之前替用户打开无线调试时的拒绝不再算数(不允许的网络上系统会再问一次)
+        // User点了Retry:之前替UserTurn on Wireless debugging时的Refuse不再算数(不Allow的网络Up系统会再问一次)
         autoOn?.reset()
         if (helper.value != null) {
             _status.value = BuiltinShellStatus.Running
@@ -625,7 +625,7 @@ class BuiltinShellEngine(
         }
         launchLock.withLock {
             withContext(io) {
-                // 先忘掉「电脑起过」:助手停下时状态就是没设置,不提示再跑命令
+                // 先忘掉「Computer起过」:助手Stop时Status就是没Settings,不Notes再跑命令
                 platform.setUsbStarted(false)
                 runCatching { platform.stopHelper() }
                 platform.forget()
@@ -636,7 +636,7 @@ class BuiltinShellEngine(
     }
 
     private companion object {
-        /** 点重试会再问 su 的几种失败。 */
+        /** 点Retry会再问 su 的几种Error。 */
         val ROOT_ASKABLE = setOf(BuiltinShellFailure.RootDenied, BuiltinShellFailure.RootNoAnswer, BuiltinShellFailure.RootNoShellUid)
     }
 }

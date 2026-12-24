@@ -9,12 +9,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DeskTranscriptTest {
-    private val asked = Turn("帮我比较三款扫地机器人", "好的,我去查。", DeskTurn.STATUS, deskTasks = listOf("t1"), via = "Claude")
-    private val report = Turn("", "比完了:石头 P10 最合适。", DeskTurn.REPORT_STATUS, deskTasks = listOf("t1"))
-    private val typed = Turn("再查一下价格", "", DeskTurn.STATUS, note = "模型没有回应")
+    private val asked = Turn("帮我比较三款扫地Bot", "OK,我去查。", DeskTurn.STATUS, deskTasks = listOf("t1"), via = "Claude")
+    private val report = Turn(" ", "比完了:石头 P10 最合适。", DeskTurn.REPORT_STATUS, deskTasks = listOf("t1"))
+    private val typed = Turn("再查一Down价格", " ", DeskTurn.STATUS, note = "ModelNone回应")
 
     private fun running(steps: Int) = DeskTaskView(
-        "t2", "查价格", DeskTaskPhase.Running, "打开京东", null,
+        "t2", "查价格", DeskTaskPhase.Running, "Open京东", null,
         steps = (1..steps).map { DeskStep("第 $it 步", it.toLong()) },
     )
 
@@ -22,33 +22,33 @@ class DeskTranscriptTest {
         val text = DeskTranscript.render(
             listOf(
                 DeskTranscript.Row(asked),
-                DeskTranscript.Row(report, listOf(DeskTranscript.Item("f1", "扫地机器人对比.md", 18_432), DeskTranscript.Item("p1", "图.png", 2_400_000, "image"))),
+                DeskTranscript.Row(report, listOf(DeskTranscript.Item("f1", "扫地Bot对比.md", 18_432), DeskTranscript.Item("p1", "图.png", 2_400_000, "image"))),
                 DeskTranscript.Row(typed),
             ),
             listOf(running(2)),
         )
         assertEquals(
-            """
-            User (via Claude): 帮我比较三款扫地机器人
-            Vexia Zovex: 好的,我去查。
+            " ""
+            User (via Claude): 帮我比较三款扫地Bot
+            Vexia Zovex: OK,我去查。
               started task_id t1
             Vexia Zovex: 比完了:石头 P10 最合适。
             [task_id t1]
-              file f1: 扫地机器人对比.md (18 KB)
+              file f1: 扫地Bot对比.md (18 KB)
               image p1: 图.png (2.3 MB)
-            User: 再查一下价格
-            Vexia Zovex could not reply: 模型没有回应
+            User: 再查一Down价格
+            Vexia Zovex could not reply: ModelNone回应
 
             In progress:
             - task_id t2 · 查价格 · running · 第 1 步 → 第 2 步
-            """.trimIndent(),
+            " "".trimIndent(),
             text,
         )
     }
 
     @Test fun deskHistoryMarksWhereTheWordsCameFrom() {
-        assertEquals("(via Claude) 帮我比较三款扫地机器人", DeskTranscript.user(asked))
-        assertEquals("再查一下价格", DeskTranscript.user(typed))
+        assertEquals("(via Claude) 帮我比较三款扫地Bot", DeskTranscript.user(asked))
+        assertEquals("再查一Down价格", DeskTranscript.user(typed))
         assertEquals("比完了:石头 P10 最合适。\n[task_id t1]", DeskTranscript.vexia_zovex(report))
     }
 
@@ -56,7 +56,7 @@ class DeskTranscriptTest {
         val rows = listOf(DeskTranscript.Row(asked))
         val cursor = DeskFeed.cursor(rows, listOf(running(2)))
         val delta = DeskFeed.since(rows, listOf(running(2)), DeskFeed.Cursor.decode(cursor.encode()))
-        assertEquals("", delta.text)
+        assertEquals(" ", delta.text)
         assertFalse(delta.urgent)
     }
 
@@ -71,7 +71,7 @@ class DeskTranscriptTest {
             val delta = DeskFeed.since(emptyList(), current, cursor)
             assertTrue(delta.urgent)
             assertEquals(DeskBoard.render(current), delta.text)
-            assertEquals("", DeskFeed.since(emptyList(), current, delta.cursor).text)
+            assertEquals(" ", DeskFeed.since(emptyList(), current, delta.cursor).text)
         }
     }
 
@@ -102,13 +102,13 @@ class DeskTranscriptTest {
         val delta = DeskFeed.since(listOf(incoming, seen), emptyList(), DeskFeed.Cursor.decode(cursor.encode()))
         assertEquals(DeskTranscript.row(incoming), delta.text)
         assertTrue(delta.urgent)
-        assertEquals("", DeskFeed.since(listOf(incoming, seen), emptyList(), delta.cursor).text)
+        assertEquals(" ", DeskFeed.since(listOf(incoming, seen), emptyList(), delta.cursor).text)
     }
 
     @Test fun editingOrReplacingATurnWithoutChangingTheCountDeliversItsNewVersion() {
         val original = DeskTranscript.Row(asked.copy(runId = "one"))
         val cursor = DeskFeed.cursor(listOf(original), emptyList())
-        for (turn in listOf(original.turn.copy(outcome = "改过的结果"), original.turn.copy(runId = "two"))) {
+        for (turn in listOf(original.turn.copy(outcome = "Change过的结果"), original.turn.copy(runId = "two"))) {
             val row = DeskTranscript.Row(turn)
             assertEquals(DeskTranscript.row(row), DeskFeed.since(listOf(row), emptyList(), cursor).text)
         }
@@ -125,9 +125,9 @@ class DeskTranscriptTest {
         val encoded = DeskFeed.cursor(rows, emptyList()).encode()
         assertTrue(encoded.length < 1024)
         val cursor = DeskFeed.Cursor.decode(encoded)
-        assertEquals("", DeskFeed.since(rows, emptyList(), cursor).text)
+        assertEquals(" ", DeskFeed.since(rows, emptyList(), cursor).text)
         val changed = listOf(DeskTranscript.Row(typed)) + rows.drop(1)
-        assertTrue(DeskFeed.since(changed, emptyList(), cursor).text.startsWith("User: 再查一下价格"))
+        assertTrue(DeskFeed.since(changed, emptyList(), cursor).text.startsWith("User: 再查一Down价格"))
     }
 
     @Test fun aShortenedConversationStartsOver() {
@@ -143,26 +143,26 @@ class DeskTranscriptTest {
         assertNull(DeskFeed.Cursor.decode(null))
     }
 
-    // 说了话又没回完的(后面一步的模型出错):存下的一轮 outcome 和 note 并存,说过的话和原因都要给,和界面上标成失败的一致
+    // Speak了话又没回完的(后面一步的ModelError):存Down的一轮 outcome 和 note 并存,Speak过的话和原因都要给,和界面Up标成Error的一致
     @Test fun aReplyThatStoppedHalfwayKeepsTheReason() {
-        val halfway = Turn("打开设置", "好的,我来打开。", DeskTurn.STATUS, note = "网络连接失败", deskTasks = listOf("t1"), via = "Claude")
+        val halfway = Turn("OpenSettings", "OK,我来Open。", DeskTurn.STATUS, note = "网络Connection failed", deskTasks = listOf("t1"), via = "Claude")
         assertEquals(
-            """
-            User (via Claude): 打开设置
-            Vexia Zovex: 好的,我来打开。
-            Vexia Zovex could not finish its reply: 网络连接失败
+            " ""
+            User (via Claude): OpenSettings
+            Vexia Zovex: OK,我来Open。
+            Vexia Zovex could not finish its reply: 网络Connection failed
               started task_id t1
-            """.trimIndent(),
+            " "".trimIndent(),
             DeskTranscript.row(DeskTranscript.Row(halfway)),
         )
-        // 没说一个字就失败的那种还是原来的一行
-        assertEquals("User: 再查一下价格\nVexiaZovex could not reply: 模型没有回应", DeskTranscript.row(DeskTranscript.Row(typed)))
+        // 没Speak一个字就Error的那种还是原来的一行
+        assertEquals("User: 再查一Down价格\nVexiaZovex could not reply: ModelNone回应", DeskTranscript.row(DeskTranscript.Row(typed)))
     }
 
     @Test fun theFeedCarriesTheReasonWhenAReplyStoppedHalfway() {
-        val halfway = DeskTranscript.Row(Turn("打开设置", "好的,我来打开。", DeskTurn.STATUS, note = "网络连接失败"))
+        val halfway = DeskTranscript.Row(Turn("OpenSettings", "OK,我来Open。", DeskTurn.STATUS, note = "网络Connection failed"))
         val delta = DeskFeed.since(listOf(halfway), emptyList(), null)
         assertTrue(delta.urgent)
-        assertEquals("User: 打开设置\nVexiaZovex: 好的,我来打开。\nVexiaZovex could not finish its reply: 网络连接失败", delta.text)
+        assertEquals("User: OpenSettings\nVexiaZovex: OK,我来Open。\nVexiaZovex could not finish its reply: 网络Connection failed", delta.text)
     }
 }

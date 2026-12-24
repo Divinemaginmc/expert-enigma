@@ -114,7 +114,7 @@ internal fun RowScope.MessagingChannelsSummary(
         discordConnected = discordState is ChannelConnectionState.Connected,
         slackConnected = slackState is ChannelConnectionState.Connected,
     )
-    // 和设置首页其他行一样用 RowValue:字号、颜色、放不下时省略都跟着行尾的统一规则走
+    // 和Settings首页Other行一样用 RowValue:字号", "颜色", "放不Down时省略都跟着Line end的统一规则走
     RowValue(
         if (connectedCount > 0) stringResource(R.string.messaging_channels_connected_count, connectedCount)
         else stringResource(R.string.messaging_channels_none_connected),

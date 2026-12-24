@@ -16,10 +16,10 @@ import okhttp3.Request
 import okhttp3.Response
 
 /**
- * Jina 搜索:`POST https://s.jina.ai/`,请求体 `{"q","num"}`,`Authorization: Bearer`;
- * 带 `X-Respond-With: no-content` 只要标题、网址和摘要,不把每页正文拉回来。结果在 `data[]`,摘要取 description,没有时取 content。
+ * Jina Search:`POST https://s.jina.ai/`,请求体 `{"q","num"}`,`Authorization: Bearer`;
+ * 带 `X-Respond-With: no-content` 只要Title", "URL和摘要,不把每页正文拉回来。结果在 `data[]`,摘要取 description,None时取 content。
  * 一条都没搜到时 Jina 回的是 422(实测:`{"code":422,"status":42206,"message":"No search results available for query …"}`),
- * 这是「没有结果」,不是出错;别的 422 照旧当出错。
+ * 这是「None结果」,不是Error;别的 422 照旧当Error。
  */
 class JinaSearch(
     apiKey: String,
@@ -55,7 +55,7 @@ class JinaSearch(
 
     companion object {
         const val URL = "https://s.jina.ai/"
-        /** Jina 零命中时错误体里的 status。 */
+        /** Jina 零命Medium时错误体里的 status。 */
         private const val NO_RESULTS_STATUS = 42206
         private const val MAX_ERROR_BODY = 16_384L
     }

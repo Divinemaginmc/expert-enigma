@@ -28,10 +28,10 @@ class AudioMuteTest {
         val mute = AudioMute(audio, store)
         assertTrue(mute.mute("a.app"))
         assertTrue(mute.mute("b.app"))
-        assertTrue(mute.mute("a.app")) // 再次静音不能把 ignore 记成原值
+        assertTrue(mute.mute("a.app")) // 再次Mute不能把 ignore 记成原Value
         assertEquals("ignore", audio.modes["a.app"])
 
-        // 进程崩溃:新实例按持久化记录恢复
+        // 进程崩溃:New实例按持久化RecordsRestore
         assertTrue(AudioMute(audio, store).restoreAll())
         assertEquals("allow", audio.modes["a.app"])
         assertEquals("default", audio.modes["b.app"])
@@ -67,13 +67,13 @@ class AudioMuteTest {
         assertEquals("allow", audio.modes["a.app"])
         assertEquals("ignore", audio.modes["b.app"])
         assertEquals(mapOf("b.app" to "default"), store.saved)
-        // 交还后重新静音,原值仍是 allow
+        // Hand back后重NewMute,原Value仍是 allow
         assertTrue(mute.mute("a.app"))
         assertTrue(mute.restoreAll())
         assertEquals("allow", audio.modes["a.app"])
     }
 
-    /** 两个任务共用记录的接法(同 TaskRecovery.audioMute):原值抄别的记录,别的在跑的任务还静着就不写回。 */
+    /** 两个任务共用Records的接法(同 TaskRecovery.audioMute):原Value抄别的Records,别的在跑的任务还静着就不写回。 */
     private fun runs(audio: AudioPort, stores: Map<String, MemoryMarker>, live: MutableSet<String>, lock: Any = Any()) =
         stores.mapValues { (name, store) ->
             AudioMute(
@@ -84,7 +84,7 @@ class AudioMuteTest {
             )
         }
 
-    // #1049:两个任务先后静同一个 App,不论谁先收尾,最后都回到静音前的原值,不会锁成静音值
+    // #1049:两个任务先后静同一个 App,不论谁先收尾,Last都回到Mute前的原Value,不会锁成MuteValue
     @Test fun sequentialRunsOnTheSameAppRestoreTheOriginalWhicheverEndsFirst() {
         for (firstToEnd in listOf("a", "b")) {
             val audio = FakeAudio(mutableMapOf("qq.app" to "allow", "qq.app@10" to "allow"))
@@ -98,7 +98,7 @@ class AudioMuteTest {
             val lastToEnd = if (firstToEnd == "a") "b" else "a"
             assertTrue(mutes.getValue(firstToEnd).restoreAll())
             live -= firstToEnd
-            // 另一个任务还在用:先放手的不写回
+            // 另一个任务还In use:先放手的不写回
             assertEquals("ignore", audio.modes["qq.app"])
             assertTrue(mutes.getValue(lastToEnd).restoreAll())
             assertEquals("allow", audio.modes["qq.app"])
@@ -108,7 +108,7 @@ class AudioMuteTest {
         }
     }
 
-    // 用户要它出声(接管、主屏上看得见、明确恢复)时,别的任务还静着也照样写回
+    // User要它出声(接管", "主屏Up看得见", "明确Restore)时,别的任务还静着也照样写回
     @Test fun forcedRestoreWritesEvenWhileAnotherRunHoldsIt() {
         val audio = FakeAudio(mutableMapOf("qq.app" to "allow"))
         val stores = mapOf("a" to MemoryMarker(), "b" to MemoryMarker())

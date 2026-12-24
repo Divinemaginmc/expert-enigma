@@ -8,16 +8,16 @@ import java.io.IOException
 
 /**
  * 归纳出来的话题池,整份存成 `proactive/topics.bin`(明文,正式用 `PlainData.codec("vexia_zovex-proactive-topics")`)。
- * 里面只有话题名、种类、计数和时间,没有通知原文。照 [com.wangzan101.vexia_zovex.memory.EncryptedMemoryFile] 的做法:
- * 写临时文件后原子改名;确实坏了就改名另存,从空开始;这会儿读不了的(密钥库忙、取钥出错)照常抛出,文件不动(哪些算坏见 [StoreCodec])。
- * 另存的旧文件界面上看不到、也读不回来,只是留个底:用户删任何东西时一并删掉([dropBroken]),「清空全部」时整份删([wipe])。
+ * 里面只有话题名", "种类", "计数和Time,NoneNotifications原文。照 [com.wangzan101.vexia_zovex.memory.EncryptedMemoryFile] 的How-tos:
+ * 写临时Files后原子Rename chat;确实坏了就Rename chat另存,从空From;这会儿读不了的(密钥库忙", "取钥Error)照常抛出,Files不动(哪些算坏见 [StoreCodec])。
+ * 另存的旧Files界面Up看不到", "也读不回来,只是留个底:User删任何东西时一并删掉([dropBroken]),「Clear all」时整份删([wipe])。
  */
 class TopicPoolFile(dir: File, private val cipher: KeyCipher, private val clock: () -> Long = System::currentTimeMillis) : TopicPoolStore {
     private val poolDir = File(dir, "proactive")
     private val file = File(poolDir, FILE)
     private val tmp = File(poolDir, "$FILE.tmp")
 
-    /** 读出来;没有文件为空池。坏文件另存后也是空池。 */
+    /** 读出来;NoneFiles为空池。坏Files另存后也是空池。 */
     @Synchronized
     override fun load(): TopicPoolData {
         if (!file.exists()) return TopicPoolData()
@@ -35,13 +35,13 @@ class TopicPoolFile(dir: File, private val cipher: KeyCipher, private val clock:
         AtomicFiles.write(file, bytes, durable = true, temp = tmp)
     }
 
-    /** 删掉另存的旧文件(`$FILE.broken-…`)。 */
+    /** 删掉另存的旧Files(`$FILE.broken-…`)。 */
     @Synchronized
     override fun dropBroken() {
         poolDir.listFiles { f -> f.name.startsWith("$FILE.broken-") }.orEmpty().forEach(::delete)
     }
 
-    /** 整份删掉:文件、临时文件、另存的旧文件。 */
+    /** 整份删掉:Files", "临时Files", "另存的旧Files。 */
     @Synchronized
     override fun wipe() {
         delete(file)
@@ -59,13 +59,13 @@ class TopicPoolFile(dir: File, private val cipher: KeyCipher, private val clock:
 
     companion object {
         /**
-         * 这份存盘现在的写法是第几版;读到更新的就不碰(见 [StoreCodec])。改了写法、旧代码读了会出错或丢东西时加一。
-         * 第 2 版:多了并掉的话题名([TopicPoolData.merged])。只认第 1 版的代码读得进来,但下一次存盘就把它丢了,
-         * 并掉的名字又会被另起成一个话题。
+         * 这份存盘Now的写法是第几版;读到Update的就不碰(见 [StoreCodec])。Change了写法", "旧代码读了会Erroror丢东西时加一。
+         * 第 2 版:多了并掉的话题名([TopicPoolData.merged])。只认第 1 版的代码读得进来,但Down一次存盘就把它丢了,
+         * 并掉的Name又会被另起成一个话题。
          */
         const val VERSION = 2
 
-        /** 这份内容要按第几版写:没有并掉的名字时和第 1 版写出来的一模一样,就还写 1(换回旧版本照常读得出来)。 */
+        /** 这份Content要按第几版写:None并掉的Name时和第 1 版写出来的一模一样,就还写 1(Use回旧Versions照常读得出来)。 */
         fun versionOf(data: TopicPoolData): Int = if (data.merged.isEmpty()) 1 else VERSION
         const val FILE = "topics.bin"
         const val KEY_ALIAS = "vexia_zovex-proactive-topics"

@@ -8,12 +8,12 @@ import com.wangzan101.vexia_zovex.i18n.tr
 import com.wangzan101.vexia_zovex.i18n.uiLocale
 import com.wangzan101.vexia_zovex.i18n.trPlural
 
-/** 对话页上按状态算出来的文字;不碰界面,单测直接测。 */
+/** Conversations页Up按Status算出来的Text;不碰界面,单测直接测。 */
 object ChatCopy {
     /** Which wording of a greeting this app launch shows, when a language gives several. */
     private val turn = (System.currentTimeMillis() % 9973).toInt()
 
-    /** 空对话的问候,按时段。译文可以用 `|` 分隔几种说法,每次启动只显示其中一种;见 [greetingVariant]。 */
+    /** 空Conversations的问候,按时段。译文可以用 `|` 分隔几种Speak法,每次启动只Show其Medium一种;见 [greetingVariant]。 */
     fun greeting(hour: Int, turn: Int = this.turn): String = greetingVariant(
         when (hour) {
             in 5..10 -> tr(R.string.chat_greeting_morning)
@@ -37,17 +37,17 @@ object ChatCopy {
 
     val EMPTY_PROMPT get() = tr(R.string.chat_empty_prompt)
 
-    /** 内置示例的类型,决定示例前面用哪个图标。 */
+    /** Built in示例的类型,决定示例前面用哪个图标。 */
     enum class ExampleKind { Web, Follow, GroupChat, Share, Alarm, Schedule }
     data class Example(val kind: ExampleKind, val title: String, val prompt: String)
 
-    /** 界面是不是中文。中文界面的推广卡用国内 App(小红书、微信),其他语言用海外的。 */
+    /** 界面是不是Chinese。Chinese界面的推广卡用国内 App(Small红书", "WeChat),OtherLanguage用海外的。 */
     private fun chineseUi(): Boolean = uiLocale().language == "zh"
 
     /**
-     * 空对话问候下面排最前的推广,写死在这里,每次按当前界面语言取,点了填进去的也是当前语言。
-     * 中文:GitHub star、小红书关注、微信群总结;其他语言:GitHub star、X 关注、把 Vexia Zovex 分享给朋友。
-     * 用户自己加的任务不在这里,在输入框加号面板里。
+     * 空Conversations问候Down面排最前的推广,写死在这里,每次按Current界面Language取,点了填进去的也是CurrentLanguage。
+     * Chinese:GitHub star", "Small红书关注", "WeChat群总结;OtherLanguage:GitHub star", "X 关注", "把 Vexia Zovex Share给朋友。
+     * User自己加的任务不在这里,在Input框加号面板里。
      */
     val promos get() = listOf(
         Example(ExampleKind.Web, tr(R.string.chat_example_github_star_title), tr(R.string.chat_example_github_star)),
@@ -57,8 +57,8 @@ object ChatCopy {
     )
 
     /**
-     * 推荐任务(加号面板里那份)第一次初始化用的内容。只在本机还没有保存过时用一次,
-     * 之后就是用户自己的列表,不会因为换语言或升级被加回来。
+     * Recommended任务(加号面板里那份)第一次初始化用的Content。只在本机None yetSave过时用一次,
+     * 之后就是User自己的列表,不会因为UseLanguageor升级被加回来。
      */
     val examples get() = listOf(
         Example(ExampleKind.Alarm, tr(R.string.chat_example_alarms_title), tr(R.string.chat_example_alarms)),
@@ -68,9 +68,9 @@ object ChatCopy {
     fun recommendationSeeds(): List<Pair<String, String>> = examples.map { it.title to it.prompt }
 
     /**
-     * 曾经放进推荐任务、现在不放了的示例:PDF 总结,还有挪到顶部推广卡写死的那三条。
-     * 升级时把用户没动过的从推荐列表里清掉;改过的留着——那已经是用户自己的任务了。
-     * 当初是按那时的界面语言存的,所以每种语言的原文都比一遍。
+     * 曾经放进Recommended任务", "Now不放了的示例:PDF 总结,还有挪到顶部推广卡写死的那三条。
+     * 升级时把User没动过的从Recommended列表里清掉;Change过的留着——那已经是User自己的任务了。
+     * 当初是按那时的界面Language存的,所以每种Language的原文都比一遍。
      */
     fun retiredRecommendationSeeds(context: android.content.Context): List<Pair<String, String>> {
         val ids = listOf(
@@ -87,23 +87,23 @@ object ChatCopy {
         }.distinct()
     }
 
-    /** 对话页顶栏的标题:固定是 App 名;副标题说此刻在做什么。 */
+    /** Conversations页顶栏的Title:固定是 App 名;副TitleSpeak此刻在做什么。 */
     const val APP_TITLE = "Vexia Zovex"
 
-    /** 对话的名字:第一句话(只取第一行,附件那几行不算;只发了屏幕时是「你此刻的屏幕」);空对话为空。侧栏里用它称呼对话。 */
+    /** Conversations的Name:第一句话(只取第一行,Attachments那几行不算;只发了屏幕时是「Your screen right now」);空Conversations为空。Sidebar里用它NicknameConversations。 */
     fun title(exchanges: List<Exchange>): String =
         exchanges.firstOrNull { it.goal.isNotBlank() }?.goal?.let(::plainTitle).orEmpty()
 
     /**
-     * 一句用户的话当标题怎么写:去掉网页说明([AttachedPage])、引用([QuoteMessage])、附件那几行(只发了附件时是「照片」「合同.pdf」之类)和屏幕那一行(只发了屏幕时是「你此刻的屏幕」),
+     * 一句User的话当Title怎么写:去掉WebSpeak明([AttachedPage])", "Quoted([QuoteMessage])", "Attachments那几行(只发了Attachments时是「Photo」「合同.pdf」之类)和屏幕那一行(只发了屏幕时是「Your screen right now」),
      * 只取第一行。
      */
     fun plainTitle(text: String): String =
         ScreenCopy.plain(AttachmentMessage.plain(QuoteMessage.words(AttachedPage.words(PageValues.plain(text))))).lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
 
     /**
-     * 分支的标题:源标题(或第一句话)后面加本地化后缀,总长不超过 [max] 字。
-     * 截的是源标题,后缀留着;按码点截,不会把 emoji 截成半个。
+     * 分支的Title:源Title(or第一句话)后面加本地化后缀,总长不超过 [max] 字。
+     * 截的是源Title,后缀留着;按码点截,不会把 emoji 截成半个。
      */
     fun branchTitle(base: String, suffix: String, max: Int = 24): String {
         val room = (max - suffix.length).coerceAtLeast(0)
@@ -118,10 +118,10 @@ object ChatCopy {
 
     enum class Tone { Accent, Warn, Ok }
 
-    /** 顶栏副标题:这个对话留着一页在后台运行(没有任务在跑时)。 */
+    /** 顶栏副Title:这个Conversations留着一页在Background运行(None任务在跑时)。 */
     val KEPT_PAGE: String get() = tr(R.string.kept_chat_sub)
 
-    /** 顶栏副标题:正在做什么(强调色)或等你(橙色);没有任务在跑时为 null。[place] 是正在操作的 App 或网站。 */
+    /** 顶栏副Title:正在做什么(Accent color)or等You(橙色);None任务在跑时为 null。[place] 是正在Actions的 App or网站。 */
     fun subtitle(ex: Exchange?, place: String?): Pair<String, Tone>? = when (ex?.status) {
         null -> null
         ExchangeStatus.Working -> (if (place.isNullOrBlank()) tr(R.string.chat_working) else tr(R.string.chat_working_on, place)) to Tone.Accent
@@ -132,7 +132,7 @@ object ChatCopy {
         else -> null
     }
 
-    /** 进度行右边的用时:「0:24」「12:05」「1:02:03」。 */
+    /** 进度行Right边的Time taken:「0:24」「12:05」「1:02:03」。 */
     fun clock(ms: Long): String {
         val s = (ms / 1000).coerceAtLeast(0)
         val h = s / 3600
@@ -142,21 +142,21 @@ object ChatCopy {
     }
 
     /**
-     * 一个动作的结果(记录里的 effect 代号 → 给人看的一句话)。错误码只对开发有意义,
-     * 给人看的一律说「没成功」;按规矩没收的那几种除外([declinedLabel])。运行过程页用的是同一份说法。
+     * 一个动作的结果(Records里的 effect 代号 → 给人看的一句话)。错误码只对开发有意义,
+     * 给人看的一律Speak「Failed」;按规矩没收的那几种除外([declinedLabel])。How it went页用的是同一份Speak法。
      */
     fun effectLabel(effect: String?): String = when (effect) {
         "changed", "done", "place_changed" -> tr(R.string.result_effective)
         "small_change" -> tr(R.string.effect_small_change)
         "unchanged", "no_effect" -> tr(R.string.result_unchanged)
         "completed" -> tr(R.string.result_completed)
-        null, "" -> ""
+        null, " " -> " "
         else -> declinedLabel(effect) ?: tr(R.string.step_failed)
     }
 
     /**
-     * 写记忆、存技能、改资料时按规矩没收(不是用户亲口说的、敏感、没明确要改删):这不是出了故障,
-     * 写「没成功」会让人以为坏了。说清没收和原因;别的错误码返回 null。
+     * 写Memory", "存Skills", "Change资料时按规矩没收(不是User亲口Speak的", "敏感", "没明确要Change删):这不是出了故障,
+     * 写「Failed」会让人以为坏了。Speak清没收和原因;别的错误码Back null。
      */
     fun declinedLabel(code: String?): String? = when (code) {
         "quote_not_from_user", "content_not_from_user" -> tr(R.string.step_declined_not_said)
@@ -172,7 +172,7 @@ object ChatCopy {
         ComposerMode.Idle -> if (hasHistory) tr(R.string.chat_placeholder_more) else EMPTY_PROMPT
     }
 
-    /** 能按住说话时的居中灰字:告诉人能按住说、点一下打字;任务在跑时说的就是补充消息。 */
+    /** 能Hold to talk时的居Medium灰字:告诉人能按住Speak", "TappingType;任务在跑时Speak的就是补充Messages。 */
     fun voicePlaceholder(mode: ComposerMode): String = when (mode) {
         ComposerMode.Busy -> tr(R.string.voice_placeholder_busy)
         ComposerMode.Answer -> tr(R.string.voice_placeholder_answer)

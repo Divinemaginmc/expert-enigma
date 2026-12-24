@@ -27,8 +27,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 转写能力的手机实现:从工作区经文件闸门读音频。
- * 迁移后只使用目录里当前批量 STT 的显式协议;系统识别和流式 ASR 仍不接文件。
+ * 转写Capabilities的Phone实现:从Workspace经Files闸门读Audio。
+ * 迁移后只UseDirectory里Current批量 STT 的显式协议;System recognition和流式 ASR 仍不接Files。
  */
 class AndroidTranscribePort(
     private val context: Context,
@@ -63,8 +63,8 @@ class AndroidTranscribePort(
         val headers = (model.account as? ResolvedAccount.ExistingProvider)?.headers
             ?: ClientHeaders.of("Vexia Zovex", spec.provider.sessionHeader, ModelSession.fresh())
         val transcriber = Transcriber(ProviderStore.modelHttp, headers)
-        // 借用服务商密钥池的:池里这把被拒(429/401/403)就记账换下一把,每把最多一次;
-        // 只发池里的一把,不把逗号/换行连起来的整串当成一把发出去
+        // 借用Providers密钥池的:池里这把被拒(429/401/403)就记账UseDown一把,每把最多一次;
+        // 只发池里的一把,不把逗号/Use行连起来的整串当成一把Send去
         val text = stt.accounts.withPooledKey(model) { keyed ->
             transcriber.transcribe(
                 spec.provider,
@@ -73,7 +73,7 @@ class AndroidTranscribePort(
                 spec.method,
                 bytes,
                 language,
-                mimeOf(path.substringAfterLast('.', "")),
+                mimeOf(path.substringAfterLast('.', " ")),
                 path.substringAfterLast('/'),
             )
         }
@@ -90,13 +90,13 @@ class AndroidTranscribePort(
         val provider = store.provider(choice.providerId) ?: throw TranscribeError.Unsupported("the configured speech provider was removed")
         if (!Transcriber.supports(provider)) throw TranscribeError.Unsupported("this provider cannot transcribe files; choose a provider speech model in Settings › Model › Voice input")
         val transcriber = Transcriber(ProviderStore.modelHttp, store.clientHeaders(provider))
-        // 服务商存着多把 Key 时只发池里的一把,被拒(429/401/403)记账换下一把;
-        // 不能把逗号/换行连起来的整串当成一把发出去
+        // Providers存着多把 Key 时只发池里的一把,被拒(429/401/403)记账UseDown一把;
+        // 不能把逗号/Use行连起来的整串当成一把Send去
         val pool = store.keyRotation(provider.id)
         val text = withKeyRotationOnFailure(pool?.nextKey ?: { store.providerKeys(provider.id).firstOrNull() }, pool?.keyLedger) { key ->
             transcriber.transcribe(
                 provider, key, choice.model, choice.method, bytes, language,
-                mimeOf(path.substringAfterLast('.', "")), path.substringAfterLast('/'),
+                mimeOf(path.substringAfterLast('.', " ")), path.substringAfterLast('/'),
             )
         }
         return Transcript(text, language)

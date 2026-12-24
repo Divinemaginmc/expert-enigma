@@ -6,10 +6,10 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.ElementLocator
 import com.wangzan101.vexia_zovex.core.screen.uistate.UiElement
 import java.util.UUID
 
-/** 手机读屏的 snapshotId:手机的前缀加随机串(看编号就知道是手机的,和网页的分得开)。 */
+/** PhoneReading the screen的 snapshotId:Phone的前缀加随机串(看编号就知道是Phone的,和Web的分得开)。 */
 internal fun snapshotId(): String = PHONE_SNAPSHOT_PREFIX + UUID.randomUUID()
 
-/** 快照里的一个元素:交给模型的 [element]、认元素用的 [locator]、可直接操作的 [node]。 */
+/** Fast照里的一个元素:交给Model的 [element]", "认元素用的 [locator]", "可直接Actions的 [node]。 */
 internal class NodeEntry(val element: UiElement, val locator: ElementLocator, val node: AccessibilityNodeInfo)
 
 internal class NodeSnapshot(val id: String, val entries: List<NodeEntry>) {
@@ -17,8 +17,8 @@ internal class NodeSnapshot(val id: String, val entries: List<NodeEntry>) {
 }
 
 /**
- * 编号登记表:每次快照重新编号(@e1 起),只认最近几次快照的编号。
- * 最新快照的编号可以直接用;更早的快照只拿来按原元素特征重新定位。
+ * 编号登记表:每次Fast照重New编号(@e1 起),只认Recent几次Fast照的编号。
+ * 最NewFast照的编号可以直接用;Earlier的Fast照只拿来按原元素特征重New定位。
  */
 internal class NodeIds(private val keep: Int = 4) {
     sealed interface Lookup {

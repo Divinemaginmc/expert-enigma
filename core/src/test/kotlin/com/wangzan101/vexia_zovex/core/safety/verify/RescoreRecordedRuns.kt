@@ -7,13 +7,13 @@ import java.io.File
 import java.time.ZoneId
 
 /**
- * 离线重算:用现在的 [Grounding] 重新核对录下来的运行(不调模型)。没设目录时跳过。
+ * 离线重算:用Now的 [Grounding] 重New核对录Down来的运行(不调Model)。没设Directory时Skipped。
  *
  *   VEXIA_ZOVEX_RESCORE_DIR=/path/to/runs ./gradlew :core:test --tests '*RescoreRecordedRuns*' --rerun
  *
- * 递归找目录下所有 events.jsonl;每次核查(verifier 事件)按 [RecordedVerifications] 配上它核的那次 finish(不论先后)取回答,
- * 证据用核查之前的全部读屏文字和工具结果里的全部字符串(不含那次 finish 自己的),相对日期按那次核查的时刻换算(时区取
- * VEXIA_ZOVEX_RESCORE_ZONE,没设用本机的)。结果写到 <目录>/rescore.tsv:运行、当时的结论与理由、现在的兜底结论、找不到的事实。
+ * 递归找DirectoryDown所有 events.jsonl;每次Check(verifier 事件)按 [RecordedVerifications] 配Up它核的那次 finish(不论先后)取Answer,
+ * 证据用Check之前的AllReading the screenText和Tools结果里的All字符串(不含那次 finish 自己的),相对Date按那次Check的时刻Use算(Time zone取
+ * VEXIA_ZOVEX_RESCORE_ZONE,没设用本机的)。结果写到 <Directory>/rescore.tsv:运行", "当时的Conclusion与理由", "Now的兜底Conclusion", "找不到的事实。
  */
 class RescoreRecordedRuns {
     @Test fun rescore() {

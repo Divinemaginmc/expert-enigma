@@ -2,45 +2,45 @@ package com.wangzan101.vexia_zovex.task.ui
 
 import com.wangzan101.vexia_zovex.settings.DeviceAccessConfig
 
-/** 系统给 Vexia Zovex 的电池策略。受限时闹钟和前台服务都可能被拦,计划到点不一定能跑。 */
+/** 系统给 Vexia Zovex 的电池Strategy。Restricted时闹钟和前台Server都可能被拦,计划到点不一定能跑。 */
 internal enum class PlanBatteryPolicy { Restricted, Managed, Unrestricted, Unknown }
 
 /**
- * 锁屏时定时任务里的手机步骤能不能自己解锁(#852 的机制:定时任务本机或远程开关任一开着即可解锁,
- * 本机开关优先;都没开时手机步骤等用户解锁)。
+ * 锁屏时Scheduled task里的Phone步骤能不能自己解锁(#852 的机制:Scheduled task本机orRemote开关任一开着即可解锁,
+ * 本机开关优先;都没开时Phone步骤等User解锁)。
  */
 internal enum class PlanUnlockReadiness {
-    /** 开关开着;设了锁屏密码的也已存好凭据。 */
+    /** 开关开着;设了锁屏Password的也已存OKCredentials。 */
     Ready,
-    /** 开关开着,但设了锁屏密码却没存凭据:到点会解锁失败,转为等用户解锁。 */
+    /** 开关开着,但设了锁屏Password却没存Credentials:到点会解锁Error,转为等User解锁。 */
     NeedsCredential,
-    /** 上次解锁失败后停用,要用户重新核对凭据。 */
+    /** Up次解锁Error后停用,要User重New核对Credentials。 */
     Blocked,
-    /** 系统不支持在锁屏上输凭据(安卓 13 以下)而手机设了锁屏密码:锁屏时不能自动运行,手机步骤等用户解锁。 */
+    /** 系统Not supported在锁屏Up输Credentials(安卓 13 以Down)而Phone设了锁屏Password:锁屏时不能Automatic运行,Phone步骤等User解锁。 */
     Unsupported,
-    /** 两个开关都没开:手机步骤等用户解锁,提醒、网页、沙箱步骤不受影响。 */
+    /** 两个开关都没开:Phone步骤等User解锁,提醒", "Web", "Sandbox步骤不受影响。 */
     Off,
 }
 
-/** 熄屏时计划能不能按时跑的三项条件。只读系统与设置,不改任何东西。 */
+/** 熄屏时计划能不能按时跑的三项条件。Read only系统与Settings,不Change任何东西。 */
 internal data class ScreenOffReadiness(
     val exactAlarm: Boolean,
     val battery: PlanBatteryPolicy,
     val unlock: PlanUnlockReadiness,
     val virtualDisplayWhileLocked: Boolean,
 ) {
-    /** 要用户去处理的几项:精确闹钟没开、电池受限、解锁要补凭据或被停用。用户自己没开解锁、系统不支持的不算。 */
+    /** 要UserFix的几项:Exact alarms没开", "电池Restricted", "解锁要补Credentialsor被停用。User自己没开解锁", "系统Not supported的不算。 */
     val pending: Int get() = listOf(
         !exactAlarm,
         battery == PlanBatteryPolicy.Restricted,
-        // 与 TaskGate 一致:在虚拟屏上办时不尝试解锁实体屏。
+        // 与 TaskGate 一致:在Virtual displayUp办时不尝试解锁实体屏。
         !virtualDisplayWhileLocked && (unlock == PlanUnlockReadiness.NeedsCredential || unlock == PlanUnlockReadiness.Blocked),
     ).count { it }
 }
 
 /**
- * 定时任务走本机那个占位(见 RunPhoneStage.assembleGate),所以看本机的停用标记。
- * [credentialUnlock] 是系统支不支持在锁屏上输凭据(见 CredentialUnlock);不支持且设了锁屏密码时开关怎么开都解不了。
+ * Scheduled task走本机那个占位(见 RunPhoneStage.assembleGate),所以看本机的停用Mark。
+ * [credentialUnlock] 是系统支Not supported在锁屏Up输Credentials(见 CredentialUnlock);Not supported且设了锁屏Password时开关怎么开都解不了。
  */
 internal fun unlockReadiness(config: DeviceAccessConfig, deviceSecure: Boolean, credentialUnlock: Boolean = true): PlanUnlockReadiness {
     if (deviceSecure && !credentialUnlock) return PlanUnlockReadiness.Unsupported

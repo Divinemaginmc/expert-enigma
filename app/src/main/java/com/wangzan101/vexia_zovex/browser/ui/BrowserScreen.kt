@@ -73,19 +73,19 @@ import com.wangzan101.vexia_zovex.ui.components.PageBackground
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * 浏览器页(侧栏「浏览器」):没有打开的网页时是起始页([BrowserStart]:搜索框、常用网站、最近打开),
- * 打开了是网页([BrowserPageBar] + 网页 + [BrowserToolbar],「更多」是 [BrowserMoreSheet])。
- * 网页底下是「问问 Vexia Zovex」([PageAskBar]):对着这一页问,这一页借给那个任务当它的当前网页标签;干活时网页下半截盖一块对话面板
- * ([PagePanel]),页面四周亮一圈光边([PageGlow]);你一摸页面 Vexia Zovex 就暂停,面板收成小卡片([PageCard]),顶上一条「继续」([PausedBanner])。
- * 选中网页上的文字时,文字选择菜单里多一项「问 Vexia Zovex」,选中的字带进去。状态在 [PageChat]。
- * 系统返回键先在网页里后退,退不了回到起始页,起始页上再按回到进来的地方。
- * 网页视图放在进程里([UserBrowser]),转屏时接着用;离开这一页(不是转屏、也没有别处的浏览器页)时关掉。
+ * Browser页(Sidebar「Browser」):NoneOpen的Web时是Start page([BrowserStart]:Search框", "Favorites", "Recently opened),
+ * Open了是Web([BrowserPageBar] + Web + [BrowserToolbar],「More」是 [BrowserMoreSheet])。
+ * Web底Down是「问问 Vexia Zovex」([PageAskBar]):对着这一页问,这一页借给那个任务当它的CurrentWeb标签;干活时WebDown半截盖一块Conversations面板
+ * ([PagePanel]),页面四周亮一圈光边([PageGlow]);You一摸页面 Vexia Zovex 就Pause,面板收成Small卡片([PageCard]),顶Up一条「Resume」([PausedBanner])。
+ * 选MediumWebUp的Text时,TextChooseMenu里多一项「问 Vexia Zovex」,选Medium的字带进去。Status在 [PageChat]。
+ * 系统Back键先在Web里后退,退不了回到Start page,Start pageUp再按回到进来的地方。
+ * Web视图放在进程里([UserBrowser]),转屏时接着用;Leave这一页(不是转屏", "也None别处的Browser页)时关掉。
  */
 @Composable
 fun BrowserScreen(
     browser: UserBrowser,
     onBack: () -> Unit,
-    /** 从别处的链接打开时为真:这页退到头就关掉标签回原来的页面,不停在浏览器首页。 */
+    /** 从别处的链接Open时为真:这页退到头就关掉标签回原来的页面,不停在Browser首页。 */
     returnOnClose: Boolean = false,
 ) {
     val context = LocalContext.current
@@ -144,10 +144,10 @@ fun BrowserScreen(
     val toast: (String) -> Unit = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
     val scope = rememberCoroutineScope()
     val chat = remember(browser) { PageChat(context.applicationContext, browser, scope) }
-    // 换了一页(还没在这一页上问过时)重新找接着的对话;关了网页回到什么都没有
+    // Use了一页(还没在这一页Up问过时)重New找接着的Conversations;关了Web回到什么都None
     val pageUrl = page?.url
     LaunchedEffect(pageUrl) { chat.onPage(pageUrl) }
-    // 系统选择器返回前先保留原请求 ID，新的请求等原选择器结束再弹。
+    // 系统Choose器Back前先保留原请求 ID，New的请求等原Choose器Until再弹。
     LaunchedEffect(filePick, filePickerId) {
         val request = filePick ?: return@LaunchedEffect
         if (filePickerId != null || request.started || browser.filePick.value?.id != request.id) return@LaunchedEffect
@@ -158,8 +158,8 @@ fun BrowserScreen(
         if (params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) pickFiles.launch(types) else pickFile.launch(types)
     }
 
-    // 这一处浏览器页:进来时登记,回到前台时把网页视图要过来(界面有两个实例时挂在看得见的那个上),
-    // 离开时交还;最后一处离开(不是转屏)时标签留着,只把视图摘下
+    // 这一处Browser页:进来时登记,回到前台时把Web视图要过来(界面有两个实例时挂在看得见的那个Up),
+    // Leave时Hand back;Last一处Leave(不是转屏)时标签留着,只把视图摘Down
     val place = remember(browser, activity) { browser.newHost(activity ?: context.applicationContext) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(browser, place, lifecycle) {
@@ -188,7 +188,7 @@ fun BrowserScreen(
             LaunchedEffect(Unit) { moreOpen = false }
             BrowserStart(
                 sites = favorites, recent = recent, face = face,
-                // 和系统返回键同一个走法:起始页上的空标签先关掉再离开,标签面板里不会留下一个空白标签
+                // 和系统Back键同一个走法:Start pageUp的空标签先关掉再Leave,标签面板里不会留Next match空白标签
                 onBack = { if (!browser.systemBack(closeTab = false)) onBack() },
                 onSubmit = { input -> browser.submit(input)?.let(toast) },
                 onOpenUrl = { url -> browser.open(url)?.let(toast) },
@@ -232,7 +232,7 @@ fun BrowserScreen(
                 if (loginBanner) LoginBanner(desktop = p.desktop, onDone = browser::confirmLogin)
                 val mode = chat.mode
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    // 网页视图由 UserBrowser 放进这个容器(换了标签也放进同一个);手指按下告诉借着页面的任务,选中文字时菜单里有「问 Vexia Zovex」
+                    // Web视图由 UserBrowser 放进这个容器(Use了标签也放进同一个);手指按Down告诉借着页面的任务,选Chinese字时Menu里有「问 Vexia Zovex」
                     AndroidView(
                         factory = { ctx ->
                             PageFrame(ctx, onTouch = chat::touched, onAsk = { done ->
@@ -430,7 +430,7 @@ private fun mediaPermissionText(resources: Array<String>): String = when {
     else -> tr(R.string.browser_permission_microphone)
 }
 
-/** 网页给的文件类型换成系统选择器认的 MIME;扩展名查系统表,没有就用全部类型。 */
+/** Web给的Files类型Use成系统Choose器认的 MIME;Extensions名查系统表,None就用All类型。 */
 private fun chooserMimeTypes(params: WebChromeClient.FileChooserParams): Array<String> =
     ChooserMimeTypes.of(params.acceptTypes.toList()) { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }.toTypedArray()
 
@@ -450,7 +450,7 @@ private fun WebPermissionDialog(site: String, what: String, onAllow: () -> Unit,
     )
 }
 
-/** 网页想打开 App:说清是哪个 App(或去应用商店),用户点「打开」才交给系统。 */
+/** WebThinkOpen app:Speak清是哪个 App(or去Apply商店),User点「Open」才交给系统。 */
 @Composable
 private fun AppLinkDialog(ask: AppLinkAsk, onOpen: () -> Unit, onCancel: () -> Unit) {
     VexiaZovexDialog(
@@ -462,7 +462,7 @@ private fun AppLinkDialog(ask: AppLinkAsk, onOpen: () -> Unit, onCancel: () -> U
     )
 }
 
-/** 系统分享面板:网址,标题作主题。打不开时返回原因。 */
+/** 系统Share面板:URL,Title作主题。打不开时Back原因。 */
 private fun share(context: Context, url: String, title: String): String? {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
     if (title.isNotBlank()) send.putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TITLE, title)
@@ -474,7 +474,7 @@ private fun share(context: Context, url: String, title: String): String? {
     }
 }
 
-/** 交给系统默认的浏览器打开。打不开时返回原因。 */
+/** 交给System default的BrowserOpen。打不开时Back原因。 */
 private fun openOutside(context: Context, url: String): String? = try {
     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
     null
@@ -482,7 +482,7 @@ private fun openOutside(context: Context, url: String): String? = try {
     tr(R.string.browser_no_other_browser)
 }
 
-/** 页面弹框:提示只有「好」;确认和离开页面有「取消」;输入框弹框带一个输入框。 */
+/** 页面弹框:Notes只有「OK」;确认和Leave页面有「Cancel」;Input框弹框带一个Input框。 */
 @Composable
 private fun PageDialogBox(d: PageDialog, answer: (Boolean, String?) -> Unit) {
     var input by remember(d) { mutableStateOf(d.defaultText.orEmpty()) }

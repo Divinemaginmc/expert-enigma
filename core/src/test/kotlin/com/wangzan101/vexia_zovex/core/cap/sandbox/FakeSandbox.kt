@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.learn.knowledge.ScriptEntry
 import com.wangzan101.vexia_zovex.core.workspace.WorkspaceFileGate
 import com.wangzan101.vexia_zovex.core.workspace.SandboxTree
 
-/** 宿主目录放在临时目录里的沙箱;命令不真跑,按 [next] 回结果并记下收到的参数。 */
+/** 宿主Directory放在临时Directory里的Sandbox;命令不真跑,按 [next] 回结果并Remember收到的参数。 */
 class FakeSandbox(var status: SandboxStatus = SandboxStatus.Ready(network = false)) : SandboxPort {
     class Run(val workspace: String, val argv: List<String>, val cwd: String?, val timeoutMs: Long)
 
@@ -18,7 +18,7 @@ class FakeSandbox(var status: SandboxStatus = SandboxStatus.Ready(network = fals
     val runs = mutableListOf<Run>()
     var phoneHandler: PhoneCommandHandler? = null
     val shared = mutableListOf<Pair<File, String>>()
-    var next: (Run) -> CommandResult = { CommandResult(0, false, false, 10, "", 0, false) }
+    var next: (Run) -> CommandResult = { CommandResult(0, false, false, 10, " ", 0, false) }
     var free: Long = 10L shl 30
     var used: Long = 0
     var workspaceMax: Long = SANDBOX_WORKSPACE_MAX_BYTES
@@ -29,7 +29,7 @@ class FakeSandbox(var status: SandboxStatus = SandboxStatus.Ready(network = fals
 
     override fun status() = status
 
-    /** awaitReady 之后的状态(模拟后台准备好了或失败了);null = 不变。 */
+    /** awaitReady 之后的Status(模拟Background setupOK了orError了);null = 不变。 */
     var afterWait: SandboxStatus? = null
     var waits = 0
 
@@ -85,7 +85,7 @@ class FakeSandbox(var status: SandboxStatus = SandboxStatus.Ready(network = fals
     override fun scriptManifest(skillPath: String): List<ScriptEntry> = manifests[skillPath].orEmpty()
 
     var prepares = 0
-    /** 与打包的那份不一致(且恢复不了)的脚本:"<技能>/<文件>"。 */
+    /** 与打Package的那份不一致(且Restore不了)的Script:"<Skills>/<Files>"。 */
     val tampered = mutableSetOf<String>()
     override suspend fun prepare() { prepares++ }
     override suspend fun verifyScript(skillPath: String, file: String) = "$skillPath/$file" !in tampered

@@ -75,8 +75,8 @@ import com.wangzan101.vexia_zovex.settings.ui.models.edit
 import com.wangzan101.vexia_zovex.ui.Route
 
 /**
- * 对话页里长按的一条消息:[key] 认是哪一条(「选择文字」记的就是它),[from] 是谁说的,[text] 是复制、引用用的纯文字
- * (回答去掉了 Markdown 符号,用户的话去掉了附件、屏幕、引用那几行),[bounds] 是它在窗口里的位置和大小,[lifted] 画抬起的那一张。
+ * Conversations页里Long-pressing的一条Messages:[key] 认是哪一条(「Select text」记的就是它),[from] 是谁Speak的,[text] 是Copy", "Quoted用的纯Text
+ * (Answer去掉了 Markdown 符号,User的话去掉了Attachments", "屏幕", "Quoted那几行),[bounds] 是它在窗口里的Location和LargeSmall,[lifted] 画抬起的那一张。
  */
 internal class MessageTarget(
     val key: String,
@@ -86,7 +86,7 @@ internal class MessageTarget(
     val lifted: @Composable () -> Unit,
 )
 
-/** 对话页给消息的长按菜单:[selecting] 是此刻处在「选择文字」里的那一条,[open] 弹出菜单,[quoteSelection] 把选中文字加进待发引用。 */
+/** Conversations页给Messages的Long-pressingMenu:[selecting] 是此刻处在「Select text」里的那一条,[open] 弹出Menu,[quoteSelection] 把选Chinese字加进待发Quoted。 */
 internal class MessageMenuHost(
     val selecting: String?,
     val quote: (QuoteMessage.From, String) -> Unit,
@@ -94,23 +94,23 @@ internal class MessageMenuHost(
     val quoteSelection: (QuoteMessage.From, String) -> Unit = { _, _ -> },
 )
 
-/** 没有时(单独测某个部件)消息照旧长按就选中文字。 */
+/** None时(单独测某个部件)Messages照旧Long-pressing就选Chinese字。 */
 internal val LocalMessageMenu = compositionLocalOf<MessageMenuHost?> { null }
 
 /** Callback when the user taps the Resend action under an edited user message bubble. */
 internal val LocalResendEditedTurn = compositionLocalOf<((Int) -> Unit)?> { null }
 
-/** 从选区范围切出文字:没有范围、范围重合、或切出来全是空白 → null(等于没选中)。 */
+/** 从选区范围切出Text:None范围", "范围重合", "or切出来全是空白 → null(等于没选Medium)。 */
 internal fun sliceSelection(text: String, range: TextRange?): String? =
     range?.let { text.substring(it.min, it.max) }?.trim()?.takeIf { it.isNotEmpty() }
 
-/** 把跨多个文本块选中的片段按阅读顺序(上到下、同行左到右)拼成一段;空列表或拼出来是空 → null。 */
+/** 把跨多个文本块选Medium的片段按阅读顺序(Up到Down", "同行Left到Right)拼成一段;空列表or拼出来是空 → null。 */
 internal fun readingOrderText(parts: List<Pair<Offset, String>>): String? =
     parts.sortedWith(compareBy({ it.first.y }, { it.first.x }))
         .joinToString("\n") { it.second }
         .takeIf { it.isNotEmpty() }
 
-/** 当前 registrar 里非空选区的文字(跨块时按阅读顺序拼);没有选区或 registrar 不是标准实现 → null。Compose 1.7 里 Selection / SelectionRegistrarImpl 都是 internal,这里和 Compose 自己一样抑制可见性去读。 */
+/** Current registrar 里非空选区的Text(跨块时按阅读顺序拼);None选区or registrar 不是Standard实现 → null。Compose 1.7 里 Selection / SelectionRegistrarImpl 都是 internal,这里和 Compose 自己一样抑制可见性去读。 */
 @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 private fun SelectionRegistrar?.currentSelectedText(): String? {
     val impl = this as? SelectionRegistrarImpl ?: return null
@@ -127,7 +127,7 @@ private fun SelectionRegistrar?.currentSelectedText(): String? {
     return readingOrderText(parts)
 }
 
-/** 选中文字时浮在消息上的「引用并批注」按钮:点一下把选中文字加进待发列表并退出选择态。 */
+/** 选Chinese字时浮在MessagesUp的「Quote & annotate」按钮:Tapping把选Chinese字加进待发列表并退出Choose态。 */
 @Composable
 private fun SelectQuoteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
@@ -145,7 +145,7 @@ private fun SelectQuoteButton(onClick: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
-/** 当前这条 SelectionContainer 里选中的文字;没选中或选中全是空白 → null。LocalSelectionRegistrar 在 Compose 1.7 是 internal,这里和 Compose 自己一样抑制可见性去读。 */
+/** Current这条 SelectionContainer 里Selected text;没选Mediumor选Medium全是空白 → null。LocalSelectionRegistrar 在 Compose 1.7 是 internal,这里和 Compose 自己一样抑制可见性去读。 */
 @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 @Composable
 private fun rememberSelectedQuote(): String? {
@@ -155,9 +155,9 @@ private fun rememberSelectedQuote(): String? {
 }
 
 /**
- * 一条消息的文字部分:长按(振一下)弹出复制 / 引用 / 选择文字的菜单;选了「选择文字」的那条换回系统的长按选中([selectTag] 标在选区上)。
- * 文字里的链接照旧点开(点击由里面的文字先处理)。文件卡片、「查看过程」不包在里面。[text] 为空时不弹菜单。
- * [modifier] 是这条消息自己的底(背景、宽度、内边距),抬起的那张按它的位置和大小摆;外边距放在外面。
+ * 一条Messages的Text部分:Long-pressing(振一Down)弹出Copy / Quoted / Select text的Menu;选了「Select text」的那条Use回系统的Long-pressing选Medium([selectTag] 标在选区Up)。
+ * Text里的链接照旧点开(Tap由里面的Text先处理)。Files卡片", "「See how it went」不Package在里面。[text] 为空时不弹Menu。
+ * [modifier] 是这条Messages自己的底(背景", "宽度", "内边距),抬起的那张按它的Location和LargeSmall摆;外边距放在外面。
  */
 @Composable
 internal fun MessageArea(
@@ -193,9 +193,9 @@ internal fun MessageArea(
     }
     val haptic = LocalHapticFeedback.current
     val label = stringResource(R.string.chat_message_actions)
-    // 在窗口里的位置和大小(不裁掉滚出列表的部分);只在回调里读,不引起重组
+    // 在窗口里的Location和LargeSmall(不裁掉滚出列表的部分);只在回调里读,不引起重组
     val bounds = remember { mutableStateOf(Rect.Zero) }
-    // 手势一直用最新的这一份(流式回答时会不停重组),不因重组重启、丢掉按到一半的长按
+    // 手势一直用最New的这一份(流式Answer时会不停重组),不因重组重启", "丢掉按到一半的Long-pressing
     val open by rememberUpdatedState({ host.open(MessageTarget(key, from, text, bounds.value, lifted)) })
     Box(
         Modifier
@@ -204,7 +204,7 @@ internal fun MessageArea(
             .then(modifier)
             .pointerInput(Unit) {
                 detectTapGestures(onLongPress = {
-                    // 和系统里长按一样振一下
+                    // 和系统里Long-pressing一样振一Down
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     open()
                 })
@@ -215,8 +215,8 @@ internal fun MessageArea(
 }
 
 /**
- * 长按一条消息后的菜单(和侧栏里长按对话同一个样子,见 [LongPressMenu]):那条消息抬起,下面是复制、引用、选择文字;
- * 一条已答完的回答还能「从这里分支」,用户自己的话能「从这里重新问」(见 [onBranch]、[onBranchRetry])。用户自己的话靠右,菜单也靠右。
+ * Long-pressing一条Messages后的Menu(和Sidebar里Long-pressingConversations同一个Look,见 [LongPressMenu]):那条Messages抬起,Down面是Copy", "Quoted", "Select text;
+ * 一条已答完的Answer还能「Branch from here」,User自己的话能「Ask again from here」(见 [onBranch]", "[onBranchRetry])。User自己的话靠Right,Menu也靠Right。
  */
 @Composable
 internal fun MessageMenu(
@@ -252,7 +252,7 @@ internal fun MessageMenu(
     )
 }
 
-/** 菜单开着时后面那层:安卓 12 起按出现的进度模糊([MenuBlur]),无障碍也只读菜单。菜单没开时什么也不加。 */
+/** Menu开着时后面那层:安卓 12 起按出现的进度Blur([MenuBlur]),None障碍也Read onlyMenu。Menu没开时什么也不加。 */
 internal fun Modifier.behindMenu(open: Boolean, progress: () -> Float): Modifier =
     if (!open) this else this
         .then(
@@ -263,18 +263,18 @@ internal fun Modifier.behindMenu(open: Boolean, progress: () -> Float): Modifier
         )
         .clearAndSetSemantics {}
 
-/** 把消息的纯文字放进剪贴板,提示一句「已复制」。 */
+/** 把Messages的纯Text放进Clipboard,Notes一句「Copied」。 */
 internal fun copyMessage(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Vexia Zovex", text))
     Toast.makeText(context, context.getString(R.string.chat_copied), Toast.LENGTH_SHORT).show()
 }
 
-/** 引用怎么念给读屏:「引用 Vexia Zovex:……」「引用你的话:……」。 */
+/** Quoted怎么念给Reading the screen:「Quoted Vexia Zovex:……」「QuotedYou的话:……」。 */
 @Composable
 private fun quoteDescription(q: QuoteMessage.Quote): String =
     stringResource(if (q.from == QuoteMessage.From.Vexia Zovex) R.string.chat_quoting_vexia_zovex else R.string.chat_quoting_you, q.text)
 
-/** 输入框上方待发的引用列表:每条一道竖线、引文摘要(最多两行)、单行批注输入框、右侧 × 删掉。 */
+/** Input框Up方待发的Quoted列表:每条一道竖线", "引文摘要(最多两行)", "单行批注Input框", "Right侧 × 删掉。 */
 @Composable
 internal fun QuoteList(
     quotes: QuoteMessage.Quotes,
@@ -330,7 +330,7 @@ private fun QuoteRow(
     }
 }
 
-/** 用户的话里引的那条:气泡上方一小块淡色;多段时逐条列出,有批注时下面一行小字。 */
+/** User的话里引的那条:气泡Up方一Small块淡色;多段时逐条列出,有批注时Down面一行Small字。 */
 @Composable
 internal fun SentQuote(quotes: QuoteMessage.Quotes, maxWidth: Dp) {
     val c = VexiaZovexTheme.colors

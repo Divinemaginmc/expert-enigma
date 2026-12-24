@@ -60,7 +60,7 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
     initialHistoryCallId: String? = null,
     updateAvailable: Boolean = false, focusRequest: Int = 0, onOpenVoiceCatalog: () -> Unit = {},
     openStandbyChecklist: Boolean = false, onStandbyChecklistOpened: () -> Unit = {},
-    /** 缺电话、通知、电池这类系统权限时跳到设置 › 权限那一行(SettingsFocusKey)。 */
+    /** 缺Phone", "Notifications", "电池这类系统Permissions时跳到Settings › Permissions那一行(SettingsFocusKey)。 */
     onOpenPermission: ((String) -> Unit)? = null) {
     var instructionsOpen by rememberSaveable { mutableStateOf(false) }
     var templatesOpen by rememberSaveable { mutableStateOf(false) }
@@ -78,7 +78,7 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
             handledFocusRequest = focusRequest
         }
     }
-    // 待命通知「去处理」:先回到工作台,由工作台打开已有的待命检查页
+    // 待命Notifications「Fix」:先回到工作台,由工作台Open已有的待命检查页
     LaunchedEffect(openStandbyChecklist) {
         if (openStandbyChecklist) {
             instructionsOpen = false
@@ -87,14 +87,14 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
             voiceProfilesOpen = false
         }
     }
-    // 这里的子页都不是导航路由,系统返回键要先关子页,不能直接退出整个电话页
+    // 这里的子页都不是导航路由,系统Back键要先关子页,不能直接退出整个Phone页
     BackHandler(enabled = voiceProfilesOpen || instructionsOpen || templatesOpen || personaOpen) {
         voiceProfilesOpen = false
         instructionsOpen = false
         templatesOpen = false
         personaOpen = false
     }
-    // 电话几页用简约列表:浅灰页面、纯白分组、图标不垫底块
+    // Phone几页用简约列表:浅灰页面", "纯白分组", "图标不垫底块
     val subPage = when {
         voiceProfilesOpen && runtime.realtimeMigrated -> 1
         voiceProfilesOpen -> 2
@@ -106,7 +106,7 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
     PlainListTheme {
         NavSlide(subPage, depth = { if (it == 0) 0 else 1 }) { page ->
             when (page) {
-                // 迁移后旧的配置页不再用:在这里从语音目录里选通话用的实时模型,新增/编辑去目录
+                // 迁移后旧的Configuring页不再用:在这里从VoiceDirectory里选通话用的Realtime model,New增/Edit去Directory
                 1 -> CallVoiceScreen(
                     runtime, onBack = { voiceProfilesOpen = false }, onOpenServices = onOpenVoiceCatalog,
                 )
@@ -181,9 +181,9 @@ private fun CallSettingsWorkspace(
             handledFocusRequest = focusRequest
         }
     }
-    // 待命受阻的通知只展开已有的待命检查页(原因与去设置都在那里);通话或锁屏拨号进行中不打断
-    // 待命受阻的通知只展开已有的待命检查页(原因与去设置都在那里);通话或锁屏拨号进行中不打断。
-    // 一次性请求:处理完就清,之后再进电话页不会重开。
+    // 待命受阻的Notifications只Expand已有的待命检查页(原因与Set up都在那里);通话or锁屏拨号Running不打断
+    // 待命受阻的Notifications只Expand已有的待命检查页(原因与Set up都在那里);通话or锁屏拨号Running不打断。
+    // 一次性请求:处理完就清,之后再进Phone页不会重开。
     LaunchedEffect(openStandbyChecklist) {
         if (!openStandbyChecklist) return@LaunchedEffect
         if (idle && pendingLockedDial == null) {
@@ -469,7 +469,7 @@ private enum class CallWorkspaceTab(val label: Int) {
 
 @Composable
 private fun CallWorkspaceTabs(selected: CallWorkspaceTab, onSelect: (CallWorkspaceTab) -> Unit) {
-    // 分段控件选中的一段要白色浮起;电话页的分组底是浅灰,这里用回全局配色
+    // 分段控件选Medium的一段要白色浮起;Phone页的分组底是浅灰,这里用回全局配色
     CompositionLocalProvider(LocalVexiaZovexColors provides callTabColors()) {
         SegmentedControl(
             CallWorkspaceTab.entries.map { stringResource(it.label) }, selected.ordinal,
@@ -480,7 +480,7 @@ private fun CallWorkspaceTabs(selected: CallWorkspaceTab, onSelect: (CallWorkspa
     }
 }
 
-/** 全局配色(未换成电话配色前的那套)。 */
+/** 全局配色(未Use成Phone配色前的那套)。 */
 @Composable
 private fun callTabColors() = if (VexiaZovexTheme.colors.isDark) com.wangzan101.vexia_zovex.ui.theme.DarkColors
     else com.wangzan101.vexia_zovex.ui.theme.LightColors
@@ -652,11 +652,11 @@ internal fun CallReceivePage(
     onProfile: (() -> Unit)?,
     onResume: () -> Unit, onInstructions: () -> Unit, onStartStandby: () -> Unit,
     onPersona: (() -> Unit)? = null,
-    personaSummary: String = "",
-    /** 在用的交代有几条(开着、没过期),写在「给 AI 交代」行尾;0 条不写。 */
+    personaSummary: String = " ",
+    /** In use的交代有几条(开着", "没过期),写在「Instructions for the AI」Line end;0 条不写。 */
     instructionsCount: Int = 0,
 ) {
-    // 都准备好了就不再占一张卡;缺什么才在顶上提示
+    // 都准备OK了就不再占一张卡;缺什么才在顶UpNotes
     if (missing.isNotEmpty()) CallReadyCard(missing, config, standby = false, onOpen = onSetup)
     if (state.aiActive || state.liveTranscript.isNotEmpty()) {
         GroupCard {
@@ -668,7 +668,7 @@ internal fun CallReceivePage(
     val autoLabel = stringResource(R.string.calls_auto_answer)
     val canTurnOn = ready && state.phase == CallPhase.IDLE && config.hasIncomingSelection
     val paused = state.autoAnswerStage == CallAutoAnswerStage.PAUSED
-    // 默认接陌生号码要读通讯录:打开开关时顺手要权限,不用先进「接哪些来电」
+    // Default接Unknown numbers要读Contacts:Open开关时顺手要Permissions,None先进「Who AI answers」
     val contacts = if (config.incomingScope == IncomingScope.STRANGERS) rememberCallContacts(loadRows = false) else null
     GroupCard(Modifier.testTag("call-incoming-rules"), note = stringResource(R.string.calls_audio_check_note)) {
         ListRow(
@@ -690,12 +690,12 @@ internal fun CallReceivePage(
         }
         if (paused) ListRow(null, stringResource(R.string.calls_auto_resume), titleColor = VexiaZovexTheme.colors.ink,
             onClick = onResume.takeIf { controlsEnabled }, modifier = Modifier.testTag("call-resume-auto"))
-        // 后台待命正常时不用看;停了、需要处理时才出来
+        // Background standbyWorks时None看;停了", "Needs attention时才出来
         val standbyStopped = !state.backgroundStandbyRunning && !state.backgroundStandbyStarting
         if (config.autoAnswer && standbyStopped && (canStartStandby || standbyNeedsSetup)) {
             CallBackgroundStandbyRow(config, state, canStartStandby, onStartStandby, onSetup.takeIf { standbyNeedsSetup })
         }
-        // 接哪些、等几秒在同一个弹窗里改,这里合成一行
+        // 接哪些", "等几秒在同一个弹窗里Change,这里合成一行
         ListRow(VexiaZovexIcons.Person, stringResource(R.string.calls_rule_scope),
             stringResource(R.string.calls_rule_delay_summary, config.autoAnswerDelaySeconds), onClick = onRules,
             modifier = Modifier.testTag("call-rules-scope")) { RowValue(rulesSummary(config)); RowChevron() }
@@ -709,7 +709,7 @@ internal fun CallReceivePage(
 
     GroupLabel(stringResource(R.string.calls_how_to_talk))
     GroupCard(note = stringResource(R.string.calls_privacy_note)) {
-        // 开场白直接写在下面,不用点开才知道说什么;留空时写「等对方先开口」
+        // Greeting直接写在Down面,None点开才知道Speak什么;留空时写「等Other party先开口」
         ListRow(VexiaZovexIcons.Message, stringResource(R.string.calls_greeting),
             greetingText(config).ifBlank { stringResource(R.string.calls_greeting_empty) }, first = true,
             onClick = onProfile, modifier = Modifier.testTag("call-settings-profile")) { RowChevron() }
@@ -725,7 +725,7 @@ internal fun CallReceivePage(
     }
 }
 
-/** ⑭: 不常改的:通话语音、双卡时的默认拨号卡、记录,和停用 AI 电话。准备清单从顶上的「还差几步」进,不在这里常驻。 */
+/** ⑭: 不常Change的:Call voice", "双卡时的Default拨号卡", "Records,和Disable AI calls。Setup checklist从顶Up的「还差几步」进,不在这里常驻。 */
 @Composable
 private fun CallPreferencesPage(
     config: CallConfig, state: CallRuntimeState, voiceNeedsChange: Boolean,
@@ -745,7 +745,7 @@ private fun CallPreferencesPage(
         }
     }
 
-    // 单卡手机没得选,不占一行
+    // 单卡Phone没得选,不占一行
     if (state.simOptions.size > 1) {
         Spacer(Modifier.height(12.dp))
         GroupCard {
@@ -792,7 +792,7 @@ private fun CallPreferencesPage(
         }
     }
 
-    // 不再有「启用」大开关:做完准备清单就是启用,不想用了在这里停用
+    // 不再有「启用」Large开关:做完Setup checklist就是启用,不Think用了在这里停用
     if (config.enabled) {
         Spacer(Modifier.height(16.dp))
         GroupCard(note = stringResource(R.string.calls_disable_sub)) {
@@ -805,12 +805,12 @@ private fun CallPreferencesPage(
     }
 }
 
-/** 通话语音在行尾只写「跟随语音设置 / 电话单独设置」,具体模型进去再看。 */
+/** Call voice在Line end只写「Follow voice settings / Separate settings for phone calls」,具体Model进去再看。 */
 internal fun callVoiceShort(summary: String): String = summary.substringBefore(" · ")
 
 @Composable
 private fun autoAnswerSummary(config: CallConfig, state: CallRuntimeState): String? = when (state.autoAnswerStage) {
-    // 只是关着时开关自己就说明了,不再写一遍
+    // 只是关着时开关自己就Speak明了,不再写一遍
     CallAutoAnswerStage.OFF -> when {
         !config.enabled -> stringResource(R.string.calls_system_default)
         !state.manualReady -> stringResource(R.string.calls_needs_setup)
@@ -874,13 +874,13 @@ private fun phaseLabel(phase: CallPhase): String = stringResource(when (phase) {
     CallPhase.IDLE -> R.string.calls_no_current
 })
 
-/** 界面上显示的开场白:存的是默认那句时按当前语言显示。 */
+/** 界面UpShow的Greeting:存的是Default那句时按CurrentLanguageShow。 */
 @Composable
 private fun greetingText(config: CallConfig): String =
     if (CallPolicy.migrateDefaultGreeting(config.greeting) == CallPolicy.DEFAULT_GREETING) stringResource(R.string.calls_default_greeting)
     else config.greeting
 
-/** 开场白:只改接起来先说的这一句。 */
+/** Greeting:只Change接起来先Speak的这一句。 */
 @Composable
 private fun CallGreetingDialog(config: CallConfig, onDismiss: () -> Unit, onSave: suspend (String) -> Boolean) {
     val localizedDefaultGreeting = stringResource(R.string.calls_default_greeting)

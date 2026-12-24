@@ -1,8 +1,8 @@
 package com.wangzan101.vexia_zovex.core.device
 
 /**
- * 这台手机是什么:厂商、型号、系统版本、支持的 ABI(按偏好排序),都来自系统公开的 Build 字段。
- * 反馈模板、诊断信息、兼容性自检都从同一份取(app 一侧见 `DeviceProfiles.identity`)。
+ * This phone是什么:厂商", "型号", "系统Versions", "Supported的 ABI(按Preferences排序),都From系统公开的 Build 字段。
+ * 反馈模板", "Diagnostics", "Compatibility self-check都从同一份取(app 一侧见 `DeviceProfiles.identity`)。
  */
 data class DeviceIdentity(
     val manufacturer: String,

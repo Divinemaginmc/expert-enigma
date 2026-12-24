@@ -8,13 +8,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 自成一组的虚拟屏一直不睡:屏在就按时替它报用户操作,屏放掉就停;报不了就整个不再试;
- * 只认按屏报的接口,不认会报给默认组(用户主屏)的老接口。
+ * 自成一组的Virtual display一直不睡:屏在就按时替它报UserActions,屏放掉就停;报不了就整个不再试;
+ * 只认按屏报的API type,不认会报给Default组(User主屏)的老API type。
  */
 class DisplayAwakeTest {
     private val ownGroup = 1 shl 11
 
-    /** 记下登记的周期任务,由测试手动「到点」。 */
+    /** Remember登记的周期任务,由Test手动「到点」。 */
     private class Timer {
         val tasks = mutableListOf<Runnable>()
         val cancelled = mutableSetOf<Runnable>()
@@ -120,7 +120,7 @@ class DisplayAwakeTest {
         w.mainOn = false
         timer.tick()
         assertEquals(listOf(5), w.woke)
-        // 唤醒刚过 100 ms 就要用:只再等剩下的
+        // 唤醒刚过 100 ms 就要用:只再等剩Down的
         w.clock += 100
         awake.beforeUse(5)
         assertEquals(listOf(DisplayAwake.SETTLE_MS - 100), w.paused)
@@ -141,7 +141,7 @@ class DisplayAwakeTest {
         assertTrue(DisplayAwake.needed(ownGroup or 1, ownGroup, groupId = 3))
         // 读不到所在的组:按建屏时的标志算
         assertTrue(DisplayAwake.needed(ownGroup, ownGroup, groupId = null))
-        // 没有自己的组(退回不可信屏)或实际落在默认组:报了会让用户的主屏不灭
+        // None自己的组(退回不可信屏)or实际落在Default组:报了会让User的主屏不灭
         assertFalse(DisplayAwake.needed(1, ownGroup, groupId = null))
         assertFalse(DisplayAwake.needed(ownGroup, ownGroup, groupId = 0))
     }

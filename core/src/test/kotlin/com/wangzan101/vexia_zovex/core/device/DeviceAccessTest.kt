@@ -111,7 +111,7 @@ class DeviceAccessTest {
             if (inputWorks) current = current.copy(keyguardShowing = false, deviceLocked = false)
             return true
         }
-        /** 系统以缺权限拒绝按键:enter 失败,一个键都没进锁屏。 */
+        /** 系统以缺PermissionsRefusePress key:enter Error,一个键都没进锁屏。 */
         var refusesKeys = false
         override suspend fun keysRefused() = refusesKeys
     }
@@ -135,7 +135,7 @@ class DeviceAccessTest {
         assertEquals("disabled", d.unlock { true }.status)
         assertEquals(0, p.wakes + p.dismisses + p.reveals + p.entries)
         assertNull(s.last)
-        // 拒绝某个来源不会影响已有的定时任务/MCP 调用。
+        // Refuse某个Source不会影响已有的Scheduled task/MCP Calls。
         s.enabled = true
         assertEquals("unlocked", d.unlock().status)
         assertEquals(1, p.entries)
@@ -203,7 +203,7 @@ class DeviceAccessTest {
         assertTrue(s.last!!.value.all { it == '\u0000' })
     }
 
-    /** 本机开关与远程开关各自独立:local 分流只认 localEnabled,remote 分流只认 enabled。 */
+    /** 本机开关与Remote开关各自独立:local 分流只认 localEnabled,remote 分流只认 enabled。 */
     @Test fun localPermissionIsCheckedIndependentlyFromTheRemoteSwitch() = runTest {
         // 只开本机开关:remote 分流仍拒,local 分流放行
         val localOnlyPort = Port()
@@ -215,7 +215,7 @@ class DeviceAccessTest {
         assertEquals(1, localOnlyPort.entries)
         assertFalse(localOnlyStore.attemptBlocked)
         assertFalse(localOnlyStore.localBlocked)
-        // 只开远程开关:local 分流拒绝,一次操作都不做
+        // 只开Remote开关:local 分流Refuse,一次Actions都不做
         val remoteOnlyPort = Port()
         val remoteOnlyStore = Store().apply { enabled = true; localEnabled = false }
         assertEquals("disabled", access(remoteOnlyPort, remoteOnlyStore).unlockLocal().status)
@@ -223,7 +223,7 @@ class DeviceAccessTest {
         assertNull(remoteOnlyStore.last)
     }
 
-    /** 唤醒途中用户关掉本机开关:每次操作前重读,流程必须在凭据输入前中止。 */
+    /** 唤醒途MediumUser关掉本机开关:每次Actions前重读,流程必须在CredentialsInput前Medium止。 */
     @Test fun localSwitchOffDuringWakeStopsBeforeLoadingTheCredential() = runTest {
         val s = Store().apply { enabled = false; localEnabled = true }
         val p = Port().apply { wakeHook = { s.localEnabled = false } }
@@ -234,7 +234,7 @@ class DeviceAccessTest {
         assertFalse(s.localBlocked)
     }
 
-    /** 熄屏但本来没安全锁:本机流程唤醒即带到可用,算这次解的(woke || !wasSecure)。 */
+    /** 熄屏但本来没安全锁:本机流程唤醒即带到Ready,算这次解的(woke || !wasSecure)。 */
     @Test fun localWakeOnAnUnsecuredScreenCountsAsOurUnlock() = runTest {
         val p = Port().apply { current = DeviceState(false, true, false, false, true, true) }
         val s = Store().apply { enabled = false; localEnabled = true; kind = null }
@@ -258,7 +258,7 @@ class DeviceAccessTest {
         assertEquals(0, p.entries)
     }
 
-    /** 亮屏请求报失败不等于没亮:有的 ROM 上 wake() 返回 false,屏幕却稍后亮起。成败只按系统状态判。 */
+    /** 亮屏请求报Error不等于没亮:有的 ROM Up wake() Back false,屏幕却稍后亮起。成败只按系统Status判。 */
     @Test fun wakeReturnValueIsNotTheScreenState() = runTest {
         fun lateLight() = Port().apply {
             wakeReturns = false; falselyReportsWake = true
@@ -268,7 +268,7 @@ class DeviceAccessTest {
         val p = lateLight()
         assertEquals("unlocked", access(p, Store()).unlock().status)
         assertEquals(1, p.entries)
-        // 报失败且始终没亮:等满时限再报 wake_failed
+        // 报Error且始终没亮:等满时限再报 wake_failed
         val dark = Port().apply { wakeReturns = false; falselyReportsWake = true }
         val start = testScheduler.currentTime
         assertEquals("wake_failed", access(dark, Store(), 10, 30).unlock().status)
@@ -283,31 +283,31 @@ class DeviceAccessTest {
         assertEquals(0, p.entries)
     }
 
-    /** 回锁义务的依据:只有这次流程真的把手机从熄屏/锁屏带到可用,才标记 performedUnlock。 */
+    /** 回锁义务的依据:只有这次流程真的把Phone从熄屏/锁屏带到Ready,才Mark performedUnlock。 */
     @Test fun performedUnlockOnlyWhenThisFlowUnlocked() = runTest {
-        // 本来就可用:不是这次解的
+        // 本来就Ready:不是这次解的
         val already = Port().apply { current = DeviceState(true, false, false, true, true, true) }
         assertFalse(access(already, Store()).unlock().performedUnlock)
         assertEquals(0, already.wakes + already.dismisses + already.entries)
-        // 熄屏唤醒 + 上滑(无安全锁):这次流程带到的
+        // 熄屏唤醒 + Up滑(None安全锁):这次流程带到的
         val swipe = Port().apply { current = DeviceState(false, true, false, false, true, true) }
         assertTrue(access(swipe, Store().apply { kind = null }).unlock().performedUnlock)
-        // 亮着但锁屏(滑动锁):这次流程上滑解开的
+        // 亮着但锁屏(Swipe锁):这次流程Up滑解开的
         val dismissed = Port().apply { current = DeviceState(true, true, false, false, true, true) }
         assertTrue(access(dismissed, Store().apply { kind = null }).unlock().performedUnlock)
-        // 输入凭据解开:这次流程解的
+        // InputCredentials解开:这次流程解的
         val typed = Port()
         assertTrue(access(typed, Store()).unlock().performedUnlock)
     }
 
     @Test fun manualUnlockDuringOurFlowIsNotOurUnlock() = runTest {
-        // 等凭据页期间用户自己解了:我们没注入,不算这次解的
+        // 等Credentials页期间User自己解了:我们没注入,不算这次解的
         val manual = Port().apply {
             readyTarget = false
             targetHook = { current = current.copy(keyguardShowing = false, deviceLocked = false) }
         }
         assertFalse(access(manual, Store(), 10, 30).unlock().performedUnlock)
-        // enter 报失败但系统已可用(用户同时解的):也不算这次解的
+        // enter 报Error但系统已Ready(User同时解的):也不算这次解的
         val raced = object : DeviceAccessPort {
             private var s = DeviceState(true, true, true, true, true, true)
             override suspend fun state() = s
@@ -341,8 +341,8 @@ class DeviceAccessTest {
         assertTrue(s.attemptBlocked)
     }
 
-    // 按键被系统拒绝(调试安全开关关着,助手缺注入权限):凭据没进锁屏,不留「可能输错」的占位,两条分流都一样;
-    // 开关打开后下一次照常输入。普通的输入失败照旧留占位。
+    // Press key被系统Refuse(调试安全开关关着,助手缺注入Permissions):Credentials没进锁屏,不留「可能输错」的占位,两条分流都一样;
+    // 开关Open后Down一次照常Input。普通的InputError照旧留占位。
     @Test fun refusedKeysReleaseTheAttemptInsteadOfLatchingIt() = runTest {
         for (local in listOf(false, true)) {
             val p = Port().apply { refusesKeys = true }
@@ -357,7 +357,7 @@ class DeviceAccessTest {
             assertEquals("unlocked", go().status)
             assertEquals(3, p.entries)
         }
-        // 对照:按键没被拒、只是输入没成(焦点被抢等),照旧留占位、不重试
+        // 对照:Press key没被拒", "只是Input没成(焦点被抢等),照旧留占位", "不Retry
         val p = Port().apply { refusesKeys = true }
         val s = Store()
         val d = access(object : DeviceAccessPort by p { override suspend fun keysRefused() = false }, s, 10, 30)
@@ -376,7 +376,7 @@ class DeviceAccessTest {
         assertEquals(0, p.entries)
     }
 
-    /** 最后一轮扫描用完了预算,这期间用户自己解了锁:按收尾时的状态报 unlocked,不报认不出锁屏。 */
+    /** Last一轮扫描用完了预算,这期间User自己解了锁:按收尾时的Status报 unlocked,不报认不出锁屏。 */
     @Test fun unlockDuringTheLastScanIsReportedAsUnlocked() = runTest {
         val p = Port().apply {
             readyTarget = false
@@ -564,7 +564,7 @@ class DeviceAccessTest {
         assertEquals("unsupported_keyguard", d.unlock().status)
         assertEquals(1, p.reveals)
         assertEquals(0, p.entries)
-        // 下一次明确调用是新的一次解锁流程,可以重新导航;同一次绝不反复滑。
+        // Down一次明确Calls是New的一次解锁流程,可以重New导航;同一次绝不反复滑。
         assertEquals("unsupported_keyguard", d.unlock().status)
         assertEquals(2, p.reveals)
         assertFalse(s.attemptBlocked)
@@ -598,7 +598,7 @@ class DeviceAccessTest {
         assertTrue("reveal_credential_from_lockscreen[sent=true,elapsed_ms=0,attempts=2]" in result.keyguardDiagnostics)
     }
 
-    // 面板动作「发出去了」但凭据页没出来(厂商改了锁屏):开头跳过的 dismiss 要补上,不能就此卡住。
+    // 面板动作「Send去了」但Credentials页没出来(厂商Change了锁屏):开头Skipped的 dismiss 要补Up,不能就此卡住。
     @Test fun panelActionThatRevealsNothingStillGetsTheSkippedDismiss() = runTest {
         val p = Port().apply {
             readyTarget = false
@@ -612,7 +612,7 @@ class DeviceAccessTest {
         assertEquals(1, p.entries)
     }
 
-    // 用户自己调出了密码页:不做面板动作、不 dismiss、不滑不点,直接认框输入。
+    // User自己调出了Password页:不做面板动作", "不 dismiss", "不滑不点,直接认框Input。
     @Test fun credentialPageAlreadyShowingIsTypedWithoutAnyNavigation() = runTest {
         val p = Port().apply {
             current = current.copy(interactive = true)
@@ -621,7 +621,7 @@ class DeviceAccessTest {
         assertEquals("unlocked", access(p, Store(), 10, 50).unlock().status)
         assertEquals(0, p.panels + p.dismisses + p.reveals + p.fallbacks)
         assertEquals(1, p.entries)
-        // 认出了但没就绪(焦点、类型):照样不导航,报原因,不把用户调出的页切走
+        // 认出了但没就绪(焦点", "类型):照样不导航,报原因,不把User调出的页切走
         val unready = Port().apply {
             current = current.copy(interactive = true)
             showing = true
@@ -631,7 +631,7 @@ class DeviceAccessTest {
         assertEquals(0, unready.panels + unready.dismisses + unready.reveals + unready.fallbacks + unready.entries)
     }
 
-    // dismiss 换成了只等指纹的页:先试不经触摸注入的面板动作(AOSP 直接拉出密码页),它奏效就不再上滑或点击。
+    // dismiss Use成了只等指纹的页:先试不经触摸注入的面板动作(AOSP 直接拉出Password页),它奏效就不再Up滑orTap。
     @Test fun fingerprintOnlyPageAfterDismissGetsThePanelActionBeforeAnyTouch() = runTest {
         val p = Port().apply {
             readyTarget = false
@@ -646,7 +646,7 @@ class DeviceAccessTest {
         assertEquals(0, p.reveals + p.fallbacks)
     }
 
-    // 定向触摸被拒(锁屏把触摸同步给动态壁纸)时上滑没发出去:当场换下一步,不白等一个周期。
+    // 定向触摸被拒(锁屏把触摸同步给动态壁纸)时Up滑没Send去:当场UseNext,不白等一个周期。
     @Test fun navigationStepThatWasNotSentMovesOnToTheNextStepAtOnce() = runTest {
         val p = Port().apply {
             readyTarget = false

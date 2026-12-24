@@ -52,7 +52,7 @@ import kotlinx.coroutines.withContext
 import com.wangzan101.vexia_zovex.ui.QrCodeImage
 import com.wangzan101.vexia_zovex.ui.encodeQr
 
-/** 设置首页的状态胶囊；未绑定不影响页面的「一切就绪」检查。 */
+/** Settings首页的Status胶囊；未绑定不影响页面的「All set」检查。 */
 @Composable
 internal fun WechatEntryStatus(state: ChannelConnectionState, bound: Boolean) {
     val (text, tone) = when (state) {
@@ -67,7 +67,7 @@ internal fun WechatEntryStatus(state: ChannelConnectionState, bound: Boolean) {
     StatusPill(stringResource(text), tone)
 }
 
-/** 设置 › 微信：绑定只负责扫码，消息监听和任务执行仍由同一个运行时负责。 */
+/** Settings › WeChat：绑定只负责扫码，Messages监Listen和任务执行仍由同一个运行时负责。 */
 @Composable
 fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
     val state by runtime.state.collectAsState()
@@ -85,7 +85,7 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
     val expiredText = stringResource(R.string.wechat_qr_expired)
     val actionFailedText = stringResource(R.string.wechat_action_failed)
 
-    // 服务端确认和本地取消可能同时发生；最终以已经持久化的账号为准。
+    // Server端确认和本地Cancel可能同时发生；最终以已经持久化的Account为准。
     LaunchedEffect(state) { bound = runtime.store.account() != null }
 
     fun cancelLogin() {

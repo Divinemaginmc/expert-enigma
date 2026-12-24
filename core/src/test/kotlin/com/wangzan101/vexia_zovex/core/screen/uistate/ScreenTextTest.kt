@@ -14,12 +14,12 @@ class ScreenTextTest {
     private fun snap(vararg e: UiElement) = ScreenSnapshot("sid", "pkg", e.toList(), 1080, 2400)
 
     @Test fun rendersOnlyMeaningfulNodes() {
-        val out = ScreenText.render(snap(el(1, "搜索"), el(2, "", clickable = false)))
+        val out = ScreenText.render(snap(el(1, "Search"), el(2, " ", clickable = false)))
         assertTrue("@e1" in out); assertFalse("@e2" in out)
     }
 
     @Test fun lineFormat() {
-        assertEquals("@e1 button \"搜索\" (500,50)", ScreenText.render(snap(el(1, "搜索"))))
+        assertEquals("@e1 button \"Search\" (500,50)", ScreenText.render(snap(el(1, "Search"))))
     }
 
     @Test fun truncatesToBudget() {
@@ -31,12 +31,12 @@ class ScreenTextTest {
     }
 
     @Test fun jsonElementsShapeAndCap() {
-        val (arr, truncated) = ScreenJson.elements(snap(el(1, rid = "a:id/x"), el(2), el(3, "", clickable = false)), 1)
+        val (arr, truncated) = ScreenJson.elements(snap(el(1, rid = "a:id/x"), el(2), el(3, " ", clickable = false)), 1)
         assertEquals(1, arr.size); assertEquals(1, truncated)
         val o = arr[0].jsonObject
         assertEquals("@e1", o["ref"]!!.jsonPrimitive.content)
         assertEquals("a:id/x", o["resourceId"]!!.jsonPrimitive.content)
-        // 像素 (540,120) 在 1080x2400 上,与 tap 坐标同为 0–999
+        // 像素 (540,120) 在 1080x2400 Up,与 tap 坐标同为 0–999
         assertEquals(500, o["center"]!!.jsonObject["x"]!!.jsonPrimitive.content.toInt())
         assertEquals(50, o["center"]!!.jsonObject["y"]!!.jsonPrimitive.content.toInt())
     }

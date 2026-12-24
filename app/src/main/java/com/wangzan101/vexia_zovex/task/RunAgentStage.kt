@@ -42,14 +42,14 @@ import kotlinx.coroutines.withContext
 
 // 运行装配:Agent 循环与接管
 /**
- * 每一步动作前的关卡(主任务和它派的子任务共用):助手断开、被挪走、锁屏周期只在这一步用的是手机时才查。
- * [surface] 是这一步所在的屏(主任务、子任务各看自己的分发器)。
+ * 每一步动作前的关卡(主任务和它派的子任务共用):助手断开", "被挪走", "锁屏周期只在这一步用的是Phone时才查。
+ * [surface] 是这一步所在的屏(主任务", "子任务各看自己的分发器)。
  */
 internal fun TaskRun.stepGate(ph: RunPhone, taskGate: TaskGate, surface: () -> String?): suspend ((com.wangzan101.vexia_zovex.core.agent.TaskState?) -> Unit) -> Unit = { w ->
-    // 记下任务要动屏幕了:之后 Vexia Zovex 屏上冒出来的 App 才算任务打开的(见 AndroidScreen.openedByUser)
+    // Remember任务要动屏幕了:之后 Vexia Zovex 屏Up冒出来的 App 才算任务Open的(见 AndroidScreen.openedByUser)
     phone?.screen?.agentActAt = android.os.SystemClock.uptimeMillis()
     if (ph.phoneScreen.acquired && surface() != WEB) phone?.screen?.let { phoneRuntime.awaitUserPick(it, taskGate, w) }
-    // 等关卡期间发生过锁屏周期:按旧屏幕准备好的动作作废,执行入口换成说明结果喂回模型
+    // 等关卡期间发生过锁屏周期:按旧屏幕准备OK动作作废,执行入口Use成Speak明结果喂回Model
     if (taskGate.pass({ ph.phoneScreen.acquired && surface() != WEB }, w))
         throw com.wangzan101.vexia_zovex.core.safety.gate.ScreenRecoveryRequired()
 }
@@ -82,8 +82,8 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
     val promptHook = t.promptHook
     val tools = t.tools
 
-    // 开局的小应用索引(设计稿 §10.2):用户在场的来源列全部、数据来源的 Run 只列它自己那个;绑定了小应用的对话后面接它的名片。
-    // 定时、条件检查不给(子任务的循环在 RunToolStage 里另建,也不给);读不出来就当没有,不挡任务
+    // 开局的Mini apps索引(设计稿 §10.2):User在场的Source列All", "Data source的 Run 只列它自己那个;绑定了Mini apps的Conversations后面接它的名片。
+    // Scheduled", "条件检查不给(子任务的循环在 RunToolStage 里另建,也不给);读不出来就当None,不挡任务
     val miniAppIndex = if (com.wangzan101.vexia_zovex.miniapp.MiniApps.indexWanted(provenance.origin, runSpec.miniappScope, conditionCheck)) {
         withContext(Dispatchers.IO) {
             runCatching { com.wangzan101.vexia_zovex.miniapp.MiniApps.get(service).index(goal, conversationId, runSpec.miniappScope) }
@@ -91,7 +91,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         }
     } else null
 
-    // 主模型的备援来自开局那一份快照；运行中改设置只影响下一次任务。
+    // Main model的备援From开局那一份Fast照；运行MediumChange a setting只影响Down一次任务。
     val chainModels = m.mainFallbacks
     val agent = AgentLoop(
         model, tools,
@@ -99,7 +99,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         promptTransform = { promptHook.transform(it) },
         gate = stepGate(ph, taskGate) { dispatcher?.surface }, knowledge = knowledge, screenMaps = memoryRuntime.screenMaps(), sink = sink, trace = trace, installedApps = { apps },
         appKinds = com.wangzan101.vexia_zovex.cap.phone.SystemAppKinds(service),
-        // 选渠道用的事实:装了哪些 App、在 Vexia Zovex 里登录过哪些网站、有没有内置浏览器(不是主人在说话时不给)
+        // 选渠道用的事实:装了哪些 App", "在 Vexia Zovex 里Sign in过哪些网站", "有NoneBuilt-in browser(不是主人在Talk时不给)
         channelFacts = if (guest) null else suspend {
             val registry = WebSites.registry(service)
             ChannelFacts(
@@ -112,8 +112,8 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         maxSteps = env.evalHooks.maxSteps ?: runSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
         reviewFinalAnswer = false,
         inputTimeoutMs = TaskService.INPUT_TIMEOUT_MS,
-        // 询问 / 自主:询问时付款、打电话、卸载清空先问(确认关卡和 request_confirmation);自主时这些也不问。
-        // 开工时询问、中途换成自主的,下一步起不再问;开工时自主的,换成询问留给下一个任务
+        // 询问 / 自主:询问时Pay", "打Phone", "UninstallClear先问(确认关卡和 request_confirmation);自主时这些也不问。
+        // 开工时询问", "Medium途Use成自主的,Next起不再问;开工时自主的,Use成询问留给Next match任务
         confirmations = t.runApproval.gate(),
         approvals = t.runApproval,
         autonomous = t.runApproval.startedAutonomous,
@@ -128,12 +128,12 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         confirmTimeoutMs = TaskService.CONFIRM_TIMEOUT_MS,
         selfPackage = service.packageName,
         flags = speed,
-        // 只在 lightSteps 打开、轻量模型能调工具且与主模型不是同一份配置或同一个模型组时生效
+        // 只在 lightSteps Open", "Light model能调Tools且与Main model不是同一份Configuringor同一个Model groups时Worked
         modelFallbacks = chainModels,
         router = routedLight?.let { ModelRouter(model, it, fallbacks = lightFallbacks) },
-        // 规划任务阶段用轻量模型(阶段只给手机上的 UI 任务),没配用主模型
+        // 规划任务阶段用Light model(阶段只给PhoneUp的 UI 任务),没配Use main model
         stagePlanner = light,
-        // 选路线是辅助判断:用轻量模型,没配用主模型
+        // 选路线是辅助判断:用Light model,没配Use main model
         routes = if (speed.replay) RouteMatcher(light ?: model, routeStore, knowledge, decision) { detail ->
             sink.event(RunEvent.State(System.currentTimeMillis(), "jev_route", detail))
         } else null,
@@ -144,14 +144,14 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         streamReplies = true,
         stages = chipStages.takeIf { Build.VERSION.SDK_INT >= 36 && provenance.origin == RunOrigin.Ui },
         userScreens = userScreens,
-        // 同一网站、App 里连着联系别人、提交:只在用户选了慢一些的操作节奏的地方隔一段随机的时间,「快」不另等
+        // 同一网站", "App 里连着联系别人", "Submit:只在User选了慢一些的Operating pace的地方隔一段随机的Time,「Fast」不另等
         outwardPacing = ph.pace.outwardPacing(),
         personaLabel = personaLabel,
     )
     loop = agent
     liveFeed = agent.events.subscribe(liveEvents)
     mcpExternalId?.let { mcpEvents = (service.application as VexiaZovexApp).remoteTasks.attach(it, agent.events) }
-    // 收尾和学习都是主循环之外的一次性调用:带上各自的备援链和重试
+    // 收尾和学习都是主循环之外的一次性Calls:带Up各自的备援链和Retry
     kit = LearnKit(switches, memory, utterances, tools, agent, catalog, knowledge,
         RetryingChatModel(listOf(model) + m.mainFallbacks), light?.let { RetryingChatModel(listOf(it) + lightFallbacks) },
         runRecords, agent.flags.replay, priorTurns)
@@ -164,7 +164,7 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
     val tools = t.tools
     suspend fun <T> io(fallback: T, call: () -> T): T =
         withContext(Dispatchers.IO) { runCatching(call).getOrDefault(fallback) }
-    // 接管期间才订阅主屏的无障碍事件:平时没人订阅,服务不复制事件
+    // 接管期间才订阅主屏的None障碍事件:平时没人订阅,Server不Copy事件
     var counter: HandoverActivityCounter? = null
     var counting: Job? = null
     val handover = Takeover(object : TakeoverPort {
@@ -199,7 +199,7 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
         override fun watchInput(packageName: String) {
             counting?.cancel()
             val c = HandoverActivityCounter(packageName).also { counter = it }
-            // 立即订阅:接着发生的第一下操作不能漏
+            // 立即订阅:接着发生的第一DownActions不能漏
             val a11y = phone?.a11y ?: return
             counting = side.launch(start = CoroutineStart.UNDISPATCHED) {
                 a11y.eventsFor(Display.DEFAULT_DISPLAY).collect { e ->
@@ -221,9 +221,9 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
         override suspend fun resume(result: HandBack) { inbox.send(RunInput.HandBack(result)) }
         override fun cancel() { inbox.cancel() }
 
-        // 网页界面:把当前标签(同一个页面)拿到主屏的接管界面;手机界面返回 null,走挪任务
+        // Web界面:把Current标签(同一个页面)拿到主屏的接管界面;Phone界面Back null,走挪任务
         override suspend fun showWeb(reason: String, key: Int): Boolean? {
-            // 没打开过网页就不会在网页界面上
+            // 没Open过Web就不会在Web界面Up
             val w = webStack ?: return null
             if (tools.surface != WEB) return null
             val message = takeoverMessage(runState._state.value)
@@ -247,7 +247,7 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
             val previous = runState._state.value as? TaskState.Running
             if (it is TaskState.Running && previous != null && previous.preview != it.preview &&
                 previous.copy(preview = it.preview) == it) {
-                // 文字增量只刷新聊天；通知、接管和设备唤醒不需要每个 token 都重跑。
+                // Text增量只RefreshChat；Notifications", "接管和Device唤醒不需要每个 token 都重跑。
                 synchronized(runState.publishLock) { if (!runState.ended) runState.setState(it) }
                 return@collect
             }
@@ -257,7 +257,7 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
             env.evalHooks.decisionFor(it)?.let { approved -> agent.answerConfirmation(approved) }
         }
     }
-    // 别的任务的接管进出队时,本任务的接管通知要跟着换(排到最前、或后面多了一个)
+    // 别的任务的接管进出队时,本任务的接管Notifications要跟着Use(排到最前", "or后面多了一个)
     side.launch { service.takeoverQueue.changes.collect { service.refreshNotifications(this@assembleTakeover) } }
     side.launch {
         combine(handover.stage, handover.problem) { stage, _ -> stage }.collect {
@@ -268,15 +268,15 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
 }
 
 /**
- * 向机主提问(拨号、重置清空的同意)发到哪:渠道任务问那段对话;定时任务问建计划的那段对话,没有就问机主绑定的渠道
- * (最近用过的那个);都没有、或是手机上的任务时为 null(在手机上问,定时任务这时问不到人)。
+ * 向机主提问(拨号", "ResetClear的Approve)发到哪:渠道任务问那段Conversations;Scheduled task问建计划的那段Conversations,None就问机主绑定的渠道
+ * (Last used的那个);都None", "or是PhoneUp的任务时为 null(在PhoneUp问,Scheduled task这时问不到人)。
  */
 internal fun TaskRun.askPeer(): com.wangzan101.vexia_zovex.core.run.ChannelPeer? = channelPeer ?: if (provenance.origin == RunOrigin.Trigger) {
     val app = service.application as VexiaZovexApp
     runCatching { app.channels.ownerTargets(com.wangzan101.vexia_zovex.channel.ChannelActivity.lastActive(app)).firstOrNull() }.getOrNull()
 } else null
 
-/** 网页接管界面的按钮 → 任务服务的动作,带着这次等待的编号和任务编号(多个任务同时跑时只作用于这一个)。 */
+/** Web接管界面的按钮 → 任务Server的动作,带着这次Wait的编号和任务编号(多个任务同时跑时只作用于这一个)。 */
 private fun webTakeoverActions(context: Context, waitKey: Int, runKey: String?): (WebHandover.Action) -> Unit = { action ->
     when (action) {
         WebHandover.Action.HandBack, WebHandover.Action.Done -> TaskService.handBack(context, waitKey, runKey)

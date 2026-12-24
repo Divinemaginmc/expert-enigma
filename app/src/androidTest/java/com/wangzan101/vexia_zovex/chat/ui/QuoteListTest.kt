@@ -13,7 +13,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 输入框上方的待发引用列表:每条一条(引文 + 批注框 + 删除),删除回调带下标。 */
+/** Input框Up方的待发Quoted列表:每条一条(引文 + 批注框 + Delete),Delete回调带Down标。 */
 @RunWith(AndroidJUnit4::class)
 class QuoteListTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()

@@ -19,10 +19,10 @@ import java.net.UnknownHostException
 import java.util.Base64
 
 /**
- * 「提交任务 → 轮询 → 拿下载地址」这一类视频接口的共同流程;各家只写怎么提交、怎么读任务号、怎么查、怎么读状态。
+ * 「Submit任务 → 轮询 → 拿DownloadAddress」这一类VideoAPI type的共同流程;各家只写怎么Submit", "怎么读任务号", "怎么查", "怎么读Status。
  *
- * 计费安全和 [ArkSeedanceModel] 一样:提交不自动重发(连接失败不重试);请求发出后连接断了抛 [VideoModelError.Unconfirmed];
- * 轮询有总时限,偶发的网络 / 5xx / 限流容忍几次。这几家的文档都没有取消任务的接口,本地放弃时任务在服务商那边照样跑完。
+ * 计费安全和 [ArkSeedanceModel] 一样:Submit不AutomaticResend(Connection failed不Retry);请求Send后Connection断了抛 [VideoModelError.Unconfirmed];
+ * 轮询有总时限,偶发的网络 / 5xx / 限流容忍几次。这几家的文档都NoneCancel task的API type,本地Discard时任务在Providers那边照样跑完。
  */
 abstract class AsyncVideoModel(
     protected val endpoint: VideoEndpoint,
@@ -42,22 +42,22 @@ abstract class AsyncVideoModel(
         data class Waiting(val stage: VideoJobStage?) : Poll
     }
 
-    /** 提交请求;[key] 已经取好。 */
+    /** Submit请求;[key] 已经取OK。 */
     protected abstract fun submitRequest(request: VideoRequest, key: String): Request
 
-    /** 从提交的回复里读任务号。 */
+    /** 从Submit的Reply里读任务号。 */
     protected abstract fun jobIdOf(body: JsonObject): String?
 
     /** 查一次任务的请求。 */
     protected abstract fun pollRequest(jobId: String, key: String): Request
 
-    /** 读查询结果;成功后要再查一步才有地址的(MiniMax 的文件)在 [resolve] 里做。 */
+    /** 读查询结果;OK后要再查一步才有Address的(MiniMax 的Files)在 [resolve] 里做。 */
     protected abstract fun pollOf(body: JsonObject): Poll
 
-    /** 成功后把服务商给的结果变成能下载的地址;多数家就是它本身。 */
+    /** OK后把Providers给的结果变成能Download的Address;多数家就是它本身。 */
     protected open suspend fun resolve(done: String, key: String): String = done
 
-    /** 回复是 200 但服务商在 body 里报错(MiniMax 的 base_resp):返回错误原因,没有为 null。 */
+    /** Reply是 200 但Providers在 body 里报错(MiniMax 的 base_resp):Back错误原因,None为 null。 */
     protected open fun bodyError(body: JsonObject): String? = null
 
     override suspend fun generate(request: VideoRequest, onProgress: suspend (VideoJobStage) -> Unit): VideoOutput {
@@ -128,7 +128,7 @@ abstract class AsyncVideoModel(
     private fun parse(body: String): JsonObject =
         runCatching { json.parseToJsonElement(body).jsonObject }.getOrElse { throw VideoModelError.BadResponse("bad response") }
 
-    // ---- 各家共用的小工具 ----
+    // ---- 各家共用的SmallTools ----
 
     protected fun post(url: String, key: String, body: JsonObject, extra: Map<String, String> = emptyMap()): Request =
         Request.Builder().url(url).apply { extra.forEach { (k, v) -> header(k, v) } }
@@ -148,7 +148,7 @@ abstract class AsyncVideoModel(
         private fun ModelError.transient(): Boolean =
             this is ModelError.Network || this is ModelError.RateLimited || (this is ModelError.Server && status >= 500)
 
-        /** 沿 [path] 往下取字符串;数组取第一个。 */
+        /** 沿 [path] 往Down取字符串;数组取第一个。 */
         internal fun JsonElement?.at(vararg path: String): String? {
             var cur: JsonElement? = this
             for (p in path) {
@@ -159,7 +159,7 @@ abstract class AsyncVideoModel(
             return (cur as? JsonPrimitive)?.contentOrNull
         }
 
-        /** 地址的 scheme + host(+ 端口),各家任务接口挂在根上、不在兼容地址的路径下。 */
+        /** Address的 scheme + host(+ Port),各家任务API type挂在根Up", "不在兼容Address的路径Down。 */
         internal fun origin(baseUrl: String): String {
             val u = baseUrl.trim().toHttpUrlOrNull() ?: return baseUrl.trimEnd('/')
             return u.newBuilder().encodedPath("/").query(null).build().toString().trimEnd('/')

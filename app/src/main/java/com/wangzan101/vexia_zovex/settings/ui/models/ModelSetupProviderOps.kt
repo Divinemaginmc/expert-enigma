@@ -30,8 +30,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.wangzan101.vexia_zovex.chat.ui.isActive
 
-// 模型设置:刷新列表、换 Key、改备注与移除服务商
-/** 改这家的备注(见 [com.wangzan101.vexia_zovex.settings.Provider.nickname]);空的就是去掉。 */
+// ModelSettings:Refresh列表", "Use Key", "Change备注与RemoveProviders
+/** Change这家的备注(见 [com.wangzan101.vexia_zovex.settings.Provider.nickname]);空的就是去掉。 */
 fun ModelSetupViewModel.renameProvider(providerId: String, nickname: String?) {
     store.setProviderNickname(providerId, nickname)
     sync()
@@ -60,7 +60,7 @@ fun ModelSetupViewModel.saveProviderHeaders(
     }
 }
 
-/** 就地修改这家的接口地址；改好后取消旧的列表请求并按新地址重新拉取。 */
+/** 就地修Change这家的Endpoint；ChangeOK后Cancel旧的列表请求并按NewAddress重New拉取。 */
 fun ModelSetupViewModel.updateBaseUrl(providerId: String, baseUrl: String): BaseUrlUpdate {
     val result = store.updateProviderBaseUrl(providerId, baseUrl)
     if (result == BaseUrlUpdate.Updated) {
@@ -71,7 +71,7 @@ fun ModelSetupViewModel.updateBaseUrl(providerId: String, baseUrl: String): Base
     return result
 }
 
-/** 重新列一次这个服务商的模型并记下;失败时记下原因。 */
+/** 重New列一次这个Providers的Model并Remember;Error时Remember原因。 */
 fun ModelSetupViewModel.refresh(providerId: String) {
     val p = store.provider(providerId) ?: return
     if (refreshJobs[providerId]?.isActive == true) return
@@ -88,12 +88,12 @@ fun ModelSetupViewModel.refresh(providerId: String) {
     }
 }
 
-/** 选择页、服务商页打开时:还没记住列表的服务商列一次。 */
+/** Choose页", "Providers页Open时:还没记住列表的Providers列一次。 */
 fun ModelSetupViewModel.ensureListed() {
     _state.value.providers.filter { it.models == null && _state.value.listing[it.id] == null && listable(it) }.forEach { refresh(it.id) }
 }
 
-/** 退出了登录的列不了模型,等再登录。 */
+/** 退出了Sign in的列不了Model,等再Sign in。 */
 internal fun ModelSetupViewModel.listable(p: Provider) = if (p.signIn != null) store.hasKey(p.id) else when (p.kind) {
     ProviderConfig.Kind.ChatGpt -> store.chatGptSession(p.id)?.signedIn == true
     ProviderConfig.Kind.Xai -> store.accountSession(p.id)?.signedIn == true
@@ -101,7 +101,7 @@ internal fun ModelSetupViewModel.listable(p: Provider) = if (p.signIn != null) s
 }
 
 /**
- * 换 Key,然后用新 Key 重新列一次模型。零宽先去掉;换行和其它放不进请求头的字符不保存、不列模型。
+ * Use Key,然后用New Key 重New列一次Model。零宽先去掉;Use行和其它放不进Request headers的字符不Save", "不列Model。
  */
 fun ModelSetupViewModel.changeKey(providerId: String, apiKey: String) {
     val k = headerKey(apiKey) ?: return
@@ -155,27 +155,27 @@ fun ModelSetupViewModel.removeProviderKey(providerId: String, keyToRemove: Strin
     }
 }
 
-/** 让这家被上游拒绝过的 Key 重新参与轮换:不马上发请求,轮到它们时再试;池里的状态变了,界面跟着更新。 */
+/** 让这家被Up游Refuse过的 Key 重New参与轮Use:不马Up发请求,轮到它们时再试;池里的Status变了,界面跟着Update。 */
 fun ModelSetupViewModel.reactivateProviderKeys(providerId: String) {
     store.reactivateProviderKeys(providerId)
     sync()
 }
 
-/** 删服务商前预览它名下的语音模型能力引用;删除面板靠它说清影响。 */
+/** 删Providers前Preview它名Down的Speech modelsCapabilitiesQuoted;Delete面板靠它Speak清影响。 */
 fun ModelSetupViewModel.providerVoiceUsage(providerId: String): List<com.wangzan101.vexia_zovex.voice.model.VoiceModelRef> =
     voiceAccounts?.providerVoiceUsage(providerId) ?: emptyList()
 
-/** 删掉服务商和它的 Key;用着它的用途退回默认,依赖它的语音模型一并清掉。 */
+/** 删掉Providers和它的 Key;用着它的Roles退回Default,依赖它的Speech models一并清掉。 */
 fun ModelSetupViewModel.removeProvider(providerId: String) {
     scope.launch {
         withContext(io) {
-            // ChatGPT 的先在服务端注销登录,再删
+            // ChatGPT 的先在Server端注销Sign in,再删
             when (store.provider(providerId)?.kind) {
                 ProviderConfig.Kind.ChatGpt -> store.signOutChatGpt(providerId)
                 ProviderConfig.Kind.Xai -> store.signOutAccount(providerId)
                 else -> Unit
             }
-            // OpenRouter 授权来的 Key 随服务商一起删;OpenRouter 那边的 Key 要用户自己到 Keys 页面删
+            // OpenRouter Grant来的 Key 随Providers一起删;OpenRouter 那边的 Key 要User自己到 Keys 页面删
             store.removeProvider(providerId)
             voiceAccounts?.deleteProviderWithVoiceUsage(providerId) { store.configById(it) != null }
         }

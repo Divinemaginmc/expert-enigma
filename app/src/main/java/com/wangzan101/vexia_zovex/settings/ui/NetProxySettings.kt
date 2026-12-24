@@ -26,8 +26,8 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * 设置 › 网络代理 的文案(纯函数,便于测试)。地址只写协议、主机、端口,不带账号密码(这一行随时看得到)。
- * 只在设置首页这一处改;文件与计算环境页那一行只是引过来看。
+ * Settings › Network proxy 的文案(纯函数,便于Test)。Address只写协议", "主机", "Port,Don’t sendAccountPassword(这一行随时看得到)。
+ * 只在Settings首页这一处Change;Files与计算环境页那一行只是引过来看。
  */
 object NetProxyCopy {
     val TITLE: String get() = tr(R.string.net_proxy)
@@ -35,12 +35,12 @@ object NetProxyCopy {
     val HINT: String get() = tr(R.string.net_proxy_hint)
     val INVALID: String get() = tr(R.string.net_proxy_invalid)
 
-    /** 高级那一行右边:没设写「未设置」,设了写地址。 */
+    /** Advanced那一行Right边:没设写「Not set」,设了写Address。 */
     fun value(proxy: String): String = NetProxyStore.display(proxy).ifEmpty { tr(R.string.settings_not_set) }
 
     /**
-     * 那一行下面的说明:平时不写;只给容器用的写法、浏览器用不上时照实说。
-     * [browser] 为空表示还没查出浏览器这边的情况。
+     * 那一行Down面的Speak明:平时不写;只给容器用的写法", "Browser用不Up时照实Speak。
+     * [browser] 为空表示还没查出Browser这边的情况。
      */
     fun subtitle(proxy: String, browser: WebProxy.Mode?): String? {
         val address = ProxyAddress.parse(proxy)
@@ -53,7 +53,7 @@ object NetProxyCopy {
     }
 }
 
-/** 改网络代理:一个输入框,空着表示不用;写得不对时就地说怎么写,不存。 */
+/** ChangeNetwork proxy:一个Input框,空着表示None;写得不对时就地Speak怎么写,不存。 */
 @Composable
 fun NetProxyDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var text by remember { mutableStateOf(initial) }

@@ -18,29 +18,29 @@ import com.wangzan101.vexia_zovex.settings.FeatureFlags
 import com.wangzan101.vexia_zovex.task.TaskService
 
 /**
- * 导入备份后「关闭 Vexia Zovex」:恢复的数据要等进程重开才生效。这里收起胶囊,停掉任务、电脑连接、渠道和几个前台服务,
- * 关掉 Vexia Zovex 的每一格任务、收掉通知,最后结束进程。不留任何标记,用户下次打开就是正常启动。
+ * Import backup后「Turn off Vexia Zovex」:Restore的Data要等进程重开才Worked。这里Collapse胶囊,停掉任务", "Computer connection", "渠道和几个前台Server,
+ * 关掉 Vexia Zovex 的每一格任务", "收掉Notifications,LastUntil进程。不留任何Mark,UserDown次Open就是Works启动。
  */
 object VexiaZovexRestart {
     private val handler = Handler(Looper.getMainLooper())
 
-    /** 界面在前台时传 Activity(顺带关掉这一屏)。过 [EXIT_DELAY_MS] 再清一遍通知并结束进程,留一点时间让服务停下来的善后做完。 */
+    /** 界面在前台时传 Activity(顺带关掉this screen)。过 [EXIT_DELAY_MS] 再清一遍Notifications并Until进程,留一点Time让ServerStop来的善后做完。 */
     fun closeForRestore(context: Context) {
         val app = context.applicationContext as VexiaZovexApp
         stopAll(app)
         (context as? Activity)?.finishAndRemoveTask()
-        // 小应用各占一格任务:留在最近任务里的话,进程结束后它顶到最前,系统会为它把 Vexia Zovex 又拉起来
+        // Mini apps各占一格任务:留在Recent任务里的话,进程Until后它顶到最前,系统会为它把 Vexia Zovex 又拉起来
         runCatching { closeAllTasks(app.getSystemService(ActivityManager::class.java).appTasks) { it.finishAndRemoveTask() } }
         runCatching { app.getSystemService(NotificationManager::class.java)?.cancelAll() }
         handler.postDelayed({
-            // 服务停下来时可能又发了一条「任务已中断」;收干净再走
+            // ServerStop来时可能又发了一条「任务已Interrupt」;收干净再走
             runCatching { app.getSystemService(NotificationManager::class.java)?.cancelAll() }
             Process.killProcess(Process.myPid())
         }, EXIT_DELAY_MS)
     }
 
     private fun stopAll(app: VexiaZovexApp) {
-        // 浮层挂在无障碍服务上,进程结束前也可能还活着:先当场拆掉,别等进程
+        // 浮层挂在Accessibility serviceUp,进程Until前也可能还活着:先当场拆掉,别等进程
         runCatching { app.capsule.stopNow() }
         CallStandbyRecoveryJob.reconcile(app, authorized = false)
         runCatching { RuntimePreparer.stop(app) }
@@ -55,7 +55,7 @@ object VexiaZovexRestart {
         runCatching { app.stopService(Intent(app, ChatGptSignInService::class.java)) }
     }
 
-    /** 给停服务、写对话留一点时间;用户看上去是点了就关,不会有明显停顿。 */
+    /** 给停Server", "写Conversations留一点Time;User看Up去是点了就关,不会有明显停顿。 */
     private const val EXIT_DELAY_MS = 800L
 }
 

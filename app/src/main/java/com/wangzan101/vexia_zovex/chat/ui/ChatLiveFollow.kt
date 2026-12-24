@@ -17,7 +17,7 @@ import com.wangzan101.vexia_zovex.chat.ui.ChatReduce.rows
 import com.wangzan101.vexia_zovex.chat.ui.ChatReduce.state
 import com.wangzan101.vexia_zovex.settings.ui.models.refresh
 
-/** 跟着屏上这个对话的任务:状态、步骤、文件、插话的去向,切走时停到一边,切回来接上。 */
+/** 跟着屏Up这个Conversations的任务:Status", "步骤", "Files", "插话的去向,切走时停到一边,切回来接Up。 */
 internal class ChatLiveFollow(private val vm: ChatViewModel, private val session: ChatSession) {
     private var autoReadKey by session::autoReadKey
     private val _ui = session._ui
@@ -52,7 +52,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     private val clock = vm.clock
     private val autoRead = vm.autoRead
 
-    /** 开了自动朗读时读一条完成的回答;同一条只读一次。前台路径说完一句也走这里(见 [DeskChatOps])。 */
+    /** 开了AutomaticRead aloud时读一条Done的Answer;同一条Read only一次。前台路径Speak完一句也走这里(见 [DeskChatOps])。 */
     internal fun maybeAutoRead(ex: Exchange) {
         val status = ex.status as? ExchangeStatus.Done ?: return
         if (status.answer.isBlank()) return
@@ -63,7 +63,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
         vm.speak(status.answer)
     }
 
-    /** 把屏上这个对话正在跟的那一问一答停到一边(换到别的对话之前调用)。 */
+    /** 把屏Up这个Conversations正在跟的那一问一答停到一边(Use到别的Conversations之前Calls)。 */
     fun parkLive() {
         val ui = _ui.value
         val id = ui.conversationId ?: return
@@ -101,8 +101,8 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     }
 
     /**
-     * 插话的去向按编号改到它所在的那一问一答上(任务收尾后它可能已经不是在跟的那条)。
-     * 别处(悬浮胶囊)插给正在跟的任务的话,这里还没有的,挂到正在跟的那一问一答下面。
+     * 插话的去向按编号Change到它所在的那一问一答Up(任务收尾后它可能已经不是在跟的那条)。
+     * 别处(Floating capsule)插给正在跟的任务的话,这里None yet的,挂到正在跟的那一问一答Down面。
      */
     fun onSteers(list: List<SteerNote>) {
         val byId = list.associateBy { it.id }
@@ -172,11 +172,11 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     }
 
     /**
-     * 只收屏上这个对话的任务的状态;界面刚起来还没有对话时接上正在跑的那个(连同那个对话存下的轮次)。
-     * 服务换去显示别的对话的任务(别处刚开始了一个)时,这里正在跟的任务还在跑就让服务显示回来,不让它停在半路。
+     * 只收屏Up这个Conversations的任务的Status;界面刚起来None yetConversations时接Up正在跑的那个(连同那个Conversations存Down的轮次)。
+     * ServerUse去Show别的Conversations的任务(别处刚From了一个)时,这里正在跟的任务还在跑就让ServerShow回来,不让它停在半路。
      */
     fun onShown(conversationId: String, s: TaskState) {
-        // 删掉的对话的任务正在停下:不接到屏上
+        // 删掉的Conversations的任务正在Stop:不接到屏Up
         if (conversationId in _deleted.value) return
         val current = _ui.value.conversationId
         when {
@@ -200,14 +200,14 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     }
 
     /**
-     * 接上屏上这个对话正在跑的任务(不论从哪里开始的:这里、悬浮胶囊、定时任务)。没在跟时先摆好那一问一答
-     * (切走时停着的 [p],或按任务的原话新起一条),再让服务显示它,并按服务此刻对外的各项补齐。
+     * 接Up屏Up这个Conversations正在跑的任务(不论从哪里From的:这里", "Floating capsule", "Scheduled task)。没在跟时先摆OK那一问一答
+     * (切走时停着的 [p],or按任务的原话New起一条),再让ServerShow它,并按Server此刻对外的各项补齐。
      */
     fun follow(conversationId: String, p: Parked? = null) {
         val fresh = liveIndex < 0
         if (fresh) {
-            // 先把这个对话的那一问一答摆好,再让服务显示它:服务一换显示,状态可能当场就送进来(onShown),
-            // 那时这一问一答必须已经在,不然会另起一条没有原话的
+            // 先把这个Conversations的那一问一答摆OK,再让ServerShow它:Server一UseShow,Status可能当场就送进来(onShown),
+            // 那时这一问一答必须已经在,不然会另起一条None原话的
             val live = p?.exchange ?: Exchange(runGoal(conversationId).orEmpty(), emptyList(), ExchangeStatus.Working, live = true, startedAt = clock())
             screenSeen = p?.screenSeen ?: false
             pipClosed = p?.pipClosed ?: false
@@ -219,9 +219,9 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
         }
         actions.show(conversationId)
         val shown = shownTask.value?.takeIf { it.first == conversationId } ?: return
-        // 正在跟的那一问一答不拿服务里已收尾的状态去结束它(那可能是上一个任务的)
+        // 正在跟的那一问一答不拿Server里已收尾的Status去Until它(那可能是Previous match任务的)
         if (!fresh && !shown.second.active()) return
-        // 服务对外的这几项此刻都是这个任务的了:按它们补齐(状态流只在变化时送,切过来不一定再送一次)
+        // Server对外的这几项此刻都是这个任务的了:按它们补齐(Status流只在变化时送,切过来不一定再送一次)
         if (!screenSeen && screenOpen.value) screenSeen = true
         _ui.update { it.copy(takeoverStage = takeoverStage.value) }
         onSharedFiles(sharedFiles.value)
@@ -235,8 +235,8 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     }
 
     /**
-     * 对话页重新看得见时(回到前台、从别的页面回来):别处存进屏上这个对话的轮次补上;
-     * 这个对话有任务在跑(从悬浮胶囊、定时任务开始的)而这里没在跟,或服务显示的换成了别的任务,就接上它。
+     * Conversations页重New看得见时(回到前台", "从别的页面回来):别处存进屏Up这个Conversations的轮次补Up;
+     * 这个Conversations有任务在跑(从Floating capsule", "Scheduled taskFrom的)而这里没在跟,orServerShow的Use成了别的任务,就接Up它。
      */
     fun refresh() {
         val id = _ui.value.conversationId ?: return
@@ -246,25 +246,25 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     }
 
     /**
-     * 存储里这个对话变了(别处跑完存进一轮、改了某一轮):屏上按存下的那份重排。这里跟过的那几轮按运行编号认
-     * (没有编号的按原话),用这里的那份(带步骤和用时),不重复;没存进去的文字回复按发言时刻插回去,正在跟的任务留在最后。
+     * 存储里这个Conversations变了(别处跑完存进一轮", "Change了某一轮):屏Up按存Down的那份重排。这里跟过的那几轮按运行编号认
+     * (None编号的按原话),用这里的那份(带步骤和Time taken),不重复;没存进去的TextReply按发言时刻插回去,正在跟的任务留在Last。
      */
     fun syncSaved(conversationId: String) = syncSaved(conversationId, session.saved(conversationId))
 
-    /** [stored] 是这个对话存下的条目(可以先在后台读好),和屏上正在跟的合并。 */
+    /** [stored] 是这个Conversations存Down的条目(可以先在Background读OK),和屏Up正在跟的合并。 */
     fun syncSaved(conversationId: String, stored: List<Exchange>) {
         _ui.update { ui ->
             if (ui.conversationId != conversationId) return@update ui
             val live = ui.exchanges.getOrNull(liveIndex)
             val tracked = ui.exchanges.filterIndexed { i, ex -> ex.live && i != liveIndex }.toMutableList()
-            // 从最近的往前配:同一句原话说过好几次时,配上的是最近那次
+            // 从Recent的往前配:同一句原话Speak过OK几次时,配Up的是Recent那次
             val merged = stored.asReversed().map { s ->
                 val mine = tracked.lastOrNull { if (s.runId != null) it.runId == s.runId else it.runId == null && it.goal == s.goal }
                     ?: return@map s
                 tracked.remove(mine)
-                // 停止后补上的交代记在存下的那份里
+                // Stop后补Up的交代记在存Down的那份里
                 val m = if (mine.status is ExchangeStatus.Cancelled && s.status is ExchangeStatus.Cancelled && s.status.summary != null) mine.copy(status = s.status) else mine
-                // 留页的记录(留下的站点、后来关掉的原因)也只在存下的那份里
+                // 留页的Records(留Down的站点", "后来关掉的原因)也只在存Down的那份里
                 val k = if (s.keptPage != null) m.copy(keptPage = s.keptPage, keptPageClosed = s.keptPageClosed) else m
                 if (k.goal.isEmpty()) k.copy(goal = s.goal) else k
             }.asReversed()
@@ -277,13 +277,13 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
 
     fun onState(s: TaskState) {
         if (liveIndex < 0) {
-            // 任务不是从这里开始的(比如界面重建前就在跑):接着显示,只是没有用户那句话
+            // 任务不是从这里From的(比如界面重建前就在跑):接着Show,只是NoneUser那句话
             if (!s.active()) return
             screenSeen = screenOpen.value
             pipClosed = false
             _ui.update {
                 liveIndex = it.exchanges.size
-                // 原话、文件按对话取:这条状态属于屏上这个对话的任务
+                // 原话", "Files按Conversations取:这条Status属于屏Up这个Conversations的任务
                 val goal = it.conversationId?.let(runGoal).orEmpty()
                 val files = if (session.ownTask()) sharedFiles.value else emptyList()
                 val audios = if (session.ownTask()) generatedAudios.value else emptyList()
@@ -300,11 +300,11 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
             val old = ui.exchanges[liveIndex]
             val ex = reduce(withGoal(old, ui.conversationId), s, appLabel, toolLabels::label).let {
                 if (it.status.active() || !old.status.active()) {
-                    // 跑的时候就挂上这个对话的任务的编号,「运行过程」当场可用;结束那一下仍走下面那一支
+                    // 跑的时候就挂Up这个Conversations的任务的编号,「How it went」当场Ready;Until那一Down仍走Down面那一支
                     val live = if (it.status.active() && it.runId == null) ui.conversationId?.let(liveRunId) else null
                     if (live != null) it.copy(runId = live) else it
                 }
-                // 收尾时还没交到任务手里的插话:服务把它当成这个对话的下一件事
+                // 收尾时还没交到任务手里的插话:Server把它当成这个Conversations的Down一件事
                 else session.withSummarizing(session.withNotes(it.copy(runId = endedRunFor(ui.conversationId), elapsedMs = elapsedOf(old),
                     steers = it.steers.map { n -> if (n.state.unconsumed) n.copy(state = SteerState.Next) else n }), runNotes.value))
             }
@@ -322,7 +322,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
         _ui.value.exchanges.getOrNull(liveIndex)?.let(::maybeAutoRead)
         if (!s.active() && s != TaskState.Idle) {
             liveIndex = -1
-            // 这一轮可能已先一步存进对话、补到了屏上:按运行编号并成一条
+            // 这一轮可能已先一步存进Conversations", "补到了屏Up:按运行编号并成一条
             _ui.value.conversationId?.let(::syncSaved)
             if (s is TaskState.Succeeded) {
                 lingerJob = scope.launch {
@@ -333,7 +333,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
         }
     }
 
-    /** 正在跟的那一问一答还没有原话(接上别处开始的任务时它还没登记):按屏上这个对话的任务补上。 */
+    /** 正在跟的那一问一答None yet原话(接Up别处From的任务时它还没登记):按屏Up这个Conversations的任务补Up。 */
     fun fillGoal() = _ui.update { ui ->
         val ex = ui.exchanges.getOrNull(liveIndex) ?: return@update ui
         val filled = withGoal(ex, ui.conversationId)
@@ -348,7 +348,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     private fun elapsedOf(ex: Exchange): Long? = ex.startedAt.takeIf { it > 0 }?.let { (clock() - it).coerceAtLeast(0) }
 
     private fun endedRunFor(conversationId: String?): String? {
-        // 没有对话编号(接上界面重建前就在跑的任务)时只能用显示中的那个
+        // NoneConversations编号(接Up界面重建前就在跑的任务)时只能用ShowMedium的那个
         val byConversation = endedRunIds ?: return endedRunId.value
         return if (conversationId == null) endedRunId.value else byConversation.value[conversationId]
     }
@@ -360,8 +360,8 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
             is ExchangeStatus.Failed, is ExchangeStatus.Cancelled -> PipUi()
             else -> {
                 val needs = st.needsUser()
-                // 只有接管刚开始时自动展开(提问、暂停要让输入框和卡片按钮留在眼前);接管结束时收起;
-                // 同一次接管里用户收起后不再弹开
+                // 只有接管刚From时AutomaticExpand(提问", "Pause要让Input框和卡片按钮留在眼前);接管Until时Collapse;
+                // 同一次接管里UserCollapse后不再弹开
                 val takeover = st is ExchangeStatus.NeedsTakeover
                 val wasTakeover = before is ExchangeStatus.NeedsTakeover
                 val expanded = when {

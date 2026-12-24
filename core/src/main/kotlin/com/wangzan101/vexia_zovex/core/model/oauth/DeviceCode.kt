@@ -17,8 +17,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * 给用户看的设备码:用户码、验证页、有效期和轮询间隔。设备码本身不在这里,不进界面、不进日志。
- * [verificationUriComplete] 已经带上用户码,主机必须在允许名单里才会用;否则用 [verificationUri]。
+ * 给User看的Device码:User码", "Verify页", "Valid for和轮询Interval。Device码本身不在这里,不进界面", "不进日志。
+ * [verificationUriComplete] 已经带UpUser码,主机必须在Allow名单里才会用;否则用 [verificationUri]。
  */
 data class DeviceChallenge(
     val userCode: String,
@@ -28,13 +28,13 @@ data class DeviceChallenge(
     val intervalSec: Long,
 )
 
-/** 一次设备码授权。设备码只留给轮询,不提供给界面。 */
+/** 一次Device码Grant。Device码只留给轮询,不提供给界面。 */
 class DeviceGrant internal constructor(
     val challenge: DeviceChallenge,
     internal val deviceCode: String,
 )
 
-/** 轮询一次的结果。错误里只有代码,没有响应正文(正文里可能夹着令牌)。 */
+/** 轮询一次的结果。错误里只有代码,Not responding正文(正文里可能夹着令牌)。 */
 sealed interface DevicePoll {
     data object Pending : DevicePoll
     data object SlowDown : DevicePoll
@@ -44,8 +44,8 @@ sealed interface DevicePoll {
 }
 
 /**
- * RFC 8628 设备码:向 [deviceUrl] 要一组码,再向 [tokenUrl] 用设备码换令牌。
- * 两个地址的主机都必须在 [allowedHosts] 里,而且除了本机测试以外必须是 https;对不上就抛 [AccountSignInException],请求不发出去。
+ * RFC 8628 Device码:向 [deviceUrl] 要一组码,再向 [tokenUrl] 用Device码Use令牌。
+ * 两个Address的主机都必须在 [allowedHosts] 里,而且除了本机Test以外必须是 https;对不Up就抛 [AccountSignInException],请求不Send去。
  */
 class DeviceCodeClient(
     private val http: OkHttpClient,
@@ -75,7 +75,7 @@ class DeviceCodeClient(
             ?: throw AccountSignInException(AccountSignInFailure.Rejected, "no_user_code")
         val verify = root.str("verification_uri")?.takeIf { it.isNotEmpty() }
             ?: throw AccountSignInException(AccountSignInFailure.Rejected, "no_verification_uri")
-        // 验证页交给调用方按自己的主机名单核对后再打开,这里不发出去
+        // Verify页交给Calls方按自己的主机名单核对后再Open,这里不Send去
         val complete = root.str("verification_uri_complete")?.takeIf { it.isNotEmpty() }
         val expires = (root["expires_in"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 } ?: DEFAULT_EXPIRES_SEC
         val interval = (root["interval"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 } ?: DEFAULT_INTERVAL_SEC
@@ -85,7 +85,7 @@ class DeviceCodeClient(
         )
     }
 
-    /** 问一次。设备码只放在表单里,不出现在返回的错误里。 */
+    /** 问一次。Device码只放在表单里,不出NowBack的错误里。 */
     suspend fun poll(deviceCode: String): DevicePoll {
         val url = OauthUrls.check(tokenUrl, allowedHosts)
         val form = FormBody.Builder()
@@ -152,9 +152,9 @@ class DeviceCodeClient(
 }
 
 /**
- * 等到用户在浏览器里点完,或超时、拒绝、取消。轮询间隔按服务端说的来;[slow_down] 再加 5 秒(RFC 8628)。
- * 用户在浏览器里时 Vexia Zovex 在后台,网络可能一时不通:连着 [MAX_POLL_FAILURES] 次连不上才算失败,中间照常等下一轮。
- * [sleep] 测试里换成空等;真机用 [delay]。
+ * 等到User在Browser里点完,or超时", "Refuse", "Cancel。轮询Interval按Server端Speak的来;[slow_down] 再加 5 秒(RFC 8628)。
+ * User在Browser里时 Vexia Zovex 在Background,网络可能一时不通:连着 [MAX_POLL_FAILURES] 次连不Up才算Error,Medium间照常等Down一轮。
+ * [sleep] Test里Use成空等;真机用 [delay]。
  */
 suspend fun awaitDeviceGrant(
     grant: DeviceGrant,
@@ -192,7 +192,7 @@ suspend fun awaitDeviceGrant(
     throw AccountSignInException(AccountSignInFailure.TimedOut, "expired")
 }
 
-/** 只接受 https(本机测试除外)且主机在名单里的地址。用户信息(userinfo)一律拒绝。 */
+/** 只接受 https(本机Test除外)且主机在名单里的Address。User信息(userinfo)一律Refuse。 */
 object OauthUrls {
     fun check(url: String, allowedHosts: Set<String>): HttpUrl {
         if (!allowed(url, allowedHosts)) throw AccountSignInException(AccountSignInFailure.BadIssuer, "host")
@@ -208,7 +208,7 @@ object OauthUrls {
     }
 }
 
-/** 刷新令牌已不能再用。 */
+/** Refresh令牌已不能再用。 */
 internal val TERMINAL_REFRESH = setOf(
     "invalid_grant", "invalid_refresh_token", "token_expired", "refresh_token_expired",
     "refresh_token_invalidated", "refresh_token_reused",
@@ -217,6 +217,6 @@ internal val TERMINAL_REFRESH = setOf(
 private const val SLOW_DOWN_MS = 5_000L
 private const val MAX_POLL_FAILURES = 3
 
-/** 真机上等这么久再问下一次。默认参数用函数引用,避免编译器处理不了 lambda 里的挂起调用。 */
+/** 真机Up等这么久再问Down一次。Default参数用函数Quoted,避免编译器处理不了 lambda 里的SuspendCalls。 */
 internal suspend fun oauthSleep(ms: Long) = delay(ms)
 

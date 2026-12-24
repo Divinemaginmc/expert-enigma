@@ -12,8 +12,8 @@ import com.wangzan101.vexia_zovex.task.TaskService
 import com.wangzan101.vexia_zovex.task.replyStopped
 
 /**
- * 远程渠道进任务系统的统一入口:新消息起任务、回答提问、停止、暂停时的回复都走 [TaskService]
- * 和应用的任务状态。各渠道只交出自己的 [Channel] 和主人身份,不再各写一份同样的路由。
+ * Remote渠道进任务系统的统一入口:NewMessages起任务", "Answer提问", "Stop", "Pause时的Reply都走 [TaskService]
+ * 和Apply的任务Status。各渠道只交出自己的 [Channel] 和主人身份,不再各写一份同样的路由。
  */
 fun channelTaskGateway(context: Context, owners: OwnerIdentity, channel: () -> Channel): ChannelGateway {
     val app = context.applicationContext as VexiaZovexApp

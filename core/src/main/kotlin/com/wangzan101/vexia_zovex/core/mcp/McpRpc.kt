@@ -25,14 +25,14 @@ import java.util.Base64
 
 /**
  * MCP 的 JSON-RPC 处理(Streamable HTTP 传输,只回单个 JSON,不开 SSE 流)。两代协议都认:
- * 新一代每个请求自带版本和客户端能力(`_meta` 里的 `io.modelcontextprotocol/…`,并在 HTTP 头里重复一遍,两边要一致),
- * 没有握手和会话;老一代先 `initialize` 握手。服务端不发请求、不发通知,也不发会话编号,所以老一代也是无状态的。
- * 进到这里的请求已经过了 [RemoteAccess](令牌、来源、限流、路径)。
+ * New一代每个请求自带Versions和客户端Capabilities(`_meta` 里的 `io.modelcontextprotocol/…`,并在 HTTP 头里重复一遍,两边要一致),
+ * None握手和会话;老一代先 `initialize` 握手。Server端不发请求", "不发Notifications,也不发会话编号,所以老一代也是NoneStatus的。
+ * 进到这里的请求已经过了 [RemoteAccess](令牌", "Source", "限流", "路径)。
  */
 class McpRpc(
     private val tools: McpTools,
     private val serverVersion: String,
-    /** 每个过了门口、能读出来的请求:对方说自己是哪个客户端(没说时为空)。 */
+    /** 每个过了门口", "能读出来的请求:Other partySpeak自己是哪个客户端(没Speak时为空)。 */
     private val onRequest: (remote: java.net.InetAddress, clientName: String?) -> Unit = { _, _ -> },
 ) {
     fun handle(req: HttpRequest): HttpResponse {
@@ -50,7 +50,7 @@ class McpRpc(
         if (msg !is JsonObject || (msg["jsonrpc"] as? JsonPrimitive)?.contentOrNull != "2.0") return error(400, null, INVALID_REQUEST, "Not a JSON-RPC 2.0 message")
         val method = (msg["method"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         val id = msg["id"]
-        // 客户端发来的回应(我们不发请求,不会有)和通知:收下,不回内容
+        // 客户端发来的回应(我们不发请求,不会有)和Notifications:收Down,不回Content
         if (method == null) return if ("result" in msg || "error" in msg) HttpResponse.empty(202) else error(400, null, INVALID_REQUEST, "Missing method")
         if (id == null) {
             onRequest(req.remote, null)
@@ -70,7 +70,7 @@ class McpRpc(
         else legacy(req, id, method, params)
     }
 
-    /** 新一代:版本、方法、工具名在头里各写一遍,和正文对不上就拒绝;不认的版本列出认的。 */
+    /** New一代:Versions", "方法", "Tools名在头里各写一遍,和正文对不Up就Refuse;不认的Versions列出认的。 */
     private fun modern(req: HttpRequest, id: JsonElement, method: String, params: JsonObject, meta: JsonObject, version: String): HttpResponse {
         val headerVersion = req.header("mcp-protocol-version")
         if (headerVersion == null) return error(400, id, HEADER_MISMATCH, "Missing MCP-Protocol-Version header")
@@ -113,11 +113,11 @@ class McpRpc(
         return ok(id, complete)
     }
 
-    /** 老一代:先握手(选双方都认的版本),之后照常调用;不发会话编号。 */
+    /** 老一代:先握手(选双方都认的Versions),之后照常Calls;不发会话编号。 */
     private fun legacy(req: HttpRequest, id: JsonElement, method: String, params: JsonObject): HttpResponse {
         val headerVersion = req.header("mcp-protocol-version")
         if (headerVersion != null && method != "initialize" && headerVersion !in LEGACY_VERSIONS) {
-            // 头里写的是新一代的版本,正文却没带新一代必有的 _meta
+            // 头里写的是New一代的Versions,正文却没带New一代必有的 _meta
             return if (headerVersion in MODERN_VERSIONS) error(400, id, INVALID_PARAMS, "Missing _meta.$META_VERSION")
             else unsupported(id, headerVersion)
         }
@@ -151,7 +151,7 @@ class McpRpc(
         data class Bad(val message: String) : Call
     }
 
-    /** 工具名不认得、参数不是对象:协议错误。参数内容不对、任务找不到:工具执行出错(isError),交给对面的模型看着改。 */
+    /** Tools名不认得", "参数不是对象:协议错误。参数Content不对", "任务找不到:Tools执行Error(isError),交给对面的Model看着Change。 */
     private fun callTool(params: JsonObject, client: String?): Call {
         val name = (params["name"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return Call.Bad("params.name must be a string")
         if (!tools.has(name)) return Call.Bad("Unknown tool: $name")
@@ -205,12 +205,12 @@ class McpRpc(
         const val PATH = "/mcp"
         const val MODERN = "2026-07-28"
         val MODERN_VERSIONS = listOf(MODERN)
-        /** 新的在前;握手时对方要的不认就给第一个。 */
+        /** New的在前;握手时Other party要的不认就给第一个。 */
         val LEGACY_VERSIONS = listOf("2025-11-25", "2025-06-18", "2025-03-26")
 
         /**
-         * 新一代要求这些方法的完整结果带缓存提示(`ttlMs`、`cacheScope`),缺了客户端会拒收整个结果。
-         * 工具列表要看这台手机接没接设备能力,不是人人一样,所以只许同一令牌复用(private),新鲜 5 分钟。
+         * New一代要求这些方法的完整结果带缓存Notes(`ttlMs`", "`cacheScope`),缺了客户端会拒收整个结果。
+         * Tools列表要看This phone接没接DeviceCapabilities,不是人人一样,所以只许同一令牌复用(private),New鲜 5 分钟。
          */
         val CACHEABLE = setOf("server/discover", "tools/list")
         const val LIST_TTL_MS = 300_000L
@@ -235,14 +235,14 @@ class McpRpc(
             putJsonObject("error") { put("code", code); put("message", message) }
         }.toString())
 
-        /** 门口挡下的请求:HTTP 状态码说明白,正文是不带 id 的 JSON-RPC 错误。 */
+        /** 门口挡Down的请求:HTTP Status码Speak明白,正文是Don’t send id 的 JSON-RPC 错误。 */
         fun transportError(status: Int, message: String, headers: Map<String, String> = emptyMap()): HttpResponse =
             HttpResponse.json(status, buildJsonObject {
                 put("jsonrpc", "2.0")
                 putJsonObject("error") { put("code", INVALID_REQUEST); put("message", message) }
             }.toString(), headers)
 
-        /** 头里放不下的值写成 `=?base64?…?=`,比较前先解开。 */
+        /** 头里放不Down的Value写成 `=?base64?…?=`,比较前先解开。 */
         fun decodeHeader(v: String): String? =
             if (v.startsWith("=?base64?") && v.endsWith("?=") && v.length >= 11) {
                 runCatching { String(Base64.getDecoder().decode(v.substring(9, v.length - 2)), Charsets.UTF_8) }.getOrNull()
@@ -251,7 +251,7 @@ class McpRpc(
 }
 
 /**
- * MCP 的一组工具:说明、定义和调用。[call] 的 client 是对方这次报上的客户端名(新一代每个请求都带;老一代为 null)。
+ * MCP 的一组Tools:Speak明", "定义和Calls。[call] 的 client 是Other party这次报Up的客户端名(New一代每个请求都带;老一代为 null)。
  */
 interface McpTools {
     val instructions: String
@@ -260,13 +260,13 @@ interface McpTools {
     suspend fun call(name: String, args: JsonObject, client: String?): McpToolOutput
 }
 
-/** 一次工具调用的结果:[text] 给对方模型读,[structured] 是同一份的结构化版本,[image] 是 (mime, base64) 时另附一张图。 */
+/** 一次Tool calling的结果:[text] 给Other partyModel读,[structured] 是同一份的结构化Versions,[image] 是 (mime, base64) 时另附一张图。 */
 class McpToolOutput(val structured: JsonObject?, val text: String = structured.toString(), val image: Pair<String, String>? = null)
 
 /**
- * 把 MCP 挂到电脑连接的门后([com.wangzan101.vexia_zovex.core.remote.RemoteEndpoints]):每个请求现搭一个 [McpRpc]。
- * 对外只有三件工具([McpDeskTools]),话交给对话的前台;手机没接前台时([desk] 为 null)一件工具也没有,说明里说清楚。
- * 老一代协议只在握手时报客户端名,这里按 [HttpRequest.connection] 记下,之后的调用接着用。
+ * 把 MCP 挂到Computer connection的门后([com.wangzan101.vexia_zovex.core.remote.RemoteEndpoints]):每个请求现搭一个 [McpRpc]。
+ * 对外只有三件Tools([McpDeskTools]),话交给Conversations的前台;Phone没接前台时([desk] 为 null)一件Tools也None,Speak明里Speak清楚。
+ * 老一代协议只在握手时报客户端名,这里按 [HttpRequest.connection] Remember,之后的Calls接着用。
  */
 object McpEndpoint : ProtocolEndpoint {
     override val path = McpRpc.PATH
@@ -290,7 +290,7 @@ object McpEndpoint : ProtocolEndpoint {
     }
 }
 
-/** 手机没接前台时:协议照常应答,没有工具。 */
+/** Phone没接前台时:协议照常应答,NoneTools。 */
 private object NoTools : McpTools {
     override val instructions = "Vexia Zovex on this phone cannot take messages right now. Ask the user to open Vexia Zovex on the phone."
     override fun definitions() = JsonArray(emptyList())

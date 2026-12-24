@@ -21,10 +21,10 @@ class McpGrantTest {
 
     private fun issue() = clients.newToken().also { clients.issue(it, TokenClients.FROM_MESSAGE) }
 
-    // 和网关转来的请求一样:同一来源,没有 User-Agent。
+    // 和网关转来的请求一样:同一Source,None User-Agent。
     private fun post(token: String, method: String, params: String, extra: Map<String, String> = emptyMap()): JsonObject {
         val headers = mapOf("content-type" to "application/json", "authorization" to "Bearer $token") + extra
-        val body = """{"jsonrpc":"2.0","id":1,"method":"$method","params":$params}"""
+        val body = " ""{"jsonrpc":"2.0","id":1,"method":"$method","params":$params}" ""
         val req = HttpRequest("POST", "/mcp", headers, body.toByteArray(),
             InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0)), source = "relay|203.0.113.42")
         val response = access.handle(req) { endpoints.handle(it) }
@@ -33,16 +33,16 @@ class McpGrantTest {
     }
 
     private fun initialize(token: String, name: String) =
-        post(token, "initialize", """{"protocolVersion":"2025-11-25","clientInfo":{"name":"$name"}}""")
+        post(token, "initialize", " ""{"protocolVersion":"2025-11-25","clientInfo":{"name":"$name"}}" "")
 
     private fun send(token: String, new: Boolean = false, modernName: String? = null): Pair<String, String> {
         val meta = modernName?.let {
-            """"_meta":{"${McpRpc.META_VERSION}":"${McpRpc.MODERN}","${McpRpc.META_CLIENT}":{"name":"$it"},"${McpRpc.META_CAPABILITIES}":{}},"""
+            " "" "_meta":{"${McpRpc.META_VERSION}":"${McpRpc.MODERN}","${McpRpc.META_CLIENT}":{"name":"$it"},"${McpRpc.META_CAPABILITIES}":{}}," ""
         }.orEmpty()
         val headers = if (modernName == null) emptyMap() else mapOf(
             "mcp-protocol-version" to McpRpc.MODERN, "mcp-method" to "tools/call", "mcp-name" to "vexia_zovex_send",
         )
-        val result = post(token, "tools/call", """{$meta"name":"vexia_zovex_send","arguments":{"text":"hi","new":$new}}""", headers)
+        val result = post(token, "tools/call", " ""{$meta"name":"vexia_zovex_send","arguments":{"text":"hi","new":$new}}" "", headers)
         val conversation = result.getValue("structuredContent").jsonObject.getValue("conversation").jsonPrimitive.content
         return conversation to (desk.sent.last()[0] as ExternalDesk.Caller).label
     }

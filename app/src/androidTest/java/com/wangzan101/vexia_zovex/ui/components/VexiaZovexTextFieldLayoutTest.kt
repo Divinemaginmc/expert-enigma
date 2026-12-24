@@ -27,18 +27,18 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 和 Material 输入框一样：给父布局读的修饰符（weight、align）作用在整个输入框上，其余修饰符仍落在可输入的那一层。 */
+/** 和 Material Input框一样：给父布局读的修饰符（weight", "align）作用在整个Input框Up，其余修饰符仍落在可Input的那一层。 */
 @RunWith(AndroidJUnit4::class)
 class VexiaZovexTextFieldLayoutTest {
     @get:Rule val compose = createComposeRule()
 
     @Test fun parentDataModifiersReachTheParentAndTagStaysOnTheEditableField() {
-        var typed by mutableStateOf("")
+        var typed by mutableStateOf(" ")
         compose.setContent {
             VexiaZovexTheme(dark = false, reduceMotion = true) {
                 Column(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f).fillMaxWidth().testTag("area")) {
-                        VexiaZovexTextField("", {}, Modifier.width(120.dp).align(Alignment.BottomEnd).testTag("aligned"))
+                        VexiaZovexTextField(" ", {}, Modifier.width(120.dp).align(Alignment.BottomEnd).testTag("aligned"))
                     }
                     Row(Modifier.fillMaxWidth()) {
                         VexiaZovexTextField(typed, { typed = it }, Modifier.weight(1f).testTag("weighted"), label = { Text("label") })
@@ -51,12 +51,12 @@ class VexiaZovexTextFieldLayoutTest {
         val after = compose.onNodeWithTag("after").getBoundsInRoot()
         val weighted = compose.onNodeWithTag("weighted").getBoundsInRoot()
         val aligned = compose.onNodeWithTag("aligned").getBoundsInRoot()
-        // Row 里的 weight 是横向的：输入框后面的按钮还在，所在列的剩余高度也没被输入框吃掉。
+        // Row 里的 weight 是横向的：Input框后面的按钮还在，所在列的剩余High度也没被Input框吃掉。
         assertEquals(48f, (after.right - after.left).value, 1f)
         assertTrue("$weighted / $after", weighted.right <= after.left)
         assertTrue("area $area", area.bottom - area.top > 200.dp)
         assertTrue("weighted $weighted", weighted.bottom - weighted.top < 120.dp)
-        // Box 里的 align 生效。
+        // Box 里的 align Worked。
         assertEquals(area.right.value, aligned.right.value, 1f)
         assertTrue("aligned $aligned / area $area", area.bottom - aligned.bottom < 8.dp)
         compose.onNodeWithTag("weighted").performTextInput("hi")

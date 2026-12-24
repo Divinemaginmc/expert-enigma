@@ -51,14 +51,14 @@ import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 import com.wangzan101.vexia_zovex.cap.phone.PhoneServices
 
 /**
- * 真机测试:web_script 的整条路径。分发器 → 端口 → 隔离世界里的脚本 → 绑定 → 子步(真实守卫、关卡、记录)→ 真实点击与输入。
- * DevTools 会话在测试里自己连(本进程的调试套接字,按记号找到这个标签的页面);产品里由会话管理提供。
+ * 真机Test:web_script 的整条路径。分发器 → Port → 隔离世界里的Script → 绑定 → 子步(真实守卫", "关卡", "Records)→ 真实Tap与Input。
+ * DevTools 会话在Test里自己连(本进程的调试套接字,按记号找到这个标签的页面);产品里由会话管理提供。
  */
 @RunWith(AndroidJUnit4::class)
 class BrowserScriptDeviceTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
     private val ctx = instr.targetContext
-    /** 本测试自己的一份:换会话来源、连法都不影响别的测试。 */
+    /** 本Test自己的一份:Use会话Source", "连法都不影响别的Test。 */
     private val devtools = WebDevtools(PhoneServices.of(InstrumentationRegistry.getInstrumentation().targetContext).hub::openDevtoolsSocket)
     private lateinit var host: WebHost
     private lateinit var pool: WebTabPool
@@ -92,7 +92,7 @@ class BrowserScriptDeviceTest {
         screen = WebScreen(pool, TASK, host, SystemClock::uptimeMillis)
         tools = toolDispatcher(screen, web = screen)
         runBlocking {
-            val r = tools.runAction(Part.ToolCall("nav", "web_navigate", """{"url":"https://appassets.androidplatform.net/assets/web-fixtures/script.html"}""")).content
+            val r = tools.runAction(Part.ToolCall("nav", "web_navigate", " ""{"url":"https://appassets.androidplatform.net/assets/web-fixtures/script.html"}" "")).content
             assertEquals(r.toString(), JsonPrimitive(true), r["ok"])
         }
     }
@@ -106,7 +106,7 @@ class BrowserScriptDeviceTest {
         }
     }
 
-    /** 打记号,逐个页面目标求值找到这个标签。 */
+    /** 打记号,逐个页面目标求Value找到这个标签。 */
     private suspend fun connect(tab: WebTab): CdpSession? {
         val mark = UUID.randomUUID().toString()
         js(tab, "window.__testMark='$mark'")
@@ -128,43 +128,43 @@ class BrowserScriptDeviceTest {
 
     private suspend fun script(code: String, timeoutMs: Int? = null): JsonObject {
         val id = "s${++n}"
-        // 和循环里一样经执行入口:脚本里的每个动作作为 Script 来源逐个过守卫、关卡、判定并记录
+        // 和循环里一样经执行入口:Script里的每个动作作为 Script Source逐个过守卫", "关卡", "判定并Records
         val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {}, recorder = ActionRecorder(sink))
-        val extra = timeoutMs?.let { ""","timeoutMs":$it""" }.orEmpty()
-        return executor.run(Part.ToolCall(id, "web_script", """{"code":${JsonPrimitive(code)}$extra}"""), Origin.Model(n)).execution().content
+        val extra = timeoutMs?.let { " "","timeoutMs":$it" "" }.orEmpty()
+        return executor.run(Part.ToolCall(id, "web_script", " ""{"code":${JsonPrimitive(code)}$extra}" ""), Origin.Model(n)).execution().content
     }
 
     private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
 
     @Test
     fun readsListWithQuery() = runBlocking<Unit> {
-        val r = script("""
+        val r = script(" ""
             const list = await vexia_zovex.queryAll('li.item', { fields: ['text', 'box'] });
             const count = await vexia_zovex.query('li.item', { fields: ['count'] });
             const first = await vexia_zovex.query('li.item');
             const status = await vexia_zovex.text('#status');
             const none = await vexia_zovex.query('#nothing-here');
             return { texts: list.items.map((i) => i.text), total: list.total, count, first: first.text, status, none, visible: list.items[0].box.visible };
-        """.trimIndent())
+        " "".trimIndent())
         assertEquals(r.toString(), "true", r.s("ok"))
         val v = Json.parseToJsonElement(r.result()).jsonObject
         assertEquals(5, v["texts"]!!.jsonArray.size)
         assertEquals("苹果 3 元", v["texts"]!!.jsonArray[0].jsonPrimitive.content)
         assertEquals("5", v.s("total")); assertEquals("5", v.s("count")); assertEquals("苹果 3 元", v.s("first"))
         assertEquals("clicks=0", v.s("status")); assertEquals("null", v["none"].toString()); assertEquals("true", v.s("visible"))
-        // 页面看不到 vexia_zovex、绑定和脚本的东西
-        assertEquals("\"undefined undefined undefined\"", page("typeof window.vexia_zovex + ' ' + typeof window.__vexia_zovex + ' ' + typeof window.__vexia_zovexRun"))
+        // 页面看不到 vexia_zovex", "绑定和Script的东西
+        assertEquals("\"undefined undefined undefined\" ", page("typeof window.vexia_zovex + ' ' + typeof window.__vexia_zovex + ' ' + typeof window.__vexia_zovexRun"))
     }
 
     @Test
     fun secretFieldValuesReadAsMask() = runBlocking<Unit> {
-        val r = script("""
+        val r = script(" ""
             const q = (s) => vexia_zovex.query(s, { fields: ['value', 'attrs'] });
             return { pw: await q('#pw'), otp: await q('#otp'), tok: await q('#tok'), name: await q('#name'), form: await vexia_zovex.text('#f') };
-        """.trimIndent())
+        " "".trimIndent())
         val v = Json.parseToJsonElement(r.result()).jsonObject
         for (k in listOf("pw", "tok")) assertEquals(k, "***", v[k]!!.jsonObject.s("value"))
-        // 验证码框照常读值
+        // CAPTCHA框照常读Value
         assertEquals("654321", v["otp"]!!.jsonObject.s("value"))
         assertEquals("***", v["tok"]!!.jsonObject["attrs"]!!.jsonObject.s("value"))
         assertTrue(r.s("result"), "hunter2" !in r.s("result") && "csrf-123" !in r.s("result"))
@@ -176,8 +176,8 @@ class BrowserScriptDeviceTest {
 
     @Test
     fun pageGlobalsAreUnreachableAndHostileScriptsChangeNothing() = runBlocking<Unit> {
-        // 模型代码手里没有页面对象:浏览器全局一概是 undefined;能拿到全局对象的路都封了
-        val r = script("""
+        // Model代码手里None页面对象:Browser全局一概是 undefined;能拿到全局对象的路都封了
+        val r = script(" ""
             const types = {};
             types.document = typeof document; types.window = typeof window; types.self = typeof self; types.globalThis = typeof globalThis;
             types.location = typeof location; types.history = typeof history; types.navigator = typeof navigator; types.fetch = typeof fetch;
@@ -200,14 +200,14 @@ class BrowserScriptDeviceTest {
             tryIt('style', () => { document.getElementById('inc').style.color = 'red'; });
             tryIt('click', () => { document.getElementById('inc').click(); });
             return { types, escape };
-        """.trimIndent())
+        " "".trimIndent())
         assertEquals(r.toString(), "true", r.s("ok"))
         val v = Json.parseToJsonElement(r.result()).jsonObject
         for ((k, t) in v["types"]!!.jsonObject) assertEquals(k, "undefined", t.jsonPrimitive.content)
         for ((k, e) in v["escape"]!!.jsonObject) assertEquals(k, "blocked", e.jsonPrimitive.content)
         // 页面原样
         assertEquals("0", page("window.clicks"))
-        assertEquals("\"\"", page("document.getElementById('inc').style.color"))
+        assertEquals("\"\" ", page("document.getElementById('inc').style.color"))
         assertEquals("2", page("document.getElementById('sel').options.length"))
         assertTrue(page("location.href").contains("script.html"))
         assertEquals("0", page("document.adoptedStyleSheets.length"))
@@ -222,21 +222,21 @@ class BrowserScriptDeviceTest {
 
     @Test
     fun tapsTwiceAndTypesThroughVexiaZovexActions() = runBlocking<Unit> {
-        val r = script("""
+        val r = script(" ""
             const find = (s, name) => s.elements.find(e => e.name === name);
             let s = await vexia_zovex.snapshot();
             await vexia_zovex.tap(find(s, '加一'));
             s = await vexia_zovex.snapshot();
             await vexia_zovex.tap(find(s, '加一').ref);
             s = await vexia_zovex.snapshot();
-            const typed = await vexia_zovex.type(find(s, '名字'), 'Vexia Zovex');
+            const typed = await vexia_zovex.type(find(s, 'Name'), 'Vexia Zovex');
             vexia_zovex.log('typed', typed.verification);
             return await vexia_zovex.text('#status');
-        """.trimIndent())
+        " "".trimIndent())
         assertEquals(r.toString(), "true", r.s("ok"))
-        assertEquals("\"clicks=2\"", r.result())
+        assertEquals("\"clicks=2\" ", r.result())
         assertEquals("2", page("window.clicks"))
-        assertEquals("\"Vexia Zovex\"", page("document.getElementById('name').value"))
+        assertEquals("\"Vexia Zovex\" ", page("document.getElementById('name').value"))
         assertEquals(listOf("snapshot", "tap", "snapshot", "tap", "snapshot", "type", "text"), r["actions"]!!.jsonArray.map { it.jsonObject.s("op") })
         assertTrue(r["logs"]!!.jsonArray[0].jsonPrimitive.content.startsWith("typed"))
         val recorded = events.filterIsInstance<RunEvent.ToolResult>().filter { it.source == "script" }
@@ -246,24 +246,24 @@ class BrowserScriptDeviceTest {
 
     @Test
     fun actionLimitStopsAtTwenty() = runBlocking<Unit> {
-        val r = script("""
+        val r = script(" ""
             for (let i = 0; i < 25; i++) {
               const s = await vexia_zovex.snapshot();
               await vexia_zovex.tap(s.elements.find(e => e.name === '加一'));
             }
-        """.trimIndent(), timeoutMs = 60_000)
+        " "".trimIndent(), timeoutMs = 60_000)
         assertEquals(r.toString(), "limit_exceeded", r.s("error"))
         assertEquals("$SCRIPT_MAX_ACTIONS", page("window.clicks"))
     }
 
-    // 「提交订单」要花钱:询问时脚本里不做
+    // 「Submit订单」要花钱:询问时Script里不做
     @Test
     fun irreversibleTapIsNotRun() = runBlocking<Unit> {
-        val r = script("""
+        val r = script(" ""
             const s = await vexia_zovex.snapshot();
-            await vexia_zovex.tap(s.elements.find(e => e.name === '提交订单'));
+            await vexia_zovex.tap(s.elements.find(e => e.name === 'Submit订单'));
             return 'after';
-        """.trimIndent())
+        " "".trimIndent())
         assertEquals(r.toString(), "confirmation_required", r.s("error"))
         assertEquals("0", page("window.sends"))
     }
@@ -282,28 +282,28 @@ class BrowserScriptDeviceTest {
         assertEquals("42", page("window.pageSecret"))
     }
 
-    /** 读脚本(web_evaluate_js):真实 DOM 读得到,改不了、点不了、发不了 POST,秘密读出来是 ***,state 跨调用留着。 */
+    /** 读Script(web_evaluate_js):真实 DOM 读得到,Change不了", "点不了", "发不了 POST,秘密读出来是 ***,state 跨Calls留着。 */
     private suspend fun read(code: String): JsonObject =
-        tools.runAction(Part.ToolCall("r${++n}", "web_evaluate_js", """{"script":${JsonPrimitive(code)}}""")).content
+        tools.runAction(Part.ToolCall("r${++n}", "web_evaluate_js", " ""{"script":${JsonPrimitive(code)}}" "")).content
 
     private fun JsonObject.result() = s("result").substringAfter('\n').substringBeforeLast('\n')
 
     @Test
     fun readScriptReadsButCannotChangeThePage() = runBlocking<Unit> {
-        val nav = tools.runAction(Part.ToolCall("nav2", "web_navigate", """{"url":"https://appassets.androidplatform.net/assets/web-fixtures/export.html"}""")).content
+        val nav = tools.runAction(Part.ToolCall("nav2", "web_navigate", " ""{"url":"https://appassets.androidplatform.net/assets/web-fixtures/export.html"}" "")).content
         assertEquals(nav.toString(), JsonPrimitive(true), nav["ok"])
         val title = read("document.title")
         assertEquals(title.toString(), "new", title.s("state"))
-        assertTrue(title.toString(), title.result().contains("\"export\""))
-        assertTrue(read("document.querySelector('#pw').value").result().contains("\"***\""))
-        assertTrue(read("document.querySelector('[name=csrf]').getAttribute('value')").result().contains("\"***\""))
+        assertTrue(title.toString(), title.result().contains("\"export\" "))
+        assertTrue(read("document.querySelector('#pw').value").result().contains("\"***\" "))
+        assertTrue(read("document.querySelector('[name=csrf]').getAttribute('value')").result().contains("\"***\" "))
         val before = page("document.body.innerHTML.length")
         for (code in listOf("document.body.appendChild(document.querySelector('#pw'))", "document.title = 'x'", "document.querySelector('#pw').focus()", "location.href = 'https://example.com/'")) {
             assertEquals(code, "read_only", read(code).s("error"))
         }
         assertEquals(before, page("document.body.innerHTML.length"))
-        assertEquals("\"export\"", page("document.title"))
-        // 读脚本不碰网络:同源 GET 也不行,别的发请求的路子也一样
+        assertEquals("\"export\" ", page("document.title"))
+        // 读Script不碰网络:同源 GET 也不行,别的发请求的路子也一样
         for (code in listOf("await fetch(location.href)", "await fetch(location.href, { method: 'POST' })", "await fetch('https://example.com/')",
             "window.navigator.sendBeacon(location.href, 'x')", "new window.XMLHttpRequest()", "new window.Image()",
             "new window.WebSocket('wss://example.com/')", "new window.EventSource(location.href)")) {
@@ -311,13 +311,13 @@ class BrowserScriptDeviceTest {
             assertEquals("$code $r", "blocked_network", r.s("error"))
             assertTrue(r.toString(), r.toString().contains("web_capture"))
         }
-        // 建元素、改 src 本来就是改页面
+        // 建元素", "Change src 本来就是Change页面
         assertEquals("read_only", read("document.createElement('img')").s("error"))
         read("state.n = 41; return 1;")
         assertTrue(read("state.n + 1").result().contains("42"))
-        // 「显示密码」改成 text 之后也还是秘密
+        // 「ShowPassword」Change成 text 之后也还是秘密
         page("revealPassword()")
-        assertTrue(read("document.querySelector('#pw').value").result().contains("\"***\""))
+        assertTrue(read("document.querySelector('#pw').value").result().contains("\"***\" "))
     }
 
     private companion object {

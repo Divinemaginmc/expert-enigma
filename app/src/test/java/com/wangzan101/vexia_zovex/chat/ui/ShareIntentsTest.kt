@@ -37,7 +37,7 @@ class ShareIntentsTest {
             parseShareInput(
                 multiple = false,
                 type = "image/png",
-                text = "",
+                text = " ",
                 streamUris = listOf("content://a/1"),
                 clipUris = listOf("content://a/1", "content://a/2"),
                 clipItemCount = 2,
@@ -49,7 +49,7 @@ class ShareIntentsTest {
             parseShareInput(
                 multiple = false,
                 type = "image/png",
-                text = "",
+                text = " ",
                 streamUris = listOf("content://a/1"),
                 clipUris = listOf("content://a/2"),
                 clipItemCount = 1,
@@ -73,11 +73,11 @@ class ShareIntentsTest {
             ),
         )
         assertEquals(
-            ParsedShare.Files("", listOf("content://a/1", "content://a/2"), "application/pdf", setOf("content://a/1", "content://a/2"), overLimit = 0),
+            ParsedShare.Files(" ", listOf("content://a/1", "content://a/2"), "application/pdf", setOf("content://a/1", "content://a/2"), overLimit = 0),
             parseShareInput(
                 multiple = true,
                 type = "application/pdf",
-                text = "",
+                text = " ",
                 streamUris = emptyList(),
                 clipUris = listOf("content://a/1", "content://a/2"),
                 clipItemCount = 2,
@@ -109,7 +109,7 @@ class ShareIntentsTest {
             parseShareInput(
                 multiple = true,
                 type = "*/*",
-                text = "",
+                text = " ",
                 streamUris = listOf("content://a/1", "content://a/2"),
                 clipUris = listOf("content://a/1", "content://a/3"),
                 clipItemCount = 2,
@@ -121,7 +121,7 @@ class ShareIntentsTest {
             parseShareInput<String>(
                 multiple = true,
                 type = "*/*",
-                text = "",
+                text = " ",
                 streamUris = emptyList(),
                 clipUris = emptyList(),
                 clipItemCount = 0,
@@ -166,7 +166,7 @@ class ShareIntentsTest {
         )
     }
 
-    /** 分享进来的字去掉小应用页面值的标记(从 Vexia Zovex 拷出去的字可能带着)。 */
+    /** Share进来的字去掉Mini apps页面Value的Mark(从 Vexia Zovex 拷出去的字可能带着)。 */
     @Test fun sharedTextDropsPageValueMarks() {
         val copied = "查 " + PageValues.mark("牛奶")
         assertEquals(ParsedShare.Text("查 牛奶"), parseShareInput<String>(false, "text/plain", copied, emptyList(), emptyList(), 0, false))

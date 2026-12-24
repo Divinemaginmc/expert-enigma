@@ -10,7 +10,7 @@ import com.wangzan101.vexia_zovex.core.run.DeliveryState
 import com.wangzan101.vexia_zovex.core.trigger.TriggerDefinition
 import com.wangzan101.vexia_zovex.core.trigger.TriggerEngine
 import com.wangzan101.vexia_zovex.core.trigger.TriggerWindowState
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.core.run.RunId
 import com.wangzan101.vexia_zovex.core.run.RunPhase
 import com.wangzan101.vexia_zovex.core.run.StoredRun
@@ -23,13 +23,13 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 /**
- * 定时任务运行期间对话被删、随后中断恢复补写「结果不明」:补写带上运行创建时的对话代次,
- * 已删的对话不复活;同代次(没删过)的对话照常写入。
+ * Scheduled task运行期间Conversations被删", "随后InterruptRestore补写「结果不明」:补写带Up运行创建时的Conversations代次,
+ * 已删的Conversations不复活;同代次(没删过)的Conversations照常写入。
  */
 class TriggerRuntimeTest {
     @get:Rule val tmp = TemporaryFolder()
 
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     @Test fun pendingAndUncertainReminderReceiptsNeverShowTaskCompletion() {
         val store = FileTriggerStore(tmp.newFolder().resolve("triggers.json"))
@@ -46,7 +46,7 @@ class TriggerRuntimeTest {
             val reply = ex.status as ExchangeStatus.Done
             assertFalse(reply.verified)
             assertNull(reply.unverifiedLine)
-            assertEquals("定时任务结果待确认\n喝水", reply.answer)
+            assertEquals("Scheduled task result needs checking\n喝水", reply.answer)
         }
         val task = ChatReduce.fromTurn(Turn("查天气", "晴", "unverified", runId = "run-1"))
         assertTrue(directCardShown(task))
@@ -61,7 +61,7 @@ class TriggerRuntimeTest {
             val conversations = ConversationStore(tmp.newFolder())
             val plan = TriggerDefinition("p", thread, "提醒", 100L, reminderText = "喝水")
             store.upsert(plan)
-            // 渠道回执在派发之后到达。下面再投一遍闹钟广播,不能重复写对话。
+            // 渠道回执在派发之后到达。Down面再投一遍闹钟广播,不能重复写Conversations。
             val engine = TriggerEngine(store, {}) { t, w ->
                 recordReminder(store, conversations, t, w.key, conversations.epoch(thread), DeliveryState.Pending)
             }
@@ -112,7 +112,7 @@ class TriggerRuntimeTest {
 
     private val key = "plan:2026-12-05T08:00"
     private val thread = "thread-plan"
-    private val message = "这次运行中断了，结果不明。"
+    private val message = "这次运行Interrupt了，结果不明。"
     private val runId = "schedule-uncertain:$key"
 
     private fun storedRun(threadId: String, epoch: Long) = StoredRun(
@@ -126,8 +126,8 @@ class TriggerRuntimeTest {
         val epoch = beforeRestart.epoch(thread)
         beforeRestart.delete(thread)
 
-        // 进程重启后恢复:新开的一份 ConversationStore,进程内没有 deleted 墓碑,只剩盘上的代次;
-        // 运行在删除前创建,账本里记的是删前的代次,这次补写作废
+        // 进程重启后Restore:New开的一份 ConversationStore,进程内None deleted 墓碑,只剩盘Up的代次;
+        // 运行在Delete前创建,账本里记的是删前的代次,这次补写作废
         val restarted = ConversationStore(dir)
         writeUncertainTurn(listOf(storedRun(thread, epoch)), restarted, thread, "看天气", message, key)
 
@@ -136,7 +136,7 @@ class TriggerRuntimeTest {
         assertTrue(restarted.list().isEmpty())
         assertEquals(epoch + 1, restarted.epoch(thread))
 
-        // 对照:没删过、代次一致时照常写入
+        // 对照:没删过", "代次一致时照常写入
         val liveThread = "thread-live"
         beforeRestart.append(liveThread, Turn("看天气", "晴", "succeeded"))
         val liveEpoch = beforeRestart.epoch(liveThread)
@@ -148,20 +148,20 @@ class TriggerRuntimeTest {
         assertEquals("看天气", written.userText)
     }
 
-    // 重启恢复时:这个时段派出去的那次任务还排着队、一次都没开始执行 → 重新派发,不当成结果不明
+    // 重启Restore时:这个时段派出去的那次任务还排着队", "一次都没From执行 → 重New派发,不当成结果不明
     @Test fun onlyARunStillQueuedBeforeItStartedIsRestarted() {
         val queued = StoredRun(RunId("run-queued"), thread, "看天气", RunPhase.Queued, triggerWindowKey = key)
         assertEquals(queued.id, neverStartedScheduledRun(listOf(queued), key)?.id)
 
-        // 开跑过的、善后已标中断的照旧按结果不明交代;别的计划、账本里没有记录的也一样
+        // 开跑过的", "善后已标Interrupt的照旧按结果不明交代;别的计划", "账本里NoneRecords的也一样
         assertNull(neverStartedScheduledRun(listOf(queued.copy(phase = RunPhase.Running)), key))
         assertNull(neverStartedScheduledRun(listOf(queued.copy(phase = RunPhase.Interrupted)), key))
         assertNull(neverStartedScheduledRun(listOf(queued.copy(triggerWindowKey = "plan:other")), key))
         assertNull(neverStartedScheduledRun(emptyList(), key))
     }
 
-    // 派发到任务服务登记之间进程被杀:交接记录已在盘上,恢复时按排队重派(不报结果待确认);
-    // 首次派发、条件计划的动作派发、重启后重派都是同一条记录,任务服务登记新运行时同一次写盘替下它
+    // 派发到任务Server登记之间进程被杀:交接Records已在盘Up,Restore时按Queue重派(不报Result needs checking);
+    // 首次派发", "条件计划的动作派发", "重启后重派都是同一条Records,任务Server登记New运行时同一次写盘替Down它
     @Test fun handoffSurvivesAKillBeforeRegistrationAndIsReplacedWhenTheRunRegisters() {
         val file = tmp.newFolder().resolve("runs.json")
         FileRunStateStore(file).save(triggerHandoff(key, thread, "看天气", epoch = 3))

@@ -17,13 +17,13 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 /**
- * 远程收件库里终态和插话去向的存储格式,只在收件这一层用:领域类型([TaskState]、[FailKind])改名、加值不动盘上的字。
- * 读不出来的(格式坏了、更新的版本写的类别)不抛异常,按读不出来的失败返回,电脑照样拿到一个终态。
+ * Remote收件库里终态和插话去向的存储Format,只在收件这一层用:领域类型([TaskState]", "[FailKind])Rename chat", "加Value不动盘Up的字。
+ * 读不出来的(Format坏了", "Update的Versions写的类别)不抛异常,按读不出来的ErrorBack,Computer照样拿到一个终态。
  */
 internal object RemoteTaskRecord {
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** 盘上读不懂的终态一律报成这个。 */
+    /** 盘Up读不懂的终态一律报成这个。 */
     val UNREADABLE: TaskState.Terminal = TaskState.Failed("The saved result of this task could not be read.", FailKind.Environment)
 
     data class Result(val state: TaskState.Terminal, val runId: String? = null)
@@ -62,7 +62,7 @@ internal object RemoteTaskRecord {
         steers.forEach { s -> addJsonObject { put("messageId", s.messageId); put("state", s.state) } }
     }.toString()
 
-    /** 坏掉的条目跳过,不连累整份结果。 */
+    /** 坏掉的条目Skipped,不连累整份结果。 */
     fun decodeSteers(text: String): List<RemoteSteer> = runCatching {
         (json.parseToJsonElement(text) as JsonArray).mapNotNull { e ->
             val o = e as? JsonObject ?: return@mapNotNull null
@@ -70,7 +70,7 @@ internal object RemoteTaskRecord {
         }
     }.getOrDefault(emptyList())
 
-    /** 盘上的类别名单独定下,不跟着枚举改名走;新加的类别在这里编译不过,逼着定一个名字。 */
+    /** 盘Up的类别名单独定Down,不跟着枚举Rename chat走;New加的类别在这里编译不过,逼着定一个Name。 */
     private fun wire(kind: FailKind): String = when (kind) {
         FailKind.GaveUp -> "gave_up"
         FailKind.Model -> "model"
@@ -82,7 +82,7 @@ internal object RemoteTaskRecord {
         FailKind.Interrupted -> "interrupted"
     }
 
-    /** 也认早先直接写枚举名的记录(如 `Interrupted`);认不出的(更新的版本写的)算运行环境出错。 */
+    /** 也认早先直接写枚举名的Records(如 `Interrupted`);认不出的(Update的Versions写的)算RuntimeError。 */
     private fun kind(raw: String?): FailKind = FailKind.entries.firstOrNull { wire(it) == raw }
         ?: FailKind.entries.firstOrNull { it.name == raw } ?: FailKind.Environment
 

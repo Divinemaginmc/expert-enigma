@@ -22,12 +22,12 @@ private class PkgScreen(private val pkgs: List<String?>) : ScreenPort by FakeScr
 }
 
 private fun e(name: String, pkg: String, alias: String = name, body: String? = "正文$name") =
-    KnowledgeEntry(name, name, Surface.Android, listOf(pkg), emptyList(), listOf(alias), null, "", body)
+    KnowledgeEntry(name, name, Surface.Android, listOf(pkg), emptyList(), listOf(alias), null, " ", body)
 
 private fun call(name: String, args: String = "{}") = Part.ToolCall("k$name${args.hashCode()}", name, args)
 private fun reply(vararg c: Part.ToolCall) = com.wangzan101.vexia_zovex.core.model.ModelReply(c.toList(), com.wangzan101.vexia_zovex.core.model.StopReason.ToolUse, null)
 
-/** 参考资料:来源 + 正文。 */
+/** 参考资料:Source + 正文。 */
 private fun List<Message>.refs() = filter { ContextBuilder.kindOf(it) == ContextKind.AppKnowledge }
     .map { "${ContextBuilder.sourceOf(it)}\n${ContextBuilder.bodyOf(it)}" }
 
@@ -43,7 +43,7 @@ class AgentLoopKnowledgeTest {
     @Test fun injectsOnTaskMatch() {
         val msgs = run("用 alpha 做点事", KnowledgeStore(listOf(e("alpha", "p.a"))), FakeScreen(), finish)
         assertEquals(listOf("alpha · p.a\n$UNAVAILABLE_TOOLS_NOTE\n正文alpha"), msgs.refs())
-        assertTrue(msgs.any { m -> (m.parts.first() as? Part.Text)?.text?.contains("trust=\"${Trust.Reference.label}\"") == true })
+        assertTrue(msgs.any { m -> (m.parts.first() as? Part.Text)?.text?.contains("trust=\"${Trust.Reference.label}\" ") == true })
     }
 
     @Test fun injectsOnFirstForegroundApp() {
@@ -56,7 +56,7 @@ class AgentLoopKnowledgeTest {
     @Test fun neverMoreThanThree() {
         val store = KnowledgeStore((1..5).map { e("app$it", "p.$it") })
         val msgs = run("app1 app2", store, PkgScreen(listOf("p.3", "p.4", "p.5")),
-            reply(call("phone_observe")), reply(call("phone_list_elements")), reply(call("phone_observe", """{"x":1}""")), finish)
+            reply(call("phone_observe")), reply(call("phone_list_elements")), reply(call("phone_observe", " ""{"x":1}" "")), finish)
         assertEquals(3, msgs.refs().size)
     }
 
@@ -75,15 +75,15 @@ class AgentLoopKnowledgeTest {
         val store = KnowledgeStore(listOf(e("brand", "p.shop", alias = "某牌")))
         val model = FakeModel(finish)
         kotlinx.coroutines.runBlocking {
-            AgentLoop(model, toolDispatcher(FakeScreen()), "B", knowledge = store, installedApps = { listOf("p.fun" to "乐园") }).run("打开某牌乐园")
+            AgentLoop(model, toolDispatcher(FakeScreen()), "B", knowledge = store, installedApps = { listOf("p.fun" to "乐园") }).run("Open某牌乐园")
         }
         assertEquals(0, model.requests.last().refs().size)
     }
 
     @Test fun knowledgeSurvivesCompression() {
         val store = KnowledgeStore(listOf(e("alpha", "p.a")))
-        val model = FakeModel(reply(call("phone_observe")), *(1..15).map { reply(call("wait", """{"seconds":${it / 10.0}}""")) }.toTypedArray(), finish, contextTokens = 100)
-        // 虚拟时间:15 次 wait 不真等
+        val model = FakeModel(reply(call("phone_observe")), *(1..15).map { reply(call("wait", " ""{"seconds":${it / 10.0}}" "")) }.toTypedArray(), finish, contextTokens = 100)
+        // 虚拟Time:15 次 wait 不真等
         runTest { AgentLoop(model, toolDispatcher(PkgScreen(listOf("p.a"))), "B", knowledge = store).run("随便") }
         val last = model.requests.last()
         assertEquals(1, last.refs().size)
@@ -106,11 +106,11 @@ class AgentLoopKnowledgeTest {
     @Test fun injectedLinksBecomeOpenable() {
         val store = KnowledgeStore(listOf(e("alpha", "p.a").copy(links = listOf(Link("扫一扫", "someapp://scan")))))
         val tools = toolDispatcher(FakeScreen(), deepLinks = true)
-        val model = FakeModel(reply(call("phone_open_link", """{"uri":"someapp://scan"}""")), reply(call("phone_open_link", """{"uri":"someapp://other"}""")), finish)
+        val model = FakeModel(reply(call("phone_open_link", " ""{"uri":"someapp://scan"}" "")), reply(call("phone_open_link", " ""{"uri":"someapp://other"}" "")), finish)
         kotlinx.coroutines.runBlocking { AgentLoop(model, tools, "B", knowledge = store, flags = SpeedFlags(deepLinks = true)).run("用 alpha 扫码") }
         val results = model.requests.last().flatMap { it.parts }.filterIsInstance<Part.ToolResult>().map { it.content }
-        // 列出的那条交给了端口(假端口不支持),没列出的被拒
-        assertTrue(results.toString(), results.any { "\"unsupported\"" in it })
+        // 列出的那条交给了Port(假PortNot supported),没列出的被拒
+        assertTrue(results.toString(), results.any { "\"unsupported\" " in it })
         assertTrue(results.toString(), results.any { "reference notes" in it })
     }
 }

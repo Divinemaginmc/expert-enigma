@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.time.ZoneOffset
 
-/** 表结构差异：哪些变化自动迁移、哪些要先问用户（带行数），迁移在一个事务里、失败不留半截。 */
+/** 表结构差异：哪些变化Automatic迁移", "哪些要先问User（带行数），迁移在一个事务里", "Error不留半截。 */
 class SchemaDiffTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -22,7 +22,7 @@ class SchemaDiffTest {
 
     private fun open(): SqlDb = JdbcOpener.open(tmp.root.resolve("app.db"), false).also { SchemaSql.init(it, ledger) }
 
-    /** 账本的 entries 表改成 [f] 改过的列。 */
+    /** 账本的 entries 表Change成 [f] Change过的列。 */
     private fun ledgerWith(f: (MutableMap<String, ColumnDecl>) -> Unit): MiniAppManifest {
         val cols = LinkedHashMap(entries.columns).also(f)
         return ledger.copy(tables = ledger.tables + ("entries" to TableDecl(cols)))
@@ -38,7 +38,7 @@ class SchemaDiffTest {
     }
     private fun SqlDb.tables() =
         query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").rows.map { it.single() as String }
-    private fun SqlDb.count(table: String) = query("SELECT count(*) FROM \"$table\"").rows.single().single()
+    private fun SqlDb.count(table: String) = query("SELECT count(*) FROM \"$table\" ").rows.single().single()
     private fun SqlDb.schemaVersion() = query("SELECT value FROM _vexia_zovex_meta WHERE key = 'schema_version'").rows.single().single()
 
     @Test fun addingColumnIsAdditive() = open().use { db ->
@@ -58,7 +58,7 @@ class SchemaDiffTest {
         assertEquals("2", db.schemaVersion())
     }
 
-    /** 新加的列给旧行补上声明的常量缺省值；"now"、"today" 这种随时间变的不补（不编造旧行的时间）。 */
+    /** New加的列给旧行补Up声明的常量缺省Value；"now"", ""today" 这种随Time变的不补（不编造旧行的Time）。 */
     @Test fun addedColumnsBackfillConstantDefaults() = open().use { db ->
         db.add(3500, "吃饭", null)
         val next = ledgerWith {
@@ -70,7 +70,7 @@ class SchemaDiffTest {
         assertEquals(listOf(listOf<Any?>(0L, null, null)), db.query("SELECT paid, seen, day FROM entries").rows)
     }
 
-    /** 时间列也认 "today"（今天 0 点）：旧行同样不补，不能按 0 毫秒算成 1970 年那天。加列和重建两条路一样。 */
+    /** Time列也认 "today"（Today 0 点）：旧行同样不补，不能按 0 毫秒算成 1970 年那天。加列和重建两条路一样。 */
     @Test fun timeTodayDefaultIsNotBackfilled() = open().use { db ->
         db.add(3500, "吃饭", "午饭")
         val start = ColumnDecl(ColType.time, default = JsonPrimitive("today"))
@@ -86,7 +86,7 @@ class SchemaDiffTest {
     }
 
     @Test fun droppingColumnCountsRows() = open().use { db ->
-        db.tx { repeat(312) { i -> db.add(100L + i, "其他", if (i < 300) "n$i" else null) } }
+        db.tx { repeat(312) { i -> db.add(100L + i, "Other", if (i < 300) "n$i" else null) } }
         val next = ledgerWith { it.remove("note") }
         val plan = SchemaDiff.plan(ledger, next, emptyList(), db)
         assertEquals(listOf(Destructive("entries.note", 300)), plan.destructive)
@@ -107,7 +107,7 @@ class SchemaDiffTest {
         assertEquals(listOf<SchemaStep>(Rebuild("entries", next.tables.getValue("entries"), mapOf("note" to "memo"), emptyList())), plan.steps)
 
         SchemaDiff.apply(db, plan)
-        // 内部列原样保留：变化记录靠 _id 撤销
+        // 内部列原样保留：Change log靠 _id Undo
         assertEquals(
             listOf(
                 listOf<Any?>(1L, 5_000L, 5_001L, 5_002L, "user", 3500L, "午饭"),
@@ -117,7 +117,7 @@ class SchemaDiffTest {
         )
     }
 
-    /** 两列互换名字也按 renames 拷，不会因为旧名在新表里还在就当成同一列。 */
+    /** 两列互UseName也按 renames 拷，不会因为旧名在New表里还在就当成同一列。 */
     @Test fun swappedNamesFollowRenames() = open().use { db ->
         db.add(3500, "吃饭", "午饭")
         val next = ledgerWith { it["category"] = ColumnDecl(ColType.text); it["note"] = entries.columns.getValue("category") }
@@ -142,17 +142,17 @@ class SchemaDiffTest {
         db.add(300, "吃饭", null)
         db.add(400, null, null)
         val category = entries.columns.getValue("category")
-        val next = ledgerWith { it["category"] = category.copy(values = listOf("吃饭", "交通", "其他")) }
+        val next = ledgerWith { it["category"] = category.copy(values = listOf("吃饭", "交通", "Other")) }
         val plan = SchemaDiff.plan(ledger, next, emptyList(), db)
         assertEquals(emptyList<SchemaStep>(), plan.steps)
         assertEquals(listOf(Destructive("entries.category values -购物", 2)), plan.destructive)
     }
 
-    /** 放宽约束、加枚举值、改缺省值：库里什么都不用动。 */
+    /** 放宽约束", "加枚举Value", "Change缺省Value：库里什么都None动。 */
     @Test fun looseningNeedsNoSteps() = open().use { db ->
         val strict = ledgerWith { it["note"] = ColumnDecl(ColType.text, required = true) }
         val next = ledgerWith {
-            it["category"] = it.getValue("category").copy(values = listOf("吃饭", "交通", "购物", "其他", "零食"), default = JsonPrimitive("吃饭"))
+            it["category"] = it.getValue("category").copy(values = listOf("吃饭", "交通", "购物", "Other", "零食"), default = JsonPrimitive("吃饭"))
             it["amount"] = it.getValue("amount").copy(required = false)
         }
         assertEquals(SchemaPlan(emptyList(), emptyList()), SchemaDiff.plan(strict, next, emptyList(), db))
@@ -182,16 +182,16 @@ class SchemaDiffTest {
         assertEquals(listOf("_vexia_zovex_log", "_vexia_zovex_meta", "budgets"), db.tables())
     }
 
-    /** 重建后新行的 _id 接着旧的序号走，不会用回删掉的行的 id（撤销删除时要按原 id 插回去）。 */
+    /** 重建后New行的 _id 接着旧的序号走，不会用回删掉的行的 id（UndoDelete时要按原 id 插回去）。 */
     @Test fun rebuildKeepsIdSequence() = open().use { db ->
-        repeat(3) { db.add(100, "其他", null) }
+        repeat(3) { db.add(100, "Other", null) }
         db.exec("DELETE FROM entries WHERE _id = 3")
         SchemaDiff.apply(db, SchemaDiff.plan(ledger, ledgerWith { it.remove("note") }, emptyList(), db))
         db.exec("INSERT INTO entries (amount) VALUES (1)")
         assertEquals(listOf(1L, 2L, 4L), db.query("SELECT _id FROM entries ORDER BY _id").rows.map { it.single() })
     }
 
-    /** 回退到子集结构后多出的列还留在库里；再加回同名列时改为重建，旧数据回来，不会因列已存在而失败。 */
+    /** 回退到子集结构后多出的列还留在库里；再加回同名列时Change为重建，旧Data回来，不会因列已存在而Error。 */
     @Test fun readdingLeftoverColumnKeepsItsData() = open().use { db ->
         db.add(3500, "吃饭", "午饭")
         val withoutNote = ledgerWith { it.remove("note") }
@@ -201,7 +201,7 @@ class SchemaDiffTest {
         assertEquals(listOf(listOf<Any?>("午饭")), db.query("SELECT note FROM entries").rows)
     }
 
-    /** 回退后留在库里的隐藏列，之后因为别的原因重建这张表时也照样留着（设计稿 §11.4：多出的列保留不显示）。 */
+    /** 回退后留在库里的Hide列，之后因为别的原因重建这张表时也照样留着（设计稿 §11.4：多出的列保留不Show）。 */
     @Test fun rebuildKeepsLeftoverColumns() = open().use { db ->
         db.add(3500, "吃饭", "午饭")
         val withoutNote = ledgerWith { it.remove("note") }
@@ -216,7 +216,7 @@ class SchemaDiffTest {
         assertEquals(listOf(listOf<Any?>(3500L, "午饭")), db.query("SELECT amount, note FROM entries").rows)
     }
 
-    /** 改名改到一个原本就有的列上，那一列原来的值会被盖掉：记成删列，要先问用户。 */
+    /** Rename chatChange到一个原本就有的列Up，那一列原来的Value会被盖掉：记成删列，要先问User。 */
     @Test fun renameOntoExistingColumnIsDestructive() = open().use { db ->
         val withMemo = ledgerWith { it["memo"] = ColumnDecl(ColType.text) }
         SchemaDiff.apply(db, SchemaDiff.plan(ledger, withMemo, emptyList(), db))
@@ -231,12 +231,12 @@ class SchemaDiffTest {
         assertEquals(listOf(listOf<Any?>("笔记"), listOf<Any?>(null)), db.query("SELECT memo FROM entries ORDER BY _id").rows)
     }
 
-    /** 隐藏列被改名占了名字也会丢，同样要记下来。 */
+    /** Hide列被Rename chat占了Name也会丢，同样要Remember来。 */
     @Test fun renameOntoLeftoverColumnIsDestructive() = open().use { db ->
         val withMemo = ledgerWith { it["memo"] = ColumnDecl(ColType.text) }
         SchemaDiff.apply(db, SchemaDiff.plan(ledger, withMemo, emptyList(), db))
         db.exec("INSERT INTO entries (amount, note, memo) VALUES (100, '笔记', '备忘')")
-        // 回退到没有 memo 的账本：库里 memo 列还在
+        // 回退到None memo 的账本：库里 memo 列还在
         val next = ledgerWith { it.remove("note"); it["memo"] = ColumnDecl(ColType.text) }
         val plan = SchemaDiff.plan(ledger, next, listOf(Rename("entries", "note", "memo")), db)
         assertEquals(listOf(Destructive("entries.memo", 1)), plan.destructive)
@@ -245,11 +245,11 @@ class SchemaDiffTest {
     }
 
     @Test fun failedMigrationLeavesTableUntouched() = open().use { real ->
-        real.tx { repeat(5) { real.add(100L + it, "其他", "n$it") } }
+        real.tx { repeat(5) { real.add(100L + it, "Other", "n$it") } }
         val before = real.tableInfo("entries")
         val failing = object : SqlDb by real {
             override fun exec(sql: String, args: List<Any?>): Int {
-                if (sql.startsWith("INSERT INTO \"entries__new\"")) error("copy failed")
+                if (sql.startsWith("INSERT INTO \"entries__new\" ")) error("copy failed")
                 return real.exec(sql, args)
             }
         }
@@ -263,7 +263,7 @@ class SchemaDiffTest {
         assertEquals("1", real.schemaVersion())
     }
 
-    /** 一次迁移里前面的步骤已经做了、后面的缺省值不合法：整次回滚，前面加的列和表也不留。 */
+    /** 一次迁移里前面的步骤已经做了", "后面的缺省Value不合法：整次回滚，前面加的列和表也不留。 */
     @Test fun invalidDefaultRollsBackWholePlan() = open().use { db ->
         db.add(3500, "吃饭", "午饭")
         val before = db.tableInfo("entries")

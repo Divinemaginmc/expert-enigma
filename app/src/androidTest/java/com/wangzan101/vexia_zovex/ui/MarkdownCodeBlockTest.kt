@@ -41,7 +41,7 @@ class MarkdownCodeBlockTest {
             VexiaZovexTheme {
                 SelectionContainer {
                     MarkdownText(
-                        "前文说明。\n\n```kotlin\nval answer = 42\nprintln(answer)\n```\n\n后文说明。",
+                        "前文Speak明。\n\n```kotlin\nval answer = 42\nprintln(answer)\n```\n\n后文Speak明。",
                         VexiaZovexType.Body,
                     )
                 }

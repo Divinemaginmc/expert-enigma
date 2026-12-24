@@ -11,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.STANDARD_PROFILE_ID
 
-// 电话运行时:语音档案、通话语音选择与试音
+// Phone运行时:Voice档案", "Call voiceChoose与试音
 fun CallRuntime.activeVoiceProfile(): CallVoiceProfile {
     val config = settings.state.value
     if (standardCalls) {
@@ -37,9 +37,9 @@ fun CallRuntime.activeVoiceProfile(): CallVoiceProfile {
 }
 
 /**
- * 「语音交代任务」(AI 电话 › 任务页的麦克风)连实时语音用的凭据。语音迁到目录以后,[CallRuntime.activeVoiceProfile] 给的档案
- * 编号是目录里的模型编号,旧档案库里没有(那里只有迁移前的 [CallVoiceProfile.DEFAULT_ID] 一类),按旧路查永远是没有凭据。
- * 迁了就按电话实际选用的模型取,和主通话(`CallWorkRun.kt` 里取凭据那一段)同一条路;没迁仍读旧档案库里的 [profile]。
+ * 「Describe task by voice」(AI calls › 任务页的Microphone)连Realtime voice用的Credentials。Voice迁到Directory以后,[CallRuntime.activeVoiceProfile] 给的档案
+ * 编号是Directory里的Model编号,旧档案库里None(那里只有迁移前的 [CallVoiceProfile.DEFAULT_ID] 一类),按旧路查永远是NoneCredentials。
+ * 迁了就按Phone实际选用的Model取,和主通话(`CallWorkRun.kt` 里取Credentials那一段)同一条路;没迁仍读旧档案库里的 [profile]。
  */
 internal fun briefingCredentials(
     migrated: Boolean,
@@ -48,11 +48,11 @@ internal fun briefingCredentials(
     catalog: () -> VolcRealtimeCredentials?,
 ): VolcRealtimeCredentials? {
     if (!migrated) return legacy(profile.id)
-    // 目录那头没选模型时抛 VoiceModelError:收成 null,界面照旧提示先去配置
+    // Directory那头没选Model时抛 VoiceModelError:收成 null,界面照旧Notes先Set up
     return try { catalog() } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
 }
 
-/** [briefingCredentials] 接上运行时的两条路。标准通话那条路保持原样:它的档案是占位的,不在这里扩。 */
+/** [briefingCredentials] 接Up运行时的两条路。Standard通话那条路保持原样:它的档案是占位的,不在这里扩。 */
 internal fun CallRuntime.briefingCredentials(profile: CallVoiceProfile): VolcRealtimeCredentials? =
     briefingCredentials(realtimeMigrated && !standardCalls, profile, voiceProfiles::credentials) { realtimeController.callCredentials() }
 
@@ -115,10 +115,10 @@ suspend fun CallRuntime.selectVoiceProfile(id: String): CallActionResult = onMai
 }
 
 /**
- * 迁移后选电话用的实时语音:[ref] 为 null 跟随「语音通话」,否则电话单独用 [ref](可带电话专用音色 [speaker])。
- * 凭据镜像由目录同步;换模型不影响自动接听。
+ * 迁移后选Phone用的Realtime voice:[ref] 为 null 跟随「Voice call」,否则Phone单独用 [ref](可带Just for phone callsVoice [speaker])。
+ * Credentials镜像由Directory同步;Change model不影响AutomaticAnswer。
  */
-suspend fun CallRuntime.selectCallVoice(ref: VoiceModelRef?, speaker: String = ""): CallActionResult = onMain {
+suspend fun CallRuntime.selectCallVoice(ref: VoiceModelRef?, speaker: String = " "): CallActionResult = onMain {
     if (work != null || lockedDial != null) return@onMain fail(CallMsg.END_CALL_FIRST())
     if (!realtimeController.migrated) return@onMain fail(CallMsg.VOICE_NOT_MIGRATED())
     val before = realtimeController.callCurrent()
@@ -139,7 +139,7 @@ suspend fun CallRuntime.selectCallVoice(ref: VoiceModelRef?, speaker: String = "
  * Phone calls' own engine and listen/speak models ([com.wangzan101.vexia_zovex.voice.model.VoiceCatalogStore.setPhoneVoice]);
  * a null [engine] with no models makes phone calls follow the voice settings again, realtime choice included.
  */
-suspend fun CallRuntime.selectPhoneVoice(engine: CallEngine?, stt: VoiceModelRef?, tts: VoiceModelRef?, ttsVoice: String = ""): CallActionResult = onMain {
+suspend fun CallRuntime.selectPhoneVoice(engine: CallEngine?, stt: VoiceModelRef?, tts: VoiceModelRef?, ttsVoice: String = " "): CallActionResult = onMain {
     if (work != null || lockedDial != null) return@onMain fail(CallMsg.END_CALL_FIRST())
     if (!realtimeController.migrated) return@onMain fail(CallMsg.VOICE_NOT_MIGRATED())
     val before = standardCalls to callVoiceRef()
@@ -193,7 +193,7 @@ suspend fun CallRuntime.testVoiceProfile(id: String): CallActionResult = onMain 
         realtimeController.markConnectionTested(ref, false)
         publish()
         val result = try {
-            val session = provider.connect(CallVoiceProfile(), VolcRealtimeCredentials(), "连接测试。不要生成语音。")
+            val session = provider.connect(CallVoiceProfile(), VolcRealtimeCredentials(), "Connection test。不要Generate speech。")
             session.close()
             realtimeController.markConnectionTested(ref, true)
             if (realtimeController.callCurrent() == ref) publish()
@@ -210,7 +210,7 @@ suspend fun CallRuntime.testVoiceProfile(id: String): CallActionResult = onMain 
     voiceProfiles.markConnectionTested(id, false)
     publish()
     try {
-        val session = realtimeProvider().connect(profile, credentials, "连接测试。不要生成语音。")
+        val session = realtimeProvider().connect(profile, credentials, "Connection test。不要Generate speech。")
         session.close()
         voiceProfiles.markConnectionTested(id, true)
         if (settings.state.value.activeVoiceProfileId == id) publish()

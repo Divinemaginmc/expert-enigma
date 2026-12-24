@@ -33,8 +33,8 @@ data class DiscordPairingSession(
 )
 
 /**
- * 单账号、只收主人私信的 Discord 机器人运行时。网关长连接由 [DiscordService] 保活,
- * 任务进 TaskService;路由、收件规则、保活服务、网络切换都用 `channel/` 里和微信、Telegram 共用的那一套。
+ * 单Account", "只收主人私信的 Discord Bot运行时。网关长Connection由 [DiscordService] 保活,
+ * 任务进 TaskService;路由", "收件规则", "保活Server", "网络切Use都用 `channel/` 里和WeChat", "Telegram 共用的那一套。
  */
 class DiscordRuntime(
     context: Context,
@@ -47,7 +47,7 @@ class DiscordRuntime(
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS),
     )
-    /** 同一份代理设置和连接池;长连接不设读超时,靠 ping 保活。 */
+    /** 同一份代理Settings和Connection池;长Connection不设读超时,靠 ping 保活。 */
     private val socketHttp = http.newBuilder().readTimeout(0, TimeUnit.SECONDS).pingInterval(30, TimeUnit.SECONDS).build()
     private val api = DiscordApi(http)
     private val gateway = DiscordGateway(socketHttp)
@@ -79,20 +79,20 @@ class DiscordRuntime(
     override fun clearBinding() = store.clear()
     override fun isRevoked(e: Exception) = e is DiscordAuthException
 
-    /** 网关续接信息,每次重新开始监听时清空。 */
+    /** 网关续接信息,每次重NewFrom监Listen时Clear。 */
     @Volatile private var resume = DiscordGateway.ResumeState()
     override fun onMonitorStart() { resume = DiscordGateway.ResumeState() }
 
     override suspend fun runSession(connected: () -> Unit) {
         val account = store.current()?.takeIf { it.enabled } ?: return
-        // 群聊开关开着才订服务器消息;开关一变就重连(setGroupPolicy),续接状态随之清掉,按新意图重新登录
+        // 群聊开关开着才订Server器Messages;开关一变就重连(setGroupPolicy),续接Status随之清掉,按New意图Sign in again
         resume = gateway.runSession(api.getGatewayUrl(account.botToken), account.botToken, resume,
             includeGuilds = groupPolicy.value.allowGroupMentions) { event ->
             when (event) {
                 is DiscordGateway.Event.Connected -> {
                     connected()
                     channel.replayPending()
-                    // 补收离线期间的消息;补不到不挡实时收件
+                    // 补收离线期间的Messages;补不到不挡Realtime收件
                     try { channel.catchUp() } catch (e: CancellationException) { throw e }
                     catch (e: Exception) { VexiaZovexLog.w(tag, "Discord catch-up failed", e) }
                 }
@@ -115,8 +115,8 @@ class DiscordRuntime(
     }
 
     /**
-     * 等用户在私信里发配对码。网关随时可能让会话正常结束(要求重连、会话失效),那就接着连,
-     * 直到收到配对码;连接出错(token 被拒等)直接抛给调用方,不会一直卡在等待里。
+     * 等User在私信里发Pairing code。网关随时可能让会话WorksUntil(要求重连", "会话失效),那就接着连,
+     * 直到收到Pairing code;Connection error(token 被拒等)直接抛给Calls方,不会一直卡在Wait里。
      */
     suspend fun awaitPairing(
         rawToken: String,

@@ -1,8 +1,8 @@
 package com.wangzan101.vexia_zovex.core.device.shell
 
 /**
- * Vexia Zovex 交给内置助手的心愿:自己的进程被杀后要不要把它拉起来([revive]),拉起来之前要不要把 Vexia Zovex 的无障碍服务写回系统列表([accessibility])。
- * 助手读不到 Vexia Zovex 的设置,只认 Vexia Zovex 最后一次经 Binder 交来的这一份(见 [RestoreWishSender])。
+ * Vexia Zovex 交给Built-in helper的心愿:自己的进程被杀后要不要把它拉起来([revive]),拉起来之前要不要把 Vexia Zovex 的Accessibility service写回系统列表([accessibility])。
+ * 助手读不到 Vexia Zovex 的Settings,只认 Vexia Zovex Last一次经 Binder 交来的这一份(见 [RestoreWishSender])。
  */
 data class RestoreWish(val revive: Boolean, val accessibility: Boolean) {
     /** 经 AIDL 传的整数。 */
@@ -12,16 +12,16 @@ data class RestoreWish(val revive: Boolean, val accessibility: Boolean) {
         const val REVIVE = 1
         const val ACCESSIBILITY = 2
 
-        /** 助手刚起来、Vexia Zovex 还没交来心愿时:什么都不做。 */
+        /** 助手刚起来", "Vexia Zovex 还没交来心愿时:什么都不做。 */
         val NONE = RestoreWish(revive = false, accessibility = false)
 
         fun fromFlags(flags: Int) = RestoreWish(flags and REVIVE != 0, flags and ACCESSIBILITY != 0)
 
         /**
-         * 异常死亡时恢复用户还在用的能力:胶囊一直显示、任务在跑、或无障碍服务已打开。
-         * 最后一种也把服务授权恢复回来,不能只在常驻胶囊或有任务时才修。
-         * 无障碍服务只在用户没在 Vexia Zovex 里关掉「替我打开无障碍」([accessibilityWanted])、
-         * 而且此刻系统列表里确实有 Vexia Zovex([accessibilityOn])时才写回:用户趁 Vexia Zovex 活着在系统设置里关掉的,不替他打开。
+         * 异常死亡时RestoreUser还In use的Capabilities:胶囊Always", "任务在跑", "orAccessibility serviceOn。
+         * Last一种也把ServerGrantRestore回来,不能只在常驻胶囊or有任务时才修。
+         * Accessibility service只在User没在 Vexia Zovex 里关掉「替我Turn on accessibility」([accessibilityWanted])", "
+         * 而且此刻系统列表里确实有 Vexia Zovex([accessibilityOn])时才写回:User趁 Vexia Zovex 活着在系统Settings里关掉的,不替他Open。
          */
         fun of(
             capsuleAlways: Boolean,
@@ -36,8 +36,8 @@ data class RestoreWish(val revive: Boolean, val accessibility: Boolean) {
 }
 
 /**
- * Vexia Zovex 一侧:把心愿交给手里的助手。换了助手(新的 Binder)或心愿变了才交;交失败不记,下次再交。
- * [send] 返回是否交到了。
+ * Vexia Zovex 一侧:把心愿交给手里的助手。Use了助手(New的 Binder)or心愿变了才交;交Error不记,Down次再交。
+ * [send] Back是否交到了。
  */
 class RestoreWishSender<T : Any>(private val send: (T, RestoreWish) -> Boolean) {
     private var shell: T? = null
@@ -61,14 +61,14 @@ class RestoreWishSender<T : Any>(private val send: (T, RestoreWish) -> Boolean) 
     }
 }
 
-/** 助手在交接时告诉 Vexia Zovex 的:上次把它拉起来的时间、最近窗口内拉了几次、上次因为拉得太勤而作罢的时间(墙上时钟毫秒,0 表示没有)。 */
+/** 助手在交接时告诉 Vexia Zovex 的:Up次把它拉起来的Time", "Recent窗口内拉了几次", "Up次因为拉得太勤而作罢的Time(墙Up时钟毫秒,0 表示None)。 */
 data class HelperRestoreReport(val lastRestoredAtMs: Long, val recent: Int, val gaveUpAtMs: Long) {
     val empty: Boolean get() = lastRestoredAtMs == 0L && gaveUpAtMs == 0L
 }
 
 /**
- * 助手一侧:Vexia Zovex 的进程没了、过了 [GRACE_MS] 还没回来时,决定要不要把它拉起来。
- * 只看 Vexia Zovex 最后交来的 [RestoreWish] 和系统是否把包标成强停;[windowMs] 里最多拉 [maxAttempts] 次,拉起来又马上死掉就停手,等窗口过去。
+ * 助手一侧:Vexia Zovex 的进程没了", "过了 [GRACE_MS] 还没回来时,决定要不要把它拉起来。
+ * 只看 Vexia Zovex Last交来的 [RestoreWish] 和系统是否把Package标成强停;[windowMs] 里最多拉 [maxAttempts] 次,拉起来又马Up死掉就停手,等窗口过去。
  */
 class HelperRestorePolicy(
     private val maxAttempts: Int = MAX_ATTEMPTS,
@@ -76,13 +76,13 @@ class HelperRestorePolicy(
 ) {
     enum class Decision {
         Restore,
-        /** Vexia Zovex 没要(用户明确退出了,或没有还在用、需要恢复的能力)。 */
+        /** Vexia Zovex 没要(User明确退出了,orNone还In use", "需要Restore的Capabilities)。 */
         NotWanted,
-        /** 用户在系统里强行停止了 Vexia Zovex;这次死亡不能像异常死亡一样自动拉回。 */
+        /** User在系统里强行Stop了 Vexia Zovex;这次死亡不能像异常死亡一样Automatic拉回。 */
         ForceStopped,
-        /** 等的这一会儿里 Vexia Zovex 自己回来了(或正在交接)。 */
+        /** 等的这一会儿里 Vexia Zovex 自己回来了(or正在交接)。 */
         AppBack,
-        /** 最近拉得太勤:Vexia Zovex 一拉起来就又死,不再拉。 */
+        /** Recent拉得太勤:Vexia Zovex 一拉起来就又死,不再拉。 */
         BackedOff,
     }
 
@@ -117,36 +117,36 @@ class HelperRestorePolicy(
     }
 
     companion object {
-        /** Vexia Zovex 死后先等这么久:系统或用户可能马上把它重新打开,那就不用助手动手。 */
+        /** Vexia Zovex 死后先等这么久:系统orUser可能马Up把它Open again,那就None助手动手。 */
         const val GRACE_MS = 8_000L
         const val MAX_ATTEMPTS = 3
         const val WINDOW_MS = 10 * 60_000L
     }
 }
 
-/** 助手把 Vexia Zovex 拉起来之前,写回无障碍服务的命令(安卓原版 settings 的写法)。 */
+/** 助手把 Vexia Zovex 拉起来之前,写回Accessibility service的命令(安卓原版 settings 的写法)。 */
 object RestoreCommands {
     const val ENABLE_ACCESSIBILITY = "settings put secure accessibility_enabled 1"
 
-    /** 列表里没有 Vexia Zovex 就追加(别的服务一个不动),有就只把总开关打开;[current] 是 `settings get` 读到的原样输出。 */
+    /** 列表里None Vexia Zovex 就追加(别的Server一个不动),有就只把总开关Open;[current] 是 `settings get` 读到的原样Output。 */
     fun accessibility(current: String?, component: String): List<String> =
         if (AccessibilityList.contains(current, component)) listOf(ENABLE_ACCESSIBILITY)
         else PermissionCommands.writeAccessibility(AccessibilityList.with(current, component))
 }
 
-/** Vexia Zovex 启动时看到的无障碍服务问题:被从系统列表里拿掉了,或在列表里却一直没绑定。 */
+/** Vexia Zovex 启动时看到的Accessibility service问题:被从系统列表里拿掉了,or在列表里却一直没绑定。 */
 enum class A11yLoss { Removed, Unbound }
 
-/** 上一次在 Vexia Zovex 启动时看到的无障碍服务问题和时间(墙上时钟毫秒)。 */
+/** Up一次在 Vexia Zovex 启动时看到的Accessibility service问题和Time(墙Up时钟毫秒)。 */
 data class A11yLossRecord(val loss: A11yLoss, val atMs: Long)
 
 object A11yStartCheck {
-    /** 等服务连上的时长:进程刚起来时系统通常几秒内就会绑定。 */
+    /** 等Server连Up的时长:进程刚起来时系统通常几秒内就会绑定。 */
     const val CONNECT_WAIT_MS = 5_000L
 
     /**
-     * [initial] 是 Vexia Zovex 刚起来时的样子,[connectedSoon] 是 [CONNECT_WAIT_MS] 内连上了没有;
-     * [expected] 为 false(服务从没连上过,比如还没设置)时不算问题。
+     * [initial] 是 Vexia Zovex 刚起来时的Look,[connectedSoon] 是 [CONNECT_WAIT_MS] 内连Up了None;
+     * [expected] 为 false(Server从没连Up过,比如还没Settings)时不算问题。
      */
     fun loss(initial: A11yObservation, connectedSoon: Boolean, expected: Boolean): A11yLoss? = when {
         !expected || initial.connected -> null

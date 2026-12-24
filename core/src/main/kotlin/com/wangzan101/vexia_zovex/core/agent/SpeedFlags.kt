@@ -1,13 +1,13 @@
 package com.wangzan101.vexia_zovex.core.agent
 
-/** 提速开关的显式全关值；App 的首次默认值由 FeatureFlags 决定。 */
+/** 提速开关的显式全关Value；App 的首次DefaultValue由 FeatureFlags 决定。 */
 data class SpeedFlags(
     val inlineScreen: Boolean = false,
     val batchSteps: Boolean = false,
     val replay: Boolean = false,
     val deepLinks: Boolean = false,
     val lightSteps: Boolean = false,
-    /** 元素优先,只有读不清或模型主动请求时才给主模型画面。 */
+    /** 元素优先,只有读不清orModel主动请求时才给Main model画面。 */
     val adaptiveVision: Boolean = false,
     val tablesAtBirth: Boolean = false,
 ) {
@@ -17,17 +17,17 @@ data class SpeedFlags(
         "adaptiveVision" to adaptiveVision, "tablesAtBirth" to tablesAtBirth,
     )
 
-    /** 打开的开关名按字母序用逗号连接;全关为 "none"。[parse] 可读回。 */
+    /** Open的开关名按字母序用逗号Connection;全关为 "none"。[parse] 可读回。 */
     fun describe(): String = on().filterValues { it }.keys.sorted().joinToString(",").ifEmpty { NONE }
 
     companion object {
         private const val NONE = "none"
         val OFF = SpeedFlags()
         private val KEYS = OFF.on().keys
-        /** 已转正或撤掉的开关:存着的设置、评测参数里还可能有,读到就略过。 */
+        /** 已转正or撤掉的开关:存着的Settings", "评测参数里还可能有,读到就略过。 */
         private val RETIRED = setOf("cacheFriendlyPrune", "parallelTasks", "structuredCompaction")
 
-        /** "none"(或空)= 全关;否则逗号分隔的 `键=on|off` 或只写键名(= on)。未知键或值抛 [IllegalArgumentException]。 */
+        /** "none"(or空)= 全关;否则逗号分隔的 `键=on|off` or只写键名(= on)。Unknown键orValue抛 [IllegalArgumentException]。 */
         fun parse(spec: String): SpeedFlags {
             val s = spec.trim()
             if (s.isEmpty() || s == NONE) return OFF

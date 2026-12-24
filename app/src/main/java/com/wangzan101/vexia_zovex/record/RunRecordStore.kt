@@ -35,11 +35,11 @@ private const val MAX_WIDTH = 720
 private const val JPEG_QUALITY = 70
 
 /**
- * 运行记录落盘:`files/runs/<yyyyMMdd-HHmmss>-<6位>/` 下 run.json(概要)、events.jsonl(一行一个事件)、
- * screens/NNNN.jpg(读屏画面)。保留 [keepDays] 天内的全部,且至少最近 [keep] 次;两者之外的删掉,
- * 再按总字节上限 [maxBytes] 从最旧的删起(和详细追踪同一套配额,见 [DirQuota])。写盘出错只记日志,不影响任务。
- * 每次运行的小结([RunMetrics])另存在 `files/run-metrics.jsonl`([metrics]),不随记录清理。
- * 进程里只有一份(由 VexiaZovexApp 持有):在跑集合和目录体积缓存都记在这一份身上。
+ * Run records落盘:`files/runs/<yyyyMMdd-HHmmss>-<6位>/` Down run.json(概要)", "events.jsonl(一行一个事件)", "
+ * screens/NNNN.jpg(Reading the screen画面)。保留 [keepDays] 天内的All,且至少Recent [keep] 次;两者之外的删掉,
+ * 再按总字节Up限 [maxBytes] 从最旧的删起(和Detailed追踪同一套配额,见 [DirQuota])。写盘Error只记日志,不影响任务。
+ * 每次运行的Small结([RunMetrics])另存在 `files/run-metrics.jsonl`([metrics]),不随RecordsClear。
+ * 进程里只有一份(由 VexiaZovexApp 持有):在跑集合和Directory体积缓存都记在这一份身Up。
  */
 class RunRecordStore internal constructor(
     filesDir: File,
@@ -62,7 +62,7 @@ class RunRecordStore internal constructor(
 
     private val root = File(filesDir, "runs")
 
-    /** 每个 runs/ 目录(内部一份、外部镜像一份)的在跑集合和目录大小缓存。 */
+    /** 每个 runs/ Directory(内部一份", "外部镜像一份)的在跑集合和DirectoryLargeSmall缓存。 */
     private class DirState {
         val live = mutableSetOf<String>()
         val sizes = mutableMapOf<String, Long>()
@@ -82,13 +82,13 @@ class RunRecordStore internal constructor(
         synchronized(state.sizes) { state.sizes.remove(runId) }
     }
 
-    /** 每次运行的小结;运行记录关上时由写线程记一份(见 [RunHandle])。 */
+    /** 每次运行的Small结;Run records关Up时由写线程记一份(见 [RunHandle])。 */
     val metrics = RunMetricsStore(File(filesDir, RunMetricsStore.FILE_NAME))
 
     fun open(goal: String): RunHandle {
         val start = clock()
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(start))
-        val suffix = (1..6).map { ALPHABET[Random.nextInt(ALPHABET.length)] }.joinToString("")
+        val suffix = (1..6).map { ALPHABET[Random.nextInt(ALPHABET.length)] }.joinToString(" ")
         val id = "$stamp-$suffix"
         val dir = File(root, id)
         dir.mkdirs()
@@ -101,17 +101,17 @@ class RunRecordStore internal constructor(
         return handle
     }
 
-    /** 新的在前。 */
+    /** New的在前。 */
     fun list(): List<RunSummary> = runDirs().reversed().mapNotNull { d ->
         runCatching { RunEvent.json.decodeFromString(RunSummary.serializer(), File(d, RUN_JSON).readText()) }.getOrNull()
     }
 
-    /** 一次运行的概要;记录已被清掉或读不出为 null。 */
+    /** 一次运行的概要;Records已被清掉or读不出为 null。 */
     fun summary(runId: String): RunSummary? = dirOf(runId)?.let { d ->
         runCatching { RunEvent.json.decodeFromString(RunSummary.serializer(), File(d, RUN_JSON).readText()) }.getOrNull()
     }
 
-    /** 只读地交给核心(查这个对话之前几轮的记录,见 history_read);在 IO 线程上读。 */
+    /** Read only地交给核心(查这个Conversations之前几轮的Records,见 history_read);在 IO 线程Up读。 */
     fun reader(): RunRecords = object : RunRecords {
         override suspend fun summary(runId: String) = withContext(Dispatchers.IO) { this@RunRecordStore.summary(runId) }
         override suspend fun events(runId: String) = withContext(Dispatchers.IO) { this@RunRecordStore.events(runId) }
@@ -123,7 +123,7 @@ class RunRecordStore internal constructor(
         return f.readLines().filter { it.isNotBlank() }.mapNotNull { runCatching { RunEvent.decode(it) }.getOrNull() }
     }
 
-    /** 从已有 JSONL 按原顺序取用量字段。旧记录的空值、同一步的多次回复和没有步号的压缩事件原样保留。 */
+    /** 从已有 JSONL 按原顺序取用量字段。旧Records的空Value", "同一步的多次Reply和None步号的压缩事件原样保留。 */
     fun usageLog(runId: String): String {
         val dir = dirOf(runId) ?: throw FileNotFoundException("Run is unavailable")
         return File(dir, EVENTS).useLines { lines ->
@@ -135,8 +135,8 @@ class RunRecordStore internal constructor(
                     } catch (_: SerializationException) { null }
                     val type = event?.get("type") as? JsonPrimitive
                     if (event == null || type == null) {
-                        // 进程中断可能留下一行没写完的记录。标出缺口，保留其余事件。
-                        appendLine("""{"type":"unreadable_event","line":${index + 1}}""")
+                        // 进程Interrupt可能留Down一行没写完的Records。标出缺口，保留其余事件。
+                        appendLine(" ""{"type":"unreadable_event","line":${index + 1}}" "")
                         continue
                     }
                     val fields = USAGE_FIELDS[type.content] ?: continue
@@ -150,8 +150,8 @@ class RunRecordStore internal constructor(
     }
 
     /**
-     * 运行记录关上之后补记一个事件(交出回答后判的结局):追加到 events.jsonl,并计入 run.json 的概要。
-     * 记录已被清掉或写盘失败只记日志,不影响任务。
+     * Run records关Up之后补记一个事件(交出Answer后判的结局):追加到 events.jsonl,并计入 run.json 的概要。
+     * Records已被清掉or写盘Error只记日志,不影响任务。
      */
     @Synchronized
     fun append(runId: String, e: RunEvent) {
@@ -169,13 +169,13 @@ class RunRecordStore internal constructor(
 
     fun screen(runId: String, id: Int): File? = dirOf(runId)?.let { File(it, screenPath(id)) }?.takeIf { it.isFile }
 
-    /** 复制到外部文件目录的 runs/ 下,便于拉到开发机(调试版和评测用);那边按同样的规则保留。 */
+    /** Copy到外部FilesDirectory的 runs/ Down,便于拉到开发机(调试版和评测用);那边按同样的规则保留。 */
     fun mirrorToExternal(runId: String) {
         val ext = File(externalDir() ?: return, "runs")
         if (copyTo(runId, File(ext, runId))) runCatching { prune(ext, dirsIn(ext)) }
     }
 
-    /** 把一次运行的整个目录复制到 [dest](评测把每题的记录放到自己的结果目录下)。 */
+    /** 把一次运行的整个DirectoryCopy到 [dest](评测把每题的Records放到自己的结果DirectoryDown)。 */
     fun copyTo(runId: String, dest: File): Boolean {
         val src = dirOf(runId) ?: return false
         return runCatching { src.copyRecursively(dest, overwrite = true) }
@@ -183,11 +183,11 @@ class RunRecordStore internal constructor(
             .getOrDefault(false)
     }
 
-    /** 只接受本目录下真实存在的运行,防止拼出别的路径。 */
+    /** 只接受本DirectoryDown真实存在的运行,防止拼出别的路径。 */
     private fun dirOf(runId: String): File? =
         File(root, runId).takeIf { ID_RE.matches(runId) && it.isDirectory }
 
-    /** 删掉所有运行记录里的读屏画面,事件和小结留着(关掉「保存操作截图」时用)。 */
+    /** 删掉所有Run records里的Reading the screen画面,事件和Small结留着(关掉「SaveActionsScreenshot」时用)。 */
     fun clearScreens() {
         clearSizes(root)
         runDirs().forEach { File(it, "screens").deleteRecursively() }
@@ -205,11 +205,11 @@ class RunRecordStore internal constructor(
     private fun dirsIn(parent: File): List<File> =
         parent.listFiles { f -> f.isDirectory && ID_RE.matches(f.name) }.orEmpty().sortedBy { it.name }
 
-    /** 运行开始的时刻:取目录名里的时间戳(本地时间,和 [open] 起名一致);解析不出用目录时间。 */
+    /** 运行From的时刻:取Directory名里的Time戳(本地Time,和 [open] 起名一致);解析不出用DirectoryTime。 */
     private fun startedAt(dir: File): Long =
         runCatching { SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).parse(dir.name.take(15))?.time }.getOrNull() ?: dir.lastModified()
 
-    /** [dirs] 从旧到新:先删既不在 [keepDays] 天内、也不在最近 [keep] 次里的;剩下的超过 [maxBytes] 再从最旧的删起。还在写的运行不删。 */
+    /** [dirs] 从旧到New:先删既不在 [keepDays] 天内", "也不在Recent [keep] 次里的;剩Down的超过 [maxBytes] 再从最旧的删起。还在写的运行不删。 */
     private fun prune(parent: File, dirs: List<File>) {
         val state = stateOf(parent)
         val running = synchronized(state.live) { state.live.toSet() }
@@ -240,20 +240,20 @@ class RunRecordStore internal constructor(
             "model_calls" to setOf("calls", "httpCalls", "unreported", "httpUnreported", "inputTokens", "cachedTokens", "outputTokens"),
             "task_ended" to setOf("outcome", "kind"),
         )
-        /** 至少保留这么多天内的全部运行记录。 */
+        /** 至少保留这么多天内的AllRun records。 */
         const val KEEP_DAYS = 7
         private const val DAY_MS = 24L * 60 * 60 * 1000
         private const val ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
-        private val ID_RE = Regex("""\d{8}-\d{6}-[a-z0-9]{6}""")
+        private val ID_RE = Regex(" ""\d{8}-\d{6}-[a-z0-9]{6}" "")
 
         internal fun screenPath(id: Int) = "screens/%04d.jpg".format(Locale.US, id)
     }
 }
 
 /**
- * 一次运行的记录;任务结束时 [close]。
- * 写盘和压图都在一个专用线程上做,[event]/[screen] 只入队、从不阻塞 Agent 循环;小结([RunMetrics])也在这个线程上边写边算,
- * 写完最后一个事件交给 [finished](跑起来过的运行才有);
+ * 一次运行的Records;任务Until时 [close]。
+ * 写盘和压图都在一个专用线程Up做,[event]/[screen] 只入队", "从不阻塞 Agent 循环;Small结([RunMetrics])也在这个线程Up边写边算,
+ * 写完Last一个事件交给 [finished](跑起来过的运行才有);
  * 画面积压超过 [MAX_PENDING_FRAMES] 张时丢最旧的。[close] 会等队列写完(最多 [CLOSE_WAIT_MS])。
  */
 class RunHandle internal constructor(
@@ -315,12 +315,12 @@ class RunHandle internal constructor(
                     done = true
                 } else {
                     batch = events.toList().also { events.clear() }
-                    // 事件优先;画面一次一张,中间回来看有没有新事件
+                    // 事件优先;画面一次一张,Medium间回来看有NoneNew事件
                     frame = if (batch.isEmpty()) frames.removeFirstOrNull() else null
                 }
             }
             if (done) {
-                // 小结在锁外写:写的是另一个文件,不挡着别的线程
+                // Small结在锁外写:写的是另一个Files,不挡着别的线程
                 metrics.build()?.let { m -> safely("metrics") { finished(m) } }
                 safely("drained") { drained() }
                 return
@@ -331,12 +331,12 @@ class RunHandle internal constructor(
     }
 
     private fun write(e: RunEvent) {
-        // 先计入概要再追加,即使追加失败,结局也会写进 run.json
+        // 先计入概要再追加,即使追加Error,结局也会写进 run.json
         summary = summary.with(e)
         metrics.add(e)
         safely("event") { File(dir, RunRecordStore.EVENTS).appendText(RunEvent.encode(e) + "\n") }
         sinceSummary += 1
-        // 定期刷新概要:进程被杀时 run.json 里也有大致的步数和用量
+        // 定期Refresh概要:进程被杀时 run.json 里也有Large致的Steps和用量
         if (e is RunEvent.TaskEnded || sinceSummary >= SUMMARY_EVERY) writeSummary()
     }
 
@@ -371,7 +371,7 @@ class RunHandle internal constructor(
     }
 }
 
-/** 先只读尺寸,按 2 的幂降采样解码,再缩到宽 ≤ 720,JPEG 质量 70。 */
+/** 先Read only尺寸,按 2 的幂降采样解码,再缩到宽 ≤ 720,JPEG 质量 70。 */
 private fun toJpeg(png: ByteArray): ByteArray? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(png, 0, png.size, bounds)

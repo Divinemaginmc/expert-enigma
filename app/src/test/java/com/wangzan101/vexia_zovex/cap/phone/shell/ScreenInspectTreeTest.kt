@@ -65,7 +65,7 @@ class ScreenInspectTreeTest {
         assertEquals(JsonNull, masked["text"])
         assertEquals(JsonNull, masked["description"])
         assertTrue(masked.getValue("password").jsonPrimitive.boolean)
-        // 密码框下面的子控件同样遮蔽
+        // Password框Down面的子控件同样遮蔽
         val child = masked.children().single()
         assertEquals(JsonNull, child["text"])
         assertTrue(child.getValue("password").jsonPrimitive.boolean)
@@ -74,7 +74,7 @@ class ScreenInspectTreeTest {
 
     @Test
     fun depthLimitStopsBeforeFetchingDeeperChildren() {
-        // 一条 10 层的链,只允许 3 层
+        // 一条 10 层的链,只Allow 3 层
         var chain = FakeNode(text = "leaf")
         val all = mutableListOf(chain)
         repeat(9) { chain = FakeNode(kids = listOf(chain)).also { all += it } }
@@ -86,7 +86,7 @@ class ScreenInspectTreeTest {
         assertEquals(3, depth)
         assertEquals(3, budget.nodes)
         assertTrue(budget.truncated)
-        // 第 4 层不去取,取过的都交还了
+        // 第 4 层不去取,取过的都Hand back了
         assertEquals(2, fetched.size)
         assertEquals((fetched + chain).toSet(), released.toSet())
     }
@@ -101,7 +101,7 @@ class ScreenInspectTreeTest {
         assertTrue(budget.truncated)
         assertEquals(9, fetched.size)
         assertEquals(10, released.size)
-        // 总数用完后,同一次读屏里的下一棵树不再读
+        // 总数用完后,同一次Reading the screen里的Down一棵树不再读
         val other = FakeNode()
         assertNull(ScreenInspectTree.node(other, budget))
         assertEquals(other, released.last())
@@ -121,7 +121,7 @@ class ScreenInspectTreeTest {
 
     @Test
     fun totalOutputIsCappedAcrossTreesAndNamesTheReason() {
-        // 每个控件 220 + 100 个字符;上限只够 3 个
+        // 每个控件 220 + 100 个字符;Up限只够 3 个
         val budget = InspectBudget(maxOutput = 3 * (ScreenInspectTree.NODE_OVERHEAD + 100) + 50)
         val text = "x".repeat(100)
         val first = ScreenInspectTree.node(FakeNode(text = text, className = null, kids = List(5) { FakeNode(text = text, className = null) }), budget)!!
@@ -129,10 +129,10 @@ class ScreenInspectTreeTest {
         assertEquals(3, budget.nodes)
         assertEquals(listOf(ScreenInspectTree.CUT_OUTPUT), budget.truncatedBy.toList())
         assertTrue(budget.output <= budget.maxOutput)
-        // 同一次读屏的下一个窗口也不再读,取过的节点都交还
+        // 同一次Reading the screen的Next match窗口也不再读,取过的节点都Hand back
         assertNull(ScreenInspectTree.node(FakeNode(text = text), budget))
         assertEquals(fetched.size + 2, released.size)
-        // 每段文字都在单段上限内,截断原因只有总输出
+        // 每段Text都在单段Up限内,截断原因只有总Output
         assertFalse(ScreenInspectTree.CUT_TEXT in budget.truncatedBy)
     }
 

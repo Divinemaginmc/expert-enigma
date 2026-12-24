@@ -16,7 +16,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import javax.crypto.KeyGenerator
 
-/** 订阅登录存进和 API Key 一样的加密文件,列模型时用访问令牌,不把令牌写进配置。 */
+/** 订阅Sign in存进和 API key 一样的加密Files,列Model时用Access token,不把令牌写进Configuring。 */
 class XaiProviderTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -52,7 +52,7 @@ class XaiProviderTest {
         s.listModels(p)
         assertEquals(Triple(ProviderConfig.Kind.Xai, XaiAuth.API_BASE, "xai-access-SECRET"), calls.single())
         assertTrue(s.use(ModelRole.Main, p.id, "grok-4", caps))
-        // 再登录更新同一家
+        // 再Sign inUpdate同一家
         s.connectAccount(session.copy(accessToken = "xai-access-2"), listOf(ListedModel("grok-4")))
         assertEquals(1, s.providers.value.count { it.kind == ProviderConfig.Kind.Xai })
         s.signOutAccount(p.id)

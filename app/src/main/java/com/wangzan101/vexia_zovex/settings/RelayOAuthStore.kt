@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.settings
 import com.wangzan101.vexia_zovex.core.workspace.AtomicFiles
 import java.io.File
 
-/** 网页版 AI 的授权记录([com.wangzan101.vexia_zovex.core.remote.RemoteOAuth] 的存档)整份加密原子保存。令牌本来就只存摘要。 */
+/** Web版 AI 的GrantRecords([com.wangzan101.vexia_zovex.core.remote.RemoteOAuth] 的存档)整份加密原子Save。令牌本来就只存摘要。 */
 class RelayOAuthStore(private val dir: File, private val cipher: KeyCipher) {
     private val file = File(dir, "remote-oauth.bin")
 

@@ -86,11 +86,11 @@ class CallVoiceProfileStoreTest {
         val store = store(backend)
         val volc = store.save(CallVoiceProfile(id = "original", name = "Doubao"), credentials("volc-test"))
         val openAi = CallVoiceProfile(id = "openai", name = "OpenAI", protocol = CallVoiceProtocol.OPENAI_REALTIME,
-            model = OpenAiCallProtocol.MODEL, endpoint = OpenAiCallProtocol.ENDPOINT, speaker = "")
+            model = OpenAiCallProtocol.MODEL, endpoint = OpenAiCallProtocol.ENDPOINT, speaker = " ")
         assertTrue(runCatching { store.save(openAi.copy(id = volc.id)) }.isFailure)
         assertTrue(runCatching { store.save(openAi, VolcRealtimeCredentials(appId = "app", accessKey = "legacy")) }.isFailure)
         val saved = store.save(openAi, credentials("openai-test"))
-        // 兼容 OpenAI Realtime 的服务(如阿里云 Token Plan)可以填自己的 wss 地址
+        // 兼容 OpenAI Realtime 的Server(如阿里Cloud Token Plan)可以填自己的 wss Address
         assertEquals("wss://voice.example.com", store.save(saved.copy(endpoint = "wss://voice.example.com")).endpoint)
         val reopened = store(backend)
         assertEquals(CallVoiceProtocol.VOLC_DUPLEX, reopened.get(volc.id)?.protocol)
@@ -112,7 +112,7 @@ class CallVoiceProfileStoreTest {
             store.save(CallVoiceProfile(id = "bad", name = "Bad", endpoint = "https://voice.example.com"))
         }.isFailure)
         assertEquals(VolcRealtimeConfig.DEFAULT_SPEAKER,
-            store.save(CallVoiceProfile(id = "blank-voice", name = "Blank voice", speaker = "")).speaker)
+            store.save(CallVoiceProfile(id = "blank-voice", name = "Blank voice", speaker = " ")).speaker)
     }
 
     @Test fun realtimeProfileUsesUserSuppliedModelAndSpeakerIds() {

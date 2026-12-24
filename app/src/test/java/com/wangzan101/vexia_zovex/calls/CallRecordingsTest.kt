@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
 class CallRecordingsTest {
     @get:Rule val tmp = TemporaryFolder()
 
-    /** 每块异或一下、前面加个标记:验证确实按块加密、解密能还原。 */
+    /** 每块异or一Down", "前面加个Mark:Verify确实按块加密", "解密能还原。 */
     private val cipher = object : KeyCipher {
         override fun encrypt(plain: ByteArray) = byteArrayOf(7) + plain.map { (it.toInt() xor 0x5A).toByte() }
         override fun decrypt(data: ByteArray) = data.drop(1).map { (it.toInt() xor 0x5A).toByte() }.toByteArray()
@@ -49,7 +49,7 @@ class CallRecordingsTest {
         assertEquals(4 * 4, b.getInt(40))                 // 4 帧
         val frames = (0 until 4).map { b.getShort(44 + it * 4).toInt() to b.getShort(46 + it * 4).toInt() }
         assertEquals(listOf(100, 200, 300, 400), frames.map { it.first })
-        // 右声道按 1.5 倍步长线性插值:0, 450, 900, 1350
+        // Right声道按 1.5 倍步长线性插Value:0, 450, 900, 1350
         assertEquals(listOf(0, 450, 900, 1350), frames.map { it.second })
     }
 
@@ -120,7 +120,7 @@ class CallRecordingsTest {
         }
     }
 
-    /** 进程在通话或合成录音途中被杀留下的临时文件:启动清理只删 .tmp,不动已经存好的录音。 */
+    /** 进程在通话or合成录音途Medium被杀留Down的临时Files:启动Clear只删 .tmp,不动已经存OK录音。 */
     @Test fun cleanupTempRemovesOnlyTemporaryFiles() {
         val dir = tmp.newFolder("rec-tmp")
         File(dir, "a.caller.tmp").writeBytes(ByteArray(4))

@@ -19,20 +19,20 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
 
-/** 设置页「已授权的 AI」里的一行。[host] 是授权完跳回的网站,名字是对方自报的。 */
+/** Settings页「已Grant的 AI」里的一行。[host] 是Grant完跳回的网站,Name是Other party自报的。 */
 data class OAuthClientInfo(val id: String, val name: String, val host: String, val approvedAt: Long, val lastUsedAt: Long?)
 
 /**
- * 网页版 AI(claude.ai、ChatGPT 等)经远程网关连 Vexia Zovex 用的授权服务:OAuth 2.1 授权码 + PKCE(只认 S256)+ 动态登记客户端,
- * 照 MCP 授权规范提供两份元数据。授权页由这里出,网关只转发;令牌也在这里发、在这里认,网关不存任何令牌。
+ * Web版 AI(claude.ai", "ChatGPT 等)Remotely网关连 Vexia Zovex 用的GrantServer:OAuth 2.1 Code + PKCE(只认 S256)+ 动态登记客户端,
+ * 照 MCP Grant规范提供两份元Data。Grant页由这里出,网关只转发;令牌也在这里发", "在这里认,网关不存任何令牌。
  *
- * 授权时要填手机上显示的 6 位授权码([code]),对上一次就换一个;全局连错 [maxFailures] 次先锁 [lockMs]。
- * 发出的访问令牌和「复制配置」里的令牌同一个归属([RemoteOwnership.NETWORK]),能做的事一样。
- * 令牌只存摘要;[issuer] 是网关地址,没配对时为 null,所有授权路径都当不存在。
+ * Grant时要填PhoneUpShow的 6 位Code([code]),对Up一次就New code;全局连错 [maxFailures] 次先锁 [lockMs]。
+ * Send的Access token和「CopyConfiguring」里的令牌同一个归属([RemoteOwnership.NETWORK]),能做的事一样。
+ * 令牌只存摘要;[issuer] 是Gateway,Not paired时为 null,所有Grant路径都当不存在。
  */
 class RemoteOAuth(
     private val issuer: () -> String?,
-    /** 授权保护的那个入口(MCP 的路径);remote 不认识协议,由装配处给。 */
+    /** Grant保护的那个入口(MCP 的路径);remote 不认识协议,由装配处给。 */
     private val resourcePath: String,
     private val load: () -> String? = { null },
     private val save: (String) -> Unit = {},
@@ -58,10 +58,10 @@ class RemoteOAuth(
     private val lastSavedUse = HashMap<String, Long>()
 
     private val mutableCode = MutableStateFlow(newDigits())
-    /** 手机上显示的 6 位授权码。 */
+    /** PhoneUpShow的 6 位Code。 */
     val code: StateFlow<String> = mutableCode.asStateFlow()
     private val mutableClients = MutableStateFlow<List<OAuthClientInfo>>(emptyList())
-    /** 已授权的客户端,新的在前。 */
+    /** 已Grant的客户端,New的在前。 */
     val clients: StateFlow<List<OAuthClientInfo>> = mutableClients.asStateFlow()
 
     init {
@@ -69,7 +69,7 @@ class RemoteOAuth(
         publish()
     }
 
-    /** 换一个授权码(设置页「换一个」,也在每次授权成功后自动换)。 */
+    /** New codeCode(Settings页「New code」,也在每次GrantOK后AutomaticUse)。 */
     fun newCode() { mutableCode.value = newDigits() }
 
     @Synchronized fun remove(id: String) { if (clientMap.remove(id) != null) persist() }
@@ -80,28 +80,28 @@ class RemoteOAuth(
         persist()
     }
 
-    /** 401 时告诉客户端去哪找授权服务(MCP 授权规范的 resource_metadata)。没配对时给普通的 Bearer。 */
-    fun challenge(): String = issuer()?.let { "Bearer resource_metadata=\"$it$RESOURCE_METADATA\"" } ?: "Bearer"
+    /** 401 时告诉客户端去哪找GrantServer(MCP Grant规范的 resource_metadata)。Not paired时给普通的 Bearer。 */
+    fun challenge(): String = issuer()?.let { "Bearer resource_metadata=\"$it$RESOURCE_METADATA\" " } ?: "Bearer"
 
-    /** 访问令牌有效就记一下用过的时间。 */
+    /** Access token有效就记一Down用过的Time。 */
     fun accepts(token: String): Boolean = clientFor(token) != null
 
-    /** 访问令牌有效时是哪个授权过的客户端(并记一下用过的时间);无效为 null。 */
+    /** Access token有效时是哪个Grant过的客户端(并记一Down用过的Time);None效为 null。 */
     @Synchronized fun clientFor(token: String): ClientRef? {
         if (issuer() == null) return null
         val now = clock()
         val h = hash(token)
         val c = clientMap.values.firstOrNull { it.accessHash != null && RemoteAccess.same(it.accessHash, h) && it.accessExpires > now } ?: return null
         clientMap[c.id] = c.copy(lastUsedAt = now)
-        // 用过的时间十分钟写一次盘,不让每个请求都写
+        // 用过的Time十分钟写一次盘,不让每个请求都写
         if (now - (lastSavedUse[c.id] ?: 0) > 10 * 60_000L) { lastSavedUse[c.id] = now; persist() } else publish()
         return ClientRef(c.id, c.name)
     }
 
-    /** 一个授权过的客户端:[id] 认它是谁(接它最近的对话),[name] 是它登记时报的名字(如 Claude)。 */
+    /** 一个Grant过的客户端:[id] 认它是谁(接它Recent的Conversations),[name] 是它登记时报的Name(如 Claude)。 */
     data class ClientRef(val id: String, val name: String)
 
-    /** 授权路径就处理并返回响应;不是授权路径返回 null,交给后面的鉴权。 */
+    /** Grant路径就处理并Back响应;不是Grant路径Back null,交给后面的鉴权。 */
     fun handle(req: HttpRequest): HttpResponse? {
         if (!owns(req.path)) return null
         val base = issuer() ?: return notFound()
@@ -148,7 +148,7 @@ class RemoteOAuth(
         val name = (o["client_name"] as? JsonPrimitive)?.content?.trim()?.take(80)?.takeIf { it.isNotEmpty() } ?: URI(redirects.first()).host
         val client = Client(token(16), name, redirects, clock())
         synchronized(this) {
-            // 没授权过的登记最多留 [MAX_PENDING] 个、7 天;谁都能登记,不能让它把存储撑大
+            // 没Grant过的登记最多留 [MAX_PENDING] 个", "7 days;谁都能登记,不能让它把存储撑Large
             val now = clock()
             clientMap.entries.removeAll { it.value.approvedAt == null && now - it.value.createdAt > 7 * DAY }
             val unapproved = clientMap.values.filter { it.approvedAt == null }.sortedBy { it.createdAt }
@@ -167,9 +167,9 @@ class RemoteOAuth(
         })
     }
 
-    // ---- 授权页 ----
+    // ---- Grant页 ----
 
-    /** 授权请求里核对过的那几项。核对不过时不能跳回对方(跳转地址本身可能是假的),直接出错误页。 */
+    /** Grant请求里核对过的那几项。核对不过时不能跳回Other party(跳转Address本身可能是假的),直接Error误页。 */
     private class AuthRequest(val client: Client, val redirect: String, val state: String?, val challenge: String)
 
     private fun parseAuth(p: Map<String, String>): Pair<AuthRequest?, String?> {
@@ -199,9 +199,9 @@ class RemoteOAuth(
                 t.abilities.forEach { append("<p>").append(esc(it)).append("</p>") }
                 append("</div>")
             }
-            append("<form method=\"post\" action=\"").append(AUTHORIZE).append("\">")
-            hidden.forEach { (k, v) -> append("<input type=\"hidden\" name=\"").append(k).append("\" value=\"").append(esc(v)).append("\">") }
-            append("<label class=\"field").append(if (error != null) " err" else "").append("\"><span>").append(esc(t.codeLabel)).append("</span>")
+            append("<form method=\"post\" action=\" ").append(AUTHORIZE).append("\">")
+            hidden.forEach { (k, v) -> append("<input type=\"hidden\" name=\" ").append(k).append("\" value=\" ").append(esc(v)).append("\">") }
+            append("<label class=\"field").append(if (error != null) " err" else " ").append("\"><span>").append(esc(t.codeLabel)).append("</span>")
             append("<input name=\"code\" inputmode=\"numeric\" autocomplete=\"one-time-code\" maxlength=\"7\" placeholder=\"000000\" autofocus></label>")
             when {
                 locked -> append("<p class=\"ferr\">").append(esc(t.locked)).append("</p>")
@@ -273,7 +273,7 @@ class RemoteOAuth(
         }
     }
 
-    /** 每次发新令牌都连刷新令牌一起换,旧的立即作废。 */
+    /** 每次发New令牌都连Refresh令牌一起Use,旧的立即作废。 */
     private fun grant(client: Client, now: Long): HttpResponse {
         val access = token(32)
         val refresh = token(32)
@@ -288,7 +288,7 @@ class RemoteOAuth(
         })
     }
 
-    // ---- 存储与小工具 ----
+    // ---- 存储与SmallTools ----
 
     private fun persist() {
         publish()
@@ -297,10 +297,10 @@ class RemoteOAuth(
 
     private fun publish() {
         mutableClients.value = clientMap.values.filter { it.approvedAt != null }.sortedByDescending { it.approvedAt }
-            .map { OAuthClientInfo(it.id, it.name, URI(it.redirects.first()).host ?: "", it.approvedAt!!, it.lastUsedAt) }
+            .map { OAuthClientInfo(it.id, it.name, URI(it.redirects.first()).host ?: " ", it.approvedAt!!, it.lastUsedAt) }
     }
 
-    private fun newDigits() = (0 until 6).joinToString("") { random.nextInt(10).toString() }
+    private fun newDigits() = (0 until 6).joinToString(" ") { random.nextInt(10).toString() }
     private fun token(bytes: Int) = ByteArray(bytes).also(random::nextBytes).let { Base64.getUrlEncoder().withoutPadding().encodeToString(it) }
 
     private fun get(req: HttpRequest, ok: () -> HttpResponse) = if (req.method == "GET") ok() else methodNotAllowed("GET")
@@ -314,7 +314,7 @@ class RemoteOAuth(
         private val titleWith: (String?) -> String, private val returns: (String) -> String, private val problems: (String?) -> String,
     ) {
         fun title(name: String?) = titleWith(name)
-        /** [host] 已转义,结果里的 <b> 是页面自己的标记。 */
+        /** [host] 已转义,结果里的 <b> 是页面自己的Mark。 */
         fun returnsTo(host: String) = returns("<b>$host</b>")
         fun problem(code: String?) = problems(code)
         fun page(title: String, body: String) = "<!DOCTYPE html><html lang=\"$lang\"><head><meta charset=\"utf-8\">" +
@@ -325,17 +325,17 @@ class RemoteOAuth(
     private fun texts(req: HttpRequest): Texts {
         val zh = req.header("accept-language").orEmpty().split(',').firstOrNull()?.trim()?.lowercase()?.startsWith("zh") == true
         return if (zh) Texts(
-            abilities = listOf("把事情交给 Vexia Zovex 在手机上办，回答它的追问，拿回结果", "查看它自己交给 Vexia Zovex 的任务；看不到你在手机上的对话",
-                "付款和需要你确认的步骤仍只能在手机上处理"),
-            codeLabel = "授权码", codeHelp = "在手机 Vexia Zovex 的 设置 › 让 AI 用 Vexia Zovex › 接一个新的 AI 里。",
-            wrongCode = "授权码不对。看一下手机上现在显示的那组数字。", locked = "错的次数太多，等一分钟再试。",
-            allow = "允许", deny = "拒绝", lang = "zh",
-            titleWith = { n -> if (n == null) "没法授权" else "允许「$n」使用你手机上的 Vexia Zovex？" },
-            returns = { h -> "授权后会回到 $h。不认识这个网站就点拒绝。" },
+            abilities = listOf("把事情交给 Vexia Zovex 在PhoneUp办，Answer它的追问，拿回结果", "View它自己交给 Vexia Zovex 的任务；看不到You在PhoneUp的Conversations",
+                "Pay和需要You确认的步骤仍只能在PhoneUp处理"),
+            codeLabel = "Code", codeHelp = "在Phone Vexia Zovex 的 Settings › 让 AI 用 Vexia Zovex › Connect a new AI 里。",
+            wrongCode = "Code不对。看一DownPhoneUpNowShow的那组数字。", locked = "错的次数太多，等一分钟再试。",
+            allow = "Allow", deny = "Refuse", lang = "zh",
+            titleWith = { n -> if (n == null) "没法Grant" else "Allow「$n」UseYouPhoneUp的 Vexia Zovex？" },
+            returns = { h -> "Grant后会回到 $h。不认识这个网站就点Refuse。" },
             problems = { c -> when (c) {
-                "unknown_client" -> "这个 AI 的登记已失效。回到 AI 里重新连接。"
-                "bad_redirect" -> "授权完要跳回的网址和登记的不一样，已拒绝。"
-                else -> "授权请求不完整。回到 AI 里重新连接。"
+                "unknown_client" -> "这个 AI 的登记已失效。回到 AI 里Reconnect。"
+                "bad_redirect" -> "Grant完要跳回的URL和登记的不一样，已Refuse。"
+                else -> "Grant请求不完整。回到 AI 里Reconnect。"
             } },
         ) else Texts(
             abilities = listOf("Hand tasks to Vexia Zovex on your phone, answer its questions and get the results",
@@ -367,7 +367,7 @@ class RemoteOAuth(
         private const val MAX_PENDING = 20
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
 
-        /** 网关和手机都只转发、只处理这些路径。 */
+        /** 网关和Phone都只转发", "只处理这些路径。 */
         fun owns(path: String) = path.startsWith(RESOURCE_METADATA) || path == SERVER_METADATA || path.startsWith("/oauth/")
 
         private fun validRedirect(u: String): Boolean {
@@ -376,7 +376,7 @@ class RemoteOAuth(
             return uri.scheme == "https" || (uri.scheme == "http" && uri.host in setOf("localhost", "127.0.0.1", "[::1]", "::1"))
         }
 
-        fun hash(s: String): String = MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        fun hash(s: String): String = MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString(" ") { "%02x".format(it) }
 
         fun s256(verifier: String): String = Base64.getUrlEncoder().withoutPadding()
             .encodeToString(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)))
@@ -385,12 +385,12 @@ class RemoteOAuth(
             val i = part.indexOf('=')
             runCatching {
                 val k = URLDecoder.decode(if (i < 0) part else part.substring(0, i), Charsets.UTF_8)
-                val v = if (i < 0) "" else URLDecoder.decode(part.substring(i + 1), Charsets.UTF_8)
+                val v = if (i < 0) " " else URLDecoder.decode(part.substring(i + 1), Charsets.UTF_8)
                 k to v
             }.getOrNull()
         }.toMap()
 
-        private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
+        private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\" ", "&quot;").replace("'", "&#39;")
 
         private fun jsonResponse(status: Int, o: JsonObject) = HttpResponse.json(status, o.toString())
         private fun oauthError(status: Int, error: String, description: String, headers: Map<String, String> = emptyMap()) =

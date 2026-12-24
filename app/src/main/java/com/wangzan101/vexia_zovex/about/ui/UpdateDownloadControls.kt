@@ -111,7 +111,7 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
     }
 
     val autoOn by app.automaticUpdates.enabled.collectAsState()
-    // 删过这一版的下载就不会再自己下,不再说「连上 Wi-Fi 会自动下载」
+    // 删过这一版的Download就不会再自己Down,不再Speak「Downloads automatically on Wi-Fi」
     val autoOnWifi = remember(autoOn, state, refresh) { app.automaticUpdates.willFetch(release) }
     UpdateDownloadActions(state, busy, error, size = release.apkSize, autoOnWifi = autoOnWifi,
         onDownload = { run { withContext(Dispatchers.IO) { updater.download(release) } } },
@@ -134,14 +134,14 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
 internal fun UpdateDownloadActions(
     state: ApkDownloadState,
     busy: Boolean,
-    /** 上次操作没成时的说明;为空时显示安装提示。 */
+    /** Up次Actions没成时的Speak明;为空时Show安装Notes。 */
     error: Int?,
     onDownload: () -> Unit,
     onInstall: () -> Unit,
     onCancel: () -> Unit,
-    /** 安装包大小(字节),写在「下载更新」上;不知道就不写。 */
+    /** 安装PackageLargeSmall(字节),写在「Download update」Up;不知道就不写。 */
     size: Long? = null,
-    /** 自动更新开着:还没下时提示连上 Wi-Fi 会自己下。 */
+    /** Auto-update开着:还没Down时Notes连Up Wi-Fi 会自己Down。 */
     autoOnWifi: Boolean = false,
 ) {
     val context = LocalContext.current
@@ -160,7 +160,7 @@ internal fun UpdateDownloadActions(
         VexiaZovexButton(text, if (state.phase == DownloadPhase.Ready) onInstall else onDownload,
             Modifier.fillMaxWidth().padding(top = 14.dp), enabled = !busy)
     }
-    // 下到一半可以删掉(一行灰字,不和进度抢);下好了就只剩「安装更新」和弹窗的「以后再说」
+    // Down到一半可以删掉(一行灰字,不和进度抢);DownOK了就只剩「Install update」和弹窗的「Later」
     if (active) {
         Text(
             stringResource(R.string.about_update_cancel),
@@ -181,7 +181,7 @@ internal fun UpdateDownloadActions(
     }
 }
 
-/** 下载中:按钮本身当进度条,浅灰底上一段深一点的灰往右长。 */
+/** Downloading:按钮本身当进度条,浅灰底Up一段深一点的灰往Right长。 */
 @Composable
 private fun DownloadProgress(percent: Int?) {
     val c = VexiaZovexTheme.colors

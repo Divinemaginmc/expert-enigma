@@ -18,8 +18,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * 音频能力的手机实现:模型调用直接用 [model];合成结果经工作区文件闸门写进 `out/audio/`;
- * 存音乐库走 [AudioExporter](MediaStore Music/Vexia Zovex,不需要存储权限)。
+ * AudioCapabilities的Phone实现:Model calls直接用 [model];合成结果经WorkspaceFiles闸门写进 `out/audio/`;
+ * 存音乐库走 [AudioExporter](MediaStore Music/Vexia Zovex,不需要存储Permissions)。
  */
 class AndroidAudioPort(
     private val context: Context,
@@ -70,7 +70,7 @@ class AndroidAudioPort(
                     if (g.size > MAX_AUDIO_BYTES) throw com.wangzan101.vexia_zovex.core.model.TtsError.TooLarge(g.size)
                     g.read(0, g.size.toInt())
                 }
-                val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substringAfterLast('.', "").lowercase())
+                val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substringAfterLast('.', " ").lowercase())
                     ?.takeIf { it.startsWith("audio/") } ?: "audio/wav"
                 val saved = AudioExporter(context).save(bytes, mime, name ?: path.substringAfterLast('/'))
                 onSaved(saved)
@@ -91,10 +91,10 @@ class AndroidAudioPort(
     private fun baseName(hint: String?, text: String, mime: String): String {
         val raw = hint?.takeIf { it.isNotBlank() } ?: text.lineSequence().firstOrNull().orEmpty().take(24)
         val safe = Attachments.safeName(raw).ifBlank { "audio" }
-        return if (safe.substringAfterLast('.', "").isEmpty()) "$safe.${extensionOf(mime)}" else safe
+        return if (safe.substringAfterLast('.', " ").isEmpty()) "$safe.${extensionOf(mime)}" else safe
     }
 
-    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', "").lowercase()) {
+    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', " ").lowercase()) {
         "mpeg", "mp3" -> "mp3"
         "ogg", "opus" -> "ogg"
         "aac" -> "aac"

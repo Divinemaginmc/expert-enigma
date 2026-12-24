@@ -35,7 +35,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 「让 AI 用 Vexia Zovex」各页:一层一页,主页顶上远程连接一行,下面接新的、对话、已接入的 AI;按钮只回调,不碰真的连法。 */
+/** 「让 AI 用 Vexia Zovex」各页:一层一页,主页顶UpRemote connection一行,Down面接New的", "Conversations", "Connected AIs;按钮只回调,不碰真的连法。 */
 @RunWith(AndroidJUnit4::class)
 class ConnectAiScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -50,7 +50,7 @@ class ConnectAiScreenTest {
             TokenClientInfo("t1", "claude-code", RemoteTransport.Relay, 1_700_000_000_000, 1_800_000_000_000, TokenKind.Own, TokenClients.FROM_MESSAGE),
             TokenClientInfo("usb:vexia_zovex-cli", "vexia_zovex-cli", RemoteTransport.Usb, 1_700_000_000_000, 1_700_000_000_001, TokenKind.Usb)),
         conversationList = listOf(ConversationSummary("x1", "看懂车帝", 1_800_000_000_000, via = "claude-code"),
-            ConversationSummary("x2", "小红书", 1_800_000_000_000, via = "Today")))
+            ConversationSummary("x2", "Small红书", 1_800_000_000_000, via = "Today")))
     private val ui = mutableStateOf(off)
     private val page = mutableStateOf(ConnectPage.Home)
     private val went = mutableListOf<ConnectPage>()
@@ -83,13 +83,13 @@ class ConnectAiScreenTest {
     @Test fun firstVisitHasOnlySignIn() {
         show(off)
         compose.onNodeWithText("让 AI 用 Vexia Zovex").assertIsDisplayed()
-        compose.onNodeWithText("接上你在用的 AI").assertIsDisplayed()
+        compose.onNodeWithText("Connect the AI you already use").assertIsDisplayed()
         tag("ts-start").performClick()
         assertEquals(1, started)
-        // 别的路、令牌、开关都不在主页
+        // 别的路", "令牌", "开关都不在主页
         compose.onNodeWithTag("mcp-usb").assertDoesNotExist()
-        compose.onNodeWithText("访问令牌").assertDoesNotExist()
-        // 还没开好又没有 AI:只有引导卡和其他连接方式
+        compose.onNodeWithText("Access token").assertDoesNotExist()
+        // 还没开OK又None AI:只有Steer卡和Other ways to connect
         compose.onNodeWithTag("connect-add").assertDoesNotExist()
         compose.onNodeWithTag("connect-ais").assertDoesNotExist()
         tag("connect-other").performClick()
@@ -98,66 +98,66 @@ class ConnectAiScreenTest {
 
     @Test fun readyHomeListsEveryAiWithHowItConnected() {
         show(ready)
-        // 远程就绪只占顶上一行,没有地址
-        compose.onNodeWithText("远程连接").assertIsDisplayed()
-        compose.onNodeWithText("已就绪").assertIsDisplayed()
+        // Remote就绪只占顶Up一行,NoneAddress
+        compose.onNodeWithText("Remote connection").assertIsDisplayed()
+        compose.onNodeWithText("Ready").assertIsDisplayed()
         compose.onNodeWithText("https://m.ts.net/mcp").assertDoesNotExist()
         tag("connect-remote").performClick()
         tag("connect-add").performClick()
         compose.onNodeWithText("8 段").assertIsDisplayed()
         tag("external-conversations-open").performClick()
         assertEquals(listOf(ConnectPage.Remote, ConnectPage.Add, ConnectPage.Conversations), went)
-        // 授权码接入的和凭令牌接入的一个列表,最近用过的在前,名字后面是接入方式
+        // Code接入的和凭令牌接入的一个列表,Last used的在前,Name后面是Connected
         tag("connect-ai-0"); compose.onNodeWithText("Claude Code").assertIsDisplayed()
-        compose.onAllNodes(hasText("远程")).assertCountEquals(3)
-        tag("connect-ai-3"); compose.onNodeWithText("命令行").assertIsDisplayed()
+        compose.onAllNodes(hasText("Remote")).assertCountEquals(3)
+        tag("connect-ai-3"); compose.onNodeWithText("Command line").assertIsDisplayed()
         compose.onNodeWithText("USB").assertIsDisplayed()
         tag("connect-ai-0").performClick()
         assertEquals(listOf("token:t1"), openedAis)
-        compose.onNodeWithText("访问令牌").assertDoesNotExist()
-        compose.onNodeWithText("全部撤销").assertDoesNotExist()
+        compose.onNodeWithText("Access token").assertDoesNotExist()
+        compose.onNodeWithText("AllUndo").assertDoesNotExist()
     }
 
     @Test fun oneAiPageShowsItsConversationsAndRemovesIt() {
         show(ready.copy(selected = "token:t1"), ConnectPage.Ai)
-        compose.onNodeWithText("经远程").assertIsDisplayed()
-        compose.onNodeWithText("连接说明").assertIsDisplayed()
+        compose.onNodeWithText("Remotely").assertIsDisplayed()
+        compose.onNodeWithText("Setup instructions").assertIsDisplayed()
         // 只有它交来的那段
         compose.onNodeWithText("看懂车帝").assertIsDisplayed()
-        compose.onNodeWithText("小红书").assertDoesNotExist()
+        compose.onNodeWithText("Small红书").assertDoesNotExist()
         tag("connect-ai-remove").performClick()
         assertEquals(listOf("token:t1"), removed)
-        // 经授权码的也能单个移除;经数据线的不给移除
+        // 经Code的也能单个Remove;经USB cable的不给Remove
         compose.runOnIdle { ui.value = ready.copy(selected = "oauth:c2") }
-        compose.onNodeWithText("小红书").assertIsDisplayed()
+        compose.onNodeWithText("Small红书").assertIsDisplayed()
         tag("connect-ai-remove").performClick()
         compose.runOnIdle { ui.value = ready.copy(selected = "token:usb:vexia_zovex-cli") }
         compose.onNodeWithTag("connect-ai-remove").assertDoesNotExist()
-        compose.onNodeWithText("经数据线连着的，拔线就断。").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("It’s connected over a USB cable; unplug it to disconnect.").performScrollTo().assertIsDisplayed()
         assertEquals(listOf("token:t1", "oauth:c2"), removed)
     }
 
     @Test fun signInStepsOpenTheirPagesInTheBrowser() {
         show(off.copy(tailscaleOn = true, tailscale = TailscaleNode.State.Starting))
-        compose.onNodeWithText("正在连接 Tailscale…").assertIsDisplayed()
+        compose.onNodeWithText("Connecting to Tailscale…").assertIsDisplayed()
         compose.runOnIdle { ui.value = ui.value.copy(tailscale = TailscaleNode.State.Login("https://login.tailscale.com/a/x")) }
         tag("ts-login").performClick()
         compose.runOnIdle { ui.value = ui.value.copy(tailscale = TailscaleNode.State.Funnel("https://login.tailscale.com/f/x", "me@github")) }
-        compose.onNodeWithText("已登录 me@github", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Signed in me@github", substring = true).assertIsDisplayed()
         tag("ts-funnel").performClick()
         assertEquals(listOf("https://login.tailscale.com/a/x", "https://login.tailscale.com/f/x"), opened)
         compose.runOnIdle { ui.value = ui.value.copy(tailscale = TailscaleNode.State.Failed("x")) }
-        compose.onNodeWithText("连接出错，正在重试").assertIsDisplayed()
+        compose.onNodeWithText("Connection error, retrying").assertIsDisplayed()
     }
 
     @Test fun onlyNearbyLeadsBackToRemote() {
         show(off.copy(usb = true, server = McpServerState.Listening(8765)))
-        compose.onNodeWithText("只在身边能连").assertIsDisplayed()
+        compose.onNodeWithText("Only reachable nearby").assertIsDisplayed()
         tag("connect-open-remote").performClick()
         assertEquals(1, started)
         compose.runOnIdle { ui.value = ui.value.copy(server = McpServerState.Failed("port busy")) }
         compose.onNodeWithText("port busy", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("换个端口").performClick()
+        compose.onNodeWithText("Change port").performClick()
         assertEquals(1, fixPort)
     }
 
@@ -165,22 +165,22 @@ class ConnectAiScreenTest {
         show(off.copy(tailscaleMode = false))
         tag("connect-setup-gateway").performClick()
         compose.runOnIdle { ui.value = ui.value.copy(relayPaired = true, relayEnabled = true, relayState = RelayState.Unauthorized) }
-        compose.onNodeWithText("配对已失效或被撤销，请重新配对网关").assertIsDisplayed()
+        compose.onNodeWithText("Pairing expired or revoked. Pair the gateway again").assertIsDisplayed()
         compose.runOnIdle { ui.value = ui.value.copy(relayState = RelayState.Online, publicBase = "https://relay.example") }
-        compose.onNodeWithText("已就绪").assertIsDisplayed()
+        compose.onNodeWithText("Ready").assertIsDisplayed()
         tag("connect-remote").performClick()
         assertEquals(listOf(ConnectPage.Gateway, ConnectPage.Gateway), went)
     }
 
-    /** 一段话列出能接的 AI,下面三种接法三选一:填地址和令牌、只填网址加授权码、发一段话,中间写「或」。 */
+    /** 一段话列出能接的 AI,Down面三种接法三选一:Enter the address and token", "只填URL加Code", "发一段话,Medium间写「or」。 */
     @Test fun addShowsAllThreeWaysOnOnePage() {
         show(ready, ConnectPage.Add)
-        compose.onNodeWithText("豆包工作", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("填地址和令牌").assertIsDisplayed()
-        compose.onNodeWithText("只填网址，授权页输授权码").assertExists()
-        compose.onNodeWithText("发一段话，让它自己连").assertExists()
-        compose.onAllNodesWithText("或").assertCountEquals(2)
-        // 用得最多的「填地址和令牌」排最前
+        compose.onNodeWithText("豆Package工作", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Enter the address and token").assertIsDisplayed()
+        compose.onNodeWithText("Just the URL, then a code on its sign-in page").assertExists()
+        compose.onNodeWithText("Send it a message to connect itself").assertExists()
+        compose.onAllNodesWithText("or").assertCountEquals(2)
+        // 用得最多的「Enter the address and token」排最前
         assertTrue(compose.onNodeWithTag("connect-way-config").fetchSemanticsNode().boundsInRoot.top <
             compose.onNodeWithTag("connect-way-url").fetchSemanticsNode().boundsInRoot.top)
         assertTrue(compose.onNodeWithTag("connect-way-url").fetchSemanticsNode().boundsInRoot.top <
@@ -196,13 +196,13 @@ class ConnectAiScreenTest {
         assertEquals(listOf("https://m.ts.net/mcp", "Authorization", "Bearer example-ui-test-value",
             "https://m.ts.net/mcp", "PROMPT"), copied)
         assertEquals(1, newCode); assertEquals(1, config)
-        // 带令牌复制出去的才记下令牌,一个 AI 一个
+        // 带令牌Copy出去的才Remember令牌,一个 AI 一个
         assertEquals(listOf(TokenClients.FROM_HEADER, TokenClients.FROM_MESSAGE), issued)
-        // 远程没开:网址和配置两块只让人先去打开远程
+        // Remote没开:URL和Configuring两块只让人先Turn onRemote
         compose.runOnIdle { ui.value = off.copy(token = "t") }
         compose.onAllNodesWithTag("connect-web-address").assertCountEquals(0)
-        compose.onAllNodes(hasText("去打开") and hasClickAction()).assertCountEquals(2)
-        compose.onAllNodes(hasText("去打开") and hasClickAction()).onLast().performScrollTo().performClick()
+        compose.onAllNodes(hasText("Turn on") and hasClickAction()).assertCountEquals(2)
+        compose.onAllNodes(hasText("Turn on") and hasClickAction()).onLast().performScrollTo().performClick()
         assertEquals(1, home)
     }
 
@@ -230,7 +230,7 @@ class ConnectAiScreenTest {
         show(ready, ConnectPage.Remote)
         compose.onNodeWithText("https://m.ts.net/mcp").assertIsDisplayed()
         tag("ts-logout").performClick()
-        compose.onAllNodes(hasText("退出 Tailscale") and hasClickAction()).onLast().performClick()
+        compose.onAllNodes(hasText("Sign out of Tailscale") and hasClickAction()).onLast().performClick()
         assertEquals(1, loggedOut)
         assertTrue(copied.isEmpty())
     }

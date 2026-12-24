@@ -26,11 +26,11 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.described
 import com.wangzan101.vexia_zovex.core.screen.uistate.locatedInfo
 import com.wangzan101.vexia_zovex.core.screen.uistate.locator
 
-/** 看图类工具:要设置里有看图模型(视觉角色)才提供,和主模型能不能看图无关。 */
+/** View image类Tools:要Settings里有Vision model(视觉角色)才提供,和Main model能不Can see imagesNone关。 */
 internal class Describe(f: ScreenFamily) : ScreenTool(f, "describe") {
     override val verb = Verb.Describe
     override val risk = Risk.Read
-    // 只问看图模型、不动界面:用户插话时撤掉,先读那句话
+    // 只问Vision model", "不动界面:User插话时撤掉,先读那句话
     override val yieldsToSteer = true
     override val def by lazy { ToolDef(name,
         describe(),

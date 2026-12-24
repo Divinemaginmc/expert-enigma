@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.cap.phone.shell
 
 import android.content.pm.ActivityInfo
 
-/** 后台屏不抢主屏焦点时,系统可能把横屏 Activity 缩在竖屏顶部。按系统报告的应用窗口比例纠正屏方向。 */
+/** Background屏不抢主屏焦点时,系统可能把横屏 Activity 缩在竖屏顶部。按系统Report的Apply窗口比例纠正屏方向。 */
 internal object DisplayOrientation {
     fun rotation(
         bufferWidth: Int,

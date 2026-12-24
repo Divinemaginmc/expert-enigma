@@ -26,10 +26,10 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * 一个标签的读脚本(见 [ReadScriptProtocol]):在主框架的读取世界里跑,一次一个。
- * 读取世界建一次、留着用(state 跨调用保留),页面换了文档它就没了,下次再建(结果里 fresh=true)。
- * 兜底:跑着时脚本发出任何网络请求、主框架要跳转(先 `Page.stopLoading`)都让这次以错误结束。
- * 到时限先让脚本之后的 sleep 失败;连这都等不到回应(同步死循环占着页面)才打断执行。
+ * 一个标签的读Script(见 [ReadScriptProtocol]):在主框架的Read世界里跑,一次一个。
+ * Read世界建一次", "留着用(state 跨Calls保留),页面Use了文档它就没了,Down次再建(结果里 fresh=true)。
+ * 兜底:跑着时ScriptSend任何网络请求", "主框架要跳转(先 `Page.stopLoading`)都让这次以错误Until。
+ * 到时限先让Script之后的 sleep Error;连这都等不到回应(同步死循环占着页面)才打断执行。
  */
 class ReadScriptRunner(val session: CdpSession, private val sessionId: String? = null) {
     private val lock = Mutex()
@@ -38,7 +38,7 @@ class ReadScriptRunner(val session: CdpSession, private val sessionId: String? =
 
     private class World(val frameId: String, val context: Int, val origin: String?, val fresh: Boolean)
 
-    /** 连接断了抛 [CdpConnectionClosedException](由调用方判断是不是标签崩了)。 */
+    /** Connection断了抛 [CdpConnectionClosedException](由Calls方判断是不是标签崩了)。 */
     suspend fun run(code: String, args: JsonObject?, timeoutMs: Long): EvalJs = lock.withLock {
         coroutineScope {
             val outcome = CompletableDeferred<EvalJs>()
@@ -56,13 +56,13 @@ class ReadScriptRunner(val session: CdpSession, private val sessionId: String? =
                     when (e.method) {
                         "Runtime.executionContextDestroyed" -> if ((p["executionContextId"] as? JsonPrimitive)?.intOrNull == w.context) gone(outcome)
                         "Runtime.executionContextsCleared" -> gone(outcome)
-                        // 不开 Runtime 时没有上下文销毁的事件:主框架换了文档,世界就没了
+                        // 不开 Runtime 时NoneContext销毁的事件:主框架Use了文档,世界就没了
                         "Page.frameNavigated" -> if (mainFrameNavigated(p, w.frameId)) gone(outcome)
                         "Network.requestWillBeSent" -> if (running.get()) ReadScriptProtocol.requestViolation(p)?.let {
                             outcome.complete(EvalJs.Failed(BLOCKED_NETWORK, it))
                         }
                         "Page.frameRequestedNavigation" -> if (running.get() && (p["frameId"] as? JsonPrimitive)?.contentOrNull == w.frameId) {
-                            stopNavigation.set(true) // 在收尾里发:另起的协程会被收尾的 cancelChildren 取消,可能根本没发出去
+                            stopNavigation.set(true) // 在收尾里发:另起的协程会被收尾的 cancelChildren Cancel,可能根本没Send去
                             outcome.complete(EvalJs.Failed(BLOCKED_NAVIGATION,
                                 "the page tried to navigate to ${(p["url"] as? JsonPrimitive)?.contentOrNull.orEmpty().take(200)} while the read script ran; it was stopped. Read scripts cannot navigate: use web_navigate or web_tap"))
                         }
@@ -123,7 +123,7 @@ class ReadScriptRunner(val session: CdpSession, private val sessionId: String? =
         outcome.complete(EvalJs.Failed(NAVIGATED, "the page loaded a new document while the script ran, so the script stopped and its state is gone; read the new page"))
     }
 
-    /** 脚本没跑完就收尾:先让它之后的 sleep 失败;这都等不到回应时它在跑同步死循环,才打断。 */
+    /** Script没跑完就收尾:先让它之后的 sleep Error;这都等不到回应时它在跑同步死循环,才打断。 */
     private suspend fun stop(ctx: Int) {
         val answeredStop = try {
             session.send("Runtime.evaluate", buildJsonObject { put("expression", ReadScriptProtocol.STOP); put("contextId", ctx) }, sessionId, STEP_TIMEOUT_MS)
@@ -136,10 +136,10 @@ class ReadScriptRunner(val session: CdpSession, private val sessionId: String? =
         if (!answeredStop) runCatching { session.send("Runtime.terminateExecution", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS) }
     }
 
-    /** 留着的读取世界还在就用它,不在(或第一次)就建一个并装上前置脚本。 */
+    /** 留着的Read世界还在就用它,不在(or第一次)就建一个并装Up前置Script。 */
     private suspend fun ensureWorld(): World {
-        // 不开 Runtime:开着它时页面能察觉到调试器(有的网站因此一直重载);隔离世界、求值都不需要它
-        // 兜底要看的事件:跳转请求、网络请求(已开着的再开一次无妨)
+        // 不开 Runtime:开着它时页面能察觉到调试器(有的网站因此一直重载);隔离世界", "求Value都不需要它
+        // 兜底要看的事件:跳转请求", "网络请求(已开着的再开一次None妨)
         session.send("Page.enable", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)
         session.send("Network.enable", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)
         val frameId = session.send("Page.getFrameTree", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)["frameTree"]
@@ -162,7 +162,7 @@ class ReadScriptRunner(val session: CdpSession, private val sessionId: String? =
         return World(frameId, ctx, origin, fresh = true)
     }
 
-    /** 读取世界装好了时为页面的源;世界没了或没装为 null。 */
+    /** Read世界装OK了时为页面的源;世界没了or没装为 null。 */
     private suspend fun probe(ctx: Int): String? = try {
         val r = session.send("Runtime.evaluate", buildJsonObject {
             put("expression", ReadScriptProtocol.PROBE); put("contextId", ctx); put("returnByValue", true)

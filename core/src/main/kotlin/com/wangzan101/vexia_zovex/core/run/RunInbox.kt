@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.core.tool.HandBack
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** 运行中的输入唯一入口;用户原话无限排队且逐字保留,停止信号直接送达。 */
+/** 运行Medium的Input唯一入口;User原话None限Queue且逐字保留,Stop信号直接送达。 */
 class RunInbox {
     data class UserSteer(val messageId: String, val text: String, val currentTaskOnly: Boolean = false)
 
@@ -23,10 +23,10 @@ class RunInbox {
     @Volatile private var closed = false
     @Volatile private var stopRequested = false
     private var remaining: List<UserSteer> = emptyList()
-    /** 每句插话都唤醒正在等待的模型请求(撤掉它,带着这句话重问);正在执行的工具不受影响。 */
+    /** 每句插话都唤醒正在Wait的Model请求(撤掉它,带着这句话重问);Running的Tools不受影响。 */
     internal val redirects = Channel<Unit>(Channel.CONFLATED)
     private val pending = MutableStateFlow(false)
-    /** 有插话还没交给模型:撤掉也不丢东西的等待据此提前结束(见 [waitOrSteer])。 */
+    /** 有插话还没交给Model:撤掉也不丢东西的Wait据此提前Until(见 [waitOrSteer])。 */
     val signal = SteerSignal(pending)
 
     internal fun bind(to: Handler) {
@@ -46,7 +46,7 @@ class RunInbox {
         return InputReceipt.Accepted
     }
 
-    /** 远程追加只属于当前任务;与关闭、取消互斥,拒绝时不转成下一任务。 */
+    /** Remote追加只属于Current任务;与Turn off", "Cancel互斥,Refuse时不转成Down一任务。 */
     fun steerCurrent(messageId: String, text: String): InputReceipt = synchronized(lock) {
         if (closed || stopRequested) InputReceipt.Closed
         else enqueue(UserSteer(messageId, text, currentTaskOnly = true))
@@ -57,7 +57,7 @@ class RunInbox {
         is RunInput.Redirect -> steer(input.messageId, input.text)
         RunInput.Cancel -> cancel()
         is RunInput.Answer -> if (closed) InputReceipt.Closed else
-            // 回答都是用户自己的话(页面派的活不会是回答):去掉小应用页面值的标记,见 PageValues
+            // Answer都是User自己的话(页面派的活不会是Answer):去掉Mini apps页面Value的Mark,见 PageValues
             if (handler?.answer(PageValues.plain(input.text), input.askId) == true) InputReceipt.Accepted else InputReceipt.NoPendingInteraction
         is RunInput.Confirm -> if (closed) InputReceipt.Closed else
             if (handler?.confirm(input.choice, input.askId) == true) InputReceipt.Accepted else InputReceipt.NoPendingInteraction
@@ -76,7 +76,7 @@ class RunInbox {
         return InputReceipt.Accepted
     }
 
-    /** 只撤回还在收件箱里、手机上插的消息;和交给模型、收尾互斥。电脑追加的([UserSteer.currentTaskOnly])撤不回,由电脑那边定。 */
+    /** 只撤回还在收件箱里", "PhoneUp插的Messages;和交给Model", "收尾互斥。Computer追加的([UserSteer.currentTaskOnly])撤不回,由Computer那边定。 */
     fun withdrawSteer(id: String): Boolean = synchronized(lock) {
         val i = steers.indexOfFirst { it.messageId == id }
         if (closed || i < 0 || steers[i].currentTaskOnly) return@synchronized false
@@ -86,10 +86,10 @@ class RunInbox {
         true
     }
 
-    /** 有没有还没交给模型的插话;只看不取(批量执行在子步之间据此停下)。 */
+    /** 有None还没交给Model的插话;只看不取(批量执行在子步之间据此Stop)。 */
     fun hasSteers(): Boolean = synchronized(lock) { steers.isNotEmpty() }
 
-    /** 只在模型调用之前或一批工具完成之后取;清除已不再需要的 redirect 唤醒。 */
+    /** 只在Model calls之前or一批ToolsDone之后取;Clear已不再需要的 redirect 唤醒。 */
     internal fun takeSteers(): List<UserSteer> = synchronized(lock) {
         val out = steers.toList()
         steers.clear()
@@ -98,7 +98,7 @@ class RunInbox {
         out
     }
 
-    /** 收尾以后还没消费的插话交给宿主作为下一任务。 */
+    /** 收尾以后还没消费的插话交给宿主作为Down一任务。 */
     internal fun close(): List<UserSteer> = synchronized(lock) {
         if (closed) return@synchronized remaining
         closed = true
@@ -110,8 +110,8 @@ class RunInbox {
     }
 
     /**
-     * 要交出回答、就此收尾时调用:还有没交给模型的插话就不关(返回 false,调用方带着它接着做);
-     * 没有就关上(返回 true),此后的插话才成为下一任务。看和关在同一把锁里,中间插不进话。
+     * 要交出Answer", "就此收尾时Calls:还有没交给Model的插话就不关(Back false,Calls方带着它接着做);
+     * None就关Up(Back true),此后的插话才成为Down一任务。看和关在同一把锁里,Medium间插不进话。
      */
     internal fun closeUnlessSteered(): Boolean = synchronized(lock) {
         if (steers.isNotEmpty()) return@synchronized false
@@ -121,7 +121,7 @@ class RunInbox {
 
     fun nextTaskMessages(): List<UserSteer> = synchronized(lock) { remaining.toList() }
 
-    /** 宿主收尾或取消尚未开跑的任务时，把未消费的用户原话交给下一个任务。 */
+    /** 宿主收尾orCancel尚未开跑的任务时，把未消费的User原话交给Next match任务。 */
     fun handoffUnconsumed(): List<UserSteer> = synchronized(lock) {
         close()
         remaining.also { remaining = emptyList() }

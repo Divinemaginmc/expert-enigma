@@ -26,7 +26,7 @@ class JsSourceTest {
 
     @Test fun wordInsideStringsCommentsAndRegexesIsFine() {
         fine("'import(x)'")
-        fine("\"import\"")
+        fine("\"import\" ")
         fine("// import('x')\nreturn 1")
         fine("/* import('x') */ 1")
         fine("`import \${1 + 1} import`")

@@ -24,7 +24,7 @@ class ModelCatalogTest {
     private fun failure(r: ModelListResult) = (r as ModelListResult.Failed).reason
 
     @Test fun openAiCompatPlainListLeavesCapabilitiesUnknown() = runTest {
-        server.enqueue(ok("""{"object":"list","data":[{"id":"deepseek-chat","object":"model"},{"id":"deepseek-reasoner","object":"model"}]}"""))
+        server.enqueue(ok(" ""{"object":"list","data":[{"id":"deepseek-chat","object":"model"},{"id":"deepseek-reasoner","object":"model"}]}" ""))
         val list = models(catalog.openAiCompat("$base/v1/", "sk"))
         assertEquals(listOf(ListedModel("deepseek-chat"), ListedModel("deepseek-reasoner")), list)
         val req = server.takeRequest()
@@ -34,10 +34,10 @@ class ModelCatalogTest {
     }
 
     @Test fun openAiCompatReadsCapabilitiesWhenGiven() = runTest {
-        server.enqueue(ok("""{"data":[
+        server.enqueue(ok(" ""{"data":[
             {"id":"a/vis","name":"Vis","context_length":131072,"architecture":{"input_modalities":["text","image"]},"supported_parameters":["tools","reasoning"]},
             {"id":"b/text","context_length":8192,"architecture":{"modality":"text->text"},"supported_parameters":["temperature"]}
-        ]}"""))
+        ]}" ""))
         val (vis, text) = models(catalog.openAiCompat(base, null))
         assertEquals(ListedModel("a/vis", "Vis", toolCalls = true, vision = true, contextTokens = 131072, reasoning = true), vis)
         assertEquals(ListedModel("b/text", toolCalls = false, vision = false, contextTokens = 8192, reasoning = false), text)
@@ -45,12 +45,12 @@ class ModelCatalogTest {
     }
 
     @Test fun openAiCompatLeavesToolsUnknownForReasoningOnlyOrEmptyParameters() = runTest {
-        server.enqueue(ok("""{"data":[
+        server.enqueue(ok(" ""{"data":[
             {"id":"partial","supported_parameters":["reasoning","include_reasoning"],"supports_reasoning":true},
             {"id":"effort","supported_parameters":["reasoning_effort"]},
             {"id":"empty","supported_parameters":[]},
             {"id":"full","supported_parameters":["temperature","max_tokens","reasoning"]}
-        ]}"""))
+        ]}" ""))
         assertEquals(
             listOf(
                 ListedModel("partial", reasoning = true),
@@ -63,12 +63,12 @@ class ModelCatalogTest {
     }
 
     @Test fun openAiCompatHonorsExplicitCapabilitiesWhenParametersOmitTools() = runTest {
-        server.enqueue(ok("""{"data":[
+        server.enqueue(ok(" ""{"data":[
             {"id":"partial","supported_parameters":["reasoning"],"capabilities":{"tools":{"supported":true}}},
             {"id":"empty","supported_parameters":[],"capabilities":{"function_calling":true},"supports_reasoning":true},
             {"id":"full","supported_parameters":["temperature"],"capabilities":{"tool_calls":true}},
             {"id":"disabled","supported_parameters":["include_reasoning"],"capabilities":{"tools":false}}
-        ]}"""))
+        ]}" ""))
         assertEquals(
             listOf(
                 ListedModel("partial", toolCalls = true, reasoning = true),
@@ -81,9 +81,9 @@ class ModelCatalogTest {
     }
 
     @Test fun anthropicPagesAndReadsCapabilities() = runTest {
-        server.enqueue(ok("""{"data":[{"type":"model","id":"claude-a","display_name":"A","max_input_tokens":1000000,
-            "capabilities":{"image_input":{"supported":true},"thinking":{"supported":true}}}],"has_more":true,"last_id":"claude-a"}"""))
-        server.enqueue(ok("""{"data":[{"type":"model","id":"claude-b","display_name":"B"}],"has_more":false,"last_id":"claude-b"}"""))
+        server.enqueue(ok(" ""{"data":[{"type":"model","id":"claude-a","display_name":"A","max_input_tokens":1000000,
+            "capabilities":{"image_input":{"supported":true},"thinking":{"supported":true}}}],"has_more":true,"last_id":"claude-a"}" ""))
+        server.enqueue(ok(" ""{"data":[{"type":"model","id":"claude-b","display_name":"B"}],"has_more":false,"last_id":"claude-b"}" ""))
         val list = models(catalog.anthropic(base, "ak"))
         assertEquals(
             listOf(
@@ -99,49 +99,49 @@ class ModelCatalogTest {
         assertEquals("/v1/models?limit=1000&after_id=claude-a", server.takeRequest().path)
     }
 
-    /** 中转网关不认 `limit` 回 400:去掉参数再要一次就能列出来。 */
+    /** Medium转网关不认 `limit` 回 400:去掉参数再要一次就能列出来。 */
     @Test fun anthropicRetriesWithoutLimitOn400() = runTest {
-        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"message":"unknown parameter limit"}}"""))
-        server.enqueue(ok("""{"data":[{"type":"model","id":"claude-a"}],"has_more":false}"""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"message":"unknown parameter limit"}}" ""))
+        server.enqueue(ok(" ""{"data":[{"type":"model","id":"claude-a"}],"has_more":false}" ""))
         assertEquals(listOf(ListedModel("claude-a")), models(catalog.anthropic("$base/anthropic", "ak")))
         assertEquals("/anthropic/v1/models?limit=1000", server.takeRequest().path)
         assertEquals("/anthropic/v1/models", server.takeRequest().path)
     }
 
-    /** 去掉参数还是 400:当不支持列模型,让用户手填,不再整个失败。 */
+    /** 去掉参数还是 400:当Not supported列Model,让UserTyped in,不再整个Error。 */
     @Test fun anthropicTreatsRepeated400AsNotSupported() = runTest {
-        repeat(2) { server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":"bad request"}""")) }
+        repeat(2) { server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":"bad request"}" "")) }
         assertEquals(ListFailure.NotSupported, failure(catalog.anthropic(base, "ak")))
         assertEquals(2, server.requestCount)
     }
 
-    /** Anthropic 列表的 `capabilities.effort` / `thinking.types`:档位逐项照填,不接受自适应思考的没有档位。 */
+    /** Anthropic 列表的 `capabilities.effort` / `thinking.types`:档位逐项照填,不接受自适应思考的None档位。 */
     @Test fun anthropicReadsEffortLevelsAndThinkingTypes() = runTest {
-        fun sup(b: Boolean) = """{"supported":$b}"""
-        fun model(id: String, effort: String, types: String) = """{"type":"model","id":"$id","display_name":"$id",
-            "capabilities":{"effort":$effort,"thinking":{"supported":true,"types":$types}}}"""
-        val allEfforts = """{"high":${sup(true)},"low":${sup(true)},"max":${sup(true)},"medium":${sup(true)},"supported":true,"xhigh":${sup(false)}}"""
-        val noEffort = """{"high":${sup(false)},"low":${sup(false)},"max":${sup(false)},"medium":${sup(false)},"supported":false,"xhigh":null}"""
-        server.enqueue(ok("""{"data":[
-            ${model("full", allEfforts, """{"adaptive":${sup(true)},"between_tools":${sup(false)},"disabled":${sup(true)},"enabled":${sup(true)}}""")},
-            ${model("no-off", allEfforts, """{"adaptive":${sup(true)},"disabled":${sup(false)},"enabled":${sup(false)}}""")},
-            ${model("budget", allEfforts, """{"adaptive":${sup(false)},"disabled":${sup(true)},"enabled":${sup(true)}}""")},
-            ${model("plain", noEffort, """{"adaptive":${sup(false)},"disabled":${sup(true)},"enabled":${sup(true)}}""")}
-        ],"has_more":false}"""))
+        fun sup(b: Boolean) = " ""{"supported":$b}" ""
+        fun model(id: String, effort: String, types: String) = " ""{"type":"model","id":"$id","display_name":"$id",
+            "capabilities":{"effort":$effort,"thinking":{"supported":true,"types":$types}}}" ""
+        val allEfforts = " ""{"high":${sup(true)},"low":${sup(true)},"max":${sup(true)},"medium":${sup(true)},"supported":true,"xhigh":${sup(false)}}" ""
+        val noEffort = " ""{"high":${sup(false)},"low":${sup(false)},"max":${sup(false)},"medium":${sup(false)},"supported":false,"xhigh":null}" ""
+        server.enqueue(ok(" ""{"data":[
+            ${model("full", allEfforts, " ""{"adaptive":${sup(true)},"between_tools":${sup(false)},"disabled":${sup(true)},"enabled":${sup(true)}}" "")},
+            ${model("no-off", allEfforts, " ""{"adaptive":${sup(true)},"disabled":${sup(false)},"enabled":${sup(false)}}" "")},
+            ${model("budget", allEfforts, " ""{"adaptive":${sup(false)},"disabled":${sup(true)},"enabled":${sup(true)}}" "")},
+            ${model("plain", noEffort, " ""{"adaptive":${sup(false)},"disabled":${sup(true)},"enabled":${sup(true)}}" "")}
+        ],"has_more":false}" ""))
         val byId = models(catalog.anthropic(base, "ak")).associateBy { it.id }
-        // 按由浅到深排;xhigh 没标支持的不给
+        // 按由浅到深排;xhigh 没标Supported的不给
         assertEquals(listOf("none", "low", "medium", "high", "max"), byId.getValue("full").reasoningEfforts)
         assertEquals(listOf("adaptive", "disabled", "enabled"), byId.getValue("full").thinkingTypes)
-        // 不接受关掉思考的:没有 none
+        // 不接受关掉思考的:None none
         assertEquals(listOf("low", "medium", "high", "max"), byId.getValue("no-off").reasoningEfforts)
-        // 只接受按预算思考、或不分档位的:能思考但没有可选档位
+        // 只接受按预算思考", "or不分档位的:能思考但None可选档位
         assertEquals(emptyList<String>(), byId.getValue("budget").reasoningEfforts)
         assertEquals(emptyList<String>(), byId.getValue("plain").reasoningEfforts)
         assertEquals(true, byId.getValue("plain").reasoning)
     }
 
-    /** 按协议逐个给地址的列表:形状照一家订阅服务的真实返回删减而来。 */
-    private val perModelApi = """{"object":"list","data":[
+    /** 按协议逐个给Address的列表:形状照一家订阅Server的真实Back删减而来。 */
+    private val perModelApi = " ""{"object":"list","data":[
         {"id":"deepseek-v4.1-flash","object":"model","name":"DeepSeek V4.1 Flash","type":"chat",
          "modalities":{"input":["text","image/jpeg","image/png"],"output":["text"]},
          "capabilities":{"tools":{"supported":true},"reasoning":{"supported":true,"effort":["low","high"]}},
@@ -165,7 +165,7 @@ class ModelCatalogTest {
          "capabilities":{"tools":{"supported":true},"reasoning":{"supported":true}},"limit":{"context":1048576},
          "api":{"generate-content":{"base_url":"https://gw.test/inference/google/v1beta"}}},
         {"id":"both","api":{"responses":{"base_url":"https://gw.test/r"},"messages":{"base_url":"https://gw.test/m/v1"}}}
-    ]}"""
+    ]}" ""
 
     @Test fun openAiCompatReadsPerModelProtocolsAndCapabilities() = runTest {
         server.enqueue(ok(perModelApi))
@@ -184,7 +184,7 @@ class ModelCatalogTest {
                     reasoning = true, endpoint = ModelEndpoint(ModelProtocol.Messages, "https://gw.test/inference/anthropic/v1")),
                 ListedModel("gemini-4-argon", "Gemini 4 Argon", toolCalls = true, vision = true, contextTokens = 1_048_576,
                     reasoning = true, endpoint = ModelEndpoint(ModelProtocol.GenerateContent, "https://gw.test/inference/google/v1beta")),
-                // 写了几种协议的,取会说的那一种
+                // 写了几种协议的,取会Speak的那一种
                 ListedModel("both", endpoint = ModelEndpoint(ModelProtocol.Messages, "https://gw.test/m/v1")),
             ),
             list,
@@ -192,20 +192,20 @@ class ModelCatalogTest {
         assertEquals(listOf(true, true, true, true, true, true), list.map { it.usable })
     }
 
-    /** 列表写明了不是对话模型的(`type`,或输出里没有文字):记下来,选默认主模型时跳过。 */
+    /** 列表写明了不是ConversationsModel的(`type`,orOutput里NoneText):Remember来,选DefaultMain model时Skipped。 */
     @Test fun openAiCompatReadsWhetherAModelChats() = runTest {
-        server.enqueue(ok("""{"data":[
+        server.enqueue(ok(" ""{"data":[
             {"id":"e","type":"embedding"},{"id":"r","type":"rerank"},{"id":"c","type":"chat"},
             {"id":"img","architecture":{"modality":"text->image"}},{"id":"o","architecture":{"output_modalities":["image"]}},
             {"id":"t","architecture":{"output_modalities":["text"]}},{"id":"plain"}
-        ]}"""))
+        ]}" ""))
         val list = models(catalog.openAiCompat(base, null))
         assertEquals(listOf(false, false, true, false, false, null, null), list.map { it.chat })
     }
 
-    /** 列表明确给出出图/视频能力(type、sub_type、输出模态、supported_endpoints):记下来供媒体模型页优先展示。 */
+    /** 列表明确给出Images/VideoCapabilities(type", "sub_type", "Output模态", "supported_endpoints):Remember来供媒体Model页优先展示。 */
     @Test fun openAiCompatReadsImageAndVideoOutputSignals() = runTest {
-        server.enqueue(ok("""{"data":[
+        server.enqueue(ok(" ""{"data":[
             {"id":"t-img","type":"image"},
             {"id":"sub-img","sub_type":"text-to-image"},
             {"id":"mod-img","architecture":{"output_modalities":["text","image"]}},
@@ -217,7 +217,7 @@ class ModelCatalogTest {
             {"id":"top-vid","output_modalities":["video"]},
             {"id":"ep-vid","supported_endpoints":["/v1/videos"]},
             {"id":"chat-only","type":"chat","modalities":{"output":["text"]}}
-        ]}"""))
+        ]}" ""))
         val byId = models(catalog.openAiCompat(base, null)).associateBy { it.id }
         listOf("t-img", "sub-img", "mod-img", "top-img", "ep-img").forEach { id ->
             assertEquals(id, true, byId.getValue(id).imageOutput)
@@ -233,16 +233,16 @@ class ModelCatalogTest {
         assertNull(byId.getValue("chat-only").videoOutput)
     }
 
-    /** 接口用 `supported_endpoints` 写明模型能走哪几种端点:记下来,试调用时据此跳过调不了的。 */
+    /** API type用 `supported_endpoints` 写明Model能走哪几种端点:Remember来,试调Time taken据此Skipped调不了的。 */
     @Test fun openAiCompatReadsSupportedEndpoints() = runTest {
-        server.enqueue(ok("""{"data":[
+        server.enqueue(ok(" ""{"data":[
             {"id":"claude-sonnet-5-5","supported_endpoints":["/provider/v1/messages"]},
             {"id":"deepseek-v4-flash","supported_endpoints":["/provider/v1/chat/completions","/provider/v1/responses"]},
             {"id":"glm-5.3-flash","supported_endpoints":["/provider/v1/chat/completions"]},
             {"id":"gemini-4","supported_endpoints":["/v1beta/models/gemini-4:generateContent"]},
             {"id":"list-only","supported_endpoints":["/provider/v1/models"]},
             {"id":"plain"}
-        ]}"""))
+        ]}" ""))
         val list = models(catalog.openAiCompat(base, null))
         assertEquals(
             listOf(
@@ -250,7 +250,7 @@ class ModelCatalogTest {
                 listOf(ModelProtocol.ChatCompletions, ModelProtocol.Responses),
                 listOf(ModelProtocol.ChatCompletions),
                 listOf(ModelProtocol.GenerateContent),
-                // 裸的 /models 是列模型的端点,列得出来不等于调得动:认不出,照旧去试
+                // 裸的 /models 是列Model的端点,列得出来不等于调得动:认不出,照旧去试
                 null,
                 null,
             ),
@@ -259,13 +259,13 @@ class ModelCatalogTest {
     }
 
     @Test fun chatGptModelListKeepsListedSlugsInServerOrder() = runTest {
-        server.enqueue(ok("""{"models":[
+        server.enqueue(ok(" ""{"models":[
             {"slug":"gpt-b","display_name":"GPT B","visibility":"list","input_modalities":["text","image"],
              "context_window":272000,"supported_reasoning_levels":[{"effort":"low"}]},
             {"slug":"gpt-hidden","display_name":"Hidden","visibility":"hide"},
             {"slug":"gpt-a","display_name":"GPT A","visibility":"list","input_modalities":["text"]},
             {"slug":"odd","api":{"realtime":{"base_url":"https://x.test"}}}
-        ]}"""))
+        ]}" ""))
         val list = models(catalog.openAiCompat("$base/v1", "token"))
         assertEquals("Bearer token", server.takeRequest().getHeader("Authorization"))
         assertEquals(
@@ -292,28 +292,28 @@ class ModelCatalogTest {
         val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.User))
         val http = OkHttpClient()
 
-        server.enqueue(ok("""{"choices":[{"finish_reason":"stop","message":{"content":"ok"}}]}"""))
+        server.enqueue(ok(" ""{"choices":[{"finish_reason":"stop","message":{"content":"ok"}}]}" ""))
         val chat = ModelEndpoint(ModelProtocol.ChatCompletions, "$base/inference/openai/v1")
         OpenAiCompatModel(chat.adapterBaseUrl, "k", "glm", caps, http).complete("s", user, emptyList())
         assertEquals("/inference/openai/v1/chat/completions", server.takeRequest().path)
 
-        server.enqueue(ok("""{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}"""))
+        server.enqueue(ok(" ""{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}" ""))
         val messages = ModelEndpoint(ModelProtocol.Messages, "$base/inference/anthropic/v1")
         AnthropicModel(messages.adapterBaseUrl, "k", "claude", caps, http).complete("s", user, emptyList())
         assertEquals("/inference/anthropic/v1/messages", server.takeRequest().path)
 
-        server.enqueue(ok("""{"candidates":[{"content":{"role":"model","parts":[{"text":"ok"}]},"finishReason":"STOP"}]}"""))
+        server.enqueue(ok(" ""{"candidates":[{"content":{"role":"model","parts":[{"text":"ok"}]},"finishReason":"STOP"}]}" ""))
         val generate = ModelEndpoint(ModelProtocol.GenerateContent, "$base/inference/google/v1beta")
         GeminiModel(generate.adapterBaseUrl, "k", "gem", caps, http).complete("s", user, emptyList())
         assertEquals("/inference/google/v1beta/models/gem:generateContent", server.takeRequest().path)
     }
 
     @Test fun geminiKeepsOnlyGenerativeModelsAndPages() = runTest {
-        server.enqueue(ok("""{"models":[
+        server.enqueue(ok(" ""{"models":[
             {"name":"models/gemini-x","displayName":"X","inputTokenLimit":1048576,"supportedGenerationMethods":["generateContent","countTokens"],"thinking":true},
             {"name":"models/embed","supportedGenerationMethods":["embedContent"]}
-        ],"nextPageToken":"p2"}"""))
-        server.enqueue(ok("""{"models":[{"name":"models/gemini-y","supportedGenerationMethods":["generateContent"]}]}"""))
+        ],"nextPageToken":"p2"}" ""))
+        server.enqueue(ok(" ""{"models":[{"name":"models/gemini-y","supportedGenerationMethods":["generateContent"]}]}" ""))
         val list = models(catalog.gemini(base, "gk"))
         assertEquals(listOf(ListedModel("gemini-x", "X", contextTokens = 1_048_576, reasoning = true), ListedModel("gemini-y")), list)
         val first = server.takeRequest()
@@ -323,13 +323,13 @@ class ModelCatalogTest {
     }
 
     @Test fun geminiBaseUrlEndingInV1betaIsNotDoubled() = runTest {
-        server.enqueue(ok("""{"models":[{"name":"models/gemini-x","supportedGenerationMethods":["generateContent"]}]}"""))
+        server.enqueue(ok(" ""{"models":[{"name":"models/gemini-x","supportedGenerationMethods":["generateContent"]}]}" ""))
         assertEquals(listOf(ListedModel("gemini-x")), models(catalog.gemini("$base/v1beta/", "gk")))
         assertEquals("/v1beta/models?pageSize=1000", server.takeRequest().path)
     }
 
     @Test fun cloudflareWorkersAiSearchesModelsAndParsesCapabilities() = runTest {
-        val json = """{
+        val json = " ""{
             "result": [
                 {
                     "id": "c1",
@@ -355,7 +355,7 @@ class ModelCatalogTest {
                 }
             ],
             "success": true
-        }"""
+        }" ""
         server.enqueue(ok(json))
         val cfUrl = "$base/client/v4/accounts/test-acc-123/ai/v1"
         val list = models(catalog.openAiCompat(cfUrl, "cf-token"))
@@ -395,19 +395,19 @@ class ModelCatalogTest {
     }
 
     @Test fun quotaBodyOn403IsQuotaNotAuth() = runTest {
-        server.enqueue(MockResponse().setResponseCode(403).setBody("""{"error":{"code":"insufficient_quota","message":"Insufficient quota"}}"""))
+        server.enqueue(MockResponse().setResponseCode(403).setBody(" ""{"error":{"code":"insufficient_quota","message":"Insufficient quota"}}" ""))
         assertEquals(ListFailure.Quota, failure(catalog.openAiCompat(base, "sk")))
     }
 
     @Test fun geminiInvalidKeyIsAuth() = runTest {
-        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}"""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}" ""))
         assertEquals(ListFailure.Auth, failure(catalog.gemini(base, "bad")))
     }
 
-    /** 归不进别的原因的状态码:细节里除了状态码,还带上服务端 JSON 里的原话。 */
+    /** 归不进别的原因的Status码:细节里除了Status码,还带UpServer端 JSON 里的原话。 */
     @Test fun unclassifiedStatusCarriesServerMessageInDetail() = runTest {
         server.enqueue(MockResponse().setResponseCode(400).setBody(
-            """{"type":"error","error":{"type":"invalid_request_error","message":"model listing is not enabled for this key"}}""",
+            " ""{"type":"error","error":{"type":"invalid_request_error","message":"model listing is not enabled for this key"}}" "",
         ))
         val r = catalog.openAiCompat(server.url("/v1").toString(), "sk") as ModelListResult.Failed
         assertEquals(ListFailure.BadResponse, r.reason)
@@ -415,13 +415,13 @@ class ModelCatalogTest {
         assertEquals("HTTP 400: model listing is not enabled for this key", r.detail)
     }
 
-    /** 不是 JSON 的内容(纯文字、反向代理的 HTML 页)和没写原话的 JSON 不进细节,只留状态码。 */
+    /** 不是 JSON 的Content(纯Text", "反向代理的 HTML 页)和没写原话的 JSON 不进细节,只留Status码。 */
     @Test fun unclassifiedStatusWithoutJsonMessageKeepsBareStatus() = runTest {
         val bodies = listOf(
             "Bad Request",
             "<html><head><title>400 Bad Request</title></head><body><center><h1>400 Bad Request</h1></center></body></html>",
-            """{"error":{"message":"  "}}""",
-            "",
+            " ""{"error":{"message":"  "}}" "",
+            " ",
         )
         for (body in bodies) {
             server.enqueue(MockResponse().setResponseCode(400).setBody(body))
@@ -434,11 +434,11 @@ class ModelCatalogTest {
     @Test fun nonJsonBodyIsBadResponse() = runTest {
         server.enqueue(MockResponse().setBody("<html>hello</html>"))
         assertEquals(ListFailure.BadResponse, failure(catalog.openAiCompat(base, "sk")))
-        server.enqueue(ok("""{"object":"list"}"""))
+        server.enqueue(ok(" ""{"object":"list"}" ""))
         assertEquals(ListFailure.BadResponse, failure(catalog.openAiCompat(base, "sk")))
     }
 
-    /** 换行、中文、零宽放进头会让 OkHttp 在发请求前抛。这里收成失败,一个请求都不发。 */
+    /** Use行", "Chinese", "零宽放进头会让 OkHttp 在发请求前抛。这里收成Error,一个请求都不发。 */
     @Test fun illegalApiKeyFailsBeforeAnyRequest() = runTest {
         assertEquals(ListFailure.IllegalKey, failure(catalog.openAiCompat(base, "sk-\nabc")))
         assertEquals(ListFailure.IllegalKey, failure(catalog.openAiCompat(base, "sk-\r\nabc")))
@@ -451,6 +451,6 @@ class ModelCatalogTest {
         server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
         assertEquals(ListFailure.Network, failure(catalog.openAiCompat(base, "sk")))
         assertEquals(ListFailure.BadUrl, failure(catalog.openAiCompat("api.example.com", "sk")))
-        assertEquals(ListFailure.BadUrl, failure(catalog.anthropic("", "ak")))
+        assertEquals(ListFailure.BadUrl, failure(catalog.anthropic(" ", "ak")))
     }
 }

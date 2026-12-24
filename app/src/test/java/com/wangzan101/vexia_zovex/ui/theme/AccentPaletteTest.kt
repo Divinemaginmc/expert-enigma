@@ -8,7 +8,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 强调色只换强调色那三项;每种颜色上的字不比默认蓝色难认,放在页面上也看得清。 */
+/** Accent color只UseAccent color那三项;每种颜色Up的字不比DefaultBlue难认,放在页面Up也看得清。 */
 class AccentPaletteTest {
     @Test fun blueIsTheExistingPalette() {
         assertSame(LightColors, palette(dark = false, accent = ThemeAccent.Blue))
@@ -23,7 +23,7 @@ class AccentPaletteTest {
                 val (color, on) = accentTone(accent, dark)
                 assertEquals(color, c.accent)
                 assertEquals(on, c.onAccent)
-                // 淡底和原来同样的透明度,颜色跟着换
+                // 淡底和原来同样的透明度,颜色跟着Use
                 assertEquals(base.accentSoft.alpha, c.accentSoft.alpha, 0.002f)
                 assertEquals(color.copy(alpha = 1f), c.accentSoft.copy(alpha = 1f))
                 assertEquals(base.bg, c.bg)
@@ -54,7 +54,7 @@ class AccentPaletteTest {
         for (dark in listOf(false, true)) {
             for (accent in ThemeAccent.entries) {
                 val c = palette(dark, accent)
-                // WCAG 对图形元素和大字的最低要求;链接、选中标记都是强调色画在页面背景上
+                // WCAG 对图形元素和Large字的最Low要求;链接", "选MediumMark都是Accent color画在页面背景Up
                 val ratio = contrast(c.accent, c.bg)
                 assertTrue("$accent dark=$dark: ${"%.2f".format(ratio)}", ratio >= 3.0)
             }

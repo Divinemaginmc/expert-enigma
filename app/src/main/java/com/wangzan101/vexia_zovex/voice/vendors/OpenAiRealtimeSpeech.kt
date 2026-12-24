@@ -19,9 +19,9 @@ import okhttp3.OkHttpClient
 import java.io.ByteArrayOutputStream
 
 /**
- * OpenAI 朗读走 Realtime(文字进、声音出):开一条 Realtime 连接,[OpenAiCallProtocol.speechSession] 设好声音和语速,
- * 每段文字发一次 [OpenAiCallProtocol.readAloud],把 `response.output_audio.delta` 的 24 kHz PCM 边收边交给播放。
- * 帧格式和通话共用 [OpenAiCallProtocol];[url] 是 [OpenAiCallProtocol.url] 拼好的连接地址。
+ * OpenAI Read aloud走 Realtime(Text进", "Sound出):开一条 Realtime Connection,[OpenAiCallProtocol.speechSession] 设OKSound和Speed,
+ * 每段Text发一次 [OpenAiCallProtocol.readAloud],把 `response.output_audio.delta` 的 24 kHz PCM 边收边交给Play。
+ * 帧Format和通话共用 [OpenAiCallProtocol];[url] 是 [OpenAiCallProtocol.url] 拼OKConnectionAddress。
  */
 internal class OpenAiRealtimeSpeechModel(
     override val name: String,
@@ -67,14 +67,14 @@ internal class OpenAiRealtimeSpeechModel(
     }
 
     private companion object {
-        /** 一次回复念的字数;太长的回复会被输出上限截断,按句切开分几次念。 */
+        /** 一次Reply念的字数;太长的Reply会被OutputUp限截断,按句切开分几次念。 */
         const val PIECE_CHARS = 1000
         /** 两帧之间最多等多久。 */
         const val IDLE_MS = 30_000L
     }
 }
 
-/** Realtime 朗读收到的服务端事件:只认音频片段、回复结束和报错,其它(会话、文字稿)跳过。 */
+/** Realtime Read aloud收到的Server端事件:只认Audio片段", "ReplyUntil和报错,其它(会话", "Text稿)Skipped。 */
 internal object OpenAiRealtimeSpeech {
     sealed interface Event {
         class Audio(val pcm: ByteArray) : Event
@@ -91,7 +91,7 @@ internal object OpenAiRealtimeSpeech {
             )
             "response.done" -> {
                 val response = frame["response"] as? JsonObject
-                // incomplete:念到输出上限停了,已收到的照播
+                // incomplete:念到OutputUp限停了,已收到的照播
                 if (response?.string("status") in setOf("completed", "incomplete")) Event.Done
                 else throw error((response?.get("status_details") as? JsonObject)?.get("error") as? JsonObject)
             }

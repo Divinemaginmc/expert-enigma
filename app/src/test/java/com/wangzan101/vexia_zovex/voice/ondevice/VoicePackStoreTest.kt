@@ -34,7 +34,7 @@ class VoicePackStoreTest {
 
     private fun catalog(vararg entries: VoicePackEntry) = VoicePackCatalog("https://example.com/r/", entries.toList())
 
-    /** 按清单大小把 [e] 的文件写进 [dir];[skip] 里的不写,[short] 里的少写一个字节。 */
+    /** 按清单LargeSmall把 [e] 的Files写进 [dir];[skip] 里的不写,[short] 里的少写一个字节。 */
     private fun fill(dir: File, e: VoicePackEntry, skip: Set<String> = emptySet(), short: Set<String> = emptySet()): File {
         dir.mkdirs()
         e.files.filter { it.name !in skip }.forEach { f ->
@@ -84,7 +84,7 @@ class VoicePackStoreTest {
         assertTrue(staging.isDirectory)
         assertEquals(0, staging.listFiles()!!.size)
 
-        // 文件不全的 staging 不能生效,旧版本原样留着
+        // Files不全的 staging 不能Worked,旧Versions原样留着
         fill(staging, e, skip = setOf("tokens.txt"))
         try {
             store.commit(e, staging)
@@ -100,7 +100,7 @@ class VoicePackStoreTest {
         assertFalse(versionDir(old).exists())
         assertEquals(VoicePackStatus.Installed, store.status(e))
 
-        // 重新下载同一版本:新 staging 盖掉已有的那份
+        // Download again同一Versions:New staging 盖掉已有的那份
         val again = store.stagingDir(e)
         fill(again, e)
         File(again, "tokens.txt").writeText("new!")
@@ -134,9 +134,9 @@ class VoicePackStoreTest {
         val b = entry("b", version = 2)
         fill(versionDir(e, 1), e)
         fill(versionDir(e, 2), e)
-        fill(versionDir(b, 1), b)   // b 只有旧版本:照常留着用
+        fill(versionDir(b, 1), b)   // b 只有旧Versions:照常留着用
         fill(File(root, "gone/1"), entry("gone"))
-        fill(File(root, ".staging/a-3"), e)   // 上个进程没下完的残留(没登记为正在用)
+        fill(File(root, ".staging/a-3"), e)   // Up个进程没Down完的残留(没登记为正In use)
         File(root, "a/junk").mkdirs()
 
         store.cleanup(catalog(e, b))
@@ -163,7 +163,7 @@ class VoicePackStoreTest {
     @Test
     fun crashMidCommitOfSameVersionKeepsAUsablePack() {
         val e = entry()
-        // commit 刚把装好的那份挪到一旁、新的还没改名进来时进程被杀
+        // commit 刚把装OK那份挪到一旁", "New的还没Rename chat进来时进程被杀
         fill(File(root, "a/2.previous"), e)
         fill(File(root, ".staging/a-2"), e)
         VoicePackStore(root).cleanup(catalog(e))
@@ -171,7 +171,7 @@ class VoicePackStoreTest {
         assertEquals(listOf("2"), File(root, "a").list()!!.toList())
         assertFalse(File(root, ".staging").exists())
 
-        // 新的已经改名进来、旁边那份还没删时被杀:留新的
+        // New的已经Rename chat进来", "旁边那份还没删时被杀:留New的
         fill(File(root, "a/2.previous"), e)
         File(root, "a/2/tokens.txt").writeText("new!")
         VoicePackStore(root).cleanup(catalog(e))
@@ -193,7 +193,7 @@ class VoicePackStoreTest {
         val outside = File(tmp.root, "outside").apply { mkdirs() }
         val precious = File(outside, "precious.txt").apply { writeText("keep") }
         root.mkdirs()
-        // 根下一个清单里没有的「包」其实是指到外面的链接;包里一个版本目录也是
+        // 根Next match清单里None的「Package」其实是指到外面的链接;Package里一个VersionsDirectory也是
         Files.createSymbolicLink(File(root, "gone").toPath(), outside.toPath())
         File(root, "a").mkdirs()
         Files.createSymbolicLink(File(root, "a/1").toPath(), outside.toPath())
@@ -209,7 +209,7 @@ class VoicePackStoreTest {
         assertTrue(precious.isFile)
         assertFalse(File(root, "a").exists())
 
-        // 包目录本身是链接:删链接,不删外面的东西
+        // PackageDirectory本身是链接:删链接,不删外面的东西
         Files.createSymbolicLink(File(root, "a").toPath(), outside.toPath())
         store.delete("a")
         assertTrue(precious.isFile)
@@ -222,7 +222,7 @@ class VoicePackStoreTest {
         val other = entry("b")
         val staging = store.stagingDir(e)
         fill(staging, e, skip = setOf("LICENSE"))
-        // 另一个实例(App 启动时那个)清理时,正在下的 staging 不动
+        // 另一个实例(App 启动时那个)Clear时,正在Down的 staging 不动
         VoicePackStore(root).cleanup(catalog(e, other))
         assertTrue(File(staging, "model.onnx").isFile)
 
@@ -250,7 +250,7 @@ class VoicePackStoreTest {
 
     @Test
     fun unsafeIdsAreRejected() {
-        for (id in listOf("", ".", "..", ".staging", "a/b", "..\\x")) {
+        for (id in listOf(" ", ".", "..", ".staging", "a/b", "..\\x")) {
             try {
                 store.delete(id)
                 fail("id '$id' accepted")

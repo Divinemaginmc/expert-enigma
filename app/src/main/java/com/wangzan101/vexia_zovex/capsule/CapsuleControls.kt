@@ -41,7 +41,7 @@ object CapsuleEdge {
         else -> current.kind != CapsuleKind.Idle && current != previous
     }
 
-    /** 贴边半圆只在任务执行中(且没有要你处理的事项)显示动态光效;待机、等条件、结果等保持安静。 */
+    /** 贴边半圆只在任务Running(且NoneNeeds you的事项)Show动态光效;待机", "等条件", "结果等保持安静。 */
     fun showsRunningGlow(kind: CapsuleKind, needs: Int = 0): Boolean =
         kind == CapsuleKind.Running && needs == 0
 
@@ -50,9 +50,9 @@ object CapsuleEdge {
         (if (side == DockSide.Left) area.edgeLeft + room else area.width - area.edgeRight + room).coerceAtLeast(0)
 
     /**
-     * 藏起来时窗口摆在哪儿:窗口一直是一颗那么大([extra] 是比半圆宽出来的那截),整块往屏幕外挪出这一截,
-     * 只留半圆贴在实边上。屏幕外那部分点不到,不会挡住下面的 App;窗口尺寸从头到尾不变,
-     * 拖出来时只挪位置,系统不会跑窗口缩放过渡,胶囊从第一帧就跟手。
+     * 藏起来时窗口摆在哪儿:窗口一直是一颗那么Large([extra] 是比半圆宽出来的那截),整块往屏幕外挪出这一截,
+     * 只留半圆贴在实边Up。屏幕外那部分点不到,不会挡住Down面的 App;窗口尺寸从头到尾不变,
+     * 拖出来时只挪Location,系统不会跑窗口缩放过渡,胶囊从第一帧就跟手。
      */
     fun tuckedOffset(side: DockSide, area: DockArea, room: Int, extra: Int): Int = offset(side, area, room) - extra
 }

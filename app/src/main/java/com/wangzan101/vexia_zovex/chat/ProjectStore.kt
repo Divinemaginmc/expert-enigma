@@ -16,8 +16,8 @@ import java.io.File
 import java.util.UUID
 
 /**
- * 项目分组:一组共用同一个沙箱工作区的对话。
- * v1 只保留核心标识、名字和时间戳;更多配置(默认人格、项目说明)以后按可选字段加进 JSON。
+ * Project分组:一组共用同一个SandboxWorkspace的Conversations。
+ * v1 只保留核心标识", "Name和Time戳;MoreConfiguring(DefaultPersona", "ProjectSpeak明)以后按可选字段加进 JSON。
  */
 @Serializable
 data class Project(
@@ -31,7 +31,7 @@ data class Project(
 private data class ProjectFile(val version: Int = 1, val projects: List<Project> = emptyList())
 
 /**
- * 项目列表:`files/projects/projects-v1.json`。原子写、带版本号,读不懂时把原文件另存成 `.bad-<时间>` 并当空列表。
+ * Project列表:`files/projects/projects-v1.json`。原子写", "带Versions号,读不懂时把原Files另存成 `.bad-<Time>` 并当空列表。
  * 同一进程一份,由 [com.wangzan101.vexia_zovex.VexiaZovexApp] 给出。
  */
 class ProjectStore(
@@ -109,7 +109,7 @@ class ProjectStore(
                 .filter { isValidId(it.id) && it.name.isNotBlank() }
                 .distinctBy { it.id }
         }.getOrElse {
-            // 读不懂的旧文件留着,别被下一次保存直接盖掉
+            // 读不懂的旧Files留着,别被Down一次Save直接盖掉
             runCatching { AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameBad, now = clock(), dedupe = false) }
             emptyList()
         }

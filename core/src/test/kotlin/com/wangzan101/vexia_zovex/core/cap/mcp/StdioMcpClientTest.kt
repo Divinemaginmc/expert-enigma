@@ -102,7 +102,7 @@ class StdioMcpClientTest {
                             }) else put("result", result)
                         }
                         synchronized(fromServer) {
-                            // 先发一条和这次调用同 id 的服务端请求,再发真正的回复
+                            // 先发一条和这次Calls同 id 的Server端请求,再发真正的Reply
                             if (pingBeforeCallResult && method == "tools/call") {
                                 fromServer.write("{\"jsonrpc\":\"2.0\",\"id\":$id,\"method\":\"ping\"}\n".toByteArray())
                             }
@@ -115,7 +115,7 @@ class StdioMcpClientTest {
             }
         }
 
-        /** 模拟进程退出:输出流关闭。 */
+        /** 模拟进程退出:Output流Turn off。 */
         fun crash() { runCatching { fromServer.close() } }
 
         override fun close() {
@@ -182,14 +182,14 @@ class StdioMcpClientTest {
         val launched = mutableListOf<FakeProcess>()
         val launcher = McpStdioLauncher { _, _, _ -> FakeProcess().also { launched += it } }
         suspend fun connect() = StdioMcpEndpoint.connect("local", listOf("fake-server"), launcher, "test", timeoutSec = 600).getOrThrow()
-        // 不重连时:进程退出后的调用立即失败,不等满 600 秒
+        // 不重连时:进程退出后的Calls立即Error,不等满 600 秒
         val raw = connect()
         launched.last().crash()
         while (raw.alive) kotlinx.coroutines.delay(10)
         val failed = raw.call("search", buildJsonObject {})
         assertTrue(failed.isError)
         raw.close()
-        // 任务里用的连接:下一次调用先重新启动、握手,再发
+        // 任务里用的Connection:Down一次Calls先重New启动", "握手,再发
         val first = connect()
         val endpoint = ResilientMcpEndpoint(first) { connect() }
         try {
@@ -204,9 +204,9 @@ class StdioMcpClientTest {
 
     @Test fun parsesCommandLineWithoutShell() {
         assertEquals(listOf("python3", "/root/server.py", "--flag", "a b"),
-            parseStdioCommand("python3 /root/server.py --flag \"a b\""))
+            parseStdioCommand("python3 /root/server.py --flag \"a b\" "))
         assertEquals(listOf("a b", "c"), parseStdioCommand("a\\ b c"))
-        assertEquals(listOf(""), parseStdioCommand("\"\""))
+        assertEquals(listOf(" "), parseStdioCommand("\"\" "))
         assertThrows(McpClientException::class.java) { parseStdioCommand("\"unclosed") }
     }
 

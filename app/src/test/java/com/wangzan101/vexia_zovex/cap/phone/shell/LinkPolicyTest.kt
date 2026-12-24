@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 外壳侧再查一次链接:和 :core 分发器同一组用例,绕过分发器直接调 startView 的也拦得住。 */
+/** 外壳侧Run again链接:和 :core 分发器同一组用例,绕过分发器直接调 startView 的也拦得住。 */
 class LinkPolicyTest {
     private val invalid = ShellService.START_INVALID_LINK
 
@@ -48,7 +48,7 @@ class LinkPolicyTest {
         val main = setOf("com.a", "com.b")
         assertEquals(true, ShellLinks.inUse(listOf("com.c", "com.b"), main))
         assertEquals(false, ShellLinks.inUse(listOf("com.c"), main))
-        // 解析不出包名时看不清,按在用处理
+        // 解析不出Package名时看不清,按In use处理
         assertEquals(true, ShellLinks.inUse(emptyList(), main))
     }
 }

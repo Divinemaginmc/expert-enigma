@@ -19,8 +19,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 手机数据直读直写、录系统声音、接手用户屏上的 App:在真机上过一遍(需要内置助手)。
- * 读的每一类要么读到,要么如实报缺什么;写只做剪贴板这种能还原的。
+ * Phone data直读直写", "录系统Sound", "接手User屏Up的 App:在真机Up过一遍(需要Built-in helper)。
+ * 读的每一类要么读到,要么如实报缺什么;写只做Clipboard这种能还原的。
  */
 @RunWith(AndroidJUnit4::class)
 class PhoneDataDeviceTest {
@@ -69,10 +69,10 @@ class PhoneDataDeviceTest {
     }
 
     /**
-     * 读已装应用的权限被收回后照样补上再读到,不把只有 Vexia Zovex 一项的列表当结果。
-     * 收回运行时权限会杀掉 App 进程,所以「读取应用列表」这类厂商权限要在跑测试前由电脑收回:
-     * `adb shell pm revoke <包名> com.android.permission.GET_INSTALLED_APPS`(系统没有这项权限时跳过这一步);
-     * 「使用情况访问」在测试里先读一次(记下设过了)再关掉,看重试时会不会再设。
+     * 读已装Apply的Permissions被收回后照样补Up再读到,不把只有 Vexia Zovex 一项的列表当结果。
+     * 收回运行时Permissions会杀掉 App 进程,所以「ReadApply列表」这类厂商Permissions要在跑Test前由Computer收回:
+     * `adb shell pm revoke <Package名> com.android.permission.GET_INSTALLED_APPS`(系统None这项Permissions时Skipped这一步);
+     * 「Use情况访问」在Test里先读一次(Remember设过了)再关掉,看Retry时会不会再设。
      */
     @Test fun appListReadsRecoverAfterPermissionsAreRevoked() = runBlocking<Unit> {
         DeviceSupport.shell()
@@ -133,7 +133,7 @@ class PhoneDataDeviceTest {
             assertTrue(back.toString(), back is ActionResult.Ok)
         } finally {
             agent.release()
-            // 设置留在用户屏上时,后面的测试在虚拟屏开设置会被当成「用户正在用」拒掉
+            // Settings留在User屏Up时,后面的Test在Virtual display开Settings会被当成「User正In use」拒掉
             DeviceSupport.resetScreens()
         }
     }

@@ -9,11 +9,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 看设置是只读的一件,改设置是会写的另一件;没给设置入口时两件都不出现。 */
+/** 看Settings是Read only的一件,Change a setting是会写的另一件;没给Settings入口时两件都不出现。 */
 class SettingsToolsTest {
     private val values = mutableMapOf("appearance" to "system")
     private val port = object : SelfConfig {
-        override fun options() = listOf(SelfConfig.Option("appearance", "外观", values.getValue("appearance"), listOf("system", "light", "dark")))
+        override fun options() = listOf(SelfConfig.Option("appearance", "Appearance", values.getValue("appearance"), listOf("system", "light", "dark")))
         override fun set(key: String, value: String): String? {
             if (key != "appearance" || value !in listOf("system", "light", "dark")) return "no"
             values[key] = value; return null
@@ -30,8 +30,8 @@ class SettingsToolsTest {
     @Test fun listingIsAReadAndChangingIsNot() = runTest {
         val d = toolDispatcher(FakeScreen(), selfConfig = port)
         val list = d.executeRead(Part.ToolCall("l", SETTINGS_LIST, "{}")).content.toString()
-        assertTrue(list, list.contains("\"key\":\"appearance\"") && list.contains("\"dark\""))
-        val set = d.executeRead(Part.ToolCall("s", SETTINGS_SET, """{"key":"appearance","value":"dark"}""")).content.toString()
+        assertTrue(list, list.contains("\"key\":\"appearance\" ") && list.contains("\"dark\" "))
+        val set = d.executeRead(Part.ToolCall("s", SETTINGS_SET, " ""{"key":"appearance","value":"dark"}" "")).content.toString()
         assertTrue(set, set.contains("not_a_read"))
         assertEquals("system", values["appearance"])
     }

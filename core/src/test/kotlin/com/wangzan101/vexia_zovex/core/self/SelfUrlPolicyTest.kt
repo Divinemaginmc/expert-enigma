@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 代开地址的规则:只 http/https,不要账号密码,长度有限;与 web_navigate 同一条基础规则。 */
+/** 代开Address的规则:只 http/https,不要AccountPassword,长度有限;与 web_navigate 同一条基础规则。 */
 class SelfUrlPolicyTest {
     @Test fun acceptsWebUrls() {
         assertNull(SelfUrlPolicy.check("https://example.com/a?q=1"))
@@ -16,7 +16,7 @@ class SelfUrlPolicyTest {
     @Test fun refusesNonWebSchemes() {
         for (url in listOf(
             "javascript:alert(1)", "file:///etc/passwd", "content://x/y", "intent://x#Intent;package=a.b;end",
-            "data:text/html,hi", "about:blank", "example.com", "",
+            "data:text/html,hi", "about:blank", "example.com", " ",
         )) {
             assertNotNull(url, SelfUrlPolicy.check(url))
         }

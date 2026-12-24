@@ -32,7 +32,7 @@ class TranscriberTest {
         MockWebServer().use { other ->
             server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", server.url("/same")))
             server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", other.url("/next")))
-            other.enqueue(MockResponse().setBody("""{"text":"ok"}"""))
+            other.enqueue(MockResponse().setBody(" ""{"text":"ok"}" ""))
             val headers = ProviderRequestHeaders(p.baseUrl, emptyMap(), mapOf(
                 "user-agent" to "private-agent", "X-Private" to "{{apiKey}}", "authorization" to "Custom {{apiKey}}",
             ))
@@ -51,27 +51,27 @@ class TranscriberTest {
         }
     }
 
-    /** 转写不再按 ttsModels 标记或模型名拒绝:旧标记只作为序列化遗留数据保留,不影响运行时。 */
+    /** 转写不再按 ttsModels MarkorModel nameRefuse:旧Mark只作为序列化遗留Data保留,不影响运行时。 */
     @Test fun transcriptionHonorsNoTtsMarkingOrNameFilter() = runBlocking {
         val p = provider(ProviderConfig.Kind.OpenAiCompat, "/v1").copy(ttsModels = setOf("custom"))
-        server.enqueue(MockResponse().setBody("""{"text":"识别成功"}"""))
+        server.enqueue(MockResponse().setBody(" ""{"text":"Speech inputOK"}" ""))
         val out = t.transcribe(p, null, "custom", TranscribeMethod.AudioTranscriptions, wav, null)
-        assertEquals("识别成功", out)
+        assertEquals("Speech inputOK", out)
         assertEquals(1, server.requestCount)
     }
 
     @Test
     fun audioTranscriptionsSendsMultipart() = runBlocking {
-        server.enqueue(MockResponse().setBody("""{"text":"你好"}"""))
+        server.enqueue(MockResponse().setBody(" ""{"text":"YouOK"}" ""))
         val out = t.transcribe(provider(ProviderConfig.Kind.OpenAiCompat, "/v1"), "k", "whisper-1", TranscribeMethod.AudioTranscriptions, wav, "zh")
         val r = server.takeRequest()
         assertEquals("/v1/audio/transcriptions", r.path)
         assertEquals("Bearer k", r.getHeader("Authorization"))
         val body = r.body.readUtf8()
-        assertTrue(body.contains("name=\"model\""))
+        assertTrue(body.contains("name=\"model\" "))
         assertTrue(body.contains("whisper-1"))
-        assertTrue(body.contains("name=\"language\""))
-        assertEquals("你好", out)
+        assertTrue(body.contains("name=\"language\" "))
+        assertEquals("YouOK", out)
     }
 
     @Test
@@ -84,27 +84,27 @@ class TranscriberTest {
 
     @Test
     fun gptTranscribeSendsLanguagesInsteadOfLanguage() = runBlocking {
-        server.enqueue(MockResponse().setBody("""{"text":"你好"}"""))
+        server.enqueue(MockResponse().setBody(" ""{"text":"YouOK"}" ""))
         t.transcribe(provider(ProviderConfig.Kind.OpenAiCompat, "/v1"), "k", "gpt-transcribe", TranscribeMethod.AudioTranscriptions, wav, "zh")
         val body = server.takeRequest().body.readUtf8()
-        assertTrue(body.contains("name=\"languages[]\""))
-        assertTrue(!body.contains("name=\"language\""))
+        assertTrue(body.contains("name=\"languages[]\" "))
+        assertTrue(!body.contains("name=\"language\" "))
     }
 
     @Test
     fun chatInputAudioParsesChoice() = runBlocking {
-        server.enqueue(MockResponse().setBody("""{"choices":[{"message":{"role":"assistant","content":"今天下雨"}}]}"""))
+        server.enqueue(MockResponse().setBody(" ""{"choices":[{"message":{"role":"assistant","content":"TodayDown雨"}}]}" ""))
         val out = t.transcribe(provider(ProviderConfig.Kind.OpenAiCompat, "/v1"), "k", "m", TranscribeMethod.ChatInputAudio, wav, null)
         val r = server.takeRequest()
         assertEquals("/v1/chat/completions", r.path)
         assertTrue(r.body.readUtf8().contains("input_audio"))
-        assertEquals("今天下雨", out)
+        assertEquals("TodayDown雨", out)
     }
 
     @Test
     fun geminiInlineParses() = runBlocking {
-        server.enqueue(MockResponse().setBody("""{"candidates":[{"content":{"parts":[{"text":"hello"}]}}]}"""))
-        val out = t.transcribe(provider(ProviderConfig.Kind.Gemini, ""), "k", "gemini-x", TranscribeMethod.GeminiInline, wav, null)
+        server.enqueue(MockResponse().setBody(" ""{"candidates":[{"content":{"parts":[{"text":"hello"}]}}]}" ""))
+        val out = t.transcribe(provider(ProviderConfig.Kind.Gemini, " "), "k", "gemini-x", TranscribeMethod.GeminiInline, wav, null)
         val r = server.takeRequest()
         assertEquals("/v1beta/models/gemini-x:generateContent", r.path)
         assertEquals("k", r.getHeader("x-goog-api-key"))
@@ -114,7 +114,7 @@ class TranscriberTest {
 
     @Test
     fun geminiInlineBaseUrlEndingInV1betaIsNotDoubled() = runBlocking {
-        server.enqueue(MockResponse().setBody("""{"candidates":[{"content":{"parts":[{"text":"hello"}]}}]}"""))
+        server.enqueue(MockResponse().setBody(" ""{"candidates":[{"content":{"parts":[{"text":"hello"}]}}]}" ""))
         val out = t.transcribe(provider(ProviderConfig.Kind.Gemini, "/v1beta"), "k", "gemini-x", TranscribeMethod.GeminiInline, wav, null)
         assertEquals("/v1beta/models/gemini-x:generateContent", server.takeRequest().path)
         assertEquals("hello", out)
@@ -122,36 +122,36 @@ class TranscriberTest {
 
     @Test
     fun chatInputAudioUriSendsDataUri() = runBlocking {
-        server.enqueue(MockResponse().setBody("""{"choices":[{"message":{"content":"明天晴"}}]}"""))
+        server.enqueue(MockResponse().setBody(" ""{"choices":[{"message":{"content":"Tomorrow晴"}}]}" ""))
         val out = t.transcribe(provider(ProviderConfig.Kind.OpenAiCompat, "/v1"), "k", "m", TranscribeMethod.ChatInputAudioUri, wav, null)
         val body = server.takeRequest().body.readUtf8()
         assertTrue(body, body.contains("\"data\":\"data:audio/wav;base64,"))
-        assertTrue(body, body.contains("\"format\":\"wav\""))
-        assertEquals("明天晴", out)
+        assertTrue(body, body.contains("\"format\":\"wav\" "))
+        assertEquals("Tomorrow晴", out)
     }
 
     @Test
     fun chatInputAudioOnlySendsNoInstruction() = runBlocking {
-        server.enqueue(MockResponse().setBody("""{"choices":[{"message":{"content":"明天晴"}}]}"""))
+        server.enqueue(MockResponse().setBody(" ""{"choices":[{"message":{"content":"Tomorrow晴"}}]}" ""))
         val out = t.transcribe(provider(ProviderConfig.Kind.OpenAiCompat, "/v1"), "k", "m", TranscribeMethod.ChatInputAudioOnly, wav, null)
         val body = server.takeRequest().body.readUtf8()
         assertTrue(body, body.contains("data:audio/wav;base64,"))
-        assertFalse(body, body.contains("\"type\":\"text\""))
-        assertEquals("明天晴", out)
+        assertFalse(body, body.contains("\"type\":\"text\" "))
+        assertEquals("Tomorrow晴", out)
     }
 
     @Test
     fun chatInputAudioSendsRawBase64() = runBlocking {
-        server.enqueue(MockResponse().setBody("""{"choices":[{"message":{"content":"x"}}]}"""))
+        server.enqueue(MockResponse().setBody(" ""{"choices":[{"message":{"content":"x"}}]}" ""))
         t.transcribe(provider(ProviderConfig.Kind.OpenAiCompat, "/v1"), "k", "m", TranscribeMethod.ChatInputAudio, wav, null)
         val body = server.takeRequest().body.readUtf8()
-        assertTrue(body, "\"input_audio\"" in body)
+        assertTrue(body, "\"input_audio\" " in body)
         assertFalse(body, body.contains("data:audio"))
     }
 
     @Test
     fun unauthorizedMapsToKey() = runBlocking {
-        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"message":"bad key"}}"""))
+        server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"bad key"}}" ""))
         try {
             t.transcribe(provider(ProviderConfig.Kind.OpenAiCompat, "/v1"), "k", "m", TranscribeMethod.AudioTranscriptions, wav, null)
             fail()

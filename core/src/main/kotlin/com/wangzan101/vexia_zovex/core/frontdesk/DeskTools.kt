@@ -9,12 +9,12 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * 前台用哪一套工具:和用户本人说话时派单、补充、转达回答、取消、读一件任务的完整结果;在电话里替用户说话时只能请示主人。
- * 前台没有查询类工具:任务状态和相关记忆由代码每轮放进上下文(见 [DeskBackground]),要查资料、上网的派给后台。
+ * 前台用哪一套Tools:和User本人Talk时派单", "补充", "转达Answer", "Cancel", "读一件任务的完整结果;在Phone里替UserTalk时只能请示主人。
+ * 前台None查询类Tools:任务Status和相关Memory由代码每轮放进Context(见 [DeskBackground]),要查资料", "Web的派给Background。
  */
 enum class DeskToolSet { User, Phone }
 
-/** 前台的工具定义(名字、说明、参数的 JSON Schema),形状和实时语音协议的工具一致,[LlmBrain.toolSpec] 能直接转换。 */
+/** 前台的Tools定义(Name", "Speak明", "参数的 JSON Schema),形状和Realtime voice协议的Tools一致,[LlmBrain.toolSpec] 能直接转Use。 */
 object DeskTools {
     const val DISPATCH = "dispatch_task"
     const val ADD = "add_to_task"
@@ -23,18 +23,18 @@ object DeskTools {
     const val READ_RESULT = "read_task_result"
     const val ASK_OWNER = "ask_owner"
 
-    /** 用户定的原文,逐字使用。 */
-    private const val WORDS_DESCRIPTION = "用户说过的原话，逐字照抄，不要改写"
+    /** User定的原文,逐字Use。 */
+    private const val WORDS_DESCRIPTION = "UserSpeak过的原话，逐字照抄，不要Change写"
 
-    /** 把一件已办完的任务的结果和它交给用户的文件一并交过去的参数(见 [DeskToolExecutor])。 */
+    /** 把一件已办完的任务的结果和它交给User的Files一并交过去的参数(见 [DeskToolExecutor])。 */
     const val RESULT_OF = "result_of"
     private const val RESULT_OF_DESCRIPTION = "Optional. The task id of a finished task whose result this work needs " +
         "(to continue from it or act on it). Its result goes along as is, and the files it handed to the user (documents and " +
         "the like) are put into the new work's files; never paste them into words or note."
 
     /**
-     * 派出去的任务实际能做的事。前台手上只有这几个工具,不写明的话模型会以为整个环境没有执行能力(#1131)。
-     * 后台任务的工具随设置变,这里写的是每件任务都有的那些;提示词 `roles/front_desk.md` 里有同样的一段。
+     * 派出去的任务实际能做的事。前台手Up只有这几个Tools,不写明的话Model会以为整个环境None执行Capabilities(#1131)。
+     * Background任务的Tools随Settings变,这里写的是每件任务都有的那些;Notes词 `roles/front_desk.md` 里有同样的一段。
      */
     private const val WORK_CAN = "The work you start runs with far more tools than you have here: it operates apps " +
         "and the user's accounts on the phone, browses the web (search, read pages, download files), runs commands in " +

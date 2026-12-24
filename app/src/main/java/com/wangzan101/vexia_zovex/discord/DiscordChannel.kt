@@ -21,8 +21,8 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
- * Discord 机器人渠道:私信只收主人的;服务器频道里只收 @Vexia Zovex 的消息,而且要群聊开关让收([DiscordStore.groups])。
- * 收件规则(提问编号、停止、图片收不下来)走共用的 [ChannelInbox],和微信、Telegram 一致。
+ * Discord Bot渠道:私信只收主人的;Server器频道里只收 @Vexia Zovex 的Messages,而且要群聊开关让收([DiscordStore.groups])。
+ * 收件规则(提问编号", "Stop", "Images收不Down来)走共用的 [ChannelInbox],和WeChat", "Telegram 一致。
  */
 class DiscordChannel(
     private val api: DiscordApi,
@@ -65,14 +65,14 @@ class DiscordChannel(
                             VexiaZovexLog.w(TAG, "Skipping unverified outbound Discord image: ${delivery.uri}")
                             return@withContext SendOutcome.Failed
                         }
-                        // 本地读图出错:肯定没发出去
+                        // 本地读图Error:肯定没Send去
                         val bytes = try { images.read(peer, delivery) } catch (e: CancellationException) { throw e }
                         catch (e: Exception) {
                             VexiaZovexLog.w(TAG, "Failed to read outbound Discord image", e)
                             return@withContext SendOutcome.Failed
                         }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
-                        // 和文字落在同一处:频道里那一轮的图片也引用 @Vexia Zovex 的那条
+                        // 和Text落在同一处:频道里那一轮的Images也Quoted @Vexia Zovex 的那条
                         api.sendPhoto(account.botToken, targetOf(peer), bytes, fileName, replyToMessageId = replyTo)
                     }
 
@@ -99,12 +99,12 @@ class DiscordChannel(
         return api.sendMessage(account.botToken, targetOf(peer), body, replyTo)
     }
 
-    /** 发到哪个 Discord 频道:群里那一轮回到那个服务器频道,私聊回到私信频道。 */
+    /** 发到哪个 Discord 频道:群里那一轮回到那个Server器频道,私聊回到私信频道。 */
     private fun targetOf(peer: ChannelPeer): String = peer.group ?: peer.threadId
 
     /**
-     * 网关收到的一条消息。没开始接收(还没登记到网关)时不处理,也不标记,留给重连后的补发。
-     * 服务器频道里没 @Vexia Zovex、或开关不让收的消息直接忽略:不落盘、不确认、不回话。
+     * 网关收到的一条Messages。没From接收(还没登记到网关)时不处理,也不Mark,留给重连后的补发。
+     * Server器频道里没 @Vexia Zovex", "or开关不让收的Messages直接Ignore:不落盘", "不确认", "不回话。
      */
     suspend fun handleIncoming(message: DiscordMessage) {
         val input = sink ?: return
@@ -136,8 +136,8 @@ class DiscordChannel(
         val ownImages = message.attachments.any { it.isImage() }
         val (unsupported, alsoNotice) = inbox.verdict(text,
             ownImages = ownImages,
-            // 回复的那条带着收不了的附件(文件、语音……)时,附件进不了任务:这条消息自己没带图,就和它自己带了收不了的附件一样回提示,
-            // 不丢下附件按那句话起任务(#1535 给微信修的同一形态)。自己带了图时图片本身就是内容,照常起任务
+            // Reply的那条带着收不了的Attachments(Files", "Voice……)时,Attachments进不了任务:这条Messages自己没带图,就和它自己带了收不了的Attachments一样回Notes,
+            // 不丢DownAttachments按那句话起任务(#1535 给WeChat修的同一形态)。自己带了图时Images本身就是Content,照常起任务
             otherAttachments = message.attachments.any { !it.isImage() } ||
                 (!ownImages && message.referencedMessage?.attachments.orEmpty().any { !it.isImage() }),
             quotedImages = message.referencedMessage?.attachments.orEmpty().any { it.isImage() })
@@ -154,7 +154,7 @@ class DiscordChannel(
                 val saved = images.saveIncoming(message, peer, imageDownloadLimit())
                 if (saved.isEmpty()) throw IOException("No Discord image could be saved")
                 if (askId != null && inbox.inputAskId(peer.threadId) != askId) {
-                    // 收图期间提问换了:这条不再是那个提问的回答,只确认收下
+                    // 收图期间提问Use了:这条不再是那个提问的Answer,只Accept it
                     store.acknowledge(message.id)
                     return
                 }
@@ -174,8 +174,8 @@ class DiscordChannel(
     }
 
     /**
-     * 重连后补收离线期间漏掉的主人消息:取上次收过的那条之后的私信历史,
-     * 走和实时消息同一个入口([handleIncoming]),按消息编号去重。
+     * 重连后补收离线期间漏掉的主人Messages:取Up次收过的那条之后的私信历史,
+     * 走和RealtimeMessages同一个入口([handleIncoming]),按Messages编号去重。
      */
     suspend fun catchUp() {
         sink ?: return
@@ -184,7 +184,7 @@ class DiscordChannel(
         for (message in api.messagesAfter(account.botToken, account.dmChannelId, after)) handleIncoming(message)
     }
 
-    /** 连上(或续上)网关后,把上次没确认的消息再交一遍。 */
+    /** 连Up(or续Up)网关后,把Up次没确认的Messages再交一遍。 */
     suspend fun replayPending() {
         val input = sink ?: return
         for (pending in store.pending()) {
@@ -199,7 +199,7 @@ class DiscordChannel(
     private suspend fun dispatch(pending: PendingChannelMessage, input: ChannelInputSink) =
         inbox.dispatch(pending, input, acknowledge = { store.acknowledge(pending.messageId) })
 
-    /** 服务器频道里的 [body] 是去掉 @Vexia Zovex 之后的那段。 */
+    /** Server器频道里的 [body] 是去掉 @Vexia Zovex 之后的那段。 */
     private fun composePromptText(message: DiscordMessage, body: String = message.content.trim()): String {
         val quoted = message.referencedMessage?.content?.trim()?.takeIf { it.isNotEmpty() } ?: return body
         return if (body.isEmpty()) quoted else "> $quoted\n\n$body"

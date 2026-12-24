@@ -19,8 +19,8 @@ import com.wangzan101.vexia_zovex.settings.ui.SettingsFocusKey
 import com.wangzan101.vexia_zovex.task.TriggerRuntime
 
 /**
- * 设置 › 权限 一页列的系统权限:Vexia Zovex 一直要开着的那一类(用到时才问的麦克风、相机、相册、位置、安装更新不在这里)。
- * 功能页不再各放一行权限,缺了只出一句提示,点了跳到这一页对应那一行([focusKey])。
+ * Settings › Permissions 一页列的系统Permissions:Vexia Zovex 一直要开着的那一类(用到时才问的Microphone", "Camera", "Photos", "Location", "Install update不在这里)。
+ * 功能页不再各放一行Permissions,缺了只出一句Notes,点了跳到这一页对应那一行([focusKey])。
  */
 enum class SystemPermission(val focusKey: String) {
     Accessibility(SettingsFocusKey.ACCESSIBILITY),
@@ -31,16 +31,16 @@ enum class SystemPermission(val focusKey: String) {
     Phone(SettingsFocusKey.PERM_PHONE),
     Contacts(SettingsFocusKey.PERM_CONTACTS);
 
-    /** Vexia Zovex 干活一直要用的;其余是某个功能打开时才要。 */
+    /** Vexia Zovex 干活一直要用的;其余是某个功能Open时才要。 */
     val always: Boolean get() = this in listOf(Accessibility, Notifications, Battery, ExactAlarm)
 }
 
-/** 开着、部分开着(电池「已优化」:能干活,只是可能被系统延后)、没开。 */
+/** 开着", "部分开着(电池「Optimized」:能干活,只是可能被系统延后)", "没开。 */
 enum class PermissionLevel { On, Partly, Off }
 
 /**
- * 一行的状态:[used] 为 false 时是功能没开、用不到,不算缺。
- * [lowered] 只用于通知:开着,但「需要你处理」「任务结果」有几类被调成不弹出,也算要处理。
+ * 一行的Status:[used] 为 false 时是功能没开", "用不到,不算缺。
+ * [lowered] 只用于Notifications:开着,但「Needs you」「Task results」有几类被调成不弹出,也算要处理。
  */
 data class PermissionRow(val permission: SystemPermission, val level: PermissionLevel, val used: Boolean, val lowered: Int = 0) {
     val missing: Boolean get() = used && (level == PermissionLevel.Off || lowered > 0)
@@ -86,7 +86,7 @@ object SystemPermissions {
         granted && context.getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() != false
     }.getOrDefault(true)
 
-    /** 受限(后台被拦)算没开;优化着能干活,算部分开着;读不到当开着,不误报。 */
+    /** Restricted(Background被拦)算没开;优化着能干活,算部分开着;读不到当开着,不误报。 */
     fun battery(context: Context): PermissionLevel = runCatching {
         val activity = context.getSystemService(ActivityManager::class.java)
         val power = context.getSystemService(PowerManager::class.java)
@@ -103,9 +103,9 @@ object SystemPermissions {
     private fun on(b: Boolean) = if (b) PermissionLevel.On else PermissionLevel.Off
 
     /**
-     * 内置助手连着时,由它以 shell 身份替 Vexia Zovex 开:通知(pm grant)、电池(后台不受限、白名单)、精确闹钟(appops)、电话、通讯录。
-     * 无障碍、通知使用权各有自己的路子(设置首页的修复、读取通知的授权),不在这里。
-     * 助手不在或命令没成返回 false,调用方退回系统的设置页或请求框。
+     * Built-in helper连着时,由它以 shell 身份替 Vexia Zovex 开:Notifications(pm grant)", "电池(Background不Restricted", "白名单)", "Exact alarms(appops)", "Phone", "Contacts。
+     * None障碍", "Notification access各有自己的路子(Settings首页的修复", "Read notifications的Grant),不在这里。
+     * 助手不在or命令没成Back false,Calls方退回系统的Settings页or请求框。
      */
     suspend fun grantViaHelper(context: Context, p: SystemPermission): Boolean {
         val services = PhoneServices.of(context)

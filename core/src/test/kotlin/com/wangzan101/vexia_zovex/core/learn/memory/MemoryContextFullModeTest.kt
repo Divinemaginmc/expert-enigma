@@ -8,12 +8,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 记忆全量注入(产品的默认:装得下就一条不落,装不下才退回检索)。
+ * Memory全量注入(产品的Default:装得Down就一条不落,装不Down才退回检索)。
  */
 class MemoryContextFullModeTest {
     @Test fun fullGivesEveryActiveItem() {
-        // 与 goal 词面完全无关,以前会被检索丢掉
-        val items = (1..12).map { mem("无关事实第${it}条:用户周末去爬山") }
+        // 与 goal 词面完全None关,以前会被检索丢掉
+        val items = (1..12).map { mem("None关事实第${it}条:UserWeekends去爬山") }
         val block = MemoryContext.build(items, goal = "帮我点个外卖", lastUserTurn = null, mode = MemoryContext.Mode.Full)
         assertEquals(items.map { it.id }.toSet(), block.usedIds.toSet())
         assertEquals(12, block.usedIds.size)
@@ -41,7 +41,7 @@ class MemoryContextFullModeTest {
         assertEquals(MemoryContext.FULL_MAX_TOKENS, MemoryContext.fullBudget(32_000))
         assertEquals(16_000, MemoryContext.fullBudget(256_000))
         assertEquals(MemoryContext.FULL_CAP_TOKENS, MemoryContext.fullBudget(1_000_000))
-        // 小窗口放不下的那批,大窗口照样全量给
+        // Small窗口放不Down的那批,Large窗口照样全量给
         val filler = "很".repeat(120)
         val items = (1..120).map { mem("第${it}条$filler") }
         val small = MemoryContext.build(items, goal = "随便", lastUserTurn = null, mode = MemoryContext.Mode.Auto, contextTokens = 64_000)
@@ -52,7 +52,7 @@ class MemoryContextFullModeTest {
 
     @Test fun fullDropsOldestFactsBeforePinned() {
         val filler = "很".repeat(120)
-        val pinned = mem("置顶的住址在张江$filler", pinned = true)
+        val pinned = mem("Pin的住址在张江$filler", pinned = true)
         val facts = (1..80).map { mem("第${it}条$filler") }
         val block = MemoryContext.build(facts + pinned, goal = "随便", lastUserTurn = null, mode = MemoryContext.Mode.Full)
         assertTrue(pinned.id in block.usedIds)
@@ -61,19 +61,19 @@ class MemoryContextFullModeTest {
     }
 
     @Test fun pendingNeverInjected() {
-        val pending = mem("还没批准的做法", kind = MemoryKind.procedure, status = MemoryStatus.pending)
+        val pending = mem("还没批准的How-tos", kind = MemoryKind.procedure, status = MemoryStatus.pending)
         assertNull(MemoryContext.build(listOf(pending), "随便", null, mode = MemoryContext.Mode.Full).message)
     }
 
-    // 自动模式装得下时做法也全给:按更新时间截前几条可能正好丢掉这次用得上的那条
+    // Automatic模式装得Down时How-tos也全给:按UpdateTime截前几条可能正OK丢掉这次用得Up的那条
     @Test fun autoGivesEveryProcedureWhenItFits() {
-        val procs = (1..6).map { mem("做法$it", kind = MemoryKind.procedure) }
+        val procs = (1..6).map { mem("How-tos$it", kind = MemoryKind.procedure) }
         val block = MemoryContext.build(procs, "随便", null, mode = MemoryContext.Mode.Auto)
         assertEquals(procs.map { it.id }.toSet(), block.usedIds.toSet())
     }
 
     @Test fun fullKeepsProceduresCapped() {
-        val procs = (1..6).map { mem("做法$it", kind = MemoryKind.procedure) }
+        val procs = (1..6).map { mem("How-tos$it", kind = MemoryKind.procedure) }
         val block = MemoryContext.build(procs, "随便", null, mode = MemoryContext.Mode.Full)
         assertEquals(MemoryContext.MAX_PROCEDURES, block.usedIds.size)
     }

@@ -57,10 +57,10 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * App 内统一的输入框:浅灰底、圆角、不描边;标签在框上方,说明和出错提示在框下方。
- * 参数和顺序照 Material 的 OutlinedTextField,调用方直接换名字即可。
- * [secret] 为真时是密钥/口令框:默认显示成圆点,末尾一个小眼睛([SecretToggle])切换明文,
- * 没指定键盘类型时用密码键盘(输入法不记词)。
+ * App 内统一的Input框:浅灰底", "圆角", "不描边;标签在框Up方,Speak明和ErrorNotes在框Down方。
+ * 参数和顺序照 Material 的 OutlinedTextField,Calls方直接UseName即可。
+ * [secret] 为真时是密钥/口令框:DefaultShow成圆点,末尾一个Small眼睛([SecretToggle])切Use明文,
+ * 没指定键盘类型时用Password键盘(Input法不记词)。
  */
 @Composable
 fun VexiaZovexTextField(
@@ -93,7 +93,7 @@ fun VexiaZovexTextField(
         singleLine, maxLines, minLines, secret)
 }
 
-/** 带光标位置的版本(需要自己控制选区时用)。 */
+/** 带光标Location的Versions(需要自己控制选区时用)。 */
 @Composable
 fun VexiaZovexTextField(
     value: TextFieldValue,
@@ -185,9 +185,9 @@ fun VexiaZovexTextField(
 }
 
 /**
- * 父布局读的修饰符(Row/Column 的 weight、align,Box 的 align,layoutId…)只对父布局直接测量的那一层有效,
- * 挂到外层 Column;其余(testTag、焦点、高度…)照旧挂在输入框本身。
- * 否则 `Modifier.weight(1f)` 会被内层 Column 读成纵向权重,把所在列的剩余高度全部吃掉。
+ * 父布局读的修饰符(Row/Column 的 weight", "align,Box 的 align,layoutId…)只对父布局直接测量的那一层有效,
+ * 挂到外层 Column;其余(testTag", "焦点", "High度…)照旧挂在Input框本身。
+ * 否则 `Modifier.weight(1f)` 会被内层 Column 读成纵向权重,把所在列的剩余High度All吃掉。
  */
 private fun Modifier.splitParentData(): Pair<Modifier, Modifier> =
     foldIn(Modifier as Modifier to Modifier as Modifier) { (outer, field), e ->
@@ -196,8 +196,8 @@ private fun Modifier.splitParentData(): Pair<Modifier, Modifier> =
     }
 
 /**
- * 密钥/口令输入框末尾的小眼睛:点一下在圆点和明文之间切换。[VexiaZovexTextField] 的 `secret` 自带它,
- * 自己排版的输入框(下划线样式、卡片里的输入行)直接放这个按钮,状态由调用方记。
+ * 密钥/口令Input框末尾的Small眼睛:Tapping在圆点和明文之间切Use。[VexiaZovexTextField] 的 `secret` 自带它,
+ * 自己排版的Input框(Down划线样式", "卡片里的Input行)直接放这个按钮,Status由Calls方记。
  */
 @Composable
 fun SecretToggle(revealed: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {

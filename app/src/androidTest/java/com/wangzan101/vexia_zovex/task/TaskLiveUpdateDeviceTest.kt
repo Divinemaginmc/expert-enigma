@@ -29,7 +29,7 @@ class TaskLiveUpdateDeviceTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val nm = context.getSystemService(NotificationManager::class.java)
         val thread = UUID.randomUUID().toString()
-        val goal = "先在铁路12306查余票，再去携程看酒店，最后去小红书找攻略，先问我哪天出发。"
+        val goal = "先在铁路12306查余票，再去携程看Hotel，Last去Small红书找攻略，先问我哪天出发。"
         val model = ScriptedModel().apply { intent = "ACT" }
         val target = TaskService.openApp(context, thread)
         // Optional time for an observer to inspect the OEM status bar outside Vexia Zovex.
@@ -58,10 +58,10 @@ class TaskLiveUpdateDeviceTest {
             model.awaitCall()
             val running = awaitLabel("1/3 查票")
             // wait is local and side-effect-free; the progress block is the same one used by a real task.
-            model.feed("wait", """{"seconds":0.3}""", """<task_progress>{"metric":{"name":"private items","done":2,"total":5}}</task_progress>""")
+            model.feed("wait", " ""{"seconds":0.3}" "", " ""<task_progress>{"metric":{"name":"private items","done":2,"total":5}}</task_progress>" "")
             model.awaitCall()
             assertEquals(running.key, awaitLabel("1/3 查票").key)
-            model.feed("ask_user", """{"prompt":"你想哪天出发？"}""")
+            model.feed("ask_user", " ""{"prompt":"YouThink哪天出发？"}" "")
             assertEquals(running.key, awaitLabel(context.getString(R.string.chat_wait_answer)).key)
             val id = DeviceTaskState.runs.value.single { it.conversationId == thread }.key
             TaskService.answer(context, "周五", id)

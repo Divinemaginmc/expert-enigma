@@ -1,16 +1,16 @@
 package com.wangzan101.vexia_zovex.core.screen.vision
 
 /**
- * 图像处理接口:输入是编码后的图片字节(截屏 PNG 等),输出同样是编码后的字节。
- * 框坐标 [box] 是 [左, 上, 右, 下],按 0–999 归一化,与读屏元素的 bounds 同一口径。
+ * 图像处理API type:Input是编码后的Images字节(截屏 PNG 等),Output同样是编码后的字节。
+ * 框坐标 [box] 是 [Left, Up, Right, Down],按 0–999 归一化,与Reading the screen元素的 bounds 同一口径。
  */
 interface ImageOps {
     fun size(img: ByteArray): Pair<Int, Int>
 
-    /** 8×8 灰度平均哈希;两帧的 [hamming] 距离越小越像。 */
+    /** 8×8 灰度平均哈希;两帧的 [hamming] 距离越Small越像。 */
     fun aHash(img: ByteArray): Long
 
-    /** 发给模型前压缩:长边不超过 [maxSide]。 */
+    /** 发给Model前压缩:长边不超过 [maxSide]。 */
     fun toJpeg(img: ByteArray, maxSide: Int = 1280, quality: Int = 80): ByteArray
 
     /** 在 [box] 外扩 [expandPx] 处画红框。 */

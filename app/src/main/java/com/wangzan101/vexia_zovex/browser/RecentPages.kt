@@ -14,20 +14,20 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.File
 
-/** 最近打开的一页:网址、标题(读不到时为空)、打开的时间。 */
+/** Recently opened的一页:URL", "Title(读不到时为空)", "Open的Time。 */
 data class RecentPage(val url: String, val title: String, val openedAtMs: Long)
 
 /**
- * 浏览器页的历史记录:用户在 Vexia Zovex 的浏览器页里打开过的网页,最近的在前,至多 [limit] 条。
- * 同一网址(不计 # 后面的部分)只留一条,再打开时挪到最前、标题换成新的。
- * 起始页只列最近 [START_LIMIT] 条,历史页列全部。
- * 存在 App 私有目录的一个 JSON 文件里;文件坏了就从空表重新开始。
+ * Browser页的History:User在 Vexia Zovex 的Browser页里Open过的Web,Recent的在前,至多 [limit] 条。
+ * 同一URL(不计 # 后面的部分)只留一条,再Open时挪到最前", "TitleUse成New的。
+ * Start page只列Recent [START_LIMIT] 条,历史页列All。
+ * 存在 App 私有Directory的一个 JSON Files里;Files坏了就从空表重NewFrom。
  */
 class RecentPages(dir: File, private val limit: Int = LIMIT, private val clock: () -> Long = System::currentTimeMillis) {
     private val file = File(dir, FILE)
     private val _entries = MutableStateFlow(load())
 
-    /** 最近的在前。 */
+    /** Recent的在前。 */
     val entries: StateFlow<List<RecentPage>> = _entries.asStateFlow()
 
     @Synchronized
@@ -39,7 +39,7 @@ class RecentPages(dir: File, private val limit: Int = LIMIT, private val clock: 
         save((listOf(page) + rest).take(limit))
     }
 
-    /** 当前页标题后到时补上:只改已有的那一条,不挪位置。 */
+    /** Current页Title后到时补Up:只Change已有的那一条,不挪Location。 */
     @Synchronized
     fun retitle(url: String, title: String) {
         val key = key(url)
@@ -48,7 +48,7 @@ class RecentPages(dir: File, private val limit: Int = LIMIT, private val clock: 
         save(_entries.value.map { if (key(it.url) == key) it.copy(title = t) else it })
     }
 
-    /** 删掉一条;没有这一条时为 false。 */
+    /** 删掉一条;None这一条时为 false。 */
     @Synchronized
     fun remove(url: String): Boolean {
         val key = key(url)
@@ -82,14 +82,14 @@ class RecentPages(dir: File, private val limit: Int = LIMIT, private val clock: 
         _entries.value = list
         file.parentFile?.mkdirs()
         val json = JsonArray(list.map { buildJsonObject { put("url", it.url); put("title", it.title); put("at", it.openedAtMs) } }).toString()
-        // 先写临时文件再改名,写到一半被杀不会留下半个文件
+        // 先写临时Files再Rename chat,写到一半被杀不会留Down半个Files
         AtomicFiles.write(file, json, durable = false, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
     }
 
     companion object {
-        /** 历史记录最多留这么多条。 */
+        /** History最多留这么多条。 */
         const val LIMIT = 500
-        /** 起始页「最近打开」只列这么多条。 */
+        /** Start page「Recently opened」只列这么多条。 */
         const val START_LIMIT = 10
         private const val FILE = "browser_recent.json"
     }

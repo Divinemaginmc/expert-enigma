@@ -33,17 +33,17 @@ class CallFollowUpDraftDeviceTest {
     @get:Rule val compose = createComposeRule()
 
     @Test fun failedSaveKeepsEditsAndSuccessfulSaveCanBeCopiedAndReopened() =
-        exerciseDraft("关于刚才的电话，已记下您需要了解床垫的需求。尺寸和数量还待确认，方便时请补充一下，便于整理报价。")
+        exerciseDraft("关于刚才的Phone，已Remember您需要Learn more床垫的需求。尺寸和数量还Unknown，方便时请补充一Down，便于Edit报价。")
 
     @Test fun missingDraftCanBeWrittenSavedAndCopied() = exerciseDraft(null)
 
     private fun exerciseDraft(draft: String?) {
         val app = ApplicationProvider.getApplicationContext<VexiaZovexApp>()
-        val edited = "关于刚才的电话，请补充床垫尺寸和数量，收到后再整理报价。"
-        val record = CallRecord("follow-up-fixture", "测试客户", CallDirection.OUTGOING,
-            1794691200000, 1794691260000, "通话已结束", emptyList(),
-            summary = CallSummary(purpose = "了解床垫采购需求", highlights = listOf("需要床垫报价"),
-                uncertainties = listOf("尺寸、数量待确认"), followUpDraft = draft), summaryStatus = SummaryStatus.READY)
+        val edited = "关于刚才的Phone，请补充床垫尺寸和数量，收到后再Edit报价。"
+        val record = CallRecord("follow-up-fixture", "Test客户", CallDirection.OUTGOING,
+            1794691200000, 1794691260000, "Call ended", emptyList(),
+            summary = CallSummary(purpose = "Learn more床垫采购需求", highlights = listOf("需要床垫报价"),
+                uncertainties = listOf("尺寸", "数量Unknown"), followUpDraft = draft), summaryStatus = SummaryStatus.READY)
         var stored = listOf(record)
         var failWrite = true
         val storage = object : CallHistory.Storage {
@@ -60,10 +60,10 @@ class CallFollowUpDraftDeviceTest {
             val records by history.state.collectAsState()
             VexiaZovexTheme {
                 Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                    CallHistorySection(records, false, { _, _ -> CallActionResult(true, "") },
-                        { CallActionResult(true, "") }, { CallActionResult(true, "") }, { CallActionResult(true, "") },
+                    CallHistorySection(records, false, { _, _ -> CallActionResult(true, " ") },
+                        { CallActionResult(true, " ") }, { CallActionResult(true, " ") }, { CallActionResult(true, " ") },
                         focusRecordId = record.id,
-                        onSaveDraft = { id, text -> CallActionResult(history.saveFollowUpDraft(id, text) == CallHistory.Result.SAVED, "") })
+                        onSaveDraft = { id, text -> CallActionResult(history.saveFollowUpDraft(id, text) == CallHistory.Result.SAVED, " ") })
                 }
             }
         }

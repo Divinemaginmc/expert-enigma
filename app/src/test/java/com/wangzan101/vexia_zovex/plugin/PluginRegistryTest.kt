@@ -24,10 +24,10 @@ class PluginRegistryTest {
         name: String = id,
         version: String = "1.0.0",
         skill: String? = "feishu",
-    ) = """
+    ) = " ""
         {"schema":1,"id":"$id","name":"$name","version":"$version","kind":"capability",
-         "skills":[${skill?.let { """{"name":"$it","path":"skills/$it"}""" } ?: ""}]}
-    """.trimIndent()
+         "skills":[${skill?.let { " ""{"name":"$it","path":"skills/$it"}" "" } ?: " "}]}
+    " "".trimIndent()
 
     private fun writePlugin(
         id: String,
@@ -90,10 +90,10 @@ class PluginRegistryTest {
     @Test fun ignoresManifestThisVersionCannotLoad() {
         val dir = File(root, "com.example.tools").apply { mkdirs() }
         File(dir, "manifest.json").writeText(
-            """{"schema":1,"id":"com.example.tools","name":"T","version":"1.0.0","kind":"capability","tools":[{"name":"send"}]}""",
+            " ""{"schema":1,"id":"com.example.tools","name":"T","version":"1.0.0","kind":"capability","tools":[{"name":"send"}]}" "",
         )
         assertTrue(registry().plugins.value.isEmpty())
-        assertTrue(dir.isDirectory) // 不删用户的目录,只是不加载
+        assertTrue(dir.isDirectory) // 不删User的Directory,只是不加载
     }
 
     @Test fun reinstallingKeepsEnabledState() {

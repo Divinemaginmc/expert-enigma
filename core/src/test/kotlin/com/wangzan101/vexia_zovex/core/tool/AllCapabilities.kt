@@ -23,7 +23,7 @@ import com.wangzan101.vexia_zovex.core.model.TtsRequest
 import com.wangzan101.vexia_zovex.core.model.TtsResponse
 import kotlinx.serialization.json.JsonObject
 
-/** 每个能力都给了端口的工具分发器(端口不真做事,读类调用碰到会报错):要看全部工具、全部组的测试用。 */
+/** 每个Capabilities都给了Port的Tools分发器(Port不真做事,读类Calls碰到会报错):要看AllTools", "All组的Test用。 */
 internal fun allCapabilitiesDispatcher() = toolDispatcher(FakeScreen(), web = FakeWebPort(), sandbox = FakeSandbox(), workspace = { "w" }, audio = NoAudioPort, audioSaveEnabled = true, audioSpeakTool = true, transcribe = NoTranscribePort,
             image = NoImagePort, imageSaveEnabled = true, video = NoVideoPort, videoGeneration = NoVideoGeneration, root = object : com.wangzan101.vexia_zovex.core.cap.root.RootPort {
             override suspend fun run(command: String, timeoutMs: Long) = com.wangzan101.vexia_zovex.core.cap.root.RootRun.Unavailable
@@ -67,7 +67,7 @@ private object NoVideoGeneration : com.wangzan101.vexia_zovex.core.cap.video.Vid
     }
 
 private object NoTranscribePort : TranscribePort {
-        override suspend fun transcribe(path: String, language: String?) = Transcript("")
+        override suspend fun transcribe(path: String, language: String?) = Transcript(" ")
     }
 
 private object NoAudioPort : AudioPort {

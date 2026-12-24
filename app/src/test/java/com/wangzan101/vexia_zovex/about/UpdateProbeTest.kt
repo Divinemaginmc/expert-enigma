@@ -27,8 +27,8 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * 检查更新的三种来源:GitHub API;镜像把 `/releases/latest` 跳转(302);镜像自己跟到发布页(200)。
- * 发布页兜底时从附件页读 APK 文件名和 sha256。
+ * Check for updates的三种Source:GitHub API;镜像把 `/releases/latest` 跳转(302);镜像自己跟到发布页(200)。
+ * 发布页兜底时从Attachments页读 APK Files名和 sha256。
  */
 class UpdateProbeTest {
     private val server = MockWebServer()
@@ -54,7 +54,7 @@ class UpdateProbeTest {
     private fun assetsPage(vararg apks: Pair<String, String?>) = buildString {
         append("<ul>")
         for ((name, sha) in apks) {
-            append("<li><a href=\"/wangzan101/Mika/releases/download/v0.3.0/$name\">$name</a>")
+            append("<li><a href=\"/wangzan101/Vexia Zovex/releases/download/v0.3.0/$name\">$name</a>")
             sha?.let { append("<span>sha256:$it</span>") }
             append("</li>")
         }
@@ -64,21 +64,21 @@ class UpdateProbeTest {
     @Test fun readsReleaseFromGitHubApi() = runTest {
         server.dispatcher = dispatcher {
             MockResponse().setBody(
-                """{"tag_name":"v0.3.0","name":"Vexia Zovex 0.3.0","body":"- 新东西","published_at":"2026-11-01T00:00:00Z",
-                   "html_url":"https://github.com/wangzan101/Mika/releases/tag/v0.3.0",
-                   "assets":[{"name":"Vexia Zovex-v0.3.0.apk","browser_download_url":"https://github.com/wangzan101/Mika/releases/download/v0.3.0/Vexia Zovex-v0.3.0.apk","size":123,"digest":"$digest"}]}""",
+                " ""{"tag_name":"v0.3.0","name":"Vexia Zovex 0.3.0","body":"- New东西","published_at":"2026-11-01T00:00:00Z",
+                   "html_url":"https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.3.0",
+                   "assets":[{"name":"Vexia Zovex-v0.3.0.apk","browser_download_url":"https://github.com/wangzan101/Vexia Zovex/releases/download/v0.3.0/Vexia Zovex-v0.3.0.apk","size":123,"digest":"$digest"}]}" "",
             )
         }
-        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), "", api, releases, emptyList(), "Vexia Zovex/test")
+        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), " ", api, releases, emptyList(), "Vexia Zovex/test")
         assertNotNull(found)
         assertEquals("0.3.0", found!!.version)
-        assertEquals("https://github.com/wangzan101/Mika/releases/download/v0.3.0/Vexia Zovex-v0.3.0.apk", found.apkUrl)
+        assertEquals("https://github.com/wangzan101/Vexia Zovex/releases/download/v0.3.0/Vexia Zovex-v0.3.0.apk", found.apkUrl)
         assertEquals(123L, found.apkSize)
         assertEquals(digest, found.apkDigest)
     }
 
     @Test fun rejectsOversizedMetadataWithoutAContentLength() = runTest {
-        val metadata = """{"tag_name":"v0.3.0","assets":[]}"""
+        val metadata = " ""{"tag_name":"v0.3.0","assets":[]}" ""
         server.enqueue(MockResponse().setChunkedBody(metadata.padEnd(2 * 1024 * 1024 + 1), 8192))
         val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, emptyList(), "Vexia Zovex/test")
         assertNull(found)
@@ -86,7 +86,7 @@ class UpdateProbeTest {
     }
 
     @Test fun rejectsOversizedReleaseAndAssetPages() = runTest {
-        val releasePage = """<a href="/releases/tag/v0.3.0">latest</a>"""
+        val releasePage = " ""<a href="/releases/tag/v0.3.0">latest</a>" ""
         server.dispatcher = dispatcher { path ->
             when {
                 path.endsWith("/api") -> MockResponse().setResponseCode(403)
@@ -105,14 +105,14 @@ class UpdateProbeTest {
         assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, emptyList(), "Vexia Zovex/test"))
     }
 
-    /** 镜像不代理 API(403)时退到发布页:302 的 Location 里取 tag,再从附件页取文件名和摘要。 */
+    /** 镜像不代理 API(403)时退到发布页:302 的 Location 里取 tag,再从Attachments页取Files名和摘要。 */
     @Test fun mirrorApi403FallsBackToRedirectingReleasePage() = runTest {
         server.dispatcher = dispatcher { path ->
             when {
                 path.endsWith("/api") -> MockResponse().setResponseCode(403)
                 path.endsWith("/releases/latest") ->
                     MockResponse().setResponseCode(302)
-                        .setHeader("Location", "https://github.com/wangzan101/Mika/releases/tag/v0.3.0")
+                        .setHeader("Location", "https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.3.0")
                 path.endsWith("/expanded_assets/v0.3.0") ->
                     MockResponse().setBody(assetsPage(
                         "Vexia Zovex-v0.3.0-arm64.apk" to "b".repeat(64),
@@ -121,7 +121,7 @@ class UpdateProbeTest {
                 else -> MockResponse().setResponseCode(404)
             }
         }
-        // 镜像设置下 API 的 403 只说明它不代理 API,还要继续试发布页。
+        // 镜像SettingsDown API 的 403 只Speak明它不代理 API,还要Resume试发布页。
         val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, listOf("arm64-v8a"), "Vexia Zovex/test")
         assertNotNull(found)
         assertEquals("0.3.0", found!!.version)
@@ -130,13 +130,13 @@ class UpdateProbeTest {
         assertTrue(found.pageUrl.endsWith("/tag/v0.3.0"))
     }
 
-    /** 有的镜像自己跟到底:`/releases/latest` 直接返回 200 的发布页。 */
+    /** 有的镜像自己跟到底:`/releases/latest` 直接Back 200 的发布页。 */
     @Test fun mirrorServingLatestPageDirectlyIsRead() = runTest {
         server.dispatcher = dispatcher { path ->
             when {
                 path.endsWith("/api") -> MockResponse().setResponseCode(403)
                 path.endsWith("/releases/latest") -> MockResponse().setBody(
-                    "<html><a href=\"/wangzan101/Mika/releases/tag/v0.4.0\">latest</a></html>",
+                    "<html><a href=\"/wangzan101/Vexia Zovex/releases/tag/v0.4.0\">latest</a></html>",
                 )
                 path.endsWith("/expanded_assets/v0.4.0") -> MockResponse().setBody(assetsPage("Vexia Zovex-v0.4.0.apk" to "c".repeat(64)))
                 else -> MockResponse().setResponseCode(404)
@@ -147,13 +147,13 @@ class UpdateProbeTest {
         assertEquals("sha256:" + "c".repeat(64), found?.apkDigest)
     }
 
-    /** 附件页读不到时按固定命名拼出全架构包地址,至少下载时还能试。 */
+    /** Attachments页读不到时按固定命名拼出全架构PackageAddress,至少Download时还能试。 */
     @Test fun missingAssetPageStillProducesTheUniversalApkUrl() = runTest {
         server.dispatcher = dispatcher { path ->
             when {
                 path.endsWith("/api") -> MockResponse().setResponseCode(403)
                 path.endsWith("/releases/latest") ->
-                    MockResponse().setResponseCode(302).setHeader("Location", "https://github.com/wangzan101/Mika/releases/tag/v0.5.0")
+                    MockResponse().setResponseCode(302).setHeader("Location", "https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.5.0")
                 else -> MockResponse().setResponseCode(404)
             }
         }
@@ -180,14 +180,14 @@ class UpdateProbeTest {
         }
     }
 
-    /** 直连 GitHub 时 API 明确回了 HTTP 错误(限流等),就认这一次没查到,不再多打一个网页请求。 */
+    /** 直连 GitHub 时 API 明确回了 HTTP 错误(限流等),就认这一次没查到,不再多打一个Web请求。 */
     @Test fun directGitHubApiFailureDoesNotFetchTheReleasePage() = runTest {
         var requests = 0
         server.dispatcher = dispatcher {
             requests++
             MockResponse().setResponseCode(500)
         }
-        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), "", api, releases, emptyList(), "Vexia Zovex/test"))
+        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), " ", api, releases, emptyList(), "Vexia Zovex/test"))
         assertEquals(1, requests)
     }
 
@@ -197,12 +197,12 @@ class UpdateProbeTest {
             when {
                 path.endsWith("/api") -> MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AT_START)
                 path.endsWith("/releases/latest") ->
-                    MockResponse().setResponseCode(302).setHeader("Location", "https://github.com/wangzan101/Mika/releases/tag/v0.6.0")
+                    MockResponse().setResponseCode(302).setHeader("Location", "https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.6.0")
                 path.endsWith("/expanded_assets/v0.6.0") -> MockResponse().setBody(assetsPage("Vexia Zovex-v0.6.0.apk" to null))
                 else -> MockResponse().setResponseCode(404)
             }
         }
-        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), "", api, releases, emptyList(), "Vexia Zovex/test")
+        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), " ", api, releases, emptyList(), "Vexia Zovex/test")
         assertEquals("0.6.0", found?.version)
         assertNull(found?.apkDigest)
     }
@@ -214,13 +214,13 @@ class UpdateProbeTest {
                 headersReceived.countDown()
             }
         }).build()
-        server.enqueue(MockResponse().setBody("""{"tag_name":"v0.3.0","assets":[]}""")
+        server.enqueue(MockResponse().setBody(" ""{"tag_name":"v0.3.0","assets":[]}" "")
             .setBodyDelay(3, TimeUnit.SECONDS))
         val job = launch(Dispatchers.IO) {
-            UpdateProbe.fetch(client, "", api, releases, emptyList(), "Vexia Zovex/test")
+            UpdateProbe.fetch(client, " ", api, releases, emptyList(), "Vexia Zovex/test")
         }
         assertTrue(withContext(Dispatchers.IO) { headersReceived.await(2, TimeUnit.SECONDS) })
-        delay(200) // 响应头已到,响应体仍在等待,让读取进入阻塞状态。
+        delay(200) // 响应头已到,响应体仍在Wait,让Read进入阻塞Status。
         withTimeout(1_000) { job.cancelAndJoin() }
         assertTrue(job.isCancelled)
     }
@@ -238,7 +238,7 @@ class UpdateProbeTest {
         }
         val result = UpdateProbe.test(mirror, OkHttpClient(), api, releases, timeoutMs = 500)
         assertTrue(latestStarted.await(1, TimeUnit.SECONDS))
-        // 那页要 2 秒才读完,读完就有结果;拿到 null 就说明整段被时限截住,不再拿墙钟和 1.5 秒比
+        // 那页要 2 秒才读完,读完就有结果;拿到 null 就Speak明整段被时限截住,不再拿墙钟和 1.5 秒比
         assertNull(result)
     }
 

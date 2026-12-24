@@ -19,11 +19,11 @@ import java.io.File
 
 internal const val HTML_PREVIEW_ORIGIN = "https://appassets.androidplatform.net"
 
-/** 一次 HTML 预览的 WebView 与暂存目录由同一个会话持有，释放顺序固定且可重复调用。 */
+/** 一次 HTML Preview的 WebView 与暂存Directory由同一个会话持有，释放顺序固定且可重复Calls。 */
 internal class HtmlPreviewSession(
     context: Context,
     val preview: ExportPreview.Html,
-    /** 页面加载完时调一次(导出 PDF 要等排版好了再交给系统打印)。 */
+    /** 页面加载完时调一次(Export PDF 要等排版OK了再交给系统打印)。 */
     private val onLoaded: ((WebView) -> Unit)? = null,
 ) {
     private var loaded = false
@@ -83,7 +83,7 @@ internal class HtmlPreviewSession(
     }
 }
 
-/** 用真实 destroy 生命周期记录释放状态，避免旧 WebView 在重组后继续存活。 */
+/** 用真实 destroy 生命周期Records释放Status，避免旧 WebView 在重组后Resume存活。 */
 internal class HtmlPreviewWebView(context: Context) : WebView(context) {
     @Volatile
     var isDestroyed: Boolean = false
@@ -96,7 +96,7 @@ internal class HtmlPreviewWebView(context: Context) : WebView(context) {
     }
 }
 
-/** 只暴露这次暂存根目录内的普通文件；规范化路径和链接目标都不能越界。 */
+/** 只暴露这次暂存根Directory内的普通Files；规范化路径和链接目标都不能越界。 */
 internal fun htmlPreviewAssetLoader(context: Context, directory: File): WebViewAssetLoader {
     val root = directory.canonicalFile
     val rootPath = root.toPath()

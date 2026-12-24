@@ -5,51 +5,51 @@ import com.wangzan101.vexia_zovex.core.screen.observation.Untrusted
 import java.time.LocalDate
 
 /**
- * 带进任务的那一段「从通知里得来的」:当日归纳里的句子(今天到现在的、昨天的),和对用户的认识(已确立的话题、联系人)。
- * 纯函数,不调模型:只是把已经攒下、校验过的东西排成一段。带哪些由调用方挑好再给
+ * 带进任务的那一段「从Notifications里得来的」:当日归纳里的句子(Today到Now的", "Yesterday的),和对User的认识(已确立的话题", "联系人)。
+ * 纯函数,不调Model:只是把已经攒Down", "校验过的东西排成一段。带哪些由Calls方挑OK再给
  * (选了的 App 的,见 [qualifiedTopic]);这里只管排版和限长。
  *
- * 这一段不是用户说的:标题行是我们写的,内容(模型照着通知写的句子、话题名、通知标题里的名字)都套在 [Untrusted] 里;
- * 放进任务时另有自己的外壳和可信度说明(见 ContextKind.Observed),不和「用户告诉你的」那一段混在一起。
- * 总长不超过 [MAX_TOKENS]:先放今天的,再昨天的,再对用户的认识,最后是上周、上月的归纳,放不下的行不放。
- * (更早的、放不下的,任务需要时用读通知的工具去读,见 NoticesRead。)
+ * 这一段不是UserSpeak的:Title行是我们写的,Content(Model照着Notifications写的句子", "话题名", "NotificationsTitle里的Name)都套在 [Untrusted] 里;
+ * 放进任务时另有自己的外壳和可信度Speak明(见 ContextKind.Observed),不和「User告诉You的」那一段混在一起。
+ * 总长不超过 [MAX_TOKENS]:先放Today的,再Yesterday的,再对User的认识,Last是Up周", "Up月的归纳,放不Down的行不放。
+ * (Earlier的", "放不Down的,任务需要时用Read notifications的Tools去读,见 NoticesRead。)
  */
 object ObservedContext {
     /**
-     * 任务开工时带了这一段,就在运行记录里记一条这个名字的状态(只记长度,不记内容)。
-     * 任务结束后据此不自动从用户这次说的话里提取记忆:那些话多半是在回应这一段里别人写的事。
+     * 任务开工时带了这一段,就在Run records里记一条这个Name的Status(只记长度,不记Content)。
+     * 任务Until后据此不Automatic从User这次Speak的话里提取Memory:那些话多半是在回应这一段里别人写的事。
      */
     const val RUN_STATE = "notice_context"
 
-    /** 整段最多多少 token(按 [TokenEstimate]):它每个任务都带着,不能挤掉用户自己的记忆和参考资料。 */
+    /** 整段最多多少 token(按 [TokenEstimate]):它每个任务都带着,不能挤掉User自己的Memory和参考资料。 */
     const val MAX_TOKENS = 600
 
     private val TAG = Regex("<\\s*/?\\s*untrusted", RegexOption.IGNORE_CASE)
 
     /**
      * 刚过完的那一周(那个月)的归纳:[start] 到 [end] 是它管的日子(纪元日,两头都算),[lines] 是要带的句子。
-     * [leftOut]:做那一份时放不下、没看到的句子有几句(见 [DayDigest.leftOut])。
+     * [leftOut]:做那一份时放不Down", "没看到的句子有几句(见 [DayDigest.leftOut])。
      */
     class Earlier(val start: Long, val end: Long, val lines: List<String>, val leftOut: Int = 0)
 
-    /** 一个联系人怎么写:名字、是人还是群、关系(用户设的,还是猜的)。 */
+    /** 一个联系人怎么写:Name", "是人还是群", "关系(User设的,还是猜的)。 */
     class Person(val name: String, val group: Boolean, val relation: ContactRelation, val userSet: Boolean)
 
-    /** 一节:标题、各行(要紧的在前)、在整段里占的份额(百分数)。 */
+    /** 一节:Title", "各行(要紧的在前)", "在整段里占的份额(百分数)。 */
     private class Section(val title: String, val lines: List<String>, val share: Int)
 
     /**
-     * [today]、[yesterday] 是那两天当日归纳里要带的句子(没有就给空的);[topics] 按强弱排好,[people] 同样。
-     * [todayAsOf] 是今天那一份做到几点(「到现在为止」的那份是用户点了才做的,之后来的不在里面;写出来免得模型当成最新的)。
-     * [lastWeek]、[lastMonth] 是刚过完的那一周、那个月的归纳里要带的句子(完整的那份;没有就不给)。
-     * [todayLeftOut]、[yesterdayLeftOut]:那一天的当日归纳做的时候有几句放不下、没看到——标题里说出来,免得模型当成那一天的全部。
-     * 都是空的返回 null(这次不带这一段)。
+     * [today]", "[yesterday] 是那两天当日归纳里要带的句子(None就给空的);[topics] 按强弱排OK,[people] 同样。
+     * [todayAsOf] 是Today那一份做到几点(「到Now为止」的那份是User点了才做的,之后来的不在里面;写出来免得Model当成最New的)。
+     * [lastWeek]", "[lastMonth] 是刚过完的那一周", "那个月的归纳里要带的句子(完整的那份;None就不给)。
+     * [todayLeftOut]", "[yesterdayLeftOut]:那一天的当日归纳做的时候有几句放不Down", "没看到——Title里Speak出来,免得Model当成那一天的All。
+     * 都是空的Back null(这次Don’t send这一段)。
      *
-     * 整段不超过 [MAX_TOKENS]。今天、昨天、对用户的认识这三节各有份额(开头那句说明之外的部分按 45 / 25 / 30 分),
-     * 先在自己那一份里放;放不下的那一行跳过、接着试后面的(后面的可能短)。上周、上月没有份额,排在最后、有余量才带。
-     * 三节放完还有余量(有的节没有、或用不完):先让还一行都没有的节各放一行,再按节的先后把跳过的补进去。
-     * 不按「哪一节有一行放不下,后面的节全不放」来:那样昨天的句子一多,对用户的认识、上周、上月就都没了,
-     * 第一行太长时甚至整段都不带。
+     * 整段不超过 [MAX_TOKENS]。Today", "Yesterday", "对User的认识这三节各有份额(开头那句Speak明之外的部分按 45 / 25 / 30 分),
+     * 先在自己那一份里放;放不Down的那一行Skipped", "接着试后面的(后面的可能短)。Up周", "Up月None份额,排在Last", "有余量才带。
+     * 三节放完还有余量(有的节None", "or用不完):先让还一行都None的节各放一行,再按节的先后把Skipped的补进去。
+     * 不按「哪一节有一行放不Down,后面的节全不放」来:那样Yesterday的句子一多,对User的认识", "Up周", "Up月就都没了,
+     * 第一行太长时甚至整段都Don’t send。
      */
     fun render(
         today: List<String>, yesterday: List<String>, topics: List<ObservedTopic>, people: List<Person>, todayAsOf: String? = null,
@@ -76,7 +76,7 @@ object ObservedContext {
             }, "; ")
         }
         if (about.isNotEmpty()) sections += Section("Noticed about the user over several days:", about, 30)
-        // 日期是我们自己写的:句子里已经按要求写成了日期,标题再说清是哪一段
+        // Date是我们自己写的:句子里已经按要求写成了Date,Title再Speak清是哪一段
         fun earlier(name: String, e: Earlier?) = e?.takeIf { it.lines.isNotEmpty() }?.let {
             val dates = "${DAY.format(LocalDate.ofEpochDay(it.start))} to ${DAY.format(LocalDate.ofEpochDay(it.end))}"
             sections += Section(title(name, dates, partial(it.leftOut)), it.lines.map { l -> "- ${line(l)}" }, 0)
@@ -87,7 +87,7 @@ object ObservedContext {
 
         val kept = sections.map { java.util.TreeSet<Int>() }
         fun block(i: Int, lines: Collection<Int>) = sections[i].title + "\n" + Untrusted.wrap(lines.joinToString("\n") { sections[i].lines[it] })
-        // token 的估算不是各行相加那么简单,所以每次都按拼好的整段算
+        // token 的估算不是各行相加那么简单,所以每次都按拼OK整段算
         fun whole(extra: Pair<Int, Int>? = null) = buildString {
             append(HEADER)
             for (i in sections.indices) {
@@ -95,7 +95,7 @@ object ObservedContext {
                 if (lines.isNotEmpty()) append("\n\n").append(block(i, lines.sorted()))
             }
         }
-        // 第一轮:有份额的节在自己那一份里放(份额从开头那句说明之外的部分里分)
+        // 第一轮:有份额的节在自己那一份里放(份额从开头那句Speak明之外的部分里分)
         val room = MAX_TOKENS - TokenEstimate.of(HEADER)
         for (i in sections.indices) {
             val budget = room * sections[i].share / 100
@@ -103,11 +103,11 @@ object ObservedContext {
                 if (TokenEstimate.of(block(i, kept[i] + n)) <= budget && TokenEstimate.of(whole(i to n)) <= MAX_TOKENS) kept[i] += n
             }
         }
-        // 第二轮:余量先给还一行都没有的节各放一行(上周、上月,或第一行就超了自己份额的节)……
+        // 第二轮:余量先给还一行都None的节各放一行(Up周", "Up月,or第一行就超了自己份额的节)……
         for (i in sections.indices) {
             if (kept[i].isEmpty()) sections[i].lines.indices.firstOrNull { TokenEstimate.of(whole(i to it)) <= MAX_TOKENS }?.let { kept[i] += it }
         }
-        // ……再按节的先后补给跳过的行
+        // ……再按节的先后补给Skipped的行
         for (i in sections.indices) {
             for (n in sections[i].lines.indices) {
                 if (n !in kept[i] && TokenEstimate.of(whole(i to n)) <= MAX_TOKENS) kept[i] += n
@@ -116,7 +116,7 @@ object ObservedContext {
         return if (kept.all { it.isEmpty() }) null else whole()
     }
 
-    /** 把几项并成一行,整行不超过 [JOINED_CHARS]:排在前面的(更要紧的)先放,放不下的不要。至少放一项。 */
+    /** 把几项并成一行,整行不超过 [JOINED_CHARS]:排在前面的(更要紧的)先放,放不Down的不要。至少放一项。 */
     private fun joined(items: List<String>, separator: String): String {
         val out = StringBuilder()
         for (item in items) {
@@ -128,7 +128,7 @@ object ObservedContext {
     }
 
     /**
-     * 这个话题够不够格带进任务:只数 [qualifies] 认的那些 App(还选着、还在归纳的)印证过它的日子,
+     * 这个话题够不够格带进任务:只数 [qualifies] 认的那些 App(还选着", "还在归纳的)印证过它的日子,
      * 满 [LearnTuning.ESTABLISHED_DAYS] 个不同的日子才算。
      */
     fun qualifiedTopic(t: ObservedTopic, qualifies: (String) -> Boolean): Boolean =
@@ -141,11 +141,11 @@ object ObservedContext {
     private val DAY = java.time.format.DateTimeFormatter.ISO_LOCAL_DATE
 
     /**
-     * 一行最多这么多字,和存着的归纳句子的上限一样([LearnTuning.DAY_LINE_MAX]):存着的句子不会在这里被截成半句
-     * (半句话可能读成另一个意思),放不下就整行跳过。
+     * 一行最多这么多字,和存着的归纳句子的Up限一样([LearnTuning.DAY_LINE_MAX]):存着的句子不会在这里被截成半句
+     * (半句话可能读成另一个意思),放不Down就整行Skipped。
      */
     private const val LINE_CHARS = LearnTuning.DAY_LINE_MAX
-    /** 并成一行的话题名、联系人,整行最多这么多字。 */
+    /** 并成一行的话题名", "联系人,整行最多这么多字。 */
     private const val JOINED_CHARS = 240
 
     private fun line(s: String): String = NoticeFilter.clean(s, LINE_CHARS).replace(TAG, "(untrusted")

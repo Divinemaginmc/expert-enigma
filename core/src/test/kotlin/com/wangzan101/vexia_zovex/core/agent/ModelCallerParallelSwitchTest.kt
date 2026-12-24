@@ -20,8 +20,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 并行工具调用的开关按每次请求带的工具定:带着作用在屏幕上的工具就保持每轮一个调用(主循环对屏幕动作只执行第一个),
- * 只有只读、不碰屏幕的工具时才放开。
+ * 并行Tool calling的开关按每次请求带的Tools定:带着作用在屏幕Up的Tools就保持每轮一个Calls(主循环对屏幕动作只执行第一个),
+ * 只有Read only", "不碰屏幕的Tools时才放开。
  */
 class ModelCallerParallelSwitchTest {
     private class Recording : ChatModel {
@@ -34,7 +34,7 @@ class ModelCallerParallelSwitchTest {
         }
     }
 
-    private val history = listOf(Message(Role.User, listOf(Part.Text("你好")), Author.User))
+    private val history = listOf(Message(Role.User, listOf(Part.Text("YouOK")), Author.User))
     private val search = object : WebSearch {
         override suspend fun search(query: String, count: Int): WebSearchResult = WebSearchResult.Success(emptyList())
     }
@@ -49,11 +49,11 @@ class ModelCallerParallelSwitchTest {
         assertTrue("screen tools are never parallel reads", screen.none { it in reads })
 
         val model = Recording()
-        val caller = ModelCaller(model, tools, null, SpeedFlags.OFF, RetryPolicy.NONE, {}, { 0 }).also { it.reset("") }
-        caller.ask(history, reads, step = 1)          // 只有只读工具:放开
-        caller.ask(history, reads + screen, step = 2) // 屏幕工具展开了:每轮一个
-        caller.ask(history, all, step = 3)            // 整套工具:每轮一个
-        caller.ask(history, screen, step = 4)         // 没有可并行的:每轮一个
+        val caller = ModelCaller(model, tools, null, SpeedFlags.OFF, RetryPolicy.NONE, {}, { 0 }).also { it.reset(" ") }
+        caller.ask(history, reads, step = 1)          // 只有Read onlyTools:放开
+        caller.ask(history, reads + screen, step = 2) // 屏幕ToolsExpand了:每轮一个
+        caller.ask(history, all, step = 3)            // 整套Tools:每轮一个
+        caller.ask(history, screen, step = 4)         // None可并行的:每轮一个
         assertEquals(listOf(false, true, true, true), model.single)
     }
 }

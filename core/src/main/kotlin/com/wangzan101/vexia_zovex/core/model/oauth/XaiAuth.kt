@@ -14,25 +14,25 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * 用 xAI / Grok 订阅登录,再直接调 xAI 自己的 Responses 接口(`https://api.x.ai/v1/responses`)。
+ * 用 xAI / Grok 订阅Sign in,再直接调 xAI 自己的 Responses API type(`https://api.x.ai/v1/responses`)。
  *
- * 客户端身份复用 xAI 官方命令行工具的公开登录入口(公开 client_id,不是 xAI 给 Vexia Zovex 注册的应用)。xAI 可能不支持这种用法,
- * 有账号被限制的风险;界面在登录前写明,不点就不发生。发现文档里的地址必须是 https 且主机是 [HOST],
- * 对不上就拒绝,不去连。刷新令牌走同一家的令牌端点。
+ * 客户端身份复用 xAI 官方Command lineTools的公开Sign in入口(公开 client_id,不是 xAI 给 Vexia Zovex 注册的Apply)。xAI 可能Not supported这种用法,
+ * 有Account被限制的风险;界面在Sign in前写明,不点就不发生。发现文档里的Address必须是 https 且主机是 [HOST],
+ * 对不Up就Refuse,不去连。Refresh令牌走同一家的令牌端点。
  */
 class XaiAuth(
     private val http: OkHttpClient,
     private val issuer: String = ISSUER,
     private val clientId: String = CLIENT_ID,
-    /** 令牌、发现、设备码端点允许的主机。默认只有 auth.x.ai。测试里换成本机。 */
+    /** 令牌", "发现", "Device码端点Allow的主机。Default只有 auth.x.ai。Test里Use成本机。 */
     private val issuerHosts: Set<String> = setOf(HOST),
-    /** 给用户打开的验证页允许的主机。 */
+    /** 给UserOpen的Verify页Allow的主机。 */
     private val verifyHosts: Set<String> = setOf(HOST, "accounts.x.ai"),
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** 读 OIDC 发现文档,只留下主机核对过的设备码和令牌地址。 */
+    /** 读 OIDC 发现文档,只留Down主机核对过的Device码和令牌Address。 */
     suspend fun discover(): XaiEndpoints {
         val docUrl = OauthUrls.check(issuer.trimEnd('/') + "/.well-known/openid-configuration", issuerHosts)
         val raw = get(docUrl.toString())
@@ -82,7 +82,7 @@ class XaiAuth(
         )
     }
 
-    /** 用刷新令牌换一组新的。地址按登录时记下的签发方,主机仍要在允许名单里。 */
+    /** 用Refresh令牌Use一组New的。Address按Sign in时Remember的签发方,主机仍要在Allow名单里。 */
     suspend fun refresh(session: AccountSession): OauthTokenResult {
         if (session.refreshToken.isEmpty()) return OauthTokenResult.Rejected("no_refresh_token", terminal = true)
         val issuer = session.issuer.ifBlank { this.issuer }.trimEnd('/')
@@ -131,7 +131,7 @@ class XaiAuth(
         return copy(verificationUri = verify, verificationUriComplete = complete)
     }
 
-    /** 给人看的身份:优先用 userinfo;失败就从 ID 令牌的声明里读(只用于显示,不拿它做授权)。读不到就留空。 */
+    /** 给人看的身份:优先用 userinfo;Error就从 ID 令牌的声明里读(只用于Show,不拿它做Grant)。读不到就留空。 */
     private suspend fun identity(userinfoUrl: String?, tokens: OauthTokens): Pair<String, String> {
         if (userinfoUrl != null) {
             val raw = try {
@@ -148,7 +148,7 @@ class XaiAuth(
             val root = raw?.takeIf { it.status == 200 }?.let { jsonObject(it.body) }
             if (root != null) {
                 val sub = root.str("sub").orEmpty()
-                val email = root.str("email") ?: root.str("preferred_username") ?: ""
+                val email = root.str("email") ?: root.str("preferred_username") ?: " "
                 if (sub.isNotEmpty() || email.isNotEmpty()) return sub to email
             }
         }
@@ -169,25 +169,25 @@ class XaiAuth(
         const val PROVIDER = "xai"
         const val HOST = "auth.x.ai"
         const val ISSUER = "https://auth.x.ai"
-        /** xAI 官方命令行工具的公开客户端。不是给 Vexia Zovex 注册的,复用有风险,见界面上的说明。 */
+        /** xAI 官方Command lineTools的公开客户端。不是给 Vexia Zovex 注册的,复用有风险,见界面Up的Speak明。 */
         const val CLIENT_ID = "b1a00492-073a-47ea-816f-4c329264a828"
         const val SCOPE_CLI = "grok-cli:access"
         const val SCOPE_API = "api:access"
         const val SCOPES = "openid profile email offline_access $SCOPE_CLI $SCOPE_API"
-        /** 订阅登录调用的接口根:xAI 自己的 Responses,不转成别的协议。 */
+        /** 订阅Sign inCalls的API type根:xAI 自己的 Responses,不转成别的协议。 */
         const val API_BASE = "https://api.x.ai/v1"
         private const val FALLBACK_VERIFY = "https://accounts.x.ai/oauth2/device"
 
-        /** ID 令牌中间一段的声明,解不开就空。不验签:只用来显示邮箱。 */
+        /** ID 令牌Medium间一段的声明,解不开就空。不验签:只用来Show邮箱。 */
         fun idClaims(idToken: String?): Pair<String, String> {
-            val payload = idToken?.split('.')?.getOrNull(1) ?: return "" to ""
+            val payload = idToken?.split('.')?.getOrNull(1) ?: return " " to " "
             val bytes = runCatching {
                 java.util.Base64.getUrlDecoder().decode(payload.trimEnd('='))
-            }.getOrNull() ?: return "" to ""
+            }.getOrNull() ?: return " " to " "
             val obj = runCatching {
                 Json { ignoreUnknownKeys = true }.parseToJsonElement(String(bytes, Charsets.UTF_8)) as? JsonObject
-            }.getOrNull() ?: return "" to ""
-            val email = obj.str("email") ?: (obj["https://api.x.ai/profile"] as? JsonObject)?.str("email") ?: ""
+            }.getOrNull() ?: return " " to " "
+            val email = obj.str("email") ?: (obj["https://api.x.ai/profile"] as? JsonObject)?.str("email") ?: " "
             return obj.str("sub").orEmpty() to email
         }
     }

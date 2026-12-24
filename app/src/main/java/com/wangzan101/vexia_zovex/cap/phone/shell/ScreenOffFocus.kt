@@ -16,7 +16,7 @@ import com.wangzan101.vexia_zovex.diag.VexiaZovexLog
 
 private const val FOCUS_DISPLAY = "vexia_zovex-screen-off-focus"
 
-/** 只在临时屏上提供一个空白窗口,不展示内容,不接收触摸。 */
+/** 只在临时屏Up提供一个空白窗口,不展示Content,不接收触摸。 */
 class ScreenOffFocusActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,9 +30,9 @@ class ScreenOffFocusActivity : Activity() {
 }
 
 /**
- * Android 16 主屏熄灭后可能没有焦点窗口。AOSP AccessibilityController 此时会跳过所有屏的窗口更新。
- * 任务屏不能抢焦点(用户亮屏后还要继续工作),因此熄屏期间用一块临时小屏提供焦点窗口。
- * 所有任务共用,主屏亮起或最后一个任务屏关闭即销毁。状态变化在助手主线程串行处理。
+ * Android 16 主屏熄灭后可能None焦点窗口。AOSP AccessibilityController 此时会Skipped所有屏的窗口Update。
+ * 任务屏不能抢焦点(User亮屏后还要Resume工作),因此熄屏期间用一块临时Small屏提供焦点窗口。
+ * 所有任务共用,主屏亮起orLast一个任务屏Turn off即销毁。Status变化在助手主线程串行处理。
  */
 internal class ScreenOffFocus(private val shell: ShellService) {
     private val main = Handler(Looper.getMainLooper())
@@ -60,7 +60,7 @@ internal class ScreenOffFocus(private val shell: ShellService) {
             focus = null
             old?.close()
         } else if (focus == null) {
-            // 不支持额外虚拟屏时仍然保留原任务屏,由实际读屏结果判断兼容性。
+            // Not supported额外Virtual display时仍然保留原任务屏,由实际Reading the screen结果判断兼容性。
             focus = runCatching { open() }
                 .onFailure { VexiaZovexLog.w(ShellService.TAG, "screen-off focus unavailable", it) }.getOrNull()
         }

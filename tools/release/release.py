@@ -23,12 +23,12 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-REPO_ROOT = HERE.parents[1]  # tools/release -> 仓库根
+REPO_ROOT = HERE.parents[1]  # tools/release -> repository root
 GRADLE_FILE = REPO_ROOT / "app" / "build.gradle.kts"
 APK_DIR = REPO_ROOT / "app" / "build" / "outputs" / "apk" / "release"
 GITHUB_REPO = "wangzan101/Mika"
 PACKAGE = "com.wangzan101.vexia_zovex"
-# 发布密钥(CN=Vexia Zovex, O=wangzan101)的证书指纹;签名换成别的证书说明本机签名没配对,老用户会装不上
+# certificate fingerprint of the release key (CN=Vexia Zovex, O=wangzan101); a different signing certificate means local signing is misconfigured and existing users cannot install the update
 RELEASE_CERT_SHA256 = "83a8dbc6ba68887997fe1842529e879eb68b1c2c39482ced4e3455e0596f27d2"
 SIGNING_PROPS = ["vexia_zovexReleaseStoreFile", "vexia_zovexReleaseStorePassword", "vexia_zovexReleaseKeyAlias", "vexia_zovexOldStoreFile"]
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")

@@ -14,7 +14,7 @@ data class SourceEntry(
 
 data class SourceUi(val legacyText: String?, val entries: List<SourceEntry>)
 
-/** 从已保存的运行记录还原回答来源；旧记录没有 Sources 时保留最后一组截图。 */
+/** 从Saved的Run records还原AnswerSource；旧RecordsNone Sources 时保留Last一组Screenshot。 */
 class SourceViewModel(
     private val store: RunRecordStore,
     private val runId: String?,

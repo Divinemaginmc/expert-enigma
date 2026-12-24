@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.core.model.Capabilities
 import com.wangzan101.vexia_zovex.core.model.GroupMember
 import com.wangzan101.vexia_zovex.core.model.ListedModel
 import com.wangzan101.vexia_zovex.core.model.ModelGroup
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.settings.Provider
 import com.wangzan101.vexia_zovex.settings.ProviderConfig
 import com.wangzan101.vexia_zovex.settings.ProviderPresets
@@ -13,9 +13,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-/** 添加成员弹窗的可选模型:去掉已在组里的,按模型名或服务商名筛选。 */
+/** AddMembers弹窗的可选Model:去掉已在组里的,按Model nameorProviders名筛选。 */
 class ModelGroupScreenTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     private val caps = Capabilities(toolCalls = true, vision = false, contextTokens = 64_000, reasoning = false)
     private val ds = Provider(
@@ -25,7 +25,7 @@ class ModelGroupScreenTest {
     private val qw = Provider(
         "p2", "通义千问", ProviderConfig.Kind.OpenAiCompat, "https://dashscope.aliyuncs.com/compatible-mode/v1",
         listOf(ListedModel("qwen-max"), ListedModel("qwen-plus")),
-        nickname = "主力账号",
+        nickname = "主力Account",
     )
     private val cfgDsChat = ProviderConfig("c1", ds.kind, ds.baseUrl, "deepseek-chat", caps, ds.name, ds.id)
     private val cfgDsReasoner = ProviderConfig("c2", ds.kind, ds.baseUrl, "deepseek-reasoner", caps, ds.name, ds.id)
@@ -50,7 +50,7 @@ class ModelGroupScreenTest {
         assertEquals(listOf("p1"), byModel.map { it.first.id })
         assertEquals(listOf("deepseek-reasoner"), byModel.single().second.map { it.id })
 
-        val byNickname = availableGroupMemberOptions(ui(), emptyList(), query = "主力账号")
+        val byNickname = availableGroupMemberOptions(ui(), emptyList(), query = "主力Account")
         assertEquals(listOf("p2"), byNickname.map { it.first.id })
         assertEquals(listOf("qwen-max", "qwen-plus"), byNickname.single().second.map { it.id })
     }

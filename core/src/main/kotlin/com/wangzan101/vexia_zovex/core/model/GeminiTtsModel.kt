@@ -16,8 +16,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * Gemini TTS：generateContent + `responseModalities: ["AUDIO"]` + speechConfig 里的预置音色。
- * 常见返回是 `audio/L16` 原始 PCM，这里按 mime 里的采样率包成 WAV；别的音频格式按文件头认。
+ * Gemini TTS：generateContent + `responseModalities: ["AUDIO"]` + speechConfig 里的预置Voice。
+ * 常见Back是 `audio/L16` 原始 PCM，这里按 mime 里的采样率Package成 WAV；别的AudioFormat按Files头认。
  */
 class GeminiTtsModel(
     baseUrl: String = "https://generativelanguage.googleapis.com",
@@ -27,11 +27,11 @@ class GeminiTtsModel(
     private val http: OkHttpClient,
     private val headers: Map<String, String> = emptyMap(),
     private val keySupplier: (() -> String?)? = null,
-    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带上 HTTP 状态码,用成功了报一声(见 [KeyLedger])。 */
+    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带Up HTTP Status码,用OK了报一声(见 [KeyLedger])。 */
     private val keyLedger: KeyLedger? = null,
 ) : TtsModel {
     override val name: String get() = model
-    // 地址末尾带了 /v1beta 的去掉，免得拼成 /v1beta/v1beta/models/…
+    // Address末尾带了 /v1beta 的去掉，免得拼成 /v1beta/v1beta/models/…
     private val endpoint = baseUrl.trim().trimEnd('/').removeSuffix("/v1beta") + "/v1beta/models/$model:generateContent"
     private val json = Json { ignoreUnknownKeys = true }
 

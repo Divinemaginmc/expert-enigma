@@ -21,7 +21,7 @@ class SiteRegistryTest {
         r.visited("c.example.net"); now += 10
         r.markLoggedIn("a.example.com")
         val hosts = r.list().map { it.host }
-        // 登录过的在前,再按最近访问
+        // Sign in过的在前,再按Recent访问
         assertEquals(listOf("a.example.com", "c.example.net", "b.example.org"), hosts)
         val again = registry().list()
         assertEquals(hosts, again.map { it.host })
@@ -51,7 +51,7 @@ class SiteRegistryTest {
     @Test
     fun ignoresBlankAndNonHosts() {
         val r = registry()
-        r.visited("")
+        r.visited(" ")
         r.visited("not a host")
         r.visited("https://x.example.com/path")
         assertEquals(listOf("x.example.com"), r.list().map { it.host })
@@ -90,7 +90,7 @@ class SiteRegistryTest {
         // 会话过期:看出已退出就去掉
         assertTrue(r.loginObserved("a.example.com", LoginState.SignedOut))
         assertFalse(registry().list().single().loggedInByUser)
-        // 没登记过的站点看出已退出不新建
+        // 没登记过的站点看出已退出不New
         assertFalse(r.loginObserved("b.example.com", LoginState.SignedOut))
         assertEquals(listOf("a.example.com"), r.list().map { it.host })
     }
@@ -100,7 +100,7 @@ class SiteRegistryTest {
         val r = registry()
         r.markLoggedIn("shop.example.com")
         r.challenged("shop.example.com", "access_blocked")
-        // 跨重启保留,登录状态与访问时间不受影响
+        // 跨重启保留,Sign inStatus与访问Time不受影响
         val e = registry().list().single()
         assertTrue(e.challenged(now))
         assertEquals("access_blocked", e.challenge)
@@ -108,14 +108,14 @@ class SiteRegistryTest {
         now += 10
         r.visited("shop.example.com")
         assertEquals(setOf("shop.example.com"), registry().challengedSites())
-        // 登录核实不清掉它
+        // Sign in核实不清掉它
         r.markLoggedIn("shop.example.com")
         assertEquals(setOf("shop.example.com"), r.challengedSites())
         // 过期后不再算
         now += SiteRegistry.CHALLENGE_TTL_MS
         assertTrue(r.challengedSites().isEmpty())
         assertFalse(r.list().single().challenged(now))
-        // 再碰到一次重新算;清除该站数据(从登记表去掉)后没有了
+        // 再碰到一次重New算;Clear该站Data(从登记表去掉)后None了
         r.challenged("shop.example.com", "captcha")
         assertEquals(setOf("shop.example.com"), r.challengedSites())
         r.remove("shop.example.com")
@@ -131,7 +131,7 @@ class SiteRegistryTest {
         now += SiteRegistry.CHALLENGE_REFRESH_MS - 1
         r.challenged("shop.example.com", "captcha")
         assertEquals(first, file.readText())
-        // 换了种类、或过了刷新时间才重写
+        // Use了种类", "or过了RefreshTime才重写
         r.challenged("shop.example.com", "access_blocked")
         assertEquals("access_blocked", registry().list().single().challenge)
         now += SiteRegistry.CHALLENGE_REFRESH_MS

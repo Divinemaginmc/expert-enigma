@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 动作效果按前后两屏(元素表 + 画面)判:结构差异的分类、输入读回、换地方。屏幕取自真实运行里常见的几种界面。 */
+/** 动作效果按前后两屏(元素表 + 画面)判:结构差异的分类", "Input读回", "Use地方。屏幕取自真实运行里常见的几种界面。 */
 class ActionEffectTest {
     private var n = 0
     private fun el(name: String, b: List<Int>, role: String = "text", editable: Boolean = false, focused: Boolean = false,
@@ -20,8 +20,8 @@ class ActionEffectTest {
 
     private fun screen(pkg: String, vararg e: UiElement, web: WebInfo? = null) = ScreenSnapshot("s${++n}", pkg, e.toList(), 1080, 2400, web = web)
 
-    /** 设置主页:一列条目。 */
-    private fun settings(offset: Int = 0, vararg names: String = arrayOf("网络和互联网", "已连接的设备", "应用", "通知", "电池", "存储", "声音", "显示")) =
+    /** Settings主页:一列条目。 */
+    private fun settings(offset: Int = 0, vararg names: String = arrayOf("网络和互Go online", "Connected的Device", "Apply", "Notifications", "电池", "存储", "Sound", "Show")) =
         screen("com.android.settings", *names.mapIndexed { i, s -> el(s, listOf(0, 100 + i * 100 - offset, 999, 180 + i * 100 - offset), id = "android:id/title") }.toTypedArray())
 
     private fun classify(verb: Verb, b: ScreenSnapshot, a: ScreenSnapshot, changed: Boolean? = null, frame: FrameChange? = null,
@@ -53,21 +53,21 @@ class ActionEffectTest {
 
     @Test fun onlyFocusMovingIsASmallChange() {
         val f = listOf(0, 100, 999, 180)
-        val before = screen("com.shop", el("搜索", f, "edit", editable = true, hint = true, id = "q"), el("推荐", listOf(0, 300, 999, 400)))
-        val after = screen("com.shop", el("搜索", f, "edit", editable = true, hint = true, focused = true, id = "q"), el("推荐", listOf(0, 300, 999, 400)))
+        val before = screen("com.shop", el("Search", f, "edit", editable = true, hint = true, id = "q"), el("Recommended", listOf(0, 300, 999, 400)))
+        val after = screen("com.shop", el("Search", f, "edit", editable = true, hint = true, focused = true, id = "q"), el("Recommended", listOf(0, 300, 999, 400)))
         val e = classify(Verb.Tap, before, after)
         assertEquals(EffectKind.SmallChange, e.kind)
         assertTrue(e.diff!!.focusMoved)
     }
 
     @Test fun oneElementTogglingIsASmallChangeNotDone() {
-        val before = settings(0, "蓝牙", "已关闭", "配对新设备")
-        val after = settings(0, "蓝牙", "已开启", "配对新设备")
+        val before = settings(0, "蓝牙", "Off", "PairingNewDevice")
+        val after = settings(0, "蓝牙", "On", "PairingNewDevice")
         assertEquals(EffectKind.SmallChange, classify(Verb.Tap, before, after).kind)
     }
 
     @Test fun anotherAppInFrontIsPlaceChangedWithAppDetail() {
-        val e = classify(Verb.Tap, settings(), screen("com.android.permissioncontroller", el("允许", listOf(0, 0, 10, 10))))
+        val e = classify(Verb.Tap, settings(), screen("com.android.permissioncontroller", el("Allow", listOf(0, 0, 10, 10))))
         assertEquals(EffectKind.PlaceChanged, e.kind)
         val j = e.toJson()
         assertEquals("place_changed", j["kind"]!!.jsonPrimitive.content)
@@ -81,21 +81,21 @@ class ActionEffectTest {
         val e = classify(Verb.Tap, list, item)
         assertEquals(EffectKind.PlaceChanged, e.kind)
         assertEquals("https://shop.example.com/item/1", e.toJson()["web"]!!.jsonObject["url"]!!.jsonPrimitive.content)
-        // 只换了 # 之后:同一页,按结构判
+        // 只Use了 # 之后:同一页,按结构判
         val anchored = list.copy(web = list.web!!.copy(url = "https://shop.example.com/list#reviews"))
         assertEquals(EffectKind.NoEffect, classify(Verb.Tap, list, anchored).kind)
     }
 
     @Test fun typedTextIsReadBackFromTheField() {
         val f = listOf(0, 100, 999, 180)
-        val field = el("搜索商品", f, "edit", editable = true, hint = true, focused = true, id = "q")
+        val field = el("Search商品", f, "edit", editable = true, hint = true, focused = true, id = "q")
         val before = screen("com.shop", field)
         val landed = screen("com.shop", el("咖啡豆", f, "edit", editable = true, focused = true, id = "q"))
         val ok = classify(Verb.TypeText, before, landed, target = field, typed = "咖啡豆")
         assertEquals(EffectKind.Done, ok.kind)
         assertEquals(Readback("咖啡豆", secret = false, matches = true), ok.readback)
         assertEquals(1, ok.diff!!.edited)
-        // 框里变成了别的(被 App 改写、截断):读回不一致,要看一眼
+        // 框里变成了别的(被 App Change写", "截断):读回不一致,要看一眼
         val other = classify(Verb.TypeText, before, screen("com.shop", el("咖啡", f, "edit", editable = true, focused = true, id = "q")), target = field, typed = "咖啡豆")
         assertEquals(EffectKind.SmallChange, other.kind)
         assertFalse(other.readback!!.matches)
@@ -110,7 +110,7 @@ class ActionEffectTest {
 
     @Test fun secretFieldsAreNeverReadBack() {
         val f = listOf(0, 100, 999, 180)
-        val pw = el("", f, "edit", editable = true, focused = true, secret = true, id = "pw")
+        val pw = el(" ", f, "edit", editable = true, focused = true, secret = true, id = "pw")
         val after = screen("com.bank", el("••••••", f, "edit", editable = true, focused = true, secret = true, id = "pw"))
         val e = classify(Verb.TypeText, screen("com.bank", pw), after, target = pw, typed = "pw123456", secret = true)
         assertEquals(ActionEffect.HIDDEN, e.toJson()["readback"]!!.jsonPrimitive.content)
@@ -118,15 +118,15 @@ class ActionEffectTest {
     }
 
     @Test fun portVerifiedTypingIsDoneWhenTheFieldIsNotInTheTree() {
-        val s = screen("com.x", el("标题", listOf(0, 0, 999, 100)))
+        val s = screen("com.x", el("Title", listOf(0, 0, 999, 100)))
         assertEquals(EffectKind.Done, classify(Verb.TypeText, s, s, typed = "hi", verified = true).kind)
         assertEquals(EffectKind.NoEffect, classify(Verb.TypeText, s, s, typed = "hi").kind)
     }
 
     @Test fun afterEnterTheFieldIsNotReadBack() {
         val f = listOf(0, 100, 999, 180)
-        val field = el("搜索", f, "edit", editable = true, hint = true, focused = true, id = "q")
-        val results = screen("com.shop", el("搜索", f, "edit", editable = true, hint = true, id = "q"), *(1..6).map { el("结果$it", listOf(0, 200 + it * 100, 999, 280 + it * 100)) }.toTypedArray())
+        val field = el("Search", f, "edit", editable = true, hint = true, focused = true, id = "q")
+        val results = screen("com.shop", el("Search", f, "edit", editable = true, hint = true, id = "q"), *(1..6).map { el("结果$it", listOf(0, 200 + it * 100, 999, 280 + it * 100)) }.toTypedArray())
         val e = classify(Verb.TypeText, screen("com.shop", field), results, target = field, typed = "咖啡", pressedEnter = true)
         assertNull(e.readback)
         assertEquals(EffectKind.Done, e.kind)
@@ -135,18 +135,18 @@ class ActionEffectTest {
     @Test fun clearedFieldReadsBackEmpty() {
         val f = listOf(0, 100, 999, 180)
         val full = el("旧的字", f, "edit", editable = true, focused = true, id = "q")
-        val e = classify(Verb.ClearText, screen("com.x", full), screen("com.x", el("搜索", f, "edit", editable = true, hint = true, focused = true, id = "q")), target = full)
+        val e = classify(Verb.ClearText, screen("com.x", full), screen("com.x", el("Search", f, "edit", editable = true, hint = true, focused = true, id = "q")), target = full)
         assertEquals(EffectKind.Done, e.kind)
-        assertEquals("", e.readback!!.text)
+        assertEquals(" ", e.readback!!.text)
     }
 
     @Test fun frameDecidesWhenTheTreeSaysNothing() {
         val s = settings()
-        // 画面在目标处变了一块(开关、涟漪之后的状态):小变化
+        // 画面在目标处变了一块(开关", "涟漪之后的Status):Small变化
         assertEquals(EffectKind.SmallChange, classify(Verb.Tap, s, s, frame = FrameChange(0.02, 0.4)).kind)
-        // 只有画面在动而元素表没变:最多算小变化(视频、动画不当成「做成了」)
+        // 只有画面在动而元素表没变:最多算Small变化(Video", "动画不当成「做成了」)
         assertEquals(EffectKind.SmallChange, classify(Verb.Tap, s, s, frame = FrameChange(0.6, 0.6)).kind)
-        // 自绘界面(几乎没有元素):大面积变了算做成了
+        // 自绘界面(几乎None元素):Large面积变了算做成了
         val drawn = screen("com.game")
         assertEquals(EffectKind.Done, classify(Verb.Tap, drawn, drawn, frame = FrameChange(0.6, null)).kind)
         assertEquals(EffectKind.NoEffect, classify(Verb.Tap, drawn, drawn, frame = FrameChange(0.0, 0.0)).kind)
@@ -159,17 +159,17 @@ class ActionEffectTest {
         assertNull(ActionEffect.classify(Verb.Tap, null, a, PortFacts(), null))
     }
 
-    /** 开关一拨:名字、位置都没变,只有控件状态变了。 */
+    /** 开关一拨:Name", "Location都没变,只有控件Status变了。 */
     @Test fun toggledSwitchIsSeenFromItsState() {
-        val off = screen("com.android.settings", el("WLAN", listOf(0, 100, 999, 180), "Switch", id = "android:id/switch_widget"), el("已保存的网络", listOf(0, 300, 999, 380)))
-        val on = screen("com.android.settings", el("WLAN", listOf(0, 100, 999, 180), "Switch", id = "android:id/switch_widget", states = setOf(UiStates.CHECKED)), el("已保存的网络", listOf(0, 300, 999, 380)))
+        val off = screen("com.android.settings", el("WLAN", listOf(0, 100, 999, 180), "Switch", id = "android:id/switch_widget"), el("Saved的网络", listOf(0, 300, 999, 380)))
+        val on = screen("com.android.settings", el("WLAN", listOf(0, 100, 999, 180), "Switch", id = "android:id/switch_widget", states = setOf(UiStates.CHECKED)), el("Saved的网络", listOf(0, 300, 999, 380)))
         val e = classify(Verb.Tap, off, on)
         assertEquals(EffectKind.SmallChange, e.kind)
         assertEquals(1, e.diff!!.toggled)
         assertEquals(1, e.toJson()["toggled"]!!.jsonPrimitive.content.toInt())
     }
 
-    /** 拿不准时不说没效果:端口核实到变了,结构上又看不出,至少是小变化。 */
+    /** 拿不准时不Speak没效果:Port核实到变了,结构Up又看不出,至少是Small变化。 */
     @Test fun portSaysChangedNeverReadsAsNoEffect() {
         val s = settings()
         assertEquals(EffectKind.SmallChange, classify(Verb.Tap, s, s, changed = true).kind)
@@ -182,8 +182,8 @@ class ActionEffectTest {
         assertEquals(EffectKind.SmallChange, e.kind)
         assertTrue(e.loading)
         assertEquals(true, e.toJson()["mayStillBeLoading"]!!.jsonPrimitive.content.toBoolean())
-        // 界面上有进度条
-        val spinning = screen("com.shop", el("加载中", listOf(400, 400, 600, 600), "ProgressBar"))
+        // 界面Up有进度条
+        val spinning = screen("com.shop", el("加载Medium", listOf(400, 400, 600, 600), "ProgressBar"))
         assertTrue(classify(Verb.Tap, spinning, spinning).loading)
         // 读的时候界面还在动
         assertEquals(EffectKind.SmallChange, classify(Verb.Tap, s, s.copy(changedDuringRead = true)).kind)

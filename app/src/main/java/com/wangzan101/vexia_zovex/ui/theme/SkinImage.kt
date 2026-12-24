@@ -36,21 +36,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 背景图片:用户从相册选的一张图,存在 App 私有目录 `files/skin/background.webp`。
- * 导入时按屏幕缩小、重新编码,原图的 EXIF(拍摄地点、时间等)不带进来;顺带取出图上的主色(见 [SkinAccent])。
- * 怎么显示(遮罩、模糊、位置、强调色跟不跟图片)在 [SkinSpec]。
+ * Background image:User从Photos选的一张图,存在 App 私有Directory `files/skin/background.webp`。
+ * Import时按屏幕缩Small", "重New编码,原图的 EXIF(拍摄地点", "Time等)Don’t send进来;顺带取ImagesUp的主色(见 [SkinAccent])。
+ * 怎么Show(遮罩", "Blur", "Location", "Accent color跟不跟Images)在 [SkinSpec]。
  */
 object SkinImage {
     private const val DIR = "skin"
     private const val FILE = "background.webp"
 
-    /** 模糊靠先缩到很小再放大:长边缩到这么多像素。安卓 11 也能用,显示时不另算。 */
+    /** Blur靠先缩到很Small再放Large:长边缩到这么多像素。安卓 11 也能用,Show时不另算。 */
     private const val LIGHT_BLUR_SIDE = 120
     private const val STRONG_BLUR_SIDE = 48
 
     private fun file(context: Context) = File(File(context.filesDir, DIR), FILE)
 
-    /** 读图、缩到不大于屏幕长边、存下,成功后换新版本让界面当场换上。读不出返回 false,原来的不动。 */
+    /** 读图", "缩到不Large于屏幕长边", "存Down,OK后UseNewVersions让界面当场UseUp。读不出Back false,原来的不动。 */
     suspend fun import(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO) {
         val metrics = context.resources.displayMetrics
         val maxSide = max(metrics.widthPixels, metrics.heightPixels)
@@ -83,12 +83,12 @@ object SkinImage {
             return@withContext false
         }
         val flags = FeatureFlags.get(context)
-        // 新图从居中开始;遮罩、模糊、跟不跟图片取色沿用上次的选择
+        // New图从居MediumFrom;遮罩", "Blur", "跟不跟Images取色沿用Up次的Choose
         flags.setSkin(flags.skin().copy(version = System.currentTimeMillis(), focus = 0f, hue = hue))
         true
     }
 
-    /** 换回纯色底,删掉存下的图。 */
+    /** Use回纯色底,删掉存Down的图。 */
     fun clear(context: Context) {
         val flags = FeatureFlags.get(context)
         flags.setSkin(flags.skin().copy(version = 0L, hue = null))
@@ -96,7 +96,7 @@ object SkinImage {
         cached = null
     }
 
-    /** 进程里只留一份解码好的图(按版本和模糊程度),各页面共用。 */
+    /** 进程里只留一份解码OK图(按Versions和Blur程度),各页面共用。 */
     @Volatile private var cached: Pair<Pair<Long, SkinBlur>, ImageBitmap>? = null
 
     fun cachedFor(version: Long, blur: SkinBlur): ImageBitmap? = cached?.takeIf { it.first == version to blur }?.second
@@ -113,7 +113,7 @@ object SkinImage {
         return shown.asImageBitmap().also { cached = (version to blur) to it }
     }
 
-    /** 一半一半地缩到长边不超过 [side],比一步缩到位平滑,放大回去就是柔和的模糊。 */
+    /** 一半一半地缩到长边不超过 [side],比一步缩到位平滑,放Large回去就是柔和的Blur。 */
     private fun shrink(src: Bitmap, side: Int): Bitmap {
         var b = src
         while (max(b.width, b.height) > side) {
@@ -132,27 +132,27 @@ object SkinImage {
 }
 
 /**
- * 页面背景(图片 + 遮罩)。页面底([com.wangzan101.vexia_zovex.ui.components.PageBackground])画它;
- * 顶栏、输入栏底下的渐隐这些要挡住滚动内容的地方,照着同一位置再画一遍,看起来和页面底连成一片。
+ * 页面背景(Images + 遮罩)。页面底([com.wangzan101.vexia_zovex.ui.components.PageBackground])画它;
+ * 顶栏", "Input栏底Down的渐隐这些要挡住ScrollContent的地方,照着同一Location再画一遍,看起来和页面底连成一片。
  */
 @Stable
 class SkinBackdrop(image: ImageBitmap) {
-    // 拖滑块时只换这几个值,不重建对象:量好的页面位置留着,画面不闪
+    // 拖滑块时只Use这几个Value,不重建对象:量OK页面Location留着,画面不闪
     var image by mutableStateOf(image)
     var focus by mutableStateOf(0f)
     var scrim by mutableStateOf(Color.Transparent)
 
-    /** 页面底在窗口里的位置和大小,由页面底量好。 */
+    /** 页面底在窗口里的Location和LargeSmall,由页面底量OK。 */
     var pageOrigin by mutableStateOf(Offset.Zero)
     var pageSize by mutableStateOf(IntSize.Zero)
 
-    /** 在 [scope] 里画出页面背景对应的那一块;[origin] 是这块在窗口里的位置。 */
+    /** 在 [scope] 里画出页面背景对应的那一块;[origin] 是这块在窗口里的Location。 */
     fun draw(scope: DrawScope, origin: Offset) = with(scope) {
         val pw = pageSize.width.toFloat()
         val ph = pageSize.height.toFloat()
         clipRect {
             if (pw > 0f && ph > 0f) {
-                // 和图片铺满页面(裁掉多出来的部分)一样的位置,左右居中,上下按 focus
+                // 和Images铺满页面(裁掉多出来的部分)一样的Location,LeftRight居Medium,UpDown按 focus
                 val scale = max(pw / image.width, ph / image.height)
                 val dw = image.width * scale
                 val dh = image.height * scale
@@ -169,10 +169,10 @@ class SkinBackdrop(image: ImageBitmap) {
     }
 }
 
-/** 页面底下有背景图片时为它;顶栏、渐隐据此决定画纯色还是画背景。 */
+/** 页面底Down有Background image时为它;顶栏", "渐隐据此决定画纯色还是画背景。 */
 val LocalSkinBackdrop = staticCompositionLocalOf<SkinBackdrop?> { null }
 
-/** 设置里的背景图片怎么显示。改了当场换,不重建界面。 */
+/** Settings里的Background image怎么Show。Change了当场Use,不重建界面。 */
 @Composable
 fun appearanceSkin(): SkinSpec {
     val context = LocalContext.current
@@ -181,7 +181,7 @@ fun appearanceSkin(): SkinSpec {
     return spec
 }
 
-/** 此刻的页面背景;没设背景图片(或图读不出)时为 null。 */
+/** 此刻的页面背景;没设Background image(or图读不出)时为 null。 */
 @Composable
 fun rememberSkinBackdrop(): SkinBackdrop? {
     val context = LocalContext.current
@@ -192,14 +192,14 @@ fun rememberSkinBackdrop(): SkinBackdrop? {
     val bg = VexiaZovexTheme.colors.bg
     val img = image ?: return null
     val backdrop = remember { SkinBackdrop(img) }
-    // 这几个值只在画的时候读,组合时直接换上
+    // 这几个Value只Drawing的时候读,组合时直接UseUp
     backdrop.image = img
     backdrop.focus = spec.focus
     backdrop.scrim = bg.copy(alpha = spec.scrim / 100f)
     return backdrop
 }
 
-// WEBP_LOSSY 从 Android 11 起才有;更早的系统里旧的 WEBP 在质量低于 100 时就是有损压缩
+// WEBP_LOSSY 从 Android 11 起才有;Earlier的系统里旧的 WEBP 在质量Low于 100 时就是有损压缩
 internal fun lossyWebp(): Bitmap.CompressFormat =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY
     else @Suppress("DEPRECATION") Bitmap.CompressFormat.WEBP

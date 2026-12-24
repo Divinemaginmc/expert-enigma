@@ -33,15 +33,15 @@ import com.wangzan101.vexia_zovex.core.assembly.knownTools
 import com.wangzan101.vexia_zovex.core.tool.Verb
 import com.wangzan101.vexia_zovex.voice.ui.nameOf
 
-/** 列表里的一条记忆;[source] 是「你在 10 月 23 日说:『…』」或「你手写的」。 */
+/** 列表里的一条Memory;[source] 是「You在 10 月 23 日Speak:『…』」or「Written by you」。 */
 data class Row(
     val id: String, val kind: MemoryKind, val content: String, val keywords: List<String>, val source: String,
     val pinned: Boolean, val pending: Boolean, val replaces: String?,
 )
 
-/** [message] 是一次性的提示(比如「这类信息我不会记」)。 */
+/** [message] 是一次性的Notes(比如「这类信息我不会记」)。 */
 data class MemoryUi(
-    val query: String = "",
+    val query: String = " ",
     val rows: List<Row> = emptyList(),
     val brokenNotice: String? = null,
     val message: String? = null,
@@ -49,7 +49,7 @@ data class MemoryUi(
 )
 
 /**
- * 记忆页、技能页的状态:搜索(空查询按更新时间倒序)、编辑、置顶、删除、手写新增。技能见 [SkillsUi]。
+ * Memory页", "Skills页的Status:Search(空查询按UpdateTime倒序)", "Edit", "Pin", "Delete", "手写New增。Skills见 [SkillsUi]。
  */
 class MemoryViewModel(
     private val store: MemoryStore,
@@ -57,17 +57,17 @@ class MemoryViewModel(
     scope: CoroutineScope,
     brokenNotice: StateFlow<String?> = MutableStateFlow(null),
     private val clock: () -> Long = System::currentTimeMillis,
-    /** 删掉了一条记忆:对话里指向它的提示也去掉。 */
+    /** 删掉了一条Memory:Conversations里指向它的Notes也去掉。 */
     private val onForgotten: (String) -> Unit = {},
-    /** 收下改过的技能时校验提到的工具名。 */
+    /** 收DownChange过的Skills时校验提到的Tools名。 */
     private val toolNames: Set<String> = knownToolNames(),
-    /** 跑技能脚本的工具名。 */
+    /** 跑SkillsScript的Tools名。 */
     private val scriptTool: String? = knownTools().nameOf(Verb.RunBundledScript),
-    /** 收下改过的技能时:提到跑脚本的工具的,脚本得是清单里标为可运行的。 */
+    /** 收DownChange过的Skills时:提到Run scripts的Tools的,Script得是清单里标为可运行的。 */
     private val runnableScripts: Set<String> = emptySet(),
-    /** 内置技能的名字:导入的技能不能用。 */
+    /** Built inSkills的Name:ImportedSkills不能用。 */
     private val builtinSkillNames: Set<String> = emptySet(),
-    /** 示范草稿收下、拒绝或删除后清掉本机轨迹。 */
+    /** 示范草稿收Down", "RefuseorDelete后清掉本机轨迹。 */
     private val onSkillRetired: (PersonalSkill) -> Unit = {},
 ) {
     private val local = MutableStateFlow(MemoryUi())
@@ -85,10 +85,10 @@ class MemoryViewModel(
     fun search(q: String) = local.update { it.copy(query = q) }
     fun dismissMessage() = local.update { it.copy(message = null) }
 
-    /** 手写新增([id] 为 null)或改一条([id] 给出):过了返回 null,没过返回原因给输入框自己显示(框还开着,打的字不丢)。 */
+    /** 手写New增([id] 为 null)orChange一条([id] 给出):过了Back null,没过Back原因给Input框自己Show(框还开着,打的字不丢)。 */
     fun save(id: String?, kind: MemoryKind, content: String, keywords: List<String>): String? {
         val source = MemorySource("manual", atMs = clock())
-        // 用户自己手写的:他写什么存什么
+        // User自己手写的:他写什么存什么
         val result = if (id == null) store.add(kind, content, keywords, source, userAsked = true) else store.update(id, content, keywords, source, userAsked = true)
         return when ((result.exceptionOrNull() as? MemoryRejected)?.code) {
             null -> null
@@ -107,21 +107,21 @@ class MemoryViewModel(
 
     private fun filtered(items: List<MemoryItem>, query: String): List<MemoryItem> =
         if (query.isBlank()) items.sortedByDescending { it.updatedAt }
-        // 用户主动查找:内容或检索词里包含所搜词语的都列出来
+        // User主动查找:Contentor检索词里Package含所搜词语的都列出来
         else MemoryIndex(items).lookup(query, items.size.coerceAtLeast(1), includePending = true).map { it.first }
 
     private fun row(m: MemoryItem) = Row(m.id, m.kind, m.content, m.keywords, sourceLine(m.source), m.pinned, m.status == MemoryStatus.pending, m.replaces)
 
-    // ---- 技能分段 ----
+    // ---- Skills分段 ----
     private fun skillsUi(): SkillsUi = skills?.let { SkillsUi.of(it) } ?: SkillsUi()
     private fun skillsChanged() = skillsVersion.update { it + 1 }
 
-    /** 「导入技能」页用的流程(找技能、加入试用、查更新、导出 zip)。 */
+    /** 「Import skills」页用的流程(找Skills", "Add and try", "Check for updates", "Export zip)。 */
     val importFlow: SkillImportFlow? by lazy {
         skills?.let { SkillImportFlow(it, builtinSkillNames, toolNames, scriptTool, runnableScripts, clock = clock) }
     }
 
-    /** 导入页加入了 [count] 份:刷新列表并说一声。 */
+    /** Import页加入了 [count] 份:Refresh列表并Speak一声。 */
     fun importedSkills(count: Int) {
         skillsChanged()
         if (count > 0) local.update { it.copy(message = tr(R.string.skill_import_added, count)) }
@@ -133,7 +133,7 @@ class MemoryViewModel(
 
     fun suspendSkill(name: String) = changeSkill(name) { it.copy(status = SkillStatus.suspended) }
 
-    /** 恢复时清掉旧结果,免得下一次一不顺又马上被停用。 */
+    /** Restore时清掉旧结果,免得Down一次一不顺又马Up被停用。 */
     fun restoreSkill(name: String) = changeSkill(name) {
         it.copy(status = it.restoredStatus(), outcomes = emptyList())
     }
@@ -146,12 +146,12 @@ class MemoryViewModel(
     }
 
     /**
-     * 直接改一份已收下技能的全文(#956):过和收下、导入同一道校验,不过返回原因(编辑框里显示,字不丢);
-     * 头部名字对齐目录名,来源、结果、状态都不动;旧版由 update 先归档,「恢复上一版」照常可用。
+     * 直接Change一份已收DownSkills的全文(#956):过和收Down", "Import同一道校验,不过Back原因(Edit框里Show,字不丢);
+     * 头部Name对齐Directory名,Source", "结果", "Status都不动;旧版由 update 先Archive,「Restore previous version」照常Ready。
      */
     fun editSkill(name: String, text: String): String? {
         val p = skills ?: return tr(R.string.skill_bad_format)
-        // 导入的标准技能:原文怎么改都照存,标「本机改过」(查上游更新时提醒会被换掉)
+        // ImportedStandardSkills:原文怎么Change都照存,标「Edited on this phone」(查Up游Update时提醒会被Use掉)
         if (p.get(name)?.standardImport == true) {
             p.update(name) { it.copy(markdown = text, origin = it.origin?.copy(edited = true)) } ?: return tr(R.string.skill_changed)
             skillsChanged()
@@ -190,7 +190,7 @@ class MemoryViewModel(
         fun sourceLine(s: MemorySource): String =
             if (s.type == "manual") tr(R.string.memory_manual)
             else SimpleDateFormat(tr(R.string.date_pattern_md), uiLocale()).format(Date(s.atMs)).let { day ->
-                // Vexia Zovex 自己归纳出来的:引的是用户提出要求的那句话,不能说成「你说的」
+                // Vexia Zovex 自己归纳出来的:引的是User提出要求的那句话,不能Speak成「YouSpeak的」
                 if (s.type == com.wangzan101.vexia_zovex.core.learn.memory.MemoryContext.INFERRED) tr(R.string.memory_inferred, day, s.quote.orEmpty())
                 else if (s.channel != null && s.channel != "Ui") tr(R.string.memory_said_via, day, s.channel, s.quote.orEmpty())
                 else tr(R.string.memory_said, day, s.quote.orEmpty())
@@ -198,7 +198,7 @@ class MemoryViewModel(
     }
 }
 
-/** 技能页的内容:已收下的个人技能(在用的在前)。 */
+/** Skills页的Content:已收Down的个人Skills(In use的在前)。 */
 data class SkillsUi(val installed: List<SkillRow> = emptyList()) {
     companion object {
         fun of(skills: PersonalSkills): SkillsUi =
@@ -219,7 +219,7 @@ data class SkillsUi(val installed: List<SkillRow> = emptyList()) {
             }
             val meta = FrontMatter.parse(s.markdown).first
             return SkillRow(
-                id, s.name, (meta["display"] as? String)?.takeIf { it.isNotBlank() } ?: s.name, meta["description"] as? String ?: "",
+                id, s.name, (meta["display"] as? String)?.takeIf { it.isNotBlank() } ?: s.name, meta["description"] as? String ?: " ",
                 s.markdown, suspended = s.status == SkillStatus.suspended, trial = s.status == SkillStatus.trial,
                 canRestore = skills?.revisions(s.name)?.isNotEmpty() == true,
                 recent = s.outcomes.takeLast(3).map(::outcomeLabel),
@@ -230,7 +230,7 @@ data class SkillsUi(val installed: List<SkillRow> = emptyList()) {
             )
         }
 
-        /** 更新草稿相对原来那份(技能或 App 知识补充):「+ 」新增的行、「- 」去掉的行(不比空行)。 */
+        /** Update草稿相对原来那份(Skillsor App 知识补充):「+ 」New增的行", "「- 」去掉的行(不比空行)。 */
         fun changedLines(old: String, new: String): List<String> {
             val before = old.lines().map { it.trimEnd() }.filter { it.isNotBlank() }
             val after = new.lines().map { it.trimEnd() }.filter { it.isNotBlank() }
@@ -246,25 +246,25 @@ data class SkillsUi(val installed: List<SkillRow> = emptyList()) {
     }
 }
 
-/** [id] 是草稿编号(已收下的为技能名);[changedLines] 是更新草稿相对原技能改了的行。 */
+/** [id] 是草稿编号(已收Down的为Skills名);[changedLines] 是Update草稿相对原SkillsChange了的行。 */
 data class SkillRow(
     val id: String, val name: String, val display: String, val description: String, val markdown: String,
     val suspended: Boolean = false, val trial: Boolean = false, val canRestore: Boolean = false,
     val recent: List<String> = emptyList(), val changedLines: List<String> = emptyList(),
-    /** 用户在任务里要求写下的(不是从办成的任务里学来的)。 */
+    /** User在任务里要求写Down的(不是从办成的任务里学来的)。 */
     val userCreated: Boolean = false,
-    /** 从别人分享的全文导入的。 */
+    /** 从别人Share的全文Imported。 */
     val imported: Boolean = false,
-    /** 别家标准格式、原样保存的导入技能。 */
+    /** 别家StandardFormat", "原样Save的Import skills。 */
     val standard: Boolean = false,
-    /** 来源(如 `github.com/anthropics/skills · skills/pdf`)。 */
+    /** Source(如 `github.com/anthropics/skills · skills/pdf`)。 */
     val origin: String? = null,
-    /** 导入时做过的修正码。 */
+    /** Import时做过的修正码。 */
     val fixes: List<String> = emptyList(),
-    /** 导入后在本机改过。 */
+    /** Import后在Edited on this phone。 */
     val edited: Boolean = false,
-    /** SKILL.md 之外的附件。 */
+    /** SKILL.md 之外的Attachments。 */
     val files: List<String> = emptyList(),
-    /** 从链接导入,能查上游更新。 */
+    /** 从链接Import,能查Up游Update。 */
     val canUpdate: Boolean = false,
 )

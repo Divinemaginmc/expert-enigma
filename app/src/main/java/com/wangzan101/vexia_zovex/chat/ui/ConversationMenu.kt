@@ -56,13 +56,13 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** 长按菜单摆在哪:抬起的那一行的顶边(可能为了放下菜单挪过)、菜单的顶边、菜单是不是在那一行上面。 */
+/** Long-pressingMenu摆在哪:抬起的那一行的顶边(可能为了放DownMenu挪过)", "Menu的顶边", "Menu是不是在那一行Up面。 */
 internal data class MenuPlacement(val rowTop: Float, val menuTop: Float, val above: Boolean)
 
 /**
- * 长按菜单的位置。[top]、[bottom] 是能放东西的上下边(去掉状态栏、导航栏、键盘)。
- * 那一行先挪进这个范围;下面放得下菜单就放下面,不然上面放得下就放上面;两边都放不下(键盘占了大半屏)时把那一行往上挪,
- * 菜单接在它下面,还不够就让那一行顶到最上面。
+ * Long-pressingMenu的Location。[top]", "[bottom] 是能放东西的UpDown边(去掉Status栏", "导航栏", "键盘)。
+ * 那一行先挪进这个范围;Down面放得DownMenu就放Down面,不然Up面放得Down就放Up面;两边都放不Down(键盘占了Large半屏)时把那一行往Up挪,
+ * Menu接在它Down面,还不够就让那一行顶到最Up面。
  */
 internal fun placeMenu(rowTop: Float, rowHeight: Float, menuHeight: Float, gap: Float, top: Float, bottom: Float): MenuPlacement {
     val row = rowTop.coerceIn(top, max(top, bottom - rowHeight))
@@ -73,9 +73,9 @@ internal fun placeMenu(rowTop: Float, rowHeight: Float, menuHeight: Float, gap: 
 }
 
 /**
- * 侧栏里长按一条对话后的菜单(见 [LongPressMenu]):那一行抬起成一张白卡,菜单里是置顶 / 取消置顶、
- * 归档 / 取消归档、改名、红字删除。归档了的对话不在主列表里,没有置顶可谈;还没存过的草稿和正在跑任务的不能归档。
- * [bounds] 是那一行在窗口里的位置和大小。
+ * Sidebar里Long-pressing一条Conversations后的Menu(见 [LongPressMenu]):那一行抬起成一张白卡,Menu里是Pin / Unpin", "
+ * Archive / Unarchive", "Rename chat", "红字Delete。Archive了的Conversations不在主列表里,NonePin可谈;还没存过的草稿和正在跑任务的不能Archive。
+ * [bounds] 是那一行在窗口里的Location和LargeSmall。
  */
 @Composable
 internal fun ConversationMenu(
@@ -112,7 +112,7 @@ internal fun ConversationMenu(
     ) { LiftedRow(item) }
 }
 
-/** 长按侧栏项目分组头后的菜单:在项目里新对话、重命名、环境变量、打开终端、删除项目。 */
+/** Long-pressingSidebarProject分组头后的Menu:New chat in project", "重命名", "Environment variables", "Open terminal", "DeleteProject。 */
 @Composable
 internal fun ProjectMenu(
     project: Project,
@@ -152,15 +152,15 @@ internal fun ProjectMenu(
     }
 }
 
-/** 长按菜单里的一项:文字、右边的图标、测试标签、颜色(为 null 是正文色)。 */
+/** Long-pressingMenu里的一项:Text", "Right边的图标", "Test标签", "颜色(为 null 是正文色)。 */
 internal class MenuEntry(val text: String, val icon: ImageVector, val tag: String, val color: Color? = null, val onClick: () -> Unit)
 
 /**
- * 长按某样东西后原地弹出的菜单(侧栏里的对话、对话页里的消息共用):后面整屏变暗(安卓 12 起还模糊,由外面给后面的内容加,见 [MenuBlur]),
- * 那样东西原地「抬起」([lifted],自己画成白卡之类,略微放大),下面(放不下就上面)一张窄一点的白卡列出 [entries],文字在左、图标在右。
- * 点外面、按返回都收起。[progress] 是出现的进度(0 到 1),外面按关没关动画决定是动着过去还是直接到位;
- * 只在绘制、摆放时读,动画时不重组。[bounds] 是那样东西在窗口里的位置和大小:抬起的那张和它一样宽,高按自己的内容,
- * 最高半屏(很长的回答只抬起开头那一截,由 [lifted] 自己裁掉)。[alignEnd] 时菜单和它的右边对齐(用户自己的话靠右)。
+ * Long-pressing某样东西后原地弹出的Menu(Sidebar里的Conversations", "Conversations页里的Messages共用):后面整屏变暗(安卓 12 起还Blur,由外面给后面的Content加,见 [MenuBlur]),
+ * 那样东西原地「抬起」([lifted],自己画成白卡之类,略微放Large),Down面(放不Down就Up面)一张窄一点的白卡列出 [entries],Text在Left", "图标在Right。
+ * 点外面", "按Back都Collapse。[progress] 是出现的进度(0 到 1),外面按关没关动画决定是动着过去还是直接到位;
+ * 只在绘制", "摆放时读,动画时不重组。[bounds] 是那样东西在窗口里的Location和LargeSmall:抬起的那张和它一样宽,High按自己的Content,
+ * Maximum半屏(很长的Answer只抬起开头那一截,由 [lifted] 自己裁掉)。[alignEnd] 时Menu和它的Right边对齐(User自己的话靠Right)。
  */
 @Composable
 internal fun LongPressMenu(
@@ -177,7 +177,7 @@ internal fun LongPressMenu(
     val insets = WindowInsets.safeDrawing
     val view = LocalView.current
     val close = stringResource(R.string.collapse)
-    // 能模糊时后面已经糊了,暗一点就够;不能模糊时只靠变暗把后面压下去
+    // 能Blur时后面已经糊了,暗一点就够;不能Blur时只靠变暗把后面压Down去
     val dim = c.floatShadow.copy(alpha = if (GlassBlurSupported) 0.16f else 0.32f)
     BackHandler(onBack = onDismiss)
     Layout(
@@ -207,7 +207,7 @@ internal fun LongPressMenu(
         val menuW = min(MenuWidth.roundToPx(), w).coerceAtLeast(0)
         val menu = measurables[1].measure(Constraints(minWidth = menuW, maxWidth = menuW, maxHeight = h))
         layout(w, h) {
-            // 那一行的位置是窗口坐标;这一层不一定从窗口左上角开始(没有铺到系统栏底下时)
+            // 那一行的Location是窗口坐标;这一层不一定从窗口LeftUp角From(None铺到系统栏底Down时)
             val origin = coordinates?.positionInWindow() ?: Offset.Zero
             val top = max(0f, insets.getTop(this@Layout) - origin.y)
             val bottom = min(h.toFloat(), view.rootView.height - insets.getBottom(this@Layout) - origin.y)
@@ -229,7 +229,7 @@ internal fun LongPressMenu(
     }
 }
 
-/** 抬起的那一行:和侧栏里那一行一样的内容,换成白底圆角、带阴影。 */
+/** 抬起的那一行:和Sidebar里那一行一样的Content,Use成白底圆角", "带阴影。 */
 @Composable
 private fun LiftedRow(item: DrawerConversation) {
     val c = VexiaZovexTheme.colors
@@ -274,7 +274,7 @@ private fun MenuDivider(color: Color) {
     Box(Modifier.fillMaxWidth().height(0.5.dp).background(color))
 }
 
-/** 菜单出现时后面那层内容模糊到多少(安卓 12 起)。 */
+/** Menu出现时后面那层ContentBlur到多少(安卓 12 起)。 */
 internal val MenuBlur = 14.dp
 private val MenuWidth = 220.dp
 private val MenuGap = 8.dp

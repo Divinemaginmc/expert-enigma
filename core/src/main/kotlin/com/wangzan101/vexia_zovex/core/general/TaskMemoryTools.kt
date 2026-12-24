@@ -36,7 +36,7 @@ private val TASK_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-
 
 private fun taskTime(ms: Long, zone: ZoneId): String = TASK_TIME.format(Instant.ofEpochMilli(ms).atZone(zone))
 
-/** 跨会话任务摘要的索引 / 时间线 / 单步原文,三层分开给,默认不把全量塞进上下文。 */
+/** 跨会话任务摘要的索引 / Time线 / 单步原文,三层分开给,Default不把全量塞进Context。 */
 internal object TaskMemorySearch : AgentTool {
     override val verb = Verb.TaskMemorySearch
     override val risk = Risk.Read
@@ -52,7 +52,7 @@ internal object TaskMemorySearch : AgentTool {
     override fun available(ctx: ToolContext) = ctx.config.taskMemory != null
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val query = a.str("query", max = 100) ?: ""
+        val query = a.str("query", max = 100) ?: " "
         val app = a.str("app", max = 200)
         val since = a.str("since", max = 10)?.let { s ->
             try { LocalDate.parse(s.trim()).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() }
@@ -75,7 +75,7 @@ internal object TaskMemorySearch : AgentTool {
     }
 }
 
-/** 选中一条任务摘要后,读它的时间线(只给每一步的标签,不给原文)。 */
+/** 选Medium一条任务摘要后,读它的Time线(只给每一步的标签,不给原文)。 */
 internal object TaskMemoryTimeline : AgentTool {
     override val verb = Verb.TaskMemoryTimeline
     override val risk = Risk.Read
@@ -102,7 +102,7 @@ internal object TaskMemoryTimeline : AgentTool {
     }
 }
 
-/** 时间线里的一步读原文:那一步读到的屏/页/命令输出(截短、已脱敏)。 */
+/** Time线里的一步读原文:那一步读到的屏/页/命令Output(截短", "已脱敏)。 */
 internal object TaskMemoryStepRead : AgentTool {
     override val verb = Verb.TaskMemoryStep
     override val risk = Risk.Read

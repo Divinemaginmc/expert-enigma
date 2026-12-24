@@ -92,15 +92,15 @@ val BROWSER_LOGIN_LEGEND: String get() = tr(R.string.browser_login_legend)
 val BROWSER_ADD_HINT: String get() = tr(R.string.browser_add_hint)
 private const val COLUMNS = 4
 
-/** 起始页上最多列出几条书签,更多的在「全部」里。 */
+/** Start pageUp最多列出几条Bookmarks,More的在「All」里。 */
 private const val MAX_BOOKMARKS = 5
 
 /**
- * 浏览器的起始页:顶栏是返回、下载、更多和「浏览器」;一个大搜索框(用 [engine] 搜索,下面一行小字点开换引擎、加自己的引擎),
- * 输入时下面是联想(先是搜这句话或打开这个网址,再是最近打开里对得上的);
- * 「常用网站」一行四个(图标、名字,登录着的带小绿点,最后一格「＋」),「整理」或长按进整理(图标轻轻抖,× 移除,「完成」退出);
- * 「书签」最近加入的几条,「全部」打开书签页;
- * 「最近打开」最近 10 条(右边是时间,标题右边「全部」打开完整历史)。整理和输入中按返回先退出它们。
+ * Browser的Start page:顶栏是Back", "Download", "More和「Browser」;一个LargeSearch框(用 [engine] Search,Down面一行Small字点开Use引擎", "加自己的引擎),
+ * Input时Down面是联Think(先是搜这句话orOpen这个URL,再是Recently opened里对得Up的);
+ * 「Favorites」一行四个(图标", "Name,Sign in着的带Small绿点,Last一格「＋」),「Edit」orLong-pressing进Edit(图标轻轻抖,× Remove,「Done」退出);
+ * 「Bookmarks」Recent加入的几条,「All」OpenBookmarks页;
+ * 「Recently opened」Recent 10 条(Right边是Time,TitleRight边「All」Open完整历史)。Edit和InputMedium按Back先退出它们。
  */
 @Composable
 fun BrowserStart(
@@ -129,12 +129,12 @@ fun BrowserStart(
     now: Long = System.currentTimeMillis(),
 ) {
     val c = VexiaZovexTheme.colors
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf(" ") }
     var editing by rememberSaveable { mutableStateOf(false) }
     var pickingEngine by rememberSaveable { mutableStateOf(false) }
     var addingEngine by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = editing || query.isNotEmpty()) {
-        if (editing) editing = false else query = ""
+        if (editing) editing = false else query = " "
     }
     Column(Modifier.fillMaxSize()) {
         if (editing) {
@@ -163,7 +163,7 @@ fun BrowserStart(
                 BigSearchField(query, { query = it }, onGo = {
                     if (query.isNotBlank()) {
                         val q = query
-                        query = ""
+                        query = " "
                         onSubmit(q)
                     }
                 })
@@ -179,7 +179,7 @@ fun BrowserStart(
                 } else {
                     val suggestions = remember(query, recent, engine) { StartPageModel.suggestions(query, recent, engine) }
                     SuggestionCard(suggestions, face) { s ->
-                        query = ""
+                        query = " "
                         onOpenUrl(s.url)
                     }
                     Caption(tr(R.string.browser_typing_note, engine.displayName))
@@ -205,7 +205,7 @@ fun BrowserStart(
     }
 }
 
-/** 大搜索框:52 高的白色胶囊,聚焦时一圈强调色;键盘上是「前往」。 */
+/** LargeSearch框:52 High的白色胶囊,聚焦时一圈Accent color;键盘Up是「前往」。 */
 @Composable
 private fun BigSearchField(value: String, onChange: (String) -> Unit, onGo: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -232,7 +232,7 @@ private fun BigSearchField(value: String, onChange: (String) -> Unit, onGo: () -
         }
         if (value.isNotEmpty()) {
             Box(
-                Modifier.size(36.dp).clip(CircleShape).clickable(onClickLabel = tr(R.string.browser_clear_input), role = Role.Button) { onChange("") },
+                Modifier.size(36.dp).clip(CircleShape).clickable(onClickLabel = tr(R.string.browser_clear_input), role = Role.Button) { onChange(" ") },
                 contentAlignment = Alignment.Center,
             ) { Icon(VexiaZovexIcons.Close, tr(R.string.browser_clear_input), Modifier.size(16.dp), tint = c.ink3) }
         }
@@ -248,7 +248,7 @@ private fun Caption(text: String) {
     )
 }
 
-/** 搜索框下的一行小字「用必应搜索」:点一下换搜索引擎。 */
+/** Search框Down的一行Small字「用BingSearch」:TappingUseSearch engine。 */
 @Composable
 private fun EngineNote(engine: SearchEngineSpec, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -261,7 +261,7 @@ private fun EngineNote(engine: SearchEngineSpec, onClick: () -> Unit) {
     )
 }
 
-/** 换搜索引擎的弹窗:内置和自定义的排成一列单选项,选中就收起;下面可以再加一个,自定义的能删。 */
+/** UseSearch engine的弹窗:Built in和Custom的排成一列单选项,选Medium就Collapse;Down面可以再加一个,Custom的能删。 */
 @Composable
 private fun EnginePicker(
     engine: SearchEngineSpec,
@@ -303,12 +303,12 @@ private fun EnginePicker(
     )
 }
 
-/** 加自定义搜索引擎:名字和一个用 %s 代表搜索词的网址模板;不合法时提示,不收起。 */
+/** 加Custom search engine:Name和一个用 %s 代表Search词的URL模板;不合法时Notes,不Collapse。 */
 @Composable
 private fun CustomEngineDialog(onSave: (CustomSearchEngine) -> Unit, onDismiss: () -> Unit) {
     val c = VexiaZovexTheme.colors
-    var name by rememberSaveable { mutableStateOf("") }
-    var url by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf(" ") }
+    var url by rememberSaveable { mutableStateOf(" ") }
     var invalid by rememberSaveable { mutableStateOf(false) }
     VexiaZovexDialog(
         onDismissRequest = onDismiss,
@@ -341,7 +341,7 @@ private fun CustomEngineDialog(onSave: (CustomSearchEngine) -> Unit, onDismiss: 
     )
 }
 
-/** 分组标题,右边可带一个小字链接([action])。 */
+/** 分组Title,Right边可带一个Small字链接([action])。 */
 @Composable
 private fun SectionHeader(title: String, action: String? = null, onAction: () -> Unit = {}) {
     val c = VexiaZovexTheme.colors
@@ -365,7 +365,7 @@ private fun Legend(text: String, dot: Boolean) {
     }
 }
 
-/** 常用网站一行四格;[onAdd] 不为 null 时最后一格是「＋」。 */
+/** Favorites一行四格;[onAdd] 不为 null 时Last一格是「＋」。 */
 @Composable
 private fun SiteGrid(
     sites: List<FavoriteSite>,
@@ -478,7 +478,7 @@ private fun RecentCard(recent: List<RecentItem>, face: (String) -> SiteFace, now
     }
 }
 
-/** 起始页上的书签:最近加入的至多 [MAX_BOOKMARKS] 条;没有时说明怎么加。 */
+/** Start pageUp的Bookmarks:Recent加入的至多 [MAX_BOOKMARKS] 条;None时Speak明怎么加。 */
 @Composable
 private fun BookmarkCard(bookmarks: List<PageBookmark>, face: (String) -> SiteFace, onOpen: (PageBookmark) -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -518,7 +518,7 @@ private fun SuggestionCard(list: List<Suggestion>, face: (String) -> SiteFace, o
     }
 }
 
-/** 起始页上的一行:左边 28 的小图标,标题(一行)和小字,右边可放时间。 */
+/** Start pageUp的一行:Left边 28 的Small图标,Title(一行)和Small字,Right边可放Time。 */
 @Composable
 internal fun SmallRow(
     title: String,

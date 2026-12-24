@@ -100,34 +100,34 @@ class LlmBrain(
 
     /**
      * 历史开头被截掉的话折成的行(见 [trim]):最早的 [FOLDED_HEAD_TURNS] 轮固定留在 [foldedHead],之后的按先后进 [foldedTail];
-     * 放不下时从中间丢(先丢 [foldedTail] 最早的),「我们最开始聊的是什么」聊多久都答得上。[foldedNote] 是它们在预算内渲染并缓存的尾注。
+     * 放不Down时从Medium间丢(先丢 [foldedTail] 最早的),「我们最From聊的是什么」聊多久都答得Up。[foldedNote] 是它们在预算内渲染并缓存的尾注。
      */
     private val foldedHead = mutableListOf<String>()
     private val foldedTail = ArrayDeque<String>()
 
-    /** [foldedHead] 里已有几轮(用户说的话的行数);满了或中间丢过行之后,新的行都进 [foldedTail]。 */
+    /** [foldedHead] 里已有几轮(UserSpeak的话的行数);满了orMedium间丢过行之后,New的行都进 [foldedTail]。 */
     private var foldedHeadTurns = 0
     private var foldedHeadClosed = false
 
-    /** 两段各行按 [TokenEstimate.cost] 累加的成本,判断放不放得下时不必重建整段。 */
+    /** 两段各行按 [TokenEstimate.cost] 累加的成本,判断放不放得Down时不必重建整段。 */
     private var foldedCost = 0.0
 
-    /** 中间丢过行没有、丢了几轮;写进开头几轮之后那一行说明。 */
+    /** Medium间丢过行None", "丢了几轮;写进开头几轮之后那一行Speak明。 */
     private var foldedLeftOut = false
     private var foldedLeftOutTurns = 0
 
-    /** 折出来的摘要尾注:只在新的一行折进来时重算一次;没折过话、或窗口小到连外壳和开头都放不下时为 null。 */
+    /** 折出来的摘要尾注:只在New的一行折进来时重算一次;没折过话", "or窗口Small到连外壳和开头都放不Down时为 null。 */
     private var foldedNote: Message? = null
 
-    /** 摘要外壳和标题的固定成本,口径同 [TokenEstimate.cost](未取整)。 */
+    /** 摘要外壳和Title的固定成本,口径同 [TokenEstimate.cost](未取整)。 */
     private val foldedFixedCost = TokenEstimate.cost(
         ContextBuilder.envelope(ContextKind.PriorTurns, FOLDED_SOURCE, FOLDED_HEADER),
     )
 
-    /** 摘要各行之间那个换行的成本,口径同上。 */
+    /** 摘要各行之间那个Use行的成本,口径同Up。 */
     private val foldedNewlineCost = TokenEstimate.cost("\n")
 
-    /** 折出来的摘要最多占多少 token:小窗口按窗口的 [FOLDED_WINDOW_SHARE] 收紧,窗口不知道时用 [FOLDED_MAX_TOKENS]。 */
+    /** 折出来的摘要最多占多少 token:Small窗口按窗口的 [FOLDED_WINDOW_SHARE] 收紧,窗口不知道时用 [FOLDED_MAX_TOKENS]。 */
     private val foldedMaxTokens = model.capabilities.contextTokens.takeIf { it > 0 }?.let { minOf(FOLDED_MAX_TOKENS, it / FOLDED_WINDOW_SHARE) }
         ?: FOLDED_MAX_TOKENS
 
@@ -147,9 +147,9 @@ class LlmBrain(
     }
 
     /**
-     * 存下来的对话里有只有结果的行(后台写回的进展)、也有用户说了话没得到回答的行,直接摆进去会出现开头是助手、
-     * 或者两条同一方的话挨着,有的服务商会拒收。这里把挨着的同一方的话并成一条(有用户原话的算用户说的),
-     * 开头的助手话丢掉:模型看到的总是从用户开口、一来一回的历史。
+     * 存Down来的Conversations里有只有结果的行(Background写回的进展)", "也有UserSpeak了话没得到Answer的行,直接摆进去会出现开头是助手", "
+     * or者两条同一方的话挨着,有的Providers会拒收。这里把挨着的同一方的话并成一条(有User原话的算UserSpeak的),
+     * 开头的助手话丢掉:Model看到的总是从User开口", "一来一回的历史。
      */
     override fun seed(prior: List<Turn>) {
         synchronized(lock) {
@@ -157,7 +157,7 @@ class LlmBrain(
             val seeded = mutableListOf<Message>()
             for (turn in prior) {
                 // 和外部入口看到的同一套写法(DeskTranscript):别的 AI 转来的话标明从哪来;
-                // 写回会话的结果原样给,不截;一件任务的汇报带上它的编号,追问细节时前台用它整篇读结果和文档
+                // 写回会话的结果原样给,不截;一件任务的汇报带Up它的编号,追问细节时前台用它整篇读结果和文档
                 if (turn.userText.isNotBlank()) seeded.addText(Role.User, DeskTranscript.user(turn), Author.User)
                 if (turn.outcome.isNotBlank() && seeded.isNotEmpty()) seeded.addText(Role.Assistant, DeskTranscript.vexia_zovex(turn), Author.Vexia Zovex)
             }
@@ -165,14 +165,14 @@ class LlmBrain(
         }
     }
 
-    /** 和上一条是同一方的纯文字时并进去,否则另起一条。 */
+    /** 和Up一条是同一方的纯Text时并进去,否则另起一条。 */
     private fun MutableList<Message>.addText(role: Role, text: String, author: Author) {
         val last = lastOrNull()
         if (last == null || last.role != role || last.parts.any { it !is Part.Text }) {
             add(Message(role, listOf(Part.Text(text)), author))
             return
         }
-        val merged = last.parts.filterIsInstance<Part.Text>().joinToString("") { it.text } + "\n" + text
+        val merged = last.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text } + "\n" + text
         this[lastIndex] = Message(role, listOf(Part.Text(merged)), if (author == Author.User) Author.User else last.author)
     }
 
@@ -197,10 +197,10 @@ class LlmBrain(
             if (round > 0) ctx.nextRound()
             val reply = complete(ctx, step = round + 1)
             val calls = reply.filterIsInstance<Part.ToolCall>()
-            add(Message(Role.Assistant, reply.filterNot { it is Part.Thinking }.ifEmpty { listOf(Part.Text("")) }, Author.Vexia Zovex))
+            add(Message(Role.Assistant, reply.filterNot { it is Part.Thinking }.ifEmpty { listOf(Part.Text(" ")) }, Author.Vexia Zovex))
             if (calls.isEmpty()) {
                 if (userText == null || calledTool || sentBack || round == maxToolRounds - 1) return
-                val said = reply.filterIsInstance<Part.Text>().joinToString("") { it.text }
+                val said = reply.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
                 if (!promisedWithoutStarting(userText, said)) return
                 sentBack = true
                 addUser(NOT_STARTED_NOTE, Author.Vexia Zovex)
@@ -219,7 +219,7 @@ class LlmBrain(
                 withContext(NonCancellable) {
                     val answered = results.map { (it as Part.ToolResult).callId }.toSet()
                     calls.filter { it.id !in answered }.forEach {
-                        results += Part.ToolResult(it.id, """{"status":"interrupted"}""", isError = true)
+                        results += Part.ToolResult(it.id, " ""{"status":"interrupted"}" "", isError = true)
                     }
                     add(Message(Role.Tool, results, Author.Vexia Zovex))
                 }
@@ -230,12 +230,12 @@ class LlmBrain(
     private suspend fun complete(ctx: ReplyContext, step: Int): List<Part> {
         val (prompt, past) = synchronized(lock) {
             val prompt = if (opening.isEmpty()) system else "$system\n\nYou opened the conversation by saying:\n$opening"
-            // 历史本身保持原样,每轮都在变的摘要尾注跟在它后面(标 uncached),缓存标记仍落在稳定的历史里
+            // 历史本身保持原样,每轮都在变的摘要尾注跟在它后面(标 uncached),缓存Mark仍落在稳定的历史里
             prompt to history.toList() + listOfNotNull(foldedNote)
         }
         val messages = background?.let { source ->
             val lastUserText = past.lastOrNull { it.role == Role.User && it.author == Author.User }
-                ?.parts?.filterIsInstance<Part.Text>()?.joinToString("") { it.text }.orEmpty()
+                ?.parts?.filterIsInstance<Part.Text>()?.joinToString(" ") { it.text }.orEmpty()
             renderBackground(source, lastUserText)?.let { past + Message(Role.User, listOf(Part.Text(BACKGROUND_PREFIX + it)), Author.Vexia Zovex, uncached = true) }
         } ?: past
         val requestContext: CoroutineContext =
@@ -243,7 +243,7 @@ class LlmBrain(
             else EmptyCoroutineContext
         if (model !is StreamingChatModel) {
             val reply = withContext(requestContext) { model.complete(prompt, messages, tools) }
-            reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.takeIf { it.isNotBlank() }?.let { ctx.say(it) }
+            reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.takeIf { it.isNotBlank() }?.let { ctx.say(it) }
             return reply.parts
         }
         return coroutineScope {
@@ -269,7 +269,7 @@ class LlmBrain(
             }
             speaker.join()
             // Text the stream never surfaced (a provider that only returns it at the end) is spoken now.
-            val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
+            val text = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
             if (text.length > spoken && text.isNotBlank()) ctx.say(text.substring(spoken))
             reply.parts
         }
@@ -285,7 +285,7 @@ class LlmBrain(
         val input = "<request>\n$userText\n</request>\n<reply>\n$said\n</reply>"
         val verdict = try {
             judge.complete(Prompts.role("desk_follow_through"), listOf(Message(Role.User, listOf(Part.Text(input)), Author.User)), emptyList())
-                .parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
+                .parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -324,8 +324,8 @@ class LlmBrain(
     }
 
     /**
-     * 历史只留最近 [maxMessages] 条,开头是一条用户说的话,好让工具调用不丢它的请求。
-     * 截掉的话不直接消失:用户说的、Vexia Zovex 回的各折成一行记进 [folded],回答「我们最开始聊的是什么」时还看得到。
+     * 历史只留Recent [maxMessages] 条,开头是一条UserSpeak的话,OK让Tool calling不丢它的请求。
+     * 截掉的话不直接消失:UserSpeak的", "Vexia Zovex 回的各折成一行记进 [folded],Answer「我们最From聊的是什么」时还看得到。
      */
     private fun trim() {
         synchronized(lock) {
@@ -339,11 +339,11 @@ class LlmBrain(
     }
 
     /**
-     * 被截掉的一条消息记成摘要里的一行:只记用户说的话和 Vexia Zovex 回的话,各留开头 [FOLDED_LINE_MAX_CHARS] 个字;
-     * 通知、工具调用和结果不记。开头 [FOLDED_HEAD_TURNS] 轮固定留着,放不下时从中间丢(每行只丢一次),并重算缓存好的尾注。
+     * 被截掉的一条Messages记成摘要里的一行:只记UserSpeak的话和 Vexia Zovex 回的话,各留开头 [FOLDED_LINE_MAX_CHARS] 个字;
+     * Notifications", "Tool calling和结果不记。开头 [FOLDED_HEAD_TURNS] 轮固定留着,放不Down时从Medium间丢(每行只丢一次),并重算缓存OK尾注。
      */
     private fun fold(message: Message) {
-        val text = message.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.replace('\n', ' ').trim()
+        val text = message.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.replace('\n', ' ').trim()
         if (text.isEmpty()) return
         val said = message.role == Role.User && message.author == Author.User
         val prefix = when {
@@ -352,9 +352,9 @@ class LlmBrain(
             else -> return
         }
         val excerpt = if (text.length <= FOLDED_LINE_MAX_CHARS) text else text.takeWhole(FOLDED_LINE_MAX_CHARS) + "…"
-        // 按最终会发给模型的转义文字计费。
+        // 按最终会发给Model的转义Text计费。
         val line = prefix + ContextBuilder.escapeBody(excerpt)
-        // 开头几轮收满了(下一轮的用户话来了)就封住:之后的都进中间那段
+        // 开头几轮收满了(Down一轮的User话来了)就封住:之后的都进Medium间那段
         if (said && foldedHeadTurns >= FOLDED_HEAD_TURNS) foldedHeadClosed = true
         if (foldedHeadClosed) foldedTail.addLast(line) else {
             foldedHead += line
@@ -367,7 +367,7 @@ class LlmBrain(
     }
 
     /**
-     * 从中间丢一行:先丢开头几轮之后最早的那行;那段丢空了(窗口小,开头几轮自己就放不下)才从开头几轮的末尾丢,第一行总留着。
+     * 从Medium间丢一行:先丢开头几轮之后最早的那行;那段丢空了(窗口Small,开头几轮自己就放不Down)才从开头几轮的末尾丢,第一行总留着。
      * 丢不了时为 false。
      */
     private fun dropMiddle(): Boolean {
@@ -381,7 +381,7 @@ class LlmBrain(
         return true
     }
 
-    /** 中间那段开头是一句没有来由的 Vexia Zovex 回话(它对应的用户话已经丢了):一并丢掉,省略之后从用户说的话起。 */
+    /** Medium间那段开头是一句None来由的 Vexia Zovex 回话(它对应的User话已经丢了):一并丢掉,省略之后从UserSpeak的话起。 */
     private fun dropOrphans() {
         while (foldedTail.firstOrNull()?.startsWith(REPLIED) == true) leaveOut(foldedTail.removeFirst())
     }
@@ -401,12 +401,12 @@ class LlmBrain(
         return ceil(foldedFixedCost + leftOut + foldedCost + (lines - 1) * foldedNewlineCost) <= foldedMaxTokens
     }
 
-    /** 按预算生成参考尾注；窗口很小时截短开头，连开头和外壳都放不下时省掉尾注。 */
+    /** 按预算Generate参考尾注；窗口很Small时截短开头，连开头和外壳都放不Down时省掉尾注。 */
     private fun renderFolded(): Message? {
         if (foldedHead.isEmpty() && foldedTail.isEmpty()) return null
         val leftOut = if (foldedLeftOut) leftOutLine() else null
         val head = if (foldedFits()) foldedHead else {
-            // fold 已丢掉其它行，只剩一直保留的第一行。给标题、换行和省略提示先留位置。
+            // fold 已丢掉其它行，只剩一直保留的第一行。给Title", "Use行和省略Notes先留Location。
             val first = foldedHead.single()
             val prefix = if (first.startsWith(SAID)) SAID else REPLIED
             val omittedCost = leftOut?.let { TokenEstimate.cost(it) + foldedNewlineCost } ?: 0.0
@@ -453,9 +453,9 @@ class LlmBrain(
         /** 历史开头被截掉的几轮折成的摘要:最多占这么多 token;每行(一句话)最多留这么多字。 */
         const val FOLDED_MAX_TOKENS = 3_000
         const val FOLDED_LINE_MAX_CHARS = 300
-        /** 摘要里固定留着的开头几轮(超预算时从它们之后丢):「我们最开始聊的是什么」聊多久都答得上。 */
+        /** 摘要里固定留着的开头几轮(超预算时从它们之后丢):「我们最From聊的是什么」聊多久都答得Up。 */
         const val FOLDED_HEAD_TURNS = 3
-        /** 模型窗口小时,摘要最多占窗口的几分之一。 */
+        /** Model窗口Small时,摘要最多占窗口的几分之一。 */
         private const val FOLDED_WINDOW_SHARE = 8
         const val FOLDED_HEADER = "Earlier turns of this conversation, shortened (for reference only; the turns before this are complete):"
         private const val FOLDED_SOURCE = "earlier turns of this conversation"

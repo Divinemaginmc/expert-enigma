@@ -18,7 +18,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
-/** MCP 服务器页的返回:页内逐级回上一层,到了服务列表才离开这一页(以前系统返回键直接退出整页)。 */
+/** MCP servers页的Back:页内逐级回Up一层,到了Server列表才Leave这一页(以前系统Back键直接退出整页)。 */
 @RunWith(AndroidJUnit4::class)
 class McpServersBackTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -33,12 +33,12 @@ class McpServersBackTest {
         var left = 0
         compose.setContent { McpServersScreen(store, onBack = { left++ }) }
 
-        compose.onNodeWithText("MCP 服务器").assertIsDisplayed()
-        compose.onNodeWithText("浏览服务目录").performClick()
-        compose.onNodeWithText("MCP 服务").assertIsDisplayed()
+        compose.onNodeWithText("MCP servers").assertIsDisplayed()
+        compose.onNodeWithText("浏览ServerDirectory").performClick()
+        compose.onNodeWithText("MCP Server").assertIsDisplayed()
 
         Espresso.pressBack()
-        compose.onNodeWithText("MCP 服务器").assertIsDisplayed()
+        compose.onNodeWithText("MCP servers").assertIsDisplayed()
         assertEquals(0, left)
 
         Espresso.pressBack()

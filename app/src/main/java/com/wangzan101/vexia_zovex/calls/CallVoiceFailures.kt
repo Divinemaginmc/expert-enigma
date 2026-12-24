@@ -3,8 +3,8 @@ package com.wangzan101.vexia_zovex.calls
 import com.wangzan101.vexia_zovex.voice.model.VoiceErrorCategory
 
 /**
- * 实时语音半路失败以后写进通话记录的原因。「模型不可用」单列(应用内通话对同一个错误提示的是「选定的语音模型不可用,
- * 请换一个模型」),这里同样指到语音模型,不说成「检查通话配置」。
+ * Realtime voice半路Error以后写进通话Records的原因。「ModelUnavailable」单列(Apply内通话对同一个错误Notes的是「选定的Speech modelsUnavailable,
+ * 请New codeModel」),这里同样指到Speech models,不Speak成「检查通话Configuring」。
  */
 internal fun voiceStopReason(kind: VolcRealtimeException.Kind): CallText = when (kind) {
     VolcRealtimeException.Kind.AUTH -> CallMsg.VOICE_AUTH_REJECTED()
@@ -23,7 +23,7 @@ internal fun voiceStopReason(category: VoiceErrorCategory): CallText = when (cat
     else -> CallMsg.VOICE_SERVICE_STOPPED()
 }
 
-/** 通话方式页「测试连接」没连上的原因;「模型不可用」同样指到语音模型,不说成「无法连接」。 */
+/** Call mode页「Test connection」没连Up的原因;「ModelUnavailable」同样指到Speech models,不Speak成「None法Connection」。 */
 internal fun voiceTestFailure(kind: VolcRealtimeException.Kind): CallText = when (kind) {
     VolcRealtimeException.Kind.AUTH -> CallMsg.VOICE_AUTH_INVALID()
     VolcRealtimeException.Kind.RATE_LIMITED -> CallMsg.VOICE_RATE_LIMITED()

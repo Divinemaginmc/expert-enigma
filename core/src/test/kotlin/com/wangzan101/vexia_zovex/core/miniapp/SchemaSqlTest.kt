@@ -8,7 +8,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-/** 建表：内部列在前、列类型映射、内部表、重复 init 不出错也不丢数据。 */
+/** 建表：内部列在前", "列类型映射", "内部表", "重复 init 不Error也不丢Data。 */
 class SchemaSqlTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -53,7 +53,7 @@ class SchemaSqlTest {
     @Test fun keywordNamesAreQuoted() = open().use { db ->
         db.exec(SchemaSql.createTable("order", TableDecl(mapOf("group" to ColumnDecl(ColType.text)))))
         db.exec("INSERT INTO \"order\" (\"group\") VALUES ('x')")
-        assertEquals(1L, db.query("SELECT _id FROM \"order\"").rows.single().single())
+        assertEquals(1L, db.query("SELECT _id FROM \"order\" ").rows.single().single())
     }
 
     @Test fun initCreatesInternalAndUserTables() = open().use { db ->
@@ -70,7 +70,7 @@ class SchemaSqlTest {
         SchemaSql.init(db, ledger)
         db.exec("INSERT INTO entries (amount, _source) VALUES (3500, 'user')")
         SchemaSql.init(db, ledger)
-        // 清单里多了一张表时，再 init 只补新表，旧表和旧数据不动
+        // 清单里多了一张表时，再 init 只补New表，旧表和旧Data不动
         SchemaSql.init(db, parseManifest(PARCEL_JSON).getOrThrow())
         assertEquals(listOf("_vexia_zovex_log", "_vexia_zovex_meta", "entries", "parcels"), db.tables())
         assertEquals(listOf(listOf<Any?>(3500L, "user")), db.query("SELECT amount, _source FROM entries").rows)

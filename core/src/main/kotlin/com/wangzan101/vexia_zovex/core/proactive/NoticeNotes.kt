@@ -17,37 +17,37 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** 校验过的一句分段归纳:[entries] 是它依据的那几段通知(这一批里的下标,至少一个),[text] 是清洗过的那句话。 */
+/** 校验过的一句分段归纳:[entries] 是它依据的那几段Notifications(这一批里的Down标,至少一个),[text] 是清洗过的那句话。 */
 data class NoteSignal(val entries: List<Int>, val text: String)
 
-/** 一句被丢掉的原因(只计数,不含内容)。 */
+/** 一句被丢掉的原因(只计数,不含Content)。 */
 enum class NoteDrop {
     /** 多出 [LearnTuning.NOTES_MAX] 的。 */
     OverLimit,
-    /** 不是对象,或没有文字。 */
+    /** 不是对象,orNoneText。 */
     Malformed,
-    /** 引用的通知 id 不在这一批里(这句里有一个就记一次)。 */
+    /** Quoted的Notifications id 不在这一批里(这句里有一个就记一次)。 */
     UnknownId,
-    /** 一个有效的通知 id 都没有:说不出依据的不要。 */
+    /** 一个有效的Notifications id 都None:Speak不出依据的不要。 */
     NoIds,
-    /** 过不了敏感信息关卡(密码、验证码、卡号之类)。 */
+    /** 过不了敏感信息关卡(Password", "CAPTCHA", "卡号之类)。 */
     Sensitive,
 }
 
 sealed interface NotesResult {
     data class Noted(val notes: List<NoteSignal>, val dropped: Map<NoteDrop, Int>) : NotesResult
-    /** [unreachable]:根本没连上模型,这一批留着;否则这一批算做过(不再发)。和 [LearnResult.Failed] 一个意思。 */
+    /** [unreachable]:根本没连UpModel,这一批留着;否则这一批算做过(不再发)。和 [LearnResult.Failed] 一个意思。 */
     data class Failed(val unreachable: Boolean = false) : NotesResult
     data object BudgetExhausted : NotesResult
 }
 
 /**
- * 当日消息归纳的第 1 级:同一个 App 的一批通知原文(最多 [LearnTuning.NOTES_BATCH_MAX] 段)→ 几句「发生了什么」。
- * 每句必须指向它依据的那几段通知(这一批里的 id),指不上的不要:上面几级(当日、周)只在这些句子上做,
- * 有依据才能回头核对。只新增句子,不改写以前的(多次改写同一段摘要会把错越传越远)。纯逻辑,模型由调用方给。
+ * 当日Messages归纳的第 1 级:同一个 App 的一批Notifications原文(最多 [LearnTuning.NOTES_BATCH_MAX] 段)→ 几句「发生了什么」。
+ * 每句必须指向它依据的那几段Notifications(这一批里的 id),指不Up的不要:Up面几级(当日", "周)只在这些句子Up做,
+ * 有依据才能回头核对。只New增句子,不Change写以前的(多次Change写同一段摘要会把错越传越远)。纯逻辑,Model由Calls方给。
  *
- * 防注入和 [NoticeLearn] 一样:只请求一次、工具列表是空的、有超时;通知文字都在 [Untrusted] 里;一批只有一个 App;
- * 回复只认结尾的那个 JSON 值([ReplyJson]),严格校验。句子里的网址、单号、电话照原样留着;
+ * 防注入和 [NoticeLearn] 一样:只请求一次", "Tools列表是空的", "有超时;NotificationsText都在 [Untrusted] 里;一批只有一个 App;
+ * Reply只认结尾的那个 JSON Value([ReplyJson]),严格校验。句子里的URL", "单号", "Phone照原样留着;
  * 过不了 [SensitiveFilter] 的整句不要。
  */
 class NoticeNotes(private val model: ChatModel, private val language: String, private val timeoutMs: Long = LearnTuning.TIMEOUT_MS) {
@@ -67,7 +67,7 @@ class NoticeNotes(private val model: ChatModel, private val language: String, pr
             currentCoroutineContext().ensureActive()
             return NotesResult.Failed(unreachable = e is ModelError.Network || e is ModelError.Proxy)
         }
-        val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
+        val text = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
         return parse(text, entries.size) ?: NotesResult.Failed()
     }
 
@@ -81,7 +81,7 @@ class NoticeNotes(private val model: ChatModel, private val language: String, pr
 
         private fun untrusted(s: String): String = Untrusted.wrap(s.replace(TAG, "(untrusted"))
 
-        /** 发给模型的输入:语言、包名,然后逐段列出(几点、群聊还是私聊是我们自己的,在不可信那一块外面)。 */
+        /** 发给Model的Input:Language", "Package名,然后逐段列出(几点", "群聊还是私聊是我们自己的,在不可信那一块外面)。 */
         fun buildInput(packageName: String, entries: List<NoticeEntry>, language: String, zone: ZoneId): String = buildString {
             appendLine("Language for notes: $language")
             appendLine("App package: $packageName")
@@ -99,8 +99,8 @@ class NoticeNotes(private val model: ChatModel, private val language: String, pr
         }.trimEnd()
 
         /**
-         * 严格读回复:结尾的那个 JSON 值得是 `{"notes":[…]}` 或直接一个数组;别的写法、超长的读不出来(null,整批算失败)。
-         * 每句:要有至少一个这一批里的通知 id、要有文字;文字清洗、截到 [LearnTuning.NOTE_MAX]。
+         * 严格读Reply:结尾的那个 JSON Value得是 `{"notes":[…]}` or直接一个数组;别的写法", "超长的读不出来(null,整批算Error)。
+         * 每句:要有至少一个这一批里的Notifications id", "要有Text;Text清洗", "截到 [LearnTuning.NOTE_MAX]。
          */
         fun parse(raw: String, entryCount: Int): NotesResult.Noted? =
             CitedLines.parse(raw, "notes", "e", entryCount, LearnTuning.NOTES_MAX, LearnTuning.NOTE_MAX)?.let { NotesResult.Noted(it.lines, it.dropped) }

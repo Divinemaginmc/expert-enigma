@@ -127,7 +127,7 @@ class PrerequisitesTest {
         )
     }
 
-    // 修复 1 M4:「需要你」提醒被用户或系统调低时提示,但不挡任务
+    // 修复 1 M4:「需要You」提醒被Useror系统调Low时Notes,但不挡任务
     @Test
     fun attentionLoweredIsAWarning() {
         val c = Prerequisites.check(ready.copy(attentionLowered = true), hasMainModel = true)
@@ -135,7 +135,7 @@ class PrerequisitesTest {
         assertTrue(c.canStartTask)
     }
 
-    // 设置首页顶上只提示要先处理的问题:通知、焦点这类偏好和提醒都不占那里,有挡任务的问题时照旧排在前面
+    // Settings首页顶Up只Notes要先处理的问题:Notifications", "焦点这类Preferences和提醒都不占那里,有挡任务的问题时照旧排在前面
     @Test
     fun headlineSkipsPreferenceWarnings() {
         val warnings = listOf(
@@ -147,7 +147,7 @@ class PrerequisitesTest {
         assertEquals(Problem.NoModel, Prerequisites.check(ready.copy(notificationsAllowed = false), hasMainModel = false).headline)
     }
 
-    // 「需要你处理」和「任务结果」两个频道各种组合:一处判断,带上是哪个被调低
+    // 「Needs you」和「Task results」两个频道各种组合:一处判断,带Up是哪个被调Low
     @Test
     fun loweredChannelCombinations() {
         fun problems(attention: Boolean, result: Boolean) =
@@ -159,7 +159,7 @@ class PrerequisitesTest {
         assertTrue(Prerequisites.check(ready.copy(resultLowered = true), hasMainModel = true).canStartTask)
     }
 
-    // 总开关关着时只报「通知未允许」,不重复提示频道
+    // 总开关关着时只报「Notifications not allowed」,不重复Notes频道
     @Test
     fun masterSwitchOffHidesChannelProblems() {
         val c = Prerequisites.check(
@@ -168,7 +168,7 @@ class PrerequisitesTest {
         assertEquals(listOf<Problem>(Problem.NotificationsOff), c.problems)
     }
 
-    // 网页、沙箱任务不需要内置助手:照样能开始,用到手机时才报 phone_unavailable;问题照样列出来提示
+    // Web", "Sandbox任务不需要Built-in helper:照样能From,用到Phone时才报 phone_unavailable;问题照样列出来Notes
     @Test
     fun phoneHelperOnlyNeededForPhoneApps() {
         listOf(
@@ -180,7 +180,7 @@ class PrerequisitesTest {
             assertFalse(c.phoneReady)
             assertEquals(listOf<Problem>(Problem.PhoneHelper(s)), c.problems)
         }
-        // 安卓 12 以下只报系统太旧
+        // 安卓 12 以Down只报系统太旧
         assertEquals(
             listOf<Problem>(Problem.SystemTooOld),
             Prerequisites.check(ready.copy(sdkInt = 30, builtinShell = BuiltinShellStatus.NotPaired), hasMainModel = true).problems,

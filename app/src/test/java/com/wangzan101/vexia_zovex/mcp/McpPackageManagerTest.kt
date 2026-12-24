@@ -54,13 +54,13 @@ class McpPackageManagerTest {
     private fun assertThrowsSuspend(type: Class<out Throwable>, block: suspend () -> Unit): SandboxError =
         assertThrows(type) { runBlocking { block() } } as SandboxError
 
-    /** 记录 run 的命令、按命令类型回结果;block 非空时 run 挂起(用于取消)。 */
+    /** Records run 的命令", "按命令类型回结果;block 非空时 run Suspend(用于Cancel)。 */
     private class FakePort : SandboxPort {
         override val tree = SandboxTree()
         val runs = mutableListOf<List<String>>()
         val markers = mutableSetOf<String>()
         var installExit = 0
-        var installOutput = ""
+        var installOutput = " "
         var block: CompletableDeferred<Unit>? = null
         var network = true
 
@@ -71,9 +71,9 @@ class McpPackageManagerTest {
             runs += argv
             block?.await()
             return when (argv.firstOrNull()) {
-                "test" -> CommandResult(if (argv.last() in markers) 0 else 1, false, false, 1, "", 0, network)
-                "touch" -> { markers += argv.last(); CommandResult(0, false, false, 1, "", 0, network) }
-                "mkdir", "rm" -> CommandResult(0, false, false, 1, "", 0, network)
+                "test" -> CommandResult(if (argv.last() in markers) 0 else 1, false, false, 1, " ", 0, network)
+                "touch" -> { markers += argv.last(); CommandResult(0, false, false, 1, " ", 0, network) }
+                "mkdir", "rm" -> CommandResult(0, false, false, 1, " ", 0, network)
                 else -> CommandResult(installExit, false, false, 10, installOutput, 0, network)
             }
         }
@@ -81,10 +81,10 @@ class McpPackageManagerTest {
         override fun hostPath(workspace: String, sandboxPath: String, forWrite: Boolean): File? = null
         override val files = WorkspaceFileGate(NioFdSys)
         override fun hostRoot(workspace: String, normalized: String, forWrite: Boolean): Pair<File, String>? = null
-        override suspend fun share(file: File, name: String, download: Boolean): String = ""
+        override suspend fun share(file: File, name: String, download: Boolean): String = " "
         override fun freeBytes(): Long = 1L shl 30
         override fun workspaceBytes(workspace: String): Long = 0
-        override fun saveOutput(workspace: String, text: String): String = ""
+        override fun saveOutput(workspace: String, text: String): String = " "
         override fun scriptManifest(skillPath: String): List<ScriptEntry> = emptyList()
     }
 
@@ -101,16 +101,16 @@ class McpPackageManagerTest {
         assertEquals("mcp_package_consent", denied.code)
         assertTrue("no install must run before consent", port.runs.none { it.firstOrNull() == "npm" })
 
-        // 版本不同:同一包名同意也不算。
+        // Versions不同:同一Package名Approve也不算。
         consent.accept(npm.copy(version = "9.9.9"))
         assertThrowsSuspend(SandboxError::class.java) { manager.prepare("w", npm, confirmed = consent.accepted(npm)) }
 
-        // 来源不同:不算。
+        // Source不同:不算。
         consent.clear()
         consent.accept(npm.copy(source = "https://elsewhere.example"))
         assertThrowsSuspend(SandboxError::class.java) { manager.prepare("w", npm, confirmed = consent.accepted(npm)) }
 
-        // 精确同意后,安装进行;取消时不得留下成功标记、不得执行服务。
+        // 精确Approve后,安装进行;Cancel时不得留DownOKMark", "不得执行Server。
         consent.clear()
         consent.accept(npm)
         port.block = CompletableDeferred()
@@ -126,20 +126,20 @@ class McpPackageManagerTest {
         consent.accept(npm)
         val manager = McpPackageManager(port)
 
-        // 首次安装:跑 npm install + touch 标记,返回 .bin 目录前缀。
+        // 首次安装:跑 npm install + touch Mark,Back .bin Directory前缀。
         val prefix = manager.prepare("w1", npm, confirmed = true)
         assertEquals(listOf("/opt/vexia_zovex/mcp-cache/npm-_scope_server-filesystem-1.2.3/node_modules/.bin"), prefix)
         assertEquals(1, port.runs.count { it.firstOrNull() == "npm" })
 
-        // 已缓存:不再安装(同一工作区)。
+        // 已缓存:不再安装(同一Workspace)。
         manager.prepare("w1", npm, confirmed = false)
         assertEquals(1, port.runs.count { it.firstOrNull() == "npm" })
 
-        // 共享缓存:另一工作区复用同一份,不重装。
+        // 共享缓存:另一Workspace复用同一份,不重装。
         manager.prepare("w2", npm, confirmed = false)
         assertEquals(1, port.runs.count { it.firstOrNull() == "npm" })
 
-        // 失败不留标记,可重试。
+        // Error不留Mark,可Retry。
         val p2 = FakePort()
         p2.installExit = 1
         p2.installOutput = "EACCES"
@@ -171,7 +171,7 @@ class McpPackageManagerTest {
         val a = McpPackageConsent(file)
         assertFalse(a.accepted(npm))
         a.accept(npm)
-        // 新实例从磁盘读回已确认项;换版本/来源不算同一项。
+        // New实例从磁盘读回已确认项;UseVersions/Source不算同一项。
         val b = McpPackageConsent(file)
         assertTrue(b.accepted(npm))
         assertFalse(b.accepted(npm.copy(version = "9.9.9")))
@@ -197,12 +197,12 @@ class McpPackageManagerTest {
         assertTrue("mcp-server-fetch==0.9.0" in pypiInstall)
         assertTrue("--only-binary=:all:" in pypiInstall)
 
-        // 秘密绝不出现在 argv 前缀或安装命令里。
+        // 秘密绝不出Now argv 前缀or安装命令里。
         for (argv in port.runs) assertFalse("secret must not reach argv", argv.any { it.contains("SECRET") })
         assertFalse(npmPrefix.any { it.contains("SECRET") })
     }
 
-    /** 只回答 initialize 和 tools/list 的 stdio server,供 store 测试验证启动与 argv 组合。 */
+    /** 只Answer initialize 和 tools/list 的 stdio server,供 store TestVerify启动与 argv 组合。 */
     private fun stdioProcess(): McpStdioProcess {
         val toServer = PipedOutputStream()
         val fromClient = PipedInputStream(toServer)
@@ -238,7 +238,7 @@ class McpPackageManagerTest {
         }
     }
 
-    /** 预设含包的 stdio 服务:未确认不安装不启动;确认后安装并拼成 argv 前缀/可执行名。 */
+    /** 预设含Package的 stdio Server:未确认不安装不启动;确认后安装并拼成 argv 前缀/可执行名。 */
     @Test fun storeRequiresConsentAndComposesPackageArgv() = runBlocking {
         val preset = McpPreset(
             id = "fs", name = "Filesystem", summary = McpCopy(mapOf("en" to "Filesystem")),
@@ -255,12 +255,12 @@ class McpPackageManagerTest {
         val config = s.presetConfig("fs", emptyMap()).getOrThrow()
         s.add(config).getOrThrow()
 
-        // 未确认:连接失败,不安装、不启动。
+        // 未确认:Connection failed,不安装", "不启动。
         assertTrue(s.test(config).isFailure)
         assertNull(launchedArgv)
         assertTrue(port.runs.none { it.firstOrNull() == "npm" })
 
-        // 确认后:安装并启动,argv 拼成「缓存 .bin 目录 / 可执行名」。
+        // 确认后:安装并启动,argv 拼成「缓存 .bin Directory / 可执行名」。
         s.acceptPackage(preset.packageSpec!!)
         assertTrue(s.test(config).isSuccess)
         assertEquals(listOf("/opt/vexia_zovex/mcp-cache/npm-server-filesystem-1.0.0/node_modules/.bin/mcp-server-filesystem"), launchedArgv)

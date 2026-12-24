@@ -9,7 +9,7 @@ import org.junit.Test
 class CustomSearchEngineTest {
     @Test
     fun createValidatesNameAndTemplate() {
-        assertNull(CustomSearchEngine.create("", "https://example.com/?q=%s"))
+        assertNull(CustomSearchEngine.create(" ", "https://example.com/?q=%s"))
         assertNull(CustomSearchEngine.create("  ", "https://example.com/?q=%s"))
         assertNull(CustomSearchEngine.create("Example", "https://example.com/?q="))
         assertNull(CustomSearchEngine.create("Example", "https://example.com/?q=%s&r=%s"))

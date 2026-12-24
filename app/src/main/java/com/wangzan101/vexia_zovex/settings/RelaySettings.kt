@@ -13,12 +13,12 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.File
 
-/** 经网关来的请求能不能亮屏和解锁不在这里设:只看「手机操作 › 锁屏时」那一个开关。 */
+/** 经网关来的请求能不能Wake and unlock不在这里设:只看「Phone control › 锁屏时」那一个开关。 */
 data class RelayConfig(val enabled: Boolean = false, val gateway: String? = null) {
     val paired get() = gateway != null
 }
 
-/** 网关地址和设备凭据整份加密原子保存。状态流只保留非秘密字段;读不懂即关闭。 */
+/** Gateway和DeviceCredentials整份加密原子Save。Status流只保留非秘密字段;读不懂即Turn off。 */
 class RelaySettings(private val dir: File, private val cipher: KeyCipher) {
     private val file = File(dir, "remote-relay.bin")
     private val mutable = MutableStateFlow(runCatching { read()?.let { config(it) } }.getOrNull() ?: RelayConfig())

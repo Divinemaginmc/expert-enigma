@@ -56,7 +56,7 @@ class RemoteChannelsTest {
         assertEquals(listOf("b"), created)
     }
 
-    /** 能否解锁看渠道自己的声明,判定交给那个渠道复核;没声明或不认识的渠道返回 null。 */
+    /** 能否解锁看渠道自己的声明,判定交给那个渠道复核;没声明or不认识的渠道Back null。 */
     @Test fun unlockFollowsEachChannelsDeclaration() {
         val peer = ChannelPeer("a", "owner", "t")
         assertTrue(requireNotNull(registry.unlockCheck("a")).invoke(peer))
@@ -67,7 +67,7 @@ class RemoteChannelsTest {
         assertTrue(c.unlockAsks.isEmpty())
     }
 
-    /** 关闭 Vexia Zovex:登记表里每个渠道都停下监听、停掉保活服务;一个出错不挡后面的。 */
+    /** Turn off Vexia Zovex:登记表里每个渠道都Stop监Listen", "停掉保活Server;一个Error不挡后面的。 */
     @Test fun stopAllStopsEveryRegisteredChannelAndItsService() {
         val stoppedServices = mutableListOf<Class<out Service>>()
         registry.stopAll { stoppedServices += it }

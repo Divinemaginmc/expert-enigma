@@ -21,7 +21,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** channel_send_owner 工具:供给随端口有无,参数上限拒超,端口结局如实进结果。 */
+/** channel_send_owner Tools:供给随Port有None,参数Up限拒超,Port结局如实进结果。 */
 class ChannelOwnerToolTest {
     private class FakePort(var result: ChannelOwnerResult) : ChannelOwnerPort {
         val sent = mutableListOf<String>()
@@ -61,7 +61,7 @@ class ChannelOwnerToolTest {
         assertTrue(tool.logged)
         assertTrue(tool.available(ctx(capability)))
         assertFalse(capability.sections(PromptEnv(offered = setOf("channel_send_owner"), inlineScreen = false)).isEmpty())
-        // 工具不在本任务供给里时守则也不出现
+        // Tools不在本任务供给里时守则也不出现
         assertTrue(capability.sections(PromptEnv(offered = emptySet(), inlineScreen = false)).isEmpty())
     }
 

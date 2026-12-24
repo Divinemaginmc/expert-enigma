@@ -102,7 +102,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** "pdf" 不是单独的渲染格式:按 HTML 导出,再交给系统打印另存为 PDF([ExportPdf])。 */
+/** "pdf" 不是单独的渲染Format:按 HTML Export,再交给系统打印另存为 PDF([ExportPdf])。 */
 private val EXPORT_FORMATS = listOf("markdown", "json", "html", "pdf")
 private val MonoPreviewStyle = VexiaZovexType.Hint.copy(fontFamily = FontFamily.Monospace)
 
@@ -123,7 +123,7 @@ private data class ExportRequest(
     val bundle: Boolean,
 )
 
-/** 导出与预览都消费这里创建的不可变来源快照；离开页面会取消任务并释放预览暂存。 */
+/** Export与Preview都消费这里创建的不可变SourceFast照；Leave页面会Cancel task并释放Preview暂存。 */
 @Composable
 internal fun ExportConversationDialog(
     conversationId: String,
@@ -180,7 +180,7 @@ internal fun ExportConversationDialog(
 
     val all = exportPreview?.candidates.orEmpty()
     val pdf = format == "pdf"
-    // PDF 把附件和截图直接排进页面,不打 zip
+    // PDF 把Attachments和Screenshot直接排进页面,不打 zip
     val bundle = !pdf && exportPreview?.let { (attachments && it.fileAssets) || (screens && it.screenAssets) } == true
 
     fun request(): ExportRequest? {
@@ -222,7 +222,7 @@ internal fun ExportConversationDialog(
                 ) { p -> handler.post { progress = p } }
                 outcome = result
             } catch (e: CancellationException) {
-                // 用户取消；runtime 只清理这次暂存。
+                // UserCancel；runtime 只Clear这次暂存。
             } catch (e: Exception) {
                 failure = e.message ?: e.javaClass.simpleName
             } finally {
@@ -250,7 +250,7 @@ internal fun ExportConversationDialog(
                     formatId = request.format,
                 ) { p -> handler.post { progress = p } }
             } catch (e: CancellationException) {
-                // 取消或离开面板时，runtime 清理尚未交付的暂存目录。
+                // CancelorLeave面板时，runtime Clear尚未交付的暂存Directory。
             } catch (e: Exception) {
                 failure = e.message ?: e.javaClass.simpleName
             } finally {
@@ -279,7 +279,7 @@ internal fun ExportConversationDialog(
     val canExport = selected.isNotEmpty() && all.isNotEmpty() && pending == null
     val finished = outcome != null || failure != null
 
-    // 先按 HTML 暂存(附件、截图一起),排好版交给系统打印;打印界面接手后关掉这个对话框
+    // 先按 HTML 暂存(Attachments", "Screenshot一起),排OK版交给系统打印;打印界面接手后关掉这个Conversations框
     fun printPdf() {
         val request = request() ?: return
         val activity = context.findActivity() ?: return
@@ -304,7 +304,7 @@ internal fun ExportConversationDialog(
                     return@launch
                 }
             } catch (e: CancellationException) {
-                // 用户取消
+                // UserCancel
             } catch (e: Exception) {
                 failure = e.message ?: e.javaClass.simpleName
             }
@@ -561,7 +561,7 @@ internal fun ExportConversationDialog(
     DisposableEffect(previewResult) {
         val current = previewResult
         onDispose {
-            // 必须释放 effect 创建时的值；重组后的新预览不能替旧值清理。
+            // 必须释放 effect 创建时的Value；重组后的NewPreview不能替旧ValueClear。
             (current as? ExportPreview.Html)?.release()
         }
     }
@@ -580,7 +580,7 @@ private fun exportFormatLabel(id: String): String = stringResource(
 @Composable
 internal fun ExportPreviewDialog(
     preview: ExportPreview,
-    // 标签跟用户选的格式走，不按预览的内容类型猜：PDF 也用 HTML 预览。
+    // 标签跟User选的Format走，不按Preview的Content类型猜：PDF 也用 HTML Preview。
     formatId: String = when (preview) {
         is ExportPreview.Html -> "html"
         is ExportPreview.Text -> preview.formatId

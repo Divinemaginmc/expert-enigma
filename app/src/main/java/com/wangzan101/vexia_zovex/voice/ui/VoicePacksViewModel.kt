@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * 语音包页的一项。[progress] 只在下载中、或上次下载失败(还没装上)时有。
+ * Voice packs页的一项。[progress] 只在Downloading", "orUp次Download failed(还没装Up)时有。
  */
 data class VoicePackCard(
     val entry: VoicePackEntry,
@@ -41,28 +41,28 @@ data class VoicePackCard(
     val recommended: Boolean,
 )
 
-/** 下载前要用户确认的事。 */
+/** Download前要User确认的事。 */
 sealed interface VoicePackPrompt {
-    /** 按流量计费的网络:写明大小,用户确认再下。 */
+    /** 按流量计费的网络:写明LargeSmall,User确认再Down。 */
     data class Metered(val entry: VoicePackEntry, val bytes: Long) : VoicePackPrompt
 }
 
-/** 卡片上方的一句结果提示(最新的一条)。 */
+/** 卡片Up方的一句结果Notes(最New的一条)。 */
 sealed interface VoicePackNotice {
     data class NoSpace(val needed: Long, val free: Long) : VoicePackNotice
     data object Unsupported : VoicePackNotice
-    /** 已经在下载,或一个可用的来源都没有。 */
+    /** 已经在Download,or一个Ready的Source都None。 */
     data object NotStarted : VoicePackNotice
     data object DeleteFailed : VoicePackNotice
-    /** 「通过镜像下载」开关没存上。 */
+    /** 「Download via mirrors」开关没存Up。 */
     data object MirrorSaveFailed : VoicePackNotice
 }
 
-/** 语音包卡片要用到的安装操作;App 里是 [VoicePackInstaller] 加 [VoicePackStore],测试换成假的。 */
+/** Voice packs卡片要用到的安装Actions;App 里是 [VoicePackInstaller] 加 [VoicePackStore],TestUse成假的。 */
 interface VoicePackOps {
-    /** 清单里的包(当前版本认得的引擎和模型族)。 */
+    /** 清单里的Package(CurrentVersions认得的引擎和Model族)。 */
     val packs: List<VoicePackEntry>
-    /** 这台设备能不能跑这个包(引擎认这个模型族、处理器架构支持)。 */
+    /** 这台Device能不能跑这个Package(引擎认这个Model族", "处理器架构Supported)。 */
     fun runnable(entry: VoicePackEntry): Boolean
     fun status(entry: VoicePackEntry): VoicePackStatus
     fun preflight(entry: VoicePackEntry): Preflight
@@ -70,17 +70,17 @@ interface VoicePackOps {
     fun progress(entry: VoicePackEntry): StateFlow<DownloadProgress>
     fun cancel(entry: VoicePackEntry)
     suspend fun delete(entry: VoicePackEntry)
-    /** 下载先走镜像(和关于页「使用镜像下载」是同一个设置,App 更新和语音包共用)。 */
+    /** Download先走镜像(和关于页「Use mirrors for downloads」是同一个Settings,App Update和Voice packs共用)。 */
     val mirrorEnabled: StateFlow<Boolean>
-    /** 改这个开关;没存上返回 false。会写文件,不要在主线程调。 */
+    /** Change这个开关;没存UpBack false。会Write file,不要在主线程调。 */
     fun setMirrorEnabled(on: Boolean): Boolean
 }
 
 /**
- * 设置里「离线语音包」一节的状态和动作。[recommended] 是推荐给当前界面语言的包(见 [OnDeviceLanguage.recommended]),
- * 排在最前。设备一个包都跑不了时 [visible] 为 false,整节不显示。
- * 下载只在用户点按时开始:[download] 先过 [VoicePackOps.preflight],空间不够只提示,按流量计费先问([prompt])。
- * 卡片的状态看文件(不是推送来的):下载进度一变、导入删除做完、[refresh](页面回到前台)时重算,算在 [io] 上。
+ * Settings里「Offline voice packs」一节的Status和动作。[recommended] 是Recommended给Current界面Language的Package(见 [OnDeviceLanguage.recommended]),
+ * 排在最前。Device一个Package都跑不了时 [visible] 为 false,整节不Show。
+ * Download只在User点按时From:[download] 先过 [VoicePackOps.preflight],空间不够只Notes,按流量计费先问([prompt])。
+ * 卡片的Status看Files(不是推送来的):Download进度一变", "ImportDelete做完", "[refresh](页面回到前台)时重算,算在 [io] Up。
  */
 class VoicePacksViewModel(
     private val ops: VoicePackOps,
@@ -114,14 +114,14 @@ class VoicePacksViewModel(
             val p = progress[i]
             val shown = when (p.phase) {
                 DownloadPhase.Downloading, DownloadPhase.Paused -> p
-                // 下载失败:装上之前一直提示,可以重试
+                // Download failed:装Up之前一直Notes,可以Retry
                 DownloadPhase.Failed -> p.takeIf { status != VoicePackStatus.Installed }
                 DownloadPhase.Idle, DownloadPhase.Ready -> null
             }
             VoicePackCard(entry, status, shown, entry.id == recommended?.id)
         }
 
-    /** 页面回到前台时调:文件可能在别处被删了、装上了。 */
+    /** 页面回到前台时调:Files可能在别处被删了", "装Up了。 */
     fun refresh() = tick.update { it + 1 }
 
     fun download(entry: VoicePackEntry) {
@@ -167,7 +167,7 @@ class VoicePacksViewModel(
         }
     }
 
-    /** 下载先走镜像:GitHub 很慢或连不上时用。 */
+    /** Download先走镜像:GitHub 很慢or连不Up时用。 */
     val mirrorEnabled: StateFlow<Boolean> get() = ops.mirrorEnabled
 
     fun setMirrorEnabled(on: Boolean) {
@@ -177,7 +177,7 @@ class VoicePacksViewModel(
     }
 
     companion object {
-        /** App 里的一份:清单、存放和安装器都是进程里共用的那一份;推荐按当前界面语言。 */
+        /** App 里的一份:清单", "存放和安装器都是进程里共用的那一份;Recommended按Current界面Language。 */
         fun forApp(context: Context, scope: CoroutineScope): VoicePacksViewModel {
             val ops = AppVoicePackOps.from(context)
             val recommended = ops.catalog?.let { OnDeviceLanguage.recommended(it, AppLanguage.current(context)) }
@@ -186,7 +186,7 @@ class VoicePacksViewModel(
     }
 }
 
-/** [VoicePackOps] 的 App 实现。清单读不出来时一个包都没有(整节不显示)。 */
+/** [VoicePackOps] 的 App 实现。清单读不出来时一个Package都None(整节不Show)。 */
 internal class AppVoicePackOps(
     val catalog: VoicePackCatalog?,
     private val store: VoicePackStore?,
@@ -214,7 +214,7 @@ internal class AppVoicePackOps(
     }
 }
 
-/** 清单;没有语音包环境(测试)或清单读不了时为 null。 */
+/** 清单;NoneVoice packs环境(Test)or清单读不了时为 null。 */
 internal fun VoiceModelEnvironment.voicePackCatalogOrNull(): VoicePackCatalog? = try {
     voicePackCatalog?.invoke()
 } catch (e: CancellationException) {
@@ -223,17 +223,17 @@ internal fun VoiceModelEnvironment.voicePackCatalogOrNull(): VoicePackCatalog? =
     null
 }
 
-/** 这台设备能不能跑 [entry]:有它的引擎、引擎认这个模型族、处理器架构支持。 */
+/** 这台Device能不能跑 [entry]:有它的引擎", "引擎认这个Model族", "处理器架构Supported。 */
 internal fun VoiceModelEnvironment.runsVoicePack(entry: VoicePackEntry): Boolean =
     voicePackBackends?.find(entry.backend)?.let { it.supports(entry.family) && it.abiSupported() } == true
 
-/** 这台设备上有能跑的语音包:「离线语音包」一节、选择页的入口和「下载离线语音包」提示都按它显示。 */
+/** 这台DeviceUp有能跑的Voice packs:「Offline voice packs」一节", "Choose页的入口和「Download an offline voice pack」Notes都按它Show。 */
 internal fun VoiceModelEnvironment.hasRunnableVoicePacks(): Boolean =
     voicePackCatalogOrNull()?.packs?.any(::runsVoicePack) == true
 
 /**
- * 选择列表里这一项是本机语音包、文件却不在(从备份恢复、被删):标「需要下载」,选择照留,下好后不用重新选。
- * 只看文件在不在(旧版本也算,照样能用),不算校验和。
+ * Choose列表里这一项是本机Voice packs", "Files却不在(从备份Restore", "被删):标「Needs download」,Choose照留,DownOK后None重New选。
+ * 只看Files在不在(旧Versions也算,照样能用),不算校验和。
  */
 internal fun VoiceModelEnvironment.voicePackNeedsDownload(ref: VoiceModelRef): Boolean {
     if (!OnDeviceCatalog.isOnDevice(ref)) return false

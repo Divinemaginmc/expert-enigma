@@ -24,8 +24,8 @@ class ScreenElementTableTest {
     @Test fun fullRowsRoundTripWithoutChangingTreeMetadataOrDiffs() {
         val rows = buildJsonArray {
             repeat(24) { i -> addJsonObject {
-                if (i == 3) put("name", "酒店$i")
-                put("ref", "@e$i"); if (i != 3) put("name", "酒店$i")
+                if (i == 3) put("name", "Hotel$i")
+                put("ref", "@e$i"); if (i != 3) put("name", "Hotel$i")
                 put("bounds", JsonArray(listOf(JsonPrimitive(i))))
                 if (i in 4..13) put("hint", JsonNull)
                 if (i > 13) put("enabled", false)
@@ -84,18 +84,18 @@ class ScreenElementTableTest {
                             put("ref",target.getValue("ref")); put("snapshotId",s.getValue("snapshotId"))
                         }.toString())
                     }
-                    else -> return answerReply("已选择")
+                    else -> return answerReply("已Choose")
                 }
                 return ModelReply(listOf(call), StopReason.ToolUse, null)
             }
         }
         val outcome = AgentLoop(model, dispatcher, "BASE", flags = SpeedFlags(tablesAtBirth = enabled),
-            sink = object : RunSink { override fun event(e: RunEvent) { events += e } }).run("选择选项7")
+            sink = object : RunSink { override fun event(e: RunEvent) { events += e } }).run("Choose选项7")
         assertTrue(outcome.toString(), outcome is TaskState.Succeeded)
         assertEquals(listOf("tap @e7 s1"), screen.calls)
         assertEquals(2, views.size); assertEquals(views.first().content, views.last().content)
         val recorded = events.filterIsInstance<RunEvent.ToolResult>().single { it.tool == "phone_observe" }
-        assertTrue(recorded.resultJson.contains("\"elements\"")); assertFalse(recorded.resultJson.contains("elementTables"))
+        assertTrue(recorded.resultJson.contains("\"elements\" ")); assertFalse(recorded.resultJson.contains("elementTables"))
         assertTrue("s1" in visibleReads(listOf(Message(Role.Tool, listOf(views.first()), Author.Vexia Zovex))))
         return views.first().content
     }

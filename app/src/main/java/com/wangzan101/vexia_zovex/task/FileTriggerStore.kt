@@ -20,7 +20,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 
-/** 计划扩展状态单独落盘；旧版仍能读主文件，多钟点降级为首个钟点。 */
+/** 计划ExtensionsStatus单独落盘；旧版仍能读主Files，多钟点降级为首个钟点。 */
 @Serializable
 private data class ConditionPlanState(
     val notifyWhen: ConditionNotify = ConditionNotify.BecomesMet,
@@ -34,7 +34,7 @@ private data class ConditionPlanState(
     val executionWindowZone: String? = null,
     val executionWindows: List<ExecutionWindow> = emptyList(),
     val preauthorizedCallNumber: String? = null,
-    /** 小应用数据来源排的计划(设计稿 §9.1):所属小应用和数据来源;旧版不认识这两个键,只能放在这里。 */
+    /** Mini appsData source排的计划(设计稿 §9.1):所属Mini apps和Data source;旧版不认识这两个键,只能放在这里。 */
     val miniappId: String? = null,
     val miniappFeed: String? = null,
     /** 建计划的渠道;旧版不认识,只能放在这里。 */
@@ -60,7 +60,7 @@ private data class ConditionPlanVersion(val primaryHash: String, val states: Map
 private val CONDITION_JSON = Json { ignoreUnknownKeys = true }
 
 private fun ByteArray.sha256(): String =
-    MessageDigest.getInstance("SHA-256").digest(this).joinToString("") { "%02x".format(it) }
+    MessageDigest.getInstance("SHA-256").digest(this).joinToString(" ") { "%02x".format(it) }
 
 private fun TriggerDefinition.conditionState() = ConditionPlanState(
     notifyWhen, cooldownMs, lastValue, baselineValue, baselineAtMs, lastFiredAtMs, calendarTimes, source,
@@ -70,7 +70,7 @@ private fun TriggerDefinition.conditionState() = ConditionPlanState(
 private fun TriggerSnapshot.conditionStates(): Map<String, ConditionPlanState> =
     triggers.associate { it.id to it.conditionState() }
 
-/** 主文件保持旧版 schema；新增字段只能进 sidecar。 */
+/** 主Files保持旧版 schema；New增字段只能进 sidecar。 */
 private fun TriggerDefinition.legacy() = copy(
     notifyWhen = ConditionNotify.BecomesMet,
     cooldownMs = null,
@@ -90,7 +90,7 @@ private fun TriggerDefinition.legacy() = copy(
 
 private fun TriggerDefinition.withConditionState(state: ConditionPlanState?): TriggerDefinition {
     if (state == null) return this
-    // 旧版改过首个钟点、或扩展列表损坏时，沿用主文件，不让 sidecar 破坏整份计划。
+    // 旧版Change过首个钟点", "orExtensions列表损坏时，沿用主Files，不让 sidecar 破坏整份计划。
     val times = state.calendarTimes.takeIf { it.firstOrNull() == calendarTime &&
         runCatching { normalizedCalendarTimes(it) == it }.getOrDefault(false) }.orEmpty()
     val executionZone = state.executionWindowZone.takeIf { zone ->
@@ -102,9 +102,9 @@ private fun TriggerDefinition.withConditionState(state: ConditionPlanState?): Tr
         calendarTimes = times,
         executionWindowZone = executionZone,
         executionWindows = if (executionZone == null) emptyList() else state.executionWindows,
-        // 只认规范写法;读到别的(手改、损坏)就当没授权,到时照常要确认
+        // 只认规范写法;读到别的(手Change", "损坏)就当没Grant,到时照常要确认
         preauthorizedCallNumber = state.preauthorizedCallNumber?.let(::normalizedCallNumber),
-        // 两个一起才算:只剩一半(手改、损坏)就当普通计划,不让它半截地限定到某个小应用
+        // 两个一起才算:只剩一半(手Change", "损坏)就当普通计划,不让它半截地限定到某个Mini apps
         miniappId = state.miniappId?.takeIf { state.miniappFeed != null },
         miniappFeed = state.miniappFeed?.takeIf { state.miniappId != null },
         channelPeer = state.channelPeer,
@@ -121,8 +121,8 @@ private fun TriggerDefinition.withConditionState(state: ConditionPlanState?): Tr
 }
 
 /**
- * 触发器和时段账本同文件原子替换；认领时段落盘成功后才返回给派发器。
- * 扩展状态存于 sidecar，按主文件内容选择同一次提交的状态，主文件保持旧版格式。
+ * 触发器和时段账本同Files原子替Use；认领时段落盘OK后才Back给派发器。
+ * ExtensionsStatus存于 sidecar，按主FilesContentChoose同一次Submit的Status，主Files保持旧版Format。
  */
 class FileTriggerStore(
     private val file: File,

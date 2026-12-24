@@ -29,7 +29,7 @@ import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.util.UUID
 
-/** 一次运行结束后结果卡片下的提示;按运行编号挂到那一问一答上。 */
+/** 一次运行Until后结果卡片Down的Notes;按运行编号挂到那一问一答Up。 */
 data class RunNotes(
     val conversationId: String,
     val runId: String,
@@ -39,14 +39,14 @@ data class RunNotes(
 )
 
 /**
- * 打开「记忆与技能」的请求(结果卡片上点「看看」):[draftId] 是要看的技能草稿;
- * [import] 是系统分享来的技能文件,进来就打开导入页预览它。
+ * Open「Memory与Skills」的请求(结果卡片Up点「Take a look」):[draftId] 是要看的Skills草稿;
+ * [import] 是系统Share来的SkillsFiles,进来就OpenImport页Preview它。
  */
 data class MemoryOpen(val draftId: String? = null, val import: com.wangzan101.vexia_zovex.skills.ui.SkillImportRequest? = null)
 
 /**
- * 记忆存储、个人技能、开关与结果卡片提示。由 App 建一份、经 [Owner] 给出:并行的几个任务共用同一个 [MemoryStore],
- * 写入由它自己的锁串行。第一次取用会读盘解密,别在主线程上调。
+ * Memory存储", "个人Skills", "开关与结果卡片Notes。由 App 建一份", "经 [Owner] 给出:并行的几个任务共用同一个 [MemoryStore],
+ * 写入由它自己的锁串行。第一次取用会读盘解密,别在主线程Up调。
  */
 class MemoryRuntime(context: Context) {
     private val app = context.applicationContext
@@ -60,11 +60,11 @@ class MemoryRuntime(context: Context) {
     private var taskMemoryFile: TaskMemoryFile? = null
     private var taskMemory: TaskMemoryStore? = null
 
-    /** 任务收尾后的学习在这里跑:不随服务退出而取消。 */
+    /** 任务收尾后的学习在这里跑:不随Server退出而Cancel。 */
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val _notes = MutableStateFlow<Map<String, RunNotes>>(emptyMap())
-    /** 运行编号 → 提示;界面据此在结果卡片下显示。 */
+    /** 运行编号 → Notes;界面据此在结果卡片DownShow。 */
     val notes: StateFlow<Map<String, RunNotes>> = _notes.asStateFlow()
 
     private val _open = MutableStateFlow<MemoryOpen?>(null)
@@ -75,7 +75,7 @@ class MemoryRuntime(context: Context) {
     fun publish(n: RunNotes) = _notes.update { it + (n.runId to n) }
 
     /**
-     * 记忆条目,给结果卡片现取提示文字。第一次取用时在后台读盘解密,读出之前是空的;
+     * Memory条目,给结果卡片现取NotesText。第一次取Time taken在Background读盘解密,读出之前是空的;
      * 之后跟着存储变。
      */
     fun items(): StateFlow<List<MemoryItem>> {
@@ -111,12 +111,12 @@ class MemoryRuntime(context: Context) {
         taskMemory ?: TaskMemoryStore(taskMemoryFile(), System::currentTimeMillis, { UUID.randomUUID().toString() }).also { taskMemory = it }
 
     /**
-     * 「全部清除」:记忆、另存的坏文件、个人技能与草稿都删掉,并重建记忆密钥;对话里的记忆提示也去掉。
-     * 最后同步一次沙箱的技能目录,导入技能的脚本和参考资料不留在里面;调用方放到后台线程上。
+     * 「AllClear」:Memory", "另存的坏Files", "个人Skills与草稿都删掉,并重建Memory密钥;Conversations里的MemoryNotes也去掉。
+     * Last同步一次Sandbox的SkillsDirectory,Import skills的Script和参考资料不留在里面;Calls方放到Background线程Up。
      */
     fun wipeAll() {
         wipeFiles()
-        // 不拿着本对象的锁去等:同步要排沙箱目录的许可,等的期间别的任务还要取记忆和个人技能
+        // 不拿着本对象的锁去等:同步要排SandboxDirectory的License,等的期间别的任务还要取Memory和个人Skills
         runCatching { runBlocking { SkillsSync.sync(SandboxDirs(app)) { SandboxState.get(app).status.value is SandboxStatus.Ready } } }
             .onFailure { VexiaZovexLog.w(TAG, "skill sync after clearing everything failed", it) }
     }
@@ -133,7 +133,7 @@ class MemoryRuntime(context: Context) {
         _notes.update { m -> m.mapValues { (_, n) -> n.copy(skillNotes = emptyList()) } }
     }
 
-    /** 删掉了这些记忆([ids] 为 null = 全部):结果卡片和对话文件里不再提它们。 */
+    /** 删掉了这些Memory([ids] 为 null = All):结果卡片和ConversationsFiles里不再提它们。 */
     fun stripMemory(ids: Set<String>?) {
         fun keep(id: String) = ids != null && id !in ids
         _notes.update { m -> m.mapValues { (_, n) -> n.copy(memoryNotes = n.memoryNotes.filter { keep(it.memoryId) }, usedMemory = n.usedMemory.filter(::keep)) } }

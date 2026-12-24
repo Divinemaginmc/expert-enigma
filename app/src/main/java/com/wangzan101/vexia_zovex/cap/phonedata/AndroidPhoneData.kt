@@ -9,9 +9,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 
 /**
- * 手机数据工具的 App 侧实现。每类数据先经 [ShellBroker.ensure] 补上缺的权限(内置助手在时一次授好,之后不再经它),
- * 再走安卓的标准接口;标准接口写不进去的(非默认短信 App、系统设置、开关、App 管理)改由助手以 shell 身份做。
- * 授不上权限时照样调用,拿不到的抛 SecurityException,工具报 permission_missing:原来经界面的路不受影响。
+ * Phone dataTools的 App 侧实现。每类Data先经 [ShellBroker.ensure] 补Up缺的Permissions(Built-in helper在时一次授OK,之后不再经它),
+ * 再走安卓的StandardAPI type;StandardAPI type写不进去的(非Default短信 App", "系统Settings", "开关", "App 管理)Change由助手以 shell 身份做。
+ * 授不UpPermissions时照样Calls,拿不到的抛 SecurityException,Tools报 permission_missing:原来经界面的路不受影响。
  */
 class AndroidPhoneData(
     context: Context,
@@ -51,7 +51,7 @@ class AndroidPhoneData(
         } catch (e: CancellationException) {
             throw e
         } catch (e: SecurityException) {
-            // 授权可能刚被系统或用户收回(之前「补过了」的记录已过时):不信记录再补一次、再试一次;仍不行就如实报
+            // Grant可能刚被系统orUser收回(之前「补过了」的Records已过时):不信Records再补一次", "Try again;仍不行就如实报
             if (access == Access.None || !shell.ensure(access, recheck = true)) throw e
             ensureActive()
             block()
@@ -104,15 +104,15 @@ class AndroidPhoneData(
 
     override suspend fun sendSms(to: String, text: String, sim: String?): JsonObject = run("sms_send") { comms.send(to, text, sim) }
 
-    /** 相册里一项的 uri 和显示名,与读媒体同一项权限;找不到抛异常。 */
+    /** Photos里一项的 uri 和Show名,与读媒体同一项Permissions;找不到抛异常。 */
     suspend fun mediaSource(id: String): Pair<android.net.Uri, String> = withContext(Dispatchers.IO) {
         shell.ensure(Access.Media)
         device.mediaSource(id) ?: throw IllegalArgumentException("No media item $id; use an id from phone_data_read kind=media.")
     }
 
-    /** 内置助手连上时一次补齐([PhoneDataAutoGrant]):返回没授上的权限。 */
+    /** Built-in helper连Up时一次补齐([PhoneDataAutoGrant]):Back没授Up的Permissions。 */
     suspend fun grantAll(): List<String> = withContext(Dispatchers.IO) { shell.ensureAll() }
 
-    /** 设置页显示:每组是否已有全部权限。 */
+    /** Settings页Show:每组是否已有AllPermissions。 */
     fun status(): Map<String, Boolean> = Access.entries.filter { it != Access.None }.associate { a -> a.name to shell.permissionsOf(a).all(shell::has) }
 }

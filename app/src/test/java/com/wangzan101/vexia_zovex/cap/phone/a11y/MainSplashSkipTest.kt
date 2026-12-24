@@ -51,11 +51,11 @@ class MainSplashSkipTest {
         var rememberedBeforeCompleted: List<String>? = null
         val seen = mutableListOf<SplashAd.Target>()
         val frames = ArrayDeque(listOf(
-            scan(node("跳过 1", id)),
+            scan(node("Skipped 1", id)),
             scan(),
-            scan(node("跳过 2", id)),
+            scan(node("Skipped 2", id)),
             scan(),
-            scan(node("跳过 3")),
+            scan(node("Skipped 3")),
         ))
         val deliveries = ArrayDeque(listOf(
             GestureDelivery.BLOCKED,
@@ -78,7 +78,7 @@ class MainSplashSkipTest {
 
         assertFalse(job.isCancelled)
         assertEquals(emptyList<String>(), rememberedBeforeCompleted)
-        assertEquals(listOf("跳过 2", "跳过 3"), seen.map { it.label })
+        assertEquals(listOf("Skipped 2", "Skipped 3"), seen.map { it.label })
         assertEquals(2, settles)
         assertEquals(listOf(id), memory.ids("com.shop"))
         assertTrue(deliveries.isEmpty())
@@ -91,8 +91,8 @@ class MainSplashSkipTest {
         var settles = 0
         val seen = mutableListOf<SplashAd.Target>()
         val frames = ArrayDeque(listOf(
-            scan(node("跳过 1", id)),
-            scan(node("跳过 2", id)),
+            scan(node("Skipped 1", id)),
+            scan(node("Skipped 2", id)),
         ))
         val deliveries = ArrayDeque(listOf(
             GestureDelivery.UNCONFIRMED,

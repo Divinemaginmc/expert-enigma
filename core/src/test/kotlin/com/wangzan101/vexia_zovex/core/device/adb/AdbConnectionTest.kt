@@ -21,13 +21,13 @@ import kotlin.concurrent.thread
 
 /**
  * 进程内的假 adbd:CNXN → STLS → TLS(要求客户端证书,只认 [authorized] 里的公钥)→ CNXN,
- * 然后提供几个 exec 服务。单线程事件循环,发出的每个 WRTE 都等客户端 OKAY 再发下一个。
+ * 然后提供几个 exec Server。单线程事件循环,Send的每个 WRTE 都等客户端 OKAY 再发Next match。
  */
 class FakeAdbd(
     private val authorized: List<AdbIdentity>,
     private val mode: Mode = Mode.TLS,
     private val maxData: Int = 4096,
-    /** 老式认证时,客户端交上来的新钥匙是否被「允许 USB 调试」。 */
+    /** 老式认证时,客户端交Up来的New钥匙是否被「Allow USB debugging」。 */
     private val allowOfferedKey: Boolean = false,
 ) : AutoCloseable {
     enum class Mode { TLS, PLAIN, LEGACY_AUTH }
@@ -75,7 +75,7 @@ class FakeAdbd(
         check(cnxn.command == AdbMessage.CNXN && cnxn.arg0 == AdbMessage.VERSION && cnxn.data.toString(Charsets.US_ASCII) == "host::\u0000")
         when (mode) {
             Mode.LEGACY_AUTH -> {
-                // 真 adbd 的老式认证:发随机数,签名对得上认得的钥匙就连;不认就再发一次,收到公钥后看用户允不允许
+                // 真 adbd 的老式认证:发随机数,签名对得Up认得的钥匙就连;不认就再发一次,收到公钥后看User允不Allow
                 val token = ByteArray(20).also { java.security.SecureRandom().nextBytes(it) }
                 out.write(AdbMessage(AdbMessage.AUTH, AdbMessage.AUTH_TOKEN, 0, token).encode()); out.flush()
                 val sig = readMsg(input) ?: return
@@ -144,12 +144,12 @@ class FakeAdbd(
         }
     }
 
-    /** 等这个客户端的会话在设备端处理完;客户端断开后再看 [received] 要先调用,否则最后几条消息可能还没记下。 */
+    /** 等这个客户端的会话在Device端处理完;客户端断开后再看 [received] 要先Calls,否则Last几条Messages可能还没Remember。 */
     fun awaitSessionEnd() {
         check(sessionsEnded.poll(5, TimeUnit.SECONDS) != null) { "fake adbd session did not end" }
     }
 
-    /** 模拟设备那头断开(关掉无线调试、adbd 重启)。 */
+    /** 模拟Device那头断开(关掉Wireless debugging", "adbd 重启)。 */
     fun dropClients() {
         current?.close()
     }
@@ -170,7 +170,7 @@ class AdbConnectionTest {
             AdbConnection.open("127.0.0.1", d.port, tls).use { c ->
                 assertTrue(c.banner.startsWith("device::ro.product.name=fake"))
                 assertEquals("hello world\n", c.exec("echo hello world").readText())
-                // 同一连接上可以再开流
+                // 同一ConnectionUp可以再开流
                 assertEquals("again\n", c.exec("echo again").readText())
             }
             d.awaitSessionEnd()
@@ -273,7 +273,7 @@ class AdbConnectionTest {
 
     @Test
     fun localhostAndMappedLoopbackConnectThroughTheVerifiedAddress() {
-        // 原字符串带空白、方括号或 IPv4-mapped 形式;只有直接使用核对过的 InetAddress 才能连上。
+        // 原字符串带空白", "方括号or IPv4-mapped 形式;只有直接Use核对过的 InetAddress 才能连Up。
         for (host in listOf(" localhost. ", " [::ffff:127.0.0.1] ")) {
             FakeAdbd(listOf(TestTls.client)).use { d ->
                 AdbConnection.open(host, d.port, tls).use { c ->

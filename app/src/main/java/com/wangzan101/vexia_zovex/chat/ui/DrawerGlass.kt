@@ -46,9 +46,9 @@ import dev.chrisbanes.haze.hazeEffect
 private val PillShape = RoundedCornerShape(percent = 50)
 
 /**
- * 侧栏最底下的一条:搜索框和新对话两块玻璃,悬在对话列表上面,对话从下面滚过时透过玻璃模糊可见。
- * 正在搜索([searching])时键盘在下面,右边从「设置」换成「取消」,搜索框还是同一块玻璃,不换灰底。
- * 没有搜索索引([canSearch] 为假)时只留新对话,靠右。
+ * Sidebar最底Down的一条:Search框和New chat两块玻璃,悬在Conversations列表Up面,Conversations从Down面滚过时透过玻璃Blur可见。
+ * 正在Search([searching])时键盘在Down面,Right边从「Settings」Use成「Cancel」,Search框还是同一块玻璃,不Use灰底。
+ * NoneSearch索引([canSearch] 为假)时只留New chat,靠Right。
  */
 @Composable
 internal fun DrawerBottomBar(
@@ -65,7 +65,7 @@ internal fun DrawerBottomBar(
 ) {
     Row(
         modifier.fillMaxWidth()
-            // 搜索框和设置的外沿和当前对话的浅灰底一样宽
+            // Search框和Settings的外沿和CurrentConversations的浅灰底一样宽
             .padding(start = DrawerRowOuter, end = DrawerRowOuter, top = 8.dp, bottom = 12.dp)
             .testTag("drawer-bottom"),
         verticalAlignment = Alignment.CenterVertically,
@@ -83,13 +83,13 @@ internal fun DrawerBottomBar(
         if (searching) {
             DrawerSearchCancel(haze, onCancel)
         } else {
-            // 设置在右下角:用得最少,但习惯在底部找它
+            // Settings在RightDown角:用得最少,但习惯在底部找它
             SettingsButton(haze, dot = settingsDot, onClick = onSettings)
         }
     }
 }
 
-/** 搜索状态右侧的「取消」:和搜索框同材质的玻璃胶囊,里面是字,点一下退出搜索。 */
+/** SearchStatusRight侧的「Cancel」:和Search框同材质的玻璃胶囊,里面是字,Tapping退出Search。 */
 @Composable
 private fun DrawerSearchCancel(haze: HazeState, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -107,9 +107,9 @@ private fun DrawerSearchCancel(haze: HazeState, onClick: () -> Unit) {
 }
 
 /**
- * 一块玻璃:后面的内容模糊、提亮(安卓 12 起;更早的系统没有这种模糊,退回成几乎不透明的底)。
- * 浅色时玻璃带一点灰,不然白玻璃放在白底上分不出边;上边一道白高光、下边一圈极细的暗边,下面一层阴影让它浮起来。
- * 按下缩一点,松手带回弹。
+ * 一块玻璃:后面的ContentBlur", "提亮(安卓 12 起;Earlier的系统None这种Blur,退回成几乎不透明的底)。
+ * 浅色时玻璃带一点灰,不然白玻璃放在白底Up分不出边;Up边一道白High光", "Down边一圈极细的暗边,Down面一层阴影让它浮起来。
+ * 按Down缩一点,松手带回弹。
  */
 @Composable
 internal fun Modifier.glass(haze: HazeState, shape: Shape, interaction: InteractionSource): Modifier {
@@ -120,7 +120,7 @@ internal fun Modifier.glass(haze: HazeState, shape: Shape, interaction: Interact
     val style = remember(c.bg, c.surface, dark) {
         HazeStyle(
             backgroundColor = c.bg,
-            // 浅色是白玻璃:不染灰,和白底分开靠一圈细线和两层轻影;模糊大一点,滚到后面的字只剩一片柔和的颜色
+            // 浅色是白玻璃:不染灰,和白底分开靠一圈细线和两层轻影;BlurLarge一点,滚到后面的字只剩一片柔和的颜色
             tints = listOf(HazeTint(if (dark) c.surface.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.78f))),
             blurRadius = 22.dp,
             noiseFactor = 0f,
@@ -137,7 +137,7 @@ internal fun Modifier.glass(haze: HazeState, shape: Shape, interaction: Interact
             if (dark) {
                 Modifier.shadow(14.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = Color.Black.copy(alpha = 0.6f))
             } else {
-                // 一层大而淡的影给空气感,一层贴身的小影让它浮起来;都很轻,底部不被压灰
+                // 一层Large而淡的影给空气感,一层贴身的Small影让它浮起来;都很轻,底部不被压灰
                 Modifier
                     .shadow(14.dp, shape, ambientColor = Color.Black.copy(alpha = 0.03f), spotColor = Color.Black.copy(alpha = 0.10f))
                     .shadow(2.dp, shape, ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.10f))
@@ -162,7 +162,7 @@ internal fun Modifier.glass(haze: HazeState, shape: Shape, interaction: Interact
                     shape,
                 )
             } else {
-                // 一圈均匀的浅灰细线,在白底上分界;和 Glass.kt 的浅色玻璃描边一致
+                // 一圈均匀的浅灰细线,在白底Up分界;和 Glass.kt 的浅色玻璃描边一致
                 Modifier.border(0.5.dp, Color.Black.copy(alpha = 0.12f), shape)
             },
         )

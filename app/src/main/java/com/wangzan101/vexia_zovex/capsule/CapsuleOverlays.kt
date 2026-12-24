@@ -24,9 +24,9 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.animationsOff
 import kotlinx.coroutines.delay
 
-// 胶囊:卡片、语音面板与胶囊本体的界面
-/** 卡片窗口里:展开时是卡片,收起时窗口先显式隐藏、内容随后清空。标题栏的电源按钮点过时换成退出的确认,扇形里点了「常用任务」时是那个小列表,点了要先填的那条时是填写框。
- * 非标准档时整张卡换 [Density.zoomed] 的密度渲染:宽、字、间距等比缩放;高度上限仍按真实屏幕高换算(在 Provider 里 toDp)。 */
+// 胶囊:卡片", "Voice面板与胶囊本体的界面
+/** 卡片窗口里:Expand时是卡片,Collapse时窗口先显式Hide", "Content随后Clear。Title栏的电源按钮点过时Use成退出的确认,扇形里点了「Saved tasks」时是那个Small列表,点了要先填的那条时是填写框。
+ * 非Standard档时整张卡Use [Density.zoomed] 的密度渲染:宽", "字", "间距等比缩放;High度Up限仍按真实屏幕HighUse算(在 Provider 里 toDp)。 */
 @Composable
 internal fun CapsuleController.CardOverlay() {
     val c = card ?: return
@@ -39,7 +39,7 @@ internal fun CapsuleController.CardOverlay() {
             val height = if (cardHeight > 0) with(LocalDensity.current) { cardHeight.toDp() } else Dp.Unspecified
             OverlayMotion(open = !closing, origin = ::cardOrigin, onClosed = ::closed, onOpened = {
                 cardOut = true
-                // 从扇形入口来的:卡片出来了,胶囊不用再特意让开(卡片开着时本来就让开)
+                // 从扇形入口来的:卡片出来了,胶囊None再特意让开(卡片开着时本来就让开)
                 launching = false
                 syncWindowVisibility()
             }) {
@@ -71,7 +71,7 @@ internal fun CapsuleController.CardOverlay() {
     }
 }
 
-/** 面板窗口里:按着说话时整屏的那一层,贴着一颗此刻的位置;平时什么都没有。 */
+/** 面板窗口里:按着Talk时整屏的那一层,贴着一颗此刻的Location;平时什么都None。 */
 @Composable
 internal fun CapsuleController.VoicePanelOverlay() {
     if (!talk.active) return
@@ -86,22 +86,22 @@ internal fun CapsuleController.VoicePanelOverlay() {
     }
 }
 
-/** 边上那个窗口里:一颗、胶囊或那一条;卡片出来后、扇形开着(还没开始收起)时是空的,卡片往回缩时一颗同时从边上冒出来。胶囊上闪着一句时显示那句。 */
+/** 边Up那个窗口里:一颗", "胶囊or那一条;卡片出来后", "扇形开着(Not started yetCollapse)时是空的,卡片往回缩时一颗同时从边Up冒出来。胶囊Up闪着一句时Show那句。 */
 @Composable
 internal fun CapsuleController.CapsuleOverlay() {
     val shown = view ?: return
     if (card != null && cardOut && !closing) return
-    // 扇形开着:一颗让开(窗口同时显式隐藏),扇形一开始收起就从边上冒出来,按钮缩回它那里
+    // 扇形开着:一颗让开(窗口同时显式Hide),扇形一FromCollapse就从边Up冒出来,按钮缩回它那里
     if (arcOpen && !arcClosing) return
-    // 点了扇形里去卡片的入口、卡片还没出来:接着让开(窗口同时显式隐藏),不先回来再被卡片顶走
+    // 点了扇形里去卡片的入口", "卡片还没出来:接着让开(窗口同时显式Hide),不先回来再被卡片顶走
     if (launching) return
     val n = note
     val v = if (n == null || shown.kind == CapsuleKind.HandedOver) shown
         else shown.copy(kind = n.kind, text = n.text, detail = null, count = 0, needCount = 0, pill = true, widthEpoch = -n.id)
     if (edgeHidden) {
         VexiaZovexTheme(reduceMotion = animationsOff(context)) {
-            // 窗口和一颗一样大,藏起来时整块挪到屏幕外,只留下贴着实边的那 20dp 半圆:
-            // 换状态时窗口尺寸不变,系统就不会跑窗口缩放过渡(那会让胶囊先钉在边上、过一会儿才跟手)
+            // 窗口和一颗一样Large,藏起来时整块挪到屏幕外,只留Down贴着实边的那 20dp 半圆:
+            // UseStatus时窗口尺寸不变,系统就不会跑窗口缩放过渡(那会让胶囊先钉在边Up", "过一会儿才跟手)
             Box(
                 Modifier.size(CapsuleController.BALL_DP.dp),
                 contentAlignment = if (dock.side == DockSide.Right) Alignment.CenterStart else Alignment.CenterEnd,
@@ -116,8 +116,8 @@ internal fun CapsuleController.CapsuleOverlay() {
     }
     val talking = talk.active && !talk.released
     VexiaZovexTheme(reduceMotion = animationsOff(context)) {
-        // 收起时放收起动效,播完才换成贴边半圆([finishTuck]);[tuckPending] 那一帧也别把一颗再放出来。
-        // 从半圆拖出来这一下直接到位(instant)
+        // Collapse时放Collapse动效,播完才Use成贴边半圆([finishTuck]);[tuckPending] 那一帧也别把一颗再放出来。
+        // 从半圆拖出来这一Down直接到位(instant)
         OverlayMotion(open = !tucking && !tuckPending, origin = { TransformOrigin(if (dock.side == DockSide.Right) 1f else 0f, 0.5f) },
             onClosed = { finishTuck() }, instant = revealInstant) {
             CapsuleContent(
@@ -139,7 +139,7 @@ internal fun CapsuleController.CapsuleOverlay() {
     }
 }
 
-/** 用时,每秒更新;不显示用时时为 null。 */
+/** Time taken,每秒Update;不ShowTime taken时为 null。 */
 @Composable
 internal fun CapsuleController.elapsed(startedAt: Long?): String? {
     if (startedAt == null) return null
@@ -159,6 +159,6 @@ internal fun CapsuleController.reasonLabel(reason: String): String? = when (reas
     "login" -> R.string.takeover_reason_login
     "access_blocked" -> R.string.takeover_reason_access_blocked
     "payment" -> R.string.takeover_reason_payment
-    // 「需要你决定」接在「需要你：」后面重复了,用模型写的话
+    // 「Your call」接在「需要You：」后面重复了,用Model写的话
     else -> null
 }?.let(context::getString)

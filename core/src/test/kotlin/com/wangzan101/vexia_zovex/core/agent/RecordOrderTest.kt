@@ -5,7 +5,7 @@ import com.wangzan101.vexia_zovex.core.run.record.RunSink
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 运行记录的因果顺序:观察到的内容跟在本次调用的工具结果后面,模型回复与工具结果之间不插别的。 */
+/** Run records的因果顺序:观察到的Content跟在本次Calls的Tools结果后面,ModelReply与Tools结果之间不插别的。 */
 class RecordOrderTest {
     private class Sink : RunSink {
         val events = mutableListOf<RunEvent>()

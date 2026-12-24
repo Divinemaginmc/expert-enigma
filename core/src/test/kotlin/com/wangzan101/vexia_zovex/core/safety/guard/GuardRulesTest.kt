@@ -13,7 +13,7 @@ class GuardRulesTest {
         assertEquals(GuardRules.Rung(6, Severity.Warn), GuardRules.climb(6, ladder, 3, canStop = true))
         assertNull(GuardRules.climb(11, ladder, 6, canStop = true))
         assertEquals(GuardRules.Rung(12, Severity.Stop), GuardRules.climb(12, ladder, 6, canStop = true))
-        // 不许叫停的范围里最高一级也只提醒
+        // 不许叫停的范围里Maximum一级也只提醒
         assertEquals(GuardRules.Rung(12, Severity.Warn), GuardRules.climb(13, ladder, 6, canStop = false))
     }
 
@@ -32,7 +32,7 @@ class GuardRulesTest {
         assertEquals(12, GuardRules.NO_EFFECT_LADDER.last())
     }
 
-    /** 慢慢兜圈子的安全网跟着任务的步数上限走,但不低于下限。 */
+    /** 慢慢兜圈子的安全网跟着任务的StepsUp限走,但不Low于Down限。 */
     @Test fun lateStopsFollowTheStepBudget() {
         assertEquals(30, GuardRules.noNewStateLadder(null).last())
         assertEquals(50, GuardRules.noNewStateLadder(100).last())
@@ -46,7 +46,7 @@ class GuardRulesTest {
         assertEquals(GuardRules.Cycle(2, 3), GuardRules.cycle(listOf(1L, 2L, 1L)))
         assertEquals(2, GuardRules.cycle(listOf(5L, 3L, 1L, 2L, 1L, 2L))!!.rounds)
         assertNull(GuardRules.cycle(listOf(1L, 2L, 1L, 3L)))
-        // 三个状态一圈
+        // 三个Status一圈
         val three = GuardRules.cycle(listOf(1L, 2L, 3L, 1L, 2L, 3L))!!
         assertEquals(3, three.period); assertEquals(2, three.rounds)
     }

@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.w3c.dom.Element
 
-/** 通知监听的清单写法:默认停用(没开功能时系统「通知使用权」里没有 Vexia Zovex),只滤常驻通知。 */
+/** Notifications监Listen的清单写法:Default停用(没开功能时系统「Notification access」里None Vexia Zovex),只滤常驻Notifications。 */
 class ProactiveManifestTest {
     private val ns = "http://schemas.android.com/apk/res/android"
 

@@ -30,8 +30,8 @@ import java.io.File
 import java.util.UUID
 
 /**
- * 侧栏搜索:输入标题里的词、正文里的词都能列出对话;清空后回到入口和原来的列表;点结果打开那个对话。
- * 不用真机的任务环境。
+ * SidebarSearch:InputTitle里的词", "正文里的词都能列出Conversations;Clear后回到入口和原来的列表;点结果Open那个Conversations。
+ * None真机的任务环境。
  */
 @RunWith(AndroidJUnit4::class)
 class ChatSearchTest {
@@ -83,35 +83,35 @@ class ChatSearchTest {
     }
 
     @Test fun searchesTitleAndBodyClearsAndOpensTheResult() {
-        store.append("a", Turn("订票", "验证码一直过不去", "failed"))
-        store.append("b", Turn("查天气", "明天晴", "succeeded"))
+        store.append("a", Turn("订票", "CAPTCHA一直过不去", "failed"))
+        store.append("b", Turn("查天气", "Tomorrow晴", "succeeded"))
         val vm = vm()
         show(vm)
 
-        // 标题命中
+        // Title命Medium
         compose.onNodeWithTag("drawer-search").performClick().performTextInput("订票")
         awaitRow("订票")
-        compose.onNodeWithText("搜索结果").assertExists()
+        compose.onNodeWithText("Search results").assertExists()
 
-        // 正文命中:标题是「订票」,搜的是回答里的词
-        compose.onNodeWithTag("drawer-search").performTextReplacement("验证码")
+        // 正文命Medium:Title是「订票」,搜的是Answer里的词
+        compose.onNodeWithTag("drawer-search").performTextReplacement("CAPTCHA")
         awaitRow("订票")
         compose.onNode(hasTestTag("conversation-row") and hasText("订票"))
-            .assert(hasText("验证码", substring = true))
+            .assert(hasText("CAPTCHA", substring = true))
 
-        // 什么都没有
-        compose.onNodeWithTag("drawer-search").performTextReplacement("没有这个词")
+        // 什么都None
+        compose.onNodeWithTag("drawer-search").performTextReplacement("None这个词")
         compose.waitUntil(5_000) {
-            compose.onAllNodesWithText("没有找到「没有这个词」").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("No matches「None这个词」").fetchSemanticsNodes().isNotEmpty()
         }
 
-        // 清空:列表回到平常的对话,清除按钮消失;还在搜索里(右边仍是「取消」,新对话按钮等退出搜索才回来)
+        // Clear:列表回到平常的Conversations,Clear按钮消失;还在Search里(Right边仍是「Cancel」,New chat按钮等退出Search才回来)
         compose.onNodeWithTag("drawer-search-clear").performClick()
         compose.onNodeWithTag("drawer-search-clear").assertDoesNotExist()
-        compose.onNodeWithText("搜索结果").assertDoesNotExist()
+        compose.onNodeWithText("Search results").assertDoesNotExist()
         compose.onNodeWithTag("drawer-search-cancel").assertExists()
 
-        // 再搜另一个对话,点结果打开它
+        // 再搜另一个Conversations,点结果Open它
         compose.onNodeWithTag("drawer-search").performTextReplacement("天气")
         awaitRow("查天气")
         compose.onNode(hasTestTag("conversation-row") and hasText("查天气")).performClick()

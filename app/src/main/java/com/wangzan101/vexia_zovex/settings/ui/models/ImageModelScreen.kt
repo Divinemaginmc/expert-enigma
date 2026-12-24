@@ -36,10 +36,10 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import kotlinx.coroutines.CancellationException
 
 /**
- * 设置 › 模型 › 图片模型:已接服务商里能出图的,一家一组,合并内置推荐与服务商已拉取/可刷新的模型目录直接单选;
- * 选中的那一行右边「试画」。以前在这页单独加的图片服务照旧列成一组,能刷新模型、能选、能删,不再能新加(中转站在目录的「自定义接口」里接)。
- * 一家能出图的都没接时列「能做、还没接」的几家;最下面总是「添加服务商」。
- * 不在 [com.wangzan101.vexia_zovex.core.model.ModelRole] 里:图片模型不参与对话、工具调用和上下文。
+ * Settings › Model › Image model:AddedProviders里能Images的,一家一组,合并Built inRecommended与Providers已拉取/可Refresh的ModelDirectory直接单选;
+ * 选Medium的那一行Right边「Try」。以前在这页单独加的ImagesServer照旧列成一组,能RefreshModel", "能选", "能删,不再能New加(Medium转站在Directory的「Custom endpoint」里接)。
+ * 一家能Images的都没接时列「Can do this, not added yet」的几家;最Down面总是「Add provider」。
+ * 不在 [com.wangzan101.vexia_zovex.core.model.ModelRole] 里:Image model不参与Conversations", "Tool calling和Context。
  */
 @Composable
 fun ImageModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit = {}) {

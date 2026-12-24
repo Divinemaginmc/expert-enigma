@@ -7,15 +7,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** StatusBarNotification 之后那一半(纯映射);读系统对象的那一半要在真机上验。 */
+/** StatusBarNotification 之后那一半(纯映射);读系统对象的那一半要在真机Up验。 */
 class RawNoticeTest {
     private val raw = RawNotice("k", "com.tencent.mm", 42, "张三", null, "一行", emptyList(), false, 0, false, true, null)
 
     @Test fun bigTextWinsOverText() {
-        assertEquals("展开的长文", raw.copy(bigText = "展开的长文").toRecord().text)
+        assertEquals("Expand的长文", raw.copy(bigText = "Expand的长文").toRecord().text)
         assertEquals("一行", raw.copy(bigText = "  ").toRecord().text)
-        assertEquals("", raw.copy(text = null).toRecord().text)
-        assertEquals("", raw.copy(title = null).toRecord().title)
+        assertEquals(" ", raw.copy(text = null).toRecord().text)
+        assertEquals(" ", raw.copy(title = null).toRecord().title)
     }
 
     @Test fun usesSystemPostTime() = assertEquals(42L, raw.toRecord().postedAtMs)
@@ -32,7 +32,7 @@ class RawNoticeTest {
         assertFalse(plain.groupSummary || plain.foregroundService || plain.ongoing)
     }
 
-    // 会话名、是不是群:只有带会话样式的才往下传
+    // 会话名", "是不是群:只有带会话样式的才往Down传
     @Test fun conversationNameAndGroupOnlyComeFromMessagingStyle() {
         val styled = raw.copy(messagingStyle = true, title = "爬山群: 张三", conversationTitle = "爬山群", groupConversation = true).toRecord()
         assertEquals("爬山群", styled.conversationTitle)
@@ -42,7 +42,7 @@ class RawNoticeTest {
         assertEquals(null, plain.group)
     }
 
-    // 重要程度在「默认」以下的是不出声的;拿不到重要程度时当会出声
+    // 重要程度在「Default」以Down的是不出声的;拿不到重要程度时当会出声
     @Test fun lowImportanceMeansSilent() {
         assertFalse(raw.toRecord().silent)
         assertTrue(raw.copy(importance = 2).toRecord().silent)

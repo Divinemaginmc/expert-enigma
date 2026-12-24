@@ -41,7 +41,7 @@ class RootCommandClassTest {
     @Test
     fun sqliteQueriesThatOnlyReadRunDirectly() = readOnly(
         "sqlite3 /data/data/com.example.app/databases/notes.db 'SELECT title FROM notes LIMIT 10'",
-        "sqlite3 -header -csv /data/data/com.example.app/databases/notes.db \"select count(*) from notes;\"",
+        "sqlite3 -header -csv /data/data/com.example.app/databases/notes.db \"select count(*) from notes;\" ",
         "sqlite3 /data/data/com.example.app/databases/notes.db .tables",
         "sqlite3 notes.db 'PRAGMA table_info(notes)'",
         "sqlite3 notes.db '.schema notes'",
@@ -68,7 +68,7 @@ class RootCommandClassTest {
         "find /sdcard -name '*.tmp' -delete",
         "find /sdcard -name '*.tmp' -exec rm {} \\;",
         "sed -i 's/a/b/' /data/system/x.xml",
-        // sed 无论表面是否只读都走确认:脚本能写文件或执行子命令,不能靠事后正则猜透
+        // sed None论表面是否Read only都走确认:Script能Write fileor执行子命令,不能靠事后正则猜透
         "sed -n '1,20p' /data/system/packages.list",
         "sed '1w /data/local/tmp/copied' /data/system/packages.list",
         "sed '1e id' /data/system/packages.list",
@@ -98,7 +98,7 @@ class RootCommandClassTest {
     @Test
     fun sqliteWritesNeedTheUsersOk() = changes(
         "sqlite3 notes.db 'DELETE FROM notes'",
-        "sqlite3 notes.db \"UPDATE notes SET title='x'\"",
+        "sqlite3 notes.db \"UPDATE notes SET title='x'\" ",
         "sqlite3 notes.db 'select 1; drop table notes'",
         "sqlite3 notes.db 'PRAGMA journal_mode=WAL'",
         "sqlite3 notes.db 'PRAGMA wal_checkpoint'",
@@ -126,7 +126,7 @@ class RootCommandClassTest {
         "logcat -d -- '*:S'",
     )
 
-    /** 拿不准的一律当作会改:命令替换、交给另一个 shell、变量当命令、没收尾的引号、here-doc、不认识的命令。 */
+    /** 拿不准的一律当作会Change:命令替Use", "交给另一个 shell", "变量当命令", "没收尾的引号", "here-doc", "不认识的命令。 */
     @Test
     fun anythingUnclearNeedsTheUsersOk() = changes(
         "ls $(cat /sdcard/list)",
@@ -134,7 +134,7 @@ class RootCommandClassTest {
         "X=-i; sed \$X 's/a/b/' /data/local/tmp/config",
         "X=-c; logcat \$X",
         "find /data \$ACTION",
-        "echo \"\$HOME\"",
+        "echo \"\$HOME\" ",
         "echo 'rm -rf /sdcard' | sh",
         "sh -c 'ls /data'",
         "\$CMD /data",
@@ -148,15 +148,15 @@ class RootCommandClassTest {
         "env rm x",
         "ls > /sdcard/out.txt",
         "ls 2> /sdcard/err.txt",
-        "",
+        " ",
         "   ",
     )
 
-    /** 引号里的分号、管道、大于号是字,不是 shell 的写法。 */
+    /** 引号里的分号", "管道", "Large于号是字,不是 shell 的写法。 */
     @Test
     fun quotedOperatorsAreJustText() = readOnly(
         "grep 'a;b|c>d' /data/x",
-        "echo \"rm -rf / > x\"",
+        "echo \"rm -rf / > x\" ",
         "grep -e 'x' -e \"y && z\" /data/x",
     )
 }

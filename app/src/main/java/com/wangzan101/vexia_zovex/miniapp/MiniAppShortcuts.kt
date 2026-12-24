@@ -16,8 +16,8 @@ import com.wangzan101.vexia_zovex.core.miniapp.MiniAppEntry
 import com.wangzan101.vexia_zovex.core.miniapp.MiniAppStore
 
 /**
- * 小应用放到桌面(设计稿 §8.4):一个小应用一个固定快捷方式,点开是它自己的界面([MiniAppActivity],另起任务)。
- * 编号按小应用 id 定([shortcutId]),再放一次是更新那一个;小应用删了按编号停用([remove])。
+ * Mini appsAdd to home screen(设计稿 §8.4):一个Mini apps一个固定Fast捷方式,点开是它自己的界面([MiniAppActivity],另起任务)。
+ * 编号按Mini apps id 定([shortcutId]),再放一次是Update那一个;Mini apps删了按编号停用([remove])。
  * minSdk 29,直接用系统的 ShortcutManager。
  */
 object MiniAppShortcuts {
@@ -25,22 +25,22 @@ object MiniAppShortcuts {
     internal const val ICON_PX = 192
     private const val ACCENT = 0xFF0A7CFF.toInt()
 
-    /** 快捷方式的编号:`miniapp:<id>`,同一个小应用每次都一样。 */
+    /** Fast捷方式的编号:`miniapp:<id>`,同一个Mini apps每次都一样。 */
     fun shortcutId(appId: String): String = "miniapp:$appId"
 
-    /** 没有 icon.png 时画在圆里的那个字:名字去掉空白后的第一个字(表情等不拆开),空名字用「小」。英文转大写。 */
+    /** None icon.png 时画在圆里的那个字:Name去掉空白后的第一个字(表情等不拆开),空Name用「Small」。英文转Large写。 */
     fun letter(name: String): String {
         val t = name.trim()
-        if (t.isEmpty()) return "小"
+        if (t.isEmpty()) return "Small"
         val end = t.offsetByCodePoints(0, 1)
         return t.substring(0, end).uppercase()
     }
 
     /**
-     * 当前版本的 icon.png 解出来的图;没有、解不出、尺寸离谱时为 null。读盘,放在后台线程调。
-     * icon.png 来自小应用包(导入的不可信):几 KB 的 PNG 也能声明上万像素的边,整张解出来要么爆内存,
-     * 要么画的时候抛「too large bitmap」(在绘制路径上接不住,侧栏一开就崩)。所以先只读尺寸,按 [sampleSize]
-     * 拒掉离谱的、缩到 [ICON_PX] 附近再解。
+     * CurrentVersions的 icon.png 解出来的图;None", "解不出", "尺寸离谱时为 null。读盘,放在Background线程调。
+     * icon.png FromMini appsPackage(Imported不可信):几 KB 的 PNG 也能声明Up万像素的边,整张解出来要么爆内存,
+     * 要么画的时候抛「too large bitmap」(在绘制路径Up接不住,Sidebar一开就崩)。所以先Read only尺寸,按 [sampleSize]
+     * 拒掉离谱的", "缩到 [ICON_PX] 附近再解。
      */
     fun icon(store: MiniAppStore, appId: String): Bitmap? = runCatching {
         store.read(appId, "icon.png")?.let { bytes ->
@@ -51,15 +51,15 @@ object MiniAppShortcuts {
         }
     }.onFailure { VexiaZovexLog.w(TAG, "icon of $appId", it) }.getOrNull()
 
-    /** 图标边长上限:超过的不解(正常图标几百像素)。 */
+    /** 图标边长Up限:超过的不解(Works图标几百像素)。 */
     internal const val MAX_ICON_SIDE = 4096
 
     /** 解出来的图最多这么多像素(4 MB 以内),细长的图也一样。 */
     internal const val MAX_DECODED_PIXELS = 1024L * 1024L
 
     /**
-     * 解 [width]×[height] 的图标用的 inSampleSize(2 的幂):缩到两边都不小于 [ICON_PX] 的最小那一档,
-     * 且解出来的像素不超过 [MAX_DECODED_PIXELS]。尺寸读不出(≤0)或有一边超过 [MAX_ICON_SIDE] 时为 null,不解。
+     * 解 [width]×[height] 的图标用的 inSampleSize(2 的幂):缩到两边都不Small于 [ICON_PX] 的最Small那一档,
+     * 且解出来的像素不超过 [MAX_DECODED_PIXELS]。尺寸读不出(≤0)or有一边超过 [MAX_ICON_SIDE] 时为 null,不解。
      */
     internal fun sampleSize(width: Int, height: Int): Int? {
         if (width <= 0 || height <= 0 || width > MAX_ICON_SIDE || height > MAX_ICON_SIDE) return null
@@ -70,13 +70,13 @@ object MiniAppShortcuts {
     }
 
     /**
-     * 请桌面加一个打开 [entry] 的快捷方式([icon] 为 null 时画名字的第一个字)。桌面不支持固定快捷方式、请求没发出去时返回 false。
-     * 返回 true 只表示桌面接了请求(会问用户要不要加),不保证用户点了添加。
+     * 请桌面加一个Open [entry] 的Fast捷方式([icon] 为 null 时画Name的第一个字)。桌面Not supported固定Fast捷方式", "请求没Send去时Back false。
+     * Back true 只表示桌面接了请求(会问User要不要加),不保证User点了Add。
      */
     fun pin(context: Context, entry: MiniAppEntry, icon: Bitmap?): Boolean {
         val manager = context.getSystemService(ShortcutManager::class.java) ?: return false
         if (!manager.isRequestPinShortcutSupported) return false
-        // 快捷方式的 intent 必须带 action;另起任务、每个小应用一个最近任务格子(intent 按 id 区分)
+        // Fast捷方式的 intent 必须带 action;另起任务", "每个Mini apps一个Recent任务格子(intent 按 id 区分)
         val open = MiniAppActivity.intent(context, entry.id).setAction(Intent.ACTION_VIEW)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val info = ShortcutInfo.Builder(context, shortcutId(entry.id))
@@ -86,20 +86,20 @@ object MiniAppShortcuts {
             .setIntent(open)
             .build()
         return runCatching {
-            // 已经放过(还启用着)的那个:更新名字、图标,桌面上那个跟着变
+            // 已经放过(还启用着)的那个:UpdateName", "图标,桌面Up那个跟着变
             if (manager.pinnedShortcuts.any { it.id == info.id && it.isEnabled }) manager.updateShortcuts(listOf(info))
             manager.requestPinShortcut(info, null)
         }.onFailure { VexiaZovexLog.w(TAG, "pin ${entry.id}", it) }.getOrDefault(false)
     }
 
-    /** 小应用删了:桌面上那个快捷方式停用(点了提示「这个小应用已经不在了」),没放过时什么也不做。 */
+    /** Mini apps删了:桌面Up那个Fast捷方式停用(点了Notes「This mini app is no longer available」),没放过时什么也不做。 */
     fun remove(context: Context, appId: String) {
         val manager = context.getSystemService(ShortcutManager::class.java) ?: return
         runCatching { manager.disableShortcuts(listOf(shortcutId(appId)), context.getString(R.string.miniapp_unavailable)) }
             .onFailure { VexiaZovexLog.w(TAG, "disable $appId", it) }
     }
 
-    /** 名字第一个字画在强调色(浅色主题的 accent)底上;桌面按自己的形状裁。 */
+    /** Name第一个字画在Accent color(浅色主题的 accent)底Up;桌面按自己的形状裁。 */
     private fun letterIcon(name: String): Bitmap {
         val bmp = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
@@ -114,7 +114,7 @@ object MiniAppShortcuts {
         return bmp
     }
 
-    /** 自适应图标的安全区只占中间 72/108:图标缩进去、四周留白,桌面裁圆、裁方都不切掉图。 */
+    /** 自适应图标的安全区只占Medium间 72/108:图标缩进去", "四周留白,桌面裁圆", "裁方都不切掉图。 */
     private fun adaptive(src: Bitmap): Bitmap {
         val size = ICON_PX * 108 / 72
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)

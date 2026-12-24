@@ -62,7 +62,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import com.wangzan101.vexia_zovex.settings.ui.models.use
 
-/** 通过真实触摸验证推开聊天页、半程取消、横向滚动优先、窄窗口/RTL 和返回层级。 */
+/** Pass真实触摸Verify推开Chat页", "半程Cancel", "横向Scroll优先", "窄窗口/RTL 和Back层级。 */
 @RunWith(AndroidJUnit4::class)
 class ChatDrawerGestureTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -97,7 +97,7 @@ class ChatDrawerGestureTest {
         readHistory: (() -> List<ConversationSummary>)? = null,
     ) {
         compose.runOnUiThread { compose.activity.systemBarsFor(dark = false) }
-        store.append("sample", Turn("侧拉交互验收", "这是一条本地测试对话", "succeeded"))
+        store.append("sample", Turn("侧拉交互验收", "这是一条本地TestConversations", "succeeded"))
         val vm = ChatViewModel(
             scope, MutableStateFlow(TaskState.Idle), MutableStateFlow(Takeover.Stage.None), actions, store,
             io = Dispatchers.Main.immediate,
@@ -123,8 +123,8 @@ class ChatDrawerGestureTest {
                                         reduceMotion = true, onOpenDrawer = open, openSettings = {},
                                     )
                                 } else {
-                                    Button(open, Modifier.testTag("open-drawer")) { Text("菜单") }
-                                    Text("聊天内容保持原有宽度")
+                                    Button(open, Modifier.testTag("open-drawer")) { Text("Menu") }
+                                    Text("ChatContent保持原有宽度")
                                 }
                                 if (scrollable && !realChat) {
                                     val scroll = rememberScrollState(200)
@@ -198,7 +198,7 @@ class ChatDrawerGestureTest {
         assertClosed()
     }
 
-    /** 停住后再松手以排除惯性,按实际拖出位置验证 40% 分界,并覆盖越过中点的情况。 */
+    /** 停住后再松手以排除惯性,按实际拖出LocationVerify 40% 分界,并覆盖越过Medium点的情况。 */
     @Test fun slowReleaseOpensAtFortyPercentAndRemainsMonotonic() {
         show()
         val drawerWidth = compose.onNodeWithTag("drawer").fetchSemanticsNode().size.width
@@ -394,14 +394,14 @@ class ChatDrawerGestureTest {
             bitmap.recycle()
         }
         capture("01-chat")
-        compose.onNodeWithContentDescription("菜单").performClick()
+        compose.onNodeWithContentDescription("Menu").performClick()
         compose.onNodeWithTag("drawer").assertIsDisplayed()
         capture("02-sidebar")
         back()
         compose.onNodeWithTag("composer-field").assertIsDisplayed()
         capture("03-returned")
         compose.runOnUiThread { dark.value = true; compose.activity.systemBarsFor(dark = true) }
-        compose.onNodeWithContentDescription("菜单").performClick()
+        compose.onNodeWithContentDescription("Menu").performClick()
         compose.onNodeWithTag("drawer").assertIsDisplayed()
         capture("04-dark-sidebar")
         back()

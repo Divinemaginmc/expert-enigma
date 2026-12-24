@@ -28,8 +28,8 @@ import java.io.File
 import java.time.ZoneOffset
 
 /**
- * 小应用存好、写好之后，模型拿 end_not_done 来「收尾」：「任务已完成，无需结束失败。」，任务就记成没办成（真机验收 E1）。
- * 这时先提醒一次：end_not_done 是没办成；办成了就直接用文字回答。再调一次才按没办成结束。
+ * Mini apps存OK", "写OK之后，Model拿 end_not_done 来「收尾」：「任务Done，None需UntilError。」，任务就记成Could not finish it（真机验收 E1）。
+ * 这时先提醒一次：end_not_done 是Could not finish it；Done就直接用TextAnswer。再调一次才按Could not finish itUntil。
  */
 class MiniAppFinishTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -49,16 +49,16 @@ class MiniAppFinishTest {
     private fun call(id: String, name: String, args: String) =
         ModelReply(listOf(Part.ToolCall(id, name, args)), StopReason.ToolUse, null)
 
-    private fun endNotDone(id: String, message: String) = call(id, "end_not_done", """{"message":"$message"}""")
+    private fun endNotDone(id: String, message: String) = call(id, "end_not_done", " ""{"message":"$message"}" "")
 
-    private fun add(id: String, app: String) = call(id, "miniapp_run", """{"id":"$app","action":"add","params":{"amount":32,"note":"午饭"}}""")
+    private fun add(id: String, app: String) = call(id, "miniapp_run", " ""{"id":"$app","action":"add","params":{"amount":32,"note":"午饭"}}" "")
 
     private fun ledger() =
         store.create(parseManifest(LEDGER_JSON).getOrThrow(), mapOf("ui/index.html" to LEDGER_HTML.toByteArray()), AppOrigin.Own, null).id
 
     private fun run(vararg replies: ModelReply): Pair<FakeModel, TaskState> = runWithin(null, *replies)
 
-    /** [maxSteps] 为 null 时用默认步数。 */
+    /** [maxSteps] 为 null 时用DefaultSteps。 */
     private fun runWithin(maxSteps: Int?, vararg replies: ModelReply): Pair<FakeModel, TaskState> {
         val spec = RunSpec(RunId("r1"), "午饭花了 32 块", "conv-1", provenance = RunProvenance(RunOrigin.Ui))
         val model = FakeModel(*replies)
@@ -73,7 +73,7 @@ class MiniAppFinishTest {
 
     @Test fun endNotDoneRightAfterAWriteIsQuestionedOnceAndTheAnswerStands() {
         val app = ledger()
-        val (model, end) = run(add("c1", app), endNotDone("c2", "任务已完成，无需结束失败。"), answerReply("记进账本了：午饭 32 元"))
+        val (model, end) = run(add("c1", app), endNotDone("c2", "任务Done，None需UntilError。"), answerReply("记进账本了：午饭 32 元"))
         assertTrue("提醒了一次", nudged(model, 2))
         assertTrue(end.toString(), end is TaskState.Succeeded)
         assertEquals("记进账本了：午饭 32 元", (end as TaskState.Succeeded).answer)
@@ -81,7 +81,7 @@ class MiniAppFinishTest {
 
     @Test fun callingItAgainEndsAsNotDone() {
         val app = ledger()
-        val (model, end) = run(add("c1", app), endNotDone("c2", "预算功能没有"), endNotDone("c3", "预算功能没有"))
+        val (model, end) = run(add("c1", app), endNotDone("c2", "预算功能None"), endNotDone("c3", "预算功能None"))
         assertEquals(3, model.requests.size)
         assertTrue(end.toString(), end is TaskState.Failed)
     }
@@ -89,8 +89,8 @@ class MiniAppFinishTest {
     @Test fun aFailedCallAfterTheWriteEndsAtOnce() {
         val app = ledger()
         val (model, end) = run(add("c1", app),
-            call("c2", "miniapp_run", """{"id":"$app","action":"nope","params":{}}"""),
-            endNotDone("c3", "没有这个动作"))
+            call("c2", "miniapp_run", " ""{"id":"$app","action":"nope","params":{}}" ""),
+            endNotDone("c3", "None这个动作"))
         assertEquals(3, model.requests.size)
         assertFalse(nudged(model, 2))
         assertTrue(end.toString(), end is TaskState.Failed)
@@ -102,21 +102,21 @@ class MiniAppFinishTest {
         assertTrue(end.toString(), end is TaskState.Failed)
     }
 
-    // 反问用掉的正好是最后一步：收尾那一轮仍看得到提醒，用文字回答就按办成
+    // 反问用掉的正OK是Last一步：收尾那一轮仍看得到提醒，用TextAnswer就按办成
     @Test fun questionedOnTheLastStepTheCloseoutAnswerStands() {
         val app = ledger()
-        val (model, end) = runWithin(2, add("c1", app), endNotDone("c2", "任务已完成，无需结束失败。"), answerReply("记进账本了：午饭 32 元"))
+        val (model, end) = runWithin(2, add("c1", app), endNotDone("c2", "任务Done，None需UntilError。"), answerReply("记进账本了：午饭 32 元"))
         assertTrue("提醒了一次", nudged(model, 2))
         assertTrue(end.toString(), end is TaskState.Succeeded)
         assertEquals("记进账本了：午饭 32 元", (end as TaskState.Succeeded).answer)
     }
 
-    // 收尾那一轮再调 end_not_done：当场按没办成结束，原因照旧，不再反问
+    // 收尾那一轮再调 end_not_done：当场按Could not finish itUntil，原因照旧，不再反问
     @Test fun endNotDoneAgainInTheCloseoutEndsAsNotDoneWithItsReason() {
         val app = ledger()
-        val (model, end) = runWithin(2, add("c1", app), endNotDone("c2", "预算功能没有"), endNotDone("c3", "预算功能没有"))
+        val (model, end) = runWithin(2, add("c1", app), endNotDone("c2", "预算功能None"), endNotDone("c3", "预算功能None"))
         assertEquals(3, model.requests.size)
         assertTrue(end.toString(), end is TaskState.Failed)
-        assertTrue((end as TaskState.Failed).reason, "预算功能没有" in end.reason)
+        assertTrue((end as TaskState.Failed).reason, "预算功能None" in end.reason)
     }
 }

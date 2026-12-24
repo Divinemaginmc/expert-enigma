@@ -17,9 +17,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 
 /**
- * 截下用户此刻在主屏上看着的那一屏,连同前台 App 和屏上的字(见 [UserScreenText]:先读无障碍树,不够用时认画面上的字)。
- * 屏上有防截屏窗口(截图报错,或截出来几乎全黑而屏上有 App 窗口)时不留画面,只记下是哪个 App、截不到。
- * Vexia Zovex 自己的浮层要不要先藏起来由调用方定(见 [OverlayHost.conceal]);读树时浮层、输入法本来就不算。
+ * 截DownUser此刻在主屏Up看着的那一屏,连同前台 App 和屏Up的字(见 [UserScreenText]:先读None障碍树,不够Time taken认画面Up的字)。
+ * 屏Up有防截屏窗口(Screenshot报错,or截出来几乎全黑而屏Up有 App 窗口)时不留画面,只Remember是哪个 App", "截不到。
+ * Vexia Zovex 自己的浮层要不要先藏起来由Calls方定(见 [OverlayHost.conceal]);读树时浮层", "Input法本来就不算。
  */
 internal object MainScreenCapture {
     private const val TAG = "VexiaZovexScreenCapture"
@@ -35,8 +35,8 @@ internal object MainScreenCapture {
     }
 
     /**
-     * 只查看窗口根的归属,不遍历文本。[strict](「应用访问」里禁用了 App)时有认不出归属的窗口就拒绝分享;
-     * 没禁用任何 App 时认不出的窗口(游戏、过场、弹窗)不碍事,只带认得出的。
+     * 只View窗口根的归属,不遍历文本。[strict](「App access」里禁用了 App)时有认不出归属的窗口就RefuseShare;
+     * 没禁用任何 App 时认不出的窗口(游戏", "过场", "弹窗)不碍事,只带认得出的。
      */
     fun sourcePackages(service: ScreenAccessibility, strict: Boolean): Set<String>? {
         val windows = service.windowsOn(Display.DEFAULT_DISPLAY).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
@@ -46,17 +46,17 @@ internal object MainScreenCapture {
         return packages.filterNot { it.isNullOrBlank() }.filterNotNull().toSet()
     }
 
-    /** 截图(调用方已把浮层藏好)。读树要在截图的同一时刻:截完马上读。 */
+    /** Screenshot(Calls方已把浮层藏OK)。读树要在Screenshot的同一时刻:截完马Up读。 */
     suspend fun shoot(service: ScreenAccessibility): Pair<ScreenAccessibility.MainShot, ScreenRead?> {
         val shot = service.takeMainScreenshot()
         val read = runCatching { readTree(service) }.getOrNull()
         return shot to read
     }
 
-    /** 只读树、不截图:画面由别处给(默认数字助理拿到的截图),再交给 [build]。 */
+    /** Read only树", "不Screenshot:画面由别处给(Default数字助理拿到的Screenshot),再交给 [build]。 */
     fun read(service: ScreenAccessibility): ScreenRead? = runCatching { readTree(service) }.getOrNull()
 
-    /** 截下的画面和树整理成一屏(在后台:编码、认字);[topInset]/[bottomInset] 是状态栏、导航条占掉的像素。 */
+    /** 截Down的画面和树Edit成一屏(在Background:编码", "认字);[topInset]/[bottomInset] 是Status栏", "导航条占掉的像素。 */
     suspend fun build(
         service: ScreenAccessibility, shot: ScreenAccessibility.MainShot, read: ScreenRead?,
         topInset: Int, bottomInset: Int, appLabel: (String) -> String,
@@ -73,21 +73,21 @@ internal object MainScreenCapture {
                 VexiaZovexLog.w(TAG, "screenshot failed: ${shot.code}")
                 Result.Unavailable
             }
-            ScreenAccessibility.MainShot.Secure -> Result.Captured(CapturedScreen(null, UserScreen("", now, pkg, label, blocked = true)))
+            ScreenAccessibility.MainShot.Secure -> Result.Captured(CapturedScreen(null, UserScreen(" ", now, pkg, label, blocked = true)))
             is ScreenAccessibility.MainShot.Ok -> {
                 val bmp = shot.bitmap
                 try {
                     val jpeg = ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }.toByteArray()
-                    // 安卓 12 以前防截屏的窗口截出来是黑的:屏上有 App 窗口而画面几乎全黑就当作截不到,不发黑图
+                    // 安卓 12 以前防截屏的窗口截出来是黑的:屏Up有 App 窗口而画面几乎全黑就当作截不到,不发黑图
                     if (read?.anyAppWindow != false && BitmapImageOps.isMostlyBlack(jpeg)) {
-                        return@withContext Result.Captured(CapturedScreen(null, UserScreen("", now, pkg, label, blocked = true)))
+                        return@withContext Result.Captured(CapturedScreen(null, UserScreen(" ", now, pkg, label, blocked = true)))
                     }
                     val snap = read?.let { snapshotOf(it, bmp.width, bmp.height) }
                     val ocr = if (snap != null && UserScreenText.needsOcr(snap)) recognize(bmp) else null
                     val (lines, fromOcr) = snap?.let {
                         UserScreenText.lines(it, ocr, top = normalize(topInset, bmp.height), bottom = normalize(bmp.height - bottomInset, bmp.height))
                     } ?: (emptyList<com.wangzan101.vexia_zovex.core.screen.user.ScreenLine>() to false)
-                    Result.Captured(CapturedScreen(jpeg, UserScreen("", now, pkg, label, lines = lines, fromOcr = fromOcr)))
+                    Result.Captured(CapturedScreen(jpeg, UserScreen(" ", now, pkg, label, lines = lines, fromOcr = fromOcr)))
                 } finally {
                     bmp.recycle()
                 }
@@ -95,7 +95,7 @@ internal object MainScreenCapture {
         }
     }
 
-    /** 主屏上属于 App 的窗口(状态栏、导航栏、输入法、浮层不算)读成元素。 */
+    /** 主屏Up属于 App 的窗口(Status栏", "导航栏", "Input法", "浮层不算)读成元素。 */
     private fun readTree(service: ScreenAccessibility): ScreenRead {
         val windows = service.windowsOn(Display.DEFAULT_DISPLAY).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
         val m = service.resources.displayMetrics

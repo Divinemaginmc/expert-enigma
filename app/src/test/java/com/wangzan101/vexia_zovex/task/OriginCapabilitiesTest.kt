@@ -22,7 +22,7 @@ class OriginCapabilitiesTest {
         owner.forEach { run -> personal.forEach { assertTrue("$run", it(OriginCapabilities.of(run))) } }
         others.forEach { run -> listOf<(OriginCapabilities) -> Boolean>({ it.deviceImports }, { it.notices }, { it.channelOwner }, { it.media })
             .forEach { assertFalse("$run", it(OriginCapabilities.of(run))) } }
-        // 看/操作 Vexia Zovex 自己的界面只给手机上的任务
+        // 看/Actions Vexia Zovex 自己的界面只给PhoneUp的任务
         RunOrigin.entries.forEach { assertEquals("$it", it == RunOrigin.Ui, OriginCapabilities.of(RunProvenance(it)).selfPort) }
     }
 

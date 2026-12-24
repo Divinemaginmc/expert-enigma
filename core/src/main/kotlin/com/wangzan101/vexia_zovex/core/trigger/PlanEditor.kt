@@ -9,7 +9,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 import java.util.Locale
 
-/** 手动编辑器和模型编辑共用的重复方式。 */
+/** 手动Edit器和ModelEdit共用的重复方式。 */
 enum class PlanRepeat { Once, Interval, Daily, Weekly }
 
 enum class PlanExecutionWindow { Anytime, DeepSeekOffPeak, Custom }
@@ -33,17 +33,17 @@ enum class PlanValidation {
 private val CALL_NUMBER_SEPARATORS = Regex("[ ().-]")
 private val CALL_NUMBER = Regex("\\+?[0-9]{7,15}")
 
-/** 预授权号码的规范写法:去掉空格、括号、点和横线后是 7–15 位数字(可带开头的 +);不是号码时为 null。 */
+/** 预Approved number的规范写法:去掉空格", "括号", "点和横线后是 7–15 位数字(可带开头的 +);不是号码时为 null。 */
 fun normalizedCallNumber(value: String): String? =
-    value.trim().replace(CALL_NUMBER_SEPARATORS, "").takeIf(CALL_NUMBER::matches)
+    value.trim().replace(CALL_NUMBER_SEPARATORS, " ").takeIf(CALL_NUMBER::matches)
 
 class PlanValidationException(val reason: PlanValidation) : IllegalArgumentException(reason.name)
 
-/** 页面上的原始输入集中在这里，预览和最终保存必须走同一次转换规则。 */
+/** 页面Up的原始Input集Medium在这里，Preview和最终Save必须走同一次转Use规则。 */
 data class PlanDraft(
     val content: String,
     val reminder: Boolean = false,
-    val condition: String = "",
+    val condition: String = " ",
     val repeat: PlanRepeat = PlanRepeat.Once,
     val firstAt: String,
     val intervalMinutes: String = "60",
@@ -54,12 +54,12 @@ data class PlanDraft(
     val whenIdle: Boolean = false,
     val enabled: Boolean = true,
     val notifyWhen: ConditionNotify = ConditionNotify.BecomesMet,
-    val cooldownMinutes: String = "",
+    val cooldownMinutes: String = " ",
     val executionWindow: PlanExecutionWindow = PlanExecutionWindow.Anytime,
     val windowStart: String = "22:00",
     val windowEnd: String = "02:00",
-    val preauthorizedCallNumber: String = "",
-    /** 复制的首次执行恰好是回拨后重复的钟点时，保留它的偏移；时间框文字和时区没改过就按这个精确时刻保存，跟重复方式无关。 */
+    val preauthorizedCallNumber: String = " ",
+    /** Copy的首次执行恰OK是回拨后重复的钟点时，保留它的偏移；Time框Text和Time zone没Change过就按这个精确时刻Save，跟重复方式None关。 */
     val copiedFirstAt: ZonedDateTime? = null,
 )
 
@@ -71,7 +71,7 @@ fun formatPlanEditorTime(atMs: Long, zone: String): String =
 
 fun formatPlanEditorTime(at: LocalDateTime): String = EDIT_TIME.format(at)
 
-/** 编辑框里的「首次执行」转成当地日期时间;模型写下的 ISO 时间也认,解析不了返回 null。 */
+/** Edit框里的「首次执行」转成当地DateTime;Model写Down的 ISO Time也认,解析不了Back null。 */
 fun parsePlanEditorTime(text: String, zone: String): LocalDateTime? {
     val trimmed = text.trim()
     if (trimmed.isEmpty()) return null
@@ -82,21 +82,21 @@ fun parsePlanEditorTime(text: String, zone: String): LocalDateTime? {
 
 private val PLAN_CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 
-/** 编辑框里的当地时刻;只要有一条填错就返回 null,页面继续让用户改原文。 */
+/** Edit框里的当地时刻;只要有一条填错就Back null,页面Resume让UserChange原文。 */
 fun planClockEntries(text: String): List<LocalTime>? = runCatching {
-    normalizedCalendarTimes(text.split(',', '，', '、', ';', '；', '،', '\n')).map(LocalTime::parse)
+    normalizedCalendarTimes(text.split(',', '，', '", "', ';', '；', '،', '\n')).map(LocalTime::parse)
 }.getOrNull()
 
 fun formatPlanClock(time: LocalTime): String = PLAN_CLOCK.format(time)
 
-/** 时间选择器写回编辑框:补零、去重、排序,和保存时的钟点规则一致。 */
+/** TimeChoose器写回Edit框:补零", "去重", "排序,和Save时的钟点规则一致。 */
 fun normalizedClockText(times: List<LocalTime>): String =
     times.map(::formatPlanClock).distinct().sorted().joinToString(", ")
 
 fun newPlanDraft(nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): PlanDraft {
     val first = Instant.ofEpochMilli(nowMs).atZone(zone).plusHours(1).withSecond(0).withNano(0)
     return PlanDraft(
-        content = "",
+        content = " ",
         firstAt = EDIT_TIME.format(first),
         zone = zone.id,
         weekdays = setOf(first.dayOfWeek.value),
@@ -140,13 +140,13 @@ fun TriggerDefinition.toPlanDraft(): PlanDraft {
 }
 
 fun TriggerDefinition.toCopyPlanDraft(nowMs: Long): PlanDraft {
-    // 编辑页没有启用开关:复制出来的新任务和新建的一样是开着的
+    // Edit页None启用开关:Copy出来的New任务和New的一样是开着的
     val draft = toPlanDraft().copy(enabled = true)
     return when {
         draft.repeat == PlanRepeat.Daily || draft.repeat == PlanRepeat.Weekly -> draft
         nextAtMs > nowMs -> draft.withCopiedFirstAt(nextAtMs)
         intervalMs != null -> {
-            // 首次时间沿原排期递进，执行窗口只在计算实际执行时间时生效。
+            // 首次Time沿原排期递进，执行窗口只在计算实际执行Time时Worked。
             val schedule = copy(executionWindowZone = null, executionWindows = emptyList())
             draft.withCopiedFirstAt(upcoming(schedule, nowMs + 1, 1).single())
         }
@@ -155,8 +155,8 @@ fun TriggerDefinition.toCopyPlanDraft(nowMs: Long): PlanDraft {
 }
 
 /**
- * 复制时把带秒的「首次执行」向上取整到下一分钟,
- * 免得截掉秒后落到当前时刻之前,保存时被判成「时间不在将来」。
+ * Copy时把带秒的「首次执行」向Up取整到Down一分钟,
+ * 免得截掉秒后落到Current时刻之前,Save时被判成「Time不在将来」。
  */
 private fun roundedCopyFirstAt(atMs: Long, zone: String): ZonedDateTime {
     val time = Instant.ofEpochMilli(atMs).atZone(ZoneId.of(zone))
@@ -164,9 +164,9 @@ private fun roundedCopyFirstAt(atMs: Long, zone: String): ZonedDateTime {
 }
 
 /**
- * 复制的首次执行时刻：下一次还在将来的(一次性和固定间隔)，和过期间隔的下一个班次，都从这里走。
- * 页面只写当地钟点；它恰好是回拨后重复的钟点时(那个钟点当天出现两次)，按钟点解析会落到早的那一次，
- * 早的那次已经过去就存不下来，所以记下它的偏移([PlanDraft.copiedFirstAt])，保存时照这个还原。
+ * Copy的首次执行时刻：Down一次还在将来的(一次性和固定Interval)，和过期Interval的Next match班次，都从这里走。
+ * 页面只写当地钟点；它恰OK是回拨后重复的钟点时(那个钟点当天出现两次)，按钟点解析会落到早的那一次，
+ * 早的那次已经过去就存不Down来，所以Remember它的偏移([PlanDraft.copiedFirstAt])，Save时照这个还原。
  */
 private fun PlanDraft.withCopiedFirstAt(atMs: Long): PlanDraft {
     val firstAt = roundedCopyFirstAt(atMs, zone)
@@ -178,8 +178,8 @@ private fun PlanDraft.withCopiedFirstAt(atMs: Long): PlanDraft {
 }
 
 /**
- * 把表单变成可持久化的计划。编辑时只替换表单负责的字段，保留 ID、对话和执行账本；
- * 条件语义改变后旧值不能继续作为新条件的比较基线。
+ * 把表单变成可持久化的计划。Edit时只替Use表单负责的字段，保留 ID", "Conversations和执行账本；
+ * 条件语义Change变后旧Value不能Resume作为New条件的比较基线。
  */
 fun editedTrigger(
     draft: PlanDraft,
@@ -218,7 +218,7 @@ fun editedTrigger(
     when (draft.repeat) {
         PlanRepeat.Once, PlanRepeat.Interval -> {
             val firstAt = draft.firstAt.trim()
-            // 表单只显示到分钟；当地时间和时区未修改时保留原计划的秒与毫秒。
+            // 表单只Show到分钟；当地Time和Time zone未修Change时保留原计划的秒与毫秒。
             val originalTime = original?.takeIf {
                 it.calendarTime == null && zone.id == it.toPlanDraft().zone &&
                     firstAt == formatPlanEditorTime(it.nextAtMs, zone.id)
@@ -227,7 +227,7 @@ fun editedTrigger(
                 it.zone == zone && firstAt == formatPlanEditorTime(it.toLocalDateTime())
             }?.toInstant()?.toEpochMilli()
             nextAt = originalTime ?: copiedTime ?: try {
-                // 模型沿用 ISO 时间以保留秒和偏移；页面继续使用当地 yyyy-MM-dd HH:mm。
+                // Model沿用 ISO Time以保留秒和偏移；页面ResumeUse当地 yyyy-MM-dd HH:mm。
                 runCatching { Instant.parse(firstAt).toEpochMilli() }.getOrElse {
                     LocalDateTime.parse(firstAt, EDIT_TIME).atZone(zone).toInstant().toEpochMilli()
                 }
@@ -250,7 +250,7 @@ fun editedTrigger(
                 invalid(PlanValidation.InvalidWeekdays)
             }
             val clocks = try {
-                normalizedCalendarTimes(draft.clock.split(',', '，', '、', ';', '；', '،', '\n'))
+                normalizedCalendarTimes(draft.clock.split(',', '，', '", "', ';', '；', '،', '\n'))
             } catch (e: Exception) {
                 invalid(PlanValidation.InvalidClock)
             }
@@ -258,7 +258,7 @@ fun editedTrigger(
             val originalStart = original?.takeIf {
                 preserveFutureCalendarStart && it.matchesCalendarRule(clocks, zone.id, days)
             }?.takeIf {
-                // 时段没变(「随时」两侧都是空时段),而且在等什么才没被认领:有执行时段,或随时但只在空闲时执行
+                // 时段没变(「随时」两侧都是空时段),而且在等什么才没被认领:有执行时段,or随时但只在空闲时执行
                 it.nextAtMs > nowMs || (it.enabled && draft.enabled &&
                     it.executionWindowZone == execution?.first && it.executionWindows == execution?.second.orEmpty() &&
                     (execution != null || (it.idleOnly && draft.whenIdle)))

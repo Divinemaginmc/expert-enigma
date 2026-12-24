@@ -5,17 +5,17 @@ import com.wangzan101.vexia_zovex.settings.ui.SettingsDestination.ModelRoute
 import com.wangzan101.vexia_zovex.settings.ui.SettingsDestination.Page
 
 /**
- * 设置搜索能找到的页面和页内条目。顺序就是同分时的先后,按设置首页从上到下、再到各级子页排。
+ * SettingsSearch能找到的页面和页内条目。顺序就是同分时的先后,按Settings首页从Up到Down", "再到各级子页排。
  *
- * 加了新的设置子页([SettingsPage]),在这里登记一条,或者在 [unindexedPages] 写明为什么不登记;
- * `SettingsSearchIndexTest` 会核对两边。条目的标题、所在位置和同义选项都用设置里本来的字符串资源,
- * 所以 13 种界面语言自动跟上,不另写关键词。
+ * 加了New的Settings子页([SettingsPage]),在这里登记一条,or者在 [unindexedPages] 写明为什么不登记;
+ * `SettingsSearchIndexTest` 会核对两边。条目的Title", "所在Location和同义选项都用Settings里本来的字符串资源,
+ * 所以 13 种界面LanguageAutomatic跟Up,不另写关键词。
  */
 internal object SettingsSearchIndex {
     private val MODEL = R.string.settings_model
     private val PERMISSIONS = R.string.settings_permissions
     private val ADVANCED = R.string.settings_advanced
-    /** 侧栏功能列表里的功能不在设置里,搜索照样能找到,位置写「侧栏」。 */
+    /** Sidebar功能列表里的功能不在Settings里,Search照样能找到,Location写「Sidebar」。 */
     private val SIDEBAR = R.string.settings_path_sidebar
 
     private fun pageItem(
@@ -126,23 +126,23 @@ internal object SettingsSearchIndex {
 
         SettingsSearchEntry("about", SettingsDestination.About, R.string.settings_about, emptyList()),
 
-        // 侧栏功能列表里的功能,和侧栏默认顺序一样
+        // Sidebar功能列表里的功能,和SidebarDefault顺序一样
         SettingsSearchEntry("plans", SettingsDestination.Plans, R.string.drawer_plans, listOf(SIDEBAR)),
         SettingsSearchEntry("miniapps", SettingsDestination.MiniApps, R.string.miniapp_flag_title, listOf(SIDEBAR)),
         SettingsSearchEntry("files", SettingsDestination.Files, R.string.file_library_title, listOf(SIDEBAR)),
         SettingsSearchEntry("recommendations", Page(SettingsPage.Recommendations), R.string.recommendations_title, listOf(SIDEBAR)),
     )
 
-    /** 设置里有、但不进搜索的子页,和不登记的原因。 */
+    /** Settings里有", "但不进Search的子页,和不登记的原因。 */
     val unindexedPages: Map<SettingsPage, String> = mapOf(
-        SettingsPage.Home to "设置首页本身,搜索框就在这一页",
+        SettingsPage.Home to "Settings首页本身,Search框就在这一页",
     )
 
-    /** 在 [have] 这些能力下设置里看得到的条目。 */
+    /** 在 [have] 这些CapabilitiesDownSettings里看得到的条目。 */
     fun available(have: Set<SettingsRequirement>): List<SettingsSearchEntry> =
         entries.filter { e -> e.requires.let { it == null || it in have } }
 
-    /** 按当前界面语言取字([text] 由字符串资源编号取字)。 */
+    /** 按Current界面Language取字([text] 由字符串资源编号取字)。 */
     fun resolve(entries: List<SettingsSearchEntry>, text: (Int) -> String): List<SettingsSearchItem> =
         entries.map { e ->
             SettingsSearchItem(e, text(e.title), e.path.joinToString(PATH_SEPARATOR) { text(it) }, e.aliases.map(text))

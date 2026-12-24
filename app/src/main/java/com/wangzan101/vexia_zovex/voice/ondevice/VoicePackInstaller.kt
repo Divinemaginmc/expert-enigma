@@ -25,49 +25,49 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
- * 语音包的下载和删除,设置页的语音包行调它(本身没有界面)。
+ * Voice packs的Download和Delete,Settings页的Voice packs行调它(本身None界面)。
  *
- * - **同一个包同时只有一个下载**:第二个请求不排队,`download` 返回 false;[busy] 可以给界面判断。
- *   删除不算第二个请求:它先取消正在跑的下载,等任务彻底结束,再删。
- * - 下载经 [VoicePackStore] 建 staging、全部通过后 [VoicePackStore.commit] 一次生效,再把模型写进语音目录
- *   ([VoiceCatalogStore.installVoicePack])。失败、取消都 [VoicePackStore.abandon],staging 不留;提交失败时旧版本照用、目录不变。
- *   `commit` 在新版本改名生效后删旧版本时也可能抛错,这时重新看一眼 [VoicePackStore.installed]:装上了就算成功
- *   (残留的旧版本由下次启动的 `cleanup` 清掉)。
- * - 下载只在用户点按时开始([download] 不会被别处自动调用);走应用代理,不绑定 Wi-Fi。开始前界面先调 [preflight]。
- * - 删除时的文件操作在 [io] 上。
+ * - **同一个Package同时只有一个Download**:第二个请求不Queue,`download` Back false;[busy] 可以给界面判断。
+ *   Delete不算第二个请求:它先Cancel正在跑的Download,等任务彻底Until,再删。
+ * - Download经 [VoicePackStore] 建 staging", "All checks passed后 [VoicePackStore.commit] 一次Worked,再把Model写进VoiceDirectory
+ *   ([VoiceCatalogStore.installVoicePack])。Error", "Cancel都 [VoicePackStore.abandon],staging 不留;SubmitError时旧Versions照用", "Directory不变。
+ *   `commit` 在NewVersionsRename chatWorked后删旧Versions时也可能抛错,这时重New看一眼 [VoicePackStore.installed]:装Up了就算OK
+ *   (残留的旧Versions由Down次启动的 `cleanup` 清掉)。
+ * - Download只在User点按时From([download] 不会被别处AutomaticCalls);走Apply代理,不绑定 Wi-Fi。From前界面先调 [preflight]。
+ * - Delete时的FilesActions在 [io] Up。
  */
 class VoicePackInstaller(
     private val catalog: VoicePackCatalog,
     private val store: VoicePackStore,
     private val download: VerifiedDownload,
     private val mirrors: () -> MirrorSettings,
-    /** 当前网络是否按流量计费;产品里是 `ConnectivityManager.isActiveNetworkMetered()`。 */
+    /** Current网络是否按流量计费;产品里是 `ConnectivityManager.isActiveNetworkMetered()`。 */
     private val metered: () -> Boolean,
     private val voiceCatalog: VoiceCatalogStore,
     private val engines: OnDeviceEngines,
     private val backends: OnDeviceBackends = OnDeviceBackends(),
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    /** 下载前检查的结果;顺序是设备不支持 → 空间不够 → 按流量计费要确认。 */
+    /** Download前检查的结果;顺序是DeviceNot supported → 空间不够 → 按流量计费要确认。 */
     sealed interface Preflight {
         data object Ready : Preflight
-        /** 按流量计费的网络:先告诉用户要下 [bytes] 字节,确认后再 [download]。 */
+        /** 按流量计费的网络:先告诉User要Down [bytes] 字节,确认后再 [download]。 */
         data class ConfirmMetered(val bytes: Long) : Preflight
         data class NoSpace(val needed: Long, val free: Long) : Preflight
         data object UnsupportedDevice : Preflight
     }
 
-    /** 每个包一把锁:下载从开始到任务彻底结束、删除时都拿着它。 */
+    /** 每个Package一把锁:Download从From到任务彻底Until", "Delete时都拿着它。 */
     private val locks = ConcurrentHashMap<String, Mutex>()
 
     private fun lock(entry: VoicePackEntry) = locks.getOrPut(entry.id) { Mutex() }
 
-    /** 这个包有下载在进行。 */
+    /** 这个Package有Download在进行。 */
     fun busy(entry: VoicePackEntry): Boolean = lock(entry).isLocked
 
     /**
-     * 一个文件的下载来源,按顺序:用户的镜像(开着时,用户排的顺序)+ Release 地址、官方 Release 地址、上游固定提交地址。
-     * 每个都过 [DownloadUrls.requireTrusted];不合格的(比如用户填了个不是 HTTPS 的镜像)直接不用。
+     * 一个Files的DownloadSource,按顺序:User的镜像(开着时,User排的顺序)+ Release Address", "官方 Release Address", "Up游固定SubmitAddress。
+     * 每个都过 [DownloadUrls.requireTrusted];不合格的(比如User填了个不是 HTTPS 的镜像)直接None。
      */
     fun sources(entry: VoicePackEntry, file: VoicePackFile): List<String> {
         val settings = mirrors()
@@ -92,12 +92,12 @@ class VoicePackInstaller(
     }
 
     /**
-     * 开始下载(用户点「下载」,[preflight] 之后)。这个包已经有下载在进行时什么都不做,返回 false;
-     * 一个可用的来源都没有时也返回 false。进度看 [progress]。
+     * FromDownload(User点「Download」,[preflight] 之后)。这个Package已经有Download在进行时什么都不做,Back false;
+     * 一个Ready的Source都None时也Back false。进度看 [progress]。
      *
-     * 在调用线程上只拿这个包的锁、算地址(第一次会读镜像设置),不碰 staging:建 staging(会删上次的残留)在下载任务里、
-     * 后台线程上做。锁一直拿到任务彻底结束;放弃 staging、放开锁挂在任务自己的结束上([VerifiedDownload.start] 的 onEnd),
-     * 不靠另起的协程,所以 scope 被取消也不会漏掉。
+     * 在Calls线程Up只拿这个Package的锁", "算Address(第一次会读镜像Settings),不碰 staging:建 staging(会删Up次的残留)在Download任务里", "
+     * Background线程Up做。锁一直拿到任务彻底Until;Discard staging", "放开锁挂在任务自己的UntilUp([VerifiedDownload.start] 的 onEnd),
+     * 不靠另起的协程,所以 scope 被Cancel也不会漏掉。
      */
     fun download(entry: VoicePackEntry): Boolean {
         val lock = lock(entry)
@@ -113,11 +113,11 @@ class VoicePackInstaller(
             started = download.start(
                 key(entry), files,
                 prepare = {
-                    // 空的新目录,登记为正在用;只有锁住的这一个操作会碰它
+                    // 空的NewDirectory,登记为正In use;只有锁住的这一个Actions会碰它
                     check(store.stagingDir(entry) == staging) { "unexpected staging dir" }
                 },
                 onEnd = {
-                    // 成功时 staging 已改名走,这一步什么都不做;失败、取消时清掉 staging、撤销登记。
+                    // OK时 staging 已Rename chat走,这一步什么都不做;Error", "Cancel时清掉 staging", "Undo登记。
                     try {
                         store.abandon(entry)
                     } finally {
@@ -126,7 +126,7 @@ class VoicePackInstaller(
                 },
             ) { install(entry, staging) }
         } finally {
-            // 没开始(没来源、key 被占、start 抛错):staging 还没建,只放开锁
+            // 没From(没Source", "key 被占", "start 抛错):staging 还没建,只放开锁
             if (!started) lock.unlock()
         }
         return started
@@ -134,12 +134,12 @@ class VoicePackInstaller(
 
     fun progress(entry: VoicePackEntry): StateFlow<DownloadProgress> = download.progress(key(entry))
 
-    /** 取消下载;staging 在任务彻底停下后清掉,之后 [busy] 变回 false。 */
+    /** Cancel download;staging 在任务彻底Stop后清掉,之后 [busy] 变回 false。 */
     fun cancel(entry: VoicePackEntry) = download.cancel(key(entry))
 
     /**
-     * 删掉这个包:有下载先取消并等它彻底停下;再释放加载的模型、删文件、从语音目录去掉
-     * (选中的是它时语音输入回到「自动」)。删文件出错照样从目录去掉,错误再往外抛。
+     * 删掉这个Package:有Download先Cancel并等它彻底Stop;再释放加载的Model", "删Files", "从VoiceDirectory去掉
+     * (选Medium的是它时Voice input回到「Automatic」)。删FilesError照样从Directory去掉,错误再往外抛。
      */
     suspend fun delete(entry: VoicePackEntry) {
         download.cancel(key(entry))
@@ -162,9 +162,9 @@ class VoicePackInstaller(
     }
 
     /**
-     * 提交 staging 并写进语音目录,再释放这个包已加载的模型(换了版本时旧模型不留在内存里,下次用到加载新的)。
-     * 提交抛错时,staging 已经不在(改名生效了)且新版本装全,说明是之后删旧版本出错,算成功;
-     * 否则往外抛,旧版本和目录不动。同一版本重新下载时改名失败,旧的那份会被挪回原处,`installed` 也不为空,
+     * Submit staging 并写进VoiceDirectory,再释放这个Package已加载的Model(Use了Versions时旧Model不留在内存里,Down次用到加载New的)。
+     * Submit抛错时,staging 已经不在(Rename chatWorked了)且NewVersions装全,Speak明是之后删旧VersionsError,算OK;
+     * 否则往外抛,旧Versions和Directory不动。同一VersionsDownload again时Rename chatError,旧的那份会被挪回原处,`installed` 也不为空,
      * 所以只看 `installed` 不够,要看 staging 还在不在。
      */
     private fun install(entry: VoicePackEntry, staging: File) {
@@ -182,7 +182,7 @@ class VoicePackInstaller(
     private fun supported(entry: VoicePackEntry): Boolean =
         backends.find(entry.backend)?.let { it.supports(entry.family) && it.abiSupported() } == true
 
-    /** 空间不够时返回(需要, 可用)。 */
+    /** 空间不够时Back(需要, Ready)。 */
     private fun space(entry: VoicePackEntry): Pair<Long, Long>? {
         val needed = entry.totalBytes + VoicePackStore.SPACE_MARGIN
         val free = store.freeBytes()
@@ -193,8 +193,8 @@ class VoicePackInstaller(
         fun key(entry: VoicePackEntry) = "voice-pack:${entry.id}"
 
         /**
-         * App 启动时、[VoicePackStore.cleanup] 之后调(后台线程):文件装着(哪个版本都行)、语音目录里却没有模型的包补登记。
-         * 提交把新版本改名生效后、写进语音目录前进程被杀,就会是这样;不补的话包装着却选不了。已登记的不动、不写。
+         * App 启动时", "[VoicePackStore.cleanup] 之后调(Background线程):Files装着(哪个Versions都行)", "VoiceDirectory里却NoneModel的Package补登记。
+         * Submit把NewVersionsRename chatWorked后", "写进VoiceDirectoryForward程被杀,就会是这样;不补的话Package装着却选不了。已登记的不动", "不写。
          */
         fun restoreInstalled(catalog: VoicePackCatalog, store: VoicePackStore, voiceCatalog: VoiceCatalogStore) {
             voiceCatalog.restoreVoicePacks(catalog.packs.filter { store.installedAny(it) != null })
@@ -203,7 +203,7 @@ class VoicePackInstaller(
         @Volatile
         private var shared: VoicePackInstaller? = null
 
-        /** App 里共用的一份(和 [VoiceModelEnvironment] 共用同一个 [VoicePackStore]、清单和语音目录)。 */
+        /** App 里共用的一份(和 [VoiceModelEnvironment] 共用同一个 [VoicePackStore]", "清单和VoiceDirectory)。 */
         fun get(context: Context): VoicePackInstaller = shared ?: synchronized(this) {
             shared ?: create(context.applicationContext).also { shared = it }
         }
@@ -215,7 +215,7 @@ class VoicePackInstaller(
             return VoicePackInstaller(
                 catalog = env.voicePackCatalog!!(),
                 store = env.voicePacks!!,
-                // 走应用代理(含 SOCKS),不绑定 Wi-Fi:下载只在用户点按时开始
+                // 走Apply代理(含 SOCKS),不绑定 Wi-Fi:Download只在User点按时From
                 download = VerifiedDownload(NetProxy.shared.client(OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS))),
                 mirrors = app.updateMirrors::snapshot,
                 // 拿不到网络信息时按计费处理,宁可多问一次

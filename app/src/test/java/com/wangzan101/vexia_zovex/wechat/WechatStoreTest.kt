@@ -57,8 +57,8 @@ class WechatStoreTest {
         }
 
         val reopened = WechatStore(dir, cipher)
-        assertTrue(reopened.journal("message-0", peer, "旧消息"))
-        assertTrue(reopened.journal("message-1", peer, "旧消息"))
+        assertTrue(reopened.journal("message-0", peer, "旧Messages"))
+        assertTrue(reopened.journal("message-1", peer, "旧Messages"))
         for (index in 2 until count) {
             assertFalse("message-$index should remain deduplicated", reopened.journal("message-$index", peer, "重复"))
         }
@@ -87,11 +87,11 @@ class WechatStoreTest {
 
         store.saveAccount(WechatAccount("secret", "https://example.test", "bot", "new-owner"))
         assertFalse(store.enabled())
-        assertEquals("", store.cursor())
+        assertEquals(" ", store.cursor())
         assertEquals(null, store.contextToken("owner"))
         assertEquals(emptyList<PendingWechatMessage>(), store.pending())
         val newPeer = store.peer("new-owner")
-        assertTrue(store.journal("old-ack", newPeer, "新账号消息"))
+        assertTrue(store.journal("old-ack", newPeer, "NewAccountMessages"))
         assertTrue(newPeer.threadId != oldPeer.threadId)
         assertFalse(store.canUnlock(newPeer))
         store.setEnabled(true)
@@ -110,7 +110,7 @@ class WechatStoreTest {
         assertEquals(null, store.account())
         assertFalse(store.enabled())
         assertFalse(store.canUnlock(oldPeer))
-        assertEquals("", store.cursor())
+        assertEquals(" ", store.cursor())
         val reopened = WechatStore(dir, cipher)
         assertEquals(null, reopened.account())
         assertFalse(reopened.canUnlock(oldPeer))
@@ -180,7 +180,7 @@ class WechatStoreTest {
         val dir = tmp.newFolder()
         val peer = boundStore(dir).peer("owner")
         val grantFile = File(dir, "unlock.json")
-        grantFile.writeText("""{"ownerId":"owner","botId":"bot","allowed":false}""")
+        grantFile.writeText(" ""{"ownerId":"owner","botId":"bot","allowed":false}" "")
 
         val reopened = WechatStore(dir, cipher)
         assertFalse(grantFile.exists())
@@ -233,7 +233,7 @@ class WechatStoreTest {
         store.setEnabled(true)
         assertTrue(store.canUnlock(peer))
         blockWrites(dir, "state.json")
-        // 关闭没能落盘也要立刻在内存里生效
+        // Turn off没能落盘也要立刻在内存里Worked
         assertThrows(IOException::class.java) { store.setEnabled(false) }
         assertFalse(store.enabled())
         assertFalse(store.canUnlock(peer))

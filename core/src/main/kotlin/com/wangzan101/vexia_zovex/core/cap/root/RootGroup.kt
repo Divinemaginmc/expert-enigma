@@ -25,23 +25,23 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
-/** root 命令申报的「在哪里」:确认卡片据此显示成 root 命令,而不是某个 App。 */
+/** Root command申报的「在哪里」:确认卡片据此Show成 Root command,而不是某个 App。 */
 const val ROOT_CONFIRM_APP = "root"
 
-/** 命令最长多少字;会改动东西的那几条确认卡片上整条显示。 */
+/** 命令最长多少字;会Change动东西的那几条确认卡片Up整条Show。 */
 private const val COMMAND_MAX = 4_000
 private const val DEFAULT_TIMEOUT_SEC = 30
 private const val MAX_TIMEOUT_SEC = 300
 
 /**
- * 以 root 跑一条 Android shell 命令(经 su,uid 0),返回退出码、标准输出与标准错误(长的留头尾)。
- * 只读的命令(见 [RootCommandClass])直接跑;其余按参数声明成要问的一步:询问时先给用户看这条命令,同意了才跑。
+ * 以 root 跑一条 Android shell 命令(经 su,uid 0),Back退出码", "StandardOutput与Standard错误(长的留头尾)。
+ * Read only的命令(见 [RootCommandClass])直接跑;其余按参数声明成要问的一步:询问时先给User看这条命令,Approve了才跑。
  * 不动屏幕,进动作清单。
  */
 internal object RootRunCommand : AgentTool {
     override val capability: String get() = ROOT
     override val verb = Verb.RootCommand
-    override val label = "root 命令"
+    override val label = "Root command"
     override val risk = Risk.Write
     override val offScreen = true
     override val logged = true
@@ -56,7 +56,7 @@ internal object RootRunCommand : AgentTool {
 
     override fun available(ctx: ToolContext) = ctx.rootPort != null
 
-    /** 只读命令算只读;会改动的算不可逆(记进审批),但不再逐条问——用户打开「允许 root 命令」本身就是授权。 */
+    /** Read only命令算Read only;会Change动的算不可逆(记进审批),但不再逐条问——UserOpen「Allow Root command」本身就是Grant。 */
     override fun approvalRisk(args: JsonObject): ApprovalRisk {
         val command = (args["command"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
         return if (command.isNotEmpty() && RootCommandClass.classify(command) == RootCommandClass.Kind.ReadOnly) ApprovalRisk(ActionRisk.Read)
@@ -75,8 +75,8 @@ internal object RootRunCommand : AgentTool {
     }
 
     /**
-     * 跑完的结果。输出(失败的也是事实)可能被回答引用,记成一条观察:命令是助手自己写的,输出里原样的回显不算读到的;
-     * 读的多是别的 App 的数据,只当数据。
+     * 跑完的结果。Output(Error的也是事实)可能被AnswerQuoted,记成一条观察:命令是助手自己写的,Output里原样的回显不算读到的;
+     * 读的多是别的 App 的Data,只当Data。
      */
     private fun done(r: RootRun.Done, command: String): ToolExecution {
         val (out, outClipped) = OutputClip.clip(r.stdout)
@@ -94,7 +94,7 @@ internal object RootRunCommand : AgentTool {
             place = Place.command("root_run_command「${command.take(200)}」"), trust = Trust.Untrusted, authored = command)))
     }
 
-    /** root 命令失败一律不可重试。 */
+    /** Root commandError一律不可Retry。 */
     private fun fail(error: String, message: String) = com.wangzan101.vexia_zovex.core.tool.fail(error, message, recoverable = false)
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) = o.argStr("command")

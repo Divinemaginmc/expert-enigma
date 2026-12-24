@@ -179,7 +179,7 @@ class VoiceInputUnifiedTest {
             val expectedLanguage = if (protocol == SttProtocol.FunAsrStreaming || protocol == SttProtocol.BailianStreaming) "yue" else "en-US"
             assertEquals(protocol.name, expectedLanguage, started[protocol])
         }
-        // 本机语音包不经会话工厂(录音用真麦克风),见 OnDeviceSttAdapterTest
+        // 本机Voice packs不经会话工厂(录音用真Microphone),见 OnDeviceSttAdapterTest
         assertEquals(SttProtocol.entries.toSet() - SttProtocol.OnDevice, started.keys)
     }
 
@@ -197,7 +197,7 @@ class VoiceInputUnifiedTest {
     @Test fun `selecting STT model does not probe other protocols`() {
         val server = MockWebServer().apply { start() }
         try {
-            server.enqueue(MockResponse().setResponseCode(200).setBody("""{"text":"hello"}"""))
+            server.enqueue(MockResponse().setResponseCode(200).setBody(" ""{"text":"hello"}" ""))
             val provider = voiceTestProvider(baseUrl = server.url("/v1").toString().trimEnd('/'))
             val source = FakeVoiceProviderAccountSource(provider)
             val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = true)
@@ -271,7 +271,7 @@ class VoiceInputUnifiedTest {
         )
     }
 
-    /** 记下 Auto 开会话时实际走到哪个适配器、带什么语言;备援链开会话不经 [SttAdapter.start],所以这里有记录就说明没走链。 */
+    /** Remember Auto 开会话时实际走到哪个适配器", "带什么Language;备援链开会话不经 [SttAdapter.start],所以这里有Records就Speak明没走链。 */
     private class RecordingAdapter(override val protocol: SttProtocol) : com.wangzan101.vexia_zovex.voice.model.adapters.SttAdapter {
         val started = mutableListOf<Pair<String, String?>>()
         override fun spec(model: com.wangzan101.vexia_zovex.voice.model.ResolvedVoiceModel): SpeechEngineSpec =
@@ -286,7 +286,7 @@ class VoiceInputUnifiedTest {
             return FakeSpeechSession()
         }
         override fun utterance(context: Context, model: com.wangzan101.vexia_zovex.voice.model.ResolvedVoiceModel, language: String?):
-            com.wangzan101.vexia_zovex.voice.model.adapters.UtteranceTranscribe = { "" }
+            com.wangzan101.vexia_zovex.voice.model.adapters.UtteranceTranscribe = { " " }
     }
 
     private class AutoFixture {
@@ -302,7 +302,7 @@ class VoiceInputUnifiedTest {
 
         init {
             val controller = voiceTestEnvironment(catalog, registry = registry).stt
-            // 先选具体模型配好备援链,再切回自动:链还留着,但自动不该用它
+            // 先选具体Model配OK备援链,再切回Automatic:链还留着,但Automatic不该用它
             controller.select(com.wangzan101.vexia_zovex.voice.ondevice.OnDeviceCatalog.ref("sense"))
             check(catalog.setFallback(VoiceCapability.STT, 0, VoiceModelRef("provider:p1", "cloud", VoiceCapability.STT)))
             controller.select(SpeechChoice.Auto)
@@ -327,7 +327,7 @@ class VoiceInputUnifiedTest {
         assertEquals(SpeechEngineSpec.OnDevice("sense"), voice.spec())
         voice.start("zh-CN")
         assertEquals(listOf("sense" to "zh-CN"), f.onDevice.started)
-        // 卡片标签按界面语言挑,开会话按这次的识别语言挑
+        // 卡片标签按界面Language挑,开会话按这次的Recognition language挑
         assertEquals(listOf<String?>("en-US", "zh-CN"), tags)
     }
 
@@ -361,7 +361,7 @@ class VoiceInputUnifiedTest {
         val voice = input(f.catalog, f.registry, capability = SystemCapability(available = false, onDevice = false), autoPack = { "sense" })
 
         voice.start("zh-CN")
-        // 走备援链时会话由链自己拼,不经适配器的 start;这里经了,说明没带备援
+        // 走备援链时会话由链自己拼,不经适配器的 start;这里经了,Speak明没带备援
         assertEquals(listOf("sense" to "zh-CN"), f.onDevice.started)
         assertTrue(f.cloud.started.isEmpty())
     }

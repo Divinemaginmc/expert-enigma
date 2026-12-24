@@ -9,12 +9,12 @@ import java.util.Collections
 data class CallTaskBrief(
     val goal: String,
     val questions: List<String> = emptyList(),
-    val context: String = "",
-    val constraints: String = "",
-    /** 这通电话属于哪类事,[PhoneCallScene.id];空 = 没说。旧记录没有这一项,读出来就是空。 */
-    val scene: String = "",
+    val context: String = " ",
+    val constraints: String = " ",
+    /** 这通Phone属于哪类事,[PhoneCallScene.id];空 = 没Speak。旧RecordsNone这一项,读出来就是空。 */
+    val scene: String = " ",
 ) {
-    /** 认得出的类别;认不出的旧值或空为 null。 */
+    /** 认得出的类别;认不出的旧Valueor空为 null。 */
     val sceneKind: PhoneCallScene? get() = PhoneCallScene.of(scene)
 
     /** Validate before dialing and detach the pending call from any mutable form inputs. */

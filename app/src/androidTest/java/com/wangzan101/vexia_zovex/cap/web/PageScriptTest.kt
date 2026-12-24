@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
 import kotlin.coroutines.resume
 import kotlin.math.abs
 
-/** 真机测试:页面脚本读元素树、读页、核对输入。夹具经 WebViewAssetLoader 从测试包提供,第二个主机名用来造跨源框架。 */
+/** 真机Test:页面Script读元素树", "读页", "核对Input。夹具经 WebViewAssetLoader 从TestPackage提供,第二个主机名用来造跨源框架。 */
 @RunWith(AndroidJUnit4::class)
 class PageScriptTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
@@ -87,14 +87,14 @@ class PageScriptTest {
     @Test
     fun readsBlobUrlsTheSiteAlreadyRevoked() = runBlocking<Unit> {
         open("files.html")
-        // 网页常见的做法:生成网址、点下载、马上 revoke;下载监听交来网址时用网址已读不出
+        // Web常见的How-tos:GenerateURL", "点Download", "马Up revoke;Download监Listen交来URL时用URL已读不出
         suspend fun revokedUrl(text: String) = Json.parseToJsonElement(js(
             "(function(){var u=URL.createObjectURL(new Blob(['$text'],{type:'text/csv'}));URL.revokeObjectURL(u);return u;})()",
         )).jsonPrimitive.content
         val first = page.readBlob(revokedUrl("a,b"), 1024) as PageScript.Blob.Ok
         assertEquals("a,b", String(first.bytes))
         assertEquals("text/csv", first.mime)
-        // 只装下载部分的脚本(用户浏览器用的)与读屏脚本同在一页时,也读得到
+        // 只装Download部分的Script(UserBrowser用的)与Reading the screenScript同在一页时,也读得到
         val downloadsOnly = PageScript(tab, useDocumentStart = false, downloadsOnly = true)
         downloadsOnly.install()
         val second = downloadsOnly.readBlob(revokedUrl("c,d"), 1024) as PageScript.Blob.Ok
@@ -108,17 +108,17 @@ class PageScriptTest {
             "b1" to ("button" to "外部标签"),
             "b2" to ("button" to "区域标签"),
             "i3" to ("textbox" to "关联标签"),
-            "img4" to ("image" to "替代文字"),
-            "b5" to ("button" to "提示标题"),
-            "i6" to ("textbox" to "占位文字"),
-            "b7" to ("button" to "按钮文字"),
-            "a8" to ("link" to "链接文字"),
+            "img4" to ("image" to "替代Text"),
+            "b5" to ("button" to "NotesTitle"),
+            "i6" to ("textbox" to "占位Text"),
+            "b7" to ("button" to "按钮Text"),
+            "a8" to ("link" to "链接Text"),
             "s9" to ("combobox" to "选项一"),
             "c10" to ("checkbox" to "勾选"),
-            "h11" to ("heading" to "三级标题"),
+            "h11" to ("heading" to "三级Title"),
             "d12" to ("button" to "可点区域"),
-            "ce13" to ("textbox" to "编辑区：已有内容"),
-            "file14" to ("file" to "选择文件"),
+            "ce13" to ("textbox" to "Edit区：已有Content"),
+            "file14" to ("file" to "Select files"),
         )
         val els = tree().els().associateBy { it.str("id") }
         for ((id, rn) in expected) {
@@ -138,7 +138,7 @@ class PageScriptTest {
         val els = tree().els().associateBy { it.str("id") }
         assertEquals("1", els["i6"]!!.str("f"))
         assertNull(els["b7"]!!["f"])
-        assertEquals("占位文字", els["i6"]!!.str("ph"))
+        assertEquals("占位Text", els["i6"]!!.str("ph"))
         assertNull(els["b7"]!!["ph"])
     }
 
@@ -188,12 +188,12 @@ class PageScriptTest {
         val raw = page.tree()
         assertFalse(raw.contains("secret123"))
         assertFalse("role override must not expose the value", raw.contains("hunter22"))
-        assertEquals("密码：已填 9 位", byId("pw")!!.str("n"))
+        assertEquals("Password：已填 9 位", byId("pw")!!.str("n"))
         assertEquals(FieldValue.Password(9), page.fieldValue(refOf("pw")))
         js("document.getElementById('pw').focus()")
         assertEquals(FieldValue.Password(9), page.fieldValue(null))
         js("document.getElementById('i6').focus()")
-        assertEquals(FieldValue.Text(""), page.fieldValue(null))
+        assertEquals(FieldValue.Text(" "), page.fieldValue(null))
         assertEquals(FieldValue.NotAField, page.fieldValue(refOf("b7")))
     }
 
@@ -227,7 +227,7 @@ class PageScriptTest {
         assertEquals("disabled", els["b7"]!!.str("st"))
         assertEquals("expanded", els["b1"]!!.str("st"))
         assertNull(els["b2"]!!.str("st"))
-        // 别的网站的链接写全址;同一来源的只写路径
+        // 别的网站的链接写全址;同一Source的只写路径
         assertEquals("https://example.com/x", els["a8"]!!.str("u"))
         val own = tree().els().first { it.str("n") == "正文链接" }
         assertEquals("/assets/web-fixtures/long.html", own.str("u"))
@@ -237,7 +237,7 @@ class PageScriptTest {
     fun wholePageReadIncludesTextOutsideMain() = runBlocking<Unit> {
         open("elements.html")
         val text = Json.parseToJsonElement(page.readPage(12_000, 0, scroll = false, whole = true)).jsonObject.str("text")!!
-        assertTrue(text, text.contains("导航链接") && text.contains("页脚文字") && text.contains("正文第一段"))
+        assertTrue(text, text.contains("导航链接") && text.contains("页脚Text") && text.contains("正文第一段"))
     }
 
     @Test
@@ -245,15 +245,15 @@ class PageScriptTest {
         open("elements.html")
         val p = Json.parseToJsonElement(page.readPage(12_000, 0)).jsonObject
         val text = p.str("text")!!
-        assertTrue(text, text.lines().contains("# 主标题"))
-        assertTrue(text, text.lines().contains("## 小节标题"))
+        assertTrue(text, text.lines().contains("# 主Title"))
+        assertTrue(text, text.lines().contains("## Small节Title"))
         assertTrue(text, text.contains("正文第一段"))
         assertFalse(text, text.contains("导航链接"))
-        assertFalse(text, text.contains("页脚文字"))
+        assertFalse(text, text.contains("页脚Text"))
         val links = p["links"]!!.jsonArray.map { it.jsonObject }
         assertTrue("$links", links.any { it.str("text") == "正文链接" && it.str("url") == fixture("long.html") })
         val images = p["images"]!!.jsonArray.map { it.jsonObject }
-        assertTrue("$images", images.any { it.str("alt") == "正文图片" })
+        assertTrue("$images", images.any { it.str("alt") == "正文Images" })
         assertFalse(p["truncated"]!!.jsonPrimitive.boolean)
     }
 
@@ -307,11 +307,11 @@ class PageScriptTest {
                 " return v && typeof v === 'object' && typeof v.tree === 'function'; } catch (e) { return false; } }).length"
         )
         assertEquals("0", exposed)
-        assertEquals("\"undefined\"", js("typeof window['$n']()"))
-        assertEquals("\"undefined\"", js("typeof window['$n']('guess')"))
+        assertEquals("\"undefined\" ", js("typeof window['$n']()"))
+        assertEquals("\"undefined\" ", js("typeof window['$n']('guess')"))
         assertEquals("false", js("Object.getOwnPropertyDescriptor(window, '$n').configurable"))
         js("try { window['$n'] = null; delete window['$n']; } catch (e) {}")
-        assertEquals("\"function\"", js("typeof window['$n']"))
+        assertEquals("\"function\" ", js("typeof window['$n']"))
     }
 
     @Test
@@ -332,7 +332,7 @@ class PageScriptTest {
         assertTrue(d.dialogs[0].joinToString(" ").contains("We use cookies"))
         val r = com.wangzan101.vexia_zovex.core.cap.web.PageDigest.render(d, unfold = false)
         assertTrue(r.text, r.text.contains("# Rain expected tomorrow"))
-        // 列表块折成一行(那一行里的预览照常带前几项);别的行里没有它的条目。展开时每项各占一行
+        // 列表块折成一行(那一行里的Preview照常带前几项);别的行里None它的条目。Expand时每项各占一行
         val lines = r.text.lines()
         assertTrue(r.text, lines.any { it.startsWith("<<collapsed") && it.contains("More stories") })
         assertFalse(r.text, lines.any { !it.startsWith("<<collapsed") && it.contains("Story four") })
@@ -352,8 +352,8 @@ class PageScriptTest {
         page.tree()
         delay(300)
         val n = page.bridgeName
-        assertEquals("\"function\"", js("typeof window['$n']"))
-        assertEquals("\"undefined\"", js("typeof document.getElementById('same').contentWindow['$n']"))
+        assertEquals("\"function\" ", js("typeof window['$n']"))
+        assertEquals("\"undefined\" ", js("typeof document.getElementById('same').contentWindow['$n']"))
     }
 
     @Test
@@ -362,7 +362,7 @@ class PageScriptTest {
         delay(300)
         page.tree()
         js("document.getElementById('pwframe').contentWindow.reveal()")
-        assertEquals("\"text\"", js("document.getElementById('pwframe').contentDocument.getElementById('framepw').type"))
+        assertEquals("\"text\" ", js("document.getElementById('pwframe').contentDocument.getElementById('framepw').type"))
         assertFalse(page.tree().contains("frame-secret-7"))
     }
 
@@ -379,10 +379,10 @@ class PageScriptTest {
         val raw = page.tree()
         assertFalse(raw.contains("card-secret-6"))
         assertEquals("已填 13 位", byId("card")!!.str("n"))
-        // 验证码框照常读值
+        // CAPTCHA框照常读Value
         assertTrue(raw.contains("otp-secret-4"))
         assertTrue(raw.contains("otp-area-secret-9"))
-        // 打字后的核对照旧读值比对(只在 App 里,不交给模型)
+        // Type后的核对照旧读Value比对(只在 App 里,不交给Model)
         assertEquals(FieldValue.Text("card-secret-6"), page.fieldValue(refOf("card")))
     }
 
@@ -398,14 +398,14 @@ class PageScriptTest {
         assertTrue(late.tree().contains("b7"))
         val second = late.bridgeName
         assertTrue("$first vs $second", first != second)
-        assertEquals("\"undefined\"", js("typeof window['$first']"))
+        assertEquals("\"undefined\" ", js("typeof window['$first']"))
     }
 
     @Test
     fun revealedPasswordStaysHidden() = runBlocking<Unit> {
         open("export.html")
         js("revealPassword()")
-        assertEquals("\"text\"", js("document.getElementById('pw').type"))
+        assertEquals("\"text\" ", js("document.getElementById('pw').type"))
         val raw = page.tree()
         assertFalse(raw.contains("pw-secret-1"))
         assertEquals(FieldValue.Password("pw-secret-1".length), page.fieldValue(refOf("pw")))

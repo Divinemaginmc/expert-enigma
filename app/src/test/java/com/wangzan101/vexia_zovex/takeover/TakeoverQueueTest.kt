@@ -17,7 +17,7 @@ class TakeoverQueueTest {
         val portB = TakeoverControllerTest.FakePort()
         val a = Takeover(portA, backgroundScope, queue) { testScheduler.currentTime }
         val b = Takeover(portB, backgroundScope, queue) { testScheduler.currentTime }
-        a.onState(TaskState.WaitingTakeover("login", "请登录"))
+        a.onState(TaskState.WaitingTakeover("login", "请Sign in"))
         b.onState(TaskState.WaitingTakeover("captcha", "请拖动滑块"))
         assertTrue(queue.isFirst(a))
         assertEquals(1, queue.behind(a))
@@ -34,7 +34,7 @@ class TakeoverQueueTest {
         assertEquals(listOf("toMain:1", "unmute:a.app"), portB.log)
     }
 
-    // 排在后面的接管不提醒；轮到最前后才开始计算提醒间隔，提醒不会把等待变成超时。
+    // 排在后面的接管不提醒；轮到最前后才From计算提醒Interval，提醒不会把Wait变成超时。
     @Test fun queuedTakeoverStartsRemindersAtTheFront() = runTest {
         val queue = TakeoverQueue()
         val portA = TakeoverControllerTest.FakePort()
@@ -42,7 +42,7 @@ class TakeoverQueueTest {
         var reminders = 0
         val a = Takeover(portA, backgroundScope, queue) { testScheduler.currentTime }
         val b = Takeover(portB, backgroundScope, queue, now = { testScheduler.currentTime }, remind = { reminders++ })
-        a.onState(TaskState.WaitingTakeover("login", "请登录"))
+        a.onState(TaskState.WaitingTakeover("login", "请Sign in"))
         b.onState(TaskState.WaitingTakeover("captcha", "请拖动滑块"))
         assertTrue(a.handOver())
         advanceTimeBy(Takeover.TAKEOVER_WAIT_TIMEOUT_MS + 1_000)

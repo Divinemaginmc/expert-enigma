@@ -6,11 +6,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * 任务要用手机、内置助手却没在运行时举一下手:对话页在那轮问答下面放一行「去设置」。
- * 网页、文件类任务不会碰到这里。由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份,任务与对话页共用。
+ * 任务要用Phone", "Built-in helper却没在运行时举一Down手:Conversations页在那轮问答Down面放一行「Set up」。
+ * Web", "Files类任务不会碰到这里。由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份,任务与Conversations页共用。
  */
 class PhoneSetupPrompt(context: Context) {
-    /** 发现手机没就绪的那次运行:它所在的对话,和(运行记录开得出来时)它的编号;对话页据此把提示挂在那轮下面。 */
+    /** 发现Phone没就绪的那次运行:它所在的Conversations,和(Run records开得出来时)它的编号;Conversations页据此把Notes挂在那轮Down面。 */
     data class Need(val conversationId: String?, val runId: String?)
 
     private val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -26,7 +26,7 @@ class PhoneSetupPrompt(context: Context) {
         _needed.value = null
     }
 
-    /** 首次打开时自动进引导;看过(完成或点了「稍后」)就不再自动进。 */
+    /** 首次Open时Automatic进Steer;看过(Doneor点了「稍后」)就不再Automatic进。 */
     fun guideSeen(): Boolean = prefs.getBoolean(SEEN, false)
 
     fun markGuideSeen() {

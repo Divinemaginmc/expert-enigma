@@ -31,8 +31,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 在一处切页显示的页面从子页回来停在原来的位置:和设置页一个结构,切页的一方持有 [PageScrolls],各页从里面取自己的。
- * 列表页的行都带说明:简约列表里说明收到卡片下面当脚注,晚一帧才出来,页面首帧偏矮,停在底部附近时带着的位置会被截短。
+ * 在一处切页Show的页面从子页回来停在原来的Location:和Settings页一个结构,切页的一方持有 [PageScrolls],各页从里面取自己的。
+ * 列表页的行都带Speak明:简约列表里Speak明收到卡片Down面当脚注,晚一帧才出来,页面首帧偏矮,停在底部附近时带着的Location会被截短。
  */
 @RunWith(AndroidJUnit4::class)
 class PageScrollsDeviceTest {
@@ -56,13 +56,13 @@ class PageScrollsDeviceTest {
                 Page.List -> PageScaffold("列表", onBack = {}, scrollState = scrolls.of(Page.List)) {
                     GroupCard {
                         repeat(ROWS) { i ->
-                            key(i) { ListRow(null, "第 $i 行", note = "第 $i 行的说明", onClick = { page = Page.Child }) }
+                            key(i) { ListRow(null, "第 $i 行", note = "第 $i 行的Speak明", onClick = { page = Page.Child }) }
                         }
                     }
                     Text("列表结尾", Modifier.testTag("end"))
                 }
                 Page.Child -> PageScaffold("子页", onBack = { page = Page.List }) {
-                    TextButton(onClick = { page = Page.List }) { Text("返回列表") }
+                    TextButton(onClick = { page = Page.List }) { Text("Back列表") }
                 }
             }
         }
@@ -75,13 +75,13 @@ class PageScrollsDeviceTest {
     private fun roundTrip(row: String) {
         val before = topOf(row)
         compose.awaitOne(row).performClick()
-        compose.awaitOne("返回列表").assertIsDisplayed()
-        compose.awaitOne("返回列表").performClick()
+        compose.awaitOne("Back列表").assertIsDisplayed()
+        compose.awaitOne("Back列表").performClick()
         compose.waitForIdle()
         assertEquals(before, topOf(row), 1f)
     }
 
-    // 停在最底:返回的首帧卡片脚注还没出来,带着的位置被偏小的上限截短,要等上限长回来再放回去
+    // 停在最底:Back的首帧卡片脚注还没出来,带着的Location被偏Small的Up限截短,要等Up限长回来再放回去
     @Test fun aPageScrolledToTheBottomComesBackWhereItWas() {
         show { PageScrolls() }
         compose.onNodeWithTag("end").performScrollTo()
@@ -96,7 +96,7 @@ class PageScrollsDeviceTest {
         roundTrip("第 ${ROWS / 2} 行")
     }
 
-    // 换界面语言、进程被回收后页面重建:位置经 PageScrolls.Saver 存下来,重建后接上。停在底部,重建的首帧同样被截短
+    // Use界面Language", "进程被回收后页面重建:Location经 PageScrolls.Saver 存Down来,重建后接Up。停在底部,重建的首帧同样被截短
     @Test fun positionsComeBackAfterThePageIsRebuilt() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent { Screens(rememberSaveable(saver = PageScrolls.Saver) { PageScrolls() }) }
@@ -112,7 +112,7 @@ class PageScrollsDeviceTest {
     }
 
     private companion object {
-        /** 够长,手机竖屏上要滚好几屏。 */
+        /** 够长,Phone竖屏Up要滚OK几屏。 */
         const val ROWS = 30
     }
 }

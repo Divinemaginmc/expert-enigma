@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.capsule
 
 import androidx.compose.ui.geometry.Rect
 import com.wangzan101.vexia_zovex.cap.phone.a11y.HoldGesture
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -11,10 +11,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-/** 胶囊长按说话:松开时手指落在哪个圆上、长按和拖动怎么分、发出后胶囊上闪的那句。 */
+/** 胶囊Long-pressingTalk:松开时手指落在哪个圆Up", "Long-pressing和拖动怎么分", "Send后胶囊Up闪的那句。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CapsuleVoiceTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     private val cancel = Rect(100f, 200f, 162f, 262f)
     private val edit = Rect(300f, 200f, 362f, 262f)
@@ -31,7 +31,7 @@ class CapsuleVoiceTest {
 
     @Test fun farFromBothCirclesIsSend() {
         assertEquals(CapsuleVoice.Drop.Send, CapsuleVoice.drop(230f, 900f, cancel, edit, slopPx = 14))
-        // 两个圆中间、都不够近
+        // 两个圆Medium间", "都不够近
         assertEquals(CapsuleVoice.Drop.Send, CapsuleVoice.drop(231f, 230f, cancel, edit, slopPx = 14))
     }
 
@@ -40,7 +40,7 @@ class CapsuleVoiceTest {
     }
 
     @Test fun circlesNotLaidOutYetMeanSend() {
-        // 面板还没排好版(圆的位置还没报上来)时不会误判成取消
+        // 面板还没排OK版(圆的Location还没报Up来)时不会误判成Cancel
         assertEquals(CapsuleVoice.Drop.Send, CapsuleVoice.drop(0f, 0f, Rect.Zero, Rect.Zero, slopPx = 14))
     }
 
@@ -49,7 +49,7 @@ class CapsuleVoiceTest {
         assertEquals(HoldGesture.Kind.Tap, g.down())
         assertEquals(HoldGesture.Kind.Tap, g.move(5f))
         assertEquals(HoldGesture.Kind.Hold, g.timeout())
-        // 长按以后再怎么移都还是长按,不变成拖
+        // Long-pressing以后再怎么移都还是Long-pressing,不变成拖
         assertEquals(HoldGesture.Kind.Hold, g.move(200f))
     }
 
@@ -70,13 +70,13 @@ class CapsuleVoiceTest {
     }
 
     @Test fun sentNoteSaysWhatHappenedWithTheFirstWords() {
-        assertEquals("已插话：要下午三点以后的，二等座…", CapsuleVoice.sent(CardInputKind.Steer, "要下午三点以后的，二等座靠窗"))
-        assertEquals("已回答：明天上午", CapsuleVoice.sent(CardInputKind.Answer, "明天上午"))
-        assertEquals("已发出：查一下天气", CapsuleVoice.sent(CardInputKind.Continue, "查一下天气"))
-        assertEquals("已发出：查一下天气", CapsuleVoice.sent(CardInputKind.Start, "查一下天气"))
+        assertEquals("已插话：要Down午三点以后的，二等座…", CapsuleVoice.sent(CardInputKind.Steer, "要Down午三点以后的，二等座靠窗"))
+        assertEquals("已Answer：TomorrowUp午", CapsuleVoice.sent(CardInputKind.Answer, "TomorrowUp午"))
+        assertEquals("已Send：查一Down天气", CapsuleVoice.sent(CardInputKind.Continue, "查一Down天气"))
+        assertEquals("已Send：查一Down天气", CapsuleVoice.sent(CardInputKind.Start, "查一Down天气"))
     }
 
-    // 松开后引擎一直不给结果:到时限一定要收尾,面板不能永远停在「转文字…」
+    // 松开后引擎一直不给结果:到时限一定要收尾,面板不能永远停在「Converting…」
     @Test fun waitFiresWhenTheSessionNeverAnswers() = runTest {
         var fired = 0
         val wait = VoiceWait(backgroundScope) { fired++ }
@@ -94,7 +94,7 @@ class CapsuleVoiceTest {
         val wait = VoiceWait(backgroundScope) { fired++ }
         wait.arm(8_000)
         advanceTimeBy(1_000)
-        // 会话按时交出结果:面板已经收起,兜底不再开火
+        // 会话按时交出结果:面板已经Collapse,兜底不再开火
         wait.cancel()
         advanceTimeBy(60_000)
         runCurrent()
@@ -106,7 +106,7 @@ class CapsuleVoiceTest {
         val wait = VoiceWait(backgroundScope) { fired++ }
         wait.arm(8_000)
         advanceTimeBy(5_000)
-        // 重新按住:上一段的兜底作废,从这次松开重新算
+        // 重New按住:Up一段的兜底作废,从这次松开重New算
         wait.arm(8_000)
         advanceTimeBy(7_999)
         runCurrent()

@@ -7,33 +7,33 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 fun entry(name: String, display: String = name, packages: List<String> = emptyList(), domains: List<String> = emptyList(), body: String? = "正文$name") =
-    KnowledgeEntry(name, display, Surface.Android, packages, domains, emptyList(), null, "", body)
+    KnowledgeEntry(name, display, Surface.Android, packages, domains, emptyList(), null, " ", body)
 
 class ChannelAdvisorTest {
-    private val xhs = entry("xhs", "小红书", listOf("com.xingin.xhs"), listOf("www.xiaohongshu.com"))
+    private val xhs = entry("xhs", "Small红书", listOf("com.xingin.xhs"), listOf("www.xiaohongshu.com"))
     private val skills = testCatalog(appMd("xhs", listOf("com.xingin.xhs"), sites = listOf("xiaohongshu.com")), siteMd("xiaohongshu.com", apps = listOf("xhs")))
 
     @Test fun bothRoutesListed() {
         assertEquals(
-            "Available channels: 小红书 — app: installed (com.xingin.xhs), known way to do it in the app; web: xiaohongshu.com, known way to do it on the web",
+            "Available channels: Small红书 — app: installed (com.xingin.xhs), known way to do it in the app; web: xiaohongshu.com, known way to do it on the web",
             ChannelAdvisor.line(listOf(xhs), skills, ChannelFacts(setOf("com.xingin.xhs"), emptySet(), true)),
         )
-        // 没有网页做法时只给域名
+        // NoneWebHow-tos时只给域名
         assertEquals(
-            "Available channels: 小红书 — app: installed (com.xingin.xhs); web: xiaohongshu.com",
+            "Available channels: Small红书 — app: installed (com.xingin.xhs); web: xiaohongshu.com",
             ChannelAdvisor.line(listOf(xhs), testCatalog(), ChannelFacts(setOf("com.xingin.xhs"), emptySet(), true)),
         )
     }
 
     @Test fun appEntryBringsItsLinkedSite() {
-        // App 条目只带包名,关联的站点名就是主域名;另一份站点条目归到同一个服务下
-        val app = entry("xhs", "小红书", listOf("com.xingin.xhs")).copy(related = listOf("xiaohongshu.com"))
-        val site = entry("xiaohongshu.com", "小红书", domains = listOf("xiaohongshu.com")).copy(surface = Surface.Web, related = listOf("xhs"))
+        // App 条目只带Package名,关联的站点名就是主域名;另一份站点条目归到同一个ServerDown
+        val app = entry("xhs", "Small红书", listOf("com.xingin.xhs")).copy(related = listOf("xiaohongshu.com"))
+        val site = entry("xiaohongshu.com", "Small红书", domains = listOf("xiaohongshu.com")).copy(surface = Surface.Web, related = listOf("xhs"))
         assertEquals(
-            "Available channels: 小红书 — app: installed (com.xingin.xhs), known way to do it in the app; web: xiaohongshu.com, known way to do it on the web",
+            "Available channels: Small红书 — app: installed (com.xingin.xhs), known way to do it in the app; web: xiaohongshu.com, known way to do it on the web",
             ChannelAdvisor.line(listOf(app, site), skills, ChannelFacts(setOf("com.xingin.xhs"), emptySet(), true)),
         )
-        assertEquals("Available channels: 小红书 — web: xiaohongshu.com, known way to do it on the web",
+        assertEquals("Available channels: Small红书 — web: xiaohongshu.com, known way to do it on the web",
             ChannelAdvisor.line(listOf(site.copy(related = emptyList())), skills, ChannelFacts(emptySet(), emptySet(), true)))
     }
 
@@ -44,9 +44,9 @@ class ChannelAdvisorTest {
     }
 
     @Test fun webUnavailableOmitsWeb() {
-        assertEquals("Available channels: 小红书 — app: installed (com.xingin.xhs), known way to do it in the app",
+        assertEquals("Available channels: Small红书 — app: installed (com.xingin.xhs), known way to do it in the app",
             ChannelAdvisor.line(listOf(xhs), skills, ChannelFacts(setOf("com.xingin.xhs"), emptySet(), false)))
-        // 只有网页的条目,浏览器不可用时没有可说的
+        // 只有Web的条目,BrowserUnavailable时None可Speak的
         assertNull(ChannelAdvisor.line(listOf(entry("web", domains = listOf("example.com"))), skills, ChannelFacts(emptySet(), emptySet(), false)))
     }
 

@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.ui
 
 import com.wangzan101.vexia_zovex.core.search.WebSearchProvider
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.i18n.ResFileTexts
 import com.wangzan101.vexia_zovex.i18n.UiText
 import com.wangzan101.vexia_zovex.settings.GroundingStatus
@@ -13,7 +13,7 @@ import org.junit.Test
 import com.wangzan101.vexia_zovex.settings.ui.WebSearchCopy
 
 class WebSearchCopyTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     @Test fun googleSearchCopyReflectsGroundingAvailability() {
         val prev = UiText.source

@@ -8,17 +8,17 @@ import kotlinx.serialization.json.*
 data class PhoneCallTask(
     val goal: String,
     val questions: List<String> = emptyList(),
-    val context: String = "",
-    val constraints: String = "",
-    /** 这通电话属于哪类事(用户的通话模板带来的);null = 没说,电话照通用办法打。 */
+    val context: String = " ",
+    val constraints: String = " ",
+    /** 这通Phone属于哪类事(User的Template带来的);null = 没Speak,Phone照通用办法打。 */
     val scene: PhoneCallScene? = null,
 ) {
     override fun toString() = "PhoneCallTask(questions=${questions.size})"
 }
 
 /**
- * 一通外拨电话属于哪类事。只用来给通话提示词加一行「这类电话对方常问什么」,让 Vexia Zovex 提前想好怎么答,
- * 不改变授权边界。[id] 是工具参数和存储里的写法,不改名;新类别加新的一项。
+ * 一通外拨Phone属于哪类事。只用来给通话Notes词加一行「这类PhoneOther party常问什么」,让 Vexia Zovex 提前ThinkOK怎么答,
+ * 不Change变Grant边界。[id] 是Tools参数和存储里的写法,不Rename chat;New类别加New的一项。
  */
 enum class PhoneCallScene(val id: String) {
     Restaurant("restaurant"),
@@ -36,15 +36,15 @@ enum class PhoneCallScene(val id: String) {
 }
 
 /**
- * 用户在电话设置里存的一个通话模板,列给模型套用。[number] 是用户给模板预存的号码(空 = 没存),
- * [contact] 是从通讯录选号码时的联系人名,只用来让模型认出「打给张三」指的是哪个模板。
+ * User在Phone settings里存的一个Template,列给Model套用。[number] 是User给模板预存的号码(空 = 没存),
+ * [contact] 是Choose from contacts号码时的联系人名,只用来让Model认出「打给张三」指的是哪个模板。
  */
 data class PhoneCallTemplate(
     val name: String,
     val task: String,
     val scene: PhoneCallScene? = null,
-    val number: String = "",
-    val contact: String = "",
+    val number: String = " ",
+    val contact: String = " ",
 ) {
     override fun toString() = "PhoneCallTemplate(scene=${scene?.id})"
 }
@@ -113,7 +113,7 @@ internal fun parsePhoneCallTask(value: JsonElement?): PhoneCallTask? {
 }
 
 private fun parseText(value: JsonElement?, field: String, max: Int, min: Int = 0): String {
-    if (value == null && min == 0) return ""
+    if (value == null && min == 0) return " "
     val text = (value as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
         ?: throw ArgError(field, "must be a string")
     if (text.length < min) throw ArgError(field, "must not be blank")

@@ -78,7 +78,7 @@ class RemoteTaskFilesDeviceTest {
                     request("/uploads/$id", JSONObject().put("offset", pos).put("data", Base64.getEncoder().encodeToString(part)))
                 }
                 val requestId = UUID.randomUUID().toString()
-                val body = JSONObject().put("goal", "请导出附件").put("conversation", conversation)
+                val body = JSONObject().put("goal", "请ExportAttachments").put("conversation", conversation)
                     .put("request_id", requestId).put("attachments", JSONArray().put(id))
                 val pool = java.util.concurrent.Executors.newFixedThreadPool(2)
                 try {
@@ -109,7 +109,7 @@ class RemoteTaskFilesDeviceTest {
             model.feed("share_file", JSONObject().put("path", input).put("name", "核对结果.csv").toString())
             val reply = model.awaitCall()
             assertTrue("share_file did not export: " + reply.messages.last(), app.remoteTasks.get(task)!!.files.isNotEmpty())
-            model.answer("文件已经导出")
+            model.answer("Files已经Export")
             ui.waitUntil(30_000) { request("/tasks/$task").getString("status") == "done" }
             val file = request("/tasks/$task").getJSONArray("files").getJSONObject(0)
             val result = ByteArrayOutputStream()

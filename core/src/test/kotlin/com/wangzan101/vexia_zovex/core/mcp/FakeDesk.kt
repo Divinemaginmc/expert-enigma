@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.core.remote.ExternalDesk
 import com.wangzan101.vexia_zovex.core.remote.RemoteUploads
 import com.wangzan101.vexia_zovex.core.remote.Upload
 
-/** 测试用的前台:记下交来的话、读的游标、开始的上传;[refuse] 不为空时每句都被拒。 */
+/** Test用的前台:Remember交来的话", "读的游标", "From的Up传;[refuse] 不为空时每句都被拒。 */
 class FakeDesk : ExternalDesk {
     private val latest = mutableMapOf<String, String>()
     private var nextId = 1
@@ -18,17 +18,17 @@ class FakeDesk : ExternalDesk {
         sent += listOf(caller, text, conversation, new, attachments, waitMs)
         val id = conversation ?: (if (new) null else latest[caller.key]) ?: "c${nextId++}"
         latest[caller.key] = id
-        return ExternalDesk.Reply(id, "User (via ${caller.label}): $text\nVexiaZovex: 好的,我去查。", "cur1")
+        return ExternalDesk.Reply(id, "User (via ${caller.label}): $text\nVexiaZovex: OK,我去查。", "cur1")
     }
 
     override suspend fun read(caller: ExternalDesk.Caller, conversation: String, cursor: String?, waitMs: Long): ExternalDesk.Reply {
         reads += listOf(caller, conversation, cursor, waitMs)
-        return ExternalDesk.Reply(conversation, "", "cur2")
+        return ExternalDesk.Reply(conversation, " ", "cur2")
     }
 
     override fun list(caller: ExternalDesk.Caller) = listOf(
-        ExternalDesk.Line("c1", "比较扫地机器人", "Claude", 1L, "- task_id t1 · 比较 · running"),
-        ExternalDesk.Line("c2", "早上的闹钟", null, 2L, null),
+        ExternalDesk.Line("c1", "比较扫地Bot", "Claude", 1L, "- task_id t1 · 比较 · running"),
+        ExternalDesk.Line("c2", "早Up的闹钟", null, 2L, null),
     )
 
     override fun file(conversation: String, id: String, offset: Long) =

@@ -48,17 +48,17 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 /** 填 Key 页另外要的几个动作(和 [ModelSetupActions] 分开:只有这一页用)。 */
 internal class VendorFormActions(
     val useCustomUrl: () -> Unit,
-    /** 测试并保存,存好留在这一页看结果。 */
+    /** Test and save,存OK留在这一页看结果。 */
     val testAndSave: () -> Unit,
-    /** 看完结果点「完成」。 */
+    /** 看完结果点「Done」。 */
     val done: () -> Unit,
 )
 
 /**
- * 填 Key 页,添加服务商都走这一页。从目录点一家进来时 [presets] 是这家的几个地址(预设),再加「自定义地址」;
- * 本地模型是 Ollama、LM Studio 两个,自定义接口、Cloudflare 各一个(只有一个时不显示胶囊)。
- * 下面一句说这个地址的 Key 能用来做什么;一张卡片里是接口地址(自定义时先选接口类型,Cloudflare 填 Account ID)→ API Key → 账号备注;
- * 然后「测试并保存」。存好后同一页换成结果:拿到哪些模型、主模型设成谁。
+ * 填 Key 页,Add provider都走这一页。从Directory点一家进来时 [presets] 是这家的几个Address(预设),再加「Custom URL」;
+ * Local models是 Ollama", "LM Studio 两个,Custom endpoint", "Cloudflare 各一个(只有一个时不Show capsule)。
+ * Down面一句Speak这个Address的 Key 能用来做什么;一张卡片里是Endpoint(Custom时先选API type类型,Cloudflare 填 Account ID)→ API key → Account nickname;
+ * 然后「Test and save」。存OK后同一页Use成结果:拿到哪些Model", "Main model设成谁。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -67,7 +67,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
     val c = VexiaZovexTheme.colors
     val f = ui.form
     var confirmUntested by remember { mutableStateOf(false) }
-    // 地址固定的服务商才给「自定义地址」(中转、代理);本地、自定义、Cloudflare 本来就自己填
+    // Address固定的Providers才给「Custom URL」(Medium转", "代理);本地", "Custom", "Cloudflare 本来就自己填
     val customUrlChip = vendor != null && presets.none { AddForm.presetFor(it).let { p -> p.selfHosted || p.urlEditable } }
     if (presets.size > 1 || customUrlChip) FlowRow(
         Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -78,7 +78,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
         }
         if (customUrlChip) SelectChip(stringResource(R.string.vendor_custom_url), f.customUrl, more.useCustomUrl, Modifier.testTag("preset-custom-url"))
     }
-    // 这个地址的 Key 能用来做什么:第一个是这家的正式地址,能做的都算;后面的是套餐地址,只能聊天
+    // 这个Address的 Key 能用来做什么:第一个是这家的正式Address,能做的都算;后面的是套餐Address,只能Chat
     val hint = when {
         f.customUrl -> stringResource(R.string.vendor_custom_url_hint)
         f.isCustom -> stringResource(R.string.vendor_custom_sub)
@@ -105,7 +105,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
         }
         ApiKeyField(f, actions.setApiKey, topHairline = true, keySite = false)
         if (f.isCustom) {
-            // 可不填:提示里直接写出不填时用的名字(地址的主机名)
+            // Optional:Notes里直接写出不填时用的Name(Address的主机名)
             InputRow(
                 ModelSetupCopy.NAME, f.name, actions.setName,
                 if (f.urlProblem == null) f.defaultName else ModelSetupCopy.NAME_HINT,
@@ -155,7 +155,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
             ModelSetupCopy.failed(failed.message), Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp).testTag("setup-test-failed"),
             style = VexiaZovexType.Caption, color = c.bad,
         )
-        // 测试没通过才给「不测试,直接保存」
+        // Test没Pass才给「不Test,直接Save」
         VexiaZovexButton(
             ModelSetupCopy.SAVE_UNTESTED, { confirmUntested = true },
             Modifier.fillMaxWidth().padding(top = 8.dp).testTag("setup-save-untested"),
@@ -178,7 +178,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
     )
 }
 
-/** 测试进行到哪,一行一步:读模型列表,再(没主模型时)试一个能不能调工具。 */
+/** Test进行到哪,一行一步:读Model list,再(没Main model时)试一个能不能调Tools。 */
 @Composable
 private fun TestSteps(p: TestProgress?) {
     val c = VexiaZovexTheme.colors
@@ -197,7 +197,7 @@ private fun TestSteps(p: TestProgress?) {
     }
 }
 
-/** 存好之后:拿到几个模型、主模型设成谁;能聊天的和别的用途的分开列,各先露几个。 */
+/** 存OK之后:拿到几个Model", "Main model设成谁;能Chat的和别的Roles的分开列,各先露几个。 */
 @Composable
 private fun VendorSaved(ui: ModelSetupUi, saved: SavedProvider, done: () -> Unit) {
     val c = VexiaZovexTheme.colors

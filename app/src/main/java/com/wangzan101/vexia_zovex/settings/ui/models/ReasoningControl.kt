@@ -41,7 +41,7 @@ import androidx.compose.ui.draw.clip
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 高级设置里某个用途的思考强度一行:右边写当前档位,点开选。跟随主模型的用途、没有档位可选的模型不出这一行(见 [hasReasoningAction])。 */
+/** Advanced settings里某个Roles的Thinking effort一行:Right边写Current档位,点开选。跟随Main model的Roles", "None档位可选的Model不出这一行(见 [hasReasoningAction])。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ReasoningRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, onSelect: (String?) -> Unit) {
@@ -64,7 +64,7 @@ internal fun ReasoningRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, onS
         text = {
             val c = VexiaZovexTheme.colors
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                // 档位是一组单选,放在浅底块里;说明收成下面的小字
+                // 档位是一组单选,放在浅底块里;Speak明收成Down面的Small字
                 Column(Modifier.fillMaxWidth().clip(VexiaZovexShapes.Button).background(c.fill)) {
                     (listOf<String?>(null) + options.levels).forEachIndexed { i, effort ->
                         RadioRow(reasoningLabel(effort), selected == effort, {

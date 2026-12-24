@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.settings.ui
 import com.wangzan101.vexia_zovex.cap.phone.setup.PhoneSetupCopy
 
 import org.junit.Rule
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.core.device.shell.BuiltinShellFailure
 import com.wangzan101.vexia_zovex.core.device.shell.BuiltinShellFix
 import com.wangzan101.vexia_zovex.core.device.shell.BuiltinShellStatus
@@ -19,10 +19,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneSetupCopyTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
-    /** 给用户看的字里不出现这些技术说法(系统设置里本来就有的选项名除外,见下)。 */
-    private val jargon = listOf("shell", "端口", "mDNS", "TLS", "Binder", "uid", "进程")
+    /** 给User看的字里不出现这些技术Speak法(系统Settings里本来就有的选项名除外,见Down)。 */
+    private val jargon = listOf("shell", "Port", "mDNS", "TLS", "Binder", "uid", "进程")
 
     private fun allText(): List<String> = buildList {
         add(PhoneSetupCopy.INTRO)
@@ -75,19 +75,19 @@ class PhoneSetupCopyTest {
         assertEquals(41235, ConnectPortInput.parse("41235"))
         assertEquals(41235, ConnectPortInput.parse(" 41 235 "))
         assertEquals(41235, ConnectPortInput.parse("４１２３５"))
-        // 整段粘了「IP 地址和端口」也行
+        // 整段粘了「IP Address和Port」也行
         assertEquals(41235, ConnectPortInput.parse("192.0.2.10:41235"))
         assertEquals(41235, ConnectPortInput.parse("192.0.2.10：41235"))
         assertEquals(1, ConnectPortInput.parse("1"))
         assertEquals(65535, ConnectPortInput.parse("65535"))
-        for (bad in listOf("", " ", "0", "65536", "70000", "abc", "41a35", "-1", "192.0.2.10:")) assertNull(bad, ConnectPortInput.parse(bad))
+        for (bad in listOf(" ", " ", "0", "65536", "70000", "abc", "41a35", "-1", "192.0.2.10:")) assertNull(bad, ConnectPortInput.parse(bad))
     }
 
     @Test
     fun reconnectOnlyWhenRetryingIsTheFix() {
         val reconnectable = statuses.filter { PhoneSetupCopy.canReconnect(it) }
         assertEquals(
-            // root 被拒绝、没回应:点重试再问一次 su；Shizuku 服务未跑/绑定失败同样直接点重试；非本机地址修正后也可重试。
+            // root Rejected", "没回应:点Retry再问一次 su；Shizuku Server未跑/绑定Error同样直接点Retry；非Address on this network修正后也可Retry。
             listOf(
                 BuiltinShellFailure.ConnectFailed, BuiltinShellFailure.NotLocal, BuiltinShellFailure.HelperStartFailed,
                 BuiltinShellFailure.RootDenied, BuiltinShellFailure.RootNoAnswer,
@@ -98,7 +98,7 @@ class PhoneSetupCopyTest {
         reconnectable.forEach { s ->
             assertEquals(Fix.RetryPhoneHelper, StatusCopy.directFix(Problem.PhoneHelper(s)))
         }
-        // 没配对要走引导;无线调试关着要先去打开;没 Wi-Fi 会自己恢复;配对失效要重新配对;Shizuku 未安装/未授权要去手机操作页处理
+        // Not paired要走Steer;Wireless debugging is off要先Turn on;没 Wi-Fi 会自己Restore;Pairing失效要Pair again;Shizuku Not installed/no notification access要去Phone control页处理
         listOf(
             BuiltinShellStatus.NotPaired, BuiltinShellStatus.WirelessDebuggingOff, BuiltinShellStatus.Connecting,
             BuiltinShellStatus.Running, BuiltinShellStatus.Failed(BuiltinShellFailure.NoWifi),
@@ -114,7 +114,7 @@ class PhoneSetupCopyTest {
             val p = Problem.PhoneHelper(s)
             val fix = when {
                 PhoneSetupCopy.canReconnect(s) -> Fix.RetryPhoneHelper
-                // 这个 Wi-Fi 还没允许无线调试:直接去亲手打开一次
+                // Wireless debugging isn’t allowed on this Wi-Fi yet:直接去亲手Open一次
                 s == BuiltinShellStatus.Failed(BuiltinShellFailure.WifiNotAllowed) -> Fix.OpenWirelessDebugging
                 s == BuiltinShellStatus.Failed(BuiltinShellFailure.ShizukuNotInstalled) ||
                     s == BuiltinShellStatus.Failed(BuiltinShellFailure.ShizukuPermissionNeeded) -> Fix.OpenPhoneHelper
@@ -127,13 +127,13 @@ class PhoneSetupCopyTest {
 
     @Test
     fun copyIsPlainChinese() {
-        // 连不上时要用户照着「无线调试」页面填端口:只有这一句直说「端口」
+        // 连不Up时要User照着「Wireless debugging」页面填Port:只有这一句直Speak「Port」
         val portAllowed = PhoneSetupCopy.failure(BuiltinShellFailure.ConnectFailed).body
         allText().forEach { t ->
             assertTrue("empty copy", t.isNotBlank())
-            jargon.forEach { j -> if (!(j == "端口" && t == portAllowed)) assertFalse("「$j」 in: $t", t.contains(j, ignoreCase = true)) }
+            jargon.forEach { j -> if (!(j == "Port" && t == portAllowed)) assertFalse("「$j」 in: $t", t.contains(j, ignoreCase = true)) }
             // 只有系统里那个选项名本身带 adb
-            if (t.contains("adb")) assertTrue(t, t.contains("「停用 adb 授权超时功能」"))
+            if (t.contains("adb")) assertTrue(t, t.contains("「停用 adb Grant超时功能」"))
         }
     }
 
@@ -141,91 +141,91 @@ class PhoneSetupCopyTest {
     fun failuresAreDistinctAndActionable() {
         val titles = BuiltinShellFailure.entries.map { PhoneSetupCopy.failure(it).title }
         assertEquals(titles.size, titles.toSet().size)
-        assertEquals("重新配对", PhoneSetupCopy.fixLabel(BuiltinShellStatus.Failed(BuiltinShellFailure.WrongCode).fix))
-        assertEquals("重试", PhoneSetupCopy.fixLabel(BuiltinShellStatus.Failed(BuiltinShellFailure.HelperStartFailed).fix))
+        assertEquals("Pair again", PhoneSetupCopy.fixLabel(BuiltinShellStatus.Failed(BuiltinShellFailure.WrongCode).fix))
+        assertEquals("Retry", PhoneSetupCopy.fixLabel(BuiltinShellStatus.Failed(BuiltinShellFailure.HelperStartFailed).fix))
     }
 
-    /** USB 命令起的助手停了:设置页、横幅都直说停了、再运行命令;不往无线调试引(有的手机根本没有)。 */
+    /** USB 命令起的助手停了:Settings页", "横幅都直Speak停了", "再运行命令;不往Wireless debugging引(有的Phone根本None)。 */
     @Test
     fun usbHelperStoppedSaysHowToStartItAgain() {
         val stopped = BuiltinShellStatus.Failed(BuiltinShellFailure.UsbHelperStopped)
-        assertEquals("手机助手已停止", PhoneSetupCopy.failure(BuiltinShellFailure.UsbHelperStopped).title)
+        assertEquals("Phone helper stopped", PhoneSetupCopy.failure(BuiltinShellFailure.UsbHelperStopped).title)
         val line = PhoneSetupCopy.statusLine(stopped)
         assertTrue(line, line.contains("USB 启动命令") && line.contains("再运行一次"))
-        assertFalse(line, line.contains("无线调试"))
+        assertFalse(line, line.contains("Wireless debugging"))
         assertEquals(BuiltinShellFix.RunUsbCommand, stopped.fix)
-        assertEquals("复制", PhoneSetupCopy.fixLabel(stopped.fix))
-        // 本来就是用命令起的:卡片说「再运行一次」,不说「打不开无线调试」
+        assertEquals("Copy", PhoneSetupCopy.fixLabel(stopped.fix))
+        // 本来就是用命令起的:卡片Speak「再运行一次」,不Speak「打不开Wireless debugging」
         val (againTitle, againBody) = PhoneSetupCopy.usbCard(HelperRestart.UsbCommand)
-        assertEquals("再运行一次启动命令", againTitle)
+        assertEquals("Run the start command again", againTitle)
         assertTrue(againBody.contains("重启后"))
         assertEquals(PhoneSetupCopy.USB_TITLE to PhoneSetupCopy.USB_BODY, PhoneSetupCopy.usbCard(HelperRestart.None))
         val banner = StatusCopy.banner(Problem.PhoneHelper(stopped))
-        assertEquals("手机助手已停止", banner.title)
+        assertEquals("Phone helper stopped", banner.title)
         assertEquals(line, banner.detail)
-        assertEquals("这台手机打不开无线调试？改用电脑启动", PhoneSetupCopy.USB_TITLE)
-        assertEquals("找不到无线调试？", PhoneSetupCopy.USB_ASK)
-        assertTrue(PhoneSetupCopy.USB_BODY.contains("数据线"))
+        assertEquals("Can’t use Wireless debugging on this phone? Start from a computer instead", PhoneSetupCopy.USB_TITLE)
+        assertEquals("Can’t find Wireless debugging?", PhoneSetupCopy.USB_ASK)
+        assertTrue(PhoneSetupCopy.USB_BODY.contains("USB cable"))
         assertTrue(PhoneSetupCopy.USB_BODY.contains("重启后"))
     }
 
-    /** 「用 root 启动」用不了时,设置页、横幅都直说原因和怎么办;拒绝、没回应的给重试。正在用 root 启动时照实说。 */
+    /** 「用 root 启动」用不了时,Settings页", "横幅都直Speak原因和怎么办;Refuse", "没回应的给Retry。正In use root 启动时照实Speak。 */
     @Test
     fun rootStartStatusSaysWhyAndWhatToDo() {
         val denied = BuiltinShellStatus.Failed(BuiltinShellFailure.RootDenied)
-        assertEquals("root 授权被拒绝了", PhoneSetupCopy.failure(BuiltinShellFailure.RootDenied).title)
-        assertTrue(PhoneSetupCopy.statusLine(denied).contains("重试"))
+        assertEquals("Root access was denied", PhoneSetupCopy.failure(BuiltinShellFailure.RootDenied).title)
+        assertTrue(PhoneSetupCopy.statusLine(denied).contains("Retry"))
         assertTrue(PhoneSetupCopy.canReconnect(denied))
         val banner = StatusCopy.banner(Problem.PhoneHelper(denied))
-        assertEquals("root 授权被拒绝了", banner.title)
+        assertEquals("Root access was denied", banner.title)
         assertEquals(PhoneSetupCopy.RECONNECT, banner.link)
         val gone = BuiltinShellStatus.Failed(BuiltinShellFailure.RootUnavailable)
         assertTrue(PhoneSetupCopy.statusLine(gone).contains("找不到 su"))
         assertFalse(PhoneSetupCopy.canReconnect(gone))
-        assertEquals("手机助手没在运行，正在用 root 启动…", PhoneSetupCopy.statusLine(BuiltinShellStatus.Connecting, rootStart = true))
+        assertEquals("Phone helper not running; starting it with root…", PhoneSetupCopy.statusLine(BuiltinShellStatus.Connecting, rootStart = true))
         assertEquals(PhoneSetupCopy.statusLine(BuiltinShellStatus.Connecting), PhoneSetupCopy.statusLine(BuiltinShellStatus.Connecting, rootStart = false))
-        // 经 root 起的不靠 Wi-Fi:USB 调试关着也不提醒断 Wi-Fi 会停
+        // 经 root 起的不靠 Wi-Fi:USB debugging关着也不提醒断 Wi-Fi 会停
         assertEquals(PhoneSetupCopy.statusLine(BuiltinShellStatus.Running), PhoneSetupCopy.statusLine(BuiltinShellStatus.Running, usbDebugging = false, rootStart = true))
     }
 
-    /** 自动启动没有开关:首次明确授权,之后自动;拒绝和没回应都能亲手重试。Root 命令仍默认关闭。 */
+    /** Automatic启动None开关:首次明确Grant,之后Automatic;Refuse和没回应都能亲手Retry。Root commands仍DefaultTurn off。 */
     @Test
     fun rootLinesFollowAuthorization() {
         assertEquals(PhoneSetupCopy.ROOT_PENDING, PhoneSetupCopy.rootStartLine(RootGrant.Pending))
-        assertTrue(PhoneSetupCopy.rootStartLine(RootGrant.Unknown).contains("点这里授权"))
-        assertTrue(PhoneSetupCopy.rootStartLine(RootGrant.Granted).contains("已授权"))
+        assertTrue(PhoneSetupCopy.rootStartLine(RootGrant.Unknown).contains("点这里Grant"))
+        assertTrue(PhoneSetupCopy.rootStartLine(RootGrant.Granted).contains("已Grant"))
         assertTrue(PhoneSetupCopy.rootStartLine(RootGrant.Denied).contains("再问一次"))
         assertTrue(PhoneSetupCopy.rootStartLine(RootGrant.NoAnswer).contains("再问一次"))
         assertTrue(PhoneSetupCopy.rootStatusLine(RootGrant.Unknown).contains("检测到 su"))
-        assertTrue(PhoneSetupCopy.rootStatusLine(RootGrant.Granted).contains("已授权"))
+        assertTrue(PhoneSetupCopy.rootStatusLine(RootGrant.Granted).contains("已Grant"))
         assertFalse(PhoneSetupCopy.rootStatusLine(RootGrant.Denied).contains("再问一次"))
-        assertTrue(PhoneSetupCopy.rootCommandsLine(false, RootGrant.Unknown).contains("默认关闭"))
-        assertTrue(PhoneSetupCopy.rootCommandsLine(true, RootGrant.Granted).contains("已开启"))
-        assertTrue(PhoneSetupCopy.rootCommandsLine(false, RootGrant.Denied).contains("保持关闭"))
-        assertTrue(PhoneSetupCopy.rootEntryLine(false).contains("已关闭"))
-        assertTrue(PhoneSetupCopy.rootEntryLine(true).contains("已开启"))
-        assertTrue(PhoneSetupCopy.ROOT_COMMANDS_WARNING.contains("其他 App 的数据"))
-        assertEquals("允许 Vexia Zovex 执行 root 命令", PhoneSetupCopy.ROOT_COMMANDS)
-        assertEquals("用 root 启动手机助手", PhoneSetupCopy.ROOT_START)
+        assertTrue(PhoneSetupCopy.rootCommandsLine(false, RootGrant.Unknown).contains("DefaultTurn off"))
+        assertTrue(PhoneSetupCopy.rootCommandsLine(true, RootGrant.Granted).contains("On"))
+        assertTrue(PhoneSetupCopy.rootCommandsLine(false, RootGrant.Denied).contains("保持Turn off"))
+        assertTrue(PhoneSetupCopy.rootEntryLine(false).contains("Off"))
+        assertTrue(PhoneSetupCopy.rootEntryLine(true).contains("On"))
+        assertTrue(PhoneSetupCopy.ROOT_COMMANDS_WARNING.contains("Other App 的Data"))
+        assertEquals("Allow Vexia Zovex 执行 Root command", PhoneSetupCopy.ROOT_COMMANDS)
+        assertEquals("Start the phone helper with root", PhoneSetupCopy.ROOT_START)
     }
 
-    /** USB 启动不承诺拔线后一定能用:成功页和重跑卡片都给出通用恢复办法。 */
+    /** USB 启动不承诺拔线后一定能用:OK页和重跑卡片都给出通用Restore办法。 */
     @Test
     fun usbCopyDoesNotPromiseUnplugSurvival() {
         listOf(
             PhoneSetupCopy.successNote(HelperRestart.UsbCommand),
             PhoneSetupCopy.usbCard(HelperRestart.UsbCommand).second,
         ).forEach { text ->
-            assertTrue(text, text.contains("多数手机"))
-            assertTrue(text, text.contains("拔掉数据线"))
+            assertTrue(text, text.contains("多数Phone"))
+            assertTrue(text, text.contains("拔掉USB cable"))
             assertTrue(text, text.contains("再运行一次"))
-            assertFalse(text, text.contains("拔掉数据线也会继续运行"))
+            assertFalse(text, text.contains("拔掉USB cable也会Resume运行"))
         }
-        // 无线调试路径的提示不受 USB 恢复说明影响
-        assertFalse(PhoneSetupCopy.successNote(HelperRestart.Wireless).contains("拔掉数据线"))
+        // Wireless debugging路径的Notes不受 USB RestoreSpeak明影响
+        assertFalse(PhoneSetupCopy.successNote(HelperRestart.Wireless).contains("拔掉USB cable"))
     }
 
-    /** Shizuku 失败文案、重试/去设置分支、启动中/运行中状态行和重启后提示。 */
+    /** Shizuku Error文案", "Retry/Set up分支", "启动Medium/运行MediumStatus行和重启后Notes。 */
     @Test
     fun shizukuFailuresHaveClearCopyAndActions() {
         listOf(
@@ -238,7 +238,7 @@ class PhoneSetupCopyTest {
             val banner = StatusCopy.banner(Problem.PhoneHelper(st))
             assertEquals(PhoneSetupCopy.failure(reason).title, banner.title)
             assertEquals(PhoneSetupCopy.failure(reason).body, banner.detail)
-            assertEquals("去处理", banner.link)
+            assertEquals("Fix", banner.link)
         }
 
         listOf(
@@ -256,13 +256,13 @@ class PhoneSetupCopyTest {
 
         val notRunning = PhoneSetupCopy.failure(BuiltinShellFailure.ShizukuNotRunning)
         assertTrue(notRunning.title, notRunning.title.contains("未运行"))
-        assertTrue(notRunning.body, notRunning.body.contains("手机重启后"))
+        assertTrue(notRunning.body, notRunning.body.contains("Phone重启后"))
 
         assertTrue(PhoneSetupCopy.statusLine(BuiltinShellStatus.Connecting, shizukuStart = true).contains("Shizuku"))
         assertEquals(
             PhoneSetupCopy.statusLine(BuiltinShellStatus.Running, shizukuStart = true),
             PhoneSetupCopy.statusLine(BuiltinShellStatus.Running, usbDebugging = false, shizukuStart = true),
         )
-        assertTrue(PhoneSetupCopy.successNote(HelperRestart.Shizuku).contains("手机重启后"))
+        assertTrue(PhoneSetupCopy.successNote(HelperRestart.Shizuku).contains("Phone重启后"))
     }
 }

@@ -24,18 +24,18 @@ class ChatFollowUpTest {
 
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    // 聊天走前台后,补充的话交给前台转达,排着的消息不再带「引导」箭头
+    // Chat走前台后,补充的话交给前台转达,排着的Messages不再带「Steer」Arrow
     @Test fun trayShowsMessagesWithoutAGuideArrow() {
         compose.setContent {
             VexiaZovexTheme {
                 FollowUpTray(
-                    listOf(QueuedFollowUp("a", "c", "下一件"), QueuedFollowUp("b", "c", "再下一件")),
+                    listOf(QueuedFollowUp("a", "c", "Down一件"), QueuedFollowUp("b", "c", "再Down一件")),
                     active = true, onEdit = {}, onCancel = {}, onStartNow = {},
                 )
             }
         }
-        compose.onNodeWithText("下一件").assertIsDisplayed()
-        compose.onNodeWithText("再下一件").assertIsDisplayed()
+        compose.onNodeWithText("Down一件").assertIsDisplayed()
+        compose.onNodeWithText("再Down一件").assertIsDisplayed()
         compose.onNodeWithTag("follow-up-tray").assertIsDisplayed()
         assertEquals(0, compose.onAllNodesWithTag("follow-up-steer").fetchSemanticsNodes().size)
     }
@@ -45,7 +45,7 @@ class ChatFollowUpTest {
         compose.setContent {
             VexiaZovexTheme {
                 FollowUpTray(
-                    listOf(QueuedFollowUp("a", "c", "下一件")), active = true,
+                    listOf(QueuedFollowUp("a", "c", "Down一件")), active = true,
                     onEdit = {}, onCancel = {}, onStartNow = {}, onActions = { actions += "actions:${it.id}" },
                 )
             }
@@ -59,13 +59,13 @@ class ChatFollowUpTest {
         compose.setContent {
             VexiaZovexTheme {
                 FollowUpTray(
-                    listOf(QueuedFollowUp("a", "c", "下一件"), QueuedFollowUp("b", "c", "再下一件")),
+                    listOf(QueuedFollowUp("a", "c", "Down一件"), QueuedFollowUp("b", "c", "再Down一件")),
                     active = false, onEdit = {}, onCancel = {}, onStartNow = { actions += "start" },
                 )
             }
         }
-        compose.onNodeWithText("排队中 · 2 件", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("现在开始").performClick()
+        compose.onNodeWithText("Queued · 2 件", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Start now").performClick()
         compose.runOnIdle { assertEquals(listOf("start"), actions) }
     }
 }

@@ -12,7 +12,7 @@ class StepTimerTest {
         fun pass(ms: Long) { nanos += ms * 1_000_000 }
     }
 
-    /** 等待套等待只量外层;没装计时器时照常执行、什么也不记;子步装自己的,不记进外层。 */
+    /** Wait套Wait只量外层;没装计时器时照常执行", "什么也不记;子步装自己的,不记进外层。 */
     @Test fun nestedSettleCountedOnceAndInnerTimerShadowsOuter() = runBlocking {
         val clock = Clock()
         val outer = StepTimer { clock.nanos }
@@ -29,7 +29,7 @@ class StepTimerTest {
         assertEquals(0L, inner.typeMs)
     }
 
-    /** 各项互不重叠:等界面里的读屏只算等界面,单独的读屏、截图、认字、动作各记各的。 */
+    /** 各项互不重叠:等界面里的Reading the screen只算等界面,单独的Reading the screen", "Screenshot", "认字", "动作各记各的。 */
     @Test fun partsDoNotOverlap() = runBlocking {
         val clock = Clock()
         val t = StepTimer { clock.nanos }

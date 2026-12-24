@@ -58,13 +58,13 @@ import com.wangzan101.vexia_zovex.skills.ui.SkillImportScreen
 import com.wangzan101.vexia_zovex.skills.ui.SkillsSection
 
 
-/** 记忆页按类别分组的顺序和小标题:关于你、偏好。做法是「怎么做一件事」,在技能页。 */
-// 做法(用户要求「以后都这样做」)也是记忆,放在偏好下面
+/** Memory页按类别分组的顺序和SmallTitle:About you", "Preferences。How-tos是「怎么做一件事」,在Skills页。 */
+// How-tos(User要求「以后都这样做」)也是Memory,放在PreferencesDown面
 private val MEMORY_KINDS get() = listOf(MemoryKind.fact to tr(R.string.memory_about_you), MemoryKind.preference to tr(R.string.memory_preferences),
     MemoryKind.procedure to tr(R.string.memory_procedures))
 
 
-/** 记忆页、技能页的 VM 只在这里构造(两页共用)。记忆和个人技能的首次加载会读盘解密。 */
+/** Memory页", "Skills页的 VM 只在这里构造(两页共用)。Memory和个人Skills的首次加载会读盘解密。 */
 @Composable
 internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewModel?> {
     val scope = rememberCoroutineScope()
@@ -83,10 +83,10 @@ internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewMo
     }
 }
 
-/** 设置里的两页:记忆(Vexia Zovex 知道你什么)、技能(Vexia Zovex 会做什么)。同一个 VM,各看各的部分。 */
+/** Settings里的两页:Memory(Vexia Zovex 知道You什么)", "Skills(Vexia Zovex 会做什么)。同一个 VM,各看各的部分。 */
 enum class MemoryPart { Memory, Skills }
 
-/** 记忆页或技能页。 */
+/** Memory页orSkills页。 */
 @Composable
 fun MemoryDataScreen(
     vm: MemoryViewModel,
@@ -102,8 +102,8 @@ fun MemoryDataScreen(
 }
 
 /**
- * 设置 › 数据与隐私 › 记忆:Vexia Zovex 记住的你。关于你、偏好、做法,最后一行手写一条;点一条改一改、置顶、删除。
- * 没有开关、没有全部清除;办过的任务是 Vexia Zovex 自己查的,不在这里列。
+ * Settings › Data与隐私 › Memory:Vexia Zovex 记住的You。About you", "Preferences", "How-tos,Last一行Write one yourself;点一条Edit", "Pin", "Delete。
+ * None开关", "NoneAllClear;办过的任务是 Vexia Zovex 自己查的,不在这里列。
  */
 @Composable
 fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
@@ -112,7 +112,7 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
     var searching by rememberSaveable { mutableStateOf(false) }
     SubPage(
         stringResource(R.string.memory_memory), onBack,
-        right = { BarIconButton(VexiaZovexIcons.Search, stringResource(R.string.search), { searching = !searching; if (!searching) vm.search("") }) },
+        right = { BarIconButton(VexiaZovexIcons.Search, stringResource(R.string.search), { searching = !searching; if (!searching) vm.search(" ") }) },
     ) {
         ui.brokenNotice?.let {
             GroupCard { Text(stringResource(R.string.memory_unreadable), Modifier.padding(16.dp), style = VexiaZovexType.Caption, color = VexiaZovexTheme.colors.warn) }
@@ -126,19 +126,19 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
 }
 
 /**
- * 设置 › 技能:Vexia Zovex 会做什么。只有我的技能(最后一行导入技能);Vexia Zovex 自己起草的技能直接进来试用。
- * 做法在记忆页;App 知识和操作路线是 Vexia Zovex 自己的经验,自己记、自己用,不在这里出现。
+ * Settings › Skills:Vexia Zovex 会做什么。只有My skills(Last一行Import skills);Vexia Zovex 自己起草的Skills直接进来试用。
+ * How-tos在Memory页;App 知识和Actions路线是 Vexia Zovex 自己的经验,自己记", "自己用,不在这里出现。
  */
 @Composable
 fun SkillsScreen(
     vm: MemoryViewModel,
     onBack: () -> Unit,
-    /** 系统分享来的技能文件:进来就打开导入页预览它。 */
+    /** 系统Share来的SkillsFiles:进来就OpenImport页Preview它。 */
     importRequest: SkillImportRequest? = null,
     onTeach: (() -> Unit)? = null,
 ) {
     var importing by rememberSaveable(importRequest) { mutableStateOf(importRequest != null) }
-    // 导入页开着时返回键先回到技能页(导入页里还有自己的预览层,它自己接返回键)
+    // Import页开着时Back键先回到Skills页(Import页里还有自己的Preview层,它自己接Back键)
     BackHandler { if (importing) importing = false else onBack() }
     if (importing) {
         SkillImportScreen(vm, onBack = { importing = false }, request = importRequest)
@@ -161,13 +161,13 @@ internal fun MemoryEntries(
 
     val shown = ui.rows.filter { r -> kinds.any { it.first == r.kind } }
     if (allowAdd) {
-        // 空组名会留一大段空白,这里只隔一张卡片的距离
+        // 空组名会留一Large段空白,这里只隔一张卡片的距离
         GroupCard(Modifier.padding(top = 8.dp)) {
             ListRow(VexiaZovexIcons.Plus, stringResource(R.string.memory_add), first = true, titleColor = VexiaZovexTheme.colors.ink, tone = TileTone.Accent, onClick = { adding = true })
         }
     }
     if (showEmpty && shown.isEmpty()) {
-        GroupLabel("")
+        GroupLabel(" ")
         EmptyNote(if (ui.query.isBlank()) stringResource(R.string.memory_empty) else stringResource(R.string.not_found))
     }
     kinds.forEach { (kind, label) ->
@@ -194,11 +194,11 @@ internal fun MemoryEntries(
         )
     }
     editing?.let { r ->
-        // 检索词不给用户填:改一改时原有的照旧留着
+        // 检索词不给User填:Edit时原有的照旧留着
         EditDialog(stringResource(R.string.edit_it), r.content, onDismiss = { editing = null }) { content, kind -> vm.save(r.id, kind, content, r.keywords) }
     }
     if (adding) {
-        EditDialog(stringResource(R.string.memory_add), "", onDismiss = { adding = false }, kinds = kinds) { content, kind -> vm.save(null, kind, content, emptyList()) }
+        EditDialog(stringResource(R.string.memory_add), " ", onDismiss = { adding = false }, kinds = kinds) { content, kind -> vm.save(null, kind, content, emptyList()) }
     }
 }
 
@@ -212,7 +212,7 @@ internal fun MemoryMessage(vm: MemoryViewModel, message: String?) {
 @Composable
 private fun MemoryRow(r: Row, first: Boolean, onClick: (() -> Unit)?) {
     val subtitle = listOfNotNull(
-        (if (r.pinned) stringResource(R.string.memory_pinned_prefix) else "") + r.source,
+        (if (r.pinned) stringResource(R.string.memory_pinned_prefix) else " ") + r.source,
         r.replaces?.let { stringResource(R.string.memory_was, it) },
     ).joinToString("\n")
     androidx.compose.foundation.layout.Box(Modifier.testTag("memory-row")) {
@@ -226,13 +226,13 @@ internal fun Link(text: String, onClick: () -> Unit) {
 }
 
 /**
- * 新增/改一条记忆。[onSave] 存得进去返回 null(框关掉),存不进去返回原因:原因显示在框里,打的字和检索词都留着,改完再存。
- * 内容一超长就在输入框下面报字数,不用等到点保存才知道要删多少。
+ * New增/Change一条Memory。[onSave] 存得进去Back null(框关掉),存不进去Back原因:原因Show在框里,打的字和检索词都留着,Change完再存。
+ * Content一超长就在Input框Down面报字数,None等到点Save才知道要删多少。
  */
 @Composable
 private fun EditDialog(
     title: String, content: String, onDismiss: () -> Unit,
-    /** 手写新增时可选的类别;只有一种或没给时不显示选择。 */
+    /** 手写New增时可选的类别;只有一种or没给时不ShowChoose。 */
     kinds: List<Pair<MemoryKind, String>> = emptyList(), onSave: (String, MemoryKind) -> String?,
 ) {
     var kind by remember { mutableIntStateOf(0) }

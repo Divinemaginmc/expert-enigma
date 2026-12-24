@@ -103,35 +103,35 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /**
- * Skydive 实时操控(聊天页右上角 ⋯ 进来;设计稿 docs/design/prototypes/2026-12-21-skydive-voice-v3.html)。
- * 白底,和 Vexia Zovex 别的页一样。中间是 Vexia Zovex 自己的一块虚拟屏:屏上除了 Skydive 的手指(一个小黑箭头)什么都不放,
- * 边框也不表示任何状态。你刚说的话(灰色小字)和它此刻在做什么(黑字)写在屏下面两行。
- * 底部黑色圆钮是整页唯一会动的东西:在听时音柱跟着声音跳,它干活时变方块、按了停。右边是暂停:真正断开 Skydive,不耗额度;
- * 一会儿没动静、Vexia Zovex 退到后台也自动暂停(后者回来自动续上)。不进聊天记录;没登录时整页只做登录。
+ * Skydive live control(Chat页RightUp角 ⋯ 进来;设计稿 docs/design/prototypes/2026-12-21-skydive-voice-v3.html)。
+ * 白底,和 Vexia Zovex 别的页一样。Medium间是 Vexia Zovex 自己的一块Virtual display:屏Up除了 Skydive 的手指(一个Small黑Arrow)什么都不放,
+ * 边框也不表示任何Status。You刚Speak的话(灰色Small字)和它此刻在做什么(黑字)写在屏Down面两行。
+ * 底部黑色圆钮是整页唯一会动的东西:Listening时音柱跟着Sound跳,它干活时变方块", "按了停。Right边是Pause:真正断开 Skydive,不耗额度;
+ * 一会儿没动静", "Vexia Zovex 退到Background也AutomaticPause(后者回来Automatic续Up)。不进ChatRecords;没Sign in时整页只做Sign in。
  */
 @Composable
 fun SkydiveScreen(
     onBack: () -> Unit,
-    /** 内置助手此刻的状态:从没配对过就不用干等,弄好(变成 Running)时自动再连。 */
+    /** Built-in helper此刻的Status:从Not paired过就None干等,弄OK(变成 Running)时Automatic再连。 */
     phoneHelper: BuiltinShellStatus = BuiltinShellStatus.Running,
-    /** 「手机操作没设置好」页上的按钮:去和对话页同一个手机操作引导 / 修复。 */
+    /** 「Phone control没SettingsOK」页Up的按钮:去和Conversations页同一个Phone controlSteer / 修复。 */
     onPhoneSetup: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val c = VexiaZovexTheme.colors
     val phase by SkydiveController.phase.collectAsState()
     var menu by remember { mutableStateOf(false) }
-    // 全屏:虚拟屏铺满整页,顶部只留一条半透明胶囊
+    // Full screen:Virtual display铺满整页,顶部只留一条半透明胶囊
     var full by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { SkydiveController.enter(context, phoneReady = phoneHelper !is BuiltinShellStatus.NotPaired) }
-    // 去设置里弄好手机操作回来(或在别处连上了),还停在「没设置好」就自动再连,不用退出重进
+    // Set up里弄OKPhone control回来(or在别处连Up了),还停在「没SettingsOK」就Automatic再连,None退出重进
     LaunchedEffect(phoneHelper) { if (phoneHelper == BuiltinShellStatus.Running && SkydiveController.phase.value == Phase.NoPhone) SkydiveController.connect(context) }
-    // 离开 Vexia Zovex(回桌面、切到别的 App)就暂停,回来自动续上:连着就在耗额度
+    // Leave Vexia Zovex(回桌面", "切到别的 App)就Pause,回来Automatic续Up:连着就在耗额度
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { SkydiveController.backgrounded() }
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_START) { SkydiveController.foregrounded(context) }
     val leave = { SkydiveController.leave(); onBack() }
     val live = phase == Phase.Connecting || phase == Phase.Live || phase == Phase.Paused
-    // 全屏时返回先退出全屏
+    // Full screen时Back先Exit full screen
     BackHandler { if (full && live) full = false else leave() }
 
     Box(Modifier.fillMaxSize().background(c.bg).statusBarsPadding().navigationBarsPadding().imePadding()) {
@@ -147,7 +147,7 @@ fun SkydiveScreen(
             }
             Phase.Connecting, Phase.Live, Phase.Paused -> LiveBody(phase, full) { full = it }
         }
-        // 没有顶栏:返回和 ⋯ 是两颗小圆按钮,放在屏幕上方两侧的空白里;全屏时收起来
+        // None顶栏:Back和 ⋯ 是两颗Small圆按钮,放在屏幕Up方两侧的空白里;Full screen时Collapse来
         if (!(full && live)) {
             CornerButton(VexiaZovexIcons.Back, stringResource(R.string.back), "skydive-back", Modifier.align(Alignment.TopStart), onClick = leave)
             if (live || phase == Phase.Ended || phase == Phase.NoPlan) {
@@ -158,7 +158,7 @@ fun SkydiveScreen(
     if (menu) MoreSheet(onDismiss = { menu = false })
 }
 
-/** 角落里的小圆按钮(返回、⋯)。 */
+/** 角落里的Small圆按钮(Back", "⋯)。 */
 @Composable
 private fun CornerButton(icon: ImageVector, label: String, tag: String, modifier: Modifier, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -171,7 +171,7 @@ private fun CornerButton(icon: ImageVector, label: String, tag: String, modifier
     ) { Icon(icon, label, Modifier.size(18.dp), tint = c.ink) }
 }
 
-/** 一句话的空态:虚线小框、标题、说明、一个按钮。 */
+/** 一句话的空态:虚线Small框", "Title", "Speak明", "一个按钮。 */
 @Composable
 private fun Empty(title: String?, body: String, button: String?, note: String? = null, busy: Boolean = false, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -195,18 +195,18 @@ private fun Empty(title: String?, body: String, button: String?, note: String? =
 }
 
 /**
- * 连上以后。普通:虚拟屏(左右留出放角落按钮的空)、屏下两行状态、底部语音坞或打字条。
- * 全屏:虚拟屏铺满,顶部正中一条半透明胶囊(状态、主按钮、退出全屏),状态始终看得见。
+ * 连Up以后。普通:Virtual display(LeftRight留出放角落按钮的空)", "屏Down两行Status", "底部Voice坞orType条。
+ * Full screen:Virtual display铺满,顶部正Medium一条半透明胶囊(Status", "主按钮", "Exit full screen),Status始终看得见。
  */
 @Composable
 private fun LiveBody(phase: Phase, full: Boolean, onFull: (Boolean) -> Unit) {
     val context = LocalContext.current
     val live by SkydiveController.live.collectAsState()
     val state = live?.state?.collectAsState()?.value
-    // 进来、每次连上都是语音页;打字发出一句后也回到语音页(在听就不用输入框)
+    // 进来", "每次连Up都是Voice页;TypeSend一句后也回到Voice页(Listening就NoneInput框)
     var typing by remember { mutableStateOf(false) }
     LaunchedEffect(live) { typing = false }
-    // 「点中间暂停」只在前几次进来时教一下
+    // 「点Medium间Pause」只在前几次进来时教一Down
     val teach = remember { SkydiveTeach.take(context) }
     val paused = phase == Phase.Paused
     val stage by SkydiveController.stage.collectAsState()
@@ -228,7 +228,7 @@ private fun LiveBody(phase: Phase, full: Boolean, onFull: (Boolean) -> Unit) {
     }
 }
 
-/** 虚拟屏:画面、它的手指和落指波纹。边框一直不变。用户碰一下就是自己在操作。 */
+/** Virtual display:画面", "它的手指和落指波纹。边框一直不变。User碰一Down就是自己在Actions。 */
 @Composable
 private fun Stage(ratio: Float, state: SkydiveLive.State?, live: SkydiveLive?, full: Boolean) {
     val c = VexiaZovexTheme.colors
@@ -236,7 +236,7 @@ private fun Stage(ratio: Float, state: SkydiveLive.State?, live: SkydiveLive?, f
     val frame = stage?.frames?.collectAsState()?.value
     val pointer = live?.pointer?.collectAsState()?.value
     val shape = RoundedCornerShape(if (full) 0.dp else 22.dp)
-    // 波纹:(编号, 位置, 是不是用户自己点的)
+    // 波纹:(编号, Location, 是不是User自己点的)
     val ripples = remember { mutableStateListOf<Triple<Long, Offset, Boolean>>() }
     LaunchedEffect(live) { live?.taps?.collect { (x, y) -> ripples += Triple(System.nanoTime(), Offset(x, y), false) } }
     Box(
@@ -279,7 +279,7 @@ private fun Stage(ratio: Float, state: SkydiveLive.State?, live: SkydiveLive?, f
     }
 }
 
-/** 它的手指:一个小黑箭头,滑到下一处。 */
+/** 它的手指:一个Small黑Arrow,滑到Next match。 */
 @Composable
 private fun Cursor(x: Float, y: Float) {
     var box by remember { mutableStateOf(IntSize.Zero) }
@@ -300,10 +300,10 @@ private fun Cursor(x: Float, y: Float) {
     }
 }
 
-/** 状态文字:[said] 是你刚说的一句(灰字,没有为空),[line] 是此刻的状态(黑字),[working] / [talking] 决定前面画黑点还是小声波。 */
+/** StatusText:[said] 是You刚Speak的一句(灰字,None为空),[line] 是此刻的Status(黑字),[working] / [talking] 决定前面画黑点还是Small声波。 */
 private class StatusText(val said: String, val line: String, val working: Boolean, val talking: Boolean, val paused: Boolean, val giveBack: Boolean)
 
-/** 屏下那行和全屏胶囊共用的状态文字。 */
+/** 屏Down那行和Full screen胶囊共用的StatusText。 */
 @Composable
 private fun statusText(state: SkydiveLive.State?, live: SkydiveLive?, paused: Boolean, typing: Boolean): StatusText {
     val said by SkydiveController.lastSaid.collectAsState()
@@ -314,8 +314,8 @@ private fun statusText(state: SkydiveLive.State?, live: SkydiveLive?, paused: Bo
         fresh = state is SkydiveLive.State.Idle && (state.done || state.stopped)
         if (fresh) { delay(3500); fresh = false }
     }
-    // 打字时不写「在听」那句:要打字就用不着它
-    val idle = if (typing) "" else if (micOn) stringResource(R.string.skydive_listening) else stringResource(R.string.skydive_hint)
+    // Type时不写「Listening」那句:要Type就用不着它
+    val idle = if (typing) " " else if (micOn) stringResource(R.string.skydive_listening) else stringResource(R.string.skydive_hint)
     val reason by SkydiveController.pauseReason.collectAsState()
     val soundNote by SkydiveController.soundNote.collectAsState()
     val talking = skydiveTalking()
@@ -334,13 +334,13 @@ private fun statusText(state: SkydiveLive.State?, live: SkydiveLive?, paused: Bo
         else -> idle
     }
     val showSaid = said.isNotBlank() && !paused && (state == SkydiveLive.State.Working || state == SkydiveLive.State.Paused || fresh)
-    return StatusText(if (showSaid) said else "", line, state == SkydiveLive.State.Working && !paused, talking && !paused,
+    return StatusText(if (showSaid) said else " ", line, state == SkydiveLive.State.Working && !paused, talking && !paused,
         paused, state == SkydiveLive.State.Paused && !paused)
 }
 
 /**
- * 屏下两行,贴着下面的按钮:上面灰色小字是你刚说的一句,下面黑字是它此刻在做什么(在做时前面一个黑点)。
- * 前几次进来,在听时下面多一行灰字教「点中间暂停」;你在操作时下面一颗「交还」。
+ * 屏Down两行,贴着Down面的按钮:Up面灰色Small字是You刚Speak的一句,Down面黑字是它此刻在做什么(在做时前面一个黑点)。
+ * 前几次进来,Listening时Down面多一行灰字教「点Medium间Pause」;You在Actions时Down面一颗「Hand back」。
  */
 @Composable
 private fun Status(state: SkydiveLive.State?, t: StatusText, teach: Boolean) {
@@ -370,8 +370,8 @@ private fun Status(state: SkydiveLive.State?, t: StatusText, teach: Boolean) {
 }
 
 /**
- * 全屏时顶部正中的半透明胶囊(像灵动岛,压在 App 的状态栏那一条上,不挡底部导航):
- * 左边小圆钮和底部主按钮一样(看状态、点了暂停 / 停下 / 继续),中间一行状态(你刚说的话优先),右边退出全屏。
+ * Full screen时顶部正Medium的半透明胶囊(像灵动岛,压在 App 的Status栏那一条Up,不挡底部导航):
+ * Left边Small圆钮和底部主按钮一样(看Status", "点了Pause / Stop / Resume),Medium间一行Status(You刚Speak的话优先),Right边Exit full screen。
  */
 @Composable
 private fun Island(state: SkydiveLive.State?, paused: Boolean, t: StatusText, modifier: Modifier, onExit: () -> Unit) {
@@ -418,7 +418,7 @@ private fun Island(state: SkydiveLive.State?, paused: Boolean, t: StatusText, mo
 
 private val Ink = Color(0xFF1C1C1E)
 
-/** Skydive 此刻在不在说话:放出来的声音超过阈值算在说,停下 0.7 秒才算说完(句中的停顿不闪)。 */
+/** Skydive 此刻在不在Talk:放出来的Sound超过阈Value算在Speak,Stop 0.7 秒才算Speak完(句Medium的停顿不闪)。 */
 @Composable
 private fun skydiveTalking(): Boolean {
     val level by SkydiveController.speakLevel.collectAsState()
@@ -429,7 +429,7 @@ private fun skydiveTalking(): Boolean {
     return talking
 }
 
-/** 状态行前的小声波(Skydive 在说时)。 */
+/** Status行前的Small声波(Skydive 在Speak时)。 */
 @Composable
 private fun Wave() {
     val c = VexiaZovexTheme.colors
@@ -452,9 +452,9 @@ private fun stepText(s: SkydiveLive.Step): String = when (s.kind) {
 }
 
 /**
- * 语音坞:左边切打字,中间一颗主按钮管整个会话。
- * 主按钮:在听时音柱跟着你的声音跳(Skydive 说话时换成浅色、跟着它的声音跳),点了暂停(断开、不耗额度);
- * 它在干活时是白方块,点了停下这件事;已暂停时是白底播放键,点了继续;还没给麦克风权限时是麦克风图标,点了去允许。
+ * Voice坞:Left边切Type,Medium间一颗主按钮管整个会话。
+ * 主按钮:Listening时音柱跟着You的Sound跳(Skydive Talk时Use成浅色", "跟着它的Sound跳),点了Pause(断开", "不耗额度);
+ * 它Working时是白方块,点了Stop这件事;Paused时是白底Play键,点了Resume;还没给MicrophonePermissions时是Microphone图标,点了去Allow。
  */
 @Composable
 private fun Dock(state: SkydiveLive.State?, paused: Boolean, onKeyboard: () -> Unit, onFull: () -> Unit) {
@@ -475,12 +475,12 @@ private fun Dock(state: SkydiveLive.State?, paused: Boolean, onKeyboard: () -> U
         horizontalArrangement = Arrangement.spacedBy(36.dp, Alignment.CenterHorizontally)) {
         SideButton(VexiaZovexIcons.Keyboard, stringResource(R.string.skydive_input), "skydive-keyboard", onClick = onKeyboard)
         Box(Modifier.size(54.dp), contentAlignment = Alignment.Center) {
-            // 声音大时外面一圈圈放大
+            // SoundLarge时外面一圈圈放Large
             val ring = if (lv > 0.03f) 1f else 0f
             Box(Modifier.size(54.dp).scale(1f + lv * 0.6f).border(1.5.dp, c.ink.copy(alpha = 0.16f * ring), CircleShape))
             Box(Modifier.size(54.dp).scale(1f + lv * 0.3f).border(1.5.dp, c.ink.copy(alpha = 0.32f * ring), CircleShape))
             val solid = !paused && !connecting && !needMic
-            // 按住时:在听的话音柱换成暂停的两竖条,看图就知道这一下是暂停
+            // 按住时:Listening的话音柱Use成Pause的两竖条,View image就知道这一Down是Pause
             val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             val pressed by press.collectIsPressedAsState()
             Box(
@@ -509,12 +509,12 @@ private fun Dock(state: SkydiveLive.State?, paused: Boolean, onKeyboard: () -> U
                 }
             }
         }
-        // 右边:全屏(Skydive 在这个模式下不开口说话,声音开关只放在右上角 ⋯ 里)
+        // Right边:Full screen(Skydive 在这个模式Down不开口Talk,Sound开关只放在RightUp角 ⋯ 里)
         SideButton(VexiaZovexIcons.Expand, stringResource(R.string.skydive_fullscreen), "skydive-fullscreen", onClick = onFull)
     }
 }
 
-/** 圆钮里的五根音柱;没声音时轻轻起伏。 */
+/** 圆钮里的五根音柱;没Sound时轻轻起伏。 */
 @Composable
 private fun Bars(level: Float, color: Color, still: Boolean = false) {
     val t = rememberInfiniteTransition(label = "bars")
@@ -539,16 +539,16 @@ private fun SideButton(icon: ImageVector, label: String, tag: String, dim: Boole
     ) { Icon(icon, label, Modifier.size(19.dp), tint = c.ink.copy(alpha = if (dim) 0.35f else 1f)) }
 }
 
-/** 打字条:白色输入框,麦克风回到语音,箭头发送。 */
+/** Type条:白色Input框,Microphone回到Voice,ArrowSend。 */
 @Composable
 private fun TypeBar(enabled: Boolean, onVoice: () -> Unit, onSent: () -> Unit) {
     val c = VexiaZovexTheme.colors
-    var text by remember { mutableStateOf("") }
+    var text by remember { mutableStateOf(" ") }
     fun send() {
         val t = text.trim()
         if (t.isEmpty() || !enabled) return
         SkydiveController.say(t)
-        text = ""
+        text = " "
         onSent()
     }
     Row(
@@ -580,7 +580,7 @@ private fun TypeBar(enabled: Boolean, onVoice: () -> Unit, onSent: () -> Unit) {
     }
 }
 
-/** 页面右上角 ⋯:极速、声音、账号、退出登录。 */
+/** 页面RightUp角 ⋯:Fastest", "Sound", "Account", "Sign out。 */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun MoreSheet(onDismiss: () -> Unit) {

@@ -24,9 +24,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * 图片能力的手机实现:模型调用直接用 [model];产物经工作区文件闸门写进 `out/images/`;
- * 存相册走 [ImageExporter](MediaStore Pictures/Vexia Zovex,不需要存储权限)。
- * [onGenerated]/[onSaved] 把结果交给任务,聊天里据此出现照片格子与「已存入相册」卡片。
+ * ImagesCapabilities的Phone实现:Model calls直接用 [model];产物经WorkspaceFiles闸门写进 `out/images/`;
+ * 存Photos走 [ImageExporter](MediaStore Pictures/Vexia Zovex,不需要存储Permissions)。
+ * [onGenerated]/[onSaved] 把结果交给任务,Chat里据此出现Photo格子与「已存入Photos」卡片。
  */
 class AndroidImagePort(
     private val context: Context,
@@ -90,7 +90,7 @@ class AndroidImagePort(
         }
     }
 
-    /** `/workspace/...` → 工作区里的相对路径;越界、空段、`.`、`..` 都不收。 */
+    /** `/workspace/...` → Workspace里的相对路径;越界", "空段", "`.`", "`..` 都不收。 */
     private fun relative(path: String): String? {
         val prefix = SandboxPaths.WORKSPACE + "/"
         val p = path.trim()
@@ -101,11 +101,11 @@ class AndroidImagePort(
         return rel
     }
 
-    /** 文件名提示:去掉路径分隔符等危险字符,没有扩展名时按图片类型补上。 */
+    /** Files名Notes:去掉路径分隔符等危险字符,NoneExtensions名时按Images类型补Up。 */
     private fun baseName(hint: String?, prompt: String, mime: String): String {
         val raw = hint?.takeIf { it.isNotBlank() } ?: prompt.lineSequence().firstOrNull().orEmpty().take(24)
         val safe = Attachments.safeName(raw).ifBlank { "image" }
-        return if (safe.substringAfterLast('.', "").isEmpty()) "$safe.${extensionOf(mime)}" else safe
+        return if (safe.substringAfterLast('.', " ").isEmpty()) "$safe.${extensionOf(mime)}" else safe
     }
 
     private fun imageMime(bytes: ByteArray): String? {
@@ -114,7 +114,7 @@ class AndroidImagePort(
         return opts.outMimeType?.takeIf { it.startsWith("image/") && (opts.outWidth > 0 || opts.outHeight > 0) }
     }
 
-    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', "").lowercase()) {
+    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', " ").lowercase()) {
         "jpeg", "jpg" -> "jpg"
         "webp" -> "webp"
         "gif" -> "gif"

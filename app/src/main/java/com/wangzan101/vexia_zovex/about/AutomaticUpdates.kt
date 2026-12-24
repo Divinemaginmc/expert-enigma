@@ -18,11 +18,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 
-/** 自动下载复用更新任务；进程存活时离开前台仍继续，回来再看结果。 */
+/** AutomaticDownload复用Update任务；进程存活时Leave前台仍Resume，回来再看结果。 */
 internal class AutomaticUpdates(context: Context, private val updater: ApkUpdater) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
     private val prefs = context.getSharedPreferences("automatic-updates", Context.MODE_PRIVATE)
-    // 默认开着:连着 Wi-Fi 时后台下好,装前照样问;自己关过的人存着 false,保持关闭
+    // Default开着:连着 Wi-Fi 时BackgroundDownOK,装前照样问;自己关过的人存着 false,保持Turn off
     private val _enabled = MutableStateFlow(prefs.getBoolean("enabled", true))
     val enabled = _enabled.asStateFlow()
     private val _ready = MutableStateFlow<ReleaseInfo?>(null)
@@ -35,7 +35,7 @@ internal class AutomaticUpdates(context: Context, private val updater: ApkUpdate
         if (!enabled) _ready.value = null
     }
 
-    /** 自动更新开着、这一版也没被删过:连上 Wi-Fi 会自己下。 */
+    /** Auto-update开着", "这一版也没被删过:连Up Wi-Fi 会自己Down。 */
     fun willFetch(release: ReleaseInfo): Boolean = enabled.value && release.apkUrl != dismissedUrl
 
     fun dismiss(release: ReleaseInfo) {

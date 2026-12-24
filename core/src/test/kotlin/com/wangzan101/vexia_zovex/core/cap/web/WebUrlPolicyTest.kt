@@ -14,7 +14,7 @@ class WebUrlPolicyTest {
         assertNull(WebUrlPolicy.checkNavigable("HTTPS://Example.com"))
         for (u in listOf(
             "file:///sdcard/a.html", "content://x/y", "javascript:alert(1)", "data:text/html,hi",
-            "intent://x#Intent;package=com.example.app;end", "weixin://dl/scan", "", "example.com", "https://",
+            "intent://x#Intent;package=com.example.app;end", "weixin://dl/scan", " ", "example.com", "https://",
         )) assertNotNull(u, WebUrlPolicy.checkNavigable(u))
     }
 
@@ -94,9 +94,9 @@ class WebUrlPolicyTest {
     }
 
     @Test fun idnHostsAsAscii() {
-        assertEquals("xn--fsqu00a.xn--fiqs8s", WebUrlPolicy.host("https://例子.中国/路径"))
-        assertTrue(WebUrlPolicy.sameSite("https://www.例子.中国", "https://xn--fsqu00a.xn--fiqs8s"))
-        assertNull(WebUrlPolicy.checkNavigable("https://例子.中国/"))
+        assertEquals("xn--fsqu00a.xn--fiqs8s", WebUrlPolicy.host("https://例子.Medium国/路径"))
+        assertTrue(WebUrlPolicy.sameSite("https://www.例子.Medium国", "https://xn--fsqu00a.xn--fiqs8s"))
+        assertNull(WebUrlPolicy.checkNavigable("https://例子.Medium国/"))
     }
 
     @Test fun fallbackUrlOnlyFromIntentAndOnlyWeb() {

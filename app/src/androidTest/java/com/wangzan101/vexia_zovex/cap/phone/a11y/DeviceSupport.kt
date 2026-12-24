@@ -14,19 +14,19 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import com.wangzan101.vexia_zovex.a11y.VexiaZovexAccessibilityService
 
-/** 真机测试共用:shell 连接、无障碍服务、虚拟屏上的 AndroidScreen。需要内置助手在运行(已配对、无线调试开着)且 Vexia Zovex 无障碍服务已开启。 */
+/** 真机Test共用:shell Connection", "Accessibility service", "Virtual displayUp的 AndroidScreen。需要Built-in helper在运行(Paired", "Wireless debugging开着)且 Vexia Zovex Accessibility serviceOn。 */
 object DeviceSupport {
     const val SETTINGS = "com.android.settings"
     /**
-     * 测试 APK 自己的包名,按实际装上的算:`-PdevInstall` 并排装的那份是 com.wangzan101.vexia_zovex.dev.test。
-     * 测试里凡是指向测试包的(组件名、链接、包名)都从这里来,别再写死,不然两份测试包同时装着时会对错包。
+     * Test APK 自己的Package名,按实际装Up的算:`-PdevInstall` 并排装的那份是 com.wangzan101.vexia_zovex.dev.test。
+     * Test里凡是指向TestPackage的(组件名", "链接", "Package名)都从这里来,别再写死,不然两份TestPackage同时装着时会对错Package。
      */
     val TEST_PACKAGE: String get() = InstrumentationRegistry.getInstrumentation().context.packageName
     private var connection: ShellBinding? = null
     private val phone get() = PhoneServices.of(InstrumentationRegistry.getInstrumentation().targetContext)
 
     /**
-     * 与 App 共用进程内的那条 shell 连接并一直占着:各自绑定再各自解绑会让先解绑的一方结束 shell 服务,
+     * 与 App 共用进程内的那条 shell Connection并一直占着:各自绑定再各自解绑会让先解绑的一方Until shell Server,
      * 另一方手里的 binder 随之失效。
      */
     @Synchronized
@@ -38,15 +38,15 @@ object DeviceSupport {
         return awaitShell(c)
     }
 
-    /** 等连接拿到活着的助手;等不到就带着当前状态失败,提示先配对。助手被杀后看门狗重起要一会儿,断开回调到达前也可能还拿着已死的 binder。 */
+    /** 等Connection拿到活着的助手;等不到就带着CurrentStatusError,Notes先Pairing。助手被杀后看门狗重起要一会儿,断开回调到达前也可能还拿着已死的 binder。 */
     fun awaitShell(c: ShellBinding, timeoutMs: Long = 30_000): IVexiaZovexShell = runBlocking {
         withTimeoutOrNull(timeoutMs) { c.shell.filterNotNull().first { it.asBinder().pingBinder() } }
     } ?: error(
         "Vexia Zovex's phone helper is not running (status=${phone.shellControl.status.value}): " +
-            "pair it once in Vexia Zovex (设置手机操作) with Wireless debugging on, keep Wireless debugging on, then rerun",
+            "pair it once in Vexia Zovex (Set up phone control) with Wireless debugging on, keep Wireless debugging on, then rerun",
     )
 
-    /** 服务掉线(前面的测试结束了本进程的绑定等)时先促使系统重绑,再等它连上。 */
+    /** Server掉线(前面的TestUntil了本进程的绑定等)时先促使系统重绑,再等它连Up。 */
     fun service(): ScreenAccessibility {
         if (ScreenAccessibility.instance.value == null) rebindAccessibility()
         return runBlocking {
@@ -64,24 +64,24 @@ object DeviceSupport {
         return Agent(d, AndroidScreen(service(), shell, ready(d)))
     }
 
-    /** 已经建好的屏:测试自己先建屏(还可能先往上放 App),读屏不必等 phone_launch_app。 */
+    /** 已经建OK屏:Test自己先建屏(还可能先往Up放 App),Reading the screen不必等 phone_launch_app。 */
     fun ready(d: AgentDisplay): LazyAgentDisplay = LazyAgentDisplay(d.width, d.height) { d }.also { runBlocking { it.get() } }
 
     /**
-     * 启动测试时系统会强停本 App,无障碍服务随之被记为已崩溃、不再自动重绑。
-     * 已开启时把它从开启列表里摘下再放回,促使系统重新绑定;没开启就不动。
+     * 启动Test时系统会强停本 App,Accessibility service随之被记为已崩溃", "不再Automatic重绑。
+     * On时把它从Turn on列表里摘Down再放回,促使系统Link again;没Turn on就不动。
      */
     private fun rebindAccessibility() {
         if (ScreenAccessibility.instance.value != null) return
         val key = "enabled_accessibility_services"
         val pkg = InstrumentationRegistry.getInstrumentation().targetContext.packageName
         val full = "$pkg/${VexiaZovexAccessibilityService::class.java.name}"
-        // 组件名有「包名/.类名」与完整类名两种写法;App 自己的恢复(PermissionCommands.accessibilityService)写的是短形式,两种都要认,不然重绑被跳过
+        // 组件名有「Package名/.类名」与完整类名两种写法;App 自己的Restore(PermissionCommands.accessibilityService)写的是短形式,两种都要认,不然重绑被Skipped
         val short = "$pkg/" + VexiaZovexAccessibilityService::class.java.name.removePrefix("$pkg.")
         val enabled = sh("settings get secure $key").trim().split(':')
         if (enabled.none { it == full || it == short }) return
         try {
-            sh("settings put secure $key ${enabled.filter { it != full && it != short }.joinToString(":").ifEmpty { "\"\"" }}")
+            sh("settings put secure $key ${enabled.filter { it != full && it != short }.joinToString(":").ifEmpty { "\"\" " }}")
             Thread.sleep(500)
         } finally {
             sh("settings put secure $key ${enabled.joinToString(":")}")
@@ -89,27 +89,27 @@ object DeviceSupport {
     }
 
     fun sh(cmd: String): String {
-        // 不压制其他无障碍服务,否则 Vexia Zovex 的服务会在测试期间被暂停
+        // 不压制OtherAccessibility service,否则 Vexia Zovex 的Server会在Test期间被Pause
         val ua = InstrumentationRegistry.getInstrumentation()
             .getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
         val pfd = ua.executeShellCommand(cmd)
         return ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().use { it.readText() }
     }
 
-    /** 在虚拟屏上打开测试包里的页面(按类给,类名和清单里登记的一致)。 */
+    /** 在Virtual displayUpOpenTestPackage里的页面(按类给,类名和清单里登记的一致)。 */
     fun startTestActivity(displayId: Int, activity: Class<out android.app.Activity>) {
         sh("am start --display $displayId -n $TEST_PACKAGE/${activity.name}")
     }
 
     /**
-     * 主屏状态:系统的最上层焦点屏、0 号屏的焦点窗口与焦点 Activity、主屏最上面的任务。
-     * Agent 在虚拟屏上做任何事,这些都不应该变。
+     * 主屏Status:系统的最Up层焦点屏", "0 号屏的焦点窗口与焦点 Activity", "主屏最Up面的任务。
+     * Agent 在Virtual displayUp做任何事,这些都不应该变。
      */
     fun mainScreenState(shell: IVexiaZovexShell): String {
         val topDisplay = sh("dumpsys window").lines().map { it.trim() }
             .firstOrNull { it.startsWith("mTopFocusedDisplayId=") }
         checkNotNull(topDisplay) { "mTopFocusedDisplayId not found in dumpsys window" }
-        val section = sh("dumpsys window displays").substringAfter("Display: mDisplayId=0", "")
+        val section = sh("dumpsys window displays").substringAfter("Display: mDisplayId=0", " ")
             .substringBefore("Display: mDisplayId=").lines().map { it.trim() }
         val focus = section.firstOrNull { it.startsWith("mCurrentFocus=") }
         checkNotNull(focus) { "mCurrentFocus not found for display 0" }
@@ -119,8 +119,8 @@ object DeviceSupport {
     }
 
     /**
-     * 每个要用到主屏或「设置」的真机测试开始前调一次:回桌面,关掉测试会开的 App。
-     * 前一个测试留下的状态(App 停在子页面上、仍在用户屏上)会让后面的测试打开时落在别处,或被当成「用户正在用」拒掉。
+     * 每个要用到主屏or「Settings」的真机TestFrom前调一次:回桌面,关掉Test会开的 App。
+     * 前一个Test留Down的Status(App 停在子页面Up", "仍在User屏Up)会让后面的TestOpen时落在别处,or被当成「User正In use」拒掉。
      */
     fun resetScreens(vararg packages: String = arrayOf(SETTINGS)) {
         sh("input keyevent KEYCODE_HOME")
@@ -129,8 +129,8 @@ object DeviceSupport {
     }
 
     /**
-     * 在 [displayId] 上替用户按坐标点 [x],[y]。落点被 Vexia Zovex 自己的窗口(悬浮胶囊、提示条)盖住时不点、返回 false:
-     * 按坐标点下去会点到 Vexia Zovex 的按钮上(胶囊上的「停止」会把任务取消),而真人看得见胶囊,不会这样点。
+     * 在 [displayId] Up替User按坐标点 [x],[y]。落点被 Vexia Zovex 自己的窗口(Floating capsule", "Notes条)盖住时不点", "Back false:
+     * 按坐标点Down去会点到 Vexia Zovex 的按钮Up(胶囊Up的「Stop」会把任务Cancel),而真人看得见胶囊,不会这样点。
      */
     fun tapAsUser(displayId: Int, x: Int, y: Int): Boolean {
         if (coveredByVexiaZovex(displayId, x, y)) return false
@@ -147,10 +147,10 @@ object DeviceSupport {
     }
 
     /**
-     * [displayId] 上 [packageName] 的窗口里,用户会去点的第一行:可点、不是开关或输入框、看得见字(字常在子节点上,
-     * 可点的是外面那一行),且没被 Vexia Zovex 的窗口盖住。返回它在屏上的范围;没有返回 null。
-     * 只认自己带字的节点会漏掉大多数列表行,只剩搜索框这类输入框;包着输入框的那一行(设置首页的搜索栏)也不算,
-     * 点下去是进搜索、弹键盘,返回只收起键盘,页面停在搜索里。
+     * [displayId] Up [packageName] 的窗口里,User会去点的第一行:可点", "不是开关orInput框", "看得见字(字常在子节点Up,
+     * 可点的是外面那一行),且没被 Vexia Zovex 的窗口盖住。Back它在屏Up的范围;NoneBack null。
+     * 只认自己带字的节点会漏掉Large多数列表行,只剩Search框这类Input框;Package着Input框的那一行(Settings首页的Search栏)也不算,
+     * 点Down去是进Search", "弹键盘,Back只Collapse键盘,页面停在Search里。
      */
     fun userTappable(displayId: Int, packageName: String): android.graphics.Rect? {
         val root = service().windowsOn(displayId).mapNotNull { it.root }.firstOrNull { it.packageName?.toString() == packageName } ?: return null
@@ -171,7 +171,7 @@ object DeviceSupport {
         return find(root)
     }
 
-    /** [userTappable] 找不到时的说明:[packageName] 窗口里每个可点节点的字、标志和是否被 Vexia Zovex 盖住。 */
+    /** [userTappable] 找不到时的Speak明:[packageName] 窗口里每个可点节点的字", "标志和是否被 Vexia Zovex 盖住。 */
     fun describeClickables(displayId: Int, packageName: String): String {
         val root = service().windowsOn(displayId).mapNotNull { it.root }.firstOrNull { it.packageName?.toString() == packageName }
             ?: return "no $packageName window"
@@ -179,9 +179,9 @@ object DeviceSupport {
         fun walk(n: android.view.accessibility.AccessibilityNodeInfo) {
             if (n.isClickable) {
                 val r = android.graphics.Rect().also(n::getBoundsInScreen)
-                out += "${n.className?.toString()?.substringAfterLast('.')}'${n.text ?: n.contentDescription ?: ""}'${r.toShortString()}" +
-                    (if (n.isCheckable) " checkable" else "") + (if (n.isEditable) " editable" else "") +
-                    (if (!n.isVisibleToUser) " hidden" else "") + (if (coveredByVexiaZovex(displayId, r.centerX(), r.centerY())) " under Vexia Zovex" else "")
+                out += "${n.className?.toString()?.substringAfterLast('.')}'${n.text ?: n.contentDescription ?: " "}'${r.toShortString()}" +
+                    (if (n.isCheckable) " checkable" else " ") + (if (n.isEditable) " editable" else " ") +
+                    (if (!n.isVisibleToUser) " hidden" else " ") + (if (coveredByVexiaZovex(displayId, r.centerX(), r.centerY())) " under Vexia Zovex" else " ")
             }
             for (i in 0 until n.childCount) n.getChild(i)?.let(::walk)
         }
@@ -190,8 +190,8 @@ object DeviceSupport {
     }
 
     /**
-     * 让屏幕熄掉(测试锁屏时的行为)。手机设了锁屏密码时,熄屏就上锁,只有人能解开:无人值守时跳过这个测试,
-     * 不然后面所有测试都卡在「等解锁」。有人在旁边准备解锁时加 `-e allowLock true` 运行。
+     * 让屏幕熄掉(Test锁屏时的行为)。Phone设了锁屏Password时,熄屏就Up锁,只有人能解开:None人Value守时Skipped这个Test,
+     * 不然后面所有Test都卡在「等解锁」。有人在旁边准备解锁时加 `-e allowLock true` 运行。
      */
     fun sleepScreen() {
         val secure = InstrumentationRegistry.getInstrumentation().targetContext

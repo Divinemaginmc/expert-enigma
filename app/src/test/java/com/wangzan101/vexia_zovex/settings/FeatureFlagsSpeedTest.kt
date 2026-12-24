@@ -15,13 +15,13 @@ class FeatureFlagsSpeedTest {
 
     @Test fun promotedSpeedupsTurnBackOnOnceAndDeepLinksStayAsTheyWere() {
         val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
-        // 以前各版升级都做过,在调试版里关掉了连续操作和回放、开着直接打开页面:转正时六项都打开,直接打开页面照旧
+        // 以前各版升级都做过,在调试版里关掉了连续Actions和回放", "开着直接Open页面:转正时六项都Open,直接Open页面照旧
         prefs.edit().putString("speed_flags", "deepLinks,inlineScreen")
             .putBoolean("speed_defaults_applied_v2", true).putBoolean("speed_defaults_applied_v3", true)
             .putBoolean("speed_defaults_applied_v4", true).putBoolean("speed_defaults_applied_v5", true).commit()
         val flags = FeatureFlags(prefs)
         assertEquals(promoted.copy(deepLinks = true), flags.speedFlags())
-        // 之后评测临时关掉一项,读回来就是关的,不会再被打开
+        // 之后评测临时关掉一项,读回来就是关的,不会再被Open
         flags.setSpeed(flags.speedFlags().copy(replay = false))
         assertFalse(FeatureFlags(prefs).speedFlags().replay)
         assertTrue(FeatureFlags(prefs).speedFlags().batchSteps)

@@ -44,7 +44,7 @@ import java.util.concurrent.Executors
 
 private const val TERMINAL_URL = "https://appassets.androidplatform.net/assets/terminal/index.html"
 
-/** 终端 WebView 的句柄:给外面的按键行发焦点/唤起键盘/复制请求。 */
+/** Terminal WebView 的句柄:给外面的Press key行发焦点/Show keyboard/Copy请求。 */
 internal class TerminalWebViewHandle internal constructor(
     val view: WebView,
     private val bridge: TerminalBridge,
@@ -73,7 +73,7 @@ internal class TerminalWebViewHandle internal constructor(
     }
 }
 
-/** 根据当前是否有 Ctrl/Alt 激活，计算汇报给系统输入法的 inputType。 */
+/** 根据Current是否有 Ctrl/Alt 激活，计算汇报给系统Input法的 inputType。 */
 internal fun resolveTerminalInputType(baseInputType: Int, modifierActive: Boolean): Int {
     if (modifierActive) return InputType.TYPE_NULL
     return if ((baseInputType and InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT) {
@@ -84,10 +84,10 @@ internal fun resolveTerminalInputType(baseInputType: Int, modifierActive: Boolea
 }
 
 /**
- * 终端专用 WebView:
- * - 平常保留 TYPE_CLASS_TEXT 并关掉自动纠错/建议，不阻碍中文/日文/韩文输入法正常组字；
- * - Ctrl/Alt 激活期间临时声明为 TYPE_NULL 逐键输入，并包裹 InputConnection 兜底拦截无视 TYPE_NULL 的单字符组字/提交，
- *   让搜狗英文单词模式、Gboard 等常见输入法按单键发出 Ctrl/Alt 组合而不被词联想替换。
+ * Terminal专用 WebView:
+ * - 平常保留 TYPE_CLASS_TEXT 并关掉Automatic纠错/建议，不阻碍Chinese/日文/韩文Input法Works组字；
+ * - Ctrl/Alt 激活期间临时声明为 TYPE_NULL 逐键Input，并Package裹 InputConnection 兜底拦截None视 TYPE_NULL 的单字符组字/Submit，
+ *   让搜狗英文单词模式", "Gboard 等常见Input法按单键Send Ctrl/Alt 组合而不被词联Think替Use。
  */
 private class TerminalWebView(
     context: Context,
@@ -109,7 +109,7 @@ private class TerminalWebView(
         outAttrs.initialSelEnd = -1
         outAttrs.imeOptions = outAttrs.imeOptions or EditorInfo.IME_FLAG_NO_FULLSCREEN
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            outAttrs.setInitialSurroundingText("")
+            outAttrs.setInitialSurroundingText(" ")
         }
         val interceptor = TerminalImeModifierInterceptor(modifiers)
         val sendDirect: (ByteArray) -> Unit = { bytes -> onDirectBytes?.invoke(bytes) }
@@ -127,14 +127,14 @@ private class TerminalWebView(
     fun syncModifierInputMode(active: Boolean) {
         if (!isAttachedToWindow || !hasFocus()) return
         if (active) {
-            // 进入修饰键模式前先结束此前未上屏的组字，让它按普通文本发往终端，不被新激活的 Ctrl/Alt 误吞。
+            // 进入修饰键模式前先Until此前未Up屏的组字，让它按普通文本发往Terminal，不被New激活的 Ctrl/Alt 误吞。
             runCatching { lastBaseInputConnection?.get()?.finishComposingText() }
         }
         restartInputIfActive()
     }
 
     fun restartInputIfActive() {
-        // 只在 WebView 仍附着且持有焦点时重启输入连接，避免切换修饰键时把键盘焦点或软键盘弹回。
+        // 只在 WebView 仍附着且持有焦点时重启InputConnection，避免切Use修饰键时把键盘焦点or软键盘弹回。
         if (!isAttachedToWindow || !hasFocus() || !hasWindowFocus()) return
         val imm = context.getSystemService(InputMethodManager::class.java) ?: return
         if (imm.isActive(this)) {
@@ -183,10 +183,10 @@ private open class ModifierInputConnection(
         if (interceptor.shouldHideSurroundingContext) true else super.setComposingRegion(start, end)
 
     override fun getTextBeforeCursor(n: Int, flags: Int): CharSequence? =
-        if (interceptor.shouldHideSurroundingContext) "" else super.getTextBeforeCursor(n, flags)
+        if (interceptor.shouldHideSurroundingContext) " " else super.getTextBeforeCursor(n, flags)
 
     override fun getTextAfterCursor(n: Int, flags: Int): CharSequence? =
-        if (interceptor.shouldHideSurroundingContext) "" else super.getTextAfterCursor(n, flags)
+        if (interceptor.shouldHideSurroundingContext) " " else super.getTextAfterCursor(n, flags)
 
     override fun getSelectedText(flags: Int): CharSequence? =
         if (interceptor.shouldHideSurroundingContext) null else super.getSelectedText(flags)
@@ -203,7 +203,7 @@ private open class Api31ModifierInputConnection(
     onResetImeComposition: () -> Unit,
 ) : ModifierInputConnection(target, interceptor, onDirectBytes, onResetImeComposition) {
     override fun getSurroundingText(beforeLength: Int, afterLength: Int, flags: Int): SurroundingText? =
-        if (interceptor.shouldHideSurroundingContext) SurroundingText("", 0, 0, 0)
+        if (interceptor.shouldHideSurroundingContext) SurroundingText(" ", 0, 0, 0)
         else super.getSurroundingText(beforeLength, afterLength, flags)
 }
 
@@ -275,8 +275,8 @@ internal fun createTerminalWebView(
 }
 
 /**
- * JS 与 Kotlin 之间的桥:输入按字节进 pty,输出按块写回 xterm.js。
- * 输出只在主线程喂给 WebView;输入在一个单线程上按顺序写,避免阻塞 JS 线程。
+ * JS 与 Kotlin 之间的桥:Input按字节进 pty,Output按块写回 xterm.js。
+ * Output只在主线程喂给 WebView;Input在一个单线程Up按顺序写,避免阻塞 JS 线程。
  */
 internal class TerminalBridge(
     private val context: Context,

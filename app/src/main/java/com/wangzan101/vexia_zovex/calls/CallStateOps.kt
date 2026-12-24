@@ -22,7 +22,7 @@ import com.wangzan101.vexia_zovex.calls.CallRuntime.Tracked
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Work
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.TOKEN
 
-// 电话运行时:状态发布、前置条件与通话判定
+// Phone运行时:Status发布", "前置条件与通话判定
 internal fun CallRuntime.publish() {
     dtmf.invalidate()
     val config = settings.state.value
@@ -247,7 +247,7 @@ internal suspend fun CallRuntime.readSims() {
     }
 }
 
-// 按通话账户取 SIM 的订阅号要 Android 11;更早的系统读不到,当作没有可选的 SIM。
+// 按通话账户取 SIM 的订阅号要 Android 11;Earlier的系统读不到,当作None可选的 SIM。
 internal fun CallRuntime.subscription(handle: PhoneAccountHandle): Int? =
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) null else runCatching {
         telephony?.createForPhoneAccountHandle(handle)?.subscriptionId?.takeIf { it >= 0 }

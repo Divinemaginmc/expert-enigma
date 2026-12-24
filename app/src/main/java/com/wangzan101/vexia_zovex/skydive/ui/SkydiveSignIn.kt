@@ -69,13 +69,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Skydive 登录页(设计稿 `docs/design/prototypes/2026-12-21-skydive-home-entry.html`):
- * 上面一块小虚拟屏,手指在里面挪一下、点一下,先让人看到它会做什么;下面三行说清怎么用、怎么停、用谁的额度;
- * 按钮在底部拇指够得着的地方。整页黑白,只有小屏里的手指在动。
- * - [busy]:在浏览器里登录,按钮变浅灰加小转圈,下面一个「取消」;
- * - 上次没登成:按钮下一行红字说原因,按钮变「再试一次」;
- * - [noPlan]:ChatGPT 拒绝了这个账号(403)。账号没有 Skydive 和 Vexia Zovex 版本太旧,服务端回的一样,
- *   所以文案两种都说、不断定是套餐问题,主按钮是「重新连接」,「换一个账号」放在下面一行小字。
+ * Skydive Sign in页(设计稿 `docs/design/prototypes/2026-12-21-skydive-home-entry.html`):
+ * Up面一块SmallVirtual display,手指在里面挪一Down", "Tapping,先让人看到它会做什么;Down面三行Speak清怎么用", "怎么停", "用谁的额度;
+ * 按钮在底部拇指够得着的地方。整页黑白,只有Small屏里的手指在动。
+ * - [busy]:在Browser里Sign in,按钮变浅灰加Small转圈,Down面一个「Cancel」;
+ * - Up次没登成:按钮Down一行红字Speak原因,按钮变「Try again」;
+ * - [noPlan]:ChatGPT Refuse了这个Account(403)。AccountNone Skydive 和 Vexia Zovex Versions太旧,Server端回的一样,
+ *   所以文案两种都Speak", "不断定是套餐问题,主按钮是「Reconnect」,「New codeAccount」放在Down面一行Small字。
  */
 @Composable
 internal fun SkydiveSignInPage(busy: Boolean, noPlan: Boolean) {
@@ -144,7 +144,7 @@ internal fun SkydiveSignInPage(busy: Boolean, noPlan: Boolean) {
     }
 }
 
-/** 一行说明:左边浅灰圆底的小图标,右边一句话、下面一行灰色的例子或补充。 */
+/** 一行Speak明:Left边浅灰圆底的Small图标,Right边一句话", "Down面一行灰色的例子or补充。 */
 @Composable
 private fun Point(icon: ImageVector?, custom: (@Composable () -> Unit)?, title: String, sub: String) {
     val c = VexiaZovexTheme.colors
@@ -171,7 +171,7 @@ private fun PauseBars() {
     }
 }
 
-/** 登录中:浅灰胶囊、小转圈和一句话;不能点。 */
+/** Sign inMedium:浅灰胶囊", "Small转圈和一句话;不能点。 */
 @Composable
 private fun BusyPill(text: String) {
     val c = VexiaZovexTheme.colors
@@ -190,8 +190,8 @@ private fun BusyPill(text: String) {
 }
 
 /**
- * 小虚拟屏:浅灰底、搜索条、3×4 格图标,黑色小箭头在几格之间挪,落下时那一格变黑、一圈波纹。
- * 减少动效时箭头停在第一格。
+ * SmallVirtual display:浅灰底", "Search条", "3×4 格图标,黑色SmallArrow在几格之间挪,落Down时那一格变黑", "一圈波纹。
+ * 减少动效时Arrow停在第一格。
  */
 @Composable
 private fun MiniScreen() {
@@ -231,7 +231,7 @@ private fun MiniScreen() {
             val cell = 28 * u
             fun origin(i: Int) = Offset((14 + 46f * (i % 3) + (46 - 28) / 2f - 4) * u, (58 + 44f * (i / 3)) * u)
             for (i in 0 until 12) drawRoundRect(if (i == lit) c.ink else tile, origin(i), Size(cell, cell), CornerRadius(8 * u))
-            // 箭头尖在格子中心
+            // Arrow尖在格子Medium心
             val tip = Offset((14 + 46f * x.value + 14) * u, (58 + 44f * y.value + 14) * u)
             if (ripple.value < 1f) drawCircle(c.ink.copy(alpha = 0.45f * (1 - ripple.value)), radius = (5 + 13 * ripple.value) * u, center = tip, style = Stroke(1.5f * u))
             val p = Path().apply {

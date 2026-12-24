@@ -50,7 +50,7 @@ import kotlin.math.max
 internal const val CHAT_DRAWER_OPEN_FRACTION = 0.4f
 private const val MIN_FLING_FRACTION = 0.15f
 
-/** Material 抽屉没有可配置的距离阈值;保留同样的锚点拖动,以展开行程的 40% 为分界。 */
+/** Material 抽屉None可Configuring的距离阈Value;保留同样的锚点拖动,以Expand行程的 40% 为分界。 */
 @Stable
 internal class ChatDrawerState(initial: DrawerValue, density: Density) {
     var density by mutableStateOf(density)
@@ -59,8 +59,8 @@ internal class ChatDrawerState(initial: DrawerValue, density: Density) {
     val drag: AnchoredDraggableState<DrawerValue> = AnchoredDraggableState(
         initialValue = initial,
         positionalThreshold = { distance ->
-            // Foundation 会在拖动中途更新 currentValue。反向距离须用 60%,
-            // 才能始终以绝对展开位置 40% 分界,避免 45% 展开、55% 反而回弹。
+            // Foundation 会在拖动Medium途Update currentValue。反向距离须用 60%,
+            // 才能始终以绝对ExpandLocation 40% 分界,避免 45% Expand", "55% 反而回弹。
             distance * if (isCurrentAnchorOpen()) 1f - CHAT_DRAWER_OPEN_FRACTION else CHAT_DRAWER_OPEN_FRACTION
         },
         velocityThreshold = { with(this.density) { 400.dp.toPx() } },
@@ -73,8 +73,8 @@ internal class ChatDrawerState(initial: DrawerValue, density: Density) {
     val isOpen get() = drag.settledValue == DrawerValue.Open
     private var gestureStartOffset = 0f
 
-    // 拖动仍使用同一份锚点状态和互斥锁,抓住正在播放的动画时可以原地接手。
-    // 松手不走 animateToWithDecay:当前 Foundation 对零点终点的惯性判定会直接结束首帧。
+    // 拖动仍Use同一份锚点Status和互斥锁,抓住正在Play的动画时可以原地接手。
+    // 松手不走 animateToWithDecay:Current Foundation 对零点终点的惯性判定会直接Until首帧。
     val touch = object : DraggableState {
         override suspend fun drag(dragPriority: MutatePriority, block: suspend DragScope.() -> Unit) {
             this@ChatDrawerState.drag.anchoredDrag(dragPriority) { anchors ->
@@ -128,7 +128,7 @@ internal fun rememberChatDrawerState(initial: DrawerValue = DrawerValue.Closed):
     return state
 }
 
-/** 侧栏在下、聊天卡片在上;手势、RTL、返回可访问性和点击收起共用同一份位置。 */
+/** Sidebar在Down", "Chat卡片在Up;手势", "RTL", "Back可访问性和TapCollapse共用同一份Location。 */
 @Composable
 internal fun ChatNavigationDrawer(
     drawerContent: @Composable () -> Unit,

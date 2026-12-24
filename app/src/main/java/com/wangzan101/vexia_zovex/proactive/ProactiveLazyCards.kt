@@ -31,7 +31,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 
 // ---- 页面的骨架:长列表一行一项按需渲染 ----
 
-/** 带返回的顶栏下面一个按需渲染的列表(和 [PageScaffold] 一样的留白,只是不一次把所有行都画出来)。 */
+/** 带Back的顶栏Down面一个按需渲染的列表(和 [PageScaffold] 一样的留白,只是不一次把所有行都画出来)。 */
 @Composable
 internal fun LazyPage(title: String, onBack: () -> Unit, state: LazyListState, content: LazyListScope.() -> Unit) {
     PageBackground {
@@ -47,13 +47,13 @@ internal fun LazyPage(title: String, onBack: () -> Unit, state: LazyListState, c
     }
 }
 
-/** 一张卡片里的各项:行([row],有分隔线)和说明([note],没有)。 */
+/** 一张卡片里的各项:行([row],有分隔线)和Speak明([note],None)。 */
 internal class CardRows {
     class Entry(val key: String?, val isRow: Boolean, val content: @Composable (first: Boolean) -> Unit)
 
     val entries = ArrayList<Entry>()
 
-    /** [key]:这一行指的东西(句子的 id 之类),列表变了它也认得出是同一行;没有就按位置。[first]:它前面这张卡里还没有别的行。 */
+    /** [key]:这一行指的东西(句子的 id 之类),列表变了它也认得出是同一行;None就按Location。[first]:它前面这张卡里None yet别的行。 */
     fun row(key: String? = null, content: @Composable (first: Boolean) -> Unit) {
         entries += Entry(key, true, content)
     }
@@ -63,7 +63,7 @@ internal class CardRows {
     }
 }
 
-/** 一张卡拆成懒加载的行时,每行的圆角:首行上圆、末行下圆。 */
+/** 一张卡拆成懒加载的行时,每行的圆角:首行Up圆", "末行Down圆。 */
 private fun cardRowShape(i: Int, n: Int): RoundedCornerShape {
     val r = VexiaZovexRadius.Card
     return RoundedCornerShape(
@@ -73,8 +73,8 @@ private fun cardRowShape(i: Int, n: Int): RoundedCornerShape {
 }
 
 /**
- * 懒加载列表里的一张分组卡片([GroupCard] 的样子,拆成一行一项)。[id] 在这一页里不能重复。
- * 列表里的 key 重了会崩,所以行自己带的 key 万一重了(存着的数据里有两个一样的 id)就退回按位置。
+ * 懒加载列表里的一张分组卡片([GroupCard] 的Look,拆成一行一项)。[id] 在这一页里不能重复。
+ * 列表里的 key 重了会崩,所以行自己带的 key 万一重了(存着的Data里有两个一样的 id)就退回按Location。
  */
 internal fun LazyListScope.card(id: String, build: CardRows.() -> Unit) {
     val entries = CardRows().apply(build).entries

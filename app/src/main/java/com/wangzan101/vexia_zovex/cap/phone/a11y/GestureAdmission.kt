@@ -16,7 +16,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** 系统拒收、或回报手势被取消(App 收到的是取消,不会当成点击)时可以换通道。窗口过期、排队超时等也没发出,但不能再用旧坐标。 */
+/** 系统拒收", "or回报手势被Cancel(App 收到的是Cancel,不会当成Tap)时可以Use通道。窗口过期", "Queue超时等也没Send,但不能再用旧坐标。 */
 internal enum class GestureDelivery {
     BLOCKED, NOT_SENT, UNCONFIRMED, COMPLETED;
 
@@ -25,7 +25,7 @@ internal enum class GestureDelivery {
 
 internal fun Boolean.delivery() = if (this) GestureDelivery.COMPLETED else GestureDelivery.NOT_SENT
 
-/** 助手的同步调用可能在按下后才断开。明确拒收才允许换通道。 */
+/** 助手的同步Calls可能在按Down后才断开。明确拒收才AllowUse通道。 */
 internal inline fun shellGesture(send: () -> Boolean): GestureDelivery = try {
     send().delivery()
 } catch (e: CancellationException) {
@@ -38,8 +38,8 @@ internal inline fun shellGesture(send: () -> Boolean): GestureDelivery = try {
 }
 
 /**
- * 主线程检查窗口后直接调用系统。撤销排队和开始调用争同一个空位,抢到后才碰 Binder。
- * 调用可能还没返回时就已产生效果,只有明确返回 false 才能把结果改为未发出。
+ * 主线程检查窗口后直接Calls系统。UndoQueue和FromCalls争同一个空位,抢到后才碰 Binder。
+ * Calls可能还没Back时就已产Worked果,只有明确Back false 才能把结果Change为未Send。
  */
 internal class GestureAdmission {
     private enum class Phase { QUEUED, DISPATCHING, BLOCKED, REJECTED, UNCONFIRMED, COMPLETED }
@@ -77,7 +77,7 @@ internal class GestureAdmission {
     }
 }
 
-/** 调用方可以停止等待。已经开始的手势独立等到回调或时限,再恢复浮层。 */
+/** Calls方可以StopWait。已经From的手势独立等到回调or时限,再Restore浮层。 */
 internal suspend fun awaitGesture(
     waitMs: Long,
     valid: () -> Boolean,
@@ -106,11 +106,11 @@ internal suspend fun awaitGesture(
     }
 }
 
-/** 落点底下的窗口前后一样吗;一开始就读不到的点不拦。 */
+/** 落点底Down的窗口前后一样吗;一From就读不到的点不拦。 */
 internal fun sameTarget(before: List<Int?>, now: List<Int?>): Boolean =
     before.withIndex().all { (i, id) -> id == null || id == now.getOrNull(i) }
 
-/** 只为有待发手势的屏保留标记。窗口变化只动本屏的标记,屏号未知时一并动。 */
+/** 只为有待发手势的屏保留Mark。窗口变化只动本屏的Mark,屏号Unknown时一并动。 */
 internal class GestureWindows {
     private val tokens = ConcurrentHashMap<Int, Any>()
 

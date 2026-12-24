@@ -51,7 +51,7 @@ class VisionServiceTest {
         val imgs = msg.parts.drop(1).map { it as Part.Image }
         assertEquals(2, imgs.size)
         assertTrue(imgs.all { it.mime == "image/jpeg" })
-        // 大图按长边 1280 缩小后再发
+        // Large图按长边 1280 缩Small后再发
         assertEquals(1280 to 640, ops.size(Base64.getDecoder().decode(imgs[0].pngBase64)))
         assertEquals(10 to 10, ops.size(Base64.getDecoder().decode(imgs[1].pngBase64)))
     }
@@ -67,7 +67,7 @@ class VisionServiceTest {
 
     @Test fun fallsBackToNextVisionModelOnModelError() = runTest {
         val primary = FakeModel(ModelError.RateLimited(null))
-        val backup = FakeModel(ModelReply(listOf(Part.Text("备援识别结果")), StopReason.EndTurn, null))
+        val backup = FakeModel(ModelReply(listOf(Part.Text("备援Speech input结果")), StopReason.EndTurn, null))
         var switched = false
         val service = VisionService(
             model = primary,
@@ -79,7 +79,7 @@ class VisionServiceTest {
             }
         )
         val result = service.ask("SYS", "看", listOf(small))
-        assertEquals("备援识别结果", result)
+        assertEquals("备援Speech input结果", result)
         assertTrue(switched)
     }
 

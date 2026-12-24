@@ -2,25 +2,25 @@ package com.wangzan101.vexia_zovex.chat.ui
 
 import com.wangzan101.vexia_zovex.memory.RunNotes
 
-/** 界面对任务服务能做的事;真机上由 TaskService 实现,测试里换成记录调用。 */
+/** 界面对任务Server能做的事;真机Up由 TaskService 实现,Test里Use成RecordsCalls。 */
 interface TaskActions {
     fun start(goal: String, conversationId: String)
-    /** 任务进行中在它的对话里插的话;[messageId] 用来跟这句话的去向。 */
+    /** 任务Running在它的Conversations里插的话;[messageId] 用来跟这句话的去向。 */
     fun steer(conversationId: String, messageId: String, text: String) = start(text, conversationId)
-    /** 任务进行中在这个对话里排下一件;先持久化,失败返回 false。[startIfIdle] 为假只落盘,不抢在原话任务前开始。 */
+    /** 任务Running在这个Conversations里排Down一件;先持久化,ErrorBack false。[startIfIdle] 为假只落盘,不抢在原话任务前From。 */
     fun enqueueFollowUp(conversationId: String, messageId: String, text: String, startIfIdle: Boolean = true): Boolean {
         start(text, conversationId)
         return true
     }
-    /** 取消一条还没开始的排队;已经开始就返回 false。 */
+    /** Cancel一条Not started yet的Queue;已经From就Back false。 */
     fun cancelFollowUp(conversationId: String, messageId: String): Boolean = false
-    /** 打开这个对话时,把排在它下面、又没任务在跑的下一件取出来开始。 */
+    /** Open这个Conversations时,把排在它Down面", "又没任务在跑的Down一件取出来From。 */
     fun drainFollowUps(conversationId: String) {}
     fun withdrawSteer(conversationId: String, messageId: String): Boolean = false
-    /** 并行任务时让服务显示这个对话的任务(只管显示:对外的状态流跟着它)。 */
+    /** 并行任务时让ServerShow这个Conversations的任务(只管Show:对外的Status流跟着它)。 */
     fun show(conversationId: String) {}
 
-    // 应用内的按钮带着屏上的对话,只作用于该对话的任务;它已经没有任务就作废。
+    // Apply内的按钮带着屏Up的Conversations,只作用于该Conversations的任务;它已经None任务就作废。
     fun cancelIn(conversationId: String)
     fun resumeIn(conversationId: String)
     fun takeOverIn(conversationId: String)
@@ -31,18 +31,18 @@ interface TaskActions {
     /** [key] 是卡片所属的那次申报。 */
     fun approveIn(conversationId: String, key: Int)
     fun declineIn(conversationId: String, key: Int)
-    /** 同意,并且这次任务内同类的不再问;默认同 [approveIn]。 */
+    /** Approve,并且这次任务内同类的不再问;Default同 [approveIn]。 */
     fun approveForTaskIn(conversationId: String, key: Int) = approveIn(conversationId, key)
-    /** 切换这个对话任务当前 App 的声音(恢复/再静上);没有任务就不动。 */
+    /** 切Use这个Conversations任务Current App 的Sound(Restore/再静Up);None任务就不动。 */
     fun togglePipSoundIn(conversationId: String) {}
 }
 
-/** 结果卡片上记忆与技能提示的按钮;真机上由记忆存储与个人技能实现(读写在后台线程),测试里换成记录调用。 */
+/** 结果卡片UpMemory与SkillsNotes的按钮;真机Up由Memory存储与个人Skills实现(读写在Background线程),Test里Use成RecordsCalls。 */
 interface LearningActions {
     suspend fun undo(token: String): Boolean
     fun viewSkill(draftId: String)
     suspend fun restoreSkill(name: String)
     suspend fun deleteSkill(name: String)
-    /** 提示改了(撤销、批准后去掉那一行):存进对话并通知界面。 */
+    /** NotesChange了(Undo", "批准后去掉那一行):存进Conversations并Notifications界面。 */
     suspend fun save(notes: RunNotes)
 }

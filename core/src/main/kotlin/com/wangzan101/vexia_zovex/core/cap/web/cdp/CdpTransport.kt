@@ -17,15 +17,15 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** 一条双向字节流。关闭后两个方向都结束,阻塞中的读要能因此返回或抛错。 */
+/** 一条双向字节流。Turn off后两个方向都Until,阻塞Medium的读要能因此Backor抛错。 */
 interface CdpStream : Closeable {
     val input: InputStream
     val output: OutputStream
 }
 
 /**
- * 到 DevTools 端点的字节通道。端点是不透明的字符串(本地抽象套接字名、经 shell 中转的地址等),
- * 由实现自己解释;每次 [open] 都是一条新连接。调用方在 IO 线程上调用,可以阻塞。
+ * 到 DevTools 端点的字节通道。端点是不透明的字符串(本地抽象套接字名", "经 shell Medium转的Address等),
+ * 由实现自己解释;每次 [open] 都是一条NewConnection。Calls方在 IO 线程UpCalls,可以阻塞。
  */
 fun interface CdpTransport {
     fun open(endpoint: String): CdpStream
@@ -35,21 +35,21 @@ fun interface CdpTransport {
 data class CdpTargetInfo(
     val id: String,
     val type: String,
-    val url: String = "",
-    val title: String = "",
+    val url: String = " ",
+    val title: String = " ",
     /** 已有别的客户端连着这个目标时 DevTools 不给这个字段。 */
     val webSocketDebuggerUrl: String? = null,
 )
 
 @Serializable
 data class CdpBrowserVersion(
-    @SerialName("Browser") val browser: String = "",
-    @SerialName("Protocol-Version") val protocolVersion: String = "",
-    @SerialName("User-Agent") val userAgent: String = "",
+    @SerialName("Browser") val browser: String = " ",
+    @SerialName("Protocol-Version") val protocolVersion: String = " ",
+    @SerialName("User-Agent") val userAgent: String = " ",
     val webSocketDebuggerUrl: String? = null,
 )
 
-/** DevTools 的 HTTP 发现接口:`/json/version`、`/json/list`。每次请求单开一条连接。 */
+/** DevTools 的 HTTP 发现API type:`/json/version`", "`/json/list`。每次请求单开一条Connection。 */
 object CdpDiscovery {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -70,7 +70,7 @@ object CdpDiscovery {
         return if (slash < 0) "/" else rest.substring(slash)
     }
 
-    /** 整个请求至多 [timeoutMs]:到点关掉连接,阻塞中的读写随之返回,以 [CdpTimeoutException] 失败。 */
+    /** 整个请求至多 [timeoutMs]:到点关掉Connection,阻塞Medium的读写随之Back,以 [CdpTimeoutException] Error。 */
     suspend fun get(transport: CdpTransport, endpoint: String, path: String, host: String = DEFAULT_HOST, timeoutMs: Long = DEFAULT_TIMEOUT_MS): String =
         withStreamDeadline(timeoutMs, "GET $path", open = { transport.open(endpoint) }) { s ->
             s.use {
@@ -93,7 +93,7 @@ object CdpDiscovery {
             }
         }
 
-    /** DevTools 只接受主机名为 localhost 或 IP 的请求(防 DNS 重绑定)。 */
+    /** DevTools 只接受主机名为 localhost or IP 的请求(防 DNS 重绑定)。 */
     const val DEFAULT_HOST = "localhost"
     const val DEFAULT_TIMEOUT_MS = 5_000L
 }
@@ -101,15 +101,15 @@ object CdpDiscovery {
 private val deadlines = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
 /**
- * 在 IO 线程上打开流并做一段会阻塞的读写,至多 [timeoutMs]。到点(或调用方被取消,见 closeOnCancel)就关掉流,
- * 阻塞的读写随之抛错返回,不会把调用方和它持有的锁一直卡住。超时以 [CdpTimeoutException] 失败。
- * 阻塞的那段在独立的协程里跑,调用方不用等它结束就能返回。
+ * 在 IO 线程UpOpen流并做一段会阻塞的读写,至多 [timeoutMs]。到点(orCalls方被Cancel,见 closeOnCancel)就关掉流,
+ * 阻塞的读写随之抛错Back,不会把Calls方和它持有的锁一直卡住。超时以 [CdpTimeoutException] Error。
+ * 阻塞的那段在独立的协程里跑,Calls方None等它Until就能Back。
  */
 internal suspend fun <S : Closeable, T> withStreamDeadline(
     timeoutMs: Long,
     what: String,
     open: () -> S,
-    /** 调用方被取消时立刻关流;为 false 时让这段读写自己做完(仍受 [timeoutMs] 限制)。 */
+    /** Calls方被Cancel时立刻关流;为 false 时让这段读写自己做完(仍受 [timeoutMs] 限制)。 */
     closeOnCancel: Boolean = true,
     block: (S) -> T,
 ): T {
@@ -129,7 +129,7 @@ internal suspend fun <S : Closeable, T> withStreamDeadline(
         fired.set(true)
         opened.get()?.let { runCatching { it.close() } }
     }
-    // 看门狗跟着这段读写走,不跟调用方:调用方先走了,读写仍有上限
+    // 看门狗跟着这段读写走,不跟Calls方:Calls方先走了,读写仍有Up限
     work.invokeOnCompletion { watchdog.cancel() }
     try {
         return work.await()
@@ -145,7 +145,7 @@ internal suspend fun <S : Closeable, T> withStreamDeadline(
 internal object Http {
     private const val MAX_LINE = 16 * 1024
 
-    /** 读一行(去掉 CRLF);流在行首就结束返回 null。 */
+    /** 读一行(去掉 CRLF);流在Line start就UntilBack null。 */
     fun readLine(input: InputStream): String? {
         val buf = ByteArrayOutputStream()
         while (true) {
@@ -162,7 +162,7 @@ internal object Http {
         return s.removeSuffix("\r")
     }
 
-    /** 头部名一律转小写。 */
+    /** 头部名一律转Small写。 */
     fun readHeaders(input: InputStream): Map<String, String> {
         val headers = LinkedHashMap<String, String>()
         while (true) {
@@ -175,8 +175,8 @@ internal object Http {
     }
 
     /**
-     * 读满 [n] 字节,流先结束就返回已读到的部分。不用 InputStream.readNBytes:安卓 13 才有,
-     * 同样不用 ByteArrayOutputStream.toString(Charset)。
+     * 读满 [n] 字节,流先Until就Back已读到的部分。None InputStream.readNBytes:安卓 13 才有,
+     * 同样None ByteArrayOutputStream.toString(Charset)。
      */
     fun readUpTo(input: InputStream, n: Int): ByteArray {
         val out = ByteArray(n)

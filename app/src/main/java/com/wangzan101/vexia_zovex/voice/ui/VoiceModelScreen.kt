@@ -49,9 +49,9 @@ import com.wangzan101.vexia_zovex.settings.ui.models.VendorDirectoryRequest
 import com.wangzan101.vexia_zovex.media.streamable
 
 /**
- * 设置 › 模型 › 朗读回答:选哪个声音、音色和语速,什么时候读。
- * 语音目录迁移后是 [ReadAloudPage];还没迁移的旧安装留着原来那一页([VoiceModelContent])。
- * 不在 [com.wangzan101.vexia_zovex.core.model.ModelRole] 里;和语音转写、图片模型一样独立。
+ * Settings › Model › Read replies aloud:选哪个Sound", "Voice和Speed,When to read。
+ * VoiceDirectory迁移后是 [ReadAloudPage];还没迁移的旧安装留着原来那一页([VoiceModelContent])。
+ * 不在 [com.wangzan101.vexia_zovex.core.model.ModelRole] 里;和Voice转写", "Image model一样独立。
  */
 @Composable
 fun VoiceModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit = {}) {

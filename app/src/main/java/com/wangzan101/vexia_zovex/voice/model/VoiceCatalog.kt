@@ -60,7 +60,7 @@ enum class SttProtocol {
      * the whole clip as a base64 data URI to `multimodal-generation/generation`. `endpoint` is that URL (or its host).
      */
     BailianQwenAsr,
-    /** 本机离线识别(已安装的语音包,`endpoint` 是包 id);整段录音转写,不联网。 */
+    /** 本机离线Speech input(Installed的Voice packs,`endpoint` 是Package id);整段录音转写,Offline。 */
     OnDevice,
 }
 
@@ -89,8 +89,8 @@ enum class TtsProtocol {
      */
     ChatCompletionsAudio,
     /**
-     * OpenAI Realtime 朗读(gpt-realtime-2.1-mini 起):文字进、24 kHz PCM 出,见 `OpenAiRealtimeSpeechModel`。
-     * `endpoint` 是 wss 地址,空用 OpenAI 官方的。
+     * OpenAI Realtime Read aloud(gpt-realtime-2.1-mini 起):Text进", "24 kHz PCM 出,见 `OpenAiRealtimeSpeechModel`。
+     * `endpoint` 是 wss Address,空用 OpenAI 官方的。
      */
     OpenAiRealtimeSpeech,
 }
@@ -117,24 +117,24 @@ enum class ChatInputAudioData { Base64, DataUri }
 @Serializable
 data class SttBinding(
     val protocol: SttProtocol,
-    val endpoint: String = "",
-    val region: String = "",
-    val resourceId: String = "",
-    val businessSpace: String = "",
+    val endpoint: String = " ",
+    val region: String = " ",
+    val resourceId: String = " ",
+    val businessSpace: String = " ",
     val chatInputData: ChatInputAudioData = ChatInputAudioData.Base64,
     val includeTranscriptionInstruction: Boolean = true,
     /** Empty means automatic; otherwise this is the explicit legacy ASR language code. */
-    val language: String = "",
+    val language: String = " ",
 )
 
 @Serializable
 data class TtsBinding(
     val protocol: TtsProtocol,
-    val endpoint: String = "",
+    val endpoint: String = " ",
     /** Service region or resource where the protocol needs one (Azure region, Volc resource id). */
-    val region: String = "",
+    val region: String = " ",
     /** Voice used when the user has not picked one. */
-    val voice: String = "",
+    val voice: String = " ",
     /** Voices this model offers; empty falls back to the protocol's list. */
     val voices: List<String> = emptyList(),
     /** Readable names for opaque voice ids (fetched from the vendor), keyed by id. */
@@ -143,14 +143,14 @@ data class TtsBinding(
      * Package of the device text-to-speech engine ([TtsProtocol.AndroidSystem] only); empty uses the device's
      * default engine. Engine choice is model configuration, the voice the user picks stays a usage preference.
      */
-    val engine: String = "",
+    val engine: String = " ",
 )
 
 @Serializable
 data class RealtimeBinding(
     val protocol: RealtimeProtocol,
-    val endpoint: String = "",
-    val speaker: String = "",
+    val endpoint: String = " ",
+    val speaker: String = " ",
 )
 
 @Serializable
@@ -205,16 +205,16 @@ data class VoiceSelections(
     val tts: VoiceModelRef? = null,
     val realtime: VoiceModelRef? = null,
     /**
-     * 语音输入的备援链:[stt] 选的模型出错且 [VoiceFailover.canTryNext] 说换时按序接手。只收整段上传识别的模型
-     * (见 [VoiceFallbacks.eligible]),最多 [VoiceFallbacks.MAX] 个,不含 [stt] 自己。旧目录没有这一项,读出来是空表。
+     * Voice input的备援链:[stt] 选的ModelError且 [VoiceFailover.canTryNext] SpeakUse时按序接手。只收整段Up传Speech input的Model
+     * (见 [VoiceFallbacks.eligible]),最多 [VoiceFallbacks.MAX] 个,不含 [stt] 自己。旧DirectoryNone这一项,读出来是空表。
      */
     val sttFallbacks: List<VoiceModelRef> = emptyList(),
-    /** 朗读的备援链:同 [sttFallbacks],跟着 [tts];备援用自己的默认音色。 */
+    /** Read aloud的备援链:同 [sttFallbacks],跟着 [tts];备援用自己的DefaultVoice。 */
     val ttsFallbacks: List<VoiceModelRef> = emptyList(),
     /** AI phone calls' own Realtime model; null follows [realtime]. */
     val callRealtime: VoiceModelRef? = null,
     /** Voice for [callRealtime]; blank uses that model's own voice. Ignored while calls follow [realtime]. */
-    val callSpeaker: String = "",
+    val callSpeaker: String = " ",
     /** Null means never chosen: an existing Realtime choice keeps Realtime, otherwise Standard. */
     val engine: CallEngine? = null,
     val think: ThinkModel = ThinkModel.Light,
@@ -237,7 +237,7 @@ data class VoiceSelections(
     /** AI phone calls' own speak model; null follows [tts]. */
     val callTts: VoiceModelRef? = null,
     /** Voice for [callTts]; blank uses the model's default. */
-    val callTtsVoice: String = "",
+    val callTtsVoice: String = " ",
 ) {
     /** The engine voice calls use. */
     val resolvedEngine: CallEngine get() = engine ?: if (realtime != null) CallEngine.Realtime else CallEngine.Standard
@@ -274,7 +274,7 @@ data class VoiceVerificationRecord(
     val ref: VoiceModelRef,
     val status: VoiceVerification,
     /** Empty is connection/capability verification; Realtime audio keys retain their original scope. */
-    val scope: String = "",
+    val scope: String = " ",
 )
 
 sealed interface VoiceCatalogError {
@@ -290,7 +290,7 @@ data class VoiceCatalogSnapshot(
     val selections: VoiceSelections = VoiceSelections(),
     val verifications: List<VoiceVerificationRecord> = emptyList(),
     val legacyMigrationComplete: Boolean = false,
-    /** 到期停用、已从目录去掉的模型名(见 [RetiredVoiceModels.shutdowns]);语音模型页提示一次,用户点掉后清空。 */
+    /** 到期停用", "已从Directory去掉的Model name(见 [RetiredVoiceModels.shutdowns]);Speech models页Notes一次,User点掉后Clear。 */
     val shutDownNotice: List<String> = emptyList(),
     @Transient val error: VoiceCatalogError? = null,
     @Transient val rawSnapshot: String? = null,

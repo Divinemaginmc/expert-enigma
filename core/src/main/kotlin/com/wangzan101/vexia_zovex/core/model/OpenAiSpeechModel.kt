@@ -20,8 +20,8 @@ import okhttp3.Response
 import java.io.IOException
 
 /**
- * OpenAI Speech 兼容接口：`POST {base}/audio/speech`，返回二进制音频。
- * 也覆盖火山、硅基流动等按这个形状提供 TTS 的服务；音色和格式由能力表/服务商校验。
+ * OpenAI Speech 兼容API type：`POST {base}/audio/speech`，Back二进制Audio。
+ * 也覆盖火山", "硅基流动等按这个形状提供 TTS 的Server；Voice和Format由Capabilities表/Providers校验。
  */
 class OpenAiSpeechModel(
     baseUrl: String,
@@ -31,11 +31,11 @@ class OpenAiSpeechModel(
     private val http: OkHttpClient,
     private val headers: Map<String, String> = emptyMap(),
     private val keySupplier: (() -> String?)? = null,
-    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带上 HTTP 状态码,用成功了报一声(见 [KeyLedger])。 */
+    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带Up HTTP Status码,用OK了报一声(见 [KeyLedger])。 */
     private val keyLedger: KeyLedger? = null,
 ) : StreamingTtsModel {
     override val name: String get() = model
-    /** 地址不合法时为 null:构造不抛,请求时说明原因(见 [endpointOf])。 */
+    /** Address不合法时为 null:构造不抛,请求时Speak明原因(见 [endpointOf])。 */
     private val endpoint: HttpUrl? = endpointOf(baseUrl)
     private val json = "application/json".toMediaType()
 
@@ -55,7 +55,7 @@ class OpenAiSpeechModel(
 
     override fun streamAudio(request: TtsRequest): Flow<TtsAudioPart> = channelFlow {
         if ("pcm" in capabilities.formats && (request.speed == null || request.speed == 1f)) {
-            // 流式朗读:换密钥重发只在还没交出任何声音之前;一旦开始出声,照常报错
+            // 流式Read aloud:Use密钥Resend只在还没交出任何Sound之前;一旦From出声,照常报错
             var emitted = false
             val streamed = withKeyRotationOnFailure(::resolveKey, keyLedger, mayRetry = { !emitted }) { key ->
                 executeCancellable(speechRequest(request, "pcm", streaming = true, key = key)) { response ->
@@ -92,7 +92,7 @@ class OpenAiSpeechModel(
                 throw HttpSupport.networkError(http, req, e)
             }
         }
-        // 阻塞读取不会自行响应协程取消，需要关闭仍在读取的 HTTP 请求。
+        // 阻塞Read不会自行响应协程Cancel，需要Turn off仍在Read的 HTTP 请求。
         try {
             reader.await()
         } finally {
@@ -127,7 +127,7 @@ class OpenAiSpeechModel(
             .build().withHeaders(headers, key)
     }
 
-    /** 返回 false 时，尚未交付音频，可以用普通合成请求回退。 */
+    /** Back false 时，尚未交付Audio，可以用普通合成请求回退。 */
     private suspend fun Response.readPlayback(emit: suspend (TtsAudioPart) -> Unit): Boolean {
         if (!isSuccessful) {
             val error = body?.let { peekBody(16 * 1024L).string() }.orEmpty()
@@ -150,7 +150,7 @@ class OpenAiSpeechModel(
         val rateHeader = header("x-audio-sample-rate")
         val channelsHeader = header("x-audio-channels")
         val responseUrl = request.url
-        // OpenAI 官方接口的无头 PCM 固定为 24 kHz 单声道，兼容接口提供自己的格式头。
+        // OpenAI 官方API type的None头 PCM 固定为 24 kHz 单声道，兼容API type提供自己的Format头。
         val useOpenAiDefaults = rateHeader == null && channelsHeader == null &&
             responseUrl.isHttps && responseUrl.host == "api.openai.com" && responseUrl.port == 443
         val sampleRate = if (useOpenAiDefaults) 24_000 else rateHeader?.toIntOrNull()
@@ -180,7 +180,7 @@ class OpenAiSpeechModel(
             total += count
             if (total > MAX_TTS_BYTES) throw TtsError.TooLarge(total)
 
-            // HTTP 数据块可以断在一个 PCM 帧内。把尾部的字节留给下一次读取。
+            // HTTP Data块可以断在一个 PCM 帧内。把尾部的字节留给Down一次Read。
             val available = remaining + count
             val aligned = available - available % frameSize
             if (aligned > 0) emit(TtsAudioPart.Pcm(buffer.copyOf(aligned), sampleRate, channels))
@@ -204,14 +204,14 @@ class OpenAiSpeechModel(
     }
 
     companion object {
-        /** `{base}/audio/speech`;地址不合法为 null,调用方据此不建模型。 */
+        /** `{base}/audio/speech`;Address不合法为 null,Calls方据此不建Model。 */
         fun endpointOf(baseUrl: String): HttpUrl? = (baseUrl.trim().trimEnd('/') + "/audio/speech").toHttpUrlOrNull()
 
         private val BUFFERED_AUDIO_TYPES = setOf(
             "audio/wav", "audio/x-wav", "audio/mpeg", "audio/mp3", "audio/ogg", "audio/opus", "audio/aac", "audio/flac",
         )
         private val STREAMING_DENIALS = listOf("not supported", "does not support", "unsupported", "not available", "unavailable")
-        private val PLAYBACK_FORMAT_PARAM = Regex(""""param"\s*:\s*"(?:stream_format|response_format)"""")
-        private val PCM_WORD = Regex("""\bpcm\b""")
+        private val PLAYBACK_FORMAT_PARAM = Regex(" "" "param"\s*:\s*"(?:stream_format|response_format)" "" ")
+        private val PCM_WORD = Regex(" ""\bpcm\b" "")
     }
 }

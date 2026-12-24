@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** 一次自检此刻的样子:[results] 按 [SelfCheck] 的顺序,每项一条。 */
+/** 一次自检此刻的Look:[results] 按 [SelfCheck] 的顺序,每项一条。 */
 data class SelfCheckState(
     val phase: Phase = Phase.Idle,
     val results: List<CheckResult> = SelfCheck.entries.map { CheckResult(it) },
@@ -24,15 +24,15 @@ data class SelfCheckState(
 
     fun of(check: SelfCheck): CheckResult = results[check.ordinal]
 
-    /** 跑完或取消了:可以出报告。 */
+    /** 跑完orCancel了:可以出Report。 */
     val ended: Boolean get() = phase == Phase.Done || phase == Phase.Cancelled
 }
 
 /**
- * 按 [SelfCheck] 的依赖并行跑完每一项:互不依赖的项同时跑(内置浏览器、沙箱和虚拟屏那一串一起走),
- * 共用同一块虚拟屏的动作与观察按先后顺序来(见 [SelfCheck.after])。先要过的没过就跳过并写明缺哪一项;
- * 每项有自己的时限,整次还有总时限 [budgetMs],每项开始时剩多少用多少,时间用完的余下项记为跳过。
- * 出错按失败记,不中断后面的项。不论跑完、出错还是被取消,最后都调 [SelfCheckPort.release]。
+ * 按 [SelfCheck] 的依赖并行跑完每一项:互不依赖的项同时跑(Built-in browser", "Sandbox和Virtual display那一串一起走),
+ * 共用同一块Virtual display的动作与观察按先后顺序来(见 [SelfCheck.after])。先要过的没过就Skipped并写明缺哪一项;
+ * 每项有自己的时限,整次还有总时限 [budgetMs],每项From时剩多少用多少,Time用完的余Down项记为Skipped。
+ * Error按Error记,不Interrupt后面的项。不论跑完", "Error还是被Cancel,Last都调 [SelfCheckPort.release]。
  * [state] 随时给出进度,界面照着画。一个实例只跑一次。
  */
 class SelfCheckRunner(
@@ -48,7 +48,7 @@ class SelfCheckRunner(
         _state.value = SelfCheckState(SelfCheckState.Phase.Running)
         try {
             coroutineScope {
-                // 每项跑完(通过、失败、跳过或被取消)就 complete,等它的项再开始
+                // 每项跑完(Pass", "Error", "Skippedor被Cancel)就 complete,等它的项再From
                 val done = SelfCheck.entries.associateWith { CompletableDeferred<Unit>() }
                 for (c in SelfCheck.entries) launch {
                     try {
@@ -69,7 +69,7 @@ class SelfCheckRunner(
     }
 
     private suspend fun step(c: SelfCheck, start: Long, done: Map<SelfCheck, CompletableDeferred<Unit>>) {
-        // 先等依赖项和只排先后的项都跑完;取消时这里会抛出,由 run() 统一收尾
+        // 先等依赖项和只排先后的项都跑完;Cancel时这里会抛出,由 run() 统一收尾
         for (d in c.needs) done.getValue(d).await()
         for (d in c.after) done.getValue(d).await()
         val results = _state.value.results
@@ -89,7 +89,7 @@ class SelfCheckRunner(
             withTimeoutOrNull(limit) { if (c == SelfCheck.DEVICE) device() else port.check(c) }
                 ?: CheckOutcome.fail("timed out after ${seconds(limit)} s", Advice.TimedOut)
         } catch (e: TimeoutCancellationException) {
-            // 端口里自己的时限到了(不是这次自检被取消)
+            // Port里自己的时限到了(不是这次自检被Cancel)
             CheckOutcome.fail("timed out inside the check", Advice.TimedOut)
         } catch (e: CancellationException) {
             throw e
@@ -110,7 +110,7 @@ class SelfCheckRunner(
         _state.update { s -> s.copy(results = s.results.map { if (it.check == r.check) r else it }) }
     }
 
-    /** 结束:还没结论的(取消时正在跑的和后面的)都记为跳过。 */
+    /** Until:还没Conclusion的(Cancel时正在跑的和后面的)都记为Skipped。 */
     private fun finish(phase: SelfCheckState.Phase, start: Long) {
         _state.update { s ->
             s.copy(
@@ -122,14 +122,14 @@ class SelfCheckRunner(
     }
 
     companion object {
-        /** 整次自检的总时限:各项的时限加起来比这长,正常情况下远用不完。 */
+        /** 整次自检的总时限:各项的时限加起来比这长,Works情况Down远用不完。 */
         const val TOTAL_BUDGET_MS = 90_000L
 
         private fun seconds(ms: Long) = (ms + 999) / 1000
 
         /**
-         * 「设备」这一项:安卓 12 以下手机操作用不了;这个环境没有能起助手的路也用不了;
-         * 没有无线调试只能用电脑启动,算部分可用。
+         * 「Device」这一项:安卓 12 以DownPhone control用不了;这个环境None能起助手的路也用不了;
+         * NoneWireless debugging只能Start from a computer,算Partial。
          */
         fun judgeDevice(f: DeviceFacts): CheckOutcome {
             val detail = "Android ${f.androidRelease} (SDK ${f.sdk}), ${f.abis.firstOrNull() ?: "unknown ABI"}" +

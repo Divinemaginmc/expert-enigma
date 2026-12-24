@@ -8,25 +8,25 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * 发给任何模型的图片(主模型的读屏、截图、回看,看图模型,核查器)都按这一种编码:
- * JPEG,长边不超过 [MAX_SIDE],质量 [QUALITY]。全分辨率 PNG 一张要几千 token、上 MB,而读屏靠的是控件树,
- * 画面只要看得清版面和文字。JPEG 也是各家模型服务(含手机上跑的本地服务)都能解的格式;原图可能是 WebP、HEIC 等,
- * 不少服务解不开。哪些画面不能发(受保护页面、付款页)由调用方决定,这里只管编码。
+ * 发给任何Model的Images(Main model的Reading the screen", "Screenshot", "回看,Vision model,Check器)都按这一种编码:
+ * JPEG,长边不超过 [MAX_SIDE],质量 [QUALITY]。全分辨率 PNG 一张要几千 token", "Up MB,而Reading the screen靠的是控件树,
+ * 画面只要看得清版面和Text。JPEG 也是各家ModelServer(含PhoneUp跑的本地Server)都能解的Format;原图可能是 WebP", "HEIC 等,
+ * 不少Server解不开。哪些画面不能发(受保护页面", "Pay页)由Calls方决定,这里只管编码。
  */
 object ModelImage {
     const val MAX_SIDE = 1280
     const val QUALITY = 80
 
     /**
-     * 进程里的图像处理实现,app 启动时装上。调用方没传 [ImageOps] 时用它:哪条路径(子代理、核查器、以后新加的)
-     * 漏传了都照样按 JPEG 发,不会把原图原样发出去。纯 JVM 环境(单元测试)里没装,为空。
+     * 进程里的图像处理实现,app 启动时装Up。Calls方没传 [ImageOps] 时用它:哪条路径(子代理", "Check器", "以后New加的)
+     * 漏传了都照样按 JPEG 发,不会把原图原样Send去。纯 JVM 环境(单元Test)里没装,为空。
      */
     @Volatile var installed: ImageOps? = null
 
     /**
-     * 编码成发给模型的一张图;[ops] 为空时用 [installed]。[screenshotId]:是哪次读屏的画面;不是屏幕画面时为 null。
-     * 有编码器却解不开(损坏、系统不认的格式)时不发原图(按原格式发,服务常常整次请求报错),换成一句说明,让模型如实告诉用户。
-     * 两者都没有(单元测试)时原样发出,按文件头认 mime,尺寸能读出就带上。
+     * 编码成发给Model的一张图;[ops] 为空时用 [installed]。[screenshotId]:是哪次Reading the screen的画面;不是屏幕画面时为 null。
+     * 有编码器却解不开(损坏", "系统不认的Format)时不发原图(按原Format发,Server常常整次请求报错),Use成一句Speak明,让Model如实告诉User。
+     * 两者都None(单元Test)时原样Send,按Files头认 mime,尺寸能读出就带Up。
      */
     fun part(img: ByteArray, ops: ImageOps?, screenshotId: Int? = null): Part {
         val encoder = ops ?: installed ?: return raw(img, screenshotId)
@@ -56,7 +56,7 @@ object ModelImage {
         else -> "image/png"
     }
 
-    /** PNG 的 IHDR 里直接读宽高;不是 PNG 为 null。 */
+    /** PNG 的 IHDR 里直接读宽High;不是 PNG 为 null。 */
     private fun pngSize(b: ByteArray): Pair<Int, Int>? {
         if (b.size < 24 || b[0] != 0x89.toByte() || b[1] != 'P'.code.toByte() || b[2] != 'N'.code.toByte() || b[3] != 'G'.code.toByte()) return null
         fun int(at: Int) = ((b[at].toInt() and 0xFF) shl 24) or ((b[at + 1].toInt() and 0xFF) shl 16) or ((b[at + 2].toInt() and 0xFF) shl 8) or (b[at + 3].toInt() and 0xFF)

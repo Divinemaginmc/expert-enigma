@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.ui
 
 import com.wangzan101.vexia_zovex.core.run.record.PlaybackMark
 import com.wangzan101.vexia_zovex.core.run.record.RunEvent
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -14,7 +14,7 @@ import com.wangzan101.vexia_zovex.task.ui.TaskReportViewModel
 import com.wangzan101.vexia_zovex.task.ui.replaySwipeDirection
 
 class TaskPlaybackActionsTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     @get:Rule val tmp = TemporaryFolder()
     private val store by lazy { RunRecordStore(tmp.root, { null }, 30, { 1_760_000_000_000L }) { it } }
@@ -23,13 +23,13 @@ class TaskPlaybackActionsTest {
         val h = store.open("查询帖子")
         images.forEach { (id, content) ->
             h.media(id, content.toByteArray())
-            // 此处测试已保存记录的回放，不以瞬间灌入截图触发有界写盘队列的丢帧策略。
+            // 此处TestSavedRecords的回放，不以瞬间灌入Screenshot触发有界写盘队列的丢帧Strategy。
             val deadline = System.nanoTime() + 2_000_000_000L
             while (store.screen(h.runId, id) == null && System.nanoTime() < deadline) Thread.sleep(1)
             assertNotNull("fixture frame $id was not persisted", store.screen(h.runId, id))
         }
         events.forEach(h::event)
-        h.event(RunEvent.TaskEnded(99, "succeeded", "推荐这篇帖子：城市散步地图与路线推荐"))
+        h.event(RunEvent.TaskEnded(99, "succeeded", "Recommended这篇帖子：城市散步Maps与路线Recommended"))
         h.close()
         return TaskReportViewModel(store, h.runId).load()!!
     }
@@ -37,11 +37,11 @@ class TaskPlaybackActionsTest {
     @Test fun openingPostThenImmediatelyReturningPreservesDetailAndEvidenceNavigation() {
         val r = report(listOf(
             RunEvent.TaskPlayback(1, 10, "phone_tap", "open", 22, 23, PlaybackMark("tap", 253, 765)),
-            RunEvent.Observed(2, 10, "城市散步地图与路线推荐", id = 9),
+            RunEvent.Observed(2, 10, "城市散步Maps与路线Recommended", id = 9),
             RunEvent.Activity(3, 10, "act", "phone_tap", obsIds = listOf(9), callId = "open"),
             RunEvent.TaskPlayback(4, 11, "phone_back", "back", 25, 26),
         ), mapOf(22 to "list", 23 to "post detail", 25 to "post detail", 26 to "list"))
-        // 两个列表之间必须能停在帖子详情，不能只断言有点击标记。
+        // 两个列表之间必须能停在帖子Details，不能只断言有TapMark。
         assertEquals(listOf(22, 23, 25, 26), r.frames.map { it.frame.screenshotId })
         assertEquals("tap", r.frames.first().mark?.kind)
         assertTrue(r.frames.drop(1).all { it.mark == null })
@@ -92,13 +92,13 @@ class TaskPlaybackActionsTest {
             com.wangzan101.vexia_zovex.core.learn.replay.Anchors(null, emptyList()),
             com.wangzan101.vexia_zovex.core.learn.replay.Anchors(null, emptyList()), true, callId = call)
         val r = report(listOf(
-            action(14, "other", """{"x":746,"y":97}"""),
-            action(14, "open", """{"ref":"@e423","snapshotId":"p11"}"""),
-            action(15, "open", """{"x":746,"y":97}"""),
+            action(14, "other", " ""{"x":746,"y":97}" ""),
+            action(14, "open", " ""{"ref":"@e423","snapshotId":"p11"}" ""),
+            action(15, "open", " ""{"x":746,"y":97}" ""),
             RunEvent.TaskPlayback(2, 14, "phone_tap", "open", 33, 34, PlaybackMark("tap", 746, 97)),
-            action(16, "point", """{"x":250,"y":750}"""),
+            action(16, "point", " ""{"x":250,"y":750}" ""),
             RunEvent.TaskPlayback(3, 16, "phone_tap", "point", 35, 36, PlaybackMark("tap", 250, 750)),
-            action(17, "visual", """{"ref":"@v12","snapshotId":"p12"}"""),
+            action(17, "visual", " ""{"ref":"@v12","snapshotId":"p12"}" ""),
             RunEvent.TaskPlayback(4, 17, "phone_tap", "visual", 37, 38, PlaybackMark("tap", 300, 400)),
         ), (33..38).associateWith { "frame $it" })
         assertTrue(r.playback[0].elementClick)
@@ -121,7 +121,7 @@ class TaskPlaybackActionsTest {
 
     @Test fun errorsMatchExactStepToolAndCallRatherThanAdjacentBatchAction() {
         fun result(step: Int, id: String, code: String) = RunEvent.ToolResult(step.toLong(), step, "phone_type_text",
-            """{"ok":false,"error":"$code"}""", false, null, callId = id)
+            " ""{"ok":false,"error":"$code"}" "", false, null, callId = id)
         val events = listOf(
             result(1, "same", "ref_expired"),
             result(2, "neighbor", "operation_failed"),
@@ -131,16 +131,16 @@ class TaskPlaybackActionsTest {
             RunEvent.TaskPlayback(5, 2, "phone_type_text", "same", 5, 6, succeeded = true),
         )
         val steps = TaskReportViewModel.playbackSteps(events)
-        assertEquals("出错：字没输进去", steps[0].failure)
-        assertEquals("出错：未记录具体原因。", steps[1].failure)
+        assertEquals("Error：Text didn’t go in", steps[0].failure)
+        assertEquals("Error: no specific reason was recorded.", steps[1].failure)
         assertNull(steps[2].failure)
     }
 
     @Test fun errorsUseKnownTranslationThenMessageThenCodeAndTolerateTruncation() {
-        assertEquals("出错：字没输进去", RunTimelineViewModel.failureLabel("""{"ok":false,"error":"action_not_applied","message":"truncated"""))
-        assertEquals("出错：连接已经断开", RunTimelineViewModel.failureLabel("""{"ok":false,"error":"custom_failure","message":"连接已经断开"}"""))
-        assertEquals("出错：custom_failure", RunTimelineViewModel.failureLabel("""{"ok":false,"error":"custom_failure"}"""))
-        assertNull(RunTimelineViewModel.failureLabel("""{"ok":true,"nested":{"ok":false,"error":"custom_failure"}}"""))
+        assertEquals("Error：Text didn’t go in", RunTimelineViewModel.failureLabel(" ""{"ok":false,"error":"action_not_applied","message":"truncated" ""))
+        assertEquals("Error：Connection已经断开", RunTimelineViewModel.failureLabel(" ""{"ok":false,"error":"custom_failure","message":"Connection已经断开"}" ""))
+        assertEquals("Error：custom_failure", RunTimelineViewModel.failureLabel(" ""{"ok":false,"error":"custom_failure"}" ""))
+        assertNull(RunTimelineViewModel.failureLabel(" ""{"ok":true,"nested":{"ok":false,"error":"custom_failure"}}" ""))
         assertNull(RunTimelineViewModel.failureLabel("broken record"))
     }
 }

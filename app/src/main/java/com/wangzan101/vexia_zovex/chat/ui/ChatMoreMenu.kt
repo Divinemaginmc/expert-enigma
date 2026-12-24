@@ -41,7 +41,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexSize
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 聊天页右上角 ⋯:Skydive 实时操控、通话记录、这个对话里的事、自动朗读、通话设置、导出对话(对话里有消息时才有)。新对话在顶栏的笔和侧栏里,这里不重复。 */
+/** Chat页RightUp角 ⋯:Skydive live control", "通话Records", "这个Conversations里的事", "AutomaticRead aloud", "通话Settings", "Export conversation(Conversations里有Messages时才有)。New chat在顶栏的笔和Sidebar里,这里不重复。 */
 @Composable
 internal fun ChatMoreMenu(
     haze: HazeState?,
@@ -49,7 +49,7 @@ internal fun ChatMoreMenu(
     onTasks: () -> Unit,
     onCallSettings: () -> Unit,
     onExport: (() -> Unit)? = null,
-    /** 「Skydive 实时操控」:放在最上面;为 null 时不显示。 */
+    /** 「Skydive live control」:放在最Up面;为 null 时不Show。 */
     onSkydive: (() -> Unit)? = null,
     /** 放在顶栏共用的玻璃块里:只画图标,不自带底。 */
     bare: Boolean = false,
@@ -86,7 +86,7 @@ internal fun ChatMoreMenu(
 /** 顶栏三块玻璃的形状:圆角收一点,不做成胶囊。 */
 internal val TopBarShape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
 
-/** 顶栏玻璃块里的一个图标:没有自己的底,按下只有水波。 */
+/** 顶栏玻璃块里的一个图标:None自己的底,按Down只有水波。 */
 @Composable
 internal fun TopBarIcon(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -122,12 +122,12 @@ private fun MenuRow(text: Int, icon: androidx.compose.ui.graphics.vector.ImageVe
     )
 }
 
-/** 前台在这个对话里派过的一件事:[goal] 是交给后台的原话,[view] 是它此刻还在前台名单上时的样子。 */
+/** 前台在这个Conversations里派过的一件事:[goal] 是交给Background的原话,[view] 是它此刻还在前台名单Up时的Look。 */
 internal data class DeskTaskItem(val taskId: String, val goal: String, val view: DeskTaskView?)
 
 /**
- * 这个对话里前台派过的每件事,新派的在上。派单记在每一轮的 [Exchange.deskTasks] 里
- * (汇报那一轮的第一件是被汇报的那件,不算新派);还在前台名单上的补上它此刻的样子。
+ * 这个Conversations里前台派过的每件事,New派的在Up。派单记在每一轮的 [Exchange.deskTasks] 里
+ * (汇报那一轮的第一件是被汇报的那件,不算New派);还在前台名单Up的补Up它此刻的Look。
  */
 internal fun deskTaskItems(exchanges: List<Exchange>, active: List<DeskTaskView>): List<DeskTaskItem> {
     val goals = LinkedHashMap<String, String>()
@@ -140,7 +140,7 @@ internal fun deskTaskItems(exchanges: List<Exchange>, active: List<DeskTaskView>
     }.asReversed()
 }
 
-/** 「这个对话里的事」:每件一行(名字、原话、还在办的标阶段);点一行进它的运行记录。[titles] 是各件会话起好的标题。 */
+/** 「这个Conversations里的事」:每件一行(Name", "原话", "还On it的标阶段);点一行进它的Run records。[titles] 是各件会话起OKTitle。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DeskTasksSheet(items: List<DeskTaskItem>, titles: Map<String, String>, onPick: (DeskTaskItem) -> Unit, onDismiss: () -> Unit) {

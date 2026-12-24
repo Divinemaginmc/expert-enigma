@@ -6,8 +6,8 @@ import android.os.ParcelFileDescriptor
 import androidx.core.content.FileProvider
 
 /**
- * 把工作区文件交给网页文件选择框用的 content:// 地址。只读:不许写、不许删、不许插入;
- * 只覆盖沙箱的 work/ 目录(见 res/xml/web_files.xml),不对外导出。
+ * 把WorkspaceFiles交给WebFilesChoose框用的 content:// Address。Read only:不许写", "不许删", "不许Insert;
+ * 只覆盖Sandbox的 work/ Directory(见 res/xml/web_files.xml),不对外Export。
  */
 class WebFilesProvider : FileProvider() {
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {

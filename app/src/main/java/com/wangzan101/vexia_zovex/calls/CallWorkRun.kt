@@ -31,7 +31,7 @@ import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.MAX_MEDIA_DIAGNOST
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.FAREWELL_ENDING
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.TOKEN
 
-// 电话运行时:一次 AI 通话的执行、唤醒锁与取消
+// Phone运行时:一次 AI 通话的执行", "唤醒锁与Cancel
 internal fun CallRuntime.startWork(attempt: Work) {
     check(work == null)
     work = attempt
@@ -94,10 +94,10 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         val helper = shell ?: throw CallProblem(CallMsg.HELPER_NOT_CONNECTED())
         val migrated = realtimeController.migrated
         val standard = standardCalls
-        // 标准通话:所属任务的状态每轮作为尾随附注给电话前台,系统提示保持字节不变
+        // Standard通话:所属任务的Status每轮作为尾随附注给Phone前台,系统Notes保持字节不变
         val languageTag = callLanguageTag()
         val ownerBackground = w.ownerTask?.let { PhoneDesk.background(it, languageTag = languageTag) }
-        // 通话人设(AI 电话 › 通话人设):只用于中文电话,读不出或选了「不用人设」时不用。外拨带任务的标准通话预备台词、选句,只接对 Vexia Zovex 说的话
+        // Call persona(AI calls › Call persona):只用于ChinesePhone,读不出or选了「No persona」时None。外拨带任务的Standard通话预备台词", "选句,只接对 Vexia Zovex Speak的话
         val persona = if (CallPolicy.isChineseLanguage(languageTag)) withContext(Dispatchers.IO) { personas.snapshot() }?.takeIf { it.enabled } else null
         val planner = if (standard && persona != null && w.direction == CallDirection.OUTGOING) {
             w.task?.let { withContext(Dispatchers.IO) { PersonaCalls.planner(app, persona, it) } }
@@ -139,7 +139,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
                 .getOrElse { throw CallProblem(CallMsg.INSTRUCTIONS_UNREADABLE()) }
         }
         validateTarget(w)
-        // 现有电话提示在前,电话前台说明在后;实时通话把开场时所属任务的状态写进提示,之后变了再推
+        // 现有PhoneNotes在前,Phone前台Speak明在后;Live call把开场时所属任务的Status写进Notes,之后变了再推
         val basePrompt = PhoneDesk.systemPrompt(
             CallPolicy.prompt(w.config.systemPrompt, w.direction, ownerRules, task = w.task, languageTag = languageTag) + CallRuntime.phoneDtmfPrompt(languageTag),
             task = w.task.takeIf { w.direction == CallDirection.OUTGOING },
@@ -147,7 +147,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
             canCue = PhoneDesk.canCue(standard, profile.protocol),
             languageTag = languageTag,
         )
-        // 人设接在电话提示后面;实时语音的提示有长度限制,放不下就照常不带人设
+        // 人设接在PhoneNotes后面;Realtime voice的Notes有长度限制,放不Down就照常Don’t send人设
         val personaPrompt = persona?.let { basePrompt + PersonaPrompt.systemBlock(it, standard, outgoing = w.direction == CallDirection.OUTGOING) }
         val systemPrompt = when {
             personaPrompt == null || standard -> personaPrompt ?: basePrompt
@@ -337,7 +337,7 @@ internal fun CallRuntime.acquireCallWakeLock(w: Work, timeoutMs: Long = CallStan
         .onFailure { debugMediaException(w, it) }
 }
 
-/** 不计数、到点自己放开的 CPU 锁(不点亮屏幕);拿不到电源服务时为 null,acquire 出错照常抛出。 */
+/** 不计数", "到点自己放开的 CPU 锁(不点亮屏幕);拿不到电源Server时为 null,acquire Error照常抛出。 */
 internal fun Context.timedPartialWakeLock(tag: String, timeoutMs: Long): PowerManager.WakeLock? {
     val power = getSystemService(PowerManager::class.java) ?: return null
     return power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, tag).apply {

@@ -86,7 +86,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
-/** 终端页的入口:打开(或附着)这个工作区或对话的会话,把状态交给 [TerminalScreen]。 */
+/** Terminal页的入口:Open(or附着)这个WorkspaceorConversations的会话,把Status交给 [TerminalScreen]。 */
 @Composable
 internal fun TerminalRoute(
     app: VexiaZovexApp,
@@ -353,12 +353,12 @@ internal fun ExtraKeys(
             MorePanel(onKey = onKey, onChar = onChar, onCombo = onCombo)
             Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.hair))
         }
-        // 快捷栏含倒 T 方向键，固定从左到右排列，避免 RTL 语言把左右箭头镜像。
+        // Fast捷栏含倒 T 方向键，固定从Left到Right排列，避免 RTL Language把LeftRightArrow镜像。
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             BoxWithConstraints(
                 Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 5.dp).testTag("terminal-extra-keys"),
             ) {
-                // 窄屏或大字体下每行改为可横向滚动，按键保留最小宽度，文字不被挤没。
+                // 窄屏orLarge字体Down每行Change为可横向Scroll，Press key保留最Small宽度，Text不被挤没。
                 val compact = maxWidth < 360.dp || LocalDensity.current.fontScale > 1.15f
                 val slot: RowScope.() -> Modifier = {
                     if (compact) Modifier.width(CompactKeyWidth) else Modifier.weight(1f)
@@ -676,7 +676,7 @@ private fun RepeatableKey(
                                 val x = change.position.x
                                 val y = change.position.y
                                 if (x < 0f || y < 0f || x >= size.width || y >= size.height) {
-                                    // 手指滑出按键区域：立即停止连发，本次手势不再触发按键。
+                                    // 手指滑出Press key区域：立即Stop连发，本次手势不再触发Press key。
                                     inside = false
                                     pressed = false
                                     repeatJob.cancel()

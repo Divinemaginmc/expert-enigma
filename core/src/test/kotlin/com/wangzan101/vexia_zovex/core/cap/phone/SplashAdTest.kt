@@ -27,27 +27,27 @@ class SplashAdTest {
     private fun frame(vararg n: SkipNode, content: Int = 3) = Frame(scan(*n), content)
 
     @Test fun recognisesCommonSkipLabels() {
-        listOf("跳过", "跳过 3", "3s 跳过", "跳过广告 5", "5 | 跳过", "跳过(3)", "Skip", "Skip Ad", "SKIP 5s", "跳過", "关闭广告", "3 关闭")
+        listOf("Skipped", "Skipped 3", "3s Skipped", "Skipped广告 5", "5 | Skipped", "Skipped(3)", "Skip", "Skip Ad", "SKIP 5s", "跳過", "Turn off广告", "3 Turn off")
             .forEach { assertTrue(it, SplashAd.isSkipText(it)) }
-        listOf("跳过此步骤并继续阅读文章", "关闭", "立即跳转", "广告", "点击跳转详情页或第三方应用", "跳过片头", "")
+        listOf("Skipped此步骤并Resume阅读文章", "Turn off", "立即跳转", "广告", "Tap跳转Details页or第三方Apply", "Skipped片头", " ")
             .forEach { assertFalse(it, SplashAd.isSkipText(it)) }
     }
 
     @Test fun picksSmallSkipButtonOrUnlabelledSkipIdOnTheLaunchedApp() {
-        assertEquals("跳过 3", SplashAd.pick(scan(node("点击跳转详情页", listOf(100, 850, 900, 900)), node("跳过 3")), "com.shop")?.text)
-        assertEquals("com.shop:id/tt_splash_skip_btn", SplashAd.pick(scan(node("", id = "com.shop:id/tt_splash_skip_btn")), "com.shop")?.id)
-        // 别的 App 的窗口、大按钮都不点
-        assertNull(SplashAd.pick(scan(node("跳过"), pkg = "com.other"), "com.shop"))
-        assertNull(SplashAd.pick(scan(node("跳过", listOf(0, 800, 999, 999))), "com.shop"))
+        assertEquals("Skipped 3", SplashAd.pick(scan(node("Tap跳转Details页", listOf(100, 850, 900, 900)), node("Skipped 3")), "com.shop")?.text)
+        assertEquals("com.shop:id/tt_splash_skip_btn", SplashAd.pick(scan(node(" ", id = "com.shop:id/tt_splash_skip_btn")), "com.shop")?.id)
+        // 别的 App 的窗口", "Large按钮都不点
+        assertNull(SplashAd.pick(scan(node("Skipped"), pkg = "com.other"), "com.shop"))
+        assertNull(SplashAd.pick(scan(node("Skipped", listOf(0, 800, 999, 999))), "com.shop"))
     }
 
     @Test fun ocrFindsSkipDrawnOutsideTheTree() {
-        val t = SplashAd.findInText(listOf(VisibleTextLine("Logo", listOf(300, 400, 700, 500)), VisibleTextLine("跳过 4", corner)), 1080, 2400)!!
+        val t = SplashAd.findInText(listOf(VisibleTextLine("Logo", listOf(300, 400, 700, 500)), VisibleTextLine("Skipped 4", corner)), 1080, 2400)!!
         assertEquals("ocr", t.how)
         assertEquals(890 * 1079 / 999, t.x)
     }
 
-    /** 开屏先是 logo,再出广告,点掉之后到首页。[clickWorks] 为 false 时无障碍点击不认,只能手势点。 */
+    /** 开屏先是 logo,再出广告,点掉之后到首页。[clickWorks] 为 false 时None障碍Tap不认,只能手势点。 */
     private class Memory : SplashMemory {
         val saved = mutableMapOf<String, List<String>>()
         override fun ids(pkg: String) = saved[pkg].orEmpty()
@@ -77,17 +77,17 @@ class SplashAdTest {
         override suspend fun tapSkip(x: Int, y: Int): Boolean { tapXY(x, y); return true }
     }
 
-    private suspend fun launch(s: ScreenPort) = toolDispatcher(s).execute(Part.ToolCall("l", "phone_launch_app", """{"package":"com.shop"}"""))
+    private suspend fun launch(s: ScreenPort) = toolDispatcher(s).execute(Part.ToolCall("l", "phone_launch_app", " ""{"package":"com.shop"}" ""))
 
     @Test fun launchSkipsTheSplashAdWithAnAccessibilityClick() = runTest {
-        val s = SplashScreen(mutableListOf(frame(), frame(), frame(node("跳过 5"))))
+        val s = SplashScreen(mutableListOf(frame(), frame(), frame(node("Skipped 5"))))
         assertEquals(1, launch(s).content["splashAdSkipped"]!!.jsonPrimitive.content.toInt())
         assertEquals(listOf(7), s.clicks)
         assertTrue(s.taps.isEmpty())
     }
 
     @Test fun clickIgnoredFallsBackToAGesture() = runTest {
-        val s = SplashScreen(mutableListOf(frame(node("跳过 5"))), clickWorks = false)
+        val s = SplashScreen(mutableListOf(frame(node("Skipped 5"))), clickWorks = false)
         launch(s)
         assertEquals(listOf("960 144"), s.taps)
     }
@@ -99,12 +99,12 @@ class SplashAdTest {
     }
 
     @Test fun launchUsesOcrWhenTheTreeIsBlind() = runTest {
-        val s = SplashScreen(mutableListOf(frame(content = 1)), ocr = listOf(VisibleTextLine("跳过", corner)))
+        val s = SplashScreen(mutableListOf(frame(content = 1)), ocr = listOf(VisibleTextLine("Skipped", corner)))
         assertEquals(1, launch(s).content["splashAdSkipped"]!!.jsonPrimitive.content.toInt())
     }
 
     @Test fun launchStillSucceedsWhenReadingTheScreenTextFails() = runTest {
-        // 识字出错:App 已经打开了,只是没跳成
+        // 识字Error:App 已经Open了,只是没跳成
         val s = object : ScreenPort by SplashScreen(mutableListOf(frame(content = 1))) {
             override suspend fun readVisibleText(): List<VisibleTextLine>? = throw IllegalStateException("text recognition failed")
         }
@@ -114,7 +114,7 @@ class SplashAdTest {
     }
 
     @Test fun backgroundWatchTapsAnAdThatShowsUpAfterHandover() = runTest {
-        val s = SplashScreen(mutableListOf(frame(content = 40), frame(content = 40), frame(node("3 跳过"), content = 40)))
+        val s = SplashScreen(mutableListOf(frame(content = 40), frame(content = 40), frame(node("3 Skipped"), content = 40)))
         val seen = mutableListOf<SplashAd.Target>()
         SplashAdSkipper.watch(this, s, "com.shop") { seen += it }.join()
         assertEquals(listOf(7), s.clicks)
@@ -122,7 +122,7 @@ class SplashAdTest {
     }
 
     @Test fun backgroundWatchRetriesWhenCoordinateTapIsNotSent() = runTest {
-        val frames = ArrayDeque(listOf(scan(node("跳过 1")), scan(node("跳过 2"))))
+        val frames = ArrayDeque(listOf(scan(node("Skipped 1")), scan(node("Skipped 2"))))
         var tapAttempts = 0
         var settles = 0
         val screen = object : ScreenPort by FakeScreen() {
@@ -135,11 +135,11 @@ class SplashAdTest {
         SplashAdSkipper.watch(this, screen, "com.shop") { seen += it }.join()
         assertEquals(2, tapAttempts)
         assertEquals(1, settles)
-        assertEquals(listOf("跳过 2"), seen.map { it.label })
+        assertEquals(listOf("Skipped 2"), seen.map { it.label })
     }
 
     @Test fun backgroundWatchEndsQuietlyWhenABlockedAppComesToTheFront() = runTest {
-        // 盯着的时候前台换成了用户禁用的 App:端口拒绝,盯的协程不能把异常抛给没人接的作用域
+        // 盯着的时候前台Use成了User禁用的 App:PortRefuse,盯的协程不能把异常抛给没人接的作用域
         var probes = 0
         val port = com.wangzan101.vexia_zovex.core.screen.uistate.AppAccessScreenPort(
             SplashScreen(mutableListOf(frame(content = 40))),
@@ -161,16 +161,16 @@ class SplashAdTest {
     @Test fun aSkipButtonThatWorkedIsRememberedAndAskedForFirstNextTime() = runTest {
         val memory = Memory()
         val id = "com.shop:id/tt_splash_skip_btn"
-        launch(SplashScreen(mutableListOf(frame(), frame(node("", id = id))), splashMemory = memory))
+        launch(SplashScreen(mutableListOf(frame(), frame(node(" ", id = id))), splashMemory = memory))
         assertEquals(listOf(id), memory.ids("com.shop"))
-        val next = SplashScreen(mutableListOf(frame(node("", id = id))), splashMemory = memory)
+        val next = SplashScreen(mutableListOf(frame(node(" ", id = id))), splashMemory = memory)
         launch(next)
         assertEquals(listOf(id), next.asked.first())
     }
 
     @Test fun aTapThatLandsInAnotherAppIsNotRemembered() = runTest {
         val memory = Memory()
-        val s = SplashScreen(mutableListOf(frame(node("跳过", id = "com.shop:id/ad_banner"))), splashMemory = memory)
+        val s = SplashScreen(mutableListOf(frame(node("Skipped", id = "com.shop:id/ad_banner"))), splashMemory = memory)
         // 点完到了别的 App(点到的是广告本身)
         launch(object : ScreenPort by s {
             var tapped = false
@@ -187,7 +187,7 @@ class SplashAdTest {
         val start = testScheduler.currentTime
         backgroundScope.launch { kotlinx.coroutines.delay(60); changes.emit(Unit) }
         wake.next(1_000)
-        // 60 毫秒时界面变了就醒,不等满一秒(醒来后可能再补一小段最短间隔)
+        // 60 毫秒时界面变了就醒,不等满一秒(醒来后可能再补一Small段最短Interval)
         assertTrue(testScheduler.currentTime - start <= 60 + SplashAdSkipper.MIN_GAP_MS)
         wake.close()
     }

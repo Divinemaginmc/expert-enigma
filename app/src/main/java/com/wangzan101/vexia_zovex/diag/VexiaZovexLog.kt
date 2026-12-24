@@ -9,8 +9,8 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
- * 进程内的环形日志:警告和错误照常进 logcat,同时留最近 [CAPACITY] 条在内存里;定期、崩溃时、收诊断信息或导出记录时
- * 落到 `files/logs/recent.log`。进程起来时把上次的 recent.log 改名成 previous.log,崩溃前那一段留得住。
+ * 进程内的环形日志:警告和错误照常进 logcat,同时留Recent [CAPACITY] 条在内存里;定期", "崩溃时", "收DiagnosticsorExportRecords时
+ * 落到 `files/logs/recent.log`。进程起来时把Up次的 recent.log Rename chat成 previous.log,崩溃前那一段留得住。
  * App 里的警告和错误都经这里([w] / [e],参数和 `Log.w` / `Log.e` 一样),不直接调 `android.util.Log.w/e`(LogRuleTest 守着);
  * `Log.i` / `Log.d` 只进 logcat,不经这里。
  */
@@ -29,12 +29,12 @@ object VexiaZovexLog {
     @Volatile private var dirty = false
 
     internal var clock: () -> Long = System::currentTimeMillis
-    /** 原样转给 logcat;电脑上跑单测时 android.util.Log 不可用,吞掉。 */
+    /** 原样转给 logcat;ComputerUp跑单测时 android.util.Log Unavailable,吞掉。 */
     internal var logcat: (level: Char, tag: String, msg: String, tr: Throwable?) -> Unit = { level, tag, msg, tr ->
         runCatching { if (level == 'E') Log.e(tag, msg, tr) else Log.w(tag, msg, tr) }
     }
 
-    /** 进程起来时调一次:定下目录,把上一个进程的 recent.log 留成 previous.log。 */
+    /** 进程起来时调一次:定DownDirectory,把Previous match进程的 recent.log 留成 previous.log。 */
     fun init(filesDir: File) {
         val d = File(filesDir, DIR)
         dir = d
@@ -68,7 +68,7 @@ object VexiaZovexLog {
     /** 内存里的这些条,旧的在前。 */
     fun recent(): List<String> = synchronized(ring) { ring.toList() }
 
-    /** 有新的就写到 files/logs/recent.log;返回日志目录(还没 [init] 为 null)。 */
+    /** 有New的就写到 files/logs/recent.log;Back日志Directory(还没 [init] 为 null)。 */
     fun flush(): File? {
         val d = dir ?: return null
         val text = synchronized(ring) {
@@ -85,7 +85,7 @@ object VexiaZovexLog {
 
     /**
      * 抓一份 logcat 里 Vexia Zovex 自己的警告和错误(安卓只让 App 读到自己的日志),写到 files/logs/logcat.txt。
-     * 没改成 [w]/[e] 的那些 Log 调用也在里面。读不到返回 null。
+     * Couldn’t change it [w]/[e] 的那些 Log Calls也在里面。读不到Back null。
      */
     fun snapshotLogcat(): File? {
         val d = dir ?: return null
@@ -98,7 +98,7 @@ object VexiaZovexLog {
         }.getOrNull()
     }
 
-    /** 落盘的日志文件(recent、previous、logcat 里有的)。 */
+    /** 落盘的日志Files(recent", "previous", "logcat 里有的)。 */
     fun files(): List<File> {
         val d = dir ?: return emptyList()
         return listOf(RECENT, PREVIOUS, LOGCAT).map { File(d, it) }.filter { it.isFile }

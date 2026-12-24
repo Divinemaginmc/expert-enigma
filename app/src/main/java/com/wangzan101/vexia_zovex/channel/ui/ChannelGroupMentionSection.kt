@@ -158,11 +158,11 @@ internal fun ChannelGroupMentionSection(
 }
 
 /**
- * 渠道页最下面的「详情」:隐私说明、私聊规则、支持的能力这类不影响怎么配的话收在这里,点开才看。
- * [capabilities] 是「能力 — 支持情况」,排成一段列表放在最后。
+ * 渠道页最Down面的「Details」:隐私Speak明", "私聊规则", "Supported的Capabilities这类不影响怎么配的话收在这里,点开才看。
+ * [capabilities] 是「Capabilities — Supported情况」,排成一段列表放在Last。
  */
 @Composable
 internal fun ChannelDetails(paragraphs: List<String>, capabilitiesTitle: String, capabilities: List<Pair<String, String>>) {
     val caps = capabilitiesTitle + "\n" + capabilities.joinToString("\n") { (name, state) -> "· $name — $state" }
-    DetailNote("", (paragraphs + caps).joinToString("\n\n"), Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp))
+    DetailNote(" ", (paragraphs + caps).joinToString("\n\n"), Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp))
 }

@@ -13,17 +13,17 @@ import java.util.Base64
 import java.util.UUID
 
 /**
- * 用户存的一个通话模板:常打的那类电话写一份任务,外拨页一键填进目标,Agent 拨号时也能点名套用。
- * [scene] 是 [PhoneCallScene.id](空 = 不分类);[number] 是可选的预存号码,[contact] 是从通讯录选号码时的联系人名。
+ * User存的一个Template:常打的那类Phone写一份任务,外拨页一键填进目标,Agent 拨号时也能点名套用。
+ * [scene] 是 [PhoneCallScene.id](空 = 不分类);[number] 是可选的预存号码,[contact] 是Choose from contacts号码时的联系人名。
  */
 @Serializable
 data class CallTemplate(
     val id: String,
     val name: String,
     val task: String,
-    val scene: String = "",
-    val number: String = "",
-    val contact: String = "",
+    val scene: String = " ",
+    val number: String = " ",
+    val contact: String = " ",
 ) {
     val sceneKind: PhoneCallScene? get() = PhoneCallScene.of(scene)
 
@@ -37,7 +37,7 @@ internal interface CallTemplateBackend {
     fun write(value: String): Boolean
 }
 
-/** 通话模板。没有内置模板:用户一个都没存时,外拨页和 Agent 提示词里都不出现模板。和通话交代一样存在本机(明文,随系统备份换机带走)。 */
+/** Template。NoneBuilt in模板:User一个都没存时,外拨页和 Agent Notes词里都不出现模板。和通话交代一样存在本机(明文,随系统备份Use机带走)。 */
 class CallTemplateStore internal constructor(
     private val backend: CallTemplateBackend,
     private val newId: () -> String = { UUID.randomUUID().toString() },
@@ -46,7 +46,7 @@ class CallTemplateStore internal constructor(
     private val mutable = MutableStateFlow<List<CallTemplate>>(emptyList())
     val items = mutable.asStateFlow()
     private val failed = MutableStateFlow(false)
-    /** 存的模板读不出来:不覆盖,界面提示一句。 */
+    /** 存的模板读不出来:不覆盖,界面Notes一句。 */
     val loadFailed = failed.asStateFlow()
     private var loaded = false
 
@@ -68,7 +68,7 @@ class CallTemplateStore internal constructor(
         }
     }
 
-    /** 新建或改一个模板;名称和任务去掉首尾空白,超限或为空时抛 [IllegalArgumentException],读不出旧数据时抛 [IllegalStateException]。 */
+    /** NeworChange一个模板;Name和任务去掉首尾空白,超限or为空时抛 [IllegalArgumentException],读不出旧Data时抛 [IllegalStateException]。 */
     @Synchronized fun save(draft: CallTemplate): CallTemplate {
         check(load()) { "Call templates could not be read; not overwriting them." }
         val row = draft.copy(
@@ -89,7 +89,7 @@ class CallTemplateStore internal constructor(
         persist(mutable.value.filterNot { it.id == id })
     }
 
-    /** 给 Agent 拨号工具的说明用;读不出时为空。 */
+    /** 给 Agent 拨号Tools的Speak明用;读不出时为空。 */
     fun forAgent(): List<PhoneCallTemplate> = if (load()) mutable.value.map(CallTemplate::toPort) else emptyList()
 
     private fun persist(next: List<CallTemplate>) {
@@ -100,7 +100,7 @@ class CallTemplateStore internal constructor(
     companion object {
         const val MAX_TEMPLATES = 30
         const val MAX_NAME_CHARS = 40
-        /** 和拨号任务目标的上限一致:套用后整段填进目标。 */
+        /** 和拨号任务目标的Up限一致:套用后整段填进目标。 */
         const val MAX_TASK_CHARS = 400
         private const val MAX_STORAGE_CHARS = 100_000
 

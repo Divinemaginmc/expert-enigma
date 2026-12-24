@@ -11,7 +11,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.util.Locale
 
-/** 列模型失败的原因:按失败类型取当前界面语言的资源,不用 [ListFailure] 自带的中文。 */
+/** Couldn’t list models的原因:按Error类型取Current界面Language的资源,None [ListFailure] 自带的Chinese。 */
 class ModelsCopyListFailureTest {
     @get:Rule val english = EnglishTexts()
 
@@ -25,7 +25,7 @@ class ModelsCopyListFailureTest {
         "values-tr" to Locale.forLanguageTag("tr"),
         "values-ar" to Locale.forLanguageTag("ar"),
         "values-fa" to Locale.forLanguageTag("fa"),
-        // 印尼语的资源文件夹沿用安卓的旧语言代码 in
+        // 印尼语的资源Device folders沿用安卓的旧Language代码 in
         "values-in" to Locale.forLanguageTag("id"),
         "values-vi" to Locale.forLanguageTag("vi"),
     )
@@ -44,12 +44,12 @@ class ModelsCopyListFailureTest {
 
     @Test fun detailFollowsTheReason() {
         assertEquals("The API key is invalid or has no permission(401)", ModelsCopy.listFailure(ModelListResult.Failed(ListFailure.Auth, "401")))
-        assertEquals("Too many requests, try again later", ModelsCopy.listFailure(ModelListResult.Failed(ListFailure.RateLimited, "")))
+        assertEquals("Too many requests, try again later", ModelsCopy.listFailure(ModelListResult.Failed(ListFailure.RateLimited, " ")))
     }
 
-    /** 新增的 7 条在简体中文里和 core 自带的文字逐字一致(标点也算),中文界面看不出这次改动。 */
+    /** New增的 7 条在简体Chinese里和 core 自带的Text逐字一致(标点也算),Chinese界面看不出这次Change动。 */
     @Test fun chineseKeepsTheCoreWording() {
-        withTexts(ResFileTexts.chinese) {
+        withTexts(ResFileTexts.english) {
             for (reason in listOf(ListFailure.Auth, ListFailure.Quota, ListFailure.RateLimited, ListFailure.Network,
                 ListFailure.NotSupported, ListFailure.Server, ListFailure.BadResponse)) {
                 assertEquals(reason.name, reason.text, ModelsCopy.listFailure(ModelListResult.Failed(reason)))
@@ -58,7 +58,7 @@ class ModelsCopyListFailureTest {
         }
     }
 
-    /** 日语本来就用汉字,只查它不再是 core 的原文。 */
+    /** Japanese本来就用汉字,只查它不再是 core 的原文。 */
     @Test fun otherLanguagesDoNotShowTheChineseOriginal() {
         val folders = others + ("values-ja" to Locale.JAPANESE) + ("values-b+zh+Hant" to Locale.TRADITIONAL_CHINESE)
         for ((folder, locale) in folders) {

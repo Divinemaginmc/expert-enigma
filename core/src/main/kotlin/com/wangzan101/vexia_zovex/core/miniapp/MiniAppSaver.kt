@@ -9,15 +9,15 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import java.time.ZoneId
 
-/** 试跑新版界面（设计稿 §11.3 第 4 步）：返回脚本错误、桥调用失败等的原文，空列表即没问题。 */
+/** 试跑New版界面（设计稿 §11.3 第 4 步）：BackScript错误", "桥CallsError等的原文，空列表即没问题。 */
 fun interface UiProbe {
     suspend fun probe(manifest: MiniAppManifest, files: Map<String, ByteArray>): List<String>
 }
 
 /**
- * miniapp_save 的一次保存。[id] 为 null 是新建：要整份 [manifest]，[files] 全是 content；
- * 改已有的要 [baseVersion] 等于当前版本，清单给整份、给 [manifestPatch] 或都不给（只改界面）。
- * app.json 只能经清单改，不能出现在 [files] 里。[conversationId] 只在新建时记成绑定的对话。
+ * miniapp_save 的一次Save。[id] 为 null 是New：要整份 [manifest]，[files] 全是 content；
+ * Change已有的要 [baseVersion] 等于CurrentVersions，清单给整份", "给 [manifestPatch] or都不给（只Change界面）。
+ * app.json 只能经清单Change，不能出Now [files] 里。[conversationId] 只在New时记成绑定的Conversations。
  */
 data class SaveRequest(
     val id: String?,
@@ -32,28 +32,28 @@ data class SaveRequest(
 )
 
 sealed interface SaveOutcome {
-    /** 建好或存成了新版本；[steps] 是做了的迁移，每步一句英文，没迁移为空。 */
+    /** 建OKor存成了NewVersions；[steps] 是做了的迁移，每步一句英文，没迁移为空。 */
     data class Saved(val entry: MiniAppEntry, val created: Boolean, val steps: List<String>) : SaveOutcome
 
-    /** 请求本身或清单有错，逐条英文原话（补丁、清单检查的消息原样转出）。 */
+    /** 请求本身or清单有错，逐条英文原话（补丁", "清单检查的Messages原样转出）。 */
     data class Invalid(val issues: List<String>) : SaveOutcome
 
-    /** 会丢数据：先用 ask_user 问过用户，再带 confirmDestructive 重存。 */
+    /** 会丢Data：先用 ask_user 问过User，再带 confirmDestructive 重存。 */
     data class NeedsConfirm(val destructive: List<Destructive>) : SaveOutcome
 
-    /** baseVersion 对不上：中途被别处改过，让模型重新 open。 */
+    /** baseVersion 对不Up：Medium途被别处Change过，让Model重New open。 */
     data class Conflict(val current: Int) : SaveOutcome
 
-    /** 试跑出错，没生成新版本。 */
+    /** 试跑Error，没GenerateNewVersions。 */
     data class ProbeFailed(val errors: List<String>) : SaveOutcome
 }
 
 /**
- * 保存流程（设计稿 §11.1、§11.3）：合成新清单与新文件 → [ManifestCheck] → [SchemaDiff.plan] →
- * 会丢数据且没确认就停 → 试跑 → [MiniAppStore.create] 或 [MiniAppStore.commit]（快照、迁移、写版本都在存储里）。
- * 迁移缺省值里的本地时间按 [zone] 解释。
- * 已有的小应用换了当前版本（存了新版本、回退成功）后调 [onVersionChanged]（app 侧据此按新清单重排数据来源）；
- * 它抛出只算它自己的：版本已经换了，结果照旧返回。
+ * Save流程（设计稿 §11.1", "§11.3）：合成New清单与NewFiles → [ManifestCheck] → [SchemaDiff.plan] →
+ * 会丢Data且没确认就停 → 试跑 → [MiniAppStore.create] or [MiniAppStore.commit]（Fast照", "迁移", "写Versions都在存储里）。
+ * 迁移缺省Value里的本地Time按 [zone] 解释。
+ * 已有的Mini appsUse了CurrentVersions（存了NewVersions", "回退OK）后调 [onVersionChanged]（app 侧据此按New清单重排Data source）；
+ * 它抛出只算它自己的：Versions已经Use了，结果照旧Back。
  */
 class MiniAppSaver(
     private val store: MiniAppStore,
@@ -61,8 +61,8 @@ class MiniAppSaver(
     private val zone: ZoneId = ZoneId.systemDefault(),
     private val onVersionChanged: (id: String) -> Unit = {},
 ) {
-    // 一次只存一个：两次保存都按同一个 baseVersion 算迁移、先后提交，第二次的迁移会作用在已经变了的库上。
-    // 回退也拿这把锁：不然试跑后核对版本和提交之间回退进来，迁移就作用在回退后的库上
+    // 一次只存一个：两次Save都按同一个 baseVersion 算迁移", "先后Submit，第二次的迁移会作用在已经变了的库Up。
+    // 回退也拿这把锁：不然试跑后核对Versions和Submit之间回退进来，迁移就作用在回退后的库Up
     private val mutex = Mutex()
 
     suspend fun save(req: SaveRequest): SaveOutcome = mutex.withLock {
@@ -71,9 +71,9 @@ class MiniAppSaver(
     }
 
     /**
-     * 装一个导入的包（设计稿 §12.2 第 3 步）：和新建走同一条路——路径检查、[ManifestCheck]（含文件在不在）、试跑、
-     * [MiniAppStore.create]；不绑对话。文件按字节收（[FileChange] 只装得下文字，图标这类二进制文件走它会坏掉）。
-     * 清单的绑定项由调用方先清掉。
+     * 装一个ImportedPackage（设计稿 §12.2 第 3 步）：和New走同一条路——路径检查", "[ManifestCheck]（含Files在不在）", "试跑", "
+     * [MiniAppStore.create]；不绑Conversations。Files按字节收（[FileChange] 只装得DownText，图标这类二进制Files走它会坏掉）。
+     * 清单的绑定项由Calls方先清掉。
      */
     suspend fun install(m: MiniAppManifest, files: Map<String, ByteArray>, origin: AppOrigin, note: String): SaveOutcome = mutex.withLock {
         files.keys.firstNotNullOfOrNull { p -> MiniAppStore.pathIssue(p)?.let { "files: bad path \"$p\": $it" } }
@@ -81,19 +81,19 @@ class MiniAppSaver(
         createChecked(m, files, origin, conversationId = null, note = note)
     }
 
-    /** 回到第 [version] 版（[MiniAppStore.rollback]），和保存排队：正在存的那次存完才回退。 */
+    /** 回到第 [version] 版（[MiniAppStore.rollback]），和SaveQueue：正在存的那次存完才回退。 */
     suspend fun rollback(id: String, version: Int, useSnapshot: Boolean): RollbackResult = mutex.withLock {
         store.rollback(id, version, useSnapshot).also { if (it == RollbackResult.Done) versionChanged(id) }
     }
 
-    /** 在锁里调：下一次保存或回退要等数据来源对齐了这一版。 */
+    /** 在锁里调：Down一次Saveor回退要等Data source对齐了这一版。 */
     private fun versionChanged(id: String) {
         try {
             onVersionChanged(id)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            // 由回调自己记日志；版本已经换了，不能报成没换
+            // 由回调自己记日志；Versions已经Use了，不能报成没Use
         }
     }
 
@@ -107,7 +107,7 @@ class MiniAppSaver(
         return createChecked(m, files, req.origin, req.conversationId, req.note)
     }
 
-    /** 新建和导入共用：清单检查 → 试跑 → 建。 */
+    /** New和Import共用：清单检查 → 试跑 → 建。 */
     private suspend fun createChecked(
         m: MiniAppManifest,
         files: Map<String, ByteArray>,
@@ -122,7 +122,7 @@ class MiniAppSaver(
     }
 
     private suspend fun edit(id: String, req: SaveRequest): SaveOutcome {
-        val entryAtStart = store.entry(id) ?: return invalid("id: no mini app \"$id\"")
+        val entryAtStart = store.entry(id) ?: return invalid("id: no mini app \"$id\" ")
         val current = entryAtStart.version
         if (req.baseVersion != current) return SaveOutcome.Conflict(current)
         val old = store.manifest(id, current).copy(name = entryAtStart.name)
@@ -132,7 +132,7 @@ class MiniAppSaver(
                 val base = MiniAppJson.encodeToJsonElement(MiniAppManifest.serializer(), old).jsonObject
                 PackagePatch.manifest(base, req.manifestPatch).getOrElse { return invalid(it) }
             }
-            // 都不给：只改界面，清单照旧
+            // 都不给：只Change界面，清单照旧
             else -> null to emptyList()
         }
         val m = if (json == null) old else decode(json).getOrElse { return invalid(it) }
@@ -148,23 +148,23 @@ class MiniAppSaver(
         }
         if (plan.destructive.isNotEmpty() && !req.confirmDestructive) return SaveOutcome.NeedsConfirm(plan.destructive)
         probe.probe(m, files).ifNotEmpty { return SaveOutcome.ProbeFailed(it) }
-        // 试跑那几秒里用户可能在版本列表里回退过：迁移是按旧版本算的，版本变了就不能用
-        val now = store.entry(id)?.version ?: return invalid("id: no mini app \"$id\"")
+        // 试跑那几秒里User可能在Versions列表里回退过：迁移是按旧Versions算的，Versions变了就不能用
+        val now = store.entry(id)?.version ?: return invalid("id: no mini app \"$id\" ")
         if (now != current) return SaveOutcome.Conflict(now)
         val entry = store.commit(id, m, files, plan, req.note, zone)
         versionChanged(id)
         return SaveOutcome.Saved(entry, created = false, steps = plan.steps.map(::describe))
     }
 
-    /** 和新建、修改都有关的请求形状问题；null 表示没问题。 */
+    /** 和New", "修Change都有关的请求形状问题；null 表示没问题。 */
     private fun requestIssue(req: SaveRequest): String? {
         if (req.manifest != null && req.manifestPatch != null) return "give either manifest or manifestPatch, not both"
         if (req.files.any { it.path == APP_JSON }) return "files: app.json must be changed through manifest or manifestPatch"
-        // 路径在试跑前就要查：试跑会把文件写到临时目录里
+        // 路径在试跑前就要查：试跑会把Files写到临时Directory里
         return req.files.firstNotNullOfOrNull { c -> MiniAppStore.pathIssue(c.path)?.let { "files: bad path \"${c.path}\": $it" } }
     }
 
-    /** 清单的 JSON 转成 [MiniAppManifest]；失败消息只留第一行（kotlinx 后面附的「改 Json 配置」之类的提示对模型没用）。 */
+    /** 清单的 JSON 转成 [MiniAppManifest]；ErrorMessages只留第一行（kotlinx 后面附的「Change Json Configuring」之类的Notes对Model没用）。 */
     private fun decode(json: JsonObject): Result<MiniAppManifest> = try {
         Result.success(MiniAppJson.decodeFromJsonElement(MiniAppManifest.serializer(), json))
     } catch (e: SerializationException) {
@@ -182,14 +182,14 @@ class MiniAppSaver(
     private companion object {
         const val APP_JSON = "app.json"
 
-        /** 一步迁移的英文说明。 */
+        /** 一步迁移的英文Speak明。 */
         fun describe(step: SchemaStep): String = when (step) {
             is SchemaStep.AddTable -> "add table ${step.name}"
             is SchemaStep.AddColumn -> "add column ${step.table}.${step.column}"
             is SchemaStep.DropTable -> "drop table ${step.name}"
             is SchemaStep.Rebuild -> {
                 val details = step.renames.map { (from, to) -> "rename $from→$to" } + step.dropped.map { "drop $it" }
-                "rebuild table ${step.table}" + if (details.isEmpty()) "" else details.joinToString("; ", " (", ")")
+                "rebuild table ${step.table}" + if (details.isEmpty()) " " else details.joinToString("; ", " (", ")")
             }
         }
     }

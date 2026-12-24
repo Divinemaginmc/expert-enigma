@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
-/** 设置子页的返回:回到进入时的那一层,而不是直接跳回设置首页。 */
+/** Settings子页的Back:回到进入时的那一层,而不是直接跳回Settings首页。 */
 @RunWith(AndroidJUnit4::class)
 class SettingsBackTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -32,7 +32,7 @@ class SettingsBackTest {
 
     private val status = SystemStatus(34, BuiltinShellStatus.Running, AccessibilityState.On, notificationsAllowed = true)
 
-    /** [openPage] 是从别处直接打开的子页,比如侧栏的「常用任务」打开 [SettingsPage.Recommendations]。 */
+    /** [openPage] 是从别处直接Open的子页,比如Sidebar的「Saved tasks」Open [SettingsPage.Recommendations]。 */
     private fun settings(openPage: SettingsPage? = null) {
         val store = ProviderStore(tmp.root, TrivialCipher())
         compose.setContent {
@@ -40,7 +40,7 @@ class SettingsBackTest {
         }
     }
 
-    /** 点一行:同名的组标题没有点击动作,跳过它。 */
+    /** 点一行:同名的组TitleNoneTap动作,Skipped它。 */
     private fun open(text: String) {
         compose.onNode(hasText(text) and hasClickAction()).performScrollTo().performClick()
     }
@@ -48,23 +48,23 @@ class SettingsBackTest {
     @Test
     fun pluginBackReturnsToAdvanced() {
         settings()
-        open("高级")
-        open("插件")
-        compose.onNodeWithText("安装插件").assertIsDisplayed()
+        open("Advanced")
+        open("Plugins")
+        compose.onNodeWithText("Install plugin").assertIsDisplayed()
 
         Espresso.pressBack()
-        compose.onNodeWithText("安装插件").assertDoesNotExist()
-        compose.onNodeWithText("高级").assertIsDisplayed()
+        compose.onNodeWithText("Install plugin").assertDoesNotExist()
+        compose.onNodeWithText("Advanced").assertIsDisplayed()
     }
 
     @Test
     fun screenOffSettingsLiveInPhoneOpsOnly() {
-        // 熄屏和锁屏时(自动解锁、电池、精确闹钟)在手机操作里
+        // Screen off and locked(Automatic解锁", "电池", "Exact alarms)在Phone control里
         settings(openPage = SettingsPage.PhoneOps)
-        compose.onNodeWithText("熄屏和锁屏时").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("亮屏和解锁").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Screen off and locked").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Wake and unlock").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("电池用量").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("精确闹钟").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Exact alarms").performScrollTo().assertIsDisplayed()
     }
 
 

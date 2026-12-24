@@ -2,29 +2,29 @@ package com.wangzan101.vexia_zovex.core.learn.memory
 
 import com.wangzan101.vexia_zovex.core.model.TokenEstimate
 
-/** [message] 为 null 表示这次没有记忆可带;[usedIds] 是块里实际列出的条目,顺序同列表。 */
+/** [message] 为 null 表示这次NoneMemory可带;[usedIds] 是块里实际列出的条目,顺序同列表。 */
 data class MemoryBlock(val message: String?, val usedIds: List<String>)
 
 /**
- * 每个任务的记忆块:作为一条用户消息放在对话上文之后、任务原文之前。
+ * 每个任务的Memory块:作为一条UserMessages放在ConversationsUp文之后", "任务原文之前。
  *
  * 两种给法:
- * - [Mode.Relevant]:置顶的 + 过阈值的检索结果(已批准的做法单列且有上限),总长受 [MAX_TOKENS] 约束。记忆多的老做法。
- * - [Mode.Full]:一条不落全给(做法仍受 [MAX_PROCEDURES] 约束),总长受 [FULL_MAX_TOKENS] 约束。
+ * - [Mode.Relevant]:Pin的 + 过阈Value的检索结果(已批准的How-tos单列且有Up限),总长受 [MAX_TOKENS] 约束。Memory多的老How-tos。
+ * - [Mode.Full]:一条不落全给(How-tos仍受 [MAX_PROCEDURES] 约束),总长受 [FULL_MAX_TOKENS] 约束。
  *
- * 产品的默认是 [Mode.Auto]:记忆加起来没超过 [FULL_MAX_TOKENS] 就全量注入(做法也全给),超了才退回检索。
- * 记忆本来就不多(几十条、几千字),而现在的模型上下文动辄几十万;全量注入不会漏,
- * 前缀还固定,命中上下文缓存后比"每次检索出来的都不一样"更便宜。
- * 但记忆涨到几万字以后全塞会把上下文吃光,所以保留检索这条退路。
+ * 产品的Default是 [Mode.Auto]:Memory加起来没超过 [FULL_MAX_TOKENS] 就全量注入(How-tos也全给),超了才退回检索。
+ * Memory本来就不多(几十条", "几千字),而Now的ModelContext动辄几十万;全量注入不会漏,
+ * 前缀还固定,命MediumContext缓存后比"每次检索出来的都不一样"更便宜。
+ * 但Memory涨到几万字以后全塞会把Context吃光,所以保留检索这条退路。
  */
 object MemoryContext {
     const val MAX_TOKENS = 800
-    /** 全量注入的总上限;超过就说明该退回检索了(见 [Mode.Auto])。 */
+    /** 全量注入的总Up限;超过就Speak明该退回检索了(见 [Mode.Auto])。 */
     const val FULL_MAX_TOKENS = 4_000
-    /** 上下文窗口大时全量注入能放得更多;最少仍是 [FULL_MAX_TOKENS],最多 [FULL_CAP_TOKENS]。 */
+    /** Context窗口Large时全量注入能放得More;最少仍是 [FULL_MAX_TOKENS],最多 [FULL_CAP_TOKENS]。 */
     const val FULL_CAP_TOKENS = 32_000
 
-    /** 全量注入的上限跟着主模型窗口走:窗口的 1/16,夹在 [FULL_MAX_TOKENS] 与 [FULL_CAP_TOKENS] 之间;窗口未知(≤0)按最小值。 */
+    /** 全量注入的Up限跟着Main model窗口走:窗口的 1/16,夹在 [FULL_MAX_TOKENS] 与 [FULL_CAP_TOKENS] 之间;窗口Unknown(≤0)按最SmallValue。 */
     fun fullBudget(contextTokens: Int?): Int =
         ((contextTokens ?: 0) / 16).coerceIn(FULL_MAX_TOKENS, FULL_CAP_TOKENS)
     const val MAX_PINNED = 5
@@ -32,7 +32,7 @@ object MemoryContext {
     const val MAX_PROCEDURES = 3
     const val MIN_SCORE = 0.5
 
-    /** [Relevant]:只带置顶与检索到的;[Full]:全量(超预算时丢最旧的);[Auto]:能全量就全量,否则退回 [Relevant]。 */
+    /** [Relevant]:只带Pin与检索到的;[Full]:全量(超预算时丢最旧的);[Auto]:能全量就全量,否则退回 [Relevant]。 */
     enum class Mode { Relevant, Full, Auto }
 
     private const val FACTS_HEADER = "Memories about the user (things the user told you; may be out of date; when they conflict with what the user says now, follow what they say now):"
@@ -41,8 +41,8 @@ object MemoryContext {
     private const val PROCEDURES_HEADER = "Ways of doing things the user approved (when they conflict with what the user says now, follow what they say now):"
 
     /**
-     * [rewrite]:做法里提到的旧工具名换成现在的(见 LegacyNames.rewrite);默认原样。
-     * [mode] 默认保持老的检索行为;产品路径(AgentLoop)显式传 [Mode.Auto]。
+     * [rewrite]:How-tos里提到的旧Tools名Use成Now的(见 LegacyNames.rewrite);Default原样。
+     * [mode] Default保持老的检索行为;产品路径(AgentLoop)显式传 [Mode.Auto]。
      */
     fun build(
         items: List<MemoryItem>,
@@ -50,21 +50,21 @@ object MemoryContext {
         lastUserTurn: String?,
         rewrite: (String) -> String = { it },
         mode: Mode = Mode.Relevant,
-        /** 主模型上下文窗口(token);决定全量注入的上限,见 [fullBudget]。 */
+        /** Main modelContext窗口(token);决定全量注入的Up限,见 [fullBudget]。 */
         contextTokens: Int? = null,
     ): MemoryBlock {
         val fullMax = fullBudget(contextTokens)
         val active = items.filter { it.status == MemoryStatus.active }
         if (active.isEmpty()) return MemoryBlock(null, emptyList())
         if (mode == Mode.Full) full(active, rewrite, fullMax)?.let { return it }
-        // Auto:装得下就一条不落全给;装不下(记忆已经很多)退回检索,不硬塞几万字进上下文
+        // Auto:装得Down就一条不落全给;装不Down(Memory已经很多)退回检索,不硬塞几万字进Context
         if (mode == Mode.Auto) fullIfFits(active, rewrite, fullMax)?.let { return it }
 
         val query = listOfNotNull(goal, lastUserTurn).joinToString("\n")
         val ranked = MemoryIndex(active).search(query, limit = active.size)
         val score = ranked.associate { it.first.id to it.second }
 
-        // 做法的上限把置顶的也算在内
+        // How-tos的Up限把Pin的也算在内
         var procedures = 0
         fun procedureFits(m: MemoryItem) = m.kind != MemoryKind.procedure || procedures < MAX_PROCEDURES
 
@@ -84,7 +84,7 @@ object MemoryContext {
             relevant += item
         }
 
-        // 保留优先级从高到低:置顶(按分数)在前,相关(按分数)在后;超长从末尾去掉
+        // 保留优先级从High到Low:Pin(按分数)在前,相关(按分数)在后;超长从末尾去掉
         val keep = (pinned + relevant).toMutableList()
         while (keep.isNotEmpty()) {
             val (message, ids) = render(keep, rewrite)
@@ -95,8 +95,8 @@ object MemoryContext {
     }
 
     /**
-     * 全量:置顶的在前,其余按更新时间倒序;做法最多 [MAX_PROCEDURES] 条。
-     * 超 [FULL_MAX_TOKENS] 时先丢最旧的普通条目,再丢做法;全丢光了还超就返回 null(交给检索)。
+     * 全量:Pin的在前,其余按UpdateTime倒序;How-tos最多 [MAX_PROCEDURES] 条。
+     * 超 [FULL_MAX_TOKENS] 时先丢最旧的普通条目,再丢How-tos;全丢光了还超就Back null(交给检索)。
      */
     private fun full(active: List<MemoryItem>, rewrite: (String) -> String, max: Int): MemoryBlock? {
         val (allFacts, allProcedures) = ordered(active)
@@ -111,8 +111,8 @@ object MemoryContext {
     }
 
     /**
-     * 装得下才全量;装不下返回 null,由调用方退回检索。
-     * 做法也一条不落:按更新时间截前几条会丢掉和这次任务相关的那条(截断只在检索里按相关度做)。
+     * 装得Down才全量;装不DownBack null,由Calls方退回检索。
+     * How-tos也一条不落:按UpdateTime截前几条会丢掉和这次任务相关的那条(截断只在检索里按相关度做)。
      */
     private fun fullIfFits(active: List<MemoryItem>, rewrite: (String) -> String, max: Int): MemoryBlock? {
         val (facts, procedures) = ordered(active, maxProcedures = Int.MAX_VALUE)
@@ -132,8 +132,8 @@ object MemoryContext {
         val message = sections.joinToString("\n\n") { (header, list) ->
             header + "\n" + list.withIndex().joinToString("\n") { (i, m) ->
                 "${i + 1}. ${if (m.kind == MemoryKind.procedure) rewrite(m.content) else m.content}" +
-                    // Vexia Zovex 自己归纳出来的那几条不是用户说的:这一段的标题说的是「用户告诉你的」,逐条标出来
-                    if (m.source.type == INFERRED) INFERRED_MARK else ""
+                    // Vexia Zovex 自己归纳出来的那几条不是UserSpeak的:这一段的TitleSpeak的是「User告诉You的」,逐条标出来
+                    if (m.source.type == INFERRED) INFERRED_MARK else " "
             }
         }
         return message to (facts + procedures).map { it.id }

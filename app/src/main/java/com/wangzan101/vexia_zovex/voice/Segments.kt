@@ -1,35 +1,35 @@
 package com.wangzan101.vexia_zovex.voice
 
 /**
- * 按住期间识别服务自己结束一段后重开,把各段拼起来。
- * 中日文段之间直接相连,其他文字(英文等)段之间加一个空格。纯逻辑,不碰系统。
+ * 按住期间Speech inputServer自己Until一段后重开,把各段拼起来。
+ * Medium日文段之间直接相连,OtherText(英文等)段之间加一个空格。纯逻辑,不碰系统。
  */
 class Segments {
-    private var done = ""
-    private var pending = ""
+    private var done = " "
+    private var pending = " "
 
-    /** 当前这一段的中间结果;返回到此刻的全文。 */
+    /** Current这一段的Medium间结果;Back到此刻的全文。 */
     fun partial(text: String): String {
         pending = text.trim()
         return full()
     }
 
-    /** 当前这一段识别完了,[text] 是这一段的最终文字。 */
+    /** Current这一段Speech input完了,[text] 是这一段的最终Text。 */
     fun segmentDone(text: String) {
         done = join(done, text.trim())
-        pending = ""
+        pending = " "
     }
 
-    /** 已完成的各段加上还没完成那段的中间结果;松开后等不到最终结果时就用它。 */
+    /** Done的各段加Up还没Done那段的Medium间结果;松开后等不到最终结果时就用它。 */
     fun full(): String = join(done, pending).trim()
 
     companion object {
-        /** 末尾这么多个字(按码点)还可能被识别服务改掉,界面上画得淡一些。 */
+        /** 末尾这么多个字(按码点)还可能被Speech inputServerChange掉,界面Up画得淡一些。 */
         private const val TAIL = 4
 
         fun split(full: String): SpeechEvent.Partial {
             val n = full.codePointCount(0, full.length)
-            if (n <= TAIL) return SpeechEvent.Partial("", full)
+            if (n <= TAIL) return SpeechEvent.Partial(" ", full)
             val cut = full.offsetByCodePoints(0, n - TAIL)
             return SpeechEvent.Partial(full.substring(0, cut), full.substring(cut))
         }
@@ -41,10 +41,10 @@ class Segments {
             else -> "$a $b"
         }
 
-        /** 紧跟前文、前面不加空格的标点。 */
+        /** 紧跟前文", "前面不加空格的标点。 */
         private const val ATTACHED = ",.!?;:)"
 
-        /** 本身是空白,或属于不用空格分词的文字(汉字、假名及其全角标点)。 */
+        /** 本身是空白,or属于None空格分词的Text(汉字", "假名及其全角标点)。 */
         private fun noSpace(cp: Int): Boolean {
             if (Character.isWhitespace(cp)) return true
             when (Character.UnicodeScript.of(cp)) {

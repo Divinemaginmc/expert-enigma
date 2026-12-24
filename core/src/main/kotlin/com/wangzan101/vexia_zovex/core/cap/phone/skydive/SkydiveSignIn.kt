@@ -19,18 +19,18 @@ import okhttp3.Request
 import java.util.Base64
 
 /**
- * 给 Skydive 用的 ChatGPT 登录。Skydive 没有开放给第三方的接口,这里用 Codex CLI 的公开 OAuth client
- * (和它一样:PKCE、回调固定 `http://localhost:1455/auth/callback`),拿到的是用户自己 ChatGPT 账号的令牌。
- * 和「用 ChatGPT 登录」(官方第三方通道,调模型用)是两份登录,互不影响。
+ * 给 Skydive 用的 ChatGPT Sign in。Skydive None开放给第三方的API type,这里用 Codex CLI 的公开 OAuth client
+ * (和它一样:PKCE", "回调固定 `http://localhost:1455/auth/callback`),拿到的是User自己 ChatGPT Account的令牌。
+ * 和「Sign in with ChatGPT」(官方第三方通道,调Model用)是两份Sign in,互不影响。
  */
 @Serializable
 data class SkydiveAccount(
     val accessToken: String,
-    val refreshToken: String = "",
-    val idToken: String = "",
+    val refreshToken: String = " ",
+    val idToken: String = " ",
     val accountId: String,
-    val email: String = "",
-    val plan: String = "",
+    val email: String = " ",
+    val plan: String = " ",
     val expiresAtMs: Long = 0,
 ) {
     fun toJson(): String = JSON.encodeToString(serializer(), this)
@@ -109,14 +109,14 @@ class SkydiveAuth(
         /** Codex CLI 的公开 client。 */
         const val CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann"
         const val SCOPE = "openid profile email offline_access"
-        /** 这个 client 只认这个回调端口。 */
+        /** 这个 client 只认这个回调Port。 */
         const val CALLBACK_PORT = 1455
     }
 }
 
 /**
- * 走一遍登录:在 1455 上开本机回调 → [openBrowser] 打开授权页 → 等回调 → 换令牌。[page] 给浏览器回的结果页(null 是成功)。
- * 超时、用户没同意、换令牌失败都抛异常;取消照常往外抛。
+ * 走一遍Sign in:在 1455 Up开本机回调 → [openBrowser] OpenGrant页 → 等回调 → Use令牌。[page] 给Browser回的结果页(null 是OK)。
+ * 超时", "User没Approve", "Use令牌Error都抛异常;Cancel照常往外抛。
  */
 suspend fun signInForSkydive(
     auth: SkydiveAuth,
@@ -146,7 +146,7 @@ suspend fun signInForSkydive(
     return outcome!!.getOrThrow()
 }
 
-/** 调用时的令牌:快过期就先刷新;刷新失败要重新登录时清掉并抛 [SkydiveSignInNeeded]。同一时刻只有一个在刷新。 */
+/** 调Time taken的令牌:Fast过期就先Refresh;RefreshError要Sign in again时清掉并抛 [SkydiveSignInNeeded]。同一时刻只有一个在Refresh。 */
 class SkydiveTokens(
     private val auth: SkydiveAuth,
     private val load: () -> SkydiveAccount?,

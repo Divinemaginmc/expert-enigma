@@ -1,23 +1,23 @@
 package com.wangzan101.vexia_zovex.task
 
 import com.wangzan101.vexia_zovex.R
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.i18n.tr
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
 class UnlockFailureLineTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
-    /** 已暂停:原句后补上去哪里重新保存凭据;所有来源都指向「手机操作」同一处。 */
+    /** Paused:原句后补Up去哪里重NewSaveCredentials;所有Source都指向「Phone control」同一处。 */
     @Test
     fun pausedAppendsHowToResume() {
         val base = tr(R.string.device_local_unlock_failed)
         assertEquals(base + " " + tr(R.string.device_local_unlock_paused), unlockFailureLine(paused = true))
     }
 
-    /** 没暂停(占位没落或已清掉)时保持原句,不误导用户去重新保存凭据。 */
+    /** 没Pause(占位没落or已清掉)时保持原句,不误导User去重NewSaveCredentials。 */
     @Test
     fun notPausedKeepsTheOriginalLine() {
         assertEquals(tr(R.string.device_local_unlock_failed), unlockFailureLine(paused = false))

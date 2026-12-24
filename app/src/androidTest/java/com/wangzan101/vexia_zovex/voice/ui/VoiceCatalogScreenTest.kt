@@ -23,7 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
 
-/** 语音模型目录页:系统模型和能力徽章可见,添加/编辑/删除自己的模型可用。 */
+/** Speech modelsDirectory页:系统Model和Capabilities徽章可见,Add/Edit/Delete自己的ModelReady。 */
 @RunWith(AndroidJUnit4::class)
 class VoiceCatalogScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -65,17 +65,17 @@ class VoiceCatalogScreenTest {
         show()
         compose.onNodeWithTag("voice-catalog-add").performClick()
 
-        // 两个必填项都空:各自在字段下方报一次,底部不再重复
+        // 两个必填项都空:各自在字段Down方报一次,底部不再重复
         click("voice-catalog-save-unverified")
         compose.onNodeWithTag("voice-catalog-service-name-error").assertExists()
         compose.onNodeWithTag("voice-catalog-model-id-error").assertExists()
 
-        // 填上账号名称:这一项的红字随之消失,另一项仍然提示
-        compose.onNodeWithTag("voice-catalog-service-name").performTextInput("本地服务")
+        // 填UpAccountName:这一项的红字随之消失,另一项仍然Notes
+        compose.onNodeWithTag("voice-catalog-service-name").performTextInput("本地Server")
         compose.onNodeWithTag("voice-catalog-service-name-error").assertDoesNotExist()
         compose.onNodeWithTag("voice-catalog-model-id-error").assertExists()
 
-        // 再填上模型 ID,全部通过
+        // 再填UpModel ID,All checks passed
         compose.onNodeWithTag("voice-catalog-model-id").performTextInput("test-model")
         click("voice-catalog-save-unverified")
         compose.onNodeWithTag("voice-catalog-model-id-error").assertDoesNotExist()
@@ -97,9 +97,9 @@ class VoiceCatalogScreenTest {
 
         // Add
         compose.onNodeWithTag("voice-catalog-add").performClick()
-        compose.onNodeWithTag("voice-catalog-service-name").performTextInput("本地服务")
+        compose.onNodeWithTag("voice-catalog-service-name").performTextInput("本地Server")
         compose.onNodeWithTag("voice-catalog-model-id").performTextInput(modelId)
-        compose.onNodeWithTag("voice-catalog-display-name").performTextInput("测试模型")
+        compose.onNodeWithTag("voice-catalog-display-name").performTextInput("Test model")
         click("voice-catalog-cap-stt")
         click("voice-catalog-save-unverified")
         compose.onNodeWithTag("voice-model-$modelId").assertExists()
@@ -108,13 +108,13 @@ class VoiceCatalogScreenTest {
         // Edit
         click("voice-model-edit-$modelId")
         compose.onNodeWithTag("voice-catalog-display-name").performTextClearance()
-        compose.onNodeWithTag("voice-catalog-display-name").performTextInput("测试模型X")
+        compose.onNodeWithTag("voice-catalog-display-name").performTextInput("Test modelX")
         click("voice-catalog-save-unverified")
-        compose.onNodeWithText("测试模型X").assertExists()
+        compose.onNodeWithText("Test modelX").assertExists()
 
-        // Delete:确认文案点名该模型并说明不可恢复
+        // Delete:确认文案点名该Model并Speak明不可Restore
         click("voice-model-delete-$modelId")
-        compose.onNodeWithText("将从本机移除「测试模型X」及其全部能力，且无法恢复。").assertExists()
+        compose.onNodeWithText("将从本机Remove「Test modelX」及其AllCapabilities，且None法Restore。").assertExists()
         compose.onNodeWithTag("voice-catalog-delete-confirm").performClick()
         compose.onNodeWithTag("voice-model-$modelId").assertDoesNotExist()
     }

@@ -53,22 +53,22 @@ class PhoneAutomationToolsTest {
         val screen = ScreenSnapshot("p1", "com.example.app", emptyList(), 1080, 2400, windows = listOf(
             UiWindowTree(1, "application", 0, null, "com.example.app", true, true, listOf(
                 UiTreeNode("Row", listOf(0, 100, 999, 200), ref = "@e1", clickable = true, children = listOf(
-                    UiTreeNode("TextView", listOf(30, 110, 600, 180), text = "打开群聊"),
+                    UiTreeNode("TextView", listOf(30, 110, 600, 180), text = "Open群聊"),
                 )),
             )),
         ))
-        val item = PhoneAutomationEngine.find(screen, PhoneAutomationEngine.Query(text = "打开群聊"), 10)["matches"]!!.jsonArray.single().jsonObject
+        val item = PhoneAutomationEngine.find(screen, PhoneAutomationEngine.Query(text = "Open群聊"), 10)["matches"]!!.jsonArray.single().jsonObject
         assertEquals("@e1", item["actionRef"]!!.jsonPrimitive.content)
     }
 
     @Test fun resourceIdMatchResolvesNameFromClickableDescendant() {
-        // do_each 用 resourceId 命中可点容器(tile/列表项),自身无文字、可见文字在子节点上;name 从后代取(和元素表 labelOf 一致),
-        // 供 contentKey 去重;点按另走 ref。标题 + 摘要两个子节点,拼成全名。
+        // do_each 用 resourceId 命Medium可点容器(tile/列表项),自身NoneText", "可见Text在子节点Up;name 从后代取(和元素表 labelOf 一致),
+        // 供 contentKey 去重;点按另走 ref。Title + 摘要两个子节点,拼成全名。
         val screen = ScreenSnapshot("p1", "com.example.app", emptyList(), 1080, 2400, windows = listOf(
             UiWindowTree(1, "application", 0, null, "com.example.app", true, true, listOf(
                 UiTreeNode("LinearLayout", listOf(0, 100, 999, 200), ref = "@t1", clickable = true, resourceId = "id/tile", children = listOf(
                     UiTreeNode("TextView", listOf(30, 110, 600, 180), text = "WLAN"),
-                    UiTreeNode("TextView", listOf(30, 150, 600, 190), text = "已连接"),
+                    UiTreeNode("TextView", listOf(30, 150, 600, 190), text = "Connected"),
                 )),
             )),
         ))
@@ -76,7 +76,7 @@ class PhoneAutomationToolsTest {
         assertEquals(1, found["total"]!!.jsonPrimitive.content.toInt())
         val item = found["matches"]!!.jsonArray.single().jsonObject
         assertEquals("@t1", item["actionRef"]!!.jsonPrimitive.content)
-        assertEquals("WLAN 已连接", item["name"]!!.jsonPrimitive.content)
+        assertEquals("WLAN Connected", item["name"]!!.jsonPrimitive.content)
     }
 
     @Test fun queryDoesNotEncodeImageEvenWhenRunRecordsFrames() = runTest {
@@ -85,7 +85,7 @@ class PhoneAutomationToolsTest {
             override suspend fun snapshot(): ScreenSnapshot = tree()
             override suspend fun screenshotPng(): ByteArray? { screenshots++; return byteArrayOf(1) }
         }
-        val result = toolDispatcher(screen, recordFrames = true).executeRead(Part.ToolCall("q", "phone_query", """{"text":"午餐"}"""))
+        val result = toolDispatcher(screen, recordFrames = true).executeRead(Part.ToolCall("q", "phone_query", " ""{"text":"午餐"}" ""))
         assertEquals("true", result.content["ok"]!!.jsonPrimitive.content)
         assertEquals(0, screenshots)
     }
@@ -111,7 +111,7 @@ class PhoneAutomationToolsTest {
                 })
             }
         }
-        val args = Args(PhoneCollect.def, Json.parseToJsonElement("""{"direction":"down","pages":10}""").jsonObject)
+        val args = Args(PhoneCollect.def, Json.parseToJsonElement(" ""{"direction":"down","pages":10}" "").jsonObject)
         val result = PhoneCollect.execute(args, dispatcher.ctx).content
         assertEquals("no_new_content", result["stoppedBecause"]!!.jsonPrimitive.content)
         assertEquals(5, reads)
@@ -146,7 +146,7 @@ class PhoneAutomationToolsTest {
             }
         }
         val args = Args(PhoneCollect.def, Json.parseToJsonElement(
-            """{"direction":"down","pages":2,"fromY":100,"toY":900}"""
+            " ""{"direction":"down","pages":2,"fromY":100,"toY":900}" ""
         ).jsonObject)
         val result = PhoneCollect.execute(args, dispatcher.ctx).content
 
@@ -178,7 +178,7 @@ class PhoneAutomationToolsTest {
                 })))
             })
         }
-        val args = Args(PhoneCollect.def, Json.parseToJsonElement("""{"direction":"down","pages":1}""").jsonObject)
+        val args = Args(PhoneCollect.def, Json.parseToJsonElement(" ""{"direction":"down","pages":1}" "").jsonObject)
         val result = PhoneCollect.execute(args, dispatcher.ctx).content
         assertTrue(result["text"]!!.jsonPrimitive.content.contains("第一条\n第二条\n第三条"))
     }
@@ -191,21 +191,21 @@ class PhoneAutomationToolsTest {
                 put("readable", false); put("imageReason", "empty_elements")
                 put("elements", JsonArray(emptyList()))
                 put("visibleText", JsonArray(listOf(buildJsonObject {
-                    put("text", "群聊消息正文")
+                    put("text", "群聊Messages正文")
                     put("bounds", JsonArray(listOf(100, 200, 900, 250).map(::JsonPrimitive)))
                 })))
             })
         }
-        val args = Args(PhoneCollect.def, Json.parseToJsonElement("""{"direction":"down","pages":1}""").jsonObject)
+        val args = Args(PhoneCollect.def, Json.parseToJsonElement(" ""{"direction":"down","pages":1}" "").jsonObject)
         val result = PhoneCollect.execute(args, dispatcher.ctx).content
         assertEquals("true", result["ok"]!!.jsonPrimitive.content)
-        assertTrue(result["text"]!!.jsonPrimitive.content.contains("群聊消息正文"))
+        assertTrue(result["text"]!!.jsonPrimitive.content.contains("群聊Messages正文"))
     }
 
     @Test fun collectFallsBackToElementsWhenTreeHasNoText() = runTest {
         val dispatcher = toolDispatcher(FakeScreen())
         dispatcher.ctx.sub = SubActions {
-            // 骨架 tree:只有 role/ref/children,没有 text/bounds(和 UiTreeJson 骨架一致)
+            // 骨架 tree:只有 role/ref/children,None text/bounds(和 UiTreeJson 骨架一致)
             val tree = JsonArray(listOf(buildJsonObject {
                 put("id", 1); put("type", "application"); put("layer", 0)
                 put("nodes", JsonArray(listOf(buildJsonObject {
@@ -226,7 +226,7 @@ class PhoneAutomationToolsTest {
                 put("tree", tree); put("elements", JsonArray(elements))
             })
         }
-        val args = Args(PhoneCollect.def, Json.parseToJsonElement("""{"direction":"down","pages":1}""").jsonObject)
+        val args = Args(PhoneCollect.def, Json.parseToJsonElement(" ""{"direction":"down","pages":1}" "").jsonObject)
         val result = PhoneCollect.execute(args, dispatcher.ctx).content
         assertTrue(result["text"]!!.jsonPrimitive.content.contains("第一条\n第二条"))
     }
@@ -250,7 +250,7 @@ class PhoneAutomationToolsTest {
                 else -> ToolExecution(buildJsonObject { put("ok", true) })
             }
         }
-        val json = """{"commands":[{"op":"tap","targetText":"搜索"},{"op":"tap","targetText":"结果"},{"op":"tap","targetText":"重复"}]}"""
+        val json = " ""{"commands":[{"op":"tap","targetText":"Search"},{"op":"tap","targetText":"结果"},{"op":"tap","targetText":"重复"}]}" ""
         val result = PhoneRun.execute(Args(PhoneRun.def, Json.parseToJsonElement(json).jsonObject), dispatcher.ctx).content
         assertEquals("phone_run_stopped", result["error"]!!.jsonPrimitive.content)
         assertEquals("ambiguous_target", result["reason"]!!.jsonPrimitive.content)
@@ -266,7 +266,7 @@ class PhoneAutomationToolsTest {
             calls += call.name
             ToolExecution(buildJsonObject { put("ok", true) })
         }
-        val json = """{"commands":[{"op":"tap","ref":"@e1","snapshotId":"p1"}]}"""
+        val json = " ""{"commands":[{"op":"tap","ref":"@e1","snapshotId":"p1"}]}" ""
         val result = PhoneRun.execute(Args(PhoneRun.def, Json.parseToJsonElement(json).jsonObject), dispatcher.ctx).content
         assertEquals("true", result["ok"]!!.jsonPrimitive.content)
         assertEquals(0, calls.count { it == "phone_query" })  // 直接给 ref,不按字重找
@@ -293,20 +293,20 @@ class PhoneAutomationToolsTest {
             if (call.name == "phone_run") runCalls += call.argsJson
             ToolExecution(buildJsonObject { put("ok", true) })
         }
-        val json = """{"item":{"resourceId":"id/tile"},"body":[{"op":"tap","targetText":"@item"},{"op":"observe"},{"op":"back"}]}"""
+        val json = " ""{"item":{"resourceId":"id/tile"},"body":[{"op":"tap","targetText":"@item"},{"op":"observe"},{"op":"back"}]}" ""
         val result = DoEach.execute(Args(DoEach.def, Json.parseToJsonElement(json).jsonObject), dispatcher.ctx).content
         assertEquals("true", result["ok"]!!.jsonPrimitive.content)
         assertEquals(2, result["done"]!!.jsonPrimitive.content.toInt())
-        // @item 换成 ref 直点(带 snapshotId),不靠名字回找
+        // @item Use成 ref 直点(带 snapshotId),不靠Name回找
         assertEquals(listOf("@t1", "@t2"), runCalls.map { args ->
             Json.parseToJsonElement(args).jsonObject["commands"]!!.jsonArray[0].jsonObject["ref"]!!.jsonPrimitive.content
         })
     }
 
     @Test fun runHidesNestedTypedTextInRecord() {
-        val redacted = Redactor.args(Verb.PhoneRun, """{"commands":[{"op":"type","text":"秘密"},{"op":"tap","targetText":"发送"}]}""", true)
+        val redacted = Redactor.args(Verb.PhoneRun, " ""{"commands":[{"op":"type","text":"秘密"},{"op":"tap","targetText":"Send"}]}" "", true)
         assertFalse(redacted.contains("秘密"))
-        assertTrue(redacted.contains("发送"))
+        assertTrue(redacted.contains("Send"))
     }
 
     @Test fun findScrollsUntilContentContainsTarget() = runTest {
@@ -323,7 +323,7 @@ class PhoneAutomationToolsTest {
             if (call.name == "phone_scroll") page++
             ToolExecution(buildJsonObject { put("ok", true) })
         }
-        val args = Args(PhoneFind.def, Json.parseToJsonElement("""{"text":"目标","direction":"down"}""").jsonObject)
+        val args = Args(PhoneFind.def, Json.parseToJsonElement(" ""{"text":"目标","direction":"down"}" "").jsonObject)
         val result = PhoneFind.execute(args, dispatcher.ctx).content
         assertEquals("true", result["found"]!!.jsonPrimitive.content)
         assertEquals("2", result["scrolls"]!!.jsonPrimitive.content)
@@ -341,18 +341,18 @@ class PhoneAutomationToolsTest {
             })
         }
         val dispatcher = toolDispatcher(screen)
-        val list = PhoneExtract.execute(Args(PhoneExtract.def, Json.parseToJsonElement("""{"mode":"list"}""").jsonObject), dispatcher.ctx).content
+        val list = PhoneExtract.execute(Args(PhoneExtract.def, Json.parseToJsonElement(" ""{"mode":"list"}" "").jsonObject), dispatcher.ctx).content
         assertEquals("1", list["count"]!!.jsonPrimitive.content)
         assertTrue(list.toString().contains("午餐 350"))
         assertFalse(list.toString().contains("123456"))
-        val form = PhoneExtract.execute(Args(PhoneExtract.def, Json.parseToJsonElement("""{"mode":"form"}""").jsonObject), dispatcher.ctx).content
+        val form = PhoneExtract.execute(Args(PhoneExtract.def, Json.parseToJsonElement(" ""{"mode":"form"}" "").jsonObject), dispatcher.ctx).content
         assertEquals("true", form["items"]!!.jsonArray.single().jsonObject["secret"]!!.jsonPrimitive.content)
         assertFalse(form.toString().contains("123456"))
     }
 
     @Test fun waitUsesScreenConditionAndCommandUsesSystemPort() = runTest {
-        var condition = ""
-        var command = ""
+        var condition = " "
+        var command = " "
         val screen = object : ScreenPort by FakeScreen() {
             override suspend fun waitFor(c: String, value: String?, timeoutMs: Long): Boolean {
                 condition = "$c:$value:$timeoutMs"; return true
@@ -362,13 +362,13 @@ class PhoneAutomationToolsTest {
             }
         }
         val dispatcher = toolDispatcher(screen)
-        val wait = PhoneWait.execute(Args(PhoneWait.def, Json.parseToJsonElement("""{"condition":"appear","value":"完成","timeoutMs":8000}""").jsonObject), dispatcher.ctx)
+        val wait = PhoneWait.execute(Args(PhoneWait.def, Json.parseToJsonElement(" ""{"condition":"appear","value":"Done","timeoutMs":8000}" "").jsonObject), dispatcher.ctx)
         assertEquals("true", wait.content["met"]!!.jsonPrimitive.content)
-        assertEquals("appear:完成:8000", condition)
-        val cmd = PhoneCommand.execute(Args(PhoneCommand.def, Json.parseToJsonElement("""{"command":"pm list packages"}""").jsonObject), dispatcher.ctx)
+        assertEquals("appear:Done:8000", condition)
+        val cmd = PhoneCommand.execute(Args(PhoneCommand.def, Json.parseToJsonElement(" ""{"command":"pm list packages"}" "").jsonObject), dispatcher.ctx)
         assertEquals("pm list packages", command)
         assertTrue(cmd.content["output"]!!.jsonPrimitive.content.contains("shell"))
-        assertFalse(Redactor.args(Verb.PhoneCommand, """{"command":"echo private"}""", false).contains("private"))
+        assertFalse(Redactor.args(Verb.PhoneCommand, " ""{"command":"echo private"}" "", false).contains("private"))
     }
 
     @Test fun gestureConvertsTwoFingerPathsToPixels() = runTest {
@@ -380,7 +380,7 @@ class PhoneAutomationToolsTest {
             }
         }
         val dispatcher = toolDispatcher(screen)
-        val args = Args(PhoneGesture.def, Json.parseToJsonElement("""{"paths":[[[400,500],[200,500]],[[600,500],[800,500]]]}""").jsonObject)
+        val args = Args(PhoneGesture.def, Json.parseToJsonElement(" ""{"paths":[[[400,500],[200,500]],[[600,500],[800,500]]]}" "").jsonObject)
         val result = PhoneGesture.execute(args, dispatcher.ctx)
         assertEquals("true", result.content["ok"]!!.jsonPrimitive.content)
         assertEquals(2, paths.size)
@@ -388,7 +388,7 @@ class PhoneAutomationToolsTest {
     }
 
     @Test fun eventWatchReturnsSeveralNotificationsFromOneSubscription() = runTest {
-        var requested = ""
+        var requested = " "
         val screen = object : ScreenPort by FakeScreen() {
             override suspend fun watchEvents(kind: String, packageName: String?, durationMs: Long, maxEvents: Int): List<ScreenEvent> {
                 requested = "$kind:$packageName:$durationMs:$maxEvents"
@@ -396,7 +396,7 @@ class PhoneAutomationToolsTest {
             }
         }
         val dispatcher = toolDispatcher(screen)
-        val args = Args(PhoneEventTool.def, Json.parseToJsonElement("""{"kind":"notification","mode":"watch","packageName":"com.example.app","timeoutMs":9000,"maxEvents":5}""").jsonObject)
+        val args = Args(PhoneEventTool.def, Json.parseToJsonElement(" ""{"kind":"notification","mode":"watch","packageName":"com.example.app","timeoutMs":9000,"maxEvents":5}" "").jsonObject)
         val result = PhoneEventTool.execute(args, dispatcher.ctx).content
         assertEquals("notification:com.example.app:9000:5", requested)
         assertEquals("2", result["count"]!!.jsonPrimitive.content)

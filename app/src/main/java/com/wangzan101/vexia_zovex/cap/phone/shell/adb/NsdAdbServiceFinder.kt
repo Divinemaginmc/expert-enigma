@@ -14,9 +14,9 @@ import java.net.InetAddress
 import java.net.NetworkInterface
 
 /**
- * 用系统 mDNS(NsdManager)找本机 adbd 公布的端口。只认地址属于本机网卡的结果,
- * 同一局域网里别的手机也会公布同名服务。拿到端口后由调用方连 127.0.0.1。
- * 查到第一个后再多等 [SETTLE_MS] 收齐同时公布的几条(旧的失效记录和新的可能一起回来),逐个解析(旧版系统一次只解析一个)。
+ * 用系统 mDNS(NsdManager)找本机 adbd 公布的Port。只认Address属于本机网卡的结果,
+ * 同一局域网里别的Phone也会公布同名Server。拿到Port后由Calls方连 127.0.0.1。
+ * 查到第一个后再多等 [SETTLE_MS] 收齐同时公布的几条(旧的失效Records和New的可能一起回来),逐个解析(旧版系统一次只解析一个)。
  */
 class NsdAdbServiceFinder(context: Context) : AdbServiceFinder {
     private val nsd = context.applicationContext.getSystemService(NsdManager::class.java)
@@ -53,7 +53,7 @@ class NsdAdbServiceFinder(context: Context) : AdbServiceFinder {
         return ports.toList()
     }
 
-    /** 解析一条服务,是本机的就给出端口;解析失败或不是本机为 null。 */
+    /** 解析一条Server,是本机的就给出Port;解析Erroror不是本机为 null。 */
     private suspend fun resolve(info: NsdServiceInfo): Int? = resolver.resolve { done ->
         val listener = object : NsdManager.ResolveListener {
             override fun onResolveFailed(info: NsdServiceInfo, errorCode: Int) { done.complete(null) }
@@ -93,7 +93,7 @@ internal class NsdPortResolver {
     private var pending: CompletableDeferred<Int?>? = null
 
     suspend fun resolve(resolvePort: suspend (CompletableDeferred<Int?>) -> Int?): Int? = lock.withLock {
-        // 停止发现不会停止解析。给上一条回调一点时间，随后仍要发出新请求。
+        // Stop发现不会Stop解析。给Up一条回调一点Time，随后仍要SendNew请求。
         withTimeoutOrNull(CALLBACK_GRACE_MS) { pending?.join() }
         val result = CompletableDeferred<Int?>()
         pending = result

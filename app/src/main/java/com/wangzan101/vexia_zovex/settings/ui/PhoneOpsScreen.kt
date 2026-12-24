@@ -48,17 +48,17 @@ import com.wangzan101.vexia_zovex.memory.ui.Link
 import com.wangzan101.vexia_zovex.core.cap.phone.OperatingPace
 
 /**
- * 设置 › 手机操作:一页说完,不再分二级页;正常时用不着看的行不常驻。从上往下:
- * - 状态卡:无障碍、内置助手、系统版本合在一起说,就绪写经哪条路连着;有问题写哪里坏了,给和设置首页同一个修复按钮。
- * - 连接方式:一行写在用哪条,点开就地展开几条路——无线调试(写配对状态,点了重新配对)、用电脑启动(点开显示命令)、
- *   Shizuku(点了授权或看教程)、root(手机有 root 才出现)。没连上、或从搜索找无线调试 / Shizuku 进来时默认展开。
- *   Shizuku 不用选:装好并授权就优先用,用不了退回无线调试。断开在系统的无线调试、Shizuku 里做,这里不放。
- * - 做事时:应用访问、文件夹访问、操作节奏;下面一句说口袋模式(一直开着,不给开关)。
- *   付款一律先问,不再有「自主模式」。
- * - 熄屏和锁屏时:见 ScreenOffSetup.kt。
- * - 页底一张卡:自动跳过开屏广告(你自己打开 App 时生效)、兼容性自检。
- * 保持在线那几项(替我打开无障碍、不受省电限制、重启后自动恢复、自动打开无线调试)一直开着,不给开关;
- * 手机数据的权限连上后自动补齐,也不占一行。
+ * Settings › Phone control:一页Speak完,不再分二级页;Works时用不着看的行不常驻。从Up往Down:
+ * - Status卡:None障碍", "Built-in helper", "系统Versions合在一起Speak,就绪写经哪条路连着;有问题写哪里坏了,给和Settings首页同一个修复按钮。
+ * - Connection:一行写In use哪条,点开就地Expand几条路——Wireless debugging(写PairingStatus,点了Pair again)", "Start from a computer(点开Show命令)", "
+ *   Shizuku(点了Grantor看教程)", "root(Phone有 root 才出现)。没连Up", "or从Search找Wireless debugging / Shizuku 进来时DefaultExpand。
+ *   Shizuku None选:装OK并Grant就优先用,用不了退回Wireless debugging。断开在系统的Wireless debugging", "Shizuku 里做,这里不放。
+ * - While working:App access", "Folder access", "Operating pace;Down面一句Speak口袋模式(一直开着,不给开关)。
+ *   Pay一律先问,不再有「Autonomous mode」。
+ * - Screen off and locked:见 ScreenOffSetup.kt。
+ * - 页底一张卡:Skip splash ads(You自己Open app 时Worked)", "Compatibility self-check。
+ * 保持在线那几项(替我Turn on accessibility", "不受省电限制", "重启后AutomaticRestore", "AutomaticTurn on Wireless debugging)一直开着,不给开关;
+ * Phone data的Permissions连Up后Automatic补齐,也不占一行。
  */
 @Composable
 fun PhoneOpsScreen(
@@ -67,35 +67,35 @@ fun PhoneOpsScreen(
     onProblem: (Problem) -> Unit,
     onBack: () -> Unit,
     onRefreshShizuku: () -> Unit = {},
-    /** 无线调试一行:点了重新配对。 */
+    /** Wireless debugging一行:点了Pair again。 */
     onRepair: () -> Unit = {},
     rootPresent: Boolean = false,
-    /** 「用电脑启动」展开后显示的命令和复制。 */
-    usbCommand: String = "",
+    /** 「Start from a computer」Expand后Show的命令和Copy。 */
+    usbCommand: String = " ",
     onCopyUsbCommand: () -> Unit = {},
     onGrantShizuku: () -> Unit = {},
     onOpenShizukuGuide: () -> Unit = {},
     onOpenRoot: () -> Unit = {},
-    /** 「自动跳过开屏广告」:你自己打开 App 时 Vexia Zovex 经无障碍替你点跳过;为空时不显示。 */
+    /** 「Skip splash ads」:You自己Open app 时 Vexia Zovex 经None障碍替You点Skipped;为空时不Show。 */
     splashSkip: Boolean = true,
     onSplashSkip: ((Boolean) -> Unit)? = null,
-    /** 已选的文件夹，传 null 时隐藏入口。 */
+    /** 已选的Device folders，传 null 时Hide入口。 */
     folders: List<String>? = null,
     onOpenFolders: () -> Unit = {},
-    /** 页尾「兼容性自检」:手机操作不好用时来这里跑一遍。 */
+    /** 页尾「Compatibility self-check」:Phone control不OKTime taken来这里跑一遍。 */
     onOpenSelfCheck: () -> Unit = {},
-    /** 「应用访问」一行:禁用了几个 App(0 不写);为空时不显示。 */
+    /** 「App access」一行:禁用了几个 App(0 不写);为空时不Show。 */
     blockedApps: Int? = null,
     onOpenAppAccess: () -> Unit = {},
-    /** 「做事时」里的「自主模式」(默认开):开着时付款、打电话、卸载清空也不先问;为空时不显示。安卓 12 以下也显示(渠道、定时任务照样用得上)。 */
+    /** 「While working」里的「Autonomous mode」(Default开):开着时Pay", "打Phone", "UninstallClear也不先问;为空时不Show。安卓 12 以Down也Show(渠道", "Scheduled task照样用得Up)。 */
     autonomous: Boolean? = null,
     onAutonomous: (Boolean) -> Unit = {},
-    /** 「做事时」里的操作节奏:右边写全局档位,点了打开操作节奏页;为空时不显示。 */
+    /** 「While working」里的Operating pace:Right边写全局档位,点了OpenOperating pace页;为空时不Show。 */
     operatingPace: OperatingPace? = null,
     onOpenPace: () -> Unit = {},
-    /** 手机有距离和光线传感器时,「做事时」下面说一句口袋模式(一直开着)。 */
+    /** Phone有距离和光线传感器时,「While working」Down面Speak一句口袋模式(一直开着)。 */
     pocketAvailable: Boolean = false,
-    /** 「熄屏和锁屏时」一组(自动解锁、电池、精确闹钟),排在连接方式下面;安卓 12 以下也显示,提醒照样要靠它按时响。 */
+    /** 「Screen off and locked」一组(Automatic解锁", "电池", "Exact alarms),排在ConnectionDown面;安卓 12 以Down也Show,提醒照样要靠它按时响。 */
     screenOff: (@Composable () -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
 ) {
@@ -104,7 +104,7 @@ fun PhoneOpsScreen(
     PageScaffold(stringResource(R.string.settings_phone_ops), onBack, scrollState = scrollState) {
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
         PhoneOpsStatusCard(status, check.problems, onProblem)
-        // 安卓 12 以下手机操作不可用(状态卡已说明),不列连接方式、应用访问和开屏广告
+        // 安卓 12 以DownPhone control unavailable(Status卡已Speak明),不列Connection", "App access和开屏广告
         if (modern) {
             Spacer(Modifier.height(12.dp))
             ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, onRepair, onGrantShizuku, onOpenShizukuGuide, onOpenRoot)
@@ -115,7 +115,7 @@ fun PhoneOpsScreen(
             operatingPace.takeIf { modern }, onOpenPace, modern && pocketAvailable,
         )
         screenOff?.invoke()
-        // 不常改的几项合成一张卡,不另起组标题
+        // 不常Change的几项合成一张卡,不另起组Title
         val splash = if (modern) onSplashSkip else null
         if (splash != null || modern) GroupCard(Modifier.padding(top = 12.dp)) {
             var first = true
@@ -140,7 +140,7 @@ fun PhoneOpsScreen(
     }
 }
 
-/** 「做事时」一组:应用访问、文件夹访问(Vexia Zovex 能碰手机上的哪些 App、哪些文件夹)、自主模式、操作节奏,下面一句说口袋模式。 */
+/** 「While working」一组:App access", "Folder access(Vexia Zovex 能碰PhoneUp的哪些 App", "哪些Device folders)", "Autonomous mode", "Operating pace,Down面一句Speak口袋模式。 */
 @Composable
 private fun WorkRows(
     blockedApps: Int?, onOpenAppAccess: () -> Unit,
@@ -193,8 +193,8 @@ private fun WorkRows(
 }
 
 /**
- * 连接方式:一行写此刻经哪条路连着,点开就地展开几条启动内置助手的路,右边写各自在这台手机上的状态。
- * 没连上时、或从搜索 / 修复按钮找无线调试、Shizuku 进来时默认展开。root 只在手机有 root 时出现。
+ * Connection:一行写此刻经哪条路连着,点开就地Expand几条启动Built-in helper的路,Right边写各自在This phoneUp的Status。
+ * 没连Up时", "or从Search / 修复按钮找Wireless debugging", "Shizuku 进来时DefaultExpand。root 只在Phone有 root 时出现。
  */
 @Composable
 private fun ConnectionRows(
@@ -227,7 +227,7 @@ private fun ConnectionRows(
             bottomBreathingSpace = 0.dp,
             headerModifier = Modifier.testTag("phone-connection"),
         ) {
-        // 点了就是重新配对:配对状态和重新配对是同一件事,不分两行
+        // 点了就是Pair again:PairingStatus和Pair again是同一件事,不分两行
         ListRow(
             VexiaZovexIcons.Globe, stringResource(R.string.phone_transport_wireless), onClick = onRepair,
             modifier = Modifier.testTag("phone-wireless").focusHighlightTarget(SettingsFocusKey.WIRELESS),
@@ -238,7 +238,7 @@ private fun ConnectionRows(
                     paired -> stringResource(R.string.phone_wireless_paired)
                     else -> stringResource(R.string.phone_wireless_not_paired)
                 },
-                // 助手经别的路(USB、Shizuku、root)连着时,没配对无线调试不算问题
+                // 助手经别的路(USB", "Shizuku", "root)连着时,Not pairedWireless debugging不算问题
                 if (paired || helper == BuiltinShellStatus.Running) ValueTone.Plain else ValueTone.Bad,
             )
             RowChevron()
@@ -252,12 +252,12 @@ private fun ConnectionRows(
                 UsbStartCard(status.helperRestart, usbCommand, onCopyUsbCommand)
             }
         }
-        // Shizuku 在跑却没就绪(多半是没授权),才算出了问题
+        // Shizuku 在跑却没就绪(多半是没Grant),才算出了问题
         val bad = !shizuku.ready && shizuku.running
         ListRow(
             VexiaZovexIcons.Shield, stringResource(R.string.phone_shizuku_group),
             tone = if (shizuku.ready) TileTone.Ok else if (bad) TileTone.Bad else TileTone.Neutral,
-            // 要授权就授权、装了就打开它、没装就看教程
+            // 要Grant就Grant", "装了就Open它", "没装就看教程
             onClick = if (installed) onGrantShizuku else onOpenShizukuGuide,
             modifier = Modifier.testTag("phone-shizuku-status").focusHighlightTarget(SettingsFocusKey.SHIZUKU),
         ) {
@@ -278,7 +278,7 @@ private fun ConnectionRows(
             )
             RowChevron()
         }
-        // root 只在手机有 root 时出现
+        // root 只在Phone有 root 时出现
         if (rootPresent) ListRow(
             VexiaZovexIcons.Key, PhoneSetupCopy.ROOT_GROUP,
             onClick = onOpenRoot, modifier = Modifier.testTag("helper-start-root"),
@@ -291,8 +291,8 @@ private fun ConnectionRows(
 }
 
 /**
- * 手机操作页顶上的状态卡:先说挡住操作手机的问题(系统太旧、内置助手、无障碍),再说只是提醒的(切 App 可能抢焦点);
- * 都没有就写「可以操作这台手机」和经哪条路连着。说法和修复按钮与设置首页顶上同一套([StatusCopy.banner])。
+ * Phone control页顶Up的Status卡:先Speak挡住ActionsPhone的问题(系统太旧", "Built-in helper", "None障碍),再Speak只是提醒的(切 App 可能抢焦点);
+ * 都None就写「Vexia Zovex can use this phone」和经哪条路连着。Speak法和修复按钮与Settings首页顶Up同一套([StatusCopy.banner])。
  */
 @Composable
 private fun PhoneOpsStatusCard(status: SystemStatus, problems: List<Problem>, onProblem: (Problem) -> Unit) {
@@ -317,7 +317,7 @@ private fun PhoneOpsStatusCard(status: SystemStatus, problems: List<Problem>, on
     }
 }
 
-/** 内置助手此刻经哪条路连着(手机操作页状态卡用):Shizuku 就绪就走它,否则看它是怎么起的;说不准就不写。 */
+/** Built-in helper此刻经哪条路连着(Phone control页Status卡用):Shizuku 就绪就走它,否则看它是怎么起的;Speak不准就不写。 */
 @Composable
 internal fun helperChannel(status: SystemStatus): String? = when {
     status.shizuku.ready -> stringResource(R.string.phone_transport_shizuku)

@@ -6,13 +6,13 @@ import org.junit.Test
 import kotlin.math.roundToInt
 
 /**
- * 拿模拟的、App 自己画的滚轮跑 [WheelDrags]:只能拖,读回的是选中项上下各 [radius] 项,选中项的名字可能带状态词。
- * 重现真机上的时钟:24 小时的时、分滚轮都循环,选中项叫「已选中，21」,上下是 20、22。
+ * 拿模拟的", "App 自己画的滚轮跑 [WheelDrags]:只能拖,读回的是选Medium项UpDown各 [radius] 项,选Medium项的Name可能带Status词。
+ * 重现真机Up的时钟:24 hours的时", "分滚轮都循环,选Medium项叫「已选Medium，21」,UpDown是 20", "22。
  */
 class WheelDragsTest {
     /**
-     * [size] 个值(0 起),[value] 选中的;手指往上拖一格 [rowPx] 像素转过一格(数变大,[upIncreases] 为 false 时变小);
-     * 前 [deadDrags] 次拖动没有反应;[label] 是每一项的名字(选中项第二个参数为 true)。
+     * [size] 个Value(0 起),[value] 选Medium的;手指往Up拖一格 [rowPx] 像素转过一格(数变Large,[upIncreases] 为 false 时变Small);
+     * 前 [deadDrags] 次拖动None反应;[label] 是每一项的Name(选Medium项第二个参数为 true)。
      */
     private class Wheel(
         var value: Int,
@@ -22,7 +22,7 @@ class WheelDragsTest {
         val rowPx: Int = 80,
         val upIncreases: Boolean = true,
         var deadDrags: Int = 0,
-        val label: (Int, Boolean) -> String = { v, sel -> if (sel) "已选中，$v" else "$v" },
+        val label: (Int, Boolean) -> String = { v, sel -> if (sel) "已选Medium，$v" else "$v" },
     ) {
         var drags = 0
         private fun visibleValues(): List<Pair<Int, Boolean>> = (-radius..radius).mapNotNull { o ->
@@ -32,7 +32,7 @@ class WheelDragsTest {
         }
         fun items() = visibleValues().map { (v, sel) -> label(v, sel) }
         fun selected() = visibleValues().indexOfFirst { it.second }
-        /** 读回的各项中心:按估的一格 80 像素排(实际一格是 [rowPx]),好测校准。 */
+        /** 读回的各项Medium心:按估的一格 80 像素排(实际一格是 [rowPx]),OK测校准。 */
         fun centers() = visibleValues().indices.map { 300 + it * 80 }
         fun drag(upPx: Int) {
             drags++
@@ -42,7 +42,7 @@ class WheelDragsTest {
         }
     }
 
-    /** 跑到停为止,返回最后一步和第一次拖了几格。 */
+    /** 跑到停为止,BackLast一步和第一次拖了几格。 */
     private fun run(w: Wheel, target: String, rowHeight: Int = 80): Pair<WheelDrags.Step, Int?> {
         val plan = WheelDrags(target, rowHeight)
         var dragged = 0
@@ -92,14 +92,14 @@ class WheelDragsTest {
         assertEquals(7, w.value)
     }
 
-    /** 第一下拖了没反应(拖得太短、刚好被当成点按):不当作到头,拖远一点再来。 */
+    /** 第一Down拖了没反应(拖得太短", "刚OK被当成点按):不当作到头,拖远一点再来。 */
     @Test fun aDragWithNoEffectIsRetriedNotReportedAsTheEnd() {
         val w = Wheel(21, 24, wrap = true, deadDrags = 1)
         assertEquals(WheelDrags.Step.Done, run(w, "7").first)
         assertEquals(7, w.value)
     }
 
-    /** 怎么拖都不动:报 not_moving(模型自己划),不报 at_end。 */
+    /** 怎么拖都不动:报 not_moving(Model自己划),不报 at_end。 */
     @Test fun wheelThatNeverMovesIsNotMovingNotAtEnd() {
         val w = Wheel(21, 24, wrap = true, deadDrags = 100)
         assertEquals(WheelDrags.Step.Stop("not_moving"), run(w, "7").first)
@@ -107,21 +107,21 @@ class WheelDragsTest {
         assertEquals(21, w.value)
     }
 
-    /** 不循环的滚轮拖到了头、往那边已经没有项:才是到头。 */
+    /** 不循环的滚轮拖到了头", "往那边已经None项:才是到头。 */
     @Test fun nonWrappingWheelStopsAtItsEnd() {
         val w = Wheel(8, 11, wrap = false)
         assertEquals(WheelDrags.Step.Stop("at_end"), run(w, "15").first)
         assertEquals(10, w.value)
     }
 
-    /** 往上拖数变小的滚轮:第一次转动后校正方向。 */
+    /** 往Up拖数变Small的滚轮:第一次转动后校正方向。 */
     @Test fun wheelWhoseUpDragDecreasesIsCalibrated() {
         val w = Wheel(21, 60, wrap = true, upIncreases = false)
         assertEquals(WheelDrags.Step.Done, run(w, "25").first)
         assertEquals(25, w.value)
     }
 
-    /** 一格比估的高:按实际转过的格数校准后补拖到位。 */
+    /** 一格比估的High:按实际转过的格数校准后补拖到位。 */
     @Test fun rowHeightIsCalibrated() {
         val w = Wheel(21, 60, wrap = true, rowPx = 120)
         val (step, _) = run(w, "40", rowHeight = 80)

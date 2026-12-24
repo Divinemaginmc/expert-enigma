@@ -29,7 +29,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 解析 MCP 服务器行的左侧图标与品牌底色。 */
+/** 解析 MCP servers行的Left侧图标与品牌底色。 */
 internal fun mcpServerIcon(server: McpServerConfig, logos: McpLogos): Pair<ImageVector, Color?> {
     val icon = server.presetId?.let { logos.logo(it) }
         ?: if (server.transport == "stdio") VexiaZovexIcons.Terminal else VexiaZovexIcons.Link
@@ -37,7 +37,7 @@ internal fun mcpServerIcon(server: McpServerConfig, logos: McpLogos): Pair<Image
 }
 
 /**
- * 统一的 MCP 表单输入项：外层包裹 [Box] 承接容器边距与权重，避免直接把外边距传给
+ * 统一的 MCP 表单Input项：外层Package裹 [Box] 承接容器边距与权重，避免直接把外边距传给
  * [VexiaZovexTextField] 导致内部 [BasicTextField] 与标签错位。
  */
 @Composable
@@ -69,7 +69,7 @@ internal fun McpFieldBox(
     }
 }
 
-/** 可展开的工具列表卡片：在加载、失败、空工具与正常列表四种状态下都给出清晰反馈。 */
+/** 可Expand的Tools列表卡片：在加载", "Error", "空Tools与Works列表四种StatusDown都给出清晰反馈。 */
 @Composable
 internal fun McpToolsFoldCard(
     expanded: Boolean,
@@ -142,7 +142,7 @@ internal fun McpToolsFoldCard(
     }
 }
 
-/** 删除 MCP 服务器前的统一确认弹窗。 */
+/** Delete MCP servers前的统一确认弹窗。 */
 @Composable
 internal fun McpDeleteDialog(
     serverName: String,

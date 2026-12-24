@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExactAlarmGuideTest {
-    // 没有准时闹钟权限时只主动提醒一次;有权限不打扰
+    // None准时闹钟Permissions时只主动提醒一次;有Permissions不打扰
     @Test fun promptsOnceOnlyWhenPermissionMissing() {
         assertTrue(ExactAlarmGuide.shouldPrompt(granted = false, prompted = false))
         assertFalse(ExactAlarmGuide.shouldPrompt(granted = false, prompted = true))

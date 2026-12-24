@@ -22,24 +22,24 @@ class ViewerFindTest {
     }
 
     @Test fun emptyQueryHasNoHits() {
-        assertEquals(emptyList<TextHit>(), findInChunks(listOf("anything"), "").hits)
-        assertEquals(emptyList<BlockHit>(), findInBlocks(MarkdownModel.parse("# 标题"), "").hits)
+        assertEquals(emptyList<TextHit>(), findInChunks(listOf("anything"), " ").hits)
+        assertEquals(emptyList<BlockHit>(), findInBlocks(MarkdownModel.parse("# Title"), " ").hits)
     }
 
     @Test fun markdownHitsPointAtTheBlockAndThePiece() {
-        val blocks = MarkdownModel.parse("# 标题\n\n正文里的 foo 和 foo\n\n```\nfoo()\n```")
+        val blocks = MarkdownModel.parse("# Title\n\n正文里的 foo 和 foo\n\n```\nfoo()\n```")
         val finds = findInBlocks(blocks, "foo")
         assertEquals(listOf(1, 1, 2), finds.hits.map { it.block })
         val paragraph = finds.hits.first().text
         assertTrue(paragraph.toString().contains("正文里的"))
         assertEquals(listOf(0, 1, 0), finds.hits.map { it.occurrence })
-        // 同一段文字里两处命中认的是同一段;代码块是另一段
+        // 同一段Text里两处命Medium认的是同一段;代码块是另一段
         assertEquals(finds.hits[0].text, finds.hits[1].text)
         assertTrue(finds.hits[2].text !== finds.hits[0].text)
     }
 
     @Test fun equalPiecesInOneBlockAreDifferentHits() {
-        // 表格同一行里两格文字相同:两处命中不能相等,否则「下一处」换了计数,深色还停在第一格
+        // 表格同一行里两格Text相同:两处命Medium不能相等,否则「Next match」Use了计数,深色还停在第一格
         val finds = findInBlocks(MarkdownModel.parse("| a | b |\n|---|---|\n| 是 | 是 |"), "是")
         assertEquals(2, finds.hits.size)
         assertNotEquals(finds.hits[0], finds.hits[1])

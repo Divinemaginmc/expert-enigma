@@ -12,15 +12,15 @@ import kotlinx.serialization.json.Json
 import com.wangzan101.vexia_zovex.settings.ui.models.use
 
 /**
- * 一个品牌标志:24×24 视口里的若干 path(`d` 为旧版单 path 写法)、图形颜色、填充规则。
- * [tile] 是太亮的品牌色:此时它做底色、图形用深色;为空则用默认浅色底。
+ * 一个品牌标志:24×24 视口里的若干 path(`d` 为旧版单 path 写法)", "图形颜色", "填充规则。
+ * [tile] 是太亮的品牌色:此时它做底色", "图形用深色;为空则用Default浅色底。
  */
 @Serializable
 data class McpLogoData(
     val color: String,
     val tile: String? = null,
     val paths: List<String> = emptyList(),
-    val d: String = "",
+    val d: String = " ",
     val evenOdd: Boolean = false,
 ) {
     val allPaths: List<String> get() = (paths + d).filter { it.isNotBlank() }
@@ -31,12 +31,12 @@ private data class McpLogosDto(val formatVersion: Int, val logos: Map<String, Mc
 
 /**
  * 品牌 logo 资产:解析 `assets/mcp/mcp-logos.json`,把每个品牌的 path + 官方品牌色懒加载成
- * 自着色的 [ImageVector](不引图片加载库)。`logo(id)` 未命中返回 null,由调用方退回分类图标。
+ * 自着色的 [ImageVector](不引Images加载库)。`logo(id)` 未命MediumBack null,由Calls方退回分类图标。
  */
 class McpLogos private constructor(private val logos: Map<String, McpLogoData>) {
     private val cache = mutableMapOf<String, ImageVector?>()
 
-    /** 有品牌标时它的底色(品牌自带的亮色底,否则默认浅色底);没有品牌标返回 null。 */
+    /** 有品牌标时它的底色(品牌自带的亮色底,否则Default浅色底);None品牌标Back null。 */
     fun tile(id: String): Color? {
         val data = logos[id] ?: return null
         return data.tile?.let(::parseColor) ?: DefaultTile
@@ -64,10 +64,10 @@ class McpLogos private constructor(private val logos: Map<String, McpLogoData>) 
         private val json = Json { ignoreUnknownKeys = true }
         private val hex = Regex("^#?[0-9A-Fa-f]{6}$")
 
-        /** 品牌标的默认底:两种模式都用固定浅色,深色品牌标在深色模式下也可读(生成器按它算对比度)。 */
+        /** 品牌标的Default底:两种模式都用固定浅色,深色品牌标在深色模式Down也可读(Generate器按它算对比度)。 */
         val DefaultTile = Color(0xFFF4F4F5)
 
-        /** 宽松解析:整体损坏返回空;单条没有 path 或 color 非法则跳过该条。 */
+        /** 宽松解析:整体损坏Back空;单条None path or color 非法则Skipped该条。 */
         fun parse(text: String): McpLogos = try {
             val dto = json.decodeFromString<McpLogosDto>(text)
             McpLogos(dto.logos.filterValues { it.allPaths.isNotEmpty() && hex.matches(it.color) && (it.tile == null || hex.matches(it.tile)) })

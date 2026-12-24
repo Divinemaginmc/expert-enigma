@@ -48,8 +48,8 @@ class VoiceAdapterRegistry(
 
     companion object {
         /**
-         * 不依赖设备的识别协议。本机语音包([com.wangzan101.vexia_zovex.voice.model.adapters.OnDeviceSttAdapter])
-         * 要用 App 的文件目录和共用的模型,由 [VoiceModelEnvironment.get] 另外加上。
+         * 不依赖Device的Speech input协议。本机Voice packs([com.wangzan101.vexia_zovex.voice.model.adapters.OnDeviceSttAdapter])
+         * 要用 App 的FilesDirectory和共用的Model,由 [VoiceModelEnvironment.get] 另外加Up。
          */
         fun defaultSttAdapters(): List<SttAdapter> = listOf(
             AndroidSystemSttAdapter(),

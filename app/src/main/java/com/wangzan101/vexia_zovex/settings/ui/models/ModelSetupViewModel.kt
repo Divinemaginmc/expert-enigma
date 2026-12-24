@@ -29,23 +29,23 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * 配置模型的状态与动作。添加服务商时「测试并保存」列出模型就存下这家;还没有主模型时再让推荐的一个试调用,通了才当主模型。
- * 改了服务商、地址或 Key,进行中的测试作废。用途:从所有已连接服务商记住的模型里选;主模型要先试调用通过
- * (试通过过的不再试),看图、轻量、备援选中即生效;看图还可以「用主模型」「不用」,轻量可以「用主模型」。
- * 首次上手和设置 › 模型共用。
+ * Set up a model的Status与动作。Add provider时「Test and save」列出Model就存Down这家;None yetMain model时再让Recommended的一个试Calls,通了才当Main model。
+ * Change了Providers", "Addressor Key,Running的Test作废。Roles:从所有ConnectedProviders记住的Model里选;Main model要先试CallsPass
+ * (试Pass过的不再试),View image", "轻量", "备援选Medium即Worked;View image还可以「Use main model」「None」,轻量可以「Use main model」。
+ * 首次Up手和Settings › Model共用。
  */
 class ModelSetupViewModel(
     internal val store: ProviderStore,
     internal val scope: CoroutineScope,
     internal val io: CoroutineDispatcher = Dispatchers.IO,
     internal val browser: SignInBrowser? = null,
-    /** 登录跑在哪:界面给的是 App 那一份(退到后台、界面重建都不断,期间开前台服务);测试里就用 [scope]。 */
+    /** Sign in跑在哪:界面给的是 App 那一份(退到Background", "界面重建都不断,期间开前台Server);Test里就用 [scope]。 */
     internal val signIns: ChatGptSignIns = ChatGptSignIns(scope),
-    /** 语音转文字的选择;测试和上手流程不传,卡片就不出现。 */
+    /** Speech to text的Choose;Test和Up手流程不传,卡片就不出现。 */
     internal val speech: SpeechSettings? = null,
     internal val systemSpeech: () -> SystemCapability = { SystemCapability(available = false, onDevice = false) },
     internal val stt: SttSelectionController? = null,
-    /** 统一语音目录的账号管理:删除服务商时一并清掉依赖它的语音模型;测试和上手流程可不传。 */
+    /** 统一VoiceDirectory的Account管理:DeleteProviders时一并清掉依赖它的Speech models;Test和Up手流程可不传。 */
     internal val voiceAccounts: com.wangzan101.vexia_zovex.voice.model.VoiceAccountManager? = null,
 ) {
     internal val _state = MutableStateFlow(snapshot(ModelSetupUi(AddForm.of(ProviderPresets.all.first()))))
@@ -53,19 +53,19 @@ class ModelSetupViewModel(
 
     internal val _speechProbe = MutableStateFlow<Map<String, String>>(emptyMap())
 
-    /** 服务商 id -> 选它的语音模型时试转没通过的原因(用现有的说法);选通了或重新选时清掉。 */
+    /** Providers id -> 选它的Speech models时试转没Pass的原因(用现有的Speak法);选通了or重New选时清掉。 */
     val speechProbe: StateFlow<Map<String, String>> = _speechProbe.asStateFlow()
 
     internal var testJob: Job? = null
     internal val refreshJobs = mutableMapOf<String, Job>()
 
     init {
-        // 别处(开发者选项等)改了存储时跟着更新
+        // 别处(Developer options等)Change了存储时跟着Update
         scope.launch { merge(store.providers, store.configs, store.roles, store.groups, store.rejectedProviderKeys).collect { sync() } }
         speech?.let { s -> scope.launch { s.choice.collect { sync() } } }
         stt?.let { controller -> scope.launch { controller.catalog.state.collect { sync() } } }
         voiceAccounts?.let { accounts -> scope.launch { accounts.catalogState.collect { sync() } } }
-        // 登录在别处结束(通知上取消了)或界面重建前就开始了:跟着它的进度
+        // Sign in在别处Until(NotificationsUpCancel了)or界面重建前就From了:跟着它的进度
         scope.launch {
             signIns.running.collect { running ->
                 val prompt = signIns.devicePrompt
@@ -90,7 +90,7 @@ class ModelSetupViewModel(
                 }
             }
         }
-        // 设备码的短码可能在界面重建之后才来
+        // Device码的短码可能在界面重建之后才来
         scope.launch {
             signIns.device.collect { prompt ->
                 if (prompt == null) return@collect
@@ -103,7 +103,7 @@ class ModelSetupViewModel(
                 }
             }
         }
-        // 账号登录的结果交给现在这个界面(登录可能是重建前的那个界面开始的)
+        // AccountSign in的结果交给Now这个界面(Sign in可能是重建前的那个界面From的)
         scope.launch {
             signIns.outcome.collect { o ->
                 if (o == null) return@collect
@@ -132,7 +132,7 @@ class ModelSetupViewModel(
             xaiAccount = store.xaiProvider()?.let { p ->
                 store.accountSession(p.id).let { SubscriptionAccount(it?.label.orEmpty(), it?.signedIn == true) }
             },
-            openRouterAccount = store.openRouterAccount()?.let { p -> SubscriptionAccount("", store.hasKey(p.id)) },
+            openRouterAccount = store.openRouterAccount()?.let { p -> SubscriptionAccount(" ", store.hasKey(p.id)) },
             speech = speech?.choice?.value ?: SpeechChoice.Auto,
             systemSpeech = systemSpeech(),
             sttCatalog = stt?.takeIf { it.migrated }?.catalog?.state?.value,
@@ -141,10 +141,10 @@ class ModelSetupViewModel(
 
     internal fun sync() = _state.update(::snapshot)
 
-    // ---------- 添加服务商 ----------
+    // ---------- Add provider ----------
 
     /**
-     * 试调用的结论:通过、[model] 没调用工具、失败([message] 是给人看的原因)。
+     * 试Calls的Conclusion:Pass", "[model] 没CallsTools", "Error([message] 是给人看的原因)。
      */
     internal sealed interface ProbeOutcome {
         data object Passed : ProbeOutcome
@@ -153,10 +153,10 @@ class ModelSetupViewModel(
     }
 
     companion object {
-        /** 用户指定模型的试调用最多等多久。 */
+        /** User指定Model的试Calls最多等多久。 */
         const val PROBE_TIMEOUT_MS = 20_000L
 
-        /** 自定义服务商的名字最多几个字(服务商列表一行放得下)。 */
+        /** CustomProviders的Name最多几个字(Providers列表一行放得Down)。 */
         const val MAX_NAME = 32
     }
 }

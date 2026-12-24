@@ -91,13 +91,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** 分组小标题:13 / 500,辅助文字色。往里缩 16,和卡片里的图标、文字起点对齐(不停在卡片外沿)。 */
+/** 分组SmallTitle:13 / 500,辅助Text色。往里缩 16,和卡片里的图标", "Text起点对齐(不停在卡片外沿)。 */
 @Composable
 fun GroupLabel(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier.padding(start = 16.dp, top = 6.dp, bottom = 8.dp), style = VexiaZovexType.Label, color = VexiaZovexTheme.colors.ink3)
 }
 
-/** 分组下面的说明,和卡片里的文字对齐。 */
+/** 分组Down面的Speak明,和卡片里的Text对齐。 */
 @Composable
 fun FooterNote(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     Text(
@@ -106,7 +106,7 @@ fun FooterNote(text: String, modifier: Modifier = Modifier, color: Color = Color
     )
 }
 
-/** 一行摘要 + 可展开的「详情」:默认只显示 [summary](可以为空,只留「详情」),点「详情」展开 [detail] 全文。间距由调用方用 [modifier] 给。 */
+/** 一行摘要 + 可Expand的「Details」:Default只Show [summary](可以为空,只留「Details」),点「Details」Expand [detail] 全文。间距由Calls方用 [modifier] 给。 */
 @Composable
 fun DetailNote(summary: String, detail: String, modifier: Modifier = Modifier) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -286,7 +286,7 @@ private fun FoldExpandPill(expanded: Boolean, reduceMotion: Boolean) {
     }
 }
 
-/** 图标块的底色和图形色。默认中性;只有状态才上色。[Accent] 是「添加」这类动作行,也用黑白,不用强调色。 */
+/** 图标块的底色和图形色。DefaultMedium性;只有Status才Up色。[Accent] 是「Add」这类动作行,也用黑白,NoneAccent color。 */
 enum class TileTone {
     Neutral, Accent, Ok, Warn, Bad;
 
@@ -300,16 +300,16 @@ enum class TileTone {
 }
 
 /**
- * 行左边的图标块:30dp、圆角 9,里面图形 18dp。
+ * 行Left边的图标块:30dp", "圆角 9,里面图形 18dp。
  * [brandTile] 非空时是自着色的品牌标:底色用它(两种模式一致),图形保留自身颜色。
  */
 @Composable
 fun IconTile(icon: ImageVector, tone: TileTone = TileTone.Neutral, brandTile: Color? = null) {
     val (bg, fg) = if (brandTile != null) (brandTile to Color.Unspecified) else tone.colors(VexiaZovexTheme.colors)
-    // 简约列表:图标直接画,不垫底块;占位宽度不变,分隔线和文字仍对齐
+    // 简约列表:图标直接画,不垫底块;占位宽度不变,分隔线和Text仍对齐
     if (brandTile == null && LocalPlainList.current) {
         Box(Modifier.size(VexiaZovexSize.Tile), contentAlignment = Alignment.Center) {
-            // 图标比标题浅一档:先看到字,图标只是帮着认
+            // 图标比Title浅一档:先看到字,图标只是帮着认
             Icon(icon, null, Modifier.size(22.dp), tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) VexiaZovexTheme.colors.ink2 else fg)
         }
         return
@@ -319,7 +319,7 @@ fun IconTile(icon: ImageVector, tone: TileTone = TileTone.Neutral, brandTile: Co
     }
 }
 
-/** 行与行之间的分隔线,从 [start] 画到右边;分组首行([first])不画。 */
+/** 行与行之间的分隔线,从 [start] 画到Right边;分组首行([first])不画。 */
 private fun Modifier.topHairline(first: Boolean, start: Dp, color: Color): Modifier = topHairline(first, color) { start }
 
 /** 起点在绘制时才定的分隔线(起点跟着所在组在测量后才定的图标去留走)。 */
@@ -330,7 +330,7 @@ private fun Modifier.topHairline(first: Boolean, color: Color, start: () -> Dp):
         drawLine(color, Offset(start().toPx(), y), Offset(size.width, y), strokeWidth = 0.5.dp.toPx())
     }
 
-/** [shown] 为假时这块不占地方、不画。在测量时读,所在组按各行定的结果第一帧就生效。 */
+/** [shown] 为假时这块不占地方", "不画。在测量时读,所在组按各行定的结果第一帧就Worked。 */
 private fun Modifier.collapsedUnless(shown: () -> Boolean): Modifier = layout { measurable, constraints ->
     if (!shown()) layout(0, 0) {}
     else {
@@ -339,14 +339,14 @@ private fun Modifier.collapsedUnless(shown: () -> Boolean): Modifier = layout { 
     }
 }
 
-/** 有图标块时文字从这里开始:左边距 16 + 图标块 30 + 间距 14。 */
+/** 有图标块时Text从这里From:Left边距 16 + 图标块 30 + 间距 14。 */
 private val TextStartWithIcon = 60.dp
 private val TextStartPlain = 16.dp
 
 /**
- * 列表行:左边图标块可选,中间标题和说明,右边是 [trailing](值、胶囊、开关、箭头)。
- * [detail] 是说明下面再一行的小字(如「上次结果」),颜色由 [detailColor] 定。
- * [first] 为分组首行时不画上分隔线;[onClick] 为空时整行不可点。
+ * 列表行:Left边图标块可选,Medium间Title和Speak明,Right边是 [trailing](Value", "胶囊", "开关", "Arrow)。
+ * [detail] 是Speak明Down面再一行的Small字(如「Up次结果」),颜色由 [detailColor] 定。
+ * [first] 为分组首行时不画Up分隔线;[onClick] 为空时整行不可点。
  */
 @Composable
 fun ListRow(
@@ -361,17 +361,17 @@ fun ListRow(
     detailColor: Color = Color.Unspecified,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    /** 标题最多几行,超出省略(列表里的长标题用 1)。 */
+    /** Title最多几行,超出省略(列表里的长Title用 1)。 */
     titleMaxLines: Int = Int.MAX_VALUE,
-    /** 解释这一行是什么的说明:简约列表里收到卡片下面当脚注,别处照旧显示在标题下。 */
+    /** 解释这一行是什么的Speak明:简约列表里收到卡片Down面当脚注,别处照旧Show在TitleDown。 */
     note: String? = null,
-    /** 标题后面的小标签(如接入方式「远程」「USB」);标题长了省略标题,标签留着。 */
+    /** Title后面的Small标签(如Connected「Remote」「USB」);Title长了省略Title,标签留着。 */
     titleTag: String? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val c = VexiaZovexTheme.colors
     val noteInCard = rememberCardNote(title, note)
-    // 所在组让不让画图标在测量时才定(见 rememberCardIcon),这里只管有没有图标
+    // 所在组让不让画图标在测量时才定(见 rememberCardIcon),这里只管有None图标
     val iconShown = if (brandTile != null) AlwaysShowIcon else rememberCardIcon(icon)
     val sub = listOfNotNull(subtitle?.takeIf { it.isNotEmpty() }, note?.takeIf { !noteInCard && it.isNotEmpty() }).joinToString("\n").ifEmpty { null }
     RowSlots(
@@ -412,17 +412,17 @@ fun ListRow(
     )
 }
 
-/** 行里图标块、标题、行尾之间的间距。 */
+/** 行里图标块", "Title", "Line end之间的间距。 */
 private val RowGap = 14.dp
 
-/** 两边都放不下时,行尾([ListRow] 的 trailing)最多占图标块以外宽度的比例。 */
+/** 两边都放不Down时,Line end([ListRow] 的 trailing)最多占图标块以外宽度的比例。 */
 private const val TrailingMaxFraction = 0.52f
 
 /**
- * 一行里图标、标题、行尾怎么分宽度:标题和行尾各按自己要的宽度占,放得下就都不省略
- * (短标题旁边的长值,如「0.1.62 可更新」,不再被一刀切的比例截断);
- * 两边加起来放不下时,行尾最多占 [TrailingMaxFraction],标题拿剩下的 —— 省略的是行尾的值,标题不被挤没。
- * 行尾没内容时整块不占地方,标题一直排到行尾。各块纵向居中,一次测量,不用子组合。
+ * 一行里图标", "Title", "Line end怎么分宽度:Title和Line end各按自己要的宽度占,放得Down就都不省略
+ * (短Title旁边的长Value,如「0.1.62 可Update」,不再被一刀切的比例截断);
+ * 两边加起来放不Down时,Line end最多占 [TrailingMaxFraction],Title拿剩Down的 —— 省略的是Line end的Value,Title不被挤没。
+ * Line end没Content时整块不占地方,Title一直排到Line end。各块纵向居Medium,一次测量,None子组合。
  */
 @Composable
 private fun RowSlots(
@@ -445,7 +445,7 @@ private fun RowSlots(
             val trailNeed = trailItem?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
             val gapW = if (trailNeed > 0) gapPx else 0
             val titleNeed = titleItem.maxIntrinsicWidth(Constraints.Infinity)
-            // 放得下就按需要给;放不下时,标题要的少就把剩下的都给行尾,否则行尾退到比例上限
+            // 放得Down就按需要给;放不Down时,Title要的少就把剩Down的都给Line end,否则Line end退到比例Up限
             val cap = ((avail * TrailingMaxFraction).roundToInt() - gapW).coerceAtLeast(0)
             val spare = (avail - gapW - titleNeed).coerceAtLeast(0)
             trailP = trailItem?.measure(loose.copy(maxWidth = trailNeed.coerceAtMost(maxOf(cap, spare))))
@@ -472,7 +472,7 @@ private fun RowSlots(
 
 enum class ValueTone { Plain, Ok, Warn, Bad, Link }
 
-/** 行尾的值。放不下时省略,把位置先让给同一行尾的开关、箭头。 */
+/** Line end的Value。放不Down时省略,把Location先让给同一Line end的开关", "Arrow。 */
 @Composable
 fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
@@ -481,7 +481,7 @@ fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier:
         fontWeight = if (tone == ValueTone.Link) FontWeight.Medium else FontWeight.Normal,
         color = when (tone) {
             ValueTone.Plain -> c.ink3
-            // 简约列表里「正常」不上色,只有要你处理的才有颜色
+            // 简约列表里「Works」不Up色,只有Needs you的才有颜色
             ValueTone.Ok -> if (LocalPlainList.current) c.ink3 else c.ok
             ValueTone.Warn -> c.warn
             ValueTone.Bad -> c.bad
@@ -493,9 +493,9 @@ fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier:
 }
 
 /**
- * 行尾的小箭头:点进去还有一页。比行尾的值再淡一档,一页几十个箭头不抢眼。
- * 图形只占 16dp 图标中间一小条,左边本来就空着:往左让出 [ChevronTuck] 的位置,值和箭头之间不再空一大截,
- * 箭头自己的位置不动。
+ * Line end的SmallArrow:点进去还有一页。比Line end的Value再淡一档,一页几十个Arrow不抢眼。
+ * 图形只占 16dp 图标Medium间一Small条,Left边本来就空着:往Left让出 [ChevronTuck] 的Location,Value和Arrow之间不再空一Large截,
+ * Arrow自己的Location不动。
  */
 @Composable
 fun RowChevron() {
@@ -512,7 +512,7 @@ fun RowChevron() {
 
 private val ChevronTuck = 8.dp
 
-/** 单选行:左边圆圈,选中时实心强调色。分隔线从文字处开始。 */
+/** 单选行:Left边Circle,选Medium时实心Accent color。分隔线从Text处From。 */
 @Composable
 fun RadioRow(
     title: String,
@@ -522,10 +522,10 @@ fun RadioRow(
     first: Boolean = false,
     enabled: Boolean = true,
     titleStyle: TextStyle = VexiaZovexType.Body,
-    /** 标题下面的附加内容(例如能力小标签)。 */
+    /** TitleDown面的附加Content(例如CapabilitiesSmall标签)。 */
     below: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
-    /** 这一项的说明:简约列表里只在选中时显示在卡片下面,别处显示在标题下。 */
+    /** 这一项的Speak明:简约列表里只在选Medium时Show在卡片Down面,别处Show在TitleDown。 */
     note: String? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
@@ -582,9 +582,9 @@ private fun RadioMark(selected: Boolean, enabled: Boolean = true) {
 }
 
 /**
- * 卡片里的输入行:左边固定宽的标题,右边单行输入框(空时显示 [placeholder])。
- * [secret] 为真时按密码显示;[trailing] 放在输入框右边(例如「显示」)。
- * [onClear] 非空且输入框里有字时,在文字右边放一个清空按钮(和搜索框的叉同一套)。
+ * 卡片里的Input行:Left边固定宽的Title,Right边单行Input框(空时Show [placeholder])。
+ * [secret] 为真时按PasswordShow;[trailing] 放在Input框Right边(例如「Show」)。
+ * [onClear] 非空且Input框里有字时,在TextRight边放一个Clear按钮(和Search框的叉同一套)。
  */
 @Composable
 fun InputRow(
@@ -598,7 +598,7 @@ fun InputRow(
     labelWidth: Dp = 84.dp,
     modifier: Modifier = Modifier,
     onClear: (() -> Unit)? = null,
-    clearDescription: String = "",
+    clearDescription: String = " ",
     clearModifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -626,7 +626,7 @@ fun InputRow(
     }
 }
 
-/** 输入框末尾的叉:点一下清空。和搜索框的清空按钮同一套大小和颜色,只在有内容时由调用方放出来。 */
+/** Input框末尾的叉:TappingClear。和Search框的Clear按钮同一套LargeSmall和颜色,只在有Content时由Calls方放出来。 */
 @Composable
 fun FieldClearButton(description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
@@ -638,7 +638,7 @@ fun FieldClearButton(description: String, onClick: () -> Unit, modifier: Modifie
     }
 }
 
-/** 卡片里自己排版的块之间的分隔线,从 [start] 画到右边。 */
+/** 卡片里自己排版的块之间的分隔线,从 [start] 画到Right边。 */
 @Composable
 fun Hairline(start: Dp = TextStartWithIcon) {
     Box(Modifier.fillMaxWidth().padding(start = start).height(0.5.dp).background(VexiaZovexTheme.colors.hair))

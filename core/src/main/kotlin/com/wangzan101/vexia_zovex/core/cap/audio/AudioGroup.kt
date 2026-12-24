@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.core.cap.audio
 
 import com.wangzan101.vexia_zovex.core.tool.AgentTool
 
-/** 音频一组:合成一段话成文件、把工作区音频存进音乐库、让 Vexia Zovex 主动说一句。保存/说话只在用户允许时提供。 */
+/** Audio一组:合成一段话成Files", "把WorkspaceAudio存进音乐库", "让 Vexia Zovex 主动Speak一句。Save/Talk只在UserAllow时提供。 */
 internal object AudioGroup {
     val tools: List<AgentTool> = listOf(AudioGenerate, AudioSave(ask = true), Speak)
 

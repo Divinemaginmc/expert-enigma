@@ -23,7 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 填 Key 页:地址跟着胶囊变,测试没通过才给「直接保存」,存好后列出拿到的模型;本地、自定义、Cloudflare 也用这一页。 */
+/** 填 Key 页:Address跟着胶囊变,Test没Pass才给「直接Save」,存OK后列出拿到的Model;本地", "Custom", "Cloudflare 也用这一页。 */
 @RunWith(AndroidJUnit4::class)
 class VendorKeyFormTest {
     @get:Rule val compose = createComposeRule()

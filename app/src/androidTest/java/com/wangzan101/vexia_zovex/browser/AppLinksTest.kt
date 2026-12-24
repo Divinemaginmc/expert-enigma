@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 用户浏览器里跳 App 的链接:有 App 接就问,没有就走备用网址或应用商店,都没有就说打不开(按真机上装的 App 解析)。 */
+/** UserBrowser里跳 App 的链接:有 App 接就问,None就走备用URLorApply商店,都None就Speak打不开(按真机Up装的 App 解析)。 */
 @RunWith(AndroidJUnit4::class)
 class AppLinksTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
@@ -36,7 +36,7 @@ class AppLinksTest {
 
     @Test fun missingAppWithPackageGoesToStoreWhenThereIsOne() {
         val p = plan("intent://item/1#Intent;scheme=vexia_zovexnoapp;package=com.example.notinstalled;end")
-        // 手机上有应用商店就问要不要去装,没有就打不开
+        // PhoneUp有Apply商店就问要不要去装,None就打不开
         assertTrue("$p", (p is AppLinks.Plan.Ask && p.store) || p == AppLinks.Plan.None)
     }
 

@@ -40,8 +40,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 「其他连接方式 › 自建网关」。远程平常用 Tailscale;自己有服务器时在这里改用网关,网关这边没配对时一行改回 Tailscale。
- * 正用着 Tailscale 时不能直接改:先退出 Tailscale,免得两条远程路同时开着。
+ * 「Other ways to connect › Self-hosted gateway」。Remote平常用 Tailscale;自己有Server器时在这里Switch网关,网关这边Not paired时一行Change回 Tailscale。
+ * 正用着 Tailscale 时不能直接Change:先Sign out of Tailscale,免得两条Remote路同时开着。
  */
 @Composable
 internal fun GatewayPage(runtime: McpRuntime, onCopy: (String) -> Unit) {
@@ -54,7 +54,7 @@ internal fun GatewayPage(runtime: McpRuntime, onCopy: (String) -> Unit) {
         onUseTailscale = runtime.tailscale?.let { { runtime.setRemoteMode(TailscaleSettings.TAILSCALE) } })
 }
 
-/** 现在远程用的是 Tailscale:一行「改用自建网关」;Tailscale 开着时胶囊变淡,卡片底下说先退出。 */
+/** NowRemote用的是 Tailscale:一行「SwitchSelf-hosted gateway」;Tailscale 开着时胶囊变淡,卡片底DownSpeak先退出。 */
 @Composable
 internal fun UseGateway(tailscaleOn: Boolean, onUseGateway: () -> Unit) {
     GroupCard {
@@ -90,7 +90,7 @@ private fun GatewaySection(runtime: McpRuntime, onCopy: (String) -> Unit, onUseT
         onCopyAddress = { config.gateway?.let { onCopy(RelayGateway.parse(it).newBuilder().encodedPath("/mcp").build().toString()) } },
         onCopyConfig = { change {
             runtime.relaySettings.pairing()?.let { p ->
-                // 配置里带的令牌一个 AI 一个,和「接一个新的 AI」里复制的一样
+                // Configuring里带的令牌一个 AI 一个,和「Connect a new AI」里Copy的一样
                 val token = runtime.tokenClients.newToken()
                 runtime.issueToken(token, com.wangzan101.vexia_zovex.core.remote.TokenClients.FROM_CONFIG)
                 val text = McpRuntime.clientConfig(RelayGateway.parse(p.gateway).newBuilder().encodedPath("/mcp").build().toString(), token)
@@ -100,15 +100,15 @@ private fun GatewaySection(runtime: McpRuntime, onCopy: (String) -> Unit, onUseT
         onUseTailscale = onUseTailscale)
 }
 
-/** 纯展示与用户动作回调,测试不依赖真实网关。配对码不进可恢复状态;旧令牌不显示。 */
+/** 纯展示与User动作回调,Test不依赖真实网关。Pairing code不进可RestoreStatus;旧令牌不Show。 */
 @Composable
 internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean, failure: RelayFailure?,
     onPair: (String, String) -> Unit, onEnabled: (Boolean) -> Unit, onUnpair: () -> Unit,
     onCopyAddress: () -> Unit, onCopyConfig: () -> Unit,
-    /** 这台手机带了 Tailscale 时,底下一行「改用 Tailscale」。 */
+    /** This phone带了 Tailscale 时,底Down一行「Use Tailscale instead」。 */
     onUseTailscale: (() -> Unit)? = null) {
-    var gateway by remember { mutableStateOf("") }
-    var code by remember { mutableStateOf("") }
+    var gateway by remember { mutableStateOf(" ") }
+    var code by remember { mutableStateOf(" ") }
     var confirm by remember { mutableStateOf(false) }
     if (!config.paired) {
         GroupCard {
@@ -119,7 +119,7 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
                 stringResource(R.string.relay_code_hint), secret = true, keyboard = KeyboardType.Password, modifier = Modifier.testTag("relay-code"))
             RowActions {
                 VexiaZovexButton(stringResource(if (busy) R.string.relay_busy else R.string.relay_pair), {
-                    onPair(gateway.trim(), code.trim()); code = ""
+                    onPair(gateway.trim(), code.trim()); code = " "
                 }, size = ButtonSize.Small, enabled = !busy && code.trim().length in 8..64 && runCatching { RelayGateway.parse(gateway) }.isSuccess,
                     modifier = Modifier.testTag("relay-pair"))
             }

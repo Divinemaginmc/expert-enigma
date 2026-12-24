@@ -8,25 +8,25 @@ import kotlinx.serialization.json.contentOrNull
 import java.io.File
 
 /**
- * 浏览器页用手机版还是电脑版网页:
- * - 用户自己浏览默认手机版;在「更多」里换成电脑版的网站记在 [UserSiteModes],下次也用电脑版;
- * - 「给 Vexia Zovex 登录」(从常用网站打开还没登录的网站)时整个标签照 Vexia Zovex 办事时的身份走([agentMobile]),
- *   登录留下的 Cookie 和 Vexia Zovex 办事时看到的网站是同一版,Vexia Zovex 那边也是登录的。
- * Agent 自己的标签不看这里,按站点记住的那份照旧(默认电脑版)。
+ * Browser页用Mobile还是DesktopWeb:
+ * - User自己浏览DefaultMobile;在「More」里Switch to desktop version的网站记在 [UserSiteModes],Down次也用Desktop;
+ * - 「给 Vexia Zovex Sign in」(从FavoritesOpen还没Sign in的网站)时整个标签照 Vexia Zovex 办事时的身份走([agentMobile]),
+ *   Sign in留Down的 Cookie 和 Vexia Zovex 办事时看到的网站是同一版,Vexia Zovex 那边也是Sign in的。
+ * Agent 自己的标签不看这里,按站点记住的那份照旧(DefaultDesktop)。
  */
 object BrowserIdentity {
-    /** 返回 true 用手机版。 */
+    /** Back true 用Mobile。 */
     fun mobile(loginForVexiaZovex: Boolean, agentMobile: Boolean, userDesktop: Boolean): Boolean =
         if (loginForVexiaZovex) agentMobile else !userDesktop
 
-    /** 从常用网站打开:还没登录的走「给 Vexia Zovex 登录」。 */
+    /** 从FavoritesOpen:还没Sign in的走「给 Vexia Zovex Sign in」。 */
     fun loginFlow(site: FavoriteSite): Boolean = !site.loggedIn
 }
 
 /**
- * 用户在浏览器页里换成电脑版的网站(默认手机版)。按主机名记,去掉开头的 www.;子域名跟着上级走
- * (记了 example.com,m.example.com 也用电脑版)。和 Agent 的那份分开存,互不影响。
- * 存在 App 私有目录的一个 JSON 文件里,坏了就从空表开始。
+ * User在Browser页里Switch to desktop version的网站(DefaultMobile)。按主机名记,去掉开头的 www.;子域名跟着Up级走
+ * (记了 example.com,m.example.com 也用Desktop)。和 Agent 的那份分开存,互不影响。
+ * 存在 App 私有Directory的一个 JSON Files里,坏了就从空表From。
  */
 class UserSiteModes(dir: File) {
     private val file = File(dir, FILE)
@@ -53,7 +53,7 @@ class UserSiteModes(dir: File) {
         }
     }
 
-    /** 记下这个网站用哪一版;换回手机版时连上级域名的记录一起去掉,否则还会跟着上级走。 */
+    /** Remember这个网站用哪一版;Switch to mobile version时连Up级域名的Records一起去掉,否则还会跟着Up级走。 */
     @Synchronized
     fun set(host: String, desktop: Boolean) {
         val k = key(host) ?: return

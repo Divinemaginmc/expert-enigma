@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex
 
 import androidx.test.platform.app.InstrumentationRegistry
 
-/** 设备测试从 App 持有的 TaskCenter 读取状态；TaskService 只负责 Android 宿主。 */
+/** DeviceTest从 App 持有的 TaskCenter ReadStatus；TaskService 只负责 Android 宿主。 */
 object DeviceTaskState {
     private val center get() = (InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VexiaZovexApp).taskState
     val state get() = center.state

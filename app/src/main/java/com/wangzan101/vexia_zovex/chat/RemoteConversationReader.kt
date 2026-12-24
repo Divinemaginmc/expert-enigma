@@ -10,8 +10,8 @@ import com.wangzan101.vexia_zovex.core.remote.RemoteTurn
 import com.wangzan101.vexia_zovex.task.TaskRun
 
 /**
- * Web 控制台读的手机一侧:对话从 [ConversationStore] 现读,运行中的任务从任务中心现读,不另存一份。
- * 只读;发送、派工、回答仍走任务 API 的既有入口。
+ * Web 控制台读的Phone一侧:Conversations从 [ConversationStore] 现读,运行Medium的任务从任务Medium心现读,不另存一份。
+ * Read only;Send", "派工", "Answer仍走任务 API 的既有入口。
  */
 class RemoteConversationReader(
     private val store: ConversationStore,

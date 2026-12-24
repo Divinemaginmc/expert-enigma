@@ -11,34 +11,34 @@ import com.wangzan101.vexia_zovex.proactive.NoticeListenerService
 import com.wangzan101.vexia_zovex.settings.FeatureFlags
 
 /**
- * 通知数据来源要不要通知监听连着（设计稿 §9.2「不看主动能力开没开；通知使用权是同一个」）。
+ * NotificationsData source要不要Notifications监Listen连着（设计稿 §9.2「不看主动Capabilities开没开；Notification access是同一个」）。
  *
- * 要：有一条开着的通知类数据来源。这时启用监听组件（[ListenerComponent]，
- * 不经主动能力的运行时）、请系统绑上；主动能力那边问 [keepBound]，为真时不请系统解绑（它关着、锁屏时本来会解绑），
- * 它自己照旧不读（关着不收、锁屏时略过）。
- * 不要了：主动能力关着时请系统解绑（Android 14 起有按组件名解绑的接口，更早的系统等下次连上时由主动能力解绑）；
- * 主动能力开着时由它照自己的规矩管。组件不停用（见 [ListenerComponent]）。
+ * 要：有一条开着的Notifications类Data source。这时启用监Listen组件（[ListenerComponent]，
+ * 不经主动Capabilities的运行时）", "请系统绑Up；主动Capabilities那边问 [keepBound]，为真时不请系统解绑（它关着", "锁屏时本来会解绑），
+ * 它自己照旧不读（关着不收", "锁屏时略过）。
+ * 不要了：主动Capabilities关着时请系统解绑（Android 14 起有按组件名解绑的API type，Earlier的系统等Down次连Up时由主动Capabilities解绑）；
+ * 主动Capabilities开着时由它照自己的规矩管。组件不停用（见 [ListenerComponent]）。
  *
- * 「有没有开着的通知类数据来源」要读登记和清单，记在内存里；开关数据来源、删小应用、换版本之后经 [sync] 重算。
+ * 「有None开着的Notifications类Data source」要读登记和清单，记在内存里；开关Data source", "删Mini apps", "UseVersions之后经 [sync] 重算。
  */
 object NoticeFeedListener {
     private const val TAG = "MiniAppNotice"
 
-    /** 有没有开着的通知类数据来源；还没算过为 null。 */
+    /** 有None开着的Notifications类Data source；还没算过为 null。 */
     @Volatile private var feedsOn: Boolean? = null
-    /** 上一次 [sync] 时要不要连着。 */
+    /** Up一次 [sync] 时要不要连着。 */
     @Volatile private var wanted = false
 
-    /** 此刻要不要通知监听连着（主动能力解绑前问）。第一次问时读一次登记。 */
+    /** 此刻要不要Notifications监Listen连着（主动Capabilities解绑前问）。第一次问时读一次登记。 */
     fun keepBound(context: Context): Boolean {
         val app = context.applicationContext
         return feedsOn ?: recompute(app)
     }
 
     /**
-     * 重算并对齐监听：要了就启用组件、请系统绑上（已经绑着时这个请求什么都不做）；
-     * 从要变成不要、主动能力又关着时请系统解绑。读盘，后台调；什么错都不往外抛。
-     * 开关数据来源、启动时可能同时调，一次只办一个（[wanted] 的先读后写不能交错）。
+     * 重算并对齐监Listen：要了就启用组件", "请系统绑Up（已经绑着时这个请求什么都不做）；
+     * 从要变成不要", "主动Capabilities又关着时请系统解绑。读盘，Background调；什么错都不往外抛。
+     * 开关Data source", "启动时可能同时调，一次只办一个（[wanted] 的先读后写不能交错）。
      */
     @Synchronized
     fun sync(context: Context) {
@@ -60,8 +60,8 @@ object NoticeFeedListener {
     }
 
     /**
-     * 导入备份后关闭 Vexia Zovex 时调（[com.wangzan101.vexia_zovex.VexiaZovexRestart]）：主动能力关着、监听又为数据来源连着时请系统解绑——
-     * 主动能力开着时由它自己解绑。不读盘；什么错都不往外抛。下次启动时 [sync] 照常重新绑上。
+     * Import backup后Turn off Vexia Zovex 时调（[com.wangzan101.vexia_zovex.VexiaZovexRestart]）：主动Capabilities关着", "监Listen又为Data source连着时请系统解绑——
+     * 主动Capabilities开着时由它自己解绑。不读盘；什么错都不往外抛。Down次启动时 [sync] 照常重New绑Up。
      */
     @Synchronized
     fun release(context: Context) {
@@ -79,7 +79,7 @@ object NoticeFeedListener {
     private fun recompute(app: Context): Boolean =
         runCatching { anyNoticeFeedOn(MiniApps.get(app).store) }.getOrDefault(false).also { feedsOn = it }
 
-    /** 有没有哪个小应用开着一条通知类数据来源（按当前版本的清单看种类）；一个小应用的清单读不出来不算它。 */
+    /** 有None哪个Mini apps开着一条Notifications类Data source（按CurrentVersions的清单看种类）；一个Mini apps的清单读不出来不算它。 */
     internal fun anyNoticeFeedOn(store: MiniAppStore): Boolean = store.list().any { e ->
         val on = e.feeds.filterValues { it.enabled }.keys
         on.isNotEmpty() && runCatching { store.manifest(e.id).feeds.any { it.id in on && it.on.notification != null } }.getOrDefault(false)

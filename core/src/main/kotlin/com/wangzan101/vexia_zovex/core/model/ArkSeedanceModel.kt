@@ -25,16 +25,16 @@ import java.net.UnknownHostException
 import java.util.Base64
 
 /**
- * 火山方舟 Seedance 适配器(接口见方舟文档「创建 / 查询 / 取消或删除视频生成任务」):
- * POST `/contents/generations/tasks` 提交(参数放在 body 里,强校验);GET `.../tasks/{id}` 轮询,
- * 状态 queued / running / succeeded / failed / cancelled / expired;成功后 `content.video_url` 是 24 小时内有效的下载地址,交给调用方立即下载。
+ * 火山方舟 Seedance 适配器(API type见方舟文档「创建 / 查询 / CancelorDeleteVideoGenerate任务」):
+ * POST `/contents/generations/tasks` Submit(参数放在 body 里,强校验);GET `.../tasks/{id}` 轮询,
+ * Status queued / running / succeeded / failed / cancelled / expired;OK后 `content.video_url` 是 24 hours内有效的DownloadAddress,交给Calls方立即Download。
  *
  * 计费安全:
- * - 提交不自动重发(关掉 OkHttp 的连接失败重试);请求发出后连接断了抛 [VideoModelError.Unconfirmed],不让上层当作没提交。
- * - 请求里带 `execution_expires_after`(文档允许的最小值 1 小时):本地放弃了的任务,排队太久会被服务商自己终止,不会隔几天才跑。
- * - 轮询有总时限 [timeoutMs];偶发的网络 / 5xx / 限流容忍 [MAX_POLL_ERRORS] 次,不因一次抖动丢下已在计费的任务。
- * - 提交之后因取消、超时或出错不再等时,尽力发一次 DELETE:文档写明只有 queued 的任务能取消(不再计费),
- *   running 的取消不了、服务商那边会跑完;终态任务的 DELETE 只删记录。DELETE 失败不影响原来的结果。
+ * - Submit不AutomaticResend(关掉 OkHttp 的Connection failedRetry);请求Send后Connection断了抛 [VideoModelError.Unconfirmed],不让Up层当作没Submit。
+ * - 请求里带 `execution_expires_after`(文档Allow的最SmallValue 1 Small时):本地Discard了的任务,Queue太久会被Providers自己终止,不会隔几天才跑。
+ * - 轮询有总时限 [timeoutMs];偶发的网络 / 5xx / 限流容忍 [MAX_POLL_ERRORS] 次,不因一次抖动丢Down已在计费的任务。
+ * - Submit之后因Cancel", "超时orError不再等时,尽力发一次 DELETE:文档写明只有 queued 的任务能Cancel(不再计费),
+ *   running 的Cancel不了", "Providers那边会跑完;终态任务的 DELETE 只删Records。DELETE Error不影响原来的结果。
  */
 class ArkSeedanceModel(
     baseUrl: String,
@@ -46,7 +46,7 @@ class ArkSeedanceModel(
     private val pollMs: Long = 5_000,
     private val timeoutMs: Long = 30 * 60_000,
     private val keySupplier: (() -> String?)? = null,
-    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带上 HTTP 状态码,用成功了报一声(见 [KeyLedger])。 */
+    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带Up HTTP Status码,用OK了报一声(见 [KeyLedger])。 */
     private val keyLedger: KeyLedger? = null,
 ) : VideoModel {
     override val name: String get() = model
@@ -56,12 +56,12 @@ class ArkSeedanceModel(
 
     private fun resolveKey(): String = keySupplier?.invoke()?.takeIf { it.isNotBlank() } ?: apiKey
 
-    /** 提交用的客户端:连接失败不由 OkHttp 悄悄重发,免得一次生成建出两个付费任务。 */
+    /** Submit用的客户端:Connection failed不由 OkHttp 悄悄Resend,免得一次Generate建出两个付费任务。 */
     private val submitHttp = http.newBuilder().retryOnConnectionFailure(false).build()
 
     override suspend fun generate(request: VideoRequest, onProgress: suspend (VideoJobStage) -> Unit): VideoOutput {
         check(request)
-        // 任务建好之后查询、取消都用提交时那把密钥:换一把去查,服务商认的不是同一个任务
+        // 任务建OK之后查询", "Cancel都用Submit时那把密钥:Use一把去查,Providers认的不是同一个任务
         val submitted = submit(request)
         val jobId = submitted.jobId
         val outcome = try {
@@ -84,7 +84,7 @@ class ArkSeedanceModel(
         )
     }
 
-    /** 按文档的 body 形状建提交请求;单测直接核对它。 */
+    /** 按文档的 body 形状建Submit请求;单测直接核对它。 */
     internal fun submitBody(request: VideoRequest): JsonObject = buildJsonObject {
         put("model", model)
         putJsonArray("content") {
@@ -108,8 +108,8 @@ class ArkSeedanceModel(
     }
 
     /**
-     * 提交:密钥池里的一把被拒(429/401/403)时记账并换下一把重发;网络断开、提交结果不确定([VideoModelError.Unconfirmed])
-     * 不是密钥的事,照旧抛,不让上层当作没提交而重发。
+     * Submit:密钥池里的一把被拒(429/401/403)时记账并UseDown一把Resend;网络断开", "Submit结果不Confirm([VideoModelError.Unconfirmed])
+     * 不是密钥的事,照旧抛,不让Up层当作没Submit而Resend。
      */
     private suspend fun submit(request: VideoRequest): Submitted = withKeyRotationOnFailure(::resolveKey, keyLedger) { key ->
         val req = Request.Builder().url("$root/contents/generations/tasks")
@@ -118,7 +118,7 @@ class ArkSeedanceModel(
         val submitted = try {
             HttpSupport.execute(submitHttp, req)
         } catch (e: ModelError.Network) {
-            // 连不上(域名、拒绝连接、没有路由)说明请求没发出去;别的断开(超时、读到一半)不知道服务商建没建任务
+            // 连不Up(域名", "RefuseConnection", "None路由)Speak明请求没Send去;别的断开(超时", "读到一半)不知道Providers建没建任务
             if (e.cause.isNotSent()) throw e
             throw VideoModelError.Unconfirmed(e)
         }
@@ -126,7 +126,7 @@ class ArkSeedanceModel(
         Submitted(parseJobId(submitted.body), key.orEmpty())
     }
 
-    /** 建好的任务和建它用的那把密钥。 */
+    /** 建OK任务和建它用的那把密钥。 */
     private class Submitted(val jobId: String, val key: String)
 
     private class Done(val url: String, val durationSec: Int?)
@@ -169,7 +169,7 @@ class ArkSeedanceModel(
         }
     }
 
-    /** 尽力取消:不等太久、不被取消打断、失败也不抛。 */
+    /** 尽力Cancel:不等太久", "不被Cancel打断", "Error也不抛。 */
     private suspend fun abandon(jobId: String, key: String) {
         withContext(NonCancellable) {
             withTimeoutOrNull(CANCEL_TIMEOUT_MS) { runCatching { HttpSupport.execute(http, task(jobId).delete().build().withHeaders(headers, key)) } }
@@ -206,10 +206,10 @@ class ArkSeedanceModel(
         private const val MAX_POLL_ERRORS = 5
         private const val ADAPTIVE = "adaptive"
 
-        /** `execution_expires_after` 的取值范围是 [3600, 259200] 秒(默认 48 小时);取最小值。 */
+        /** `execution_expires_after` 的取Value范围是 [3600, 259200] 秒(Default 48 Small时);取最SmallValue。 */
         internal const val EXPIRES_AFTER_SEC = 3_600
 
-        /** 方舟任务状态 → 进度;终态和不认识的状态为 null。 */
+        /** 方舟任务Status → 进度;终态和不认识的Status为 null。 */
         internal fun stageOf(status: String): VideoJobStage? = when (status) {
             "queued" -> VideoJobStage.Queued
             "running" -> VideoJobStage.Running
@@ -219,7 +219,7 @@ class ArkSeedanceModel(
         private fun Throwable?.isNotSent(): Boolean =
             this is UnknownHostException || this is ConnectException || this is NoRouteToHostException
 
-        /** 服务商已给出终态:任务不会再跑,不用取消。 */
+        /** Providers已给出终态:任务不会再跑,NoneCancel。 */
         private fun Exception.isTerminal(): Boolean = this is VideoModelError.Failed || this is VideoModelError.Timeout
 
         private fun ModelError.isTransient(): Boolean =

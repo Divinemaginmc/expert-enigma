@@ -45,15 +45,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * 设置 › 悬浮胶囊 › 点开胶囊后的入口:
- * 上面是「自动出现」的状态入口和隐藏(灰字,不能点);中间是固定四格,点一行从候选里换一个,按住把手拖动排序
- * (读屏下每行有「上移」「下移」);下面是「长按胶囊直接说话」。改了当场存下,胶囊那边跟着变。
+ * Settings › Floating capsule › Capsule shortcuts:
+ * Up面是「Shows up on its own」的Status入口和Hide(灰字,不能点);Medium间是固定四格,点一行从候选里New code,按住把手拖动排序
+ * (Reading the screenDown每行有「Move up」「Move down」);Down面是「Hold capsule to talk」。Change了当场存Down,胶囊那边跟着变。
  */
 @Composable
 fun CapsuleEntriesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val flags = remember { FeatureFlags.get(context) }
-    // 常用任务和对话页同一份;还没读过时先读一次(和设置 › 常用任务一样)
+    // Saved tasks和Conversations页同一份;还没读过时先读一次(和Settings › Saved tasks一样)
     val store = remember {
         (context.applicationContext as? VexiaZovexApp)?.recommendedTasks?.apply {
             ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(context.applicationContext) })
@@ -62,9 +62,9 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     val saved by remember(store) { store?.tasks ?: MutableStateFlow(emptyList()) }.collectAsState()
     val slots by remember(flags) { flags.capsuleSlotsChanges() }.collectAsState(flags.capsuleSlots())
     val holdToTalk by remember(flags) { flags.capsuleHoldToTalkChanges() }.collectAsState(flags.capsuleHoldToTalk())
-    // 没开语音时扇形里没有「说话」,删了的那格也不换成它(和扇形同一套,见 CapsuleLauncher.resolve)
+    // 没开Voice时扇形里None「Talk」,删了的那格也不Use成它(和扇形同一套,见 CapsuleLauncher.resolve)
     val speech by remember { (context.applicationContext as? VexiaZovexApp)?.speech?.choice ?: MutableStateFlow(SpeechChoice.Off) }.collectAsState()
-    // 钉在四格里的小应用的名字:有这样的格子时才在后台读一次登记;没读到(null)时那格用「小应用」兜底,不当成删了
+    // 钉在四格里的Mini apps的Name:有这样的格子时才在Background读一次登记;没读到(null)时那格用「Mini apps」兜底,不当成删了
     val hasMiniApp = slots.any { it.entry == LaunchEntry.MiniApp }
     val miniApps by produceState<Map<String, String>?>(null, hasMiniApp) {
         value = if (!hasMiniApp) null else withContext(Dispatchers.IO) {
@@ -78,7 +78,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
         ids = slots.map(CapsuleLauncher::key), scroll = scroll,
         onStart = {},
         onSave = { order ->
-            // 拖完的顺序换回四格;不是这四格的一种排法时 reorder 原样返回,不会存成重复或缺格
+            // 拖完的顺序Use回四格;不是这四格的一种排法时 reorder 原样Back,不会存成重复or缺格
             flags.setCapsuleSlots(CapsuleLauncher.reorder(slots, order))
             true
         },
@@ -105,7 +105,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
                         val task = savedTask(slot, saved)
                         ListRow(
                             launchIcon(slot.entry), slotLabel(slot, task, miniApps),
-                            // 删了的那条(常用任务、小应用):写明扇形里此刻用哪个入口代替
+                            // 删了的那条(Saved tasks", "Mini apps):写明扇形里此刻用哪个入口代替
                             subtitle = shown.getOrNull(index)?.takeIf { slot.entry.hasId && it != slot }
                                 ?.let { stringResource(R.string.capsule_entries_deleted_detail, slotLabel(it, savedTask(it, saved), miniApps)) },
                             first = first, titleMaxLines = 1,
@@ -134,7 +134,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
         val title = stringResource(R.string.capsule_entries_swap, slotLabel(current, savedTask(current, saved), miniApps))
         val actions = CapsuleLauncher.candidates(slots, saved).map { candidate ->
             SheetAction(slotLabel(candidate, savedTask(candidate, saved)), launchIcon(candidate.entry)) {
-                // 候选里没有已在四格里的,换上去总是四个不重复的(replace 另外再守一道)
+                // 候选里None已在四格里的,UseUp去总是四个不重复的(replace 另外再守一道)
                 flags.setCapsuleSlots(CapsuleLauncher.replace(slots, index, candidate))
             }
         }
@@ -142,13 +142,13 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     }
 }
 
-/** 这一格换进来的那条常用任务;不是常用任务那格,或那条已经删了时为 null。 */
+/** 这一格Use进来的那条Saved tasks;不是Saved tasks那格,or那条已经删了时为 null。 */
 private fun savedTask(slot: LaunchSlot, saved: List<RecommendedTask>): RecommendedTask? =
     if (slot.entry == LaunchEntry.Saved) saved.firstOrNull { it.id == slot.taskId } else null
 
 /**
- * 一格的名字:常用任务用它的标题,已经删了的写明「已删除的常用任务」;小应用用它的名字([miniApps] 还没读到时用「小应用」),
- * 读到了却没有它时写明「已删除的小应用」。
+ * 一格的Name:Saved tasks用它的Title,已经删了的写明「Deleted saved task」;Mini apps用它的Name([miniApps] 还没读到时用「Mini apps」),
+ * 读到了却None它时写明「Deleted mini app」。
  */
 @Composable
 private fun slotLabel(slot: LaunchSlot, task: RecommendedTask?, miniApps: Map<String, String>? = null): String = when (slot.entry) {
@@ -161,14 +161,14 @@ private fun slotLabel(slot: LaunchSlot, task: RecommendedTask?, miniApps: Map<St
     else -> CapsuleLauncher.label(slot.entry)
 }
 
-/** 钉着小应用的那格叫什么：登记还没读到、读到了它的名字、读到了却没有它（已删除）。 */
+/** 钉着Mini apps的那格叫什么：登记还没读到", "读到了它的Name", "读到了却None它" (deleted)"。 */
 internal sealed interface MiniAppSlotName {
     data object Loading : MiniAppSlotName
     data class Named(val name: String) : MiniAppSlotName
     data object Deleted : MiniAppSlotName
 }
 
-/** [miniApps] 是登记里的 id → 名字，还没读到时为 null。 */
+/** [miniApps] 是登记里的 id → Name，还没读到时为 null。 */
 internal fun miniAppSlotName(appId: String?, miniApps: Map<String, String>?): MiniAppSlotName = when {
     miniApps == null -> MiniAppSlotName.Loading
     else -> miniApps[appId]?.let(MiniAppSlotName::Named) ?: MiniAppSlotName.Deleted

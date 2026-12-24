@@ -44,7 +44,7 @@ class RestartsTest {
         val client = SpeechRecognizer.ERROR_CLIENT
         assertEquals(SystemSpeech.Outcome.Retry, SystemSpeech.afterError(no, holding = true, heard = false))
         assertEquals(SystemSpeech.Outcome.Finish, SystemSpeech.afterError(no, holding = false, heard = false))
-        // 松开后有的服务报 CLIENT:什么都没听到就是没听清,不是麦克风坏了
+        // 松开后有的Server报 CLIENT:什么都没Listen到就是没Listen清,不是Microphone坏了
         assertEquals(SystemSpeech.Outcome.Finish, SystemSpeech.afterError(client, holding = false, heard = false))
         assertEquals(SystemSpeech.Outcome.Fail(SpeechFailure.Unavailable(SpeechEngineSpec.Why.SystemFailed)), SystemSpeech.afterError(client, holding = true, heard = false))
         assertEquals(SystemSpeech.Outcome.Finish, SystemSpeech.afterError(SpeechRecognizer.ERROR_NETWORK, holding = true, heard = true))

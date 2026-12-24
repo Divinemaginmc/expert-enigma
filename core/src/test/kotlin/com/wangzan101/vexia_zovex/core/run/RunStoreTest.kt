@@ -17,7 +17,7 @@ class RunStoreTest {
         assertEquals(emptyList<StoredRun>(), store.interruptUnfinished())
     }
 
-    // 重启善后和任务服务销毁都走这一个调用:排着队、没开始的定时运行留给定时一侧,其他没结束的(含排队的普通任务)照旧标中断
+    // 重启善后和任务Server销毁都走这一个Calls:排着队", "没From的Scheduled运行留给Scheduled一侧,Other没Until的(含Queue的普通任务)照旧标Interrupt
     @Test fun queuedScheduledRunsAreLeftForTheSchedulerOnEveryInterruptPath() {
         val store = MemoryRunStore()
         val queuedPlan = StoredRun(RunId("q"), "thread", "check weather", RunPhase.Queued, triggerWindowKey = "plan:1")
@@ -29,7 +29,7 @@ class RunStoreTest {
         assertEquals(RunPhase.Queued, store.get(queuedPlan.id)?.phase)
     }
 
-    // 接手约定:新登记的定时运行替下同时段还没开始过的记录(交接记录、重启前的排队运行);别的时段、已有记录的更新不受影响
+    // 接手约定:New登记的Scheduled运行替Down同时段Not started yet过的Records(交接Records", "重启前的Queue运行);别的时段", "已有Records的Update不受影响
     @Test fun newScheduledRunTakesOverTheNeverStartedRecordOfItsWindow() {
         val store = MemoryRunStore()
         val handoff = StoredRun(RunId("handoff"), "thread", "check weather", RunPhase.Queued, triggerWindowKey = "plan:1")

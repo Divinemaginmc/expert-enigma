@@ -8,7 +8,7 @@ import org.junit.Test
 class ScreenDiagnosisTest {
     private fun facts(
         hasWindow: Boolean = true, readable: Int = 10, changing: Boolean = false, black: List<Boolean> = listOf(false, false),
-        texts: List<String> = listOf("设置", "WLAN"), password: Boolean = false,
+        texts: List<String> = listOf("Settings", "WLAN"), password: Boolean = false,
     ) = ScreenFacts("com.x", hasWindow, readable, changing, black, texts, password)
 
     @Test fun normalScreen() {
@@ -39,11 +39,11 @@ class ScreenDiagnosisTest {
         assertTrue(empty.needsHuman)
         assertEquals(ScreenDiagnosis.DISPLAY_CAPTURE, empty.takeoverReason)
         assertEquals("payment", ScreenDiagnosis.classify(facts(black = listOf(true, true), texts = listOf("确认支付"))).takeoverReason)
-        assertEquals("captcha", ScreenDiagnosis.classify(facts(black = listOf(true, true), texts = listOf("安全验证"))).takeoverReason)
+        assertEquals("captcha", ScreenDiagnosis.classify(facts(black = listOf(true, true), texts = listOf("Security check"))).takeoverReason)
         assertEquals("login", ScreenDiagnosis.classify(facts(black = listOf(true, true), password = true)).takeoverReason)
-        // 没有窗口时的黑屏只是空白
+        // None窗口时的黑屏只是空白
         assertEquals(ScreenState.BLANK, ScreenDiagnosis.classify(facts(hasWindow = false, readable = 0, black = listOf(true, true))).state)
-        // 根节点不可读但系统仍有 App 窗口/前台任务时,同样不能退回「没有 App」或不断重试。
+        // 根节点不可读但系统仍有 App 窗口/前台任务时,同样不能退回「None App」or不断Retry。
         val unreadable = ScreenFacts(null, false, 0, false, listOf(true, true), emptyList(), false,
             anyWindow = true, foregroundApp = "com.x")
         val unavailable = ScreenDiagnosis.classify(unreadable)
@@ -77,12 +77,12 @@ class ScreenDiagnosisTest {
     }
 
     @Test fun humanOnlyPages() {
-        assertEquals("captcha", ScreenDiagnosis.classify(facts(texts = listOf("请拖动滑块完成安全验证"))).takeoverReason)
-        assertEquals("payment", ScreenDiagnosis.classify(facts(texts = listOf("请输入支付密码"))).takeoverReason)
+        assertEquals("captcha", ScreenDiagnosis.classify(facts(texts = listOf("请拖动滑块DoneSecurity check"))).takeoverReason)
+        assertEquals("payment", ScreenDiagnosis.classify(facts(texts = listOf("请Input支付Password"))).takeoverReason)
         assertEquals("login", ScreenDiagnosis.classify(facts(password = true)).takeoverReason)
-        assertEquals("login", ScreenDiagnosis.classify(facts(texts = listOf("手机号", "获取验证码"))).takeoverReason)
+        assertEquals("login", ScreenDiagnosis.classify(facts(texts = listOf("Phone号", "GetCAPTCHA"))).takeoverReason)
         assertTrue(ScreenDiagnosis.classify(facts(texts = listOf("Verify you are human"))).needsHuman)
-        // 普通设置页里的「密码」字样不算
-        assertFalse(ScreenDiagnosis.classify(facts(texts = listOf("密码与安全", "隐私"))).needsHuman)
+        // 普通Settings页里的「Password」字样不算
+        assertFalse(ScreenDiagnosis.classify(facts(texts = listOf("Password与安全", "隐私"))).needsHuman)
     }
 }

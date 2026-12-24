@@ -29,8 +29,8 @@ import java.io.File
 import java.io.IOException
 
 /**
- * 视频生成能力的手机实现:调 VideoModel 的异步任务,结果边下载边写进缓存,再经工作区闸门写进 out/video;
- * 用 MediaMetadataRetriever 读尺寸/时长并抽一帧当封面。所有对网络/磁盘的操作都在 IO 线程,取消时停下载并删掉缓存与半截文件。
+ * VideoGenerateCapabilities的Phone实现:调 VideoModel 的异步任务,结果边Download边写进缓存,再经Workspace闸门写进 out/video;
+ * 用 MediaMetadataRetriever 读尺寸/时长并抽一帧当封面。所有对网络/磁盘的Actions都在 IO 线程,Cancel时停Download并删掉缓存与半截Files。
  */
 class AndroidVideoGenerationPort(
     private val context: Context,
@@ -74,7 +74,7 @@ class AndroidVideoGenerationPort(
     }
 
     /**
-     * 首帧图:经闸门读出来。小图原样发;大图(或字节数超过 [FIRST_FRAME_RAW_MAX])缩成长边 [FIRST_FRAME_SIDE] 的 JPEG,
+     * 首帧图:经闸门读出来。Small图原样发;Large图(or字节数超过 [FIRST_FRAME_RAW_MAX])缩成长边 [FIRST_FRAME_SIDE] 的 JPEG,
      * 免得请求体里塞几十 MB 的 base64。
      */
     private suspend fun firstFrame(path: String): Pair<ByteArray, String> {
@@ -96,8 +96,8 @@ class AndroidVideoGenerationPort(
     }
 
     /**
-     * 边下边写;超过 [MAX_BYTES] 就停。下载地址是服务商给的临时签名链接:不带服务商的 Key 和请求头,也不写进日志或报错。
-     * 协程一取消就取消这次请求(阻塞中的读随之抛出),不等读完。
+     * 边Down边写;超过 [MAX_BYTES] 就停。DownloadAddress是Providers给的临时签名链接:Don’t sendProviders的 Key 和Request headers,也不写进日志or报错。
+     * 协程一Cancel就Cancel这次请求(阻塞Medium的读随之抛出),不等读完。
      */
     private suspend fun download(url: String, target: File) = coroutineScope {
         val call = http.newCall(Request.Builder().url(url).get().build())
@@ -134,7 +134,7 @@ class AndroidVideoGenerationPort(
         }
     }
 
-    /** 写进 out/video;写到一半失败或被取消时删掉这个半截文件。 */
+    /** 写进 out/video;写到一半Erroror被Cancel时删掉这个半截Files。 */
     private suspend fun store(cache: File, name: String): String = dirs.tree.shared {
         withContext(Dispatchers.IO) {
             val (actual, g) = dirs.gate.createNumbered(workspace, "out/video", name)
@@ -176,11 +176,11 @@ class AndroidVideoGenerationPort(
 
     private fun baseName(prompt: String): String {
         val safe = Attachments.safeName(prompt.lineSequence().firstOrNull().orEmpty().take(24)).ifBlank { "video" }
-        return if (safe.substringAfterLast('.', "").isEmpty()) "$safe.mp4" else safe
+        return if (safe.substringAfterLast('.', " ").isEmpty()) "$safe.mp4" else safe
     }
 
     private fun imageMime(path: String): String =
-        MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substringAfterLast('.', "").lowercase())
+        MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substringAfterLast('.', " ").lowercase())
             ?.takeIf { it.startsWith("image/") } ?: "image/jpeg"
 
     private fun relative(path: String): String? {
@@ -193,7 +193,7 @@ class AndroidVideoGenerationPort(
     }
 
     companion object {
-        /** 生成结果的下载缓存目录(在 cacheDir 下);启动时清掉上次进程留下的。 */
+        /** Generate结果的Download缓存Directory(在 cacheDir Down);启动时清掉Up次进程留Down的。 */
         const val CACHE_DIR = "video-gen"
         private const val MAX_BYTES = 1024L * 1024 * 1024
         private const val FIRST_FRAME_READ_MAX = 20L * 1024 * 1024

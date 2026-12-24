@@ -39,12 +39,12 @@ class AppAccessScreenTest {
         return AppAccessStore(file)
     }
 
-    /** 只有说明、搜索和列表:刷新、推荐禁用、全部允许都没有了。 */
+    /** 只有Speak明", "Search和列表:Refresh", "Recommended禁用", "AllAllow都None了。 */
     @Test fun pageHasOnlySearchAndList() {
         compose.setContent { VexiaZovexTheme { AppAccessScreen(onBack = {}, store = tempStore()) } }
-        compose.onNodeWithText("应用访问").assertIsDisplayed()
+        compose.onNodeWithText("App access").assertIsDisplayed()
         compose.onNodeWithTag("appaccess-search").assertIsDisplayed()
-        for (gone in listOf("刷新应用列表", "推荐禁用", "全部允许")) compose.onAllNodesWithText(gone).assertCountEquals(0)
+        for (gone in listOf("RefreshApply列表", "Recommended禁用", "AllAllow")) compose.onAllNodesWithText(gone).assertCountEquals(0)
     }
 
     @Test fun searchZeroMatchesShowsEmptyStateAndClears() {
@@ -54,7 +54,7 @@ class AppAccessScreenTest {
 
         compose.onNodeWithTag("appaccess-search").performScrollTo().performTextInput("__no_match_xyz__")
         compose.onNodeWithTag("appaccess-empty-search").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("没有匹配的应用").assertIsDisplayed()
+        compose.onNodeWithText("No matching apps").assertIsDisplayed()
 
         compose.onNodeWithTag("appaccess-empty-clear-search").performScrollTo().performClick()
         compose.onNodeWithTag("appaccess-empty-search").assertDoesNotExist()
@@ -71,7 +71,7 @@ class AppAccessScreenTest {
         assertTrue(store.current().available)
     }
 
-    /** 禁用的 App 排到最上面「已禁用」一组;点整行切换,开回来后那一组消失。 */
+    /** 禁用的 App 排到最Up面「Blocked」一组;点整行切Use,开回来后那一组消失。 */
     @Test fun blockedAppsSitOnTopAndRowTogglesBack() {
         val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VexiaZovexApp
         val (pkg, _) = launchableApps(app.packageManager, app.packageName).firstOrNull() ?: return
@@ -79,10 +79,10 @@ class AppAccessScreenTest {
         store.setBlocked(pkg, true)
         compose.setContent { VexiaZovexTheme { AppAccessScreen(onBack = {}, store = store) } }
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("appaccess-loading").fetchSemanticsNodes().isEmpty() }
-        compose.onNodeWithText("已禁用 · 1").assertIsDisplayed()
+        compose.onNodeWithText("Blocked · 1").assertIsDisplayed()
         compose.onNodeWithTag("appaccess-row-$pkg").performScrollTo().performClick()
         compose.waitForIdle()
         assertFalse(pkg in store.current().blocked)
-        compose.onAllNodesWithText("已禁用 · 1").assertCountEquals(0)
+        compose.onAllNodesWithText("Blocked · 1").assertCountEquals(0)
     }
 }

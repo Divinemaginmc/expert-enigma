@@ -6,24 +6,24 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /**
- * 下载地址的白名单,App 更新和语音包共用。地址只能是「官方地址」本身,或「内置/用户添加的镜像前缀 + 官方地址」。
- * 镜像本身仍由用户信任;下载完照样校验大小、摘要(更新包还验签名),地址放宽不会让别的文件装进来。
+ * DownloadAddress的白名单,App Update和Voice packs共用。Address只能是「官方Address」本身,or「Built in/UserAdd的镜像前缀 + 官方Address」。
+ * 镜像本身仍由User信任;Download完照样校验LargeSmall", "摘要(UpdatePackage还验签名),Address放宽不会让别的Files装进来。
  *
- * - 更新包([suffix] 为 `.apk`):官方地址只能是 Vexia Zovex 仓库的 HTTPS 发布附件。
- * - 语音包([suffix] 为空):官方地址是清单给出的 Release 地址或上游地址,调用方传入这个文件的精确地址。
- *   Release 地址同样是 Vexia Zovex 仓库的发布附件;上游地址只认 HuggingFace 固定提交(`/resolve/<提交>/`),
- *   以及清单里单独写明、同样固定提交的 GitHub 原始文件(许可证原文)。镜像只镜像 GitHub 发布附件。
+ * - UpdatePackage([suffix] 为 `.apk`):官方Address只能是 Vexia Zovex 仓库的 HTTPS 发布Attachments。
+ * - Voice packs([suffix] 为空):官方Address是清单给出的 Release AddressorUp游Address,Calls方传入这个Files的精确Address。
+ *   Release Address同样是 Vexia Zovex 仓库的发布Attachments;Up游Address只认 HuggingFace 固定Submit(`/resolve/<Submit>/`),
+ *   以及清单里单独写明", "同样固定Submit的 GitHub 原始Files(License证原文)。镜像只镜像 GitHub 发布Attachments。
  */
 object DownloadUrls {
     private val release = "${VexiaZovexLinks.RELEASES}/download/".toHttpUrl()
     private val commit = "[0-9a-f]{40}"
-    /** 上游主机和它的固定提交路径形式:`/<作者>/<仓库>/resolve/<提交>/…`、`/<作者>/<仓库>/<提交>/…`。 */
+    /** Up游主机和它的固定Submit路径形式:`/<作者>/<仓库>/resolve/<Submit>/…`", "`/<作者>/<仓库>/<Submit>/…`。 */
     private val upstream = mapOf(
         "huggingface.co" to Regex("/[^/]+/[^/]+/resolve/$commit/.+"),
         "raw.githubusercontent.com" to Regex("/[^/]+/[^/]+/$commit/.+"),
     )
 
-    /** [url] 是 Vexia Zovex 仓库的 HTTPS 发布附件,且以 [suffix] 结尾(不分大小写;为空不限)。 */
+    /** [url] 是 Vexia Zovex 仓库的 HTTPS 发布Attachments,且以 [suffix] 结尾(不分LargeSmall写;为空不限)。 */
     fun requireRelease(url: String, suffix: String?) {
         val parsed = url.toHttpUrl()
         requireHttps(parsed)
@@ -33,8 +33,8 @@ object DownloadUrls {
     }
 
     /**
-     * [url] 只能是 [official] 本身,或 [mirrors] 里某个前缀 + [official]。
-     * [suffix] 为 `.apk` 时是更新包的规则;为空时是语音包的规则,[official] 可以是 Release 或上游地址。
+     * [url] 只能是 [official] 本身,or [mirrors] 里某个前缀 + [official]。
+     * [suffix] 为 `.apk` 时是UpdatePackage的规则;为空时是Voice packs的规则,[official] 可以是 Release orUp游Address。
      * 不合格抛 [IllegalArgumentException]。
      */
     fun requireTrusted(url: String, official: String, mirrors: List<UpdateMirror>, suffix: String?) {
@@ -43,7 +43,7 @@ object DownloadUrls {
             return
         }
         require(mirrors.any { url == it.prefix + official }) { "not an official or configured mirror URL" }
-        // 更新包的官方地址调用方已先验过;语音包有两种官方地址,镜像只能套在 Release 地址上。
+        // UpdatePackage的官方AddressCalls方已先验过;Voice packs有两种官方Address,镜像只能套在 Release AddressUp。
         if (suffix == null) requireRelease(official, null)
         val parsed = url.toHttpUrl()
         require(parsed.isHttps)

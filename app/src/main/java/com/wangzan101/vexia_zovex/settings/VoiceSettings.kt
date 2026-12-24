@@ -16,7 +16,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-/** 声音服务的接口形态。存名字，只能往后加、不能改名或删。 */
+/** SoundServer的API type形态。存Name，只能往后加", "不能Rename chator删。 */
 enum class TtsProtocol(val wire: String) {
     /** OpenAI Speech:POST /audio/speech。 */
     OpenAiSpeech("openai-speech"),
@@ -24,7 +24,7 @@ enum class TtsProtocol(val wire: String) {
     /** Gemini TTS:generateContent + responseModalities AUDIO。 */
     GeminiTts("gemini-tts"),
 
-    /** 内置 Android 系统语音合成;只用于目录能力提示,旧版选择从不落成它。 */
+    /** Built in Android system speech synthesis;只用于DirectoryCapabilitiesNotes,旧版Choose从不落成它。 */
     AndroidSystem("android-system");
 
     companion object {
@@ -35,25 +35,25 @@ enum class TtsProtocol(val wire: String) {
 internal fun normalizeVoiceSpeed(value: Float): Float =
     if (value.isFinite()) value.coerceIn(0.25f, 4f) else 1f
 
-/** 用户选的声音、模型和接口；Key 仍由 [ProviderStore] 按服务商保存。 */
+/** User选的Sound", "Model和API type；Key 仍由 [ProviderStore] By providerSave。 */
 data class VoiceChoice(
     val providerId: String,
     val model: String,
     val protocol: TtsProtocol,
-    val voice: String = "",
+    val voice: String = " ",
     val speed: Float = 1.0f,
 )
 
 /**
- * 声音设置。默认允许朗读（用户点按钮才会合成），但不自动朗读、不给 speak 工具：
- * [enabled] 是总开关；[autoRead] 打开后完成的回答自动读；[speakTool] 打开后模型可以主动说一句。
- * 朗读不限字数（按句子分段读完），能流式的模型自动流式；生成的音频用户叫存就存，不另设开关。
+ * SoundSettings。DefaultAllowRead aloud（User点按钮才会合成），但不AutomaticRead aloud", "不给 speak Tools：
+ * [enabled] 是总开关；[autoRead] Open后Done的AnswerAutomatic读；[speakTool] Open后Model可以主动Speak一句。
+ * Read aloud不限字数（按句子分段读完），能流式的ModelAutomatic流式；Generate的AudioUser叫存就存，不另设开关。
  */
 data class VoiceSettingsState(
     val enabled: Boolean = true,
     val choice: VoiceChoice? = null,
-    /** 迁移后的音色/语速使用偏好;模型选择在目录里,这里只留使用偏好。 */
-    val voice: String = "",
+    /** 迁移后的Voice/SpeedUsePreferences;ModelChoose在Directory里,这里只留UsePreferences。 */
+    val voice: String = " ",
     val speed: Float = 1.0f,
     val autoRead: Boolean = false,
     val speakTool: Boolean = false,
@@ -70,7 +70,7 @@ class VoiceSettings(private val prefs: SharedPreferences) {
     /** Usage preferences remain in this store; migration reads but never rewrites them. */
     internal fun legacySnapshot(): VoiceSettingsState = state.value
 
-    /** 旧版在声音页直接填写模型。首次升级时保留这个选择及其音色和协议;选择经统一目录迁移,这里不再按标记过滤。 */
+    /** 旧版在Sound页直接填写Model。首次升级时保留这个Choose及其Voice和协议;Choose经统一Directory迁移,这里不再按Mark过滤。 */
     internal fun reconcileTtsChoice(store: ProviderStore) {
         val choice = state.value.choice
         if (!prefs.getBoolean(KEY_TTS_ROLE_MIGRATED, false)) {
@@ -104,13 +104,13 @@ class VoiceSettings(private val prefs: SharedPreferences) {
 
     fun setSpeakTool(on: Boolean) = update { copy(speakTool = on) }
 
-    /** 按当前协议给的能力。音色不限制（由服务商校验）；OpenAI 支持多种容器，Gemini 这里统一回到 WAV。 */
+    /** 按Current协议给的Capabilities。Voice不限制（由Providers校验）；OpenAI Supported多种容器，Gemini 这里统一回到 WAV。 */
     fun capabilities(): TtsCapabilities? {
         val choice = _state.value.choice ?: return null
         return capabilities(choice.protocol)
     }
 
-    /** 迁移后按目录模型的协议给能力;单次请求的字数用默认上限(朗读按句子分段,每段都在上限以内)。 */
+    /** 迁移后按DirectoryModel的协议给Capabilities;单次请求的字数用DefaultUp限(Read aloud按句子分段,每段都在Up限以内)。 */
     fun capabilities(protocol: TtsProtocol): TtsCapabilities = when (protocol) {
         TtsProtocol.OpenAiSpeech -> TtsCapabilities(
             voices = null,

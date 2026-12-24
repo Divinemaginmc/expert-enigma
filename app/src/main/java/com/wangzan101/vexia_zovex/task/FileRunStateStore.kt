@@ -19,10 +19,10 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
 
-/** App 私有目录里的运行账本；每次转阶段后原子替换，异常重启不会把半份 JSON 当成记录。 */
+/** App 私有Directory里的运行账本；每次转阶段后原子替Use，异常重启不会把半份 JSON 当成Records。 */
 class FileRunStateStore(
     private val file: File,
-    /** 终态记录最多保留的条数；未结束的记录一律保留。 */
+    /** 终态Records最多保留的条数；未Until的Records一律保留。 */
     private val maxEnded: Int = LEDGER_MAX_ENDED,
 ) : RunStore {
     private val records = linkedMapOf<RunId, StoredRun>()
@@ -45,7 +45,7 @@ class FileRunStateStore(
                     o["userText"]?.jsonPrimitive?.contentOrNull,
                     o["followUpId"]?.jsonPrimitive?.contentOrNull,
                     o["recordId"]?.jsonPrimitive?.contentOrNull,
-                    // 旧格式没有代次:按 0 读,和从没删过的对话一致
+                    // 旧FormatNone代次:按 0 读,和从没删过的Conversations一致
                     o["epoch"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L,
                 )
             }
@@ -57,10 +57,10 @@ class FileRunStateStore(
     }
 
     @Synchronized override fun save(record: StoredRun) {
-        // 先写盘再改内存(和送达账本一样):写失败时内存仍和盘上一致
-        // 新登记的定时运行在同一次写盘里替下同时段没开始过的记录(见 RunStore.save)
+        // 先写盘再Change内存(和送达账本一样):写Error时内存仍和盘Up一致
+        // New登记的Scheduled运行在同一次写盘里替Down同时段没From过的Records(见 RunStore.save)
         val next = LinkedHashMap(records).apply { putTakingOver(record) }
-        // 未结束的记录不能丢；终态只留最近的，账本才不会随使用无限增长
+        // 未Until的Records不能丢；终态只留Recent的，账本才不会随UseNone限增长
         val retained = retainRecent(next, maxEnded, listOf(record.id)) { it.phase.isTerminal() }
         file.parentFile?.mkdirs()
         val json = JsonArray(retained.values.map { r -> buildJsonObject {
@@ -82,7 +82,7 @@ class FileRunStateStore(
             put("epoch", r.epoch)
         } }).toString()
         check(AtomicFiles.write(file, json, durable = true, move = AtomicFiles.Move.Rename)) { "run store rename failed" }
-        // 盘上已经是裁剪后的账本，内存跟着换，get/all 才不会拿到盘上没有的记录
+        // 盘Up已经是裁剪后的账本，内存跟着Use，get/all 才不会拿到盘UpNone的Records
         records.clear()
         records.putAll(retained)
     }
@@ -117,8 +117,8 @@ class FileRunStateStore(
         "preparing" -> RunPhase.Preparing
         "running" -> RunPhase.Running
         "waiting_user" -> RunPhase.WaitingUser()
-        "parked" -> RunPhase.Parked("")
-        "paused" -> RunPhase.Paused("")
+        "parked" -> RunPhase.Parked(" ")
+        "paused" -> RunPhase.Paused(" ")
         "finishing" -> RunPhase.Finishing
         "aftercare" -> RunPhase.Aftercare
         "ended" -> RunPhase.Ended

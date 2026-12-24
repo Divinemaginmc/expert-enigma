@@ -12,12 +12,12 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.security.MessageDigest
 
-/** 一行回复;[close] 为 true 时回完就断开连接。 */
+/** 一行Reply;[close] 为 true 时回完就断开Connection。 */
 class BridgeReply(val json: String, val close: Boolean = false)
 
 /**
- * 沙箱里 `vexia_zovex` 命令与 Vexia Zovex 之间的协议:一行一个 JSON 请求 `{"token","method","params"}`,一行一个 JSON 回复。
- * 手机方法只转给当前任务的动作入口;命令进程不能直接接触虚拟屏。
+ * Sandbox里 `vexia_zovex` 命令与 Vexia Zovex 之间的协议:一行一个 JSON 请求 `{"token","method","params"}`,一行一个 JSON Reply。
+ * Phone方法只转给Current任务的动作入口;命令进程不能直接接触Virtual display。
  */
 object BridgeProtocol {
     const val MAX_REQUEST = 64 * 1024
@@ -29,7 +29,7 @@ object BridgeProtocol {
         data object End : Line
     }
 
-    /** 读一行(不含换行);超过 [max] 字节就不再读下去。末尾没有换行的半行算结束。 */
+    /** 读一行(不含Use行);超过 [max] 字节就不再读Down去。末尾NoneUse行的半行算Until。 */
     fun readLine(input: InputStream, max: Int = MAX_REQUEST): Line {
         val buf = ByteArrayOutputStream()
         while (true) {
@@ -42,8 +42,8 @@ object BridgeProtocol {
     }
 
     /**
-     * [progress] 返回 false 表示这次被限流丢掉了;[share] 收到沙箱路径与可选的保存名,失败抛 [SandboxError];
-     * [info] 给出 Vexia Zovex 版本、是否联网等。令牌不对、请求不是 JSON 对象或太大:回一个错误并断开。
+     * [progress] Back false 表示这次被限流丢掉了;[share] 收到Sandbox路径与可选的Save名,Error抛 [SandboxError];
+     * [info] 给出 Vexia Zovex Versions", "是否Go online等。令牌不对", "请求不是 JSON 对象or太Large:回一个错误并断开。
      */
     suspend fun handle(
         line: String, token: String,
@@ -51,7 +51,7 @@ object BridgeProtocol {
         share: suspend (String, String?) -> String,
         info: () -> JsonObject,
         phone: (suspend (String, JsonObject) -> JsonObject)? = null,
-        /** 意外的失败交给 Vexia Zovex 自己记日志;回给沙箱的只有错误码。 */
+        /** 意外的Error交给 Vexia Zovex 自己记日志;回给Sandbox的只有错误码。 */
         onError: (Throwable) -> Unit = {},
     ): BridgeReply {
         if (line.toByteArray(Charsets.UTF_8).size > MAX_REQUEST) return error("too_large", close = true)
@@ -99,7 +99,7 @@ object BridgeProtocol {
     }
 
     /**
-     * 任务卡片上的一行字:去掉控制字符、格式字符(零宽字符、改写方向的字符等,能让显示的字和实际的字对不上)
+     * 任务卡片Up的一行字:去掉控制字符", "Format字符(零宽字符", "Change写方向的字符等,能让Show的字和实际的字对不Up)
      * 和行/段分隔符,按码点截到 [MAX_PROGRESS] 个(不劈开代理对)。
      */
     internal fun cleanProgress(s: String): String {

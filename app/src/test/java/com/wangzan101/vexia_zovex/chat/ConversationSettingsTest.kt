@@ -58,7 +58,7 @@ class ConversationSettingsTest {
         }
         val file = File(dir, "$id.settings.json")
         assertFalse(file.readText().contains("autoRead"))
-        file.writeText("""{"autoRead":"unknown","effort":"low"}""")
+        file.writeText(" ""{"autoRead":"unknown","effort":"low"}" "")
         assertEquals(ConversationSettings(effort = "low"), s.settings(id))
         assertTrue(s.setSettings(id, ConversationSettings(autoRead = false)))
         assertTrue(s.setSettings(id, ConversationSettings()))
@@ -93,7 +93,7 @@ class ConversationSettingsTest {
         assertTrue(s.setSettings(id, ConversationSettings(ModelChoice.Model("cfg-1"), effort = "high")))
         assertEquals(ConversationSettings(ModelChoice.Model("cfg-1"), "high"), ConversationStore(dir).settings(id))
         assertEquals("high", ConversationStore(dir).runReasoningEffort(id))
-        // 还没写进旁文件的选择也给本次运行
+        // 还没写进旁Files的Choose也给本次运行
         s.setPendingSettings("draft", ConversationSettings(effort = "low"))
         assertEquals("low", s.runReasoningEffort("draft"))
         assertTrue(s.setSettings(id, ConversationSettings(ModelChoice.Model("cfg-1"))))
@@ -173,7 +173,7 @@ class ConversationSettingsTest {
         val s = store(dir)
         val source = s.newConversation()
         s.append(source, Turn("查天气", "晴", "succeeded"))
-        s.append(source, Turn("订票", "好了", "succeeded"))
+        s.append(source, Turn("订票", "OK了", "succeeded"))
         s.setSettings(source, ConversationSettings(ModelChoice.Group("group-1")))
         val branch = s.newConversation()
         val retry = s.newConversation()

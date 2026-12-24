@@ -33,10 +33,10 @@ class CallMsgTest {
                 CallMsg.entries.forEach { msg ->
                     val name = names.getValue(msg.res)
                     assertTrue("$folder lacks $name", texts.strings.containsKey(name))
-                    val args = Regex("""%(\d+)\$""").findAll(msg.zh).map { "ArgQ${it.groupValues[1]}" }.distinct().toList()
+                    val args = Regex(" ""%(\d+)\$" "").findAll(msg.zh).map { "ArgQ${it.groupValues[1]}" }.distinct().toList()
                     val shown = CallText(msg, args.map(CallText::raw)).display()
                     assertTrue("$folder $msg", shown.isNotBlank())
-                    assertFalse("$folder $msg: $shown", Regex("""%\d*\$?[sd]""").containsMatchIn(shown))
+                    assertFalse("$folder $msg: $shown", Regex(" ""%\d*\$?[sd]" "").containsMatchIn(shown))
                     args.forEach { assertTrue("$folder $msg lacks $it: $shown", shown.contains(it)) }
                 }
             }
@@ -51,26 +51,26 @@ class CallMsgTest {
         val english = withTexts("values", "en") { decoded.resultDisplay() }
         val japanese = withTexts("values-ja", "ja") { decoded.resultDisplay() }
         assertTrue(english, english.contains("Hung up by you"))
-        assertFalse(english.contains("用户挂断"))
+        assertFalse(english.contains("Hung up by you"))
         assertTrue(japanese != english && japanese.isNotBlank())
     }
 
     @Test fun oldRecordsStillDisplay() {
-        val known = CallRecord("id", null, CallDirection.INCOMING, 1, 2, "对方占线，通话已结束", emptyList())
-        val unknown = CallRecord("id", null, CallDirection.INCOMING, 1, 2, "一句没有码的旧原话", emptyList())
+        val known = CallRecord("id", null, CallDirection.INCOMING, 1, 2, "Line busy · call ended", emptyList())
+        val unknown = CallRecord("id", null, CallDirection.INCOMING, 1, 2, "一句None码的旧原话", emptyList())
         assertNull(known.resultText)
         withTexts("values", "en") {
             assertEquals("Line busy · call ended", known.resultDisplay())
-            assertEquals("一句没有码的旧原话", unknown.resultDisplay())
+            assertEquals("一句None码的旧原话", unknown.resultDisplay())
         }
-        // 每个不带参数的码,它的中文原文都能认回这个码(旧记录只存了中文)
+        // 每个Don’t send参数的码,它的Chinese原文都能认回这个码(旧Records只存了Chinese)
         CallMsg.entries.filter { '%' !in it.zh }.forEach {
             assertEquals(it.zh, CallText.legacy(it.zh).code?.zh)
         }
     }
 
     @Test fun modelTextStaysChineseAndFillsArguments() {
-        assertEquals("对方占线，通话已结束", CallMsg.BUSY().model)
+        assertEquals("Line busy · call ended", CallMsg.BUSY().model)
         val dtmf = CallMsg.READBACK_MISMATCH("12")
         assertTrue(dtmf.model.contains("12"))
         assertEquals(dtmf.model, CallInvalid(dtmf).message)

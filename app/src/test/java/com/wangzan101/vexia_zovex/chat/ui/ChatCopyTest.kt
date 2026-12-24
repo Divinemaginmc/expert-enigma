@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.chat.ui
 
 import org.junit.Rule
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.chat.BranchOrigin
 import com.wangzan101.vexia_zovex.chat.ConversationSummary
 import com.wangzan101.vexia_zovex.core.model.usage.TaskCost
@@ -16,15 +16,15 @@ import com.wangzan101.vexia_zovex.settings.ui.SandboxCopy
 import com.wangzan101.vexia_zovex.settings.ui.models.Page
 
 class ChatCopyTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
-    /** 推荐任务只用闹钟、日程初始化;推广那几条写死在顶部卡片里,不进推荐任务。 */
+    /** Recommended任务只用闹钟", "日程初始化;推广那几条写死在顶部卡片里,不进Recommended任务。 */
     @Test fun recommendationSeedsAreAlarmsAndSchedule() {
         assertEquals(listOf(ChatCopy.ExampleKind.Alarm, ChatCopy.ExampleKind.Schedule), ChatCopy.examples.map { it.kind })
         assertEquals(ChatCopy.examples.map { it.title to it.prompt }, ChatCopy.recommendationSeeds())
     }
 
-    /** 空对话的推广:三条,第一条是 GitHub star,每条都有标题和提示词。 */
+    /** 空Conversations的推广:三条,第一条是 GitHub star,每条都有Title和Notes词。 */
     @Test fun promosStartWithGithubStar() {
         val promos = ChatCopy.promos
         assertEquals(3, promos.size)
@@ -39,31 +39,31 @@ class ChatCopyTest {
         assertEquals("约 ¥0.01–¥0.02", ChatTokensCopy.cost(TaskCost("0.005", "0.015")))
     }
 
-    /** 分支标题:源标题后面加后缀,总长不超过 24 字;截的是源标题,后缀留着,emoji 不截半个。 */
+    /** 分支Title:源Title后面加后缀,总长不超过 24 字;截的是源Title,后缀留着,emoji 不截半个。 */
     @Test fun branchTitleKeepsTheSuffixWhenTruncating() {
-        val suffix = " · 分支"
+        val suffix = " · branch"
         val long = "一二三四五六七八九十一二三四五六七八九十一二三四五"
         val title = ChatCopy.branchTitle(long, suffix)
         assertTrue(title.endsWith(suffix))
         assertEquals(24, title.length)
-        assertEquals("短标题$suffix", ChatCopy.branchTitle("短标题", suffix))
+        assertEquals("短Title$suffix", ChatCopy.branchTitle("短Title", suffix))
         val emoji = ChatCopy.branchTitle("😀".repeat(21), suffix)
         assertTrue(emoji.endsWith(suffix))
         assertFalse(emoji.dropLast(suffix.length).lastOrNull()?.isHighSurrogate() ?: false)
     }
 
     @Test fun titleIsTheFirstLineOfTheFirstMessage() {
-        val first = Exchange("查车次\n附件:/workspace/inbox/a.pdf(1 KB)", emptyList(), ExchangeStatus.Working, live = true)
+        val first = Exchange("查车次\nAttachments:/workspace/inbox/a.pdf(1 KB)", emptyList(), ExchangeStatus.Working, live = true)
         assertEquals("查车次", ChatCopy.title(listOf(first, first.copy(goal = "再查"))))
-        assertEquals("", ChatCopy.title(emptyList()))
-        // 只发了附件:不拿路径当标题
-        assertEquals("照片", ChatCopy.title(listOf(first.copy(goal = "附件:/workspace/inbox/a.jpg(1 KB)"))))
-        assertEquals("a.pdf", ChatCopy.plainTitle("附件:/workspace/inbox/a.pdf(1 KB)"))
+        assertEquals(" ", ChatCopy.title(emptyList()))
+        // 只发了Attachments:不拿路径当Title
+        assertEquals("Photo", ChatCopy.title(listOf(first.copy(goal = "Attachments:/workspace/inbox/a.jpg(1 KB)"))))
+        assertEquals("a.pdf", ChatCopy.plainTitle("Attachments:/workspace/inbox/a.pdf(1 KB)"))
         assertEquals(ScreenCopy.TAG, ChatCopy.plainTitle("[[screen:s1]]"))
-        // 在浏览器页上对着一页问的:页面说明不当标题
+        // 在Browser页Up对着一页问的:页面Speak明不当Title
         val paged = com.wangzan101.vexia_zovex.core.agent.AttachedPage.compose(com.wangzan101.vexia_zovex.core.agent.AttachedPage.Page("https://a.example/", "页"), "挑一个\n第二行")
         assertEquals("挑一个", ChatCopy.plainTitle(paged))
-        // 小应用页面派的活：页面填进来的值是原字，前后那对看不见的标记不带进标题、列表的那句
+        // Mini apps页面派的活：页面填进来的Value是原字，前后那对看不见的MarkDon’t send进Title", "列表的那句
         val asked = "查 " + com.wangzan101.vexia_zovex.core.miniapp.PageValues.mark("牛奶") + " 的价格"
         assertEquals("查 牛奶 的价格", ChatCopy.plainTitle(asked))
         assertEquals("查 牛奶 的价格", ScreenCopy.plain(asked))
@@ -77,23 +77,23 @@ class ChatCopyTest {
         val now = at(2026, 10, 27, 15)
         val all = listOf(
             ConversationSummary("a", "附近的川菜", at(2026, 10, 27, 14)),
-            ConversationSummary("b", "明天的高铁票", at(2026, 10, 26)),
-            ConversationSummary("c", "PDF 要点整理", at(2026, 10, 26)),
+            ConversationSummary("b", "Tomorrow的High铁票", at(2026, 10, 26)),
+            ConversationSummary("c", "PDF 要点Edit", at(2026, 10, 26)),
         )
-        val current = CurrentConversation("a", running = true, title = "附近的川菜", subtitle = "正在操作外卖")
+        val current = CurrentConversation("a", running = true, title = "附近的川菜", subtitle = "正在Actions外卖")
         val s = drawerSections(
             all, current, others = listOf("c", "d"), otherTitle = { if (it == "d") "第二个任务" else null },
             now = now, zone = zone,
         )
         assertEquals(listOf("a", "c", "d"), s.running.map { it.id })
-        assertEquals(listOf("附近的川菜", "PDF 要点整理", "第二个任务"), s.running.map { it.title })
-        assertEquals("正在操作外卖", s.running.first().subtitle)
+        assertEquals(listOf("附近的川菜", "PDF 要点Edit", "第二个任务"), s.running.map { it.title })
+        assertEquals("正在Actions外卖", s.running.first().subtitle)
         assertTrue(s.running.first().current)
         assertEquals(listOf("b"), s.recent.map { it.id })
-        assertEquals("", s.recent.single().subtitle)
+        assertEquals(" ", s.recent.single().subtitle)
     }
 
-    /** 置顶的对话在「置顶」一段,最近置顶的在前,不在「最近」里重复;有任务在跑的只列在进行中(带图钉)。 */
+    /** Pin的Conversations在「Pin」一段,RecentPin的在前,不在「Recent」里重复;有任务在跑的只列在Running(带图钉)。 */
     @Test fun drawerListsPinnedAboveRecent() {
         val all = listOf(
             ConversationSummary("a", "一", 40L),
@@ -102,44 +102,44 @@ class ChatCopyTest {
             ConversationSummary("d", "四", 10L, pinnedAt = 200L),
             ConversationSummary("e", "五", 5L, pinnedAt = 300L),
         )
-        val s = drawerSections(all, CurrentConversation("a", false, "一", ""), others = listOf("e"), { null }, now = 0L, zone = zone)
+        val s = drawerSections(all, CurrentConversation("a", false, "一", " "), others = listOf("e"), { null }, now = 0L, zone = zone)
         assertEquals(listOf("e"), s.running.map { it.id })
         assertTrue(s.running.single().pinned)
         assertEquals(listOf("d", "b"), s.pinned.map { it.id })
         assertTrue(s.pinned.all { it.pinned })
         assertEquals(listOf("a", "c"), s.recent.map { it.id })
         assertTrue(s.recent.none { it.pinned })
-        // 取消置顶:回到「最近」里按改动时间排的位置
-        val unpinned = drawerSections(all.map { if (it.id == "b") it.copy(pinnedAt = null) else it }, CurrentConversation("a", false, "一", ""), emptyList(), { null }, 0L, zone)
+        // Unpin:回到「Recent」里按Change动Time排的Location
+        val unpinned = drawerSections(all.map { if (it.id == "b") it.copy(pinnedAt = null) else it }, CurrentConversation("a", false, "一", " "), emptyList(), { null }, 0L, zone)
         assertEquals(listOf("e", "d"), unpinned.pinned.map { it.id })
         assertEquals(listOf("a", "b", "c"), unpinned.recent.map { it.id })
     }
 
-    /** 在浏览器页上对着一页开始的对话:侧栏那一条带着网站(画成「网页」小标签和网站名),进行中、最近两段都是。 */
+    /** 在Browser页Up对着一页From的Conversations:Sidebar那一条带着网站(画成「Web」Small标签和网站名),Running", "Recent两段都是。 */
     @Test fun drawerMarksConversationsStartedFromAPage() {
-        val page = com.wangzan101.vexia_zovex.chat.PageOrigin("https://shop.example.com/s?k=1", "shop.example.com", "搜索")
+        val page = com.wangzan101.vexia_zovex.chat.PageOrigin("https://shop.example.com/s?k=1", "shop.example.com", "Search")
         val all = listOf(ConversationSummary("a", "一", 0L, page = page), ConversationSummary("b", "二", 0L), ConversationSummary("c", "三", 0L, page = page))
-        val s = drawerSections(all, CurrentConversation("x", false, "", ""), others = listOf("c"), { null }, now = 0L, zone = zone)
+        val s = drawerSections(all, CurrentConversation("x", false, " ", " "), others = listOf("c"), { null }, now = 0L, zone = zone)
         assertEquals(listOf("shop.example.com", null), s.recent.map { it.site })
         assertEquals("shop.example.com", s.running.single().site)
     }
 
-    /** 分支出来的对话在侧栏带分支标记;普通对话不带。 */
+    /** 分支出来的Conversations在Sidebar带分支Mark;普通ConversationsDon’t send。 */
     @Test fun drawerMarksBranchedConversations() {
         val origin = BranchOrigin("parent", 1, afterTurn = true, at = 5L)
         val all = listOf(ConversationSummary("a", "一", 0L, branchOf = origin), ConversationSummary("b", "二", 0L))
-        val s = drawerSections(all, CurrentConversation("x", false, "", ""), emptyList(), { null }, now = 0L, zone = zone)
+        val s = drawerSections(all, CurrentConversation("x", false, " ", " "), emptyList(), { null }, now = 0L, zone = zone)
         assertEquals(listOf(true, false), s.recent.map { it.branch })
     }
 
-    /** 当前对话还没存进列表时(刚发出第一句)也列在进行中,能点。 */
+    /** CurrentConversations还没存进列表时(刚Send第一句)也列在Running,能点。 */
     @Test fun drawerListsUnsavedCurrentConversationAsRunning() {
-        val fresh = drawerSections(emptyList(), CurrentConversation(null, true, "", "正在处理"), emptyList(), { null }, 0L, zone)
-        assertEquals("新对话", fresh.running.single().title)
+        val fresh = drawerSections(emptyList(), CurrentConversation(null, true, " ", "Working on it"), emptyList(), { null }, 0L, zone)
+        assertEquals("New chat", fresh.running.single().title)
         assertTrue(fresh.running.single().enabled)
     }
 
-    /** 归档的对话不进置顶和最近;当前正在看的那个留着(带归档标记),还在跑任务的仍列在进行中。 */
+    /** Archive的Conversations不进Pin和Recent;Current正在看的那个留着(带ArchiveMark),还在跑任务的仍列在Running。 */
     @Test fun drawerHidesArchivedExceptCurrentAndRunning() {
         val all = listOf(
             ConversationSummary("a", "一", 30L),
@@ -147,42 +147,42 @@ class ChatCopyTest {
             ConversationSummary("c", "三", 10L, archivedAt = 6L),
             ConversationSummary("d", "四", 5L, archivedAt = 7L),
         )
-        val s = drawerSections(all, CurrentConversation("a", false, "一", ""), others = listOf("d"), { null }, now = 0L, zone = zone)
+        val s = drawerSections(all, CurrentConversation("a", false, "一", " "), others = listOf("d"), { null }, now = 0L, zone = zone)
         assertEquals(listOf("d"), s.running.map { it.id })
         assertTrue(s.running.single().archived)
         assertEquals(listOf("a"), s.recent.map { it.id })
         assertTrue(s.recent.none { it.archived })
-        // 当前看的就是归档的那个:留着,不然不知道自己在哪
-        val cur = drawerSections(all, CurrentConversation("b", false, "二", ""), emptyList(), { null }, now = 0L, zone = zone)
+        // Current看的就是Archive的那个:留着,不然不知道自己在哪
+        val cur = drawerSections(all, CurrentConversation("b", false, "二", " "), emptyList(), { null }, now = 0L, zone = zone)
         assertEquals(listOf("a", "b"), cur.recent.map { it.id })
         assertTrue(cur.recent.last().archived)
         assertTrue(cur.recent.last().current)
-        // 没归档时一条不少
-        val plain = drawerSections(all.map { it.copy(archivedAt = null) }, CurrentConversation("a", false, "一", ""), emptyList(), { null }, 0L, zone)
+        // 没Archive时一条不少
+        val plain = drawerSections(all.map { it.copy(archivedAt = null) }, CurrentConversation("a", false, "一", " "), emptyList(), { null }, 0L, zone)
         assertEquals(listOf("a", "b", "c", "d"), plain.recent.map { it.id })
     }
 
-    /** 多选的勾选范围跟着视图走:普通侧栏是列出来的对话,归档视图里是归档的那些;草稿没有编号,勾不了。 */
+    /** Select的勾选范围跟着视图走:普通Sidebar是列出来的Conversations,Archive视图里是Archive的那些;草稿None编号,勾不了。 */
     @Test fun drawerSelectableIdsFollowTheView() {
         val sections = DrawerSections(
-            running = listOf(DrawerConversation("a", "一", "", running = true, current = true, enabled = true)),
+            running = listOf(DrawerConversation("a", "一", " ", running = true, current = true, enabled = true)),
             recent = listOf(
-                DrawerConversation("b", "二", "", running = false, current = false, enabled = true),
-                DrawerConversation(null, "新对话", "", running = false, current = false, enabled = true),
+                DrawerConversation("b", "二", " ", running = false, current = false, enabled = true),
+                DrawerConversation(null, "New chat", " ", running = false, current = false, enabled = true),
             ),
         )
-        val archived = listOf(DrawerConversation("c", "三", "", running = false, current = false, enabled = true, archived = true))
+        val archived = listOf(DrawerConversation("c", "三", " ", running = false, current = false, enabled = true, archived = true))
         assertEquals(setOf("a", "b"), drawerSelectableIds(sections, archived, archivedView = false))
         assertEquals(setOf("c"), drawerSelectableIds(sections, archived, archivedView = true))
     }
 
     @Test fun searchSelectionUsesOnlyHitsAndOffersTheMatchingArchiveAction() {
-        val current = CurrentConversation("recent-1", false, "当前对话", "")
+        val current = CurrentConversation("recent-1", false, "CurrentConversations", " ")
         val recent = (1..51).map { ConversationSummary("recent-$it", "历史 $it", 100L - it) }
-        val archived = ConversationSummary("archived", "旧归档", 1L, archivedAt = 2L)
+        val archived = ConversationSummary("archived", "旧Archive", 1L, archivedAt = 2L)
         val sections = drawerSections(recent + archived, current, emptyList(), { null }, now = 100L)
-        val archivedRow = drawerEntry(archived, current.id, running = false, time = "")
-        val oldest = drawerEntry(recent.last(), current.id, running = false, time = "")
+        val archivedRow = drawerEntry(archived, current.id, running = false, time = " ")
+        val oldest = drawerEntry(recent.last(), current.id, running = false, time = " ")
         val results = DrawerSearch(listOf(archivedRow, oldest), searching = false)
 
         val normalIds = drawerSelectableIds(sections, listOf(archivedRow), archivedView = false)
@@ -198,10 +198,10 @@ class ChatCopyTest {
         assertTrue(drawerSelectableIds(sections, listOf(archivedRow), false, results.copy(hits = emptyList())).isEmpty())
     }
 
-    /** 搜索筛选:全部含归档,未归档/已归档各取一边;删掉的不搜。 */
+    /** Search筛选:All含Archive,Unarchived/Archived各取一边;删掉的不搜。 */
     @Test fun drawerSearchCandidatesFilterByArchiveState() {
         val all = listOf(
-            ConversationSummary("a", "附件:/workspace/inbox/a.pdf(1 KB)", 3L),
+            ConversationSummary("a", "Attachments:/workspace/inbox/a.pdf(1 KB)", 3L),
             ConversationSummary("b", "二", 2L, archivedAt = 1L),
             ConversationSummary("c", "三", 1L),
         )
@@ -209,14 +209,14 @@ class ChatCopyTest {
         assertEquals(listOf("a", "b"), drawerSearchCandidates(all, deleted, SearchArchiveFilter.All).map { it.id })
         assertEquals(listOf("a"), drawerSearchCandidates(all, deleted, SearchArchiveFilter.Active).map { it.id })
         assertEquals(listOf("b"), drawerSearchCandidates(all, deleted, SearchArchiveFilter.Archived).map { it.id })
-        // 标题还是侧栏里显示的样子(去掉附件行)
+        // Title还是Sidebar里Show的Look(去掉Attachments行)
         assertEquals("a.pdf", drawerSearchCandidates(all, deleted, SearchArchiveFilter.All).first().title)
     }
 
     private fun archivedRow(id: String, archivedAt: Long) =
-        DrawerConversation(id, id, "", running = false, current = false, enabled = true, archived = true, archivedAt = archivedAt)
+        DrawerConversation(id, id, " ", running = false, current = false, enabled = true, archived = true, archivedAt = archivedAt)
 
-    /** 归档视图按归档时间分段:本周(周一起算)、本月、更早;没记归档时间的归到更早,不会漏。 */
+    /** Archive视图按ArchiveTime分段:This week(周一起算)", "This month", "Earlier;没记ArchiveTime的归到Earlier,不会漏。 */
     @Test fun archiveViewGroupsByWeekMonthAndOlder() {
         val now = at(2026, 11, 12, 15) // 周四
         val rows = listOf(
@@ -231,32 +231,32 @@ class ChatCopyTest {
         assertEquals(listOf("c"), groups[1].rows.map { it.id })
         assertEquals(listOf("d"), groups[2].rows.map { it.id })
         val unknown = archiveGroups(
-            listOf(DrawerConversation("e", "五", "", running = false, current = false, enabled = true, archived = true)),
+            listOf(DrawerConversation("e", "五", " ", running = false, current = false, enabled = true, archived = true)),
             now, zone,
         )
         assertEquals(listOf(ArchivePeriod.Earlier), unknown.map { it.period })
     }
 
-    /** 一行写清归档了多久:当天是「今天归档」,其余是「归档于 N 天前」。 */
+    /** 一行写清Archive了多久:当天是「Archived today」,其余是「Archive于 N 天前」。 */
     @Test fun archivedAgoSaysTodayOrDays() {
         val now = at(2026, 11, 12, 15)
-        assertEquals("今天归档", archivedAgo(at(2026, 11, 12, 9), now, zone))
-        assertEquals("归档于 3 天前", archivedAgo(at(2026, 11, 9, 15), now, zone))
-        assertEquals("归档于 40 天前", archivedAgo(at(2026, 10, 3, 15), now, zone))
-        assertEquals("本周", archivePeriodLabel(ArchivePeriod.ThisWeek))
-        assertEquals("本月", archivePeriodLabel(ArchivePeriod.ThisMonth))
-        assertEquals("更早", archivePeriodLabel(ArchivePeriod.Earlier))
+        assertEquals("Archived today", archivedAgo(at(2026, 11, 12, 9), now, zone))
+        assertEquals("Archive于 3 天前", archivedAgo(at(2026, 11, 9, 15), now, zone))
+        assertEquals("Archive于 40 天前", archivedAgo(at(2026, 10, 3, 15), now, zone))
+        assertEquals("This week", archivePeriodLabel(ArchivePeriod.ThisWeek))
+        assertEquals("This month", archivePeriodLabel(ArchivePeriod.ThisMonth))
+        assertEquals("Earlier", archivePeriodLabel(ArchivePeriod.Earlier))
     }
 
     @Test fun greetingFollowsTheTimeOfDay() {
-        assertEquals("早上好", ChatCopy.greeting(7))
-        assertEquals("中午好", ChatCopy.greeting(12))
-        assertEquals("下午好", ChatCopy.greeting(15))
-        assertEquals("晚上好", ChatCopy.greeting(20))
-        assertEquals("夜深了", ChatCopy.greeting(2))
-        assertEquals("夜深了", ChatCopy.greeting(23))
+        assertEquals("Good morning", ChatCopy.greeting(7))
+        assertEquals("Good afternoon", ChatCopy.greeting(12))
+        assertEquals("Good afternoon", ChatCopy.greeting(15))
+        assertEquals("Good evening", ChatCopy.greeting(20))
+        assertEquals("Up late", ChatCopy.greeting(2))
+        assertEquals("Up late", ChatCopy.greeting(23))
         // one wording: every turn shows it
-        assertEquals("夜深了", ChatCopy.greeting(23, turn = -7))
+        assertEquals("Up late", ChatCopy.greeting(23, turn = -7))
     }
 
     @Test fun greetingVariantsRotateByTurn() {
@@ -266,7 +266,7 @@ class ChatCopyTest {
         assertEquals("B", ChatCopy.greetingVariant("A|B", -1))
         assertEquals("A", ChatCopy.greetingVariant("A", 3))
         assertEquals("B", ChatCopy.greetingVariant("|B|", 0))
-        assertEquals("", ChatCopy.greetingVariant("", 0))
+        assertEquals(" ", ChatCopy.greetingVariant(" ", 0))
     }
 
     @Test fun clockLabel() {
@@ -279,35 +279,35 @@ class ChatCopyTest {
 
     @Test fun subtitleSaysWhatIsGoingOn() {
         val working = Exchange("x", emptyList(), ExchangeStatus.Working, live = true)
-        assertEquals("正在处理" to ChatCopy.Tone.Accent, ChatCopy.subtitle(working, null))
-        assertEquals("正在操作设置" to ChatCopy.Tone.Accent, ChatCopy.subtitle(working, "设置"))
-        assertEquals("等你处理" to ChatCopy.Tone.Warn, ChatCopy.subtitle(working.copy(status = ExchangeStatus.NeedsInput("?", null)), null))
-        assertEquals("等你处理" to ChatCopy.Tone.Warn, ChatCopy.subtitle(working.copy(status = ExchangeStatus.Paused("why")), null))
-        assertEquals("等你解锁手机" to ChatCopy.Tone.Warn, ChatCopy.subtitle(working.copy(status = ExchangeStatus.WaitingUnlock), null))
-        assertNull(ChatCopy.subtitle(working.copy(status = ExchangeStatus.Done("好", null)), "设置"))
+        assertEquals("Working on it" to ChatCopy.Tone.Accent, ChatCopy.subtitle(working, null))
+        assertEquals("正在ActionsSettings" to ChatCopy.Tone.Accent, ChatCopy.subtitle(working, "Settings"))
+        assertEquals("Needs you" to ChatCopy.Tone.Warn, ChatCopy.subtitle(working.copy(status = ExchangeStatus.NeedsInput("?", null)), null))
+        assertEquals("Needs you" to ChatCopy.Tone.Warn, ChatCopy.subtitle(working.copy(status = ExchangeStatus.Paused("why")), null))
+        assertEquals("Waiting for you to unlock" to ChatCopy.Tone.Warn, ChatCopy.subtitle(working.copy(status = ExchangeStatus.WaitingUnlock), null))
+        assertNull(ChatCopy.subtitle(working.copy(status = ExchangeStatus.Done("OK", null)), "Settings"))
         assertNull(ChatCopy.subtitle(null, null))
     }
 
 
     @Test fun placeholderFollowsTheComposer() {
         assertEquals(ChatCopy.EMPTY_PROMPT, ChatCopy.placeholder(ComposerMode.Idle, hasHistory = false))
-        assertEquals("继续说点什么…", ChatCopy.placeholder(ComposerMode.Idle, hasHistory = true))
-        assertEquals("回答 Vexia Zovex 的问题", ChatCopy.placeholder(ComposerMode.Answer, hasHistory = true))
-        assertEquals("补充或改要求…", ChatCopy.placeholder(ComposerMode.Busy, hasHistory = true))
+        assertEquals("Say something more…", ChatCopy.placeholder(ComposerMode.Idle, hasHistory = true))
+        assertEquals("Answer Vexia Zovex 的问题", ChatCopy.placeholder(ComposerMode.Answer, hasHistory = true))
+        assertEquals("Add or change details…", ChatCopy.placeholder(ComposerMode.Busy, hasHistory = true))
     }
 
     @Test fun drawerSectionsGroupsProjectChatsAndIncludesThemInSelectableIds() {
         val p1 = com.wangzan101.vexia_zovex.chat.Project(id = "p1", name = "科研")
-        val p2 = com.wangzan101.vexia_zovex.chat.Project(id = "p2", name = "空项目")
+        val p2 = com.wangzan101.vexia_zovex.chat.Project(id = "p2", name = "空Project")
         val all = listOf(
-            ConversationSummary("c-p1-recent", "普通成员", 10L, projectId = p1.id),
-            ConversationSummary("c-p1-pinned", "置顶成员", 5L, pinnedAt = 99L, projectId = p1.id),
-            ConversationSummary("c-solo", "独立对话", 20L),
-            ConversationSummary("c-orphan", "已删项目的对话", 15L, projectId = "missing"),
+            ConversationSummary("c-p1-recent", "普通Members", 10L, projectId = p1.id),
+            ConversationSummary("c-p1-pinned", "PinMembers", 5L, pinnedAt = 99L, projectId = p1.id),
+            ConversationSummary("c-solo", "独立Conversations", 20L),
+            ConversationSummary("c-orphan", "已删Project的Conversations", 15L, projectId = "missing"),
         )
         val s = drawerSections(
             all,
-            CurrentConversation(null, false, "", ""),
+            CurrentConversation(null, false, " ", " "),
             emptyList(),
             { null },
             now = 0L,
@@ -329,7 +329,7 @@ class ChatCopyTest {
         val chatWs = com.wangzan101.vexia_zovex.cap.sandbox.WorkspaceUsage(
             dirName = "c-chat1", conversationId = "chat1", title = "闲聊", bytes = 512L, busy = false, projectId = null,
         )
-        assertEquals("项目 · Vexia Zovex 开发", SandboxCopy.workspaceTitle(projectWs))
+        assertEquals("Project · Vexia Zovex 开发", SandboxCopy.workspaceTitle(projectWs))
         assertEquals("闲聊", SandboxCopy.workspaceTitle(chatWs))
     }
 }

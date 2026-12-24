@@ -27,15 +27,15 @@ import kotlinx.serialization.json.putJsonObject
 import java.util.Base64
 
 /**
- * 别的 AI 用 Vexia Zovex 只有三件工具:把话交给 Vexia Zovex([SEND])、看 Vexia Zovex([READ])、传文件和取文件([FILE])。
- * 话交给的是一段对话的前台,和用户在 Vexia Zovex 里打字同一条路:回答 Vexia Zovex 的问题、补一句要求、让它停下,都是发一句话。
- * 返回的文字就是那段对话看起来的样子(写法见 DeskTranscript),对方原样给用户看。
+ * 别的 AI 用 Vexia Zovex 只有三件Tools:把话交给 Vexia Zovex([SEND])", "看 Vexia Zovex([READ])", "传Files和取Files([FILE])。
+ * 话交给的是一段Conversations的前台,和User在 Vexia Zovex 里Type同一条路:Answer Vexia Zovex 的问题", "补一句要求", "让它Stop,都是发一句话。
+ * Back的Text就是那段Conversations看起来的Look(写法见 DeskTranscript),Other party原样给User看。
  *
- * [oauth] 是凭网页版 AI 授权来的那个客户端(没有时凭令牌);[legacyName] 是老一代协议握手时报的客户端名。
- * 接最近的对话时先认授权的客户端或独立令牌的 [grantKey],都没有才认它报的名字。
+ * [oauth] 是凭Web版 AI Grant来的那个客户端(None时凭令牌);[legacyName] 是老一代协议握手时报的客户端名。
+ * 接Recent的Conversations时先认Grant的客户端or独立令牌的 [grantKey],都None才认它报的Name。
  *
- * 一次调用攥多久不回由手机定([ExternalDesk.holdMs]),不让对方填:它的模型不知道自己的客户端多久会放弃。
- * [watch] 看得到这次请求的连接时,对方中途放弃(关掉连接)就不再等,记下它在多久时放弃的([ExternalDesk.gaveUp]),之后攥得更短。
+ * 一次Calls攥多久不回由Phone定([ExternalDesk.holdMs]),不让Other party填:它的Model不知道自己的客户端多久会Discard。
+ * [watch] 看得到这次请求的Connection时,Other partyMedium途Discard(关掉Connection)就不再等,Remember它在多久时Discard的([ExternalDesk.gaveUp]),之后攥得Shorter。
  */
 class McpDeskTools(
     private val desk: ExternalDesk,
@@ -44,7 +44,7 @@ class McpDeskTools(
     private val grantKey: String? = null,
     private val legacyName: () -> String? = { null },
 ) : McpTools {
-    /** 只说 Vexia Zovex 是什么、怎么用;不给后台的工具清单(给了对方就按工具写步骤,替 Vexia Zovex 定怎么做)。 */
+    /** 只Speak Vexia Zovex 是什么", "怎么用;不给Background的Tools清单(给了Other party就按Tools写步骤,替 Vexia Zovex 定怎么做)。 */
     override val instructions: String = INSTRUCTIONS
 
     private val names = listOf(SEND, READ, FILE)
@@ -117,7 +117,7 @@ class McpDeskTools(
         throw RemoteToolError(e.message.orEmpty())
     }
 
-    /** 用独立令牌时,客户端名只供显示,同名或改名都不影响对话归属。 */
+    /** 用独立令牌时,客户端名只供Show,同名orRename chat都不影响Conversations归属。 */
     private fun caller(client: String?): ExternalDesk.Caller {
         val named = (client ?: legacyName())?.trim()?.takeIf { it.isNotEmpty() }
         return when {
@@ -128,7 +128,7 @@ class McpDeskTools(
         }
     }
 
-    /** 文字就是对话里的新东西(对方原样给用户看);结构化的另带编号、游标。 */
+    /** Text就是Conversations里的New东西(Other party原样给User看);结构化的另带编号", "游标。 */
     private fun reply(r: ExternalDesk.Reply): McpToolOutput {
         val structured = buildJsonObject {
             put("conversation", r.conversation)
@@ -200,8 +200,8 @@ class McpDeskTools(
     }
 
     /**
-     * 跑一次要等的调用,最多攥 [ExternalDesk.holdMs]。看得到连接时同时盯着它:对方先放弃了就不再等(Vexia Zovex 照常做,
-     * 下一次看从游标接上),记下它等了多久。这次的回答对方已经收不到,抛出了事。
+     * 跑一次要等的Calls,最多攥 [ExternalDesk.holdMs]。看得到Connection时同时盯着它:Other party先Discard了就不再等(Vexia Zovex 照常做,
+     * Down一次看从游标接Up),Remember它等了多久。这次的AnswerOther party已经收不到,抛出了事。
      */
     private suspend fun held(caller: ExternalDesk.Caller, block: suspend (holdMs: Long) -> ExternalDesk.Reply): ExternalDesk.Reply {
         val hold = desk.holdMs(caller)
@@ -253,10 +253,10 @@ class McpDeskTools(
         const val FILE = "vexia_zovex_file"
 
         /**
-         * 连接时给对方的说明。约定:交给 Vexia Zovex 的是用户的原话,不扩写(加上 Vexia Zovex 看不到的材料);用户没说的一概不加:要求、限制、
-         * 汇报哪几项和格式、失败了怎么办、步骤,以及重试、等待、解锁、什么时候停下问用户。这些 Vexia Zovex 自己按手机上的设置处理,
-         * 加了就改了用户的意思,所以连理由和一个例子一起说给它(实测:用户只说「看看懂车帝首页」,对方补了只读约束、汇报格式和没装时的说法)。
-         * 不列 Vexia Zovex 的内部规矩(写了对方就当成要转达的规则,每句都附上)。能做什么只用一句白话说几类。
+         * Connection时给Other party的Speak明。约定:交给 Vexia Zovex 的是User的原话,不扩写(加Up Vexia Zovex 看不到的材料);User没Speak的一概不加:要求", "限制", "
+         * 汇报哪几项和Format", "Error了怎么办", "步骤,以及Retry", "Wait", "解锁", "什么时候Stop问User。这些 Vexia Zovex 自己按PhoneUp的Settings处理,
+         * 加了就Change了User的意思,所以连理由和一个例子一起Speak给它(实测:User只Speak「Take a look懂车帝首页」,Other party补了Read only约束", "汇报Format和没装时的Speak法)。
+         * 不列 Vexia Zovex 的内部规矩(写了Other party就当成要转达的规则,每句都附Up)。What it can do只用一句白话Speak几类。
          */
         const val INSTRUCTIONS = "Vexia Zovex is the user's assistant on their Android phone. It can use the phone's apps and the user's " +
             "accounts in them, search and read the web, work with files and documents, write and run code, set reminders and " +

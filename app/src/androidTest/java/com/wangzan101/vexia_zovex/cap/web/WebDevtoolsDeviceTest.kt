@@ -40,14 +40,14 @@ import kotlin.coroutines.resume
 import kotlin.math.abs
 
 /**
- * 真机测试:网页标签的 DevTools 会话(直连、强制代连、强制关掉)、标签与目标的对应、默认桌面版、按站点换手机版。
- * 代连那一项要内置助手在运行(先跑 BuiltinHelperDeviceTest),没有就跳过。
+ * 真机Test:Web标签的 DevTools 会话(直连", "强制代连", "强制关掉)", "标签与目标的对应", "Default桌面版", "按站点UseMobile。
+ * 代连那一项要Built-in helper在运行(先跑 BuiltinHelperDeviceTest),None就Skipped。
  */
 @RunWith(AndroidJUnit4::class)
 class WebDevtoolsDeviceTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
     private val ctx = instr.targetContext
-    /** 本测试自己的一份:换会话来源、连法都不影响别的测试。 */
+    /** 本Test自己的一份:Use会话Source", "连法都不影响别的Test。 */
     private val devtools = WebDevtools(PhoneServices.of(InstrumentationRegistry.getInstrumentation().targetContext).hub::openDevtoolsSocket)
     private lateinit var host: WebHost
     private lateinit var pool: WebTabPool
@@ -97,7 +97,7 @@ class WebDevtoolsDeviceTest {
                 "platform:navigator.userAgentData?navigator.userAgentData.platform:null,navPlatform:navigator.platform," +
                 "iw:innerWidth,ih:innerHeight,dpr:devicePixelRatio,vvs:visualViewport?visualViewport.scale:null})",
         )
-        // evaluateJavascript 把字符串结果再包一层 JSON
+        // evaluateJavascript 把字符串结果再Package一层 JSON
         return Json.parseToJsonElement(Json.parseToJsonElement(raw).jsonPrimitive.content).jsonObject.also { Log.i(TAG, "page facts: $it") }
     }
 
@@ -117,8 +117,8 @@ class WebDevtoolsDeviceTest {
         // 同一个标签复用同一条会话
         assertTrue(s === devtools.session(tab))
         assertNotNull(devtools.targetId(tab))
-        // 标记用完已删
-        assertEquals("\"undefined\"", js(tab, "typeof window.__vexia_zovexDevtoolsMark"))
+        // Mark用完已删
+        assertEquals("\"undefined\" ", js(tab, "typeof window.__vexia_zovexDevtoolsMark"))
     }
 
     @Test
@@ -148,7 +148,7 @@ class WebDevtoolsDeviceTest {
         assertEquals("Linux", f["platform"]!!.jsonPrimitive.content)
         assertEquals("Linux x86_64", f["navPlatform"]!!.jsonPrimitive.content)
         assertTrue("innerWidth ${f["iw"]}", abs(f["iw"]!!.jsonPrimitive.double - 1280) <= 2)
-        // 高度按宿主宽高比放大
+        // High度按宿主宽High比放Large
         val expectH = 1280.0 * host.height / host.width
         assertTrue("innerHeight ${f["ih"]} vs $expectH", abs(f["ih"]!!.jsonPrimitive.double - expectH) <= 4)
     }
@@ -158,7 +158,7 @@ class WebDevtoolsDeviceTest {
         val phoneW = phoneWidth
         val tab = open()
         val s = session(tab)!!
-        // 桌面版:挂在 1280×800 的宿主显示上,1 CSS 像素对 1 视图像素,Input 坐标与 CSS 一致
+        // 桌面版:挂在 1280×800 的宿主ShowUp,1 CSS 像素对 1 视图像素,Input 坐标与 CSS 一致
         assertEquals(1280, host.width)
         assertEquals(800, host.height)
         val viewW = runBlocking(Dispatchers.Main) { tab.view.width }
@@ -172,7 +172,7 @@ class WebDevtoolsDeviceTest {
         Log.i(TAG, "desktop host: inputScale=${s.inputScale} frame=${bmp.width}x${bmp.height} dpr=${f["dpr"]}")
         assertEquals(1280, bmp.width)
         assertEquals(800, bmp.height)
-        // 换手机版:回到与主屏一样大的宿主显示;再换回桌面版
+        // UseMobile:回到与主屏一样Large的宿主Show;再Use回桌面版
         val screen = WebScreen(pool, "t", host, SystemClock::uptimeMillis)
         assertTrue(runBlocking { screen.setSiteMode(true) }!!.mobile)
         assertEquals(phoneW, host.width)
@@ -195,7 +195,7 @@ class WebDevtoolsDeviceTest {
             assertEquals(1280, host.width)
             devtools.setSiteMode("appassets.androidplatform.net", mobile = true)
             assertTrue(runBlocking { tab.load(fixture("elements.html")) })
-            // 换成手机版:不经标签池,视图也换到了与主屏一样大的显示上
+            // Use成Mobile:不经标签池,视图也Use到了与主屏一样Large的ShowUp
             assertEquals(phoneW, host.width)
             assertTrue(pageFacts(tab)["iw"]!!.jsonPrimitive.double < 1000)
         } finally {
@@ -209,13 +209,13 @@ class WebDevtoolsDeviceTest {
         assertNotNull(session(tab))
         val screen = WebScreen(pool, "t", host, SystemClock::uptimeMillis)
         val snap = runBlocking { screen.snapshot() }
-        val button = snap.elements.first { it.role == "button" && it.name == "按钮文字" }
+        val button = snap.elements.first { it.role == "button" && it.name == "按钮Text" }
         js(tab, "window.__hits=[];document.addEventListener('click',function(e){window.__hits.push((e.target.textContent||'').trim())},true)")
         val r = runBlocking { screen.tapRef(button.ref, snap.snapshotId) }
         assertFalse("tap failed: $r", r is ActionResult.Failed)
         val hits = js(tab, "JSON.stringify(window.__hits)")
-        assertTrue("clicked $hits", "按钮文字" in hits)
-        // 读屏坐标在视图之内(整页宽 1280 CSS 像素缩到视图宽度)
+        assertTrue("clicked $hits", "按钮Text" in hits)
+        // Reading the screen坐标在视图之内(整页宽 1280 CSS 像素缩到视图宽度)
         assertTrue(snap.elements.all { it.centerX in 0..host.width })
     }
 
@@ -232,7 +232,7 @@ class WebDevtoolsDeviceTest {
         assertTrue(mf["mobile"]!!.jsonPrimitive.boolean)
         assertFalse("X11" in mf["ua"]!!.jsonPrimitive.content)
         assertTrue("innerWidth ${mf["iw"]}", mf["iw"]!!.jsonPrimitive.double < 1000)
-        // 记住了:新标签打开同一网站也是手机版
+        // 记住了:New标签Open同一网站也是Mobile
         val other = open()
         assertTrue(pageFacts(other)["mobile"]!!.jsonPrimitive.boolean)
         val d = runBlocking { screen.setSiteMode(false) }!!
@@ -248,7 +248,7 @@ class WebDevtoolsDeviceTest {
         val tab = open()
         val s = session(tab)
         if (s == null) {
-            // 系统策略可能不许 shell 连 App 的套接字(SELinux 强制模式下实测如此):要干净地降级
+            // 系统Strategy可能不许 shell 连 App 的套接字(SELinux 强制模式Down实测如此):要干净地降级
             assertEquals(WebDevtools.Route.None, devtools.route.value)
             assertNull(devtools.session(tab))
             assumeTrue("the system refused the helper's connection to the devtools socket (see avc in logcat)", false)
@@ -268,10 +268,10 @@ class WebDevtoolsDeviceTest {
         assertNull(devtools.session(tab))
         assertFalse(devtools.available.value)
         assertEquals(WebDevtools.Route.None, devtools.route.value)
-        // 退路:WebView 设置里的桌面 UA 仍在,页面照常
+        // 退路:WebView Settings里的桌面 UA 仍在,页面照常
         val f = pageFacts(tab)
         assertTrue("X11" in f["ua"]!!.jsonPrimitive.content)
-        assertEquals("\"elements\"", js(tab, "document.title"))
+        assertEquals("\"elements\" ", js(tab, "document.title"))
         val screen = WebScreen(pool, "t", host, SystemClock::uptimeMillis)
         assertTrue(runBlocking { screen.snapshot() }.elements.isNotEmpty())
     }
@@ -295,7 +295,7 @@ class WebDevtoolsDeviceTest {
             s.dispatchMouseEvent("mouseReleased", 640.0, 900.0, "left", 1)
         }
         Thread.sleep(200)
-        assertEquals("\"[\\\"640,900\\\"]\"", js(tab, "JSON.stringify(window.__p)"))
+        assertEquals("\"[\\\"640,900\\\"]\" ", js(tab, "JSON.stringify(window.__p)"))
     }
 
     private companion object {

@@ -263,11 +263,11 @@ internal class GeminiLiveSession(
     private val pendingToolCalls = mutableMapOf<String, String>()
     private val cancelledToolCalls = mutableSetOf<String>()
     private var toolCallCounter = 0
-    /** 合成的 callId 的前缀,每次连接一个新值:通话重试会新建会话,而安全闸按 callId 认重放、跨重试不重置(同 CascadeVoiceSession 的 sessionTag)。 */
+    /** 合成的 callId 的前缀,每次Connection一个NewValue:通话Retry会New conversation,而安全闸按 callId 认重放", "跨Retry不Reset(同 CascadeVoiceSession 的 sessionTag)。 */
     private val callIdTag = java.util.UUID.randomUUID().toString().take(8)
-    /** 发出去、还没等到回话的提示,按先后排:协议不给文字输入编号,只能按顺序认哪一轮是它的回话。 */
+    /** Send去", "还没等到回话的Notes,按先后排:协议不给TextInput编号,只能按顺序认哪一轮是它的回话。 */
     private class PendingCue(val ended: (spoken: Boolean) -> Unit, tail: Boolean) {
-        /** 发出去时模型正在出声:文字输入不打断它,先等这一轮收尾,之后开口的才是对提示的回话。 */
+        /** Send去时Model正在出声:TextInput不打断它,先等这一轮收尾,之后开口的才是对Notes的回话。 */
         var tail = tail
         /** 对它的回话已经开口。 */
         var answering = false
@@ -333,9 +333,9 @@ internal class GeminiLiveSession(
     @Synchronized override fun sendUserText(text: String): Boolean = sendText(text)
 
     /**
-     * 交给模型的提示走和打字同一条路:文字输入不打断模型正在说的话,模型读了用自己的话接着说。没有照念的通道,
-     * 所以 [sendNotice] 仍返回 false。协议不给文字输入编号,回话按先后认:发出去之后(模型手上这句收尾之后)先开口、
-     * 再说完的那一轮算说完。
+     * 交给Model的Notes走和Type同一条路:TextInput不打断Model正在Speak的话,Model读了用自己的话接着Speak。None照念的通道,
+     * 所以 [sendNotice] 仍Back false。协议不给TextInput编号,回话按先后认:Send去之后(Model手Up这句收尾之后)先开口", "
+     * 再Speak完的那一轮算Speak完。
      */
     @Synchronized override fun sendCue(text: String, ended: (spoken: Boolean) -> Unit): Boolean {
         if (!sendText(text)) return false
@@ -468,17 +468,17 @@ internal class GeminiLiveSession(
         }
     }
 
-    /** 模型出声了:已经在等回话的提示,这一轮就是它的回话。 */
+    /** Model出声了:已经在等回话的Notes,这一轮就是它的回话。 */
     private fun onModelSpeech() {
         cues.forEach { if (!it.tail) it.answering = true }
     }
 
-    /** 这一轮收尾了:在回话中的提示算说完;只是等着模型手上那句收尾的,现在等到了。 */
+    /** 这一轮收尾了:在回话Medium的Notes算Speak完;只是等着Model手Up那句收尾的,Now等到了。 */
     private fun onTurnEnded() {
         cues.toList().forEach { if (it.answering) finishCue(it, true) else it.tail = false }
     }
 
-    /** 用户插话:正在回的提示算没说完;等着上一轮收尾的现在等到了(随后那次 turnComplete 不再结算它)。 */
+    /** User插话:正在回的Notes算没Speak完;等着Up一轮收尾的Now等到了(随后那次 turnComplete 不再结算它)。 */
     private fun onReplyCut() {
         cues.toList().forEach { if (it.answering) finishCue(it, false) else it.tail = false }
     }
@@ -615,7 +615,7 @@ internal class GeminiLiveUserTurn(private val publish: (VolcRealtimeEvent) -> Un
     /** The user cut in. Pieces that arrived after the last turn closed already belong to the new one. */
     fun onInterrupted() {
         interrupted = true
-        val carried = if (closed) heard.toString() else ""
+        val carried = if (closed) heard.toString() else " "
         reset()
         if (typed) return
         begin()

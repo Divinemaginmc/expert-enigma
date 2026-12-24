@@ -10,27 +10,27 @@ import java.time.ZoneId
 import java.util.UUID
 
 /**
- * 开关小应用的数据来源（设计稿 §9.1）。定时、网页条件的开启 = 排一条普通计划（[Feeds.trigger]），计划编号记进 [FeedState]；
- * 关掉、删掉小应用时撤掉对应计划。通知类只改 [FeedState]，分发在通知那边（[NoticeFeedDispatcher]），这里不排任何东西；
- * 每次开关之后经 [NoticeFeedListener.sync] 对齐通知监听（有开着的通知类时启用组件、请系统绑上）。
- * 一次开关是先后几步（排计划、改登记、撤旧计划），整个对象串行。
+ * 开关Mini apps的Data source（设计稿 §9.1）。Scheduled", "Web check的Turn on = 排一条普通计划（[Feeds.trigger]），计划编号记进 [FeedState]；
+ * 关掉", "删掉Mini apps时撤掉对应计划。Notifications类只Change [FeedState]，分发在Notifications那边（[NoticeFeedDispatcher]），这里不排任何东西；
+ * 每次开关之后经 [NoticeFeedListener.sync] 对齐Notifications监Listen（有开着的Notifications类时启用组件", "请系统绑Up）。
+ * 一次开关是先后几步（排计划", "Change登记", "撤旧计划），整个对象串行。
  */
 object MiniAppFeeds {
-    /** 开启 [appId] 的数据来源 [feedId]；[apps] 是通知类绑定的应用包名（别的种类照存，不用）。 */
+    /** Turn on [appId] 的Data source [feedId]；[apps] 是Notifications类绑定的ApplyPackage名（别的种类照存，None）。 */
     @Synchronized fun enable(context: Context, appId: String, feedId: String, apps: List<String>): Result<Unit> =
         try { switch(context).enable(appId, feedId, apps) } finally { NoticeFeedListener.sync(context) }
 
-    /** 关掉一条数据来源：撤掉它的计划，绑定的应用留着，下次开还在。 */
+    /** 关掉一条Data source：撤掉它的计划，绑定的Apply留着，Down次开还在。 */
     @Synchronized fun disable(context: Context, appId: String, feedId: String) =
         try { switch(context).disable(appId, feedId) } finally { NoticeFeedListener.sync(context) }
 
-    /** 删除小应用时（Task 23）：撤掉它全部的计划，包括登记里已经找不到的。 */
+    /** DeleteMini apps时（Task 23）：撤掉它All的计划，Package括登记里已经找不到的。 */
     @Synchronized fun removeAll(context: Context, appId: String) =
         try { switch(context).removeAll(appId) } finally { NoticeFeedListener.sync(context) }
 
     /**
-     * 当前版本换了之后（存了新版本，设计稿 §11.3；回退成功，§11.4；都经 [MiniApps] 的保存回调）：
-     * 开着的数据来源按当前版本重排，当前版本没有的关掉；返回没能重开的数据来源 id。
+     * CurrentVersionsUse了之后（存了NewVersions，设计稿 §11.3；回退OK，§11.4；都经 [MiniApps] 的Save回调）：
+     * 开着的Data source按CurrentVersions重排，CurrentVersionsNone的关掉；Back没能重开的Data source id。
      */
     @Synchronized fun resync(context: Context, appId: String): List<String> =
         try { switch(context).resync(appId) } finally { NoticeFeedListener.sync(context) }
@@ -51,8 +51,8 @@ object MiniAppFeeds {
 }
 
 /**
- * [MiniAppFeeds] 的规则本身，不碰安卓：排计划、撤计划、列计划、找绑定对话都由调用方给。
- * [conversationFor] 给出小应用绑定的对话（没有就新建并绑上），数据来源的 Run 写在那里。
+ * [MiniAppFeeds] 的规则本身，不碰安卓：排计划", "撤计划", "列计划", "找绑定Conversations都由Calls方给。
+ * [conversationFor] 给出Mini apps绑定的Conversations（None就New并绑Up），Data source的 Run 写在那里。
  */
 internal class FeedSwitch(
     private val store: MiniAppStore,
@@ -74,7 +74,7 @@ internal class FeedSwitch(
         }
         val thread = conversationFor(appId) ?: throw NoSuchElementException("no mini app $appId")
         val plan = Feeds.trigger(appId, feed, thread, newId(), store.clock(), zone)
-        // 先排上新的再改登记：中途失败时最多多一条计划（删除小应用时按 miniappId 也会扫掉），不会登记了却没排上
+        // 先排UpNew的再Change登记：Medium途Error时最多多一条计划（DeleteMini apps时按 miniappId 也会扫掉），不会登记了却没排Up
         schedule(plan)
         try {
             store.update(appId) { e -> e.copy(feeds = e.feeds + (feedId to old.copy(enabled = true, apps = apps, triggerId = plan.id))) }
@@ -82,7 +82,7 @@ internal class FeedSwitch(
             runCatching { unschedule(plan.id) }
             throw e
         }
-        // 再开一次（改了时间、换了版本）：旧的那条撤掉
+        // 再开一次（Change了Time", "Use了Versions）：旧的那条撤掉
         old.triggerId?.takeIf { it != plan.id }?.let(unschedule)
     }
 
@@ -107,8 +107,8 @@ internal class FeedSwitch(
     }
 
     /**
-     * 当前版本和计划对齐（存新版本后，设计稿 §11.3；回退后，§11.4「数据来源回到那一版」）：计划里写死了那一版的目标和时间，换了版本要重排。
-     * 开着的先关再按当前清单开（种类变了也不留旧计划）；当前清单里没有的只关掉，绑定的应用留着。返回没能重开的 id。
+     * CurrentVersions和计划对齐（存NewVersions后，设计稿 §11.3；回退后，§11.4「Data source回到那一版」）：计划里写死了那一版的目标和Time，Use了Versions要重排。
+     * 开着的先关再按Current清单开（种类变了也不留旧计划）；Current清单里None的只关掉，绑定的Apply留着。Back没能重开的 id。
      */
     fun resync(appId: String): List<String> {
         val entry = store.entry(appId) ?: return emptyList()
@@ -120,7 +120,7 @@ internal class FeedSwitch(
         }
     }
 
-    /** 小应用在这期间被删了就算了：计划已经撤掉。 */
+    /** Mini apps在这期间被删了就算了：计划已经撤掉。 */
     private fun updateIfPresent(appId: String, f: (com.wangzan101.vexia_zovex.core.miniapp.MiniAppEntry) -> com.wangzan101.vexia_zovex.core.miniapp.MiniAppEntry) {
         try {
             store.update(appId, f)

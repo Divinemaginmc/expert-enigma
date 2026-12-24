@@ -4,20 +4,20 @@ import com.wangzan101.vexia_zovex.core.cap.phone.OperatingPace
 import com.wangzan101.vexia_zovex.core.self.SelfConfig
 
 /**
- * 模型能改的那几项设置。[FeatureFlags] 是存储,这里只挑可逆的偏好交给模型:
+ * Model能Change的那几项Settings。[FeatureFlags] 是存储,这里只挑可逆的Preferences交给Model:
  *
- * **不给的**:模型与 Key(换掉自己的脑子、花用户的钱)、任何删除数据(清工作区、重置运行环境、删对话)——不可逆。
- * **也不给**:容器的联网与代理——打开后数据可能离开手机,这道线要用户自己在设置里决定。
- * 给的都能随手改回去。
+ * **不给的**:Model与 Key(Use掉自己的脑子", "花User的钱)", "任何DeleteData(清Workspace", "Reset environment", "删Conversations)——不可逆。
+ * **也不给**:容器的Go online与代理——Open后Data可能LeavePhone,这道线要User自己在Settings里决定。
+ * 给的都能随手Change回去。
  */
 class SelfConfigImpl(
     private val flags: FeatureFlags,
 ) : SelfConfig {
     override fun options(): List<SelfConfig.Option> = listOf(
-        SelfConfig.Option(KEY_PACE, "操作节奏", flags.operatingPace().name.lowercase(), listOf("fast", "standard", "human")),
-        SelfConfig.Option(KEY_THEME, "外观", flags.themeMode().name.lowercase(), listOf("system", "light", "dark")),
-        SelfConfig.Option(KEY_ACCENT, "强调色", flags.themeAccent().name.lowercase(), ACCENTS),
-        SelfConfig.Option(KEY_CAPSULE, "悬浮胶囊", flags.capsuleMode().name.lowercase(), listOf("off", "duringtasks", "always")),
+        SelfConfig.Option(KEY_PACE, "Operating pace", flags.operatingPace().name.lowercase(), listOf("fast", "standard", "human")),
+        SelfConfig.Option(KEY_THEME, "Appearance", flags.themeMode().name.lowercase(), listOf("system", "light", "dark")),
+        SelfConfig.Option(KEY_ACCENT, "Accent color", flags.themeAccent().name.lowercase(), ACCENTS),
+        SelfConfig.Option(KEY_CAPSULE, "Floating capsule", flags.capsuleMode().name.lowercase(), listOf("off", "duringtasks", "always")),
     )
 
     override fun set(key: String, value: String): String? {

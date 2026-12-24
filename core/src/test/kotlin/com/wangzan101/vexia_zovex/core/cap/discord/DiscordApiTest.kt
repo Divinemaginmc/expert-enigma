@@ -31,10 +31,10 @@ class DiscordApiTest {
         val server = MockWebServer()
         server.start()
         try {
-            server.enqueue(MockResponse().setBody("""{"id":"111","username":"vexia_zovex_bot","global_name":"Vexia Zovex","bot":true}"""))
-            server.enqueue(MockResponse().setBody("""{"id":"222","name":"Vexia Zovex App","flags":524288}"""))
-            server.enqueue(MockResponse().setResponseCode(429).setBody("""{"retry_after":0.05}"""))
-            server.enqueue(MockResponse().setBody("""{"id":"msg1"}"""))
+            server.enqueue(MockResponse().setBody(" ""{"id":"111","username":"vexia_zovex_bot","global_name":"Vexia Zovex","bot":true}" ""))
+            server.enqueue(MockResponse().setBody(" ""{"id":"222","name":"Vexia Zovex App","flags":524288}" ""))
+            server.enqueue(MockResponse().setResponseCode(429).setBody(" ""{"retry_after":0.05}" ""))
+            server.enqueue(MockResponse().setBody(" ""{"id":"msg1"}" ""))
 
             val api = DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/'))
             val identity = api.verifyBot("Bot $sampleToken")
@@ -53,7 +53,7 @@ class DiscordApiTest {
         val server = MockWebServer()
         server.start()
         try {
-            server.enqueue(MockResponse().setResponseCode(401).setBody("""{"message":"401: Unauthorized"}"""))
+            server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"message":"401: Unauthorized"}" ""))
             val api = DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/'))
             api.getCurrentUser("bad")
         } finally {
@@ -64,25 +64,25 @@ class DiscordApiTest {
     @Test fun gatewayDispatchesReadyAndDmMessagesOnly() = runTest {
         val server = MockWebServer()
         server.start()
-        var identify = ""
+        var identify = " "
         try {
             server.enqueue(
                 MockResponse().withWebSocketUpgrade(
                     object : WebSocketListener() {
                         override fun onOpen(webSocket: WebSocket, response: Response) {
-                            webSocket.send("""{"op":10,"d":{"heartbeat_interval":60000}}""")
+                            webSocket.send(" ""{"op":10,"d":{"heartbeat_interval":60000}}" "")
                         }
 
                         override fun onMessage(webSocket: WebSocket, text: String) {
                             if (text.contains("\"op\":2")) {
                                 identify = text
-                                webSocket.send("""{"op":0,"s":1,"t":"READY","d":{"session_id":"sess1","resume_gateway_url":"${server.url("/")}"}}""")
+                                webSocket.send(" ""{"op":0,"s":1,"t":"READY","d":{"session_id":"sess1","resume_gateway_url":"${server.url("/")}"}}" "")
                                 // Guild message should be ignored by DM filter
-                                webSocket.send("""{"op":0,"s":2,"t":"MESSAGE_CREATE","d":{"id":"m_guild","channel_id":"c1","guild_id":"g1","author":{"id":"u1","username":"alice"},"content":"guild"}}""")
+                                webSocket.send(" ""{"op":0,"s":2,"t":"MESSAGE_CREATE","d":{"id":"m_guild","channel_id":"c1","guild_id":"g1","author":{"id":"u1","username":"alice"},"content":"guild"}}" "")
                                 // Bot DM should be ignored
-                                webSocket.send("""{"op":0,"s":3,"t":"MESSAGE_CREATE","d":{"id":"m_bot","channel_id":"c1","author":{"id":"b1","username":"bot","bot":true},"content":"bot"}}""")
+                                webSocket.send(" ""{"op":0,"s":3,"t":"MESSAGE_CREATE","d":{"id":"m_bot","channel_id":"c1","author":{"id":"b1","username":"bot","bot":true},"content":"bot"}}" "")
                                 // Valid user DM
-                                webSocket.send("""{"op":0,"s":4,"t":"MESSAGE_CREATE","d":{"id":"m_dm","channel_id":"dm1","author":{"id":"u1","username":"alice"},"content":"hello vexia_zovex"}}""")
+                                webSocket.send(" ""{"op":0,"s":4,"t":"MESSAGE_CREATE","d":{"id":"m_dm","channel_id":"dm1","author":{"id":"u1","username":"alice"},"content":"hello vexia_zovex"}}" "")
                                 webSocket.close(1000, "done")
                             }
                         }
@@ -99,7 +99,7 @@ class DiscordApiTest {
             assertEquals(1, msgs.size)
             assertEquals("m_dm", msgs.single().message.id)
             assertEquals("hello vexia_zovex", msgs.single().message.content)
-            // 私信正文不需要 MESSAGE_CONTENT 特权 intent:只申请 DIRECT_MESSAGES,用户不用去后台开权限
+            // 私信正文不需要 MESSAGE_CONTENT 特权 intent:只申请 DIRECT_MESSAGES,UserNone去Background开Permissions
             assertTrue(identify, identify.contains("\"intents\":4096"))
         } finally {
             server.shutdown()
@@ -107,31 +107,31 @@ class DiscordApiTest {
     }
 
     /**
-     * 订了服务器消息(群聊开关打开)时,服务器频道里的消息也要交给调用方:渠道那一层再去掉 @ 标记、按开关决定收不收。
-     * 网关自己只拦机器人账号发的。
+     * 订了Server器Messages(群聊开关Open)时,Server器频道里的Messages也要交给Calls方:渠道那一层再去掉 @ Mark", "按开关决定收不收。
+     * 网关自己只拦BotAccount发的。
      */
     @Test fun gatewayPassesGuildMessagesWhenSubscribed() = runTest {
         val server = MockWebServer()
         server.start()
-        var identify = ""
+        var identify = " "
         try {
             server.enqueue(
                 MockResponse().withWebSocketUpgrade(
                     object : WebSocketListener() {
                         override fun onOpen(webSocket: WebSocket, response: Response) {
-                            webSocket.send("""{"op":10,"d":{"heartbeat_interval":60000}}""")
+                            webSocket.send(" ""{"op":10,"d":{"heartbeat_interval":60000}}" "")
                         }
 
                         override fun onMessage(webSocket: WebSocket, text: String) {
                             if (text.contains("\"op\":2")) {
                                 identify = text
-                                webSocket.send("""{"op":0,"s":1,"t":"READY","d":{"session_id":"sess1","resume_gateway_url":"${server.url("/")}"}}""")
-                                // 服务器频道里 @ 机器人的消息
-                                webSocket.send("""{"op":0,"s":2,"t":"MESSAGE_CREATE","d":{"id":"m_guild","channel_id":"c1","guild_id":"g1","author":{"id":"u1","username":"alice"},"content":"<@bot1> check battery"}}""")
-                                // 机器人自己在频道里发的,不交
-                                webSocket.send("""{"op":0,"s":3,"t":"MESSAGE_CREATE","d":{"id":"m_bot","channel_id":"c1","guild_id":"g1","author":{"id":"bot1","username":"bot","bot":true},"content":"done"}}""")
+                                webSocket.send(" ""{"op":0,"s":1,"t":"READY","d":{"session_id":"sess1","resume_gateway_url":"${server.url("/")}"}}" "")
+                                // Server器频道里 @ Bot的Messages
+                                webSocket.send(" ""{"op":0,"s":2,"t":"MESSAGE_CREATE","d":{"id":"m_guild","channel_id":"c1","guild_id":"g1","author":{"id":"u1","username":"alice"},"content":"<@bot1> check battery"}}" "")
+                                // Bot自己在频道里发的,不交
+                                webSocket.send(" ""{"op":0,"s":3,"t":"MESSAGE_CREATE","d":{"id":"m_bot","channel_id":"c1","guild_id":"g1","author":{"id":"bot1","username":"bot","bot":true},"content":"done"}}" "")
                                 // 私信照旧
-                                webSocket.send("""{"op":0,"s":4,"t":"MESSAGE_CREATE","d":{"id":"m_dm","channel_id":"dm1","author":{"id":"u1","username":"alice"},"content":"hello vexia_zovex"}}""")
+                                webSocket.send(" ""{"op":0,"s":4,"t":"MESSAGE_CREATE","d":{"id":"m_dm","channel_id":"dm1","author":{"id":"u1","username":"alice"},"content":"hello vexia_zovex"}}" "")
                                 webSocket.close(1000, "done")
                             }
                         }
@@ -145,7 +145,7 @@ class DiscordApiTest {
 
             val msgs = events.filterIsInstance<DiscordGateway.Event.Message>()
             assertEquals(listOf("m_guild", "m_dm"), msgs.map { it.message.id })
-            // 服务器消息(1 shl 9)和私信(1 shl 12)一起申请
+            // Server器Messages(1 shl 9)和私信(1 shl 12)一起申请
             assertTrue(identify, identify.contains("\"intents\":4608"))
         } finally {
             server.shutdown()
@@ -156,7 +156,7 @@ class DiscordApiTest {
         val server = MockWebServer()
         server.start()
         try {
-            server.enqueue(MockResponse().setBody("""{"id":"msg-901","channel_id":"c1","content":"Vexia Zovex is thinking…"}"""))
+            server.enqueue(MockResponse().setBody(" ""{"id":"msg-901","channel_id":"c1","content":"Vexia Zovex is thinking…"}" ""))
             server.enqueue(MockResponse().setResponseCode(204))
 
             val api = DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/'))
@@ -172,13 +172,13 @@ class DiscordApiTest {
         }
     }
 
-    /** 长回复被切成几条时每一条都引用同一条消息：只给第一条带的话，后面几条是频道里的普通消息。 */
+    /** 长Reply被切成几条时每一条都Quoted同一条Messages：只给第一条带的话，后面几条是频道里的普通Messages。 */
     @Test fun longReplyReferencesTheSameMessageFromEveryPart() = runTest {
         val server = MockWebServer()
         server.start()
         try {
-            server.enqueue(MockResponse().setBody("""{"id":"msg-1"}"""))
-            server.enqueue(MockResponse().setBody("""{"id":"msg-2"}"""))
+            server.enqueue(MockResponse().setBody(" ""{"id":"msg-1"}" ""))
+            server.enqueue(MockResponse().setBody(" ""{"id":"msg-2"}" ""))
             val api = DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/'))
 
             val first = api.sendMessage("Bot token", "c1", "a".repeat(2000) + "\n\n" + "b".repeat(100), replyToMessageId = "m-mention")
@@ -187,20 +187,20 @@ class DiscordApiTest {
             assertEquals(2, server.requestCount)
             repeat(2) {
                 val body = server.takeRequest().body.readUtf8()
-                assertTrue(body, body.contains("\"message_reference\":{\"message_id\":\"m-mention\""))
+                assertTrue(body, body.contains("\"message_reference\":{\"message_id\":\"m-mention\" "))
             }
         } finally {
             server.shutdown()
         }
     }
 
-    /** 不带引用的长回复照旧是普通消息。 */
+    /** Don’t sendQuoted的长Reply照旧是普通Messages。 */
     @Test fun longReplyWithoutAReferenceStaysPlain() = runTest {
         val server = MockWebServer()
         server.start()
         try {
-            server.enqueue(MockResponse().setBody("""{"id":"msg-1"}"""))
-            server.enqueue(MockResponse().setBody("""{"id":"msg-2"}"""))
+            server.enqueue(MockResponse().setBody(" ""{"id":"msg-1"}" ""))
+            server.enqueue(MockResponse().setBody(" ""{"id":"msg-2"}" ""))
             val api = DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/'))
 
             assertEquals("msg-1", api.sendMessage("Bot token", "c1", "a".repeat(2000) + "\n\n" + "b".repeat(100)))

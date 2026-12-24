@@ -7,7 +7,7 @@ class EvalPairingTest {
     private fun t(id: String, vararg apps: String) =
         EvalTask(id = id, goal = "g", apps = apps.toList(), category = EvalCategory.Read, expect = Expect.Succeeded, checks = emptyList())
 
-    // 用到的 App 不相交的两题才配对;按题目顺序贪心
+    // 用到的 App 不相交的两题才Pairing;按题目顺序贪心
     @Test fun pairsDisjointAppsGreedily() {
         val tasks = listOf(t("a", "settings"), t("b", "settings"), t("c", "clock"), t("d", "clock", "settings"), t("e", "calc"))
         assertEquals(listOf(listOf("a", "c"), listOf("b", "e"), listOf("d")), EvalPairing.groups(tasks, 2).map { g -> g.map { it.id } })

@@ -10,30 +10,30 @@ import java.nio.channels.Channels
 import java.util.UUID
 
 /**
- * 宿主侧进出沙箱目录(工作区、技能目录、根文件系统)的文件都过这一道。
+ * 宿主侧进出SandboxDirectory(Workspace", "SkillsDirectory", "根Files系统)的Files都过这一道。
  *
- * 沙箱里的命令和 Vexia Zovex 是同一个用户,随时能把文件或目录换成符号链接、硬链接或 FIFO,所以「先按路径检查、再按路径使用」
- * 挡不住。这里每一段都相对上一段已经打开的目录句柄打开、不跟随链接;最后的文件只打开一次,在句柄上核实
- * (实际位置仍在根目录里、是普通文件、只有一个硬链接),之后的读写都在这同一个句柄上。删除也先这样核实。
+ * Sandbox里的命令和 Vexia Zovex 是同一个User,随时能把FilesorDirectoryUse成符号链接", "硬链接or FIFO,所以「先按路径检查", "再按路径Use」
+ * 挡不住。这里每一段都相对Up一段已经Open的Directory句柄Open", "不跟随链接;Last的Files只Open一次,在句柄Up核实
+ * (实际Location仍在根Directory里", "是普通Files", "只有一个硬链接),之后的读写都在这同一个句柄Up。Delete也先这样核实。
  *
- * [rel] 是根目录下的相对路径(`/` 分隔);`..`、空字节一律算越界。错误都抛 [SandboxError],消息里不带宿主路径。
+ * [rel] 是根DirectoryDown的相对路径(`/` 分隔);`..`", "空字节一律算越界。错误都抛 [SandboxError],Messages里Don’t send宿主路径。
  */
 class WorkspaceFileGate(private val sys: FdSys) {
 
-    /** 读:普通文件、只有一个硬链接;[under] 给出时文件必须直接在 `<root>/<under>/` 里。 */
+    /** 读:普通Files", "只有一个硬链接;[under] 给出时Files必须直接在 `<root>/<under>/` 里。 */
     fun openRead(root: File, rel: String, under: String? = null): GatedFile = open(root, rel, under, OpenHow.READ, createDirs = false)
 
-    /** 新建(已有同名的报 file_exists,从不覆盖);缺的目录(包括根目录本身)逐段建。 */
+    /** New(已有同名的报 file_exists,从不覆盖);缺的Directory(Package括根Directory本身)逐段建。 */
     fun createNew(root: File, rel: String, under: String? = null): GatedFile = open(root, rel, under, OpenHow.CREATE_NEW, createDirs = true)
 
-    /** 写:没有就建;已有的核实后才截断([append] 时接着写),所以截断不到链进来的别的文件。 */
+    /** 写:None就建;已有的核实后才截断([append] 时接着写),所以截断不到链进来的别的Files。 */
     fun openWrite(root: File, rel: String, append: Boolean): GatedFile {
         val g = open(root, rel, null, if (append) OpenHow.APPEND else OpenHow.WRITE, createDirs = true)
         if (!append) try { g.truncate() } catch (e: IOException) { g.close(); throw e }
         return g
     }
 
-    /** 在 `<root>/<dir>/` 里新建 [name];重名时依次试「name (2).ext」……,至多 [max] 个。返回实际名字与句柄。 */
+    /** 在 `<root>/<dir>/` 里New [name];重名时依次试「name (2).ext」……,至多 [max] 个。Back实际Name与句柄。 */
     fun createNumbered(root: File, dir: String, name: String, max: Int = 999): Pair<String, GatedFile> {
         for (n in 1..max) {
             val candidate = numbered(name, n)
@@ -46,17 +46,17 @@ class WorkspaceFileGate(private val sys: FdSys) {
         throw SandboxError(FILE_EXISTS, "Too many files with this name.", recoverable = true)
     }
 
-    /** 核实是普通文件后才删。 */
+    /** 核实是普通Files后才删。 */
     fun delete(root: File, rel: String, under: String? = null) {
         open(root, rel, under, OpenHow.READ, createDirs = false).use { it.delete() }
     }
 
-    /** 建好目录(逐段,不跟随链接)。 */
+    /** 建OKDirectory(逐段,不跟随链接)。 */
     fun mkdirs(root: File, rel: String) {
         anchored(root, segments(rel), create = true) { _, _ -> }
     }
 
-    /** 目录里的名字;目录不存在为空。 */
+    /** Directory里的Name;Directory不存在为空。 */
     fun list(root: File, rel: String): List<String> = try {
         anchored(root, segments(rel), create = false) { _, d -> sys.list(d) }
     } catch (e: SandboxError) {
@@ -64,7 +64,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
     }
 
     /**
-     * 整个换掉 [rel]:在同一目录里写好一份新的再改名盖上。原来那一项是链接、FIFO 或硬链接都只是被换掉,不会写进它指向的东西。
+     * 整个Use掉 [rel]:在同一Directory里写OK一份New的再Rename chat盖Up。原来那一项是链接", "FIFO or硬链接都只是被Use掉,不会写进它指向的东西。
      */
     fun replace(root: File, rel: String, bytes: ByteArray, mode: Int = 420 /* 0644 */) {
         val segs = segments(rel)
@@ -87,7 +87,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
         }
     }
 
-    /** 让 [rel] 成为指向 [target] 的符号链接(已是就不动);原来那一项整个换掉。 */
+    /** 让 [rel] 成为指向 [target] 的符号链接(已是就不动);原来那一项整个Use掉。 */
     fun symlink(root: File, rel: String, target: String) {
         val segs = segments(rel)
         if (segs.isEmpty()) throw outside()
@@ -100,8 +100,8 @@ class WorkspaceFileGate(private val sys: FdSys) {
     }
 
     /**
-     * 删掉 `<root>/<rel>` 整棵树:每一层都相对上一层的句柄打开、不跟随链接,链接只删链接本身。
-     * 删的过程中被换成链接的目录不会被跟进去。只读目录先改成可写。
+     * 删掉 `<root>/<rel>` 整棵树:每一层都相对Up一层的句柄Open", "不跟随链接,链接只删链接本身。
+     * 删的过程Medium被Use成链接的Directory不会被跟进去。Read onlyDirectory先Change成可写。
      */
     fun deleteTree(root: File, rel: String) {
         val segs = segments(rel)
@@ -117,11 +117,11 @@ class WorkspaceFileGate(private val sys: FdSys) {
         val st = sys.lstat(dir, name) ?: return
         if (st.kind == FdStat.Kind.DIR) {
             if (depth > MAX_DEPTH) throw IOException("directory tree too deep to delete")
-            // 打开前先按名字把目录改成可写(不打开、不跟链接):只读目录也能打开再删,而不是卡在 EACCES(#629)。
+            // Open前先按Name把DirectoryChange成可写(不Open", "不跟链接):Read onlyDirectory也能Open再删,而不是卡在 EACCES(#629)。
             runCatching { sys.chmodAt(dir, name, 448 /* 0700 */) }
             val sub = try { sys.openDir(dir, name, create = false) } catch (e: FdSysException) { null }
             if (sub != null) sub.use {
-                // 删的过程中被挪到根目录外面的,不跟着删
+                // 删的过程Medium被挪到根Directory外面的,不跟着删
                 if (!inside(it.realPath(), rootReal)) return
                 runCatching { sys.chmod(it, 448 /* 0700 */) }
                 for (child in sys.list(it)) removeEntry(it, child, rootReal, depth + 1)
@@ -144,7 +144,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
             rootFd.close()
             throw e
         }
-        // 之后 dir 归 GatedFile 关;dir 不是根目录本身时根目录句柄这里就关
+        // 之后 dir 归 GatedFile 关;dir 不是根Directory本身时根Directory句柄这里就关
         if (dir !== rootFd) rootFd.close()
         try {
             if (under != null && dir.realPath() != rootReal.trimEnd('/') + "/" + segments(under).joinToString("/")) throw outside()
@@ -161,7 +161,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
         }
     }
 
-    /** 根目录句柄 → 逐段打开到 [segs] 指的目录;中间的句柄用完即关。 */
+    /** 根Directory句柄 → 逐段Open到 [segs] 指的Directory;Medium间的句柄用完即关。 */
     private fun walk(rootFd: OpenFd, segs: List<String>, create: Boolean): OpenFd {
         var cur = rootFd
         for (s in segs) {
@@ -191,7 +191,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
         }
     }
 
-    /** 打开根目录;[create] 时根目录自己还不存在就先建(根目录是宿主给的路径,不在沙箱里)。 */
+    /** Open根Directory;[create] 时根Directory自己还不存在就先建(根Directory是宿主给的路径,不在Sandbox里)。 */
     private fun openRoot(root: File, create: Boolean): OpenFd {
         if (create) root.mkdirs()
         return try { sys.openRoot(root) } catch (e: FdSysException) { throw map(e, dirStep = true) }
@@ -200,7 +200,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
     private fun file(dir: OpenFd, name: String, how: OpenHow): OpenFd =
         try { sys.openFile(dir, name, how) } catch (e: FdSysException) { throw map(e, dirStep = false) }
 
-    /** 在句柄上核实:实际位置就是打开它的那个目录里的那个名字、在根目录里;普通文件;只有一个硬链接。 */
+    /** 在句柄Up核实:实际Location就是Open它的那个Directory里的那个Name", "在根Directory里;普通Files;只有一个硬链接。 */
     private fun verify(f: OpenFd, rootReal: String, dir: OpenFd, name: String): FdStat {
         val real = f.realPath()
         if (!inside(real, rootReal) || real != dir.realPath().trimEnd('/') + "/" + name) throw outside()
@@ -231,7 +231,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
         const val OUTSIDE = "path_outside_workspace"
         private const val MAX_DEPTH = 256
 
-        /** 根目录下的各段;`..`、空字节越界。 */
+        /** 根DirectoryDown的各段;`..`", "空字节越界。 */
         fun segments(rel: String): List<String> {
             if ('\u0000' in rel) throw SandboxError(OUTSIDE, "The path is not allowed.", recoverable = true)
             return rel.split('/').filter { it.isNotEmpty() && it != "." }.onEach {
@@ -239,7 +239,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
             }
         }
 
-        /** 「a.csv」→「a (2).csv」;没有扩展名的直接加在后面。 */
+        /** 「a.csv」→「a (2).csv」;NoneExtensions名的直接加在后面。 */
         fun numbered(name: String, n: Int): String {
             if (n <= 1) return name
             val dot = name.lastIndexOf('.')
@@ -250,7 +250,7 @@ class WorkspaceFileGate(private val sys: FdSys) {
     }
 }
 
-/** 过了 [WorkspaceFileGate] 核实的一个文件;读写都在这个句柄上。[stat] 是核实时的。 */
+/** 过了 [WorkspaceFileGate] 核实的一个Files;读写都在这个句柄Up。[stat] 是核Realtime的。 */
 class GatedFile internal constructor(
     private val sys: FdSys,
     private val dir: OpenFd,
@@ -262,7 +262,7 @@ class GatedFile internal constructor(
 
     fun channel() = fd.channel()
 
-    /** 从头读(或从当前位置);关掉流不关句柄。 */
+    /** 从头读(or从CurrentLocation);关掉流不关句柄。 */
     fun input(): InputStream = object : java.io.FilterInputStream(Channels.newInputStream(fd.channel())) { override fun close() = Unit }
 
     fun output(): OutputStream = object : java.io.FilterOutputStream(Channels.newOutputStream(fd.channel())) {
@@ -270,7 +270,7 @@ class GatedFile internal constructor(
         override fun close() = flush()
     }
 
-    /** 从 [offset] 起读至多 [len] 字节,读到文件末尾为止。 */
+    /** 从 [offset] 起读至多 [len] 字节,读到Files末尾为止。 */
     fun read(offset: Long, len: Int): ByteArray {
         val buf = ByteBuffer.allocate(len)
         var pos = offset
@@ -291,7 +291,7 @@ class GatedFile internal constructor(
 
     internal fun truncate() = fd.truncate(0)
 
-    /** 删掉这个文件:目录里这个名字仍是同一个文件(设备号+inode)才删,换成了别的就不动。 */
+    /** 删掉这个Files:Directory里这个Name仍是同一个Files(Device号+inode)才删,Use成了别的就不动。 */
     fun delete() {
         val now = sys.lstat(dir, name) ?: return
         if (now.dev != stat.dev || now.ino != stat.ino || now.kind != FdStat.Kind.FILE) return

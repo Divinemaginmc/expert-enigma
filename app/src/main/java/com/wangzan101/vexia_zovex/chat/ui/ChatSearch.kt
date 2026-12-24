@@ -50,10 +50,10 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 搜索时按归档状态筛选:[All] 全部(归档的带上标记)、[Active] 只看未归档、[Archived] 只看已归档。 */
+/** Search时按ArchiveStatus筛选:[All] All(Archive的带UpMark)", "[Active] 只看Unarchived", "[Archived] 只看Archived。 */
 enum class SearchArchiveFilter { All, Active, Archived }
 
-/** 侧栏搜索结果:标题和命中片段已经换成行要显示的样子;没搜完时 [searching] 为真。 */
+/** SidebarSearch results:Title和命Medium片段已经Use成行要Show的Look;没搜完时 [searching] 为真。 */
 data class DrawerSearch(
     val hits: List<DrawerConversation>,
     val searching: Boolean,
@@ -61,8 +61,8 @@ data class DrawerSearch(
 )
 
 /**
- * 侧栏底部的搜索框:50 高的胶囊里放图标、输入框和清除钮;底色(玻璃或浅灰)由外面的 [modifier] 给。
- * 聚焦变化交给 [onFocusChange]:聚焦时侧栏进入搜索,键盘上是「搜索」。按压交给 [interactionSource],外面拿来做按下缩一下。
+ * Sidebar底部的Search框:50 High的胶囊里放图标", "Input框和Clear钮;底色(玻璃or浅灰)由外面的 [modifier] 给。
+ * 聚焦变化交给 [onFocusChange]:聚焦时Sidebar进入Search,键盘Up是「Search」。按压交给 [interactionSource],外面拿来做按Down缩一Down。
  */
 @Composable
 internal fun DrawerSearchField(
@@ -81,9 +81,9 @@ internal fun DrawerSearchField(
         modifier
             .height(DrawerBottomHeight)
             .keepsKeyboard()
-            // 点胶囊任何地方(图标、空白)都进输入框
+            // 点胶囊任何地方(图标", "空白)都进Input框
             .clickable(interactionSource = source, indication = null) { requester.requestFocus() }
-            // 搜索框从 12 起:放大镜落在图标列,提示字落在第二条线
+            // Search框从 12 起:放Large镜落在图标列,Notes字落在第二条线
             .padding(start = DrawerRowInner, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DrawerIconGap),
@@ -110,7 +110,7 @@ internal fun DrawerSearchField(
         if (query.isNotEmpty()) {
             Box(
                 Modifier.size(38.dp).clip(CircleShape)
-                    .clickable(role = Role.Button, onClickLabel = clear) { onQueryChange("") }
+                    .clickable(role = Role.Button, onClickLabel = clear) { onQueryChange(" ") }
                     .testTag("drawer-search-clear"),
                 contentAlignment = Alignment.Center,
             ) { Icon(VexiaZovexIcons.Close, clear, Modifier.size(16.dp), tint = c.ink3) }
@@ -118,7 +118,7 @@ internal fun DrawerSearchField(
     }
 }
 
-/** 搜索框下面按归档状态筛选的三段;只在有搜索词时显示。 */
+/** Search框Down面按ArchiveStatus筛选的三段;只在有Search词时Show。 */
 @Composable
 internal fun SearchArchiveFilterRow(selected: SearchArchiveFilter, onSelect: (SearchArchiveFilter) -> Unit) {
     SegmentedControl(
@@ -134,7 +134,7 @@ internal fun SearchArchiveFilterRow(selected: SearchArchiveFilter, onSelect: (Se
     )
 }
 
-/** 搜索结果里的一行提示:搜索中、结果太多只显示前若干条。 */
+/** Search results里的一行Notes:SearchMedium", "结果太多只Show前若干条。 */
 @Composable
 internal fun SearchHint(text: String) {
     Text(
@@ -143,7 +143,7 @@ internal fun SearchHint(text: String) {
     )
 }
 
-/** 一个对话都没搜到:说清楚搜了哪儿,别让人以为是功能坏了。 */
+/** 一个Conversations都没搜到:Speak清楚搜了哪儿,别让人以为是功能坏了。 */
 @Composable
 internal fun SearchEmpty(query: String) {
     val c = VexiaZovexTheme.colors
@@ -164,7 +164,7 @@ internal fun SearchEmpty(query: String) {
     }
 }
 
-/** 把 [text] 里出现在 [terms] 中的部分标成强调色;没有命中时原样返回。 */
+/** 把 [text] 里出Now [terms] Medium的部分标成Accent color;None命Medium时原样Back。 */
 internal fun highlighted(text: String, terms: List<String>, color: Color): AnnotatedString {
     val ranges = matchRanges(text, terms)
     if (ranges.isEmpty()) return AnnotatedString(text)
@@ -174,7 +174,7 @@ internal fun highlighted(text: String, terms: List<String>, color: Color): Annot
     }
 }
 
-/** [terms] 在 [text] 里所有出现的位置(不区分大小写),重叠或相接的合并。 */
+/** [terms] 在 [text] 里所有出现的Location(不区分LargeSmall写),重叠or相接的合并。 */
 internal fun matchRanges(text: String, terms: List<String>): List<IntRange> {
     if (text.isEmpty() || terms.isEmpty()) return emptyList()
     val found = ArrayList<IntRange>()

@@ -54,7 +54,7 @@ class McpAccessTest {
         val locked = access.check(req(mapOf("Authorization" to "Bearer $TOKEN")))
         assertEquals(429, status(locked))
         assertEquals("60", (locked as RemoteAccess.Verdict.Reject).headers["Retry-After"])
-        // 别的地址不受影响
+        // 别的Address不受影响
         assertEquals(pass, access.check(req(mapOf("Authorization" to "Bearer $TOKEN"), from = "192.168.1.21")))
         now += 61_000
         assertEquals(pass, access.check(req(mapOf("Authorization" to "Bearer $TOKEN"))))
@@ -64,7 +64,7 @@ class McpAccessTest {
         val relay = RemoteAccess({ TOKEN }, { now }, protocol = McpEndpoint)
         val guesser = "relay|203.0.113.9"; val owner = "relay|198.51.100.7"
         repeat(5) { assertEquals(401, status(relay.check(req(from = "0.0.0.0", source = guesser)))) }
-        // 冷却中连正确令牌也是 429:放行就会把「猜对了」告诉猜的人
+        // 冷却Medium连正确令牌也是 429:放行就会把「猜对了」告诉猜的人
         assertEquals(429, status(relay.check(req(mapOf("Authorization" to "Bearer $TOKEN"), from = "0.0.0.0", source = guesser))))
         assertEquals(pass, relay.check(req(mapOf("Authorization" to "Bearer $TOKEN"), from = "0.0.0.0", source = owner)))
         assertEquals(403, status(relay.check(req(mapOf("Authorization" to "Bearer $TOKEN", "Origin" to "https://example.test"), from = "0.0.0.0", source = owner))))

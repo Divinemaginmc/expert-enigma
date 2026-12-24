@@ -17,7 +17,7 @@ object VoiceVoices {
             "Alnilam", "Schedar", "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi", "Vindemiatrix", "Sadachbia",
             "Sadaltager", "Sulafat",
         )
-        // 通义千问 TTS 官方音色表(非实时与实时同一套)
+        // 通义千问 TTS 官方Voice表(非Realtime与Realtime同一套)
         TtsProtocol.BailianQwenTts -> listOf(
             "Cherry", "Serena", "Ethan", "Chelsie", "Momo", "Vivian", "Moon", "Maia", "Kai", "Nofish", "Bella", "Jennifer",
             "Ryan", "Katerina", "Aiden", "Eldric", "Mia", "Mochi", "Bellona", "Vincent", "Bunny", "Neil", "Elias", "Arthur",
@@ -47,7 +47,7 @@ object VoiceVoices {
             "zh_male_xiaotian_jupiter_bigtts",
         )
         RealtimeProtocol.OpenAiRealtime -> OpenAiCallProtocol.SPEECH_VOICES
-        // Gemini Live 的预置声音(官方清单里靠前的一组)。
+        // Gemini Live 的预置Sound(官方清单里靠前的一组)。
         RealtimeProtocol.GeminiLive -> listOf("Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede")
     }
 
@@ -67,5 +67,5 @@ object VoiceVoices {
         return match.groupValues[2].replaceFirstChar { it.uppercase() }
     }
 
-    private val VOLC_ID = Regex("""zh_(female|male)_([a-z]+)_(?:jupiter|uranus|moon|mars)_bigtts""")
+    private val VOLC_ID = Regex(" ""zh_(female|male)_([a-z]+)_(?:jupiter|uranus|moon|mars)_bigtts" "")
 }

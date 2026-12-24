@@ -22,13 +22,13 @@ import java.security.Signature
 import java.security.spec.RSAPublicKeySpec
 import java.util.Base64
 
-/** 一次登录尝试的随机值:每次都新生成,回调和换令牌时核对。[redirectUri] 是这次监听的回调地址。 */
+/** 一次Sign in尝试的随机Value:每次都NewGenerate,回调和Use令牌时核对。[redirectUri] 是这次监Listen的回调Address。 */
 data class SignInAttempt(val state: String, val nonce: String, val verifier: String, val redirectUri: String) {
     /** PKCE S256(见 [Pkce.challenge])。 */
     val challenge: String get() = Pkce.challenge(verifier)
 }
 
-/** 换令牌(用授权码或刷新令牌)得到的一组令牌;[scopes] 是实际授予的权限。 */
+/** Use令牌(用CodeorRefresh令牌)得到的一组令牌;[scopes] 是实际授予的Permissions。 */
 data class TokenSet(
     val accessToken: String,
     val refreshToken: String?,
@@ -37,39 +37,39 @@ data class TokenSet(
     val scopes: List<String>,
 )
 
-/** 换令牌的结果:拿到了、被拒(带服务端的错误代码;[terminal] 为真表示这个刷新令牌不能再用)、或一时失败(网络、5xx)。 */
+/** Use令牌的结果:拿到了", "被拒(带Server端的错误代码;[terminal] 为真表示这个Refresh令牌不能再用)", "or一时Error(网络", "5xx)。 */
 sealed interface TokenResult {
     data class Ok(val tokens: TokenSet) : TokenResult
     /**
-     * [detail] 是服务端给的错误说明(error_description 或 error.message),只用于给人看,不含令牌。
-     * [nonJson] 为真表示返回的不是 JSON(多半是防护页面的 HTML),这时 [code] 是 `http_<状态码>`。
+     * [detail] 是Server端给的错误Speak明(error_description or error.message),只用于给人看,不含令牌。
+     * [nonJson] 为真表示Back的不是 JSON(多半是防护页面的 HTML),这时 [code] 是 `http_<Status码>`。
      */
     data class Rejected(val code: String, val terminal: Boolean, val detail: String? = null, val nonJson: Boolean = false) : TokenResult
     data class Failed(val error: ModelError) : TokenResult
 }
 
-/** ID 令牌里核对过的身份:[sub] 是账号标识,[email] 只用来给人看(可能为空)。 */
+/** ID 令牌里核对过的身份:[sub] 是Account标识,[email] 只用来给人看(可能为空)。 */
 data class IdClaims(val sub: String, val email: String)
 
 /**
- * 登录为什么没成;界面按它说原因(见 [ChatGptAuth.failureOf])。[CodeExpired] 是授权码过期、用过或对不上;
- * [Region] 是所在地区不被支持;[Blocked] 是请求被防护拦下(返回的是网页不是 JSON);[NoPlanScope] 只在服务端
- * 说了套餐、权限,或授予的权限里没有套餐那一项时用;别的被拒都是 [Exchange](带上错误代码)。
+ * Sign in为什么没成;界面按它Speak原因(见 [ChatGptAuth.failureOf])。[CodeExpired] 是Code过期", "用过or对不Up;
+ * [Region] 是所在地区不被Supported;[Blocked] 是请求被防护拦Down(Back的是Web不是 JSON);[NoPlanScope] 只在Server端
+ * Speak了套餐", "Permissions,or授予的Permissions里None套餐那一项时用;别的被拒都是 [Exchange](带Up错误代码)。
  */
 enum class SignInFailure { Denied, StateMismatch, ClientMismatch, NoClientId, TimedOut, Exchange, CodeExpired, Region, Blocked, IdToken, NoPlanScope, Network }
 
-/** [code] 是服务端给的错误代码(不是机密,可以给人看、写进诊断信息);没有为 null。 */
-class SignInException(val reason: SignInFailure, detail: String = "", cause: Throwable? = null, val code: String? = null) :
+/** [code] 是Server端给的错误代码(不是机密,可以给人看", "写进Diagnostics);None为 null。 */
+class SignInException(val reason: SignInFailure, detail: String = " ", cause: Throwable? = null, val code: String? = null) :
     Exception(if (detail.isEmpty()) reason.name else "${reason.name}: $detail", cause)
 
 /**
- * 「用 ChatGPT 登录」并用用户的 ChatGPT 套餐额度调用模型(OpenAI 为开源、本机运行的 App 提供的这条路):
- * 公开客户端、没有密钥,授权码 + PKCE(S256)。第一次用 `dynamic_agent_client` 注册,回调里给出这个账号专属的
- * client_id,之后换令牌、刷新、登录过期后的再登录都用它(App 里退出登录会把注册忘掉,下次重新注册)。本机标识([hostId],`urn:uuid:…`)每台设备生成一次、一直用。
- * 回调地址只能是 `http://127.0.0.1:<端口>/auth/callback`(端口可变)。
+ * 「Sign in with ChatGPT」并用User的 ChatGPT 套餐额度CallsModel(OpenAI 为开源", "本机运行的 App 提供的这条路):
+ * 公开客户端", "None密钥,Code + PKCE(S256)。第一次用 `dynamic_agent_client` 注册,回调里给出这个Account专属的
+ * client_id,之后Use令牌", "Refresh", "Sign in过期后的再Sign in都用它(App 里Sign out会把注册忘掉,Down次重New注册)。本机标识([hostId],`urn:uuid:…`)每台DeviceGenerate一次", "一直用。
+ * 回调Address只能是 `http://127.0.0.1:<Port>/auth/callback`(Port可变)。
  *
- * ID 令牌按发布的 JWKS 验签(RS256),核对签发方、受众(= client_id)、过期时间和这次的 nonce;
- * 授予的权限里要有 [PLAN_SCOPE] 才能用套餐额度调用。
+ * ID 令牌按发布的 JWKS 验签(RS256),核对签发方", "受众(= client_id)", "过期Time和这次的 nonce;
+ * 授予的Permissions里要有 [PLAN_SCOPE] 才能用套餐额度Calls。
  */
 class ChatGptAuth(
     private val http: OkHttpClient,
@@ -82,15 +82,15 @@ class ChatGptAuth(
     private val revokeUrl = "$issuer/api/accounts/oauth/revoke"
     private val jwksUrl = "$issuer/.well-known/jwks.json"
 
-    /** 最近一次取到的 JWKS(kid → 公钥参数);验签时找不到 kid 再取一次(服务端换了密钥)。 */
+    /** Recent一次取到的 JWKS(kid → 公钥参数);验签时找不到 kid 再取一次(Server端Use了密钥)。 */
     @Volatile private var jwks: Map<String, JsonObject> = emptyMap()
 
     fun newAttempt(redirectUri: String) = SignInAttempt(randomString(), randomString(), randomString(48), redirectUri)
 
     /**
-     * 打开授权页的地址。[clientId] 为 null 表示第一次,用 `dynamic_agent_client` 注册并带上 App 名;
-     * 再次登录带上次的 ID 令牌([idTokenHint],可以已过期;退出登录后不带)和邮箱([loginHint])。
-     * 地址里可能有 ID 令牌,不要写进日志。
+     * OpenGrant页的Address。[clientId] 为 null 表示第一次,用 `dynamic_agent_client` 注册并带Up App 名;
+     * 再次Sign in带Up次的 ID 令牌([idTokenHint],可以已过期;Sign out后Don’t send)和邮箱([loginHint])。
+     * Address里可能有 ID 令牌,不要写进日志。
      */
     fun authorizeUrl(attempt: SignInAttempt, clientId: String?, hostId: String, idTokenHint: String? = null, loginHint: String? = null): String =
         "$issuer/api/accounts/authorize".toHttpUrl().newBuilder()
@@ -112,13 +112,13 @@ class ChatGptAuth(
             .build().toString()
 
     /**
-     * 读回调参数,得到(授权码, 这次用的 client_id)。先核对 state;用户拒绝、state 不对、client_id 和这次请求的不一致、
+     * 读回调参数,得到(Code, 这次用的 client_id)。先核对 state;UserRefuse", "state 不对", "client_id 和这次请求的不一致", "
      * 第一次注册却没给出 client_id,都抛 [SignInException]。
      */
     fun readCallback(params: Map<String, String>, attempt: SignInAttempt, clientId: String?): Pair<String, String> {
         if (params["state"] != attempt.state) throw SignInException(SignInFailure.StateMismatch)
         params["error"]?.let { err ->
-            // 授权页带回的错误:地区、套餐说得出来的照说,其余都当用户没同意
+            // Grant页带回的错误:地区", "套餐Speak得出来的照Speak,其余都当User没Approve
             val f = failureOf(err, params["error_description"])
             throw SignInException(if (f == SignInFailure.Region || f == SignInFailure.NoPlanScope) f else SignInFailure.Denied, err, code = err)
         }
@@ -134,13 +134,13 @@ class ChatGptAuth(
             .add("code_verifier", attempt.verifier).add("redirect_uri", attempt.redirectUri).add("resource", RESOURCE).build(),
     )
 
-    /** 不带 scope:保留原来授予的权限。 */
+    /** Don’t send scope:保留原来授予的Permissions。 */
     suspend fun refresh(clientId: String, refreshToken: String): TokenResult = token(
         FormBody.Builder().add("grant_type", "refresh_token").add("client_id", clientId).add("refresh_token", refreshToken)
             .add("resource", RESOURCE).build(),
     )
 
-    /** 注销刷新令牌;服务端确认(HTTP 200,令牌本来就失效了也是 200)为真。注销不删注册的 client。 */
+    /** 注销Refresh令牌;Server端确认(HTTP 200,令牌本来就失效了也是 200)为真。注销不删注册的 client。 */
     suspend fun revoke(clientId: String, refreshToken: String): Boolean = try {
         val form = FormBody.Builder().add("token", refreshToken).add("token_type_hint", "refresh_token").add("client_id", clientId).build()
         HttpSupport.execute(http, Request.Builder().url(revokeUrl).post(form).build()).status == 200
@@ -165,7 +165,7 @@ class ChatGptAuth(
             val detail = root?.let { it.str("error_description") ?: (it["error"] as? JsonObject)?.str("message") }
             return TokenResult.Rejected(code, code in TERMINAL_REFRESH_ERRORS, detail, nonJson = root == null)
         }
-        val access = root?.str("access_token") ?: return TokenResult.Failed(ModelError.BadResponse("换令牌的返回里没有 access_token"))
+        val access = root?.str("access_token") ?: return TokenResult.Failed(ModelError.BadResponse("Use令牌的Back里None access_token"))
         return TokenResult.Ok(
             TokenSet(
                 accessToken = access,
@@ -177,7 +177,7 @@ class ChatGptAuth(
         )
     }
 
-    /** 验 ID 令牌:签名(JWKS,RS256)、签发方、受众、过期、nonce;都对返回身份,否则抛 [SignInException]。 */
+    /** 验 ID 令牌:签名(JWKS,RS256)", "签发方", "受众", "过期", "nonce;都对Back身份,否则抛 [SignInException]。 */
     suspend fun verifyIdToken(idToken: String, clientId: String, nonce: String): IdClaims {
         fun fail(why: String): Nothing = throw SignInException(SignInFailure.IdToken, why)
         val pieces = idToken.split('.')
@@ -210,7 +210,7 @@ class ChatGptAuth(
         if (exp * 1000 + CLOCK_SKEW_MS < now()) fail("expired")
         if (claims.str("nonce") != nonce) fail("nonce")
         val sub = claims.str("sub")?.takeIf { it.isNotEmpty() } ?: fail("no sub")
-        val email = claims.str("email") ?: (claims[PROFILE_CLAIM] as? JsonObject)?.str("email") ?: ""
+        val email = claims.str("email") ?: (claims[PROFILE_CLAIM] as? JsonObject)?.str("email") ?: " "
         return IdClaims(sub, email)
     }
 
@@ -236,30 +236,30 @@ class ChatGptAuth(
         const val PLAN_SCOPE = "chatgpt.tokens.use.direct"
         const val SCOPES = "openid profile email offline_access resource.invoke $PLAN_SCOPE"
         const val RESOURCE = "https://api.openai.com/v1"
-        /** 用套餐额度调用的接口根(列模型、Responses)。 */
+        /** 用套餐额度Calls的API type根(列Model", "Responses)。 */
         const val API_BASE = "https://api.openai.com/v1"
-        /** 用户在 ChatGPT 里查看、管理用量的页面。 */
+        /** User在 ChatGPT 里View", "Manage usage的页面。 */
         const val USAGE_URL = "https://chatgpt.com/settings/usage"
         private const val PROFILE_CLAIM = "https://api.openai.com/profile"
         private const val DEFAULT_EXPIRES_SEC = 3600L
         private const val CLOCK_SKEW_MS = 120_000L
 
-        /** 刷新令牌已不能再用:清掉令牌,用原来的 client_id 重新登录。 */
+        /** Refresh令牌已不能再用:清掉令牌,用原来的 client_id Sign in again。 */
         val TERMINAL_REFRESH_ERRORS = setOf(
             "invalid_grant", "invalid_refresh_token", "token_expired", "refresh_token_expired",
             "refresh_token_invalidated", "refresh_token_reused",
         )
 
-        /** 用户没同意、没登录完一类的错误代码。 */
+        /** User没Approve", "没Sign in完一类的错误代码。 */
         private val DENIED_ERRORS = setOf("access_denied", "consent_required", "login_required", "interaction_required")
-        /** 说的是套餐或权限的错误代码。 */
+        /** Speak的是套餐orPermissions的错误代码。 */
         private val PLAN_ERRORS = setOf("invalid_scope", "insufficient_scope", "subscription_sharing_user_not_eligible")
-        private val REGION = Regex("""unsupported_country|region|territor""", RegexOption.IGNORE_CASE)
-        private val PLAN = Regex("""(?<![a-z])(plan|subscription|scope)s?(?![a-z])""", RegexOption.IGNORE_CASE)
+        private val REGION = Regex(" ""unsupported_country|region|territor" "", RegexOption.IGNORE_CASE)
+        private val PLAN = Regex(" ""(?<![a-z])(plan|subscription|scope)s?(?![a-z])" "", RegexOption.IGNORE_CASE)
 
         /**
-         * 被拒的原因归到哪一类,界面照它说人话:被防护拦下(403、429 且返回的不是 JSON)、地区不支持、
-         * 授权码过期或用过(`invalid_grant`)、用户没同意、套餐或权限(代码或说明里提到),其余是 [SignInFailure.Exchange]。
+         * 被拒的原因归到哪一类,界面照它Speak人话:被防护拦Down(403", "429 且Back的不是 JSON)", "地区Not supported", "
+         * Code过期or用过(`invalid_grant`)", "User没Approve", "套餐orPermissions(代码orSpeak明里提到),其余是 [SignInFailure.Exchange]。
          */
         fun failureOf(code: String, detail: String?, nonJson: Boolean = false): SignInFailure {
             val text = "$code ${detail.orEmpty()}"
@@ -273,7 +273,7 @@ class ChatGptAuth(
             }
         }
 
-        /** 换令牌被拒时抛的异常:原因按 [failureOf] 归类,带上错误代码和说明。 */
+        /** Use令牌被拒时抛的异常:原因按 [failureOf] 归类,带Up错误代码和Speak明。 */
         fun rejected(r: TokenResult.Rejected): SignInException = SignInException(
             failureOf(r.code, r.detail, r.nonJson), listOfNotNull(r.code, r.detail).joinToString(" — "), code = r.code,
         )
@@ -281,7 +281,7 @@ class ChatGptAuth(
         fun b64url(b: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(b)
         fun b64urlDecode(s: String): ByteArray = Base64.getUrlDecoder().decode(s.trimEnd('='))
 
-        /** 本机标识:UUIDv4 的 URN,每台设备生成一次后一直用。 */
+        /** 本机标识:UUIDv4 的 URN,每台DeviceGenerate一次后一直用。 */
         fun newHostId(): String = "urn:uuid:${java.util.UUID.randomUUID()}"
     }
 }

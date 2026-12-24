@@ -6,14 +6,14 @@ import java.net.InetAddress
 import java.security.MessageDigest
 
 /**
- * 电脑连接的门口:每个请求先过这里,过了才交给协议层。顺序固定:
- * 浏览器来的(带 Origin)一律 403;同一地址认证失败太多次先 429;访问令牌不对 401。路由和错误序列化交给入口适配器。
- * 令牌按常量时间比较;失败次数按请求的来源([HttpRequest.source])记,[clock] 可换,测试里拨时间。
+ * Computer connection的门口:每个请求先过这里,过了才交给协议层。顺序固定:
+ * Browser来的(带 Origin)一律 403;同一Address认证Error太多次先 429;Access token不对 401。路由和错误序列化交给入口适配器。
+ * 令牌按常量Time比较;Error次数按请求的Source([HttpRequest.source])记,[clock] 可Use,Test里拨Time。
  * 冷却期间正确令牌也不放行:放行就等于告诉猜的人「这回猜对了」,冷却就挡不住猜令牌。
- * 经网关转发的请求按网关看到的调用方分开记,一个匿名调用方猜错只冷却它自己。
- * [token] 从哪里来的连接都认;[loopbackToken](经 USB 的电脑连接用的那个)只认本机回环来的连接。
- * [oauth] 给了时,它发出的访问令牌也认(网页版 AI 经网关连进来),归属和 [token] 一样;401 带上去哪授权的提示。
- * [grants] 给了时,复制连接说明、配置时发给每个 AI 的令牌也认,归属和 [token] 一样,请求上带着是哪个 AI 的。
+ * 经网关转发的请求按网关看到的Calls方分开记,一个匿名Calls方猜错只冷却它自己。
+ * [token] 从哪里来的Connection都认;[loopbackToken](Via USB 的Computer connection用的那个)只认本机回环来的Connection。
+ * [oauth] 给了时,它Send的Access token也认(Web版 AI 经网关连进来),归属和 [token] 一样;401 带Up去哪Grant的Notes。
+ * [grants] 给了时,CopySetup instructions", "Configuring时发给每个 AI 的令牌也认,归属和 [token] 一样,请求Up带着是哪个 AI 的。
  */
 class RemoteAccess(
     private val token: () -> String?,
@@ -23,9 +23,9 @@ class RemoteAccess(
     private val lockMs: Long = 60_000,
     private val loopbackToken: () -> String? = { null },
     private val oauth: RemoteOAuth? = null,
-    /** 门后并列的 MCP 入口:拒绝它路径上的请求时按它的格式回错误。 */
+    /** 门后并列的 MCP 入口:Refuse它路径Up的请求时按它的Format回错误。 */
     private val protocol: ProtocolEndpoint? = null,
-    /** 发给每个 AI 的令牌:对上了是哪个 AI 的编号,对不上为 null。 */
+    /** 发给每个 AI 的令牌:对Up了是哪个 AI 的编号,对不Up为 null。 */
     private val grants: ((String) -> String?)? = null,
 ) {
     sealed interface Verdict {
@@ -37,7 +37,7 @@ class RemoteAccess(
     private val failures = HashMap<String, Failures>()
 
     fun check(req: HttpRequest): Verdict {
-        // 浏览器的请求总带 Origin;电脑上的 MCP 客户端不带。网页不该能碰到这个端口(防 DNS 重绑定)
+        // Browser的请求总带 Origin;ComputerUp的 MCP 客户端Don’t send。Web不该能碰到这个Port(防 DNS 重绑定)
         if (req.header("origin") != null) return Verdict.Reject(403, "Browser requests are not allowed")
         val who = req.source
         val now = clock()
@@ -50,7 +50,7 @@ class RemoteAccess(
         }
         val given = presented(req)
         val loopback = if (req.remote.isLoopbackAddress) loopbackToken() else null
-        // 两个都比,不因对上了第一个就少比一次。
+        // 两个都比,不因对Up了第一个就少比一次。
         val networkMatch = given != null && matches(given, token())
         val usbMatch = given != null && matches(given, loopback)
         val grant = if (given != null && !networkMatch && !usbMatch) grants?.invoke(given) else null
@@ -62,11 +62,11 @@ class RemoteAccess(
         }
         synchronized(failures) { failures.remove(who) }
 
-        // 归属认令牌位,不认令牌值:换令牌后旧任务仍归这个令牌位([RemoteOwnership])。
+        // 归属认令牌位,不认令牌Value:Use令牌后旧任务仍归这个令牌位([RemoteOwnership])。
         return Verdict.Pass(if (networkMatch || oauthMatch || grant != null) RemoteOwnership.NETWORK else RemoteOwnership.USB, client, grant)
     }
 
-    /** 本地监听与远程转发共用鉴权和协议错误;只有通过后才进入任务层。 */
+    /** 本地监Listen与Remote转发共用鉴权和协议错误;只有Pass后才进入任务层。 */
     fun handle(req: HttpRequest, next: (HttpRequest) -> HttpResponse): HttpResponse = when (val verdict = check(req)) {
         is Verdict.Reject -> if (protocol != null && req.path == protocol.path)
             protocol.rejected(verdict.status, verdict.message, verdict.headers)
@@ -85,12 +85,12 @@ class RemoteAccess(
         if (now - f.since > windowMs) { f.count = 0; f.since = now }
         f.count++
         if (f.count >= maxFailures) { f.lockedUntil = now + lockMs; f.count = 0; f.since = now }
-        // 地址多了只留最近的,不让表无限长
+        // Address多了只留Recent的,不让表None限长
         if (failures.size > 256) failures.entries.minByOrNull { it.value.since }?.let { failures.remove(it.key) }
     }
 
     companion object {
-        /** 常量时间比较:先各自摘要成等长,再逐字节比,耗时不随前面对上了几个字符变。 */
+        /** 常量Time比较:先各自摘要成等长,再逐字节比,耗时不随前面对Up了几个字符变。 */
         fun same(a: String, b: String): Boolean {
             val d = MessageDigest.getInstance("SHA-256")
             val x = d.digest(a.toByteArray(Charsets.UTF_8))
@@ -99,9 +99,9 @@ class RemoteAccess(
         }
 
         /**
-         * 收不收这个地址的连接:本机回环、局域网私有段(10/8、172.16/12、192.168/16)、
-         * 私有组网常用的运营商级 NAT 段(100.64/10)、IPv4 链路本地,以及 IPv6 的唯一本地(fc00::/7)和链路本地(fe80::/10)。
-         * 公网地址(比如走移动数据时)一律不收。
+         * 收不收这个Address的Connection:本机回环", "局域网私有段(10/8", "172.16/12", "192.168/16)", "
+         * 私有组网常用的运营商级 NAT 段(100.64/10)", "IPv4 链路本地,以及 IPv6 的唯一本地(fc00::/7)和链路本地(fe80::/10)。
+         * 公网Address(比如走移动Data时)一律不收。
          */
         fun privateAddress(a: InetAddress): Boolean {
             val v4 = when (a) {

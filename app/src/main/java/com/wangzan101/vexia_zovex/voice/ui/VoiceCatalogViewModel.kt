@@ -50,8 +50,8 @@ internal object SttSilencePolicy {
     const val HARD_TIMEOUT_MS = 15_000L
 
     /**
-     * 多久判一次静音。录音电平是 StateFlow,电平不变就不再发事件(比如麦克风被系统静音、一直是 0),
-     * 只靠电平事件判断时超时永远到不了,所以按固定间隔判。
+     * 多久判一次Mute。录音电平是 StateFlow,电平不变就不再发事件(比如Microphone被系统Mute", "一直是 0),
+     * 只靠电平事件判断时超时永远到不了,所以按固定Interval判。
      */
     const val TICK_MS = 200L
 
@@ -123,12 +123,12 @@ class VoiceCatalogViewModel(
     private val activeSttRuns = mutableMapOf<String, SttRun>()
 
     /**
-     * 每次测试的身份。同一配置连点两次「测试」时,旧测试被取消后收尾是异步跑的,
-     * 收尾只在登记的还是自己时才动登记表和状态,不会把新测试的任务、录音删掉。
+     * 每次Test的身份。同一Configuring连点两次「Test」时,旧Test被Cancel后收尾是异步跑的,
+     * 收尾只在登记的还是自己时才动登记表和Status,不会把NewTest的任务", "录音删掉。
      */
     private val probeTokens = mutableMapOf<String, Any>()
 
-    /** 一次识别测试的录音会话;结束录音(静音自动结束、点「完成」)只发生一次。 */
+    /** 一次Speech inputTest的录音会话;Until录音(MuteAutomaticUntil", "点「Done」)只发生一次。 */
     private class SttRun(val session: SpeechSession) {
         var released = false
             private set
@@ -180,8 +180,8 @@ class VoiceCatalogViewModel(
     fun probeFingerprint(ref: VoiceModelRef): String? = probeKey(ref)
 
     /**
-     * 测试状态的键:配置指纹;配置解析不出来(借用的对话账号不在了、目录读不出……)时用这条引用本身。
-     * 「保存并测试」在点按里同步开始测试,这里不能抛:解析失败照样开测,由后台那一步报出原因,界面显示失败而不是闪退。
+     * TestStatus的键:Configuring指纹;Configuring解析不出来(借用的ConversationsAccount不在了", "Directory读不出……)时用这条Quoted本身。
+     * 「Save and test」在点按里同步FromTest,这里不能抛:解析Error照样开测,由Background那一步报出原因,界面ShowError而不是闪退。
      */
     private fun probeKey(ref: VoiceModelRef): String =
         runCatching { probe.connection(ref) }.getOrElse { "unresolved:${ref.serviceId}|${ref.modelId}|${ref.capability}" }
@@ -233,7 +233,7 @@ class VoiceCatalogViewModel(
         onStopAudio()
     }
 
-    /** 当场放掉这个配置正在进行的测试:录音立即取消(麦克风马上释放),任务取消,收尾不再回写状态。 */
+    /** 当场放掉这个Configuring正在进行的Test:录音立即Cancel(Microphone马Up释放),任务Cancel,收尾不再回写Status。 */
     private fun stopFingerprint(fingerprint: String) {
         probeTokens.remove(fingerprint)
         activeSttRuns.remove(fingerprint)?.abandon()
@@ -290,7 +290,7 @@ class VoiceCatalogViewModel(
                 return@launch
             }
             activeSttRuns[fingerprint] = run
-            var currentTranscript = ""
+            var currentTranscript = " "
             var currentLevel = 0f
             fun publish() = setProbe(
                 fingerprint,
@@ -301,8 +301,8 @@ class VoiceCatalogViewModel(
                     converting = run.released,
                 ),
             )
-            // 非实时识别要等 release() 才出结果:按固定间隔判静音,没说话就超时报错,说完停顿就自动结束录音。
-            // 计时用累计的间隔而不是墙钟,测试里虚拟时间也能推进。
+            // 非RealtimeSpeech input要等 release() 才出结果:按固定Interval判Mute,没Talk就超时报错,Speak完停顿就AutomaticUntil录音。
+            // 计时用累计的Interval而不是墙钟,Test里虚拟Time也能推进。
             var heardSpeech = false
             var loud = false
             val silence = if (session.live) null else launch {

@@ -34,7 +34,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 引导页和「高级」里的手机操作几行(只用假数据,不碰系统设置)。 */
+/** Steer页和「Advanced」里的Phone control几行(只用假Data,不碰系统Settings)。 */
 @RunWith(AndroidJUnit4::class)
 class PhoneSetupScreenTest {
     @get:Rule val compose = createComposeRule()
@@ -88,7 +88,7 @@ class PhoneSetupScreenTest {
 
     private val a11yFirst = SetupInputs(false, false, BuiltinShellStatus.NotPaired, accessibility = false, accessibilityFirst = true, accessibilityConfirmationPending = true)
 
-    /** 开始:一句话,主按钮打开无障碍;「⋯」里能改成手动设置;「稍后再说」离开。 */
+    /** From:一句话,主按钮Turn on accessibility;「⋯」里能Change成Set up manually;「Not now」Leave。 */
     @Test
     fun startScreenOpensAccessibilityAndOffersManualInMenu() {
         show(a11yFirst, screen = SetupScreen.Start)
@@ -101,7 +101,7 @@ class PhoneSetupScreenTest {
         assertEquals(listOf("step Accessibility", "manual", "close"), calls)
     }
 
-    /** 无障碍开好回来:点「开始自动设置」才开始替用户点。 */
+    /** None障碍开OK回来:点「Start automatic setup」才From替User点。 */
     @Test
     fun readyScreenStartsAutomaticSetup() {
         show(a11yFirst.copy(accessibility = true), screen = SetupScreen.Ready)
@@ -110,7 +110,7 @@ class PhoneSetupScreenTest {
         assertEquals(listOf("assist"), calls)
     }
 
-    /** 自动设置中:列出几项进度,没有无线调试时最后一项是用电脑启动;「停下」改成手动。 */
+    /** AutomaticSettingsMedium:列出几项进度,NoneWireless debugging时Last一项是Start from a computer;「Stop」Change成手动。 */
     @Test
     fun runningScreenShowsProgressAndCanStop() {
         show(a11yFirst.copy(accessibility = true), screen = SetupScreen.Running, progress = AutoProgress(developerOptions = true, computer = true))
@@ -122,7 +122,7 @@ class PhoneSetupScreenTest {
         assertEquals(listOf("manual"), calls)
     }
 
-    /** 没有无线调试:一屏写清用电脑运行一次,命令能复制,底部在等电脑。 */
+    /** NoneWireless debugging:一屏写清用Computer运行一次,命令能Copy,底部在等Computer。 */
     @Test
     fun computerScreenGivesTheCommand() {
         show(
@@ -135,7 +135,7 @@ class PhoneSetupScreenTest {
         assertEquals(listOf("copy"), calls)
     }
 
-    /** 自动没成转手动:上面一句说明,底部「再试一次自动设置」。 */
+    /** Automatic没成转手动:Up面一句Speak明,底部「Try automatic setup again」。 */
     @Test
     fun manualChecklistOffersRetry() {
         show(SetupInputs(false, false, BuiltinShellStatus.NotPaired), assistFailed = true, retry = true)
@@ -144,7 +144,7 @@ class PhoneSetupScreenTest {
         assertEquals(listOf("retry"), calls)
     }
 
-    /** 连不上:「稍后再说」还在,能照着「无线调试」页面填端口;填错当场提示,不去连。 */
+    /** 连不Up:「Not now」还在,能照着「Wireless debugging」页面填Port;填错当场Notes,不去连。 */
     @Test
     fun failedConnectOffersLaterAndManualPort() {
         show(SetupInputs(true, true, BuiltinShellStatus.Failed(BuiltinShellFailure.ConnectFailed)))
@@ -159,7 +159,7 @@ class PhoneSetupScreenTest {
         assertEquals(listOf("port 41235", "close"), calls)
     }
 
-    /** 这个环境没有开发者选项和无线调试:一开始就说明,不列步骤,「知道了」离开。 */
+    /** 这个环境NoneDeveloper options和Wireless debugging:一From就Speak明,不列步骤,「Got it」Leave。 */
     @Test
     fun unavailableEnvironmentExplainsUpFrontWithoutSteps() {
         show(SetupInputs(false, false, BuiltinShellStatus.NotPaired, wirelessMissing = true, developerSettingsMissing = true))
@@ -171,7 +171,7 @@ class PhoneSetupScreenTest {
         assertEquals(listOf("close"), calls)
     }
 
-    /** 正在连接:也能「稍后再说」;在本机找端口时照实说。 */
+    /** Connecting:也能「Not now」;在本机找Port时照实Speak。 */
     @Test
     fun workingOffersLaterAndShowsPortSearch() {
         show(SetupInputs(true, true, BuiltinShellStatus.Connecting), scanning = true)
@@ -181,7 +181,7 @@ class PhoneSetupScreenTest {
         assertEquals(listOf("close"), calls)
     }
 
-    /** 失败在配对一步(码不对)时不给填连接端口,「稍后再说」照样在。 */
+    /** Error在Pairing一步(码不对)时不给填ConnectionPort,「Not now」照样在。 */
     @Test
     fun pairingFailureHasLaterButNoConnectPort() {
         show(SetupInputs(true, true, BuiltinShellStatus.Failed(BuiltinShellFailure.WrongCode)))
@@ -189,16 +189,16 @@ class PhoneSetupScreenTest {
         compose.onNodeWithTag("setup-connect-port").assertDoesNotExist()
     }
 
-    /** 走到配对一步、无障碍跳过了:配对码只能填在通知里。 */
+    /** 走到Pairing一步", "None障碍Skipped了:Pairing code只能填在Notifications里。 */
     private val pairingWithoutA11y = SetupInputs(true, true, BuiltinShellStatus.NotPaired, accessibility = false, accessibilitySkipped = true)
 
-    /** 「复制诊断信息」一直在顶栏「…」里;失败时出错的那一步里也有一条链接。 */
+    /** 「Copy diagnostics」一直在顶栏「…」里;Error时Error的那一步里也有一条链接。 */
     @Test
     fun diagnosticsInTopBarMenuAndInFailedStep() {
         show(SetupInputs(true, true, BuiltinShellStatus.Failed(BuiltinShellFailure.ConnectFailed)), diagnostics = true)
         compose.onNodeWithTag("setup-diagnostics-failed").performScrollTo().performClick()
         compose.onNodeWithTag("setup-more").assertIsDisplayed().performClick()
-        // 菜单里那一项(出错那一步里的链接带 tag,排除掉)
+        // Menu里那一项(Error那一步里的链接带 tag,排除掉)
         compose.onNode(hasText(PhoneSetupCopy.DIAGNOSTICS) and !hasTestTag("setup-diagnostics-failed")).performClick()
         assertEquals(listOf("diagnostics", "diagnostics"), calls)
     }
@@ -248,7 +248,7 @@ class PhoneSetupScreenTest {
         compose.onNodeWithTag("setup-app-info").performClick()
         compose.onNodeWithTag("setup-skip-a11y").performClick()
         assertEquals(listOf("step Accessibility", "appInfo", "skipA11y"), calls)
-        // 无障碍靠跳过往下走,不另给「已打开」
+        // None障碍靠Skipped往Down走,不另给「On」
         compose.onNodeWithTag("setup-confirm").assertDoesNotExist()
     }
 
@@ -329,7 +329,7 @@ class PhoneSetupScreenTest {
         compose.onNodeWithTag("setup-pairing-guide").performScrollTo().assertIsDisplayed()
         PhoneSetupCopy.NOTIFY_GUIDE.forEach { compose.onNodeWithText(it).assertExists() }
         compose.onNodeWithTag("setup-pairing-hint").assertDoesNotExist()
-        // 通知好好的:主按钮还是去无线调试,也没有修通知的按钮
+        // NotificationsOKOK:主按钮还是Open Wireless debugging,也None修Notifications的按钮
         compose.onNodeWithTag("setup-notify-fix").assertDoesNotExist()
         compose.onNodeWithTag("setup-action").performScrollTo().performClick()
         assertEquals(listOf("step PairingCode"), calls)
@@ -382,7 +382,7 @@ class PhoneSetupScreenTest {
         compose.onNodeWithTag("setup-manual").performScrollTo().performClick()
         compose.onNodeWithTag("setup-code").performScrollTo().performTextInput("123 456")
         compose.onNodeWithTag("setup-port").performScrollTo().performTextInput("37001")
-        // 真机上键盘弹出来会把按钮挤到可见区下面,先滚过去再点
+        // 真机Up键盘弹出来会把按钮挤到可见区Down面,先滚过去再点
         compose.onNodeWithTag("setup-submit").performScrollTo().performClick()
         assertEquals(listOf("submit 123456 37001"), calls)
     }
@@ -407,7 +407,7 @@ class PhoneSetupScreenTest {
         assertEquals(listOf("close"), calls)
     }
 
-    /** 「改用电脑启动」平时不出现:无线调试一步只有一行「找不到无线调试?」,点了才在这一步里出现命令和复制。 */
+    /** 「ChangeStart from a computer」平时不出现:Wireless debugging一步只有一行「找不到Wireless debugging?」,点了才在这一步里出现命令和Copy。 */
     @Test
     fun usbCardAppearsOnlyWhenAskedOnTheWirelessStep() {
         val wirelessStep = SetupInputs(true, false, BuiltinShellStatus.NotPaired)
@@ -429,7 +429,7 @@ class PhoneSetupScreenTest {
         assertEquals(listOf("copy"), calls)
     }
 
-    /** 正常走到配对一步:没有「找不到无线调试?」,也没有卡片。 */
+    /** Works走到Pairing一步:None「找不到Wireless debugging?」,也None卡片。 */
     @Test
     fun normalPairingStepHasNoUsbOption() {
         compose.setContent {

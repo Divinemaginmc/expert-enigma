@@ -3,8 +3,8 @@ package com.wangzan101.vexia_zovex.core.agent
 import com.wangzan101.vexia_zovex.core.tool.Verb
 
 /**
- * 逐条干活的识别:最近动词序列里「开详情→动作→返回」的 motif 完整重复 [REPEATS] 次时提醒一次 do_each。
- * 只看形状不看内容;失败、非屏动词都打断;模型自己用了 do_each 就解除武装。纯状态机,每任务一个实例。
+ * 逐条干活的Speech input:Recent动词序列里「开Details→动作→Back」的 motif 完整重复 [REPEATS] 次时提醒一次 do_each。
+ * 只看形状不看Content;Error", "非屏动词都打断;Model自己用了 do_each 就解除武装。纯Status机,每任务一个实例。
  */
 internal class EachLoopDetector {
     private val seq = ArrayDeque<Verb>()
@@ -13,7 +13,7 @@ internal class EachLoopDetector {
 
     fun reset() = seq.clear()
 
-    /** 喂一轮的动词([ok] 为这轮成功);该提醒返回 true(每任务最多一次)。 */
+    /** 喂一轮的动词([ok] 为这轮OK);该提醒Back true(每任务最多一次)。 */
     fun feed(verb: Verb?, ok: Boolean): Boolean {
         if (verb == Verb.DoEach) disarmed = true
         if (verb == null || !ok || verb !in COUNTED) { reset(); return false }
@@ -25,7 +25,7 @@ internal class EachLoopDetector {
         return true
     }
 
-    /** 最近 [REPEATS]×l 个动词呈 l 周期,motif 恰含一个 Back 且至少一个 Tap(开详情→动作→返回的签名)。 */
+    /** Recent [REPEATS]×l 个动词呈 l 周期,motif 恰含一个 Back 且至少一个 Tap(开Details→动作→Back的签名)。 */
     private fun repeating(): Boolean {
         for (l in 2..MAX_MOTIF) {
             if (seq.size < REPEATS * l) continue

@@ -23,7 +23,7 @@ class TerminalKeysTest {
         mods = mods.tapCtrl()
         assertEquals(ModifierState.Off, mods.ctrl)
 
-        // OneShot 长按升为锁定，且 Ctrl 与 Alt 可独立同时保持
+        // OneShot Long-pressing升为锁定，且 Ctrl 与 Alt 可独立同时保持
         mods = mods.tapCtrl().longPressCtrl().longPressAlt()
         assertEquals(ModifierState.Locked, mods.ctrl)
         assertEquals(ModifierState.Locked, mods.alt)
@@ -107,7 +107,7 @@ class TerminalKeysTest {
         assertArrayEquals(byteArrayOf(0x1F), TerminalKeyMapper.encodeChar('/', ctrl).bytes)
         assertArrayEquals(byteArrayOf(0x7F), TerminalKeyMapper.encodeChar('?', ctrl).bytes)
 
-        // 无 Ctrl 控制字节的 ASCII 字符原样发出并消耗单次状态
+        // None Ctrl 控制字节的 ASCII 字符原样Send并消耗单次Status
         val unmapped = TerminalKeyMapper.encodeChar('1', ctrl)
         assertArrayEquals("1".toByteArray(), unmapped.bytes)
         assertEquals(TerminalModifiers(), unmapped.modifiers)
@@ -148,21 +148,21 @@ class TerminalKeysTest {
         controller.tapAlt()
         val armed = controller.state.value
 
-        // 中文单字与词组不能转成控制字符，也不消耗修饰键
-        val zhSingle = "你".toByteArray(Charsets.UTF_8)
+        // Chinese单字与词组不能转成控制字符，也不消耗修饰键
+        val zhSingle = "You".toByteArray(Charsets.UTF_8)
         assertArrayEquals(zhSingle, controller.applyWebInput(zhSingle, allowModifiers = true))
         assertEquals(armed, controller.state.value)
 
-        val zhPhrase = "你好世界".toByteArray(Charsets.UTF_8)
+        val zhPhrase = "YouOK世界".toByteArray(Charsets.UTF_8)
         assertArrayEquals(zhPhrase, controller.applyWebInput(zhPhrase, allowModifiers = true))
         assertEquals(armed, controller.state.value)
 
-        // 英文联想词（多字符）不能被拆成控制字符
+        // 英文联Think词（多字符）不能被拆成控制字符
         val word = "hello".toByteArray(Charsets.UTF_8)
         assertArrayEquals(word, controller.applyWebInput(word, allowModifiers = true))
         assertEquals(armed, controller.state.value)
 
-        // 粘贴文本或拼音组字提交（allowModifiers = false），即使只有单个 ASCII 字母也不能误转
+        // Paste文本or拼音组字Submit（allowModifiers = false），即使只有单个 ASCII 字母也不能误转
         val pastedSingle = "a".toByteArray(Charsets.UTF_8)
         assertArrayEquals(pastedSingle, controller.applyWebInput(pastedSingle, allowModifiers = false))
         assertEquals(armed, controller.state.value)
@@ -190,7 +190,7 @@ class TerminalKeysTest {
     }
 
     @Test fun shellSymbolsContainCommonCharactersWithUniqueTags() {
-        val required = listOf("~", "`", "|", "$", "&", ";", ">", "<", "_", "\\", "'", "\"", "=", ":", "*", "(", ")", "[", "]", "{", "}", "#")
+        val required = listOf("~", "`", "|", "$", "&", ";", ">", "<", "_", "\\", "'", "\" ", "=", ":", "*", "(", ")", "[", "]", "{", "}", "#")
         val actual = TerminalShellSymbols.map { it.text }.toSet()
         required.forEach { sym -> assertTrue("missing symbol $sym", sym in actual) }
         assertEquals(TerminalShellSymbols.size, TerminalShellSymbols.map { it.tag }.toSet().size)
@@ -220,11 +220,11 @@ class TerminalKeysTest {
         assertEquals('~', TerminalKeyMapper.singlePrintableAsciiOrNull("~"))
 
         assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull(null))
-        assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull(""))
+        assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull(" "))
         assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("ab"))
         assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("hello"))
-        assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("你"))
-        assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("你好"))
+        assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("You"))
+        assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("YouOK"))
         assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("ｕ"))
         assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("\n"))
         assertNull(TerminalKeyMapper.singlePrintableAsciiOrNull("\u001b"))
@@ -234,7 +234,7 @@ class TerminalKeysTest {
         val controller = TerminalModifierController()
         val interceptor = TerminalImeModifierInterceptor(controller)
 
-        // 搜狗英文单词模式：Ctrl 单次激活下通过 setComposingText 发出的单个字母必须转成 Ctrl+字母并结束单次激活
+        // 搜狗英文单词模式：Ctrl 单次激活DownPass setComposingText Send的单个字母必须转成 Ctrl+字母并Until单次激活
         controller.tapCtrl()
         assertTrue(interceptor.shouldHideSurroundingContext)
         assertEquals(
@@ -262,7 +262,7 @@ class TerminalKeysTest {
         )
         assertEquals(TerminalModifiers(), controller.state.value)
 
-        // 长按锁定：setComposingText 需提示重置输入法组字缓冲，commitText 无需重启，锁定态保持
+        // Hold to lock：setComposingText 需NotesResetInput法组字缓冲，commitText None需重启，锁定态保持
         controller.longPressCtrl()
         assertEquals(
             TerminalImeInterceptDecision.SendDirect(byteArrayOf(0x01), resetImeComposition = true),
@@ -275,7 +275,7 @@ class TerminalKeysTest {
         )
         assertEquals(ModifierState.Locked, controller.state.value.ctrl)
 
-        // Ctrl 锁定 + Alt 单次：消费 Alt，保留 Ctrl 锁定并要求重置组字缓冲
+        // Ctrl 锁定 + Alt 单次：消费 Alt，保留 Ctrl 锁定并要求Reset组字缓冲
         controller.tapAlt()
         assertEquals(
             TerminalImeInterceptDecision.SendDirect(byteArrayOf(0x1B, 0x15), resetImeComposition = true),
@@ -290,20 +290,20 @@ class TerminalKeysTest {
         controller.tapCtrl()
         val armed = controller.state.value
 
-        // 汉字、中文词组与英文整词直接透传，不消耗 Ctrl
-        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onCommitText("你"))
-        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onCommitText("你好"))
+        // 汉字", "Chinese词组与英文整词直接透传，不消耗 Ctrl
+        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onCommitText("You"))
+        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onCommitText("YouOK"))
         assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onCommitText("hello"))
         assertEquals(armed, controller.state.value)
 
-        // 多字符组字回退到单个字母再提交时，仍属于透传组字，不能被误转成 Ctrl+N
+        // 多字符组字回退到单个字母再Submit时，仍属于透传组字，不能被误转成 Ctrl+N
         assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onSetComposingText("ni"))
         assertFalse(interceptor.shouldHideSurroundingContext)
         assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onSetComposingText("n"))
         assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onCommitText("n"))
         assertEquals(armed, controller.state.value)
 
-        // 透传组字结束后恢复上下文隐藏与单字母拦截
+        // 透传组字Until后RestoreContextHide与单字母拦截
         assertTrue(interceptor.shouldHideSurroundingContext)
         assertEquals(
             TerminalImeInterceptDecision.SendDirect(byteArrayOf(0x15), resetImeComposition = false),
@@ -311,14 +311,14 @@ class TerminalKeysTest {
         )
         assertEquals(TerminalModifiers(), controller.state.value)
 
-        // finishComposingText 与空串也能重置透传组字标记
+        // finishComposingText 与空串也能Reset透传组字Mark
         controller.tapAlt()
-        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onSetComposingText("中文"))
+        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onSetComposingText("Chinese"))
         assertFalse(interceptor.shouldHideSurroundingContext)
         interceptor.onFinishComposingText()
         assertTrue(interceptor.shouldHideSurroundingContext)
-        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onSetComposingText("中文"))
-        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onSetComposingText(""))
+        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onSetComposingText("Chinese"))
+        assertEquals(TerminalImeInterceptDecision.PassThrough, interceptor.onSetComposingText(" "))
         assertTrue(interceptor.shouldHideSurroundingContext)
     }
 }

@@ -7,31 +7,31 @@ import com.wangzan101.vexia_zovex.core.model.ImageRequest
 import com.wangzan101.vexia_zovex.core.model.ImageResponse
 
 /**
- * 图片能力的 App 侧实现:调图片模型、把产物写进工作区、把工作区里的图存进相册。
- * 工作区路径的规范化、符号链接检查、文件句柄核实都由 App 侧做;核心只认 `/workspace/...` 这种路径。
+ * ImagesCapabilities的 App 侧实现:调Image model", "把产物写进Workspace", "把Workspace里的图存进Photos。
+ * Workspace路径的规范化", "符号链接检查", "Files句柄核实都由 App 侧做;核心只认 `/workspace/...` 这种路径。
  */
 interface ImagePort {
-    /** 当前选的图片模型名，只用于记录。 */
+    /** Current选的Image model名，只用于Records。 */
     val modelName: String
 
-    /** 当前模型能做什么；工具在发请求前按它拒绝不支持的调用。 */
+    /** the current modelWhat it can do；Tools在发请求前按它RefuseNot supported的Calls。 */
     val capabilities: ImageCapabilities
 
-    /** 发一次生成/改图请求；失败抛 [com.wangzan101.vexia_zovex.core.model.ModelError] 或 [com.wangzan101.vexia_zovex.core.model.ImageError]。 */
+    /** 发一次Generate/Change图请求；Error抛 [com.wangzan101.vexia_zovex.core.model.ModelError] or [com.wangzan101.vexia_zovex.core.model.ImageError]。 */
     suspend fun generate(request: ImageRequest): ImageResponse
 
-    /** 读工作区里的一张参考图；路径越界、不是图片、太大时抛 [com.wangzan101.vexia_zovex.core.model.ImageError]。 */
+    /** 读Workspace里的一张参考图；路径越界", "不是Images", "太Large时抛 [com.wangzan101.vexia_zovex.core.model.ImageError]。 */
     suspend fun readReference(path: String): ImageReference
 
-    /** 把一张图写进工作区 `/workspace/out/images/`，返回最终路径和字节数；写入经工作区 gate，不覆盖、不跟随链接。 */
+    /** 把一张图写进Workspace `/workspace/out/images/`，Back最终路径和字节数；写入经Workspace gate，不覆盖", "不跟随链接。 */
     suspend fun store(image: GeneratedImage, nameHint: String?, prompt: String): StoredImage
 
-    /** 把工作区里的一张图存进相册 `Pictures/Vexia Zovex`，返回相册路径和 content URI。 */
+    /** 把Workspace里的一张图存进Photos `Pictures/Vexia Zovex`，BackPhotos路径和 content URI。 */
     suspend fun saveToGallery(path: String, name: String?): SavedImage
 }
 
-/** 已经写进工作区的一张图。 */
+/** 已经写进Workspace的一张图。 */
 class StoredImage(val path: String, val bytes: Int, val width: Int, val height: Int)
 
-/** 已经存进相册的一张图。 */
+/** 已经存进Photos的一张图。 */
 class SavedImage(val savedAs: String, val uri: String, val bytes: Long)

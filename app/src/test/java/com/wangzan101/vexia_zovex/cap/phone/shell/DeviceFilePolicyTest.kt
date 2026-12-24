@@ -15,9 +15,9 @@ class DeviceFilePolicyTest {
     }
 
     @Test fun validDeviceFileNameRejectsTraversalSeparatorsControlsAndNullOrEmpty() {
-        for (name in listOf(null, "", ".", "..", "a/b", "a\\b", "a\u0000b", "a\nb", "x".repeat(256)))
+        for (name in listOf(null, " ", ".", "..", "a/b", "a\\b", "a\u0000b", "a\nb", "x".repeat(256)))
             assertFalse(name.toString(), validDeviceFileName(name))
-        for (name in listOf("report.pdf", "照片 2026.jpg", "a".repeat(255)))
+        for (name in listOf("report.pdf", "Photo 2026.jpg", "a".repeat(255)))
             assertTrue(name, validDeviceFileName(name))
     }
 

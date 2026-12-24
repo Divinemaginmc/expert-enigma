@@ -7,8 +7,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * 握手要报的 Skydive 客户端版本:内置的和上次问到的([load]),取新的那个。
- * 只在被拒时才去问([fetch]):依次试 [urls](同一个文件的官方地址和镜像),问不到就照现在的来。
+ * 握手要报的 Skydive 客户端Versions:Built in的和Up次问到的([load]),取New的那个。
+ * 只在被拒时才去问([fetch]):依次试 [urls](同一个Files的官方Address和镜像),问不到就照Now的来。
  */
 class SkydiveClientVersions(
     private val http: OkHttpClient,
@@ -19,7 +19,7 @@ class SkydiveClientVersions(
     val current: String
         get() = load()?.takeIf { SkydiveProtocol.isNewer(it, SkydiveProtocol.CLIENT_VERSION) } ?: SkydiveProtocol.CLIENT_VERSION
 
-    /** 问一次;比现在用的新就记下并返回,否则为 null。 */
+    /** 问一次;比现In use的New就Remember并Back,否则为 null。 */
     suspend fun fetch(): String? {
         val found = withTimeoutOrNull(TOTAL_MS) { urls().firstNotNullOfOrNull { ask(it) } } ?: return null
         if (!SkydiveProtocol.isNewer(found, current)) return null

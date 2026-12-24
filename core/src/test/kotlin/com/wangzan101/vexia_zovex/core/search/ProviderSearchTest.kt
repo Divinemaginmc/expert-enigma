@@ -13,7 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** SearXNG、Jina、Exa、DeepSeek 几家的请求形状、解析和出错时的说法。 */
+/** SearXNG", "Jina", "Exa", "DeepSeek 几家的请求形状", "解析和Error时的Speak法。 */
 class ProviderSearchTest {
     private fun ok(body: String) = MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(body)
 
@@ -28,10 +28,10 @@ class ProviderSearchTest {
 
     // ---------- SearXNG ----------
 
-    @Test fun searxngIsAJsonGetOnTheInstance() = withServer(ok("""{"results":[
+    @Test fun searxngIsAJsonGetOnTheInstance() = withServer(ok(" ""{"results":[
         {"title":"T1","url":"https://a.example","content":"C1","engine":"bing"},
         {"title":"T2","url":"https://b.example","content":"C2"},
-        {"title":"T3","url":"https://c.example","content":"C3"}]}""")) { server ->
+        {"title":"T3","url":"https://c.example","content":"C3"}]}" "")) { server ->
         val result = SearxngSearch(server.url("/searx/"), client).search("安卓", 2)
         val request = server.takeRequest()
         assertEquals("GET", request.method)
@@ -39,17 +39,17 @@ class ProviderSearchTest {
         assertEquals(listOf(WebSearchHit("T1", "https://a.example", "C1"), WebSearchHit("T2", "https://b.example", "C2")), (result as WebSearchResult.Success).hits)
     }
 
-    @Test fun searxngAcceptsAnAddressThatAlreadyEndsInSearch() = withServer(ok("""{"results":[]}""")) { server ->
+    @Test fun searxngAcceptsAnAddressThatAlreadyEndsInSearch() = withServer(ok(" ""{"results":[]}" "")) { server ->
         SearxngSearch(server.url("/search"), client).search("q", 5)
         assertEquals("/search?q=q&format=json", server.takeRequest().path)
     }
 
-    @Test fun searxngAcceptsASearchAddressWithATrailingSlash() = withServer(ok("""{"results":[]}""")) { server ->
+    @Test fun searxngAcceptsASearchAddressWithATrailingSlash() = withServer(ok(" ""{"results":[]}" "")) { server ->
         SearxngSearch(server.url("/search/"), client).search("q", 5)
         assertEquals("/search/?q=q&format=json", server.takeRequest().path)
     }
 
-    @Test fun searxngAcceptsANestedSearchAddressWithATrailingSlash() = withServer(ok("""{"results":[]}""")) { server ->
+    @Test fun searxngAcceptsANestedSearchAddressWithATrailingSlash() = withServer(ok(" ""{"results":[]}" "")) { server ->
         SearxngSearch(server.url("/foo/search/"), client).search("q", 5)
         assertEquals("/foo/search/?q=q&format=json", server.takeRequest().path)
     }
@@ -62,9 +62,9 @@ class ProviderSearchTest {
 
     // ---------- Jina ----------
 
-    @Test fun jinaIsAPostWithBearerAndNoContent() = withServer(ok("""{"code":200,"status":20000,"data":[
+    @Test fun jinaIsAPostWithBearerAndNoContent() = withServer(ok(" ""{"code":200,"status":20000,"data":[
         {"title":"J1","url":"https://j.example/1","description":"D1","usage":{"tokens":1}},
-        {"title":"J2","url":"https://j.example/2","description":"","content":"only content"}]}""")) { server ->
+        {"title":"J2","url":"https://j.example/2","description":" ","content":"only content"}]}" "")) { server ->
         val result = JinaSearch(" jina-key ", client, server.url("/")).search("vexia_zovex", 3)
         val request = server.takeRequest()
         assertEquals("POST", request.method)
@@ -80,34 +80,34 @@ class ProviderSearchTest {
         )
     }
 
-    @Test fun jinaErrorEnvelopeIsNotParsedAsResults() = withServer(ok("""{"data":null,"code":401,"name":"AuthenticationFailedError"}""")) { server ->
+    @Test fun jinaErrorEnvelopeIsNotParsedAsResults() = withServer(ok(" ""{"data":null,"code":401,"name":"AuthenticationFailedError"}" "")) { server ->
         assertEquals("invalid_response", (JinaSearch("k", client, server.url("/")).search("q", 5) as WebSearchResult.Failure).code)
     }
 
     @Test fun jinaNoResults422IsAnEmptySuccess() = withServer(
         MockResponse().setResponseCode(422).setBody(
-            // 真机实测的零命中返回
-            """{"data":null,"code":422,"name":"AssertionFailureError","status":42206,"message":"No search results available for query zq site:example.invalid","readableMessage":"AssertionFailureError: No search results available for query zq site:example.invalid"}""",
+            // 真机实测的零命MediumBack
+            " ""{"data":null,"code":422,"name":"AssertionFailureError","status":42206,"message":"No search results available for query zq site:example.invalid","readableMessage":"AssertionFailureError: No search results available for query zq site:example.invalid"}" "",
         ),
     ) { server ->
         assertEquals(WebSearchResult.Success(emptyList()), JinaSearch("k", client, server.url("/")).search("zq site:example.invalid", 3))
     }
 
     @Test fun otherJina422IsStillAFailure() = withServer(
-        MockResponse().setResponseCode(422).setBody("""{"data":null,"code":422,"name":"ParamValidationError","status":42200,"message":"Invalid num"}"""),
+        MockResponse().setResponseCode(422).setBody(" ""{"data":null,"code":422,"name":"ParamValidationError","status":42200,"message":"Invalid num"}" ""),
     ) { server ->
         assertEquals("service_unavailable", (JinaSearch("k", client, server.url("/")).search("q", 3) as WebSearchResult.Failure).code)
     }
 
-    @Test fun jinaRejectedKeyIsAuthenticationFailure() = withServer(MockResponse().setResponseCode(401).setBody("""{"data":null,"code":401}""")) { server ->
+    @Test fun jinaRejectedKeyIsAuthenticationFailure() = withServer(MockResponse().setResponseCode(401).setBody(" ""{"data":null,"code":401}" "")) { server ->
         assertEquals("authentication_failed", (JinaSearch("bad", client, server.url("/")).search("q", 5) as WebSearchResult.Failure).code)
     }
 
     // ---------- Exa ----------
 
-    @Test fun exaIsAPostAskingForHighlights() = withServer(ok("""{"requestId":"r","results":[
+    @Test fun exaIsAPostAskingForHighlights() = withServer(ok(" ""{"requestId":"r","results":[
         {"id":"1","title":"E1","url":"https://e.example/1","highlights":["first part","second part"]},
-        {"id":"2","title":"E2","url":"https://e.example/2","summary":"a summary"}]}""")) { server ->
+        {"id":"2","title":"E2","url":"https://e.example/2","summary":"a summary"}]}" "")) { server ->
         val result = ExaSearch("exa-key", client, server.url("/search")).search("vexia_zovex", 2)
         val request = server.takeRequest()
         assertEquals("POST", request.method)
@@ -123,7 +123,7 @@ class ProviderSearchTest {
         )
     }
 
-    @Test fun exaPaymentRequiredIsQuota() = withServer(MockResponse().setResponseCode(402).setBody("""{"tag":"X402_PAYMENT_REQUIRED"}""")) { server ->
+    @Test fun exaPaymentRequiredIsQuota() = withServer(MockResponse().setResponseCode(402).setBody(" ""{"tag":"X402_PAYMENT_REQUIRED"}" "")) { server ->
         assertEquals("quota_exhausted", (ExaSearch("k", client, server.url("/search")).search("q", 5) as WebSearchResult.Failure).code)
     }
 
@@ -133,10 +133,10 @@ class ProviderSearchTest {
 
     // ---------- DeepSeek ----------
 
-    @Test fun deepSeekIsAPostWithBearerAndCount() = withServer(ok("""{"results":[
+    @Test fun deepSeekIsAPostWithBearerAndCount() = withServer(ok(" ""{"results":[
         {"rerank_score":2.4,"title":"D1","url":"https://d.example/1","snippet":"S1","summary":"sum1"},
-        {"title":"D2","url":"https://d.example/2","snippet":"","summary":"sum2"},
-        {"title":"no url","url":"","snippet":"dropped"}]}""")) { server ->
+        {"title":"D2","url":"https://d.example/2","snippet":" ","summary":"sum2"},
+        {"title":"no url","url":" ","snippet":"dropped"}]}" "")) { server ->
         val result = DeepSeekSearch(" deepseek-key ", client, server.url("/v1/tools/search")).search("vexia_zovex", 3)
         val request = server.takeRequest()
         assertEquals("POST", request.method)
@@ -153,11 +153,11 @@ class ProviderSearchTest {
         )
     }
 
-    @Test fun deepSeekWithoutResultsArrayIsInvalidResponse() = withServer(ok("""{"error":"x"}""")) { server ->
+    @Test fun deepSeekWithoutResultsArrayIsInvalidResponse() = withServer(ok(" ""{"error":"x"}" "")) { server ->
         assertEquals("invalid_response", (DeepSeekSearch("k", client, server.url("/")).search("q", 5) as WebSearchResult.Failure).code)
     }
 
-    @Test fun deepSeekRejectedKeyIsAuthenticationFailure() = withServer(MockResponse().setResponseCode(401).setBody("""{"error":{"message":"Invalid API key"}}""")) { server ->
+    @Test fun deepSeekRejectedKeyIsAuthenticationFailure() = withServer(MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"Invalid API key"}}" "")) { server ->
         assertEquals("authentication_failed", (DeepSeekSearch("bad", client, server.url("/")).search("q", 5) as WebSearchResult.Failure).code)
     }
 
@@ -168,20 +168,20 @@ class ProviderSearchTest {
         assertEquals(false, WebSearchProvider.Google.takesKey)
         assertEquals(false, WebSearchProvider.Google.needsEndpoint)
         assertEquals(false, WebSearchProvider.Google.keyRequired)
-        assertEquals(null, WebSearchProvider.Google.problem("", "", groundingAvailable = true))
-        assertEquals(WebSearchProvider.Problem.UnsupportedProvider, WebSearchProvider.Google.problem("", "", groundingAvailable = false))
-        assertEquals(null, WebSearchProvider.You.problem("", ""))
-        assertEquals(WebSearchProvider.Problem.Key, WebSearchProvider.Jina.problem("", " "))
-        assertEquals(WebSearchProvider.Problem.Key, WebSearchProvider.Exa.problem("", ""))
-        assertEquals(null, WebSearchProvider.Exa.problem("", "k"))
-        assertEquals(WebSearchProvider.Problem.Key, WebSearchProvider.DeepSeek.problem("", ""))
-        assertEquals(null, WebSearchProvider.DeepSeek.problem("", "k"))
-        assertEquals(WebSearchProvider.Problem.Endpoint, WebSearchProvider.SearXNG.problem("not a url", ""))
-        assertEquals(null, WebSearchProvider.SearXNG.problem("https://searx.example.org", ""))
+        assertEquals(null, WebSearchProvider.Google.problem(" ", " ", groundingAvailable = true))
+        assertEquals(WebSearchProvider.Problem.UnsupportedProvider, WebSearchProvider.Google.problem(" ", " ", groundingAvailable = false))
+        assertEquals(null, WebSearchProvider.You.problem(" ", " "))
+        assertEquals(WebSearchProvider.Problem.Key, WebSearchProvider.Jina.problem(" ", " "))
+        assertEquals(WebSearchProvider.Problem.Key, WebSearchProvider.Exa.problem(" ", " "))
+        assertEquals(null, WebSearchProvider.Exa.problem(" ", "k"))
+        assertEquals(WebSearchProvider.Problem.Key, WebSearchProvider.DeepSeek.problem(" ", " "))
+        assertEquals(null, WebSearchProvider.DeepSeek.problem(" ", "k"))
+        assertEquals(WebSearchProvider.Problem.Endpoint, WebSearchProvider.SearXNG.problem("not a url", " "))
+        assertEquals(null, WebSearchProvider.SearXNG.problem("https://searx.example.org", " "))
     }
 
     @Test fun onlyPlainHttpAddressesAreAccepted() {
-        assertEquals(null, WebSearch.parseEndpoint(""))
+        assertEquals(null, WebSearch.parseEndpoint(" "))
         assertEquals(null, WebSearch.parseEndpoint("ftp://example.com/search"))
         assertEquals(null, WebSearch.parseEndpoint("https://user:pass@example.com/search"))
         assertEquals(null, WebSearch.parseEndpoint("https://:pass@example.com/search"))

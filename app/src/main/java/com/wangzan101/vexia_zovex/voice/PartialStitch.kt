@@ -4,39 +4,39 @@ import kotlin.math.abs
 import kotlin.math.floor
 
 /**
- * 一段话说得长、识别服务只解最近一截(解码窗口)时,把一份份中间结果接成到此刻的全文。纯逻辑。
+ * 一段话Speak得长", "Speech inputServer只解Recent一截(解码窗口)时,把一份份Medium间结果接成到此刻的全文。纯逻辑。
  *
- * [carried] 是已经留住的字,[tail] 是还在变的那截,界面上两截直接相连。窗口往后挪了一份新结果进来时:
- * 1. 先找新结果的开头落在已显示的字里的哪个位置:只比字母和数字(标点、空格、大小写不算),
- *    拿新结果开头 [LOOK] 个字逐个位置对,对上最多的那个位置算数(允许个别字被改写),一样多时取离按时间估的位置最近的;
- *    对上的不到一半、或少于 3 个,当没找到,退回按时间比例估。
- * 2. 重叠的那截里,开头 [HOLD] 个字沿用已显示的:新结果的开头是窗口的最前面,前文被截掉了,最容易解错、解重;
- *    同一截字在上一份里前面还有上文,更可信。往后找到两份连着 [RUN] 个字一样的地方才换成新结果
- *    (两份可以错开 [SLACK] 个字;不在英文单词或数字中间换)。[REACH] 个字之内找不到一样的,就从窗口开头整份换成新结果。
+ * [carried] 是已经留住的字,[tail] 是还在变的那截,界面Up两截直接相连。窗口往后挪了一份New结果进来时:
+ * 1. 先找New结果的开头落在已Show的字里的哪个Location:只比字母和数字(标点", "空格", "LargeSmall写不算),
+ *    拿New结果开头 [LOOK] 个字逐个Location对,对Up最多的那个Location算数(Allow个别字被Change写),一样多时取离按Time估的LocationRecent的;
+ *    对Up的不到一半", "or少于 3 个,当没找到,退回按Time比例估。
+ * 2. 重叠的那截里,开头 [HOLD] 个字沿用已Show的:New结果的开头是窗口的最前面,前文被截掉了,最容易解错", "解重;
+ *    同一截字在Up一份里前面还有Up文,更可信。往后找到两份连着 [RUN] 个字一样的地方才Use成New结果
+ *    (两份可以错开 [SLACK] 个字;不在英文单词or数字Medium间Use)。[REACH] 个字之内找不到一样的,就从窗口开头整份Use成New结果。
  *
- * 只用于按着时的预览;最终文字不经过这里。
+ * 只用于按着时的Preview;最终Text不经过这里。
  */
 internal class PartialStitch {
-    /** 已经留住的字:平时只往后加;新结果和已显示的对不上、或重叠里找不到一样的地方时,退回到窗口开头为止。 */
-    var carried = ""
+    /** 已经留住的字:平时只往后加;New结果和已Show的对不Up", "or重叠里找不到一样的地方时,退回到窗口开头为止。 */
+    var carried = " "
         private set
 
     /** 还在变的那截。 */
-    var tail = ""
+    var tail = " "
         private set
 
-    /** 上一份结果的窗口开头落在 [carried] + [tail] 里的位置。 */
+    /** Up一份结果的窗口开头落在 [carried] + [tail] 里的Location。 */
     private var anchor = 0
     private var lastStart = 0L
     private var lastDuration = 0L
     private var seen = false
 
-    /** 换了一段话(上一段已经整段定下):从头来,不和上一段对齐。 */
+    /** Use了一段话(Up一段已经整段定Down):从头来,不和Up一段对齐。 */
     fun reset() {
-        carried = ""; tail = ""; anchor = 0; lastStart = 0; lastDuration = 0; seen = false
+        carried = " "; tail = " "; anchor = 0; lastStart = 0; lastDuration = 0; seen = false
     }
 
-    /** 一份中间结果 [partial],它的窗口从 [startMs] 到 [durationMs](缺了就沿用上一份的);空的不算。 */
+    /** 一份Medium间结果 [partial],它的窗口从 [startMs] 到 [durationMs](缺了就沿用Up一份的);空的不算。 */
     fun feed(partial: String, startMs: Long?, durationMs: Long?) {
         if (partial.isEmpty()) return
         val start = startMs ?: lastStart
@@ -69,7 +69,7 @@ internal class PartialStitch {
             if (at < 0 || score > atScore || (score == atScore && distance < atDistance)) { at = k; atScore = score; atDistance = distance }
         }
         if (at < 0) {
-            // 对不上:按时间比例估窗口开头
+            // 对不Up:按Time比例估窗口开头
             val k = floor(estimate + 0.5).toInt().coerceIn(from, old.size)
             val cut = if (k < old.size) old[k].index else shown.length
             carried = shown.substring(0, cut); tail = next; anchor = cut
@@ -94,22 +94,22 @@ internal class PartialStitch {
     private fun letters(text: String): List<Letter> =
         text.withIndex().filter { it.value.isLetterOrDigit() }.map { Letter(it.index, it.value.lowercaseChar()) }
 
-    /** [index] 处是不是英文单词或数字的中间(前一个字符也是英文字母或数字)。 */
+    /** [index] 处是不是英文单词or数字的Medium间(前一个字符也是英Text母or数字)。 */
     private fun midWord(text: String, index: Int): Boolean = index > 0 && latin(text[index]) && latin(text[index - 1])
 
     private fun latin(c: Char) = c.code < 128 && c.isLetterOrDigit()
 
     companion object {
-        /** 拿新结果开头这么多个字去对位置。 */
+        /** 拿New结果开头这么多个字去对Location。 */
         const val LOOK = 12
 
-        /** 重叠那截开头这么多个字沿用已显示的。 */
+        /** 重叠那截开头这么多个字沿用已Show的。 */
         const val HOLD = 8
 
         /** 之后这么多个字之内找两份一样的地方。 */
         const val REACH = 12
 
-        /** 连着这么多个字一样才换。 */
+        /** 连着这么多个字一样才Use。 */
         const val RUN = 2
 
         /** 两份最多错开这么多个字。 */

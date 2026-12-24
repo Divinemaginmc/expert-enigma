@@ -19,7 +19,7 @@ class DeviceProfileTest {
 
     @Test
     fun onlyHuaweiFamilyKeepsTheHandsetMicOpenDuringAiCalls() {
-        // 华为造的老荣耀(EMUI)跟着华为;MagicOS 的荣耀和其它机型走通用做法(静音手机麦克风)
+        // 华为造的老荣耀(EMUI)跟着华为;MagicOS 的荣耀和其它机型走通用How-tos(MutePhoneMicrophone)
         assertEquals(true, DeviceProfile.family("HUAWEI", "HONOR").callMuteSilencesInjectedUplink)
         assertEquals(false, DeviceProfile.family("HONOR", "HONOR").callMuteSilencesInjectedUplink)
         assertEquals(listOf(VendorFamily.Huawei), VendorFamily.entries.filter { it.callMuteSilencesInjectedUplink })

@@ -13,11 +13,11 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.InputStream
 
-/** 把一段视频存到手机的「影片/Vexia Zovex」(MediaStore.Video,不需要存储权限)。 */
+/** 把一段VideoSave to phone的「影片/Vexia Zovex」(MediaStore.Video,不需要存储Permissions)。 */
 class VideoExporter(private val context: Context) {
     suspend fun save(input: InputStream, mime: String, name: String): SavedVideo = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
-        val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
+        val display = if (name.substringAfterLast('.', " ").isEmpty()) "$name.${extensionOf(mime)}" else name
         val values = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, display)
             put(MediaStore.Video.Media.RELATIVE_PATH, "$DIRECTORY/")
@@ -47,7 +47,7 @@ class VideoExporter(private val context: Context) {
         SavedVideo("$DIRECTORY/$actual", uri.toString(), size)
     }
 
-    /** 删掉上次进程留下的、没写完的影片库条目;启动时调用。 */
+    /** 删掉Up次进程留Down的", "没写完的影片库条目;启动时Calls。 */
     fun cleanPending() {
         val resolver = context.contentResolver
         val args = Bundle().apply {
@@ -67,7 +67,7 @@ class VideoExporter(private val context: Context) {
             if (c.moveToFirst()) c.getString(0) else null
         }
 
-    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', "").lowercase()) {
+    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', " ").lowercase()) {
         "webm" -> "webm"
         "quicktime" -> "mov"
         "x-matroska" -> "mkv"

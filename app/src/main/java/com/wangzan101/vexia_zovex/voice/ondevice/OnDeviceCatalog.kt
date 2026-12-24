@@ -10,9 +10,9 @@ import com.wangzan101.vexia_zovex.voice.model.VoiceModelRef
 import com.wangzan101.vexia_zovex.voice.model.VoiceService
 
 /**
- * 已安装的语音包在语音目录里的样子:固定服务 [SERVICE] 下,每个包一个模型(模型 id 就是包 id)。
- * 和其他模型一样存进目录快照(不像 android-system 那样每次临时生成),备援链、整理规则都不用特殊处理;
- * 文件不在时模型和选择照留,用到时报 [com.wangzan101.vexia_zovex.voice.model.VoiceModelError.PackMissing]。
+ * Installed的Voice packs在VoiceDirectory里的Look:固定Server [SERVICE] Down,每个Package一个Model(Model id 就是Package id)。
+ * 和OtherModel一样存进DirectoryFast照(不像 android-system 那样每次临时Generate),备援链", "Edit规则都None特殊处理;
+ * Files不在时Model和Choose照留,用到时报 [com.wangzan101.vexia_zovex.voice.model.VoiceModelError.PackMissing]。
  */
 object OnDeviceCatalog {
     const val SERVICE_ID = "on-device"
@@ -31,14 +31,14 @@ object OnDeviceCatalog {
     fun isOnDevice(ref: VoiceModelRef): Boolean = ref.serviceId == SERVICE_ID
 
     /**
-     * AI 电话能用的模型族:一次把整句解码出来的非自回归模型(SenseVoice、CTC),电话频宽的一句话在手机上解码只要
-     * 零点几秒。Whisper 这类逐字生成的太慢(5 秒语音要 4 秒左右),通话不用。
+     * AI calls能用的Model族:一次把整句解码出来的非自回归Model(SenseVoice", "CTC),Phone频宽的一句话在PhoneUp解码只要
+     * 零点几秒。Whisper 这类逐字Generate的太慢(5 秒Voice要 4 秒LeftRight),通话None。
      */
     val CALL_FAMILIES = setOf("sense_voice", "dolphin")
 
-    /** 包 id → 模型族;语音环境建好时接上随 APK 带的语音包清单([VoiceModelEnvironment])。认不出为 null。 */
+    /** Package id → Model族;Voice环境建OK时接Up随 APK 带的Voice packs清单([VoiceModelEnvironment])。认不出为 null。 */
     @Volatile var familyOf: (packId: String) -> String? = { null }
 
-    /** 这个语音包能不能给 AI 电话听写(见 [CALL_FAMILIES])。 */
+    /** 这个Voice packs能不能给 AI callsListen写(见 [CALL_FAMILIES])。 */
     fun callCapable(ref: VoiceModelRef): Boolean = isOnDevice(ref) && familyOf(ref.modelId) in CALL_FAMILIES
 }

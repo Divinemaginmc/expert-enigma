@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 整页正文按 PageRead 分段:每段至多 maxChars 个 UTF-16 单元,切点不落在一对代理中间。 */
+/** 整页正文按 PageRead 分段:每段至多 maxChars 个 UTF-16 单元,切点不落在一对代理Medium间。 */
 class PageReadSegmentTest {
     private val emoji = "🎉"
 
@@ -38,7 +38,7 @@ class PageReadSegmentTest {
         assertEquals(2, tiny.nextOffset)
     }
 
-    /** 一段只许一个单元、下一段正从 emoji 起头:退了就空了、nextOffset 停在原地,这时不退。 */
+    /** 一段只许一个单元", "Down一段正从 emoji 起头:退了就空了", "nextOffset 停在原地,这时不退。 */
     @Test fun aOneUnitSegmentDoesNotGetStuckOnAnEmoji() {
         val seg = PageRead(maxChars = 1, offset = 3).segment("促销 $emoji 全场")
         assertEquals(1, seg.text.length)
@@ -47,13 +47,13 @@ class PageReadSegmentTest {
 
     @Test fun anOffsetPastTheEndGivesAnEmptyLastSegment() {
         val seg = PageRead(maxChars = 100, offset = 50).segment("促销 $emoji 全场")
-        assertEquals("", seg.text)
+        assertEquals(" ", seg.text)
         assertFalse(seg.truncated)
         assertNull(seg.nextOffset)
     }
 
     @Test fun pagingThroughAnEmojiRichTextLosesNothingAndNeverSplitsACharacter() {
-        val text = "第一段 😀 中间 $emoji$emoji 结尾 👍🏿 尾。".repeat(3) + "🙂"
+        val text = "第一段 😀 Medium间 $emoji$emoji 结尾 👍🏿 尾。".repeat(3) + "🙂"
         for (max in 2..9) {
             val segments = mutableListOf<String>()
             var next: Int? = 0
@@ -61,16 +61,16 @@ class PageReadSegmentTest {
             while (next != null) {
                 val seg = PageRead(max, next).segment(text)
                 segments += seg.text
-                assertTrue("max=$max 这一段超过上限", seg.text.length <= max)
-                assertEquals("max=$max 读完了还报有下一段", seg.nextOffset != null, seg.truncated)
+                assertTrue("max=$max 这一段超过Up限", seg.text.length <= max)
+                assertEquals("max=$max 读完了还报有Down一段", seg.nextOffset != null, seg.truncated)
                 next = seg.nextOffset
                 assertTrue("max=$max 读不完", ++reads <= text.length)
             }
             segments.forEach { s ->
-                assertFalse("max=$max 段尾是半个高代理", s.isNotEmpty() && s.last().isHighSurrogate())
-                assertFalse("max=$max 段首是半个低代理", s.isNotEmpty() && s.first().isLowSurrogate())
+                assertFalse("max=$max 段尾是半个High代理", s.isNotEmpty() && s.last().isHighSurrogate())
+                assertFalse("max=$max 段首是半个Low代理", s.isNotEmpty() && s.first().isLowSurrogate())
             }
-            assertEquals("max=$max", text, segments.joinToString(""))
+            assertEquals("max=$max", text, segments.joinToString(" "))
         }
     }
 }

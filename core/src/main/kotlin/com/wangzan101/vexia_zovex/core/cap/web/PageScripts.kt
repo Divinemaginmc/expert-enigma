@@ -10,58 +10,58 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 
 /**
- * 页面脚本(web_script)里 `vexia_zovex.*` 的调用交给 Vexia Zovex 的入口。端口只管传话:
- * 每个调用原样交给 [call],返回值(`{ok, value}` 或 `{ok:false, error, message}`)原样交回脚本。
- * 读页面的调用(query、queryAll、text)返回 `{ok:true, read:{…}}`:参数已校验、已计数,由端口在读取世界里照它读。
+ * 页面Script(web_script)里 `vexia_zovex.*` 的Calls交给 Vexia Zovex 的入口。Port只管传话:
+ * 每个Calls原样交给 [call],BackValue(`{ok, value}` or `{ok:false, error, message}`)原样交回Script。
+ * 读页面的Calls(query", "queryAll", "text)Back `{ok:true, read:{…}}`:参数已校验", "已计数,由Port在Read世界里照它读。
  */
 interface ScriptBridge {
-    /** 抛 [ScriptAbort] 结束整个脚本(超上限、要确认、被守卫叫停、页面交给了用户)。 */
+    /** 抛 [ScriptAbort] Until整个Script(超Up限", "要确认", "被守卫叫停", "页面交给了User)。 */
     suspend fun call(op: String, args: JsonObject): JsonObject
-    /** `vexia_zovex.log`:不等回复。 */
+    /** `vexia_zovex.log`:不等Reply。 */
     fun log(text: String)
 }
 
 class ScriptAbort(val error: String, message: String) : Exception(message)
 
 sealed interface ScriptRun {
-    /** 跑完了;[valueJson] 是返回值的 JSON(没有返回值为 null)。 */
+    /** 跑完了;[valueJson] 是BackValue的 JSON(NoneBackValue为 null)。 */
     data class Done(val valueJson: String?) : ScriptRun
-    /** 整页跳走,脚本停在这里。 */
+    /** 整页跳走,Script停在这里。 */
     data object Navigated : ScriptRun
-    /** [error]:script_error | timeout | devtools_unavailable | no_tab_open,或 [ScriptAbort] 的错误码。[line] 是脚本里的行号(从 1 起)。 */
+    /** [error]:script_error | timeout | devtools_unavailable | no_tab_open,or [ScriptAbort] 的错误码。[line] 是Script里的行号(从 1 起)。 */
     data class Failed(val error: String, val message: String, val line: Int? = null) : ScriptRun
 }
 
-/** 页面脚本里一次 `vexia_zovex.*` 调用。[id] 为 0 表示不等回复(log)。 */
+/** 页面Script里一次 `vexia_zovex.*` Calls。[id] 为 0 表示不等Reply(log)。 */
 data class ScriptCall(val id: Int, val op: String, val args: JsonObject)
 
 /**
- * 页面脚本的做法:模型代码拿不到任何页面对象(按构造,不靠禁用清单)。
- * - 脚本世界:一个新的隔离世界,前置脚本只做两件事——用事先存下的 AsyncFunction 编译模型代码,把这个世界全局对象上
- *   (含原型链)所有名字都当成参数遮住、传 undefined,只放行 [ALLOWED_GLOBALS](纯 ECMAScript 内置,碰不到 DOM);
- *   再把能把字符串当代码跑、能拿到全局对象的路(Function 构造器家族、eval、调用栈 API)封掉。模型代码能用的只有 `vexia_zovex`,
- *   `vexia_zovex` 的每个调用都是发给 Vexia Zovex 的 JSON 消息,回来的也只是 JSON。
- * - 读取世界:另一个隔离世界,只装固定的 [READER](Vexia Zovex 自己写的),按校验过的参数读 DOM、返回纯数据(密码一类的值打码);
- *   模型代码和它不在一个世界,拿不到它手里的任何对象。
+ * 页面Script的How-tos:Model代码拿不到任何页面对象(按构造,不靠禁用清单)。
+ * - Script世界:一个New的隔离世界,前置Script只做两件事——用事先存Down的 AsyncFunction 编译Model代码,把这个世界全局对象Up
+ *   (含原型链)所有Name都当成参数遮住", "传 undefined,只放行 [ALLOWED_GLOBALS](纯 ECMAScript Built in,碰不到 DOM);
+ *   再把能把字符串当代码跑", "能拿到全局对象的路(Function 构造器家族", "eval", "Calls栈 API)封掉。Model代码能用的只有 `vexia_zovex`,
+ *   `vexia_zovex` 的每个Calls都是发给 Vexia Zovex 的 JSON Messages,回来的也只是 JSON。
+ * - Read世界:另一个隔离世界,只装固定的 [READER](Vexia Zovex 自己写的),按校验过的参数读 DOM", "Back纯Data(Password一类的Value打码);
+ *   Model代码和它不在一个世界,拿不到它手里的任何对象。
  */
 object PageScriptProtocol {
     const val SOURCE_URL = "vexia_zovex-script.js"
     const val PRELUDE_URL = "vexia_zovex-prelude.js"
-    /** 单次 vexia_zovex.wait 的上限(毫秒)。 */
+    /** 单次 vexia_zovex.wait 的Up限(毫秒)。 */
     const val MAX_WAIT_MS = 10_000
     const val WORLD_PREFIX = "vexia_zovex-script-"
     const val READER_WORLD_PREFIX = "vexia_zovex-reader-"
-    /** 脚本读到密码一类输入框的值时得到的东西(和运行记录的打码一致)。 */
+    /** Script读到Password一类Input框的Value时得到的东西(和Run records的打码一致)。 */
     const val SECRET_MASK = "***"
 
     /**
-     * 不读值的输入框:和页面读屏脚本(page.js)同一条规则——密码框、隐藏字段,
-     * 以及 autocomplete 标着密码、银行卡的。验证码框(one-time-code)照常读值:验证码本来就要 Vexia Zovex 看见、填进去。
+     * 不读Value的Input框:和页面Reading the screenScript(page.js)同一条规则——Password框", "Hide字段,
+     * 以及 autocomplete 标着Password", "银行卡的。CAPTCHA框(one-time-code)照常读Value:CAPTCHA本来就要 Vexia Zovex 看见", "填进去。
      */
     val SECRET_AUTOCOMPLETE = listOf("current-password", "new-password", "cc-number", "cc-csc", "cc-exp", "cc-exp-month", "cc-exp-year")
     val SECRET_INPUT_TYPES = listOf("password", "hidden")
 
-    /** 模型代码里能用的全局名:只有 ECMAScript 本身的值和函数,没有一个能通到 DOM 或全局对象。 */
+    /** Model代码里能用的全局名:只有 ECMAScript 本身的Value和函数,None一个能通到 DOM or全局对象。 */
     val ALLOWED_GLOBALS = listOf(
         "undefined", "NaN", "Infinity", "Object", "Array", "Number", "Boolean", "String", "Symbol", "BigInt", "Date", "RegExp", "Promise",
         "Map", "Set", "WeakMap", "WeakSet", "WeakRef", "JSON", "Math", "Intl", "Reflect", "Proxy",
@@ -79,7 +79,7 @@ object PageScriptProtocol {
         "interface", "package", "private", "protected", "public", "await", "async", "vexia_zovex",
     )
 
-    /** 模型代码的第 1 行前面,编译后的源码还有几行(`(async function anonymous(…`、`) {`、`'use strict';`、`return (async () => {`)。 */
+    /** Model代码的第 1 行前面,编译后的源码还有几行(`(async function anonymous(…`", "`) {`", "`'use strict';`", "`return (async () => {`)。 */
     private const val LINE_OFFSET = 4
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -87,11 +87,11 @@ object PageScriptProtocol {
     private fun js(v: List<String>): String = v.joinToString(",", "[", "]") { JsonPrimitive(it).toString() }
 
     /**
-     * 装进脚本世界的前置脚本:存下要用的原件,封掉把字符串当代码跑的路,算出要遮住的名字,定义 `__vexia_zovexRun`。
-     * 每个 vexia_zovex 调用带编号放进发件箱,Kotlin 一直挂着一个 [TAKE](等到下一条就交回),结果用 `__vexia_zovexSettle(id, r)` 回传;
-     * `__vexia_zovexEnd()` 让之后的调用都失败,挂着的 [TAKE] 交回 null。不用 DevTools 的绑定:绑定要打开 Runtime,开着它页面察觉得到调试器。
+     * 装进Script世界的前置Script:存Down要用的原件,封掉把字符串当代码跑的路,算出要遮住的Name,定义 `__vexia_zovexRun`。
+     * 每个 vexia_zovex Calls带编号放进发件箱,Kotlin 一直挂着一个 [TAKE](等到Down一条就交回),结果用 `__vexia_zovexSettle(id, r)` 回传;
+     * `__vexia_zovexEnd()` 让之后的Calls都Error,挂着的 [TAKE] 交回 null。None DevTools 的绑定:绑定要Open Runtime,开着它页面察觉得到调试器。
      */
-    val PRELUDE: String = """
+    val PRELUDE: String = " ""
 (() => {
   'use strict';
   const G = globalThis, O = Object;
@@ -100,7 +100,7 @@ object PageScriptProtocol {
   const stringify = JSON.stringify, apply = Reflect.apply, timer = G.setTimeout, freeze = O.freeze;
   const fixed = (o, k, v) => { try { O.defineProperty(o, k, { value: v, writable: false, enumerable: false, configurable: false }); } catch (e) {} };
   const unavailable = function () { throw new TypeError('not available in web_script: the script has no access to the page; use vexia_zovex.*'); };
-  // 把字符串当代码跑(会在全局作用域里跑,拿得到全局对象)、调用栈 API(拿得到函数和 this)
+  // 把字符串当代码跑(会在全局作用域里跑,拿得到全局对象)", "Calls栈 API(拿得到函数和 this)
   for (const f of [function () {}, async function () {}, function* () {}, async function* () {}]) fixed(O.getPrototypeOf(f), 'constructor', unavailable);
   fixed(G, 'eval', unavailable);
   fixed(G, 'Function', unavailable);
@@ -156,7 +156,7 @@ object PageScriptProtocol {
     log: (...xs) => { if (!ended) post(stringify({ id: 0, op: 'log', args: { text: xs.map(str).join(' ') } })); },
   });
 
-  // 这个世界全局对象上(含原型链)的每个名字都遮住,只放行纯 ECMAScript 内置
+  // 这个世界全局对象Up(含原型链)的每个Name都遮住,只放行纯 ECMAScript Built in
   const ALLOWED = new Set(${js(ALLOWED_GLOBALS)});
   const RESERVED = new Set(${js(RESERVED)});
   const names = new Set(['globalThis', 'window', 'self', 'document', 'location', 'top', 'parent', 'frames', 'opener']);
@@ -167,30 +167,30 @@ object PageScriptProtocol {
   const shadow = [...names];
   const blanks = shadow.map(() => undefined);
   fixed(G, '__vexia_zovexRun', (code) => {
-    // 模型代码放在里层的箭头函数里:它声明的名字(哪怕和遮住的同名)在自己的作用域里,不和参数冲突
+    // Model代码放在里层的Arrow函数里:它声明的Name(哪怕和遮住的同名)在自己的作用域里,不和参数冲突
     const fn = new AsyncFunction(...shadow, 'vexia_zovex', "'use strict';\nreturn (async () => {\n" + code + '\n})();\n//# sourceURL=$SOURCE_URL');
     return apply(fn, undefined, [...blanks, vexia_zovex]).then((r) => (r === undefined ? null : stringify(r)));
   });
 })();
 //# sourceURL=$PRELUDE_URL
-""".trimStart()
+" "".trimStart()
 
-    /** 跑模型代码的表达式(在脚本世界里求值,等 Promise)。 */
+    /** 跑Model代码的表达式(在Script世界里求Value,等 Promise)。 */
     fun run(code: String): String = "globalThis.__vexia_zovexRun(${JsonPrimitive(code)})"
 
     /**
-     * 模型代码里不许有 import(按词法查,字符串、注释、正则之外出现就拦):动态 import 在全局作用域里跑模块,拿得到全局对象。
-     * 返回问题说明,没问题为 null。
+     * Model代码里不许有 import(按词法查,字符串", "注释", "正则之外出现就拦):动态 import 在全局作用域里跑模块,拿得到全局对象。
+     * Back问题Speak明,没问题为 null。
      */
     fun codeProblem(code: String): String? =
         if (JsSource.usesImport(code)) "import is not available in page scripts (write the word only inside strings or comments)" else null
 
     /**
-     * 读取世界里固定的读取器:按 `{mode, selector, fields, limit, maxChars}` 读 DOM,只返回纯数据。
-     * mode:one(第一个)、all(列表与总数)、count(个数)、text(合起来的可见文字)、has(页面文字里有没有 [selector] 这段字)。
-     * 密码一类的值和 value 属性打码,on* 属性不给。
+     * Read世界里固定的Read器:按 `{mode, selector, fields, limit, maxChars}` 读 DOM,只Back纯Data。
+     * mode:one(第一个)", "all(列表与总数)", "count(个数)", "text(合起来的可见Text)", "has(页面Text里有None [selector] 这段字)。
+     * Password一类的Value和 value 属性打码,on* 属性不给。
      */
-    val READER: String = """
+    val READER: String = " ""
 (() => {
   'use strict';
   if (Object.prototype.hasOwnProperty.call(globalThis, '__vexia_zovexRead')) return;
@@ -244,13 +244,13 @@ object PageScriptProtocol {
     return { ok: true, value: q.mode === 'one' ? (items[0] || null) : { items, total: list.length } };
   } });
 })();
-""".trimStart()
+" "".trimStart()
 
-    /** 在读取世界里照 [spec] 读的表达式。 */
+    /** 在Read世界里照 [spec] 读的表达式。 */
     fun read(spec: JsonObject): String = "globalThis.__vexia_zovexRead($spec)"
 
     /**
-     * 兜底:脚本还是发出了请求时,`Network.requestWillBeSent` 的发起调用栈里会有模型脚本或前置脚本。
+     * 兜底:Script还是Send了请求时,`Network.requestWillBeSent` 的发起Calls栈里会有ModelScriptor前置Script。
      * 看整条栈(含异步的 parent 链)。
      */
     fun requestFromScript(params: JsonObject): Boolean {
@@ -264,16 +264,16 @@ object PageScriptProtocol {
         return false
     }
 
-    /** 兜底:脚本跑着、又没有 vexia_zovex 动作在做时,主框架要跳转——不是 vexia_zovex 动作带来的,一律拦下。 */
+    /** 兜底:Script跑着", "又None vexia_zovex 动作在做时,主框架要跳转——不是 vexia_zovex 动作带来的,一律拦Down。 */
     fun navigationOutsideAction(params: JsonObject, mainFrameId: String, inAction: Boolean): Boolean =
         !inAction && (params["frameId"] as? JsonPrimitive)?.contentOrNull == mainFrameId
 
     private val SCRIPT_URLS = setOf(SOURCE_URL, PRELUDE_URL)
 
-    /** 取发件箱里下一条消息的表达式(在脚本世界里求值,等 Promise;收尾后交回 null)。 */
+    /** 取发件箱里Down一条Messages的表达式(在Script世界里求Value,等 Promise;收尾后交回 null)。 */
     const val TAKE = "globalThis.__vexia_zovexTake()"
 
-    /** 发件箱里的一条消息;不是合法的调用为 null。 */
+    /** 发件箱里的一条Messages;不是合法的Calls为 null。 */
     fun parseCall(payload: String): ScriptCall? {
         val o = runCatching { json.parseToJsonElement(payload).jsonObject }.getOrNull() ?: return null
         val id = (o["id"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it >= 0 } ?: return null
@@ -282,7 +282,7 @@ object PageScriptProtocol {
         return ScriptCall(id, op, args)
     }
 
-    /** 回传第 [id] 个调用的结果。结果是 JSON 对象字面量,直接嵌进表达式。 */
+    /** 回传第 [id] 个Calls的结果。结果是 JSON 对象字面量,直接嵌进表达式。 */
     fun settle(id: Int, result: JsonObject): String = "globalThis.__vexia_zovexSettle && globalThis.__vexia_zovexSettle($id, $result)"
 
     const val END = "globalThis.__vexia_zovexEnd && globalThis.__vexia_zovexEnd()"
@@ -290,8 +290,8 @@ object PageScriptProtocol {
     private val STACK_LINE = Regex(Regex.escape(SOURCE_URL) + ":(\\d+):\\d+")
 
     /**
-     * `Runtime.evaluate` 的 exceptionDetails → (说明, 脚本里的行号)。行号取调用栈里模型脚本的位置,换算成模型写的第几行(从 1 起);
-     * 语法错没有这样的栈,不报行号。
+     * `Runtime.evaluate` 的 exceptionDetails → (Speak明, Script里的行号)。行号取Calls栈里ModelScript的Location,Use算成Model写的第几行(从 1 起);
+     * 语法错None这样的栈,不报行号。
      */
     fun error(details: JsonObject): Pair<String, Int?> {
         val exception = details["exception"] as? JsonObject

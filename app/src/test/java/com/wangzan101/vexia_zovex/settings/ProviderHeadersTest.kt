@@ -27,10 +27,10 @@ class ProviderHeadersTest {
     private val store by lazy { ProviderStore(tmp.root, cipher) }
 
     @Test fun rejectsInvalidNamesDuplicatesAndEmptyOrUnsafeValues() {
-        for (name in listOf("", "Bad Header", "x:y", "Host", "content-Length", "Transfer-Encoding", "ACCEPT-Encoding")) {
+        for (name in listOf(" ", "Bad Header", "x:y", "Host", "content-Length", "Transfer-Encoding", "ACCEPT-Encoding")) {
             assertFalse(ProviderHeaderPolicy.isNameLegal(name))
         }
-        for (value in listOf("", "  ", "line\r\nbreak", "non-ASCII 中")) {
+        for (value in listOf(" ", "  ", "line\r\nbreak", "non-ASCII Medium")) {
             assertFalse(ProviderHttpHeaders.validate(listOf(ProviderHttpHeader("X-Test", value))))
         }
         val rows = listOf(ProviderHttpHeader("x-test", "a"), ProviderHttpHeader(" X-Test ", "b"))
@@ -85,10 +85,10 @@ class ProviderHeadersTest {
             store.setProviderHeaders(p.id, listOf(
                 ProviderHttpHeader("cf-aig-skip-cache", "true"), ProviderHttpHeader("X-Private", "sensitive-value"),
             ))
-            server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"retryable":true,"message":"sensitive-value"}}"""))
+            server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"retryable":true,"message":"sensitive-value"}}" ""))
             val request = Request.Builder().url(p.baseUrl).build().withHeaders(store.clientHeaders(p), null)
             ProviderStore.modelHttp.newCall(request).execute().use {
-                assertEquals("""{"error":{"retryable":true,"message":"[redacted]"}}""", it.body?.string())
+                assertEquals(" ""{"error":{"retryable":true,"message":"[redacted]"}}" "", it.body?.string())
             }
         }
     }
@@ -97,7 +97,7 @@ class ProviderHeadersTest {
         MockWebServer().use { server ->
             val p = store.connect("Gateway", ProviderConfig.Kind.OpenAiCompat, server.url("/v1").toString(), "key", emptyList())
             store.setProviderHeaders(p.id, listOf(ProviderHttpHeader("X-Private", "sensitive-value")))
-            server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"message":"Rejected sensitive-value"}}"""))
+            server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"message":"Rejected sensitive-value"}}" ""))
             val result = store.listModels(p) as ModelListResult.Failed
             assertEquals("sensitive-value", server.takeRequest().getHeader("X-Private"))
             assertFalse(result.message.contains("sensitive-value"))

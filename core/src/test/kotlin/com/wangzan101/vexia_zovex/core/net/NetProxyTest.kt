@@ -28,14 +28,14 @@ import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.URI
 
-/** Vexia Zovex 自己连接用的网络代理:按设置走代理、本机和局域网直连、HTTP 代理的账号密码、出错时说清是代理的问题。 */
+/** Vexia Zovex 自己Connection用的Network proxy:按Settings走代理", "本机和局域网直连", "HTTP 代理的AccountPassword", "Error时Speak清是代理的问题。 */
 class NetProxyTest {
     private lateinit var server: MockWebServer
 
     @Before fun setUp() { server = MockWebServer().also { it.start() } }
     @After fun tearDown() { server.shutdown() }
 
-    /** 一个肯定连不上的本机端口。 */
+    /** 一个肯定连不Up的本机Port。 */
     private fun closedPort(): Int = ServerSocket(0).use { it.localPort }
 
     @Test fun parsesAddressesAndNeverShowsCredentials() {
@@ -55,8 +55,8 @@ class NetProxyTest {
         assertEquals(Proxy.Type.SOCKS, v6.javaProxy().type())
         assertTrue(v6.forApp)
 
-        assertFalse("https 代理只有容器用得上", ProxyAddress.parse("https://proxy.example.com:443")!!.forApp)
-        for (bad in listOf("", "127.0.0.1:7890", "ftp://h:21", "http://host", "http://h:80/path", "http://h :80")) assertNull(bad, ProxyAddress.parse(bad))
+        assertFalse("https 代理只有容器用得Up", ProxyAddress.parse("https://proxy.example.com:443")!!.forApp)
+        for (bad in listOf(" ", "127.0.0.1:7890", "ftp://h:21", "http://host", "http://h:80/path", "http://h :80")) assertNull(bad, ProxyAddress.parse(bad))
     }
 
     @Test fun localAndLanHostsAreRecognized() {
@@ -67,7 +67,7 @@ class NetProxyTest {
         for (h in listOf("api.openai.com", "8.8.8.8", "172.32.0.1", "100.128.0.1", "192.169.0.1", "2001:db8::1", "generativelanguage.googleapis.com")) {
             assertFalse(h, LocalHosts.bypassesProxy(h))
         }
-        // 判断明文 http 安不安全用的那一套仍然严格:机器名、.lan 不算本机
+        // 判断明文 http 安不安全用的那一套仍然严格:机器名", ".lan 不算本机
         assertFalse(LocalHosts.isLocal("nas"))
         assertFalse(LocalHosts.isLocal("box.lan"))
     }
@@ -80,20 +80,20 @@ class NetProxyTest {
         assertEquals(listOf(Proxy.NO_PROXY), net.selector.select(URI("http://192.168.1.20:11434/v1")))
         assertEquals(listOf(Proxy.NO_PROXY), net.selector.select(URI("http://localhost:1234/v1")))
 
-        // 改了设置马上按新的走
+        // Change了Settings马Up按New的走
         setting = "http://10.0.0.2:8080"
         assertEquals(Proxy.Type.HTTP, net.selector.select(URI("https://api.example.com/v1")).single().type())
-        setting = ""
+        setting = " "
         assertEquals(listOf(Proxy.NO_PROXY), net.selector.select(URI("https://api.example.com/v1")))
-        // https 代理 Vexia Zovex 自己的连接用不上:直连
+        // https 代理 Vexia Zovex 自己的Connection用不Up:直连
         setting = "https://proxy.example.com:443"
         assertEquals(listOf(Proxy.NO_PROXY), net.selector.select(URI("https://api.example.com/v1")))
     }
 
     @Test fun requestsGoThroughHttpProxyWithCredentialsOnChallenge() = runTest {
         val net = NetProxy { "http://alice:s3cret@${server.hostName}:${server.port}" }
-        server.enqueue(MockResponse().setResponseCode(407).setHeader("Proxy-Authenticate", "Basic realm=\"proxy\""))
-        server.enqueue(MockResponse().setBody("""{"ok":true}"""))
+        server.enqueue(MockResponse().setResponseCode(407).setHeader("Proxy-Authenticate", "Basic realm=\"proxy\" "))
+        server.enqueue(MockResponse().setBody(" ""{"ok":true}" ""))
         val http = net.client()
         val raw = HttpSupport.execute(http, Request.Builder().url("http://api.example.test/v1/models").build())
         assertEquals(200, raw.status)
@@ -119,7 +119,7 @@ class NetProxyTest {
     }
 
     @Test fun lanHostsBypassTheProxy() = runTest {
-        // 代理指向连不上的端口;本机的服务照样连得上
+        // 代理指向连不Up的Port;本机的Server照样连得Up
         val net = NetProxy { "http://alice:pw@127.0.0.1:${closedPort()}" }
         server.enqueue(MockResponse().setBody("ok"))
         val raw = HttpSupport.execute(net.client(), Request.Builder().url(server.url("/v1/models")).build())
@@ -131,16 +131,16 @@ class NetProxyTest {
 
     @Test fun rejectedCredentialsAreAProxyAuthFailure() = runTest {
         val net = NetProxy { "http://alice:wrong@${server.hostName}:${server.port}" }
-        repeat(3) { server.enqueue(MockResponse().setResponseCode(407).setHeader("Proxy-Authenticate", "Basic realm=\"proxy\"")) }
+        repeat(3) { server.enqueue(MockResponse().setResponseCode(407).setHeader("Proxy-Authenticate", "Basic realm=\"proxy\" ")) }
         try {
             HttpSupport.execute(net.client(), Request.Builder().url("http://api.example.test/v1/models").build())
             fail("expected a proxy error")
         } catch (e: ModelError.Proxy) {
             assertEquals(ProxyFailure.AuthFailed, e.failure)
-            assertFalse("账号密码不对不重试", RetryPolicy.transient(e))
+            assertFalse("AccountPassword不对不Retry", RetryPolicy.transient(e))
             assertEquals("proxy_auth", RetryPolicy.label(e))
         }
-        // 带过一次账号密码还被拒就不再试
+        // 带过一次AccountPassword还被拒就不再试
         assertEquals(2, server.requestCount)
     }
 
@@ -154,7 +154,7 @@ class NetProxyTest {
             assertEquals(ProxyFailure.Unreachable, e.failure)
             assertTrue(RetryPolicy.transient(e))
         }
-        // 没走代理的连接失败照旧是网络错误
+        // 没走代理的Connection failed照旧是网络错误
         try {
             HttpSupport.execute(OkHttpClient(), Request.Builder().url("http://127.0.0.1:$port/v1").build())
             fail("expected a network error")
@@ -178,7 +178,7 @@ class NetProxyTest {
         assertEquals(ProxyFailure.Unreachable, NetProxy.classify(SocketException("Malformed reply from SOCKS server")))
         assertEquals(ProxyFailure.Unreachable, NetProxy.classify(ConnectException("Failed to connect to /127.0.0.1:7890")))
         assertEquals(ProxyFailure.Unreachable, NetProxy.classify(SocketTimeoutException("connect timed out")))
-        assertNull("读回复时超时不是代理的问题", NetProxy.classify(SocketTimeoutException("timeout")))
+        assertNull("读Reply时超时不是代理的问题", NetProxy.classify(SocketTimeoutException("timeout")))
         assertNull(NetProxy.classify(IOException("unexpected end of stream")))
     }
 
@@ -189,7 +189,7 @@ class NetProxyTest {
         assertEquals("bob", pa.userName)
         assertEquals("pw", String(pa.password))
         assertNull("别的主机不答", net.socksCredentials("SOCKS5", "10.0.0.8", 1080))
-        assertNull("别的端口不答", net.socksCredentials("SOCKS5", "10.0.0.9", 1081))
+        assertNull("别的Port不答", net.socksCredentials("SOCKS5", "10.0.0.9", 1081))
         assertNull("不是 SOCKS 的询问不答", net.socksCredentials("http", "10.0.0.9", 1080))
         setting = "http://bob:pw@10.0.0.9:1080"
         assertNull("HTTP 代理不经这里给", net.socksCredentials("SOCKS5", "10.0.0.9", 1080))

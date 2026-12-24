@@ -19,15 +19,15 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 
 /**
- * 录 16k 单声道 16 位 PCM。start 后每约 [chunkMs] 毫秒更新一次 [level](0..1,按每块 RMS 归一化),
- * 每块读一次 [android.media.AudioRecordingConfiguration.isClientSilenced] 更新 [silenced](系统把麦克风静音置 true,比如别的组件占用时);
- * stop 返回到目前为止的全部 PCM;录满 [maxMs] 自动停止,之后再 stop 仍返回已录的内容。
- * 录音权限由调用方先检查,这里拿不到麦克风就返回 false。stop 会短暂阻塞(等读循环退出),别在主线程调。
+ * 录 16k 单声道 16 位 PCM。start 后每约 [chunkMs] 毫秒Update一次 [level](0..1,按每块 RMS 归一化),
+ * 每块读一次 [android.media.AudioRecordingConfiguration.isClientSilenced] Update [silenced](系统把MicrophoneMute置 true,比如别的组件占Time taken);
+ * stop Back到目前为止的All PCM;录满 [maxMs] AutomaticStop,之后再 stop 仍Back已录的Content。
+ * 录音Permissions由Calls方先检查,这里拿不到Microphone就Back false。stop 会短暂阻塞(等读循环退出),别在主线程调。
  */
 class PcmRecorder(
     private val maxMs: Int = 60_000,
     private val streaming: Boolean = false,
-    /** 流式时不留整段录音、录多久都行(不预留 [maxMs] 的缓冲,也不到点自停);[stop] 返回空。用于不封顶的会话。 */
+    /** 流式时不留整段录音", "录多久都行(不预留 [maxMs] 的缓冲,也不到点自停);[stop] Back空。用于不封顶的会话。 */
     private val unbounded: Boolean = false,
     internal val inputSource: Int = MediaRecorder.AudioSource.MIC,
     chunkMs: Int = 50,
@@ -48,7 +48,7 @@ class PcmRecorder(
     private var pcm = ShortArray(0)
     private var size = 0
 
-    @SuppressLint("MissingPermission") // 权限由调用方在 start 之前检查
+    @SuppressLint("MissingPermission") // Permissions由Calls方在 start 之前检查
     override fun start(): Boolean {
         synchronized(lock) {
             if (record != null) return false
@@ -97,14 +97,14 @@ class PcmRecorder(
                 synchronized(lock) {
                     if (streaming && record === rec) audio.close(IOException("Audio capture failed"))
                 }
-                break // 读失败或已被停掉
+                break // 读Erroror已被停掉
             }
             val lvl = Pcm16.level(buf, n, LEVEL_FULL_SCALE)
             val full = synchronized(lock) {
                 if (record !== rec) return // 已被 stop/cancel
-                // 在锁里、确认还没被停掉之后才写,免得 cancel 刚归零又被这一块的音量盖回去
+                // 在锁里", "确认还没被停掉之后才写,免得 cancel 刚归零又被这一块的音量盖回去
                 _level.value = lvl
-                // API 29 起;配置偶尔取不到时保留上次的值
+                // API 29 起;Configuring偶尔取不到时保留Up次的Value
                 rec.activeRecordingConfiguration?.let { _silenced.value = it.isClientSilenced }
                 val take = if (unbounded && streaming) n else minOf(n, pcm.size - size)
                 if (!(unbounded && streaming)) {
@@ -119,18 +119,18 @@ class PcmRecorder(
             }
             if (full) break
         }
-        // 录满自动停:释放麦克风,已录内容留给之后的 stop 取
+        // 录满Automatic停:释放Microphone,已录Content留给之后的 stop 取
         synchronized(lock) {
             if (record === rec) {
                 release(rec)
                 record = null
-                _level.value = 0f // 不录了,波形别停在最后一块的音量上
+                _level.value = 0f // 不录了,波形别停在Last一块的音量Up
             }
         }
         if (streaming) audio.close()
     }
 
-    /** 停止并返回到目前为止录到的全部 PCM;没在录(含已自动停止)也安全。 */
+    /** Stop并Back到目前为止录到的All PCM;没在录(含已AutomaticStop)也安全。 */
     override fun stop(): ShortArray {
         val (rec, j) = synchronized(lock) {
             val r = record
@@ -150,7 +150,7 @@ class PcmRecorder(
         }
     }
 
-    /** 放弃这次录音,丢掉已录内容;可重复调用。 */
+    /** Discard这次录音,丢掉已录Content;可重复Calls。 */
     override fun cancel() {
         synchronized(lock) {
             record?.let { release(it) }
@@ -170,5 +170,5 @@ class PcmRecorder(
     }
 }
 
-/** 音量条的刻度:说话声的均方根到 8000 就算满(16 位满刻度是 32768,说话声远到不了)。 */
+/** 音量条的刻度:Talk声的均方根到 8000 就算满(16 位满刻度是 32768,Talk声远到不了)。 */
 private const val LEVEL_FULL_SCALE = 8_000.0

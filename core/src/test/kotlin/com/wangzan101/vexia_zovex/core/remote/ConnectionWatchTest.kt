@@ -13,7 +13,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
-/** 处理一次请求的那段时间里,对方关掉连接看得到;对方还在时盯着也不碍下一个请求。 */
+/** 处理一次请求的那段Time里,Other party关掉Connection看得到;Other party还在时盯着也不碍Next match请求。 */
 class ConnectionWatchTest {
     private val loopback = InetAddress.getLoopbackAddress()
 
@@ -42,7 +42,7 @@ class ConnectionWatchTest {
 
     @Test fun watchingDoesNotEatTheNextRequest() {
         val server = MiniHttpServer(InetSocketAddress(loopback, 0), handler = { req ->
-            // 盯一小会儿:对方一直在,没放弃
+            // 盯一Small会儿:Other party一直在,没Discard
             val gone = runBlocking { withTimeoutOrNull(300) { req.watch!!.awaitGone() } != null }
             HttpResponse(200, "${req.path}:$gone".toByteArray())
         })

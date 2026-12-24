@@ -21,7 +21,7 @@ class RecoverySettingsTest {
     }
 
     @Test fun oldInstallWithoutChoiceKeysCountsAsUntouched() {
-        // 旧版本只写「已生效」:false 分不出是没动过还是关掉过,一律当没动过,连接可用时按默认打开
+        // 旧Versions只写「已Worked」:false 分不出是没动过还是关掉过,一律当没动过,ConnectionReady时按DefaultOpen
         val prefs = MemoryPrefs()
         prefs.edit().putBoolean("accessibility", true).putBoolean("battery_whitelist", false)
             .putBoolean("restore_after_reboot", false).commit()
@@ -30,7 +30,7 @@ class RecoverySettingsTest {
         assertEquals(listOf(battery, restore, RecoveryCapability.AutoWirelessDebugging), c.pending)
     }
 
-    /** 设置里不再有这几项的开关:生效记录照常保存,以前亲手关掉的也一律按「要」读回来。 */
+    /** Settings里不再有这几项的开关:WorkedRecords照常Save,以前亲手关掉的也一律按「要」读回来。 */
     @Test fun appliedSurvivesARestartAndEveryCapabilityIsWanted() {
         val prefs = MemoryPrefs()
         RecoverySettings(prefs).save(RecoveryConsent(applied = setOf(a11y, restore), declined = setOf(battery)))
@@ -52,7 +52,7 @@ class RecoverySettingsTest {
         assertNull(RecoverySettings(prefs).lastRestore.value)
     }
 
-    /** 内存里的设置,只够这几项读写。 */
+    /** 内存里的Settings,只够这几项读写。 */
     private class MemoryPrefs : SharedPreferences {
         private val values = HashMap<String, Any?>()
 

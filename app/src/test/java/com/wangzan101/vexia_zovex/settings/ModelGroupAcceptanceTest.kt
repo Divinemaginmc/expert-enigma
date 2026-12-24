@@ -28,9 +28,9 @@ import org.junit.rules.TemporaryFolder
 import javax.crypto.KeyGenerator
 
 /**
- * 模型组的全链路验收（不依赖设备）:ProviderStore 建两个服务商和组 → 主成员鉴权失败 → 第二成员接管 →
- * 用量按成员记 → 坏成员进入冷却 → 同一对话继续用接管后的成员。
- * 真机上的同样流程仍要跑一次（见 MODEL-GROUP-PLAN.md §18）。
+ * Model groups的全链路验收（不依赖Device）:ProviderStore 建两个Providers和组 → 主Members鉴权Error → 第二Members接管 →
+ * 用量按Members记 → 坏Members进入冷却 → 同一ConversationsResume用接管后的Members。
+ * 真机Up的同样流程仍要跑一次（见 MODEL-GROUP-PLAN.md §18）。
  */
 class ModelGroupAcceptanceTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -80,7 +80,7 @@ class ModelGroupAcceptanceTest {
         val first = pool.complete("s", listOf(userMessage("hi")), emptyList())
         assertEquals(listOf(Part.Text("from 1")), first.parts)
 
-        // m1 抛鉴权错误也被记了一笔(只有次数),m2 正常记 token
+        // m1 抛鉴权错误也被记了一笔(只有次数),m2 Works记 token
         assertEquals(
             listOf(
                 UsageSource(a.id, "A", "m1", UsagePurpose.Main) to null,
@@ -97,7 +97,7 @@ class ModelGroupAcceptanceTest {
         assertEquals(1, calls["m1"])
         assertEquals(2, calls["m2"])
 
-        // 新任务(新池)同一对话也跳过冷却中的 m1
+        // New任务(New池)同一Conversations也Skipped冷却Medium的 m1
         val fresh = s.primaryModelFor(ModelRole.Main, ModelSession.of("conv")) as GroupPool
         fresh.complete("s", listOf(userMessage("third")), emptyList())
         assertEquals(1, calls["m1"])
@@ -114,6 +114,6 @@ class ModelGroupAcceptanceTest {
     }
 }
 
-/** 测试里的用户消息短写法;Author 必须写明,这里统一用 User。 */
+/** Test里的UserMessages短写法;Author 必须写明,这里统一用 User。 */
 private fun userMessage(text: String): Message =
     Message(Role.User, listOf(Part.Text(text)), Author.User)

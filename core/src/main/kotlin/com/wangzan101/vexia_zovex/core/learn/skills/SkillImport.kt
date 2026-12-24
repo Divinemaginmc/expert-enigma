@@ -3,29 +3,29 @@ package com.wangzan101.vexia_zovex.core.learn.skills
 import com.wangzan101.vexia_zovex.core.learn.knowledge.FrontMatter
 
 /**
- * 别人分享来的一份 SKILL.md 变成待收下的草稿(#165)。不经过模型,也不直接进试用:要用户在「待确认」里看过、收下才用。
- * 出处由代码写成导入([PersonalSkill.SOURCE_IMPORTED]),自学用的几行去掉;格式、大小、敏感内容过和自学草稿同一道校验
- * ([SkillDrafter.validate])。内置技能的名字不能用;同名的个人技能已有时成为它的更新草稿,收下前能看到改了哪几行。
+ * 别人Share来的一份 SKILL.md 变成待收Down的草稿(#165)。不经过Model,也不直接进试用:要User在「Unknown」里看过", "收Down才用。
+ * 出处由代码写成Import([PersonalSkill.SOURCE_IMPORTED]),自学用的几行去掉;Format", "LargeSmall", "敏感Content过和自学草稿同一道校验
+ * ([SkillDrafter.validate])。Built inSkills的Name不能用;同名的个人Skills已有时成为它的Update草稿,收Down前能看到Change了哪几行。
  */
 object SkillImport {
     sealed interface Result {
-        /** 放进待收下时用的编号和草稿。 */
+        /** 放进待收Down时用的编号和草稿。 */
         data class Ready(val id: String, val skill: PersonalSkill) : Result
-        /** 不收:[problem] 是 [SkillDrafter.validate] 的码,或 `builtin_name`、`draft_pending`。 */
+        /** 不收:[problem] 是 [SkillDrafter.validate] 的码,or `builtin_name`", "`draft_pending`。 */
         data class Rejected(val problem: String) : Result
     }
 
-    /** 本机才有意义的几行(出处、学自哪次运行、更新指向);分享出去时去掉,导入时由代码重写。 */
+    /** 本机才有意义的几行(出处", "学自哪次运行", "Update指向);Share出去时去掉,Import时由代码重写。 */
     private val LOCAL_FIELDS = listOf("updates", "learned_from", "source")
 
-    /** 分享出去的全文:去掉 [LOCAL_FIELDS],其余原样。 */
+    /** Share出去的全文:去掉 [LOCAL_FIELDS],其余原样。 */
     fun shareable(markdown: String): String =
         LOCAL_FIELDS.fold(markdown.replace("\r\n", "\n")) { m, k -> PersonalSkills.withoutField(m, k) }
 
-    /** 标准 SKILL.md 头部认的字段;Vexia Zovex 多出来的(display、aliases……)导出时挪进 `metadata`。 */
+    /** Standard SKILL.md 头部认的字段;Vexia Zovex 多出来的(display", "aliases……)Export时挪进 `metadata`。 */
     private val STANDARD_FIELDS = setOf("name", "description", "license", "compatibility", "allowed-tools", "metadata")
 
-    /** 导出给别家用的全文:Vexia Zovex 自己的头部字段挪进 `metadata`,正文原样。 */
+    /** Export给别家用的全文:Vexia Zovex 自己的头部字段挪进 `metadata`,正文原样。 */
     fun standardMarkdown(markdown: String): String {
         val p = SkillYaml.parse(markdown)
         if (!p.hadHeader) return markdown
@@ -59,16 +59,16 @@ object SkillImport {
 }
 
 /**
- * 导入找到的技能([SkillDiscovery])变成要存的个人技能:别家标准格式的原样存整个目录(SKILL.md 一个字不改),
- * 来源和导入时的修正写进 [SkillOrigin];本来就是 Vexia Zovex 格式的(过得了 [SkillDrafter.validate]、没有附件)照旧按 Vexia Zovex 的技能存。
+ * Import找到的Skills([SkillDiscovery])变成要存的个人Skills:别家StandardFormat的原样存整个Directory(SKILL.md 一个字不Change),
+ * Source和Import时的修正写进 [SkillOrigin];本来就是 Vexia Zovex Format的(过得了 [SkillDrafter.validate]", "NoneAttachments)照旧按 Vexia Zovex 的Skills存。
  */
 object SkillImporter {
-    /** 加入时用的名字和它和已有技能的关系。 */
+    /** 加入时用的Name和它和已有Skills的关系。 */
     data class Placement(val name: String, val replaces: Boolean, val renamed: Boolean)
 
     /**
-     * 名字:和内置技能重名的加 `-imported`;和已有个人技能重名时,同一来源同一路径的算更新(整份换掉,旧版归档),
-     * 否则加序号。[reserved] 是同一批里已经占用的名字。
+     * Name:和Built inSkills重名的加 `-imported`;和已有个人Skills重名时,同一Source同一路径的算Update(整份Use掉,旧版Archive),
+     * 否则加序号。[reserved] 是同一批里已经占用的Name。
      */
     fun place(c: ImportCandidate, origin: SkillOrigin, store: PersonalSkills, builtinNames: Set<String>, reserved: Set<String> = emptySet()): Placement {
         var base = c.name
@@ -86,11 +86,11 @@ object SkillImporter {
         }
     }
 
-    /** 本来就是 Vexia Zovex 格式:没有附件,过得了 Vexia Zovex 自己的校验。 */
+    /** 本来就是 Vexia Zovex Format:NoneAttachments,过得了 Vexia Zovex 自己的校验。 */
     fun isVexiaZovexFormat(c: ImportCandidate, toolNames: Set<String>, scriptTool: String?, runnableScripts: Set<String>): Boolean =
         c.files.isEmpty() && SkillDrafter.validate(c.markdown, toolNames, scriptTool, runnableScripts) == null
 
-    /** 要存的技能和附件。[status] 一般是试用(预览页点了加入);对话里导入的进待确认。 */
+    /** 要存的Skills和Attachments。[status] 一般是试用(Preview页点了加入);Conversations里Imported进Unknown。 */
     fun build(c: ImportCandidate, origin: SkillOrigin, name: String, status: SkillStatus, now: Long, vexia_zovexFormat: Boolean): Pair<PersonalSkill, Map<String, ByteArray>> {
         val o = origin.copy(
             path = c.path, treeHash = c.treeHash, license = c.meta.license, adapters = c.fixes,

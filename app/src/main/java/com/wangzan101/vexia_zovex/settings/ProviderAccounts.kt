@@ -20,21 +20,21 @@ import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.OPENROUTER_SI
 import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.XAI_ACCOUNT
 import com.wangzan101.vexia_zovex.settings.ProviderStore.Companion.get
 
-// 服务商存储:ChatGPT、xAI、OpenRouter 账号登录与令牌刷新
-/** ChatGPT 服务商的登录(和 API Key 存在同一处、同样加密);没有或解不开为 null。 */
+// Providers存储:ChatGPT", "xAI", "OpenRouter AccountSign in与令牌Refresh
+/** ChatGPT Providers的Sign in(和 API key 存在同一处", "同样加密);Noneor解不开为 null。 */
 fun ProviderStore.chatGptSession(providerId: String): ChatGptSession? = ChatGptSession.fromJson(providerKey(providerId))
 
-/** 已连接的 ChatGPT 服务商(只有一家)。 */
+/** Connected的 ChatGPT Providers(只有一家)。 */
 fun ProviderStore.chatGptProvider(): Provider? = _providers.value.firstOrNull { it.kind == ProviderConfig.Kind.ChatGpt }
 
-/** 登录成功:存下登录和列出的模型;已有 ChatGPT 服务商就更新那一家。 */
+/** Sign inOK:存DownSign in和列出的Model;已有 ChatGPT Providers就Update那一家。 */
 fun ProviderStore.connectChatGpt(session: ChatGptSession, models: List<ListedModel>): Provider = synchronized(this) {
     connect(CHATGPT_NAME, ProviderConfig.Kind.ChatGpt, ChatGptAuth.API_BASE, session.toJson(), models) }
 
 /**
- * 退出登录:先在服务端注销刷新令牌(确认不了也照样清),再清掉本机的令牌,并忘掉注册到的 client_id。
- * client_id 绑定注册时的账号和工作区(个人空间、某个 Business 工作区),沿用它就换不了;忘掉后下次登录重新注册,
- * 授权页会重新让人选账号和工作区。返回服务端是否确认了注销。服务商和它的模型、用途都不动。
+ * Sign out:先在Server端注销Refresh令牌(确认不了也照样清),再清掉本机的令牌,并忘掉注册到的 client_id。
+ * client_id 绑定注册时的Account和Workspace(个人空间", "某个 Business Workspace),沿用它就Use不了;忘掉后Down次Sign in重New注册,
+ * Grant页会重New让人选Account和Workspace。BackServer端是否确认了注销。Providers和它的Model", "Roles都不动。
  */
 suspend fun ProviderStore.signOutChatGpt(providerId: String): Boolean {
     val s = chatGptSession(providerId) ?: return true
@@ -45,8 +45,8 @@ suspend fun ProviderStore.signOutChatGpt(providerId: String): Boolean {
 }
 
 /**
- * 这台设备在 ChatGPT 那边的本机标识和注册到的 client_id。标识第一次用时生成,之后一直不变;client_id 注册后记下,
- * 登录失效后再登录沿用(同一个账号和工作区),退出登录或删掉 ChatGPT 服务商时忘掉。两者都不是密钥,明文存。
+ * 这台Device在 ChatGPT 那边的本机标识和注册到的 client_id。标识第一次Time takenGenerate,之后一直不变;client_id 注册后Remember,
+ * Sign in失效后再Sign in沿用(同一个Account和Workspace),Sign outor删掉 ChatGPT Providers时忘掉。两者都不是密钥,明文存。
  */
 fun ProviderStore.chatGptRegistration(): Pair<String, String?> {
     return synchronized(this) {
@@ -60,14 +60,14 @@ fun ProviderStore.chatGptRegistration(): Pair<String, String?> {
     }
 }
 
-/** 忘掉注册到的 client_id,本机标识留着:下次登录重新注册,可以换账号或工作区。 */
+/** 忘掉注册到的 client_id,本机标识留着:Down次Sign in重New注册,可以UseAccountorWorkspace。 */
 fun ProviderStore.forgetChatGptClient() {
     synchronized(this) {
         writeAtomically(chatGptHostFile, buildJsonObject { put("hostId", chatGptRegistration().first) }.toString())
     }
 }
 
-/** 记下注册到的 client_id(换令牌前就记,换失败了下次也不用重新注册)。 */
+/** Remember注册到的 client_id(Use令牌前就记,UseError了Down次也None重New注册)。 */
 fun ProviderStore.rememberChatGptClient(clientId: String) {
     synchronized(this) {
         val host = chatGptRegistration().first
@@ -87,13 +87,13 @@ internal fun ProviderStore.tokensFor(providerId: String): ChatGptTokens = synchr
     }
 }
 
-/** 订阅账号的登录(和 API Key 存在同一处、同样加密);没有或解不开为 null。 */
+/** 订阅Account的Sign in(和 API key 存在同一处", "同样加密);Noneor解不开为 null。 */
 fun ProviderStore.accountSession(providerId: String): AccountSession? = AccountSession.fromJson(providerKey(providerId))
 
 fun ProviderStore.xaiProvider(): Provider? = _providers.value.firstOrNull { it.kind == ProviderConfig.Kind.Xai }
 
 /**
- * 登录成功:存下登录和列出的模型。同一家账号登录只有一个服务商,再登录就更新它。
+ * Sign inOK:存DownSign in和列出的Model。同一家AccountSign in只有一个Providers,再Sign in就Update它。
  */
 fun ProviderStore.connectAccount(session: AccountSession, models: List<ListedModel>): Provider {
     return synchronized(this) {
@@ -112,7 +112,7 @@ fun ProviderStore.connectAccount(session: AccountSession, models: List<ListedMod
     }
 }
 
-/** 退出登录:只清这台手机上的令牌。xAI 账号里的授权要到 xAI 的设置里自己断开。 */
+/** Sign out:只清This phoneUp的令牌。xAI Account里的Grant要到 xAI 的Settings里自己断开。 */
 fun ProviderStore.signOutAccount(providerId: String) {
     synchronized(this) {
         val s = accountSession(providerId) ?: return
@@ -133,26 +133,26 @@ internal fun ProviderStore.saveAccount(providerId: String, session: AccountSessi
     }
 }
 
-/** 用 OpenRouter 账号授权连上的那一家;没有为 null。 */
+/** 用 OpenRouter AccountGrant连Up的那一家;None为 null。 */
 fun ProviderStore.openRouterAccount(): Provider? = _providers.value.firstOrNull { it.signIn == OPENROUTER_SIGN_IN }
 
 /**
- * 授权换到了 Key:按 OpenRouter 预设存成一家普通的 OpenAI 兼容服务商(Key 照常加密),标上是授权来的。
- * 已经有授权来的那一家就更新它;用户自己填 Key 的 OpenRouter 不动,两家并存。
+ * GrantUse到了 Key:按 OpenRouter 预设存成一家普通的 OpenAI-compatible service商(Key 照常加密),标Up是Grant来的。
+ * 已经有Grant来的那一家就Update它;User自己填 Key 的 OpenRouter 不动,两家并存。
  */
 fun ProviderStore.connectOpenRouter(apiKey: String, models: List<ListedModel>): Provider = synchronized(this) {
     connect(OPENROUTER_NAME, ProviderConfig.Kind.OpenAiCompat, OpenRouterAuth.API_BASE, apiKey, models, signIn = OPENROUTER_SIGN_IN) }
 
-/** 退出 OpenRouter 登录:删掉这台手机上的 Key;服务商、模型和用途留着。OpenRouter 那边的 Key 要用户到 Keys 页面删。 */
+/** 退出 OpenRouter Sign in:删掉This phoneUp的 Key;Providers", "Model和Roles留着。OpenRouter 那边的 Key 要User到 Keys 页面删。 */
 fun ProviderStore.signOutOpenRouter(providerId: String) {
     synchronized(this) {
-        if (provider(providerId)?.signIn == OPENROUTER_SIGN_IN && providerId in keys) setKey(providerId, "")
+        if (provider(providerId)?.signIn == OPENROUTER_SIGN_IN && providerId in keys) setKey(providerId, " ")
     }
 }
 
 /**
- * 刷新换到的令牌写回去,前提是这期间存着的登录没变:换令牌要等网络,用户可能已经退出或重新登录,
- * 那样旧的刷新结果不能盖掉(否则退出了又被悄悄登录回来,或新登录被旧令牌顶掉)。
+ * RefreshUse到的令牌写回去,前提是这期间存着的Sign in没变:Use令牌要等网络,User可能已经退出orSign in again,
+ * 那样旧的Refresh结果不能盖掉(否则退出了又被悄悄Sign in回来,orNewSign in被旧令牌顶掉)。
  */
 internal fun ProviderStore.saveRefreshed(providerId: String, before: AccountSession, after: AccountSession) {
     synchronized(this) {

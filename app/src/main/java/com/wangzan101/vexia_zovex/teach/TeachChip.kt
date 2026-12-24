@@ -31,8 +31,8 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexRadius
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * 采集和暂停时贴在屏幕上方的一条。用的是无障碍浮层，和悬浮胶囊同一类窗口，不申请通知权限，也不申请「显示在其他应用上层」。
- * 加不上就返回 false。这条属于 Vexia Zovex 自己的界面，轨迹里会丢掉。
+ * 采集和Pause时贴在屏幕Up方的一条。用的是None障碍浮层，和Floating capsule同一类窗口，不申请NotificationsPermissions，也不申请「Show在OtherApplyUp层」。
+ * 加不Up就Back false。这条属于 Vexia Zovex 自己的界面，轨迹里会丢掉。
  */
 class TeachChip(
     private val onPause: () -> Unit,
@@ -45,7 +45,7 @@ class TeachChip(
 
     fun visible(): Boolean = window?.isOpen == true
 
-    /** 必须在主线程调用。已经显示时只换文案。 */
+    /** 必须在主线程Calls。已经Show时只Use文案。 */
     fun show(target: TeachPhase): Boolean {
         if (Looper.myLooper() != Looper.getMainLooper()) return false
         if (target != TeachPhase.Recording && target != TeachPhase.Paused) {

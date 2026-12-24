@@ -15,9 +15,9 @@ class UiTreeJsonTest {
         clickable = true, checkable = true, checked = false,
     )
 
-    private fun screen(second: String = "查看", extra: Boolean = false): ScreenSnapshot {
+    private fun screen(second: String = "View", extra: Boolean = false): ScreenSnapshot {
         val children = listOf(leaf("@e1", "午餐"), leaf("@e2", second)) +
-            if (extra) listOf(leaf("@e3", "新增")) else emptyList()
+            if (extra) listOf(leaf("@e3", "New增")) else emptyList()
         val root = UiTreeNode("RecyclerView", listOf(0, 0, 999, 999), scrollable = true, children = children)
         val window = UiWindowTree(7, "application", 2, "订单", "com.example", true, true, listOf(root))
         val elements = children.mapIndexed { i, n ->
@@ -38,7 +38,7 @@ class UiTreeJsonTest {
     }
 
     @Test fun longClickableIsMarkedOnTreeNode() {
-        // 只能长按的行(自己没字)带着编号,节点上标出来;不能长按的节点不带这个字段
+        // 只能Long-pressing的行(自己没字)带着编号,节点Up标出来;不能Long-pressing的节点Don’t send这个字段
         val row = UiTreeNode("View", listOf(0, 0, 999, 200), ref = "@e9", longClickable = true, children = listOf(leaf("@e10", "第一行")))
         val window = UiWindowTree(2, "application", 0, null, "com.example", true, true, listOf(row))
         val snap = ScreenSnapshot("p", "com.example", emptyList(), 1080, 2400, windows = listOf(window))
@@ -72,8 +72,8 @@ class UiTreeJsonTest {
         val window = source.windows.single()
         val recycler = window.nodes.single()
         fun row(first: String, second: String) = UiTreeNode("LinearLayout", recycler.bounds, children = listOf(
-            UiTreeNode("FrameLayout", recycler.bounds, children = listOf(leaf(first, "详情"))),
-            leaf(second, "删除"),
+            UiTreeNode("FrameLayout", recycler.bounds, children = listOf(leaf(first, "Details"))),
+            leaf(second, "Delete"),
         ))
         val rows = listOf(row("@e1", "@e2"), row("@e3", "@e4"))
         val snapshot = source.copy(windows = listOf(window.copy(nodes = listOf(recycler.copy(children = rows)))))
@@ -89,7 +89,7 @@ class UiTreeJsonTest {
         val window = source.windows.single()
         val node = UiTreeNode("View", listOf(0, 0, 100, 100))
         val nodes = listOf(
-            node.copy(ref = "@e1"), node.copy(text = "标题"), node.copy(description = "说明"), node.copy(hintText = "提示"),
+            node.copy(ref = "@e1"), node.copy(text = "Title"), node.copy(description = "Speak明"), node.copy(hintText = "Notes"),
             node.copy(clickable = true), node.copy(longClickable = true), node.copy(editable = true), node.copy(scrollable = true),
             node.copy(checkable = true), node.copy(selected = true), node.copy(enabled = false), node.copy(focused = true),
             node.copy(secret = true), node.copy(wheel = true),
@@ -117,10 +117,10 @@ class UiTreeJsonTest {
 
     @Test fun changedChildDoesNotRepeatUnchangedSibling() {
         val before = screen()
-        val after = screen(second = "已查看", extra = true)
+        val after = screen(second = "已View", extra = true)
         val change = UiTreeJson.changes(before, after)
         val updated = change["updated"]!!.jsonArray
-        // 树只报结构变化:新增节点 @e3 在;@e2 只改了文字(结构没变),由 elements 差异报,这里不再重复
+        // 树只报结构变化:New增节点 @e3 在;@e2 只Change了Text(结构没变),由 elements 差异报,这里不再重复
         assertEquals(listOf("w7/0/2"), updated.map { it.jsonObject["path"]!!.jsonPrimitive.content })
         assertEquals("@e3", updated[0].jsonObject["node"]!!.jsonObject["ref"]!!.jsonPrimitive.content)
         assertTrue(change["removed"]!!.jsonArray.isEmpty())

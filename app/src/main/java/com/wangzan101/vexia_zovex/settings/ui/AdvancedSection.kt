@@ -58,8 +58,8 @@ import com.wangzan101.vexia_zovex.chat.ui.ChatCopy
 import com.wangzan101.vexia_zovex.memory.ui.Link
 
 /**
- * 设置 › 文件与计算环境 的文案(纯函数,便于测试)。运行环境对用户是看不见的实现细节(产品决定):
- * 字面上只说「脚本」「处理文件」「运行环境」,不出现沙箱、Linux、PRoot、Alpine 等技术名词。
+ * Settings › Files与计算环境 的文案(纯函数,便于Test)。Runtime对User是看不见的实现细节(产品决定):
+ * 字面Up只Speak「Script」「Work with files」「Runtime」,不出现Sandbox", "Linux", "PRoot", "Alpine 等技术名词。
  */
 object SandboxCopy {
     val NETWORK_TITLE: String get() = tr(R.string.sandbox_network)
@@ -72,13 +72,13 @@ object SandboxCopy {
 
     fun clearBody(w: WorkspaceUsage): String = tr(R.string.sandbox_usage_clear_body, workspaceTitle(w))
 
-    /** 工作区那一行的名字:项目工作区标明项目共用;普通对话用标题,删了的写明。 */
+    /** Workspace那一行的Name:ProjectWorkspace标明Project共用;普通Conversations用Title,删了的写明。 */
     fun workspaceTitle(w: WorkspaceUsage): String {
         val name = w.title?.let(ChatCopy::plainTitle)?.takeIf(String::isNotBlank) ?: tr(R.string.sandbox_usage_deleted_chat)
         return if (w.projectId != null) "${tr(R.string.chat_project_shared)} · $name" else name
     }
 
-    /** 已用空间里分开列的几项;合计写在组名右边,各对话的工作区另成一组。 */
+    /** Space used里分开列的几项;合计写在组名Right边,各Chat workspaces另成一组。 */
     fun usageRows(u: SandboxUsage): List<Pair<String, Long>> = listOf(
         tr(R.string.sandbox_usage_runtime) to u.runtime,
         tr(R.string.sandbox_usage_skills) to u.skills,
@@ -86,11 +86,11 @@ object SandboxCopy {
 
     fun total(u: SandboxUsage): String = tr(R.string.sandbox_usage_total_value, size(u.total))
 
-    /** 字节数按人看得懂的单位写;四舍五入后会到 1024 的,改按上一档写(和附件大小的写法一致)。 */
+    /** 字节数按人看得懂的单位写;四舍五入后会到 1024 的,Change按Up一档写(和AttachmentsLargeSmall的写法一致)。 */
     fun size(bytes: Long): String = when {
-        // MB 留一位小数,1023.95 MiB 起会写成 1024.0
+        // MB 留一位Small数,1023.95 MiB 起会写成 1024.0
         bytes >= (1L shl 30) - (1L shl 20) / 20 -> "%.1f GB".format(Locale.ROOT, bytes.toDouble() / (1L shl 30))
-        // KB 不留小数,1023.5 KiB 起会写成 1024
+        // KB 不留Small数,1023.5 KiB 起会写成 1024
         bytes >= (1L shl 20) - 512 -> "%.1f MB".format(Locale.ROOT, bytes.toDouble() / (1L shl 20))
         bytes >= 1L shl 10 -> "%.0f KB".format(Locale.ROOT, bytes.toDouble() / (1L shl 10))
         else -> "$bytes B"
@@ -99,7 +99,7 @@ object SandboxCopy {
     val RESET_TITLE: String get() = tr(R.string.sandbox_reset_title)
     val RESET_BODY: String get() = tr(R.string.sandbox_reset_body)
 
-    /** 「重置运行环境」下面的一行:平时说明会怎样,准备中或准备失败时如实说。 */
+    /** 「Reset environment」Down面的一行:平时Speak明会怎样,Preparingor准备Error时如实Speak。 */
     fun resetSubtitle(s: SandboxStatus): String = when (s) {
         is SandboxStatus.Installing -> tr(R.string.runtime_preparing)
         is SandboxStatus.Broken -> tr(R.string.sandbox_broken, s.reason)
@@ -108,8 +108,8 @@ object SandboxCopy {
 }
 
 /**
- * 接上真实状态的「文件与计算环境」页内容:联网开关读写 [SandboxState];代理统一在高级与其他页修改,这里不重复显示;
- * 已用空间进页面时在后台读一遍,清理经 [SandboxUsageReader](有任务在跑的对话不清);重置后马上在后台重新准备。
+ * 接Up真实Status的「Files与计算环境」页Content:Go online开关读写 [SandboxState];代理统一在Advanced与Other页修Change,这里不重复Show;
+ * Space used进页面时在Background读一遍,Clear经 [SandboxUsageReader](有任务在跑的Conversations不清);Reset后马Up在Background重New准备。
  */
 @Composable
 fun AdvancedSettings() {
@@ -165,7 +165,7 @@ fun AdvancedSettings() {
     )
 }
 
-/** 不带状态的「文件与计算环境」页内容,便于测试。不支持的设备整组不显示。 */
+/** Don’t sendStatus的「Files与计算环境」页Content,便于Test。Not supported的Device整组不Show。 */
 @Composable
 fun AdvancedSection(
     status: SandboxStatus,
@@ -173,7 +173,7 @@ fun AdvancedSection(
     isolationIssue: Boolean,
     onNetworkChange: (Boolean) -> Unit,
     onReset: () -> Unit,
-    /** 已用空间;还没读出来为 null(这一组先不显示)。 */
+    /** Space used;还没读出来为 null(这一组先不Show)。 */
     usage: SandboxUsage? = null,
     onOpenTerminal: (WorkspaceUsage) -> Unit = {},
     onClearWorkspace: (WorkspaceUsage) -> Unit = {},
@@ -184,7 +184,7 @@ fun AdvancedSection(
     var clearing by remember { mutableStateOf<WorkspaceUsage?>(null) }
     var clearingAll by remember { mutableStateOf(false) }
 
-    // 从上往下:常用的开关 → 占了多少空间 → 很少用、会删东西的重置
+    // 从Up往Down:常用的开关 → 占了多少空间 → 很少用", "会删东西的Reset
     GroupCard {
         ListRow(
             VexiaZovexIcons.Link, SandboxCopy.NETWORK_TITLE, SandboxCopy.NETWORK_SUBTITLE, first = true,
@@ -251,8 +251,8 @@ private fun Note(text: String, color: Color) {
 }
 
 /**
- * 已用空间:组名右边写合计,下面是运行环境和技能;各对话的工作区另成一组(大的在前),
- * 点一行弹出它能做的事(打开终端、清理;有任务在跑的对话不能清),最后一行清空所有工作区。
+ * Space used:组名Right边写合计,Down面是Runtime和Skills;各Chat workspaces另成一组(Large的在前),
+ * 点一行弹出它能做的事(Open terminal", "Clear;有任务在跑的Conversations不能清),Last一行Clear all workspaces。
  */
 @Composable
 private fun UsageGroup(

@@ -21,8 +21,8 @@ import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Slack Socket Mode WebSocket client: offers DM messages to the inbox before acknowledging their envelopes.
- * Slack 下发 `disconnect`(刷新、警告)或服务端正常关掉连接时 [runSession] 正常返回,调用方接着重连;
- * 连接出错才抛异常。[http] 由调用方构造:长连接不设读超时、开 ping。
+ * Slack Down发 `disconnect`(Refresh", "警告)orServer端Works关掉Connection时 [runSession] WorksBack,Calls方接着重连;
+ * Connection error才抛异常。[http] 由Calls方构造:长Connection不设读超时", "开 ping。
  */
 class SlackSocket(
     private val http: OkHttpClient,
@@ -34,10 +34,10 @@ class SlackSocket(
         data class Message(val message: SlackMessage) : Event
     }
 
-    /** [onEvent] 先记下收到的消息再返回;耗时处理由调用方另行调度,避免延误确认。抛错时不确认,由 Slack 重试。 */
+    /** [onEvent] 先Remember收到的Messages再Back;耗时处理由Calls方另行调度,避免延误确认。抛错时不确认,由 Slack Retry。 */
     suspend fun runSession(
         socketUrl: String,
-        /** 也收频道里 @机器人 的事件(app_mention);群聊开关关着时只收私信。 */
+        /** 也收频道里 @Bot 的事件(app_mention);群聊开关关着时只收私信。 */
         includeMentions: Boolean = false,
         onEvent: suspend (Event) -> Unit,
     ) = withContext(Dispatchers.IO) {
@@ -107,8 +107,8 @@ class SlackSocket(
     }
 
     /**
-     * 私信里的消息(message.im),以及 [includeMentions] 时频道里 @机器人 的消息(app_mention)。
-     * 频道里的普通消息事件(用户自己多订了 message.channels 时会来)一概不要:@ 到的那条已经作为 app_mention 来过。
+     * 私信里的Messages(message.im),以及 [includeMentions] 时频道里 @Bot 的Messages(app_mention)。
+     * 频道里的普通Messages事件(User自己多订了 message.channels 时会来)一概不要:@ 到的那条已经作为 app_mention 来过。
      */
     private fun messageOf(envelope: JsonObject, includeMentions: Boolean): SlackMessage? {
         val payload = envelope["payload"] as? JsonObject ?: return null

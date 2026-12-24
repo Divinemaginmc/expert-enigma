@@ -18,13 +18,13 @@ class ProjectStoreTest {
         var now = 100L
         val store = ProjectStore(dir, clock = { now })
 
-        val a = store.create("  数据整理  ").getOrThrow()
-        assertEquals("数据整理", a.name)
+        val a = store.create("  DataEdit  ").getOrThrow()
+        assertEquals("DataEdit", a.name)
         assertEquals(100L, a.createdAt)
         assertEquals(100L, a.updatedAt)
 
         now = 250L
-        val b = store.create("周报生成").getOrThrow()
+        val b = store.create("周报Generate").getOrThrow()
         assertNotEquals(a.id, b.id)
 
         now = 400L
@@ -47,7 +47,7 @@ class ProjectStoreTest {
     @Test fun invalidInputsAreRejected() {
         val dir = tmp.newFolder("projects")
         val store = ProjectStore(dir)
-        assertTrue(store.create("").isFailure)
+        assertTrue(store.create(" ").isFailure)
         assertTrue(store.create("   ").isFailure)
         assertTrue(store.create("x".repeat(ProjectStore.MAX_NAME + 1)).isFailure)
         assertTrue(store.projects.value.isEmpty())
@@ -55,8 +55,8 @@ class ProjectStoreTest {
         val p = store.create("有效").getOrThrow()
         assertTrue(store.rename(p.id, "   ").isFailure)
         assertTrue(store.rename(p.id, "x".repeat(ProjectStore.MAX_NAME + 1)).isFailure)
-        assertTrue(store.rename("missing", "新名字").isFailure)
-        assertTrue(store.rename("../bad", "新名字").isFailure)
+        assertTrue(store.rename("missing", "NewName").isFailure)
+        assertTrue(store.rename("../bad", "NewName").isFailure)
         assertEquals("有效", store.get(p.id)?.name)
     }
 
@@ -72,7 +72,7 @@ class ProjectStoreTest {
         assertTrue(ProjectStore.isValidId("abc-123_X"))
         assertFalse(ProjectStore.isValidId("../escape"))
         assertFalse(ProjectStore.isValidId("p:colon"))
-        assertFalse(ProjectStore.isValidId(""))
+        assertFalse(ProjectStore.isValidId(" "))
         assertFalse(ProjectStore.isValidId(null))
     }
 }

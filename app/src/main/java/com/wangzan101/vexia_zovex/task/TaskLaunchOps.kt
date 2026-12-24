@@ -41,8 +41,8 @@ import com.wangzan101.vexia_zovex.task.TaskService.Companion.cancel
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.answer
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.describe
 
-// 任务服务:新任务开始、命名对话与运行启动
-/** 正在采集或暂停的示范里不开始任务，也不把排队项取走。 */
+// 任务Server:New任务From", "命名Conversations与运行启动
+/** 正在采集orPause的示范里不Start，也不把Queue项取走。 */
 internal fun TaskService.teachingBlocks(): Boolean {
     val app = application as? com.wangzan101.vexia_zovex.VexiaZovexApp ?: return false
     return app.teachReady && app.teach.blocksTasks()
@@ -71,7 +71,7 @@ internal fun TaskService.begin(newGoal: String, requestedConversation: String?,
         }
         return
     }
-    // 同一对话里正在执行或排队的任务收到新原话时，交给它的 Inbox。
+    // 同一Conversations里RunningorQueue的任务收到New原话时，交给它的 Inbox。
     requestedConversation?.let(center::byConversation)?.let { existing ->
         if (provenance.origin == RunOrigin.Ui) {
             if (messageId != null) existing.steer(newGoal, messageId) else existing.steer(newGoal)
@@ -79,8 +79,8 @@ internal fun TaskService.begin(newGoal: String, requestedConversation: String?,
             return
         }
     }
-    // 插话到的时候那个任务已经收尾:作为这个对话的下一件事,不因服务还在收尾而丢掉。
-    // 走同一个持久队列:即使对话刚好空着,也先写盘再认领和开始。
+    // 插话到的时候那个任务已经收尾:作为这个Conversations的Down一件事,不因Server还在收尾而丢掉。
+    // 走同一个持久队列:即使Conversations刚OK空着,也先写盘再认领和From。
     if (messageId != null && requestedConversation != null) {
         val item = QueuedFollowUp(messageId, requestedConversation, newGoal, System.currentTimeMillis(), QueuedSource.Fallback,
             provenance = provenance, channelPeer = channelPeer, channelMessageId = channelMessageId)
@@ -98,17 +98,17 @@ internal fun TaskService.begin(newGoal: String, requestedConversation: String?,
         brief = brief, preauthorizedCallNumber = preauthorizedCallNumber, miniappScope = miniappScope, miniappFeed = miniappFeed)
 }
 
-/** 群聊里起的任务(含群聊里建的定时计划到点起的)记成群聊:能力照旧收着,见 [RunProvenance.ownerTask]。 */
+/** 群聊里起的任务(含群聊里建的Scheduled计划到点起的)记成群聊:Capabilities照旧收着,见 [RunProvenance.ownerTask]。 */
 private fun RunProvenance.inChat(peer: ChannelPeer?): RunProvenance = if (peer?.group != null) copy(groupChat = true) else this
 
-/** 数据来源的 Run（[scope] 不为 null）给人看的那句，见 [TaskRun.feedTitle]；别的 Run 不读清单，为 null。 */
+/** Data source的 Run（[scope] 不为 null）给人看的那句，见 [TaskRun.feedTitle]；别的 Run 不读清单，为 null。 */
 private fun TaskService.feedTitle(scope: String?, goal: String): String? = scope?.let {
     runCatching { com.wangzan101.vexia_zovex.miniapp.MiniApps.get(this).feedRunTitle(it, goal) }.getOrNull()
 }
 
 /**
- * 活任务检查之后的公共部分:建/排一个任务。[followUp] 是排队里取出来的项(或引导 fallback):
- * 运行真正 `markRunning` 时才结束它的持久排队生命周期;这个对话刚好又有任务时,tryStart 会在同一个锁里把它放回队列。
+ * 活任务检查之后的公共部分:建/排一个任务。[followUp] 是Queue里取出来的项(orSteer fallback):
+ * 运行真正 `markRunning` 时才Until它的持久Queue生命周期;这个Conversations刚OK又有任务时,tryStart 会在同一个锁里把它放回队列。
  */
 internal fun TaskService.startNew(newGoal: String, requestedConversation: String?,
     provenance: RunProvenance = RunProvenance(), triggerKey: String? = null,
@@ -124,13 +124,13 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
         }
         return
     }
-    // 任务总数到了上限时不丢:登记处让它排在后面,有任务收尾时放出来。
+    // 任务总数到了Up限时不丢:登记处让它排在后面,有任务收尾时放出来。
     val store = ConversationStore.shared(this)
     val conversationId = requestedConversation ?: store.newConversation()
-    // 运行创建/入队时记下对话此刻的持久代次:对话在它收尾前被删,代次会加一,这次的写回随之作废。
-    // 删掉之后新触发的计划取到的是加过的新代次,照旧能在原编号下写出结果。
+    // 运行创建/入队时RememberConversations此刻的持久代次:Conversations在它收尾前被删,代次会加一,这次的写回随之作废。
+    // 删掉之后New触发的计划取到的是加过的New代次,照旧能在原编号Down写出结果。
     val epoch = store.epoch(conversationId)
-    // 定时和电脑交来的任务不丢:这个对话还有任务时排在它后面
+    // Scheduled和From a computer的任务不丢:这个Conversations还有任务时排在它后面
     val queueHere = provenance.origin == RunOrigin.Trigger || provenance.origin == RunOrigin.Mcp || provenance.origin == RunOrigin.Channel
     when (val r = center.tryStart(conversationId, newGoal, queueInConversation = queueHere,
         channelPeer = channelPeer, channelMessageId = channelMessageId, followUp = followUp, epoch = epoch,
@@ -158,9 +158,9 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
             acknowledgeChannel(channelPeer, channelMessageId)
             taskState._busy.value = true
             taskState._conversationId.value = conversationId
-            // 先登记再显示:界面收到它的状态时,任务列表里已经有它(对话、原话)
+            // 先登记再Show:界面收到它的Status时,任务列表里已经有它(Conversations", "原话)
             publishRuns()
-            // 清空成功标准、运行编号,显示排队
+            // ClearOKStandard", "运行编号,ShowQueue
             if (center.running().none { it.conversationId == conversationId }) r.run.show()
             r.run.queue(r.position)
             keepForeground()
@@ -169,7 +169,7 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
             nameConversation(store, conversationId, newGoal, provenance)
             taskState._busy.value = true
             taskState._conversationId.value = conversationId
-            // 清空成功标准、运行编号,状态置为「正在准备」
+            // ClearOKStandard", "运行编号,Status置为「Preparing」
             val run = r.run
             run.conversationEpoch = epoch
             run.provenance = provenance.inChat(channelPeer)
@@ -187,7 +187,7 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
             run.channelMessageId = channelMessageId
             acceptChannel(run)
             acknowledgeChannel(channelPeer, channelMessageId)
-            // 先登记再显示:界面收到它的状态时,任务列表里已经有它(对话、原话)
+            // 先登记再Show:界面收到它的Status时,任务列表里已经有它(Conversations", "原话)
             publishRuns()
             run.show()
             val fg = foreground
@@ -201,13 +201,13 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
     }
 }
 
-/** 用户(或电脑)在新对话里交来的第一句话:后台请模型起一个标题记下(只起一次,起不出来就不记)。 */
+/** User(orComputer)在New chat里交来的第一句话:Background请Model起一个TitleRemember(只起一次,起不出来就不记)。 */
 internal fun TaskService.nameConversation(store: ConversationStore, id: String, first: String, provenance: RunProvenance) {
     if (provenance.origin != RunOrigin.Ui && provenance.origin != RunOrigin.Mcp && provenance.origin != RunOrigin.Channel) return
     scope.launch(Dispatchers.IO + store.meter(id)) {
         runCatching {
             val env = TaskEnvironment.of(this@nameConversation)
-            // 起标题也属于这段对话,和对话里的任务用同一个会话号
+            // 起Title也属于这段Conversations,和Conversations里的任务用同一个会话号
             val session = ModelSession.of(id)
             ConversationTitler.ensure(store, id, first, {
                 val models = env.modelSnapshot(this@nameConversation, session, store.settings(id).main)
@@ -217,7 +217,7 @@ internal fun TaskService.nameConversation(store: ConversationStore, id: String, 
     }
 }
 
-/** 已经在前台(或即将收尾)时再次进入前台:用前台那个任务的进度通知。 */
+/** 已经在前台(or即将收尾)时再次进入前台:用前台那个任务的进度Notifications。 */
 internal fun TaskService.keepForeground() {
     val fg = foreground
     if (fg != null) startInForeground(fg, progressNotification(fg, fg.state.value))
@@ -226,7 +226,7 @@ internal fun TaskService.keepForeground() {
 
 internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
     val service = this
-    // 这个任务自己的那份 CPU 锁:当场拿上(定时派发撑着的那把随后放开),到收尾([run.job] 结束)才放
+    // 这个任务自己的那份 CPU 锁:当场拿Up(Scheduled派发撑着的那把随后放开),到收尾([run.job] Until)才放
     val cpu = KeepAwake(cpuWake.lease(), scope, keepThroughEnd = true).also { it.onState(run.state.value) }
     val waitingLockWatcher = scope.launch {
         run.state.collectLatest { state ->
@@ -266,13 +266,13 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
         } catch (e: Exception) {
             TaskState.Failed(tr(R.string.task_error, e.message ?: e::class.simpleName), FailKind.Environment)
         }
-        // shell 进程没了,虚拟屏和上面的 App 一起没了;任务没法接着做
+        // shell 进程没了,Virtual display和Up面的 App 一起没了;任务没法接着做
         val end = if (run.shellDied && result !is TaskState.Succeeded) TaskState.Failed(SHELL_DIED, FailKind.Environment) else result
-        // 停下了:界面当场显示已停止,交代随后补上(先登记「正在整理」,界面收到终态时就知道还有话要来)
+        // Stop了:界面当场ShowStopped,交代随后补Up(先登记「正在Edit」,界面收到终态时就知道还有话要来)
         val draft = if (end == TaskState.Cancelled) run.draftText() else null
         val stopRunId = run.runId.value?.takeIf { end == TaskState.Cancelled && !run.conditionCheck && run.hasStopMaterial(draft) }
         stopRunId?.let { id -> taskState._summarizing.update { it + id } }
-        // 要补写交代的(停下有交代可写、没办成):收尾前登记,前台收到终态时就知道还有交代要来
+        // 要补写交代的(Stop有交代可写", "Could not finish it):收尾前登记,前台收到终态时就知道还有交代要来
         val failNote = end is TaskState.Failed && !run.conditionCheck && run.runId.value != null
         if (stopRunId != null || failNote) taskState._closing.update { it + run.conversationId }
         run.mcpExternalId?.let { (application as com.wangzan101.vexia_zovex.VexiaZovexApp).remoteTasks.ended(it, end, run.steers.value, run.runId.value, run.sharedFiles.value) }
@@ -303,7 +303,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
         val deliveryId = RunDeliveryIds.result(run.key)
         run.clearTakeoverStage()
         synchronized(notifyLock) { getSystemService(NotificationManager::class.java).cancel(id(ID_ATTENTION, run)) }
-        // 先发结果通知,再在后台学(提取记忆、记技能结果、起草技能);用进程级作用域,服务退出也做完
+        // 先发结果Notifications,再在Background学(提取Memory", "记Skills结果", "起草Skills);用进程级作用域,Server退出也做完
         var delivered = false
         val app = applicationContext
         runCatching {
@@ -313,16 +313,16 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
             center.markResult(run, describe(end).second, deliveryId, successful = end is TaskState.Succeeded)
             RunLearning.launchAfter(MemoryRuntime.of(service).scope + meter, {
                 delivered = notifyResult(run, delivery) == DeliveryState.Delivered
-                // 失败结局不需要额外判定,送达后立即结束定时窗口。
+                // Error结局不需要额外判定,送达后立即UntilScheduled窗口。
                 if (delivered && end !is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
                     runCatching {
                         TriggerRuntime.actionFailed(app, key, describe(end).second)
                     }.onFailure { VexiaZovexLog.w(TAG, "could not record trigger result", it) }
                 }
             }) {
-                // 交出之后:回答按用户的要求判结局(记进运行记录和这一轮对话),只从办成的学
+                // 交出之后:Answer按User的要求判结局(记进Run records和这一轮Conversations),只从办成的学
                 val judged = runCatching { run.settleOutcome(end, store) }.onFailure { VexiaZovexLog.w(TAG, "outcome judging failed", it) }.getOrNull()
-                // 回答如实说没办成、只办了一部分的,和放弃一样记成没办成;没判成的照交出算
+                // Answer如实SpeakCould not finish it", "只办了一部分的,和Discard一样记成Could not finish it;没判成的照交出算
                 val notDone = judged?.outcome == RunOutcome.Partial || judged?.outcome == RunOutcome.NotPossible
                 if (delivered && notDone && end is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
                     runCatching { TriggerRuntime.actionFailed(app, key, judged?.reason?.ifBlank { null } ?: describe(end).second) }
@@ -345,6 +345,6 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
         }
         onRunEnded(run, store)
     }
-    // 收尾前被取消(服务退出)、放出来还没跑就被停掉时,替它拿着的屏幕锁没交出去也没放开:这里放开
+    // 收尾前被Cancel(Server退出)", "放出来还没跑就被停掉时,替它拿着的屏幕锁没交出去也没放开:这里放开
     run.job?.invokeOnCompletion { waitingLockWatcher.cancel(); cpu.close(); run.wakeHandoff?.release(); run.wakeHandoff = null }
 }

@@ -38,7 +38,7 @@ class SystemOneDecisionModelTest {
     private val server = MockWebServer()
     private val clients = mutableListOf<OkHttpClient>()
     private val options = linkedMapOf("open" to "Open the app", "chat" to "Answer in chat", "clarify" to "Ask for missing information")
-    private val state = Json.parseToJsonElement("""{"request":"Open settings","context":[]}""")
+    private val state = Json.parseToJsonElement(" ""{"request":"Open settings","context":[]}" "")
     private val key = "test-private-api-key"
 
     @Before fun start() { server.start() }
@@ -52,13 +52,13 @@ class SystemOneDecisionModelTest {
         return SystemOneDecisionModel(server.url(path).toString(), key, model, http)
     }
 
-    private fun response(extra: String = "", applicability: String = "") = """{
+    private fun response(extra: String = " ", applicability: String = " ") = " ""{
         "model":"jev-1.14.0",
         "answers":{
           "choice":{"type":"choice","choice":"open","probabilities":{"open":0.9,"chat":0.06,"clarify":0.04},"confidence":0.85}$applicability
         },
         "usage":{"input_tokens":120,"output_tokens":35}$extra
-    }"""
+    }" ""
 
     private fun enqueue(body: String, status: Int = 200) = server.enqueue(
         MockResponse().setResponseCode(status).setHeader("Content-Type", "application/json").setBody(body),
@@ -115,18 +115,18 @@ class SystemOneDecisionModelTest {
     @Test fun rejectsChoicesOutsideTheSuppliedSetAndInvalidDistributions() = runBlocking {
         val valid = response()
         listOf(
-            valid.replace("\"choice\":\"open\"", "\"choice\":\"invented\""),
-            valid.replace("\"type\":\"choice\"", "\"type\":\"noul\""),
+            valid.replace("\"choice\":\"open\" ", "\"choice\":\"invented\" "),
+            valid.replace("\"type\":\"choice\" ", "\"type\":\"noul\" "),
             valid.replace("\"open\":0.9", "\"open\":1.2"),
             valid.replace("\"open\":0.9", "\"open\":-0.2"),
             valid.replace("\"open\":0.9", "\"open\":1e999"),
-            valid.replace("\"open\":0.9", "\"open\":\"0.9\""),
+            valid.replace("\"open\":0.9", "\"open\":\"0.9\" "),
             valid.replace("\"open\":0.9", "\"open\":null"),
             valid.replace("\"open\":0.9", "\"open\":0.1"),
-            valid.replace("\"choice\":\"open\"", "\"choice\":\"chat\""),
-            valid.replace(",\"clarify\":0.04", ""),
+            valid.replace("\"choice\":\"open\" ", "\"choice\":\"chat\" "),
+            valid.replace(",\"clarify\":0.04", " "),
             valid.replace("\"clarify\":0.04", "\"invented\":0.04"),
-            """{"answers":{},"private":"private-request-body"}""",
+            " ""{"answers":{},"private":"private-request-body"}" "",
             "private-request-body: not json $key",
         ).forEach { body ->
             enqueue(body)
@@ -138,7 +138,7 @@ class SystemOneDecisionModelTest {
 
     @Test fun requiredApplicabilityMustBePresentAndAValidNoul() = runBlocking {
         listOf(
-            "",
+            " ",
             ",\"applicable\":{\"type\":\"choice\",\"noul\":0.9}",
             ",\"applicable\":{\"type\":\"noul\",\"noul\":\"0.9\"}",
             ",\"applicable\":{\"type\":\"noul\",\"noul\":1.2}",
@@ -152,12 +152,12 @@ class SystemOneDecisionModelTest {
     @Test fun httpFailuresExposeStatusWithoutProviderContentAndNeverRetry() = runBlocking {
         val decision = model()
         for (status in listOf(401, 403, 402, 429, 524, 529)) {
-            enqueue("""{"error":{"message":"private-request-body $key"}}""", status)
+            enqueue(" ""{"error":{"message":"private-request-body $key"}}" "", status)
             val error = failure { decision.choose(state, "Choose", options, null) }
             when (status) {
                 401, 403 -> assertTrue(error is ModelError.Auth)
                 402 -> assertTrue(error is ModelError.QuotaExceeded)
-                // 和 Google 决策模型一样把限流交给密钥池:换一把或冷却这把
+                // 和 Google Decision model一样把限流交给密钥池:Use一把or冷却这把
                 429 -> assertTrue(error is ModelError.RateLimited)
                 else -> assertEquals(status, (error as DecisionError.Http).status)
             }
@@ -237,7 +237,7 @@ class SystemOneDecisionModelTest {
     }
 
     @Test fun invalidConfigurationDoesNotEchoKeysOrSendARequest() = runBlocking {
-        val invalid = listOf(key + "\nX-Header: private-request-body", "")
+        val invalid = listOf(key + "\nX-Header: private-request-body", " ")
         invalid.forEach { value ->
             val error = failure { SystemOneDecisionModel(server.url("/").toString(), value, "jev-1.14.0") }
             assertTrue(error is DecisionError.InvalidRequest)
@@ -249,7 +249,7 @@ class SystemOneDecisionModelTest {
         assertEquals(0, server.requestCount)
     }
 
-    /** 填了几把 Key 时和 Google 一样按池轮换:被拒(401/403 耗尽、429 冷却)换下一把重发,用成功的那把报给池。 */
+    /** 填了几把 Key 时和 Google 一样按池轮Use:被拒(401/403 耗尽", "429 冷却)UseDown一把Resend,用OK的那把报给池。 */
     @Test fun rotatesThroughThePoolAndReportsEachKey() = runBlocking {
         enqueue("{}", status = 401)
         enqueue("{}", status = 429)

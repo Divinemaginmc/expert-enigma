@@ -21,11 +21,11 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import com.wangzan101.vexia_zovex.core.screen.uistate.session
 
-/** 不截屏地按文字、资源 ID 或控件类型查询当前无障碍树,结果保留父子线索。 */
+/** 不截屏地按Text", "资源 ID or控件类型查询CurrentNone障碍树,结果保留父子线索。 */
 internal object PhoneQuery : PhoneTool {
     override val verb = Verb.Query
     override val risk = Risk.Read
-    override val label = "查找界面控件"
+    override val label = "Find on screen"
     override val def = ToolDef("phone_query", Prompts.tool("phone_query"), mapOf(
         "text" to str("Case-insensitive text or accessibility description to find."),
         "resourceId" to str("Full or partial Android resource ID to find."),
@@ -42,12 +42,12 @@ internal object PhoneQuery : PhoneTool {
     }
 }
 
-/** 一次采集多屏文字。每次滚动仍通过子动作入口,因此取消、状态记录和动作结果与单步一致。 */
+/** 一次采集多屏Text。每次Scroll仍Pass子动作入口,因此Cancel", "StatusRecords和动作结果与单步一致。 */
 internal object PhoneCollect : PhoneTool {
     override val verb = Verb.Collect
     override val risk = Risk.Write
     override val composite = true
-    override val label = "采集多屏内容"
+    override val label = "Collect across screens"
     override val def = ToolDef("phone_collect", Prompts.tool("phone_collect"), mapOf(
         "direction" to str("Direction of newer content: up or down.", listOf("up", "down")),
         "pages" to int("Maximum screens to inspect, 1-30 (default 10).", 1, 30),
@@ -164,7 +164,7 @@ internal object PhoneCollect : PhoneTool {
             val obj = element as? JsonObject ?: return@forEach
             if (obj["secret"] != JsonPrimitive(true)) add((obj["name"] as? JsonPrimitive)?.contentOrNull, boundsFromCenter(obj))
         }
-        // OCR 只包含树里缺失的文字；与树文本按屏幕位置合并，群聊才不会把补出的消息都放到末尾。
+        // OCR 只Package含树里缺失的Text；与树文本按屏幕Location合并，群聊才不会把补出的Messages都放到末尾。
         (content["visibleText"] as? JsonArray)?.forEach { entry ->
             val obj = entry as? JsonObject ?: return@forEach
             add((obj["text"] as? JsonPrimitive)?.contentOrNull, obj["bounds"] as? JsonArray)
@@ -176,7 +176,7 @@ internal object PhoneCollect : PhoneTool {
         }.map(Line::text)
     }
 
-    /** 由元素列表的 center+size 重建 bounds=[l,t,r,b](0–999),供回退路径复用统一的位置归并逻辑。 */
+    /** 由元素列表的 center+size 重建 bounds=[l,t,r,b](0–999),供回退路径复用统一的Location归并逻辑。 */
     private fun boundsFromCenter(obj: JsonObject): JsonArray? {
         val c = obj["center"] as? JsonObject
         val s = obj["size"] as? JsonArray

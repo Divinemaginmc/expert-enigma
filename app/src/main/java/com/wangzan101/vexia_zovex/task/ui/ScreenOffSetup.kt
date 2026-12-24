@@ -43,10 +43,10 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 
 /**
- * 设置 › 手机操作里的「熄屏和锁屏时」一组:亮屏和解锁(所有来源共用一个开关,开关和锁屏凭据合一行,见 [DeviceAccessSection])。
- * 管的是熄屏、锁屏时 Vexia Zovex 还能不能干活,所有任务共用,不只定时任务。电池、精确闹钟是系统权限,在设置 › 权限里开;
- * 这里只在受限、没开时出一行提示,点了 [onOpenPermission] 跳到权限页那一行。
- * 定时任务页只在有要处理的项时放一行 [ScreenOffSummaryRow],点了跳到这里。
+ * Settings › Phone control里的「Screen off and locked」一组:Wake and unlock(所有Source共用一个开关,开关和Credential合一行,见 [DeviceAccessSection])。
+ * 管的是熄屏", "锁屏时 Vexia Zovex 还能不能干活,所有任务共用,不只Scheduled task。电池", "Exact alarms是系统Permissions,在Settings › Permissions里开;
+ * 这里只在Restricted", "没开时出一行Notes,点了 [onOpenPermission] 跳到Permissions页那一行。
+ * Scheduled task页只在有要处理的项时放一行 [ScreenOffSummaryRow],点了跳到这里。
  */
 @Composable
 internal fun ScreenOffGroup(settings: DeviceAccessSettings, onOpenPermission: (String) -> Unit) {
@@ -70,7 +70,7 @@ internal fun ScreenOffGroup(settings: DeviceAccessSettings, onOpenPermission: (S
     }
 }
 
-/** 读三项条件;从系统设置回来时重读,刚改的权限、电池策略、锁屏方式要立刻反映出来。 */
+/** 读三项条件;从系统Settings回来时重读,刚Change的Permissions", "电池Strategy", "锁屏方式要立刻反映出来。 */
 @Composable
 private fun rememberScreenOffReadiness(settings: DeviceAccessSettings): ScreenOffReadiness {
     val context = LocalContext.current
@@ -88,7 +88,7 @@ private fun rememberScreenOffReadiness(settings: DeviceAccessSettings): ScreenOf
     )
 }
 
-/** 定时任务页底下的一行:熄屏时有几项要处理;都好了就不显示。点它跳到手机操作的 [ScreenOffGroup]。 */
+/** Scheduled task页底Down的一行:熄屏时有几项要处理;都OK了就不Show。点它跳到Phone control的 [ScreenOffGroup]。 */
 @Composable
 internal fun ScreenOffSummaryRow(settings: DeviceAccessSettings, onClick: () -> Unit) {
     val pending = rememberScreenOffReadiness(settings).pending
@@ -114,7 +114,7 @@ private fun readSystem(context: Context): SystemState {
             else -> PlanBatteryPolicy.Managed
         }
     }.getOrDefault(PlanBatteryPolicy.Unknown)
-    // 读不到就当设了锁屏密码:宁可多提示一句去存凭据,也不误报「已就绪」
+    // 读不到就当设了锁屏Password:宁可多Notes一句去存Credentials,也不误报「Ready」
     val secure = runCatching { context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure }.getOrNull() ?: true
     return SystemState(TriggerRuntime.canScheduleExactly(context), battery, secure)
 }

@@ -9,12 +9,12 @@ import kotlinx.serialization.json.put
 import java.io.Closeable
 import java.io.IOException
 
-/** 会话失效或连接已断,请求没有送到服务端:重连握手后可以安全重发一次。 */
+/** 会话失效orConnection已断,请求None送到Server端:重连握手后可以安全Resend一次。 */
 class McpSessionLostException(message: String) : IOException(message)
 
 /**
- * 一条连接的「已断」状态,三种传输共用:读循环结束(SSE 流断开、stdio 进程退出)或会话失效(HTTP 404)时标记。
- * 先标记再让挂起中的请求失败;新请求挂进等待表之后、发出之前查一次,已断就不发,也不会干等到超时。
+ * 一条Connection的「已断」Status,三种传输共用:读循环Until(SSE 流断开", "stdio 进程退出)or会话失效(HTTP 404)时Mark。
+ * 先Mark再让SuspendMedium的请求Error;New请求挂进Wait表之后", "Send之前查一次,已断就不发,也不会干等到超时。
  */
 internal class McpLinkState {
     @Volatile var lost: Throwable? = null
@@ -30,7 +30,7 @@ internal class McpLinkState {
     }
 }
 
-/** 能直接发 JSON-RPC、报告连接是否还活着的传输;[ResilientMcpEndpoint] 靠它判断何时重连。 */
+/** 能Send now JSON-RPC", "ReportConnection是否还活着的传输;[ResilientMcpEndpoint] 靠它判断何时重连。 */
 interface McpRpcEndpoint : McpEndpoint, Closeable {
     val alive: Boolean
     suspend fun rpc(method: String, params: JsonObject): JsonObject
@@ -46,10 +46,10 @@ interface McpRpcEndpoint : McpEndpoint, Closeable {
 }
 
 /**
- * 任务期间保持连接可用:当前连接已断(读循环结束、会话失效)时先重新连接握手再发;
- * 请求在发出前就发现连接已断([McpSessionLostException])时,重连后重发一次。
- * 已经发出去、等回复时断开的请求直接失败,不重发(结果未知,避免重复副作用)。
- * 目录(tools/resources/prompts)沿用第一次连接时的,和 [McpEndpoint] 的约定一致。
+ * 任务期间保持ConnectionReady:CurrentConnection已断(读循环Until", "会话失效)时先Reconnect握手再发;
+ * 请求在Send前就发现Connection已断([McpSessionLostException])时,重连后Resend一次。
+ * 已经Send去", "等Reply时断开的请求直接Error,不Resend(结果Unknown,避免重复副作用)。
+ * Directory(tools/resources/prompts)沿用第一次Connection时的,和 [McpEndpoint] 的约定一致。
  */
 class ResilientMcpEndpoint(
     first: McpRpcEndpoint,
@@ -99,7 +99,7 @@ class ResilientMcpEndpoint(
     }
 }
 
-/** tools/call:三种传输和 [ResilientMcpEndpoint] 共用;网络、协议错误变成 isError 结果,不抛到任务循环。 */
+/** tools/call:三种传输和 [ResilientMcpEndpoint] 共用;网络", "协议错误变成 isError 结果,不抛到任务循环。 */
 internal suspend fun mcpCallTool(
     tools: List<McpToolDescriptor>,
     name: String,

@@ -42,7 +42,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexRadius
 
-/** 上手第一步:说清 Vexia Zovex 是什么、能做哪几类事,开始前要做的两件事和大概时间。 */
+/** Up手第一步:Speak清 Vexia Zovex 是什么", "能做哪几类事,From前要做的两件事和Large概Time。 */
 @Composable
 fun WelcomeScreen(onStart: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -94,7 +94,7 @@ private fun Feature(icon: ImageVector, title: String, body: String, first: Boole
 
 private val LogoShape = RoundedCornerShape(VexiaZovexRadius.Bubble)
 
-/** 欢迎页的文字。 */
+/** 欢迎页的Text。 */
 object WelcomeCopy {
     val TITLE: String get() = tr(R.string.welcome_title)
     val LEAD: String get() = tr(R.string.welcome_lead)

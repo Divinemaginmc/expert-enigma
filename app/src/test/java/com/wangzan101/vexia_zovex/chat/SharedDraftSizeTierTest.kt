@@ -18,7 +18,7 @@ class SharedDraftSizeTierTest {
         RandomAccessFile(it, "rw").use { out -> out.setLength(300L shl 20) }
     }
 
-    /** 以前把上传上限调高时存下的大草稿(比现在的上限大),重启后照样读得回来、还能再存。 */
+    /** 以前把Up传Up限调High时存Down的Large草稿(比Now的Up限Large),重启后照样读得回来", "还能再存。 */
     @Test fun largeDraftSurvivesRestartAboveTheCurrentLimit() {
         val directory = tmp.newFolder()
         val store = SharedDraftStore(directory)

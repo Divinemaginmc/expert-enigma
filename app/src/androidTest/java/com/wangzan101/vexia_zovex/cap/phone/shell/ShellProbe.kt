@@ -10,7 +10,7 @@ import com.wangzan101.vexia_zovex.shell.ShellProbeActivity
 import com.wangzan101.vexia_zovex.cap.phone.a11y.DeviceSupport
 import com.wangzan101.vexia_zovex.core.tool.LinkPolicy
 
-/** 探针页发来的一条记录。 */
+/** 探针页发来的一条Records。 */
 data class ProbeEvent(
     val kind: String,
     val display: Int,
@@ -48,7 +48,7 @@ class ShellProbe(private val context: Context) : AutoCloseable {
 
     fun all(): List<ProbeEvent> = events.toList()
 
-    /** 等到最近一条满足条件的记录;超时返回 null。 */
+    /** 等到Recent一条满足条件的Records;超时Back null。 */
     fun await(timeoutMs: Long = 10_000, match: (ProbeEvent) -> Boolean): ProbeEvent? {
         val end = System.currentTimeMillis() + timeoutMs
         while (true) {
@@ -68,14 +68,14 @@ class ShellProbe(private val context: Context) : AutoCloseable {
         const val BROADCAST = ShellProbeActivity.BROADCAST
         val COMPONENT get() = "${DeviceSupport.TEST_PACKAGE}/com.wangzan101.vexia_zovex.shell.ShellProbeActivity"
         /**
-         * 探针页接的链接(清单里只认协议)。并排装着的另一份测试包(`-PdevInstall` 的 .dev.test)也接,
-         * 不指定 App 时外壳拿到两个候选,系统弹出「用哪一个」,探针页起不来:要打开它就带上 [DeviceSupport.TEST_PACKAGE]。
+         * 探针页接的链接(清单里只认协议)。并排装着的另一份TestPackage(`-PdevInstall` 的 .dev.test)也接,
+         * 不指定 App 时外壳拿到两个候选,系统弹出「用哪一个」,探针页起不来:要Open它就带Up [DeviceSupport.TEST_PACKAGE]。
          */
         const val LINK = "vexia_zovex-parity://probe"
 
         /**
-         * 外壳该拒绝的链接:[LinkPolicy] 拦的每种协议各一条,加上没指定 App 的网页链接。
-         * 以 [LinkPolicy] 为准生成,不在测试里另写一份;电话、短信这类通信链接是放行的,不在其中。
+         * 外壳该Refuse的链接:[LinkPolicy] 拦的每种协议各一条,加Up没指定 App 的Web链接。
+         * 以 [LinkPolicy] 为准Generate,不在Test里另写一份;Phone", "短信这类通信链接是放行的,不在其Medium。
          */
         val REFUSED_LINKS: List<String> get() =
             LinkPolicy.BLOCKED_SCHEMES.sorted().map { "$it:vexia_zovex-refused" } + "https://example.com/"

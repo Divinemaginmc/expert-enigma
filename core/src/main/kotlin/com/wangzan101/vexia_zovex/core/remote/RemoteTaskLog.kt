@@ -8,32 +8,32 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
 
-/** 电脑经哪条路把任务交到手机上。 */
+/** Computer经哪条路把任务交到PhoneUp。 */
 enum class RemoteTransport { Usb, Network, Relay }
 
-/** 远程任务记录里的一条:什么时候、经哪条路、从哪来、要做什么;[taskId] 用来找回这次运行的记录。 */
+/** Remote任务Records里的一条:什么时候", "经哪条路", "从哪来", "要做什么;[taskId] 用来找回这次运行的Records。 */
 @Serializable
 data class RemoteTaskLogEntry(
     val atMs: Long,
     val transport: RemoteTransport,
-    /** 局域网/私有组网是对方 IP;经网关是网关看到的调用方(可能为空);USB 为空。 */
+    /** 局域网/私有组网是Other party IP;经网关是网关看到的Calls方(可能为空);USB 为空。 */
     val source: String,
     val summary: String,
     val taskId: String,
 )
 
 /**
- * 远程任务记录(#241、#315):电脑每在手机上开一个任务记一条,只留最近 [max] 条。只是给人看的记录,不拦任何请求。
- * 目标文字过 [Redactor] 再截短,和运行记录一样不留形如密钥的串。
+ * Remote任务Records(#241", "#315):Computer每在PhoneUp开一个任务记一条,只留Recent [max] 条。只是给人看的Records,不拦任何请求。
+ * 目标Text过 [Redactor] 再截短,和Run records一样不留形如密钥的串。
  */
 class RemoteTaskLog(private val file: File, private val max: Int = MAX, private val clock: () -> Long = System::currentTimeMillis) {
     private val json = Json { ignoreUnknownKeys = true }
     private val serializer = ListSerializer(RemoteTaskLogEntry.serializer())
 
-    /** 新的在前。 */
+    /** New的在前。 */
     @Synchronized fun list(): List<RemoteTaskLogEntry> = read().asReversed()
 
-    /** 同一个任务(电脑带同一个 request_id 重发)只记第一次。 */
+    /** 同一个任务(Computer带同一个 request_id Resend)只记第一次。 */
     @Synchronized fun record(transport: RemoteTransport, source: String, goal: String, taskId: String) {
         val all = read()
         if (all.any { it.taskId == taskId }) return
@@ -62,16 +62,16 @@ class RemoteTaskLog(private val file: File, private val max: Int = MAX, private 
             return if (clean.length <= SUMMARY_CHARS) clean else clean.takeWhole(SUMMARY_CHARS) + "…"
         }
 
-        /** 按请求认出经哪条路来:经网关的没有真实对端地址(0.0.0.0),USB 归属是回环令牌,其余是局域网/私有组网。 */
+        /** 按请求认出经哪条路来:经网关的None真实对端Address(0.0.0.0),USB 归属是回环令牌,其余是局域网/私有组网。 */
         fun origin(req: HttpRequest): Pair<RemoteTransport, String> = when {
             req.remote.isAnyLocalAddress -> RemoteTransport.Relay to req.source.removePrefix("relay|")
-            req.accessOwner == RemoteOwnership.USB -> RemoteTransport.Usb to ""
-            else -> RemoteTransport.Network to (req.remote.hostAddress ?: "")
+            req.accessOwner == RemoteOwnership.USB -> RemoteTransport.Usb to " "
+            else -> RemoteTransport.Network to (req.remote.hostAddress ?: " ")
         }
     }
 }
 
-/** 只在开任务成功时记一笔,其余原样交给 [delegate]。 */
+/** 只在开任务OK时记一笔,其余原样交给 [delegate]。 */
 internal class LoggedRemoteTasks(
     private val delegate: RemoteTasks,
     private val log: RemoteTaskLog,

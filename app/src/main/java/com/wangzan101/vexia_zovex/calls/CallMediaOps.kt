@@ -24,7 +24,7 @@ import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.MAX_MEDIA_DIAGNOST
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.MUTE_ACK_MS
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.FAREWELL_ENDING
 
-// 电话运行时:通话音频桥接、静音租约与恢复
+// Phone运行时:通话Audio桥接", "Mute租约与Restore
 internal suspend fun CallRuntime.probeAudio(): Boolean {
     val helper = shell ?: return false
     val mode = settings.state.value.audioMode
@@ -34,7 +34,7 @@ internal suspend fun CallRuntime.probeAudio(): Boolean {
     val ready = probe?.getBoolean("ready") == true
     if (epoch == probeEpoch) {
         audioReady = ready
-        // root 助手做不了通话音讯:给用户指路,别只留「Call audio must run as Android shell」这句英文。
+        // root 助手做不了通话音讯:给User指路,别只留「Call audio must run as Android shell」这句英文。
         audioDetail = CallText.raw(when {
             ready -> app.getString(R.string.calls_audio_probe_ready)
             probe?.getBoolean("needsShell") == true -> app.getString(R.string.calls_audio_needs_shell)
@@ -46,7 +46,7 @@ internal suspend fun CallRuntime.probeAudio(): Boolean {
     return ready
 }
 
-/** [pushOwnerTask]:实时通话里所属任务的状态变了要推一句(标准通话每轮附注里就有,不用推);[canCue]:见 [PhoneDesk.canCue]。 */
+/** [pushOwnerTask]:Live call里所属任务的Status变了要推一句(Standard通话每轮附注里就有,None推);[canCue]:见 [PhoneDesk.canCue]。 */
 internal suspend fun CallRuntime.runAudio(w: Work, helper: IVexiaZovexShell, session: CallRealtimeSession, pushOwnerTask: Boolean = false,
                                          canCue: Boolean = true) {
     val languageTag = callLanguageTag()
@@ -62,7 +62,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IVexiaZovexShell, ses
     if (!sameActiveMuteTarget(w, target) || target.suppressed || shell !== helper) {
         throw CallProblem(CallMsg.STATE_CHANGED_NO_AUDIO())
     }
-    // 开场白趁拿静音、开音频这段时间先合成好,接通后不必再等朗读模型。
+    // Greeting趁拿Mute", "开Audio这段Time先合成OK,接通后不必再等Read aloudModel。
     if (greeting.isNotBlank()) session.prepareSpeech(greeting)
     w.mediaStage = MediaStage.MUTE_ACQUIRE
     val mute = acquireTelecomMute(w, target, helper)
@@ -89,7 +89,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IVexiaZovexShell, ses
             val result = helper.openCallAudio(w.config.audioMode.wire, w.audioOwner)
             if (result?.getBoolean("ready") != true) {
                 if (result?.getString("errorCode") == "cellular_audio_not_ready") return@withContext null
-                // 原因里带着每条后端失败时的收发设备与采样率,留够长度别把路由截掉
+                // 原因里带着每条后端Error时的收发Device与采样率,留够长度别把路由截掉
                 throw CallProblem(result?.getString("reason")?.take(OPEN_FAILURE_MAX_CHARS)?.takeIf { it.isNotBlank() }?.let(CallText::raw) ?: CallMsg.NO_TWO_WAY_AUDIO())
             }
             val down = result.fd("downlink")
@@ -114,12 +114,12 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IVexiaZovexShell, ses
         !settings.state.value.enabled || !mute.isConfirmed(target.service.telecomMuted, microphoneMuted())) {
         throw CallProblem(CallMsg.STATE_CHANGED_NO_VOICE())
     }
-    // 0 = 不限时长:超时长按「永不触发」给(库对 Long.MAX_VALUE 的等待有特判,不会排闹钟)
+    // 0 = 不限时长:超时Long-pressing「永不触发」给(库对 Long.MAX_VALUE 的Wait有特判,不会排闹钟)
     val remaining = w.config.maxCallSeconds.takeIf { it > 0 }
         ?.let { (it * 1_000L - (SystemClock.elapsedRealtime() - w.activeElapsed)).coerceAtLeast(1) }
     w.mediaStage = MediaStage.PCM_BRIDGE
-    // 电话前台:只能请示主人;主人的回复和任务状态只当提示交给模型转述,不原样念给对方;
-    // 到挂断还没交给模型的回复记进通话记录(回调可能来自别的线程,回主线程写)
+    // Phone前台:只能请示主人;主人的Reply和任务Status只当Notes交给Model转述,不原样念给Other party;
+    // 到Hang up还没交给Model的Reply记进通话Records(回调可能From别的线程,回主线程写)
     val desk = PhoneDesk(
         ownerTask = { w.ownerTask },
         ask = OwnerAskNotifier(app, app.ownerQuestions, w.ownerConversationId),
@@ -129,7 +129,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IVexiaZovexShell, ses
         canCue = canCue,
         languageTag = languageTag,
     )
-    // 通话录音(#820):设置里开了才录;挂断后在旁边合成加密,不拖住挂断
+    // 通话录音(#820):Settings里开了才录;Hang up后在旁边合成加密,不拖住Hang up
     val recorder = if (settings.state.value.recordAudio) {
         CallRecorder(recordings, w.id, session.inputSampleRate, session.outputSampleRate).also { recorder ->
             scope.launch { recorder.record() }.invokeOnCompletion { recorder.releaseRecording() }
@@ -139,7 +139,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IVexiaZovexShell, ses
         withTimeoutOrNull(remaining ?: Long.MAX_VALUE) {
             coroutineScope {
                 val ownerTaskPush = if (pushOwnerTask) launch { desk.pushOwnerTaskChanges() } else null
-                // 到点前让 AI 先说句道别(两家供应商都照字面播);道别走自然挂断时这里提前收尾
+                // 到点前让 AI 先Speak句道别(两家供应商都照字面播);道别走自然Hang up时这里提前收尾
                 val closingJob = CallPolicy.closingDelayMs(remaining)?.let { closingAt ->
                     launch {
                         delay(closingAt)
@@ -154,7 +154,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IVexiaZovexShell, ses
                     var stalled = 0
                     while (true) {
                         delay(if (w.aiActive) 1_500 else 350)
-                        // 锁有自然到期(尤其不限时长按时长档拿的预算),到期就重新拿,通话没完不能放
+                        // 锁有自然到期(尤其不限时Long-pressing时长档拿的预算),到期就重New拿,通话没完不能放
                         if (w.wakeLock?.isHeld == false) acquireCallWakeLock(w)
                         val stats = withContext(Dispatchers.IO) {
                             runCatching { helper.callAudioStats(w.audioOwner) }.getOrNull()
@@ -247,12 +247,12 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IVexiaZovexShell, ses
         }
     } finally {
         recorder?.finish()
-        // 通话结束:撤掉待回的问题和通知,迟到的回复不再转进来
+        // 通话Until:撤掉待回的问题和Notifications,迟到的Reply不再转进来
         desk.close()
     }
     // A natural ending already issued the owner-bound disconnect with media still running.
     if (w.stopReason.value == FAREWELL_ENDING) return
-    // 不限时长:桥正常返回只可能是自然结束(上面已接住),到这里就是异常之外的兜底,别谎报时长上限
+    // 不限时长:桥WorksBack只可能是自然Until(Up面Added住),到这里就是异常之外的兜底,别谎报时长Up限
     if (w.config.maxCallSeconds <= 0) return
     val ending = CallMsg.MAX_DURATION_REACHED()
     if (!w.stopReason.record(ending)) return
@@ -262,7 +262,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IVexiaZovexShell, ses
     w.aiActive = false
     w.bridging = false
     if (!restored || work !== w || target.suppressed || !sameActiveMuteTarget(w, target)) return
-    // 挂断可能没被确认:多试几次,别头一次没确认就把活电话塞回用户手里
+    // Hang up可能没被确认:多试几次,别头一次没确认就把活Phone塞回User手里
     var ended = false
     repeat(CallPolicy.HANGUP_ATTEMPTS) {
         if (ended || work !== w || target.suppressed || !sameActiveMuteTarget(w, target)) return@repeat
@@ -357,7 +357,7 @@ internal suspend fun CallRuntime.shellAudioFailure(w: Work): CallText? = withCon
 
 private const val OPEN_FAILURE_MAX_CHARS = 600
 
-/** 停止原因按白名单翻译,再附上助手最后看到的收发设备类型和采集格式(只取数值字段),看得出走了哪条路由。 */
+/** Stop原因按白名单翻译,再附Up助手Last看到的收发Device类型和采集Format(只取数Value字段),看得出走了哪条路由。 */
 internal fun shellAudioStopMessage(stats: Bundle?, fallback: CallText?): CallText? {
     val text = shellAudioStopDiagnostic(stats?.getString("reason")) ?: fallback ?: return null
     if (stats == null) return text

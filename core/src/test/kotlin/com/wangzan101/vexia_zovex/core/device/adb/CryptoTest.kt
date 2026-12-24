@@ -12,7 +12,7 @@ import java.math.BigInteger
 import java.security.MessageDigest
 import javax.crypto.AEADBadTagException
 
-private fun ByteArray.hexs() = joinToString("") { "%02x".format(it) }
+private fun ByteArray.hexs() = joinToString(" ") { "%02x".format(it) }
 
 class EdPointTest {
     private class Vector(val secret: String, val public: String, val message: String, val sig: String)
@@ -21,7 +21,7 @@ class EdPointTest {
     private val vectors = listOf(
         Vector(
             "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
-            "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a", "",
+            "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a", " ",
             "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b",
         ),
         Vector(
@@ -47,7 +47,7 @@ class EdPointTest {
         }
     }
 
-    /** 验签等式 [S]B = R + [k]A 同时考验解码、加法和任意点的标量乘。 */
+    /** 验签等式 [S]B = R + [k]A 同时考验解码", "加法和任意点的标量乘。 */
     @Test
     fun signatureEquationHoldsForRfc8032Vectors() {
         for (v in vectors) {
@@ -77,7 +77,7 @@ class EdPointTest {
     fun decodeRejectsBadEncodings() {
         // y = p(不规范)
         assertNull(EdPoint.decode(EdPoint.toLe(EdPoint.P, 32)))
-        // y = 2 时 x² 无解
+        // y = 2 时 x² None解
         assertNull(EdPoint.decode(EdPoint.toLe(BigInteger.TWO, 32)))
         // x = 0 却标了负号(y = 1)
         assertNull(EdPoint.decode(ByteArray(32).also { it[0] = 1; it[31] = 0x80.toByte() }))
@@ -94,7 +94,7 @@ class Spake2ConstantsTest {
         assertEquals("10e3df0ae37d8e7a99b5fe74b44672103dbddcbd06af680d71329a11693bc778", Spake2.derivePoint(Spake2.SEED_N).encode().hexs())
     }
 
-    /** 与参考实现源码里写死的坐标和预计算表首项(x、y 各 32 字节小端)逐一比对。 */
+    /** 与参考实现源码里写死的坐标和预计算表首项(x", "y 各 32 字节Small端)逐一比对。 */
     @Test
     fun mAndNMatchHardCodedReferenceValues() {
         val (mx, my) = Spake2.M.affine()
@@ -181,7 +181,7 @@ class Spake2RoundTripTest {
         val c = PairingAuth.client(pw)
         val s = PairingAuth.server(pw)
         c.initCipher(s.message); s.initCipher(c.message)
-        c.encrypt(byteArrayOf(1)) // 对方没收到这一条
+        c.encrypt(byteArrayOf(1)) // Other party没收到这一条
         assertThrows(AEADBadTagException::class.java) { s.decrypt(c.encrypt(byteArrayOf(2))) }
     }
 

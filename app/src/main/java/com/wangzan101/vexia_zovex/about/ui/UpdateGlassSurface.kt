@@ -34,7 +34,7 @@ import com.wangzan101.vexia_zovex.ui.components.GlassBackdrop
 import com.wangzan101.vexia_zovex.ui.components.GLASS_SHADER
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 
-/** 由调样台导出的参数。网页像素在安卓布局里按 dp 使用。 */
+/** 由调样台Export的参数。Web像素在安卓布局里按 dp Use。 */
 internal enum class UpdateGlassMaterial(
     val width: Int,
     val height: Int,

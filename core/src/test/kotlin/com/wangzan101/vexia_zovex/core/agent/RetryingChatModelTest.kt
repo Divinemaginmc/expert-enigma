@@ -42,7 +42,7 @@ class RetryingChatModelTest {
         ): ModelReply {
             calls++
             return onStream?.invoke(onText) ?: onComplete().also { reply ->
-                val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
+                val text = reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
                 if (text.isNotEmpty()) onText(text)
             }
         }
@@ -82,8 +82,8 @@ class RetryingChatModelTest {
         val chunks = mutableListOf<String>()
         val streamReply = model.completeStreaming("sys", emptyList(), emptyList()) { chunks += it }
         assertEquals("from-third", (streamReply.parts.first() as Part.Text).text)
-        // 每换一次模型先发一个 "" 清空已吐的字,最后才是备援的回答
-        assertEquals(listOf("", "", "from-third"), chunks)
+        // 每Use一次Model先发一个 " " Clear已吐的字,Last才是备援的Answer
+        assertEquals(listOf(" ", " ", "from-third"), chunks)
         assertEquals(2, primary.calls)
         assertEquals(2, second.calls)
         assertEquals(2, third.calls)
@@ -121,7 +121,7 @@ class RetryingChatModelTest {
         assertEquals(0, backup.calls)
     }
 
-    /** 换到备援时去掉别家的思考内容和工具调用私有字段,流式先清空已吐的字(和 GroupPool 的旁路转移一致)。 */
+    /** Use到备援时去掉别家的思考Content和Tool calling私有字段,流式先Clear已吐的字(和 GroupPool 的旁路转移一致)。 */
     @Test
     fun backupSeesStrippedHistoryAndStreamIsReset() = runBlocking {
         val history = listOf(
@@ -157,10 +157,10 @@ class RetryingChatModelTest {
         val assistant = backupSaw!![1].parts
         assertTrue(assistant.none { it is Part.Thinking })
         assertEquals(null, (assistant.single() as Part.ToolCall).opaque)
-        assertEquals(listOf("half", "", "ok"), streamed)
+        assertEquals(listOf("half", " ", "ok"), streamed)
     }
 
-    /** 一时的故障先在同一个模型上重试,单模型也一样;流式重试前先清空已吐的字。 */
+    /** 一时的故障先在同一个ModelUpRetry,单Model也一样;流式Retry前先Clear已吐的字。 */
     @Test
     fun transientErrorRetriesSameModelEvenWhenAlone() = runTest {
         RateLimitGovernor.reset()
@@ -177,10 +177,10 @@ class RetryingChatModelTest {
         val reply = RetryingChatModel(listOf(only), RetryPolicy(maxRetries = 3, jitter = { 0.0 })).completeStreaming("sys", emptyList(), emptyList()) { chunks += it }
         assertEquals("ok", (reply.parts.first() as Part.Text).text)
         assertEquals(4, only.calls)
-        assertEquals(listOf("", "", "", "ok"), chunks)
+        assertEquals(listOf(" ", " ", " ", "ok"), chunks)
     }
 
-    /** 重试耗尽才换备援;不是一时的故障(额度用完)不在同一个模型上重试,直接换。 */
+    /** Retry耗尽才Use备援;不是一时的故障(额度用完)不在同一个ModelUpRetry,直接Use。 */
     @Test
     fun retriesExhaustThenFailOver() = runTest {
         val flaky = FakeChatModel("flaky", onComplete = { throw ModelError.Network() })
@@ -192,7 +192,7 @@ class RetryingChatModelTest {
         assertEquals(1, broke.calls)
     }
 
-    /** 主模型还在限流冷却、后面有备援:下一次调用不等主模型的冷却,直接问备援;只剩最后一个模型时照旧等。 */
+    /** Main model还在限流冷却", "后面有备援:Down一次Calls不等Main model的冷却,直接问备援;只剩Last一个Model时照旧等。 */
     @Test
     fun coolingModelIsSkippedWhileBackupRemains() = runTest {
         RateLimitGovernor.reset { testScheduler.currentTime }
@@ -207,7 +207,7 @@ class RetryingChatModelTest {
             assertEquals("waited ${testScheduler.currentTime - start} ms", start, testScheduler.currentTime)
             assertEquals(1, primary.calls)
 
-            // 只有这一个模型:等冷却过去再发
+            // 只有这一个Model:等冷却过去再发
             var n = 0
             val alone = FakeChatModel("primary", onComplete = { if (++n == 1) throw ModelError.RateLimited(null) else textReply("ok") })
             val waitFrom = testScheduler.currentTime
@@ -218,7 +218,7 @@ class RetryingChatModelTest {
         }
     }
 
-    /** 后面的模型冷却得更久:不跳过主模型,照旧等主模型的冷却,不改去等更久的那个。 */
+    /** 后面的Model冷却得更久:不SkippedMain model,照旧等Main model的冷却,不Change去等更久的那个。 */
     @Test
     fun coolingModelIsKeptWhenLaterModelsCoolLonger() = runTest {
         RateLimitGovernor.reset { testScheduler.currentTime }
@@ -236,7 +236,7 @@ class RetryingChatModelTest {
         }
     }
 
-    /** 跳过了冷却中的主模型,后面的都没答出来:回头等主模型的冷却再问它。 */
+    /** Skipped了冷却Medium的Main model,后面的都没答出来:回头等Main model的冷却再问它。 */
     @Test
     fun skippedModelIsAskedAfterLaterModelsFail() = runTest {
         RateLimitGovernor.reset { testScheduler.currentTime }

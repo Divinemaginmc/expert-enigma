@@ -8,7 +8,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** 只读读屏时看到的一个控件;真机上包着 AccessibilityNodeInfo,测试里换成假的。 */
+/** Read onlyReading the screen时看到的一个控件;真机UpPackage着 AccessibilityNodeInfo,Test里Use成假的。 */
 internal interface InspectNode {
     val packageName: CharSequence?
     val className: CharSequence?
@@ -24,13 +24,13 @@ internal interface InspectNode {
     val isVisible: Boolean
     val childCount: Int
     fun child(index: Int): InspectNode?
-    /** 用完交还(旧系统上要回收节点)。 */
+    /** 用完Hand back(旧系统Up要回收节点)。 */
     fun release()
 }
 
 /**
- * 一次读屏的上限:控件总数、树的深度、每段文字的长度,以及整次输出的大致字符数([maxOutput],
- * 每个控件按 [ScreenInspectTree.NODE_OVERHEAD] 个字符的字段开销加上各段文字算)。超出哪一项就记进 [truncatedBy]。
+ * 一次Reading the screen的Up限:控件总数", "树的深度", "每段Text的长度,以及整次Output的Large致字符数([maxOutput],
+ * 每个控件按 [ScreenInspectTree.NODE_OVERHEAD] 个字符的字段开销加Up各段Text算)。超出哪一项就记进 [truncatedBy]。
  */
 internal class InspectBudget(
     val maxNodes: Int = ScreenInspectTree.MAX_NODES,
@@ -39,15 +39,15 @@ internal class InspectBudget(
     val maxOutput: Long = ScreenInspectTree.MAX_OUTPUT,
 ) {
     var nodes = 0
-    /** 已经写出的大致字符数。 */
+    /** 已经写出的Large致字符数。 */
     var output = 0L
-    /** 因为哪几项上限截断了:`nodes`、`depth`、`text`、`output`(按先后)。 */
+    /** 因为哪几项Up限截断了:`nodes`", "`depth`", "`text`", "`output`(按先后)。 */
     val truncatedBy = LinkedHashSet<String>()
     val truncated: Boolean get() = truncatedBy.isNotEmpty()
 
     fun cut(reason: String) { truncatedBy += reason }
 
-    /** 再写 [chars] 个字符还在总上限内就记上并返回真;否则记下截断。 */
+    /** 再写 [chars] 个字符还在总Up限内就记Up并Back真;否则Remember截断。 */
     fun charge(chars: Long): Boolean {
         if (output + chars > maxOutput) {
             cut(ScreenInspectTree.CUT_OUTPUT)
@@ -59,23 +59,23 @@ internal class InspectBudget(
 }
 
 /**
- * 把控件树写成 JSON。密码框(以及它下面的所有子控件)不写文字和描述,只标 `password: true`;
- * 超出 [InspectBudget] 的部分不读(连子节点都不去取),只记下截断的原因。
+ * 把控件树写成 JSON。Password框(以及它Down面的所有子控件)不写Text和描述,只标 `password: true`;
+ * 超出 [InspectBudget] 的部分不读(连子节点都不去取),只Remember截断的原因。
  */
 internal object ScreenInspectTree {
     const val MAX_NODES = 2_500
     const val MAX_DEPTH = 60
     const val MAX_TEXT = 1_000
-    /** 整次输出的字符上限;CLI 最多收 4 MiB,按 UTF-8 每字符最多 3 字节留出余量。 */
+    /** 整次Output的字符Up限;CLI 最多收 4 MiB,按 UTF-8 每字符最多 3 字节留出余量。 */
     const val MAX_OUTPUT = 1_000_000L
-    /** 一个控件除文字外的字段(键名、布尔、坐标、括号)大约占的字符数。 */
+    /** 一个控件除Text外的字段(键名", "布尔", "坐标", "括号)Large约占的字符数。 */
     const val NODE_OVERHEAD = 220L
     const val CUT_NODES = "nodes"
     const val CUT_DEPTH = "depth"
     const val CUT_TEXT = "text"
     const val CUT_OUTPUT = "output"
 
-    /** [node] 由这里交还;超出总数、深度或输出上限时返回 null。 */
+    /** [node] 由这里Hand back;超出总数", "深度orOutputUp限时Back null。 */
     fun node(node: InspectNode, budget: InspectBudget, depth: Int = 0, inSecret: Boolean = false): JsonObject? {
         try {
             if (budget.nodes >= budget.maxNodes) { budget.cut(CUT_NODES); return null }
@@ -126,7 +126,7 @@ internal object ScreenInspectTree {
         return JsonPrimitive(s.substring(0, end))
     }
 
-    /** 窗口的读取顺序:获得焦点的在前,其次是活动的,其余按显示屏、系统给的顺序;预算先给前面的。 */
+    /** 窗口的Read顺序:获得焦点的在前,其次是活动的,其余按Show屏", "系统给的顺序;预算先给前面的。 */
     fun <W> windowOrder(windows: List<W>, focused: (W) -> Boolean, active: (W) -> Boolean): List<W> =
         windows.withIndex().sortedWith(
             compareBy<IndexedValue<W>>({ if (focused(it.value)) 0 else 1 }, { if (active(it.value)) 0 else 1 }, { it.index }),

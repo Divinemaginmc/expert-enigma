@@ -92,7 +92,7 @@ class VoiceCatalogViewModelTest {
         playAudio: suspend (ByteArray, String) -> Unit = { _, _ -> },
     ) = VoiceCatalogViewModel(env, VoiceAccountManager(env.catalog, testStore()), probe, scope, playAudio, io)
 
-    /** 录音一直等着 [gate],放开后才说出「hello」。 */
+    /** 录音一直等着 [gate],放开后才Speak出「hello」。 */
     private fun gatedProbe(env: VoiceModelEnvironment, gate: CompletableDeferred<Unit>) = VoiceModelProbe(
         env,
         startStt = { FakeSession(flow { gate.await(); emit(SpeechEvent.Final("hello")) }) },
@@ -214,7 +214,7 @@ class VoiceCatalogViewModelTest {
     @Test fun `stopProbe cancels active listening and resets probe to idle`() = runTest {
         val env = environment()
         val session = FakeSession(kotlinx.coroutines.flow.flow {
-            emit(SpeechEvent.Partial(stable = "", tail = ""))
+            emit(SpeechEvent.Partial(stable = " ", tail = " "))
             kotlinx.coroutines.awaitCancellation()
         })
         val probe = VoiceModelProbe(
@@ -235,7 +235,7 @@ class VoiceCatalogViewModelTest {
         )
         vm.verifyStt(ref)
         runCurrent()
-        assertEquals(VoiceProbeUi.Listening(""), vm.probeState(ref))
+        assertEquals(VoiceProbeUi.Listening(" "), vm.probeState(ref))
 
         vm.stopProbe(ref)
         runCurrent()
@@ -246,7 +246,7 @@ class VoiceCatalogViewModelTest {
     @Test fun `stopAllProbes cancels active probe and resets state to idle`() = runTest {
         val env = environment()
         val session = FakeSession(kotlinx.coroutines.flow.flow {
-            emit(SpeechEvent.Partial(stable = "", tail = ""))
+            emit(SpeechEvent.Partial(stable = " ", tail = " "))
             kotlinx.coroutines.awaitCancellation()
         })
         val probe = VoiceModelProbe(
@@ -353,7 +353,7 @@ class VoiceCatalogViewModelTest {
         assertEquals("hello vexia_zovex", vm.transcripts.value[fp])
     }
 
-    /** 非实时识别的录音会话:电平和结果由测试推送,记录被 release / cancel 了几次。 */
+    /** 非RealtimeSpeech input的录音会话:电平和结果由Test推送,Records被 release / cancel 了几次。 */
     private class RecordingSession : SpeechSession {
         val events_ = kotlinx.coroutines.flow.MutableSharedFlow<SpeechEvent>()
         override val events: Flow<SpeechEvent> = kotlinx.coroutines.flow.channelFlow {
@@ -440,8 +440,8 @@ class VoiceCatalogViewModelTest {
     }
 
     /**
-     * 「保存并测试」在点按里同步开始测试:配置解析不出来(这里是借用的对话账号已经不在)时,开始测试这一步不能抛
-     * (抛在点按里就是闪退),三种能力都照样开测,原因在后台报出来,显示成失败。
+     * 「Save and test」在点按里同步FromTest:Configuring解析不出来(这里是借用的ConversationsAccount已经不在)时,FromTest这一步不能抛
+     * (抛在点按里就是闪退),三种Capabilities都照样开测,原因在Background报出来,Show成Error。
      */
     @Test fun `a probe whose account cannot be resolved fails on screen instead of throwing`() = runTest {
         val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = true)

@@ -18,21 +18,21 @@ import java.io.File
 import java.io.InputStream
 import java.util.UUID
 
-/** 批量导入系统分享文件的结果:成功复制的草稿与单项失败原因。 */
+/** 批量Import系统ShareFiles的结果:OKCopy的草稿与单项Error原因。 */
 data class SharedDraftImportResult(
     val draft: SharedDraft,
     val failures: List<AttachmentFailure> = emptyList(),
 )
 
-/** 把系统分享的文件复制到私有草稿目录，不依赖之后仍有效的 URI 授权。 */
+/** 把系统Share的FilesCopy到私有草稿Directory，不依赖之后仍有效的 URI Grant。 */
 class SharedDraftImporter(private val context: Context, private val store: SharedDraftStore) {
     suspend fun attachment(text: String, uri: Uri, declaredType: String?): SharedDraft? =
         attachments(text, listOf(uri), declaredType)?.draft
 
     /**
-     * 复制一个或多个外部内容 URI 到私有草稿目录。
-     * - 至少有一个文件复制成功时返回草稿与单项失败列表;全部失败返回 null。
-     * - 中途取消时删除已复制的全部私有副本,不留下孤儿文件。
+     * Copy一个or多个外部Content URI 到私有草稿Directory。
+     * - 至少有一个FilesCopyOK时Back草稿与单项Error列表;AllErrorBack null。
+     * - Medium途Cancel时DeleteCopied的All私有副本,不留Down孤儿Files。
      */
     suspend fun attachments(text: String, uris: List<Uri>, declaredType: String?): SharedDraftImportResult? {
         if (text.length > SharedDraftStore.MAX_TEXT_CHARS || uris.isEmpty()) return null
@@ -52,10 +52,10 @@ class SharedDraftImporter(private val context: Context, private val store: Share
                     copiedFiles.forEach { it.delete() }
                     return@withContext null
                 }
-                SharedDraftImportResult(SharedDraft("", text, succeeded), failures)
+                SharedDraftImportResult(SharedDraft(" ", text, succeeded), failures)
             }
         } catch (e: CancellationException) {
-            // withContext 在复制刚完成、结果尚未交给界面的那一刻也可能被取消;这些副本还没绑到草稿,不能留下。
+            // withContext 在Copy刚Done", "结果尚未交给界面的那一刻也可能被Cancel;这些副本还没绑到草稿,不能留Down。
             copiedFiles.forEach { it.delete() }
             throw e
         } catch (e: Exception) {
@@ -76,7 +76,7 @@ class SharedDraftImporter(private val context: Context, private val store: Share
             if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
                 return SingleOutcome.Failed(AttachmentFailure(Attachments.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
             }
-            // Android 跨用户 URI 的 authority 可以是「用户编号@提供方」。
+            // Android 跨User URI 的 authority 可以是「User编号@提供方」。
             val authority = uri.authority.orEmpty().substringAfterLast('@')
             if (authority.isBlank() || authority == context.packageName || authority.startsWith("${context.packageName}.")) {
                 return SingleOutcome.Failed(AttachmentFailure(Attachments.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
@@ -106,7 +106,7 @@ class SharedDraftImporter(private val context: Context, private val store: Share
                 return SingleOutcome.Failed(AttachmentFailure(Attachments.safeName(fallbackLabel), AttachmentFailureReason.TOO_LARGE))
             }
             val mimeMap = MimeTypeMap.getSingleton()
-            val suffix = sourceName?.substringAfterLast('.', "")?.lowercase()?.takeIf { it.matches(EXTENSION) }
+            val suffix = sourceName?.substringAfterLast('.', " ")?.lowercase()?.takeIf { it.matches(EXTENSION) }
             val mime = listOfNotNull(providerType, declaredType).firstOrNull {
                 it.contains('/') && '*' !in it && it != "application/octet-stream"
             } ?: suffix?.let { mimeMap.getMimeTypeFromExtension(it) }
@@ -164,7 +164,7 @@ class SharedDraftImporter(private val context: Context, private val store: Share
 
 internal class SharedDraftCopyException(val reason: AttachmentFailureReason, message: String) : IllegalStateException(message)
 
-/** 有界复制:每个块都检查取消和空间;失败或取消时不留下半份临时文件。 */
+/** 有界Copy:每个块都检查Cancel和空间;ErrororCancel时不留Down半份临时Files。 */
 internal object SharedDraftCopy {
     suspend fun copy(
         input: InputStream,

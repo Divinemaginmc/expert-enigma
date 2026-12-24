@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.prompt.Prompts
 import com.wangzan101.vexia_zovex.core.tool.AgentTool
 import com.wangzan101.vexia_zovex.core.tool.ToolContext
 
-/** 转写能力:把工作区里的音频文件转成文字;动态端口由目录和执行按当前选择过滤。 */
+/** 转写Capabilities:把Workspace里的AudioFiles转成Text;动态Port由Directory和执行按CurrentChoose过滤。 */
 const val TRANSCRIBE = "transcribe"
 
 internal class TranscribeCapability(

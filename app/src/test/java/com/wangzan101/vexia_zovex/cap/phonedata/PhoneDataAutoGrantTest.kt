@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PhoneDataAutoGrantTest {
-    /** 内置助手每连上一次补一次;没连、连接中都不补。 */
+    /** Built-in helper每连Up一次补一次;没连", "Connecting都不补。 */
     @Test
     fun grantsEachTimeHelperBecomesRunning() = runBlocking {
         var grants = 0
@@ -19,7 +19,7 @@ class PhoneDataAutoGrantTest {
         assertEquals(2, grants)
     }
 
-    /** 补授权出错也不影响后面再补。 */
+    /** 补GrantError也不影响后面再补。 */
     @Test
     fun survivesFailures() = runBlocking {
         var calls = 0

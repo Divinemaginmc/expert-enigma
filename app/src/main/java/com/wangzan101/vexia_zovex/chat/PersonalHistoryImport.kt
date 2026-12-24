@@ -6,9 +6,9 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
- * 个人助手退役后,它那份长期主对话(`files/personal/main-v1.json`)搬成侧栏里一条普通对话,原文都在。
- * 每次启动看一眼:旧文件在就搬(恢复旧备份带回来的也一样),搬完清理旧主对话和回放,保留恢复副本。
- * 对话编号沿用 [CONVERSATION_ID],以前指向个人助手的通知、记忆来源打开的就是这条对话。
+ * Personal Assistant退役后,它那份长期主Conversations(`files/personal/main-v1.json`)搬成Sidebar里一条普通Conversations,原文都在。
+ * 每次启动看一眼:旧Files在就搬(Restore旧备份带回来的也一样),搬完Clear旧主Conversations和回放,保留Restore副本。
+ * Conversations编号沿用 [CONVERSATION_ID],以前指向Personal Assistant的Notifications", "MemorySourceOpen的就是这条Conversations。
  */
 object PersonalHistoryImport {
     const val CONVERSATION_ID = "personal-main"
@@ -18,7 +18,7 @@ object PersonalHistoryImport {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** 搬了返回 true。读不出来的旧文件原样留着,不删。 */
+    /** 搬了Back true。读不出来的旧Files原样留着,不删。 */
     fun run(filesDir: File, store: ConversationStore, title: String): Boolean {
         val dir = File(filesDir, "personal")
         val file = File(dir, "main-v1.json").takeIf { it.isFile } ?: File(dir, "main-v1.json.bak").takeIf { it.isFile }
@@ -37,10 +37,10 @@ object PersonalHistoryImport {
 
     private fun cleanReplays(dir: File) {
         File(dir, "replays").deleteRecursively()
-        dir.delete() // 仅删除空目录，保留旧版另存的 main-v1.json.unreadable-* 等文件。
+        dir.delete() // 仅Delete空Directory，保留旧版另存的 main-v1.json.unreadable-* 等Files。
     }
 
-    /** 用户的每句话开一轮,后面跟着的助手回复(含任务结果)接在这一轮的回答里;最前面没有用户话的回复并进第一轮。 */
+    /** User的每句话开一轮,后面跟着的助手Reply(含Task results)接在这一轮的Answer里;最前面NoneUser话的Reply并进第一轮。 */
     internal fun turns(messages: List<Message>): List<Turn> {
         val out = mutableListOf<Turn>()
         val lead = mutableListOf<String>()

@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.cap.sandbox
 
 import org.junit.Rule
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.core.workspace.SandboxTree
 import com.wangzan101.vexia_zovex.core.cap.sandbox.SANDBOX_PACKAGES
 import com.wangzan101.vexia_zovex.core.cap.sandbox.SandboxStatus
@@ -18,9 +18,9 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.security.MessageDigest
 
-/** 仓库里的自带运行环境与生成的常量、软件包清单、构建脚本彼此一致,并且真能解开。单元测试的工作目录是 app/。 */
+/** 仓库里的自带Runtime与Generate的常量", "软件Package清单", "构建Script彼此一致,并且真能解开。单元Test的工作Directory是 app/。 */
 class BundledRuntimeTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     private val asset = File("src/main/assets/${BundledRuntime.ASSET}")
     private val manifest = Json.parseToJsonElement(File("src/main/assets/runtime/packages.json").readText()).jsonObject
@@ -28,7 +28,7 @@ class BundledRuntimeTest {
     @Test
     fun assetMatchesGeneratedConstants() {
         assertEquals(BundledRuntime.BYTES, asset.length())
-        val sha = MessageDigest.getInstance("SHA-256").digest(asset.readBytes()).joinToString("") { "%02x".format(it) }
+        val sha = MessageDigest.getInstance("SHA-256").digest(asset.readBytes()).joinToString(" ") { "%02x".format(it) }
         assertEquals("rerun tools/sandbox/build-runtime.py", BundledRuntime.SHA256, sha)
         assertEquals(BundledRuntime.VERSION, manifest.getValue("version").jsonPrimitive.content)
     }
@@ -36,7 +36,7 @@ class BundledRuntimeTest {
     @Test
     fun buildScriptInstallsSandboxPackages() {
         val script = File("../tools/sandbox/build-runtime.py").readText()
-        val want = Regex("""^WANT = \[(.*)]""", RegexOption.MULTILINE).find(script)!!.groupValues[1]
+        val want = Regex(" ""^WANT = \[(.*)]" "", RegexOption.MULTILINE).find(script)!!.groupValues[1]
             .split(',').map { it.trim().trim('"') }
         assertEquals(SANDBOX_PACKAGES, want)
         val names = manifest.getValue("packages").jsonArray.map { it.jsonObject.getValue("name").jsonPrimitive.content }

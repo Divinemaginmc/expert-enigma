@@ -71,7 +71,7 @@ import kotlin.math.ceil
 
 // 胶囊:扇形入口的界面
 /**
- * 扇形那一块窗口里:扇形开着时是一圈入口,正在收起时按钮缩回胶囊,收起后什么都没有(窗口同时显式藏起来,见 [syncWindowVisibility])。
+ * 扇形那一块窗口里:扇形开着时是一圈入口,正在Collapse时按钮缩回胶囊,Collapse后什么都None(窗口同时显式藏起来,见 [syncWindowVisibility])。
  */
 @Composable
 internal fun CapsuleController.ArcOverlay() {
@@ -87,14 +87,14 @@ internal fun CapsuleController.ArcOverlay() {
 }
 
 /**
- * 扇形的样子(不碰控制器):[items] 从上到下,第 i 个的按钮中心在 [frame] 的第 i 个位置,标签在按钮靠屏幕里的那一侧、隔 8dp,
- * 放不下时截断。状态入口用主题色底(办好了用绿色底),「问这一屏」实心主题色,隐藏最淡;按钮有自己的底色,深浅色下都看得清。
- * 点一个入口(按钮或它的标签)交给 [onItem];点在这块里别的地方(包括胶囊让开后留下的那块,见 [ArcFrame.cover])交给 [onClose],
- * 这一下由窗口接住,不传给下面的 App。
- * 读屏下每个入口是一个按钮,读标签全文(含状态入口的任务名),按从上到下的顺序;每个上面另有一个「收起」操作。
- * 展开时按钮从胶囊中心依次长出来([ArcFrame.from]),都到位后调 [onShown](读屏焦点放到第一个入口上,见 [focusFirstArcEntry]);
+ * 扇形的Look(不碰控制器):[items] 从Up到Down,第 i 个的按钮Medium心在 [frame] 的第 i 个Location,标签在按钮靠屏幕里的那一侧", "隔 8dp,
+ * 放不Down时截断。Status入口用主题色底(Done用绿色底),「Ask about this screen」实心主题色,Hide最淡;按钮有自己的底色,深浅色Down都看得清。
+ * 点一个入口(按钮or它的标签)交给 [onItem];点在这块里别的地方(Package括胶囊让开后留Down的那块,见 [ArcFrame.cover])交给 [onClose],
+ * 这一Down由窗口接住,不传给Down面的 App。
+ * Reading the screenDown每个入口是一个按钮,读标签全文(含Status入口的任务名),按从Up到Down的顺序;每个Up面另有一个「Collapse」Actions。
+ * Expand时按钮从胶囊Medium心依次长出来([ArcFrame.from]),都到位后调 [onShown](Reading the screen焦点放到第一个入口Up,见 [focusFirstArcEntry]);
  * [closing] 时倒着缩回去,缩完交给 [onClosed],这时点按钮不算。
- * 减少动态效果时直接出现、直接收起。
+ * 减少动态效果时直接出现", "直接Collapse。
  */
 @Composable
 internal fun ArcContent(
@@ -114,11 +114,11 @@ internal fun ArcContent(
     val ready by rememberUpdatedState(onShown)
     LaunchedEffect(closing) {
         if (!closing) {
-            // 收到一半又展开:从此刻的大小接着长,剩下的路按比例走
+            // 收到一半又Expand:从此刻的LargeSmall接着长,剩Down的路按比例走
             runOverlayOpen(still) { shown.animateTo(1f, tween((total * (1f - shown.value)).toInt(), easing = LinearEasing)) }
-            // 帧停了(浮层收不到下一帧)时上面走不完:直接到位,不留一圈看不见却点得到的按钮
+            // 帧停了(浮层收不到Down一帧)时Up面走不完:直接到位,不留一圈看不见却点得到的按钮
             shown.snapTo(1f)
-            // 到位的这一帧画出来、读屏那边的树跟上了,再把读屏焦点挪过来(看不见的按钮读屏摸不到)
+            // 到位的这一帧画出来", "Reading the screen那边的树跟Up了,再把Reading the screen焦点挪过来(看不见的按钮Reading the screen摸不到)
             withFrameNanos { }
             ready()
         } else {
@@ -127,7 +127,7 @@ internal fun ArcContent(
                 // 完全看不见的那一帧先画出来,再藏窗口,不留一帧半透明的按钮
                 withFrameNanos { }
             }
-            // 帧停了也不把中间帧留在屏上
+            // 帧停了也不把Medium间帧留在屏Up
             shown.snapTo(0f)
             done()
         }
@@ -139,8 +139,8 @@ internal fun ArcContent(
     val pad = with(LocalDensity.current) { CapsuleShadowRoom.roundToPx() }
     val right = frame.side == DockSide.Right
     val close = CustomAccessibilityAction(CardCopy.COLLAPSE) { dismiss(); true }
-    // 位置都是按屏幕算好的([ArcFrame.spots]、哪边是屏幕里):从右往左的语言下也不镜像,不然按钮和标签在一行里对调,
-    // 按钮离开算好的位置、标签跑到屏幕边那一侧。字本身照常按内容从右往左排
+    // Location都是按屏幕算OK([ArcFrame.spots]", "哪边是屏幕里):从Right往Left的LanguageDown也不镜像,不然按钮和标签在一行里对调,
+    // 按钮Leave算OKLocation", "标签跑到屏幕边那一侧。字本身照常按Content从Right往Left排
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Layout(
             content = {
@@ -153,7 +153,7 @@ internal fun ArcContent(
                         },
                         modifier = Modifier.graphicsLayer {
                             val p = VexiaZovexMotion.Decelerate.transform(((shown.value * total - i * ARC_STAGGER_MS) / ARC_IN_MS).coerceIn(0f, 1f))
-                            // 从胶囊中心挪到自己的位置,同时放大、淡入;缩放以按钮为中心
+                            // 从胶囊Medium心挪到自己的Location,同时放Large", "淡入;缩放以按钮为Medium心
                             translationX = (if (right) spot.x - frame.from.x else frame.from.x - spot.x) * (1f - p)
                             translationY = (frame.from.y - spot.y) * (1f - p)
                             val scale = ARC_FROM_SCALE + (1f - ARC_FROM_SCALE) * p
@@ -175,7 +175,7 @@ internal fun ArcContent(
                 val edge = frame.spots[i].x - half
                 m.measure(Constraints(maxWidth = (frame.reach - edge).coerceAtLeast(2 * half)))
             }
-            // 胶囊让开后留下的那块也在窗口里([ArcFrame.cover])
+            // 胶囊让开后留Down的那块也在窗口里([ArcFrame.cover])
             val width = maxOf(rows.indices.maxOf { frame.spots[it].x - half + rows[it].width } + pad, frame.cover.x)
             val height = maxOf(rows.indices.maxOf { frame.spots[it].y + rows[it].height / 2 } + pad, frame.cover.y)
             layout(width, height) {
@@ -189,8 +189,8 @@ internal fun ArcContent(
     }
 }
 
-/** 一个入口:按钮和它的标签一起是一个按钮(点哪儿都算),读屏读标签全文。
- * 「问这一屏」另有长按:整行都能长按,到点立刻开框选(和相机按钮一样),之后松手不再算短按,也不把这一下交给外面收起扇形。 */
+/** 一个入口:按钮和它的标签一起是一个按钮(点哪儿都算),Reading the screen读标签全文。
+ * 「Ask about this screen」另有Long-pressing:整行都能Long-pressing,到点立刻开框选(和Camera按钮一样),之后松手不再算短按,也不把这一Down交给外面Collapse扇形。 */
 @Composable
 private fun ArcEntry(
     item: ArcItem, labelFirst: Boolean, order: Int, close: CustomAccessibilityAction,
@@ -250,7 +250,7 @@ private fun ArcLabel(text: String, tone: ArcTone, modifier: Modifier) {
     )
 }
 
-/** 按钮的底色:「问这一屏」最突出,状态入口带主题色(办好了带绿),隐藏最淡,其余是普通的玻璃底。 */
+/** 按钮的底色:「Ask about this screen」最突出,Status入口带主题色(Done带绿),Hide最淡,其余是普通的玻璃底。 */
 private enum class ArcTone {
     Primary, Status, Done, Plain, Quiet;
 
@@ -264,7 +264,7 @@ private enum class ArcTone {
     }
 }
 
-/** 入口旁的字(读屏也读它)。 */
+/** 入口旁的字(Reading the screen也读它)。 */
 internal fun arcLabel(item: ArcItem): String = when (item) {
     is ArcItem.Status -> CapsuleLauncher.statusLabel(item)
     is ArcItem.Result -> CapsuleLauncher.statusLabel(item.status)
@@ -286,7 +286,7 @@ private fun arcIcon(item: ArcItem): ImageVector = when (item) {
     ArcItem.Hide -> VexiaZovexIcons.EyeOff
 }
 
-/** 固定四格里一个入口的图标(扇形、设置页共用)。 */
+/** 固定四格里一个入口的图标(扇形", "Settings页共用)。 */
 internal fun launchIcon(entry: LaunchEntry): ImageVector = when (entry) {
     LaunchEntry.AskScreen -> VexiaZovexIcons.Camera
     LaunchEntry.Talk -> VexiaZovexIcons.Mic
@@ -302,26 +302,26 @@ internal fun launchIcon(entry: LaunchEntry): ImageVector = when (entry) {
 
 private val ArcText = TextStyle(fontSize = 12.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
 private val LABEL_GAP = 8.dp
-/** 每个按钮长出来要多久,一个接一个隔多久,从多小长起;整圈缩回去要多久(比展开快)。 */
+/** 每个按钮长出来要多久,一个接一个隔多久,从多Small长起;整圈缩回去要多久(比ExpandFast)。 */
 private const val ARC_IN_MS = 260
 private const val ARC_OUT_MS = 180
 private const val ARC_STAGGER_MS = 26
 private const val ARC_FROM_SCALE = 0.3f
 
 /**
- * 读屏开着时扇形一展开,读屏焦点放到最上面那个入口(读屏顺序第一个),不留在胶囊或下面的 App 上,
- * 用户不用满屏去摸刚冒出来的一圈按钮;接着左右滑就是从上到下一个个入口。读屏没开、找不到那个入口时什么都不做,返回 false。
+ * Reading the screen开着时扇形一Expand,Reading the screen焦点放到最Up面那个入口(Reading the screen顺序第一个),不留在胶囊orDown面的 App Up,
+ * UserNone满屏去摸刚冒出来的一圈按钮;接着LeftRight滑就是从Up到Next match个入口。Reading the screen没开", "找不到那个入口时什么都不做,Back false。
  * [view] 是扇形窗口里的 Compose 视图(LocalView)。
  */
 internal fun focusFirstArcEntry(view: View): Boolean {
     val a11y = view.context.getSystemService(AccessibilityManager::class.java) ?: return false
     if (!a11y.isEnabled || !a11y.isTouchExplorationEnabled) return false
     val first = firstArcEntry(view) ?: return false
-    // Compose 给读屏的虚拟节点编号就是语义节点的编号
+    // Compose 给Reading the screen的虚拟节点编号就是语义节点的编号
     return view.accessibilityNodeProvider?.performAction(first.id, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) == true
 }
 
-/** 扇形里读屏顺序第一个入口(按钮、[traversalIndex] 是 0 的那个);不是 Compose 视图、还没排好时为 null。 */
+/** 扇形里Reading the screen顺序第一个入口(按钮", "[traversalIndex] 是 0 的那个);不是 Compose 视图", "还没排OK时为 null。 */
 internal fun firstArcEntry(view: View): SemanticsNode? {
     fun find(node: SemanticsNode): SemanticsNode? {
         val c = node.config

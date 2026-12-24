@@ -44,10 +44,10 @@ import com.wangzan101.vexia_zovex.voice.model.VoiceModelEnvironment
 import com.wangzan101.vexia_zovex.voice.ondevice.VoicePackStatus
 
 /**
- * 设置 › 模型 › 语音输入(语音目录迁移后):和图片、视频模型页一个样子。
- * 最上面「不用」;「这台手机」一组是系统识别和下载好的语音包,最后一行「语音包」进去下载、删除;
- * 已接服务商里能转文字的模型一家一组;选中的那一行右边「说一句试试」,结果写在按钮上,听到的话写在那一行下面;
- * 最下面「添加服务商」打开按语音筛好的目录。出错时换用(备援链)在 模型 › 高级设置 › 备用模型 里。
+ * Settings › Model › Voice input(VoiceDirectory迁移后):和Images", "Video model页一个Look。
+ * 最Up面「None」;「This phone」一组是System recognition和DownloadOKVoice packs,Last一行「Voice packs」进去Download, delete;
+ * AddedProviders里能转Text的Model一家一组;选Medium的那一行Right边「Say a sentence」,结果写在按钮Up,Listen到的话写在那一行Down面;
+ * 最Down面「Add provider」Open按Voice筛OKDirectory。Error时Use用(备援链)在 Model › Advanced settings › Backup models 里。
  */
 @Composable
 internal fun SpeechInputPage(
@@ -60,7 +60,7 @@ internal fun SpeechInputPage(
     val voiceVm = rememberVoiceCatalogViewModel(environment)
     val packsVm = remember { VoicePacksViewModel.forApp(context, scope) }
     val packCards by packsVm.cards.collectAsState()
-    // 语音包可能在语音包页刚下好、删掉:回到这一页时重看
+    // Voice packs可能在Voice packs页刚DownOK", "删掉:回到这一页时重看
     val resumed = rememberResumeCount()
     LaunchedEffect(resumed) { packsVm.refresh() }
     val catalog = requireNotNull(ui.sttCatalog)
@@ -72,7 +72,7 @@ internal fun SpeechInputPage(
     val all = voiceOptions(VoiceCapability.STT, catalog, ui.providers)
     val systemOption = all.firstOrNull { it.source == VoiceSource.Device }
     val badge = voicePackBadge(environment, catalog, resumed)
-    // 只列下载好的语音包;选着的那个文件没了(从备份恢复、被删)也留着,标「需要下载」
+    // 只列DownloadOKVoice packs;选着的那个Files没了(从备份Restore", "被删)也留着,标「Needs download」
     val packs = all.filter { it.source == VoiceSource.OnDevice && (badge(it) == null || it.ref == selectedRef) }
     val online = all.filter { it.source is VoiceSource.ChatAccount || it.source is VoiceSource.Service }
         .groupBy { (it.source as? VoiceSource.ChatAccount)?.name ?: (it.source as VoiceSource.Service).name }
@@ -106,7 +106,7 @@ internal fun SpeechInputPage(
             packs.forEach { option ->
                 val entry = entries[option.ref.modelId]?.entry
                 val note = listOf(tr(R.string.voice_trait_after), tr(R.string.voice_trait_offline), tr(R.string.voice_trait_free)).joinToString(" · ") +
-                    (entry?.let { "\n" + languagesText(it) } ?: "")
+                    (entry?.let { "\n" + languagesText(it) } ?: " ")
                 SttRow(
                     voiceModelDisplayName(option.model), note, option.ref == selectedRef, option = option, viewModel = voiceVm,
                     badge = badge(option),
@@ -147,7 +147,7 @@ internal fun SpeechInputPage(
     }
 }
 
-/** 服务商模型副标题里的那几个字:边说边出字 / 说完再出字(按用量计费另外加)。 */
+/** ProvidersModel副Title里的那几个字:Text as you speak / Text after you finish(Billed by usage另外加)。 */
 @Composable
 private fun traitText(trait: VoiceTrait): String? = when (trait) {
     VoiceTrait.Live -> tr(R.string.voice_trait_live)
@@ -156,8 +156,8 @@ private fun traitText(trait: VoiceTrait): String? = when (trait) {
 }
 
 /**
- * 一行能选的识别:名字、怎么转(副标题)、选中时右边「说一句试试」。
- * 试的时候波形和听到的字在下面,说完再出字的带「完成」;通过后按钮写「能用」、下面写听到的话,失败写原因。
+ * 一行能选的Speech input:Name", "怎么转(副Title)", "选Medium时Right边「Say a sentence」。
+ * 试的时候波形和Listen到的字在Down面,Text after you finish的带「Done」;Pass后按钮写「能用」", "Down面写Listen到的话,Error写原因。
  */
 @Composable
 private fun SttRow(
@@ -197,12 +197,12 @@ private fun SttRow(
             val test = when (probe) {
                 VoiceProbeUi.Idle -> MediaTest.Idle
                 VoiceProbeUi.Verified -> MediaTest.Ok
-                is VoiceProbeUi.Failed -> MediaTest.Failed("")
+                is VoiceProbeUi.Failed -> MediaTest.Failed(" ")
                 else -> MediaTest.Running
             }
             MediaTryPill(
                 test, tr(R.string.voice_try_stt), tr(R.string.voice_try_listening),
-                onTest = { if (probe.isActive) viewModel.stopProbe(option.ref) else viewModel.tryChoice(option, "") },
+                onTest = { if (probe.isActive) viewModel.stopProbe(option.ref) else viewModel.tryChoice(option, " ") },
                 stoppable = true, tag = "speech-try",
             )
         }

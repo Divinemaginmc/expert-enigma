@@ -65,18 +65,18 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-/** 桌面上的一个 App;[english] 是它的英文名(和 [label] 一样时为 null);[icon] 在后台解码完成前可为 null。 */
+/** 桌面Up的一个 App;[english] 是它的英文名(和 [label] 一样时为 null);[icon] 在Background解码Done前可为 null。 */
 class HomeApp(val packageName: String, val label: String, val icon: Bitmap? = null, val english: String? = null) {
     /**
-     * 搜索词对不对得上:中文名、英文名、包名任一包含它都算;搜索词里夹着英文名或中文名(比如 Skydive 先打了 WeChat 又补了半个「微」)也算。
+     * Search词对不对得Up:Chinese名", "英文名", "Package名任一Package含它都算;Search词里夹着英文名orChinese名(比如 Skydive 先打了 WeChat 又补了半个「微」)也算。
      */
     fun matches(query: String): Boolean = homeAppMatches(label, english, packageName, query)
 
-    /** 搜的就是它的全名:排在只沾边的前面(搜「微信」时微信在微信读书前面)。 */
+    /** 搜的就是它的全名:排在只沾边的前面(搜「WeChat」时WeChat在WeChat读书前面)。 */
     fun named(query: String): Boolean = listOfNotNull(label, english).any { it.trim().equals(query.trim(), ignoreCase = true) }
 }
 
-/** [HomeApp.matches] 的规则,单独拿出来好测。 */
+/** [HomeApp.matches] 的规则,单独拿出来OK测。 */
 internal fun homeAppMatches(label: String, english: String?, packageName: String, query: String): Boolean {
     val q = query.trim()
     if (q.isEmpty()) return true
@@ -86,7 +86,7 @@ internal fun homeAppMatches(label: String, english: String?, packageName: String
         q.split(' ', '\u3000').filter { it.length >= 2 }.any { w -> names.any { it.contains(w, ignoreCase = true) } }
 }
 
-/** 按英文语言读这个 App 的名字资源(模型常按英文名找 App);和 [label] 一样或读不到为 null。 */
+/** 按英文Language读这个 App 的Name资源(Model常按英文名找 App);和 [label] 一样or读不到为 null。 */
 internal fun englishLabel(pm: android.content.pm.PackageManager, ri: android.content.pm.ResolveInfo, en: android.content.res.Configuration, label: String): String? =
     runCatching {
         val res = ri.activityInfo.labelRes.takeIf { it != 0 } ?: ri.activityInfo.applicationInfo.labelRes
@@ -95,10 +95,10 @@ internal fun englishLabel(pm: android.content.pm.PackageManager, ri: android.con
         }
     }.getOrNull()?.takeIf { it.isNotBlank() && it != label }
 
-/** 一次桌面进搜索请求:[seq] 递增以驱动界面清空并重聚焦,[token] 随就绪回调传回舞台侧匹配。 */
+/** 一次桌面进Search请求:[seq] 递增以驱动界面Clear并重聚焦,[token] 随就绪回调传回舞台侧匹配。 */
 data class HomeSearchRequest(val seq: Int = 0, val token: Int = 0)
 
-/** 收到新意图后推进搜索请求状态:仅在要求进搜索时递增序号并记录新编号。 */
+/** 收到New意图后推进Search请求Status:仅在要求进Search时递增序号并RecordsNew编号。 */
 internal fun nextHomeSearchRequest(current: HomeSearchRequest, search: Boolean, token: Int): HomeSearchRequest =
     if (search) HomeSearchRequest(seq = current.seq + 1, token = token) else current
 
@@ -140,9 +140,9 @@ private fun loadAppIcon(pm: PackageManager, ri: ResolveInfo): Bitmap? = try {
 }
 
 /**
- * 在后台线程分两步加载手机上能从桌面打开的 App(去掉 Vexia Zovex 自己):
- * 1. 先加载名称与英文名(不解码图标),让搜索筛选与回车打开首位结果尽快就绪;
- * 2. 再解码全部图标位图并回填,避免冷启动卡住主线程或拖慢搜索框聚焦。
+ * 在Background线程分两步加载PhoneUp能从桌面Open的 App(去掉 Vexia Zovex 自己):
+ * 1. 先加载Name与英文名(不解码图标),让Search筛选与EnterOpen首位结果尽Fast就绪;
+ * 2. 再解码All图标位图并回填,避免冷启动卡住主线程or拖慢Search框聚焦。
  */
 internal suspend fun loadLaunchableApps(context: Context, onUpdate: (List<HomeApp>) -> Unit) {
     val pm = context.packageManager
@@ -162,7 +162,7 @@ internal suspend fun loadLaunchableApps(context: Context, onUpdate: (List<HomeAp
     onUpdate(withIcons)
 }
 
-/** 手机上能从桌面打开的 App(去掉 Vexia Zovex 自己),按名字排。耗时操作,请在后台线程调用。 */
+/** PhoneUp能从桌面Open的 App(去掉 Vexia Zovex 自己),按Name排。耗时Actions,请在Background线程Calls。 */
 fun launchableApps(context: Context): List<HomeApp> {
     val pm = context.packageManager
     return queryLaunchableEntries(context, pm).map { (ri, app) ->
@@ -174,9 +174,9 @@ private val Ink = Color(0xFF1C1C1E)
 private val Grey = Color(0xFF8E8E93)
 
 /**
- * 虚拟屏上的桌面,给 Skydive 用:最上面一个搜索框(点了能直接打字,结果当场筛出来),一行「最近用过」,
- * 下面三列全部 App。Skydive 看到的画面不大,所以图标和名字都放大、每格整块都能点,稍微偏一点也点得中。
- * 常用的不用滑就看得到,别的搜一下就有。[searchRequest] 变了就清空并把光标放进搜索框。
+ * Virtual displayUp的桌面,给 Skydive 用:最Up面一个Search框(点了能直接Type,结果当场筛出来),一行「Last used」,
+ * Down面三列All apps。Skydive 看到的画面不Large,所以图标和Name都放Large", "每格整块都能点,稍微偏一点也点得Medium。
+ * 常用的None滑就看得到,别的搜一Down就有。[searchRequest] 变了就Clear并把光标放进Search框。
  */
 @Composable
 fun SkydiveHome(
@@ -186,19 +186,19 @@ fun SkydiveHome(
     onSearchReady: (Int) -> Unit = {},
     onOpen: (String) -> Unit,
 ) {
-    var query by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf(" ") }
     var fieldFocused by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     val gridState = rememberLazyGridState()
     val window = LocalWindowInfo.current
     LaunchedEffect(searchRequest) {
         if (searchRequest.seq > 0) {
-            query = ""
+            query = " "
             if (gridState.firstVisibleItemIndex > 0 || gridState.firstVisibleItemScrollOffset > 0) {
                 gridState.scrollToItem(0)
                 withFrameNanos {}
             }
-            // 窗口先拿到焦点,按键才会送到这里
+            // 窗口先拿到焦点,Press key才会送到这里
             snapshotFlow { window.isWindowFocused }.first { it }
             runCatching { focus.requestFocus() }
             withFrameNanos {}
@@ -230,7 +230,7 @@ fun SkydiveHome(
                 Icon(VexiaZovexIcons.Search, null, Modifier.size(20.dp), tint = Grey)
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text("搜索 App / Search apps", fontSize = 18.sp, color = Grey, maxLines = 1)
+                    if (query.isEmpty()) Text("Search apps / Search apps", fontSize = 18.sp, color = Grey, maxLines = 1)
                     BasicTextField(
                         query,
                         { query = it },
@@ -238,7 +238,7 @@ fun SkydiveHome(
                         singleLine = true,
                         textStyle = TextStyle(fontSize = 18.sp, color = Ink),
                         cursorBrush = SolidColor(Ink),
-                        // 回车打开排在最前面的那个
+                        // EnterOpen排在最前面的那个
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                         keyboardActions = KeyboardActions(onGo = { if (q.isNotEmpty()) shown.firstOrNull()?.let { onOpen(it.packageName) } }),
                     )
@@ -246,9 +246,9 @@ fun SkydiveHome(
             }
         }
         if (recent.isNotEmpty()) {
-            item(span = { GridItemSpan(3) }) { Label("最近用过 · Recent") }
+            item(span = { GridItemSpan(3) }) { Label("Last used · Recent") }
             items(recent, key = { "r:" + it.packageName }) { AppCell(it, onOpen) }
-            item(span = { GridItemSpan(3) }) { Label("全部 App · All apps") }
+            item(span = { GridItemSpan(3) }) { Label("All apps · All apps") }
         }
         items(shown, key = { it.packageName }) { AppCell(it, onOpen) }
     }

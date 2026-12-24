@@ -32,9 +32,9 @@ import com.wangzan101.vexia_zovex.ui.components.PageScaffold
 import com.wangzan101.vexia_zovex.ui.components.RadioRow
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 
-/** 网页搜索设置里要的文字;不碰界面,单测直接测。 */
+/** WebSearch settings里要的Text;不碰界面,单测直接测。 */
 internal object WebSearchCopy {
-    /** 服务商在界面上的名字:品牌名,不翻译。 */
+    /** Providers在界面Up的Name:品牌名,不翻译。 */
     fun name(p: WebSearchProvider): String = when (p) {
         WebSearchProvider.Google -> "Google Search"
         WebSearchProvider.You -> "You.com"
@@ -45,7 +45,7 @@ internal object WebSearchCopy {
         WebSearchProvider.Ollama -> "Ollama"
     }
 
-    /** 服务商那一行下面的一句:它怎么用、要填什么。 */
+    /** Providers那一行Down面的一句:它怎么用", "要填什么。 */
     fun note(p: WebSearchProvider): String = tr(
         when (p) {
             WebSearchProvider.Google -> R.string.web_search_sub_google
@@ -66,7 +66,7 @@ internal object WebSearchCopy {
 
     fun keyLabel(p: WebSearchProvider): String = tr(if (p.keyRequired) R.string.web_search_api_key_required else R.string.web_search_api_key)
 
-    /** 要填地址的只有 SearXNG:它的实例地址。 */
+    /** 要填Address的只有 SearXNG:它的Instance URL。 */
     fun endpointLabel(): String = tr(R.string.web_search_searxng_url)
 
     const val ENDPOINT_PLACEHOLDER = "https://searx.example.org"
@@ -81,7 +81,7 @@ internal object WebSearchCopy {
         WebSearchProvider.Problem.UnsupportedProvider -> groundingUnavailableMessage(grounding)
     }
 
-    /** 有密钥框的那几家去哪里拿密钥(官方的密钥页);You.com 不填也能用,填了额度更高。 */
+    /** 有密钥框的那几家去哪里拿密钥(官方的密钥页);You.com 不填也能用,填了额度更High。 */
     fun keyPage(p: WebSearchProvider): String? = when (p) {
         WebSearchProvider.You -> "https://you.com/platform/api-keys"
         WebSearchProvider.Jina -> "https://jina.ai/?sui=apikey"
@@ -91,7 +91,7 @@ internal object WebSearchCopy {
         else -> null
     }
 
-    /** 设置首页那一行右边:开着时写用的哪一家,关着写「关闭」。 */
+    /** Settings首页那一行Right边:开着时写用的哪一家,关着写「Turn off」。 */
     fun value(config: WebSearchConfig): String = when {
         !config.enabled -> tr(R.string.state_off)
         config.provider == WebSearchProvider.Google && !config.grounding.available ->
@@ -101,10 +101,10 @@ internal object WebSearchCopy {
 }
 
 /**
- * 设置 › 网页搜索。顶上一个总开关;开着时下面一行一家服务商(带一句它怎么用),再下面只放选中那一家要填的:
- * 托管的几家只有密钥(Jina、Exa 必填),SearXNG 只有实例地址,Google 搜索接地什么都不用填(要 Gemini 主模型,否则灰掉)。
- * 各家填的东西分开记着,来回切换不会丢、也不会串到别家。
- * 改了就存:能存的(没缺必填的)当场交给 [onSave];缺东西时在那一栏下面写明缺什么,不存,留着上一次存好的。
+ * Settings › Web search。顶Previous match总开关;开着时Down面一行一家Providers(带一句它怎么用),再Down面只放选Medium那一家要填的:
+ * 托管的几家只有密钥(Jina", "Exa 必填),SearXNG 只有Instance URL,Google Search接地什么都None填(要 Gemini Main model,否则灰掉)。
+ * 各家填的东西分开记着,来回切Use不会丢", "也不会串到别家。
+ * Change了就存:能存的(没缺必填的)当场交给 [onSave];缺东西时在那一栏Down面写明缺什么,不存,留着Up一次存OK。
  */
 @Composable
 fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit, onBack: () -> Unit) {
@@ -123,7 +123,7 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
                 VexiaZovexSwitch(
                     enabled,
                     { next ->
-                        // 第一次打开、还没填过 You.com 密钥时,有 Gemini 就先用 Google 搜索接地:什么都不用填
+                        // 第一次Open", "还没填过 You.com 密钥时,有 Gemini 就先用 Google Search接地:什么都None填
                         if (!enabled && next && grounding.available &&
                             (provider == WebSearchProvider.Google ||
                                 (provider == WebSearchProvider.You && entries[WebSearchProvider.You]?.apiKey.isNullOrBlank()))
@@ -137,7 +137,7 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
         if (!enabled) return@PageScaffold
         GroupLabel(stringResource(R.string.web_search_provider))
         GroupCard(Modifier.testTag("web-search-provider")) {
-            // 用不了的(主模型不是 Gemini 时的 Google)排到最后,说明写怎样才能用
+            // 用不了的(Main model不是 Gemini 时的 Google)排到Last,Speak明写怎样才能用
             fun usable(p: WebSearchProvider) = p != WebSearchProvider.Google || grounding.available
             WebSearchProvider.entries.sortedBy { !usable(it) }.forEachIndexed { i, p ->
                 val usable = usable(p)

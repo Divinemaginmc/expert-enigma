@@ -44,7 +44,7 @@ class EncryptedMemoryFileTest {
     private fun brokenFiles() = memDir().listFiles { f -> f.name.startsWith("memory.bin.broken-") }.orEmpty().toList()
 
     @Test fun roundTrip() {
-        assertEquals(emptyList<MemoryItem>(), file().load()) // 没有文件 = 空,不算坏
+        assertEquals(emptyList<MemoryItem>(), file().load()) // NoneFiles = 空,不算坏
         file().save(items)
         val f = file()
         assertEquals(items, f.load())
@@ -70,7 +70,7 @@ class EncryptedMemoryFileTest {
         assertArrayEquals(original, broken.readBytes())
         assertFalse(bin.exists())
         assertEquals(broken.name, f.brokenNotice.value)
-        // 之后的写入不碰另存的文件
+        // 之后的写入不碰另存的Files
         f.save(items.take(1))
         assertArrayEquals(original, broken.readBytes())
         assertEquals(items.take(1), file(other).load())

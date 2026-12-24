@@ -19,8 +19,8 @@ import kotlinx.serialization.json.contentOrNull
 import java.io.File
 
 /**
- * 一个插件工具的描述:app 侧从 manifest 读出后交给 core。[name] 是拼好的全名(`plugin_<id去点>_<工具名>`)。
- * [scriptDir]/[scriptPath] 是脚本在插件目录里的位置;[inputSchema] 是插件给的工具参数 schema。
+ * 一个PluginsTools的描述:app 侧从 manifest 读出后交给 core。[name] 是拼OK全名(`plugin_<id去点>_<Tools名>`)。
+ * [scriptDir]/[scriptPath] 是Script在PluginsDirectory里的Location;[inputSchema] 是Plugins给的Tools参数 schema。
  */
 data class PluginToolSpec(
     val name: String,
@@ -32,21 +32,21 @@ data class PluginToolSpec(
     val risk: Risk,
 )
 
-/** 跑一条插件脚本(在 App 进程内跑 sh)。[env] 是额外要加进进程环境的环境变量。 */
+/** 跑一条PluginsScript(在 App 进程内跑 sh)。[env] 是额外要加进进程环境的Environment variables。 */
 interface ScriptRunner {
     suspend fun run(script: File, argsFile: File, env: Map<String, String>, timeoutMs: Long): ScriptResult
 
-    /** 把 [stdin] 写进脚本的 stdin、读 stdout 当结果(提示词钩子用);默认不支持。 */
+    /** 把 [stdin] 写进Script的 stdin", "读 stdout 当结果(Notes词钩子用);DefaultNot supported。 */
     suspend fun runStdin(script: File, stdin: String, env: Map<String, String>, timeoutMs: Long): ScriptResult =
-        ScriptResult(1, "", "stdin execution not supported", timedOut = false)
+        ScriptResult(1, " ", "stdin execution not supported", timedOut = false)
 }
 
-/** 脚本跑完的样子:退出码、输出、有没有超时被掐掉。 */
+/** Script跑完的Look:退出码", "Output", "有None超时被掐掉。 */
 data class ScriptResult(val exitCode: Int, val stdout: String, val stderr: String, val timedOut: Boolean)
 
 /**
- * 插件工具:把参数 JSON 写进临时文件,交给 [runner] 跑脚本,再把脚本的 stdout(JSON)当结果。
- * 脚本不退出、输出非 JSON、或返回 `ok:false` 时都变成干净的失败,绝不把任务搞挂。
+ * PluginsTools:把参数 JSON 写进临时Files,交给 [runner] Run scripts,再把Script的 stdout(JSON)当结果。
+ * Script不退出", "Output非 JSON", "orBack `ok:false` 时都变成干净的Error,绝不把任务搞挂。
  */
 internal class PluginScriptTool(
     private val spec: PluginToolSpec,
@@ -83,7 +83,7 @@ internal class PluginScriptTool(
     }
 }
 
-/** 插件作为一个能力:无屏、无守卫、无节奏,只把自己的工具放进任务。 */
+/** Plugins作为一个Capabilities:None屏", "None守卫", "None节奏,只把自己的Tools放进任务。 */
 internal class PluginCapability(private val tools: List<AgentTool>) : Capability {
     override val id = "plugin"
     override fun status() = CapabilityStatus.Available

@@ -30,12 +30,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 插话撤掉正在流式输出的请求时,用户已经看到的那段字记进历史,接在插话前面;
- * 回复刚好先说完、插话随后才到时,说完的那段挂到插话上方(界面不丢)。
+ * 插话撤掉正在流式Output的请求时,User已经看到的那段字记进历史,接在插话前面;
+ * Reply刚OK先Speak完", "插话随后才到时,Speak完的那段挂到插话Up方(界面不丢)。
  */
 class InterruptedReplyTest {
-    private fun spec() = RunSpec(RunId("r1"), "查今天的天气", "thread-1")
-    private val steerText = "改成查明天"
+    private fun spec() = RunSpec(RunId("r1"), "查Today的天气", "thread-1")
+    private val steerText = "Change成查Tomorrow"
 
     private class Events : RunSink {
         val interrupted = mutableListOf<String>()
@@ -44,11 +44,11 @@ class InterruptedReplyTest {
         }
     }
 
-    /** 跑一次:第一次请求流出 [chunks] 后停住,插一句话,模型随后回答。返回第二次请求看到的消息。 */
+    /** 跑一次:第一次请求流出 [chunks] 后停住,插一句话,Model随后Answer。Back第二次请求看到的Messages。 */
     private suspend fun kotlinx.coroutines.test.TestScope.steerDuring(
         chunks: List<String>, events: Events = Events(), streamReplies: Boolean = true,
     ): List<Message> {
-        val inner = fakeModel("main") { answer("明天多云。") }
+        val inner = fakeModel("main") { answer("Tomorrow多Cloud。") }
         val model = InterruptibleStream(inner, chunks)
         val inbox = RunInbox()
         val running = async {
@@ -64,18 +64,18 @@ class InterruptedReplyTest {
     }
 
     private fun List<Message>.vexia_zovexTexts() =
-        filter { it.role == Role.Assistant && it.author == Author.Vexia Zovex }.map { m -> m.parts.filterIsInstance<Part.Text>().joinToString("") { it.text } }
+        filter { it.role == Role.Assistant && it.author == Author.Vexia Zovex }.map { m -> m.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text } }
 
     @Test fun keepsTheTextTheUserSawRightBeforeTheSteer() = runTest {
         val events = Events()
-        val messages = steerDuring(listOf("好的,我先", "好的,我先查今天的天气 "), events)
+        val messages = steerDuring(listOf("OK,我先", "OK,我先查Today的天气 "), events)
         val kept = messages.indexOfLast { it.role == Role.Assistant }
-        assertEquals(listOf("好的,我先查今天的天气"), messages.vexia_zovexTexts())
-        assertEquals(listOf(Part.Text("好的,我先查今天的天气")), messages[kept].parts)
+        assertEquals(listOf("OK,我先查Today的天气"), messages.vexia_zovexTexts())
+        assertEquals(listOf(Part.Text("OK,我先查Today的天气")), messages[kept].parts)
         val next = messages[kept + 1]
         assertEquals(Author.User, next.author)
         assertEquals("${AgentLoop.STEER_MARKER}\n$steerText", (next.parts.first() as Part.Text).text)
-        assertEquals(listOf("好的,我先查今天的天气"), events.interrupted)
+        assertEquals(listOf("OK,我先查Today的天气"), events.interrupted)
     }
 
     @Test fun nothingIsKeptWhenNoTextWasShown() = runTest {
@@ -87,14 +87,14 @@ class InterruptedReplyTest {
 
     @Test fun textClearedByARetryIsNotKept() = runTest {
         val events = Events()
-        val messages = steerDuring(listOf("先看一下", ""), events)
+        val messages = steerDuring(listOf("先看一Down", " "), events)
         assertTrue(messages.vexia_zovexTexts().isEmpty())
         assertTrue(events.interrupted.isEmpty())
     }
 
     @Test fun nothingIsKeptWhenRepliesAreNotStreamedToTheScreen() = runTest {
         val events = Events()
-        val messages = steerDuring(listOf("好的,我先查今天的天气"), events, streamReplies = false)
+        val messages = steerDuring(listOf("OK,我先查Today的天气"), events, streamReplies = false)
         assertTrue(messages.vexia_zovexTexts().isEmpty())
         assertTrue(events.interrupted.isEmpty())
     }
@@ -107,7 +107,7 @@ class InterruptedReplyTest {
             override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
                 requests += messages
                 if (requests.size == 1) { entered.complete(Unit); awaitCancellation() }
-                return answerReply("明天多云。")
+                return answerReply("Tomorrow多Cloud。")
             }
         }
         val inbox = RunInbox()
@@ -124,9 +124,9 @@ class InterruptedReplyTest {
         fun detail(name: String) = states.filter { it.first == name }.map { it.second }
     }
 
-    // 回复刚好先说完、插话随后才到:回复照常记进历史,说完的那段(全文,不截短)发给界面挂到插话上方,不算被打断
+    // Reply刚OK先Speak完", "插话随后才到:Reply照常记进历史,Speak完的那段(全文,不截短)发给界面挂到插话Up方,不算被打断
     @Test fun aReplyThatFinishedJustBeforeTheSteerIsKeptOnScreen() = runTest {
-        val full = "今天晴,最高 25 度,傍晚有风。"
+        val full = "Today晴,Maximum 25 度,傍晚有风。"
         val inbox = RunInbox()
         val all = AllStates()
         val sink = object : RunSink {
@@ -135,9 +135,9 @@ class InterruptedReplyTest {
                 if (e is RunEvent.ModelReply && e.step == 1) runBlocking { inbox.send(RunInput.Steer("late", steerText)) }
             }
         }
-        val model = FakeModel(answerReply(full), answerReply("明天多云。"))
+        val model = FakeModel(answerReply(full), answerReply("Tomorrow多Cloud。"))
         val end = AgentLoop(model, toolDispatcher(FakeScreen()), "BASE", streamReplies = true, sink = sink).run(spec(), inbox)
-        assertEquals("明天多云。", (end as TaskState.Succeeded).answer)
+        assertEquals("Tomorrow多Cloud。", (end as TaskState.Succeeded).answer)
         assertEquals(listOf(full), model.requests[1].vexia_zovexTexts())
         assertEquals(listOf(full), all.detail("reply_finished_before_steer"))
         assertTrue(all.detail("reply_interrupted").isEmpty())
@@ -145,7 +145,7 @@ class InterruptedReplyTest {
             all.states.map { it.first }.filter { it == "reply_finished_before_steer" || it == "steer_received" })
     }
 
-    // 没显示过字(不流式显示)时没有什么要挂的,插话照常接上
+    // 没Show过字(不流式Show)时None什么要挂的,插话照常接Up
     @Test fun nothingIsAttachedWhenTheFinishedReplyWasNotShown() = runTest {
         val inbox = RunInbox()
         val all = AllStates()
@@ -155,7 +155,7 @@ class InterruptedReplyTest {
                 if (e is RunEvent.ModelReply && e.step == 1) runBlocking { inbox.send(RunInput.Steer("late", steerText)) }
             }
         }
-        val model = FakeModel(answerReply("今天晴。"), answerReply("明天多云。"))
+        val model = FakeModel(answerReply("Today晴。"), answerReply("Tomorrow多Cloud。"))
         AgentLoop(model, toolDispatcher(FakeScreen()), "BASE", sink = sink).run(spec(), inbox)
         assertEquals(2, model.requests.size)
         assertTrue(all.detail("reply_finished_before_steer").isEmpty())

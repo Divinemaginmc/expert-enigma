@@ -15,7 +15,7 @@ import com.wangzan101.vexia_zovex.R
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 隔了一阵的两轮之间,居中一行浅色小字的时间(见 [timeMarkAt])。 */
+/** 隔了一阵的两轮之间,居Medium一行浅色Small字的Time(见 [timeMarkAt])。 */
 @Composable
 internal fun TimeMarkLine(ms: Long, key: String) {
     val context = LocalContext.current
@@ -26,7 +26,7 @@ internal fun TimeMarkLine(ms: Long, key: String) {
     )
 }
 
-/** 对话里的时刻:今天的只给时间,昨天的是「昨天 21:30」,更早的带上日期。 */
+/** Conversations里的时刻:Today的只给Time,Yesterday的是「Yesterday 21:30」,Earlier的带UpDate。 */
 internal fun chatTime(context: Context, ms: Long): String =
     if (!DateUtils.isToday(ms) && DateUtils.isToday(ms + DateUtils.DAY_IN_MILLIS)) {
         context.getString(R.string.chat_time_yesterday, DateUtils.formatDateTime(context, ms, DateUtils.FORMAT_SHOW_TIME))

@@ -47,7 +47,7 @@ internal fun androidWechatImages(context: Context, api: WechatApi, maxBytes: () 
     return StoredWechatImages(
         File(context.cacheDir, "wechat-images"), api::downloadImage, ::prepareWechatImage,
         { thread -> dirs.workspace(WorkspaceResolver.resolveFor(context, thread)) }, dirs.gate, dirs.tree,
-        // 单文件仍是协议层 WechatImages.MAX_BYTES(10 MB);工作区余量跟设置里的单个工作区上限
+        // 单Files仍是协议层 WechatImages.MAX_BYTES(10 MB);Workspace余量跟Settings里的单个WorkspaceUp限
         { thread -> sandbox.hasRoom(WorkspaceResolver.resolveFor(context, thread)) },
         { uri -> context.contentResolver.openInputStream(Uri.parse(uri)) },
         maxBytes,
@@ -65,9 +65,9 @@ internal class StoredWechatImages(
     private val tree: SandboxTree,
     private val room: (String) -> Boolean,
     private val openExport: (String) -> InputStream?,
-    /** 设置里的单张附件上限,和协议的 10 MiB 取小([ChannelImagePolicy])。 */
+    /** Settings里的单张AttachmentsUp限,和协议的 10 MiB 取Small([ChannelImagePolicy])。 */
     private val maxBytes: () -> Long = { WechatImages.MAX_BYTES.toLong() },
-    /** 任务交给用户、放在对话里的文件的地址前缀(见 KeptFiles);不给时只认存到「下载」的。 */
+    /** 任务交给User", "放在Conversations里的Files的Address前缀(见 KeptFiles);不给时只认存到「Download」的。 */
     private val keptAuthority: String? = null,
 ) : WechatImageFiles {
     override suspend fun receive(peer: ChannelPeer, images: List<WechatImageSource>,
@@ -127,7 +127,7 @@ internal class StoredWechatImages(
 }
 
 private fun sha256(bytes: ByteArray) =
-    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(" ") { "%02x".format(it) }
 
 private class DiscardedImageBatch : RuntimeException()
 

@@ -52,7 +52,7 @@ class DeviceAccessSettingsTest {
         assertNull(settings().credential())
     }
 
-    /** 一个开关管本机和远程;两个占位仍互不通:远程占位不挡本机占位,本机占位也只放一次且随重启存活。 */
+    /** 一个开关管本机和Remote;两个占位仍互不通:Remote占位不挡本机占位,本机占位也只放一次且随重启存活。 */
     @Test fun oneSwitchServesBothSourcesWithSeparateAttemptLatches() {
         val s = settings(); s.setCredential(CredentialKind.Pin, "123456")
         s.setEnabled(false)
@@ -70,12 +70,12 @@ class DeviceAccessSettingsTest {
         fresh.credential()!!.use { assertFalse(fresh.beginAttempt(it)) }
     }
 
-    /** 旧文件是远程、本机两个开关:任一开着或存过锁屏密码就算开,两个都关、没存密码的保持关。 */
+    /** 旧Files是Remote", "本机两个开关:任一开着or存过锁屏Password就算开,两个都关", "没存Password的保持关。 */
     @Test fun oldTwoSwitchFilesMigrateToTheOneSwitch() {
         fun old(remote: Boolean, local: Boolean, pin: Boolean): Boolean {
             val o = buildString {
-                append("""{"enabled":$remote,"local_enabled":$local,"blocked":false,"local_blocked":false""")
-                append(if (pin) ""","revision":"r1","kind":"Pin","credential":"123456"}""" else ""","revision":""}""")
+                append(" ""{"enabled":$remote,"local_enabled":$local,"blocked":false,"local_blocked":false" "")
+                append(if (pin) " "","revision":"r1","kind":"Pin","credential":"123456"}" "" else " "","revision":" "}" "")
             }
             tmp.root.resolve("device-access.bin").writeBytes(AesGcmKeyCipher { key }.encrypt(o.toByteArray()))
             return settings().enabled
@@ -95,7 +95,7 @@ class DeviceAccessSettingsTest {
         assertNull(settings().credential())
     }
 
-    /** 「锁屏时在虚拟屏上办」默认开、随重启存活,与「亮屏和解锁」互不带动。 */
+    /** 「Work on the virtual display while locked」Default开", "随重启存活,与「Wake and unlock」互Don’t send动。 */
     @Test fun virtualDisplayWhileLockedPersistsIndependently() {
         val s = settings()
         assertTrue(s.config.value.virtualDisplayWhileLocked)
@@ -107,10 +107,10 @@ class DeviceAccessSettingsTest {
         assertFalse(s.enabled)
     }
 
-    /** 0.1.66 留下的「默认关 false」旧文件,升级后按默认开处理;迁过之后用户主动关才保存成关。 */
+    /** 0.1.66 留Down的「Default关 false」旧Files,升级后按Default开处理;迁过之后User主动关才Save成关。 */
     @Test fun virtualDisplayWhileLockedMigratesOldDefaultOffToOn() {
         fun oldWithFalse(): DeviceAccessSettings {
-            val o = """{"unlock":true,"virtual_display_while_locked":false,"blocked":false,"local_blocked":false,"revision":""}"""
+            val o = " ""{"unlock":true,"virtual_display_while_locked":false,"blocked":false,"local_blocked":false,"revision":" "}" ""
             tmp.root.resolve("device-access.bin").writeBytes(AesGcmKeyCipher { key }.encrypt(o.toByteArray()))
             return settings()
         }

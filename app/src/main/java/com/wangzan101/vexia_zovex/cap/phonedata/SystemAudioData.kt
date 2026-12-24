@@ -15,8 +15,8 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 录手机正在放的声音:内置助手以 shell 身份录(见 ShellSystemAudio),这里把 WAV 存进「音乐/Vexia Zovex」,
- * 模型再用 copy_media_to_workspace 拷进工作区去转写。助手不在时如实报不可用,不影响别的。
+ * 录Phone正在放的Sound:Built-in helper以 shell 身份录(见 ShellSystemAudio),这里把 WAV 存进「音乐/Vexia Zovex」,
+ * Model再用 copy_media_to_workspace 拷进Workspace去转写。助手不在时如实报Unavailable,不影响别的。
  */
 internal class SystemAudioData(private val context: Context, private val broker: ShellBroker) {
     suspend fun record(args: JsonObject): JsonObject = withContext(Dispatchers.IO) {

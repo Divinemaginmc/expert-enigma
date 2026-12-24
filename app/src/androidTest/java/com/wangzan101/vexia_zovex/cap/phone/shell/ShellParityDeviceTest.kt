@@ -33,10 +33,10 @@ import org.junit.runner.RunWith
 import com.wangzan101.vexia_zovex.shell.IVexiaZovexShell
 
 /**
- * 外壳 20 项能力的对照验收(destroy 在 [ShellDestroyParityDeviceTest])。
- * shell 由 [DeviceSupport.shell] 提供,哪个后端在用就测哪个,两个后端跑同一套断言。
- * 断言尽量看外壳以外的证据:DisplayManager、探针页自己报的屏和任务、appops 命令、测试进程直接读剪贴板。
- * 需要外壳已连上;用户的主屏不被打扰(只在 Vexia Zovex 自己建的屏上开页面)。
+ * 外壳 20 项Capabilities的对照验收(destroy 在 [ShellDestroyParityDeviceTest])。
+ * shell 由 [DeviceSupport.shell] 提供,哪个后端In use就测哪个,两个后端跑同一套断言。
+ * 断言尽量看外壳以外的证据:DisplayManager", "探针页自己报的屏和任务", "appops 命令", "Test进程直接读Clipboard。
+ * 需要外壳已连Up;User的主屏不被打扰(只在 Vexia Zovex 自己建的屏Up开页面)。
  */
 @RunWith(AndroidJUnit4::class)
 class ShellParityDeviceTest {
@@ -50,7 +50,7 @@ class ShellParityDeviceTest {
     @Before
     fun setUp() {
         probe = ShellProbe(context)
-        // 前一个用例若中途失败,外壳里可能还挂着待还原的剪贴板
+        // 前一个用例若Medium途Error,外壳里可能还挂着待还原的Clipboard
         shell.restoreClip()
         audioBefore = ParityAudio.mode(SETTINGS)
         clipBefore = ParityClip.text(context)
@@ -129,7 +129,7 @@ class ShellParityDeviceTest {
         assertNotNull("display ${s.id} still present", pollUntil(3_000) { true.takeIf { dm.getDisplay(s.id) == null } })
     }
 
-    /** 只释放屏(不经 finishDisplay 挪走留下的)时,屏上的任务随屏关掉;任务结束时的去留见 [AppsAfterTaskDeviceTest]。 */
+    /** 只释放屏(不经 finishDisplay 挪走留Down的)时,屏Up的任务随屏关掉;任务Until时的去留见 [AppsAfterTaskDeviceTest]。 */
     @Test
     fun releaseDisplayDestroysTasksOnIt() {
         val s = newScreen()
@@ -178,7 +178,7 @@ class ShellParityDeviceTest {
         val times = longArrayOf(0, 60, 120, 180)
         val started = System.currentTimeMillis()
         assertTrue(shell.injectStroke(s.id, xs, ys, times))
-        // 注完才返回:至少过了这一笔的时长
+        // 注完才Back:至少过了这一笔的时长
         assertTrue(System.currentTimeMillis() - started >= 170)
         val down = probe.await { it.kind == ShellProbe.TOUCH && it.action == MotionEvent.ACTION_DOWN }
         val release = probe.await { it.kind == ShellProbe.TOUCH && it.action == MotionEvent.ACTION_UP }
@@ -213,7 +213,7 @@ class ShellParityDeviceTest {
     fun injectKeyRefusesKeysOutsideTheAllowlist() {
         val s = newScreen()
         focusedProbeOn(s.id)
-        // 只用打到虚拟屏上也无害的键;电源、音量这类绝不在真机上试
+        // 只用打到Virtual displayUp也None害的键;电源", "音量这类绝不在真机Up试
         assertFalse(shell.injectKey(s.id, KeyEvent.KEYCODE_HOME))
         assertFalse(shell.injectKey(s.id, KeyEvent.KEYCODE_SEARCH))
         Thread.sleep(1_000)
@@ -252,7 +252,7 @@ class ShellParityDeviceTest {
     fun startViewOpensLinkOnGivenDisplay() {
         val s = newScreen()
         val main = DeviceSupport.mainScreenState(shell)
-        // 指定探针页所在的测试包:手机上并排装着另一份测试包时,只给链接会弹出选择框
+        // 指定探针页所在的TestPackage:PhoneUp并排装着另一份TestPackage时,只给链接会弹出Choose框
         assertEquals(ShellService.START_OK, shell.startView(s.id, null, ShellProbe.LINK, TEST_PACKAGE))
         val up = probe.await { it.kind == ShellProbe.RESUMED }
         assertNotNull("link target did not come up", up)
@@ -286,7 +286,7 @@ class ShellParityDeviceTest {
     @Test
     fun restartAppKillsAndRelaunchesOnDisplay() {
         val s = newScreen()
-        // 设置在别处(哪怕后台)有任务时冷启动会降级成普通启动;先清掉,确定走结束进程那条路
+        // Settings在别处(哪怕Background)有任务时冷启动会降级成普通启动;先清掉,Confirm走Until进程那条路
         sh("am force-stop $SETTINGS")
         assertEquals(ShellService.START_OK, shell.startApp(s.id, SETTINGS))
         assertNotNull(pollUntil(5_000) { shell.topTaskId(s.id).takeIf { it != -1 } })
@@ -315,7 +315,7 @@ class ShellParityDeviceTest {
     @Test
     fun moveTaskMovesTaskToOtherDisplay() {
         val a = newScreen(720, 1600, 320)
-        // 两块屏尺寸不同,搬过去后探针页一定会重新报到
+        // 两块屏尺寸不同,搬过去后探针页一定会重New报到
         val b = newScreen(1080, 1920, 480)
         val task = probeOn(a.id).task
         probe.clear()
@@ -380,7 +380,7 @@ class ShellParityDeviceTest {
 
     // ---- getAudioMode / setAudioMode / setAudioMuted ----
 
-    // 不假设起始模式:新装的包多半是 default,设成与默认相同的 allow 后 appops 也报 default。一律与基线比
+    // 不假设起始模式:New装的Package多半是 default,设成与Default相同的 allow 后 appops 也报 default。一律与基线比
 
     @Test
     fun getAudioModeMatchesAppOps() {
@@ -452,7 +452,7 @@ class ShellParityDeviceTest {
     fun restoreClipPutsBackUserText() {
         ParityClip.put(context, "parity-user")
         assertEquals(ShellService.CLIP_SET, shell.setClipText("parity-ours"))
-        // 连续放两次,还原的仍是第一次之前用户的
+        // 连续放两次,还原的仍是第一次之前User的
         assertEquals(ShellService.CLIP_SET, shell.setClipText("parity-ours-2"))
         shell.restoreClip()
         assertEquals("parity-user", ParityClip.text(context))
@@ -493,7 +493,7 @@ class ShellParityDeviceTest {
     fun savedClipTextIsEmptyWhenUserClipboardWasEmpty() {
         ParityClip.put(context, null)
         assertEquals(ShellService.CLIP_SET, shell.setClipText("parity-ours"))
-        assertEquals("", shell.savedClipText())
+        assertEquals(" ", shell.savedClipText())
     }
 
     @Test
@@ -508,7 +508,7 @@ class ShellParityDeviceTest {
     fun restoreClipTextClearsWhenOriginalWasEmpty() {
         ParityClip.put(context, null)
         assertEquals(ShellService.CLIP_SET, shell.setClipText("parity-ours"))
-        shell.restoreClipText("", "parity-ours")
+        shell.restoreClipText(" ", "parity-ours")
         assertNull("Vexia Zovex's text leaked", ParityClip.text(context))
     }
 
@@ -525,13 +525,13 @@ class ShellParityDeviceTest {
 
     companion object {
         const val NO_SUCH_APP = "com.wangzan101.no.such.app"
-        // Display.FLAG_TRUSTED 是隐藏常量
+        // Display.FLAG_TRUSTED 是Hide常量
         val DISPLAY_FLAG_TRUSTED: Int =
             runCatching { Display::class.java.getField("FLAG_TRUSTED").getInt(null) }.getOrDefault(1 shl 7)
     }
 }
 
-/** 测试直接经外壳建的屏,画面进本进程的 ImageReader。 */
+/** Test直接经外壳建的屏,画面进本进程的 ImageReader。 */
 class ParityScreen(private val shell: IVexiaZovexShell, width: Int, height: Int, dpi: Int) : AutoCloseable {
     val reader: ImageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
     val id: Int = shell.createDisplay(reader.surface, width, height, dpi)
@@ -558,7 +558,7 @@ class ParityScreen(private val shell: IVexiaZovexShell, width: Int, height: Int,
 /** 不经外壳,直接用 appops 命令读写 PLAY_AUDIO。 */
 object ParityAudio {
     fun mode(pkg: String): String =
-        Regex("""PLAY_AUDIO:\s*([a-z_]+)""").find(sh("appops get $pkg PLAY_AUDIO"))?.groupValues?.get(1) ?: "default"
+        Regex(" ""PLAY_AUDIO:\s*([a-z_]+)" "").find(sh("appops get $pkg PLAY_AUDIO"))?.groupValues?.get(1) ?: "default"
 
     fun set(pkg: String, mode: String) {
         sh("appops set $pkg PLAY_AUDIO $mode")
@@ -566,8 +566,8 @@ object ParityAudio {
 }
 
 /**
- * 测试进程直接读写系统剪贴板。后台读剪贴板要 READ_CLIPBOARD_IN_BACKGROUND,临时借 shell 的权限。
- * 只按纯文字保存和还原用户原来的内容。
+ * Test进程直接读写系统Clipboard。Background读Clipboard要 READ_CLIPBOARD_IN_BACKGROUND,临时借 shell 的Permissions。
+ * 只按纯TextSave和还原User原来的Content。
  */
 object ParityClip {
     private const val READ_IN_BACKGROUND = "android.permission.READ_CLIPBOARD_IN_BACKGROUND"
@@ -585,14 +585,14 @@ object ParityClip {
         }
     }
 
-    /** 剪贴板上的文字;空的返回 null。 */
+    /** ClipboardUp的Text;空的Back null。 */
     fun text(context: Context): String? = asShell {
         manager(context).primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
     }
 
     fun description(context: Context): ClipDescription? = asShell { manager(context).primaryClipDescription }
 
-    /** 放一段用户自己的文字;null 表示清空。 */
+    /** 放一段User自己的Text;null 表示Clear。 */
     fun put(context: Context, text: String?) {
         val cm = manager(context)
         if (text == null) cm.clearPrimaryClip() else cm.setPrimaryClip(ClipData.newPlainText("user", text))

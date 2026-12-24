@@ -13,14 +13,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 沙箱在宿主上的目录:`files/sandbox/` 下的根文件系统、工作区、技能、/proc 替身;PRoot 的临时目录在缓存里;
- * 可执行文件只在 [nativeDir](安卓 10 起数据目录里的文件不能 execve)。
+ * Sandbox在宿主Up的Directory:`files/sandbox/` Down的根Files系统", "Workspace", "Skills", "/proc 替身;PRoot 的临时Directory在缓存里;
+ * 可执行Files只在 [nativeDir](安卓 10 起DataDirectory里的Files不能 execve)。
  */
 class SandboxDirs internal constructor(
     val root: File, val tmp: File, val nativeDir: File,
-    /** 宿主侧读写这些目录(沙箱碰得到)都过它;手机上是 [AndroidFdSys.gate],JVM 测试传按路径的那份。 */
+    /** 宿主侧读写这些Directory(Sandbox碰得到)都过它;PhoneUp是 [AndroidFdSys.gate],JVM Test传按路径的那份。 */
     val gate: WorkspaceFileGate,
-    /** 往这棵树里写都先拿它的许可;手机上是进程里那一份([SandboxOwner]),测试自己给一份。不设默认:私有的一份锁不住别人。 */
+    /** 往这棵树里写都先拿它的License;PhoneUp是进程里那一份([SandboxOwner]),Test自己给一份。不设Default:私有的一份锁不住别人。 */
     val tree: SandboxTree,
 ) {
     constructor(context: Context) : this(
@@ -32,32 +32,32 @@ class SandboxDirs internal constructor(
     val work: File get() = File(root, "work")
     val skills: File get() = File(root, "skills")
     val procStandIns: File get() = File(root, "proc")
-    /** 各工作区共享、沙箱可写的 MCP 包缓存(装好的 npm/pypi 包,非用户数据)。 */
+    /** 各Workspace共享", "Sandbox可写的 MCP Package缓存(装OK npm/pypi Package,非UserData)。 */
     val mcpCache: File get() = File(root, "mcp-cache")
-    /** 用户家目录(沙箱里的 /root):放在根文件系统之外,换运行环境时不动;重置时随 `files/sandbox/` 一起删。 */
+    /** User家Directory(Sandbox里的 /root):放在根Files系统之外,UseRuntime时不动;Reset时随 `files/sandbox/` 一起删。 */
     val home: File get() = File(root, "home")
 
-    /** 一个工作区对应一个目录:项目为 `p-<ID>`,对话为 `c-<ID>` 或 `h-<哈希>`(与 `p-` 永不撞名)。 */
+    /** 一个Workspace对应一个Directory:Project为 `p-<ID>`,Conversations为 `c-<ID>` or `h-<哈希>`(与 `p-` 永不撞名)。 */
     fun workspace(key: WorkspaceKey): File = File(work, dirName(key))
 
     fun lib(name: String): File = File(nativeDir, name)
 
     /**
-     * 删、换沙箱里的命令写得到的整棵目录(工作区、运行环境)都经这里:拿着 [tree] 的独占许可在 IO 线程里做,
-     * 等在跑的命令和别的写入都结束才开始,做完之前新的命令、导入也等着,免得一边删一边有人往里写。
-     * 代价:删一个大目录要多久,所有对话的沙箱命令就要等多久。等许可时情况可能变了(比如对话又有了任务),
-     * 要看的条件在 [block] 里拿到许可后再查。
+     * 删", "UseSandbox里的命令写得到的整棵Directory(Workspace", "Runtime)都经这里:拿着 [tree] 的独占License在 IO 线程里做,
+     * 等在跑的命令和别的写入都Until才From,做完之前New的命令", "Import也等着,免得一边删一边有人往里写。
+     * 代价:删一个LargeDirectory要多久,所有Conversations的Sandbox命令就要等多久。等License时情况可能变了(比如Conversations又有了任务),
+     * 要看的条件在 [block] 里拿到License后再查。
      */
     suspend fun <T> exclusiveWrite(block: suspend () -> T): T = tree.exclusive { withContext(Dispatchers.IO) { block() } }
 
-    /** 删掉 [key] 对应的整个工作区(按句柄删、不跟进链接,见 [exclusiveWrite])。 */
+    /** 删掉 [key] 对应的整个Workspace(按句柄删", "不跟进链接,见 [exclusiveWrite])。 */
     suspend fun deleteWorkspace(key: WorkspaceKey) = deleteWorkDir(workspace(key).name)
 
     /**
-     * 删掉 `work/` 下名为 [dirName] 的工作区。本来就没有(没往里写过东西)时直接返回,不拿独占许可:
-     * 拿独占许可要收回所有租约([SandboxTree.lease]),别的对话开着的终端、在跑的 stdio MCP server 都会被停掉,而这里什么也不用删。
-     * 这一查在许可之外:已经拿到共享许可、还没建出目录的写入(命令、导入附件、存屏幕)不再等它做完,
-     * 它建出的工作区会留下来,在设置的「已用空间」里列成「已删除的对话」,可以清掉。
+     * 删掉 `work/` Down名为 [dirName] 的Workspace。本来就None(没往里写过东西)时直接Back,不拿独占License:
+     * 拿独占License要收回所有租约([SandboxTree.lease]),别的Conversations开着的Terminal", "在跑的 stdio MCP server 都会被停掉,而这里什么也None删。
+     * 这一查在License之外:已经拿到共享License", "还没建出Directory的写入(命令", "ImportAttachments", "存屏幕)不再等它做完,
+     * 它建出的Workspace会留Down来,在Settings的「Space used」里列成「Deleted chat」,可以清掉。
      */
     suspend fun deleteWorkDir(dirName: String) {
         if (withContext(Dispatchers.IO) { !Files.exists(File(work, dirName).toPath(), LinkOption.NOFOLLOW_LINKS) }) return
@@ -65,8 +65,8 @@ class SandboxDirs internal constructor(
     }
 
     /**
-     * 绑定前把要绑的目录都建好:源目录不存在时 PRoot 会往标准错误写一句警告,
-     * 而标准错误并进了命令输出,模型会看到。技能目录还没同步时就是空目录。
+     * 绑定前把要绑的Directory都建OK:源Directory不存在时 PRoot 会往Standard错误写一句警告,
+     * 而Standard错误并进了命令Output,Model会看到。SkillsDirectory还没同步时就是空Directory。
      */
     fun ensureBindSources(workspace: File) {
         for (d in listOf(workspace, skills, tmp, mcpCache)) d.mkdirs()
@@ -74,8 +74,8 @@ class SandboxDirs internal constructor(
     }
 
     /**
-     * 还没有 [home] 时建出来:根文件系统里原有的 /root 整个搬过去(同一分区改名,只搬这一次),原处留一个空目录作挂载点。
-     * 搬不动就保留原状、不挡命令:[home] 不存在时 [ProcRunner.argv] 不绑,命令照旧用根文件系统里的 /root。
+     * None yet [home] 时建出来:根Files系统里原有的 /root 整个搬过去(同一分区Rename chat,只搬这一次),原处留一个空Directory作挂载点。
+     * 搬不动就保留原状", "不挡命令:[home] 不存在时 [ProcRunner.argv] 不绑,命令照旧用根Files系统里的 /root。
      */
     internal fun ensureHome() {
         if (Files.isDirectory(home.toPath(), LinkOption.NOFOLLOW_LINKS) || !rootfs.isDirectory) return
@@ -88,7 +88,7 @@ class SandboxDirs internal constructor(
                 Files.createDirectory(home.toPath())
             }
         } catch (_: IOException) {
-            // 并发的另一条命令先搬了,或者搬不动:都按当时盘上的样子走
+            // 并发的另一条命令先搬了,or者搬不动:都按当时盘Up的Look走
         }
     }
 
@@ -99,7 +99,7 @@ class SandboxDirs internal constructor(
 
     private fun conversationDirName(id: String): String =
         if (SAFE_ID.matches(id)) "c-$id"
-        else "h-" + MessageDigest.getInstance("SHA-256").digest(id.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
+        else "h-" + MessageDigest.getInstance("SHA-256").digest(id.toByteArray()).joinToString(" ") { "%02x".format(it) }.take(32)
 
     private companion object {
         val SAFE_ID = Regex("^[A-Za-z0-9_-]{1,100}$")

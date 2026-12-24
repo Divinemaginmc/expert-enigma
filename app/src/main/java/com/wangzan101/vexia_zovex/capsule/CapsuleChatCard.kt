@@ -66,8 +66,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * 对话卡片:那个对话的来回在中间滚;要你回答、同意时按钮固定在来回下面,再下面是输入框和「回到 Vexia Zovex」。
- * 不带任务时是空闲卡片(标题栏能切新对话)。空闲时「教 Vexia Zovex」收在输入栏上方的箭头里,默认不展开。
+ * Conversations卡片:那个Conversations的来回在Medium间滚;要YouAnswer", "Approve时按钮固定在来回Down面,再Down面是Input框和「回到 Vexia Zovex」。
+ * Don’t send任务时是空闲卡片(Title栏能切New chat)。空闲时「教 Vexia Zovex」收在Input栏Up方的Arrow里,Default不Expand。
  */
 @Composable
 internal fun ChatCard(
@@ -83,21 +83,21 @@ internal fun ChatCard(
             actions, handle,
         )
         Box(Modifier.padding(top = 8.dp).weight(1f).fillMaxWidth()) {
-            // 换了对话(空闲卡片切到新对话)时从那个对话的最新一问重新读起
+            // Use了Conversations(空闲卡片切到New chat)时从那个Conversations的最New一问重New读起
             if (thread != null) key(card.target) { ThreadList(thread, card.conversationId, actions) }
         }
         if (r != null) Pinned(card.content, r.run.key, actions)
         QueuedLine(queuedCount, onQueued)
         if (r == null) TeachShelf(actions::teach, actions::voiceChat)
         input()
-        // 那件在等手机座位时回到占着手机的那个对话
+        // 那件在等Phone座位时回到占着Phone的那个Conversations
         FooterLinks(actions, card.target?.let { id -> CardCopy.BACK_TO_VEXIA_ZOVEX to { actions.openVexiaZovex(r?.run?.state?.jumpTarget(id) ?: id) } })
     }
 }
 
 /**
- * 空闲卡片输入栏正上方的「教 Vexia Zovex」:默认只留一个箭头,点开才出现入口,再点收起。
- * 收起时箭头朝上,展开时朝下。学习中的浮层不走这里。
+ * 空闲卡片Input栏正Up方的「教 Vexia Zovex」:Default只留一个Arrow,点开才出现入口,再点Collapse。
+ * Collapse时Arrow朝Up,Expand时朝Down。学习Medium的浮层不走这里。
  */
 @Composable
 private fun TeachShelf(onTeach: () -> Unit, onVoiceChat: () -> Unit) {
@@ -131,8 +131,8 @@ private fun TeachShelf(onTeach: () -> Unit, onVoiceChat: () -> Unit) {
 }
 
 /**
- * 卡片最底下一行:[primary](「查看过程」「回到 Vexia Zovex」;空闲卡片还没有对话时没有)和灰色的「关闭悬浮胶囊」。
- * 右上角的 × 只是收起;想让胶囊不再出现的人在这里关,不用去找设置。
+ * 卡片最底Down一行:[primary](「See how it went」「回到 Vexia Zovex」;空闲卡片None yetConversations时None)和灰色的「Turn off capsule」。
+ * RightUp角的 × 只是Collapse;Think让胶囊不再出现的人在这里关,None去找Settings。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -154,8 +154,8 @@ internal fun FooterLinks(actions: CardActions, primary: Pair<String, () -> Unit>
 }
 
 /**
- * 对话的来回(旧的在上):打开时最新那句你说的话停在顶上;滚到顶往前多加载几轮,列表按每条的 key 停在原处;
- * 往下长的字只在你本来就在底部时跟着往下(同对话页);来了新的一问时滚到它。[footer] 排在最后一条后面。
+ * Conversations的来回(旧的在Up):Open时最New那句YouSpeak的话停在顶Up;滚到顶往前多加载几轮,列表按每条的 key 停在原处;
+ * 往Down长的字只在You本来就在底部时跟着往Down(同Conversations页);来了New的一问时滚到它。[footer] 排在Last一条后面。
  */
 @Composable
 internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: CardActions, footer: (@Composable () -> Unit)? = null) {
@@ -190,7 +190,7 @@ internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: Ca
         state.scrollToItem(thread.anchor)
         following = !state.canScrollForward
     }
-    // 回答按 Markdown 排版(流式时在后台解析),排好了高度才变:按条数和最后一条排出来的高度跟,不按字数
+    // Answer按 Markdown 排版(流式时在Background解析),排OK了High度才变:按条数和Last一条排出来的High度跟,不按字数
     LaunchedEffect(state) {
         snapshotFlow {
             val info = state.layoutInfo
@@ -207,7 +207,7 @@ internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: Ca
         LazyColumn(Modifier.testTag("capsule-thread").fillMaxSize().hazeSource(haze), state = state) {
             items(thread.items, key = { it.key }) { item ->
                 when (item) {
-                    // 带着屏幕的那句:缩略图和「你此刻的屏幕 · App · 时刻」,附言另起一个气泡
+                    // 带着屏幕的那句:缩略图和「Your screen right now · App · 时刻」,附言另起一个气泡
                     is ThreadItem.User -> BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp), contentAlignment = Alignment.CenterEnd) {
                         val maxWidth = maxWidth
                         Column(horizontalAlignment = Alignment.End) {
@@ -218,7 +218,7 @@ internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: Ca
                                     style = Body, color = c.onAccent,
                                 )
                             }
-                            // 插的话的去向(已收到、已加入、下一件事)
+                            // 插的话的去向(已收到", "已加入", "Down一件事)
                             item.note?.let { Text(it, Modifier.padding(top = 2.dp, end = 4.dp), style = Sub, color = c.ink3) }
                         }
                     }
@@ -226,17 +226,17 @@ internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: Ca
                         item.text, Modifier.padding(bottom = 4.dp), style = Sub,
                         color = if (item.kind.needsYou) c.warn else c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
-                    // 表格、代码块在自己那块里左右滑,不撑宽卡片;链接另开任务打开,浮层里也能点
+                    // 表格", "代码块在自己那块里LeftRight滑,不撑宽卡片;链接另开任务Open,浮层里也能点
                     is ThreadItem.Answer -> if (!item.cut) {
                         MarkdownText(item.text, Body.copy(color = c.ink), Modifier.fillMaxWidth().padding(bottom = 8.dp), streaming = item.streaming)
                     } else Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-                        // 被插话打断的那段:淡色,下面一行小字(和对话页同一句话)
+                        // 被插话打断的那段:淡色,Down面一行Small字(和Conversations页同一句话)
                         MarkdownText(item.text, Body.copy(color = c.ink2), Modifier.fillMaxWidth(), streaming = false)
                         Text(tr(R.string.steer_interrupted_reply), Modifier.padding(top = 2.dp), style = Sub, color = c.ink3)
                     }
                 }
             }
-            // 接在来回后面的一段(浏览器页面板里此刻的步骤):紧跟着最后一条,跟到底部时一起往下
+            // 接在来回后面的一段(Browser页面板里此刻的步骤):紧跟着Last一条,跟到底部时一起往Down
             footer?.let { f -> item(FOOTER_KEY) { f() } }
         }
         ScrollToBottomButton(
@@ -266,8 +266,8 @@ internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: Ca
 
 private const val FOOTER_KEY = "thread-footer"
 
-/** 卡片来回里截图缩略图的宽。 */
+/** 卡片来回里Screenshot缩略图的宽。 */
 private val ThreadThumbWidth = 78.dp
 
-/** 跟到底部时滚到最后一条再往下这么多像素,由列表夹到真正的底。 */
+/** 跟到底部时滚到Last一条再往Down这么多像素,由列表夹到真正的底。 */
 private const val END_OFFSET = 1_000_000

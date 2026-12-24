@@ -5,11 +5,11 @@ import kotlin.math.min
 import kotlin.random.Random
 
 /**
- * 网页鼠标([com.wangzan101.vexia_zovex.core.cap.web.cdp.InputPacing])和手机手势([com.wangzan101.vexia_zovex.core.cap.phone.GesturePacing])
- * 共用的节奏原件:区间里有界地随机取值、略带弧度的二次贝塞尔、两头慢中间快的缓动。
+ * Web鼠标([com.wangzan101.vexia_zovex.core.cap.web.cdp.InputPacing])和Phone手势([com.wangzan101.vexia_zovex.core.cap.phone.GesturePacing])
+ * 共用的节奏原件:区间里有界地随机取Value", "略带弧度的二次贝塞尔", "两头慢Medium间Fast的缓动。
  */
 object Pace {
-    /** [r] 里随机取一个(含两端);区间只有一个值时就是它。 */
+    /** [r] 里随机取一个(含两端);区间只有一个Value时就是它。 */
     fun pick(random: Random, r: LongRange): Long = if (r.first >= r.last) r.first else random.nextLong(r.first, r.last + 1)
 
     /** [r] 里随机取一个整数(含两端)。 */
@@ -19,7 +19,7 @@ object Pace {
     fun bow(random: Random, dist: Double, fraction: Double, maxPx: Double): Double =
         min(dist * fraction, maxPx) * random.nextDouble(-1.0, 1.0)
 
-    /** 二次贝塞尔的控制点:[from]、[to] 连线的中点沿法线偏 [bow]。两点重合时就是中点。 */
+    /** 二次贝塞尔的控制点:[from]", "[to] 连线的Medium点沿法线偏 [bow]。两点重合时就是Medium点。 */
     fun control(from: Pair<Double, Double>, to: Pair<Double, Double>, bow: Double): Pair<Double, Double> {
         val (x0, y0) = from
         val (x1, y1) = to
@@ -35,6 +35,6 @@ object Pace {
             (u * u * from.second + 2 * u * t * control.second + t * t * to.second)
     }
 
-    /** 两头慢中间快(smoothstep):0→0,1→1,两端速度为 0。 */
+    /** 两头慢Medium间Fast(smoothstep):0→0,1→1,两端速度为 0。 */
     fun ease(t: Double) = t * t * (3 - 2 * t)
 }

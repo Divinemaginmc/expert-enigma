@@ -12,7 +12,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.TimeZone
 
-/** 日历事件直接读写;原来的 phone_add_calendar_event(打开填好的新建页)照旧在。 */
+/** 日历事件直接读写;原来的 phone_add_calendar_event(Open填OKNew页)照旧在。 */
 internal class CalendarData(private val context: Context) {
     private val resolver = context.contentResolver
 

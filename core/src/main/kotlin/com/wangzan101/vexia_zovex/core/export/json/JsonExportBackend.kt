@@ -17,7 +17,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** 机器可读的导出;块类型和字段名保持稳定英文,不随界面语言变化。 */
+/** 机器可读的Export;块类型和字段名保持稳定英文,不随界面Language变化。 */
 class JsonExportBackend : ExportBackend {
     override val extension = "json"
 

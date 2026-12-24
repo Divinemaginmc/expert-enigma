@@ -79,8 +79,8 @@ internal fun PlanDatePickerDialog(initial: LocalDate, onDismiss: () -> Unit, onP
 }
 
 /**
- * 钟点选择:滚轮。小时制跟系统设置([use24Hour] 由调用方按 `DateFormat.is24HourFormat` 传入),这里不另给开关;
- * 12 小时制的上午/下午用界面语言的写法,放在小时前还是后也跟语言。数字顺序固定从左到右(钟点在 RTL 语言里也这么写)。
+ * 钟点Choose:滚轮。Small时制跟系统Settings([use24Hour] 由Calls方按 `DateFormat.is24HourFormat` 传入),这里不另给开关;
+ * 12 Small时制的Up午/Down午用界面Language的写法,放在Small时前还是后也跟Language。数字顺序固定从Left到Right(钟点在 RTL Language里也这么写)。
  */
 @Composable
 internal fun PlanTimePickerDialog(
@@ -149,7 +149,7 @@ private fun Colon() {
     Text(":", style = VexiaZovexType.Title, color = VexiaZovexTheme.colors.ink3, modifier = Modifier.padding(horizontal = 6.dp))
 }
 
-/** 每格 48dp:既是滚轮的行高,也是点按一格的最小触控尺寸。 */
+/** 每格 48dp:既是滚轮的行High,也是点按一格的最Small触控尺寸。 */
 private val WheelItem = 48.dp
 
 @Composable
@@ -174,7 +174,7 @@ private fun LabelWheel(
     val selected by remember(labels.size, itemPx) {
         derivedStateOf { (scroll.value.toFloat() / itemPx).roundToInt().coerceIn(0, last) }
     }
-    // 松手后吸附到最近的一格
+    // 松手后吸附到Recent的一格
     LaunchedEffect(scroll, itemPx, labels.size) {
         snapshotFlow { scroll.isScrollInProgress }.collect { scrolling ->
             if (!scrolling) {

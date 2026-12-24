@@ -15,7 +15,7 @@ class TriagePlannerTest {
 
     private fun snap(vararg r: NoticeRecord) = NoticeInbox.Snapshot(r.toList(), 0, 0, 0)
 
-    /** 这些用例按每个 App 每天 10 个名额写的(默认是 [TriagePlanner.SURFACE_CAP_PER_APP])。 */
+    /** 这些用例按每个 App Daily 10 个名额写的(Default是 [TriagePlanner.SURFACE_CAP_PER_APP])。 */
     private fun planner() = TriagePlanner(zone = { ZoneOffset.UTC }, surfaceCap = 10)
 
     private val send = { pkg: String -> TriagePlan.Send(pkg) }
@@ -44,7 +44,7 @@ class TriagePlannerTest {
         assertEquals("先到点的先发", send("b"), TriagePlanner.decide(true, false, true, old, now))
     }
 
-    // ---- 状态 ----
+    // ---- Status ----
 
     @Test fun batchesArePerAppAndAtMostEight() {
         val p = planner()
@@ -74,14 +74,14 @@ class TriagePlannerTest {
         // 别的 App 不受影响
         p.begin("com.b").let { batch -> p.finish(batch.associate { it.record.key to surface }, t0) }
         assertEquals(surface, (p.mark(b[0]) as TriageMark.Done).verdict)
-        // 第二天重新算
+        // 第二天重New算
         val next = rec("a99", "com.a", t0 + day)
         p.sync(snap(*(a + b + next).toTypedArray()), t0 + day)
         p.begin("com.a").let { batch -> p.finish(batch.associate { it.record.key to surface }, t0 + day) }
         assertEquals(surface, (p.mark(next) as TriageMark.Done).verdict)
     }
 
-    // 上限按会话(通知键)算,不按判定的次数:同一个键冷却后又判成值得提醒,不再占一个名额
+    // Up限按会话(Notifications键)算,不按判定的次数:同一个键冷却后又判成Worth a look,不再占一个名额
     @Test fun surfaceCapCountsDistinctKeysNotVerdicts() {
         val p = planner()
         val chat = rec("chat", "com.a", t0)
@@ -91,37 +91,37 @@ class TriagePlannerTest {
             assertEquals("第 ${i + 1} 次", surface, (p.mark(chat.copy(postedAtMs = at)) as TriageMark.Done).verdict)
             at += TriagePlanner.SURFACE_COOLDOWN_MS + 1
         }
-        // 另外 9 个会话还有名额(这个键只占了 1 个),第 10 个没有
+        // 另外 9 个会话还有名额(这个键只占了 1 个),第 10 个None
         val others = (1..10).map { rec("o$it", "com.a", at + it) }
         // judge 每次只留这一条在收件箱里:结果当场取
         val verdicts = others.map { judge(p, it, surface, at); (p.mark(it) as TriageMark.Done).verdict }
         assertEquals(9, verdicts.count { it == surface })
         assertEquals(TriageNote.SurfaceCapped, verdicts.last().note)
-        // 已经算过的键到了上限也照样能提醒
+        // 已经算过的键到了Up限也照样能提醒
         judge(p, chat.copy(postedAtMs = at + 100), surface, at + 100)
         assertEquals(surface, (p.mark(chat.copy(postedAtMs = at + 100)) as TriageMark.Done).verdict)
     }
 
-    // 从收件箱里没了(用户处理掉、结果被清掉)又出现的同一个键,当天不再占第二个名额;计数熬过结果清理,过了午夜重来
+    // 从收件箱里没了(User处理掉", "结果被清掉)又出现的同一个键,当天不再占第二个名额;计数熬过结果Clear,过了午夜重来
     @Test fun aKeyThatComesBackTheSameDayKeepsItsOneSlot() {
         val p = planner()
         val keys = (1..10).map { rec("k$it", "com.a", t0 + it) }
         keys.forEach { judge(p, it, surface, t0) }
         p.sync(snap(), t0 + 1)
         assertTrue(p.marks().isEmpty())
-        // 回来的 k1 还是它那个名额;新的键没有名额了
+        // 回来的 k1 还是它那个名额;New的键None名额了
         val back = keys.first().copy(postedAtMs = t0 + 1_000)
         judge(p, back, surface, t0 + 1_000)
         assertEquals(surface, (p.mark(back) as TriageMark.Done).verdict)
         val fresh = rec("new", "com.a", t0 + 2_000)
         judge(p, fresh, surface, t0 + 2_000)
         assertEquals(TriageNote.SurfaceCapped, (p.mark(fresh) as TriageMark.Done).verdict.note)
-        // clear()(关掉判定再打开)也不重置当天的计数
+        // clear()(关掉判定再Open)也不Reset当天的计数
         p.clear()
         val fresh2 = rec("new2", "com.a", t0 + 3_000)
         judge(p, fresh2, surface, t0 + 3_000)
         assertEquals(TriageNote.SurfaceCapped, (p.mark(fresh2) as TriageMark.Done).verdict.note)
-        // 本地时间过了午夜:重新算
+        // 本地Time过了午夜:重New算
         val tomorrow = (t0 / day + 1) * day
         val fresh3 = rec("new3", "com.a", tomorrow)
         judge(p, fresh3, surface, tomorrow)
@@ -134,13 +134,13 @@ class TriagePlannerTest {
         p.sync(snap(r), t0)
         p.begin("com.a")
         assertTrue(p.pending().isEmpty())
-        // 请求期间收件箱有变化(锁屏前后照常 sync)
+        // 请求期间收件箱Changed a little(锁屏前后照常 sync)
         p.sync(snap(r), t0 + 1_000)
         p.abort()
         assertEquals(listOf(r), p.pending())
         assertNull(p.mark(r))
         assertEquals(TriageCounts(pending = 1), p.counts())
-        // 解锁后不用再等:它的计时起点还在
+        // 解锁后None再等:它的计时起点还在
         assertEquals(TriagePlan.Send("com.a"), p.plan(true, false, true, t0 + TriagePlanner.WINDOW_MS))
     }
 
@@ -156,10 +156,10 @@ class TriagePlannerTest {
         val later = t0 + 3_600_000
         assertEquals(1, p.retryFailed(later))
         p.sync(snap(r), later)
-        assertEquals("再试一次不用再等凑批", TriagePlan.Send("com.a"), p.plan(true, false, true, later))
+        assertEquals("Try againNone再等凑批", TriagePlan.Send("com.a"), p.plan(true, false, true, later))
         p.begin("com.a")
         p.fail(t0)
-        assertTrue("再失败就又是失败,不会自己再发", p.mark(r) is TriageMark.Failed)
+        assertTrue("再Error就又是Error,不会自己再发", p.mark(r) is TriageMark.Failed)
         assertEquals(TriagePlan.Idle(TriagePlan.Why.Nothing), p.plan(true, false, true, later + day / 2))
     }
 
@@ -168,7 +168,7 @@ class TriagePlannerTest {
         val v1 = rec("k", "com.a", t0)
         p.sync(snap(v1), t0)
         p.begin("com.a")
-        // 请求期间同一条通知更新了:结果记在发出去的那次上,新内容先冷却,不马上再判
+        // 请求期间同一条NotificationsUpdate了:结果记在Send去的那次Up,NewContent先冷却,不马Up再判
         val v2 = v1.copy(postedAtMs = t0 + 5)
         p.sync(snap(v2), t0 + 5)
         p.finish(mapOf("k" to remember), t0 + 6)
@@ -194,10 +194,10 @@ class TriagePlannerTest {
         p.sync(snap(v2), t0 + 5)
         p.finish(mapOf("k" to surface), t0 + 6)
         p.sync(snap(v2), t0 + 6)
-        // 结果记在发出去的那次上,对不上新的发出时间:提醒出不来
+        // 结果记在Send去的那次Up,对不UpNew的SendTime:提醒出不来
         assertEquals(TriageMark.Done(t0, surface), p.marks()["k"])
         assertEquals(0, NoticeHints().apply { sync(listOf(v2), p.marks(), triageOn = true) }.state.value.unseen)
-        // 所以不按「已经标出来了」冷却 30 分钟,和忽略、记下一样 2 分钟后再判新内容
+        // 所以不按「已经标出来了」冷却 30 分钟,和Ignore", "Remember一样 2 分钟后再判NewContent
         val at = t0 + 6 + min(2)
         assertEquals(TriagePlan.WaitUntil(at), p.plan(true, false, true, t0 + 6))
         assertEquals(TriagePlan.WaitUntil(at + W), p.plan(true, false, true, at))
@@ -215,7 +215,7 @@ class TriagePlannerTest {
     private fun min(n: Long) = n * 60_000L
     private val W = TriagePlanner.WINDOW_MS
 
-    /** 把 [r] 当一批发出去并判成 [v],判定时间 [at]。 */
+    /** 把 [r] 当一批Send去并判成 [v],判定Time [at]。 */
     private fun judge(p: TriagePlanner, r: NoticeRecord, v: TriageVerdict, at: Long) {
         p.sync(snap(r), at)
         assertEquals(listOf(TriageItem(r)), p.begin(r.packageName).map { it.copy(history = emptyList()) })
@@ -230,11 +230,11 @@ class TriagePlannerTest {
         assertEquals(TriagePlan.Idle(TriagePlan.Why.Nothing), p.plan(true, false, true, t0))
         val v2 = v1.copy(postedAtMs = t0 + 20_000)
         p.sync(snap(v2), t0 + 20_000)
-        assertTrue("更新不马上待判定", p.pending().isEmpty())
+        assertTrue("Update不马Up待判定", p.pending().isEmpty())
         assertEquals(TriageCounts(cooling = 1), p.counts())
         assertEquals("只等冷却到点", TriagePlan.WaitUntil(t0 + min(2)), p.plan(true, false, true, t0 + 20_000))
         assertEquals(TriagePlan.WaitUntil(t0 + min(2)), p.plan(true, false, true, t0 + min(2) - 1))
-        // 正好到点:待判定,从到点起照常凑批
+        // 正OK到点:待判定,从到点起照常凑批
         assertEquals(TriagePlan.WaitUntil(t0 + min(2) + W), p.plan(true, false, true, t0 + min(2)))
         assertEquals(listOf(v2), p.pending())
         assertEquals(TriageCounts(pending = 1), p.counts())
@@ -271,7 +271,7 @@ class TriagePlannerTest {
         assertEquals(min(30), TriagePlanner.cooldownMs(TriageDecision.Surface, 1))
         assertEquals(min(30), TriagePlanner.cooldownMs(TriageDecision.Surface, 3))
         assertEquals(min(2), TriagePlanner.cooldownMs(TriageDecision.Ignore, 1))
-        // 值得提醒:30 分钟
+        // Worth a look:30 分钟
         val q = planner()
         val s1 = rec("s", "com.b", t0)
         judge(q, s1, surface, t0)
@@ -287,10 +287,10 @@ class TriagePlannerTest {
         p.sync(snap(r), t0 + 1)
         assertEquals(TriagePlan.WaitUntil(t0 + min(2) + W), p.plan(true, false, true, t0 + min(2)))
         judge(p, r, remember, t0 + min(2) + W)
-        // 用户点开或划掉了:收件箱里没了
+        // User点开or划掉了:收件箱里没了
         p.sync(snap(), t0 + min(3))
         assertTrue(p.marks().isEmpty())
-        // 同一个键又来了:是新的一条,照常凑批,之后的冷却又从 2 分钟起
+        // 同一个键又来了:是New的一条,照常凑批,之后的冷却又从 2 分钟起
         val again = r.copy(postedAtMs = t0 + min(4))
         p.sync(snap(again), t0 + min(4))
         assertEquals(listOf(again), p.pending())
@@ -299,7 +299,7 @@ class TriagePlannerTest {
         judge(p, again, remember, at)
         p.sync(snap(again.copy(postedAtMs = at + 1)), at + 1)
         assertEquals(TriagePlan.WaitUntil(at + min(2)), p.plan(true, false, true, at + 1))
-        // 清空也一样
+        // Clear也一样
         p.clear()
         p.sync(snap(again.copy(postedAtMs = at + 2)), at + 2)
         assertEquals(TriagePlan.WaitUntil(at + 2 + TriagePlanner.WINDOW_MS), p.plan(true, false, true, at + 2))
@@ -310,7 +310,7 @@ class TriagePlannerTest {
         val k = rec("k", "com.a", t0)
         judge(p, k, remember, t0)
         val k2 = k.copy(postedAtMs = t0 + 1)
-        // 冷却 t0+2min 到点;别的 App 的新通知在冷却快到点时才来,凑批晚于冷却
+        // 冷却 t0+2min 到点;别的 App 的NewNotifications在冷却Fast到点时才来,凑批晚于冷却
         val other = rec("o", "com.b", t0 + min(2) - 5_000)
         p.sync(snap(k2, other), t0 + min(2) - 5_000)
         assertEquals(TriagePlan.WaitUntil(t0 + min(2)), p.plan(true, false, true, t0 + min(2) - 5_000))
@@ -330,10 +330,10 @@ class TriagePlannerTest {
         p.sync(snap(k2), t0 + 1)
         assertEquals(TriagePlan.Idle(TriagePlan.Why.Locked), p.plan(false, false, true, t0 + 1))
         assertEquals(TriagePlan.Idle(TriagePlan.Why.Locked), p.plan(false, false, true, t0 + min(60)))
-        // 预算用完、有任务在跑时也不为冷却计时
+        // 预算用完", "有任务在跑时也不为冷却计时
         assertEquals(TriagePlan.Idle(TriagePlan.Why.BudgetUsedUp), p.plan(true, false, false, t0 + 1))
         assertEquals(TriagePlan.Idle(TriagePlan.Why.Busy), p.plan(true, true, true, t0 + 1))
-        // 解锁时冷却早已到点:马上发
+        // 解锁时冷却早已到点:马Up发
         assertEquals(TriagePlan.Send("com.a"), p.plan(true, false, true, t0 + min(60)))
     }
 
@@ -351,7 +351,7 @@ class TriagePlannerTest {
         p.sync(snap(k2), at)
         assertTrue(p.mark(k2) is TriageMark.Failed)
         assertEquals(TriageCounts(failed = 1), p.counts())
-        // 再试一次不用等冷却;成功后是第二次判定:冷却 5 分钟(失败那次不算)
+        // Try againNone等冷却;OK后是第二次判定:冷却 5 分钟(Error那次不算)
         assertEquals(1, p.retryFailed(at + 10))
         p.sync(snap(k2), at + 10)
         assertEquals(TriagePlan.Send("com.a"), p.plan(true, false, true, at + 10))
@@ -361,7 +361,7 @@ class TriagePlannerTest {
         assertEquals(TriagePlan.WaitUntil(at + 10 + min(5)), p.plan(true, false, true, at + 11))
     }
 
-    /** 把 [r] 当一批发出去,失败在 [at]。 */
+    /** 把 [r] 当一批Send去,Error在 [at]。 */
     private fun failAt(p: TriagePlanner, r: NoticeRecord, at: Long) {
         p.sync(snap(r), at)
         assertEquals(listOf(r.key), p.begin(r.packageName).map { it.record.key })
@@ -373,14 +373,14 @@ class TriagePlannerTest {
         val p = planner()
         val k = rec("k", "com.a", t0)
         failAt(p, k, t0)
-        // 没有新内容:一直是失败,不自动重试
+        // NoneNewContent:一直是Error,不AutomaticRetry
         assertEquals(TriagePlan.Idle(TriagePlan.Why.Nothing), p.plan(true, false, true, t0 + day / 2))
         val q = planner()
         failAt(q, k, t0)
         val k2 = k.copy(postedAtMs = t0 + 1)
         q.sync(snap(k2), t0 + 1)
-        assertTrue("停着期间的更新不待判定", q.pending().isEmpty())
-        assertEquals("界面上还是失败", TriageCounts(failed = 1), q.counts())
+        assertTrue("停着期间的Update不待判定", q.pending().isEmpty())
+        assertEquals("界面Up还是Error", TriageCounts(failed = 1), q.counts())
         assertTrue(q.marks()["k"] is TriageMark.Failed)
         assertEquals(TriagePlan.WaitUntil(t0 + min(2)), q.plan(true, false, true, t0 + 1))
         assertEquals(TriagePlan.Idle(TriagePlan.Why.Locked), q.plan(false, false, true, t0 + 1))
@@ -404,7 +404,7 @@ class TriagePlannerTest {
             assertEquals(TriagePlan.Send("com.a"), p.plan(true, false, true, at))
         }
         assertEquals(listOf(min(2), min(5), min(15), min(30), min(30)), holds)
-        // 判成功一次:失败次数清零,之后按判定冷却(第一次判定,2 分钟)
+        // 判OK一次:Error次数清零,之后按判定冷却(第一次判定,2 分钟)
         judge(p, r, remember, at)
         r = r.copy(postedAtMs = r.postedAtMs + 1)
         p.sync(snap(r), at + 1)
@@ -425,14 +425,14 @@ class TriagePlannerTest {
         p.sync(snap(k2), t0 + 1)
         assertEquals(1, p.retryFailed(t0 + 2))
         p.sync(snap(k2), t0 + 2)
-        assertEquals("马上发", TriagePlan.Send("com.a"), p.plan(true, false, true, t0 + 2))
+        assertEquals("马Up发", TriagePlan.Send("com.a"), p.plan(true, false, true, t0 + 2))
         p.begin("com.a")
         p.fail(t0 + 2)
         p.sync(snap(k2), t0 + 2)
         assertEquals(TriageCounts(failed = 1), p.counts())
         val k3 = k.copy(postedAtMs = t0 + 3)
         p.sync(snap(k3), t0 + 3)
-        assertEquals("第二次失败:停 5 分钟", TriagePlan.WaitUntil(t0 + 2 + min(5)), p.plan(true, false, true, t0 + 3))
+        assertEquals("第二次Error:停 5 分钟", TriagePlan.WaitUntil(t0 + 2 + min(5)), p.plan(true, false, true, t0 + 3))
     }
 
     @Test fun removalForgetsTheFailureHold() {
@@ -446,10 +446,10 @@ class TriagePlannerTest {
         assertTrue(p.marks().isEmpty())
         val again = k.copy(postedAtMs = t0 + min(4))
         p.sync(snap(again), t0 + min(4))
-        assertEquals("新的一条:照常凑批", listOf(again), p.pending())
+        assertEquals("New的一条:照常凑批", listOf(again), p.pending())
         failAt(p, again, t0 + min(5))
         p.sync(snap(again.copy(postedAtMs = t0 + min(5) + 1)), t0 + min(5) + 1)
-        assertEquals("失败次数从头算", TriagePlan.WaitUntil(t0 + min(7)), p.plan(true, false, true, t0 + min(5) + 1))
+        assertEquals("Error次数从头算", TriagePlan.WaitUntil(t0 + min(7)), p.plan(true, false, true, t0 + min(5) + 1))
     }
 
     @Test fun newKeyIsJudgedWhileAnotherKeyOfTheAppIsHeld() {
@@ -504,9 +504,9 @@ class TriagePlannerTest {
         val t = TriageTarget("p1", "Provider", "m1")
         val c = TriageConsent.of(t)
         assertTrue(c.covers(t))
-        assertTrue("改名不算换", c.covers(t.copy(providerName = "Renamed")))
-        assertTrue("换模型不用重新同意", c.covers(t.copy(model = "m2")))
-        assertTrue("换服务商不用重新同意", c.covers(t.copy(providerId = "p2")))
+        assertTrue("Rename chat不算Use", c.covers(t.copy(providerName = "Renamed")))
+        assertTrue("Change modelNone重NewApprove", c.covers(t.copy(model = "m2")))
+        assertTrue("UseProvidersNone重NewApprove", c.covers(t.copy(providerId = "p2")))
         assertFalse(c.covers(null))
         assertEquals(TriageGate.Off, TriageGate.of(false, c, t))
         assertEquals(TriageGate.NoModel, TriageGate.of(true, c, null))

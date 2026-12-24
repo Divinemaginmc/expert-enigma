@@ -15,11 +15,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** 接管要用到的设备能力与 Agent 动作;由任务服务按当前任务实现。任务编号无效时为 -1。 */
+/** 接管要用到的DeviceCapabilities与 Agent 动作;由任务Server按Current任务实现。任务编号None效时为 -1。 */
 interface TakeoverPort {
-    /** Agent 虚拟屏最上面的任务。 */
+    /** Agent Virtual display最Up面的任务。 */
     suspend fun agentTopTask(): Int
-    /** launch_app 打开的那个任务与包。 */
+    /** launch_app Open的那个任务与Package。 */
     suspend fun targetTask(): Int
     fun targetPackage(): String?
     suspend fun packageOf(taskId: Int): String?
@@ -27,40 +27,40 @@ interface TakeoverPort {
     suspend fun displayOf(taskId: Int): Int
     suspend fun moveToMain(taskId: Int): Boolean
     suspend fun moveBack(taskId: Int): Boolean
-    /** 挪回目标 App。旧任务已消失时按同一份 App 恢复,恢复不了抛 [TargetAppRestoreFailed]。 */
+    /** 挪回目标 App。旧任务已消失时按同一份 App Restore,Restore不了抛 [TargetAppRestoreFailed]。 */
     suspend fun restoreTarget(): Boolean
-    /** 开或关该 App 的声音。 */
+    /** 开or关该 App 的Sound。 */
     fun setSound(packageName: String, on: Boolean)
-    /** 用户明确恢复声音;实现要连同本次任务的自动静音规则一起更新。 */
+    /** User明确Turn sound back on;实现要连同本次任务的AutomaticMute规则一起Update。 */
     fun unmute(packageName: String) = setSound(packageName, true)
-    /** 用户明确再静上;实现不走自动静音的判定(显式意图优先),并连同本次任务的自动静音规则一起更新。 */
+    /** User明确再静Up;实现不走AutomaticMute的判定(显式意图优先),并连同本次任务的AutomaticMute规则一起Update。 */
     fun muteAgain(packageName: String) = setSound(packageName, false)
-    /** 开始数用户在主屏上对该包的操作;App 交到用户手上时调用。 */
+    /** From数User在主屏Up对该Package的Actions;App 交到User手Up时Calls。 */
     fun watchInput(packageName: String)
-    /** 此刻数到的操作和所在页面;没在数时为 null。 */
+    /** 此刻数到的Actions和所在页面;没在数时为 null。 */
     suspend fun handoverActivity(): HandoverActivity?
     fun stopWatching()
-    /** 把接管的结局交还 Agent 循环。 */
+    /** 把接管的结局Hand back Agent 循环。 */
     suspend fun resume(result: HandBack)
     fun cancel()
 
     /**
-     * 当前界面是网页时,把当前标签(同一个页面)拿到主屏给用户:成功 true,失败 false;不是网页界面为 null,走挪任务的老路。
-     * [key] 是这次等待的编号,网页接管界面上的按钮带着它。
+     * Current界面是Web时,把Current标签(同一个页面)拿到主屏给User:OK true,Error false;不是Web界面为 null,走挪任务的老路。
+     * [key] 是这次Wait的编号,Web接管界面Up的按钮带着它。
      */
     suspend fun showWeb(reason: String, key: Int): Boolean? = null
 
-    /** 把网页标签放回后台,返回接管期间的操作次数和页面标题;[loggedIn] 时把当前网站记为「用户登录过」。 */
+    /** 把Web标签放回Background,Back接管期间的Actions次数和页面Title;[loggedIn] 时把Current网站记为「UserSign in过」。 */
     suspend fun returnWeb(loggedIn: Boolean): HandoverActivity? = null
 
-    /** 主屏上的网页界面此刻被占着(设置页的网站登录开着):[showWeb] 失败时据此告诉用户「先把那边弄完」而不是「挪动失败」。 */
+    /** 主屏Up的Web界面此刻被占着(Settings页的网站Sign in开着):[showWeb] Error时据此告诉User「先把那边弄完」而不是「挪动Error」。 */
     fun webBusy(): Boolean = false
 }
 
 /**
- * 主屏一次只交一个 App 给用户:几个任务同时请求接管时按先后排队,只有排在最前的能「我来处理」。
- * 排队的是各任务的 [Takeover];[changes] 每次进出队都变,任务服务据此重画通知。
- * 排在后面的不计等待时限,排到最前时才开始计时(见 [Takeover.reachedFront])。
+ * 主屏一次只交一个 App 给User:几个任务同时请求接管时按先后Queue,只有排在最前的能「I’ll handle it」。
+ * Queue的是各任务的 [Takeover];[changes] 每次进出队都变,任务Server据此RedrawNotifications。
+ * 排在后面的不计Wait时限,排到最前时才From计时(见 [Takeover.reachedFront])。
  */
 class TakeoverQueue {
     private val waiting = mutableListOf<Takeover>()
@@ -84,10 +84,10 @@ class TakeoverQueue {
     /** 不在队里的(没在等接管)也算最前:它不会挡别人,也不被别人挡。 */
     @Synchronized fun isFirst(owner: Any): Boolean = waiting.indexOfFirst { it === owner } <= 0
 
-    /** [owner] 前面还有几个任务在等用户处理;不在队里为 -1。 */
+    /** [owner] 前面还有几个任务在等User处理;不在队里为 -1。 */
     @Synchronized fun ahead(owner: Any): Int = waiting.indexOfFirst { it === owner }
 
-    /** 排在 [owner] 后面还有几个任务等用户处理。 */
+    /** 排在 [owner] 后面还有几个任务等User处理。 */
     @Synchronized fun behind(owner: Any): Int {
         val i = waiting.indexOfFirst { it === owner }
         return if (i < 0) 0 else waiting.size - 1 - i
@@ -95,12 +95,12 @@ class TakeoverQueue {
 }
 
 /**
- * 接管的状态机:Agent 请求接管 → 等待 →「我来处理」把虚拟屏最上面的任务挪到主屏 →
- * 「处理好了」/「我自己做完了」挪回并交还 Agent;「跳过」不处理直接交还(App 在主屏就先挪回);
- * 任何时候都可「取消任务」,取消时 App 留在原处。
- * 没人点「我来处理」时保留任务和现场,每隔 [TAKEOVER_WAIT_TIMEOUT_MS] 提醒一次,不把等待变成失败;
- * 接手之后不再计时。计时跑在 [scope] 上,[now] 量接手时长;测试换成虚拟时间。
- * 给了 [queue] 时和其他任务的接管排队,排在后面的不能「我来处理」。
+ * 接管的Status机:Agent 请求接管 → Wait →「I’ll handle it」把Virtual display最Up面的任务挪到主屏 →
+ * 「Done」/「I did it myself」挪回并Hand back Agent;「Skipped」不处理直接Hand back(App 在主屏就先挪回);
+ * 任何时候都可「Cancel task」,Cancel时 App 留在原处。
+ * 没人点「I’ll handle it」时保留任务和现场,每隔 [TAKEOVER_WAIT_TIMEOUT_MS] 提醒一次,不把Wait变成Error;
+ * 接手之后不再计时。计时跑在 [scope] Up,[now] 量接手时长;TestUse成虚拟Time。
+ * 给了 [queue] 时和Other任务的接管Queue,排在后面的不能「I’ll handle it」。
  */
 class Takeover(
     private val port: TakeoverPort,
@@ -115,22 +115,22 @@ class Takeover(
     private val _stage = MutableStateFlow(Stage.None)
     val stage: StateFlow<Stage> = _stage.asStateFlow()
     private val _problem = MutableStateFlow<Problem?>(null)
-    /** 最近一次挪动失败的原因,下一次成功后清空。 */
+    /** Recent一次挪动Error的原因,Down一次OK后Clear。 */
     val problem: StateFlow<Problem?> = _problem.asStateFlow()
 
-    /** App 在用户手上(主屏):这时它不在虚拟屏上是有意的,不算「被用户拿走」。 */
+    /** App 在User手Up(主屏):这时它不在Virtual displayUp是有意的,不算「被User拿走」。 */
     val handedOver: Boolean get() = _stage.value == Stage.HandedOver
 
     private val mutex = Mutex()
-    /** 当前这次等待,和已经交还的那次;同一个状态在循环往下走之前被再次发布时不能重新进入等待。 */
+    /** Current这次Wait,和已经Hand back的那次;同一个Status在循环往Down走之前被再次发布时不能重New进入Wait。 */
     @Volatile private var current: TaskState.WaitingTakeover? = null
     @Volatile private var answered: TaskState.WaitingTakeover? = null
-    /** 第几次等待;通知按钮带着它,点到的若是上一次等待遗留的就不算数。 */
+    /** 第几次Wait;Notifications按钮带着它,点到的若是Up一次Wait遗留的就不算数。 */
     @Volatile var waitKey = 0
         private set
-    /** 交到用户手上的是网页标签(不是挪到主屏的任务)。 */
+    /** 交到User手Up的是Web标签(不是挪到主屏的任务)。 */
     private var handedWeb = false
-    /** 挪到主屏的任务和它的包。 */
+    /** 挪到主屏的任务和它的Package。 */
     private var handed = -1
     private var handedPackage: String? = null
     private var handedAt = 0L
@@ -144,10 +144,10 @@ class Takeover(
                 waitKey++
                 _problem.value = null
                 _stage.value = Stage.Waiting
-                // 排在别的任务的接管后面时先不计时:用户还没空看它
+                // 排在别的任务的接管后面时先不计时:User还没空看它
                 if (queue == null || queue.isFirst(this)) armTimer(state)
             }
-            // 等待接管时循环停在那里,不会发布别的状态;发布了别的就是交还后往下走了,或任务结束了
+            // Wait接管时循环停在那里,不会发布别的Status;发布了别的就是Hand back后往Down走了,or任务Until了
             else -> {
                 stopTimer()
                 if (_stage.value == Stage.HandedOver) port.stopWatching()
@@ -163,13 +163,13 @@ class Takeover(
         }
     }
 
-    /** 「我来处理」。 */
+    /** 「I’ll handle it」。 */
     suspend fun handOver(key: Int? = null): Boolean = mutex.withLock {
         if (_stage.value != Stage.Waiting || !keyMatches(key)) return false
         if (queue != null && !queue.isFirst(this)) return false
-        // 先标记再挪:轮询「被挪走」的监视器可能在挪动刚完成时就看到
+        // 先Mark再挪:轮询「被挪走」的监视器可能在挪动刚Done时就看到
         _stage.value = Stage.HandedOver
-        // 网页界面:把同一个标签拿到眼前,不挪任务、不动声音
+        // Web界面:把同一个标签拿到眼前,不挪任务", "不动Sound
         when (port.showWeb(current?.reason ?: "other", waitKey)) {
             true -> {
                 handedWeb = true
@@ -185,7 +185,7 @@ class Takeover(
             }
             null -> Unit
         }
-        // 挪虚拟屏最上面的任务:App 常把登录、付款页开在另一个任务里
+        // 挪Virtual display最Up面的任务:App 常把Sign in", "Pay页开在另一个任务里
         val id = port.agentTopTask().takeIf { it >= 0 } ?: port.targetTask()
         if (id >= 0) {
             if (!port.moveToMain(id)) {
@@ -206,15 +206,15 @@ class Takeover(
         true
     }
 
-    /** 「处理好了」:Agent 先读屏核实再继续。 */
+    /** 「Done」:Agent 先Reading the screen核实再Resume。 */
     suspend fun handBack(key: Int? = null): Boolean = giveBack(HandBack(HandBackOutcome.complete), key)
 
-    /** 「我自己做完了」:Agent 不再操作,只核实结果并结束。 */
+    /** 「I did it myself」:Agent 不再Actions,只核实结果并Until。 */
     suspend fun finishedMyself(key: Int? = null): Boolean = giveBack(HandBack(HandBackOutcome.complete, userFinished = true), key)
 
     /**
-     * 浮层恢复声音只接管真正交到用户手上的 App;等待接管、网页接管或没有目标包都返回 false,
-     * 让调用方走普通手机音频路径。返回 true 表示这条接管路径已处理,不代表 shell 写操作一定成功。
+     * 浮层Turn sound back on只接管真正交到User手Up的 App;Wait接管", "Web接管orNone目标Package都Back false,
+     * 让Calls方走普通PhoneAudio路径。Back true 表示这条接管路径Handled,不代表 shell 写Actions一定OK。
      */
     @Synchronized
     fun unmute(): Boolean {
@@ -224,7 +224,7 @@ class Takeover(
         return true
     }
 
-    /** 浮层把声音再静回去;条件与路由同 [unmute]。 */
+    /** 浮层把Sound再静回去;条件与路由同 [unmute]。 */
     @Synchronized
     fun muteBack(): Boolean {
         if (_stage.value != Stage.HandedOver || handedWeb) return false
@@ -233,15 +233,15 @@ class Takeover(
         return true
     }
 
-    /** 交到用户手上(不是网页)的那个包;其余状态为 null。浮层的声音开关据此取键。 */
+    /** 交到User手Up(不是Web)的那个Package;其余Status为 null。浮层的Sound开关据此取键。 */
     val handedOverPackage: String? get() = handedPackage.takeIf { _stage.value == Stage.HandedOver && !handedWeb }
 
-    /** 「跳过」:不处理,告诉 Agent 没有发生交回;App 若在主屏先挪回,挪不回就保持原状。 */
+    /** 「Skipped」:不处理,告诉 Agent None发生交回;App 若在主屏先挪回,挪不回就保持原状。 */
     suspend fun skip(key: Int? = null): Boolean = giveBack(HandBack(HandBackOutcome.skipped), key)
 
     /**
-     * 网页接管界面上按了系统返回键 =「先放着」:标签放回后台,任务回到等待接管(通知还在,可以再点「我来处理」),
-     * 等待会重新按间隔提醒。只在已经接手时有效。
+     * Web接管界面Up按了系统Back键 =「先放着」:标签放回Background,任务回到Wait接管(Notifications还在,可以再点「I’ll handle it」),
+     * Wait会重New按Interval提醒。只在已经接手时有效。
      */
     suspend fun putAside(key: Int? = null): Boolean = mutex.withLock {
         if (_stage.value != Stage.HandedOver || !handedWeb || !keyMatches(key)) return false
@@ -252,7 +252,7 @@ class Takeover(
         true
     }
 
-    /** 「取消任务」:App 若在主屏就留在主屏,不从用户眼前抽走;网页标签则放回后台(任务的标签随后关掉)。 */
+    /** 「Cancel task」:App 若在主屏就留在主屏,不从User眼前抽走;Web标签则放回Background(任务的标签随后关掉)。 */
     suspend fun cancel() = mutex.withLock {
         stopTimer()
         if (handedWeb) {
@@ -268,7 +268,7 @@ class Takeover(
         port.cancel()
     }
 
-    /** 没带 key(应用内按钮)总是认;带了的必须是当前这次等待。 */
+    /** 没带 key(Apply内按钮)总是认;带了的必须是Current这次Wait。 */
     private fun keyMatches(key: Int?) = key == null || key == waitKey
 
     private suspend fun giveBack(result: HandBack, key: Int?): Boolean = mutex.withLock {
@@ -280,7 +280,7 @@ class Takeover(
         if (from == Stage.None) return false
         var result = given
         if (from == Stage.HandedOver && handedWeb) {
-            // 交回(完成或我自己做完了)都算用户在这个网站上登录过;跳过则不算
+            // 交回(DoneorI did it myself)都算User在这个网站UpSign in过;Skipped则不算
             val done = result.outcome == HandBackOutcome.complete
             val activity = port.returnWeb(loggedIn = done)
             if (done) result = result.copy(durationMs = now() - handedAt, inputCount = activity?.inputCount, stoppedAt = activity?.stoppedAt, url = activity?.url)
@@ -291,7 +291,7 @@ class Takeover(
                 val activity = port.handoverActivity()
                 result = result.copy(durationMs = now() - handedAt, inputCount = activity?.inputCount, stoppedAt = activity?.stoppedAt)
             }
-            // 交出去的其他页面可能办完就关掉了;launch_app 的目标即使换了任务编号也要恢复
+            // 交出去的Other页面可能办完就关掉了;launch_app 的目标即使Use了任务编号也要Restore
             val target = port.targetTask()
             if (handed >= 0 && handed != target && port.displayOf(handed) == MAIN_DISPLAY && !port.moveBack(handed)) {
                 _problem.value = Problem.MoveBackFailed
@@ -319,7 +319,7 @@ class Takeover(
         return true
     }
 
-    /** 前面的接管处理完,轮到这一个:从现在起按间隔提醒。 */
+    /** 前面的接管处理完,轮到这一个:从Now起按Interval提醒。 */
     internal fun reachedFront() {
         val waiting = current
         if (_stage.value == Stage.Waiting && waiting != null && timer == null) armTimer(waiting)
@@ -331,7 +331,7 @@ class Takeover(
             while (true) {
                 delay(TAKEOVER_WAIT_TIMEOUT_MS)
                 val waiting = mutex.withLock {
-                    // 已经接手、交还或换成了下一次等待时不再提醒。
+                    // 已经接手", "Hand backorUse成了Down一次Wait时不再提醒。
                     _stage.value == Stage.Waiting && current === state
                 }
                 if (!waiting) break
@@ -347,7 +347,7 @@ class Takeover(
 
     companion object {
         private const val MAIN_DISPLAY = 0
-        /** 还没点「我来处理」时重复提醒的间隔;接手之后不提醒,任务不会因等待而失败。 */
+        /** 还没点「I’ll handle it」时重复提醒的Interval;接手之后不提醒,任务不会因Wait而Error。 */
         const val TAKEOVER_WAIT_TIMEOUT_MS = 15 * 60_000L
     }
 }

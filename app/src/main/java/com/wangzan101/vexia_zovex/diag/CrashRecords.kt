@@ -4,10 +4,10 @@ import java.io.File
 import java.time.Instant
 
 /**
- * `files/crash/` 下的崩溃记录:一次崩溃一个文件 `<毫秒时间>-<类别>.txt`,最多留 [MAX_FILES] 个。
- * 来源有两处:进程里没接住的异常(全局 handler 当场写),和系统记下的上次进程怎么退出的(ANR、native 崩溃、低内存被杀,
- * 启动时补记;[importExits] 按时间记到哪了,同一次退出只记一次)。
- * 同一份记录也用来数「短时间里连着崩」([inCrashLoop]):连着崩时启动不自动拉起渠道、主动能力这些后台活。
+ * `files/crash/` Down的崩溃Records:一次崩溃一个Files `<毫秒Time>-<类别>.txt`,最多留 [MAX_FILES] 个。
+ * Source有两处:进程里没接住的异常(全局 handler 当场写),和系统Remember的Up次进程怎么退出的(ANR", "native 崩溃", "Low内存被杀,
+ * 启动时补记;[importExits] 按Time记到哪了,同一次退出只记一次)。
+ * 同一份Records也用来数「短Time里连着崩」([inCrashLoop]):连着崩时启动不Automatic拉起渠道", "主动Capabilities这些Background活。
  */
 class CrashRecords(private val dir: File, private val clock: () -> Long = System::currentTimeMillis) {
 
@@ -15,13 +15,13 @@ class CrashRecords(private val dir: File, private val clock: () -> Long = System
         Crash("crash", true),
         Anr("anr", true),
         Native("native", true),
-        /** 系统内存紧被杀:不是 Vexia Zovex 自己出错,只记下来,不算连着崩。 */
+        /** 系统内存紧被杀:不是 Vexia Zovex 自己Error,只Remember来,不算连着崩。 */
         LowMemory("lowmemory", false),
     }
 
     data class Entry(val atMs: Long, val kind: Kind, val process: String, val headline: String, val file: File)
 
-    /** 系统记下的一次进程退出(只收要记的几类);[trace] 读得到时是 ANR 当时的线程堆栈。 */
+    /** 系统Remember的一次进程退出(只收要记的几类);[trace] 读得到时是 ANR 当时的线程堆栈。 */
     data class Exit(val atMs: Long, val kind: Kind, val process: String, val description: String, val details: String, val trace: () -> String? = { null })
 
     fun record(kind: Kind, atMs: Long, process: String, headline: String, body: String): File? = runCatching {
@@ -35,20 +35,20 @@ class CrashRecords(private val dir: File, private val clock: () -> Long = System
         f
     }.getOrNull()
 
-    /** 没接住的异常:类名和消息(加上最里层的原因)作一行标题,整段堆栈作正文。 */
+    /** 没接住的异常:类名和Messages(加Up最里层的原因)作一行Title,整段堆栈作正文。 */
     fun recordUncaught(thread: Thread, error: Throwable, process: String): File? =
         record(Kind.Crash, clock(), process, headline(error), "thread: ${thread.name}\n\n${error.stackTraceToString()}")
 
-    /** 新的在前。 */
+    /** New的在前。 */
     fun list(): List<Entry> = files().mapNotNull(::parse).sortedByDescending { it.atMs }
 
-    /** 最近 [LOOP_WINDOW_MS] 里算作出错的崩溃到了 [LOOP_THRESHOLD] 次。 */
+    /** Recent [LOOP_WINDOW_MS] 里算作Error的崩溃到了 [LOOP_THRESHOLD] 次。 */
     fun inCrashLoop(): Boolean {
         val now = clock()
         return list().count { it.kind.countsAsLoop && now - it.atMs in 0..LOOP_WINDOW_MS } >= LOOP_THRESHOLD
     }
 
-    /** 把系统记下的退出补进记录:只记上次补到的时间之后的,补完把时间往前推。返回新记了几条。 */
+    /** 把系统Remember的退出补进Records:只记Up次补到的Time之后的,补完把Time往前推。BackNew记了几条。 */
     fun importExits(exits: List<Exit>): Int {
         if (exits.isEmpty()) return 0
         val mark = File(dir, SEEN_FILE)
@@ -91,7 +91,7 @@ class CrashRecords(private val dir: File, private val clock: () -> Long = System
         fun headline(error: Throwable): String {
             val root = generateSequence(error) { it.cause.takeIf { c -> c !== it } }.take(20).last()
             fun one(t: Throwable) = t.javaClass.name + (t.message?.lineSequence()?.firstOrNull()?.let { ": $it" }.orEmpty())
-            return one(error) + if (root !== error) " (caused by ${one(root)})" else ""
+            return one(error) + if (root !== error) " (caused by ${one(root)})" else " "
         }
     }
 }

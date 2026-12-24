@@ -32,7 +32,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
-/** 服务管理与自定义页面的 UI 冒烟:页面渲染出关键动作,不依赖真实网络。 */
+/** Server管理与Custom页面的 UI 冒烟:页面渲染出关键动作,不依赖真实网络。 */
 @RunWith(AndroidJUnit4::class)
 class McpManageScreenTest {
     @get:Rule val compose = createComposeRule()
@@ -86,7 +86,7 @@ class McpManageScreenTest {
 
     @Test fun manageScreenHidesCredentialsForCustomStdioServer() {
         val store = McpServerStore(tmp.root, TrivialCipher(), OkHttpClient())
-        val config = store.add(McpServerConfig(name = "Local Tool", url = "", transport = "stdio", command = "npx demo-mcp")).getOrThrow()
+        val config = store.add(McpServerConfig(name = "Local Tool", url = " ", transport = "stdio", command = "npx demo-mcp")).getOrThrow()
         val connector = McpConnectorState(store, McpCatalog.Empty, CoroutineScope(Dispatchers.Unconfined))
         compose.setContent { McpServerManageScreen(store, connector, config, onEdit = {}, onDeleted = {}, onBack = {}) }
 
@@ -133,7 +133,7 @@ class McpManageScreenTest {
             auth = "fields",
             endpoint = "https://example.com/mcp",
             fields = listOf(
-                McpPresetField("api_key", McpCopy(mapOf("en" to "API Key")), secret = true, required = true, target = "header", name = "X-Api-Key"),
+                McpPresetField("api_key", McpCopy(mapOf("en" to "API key")), secret = true, required = true, target = "header", name = "X-Api-Key"),
                 McpPresetField("api_secret", McpCopy(mapOf("en" to "API Secret")), secret = true, required = true, target = "header", name = "X-Api-Secret"),
             ),
             officialSource = "https://example.com/docs",
@@ -149,7 +149,7 @@ class McpManageScreenTest {
         compose.setContent { McpServerManageScreen(store, connector, saved, onEdit = {}, onDeleted = {}, onBack = {}) }
 
         compose.onNodeWithText("Replace credentials").performClick()
-        compose.onNodeWithText("API Key").assertIsDisplayed()
+        compose.onNodeWithText("API key").assertIsDisplayed()
         compose.onNodeWithText("API Secret").assertIsDisplayed()
         compose.onNodeWithText("Leave a field blank to keep the current value.").assertIsDisplayed()
         compose.onNodeWithText("Save").assertIsNotEnabled()

@@ -8,12 +8,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 背景图片:取色认得出主色、认得出灰图;取出的强调色和遮罩下的文字都看得清。 */
+/** Background image:取色认得出主色", "认得出灰图;取出的Accent color和遮罩Down的Text都看得清。 */
 class SkinAccentTest {
     private fun argb(r: Int, g: Int, b: Int, a: Int = 255) = (a shl 24) or (r shl 16) or (g shl 8) or b
     private fun fill(n: Int, color: Int) = IntArray(n) { color }
 
-    /** 色相在圆上的距离。 */
+    /** 色相在圆Up的距离。 */
     private fun hueDistance(a: Float, b: Float): Float = minOf(Math.floorMod((a - b).toInt(), 360), Math.floorMod((b - a).toInt(), 360)).toFloat()
 
     @Test fun findsTheMainColor() {
@@ -51,7 +51,7 @@ class SkinAccentTest {
     }
 
     @Test fun textStaysReadableOverAnyImageAtTheLightestScrim() {
-        // 最坏的图:纯白或纯黑。遮罩最淡时,正文对比度 ≥ 4.5,次要文字 ≥ 3
+        // 最坏的图:纯白or纯黑。遮罩最淡时,正文对比度 ≥ 4.5,次要Text ≥ 3
         val alpha = SkinSpec.MIN_SCRIM / 100f
         for (c in listOf(LightColors, DarkColors)) {
             for (image in listOf(Color.White, Color.Black)) {
@@ -68,7 +68,7 @@ class SkinAccentTest {
         assertEquals(0f, SkinSpec().focus)
     }
 
-    /** [top] 以透明度 [alpha] 盖在 [under] 上(按 sRGB 分量混合,和安卓画出来的一样)。 */
+    /** [top] 以透明度 [alpha] 盖在 [under] Up(按 sRGB 分量混合,和安卓画出来的一样)。 */
     private fun over(top: Color, alpha: Float, under: Color) = Color(
         red = top.red * alpha + under.red * (1 - alpha),
         green = top.green * alpha + under.green * (1 - alpha),

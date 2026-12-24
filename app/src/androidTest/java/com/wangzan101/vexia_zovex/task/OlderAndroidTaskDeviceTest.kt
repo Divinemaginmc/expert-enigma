@@ -20,7 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
 
-/** 安卓 11:不操作手机的任务不需要内置助手和无障碍服务。 */
+/** 安卓 11:不ActionsPhone的任务不需要Built-in helper和Accessibility service。 */
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = 30, maxSdkVersion = 30)
 class OlderAndroidTaskDeviceTest {
@@ -72,7 +72,7 @@ class OlderAndroidTaskDeviceTest {
     @Test
     fun phoneControlReportsVersionRequirementAndTaskCanContinue() {
         start("Open Android settings")
-        model.feed("phone_launch_app", """{"package":"com.android.settings"}""")
+        model.feed("phone_launch_app", " ""{"package":"com.android.settings"}" "")
         val result = model.awaitCall().messages.last().toString()
         assertTrue(result, "phone_unavailable" in result)
         assertTrue(result, TaskService.TOO_OLD in result)

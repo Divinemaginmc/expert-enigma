@@ -14,20 +14,20 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
- * 在后台准备运行环境:App 启动时、Vexia Zovex 升级后、重置后、任务要用而还没准备好时,也补装升级时没装完的包。
- * 对用户不可见,只在准备期间有一条低优先级的中性通知([SandboxForeground])。
+ * 在Background setupRuntime:App 启动时", "Vexia Zovex 升级后", "Reset后", "任务要用而还没准备OK时,也补装升级时没装完的Package。
+ * 对User不可见,只在准备期间有一条Low优先级的Medium性Notifications([SandboxForeground])。
  */
 object RuntimePreparer {
     private const val TAG = "RuntimePreparer"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var job: Job? = null
-    /** 这个进程里准备失败过:App 启动时不再自动重试,任务要用时([ensure] 的 retryFailed)才再试。 */
+    /** 这个进程里准备Error过:App 启动时不再AutomaticRetry,任务要Time taken([ensure] 的 retryFailed)才再试。 */
     @Volatile private var failed = false
 
-    /** 正在进行的准备;没有为 null。 */
+    /** 正在进行的准备;None为 null。 */
     val current: Job? get() = job?.takeIf { it.isActive }
 
-    /** 需要准备就开始,返回这次准备(已在准备就返回那一个);不需要返回 null。 */
+    /** 需要准备就From,Back这次准备(已在准备就Back那一个);不需要Back null。 */
     @Synchronized
     fun ensure(context: Context, retryFailed: Boolean = false): Job? {
         current?.let { return it }
@@ -50,7 +50,7 @@ object RuntimePreparer {
             }
         }
         job = j
-        // 前台服务让进程在准备期间不被回收,并显示中性通知;后台时系统不让启动前台服务,就只在进程里准备
+        // 前台Server让进程在准备期间不被回收,并ShowMedium性Notifications;Background时系统不让启动前台Server,就只在进程里准备
         try {
             SandboxForeground.start(app)
         } catch (e: Exception) {
@@ -59,7 +59,7 @@ object RuntimePreparer {
         return j
     }
 
-    /** 导入备份后关闭 Vexia Zovex 时调:取消解包并撤掉准备通知;进度文件仍由安装器按原子写入规则保留,下次打开可重新准备。 */
+    /** Import backup后Turn off Vexia Zovex 时调:CancelUnpacking并撤掉准备Notifications;进度Files仍由安装器按原子写入规则保留,Down次Open可重New准备。 */
     @Synchronized
     fun stop(context: Context) {
         job?.cancel()
@@ -67,7 +67,7 @@ object RuntimePreparer {
         context.applicationContext.stopService(Intent(context.applicationContext, SandboxService::class.java))
     }
 
-    /** 要不要准备:没装、版本过期、出过错,或者联网后需要重装软件包。 */
+    /** 要不要准备:没装", "Versions过期", "出过错,or者Go online后需要重装软件Package。 */
     internal fun needsWork(
         status: SandboxStatus, installed: String?, bundled: String, skipBroken: Boolean, pendingPackages: Boolean = false,
     ): Boolean = when (status) {

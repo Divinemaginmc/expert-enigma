@@ -14,7 +14,7 @@ class TaskRecoveryTest {
         override fun setMode(packageName: String, mode: String): Boolean { modes[packageName] = mode; return true }
     }
 
-    // Review Focus 5:两个任务各自静音了自己的 App,进程被杀;下次启动两份记录都要恢复
+    // Review Focus 5:两个任务各自Mute了自己的 App,进程被杀;Down次启动两份Records都要Restore
     @Test fun restoresAllMutedPackagesOfAllRuns() {
         val audio = FakeAudio(mutableMapOf("settings.app" to "allow", "clock.app" to "default"))
         val a = MemoryMarker()
@@ -29,7 +29,7 @@ class TaskRecoveryTest {
         assertNull(b.saved)
     }
 
-    // 第二个任务开工时的恢复不能动还在跑的第一个任务的静音
+    // 第二个任务开工时的Restore不能动还在跑的第一个任务的Mute
     @Test fun leavesLiveRunsAlone() {
         val audio = FakeAudio(mutableMapOf("settings.app" to "allow"))
         val a = MemoryMarker()
@@ -78,28 +78,28 @@ class TaskRecoveryTest {
         override fun decrypt(data: ByteArray) = encrypt(data)
     }
 
-    // Focus 5 的剪贴板一半:Vexia Zovex 借着剪贴板粘贴时被杀,下次启动把用户原来的文字还回去;留底是加密的,用完即删
+    // Focus 5 的Clipboard一半:Vexia Zovex 借着ClipboardPaste时被杀,Down次启动把User原来的Text还回去;留底是加密的,用完即删
     @Test fun restoresClipboardFromEncryptedBackupAfterKill() {
         var stored: String? = null
         val backup = ClipBackup({ stored }, { stored = it }, XorCipher())
-        backup.save("用户原来的文字", "Vexia Zovex 要粘贴的")
-        assertFalse(stored!!.contains("用户原来的文字"))
+        backup.save("User原来的Text", "Vexia Zovex 要Paste的")
+        assertFalse(stored!!.contains("User原来的Text"))
 
         val restored = mutableListOf<Pair<String, String>>()
         assertTrue(TaskRecovery.restoreClip(ClipBackup({ stored }, { stored = it }, XorCipher())) { o, u ->
             restored += o to u
             true
         })
-        assertEquals(listOf("用户原来的文字" to "Vexia Zovex 要粘贴的"), restored)
+        assertEquals(listOf("User原来的Text" to "Vexia Zovex 要Paste的"), restored)
         assertNull(stored)
-        // 没有留底就什么也不做
+        // None留底就什么也不做
         assertTrue(TaskRecovery.restoreClip(backup) { _, _ -> error("nothing to restore") })
     }
 
     @Test fun unreadableClipboardKeepsTheEncryptedBackupForAnotherAttempt() {
         var stored: String? = null
         val backup = ClipBackup({ stored }, { stored = it }, XorCipher())
-        backup.save("用户原来的文字", "Vexia Zovex 要粘贴的")
+        backup.save("User原来的Text", "Vexia Zovex 要Paste的")
         assertFalse(TaskRecovery.restoreClip(backup) { _, _ -> false })
         assertTrue(stored != null)
         assertTrue(TaskRecovery.restoreClip(backup) { _, _ -> true })

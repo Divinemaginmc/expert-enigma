@@ -40,7 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** 对话里一轮下面画的一项：存好的小应用一张卡片，写进去的一批一行。 */
+/** Conversations里一轮Down面画的一项：存OKMini apps一张卡片，写进去的一批一行。 */
 internal sealed interface MiniAppChatItem {
     val id: String
     val name: String
@@ -50,8 +50,8 @@ internal sealed interface MiniAppChatItem {
 }
 
 /**
- * 一轮里记下的几件事([MiniAppMark])拼成要画的几项,按第一次出现的先后:同一个小应用存了几次只画一张卡片
- * (名字用最后一次存的),写进去的每一批一行,同一批不重复。
+ * 一轮里Remember的几件事([MiniAppMark])拼成要画的几项,按第一次出现的先后:同一个Mini apps存了几次只画一张卡片
+ * (Name用Last一次存的),写进去的每一批一行,同一批不重复。
  */
 internal fun miniAppChatItems(marks: List<MiniAppMark>): List<MiniAppChatItem> {
     val lastName = marks.filter { it.batch == null }.associate { it.id to it.name }
@@ -65,8 +65,8 @@ internal fun miniAppChatItems(marks: List<MiniAppMark>): List<MiniAppChatItem> {
 }
 
 /**
- * 回答下面的小应用卡片(设计稿 §8.4):`miniapp_save` 存好的画成一张卡片(图标、名字,点了打开);`miniapp_run` 写进去的
- * 画成「已记进<名字> · 撤销」一行,点名字打开,点撤销在后台撤掉那一批,撤掉后换成「已撤销」,不能再点。
+ * AnswerDown面的Mini apps卡片(设计稿 §8.4):`miniapp_save` 存OK画成一张卡片(图标", "Name,点了Open);`miniapp_run` 写进去的
+ * 画成「已记进<Name> · Undo」一行,点NameOpen,点Undo在Background撤掉那一批,撤掉后Use成「Undone」,不能再点。
  */
 @Composable
 fun MiniAppCards(marks: List<MiniAppMark>) {
@@ -108,7 +108,7 @@ private fun WroteLine(item: MiniAppChatItem.Wrote) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val text = stringResource(R.string.miniapp_chat_wrote, item.name)
-    // 撤掉了(这次打开对话里点的)就不再给撤销;重开对话后再点,端口回「已经撤销过」时同样换成「已撤销」
+    // 撤掉了(这次Open chat里点的)就不再给Undo;重开Conversations后再点,Port回「已经Undo过」时同样Use成「Undone」
     var undone by rememberSaveable(item.id, item.batch) { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     Row(
@@ -145,6 +145,6 @@ private fun WroteLine(item: MiniAppChatItem.Wrote) {
     }
 }
 
-/** 撤销的结果算不算「已撤销」:撤掉了,或者之前已经撤过(别处撤的、重开对话后再点的)。 */
+/** Undo的结果算不算「Undone」:撤掉了,or者之前已经撤过(别处撤的", "重开Conversations后再点的)。 */
 internal fun undoneBy(r: ActionResult?): Boolean =
     r is ActionResult.Wrote || (r is ActionResult.Rejected && r.code == "already_undone")

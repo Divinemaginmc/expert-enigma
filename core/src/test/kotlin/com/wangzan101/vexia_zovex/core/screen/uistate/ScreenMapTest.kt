@@ -14,7 +14,7 @@ import org.junit.Test
 class ScreenMapTest {
     private fun screen(nodes: List<UiTreeNode>) = ScreenSnapshot(
         "p1", "com.example", listOf(
-            UiElement("@e1", "Button", "", 200, 150, listOf(100, 100, 300, 200), null, true, false, false),
+            UiElement("@e1", "Button", " ", 200, 150, listOf(100, 100, 300, 200), null, true, false, false),
         ), 1080, 2400, windows = listOf(
             UiWindowTree(7, "application", 1, null, "com.example", true, true, nodes),
         ),
@@ -22,11 +22,11 @@ class ScreenMapTest {
 
     @Test fun observationAddsLinkWhileKeepingOriginalTreeAndOcr() = runTest {
         val tree = listOf(UiTreeNode("Button", listOf(100, 100, 300, 200), ref = "@e1", clickable = true,
-            children = listOf(UiTreeNode("TextView", listOf(140, 125, 260, 170), text = "提示"))))
+            children = listOf(UiTreeNode("TextView", listOf(140, 125, 260, 170), text = "Notes"))))
         val source = screen(tree)
         val port = object : ScreenPort by FakeScreen() {
             override suspend fun snapshot() = source
-            override suspend fun readVisibleText() = listOf(VisibleTextLine("搜索", listOf(150, 130, 250, 165)))
+            override suspend fun readVisibleText() = listOf(VisibleTextLine("Search", listOf(150, 130, 250, 165)))
         }
         val result = toolDispatcher(port).executeRead(Part.ToolCall("o", "phone_observe", "{}"))
         val content = result.content
@@ -34,7 +34,7 @@ class ScreenMapTest {
         assertEquals("w7/0", link["treePath"]!!.jsonPrimitive.content)
         assertEquals("@e1", link["ref"]!!.jsonPrimitive.content)
         assertEquals("0", link["ocrIndexes"]!!.jsonArray.single().jsonPrimitive.content)
-        assertEquals("搜索", content["visibleText"]!!.jsonArray.single().jsonObject["text"]!!.jsonPrimitive.content)
+        assertEquals("Search", content["visibleText"]!!.jsonArray.single().jsonObject["text"]!!.jsonPrimitive.content)
         val button = content["tree"]!!.jsonArray.single().jsonObject["nodes"]!!.jsonArray.single().jsonObject
         assertEquals(link["ref"], button["ref"])
         assertEquals("TextView", button["children"]!!.jsonArray.single().jsonObject["role"]!!.jsonPrimitive.content)
@@ -43,13 +43,13 @@ class ScreenMapTest {
     @Test fun ocrPathFollowsFoldedTree() {
         val tree = listOf(UiTreeNode("FrameLayout", listOf(0, 0, 999, 999), resourceId = "android:id/content", children = listOf(
             UiTreeNode("View", listOf(0, 0, 100, 100)),
-            UiTreeNode("TextView", listOf(0, 100, 90, 200), text = "标题"),
+            UiTreeNode("TextView", listOf(0, 100, 90, 200), text = "Title"),
             UiTreeNode("LinearLayout", listOf(0, 0, 999, 300), children = listOf(
                 UiTreeNode("Button", listOf(100, 100, 300, 200), ref = "@e1", clickable = true),
             )),
         )))
         val source = screen(tree)
-        val map = ScreenMap.json(source, listOf(VisibleTextLine("搜索", listOf(150, 130, 250, 165))))!!
+        val map = ScreenMap.json(source, listOf(VisibleTextLine("Search", listOf(150, 130, 250, 165))))!!
         val link = map["ocrToControl"]!!.jsonArray.single().jsonObject
         val group = UiTreeJson.windows(source).single().jsonObject["nodes"]!!.jsonArray.single().jsonObject
         assertEquals("w7/0/1", link["treePath"]!!.jsonPrimitive.content)
@@ -62,7 +62,7 @@ class ScreenMapTest {
             UiTreeNode("Button", listOf(100, 100, 300, 200), ref = "@e1", clickable = true),
             UiTreeNode("Button", listOf(100, 100, 300, 200), ref = "@e2", clickable = true),
         )
-        assertNull(ScreenMap.json(screen(nodes), listOf(VisibleTextLine("搜索", listOf(150, 130, 250, 165)))))
+        assertNull(ScreenMap.json(screen(nodes), listOf(VisibleTextLine("Search", listOf(150, 130, 250, 165)))))
     }
 
     @Test fun distantTextIsNotAssignedToAControl() {
@@ -75,17 +75,17 @@ class ScreenMapTest {
         val overlay = UiWindowTree(8, "system", 2, null, "android", true, true,
             listOf(UiTreeNode("TextView", listOf(100, 100, 300, 200))))
         assertNull(ScreenMap.json(base.copy(windows = base.windows + overlay),
-            listOf(VisibleTextLine("弹窗文字", listOf(150, 130, 250, 165)))))
+            listOf(VisibleTextLine("弹窗Text", listOf(150, 130, 250, 165)))))
     }
 
     @Test fun foldedOverlayStillCoversMoreThanItsOnlyChild() {
         val base = screen(listOf(UiTreeNode("Button", listOf(100, 100, 300, 200), ref = "@e1", clickable = true)))
         val overlay = UiTreeNode("FrameLayout", listOf(0, 0, 999, 999), resourceId = "android:id/content",
-            children = listOf(UiTreeNode("TextView", listOf(0, 0, 100, 50), text = "标题")))
+            children = listOf(UiTreeNode("TextView", listOf(0, 0, 100, 50), text = "Title")))
         val window = UiWindowTree(8, "system", 2, null, "android", true, true, listOf(overlay))
         val source = base.copy(windows = base.windows + window)
         val shown = UiTreeJson.windows(source).last().jsonObject["nodes"]!!.jsonArray.single().jsonObject
         assertEquals("TextView", shown["role"]!!.jsonPrimitive.content)
-        assertNull(ScreenMap.json(source, listOf(VisibleTextLine("弹窗文字", listOf(150, 130, 250, 165)))))
+        assertNull(ScreenMap.json(source, listOf(VisibleTextLine("弹窗Text", listOf(150, 130, 250, 165)))))
     }
 }

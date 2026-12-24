@@ -109,8 +109,8 @@ internal object RegionCopy {
 }
 
 /**
- * 1:1 铺满屏幕的冻结帧。先播一遍框选示例,手指按下就停。
- * 松手以后才出现重画、编辑、完成。编辑里再换马赛克、标记、文字。
+ * 1:1 铺满屏幕的冻结帧。先播一遍框选示例,手指按Down就停。
+ * 松手以后才出现Redraw", "Edit", "Done。Edit里再UseMosaic", "Mark", "Text。
  */
 @Composable
 internal fun RegionCaptureOverlay(
@@ -166,7 +166,7 @@ internal fun RegionCaptureOverlay(
             if (next.stage != RegionStage.Hint) publish(next)
         }
     }
-    // 窗口被系统拆掉时也要结束这次框选,否则 capturing 会一直为真,胶囊再点不开。
+    // 窗口被系统拆掉时也要Until这次框选,否则 capturing 会一直为真,胶囊再点不开。
     DisposableEffect(Unit) {
         onDispose {
             finish(onCancel)
@@ -242,19 +242,19 @@ internal fun RegionCaptureOverlay(
     }
 }
 
-/** 绘制阶段直接读这份状态，手指移动就会重画，不用等下一次手势。 */
+/** 绘制阶段直接读这份Status，手指移动就会Redraw，None等Down一次手势。 */
 private class DrawnFlow(initial: RegionFlow) {
     var flow by mutableStateOf(initial)
 }
 
 private class SizeHolder(var width: Int = 0, var height: Int = 0)
 
-/** 示例时钟。只有读到 [elapsed] 的蒙层会跟着刷新，冻结帧不订阅它。 */
+/** 示例时钟。只有读到 [elapsed] 的蒙层会跟着Refresh，冻结帧不订阅它。 */
 private class HintClock {
     var elapsed by mutableLongStateOf(0L)
 }
 
-/** 稳定引用：拖动时父组合会重组，但这张图的参数没变，绘制会被跳过。 */
+/** 稳定Quoted：拖动时父组合会重组，但这张图的参数没变，绘制会被Skipped。 */
 @Stable
 private class FrozenPhoto(val bitmap: Bitmap)
 
@@ -521,7 +521,7 @@ private fun DrawScope.drawLabel(map: FrameMap, label: RegionMark.Label, selected
     }
     val placeholder = label.text.isEmpty()
     val shown = if (placeholder) {
-        if (editing || selected) RegionCopy.textHint else ""
+        if (editing || selected) RegionCopy.textHint else " "
     } else label.text
     if (shown.isEmpty() && !editing) return
     val font = (labelFontPx(label) * map.scale).coerceAtLeast(1f)
@@ -886,7 +886,7 @@ private fun InPlaceLabel(
     }
 }
 
-/** 马赛克按块平均画在原图上。已完成的笔只在落笔时重算，拖动中只更新新的一块。 */
+/** Mosaic按块平均画在原图Up。Done的笔只在落笔时重算，拖动Medium只UpdateNew的一块。 */
 private class MosaicPlate {
     private var base: IntArray? = null
     private var baked: IntArray? = null

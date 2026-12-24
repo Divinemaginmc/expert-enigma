@@ -18,11 +18,11 @@ internal object TracePayload {
     private const val MASK = "[redacted]"
     private val HIDDEN_TYPES = setOf("reasoning", "reasoning_content", "thinking", "redacted_thinking")
     private val HIDDEN_FIELDS = setOf("encrypted_content", "reasoning_content", "thinking", "signature", "thoughtSignature", "thought_signature")
-    private val headers = Regex("""(?im)\b(?:authorization|proxy-authorization|set-cookie|cookie)\s*:\s*[^\r\n]*""")
-    private val url = Regex("""https?://[^\s"'<>]+""", RegexOption.IGNORE_CASE)
-    private val userInfo = Regex("""(://)[^/?#\s]*@""")
-    private val dataUri = Regex("""(?i)data:[^,\s"']{0,100};base64,[a-z0-9+/=_-]+""")
-    private val assignment = Regex("""(?i)((?:\b(?:password|passwd|token|api[_-]?key|secret|otp|pin|authorization|cookie|session[_-]?id)|密码|口令)\s*[=:：]\s*)[^\s,;&]+""")
+    private val headers = Regex(" ""(?im)\b(?:authorization|proxy-authorization|set-cookie|cookie)\s*:\s*[^\r\n]*" "")
+    private val url = Regex(" ""https?://[^\s"'<>]+" "", RegexOption.IGNORE_CASE)
+    private val userInfo = Regex(" ""(://)[^/?#\s]*@" "")
+    private val dataUri = Regex(" ""(?i)data:[^,\s"']{0,100};base64,[a-z0-9+/=_-]+" "")
+    private val assignment = Regex(" ""(?i)((?:\b(?:password|passwd|token|api[_-]?key|secret|otp|pin|authorization|cookie|session[_-]?id)|Password|口令)\s*[=:：]\s*)[^\s,;&]+" "")
     private val identifier = Regex("[a-zA-Z0-9_.:/-]{1,96}")
 
     private fun scrub(value: String): String {
@@ -77,7 +77,7 @@ internal object TracePayload {
         if (body.length > MAX_BLOCK) {
             val prefix = body.take(MAX_BLOCK)
             val boundary = prefix.lastIndexOfAny(charArrayOf(' ', '\n', '\r', '\t'))
-            return CapturedReply(scrub(if (boundary < 0) "" else prefix.take(boundary)) + "\n[truncated]", "block_size_limit")
+            return CapturedReply(scrub(if (boundary < 0) " " else prefix.take(boundary)) + "\n[truncated]", "block_size_limit")
         }
         return CapturedReply(scrub(body), null)
     }
@@ -98,7 +98,7 @@ internal object TracePayload {
                 // Cut at a boundary so a partial credential cannot evade the redactor.
                 val prefix = v.content.take(MAX_BLOCK)
                 val boundary = prefix.lastIndexOfAny(charArrayOf(' ', '\n', '\r', '\t'))
-                return JsonPrimitive(scrub(if (boundary < 0) "" else prefix.take(boundary)) + "[truncated]")
+                return JsonPrimitive(scrub(if (boundary < 0) " " else prefix.take(boundary)) + "[truncated]")
             }
             if (v is JsonArray) return JsonArray(v.map { clean(it, depth + 1) })
             if (v !is JsonObject) return if (v is JsonPrimitive && v.isString) JsonPrimitive(scrub(v.content)) else v

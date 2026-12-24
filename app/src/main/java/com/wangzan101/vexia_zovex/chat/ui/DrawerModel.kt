@@ -19,7 +19,7 @@ import java.time.format.TextStyle as DateTextStyle
 import java.time.temporal.TemporalAdjusters
 import com.wangzan101.vexia_zovex.i18n.uiLocale
 
-/** 侧栏里的一条对话。[id] 为 null 是还没存进对话列表的当前对话。 */
+/** Sidebar里的一条Conversations。[id] 为 null 是还没存进Conversations列表的CurrentConversations。 */
 data class DrawerConversation(
     val id: String?,
     val title: String,
@@ -27,44 +27,44 @@ data class DrawerConversation(
     val running: Boolean,
     val current: Boolean,
     val enabled: Boolean,
-    /** 最后改动的时间(写在标题右边);还没存进对话列表的为空。 */
-    val time: String = "",
-    /** 置顶了:标题前一个小图钉,长按菜单里是「取消置顶」。 */
+    /** LastChange动的Time(写在TitleRight边);还没存进Conversations列表的为空。 */
+    val time: String = " ",
+    /** Pin了:Title前一个Small图钉,Long-pressingMenu里是「Unpin」。 */
     val pinned: Boolean = false,
-    /** 在浏览器页上对着一页开始的对话:那个网站(主机名),标题后面一个「网页」小标签;不是为 null。 */
+    /** 在Browser页Up对着一页From的Conversations:那个网站(主机名),Title后面一个「Web」Small标签;不是为 null。 */
     val site: String? = null,
-    /** 从另一个对话分支出来的:标题前一个小分支图标。 */
+    /** Branched from another chat出来的:Title前一个Small分支图标。 */
     val branch: Boolean = false,
-    /** 归档了:标题前一个小盒子图标,长按菜单里是「取消归档」。 */
+    /** Archive了:Title前一个Small盒子图标,Long-pressingMenu里是「Unarchive」。 */
     val archived: Boolean = false,
-    /** 已经存进对话列表(有对话文件);还没说过话的草稿为 false,不能归档。 */
+    /** 已经存进Conversations列表(有ConversationsFiles);还没Speak过话的草稿为 false,不能Archive。 */
     val saved: Boolean = true,
-    /** 归档的时间;归档视图里按它分组、算「归档于几天前」。 */
+    /** Archive的Time;Archive视图里按它分组", "算「Archive于几天前」。 */
     val archivedAt: Long? = null,
-    /** 搜索结果命中了正文:打开对话后跳到这条消息;只有标题命中时为 null。 */
+    /** Search results命Medium了正文:Open chat后跳到这条Messages;只有Title命Medium时为 null。 */
     val target: ChatTarget? = null,
-    /** 所属项目分组 id;未归属项目时为 null。 */
+    /** 所属Project分组 id;未归属Project时为 null。 */
     val projectId: String? = null,
-    /** 所属项目分组名称(用于在已归档、搜索和进行中列表里直接标明归属)。 */
+    /** 所属Project分组Name(用于在Archived", "Search和Running列表里直接标明归属)。 */
     val projectName: String? = null,
 )
 
-/** 一次批量归档的结果:归档了几个、几个因为在跑任务或是当前对话没动。 */
+/** 一次批量Archive的结果:Archive了几个", "几个因为在跑任务or是CurrentConversations没动。 */
 data class ArchiveBatch(val archived: Int, val skipped: Int)
 
-/** 刚归档的那一条:底部给几秒钟的「撤销」。 */
+/** 刚Archive的那一条:底部给几秒钟的「Undo」。 */
 data class ArchiveUndo(val id: String, val title: String)
 
-/** 归档视图里的时间段:本周归档的、本月早些时候的、更早的。 */
+/** Archive视图里的Time段:This weekArchive的", "This month早些时候的", "Earlier的。 */
 enum class ArchivePeriod { ThisWeek, ThisMonth, Earlier }
 
-/** 归档视图里的一组。[rows] 保持传进来的顺序(按归档时间倒序)。 */
+/** Archive视图里的一组。[rows] 保持传进来的顺序(按ArchiveTime倒序)。 */
 data class ArchiveGroup(val period: ArchivePeriod, val rows: List<DrawerConversation>)
 
-/** 侧栏里的一个项目分组及其成员对话。 */
+/** Sidebar里的一个Project分组及其MembersConversations。 */
 data class DrawerProjectGroup(val project: Project, val rows: List<DrawerConversation>)
 
-/** 侧栏里的对话分段:进行中、项目分组、置顶、最近。 */
+/** Sidebar里的Conversations分段:Running", "Project分组", "Pin", "Recent。 */
 data class DrawerSections(
     val running: List<DrawerConversation>,
     val recent: List<DrawerConversation>,
@@ -72,7 +72,7 @@ data class DrawerSections(
     val projects: List<DrawerProjectGroup> = emptyList(),
 )
 
-/** 多选范围跟随列表：搜索命中、独立归档列表，或普通侧栏。没有编号的行勾不了。 */
+/** Select范围跟随列表：Search命Medium", "独立Archive列表，or普通Sidebar。None编号的行勾不了。 */
 fun drawerSelectableIds(
     sections: DrawerSections,
     archived: List<DrawerConversation>,
@@ -87,7 +87,7 @@ fun drawerSelectableIds(
     return rows.mapNotNull { it.id }.toSet()
 }
 
-/** 混选已归档和未归档的命中时，只提供适用于全部选中项的删除操作。 */
+/** 混选Archived和Unarchived的命Medium时，只提供适用于All选Medium项的DeleteActions。 */
 internal fun DrawerSearch.selectedArchiveState(selected: Set<String>, filter: SearchArchiveFilter): Boolean? {
     val states = hits.filter { it.id in selected }.map { it.archived }.toSet()
     return if (states.isEmpty()) filter == SearchArchiveFilter.Archived else states.singleOrNull()
@@ -95,7 +95,7 @@ internal fun DrawerSearch.selectedArchiveState(selected: Set<String>, filter: Se
 
 internal const val DRAWER_END_KEY = "end"
 
-/** 普通侧栏列表最上面一项的键;没有内容时只剩末尾占位。 */
+/** 普通Sidebar列表最Up面一项的键;NoneContent时只剩末尾占位。 */
 internal fun drawerNormalFirstKey(
     sections: DrawerSections,
     showProjectsSection: Boolean,
@@ -110,9 +110,9 @@ internal fun drawerNormalFirstKey(
 }
 
 /**
- * 普通列表顶部段键变化时是否该回到顶上:
- * 首次进入或从状态恢复时不强行回顶;从空列表首次加载出内容时必须回顶,避免按末尾占位键跳到底部;
- * 原本停在旧首项最顶上、而新段插在它前面时也回顶把新段露出来,已经往下翻则保持当前位置。
+ * 普通列表顶部段键变化时是否该回到顶Up:
+ * 首次进入or从StatusRestore时不强行回顶;从空列表首次加载出Content时必须回顶,避免按末尾占位键跳到底部;
+ * 原本停在旧首项最顶Up", "而New段插在它前面时也回顶把New段露出来,已经往Down翻则保持CurrentLocation。
  */
 internal fun shouldResetDrawerScrollToTop(
     previousFirstKey: String?,
@@ -125,7 +125,7 @@ internal fun shouldResetDrawerScrollToTop(
     return firstVisibleKey == previousFirstKey && firstVisibleScrollOffset == 0
 }
 
-/** 搜索候选:删掉的当场不搜;再按归档状态筛,全部时归档的也搜(结果行带归档标记)。 */
+/** Search候选:删掉的当场不搜;再按ArchiveStatus筛,All时Archive的也搜(结果行带ArchiveMark)。 */
 internal fun drawerSearchCandidates(
     all: List<ConversationSummary>,
     deleted: Set<String>,
@@ -143,7 +143,7 @@ internal fun drawerSearchCandidates(
         .map { it.copy(title = ChatCopy.plainTitle(it.title)) }
         .toList()
 
-/** 搜索拿到的原始命中;显示前再按此刻的置顶、运行、时间换成侧栏里的行。 */
+/** Search拿到的原始命Medium;Show前再按此刻的Pin", "运行", "TimeUse成Sidebar里的行。 */
 internal data class SearchOutcome(
     val query: String,
     val hits: List<ConversationHit>,
@@ -151,10 +151,10 @@ internal data class SearchOutcome(
     val truncated: Boolean = false,
 )
 
-/** 当前对话在侧栏里的样子:有没有任务在跑、标题、副标题(在做什么)。 */
+/** CurrentConversations在Sidebar里的Look:有None任务在跑", "Title", "副Title(在做什么)。 */
 /**
- * 前台派出去、在这条聊天 [id] 名下跑的事,侧栏行下面那句:一件写它在办什么,几件写「n 件在办」;没有为 null。
- * [byShown] 见 [ChatViewModel.runningByShown],[goal] 给出某个任务对话正在办的事。
+ * 前台派出去", "在这条Chat [id] 名Down跑的事,Sidebar行Down面那句:一件写它On it什么,几件写「n 件On it」;None为 null。
+ * [byShown] 见 [ChatViewModel.runningByShown],[goal] 给出某个任务Conversations正On it的事。
  */
 fun deskWorkLine(id: String?, byShown: Map<String, List<String>>, goal: (String) -> String?): String? {
     val kids = id?.let(byShown::get)?.filter { it != id }.orEmpty()
@@ -168,9 +168,9 @@ fun deskWorkLine(id: String?, byShown: Map<String, List<String>>, goal: (String)
 data class CurrentConversation(val id: String?, val running: Boolean, val title: String, val subtitle: String)
 
 /**
- * 「进行中」是有任务在跑的对话和首条文字还没落盘的对话;「置顶」是其余置顶了的对话,最近置顶的在前;
- * 「最近」是剩下的对话,最近改过的在前。每个对话只出现在一段里:置顶的对话有任务在跑时列在进行中(带图钉),跑完回到置顶。
- * 归档的对话不进置顶和最近,但仍然在跑任务时列在进行中;当前正在看的那个即使归档了也留着,方便知道自己在哪。
+ * 「Running」是有任务在跑的Conversations和首条Text还没落盘的Conversations;「Pin」是其余Pin了的Conversations,RecentPin的在前;
+ * 「Recent」是剩Down的Conversations,RecentChange过的在前。每个Conversations只出Now一段里:Pin的Conversations有任务在跑时列在Running(带图钉),跑完回到Pin。
+ * Archive的Conversations不进Pin和Recent,但仍然在跑任务时列在Running;Current正在看的那个即使Archive了也留着,方便知道自己在哪。
  */
 fun drawerSections(
     all: List<ConversationSummary>,
@@ -208,7 +208,7 @@ fun drawerSections(
     fun entry(s: ConversationSummary): DrawerConversation =
         drawerEntry(s, current.id, running = s.id in runningIds, time = timeOf(s.id), subtitle = originLabel(s.origin).orEmpty(),
             projectName = s.projectId?.let(projectNames::get))
-    // 归档的对话不在主列表里;当前正在看的那个例外,不然打开归档对话后不知道自己在哪
+    // Archive的Conversations不在主列表里;Current正在看的那个例外,不然OpenArchiveConversations后不知道自己在哪
     val rest = all.filter { it.id !in runningIds && (it.archivedAt == null || it.id == current.id) }
     val grouped = rest.filter { it.projectId != null && it.projectId in projectNames }.groupBy { it.projectId!! }
     val projectGroups = projects.map { project ->
@@ -223,8 +223,8 @@ fun drawerSections(
     return DrawerSections(running, recent, pinnedRows, projectGroups)
 }
 
-/** 一条对话在侧栏里的样子:侧栏列表和搜索结果共用，免得两处规则走岔。 */
-/** 对话从哪来的那几个字(「经 Claude」「电脑交来」);在 Vexia Zovex 里开的为 null。 */
+/** 一条Conversations在Sidebar里的Look:Sidebar列表和Search results共用，免得两处规则走岔。 */
+/** Conversations从哪来的那几个字(「经 Claude」「From a computer」);在 Vexia Zovex 里开的为 null。 */
 internal fun originLabel(origin: ConversationSummary.Origin?): String? = when (origin) {
     is ConversationSummary.Origin.Via -> tr(R.string.chat_source_via, origin.name)
     ConversationSummary.Origin.Computer -> tr(R.string.chat_source_mcp)
@@ -236,7 +236,7 @@ internal fun drawerEntry(
     currentId: String?,
     running: Boolean,
     time: String,
-    subtitle: String = "",
+    subtitle: String = " ",
     target: ChatTarget? = null,
     projectName: String? = null,
 ): DrawerConversation {
@@ -249,7 +249,7 @@ internal fun drawerEntry(
     )
 }
 
-/** 对话的时间:今天写时刻,昨天写「昨天」,一周内写星期几,今年写几月几日,更早带年份。 */
+/** Conversations的Time:Today写时刻,Yesterday写「Yesterday」,一周内写星期几,今年写几月几日,Earlier带年份。 */
 fun conversationTime(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
     val t = Instant.ofEpochMilli(at).atZone(zone)
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
@@ -264,7 +264,7 @@ fun conversationTime(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault())
     }
 }
 
-/** 归档的时间落在哪一段:本周(周一起算)、本月早些时候、更早。 */
+/** Archive的Time落在哪一段:This week(周一起算)", "This month早些时候", "Earlier。 */
 fun archivePeriod(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): ArchivePeriod {
     val day = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
@@ -276,7 +276,7 @@ fun archivePeriod(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): A
     }
 }
 
-/** 归档视图按时间段分组;没记归档时间的归到「更早」,不会漏掉。空组不出现。 */
+/** Archive视图按Time段分组;没记ArchiveTime的归到「Earlier」,不会漏掉。空组不出现。 */
 fun archiveGroups(
     rows: List<DrawerConversation>,
     now: Long,
@@ -289,7 +289,7 @@ fun archiveGroups(
         if (group.isEmpty()) null else ArchiveGroup(period, group)
     }
 
-/** 分组标题:本周 / 本月 / 更早。 */
+/** 分组Title:This week / This month / Earlier。 */
 fun archivePeriodLabel(period: ArchivePeriod): String = tr(
     when (period) {
         ArchivePeriod.ThisWeek -> R.string.drawer_archive_this_week
@@ -298,7 +298,7 @@ fun archivePeriodLabel(period: ArchivePeriod): String = tr(
     }
 )
 
-/** 「归档于 3 天前」;当天归档的说「今天归档」。 */
+/** 「Archive于 3 天前」;当天Archive的Speak「Archived today」。 */
 fun archivedAgo(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
     val day = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
@@ -307,7 +307,7 @@ fun archivedAgo(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): Str
     else trPlural(R.plurals.drawer_archived_days_ago, days, days)
 }
 
-/** 侧栏顶上 Vexia Zovex 名字下面那行状态,和它是不是好的(绿点)还是要处理(橙点)。 */
+/** Sidebar顶Up Vexia Zovex NameDown面那行Status,和它是不是OK(绿点)还是要处理(橙点)。 */
 fun readiness(check: Prerequisites.Check): Pair<String, Boolean> = when {
     !check.canStartTask -> tr(R.string.chat_cannot_start) to false
     !check.phoneReady -> tr(R.string.drawer_phone_not_ready) to false

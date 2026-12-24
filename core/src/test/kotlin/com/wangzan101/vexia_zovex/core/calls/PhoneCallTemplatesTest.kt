@@ -10,9 +10,9 @@ import org.junit.Test
 
 class PhoneCallTemplatesTest {
     @Test fun sceneIsParsedOnlyFromKnownIds() {
-        val task = parsePhoneCallTask(buildJsonObject { put("goal", "订周五晚上的位子"); put("scene", "restaurant") })
+        val task = parsePhoneCallTask(buildJsonObject { put("goal", "订周五晚Up的位子"); put("scene", "restaurant") })
         assertEquals(PhoneCallScene.Restaurant, task?.scene)
-        assertNull(parsePhoneCallTask(buildJsonObject { put("goal", "查营业时间") })?.scene)
+        assertNull(parsePhoneCallTask(buildJsonObject { put("goal", "查营业Time") })?.scene)
     }
 
     @Test fun noTemplatesMeansNoPromptSection() {

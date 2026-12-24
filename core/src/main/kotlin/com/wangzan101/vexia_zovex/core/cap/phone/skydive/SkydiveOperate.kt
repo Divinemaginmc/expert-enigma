@@ -19,15 +19,15 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 /**
- * skydive_operate:把一段手机屏上的操作交给 ChatGPT Skydive。它看手机屏的实时画面,自己点、滑、打字,
- * 做完(或到时限)把做了什么交回来。之后照常读屏核对。
+ * skydive_operate:把一段Phone屏Up的Actions交给 ChatGPT Skydive。它看Phone屏的Live view,自己点", "滑", "Type,
+ * 做完(or到时限)把做了什么交回来。之后照常Reading the screen核对。
  */
 internal object SkydiveOperate : AgentTool {
     override val capability: String get() = SKYDIVE
     override val verb = Verb.Skydive
-    override val label = "交给 Skydive 操作"
+    override val label = "Hand to Skydive"
     override val risk = Risk.Write
-    // 里面是另一个模型连着做很多步:不套单步动作的总时限
+    // 里面是另一个Model连着做很多步:不套单步动作的总时限
     override val boundedInside = true
     override val showsScreenAfter = true
     override val logged = true
@@ -39,7 +39,7 @@ internal object SkydiveOperate : AgentTool {
             "fast" to bool("Use Skydive's fastest model (lower latency, uses much more of the user's ChatGPT quota). Default false."),
         ), listOf("goal"))
 
-    /** 作用在手机屏上(分发器据此记下在操作哪块屏)。 */
+    /** 作用在Phone屏Up(分发器据此Remember在Actions哪块屏)。 */
     override fun aimAt(o: JsonObject): String = PHONE_SURFACE
 
     override fun available(ctx: ToolContext) = ctx[SkydiveCapability.KEY] != null
@@ -57,7 +57,7 @@ internal object SkydiveOperate : AgentTool {
             SkydiveEnd.Closed -> "The Skydive session ended early. Read the screen; continue with phone tools."
             SkydiveEnd.Failed -> "Skydive failed (see error). If it looks temporary (network, http_5xx) you may call it once more; otherwise continue with phone tools."
             SkydiveEnd.NotEligible -> "ChatGPT refused the Skydive connection (this account may not have Skydive access, or this version of Vexia Zovex may be too old for it; see error for what ChatGPT said). Calling again now gives the same answer: continue with phone tools."
-            // Skydive 页在聊天页右上角的 ⋯ 菜单里,设置里没有入口
+            // Skydive 页在Chat页RightUp角的 ⋯ Menu里,Settings里None入口
             SkydiveEnd.SignInNeeded -> "Skydive sign-in expired. Tell the user to sign in again: open Skydive live control from the chat page's ⋯ menu (top right) and tap Sign in with ChatGPT; meanwhile use phone tools."
         }
         val content = okObj {

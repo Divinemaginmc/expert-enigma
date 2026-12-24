@@ -12,10 +12,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** 所有远程渠道共用的收件规则。 */
+/** 所有Remote渠道共用的收件规则。 */
 class ChannelInboxTest {
     @get:Rule
-    val texts = com.wangzan101.vexia_zovex.i18n.ChineseTexts()
+    val texts = com.wangzan101.vexia_zovex.i18n.EnglishTexts()
 
     private val peer = ChannelPeer("any", "owner", "thread")
     private val notices = mutableListOf<Delivery.Notice>()
@@ -49,17 +49,17 @@ class ChannelInboxTest {
         assertEquals(1, acked)
     }
 
-    /** 能放过收不了的附件的只有这条消息自己的图;引用里的图只算「有内容」,不让一个文件起任务。 */
+    /** 能放过收不了的Attachments的只有这条Messages自己的图;Quoted里的图只算「有Content」,不让一个Files起任务。 */
     @Test fun onlyOwnImagesExcuseOtherAttachments() {
         val inbox = inbox(null)
         val notice = inbox.unsupportedText()
         assertEquals(false to notice, inbox.verdict("look", ownImages = true, otherAttachments = true))
-        assertEquals(false to null, inbox.verdict("", ownImages = true, otherAttachments = false))
+        assertEquals(false to null, inbox.verdict(" ", ownImages = true, otherAttachments = false))
         assertEquals(true to null, inbox.verdict("summarize", ownImages = false, otherAttachments = true, quotedImages = true))
         assertEquals(true to null, inbox.verdict("summarize", ownImages = false, otherAttachments = true))
         assertEquals(false to null, inbox.verdict("what is it", ownImages = false, otherAttachments = false, quotedImages = true))
-        assertEquals(false to null, inbox.verdict("", ownImages = false, otherAttachments = false, quotedImages = true))
-        assertEquals(true to null, inbox.verdict("", ownImages = false, otherAttachments = false))
+        assertEquals(false to null, inbox.verdict(" ", ownImages = false, otherAttachments = false, quotedImages = true))
+        assertEquals(true to null, inbox.verdict(" ", ownImages = false, otherAttachments = false))
         assertFalse(inbox.verdict("hi", ownImages = false, otherAttachments = false).first)
     }
 }

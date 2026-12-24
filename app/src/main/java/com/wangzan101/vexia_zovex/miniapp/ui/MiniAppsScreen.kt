@@ -47,7 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 列表页顶上的一个动作。这里只放「新建」;「导入」「目录」由 [MiniAppsPage] 加进 [MiniAppsScreen] 的 extraActions。
+ * 列表页顶Up的一个动作。这里只放「New」;「Import」「Directory」由 [MiniAppsPage] 加进 [MiniAppsScreen] 的 extraActions。
  */
 class MiniAppsAction(val label: String, val icon: ImageVector, val tag: String, val onClick: () -> Unit)
 
@@ -55,8 +55,8 @@ class MiniAppsAction(val label: String, val icon: ImageVector, val tag: String, 
 private const val COLUMNS = 4
 
 /**
- * 全部小应用(设计稿 §8.4):顶上是动作(「新建」= 开一个新对话、输入框预填「帮我做一个小应用：」,再加 [extraActions]),
- * 下面是图标网格,最近用过的在前,点一个打开它的界面。登记在后台读:进来时、回到前台时、小应用的数据变了时重读。
+ * AllMini apps(设计稿 §8.4):顶Up是动作(「New」= 开一个New chat", "Input框预填「"Build me a mini app: "」,再加 [extraActions]),
+ * Down面是图标网格,Last used的在前,点一个Open它的界面。登记在Background读:进来时", "回到前台时", "Mini apps的Data变了时重读。
  */
 @Composable
 fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<MiniAppsAction> = emptyList()) {
@@ -77,7 +77,7 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
     val actions = listOf(MiniAppsAction(stringResource(R.string.miniapp_new), VexiaZovexIcons.Plus, "miniapps-new", onNew)) + extraActions
 
     PageScaffold(stringResource(R.string.miniapp_flag_title), onBack, modifier = Modifier.testTag("miniapps-page")) {
-        // 先摆你的小应用,新建、导入、目录放在下面
+        // 先摆You的Mini apps,New", "Import", "Directory放在Down面
         val list = apps
         if (list != null && list.isNotEmpty()) {
             Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -96,7 +96,7 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
     }
 }
 
-/** 网格里的一个:图标在上、名字在下(最多两行)。 */
+/** 网格里的一个:图标在Up", "Name在Down(最多两行)。 */
 @Composable
 private fun AppTile(e: MiniAppEntry, modifier: Modifier, onClick: () -> Unit) {
     Column(
@@ -111,6 +111,6 @@ private fun AppTile(e: MiniAppEntry, modifier: Modifier, onClick: () -> Unit) {
     }
 }
 
-/** 最近用过的在前(没用过的按建立时间),列表页的顺序。 */
+/** Last used的在前(没用过的按建立Time),列表页的顺序。 */
 internal fun recent(apps: List<MiniAppEntry>): List<MiniAppEntry> =
     apps.sortedWith(compareByDescending<MiniAppEntry> { it.usedMs }.thenByDescending { it.createdMs })

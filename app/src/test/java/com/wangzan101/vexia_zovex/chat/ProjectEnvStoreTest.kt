@@ -52,7 +52,7 @@ class ProjectEnvStoreTest {
         val id = UUID.randomUUID().toString()
         val original = mapOf("REGION" to "north")
         store.set(id, original).getOrThrow()
-        // 用非空目录稳定复现删除失败,不依赖测试进程的文件权限。
+        // 用非空Directory稳定复现DeleteError,不依赖Test进程的FilesPermissions。
         val target = dir.listFiles()!!.single()
         val saved = tmp.root.resolve("saved")
         assertTrue(target.renameTo(saved))
@@ -74,7 +74,7 @@ class ProjectEnvStoreTest {
 
     @Test fun parseReadsLinesAndPointsAtTheBadOne() {
         val vars = ProjectEnvStore.parse("# 注释\n\n TOKEN =a=b \nEMPTY=\n").getOrThrow()
-        assertEquals(mapOf("TOKEN" to "a=b ", "EMPTY" to ""), vars)
+        assertEquals(mapOf("TOKEN" to "a=b ", "EMPTY" to " "), vars)
         assertEquals("2", ProjectEnvStore.parse("A=1\nnot a var\n").exceptionOrNull()!!.message)
         assertEquals("1", ProjectEnvStore.parse("HOME=/tmp").exceptionOrNull()!!.message)
         assertEquals(vars, ProjectEnvStore.parse(ProjectEnvStore.format(vars)).getOrThrow())

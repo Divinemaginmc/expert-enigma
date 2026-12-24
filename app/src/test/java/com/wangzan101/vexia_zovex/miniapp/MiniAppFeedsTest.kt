@@ -31,7 +31,7 @@ import org.junit.rules.TemporaryFolder
 import java.time.ZoneOffset
 import kotlin.random.Random
 
-/** 开关数据来源（设计稿 §9.1）：真的存储，排计划、撤计划换成记下来的假函数。 */
+/** 开关Data source（设计稿 §9.1）：真的存储，排计划", "撤计划Use成Remember来的假函数。 */
 class MiniAppFeedsTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -49,7 +49,7 @@ class MiniAppFeedsTest {
 
     private fun priceWatch(): String {
         val m = parseManifest(MiniAppSamples.PRICE_WATCH_JSON).getOrThrow()
-        val web = FeedDecl("cheaper", "降价时记一笔", FeedOn(webCheck = WebCheckOn("现价低于想等的价", 60)), "record_price", goal = "看现价")
+        val web = FeedDecl("cheaper", "降价时记一笔", FeedOn(webCheck = WebCheckOn("现价Low于Think等的价", 60)), "record_price", goal = "看现价")
         return store.create(m.copy(feeds = m.feeds + web), mapOf(m.ui to MiniAppSamples.PRICE_WATCH_HTML.toByteArray()), AppOrigin.Own, null).id
     }
 
@@ -78,7 +78,7 @@ class MiniAppFeedsTest {
         val app = priceWatch()
         assertTrue(switch.enable(app, "cheaper", emptyList()).isSuccess)
         val def = scheduled.single()
-        assertEquals("现价低于想等的价", def.conditionGoal)
+        assertEquals("现价Low于Think等的价", def.conditionGoal)
         assertEquals(ConditionNotify.EachTimeMet, def.notifyWhen)
         assertEquals(60 * 60_000L, def.intervalMs)
     }
@@ -90,7 +90,7 @@ class MiniAppFeedsTest {
         assertEquals(FeedState(enabled = true, apps = listOf("com.example.courier")), store.entry(app)!!.feeds["notice"])
     }
 
-    /** 回退到别的版本后：开着的数据来源按那一版重新排计划，那一版没有的关掉（绑定的应用留着）。 */
+    /** 回退到别的Versions后：开着的Data source按那一版重New排计划，那一版None的关掉（绑定的Apply留着）。 */
     @Test fun resyncReplansEnabledFeedsAndTurnsOffMissingOnes() {
         val app = priceWatch()
         switch.enable(app, "daily", emptyList())
@@ -104,8 +104,8 @@ class MiniAppFeedsTest {
     }
 
     /**
-     * 存了新版本（设计稿 §11.3）：保存经 [MiniAppSaver] 的回调重排——开着的按新清单换时间，
-     * 新清单删掉的关掉、撤计划，新加的、没开过的照旧关着。
+     * 存了NewVersions（设计稿 §11.3）：Save经 [MiniAppSaver] 的回调重排——开着的按New清单UseTime，
+     * New清单删掉的关掉", "撤计划，New加的", "没开过的照旧关着。
      */
     @Test fun savingANewVersionReplansEnabledFeeds() = runBlocking {
         val app = priceWatch()
@@ -114,10 +114,10 @@ class MiniAppFeedsTest {
         val saver = MiniAppSaver(store, { _, _ -> emptyList() }, ZoneOffset.UTC, onVersionChanged = { switch.resync(it) })
         val old = store.manifest(app)
         val daily = old.feeds.first { it.id == "daily" }
-        val noon = FeedDecl("noon", "中午记一笔", FeedOn(schedule = ScheduleOn(dailyAt = listOf("12:00"))), "record_price", goal = "看现价")
+        val noon = FeedDecl("noon", "Medium午记一笔", FeedOn(schedule = ScheduleOn(dailyAt = listOf("12:00"))), "record_price", goal = "看现价")
         val next = old.copy(feeds = listOf(daily.copy(on = FeedOn(schedule = ScheduleOn(dailyAt = listOf("08:00")))), noon))
         val json = MiniAppJson.encodeToJsonElement(MiniAppManifest.serializer(), next).jsonObject
-        val out = saver.save(SaveRequest(app, 1, json, null, emptyList(), "早上记", confirmDestructive = false, conversationId = null))
+        val out = saver.save(SaveRequest(app, 1, json, null, emptyList(), "早Up记", confirmDestructive = false, conversationId = null))
         assertTrue(out.toString(), out is SaveOutcome.Saved)
 
         assertEquals(setOf("feed-1", "feed-2"), removed.toSet())
@@ -171,17 +171,17 @@ class MiniAppFeedsTest {
         val app = priceWatch()
         switch.enable(app, "daily", emptyList())
         switch.enable(app, "cheaper", emptyList())
-        // 另一个小应用的计划不动
+        // 另一个Mini apps的计划不动
         val other = priceWatch()
         switch.enable(other, "daily", emptyList())
-        // 登记里丢了一条（比如旧版本写坏了）：按计划上的 miniappId 也能找到
+        // 登记里丢了一条（比如旧Versions写坏了）：按计划Up的 miniappId 也能找到
         store.update(app) { it.copy(feeds = it.feeds - "cheaper") }
 
         switch.removeAll(app)
         assertEquals(setOf("feed-1", "feed-2"), removed.toSet())
         assertTrue(store.entry(app)!!.feeds.values.none { it.enabled || it.triggerId != null })
 
-        // 小应用已经删掉了也照样撤
+        // Mini apps已经删掉了也照样撤
         switch.enable(app, "daily", emptyList())
         store.delete(app)
         switch.removeAll(app)
@@ -190,7 +190,7 @@ class MiniAppFeedsTest {
     }
 
     @Test fun indexGoesToPresentSourcesAndFeedRunsOnly() {
-        // 设计稿 §10.2：用户在场的来源全给；数据来源的 Run 给自己那个；定时、子任务、条件检查不给
+        // 设计稿 §10.2：User在场的Source全给；Data source的 Run 给自己那个；Scheduled", "子任务", "条件检查不给
         assertTrue(MiniApps.indexWanted(RunOrigin.Ui, null, conditionCheck = false))
         assertTrue(MiniApps.indexWanted(RunOrigin.Channel, null, conditionCheck = false))
         assertTrue(MiniApps.indexWanted(RunOrigin.Mcp, null, conditionCheck = false))
@@ -201,7 +201,7 @@ class MiniAppFeedsTest {
     }
 
     @Test fun taskGetsMiniAppToolsUnlessItIsAConditionCheck() {
-        // 条件检查只读、只看条件，不装小应用工具；其余任务（含子任务、定时）都装
+        // 条件检查Read only", "只看条件，不装Mini appsTools；其余任务（含子任务", "Scheduled）都装
         assertFalse(MiniApps.toolsWanted(conditionCheck = true))
         assertTrue(MiniApps.toolsWanted(conditionCheck = false))
     }

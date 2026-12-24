@@ -6,7 +6,7 @@ import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-/** 浮层手势真机回归的整屏点按探针;只在测试包里,点按次数通过无障碍文字读出。 */
+/** 浮层手势真机回归的整屏点按探针;只在TestPackage里,点按次数PassNone障碍Text读出。 */
 public class GestureTapTestActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {

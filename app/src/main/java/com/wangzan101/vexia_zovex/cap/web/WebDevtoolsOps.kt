@@ -38,8 +38,8 @@ import com.wangzan101.vexia_zovex.cap.web.WebScreen.Companion.OFFSCREEN
 import com.wangzan101.vexia_zovex.cap.web.WebScreen.Companion.DEVTOOLS_REF
 import com.wangzan101.vexia_zovex.cap.web.WebScreen.Companion.STALE
 
-// 网页屏:调试协议连接、网络静默等待、点击与坐标换算
-/** 网络与等待用的当前标签:崩溃、接管中照读页的规矩抛出;没有标签为 null。 */
+// Web屏:调试协议Connection", "网络静默Wait", "Tap与坐标Use算
+/** 网络与Wait用的Current标签:崩溃", "接管Medium照读页的规矩抛出;None标签为 null。 */
 internal fun WebScreen.netTab(): WebTab? {
     crashedTab()?.takeIf { currentTab() == null }?.let { throw WebTabCrashed(it) }
     val tab = currentTab() ?: return null
@@ -60,9 +60,9 @@ internal fun WebScreen.uploadResult(r: ActionResult, handed: Boolean, prepared: 
 }
 
 /**
- * 编号 → 页面里还在的元素。快照里的元素还连在文档上就直接用(页面元素有真实身份,不怕列表复用);
- * 已不在(重新渲染、换了页面)时重读一屏,按 M1 的规则找唯一对应者,找不到为 null(ref_expired)。
- * 两条路都会把元素滚进视口中央。
+ * 编号 → 页面里还在的元素。Fast照里的元素还连在文档Up就直接用(页面元素有真实身份,不怕列表复用);
+ * 已不在(重New渲染", "Use了页面)时重读一屏,按 M1 的规则找唯一对应者,找不到为 null(ref_expired)。
+ * 两条路都会把元素滚进视口Medium央。
  */
 internal suspend fun WebScreen.resolve(tab: WebTab, ref: String, snapshotId: String): Target? {
     val snap = synchronized(history) { history.firstOrNull { it.id == snapshotId } } ?: return null
@@ -87,7 +87,7 @@ internal suspend fun WebScreen.resolve(tab: WebTab, ref: String, snapshotId: Str
     return Target(key, freshRef, now, now.name, fresh.scale)
 }
 
-/** 只有无障碍树知道的元素:经 DevTools 滚进视口、重新取框;会话没了、元素已不在时为 null。 */
+/** 只有None障碍树知道的元素:经 DevTools 滚进视口", "重New取框;会话没了", "元素已不在时为 null。 */
 internal suspend fun WebScreen.devtoolsTarget(tab: WebTab, snap: Snap, ref: String, key: String, element: UiElement, relocatedTo: String?): Target? {
     val anchor = snap.anchors[ref] ?: return null
     val session = tab.devtools.session(tab) ?: return null
@@ -100,7 +100,7 @@ internal suspend fun WebScreen.devtoolsTarget(tab: WebTab, snap: Snap, ref: Stri
         cssPoint = placed.x.roundToInt() to placed.y.roundToInt())
 }
 
-// 目标中心点上真是它自己(或它的子孙)才点;被盖住时说出盖住它的是什么
+// 目标Medium心点Up真是它自己(or它的子孙)才点;被盖住时Speak出盖住它的是什么
 internal suspend fun WebScreen.reachable(tab: WebTab, t: Target): Reach = if (t.devtools) {
     when {
         t.point == null || t.cssPoint == null -> Reach.Blocked(ActionResult.Failed(OFFSCREEN))
@@ -116,19 +116,19 @@ internal suspend fun WebScreen.reachable(tab: WebTab, t: Target): Reach = if (t.
     HitResult.Gone -> Reach.Blocked(STALE)
 }
 
-// 指纹不算非输入框的焦点:点一下按钮让它获得焦点不是「界面变了」
+// 指纹不算非Input框的焦点:Tapping按钮让它获得焦点不是「界面变了」
 internal suspend fun WebScreen.state(tab: WebTab): PageState {
     val snap = read(tab, null, "w${tab.id}-state").snapshot
     val fingerprint = snap.elements.map { e -> listOf(e.role, e.name, e.bounds, e.editable && e.focused) }.hashCode()
-    // 弹框挂着时页面脚本停着,变动计数读不到
+    // 弹框挂着时页面Script停着,变动计数读不到
     val mutations = if (snap.web?.dialog != null) -1L else script(tab).mutationCount()
     return PageState(snap.web?.url, mutations, fingerprint)
 }
 
-/** 动作开始前调:有 DevTools 时拿到(必要时打开)这个标签的网络记录,并记下「这次动作从这里开始」。 */
+/** 动作From前调:有 DevTools 时拿到(必要时Open)这个标签的网络Records,并Remember「这次动作从这里From」。 */
 internal suspend fun WebScreen.network(tab: WebTab): NetworkTracker? = NetworkTracker.of(tab, clock)?.also { it.markAction() }
 
-/** 连续 [quietMs] 没有页面变动、地址不变且主文档不在加载时为安静;到 [capMs] 还不安静就返回 false。 */
+/** 连续 [quietMs] None页面变动", "Address不变且主文档不在加载时为安静;到 [capMs] 还不安静就Back false。 */
 internal suspend fun WebScreen.awaitQuiet(tab: WebTab, quietMs: Long, capMs: Long): Boolean {
     // 页面弹框挂着:页面停着,不会再变,也读不动
     if (tab.dialogs.current != null) return true
@@ -155,15 +155,15 @@ internal suspend fun WebScreen.awaitQuiet(tab: WebTab, quietMs: Long, capMs: Lon
     }
 }
 
-/** 这个标签此刻能用来输入的会话;没有、已断、或 Input 卡住过的为 null。 */
+/** 这个标签此刻能用来Input的会话;None", "已断", "or Input 卡住过的为 null。 */
 internal fun WebScreen.devtools(tab: WebTab): CdpSession? {
     val s = runCatching { tab.devtools.session(tab) }.getOrNull()?.takeIf { !it.closed.value } ?: return null
     return s.takeIf { synchronized(inputStuck) { inputStuck[tab] } !== s }
 }
 
 /**
- * 用 DevTools 做一次输入 [block]:做完为 true;一个事件都没送出去(没有会话、会话已断、第一发就被拒)为 false,
- * 调用方可以改走原生输入;送出过事件后失败(含超时)抛 [InputUncertain],按着的键已抬起。
+ * 用 DevTools 做一次Input [block]:做完为 true;一个事件都没送出去(None会话", "会话已断", "第一发就被拒)为 false,
+ * Calls方可以Change走原生Input;送出过事件后Error(含超时)抛 [InputUncertain],按着的键已抬起。
  */
 internal suspend fun WebScreen.cdp(tab: WebTab, what: String, block: suspend InputTrack.() -> Unit): Boolean {
     val s = devtools(tab) ?: return false
@@ -182,7 +182,7 @@ internal suspend fun WebScreen.cdp(tab: WebTab, what: String, block: suspend Inp
     }
 }
 
-/** 滚轮只给桌面版、且正挂在窗口上显示的标签用:后台(没在画)的页面上滚轮会卡住 Input。 */
+/** 滚轮只给桌面版", "且正挂在窗口UpShow的标签用:Background(没Drawing)的页面Up滚轮会卡住 Input。 */
 internal suspend fun WebScreen.wheelable(tab: WebTab): Boolean = !tab.devtools.isMobile(tab) && withContext(Dispatchers.Main) {
     val v = tab.view
     v.isAttachedToWindow && v.isShown && v.windowVisibility == android.view.View.VISIBLE
@@ -196,7 +196,7 @@ internal suspend fun WebScreen.click(tab: WebTab, p: Reach.Point) {
     if (!cdp(tab, "click") { mouseClick(p.cssX.toDouble(), p.cssY.toDouble()) }) input(tab).tap(p.x, p.y)
 }
 
-/** 落点换成 CSS 像素:编号按点击的规则解析并做遮挡检查;坐标是 view 像素,按此刻的视口宽换算。 */
+/** 落点Use成 CSS 像素:编号按Tap的规则解析并做遮挡检查;坐标是 view 像素,按此刻的视口宽Use算。 */
 internal suspend fun WebScreen.cssPoint(tab: WebTab, at: WebPoint): Spot = when (at) {
     is WebPoint.Ref -> {
         val t = resolve(tab, at.ref, at.snapshotId)

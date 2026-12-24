@@ -14,13 +14,13 @@ import kotlinx.serialization.json.put
 import kotlin.math.roundToInt
 
 /**
- * 给执行入口(不可逆判定、运行记录、路线)看的一次调用的目标:按哪一屏判、@vN 换成什么坐标、端口编号是什么、
- * 写操作前的目标元素与锚点。都按调用所属那块屏的读屏状态([session])看;只读,不执行任何动作。
+ * 给执行入口(不可逆判定", "Run records", "路线)看的一次Calls的目标:按哪一屏判", "@vN Use成什么坐标", "Port编号是什么", "
+ * 写Actions前的目标元素与锚点。都按Calls所属那块屏的Reading the screenStatus([session])看;Read only,不执行任何动作。
  */
 internal class GateView {
     fun snapshotFor(session: ScreenSession, args: JsonObject): ScreenSnapshot? {
         val id = args.argStr("snapshotId")
-        // 旧一屏的编号仍在最新一屏:动作落在最新一屏里的它,按最新一屏判(编号相同,snapshotId 照模型给的)
+        // 旧一屏的编号仍在最New一屏:动作落在最New一屏里的它,按最New一屏判(编号相同,snapshotId 照Model给的)
         val ref = args.argStr("ref")
         val stabilizer = session.stabilizer
         if (stabilizer != null && id != null && ref != null && !LOCATED_REF.matches(ref)) {
@@ -41,9 +41,9 @@ internal class GateView {
     }
 
     /**
-     * 点 @vN 时换成它登记的坐标,连同找的是什么(target)、原文(text)、视觉模型看到的字(seen),按坐标点击来判;
-     * 往 @vN 上打字、清空时同样换成坐标,其余参数(回车)照留。
-     * 其余原样返回(不认识的 @vN 执行时会是 ref_expired,不会点下去)。
+     * 点 @vN 时Use成它登记的坐标,连同找的是什么(target)", "原文(text)", "视觉Model看到的字(seen),按坐标Tap来判;
+     * 往 @vN UpType", "Clear时同样Use成坐标,其余参数(Enter)照留。
+     * 其余原样Back(不认识的 @vN 执行时会是 ref_expired,不会点Down去)。
      */
     fun gateArgs(session: ScreenSession, verb: Verb?, args: JsonObject): JsonObject {
         val ref = locatedRef(verb, args) ?: return args
@@ -59,8 +59,8 @@ internal class GateView {
     }
 
     /**
-     * 登记过的 @vN,或看过 describe 之后带 target 的坐标点击(不带 target 的会被参数校验退回)。
-     * 这类点击由大小模型分工交主模型做(见 [com.wangzan101.vexia_zovex.core.action.ConfirmDecision.mayBeIrreversible])。
+     * 登记过的 @vN,or看过 describe 之后带 target 的坐标Tap(Don’t send target 的会被参数校验退回)。
+     * 这类Tap由LargeSmallModel分工交Main model做(见 [com.wangzan101.vexia_zovex.core.action.ConfirmDecision.mayBeIrreversible])。
      */
     fun visionSourced(session: ScreenSession, verb: Verb?, args: JsonObject): Boolean {
         if (verb != Verb.Tap) return false
@@ -75,7 +75,7 @@ internal class GateView {
         return session.locatedInfo[ref.first]?.seen?.takeIf { it.isNotBlank() }
     }
 
-    /** 点击,和往一点上打字、清空接受 @vN。 */
+    /** Tap,和往一点UpType", "Clear接受 @vN。 */
     private fun locatedRef(verb: Verb?, args: JsonObject): Pair<String, String>? {
         if (verb != Verb.Tap && verb != Verb.TypeText && verb != Verb.ClearText) return null
         val ref = args.argStr("ref")?.takeIf(LOCATED_REF::matches) ?: return null
@@ -83,7 +83,7 @@ internal class GateView {
         return ref to sid
     }
 
-    /** 路线用:写操作执行前从当时的读屏取的目标元素、锚点和那一屏。 */
+    /** 路线用:写Actions执行前从当时的Reading the screen取的目标元素", "锚点和那一屏。 */
     class Capture(val target: Selector?, val before: Anchors, val snapshot: ScreenSnapshot?)
     var capture: Capture? = null
 
@@ -104,7 +104,7 @@ internal class GateView {
         val el = when {
             ref != null -> own?.elements?.firstOrNull { it.ref == ref }
             verb == Verb.Tap && x != null && y != null -> s?.let { RouteAnchors.elementAt(it, x, y) }
-            // 输入、清空作用在有焦点的输入框
+            // Input", "Clear作用在有焦点的Input框
             verb == Verb.TypeText || verb == Verb.ClearText -> s?.elements?.firstOrNull { it.focused && it.editable }
             else -> null
         }

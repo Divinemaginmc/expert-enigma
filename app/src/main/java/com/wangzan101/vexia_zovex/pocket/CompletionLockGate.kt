@@ -20,7 +20,7 @@ class CompletionLockGate {
     fun cancel() { started = -1 }
 
     companion object {
-        /** 任务完成后要一直被遮挡这么久才锁屏。 */
+        /** Task done后要一直被遮挡这么久才锁屏。 */
         const val HOLD_MS = 500L
     }
 }

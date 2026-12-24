@@ -33,11 +33,11 @@ class VolcRealtimeDtmfTest {
             val create = nextMessage()
             assertEquals("session.create", create.type)
             assertFalse(create["session"]!!.jsonObject.containsKey("tools"))
-            peer().send("""{"type":"session.created","session":{"id":"local"}}""")
+            peer().send(" ""{"type":"session.created","session":{"id":"local"}}" "")
             val update = nextMessage()
             assertEquals("session.update", update.type)
             val tools = update["session"]!!.jsonObject["tools"]!!.jsonArray.map { it.jsonObject }
-            // 电话里只多一个请示主人,用户前台那套工具不在
+            // Phone里只多一个请示主人,User前台那套Tools不在
             assertEquals(listOf("send_dtmf", "ask_owner"), tools.map { it["name"]!!.jsonPrimitive.content })
             val tool = tools.first()
             assertEquals("function", tool["type"]!!.jsonPrimitive.content)
@@ -47,9 +47,9 @@ class VolcRealtimeDtmfTest {
             assertEquals("^[0-9*#]{1,32}$", schema["properties"]!!.jsonObject["digits"]!!.jsonObject["pattern"]!!.jsonPrimitive.content)
             assertFalse(connecting.isCompleted)
             // event_id identifies this server event; it need not echo the request ID.
-            peer().send("""{"type":"session.updated","event_id":"server-generated-update-event"}""")
+            peer().send(" ""{"type":"session.updated","event_id":"server-generated-update-event"}" "")
             val session = withTimeout(3_000) { connecting.await() }
-            assertTrue(session.sendGreeting("你好"))
+            assertTrue(session.sendGreeting("YouOK"))
             assertEquals("speech_text_buffer.commit", nextMessage().type)
             finish(session)
         }
@@ -86,7 +86,7 @@ class VolcRealtimeDtmfTest {
             peer().send(functionFrame(call("three", "3")))
             val third = nextEvent(events) as VolcRealtimeEvent.FunctionCall
             peer().send(functionFrame(call("three", "3")))
-            peer().send("""{"type":"input_audio_buffer.committed"}""")
+            peer().send(" ""{"type":"input_audio_buffer.committed"}" "")
             assertEquals(VolcRealtimeEvent.InputAudioCommitted, nextEvent(events))
             assertTrue(session.sendToolResult(third.callId, success))
             assertEquals("conversation.item.create", nextMessage().type)
@@ -102,20 +102,20 @@ class VolcRealtimeDtmfTest {
             val events = Channel<VolcRealtimeEvent>(32)
             val collector = async { session.events.collect { events.send(it) } }
             val cases = listOf(
-                item("empty", "send_dtmf", """{"digits":""}"""),
-                item("letters", "send_dtmf", """{"digits":"12a"}"""),
-                item("longdigits", "send_dtmf", """{"digits":"${"1".repeat(33)}"}"""),
-                item("extra", "send_dtmf", """{"digits":"1","number":"123"}"""),
+                item("empty", "send_dtmf", " ""{"digits":" "}" ""),
+                item("letters", "send_dtmf", " ""{"digits":"12a"}" ""),
+                item("longdigits", "send_dtmf", " ""{"digits":"${"1".repeat(33)}"}" ""),
+                item("extra", "send_dtmf", " ""{"digits":"1","number":"123"}" ""),
                 item("json", "send_dtmf", "{"),
                 item("huge", "send_dtmf", "x".repeat(257)),
-                item("other", "dial_number", """{"digits":"1"}"""),
+                item("other", "dial_number", " ""{"digits":"1"}" ""),
                 buildJsonObject { put("call_id", "notstring"); put("name", "send_dtmf"); put("arguments", buildJsonObject { put("digits", "1") }) },
             )
             peer().send(functionFrame(*cases.toTypedArray()))
             val results = nextMessage()["items"]!!.jsonArray
             assertEquals(cases.size, results.size)
             results.forEach { assertTrue(it.toString().contains("error")) }
-            peer().send("""{"type":"input_audio_buffer.committed"}""")
+            peer().send(" ""{"type":"input_audio_buffer.committed"}" "")
             assertEquals(VolcRealtimeEvent.InputAudioCommitted, nextEvent(events))
             finish(session)
             withTimeout(3_000) { collector.await() }
@@ -127,8 +127,8 @@ class VolcRealtimeDtmfTest {
             val session = connectTools()
             val events = Channel<VolcRealtimeEvent>(32)
             val collector = async { session.events.collect { events.send(it) } }
-            peer().send("""{"type":"response.output_text.delta","response_id":"old","delta":"等待菜单"}""")
-            peer().send("""{"type":"conversation.item.input_audio_transcription.started","item_id":"menu"}""")
+            peer().send(" ""{"type":"response.output_text.delta","response_id":"old","delta":"WaitMenu"}" "")
+            peer().send(" ""{"type":"conversation.item.input_audio_transcription.started","item_id":"menu"}" "")
             peer().send(functionFrame(call("stale", "1"), responseId = "old"))
             assertTrue(nextMessage().toString().contains("stale_response"))
             assertTrue(nextEvent(events) is VolcRealtimeEvent.AssistantTranscript)
@@ -146,7 +146,7 @@ class VolcRealtimeDtmfTest {
         fixture {
             val session = connectTools()
             peer().send(functionFrame(call("queued", "1"), responseId = "old"))
-            peer().send("""{"type":"conversation.item.input_audio_transcription.started","item_id":"menu"}""")
+            peer().send(" ""{"type":"conversation.item.input_audio_transcription.started","item_id":"menu"}" "")
             // This automatic rejection is a protocol barrier: earlier frames were processed,
             // while the valid call remains buffered with no consumer yet.
             peer().send(functionFrame(item("barrier", "unknown", "{}")))
@@ -168,7 +168,7 @@ class VolcRealtimeDtmfTest {
     @Test fun disabledToolsAndUnpairableOrOversizedBatchesFailClosed() = runBlocking {
         listOf(
             false to functionFrame(call("disabled", "1")),
-            true to functionFrame(buildJsonObject { put("name", "send_dtmf"); put("arguments", """{"digits":"1"}""") }),
+            true to functionFrame(buildJsonObject { put("name", "send_dtmf"); put("arguments", " ""{"digits":"1"}" "") }),
             true to functionFrame(*Array(9) { call("too-many-$it", "1") }),
             true to functionFrame(call("ambiguous", "1"), call("ambiguous", "2")),
         ).forEach { (enabled, frame) ->
@@ -264,9 +264,9 @@ class VolcRealtimeDtmfTest {
                 val frame = Json.parseToJsonElement(text).jsonObject
                 check(fixture.messages.trySend(frame).isSuccess)
                 when (frame.type) {
-                    "session.create" -> if (autoAck) webSocket.send("""{"type":"session.created"}""")
-                    "session.update" -> if (autoAck && ackTools) webSocket.send("""{"type":"session.updated"}""")
-                    "session.close" -> webSocket.send("""{"type":"session.closed"}""")
+                    "session.create" -> if (autoAck) webSocket.send(" ""{"type":"session.created"}" "")
+                    "session.update" -> if (autoAck && ackTools) webSocket.send(" ""{"type":"session.updated"}" "")
+                    "session.close" -> webSocket.send(" ""{"type":"session.closed"}" "")
                 }
             }
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { webSocket.close(code, null) }

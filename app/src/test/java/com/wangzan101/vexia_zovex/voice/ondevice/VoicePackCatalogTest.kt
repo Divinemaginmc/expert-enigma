@@ -10,22 +10,22 @@ import org.junit.Test
 import java.io.File
 
 class VoicePackCatalogTest {
-    /** 单元测试的工作目录是 app/。 */
+    /** 单元Test的工作Directory是 app/。 */
     private val bundled = File("src/main/assets/voice-models/catalog.json").readText()
 
-    private fun minimal(extraRoot: String = "", extraPack: String = "", extraFile: String = "") = """
+    private fun minimal(extraRoot: String = " ", extraPack: String = " ", extraFile: String = " ") = " ""
         {
           "schema": 1, $extraRoot
           "release": "https://example.com/r/",
           "packs": [
             ${pack("a", "sherpa-onnx", "whisper", extraPack, extraFile)},
-            ${pack("b", "sherpa-onnx", "future", "", "")},
-            ${pack("c", "other-backend", "whisper", "", "")}
+            ${pack("b", "sherpa-onnx", "future", " ", " ")},
+            ${pack("c", "other-backend", "whisper", " ", " ")}
           ]
         }
-    """.trimIndent()
+    " "".trimIndent()
 
-    private fun pack(id: String, backend: String, family: String, extraPack: String, extraFile: String) = """
+    private fun pack(id: String, backend: String, family: String, extraPack: String, extraFile: String) = " ""
         {
           "id": "$id", "version": 1, "backend": "$backend", "family": "$family", "displayName": "$id",
           "languages": ["en"], "recommendedFor": ["en"], $extraPack
@@ -36,7 +36,7 @@ class VoicePackCatalogTest {
           "license": { "name": "MIT", "file": "LICENSE", "attribution": "x" },
           "upstream": "https://up.example.com/$id/"
         }
-    """.trimIndent()
+    " "".trimIndent()
 
     @Test
     fun bundledCatalogIsConsistent() {
@@ -77,15 +77,15 @@ class VoicePackCatalogTest {
 
     @Test
     fun packWithUnsafeIdOrFileNameIsHidden() {
-        val bad = listOf("", ".", "..", "../x", "a/b", "a\\\\b")
+        val bad = listOf(" ", ".", "..", "../x", "a/b", "a\\\\b")
         bad.forEach { name ->
-            // 只改 a 的文件名(LICENSE 三个包都有,改 a 那条带的 url 来定位)
-            val json = minimal(extraFile = ", \"url\": \"https://example.com/a-model\"")
-                .replace("\"name\": \"m.onnx\", \"role\": \"model\", \"size\": 10, \"sha256\": \"${"0".repeat(64)}\" , \"url\": \"https://example.com/a-model\"",
-                    "\"name\": \"$name\", \"role\": \"model\", \"size\": 10, \"sha256\": \"${"0".repeat(64)}\"")
+            // 只Change a 的Files名(LICENSE 三个Package都有,Change a 那条带的 url 来定位)
+            val json = minimal(extraFile = ", \"url\": \"https://example.com/a-model\" ")
+                .replace("\"name\": \"m.onnx\", \"role\": \"model\", \"size\": 10, \"sha256\": \"${"0".repeat(64)}\" , \"url\": \"https://example.com/a-model\" ",
+                    "\"name\": \"$name\", \"role\": \"model\", \"size\": 10, \"sha256\": \"${"0".repeat(64)}\" ")
             val byFile = VoicePackCatalog.parse(json) { _, _ -> true }
             assertEquals("file name '$name'", listOf("b", "c"), byFile.packs.map { it.id })
-            val byId = VoicePackCatalog.parse(minimal().replace("\"id\": \"a\"", "\"id\": \"$name\"")) { _, _ -> true }
+            val byId = VoicePackCatalog.parse(minimal().replace("\"id\": \"a\" ", "\"id\": \"$name\" ")) { _, _ -> true }
             assertEquals("id '$name'", listOf("b", "c"), byId.packs.map { it.id })
         }
         assertTrue(VoicePackCatalog.isSafeName("model.int8.onnx"))

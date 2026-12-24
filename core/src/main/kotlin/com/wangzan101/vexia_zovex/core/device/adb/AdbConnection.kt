@@ -19,26 +19,26 @@ import kotlin.concurrent.thread
 
 class AdbConnectionException(val reason: Reason, message: String, cause: Throwable? = null) : IOException(message, cause) {
     enum class Reason {
-        /** 目标不是本机自己的地址:建 Socket 前拒绝,不能按网络故障重试。 */
+        /** 目标不是本机自己的Address:建 Socket 前Refuse,不能按网络故障Retry。 */
         NOT_LOCAL,
         CONNECT_FAILED,
         TLS_FAILED,
-        /** 设备不认这把钥匙(没配对、被撤销或授权过期),要重新配对。 */
+        /** Device不认这把钥匙(Not paired", "被UndoorGrant过期),要Pair again。 */
         UNAUTHORIZED,
         PROTOCOL,
     }
 }
 
 /**
- * 到 adbd 的一条连接。握手:发 CNXN → 设备回 STLS → 回 STLS 并以已配对的证书做 TLS 1.3 →
- * 设备在 TLS 上发 CNXN(横幅)。之后在其上多路复用流:OPEN → OKAY,WRTE 每包都要等对方 OKAY。
- * 不声明任何 feature(不用 delayed ack),OPEN 的 arg1 因此为 0。
+ * 到 adbd 的一条Connection。握手:发 CNXN → Device回 STLS → 回 STLS 并以Paired的证书做 TLS 1.3 →
+ * Device在 TLS Up发 CNXN(横幅)。之后在其Up多路复用流:OPEN → OKAY,WRTE 每Package都要等Other party OKAY。
+ * 不声明任何 feature(None delayed ack),OPEN 的 arg1 因此为 0。
  */
 class AdbConnection private constructor(
     private val socket: Socket,
     private val input: DataInputStream,
     private val output: OutputStream,
-    /** 设备横幅,如 `device::ro.product.name=…;features=…`。 */
+    /** Device横幅,如 `device::ro.product.name=…;features=…`。 */
     val banner: String,
     private val peerVersion: Int,
     private val peerMaxData: Int,
@@ -52,7 +52,7 @@ class AdbConnection private constructor(
 
     val isClosed: Boolean get() = closed
 
-    /** 运行 `exec:` 服务:命令的原始标准输出(不经 pty),写入的数据进它的标准输入。 */
+    /** 运行 `exec:` Server:命令的原始StandardOutput(不经 pty),写入的Data进它的StandardInput。 */
     fun exec(command: String): AdbStream = open("exec:$command")
 
     fun open(destination: String): AdbStream {
@@ -111,7 +111,7 @@ class AdbConnection private constructor(
                         s.opened.complete(false)
                         s.remoteClosed()
                     }
-                    else -> Unit // 连接建立后的 CNXN/AUTH 等不处理
+                    else -> Unit // Connection建立后的 CNXN/AUTH 等不处理
                 }
             }
         } catch (_: IOException) {
@@ -120,7 +120,7 @@ class AdbConnection private constructor(
         }
     }
 
-    /** 一条流。[read] 阻塞到有数据,流结束返回 null。 */
+    /** 一条流。[read] 阻塞到有Data,流UntilBack null。 */
     inner class AdbStream internal constructor(val localId: Int) : Closeable {
         @Volatile internal var remoteId = 0
         internal val opened = CompletableFuture<Boolean>()
@@ -138,7 +138,7 @@ class AdbConnection private constructor(
             return b
         }
 
-        /** 读到对方关闭为止。 */
+        /** 读到Other partyTurn off为止。 */
         fun readAll(): ByteArray {
             val out = ByteArrayOutputStream()
             while (true) out.write(read() ?: return out.toByteArray())
@@ -199,9 +199,9 @@ class AdbConnection private constructor(
         private val HOST_BANNER = "host::\u0000".toByteArray(Charsets.US_ASCII)
 
         /**
-         * 连上本机 [host]:[port] 的 adbd。校验结果同时就是实际连接地址,不再解析原 host。
-         * 无线调试端口走 TLS;`adb tcpip` 打开的端口走老式 RSA 认证(见 [legacyAuth]),钥匙用 [tls] 里同一把。
-         * [offerKey] 为真时,钥匙还没被信任就把公钥交给设备,手机弹「允许 USB 调试吗」,最多等 [authWaitMs]。
+         * 连Up本机 [host]:[port] 的 adbd。校验结果同时就是实际ConnectionAddress,不再解析原 host。
+         * Wireless debuggingPort走 TLS;`adb tcpip` Open的Port走老式 RSA 认证(见 [legacyAuth]),钥匙用 [tls] 里同一把。
+         * [offerKey] 为真时,钥匙还没被信任就把公钥交给Device,Phone弹「Allow USB debugging吗」,最多等 [authWaitMs]。
          */
         fun open(
             host: String,
@@ -251,8 +251,8 @@ class AdbConnection private constructor(
                         throw AdbConnectionException(AdbConnectionException.Reason.TLS_FAILED, "TLS handshake failed", e)
                     }
                     val input = DataInputStream(ssl.inputStream)
-                    // TLS 1.3 里设备拒绝客户端证书发生在握手之后,表现为读第一个包时出错或断开。
-                    // 客户端分不清是 adbd 不认这把钥匙,还是另一个服务接住了这次握手,由调用方再试(见 AdbConnectPort)
+                    // TLS 1.3 里DeviceRefuse客户端证书发生在握手之后,表现为读第一个Package时Erroror断开。
+                    // 客户端分不清是 adbd 不认这把钥匙,还是另一个Server接住了这次握手,由Calls方再试(见 AdbConnectPort)
                     val cnxn = try {
                         AdbMessage.read(input)
                     } catch (e: SSLException) {
@@ -270,8 +270,8 @@ class AdbConnection private constructor(
         }
 
         /**
-         * 老式认证(`adb tcpip` 的端口):设备发 TOKEN,我们回签名;不认就再发一次 TOKEN,这时 [offerKey] 才交公钥、等用户点允许。
-         * 用户点了「始终允许」后这把钥匙记进系统,以后签名直接通过。
+         * 老式认证(`adb tcpip` 的Port):Device发 TOKEN,我们回签名;不认就再发一次 TOKEN,这时 [offerKey] 才交公钥", "等User点Allow。
+         * User点了「始终Allow」后这把钥匙记进系统,以后签名直接Pass。
          */
         private fun legacyAuth(
             plain: Socket, out: OutputStream, first: AdbMessage, identity: AdbIdentity, timeoutMs: Int, offerKey: Boolean, authWaitMs: Int,

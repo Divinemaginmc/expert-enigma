@@ -75,7 +75,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 withContext(Dispatchers.IO) {
                     val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                         ?: throw IOException("Could not open the backup file")
-                    // 导入成功后引擎记下这个进程已恢复过备份，根界面据此只留「关闭 Vexia Zovex」一个出口。
+                    // ImportOK后引擎Remember这个进程已Restore过备份，根界面据此只留「Turn off Vexia Zovex」一个出口。
                     engine.import(ByteArrayInputStream(bytes), mode)
                 }
             } catch (e: BackupReplaceRequiredException) {
@@ -111,8 +111,8 @@ fun BackupScreen(onBack: () -> Unit) {
                     context.getString(R.string.backup_exported, manifest.entries.size)
                 }
             } catch (e: Exception) {
-                // 打开过就可能留下写了一半的 ZIP，删掉；没打开过时，用户新建的文件是文件选择器建好的 0 字节空文件，
-                // 也删掉，免得文件夹里留个空 .zip；非空的是用户选来覆盖的旧备份，原样留着
+                // Open过就可能留Down写了一半的 ZIP，删掉；没Open过时，UserNew的Files是FilesChoose器建OK 0 字节空Files，
+                // 也删掉，免得Device folders里留个空 .zip；非空的是User选来覆盖的旧备份，原样留着
                 withContext(Dispatchers.IO) {
                     if (destinationOpened || isEmptyDocument(context, uri)) {
                         runCatching { context.contentResolver.delete(uri, null, null) }
@@ -134,7 +134,7 @@ fun BackupScreen(onBack: () -> Unit) {
     }
 
     PageScaffold(stringResource(R.string.backup_title), onBack) {
-        // 一张卡:导出(不加密的提醒压成它下面一行)、导入、包含哪些内容;卸载前先导出写在脚注
+        // 一张卡:Export(不加密的提醒压成它Down面一行)", "Import", "What is included;Uninstall前先Export写在脚注
         GroupCard(note = stringResource(R.string.backup_restart_note)) {
             ListRow(
                 VexiaZovexIcons.Share, stringResource(R.string.backup_export), stringResource(R.string.backup_export_sub),
@@ -223,14 +223,14 @@ fun BackupRestoredDialog(manifest: BackupManifest, onCloseApp: () -> Unit) {
     )
 }
 
-/** 导入出错时给用户看的一句话：备份来自更新的 Vexia Zovex、超过大小上限时给本地化提示，其余沿用引擎的说明。 */
+/** ImportError时给User看的一句话：备份FromUpdate的 Vexia Zovex", "超过LargeSmallUp限时给本地化Notes，其余沿用引擎的Speak明。 */
 private fun backupErrorText(context: android.content.Context, e: BackupException): String = when (e) {
     is BackupFromNewerAppException -> context.getString(R.string.backup_from_newer_app)
     is BackupTooLargeException -> context.getString(R.string.backup_import_too_large, e.limitBytes / (1024 * 1024))
     else -> e.message ?: context.getString(R.string.backup_import_failed)
 }
 
-/** [uri] 指向的文件是 0 字节（查不到大小时当作非空，不删）。 */
+/** [uri] 指向的Files是 0 字节（查不到LargeSmall时当作非空，不删）。 */
 private fun isEmptyDocument(context: android.content.Context, uri: Uri): Boolean =
     runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->

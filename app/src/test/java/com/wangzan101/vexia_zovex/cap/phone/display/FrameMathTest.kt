@@ -16,7 +16,7 @@ class FrameMathTest {
     }
 
     @Test fun darkThemeWithTextIsNotBlack() {
-        // 黑底上有一行白字
+        // 黑底Up有一行白字
         assertFalse(FrameMath.isBlack(w, h) { _, y -> if (y in 300..340) white else black })
         assertFalse(FrameMath.isBlack(w, h) { _, _ -> 0xff202020.toInt() })
     }

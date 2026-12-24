@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.core.device.shell.SetupInputs
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 引导页画哪一屏:用户只开无障碍,其余自动;结果是成功、转手动、转电脑三种之一。 */
+/** Steer页画哪一屏:User只开None障碍,其余Automatic;结果是OK", "转手动", "转Computer三种之一。 */
 class SetupScreensTest {
     private val a11yOff = SetupInputs(false, false, BuiltinShellStatus.NotPaired, accessibility = false, accessibilityFirst = true, accessibilityConfirmationPending = true)
     private val a11yOn = a11yOff.copy(accessibility = true)
@@ -18,7 +18,7 @@ class SetupScreensTest {
 
     @Test fun waitsForTheUserToStartAfterAccessibilityIsOn() {
         assertEquals(SetupScreen.Ready, pick(a11yOn))
-        // 自动设置中途回到 Vexia Zovex:同一屏接着点
+        // AutomaticSettingsMedium途回到 Vexia Zovex:同一屏接着点
         assertEquals(SetupScreen.Ready, pick(a11yOn.copy(accessibilityConfirmationPending = false, developerOptions = true)))
     }
 
@@ -35,10 +35,10 @@ class SetupScreensTest {
 
     @Test fun phonesWithoutWirelessDebuggingGoToTheComputerOnceUsbDebuggingIsOn() {
         val missing = a11yOn.copy(accessibilityConfirmationPending = false, wirelessMissing = true, wirelessDebugging = null)
-        // 前两步还没好:先自动开开发者选项和 USB 调试
+        // 前两步还没OK:先Automatic开Developer options and USB debugging
         assertEquals(SetupScreen.Ready, pick(missing))
         assertEquals(SetupScreen.Running, pick(missing, assisting = true))
-        // 开好了:不管自动还是手动,都换成电脑命令
+        // 开OK了:不管Automatic还是手动,都Use成Computer命令
         assertEquals(SetupScreen.Computer, pick(missing.copy(developerOptions = true)))
         assertEquals(SetupScreen.Computer, pick(missing.copy(developerOptions = true), auto = false))
     }

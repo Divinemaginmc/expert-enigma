@@ -14,7 +14,7 @@ import org.junit.Test
 class FolderFilesTest {
     private val fake = FakeSandbox()
     private val port = object : FolderFiles {
-        var bytes = "日语学习：每天练习十分钟。".toByteArray()
+        var bytes = "Japanese学习：Daily练习十分钟。".toByteArray()
         var expected: String? = null
         var writes = 0
         override fun read(path: String) = bytes
@@ -56,7 +56,7 @@ class FolderFilesTest {
     }
 
     @Test fun folderAccessIsForOwnerTasksOnly() = runTest {
-        // 机主自己的任务(手机上、私聊渠道、定时)都能用;群聊、电脑、子任务不能
+        // 机主自己的任务(PhoneUp", "私聊渠道", "Scheduled)都能用;群聊", "Computer", "子任务不能
         for (s in listOf(spec(RunOrigin.Channel), spec(RunOrigin.Trigger, Attendance.Unattended), spec(attendance = Attendance.Unattended)))
             assertTrue(dispatcher(s).definitions().any { it.name == "list_device_files" })
         for (s in listOf(spec(RunOrigin.Channel, groupChat = true), spec(RunOrigin.Mcp), spec(RunOrigin.Child))) {
@@ -93,7 +93,7 @@ class FolderFilesTest {
             try { FolderFiles.parts(path); fail(path) } catch (_: SandboxError) { }
         }
         val result = dispatcher().execute(call("write_file", buildJsonObject {
-            put("path", "/folders/test/large.md"); put("content", "中".repeat(FolderFiles.MAX_BYTES / 3 + 1))
+            put("path", "/folders/test/large.md"); put("content", "Medium".repeat(FolderFiles.MAX_BYTES / 3 + 1))
         }), ActionPass()).content
         assertEquals(JsonPrimitive("file_too_large"), result["error"])
         assertEquals(0, port.writes)

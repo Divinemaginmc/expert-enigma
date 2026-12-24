@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** MCP 服务器页内部的返回:每次只回上一层,首页才离开这一页;自定义服务器回到进来的那一级。 */
+/** MCP servers页内部的Back:每次只回Up一层,首页才Leave这一页;Custom server回到进来的那一级。 */
 class McpRouteTest {
     @Test
     fun backGoesUpOneLevelAtATime() {
@@ -16,7 +16,7 @@ class McpRouteTest {
     @Test
     fun customServerReturnsToWhereItWasOpened() {
         assertEquals(McpRoute.List, McpRoute.Custom.up(McpRoute.List))
-        // 从服务管理页编辑时,editing 不为空,调用方传 Manage
+        // 从Server管理页Edit时,editing 不为空,Calls方传 Manage
         assertEquals(McpRoute.Manage, McpRoute.Custom.up(McpRoute.Manage))
     }
 

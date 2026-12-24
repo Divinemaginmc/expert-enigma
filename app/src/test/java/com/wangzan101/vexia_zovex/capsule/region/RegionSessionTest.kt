@@ -11,8 +11,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 胶囊收起或拆掉(锁屏、熄屏、全屏 App、Vexia Zovex 到前台、关胶囊都走 hide)时,正在进行的框选要一起结束:
- * 冻结帧关掉,框选自己的收尾照常跑(恢复藏起的浮层、截屏标记复位),不再往下挂选区。
+ * 胶囊Collapseor拆掉(锁屏", "熄屏", "Full screen App", "Vexia Zovex 到前台", "关胶囊都走 hide)时,正在进行的框选要一起Until:
+ * 冻结帧关掉,框选自己的收尾照常跑(Restore藏起的浮层", "截屏Mark复位),不再往Down挂选区。
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RegionSessionTest {
@@ -23,7 +23,7 @@ class RegionSessionTest {
         var attached = false
     }
 
-    /** 和 runRegionCapture 同一形状:先截屏(可能等着),再开冻结帧等用户,finally 里收尾。 */
+    /** 和 runRegionCapture 同一形状:先截屏(可能等着),再开冻结帧等User,finally 里收尾。 */
     private suspend fun run(session: RegionSession, c: Capture, openFrame: Boolean) {
         val job = kotlin.coroutines.coroutineContext.job
         session.begin(job)

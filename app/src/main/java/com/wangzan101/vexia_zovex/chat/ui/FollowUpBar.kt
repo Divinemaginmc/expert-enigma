@@ -29,7 +29,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 输入栏上方排着的补充消息(打断后留下的);没任务时可从第一件开始。聊天走前台后不再有「引导」箭头。 */
+/** Input栏Up方排着的补充Messages(打断后留Down的);没任务时可从第一件From。Chat走前台后不再有「Steer」Arrow。 */
 @Composable
 fun FollowUpTray(
     items: List<QueuedFollowUp>,

@@ -11,22 +11,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 一件任务交给用户的文件(它的子会话最近一轮记下的,见 [DeskNotifier.taskOutput]),前台用到的两处:
- * 用户追问结果细节时前台整篇读文字文档([documents]);接着这件的结果派新任务时,把这些文件放进新任务的工作区([carry])。
+ * 一件任务交给User的Files(它的子会话Recent一轮Remember的,见 [DeskNotifier.taskOutput]),前台用到的两处:
+ * User追问结果细节时前台整篇读Text文档([documents]);接着这件的结果派New任务时,把这些Files放进New任务的Workspace([carry])。
  */
 internal object DeskResultFiles {
-    /** 按文字读给前台的文档;别的(图片、表格文件、压缩包……)只给名字。 */
+    /** 按Text读给前台的文档;别的(Images", "表格Files", "压缩Package……)只给Name。 */
     private val TEXT = setOf("md", "markdown", "txt", "csv", "tsv", "json", "html", "htm", "xml", "yaml", "yml", "log")
 
     fun documents(context: Context, conversations: ConversationStore, taskId: String): List<DeskDocument> =
         DeskNotifier.taskOutput(conversations, taskId).files.map { f ->
-            val text = if (f.name.substringAfterLast('.', "").lowercase() in TEXT) {
+            val text = if (f.name.substringAfterLast('.', " ").lowercase() in TEXT) {
                 runCatching { context.contentResolver.openInputStream(Uri.parse(f.uri))?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
             } else null
             DeskDocument(f.name, text)
         }
 
-    /** 把任务 [sourceTask] 交给用户的文件复制进 [child] 的 /workspace/inbox/,返回放好的 (沙箱路径, 字节数);读不到的跳过。 */
+    /** 把任务 [sourceTask] 交给User的FilesCopy进 [child] 的 /workspace/inbox/,Back放OK (Sandbox路径, 字节数);读不到的Skipped。 */
     suspend fun carry(context: Context, conversations: ConversationStore, sourceTask: String, child: String): List<Pair<String, Long>> {
         val files = DeskNotifier.taskOutput(conversations, sourceTask).files
         if (files.isEmpty()) return emptyList()

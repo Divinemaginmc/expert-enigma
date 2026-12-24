@@ -25,8 +25,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 设置 › 悬浮胶囊 › 点开胶囊后的入口:四格按存下的顺序列出,点一行换一个、读屏「下移」改顺序、长按说话开关,改了当场存下。
- * 读写的是手机上真的开关:测前记下,测完放回。
+ * Settings › Floating capsule › Capsule shortcuts:四格按存Down的顺序列出,点一行New code", "Reading the screen「Move down」Change顺序", "Long-pressingTalk开关,Change了当场存Down。
+ * 读写的是PhoneUp真的开关:测前Remember,测完放回。
  */
 @RunWith(AndroidJUnit4::class)
 class CapsuleEntriesScreenTest {
@@ -62,24 +62,24 @@ class CapsuleEntriesScreenTest {
 
     @Test fun showsFixedFourInSavedOrder() {
         show()
-        assertEquals(listOf("打字", "问这一屏", "说话", "常用任务"), (0..3).map(::rowText))
+        assertEquals(listOf("Type", "Ask about this screen", "Talk", "Saved tasks"), (0..3).map(::rowText))
     }
 
     @Test fun deletedSavedTaskSaysWhatTheArcShowsInstead() {
-        // 第三格换进来的常用任务已经删了:扇形里用第一个还不在四格里的默认入口(问这一屏)代替,这一行照实写
+        // 第三格Use进来的Saved tasks已经删了:扇形里用第一个还不在四格里的Default入口(Ask about this screen)代替,这一行照实写
         flags.setCapsuleSlots(listOf(LaunchSlot(LaunchEntry.Type), LaunchSlot(LaunchEntry.Talk), LaunchSlot(LaunchEntry.Saved, "gone-for-test"), LaunchSlot(LaunchEntry.Favorites)))
         show()
-        assertEquals("已删除的常用任务", rowText(2))
-        compose.onNodeWithText("扇形里暂时用「问这一屏」代替，点这里换一个").assertExists()
+        assertEquals("Deleted saved task", rowText(2))
+        compose.onNodeWithText("扇形里暂时用「Ask about this screen」代替，点这里New code").assertExists()
     }
 
     @Test fun swappingASlotSavesIt() {
         show()
         compose.onNodeWithTag("capsule-entry-0").performClick()
-        // 已在四格里的不列:候选里没有「问这一屏」「说话」
-        compose.onNodeWithText("新对话").assertExists()
-        assertTrue(compose.onAllNodesWithText("问这一屏").fetchSemanticsNodes().size == 1)
-        compose.onNodeWithText("新对话").performClick()
+        // 已在四格里的不列:候选里None「Ask about this screen」「Talk」
+        compose.onNodeWithText("New chat").assertExists()
+        assertTrue(compose.onAllNodesWithText("Ask about this screen").fetchSemanticsNodes().size == 1)
+        compose.onNodeWithText("New chat").performClick()
         compose.waitUntil(5_000) { flags.capsuleSlots()[0] == LaunchSlot(LaunchEntry.NewChat) }
         assertEquals(LaunchSlot(LaunchEntry.NewChat), flags.capsuleSlots()[0])
         assertEquals(mine.drop(1), flags.capsuleSlots().drop(1))
@@ -88,17 +88,17 @@ class CapsuleEntriesScreenTest {
     @Test fun moveDownActionReorders() {
         show()
         val hasActions = SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)
-        val first = compose.onNode(hasActions and hasAnyDescendant(hasText("打字"))).fetchSemanticsNode()
+        val first = compose.onNode(hasActions and hasAnyDescendant(hasText("Type"))).fetchSemanticsNode()
         val actions = first.config[SemanticsActions.CustomActions]
-        // 第一行只能下移,没有上移
-        assertEquals(listOf("下移"), actions.map { it.label })
+        // 第一行只能Move down,NoneMove up
+        assertEquals(listOf("Move down"), actions.map { it.label })
         compose.runOnUiThread { actions.single().action() }
         compose.waitUntil(5_000) { flags.capsuleSlots()[0] == LaunchSlot(LaunchEntry.AskScreen) }
         assertEquals(listOf(mine[1], mine[0], mine[2], mine[3]), flags.capsuleSlots())
-        // 最后一行只能上移
+        // Last一行只能Move up
         compose.waitForIdle()
-        val last = compose.onNode(hasActions and hasAnyDescendant(hasText("常用任务"))).fetchSemanticsNode()
-        assertEquals(listOf("上移"), last.config[SemanticsActions.CustomActions].map { it.label })
+        val last = compose.onNode(hasActions and hasAnyDescendant(hasText("Saved tasks"))).fetchSemanticsNode()
+        assertEquals(listOf("Move up"), last.config[SemanticsActions.CustomActions].map { it.label })
     }
 
     @Test fun holdToTalkSwitchSaves() {

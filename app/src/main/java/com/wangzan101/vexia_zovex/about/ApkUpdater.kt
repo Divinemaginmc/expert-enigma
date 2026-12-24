@@ -26,14 +26,14 @@ data class ApkDownloadState(
 }
 
 /**
- * 手动直连下载交给系统;保存任务编号,进程重启后仍能查询、取消或安装。方法在 IO 线程调用。
- * 文件放在本应用的外部专属目录(别的 App 读写不到),同一时间只留一个;换版本、删除、装好后都清掉。
- * 自动下载和经代理的手动下载由 Vexia Zovex 在进程里执行,以便绑定 Wi-Fi 或使用应用代理([ProxiedApkDownload])。
+ * 手动直连Download交给系统;Save任务编号,进程重启后仍能查询", "Cancelor安装。方法在 IO 线程Calls。
+ * Files放在本Apply的外部专属Directory(别的 App 读写不到),同一Time只留一个;UseVersions", "Delete", "装OK后都清掉。
+ * AutomaticDownload和经代理的手动Download由 Vexia Zovex 在进程里执行,以便绑定 Wi-Fi orUseApply代理([ProxiedApkDownload])。
  */
 class ApkUpdater(
     private val context: Context,
     private val net: NetProxy = NetProxy.shared,
-    /** 当前的镜像设置;下载开始时取一次,下载途中改开关或顺序不影响这一次。 */
+    /** Current的镜像Settings;DownloadFrom时取一次,Download途MediumChange开关or顺序不影响这一次。 */
     private val mirrorSettings: () -> MirrorSettings = { MirrorSettings.OFF },
 ) {
     private val manager = context.getSystemService(DownloadManager::class.java)
@@ -41,14 +41,14 @@ class ApkUpdater(
     private val directory: File get() = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
         ?: error("external files unavailable"), "updates")
     private val file: File? get() = prefs.getString("file", null)?.let { File(directory, it) }
-    /** 这一份由 Vexia Zovex 自己下载。 */
+    /** 这一份由 Vexia Zovex 自己Download。 */
     private val viaApp: Boolean get() = prefs.getBoolean("viaApp", false)
 
     @Synchronized
     fun state(release: ReleaseInfo): ApkDownloadState =
         if (prefs.getString("url", null) != release.apkUrl) ApkDownloadState() else recorded()
 
-    /** 记下的那个下载任务现在的状态;系统里查不到这个任务算失败。 */
+    /** Remember的那个Download任务Now的Status;系统里查不到这个任务算Error。 */
     private fun recorded(): ApkDownloadState {
         if (viaApp) return file?.let(proxied::state) ?: ApkDownloadState(DownloadPhase.Failed)
         val id = prefs.getLong("id", -1)
@@ -68,7 +68,7 @@ class ApkUpdater(
     }
 
     @Synchronized
-    /** 自动下载传入当前 Wi-Fi，手动下载沿用系统默认网络。 */
+    /** AutomaticDownload传入Current Wi-Fi，手动Download沿用System default网络。 */
     fun download(release: ReleaseInfo, wifi: Network? = null) {
         val official = requireNotNull(release.apkUrl)
         ApkIntegrity.requireOfficialUrl(official)
@@ -76,18 +76,18 @@ class ApkUpdater(
         val sources = UpdateMirrors.candidates(official, settings)
         sources.forEach { ApkIntegrity.requireTrustedDownloadUrl(it, official, settings.mirrors) }
         val proxy = net.proxyFor(Uri.parse(official).host.orEmpty())
-        // 下载的「身份」始终是官方地址:镜像开关或顺序变了,已经下好的同一份包不用重下。
-        // 「暂停」不算在途:系统下载器有时会卡在暂停不自动恢复,再点下载就取消重下,给用户一个手动续上的口子。
+        // Download的「身份」始终是官方Address:镜像开关or顺序变了,已经DownOK同一份PackageNone重Down。
+        // 「Pause」不算在途:系统Download器有时会卡在Pause不AutomaticRestore,再点Download就Cancel重Down,给User一个手动续Up的口子。
         if (prefs.getString("url", null) == official && state(release).phase in
             listOf(DownloadPhase.Downloading, DownloadPhase.Ready)) return
         cancel()
         val folder = directory
         check(folder.mkdirs() || folder.isDirectory)
-        // 进程被杀、记录丢了时留下的旧文件也一并清掉,目录里只留这一次的。
+        // 进程被杀", "Records丢了时留Down的旧Files也一并清掉,Directory里只留这一次的。
         folder.listFiles()?.forEach { it.delete() }
-        // remove 的后台清理可能晚于下一次下载,不能复用旧任务的文件名。
+        // remove 的BackgroundClear可能晚于Down一次Download,不能复用旧任务的Files名。
         val target = File(folder, "update-${UUID.randomUUID()}.apk")
-        // 镜像可能不止一个,要在一次任务里逐个换;系统下载器做不到,所以开了镜像就由 Vexia Zovex 自己下。
+        // 镜像可能不止一个,要在一次任务里逐个Use;系统Download器做不到,所以开了镜像就由 Vexia Zovex 自己Down。
         if (wifi != null || proxy != null || sources.size > 1) {
             check(prefs.edit().putBoolean("viaApp", true).putString("url", official).putString("file", target.name).commit()) { "could not save download" }
             proxied.start(sources, target, wifi) {
@@ -99,7 +99,7 @@ class ApkUpdater(
         val request = DownloadManager.Request(Uri.parse(url))
             .setTitle("Vexia Zovex ${release.version}")
             .setMimeType("application/vnd.android.package-archive")
-            // 只在下载中显示通知:完成后的通知一点就会绕过下面的校验直接打开安装包,所以不留。
+            // 只在DownloadingShowNotifications:Done后的Notifications一点就会绕过Down面的校验直接Open安装Package,所以不留。
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             .setDestinationUri(Uri.fromFile(target))
         val id = manager.enqueue(request)
@@ -119,7 +119,7 @@ class ApkUpdater(
         check(prefs.edit().clear().commit())
     }
 
-    /** 已经装上(或装了更新的版本)后,下好的安装包没用了:启动时清掉。下载中、暂停、失败的留给关于页处理。 */
+    /** 已经装Up(or装了Update的Versions)后,DownOK安装Package没用了:启动时清掉。Downloading", "Pause", "Error的留给关于页处理。 */
     @Synchronized
     fun dropInstalled() {
         val target = file ?: return
@@ -130,8 +130,8 @@ class ApkUpdater(
     }
 
     /**
-     * 只接受本应用、更高版本、同一签名的完整附件;没通过就删掉文件并抛 [ApkRejected]。
-     * 系统安装器之后还会再验签名并要求用户确认。
+     * 只接受本Apply", "更HighVersions", "同一签名的完整Attachments;没Pass就删掉Files并抛 [ApkRejected]。
+     * 系统安装器之后还会再验签名并要求User确认。
      */
     @Synchronized
     fun installIntent(release: ReleaseInfo): Intent {
@@ -168,12 +168,12 @@ class ApkUpdater(
     @Suppress("DEPRECATION")
     private fun installedInfo(flags: Int): PackageInfo = context.packageManager.getPackageInfo(context.packageName, flags)
 
-    /** 当前签名证书;个别系统读安装包时不给 signingInfo,退回旧字段 signatures。 */
+    /** Current签名证书;个别系统读安装Package时不给 signingInfo,退回旧字段 signatures。 */
     @Suppress("DEPRECATION")
     private fun PackageInfo.signers(): Set<String> =
         (signingInfo?.apkContentsSigners ?: signatures).orEmpty().map { ApkIntegrity.sha256(it.toByteArray()) }.toSet()
 
-    /** 轮换过签名的包带着历史证书;多个签名者时没有历史。 */
+    /** 轮Use过签名的Package带着历史证书;多个签名者时None历史。 */
     private fun PackageInfo.signerHistory(): Set<String> {
         val info = signingInfo ?: return emptySet()
         if (info.hasMultipleSigners()) return emptySet()
@@ -181,7 +181,7 @@ class ApkUpdater(
     }
 
     private companion object {
-        /** 进程内只下载一份更新。 */
+        /** 进程内只Download一份Update。 */
         val proxied by lazy {
             ProxiedApkDownload(NetProxy.shared.client(OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS)))
         }

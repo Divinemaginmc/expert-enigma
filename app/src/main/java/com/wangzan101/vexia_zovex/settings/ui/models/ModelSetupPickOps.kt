@@ -40,8 +40,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.wangzan101.vexia_zovex.settings.ui.models.ModelSetupViewModel.ProbeOutcome
 
-// 模型设置:选用途、备用、模型组、语音模型与各模型设置
-/** 把这家默认的那个模型(见 [ModelOptions.defaultMain])设为主模型:和 [pick] 一样先试调用,进度在 [ModelSetupUi.manualPick]。 */
+// ModelSettings:选Roles", "备用", "Model groups", "Speech models与各ModelSettings
+/** 把这家Default的那个Model(见 [ModelOptions.defaultMain])Set as main model:和 [pick] 一样先试Calls,进度在 [ModelSetupUi.manualPick]。 */
 fun ModelSetupViewModel.useAsMain(providerId: String) {
     val p = store.provider(providerId) ?: return
     val options = ModelOptions.ofProvider(p, store.list())
@@ -72,14 +72,14 @@ fun ModelSetupViewModel.setModelServiceTier(providerId: String, model: String, t
 }
 
 /**
- * 服务商详情「用作」里明确改选用途。
- * 主模型和 [pick] 一样先试调用;看图、轻量是手填的(列表里没有)时也先试调用(见 [verifyTyped])。没通过不改;
- * 进度和原因在 [ModelSetupUi.manualPick]。保存成功后调 [onDone]。
+ * ProvidersDetails「用作」里明确Change选Roles。
+ * Main model和 [pick] 一样先试Calls;View image", "轻量是Typed in的(列表里None)时也先试Calls(见 [verifyTyped])。没Pass不Change;
+ * 进度和原因在 [ModelSetupUi.manualPick]。SaveOK后调 [onDone]。
  */
 fun ModelSetupViewModel.useFromProvider(role: ModelRole, providerId: String, model: String, onDone: () -> Unit = {}) {
     saveModelSelection(
         providerId, model, clearNote = role == ModelRole.Main,
-        // 主模型照样先试调用;看图、轻量只有手填的(列表里没有)才试,列表里的不试
+        // Main model照样先试Calls;View image", "轻量只有Typed in的(列表里None)才试,列表里的不试
         verify = when {
             role == ModelRole.Main -> { p, name -> verifyMain(p, name) }
             else -> { p, name -> if (listed(p, name)) null else verifyTyped(p, name, role) }
@@ -93,15 +93,15 @@ fun ModelSetupViewModel.useFromProvider(role: ModelRole, providerId: String, mod
 }
 
 /**
- * 保存从列表里选的对话模型。主模型先试调用这一个模型(见 [verifyMain]),通过才换,
- * 没通过原来的主模型不动;看图、轻量不试调用。手填的走 [pickManual]。
+ * Save从列表里选的ConversationsModel。Main model先试Calls这一个Model(见 [verifyMain]),Pass才Use,
+ * 没Pass原来的Main model不动;View image", "轻量不试Calls。Typed in的走 [pickManual]。
  */
 fun ModelSetupViewModel.pick(role: ModelRole, providerId: String, model: String, onPicked: () -> Unit = {}) =
     pickRole(role, providerId, model, onPicked, if (role == ModelRole.Main) { p, name -> verifyMain(p, name) } else null)
 
 /**
- * 选择页里手填的模型名:不论哪个用途都先试调用一次(见 [verifyTyped];主模型见 [verifyMain]),通了才用,
- * 列表里没有的记为手填;没通过说原因,原来的选择不动。
+ * Choose页里Typed in的Model name:不论哪个Roles都先试Calls一次(见 [verifyTyped];Main model见 [verifyMain]),通了才用,
+ * 列表里None的记为Typed in;没PassSpeak原因,原来的Choose不动。
  */
 fun ModelSetupViewModel.pickManual(role: ModelRole, providerId: String, model: String, onPicked: () -> Unit = {}) =
     pickRole(role, providerId, model, onPicked) { p, name ->
@@ -118,24 +118,24 @@ internal fun ModelSetupViewModel.pickRole(
     }
 }
 
-/** 保存从列表里选的备援模型,一般不试调用;主模型的备援例外见下。手填的走 [pickFallbackManual]。 */
+/** Save从列表里选的Backup models,一般不试Calls;Main model的备援例外见Down。Typed in的走 [pickFallbackManual]。 */
 fun ModelSetupViewModel.pickFallback(role: ModelRole, slot: Int, providerId: String, model: String, onPicked: () -> Unit = {}) =
     saveFallback(role, slot, providerId, model, onPicked, verify = if (role != ModelRole.Main) null else { p, name ->
-        // 主模型的备援:跳过测试存下的那家、或列表里没有的(手填的),先试调用一次
+        // Main model的备援:SkippedTest存Down的那家", "or列表里None的(Typed in的),先试Calls一次
         if (!p.savedUntested && listed(p, name)) null else verifyTyped(p, name, ModelRole.Main)
     })
 
 /**
- * [model] 在这家列出的模型目录里,且 Vexia Zovex 用得上([ListedModel.usable]:目录写明只有别的接口的不算)。
- * 用不上的按手填处理,先试调用——目录里有、Vexia Zovex 不会说的模型不能被静默设成看图/轻量/备援。
+ * [model] 在这家列出的ModelDirectory里,且 Vexia Zovex 用得Up([ListedModel.usable]:Directory写明只有别的API type的不算)。
+ * 用不Up的按Typed in处理,先试Calls——Directory里有", "Vexia Zovex 不会Speak的Model不能被静默设成View image/轻量/备援。
  */
 internal fun ModelSetupViewModel.listed(p: Provider, model: String): Boolean = p.models.orEmpty().any { it.id == model && it.usable }
 
-/** 备援里手填的模型名:先试调用一次(见 [verifyTyped]),通了才设上;没通过这一位不动。 */
+/** 备援里Typed in的Model name:先试Calls一次(见 [verifyTyped]),通了才设Up;没Pass这一位不动。 */
 fun ModelSetupViewModel.pickFallbackManual(role: ModelRole, slot: Int, providerId: String, model: String, onPicked: () -> Unit = {}) =
     saveFallback(role, slot, providerId, model, onPicked) { p, name -> verifyTyped(p, name, role) }
 
-/** 备援链里挪一位(上移/下移),见 [com.wangzan101.vexia_zovex.settings.moveFallback]。 */
+/** 备援链里挪一位(Move up/Move down),见 [com.wangzan101.vexia_zovex.settings.moveFallback]。 */
 fun ModelSetupViewModel.moveFallback(role: ModelRole, from: Int, to: Int) {
     if (store.moveFallback(role, from, to)) sync()
 }
@@ -158,7 +158,7 @@ internal fun ModelSetupViewModel.saveFallback(
 }
 
 /**
- * 选择页、「用作」面板保存一个模型:有 [verify] 的先过它(设主模型的试调用),
+ * Choose页", "「用作」面板Save一个Model:有 [verify] 的先过它(设Main model的试Calls),
  * 再 [save]。进度和原因记在 [ModelSetupUi.manualPick]。
  */
 internal fun ModelSetupViewModel.saveModelSelection(
@@ -208,10 +208,10 @@ fun ModelSetupViewModel.clearFallback(role: ModelRole, slot: Int) {
     }
 }
 
-/** 撤掉第 [slot] 位主模型备援(项目 3)。 */
+/** 撤掉第 [slot] 位Main model备援(Project 3)。 */
 fun ModelSetupViewModel.clearFallback(slot: Int) = clearFallback(ModelRole.Main, slot)
 
-/** 看图、轻量的固定选项:「用主模型」或(只有看图)「不用」。 */
+/** View image", "轻量的固定选项:「Use main model」or(只有View image)「None」。 */
 fun ModelSetupViewModel.choose(role: ModelRole, choice: RoleChoice) {
     scope.launch {
         withContext(io) { store.choose(role, choice) }
@@ -219,7 +219,7 @@ fun ModelSetupViewModel.choose(role: ModelRole, choice: RoleChoice) {
     }
 }
 
-/** 把某个用途切到一个模型组;组不可用时不做。 */
+/** 把某个Roles切到一个Model groups;组Unavailable时不做。 */
 fun ModelSetupViewModel.chooseGroup(role: ModelRole, groupId: String) {
     scope.launch {
         withContext(io) { store.choose(role, RoleChoice.Group(groupId)) }
@@ -227,12 +227,12 @@ fun ModelSetupViewModel.chooseGroup(role: ModelRole, groupId: String) {
     }
 }
 
-/** 保存组(新建或替换同 id);成员配置不存在、或主模型组不满足全员支持工具时返回 false。 */
+/** Save组(Newor替Use同 id);MembersConfiguring不存在", "orMain model组不满足全员SupportedTools时Back false。 */
 suspend fun ModelSetupViewModel.saveGroup(group: ModelGroup): Boolean = withContext(io) { store.saveGroup(group) }
 
 suspend fun ModelSetupViewModel.deleteGroup(groupId: String) = withContext(io) { store.deleteGroup(groupId) }
 
-/** 组编辑时把一个「服务商 + 模型」加成成员:复用已有配置,没有就按当前能力建一条。 */
+/** 组Edit时把一个「Providers + Model」加成Members:复用已有Configuring,None就按CurrentCapabilities建一条。 */
 suspend fun ModelSetupViewModel.ensureConfig(providerId: String, model: String): String? = withContext(io) {
     val p = store.provider(providerId) ?: return@withContext null
     val caps = ModelOptions.ofProvider(p, store.list()).firstOrNull { it.id == model }?.capabilities
@@ -240,7 +240,7 @@ suspend fun ModelSetupViewModel.ensureConfig(providerId: String, model: String):
     store.ensureConfig(providerId, model, caps)
 }
 
-/** 选「手机自带」或「不用」,当场生效。 */
+/** 选「Phone」or「None」,当场Worked。 */
 fun ModelSetupViewModel.pickSpeech(choice: SpeechChoice) {
     if (choice is SpeechChoice.Provider) return
     if (stt?.migrated == true) {
@@ -258,7 +258,7 @@ fun ModelSetupViewModel.pickSpeech(choice: SpeechChoice) {
     sync()
 }
 
-/** 迁移后的目录选择只写模型引用,不试转、不探测协议。 */
+/** 迁移后的DirectoryChoose只写ModelQuoted,不试转", "不探测协议。 */
 fun ModelSetupViewModel.pickSttModel(ref: VoiceModelRef, onPicked: () -> Unit = {}) {
     val controller = stt?.takeIf { it.migrated } ?: return
     controller.select(ref)
@@ -268,8 +268,8 @@ fun ModelSetupViewModel.pickSttModel(ref: VoiceModelRef, onPicked: () -> Unit = 
 }
 
 /**
- * 迁移后按目录引用直接选择;迁移前不再拿静音试转探测接口,直接按服务商类型落成显式选择(默认接口),
- * 然后调 [onPicked]。旧选择经迁移后仍带着显式 [TranscribeMethod],运行时不重新探测。
+ * 迁移后按DirectoryQuoted直接Choose;迁移前不再拿Mute试转探测API type,直接By provider类型落成显式Choose(DefaultAPI type),
+ * 然后调 [onPicked]。旧Choose经迁移后仍带着显式 [TranscribeMethod],运行时不重New探测。
  */
 fun ModelSetupViewModel.pickSpeechModel(providerId: String, model: String, onPicked: () -> Unit = {}) {
     val m = model.trim()
@@ -290,7 +290,7 @@ fun ModelSetupViewModel.pickSpeechModel(providerId: String, model: String, onPic
     }
     val settings = speech ?: return
     val p = store.provider(providerId) ?: return
-    // 迁移前没有目录可依,按服务商类型落成显式选择;默认接口,不再试转探测
+    // 迁移前NoneDirectory可依,By provider类型落成显式Choose;DefaultAPI type,不再试转探测
     val method = if (p.kind == ProviderConfig.Kind.Gemini) TranscribeMethod.GeminiInline else TranscribeMethod.AudioTranscriptions
     settings.set(SpeechChoice.Provider(p.id, m, method))
     sync()
@@ -301,13 +301,13 @@ internal fun ModelSetupViewModel.proxyReason(e: ModelError.Proxy): String = tr(
     if (e.failure == ProxyFailure.AuthFailed) R.string.net_proxy_auth_failed else R.string.net_proxy_unreachable,
 )
 
-/** 选择页打开时,上次试转的结果作废。 */
+/** Choose页Open时,Up次试转的结果作废。 */
 fun ModelSetupViewModel.clearSpeechProbe() { _speechProbe.value = emptyMap() }
 
-/** 选择页、「用作」面板打开时清掉上次保存的结果;还在试调用的留着(结束时自己更新)。 */
+/** Choose页", "「用作」面板Open时清掉Up次Save的结果;还在试Calls的留着(Until时自己Update)。 */
 fun ModelSetupViewModel.clearManualPick() = _state.update { it.copy(manualPick = it.manualPick.filterValues { v -> v == ListState.Running }) }
 
-/** 只测试用户在服务商页确认的这一个模型。 */
+/** 只TestUser在Providers页确认的这一个Model。 */
 fun ModelSetupViewModel.retestModel(providerId: String, model: String) {
     val provider = store.provider(providerId) ?: return
     val key = providerId to model

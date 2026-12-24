@@ -54,7 +54,7 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.util.UUID
 
-/** 侧栏滚动位置:重开后保持历史位置、首次空到非空停在顶部、切搜索和归档从顶部看且不打乱普通列表位置。 */
+/** SidebarScrollLocation:重开后保持历史Location", "首次空到非空停在顶部", "切Search和Archive从顶部看且不打乱普通列表Location。 */
 @RunWith(AndroidJUnit4::class)
 class ChatDrawerScrollTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -78,7 +78,7 @@ class ChatDrawerScrollTest {
         override fun declineIn(conversationId: String, key: Int) {}
     }
 
-    // 侧栏功能列表的展开与否、顺序存在本机;别的测试展开过「更多」会把对话挤到下面,这里从默认状态开始
+    // Sidebar功能列表的Expand与否", "顺序存在本机;别的TestExpand过「More」会把Conversations挤到Down面,这里从DefaultStatusFrom
     @Before fun resetDrawerNav() {
         context.getSharedPreferences("drawer_nav", android.content.Context.MODE_PRIVATE).edit().clear().commit()
     }
@@ -93,15 +93,15 @@ class ChatDrawerScrollTest {
         val baseTime = 1_700_000_000_000L
         val active = (1..activeCount).map { i ->
             val id = "c-%02d".format(i)
-            val title = "历史对话 %02d".format(i)
-            store.append(id, Turn(title, "回复 $i", "succeeded"))
+            val title = "历史Conversations %02d".format(i)
+            store.append(id, Turn(title, "Reply $i", "succeeded"))
             store.setTitle(id, title)
             ConversationSummary(id = id, title = title, updatedAt = baseTime - i * 60_000L)
         }
         val archived = (1..archivedCount).map { i ->
             val id = "a-%02d".format(i)
-            val title = "归档对话 %02d".format(i)
-            store.append(id, Turn(title, "归档回复 $i", "succeeded"))
+            val title = "ArchiveConversations %02d".format(i)
+            store.append(id, Turn(title, "ArchiveReply $i", "succeeded"))
             store.setTitle(id, title)
             store.setArchived(id, true)
             ConversationSummary(
@@ -115,8 +115,8 @@ class ChatDrawerScrollTest {
     }
 
     /**
-     * 滚到最底下的「已归档」入口并点开。滚动只保证它进了列表的可见范围,可能正好停在悬浮的玻璃底栏下面,
-     * 按坐标点会点到底栏;这里像读屏一样直接触发它的点击。
+     * 滚到最底Down的「Archived」入口并点开。Scroll只保证它进了列表的可见范围,可能正OK停在悬浮的玻璃底栏Down面,
+     * 按坐标点会点到底栏;这里像Reading the screen一样直接触发它的Tap。
      */
     private fun openArchiveEntry() {
         drawerList().performScrollToNode(hasTestTag("drawer-archive"))
@@ -144,7 +144,7 @@ class ChatDrawerScrollTest {
                         onRegularChat = { resetKey++ },
                         resetKey = resetKey,
                     ) { open ->
-                        Button(open, Modifier.testTag("open-drawer")) { Text("菜单") }
+                        Button(open, Modifier.testTag("open-drawer")) { Text("Menu") }
                     }
                 }
             }
@@ -153,22 +153,22 @@ class ChatDrawerScrollTest {
 
         compose.onNodeWithTag("open-drawer").performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasTestTag("conversation-row") and hasText("历史对话 01")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasTestTag("conversation-row") and hasText("历史Conversations 01")).fetchSemanticsNodes().isNotEmpty()
         }
-        drawerList().performScrollToNode(hasText("历史对话 22"))
-        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 22")).assertIsDisplayed()
-        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 01")).assertDoesNotExist()
+        drawerList().performScrollToNode(hasText("历史Conversations 22"))
+        compose.onNode(hasTestTag("conversation-row") and hasText("历史Conversations 22")).assertIsDisplayed()
+        compose.onNode(hasTestTag("conversation-row") and hasText("历史Conversations 01")).assertDoesNotExist()
 
-        // 滚到的那一行可能正好在底部浮着的搜索框下面,手指点到的是搜索框;这里测的是滚动位置,直接触发这一行的点击
-        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 22")).performSemanticsAction(SemanticsActions.OnClick)
+        // 滚到的那一行可能正OK在底部浮着的Search框Down面,手指点到的是Search框;这里测的是ScrollLocation,直接触发这一行的Tap
+        compose.onNode(hasTestTag("conversation-row") and hasText("历史Conversations 22")).performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(5_000) { vm.ui.value.conversationId == "c-22" }
         compose.onNodeWithTag("drawer").assertIsNotDisplayed()
 
         compose.onNodeWithTag("open-drawer").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("drawer").assertIsDisplayed()
-        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 22")).assertIsDisplayed()
-        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 01")).assertDoesNotExist()
+        compose.onNode(hasTestTag("conversation-row") and hasText("历史Conversations 22")).assertIsDisplayed()
+        compose.onNode(hasTestTag("conversation-row") and hasText("历史Conversations 01")).assertDoesNotExist()
         assertEquals("c-22", vm.ui.value.conversationId)
     }
 
@@ -194,8 +194,8 @@ class ChatDrawerScrollTest {
         val rows = (1..30).map { i ->
             DrawerConversation(
                 id = "c-%02d".format(i),
-                title = "历史对话 %02d".format(i),
-                subtitle = "",
+                title = "历史Conversations %02d".format(i),
+                subtitle = " ",
                 running = false,
                 current = false,
                 enabled = true,
@@ -204,8 +204,8 @@ class ChatDrawerScrollTest {
         compose.runOnUiThread { sections = DrawerSections(emptyList(), rows) }
         compose.waitForIdle()
 
-        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 01")).assertIsDisplayed()
-        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 30")).assertDoesNotExist()
+        compose.onNode(hasTestTag("conversation-row") and hasText("历史Conversations 01")).assertIsDisplayed()
+        compose.onNode(hasTestTag("conversation-row") and hasText("历史Conversations 30")).assertDoesNotExist()
     }
 
     @Test
@@ -226,38 +226,38 @@ class ChatDrawerScrollTest {
                         onSettings = {},
                         reopen = true,
                     ) { open ->
-                        Button(open, Modifier.testTag("open-drawer")) { Text("菜单") }
+                        Button(open, Modifier.testTag("open-drawer")) { Text("Menu") }
                     }
                 }
             }
         }
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasTestTag("conversation-row") and hasText("历史对话 01")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasTestTag("conversation-row") and hasText("历史Conversations 01")).fetchSemanticsNodes().isNotEmpty()
         }
 
-        // 先滚到中部,切进搜索应从顶部展示结果,清空后回到原来的普通列表位置
-        drawerList().performScrollToNode(hasText("历史对话 22"))
-        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 22")).assertIsDisplayed()
+        // 先滚到Medium部,切进Search应从顶部展示结果,Clear后回到原来的普通列表Location
+        drawerList().performScrollToNode(hasText("历史Conversations 22"))
+        compose.onNode(hasTestTag("conversation-row") and hasText("历史Conversations 22")).assertIsDisplayed()
 
-        compose.onNodeWithTag("drawer-search").performClick().performTextInput("历史对话")
+        compose.onNodeWithTag("drawer-search").performClick().performTextInput("历史Conversations")
         compose.waitUntil(5_000) {
-            compose.onAllNodes(hasText("搜索结果")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Search results")).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("搜索结果").assertIsDisplayed()
+        compose.onNodeWithText("Search results").assertIsDisplayed()
         compose.onNodeWithTag("drawer-search-clear").performClick()
         compose.waitForIdle()
-        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 22")).assertIsDisplayed()
+        compose.onNode(hasTestTag("conversation-row") and hasText("历史Conversations 22")).assertIsDisplayed()
 
-        // 滚到底部进入归档视图:归档页从顶部开始,退出后普通列表仍留在底部附近
+        // 滚到底部进入Archive视图:Archive页从顶部From,退出后普通列表仍留在底部附近
         openArchiveEntry()
         compose.waitForIdle()
         compose.onNodeWithTag("drawer-archive-back").assertIsDisplayed()
-        compose.onNode(hasTestTag("conversation-row") and hasText("归档对话 01")).assertIsDisplayed()
+        compose.onNode(hasTestTag("conversation-row") and hasText("ArchiveConversations 01")).assertIsDisplayed()
 
         compose.onNodeWithTag("drawer-archive-back").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("drawer-archive").assertIsDisplayed()
-        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 01")).assertDoesNotExist()
+        compose.onNode(hasTestTag("conversation-row") and hasText("历史Conversations 01")).assertDoesNotExist()
     }
 
     @Test
@@ -296,42 +296,42 @@ class ChatDrawerScrollTest {
         }
         fun archived(id: String) = store.list(includeArchived = true).single { it.id == id }.archivedAt != null
 
-        select("历史对话 02")
+        select("历史Conversations 02")
         assertCount(1)
         compose.onNodeWithTag("drawer-archive-selected").assertIsEnabled()
         compose.onNodeWithTag("drawer-select-cancel").performClick()
 
         openArchiveEntry()
-        select("归档对话 01")
+        select("ArchiveConversations 01")
         assertCount(1)
         compose.onNodeWithTag("drawer-unarchive-selected").assertIsEnabled()
         compose.onNodeWithTag("drawer-select-cancel").performClick()
         compose.onNodeWithTag("drawer-archive-back").performClick()
 
-        compose.onNodeWithTag("drawer-search").performClick().performTextInput("归档对话")
+        compose.onNodeWithTag("drawer-search").performClick().performTextInput("ArchiveConversations")
         compose.onNodeWithTag("drawer-search-filter-archived").performClick()
-        select("归档对话 01")
-        row("归档对话 01").assertIsDisplayed().assertIsOn()
+        select("ArchiveConversations 01")
+        row("ArchiveConversations 01").assertIsDisplayed().assertIsOn()
         assertCount(1)
         compose.onNodeWithTag("drawer-select-all").performClick()
         assertCount(2)
-        row("归档对话 02").performClick()
+        row("ArchiveConversations 02").performClick()
         assertCount(1)
         compose.onNodeWithTag("drawer-select-cancel").performClick()
         compose.onNodeWithTag("drawer-search-filter-archived").assertIsDisplayed()
-        row("归档对话 01").assertIsDisplayed()
+        row("ArchiveConversations 01").assertIsDisplayed()
 
-        select("归档对话 01")
+        select("ArchiveConversations 01")
         compose.onNodeWithTag("drawer-unarchive-selected").performClick()
         compose.waitUntil(5_000) { !archived("a-01") }
         assertEquals(true, archived("a-02"))
         assertEquals("c-01", vm.ui.value.conversationId)
 
         compose.onNodeWithTag("drawer-search-clear").performClick()
-        compose.onNodeWithTag("drawer-search").performClick().performTextInput("历史对话 51")
+        compose.onNodeWithTag("drawer-search").performClick().performTextInput("历史Conversations 51")
         compose.onNodeWithTag("drawer-search-filter-active").performClick()
-        select("历史对话 51")
-        row("历史对话 51").assertIsDisplayed().assertIsOn()
+        select("历史Conversations 51")
+        row("历史Conversations 51").assertIsDisplayed().assertIsOn()
         assertCount(1)
         compose.onNodeWithTag("drawer-archive-selected").performClick()
         compose.waitUntil(5_000) { archived("c-51") }

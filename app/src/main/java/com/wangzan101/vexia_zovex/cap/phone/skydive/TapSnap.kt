@@ -3,11 +3,11 @@ package com.wangzan101.vexia_zovex.cap.phone.skydive
 import kotlin.math.hypot
 
 /**
- * Skydive 点歪一点时往最近的可点控件上靠(和 Vexia Zovex 任务里点不中时补点同一个思路,所有 App 通用)。
- * [targets] 是屏上能点的控件的范围(左、上、右、下,像素)。
+ * Skydive 点歪一点时往Recent的可点控件Up靠(和 Vexia Zovex 任务里点不Medium时补点同一个思路,All apps 通用)。
+ * [targets] 是屏Up能点的控件的范围(Left", "Up", "Right", "Down,像素)。
  * - 落点在某个控件里:照原样点(null);
- * - 落在空白,[radius] 以内有控件:改点最近那个控件的中心;
- * - 附近也没有:照原样点(null),不瞎猜。
+ * - 落在空白,[radius] 以内有控件:Change点Recent那个控件的Medium心;
+ * - 附近也None:照原样点(null),不瞎猜。
  */
 internal object TapSnap {
     data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {

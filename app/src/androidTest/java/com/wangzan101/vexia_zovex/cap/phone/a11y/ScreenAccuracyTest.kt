@@ -18,7 +18,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 真机测试:不重要节点能读到、焦点变化算变化、提示语有标记、输入控件被换掉后仍能核实。 */
+/** 真机Test:不重要节点能读到", "焦点变化算变化", "Notes语有Mark", "Input控件被Use掉后仍能核实。 */
 @RunWith(AndroidJUnit4::class)
 class ScreenAccuracyTest {
     private val agent = DeviceSupport.newAgent()
@@ -62,7 +62,7 @@ class ScreenAccuracyTest {
     @Test
     fun focusingAFieldCountsAsChange() = runBlocking<Unit> {
         val s = openFields()
-        val r = ok(screen.tapRef(s.named("空输入框").ref, s.snapshotId))
+        val r = ok(screen.tapRef(s.named("空Input框").ref, s.snapshotId))
         assertEquals(true, r.changed)
     }
 
@@ -80,14 +80,14 @@ class ScreenAccuracyTest {
     @Test
     fun readbackFollowsAReplacedInputView() = runBlocking<Unit> {
         val s = openFields()
-        val r = ok(screen.typeText(s.named("会换的框").ref, s.snapshotId, "天气"))
+        val r = ok(screen.typeText(s.named("会Use的框").ref, s.snapshotId, "天气"))
         assertEquals(Verification.MATCH, r.verification)
     }
 
     @Test
     fun typingIntoAFakeSearchBarTapsItAndUsesTheFocusedField() = runBlocking<Unit> {
         val s = openFields()
-        val fake = s.named("假搜索框")
+        val fake = s.named("假Search框")
         assertFalse(fake.editable)
         val r = ok(screen.typeText(fake.ref, s.snapshotId, "咖啡"))
         assertEquals(Verification.MATCH, r.verification)
@@ -100,21 +100,21 @@ class ScreenAccuracyTest {
         val s = openFields()
         val r = screen.typeText(s.named("7").ref, s.snapshotId, "咖啡") as ActionResult.Failed
         assertEquals("not_editable", r.reason)
-        // 告诉模型下一步能怎么做;前半句怎么说不管
+        // 告诉ModelNext能怎么做;前半句怎么Speak不管
         assertTrue("${r.hint}", r.hint?.endsWith("If this is a visible input box, give its point instead.") == true)
-        // 没有点下去:结果仍是 0
+        // None点Down去:结果仍是 0
         assertTrue(screen.snapshot().elements.any { it.name == "0" })
     }
 
-    /** scroll down 要看到更下面的内容:设置首页原来最下面那一项往上挪(或出现了原来没有的项)。 */
+    /** scroll down 要看到更Down面的Content:Settings首页原来最Down面那一项往Up挪(or出现了原来None的项)。 */
     @Test
     fun scrollDownShowsContentFurtherDown() = runBlocking<Unit> {
         ok(screen.openApp(DeviceSupport.SETTINGS, cold = true))
         val before = snapUntil { s -> s.elements.any { it.clickable && it.name.startsWith("WLAN") } }
         val tools = com.wangzan101.vexia_zovex.core.assembly.toolDispatcher(screen)
-        val r = tools.runAction(com.wangzan101.vexia_zovex.core.model.Part.ToolCall("c1", "phone_scroll", """{"direction":"down"}""")).content
+        val r = tools.runAction(com.wangzan101.vexia_zovex.core.model.Part.ToolCall("c1", "phone_scroll", " ""{"direction":"down"}" "")).content
         assertEquals(r.toString(), "true", r["changed"].toString())
-        assertEquals(r.toString(), "\"up\"", r["fingerMoved"].toString())
+        assertEquals(r.toString(), "\"up\" ", r["fingerMoved"].toString())
         val after = screen.snapshot()
         val newNames = after.elements.map { it.name }.toSet() - before.elements.map { it.name }.toSet()
         val wlan = after.elements.firstOrNull { it.name.startsWith("WLAN") }
@@ -122,7 +122,7 @@ class ScreenAccuracyTest {
         assertTrue("content did not move up: new=$newNames", newNames.isNotEmpty() && (wlan == null || wlan.centerY < wlanBefore.centerY))
     }
 
-    /** 系统计算器(按 AOSP 的计算器类别找,没有就跳过):按数字后读得到显示区的值。只在虚拟屏上用。 */
+    /** 系统计算器(按 AOSP 的计算器类别找,None就Skipped):按数字后读得到Show区的Value。只在Virtual displayUp用。 */
     @Test
     fun calculatorDisplayIsRead() = runBlocking<Unit> {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
@@ -131,7 +131,7 @@ class ScreenAccuracyTest {
         assumeTrue("no calculator app", pkg != null)
         ok(screen.openApp(pkg!!, cold = true))
         var s = snapUntil(8_000) { snap -> snap.elements.any { it.clickable && it.name == "1" } }
-        // 计算器会保留上次的输入,只要求按完后出现一个以 123 结尾、之前没有的显示值
+        // 计算器会保留Up次的Input,只要求按完后出现一个以 123 结尾", "之前None的ShowValue
         val before = s.elements.map { it.name }.toSet()
         for (digit in listOf("1", "2", "3")) {
             val key = s.elements.first { it.clickable && it.name == digit }
@@ -139,7 +139,7 @@ class ScreenAccuracyTest {
             assertEquals("tap $digit", true, r.changed)
             s = screen.snapshot()
         }
-        // 显示区可能带千分位等格式,只比数字
+        // Show区可能带千分位等Format,只比数字
         snapUntil { snap -> snap.elements.any { e -> e.name !in before && e.name.filter(Char::isDigit).endsWith("123") } }
     }
 }

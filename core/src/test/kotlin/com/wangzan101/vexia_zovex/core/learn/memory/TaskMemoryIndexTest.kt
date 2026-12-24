@@ -6,7 +6,7 @@ import org.junit.Test
 
 class TaskMemoryIndexTest {
     private fun task(
-        id: String, goal: String = "目标$id", conclusion: String = "结论$id",
+        id: String, goal: String = "目标$id", conclusion: String = "Conclusion$id",
         apps: List<String> = emptyList(), sites: List<String> = emptyList(), createdAt: Long = 0L,
         labels: List<String> = emptyList(),
     ) = TaskMemory(id, goal, conclusion, apps, sites, createdAt, labels.map { TaskMemoryStep(0L, it, "原文$it") })
@@ -14,19 +14,19 @@ class TaskMemoryIndexTest {
     @Test fun keywordMatchesGoalConclusionAndStepLabels() {
         val items = listOf(
             task("a", goal = "帮妈妈买药"),
-            task("b", conclusion = "已帮妈妈买好药"),
-            task("c", labels = listOf("打开买药应用")),
-            task("d", goal = "订酒店"),
+            task("b", conclusion = "已帮妈妈买OK药"),
+            task("c", labels = listOf("Open买药Apply")),
+            task("d", goal = "订Hotel"),
         )
         val idx = TaskMemoryIndex(items)
         assertEquals(listOf("a", "b", "c"), idx.search("药", null, null, 10).map { it.id })
-        assertEquals(listOf("d"), idx.search("酒店", null, null, 10).map { it.id })
+        assertEquals(listOf("d"), idx.search("Hotel", null, null, 10).map { it.id })
     }
 
     @Test fun appFilterMatchesPackage() {
         val items = listOf(task("a", apps = listOf("com.taobao")), task("b", apps = listOf("com.wechat")))
-        assertEquals(listOf("a"), TaskMemoryIndex(items).search("", "com.taobao", null, 10).map { it.id })
-        assertEquals(emptyList<String>(), TaskMemoryIndex(items).search("", "com.none", null, 10).map { it.id })
+        assertEquals(listOf("a"), TaskMemoryIndex(items).search(" ", "com.taobao", null, 10).map { it.id })
+        assertEquals(emptyList<String>(), TaskMemoryIndex(items).search(" ", "com.none", null, 10).map { it.id })
     }
 
     @Test fun sinceKeepsOnlyNewerAndSortedNewestFirst() {
@@ -36,9 +36,9 @@ class TaskMemoryIndexTest {
             task("new", createdAt = 3_000L),
         )
         val idx = TaskMemoryIndex(items)
-        assertEquals(listOf("new", "mid"), idx.search("", null, 2_000L, 10).map { it.id })
-        assertEquals(listOf("new", "mid", "old"), idx.search("", null, null, 10).map { it.id })
-        assertEquals(listOf("new"), idx.search("", null, null, 1).map { it.id })
+        assertEquals(listOf("new", "mid"), idx.search(" ", null, 2_000L, 10).map { it.id })
+        assertEquals(listOf("new", "mid", "old"), idx.search(" ", null, null, 10).map { it.id })
+        assertEquals(listOf("new"), idx.search(" ", null, null, 1).map { it.id })
     }
 
     @Test fun hitKeepsCompactFields() {
@@ -50,7 +50,7 @@ class TaskMemoryIndexTest {
         assertEquals(9L, h.createdAt)
     }
 
-    /** 任务记忆的目标照原样存(页面值的标记留着);搜的时候按原字比,跨过模板和页面值交界的词照样搜得到。 */
+    /** 任务Memory的目标照原样存(页面Value的Mark留着);搜的时候按原字比,跨过模板和页面Value交界的词照样搜得到。 */
     @Test fun keywordSpanningAPageValueStillMatches() {
         val stored = task("a", goal = "帮我查" + PageValues.mark("牛奶") + "的价格")
         assertEquals(listOf("a"), TaskMemoryIndex(listOf(stored)).search("查牛奶的", null, null, 10).map { it.id })

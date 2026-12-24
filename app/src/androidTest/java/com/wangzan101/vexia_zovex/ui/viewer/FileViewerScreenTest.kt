@@ -54,7 +54,7 @@ class FileViewerScreenTest {
     }
 
     @Test fun markdownFileIsRendered() {
-        show(file("notes.md", "# 周报\n\n本周完成了 **三件事**。\n\n- 第一项\n- 第二项\n"), "notes.md")
+        show(file("notes.md", "# 周报\n\nThis weekDone **三件事**。\n\n- 第一项\n- 第二项\n"), "notes.md")
         compose.onNodeWithTag("viewer.markdown").assertIsDisplayed()
         compose.onNodeWithText("周报").assertIsDisplayed()
         compose.onNodeWithText("第一项").assertIsDisplayed()
@@ -72,7 +72,7 @@ class FileViewerScreenTest {
         assertNull(FileViewer.kindOf(context, uri, "archive.zip"))
         show(uri, "archive.zip")
         compose.onNodeWithTag("viewer.unsupported").assertIsDisplayed()
-        compose.onNodeWithText("用其他应用打开").assertIsDisplayed()
+        compose.onNodeWithText("Open with another app").assertIsDisplayed()
     }
 
     @Test fun textCanBeSearched() {
@@ -86,7 +86,7 @@ class FileViewerScreenTest {
     }
 
     @Test fun markdownCanBeSearched() {
-        show(file("readme.md", "# 说明\n\n正文里的关键词\n\n- 关键词二\n"), "readme.md")
+        show(file("readme.md", "# Speak明\n\n正文里的关键词\n\n- 关键词二\n"), "readme.md")
         openFind("关键词")
         waitForCount("1/2")
     }
@@ -103,7 +103,7 @@ class FileViewerScreenTest {
         val text = "line one\nline two\n"
         show(file("notes.txt", text), "notes.txt")
         compose.onNodeWithContentDescription(context.getString(R.string.viewer_copy)).performClick()
-        // 测试窗口拿到焦点前,系统不让读剪贴板
+        // Test窗口拿到焦点前,系统不让读Clipboard
         compose.waitUntil(5_000) { compose.activity.hasWindowFocus() }
         compose.runOnIdle {
             val clipboard = context.getSystemService(ClipboardManager::class.java)

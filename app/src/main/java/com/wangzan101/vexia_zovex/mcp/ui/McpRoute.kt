@@ -1,11 +1,11 @@
 package com.wangzan101.vexia_zovex.mcp.ui
 
-/** MCP 服务器页里的几层:[List] 是这一页的首页(服务目录也在这页),其余是引导连接、服务管理和自定义服务器。 */
+/** MCP servers页里的几层:[List] 是这一页的首页(ServerDirectory也在这页),其余是SteerConnection", "Server管理和Custom server。 */
 internal enum class McpRoute { List, Connect, Manage, Custom }
 
 /**
- * 返回上一层。顶栏返回按钮和系统返回键都按这张表走;[List] 返回 null,表示再返回就离开这一页。
- * [customFrom] 是「自定义服务器」从哪一级进来的(首页或服务管理):返回时回到那里,不跳过一层。
+ * BackUp一层。顶栏Back按钮和系统Back键都按这张表走;[List] Back null,表示再Back就Leave这一页。
+ * [customFrom] 是「Custom server」从哪一级进来的(首页orServer管理):Back时回到那里,不Skipped一层。
  */
 internal fun McpRoute.up(customFrom: McpRoute): McpRoute? = when (this) {
     McpRoute.List -> null

@@ -62,10 +62,10 @@ class ResourceSchedulerTest {
 
     private val active: (String) -> Boolean = { true }
 
-    /** 「登记里没人占」就算放开(测试里不看别的屏)。 */
+    /** 「登记里没人占」就算放开(Test里不看别的屏)。 */
     private fun ResourceScheduler.freeFor(pkg: String, owner: String): suspend () -> Boolean = { appFree(pkg, owner, active, { true }) }
 
-    /** 占着的任务一放开,等着的马上醒来(不用等到下一次轮询)。 */
+    /** 占着的任务一放开,等着的马Up醒来(None等到Down一次轮询)。 */
     @Test fun releaseWakesTheWaiter() = runTest {
         val r = ResourceScheduler()
         assertTrue(r.reserveApp("com.chat", "a", active, { true }))
@@ -75,22 +75,22 @@ class ResourceSchedulerTest {
         r.releaseOwner("a")
         runCurrent()
         assertEquals(AppWait.Free, waiter.await())
-        assertTrue("醒来远早于下一次轮询", currentTime < 30_000)
+        assertTrue("醒来远早于Down一次轮询", currentTime < 30_000)
         assertTrue(r.reserveApp("com.chat", "b", active, { true }))
     }
 
-    /** 到时限仍被占着:如实说等不到,也不再算在等。 */
+    /** 到时限仍被占着:如实Speak等不到,也不再算在等。 */
     @Test fun waitingTimesOut() = runTest {
         val r = ResourceScheduler()
         assertTrue(r.reserveApp("com.chat", "a", active, { true }))
         assertEquals(AppWait.TimedOut, r.awaitApp("com.chat", "b", 3_000, active, r.freeFor("com.chat", "b")))
         assertEquals(3_000L, currentTime)
-        // b 不再登记为在等:a 现在去等 b 手里的 App 不会被当成互相等
+        // b 不再登记为在等:a Now去等 b 手里的 App 不会被当成互相等
         assertTrue(r.reserveApp("com.mail", "b", active, { true }))
         assertEquals(AppWait.TimedOut, r.awaitApp("com.mail", "a", 1_000, active, r.freeFor("com.mail", "a")))
     }
 
-    /** a 占着聊天、在等 b 手里的邮件;b 再去等聊天就是互相等:b 当场不等,a 照样等着。 */
+    /** a 占着Chat", "在等 b 手里的邮件;b 再去等Chat就是互相等:b 当场不等,a 照样等着。 */
     @Test fun mutualWaitIsRefusedAtOnce() = runTest {
         val r = ResourceScheduler()
         assertTrue(r.reserveApp("com.chat", "a", active, { true }))
@@ -98,14 +98,14 @@ class ResourceSchedulerTest {
         val a = async { r.awaitApp("com.mail", "a", 60_000, active, r.freeFor("com.mail", "a")) }
         runCurrent()
         assertEquals(AppWait.WouldDeadlock, r.awaitApp("com.chat", "b", 60_000, active, r.freeFor("com.chat", "b")))
-        assertEquals("没等:时间没走", 0L, currentTime)
-        // b 不等、做完收尾放掉邮件,a 就等到了
+        assertEquals("没等:Time没走", 0L, currentTime)
+        // b 不等", "做完收尾放掉邮件,a 就等到了
         r.releaseOwner("b")
         runCurrent()
         assertEquals(AppWait.Free, a.await())
     }
 
-    /** 三个任务绕成一圈(a 等 b、b 等 c、c 再等 a)同样认得出;不成圈的照常等。 */
+    /** 三个任务绕成一圈(a 等 b", "b 等 c", "c 再等 a)同样认得出;不成圈的照常等。 */
     @Test fun longerCyclesAreFoundAndChainsWithoutCycleWait() = runTest {
         val r = ResourceScheduler()
         for ((pkg, owner) in listOf("p.a" to "a", "p.b" to "b", "p.c" to "c")) assertTrue(r.reserveApp(pkg, owner, active, { true }))

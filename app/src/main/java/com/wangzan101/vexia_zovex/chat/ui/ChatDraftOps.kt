@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import com.wangzan101.vexia_zovex.chat.ui.ChatReduce.state
 
-/** 输入框草稿与系统分享进来的草稿。 */
+/** Input框草稿与系统Share进来的草稿。 */
 internal class ChatDraftOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui
     private val drafts = session.drafts
@@ -41,7 +41,7 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
         _ui.update { it.copy(input = text, sharedDraft = updatedShared) }
     }
 
-    /** 和原输入框一样通过 Android saved state 恢复文字;附件授权仍只在当前进程保留。 */
+    /** 和原Input框一样Pass Android saved state RestoreText;AttachmentsGrant仍只在当Forward程保留。 */
     internal fun saveDraftTexts(): List<String> {
         val ui = _ui.value
         val texts = drafts.value.mapValues { it.value.input } + listOfNotNull(ui.conversationId?.let { it to ui.input }).toMap()
@@ -49,7 +49,7 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
     }
 
     internal fun restoreDraftTexts(saved: List<String>) {
-        // Activity 重建时进程里的状态更新得更近,不拿旧快照盖回去。
+        // Activity 重建时进程里的StatusUpdate得更近,不拿旧Fast照盖回去。
         if (draftStateChanged || saved.isEmpty()) return
         draftStateChanged = true
         saved.drop(1).chunked(2).filter { it.size == 2 }.forEach { (id, text) ->
@@ -63,10 +63,10 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
     }
 
     /**
-     * 系统分享进入对话草稿:只预填输入框/附件,分享内容本身绝不启动任务。
-     * - [inCurrentConversation] 为 false(界面未在后台存活时的冷启动分享):进入全新的对话草稿,旧对话正在跑的任务原地保留。
-     * - [inCurrentConversation] 为 true(界面已在后台存活):放入当前已打开的会话;若当前会话已有草稿则挂入 [ChatUi.pendingSharedDraft],
-     *   由界面弹窗让用户选择「替换」或「取消」。
+     * 系统Share进入Conversations草稿:只预填Input框/Attachments,ShareContent本身绝不启动任务。
+     * - [inCurrentConversation] 为 false(界面未在Background存活时的冷启动Share):进入全New的Conversations草稿,旧Conversations正在跑的任务原地保留。
+     * - [inCurrentConversation] 为 true(界面已在Background存活):放入CurrentOn的会话;若Current conversation已有草稿则挂入 [ChatUi.pendingSharedDraft],
+     *   由界面弹窗让UserChoose「替Use」or「Cancel」。
      */
     fun openSharedDraft(
         prepared: SharedDraft,
@@ -114,7 +114,7 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
         return true
     }
 
-    /** 用户在替换草稿弹窗里点了「替换」:用待确认的分享内容覆盖当前会话草稿。 */
+    /** User在Replace draft弹窗里点了「替Use」:用Unknown的ShareContent覆盖Current conversation草稿。 */
     fun confirmPendingSharedDraft(): Boolean {
         val pending = _ui.value.pendingSharedDraft ?: return false
         val failures = session.pendingSharedFailures
@@ -122,7 +122,7 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
         return applySharedDraftToCurrent(pending, failures, overLimit)
     }
 
-    /** 用户在替换草稿弹窗里点了「取消」或关闭弹窗:保留原草稿,清掉这次分享的临时附件副本。 */
+    /** User在Replace draft弹窗里点了「Cancel」orTurn off弹窗:保留原草稿,清掉这次Share的临时Attachments副本。 */
     fun cancelPendingSharedDraft() {
         val pending = _ui.value.pendingSharedDraft
         session.pendingSharedFailures = emptyList()
@@ -183,7 +183,7 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
         _ui.update { current ->
             if (current.sharedDraft == draft) current.copy(
                 sharedDraft = null,
-                // 私有分享附件随草稿一起删掉;普通待发附件仍属于全局输入框。
+                // 私有ShareAttachments随草稿一起删掉;普通待发Attachments仍属于全局Input框。
                 attachments = current.attachments.filterNot { it.uri in sharedUris },
             ) else current
         }

@@ -48,14 +48,14 @@ class JevSettingsTest {
             model = DecisionConfig.TYPE_SAFE_MODEL)))
         assertEquals(JevPreset.OpenRouter, JevPreset.of(DecisionConfig(endpoint = DecisionConfig.OPEN_ROUTER_ENDPOINT,
             model = DecisionConfig.OPEN_ROUTER_MODEL)))
-        // 双字段都匹配 → 命中新预设
+        // 双字段都匹配 → 命MediumNew预设
         assertEquals(JevPreset.AliyunTokenPlan, JevPreset.of(DecisionConfig(
             endpoint = DecisionConfig.ALIYUN_TOKEN_PLAN_ENDPOINT,
             model = DecisionConfig.ALIYUN_TOKEN_PLAN_MODEL)))
-        // 只换端点（模型仍为默认 Google 模型）→ 回落 Custom
+        // 只Use端点（Model仍为Default Google Model）→ 回落 Custom
         assertEquals(JevPreset.Custom, JevPreset.of(DecisionConfig(
             endpoint = DecisionConfig.ALIYUN_TOKEN_PLAN_ENDPOINT)))
-        // 只换模型（端点仍为默认 Google 端点）→ 回落 Custom
+        // 只Change model（端点仍为Default Google 端点）→ 回落 Custom
         assertEquals(JevPreset.Custom, JevPreset.of(DecisionConfig(
             model = DecisionConfig.ALIYUN_TOKEN_PLAN_MODEL)))
         assertEquals(JevPreset.Custom, JevPreset.of(DecisionConfig(endpoint = "https://example.com/v1/systemone")))
@@ -71,46 +71,46 @@ class JevSettingsTest {
     }
 
     /**
-     * Google 预设下没存显式 Key:框里展示的是从 Gemini 服务商借来的 Key,但点保存/测试交出去的是空串,
-     * 这样存的才是「空显式 Key + 运行时按密钥池轮换」;用户一改输入框就变成显式 Key。
+     * Google 预设Down没存显式 Key:框里展示的是从 Gemini Providers借来的 Key,但点Save/Test交出去的是空串,
+     * 这样存的才是「空显式 Key + 运行时按密钥池轮Use」;User一ChangeInput框就变成显式 Key。
      */
     @Test fun borrowedGeminiKeyIsShownButOnlyAnExplicitKeyIsSubmitted() {
-        // storedGeminiApiKey 给的是服务商存的那一把(和服务商池里现取的同一把)
+        // storedGeminiApiKey 给的是Providers存的那一把(和Providers池里现取的同一把)
         val s = DecisionSettings(tmp.root, AesGcmKeyCipher { aes }) { " AIza-1 " }
         val start = JevKeyInput.atStart(s)
         assertTrue(start.borrowed)
         assertEquals("AIza-1", start.text)
-        assertEquals("", start.explicit)
+        assertEquals(" ", start.explicit)
 
-        // 借用态下 canTest / canSave 都允许(空显式 Key 由服务商的 Key 兜底)
+        // 借用态Down canTest / canSave 都Allow(空显式 Key 由Providers的 Key 兜底)
         val google = DecisionConfig(enabled = true)
         assertTrue(s.canTest(google, start.explicit))
         assertTrue(s.canSave(google, start.explicit))
 
-        // 用户手填就转成显式 Key
+        // UserTyped in就转成显式 Key
         val typed = start.typed("AIza-explicit")
         assertFalse(typed.borrowed)
         assertEquals("AIza-explicit", typed.explicit)
 
-        // 切走再切回 Google:清空过就重新借用
-        assertEquals("", start.endpointChanged().explicit)
+        // 切走再切回 Google:Clear过就重New借用
+        assertEquals(" ", start.endpointChanged().explicit)
         val back = JevKeyInput.onGooglePreset(start.endpointChanged(), "AIza-1", endpointChanged = true)
         assertTrue(back.borrowed)
         assertEquals("AIza-1", back.text)
 
-        // 换别的预设清空
+        // Use别的预设Clear
         val other = JevKeyInput.onOtherPreset(start, endpointChanged = true)
-        assertEquals("", other.text)
+        assertEquals(" ", other.text)
         assertFalse(other.borrowed)
 
         // 存完后:存的是空显式 Key 的 Google 预设 → 仍借用
-        assertTrue(JevKeyInput.afterSave("", savedIsGoogle = true, storedGemini = "AIza-1").borrowed)
+        assertTrue(JevKeyInput.afterSave(" ", savedIsGoogle = true, storedGemini = "AIza-1").borrowed)
         assertFalse(JevKeyInput.afterSave("AIza-explicit", savedIsGoogle = true, storedGemini = "x").borrowed)
     }
 
     /**
-     * 借用态下点保存存的是空显式 Key:重新载入后仍能从服务商的多个 Key 轮换,
-     * 建出来的模型按池里每次现取一把,不会把连起来的整串当成一把。
+     * 借用态Down点Save存的是空显式 Key:重New载入后仍能从Providers的多个 Key 轮Use,
+     * 建出来的Model按池里每次现取一把,不会把连起来的整串当成一把。
      */
     @Test fun borrowedGeminiSaveRoundTripsToARotatingKeyPool() = runBlocking {
         MockWebServer().use { server ->
@@ -128,10 +128,10 @@ class JevSettingsTest {
 
             // 页面存的是空显式 Key
             s.save(cfg, start.explicit)
-            assertEquals("", s.apiKey())
-            assertTrue(s.canSave(cfg.copy(enabled = false), ""))
+            assertEquals(" ", s.apiKey())
+            assertTrue(s.canSave(cfg.copy(enabled = false), " "))
 
-            // 运行时按池轮换:两个请求各用池里不同的一把
+            // 运行时按池轮Use:两个请求各用池里不同的一把
             val keys = ArrayDeque(listOf("AIza-1", "AIza-2"))
             val rotation = ProviderKeyRotation(nextKey = { keys.removeFirstOrNull() }, keyLedger = { _, _, _ -> })
             val runtime = DecisionSettings(
@@ -141,9 +141,9 @@ class JevSettingsTest {
             )
             repeat(2) {
                 server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(
-                    """{"answers":{"choice":{"type":"choice","choice":"greeting","probabilities":{"greeting":0.9,"other":0.1}}}}""",
+                    " ""{"answers":{"choice":{"type":"choice","choice":"greeting","probabilities":{"greeting":0.9,"other":0.1}}}}" "",
                 ))
-                runtime.testModel(cfg, "").choose(
+                runtime.testModel(cfg, " ").choose(
                     JsonPrimitive("Hello!"), "Classify", mapOf("greeting" to "g", "other" to "o"), null,
                 )
             }
@@ -153,8 +153,8 @@ class JevSettingsTest {
     }
 
     /**
-     * 自己填的几把 Key(两种协议都一样)按池轮换,和服务商的池同一套状态:被拒的那把报给设置页,
-     * 「重新启用」放回;用成功的那把不算被拒绝。
+     * 自己填的几把 Key(两种协议都一样)按池轮Use,和Providers的池同一套Status:被拒的那把报给Settings页,
+     * 「Enable again」放回;用OK的那把不算Rejected。
      */
     @Test fun explicitKeysShareThePoolStateAndCanBeEnabledAgain() = runBlocking {
         MockWebServer().use { server ->
@@ -165,7 +165,7 @@ class JevSettingsTest {
 
             server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
             server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(
-                """{"answers":{"choice":{"type":"choice","choice":"greeting","probabilities":{"greeting":0.9,"other":0.1}}}}""",
+                " ""{"answers":{"choice":{"type":"choice","choice":"greeting","probabilities":{"greeting":0.9,"other":0.1}}}}" "",
             ))
             val choice = s.createModel()!!.choose(JsonPrimitive("Hello!"), "Classify", mapOf("greeting" to "g", "other" to "o"), null)
             assertEquals("greeting", choice.choice)

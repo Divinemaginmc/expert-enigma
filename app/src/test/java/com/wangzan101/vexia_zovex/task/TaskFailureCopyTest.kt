@@ -23,7 +23,7 @@ class TaskFailureCopyTest {
         "values-tr" to "tr", "values-in" to "in", "values-vi" to "vi",
     )
 
-    /** 每种失败码(含有无原话、有无模型名的各个分支)的样本;参数里放可辨认的原话,检查它确实进了文案。 */
+    /** 每种Error码(含有None原话", "有NoneModel name的各个分支)的样本;参数里放可辨认的原话,检查它确实进了文案。 */
     private val samples: List<Pair<FailureCode, List<String>>> = listOf(
         FailureCode.StepLimit(37) to listOf("37"),
         FailureCode.CloseoutNoResult to emptyList(),
@@ -35,17 +35,17 @@ class TaskFailureCopyTest {
         FailureCode.IllegalHeader to emptyList(),
         FailureCode.QuotaExceeded to emptyList(),
         FailureCode.ProactiveBudget to emptyList(),
-        FailureCode.ModelNotFound("", "") to emptyList(),
-        FailureCode.ModelNotFound("modelQ", "") to listOf("modelQ"),
-        FailureCode.ModelNotFound("", "saidW") to listOf("saidW"),
+        FailureCode.ModelNotFound(" ", " ") to emptyList(),
+        FailureCode.ModelNotFound("modelQ", " ") to listOf("modelQ"),
+        FailureCode.ModelNotFound(" ", "saidW") to listOf("saidW"),
         FailureCode.ModelNotFound("modelQ", "saidW") to listOf("modelQ", "saidW"),
         FailureCode.ModelNotAvailable("modelQ") to listOf("modelQ"),
-        FailureCode.ModelNotAvailable("") to emptyList(),
+        FailureCode.ModelNotAvailable(" ") to emptyList(),
         FailureCode.ToolsUnsupported("modelQ") to listOf("modelQ"),
         FailureCode.ContextTooLong to emptyList(),
         FailureCode.ContentRefused to emptyList(),
         FailureCode.ReasoningEffortRejected("saidW") to listOf("saidW"),
-        FailureCode.ServiceTierRejected("") to emptyList(),
+        FailureCode.ServiceTierRejected(" ") to emptyList(),
         FailureCode.ServiceTierRejected("saidW") to listOf("saidW"),
         FailureCode.ModelRateLimited to emptyList(),
         FailureCode.Network to emptyList(),
@@ -54,19 +54,19 @@ class TaskFailureCopyTest {
         FailureCode.Server(503, null) to listOf("503"),
         FailureCode.Server(400, "saidW") to listOf("400", "saidW"),
         FailureCode.StreamCut to emptyList(),
-        FailureCode.BadResponse("", inStream = true) to emptyList(),
+        FailureCode.BadResponse(" ", inStream = true) to emptyList(),
         FailureCode.BadResponse("saidW", inStream = false) to listOf("saidW"),
         FailureCode.ChatGptLimitReached to emptyList(),
-        FailureCode.ChatGptNotEligible("") to emptyList(),
+        FailureCode.ChatGptNotEligible(" ") to emptyList(),
         FailureCode.ChatGptNotEligible("saidW") to listOf("saidW"),
         FailureCode.SignInExpired("AcctX") to listOf("AcctX"),
-        FailureCode.AccountPlanNotAllowed("AcctX", "") to listOf("AcctX"),
+        FailureCode.AccountPlanNotAllowed("AcctX", " ") to listOf("AcctX"),
         FailureCode.AccountPlanNotAllowed("AcctX", "saidW") to listOf("AcctX", "saidW"),
         FailureCode.ChainFailed(FailureCode.StepLimit(37), listOf(ChainLink("mainM", " HTTP 429", "x"), ChainLink("backB", " network", "y")))
             to listOf("37", "mainM", "HTTP 429", "backB", "network"),
-        FailureCode.GroupUnavailable("grpG", "") to listOf("grpG"),
+        FailureCode.GroupUnavailable("grpG", " ") to listOf("grpG"),
         FailureCode.GroupUnavailable("grpG", "saidW") to listOf("grpG", "saidW"),
-        FailureCode.GroupExhausted("grpG", "") to listOf("grpG"),
+        FailureCode.GroupExhausted("grpG", " ") to listOf("grpG"),
         FailureCode.GroupExhausted("grpG", "saidW") to listOf("grpG", "saidW"),
         FailureCode.Cancelled to emptyList(),
         FailureCode.Aborted to emptyList(),
@@ -80,8 +80,8 @@ class TaskFailureCopyTest {
                 samples.forEach { (code, args) ->
                     val text = failureText(code)
                     assertTrue("$folder $code", text.isNotBlank())
-                    assertFalse("$folder $code: $text", Regex("""%\d*\$?[sd]""").containsMatchIn(text))
-                    // 数字按语言写(阿拉伯语、波斯语用本地数字),和 %d 一样按该语言格式化后再比
+                    assertFalse("$folder $code: $text", Regex(" ""%\d*\$?[sd]" "").containsMatchIn(text))
+                    // 数字按Language写(阿拉伯语", "波斯语用本地数字),和 %d 一样按该LanguageFormat化后再比
                     args.map { a -> a.toLongOrNull()?.let { String.format(Locale.forLanguageTag(tag), "%d", it) } ?: a }
                         .forEach { assertTrue("$folder $code lacks $it: $text", text.contains(it)) }
                 }
@@ -109,7 +109,7 @@ class TaskFailureCopyTest {
     }
 
     @Test fun unstructuredFailuresAndSuccessfulAnswersRemainUntouched() {
-        val failure = TaskState.Failed("旧记录里存的原因", FailKind.GaveUp)
+        val failure = TaskState.Failed("旧Records里存的原因", FailKind.GaveUp)
         val success = TaskState.Succeeded("answer")
         assertSame(failure, localizeTaskFailure(failure))
         assertSame(success, localizeTaskFailure(success))

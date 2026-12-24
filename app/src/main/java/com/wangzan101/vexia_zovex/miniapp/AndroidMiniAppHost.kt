@@ -24,8 +24,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * 小应用端口要 App 办的事（设计稿 §7.5）：ask_vexia_zovex 派进小应用绑定的对话
- * （没绑过就新开一个并绑上）；ai 调轻量模型（没配用主模型）；script 在小应用专用的沙箱工作区 `miniapp-<id>` 里跑，限 60 秒。
+ * Mini appsPort要 App 办的事（设计稿 §7.5）：ask_vexia_zovex 派进Mini apps绑定的Conversations
+ * （没绑过就New开一个并绑Up）；ai 调Light model（没配Use main model）；script 在Mini apps专用的SandboxWorkspace `miniapp-<id>` 里跑，限 60 秒。
  */
 class AndroidMiniAppHost(context: Context) : MiniAppHost {
     private val app = context.applicationContext
@@ -44,10 +44,10 @@ class AndroidMiniAppHost(context: Context) : MiniAppHost {
             listOf(Message(Role.User, listOf(Part.Text(prompt)), Author.Vexia Zovex)),
             emptyList(),
         )
-        return reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.trim()
+        return reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.trim()
     }
 
-    /** 和 [model] 同一个解析(轻量模型,没配用主模型):它一次请求的读超时加余量。 */
+    /** 和 [model] 同一个解析(Light model,没配Use main model):它一次请求的读超时加余量。 */
     override fun aiQuietMs(appId: String): Long {
         val providers = ProviderStore.get(app)
         val read = if (providers.modelFor(ModelRole.Light) != null) providers.readTimeoutMsFor(ModelRole.Light)
@@ -56,8 +56,8 @@ class AndroidMiniAppHost(context: Context) : MiniAppHost {
     }
 
     /**
-     * 把版本目录里的 scripts/ 整个换进工作区（连同 [file] 本身，万一它不在 scripts/ 下），输入写到
-     * `/workspace/.vexia_zovex/miniapp-input.json`，`python3 <脚本> <输入>`；超时、非零退出都抛出，由端口变成 script_failed。
+     * 把VersionsDirectory里的 scripts/ 整个Use进Workspace（连同 [file] 本身，万一它不在 scripts/ Down），Input写到
+     * `/workspace/.vexia_zovex/miniapp-input.json`，`python3 <Script> <Input>`；超时", "非零退出都抛出，由Port变成 script_failed。
      */
     override suspend fun script(appId: String, file: File, input: String): String {
         val sandbox = AndroidSandbox(app, SandboxState.get(app))
@@ -71,7 +71,7 @@ class AndroidMiniAppHost(context: Context) : MiniAppHost {
         sandbox.tree.shared {
             withContext(Dispatchers.IO) {
                 val ws = dirs.workspace(WorkspaceKey.Conversation(workspace)).apply { mkdirs() }
-                // 旧版本留下的脚本不留：每次按这一版重放
+                // 旧Versions留Down的Script不留：每次按这一版重放
                 runCatching { dirs.gate.deleteTree(ws, SCRIPTS) }
                 val copies = pkg.resolve(SCRIPTS).walkTopDown().filter { it.isFile }.map { it.relativeTo(pkg).invariantSeparatorsPath }.toSet() + script
                 copies.forEach { rel -> dirs.gate.replace(ws, rel, pkg.resolve(rel).readBytes()) }
@@ -96,13 +96,13 @@ class AndroidMiniAppHost(context: Context) : MiniAppHost {
         const val INPUT = ".vexia_zovex/miniapp-input.json"
         const val WORKSPACE_PREFIX = "miniapp-"
 
-        /** 设计稿 §7.5：脚本动作限 60 秒。 */
+        /** 设计稿 §7.5：Script动作限 60 秒。 */
         const val SCRIPT_TIMEOUT_MS = 60_000L
 
-        /** 运行环境还在准备时最多等多久（首次解包）。 */
+        /** Runtime还在准备时最多等多久（首次Unpacking）。 */
         const val READY_WAIT_MS = 120_000L
 
-        /** 失败时带回的输出尾巴。 */
+        /** Error时带回的Output尾巴。 */
         const val ERROR_TAIL = 500
     }
 }

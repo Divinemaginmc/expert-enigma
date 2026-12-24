@@ -14,7 +14,7 @@ internal interface CallPersonaBackend {
     fun write(value: String): Boolean
 }
 
-/** 通话人设与机主资料。和通话交代一样存在本机(明文,随系统备份换机带走,见 PlainData)。 */
+/** Call persona与Your details。和通话交代一样存在本机(明文,随系统备份Use机带走,见 PlainData)。 */
 class CallPersonaStore internal constructor(
     private val backend: CallPersonaBackend,
     private val newId: () -> String = { UUID.randomUUID().toString() },
@@ -23,7 +23,7 @@ class CallPersonaStore internal constructor(
     private val mutable = MutableStateFlow(CallPersonaConfig())
     val state = mutable.asStateFlow()
     private val failed = MutableStateFlow(false)
-    /** 存的设置读不出来:不覆盖,界面提示一句;通话里当没开人设。 */
+    /** 存的Settings读不出来:不覆盖,界面Notes一句;通话里当没开人设。 */
     val loadFailed = failed.asStateFlow()
     private var loaded = false
 
@@ -44,10 +44,10 @@ class CallPersonaStore internal constructor(
         }
     }
 
-    /** 通话开始时取一份;读不出时为 null(当没开人设)。 */
+    /** 通话From时取一份;读不出时为 null(当没开人设)。 */
     fun snapshot(): CallPersonaConfig? = if (load()) mutable.value else null
 
-    /** 改设置。整理后超限或无效时抛 [IllegalArgumentException],读不出旧数据时抛 [IllegalStateException]。 */
+    /** Change a setting。Edit后超限orNone效时抛 [IllegalArgumentException],读不出旧Data时抛 [IllegalStateException]。 */
     @Synchronized fun update(change: (CallPersonaConfig) -> CallPersonaConfig) {
         check(load()) { "Call persona settings could not be read; not overwriting them." }
         val next = normalized(change(mutable.value))
@@ -57,14 +57,14 @@ class CallPersonaStore internal constructor(
         mutable.value = next
     }
 
-    /** 新建或改一张卡:id 空着为新建,加在末尾。 */
+    /** NeworChange一张卡:id 空着为New,加在末尾。 */
     fun saveCard(card: PersonaCard) = update { c ->
         val row = card.copy(id = card.id.ifBlank(newId))
         if (c.personas.any { it.id == row.id }) c.copy(personas = c.personas.map { if (it.id == row.id) row else it })
         else c.copy(personas = c.personas + row)
     }
 
-    /** 删一张卡;最后一张不能删,删的是在用那张时改用第一张(见 [normalized])。 */
+    /** 删一张卡;Last一张不能删,删的是In use那张时Switch第一张(见 [normalized])。 */
     fun deleteCard(id: String) = update { c -> if (c.personas.size <= 1) c else c.copy(personas = c.personas.filterNot { it.id == id }) }
 
     /** [index] 为 null 时加在末尾。 */

@@ -34,7 +34,7 @@ class AppAccessEnforcementTest {
         assertTrue(blocked is ActionOutcome.Refused)
         assertEquals("app_blocked", (blocked as ActionOutcome.Refused).code)
         assertEquals(0, reads)
-        val shell = executor.run(Part.ToolCall("shell", "phone_system_command", """{"command":"id"}"""), Origin.Model(2))
+        val shell = executor.run(Part.ToolCall("shell", "phone_system_command", " ""{"command":"id"}" ""), Origin.Model(2))
         assertTrue("$shell", shell is ActionOutcome.Ran)
         assertEquals(1, commands)
         assertEquals(0, reads)
@@ -58,7 +58,7 @@ class AppAccessEnforcementTest {
             packages = { listOf(pkg) })
         val executor = ActionExecutor(toolDispatcher(screen), OperationGuards(), null, gate = {},
             recorder = ActionRecorder(com.wangzan101.vexia_zovex.core.run.record.RunSink.NONE), autonomous = true)
-        val outcome = executor.run(Part.ToolCall("launch", "phone_launch_app", """{"package":"com.allowed"}"""), Origin.Model(1))
+        val outcome = executor.run(Part.ToolCall("launch", "phone_launch_app", " ""{"package":"com.allowed"}" ""), Origin.Model(1))
         assertTrue("$outcome", outcome is ActionOutcome.Ran)
         assertEquals("com.allowed", pkg)
         assertEquals(0, blockedReads)
@@ -76,12 +76,12 @@ class AppAccessEnforcementTest {
             packages = { listOf(pkg) })
         val executor = ActionExecutor(toolDispatcher(screen), OperationGuards(), null, gate = {},
             recorder = ActionRecorder(com.wangzan101.vexia_zovex.core.run.record.RunSink.NONE), autonomous = true)
-        val outcome = executor.run(Part.ToolCall("tap", "phone_tap", """{"x":100,"y":100}"""), Origin.Model(1))
+        val outcome = executor.run(Part.ToolCall("tap", "phone_tap", " ""{"x":100,"y":100}" ""), Origin.Model(1))
         assertTrue("$outcome", outcome is ActionOutcome.Refused)
         assertEquals("app_blocked", (outcome as ActionOutcome.Refused).code)
     }
 
-    /** 单步被应用权限挡住时,结果要交给模型继续判断,不能把整次任务当成异常结束。 */
+    /** 单步被ApplyPermissions挡住时,结果要交给ModelResume判断,不能把整次任务当成异常Until。 */
     @Test fun blockedToolResultReachesModelInsteadOfFailingTask() = runTest {
         var reads = 0
         val screen = object : ScreenPort by FakeScreen() {
@@ -100,14 +100,14 @@ class AppAccessEnforcementTest {
                 }
                 toolResult = messages.asReversed().flatMap { it.parts }.filterIsInstance<Part.ToolResult>()
                     .firstOrNull { it.callId == "c1" }?.content
-                return answerReply("这个应用已被你禁用，无法自动读取。")
+                return answerReply("这个Apply已被You禁用，None法AutomaticRead。")
             }
         }
-        val end = AgentLoop(model, toolDispatcher(screen), "BASE", 10).run("看看银行 App")
+        val end = AgentLoop(model, toolDispatcher(screen), "BASE", 10).run("Take a look银行 App")
         assertTrue("$end", end is TaskState.Succeeded)
         assertEquals(0, reads)
         assertEquals(2, calls)
-        assertEquals(true, toolResult?.contains("\"error\":\"app_blocked\""))
+        assertEquals(true, toolResult?.contains("\"error\":\"app_blocked\" "))
         assertEquals(true, toolResult?.contains("disabled by the user"))
     }
 }

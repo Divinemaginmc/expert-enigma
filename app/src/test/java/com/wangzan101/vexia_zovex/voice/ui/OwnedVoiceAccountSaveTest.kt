@@ -12,11 +12,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 「新建语音专用账号」:账号名是给人看的,常是中文、带空格;凭据编号只收 `[A-Za-z0-9._:-]`。
- * 以前直接拿账号名当编号,填了 Key 一保存就在点按里抛 IllegalArgumentException(闪退)。
+ * 「NewVoice专用Account」:Account名是给人看的,常是Chinese", "带空格;Credentials编号只收 `[A-Za-z0-9._:-]`。
+ * 以前直接拿Account名当编号,填了 Key 一Save就在点按里抛 IllegalArgumentException(闪退)。
  */
 class OwnedVoiceAccountSaveTest {
-    private val names = listOf("豆包实时语音", "阿里 Token Plan", "my voice/v1", "语音😀", "x".repeat(300), "volc-live")
+    private val names = listOf("豆PackageRealtime voice", "阿里 Token Plan", "my voice/v1", "Voice😀", "x".repeat(300), "volc-live")
 
     @Test fun `any account name saves its key and app id and reads them back`() {
         val store = testCredentialStore()
@@ -35,9 +35,9 @@ class OwnedVoiceAccountSaveTest {
     }
 
     @Test fun `names that were already valid keep their credential id, others never collide`() {
-        // 以前能存下的英文名照旧用原编号,已存的 Key 还找得到
+        // 以前能存Down的英文名照旧用原编号,已存的 Key 还找得到
         assertEquals("volc-live", (ownedVoiceService(" volc-live ").account as VoiceAccount.VoiceOwned).secretId)
-        val ids = (names + listOf("豆包实时语音2", "my voice_v1", "my_voice/v1")).map {
+        val ids = (names + listOf("豆PackageRealtime voice2", "my voice_v1", "my_voice/v1")).map {
             (ownedVoiceService(it).account as VoiceAccount.VoiceOwned).secretId
         }
         assertEquals(ids.size, ids.toSet().size)

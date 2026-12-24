@@ -28,7 +28,7 @@ class UnseenTextKeysDeviceTest {
             val task = shell.topTaskId(id)
             assertEquals(AsciiTextKeys.NOT_SENT, shell.injectAsciiText(Display.DEFAULT_DISPLAY, task, TEST_PACKAGE, "Wrong"))
             assertEquals(AsciiTextKeys.NOT_SENT, shell.injectAsciiText(id, task + 1, TEST_PACKAGE, "Wrong"))
-            assertEquals(AsciiTextKeys.NOT_SENT, shell.injectAsciiText(id, task, TEST_PACKAGE, "Partial中文"))
+            assertEquals(AsciiTextKeys.NOT_SENT, shell.injectAsciiText(id, task, TEST_PACKAGE, "PartialChinese"))
             assertEquals(AsciiTextKeys.NOT_SENT, shell.injectAsciiText(id, task, TEST_PACKAGE, "Wrong\n"))
 
             val tools = toolDispatcher(screen)
@@ -68,7 +68,7 @@ class UnseenTextKeysDeviceTest {
         try {
             val rejectingPaste = object : IVexiaZovexShell by shell {
                 override fun injectCtrlKey(displayId: Int, keyCode: Int): Int {
-                    // 这个夹具只模拟 V 的结果;A 固定为已投递,避免真实按键的偶发结果改变被测分支。
+                    // 这个夹具只模拟 V 的结果;A 固定为已投递,避免真实Press key的偶发结果Change变被测分支。
                     if (keyCode == KeyEvent.KEYCODE_A) return AsciiTextKeys.DISPATCHED
                     if (keyCode != KeyEvent.KEYCODE_V) return shell.injectCtrlKey(displayId, keyCode)
                     if (failPasteAfter != null) {
@@ -89,9 +89,9 @@ class UnseenTextKeysDeviceTest {
 
     private suspend fun AndroidScreen.focusEditor(label: String): UiElement {
         val field = awaitEditor(label)
-        // 预备动作只聚焦、不输入文字;点击偶发丢失时可以安全地重试,正文路径仍只执行一次。
+        // 预备动作只聚焦", "不Type text;Tap偶发丢失时可以安全地Retry,正文路径仍只执行一次。
         repeat(3) {
-            // ScreenPort 直接用像素中心;bounds 的 0–999 坐标只有工具入口才转换。
+            // ScreenPort 直接用像素Medium心;bounds 的 0–999 坐标只有Tools入口才转Use。
             tapXY(field.centerX, field.centerY)
             val focused = withTimeoutOrNull(1_500) {
                 var match: UiElement? = null

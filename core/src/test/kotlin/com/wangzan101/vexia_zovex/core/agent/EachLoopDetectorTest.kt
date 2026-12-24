@@ -18,7 +18,7 @@ class EachLoopDetectorTest {
 
     @Test fun tapWaitBackThreeTimesFiresOnceAtTheNinth() {
         val d = EachLoopDetector()
-        // 开详情→等加载→返回 的逐条干活:wait 不断 streak(对齐 do_each.md 的含等待示例)
+        // 开Details→等加载→Back 的逐条干活:wait 不断 streak(对齐 do_each.md 的含Wait示例)
         val rounds = List(4) { listOf(Verb.Tap, Verb.Wait, Verb.Back) }.flatten()
         val fired = d.feedAll(rounds)
         assertEquals(listOf(8), fired.indices.filter { fired[it] })
@@ -45,7 +45,7 @@ class EachLoopDetectorTest {
         val d = EachLoopDetector()
         assertFalse(d.feedAll(List(2) { listOf(Verb.Tap, Verb.Back) }.flatten()).any { it })
         assertFalse(d.feed(Verb.Tap, false))
-        // 失败后重新攒满 3 次才触发(证明失败前的半截没算进去)
+        // Error后重New攒满 3 次才触发(证明Error前的半截没算进去)
         val fired = d.feedAll(List(3) { listOf(Verb.Tap, Verb.Back) }.flatten())
         assertEquals(listOf(5), fired.indices.filter { fired[it] })
     }

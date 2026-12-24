@@ -20,7 +20,7 @@ class TranscribeToolsTest {
         override suspend fun transcribe(path: String, language: String?): Transcript {
             this.path = path
             this.language = language
-            return Transcript("你好，世界", language)
+            return Transcript("YouOK，世界", language)
         }
     }
 
@@ -29,33 +29,33 @@ class TranscribeToolsTest {
     @Test fun transcribesAWorkspaceAudioFile() = runTest {
         val port = FakePort()
         val d = toolDispatcher(LocScreen(), transcribe = port)
-        val r = d.execute(Part.ToolCall("c", "audio_transcribe", """{"path":"/workspace/inbox/voice.m4a","language":"zh"}"""), ActionPass())
+        val r = d.execute(Part.ToolCall("c", "audio_transcribe", " ""{"path":"/workspace/inbox/voice.m4a","language":"zh"}" ""), ActionPass())
         assertEquals("true", r.content.s("ok"))
-        assertEquals("你好，世界", r.content.s("text"))
+        assertEquals("YouOK，世界", r.content.s("text"))
         assertEquals("/workspace/inbox/voice.m4a", port.path)
         assertEquals("zh", port.language)
-        assertTrue(r.observations.any { it.text == "你好，世界" })
+        assertTrue(r.observations.any { it.text == "YouOK，世界" })
     }
 
     @Test fun notOfferedWithoutAPort() = runTest {
         val d = toolDispatcher(LocScreen())
         assertFalse("audio_transcribe" in d.definitions().map { it.name })
-        assertEquals("unknown_tool", d.execute(Part.ToolCall("c", "audio_transcribe", """{"path":"/workspace/inbox/a.wav"}"""), ActionPass()).content.s("error"))
+        assertEquals("unknown_tool", d.execute(Part.ToolCall("c", "audio_transcribe", " ""{"path":"/workspace/inbox/a.wav"}" ""), ActionPass()).content.s("error"))
     }
 
     @Test fun rejectsPathsOutsideWorkspace() = runTest {
         val d = toolDispatcher(LocScreen(), transcribe = FakePort())
-        val r = d.execute(Part.ToolCall("c", "audio_transcribe", """{"path":"/sdcard/a.wav"}"""), ActionPass()).content
+        val r = d.execute(Part.ToolCall("c", "audio_transcribe", " ""{"path":"/sdcard/a.wav"}" ""), ActionPass()).content
         assertEquals("invalid_arguments", r.s("error"))
     }
 
     @Test fun emptyTranscriptIsStillOk() = runTest {
         val empty = object : TranscribePort {
-            override suspend fun transcribe(path: String, language: String?) = Transcript("")
+            override suspend fun transcribe(path: String, language: String?) = Transcript(" ")
         }
         val d = toolDispatcher(LocScreen(), transcribe = empty)
-        val r = d.execute(Part.ToolCall("c", "audio_transcribe", """{"path":"/workspace/inbox/silence.wav"}"""), ActionPass()).content
+        val r = d.execute(Part.ToolCall("c", "audio_transcribe", " ""{"path":"/workspace/inbox/silence.wav"}" ""), ActionPass()).content
         assertEquals("true", r.s("ok"))
-        assertEquals("", r.s("text"))
+        assertEquals(" ", r.s("text"))
     }
 }

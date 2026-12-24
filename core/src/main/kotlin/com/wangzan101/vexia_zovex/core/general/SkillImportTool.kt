@@ -28,13 +28,13 @@ import kotlinx.serialization.json.put
 import java.io.IOException
 
 /**
- * 对话里一句话导入别人的技能:用户给的链接(GitHub 仓库或目录、SKILL.md、zip)下载下来,按 [SkillDiscovery] 找出技能,
- * 原样放进「技能」里直接开始试用,用户可以在那里逐个关掉或删除。链接必须出自用户本次说的话(和 skill_save 引用户原话同一个规则),
- * 页面、文件里写的链接不算。
+ * Conversations里一句话Import别人的Skills:User给的链接(GitHub 仓库orDirectory", "SKILL.md", "zip)DownloadDown来,按 [SkillDiscovery] 找出Skills,
+ * 原样放进「Skills」里直接From试用,User可以在那里逐个关掉orDelete。链接必须出自User本次Speak的话(和 skill_save Quoted户原话同一个规则),
+ * 页面", "Files里写的链接不算。
  */
 internal object SkillImportTool : AgentTool {
     override val verb = Verb.SkillImport
-    override val label = "导入技能"
+    override val label = "Import skills"
     override val risk = Risk.Read
     private const val MAX_AT_ONCE = 30
 

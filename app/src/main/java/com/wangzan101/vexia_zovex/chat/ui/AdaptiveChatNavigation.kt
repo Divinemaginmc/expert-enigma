@@ -42,7 +42,7 @@ import com.wangzan101.vexia_zovex.ui.AdaptiveLayout
 import com.wangzan101.vexia_zovex.ui.SplitHandleWidth
 import com.wangzan101.vexia_zovex.ui.splitNavigationWidth
 
-/** 两个槽位在抽屉和双栏间移动，不重新创建聊天和列表的 remember/rememberSaveable 状态。 */
+/** 两个槽位在抽屉和双栏间移动，不重New创建Chat和列表的 remember/rememberSaveable Status。 */
 @Composable
 internal fun AdaptiveChatNavigation(
     layout: AdaptiveLayout,

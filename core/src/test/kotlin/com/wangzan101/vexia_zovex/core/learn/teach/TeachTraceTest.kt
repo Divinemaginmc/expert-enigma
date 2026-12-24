@@ -21,7 +21,7 @@ import org.junit.Test
 class TeachTraceTest {
     private val own = "com.wangzan101.vexia_zovex"
     private val id = "a".repeat(32)
-    private val secret = "验证码是 123456"
+    private val secret = "CAPTCHA是 123456"
     private val card = "4242424242424242"
 
     private fun session(phase: TeachPhase = TeachPhase.Recording) =
@@ -55,8 +55,8 @@ class TeachTraceTest {
 
     @Test fun ignoresOwnUiAndOtherDisplays() {
         val s = session()
-        assertSame(s, TeachTrace.reduce(s, obs(TeachEventKind.Click, pkg = own, description = "正在学习"), own))
-        assertSame(s, TeachTrace.reduce(s, obs(TeachEventKind.Click, pkg = own, description = "暂停"), own))
+        assertSame(s, TeachTrace.reduce(s, obs(TeachEventKind.Click, pkg = own, description = "Learning"), own))
+        assertSame(s, TeachTrace.reduce(s, obs(TeachEventKind.Click, pkg = own, description = "Pause"), own))
         assertSame(s, TeachTrace.reduce(s, obs(TeachEventKind.Click, description = "筛选", displayId = 5), own))
         assertSame(s, TeachTrace.reduce(s, obs(TeachEventKind.Click, pkg = "  "), own))
     }
@@ -92,19 +92,19 @@ class TeachTraceTest {
         }
         s = TeachTrace.reduce(s, obs(TeachEventKind.Click, at = 3_000, description = "筛选", pkg = "com.example.app"), own)
         s = TeachTrace.reduce(s, obs(TeachEventKind.Click, at = 3_100, description = "筛选"), own)
-        s = TeachTrace.reduce(s, obs(TeachEventKind.Text, at = 4_000, description = "关键词", text = "上海"), own)
-        s = TeachTrace.reduce(s, obs(TeachEventKind.Text, at = 4_400, description = "关键词", text = "上海南"), own)
+        s = TeachTrace.reduce(s, obs(TeachEventKind.Text, at = 4_000, description = "关键词", text = "Up海"), own)
+        s = TeachTrace.reduce(s, obs(TeachEventKind.Text, at = 4_400, description = "关键词", text = "Up海南"), own)
         s = TeachTrace.reduce(s, obs(TeachEventKind.Window, at = 6_000, pkg = "com.other.app", title = "结果", className = "com.other.app.ResultActivity"), own)
         assertEquals(listOf(TeachKind.Scroll, TeachKind.Click, TeachKind.Type, TeachKind.Window), s.steps.map { it.kind })
         assertEquals("com.example.app", s.steps[1].packageName)
         assertEquals("com.other.app", s.steps[3].packageName)
         assertEquals("结果", s.steps[3].window)
-        assertFalse(TeachCodec.encode(s).contains("上海"))
+        assertFalse(TeachCodec.encode(s).contains("Up海"))
     }
 
     @Test fun omitsSecretsAndDoesNotInventCoordinates() {
         var s = session()
-        s = TeachTrace.reduce(s, obs(TeachEventKind.Text, description = "验证码", text = secret, password = true, viewId = "com.example.app:id/otp"), own)
+        s = TeachTrace.reduce(s, obs(TeachEventKind.Text, description = "CAPTCHA", text = secret, password = true, viewId = "com.example.app:id/otp"), own)
         s = TeachTrace.reduce(s, obs(TeachEventKind.Click, at = 5_000, text = card), own)
         s = TeachTrace.reduce(s, obs(TeachEventKind.Click, at = 9_000), own)
         val encoded = TeachCodec.encode(s)
@@ -116,9 +116,9 @@ class TeachTraceTest {
         assertTrue(s.steps[2].needsClarification)
         assertFalse(s.steps[0].needsClarification && s.steps[0].nodeName == null && s.steps[0].viewId != null)
         val line = teachLine(s.steps[2])
-        assertTrue(line.contains("没有可靠"))
+        assertTrue(line.contains("None可靠"))
         assertFalse(Regex("\\d+\\s*,\\s*\\d+").containsMatchIn(line))
-        assertFalse(teachGoalAccepted("密码是 123456"))
+        assertFalse(teachGoalAccepted("Password是 123456"))
         val edited = TeachTrace.annotate(s, s.steps[0].id, secret, null)
         assertTrue(edited is TeachEdit.Secret)
         assertFalse(TeachCodec.encode(s).contains("123456"))
@@ -128,9 +128,9 @@ class TeachTraceTest {
         var s = TeachTrace.reduce(session(), obs(TeachEventKind.Click, description = "筛选"), own)
         assertFalse(s.steps.single().needsClarification)
         assertFalse(s.steps.single().insufficient)
-        val note = TeachTrace.annotate(s, s.steps.single().id, null, "右上角才是筛选，不是底部标签")
+        val note = TeachTrace.annotate(s, s.steps.single().id, null, "RightUp角才是筛选，不是底部标签")
         s = (note as TeachEdit.Ok).session
-        assertTrue(teachLine(s.steps.single()).contains("[你说明的]"))
+        assertTrue(teachLine(s.steps.single()).contains("[YouSpeak明的]"))
         s = TeachTrace.remove(s, s.steps.single().id)
         assertTrue(s.steps.isEmpty())
     }
@@ -158,7 +158,7 @@ class TeachTraceTest {
 
     @Test fun draftStaysPendingAndUnverifiedUntilAccepted() = runBlocking {
         val s = TeachTrace.reduce(session(), obs(TeachEventKind.Click, description = "筛选", title = "列表"), own)
-        val model = FakeModel(ModelReply(listOf(Part.Text("试跑成功了，入口不存在。")), StopReason.EndTurn, null))
+        val model = FakeModel(ModelReply(listOf(Part.Text("试跑OK了，入口不存在。")), StopReason.EndTurn, null))
         val drafted = TeachDraft.draft(s, TeachRoute.fold(s.steps, emptySet(), emptySet()) { it }, model, emptySet(), null, emptySet(), { false }, 10L)
         assertTrue(drafted != null)
         val skill = drafted!!.skill
@@ -168,7 +168,7 @@ class TeachTraceTest {
         assertTrue(skill.markdown.contains(TeachSkill.NOT_ABSENT))
         assertTrue(skill.markdown.contains(TeachSkill.STOP_IF_UNMATCHED))
         assertTrue(skill.markdown.contains("[观察到]"))
-        assertFalse(skill.markdown.contains("试跑成功了"))
+        assertFalse(skill.markdown.contains("试跑OK了"))
         assertNull(SkillDrafter.validate(skill.markdown, emptySet(), null))
         val request = model.requests.single().joinToString { it.parts.filterIsInstance<Part.Text>().joinToString { p -> p.text } }
         assertTrue(request.contains("筛选"))

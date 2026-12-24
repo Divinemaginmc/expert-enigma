@@ -43,12 +43,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** 设置 › 插件:安装 zip、启停、卸载,只看详情(技能/权限),不提供工具和页面入口。 */
+/** Settings › Plugins:安装 zip", "启停", "Uninstall,只看Details(Skills/Permissions),不提供Tools和页面入口。 */
 @Composable
 fun PluginsScreen(
     registry: PluginRegistry,
     onBack: () -> Unit,
-    /** 环境变量只给插件脚本和提示词钩子用,入口放在这页;为空时不显示这一行。 */
+    /** Environment variables只给PluginsScript和Notes词钩子用,入口放在这页;为空时不Show这一行。 */
     envVarCount: Int? = null,
     onOpenEnvVars: () -> Unit = {},
 ) {
@@ -89,7 +89,7 @@ fun PluginsScreen(
         )
     } else {
         PageScaffold(stringResource(R.string.plugins_title), onBack) {
-            // 风险只留一句;带脚本工具或会改写提示词的插件装好时另会弹出它能做什么
+            // 风险只留一句;带ScriptToolsor会Change写Notes词的Plugins装OK时另会弹出它What it can do
             GroupCard(note = stringResource(R.string.plugins_trust)) {
                 ListRow(
                     VexiaZovexIcons.Plus,
@@ -142,8 +142,8 @@ fun PluginsScreen(
             title = { Text(stringResource(R.string.plugins_disclosure_title)) },
             text = {
                 Text(
-                    (if (d.tools.isNotEmpty()) d.tools.joinToString("\n") { "• ${it.first} (${it.second})" } + "\n\n" else "") +
-                        (if (d.rewritesPrompt) "• $promptLine\n\n" else "") +
+                    (if (d.tools.isNotEmpty()) d.tools.joinToString("\n") { "• ${it.first} (${it.second})" } + "\n\n" else " ") +
+                        (if (d.rewritesPrompt) "• $promptLine\n\n" else " ") +
                         readsLine,
                 )
             },

@@ -42,8 +42,8 @@ class VoiceAccountManager(
     }
 
     /**
-     * 删除自有语音服务：先提交目录快照，再删除独立保管的凭据。
-     * 系统/本机服务和聊天服务商账号不属于此入口，拒绝时目录与凭据都保持原样。
+     * Delete自有Voice services：先SubmitDirectoryFast照，再Delete独立保管的Credentials。
+     * 系统/本机Server和ChatProvidersAccount不属于此入口，Refuse时Directory与Credentials都保持原样。
      */
     @Synchronized
     fun deleteVoiceService(serviceId: String): Boolean {

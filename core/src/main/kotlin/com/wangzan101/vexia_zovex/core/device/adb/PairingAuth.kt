@@ -33,8 +33,8 @@ object Hkdf {
 }
 
 /**
- * 配对通道上的 AES-128-GCM:密钥 = HKDF(SPAKE2 密钥, 无 salt, "adb pairing_auth aes-128-gcm key", 16);
- * 12 字节 nonce 的前 8 字节放各自方向的序号(小端,从 0 起每条消息加一),其余为零;无附加数据,16 字节标签附在密文后。
+ * Pairing通道Up的 AES-128-GCM:密钥 = HKDF(SPAKE2 密钥, None salt, "adb pairing_auth aes-128-gcm key", 16);
+ * 12 字节 nonce 的前 8 字节放各自方向的序号(Small端,从 0 起每条Messages加一),其余为零;None附加Data,16 字节标签附在密文后。
  */
 class PairingCipher(keyMaterial: ByteArray) {
     private val key = SecretKeySpec(Hkdf.sha256(keyMaterial, null, INFO, 16), "AES")
@@ -43,7 +43,7 @@ class PairingCipher(keyMaterial: ByteArray) {
 
     fun encrypt(plain: ByteArray): ByteArray = run(Cipher.ENCRYPT_MODE, encSeq++, plain)
 
-    /** 认证失败抛 [javax.crypto.AEADBadTagException]。 */
+    /** 认证Error抛 [javax.crypto.AEADBadTagException]。 */
     fun decrypt(sealed: ByteArray): ByteArray = run(Cipher.DECRYPT_MODE, decSeq, sealed).also { decSeq++ }
 
     private fun run(mode: Int, seq: Long, data: ByteArray): ByteArray {
@@ -59,7 +59,7 @@ class PairingCipher(keyMaterial: ByteArray) {
     }
 }
 
-/** 配对认证:SPAKE2 交换消息,得到密钥后建 [PairingCipher]。名字含结尾的 NUL,与设备端一致。 */
+/** Pairing认证:SPAKE2 交UseMessages,得到密钥后建 [PairingCipher]。Name含结尾的 NUL,与Device端一致。 */
 class PairingAuth private constructor(role: Spake2.Role, password: ByteArray, seed: ByteArray?) {
     private val spake = if (role == Spake2.Role.ALICE) Spake2(role, CLIENT_NAME, SERVER_NAME) else Spake2(role, SERVER_NAME, CLIENT_NAME)
     val message: ByteArray = if (seed == null) spake.generateMessage(password, SecureRandom()) else spake.generateMessage(password, seed)

@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.cap.sandbox
 
 import org.junit.Rule
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.core.workspace.SandboxTree
 import com.wangzan101.vexia_zovex.core.cap.sandbox.RootfsExtractor
 import com.wangzan101.vexia_zovex.core.cap.sandbox.SandboxStatus
@@ -23,9 +23,9 @@ import java.nio.file.LinkOption
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.MessageDigest
 
-/** 自带的运行环境换成用宿主 tar 现做、再用 xz 压的小包;不联网。 */
+/** 自带的RuntimeUse成用宿主 tar 现做", "再用 xz 压的SmallPackage;Offline。 */
 class RootfsInstallerTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     private val tmp: File = Files.createTempDirectory("rootfs-installer").toFile()
     private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache/proot-tmp"), File(tmp, "lib"), JVM_GATE, SandboxTree())
@@ -90,7 +90,7 @@ class RootfsInstallerTest {
         expectFailure { installer(client = null).install { _, _ -> } }
         assertEquals(InstallStep.Extract, state.completedStep())
         assertTrue(state.status.value is SandboxStatus.Broken)
-        // 重新读状态(像进程重启那样)也不是就绪
+        // 重New读Status(像进程重启那样)也不是就绪
         assertTrue(SandboxState(dirs, File(tmp, "files/sandbox-settings.json")) { listOf("arm64-v8a") }.status.value is SandboxStatus.Broken)
         val steps = mutableListOf<InstallStep>()
         installer().install { s, _ -> steps += s }
@@ -101,7 +101,7 @@ class RootfsInstallerTest {
 
     @Test
     fun interruptedExtractionStartsOver() = runBlocking {
-        // 像进程在解包中被杀那样:记录停在 Check,留下半个 rootfs.new
+        // 像进程在UnpackingMedium被杀那样:Records停在 Check,留Down半个 rootfs.new
         installer().install { _, _ -> }
         state.markStep(InstallStep.Check)
         File(dirs.root, "rootfs.new/half").apply { parentFile?.mkdirs() }.writeText("x")
@@ -145,11 +145,11 @@ class RootfsInstallerTest {
     @Test
     fun upgradeKeepsHomeAndReinstallsUserPackagesOnce() = runBlocking {
         installer().install { _, _ -> }
-        // 这版之前装的:家目录还在根文件系统里,用户自己 apk add 过 ffmpeg
+        // 这版之前装的:家Directory还在根Files系统里,User自己 apk add 过 ffmpeg
         File(dirs.rootfs, "root/.profile").writeText("export A=1\n")
         File(dirs.rootfs, "etc/apk/world").appendText("ffmpeg\n")
         val asked = mutableListOf<List<String>>()
-        val restore: suspend (List<String>) -> Pair<Int, String> = { asked += it; 0 to "" }
+        val restore: suspend (List<String>) -> Pair<Int, String> = { asked += it; 0 to " " }
         installer(bundle(makeBundle("two"), version = "v2"), restore = restore).install { _, _ -> }
         assertEquals("two\n", File(dirs.rootfs, "etc/marker").readText())
         assertEquals("export A=1\n", File(dirs.home, ".profile").readText())
@@ -158,7 +158,7 @@ class RootfsInstallerTest {
         assertFalse(File(dirs.root, "apk-restore").exists())
         assertEquals(SandboxStatus.Ready(network = true), state.status.value)
 
-        // 再升级一次:家目录不再搬,新根文件系统里的 /root 不动;world 没多出东西就不重装
+        // 再升级一次:家Directory不再搬,New根Files系统里的 /root 不动;world 没多出东西就不重装
         installer(bundle(makeBundle("three"), version = "v3"), restore = restore).install { _, _ -> }
         assertEquals("export A=1\n", File(dirs.home, ".profile").readText())
         assertEquals(2, asked.size)
@@ -169,7 +169,7 @@ class RootfsInstallerTest {
         File(dirs.rootfs, "root").mkdirs()
         File(dirs.rootfs, "root/a").writeText("a")
         val ws = dirs.workspace(WorkspaceKey.Conversation("c1"))
-        val before = ProcRunner.argv(dirs, ws, "", 5, network = false, standIns = emptyList(), command = listOf("true"), devices = emptyList())
+        val before = ProcRunner.argv(dirs, ws, " ", 5, network = false, standIns = emptyList(), command = listOf("true"), devices = emptyList())
         assertFalse("not bound before the move", before.contains("${dirs.home.path}:/root"))
         dirs.ensureBindSources(ws)
         assertEquals("a", File(dirs.home, "a").readText())
@@ -177,7 +177,7 @@ class RootfsInstallerTest {
         File(dirs.rootfs, "root/b").writeText("b")
         dirs.ensureBindSources(ws)
         assertFalse("moved only once", File(dirs.home, "b").exists())
-        val after = ProcRunner.argv(dirs, ws, "", 5, network = false, standIns = emptyList(), command = listOf("true"), devices = emptyList())
+        val after = ProcRunner.argv(dirs, ws, " ", 5, network = false, standIns = emptyList(), command = listOf("true"), devices = emptyList())
         val i = after.indexOf("${dirs.home.path}:/root")
         assertEquals("-b", after[i - 1])
     }
@@ -195,7 +195,7 @@ class RootfsInstallerTest {
         expectFailure { installer(free = 10L shl 20).install { _, _ -> } }
         assertEquals(0, opens)
         assertEquals(null, state.completedStep())
-        assertTrue((state.status.value as SandboxStatus.Broken).reason.contains("可用空间不足"))
+        assertTrue((state.status.value as SandboxStatus.Broken).reason.contains("Ready空间不足"))
     }
 
     @Test
@@ -226,8 +226,8 @@ class RootfsInstallerTest {
     }
 
     /**
-     * 写 files/sandbox/ 的(技能同步、跑命令……)和重置互斥:重置等正在写的写完再删,删到一半没人往里建目录;
-     * 等许可期间被重置了的同步不再写(真机上 App 启动时的同步正撞上重置,最后的 rmdir 报 ENOTEMPTY)。
+     * 写 files/sandbox/ 的(Skills同步", "跑命令……)和Reset互斥:Reset等正在写的写完再删,删到一半没人往里建Directory;
+     * 等License期间被Reset了的同步不再写(真机Up App 启动时的同步正撞UpReset,Last的 rmdir 报 ENOTEMPTY)。
      */
     @Test
     fun resetWaitsForWritersAndLateSyncSkips() = runBlocking {
@@ -244,7 +244,7 @@ class RootfsInstallerTest {
         }
         writing.await()
         val reset = launch(kotlinx.coroutines.Dispatchers.IO) { installer().reset() }
-        // 重置排着队时新来的写者也排在它后面
+        // Reset排着队时New来的写者也排在它后面
         val late = launch(kotlinx.coroutines.Dispatchers.IO) {
             SkillsSync.sync(dirs, mapOf("skills/a/scripts/manifest.json" to "[]".toByteArray())) { state.status.value is SandboxStatus.Ready }
         }
@@ -274,9 +274,9 @@ class RootfsInstallerTest {
         fail("expected install to fail")
     }
 
-    private fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+    private fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString(" ") { "%02x".format(it) }
 
-    /** 小根文件系统:bin/sh、etc/marker、若干文件;宿主 tar 打包后用 xz 压。 */
+    /** Small根Files系统:bin/sh", "etc/marker", "若干Files;宿主 tar 打Package后用 xz 压。 */
     private fun makeBundle(marker: String): ByteArray {
         val src = Files.createTempDirectory(tmp.toPath(), "src").toFile()
         File(src, "bin").mkdirs()

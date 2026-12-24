@@ -36,13 +36,13 @@ import com.wangzan101.vexia_zovex.chat.ui.draft
 import com.wangzan101.vexia_zovex.settings.ui.models.edit
 import com.wangzan101.vexia_zovex.settings.ui.models.use
 
-/** 人工配合的物理姿态验收；仅显式传入 -e physicalFold true 时执行，不模拟设备状态。 */
+/** 人工配合的物理姿态验收；仅显式传入 -e physicalFold true 时执行，不模拟DeviceStatus。 */
 class PhysicalFoldDeviceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val prefs = listOf("onboarding" to "model_setup_done", "phone_setup" to "guide_seen", "app_language" to "language_prompted")
     private var saved = emptyList<Boolean?>()
-    private val draft = "物理折叠回归测试：合屏、半折、展开后保留（未发送）"
+    private val draft = "物理折叠回归Test：合屏", "半折", "Expand后保留（未Send）"
 
     @get:Rule(order = 0) val setup = object : ExternalResource() {
         override fun before() {

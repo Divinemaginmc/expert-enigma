@@ -20,9 +20,9 @@ import com.wangzan101.vexia_zovex.ui.theme.appearanceDark
 import com.wangzan101.vexia_zovex.ui.theme.systemBarsFor
 
 /**
- * 添加小应用（设计稿 §12.2）。三种来路：别的 App 用「打开方式」「分享」给的 `.vexia_zovexapp`（只收别的 App 的 content:// 地址，
- * 见 [MiniAppTransfer.acceptsUri]），列表页「导入」选的文件，以及应用内放下的包（对话里的附件、目录下载的，
- * 见 [MiniAppTransfer.handoff]）。都先在导入页给人看，点了添加才装。
+ * Add mini app（设计稿 §12.2）。三种来路：别的 App 用「Open方式」「Share」给的 `.vexia_zovexapp`（只收别的 App 的 content:// Address，
+ * 见 [MiniAppTransfer.acceptsUri]），列表页「Import」选的Files，以及Apply内放Down的Package（Conversations里的Attachments", "DirectoryDownload的，
+ * 见 [MiniAppTransfer.handoff]）。都先在Import页给人看，点了Add才装。
  */
 class MiniAppImportActivity : ComponentActivity() {
     private var handoffKey: String? = null
@@ -60,7 +60,7 @@ class MiniAppImportActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    /** 「打开方式」给的 data，或「分享」给的 EXTRA_STREAM。 */
+    /** 「Open方式」给的 data，or「Share」给的 EXTRA_STREAM。 */
     private fun incoming(intent: Intent): Uri? = when (intent.action) {
         Intent.ACTION_VIEW -> intent.data
         Intent.ACTION_SEND -> if (Build.VERSION.SDK_INT >= 33) {
@@ -75,12 +75,12 @@ class MiniAppImportActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_HANDOFF = "handoff"
 
-        /** 打开导入页看应用内放下的包（[MiniAppTransfer.handoff] 给的钥匙）。 */
+        /** OpenImport页看Apply内放Down的Package（[MiniAppTransfer.handoff] 给的钥匙）。 */
         fun openHanded(context: Context, key: String) {
             context.startActivity(Intent(context, MiniAppImportActivity::class.java).putExtra(EXTRA_HANDOFF, key))
         }
 
-        /** 打开导入页看用户选的文件 [uri]（列表页「导入」）。 */
+        /** OpenImport页看User选的Files [uri]（列表页「Import」）。 */
         fun openUri(context: Context, uri: Uri) {
             context.startActivity(
                 Intent(context, MiniAppImportActivity::class.java).setAction(Intent.ACTION_VIEW).setData(uri)

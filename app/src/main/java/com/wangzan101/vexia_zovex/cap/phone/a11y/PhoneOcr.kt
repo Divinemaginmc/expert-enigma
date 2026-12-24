@@ -19,13 +19,13 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * 两套内置模型均在本机运行；同一帧并行识别，完成后才释放位图。两套都出错时抛异常(不当成没字)。
- * 界面语言是维吾尔语时再加一套认阿拉伯字母的([ArabicScriptOcr]);它出错或没装上都不影响另外两套。
+ * 两套Built inModel均Runs on this device；同一帧并行Speech input，Done后才释放位图。两套都Error时抛异常(不当成没字)。
+ * 界面Language是维吾尔语时再加一套认阿拉伯字母的([ArabicScriptOcr]);它Erroror没装Up都不影响另外两套。
  */
 internal object PhoneOcr {
     private const val TAG = "PhoneOcr"
 
-    /** App 启动时装上;没装(测试、别的进程)就只有两套内置模型。 */
+    /** App 启动时装Up;没装(Test", "别的进程)就只有两套Built inModel。 */
     @Volatile var arabicScript: ArabicScriptOcr? = null
     private val arabicThread by lazy { Executors.newSingleThreadExecutor { Thread(it, "arabic-ocr").apply { isDaemon = true } } }
 
@@ -60,7 +60,7 @@ internal object PhoneOcr {
                 result?.textBlocks?.forEach { block -> block.lines.forEach { line ->
                     val box = line.boundingBox ?: return@forEach
                     val value = line.text.trim()
-                    // 有的识别模型不给置信度(为 0),当作没有
+                    // 有的Speech inputModel不给置信度(为 0),当作None
                     if (value.isNotEmpty()) lines += VisibleTextLine(value, listOf(
                         normalize(box.left, bitmap.width), normalize(box.top, bitmap.height),
                         normalize(box.right, bitmap.width), normalize(box.bottom, bitmap.height),
@@ -69,7 +69,7 @@ internal object PhoneOcr {
                 if (remaining.decrementAndGet() == 0) {
                     val complete = ArabicScriptLines.merge(lines.toList(), arabicLines.toList())
                     bitmap.recycle()
-                    // 两套都出错不是「屏上没字」:照实报错,读屏结果才写得出 ocr: failed
+                    // 两套都Error不是「屏Up没字」:照实报错,Reading the screen结果才写得出 ocr: failed
                     if (continuation.isActive) {
                         if (succeeded.get() == 0) continuation.resumeWithException(IllegalStateException("text recognition failed"))
                         else continuation.resume(complete)

@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.chat.ui
 
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.task.TaskGate
 
 import com.wangzan101.vexia_zovex.cap.sandbox.AttachmentFailure
@@ -74,7 +74,7 @@ import com.wangzan101.vexia_zovex.settings.ui.models.refresh
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatViewModelTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     @get:Rule val tmp = TemporaryFolder()
 
@@ -85,11 +85,11 @@ class ChatViewModelTest {
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()),
             speakText = { text -> media.speak(text) { if (++attempts == 1) throw java.io.IOException("offline") } },
             voiceFailed = errors::add, shownTask = shown, activeConversations = active)
-        vm.speak("你好")
+        vm.speak("YouOK")
         runCurrent()
         assertEquals(1, errors.size)
         assertTrue(errors.single().contains("offline"))
-        vm.speak("再试一次")
+        vm.speak("Try again")
         runCurrent()
         assertEquals(2, attempts)
         assertEquals(1, errors.size)
@@ -117,7 +117,7 @@ class ChatViewModelTest {
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()),
             speakText = { throw kotlinx.coroutines.CancellationException("stopped") },
             voiceFailed = errors::add, shownTask = shown, activeConversations = active)
-        vm.speak("你好")
+        vm.speak("YouOK")
         runCurrent()
         assertTrue(errors.isEmpty())
     }
@@ -168,24 +168,24 @@ class ChatViewModelTest {
     private val ok = Prerequisites.check(ready, hasMainModel = true)
 
     private fun TestScope.vm(store: ConversationStore = ConversationStore(tmp.newFolder())) =
-        ChatViewModel(backgroundScope, state, stage, actions, store, appLabel = { if (it == "com.chat") "聊天" else it },
+        ChatViewModel(backgroundScope, state, stage, actions, store, appLabel = { if (it == "com.chat") "Chat" else it },
             activities = acts, steers = steerFlow, followUps = followUpFlow, io = testIo(), shownTask = shown, activeConversations = active).also { runCurrent() }
 
-    /** 存盘变化后在后台读对话:测试里让它跟着测试调度器走,runCurrent 之后就读完了。 */
+    /** 存盘变化后在Background读Conversations:Test里让它跟着Test调度器走,runCurrent 之后就读完了。 */
     private fun TestScope.testIo() = UnconfinedTestDispatcher(testScheduler)
 
     /** 和 [vm] 一样,但能指定这块屏开没开。 */
     private fun TestScope.vmWithScreen(open: MutableStateFlow<Boolean>) =
         ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()),
-            appLabel = { if (it == "com.chat") "聊天" else it }, activities = acts, steers = steerFlow,
+            appLabel = { if (it == "com.chat") "Chat" else it }, activities = acts, steers = steerFlow,
             screenOpen = open, followUps = followUpFlow, shownTask = shown, activeConversations = active).also { runCurrent() }
 
-    /** 最近一次在这里开始的任务所在的对话;[emit] 的状态算它的。 */
+    /** Recent一次在这里From的任务所在的Conversations;[emit] 的Status算它的。 */
     private var startedIn: String? = null
 
     /**
-     * 服务报出一个状态:和服务一样带着任务所在的对话(最近在这里开始的那个;没有就是服务正显示的,再没有就是别处的一个),
-     * 在跑时登记进任务列表,结束时拿掉。
+     * Server报出一个Status:和Server一样带着任务所在的Conversations(Recent在这里From的那个;None就是Server正Show的,再None就是别处的一个),
+     * 在跑时登记进任务列表,Until时拿掉。
      */
     private fun TestScope.emit(s: TaskState) {
         val id = startedIn ?: shown.value?.first ?: "elsewhere"
@@ -203,28 +203,28 @@ class ChatViewModelTest {
         runCurrent()
     }
 
-    // 通知提醒那一轮(Vexia Zovex 直接写进对话的,没跑过任务):没有用户气泡,也没有运行记录可看;同一天点开两次就有两轮,各是各的
+    // Notifications提醒那一轮(Vexia Zovex 直接写进Conversations的,没跑过任务):NoneUser气泡,也NoneRun records可看;同一天点开两次就有两轮,各是各的
     @Test fun noticeTurnsHaveNoUserBubbleAndNoRunToOpen() = runTest {
         val store = ConversationStore(tmp.newFolder())
-        store.append("talk", Turn("", "我从通知里挑出 1 条", "succeeded", runId = "notice:n1"))
-        store.append("talk", Turn("帮我回一下", "已回复", "succeeded", runId = "run-1"))
+        store.append("talk", Turn(" ", "我从Notifications里挑出 1 条", "succeeded", runId = "notice:n1"))
+        store.append("talk", Turn("帮我回一Down", "已Reply", "succeeded", runId = "run-1"))
         val vm = ChatViewModel(backgroundScope, MutableStateFlow(TaskState.Idle), stage, actions, store, sandboxReady = MutableStateFlow(true), io = testIo(), shownTask = shown, activeConversations = active)
         runCurrent()
         vm.openConversation("talk")
         runCurrent()
         val (notice, reply) = vm.ui.value.exchanges
-        assertEquals("", notice.goal)
+        assertEquals(" ", notice.goal)
         assertEquals("notice:n1", notice.runId)
         assertNull(notice.recordedRun)
-        assertEquals("我从通知里挑出 1 条", (notice.status as ExchangeStatus.Done).answer)
+        assertEquals("我从Notifications里挑出 1 条", (notice.status as ExchangeStatus.Done).answer)
         assertEquals("run-1", reply.recordedRun)
-        // 页面上的行数和画出来的对得上:最前面一行时间,提醒那一轮只有回答那一行,普通的一轮是原话、收起的任务那一行、回答三行
+        // 页面Up的行数和画出来的对得Up:最前面一行Time,提醒那一轮只有Answer那一行,普通的一轮是原话", "Collapse的任务那一行", "Answer三行
         assertEquals(1 + 1 + 3, chatItemCount(vm.ui.value.exchanges, kept = null, phoneSetupRow = null, hasBlocked = false))
-        // 对话开着的时候又写进一轮提醒:接在后面,前面的不动、不合并
-        store.append("talk", Turn("", "我从通知里挑出 2 条", "succeeded", runId = "notice:n2"))
+        // Conversations开着的时候又写进一轮提醒:接在后面,前面的不动", "不合并
+        store.append("talk", Turn(" ", "我从Notifications里挑出 2 条", "succeeded", runId = "notice:n2"))
         runCurrent()
         assertEquals(listOf("notice:n1", "run-1", "notice:n2"), vm.ui.value.exchanges.map { it.runId })
-        assertEquals(listOf("我从通知里挑出 1 条", "已回复", "我从通知里挑出 2 条"), vm.ui.value.exchanges.map { (it.status as ExchangeStatus.Done).answer })
+        assertEquals(listOf("我从Notifications里挑出 1 条", "已Reply", "我从Notifications里挑出 2 条"), vm.ui.value.exchanges.map { (it.status as ExchangeStatus.Done).answer })
     }
 
 
@@ -238,7 +238,7 @@ class ChatViewModelTest {
         vm.attach(listOf("content://files/a.pdf"))
         runCurrent()
         vm.openConversation("b")
-        assertEquals("", vm.ui.value.input)
+        assertEquals(" ", vm.ui.value.input)
         assertTrue(vm.ui.value.attachments.isEmpty())
         assertNull(vm.ui.value.quote)
         assertTrue(vm.ui.value.attachEnabled)
@@ -253,13 +253,13 @@ class ChatViewModelTest {
         assertEquals("draft B", vm.ui.value.input)
     }
 
-    /** 在 A 编辑一条已发送的消息时切到 B:结束 A 的编辑、保留两边草稿,取消或仅保存都不会拿 A 的编辑状态动 B。 */
+    /** 在 A Edit一条已Send的Messages时切到 B:Until A 的Edit", "保留两边草稿,CancelorSave only都不会拿 A 的EditStatus动 B。 */
     @Test fun switchingConversationsEndsThePreviousEditAndKeepsBothDrafts() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val a = store.newConversation()
         val b = store.newConversation()
-        store.append(a, Turn("问题 A", "回答 A", "succeeded"))
-        store.append(b, Turn("问题 B", "回答 B", "succeeded"))
+        store.append(a, Turn("问题 A", "Answer A", "succeeded"))
+        store.append(b, Turn("问题 B", "Answer B", "succeeded"))
         val vm = vm(store)
         vm.openConversation(a)
         vm.input("草稿 A")
@@ -269,27 +269,27 @@ class ChatViewModelTest {
         runCurrent()
         assertEquals("草稿 A", vm.ui.value.input)
 
-        // 在 A 进入编辑,再改一点编辑框里的字
+        // 在 A 进入Edit,再Change一点Edit框里的字
         assertTrue(vm.startEditMessage(0))
         assertEquals(0, vm.ui.value.editing?.turnIndex)
-        vm.input("改了一半")
+        vm.input("Change了一半")
 
         vm.openConversation(b)
         runCurrent()
 
-        // 切到 B:A 的编辑结束,B 自己的草稿还在,旧编辑横条不再挂在 B 上
+        // 切到 B:A 的EditUntil,B 自己的草稿还在,旧Edit横条不再挂在 B Up
         assertEquals(b, vm.ui.value.conversationId)
         assertNull(vm.ui.value.editing)
         assertEquals("草稿 B", vm.ui.value.input)
-        // 仅保存不会因 A 的旧编辑状态写 B 的历史
+        // Save only不会因 A 的旧EditStatus写 B 的历史
         assertFalse(vm.saveEditOnly())
         assertEquals(listOf("问题 B"), store.turns(b).map { it.userText })
-        // 取消也不会把 A 编辑前的草稿套进 B
+        // Cancel也不会把 A Edit前的草稿套进 B
         vm.cancelEditMessage()
         assertNull(vm.ui.value.editing)
         assertEquals("草稿 B", vm.ui.value.input)
 
-        // 切回 A:仍取回编辑前的草稿,而不是编辑时输入的文字
+        // 切回 A:仍取回Edit前的草稿,而不是Edit时Input的Text
         vm.openConversation(a)
         runCurrent()
         assertEquals(a, vm.ui.value.conversationId)
@@ -343,7 +343,7 @@ class ChatViewModelTest {
     @Test fun submittingChangedTextWithAReplyOrLaterTurnRequiresConfirmation() = runTest {
         val histories = listOf(
             listOf(Turn("original", "reply", "succeeded")),
-            listOf(Turn("original", "", "succeeded"), Turn("later", "reply", "succeeded")),
+            listOf(Turn("original", " ", "succeeded"), Turn("later", "reply", "succeeded")),
         )
         for (turns in histories) for (spoken in listOf(null, "change")) {
             val vm = editingVm(*turns.toTypedArray())
@@ -362,7 +362,7 @@ class ChatViewModelTest {
 
     @Test fun submittingChangedTextToTheLastUnansweredTurnReplacesIt() = runTest {
         for (spoken in listOf(null, "change")) {
-            val vm = editingVm(Turn("original", "", "succeeded"))
+            val vm = editingVm(Turn("original", " ", "succeeded"))
             if (spoken == null) vm.input("original change")
             vm.submitComposer(ok, spoken) { error("Unexpected edit confirmation") }
 
@@ -419,7 +419,7 @@ class ChatViewModelTest {
         vm.consumeJump(first)
         assertNull(vm.jump.value)
 
-        // 已经在这个对话里也要能重新跳;serial 让聊天页把同一处当成新请求
+        // 已经在这个Conversations里也要能重New跳;serial 让Chat页把同一处当成New请求
         vm.openConversationAt("b", ChatTarget.Status(2))
         assertEquals("b", vm.ui.value.conversationId)
         assertEquals(ChatTarget.Status(2), vm.jump.value?.target)
@@ -437,7 +437,7 @@ class ChatViewModelTest {
         runCurrent()
         vm.switchTo("b")
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
-        assertEquals("", vm.ui.value.input)
+        assertEquals(" ", vm.ui.value.input)
         vm.input("B correction")
         vm.switchTo("a")
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
@@ -455,12 +455,12 @@ class ChatViewModelTest {
             activities = acts, steers = steerFlow, followUps = followUpFlow, shownTask = shown, activeConversations = active).also { runCurrent() }
         vm.openConversation("a")
         vm.input("周日也行")
-        // 电话在等主人回话:这句交给通话,不开任务,输入框清空
+        // Phone在等主人回话:这句交给通话,不开任务,Input框Clear
         assertTrue(vm.send(vm.ui.value.input, ok))
         assertEquals(listOf("a" to "周日也行"), answered)
         assertTrue(calls.none { it.startsWith("start:") })
-        assertEquals("", vm.ui.value.input)
-        // 回过了:下一句照常开任务
+        assertEquals(" ", vm.ui.value.input)
+        // 回过了:Down一句照常开任务
         assertTrue(vm.send("帮我订个闹钟", ok))
         assertTrue("start:帮我订个闹钟" in calls)
     }
@@ -474,7 +474,7 @@ class ChatViewModelTest {
         assertFalse(vm.send(vm.ui.value.input, Prerequisites.check(ready, hasMainModel = false)))
         assertEquals("draft B", vm.ui.value.input)
         assertTrue(vm.send(vm.ui.value.input, ok))
-        assertEquals("", vm.ui.value.input)
+        assertEquals(" ", vm.ui.value.input)
         emit(TaskState.Succeeded("done"))
         vm.openConversation("a")
         assertEquals("draft A", vm.ui.value.input)
@@ -493,9 +493,9 @@ class ChatViewModelTest {
         assertEquals(id, all.first().id)
         assertEquals("renamed draft", all.first().title)
         assertTrue(all.first().pinnedAt != null)
-        val rows = drawerSections(all, CurrentConversation(id, false, "", ""), emptyList(), { null }, 1L)
+        val rows = drawerSections(all, CurrentConversation(id, false, " ", " "), emptyList(), { null }, 1L)
         assertEquals(id, rows.pinned.single().id)
-        assertEquals("", rows.pinned.single().time)
+        assertEquals(" ", rows.pinned.single().time)
         vm.setPinned(id, false)
         assertEquals(id, vm.withDrafts(store.list()).first().id)
     }
@@ -677,7 +677,7 @@ class ChatViewModelTest {
         var replacedReleased = 0
         val first = PendingAttachment("content://library/first", "first.pdf", 1)
         vm.addLibraryAttachment("a", first) { replacedReleased++ }
-        assertTrue(vm.openSharedDraft(SharedDraft("", "replacement"), inCurrentConversation = true))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "replacement"), inCurrentConversation = true))
         assertEquals(0, replacedReleased)
         assertTrue(vm.confirmPendingSharedDraft())
         assertEquals(1, replacedReleased)
@@ -757,7 +757,7 @@ class ChatViewModelTest {
         val second = LibraryFileHandle.Workspace("origin", "/workspace/inbox/second.pdf")
         val plan = vm.planLibraryAttachments("a", listOf(first, second))!!
         assertEquals(1, plan.accepted.size)
-        // 复制期间最后一个槽位被占掉:合并时重新检查。
+        // Copy期间Last一个槽位被占掉:合并时重New检查。
         vm.addLibraryAttachment("a", PendingAttachment("content://other/last", "last.pdf", 1))
         val released = mutableListOf<String>()
         val staged = listOf(first, second).mapIndexed { index, source ->
@@ -822,7 +822,7 @@ class ChatViewModelTest {
         runCurrent()
         vm.attach(listOf("content://a.pdf"))
         runCurrent()
-        assertTrue(vm.send("", ok))
+        assertTrue(vm.send(" ", ok))
         runCurrent()
         assertEquals(1, vm.ui.value.attachments.size)
         assertTrue(calls.isEmpty())
@@ -879,10 +879,10 @@ class ChatViewModelTest {
         runCurrent()
         shared.attachmentFile("one.jpg")!!.writeBytes(byteArrayOf(1))
         val image = SharedDraftAttachment("one.jpg", "one.jpg", 1)
-        vm.openSharedDraft(SharedDraft("", "first share", image))
+        vm.openSharedDraft(SharedDraft(" ", "first share", image))
         val first = vm.ui.value.conversationId!!
         vm.input("edited share")
-        vm.openSharedDraft(SharedDraft("", "second share"))
+        vm.openSharedDraft(SharedDraft(" ", "second share"))
         val second = vm.ui.value.conversationId!!
         vm.openConversation(first)
         assertEquals("edited share", vm.ui.value.input)
@@ -900,15 +900,15 @@ class ChatViewModelTest {
         val shared = SharedDraftStore(tmp.newFolder())
         val vm = ChatViewModel(backgroundScope, state, stage, actions, store, sharedDrafts = shared, shownTask = shown, activeConversations = active)
         runCurrent()
-        vm.openSharedDraft(SharedDraft("", "clear me"))
+        vm.openSharedDraft(SharedDraft(" ", "clear me"))
         val id = vm.ui.value.conversationId!!
-        vm.input("")
+        vm.input(" ")
         vm.newConversation()
         assertTrue(shared.readAll().isEmpty())
         val restored = ChatViewModel(backgroundScope, state, stage, actions, store, sharedDrafts = shared, shownTask = shown, activeConversations = active)
         runCurrent()
         restored.openConversation(id)
-        assertEquals("", restored.ui.value.input)
+        assertEquals(" ", restored.ui.value.input)
         assertNull(restored.ui.value.sharedDraft)
     }
 
@@ -917,11 +917,11 @@ class ChatViewModelTest {
         val check = Prerequisites.check(ready.copy(accessibility = AccessibilityState.Off), hasMainModel = false)
         assertFalse(vm.send("查天气", check))
         assertTrue(calls.isEmpty())
-        // 无障碍只在操作手机 App 时需要,不挡任务;挡住的只有没模型
+        // None障碍只在ActionsPhone App 时需要,不挡任务;挡住的只有没Model
         assertEquals(listOf(Problem.NoModel), vm.ui.value.blocked)
         assertTrue(vm.ui.value.exchanges.isEmpty())
 
-        // 通知没开不算挡路
+        // Notifications没开不算挡路
         assertTrue(vm.send("查天气", Prerequisites.check(ready.copy(notificationsAllowed = false), hasMainModel = true)))
         assertNull(vm.ui.value.blocked)
         assertEquals(listOf("start:查天气"), calls)
@@ -929,45 +929,45 @@ class ChatViewModelTest {
 
     @Test fun showsStepsFromState() = runTest {
         val vm = vm()
-        vm.send("打开设置看电量", ok)
-        emit(TaskState.Running(0, "正在准备"))
+        vm.send("OpenSettings看电量", ok)
+        emit(TaskState.Running(0, "Preparing"))
         assertTrue(vm.ui.value.exchanges.single().steps.isEmpty())
 
-        emit(TaskState.Running(1, ""))
+        emit(TaskState.Running(1, " "))
         var steps = vm.ui.value.exchanges.single().steps
         assertTrue(steps.isEmpty())
 
-        // 选了工具还没做:不按工具名列一行,等实际做了再列
-        emit(TaskState.Running(1, "我先打开设置", "phone_launch_app"))
+        // 选了Tools还没做:不按Tools名列一行,等实际做了再列
+        emit(TaskState.Running(1, "我先OpenSettings", "phone_launch_app"))
         assertTrue(vm.ui.value.exchanges.single().steps.isEmpty())
         did(1, "act", "phone_launch_app", "com.chat", "place_changed")
         steps = vm.ui.value.exchanges.single().steps
-        assertEquals(StepRow(1, "打开 App · 聊天", "", StepState.Run), steps.single())
+        assertEquals(StepRow(1, "Open app · Chat", " ", StepState.Run), steps.single())
 
-        // 读取:不出现「看屏幕」;连着读同一处合成一行;不知道读的是哪里的不列
-        emit(TaskState.Running(2, "我先打开设置"))
+        // Read:不出现「Look at screen」;连着读同一处合成一行;不知道读的是哪里的不列
+        emit(TaskState.Running(2, "我先OpenSettings"))
         emit(TaskState.Running(2, "phone_observe", "phone_observe"))
         did(2, "observe", "phone_observe", "com.chat", title = "会话列表")
         did(2, "observe", "phone_diagnose", "com.chat", title = "会话列表")
         did(2, "observe", "phone_observe", null)
         steps = vm.ui.value.exchanges.single().steps
-        assertEquals(listOf("打开 App · 聊天", "看了聊天的会话列表"), steps.map { it.text })
+        assertEquals(listOf("Open app · Chat", "看了Chat的会话列表"), steps.map { it.text })
         assertEquals(listOf(StepState.Ok, StepState.Run), steps.map { it.state })
 
-        emit(TaskState.WaitingTakeover("captcha", "出现滑块验证码"))
+        emit(TaskState.WaitingTakeover("captcha", "出现滑块CAPTCHA"))
         val ex = vm.ui.value.exchanges.single()
         assertEquals(StepState.Wait, ex.steps.last().state)
-        assertEquals(ExchangeStatus.NeedsTakeover("captcha", "出现滑块验证码"), ex.status)
+        assertEquals(ExchangeStatus.NeedsTakeover("captcha", "出现滑块CAPTCHA"), ex.status)
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
 
         vm.takeOver()
         assertEquals("takeOver", calls.last())
     }
 
-    /** 经 MCP 调外部连接器:在跑时说在调哪个;做完单独一行标连接器配置的名字,失败也看得出是哪个连接器。 */
+    /** 经 MCP 调外部Connection器:在跑时Speak在调哪个;做完单独一行标Connection器Configuring的Name,Error也看得出是哪个Connection器。 */
     @Test fun mcpConnectorNamedOnLiveLineAndSteps() = runTest {
         val vm = vm()
-        vm.send("查一下团队笔记", ok)
+        vm.send("查一Down团队笔记", ok)
         emit(TaskState.Running(1, "我去笔记里找找", mcpConnector = "Team notes"))
 
         acts.value = acts.value + RunEvent.Activity(0, 1, "act", "mcp_demo__search", null, "completed", mcpConnector = "Team notes")
@@ -976,8 +976,8 @@ class ChatViewModelTest {
         runCurrent()
         emit(TaskState.Succeeded("找到了"))
         val steps = vm.ui.value.exchanges.single().steps
-        assertEquals(StepRow(1, "已调用 Team notes MCP", "", StepState.Ok), steps[0])
-        assertEquals(StepRow(2, "已调用 Team notes MCP", tr(R.string.step_failed), StepState.Ok), steps[1])
+        assertEquals(StepRow(1, "已Calls Team notes MCP", " ", StepState.Ok), steps[0])
+        assertEquals(StepRow(2, "已Calls Team notes MCP", tr(R.string.step_failed), StepState.Ok), steps[1])
         // 错误码不给人看
         assertFalse(steps.joinToString().contains("some_error") || steps.joinToString().contains("mcp_demo"))
     }
@@ -985,33 +985,33 @@ class ChatViewModelTest {
     @Test fun paymentTakeoverCarriesDetailsAndCanBeSkipped() = runTest {
         val vm = vm()
         vm.send("买一杯咖啡", ok)
-        emit(TaskState.WaitingTakeover("payment", "请付款", item = "拿铁 大杯", amount = "¥18", address = "公司前台"))
+        emit(TaskState.WaitingTakeover("payment", "请Pay", item = "拿铁 Large杯", amount = "¥18", address = "公司前台"))
         assertEquals(
-            ExchangeStatus.NeedsTakeover("payment", "请付款", "拿铁 大杯", "¥18", "公司前台"),
+            ExchangeStatus.NeedsTakeover("payment", "请Pay", "拿铁 Large杯", "¥18", "公司前台"),
             vm.ui.value.exchanges.single().status,
         )
         vm.skip()
         assertEquals("skip", calls.last())
     }
 
-    // 回答原样显示;来源不从回答里拆,由运行记录里代码记下的那份给出
+    // Answer原样Show;Source不从Answer里拆,由Run records里代码Remember的那份给出
     @Test fun finalAnswerShownAsIs() = runTest {
         val vm = vm()
         vm.send("电量多少", ok)
         emit(TaskState.Running(1, "phone_observe", "phone_observe"))
         did(1, "observe", "phone_observe", "com.chat")
-        emit(TaskState.Running(2, "phone_observe")) // 下一步还在等模型就结束了:这一行不留
-        emit(TaskState.Succeeded("电量 86%,正在充电。来源:设置 › 电池"))
+        emit(TaskState.Running(2, "phone_observe")) // Next还在等Model就Until了:这一行不留
+        emit(TaskState.Succeeded("电量 86%,正在充电。Source:Settings › 电池"))
         val ex = vm.ui.value.exchanges.single()
-        assertEquals(ExchangeStatus.Done("电量 86%,正在充电。来源:设置 › 电池", null), ex.status)
-        assertEquals(listOf(StepRow(1, "看了聊天", "", StepState.Ok)), ex.steps)
+        assertEquals(ExchangeStatus.Done("电量 86%,正在充电。Source:Settings › 电池", null), ex.status)
+        assertEquals(listOf(StepRow(1, "看了Chat", " ", StepState.Ok)), ex.steps)
         assertEquals(ComposerMode.Idle, vm.ui.value.composer)
 
-        assertEquals("没有依据段落" to null, splitEvidence("没有依据段落"))
-        // 旧记录(对话文件)里的写法:最后单独一行以「依据:」开头,照旧拆出来
-        assertEquals("已把亮度调到 50%。\n自动亮度已关闭。" to "设置 › 显示 页面的亮度滑块显示 50%,自动亮度开关为关",
-            splitEvidence("已把亮度调到 50%。\n自动亮度已关闭。\n依据: 设置 › 显示 页面的亮度滑块显示 50%,自动亮度开关为关"))
-        assertEquals("结论。" to "来自搜索结果第一条", splitEvidence("结论。证据：来自搜索结果第一条"))
+        assertEquals("None依据段落" to null, splitEvidence("None依据段落"))
+        // 旧Records(ConversationsFiles)里的写法:Last单独一行以「依据:」开头,照旧拆出来
+        assertEquals("已把亮度调到 50%。\nAutomatic亮度Off。" to "Settings › Show 页面的亮度滑块Show 50%,Automatic亮度开关为关",
+            splitEvidence("已把亮度调到 50%。\nAutomatic亮度Off。\n依据: Settings › Show 页面的亮度滑块Show 50%,Automatic亮度开关为关"))
+        assertEquals("Conclusion。" to "FromSearch results第一条", splitEvidence("Conclusion。证据：FromSearch results第一条"))
     }
 
 
@@ -1022,7 +1022,7 @@ class ChatViewModelTest {
         emit(TaskState.Succeeded("余额 10 元", verified = false, note = "结果页受系统防截屏保护"))
         val ex = vm.ui.value.exchanges.single()
         assertEquals(ExchangeStatus.Done("余额 10 元", null, verified = false, note = "结果页受系统防截屏保护"), ex.status)
-        assertEquals("办完了，但没能核实：结果页受系统防截屏保护", (ex.status as ExchangeStatus.Done).unverifiedLine)
+        assertEquals("Done, but couldn’t verify：结果页受系统防截屏保护", (ex.status as ExchangeStatus.Done).unverifiedLine)
         assertEquals(PipMode.Done, vm.ui.value.pip.mode)
 
         vm.send("再查", ok)
@@ -1036,20 +1036,20 @@ class ChatViewModelTest {
         val screen = MutableStateFlow(false)
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()), screenOpen = screen, clock = { now },
             activities = acts, shownTask = shown, activeConversations = active).also { runCurrent() }
-        vm.send("查上海到杭州的车次", ok)
-        emit(TaskState.Running(1, "", "phone_launch_app", reason = "打开 12306"))
+        vm.send("查Up海到杭州的车次", ok)
+        emit(TaskState.Running(1, " ", "phone_launch_app", reason = "Open 12306"))
         did(1, "act", "phone_launch_app", "cn.railway")
         screen.value = true
         runCurrent()
         var ex = vm.ui.value.exchanges.single()
-        assertEquals(StepRow(1, "打开 App · cn.railway", "", StepState.Run, "打开 12306"), ex.steps.single())
+        assertEquals(StepRow(1, "Open app · cn.railway", " ", StepState.Run, "Open 12306"), ex.steps.single())
 
-        // 模型请求在途时显示中性状态，不虚构新步骤。
-        emit(TaskState.Running(2, ""))
+        // Model请求在途时ShowMedium性Status，不虚构New步骤。
+        emit(TaskState.Running(2, " "))
         ex = vm.ui.value.exchanges.single()
         assertEquals(1, ex.steps.size)
 
-        emit(TaskState.Running(2, "", "phone_tap", reason = "正在 12306 搜索上海到杭州的车次"))
+        emit(TaskState.Running(2, " ", "phone_tap", reason = "正在 12306 SearchUp海到杭州的车次"))
         did(2, "act", "phone_tap", "cn.railway", "changed")
 
         emit(TaskState.Held(TaskGate.LOCKED))
@@ -1062,29 +1062,29 @@ class ChatViewModelTest {
         assertEquals(80_000L, ex.elapsedMs)
     }
 
-    /** 顶栏副标题「正在操作 …」:最近一件有对象的事所在的 App(包名换成 App 名)。 */
+    /** 顶栏副Title「正在Actions …」:Recent一件有对象的事所在的 App(Package名Use成 App 名)。 */
     @Test fun livePlaceIsTheLatestTargetedApp() = runTest {
         val vm = vm()
-        vm.send("看聊天", ok)
-        emit(TaskState.Running(1, "", "phone_launch_app"))
+        vm.send("看Chat", ok)
+        emit(TaskState.Running(1, " ", "phone_launch_app"))
         assertNull(vm.livePlace(vm.ui.value.exchanges.single()))
         did(1, "act", "phone_launch_app", "com.chat")
         did(2, "act", "phone_wait", null)
         val ex = vm.ui.value.exchanges.single()
-        assertEquals("聊天", vm.livePlace(ex))
-        assertEquals("正在操作聊天" to ChatCopy.Tone.Accent, ChatCopy.subtitle(ex, vm.livePlace(ex)))
+        assertEquals("Chat", vm.livePlace(ex))
+        assertEquals("正在ActionsChat" to ChatCopy.Tone.Accent, ChatCopy.subtitle(ex, vm.livePlace(ex)))
     }
 
 
     @Test fun streamedTextIsVisibleDuringRequestAndClearedAtCompletion() = runTest {
         val vm = vm()
         vm.send("解释这个概念", ok)
-        emit(TaskState.Running(1, "", preview = "第一段"))
+        emit(TaskState.Running(1, " ", preview = "第一段"))
         var ex = vm.ui.value.exchanges.single()
         assertEquals("第一段", ex.draft)
         assertTrue(ex.steps.isEmpty())
 
-        emit(TaskState.Running(1, "", preview = "第一段和第二段"))
+        emit(TaskState.Running(1, " ", preview = "第一段和第二段"))
         assertEquals("第一段和第二段", vm.ui.value.exchanges.single().draft)
 
         emit(TaskState.Succeeded("完整答复"))
@@ -1093,11 +1093,11 @@ class ChatViewModelTest {
         assertEquals(ExchangeStatus.Done("完整答复", null), ex.status)
     }
 
-    // 退回一次后仍没对上的几处:结果卡片上逐条列出,不打绿勾
+    // 退回一次后仍没对Up的几处:结果卡片Up逐条列出,不打绿勾
     @Test fun unconfirmedItemsAreListedOnTheCard() = runTest {
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()), shownTask = shown, activeConversations = active).also { runCurrent() }
         vm.send("看价格", ok)
-        emit(TaskState.Running(1, "", "phone_observe"))
+        emit(TaskState.Running(1, " ", "phone_observe"))
         emit(TaskState.Succeeded("咖啡豆 ¥79", verified = false, note = "未确认:79", unconfirmed = listOf("79")))
         val done = vm.ui.value.exchanges.single().status as ExchangeStatus.Done
         assertEquals("咖啡豆 ¥79", done.answer)
@@ -1107,12 +1107,12 @@ class ChatViewModelTest {
 
 
     @Test fun answerPartsPrefersAStructuredEvidence() {
-        assertEquals("电量 86%" to "设置 › 电池", answerParts("电量 86%\n依据:设置 › 电池"))
+        assertEquals("电量 86%" to "Settings › 电池", answerParts("电量 86%\n依据:Settings › 电池"))
         assertEquals("电量 86%" to "电池页", answerParts("电量 86% ", evidence = " 电池页 "))
-        assertEquals("电量 86%\n依据:设置 › 电池" to "电池页", answerParts("电量 86%\n依据:设置 › 电池", evidence = "电池页"))
-        // 给了空的就照旧从回答里拆
-        assertEquals("电量 86%" to "设置 › 电池", answerParts("电量 86%\n依据:设置 › 电池", evidence = " "))
-        assertEquals("没有依据" to null, answerParts("没有依据"))
+        assertEquals("电量 86%\n依据:Settings › 电池" to "电池页", answerParts("电量 86%\n依据:Settings › 电池", evidence = "电池页"))
+        // 给了空的就照旧从Answer里拆
+        assertEquals("电量 86%" to "Settings › 电池", answerParts("电量 86%\n依据:Settings › 电池", evidence = " "))
+        assertEquals("None依据" to null, answerParts("None依据"))
     }
 
     @Test fun livePreviewVisibleOnlyWhileRunning() = runTest {
@@ -1120,13 +1120,13 @@ class ChatViewModelTest {
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()), screenOpen = screen, shownTask = shown, activeConversations = active).also { runCurrent() }
         assertFalse(vm.ui.value.pip.visible)
         vm.send("任务", ok)
-        emit(TaskState.Running(1, "", null))
+        emit(TaskState.Running(1, " ", null))
         screen.value = true
         runCurrent()
         assertTrue(vm.ui.value.pip.visible)
         assertEquals(PipMode.Running, vm.ui.value.pip.mode)
 
-        emit(TaskState.Succeeded("好了"))
+        emit(TaskState.Succeeded("OK了"))
         assertTrue(vm.ui.value.pip.visible)
         assertEquals(PipMode.Done, vm.ui.value.pip.mode)
         advanceTimeBy(ChatViewModel.DONE_LINGER_MS + 1)
@@ -1136,24 +1136,24 @@ class ChatViewModelTest {
         screen.value = false
         runCurrent()
         vm.send("再来", ok)
-        emit(TaskState.Running(1, "", null))
+        emit(TaskState.Running(1, " ", null))
         screen.value = true
         runCurrent()
         assertTrue(vm.ui.value.pip.visible)
-        emit(TaskState.Failed("出错了", FailKind.GaveUp))
+        emit(TaskState.Failed("Error", FailKind.GaveUp))
         assertFalse(vm.ui.value.pip.visible)
     }
 
     @Test fun pipOnlyOnceTheTaskHasAScreen() = runTest {
         val screen = MutableStateFlow(false)
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()), screenOpen = screen, shownTask = shown, activeConversations = active).also { runCurrent() }
-        vm.send("打开设置看安卓版本", ok)
+        vm.send("OpenSettings看安卓Versions", ok)
         assertFalse(vm.ui.value.pip.visible)
         emit(TaskState.Running(1, "phone_observe", "phone_observe"))
         assertFalse(vm.ui.value.pip.visible)
         vm.expandPip()
         assertFalse(vm.ui.value.pip.expanded)
-        // 开 App 前的提问只在聊天卡片里
+        // 开 App 前的提问只在Chat卡片里
         emit(TaskState.WaitingInput("哪个?", null))
         assertFalse(vm.ui.value.pip.visible)
         emit(TaskState.Running(2, "phone_launch_app", "phone_launch_app"))
@@ -1162,29 +1162,29 @@ class ChatViewModelTest {
         runCurrent()
         assertTrue(vm.ui.value.pip.visible)
         assertEquals(PipMode.Running, vm.ui.value.pip.mode)
-        // 开过屏之后的接管照常要你处理
-        emit(TaskState.WaitingTakeover("login", "需要登录"))
+        // 开过屏之后的接管照常Needs you
+        emit(TaskState.WaitingTakeover("login", "需要Sign in"))
         assertTrue(vm.ui.value.pip.visible)
         assertEquals(PipMode.NeedsYou, vm.ui.value.pip.mode)
 
-        // 收尾先撤屏再报结束:完成后停留的那几秒照样显示
+        // 收尾先撤屏再报Until:Done后停留的那几秒照样Show
         screen.value = false
         runCurrent()
-        emit(TaskState.Succeeded("安卓 14\n依据:关于手机页"))
+        emit(TaskState.Succeeded("安卓 14\n依据:关于Phone页"))
         assertTrue(vm.ui.value.pip.visible)
         assertEquals(PipMode.Done, vm.ui.value.pip.mode)
     }
 
     @Test fun chatOnlyTaskNeverShowsPip() = runTest {
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()), screenOpen = MutableStateFlow(false), shownTask = shown, activeConversations = active).also { runCurrent() }
-        vm.send("你好", ok)
+        vm.send("YouOK", ok)
         emit(TaskState.Running(1, "phone_observe", "phone_observe"))
-        emit(TaskState.Running(2, ""))
-        emit(TaskState.Succeeded("你好!", verified = false, reviewed = false))
+        emit(TaskState.Running(2, " "))
+        emit(TaskState.Succeeded("YouOK!", verified = false, reviewed = false))
         assertFalse(vm.ui.value.pip.visible)
         val done = vm.ui.value.exchanges.single().status as ExchangeStatus.Done
-        assertEquals(ExchangeStatus.Done("你好!", null, verified = false, reviewed = false), done)
-        // 什么也没核对的聊天:不打标
+        assertEquals(ExchangeStatus.Done("YouOK!", null, verified = false, reviewed = false), done)
+        // 什么也没核对的Chat:不打标
         assertNull(done.unverifiedLine)
     }
 
@@ -1192,14 +1192,14 @@ class ChatViewModelTest {
         val b = PipPhysics.Bounds(1080f, 2400f, 200f, 420f, margin = 30f, top = 300f, bottom = 250f)
         assertEquals(850f to 330f, b.position(Corner.TopEnd))
         assertEquals(30f to 1700f, b.position(Corner.BottomStart))
-        // 停在右上附近、没有速度:回右上
+        // 停在RightUp附近", "None速度:回RightUp
         assertEquals(Corner.TopEnd, PipPhysics.snapCorner(700f, 500f, 0f, 0f, b))
-        // 同一位置向下甩:投射落点在下半屏
+        // 同一Location向Down甩:投射落点在Down半屏
         assertEquals(Corner.BottomEnd, PipPhysics.snapCorner(700f, 500f, 0f, 2500f, b))
-        // 向左下甩
+        // 向LeftDown甩
         assertEquals(Corner.BottomStart, PipPhysics.snapCorner(700f, 500f, -2000f, 2500f, b))
         assertEquals(499f, PipPhysics.project(1000f), 0.01f)
-        // 窗口太矮(比如键盘弹出):不钻到顶栏下面,下方的角退到和上方一样
+        // 窗口太矮(比如键盘弹出):不钻到顶栏Down面,Down方的角退到和Up方一样
         val short = b.copy(height = 900f)
         assertEquals(30f to 330f, short.position(Corner.BottomStart))
 
@@ -1219,12 +1219,12 @@ class ChatViewModelTest {
         val screen = MutableStateFlow(false)
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()), screenOpen = screen, shownTask = shown, activeConversations = active).also { runCurrent() }
         vm.send("任务", ok)
-        emit(TaskState.Running(1, "", null))
+        emit(TaskState.Running(1, " ", null))
         screen.value = true
         runCurrent()
         assertFalse(vm.ui.value.pip.expanded)
 
-        emit(TaskState.WaitingTakeover("login", "需要登录"))
+        emit(TaskState.WaitingTakeover("login", "需要Sign in"))
         assertTrue(vm.ui.value.pip.expanded)
         assertEquals(PipMode.NeedsYou, vm.ui.value.pip.mode)
 
@@ -1232,12 +1232,12 @@ class ChatViewModelTest {
         assertFalse(vm.ui.value.pip.expanded)
         stage.value = Takeover.Stage.HandedOver
         runCurrent()
-        assertFalse(vm.ui.value.pip.expanded) // 同一次等待里不反复弹开
+        assertFalse(vm.ui.value.pip.expanded) // 同一次Wait里不反复弹开
         assertEquals(Takeover.Stage.HandedOver, vm.ui.value.takeoverStage)
 
-        emit(TaskState.Running(2, "", null))
+        emit(TaskState.Running(2, " ", null))
         assertFalse(vm.ui.value.pip.expanded)
-        // 只有接管自动展开:提问时要让输入框和选项留在眼前
+        // 只有接管AutomaticExpand:提问时要让Input框和选项留在眼前
         emit(TaskState.WaitingInput("选哪个?", listOf("A", "B")))
         assertFalse(vm.ui.value.pip.expanded)
         assertEquals(PipMode.NeedsYou, vm.ui.value.pip.mode)
@@ -1252,22 +1252,22 @@ class ChatViewModelTest {
         val vm = ChatViewModel(backgroundScope, state, stage, actions, conversations, sharedDrafts = drafts, shownTask = shown, activeConversations = active)
         runCurrent()
 
-        assertTrue(vm.openSharedDraft(SharedDraft("", "https://example.com")))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "https://example.com")))
         val first = vm.ui.value.conversationId!!
         assertEquals("https://example.com", vm.ui.value.sharedDraft?.text)
         assertEquals(CurrentChat.Open(first), conversations.currentChat())
         assertTrue(conversations.list().isEmpty())
         assertTrue(calls.isEmpty())
 
-        // 同一段文字再分享一次也是另一个新对话,不留下两个空对话记录。
-        assertTrue(vm.openSharedDraft(SharedDraft("", "https://example.com")))
+        // 同一段Text再Share一次也是另一个New chat,不留Down两个空ConversationsRecords。
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "https://example.com")))
         val second = vm.ui.value.conversationId!!
         assertTrue(first != second)
         assertEquals(second, drafts.read()?.conversationId)
         assertTrue(conversations.list().isEmpty())
         assertTrue(calls.isEmpty())
 
-        // 进程重建只恢复与当前对话匹配的那一份,仍不执行。
+        // 进程重建只Restore与CurrentConversations匹配的那一份,仍不执行。
         val restored = ChatViewModel(backgroundScope, state, stage, actions, conversations, sharedDrafts = drafts, shownTask = shown, activeConversations = active)
         runCurrent()
         assertEquals(second, restored.ui.value.conversationId)
@@ -1283,9 +1283,9 @@ class ChatViewModelTest {
         val conversations = ConversationStore(tmp.newFolder())
         val drafts = SharedDraftStore(tmp.newFolder())
         val initial = ChatViewModel(backgroundScope, state, stage, actions, conversations, sharedDrafts = drafts, shownTask = shown, activeConversations = active).also { runCurrent() }
-        assertTrue(initial.openSharedDraft(SharedDraft("", "分享草稿")))
+        assertTrue(initial.openSharedDraft(SharedDraft(" ", "Share草稿")))
 
-        // 真机主线程会立即收下 sandboxReady 的初值,随后恢复草稿;恢复不能把已经读到的能力覆盖掉。
+        // 真机主线程会立即收Down sandboxReady 的初Value,随后Restore草稿;Restore不能把已经读到的Capabilities覆盖掉。
         val immediate = kotlinx.coroutines.CoroutineScope(
             backgroundScope.coroutineContext + kotlinx.coroutines.test.UnconfinedTestDispatcher(testScheduler),
         )
@@ -1293,7 +1293,7 @@ class ChatViewModelTest {
             immediate, state, stage, actions, conversations,
             sandboxReady = MutableStateFlow(true), sharedDrafts = drafts, shownTask = shown, activeConversations = active,
         )
-        assertEquals("分享草稿", restored.ui.value.sharedDraft?.text)
+        assertEquals("Share草稿", restored.ui.value.sharedDraft?.text)
         assertTrue(restored.ui.value.attachEnabled)
     }
 
@@ -1313,16 +1313,16 @@ class ChatViewModelTest {
         )
         runCurrent()
         val image = SharedDraftAttachment("shared.jpg", "photo.jpg", 3)
-        assertTrue(vm.openSharedDraft(SharedDraft("", "说明这张图", image)))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "Speak明这张图", image)))
         assertEquals(PendingAttachment("content://vexia_zovex.shared/shared.jpg", "photo.jpg", 3, photo = true),
             vm.ui.value.attachments.single())
         assertTrue(imported.isEmpty())
         assertTrue(calls.isEmpty())
 
-        assertTrue(vm.send("说明这张图", ok))
+        assertTrue(vm.send("Speak明这张图", ok))
         runCurrent()
         assertEquals(listOf(listOf("content://vexia_zovex.shared/shared.jpg")), imported)
-        assertEquals(listOf("start:说明这张图\n附件:/workspace/inbox/photo.jpg(3 B)"), calls)
+        assertEquals(listOf("start:Speak明这张图\nAttachments:/workspace/inbox/photo.jpg(3 B)"), calls)
         assertNull(drafts.read())
         assertFalse(drafts.attachmentFile("shared.jpg")!!.exists())
     }
@@ -1335,7 +1335,7 @@ class ChatViewModelTest {
         file.writeBytes(byteArrayOf(1, 2, 3))
         val initial = ChatViewModel(backgroundScope, state, stage, actions, conversations, sharedDrafts = drafts, shownTask = shown, activeConversations = active)
         runCurrent()
-        assertTrue(initial.openSharedDraft(SharedDraft("", "", document)))
+        assertTrue(initial.openSharedDraft(SharedDraft(" ", " ", document)))
 
         val pending = PendingAttachment("content://vexia_zovex.shared/unique.pdf", "周报.pdf", 3, photo = false)
         var attempts = 0
@@ -1353,15 +1353,15 @@ class ChatViewModelTest {
         assertEquals(0, attempts)
         assertTrue(calls.isEmpty())
 
-        assertTrue(restored.send("", ok))
+        assertTrue(restored.send(" ", ok))
         runCurrent()
         assertTrue(calls.isEmpty())
         assertEquals(document, drafts.read()?.attachment)
         assertEquals(listOf(pending), restored.ui.value.attachments)
 
-        assertTrue(restored.send("", ok))
+        assertTrue(restored.send(" ", ok))
         runCurrent()
-        assertEquals(listOf("start:附件:/workspace/inbox/周报.pdf(3 B)"), calls)
+        assertEquals(listOf("start:Attachments:/workspace/inbox/周报.pdf(3 B)"), calls)
         assertNull(drafts.read())
         assertFalse(file.exists())
     }
@@ -1383,13 +1383,13 @@ class ChatViewModelTest {
         )
         runCurrent()
         val first = SharedDraftAttachment("first.jpg", "first.jpg", 1)
-        assertTrue(vm.openSharedDraft(SharedDraft("", "第一份", first)))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "第一份", first)))
         val firstId = vm.ui.value.conversationId
         assertTrue(vm.send("第一份", ok))
         assertTrue(vm.ui.value.importing)
 
         val second = SharedDraftAttachment("second.jpg", "second.jpg", 1)
-        assertTrue(vm.openSharedDraft(SharedDraft("", "", second)))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", " ", second)))
         val secondId = vm.ui.value.conversationId
         releaseImport.complete(Unit)
         runCurrent()
@@ -1398,7 +1398,7 @@ class ChatViewModelTest {
         assertEquals(listOf("content://vexia_zovex.shared/second.jpg"), vm.ui.value.attachments.map { it.uri })
         assertTrue(calls.isEmpty())
 
-        // 纯图片草稿移除图片后彻底消失,不留下空白分享元数据。
+        // 纯Images草稿RemoveImages后彻底消失,不留Down空白Share元Data。
         vm.removeAttachment("content://vexia_zovex.shared/second.jpg")
         assertNull(vm.ui.value.sharedDraft)
         assertTrue(vm.ui.value.attachments.isEmpty())
@@ -1412,8 +1412,8 @@ class ChatViewModelTest {
         val drafts = SharedDraftStore(tmp.newFolder())
         val vm = ChatViewModel(backgroundScope, state, stage, actions, conversations, sharedDrafts = drafts, shownTask = shown, activeConversations = active)
         runCurrent()
-        assertTrue(vm.openSharedDraft(SharedDraft("", "draft")))
-        assertFalse(vm.openSharedDraft(SharedDraft("", " ")))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "draft")))
+        assertFalse(vm.openSharedDraft(SharedDraft(" ", " ")))
         assertEquals("draft", vm.ui.value.sharedDraft?.text)
 
         conversations.setCurrent(CurrentChat.Fresh)
@@ -1428,30 +1428,30 @@ class ChatViewModelTest {
     @Test fun shareInCurrentConversationPrefillsDirectlyAndPreservesHistoryOnRestart() = runTest {
         val conversations = ConversationStore(tmp.newFolder())
         val existing = conversations.newConversation()
-        conversations.append(existing, Turn("上一轮问题", "上一轮回答", "succeeded"))
+        conversations.append(existing, Turn("Up一轮问题", "Up一轮Answer", "succeeded"))
         val drafts = SharedDraftStore(tmp.newFolder())
         val vm = ChatViewModel(backgroundScope, state, stage, actions, conversations, sharedDrafts = drafts, shownTask = shown, activeConversations = active)
         runCurrent()
 
-        // 当前在已打开的会话且无草稿时,后台分享直接放入当前会话,不新建对话,也不丢历史轮次。
+        // Current在On的会话且None草稿时,BackgroundShare直接放入Current conversation,不NewConversations,也不丢历史轮次。
         vm.openConversation(existing)
         assertEquals(existing, vm.ui.value.conversationId)
         assertEquals(1, vm.ui.value.exchanges.size)
-        assertTrue(vm.openSharedDraft(SharedDraft("", "后台分享文字"), inCurrentConversation = true))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "BackgroundShareText"), inCurrentConversation = true))
         assertEquals(existing, vm.ui.value.conversationId)
         assertNull(vm.ui.value.pendingSharedDraft)
-        assertEquals("后台分享文字", vm.ui.value.input)
-        assertEquals("后台分享文字", vm.ui.value.sharedDraft?.text)
+        assertEquals("BackgroundShareText", vm.ui.value.input)
+        assertEquals("BackgroundShareText", vm.ui.value.sharedDraft?.text)
         assertEquals(1, vm.ui.value.exchanges.size)
-        assertEquals("上一轮问题", vm.ui.value.exchanges.single().goal)
+        assertEquals("Up一轮问题", vm.ui.value.exchanges.single().goal)
 
-        // 当前会话中直接修改分享文字而不切换会话时,修改实时同步落盘;重启恢复保留修改后的文字与原有历史轮次。
-        vm.input("修改后的分享文字")
+        // Current conversationMedium直接修ChangeShareText而不切Use会话时,修ChangeRealtime同步落盘;重启Restore保留修Change后的Text与原有历史轮次。
+        vm.input("修Change后的ShareText")
         val restored = ChatViewModel(backgroundScope, state, stage, actions, conversations, sharedDrafts = drafts, shownTask = shown, activeConversations = active)
         runCurrent()
         assertEquals(existing, restored.ui.value.conversationId)
-        assertEquals("修改后的分享文字", restored.ui.value.input)
-        assertEquals(listOf("上一轮问题"), restored.ui.value.exchanges.map { it.goal })
+        assertEquals("修Change后的ShareText", restored.ui.value.input)
+        assertEquals(listOf("Up一轮问题"), restored.ui.value.exchanges.map { it.goal })
     }
 
     @Test fun shareInCurrentConversationPromptsWhenDraftExistsAndSupportsReplaceOrCancel() = runTest {
@@ -1468,24 +1468,24 @@ class ChatViewModelTest {
         runCurrent()
 
         val oldImage = SharedDraftAttachment("old.jpg", "old.jpg", 1)
-        assertTrue(vm.openSharedDraft(SharedDraft("", "原有草稿", oldImage), inCurrentConversation = true))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "原有草稿", oldImage), inCurrentConversation = true))
         val currentId = vm.ui.value.conversationId!!
-        vm.quote(QuoteMessage.From.Vexia Zovex, "被引用的回复")
+        vm.quote(QuoteMessage.From.Vexia Zovex, "被Quoted的Reply")
 
-        // 已有草稿时收到后台分享:先挂入 pendingSharedDraft 等用户选择,原草稿不动。
+        // 已有草稿时收到BackgroundShare:先挂入 pendingSharedDraft 等UserChoose,原草稿不动。
         val cancelledImage = SharedDraftAttachment("cancelled.jpg", "cancelled.jpg", 1)
-        assertTrue(vm.openSharedDraft(SharedDraft("", "将被取消的分享", cancelledImage), inCurrentConversation = true))
-        assertEquals("将被取消的分享", vm.ui.value.pendingSharedDraft?.text)
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "将被Cancel的Share", cancelledImage), inCurrentConversation = true))
+        assertEquals("将被Cancel的Share", vm.ui.value.pendingSharedDraft?.text)
         assertEquals("原有草稿", vm.ui.value.input)
         assertNotNull(vm.ui.value.quote)
 
         val missingImage = cancelledImage.copy(fileName = "missing.jpg")
-        assertFalse(vm.openSharedDraft(SharedDraft("", "无效的替换", missingImage), inCurrentConversation = true))
-        assertEquals("将被取消的分享", vm.ui.value.pendingSharedDraft?.text)
+        assertFalse(vm.openSharedDraft(SharedDraft(" ", "None效的替Use", missingImage), inCurrentConversation = true))
+        assertEquals("将被Cancel的Share", vm.ui.value.pendingSharedDraft?.text)
         assertEquals(vm.ui.value.pendingSharedDraft, drafts.readPending())
         assertTrue(drafts.attachmentFile("cancelled.jpg")!!.isFile)
 
-        // 点「取消」:保留原草稿与原图,删除新分享的临时图片副本。
+        // 点「Cancel」:保留原草稿与原图,DeleteNewShare的临时Images副本。
         vm.cancelPendingSharedDraft()
         assertNull(vm.ui.value.pendingSharedDraft)
         assertEquals("原有草稿", vm.ui.value.input)
@@ -1493,9 +1493,9 @@ class ChatViewModelTest {
         assertTrue(drafts.attachmentFile("old.jpg")!!.exists())
         assertFalse(drafts.attachmentFile("cancelled.jpg")!!.exists())
 
-        // 再次后台分享:若弹窗期间进程被回收重建,cleanup 不会误删待确认图片,重建后仍可点「替换」。
+        // 再次BackgroundShare:若弹窗期间进程被回收重建,cleanup 不会误删UnknownImages,重建后仍可点「替Use」。
         val replacedImage = SharedDraftAttachment("replaced.jpg", "replaced.jpg", 1)
-        assertTrue(vm.openSharedDraft(SharedDraft("", "确认替换的分享", replacedImage), inCurrentConversation = true))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "确认替Use的Share", replacedImage), inCurrentConversation = true))
         drafts.cleanup()
         assertTrue(drafts.attachmentFile("replaced.jpg")!!.exists())
         val restored = ChatViewModel(
@@ -1504,11 +1504,11 @@ class ChatViewModelTest {
             sharedDraftUri = { "content://vexia_zovex.shared/${it.fileName}" }, shownTask = shown, activeConversations = active,
         )
         runCurrent()
-        assertEquals("确认替换的分享", restored.ui.value.pendingSharedDraft?.text)
+        assertEquals("确认替Use的Share", restored.ui.value.pendingSharedDraft?.text)
         assertTrue(restored.confirmPendingSharedDraft())
         assertNull(restored.ui.value.pendingSharedDraft)
         assertEquals(currentId, restored.ui.value.conversationId)
-        assertEquals("确认替换的分享", restored.ui.value.input)
+        assertEquals("确认替Use的Share", restored.ui.value.input)
         assertNull(restored.ui.value.quote)
         assertEquals(listOf("content://vexia_zovex.shared/replaced.jpg"), restored.ui.value.attachments.map { it.uri })
         assertFalse(drafts.attachmentFile("old.jpg")!!.exists())
@@ -1535,13 +1535,13 @@ class ChatViewModelTest {
         runCurrent()
 
         val first = SharedDraftAttachment("first.jpg", "first.jpg", 1)
-        assertTrue(vm.openSharedDraft(SharedDraft("", "看图", first), inCurrentConversation = true))
-        assertTrue(vm.send("看图", ok))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "View image", first), inCurrentConversation = true))
+        assertTrue(vm.send("View image", ok))
         assertTrue(vm.ui.value.importing)
 
-        // 正在异步导入上一条分享图片时收到同会话新分享:不弹过期替换确认框,也不提前删掉正在导入的 first.jpg。
+        // 正在异步ImportUp一条ShareImages时收到同会话NewShare:不弹过期替Use确认框,也不提前删掉正在Imported first.jpg。
         val second = SharedDraftAttachment("second.jpg", "second.jpg", 1)
-        assertTrue(vm.openSharedDraft(SharedDraft("", "看图", second), inCurrentConversation = true))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "View image", second), inCurrentConversation = true))
         assertNull(vm.ui.value.pendingSharedDraft)
         assertTrue(drafts.attachmentFile("first.jpg")!!.exists())
 
@@ -1550,7 +1550,7 @@ class ChatViewModelTest {
         assertTrue(firstFileExistedDuringImport)
         assertFalse(drafts.attachmentFile("first.jpg")!!.exists())
         assertTrue(drafts.attachmentFile("second.jpg")!!.exists())
-        assertEquals("看图", vm.ui.value.input)
+        assertEquals("View image", vm.ui.value.input)
         assertEquals(listOf("content://vexia_zovex.shared/second.jpg"), vm.ui.value.attachments.map { it.uri })
     }
 
@@ -1571,12 +1571,12 @@ class ChatViewModelTest {
         runCurrent()
 
         val shot = SharedDraftAttachment("shot.jpg", "shot.jpg", 1)
-        assertTrue(vm.openSharedDraft(SharedDraft("", "看图", shot), inCurrentConversation = true))
-        assertTrue(vm.send("看图", ok))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "View image", shot), inCurrentConversation = true))
+        assertTrue(vm.send("View image", ok))
         assertTrue(vm.ui.value.importing)
 
-        // 导入期间只改了文字,不算被新分享替换:已发出的图片不能留在输入框上方,分享草稿和图片副本照常清掉。
-        vm.input("看图改")
+        // Import期间只Change了Text,不算被NewShare替Use:已Send的Images不能留在Input框Up方,Share草稿和Images副本照常清掉。
+        vm.input("View imageChange")
         releaseImport.complete(Unit)
         runCurrent()
         assertTrue(vm.ui.value.attachments.isEmpty())
@@ -1608,12 +1608,12 @@ class ChatViewModelTest {
         val failure = com.wangzan101.vexia_zovex.cap.sandbox.AttachmentFailure(
             "huge.zip", com.wangzan101.vexia_zovex.cap.sandbox.AttachmentFailureReason.TOO_LARGE,
         )
-        assertTrue(vm.openSharedDraft(SharedDraft("", "一起看", listOf(a, b, c)), rejected = listOf(failure), overLimit = 2))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "一起看", listOf(a, b, c)), rejected = listOf(failure), overLimit = 2))
         assertEquals(listOf("a.jpg", "b.pdf", "c.png"), vm.ui.value.attachments.map { it.name })
         assertEquals(listOf(failure), vm.ui.value.rejectedAttachments)
         assertEquals(2, vm.ui.value.overLimit)
 
-        // 只移除中间那一个附件:另外两个附件和磁盘副本都保留,重启也能恢复。
+        // 只RemoveMedium间那一个Attachments:另外两个Attachments和磁盘副本都保留,重启也能Restore。
         vm.removeAttachment("content://vexia_zovex.shared/b.pdf")
         assertEquals(listOf("a.jpg", "c.png"), vm.ui.value.attachments.map { it.name })
         assertEquals(listOf(a, c), vm.ui.value.sharedDraft?.attachments)
@@ -1622,11 +1622,11 @@ class ChatViewModelTest {
         assertTrue(drafts.attachmentFile("c.png")!!.exists())
         assertEquals(listOf(a, c), SharedDraftStore(drafts.attachmentFile("a.jpg")!!.parentFile!!).read()?.attachments)
 
-        // 发送剩余两个附件并清掉全部私有副本。
+        // Send剩余两个Attachments并清掉All私有副本。
         assertTrue(vm.send("一起看", ok))
         runCurrent()
         assertEquals(listOf(listOf("content://vexia_zovex.shared/a.jpg", "content://vexia_zovex.shared/c.png")), imported)
-        assertEquals(listOf("start:一起看\n附件:/workspace/inbox/a.jpg(2 B)\n附件:/workspace/inbox/c.png(1 B)"), calls)
+        assertEquals(listOf("start:一起看\nAttachments:/workspace/inbox/a.jpg(2 B)\nAttachments:/workspace/inbox/c.png(1 B)"), calls)
         assertNull(drafts.read())
         assertFalse(drafts.attachmentFile("a.jpg")!!.exists())
         assertFalse(drafts.attachmentFile("c.png")!!.exists())
@@ -1651,25 +1651,25 @@ class ChatViewModelTest {
             }, shownTask = shown, activeConversations = active,
         )
         runCurrent()
-        vm.input("已有输入")
+        vm.input("已有Input")
 
         val p1 = SharedDraftAttachment("p1.jpg", "p1.jpg", 1, photo = true)
         val p2 = SharedDraftAttachment("p2.pdf", "p2.pdf", 1, photo = false)
         val failure = com.wangzan101.vexia_zovex.cap.sandbox.AttachmentFailure(
             "bad.bin", com.wangzan101.vexia_zovex.cap.sandbox.AttachmentFailureReason.IO_ERROR,
         )
-        assertTrue(vm.openSharedDraft(SharedDraft("", "新多图", listOf(p1, p2)), inCurrentConversation = true, rejected = listOf(failure), overLimit = 1))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "New多图", listOf(p1, p2)), inCurrentConversation = true, rejected = listOf(failure), overLimit = 1))
         assertNotNull(vm.ui.value.pendingSharedDraft)
         assertTrue(vm.confirmPendingSharedDraft())
         assertEquals(listOf("p1.jpg", "p2.pdf"), vm.ui.value.attachments.map { it.name })
         assertEquals(listOf(failure), vm.ui.value.rejectedAttachments)
         assertEquals(1, vm.ui.value.overLimit)
 
-        // 导入这两个文件期间收到同会话新分享:两个正在导入的副本都不提前删除。
-        assertTrue(vm.send("新多图", ok))
+        // Import这两个Files期间收到同会话NewShare:两个正在Imported副本都不提前Delete。
+        assertTrue(vm.send("New多图", ok))
         assertTrue(vm.ui.value.importing)
         val n1 = SharedDraftAttachment("n1.jpg", "n1.jpg", 1, photo = true)
-        assertTrue(vm.openSharedDraft(SharedDraft("", "覆盖", listOf(n1)), inCurrentConversation = true))
+        assertTrue(vm.openSharedDraft(SharedDraft(" ", "覆盖", listOf(n1)), inCurrentConversation = true))
         assertTrue(drafts.attachmentFile("p1.jpg")!!.exists())
         assertTrue(drafts.attachmentFile("p2.pdf")!!.exists())
 
@@ -1681,22 +1681,22 @@ class ChatViewModelTest {
         assertTrue(drafts.attachmentFile("n1.jpg")!!.exists())
     }
 
-    // 对话页看到服务空着就交过去,交到之前别处(定时、电脑)先开始了一个:服务把这条排在它后面(不丢),
-    // 对话里看得到在排队;那个任务收尾后这条照常开始、做完
+    // Conversations页看到Server空着就交过去,交到之前别处(Scheduled", "Computer)先From了一个:Server把这条排在它后面(不丢),
+    // Conversations里看得到在Queue;那个任务收尾后这条照常From", "做完
     private fun TestScope.raceVm(): ChatViewModel {
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()),
             shownTask = shown, activeConversations = active).also { runCurrent() }
         assertTrue(vm.send("订会议室", ok))
         assertEquals(listOf("start:订会议室"), calls)
         val mine = vm.ui.value.conversationId!!
-        // 别处的任务抢先开始、在服务里显示着:不接到这个对话里
+        // 别处的任务抢先From", "在Server里Show着:不接到这个Conversations里
         active.value = listOf("remote")
-        shown.value = "remote" to TaskState.Running(3, "查快递")
-        emit(TaskState.Running(3, "查快递"))
+        shown.value = "remote" to TaskState.Running(3, "查Delivery")
+        emit(TaskState.Running(3, "查Delivery"))
         assertEquals("订会议室", vm.ui.value.exchanges.single().goal)
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.single().status)
-        // 这条排在它后面,服务显示它的排队状态
-        val queued = TaskState.Held(GateReason.queued("排队中:前面还有 1 个任务"))
+        // 这条排在它后面,ServerShow它的QueueStatus
+        val queued = TaskState.Held(GateReason.queued("Queued:前面还有 1 个任务"))
         active.value = listOf("remote", mine)
         shown.value = mine to queued
         emit(queued)
@@ -1706,19 +1706,19 @@ class ChatViewModelTest {
     @Test fun messageQueuedBehindATaskStartedElsewhereStartsAfterIt() = runTest {
         val vm = raceVm()
         val mine = vm.ui.value.conversationId!!
-        assertEquals(ExchangeStatus.Queued("排队中:前面还有 1 个任务"), vm.ui.value.exchanges.single().status)
+        assertEquals(ExchangeStatus.Queued("Queued:前面还有 1 个任务"), vm.ui.value.exchanges.single().status)
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
-        // 那个任务收尾,这条放出来开始跑,直到做完
+        // 那个任务收尾,这条放出来From跑,直到做完
         active.value = listOf(mine)
-        shown.value = mine to TaskState.Running(1, "打开日历", reason = "打开日历")
-        emit(TaskState.Running(1, "打开日历", reason = "打开日历"))
+        shown.value = mine to TaskState.Running(1, "Open日历", reason = "Open日历")
+        emit(TaskState.Running(1, "Open日历", reason = "Open日历"))
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.single().status)
-        shown.value = mine to TaskState.Succeeded("订好了")
-        emit(TaskState.Succeeded("订好了"))
-        assertEquals("订好了", (vm.ui.value.exchanges.single().status as ExchangeStatus.Done).answer)
+        shown.value = mine to TaskState.Succeeded("订OK了")
+        emit(TaskState.Succeeded("订OK了"))
+        assertEquals("订OK了", (vm.ui.value.exchanges.single().status as ExchangeStatus.Done).answer)
     }
 
-    // 排着队时点停止:只停这个对话的那条,不发不带编号的停止(那会停掉服务显示着的、别处开始的任务)
+    // 排着队时点Stop:只停这个Conversations的那条,不发Don’t send编号的Stop(那会停掉ServerShow着的", "别处From的任务)
     @Test fun stopWhileQueuedInServiceCancelsOnlyThisMessage() = runTest {
         val vm = raceVm()
         val mine = vm.ui.value.conversationId!!
@@ -1731,44 +1731,44 @@ class ChatViewModelTest {
         val store = ConversationStore(tmp.newFolder())
         val id = store.newConversation()
         store.append(id, Turn("查天气", "晴\n依据:天气 App", "succeeded"))
-        store.append(id, Turn("订票", "验证码过不去", "failed"))
-        store.append(id, Turn("查余额", "余额 10 元\n依据:钱包页", "unverified", note = "防截屏"))
+        store.append(id, Turn("订票", "CAPTCHA过不去", "failed"))
+        store.append(id, Turn("查余额", "余额 10 元\n依据:钱Package页", "unverified", note = "防截屏"))
         val vm = vm(store)
         vm.openConversation(id)
         val ex = vm.ui.value.exchanges
         assertEquals(listOf("查天气", "订票", "查余额"), ex.map { it.goal })
-        assertEquals(ExchangeStatus.Done("余额 10 元", "钱包页", verified = false, note = "防截屏"), ex[2].status)
+        assertEquals(ExchangeStatus.Done("余额 10 元", "钱Package页", verified = false, note = "防截屏"), ex[2].status)
         assertEquals(ExchangeStatus.Done("晴", "天气 App"), ex[0].status)
-        assertEquals(ExchangeStatus.Failed("验证码过不去"), ex[1].status)
+        assertEquals(ExchangeStatus.Failed("CAPTCHA过不去"), ex[1].status)
 
-        vm.send("再查一次", ok)
-        assertEquals("start:再查一次", calls.last())
+        vm.send("Run again", ok)
+        assertEquals("start:Run again", calls.last())
         assertEquals(id, vm.ui.value.conversationId)
     }
 
     @Test fun confirmationCardShowsButtons() = runTest {
         val vm = vm()
-        assertTrue(vm.send("给张三发明天见", ok))
-        emit(TaskState.Running(3, "打字", "phone_type_text"))
+        assertTrue(vm.send("给张三发Tomorrow见", ok))
+        emit(TaskState.Running(3, "Type", "phone_type_text"))
         did(3, "act", "phone_type_text", "com.chat", "changed")
-        val waiting = TaskState.WaitingConfirmation(ConfirmationRequest(IrrevAction.send, "张三", "明天见", null, "com.chat"))
+        val waiting = TaskState.WaitingConfirmation(ConfirmationRequest(IrrevAction.send, "张三", "Tomorrow见", null, "com.chat"))
         emit(waiting)
         val ex = vm.ui.value.exchanges.last()
-        assertEquals(ExchangeStatus.NeedsConfirmation("要你同意：发送", "在 聊天\n对象：张三\n内容：明天见", ConfirmationNotifier.requestKey(waiting)), ex.status)
+        assertEquals(ExchangeStatus.NeedsConfirmation("Needed your OK：Send", "在 Chat\n对象：张三\nContent：Tomorrow见", ConfirmationNotifier.requestKey(waiting)), ex.status)
         assertEquals(StepState.Wait, ex.steps.last().state)
         assertEquals(PipMode.NeedsYou, vm.ui.value.pip.mode)
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
-        // 回答后回到运行
-        emit(TaskState.Running(4, "", null))
+        // Answer后回到运行
+        emit(TaskState.Running(4, " ", null))
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.last().status)
     }
 
     @Test fun approveCallsAction() = runTest {
         val vm = vm()
-        vm.send("删掉旧照片", ok)
-        emit(TaskState.Running(1, "处理中"))
+        vm.send("删掉旧Photo", ok)
+        emit(TaskState.Running(1, "处理Medium"))
         val id = vm.ui.value.conversationId
-        // 卡片按钮带着它所属的申报,只作用于这个对话的任务
+        // 卡片按钮带着它所属的申报,只作用于这个Conversations的任务
         vm.approve(7)
         vm.decline(8)
         assertEquals(listOf("approve@$id:7", "decline@$id:8"), calls.drop(1))
@@ -1785,16 +1785,16 @@ class ChatViewModelTest {
         assertEquals("r-old", vm.ui.value.exchanges.single().runId)
 
         vm.send("查电量", ok)
-        emit(TaskState.Running(1, "看看", "phone_observe"))
+        emit(TaskState.Running(1, "Take a look", "phone_observe"))
         assertNull(vm.ui.value.exchanges.last().runId) // 还在跑时不给入口
-        // 服务先记下这次的编号再报结束
+        // Server先Remember这次的编号再报Until
         endedRunId.value = "r-new"
         emit(TaskState.Succeeded("85%"))
         assertEquals("r-new", vm.ui.value.exchanges.last().runId)
 
-        // 下一个任务的编号后来才到:已结束的那条不跟着变
+        // Next match任务的编号后来才到:已Until的那条不跟着变
         vm.send("再查", ok)
-        emit(TaskState.Running(1, "看看", "phone_observe"))
+        emit(TaskState.Running(1, "Take a look", "phone_observe"))
         endedRunId.value = "r-next"
         runCurrent()
         assertEquals("r-new", vm.ui.value.exchanges[1].runId)
@@ -1803,7 +1803,7 @@ class ChatViewModelTest {
         assertEquals("r-new", vm.ui.value.exchanges[1].runId)
     }
 
-    // 停止:当场已停止、输入框空出来;交代还在写时标「正在整理」,写好记进对话后成为这一轮的回答
+    // Stop:当场Stopped", "Input框空出来;交代还在写时标「正在Edit」,写OK记进Conversations后成为这一轮的Answer
     @Test fun stoppedTurnShowsSummaryWhenItArrives() = runTest {
         val endedRunId = MutableStateFlow<String?>(null)
         val summarizing = MutableStateFlow<Set<String>>(emptySet())
@@ -1812,40 +1812,40 @@ class ChatViewModelTest {
         val vm = ChatViewModel(backgroundScope, state, stage, actions, store, endedRunId = endedRunId, summarizing = summarizing, io = testIo(), shownTask = shown, activeConversations = active)
         runCurrent()
         vm.openConversation(id)
-        vm.send("看四个设置页", ok)
-        emit(TaskState.Running(1, "看看", "phone_launch_app"))
+        vm.send("看四个Settings页", ok)
+        emit(TaskState.Running(1, "Take a look", "phone_launch_app"))
         vm.cancel()
         assertEquals("cancel@$id", calls.last())
-        // 服务先登记「正在整理」、记下编号,再报结束,接着记下「已取消」那一轮
+        // Server先登记「正在Edit」", "Remember编号,再报Until,接着Remember「Cancelled」那一轮
         summarizing.value = setOf("r1")
         endedRunId.value = "r1"
         emit(TaskState.Cancelled)
-        store.append(id, Turn("看四个设置页", "已取消", "cancelled", runId = "r1"))
+        store.append(id, Turn("看四个Settings页", "Cancelled", "cancelled", runId = "r1"))
         runCurrent()
         assertEquals(ExchangeStatus.Cancelled(summarizing = true), vm.ui.value.exchanges.single().status)
         assertEquals(ComposerMode.Idle, vm.ui.value.composer)
 
-        store.updateTurn(id, "r1") { it.copy(outcome = "停止前看完了网络、蓝牙;显示、声音还没看。") }
+        store.updateTurn(id, "r1") { it.copy(outcome = "Stop前看完了网络", "蓝牙;Show", "Sound还没看。") }
         runCurrent()
         summarizing.value = emptySet()
         runCurrent()
         val ex = vm.ui.value.exchanges.single()
-        assertEquals(ExchangeStatus.Cancelled("停止前看完了网络、蓝牙;显示、声音还没看。"), ex.status)
+        assertEquals(ExchangeStatus.Cancelled("Stop前看完了网络", "蓝牙;Show", "Sound还没看。"), ex.status)
         assertEquals("r1", ex.runId)
-        // 重新打开对话:从存下的那份读出交代
+        // Open againConversations:从存Down的那份读出交代
         vm.newConversation()
         vm.openConversation(id)
-        assertEquals(ExchangeStatus.Cancelled("停止前看完了网络、蓝牙;显示、声音还没看。"), vm.ui.value.exchanges.single().status)
+        assertEquals(ExchangeStatus.Cancelled("Stop前看完了网络", "蓝牙;Show", "Sound还没看。"), vm.ui.value.exchanges.single().status)
     }
 
-    // 交代写不成(或没什么可交代):「正在整理」去掉,只留已停止
+    // 交代写不成(or没什么可交代):「正在Edit」去掉,只留Stopped
     @Test fun stoppedTurnWithoutSummaryDropsTheHint() = runTest {
         val endedRunId = MutableStateFlow<String?>(null)
         val summarizing = MutableStateFlow<Set<String>>(emptySet())
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()), endedRunId = endedRunId, summarizing = summarizing, shownTask = shown, activeConversations = active)
         runCurrent()
-        vm.send("看设置", ok)
-        emit(TaskState.Running(1, "看看", "phone_launch_app"))
+        vm.send("看Settings", ok)
+        emit(TaskState.Running(1, "Take a look", "phone_launch_app"))
         summarizing.value = setOf("r2")
         endedRunId.value = "r2"
         emit(TaskState.Cancelled)
@@ -1857,8 +1857,8 @@ class ChatViewModelTest {
 
     @Test fun conversationSwitchesKeepOwnAttachmentsAndCapability() = runTest {
         val store = ConversationStore(tmp.newFolder())
-        store.append("a", Turn("第一件事", "好了", "succeeded"))
-        store.append("b", Turn("第二件事", "好了", "succeeded"))
+        store.append("a", Turn("第一件事", "OK了", "succeeded"))
+        store.append("b", Turn("第二件事", "OK了", "succeeded"))
         val vm = ChatViewModel(
             backgroundScope, state, stage, actions, store,
             sandboxReady = MutableStateFlow(true),
@@ -1877,7 +1877,7 @@ class ChatViewModelTest {
         assertTrue(vm.ui.value.attachEnabled)
         assertEquals(pending, vm.ui.value.attachments)
 
-        // 新对话有自己的空输入框;设备能力和原对话的待发附件都不能丢。
+        // New chat有自己的空Input框;DeviceCapabilities和原Conversations的待发Attachments都不能丢。
         vm.newConversation()
         assertTrue(vm.ui.value.attachEnabled)
         assertTrue(vm.ui.value.attachments.isEmpty())
@@ -1891,7 +1891,7 @@ class ChatViewModelTest {
         val imported = mutableListOf<Pair<String, List<String>>>()
         val workspace = tmp.newFolder()
         val inbox = File(workspace, "inbox").apply { mkdir() }
-        val existing = File(inbox, "报表.csv").apply { writeText("原文件") }
+        val existing = File(inbox, "报表.csv").apply { writeText("原Files") }
         val otherInbox = tmp.newFolder("other", "inbox")
         val otherFile = File(otherInbox, "报表 (2).csv").apply { writeText("另一个会话") }
         val data = mapOf(
@@ -1920,7 +1920,7 @@ class ChatViewModelTest {
                 }
             }, shownTask = shown, activeConversations = active,
         ).also { runCurrent() }
-        // 沙箱没就绪:没有附件按钮,也不收
+        // Sandbox没就绪:NoneAttachments按钮,也不收
         assertFalse(vm.ui.value.attachEnabled)
         vm.attach(listOf("content://x/1"))
         runCurrent()
@@ -1929,44 +1929,44 @@ class ChatViewModelTest {
         sandbox.value = true
         runCurrent()
         assertTrue(vm.ui.value.attachEnabled)
-        // 选好时只挂在输入框上方,不复制
+        // 选OK时只挂在Input框Up方,不Copy
         val selection = listOf("content://x/1", "content://x/2")
         vm.attach(selection)
         runCurrent()
         assertEquals(selection, vm.ui.value.attachments.map { it.uri })
         assertTrue(imported.isEmpty())
 
-        // 首次发送和重试都保留草稿及失败原因，同时清理本轮新建的副本。
-        vm.input("汇总一下")
+        // 首次Send和Retry都保留草稿及Error原因，同时Clear本轮New的副本。
+        vm.input("汇总一Down")
         val id = vm.ui.value.conversationId!!
         repeat(2) { attempt ->
             assertTrue(vm.send(vm.ui.value.input, ok))
             runCurrent()
             assertEquals(List(attempt + 1) { id to selection }, imported)
             assertTrue(calls.isEmpty())
-            assertEquals("汇总一下", vm.ui.value.input)
+            assertEquals("汇总一Down", vm.ui.value.input)
             assertEquals(selection, vm.ui.value.attachments.map { it.uri })
             assertEquals(listOf(AttachmentFailure("big.iso", AttachmentFailureReason.TOO_LARGE)), vm.ui.value.rejectedAttachments)
             assertFalse(vm.ui.value.importing)
             assertEquals(setOf(existing.name), inbox.list()!!.toSet())
         }
 
-        // 用户明确移除失败项后,发送剩余附件。
+        // User明确RemoveError项后,Send剩余Attachments。
         vm.removeAttachment("content://x/2")
         assertTrue(vm.send(vm.ui.value.input, ok))
         runCurrent()
         assertEquals(id to listOf("content://x/1"), imported.last())
         val sent = File(inbox, "报表 (2).csv")
-        assertEquals(listOf("start:汇总一下\n附件:/workspace/inbox/${sent.name}(3 B)"), calls)
+        assertEquals(listOf("start:汇总一Down\nAttachments:/workspace/inbox/${sent.name}(3 B)"), calls)
         assertEquals(setOf(existing.name, sent.name), inbox.list()!!.toSet())
         assertEquals("new", sent.readText())
-        assertEquals("原文件", existing.readText())
+        assertEquals("原Files", existing.readText())
         assertEquals(setOf(otherFile.name), otherInbox.list()!!.toSet())
         assertEquals("另一个会话", otherFile.readText())
         assertTrue(vm.ui.value.attachments.isEmpty())
         assertTrue(vm.ui.value.input.isEmpty())
         assertTrue(vm.ui.value.rejectedAttachments.isEmpty())
-        // 这条会话自己在跑任务时不收附件(附件只随新任务直接开)
+        // 这条会话自己在跑任务时不收Attachments(Attachments只随New任务直接开)
         emit(TaskState.Running(1, "在做"))
         vm.attach(listOf("content://x/3"))
         runCurrent()
@@ -2000,14 +2000,14 @@ class ChatViewModelTest {
         vm.attach(uris.drop(1))
         runCurrent()
 
-        assertTrue(vm.send("汇总一下", ok))
+        assertTrue(vm.send("汇总一Down", ok))
         runCurrent()
         assertEquals(listOf(uris), imports)
-        assertEquals(listOf("start:汇总一下\n附件:/workspace/inbox/a.txt(1 B)\n附件:$existing(2 B)\n附件:/workspace/inbox/b.txt(1 B)"),
+        assertEquals(listOf("start:汇总一Down\nAttachments:/workspace/inbox/a.txt(1 B)\nAttachments:$existing(2 B)\nAttachments:/workspace/inbox/b.txt(1 B)"),
             calls.filter { it.startsWith("start:") })
     }
 
-    /** 复制好了却没发出去(换了对话、这条对话开始了别的任务):新副本删掉,草稿留着;再发只留一份。 */
+    /** CopyOK了却没Send去(Use了Conversations", "这条ConversationsFrom了别的任务):New副本删掉,草稿留着;再发只留一份。 */
     @Test fun copiedAttachmentsThatWereNotSentAreDiscardedSoResendLeavesOneCopy() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val id = store.newConversation()
@@ -2034,7 +2034,7 @@ class ChatViewModelTest {
         runCurrent()
         vm.input("汇总")
 
-        // 复制期间换到别的对话:不发,副本删掉;回来时草稿和附件选择都在
+        // Copy期间Use到别的Conversations:不发,副本删掉;回来时草稿和AttachmentsChoose都在
         assertTrue(vm.send(vm.ui.value.input, ok))
         runCurrent()
         assertEquals(listOf("报表.csv"), inbox.list()!!.toList())
@@ -2048,7 +2048,7 @@ class ChatViewModelTest {
         assertEquals("汇总", vm.ui.value.input)
         assertEquals(listOf("content://x/1"), vm.ui.value.attachments.map { it.uri })
 
-        // 复制期间这条对话开始了别的任务(没接前台):同样不发、删掉副本
+        // Copy期间这条ConversationsFrom了别的任务(没接前台):同样不发", "删掉副本
         release = CompletableDeferred()
         assertTrue(vm.send(vm.ui.value.input, ok))
         runCurrent()
@@ -2060,11 +2060,11 @@ class ChatViewModelTest {
         assertTrue(inbox.list()!!.isEmpty())
         assertEquals(listOf("content://x/1"), vm.ui.value.attachments.map { it.uri })
 
-        // 任务结束后再发:发出去,工作区里只有这一份
-        emit(TaskState.Succeeded("好了"))
+        // 任务Until后再发:Send去,Workspace里只有这一份
+        emit(TaskState.Succeeded("OK了"))
         assertTrue(vm.send(vm.ui.value.input, ok))
         runCurrent()
-        assertEquals(listOf("start:汇总\n附件:/workspace/inbox/报表.csv(3 B)"), calls.filter { it.startsWith("start:") })
+        assertEquals(listOf("start:汇总\nAttachments:/workspace/inbox/报表.csv(3 B)"), calls.filter { it.startsWith("start:") })
         assertEquals(listOf("报表.csv"), inbox.list()!!.toList())
     }
 
@@ -2075,9 +2075,9 @@ class ChatViewModelTest {
             importAttachments = { _, _ -> com.wangzan101.vexia_zovex.cap.sandbox.ImportResult(listOf("/workspace/inbox/a.jpg" to 3L * 1024 * 1024), emptyList()) }, shownTask = shown, activeConversations = active,
         ).also { runCurrent() }
         assertTrue(vm.toggleAttachment(PendingAttachment("content://m/1", "a.jpg", 1L)))
-        assertTrue(vm.send("", ok))
+        assertTrue(vm.send(" ", ok))
         runCurrent()
-        assertEquals(listOf("start:附件:/workspace/inbox/a.jpg(3.0 MB)"), calls)
+        assertEquals(listOf("start:Attachments:/workspace/inbox/a.jpg(3.0 MB)"), calls)
     }
 
     @Test fun failedImportWithTextKeepsDraftAndCanBeRetried() = runTest {
@@ -2090,18 +2090,18 @@ class ChatViewModelTest {
                 ImportResult(listOf("/workspace/inbox/a.pdf" to 1L), emptyList())
             }, shownTask = shown, activeConversations = active,
         ).also { runCurrent() }
-        vm.input("分析这个文件")
+        vm.input("分析这个Files")
         vm.toggleAttachment(PendingAttachment("content://a", "a.pdf", 1L))
         assertTrue(vm.send(vm.ui.value.input, ok))
         runCurrent()
         assertTrue(calls.isEmpty())
-        assertEquals("分析这个文件", vm.ui.value.input)
+        assertEquals("分析这个Files", vm.ui.value.input)
         assertEquals(listOf("a.pdf"), vm.ui.value.attachments.map { it.name })
         assertEquals(listOf("a.pdf"), vm.ui.value.rejectedAttachments.map { it.name })
         fails = false
         assertTrue(vm.send(vm.ui.value.input, ok))
         runCurrent()
-        assertEquals(listOf("start:分析这个文件\n附件:/workspace/inbox/a.pdf(1 B)"), calls)
+        assertEquals(listOf("start:分析这个Files\nAttachments:/workspace/inbox/a.pdf(1 B)"), calls)
         assertTrue(vm.ui.value.attachments.isEmpty())
     }
 
@@ -2112,7 +2112,7 @@ class ChatViewModelTest {
             importAttachments = { _, _ -> com.wangzan101.vexia_zovex.cap.sandbox.ImportResult(emptyList(), listOf("huge.mov")) }, shownTask = shown, activeConversations = active,
         ).also { runCurrent() }
         vm.toggleAttachment(PendingAttachment("content://m/1", "huge.mov", 1L))
-        vm.send("", ok)
+        vm.send(" ", ok)
         runCurrent()
         assertTrue(calls.isEmpty())
         assertTrue(vm.ui.value.exchanges.isEmpty())
@@ -2127,7 +2127,7 @@ class ChatViewModelTest {
         ).also { runCurrent() }
         repeat(AttachTray.LIMIT) { assertTrue(vm.toggleAttachment(PendingAttachment("content://m/$it", "p.jpg", 1L))) }
         assertFalse(vm.toggleAttachment(PendingAttachment("content://m/x", "p.jpg", 1L)))
-        // 再点已选的一张就取消
+        // 再点已选的一张就Cancel
         assertTrue(vm.toggleAttachment(PendingAttachment("content://m/0", "p.jpg", 1L)))
         assertEquals(AttachTray.LIMIT - 1, vm.ui.value.attachments.size)
         vm.attach(listOf("content://f/1", "content://f/2"))
@@ -2142,17 +2142,17 @@ class ChatViewModelTest {
         val files = MutableStateFlow<List<com.wangzan101.vexia_zovex.cap.sandbox.SharedFile>>(emptyList())
         val store = ConversationStore(tmp.newFolder())
         val vm = ChatViewModel(backgroundScope, state, stage, actions, store, sharedFiles = files, shownTask = shown, activeConversations = active).also { runCurrent() }
-        vm.send("导出表格", ok)
-        emit(TaskState.Running(1, "整理"))
+        vm.send("Export表格", ok)
+        emit(TaskState.Running(1, "Edit"))
         val f = com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("表.xlsx", 5000, "Download/Vexia Zovex/表.xlsx", "content://media/1")
         files.value = listOf(f)
         runCurrent()
         assertEquals(listOf(f), vm.ui.value.exchanges.last().files)
-        emit(TaskState.Succeeded("好了\n依据: 已导出"))
+        emit(TaskState.Succeeded("OK了\n依据: Exported"))
         assertEquals(listOf(f), vm.ui.value.exchanges.last().files)
 
         val id = vm.ui.value.conversationId!!
-        store.append(id, Turn("导出表格", "好了", "succeeded"), listOf(f))
+        store.append(id, Turn("Export表格", "OK了", "succeeded"), listOf(f))
         vm.openConversation(id)
         assertEquals(listOf(f), vm.ui.value.exchanges.single().files)
     }
@@ -2163,7 +2163,7 @@ class ChatViewModelTest {
         assertEquals("1.5 MB", ChatViewModel.sizeLabel(1_572_864))
     }
 
-    // ---- 多个对话的任务同时跑 ----
+    // ---- 多个Conversations的任务同时跑 ----
     private val shown = MutableStateFlow<Pair<String, TaskState>?>(null)
     private val active = MutableStateFlow<List<String>>(emptyList())
 
@@ -2173,7 +2173,7 @@ class ChatViewModelTest {
         sandbox: MutableStateFlow<Boolean> = MutableStateFlow(false),
     ) = ChatViewModel(
         backgroundScope, state, stage, actions, store,
-        shownTask = shown, activeConversations = active, runGoal = { if (it == "b") "查快递" else null },
+        shownTask = shown, activeConversations = active, runGoal = { if (it == "b") "查Delivery" else null },
         sharedFiles = files, sandboxReady = sandbox,
     ).also { runCurrent() }
 
@@ -2182,11 +2182,11 @@ class ChatViewModelTest {
         runCurrent()
     }
 
-    /** 删掉屏上这个对话:当场换成新的空对话,侧栏不再列它,删的事交给后台。 */
+    /** 删掉屏Up这个Conversations:当场Use成New的空Conversations,Sidebar不再列它,删的事交给Background。 */
     @Test fun deletingTheOpenConversationShowsAFreshOne() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded"))
-        store.append("b", Turn("订票", "好了", "succeeded"))
+        store.append("b", Turn("订票", "OK了", "succeeded"))
         val removed = mutableListOf<String>()
         val vm = ChatViewModel(backgroundScope, state, stage, actions, store, removeConversation = { removed += it; store.delete(it) }, shownTask = shown, activeConversations = active).also { runCurrent() }
         vm.openConversation("a")
@@ -2200,7 +2200,7 @@ class ChatViewModelTest {
         assertTrue(vm.ui.value.exchanges.isEmpty())
         assertEquals(ComposerMode.Idle, vm.ui.value.composer)
 
-        // 删别的对话:屏上的不动
+        // 删别的Conversations:屏Up的不动
         vm.openConversation("b")
         vm.deleteConversation("x")
         runCurrent()
@@ -2208,11 +2208,11 @@ class ChatViewModelTest {
         assertEquals(listOf("订票"), vm.ui.value.exchanges.map { it.goal })
     }
 
-    /** 批量删除:几条一起删,进度一条条往前走;一条删不掉不挡后面的,最后照实说几条失败。 */
+    /** 批量Delete:几条一起删,进度一条条往前走;一条删不掉不挡后面的,Last照实Speak几条Error。 */
     @Test fun deletingABatchReportsProgressAndFailures() = runTest {
         val dir = tmp.newFolder()
         val store = ConversationStore(dir)
-        listOf("a", "b", "c").forEach { store.append(it, Turn("问题 $it", "好", "succeeded")) }
+        listOf("a", "b", "c").forEach { store.append(it, Turn("问题 $it", "OK", "succeeded")) }
         val blocker = java.io.File(dir, "b.json.tmp")
         assertTrue(blocker.mkdir())
         val removed = mutableListOf<String>()
@@ -2225,7 +2225,7 @@ class ChatViewModelTest {
         ).also { runCurrent() }
 
         vm.deleteConversations(listOf("a", "b", "c"))
-        // 提交后当场从侧栏拿掉,不等后台删完
+        // Submit后当场从Sidebar拿掉,不等Background删完
         assertEquals(setOf("a", "b", "c"), vm.deleted.value)
         assertEquals(DeleteBatch(3, 0, 0), vm.deleteBatch.value)
 
@@ -2246,15 +2246,15 @@ class ChatViewModelTest {
         assertNull(vm.deleteBatch.value)
     }
 
-    /** 侧栏里改名、置顶:存下来,侧栏按存下的重排(置顶的在「置顶」一段,最近置顶的在前);删掉的对话不再改。 */
+    /** Sidebar里Rename chat", "Pin:存Down来,Sidebar按存Down的重排(Pin的在「Pin」一段,RecentPin的在前);删掉的Conversations不再Change。 */
     @Test fun renameAndPinReorderTheDrawer() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded"))
-        store.append("b", Turn("订票", "好了", "succeeded"))
-        store.append("c", Turn("写周报", "好了", "succeeded"))
+        store.append("b", Turn("订票", "OK了", "succeeded"))
+        store.append("c", Turn("写周报", "OK了", "succeeded"))
         var now = 1_000L
         val vm = ChatViewModel(backgroundScope, state, stage, actions, store, clock = { now }, removeConversation = { store.delete(it) }, shownTask = shown, activeConversations = active).also { runCurrent() }
-        fun sections() = drawerSections(store.list(), CurrentConversation(null, false, "", ""), emptyList(), vm::runningGoal, 0L)
+        fun sections() = drawerSections(store.list(), CurrentConversation(null, false, " ", " "), emptyList(), vm::runningGoal, 0L)
 
         vm.renameConversation("b", " 回家的票 ")
         vm.setPinned("c", true)
@@ -2276,7 +2276,7 @@ class ChatViewModelTest {
         assertNull(store.pinnedAt("c"))
     }
 
-    /** 删掉的对话又有人往里存了(悬浮胶囊接着在那个编号里说):侧栏重新列出它。 */
+    /** 删掉的Conversations又有人往里存了(Floating capsule接着在那个编号里Speak):Sidebar重New列出它。 */
     @Test fun aDeletedConversationThatIsWrittenAgainIsListedAgain() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded"))
@@ -2284,19 +2284,19 @@ class ChatViewModelTest {
         vm.deleteConversation("a")
         runCurrent()
         assertEquals(setOf("a"), vm.deleted.value)
-        store.append("a", Turn("再来", "好", "succeeded"))
+        store.append("a", Turn("再来", "OK", "succeeded"))
         runCurrent()
         assertTrue(vm.deleted.value.isEmpty())
     }
 
-    /** 删掉正在跑任务的屏上对话:不再跟那个任务,它之后的状态也不接到新对话里。 */
+    /** 删掉正在跑任务的屏UpConversations:不再跟那个任务,它之后的Status也不接到New chat里。 */
     @Test fun deletingARunningOpenConversationStopsFollowingIt() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val vm = parallelVm(store)
         vm.switchTo("a")
-        assertTrue(vm.send("设置版本号", ok))
+        assertTrue(vm.send("SettingsVersions号", ok))
         active.value = listOf("a")
-        show("a", TaskState.Running(1, "打开设置"))
+        show("a", TaskState.Running(1, "OpenSettings"))
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
 
         vm.deleteConversation("a")
@@ -2305,13 +2305,13 @@ class ChatViewModelTest {
         assertTrue(fresh != null && fresh != "a")
         assertEquals(ComposerMode.Idle, vm.ui.value.composer)
         assertFalse(vm.ui.value.pip.visible)
-        show("a", TaskState.Running(2, "看屏幕"))
+        show("a", TaskState.Running(2, "Look at screen"))
         show("a", TaskState.Cancelled)
         assertTrue(vm.ui.value.exchanges.isEmpty())
         assertEquals(fresh, vm.ui.value.conversationId)
     }
 
-    // 前台派出去的子对话不直接出现在界面上:从哪个入口打开都是它所属的聊天;侧栏「进行中」列的也是那条聊天,下面写在办什么
+    // 前台派出去的子Conversations不直接出Now界面Up:从哪个入口Open都是它所属的Chat;Sidebar「Running」列的也是那条Chat,Down面写On it什么
     @Test fun deskChildAlwaysShownAsItsParent() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("p", Turn("比比哪家便宜", "我来对比", "desk"))
@@ -2332,19 +2332,19 @@ class ChatViewModelTest {
         active.value = listOf("b")
         runCurrent()
         assertEquals(listOf("p"), vm.otherRunning.value)
-        val sections = drawerSections(store.list(), CurrentConversation("a", false, "查天气", ""), vm.otherRunning.value, vm::runningGoal, 0L,
+        val sections = drawerSections(store.list(), CurrentConversation("a", false, "查天气", " "), vm.otherRunning.value, vm::runningGoal, 0L,
             otherSubtitle = { id -> deskWorkLine(id, vm.runningByShown.value, vm::runningGoal) })
         assertEquals(listOf("p"), sections.running.map { it.id })
-        assertEquals(listOf("查快递"), sections.running.map { it.subtitle })
+        assertEquals(listOf("查Delivery"), sections.running.map { it.subtitle })
         assertEquals(0, vm.branchTurn("r0"))
-        // 刚切回所属聊天,任务板还没接上也不能分支。
+        // 刚切回所属Chat,任务板还没接Up也不能分支。
         vm.switchTo("p")
         assertNull(vm.branchTurn("r0"))
         assertNull(vm.retryTurn("u0"))
-        // 屏上就是这条聊天:不算「别的对话在跑」,但它自己在进行中
+        // 屏Up就是这条Chat:不算「别的Conversations在跑」,但它自己在Running
         runCurrent()
         assertEquals(emptyList<String>(), vm.otherRunning.value)
-        assertEquals("查快递", deskWorkLine("p", vm.runningByShown.value, vm::runningGoal))
+        assertEquals("查Delivery", deskWorkLine("p", vm.runningByShown.value, vm::runningGoal))
     }
 
     @Test fun otherRunningExcludesCurrent() = runTest {
@@ -2362,53 +2362,53 @@ class ChatViewModelTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("b", Turn("查天气", "晴\n依据:天气 App", "succeeded"))
         val vm = parallelVm(store)
-        // 对话 a 的任务在跑
+        // Conversations a 的任务在跑
         vm.switchTo("a")
-        assertTrue(vm.send("设置版本号", ok))
-        show("a", TaskState.Running(1, "打开设置"))
+        assertTrue(vm.send("SettingsVersions号", ok))
+        show("a", TaskState.Running(1, "OpenSettings"))
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
 
-        // 对话 b 也有任务在跑:切过去先让服务显示它,载入历史并接上它此刻的状态
+        // Conversations b 也有任务在跑:切过去先让ServerShow它,载入历史并接Up它此刻的Status
         active.value = listOf("a", "b")
-        show("b", TaskState.Running(2, "看屏幕"))
+        show("b", TaskState.Running(2, "Look at screen"))
         vm.switchTo("b")
         assertEquals("b", vm.ui.value.conversationId)
         assertTrue("show:b" in calls)
-        assertEquals(listOf("查天气", "查快递"), vm.ui.value.exchanges.map { it.goal })
+        assertEquals(listOf("查天气", "查Delivery"), vm.ui.value.exchanges.map { it.goal })
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.last().status)
-        // a 的状态不进 b 的对话
+        // a 的Status不进 b 的Conversations
         show("a", TaskState.Succeeded("done"))
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.last().status)
 
-        // 屏上是 b:停止只发给 b 的任务,不先改显示
+        // 屏Up是 b:Stop只发给 b 的任务,不先ChangeShow
         calls.clear()
         vm.cancel()
         assertEquals(listOf("cancel@b"), calls)
 
-        // 没有任务的新对话:别的任务还在跑也能开新任务,不等服务空下来
+        // None任务的New chat:别的任务还在跑也能开New任务,不等Server空Down来
         vm.newConversation()
         assertEquals(ComposerMode.Idle, vm.ui.value.composer)
-        assertTrue(vm.send("新建闹钟", ok))
-        assertEquals("start:新建闹钟", calls.last())
+        assertTrue(vm.send("New闹钟", ok))
+        assertEquals("start:New闹钟", calls.last())
     }
 
-    /** 换对话整块重建 ChatUi:设备支持附件是能力、不随对话变,切一次对话加号不能就没了。 */
+    /** UseConversations整块重建 ChatUi:DeviceSupportedAttachments是Capabilities", "不随Conversations变,切一次Conversations加号不能就没了。 */
     @Test fun switchToKeepsAttachmentsEnabled() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("b", Turn("查天气", "晴", "succeeded"))
         val vm = parallelVm(store, sandbox = MutableStateFlow(true))
         assertTrue(vm.ui.value.attachEnabled)
 
-        // 空闲对话之间来回切
+        // 空闲Conversations之间来回切
         vm.switchTo("a")
         assertTrue(vm.ui.value.attachEnabled)
         vm.switchTo("b")
         assertTrue(vm.ui.value.attachEnabled)
 
-        // 一条对话的任务跑着时切到另一条
+        // 一条Conversations的任务跑着时切到另一条
         vm.switchTo("a")
-        assertTrue(vm.send("设置版本号", ok))
-        show("a", TaskState.Running(1, "打开设置"))
+        assertTrue(vm.send("SettingsVersions号", ok))
+        show("a", TaskState.Running(1, "OpenSettings"))
         vm.switchTo("b")
         assertTrue(vm.ui.value.attachEnabled)
     }
@@ -2427,11 +2427,11 @@ class ChatViewModelTest {
         id, com.wangzan101.vexia_zovex.core.learn.memory.MemoryKind.preference, content, emptyList(),
         com.wangzan101.vexia_zovex.core.learn.memory.MemorySource("manual", atMs = 0), com.wangzan101.vexia_zovex.core.learn.memory.MemoryStatus.active, createdAt = 0, updatedAt = 0,
     )
-    private val items = MutableStateFlow(listOf(item("a", "用户点外卖不要香菜"), item("b", "用户喝咖啡不加糖"), item("p1", "点外卖先比价")))
+    private val items = MutableStateFlow(listOf(item("a", "User点外卖不要香菜"), item("b", "User喝咖啡不加糖"), item("p1", "点外卖先比价")))
 
     private fun TestScope.vmWithHistory(): ChatViewModel {
         val store = ConversationStore(tmp.newFolder())
-        store.append("c1", Turn("点外卖", "已下单\n依据: 订单页", "succeeded", runId = "r1"))
+        store.append("c1", Turn("点外卖", "已Place order\n依据: 订单页", "succeeded", runId = "r1"))
         return ChatViewModel(backgroundScope, state, stage, actions, store, runNotes = notesFlow, learning = learning, memoryItems = items, shownTask = shown, activeConversations = active).also {
             runCurrent(); it.openConversation("c1"); runCurrent()
         }
@@ -2444,11 +2444,11 @@ class ChatViewModelTest {
         notesFlow.value = mapOf("r1" to com.wangzan101.vexia_zovex.memory.RunNotes("c1", "r1", listOf(remembered)))
         runCurrent()
         val note = vm.ui.value.exchanges.single().memoryNotes.single()
-        assertEquals("记住了:用户点外卖不要香菜", vm.noteText(note))
-        // 内容现取:那条删掉后写「一条已删除的记忆」
+        assertEquals("记住了:User点外卖不要香菜", vm.noteText(note))
+        // Content现取:那条删掉后写「一条Deleted的Memory」
         items.value = items.value.filter { it.id != "a" }
-        assertEquals("记住了:一条已删除的记忆", vm.noteText(note))
-        // 重新打开对话时从存下的那一轮读回(只存了种类和编号)
+        assertEquals("记住了:一条Deleted的Memory", vm.noteText(note))
+        // Open againConversations时从存Down的那一轮读回(只存了种类和编号)
         val store = ConversationStore(tmp.newFolder())
         store.append("c2", Turn("点外卖", "ok", "succeeded", runId = "r2", memoryNotes = listOf(remembered), usedMemory = listOf("a")))
         val vm2 = ChatViewModel(backgroundScope, state, stage, actions, store, shownTask = shown, activeConversations = active).also { runCurrent(); it.openConversation("c2"); runCurrent() }
@@ -2463,7 +2463,7 @@ class ChatViewModelTest {
         vm.undoNote("r1", remembered); runCurrent()
         assertEquals(listOf("undo:t1"), learnCalls)
         assertEquals(listOf(expired), vm.ui.value.exchanges.single().memoryNotes)
-        // 令牌失效:不删提示,只去掉「撤销」
+        // 令牌失效:不删Notes,只去掉「Undo」
         vm.undoNote("r1", expired); runCurrent()
         assertEquals(listOf(expired.copy(undoToken = null)), vm.ui.value.exchanges.single().memoryNotes)
         assertEquals(listOf(expired.copy(undoToken = null)), savedNotes.last().memoryNotes)
@@ -2474,16 +2474,16 @@ class ChatViewModelTest {
         notesFlow.value = mapOf("r1" to com.wangzan101.vexia_zovex.memory.RunNotes("c1", "r1", usedMemory = listOf("a", "b")))
         runCurrent()
         val ex = vm.ui.value.exchanges.single()
-        assertEquals(listOf("用户点外卖不要香菜", "用户喝咖啡不加糖"), vm.usedMemoryTexts(ex.usedMemory))
-        // 全部清除后不再列出(界面据此不显示「用到 n 条记忆」)
+        assertEquals(listOf("User点外卖不要香菜", "User喝咖啡不加糖"), vm.usedMemoryTexts(ex.usedMemory))
+        // AllClear后不再列出(界面据此不Show「用到 n 条Memory」)
         items.value = emptyList()
         assertTrue(vm.usedMemoryTexts(ex.usedMemory).isEmpty())
     }
 
     @Test fun suspendedSkillRestoreAndView() = runTest {
         val vm = vmWithHistory()
-        val learned = com.wangzan101.vexia_zovex.core.learn.skills.SkillNote("Vexia Zovex 学会了一项技能:发微信", draftId = "d1")
-        val suspended = com.wangzan101.vexia_zovex.core.learn.skills.SkillNote("这项技能最近不灵,先停用了", suspended = "wechat-msg")
+        val learned = com.wangzan101.vexia_zovex.core.learn.skills.SkillNote("Vexia Zovex Learned一项Skills:发WeChat", draftId = "d1")
+        val suspended = com.wangzan101.vexia_zovex.core.learn.skills.SkillNote("这项SkillsRecent不灵,先停用了", suspended = "wechat-msg")
         notesFlow.value = mapOf("r1" to com.wangzan101.vexia_zovex.memory.RunNotes("c1", "r1", skillNotes = listOf(learned, suspended)))
         runCurrent()
         vm.viewSkill(learned)
@@ -2492,7 +2492,7 @@ class ChatViewModelTest {
         assertEquals(listOf(learned), vm.ui.value.exchanges.single().skillNotes)
     }
 
-    // 在没有任务的对话里按按钮,绝不落到别的对话的任务上;按下时带的是那一刻屏上的对话
+    // 在None任务的Conversations里按按钮,绝不落到别的Conversations的任务Up;按Down时带的是那一刻屏Up的Conversations
     @Test fun buttonsInConversationWithoutRunGoNowhere() = runTest {
         val vm = parallelVm(ConversationStore(tmp.newFolder()))
         active.value = listOf("a")
@@ -2509,12 +2509,12 @@ class ChatViewModelTest {
         assertEquals(listOf("resume@a"), calls.filter { "@" in it })
     }
 
-    // 接管进度只跟屏上这个对话的任务;切到没有任务的对话时清掉
+    // 接管进度只跟屏Up这个Conversations的任务;切到None任务的Conversations时清掉
     @Test fun takeoverStageFollowsScreenConversation() = runTest {
         val vm = parallelVm(ConversationStore(tmp.newFolder()))
         active.value = listOf("a")
         vm.switchTo("a")
-        show("a", TaskState.WaitingTakeover("login", "请登录"))
+        show("a", TaskState.WaitingTakeover("login", "请Sign in"))
         stage.value = Takeover.Stage.HandedOver
         runCurrent()
         assertEquals(Takeover.Stage.HandedOver, vm.ui.value.takeoverStage)
@@ -2527,24 +2527,24 @@ class ChatViewModelTest {
         assertEquals(Takeover.Stage.None, vm.ui.value.takeoverStage)
     }
 
-    // 导出的文件和成功标准一样是每个任务各自的:服务显示的是别的对话的任务时,不挂到屏上这个对话的卡片上
+    // Export的Files和OKStandard一样是每个任务各自的:ServerShow的是别的Conversations的任务时,不挂到屏Up这个Conversations的卡片Up
     @Test fun sharedFilesFollowScreenConversation() = runTest {
         val files = MutableStateFlow<List<com.wangzan101.vexia_zovex.cap.sandbox.SharedFile>>(emptyList())
         val vm = parallelVm(ConversationStore(tmp.newFolder()), files)
         active.value = listOf("a", "b")
         vm.switchTo("a")
-        show("a", TaskState.Running(1, "整理"))
+        show("a", TaskState.Running(1, "Edit"))
         val mine = com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("a.csv", 1, "Download/Vexia Zovex/a.csv", "content://media/1")
         files.value = listOf(mine)
         runCurrent()
         assertEquals(listOf(mine), vm.ui.value.exchanges.last().files)
-        show("b", TaskState.Running(1, "查快递"))
+        show("b", TaskState.Running(1, "查Delivery"))
         files.value = listOf(com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("b.csv", 1, "Download/Vexia Zovex/b.csv", "content://media/2"))
         runCurrent()
         assertEquals(listOf(mine), vm.ui.value.exchanges.last().files)
     }
 
-    // 每个对话的卡片用它自己那次的运行编号,不管服务当时显示的是哪个任务
+    // 每个Conversations的卡片用它自己那次的运行编号,不管Server当时Show的是哪个任务
     @Test fun endedCardUsesItsConversationsRunId() = runTest {
         val ended = MutableStateFlow<Map<String, String?>>(emptyMap())
         val vm = ChatViewModel(
@@ -2553,9 +2553,9 @@ class ChatViewModelTest {
             shownTask = shown, activeConversations = active,
         ).also { runCurrent() }
         vm.switchTo("a")
-        assertTrue(vm.send("设置版本号", ok))
-        show("a", TaskState.Running(1, "打开设置"))
-        // 别的对话的任务结束了,只记在它自己名下
+        assertTrue(vm.send("SettingsVersions号", ok))
+        show("a", TaskState.Running(1, "OpenSettings"))
+        // 别的Conversations的任务Until了,只记在它自己名Down
         ended.value = mapOf("b" to "r-b")
         runCurrent()
         assertNull(vm.ui.value.exchanges.last().runId)
@@ -2564,7 +2564,7 @@ class ChatViewModelTest {
         assertEquals("r-a", vm.ui.value.exchanges.last().runId)
     }
 
-    // 跑的时候就挂上运行编号(「运行过程」当场能进),按卡片所在的对话取,不用服务显示中的那个
+    // 跑的时候就挂Up运行编号(「How it went」当场能进),按卡片所在的Conversations取,NoneServerShowMedium的那个
     @Test fun runningCardUsesItsOwnConversationsLiveRunId() = runTest {
         val live = mutableMapOf<String, String>()
         val vm = ChatViewModel(
@@ -2573,36 +2573,36 @@ class ChatViewModelTest {
             shownTask = shown, activeConversations = active,
         ).also { runCurrent() }
         vm.switchTo("a")
-        assertTrue(vm.send("设置版本号", ok))
+        assertTrue(vm.send("SettingsVersions号", ok))
         live["b"] = "r-b"
-        show("a", TaskState.Running(0, "正在准备"))
-        assertNull("这个对话的任务还没分到编号:不拿别的对话的", vm.ui.value.exchanges.last().runId)
+        show("a", TaskState.Running(0, "Preparing"))
+        assertNull("这个Conversations的任务还没分到编号:不拿别的Conversations的", vm.ui.value.exchanges.last().runId)
         live["a"] = "r-a"
-        show("a", TaskState.Running(1, "打开设置"))
+        show("a", TaskState.Running(1, "OpenSettings"))
         assertEquals("r-a", vm.ui.value.exchanges.last().runId)
         show("a", TaskState.Succeeded("12"))
         assertEquals("r-a", vm.ui.value.exchanges.last().runId)
     }
 
-    // 一个对话的任务在跑:新对话里能接着开第二个
+    // 一个Conversations的任务在跑:New chat里能接着开第二个
     @Test fun newConversationStartsAnotherTaskWhileOneRuns() = runTest {
         val vm = ChatViewModel(
             backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()),
             shownTask = shown, activeConversations = active,
         ).also { runCurrent() }
-        assertTrue(vm.send("设置版本号", ok))
-        assertEquals("start:设置版本号", calls.last())
+        assertTrue(vm.send("SettingsVersions号", ok))
+        assertEquals("start:SettingsVersions号", calls.last())
         val first = vm.ui.value.conversationId
         active.value = listOf(first!!)
         runCurrent()
-        // 新对话里能接着开第二个
+        // New chat里能接着开第二个
         vm.newConversation()
         assertTrue(vm.ui.value.conversationId != first)
-        assertTrue(vm.send("新建闹钟", ok))
-        assertEquals("start:新建闹钟", calls.last())
+        assertTrue(vm.send("New闹钟", ok))
+        assertEquals("start:New闹钟", calls.last())
     }
 
-    // 切到有任务在跑的对话会让服务显示它
+    // 切到有任务在跑的Conversations会让ServerShow它
     @Test fun openingARunningConversationShowsItsTask() = runTest {
         val vm = ChatViewModel(
             backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()),
@@ -2614,7 +2614,7 @@ class ChatViewModelTest {
         assertTrue("show:b" in calls)
     }
 
-    // 有没有屏也是每个任务各自的:显示中的是别的对话的任务时不进这张卡片
+    // 有None屏也是每个任务各自的:ShowMedium的是别的Conversations的任务时不进这张卡片
     @Test fun otherConversationsScreenStaysOut() = runTest {
         val screen = MutableStateFlow(true)
         val vm = ChatViewModel(
@@ -2622,24 +2622,24 @@ class ChatViewModelTest {
             shownTask = shown, activeConversations = active,
         ).also { runCurrent() }
         vm.switchTo("a")
-        // 别的对话的任务开着屏:新任务还没有屏,不出画中画
-        assertTrue(vm.send("设置版本号", ok))
+        // 别的Conversations的任务开着屏:New任务None yet屏,不出画Medium画
+        assertTrue(vm.send("SettingsVersions号", ok))
         assertFalse(vm.ui.value.pip.visible)
-        show("b", TaskState.Running(1, "看屏幕"))
+        show("b", TaskState.Running(1, "Look at screen"))
         runCurrent()
-        show("a", TaskState.Running(1, "打开设置"))
+        show("a", TaskState.Running(1, "OpenSettings"))
         runCurrent()
     }
 
-    // 真机上界面线程是立即调度的:服务一换显示,状态当场就送进来。切走再切回一个还在跑的对话,
-    // 那一问一答的原话、步骤(包括切走期间的)、文件都要在,不能另起一条空原话的
+    // 真机Up界面线程是立即调度的:Server一UseShow,Status当场就送进来。切走再切回一个还在跑的Conversations,
+    // 那一问一答的原话", "步骤(Package括切走期间的)", "Files都要在,不能另起一条空原话的
     @Test fun switchingBackRestoresTheRunningExchange() = runTest {
-        val runStates = mapOf("a" to MutableStateFlow<TaskState>(TaskState.Running(0, "")), "b" to MutableStateFlow<TaskState>(TaskState.Running(0, "")))
+        val runStates = mapOf("a" to MutableStateFlow<TaskState>(TaskState.Running(0, " ")), "b" to MutableStateFlow<TaskState>(TaskState.Running(0, " ")))
         val fileA = com.wangzan101.vexia_zovex.cap.sandbox.SharedFile("a.csv", 1, "Download/Vexia Zovex/a.csv", "content://media/1")
         val runFiles = mapOf("a" to listOf(fileA), "b" to emptyList())
         val goals = mapOf("a" to "第一个任务", "b" to "第二个任务")
         val files = MutableStateFlow<List<com.wangzan101.vexia_zovex.cap.sandbox.SharedFile>>(emptyList())
-        // 和服务一样:换显示时先抄文件,再抄带对话编号的状态
+        // 和Server一样:UseShow时先抄Files,再抄带Conversations编号的Status
         val immediate = object : TaskActions by actions {
             override fun show(conversationId: String) {
                 files.value = runFiles.getValue(conversationId)
@@ -2660,15 +2660,15 @@ class ChatViewModelTest {
         assertTrue(vm.send("第一个任务", ok))
         active.value = listOf("a")
         immediate.show("a")
-        publish("a", TaskState.Running(1, "打开设置", "phone_launch_app"))
+        publish("a", TaskState.Running(1, "OpenSettings", "phone_launch_app"))
 
-        // 切到没有任务的 b 开第二个任务:a 的那一问一答停到一边,a 接着跑
+        // 切到None任务的 b 开第二个任务:a 的那一问一答停到一边,a 接着跑
         vm.switchTo("b")
         assertTrue(vm.send("第二个任务", ok))
         active.value = listOf("a", "b")
         immediate.show("b")
-        publish("b", TaskState.Running(1, "看屏幕"))
-        publish("a", TaskState.Running(2, "点版本号", "phone_tap", reason = "点版本号"))
+        publish("b", TaskState.Running(1, "Look at screen"))
+        publish("a", TaskState.Running(2, "点Versions号", "phone_tap", reason = "点Versions号"))
         assertEquals("第二个任务", vm.ui.value.exchanges.last().goal)
 
         vm.switchTo("a")
@@ -2676,40 +2676,40 @@ class ChatViewModelTest {
         assertEquals("第一个任务", ex.goal)
         assertEquals(listOf(fileA), ex.files)
         // 切走期间 a 的进展照样记着
-        assertEquals("点版本号", ex.line)
+        assertEquals("点Versions号", ex.line)
         assertEquals(ExchangeStatus.Working, ex.status)
         assertEquals(1, vm.ui.value.exchanges.size)
     }
 
     @Test fun withdrawRemovesOnlyTheUnprocessedMessage() = runTest {
         val vm = vm()
-        vm.send("当前任务", ok)
+        vm.send("Current任务", ok)
         emit(TaskState.Running(1, "在做"))
-        steerFlow.value = listOf(SteerNote("s1", "撤回这句", SteerState.Pending), SteerNote("s2", "留下这句", SteerState.Pending))
+        steerFlow.value = listOf(SteerNote("s1", "撤回这句", SteerState.Pending), SteerNote("s2", "留Down这句", SteerState.Pending))
         runCurrent()
         assertTrue(vm.withdrawSteer("s1"))
         assertEquals(listOf(SteerState.Withdrawn, SteerState.Pending), vm.ui.value.exchanges.single().steers.map { it.state })
         assertFalse(vm.withdrawSteer("s1"))
         assertEquals(1, calls.count { it == "withdraw:s1" })
-        assertEquals("留下这句", vm.ui.value.exchanges.single().steers.last().text)
+        assertEquals("留Down这句", vm.ui.value.exchanges.single().steers.last().text)
     }
 
     @Test fun queuedTrayFollowsStoreAndHidesClaimedAndFallback() = runTest {
         val vm = vm()
-        vm.send("当前任务", ok)
+        vm.send("Current任务", ok)
         emit(TaskState.Running(1, "在做"))
-        followUpFlow.value = listOf(QueuedFollowUp("q1", vm.ui.value.conversationId!!, "下一件"))
+        followUpFlow.value = listOf(QueuedFollowUp("q1", vm.ui.value.conversationId!!, "Down一件"))
         runCurrent()
         val item = vm.ui.value.queued.single()
-        // 服务取走:排队条隐藏
+        // Server取走:Queue条Hide
         followUpFlow.value = listOf(item.copy(claimed = true))
         runCurrent()
         assertTrue(vm.ui.value.queued.isEmpty())
-        // fallback 不由排队条显示(交给插话那行的「下一件」)
+        // fallback 不由Queue条Show(交给插话那行的「Down一件」)
         followUpFlow.value = listOf(item.copy(claimed = false, source = QueuedSource.Fallback))
         runCurrent()
         assertTrue(vm.ui.value.queued.isEmpty())
-        // 别的对话的排队不混进来
+        // 别的Conversations的Queue不混进来
         followUpFlow.value = listOf(item.copy(conversationId = "other"))
         runCurrent()
         assertTrue(vm.ui.value.queued.isEmpty())
@@ -2717,7 +2717,7 @@ class ChatViewModelTest {
 
     @Test fun cancelAndEditQueuedUseTheServiceAndRestoreText() = runTest {
         val vm = vm()
-        vm.send("当前任务", ok)
+        vm.send("Current任务", ok)
         emit(TaskState.Running(1, "在做"))
         val cid = vm.ui.value.conversationId!!
         followUpFlow.value = listOf(QueuedFollowUp("q1", cid, "取回这句"))
@@ -2727,7 +2727,7 @@ class ChatViewModelTest {
         assertTrue(vm.ui.value.queued.isEmpty())
         assertTrue(calls.contains("cancelQueued:$id"))
 
-        followUpFlow.value = listOf(QueuedFollowUp("q2", cid, "取消这句"))
+        followUpFlow.value = listOf(QueuedFollowUp("q2", cid, "Cancel这句"))
         runCurrent()
         val cancelId = vm.ui.value.queued.single().id
         assertTrue(vm.cancelQueued(cancelId))
@@ -2736,53 +2736,53 @@ class ChatViewModelTest {
 
     @Test fun stopKeepsExplicitQueue() = runTest {
         val vm = vm()
-        vm.send("当前任务", ok)
+        vm.send("Current任务", ok)
         emit(TaskState.Running(1, "在做"))
-        followUpFlow.value = listOf(QueuedFollowUp("q1", vm.ui.value.conversationId!!, "下一件"))
+        followUpFlow.value = listOf(QueuedFollowUp("q1", vm.ui.value.conversationId!!, "Down一件"))
         runCurrent()
         vm.cancel()
-        assertEquals(listOf("下一件"), vm.ui.value.queued.map { it.text })
+        assertEquals(listOf("Down一件"), vm.ui.value.queued.map { it.text })
     }
 
 
     @Test fun editingRestoresQuoteAndTextWithoutOverwritingAnotherQuote() = runTest {
         val vm = vm()
-        vm.send("当前任务", ok)
+        vm.send("Current任务", ok)
         emit(TaskState.Running(1, "在做"))
-        val quote = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "明天有雨")
-        steerFlow.value = listOf(SteerNote("s1", QuoteMessage.compose(quote, "改这句话"), SteerState.Pending))
+        val quote = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "Tomorrow有雨")
+        steerFlow.value = listOf(SteerNote("s1", QuoteMessage.compose(quote, "Change这句话"), SteerState.Pending))
         runCurrent()
-        vm.quote(QuoteMessage.From.You, "正在写的引用")
+        vm.quote(QuoteMessage.From.You, "正在写的Quoted")
         assertNull(vm.editSteer("s1"))
         vm.clearQuote()
-        assertEquals("改这句话", vm.editSteer("s1"))
-        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("明天有雨"))), vm.ui.value.quote)
+        assertEquals("Change这句话", vm.editSteer("s1"))
+        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("Tomorrow有雨"))), vm.ui.value.quote)
         assertEquals(SteerState.Withdrawn, vm.ui.value.exchanges.single().steers.single().state)
     }
 
     @Test fun failedWithdrawalDoesNotPretendTheModelMissedTheMessage() = runTest {
         val vm = vm()
-        vm.send("当前任务", ok)
+        vm.send("Current任务", ok)
         emit(TaskState.Running(1, "在做"))
-        steerFlow.value = listOf(SteerNote("s1", "模型刚取走", SteerState.Pending))
+        steerFlow.value = listOf(SteerNote("s1", "Model刚取走", SteerState.Pending))
         runCurrent()
         canWithdraw = false
         assertNull(vm.editSteer("s1"))
         assertEquals(SteerState.Pending, vm.ui.value.exchanges.single().steers.single().state)
         assertNull(vm.ui.value.quote)
-        steerFlow.value = listOf(SteerNote("s1", "模型刚取走", SteerState.Joined))
+        steerFlow.value = listOf(SteerNote("s1", "Model刚取走", SteerState.Joined))
         runCurrent()
         assertFalse(vm.withdrawSteer("s1"))
         assertEquals(SteerState.Joined, vm.ui.value.exchanges.single().steers.single().state)
     }
 
-    // 电脑追加的话也显示在对话里,但长按不给撤回、编辑,直接调也撤不回,不去问服务
+    // Computer追加的话也Show在Conversations里,但Long-pressing不给撤回", "Edit,直接调也撤不回,不去问Server
     @Test fun remoteSteersOfferNoWithdrawOrEdit() = runTest {
         val vm = vm()
-        vm.send("当前任务", ok)
+        vm.send("Current任务", ok)
         emit(TaskState.Running(1, "在做"))
         val local = "s1"
-        steerFlow.value = listOf(SteerNote(local, "手机插话", SteerState.Received), SteerNote("r", "电脑追加", SteerState.Received, remote = true))
+        steerFlow.value = listOf(SteerNote(local, "Phone插话", SteerState.Received), SteerNote("r", "Computer追加", SteerState.Received, remote = true))
         runCurrent()
         val exchanges = vm.ui.value.exchanges
         assertEquals(listOf(false, true), exchanges.single().steers.map { it.remote })
@@ -2794,13 +2794,13 @@ class ChatViewModelTest {
         assertEquals(SteerState.Received, vm.ui.value.exchanges.single().steers.last().state)
     }
 
-    // 悬浮胶囊带着屏幕、浏览器页带着页面说明插的话也显示在对话里:取回编辑会把标记原文放进输入框,只给撤回,不给编辑
+    // Floating capsule带着屏幕", "Browser页带着页面Speak明插的话也Show在Conversations里:取回Edit会把Mark原文放进Input框,只给撤回,不给Edit
     @Test fun steersWithAScreenOrAPageCanOnlyBeWithdrawn() = runTest {
         val vm = vm()
-        vm.send("当前任务", ok)
+        vm.send("Current任务", ok)
         emit(TaskState.Running(1, "在做"))
         val screen = UserScreenMessage.compose("s1", "这个按钮是干什么的")
-        val page = AttachedPage.compose(AttachedPage.Page("https://example.com/a", "标题", "选中的一段"), "这段什么意思")
+        val page = AttachedPage.compose(AttachedPage.Page("https://example.com/a", "Title", "选Medium的一段"), "这段什么意思")
         steerFlow.value = listOf(SteerNote("s", screen, SteerState.Received), SteerNote("p", page, SteerState.Received))
         runCurrent()
         assertEquals("s", withdrawableSteer(vm.ui.value.exchanges, "m0-s")?.id)
@@ -2811,85 +2811,85 @@ class ChatViewModelTest {
         assertFalse(calls.any { it.startsWith("withdraw:") })
         assertTrue(vm.withdrawSteer("p"))
         assertEquals(listOf(SteerState.Received, SteerState.Withdrawn), vm.ui.value.exchanges.single().steers.map { it.state })
-        // 只有字和引用的照旧能编辑
-        assertTrue(editableSteer("改这句话"))
-        assertTrue(editableSteer(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "明天有雨"), "改这句话")))
+        // 只有字和Quoted的照旧能Edit
+        assertTrue(editableSteer("Change这句话"))
+        assertTrue(editableSteer(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "Tomorrow有雨"), "Change这句话")))
     }
 
-    // 任务在跑时别处插的话(悬浮胶囊等)挂在这一问一答下面;去向由服务报回来
+    // 任务在跑时别处插的话(Floating capsule等)挂在这一问一答Down面;去向由Server报回来
     @Test fun steerFromElsewhereShowsWhereItWent() = runTest {
         val vm = vm()
-        vm.send("订明天的会议室", ok)
-        emit(TaskState.Running(1, "", "phone_launch_app"))
-        steerFlow.value = listOf(SteerNote("s1", "改成后天", SteerState.Pending))
+        vm.send("订Tomorrow的会议室", ok)
+        emit(TaskState.Running(1, " ", "phone_launch_app"))
+        steerFlow.value = listOf(SteerNote("s1", "Change成后天", SteerState.Pending))
         runCurrent()
         var ex = vm.ui.value.exchanges.single()
-        assertEquals(listOf("改成后天"), ex.steers.map { it.text })
+        assertEquals(listOf("Change成后天"), ex.steers.map { it.text })
         assertNull(steerLabel(ex.steers.single().state))
 
-        // 模型下一步之前拿到了这句话
-        steerFlow.value = listOf(SteerNote("s1", "改成后天", SteerState.Joined))
+        // ModelNext之前拿到了这句话
+        steerFlow.value = listOf(SteerNote("s1", "Change成后天", SteerState.Joined))
         runCurrent()
-        assertEquals("已加入当前任务", steerLabel(vm.ui.value.exchanges.single().steers.single().state))
+        assertEquals("Added to the current task", steerLabel(vm.ui.value.exchanges.single().steers.single().state))
 
-        // 又插一句,任务就收尾了:这句没交到任务手里,作为下一件事
-        steerFlow.value = listOf(SteerNote("s1", "改成后天", SteerState.Joined), SteerNote("s2", "顺便订午饭", SteerState.Pending))
+        // 又插一句,任务就收尾了:这句没交到任务手里,作为Down一件事
+        steerFlow.value = listOf(SteerNote("s1", "Change成后天", SteerState.Joined), SteerNote("s2", "顺便订午饭", SteerState.Pending))
         runCurrent()
-        emit(TaskState.Succeeded("订好了"))
+        emit(TaskState.Succeeded("订OK了"))
         ex = vm.ui.value.exchanges.single()
         assertEquals(listOf(SteerState.Joined, SteerState.Next), ex.steers.map { it.state })
-        assertEquals("当前任务已结束，已排到下一件", steerLabel(ex.steers.last().state))
+        assertEquals("The current task has ended; queued as the next one", steerLabel(ex.steers.last().state))
         assertEquals(1, vm.ui.value.exchanges.size)
     }
 
-    // 插话打断了正在写的回复:那段字随插话的去向一起报回来,挂在插话上;之后状态再变也不丢
+    // 插话打断了正在写的Reply:那段字随插话的去向一起报回来,挂在插话Up;之后Status再变也不丢
     @Test fun interruptedReplyStaysWithItsSteer() = runTest {
         val vm = vm()
-        vm.send("查今天的天气", ok)
-        emit(TaskState.Running(1, "", preview = "今天晴,最高"))
-        steerFlow.value = listOf(SteerNote("s1", "改成查明天", SteerState.Pending))
+        vm.send("查Today的天气", ok)
+        emit(TaskState.Running(1, " ", preview = "Today晴,Maximum"))
+        steerFlow.value = listOf(SteerNote("s1", "Change成查Tomorrow", SteerState.Pending))
         runCurrent()
 
-        steerFlow.value = listOf(SteerNote("s1", "改成查明天", SteerState.Joined, interrupted = "今天晴,最高"))
-        emit(TaskState.Running(2, ""))
+        steerFlow.value = listOf(SteerNote("s1", "Change成查Tomorrow", SteerState.Joined, interrupted = "Today晴,Maximum"))
+        emit(TaskState.Running(2, " "))
         val note = vm.ui.value.exchanges.single().steers.single()
-        assertEquals("今天晴,最高", note.interrupted)
+        assertEquals("Today晴,Maximum", note.interrupted)
         assertEquals(SteerState.Joined, note.state)
 
-        steerFlow.value = listOf(SteerNote("s1", "改成查明天", SteerState.Joined))
+        steerFlow.value = listOf(SteerNote("s1", "Change成查Tomorrow", SteerState.Joined))
         runCurrent()
-        assertEquals("今天晴,最高", vm.ui.value.exchanges.single().steers.single().interrupted)
+        assertEquals("Today晴,Maximum", vm.ui.value.exchanges.single().steers.single().interrupted)
     }
 
-    // 任务的收件箱一收下就有回音「已收到，下一步调整当前任务」;任务就此收尾时它和还没发到的一样作为下一件事
+    // 任务的收件箱一收Down就有回音「Got it — the next step will adjust the current task」;任务就此收尾时它和还没发到的一样作为Down一件事
     @Test fun receivedSteerIsShownAtOnceAndBecomesNextIfTheRunEnds() = runTest {
         val vm = vm()
-        vm.send("订明天的会议室", ok)
-        emit(TaskState.Running(1, "", "phone_launch_app"))
-        steerFlow.value = listOf(SteerNote("s1", "改成后天", SteerState.Received))
+        vm.send("订Tomorrow的会议室", ok)
+        emit(TaskState.Running(1, " ", "phone_launch_app"))
+        steerFlow.value = listOf(SteerNote("s1", "Change成后天", SteerState.Received))
         runCurrent()
         val note = vm.ui.value.exchanges.single().steers.single()
         assertEquals(SteerState.Received, note.state)
-        assertEquals("已收到，下一步调整当前任务", steerLabel(note.state))
-        emit(TaskState.Succeeded("订好了"))
+        assertEquals("Got it — the next step will adjust the current task", steerLabel(note.state))
+        emit(TaskState.Succeeded("订OK了"))
         assertEquals(SteerState.Next, vm.ui.value.exchanges.single().steers.single().state)
     }
 
     @Test fun stopCancelsReceivedSteersToo() = runTest {
         val vm = vm()
-        vm.send("订明天的会议室", ok)
-        emit(TaskState.Running(1, "", "phone_launch_app"))
-        steerFlow.value = listOf(SteerNote("s1", "改成后天", SteerState.Received))
+        vm.send("订Tomorrow的会议室", ok)
+        emit(TaskState.Running(1, " ", "phone_launch_app"))
+        steerFlow.value = listOf(SteerNote("s1", "Change成后天", SteerState.Received))
         runCurrent()
         vm.cancel()
         assertEquals(SteerState.Cancelled, vm.ui.value.exchanges.single().steers.single().state)
     }
 
-    // 收尾之后服务才报回去向:照样改到那一问一答上
+    // 收尾之后Server才报回去向:照样Change到那一问一答Up
     @Test fun lateSteerOutcomeStillLandsOnItsExchange() = runTest {
         val vm = vm()
-        vm.send("查快递", ok)
-        emit(TaskState.Running(1, "", "phone_launch_app"))
+        vm.send("查Delivery", ok)
+        emit(TaskState.Running(1, " ", "phone_launch_app"))
         steerFlow.value = listOf(SteerNote("s1", "只看顺丰的", SteerState.Pending))
         runCurrent()
         emit(TaskState.Failed("网络断了", FailKind.Environment))
@@ -2898,84 +2898,84 @@ class ChatViewModelTest {
         assertEquals(SteerState.Next, vm.ui.value.exchanges.single().steers.single().state)
     }
 
-    // 没成功的动作只说没成功,不把错误码给人看
+    // Failed的动作只SpeakFailed,不把错误码给人看
     @Test fun failedActionHidesErrorCode() = runTest {
         val vm = vm()
-        vm.send("发消息", ok)
-        emit(TaskState.Running(1, "", "phone_tap"))
+        vm.send("发Messages", ok)
+        emit(TaskState.Running(1, " ", "phone_tap"))
         did(1, "act", "phone_tap", "com.chat", "ref_expired", failed = true)
         val row = vm.ui.value.exchanges.single().steps.single()
-        assertEquals("点击 · 聊天", row.title)
-        assertEquals("没成功", row.subtitle)
+        assertEquals("Tap · Chat", row.title)
+        assertEquals("Failed", row.subtitle)
         assertFalse(row.toString().contains("ref_expired"))
     }
 
-    // 让它记、它按规矩没收(不是你亲口说的、敏感、没明确要改):不是出了故障,不写「没成功」,说没收和原因;工具用界面上的名字
+    // 让它记", "它按规矩没收(不是You亲口Speak的", "敏感", "没明确要Change):不是出了故障,不写「Failed」,Speak没收和原因;Tools用界面Up的Name
     @Test fun declinedMemoryWriteSaysWhyInsteadOfFailed() = runTest {
         val vm = vm()
-        vm.send("总结几条写进记忆", ok)
-        emit(TaskState.Running(1, "", "memory_save"))
+        vm.send("总结几条写进Memory", ok)
+        emit(TaskState.Running(1, " ", "memory_save"))
         did(1, "observe", "memory_save", null, "content_not_from_user", failed = true)
         did(2, "observe", "memory_save", null, "sensitive", failed = true)
         did(3, "observe", "memory_edit", null, "edit_not_requested", failed = true)
         did(4, "observe", "memory_edit", null, "not_found", failed = true)
         val rows = vm.ui.value.exchanges.single().steps
-        assertEquals(listOf("写入记忆", "写入记忆", "修改记忆", "修改记忆"), rows.map { it.title })
-        assertEquals(listOf("不是你亲口说的，没有写入", "含敏感信息，没有写入", "你没明确要改或删，没有改动", "没成功"), rows.map { it.subtitle })
+        assertEquals(listOf("Write to memory", "Write to memory", "Edit memory", "Edit memory"), rows.map { it.title })
+        assertEquals(listOf("Not written: not your own words", "Not written: sensitive information", "Not changed: you did not ask for it", "Failed"), rows.map { it.subtitle })
         assertFalse(rows.toString().contains("content_not_from_user") || rows.toString().contains("memory_save"))
-        // 点开一步、运行过程页用的是同一份说法
-        assertEquals("不是你亲口说的，没有写入", ChatCopy.effectLabel("quote_not_from_user"))
-        assertEquals("没成功", ChatCopy.effectLabel("memory_full"))
-        // 开着「让 Vexia Zovex 自己归纳着记」、但这句话没让它记
-        assertEquals("这句话没让它记，没有写入", ChatCopy.effectLabel("inference_not_requested"))
+        // 点开一步", "How it went页用的是同一份Speak法
+        assertEquals("Not written: not your own words", ChatCopy.effectLabel("quote_not_from_user"))
+        assertEquals("Failed", ChatCopy.effectLabel("memory_full"))
+        // 开着「让 Vexia Zovex 自己归纳着记」", "但这句话没让它记
+        assertEquals("Not written: this message did not ask Vexia Zovex to remember", ChatCopy.effectLabel("inference_not_requested"))
     }
 
-    // 停止时还没交到任务手里的插话一起作废,标成已取消
+    // Stop时还没交到任务手里的插话一起作废,标成Cancelled
     @Test fun stopCancelsPendingSteers() = runTest {
         val vm = vm()
-        vm.send("查快递", ok)
-        emit(TaskState.Running(1, "", "phone_launch_app"))
+        vm.send("查Delivery", ok)
+        emit(TaskState.Running(1, " ", "phone_launch_app"))
         steerFlow.value = listOf(SteerNote("s1", "只看顺丰的", SteerState.Pending))
         runCurrent()
         vm.cancel()
         assertEquals("cancel@${vm.ui.value.conversationId}", calls.last())
         assertEquals(SteerState.Cancelled, vm.ui.value.exchanges.single().steers.single().state)
-        assertEquals("已取消", steerLabel(SteerState.Cancelled))
+        assertEquals("Cancelled", steerLabel(SteerState.Cancelled))
         emit(TaskState.Cancelled)
         assertEquals(SteerState.Cancelled, vm.ui.value.exchanges.single().steers.single().state)
     }
 
-    // 引用随下一句话发出去,发完就清掉;只有引用没写话时不发
+    // Quoted随Down一句话Send去,发完就清掉;只有Quoted没写话时不发
     @Test fun quoteGoesWithTheNextMessage() = runTest {
         val vm = vm()
-        vm.quote(QuoteMessage.From.Vexia Zovex, "  明天有小雨 ")
-        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("明天有小雨"))), vm.ui.value.quote)
+        vm.quote(QuoteMessage.From.Vexia Zovex, "  Tomorrow有Small雨 ")
+        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("Tomorrow有Small雨"))), vm.ui.value.quote)
         assertFalse(vm.send("  ", ok))
         assertTrue(calls.isEmpty())
 
         assertTrue(vm.send("那要带伞吗", ok))
-        val goal = "> [Quoting your earlier reply]\n> 明天有小雨\n\n那要带伞吗"
+        val goal = "> [Quoting your earlier reply]\n> Tomorrow有Small雨\n\n那要带伞吗"
         assertEquals(listOf("start:$goal"), calls)
         assertEquals(goal, vm.ui.value.exchanges.single().goal)
         assertNull(vm.ui.value.quote)
 
-        // 去掉引用:照常只发话
+        // Remove quote:照常只发话
         emit(TaskState.Succeeded("要带"))
         vm.quote(QuoteMessage.From.Vexia Zovex, "x")
         vm.clearQuote()
-        vm.send("再快一点", ok)
-        assertEquals("start:再快一点", calls.last())
+        vm.send("再Fast一点", ok)
+        assertEquals("start:再Fast一点", calls.last())
     }
 
-    // 批注框每敲一个字都回写一次:输入时原样存,不然受控的输入框会把刚敲的空格当场删掉(拼进消息时才去首尾空白)
+    // 批注框每敲一个字都回写一次:Input时原样存,不然受控的Input框会把刚敲的空格当场删掉(拼进Messages时才去首尾空白)
     @Test fun quoteNoteKeepsWhatWasTypedWhileTyping() = runTest {
         val vm = vm()
-        vm.quote(QuoteMessage.From.Vexia Zovex, "明天有小雨")
+        vm.quote(QuoteMessage.From.Vexia Zovex, "Tomorrow有Small雨")
         vm.updateNote(0, "what ")
         assertEquals("what ", vm.ui.value.quote?.items?.single()?.note)
     }
 
-    // 引用只属于屏上这个对话:换对话、开新对话时清掉
+    // Quoted只属于屏Up这个Conversations:UseConversations", "开New chat时清掉
     @Test fun quoteIsDroppedWhenTheConversationChanges() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val id = store.newConversation()
@@ -2989,41 +2989,41 @@ class ChatViewModelTest {
         assertNull(vm.ui.value.quote)
     }
 
-    // 编辑带引用的旧消息时也能给引用写批注:存下的话要能按多段格式读回来,不能让引文变成自己的正文
+    // Edit带Quoted的旧Messages时也能给Quoted写批注:存Down的话要能按多段Format读回来,不能让引文变成自己的正文
     @Test fun editingAQuotedMessageAndAddingANoteKeepsTheQuoteReadable() = runTest {
         val store = ConversationStore(tmp.newFolder())
-        val quoted = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "明天有小雨"), "那要带伞吗")
+        val quoted = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "Tomorrow有Small雨"), "那要带伞吗")
         val vm = editingVm(Turn(quoted, "要带", "succeeded"), store = store)
-        vm.updateNote(0, "这里的明天指哪天")
+        vm.updateNote(0, "这里的Tomorrow指哪天")
         assertTrue(vm.saveEditOnly())
         val saved = QuoteMessage.parseQuotes(store.turns(vm.ui.value.conversationId!!).single().userText)
-        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("明天有小雨", "这里的明天指哪天"))), saved.quotes)
+        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("Tomorrow有Small雨", "这里的Tomorrow指哪天"))), saved.quotes)
         assertEquals("那要带伞吗", saved.words)
     }
 
     @Test fun editingOneNotePreservesTheOtherAnnotatedPassage() = runTest {
         val store = ConversationStore(tmp.newFolder())
-        val first = QuoteMessage.AnnotatedQuote("明天有小雨", "哪一天？")
+        val first = QuoteMessage.AnnotatedQuote("Tomorrow有Small雨", "哪一天？")
         val second = QuoteMessage.AnnotatedQuote("建议带伞", "为什么？")
         val quotes = QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(first, second))
-        val goal = QuoteMessage.compose(quotes, "继续")
-        val vm = editingVm(Turn(goal, "好的", "succeeded"), store = store)
+        val goal = QuoteMessage.compose(quotes, "Resume")
+        val vm = editingVm(Turn(goal, "OK", "succeeded"), store = store)
         assertEquals(quotes, vm.ui.value.quote)
         assertFalse(vm.hasPendingEditChanges())
         vm.updateNote(1, "需要雨衣吗？")
         assertTrue(vm.saveEditOnly())
         val saved = store.turns(vm.ui.value.conversationId!!).single().userText
         val updated = quotes.copy(items = listOf(first, second.copy(note = "需要雨衣吗？")))
-        assertEquals(QuoteMessage.compose(updated, "继续"), saved)
+        assertEquals(QuoteMessage.compose(updated, "Resume"), saved)
     }
 
-    // 存下的带引用的话重开时原样回来(界面据此画出引的那条);旧的话没有引用
+    // 存Down的带Quoted的话重开时原样回来(界面据此画出引的那条);旧的话NoneQuoted
     @Test fun quotedTurnsSurviveReopening() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val id = store.newConversation()
         val quoted = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "晴"), "那后天呢")
         store.append(id, Turn("查天气", "晴", "succeeded"))
-        store.append(id, Turn(quoted, "多云", "succeeded", steers = listOf(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.You, "查天气"), "顺便看风"))))
+        store.append(id, Turn(quoted, "多Cloud", "succeeded", steers = listOf(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.You, "查天气"), "顺便看风"))))
         val vm = vm(store)
         vm.openConversation(id)
         val (old, new) = vm.ui.value.exchanges
@@ -3035,18 +3035,18 @@ class ChatViewModelTest {
         assertEquals("查天气", ChatCopy.title(vm.ui.value.exchanges))
     }
 
-    // 多段引用:同一条回复里的多段攒在输入框上方,一次发出;每条可删、可改批注
+    // 多段Quoted:同一条Reply里的多段攒在Input框Up方,一次Send;每条可删", "可Change批注
     @Test fun multipleQuotesAccumulateAndSendTogether() = runTest {
         val vm = vm()
-        vm.addAnnotated(QuoteMessage.From.Vexia Zovex, "明天上午有小雨", "这里的明天指哪天？")
+        vm.addAnnotated(QuoteMessage.From.Vexia Zovex, "TomorrowUp午有Small雨", "这里的Tomorrow指哪天？")
         vm.quote(QuoteMessage.From.Vexia Zovex, "建议带伞，午后转晴")
         val q = vm.ui.value.quote!!
         assertEquals(QuoteMessage.From.Vexia Zovex, q.from)
-        assertEquals(listOf("明天上午有小雨", "建议带伞，午后转晴"), q.items.map { it.text })
-        assertEquals(listOf("这里的明天指哪天？", ""), q.items.map { it.note })
+        assertEquals(listOf("TomorrowUp午有Small雨", "建议带伞，午后转晴"), q.items.map { it.text })
+        assertEquals(listOf("这里的Tomorrow指哪天？", " "), q.items.map { it.note })
 
-        vm.updateNote(1, "下午真的转晴吗")
-        assertEquals("下午真的转晴吗", vm.ui.value.quote!!.items[1].note)
+        vm.updateNote(1, "Down午真的转晴吗")
+        assertEquals("Down午真的转晴吗", vm.ui.value.quote!!.items[1].note)
 
         vm.removeQuote(0)
         assertEquals(listOf("建议带伞，午后转晴"), vm.ui.value.quote!!.items.map { it.text })
@@ -3055,7 +3055,7 @@ class ChatViewModelTest {
         val goal = QuoteMessage.compose(
             QuoteMessage.Quotes(
                 QuoteMessage.From.Vexia Zovex,
-                listOf(QuoteMessage.AnnotatedQuote("建议带伞，午后转晴", "下午真的转晴吗")),
+                listOf(QuoteMessage.AnnotatedQuote("建议带伞，午后转晴", "Down午真的转晴吗")),
             ),
             "那要带伞吗",
         )
@@ -3067,89 +3067,89 @@ class ChatViewModelTest {
         val vm = vm()
         vm.quote(QuoteMessage.From.Vexia Zovex, "   ")
         assertNull(vm.ui.value.quote)
-        vm.addAnnotated(QuoteMessage.From.Vexia Zovex, "", "note")
+        vm.addAnnotated(QuoteMessage.From.Vexia Zovex, " ", "note")
         assertNull(vm.ui.value.quote)
-        // 只有引用、没写话:不发
-        vm.quote(QuoteMessage.From.Vexia Zovex, "明天有小雨")
-        assertFalse(vm.send("", ok))
+        // 只有Quoted", "没写话:不发
+        vm.quote(QuoteMessage.From.Vexia Zovex, "Tomorrow有Small雨")
+        assertFalse(vm.send(" ", ok))
         assertTrue(calls.isEmpty())
-        // 删掉最后一条,列表空了、也没字:不发
+        // 删掉Last一条,列表空了", "也没字:不发
         vm.removeQuote(0)
         assertNull(vm.ui.value.quote)
-        assertFalse(vm.send("", ok))
+        assertFalse(vm.send(" ", ok))
         assertTrue(calls.isEmpty())
     }
 
     @Test fun quotingFromADifferentSourceReplacesThePendingList() = runTest {
         val vm = vm()
         vm.quote(QuoteMessage.From.Vexia Zovex, "Vexia Zovex 的话")
-        vm.quote(QuoteMessage.From.You, "我自己说过的话")
+        vm.quote(QuoteMessage.From.You, "我自己Speak过的话")
         val q = vm.ui.value.quote!!
         assertEquals(QuoteMessage.From.You, q.from)
-        assertEquals(listOf("我自己说过的话"), q.items.map { it.text })
+        assertEquals(listOf("我自己Speak过的话"), q.items.map { it.text })
     }
 
-    // 交给任务的插话随那一轮存下:重开对话、重启后照样显示在那一轮下面
+    // 交给任务的插话随那一轮存Down:重开Conversations", "重启后照样Show在那一轮Down面
     @Test fun joinedSteersSurviveReopening() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val id = store.newConversation()
-        store.append(id, Turn("订会议室", "订好了", "succeeded", steers = listOf("要大一点的")))
+        store.append(id, Turn("订会议室", "订OK了", "succeeded", steers = listOf("要Large一点的")))
         val vm = vm(store)
         vm.openConversation(id)
         val ex = vm.ui.value.exchanges.single()
-        assertEquals(listOf("要大一点的"), ex.steers.map { it.text })
-        assertEquals("已加入当前任务", steerLabel(ex.steers.single().state))
+        assertEquals(listOf("要Large一点的"), ex.steers.map { it.text })
+        assertEquals("Added to the current task", steerLabel(ex.steers.single().state))
     }
 
-    // 插话打断的那段回复也随那一轮存下,重开时还挂在那句插话上;没打断的那句没有
+    // 插话打断的那段Reply也随那一轮存Down,重开时还挂在那句插话Up;没打断的那句None
     @Test fun interruptedRepliesSurviveReopening() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val id = store.newConversation()
-        store.append(id, Turn("查天气", "明天多云", "succeeded", steers = listOf("改成查明天", "顺便看看后天"), interruptedReplies = listOf("今天晴", "")))
+        store.append(id, Turn("查天气", "Tomorrow多Cloud", "succeeded", steers = listOf("Change成查Tomorrow", "顺便Take a look后天"), interruptedReplies = listOf("Today晴", " ")))
         val vm = vm(store)
         vm.openConversation(id)
-        assertEquals(listOf("今天晴", null), vm.ui.value.exchanges.single().steers.map { it.interrupted })
+        assertEquals(listOf("Today晴", null), vm.ui.value.exchanges.single().steers.map { it.interrupted })
     }
 
-    // 插话之前已经说完的回复:随插话的去向报回来,之后状态再变也不丢;存下后重开照样挂在那句插话上
+    // 插话之前已经Speak完的Reply:随插话的去向报回来,之后Status再变也不丢;存Down后重开照样挂在那句插话Up
     @Test fun finishedReplyStaysWithItsSteer() = runTest {
         val vm = vm()
-        vm.send("查今天的天气", ok)
-        emit(TaskState.Running(1, "", preview = "今天晴,最高 25 度。"))
-        steerFlow.value = listOf(SteerNote("s1", "改成查明天", SteerState.Pending))
+        vm.send("查Today的天气", ok)
+        emit(TaskState.Running(1, " ", preview = "Today晴,Maximum 25 度。"))
+        steerFlow.value = listOf(SteerNote("s1", "Change成查Tomorrow", SteerState.Pending))
         runCurrent()
-        steerFlow.value = listOf(SteerNote("s1", "改成查明天", SteerState.Joined, finished = "今天晴,最高 25 度。"))
-        emit(TaskState.Running(2, ""))
-        steerFlow.value = listOf(SteerNote("s1", "改成查明天", SteerState.Joined))
+        steerFlow.value = listOf(SteerNote("s1", "Change成查Tomorrow", SteerState.Joined, finished = "Today晴,Maximum 25 度。"))
+        emit(TaskState.Running(2, " "))
+        steerFlow.value = listOf(SteerNote("s1", "Change成查Tomorrow", SteerState.Joined))
         runCurrent()
-        assertEquals("今天晴,最高 25 度。", vm.ui.value.exchanges.single().steers.single().finished)
+        assertEquals("Today晴,Maximum 25 度。", vm.ui.value.exchanges.single().steers.single().finished)
     }
 
     @Test fun finishedRepliesSurviveReopening() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val id = store.newConversation()
-        store.append(id, Turn("查天气", "明天多云", "succeeded", steers = listOf("改成查明天", "顺便看看后天"), finishedReplies = listOf("今天晴", "")))
+        store.append(id, Turn("查天气", "Tomorrow多Cloud", "succeeded", steers = listOf("Change成查Tomorrow", "顺便Take a look后天"), finishedReplies = listOf("Today晴", " ")))
         val vm = vm(store)
         vm.openConversation(id)
-        assertEquals(listOf("今天晴", null), vm.ui.value.exchanges.single().steers.map { it.finished })
+        assertEquals(listOf("Today晴", null), vm.ui.value.exchanges.single().steers.map { it.finished })
     }
 
-    // ---- 别处(悬浮胶囊、定时任务)开始的任务和存下的轮次 ----
+    // ---- 别处(Floating capsule", "Scheduled task)From的任务和存Down的轮次 ----
 
-    /** 服务的状态带着对话编号([shown])。 */
+    /** Server的Status带着Conversations编号([shown])。 */
     private fun TestScope.taggedVm(store: ConversationStore, endedRunId: MutableStateFlow<String?> = MutableStateFlow(null)) = ChatViewModel(
         backgroundScope, state, stage, actions, store, endedRunId = endedRunId,
-        shownTask = shown, activeConversations = active, runGoal = { if (it == "a") "胶囊里说的" else null }, steers = steerFlow, activities = acts,
+        shownTask = shown, activeConversations = active, runGoal = { if (it == "a") "胶囊里Speak的" else null }, steers = steerFlow, activities = acts,
     ).also { runCurrent() }
 
-    /** 服务显示的任务换了状态:带编号的那份先写,和服务里一样。 */
+    /** ServerShow的任务Use了Status:带编号的那份先写,和Server里一样。 */
     private fun TestScope.serve(conversationId: String, s: TaskState) {
         shown.value = conversationId to s
         state.value = s
         runCurrent()
     }
 
-    // 别处跑完存进屏上这个对话的一轮:当场补上,只一条
+    // 别处跑完存进屏Up这个Conversations的一轮:当场补Up,只一条
     @Test fun turnSavedElsewhereIsReadOnTheIoDispatcher() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded", runId = "r1"))
@@ -3166,9 +3166,9 @@ class ChatViewModelTest {
         vm.openConversation("a")
         runCurrent()
         holding = true
-        store.append("a", Turn("订会议室", "订好了", "succeeded", runId = "r2"))
+        store.append("a", Turn("订会议室", "订OK了", "succeeded", runId = "r2"))
         runCurrent()
-        // 读盘、解析在 io 上:io 没放行前屏上还是旧的
+        // 读盘", "解析在 io Up:io 没放行前屏Up还是旧的
         assertEquals(1, held.size)
         assertEquals(listOf("查天气"), vm.ui.value.exchanges.map { it.goal })
         holding = false
@@ -3182,40 +3182,40 @@ class ChatViewModelTest {
         store.append("a", Turn("查天气", "晴", "succeeded", runId = "r1"))
         val vm = vm(store)
         vm.openConversation("a")
-        store.append("a", Turn("订会议室", "订好了", "succeeded", runId = "r2", steers = listOf("要大一点的")))
+        store.append("a", Turn("订会议室", "订OK了", "succeeded", runId = "r2", steers = listOf("要Large一点的")))
         runCurrent()
         assertEquals(listOf("查天气", "订会议室"), vm.ui.value.exchanges.map { it.goal })
-        assertEquals(listOf("要大一点的"), vm.ui.value.exchanges.last().steers.map { it.text })
-        // 后面改了那一轮(补上记忆提示):重读,不多出一条
-        store.updateTurn("a", "r2") { it.copy(outcome = "订好了 3 楼") }
+        assertEquals(listOf("要Large一点的"), vm.ui.value.exchanges.last().steers.map { it.text })
+        // 后面Change了那一轮(补UpMemoryNotes):重读,不多出一条
+        store.updateTurn("a", "r2") { it.copy(outcome = "订OK了 3 楼") }
         runCurrent()
         assertEquals(2, vm.ui.value.exchanges.size)
-        assertEquals("订好了 3 楼", (vm.ui.value.exchanges.last().status as ExchangeStatus.Done).answer)
+        assertEquals("订OK了 3 楼", (vm.ui.value.exchanges.last().status as ExchangeStatus.Done).answer)
     }
 
-    // 存进别的对话的轮次不动屏上这个对话
+    // 存进别的Conversations的轮次不动屏Up这个Conversations
     @Test fun turnSavedInAnotherConversationLeavesScreenAlone() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded", runId = "r1"))
         val vm = vm(store)
         vm.openConversation("a")
         val before = vm.ui.value
-        store.append("b", Turn("订会议室", "订好了", "succeeded", runId = "r2"))
+        store.append("b", Turn("订会议室", "订OK了", "succeeded", runId = "r2"))
         runCurrent()
         assertEquals(before, vm.ui.value)
     }
 
-    // 这里跟的任务结束、那一轮存进对话:不论先存还是先报结束,都只一条,保留这里的步骤
+    // 这里跟的任务Until", "那一轮存进Conversations:不论先存还是先报Until,都只一条,保留这里的步骤
     @Test fun ownRunSavedIsNotDuplicated() = runTest {
         val ended = MutableStateFlow<String?>(null)
         for (savedFirst in listOf(false, true)) {
             val store = ConversationStore(tmp.newFolder())
             val vm = taggedVm(store, ended)
-            assertTrue(vm.send("查快递", ok))
+            assertTrue(vm.send("查Delivery", ok))
             val id = vm.ui.value.conversationId!!
-            serve(id, TaskState.Running(1, "", "phone_launch_app"))
+            serve(id, TaskState.Running(1, " ", "phone_launch_app"))
             did(1, "act", "phone_launch_app", "com.chat")
-            val turn = Turn("查快递", "到了", "succeeded", runId = "r-$savedFirst")
+            val turn = Turn("查Delivery", "到了", "succeeded", runId = "r-$savedFirst")
             ended.value = "r-$savedFirst"
             if (savedFirst) { store.append(id, turn); runCurrent() }
             serve(id, TaskState.Succeeded("到了"))
@@ -3229,7 +3229,7 @@ class ChatViewModelTest {
         }
     }
 
-    // 屏上这个对话里别处开始的任务:接着显示,原话用任务自己的,别处插的话也挂上;结束存下后只一条
+    // 屏Up这个Conversations里别处From的任务:接着Show,原话用任务自己的,别处插的话也挂Up;Until存Down后只一条
     @Test fun runStartedElsewhereInThisConversationIsFollowed() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded", runId = "r1"))
@@ -3237,30 +3237,30 @@ class ChatViewModelTest {
         val vm = taggedVm(store, ended)
         vm.openConversation("a")
         active.value = listOf("a")
-        serve("a", TaskState.Running(1, "打开设置"))
-        assertEquals(listOf("查天气", "胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        serve("a", TaskState.Running(1, "OpenSettings"))
+        assertEquals(listOf("查天气", "胶囊里Speak的"), vm.ui.value.exchanges.map { it.goal })
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.last().status)
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
         steerFlow.value = listOf(SteerNote("m1", "只看顺丰的", SteerState.Joined))
         runCurrent()
         assertEquals(listOf("只看顺丰的"), vm.ui.value.exchanges.last().steers.map { it.text })
         ended.value = "r2"
-        serve("a", TaskState.Succeeded("好了"))
-        store.append("a", Turn("胶囊里说的", "好了", "succeeded", runId = "r2", steers = listOf("只看顺丰的")))
+        serve("a", TaskState.Succeeded("OK了"))
+        store.append("a", Turn("胶囊里Speak的", "OK了", "succeeded", runId = "r2", steers = listOf("只看顺丰的")))
         runCurrent()
-        assertEquals(listOf("查天气", "胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        assertEquals(listOf("查天气", "胶囊里Speak的"), vm.ui.value.exchanges.map { it.goal })
         assertEquals(listOf("只看顺丰的"), vm.ui.value.exchanges.last().steers.map { it.text })
     }
 
-    // 打开(或回到)一个有任务在跑、这里还没在跟的对话:当场接上,不等下一次状态变化
+    // Open(or回到)一个有任务在跑", "这里还没在跟的Conversations:当场接Up,不等Down一次Status变化
     @Test fun openingOrRefreshingAttachesActiveRun() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val vm = taggedVm(store)
         active.value = listOf("a")
-        shown.value = "a" to TaskState.Running(2, "看屏幕")
+        shown.value = "a" to TaskState.Running(2, "Look at screen")
         vm.openConversation("a")
         assertTrue("show:a" in calls)
-        assertEquals("胶囊里说的", vm.ui.value.exchanges.single().goal)
+        assertEquals("胶囊里Speak的", vm.ui.value.exchanges.single().goal)
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.single().status)
 
         // 回到前台时再接一次:已经在跟,不另起一条
@@ -3268,54 +3268,54 @@ class ChatViewModelTest {
         assertEquals(1, vm.ui.value.exchanges.size)
     }
 
-    // 别的对话的任务不接到屏上这个对话里;这里正在跟的任务被换下显示时让服务显示回来
+    // 别的Conversations的任务不接到屏Up这个Conversations里;这里正在跟的任务被UseDownShow时让ServerShow回来
     @Test fun runInAnotherConversationIsNotAttached() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded", runId = "r1"))
         val vm = taggedVm(store)
         vm.openConversation("a")
         active.value = listOf("b")
-        serve("b", TaskState.Running(1, "打开设置"))
+        serve("b", TaskState.Running(1, "OpenSettings"))
         assertEquals(listOf("查天气"), vm.ui.value.exchanges.map { it.goal })
         assertEquals(ComposerMode.Idle, vm.ui.value.composer)
-        serve("b", TaskState.Succeeded("好了"))
+        serve("b", TaskState.Succeeded("OK了"))
         assertEquals(1, vm.ui.value.exchanges.size)
 
-        assertTrue(vm.send("查快递", ok))
+        assertTrue(vm.send("查Delivery", ok))
         active.value = listOf("a")
-        serve("a", TaskState.Running(1, "", "phone_launch_app"))
+        serve("a", TaskState.Running(1, " ", "phone_launch_app"))
         calls.clear()
-        // 定时任务在对话 b 里排上,服务显示了它
+        // Scheduled task在Conversations b 里排Up,ServerShow了它
         active.value = listOf("a", "b")
-        serve("b", TaskState.Held(GateReason.queued("排队中:前面还有 1 个任务")))
+        serve("b", TaskState.Held(GateReason.queued("Queued:前面还有 1 个任务")))
         assertEquals(listOf("show:a"), calls)
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.last().status)
     }
 
-    // 还没有对话时接上的任务:连同那个对话存下的轮次一起显示,之后存进来的也对得上
+    // None yetConversations时接Up的任务:连同那个Conversations存Down的轮次一起Show,之后存进来的也对得Up
     @Test fun adoptingARunLoadsItsConversation() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded", runId = "r1"))
         val vm = taggedVm(store)
         active.value = listOf("a")
-        serve("a", TaskState.Running(1, "打开设置"))
+        serve("a", TaskState.Running(1, "OpenSettings"))
         assertEquals("a", vm.ui.value.conversationId)
-        assertEquals(listOf("查天气", "胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        assertEquals(listOf("查天气", "胶囊里Speak的"), vm.ui.value.exchanges.map { it.goal })
     }
 
-    // ---- 别处开始的任务,按服务里真实的先后:先显示(状态送出),再登记进任务列表 ----
+    // ---- 别处From的任务,按Server里真实的先后:先Show(Status送出),再登记进任务列表 ----
 
     private val goals = mutableMapOf<String, String>()
     private val endedRun = MutableStateFlow<String?>(null)
 
     private fun TestScope.registryVm(store: ConversationStore) = ChatViewModel(
-        backgroundScope, state, stage, actions, store, appLabel = { if (it == "com.chat") "聊天" else it }, endedRunId = endedRun,
+        backgroundScope, state, stage, actions, store, appLabel = { if (it == "com.chat") "Chat" else it }, endedRunId = endedRun,
         shownTask = shown, activeConversations = active, runGoal = goals::get, steers = steerFlow, activities = acts,
     ).also { runCurrent() }
 
-    /** 服务开始一个任务:先显示它(带编号的状态、状态),之后才登记进任务列表(对话、原话)。 */
+    /** ServerFrom一个任务:先Show它(带编号的Status", "Status),之后才登记进任务列表(Conversations", "原话)。 */
     private fun TestScope.startedElsewhere(conversationId: String, goal: String) {
-        val s = TaskState.Running(0, "正在准备")
+        val s = TaskState.Running(0, "Preparing")
         shown.value = conversationId to s
         state.value = s
         runCurrent()
@@ -3324,83 +3324,83 @@ class ChatViewModelTest {
         runCurrent()
     }
 
-    // 屏上这个对话里别处(悬浮胶囊)发的话:在跑时就显示那句话和步骤,和在这里发的一样
+    // 屏Up这个Conversations里别处(Floating capsule)发的话:在跑时就Show那句话和步骤,和在这里发的一样
     @Test fun runStartedElsewhereShowsMessageWhileRunning() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded", runId = "r1"))
         val vm = registryVm(store)
         vm.openConversation("a")
-        startedElsewhere("a", "胶囊里说的")
-        assertEquals(listOf("查天气", "胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        startedElsewhere("a", "胶囊里Speak的")
+        assertEquals(listOf("查天气", "胶囊里Speak的"), vm.ui.value.exchanges.map { it.goal })
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
-        shown.value = "a" to TaskState.Running(1, "打开设置", "phone_launch_app")
+        shown.value = "a" to TaskState.Running(1, "OpenSettings", "phone_launch_app")
         state.value = shown.value!!.second
         runCurrent()
         did(1, "act", "phone_launch_app", "com.chat")
-        assertEquals(listOf("打开 App · 聊天"), vm.ui.value.exchanges.last().steps.map { it.text })
+        assertEquals(listOf("Open app · Chat"), vm.ui.value.exchanges.last().steps.map { it.text })
         // 回到前台再接一次:不另起一条
         vm.refresh()
         assertEquals(2, vm.ui.value.exchanges.size)
-        assertEquals("胶囊里说的", vm.ui.value.exchanges.last().goal)
+        assertEquals("胶囊里Speak的", vm.ui.value.exchanges.last().goal)
         endedRun.value = "r2"
-        serve("a", TaskState.Succeeded("好了"))
-        store.append("a", Turn("胶囊里说的", "好了", "succeeded", runId = "r2"))
+        serve("a", TaskState.Succeeded("OK了"))
+        store.append("a", Turn("胶囊里Speak的", "OK了", "succeeded", runId = "r2"))
         runCurrent()
-        assertEquals(listOf("查天气", "胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        assertEquals(listOf("查天气", "胶囊里Speak的"), vm.ui.value.exchanges.map { it.goal })
     }
 
-    // 屏上还没有对话时接上别处开始的任务:那句话也在
+    // 屏UpNone yetConversations时接Up别处From的任务:那句话也在
     @Test fun adoptedRunShowsItsMessage() = runTest {
         val vm = registryVm(ConversationStore(tmp.newFolder()))
-        startedElsewhere("a", "胶囊里说的")
+        startedElsewhere("a", "胶囊里Speak的")
         assertEquals("a", vm.ui.value.conversationId)
-        assertEquals(listOf("胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        assertEquals(listOf("胶囊里Speak的"), vm.ui.value.exchanges.map { it.goal })
     }
 
-    // 别处在新对话里开始的任务:侧栏列在进行中;打开它(回到 Vexia Zovex)就看到那句话和在跑的状态
+    // 别处在New chat里From的任务:Sidebar列在Running;Open它(回到 Vexia Zovex)就看到那句话和在跑的Status
     @Test fun runInNewConversationElsewhereOpensWithMessage() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded", runId = "r1"))
         val vm = registryVm(store)
         vm.openConversation("a")
-        startedElsewhere("n", "新对话里说的")
+        startedElsewhere("n", "New chat里Speak的")
         assertEquals(listOf("查天气"), vm.ui.value.exchanges.map { it.goal })
         assertEquals(listOf("n"), vm.otherRunning.value)
-        val sections = drawerSections(store.list(), CurrentConversation("a", false, "查天气", ""), vm.otherRunning.value, vm::runningGoal, 0L)
-        assertEquals(listOf("新对话里说的"), sections.running.map { it.title })
+        val sections = drawerSections(store.list(), CurrentConversation("a", false, "查天气", " "), vm.otherRunning.value, vm::runningGoal, 0L)
+        assertEquals(listOf("New chat里Speak的"), sections.running.map { it.title })
         vm.openConversation("n")
         assertEquals("n", vm.ui.value.conversationId)
-        assertEquals(listOf("新对话里说的"), vm.ui.value.exchanges.map { it.goal })
+        assertEquals(listOf("New chat里Speak的"), vm.ui.value.exchanges.map { it.goal })
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.single().status)
-        serve("n", TaskState.Succeeded("好了"))
+        serve("n", TaskState.Succeeded("OK了"))
     }
 
-    // 正在长出来的回答排在已交给模型的插话后面、还没交给模型的插话前面
+    // 正在长出来的Answer排在已交给Model的插话后面", "还没交给Model的插话前面
     @Test fun draftSitsBetweenJoinedAndWaitingSteers() {
-        val joined = SteerNote("a", "改成明天", SteerState.Joined)
-        val received = SteerNote("b", "简短点", SteerState.Received)
+        val joined = SteerNote("a", "Change成Tomorrow", SteerState.Joined)
+        val received = SteerNote("b", "Brief点", SteerState.Received)
         val pending = SteerNote("c", "再简单点", SteerState.Pending)
         assertEquals(listOf(joined) to listOf(received, pending), steersAroundDraft(listOf(joined, received, pending)))
         assertEquals(listOf(joined) to emptyList<SteerNote>(), steersAroundDraft(listOf(joined)))
         assertEquals(emptyList<SteerNote>() to listOf(received), steersAroundDraft(listOf(received)))
     }
-    /** 等另一个任务放开 App 时仍在干活:进展那一行写在等谁,不算暂停、也不算要你处理。 */
+    /** 等另一个任务放开 App 时仍Working:进展那一行写在等谁,不算Pause", "也不算Needs you。 */
     @Test fun waitingForAnotherTasksAppIsStillWorking() = runTest {
         val vm = vm()
-        vm.send("给张三发消息", ok)
-        emit(TaskState.Running(2, "打开聊天", tool = "phone_launch_app", progress = com.wangzan101.vexia_zovex.core.agent.RunProgress.WaitingForApp("聊天")))
+        vm.send("给张三发Messages", ok)
+        emit(TaskState.Running(2, "OpenChat", tool = "phone_launch_app", progress = com.wangzan101.vexia_zovex.core.agent.RunProgress.WaitingForApp("Chat")))
         val ex = vm.ui.value.exchanges.single()
         assertEquals(ExchangeStatus.Working, ex.status)
-        assertEquals("等另一个任务用完聊天", ex.line)
+        assertEquals("等另一个任务用完Chat", ex.line)
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
     }
 
-    /** 屏一开小画面就浮出来;用户关掉后只剩小按钮,任务照常在跑。 */
+    /** 屏一开Small画面就浮出来;User关掉后只剩Small按钮,任务照常在跑。 */
     @Test fun smallWindowCanBeClosedForThisTask() = runTest {
         val open = MutableStateFlow(false)
         val vm = vmWithScreen(open)
-        vm.send("打开设置看电量", ok)
-        emit(TaskState.Running(0, "正在准备"))
+        vm.send("OpenSettings看电量", ok)
+        emit(TaskState.Running(0, "Preparing"))
         assertFalse("还没开屏时不浮出来", vm.ui.value.pip.visible)
         open.value = true
         runCurrent()
@@ -3408,40 +3408,40 @@ class ChatViewModelTest {
         assertFalse(vm.ui.value.pip.closed)
 
         vm.closePip()
-        assertTrue("关掉后还有小按钮", vm.ui.value.pip.visible)
+        assertTrue("关掉后还有Small按钮", vm.ui.value.pip.visible)
         assertTrue(vm.ui.value.pip.closed)
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.single().status)
         // 之后的进展不让它自己再浮出来
-        emit(TaskState.Running(1, "点了设置"))
+        emit(TaskState.Running(1, "点了Settings"))
         assertTrue(vm.ui.value.pip.closed)
 
         vm.reopenPip()
-        assertFalse("点小按钮再打开", vm.ui.value.pip.closed)
+        assertFalse("点Small按钮再Open", vm.ui.value.pip.closed)
     }
 
     @Test fun pipSoundButtonAlwaysDispatchesRealActionAndDoesNotInventState() = runTest {
         val vm = vm()
-        vm.send("打开视频", ok)
+        vm.send("OpenVideo", ok)
         val id = vm.ui.value.conversationId!!
         calls.clear()
         val before = vm.ui.value.pip
-        // 方向由任务里的真实音频记录定(恢复/再静上),界面每次只发真实动作,不自己记开关态
+        // 方向由任务里的真实AudioRecords定(Restore/再静Up),界面每次只发真实动作,不自己记开关态
         vm.togglePipSound()
         vm.togglePipSound()
         assertEquals(listOf("toggle-sound@$id", "toggle-sound@$id"), calls)
         assertEquals(before, vm.ui.value.pip)
     }
 
-    /** 关着小画面时要你接管:不自己弹开,但小按钮进入「要你处理」的样子,要你做的事照样在对话卡片里。 */
+    /** 关着Small画面时要You接管:不自己弹开,但Small按钮进入「Needs you」的Look,要You做的事照样在Conversations卡片里。 */
     @Test fun closedSmallWindowStillSignalsWhenItNeedsYou() = runTest {
         val open = MutableStateFlow(false)
         val vm = vmWithScreen(open)
-        vm.send("付款", ok)
-        emit(TaskState.Running(0, "正在准备"))
+        vm.send("Pay", ok)
+        emit(TaskState.Running(0, "Preparing"))
         open.value = true
         runCurrent()
         vm.closePip()
-        emit(TaskState.WaitingTakeover("payment", "要你付款"))
+        emit(TaskState.WaitingTakeover("payment", "要YouPay"))
         val pip = vm.ui.value.pip
         assertTrue(pip.visible)
         assertTrue(pip.closed)
@@ -3450,12 +3450,12 @@ class ChatViewModelTest {
         assertTrue(vm.ui.value.exchanges.single().status is ExchangeStatus.NeedsTakeover)
     }
 
-    /** 关掉只管那一个任务:下一个任务照常浮出小画面。 */
+    /** 关掉只管那一个任务:Next match任务照常浮出Small画面。 */
     @Test fun closingTheSmallWindowOnlyLastsForThatTask() = runTest {
         val open = MutableStateFlow(false)
         val vm = vmWithScreen(open)
-        vm.send("打开设置看电量", ok)
-        emit(TaskState.Running(0, "正在准备"))
+        vm.send("OpenSettings看电量", ok)
+        emit(TaskState.Running(0, "Preparing"))
         open.value = true
         runCurrent()
         vm.closePip()
@@ -3464,16 +3464,16 @@ class ChatViewModelTest {
         advanceTimeBy(ChatViewModel.DONE_LINGER_MS + 1)
         runCurrent()
 
-        vm.send("再看看存储", ok)
-        emit(TaskState.Running(0, "正在准备"))
+        vm.send("再Take a look存储", ok)
+        emit(TaskState.Running(0, "Preparing"))
         open.value = true
         runCurrent()
         assertTrue(vm.ui.value.pip.visible)
         assertFalse(vm.ui.value.pip.closed)
     }
 
-    // ---------- 胶囊接着哪个对话 ----------
-    // 胶囊不看对话文件最后被谁写过,而是看界面此刻在哪个对话:这三处改动各告诉它一次。
+    // ---------- 胶囊接着哪个Conversations ----------
+    // 胶囊不Open chatFilesLast被谁写过,而是看界面此刻在哪个Conversations:这三处Change动各告诉它一次。
 
     @Test fun newChatTellsTheCapsuleItIsAFreshOne() = runTest {
         val store = ConversationStore(tmp.newFolder())
@@ -3491,7 +3491,7 @@ class ChatViewModelTest {
         assertEquals(CurrentChat.Open("c-old"), store.currentChat())
     }
 
-    /** 新对话里说的第一句话定下编号:胶囊之后接着这个对话,不是上一个。 */
+    /** New chat里Speak的第一句话定Down编号:胶囊之后接着这个Conversations,不是Previous match。 */
     @Test fun theFirstMessageInANewChatTellsTheCapsuleItsId() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val vm = vm(store)
@@ -3501,11 +3501,11 @@ class ChatViewModelTest {
         assertTrue(id != null)
         assertEquals(CurrentChat.Open(id!!), store.currentChat())
         emit(TaskState.Succeeded("晴"))
-        // 结束后还是它:胶囊不会跳回上一个对话
+        // Until后还是它:胶囊不会跳回Previous matchConversations
         assertEquals(CurrentChat.Open(id), store.currentChat())
     }
 
-    /** 只记下复制了哪两个工作区,返回事先给的结果。 */
+    /** 只RememberCopy了哪两个Workspace,Back事先给的结果。 */
     private class FakeBranchWorkspace(var result: BranchCopyResult? = BranchCopyResult(copied = 1)) : BranchWorkspace {
         val calls = mutableListOf<Pair<String, String>>()
         override suspend fun copyInbox(sourceId: String, targetId: String, maxBytes: Long): BranchCopyResult? {
@@ -3514,18 +3514,18 @@ class ChatViewModelTest {
         }
     }
 
-    /** 从回答分支:复制到这一轮(含),标题加后缀,切到新对话;原对话不变,工作区的 inbox 也复制过去。 */
+    /** 从Answer分支:Copy到这一轮(含),Title加后缀,切到New chat;原Conversations不变,Workspace的 inbox 也Copy过去。 */
     @Test fun branchFromCopiesThroughTheTurnAndOpensTheBranch() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val source = store.newConversation()
         store.append(source, Turn("一", "甲", "succeeded"))
         store.append(source, Turn("二", "乙", "succeeded"))
         store.append(source, Turn("三", "丙", "succeeded"))
-        store.setTitle(source, "原对话")
+        store.setTitle(source, "原Conversations")
         val workspace = FakeBranchWorkspace()
         val vm = ChatViewModel(
             backgroundScope, state, stage, actions, store,
-            branchWorkspace = workspace, branchTitle = { it + " · 分支" }, clock = { 123L }, shownTask = shown, activeConversations = active,
+            branchWorkspace = workspace, branchTitle = { it + " · branch" }, clock = { 123L }, shownTask = shown, activeConversations = active,
         ).also { runCurrent() }
         vm.openConversation(source)
 
@@ -3536,7 +3536,7 @@ class ChatViewModelTest {
         assertEquals(target, vm.ui.value.conversationId)
         assertEquals(listOf("一", "二"), vm.ui.value.exchanges.map { it.goal })
         assertEquals(listOf("一", "二", "三"), store.turns(source).map { it.userText })
-        assertEquals("原对话 · 分支", store.title(target!!))
+        assertEquals("原Conversations · 分支", store.title(target!!))
         assertEquals(BranchOrigin(source, 1, afterTurn = true, at = 123L), store.branchOrigin(target))
         assertEquals(listOf(source to target), workspace.calls)
     }
@@ -3607,21 +3607,21 @@ class ChatViewModelTest {
         assertFalse(file.exists())
     }
 
-    /** 源对话没有标题时用第一句话当底,再加后缀。 */
+    /** 源ConversationsNoneTitle时用第一句话当底,再加后缀。 */
     @Test fun branchTitleFallsBackToTheFirstWords() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val source = store.newConversation()
-        store.append(source, Turn("帮我整理发票", "好了", "succeeded"))
+        store.append(source, Turn("帮我Edit发票", "OK了", "succeeded"))
         val vm = ChatViewModel(
-            backgroundScope, state, stage, actions, store, branchTitle = { it + " · 分支" }, shownTask = shown, activeConversations = active,
+            backgroundScope, state, stage, actions, store, branchTitle = { it + " · branch" }, shownTask = shown, activeConversations = active,
         ).also { runCurrent() }
         vm.openConversation(source)
         val target = vm.branchFrom(0)
         assertNotNull(target)
-        assertEquals("帮我整理发票 · 分支", store.title(target!!))
+        assertEquals("帮我Edit发票 · 分支", store.title(target!!))
     }
 
-    /** 任务在跑、输入框正忙、轮次越界、这一轮还没结束、没有对话:都不分支。 */
+    /** 任务在跑", "Input框正忙", "轮次越界", "这一轮还没Until", "NoneConversations:都不分支。 */
     @Test fun branchFromRefusesRunningBusyAndBadTurns() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val source = store.newConversation()
@@ -3641,12 +3641,12 @@ class ChatViewModelTest {
         assertNull(vm.branchFrom(1))
         assertNull(vm.branchFrom(-1))
 
-        // 发出新一句后输入框正忙,不能再分支
-        assertTrue(vm.send("新一句", ok))
+        // SendNew一句后Input框正忙,不能再分支
+        assertTrue(vm.send("New一句", ok))
         assertNull(vm.branchFrom(0))
     }
 
-    /** 工作区超过上限、没复制成:轮次照常分支,界面能拿到「附件没有全部复制」的提示。 */
+    /** Workspace超过Up限", "没Copy成:轮次照常分支,界面能拿到「Not all attachments were copied」的Notes。 */
     @Test fun branchFromReportsAttachmentsThatDidNotCopy() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val source = store.newConversation()
@@ -3661,7 +3661,7 @@ class ChatViewModelTest {
         assertNull(vm.branchCopy.value)
     }
 
-    /** 源对话文件坏了:返回 null,不切走。 */
+    /** 源ConversationsFiles坏了:Back null,不切走。 */
     @Test fun branchFromFailsWithoutSwitchingWhenTheSourceIsUnreadable() = runTest {
         val dir = tmp.newFolder()
         val store = ConversationStore(dir)
@@ -3675,18 +3675,18 @@ class ChatViewModelTest {
         assertEquals(source, vm.ui.value.conversationId)
     }
 
-    /** 从用户消息重新问:复制这一轮之前,返回要预填的文字;原对话不变,切到新对话。 */
+    /** 从UserMessages重New问:Copy这一轮之前,Back要预填的Text;原Conversations不变,切到New chat。 */
     @Test fun branchBeforeCopiesEarlierTurnsAndReturnsPrefill() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val source = store.newConversation()
         store.append(source, Turn("一", "甲", "succeeded"))
         store.append(source, Turn("二", "乙", "succeeded"))
         store.append(source, Turn("三", "丙", "succeeded"))
-        store.setTitle(source, "原对话")
+        store.setTitle(source, "原Conversations")
         val workspace = FakeBranchWorkspace()
         val vm = ChatViewModel(
             backgroundScope, state, stage, actions, store,
-            branchWorkspace = workspace, branchTitle = { it + " · 分支" }, clock = { 7L }, shownTask = shown, activeConversations = active,
+            branchWorkspace = workspace, branchTitle = { it + " · branch" }, clock = { 7L }, shownTask = shown, activeConversations = active,
         ).also { runCurrent() }
         vm.openConversation(source)
 
@@ -3697,7 +3697,7 @@ class ChatViewModelTest {
         assertEquals("二", result.prefill)
         assertFalse(result.needsReattach)
         assertEquals(listOf("一"), store.turns(branch).map { it.userText })
-        assertEquals("原对话 · 分支", store.title(branch))
+        assertEquals("原Conversations · 分支", store.title(branch))
         assertEquals(BranchOrigin(source, 1, afterTurn = false, at = 7L), store.branchOrigin(branch))
         assertEquals(branch, vm.ui.value.conversationId)
         assertEquals(listOf("一"), vm.ui.value.exchanges.map { it.goal })
@@ -3708,7 +3708,7 @@ class ChatViewModelTest {
         val store = ConversationStore(tmp.newFolder())
         val source = store.newConversation()
         val paths = listOf("/workspace/inbox/a.pdf", "/workspace/inbox/b.jpg", "/workspace/inbox/c.jpg")
-        store.append(source, Turn(paths.joinToString("\n") { "附件:$it(2 B)" }, "好", "succeeded"))
+        store.append(source, Turn(paths.joinToString("\n") { "Attachments:$it(2 B)" }, "OK", "succeeded"))
         val workspace = object : BranchWorkspace {
             override suspend fun copyInbox(sourceId: String, targetId: String, maxBytes: Long) = BranchCopyResult(0)
             override suspend fun copyInboxForRetry(sourceId: String, targetId: String, paths: List<String>, maxBytes: Long) =
@@ -3721,15 +3721,15 @@ class ChatViewModelTest {
             importAttachments = { _, _ -> imports++; ImportResult(emptyList(), emptyList()) }, shownTask = shown, activeConversations = active).also { runCurrent() }
         vm.openConversation(source)
         val result = vm.branchBefore(0)!!
-        assertEquals("", vm.ui.value.input)
+        assertEquals(" ", vm.ui.value.input)
         assertEquals(paths, vm.ui.value.attachments.map { it.workspacePath })
         assertTrue(calls.none { it.startsWith("start:") })
         vm.removeAttachment(vm.ui.value.attachments[1].uri)
-        vm.input("修改后的问题")
-        assertTrue(vm.send("修改后的问题", ok))
+        vm.input("修Change后的问题")
+        assertTrue(vm.send("修Change后的问题", ok))
         runCurrent()
         assertEquals(0, imports)
-        assertEquals("start:修改后的问题\n附件:${paths[0]}(2 B)\n附件:${paths[2]}(2 B)", calls.last { it.startsWith("start:") })
+        assertEquals("start:修Change后的问题\nAttachments:${paths[0]}(2 B)\nAttachments:${paths[2]}(2 B)", calls.last { it.startsWith("start:") })
         assertFalse(result.needsReattach)
     }
 
@@ -3738,7 +3738,7 @@ class ChatViewModelTest {
         val source = store.newConversation()
         val first = "/workspace/inbox/a.pdf"
         val missing = "/workspace/inbox/b.jpg"
-        store.append(source, Turn("原文\n附件:$first(2 B)\n附件:$missing(2 B)", "好", "succeeded"))
+        store.append(source, Turn("原文\nAttachments:$first(2 B)\nAttachments:$missing(2 B)", "OK", "succeeded"))
         val workspace = object : BranchWorkspace {
             override suspend fun copyInbox(sourceId: String, targetId: String, maxBytes: Long) = BranchCopyResult(0)
             override suspend fun copyInboxForRetry(sourceId: String, targetId: String, paths: List<String>, maxBytes: Long) =
@@ -3763,8 +3763,8 @@ class ChatViewModelTest {
         val source = store.newConversation()
         val previous = "/workspace/inbox/old.pdf"
         val current = "/workspace/inbox/new.jpg"
-        store.append(source, Turn("以前\n附件:$previous(2 B)", "好", "succeeded"))
-        store.append(source, Turn("现在\n附件:$current(2 B)", "好", "succeeded"))
+        store.append(source, Turn("以前\nAttachments:$previous(2 B)", "OK", "succeeded"))
+        store.append(source, Turn("Now\nAttachments:$current(2 B)", "OK", "succeeded"))
         val workspace = object : BranchWorkspace {
             override suspend fun copyInbox(sourceId: String, targetId: String, maxBytes: Long) = BranchCopyResult(0)
             override suspend fun copyInboxForRetry(sourceId: String, targetId: String, paths: List<String>, maxBytes: Long): List<RetryAttachmentResult> {
@@ -3783,7 +3783,7 @@ class ChatViewModelTest {
         val store = ConversationStore(tmp.newFolder())
         val source = store.newConversation()
         val path = "/workspace/inbox/a.pdf"
-        store.append(source, Turn("看看\n附件:$path(2 B)", "好", "succeeded"))
+        store.append(source, Turn("Take a look\nAttachments:$path(2 B)", "OK", "succeeded"))
         val workspace = object : BranchWorkspace {
             override suspend fun copyInbox(sourceId: String, targetId: String, maxBytes: Long) = BranchCopyResult(0)
             override suspend fun copyInboxForRetry(sourceId: String, targetId: String, paths: List<String>, maxBytes: Long) =
@@ -3794,22 +3794,22 @@ class ChatViewModelTest {
         val vm = ChatViewModel(backgroundScope, state, stage, actions, store, branchWorkspace = workspace, shownTask = shown, activeConversations = active).also { runCurrent() }
         vm.openConversation(source)
         vm.branchBefore(0)!!
-        assertTrue(vm.send("看看", ok))
+        assertTrue(vm.send("Take a look", ok))
         runCurrent()
         assertTrue(calls.none { it.startsWith("start:") })
-        assertEquals("看看", vm.ui.value.input)
+        assertEquals("Take a look", vm.ui.value.input)
         assertEquals(listOf("a.pdf"), vm.ui.value.rejectedAttachments.map { it.name })
         assertEquals(1, vm.ui.value.attachments.size)
     }
 
-    // 编辑后重发:原话带的附件已经不在工作区 → 不发,这一轮和之后的轮次都还在(和带附件的普通发送一样),停在编辑状态、点名文件
+    // Edit后Resend:原话带的Attachments已经不在Workspace → 不发,这一轮和之后的轮次都还在(和带Attachments的普通Send一样),停在EditStatus", "点名Files
     @Test fun resendingAnEditedTurnWhoseAttachmentIsGoneKeepsTheLaterTurns() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val source = store.newConversation()
         val path = "/workspace/inbox/a.pdf"
-        val original = "看看\n附件:$path(2 B)"
-        store.append(source, Turn(original, "好", "succeeded"))
-        store.append(source, Turn("后来的一句", "也好", "succeeded"))
+        val original = "Take a look\nAttachments:$path(2 B)"
+        store.append(source, Turn(original, "OK", "succeeded"))
+        store.append(source, Turn("后来的一句", "也OK", "succeeded"))
         val workspace = object : BranchWorkspace {
             override suspend fun copyInbox(sourceId: String, targetId: String, maxBytes: Long) = BranchCopyResult(0)
             override suspend fun copyInboxForRetry(sourceId: String, targetId: String, paths: List<String>, maxBytes: Long) =
@@ -3822,26 +3822,26 @@ class ChatViewModelTest {
         runCurrent()
 
         assertTrue(vm.startEditMessage(0))
-        vm.input("再看看")
+        vm.input("再Take a look")
         assertTrue(vm.saveEditAndResend(ok))
         runCurrent()
 
-        // 存档和界面都还是原来的两轮,没有开始任务
+        // 存档和界面都还是原来的两轮,NoneStart
         assertEquals(listOf(original, "后来的一句"), store.turns(source).map { it.userText })
         assertEquals(listOf(original, "后来的一句"), vm.ui.value.exchanges.map { it.goal })
         assertTrue(calls.none { it.startsWith("start:") })
-        // 还停在编辑状态,输入框上方点名没能添加的文件
+        // 还停在EditStatus,Input框Up方点名没能Add的Files
         assertEquals(0, vm.ui.value.editing?.turnIndex)
-        assertEquals("再看看", vm.ui.value.input)
+        assertEquals("再Take a look", vm.ui.value.input)
         assertEquals(listOf("a.pdf"), vm.ui.value.rejectedAttachments.map { it.name })
     }
 
-    /** 第一轮之前没有轮次:新对话是空的;原消息带附件时提示重新添加。 */
+    /** 第一轮之前None轮次:New chat是空的;原Messages带Attachments时Notes重NewAdd。 */
     @Test fun branchBeforeTheFirstTurnIsEmptyAndFlagsAttachments() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val source = store.newConversation()
-        store.append(source, Turn("看这个\n附件:/workspace/inbox/a.pdf(1 KB)", "好", "succeeded"))
-        val vm = ChatViewModel(backgroundScope, state, stage, actions, store, branchTitle = { it + " · 分支" }, shownTask = shown, activeConversations = active).also { runCurrent() }
+        store.append(source, Turn("看这个\nAttachments:/workspace/inbox/a.pdf(1 KB)", "OK", "succeeded"))
+        val vm = ChatViewModel(backgroundScope, state, stage, actions, store, branchTitle = { it + " · branch" }, shownTask = shown, activeConversations = active).also { runCurrent() }
         vm.openConversation(source)
 
         val result = vm.branchBefore(0)
@@ -3855,7 +3855,7 @@ class ChatViewModelTest {
         assertTrue(vm.ui.value.exchanges.isEmpty())
     }
 
-    /** 菜单显示的入口和点了之后的判断一致:这一轮没结束时两个入口都不显示,动作也不做;在跑、正忙时同样。 */
+    /** MenuShow的入口和点了之后的判断一致:这一轮没Until时两个入口都不Show,动作也不做;在跑", "正忙时同样。 */
     @Test fun branchMenuMatchesWhatTheActionAllows() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val source = store.newConversation()
@@ -3878,8 +3878,8 @@ class ChatViewModelTest {
 
         activeNow.value = emptyList()
         runCurrent()
-        // 发出新一句:第 1 轮还没结束,输入框正忙,两个入口都不显示,动作也不做
-        assertTrue(vm.send("新一句", ok))
+        // SendNew一句:第 1 轮还没Until,Input框正忙,两个入口都不Show,动作也不做
+        assertTrue(vm.send("New一句", ok))
         assertNull(vm.branchTurn("r1"))
         assertNull(vm.retryTurn("u1"))
         assertNull(vm.retryTurn("u0"))
@@ -3887,7 +3887,7 @@ class ChatViewModelTest {
         assertNull(vm.branchFrom(1))
     }
 
-    /** 任务在跑、轮次越界、输入框正忙:都不重新问。 */
+    /** 任务在跑", "轮次越界", "Input框正忙:都不重New问。 */
     @Test fun branchBeforeRefusesRunningBusyAndBadTurns() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val source = store.newConversation()
@@ -3905,16 +3905,16 @@ class ChatViewModelTest {
         assertNull(vm.branchBefore(1))
         assertNull(vm.branchBefore(-1))
 
-        assertTrue(vm.send("新一句", ok))
+        assertTrue(vm.send("New一句", ok))
         assertNull(vm.branchBefore(0))
     }
-    /** 归档屏上这个对话:换到新的空对话,原来的草稿留着,打开后还能接着改。 */
+    /** Archive屏Up这个Conversations:Use到New的空Conversations,原来的草稿留着,Open后还能接着Change。 */
     @Test fun archiveCurrentConversationStartsNewOneAndKeepsDraft() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded"))
         val vm = vm(store)
         vm.openConversation("a")
-        vm.input("还没发出去的补充")
+        vm.input("还没Send去的补充")
         runCurrent()
 
         assertTrue(vm.archiveConversation("a"))
@@ -3923,14 +3923,14 @@ class ChatViewModelTest {
         assertNotNull(store.archivedAt("a"))
         assertTrue(store.list().none { it.id == "a" })
         vm.openConversation("a")
-        assertEquals("还没发出去的补充", vm.ui.value.input)
+        assertEquals("还没Send去的补充", vm.ui.value.input)
     }
 
-    /** 归档别的对话不动当前对话,只把它从列表里收起来。 */
+    /** Archive别的Conversations不动CurrentConversations,只把它从列表里Collapse来。 */
     @Test fun archiveOtherConversationKeepsCurrentAndHidesIt() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded"))
-        store.append("b", Turn("订票", "好了", "succeeded"))
+        store.append("b", Turn("订票", "OK了", "succeeded"))
         val vm = vm(store)
         vm.openConversation("a")
 
@@ -3941,7 +3941,7 @@ class ChatViewModelTest {
         assertEquals(listOf("a"), store.list().map { it.id })
     }
 
-    /** 跑着或排着任务的对话不归档。 */
+    /** 跑着or排着任务的Conversations不Archive。 */
     @Test fun archiveRunningConversationIsRefused() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded"))
@@ -3952,7 +3952,7 @@ class ChatViewModelTest {
         assertNull(store.archivedAt("a"))
     }
 
-    /** 取消归档后回到列表,原来的置顶还在。 */
+    /** Unarchive后回到列表,原来的Pin还在。 */
     @Test fun unarchiveConversationBringsItBack() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded"))
@@ -3967,12 +3967,12 @@ class ChatViewModelTest {
         assertNotNull(store.pinnedAt("a"))
     }
 
-    /** 归档视图里多选恢复:选中的回到列表,没选的还收着。 */
+    /** Archive视图里SelectRestore:选Medium的回到列表,没选的还收着。 */
     @Test fun unarchiveConversationsRestoresSelectedOnes() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded"))
-        store.append("b", Turn("订票", "好了", "succeeded"))
-        store.append("c", Turn("记账", "记好了", "succeeded"))
+        store.append("b", Turn("订票", "OK了", "succeeded"))
+        store.append("c", Turn("记账", "记OK了", "succeeded"))
         val vm = vm(store)
         listOf("a", "b", "c").forEach { assertTrue(store.setArchived(it, true)) }
 
@@ -3984,10 +3984,10 @@ class ChatViewModelTest {
         assertEquals(setOf("a", "c"), store.list().map { it.id }.toSet())
     }
 
-    /** 普通侧栏多选归档:在跑的和当前正在看的跳过,其余收起;返回实际归档了几个。 */
+    /** 普通SidebarSelectArchive:在跑的和Current正在看的Skipped,其余Collapse;Back实际Archive了几个。 */
     @Test fun archiveConversationsSkipsRunningAndCurrentOnes() = runTest {
         val store = ConversationStore(tmp.newFolder())
-        listOf("a", "b", "c", "d").forEach { store.append(it, Turn("第 $it 个", "好", "succeeded")) }
+        listOf("a", "b", "c", "d").forEach { store.append(it, Turn("第 $it 个", "OK", "succeeded")) }
         val running = MutableStateFlow(listOf("c"))
         val vm = ChatViewModel(backgroundScope, state, stage, actions, store, activeConversations = running, shownTask = shown).also { runCurrent() }
         vm.openConversation("a")
@@ -4003,12 +4003,12 @@ class ChatViewModelTest {
 
     @Test fun batchArchiveSkipsUnsentDraftButArchivesSavedConversationWithDraft() = runTest {
         val store = ConversationStore(tmp.newFolder())
-        store.append("saved", Turn("已有消息", "回答", "succeeded"))
+        store.append("saved", Turn("已有Messages", "Answer", "succeeded"))
         val vm = vm(store)
-        vm.input("尚未发送")
+        vm.input("尚未Send")
         val unsent = vm.ui.value.conversationId!!
         vm.openConversation("saved")
-        vm.input("已有对话的草稿")
+        vm.input("已有Conversations的草稿")
         vm.newConversation()
         runCurrent()
 
@@ -4017,9 +4017,9 @@ class ChatViewModelTest {
         assertNull(store.archivedAt(unsent))
         assertNotNull(store.archivedAt("saved"))
         vm.openConversation(unsent)
-        assertEquals("尚未发送", vm.ui.value.input)
+        assertEquals("尚未Send", vm.ui.value.input)
         vm.openConversation("saved")
-        assertEquals("已有对话的草稿", vm.ui.value.input)
+        assertEquals("已有Conversations的草稿", vm.ui.value.input)
     }
 
 
@@ -4054,12 +4054,12 @@ class ChatViewModelTest {
 
     @Test fun deletingProjectImmediatelyMarksItsHiddenConversationForDeletion() = runTest {
         val store = ConversationStore(tmp.newFolder())
-        store.append("parent", Turn("安排任务", "已完成", "desk"))
+        store.append("parent", Turn("安排任务", "Done", "desk"))
         store.setProject("parent", "project")
-        store.append("member", Turn("办任务", "已完成", "succeeded"))
+        store.append("member", Turn("办任务", "Done", "succeeded"))
         store.setDeskParent("member", "parent")
         store.setProject("member", "project")
-        store.append("legacy", Turn("旧任务", "已完成", "succeeded"))
+        store.append("legacy", Turn("旧任务", "Done", "succeeded"))
         store.setDeskParent("legacy", "parent")
         val vm = vm(store)
 
@@ -4083,7 +4083,7 @@ class ChatViewModelTest {
         assertFalse(vm.ui.value.mainModel.fallback)
         assertTrue(tmp.root.listFiles().orEmpty().none { it.name.endsWith(".settings.json") })
 
-        assertTrue(vm.send("用新模型", ok))
+        assertTrue(vm.send("用NewModel", ok))
         val id = vm.ui.value.conversationId!!
         assertEquals(choice, store.settings(id).main)
         vm.chooseMainModel(null)
@@ -4102,7 +4102,7 @@ class ChatViewModelTest {
         vm.chooseReasoningEffort("high")
         vm.chooseMainModel(choice)
         assertEquals("high", vm.ui.value.mainModel.effort)
-        assertTrue(vm.send("想深一点", ok))
+        assertTrue(vm.send("Think深一点", ok))
         val id = vm.ui.value.conversationId!!
         assertEquals(com.wangzan101.vexia_zovex.chat.ConversationSettings(choice, "high"), store.settings(id))
         assertEquals("high", store.runReasoningEffort(id))
@@ -4168,14 +4168,14 @@ class ChatViewModelTest {
         vm.newConversation()
         assertNull(vm.ui.value.mainModel.override)
         assertEquals("m1", vm.ui.value.mainModel.label)
-        assertTrue(vm.send("跟随全局", ok))
+        assertTrue(vm.send("Follow global", ok))
         assertNull(store.settings(vm.ui.value.conversationId!!).main)
     }
 
     @Test fun abandonedUnnumberedChoiceDoesNotReturnAfterOpeningExistingAndStartingNew() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val existing = store.newConversation()
-        store.append(existing, Turn("已有", "回答", "succeeded"))
+        store.append(existing, Turn("已有", "Answer", "succeeded"))
         val choice = ModelChoice.Model("cfg-2")
         val catalog = FakeMainModelCatalog(global = "m1", labels = mapOf(choice to "m2"), allowed = setOf(choice))
         val vm = ChatViewModel(backgroundScope, state, stage, actions, store, mainModels = catalog, shownTask = shown, activeConversations = active).also { runCurrent() }
@@ -4187,14 +4187,14 @@ class ChatViewModelTest {
         assertTrue(vm.ui.value.conversationId != existing)
         assertNull(vm.ui.value.mainModel.override)
         assertEquals("m1", vm.ui.value.mainModel.label)
-        assertTrue(vm.send("跟随全局", ok))
+        assertTrue(vm.send("Follow global", ok))
         assertNull(store.settings(vm.ui.value.conversationId!!).main)
     }
 
     @Test fun assignedDraftChoiceDoesNotLeakIntoAnotherConversation() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val existing = store.newConversation()
-        store.append(existing, Turn("已有", "回答", "succeeded"))
+        store.append(existing, Turn("已有", "Answer", "succeeded"))
         val choice = ModelChoice.Model("cfg-2")
         val catalog = FakeMainModelCatalog(global = "m1", labels = mapOf(choice to "m2"), allowed = setOf(choice))
         val vm = ChatViewModel(backgroundScope, state, stage, actions, store,
@@ -4203,7 +4203,7 @@ class ChatViewModelTest {
         vm.chooseMainModel(choice)
         val draft = vm.claimConversation()
         vm.openConversation(existing)
-        assertTrue(vm.send("不动旧对话", ok))
+        assertTrue(vm.send("不动旧Conversations", ok))
 
         assertNull(store.settings(existing).main)
         assertFalse(java.io.File(tmp.root, "$draft.settings.json").exists())

@@ -46,16 +46,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-/** 固定提醒只写对话和投递账本,编号用于去重、更新回执,没有任务运行记录。 */
+/** 固定提醒只写Conversations和投递账本,编号用于去重", "Update回执,None任务Run records。 */
 internal const val REMINDER_RUN_PREFIX = "reminder:"
-/** 定时任务「未能启动」「结果待确认」的说明轮同样只是写进对话的编号,下面没有运行记录。 */
+/** Scheduled task「未能启动」「Result needs checking」的Speak明轮同样只是写进Conversations的编号,Down面NoneRun records。 */
 internal const val SCHEDULE_FAILED_RUN_PREFIX = "schedule-failed:"
 internal const val SCHEDULE_UNCERTAIN_RUN_PREFIX = "schedule-uncertain:"
 
-/** 安卓闹钟的薄壳；时间与去重由持久化 TriggerStore 决定，闹钟广播可以重复来。 */
+/** 安卓闹钟的薄壳；Time与去重由持久化 TriggerStore 决定，闹钟广播可以重复来。 */
 object TriggerRuntime {
     private var recovered = false
-    /** 存下并布置闹钟;系统没准许准时闹钟(到点可能不准时或起不来)时引导用户去开一次,结果里照实说有没有提示到。 */
+    /** 存Down并布置闹钟;系统没准许准时闹钟(到点可能不准时or起不来)时SteerUser去开一次,结果里照实Speak有NoneNotes到。 */
     @Synchronized fun schedule(context: Context, definition: TriggerDefinition, original: TriggerDefinition? = null): Scheduled {
         val store = store(context)
         if (original != null) check(store.edit(definition, original)) { tr(R.string.trigger_deleted) }
@@ -63,14 +63,14 @@ object TriggerRuntime {
         engine(context, store).rearm(System.currentTimeMillis())
         val granted = canScheduleExactly(context)
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        // 只有通知真的发出去了才算提示过;没发出去下次再试
+        // 只有Notifications真的Send去了才算Notes过;没Send去Down次再试
         val notified = ExactAlarmGuide.shouldPrompt(granted, prefs.getBoolean(PROMPTED, false)) && promptExactAlarm(context)
         if (notified) prefs.edit().putBoolean(PROMPTED, true).apply()
         return Scheduled(granted, notified, reminderNotificationsBlocked =
             definition.reminderText != null && !reminderNotificationsOn(context))
     }
 
-    /** 模型编辑仍限本对话；在同一锁内复核后保存，不能把已删除或换了归属的计划写回来。 */
+    /** ModelEdit仍限本Conversations；在同一锁内复核后Save，不能把DeletedorUse了归属的计划写回来。 */
     @Synchronized fun edit(context: Context, threadId: String, id: String,
         change: (TriggerDefinition) -> TriggerDefinition): EditedSchedule? {
         val current = store(context).get(id)?.takeIf { it.threadId == threadId } ?: return null
@@ -79,12 +79,12 @@ object TriggerRuntime {
         return EditedSchedule(plan, schedule(context, plan, original = current))
     }
 
-    /** 系统的「闹钟和提醒」授权页(安卓 12 起)。 */
+    /** 系统的「闹钟和提醒」Grant页(安卓 12 起)。 */
     fun exactAlarmSettings(context: Context): Intent =
         Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-    /** 第一次没有权限就建了定时任务:发一条通知,点开就是授权页(任务在后台跑,不直接跳页面)。返回通知有没有发出去。 */
+    /** 第一次NonePermissions就建了Scheduled task:发一条Notifications,点开就是Grant页(任务在Background跑,不直接跳页面)。BackNotifications有NoneSend去。 */
     private fun promptExactAlarm(context: Context): Boolean {
         val notifications = context.getSystemService(NotificationManager::class.java)
         if (!notifications.areNotificationsEnabled()) return false
@@ -106,7 +106,7 @@ object TriggerRuntime {
         engine(context, store(context)).fire(System.currentTimeMillis())
     }
 
-    /** 设备时区变化后,跟随旧设备时区的当地时间计划重算到新时区;显式钉了其他时区的不动。没有基线(首次使用)就只记下当前时区。 */
+    /** DeviceTime zone变化后,跟随旧DeviceTime zone的当地Time计划重算到NewTime zone;显式钉了OtherTime zone的不动。None基线(首次Use)就只RememberCurrentTime zone。 */
     @Synchronized fun syncTimeZone(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val current = ZoneId.systemDefault().id
@@ -171,7 +171,7 @@ object TriggerRuntime {
 
     @Synchronized fun list(context: Context): List<TriggerDefinition> = store(context).all()
 
-    /** 这个计划在 [key] 这一次之前接连失败了几次,见 [com.wangzan101.vexia_zovex.core.trigger.failureStreakBefore]。 */
+    /** 这个计划在 [key] 这一次之前接连Error了几次,见 [com.wangzan101.vexia_zovex.core.trigger.failureStreakBefore]。 */
     @Synchronized fun failureStreakBefore(context: Context, key: String): Int = com.wangzan101.vexia_zovex.core.trigger.failureStreakBefore(store(context).windows(), key)
 
     fun canScheduleExactly(context: Context): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
@@ -181,7 +181,7 @@ object TriggerRuntime {
         TriggerSnapshot(it.all(), it.windows())
     }
 
-    /** 暂停或恢复;改不了(没有这个计划、恢复跑过的一次性计划)时返回 false,见 [TriggerEngine.setEnabled]。 */
+    /** PauseorRestore;Change不了(None这个计划", "Restore跑过的一次性计划)时Back false,见 [TriggerEngine.setEnabled]。 */
     @Synchronized fun setEnabled(context: Context, id: String, enabled: Boolean): Boolean =
         store(context).let { engine(context, it).setEnabled(id, enabled, System.currentTimeMillis()) }
 
@@ -231,20 +231,20 @@ object TriggerRuntime {
             TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched,
         ) }
         val activeKeys = active.mapTo(mutableSetOf()) { it.key }
-        // 窗口已记终态后进程退出时，补收尾还没来得及结束的排队记录。
+        // 窗口已记终态后进程退出时，补收尾还没来得及Until的QueueRecords。
         runs.filter { it.neverStartedScheduled && it.triggerWindowKey !in activeKeys }
             .forEach { run -> runCatching { app.runStore.save(run.copy(phase = RunPhase.Ended)) } }
         active.forEach { window ->
             val trigger = store.get(window.triggerId)
             when {
-                window.key in sendingReminders -> Unit // 任务服务停止不影响应用作用域里正在投递的提醒
+                window.key in sendingReminders -> Unit // 任务ServerStop不影响Apply作用域里正在投递的提醒
                 trigger?.reminderText != null && window.state == TriggerWindowState.Dispatched -> {
-                    // 上个进程可能已经发出,不能按当前绑定的渠道重发。
+                    // Up个进程可能已经Send,不能按Current绑定的渠道Resend。
                     store.mark(window.key, TriggerWindowState.Unknown)
                 }
                 trigger?.reminderText != null -> runCatching { deliverReminder(context, store, trigger, window.key) }
                     .onFailure { error -> store.mark(window.key, TriggerWindowState.Unknown, error::class.simpleName) }
-                // 这一次的任务还没登记(只有交接记录)或还在排队、一次都没开始执行:重新派发,当它还在排队;不写「结果待确认」,也不提示去核实
+                // 这一次的任务还没登记(只有交接Records)or还在Queue", "一次都没From执行:重New派发,当它还在Queue;不写「Result needs checking」,也不Notes去核实
                 trigger != null && neverStartedScheduledRun(runs, window.key) != null ->
                     restartQueued(context, store, trigger, window)
                 else -> {
@@ -258,12 +258,12 @@ object TriggerRuntime {
     }
 
     /**
-     * 这个时段派出去的任务一次都没开始执行(派出后任务服务还没登记、或它还排着队时进程被回收/重启,或排着队时任务服务没了):按原来的时段重新派发,当它还在排队。
-     * 重派照常先留交接记录([startTrigger]),旧记录由它替下;派不出去时按「未能启动」交代(窗口记 Failed),
-     * 不写成「结果待确认」,也不把窗口留在进行中(留着的话 claimDue/claimNow 会一直跳过这个计划)。
+     * 这个时段派出去的任务一次都没From执行(派出后任务Server还没登记", "or它还排着队时进程被回收/重启,or排着队时任务Server没了):按原来的时段重New派发,当它还在Queue。
+     * 重派照常先留交接Records([startTrigger]),旧Records由它替Down;派不出去时按「未能启动」交代(窗口记 Failed),
+     * 不写成「Result needs checking」,也不把窗口留在Running(留着的话 claimDue/claimNow 会一直Skipped这个计划)。
      */
     private fun restartQueued(context: Context, store: FileTriggerStore, trigger: TriggerDefinition, window: TriggerWindow) {
-        // 条件计划在检查阶段派的是只读检查;检查通过后的动作那一次按 ActionDispatched 认
+        // 条件计划在检查阶段派的是Read only检查;检查Pass后的动作那一次按 ActionDispatched 认
         val checking = window.state != TriggerWindowState.ActionDispatched
         try {
             startTrigger(context, trigger, window.key, checking)
@@ -277,9 +277,9 @@ object TriggerRuntime {
     }
 
     /**
-     * 按计划把 [key] 这一次交给任务服务;[checking] 时条件计划先派只读检查(没有条件的计划两者一样)。
-     * 到点、立即执行、重启后重派、条件通过后的动作都经这里:先在运行账本留交接记录([triggerHandoff]),再发给任务服务,
-     * 派发和登记之间进程被杀时,恢复能认出这一次还没开始。
+     * 按计划把 [key] 这一次交给任务Server;[checking] 时条件计划先派Read only检查(None条件的计划两者一样)。
+     * 到点", "Run now", "重启后重派", "条件Pass后的动作都经这里:先在运行账本留交接Records([triggerHandoff]),再发给任务Server,
+     * 派发和登记之间进程被杀时,Restore能认出这一次Not started yet。
      */
     private fun startTrigger(context: Context, trigger: TriggerDefinition, key: String, checking: Boolean = true,
         goal: String = trigger.goal, threadId: String = trigger.threadId) {
@@ -316,8 +316,8 @@ object TriggerRuntime {
             recordReminder(store, conversations, trigger, key, epoch, DeliveryState.Failed)
             return
         }
-        // 只有渠道能送达。网络请求在锁外执行,结束后从磁盘重读,保留其间的编辑和其他计划。
-        // 在离开闹钟广播前先存下提醒,进程中断也有可读的内容,但不声称已经送达。
+        // 只有渠道能送达。网络请求在锁外执行,Until后从磁盘重读,保留其间的Edit和Other计划。
+        // 在Leave闹钟广播前先存Down提醒,进程Interrupt也有可读的Content,但不声称已经送达。
         recordReminder(store, conversations, trigger, key, epoch, DeliveryState.Pending)
         sendingReminders.add(key)
         app.appScope.launch {
@@ -404,7 +404,7 @@ object TriggerRuntime {
     private const val KEY_DEVICE_ZONE = "device_timezone"
 }
 
-/** 建立计划前频道可能还没创建。已有频道被单独关闭时,系统也会静默丢弃通知。 */
+/** 建立计划前频道可能还没创建。已有频道被单独Turn off时,系统也会静默丢弃Notifications。 */
 internal fun reminderNotificationsOn(context: Context): Boolean {
     if (!SystemPermissions.notificationsOn(context)) return false
     val manager = context.getSystemService(NotificationManager::class.java)
@@ -447,24 +447,24 @@ internal fun recordReminder(
 }
 
 /**
- * 派给任务服务之前留下的交接记录:排队、带时段编号,和排着队的定时运行一样算「还没开始」([neverStartedScheduled])。
- * 任务服务登记新运行时在同一次写入里替下它(见 [com.wangzan101.vexia_zovex.core.run.RunStore.save]);
- * 进程在派发和登记之间被杀,恢复时据此按排队重新派发,不当成「结果待确认」。窗口记终态时由 finishQueuedRuns 收尾。
+ * 派给任务Server之前留Down的交接Records:Queue", "带时段编号,和排着队的Scheduled运行一样算「Not started yet」([neverStartedScheduled])。
+ * 任务Server登记New运行时在同一次写入里替Down它(见 [com.wangzan101.vexia_zovex.core.run.RunStore.save]);
+ * 进程在派发和登记之间被杀,Restore时据此按Queue重New派发,不当成「Result needs checking」。窗口记终态时由 finishQueuedRuns 收尾。
  */
 internal fun triggerHandoff(key: String, threadId: String, goal: String, epoch: Long): StoredRun =
     StoredRun(RunId("trigger-handoff:$key"), threadId, goal, RunPhase.Queued, triggerWindowKey = key, epoch = epoch)
 
 /**
- * 这个时段派出去的那次运行是不是还在排队、一次都没开始执行:是的话重启后重新派发,不当成结果不明。
- * 已经开跑、被善后标成中断的运行,或者账本里根本没有这次运行,都按原来的方式交代。
+ * 这个时段派出去的那次运行是不是还在Queue", "一次都没From执行:是的话重启后重New派发,不当成结果不明。
+ * 已经开跑", "被善后标成Interrupt的运行,or者账本里根本None这次运行,都按原来的方式交代。
  */
 internal fun neverStartedScheduledRun(runs: List<StoredRun>, windowKey: String): StoredRun? =
     runs.firstOrNull { it.triggerWindowKey == windowKey && it.neverStartedScheduled }
 
 /**
- * 把定时运行「结果不明」写进对话,带上这次运行创建时的对话代次(见 [StoredRun.epoch]):
- * 对话在运行期间被删过时代次已经加一,这次补写会被 [ConversationStore.append] 丢弃,不把已删的对话写回来。
- * 账本里没有这次运行(旧版本留下的记录)时为 null,和以前一样照写;已经有这条提示的不重复写。
+ * 把Scheduled运行「结果不明」写进Conversations,带Up这次运行创建时的Conversations代次(见 [StoredRun.epoch]):
+ * Conversations在运行期间被删过时代次已经加一,这次补写会被 [ConversationStore.append] 丢弃,不把已删的Conversations写回来。
+ * 账本里None这次运行(旧Versions留Down的Records)时为 null,和以前一样照写;已经有这条Notes的不重复写。
  */
 internal fun writeUncertainTurn(
     runs: List<StoredRun>,
@@ -480,7 +480,7 @@ internal fun writeUncertainTurn(
     conversations.append(threadId, Turn(goal, message, "unverified", runId = runId), runEpoch = epoch)
 }
 
-/** 准时闹钟权限的引导:没开时只主动提醒一次,之后在定时任务页一直写明。 */
+/** 准时闹钟Permissions的Steer:没开时只主动提醒一次,之后在Scheduled task页一直写明。 */
 object ExactAlarmGuide {
     val TITLE: String get() = tr(R.string.trigger_alarm_title)
     val BODY: String get() = tr(R.string.trigger_alarm_body)
@@ -488,7 +488,7 @@ object ExactAlarmGuide {
     fun shouldPrompt(granted: Boolean, prompted: Boolean): Boolean = !granted && !prompted
 }
 
-/** 闹钟广播的 goAsync 期间系统替 App 撑着 CPU;派发到任务服务那一段由 [TriggerHandoffWake] 接着撑。 */
+/** 闹钟广播的 goAsync 期间系统替 App 撑着 CPU;派发到任务Server那一段由 [TriggerHandoffWake] 接着撑。 */
 class TriggerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != "com.wangzan101.vexia_zovex.task.TRIGGER_ALARM") return

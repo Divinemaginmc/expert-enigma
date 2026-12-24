@@ -53,9 +53,9 @@ import kotlin.concurrent.thread
 private const val EXIT_TIMEOUT = 124
 private const val EXIT_LAUNCHER_ERROR = 125
 private const val EXIT_SIGKILL = 128 + 9
-/** PRoot 没能把命令跑起来(加载器/exec 失败)时留给启动器的退出码:命令自己的 255 与它区分不开,只能结合「无输出」判断。 */
+/** PRoot 没能把命令跑起来(加载器/exec Error)时留给启动器的退出码:命令自己的 255 与它区分不开,只能结合「NoneOutput」判断。 */
 private const val EXIT_START_FAILED = 255
-/** 启动器自己有时限;Kotlin 侧多等这么久仍没结束就强杀。 */
+/** 启动器自己有时限;Kotlin 侧多等这么久仍没Until就强杀。 */
 private const val FALLBACK_GRACE_MS = 10_000L
 private const val DESTROY_GRACE_MS = 3_000L
 private const val READER_GRACE_MS = 2_000L
@@ -65,12 +65,12 @@ internal val FALLBACK_DNS = listOf("1.1.1.1", "8.8.8.8")
 private const val TAG = "AndroidSandbox"
 internal const val SHARE_MAX_FILES = 20
 internal const val SHARE_MAX_BYTES = 500L shl 20
-/** 打开用户终端前要求的最低剩余空间(和 run_command 一致)。 */
+/** OpenUserTerminal前要求的最Low剩余空间(和 run_command 一致)。 */
 private const val MIN_FREE_BYTES = 500L shl 20
 
 /**
- * 一个任务(一个 AndroidSandbox)的导出额度,share_file 与 `vexia_zovex share` 共用。
- * 复制前按文件大小预留,复制完按实际字节结算;导出失败不占额度。
+ * 一个任务(一个 AndroidSandbox)的Export额度,share_file 与 `vexia_zovex share` 共用。
+ * Copy前按FilesLargeSmall预留,Copy完按实际字节结算;ExportError不占额度。
  */
 internal class ShareQuota(private val maxFiles: Int = SHARE_MAX_FILES, private val maxBytes: Long = SHARE_MAX_BYTES) {
     private var files = 0
@@ -93,48 +93,48 @@ internal class ShareQuota(private val maxFiles: Int = SHARE_MAX_FILES, private v
 }
 
 /**
- * 启动沙箱进程的专用线程,进程存活期间一直在。启动器设了 PR_SET_PDEATHSIG,
+ * 启动Sandbox进程的专用线程,进程存活期间一直在。启动器设了 PR_SET_PDEATHSIG,
  * 它跟的是 fork 出它的那个线程:线程池回收空闲线程时,那条线程起的命令会被当成「Vexia Zovex 死了」而杀掉。
- * 协程调度器把 start() 的异常交回调用方,线程本身不会因异常退出。
+ * 协程调度器把 start() 的异常交回Calls方,线程本身不会因异常退出。
  */
 private val launcherThread = Executors.newSingleThreadExecutor { r -> Thread(r, "vexia_zovex-sandbox-launcher").apply { isDaemon = true } }
     .asCoroutineDispatcher()
 
-/** [SandboxPort] 的安卓实现:启动器 + PRoot 跑命令,文件类操作直接读写宿主目录。 */
+/** [SandboxPort] 的安卓实现:启动器 + PRoot 跑命令,Files类Actions直接读写宿主Directory。 */
 class AndroidSandbox internal constructor(
     private val dirs: SandboxDirs,
     private val currentStatus: () -> SandboxStatus,
     private val dnsServers: () -> List<String>,
-    /** 每次运行开一个桥会话;JVM 测试里没有安卓套接字,传 false。 */
+    /** 每次运行开一个桥会话;JVM Test里None安卓套接字,传 false。 */
     private val bridges: Boolean = false,
-    private val version: String = "",
-    /** 存到「下载/Vexia Zovex」:(已过关口核实的文件, 保存名) → 导出的文件;为空时不能导出。 */
+    private val version: String = " ",
+    /** 存到「Download/Vexia Zovex」:(已过关口核实的Files, Save名) → Export的Files;为空时不能Export。 */
     private val exporter: (suspend (GatedFile, String) -> SharedFile)? = null,
-    /** 放进对话:(已过关口核实的文件, 保存名) → 对话里的文件;为空(没有对话)时交文件一律存到「下载/Vexia Zovex」。 */
+    /** 放进Conversations:(已过关口核实的Files, Save名) → Conversations里的Files;为空(NoneConversations)时Hand over file一律存到「Download/Vexia Zovex」。 */
     private val keeper: (suspend (GatedFile, String) -> SharedFile)? = null,
-    /** 导出成功后告诉任务(文件卡片)。 */
+    /** ExportOK后告诉任务(Files卡片)。 */
     private val onShared: (SharedFile) -> Unit = {},
-    /** 每次运行前做的准备(把技能目录核对成打包的那份)。 */
+    /** 每次运行前做的准备(把SkillsDirectory核对成打Package的那份)。 */
     private val sync: suspend () -> Unit = {},
-    /** 随 App 打包的技能脚本(技能目录下的相对路径 → 内容);清单和脚本都以它为准。 */
+    /** 随 App 打Package的SkillsScript(SkillsDirectoryDown的相对路径 → Content);清单和Script都以它为准。 */
     private val skillFiles: () -> Map<String, ByteArray> = { emptyMap() },
-    /** 开始(或拿到正在进行的)运行环境准备;不需要准备为 null。 */
+    /** From(or拿到正在进行的)Runtime准备;不需要准备为 null。 */
     private val startPreparing: () -> Job? = { null },
-    /** 用户的联网设置;不给时按就绪状态里的。 */
+    /** User的Go onlineSettings;不给时按就绪Status里的。 */
     private val allowNetwork: (() -> Boolean)? = null,
-    /** 网络代理(设置 › 网络代理,见 [NetProxyStore]);空串不用。只在允许联网的命令里给。 */
-    private val proxy: () -> String = { "" },
-    /** APK 内的桥客户端；已有运行环境也要随 APK 更新。 */
+    /** Network proxy(Settings › Network proxy,见 [NetProxyStore]);空串None。只在AllowGo online的命令里给。 */
+    private val proxy: () -> String = { " " },
+    /** APK 内的桥客户端；已有Runtime也要随 APK Update。 */
     private val clientScript: () -> ByteArray? = { null },
     override val folderFiles: com.wangzan101.vexia_zovex.core.cap.sandbox.FolderFiles? = null,
-    /** 每个工作区最多占多少(设置 › 任务运行 › 单个工作区上限);命令能写的单个文件也按它算。每次运行现取。 */
+    /** 每个Workspace最多占多少(Settings › 任务运行 › 单个WorkspaceUp限);命令能写的单个Files也按它算。每次运行现取。 */
     private val workspaceMax: () -> Long = { SANDBOX_WORKSPACE_MAX_BYTES },
-    /** 这个工作区里的命令都带上的环境变量(项目级,见 [com.wangzan101.vexia_zovex.chat.ProjectEnvStore]);只经进程环境进沙箱。 */
+    /** 这个Workspace里的命令都带Up的Environment variables(Project级,见 [com.wangzan101.vexia_zovex.chat.ProjectEnvStore]);只经进程环境进Sandbox。 */
     private val workspaceEnv: (workspace: String) -> Map<String, String> = { emptyMap() },
 ) : SandboxPort {
     override val tree get() = dirs.tree
 
-    /** [keeper] 把交给用户的文件放进任务所在的对话;不给时存到「下载/Vexia Zovex」。 */
+    /** [keeper] 把交给User的Files放进任务所在的Conversations;不给时存到「Download/Vexia Zovex」。 */
     constructor(
         context: Context, state: SandboxState,
         keeper: (suspend (GatedFile, String) -> SharedFile)? = null,
@@ -156,7 +156,7 @@ class AndroidSandbox internal constructor(
     override fun workspaceMaxBytes(): Long =
         runCatching { workspaceMax() }.getOrDefault(SANDBOX_WORKSPACE_MAX_BYTES).coerceAtLeast(1L)
 
-    /** 启动器的 RLIMIT_FSIZE(单个文件上限,MB);和工作区上限一致,一个文件最大能占满整个工作区。 */
+    /** 启动器的 RLIMIT_FSIZE(单个FilesUp限,MB);和WorkspaceUp限一致,一个Files最Large能占满整个Workspace。 */
     private fun maxFileMb(): Long = (workspaceMaxBytes() shr 20).coerceIn(1L, 1_048_576L)
 
     private val quota = ShareQuota()
@@ -166,7 +166,7 @@ class AndroidSandbox internal constructor(
 
     private fun dir(workspace: String): File = dirs.workspace(WorkspaceKey.parse(workspace))
 
-    /** 工作区自带的环境变量;读不出来时不带,不挡命令。 */
+    /** Workspace自带的Environment variables;读不出来时Don’t send,不挡命令。 */
     private fun envOf(workspace: String): Map<String, String> = runCatching { workspaceEnv(workspace) }.getOrDefault(emptyMap())
 
     override fun status(): SandboxStatus = currentStatus()
@@ -187,31 +187,31 @@ class AndroidSandbox internal constructor(
     override suspend fun runWithPhone(workspace: String, argv: List<String>, cwd: String?, timeoutMs: Long, onProgress: (String) -> Unit,
         phone: PhoneCommandHandler?): CommandResult {
         val network = (status() as? SandboxStatus.Ready)?.network == true
-        // 调用方给的 cwd 再核一遍:必须规范化后仍在工作区里
+        // Calls方给的 cwd 再核一遍:必须规范化后仍在Workspace里
         val rel = cwd?.takeIf { it.isNotEmpty() }?.let { c ->
             val n = SandboxPaths.normalize(c)?.takeIf(SandboxPaths::isWritable)
                 ?: throw SandboxError("path_outside_workspace", "cwd must be a directory inside /workspace.", recoverable = true)
             n.removePrefix(SandboxPaths.WORKSPACE).trimStart('/')
         }.orEmpty()
-        // 技能脚本没同步上不挡命令:脚本跑不了时 run_bundled_script 会照实报
+        // SkillsScript没同步Up不挡命令:Script跑不了时 run_bundled_script 会照实报
         prepare()
         val timeoutSec = ((timeoutMs + 999) / 1000).coerceIn(1, 3600).toInt()
-        // 建目录到命令结束都在许可里:命令也往工作区里写,重置要等它跑完再删
+        // 建Directory到命令Until都在License里:命令也往Workspace里写,Reset要等它跑完再删
         val o = tree.shared {
             val ws = withContext(Dispatchers.IO) {
                 dir(workspace).also {
                     dirs.ensureBindSources(it)
                     syncClientScript()
-                    // cwd 在工作区里不存在就建上(逐段、不跟随链接);建不了的不建,让 PRoot 自己报错
+                    // cwd 在Workspace里不存在就建Up(逐段", "不跟随链接);建不了的不建,让 PRoot 自己报错
                     rel.takeIf { c -> c.isNotEmpty() }?.let { c -> runCatching { files.mkdirs(it, c) } }
                     if (network) writeResolvConf()
                 }
             }
             val cmd = ProcRunner.argv(dirs, ws, rel, timeoutSec, network, standIns(), argv, maxFileMb = maxFileMb())
-            // 命令结束(含超时、被杀、取消)就关掉桥:旧的名字和令牌不再能用
+            // 命令Until(含超时", "被杀", "Cancel)就关掉桥:旧的Name和令牌不再能用
             val session = if (bridges) bridgeFor(workspace, network, onProgress, phone).open() else null
             try {
-                launch(cmd, ProcRunner.env(dirs, session?.name, session?.token, workspace, if (network) proxy() else "", extra = envOf(workspace)), timeoutSec * 1000L + FALLBACK_GRACE_MS)
+                launch(cmd, ProcRunner.env(dirs, session?.name, session?.token, workspace, if (network) proxy() else " ", extra = envOf(workspace)), timeoutSec * 1000L + FALLBACK_GRACE_MS)
             } finally {
                 session?.close()
             }
@@ -238,12 +238,12 @@ class AndroidSandbox internal constructor(
     }
 
     /**
-     * 在沙箱里启动长驻 stdio 进程。和一次性命令一样先准备运行环境、建工作区、写 resolv.conf;不提供手机工具桥
+     * 在Sandbox里启动长驻 stdio 进程。和一次性命令一样先准备Runtime", "建Workspace", "写 resolv.conf;不提供PhoneTools桥
      * (stdio server 只拿它自己的 stdin/stdout)。
      *
-     * 进程存活期间拿着树的租约([SandboxTree.lease]),不是普通的 shared:要独占的(换根文件系统、重置、清工作区)
-     * 一来就先停掉进程、收回许可,不会被一个任务里开着的 server 挡上一个小时;之后再调这个进程就报连接已断。
-     * 建目录到启动这一段另拿一次短的 shared,独占的要等它做完才删,启动完再核一次有没有被收回。
+     * 进程存活期间拿着树的租约([SandboxTree.lease]),不是普通的 shared:要独占的(Use根Files系统", "Reset", "清Workspace)
+     * 一来就先停掉进程", "收回License,不会被一个任务里开着的 server 挡Previous matchSmall时;之后再调这个进程就报Connection已断。
+     * 建Directory到启动这一段另拿一次短的 shared,独占的要等它做完才删,启动完再核一次有None被收回。
      */
     override suspend fun openProcess(workspace: String, argv: List<String>, cwd: String?, environment: Map<String, String>): SandboxProcess {
         val network = (status() as? SandboxStatus.Ready)?.network == true
@@ -266,7 +266,7 @@ class AndroidSandbox internal constructor(
                     }
                 }
                 val cmd = ProcRunner.argv(dirs, ws, rel, 3600, network, standIns(), argv, maxFileMb = maxFileMb())
-                val env = ProcRunner.env(dirs, null, null, workspace, if (network) proxy() else "", extra = envOf(workspace) + environment)
+                val env = ProcRunner.env(dirs, null, null, workspace, if (network) proxy() else " ", extra = envOf(workspace) + environment)
                 val p = withContext(launcherThread + NonCancellable) {
                     sandboxProcess(cmd, env, mergeStderr = false).start()
                 }
@@ -289,8 +289,8 @@ class AndroidSandbox internal constructor(
     suspend fun openShell(key: WorkspaceKey, cols: Int = 80, rows: Int = 24): SandboxShell = openShell(key.wire, cols, rows)
 
     /**
-     * 用户自己打开的终端:在 [workspace] 里起一个带伪终端的 `/bin/sh`。和一次性命令同一套启动器、
-     * 同一份工作区、同一个联网状态;不接手机桥,不设时限,由用户关掉或树锁收回结束。
+     * User自己Open的Terminal:在 [workspace] 里起一个带伪Terminal的 `/bin/sh`。和一次性命令同一套启动器", "
+     * 同一份Workspace", "同一个Go onlineStatus;不接Phone桥,不设时限,由User关掉or树锁收回Until。
      */
     override suspend fun openShell(workspace: String, cols: Int, rows: Int): SandboxShell {
         val ready = status() as? SandboxStatus.Ready
@@ -322,10 +322,10 @@ class AndroidSandbox internal constructor(
                     }
                 }
                 val cmd = ProcRunner.argv(
-                    dirs, ws, "", 0, network, standIns(), listOf("/bin/sh"),
+                    dirs, ws, " ", 0, network, standIns(), listOf("/bin/sh"),
                     pty = true, ptyCols = c, ptyRows = r, ptySizePath = sizeFile, maxFileMb = maxFileMb(),
                 )
-                val env = ProcRunner.env(dirs, null, null, workspace, if (network) proxy() else "", pty = true, extra = envOf(workspace))
+                val env = ProcRunner.env(dirs, null, null, workspace, if (network) proxy() else " ", pty = true, extra = envOf(workspace))
                 val p = withContext(launcherThread + NonCancellable) {
                     sandboxProcess(cmd, env, mergeStderr = true).start().also(started::set)
                 }
@@ -361,7 +361,7 @@ class AndroidSandbox internal constructor(
 
     override val files: WorkspaceFileGate get() = dirs.gate
 
-    // 工作区目录不在这里建:关口的新建/写入路径自己会建根目录(调用方那时持有 SandboxTree 的许可),读和查路径不建
+    // WorkspaceDirectory不在这里建:关口的New/写入路径自己会建根Directory(Calls方那时持有 SandboxTree 的License),读和查路径不建
     override fun hostRoot(workspace: String, normalized: String, forWrite: Boolean): Pair<File, String>? = when {
         SandboxPaths.isWritable(normalized) -> dir(workspace) to normalized.removePrefix(SandboxPaths.WORKSPACE).trimStart('/')
         forWrite -> null
@@ -370,7 +370,7 @@ class AndroidSandbox internal constructor(
 
     fun uploadCheck(key: WorkspaceKey, sandboxPath: String): WorkspacePathCheck = uploadCheck(key.wire, sandboxPath)
 
-    /** web_upload 的路径检查:只认这个工作区里过得了关口的普通文件;技能目录和工作区外都算越界。 */
+    /** web_upload 的路径检查:只认这个Workspace里过得了关口的普通Files;SkillsDirectory和Workspace外都算越界。 */
     fun uploadCheck(workspace: String, sandboxPath: String): WorkspacePathCheck {
         hostPath(workspace, sandboxPath, forWrite = true) ?: return WorkspacePathCheck.Outside
         val n = SandboxPaths.normalize(sandboxPath) ?: return WorkspacePathCheck.Outside
@@ -384,8 +384,8 @@ class AndroidSandbox internal constructor(
     }
 
     /**
-     * [file] 已由 ShareRules 按工作区检查过;导出时经关口打开一次(根目录是它所在的那个工作区),额度按句柄上的大小算,
-     * 复制也从这个句柄读。意外的错误只记在 Vexia Zovex 这边,交出去的只有错误码和一句话,不带 Vexia Zovex 的私有路径。
+     * [file] 已由 ShareRules 按Workspace检查过;Export时经关口Open一次(根Directory是它所在的那个Workspace),额度按句柄Up的LargeSmall算,
+     * Copy也从这个句柄读。意外的错误只记在 Vexia Zovex 这边,交出去的只有错误码和一句话,Don’t send Vexia Zovex 的私有路径。
      */
     override suspend fun share(file: File, name: String, download: Boolean): String {
         val keep = keeper.takeIf { !download }
@@ -418,7 +418,7 @@ class AndroidSandbox internal constructor(
         else -> e
     }
 
-    /** 文件所在的那个工作区目录(work/ 下的第一层)与工作区里的相对路径;不在任何工作区里为 null。 */
+    /** Files所在的那个WorkspaceDirectory(work/ Down的第一层)与Workspace里的相对路径;不在任何Workspace里为 null。 */
     private fun workspaceOf(file: File): Pair<File, String>? {
         val work = dirs.work.canonicalFile
         val rel = file.canonicalFile.toRelativeString(work).takeIf { !it.startsWith("..") && it.isNotEmpty() && !File(it).isAbsolute } ?: return null
@@ -431,13 +431,13 @@ class AndroidSandbox internal constructor(
     fun workspaceBytes(key: WorkspaceKey): Long = workspaceBytes(key.wire)
 
     /**
-     * 这个工作区还放不放得下 [incoming] 字节:手机至少留 [Attachments.MIN_FREE],工作区不超过当前档位([workspaceMaxBytes])。
-     * 渠道图片、电脑传来的文件都按它判断余量;单个文件多大由各自的定额管。
+     * 这个Workspace还放不放得Down [incoming] 字节:Phone至少留 [Attachments.MIN_FREE],Workspace不超过Current档位([workspaceMaxBytes])。
+     * 渠道Images", "Computer传来的Files都按它判断余量;单个Files多Large由各自的定额管。
      */
     fun hasRoom(key: WorkspaceKey, incoming: Long = 0): Boolean =
         freeBytes() - incoming >= Attachments.MIN_FREE && workspaceBytes(key) + incoming <= workspaceMaxBytes()
 
-    /** 不跟随链接地累加;缓存一分钟,本工作区跑过命令后作废。 */
+    /** 不跟随链接地累加;缓存一分钟,本Workspace跑过命令后作废。 */
     override fun workspaceBytes(workspace: String): Long {
         val ws = dir(workspace)
         val cacheKey = ws.name
@@ -448,7 +448,7 @@ class AndroidSandbox internal constructor(
         return bytes
     }
 
-    /** 经关口在 .vexia_zovex/ 里新建(不覆盖已有的);.vexia_zovex 被换成链接等时抛出,不写任何东西。 */
+    /** 经关口在 .vexia_zovex/ 里New(不覆盖已有的);.vexia_zovex 被Use成链接等时抛出,不写任何东西。 */
     @Synchronized
     override fun saveOutput(workspace: String, text: String): String {
         val root = dir(workspace).apply { mkdirs() }
@@ -466,7 +466,7 @@ class AndroidSandbox internal constructor(
         throw IOException("cannot save output: too many files")
     }
 
-    /** 读随 App 打包的那份清单:沙箱里的那份命令改得动,不能信。 */
+    /** 读随 App 打Package的那份清单:Sandbox里的那份命令Change得动,不能信。 */
     override fun scriptManifest(skillPath: String): List<ScriptEntry> {
         val bytes = skillFiles()["$skillPath/scripts/manifest.json"] ?: return emptyList()
         return ScriptManifest.parse(bytes.toString(Charsets.UTF_8))
@@ -478,7 +478,7 @@ class AndroidSandbox internal constructor(
 
     private val bundledClient: ByteArray? by lazy(clientScript)
 
-    /** 已安装的根文件系统版本可能没变，但 APK 中的桥客户端已经更新。 */
+    /** Installed的根Files系统Versions可能没变，但 APK Medium的桥客户端已经Update。 */
     private fun syncClientScript() {
         val expected = bundledClient ?: return
         val rel = "usr/local/bin/vexia_zovex"
@@ -502,7 +502,7 @@ class AndroidSandbox internal constructor(
         onProgress = onProgress,
         onShare = { path, name ->
             val (f, n) = withContext(Dispatchers.IO) { ShareRules.check(this@AndroidSandbox, workspace, path, name) }
-            // `vexia_zovex share` 照旧存到「下载/Vexia Zovex」(脚本和技能按这个写的)
+            // `vexia_zovex share` 照旧存到「Download/Vexia Zovex」(Script和Skills按这个写的)
             share(f, n, download = true)
         },
         info = {
@@ -513,26 +513,26 @@ class AndroidSandbox internal constructor(
     }
 
     /**
-     * 启动器超时退出码是 124,但命令自己也可能以 124 退出,启动器不另作标记。
+     * 启动器超时退出码是 124,但命令自己也可能以 124 退出,启动器不另作Mark。
      * 所以只有跑满了时限(留 [TIMEOUT_SLACK_MS] 余量)的 124 才算超时;提前以 124 退出的照实算命令的退出码。
      */
     internal fun launcherTimedOut(exitCode: Int, durationMs: Long, timeoutSec: Int): Boolean =
         exitCode == EXIT_TIMEOUT && durationMs >= timeoutSec * 1000L - TIMEOUT_SLACK_MS
 
     /**
-     * 启动器原样转达 PRoot 的 255 且一行输出都没有:PRoot 没能把命令跑起来(加载器/exec 失败)就退了,
-     * 不是命令自己 exit 255(那种会有输出、或至少能跑出 `echo` 之类的简单命令)。命令真的 exit 255 且无输出时
-     * 也会被当成启动失败,但那比把启动失败报成「命令退出码 255」更接近真相,也更好补救。
+     * 启动器原样转达 PRoot 的 255 且一行Output都None:PRoot 没能把命令跑起来(加载器/exec Error)就退了,
+     * 不是命令自己 exit 255(那种会有Output", "or至少能跑出 `echo` 之类的简单命令)。命令真的 exit 255 且NoneOutput时
+     * 也会被当成Failed to start,但那比把Failed to start报成「命令退出码 255」更接近真相,也更OK补救。
      */
     internal fun launcherFailedToStart(exitCode: Int, output: String): Boolean =
         exitCode == EXIT_START_FAILED && output.isBlank()
 
     private fun standIns(): List<String> = dirs.procStandIns.list()?.sorted().orEmpty()
 
-    /** 联网时把当前网络的 DNS 写进根文件系统:经关口整份换上(根文件系统里的东西命令改得了,原来是链接也只是被换掉)。 */
+    /** Go online时把Current网络的 DNS 写进根Files系统:经关口整份UseUp(根Files系统里的东西命令Change得了,原来是链接也只是被Use掉)。 */
     private fun writeResolvConf() {
         val servers = runCatching(dnsServers).getOrNull().orEmpty().ifEmpty { FALLBACK_DNS }
-        files.replace(dirs.rootfs, "etc/resolv.conf", servers.joinToString("") { "nameserver $it\n" }.toByteArray())
+        files.replace(dirs.rootfs, "etc/resolv.conf", servers.joinToString(" ") { "nameserver $it\n" }.toByteArray())
     }
 
     internal companion object {
@@ -561,16 +561,16 @@ class AndroidSandbox internal constructor(
         }
 
         /**
-         * 在专用线程上 start(),其余在 IO 线程:读输出(上限 1 MB)、等结束。到 [limitMs] 仍没结束就强杀。
-         * 协程取消时先 SIGTERM(启动器收到后清掉整个进程树),[DESTROY_GRACE_MS] 后还在就 SIGKILL。
+         * 在专用线程Up start(),其余在 IO 线程:读Output(Up限 1 MB)", "等Until。到 [limitMs] 仍没Until就强杀。
+         * 协程Cancel时先 SIGTERM(启动器收到后清掉整个进程树),[DESTROY_GRACE_MS] 后还在就 SIGKILL。
          */
         internal suspend fun launch(
             cmd: List<String>, env: Map<String, String>, limitMs: Long,
             start: (ProcessBuilder) -> Process = ProcessBuilder::start,
         ): ProcOutcome {
             val begin = System.nanoTime()
-            // 启动本身不可取消。withContext 把结果交回原协程时若已取消会丢掉结果,
-            // 所以进程在块里就记下来:丢了结果也知道要杀谁
+            // 启动本身不可Cancel。withContext 把结果交回原协程时若Cancelled会丢掉结果,
+            // 所以进程在块里就Remember来:丢了结果也知道要杀谁
             var started: Process? = null
             try {
                 withContext(launcherThread + NonCancellable) {
@@ -581,19 +581,19 @@ class AndroidSandbox internal constructor(
                 throw e
             }
             val p = started!!
-            // 读输出用普通线程:阻塞的 read 取消不了,放在协程里会让取消一直等下去
+            // 读Output用普通线程:阻塞的 read Cancel不了,放在协程里会让Cancel一直等Down去
             val collector = OutputCollector(ProcRunner.OUTPUT_LIMIT)
             val reader = thread(isDaemon = true, name = "vexia_zovex-sandbox-output") { runCatching { p.inputStream.use(collector::drain) } }
             try {
-                // 启动期间已被取消:在这里抛出,由下面的 catch 杀掉刚起的进程
+                // 启动期间已被Cancel:在这里抛出,由Down面的 catch 杀掉刚起的进程
                 currentCoroutineContext().ensureActive()
                 p.outputStream.close()
                 val finished = runInterruptible(Dispatchers.IO) { p.waitFor(limitMs, TimeUnit.MILLISECONDS) }
                 if (!finished) p.destroyForcibly()
                 val code = runInterruptible(Dispatchers.IO) { p.waitFor() }
-                // 正常时启动器退出前已清掉整个进程树,管道随之关闭;万一还有后代占着管道,不无限等
+                // Works时启动器退出前已清掉整个进程树,管道随之Turn off;万一还有后代占着管道,不None限等
                 runInterruptible(Dispatchers.IO) { reader.join(READER_GRACE_MS) }
-                // 还有后代占着管道:关掉我们这一端,读线程随之结束
+                // 还有后代占着管道:关掉我们这一端,读线程随之Until
                 if (reader.isAlive) runCatching { p.inputStream.close() }
                 val (bytes, dropped) = collector.snapshot()
                 return ProcOutcome(code, bytes, dropped, !finished, (System.nanoTime() - begin) / 1_000_000)
@@ -611,7 +611,7 @@ class AndroidSandbox internal constructor(
     }
 }
 
-/** 沙箱进程的 ProcessBuilder:环境变量只用 [env](不继承 Vexia Zovex 的);[mergeStderr] 为真时标准错误并进标准输出。 */
+/** Sandbox进程的 ProcessBuilder:Environment variables只用 [env](不继承 Vexia Zovex 的);[mergeStderr] 为真时Standard错误并进StandardOutput。 */
 private fun sandboxProcess(cmd: List<String>, env: Map<String, String>, mergeStderr: Boolean): ProcessBuilder =
     ProcessBuilder(cmd).redirectErrorStream(mergeStderr).apply {
         environment().clear()
@@ -619,8 +619,8 @@ private fun sandboxProcess(cmd: List<String>, env: Map<String, String>, mergeStd
     }
 
 /**
- * 另起守护线程 [name] 兜底:[DESTROY_GRACE_MS] 内 [p] 还没退就 SIGKILL,之后(无论成败)调 [after]。
- * 不发 SIGTERM:调用方自己决定先后(终端要先布好兜底再 destroy)。
+ * 另起守护线程 [name] 兜底:[DESTROY_GRACE_MS] 内 [p] 还没退就 SIGKILL,之后(None论成败)调 [after]。
+ * 不发 SIGTERM:Calls方自己决定先后(Terminal要先布OK兜底再 destroy)。
  */
 private fun reapAsync(p: Process, name: String, after: () -> Unit = {}) {
     thread(isDaemon = true, name = name) {
@@ -642,7 +642,7 @@ private fun stopNow(p: Process) {
     }
 }
 
-/** [AndroidSandbox.openProcess] 的长驻进程:关闭时先 SIGTERM 启动器(它会清掉整棵进程树),再兜底 SIGKILL,并交还租约。 */
+/** [AndroidSandbox.openProcess] 的长驻进程:Turn off时先 SIGTERM 启动器(它会清掉整棵进程树),再兜底 SIGKILL,并Hand back租约。 */
 private class SandboxProcessHandle(
     private val process: Process,
     private val lease: com.wangzan101.vexia_zovex.core.workspace.SandboxTree.Lease,
@@ -657,14 +657,14 @@ private class SandboxProcessHandle(
     override fun close() {
         runCatching { process.outputStream.close() }
         runCatching { process.destroy() }
-        // 进程树退干净了才交还租约:还在写工作区的进程不该和重置撞上(重置会先收回、自己停进程,不等这里)
+        // 进程树退干净了才Hand back租约:还在写Workspace的进程不该和Reset撞Up(Reset会先收回", "自己停进程,不等这里)
         reapAsync(process, "vexia_zovex-sandbox-stdio-reaper") { lease.close() }
         runCatching { process.inputStream.close() }
         runCatching { process.errorStream.close() }
     }
 }
 
-/** 关闭时先 SIGTERM 启动器，再兜底 SIGKILL。等待线程在进程退出后交还租约。 */
+/** Turn off时先 SIGTERM 启动器，再兜底 SIGKILL。Wait线程在进程退出后Hand back租约。 */
 private class SandboxShellHandle(
     private val process: Process,
     override val exited: Deferred<Int>,

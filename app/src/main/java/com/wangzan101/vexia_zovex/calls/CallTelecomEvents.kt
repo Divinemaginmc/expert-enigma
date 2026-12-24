@@ -9,7 +9,7 @@ import com.wangzan101.vexia_zovex.calls.CallRuntime.Tracked
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Work
 import com.wangzan101.vexia_zovex.calls.CallRuntime.Companion.disconnected
 
-// 电话运行时:系统通话事件与自动接听触发
+// Phone运行时:系统通话事件与AutomaticAnswer触发
 internal fun CallRuntime.onCallAdded(service: VexiaZovexInCallService, call: Call) {
     unobservedManagedCall = false
     tracked.getOrPut(call) { Tracked(call, service) }

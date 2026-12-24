@@ -1,9 +1,9 @@
 package com.wangzan101.vexia_zovex.voice
 
 /**
- * 按住期间识别服务结束了一段却没听到字(没匹配上、没开口、空结果)时,要不要重开、隔多久。
- * 正常的空段(用户停顿几秒)立刻重开;有的服务刚重开就又回空,连着很快回空就隔一会儿再开,
- * 太多次就不再重开、按已听到的收尾,免得主线程一直在开、错、开里打转。纯逻辑,时间由调用方给。
+ * 按住期间Speech inputServerUntil了一段却没Listen到字(没匹配Up", "没开口", "空结果)时,要不要重开", "隔多久。
+ * Works的空段(User停顿几秒)立刻重开;有的Server刚重开就又回空,连着很Fast回空就隔一会儿再开,
+ * 太多次就不再重开", "按已Listen到的收尾,免得主线程一直在开", "错", "开里打转。纯逻辑,Time由Calls方给。
  */
 class Restarts {
     sealed interface Decision {
@@ -25,18 +25,18 @@ class Restarts {
         }
     }
 
-    /** 听到了字:重新计数。 */
+    /** Listen到了字:重New计数。 */
     fun onSpeech() {
         quick = 0
         last = Long.MIN_VALUE
     }
 
     companion object {
-        /** 和上一次空段隔这么久以内算「很快又回空」。 */
+        /** 和Up一次空段隔这么久以内算「很Fast又回空」。 */
         const val WINDOW_MS = 2_000L
-        /** 连着这么多次很快回空之后开始隔一会儿再开。 */
+        /** 连着这么多次很Fast回空之后From隔一会儿再开。 */
         const val QUICK = 3
-        /** 连着很快回空超过这么多次就不再重开。 */
+        /** 连着很Fast回空超过这么多次就不再重开。 */
         const val MAX_QUICK = 8
         const val BACKOFF_MS = 250L
     }

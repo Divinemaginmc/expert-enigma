@@ -6,14 +6,14 @@ import java.nio.file.LinkOption
 import com.wangzan101.vexia_zovex.core.workspace.SandboxError
 import com.wangzan101.vexia_zovex.core.workspace.SandboxPaths
 
-/** 存到「下载/Vexia Zovex」的规则;share_file 工具和沙箱里的 `vexia_zovex share` 共用,两条路一样严。 */
+/** 存到「Download/Vexia Zovex」的规则;share_file Tools和Sandbox里的 `vexia_zovex share` 共用,两条路一样严。 */
 object ShareRules {
     const val MAX_BYTES = 100L shl 20
 
     /**
-     * [path] 是沙箱路径(相对路径以 /workspace 为基),必须在工作区里、经 [SandboxPort.hostPath] 解析(链接逃逸为 null),
-     * 是普通文件(不跟随链接)、不超过 100 MB;[name] 默认用文件自己的名字,必须是不含控制字符的单个文件名。
-     * 返回宿主文件与保存名;不合规则抛 [SandboxError]。
+     * [path] 是Sandbox路径(相对路径以 /workspace 为基),必须在Workspace里", "经 [SandboxPort.hostPath] 解析(链接逃逸为 null),
+     * 是普通Files(不跟随链接)", "不超过 100 MB;[name] Default用Files自己的Name,必须是不含控制字符的单个Files名。
+     * Back宿主Files与Save名;不合规则抛 [SandboxError]。
      */
     fun check(sandbox: SandboxPort, workspace: String, path: String, name: String?): Pair<File, String> {
         val p = SandboxPaths.normalize(path)?.takeIf(SandboxPaths::isWritable)
@@ -33,16 +33,16 @@ object ShareRules {
 
     fun plainName(n: String): Boolean = SandboxPaths.plainName(n)
 
-    /** 文件名上限 255 字节(UTF-8),留出系统加「 (n)」序号的余地。 */
+    /** Files名Up限 255 字节(UTF-8),留出系统加「 (n)」序号的余地。 */
     const val NAME_MAX_BYTES = 240
 
-    /** 按 UTF-8 字节(和可选的字数)截短,保留扩展名(扩展名本身太长时不保留),不劈开字符。 */
+    /** 按 UTF-8 字节(和可选的字数)截短,保留Extensions名(Extensions名本身太长时不保留),不劈开字符。 */
     fun fitName(name: String, maxBytes: Int = NAME_MAX_BYTES, maxChars: Int = Int.MAX_VALUE): String {
         fun bytes(t: String) = t.toByteArray(Charsets.UTF_8).size
         fun chars(t: String) = t.codePointCount(0, t.length)
         if (bytes(name) <= maxBytes && chars(name) <= maxChars) return name
         val dot = name.lastIndexOf('.')
-        val ext = if (dot > 0) name.substring(dot) else ""
+        val ext = if (dot > 0) name.substring(dot) else " "
         val keepExt = ext.isNotEmpty() && bytes(ext) <= 32 && chars(ext) < maxChars
         val base = if (keepExt) name.substring(0, dot) else name
         val roomBytes = maxBytes - if (keepExt) bytes(ext) else 0
@@ -60,7 +60,7 @@ object ShareRules {
             count++
             i += Character.charCount(cp)
         }
-        return sb.toString() + if (keepExt) ext else ""
+        return sb.toString() + if (keepExt) ext else " "
     }
 
     fun hiddenChar(cp: Int): Boolean = SandboxPaths.hiddenChar(cp)

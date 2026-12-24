@@ -16,8 +16,8 @@ import org.junit.rules.TemporaryFolder
 import java.util.concurrent.TimeUnit
 
 /**
- * 在 node 里给补丁搭一个最小的手机浏览器环境(test resources 里的 identity-harness.js)跑一遍。
- * 机器上没有 node 时跳过。
+ * 在 node 里给补丁搭一个最Small的PhoneBrowser环境(test resources 里的 identity-harness.js)跑一遍。
+ * 机器UpNone node 时Skipped。
  */
 class IdentityScriptTest {
     @get:Rule val tmp = TemporaryFolder()

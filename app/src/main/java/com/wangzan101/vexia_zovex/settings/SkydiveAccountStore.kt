@@ -11,15 +11,15 @@ import com.wangzan101.vexia_zovex.core.workspace.AtomicFiles
 import java.io.File
 
 /**
- * ChatGPT Skydive 的登录(聊天页右上角 ⋯ 菜单 › Skydive 实时操控):令牌整份加密存在 settings/skydive.bin。
- * 登录了任务里才有 skydive_operate;退出就删掉文件。
+ * ChatGPT Skydive 的Sign in(Chat页RightUp角 ⋯ Menu › Skydive live control):令牌整份加密存在 settings/skydive.bin。
+ * Sign in了任务里才有 skydive_operate;退出就删掉Files。
  */
 class SkydiveAccountStore private constructor(dir: File) {
     private val file = File(dir, "skydive.bin")
     private val cipher = KeystoreKeyCipher("vexia_zovex-skydive-account")
     val auth = SkydiveAuth(ProviderStore.shortHttp)
     private val _account = MutableStateFlow(read())
-    /** 当前登录的账号;没登录为 null。 */
+    /** CurrentSign in的Account;没Sign in为 null。 */
     val account: StateFlow<SkydiveAccount?> = _account.asStateFlow()
     val tokens = SkydiveTokens(auth, load = { _account.value }, save = ::save)
 

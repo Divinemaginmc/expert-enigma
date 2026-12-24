@@ -14,7 +14,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
-/** DeepSeek 官方接口的计价:人民币;北京时间工作日的高峰时段可能按高峰价,时段记成 [PEAK]。 */
+/** DeepSeek 官方API type的计价:人民币;BeijingTimeWeekdays的High峰时段可能按High峰价,时段记成 [PEAK]。 */
 object DeepSeekTariff : Tariff {
     override val id = "deepseek"
     override val currency = "CNY"
@@ -27,7 +27,7 @@ object DeepSeekTariff : Tariff {
 
     override fun bucket(time: Instant): Int {
         val local = time.atZone(china)
-        // 工作日名义高峰也可能是法定假日，按两种价分别计算区间。
+        // Weekdays名义High峰也可能是法定假日，按两种价分别计算区间。
         val peak = local.dayOfWeek.value <= 5 && peakWindows.any { (from, to) -> local.toLocalTime() >= from && local.toLocalTime() < to }
         return if (peak) PEAK else OFF_PEAK
     }
@@ -36,7 +36,7 @@ object DeepSeekTariff : Tariff {
 }
 
 class DeepSeekPriceTable private constructor(private val models: Map<String, Pair<Rates, Rates>>) : PriceTable {
-    /** 空闲时段只有空闲价;可能的高峰时段在空闲价与高峰价之间。 */
+    /** 空闲时段只有空闲价;可能的High峰时段在空闲价与High峰价之间。 */
     override fun rates(model: String, bucket: Int): Pair<Rates, Rates>? = models[model]?.let { (offPeak, peak) ->
         if (bucket == DeepSeekTariff.PEAK) offPeak to peak else offPeak to offPeak
     }
@@ -45,7 +45,7 @@ class DeepSeekPriceTable private constructor(private val models: Map<String, Pai
         private val directUrls = setOf("https://api.deepseek.com", "https://api.deepseek.com/v1", "https://api.deepseek.com/anthropic")
         private val modelId = Regex("(deepseek-[a-z0-9-]+)(?:\\([0-9]+\\))?")
         private val yuan = Regex("([0-9]{1,7}(?:\\.[0-9]{1,8})?)元")
-        private val peakPolicy = Regex("北京时间周一至周五[（(]不含中国法定节假日[）)]9:00[-–]12:00、14:00[-–]18:00为高峰时段")
+        private val peakPolicy = Regex("BeijingTime周一至周五[（(]不含Medium国法定节假日[）)]9:00[-–]12:00", "14:00[-–]18:00为High峰时段")
 
         fun isOfficialEndpoint(baseUrl: String): Boolean = baseUrl.trim().toHttpUrlOrNull()?.toString()?.trimEnd('/') in directUrls
 
@@ -55,7 +55,7 @@ class DeepSeekPriceTable private constructor(private val models: Map<String, Pai
             val rows = markdown.lineSequence().filter { it.trimStart().startsWith('|') }.map { row ->
                 row.trim().removePrefix("|").removeSuffix("|").split('|').map { it.trim().trim('`') }
             }.toList()
-            val header = rows.firstOrNull { it.size >= 4 && it.take(3).all { cell -> cell == "模型" } } ?: return null
+            val header = rows.firstOrNull { it.size >= 4 && it.take(3).all { cell -> cell == "Model" } } ?: return null
             val ids = header.drop(3).map { modelId.matchEntire(it)?.groupValues?.get(1) ?: return null }
             if (ids.distinct().size != ids.size) return null
             val prices = mutableMapOf<Pair<Boolean, Int>, List<BigDecimal>>()
@@ -63,13 +63,13 @@ class DeepSeekPriceTable private constructor(private val models: Map<String, Pai
                 if (row.size != header.size) return null
                 val category = row[1].filterNot(Char::isWhitespace)
                 val meter = when {
-                    category.startsWith("百万tokens输入") && "缓存未命中" in category -> 1
-                    category.startsWith("百万tokens输入") && "缓存命中" in category -> 0
-                    category == "百万tokens输出" -> 2
+                    category.startsWith("百万tokensInput") && "缓存未命Medium" in category -> 1
+                    category.startsWith("百万tokensInput") && "Cache hits" in category -> 0
+                    category == "百万tokensOutput" -> 2
                     else -> return null
                 }
                 val peak = when (row[2]) {
-                    "高峰时段" -> true
+                    "High峰时段" -> true
                     "空闲时段" -> false
                     else -> return null
                 }
@@ -95,7 +95,7 @@ class DeepSeekPriceTable private constructor(private val models: Map<String, Pai
     }
 }
 
-/** 价目表由官网发布。单次读取失败时，短时间内沿用已验证的价目表。 */
+/** 价目表由官网发布。单次ReadError时，短Time内沿用Verified的价目表。 */
 class DeepSeekPriceCache(http: OkHttpClient, private val now: () -> Instant = Instant::now) {
     private val http = http.newBuilder().followRedirects(false).callTimeout(1500, TimeUnit.MILLISECONDS).build()
     private val mutex = Mutex()

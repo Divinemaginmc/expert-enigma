@@ -16,7 +16,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** WebSocket 连接:请求头只带给它的那些,文字和二进制回应都按文字读,握手被拒不带出服务端原话。只连本机的 MockWebServer。 */
+/** WebSocket Connection:Request headers只带给它的那些,Text和二进制回应都按Text读,握手被拒Don’t send出Server端原话。只连本机的 MockWebServer。 */
 class LiveAsrTransportTest {
     private fun withServer(block: suspend (MockWebServer, OkHttpClient) -> Unit) = runBlocking {
         val server = MockWebServer(); val client = OkHttpClient()
@@ -30,11 +30,11 @@ class LiveAsrTransportTest {
         server.enqueue(MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
             override fun onMessage(webSocket: WebSocket, text: String) {
                 received += "text:$text"
-                webSocket.send("""{"event": "started"}""")
+                webSocket.send(" ""{"event": "started"}" "")
             }
             override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
                 received += "audio:${bytes.size}"
-                webSocket.send("""{"sentences": [], "partial": "好", "is_final": false}""".encodeUtf8())
+                webSocket.send(" ""{"sentences": [], "partial": "OK", "is_final": false}" "".encodeUtf8())
             }
         }))
         val socket = withTimeout(2_000) {
@@ -42,9 +42,9 @@ class LiveAsrTransportTest {
         }
         assertEquals("Bearer test-only", server.takeRequest().getHeader("Authorization"))
         socket.sendText("START")
-        assertEquals("""{"event": "started"}""", withTimeout(2_000) { socket.incoming.receive() })
+        assertEquals(" ""{"event": "started"}" "", withTimeout(2_000) { socket.incoming.receive() })
         socket.sendAudio(ByteArray(3200))
-        assertEquals("""{"sentences": [], "partial": "好", "is_final": false}""", withTimeout(2_000) { socket.incoming.receive() })
+        assertEquals(" ""{"sentences": [], "partial": "OK", "is_final": false}" "", withTimeout(2_000) { socket.incoming.receive() })
         assertEquals(listOf("text:START", "audio:3200"), received)
         socket.close()
     }

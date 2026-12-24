@@ -12,7 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 只读 SQL 检查：去掉注释和字面量后只认一条 SELECT / WITH；结果渲染成紧凑表格。 */
+/** Read only SQL 检查：去掉注释和字面量后只认一条 SELECT / WITH；结果渲染成紧凑表格。 */
 class ReadOnlySqlTest {
     @Test fun plainSelectPasses() {
         assertNull(ReadOnlySql.check("SELECT * FROM expense"))
@@ -32,17 +32,17 @@ class ReadOnlySqlTest {
         assertEquals("multiple_statements", ReadOnlySql.check("SELECT 'x'; DROP TABLE t"))
         assertNull(ReadOnlySql.check("SELECT 1 /* ; DELETE */"))
         assertEquals("forbidden_keyword", ReadOnlySql.check("WITH x AS (DELETE FROM t RETURNING *) SELECT * FROM x"))
-        // '' 转义不会提前结束字面量
+        // '' 转义不会提前Until字面量
         assertNull(ReadOnlySql.check("SELECT 'it''s; DROP TABLE t'"))
         assertEquals("multiple_statements", ReadOnlySql.check("SELECT 'it''s'; DELETE FROM t"))
         // 双引号标识符里的分号和关键字不算
         assertNull(ReadOnlySql.check("SELECT \"a;b\", \"delete\" FROM t"))
-        // 单引号在双引号里、双引号在单引号里都不打断对方
+        // 单引号在双引号里", "双引号在单引号里都不打断Other party
         assertNull(ReadOnlySql.check("SELECT \"it's\", 'say \"hi\"' FROM t"))
-        // 行注释藏不住换行后的语句
+        // 行注释藏不住Use行后的语句
         assertEquals("multiple_statements", ReadOnlySql.check("SELECT 1 -- ok\n; DROP TABLE t"))
         assertNull(ReadOnlySql.check("SELECT 1 -- ; DROP TABLE t"))
-        // 没关上的字面量、标识符、块注释一律不放行
+        // 没关Up的字面量", "标识符", "块注释一律不放行
         assertEquals("not_select", ReadOnlySql.check("SELECT 'abc"))
         assertEquals("not_select", ReadOnlySql.check("SELECT 'it''s"))
         assertEquals("not_select", ReadOnlySql.check("SELECT \"abc FROM t"))
@@ -50,7 +50,7 @@ class ReadOnlySqlTest {
     }
 
     @Test fun nonSelectIsRejected() {
-        assertEquals("not_select", ReadOnlySql.check(""))
+        assertEquals("not_select", ReadOnlySql.check(" "))
         assertEquals("not_select", ReadOnlySql.check("  ;  "))
         assertEquals("not_select", ReadOnlySql.check("-- 只有注释"))
         assertEquals("not_select", ReadOnlySql.check("DELETE FROM t"))
@@ -65,8 +65,8 @@ class ReadOnlySqlTest {
     @Test fun internalTableIsRejected() {
         assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM _vexia_zovex_log"))
         assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM _VEXIA_ZOVEX_META"))
-        assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM \"_vexia_zovex_log\""))
-        // SQLite 把单引号字面量也当表名认，表值函数也能读结构：单引号里出现也拒
+        assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM \"_vexia_zovex_log\" "))
+        // SQLite 把单引号字面量也当表名认，表Value函数也能读结构：单引号里出现也拒
         assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM '_vexia_zovex_log'"))
         assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM main.'_VexiaZovex_Log'"))
         assertEquals("internal_table", ReadOnlySql.check("SELECT name FROM pragma_table_info('_vexia_zovex_log')"))
@@ -111,14 +111,14 @@ class ReadOnlySqlTest {
         assertEquals(120, r.total)
         assertTrue(r.truncated)
         assertEquals(51, r.text.lines().size)
-        // 底层只取回了部分行，但总数更多时也算截断
+        // 底层只取回了部分行，但总数More时也算截断
         val partial = ReadOnlySql.render(rows(listOf("n"), data.take(3), total = 10))
         assertEquals(3, partial.shown)
         assertTrue(partial.truncated)
     }
 
     @Test fun renderTruncatesByTokens() {
-        val data = (1..200).map { i -> listOf(JsonPrimitive(i), JsonPrimitive("很长的备注文字".repeat(25))) }
+        val data = (1..200).map { i -> listOf(JsonPrimitive(i), JsonPrimitive("很长的备注Text".repeat(25))) }
         val r = ReadOnlySql.render(rows(listOf("n", "note"), data))
         assertTrue(r.truncated)
         assertTrue(r.shown < 50)

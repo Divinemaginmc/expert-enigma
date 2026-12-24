@@ -18,13 +18,13 @@ import java.io.IOException
 import java.util.UUID
 
 /**
- * 一个 GitHub 下载镜像。[prefix] 形如 `https://ghfast.top/`,完整地址是 prefix + 官方附件地址。
- * 用户可改名、改地址、调顺序、增删;GitHub 官方始终排在最后兜底,不在这个列表里。
+ * 一个 GitHub Download镜像。[prefix] 形如 `https://ghfast.top/`,完整Address是 prefix + 官方AttachmentsAddress。
+ * User可Rename chat", "ChangeAddress", "调顺序", "增删;GitHub official始终排在Last兜底,不在这个列表里。
  */
 @Serializable
 data class UpdateMirror(val id: String, val name: String, val prefix: String)
 
-/** 更新走的镜像设置:总开关和按顺序尝试的列表。 */
+/** Update走的镜像Settings:总开关和按顺序尝试的列表。 */
 @Serializable
 data class MirrorSettings(val enabled: Boolean = false, val mirrors: List<UpdateMirror> = emptyList()) {
     companion object {
@@ -32,14 +32,14 @@ data class MirrorSettings(val enabled: Boolean = false, val mirrors: List<Update
     }
 }
 
-/** 保存镜像列表没通过时的原因。界面只在写入成功后改列表。 */
+/** Save镜像列表没Pass时的原因。界面只在写入OK后Change列表。 */
 enum class UpdateMirrorError { InvalidName, InvalidPrefix, Duplicate, TooMany, SaveFailed, Unreadable }
 
 /**
- * 用户可管理的更新镜像列表。镜像下载默认打开。文件还不存在时写入 [UpdateMirrors.PRESETS] 一次;
- * 旧版本存下的文件(没有 [DEFAULT_ON_KEY])读到时把开关打开一次并记下,之后用户再关就一直关着。
- * 之后用户的增删改、排序就是这份列表本身,升级 App 不会把用户改过的顺序盖掉。
- * 读不出来时不覆盖原文件,要等用户明确恢复默认。
+ * User可管理的Update镜像列表。镜像DownloadDefaultOpen。Files还不存在时写入 [UpdateMirrors.PRESETS] 一次;
+ * 旧Versions存Down的Files(None [DEFAULT_ON_KEY])读到时把开关Open一次并Remember,之后User再关就一直关着。
+ * 之后User的增删Change", "排序就是这份列表本身,升级 App 不会把UserChange过的顺序盖掉。
+ * 读不出来时不覆盖原Files,要等User明确Use default。
  */
 class UpdateMirrorStore(
     private val file: File,
@@ -54,7 +54,7 @@ class UpdateMirrorStore(
     val mirrors: StateFlow<List<UpdateMirror>> = _mirrors.asStateFlow()
     val enabled: StateFlow<Boolean> = _enabled.asStateFlow()
 
-    /** 已有文件读不出来。此时不能增删改,避免用空列表盖掉还没读到的内容。 */
+    /** 已有Files读不出来。此时不能增删Change,避免用空列表盖掉还没读到的Content。 */
     val unreadable: StateFlow<Boolean> = _unreadable.asStateFlow()
 
     @Synchronized
@@ -64,12 +64,12 @@ class UpdateMirrorStore(
         when (val read = read()) {
             Read.Missing -> {
                 val seeded = presets()
-                // 写不进去也先把预设放进内存:下载和检查更新照样能用,下次改动再写。
+                // 写不进去也先把预设放进内存:Download和Check for updates照样能用,Down次Change动再写。
                 write(true, seeded)
                 publish(true, seeded)
             }
             is Read.Ok -> if (read.defaultOnApplied) publish(read.enabled, read.mirrors) else {
-                // 默认打开之前的旧文件:打开一次。写不进去也先在内存里打开,下次改动再写。
+                // DefaultOpen之前的旧Files:Open一次。写不进去也先在内存里Open,Down次Change动再写。
                 write(true, read.mirrors)
                 publish(true, read.mirrors)
             }
@@ -82,7 +82,7 @@ class UpdateMirrorStore(
         }
     }
 
-    /** 下载和检查更新取这一份:开关和列表一起读,保证是同一次设置。 */
+    /** Download和Check for updates取这一份:开关和列表一起读,保证是同一次Settings。 */
     @Synchronized
     fun snapshot(): MirrorSettings {
         ensureLoaded()
@@ -129,7 +129,7 @@ class UpdateMirrorStore(
         return commit(_enabled.value, _mirrors.value.filterNot { it.id == id })
     }
 
-    /** 按拖动开始时看到的完整 ID 列表排序,避免并发增删时丢失镜像。 */
+    /** 按拖动From时看到的完整 ID 列表排序,避免并发增删时丢失镜像。 */
     @Synchronized
     fun reorder(ids: List<String>): UpdateMirrorError? {
         guard()?.let { return it }
@@ -140,7 +140,7 @@ class UpdateMirrorStore(
         return if (reordered == current) null else commit(_enabled.value, reordered)
     }
 
-    /** 用户明确要回预设时调用;读不出来的旧文件也在这里被换掉。 */
+    /** User明确要回预设时Calls;读不出来的旧Files也在这里被Use掉。 */
     @Synchronized
     fun resetDefaults(): UpdateMirrorError? = commit(_enabled.value, presets())
 
@@ -191,7 +191,7 @@ class UpdateMirrorStore(
         if (!parent.isDirectory && !parent.mkdirs()) return false
         return try {
             val json = storageJson.encodeToString(Stored(enabled, mirrors))
-            // 先写临时文件再改名,写到一半被杀不会留下半个文件。目标已存在时改名会失败,这时再覆盖写。
+            // 先写临时Files再Rename chat,写到一半被杀不会留Down半个Files。目标已存在时Rename chat会Error,这时再覆盖写。
             AtomicFiles.write(file, json, durable = false, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
             file.isFile
         } catch (_: IOException) {
@@ -205,14 +205,14 @@ class UpdateMirrorStore(
         data object Failed : Read
     }
 
-    /** 空名字用主机名;太长返回空(调用方报 [UpdateMirrorError.InvalidName])。 */
+    /** 空Name用主机名;太长Back空(Calls方报 [UpdateMirrorError.InvalidName])。 */
     private fun displayName(name: String, prefix: String): String? {
         val trimmed = name.trim()
         if (trimmed.codePointCount(0, trimmed.length) > UpdateMirrors.NAME_MAX) return null
         return trimmed.ifEmpty { UpdateMirrors.host(prefix) }
     }
 
-    /** 存盘格式:[defaultOnApplied] 表示「默认打开」已经对这份文件生效过。 */
+    /** 存盘Format:[defaultOnApplied] 表示「DefaultOpen」已经对这份FilesWorked过。 */
     @Serializable
     private data class Stored(val enabled: Boolean, val mirrors: List<UpdateMirror>, val defaultOnApplied: Boolean = true)
 
@@ -228,15 +228,15 @@ class UpdateMirrorStore(
     }
 }
 
-/** 镜像地址的规则、预设,以及一次更新要尝试的完整地址列表。 */
+/** 镜像Address的规则", "预设,以及一次Update要尝试的完整Address列表。 */
 object UpdateMirrors {
     /** 再多会让一次检查同时打出去太多请求。 */
     const val MAX = 8
     const val NAME_MAX = 40
 
     /**
-     * 预设:2026-11-15 实测能下载 Vexia Zovex 发布附件的服务。地址只保留协议、主机和路径,末尾补斜杠;
-     * 完整下载地址是 `prefix + https://github.com/...`。前两个还能用于检查更新(一个走 API,一个走发布页)。
+     * 预设:2026-11-15 实测能Download Vexia Zovex 发布Attachments的Server。Address只保留协议", "主机和路径,末尾补斜杠;
+     * 完整DownloadAddress是 `prefix + https://github.com/...`。前两个还能用于Check for updates(一个走 API,一个走发布页)。
      */
     val PRESETS = listOf(
         UpdateMirror("preset-gh-proxy", "GH-Proxy", "https://gh-proxy.com/"),
@@ -245,8 +245,8 @@ object UpdateMirrors {
     )
 
     /**
-     * 把用户输入的镜像地址规范成 `https://主机[:端口][/路径]/`:
-     * 只接受 HTTPS,不带账号密码、查询串和片段;不合法时返回空。
+     * 把UserInput的镜像Address规范成 `https://主机[:Port][/路径]/`:
+     * 只接受 HTTPS,Don’t sendAccountPassword", "查询串和片段;不合法时Back空。
      */
     fun normalizePrefix(raw: String): String? {
         val url = raw.trim().toHttpUrlOrNull() ?: return null
@@ -261,8 +261,8 @@ object UpdateMirrors {
     fun host(prefix: String): String = prefix.toHttpUrlOrNull()?.host.orEmpty()
 
     /**
-     * 一次更新按顺序尝试的完整地址:用户镜像(开启时,按列表顺序)在前,GitHub 官方永远最后。
-     * 关闭镜像或列表为空时只有官方地址。
+     * 一次Update按顺序尝试的完整Address:User镜像(Turn on时,按列表顺序)在前,GitHub official永远Last。
+     * Turn off镜像or列表为空时只有官方Address。
      */
     fun candidates(officialUrl: String, settings: MirrorSettings): List<String> = buildList {
         if (settings.enabled) settings.mirrors.forEach { add(it.prefix + officialUrl) }

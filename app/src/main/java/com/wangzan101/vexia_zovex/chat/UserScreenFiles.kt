@@ -12,9 +12,9 @@ import kotlinx.coroutines.withContext
 import java.util.UUID
 
 /**
- * 用户发来的屏幕跟着对话存:放在那个对话的工作区里(`/workspace/screens/<编号>.jpg` 和 `.json`),和附件同一处,
- * 对话的工作区删掉时一起没了;沙箱里的命令也读得到这张图。读写都经工作区的文件闸门(沙箱里的命令换成链接也读写不到别处),
- * 写时拿着树锁的许可(和重置互斥)。
+ * User发来的屏幕跟着Conversations存:放在那个Chat workspaces里(`/workspace/screens/<编号>.jpg` 和 `.json`),和Attachments同一处,
+ * Chat workspaces删掉时一起没了;Sandbox里的命令也读得到这张图。读写都经Workspace的Files闸门(Sandbox里的命令Use成链接也读写不到别处),
+ * 写时拿着树锁的License(和Reset互斥)。
  */
 class UserScreenFiles(
     private val dirs: SandboxDirs,
@@ -22,10 +22,10 @@ class UserScreenFiles(
 ) {
     constructor(context: Context) : this(SandboxDirs(context), WorkspaceResolver.resolver(context))
 
-    /** 存进对话 [conversationId],返回带编号的说明。 */
+    /** 存进Conversations [conversationId],Back带编号的Speak明。 */
     suspend fun save(conversationId: String, shot: CapturedScreen): UserScreen = dirs.tree.shared {
         withContext(Dispatchers.IO) {
-            val id = "s" + UUID.randomUUID().toString().replace("-", "").take(12)
+            val id = "s" + UUID.randomUUID().toString().replace("-", " ").take(12)
             val screen = shot.screen.copy(id = id)
             val ws = dirs.workspace(resolveWorkspace(conversationId))
             ws.mkdirs()
@@ -39,7 +39,7 @@ class UserScreenFiles(
 
     suspend fun image(conversationId: String, id: String): ByteArray? = read(conversationId, "$id.jpg")
 
-    /** 这个对话里的屏幕,交给任务按编号取。 */
+    /** 这个Conversations里的屏幕,交给任务按编号取。 */
     fun source(conversationId: String): UserScreenSource = object : UserScreenSource {
         override suspend fun screen(id: String) = this@UserScreenFiles.screen(conversationId, id)
         override suspend fun image(id: String) = this@UserScreenFiles.image(conversationId, id)

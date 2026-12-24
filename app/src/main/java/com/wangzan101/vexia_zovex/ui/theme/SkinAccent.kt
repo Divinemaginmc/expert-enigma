@@ -6,15 +6,15 @@ import kotlin.math.min
 import kotlin.math.pow
 
 /**
- * 从背景图片里取强调色:先找图上最主要的鲜艳颜色的色相([hue]),
- * 再按深浅色调出一个上面放白字和放在页面上都看得清的颜色([tone])。纯计算,不碰安卓。
+ * 从Background image里取Accent color:先找图Up最主要的鲜艳颜色的色相([hue]),
+ * 再按深浅色调出一个Up面放白字和放在页面Up都看得清的颜色([tone])。纯计算,不碰安卓。
  */
 object SkinAccent {
-    /** 鲜艳的像素至少占这么多,才算图上有主色;不到就当是灰图,不跟着图片取色。 */
+    /** 鲜艳的像素至少占这么多,才算图Up有主色;不到就当是灰图,不跟着Images取色。 */
     private const val MIN_SHARE = 0.05
     private const val BUCKETS = 36
 
-    /** [pixels] 是 ARGB。图基本是灰的(或全透明)时为 null。 */
+    /** [pixels] 是 ARGB。图基本是灰的(or全透明)时为 null。 */
     fun hue(pixels: IntArray): Float? {
         val weight = DoubleArray(BUCKETS)
         val count = IntArray(BUCKETS)
@@ -34,12 +34,12 @@ object SkinAccent {
             count[bucket]++
         }
         if (total == 0) return null
-        // 相邻三格合起来比,正好落在两格交界的颜色不会被分散
+        // 相邻三格合起来比,正OK落在两格交界的颜色不会被分散
         fun at(i: Int) = (i + BUCKETS) % BUCKETS
         val best = (0 until BUCKETS).maxBy { weight[at(it - 1)] + weight[it] + weight[at(it + 1)] }
         val share = (count[at(best - 1)] + count[best] + count[at(best + 1)]).toDouble() / total
         if (share < MIN_SHARE) return null
-        // 三格的加权平均,以中间一格为准处理 0/360 的接缝
+        // 三格的加权平均,以Medium间一格为准处理 0/360 的接缝
         var sum = 0.0
         var w = 0.0
         for (d in -1..1) {
@@ -51,13 +51,13 @@ object SkinAccent {
     }
 
     /**
-     * 用色相 [hue] 做强调色,返回(强调色, 上面的文字色)。
-     * 上面白字的对比度不低于默认蓝色,和页面背景的对比度不低于 3:1;实在调不出来时用默认蓝色。
+     * 用色相 [hue] 做Accent color,Back(Accent color, Up面的Text色)。
+     * Up面白字的对比度不Low于DefaultBlue,和页面背景的对比度不Low于 3:1;实在调不出来时用DefaultBlue。
      */
     fun tone(hue: Float, dark: Boolean): Pair<Color, Color> {
         val base = if (dark) DarkColors else LightColors
         val floor = contrast(base.accent, base.onAccent)
-        // 从亮往暗找第一个白字够清楚的;深色下再要求比页面背景亮得够
+        // 从亮往暗找第一个白字够清楚的;深色Down再要求比页面背景亮得够
         var l = if (dark) 0.70f else 0.60f
         while (l >= 0.15f) {
             val c = Color.hsl(hue, 0.7f, l)

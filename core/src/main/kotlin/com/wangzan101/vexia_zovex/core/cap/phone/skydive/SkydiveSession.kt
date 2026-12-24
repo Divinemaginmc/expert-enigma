@@ -3,44 +3,44 @@ package com.wangzan101.vexia_zovex.core.cap.phone.skydive
 import com.wangzan101.vexia_zovex.core.screen.uistate.ActionResult
 import com.wangzan101.vexia_zovex.core.screen.uistate.ScreenPort
 
-/** 一次 Skydive 会话怎么结束的。 */
+/** 一次 Skydive 会话怎么Until的。 */
 enum class SkydiveEnd {
-    /** 模型发了 computer.stop:它认为做完了。 */
+    /** Model发了 computer.stop:它认为Done。 */
     Done,
     /** 到了时限还没做完。 */
     TimedOut,
-    /** 服务端关了会话或连接断了。 */
+    /** Server端关了会话orConnection断了。 */
     Closed,
-    /** 服务端报错(额度、参数……),见 [SkydiveOutcome.error]。 */
+    /** Server端报错(额度", "参数……),见 [SkydiveOutcome.error]。 */
     Failed,
-    /** 403:ChatGPT 拒绝了。可能是账号没有 Skydive 权限,也可能是 [SkydiveProtocol.CLIENT_VERSION] 太旧,应答里分不出来。 */
+    /** 403:ChatGPT Refuse了。可能是AccountNone Skydive Permissions,也可能是 [SkydiveProtocol.CLIENT_VERSION] 太旧,应答里分不出来。 */
     NotEligible,
-    /** 没登录或登录失效。 */
+    /** 没Sign inorSign in失效。 */
     SignInNeeded,
 }
 
 data class SkydiveOutcome(
     val end: SkydiveEnd,
-    /** 执行了的指令,按顺序的简写(「点 (512,880)」「打字 5 个字」……),最多留最近 [MAX_LOG] 条。 */
+    /** 执行了的Instructions,按顺序的简写(「点 (512,880)」「Type 5 个字」……),最多留Recent [MAX_LOG] 条。 */
     val actions: List<String>,
     val executed: Int,
     val failed: Int,
-    /** 服务端说的话(有文字的事件拼起来),没有为空。 */
-    val said: String = "",
-    /** 收到过的、没处理的事件类型(看服务端还发了什么)。 */
+    /** Server端Speak的话(有Text的事件拼起来),None为空。 */
+    val said: String = " ",
+    /** 收到过的", "没处理的事件类型(看Server端还发了什么)。 */
     val otherEvents: Set<String> = emptySet(),
     val error: String? = null,
     val sessionId: String? = null,
     val elapsedMs: Long = 0,
-    /** 启动前就绪手机屏失败(如 phone_unavailable);非空时 [SkydiveOperate] 按普通手机动作的不可用语义返回。 */
+    /** 启动前就绪Phone屏Error(如 phone_unavailable);非空时 [SkydiveOperate] 按普通Phone动作的Unavailable语义Back。 */
     val screenFailure: ActionResult.Failed? = null,
 ) {
     companion object { const val MAX_LOG = 40 }
 }
 
 /**
- * 跑一次 Skydive:在 [screen] 上开连接、握手、把 [goal] 交给它,收指令一条条执行并回执,直到它说做完、出错、断开或到 [maxMs]。
- * [onAction] 每执行一条报一次(给进度显示)。取消时连接一并关掉。
+ * 跑一次 Skydive:在 [screen] Up开Connection", "握手", "把 [goal] 交给它,收Instructions一条条执行并回执,直到它Speak做完", "Error", "断开or到 [maxMs]。
+ * [onAction] 每执行一条报一次(给进度Show)。Cancel时Connection一并关掉。
  */
 class SkydiveSession(
     private val port: SkydivePort,
@@ -63,7 +63,7 @@ class SkydiveSession(
             end, log.toList(), executed, failed, said.toString().trim().take(MAX_SAID), conn.otherEvents, error, conn.sessionId, now() - started,
         )
         conn.use {
-            // 先说明这是手机(和实时操控页同一条说明),再交代要做的事
+            // 先Speak明这是Phone(和Realtime操控页同一条Speak明),再交代要做的事
             conn.say(SkydiveProtocol.phonePrimer(port.launcher != null) + "\n\n" + goal)
             val deadline = started + maxMs
             while (true) {

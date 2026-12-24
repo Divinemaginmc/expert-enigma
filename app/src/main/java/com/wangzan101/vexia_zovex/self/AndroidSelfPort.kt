@@ -40,10 +40,10 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * 自身端口的安卓实现。只给手机上、有用户的 UI 主任务;每个任务一份,只读状态 + 打开展示。
+ * 自身Port的安卓实现。只给PhoneUp", "有User的 UI 主任务;每个任务一份,Read onlyStatus + Open展示。
  *
- * 前台走进程内 [SelfUi] 请求(界面在导航栈里开);后台只发通知,用户点了才进,
- * 不在后台启动 Activity,也不假装用户已经看见了。
+ * 前台走进程内 [SelfUi] 请求(界面在导航栈里开);Background只发Notifications,User点了才进,
+ * 不在Background启动 Activity,也不假装User已经看见了。
  */
 class AndroidSelfPort(
     private val app: VexiaZovexApp,
@@ -140,7 +140,7 @@ class AndroidSelfPort(
         }.getOrDefault(false)
     }
 
-    // ---- 用户浏览器 ----
+    // ---- UserBrowser ----
 
     override suspend fun browserState(): SelfBrowserState = withContext(Dispatchers.Main) {
         browserStateNow()
@@ -230,7 +230,7 @@ class AndroidSelfPort(
             .map { SelfFavorite(it.host, it.loggedIn) }
     }
 
-    /** 后台通知经内部入口打开对应页面或文件。 */
+    /** BackgroundNotifications经内部入口Open对应页面orFiles。 */
     private fun post(
         title: String,
         body: String,

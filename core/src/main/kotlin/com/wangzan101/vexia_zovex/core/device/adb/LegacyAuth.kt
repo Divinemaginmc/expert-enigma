@@ -3,9 +3,9 @@ package com.wangzan101.vexia_zovex.core.device.adb
 import javax.crypto.Cipher
 
 /**
- * adb 老式认证的签名:设备用 `RSA_verify(NID_sha1, token, …)` 核对,也就是把 token 当成 SHA-1 摘要,
- * 按 PKCS#1 v1.5 签名格式(00 01 FF… 00 + SHA-1 的 DigestInfo 前缀 + token)补齐后用私钥做一次 RSA。
- * 手工补齐再用 NoPadding,JVM 和安卓上结果一致。
+ * adb 老式认证的签名:Device用 `RSA_verify(NID_sha1, token, …)` 核对,也就是把 token 当成 SHA-1 摘要,
+ * 按 PKCS#1 v1.5 签名Format(00 01 FF… 00 + SHA-1 的 DigestInfo 前缀 + token)补齐后用私钥做一次 RSA。
+ * 手工补齐再用 NoPadding,JVM 和安卓Up结果一致。
  */
 object LegacyAuth {
     private val SHA1_PREFIX = byteArrayOf(

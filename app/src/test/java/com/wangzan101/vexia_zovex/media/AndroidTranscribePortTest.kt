@@ -37,25 +37,25 @@ class AndroidTranscribePortTest {
 
     @Test fun `file transcription sends only the explicitly selected batch protocol`() = runTest {
         val cases = listOf(
-            ProtocolCase(SttProtocol.AudioTranscriptions, ProviderConfig.Kind.OpenAiCompat, "/v1/audio/transcriptions", """{"text":"hello"}"""),
+            ProtocolCase(SttProtocol.AudioTranscriptions, ProviderConfig.Kind.OpenAiCompat, "/v1/audio/transcriptions", " ""{"text":"hello"}" ""),
             ProtocolCase(
                 SttProtocol.ChatInputAudio,
                 ProviderConfig.Kind.OpenAiCompat,
                 "/v1/chat/completions",
-                """{"choices":[{"message":{"content":"hello"}}]}""",
+                " ""{"choices":[{"message":{"content":"hello"}}]}" "",
             ),
             ProtocolCase(
                 SttProtocol.GeminiInline,
                 ProviderConfig.Kind.Gemini,
                 "/v1beta/models/gemini:generateContent",
-                """{"candidates":[{"content":{"parts":[{"text":"hello"}]}}]}""",
+                " ""{"candidates":[{"content":{"parts":[{"text":"hello"}]}}]}" "",
             ),
         )
         cases.forEach { case ->
             val server = MockWebServer().apply { start() }
             try {
                 server.enqueue(MockResponse().setResponseCode(200).setBody(case.response))
-                val baseUrl = if (case.kind == ProviderConfig.Kind.Gemini) server.url("").toString().trimEnd('/')
+                val baseUrl = if (case.kind == ProviderConfig.Kind.Gemini) server.url(" ").toString().trimEnd('/')
                 else server.url("/v1").toString().trimEnd('/')
                 val provider = voiceTestProvider(baseUrl = baseUrl, kind = case.kind)
                 val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = true)
@@ -92,7 +92,7 @@ class AndroidTranscribePortTest {
     @Test fun `late batch selection changes use the new binding without protocol rotation`() = runTest {
         val server = MockWebServer().apply { start() }
         try {
-            server.enqueue(MockResponse().setResponseCode(200).setBody("""{"choices":[{"message":{"content":"new"}}]}"""))
+            server.enqueue(MockResponse().setResponseCode(200).setBody(" ""{"choices":[{"message":{"content":"new"}}]}" ""))
             val provider = voiceTestProvider(baseUrl = server.url("/v1").toString().trimEnd('/'))
             val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = true)
             catalog.upsertService(VoiceService("provider:p1", "Provider", VoiceAccount.ExistingProvider("p1")))
@@ -122,13 +122,13 @@ class AndroidTranscribePortTest {
         val server = MockWebServer().apply { start() }
         try {
             server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
-            server.enqueue(MockResponse().setResponseCode(200).setBody("""{"text":"hello"}"""))
+            server.enqueue(MockResponse().setResponseCode(200).setBody(" ""{"text":"hello"}" ""))
             val saved = voiceTestProvider(baseUrl = server.url("/v1").toString().trimEnd('/'))
             val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = true)
             catalog.upsertService(VoiceService("provider:p1", "Provider", VoiceAccount.ExistingProvider("p1")))
             catalog.upsertModel(VoiceModel("provider:p1", "batch", "Batch", stt = SttBinding(SttProtocol.AudioTranscriptions)))
             val ref = VoiceModelRef("provider:p1", "batch", VoiceCapability.STT)
-            // 一个最小的密钥池:每次现取第一把,被拒后从池里去掉,和 KeyPoolManager 同一套语义
+            // 一个最Small的密钥池:每次现取第一把,被拒后从池里去掉,和 KeyPoolManager 同一套语义
             val keys = mutableListOf("k1", "k2")
             val source = object : VoiceProviderAccountSource {
                 override fun provider(id: String): Provider = saved
@@ -148,7 +148,7 @@ class AndroidTranscribePortTest {
 
             assertEquals("hello", port.transcribe("/workspace/audio.wav", "en").text)
 
-            // 两次各发池里不同的一把(从不是逗号连起来的整串);第一把 401 后被换掉
+            // 两次各发池里不同的一把(从不是逗号连起来的整串);第一把 401 后被Use掉
             assertEquals(
                 listOf("Bearer k1", "Bearer k2"),
                 (1..2).map { server.takeRequest().getHeader("Authorization") },

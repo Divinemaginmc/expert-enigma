@@ -78,7 +78,7 @@ class CdpSessionTest {
     fun fragmentedMessageWithInterleavedPing() = test {
         val server = FakeDevTools()
         server.onMessage = { c, m ->
-            val bytes = """{"id":${m.idOf()},"result":{"value":"hello fragmented world"}}""".toByteArray()
+            val bytes = " ""{"id":${m.idOf()},"result":{"value":"hello fragmented world"}}" "".toByteArray()
             c.sendFrame(0x1, bytes.copyOfRange(0, 10), fin = false)
             c.sendFrame(0x9, "p1".toByteArray())
             c.sendFrame(0x0, bytes.copyOfRange(10, 20), fin = false)
@@ -115,7 +115,7 @@ class CdpSessionTest {
         val s = session(server, maxMessageBytes = 50_000)
         val e = assertFails<CdpConnectionClosedException> { s.send("Big.call") }
         assertTrue(e.message, e.message!!.contains("larger than"))
-        // 异常交还调用方的那一刻状态就必须已经关闭,立即恢复也不能看到旧的连接状态。
+        // 异常Hand backCalls方的那一刻Status就必须已经Turn off,立即Restore也不能看到旧的ConnectionStatus。
         assertTrue(s.closed.value)
         assertFails<CdpConnectionClosedException> { s.send("Page.reload") }
     }
@@ -125,7 +125,7 @@ class CdpSessionTest {
         val server = FakeDevTools()
         val held = ArrayList<JsonObject>()
         server.onMessage = { c, m ->
-            // 攒够一批后倒序回复
+            // 攒够一批后倒序Reply
             synchronized(held) {
                 held += m
                 if (held.size == 50) {
@@ -251,7 +251,7 @@ class CdpSessionTest {
                     }
                 }
                 "DOM.getDocument" -> c.reply(m, buildJsonObject { put("root", buildJsonObject { put("nodeId", 1) }) })
-                "Accessibility.getFullAXTree" -> c.reply(m, kotlinx.serialization.json.Json.parseToJsonElement("""{"nodes":[{"nodeId":"1"},{"nodeId":"2"}]}"""))
+                "Accessibility.getFullAXTree" -> c.reply(m, kotlinx.serialization.json.Json.parseToJsonElement(" ""{"nodes":[{"nodeId":"1"},{"nodeId":"2"}]}" ""))
                 "Page.captureScreenshot" -> c.reply(m, buildJsonObject { put("data", Base64.getEncoder().encodeToString(png)) })
                 else -> c.reply(m, JsonObject(emptyMap()))
             }

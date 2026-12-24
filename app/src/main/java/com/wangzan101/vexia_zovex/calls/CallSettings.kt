@@ -92,8 +92,8 @@ class CallSettings(
     }
 
     /**
-     * 第一通 AI 接打的电话结束后问一次「双方声音正常吗？」:每次安装只问一次。
-     * 返回 true 表示这次该问(并已记下问过)。
+     * 第一通 AI 接打的PhoneUntil后问一次「Could both sides hear each other?」:每次安装只问一次。
+     * Back true 表示这次该问(并已Remember问过)。
      */
     @Synchronized
     internal fun claimAudioCheck(): Boolean =
@@ -137,12 +137,12 @@ class CallSettings(
             incomingScope = (prefs.getString("incoming_scope", null)?.let { name ->
                 IncomingScope.entries.find { it.name == name } ?: IncomingScope.LIST
             } ?: when {
-                // 早期版本只存了 allow_all:存过设置的沿用名单,从没存过的用新默认(陌生号码)
+                // 早期Versions只存了 allow_all:存过Settings的沿用名单,从没存过的用NewDefault(Unknown numbers)
                 prefs.getBoolean("allow_all", false) -> IncomingScope.ALL
                 prefs.contains("allow_all") -> IncomingScope.LIST
                 else -> defaults.incomingScope
             }).let { scope ->
-                // 旧版默认「只接名单」又从没填过号码:那是旧默认值,不是用户的选择,按新默认(陌生号码)。这版起存过一次就照存的来
+                // 旧版Default「只接名单」又从没填过号码:那是旧DefaultValue,不是User的Choose,按NewDefault(Unknown numbers)。这版起存过一次就照存的来
                 val emptyOldDefault = scope == IncomingScope.LIST && !prefs.contains(SCOPE_CHOSEN) &&
                     prefs.getStringSet("allowlist", emptySet()).isNullOrEmpty()
                 if (emptyOldDefault) defaults.incomingScope else scope
@@ -158,7 +158,7 @@ class CallSettings(
                 .take(CallPolicy.MAX_ALLOWED_NUMBERS).toSet(),
             autoAnswerPausedUntilMs = prefs.getLong("auto_answer_paused_until_ms", 0L)
                 .takeIf { it > System.currentTimeMillis() },
-            // AI 最长通话时长由 Vexia Zovex 定(不放出来);以前设过别的值的也按默认
+            // AI 最长通话时长由 Vexia Zovex 定(不放出来);以前设过别的Value的也按Default
             maxCallSeconds = CallPolicy.DEFAULT_SECONDS,
             audioMode = prefs.getString("audio_mode", null)?.let(CallAudioMode::valueOf) ?: defaults.audioMode,
             credentialsConfigured = runCatching { readLegacyCredentials() }.getOrNull() != null,
@@ -167,7 +167,7 @@ class CallSettings(
             audioCheckFailed = prefs.getBoolean("audio_check_failed", false),
             greeting = CallPolicy.migrateDefaultGreeting(prefs.getString("greeting", defaults.greeting).orEmpty())
                 .take(CallPolicy.MAX_GREETING_CHARS),
-            systemPrompt = prefs.getString("prompt", "").orEmpty().take(CallPolicy.MAX_PROMPT_CHARS),
+            systemPrompt = prefs.getString("prompt", " ").orEmpty().take(CallPolicy.MAX_PROMPT_CHARS),
             speaker = prefs.getString("speaker", defaults.speaker).orEmpty().take(CallPolicy.MAX_SPEAKER_CHARS),
             activeVoiceProfileId = prefs.getString("active_voice_profile_id", defaults.activeVoiceProfileId)
                 .takeIf { it?.matches(Regex("[A-Za-z0-9_-]{1,100}")) == true } ?: defaults.activeVoiceProfileId,

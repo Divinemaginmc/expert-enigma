@@ -54,9 +54,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 手机操作页「熄屏和锁屏时」一组最上面的「亮屏和解锁」:一个开关管所有来源的任务(组和脚注由 ScreenOffGroup 给)。
- * 开着时凭据状态写在这一行下面,点这一行存或换凭据(关着时点了是打开)。
- * 新凭据不进可恢复状态,不显示旧凭据;编辑时禁止截屏。
+ * Phone control页「Screen off and locked」一组最Up面的「Wake and unlock」:一个开关管所有Source的任务(组和脚注由 ScreenOffGroup 给)。
+ * 开着时CredentialsStatus写在这一行Down面,点这一行存orUseCredentials(关着时点了是Open)。
+ * NewCredentials不进可RestoreStatus,不Show旧Credentials;Edit时禁止截屏。
  */
 @Composable
 fun DeviceAccessSection(settings: DeviceAccessSettings) {
@@ -64,8 +64,8 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf(false) }
     var kind by remember { mutableStateOf(CredentialKind.Pin) }
-    var value by remember { mutableStateOf("") }
-    var repeat by remember { mutableStateOf("") }
+    var value by remember { mutableStateOf(" ") }
+    var repeat by remember { mutableStateOf(" ") }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -80,18 +80,18 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
             finally { busy = false }
         }
     }
-    fun closeEditor() { value = ""; repeat = ""; editing = false }
+    fun closeEditor() { value = " "; repeat = " "; editing = false }
 
     val on = config.enabled
-    // 滑动解锁或没有锁屏的手机不用凭据也能解;只有设了安全锁屏(PIN、密码、图案)时才提醒。读不到按设了算。
+    // Swipe解锁orNone锁屏的PhoneNoneCredentials也能解;只有设了安全锁屏(PIN", "Password", "图案)时才提醒。读不到按设了算。
     val deviceSecure = runCatching { context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure }.getOrNull() ?: true
-    // 安卓 13 以下设了锁屏密码:锁屏时输不了凭据,如实说明,不让存用不上的凭据(已存的仍可清除)
+    // 安卓 13 以Down设了锁屏Password:锁屏时输不了Credentials,如实Speak明,不让存用不Up的Credentials(已存的仍可Clear)
     val unsupported = deviceSecure && !CredentialUnlock.supported()
-    // 任一占位落下都说「已暂停」:重新保存凭据两个一起解除
+    // 任一占位落Down都Speak「Paused」:重NewSaveCredentials两个一起解除
     val blocked = config.localBlocked || config.blocked
     val missingRequiredCredential = on && deviceSecure && config.kind == null && !blocked && !unsupported
     fun openEditor() { if (!busy) { kind = config.kind ?: CredentialKind.Pin; editing = true } }
-    // 开着时凭据状态就写在开关这一行下面,不另起一行;没要处理的写平常的说明
+    // 开着时CredentialsStatus就写在开关这一行Down面,不另起一行;没要处理的写平常的Speak明
     val sub = when {
         !on -> null
         unsupported -> R.string.device_access_unlock_unsupported
@@ -113,7 +113,7 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
         },
         onClick = if (on) { if (unsupported) null else ({ openEditor() }) } else ({ if (!busy) change({ settings.setEnabled(true) }) }),
         modifier = Modifier.focusHighlightTarget(SettingsFocusKey.LOCK_SCREEN_TASKS)
-            // 从搜索找「锁屏凭据」也落到这一行
+            // 从Search找「Credential」也落到这一行
             .focusHighlightTarget(SettingsFocusKey.LOCK_SCREEN_CREDENTIAL),
     ) {
         VexiaZovexSwitch(on, { v -> change({ settings.setEnabled(v) }) }, Modifier.testTag("device-access-enabled"), enabled = !busy)
@@ -147,7 +147,7 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
                         if (kind == CredentialKind.Pin) 0 else 1,
                         onSelect = { idx ->
                             val next = if (idx == 0) CredentialKind.Pin else CredentialKind.Password
-                            if (!busy && next != kind) { kind = next; value = ""; repeat = "" }
+                            if (!busy && next != kind) { kind = next; value = " "; repeat = " " }
                         },
                         Modifier.fillMaxWidth(),
                     )

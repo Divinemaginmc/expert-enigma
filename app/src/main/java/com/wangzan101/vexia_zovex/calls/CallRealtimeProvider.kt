@@ -8,7 +8,7 @@ interface CallRealtimeSession : AutoCloseable {
     val playbackTruncation: CallPlaybackTruncation? get() = null
     val inputSampleRate: Int get() = VolcRealtimeClient.INPUT_SAMPLE_RATE
     val outputSampleRate: Int get() = VolcRealtimeClient.OUTPUT_SAMPLE_RATE
-    /** 待播音频上限;按实时生成的协议 20 秒够用,比实时快的(OpenAI)要放宽。 */
+    /** 待播AudioUp限;按RealtimeGenerate的协议 20 秒够用,比RealtimeFast的(OpenAI)要放宽。 */
     val playbackBufferBytes: Int get() = CallPlaybackQueue.MAX_PENDING_BYTES
     val inputChunkBytes: Int get() = VolcRealtimeClient.INPUT_CHUNK_BYTES
     fun sendPcm16(bytes: ByteArray, byteCount: Int = bytes.size): Boolean
@@ -18,29 +18,29 @@ interface CallRealtimeSession : AutoCloseable {
     /** True when the provider has explicitly cancelled this call and a result must be dropped. */
     fun isToolCallCancelled(callId: String): Boolean = false
     /**
-     * 后台任务来了消息:等手上这句说完、用户也没在说话时再说,不打断;说不了返回 false(调用方改走别的路)。
-     * 收下的消息最后一定回一次 [ended]:说完了为 true;被插话打断、或没轮到说通话就断了为 false。
+     * Background任务来了Messages:等手Up这句Speak完", "User也没在Talk时再Speak,不打断;Speak不了Back false(Calls方Change走别的路)。
+     * 收Down的MessagesLast一定回一次 [ended]:Speak完了为 true;被插话打断", "or没轮到Speak通话就断了为 false。
      */
     fun sendNotice(text: String, ended: (spoken: Boolean) -> Unit = {}): Boolean = false
     /**
-     * 交给模型的一条提示(不是对方说的话,也不原样念):模型读了以后用自己的话接着说。排队、[ended] 的约定同 [sendNotice]。
-     * 协议没有能让模型接着回话的文字输入时返回 false,调用方改走别的路。
+     * 交给Model的一条Notes(不是Other partySpeak的话,也不原样念):Model读了以后用自己的话接着Speak。Queue", "[ended] 的约定同 [sendNotice]。
+     * 协议None能让Model接着回话的TextInput时Back false,Calls方Change走别的路。
      */
     fun sendCue(text: String, ended: (spoken: Boolean) -> Unit = {}): Boolean = false
 
-    /** 只给模型当背景的一条提示:加进上下文,不让它为此开口;协议没有这种输入时返回 false。 */
+    /** 只给Model当背景的一条Notes:加进Context,不让它为此开口;协议None这种Input时Back false。 */
     fun sendContext(text: String): Boolean = false
 
-    /** 会话要不要播放端回报真实播放进度([playbackPending]);按实时生成、不自己估播放进度的协议不要。 */
+    /** 会话要不要Play端回报真实Play进度([playbackPending]);按RealtimeGenerate", "不自己估Play进度的协议不要。 */
     val tracksPlayback: Boolean get() = false
 
-    /** 播放端回报:最近一次清空之后送出的声音,还有 [ms] 毫秒没真正播出去(排在桥接队列、管道或播放轨里)。 */
+    /** Play端回报:Recent一次Clear之后送出的Sound,还有 [ms] 毫秒没真正播出去(排在桥接队列", "管道orPlay轨里)。 */
     fun playbackPending(ms: Long) {}
 
-    /** 接下来要说的这句话可以先准备(先合成好,说的时候不再等);协议自己生成声音的什么也不做。 */
+    /** 接Down来要Speak的这句话可以先准备(先合成OK,Speak的时候不再等);协议自己GenerateSound的什么也不做。 */
     fun prepareSpeech(text: String) {}
 
-    /** 用户打字说的话,当成一句话来回;不支持返回 false。 */
+    /** UserTypeSpeak的话,当成一句话来回;Not supportedBack false。 */
     fun sendUserText(text: String): Boolean = false
     override fun close()
 }
@@ -54,7 +54,7 @@ interface CallRealtimeProvider {
         credentials: VolcRealtimeCredentials,
         systemPrompt: String,
         enablePhoneDtmf: Boolean = false,
-        /** 电话工具说明用的语言,跟 [systemPrompt] 同一种;null 按中文。 */
+        /** PhoneToolsSpeak明用的Language,跟 [systemPrompt] 同一种;null 按Chinese。 */
         languageTag: String? = null,
     ): CallRealtimeSession
 }

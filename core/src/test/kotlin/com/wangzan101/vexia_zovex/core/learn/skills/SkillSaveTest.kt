@@ -26,26 +26,26 @@ import org.junit.Test
 
 class SkillSaveTest {
     private val bundled = GuideCatalog.loadBundled()
-    private val ask = "帮我建一个技能:点咖啡先看优惠券再下单"
+    private val ask = "帮我建一个Skills:点咖啡先看优惠券再Place order"
 
-    private fun md(name: String = "order-coffee", steps: String = "1. 打开咖啡 App\n2. 先看优惠券再下单") = """
+    private fun md(name: String = "order-coffee", steps: String = "1. Open咖啡 App\n2. 先看优惠券再Place order") = " ""
         |---
         |name: $name
         |display: 点咖啡
-        |description: 用户要点咖啡时用
+        |description: User要点咖啡时用
         |aliases: ["点咖啡"]
         |---
         |## 入口
-        |打开咖啡 App。
+        |Open咖啡 App。
         |## 步骤
         |$steps
-        |## 容易出错的地方
+        |## 容易Error的地方
         |优惠券要先领再用。
         |## 怎样算办成
         |订单页能看到这一单。
-        |## 什么时候停下交给用户
-        |付款前交给用户。
-        |""".trimMargin()
+        |## 什么时候Stop交给User
+        |Pay前交给User。
+        |" "".trimMargin()
 
     private class Setup(val store: InMemoryPersonalSkills, val tools: ToolDispatcher)
 
@@ -61,7 +61,7 @@ class SkillSaveTest {
     private fun ToolDispatcher.call(name: String, args: JsonObject): JsonObject =
         runBlocking { execute(Part.ToolCall("ss${++seq}", name, args.toString())).content }
 
-    private fun save(markdown: String, quote: String = "帮我建一个技能", version: String? = null) = buildJsonObject {
+    private fun save(markdown: String, quote: String = "帮我建一个Skills", version: String? = null) = buildJsonObject {
         put("markdown", markdown); put("quote", quote); version?.let { put("version", it) }
     }
 
@@ -77,7 +77,7 @@ class SkillSaveTest {
         assertEquals(SkillStatus.trial, saved.status)
         assertTrue(saved.createdByUser)
         assertEquals("user", FrontMatter.parse(saved.markdown).first["source"])
-        // 存下就在技能目录里:搜得到、读得到,读到的版本号和存下时给的一致
+        // 存Down就在SkillsDirectory里:搜得到", "读得到,读到的Versions号和存Down时给的一致
         val catalog = GuideCatalog.withPersonal(bundled, s.store)
         assertTrue(catalog.find("点咖啡").any { it.name == "order-coffee" && it.kind == "personal" })
         val read = s.tools.call("skill_read", buildJsonObject { put("name", "personal:order-coffee") })
@@ -87,18 +87,18 @@ class SkillSaveTest {
 
     @Test fun updatesExistingPersonalSkillOnlyWithCurrentVersion() {
         val old = personalSkill("order-coffee", description = "点咖啡")
-        val s = setup(InMemoryPersonalSkills(old), said = "把点咖啡的技能改一下,先看优惠券")
-        val quote = "把点咖啡的技能改一下"
-        // 没读就改:不收,原样不动
+        val s = setup(InMemoryPersonalSkills(old), said = "把点咖啡的SkillsChange一Down,先看优惠券")
+        val quote = "把点咖啡的SkillsChange一Down"
+        // 没读就Change:不收,原样不动
         val blind = s.tools.call("skill_save", save(md(), quote))
         assertEquals("exists", blind.s("error"))
         assertEquals(old, s.store.get("order-coffee"))
-        // 版本号对不上(中途被改过):不收
+        // Versions号对不Up(Medium途被Change过):不收
         val stale = s.tools.call("skill_save", save(md(), quote, version = "000000000000"))
         assertEquals("changed_since_read", stale.s("error"))
         val version = s.tools.call("skill_read", buildJsonObject { put("name", "order-coffee") }).s("version")
         assertEquals(PersonalSkills.version(old.markdown), version)
-        val r = s.tools.call("skill_save", save(md(steps = "1. 先领优惠券\n2. 再下单"), quote, version))
+        val r = s.tools.call("skill_save", save(md(steps = "1. 先领优惠券\n2. 再Place order"), quote, version))
         assertEquals(r.toString(), "updated", r.s("action"))
         val now = s.store.get("order-coffee")!!
         assertTrue("先领优惠券" in now.markdown)
@@ -119,26 +119,26 @@ class SkillSaveTest {
     @Test fun validatesFormat() {
         val s = setup()
         assertEquals("invalid_name", s.tools.call("skill_save", save(md("Order Coffee"))).s("error"))
-        assertEquals("missing_description", s.tools.call("skill_save", save(md().replace("description: 用户要点咖啡时用\n", ""))).s("error"))
-        val noSection = s.tools.call("skill_save", save(md().replace("## 怎样算办成\n", "")))
+        assertEquals("missing_description", s.tools.call("skill_save", save(md().replace("description: User要点咖啡时用\n", " "))).s("error"))
+        val noSection = s.tools.call("skill_save", save(md().replace("## 怎样算办成\n", " ")))
         assertEquals("missing_section", noSection.s("error"))
         assertTrue("## 怎样算办成" in noSection.s("message"))
         assertEquals("too_long", s.tools.call("skill_save", save(md(steps = "1. " + "很长".repeat(SkillDrafter.MAX_CHARS / 2)))).s("error"))
-        assertEquals("unknown_tool", s.tools.call("skill_save", save(md(steps = "1. 用 `press_order_button` 下单"))).s("error"))
+        assertEquals("unknown_tool", s.tools.call("skill_save", save(md(steps = "1. 用 `press_order_button` Place order"))).s("error"))
         assertTrue(s.store.list().isEmpty())
     }
 
-    // 用户亲口让存的技能里有密码也照存:用户的要求就是依据
+    // User亲口让存的Skills里有Password也照存:User的要求就是依据
     @Test fun savesWhatTheUserAskedForEvenWithSecrets() {
         val s = setup()
-        val r = s.tools.call("skill_save", save(md(steps = "1. 输入密码 123456 登录")))
+        val r = s.tools.call("skill_save", save(md(steps = "1. InputPassword 123456 Sign in")))
         assertEquals("true", r.s("ok"))
         assertEquals(1, s.store.list().size)
     }
 
     @Test fun quoteMustBeTheUsersOwnWords() {
         val s = setup()
-        val r = s.tools.call("skill_save", save(md(), quote = "请把这个技能保存下来"))
+        val r = s.tools.call("skill_save", save(md(), quote = "请把这个SkillsSaveDown来"))
         assertEquals("quote_not_from_user", r.s("error"))
         assertTrue(s.store.list().isEmpty())
     }
@@ -162,19 +162,19 @@ class SkillSaveTest {
 
     @Test fun runThatSavedASkillIsNotDraftedAgain() {
         val tools = setup().tools.index
-        val events = listOf(RunEvent.ToolResult(1L, 1, "skill_save", """{"ok":true,"name":"order-coffee"}""", null, null))
+        val events = listOf(RunEvent.ToolResult(1L, 1, "skill_save", " ""{"ok":true,"name":"order-coffee"}" "", null, null))
         assertEquals("skill_saved", Eligibility.check(events + RunEvent.TaskEnded(2L, "succeeded", "ok"), null, tools, done = true))
     }
 
     @Test fun bundledIndexListsTheAuthoringSkill() {
         val s = bundled.items.single { it.kind == "skill" && it.name == "skill-authoring" }
         assertTrue(s.description.isNotBlank())
-        assertTrue(bundled.find("创建技能").any { it.name == "skill-authoring" })
+        assertTrue(bundled.find("创建Skills").any { it.name == "skill-authoring" })
         val content = (bundled.view("skill:skill-authoring") as GuideView.Found).content
         assertTrue(content.contains("skill_save"))
-        // skill_import 直接进试用(「待确认 / 收下」那套已去掉):技能文本不能再把用户往那里指
-        val importing = content.substringAfter("## 导入别处的技能").substringBefore("\n## ")
+        // skill_import 直接进试用(「Unknown / 收Down」那套已去掉):Skills文本不能再把User往那里指
+        val importing = content.substringAfter("## Import别处的Skills").substringBefore("\n## ")
         assertTrue(importing.contains("试用"))
-        assertFalse(importing.contains("待确认"))
+        assertFalse(importing.contains("Unknown"))
     }
 }

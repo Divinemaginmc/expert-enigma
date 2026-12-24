@@ -6,7 +6,7 @@ import com.wangzan101.vexia_zovex.about.CheckStatus
 import com.wangzan101.vexia_zovex.about.VexiaZovexLinks
 import com.wangzan101.vexia_zovex.about.UpdateState
 
-/** 关于页的文字,以及「检查更新」一行、设置首页「关于 Vexia Zovex」一行、侧栏入口上的提示怎么显示。 */
+/** 关于页的Text,以及「Check for updates」一行", "Settings首页「关于 Vexia Zovex」一行", "Sidebar入口Up的Notes怎么Show。 */
 object AboutCopy {
     val TITLE: String get() = tr(R.string.settings_about)
     val TAGLINE: String get() = tr(R.string.about_tagline)
@@ -65,11 +65,11 @@ object AboutCopy {
     fun available(version: String): String = tr(R.string.about_available, version)
     fun updateTitle(version: String): String = tr(R.string.about_update_title, version)
 
-    /** 「当前 0.1.0 Beta · 2026-11-05 发布」;不知道发布日期时只写当前版本。 */
+    /** 「Current 0.1.0 Beta · 2026-11-05 发布」;不知道发布Date时只写CurrentVersions。 */
     fun updateSub(current: String, beta: Boolean, date: String?): String =
-        tr(R.string.about_current, current + if (beta) " $BETA" else "") + (date?.let { tr(R.string.about_released_on, it) } ?: "")
+        tr(R.string.about_current, current + if (beta) " $BETA" else " ") + (date?.let { tr(R.string.about_released_on, it) } ?: " ")
 
-    /** 「检查更新」一行右边:正在查转圈,有新版写版本号带红点,查过一次写结果;从没查过什么都不写。 */
+    /** 「Check for updates」一行Right边:正在查转圈,有New版写Versions号带红点,查过一次写结果;从没查过什么都不写。 */
     data class CheckValue(val text: String?, val dot: Boolean = false, val spinner: Boolean = false, val highlight: Boolean = false)
 
     fun checkValue(s: UpdateState): CheckValue = when {
@@ -80,7 +80,7 @@ object AboutCopy {
         else -> CheckValue(null)
     }
 
-    /** 设置首页「关于 Vexia Zovex」一行右边:有新版写「x 可更新」带红点,不然写当前版本号。 */
+    /** Settings首页「关于 Vexia Zovex」一行Right边:有New版写「x 可Update」带红点,不然写CurrentVersions号。 */
     fun settingsValue(updateVersion: String?, versionName: String): CheckValue =
         if (updateVersion != null) CheckValue(available(updateVersion), dot = true, highlight = true)
         else CheckValue(versionName.takeIf { it.isNotEmpty() })

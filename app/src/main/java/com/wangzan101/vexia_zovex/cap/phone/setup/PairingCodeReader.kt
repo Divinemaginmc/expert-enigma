@@ -23,12 +23,12 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 
 /**
- * 配对时借 Vexia Zovex 的无障碍服务读出系统配对窗口上的配对码,读到就直接配对,用户不用去通知里填。
- * 只在 [PairingCoordinator] 开着的这段时间里跑,只看系统设置的窗口;读到的码不写日志。
- * 无障碍没开就什么也不做,配对照样走通知。
+ * Pairing时借 Vexia Zovex 的Accessibility service读出系统Pairing窗口Up的Pairing code,读到就直接Pairing,UserNone去Notifications里填。
+ * 只在 [PairingCoordinator] 开着的这段Time里跑,只看系统Settings的窗口;读到的码不写日志。
+ * None障碍没开就什么也不做,Pairing照样走Notifications。
  */
 internal object PairingCodeReader {
-    /** 窗口内容常常分几次刷出来,等它稳一下再读。 */
+    /** 窗口Content常常分几次刷出来,等它稳一Down再读。 */
     private const val SETTLE_MS = 300L
     private const val MAX_NODES = 400
     private const val TAG = "VexiaZovexPairing"
@@ -48,7 +48,7 @@ internal object PairingCodeReader {
             Log.i(TAG, "reading the pairing window of $settings")
             merge(
                 service.eventsFor(Display.DEFAULT_DISPLAY).filter { it.packageName?.toString() == settings }.map { },
-                // 没在窗口上读到端口时,端口找到后再读一次,不用等新的无障碍事件。
+                // 没在窗口Up读到Port时,Port找到后再读一次,None等New的None障碍事件。
                 control.pairingDiscovery.filterIsInstance<PairingDiscovery.Found>().map { },
             )
                 .onStart { emit(Unit) }
@@ -58,7 +58,7 @@ internal object PairingCodeReader {
                     val portFound = control.pairingDiscovery.value is PairingDiscovery.Found
                     val status = PhoneSetupFlow.effectiveStatus(control.status.value, coordinator.repairing.value)
                     val readings = readings(service, settings)
-                    // 只在看到的和上次不同时记一句;码本身不记,只记有没有
+                    // 只在看到的和Up次不同时记一句;码本身不记,只记有None
                     val seen = "${readings.size} window(s), code ${readings.any { it.code != null }}, port ${readings.firstNotNullOfOrNull { it.port }}, port found $portFound, status $status"
                     if (seen != last) {
                         Log.i(TAG, "saw $seen")
@@ -74,7 +74,7 @@ internal object PairingCodeReader {
         }
     }
 
-    /** 每个系统设置窗口各读一次:配对码和端口要在同一个窗口里(配对窗口下面那页也有一个「IP:端口」)。 */
+    /** 每个系统Settings窗口各读一次:Pairing code和Port要在同一个窗口里(Pairing窗口Down面那页也有一个「IP:Port」)。 */
     private fun readings(service: ScreenAccessibility, settings: String): List<PairingScreenReading> =
         service.windowsOn(Display.DEFAULT_DISPLAY).mapNotNull { w ->
             val root = runCatching { w.root }.getOrNull() ?: return@mapNotNull null

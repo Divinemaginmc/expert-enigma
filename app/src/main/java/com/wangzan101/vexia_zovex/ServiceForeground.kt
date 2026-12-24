@@ -6,9 +6,9 @@ import android.os.Build
 import android.content.pm.ServiceInfo
 
 /**
- * 服务进前台,成功返回 true。安卓 [typeSince] 起带上前台服务类型 [type](特殊用途类从安卓 14 起要声明,麦克风类从安卓 11 起);
- * 更早的系统不带类型。系统不让进前台(后台启动被拒、缺权限)时返回 false 并交给 [onFailure],不让进程崩。
- * 通知在里面建:建通知出错也算进不了前台。
+ * Server进前台,OKBack true。安卓 [typeSince] 起带Up前台Server类型 [type](特殊Roles类从安卓 14 起要声明,Microphone类从安卓 11 起);
+ * Earlier的系统Don’t send类型。系统不让进前台(Background启动被拒", "缺Permissions)时Back false 并交给 [onFailure],不让进程崩。
+ * Notifications在里面建:建NotificationsError也算进不了前台。
  */
 internal inline fun Service.enterForeground(
     id: Int,

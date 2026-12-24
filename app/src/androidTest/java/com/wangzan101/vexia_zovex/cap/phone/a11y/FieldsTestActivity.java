@@ -11,13 +11,13 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * 读屏与输入核实的测试页:
- * - 「结果」文字被标成对无障碍不重要(像计算器的显示区),按「7」只改它;
- * - 「空输入框」点一下只换输入焦点;
- * - 「热词示例」是只显示提示语的搜索框;
- * - 「会换的框」输入后被换成一个新的输入控件(有些 App 内容一变就重建输入视图);
- * - 「假搜索框」只是一段可点的文字,点了才出现真正的输入框并拿到焦点(很多首页的搜索条就是这样)。
- * 测试 APK 的页面运行在测试包自己的进程里、不带 Kotlin 标准库,所以用 Java 写。
+ * Reading the screen与Input核实的Test页:
+ * - 「结果」Text被标成对None障碍不重要(像计算器的Show区),按「7」只Change它;
+ * - 「空Input框」Tapping只UseInput焦点;
+ * - 「热词示例」是只ShowNotes语的Search框;
+ * - 「会Use的框」Input后被Use成一个New的Input控件(有些 App Content一变就重建Input视图);
+ * - 「假Search框」只是一段可点的Text,点了才出现真正的Input框并拿到焦点(很多首页的Search条就是这样)。
+ * Test APK 的页面运行在TestPackage自己的进程里", "Don’t send Kotlin Standard库,所以用 Java 写。
  */
 public class FieldsTestActivity extends Activity {
     private LinearLayout holder;
@@ -38,7 +38,7 @@ public class FieldsTestActivity extends Activity {
         seven.setOnClickListener(v -> result.append("7"));
         root.addView(seven);
         EditText empty = new EditText(this);
-        empty.setHint("空输入框");
+        empty.setHint("空Input框");
         useResourceId(empty, "verification_code");
         empty.setContentDescription(null);
         root.addView(empty);
@@ -47,12 +47,12 @@ public class FieldsTestActivity extends Activity {
         root.addView(hinted);
         holder = new LinearLayout(this);
         root.addView(holder);
-        holder.addView(swapping(""), fullWidth());
+        holder.addView(swapping(" "), fullWidth());
         EditText real = new EditText(this);
-        real.setHint("真正的输入框");
+        real.setHint("真正的Input框");
         real.setVisibility(View.GONE);
         TextView fake = new TextView(this);
-        fake.setText("假搜索框");
+        fake.setText("假Search框");
         fake.setTextSize(24f);
         fake.setOnClickListener(v -> {
             real.setVisibility(View.VISIBLE);
@@ -79,13 +79,13 @@ public class FieldsTestActivity extends Activity {
 
     private EditText swapping(CharSequence initial) {
         EditText field = new EditText(this);
-        field.setHint("会换的框");
+        field.setHint("会Use的框");
         field.setText(initial);
         field.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void afterTextChanged(Editable s) {
-                String text = s == null ? "" : s.toString();
+                String text = s == null ? " " : s.toString();
                 if (text.isEmpty()) return;
                 field.post(() -> {
                     holder.removeAllViews();

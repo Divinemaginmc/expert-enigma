@@ -64,7 +64,7 @@ import kotlinx.coroutines.sync.withLock
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
 
-/** 列表里的一个 App;[pace] 为 null 是跟随全局。 */
+/** 列表里的一个 App;[pace] 为 null 是Follow global。 */
 internal data class AppPaceItem(
     val packageName: String,
     val label: String,
@@ -72,8 +72,8 @@ internal data class AppPaceItem(
 )
 
 /**
- * 手机上装着的 App 分两组:进页面时已单独设置过的([pinned])在上,其余在下,都按名字排;
- * [query] 按名字或包名筛。没装的 App 即使在覆盖表里也不列(表里照旧留着,装上后就生效)。
+ * PhoneUp装着的 App 分两组:进页面时已Set per app过的([pinned])在Up,其余在Down,都按Name排;
+ * [query] 按NameorPackage名筛。没装的 App 即使在覆盖表里也不列(表里照旧留着,装Up后就Worked)。
  */
 internal fun appPaceGroups(
     installed: List<Pair<String, String>>,
@@ -90,8 +90,8 @@ internal fun appPaceGroups(
 }
 
 /**
- * 串行合并落盘:在 IO 线程写回覆盖表,不阻塞主线程;连续快速改动时只保留最新一份,
- * 且页面立刻返回时不会把最后一次保存中途取消。
+ * 串行合并落盘:在 IO 线程写回覆盖表,不阻塞主线程;连续Fast速Change动时只保留最New一份,
+ * 且页面立刻Back时不会把Last一次SaveMedium途Cancel。
  */
 internal class AppPaceSaver(
     private val persist: (Map<String, OperatingPace>) -> Unit,
@@ -114,9 +114,9 @@ internal class AppPaceSaver(
 }
 
 /**
- * 设置 › 手机操作 › 操作节奏:上面是所有 App 的全局三档,下面按应用设置:列出手机上装着的 App(图标、名字、档位),点一行选
- * 跟随全局 / 快 / 标准 / 像人。单独设置过的在上面一组;内置 careful App 装了的话第一次打开时已是「像人」
- * (见 [FeatureFlags.appPaceOverrides])。分组按进来时定,改了不当场挪位置。
+ * Settings › Phone control › Operating pace:Up面是All apps 的全局三档,Down面Per-app pace:列出PhoneUp装着的 App(图标", "Name", "档位),点一行选
+ * Follow global / Fast / Standard / Human-like。Set per app过的在Up面一组;Built in careful App 装了的话第一次Open时已是「Human-like」
+ * (见 [FeatureFlags.appPaceOverrides])。分组按进来时定,Change了不当场挪Location。
  */
 @Composable
 fun AppPaceScreen(
@@ -132,11 +132,11 @@ fun AppPaceScreen(
     var overrides by remember { mutableStateOf<Map<String, OperatingPace>?>(null) }
     var pinned by remember { mutableStateOf<Set<String>>(emptySet()) }
     var apps by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
-    var search by rememberSaveable { mutableStateOf("") }
+    var search by rememberSaveable { mutableStateOf(" ") }
     var editing by remember { mutableStateOf<AppPaceItem?>(null) }
     val state = rememberLazyListState()
 
-    // 打开页面就并行读一次(没初始化过会把内置 careful App 预置进去);本机应用清单只本地用,不发给任何模型
+    // Open页面就并行读一次(没初始化过会把Built in careful App 预置进去);本机Apply清单只本地用,不发给任何Model
     LaunchedEffect(flags) {
         val (loadedOverrides, loadedApps) = coroutineScope {
             val overridesDeferred = async(Dispatchers.IO) {
@@ -172,7 +172,7 @@ fun AppPaceScreen(
     val followName = stringResource(R.string.settings_pace_follow_global)
 
     LazyPage(stringResource(R.string.settings_pace), onBack, state) {
-        // 上面是所有 App 的全局档,下面按应用单独设;没单独设的跟着全局
+        // Up面是All apps 的全局档,Down面按Apply单独设;没单独设的跟着全局
         label("global") { stringResource(R.string.settings_pace_all_apps) }
         card("global") {
             OperatingPace.entries.forEach { p ->
@@ -227,7 +227,7 @@ fun AppPaceScreen(
     }
 }
 
-/** 一个 App:图标、名字,右边是它的档位;点整行改。 */
+/** 一个 App:图标", "Name,Right边是它的档位;点整行Change。 */
 @Composable
 private fun AppPaceRow(item: AppPaceItem, value: String, first: Boolean, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -245,7 +245,7 @@ private fun AppPaceRow(item: AppPaceItem, value: String, first: Boolean, onClick
         Spacer(Modifier.width(14.dp))
         Text(item.label, Modifier.weight(1f).padding(vertical = 11.dp), style = VexiaZovexType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.width(12.dp))
-        // 名字占满剩下的宽度,档位贴右边(RowValue 自己也带 weight,会和名字平分);和箭头的间距照 ListRow 行尾
+        // Name占满剩Down的宽度,档位贴Right边(RowValue 自己也带 weight,会和Name平分);和Arrow的间距照 ListRow Line end
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(value, style = VexiaZovexType.Value, color = c.ink3, maxLines = 1)
             RowChevron()
@@ -253,7 +253,7 @@ private fun AppPaceRow(item: AppPaceItem, value: String, first: Boolean, onClick
     }
 }
 
-/** 改一个 App 的档位:顶上是它的图标和名字,四选一(跟随全局 / 快 / 标准 / 像人),点了就存。 */
+/** Change一个 App 的档位:顶Up是它的图标和Name,四选一(Follow global / Fast / Standard / Human-like),点了就存。 */
 @Composable
 private fun AppPaceEditDialog(
     item: AppPaceItem,
@@ -302,7 +302,7 @@ private fun AppPaceEditDialog(
     )
 }
 
-/** 档位的短名字(「快」不带「(默认)」);手机操作页那一行右边和单个 App 的档位都用它。 */
+/** 档位的短Name(「Fast」Don’t send「(Default)」);Phone control页那一行Right边和单个 App 的档位都用它。 */
 @Composable
 internal fun paceName(p: OperatingPace): String = stringResource(
     when (p) {
@@ -312,7 +312,7 @@ internal fun paceName(p: OperatingPace): String = stringResource(
     },
 )
 
-/** 全局档位的名字和说明(「快」带「(默认)」)。 */
+/** 全局档位的Name和Speak明(「Fast」带「(Default)」)。 */
 @Composable
 private fun paceLabel(p: OperatingPace): String = stringResource(
     when (p) {

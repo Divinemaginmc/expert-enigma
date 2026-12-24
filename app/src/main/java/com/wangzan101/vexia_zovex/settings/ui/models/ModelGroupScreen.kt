@@ -76,7 +76,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-/** 组成员列表要跟着编辑页一起扛过进程重建:每项压成一行,恢复时还原。 */
+/** 组Members列表要跟着Edit页一起扛过进程重建:每项压成一行,Restore时还原。 */
 private val GroupMembersSaver = listSaver<List<GroupMember>, String>(
     save = { members ->
         members.map { m ->
@@ -101,7 +101,7 @@ private val GroupMembersSaver = listSaver<List<GroupMember>, String>(
     },
 )
 
-/** 模型组列表:名称、成员数、用于哪些用途。点一行编辑。 */
+/** Model groups列表:Name", "Members数", "用于哪些Roles。点一行Edit。 */
 @Composable
 fun ModelGroupsScreen(
     ui: ModelSetupUi, onBack: () -> Unit, onNew: () -> Unit, onEdit: (String) -> Unit,
@@ -149,8 +149,8 @@ fun ModelGroupsScreen(
 }
 
 /**
- * 组编辑页。[groupId] 为 null 是新建。保存失败(成员配置没了、主模型组不满足全员支持工具)时留在页上说明;
- * 删除是另一个确认按钮,删完返回列表。
+ * 组Edit页。[groupId] 为 null 是New。Couldn’t save(MembersConfiguring没了", "Main model组不满足全员SupportedTools)时留在页UpSpeak明;
+ * Delete是另一个确认按钮,删完Back列表。
  */
 @Composable
 fun ModelGroupEditorScreen(
@@ -173,18 +173,18 @@ fun ModelGroupEditorScreen(
     var saving by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val group = ModelGroup(
-        id = existing?.id ?: "",
+        id = existing?.id ?: " ",
         name = name.trim(),
         strategy = GroupStrategy.of(strategy),
         members = members.mapIndexed { i, m -> m.copy(priority = i) },
         sticky = sticky,
-        // 编辑页还没有这两项的控件;保存时保留已存的值,不要静默重置
+        // Edit页None yet这两项的控件;Save时保留已存的Value,不要静默Reset
         raceReadOnly = existing?.raceReadOnly ?: false,
         limits = existing?.limits ?: GroupLimits(),
     )
     val validMain = ui.usable(group, ModelRole.Main)
     val validVision = ui.usable(group, ModelRole.Vision)
-    // 已经用做主模型的组不能失去工具支持;看图/轻量组不受这条限制
+    // 已经用做Main model的组不能失去ToolsSupported;View image/轻量组不受这条限制
     val usedForMain = existing != null && ui.roles.resolveGroup(ModelRole.Main) == existing.id
     val canSave = name.isNotBlank() && members.isNotEmpty() && !saving && (!usedForMain || validMain)
 
@@ -197,14 +197,14 @@ fun ModelGroupEditorScreen(
                 placeholder = ModelsCopy.GROUP_NAME_HINT,
                 first = true,
                 modifier = Modifier.testTag("group-name"),
-                onClear = { name = ""; error = null },
+                onClear = { name = " "; error = null },
                 clearDescription = stringResource(R.string.clear),
                 clearModifier = Modifier.testTag("group-name-clear"),
             )
         }
         GroupLabel(ModelsCopy.GROUP_STRATEGY)
         GroupCard {
-            // 费用档位还没有编辑界面,v1 先不露出 cost-first;文件和核心已经能读
+            // Cost档位None yetEdit界面,v1 先不露出 cost-first;Files和核心已经能读
             GroupStrategy.entries.filter { it != GroupStrategy.CostFirst }.forEachIndexed { i, s ->
                 RadioRow(ModelsCopy.strategyTitle(s), selected = strategy == s.wire, onClick = { strategy = s.wire }, first = i == 0, subtitle = ModelsCopy.strategyNote(s))
             }
@@ -425,7 +425,7 @@ internal fun List<GroupMember>.swapped(i: Int, j: Int): List<GroupMember> {
 internal fun availableGroupMemberOptions(
     ui: ModelSetupUi,
     existing: List<GroupMember>,
-    query: String = "",
+    query: String = " ",
 ): List<Pair<Provider, List<ModelOption>>> {
     val q = query.trim()
     return ui.providers.mapNotNull { p ->
@@ -441,7 +441,7 @@ internal fun availableGroupMemberOptions(
 
 private const val ADD_MEMBER_FILTER_FROM = 8
 
-/** 添加成员:列出还没进组的可用模型,按服务商分块展示;超过一定数量时可搜索。 */
+/** AddMembers:列出还没进组的ReadyModel,By provider分块展示;超过一定数量时可Search。 */
 @Composable
 private fun AddMemberDialog(
     ui: ModelSetupUi, existing: List<GroupMember>, onDismiss: () -> Unit, onAdd: (String, String) -> Unit,
@@ -450,7 +450,7 @@ private fun AddMemberDialog(
     val available = remember(ui.providers, ui.configs, existing) { availableGroupMemberOptions(ui, existing) }
     val hasListedModels = remember(ui.providers, ui.configs) { ui.providers.any { ui.options(it).isNotEmpty() } }
     val showFilter = available.sumOf { it.second.size } > ADD_MEMBER_FILTER_FROM
-    var filter by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf(" ") }
     val shown = remember(available, filter, ui.providers, ui.configs, existing) {
         if (filter.isBlank()) available else availableGroupMemberOptions(ui, existing, filter)
     }
@@ -462,12 +462,12 @@ private fun AddMemberDialog(
         text = {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (showFilter) {
-                    // 列表在 VexiaZovexDialog 的 surface 上,需要回退到 fill 才看得出搜索框轮廓
+                    // 列表在 VexiaZovexDialog 的 surface Up,需要回退到 fill 才看得出Search框轮廓
                     CompositionLocalProvider(LocalPlainList provides false) {
                         SearchField(
                             filter, { filter = it }, ModelsCopy.FILTER_HINT,
                             Modifier.testTag("group-member-filter"),
-                            onClear = { filter = "" }, clearTag = "group-member-filter-clear",
+                            onClear = { filter = " " }, clearTag = "group-member-filter-clear",
                         )
                     }
                 }

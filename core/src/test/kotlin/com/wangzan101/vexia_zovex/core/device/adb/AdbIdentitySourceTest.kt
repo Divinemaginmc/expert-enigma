@@ -32,13 +32,13 @@ class AdbIdentitySourceTest {
 
     private val crt = TestTls.client.keyPair.private as RSAPrivateCrtKey
 
-    /** 同一把钥匙,但平台给出的是不带 CRT 参数的 RSA 私钥(编码里公开指数写 0)。 */
+    /** 同一把钥匙,但平台给出的是Don’t send CRT 参数的 RSA 私钥(编码里公开指数写 0)。 */
     private fun nonCrt(key: RSAPrivateCrtKey = crt): RSAPrivateKey =
         KeyFactory.getInstance("RSA").generatePrivate(RSAPrivateKeySpec(key.modulus, key.privateExponent)) as RSAPrivateKey
 
     @Test
     fun generatedKeyRoundTripsToTheIdenticalPublicKey() {
-        // 升级前存下的就是 generate() 出来的私钥编码:读回来要是同一把公钥,已配对的不用重配
+        // 升级前存Down的就是 generate() 出来的私钥编码:读回来要是同一把公钥,Paired的None重配
         repeat(3) {
             val id = AdbIdentity.generate("vexia_zovex@x")
             val back = AdbIdentity.fromPkcs8(id.keyPair.private.encoded, "vexia_zovex@x")
@@ -61,10 +61,10 @@ class AdbIdentitySourceTest {
     @Test
     fun publicExponentComesFromTheEncodingWhenTheKeyObjectLacksIt() {
         assertEquals(BigInteger.valueOf(65537), Pkcs8Rsa.publicExponent(crt.encoded))
-        // 不带 CRT 的编码里指数是 0:当作不知道
+        // Don’t send CRT 的编码里指数是 0:当作不知道
         assertEquals(BigInteger.ZERO, Pkcs8Rsa.publicExponent(nonCrt().encoded))
         assertNull(Pkcs8Rsa.publicExponent(byteArrayOf(0x30, 0x05, 1)))
-        // 平台给的私钥不带 CRT,编码里却有指数:用编码里的
+        // 平台给的私钥Don’t send CRT,编码里却有指数:用编码里的
         assertEquals(BigInteger.valueOf(65537), AdbIdentity.publicExponent(nonCrt(), crt.encoded))
     }
 
@@ -112,7 +112,7 @@ class AdbIdentitySourceTest {
         assertArrayEquals(garbage, store.bytes)
         assertEquals(0, store.writes)
 
-        // 解不开(包装密钥没了)也一样
+        // 解不开(Package装密钥没了)也一样
         val locked = MemKeyStore(TestTls.client.keyPair.private.encoded).apply { unreadable = true }
         assertThrows(AdbKeyUnreadableException::class.java) { AdbIdentitySource(locked, { "vexia_zovex@x" }).forConnect() }
         assertEquals(0, locked.writes)
@@ -143,7 +143,7 @@ class AdbIdentitySourceTest {
         val store = MemKeyStore()
         val src = AdbIdentitySource(store, { "vexia_zovex@x" })
         val forPair = src.forPairing()
-        // 存下的东西之后坏了:这个进程里仍用配对时那一把
+        // 存Down的东西之后坏了:这个进程里仍用Pairing时那一把
         store.unreadable = true
         assertSame(forPair, src.forConnect())
         assertSame(forPair, src.forPairing())

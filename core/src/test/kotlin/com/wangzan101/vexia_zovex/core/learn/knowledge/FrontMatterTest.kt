@@ -37,7 +37,7 @@ class FrontMatterTest {
     }
 
     @Test fun unterminatedHeaderIsAllBodyAndBlankKeysAreSkipped() {
-        val (m, body) = FrontMatter.parse("---\nname: demo\n正文没有结束标记")
+        val (m, body) = FrontMatter.parse("---\nname: demo\n正文Didn’t endMark")
         assertEquals(emptyMap<String, Any>(), m)
         assertTrue(body.startsWith("---"))
         val (m2, _) = FrontMatter.parse("---\n: 空键\nname: demo\n---\n正文")

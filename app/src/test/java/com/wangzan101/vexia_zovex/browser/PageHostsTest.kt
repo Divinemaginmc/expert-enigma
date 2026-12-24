@@ -18,7 +18,7 @@ class PageHostsTest {
         hosts.started(under)
         hosts.setContainer(under, "c-under")
         assertSame(under, hosts.target())
-        // 又打开了一个界面,也停在浏览器页:视图到看得见的这个上
+        // 又Open了一个界面,也停在Browser页:视图到看得见的这个Up
         hosts.open(top)
         hosts.started(top)
         hosts.setContainer(top, "c-top")
@@ -53,12 +53,12 @@ class PageHostsTest {
     fun hostsWithoutContainerOrNotOpenAreSkipped() {
         val a = host("a")
         val b = host("b")
-        // 容器先于登记建好:登记前不算
+        // 容器先于登记建OK:登记前不算
         hosts.setContainer(a, "ca")
         assertNull(hosts.target())
         hosts.open(a)
         assertSame(a, hosts.target())
-        // 回到了前台但没有容器(起始页上):不算
+        // 回到了前台但None容器(Start pageUp):不算
         hosts.open(b)
         hosts.started(b)
         assertSame(a, hosts.target())

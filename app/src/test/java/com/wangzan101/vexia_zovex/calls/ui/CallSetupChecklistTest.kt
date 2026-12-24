@@ -16,7 +16,7 @@ class CallSetupChecklistTest {
         try { return block() } finally { UiText.source = previous }
     }
 
-    /** 后台待命受阻原因必须走 CallText.display() 按当前界面语言显示,不能靠 toString() 拼进中文原文。 */
+    /** Background standby受阻原因必须走 CallText.display() 按Current界面LanguageShow,不能靠 toString() 拼进Chinese原文。 */
     @Test fun standbyBlockedReasonUsesCurrentUiLanguage() {
         val lockNote = "Lock screen note."
         val state = CallRuntimeState(backgroundStandbyBlockedReason = CallMsg.STANDBY_ALLOW_NOTIFICATIONS())
@@ -29,13 +29,13 @@ class CallSetupChecklistTest {
         }
         withTexts("values-ja", "ja") {
             assertEquals(
-                "バックグラウンド待機の通知を許可してください\n$lockNote",
+                "バックグラウンド待機のNotificationsを許可してください\n$lockNote",
                 callBackgroundStandbyNote(state, lockNote),
             )
         }
         withTexts("values-zh", "zh") {
             assertEquals(
-                "请允许后台待命通知\n$lockNote",
+                "Allow background standby notifications\n$lockNote",
                 callBackgroundStandbyNote(state, lockNote),
             )
         }
@@ -53,7 +53,7 @@ class CallSetupChecklistTest {
         }
     }
 
-    /** 手机通话音频平时不算一步;第一通电话后说声音不正常,才多出这一步。 */
+    /** Phone call audio平时不算一步;第一通Phone后SpeakSoundNo,才多出这一步。 */
     @Test fun audioStepOnlyAfterAFailedSoundCheck() {
         val device = CallDeviceReadiness(emptyList(), CallNotificationBlock.None, CallBatteryPolicy.values().first())
         val state = CallRuntimeState(prepared = true, shellConnected = true)

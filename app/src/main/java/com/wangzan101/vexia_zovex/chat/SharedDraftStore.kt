@@ -11,10 +11,10 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-/** 系统分享附件的私有副本;[fileName] 只由本 App 生成,不保留外部路径。 */
+/** 系统ShareAttachments的私有副本;[fileName] 只由本 App Generate,不保留外部路径。 */
 data class SharedDraftAttachment(val fileName: String, val name: String, val size: Long, val photo: Boolean = true)
 
-/** 一个对话里尚未发送的分享内容。只保存草稿,不包含任何执行状态。 */
+/** 一个Conversations里尚未Send的ShareContent。只Save草稿,不Package含任何执行Status。 */
 data class SharedDraft(
     val conversationId: String,
     val text: String,
@@ -23,13 +23,13 @@ data class SharedDraft(
     constructor(conversationId: String, text: String, attachment: SharedDraftAttachment?) :
         this(conversationId, text, listOfNotNull(attachment))
 
-    /** 兼容单附件读取;没有附件时为 null。 */
+    /** 兼容单AttachmentsRead;NoneAttachments时为 null。 */
     val attachment: SharedDraftAttachment? get() = attachments.firstOrNull()
 }
 
 /**
- * 系统分享草稿按对话保存的落盘点。对话编号由对话页决定;这里只负责让草稿跨进程存下来。
- * 元数据先写临时文件再改名;附件在写入元数据前已完整复制,外部 URI 授权之后失效也能继续编辑和发送。
+ * 系统Share草稿按ConversationsSave的落盘点。Conversations编号由Conversations页决定;这里只负责让草稿跨进程存Down来。
+ * 元Data先写临时Files再Rename chat;Attachments在写入元Data前已完整Copy,外部 URI Grant之后失效也能ResumeEdit和Send。
  */
 class SharedDraftStore(private val dir: File) {
     private val metadata: File get() = File(dir, METADATA)
@@ -48,7 +48,7 @@ class SharedDraftStore(private val dir: File) {
     @Synchronized
     fun readPending(): SharedDraft? = readState().second
 
-    /** 保存待用户确认替换的后台分享草稿;进程在确认弹窗期间被回收重建时可恢复。 */
+    /** Save待User确认替Use的BackgroundShare草稿;进程在确认弹窗期间被回收重建时可Restore。 */
     @Synchronized
     fun savePending(draft: SharedDraft): Boolean {
         if (!valid(draft)) return false
@@ -63,14 +63,14 @@ class SharedDraftStore(private val dir: File) {
         write(oldDrafts, null, oldDrafts, oldPending)
     }
 
-    /** 导入工作区期间保留文件副本，即使同会话收到新分享。 */
+    /** ImportWorkspace期间保留Files副本，即使同会话收到NewShare。 */
     @Synchronized
     fun setImporting(fileName: String?, active: Boolean) {
         if (fileName.isNullOrEmpty()) return
         setImporting(listOf(fileName), active)
     }
 
-    /** 导入工作区期间保留多个文件副本，即使同会话收到新分享。 */
+    /** ImportWorkspace期间保留多个Files副本，即使同会话收到NewShare。 */
     @Synchronized
     fun setImporting(fileNames: Collection<String>, active: Boolean) {
         for (fileName in fileNames) {
@@ -89,7 +89,7 @@ class SharedDraftStore(private val dir: File) {
         }
     }
 
-    /** 保存前要求所有附件已经是本目录里的完整普通文件;失败时不改旧草稿。 */
+    /** Save前要求所有Attachments已经是本Directory里的完整普通Files;Error时不Change旧草稿。 */
     @Synchronized
     fun save(draft: SharedDraft): Boolean {
         if (!valid(draft)) return false
@@ -101,7 +101,7 @@ class SharedDraftStore(private val dir: File) {
         return write(next, nextPending, old, oldPending)
     }
 
-    /** 发送或删除只清理所属对话,其他会话的分享附件继续可用。 */
+    /** SendorDelete只Clear所属Conversations,Other会话的ShareAttachmentsResumeReady。 */
     @Synchronized
     fun clear(conversationId: String) {
         val (old, oldPending) = readState()
@@ -111,7 +111,7 @@ class SharedDraftStore(private val dir: File) {
         write(next, nextPending, old, oldPending)
     }
 
-    /** 移除某个附件([fileName] 非空)或该对话的全部共享附件([fileName] 为空)。 */
+    /** Remove某个Attachments([fileName] 非空)or该Conversations的All共享Attachments([fileName] 为空)。 */
     @Synchronized
     fun removeAttachment(conversationId: String, fileName: String? = null) {
         val old = readState().first.firstOrNull { it.conversationId == conversationId } ?: return
@@ -121,13 +121,13 @@ class SharedDraftStore(private val dir: File) {
         if (remaining.isEmpty() && old.text.isBlank()) clear(conversationId) else save(old.copy(attachments = remaining))
     }
 
-    /** 尚未绑到对话的副本取消时删除;已经保存成功的同一文件不能删。 */
+    /** 尚未绑到Conversations的副本Cancel时Delete;已经SaveOK的同一Files不能删。 */
     @Synchronized
     fun discard(attachment: SharedDraftAttachment?) {
         attachment?.let { discardFile(it.fileName) }
     }
 
-    /** 批量清理尚未绑到对话的附件副本;已保存或导入中的文件不动。 */
+    /** 批量Clear尚未绑到Conversations的Attachments副本;SavedorImportMedium的Files不动。 */
     @Synchronized
     fun discard(attachments: Collection<SharedDraftAttachment>) {
         attachments.forEach { discardFile(it.fileName) }
@@ -142,7 +142,7 @@ class SharedDraftStore(private val dir: File) {
         attachmentFile(fileName)?.delete()
     }
 
-    /** 清掉复制中断的临时文件、没来得及绑到对话的副本和损坏的元数据。 */
+    /** 清掉CopyInterrupt的临时Files", "没来得及绑到Conversations的副本和损坏的元Data。 */
     @Synchronized
     fun cleanup() {
         val (drafts, pending) = readState()
@@ -236,7 +236,7 @@ class SharedDraftStore(private val dir: File) {
                     decodeAttachment(fields, requirePhoto = true) ?: return null
                 }
             }
-            // 兼容旧版单附件格式(attachment)及更早的单图片格式(image,无 photo 标记)。
+            // 兼容旧版单AttachmentsFormat(attachment)及Earlier的单ImagesFormat(image,None photo Mark)。
             "attachment" in o || "image" in o -> {
                 val encoded = o["attachment"] ?: o["image"]
                 val fields = encoded as? JsonObject ?: return null
@@ -253,7 +253,7 @@ class SharedDraftStore(private val dir: File) {
 
     private fun readState(): Pair<List<SharedDraft>, SharedDraft?> = runCatching {
         val root = Json.parseToJsonElement(metadata.readText()) as? JsonObject ?: return emptyList<SharedDraft>() to null
-        // 兼容原来只有一份分享草稿的文件。
+        // 兼容原来只有一份Share草稿的Files。
         val entries = (root["drafts"] as? JsonArray)?.toList() ?: listOf(root)
         val drafts = entries.mapNotNull { (it as? JsonObject)?.let(::decodeDraft) }
         val pending = (root["pending"] as? JsonObject)?.let(::decodeDraft)
@@ -274,7 +274,7 @@ class SharedDraftStore(private val dir: File) {
     }
 
     companion object {
-        // 新导入按当前上限检查;已保存草稿按以前设置里能选的最高一档(2048 MB)校验,以前调高时存下的附件也不丢。
+        // NewImport按CurrentUp限检查;Saved草稿按以前Settings里能选的Maximum一档(2048 MB)校验,以前调High时存Down的Attachments也不丢。
         private const val MAX_ATTACHMENT_BYTES = 2048L shl 20
         const val MAX_TEXT_CHARS = 100_000
         const val MAX_ATTACHMENTS = 9

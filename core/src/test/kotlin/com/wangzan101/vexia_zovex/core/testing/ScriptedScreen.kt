@@ -18,8 +18,8 @@ fun field(ref: String, name: String, y: Int = 900, hint: Boolean = true) =
     UiElement(ref, "edit", name, 540, y * 24 / 10, listOf(0, y - 40, 999, y + 40), null, true, true, false, hint = hint)
 
 /**
- * 按剧本换屏的手机屏幕:读屏(编号 s1、s2…)给出当前一屏;每个写操作取 [results] 里的下一个结果(用完为 Ok(changed=true)),
- * 结果是画面变了的 Ok 就换到下一屏(最后一屏之后停在最后一屏)。不登记编号的 peek 编号 p1、p2…。
+ * 按剧本Use屏的Phone屏幕:Reading the screen(编号 s1", "s2…)给出Current一屏;每个写Actions取 [results] 里的Next match结果(用完为 Ok(changed=true)),
+ * 结果是画面变了的 Ok 就Use到Down一屏(Last一屏之后停在Last一屏)。不登记编号的 peek 编号 p1", "p2…。
  */
 class ScriptedScreen(private val screens: List<Screen>, results: List<ActionResult> = emptyList()) : ScreenPort {
     private val results = ArrayDeque(results)

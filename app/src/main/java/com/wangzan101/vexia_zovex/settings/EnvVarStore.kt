@@ -14,15 +14,15 @@ import kotlinx.serialization.json.put
 import java.io.File
 
 /**
- * 设置 › 环境变量:名字=值 的键值对,插件脚本和提示词钩子跑起来时经它拿到(如 `VEXIA_ZOVEX_TRANSLATE_BASE/KEY/MODEL`)。
- * 值可能含密钥,但按「功能前置、安全后置」暂存明文;加密留作后置项。
+ * Settings › Environment variables:Name=Value 的键Value对,PluginsScript和Notes词钩子跑起来时经它拿到(如 `VEXIA_ZOVEX_TRANSLATE_BASE/KEY/MODEL`)。
+ * Value可能含密钥,但按「功能前置", "安全后置」暂存明文;加密留作后置项。
  */
 class EnvVarStore(private val dir: File) {
     private val file = File(dir, FILE)
     @Volatile private var cached: Map<String, String>? = null
     private val _changes = MutableStateFlow(emptyMap<String, String>())
 
-    /** 给设置页观察的当前值;每次改动后更新。 */
+    /** 给Settings页观察的CurrentValue;每次Change动后Update。 */
     val changes: StateFlow<Map<String, String>> get() = _changes.asStateFlow()
 
     @Synchronized fun all(): Map<String, String> {
@@ -33,7 +33,7 @@ class EnvVarStore(private val dir: File) {
         return m
     }
 
-    /** 存下 [k]=[v];[v] 为空等于删掉这一条。从 [previousKey] 改名时在同一次写入里去掉旧名。 */
+    /** 存Down [k]=[v];[v] 为空等于删掉这一条。从 [previousKey] Rename chat时在同一次写入里去掉旧名。 */
     fun set(k: String, v: String, previousKey: String? = null) {
         synchronized(this) {
             val next = all().toMutableMap()

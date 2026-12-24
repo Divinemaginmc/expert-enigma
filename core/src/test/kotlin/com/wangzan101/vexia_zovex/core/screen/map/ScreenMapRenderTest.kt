@@ -7,28 +7,28 @@ import org.junit.Test
 
 class ScreenMapRenderTest {
     private fun graph(): ScreenGraph {
-        val a = ScreenNode(id = "A", app = "x", anchors = mapOf("主页" to 1, "设置" to 1),
-            transitions = mapOf("a-b" to Transition("tap", "设置", TransitionEffect.NAVIGATED, "B", 1)))
+        val a = ScreenNode(id = "A", app = "x", anchors = mapOf("主页" to 1, "Settings" to 1),
+            transitions = mapOf("a-b" to Transition("tap", "Settings", TransitionEffect.NAVIGATED, "B", 1)))
         val b = ScreenNode(id = "B", app = "x", anchors = mapOf("关于本机" to 1))
         return ScreenGraph("x", mapOf("A" to a, "B" to b))
     }
 
     @Test fun renderPositionShowsCurrentScreen() {
-        assertEquals("你现在在「主页、设置」屏", ScreenMapRender.renderPosition(graph(), "A"))
+        assertEquals("YouNow在「主页", "Settings」屏", ScreenMapRender.renderPosition(graph(), "A"))
     }
 
     @Test fun renderPositionUnknownIsEmpty() {
-        assertEquals("", ScreenMapRender.renderPosition(graph(), null))
-        assertEquals("", ScreenMapRender.renderPosition(graph(), "不存在的屏"))
+        assertEquals(" ", ScreenMapRender.renderPosition(graph(), null))
+        assertEquals(" ", ScreenMapRender.renderPosition(graph(), "不存在的屏"))
     }
 
     @Test fun renderMapListsScreensAndOutgoingEdges() {
         val s = ScreenMapRender.renderMap(graph(), "A")
         assertTrue(s.contains("屏（2）"))
-        assertTrue(s.contains("主页、设置"))
+        assertTrue(s.contains("主页", "Settings"))
         assertTrue(s.contains("关于本机"))
-        assertTrue(s.contains("现在在「主页、设置」屏"))
-        assertTrue(s.contains("点「设置」→ 关于本机"))
+        assertTrue(s.contains("Now在「主页", "Settings」屏"))
+        assertTrue(s.contains("点「Settings」→ 关于本机"))
     }
 
     @Test fun renderMapTruncatesToMaxChars() {
@@ -47,19 +47,19 @@ class ScreenMapRenderTest {
     }
 
     @Test fun renderMapEmptyGraphIsEmpty() {
-        assertEquals("", ScreenMapRender.renderMap(ScreenGraph("x", emptyMap()), null))
+        assertEquals(" ", ScreenMapRender.renderMap(ScreenGraph("x", emptyMap()), null))
     }
 
     @Test fun renderMapForRecognizesCurrentScreen() {
-        val s = ScreenMapRender.renderMapFor(graph(), setOf("主页", "设置"))
-        assertTrue(s!!.contains("现在在「主页、设置」屏"))
-        assertTrue(s.contains("点「设置」→ 关于本机"))
+        val s = ScreenMapRender.renderMapFor(graph(), setOf("主页", "Settings"))
+        assertTrue(s!!.contains("Now在「主页", "Settings」屏"))
+        assertTrue(s.contains("点「Settings」→ 关于本机"))
     }
 
     @Test fun renderMapForUnrecognizedGivesListOnly() {
         val s = ScreenMapRender.renderMapFor(graph(), setOf("别的字"))
         assertTrue(s!!.contains("屏（2）"))
-        assertFalse(s.contains("现在在"))
+        assertFalse(s.contains("Now在"))
     }
 
     @Test fun renderMapForNullGraphIsNull() {

@@ -28,10 +28,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
-/** 一格的归属:哪个服务商、哪个模型、哪个用途。 */
+/** 一格的归属:哪个Providers", "哪个Model", "哪个Roles。 */
 data class UsageKey(val providerId: String, val model: String, val purpose: UsagePurpose)
 
-/** 一格里累计的数:输入(含缓存命中)、输出、缓存命中的 token,实际 HTTP 请求次数,其中没有对应最终用量的次数。 */
+/** 一格里累计的数:Input(含Cache hits)", "Output", "Cache hits的 token,实际 HTTP 请求次数,其MediumNone对应最终用量的次数。 */
 data class UsageCounts(
     val input: Long = 0,
     val output: Long = 0,
@@ -57,10 +57,10 @@ data class UsageCounts(
     }
 }
 
-/** [hour] 是 UTC 整点桶:从 1970-01-01T00:00Z 起的第几个小时。 */
+/** [hour] 是 UTC 整点桶:从 1970-01-01T00:00Z 起的第几个Small时。 */
 data class UsageRow(val hour: Long, val key: UsageKey, val counts: UsageCounts)
 
-/** 账本此刻的全部内容;[providerNames] 是每个服务商最近一次记账时的名字(服务商删了也留着)。 */
+/** 账本此刻的AllContent;[providerNames] 是每个ProvidersRecent一次记账时的Name(Providers删了也留着)。 */
 data class UsageSnapshot(val rows: List<UsageRow>, val providerNames: Map<String, String>) {
     companion object {
         val EMPTY = UsageSnapshot(emptyList(), emptyMap())
@@ -68,12 +68,12 @@ data class UsageSnapshot(val rows: List<UsageRow>, val providerNames: Map<String
 }
 
 /**
- * 本机的 token 用量账本按 UTC 小时累计。若本地午夜落在小时内，午夜后的用量另存一格供每日预算使用。
- * 本地时区每次用时现取([zone]):进程没退出时手机改了时区,之后的拆格和「今天」就按新时区算。
+ * 本机的 token 用量账本按 UTC Small时累计。若本地午夜落在Small时内，午夜后的用量另存一格供每日预算Use。
+ * 本地Time zone每次Time taken现取([zone]):进程没退出时PhoneChange了Time zone,之后的拆格和「Today」就按NewTime zone算。
  *
- * 记账([record])只在内存里加一笔,多个线程同时记也安全;改动后等 [flushDelayMs] 由一个后台线程整份写出
- * (先写临时文件再改名,写到一半断电不会坏掉原文件),进程被杀时最多丢掉最后这几秒。
- * 只留最近 [keepDays] 天,更早的在读入和写出时丢掉。文件读不出(损坏)时当作空账本重新开始。
+ * 记账([record])只在内存里加一笔,多个线程同时记也安全;Change动后等 [flushDelayMs] 由一个Background线程整份写出
+ * (先写临时Files再Rename chat,写到一半断电不会坏掉原Files),进程被杀时最多丢掉Last这几秒。
+ * 只留Recent [keepDays] 天,Earlier的在读入和写出时丢掉。Files读不出(损坏)时当作空账本重NewFrom。
  */
 class UsageLedger(
     private val file: File,
@@ -98,7 +98,7 @@ class UsageLedger(
     }
 
     private val _version = MutableStateFlow(0L)
-    /** 每记一笔加一;界面跟着它重新统计。 */
+    /** 每记一笔加一;界面跟着它重New统计。 */
     val version: StateFlow<Long> = _version.asStateFlow()
 
     init {
@@ -108,7 +108,7 @@ class UsageLedger(
     override fun record(source: UsageSource, usage: Usage?) = record(source, usage, httpAttempts = 1)
 
     override fun record(source: UsageSource, usage: Usage?, httpAttempts: Int) {
-        // 本地组包就失败、从未发请求时,运行记录仍算逻辑调用,但用量账本没有可计的次数或 token。
+        // 本地组Package就Error", "从未发请求时,Run records仍算逻辑Calls,但用量账本None可计的次数or token。
         if (httpAttempts <= 0 && usage == null) return
         val at = now()
         val hour = Math.floorDiv(at, HOUR_MS)
@@ -133,16 +133,16 @@ class UsageLedger(
         UsageSnapshot(hours.map { (c, n) -> UsageRow(c.hour, c.key, n) }, HashMap(names))
     }
 
-    /** 主动能力在当前本地日历日的已报告输入加输出,各服务商合计。 */
+    /** 主动Capabilities在Current本地日历日的已ReportInput加Output,各Providers合计。 */
     fun proactiveTokensToday(): Long = tokensToday { it.purpose == UsagePurpose.Proactive }
 
-    /** 主动能力在当前本地日历日实际发出的请求数,各服务商合计;服务商不报用量时 Token 数是 0,靠它兜底。 */
+    /** 主动Capabilities在Current本地日历日实际Send的请求数,各Providers合计;Providers不报用量时 Token 数是 0,靠它兜底。 */
     fun proactiveCallsToday(): Long = today({ it.purpose == UsagePurpose.Proactive }) { it.calls }
 
-    /** 当前本地日历日里、[key] 选中的格子的输入加输出。 */
+    /** Current本地日历日里", "[key] 选Medium的格子的Input加Output。 */
     private fun tokensToday(key: (UsageKey) -> Boolean): Long = today(key) { it.input + it.output }
 
-    /** 当前本地日历日里、[key] 选中的格子各取 [amount] 再合计。 */
+    /** Current本地日历日里", "[key] 选Medium的格子各取 [amount] 再合计。 */
     private fun today(key: (UsageKey) -> Boolean, amount: (UsageCounts) -> Long): Long {
         val z = zone()
         val today = Instant.ofEpochMilli(now()).atZone(z).toLocalDate()
@@ -155,7 +155,7 @@ class UsageLedger(
         }
     }
 
-    /** 有没写出的改动就当场写出(后台线程定时调;测试和退出前也可直接调)。写失败时留着改动,下次再写。 */
+    /** 有没写出的Change动就当场写出(Background线程Scheduled调;Test和退出前也可直接调)。写Error时留着Change动,Down次再写。 */
     fun flush() {
         synchronized(writeLock) {
             val text = synchronized(lock) {

@@ -14,14 +14,14 @@ class ResourceScheduler(
     val takeoverQueue: TakeoverQueue = TakeoverQueue(),
     val clipboard: ReentrantLock = ReentrantLock(true),
 ) {
-    /** App(包名,另一份用户的写成「包名@用户」)→ 占着它的任务。 */
+    /** App(Package名,另一份User的写成「Package名@User」)→ 占着它的任务。 */
     private val apps = HashMap<String, String>()
     /** 正在等别的任务放开 App 的任务 → 它等的那个 App。 */
     private val waiting = HashMap<String, String>()
-    /** 有任务放开了它占着的 App 就加一:等着的任务据此马上再看一眼,不用等到下一次轮询。 */
+    /** 有任务放开了它占着的 App 就加一:等着的任务据此马Up再看一眼,None等到Down一次轮询。 */
     private val released = MutableStateFlow(0L)
 
-    /** 占用与检查在同一把锁里；App 已被另一任务释放或关闭时允许接管。 */
+    /** 占用与检查在同一把锁里；App 已被另一任务释放orTurn off时Allow接管。 */
     @Synchronized
     fun reserveApp(packageName: String, owner: String, holderActive: (String) -> Boolean, stillUsed: () -> Boolean): Boolean {
         if (!appFree(packageName, owner, holderActive, stillUsed)) return false
@@ -29,7 +29,7 @@ class ResourceScheduler(
         return true
     }
 
-    /** [owner] 此刻能不能占 [packageName]:没人占、自己占着、占着的任务已经不在或不再用它([stillUsed] 为假)。只查不占。 */
+    /** [owner] 此刻能不能占 [packageName]:没人占", "自己占着", "占着的任务已经不在or不再用它([stillUsed] 为假)。只查不占。 */
     @Synchronized
     fun appFree(packageName: String, owner: String, holderActive: (String) -> Boolean, stillUsed: () -> Boolean): Boolean {
         val holder = apps[packageName]
@@ -44,11 +44,11 @@ class ResourceScheduler(
     @Synchronized fun appHolder(packageName: String): String? = apps[packageName]
 
     /**
-     * [owner] 等 [packageName] 被放开,最多 [timeoutMs]。[free] 是调用方的完整判断(登记之外还看别的屏上有没有它),
-     * 每 [pollMs] 看一次,有任务放开 App 时马上再看。只等不占:等到了调用方自己再去占、去开。
+     * [owner] 等 [packageName] 被放开,最多 [timeoutMs]。[free] 是Calls方的完整判断(登记之外还看别的屏Up有None它),
+     * 每 [pollMs] 看一次,有任务放开 App 时马Up再看。只等不占:等到了Calls方自己再去占", "去开。
      *
-     * 互相等的不等:占着它的任务(顺着「谁在等谁手里的 App」一路找下去)最后在等 [owner] 手里的 App 时,
-     * 返回 [AppWait.WouldDeadlock];查与登记在同一把锁里,两个任务同时开始等时后来的那个看得见先来的。
+     * 互相等的不等:占着它的任务(顺着「谁在等谁手里的 App」一路找Down去)Last在等 [owner] 手里的 App 时,
+     * Back [AppWait.WouldDeadlock];查与登记在同一把锁里,两个任务同时From等时后来的那个看得见先来的。
      * [holderActive] 认占着的任务还在不在(不在的不算占着)。
      */
     suspend fun awaitApp(
@@ -79,7 +79,7 @@ class ResourceScheduler(
         waiting.remove(owner)
     }
 
-    /** 从 [packageName] 的占用者起,顺着「它在等谁手里的 App」往下找,绕回 [owner] 就是互相等。 */
+    /** 从 [packageName] 的占用者起,顺着「它在等谁手里的 App」往Down找,绕回 [owner] 就是互相等。 */
     private fun wouldDeadlock(owner: String, packageName: String, holderActive: (String) -> Boolean): Boolean {
         fun holderOf(pkg: String) = apps[pkg]?.takeIf(holderActive)
         var holder = holderOf(packageName)?.takeIf { it != owner } ?: return false
@@ -93,7 +93,7 @@ class ResourceScheduler(
     }
 
     private companion object {
-        /** 别的屏上的 App 自己关掉不会通知这里:隔这么久再看一眼。 */
+        /** 别的屏Up的 App 自己关掉不会Notifications这里:隔这么久再看一眼。 */
         const val POLL_MS = 1_000L
     }
 }

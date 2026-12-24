@@ -102,11 +102,11 @@ fun PlanEditorDialog(
     onSave: (TriggerDefinition) -> Unit,
     initialDraft: PlanDraft? = null,
     deviceAccess: DeviceAccessSettings? = null,
-    /** 小时制跟系统设置,编辑器里不另给开关;测试可固定成某一种。 */
+    /** Small时制跟系统Settings,Edit器里不另给开关;Test可固定成某一种。 */
     use24Hour: Boolean = systemUses24Hour(),
 ) {
     val locale = uiLocale()
-    // 时区选择器要用的本地化索引建起来较慢,编辑器一打开就在后台预热,点开选择器时直接有列表。
+    // Time zoneChoose器要用的本地化索引建起来较慢,Edit器一Open就在Background预热,点开Choose器时直接有列表。
     LaunchedEffect(locale) { withContext(Dispatchers.Default) { PlanZoneIndex.get(locale) } }
 
     val newId = remember(original?.id) { original?.id ?: UUID.randomUUID().toString() }
@@ -173,7 +173,7 @@ fun PlanEditorDialog(
             currentZoneId = pickerZone.id,
             onDismiss = { pickingZone = false },
             onPicked = { zoneId ->
-                // 自定义运行时段跟着任务自己的时区
+                // Custom运行时段跟着任务自己的Time zone
                 draft = draft.copy(zone = zoneId, executionZone = if (draft.executionWindow == PlanExecutionWindow.Custom) zoneId else draft.executionZone)
                 pickingZone = false
             },
@@ -228,8 +228,8 @@ fun PlanEditorDialog(
                                 val isReminder = selected == 1
                                 draft = draft.copy(
                                     reminder = isReminder,
-                                    condition = if (isReminder) "" else draft.condition,
-                                    cooldownMinutes = if (isReminder) "" else draft.cooldownMinutes,
+                                    condition = if (isReminder) " " else draft.condition,
+                                    cooldownMinutes = if (isReminder) " " else draft.cooldownMinutes,
                                 )
                                 if (isReminder) conditionExpanded = false
                             },
@@ -391,7 +391,7 @@ fun PlanEditorDialog(
                                         }
                                     }
                                     ChipRow {
-                                        // 「工作日」「周末」按周一至周五、周六周日算(ISO 星期,与存储一致)
+                                        // 「Weekdays」「Weekends」按周一至周五", "周六周日算(ISO 星期,与存储一致)
                                         listOf(
                                             R.string.plans_every_day to setOf(1, 2, 3, 4, 5, 6, 7),
                                             R.string.plans_weekdays_workdays to setOf(1, 2, 3, 4, 5),
@@ -404,7 +404,7 @@ fun PlanEditorDialog(
                             }
                         }
 
-                        // 什么时候运行:一句话,紧跟在时间下面
+                        // 什么时候运行:一句话,紧跟在TimeDown面
                         preview?.let { plan ->
                             upcoming(plan, nowMs, 1).firstOrNull()?.let { firstAtMs ->
                                 val firstZdt = Instant.ofEpochMilli(firstAtMs).atZone(pickerZone)
@@ -418,7 +418,7 @@ fun PlanEditorDialog(
                             }
                         }
 
-                        // 少用的都收进「更多」:条件、运行时段、时区、空闲时再运行、允许直接拨打一个号码。用过的打开时直接展开
+                        // 少用的都收进「More」:条件", "运行时段", "Time zone, wait until idle", "Allow calling one number directly。用过的Open时直接Expand
                         var callPreauthExpanded by remember(original) { mutableStateOf(draft.preauthorizedCallNumber.isNotBlank()) }
                         var moreOpen by remember(original?.id) {
                             mutableStateOf(conditionExpanded || callPreauthExpanded || draft.whenIdle ||
@@ -436,7 +436,7 @@ fun PlanEditorDialog(
                             if (moreOpen && !draft.reminder) {
                                 val onConditionChange: (Boolean) -> Unit = { on ->
                                     conditionExpanded = on
-                                    if (!on) draft = draft.copy(condition = "", cooldownMinutes = "")
+                                    if (!on) draft = draft.copy(condition = " ", cooldownMinutes = " ")
                                 }
                                 ListRow(
                                     icon = null,
@@ -485,7 +485,7 @@ fun PlanEditorDialog(
                                         }
                                     }
                                 }
-                                // 运行时段:任意时间或自定义;自定义按这条任务自己的时区。半价时段只留给以前设过的任务显示
+                                // 运行时段:Any timeorCustom;Custom按这条任务自己的Time zone。Off-peak只留给以前设过的任务Show
                                 val legacyOffPeak = draft.executionWindow == PlanExecutionWindow.DeepSeekOffPeak
                                 val windows = listOfNotNull(
                                     PlanExecutionWindow.Anytime,
@@ -557,14 +557,14 @@ fun PlanEditorDialog(
                                     subtitle = tr(R.string.plans_preauth_call_sub),
                                     onClick = {
                                         callPreauthExpanded = !callPreauthExpanded
-                                        if (!callPreauthExpanded) draft = draft.copy(preauthorizedCallNumber = "")
+                                        if (!callPreauthExpanded) draft = draft.copy(preauthorizedCallNumber = " ")
                                     },
                                 ) {
                                     VexiaZovexSwitch(
                                         checked = callPreauthExpanded,
                                         onCheckedChange = { on ->
                                             callPreauthExpanded = on
-                                            if (!on) draft = draft.copy(preauthorizedCallNumber = "")
+                                            if (!on) draft = draft.copy(preauthorizedCallNumber = " ")
                                         },
                                         modifier = Modifier.testTag("plan-editor-preauth-call-toggle"),
                                     )
@@ -602,7 +602,7 @@ fun PlanEditorDialog(
     }
 }
 
-/** 系统设置里的 12/24 小时制。 */
+/** 系统Settings里的 12/24 hours制。 */
 @Composable
 internal fun systemUses24Hour(): Boolean {
     val context = LocalContext.current

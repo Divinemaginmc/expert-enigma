@@ -13,7 +13,7 @@ core() {
 }
 
 cli() {
-  # cliTest 先跑 cliContractTest（经真实子进程调 Python CLI），再跑 companions/vexia_zovex/tests 下的 unittest。
+  # cliTest runs cliContractTest first (invokes the Python CLI through a real subprocess), then the unittests under companions/vexia_zovex/tests.
   ./gradlew :core:cliTest -Pvexia_zovexPython="$PY" --stacktrace
   "$PY" -m unittest discover -s tools/i18n -v
   "$PY" tools/i18n/translations.py check
@@ -28,15 +28,15 @@ cli() {
 
 app() {
   (cd companions/tailscale && go vet ./... && go test ./...)
-  # assembleDebug 验证单测碰不到的打包路径；设备测试只编译、不运行。
+  # assembleDebug verifies packaging paths that unit tests cannot reach; device tests are compiled but not run.
   ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:compileDebugAndroidTestKotlin --stacktrace
-  # 存量问题冻结在 app/lint-baseline.xml，只拦新增的错误级问题。
+  # Existing issues are frozen in app/lint-baseline.xml; only new error-level issues are blocked.
   ./gradlew :app:lintDebug --stacktrace
 }
 
 relay() {
   (cd companions/relay && go test ./...)
-  # relayTest 先 go build 出真实网关，再在回环上跑 Kotlin→网关→隧道全链路。
+  # relayTest go-builds the real gateway first, then runs the Kotlin-to-gateway-to-tunnel path end to end over loopback.
   ./gradlew :core:relayTest --stacktrace
 }
 

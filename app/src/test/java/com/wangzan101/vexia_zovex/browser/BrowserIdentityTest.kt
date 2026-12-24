@@ -42,7 +42,7 @@ class BrowserIdentityTest {
         assertTrue(m.isDesktop("m.example.com"))
         assertFalse(m.isDesktop("example.org"))
         assertTrue(UserSiteModes(tmp.root).isDesktop("shop.example.com"))
-        // 在子域名上换回手机版:连上级的记录一起去掉
+        // 在子域名UpSwitch to mobile version:连Up级的Records一起去掉
         m.set("m.example.com", false)
         assertFalse(m.isDesktop("example.com"))
         assertFalse(UserSiteModes(tmp.root).isDesktop("m.example.com"))

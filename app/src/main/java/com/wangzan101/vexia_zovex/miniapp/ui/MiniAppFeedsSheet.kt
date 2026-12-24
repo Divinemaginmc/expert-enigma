@@ -52,25 +52,25 @@ import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 
-/** 一条数据来源行尾放什么：开关，或者（通知类、关着、没有通知使用权时）「去开通知使用权」。 */
+/** 一条Data sourceLine end放什么：开关，or者（Notifications类", "关着", "NoneNotification access时）「Turn on notification access」。 */
 enum class FeedControl { Switch, GrantAccess }
 
-/** 没有通知使用权时开不了通知类数据来源，按钮换成去开使用权；已经开着的照样给开关，能关掉。 */
+/** NoneNotification access时开不了Notifications类Data source，按钮Use成去开Use权；已经开着的照样给开关，能关掉。 */
 internal fun feedControl(notification: Boolean, enabled: Boolean, authorized: Boolean): FeedControl =
     if (notification && !enabled && !authorized) FeedControl.GrantAccess else FeedControl.Switch
 
-/** 通知类数据来源此刻认哪些应用：用户绑定的优先，没绑时用清单写的（和通知分发的规则一样）；空表示所有应用。别的种类为空。 */
+/** Notifications类Data source此刻认哪些Apply：User绑定的优先，没绑时用清单写的（和Notifications分发的规则一样）；空表示Any app。别的种类为空。 */
 internal fun shownApps(state: FeedState?, feed: FeedDecl): List<String> {
     val on = feed.on.notification ?: return emptyList()
     return state?.apps.orEmpty().ifEmpty { on.apps }
 }
 
-/** 面板里要的：当前版本的数据来源、各自的开关状态、通知使用权、用到的应用名字。 */
+/** 面板里要的：CurrentVersions的Data source", "各自的开关Status", "Notification access", "用到的ApplyName。 */
 private class FeedsView(val feeds: List<FeedDecl>, val states: Map<String, FeedState>, val authorized: Boolean, val labels: Map<String, String>)
 
 /**
- * 「数据来源」面板（设计稿 §9）：每条一行，标题、种类和什么时候、开关。通知类点这一行选记哪些应用的通知；
- * 没有通知使用权时开不了，行尾换成「去开通知使用权」（回到页面时重新看一次）。开关在后台办（排计划、改登记），办的时候都点不了。
+ * 「Data source」面板（设计稿 §9）：每条一行，Title", "种类和什么时候", "开关。Notifications类点这一行选Record notifications from；
+ * NoneNotification access时开不了，Line endUse成「Turn on notification access」（回到页面时重New看一次）。开关在Background办（排计划", "Change登记），办的时候都点不了。
  */
 @Composable
 fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
@@ -99,7 +99,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf<FeedDecl?>(null) }
 
-    /** 开关、换应用都在后台办；办完重读。 */
+    /** 开关", "UseApply都在Background办；办完重读。 */
     fun change(block: () -> Boolean) {
         if (busy) return
         busy = true
@@ -163,7 +163,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
             onDone = { apps ->
                 picking = null
                 change {
-                    // 开着时重开一次（通知类只改登记）；关着时只记下来，下次开时用
+                    // 开着时重开一次（Notifications类只Change登记）；关着时只Remember来，Down次开时用
                     if (state?.enabled == true) MiniAppFeeds.enable(context, appId, f.id, apps).isSuccess
                     else true.also {
                         mini.store.update(appId) { e -> e.copy(feeds = e.feeds + (f.id to (e.feeds[f.id] ?: FeedState()).copy(apps = apps))) }
@@ -174,7 +174,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
     }
 }
 
-/** 种类和什么时候：「定时 · 每天 09:00」「网页条件 · 每 60 分钟检查一次」「通知 · 来自 微信」。 */
+/** 种类和什么时候：「Scheduled · Daily 09:00」「Web check · 每 60 分钟检查一次」「Notifications · From WeChat」。 */
 @Composable
 internal fun describe(f: FeedDecl, appLabels: List<String>): String {
     val kind: String
@@ -203,13 +203,13 @@ internal fun describe(f: FeedDecl, appLabels: List<String>): String {
     return "$kind · $detail"
 }
 
-/** 星期几（1..7 为周一到周日）按界面语言的简称。 */
+/** 星期几（1..7 为周一到周日）按界面Language的简称。 */
 private fun days(weekdays: List<Int>): String = weekdays.filter { it in 1..7 }.distinct().sorted()
     .joinToString(", ") { DayOfWeek.of(it).getDisplayName(TextStyle.SHORT, uiLocale()) }
 
 /**
- * Vexia Zovex 有没有通知使用权。直接问通知服务（和 ProactiveRuntime.authorized 同一个判断），
- * 不经 `VexiaZovexApp.proactive`：那会把主动能力的运行时建起来，只是看一眼面板不该有这个副作用。
+ * Vexia Zovex 有NoneNotification access。直接问NotificationsServer（和 ProactiveRuntime.authorized 同一个判断），
+ * 不经 `VexiaZovexApp.proactive`：那会把主动Capabilities的运行时建起来，只是看一眼面板不该有这个副作用。
  */
 private fun listenerAccess(context: Context): Boolean = runCatching {
     context.getSystemService(NotificationManager::class.java)
@@ -217,8 +217,8 @@ private fun listenerAccess(context: Context): Boolean = runCatching {
 }.getOrDefault(false)
 
 /**
- * 去系统的通知使用权页。先启用监听组件：它默认是停用的，主动能力没开过时那一页里没有 Vexia Zovex。启用只是一次组件状态的改动，
- * 不读盘，在点按钮的线程上做。
+ * 去系统的Notification access页。先启用监Listen组件：它Default是停用的，主动Capabilities没开过时那一页里None Vexia Zovex。启用只是一次组件Status的Change动，
+ * 不读盘，在点按钮的线程Up做。
  */
 private fun openListenerSettings(context: Context) {
     ListenerComponent.enable(context)
@@ -227,25 +227,25 @@ private fun openListenerSettings(context: Context) {
     }
 }
 
-/** 选应用面板里的一项。 */
+/** Choose apps面板里的一项。 */
 private class PickApp(val pkg: String, val label: String)
 
 /**
- * 选记哪些应用的通知：手机上能打开的应用（加上已经选了的），按名字排，可搜索，点一下勾上或去掉；
- * 「所有应用」清掉选择（清单写了应用时回到清单写的）。点「完成」才生效。应用列表在后台读。
+ * 选Record notifications from：PhoneUp能Open的Apply（加Up已经选了的），按Name排，可Search，Tapping勾Upor去掉；
+ * 「Any app」清掉Choose（清单写了Apply时回到清单写的）。点「Done」才Worked。Apply列表在Background读。
  */
 @Composable
 private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: (List<String>) -> Unit) {
     val context = LocalContext.current
     var picked by remember { mutableStateOf(chosen) }
-    var query by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf(" ") }
     val apps by produceState<List<PickApp>?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { launcherApps(context, chosen) }.getOrDefault(emptyList()) }
     }
     MiniAppSheet(stringResource(R.string.miniapp_feed_apps_title), "miniapp-feed-apps", onDismiss) {
         val c = VexiaZovexTheme.colors
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            SearchField(query, { query = it }, stringResource(R.string.search), onClear = { query = "" })
+            SearchField(query, { query = it }, stringResource(R.string.search), onClear = { query = " " })
         }
         ListRow(
             null, stringResource(R.string.miniapp_feed_apps_any), first = true,
@@ -270,7 +270,7 @@ private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: 
     }
 }
 
-/** 桌面上能打开的应用（不含 Vexia Zovex 自己）加上 [chosen] 里的，按名字排。 */
+/** 桌面Up能Open的Apply（不含 Vexia Zovex 自己）加Up [chosen] 里的，按Name排。 */
 private fun launcherApps(context: Context, chosen: List<String>): List<PickApp> {
     val pm = context.packageManager
     val launchable = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)

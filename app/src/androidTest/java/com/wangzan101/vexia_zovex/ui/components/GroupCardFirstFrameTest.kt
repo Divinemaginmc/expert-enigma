@@ -18,8 +18,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 简约列表的分组卡片:同组各行交上来的东西(图标、说明)决定的整卡结果,第一帧就是最终样子。
- * 时钟不自动走,断言看到的就是第一帧的布局:各行交上来以后触发的重组还没跑。
+ * 简约列表的分组卡片:同组各行交Up来的东西(图标", "Speak明)决定的整卡结果,第一帧就是最终Look。
+ * 时钟不Automatic走,断言看到的就是第一帧的布局:各行交Up来以后触发的重组还没跑。
  */
 @RunWith(AndroidJUnit4::class)
 class GroupCardFirstFrameTest {
@@ -30,7 +30,7 @@ class GroupCardFirstFrameTest {
         compose.setContent { VexiaZovexTheme { PlainListTheme { Column { content() } } } }
     }
 
-    /** 标题离卡片左边多远:有图标 60dp,没有 16dp。 */
+    /** Title离卡片Left边多远:有图标 60dp,None 16dp。 */
     private fun textStart(card: String, title: String): Dp {
         val cardLeft = compose.onNodeWithTag(card).getUnclippedBoundsInRoot().left
         val titleLeft = compose.onNodeWithText(title).getUnclippedBoundsInRoot().left
@@ -40,7 +40,7 @@ class GroupCardFirstFrameTest {
     @Test
     fun iconsTheRuleDropsAreNeverLaidOutOnFirstFrame() {
         firstFrame {
-            // 有的行有图标有的没有
+            // 有的行有图标有的None
             GroupCard(Modifier.testTag("mixed")) {
                 ListRow(VexiaZovexIcons.Info, "mixed-a", first = true)
                 ListRow(null, "mixed-b")

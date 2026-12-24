@@ -14,10 +14,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * You.com 网页搜索。没有密钥时走免费的 `GET https://api.you.com/v1/agents/search?query=&count=`(不用账号,每天 100 次);
- * 有密钥时走 `POST https://ydc-index.io/v1/search`,带 X-API-Key。两边返回同一种 `{"results":{"web":[…]}}`,
- * 摘要取 description,没有时取第一段 snippets。一条都没搜到时接口照样回 200,但 `results` 里没有 `web`(`{"results":{}}`),
- * 这是「没有结果」,不是出错。
+ * You.com Web search。None密钥时走Free的 `GET https://api.you.com/v1/agents/search?query=&count=`(NoneAccount,Daily 100 次);
+ * 有密钥时走 `POST https://ydc-index.io/v1/search`,带 X-API-Key。两边Back同一种 `{"results":{"web":[…]}}`,
+ * 摘要取 description,None时取第一段 snippets。一条都没搜到时API type照样回 200,但 `results` 里None `web`(`{"results":{}}`),
+ * 这是「None结果」,不是Error。
  */
 class YouSearch(
     apiKey: String? = null,

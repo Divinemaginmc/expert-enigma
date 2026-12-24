@@ -2,24 +2,24 @@ package com.wangzan101.vexia_zovex.core.miniapp
 
 import java.time.ZoneId
 
-/** 清单补丁里的 move：[table] 表的列 [from] 改名为 [to]。迁移按这个改列名，不靠猜。 */
+/** 清单补丁里的 move：[table] 表的列 [from] Rename chat为 [to]。迁移按这个Change列名，不靠猜。 */
 data class Rename(val table: String, val from: String, val to: String)
 
 /** 迁移的一步。 */
 sealed interface SchemaStep {
     data class AddTable(val name: String, val decl: TableDecl) : SchemaStep
 
-    /** ALTER TABLE … ADD COLUMN；旧行补上常量缺省值。 */
+    /** ALTER TABLE … ADD COLUMN；旧行补Up常量缺省Value。 */
     data class AddColumn(val table: String, val column: String, val decl: ColumnDecl) : SchemaStep
 
-    /** 建新表 → 拷数据 → 删旧表 → 改名。[renames] 是旧列名 → 新列名，[dropped] 是不再保留的旧列。 */
+    /** 建New表 → 拷Data → 删旧表 → Rename chat。[renames] 是旧列名 → New列名，[dropped] 是不再保留的旧列。 */
     data class Rebuild(val table: String, val decl: TableDecl, val renames: Map<String, String>, val dropped: List<String>) : SchemaStep
 
     data class DropTable(val name: String) : SchemaStep
 }
 
 /**
- * 一处会丢数据的变化，要先问过用户。[what] 形如 `entries.note`、`entries`、`entries.amount type money→text`、
+ * 一处会丢Data的变化，要先问过User。[what] 形如 `entries.note`", "`entries`", "`entries.amount type money→text`", "
  * `entries.category values -零食`；[rowsWithValue] 是受影响的行数。
  */
 data class Destructive(val what: String, val rowsWithValue: Int)
@@ -27,15 +27,15 @@ data class Destructive(val what: String, val rowsWithValue: Int)
 data class SchemaPlan(val steps: List<SchemaStep>, val destructive: List<Destructive>)
 
 /**
- * 新旧清单的表结构差异（设计稿 §11.3）。加表、加列自动迁移；删列、删表、改类型、枚举删值记成 [Destructive]；
- * 必填改选填、枚举加值、改缺省值库里不用动。系统 SQLite 没有 DROP COLUMN、RENAME COLUMN，改名、删列、改类型一律重建表。
+ * New旧清单的表结构差异（设计稿 §11.3）。加表", "加列Automatic迁移；删列", "删表", "Change类型", "枚举删Value记成 [Destructive]；
+ * 必填Change选填", "枚举加Value", "Change缺省Value库里None动。系统 SQLite None DROP COLUMN", "RENAME COLUMN，Rename chat", "删列", "Change类型一律重建表。
  */
 object SchemaDiff {
     private val INTERNAL_COLUMNS = listOf("_id", "_created", "_updated", "_source")
 
     /**
-     * 算出从 [old] 到 [new] 要做的步骤和会丢的数据（行数从 [db] 现查）。[renames] 指向不存在的表或列时抛 IllegalArgumentException。
-     * 库里还留着清单里没有的表或列时（回退到子集结构后会这样），要加回同名的表或列改为重建，旧数据跟着回来。
+     * 算出从 [old] 到 [new] 要做的步骤和会丢的Data（行数从 [db] 现查）。[renames] 指向不存在的表or列时抛 IllegalArgumentException。
+     * 库里还留着清单里None的表or列时（回退到子集结构后会这样），要加回同名的表or列Change为重建，旧Data跟着回来。
      */
     fun plan(old: MiniAppManifest, new: MiniAppManifest, renames: List<Rename>, db: SqlDb): SchemaPlan {
         val byTable = renames.filter { it.from != it.to }.groupBy { it.table }
@@ -75,8 +75,8 @@ object SchemaDiff {
                     }
                 }
             }
-            // 旧列没被新表的任何一列接过去就算删掉：包括别的列改名改到它的名字上、把它原来的值盖掉的情况。
-            // 回退后库里留着的隐藏列被改名占了名字，同样会丢
+            // 旧列没被New表的任何一列接过去就算删掉：Package括别的列Rename chatChange到它的NameUp", "把它原来的Value盖掉的情况。
+            // 回退后库里留着的Hide列被Rename chat占了Name，同样会丢
             val dropped = oldDecl.columns.keys.filter { it !in sources } +
                 physical.keys.filter { it !in oldDecl.columns && it in renamedFrom }
             dropped.forEach { destructive += Destructive("$name.$it", countNotNull(db, name, it)) }
@@ -95,8 +95,8 @@ object SchemaDiff {
     }
 
     /**
-     * 在一个事务里做完 [plan] 的全部步骤并把 _vexia_zovex_meta 的 schema_version 加 1；任何一步抛出就整体回滚，
-     * 不留半截的 `<表>__new`。[db] 要已经 [SchemaSql.init] 过。缺省值里的本地时间按 [zone] 解释。
+     * 在一个事务里做完 [plan] 的All步骤并把 _vexia_zovex_meta 的 schema_version 加 1；任何一步抛出就整体回滚，
+     * 不留半截的 `<表>__new`。[db] 要已经 [SchemaSql.init] 过。缺省Value里的本地Time按 [zone] 解释。
      */
     fun apply(db: SqlDb, plan: SchemaPlan, zone: ZoneId = ZoneId.systemDefault()) {
         if (plan.steps.isEmpty()) return
@@ -122,8 +122,8 @@ object SchemaDiff {
     }
 
     /**
-     * 建 `<表>__new` → 按新类型拷过去（内部列原样）→ 删旧表 → 改名；AUTOINCREMENT 的序号也接上，删过的 _id 不会被再用。
-     * 库里有、新清单里没有、也没被删或改名用掉的列（回退到子集结构后留下的，设计稿 §11.4）按原存储类型接在声明的列后面一起带过去。
+     * 建 `<表>__new` → 按New类型拷过去（内部列原样）→ 删旧表 → Rename chat；AUTOINCREMENT 的序号也接Up，删过的 _id 不会被再用。
+     * 库里有", "New清单里None", "也没被删orRename chat用掉的列（回退到子集结构后留Down的，设计稿 §11.4）按原存储类型接在声明的列后面一起带过去。
      */
     private fun rebuild(db: SqlDb, step: SchemaStep.Rebuild, zone: ZoneId) {
         val table = step.table
@@ -139,7 +139,7 @@ object SchemaDiff {
             val type = SchemaSql.sqlType(d.type)
             exprs += when {
                 source == null -> "?".also { args += backfill(d, zone) }
-                // 存储类型没变就原样拷，免得 CAST 把旧数据（如整数列里的小数）截掉
+                // 存储类型没变就原样拷，免得 CAST 把旧Data（如整数列里的Small数）截掉
                 physical[source].equals(type, ignoreCase = true) -> SchemaSql.quote(source)
                 else -> "CAST(${SchemaSql.quote(source)} AS $type)"
             }
@@ -166,13 +166,13 @@ object SchemaDiff {
     }
 
     /**
-     * 新加的列给旧行补的值：常量缺省值照 [Values.defaultOf] 换算（不合法就抛，迁移整体回滚）；
-     * 随写入时刻变的缺省值（time 的 "now"、"today"，date 的 "today"，见 [Values.defaultDependsOnNow]）指写入那一刻（或那天），
+     * New加的列给旧行补的Value：常量缺省Value照 [Values.defaultOf] Use算（不合法就抛，迁移整体回滚）；
+     * 随写入时刻变的缺省Value（time 的 "now"", ""today"，date 的 "today"，见 [Values.defaultDependsOnNow]）指写入那一刻（or那天），
      * 旧行不知道，留空不编造。
      */
     private fun backfill(d: ColumnDecl, zone: ZoneId): Any? {
         if (d.default == null || Values.defaultDependsOnNow(d, zone)) return null
-        // 走到这里的缺省值和「现在」无关，nowMs 用不上
+        // 走到这里的缺省Value和「Now」None关，nowMs 用不Up
         return Values.defaultOf(d, nowMs = 0L, zone = zone)
     }
 

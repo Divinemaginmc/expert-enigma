@@ -41,8 +41,8 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**
- * 时区选择:按界面语言显示城市和时区名,可按城市、编号、时区名或「+8」「GMT+8」这样的偏移搜。
- * 几百个时区的本地化名字在后台线程建一次索引,输入时只在索引里筛,不再逐个查名字。
+ * Time zoneChoose:按界面LanguageShow城市和Time zone名,可按城市", "编号", "Time zone名or「+8」「GMT+8」这样的偏移搜。
+ * 几百个Time zone的本地化Name在Background线程建一次索引,Input时只在索引里筛,不再逐个查Name。
  */
 @Composable
 internal fun PlanTimezonePickerDialog(
@@ -51,8 +51,8 @@ internal fun PlanTimezonePickerDialog(
     onPicked: (String) -> Unit,
 ) {
     val locale = uiLocale()
-    var query by remember { mutableStateOf("") }
-    // 编辑器打开时已在后台预热,通常这里直接拿到现成索引;还没建好就后台建完再显示。
+    var query by remember { mutableStateOf(" ") }
+    // Edit器Open时已在Background预热,通常这里直接拿到现成索引;还没建OK就Background建完再Show。
     val index by produceState(PlanZoneIndex.cached(locale), locale) {
         if (value == null) value = withContext(Dispatchers.Default) { PlanZoneIndex.get(locale) }
     }
@@ -103,7 +103,7 @@ internal fun PlanTimezonePickerDialog(
     )
 }
 
-/** 选中时区在编辑器里的说法:本地化城市名 + 偏移。 */
+/** 选MediumTime zone在Edit器里的Speak法:本地化城市名 + 偏移。 */
 internal fun zoneSummary(zoneId: String, locale: Locale): String {
     val city = runCatching { TimeZoneNames.getInstance(locale).getExemplarLocationName(zoneId) }.getOrNull()
     val offset = runCatching { PlanTimeFormat.zoneOffsetLabel(java.time.ZoneId.of(zoneId)) }.getOrNull()
@@ -111,9 +111,9 @@ internal fun zoneSummary(zoneId: String, locale: Locale): String {
 }
 
 /**
- * 按界面语言建好的时区索引,进程内复用。几百个时区逐个查本地化城市名和时区名,真机上第一次要几百毫秒到几秒,
- * 不放在每次打开选择器时现查。偏移随夏令时会变,索引存一小时后重建。同一语言同时只建一份,别的调用方等它建完。
- * [get] 会阻塞,只在后台线程(或测试线程)调用。
+ * 按界面Language建OKTime zone索引,进程内复用。几百个Time zone逐个查本地化城市名和Time zone名,真机Up第一次要几百毫秒到几秒,
+ * 不放在每次OpenChoose器时现查。偏移随夏令时会变,索引存一Small时后重建。同一Language同时只建一份,别的Calls方等它建完。
+ * [get] 会阻塞,只在Background线程(orTest线程)Calls。
  */
 internal object PlanZoneIndex {
     private const val MAX_AGE_MS = 3_600_000L
@@ -121,7 +121,7 @@ internal object PlanZoneIndex {
     private val built = java.util.concurrent.ConcurrentHashMap<Locale, Built>()
     private val building = Any()
 
-    /** 主线程可调:只读现成的,不等正在建的那份。 */
+    /** 主线程可调:Read only现成的,不等正在建的那份。 */
     fun cached(locale: Locale, nowMs: Long = System.currentTimeMillis()): List<ZoneEntry>? =
         built[locale]?.takeIf { nowMs - it.atMs < MAX_AGE_MS }?.zones
 

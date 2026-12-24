@@ -4,7 +4,7 @@ import android.view.accessibility.AccessibilityEvent
 import com.wangzan101.vexia_zovex.core.learn.teach.TeachEventKind
 import com.wangzan101.vexia_zovex.core.learn.teach.TeachObservation
 
-/** 把一次无障碍事件抄成纯数据。不保留节点，也不在这里写日志。 */
+/** 把一次None障碍事件抄成纯Data。不保留节点，也不在这里写日志。 */
 object TeachEvents {
     fun capture(event: AccessibilityEvent, displayId: Int): TeachObservation? {
         val kind = when (event.eventType) {

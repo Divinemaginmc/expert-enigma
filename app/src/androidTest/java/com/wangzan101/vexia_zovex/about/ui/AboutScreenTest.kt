@@ -43,8 +43,8 @@ class AboutScreenTest {
     @get:Rule val compose = createComposeRule()
 
     private val r020 = ReleaseInfo(
-        "0.2.0", "Vexia Zovex 0.2.0", "### 新增\n- 附件面板", "2026-11-05",
-        "https://github.com/wangzan101/Mika/releases/tag/v0.2.0", "https://github.com/x/vexia_zovex-0.2.0.apk",
+        "0.2.0", "Vexia Zovex 0.2.0", "### New增\n- Attachments面板", "2026-11-05",
+        "https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.2.0", "https://github.com/x/vexia_zovex-0.2.0.apk",
     )
 
     private class Calls {
@@ -54,7 +54,7 @@ class AboutScreenTest {
         var licenses = 0
     }
 
-    private val sampleDiagnostics = "Vexia Zovex 诊断信息 / Vexia Zovex diagnostics\n\n[App]\nversion: 0.1.0 (build abc1234)\n"
+    private val sampleDiagnostics = "Vexia Zovex Diagnostics / Vexia Zovex diagnostics\n\n[App]\nversion: 0.1.0 (build abc1234)\n"
 
     private fun about(update: UpdateState = UpdateState()): Calls {
         val calls = Calls()
@@ -81,21 +81,21 @@ class AboutScreenTest {
         about()
         compose.onNodeWithText("Vexia Zovex").assertIsDisplayed()
         compose.onNodeWithText(AboutCopy.TAGLINE).assertIsDisplayed()
-        compose.onNodeWithText("版本 0.1.0").assertIsDisplayed()
+        compose.onNodeWithText("Versions 0.1.0").assertIsDisplayed()
         compose.onNodeWithText("Beta").assertIsDisplayed()
         compose.onNodeWithText("· 构建 abc1234").assertIsDisplayed()
-        for (t in listOf("检查更新", "更新记录", "联系作者", "在 X 上关注", "反馈问题", "开源仓库", "使用说明", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
+        for (t in listOf("Check for updates", "Release notes", "Contact the author", "Follow on X", "Send feedback", "Source code", "Guide", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
             scrollTo(t)
             compose.onNodeWithText(t).assertIsDisplayed()
         }
-        // 许可证只在页脚,不再单独一行
-        compose.onAllNodesWithText("开源许可").assertCountEquals(0)
+        // License证只在页脚,不再单独一行
+        compose.onAllNodesWithText("开源License").assertCountEquals(0)
     }
 
     @Test
     fun externalRowsOpenLinks() {
         val calls = about()
-        for (t in listOf("在 X 上关注", "开源仓库", "使用说明")) {
+        for (t in listOf("Follow on X", "Source code", "Guide")) {
             scrollTo(t)
             compose.onNodeWithText(t).performClick()
         }
@@ -112,22 +112,22 @@ class AboutScreenTest {
     @Test
     fun feedbackSheetHasGitHubAndDiagnostics() {
         val calls = about()
-        compose.onNodeWithText("反馈问题").performClick()
+        compose.onNodeWithText("Send feedback").performClick()
         compose.awaitOne(AboutCopy.FEEDBACK_SHEET_SUB)
         compose.onAllNodesWithTag("feedback-option").assertCountEquals(2)
-        compose.onNodeWithText("复制诊断信息").assertIsDisplayed()
+        compose.onNodeWithText("Copy diagnostics").assertIsDisplayed()
         compose.onNodeWithText(AboutCopy.FEEDBACK_GITHUB).performClick()
         compose.waitForIdle()
         assertEquals(listOf("issue://prefilled"), calls.urls)
     }
 
-    /** 「复制诊断信息」先打开预览:整段文字看得见,点「复制」才进剪贴板。 */
+    /** 「Copy diagnostics」先OpenPreview:整段Text看得见,点「Copy」才进Clipboard。 */
     @Test
     fun feedbackDiagnosticsPreviewsThenCopies() {
         about()
-        compose.onNodeWithText("反馈问题").performClick()
-        compose.awaitOne("复制诊断信息").performClick()
-        compose.awaitOne("不包含 API Key、聊天内容和屏幕内容")
+        compose.onNodeWithText("Send feedback").performClick()
+        compose.awaitOne("Copy diagnostics").performClick()
+        compose.awaitOne("Contains no API keys, chat content or screen content")
         compose.waitUntil(5_000) { compose.onAllNodesWithText(sampleDiagnostics).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("diagnostics-text").assertIsDisplayed()
         compose.onNodeWithTag("diagnostics-share").assertExists()
@@ -141,12 +141,12 @@ class AboutScreenTest {
         assertEquals(sampleDiagnostics, clip)
     }
 
-    /** 联系作者面板:作者微信码、提示和保存按钮都在,点保存走一次回调。 */
+    /** Contact the author面板:作者WeChat码", "Notes和Save按钮都在,点Save走一次回调。 */
     @Test
     fun groupRowOpensGroupSheet() {
         val calls = about()
-        scrollTo("联系作者")
-        compose.onNodeWithText("联系作者").performClick()
+        scrollTo("Contact the author")
+        compose.onNodeWithText("Contact the author").performClick()
         compose.awaitOne(AboutCopy.GROUP_SHEET_SUB).assertIsDisplayed()
         compose.onNodeWithTag("wechat-qr").assertExists()
         compose.onNodeWithText(AboutCopy.GROUP_HINT).assertExists()
@@ -159,7 +159,7 @@ class AboutScreenTest {
     fun checkRowStartsCheckWhenNoUpdate() {
         val calls = about(UpdateState(latest = r020.copy(version = "0.1.0")))
         compose.onNodeWithText(AboutCopy.UP_TO_DATE).assertIsDisplayed()
-        compose.onNodeWithText("检查更新").performClick()
+        compose.onNodeWithText("Check for updates").performClick()
         assertEquals(1, calls.checks)
         compose.onAllNodesWithTag("update-dot", useUnmergedTree = true).assertCountEquals(0)
     }
@@ -179,13 +179,13 @@ class AboutScreenTest {
     @Test
     fun updateRowOpensUpdateSheet() {
         val calls = about(UpdateState(latest = r020, update = r020, status = CheckStatus.Done))
-        compose.onNodeWithText("0.2.0 可更新").assertIsDisplayed()
+        compose.onNodeWithText("0.2.0 可Update").assertIsDisplayed()
         compose.onNodeWithTag("update-dot", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("检查更新").performClick()
-        compose.awaitOne("发现新版本 0.2.0")
-        compose.onNodeWithText("当前 0.1.0 Beta · 2026-11-05 发布").assertExists()
-        compose.onNodeWithText("以后再说").assertExists()
-        compose.onNodeWithText("下载更新").assertExists()
+        compose.onNodeWithText("Check for updates").performClick()
+        compose.awaitOne("发现NewVersions 0.2.0")
+        compose.onNodeWithText("Current 0.1.0 Beta · 2026-11-05 发布").assertExists()
+        compose.onNodeWithText("Later").assertExists()
+        compose.onNodeWithText("Download update").assertExists()
         compose.waitForIdle()
         assertEquals(0, calls.checks)
         assertTrue(calls.urls.isEmpty())
@@ -195,12 +195,12 @@ class AboutScreenTest {
     fun updateWithoutApkStillOpensReleasePage() {
         val r = r020.copy(apkUrl = null)
         val calls = about(UpdateState(latest = r, update = r))
-        compose.onNodeWithText("检查更新").performClick()
-        compose.awaitOne("从 GitHub 下载").performClick()
+        compose.onNodeWithText("Check for updates").performClick()
+        compose.awaitOne("Download from GitHub").performClick()
         assertEquals(listOf(r.pageUrl), calls.urls)
     }
 
-    /** 下好了只剩「安装更新」(弹窗另有「以后再说」)。 */
+    /** DownOK了只剩「Install update」(弹窗另有「Later」)。 */
     @Test
     fun downloadedUpdateOffersInstall() {
         var installs = 0
@@ -212,12 +212,12 @@ class AboutScreenTest {
                 }
             }
         }
-        compose.onNodeWithText("安装更新").performClick()
-        compose.onAllNodesWithText("删除下载").assertCountEquals(0)
+        compose.onNodeWithText("Install update").performClick()
+        compose.onAllNodesWithText("Delete download").assertCountEquals(0)
         assertEquals(1, installs)
     }
 
-    /** 还没下:按钮写安装包大小;自动更新开着时提示连上 Wi-Fi 会自己下。 */
+    /** 还没Down:按钮写安装PackageLargeSmall;Auto-update开着时Notes连Up Wi-Fi 会自己Down。 */
     @Test
     fun notDownloadedShowsSizeAndWifiHint() {
         var downloads = 0
@@ -229,8 +229,8 @@ class AboutScreenTest {
                 }
             }
         }
-        compose.onNodeWithText("下载更新 · 38", substring = true).performClick()
-        compose.onNodeWithText("连上 Wi-Fi 会自动下载").assertExists()
+        compose.onNodeWithText("Download update · 38", substring = true).performClick()
+        compose.onNodeWithText("Downloads automatically on Wi-Fi").assertExists()
         assertEquals(1, downloads)
     }
 
@@ -246,8 +246,8 @@ class AboutScreenTest {
             }
         }
         compose.onNodeWithTag("update-progress").assertExists()
-        compose.onNodeWithText("正在下载 50%").assertExists()
-        compose.onNodeWithText("删除下载").performClick()
+        compose.onNodeWithText("正在Download 50%").assertExists()
+        compose.onNodeWithText("Delete download").performClick()
         assertEquals(1, deletes)
     }
 
@@ -262,14 +262,14 @@ class AboutScreenTest {
                 }
             }
         }
-        compose.onNodeWithText("重新下载").performClick()
+        compose.onNodeWithText("Download again").performClick()
         assertEquals(1, retries)
     }
 
     @Test
     fun changelogSheetShowsLatestNotes() {
         val calls = about(UpdateState(latest = r020))
-        compose.onNodeWithText("更新记录").performClick()
+        compose.onNodeWithText("Release notes").performClick()
         compose.awaitOne(AboutCopy.CHANGELOG_ALL)
         compose.onNodeWithText("0.2.0 · 2026-11-05").assertExists()
         compose.onNodeWithText(AboutCopy.CHANGELOG_ALL).performClick()
@@ -277,7 +277,7 @@ class AboutScreenTest {
         assertEquals(listOf(VexiaZovexLinks.RELEASES), calls.urls)
     }
 
-    /** 有新版:侧栏顶部设置左边出「更新」按钮,点它打开新版说明;齿轮不因为有新版带红点。 */
+    /** 有New版:Sidebar顶部SettingsLeft边出「Update」按钮,点它OpenNew版Speak明;齿轮不因为有New版带红点。 */
     @Test
     fun drawerShowsUpdateButtonWhenUpdateAvailable() {
         val calls = mutableListOf<String>()
@@ -292,7 +292,7 @@ class AboutScreenTest {
             }
         }
         compose.onAllNodesWithTag("drawer-settings-dot", useUnmergedTree = true).assertCountEquals(0)
-        compose.onNodeWithTag("drawer-update").assertTextEquals("更新").performClick()
+        compose.onNodeWithTag("drawer-update").assertTextEquals("Update").performClick()
         compose.onNodeWithTag("drawer-settings").performClick()
         assertEquals(listOf("update", "settings"), calls)
     }
@@ -311,7 +311,7 @@ class AboutScreenTest {
         compose.onAllNodesWithTag("drawer-settings-dot", useUnmergedTree = true).assertCountEquals(0)
     }
 
-    /** 设置首页「关于 Vexia Zovex」一行:有新版写「x 可更新」带红点。 */
+    /** Settings首页「关于 Vexia Zovex」一行:有New版写「x 可Update」带红点。 */
     @Test
     fun settingsAboutRowShowsUpdate() {
         compose.setContent {
@@ -323,8 +323,8 @@ class AboutScreenTest {
                 )
             }
         }
-        scrollTo("0.2.0 可更新")
-        compose.onNodeWithText("0.2.0 可更新").assertIsDisplayed()
+        scrollTo("0.2.0 可Update")
+        compose.onNodeWithText("0.2.0 可Update").assertIsDisplayed()
         compose.onNodeWithTag("update-dot", useUnmergedTree = true).assertExists()
     }
 }

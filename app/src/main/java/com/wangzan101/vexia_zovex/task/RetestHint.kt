@@ -5,8 +5,8 @@ import com.wangzan101.vexia_zovex.core.agent.TaskState
 import com.wangzan101.vexia_zovex.settings.Provider
 
 /**
- * 任务因模型失败,而主模型在它那家还没测试通过时([untested],见 [com.wangzan101.vexia_zovex.settings.ProviderStore.untestedMainProvider]):
- * 在原因后面另起一行,指向那家的「重新测试」([hint] 拿服务商名字给出这一句)。别的结局原样返回。
+ * 任务因ModelError,而Main model在它那家还没TestPass时([untested],见 [com.wangzan101.vexia_zovex.settings.ProviderStore.untestedMainProvider]):
+ * 在原因后面另起一行,指向那家的「Test again」([hint] 拿ProvidersName给出这一句)。别的结局原样Back。
  */
 internal object RetestHint {
     fun apply(end: TaskState, untested: Provider?, hint: (String) -> String): TaskState =

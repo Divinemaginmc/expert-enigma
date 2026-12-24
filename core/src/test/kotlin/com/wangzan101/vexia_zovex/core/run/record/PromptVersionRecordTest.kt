@@ -14,13 +14,13 @@ import org.junit.Test
 import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 
 /**
- * 运行记录里记下本任务提示词的版本:每组都展开时发给模型的系统提示词加工具定义的摘要,
- * 和这次实际展开了哪几组无关(只有手机时,展开了手机一组后看到的就是它)。
+ * Run records里Remember本任务Notes词的Versions:每组都Expand时发给Model的系统Notes词加Tools定义的摘要,
+ * 和这次实际Expand了哪几组None关(只有Phone时,Expand了Phone一组后看到的就是它)。
  */
 class PromptVersionRecordTest {
     private suspend fun run(tools: ToolDispatcher): Pair<String, String> {
         val events = mutableListOf<RunEvent>()
-        val m = fakeModel("main") { call("phone_observe"); answer("好了") }
+        val m = fakeModel("main") { call("phone_observe"); answer("OK了") }
         AgentLoop(m, tools, SystemPrompt.identity(), sink = object : RunSink {
             override fun event(e: RunEvent) { events += e }
         }).run("t")

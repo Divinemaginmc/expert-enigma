@@ -22,13 +22,13 @@ data class VendorField(
 )
 
 /**
- * 一个文本服务商账号和这家语音账号是同一把 Key:聊天账号的地址在 [host](路径以 [pathPrefix] 开头)、
- * 接口类型在 [kinds] 里时,这家的语音模型直接借那个账号用(见 [ProviderVoiceOffers])。
- * [variant] 是这家语音账号里对应的服务 id(带地区的厂商靠它分地区);null 即厂商 id。
+ * 一个文本ProvidersAccount和这家VoiceAccount是同一把 Key:ChatAccount的Address在 [host](路径以 [pathPrefix] 开头)", "
+ * API type类型在 [kinds] 里时,这家的Speech models直接借那个Account用(见 [ProviderVoiceOffers])。
+ * [variant] 是这家VoiceAccount里对应的Server id(带地区的厂商靠它分地区);null 即厂商 id。
  */
 data class ChatAccountLink(
     val host: String,
-    val pathPrefix: String = "",
+    val pathPrefix: String = " ",
     val kinds: Set<ProviderConfig.Kind> = OPENAI_LIKE_KINDS,
     val variant: String? = null,
 ) {
@@ -61,10 +61,10 @@ data class VoiceVendor(
     val legacyIds: List<String> = emptyList(),
     /** The vendor's built-in models as they would be under [serviceId]; region-bound vendors derive the region from the id. */
     private val builtins: ((String) -> List<VoiceModel>)? = null,
-    /** 和这家语音同一把 Key 的文本服务商账号地址;空表示文本那边没有通用的账号。 */
+    /** 和这家Voice同一把 Key 的文本ProvidersAccountAddress;空表示文本那边None通用的Account。 */
     val chatAccounts: List<ChatAccountLink> = emptyList(),
 ) {
-    /** [provider] 这个聊天账号的 Key 能直接用的本家语音模型(挂在 [serviceId] 下);对不上为空。 */
+    /** [provider] 这个ChatAccount的 Key 能直接用的本家Speech models(挂在 [serviceId] Down);对不Up为空。 */
     fun chatModels(provider: Provider, serviceId: String): List<VoiceModel> {
         val link = chatAccounts.firstOrNull { it.matches(provider) } ?: return emptyList()
         return models(link.variant ?: id).map { it.copy(serviceId = serviceId) }
@@ -104,7 +104,7 @@ object VoiceVendors {
     const val MIMO_BASE = "https://api.xiaomimimo.com/v1"
     const val MIMO_TTS = "mimo-v2.5-tts"
 
-    // 预设和聊天账号派生([ProviderVoiceOffers])共用的默认模型,只在这里定义
+    // 预设和ChatAccount派生([ProviderVoiceOffers])共用的DefaultModel,只在这里定义
     const val OPENAI_STT = "gpt-transcribe"
     const val OPENAI_TTS = OpenAiCallProtocol.SPEECH_MODEL
     const val OPENAI_REALTIME = "gpt-realtime-2.1"
@@ -155,7 +155,7 @@ object VoiceVendors {
     private fun volcModels(service: String) = listOf(
         stt(service, VoicePresets.VOLC_STT_MODEL, "Doubao Streaming ASR 2.0",
             SttBinding(SttProtocol.DoubaoStreaming, resourceId = DoubaoProtocol.DURATION)),
-        // 音色清单随 app 更新(VolcVoices),不写进存档
+        // Voice清单随 app Update(VolcVoices),不写进存档
         tts(service, VOLC_TTS_RESOURCE, "Doubao TTS 2.0",
             TtsBinding(TtsProtocol.VolcSpeech, VOLC_TTS_ENDPOINT, region = VOLC_TTS_RESOURCE, voice = "zh_female_vv_uranus_bigtts")),
         tts(service, "seed-tts-1.0", "Doubao TTS 1.0",
@@ -183,11 +183,11 @@ object VoiceVendors {
             }
             VoicePresetPlan(owned(VoicePresets.VOLC_SERVICE, "Volcano Engine"), credentials, volcModels(VoicePresets.VOLC_SERVICE))
         },
-        // 豆包合成的资源 ID 就是模型 ID,手填的模型要带上它自己的
+        // 豆Package合成的资源 ID 就是Model ID,Typed in的Model要带Up它自己的
         retarget = { m -> m.tts?.let { m.copy(tts = it.copy(region = m.id)) } ?: m },
         legacyIds = listOf("stt-doubao"),
         builtins = ::volcModels,
-        // 火山方舟(文本)的 Key 和豆包语音控制台的 Key 是两套,不能借
+        // 火山方舟(文本)的 Key 和豆PackageVoice控制台的 Key 是两套,不能借
     )
 
     // ---- Alibaba Cloud Bailian ----
@@ -201,7 +201,7 @@ object VoiceVendors {
         TtsBinding(TtsProtocol.BailianQwenTts, if (region == BailianRegion.Singapore) QWEN_TTS_SINGAPORE else QWEN_TTS_BEIJING,
             voice = "Cherry"))
 
-    // 百炼 Token Plan(订阅套餐,sk-sp- Key):只有一次性识别和按量的 Key 同一接口形状;流式识别和合成接口不同,不给
+    // 百炼 Token Plan(订阅套餐,sk-sp- Key):只有一次性Speech input和按量的 Key 同一API type形状;流式Speech input和合成API type不同,不给
     private fun tokenPlanModels(service: String) = listOf(
         stt(service, TOKEN_PLAN_ASR, "Qwen-Audio ASR Flash", SttBinding(SttProtocol.BailianQwenAsr, TOKEN_PLAN_BASE)),
     )
@@ -210,7 +210,7 @@ object VoiceVendors {
         id = "bailian", name = "Alibaba Cloud Bailian",
         fields = listOf(key, VendorField(F_REGION, secret = false, choices = listOf(REGION_BEIJING, REGION_SINGAPORE)),
             VendorField(F_WORKSPACE, secret = false, optional = true)),
-        preview = bailianModels("bailian:beijing", BailianRegion.Beijing, ""),
+        preview = bailianModels("bailian:beijing", BailianRegion.Beijing, " "),
         build = { v ->
             val apiKey = need(v, F_API_KEY)
             val region = if (v[F_REGION] == REGION_SINGAPORE) BailianRegion.Singapore else BailianRegion.Beijing
@@ -227,10 +227,10 @@ object VoiceVendors {
         builtins = { id ->
             when {
                 id.endsWith(TOKEN_PLAN) -> tokenPlanModels(id)
-                else -> bailianModels(id, if (id.endsWith(REGION_SINGAPORE)) BailianRegion.Singapore else BailianRegion.Beijing, "")
+                else -> bailianModels(id, if (id.endsWith(REGION_SINGAPORE)) BailianRegion.Singapore else BailianRegion.Beijing, " ")
             }
         },
-        // 通义千问(按量计费的 DashScope Key)、百炼 Token Plan 的文本账号,同一把 Key 就能用这家的语音
+        // 通义千问(按量计费的 DashScope Key)", "百炼 Token Plan 的文本Account,同一把 Key 就能用这家的Voice
         chatAccounts = listOf(
             ChatAccountLink("dashscope.aliyuncs.com", variant = "bailian:$REGION_BEIJING"),
             ChatAccountLink("dashscope-intl.aliyuncs.com", variant = "bailian:$REGION_SINGAPORE"),
@@ -289,7 +289,7 @@ object VoiceVendors {
             realtime = RealtimeBinding(RealtimeProtocol.GeminiLive, GeminiLiveProtocol.ENDPOINT, "Kore"))
     }
 
-    // 系统音色写作「模型:名字」,派生出来的说话模型换成它自己的前缀
+    // 系统Voice写作「Model:Name」,派生出来的TalkModelUse成它自己的前缀
     private val siliconFlow = keyOnly("siliconflow", "SiliconFlow", VendorModelLists.siliconFlow(SILICONFLOW_BASE),
         chatAccounts = listOf(ChatAccountLink("api.siliconflow.cn")), retarget = { m ->
         m.tts?.takeIf { it.voices.all { v -> !v.startsWith("${m.id}:") } }?.let { b ->
@@ -305,7 +305,7 @@ object VoiceVendors {
         )
     }
 
-    // Coding Plan(/api/coding/…)的 Key 只管编程套餐,不含语音
+    // Coding Plan(/api/coding/…)的 Key 只管编程套餐,不含Voice
     private val zhipu = keyOnly("zhipu", "Zhipu", chatAccounts = listOf(ChatAccountLink("open.bigmodel.cn", pathPrefix = "/api/paas/"))) { s ->
         val voices = listOf("tongtong", "chuichui", "xiaochen", "jam", "kazi", "douji", "luodo")
         listOf(
@@ -323,7 +323,7 @@ object VoiceVendors {
             TtsBinding(TtsProtocol.OpenAiSpeech, GROQ_BASE, voice = voices.first(), voices = voices))
     }
 
-    // 小米 MiMo 的合成走 chat/completions:要读的字放在 assistant 消息里,回复里带 base64 的 wav
+    // Small米 MiMo 的合成走 chat/completions:要读的字放在 assistant Messages里,Reply里带 base64 的 wav
     private val mimo = keyOnly("mimo", "Xiaomi MiMo", chatAccounts = listOf(ChatAccountLink("api.xiaomimimo.com"))) { s ->
         listOf(tts(s, MIMO_TTS, "MiMo V2.5 TTS",
             TtsBinding(TtsProtocol.ChatCompletionsAudio, MIMO_BASE, voice = MIMO_VOICES.first(), voices = MIMO_VOICES)))
@@ -397,7 +397,7 @@ object VoiceVendors {
         )
     }
 
-    /** APPID → appId, APIKey → apiKey, APISecret → accessKey. */
+    /** APPID → appId, APIKey → apiKey, API secret → accessKey. */
     private val xfyun = VoiceVendor(
         id = "xfyun", name = "iFlytek",
         fields = listOf(VendorField(F_APP_ID, secret = false), VendorField(F_API_KEY), VendorField(F_API_SECRET)),
@@ -409,7 +409,7 @@ object VoiceVendors {
         },
     )
 
-    // 腾讯云(SecretId/SecretKey)、讯飞、Azure、ElevenLabs、Deepgram:文本服务商那边没有同一把 Key 的账号,不声明 chatAccounts
+    // 腾讯Cloud(SecretId/SecretKey)", "讯飞", "Azure", "ElevenLabs", "Deepgram:文本Providers那边None同一把 Key 的Account,不声明 chatAccounts
 
     /** Display order: domestic first, then global. */
     val all: List<VoiceVendor> = listOf(

@@ -8,8 +8,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * 对话框样式的页面:从后台服务打开时落在用户主屏,用来重现登录验证、账号确认一类需要用户点确认的弹窗。
- * 测试 APK 的页面运行在测试包自己的进程里、不带 Kotlin 标准库,所以用 Java 写。
+ * Conversations框样式的页面:从BackgroundServerOpen时落在User主屏,用来重现Sign inVerify", "Account确认一类需要User点确认的弹窗。
+ * Test APK 的页面运行在TestPackage自己的进程里", "Don’t send Kotlin Standard库,所以用 Java 写。
  */
 public class DialogSpillTestActivity extends Activity {
     @Override

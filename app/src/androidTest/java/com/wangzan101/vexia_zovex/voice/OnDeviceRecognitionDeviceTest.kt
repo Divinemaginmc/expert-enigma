@@ -21,21 +21,21 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机:用真的 sherpa-onnx 和 SenseVoice 语音包识别一段自带的 3 秒多英文录音(`assets/ondevice/en-weather.wav`,
+ * 真机:用真的 sherpa-onnx 和 SenseVoice Voice packsSpeech input一段自带的 3 秒多英文录音(`assets/ondevice/en-weather.wav`,
  * macOS `say` 合成的 "Hello, the weather is really nice today. Let's go for a walk.",16 kHz 单声道 16 位),
- * 记下加载和识别用时(logcat 标签 `OnDeviceSttTest`)。
+ * Remember加载和Speech inputTime taken(logcat 标签 `OnDeviceSttTest`)。
  *
- * 语音包不随测试安装,没装时跳过(assumeTrue)。装法:在 App 的语音包界面下载 SenseVoice Small,
- * 或者手动放进调试包的安装目录 `files/voice-models/sensevoice-small-int8/<清单里的版本>/`(由 [VoicePackStore] 定),
- * 文件名、大小都要和 catalog.json 一致,许可证文件 `LICENSE` 也要在,否则 [VoicePackStore.installed] 不认
- * (`-PdevInstall` 构建时包名是 `com.wangzan101.vexia_zovex.dev`):
+ * Voice packs不随Test安装,没装时Skipped(assumeTrue)。装法:在 App 的Voice packs界面Download SenseVoice Small,
+ * or者手动放进调试Package的安装Directory `files/voice-models/sensevoice-small-int8/<清单里的Versions>/`(由 [VoicePackStore] 定),
+ * Files名", "LargeSmall都要和 catalog.json 一致,License证Files `LICENSE` 也要在,否则 [VoicePackStore.installed] 不认
+ * (`-PdevInstall` 构建时Package名是 `com.wangzan101.vexia_zovex.dev`):
  * ```
  * adb push model.int8.onnx tokens.txt LICENSE /data/local/tmp/sv/
  * adb shell run-as com.wangzan101.vexia_zovex mkdir -p files/voice-models/sensevoice-small-int8/1
  * adb shell run-as com.wangzan101.vexia_zovex cp /data/local/tmp/sv/model.int8.onnx /data/local/tmp/sv/tokens.txt \
  *     /data/local/tmp/sv/LICENSE files/voice-models/sensevoice-small-int8/1/
  * ```
- * 非 arm64 设备也跳过(这个后端只带 arm64-v8a 的库)。
+ * 非 arm64 Device也Skipped(这个后端只带 arm64-v8a 的库)。
  */
 @RunWith(AndroidJUnit4::class)
 class OnDeviceRecognitionDeviceTest {

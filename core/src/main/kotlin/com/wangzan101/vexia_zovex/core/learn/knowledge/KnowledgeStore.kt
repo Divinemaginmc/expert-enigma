@@ -4,22 +4,22 @@ import com.wangzan101.vexia_zovex.core.prompt.Feedback
 
 private val GENERIC = setOf("app", "apps", "web", "www", "site", "browser")
 
-// 太泛的中文词:只有 “打开/进入/去”+词 这种明确点名时才算命中(“设置一个闹钟”不算)
+// 太泛的Chinese词:只有 “Open/进入/去”+词 这种明确点名时才算命Medium(“Settings一个闹钟”不算)
 private val GENERIC_ZH = setOf(
-    "设置", "浏览器", "搜索", "地图", "相机", "相册", "日历", "时钟", "天气", "音乐",
-    "视频", "文件", "短信", "电话", "邮件", "商城", "应用", "手机",
+    "Settings", "Browser", "Search", "Maps", "Camera", "Photos", "日历", "时钟", "天气", "音乐",
+    "Video", "Files", "短信", "Phone", "邮件", "商城", "Apply", "Phone",
 )
-private val NAMING_PREFIXES = listOf("打开", "进入", "去")
+private val NAMING_PREFIXES = listOf("Open", "进入", "去")
 
-// 常见的系统类 App 名。品牌词后面紧跟着它(「某牌应用市场」)时,说的是这个 App,不是品牌自己的商城等条目
+// 常见的系统类 App 名。品牌词后面紧跟着它(「某牌Apply市场」)时,Speak的是这个 App,不是品牌自己的商城等条目
 private val APP_KINDS = listOf(
-    "应用市场", "应用商店", "浏览器", "钱包", "日历", "时钟", "相机", "图库", "文件管理", "主题", "云空间",
-    "运动健康", "计算器", "便签", "备忘录", "录音机", "游戏中心", "手机管家", "天气",
+    "Apply市场", "Apply商店", "Browser", "钱Package", "日历", "时钟", "Camera", "图库", "Files管理", "主题", "Cloud空间",
+    "运动健康", "计算器", "便签", "备忘录", "录音机", "游戏Medium心", "Phone管家", "天气",
 )
 
 /**
- * 内置知识 + [learnedNotes]:Vexia Zovex 自学的 App 知识补充,按条目名附在对应条目正文后面并标明试用中还是已核实。
- * 匹配是确定性的字符串匹配,不调用模型。
+ * Built in知识 + [learnedNotes]:Vexia Zovex 自学的 App 知识补充,按条目名附在对应条目正文后面并标明试用Medium还是已核实。
+ * 匹配是Confirm性的字符串匹配,不CallsModel。
  */
 class KnowledgeStore(private val bundled: List<KnowledgeEntry>, learnedNotes: Map<String, LearnedNote> = emptyMap()) {
     private val entries: List<KnowledgeEntry> = bundled.map { e ->
@@ -29,20 +29,20 @@ class KnowledgeStore(private val bundled: List<KnowledgeEntry>, learnedNotes: Ma
             trial = learned.trial)
     }
 
-    /** 条目 [name] 的内置正文本身(不带自学补充);起草自学补充时拿它当「现有的说明」。 */
+    /** 条目 [name] 的Built in正文本身(Don’t send自学补充);起草自学补充时拿它当「现有的Speak明」。 */
     fun builtIn(name: String): String? = bundled.firstOrNull { it.name == name && it.body != null }?.body
 
     private fun pick(c: List<KnowledgeEntry>): KnowledgeEntry? = c.firstOrNull { it.body != null } ?: c.firstOrNull()
 
     fun byPackage(pkg: String): KnowledgeEntry? = pick(entries.filter { pkg in it.packages })
 
-    /** 主机名对上的站点知识(最具体的域名优先,见 [SiteMatch])。 */
+    /** 主机名对Up的站点知识(最具体的域名优先,见 [SiteMatch])。 */
     fun byDomain(host: String): KnowledgeEntry? = pick(SiteMatch.best(host, entries) { it.domains })
 
     /**
-     * 命中任务文字的条目。已安装 App 的条目排最前,其次有正文的,再按命中词长度(越长越具体)。
-     * [installed] 是已安装 App(包名, 显示名):命中词后面紧跟着某个已安装 App 的名字时,
-     * 说的是那个 App(如「某牌」+「应用市场」),不算命中。
+     * 命Medium任务Text的条目。Installed App 的条目排最前,其次有正文的,再按命Medium词长度(越长越具体)。
+     * [installed] 是Installed App(Package名, Show名):命Medium词后面紧跟着某个Installed App 的Name时,
+     * Speak的是那个 App(如「某牌」+「Apply市场」),不算命Medium。
      */
     fun matchTask(text: String, limit: Int = 2, installed: List<Pair<String, String>> = emptyList()): List<KnowledgeEntry> {
         val t = text.lowercase()
@@ -51,14 +51,14 @@ class KnowledgeStore(private val bundled: List<KnowledgeEntry>, learnedNotes: Ma
         return entries.mapNotNull { e -> score(e, t, followers)?.let { e to it } }
             .sortedWith(compareBy({ it.first.packages.none(packages::contains) }, { it.first.body == null }, { -it.second }))
             .map { it.first }
-            .distinctBy { it.service } // 同一服务的 App 与站点只给排序靠前的那份;另一份进入该 App/站点时再按包名/域名给
+            .distinctBy { it.service } // 同一Server的 App 与站点只给排序靠前的那份;另一份进入该 App/站点时再按Package名/域名给
             .take(limit)
     }
 
     private fun score(e: KnowledgeEntry, text: String, followers: List<String>): Int? {
         var best = -1
         val terms = (listOf(e.display, e.name) + e.aliases).map { it.trim().lowercase() }
-        // 条目自己的名字(如「某牌商城」)不算「另一个 App」
+        // 条目自己的Name(如「某牌商城」)不算「另一个 App」
         val others = followers.filter { f -> terms.none { it.endsWith(f) } }
         for (x in terms) {
             if (x.length < 2 || x in GENERIC || (x.all { it.isDigit() } && x.length < 3)) continue
@@ -67,14 +67,14 @@ class KnowledgeStore(private val bundled: List<KnowledgeEntry>, learnedNotes: Ma
         }
         for (d in e.domains) {
             val x = d.trim().lowercase()
-            // 域名也是英文词,一样要边界:否则 x.com 会命中 xx.com、zhihu.com 会命中 nzhihu.com
+            // 域名也是英文词,一样要边界:否则 x.com 会命Medium xx.com", "zhihu.com 会命Medium nzhihu.com
             if (x.length >= 3 && containsTerm(text, x)) best = maxOf(best, x.length)
         }
         return best.takeIf { it >= 0 }
     }
 
-    // 英文/数字词要求单词边界,免得 "mm" 命中 "command";中文直接子串
-    // [others] 是别的 App 的名字:命中词后面紧跟着它时,命中词只是那个 App 名字的一部分
+    // 英文/数字词要求单词边界,免得 "mm" 命Medium "command";Chinese直接子串
+    // [others] 是别的 App 的Name:命Medium词后面紧跟着它时,命Medium词只是那个 App Name的一部分
     private fun containsTerm(text: String, term: String, others: List<String> = emptyList()): Boolean {
         var from = 0
         while (true) {
@@ -94,8 +94,8 @@ class KnowledgeStore(private val bundled: List<KnowledgeEntry>, learnedNotes: Ma
 
     companion object {
         /**
-         * 读构建时生成的索引里的 App(APP.md,安卓)与站点(SITE.md,网页)知识;正文取主文件去掉头部,
-         * App 与站点通过 [KnowledgeEntry.related] 互相关联。
+         * 读构建时Generate的索引里的 App(APP.md,安卓)与站点(SITE.md,Web)知识;正文取主Files去掉头部,
+         * App 与站点Pass [KnowledgeEntry.related] 互相关联。
          */
         fun loadBundled(loader: ClassLoader = KnowledgeStore::class.java.classLoader): List<KnowledgeEntry> {
             val catalog = GuideCatalog.loadBundled(loader)

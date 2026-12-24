@@ -5,12 +5,12 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 
-/** 渲染给模型的查询结果：[text] 首行列名，之后一行一条；[shown] 条进了 [text]，共 [total] 条。 */
+/** 渲染给Model的查询结果：[text] 首行列名，之后一行一条；[shown] 条进了 [text]，共 [total] 条。 */
 data class RenderedRows(val text: String, val shown: Int, val total: Int, val truncated: Boolean)
 
 /**
- * 只读 SQL 的事前检查和结果渲染。
- * 检查只是第一道关：真正写不进去由只读连接保证，这里负责尽早给出看得懂的拒绝原因。
+ * Read only SQL 的事前检查和结果渲染。
+ * 检查只是第一道关：真正写不进去由Read onlyConnection保证，这里负责尽早给出看得懂的Refuse原因。
  */
 object ReadOnlySql {
     private val FORBIDDEN = Regex(
@@ -23,23 +23,23 @@ object ReadOnlySql {
 
     /** null 表示可以执行；否则是错误码 multiple_statements / not_select / forbidden_keyword / internal_table。 */
     fun check(sql: String): String? {
-        // 字面量、标识符或块注释没关上：语句本身就不完整，不放行
+        // 字面量", "标识符or块注释没关Up：语句本身就不完整，不放行
         val scanned = strip(sql) ?: return "not_select"
         val code = scanned.code.trim().removeSuffix(";").trimEnd()
         if (';' in code) return "multiple_statements"
         val first = FIRST_WORD.find(code)?.value?.uppercase()
         if (first != "SELECT" && first != "WITH") return "not_select"
         if (FORBIDDEN.containsMatchIn(code)) return "forbidden_keyword"
-        // 引号里的内容也算：SQLite 认 '_vexia_zovex_log'、"_vexia_zovex_log" 作表名，pragma_table_info('_vexia_zovex_log') 也能读结构；
+        // 引号里的Content也算：SQLite 认 '_vexia_zovex_log'", ""_vexia_zovex_log" 作表名，pragma_table_info('_vexia_zovex_log') 也能读结构；
         // 字面量里写 _vexia_zovex_（如 LIKE '%_vexia_zovex_%'）跟着被拒，可以接受，注释不算
         if ((listOf(code) + scanned.quoted).any { INTERNAL in it.lowercase() }) return "internal_table"
         return null
     }
 
-    /** [code] 是去掉注释、单引号字面量和双引号标识符（都换成空格）后的语句；[quoted] 是单、双引号里的内容。 */
+    /** [code] 是去掉注释", "单引号字面量和双引号标识符（都Use成空格）后的语句；[quoted] 是单", "双引号里的Content。 */
     private class Scanned(val code: String, val quoted: List<String>)
 
-    /** 按 SQLite 的词法去掉 `--` 行注释、块注释、单引号字面量和双引号标识符（两个引号连写是转义）；有没关上的返回 null。 */
+    /** 按 SQLite 的词法去掉 `--` 行注释", "块注释", "单引号字面量和双引号标识符（两个引号连写是转义）；有没关Up的Back null。 */
     private fun strip(sql: String): Scanned? {
         val code = StringBuilder(sql.length)
         val quoted = mutableListOf<String>()
@@ -49,7 +49,7 @@ object ReadOnlySql {
             when {
                 c == '-' && sql.startsWith("--", i) -> {
                     val end = sql.indexOf('\n', i)
-                    // 行注释到行尾为止，换行本身留着
+                    // 行注释到Line end为止，Use行本身留着
                     i = if (end < 0) sql.length else end
                     code.append(' ')
                 }
@@ -90,7 +90,7 @@ object ReadOnlySql {
 
     /**
      * 渲染成紧凑表格：首行列名用 ` | ` 连，之后一行一条；最多 [maxRows] 行，整段约不超过 [maxTokens] token。
-     * 单个值超过 200 字截断加 `…`；值里的换行写成 `\n`，不打乱一行一条。
+     * 单个Value超过 200 字截断加 `…`；Value里的Use行写成 `\n`，不打乱一行一条。
      */
     fun render(rows: ActionResult.Rows, maxRows: Int = 50, maxTokens: Int = 2_000): RenderedRows {
         val header = rows.columns.joinToString(" | ")
@@ -99,7 +99,7 @@ object ReadOnlySql {
         var shown = 0
         for (row in rows.rows.take(maxRows)) {
             val line = "\n" + row.joinToString(" | ") { cell(it) }
-            // 逐行累加的估算只会比整段估算略高，不会超出预算
+            // 逐行累加的估算只会比整段估算略High，不会超出预算
             val cost = TokenEstimate.of(line)
             if (tokens + cost > maxTokens) break
             text.append(line)
@@ -110,10 +110,10 @@ object ReadOnlySql {
         return RenderedRows(text.toString(), shown, total, truncated = shown < total)
     }
 
-    /** JSON null 显示为空；字符串、数字、布尔显示内容本身；对象、数组显示紧凑 JSON。 */
+    /** JSON null Show为空；字符串", "数字", "布尔ShowContent本身；对象", "数组Show紧凑 JSON。 */
     private fun cell(v: JsonElement): String {
         val raw = when (v) {
-            is JsonNull -> ""
+            is JsonNull -> " "
             is JsonPrimitive -> v.content
             else -> v.toString()
         }

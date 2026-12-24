@@ -29,12 +29,12 @@ class AndroidSandboxRunTest {
         }
     }
 
-    /** 技能目录还没同步也先建好再绑:源目录缺了 PRoot 会往命令输出里写警告。 */
+    /** SkillsDirectory还没同步也先建OK再绑:源Directory缺了 PRoot 会往命令Output里写警告。 */
     @Test fun bindSourcesExistBeforeLaunch() = runBlocking {
         val dirs = SandboxDirs(File(tmp, "s3/files/sandbox"), File(tmp, "s3/cache"), File(tmp, "s3/lib"), JVM_GATE, SandboxTree())
         val sb = AndroidSandbox(dirs, { SandboxStatus.Ready(false) }, { emptyList() })
         assertFalse(dirs.skills.exists())
-        runCatching { sb.run("c1", listOf("true"), null, 1_000) {} } // JVM 上没有启动器,启动本身会失败
+        runCatching { sb.run("c1", listOf("true"), null, 1_000) {} } // JVM UpNone启动器,启动本身会Error
         assertTrue(dirs.skills.isDirectory)
         assertTrue(dirs.workspace(WorkspaceKey.Conversation("c1")).isDirectory)
         assertTrue(dirs.tmp.isDirectory)
@@ -47,12 +47,12 @@ class AndroidSandboxRunTest {
         client.writeText("old bridge")
         val sb = AndroidSandbox(dirs, { SandboxStatus.Ready(false) }, { emptyList() },
             clientScript = { "new bridge".toByteArray() })
-        runCatching { sb.run("c1", listOf("true"), null, 1_000) {} } // JVM 上不启动 PRoot
+        runCatching { sb.run("c1", listOf("true"), null, 1_000) {} } // JVM Up不启动 PRoot
         assertEquals("new bridge", client.readText())
         assertTrue(client.canExecute())
     }
 
-    /** 工具调用时运行环境还没好:开始准备并等它;准备完成就就绪,超时返回当时的状态,不支持不等。 */
+    /** Tool calling时Runtime还没OK:From准备并等它;准备Done就就绪,超时Back当时的Status,Not supported不等。 */
     @Test fun awaitReadyStartsPreparationAndWaits() = runBlocking {
         var status: SandboxStatus = SandboxStatus.NotInstalled
         var starts = 0
@@ -64,11 +64,11 @@ class AndroidSandboxRunTest {
         assertEquals(SandboxStatus.Ready(false), sb.awaitReady(5_000))
         assertEquals(1, starts)
         assertEquals(SandboxStatus.Ready(false), sb.awaitReady(5_000))
-        assertEquals(1, starts) // 已就绪不再准备
+        assertEquals(1, starts) // Ready不再准备
 
-        status = SandboxStatus.Installing(10, "解包")
+        status = SandboxStatus.Installing(10, "Unpacking")
         val slow = AndroidSandbox(dirs, { status }, { emptyList() }, startPreparing = { kotlinx.coroutines.GlobalScope.launch { kotlinx.coroutines.delay(60_000) } })
-        assertEquals(SandboxStatus.Installing(10, "解包"), slow.awaitReady(100))
+        assertEquals(SandboxStatus.Installing(10, "Unpacking"), slow.awaitReady(100))
 
         status = SandboxStatus.Unsupported("x86")
         assertEquals(SandboxStatus.Unsupported("x86"), AndroidSandbox(dirs, { status }, { emptyList() }, startPreparing = { fail("must not prepare"); null }).awaitReady(100))
@@ -84,7 +84,7 @@ class AndroidSandboxRunTest {
         assertTrue(RuntimePreparer.needsWork(SandboxStatus.Ready(true), "v2", "v2", skipBroken = false, pendingPackages = true))
         assertTrue(RuntimePreparer.needsWork(SandboxStatus.Broken("x"), "v2", "v2", skipBroken = false))
         assertFalse(RuntimePreparer.needsWork(SandboxStatus.Broken("x"), "v2", "v2", skipBroken = true))
-        assertFalse(RuntimePreparer.needsWork(SandboxStatus.Installing(5, "解包"), null, "v2", skipBroken = false))
+        assertFalse(RuntimePreparer.needsWork(SandboxStatus.Installing(5, "Unpacking"), null, "v2", skipBroken = false))
         assertFalse(RuntimePreparer.needsWork(SandboxStatus.Unsupported("x86"), null, "v2", skipBroken = false))
     }
 
@@ -94,16 +94,16 @@ class AndroidSandboxRunTest {
         assertFalse(sb.launcherTimedOut(1, 60_000, 60))
     }
 
-    /** 255 且无输出 = 启动器没能把命令跑起来(见 #1429);命令自己 exit 255 但带输出、或别的退出码都不算。 */
+    /** 255 且NoneOutput = 启动器没能把命令跑起来(见 #1429);命令自己 exit 255 但带Output", "or别的退出码都不算。 */
     @Test fun exit255WithNoOutputIsLauncherFailure() {
-        assertTrue(sb.launcherFailedToStart(255, ""))
+        assertTrue(sb.launcherFailedToStart(255, " "))
         assertTrue(sb.launcherFailedToStart(255, "\n"))
         assertFalse(sb.launcherFailedToStart(255, "proot error: something"))
-        assertFalse(sb.launcherFailedToStart(1, ""))
-        assertFalse(sb.launcherFailedToStart(0, ""))
+        assertFalse(sb.launcherFailedToStart(1, " "))
+        assertFalse(sb.launcherFailedToStart(0, " "))
     }
 
-    /** 工作区上限默认 4 GB(与设置默认档一致),注入档位后逐次现取。 */
+    /** WorkspaceUp限Default 4 GB(与SettingsDefault档一致),注入档位后逐次现取。 */
     @Test fun workspaceMaxComesFromTheConfiguredTier() {
         assertEquals(com.wangzan101.vexia_zovex.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES, sb.workspaceMaxBytes())
         var mb = 4L shl 30
@@ -116,7 +116,7 @@ class AndroidSandboxRunTest {
         assertEquals(32L shl 30, tiered.workspaceMaxBytes())
     }
 
-    /** 渠道图片、电脑传来的文件判断工作区余量都走 hasRoom:跟当前档位,不是写死的默认值。 */
+    /** 渠道Images", "Computer传来的Files判断Workspace余量都走 hasRoom:跟Current档位,不是写死的DefaultValue。 */
     @Test fun hasRoomFollowsTheConfiguredTier() {
         val dirs = SandboxDirs(File(tmp, "room/files/sandbox"), File(tmp, "room/cache"), File(tmp, "room/lib"), JVM_GATE, SandboxTree())
         val key = WorkspaceKey.Conversation("c1")
@@ -133,13 +133,13 @@ class AndroidSandboxRunTest {
         val calls = mutableListOf<Pair<String, String>>()
         var fail: Exception? = null
         val sb = AndroidSandbox(dirs, { SandboxStatus.Ready(false) }, { emptyList() }, exporter = { g, n ->
-            // 交给导出的是过了关口的句柄:内容从它读
+            // 交给Export的是过了关口的句柄:Content从它读
             calls += String(g.read(0, 100)) to n; fail?.let { throw it }; com.wangzan101.vexia_zovex.cap.sandbox.SharedFile(n, g.size, "Download/Vexia Zovex/$n", "content://x")
         })
         val f = sb.hostPath("c1", "out/a.txt", forWrite = true)!!.apply { parentFile?.mkdirs(); writeText("a") }
         assertEquals("Download/Vexia Zovex/a.txt", sb.share(f, "a.txt"))
         assertEquals("a" to "a.txt", calls.single())
-        // 工作区里的硬链接(可能链着 Vexia Zovex 的私有文件)不导出
+        // Workspace里的硬链接(可能链着 Vexia Zovex 的私有Files)不Export
         val private = File(tmp, "s2/private.db").apply { writeText("secret") }
         val linked = File(f.parentFile, "linked.db")
         Files.createLink(linked.toPath(), private.toPath())
@@ -153,7 +153,7 @@ class AndroidSandboxRunTest {
         assertEquals("share_unavailable", runCatching { none.share(f, "a.txt") }.exceptionOrNull().let { (it as SandboxError).code })
     }
 
-    // 网页上传与沙箱同一套路径规则:只认本对话工作区里的普通文件
+    // WebUp传与Sandbox同一套路径规则:只认本Conversation workspaces里的普通Files
     @Test fun uploadCheckUsesWorkspaceRules() {
         val ok = sb.hostPath("c1", "in/a.pdf", forWrite = true)!!.apply { parentFile?.mkdirs(); writeText("a") }
         assertEquals(com.wangzan101.vexia_zovex.core.workspace.WorkspacePathCheck.Ok, sb.uploadCheck("c1", "/workspace/in/a.pdf"))
@@ -161,8 +161,8 @@ class AndroidSandboxRunTest {
         assertEquals(com.wangzan101.vexia_zovex.core.workspace.WorkspacePathCheck.NotFound, sb.uploadCheck("c1", "/workspace/in"))
         assertEquals(com.wangzan101.vexia_zovex.core.workspace.WorkspacePathCheck.Outside, sb.uploadCheck("c1", "/opt/vexia_zovex/skills/skills/x/SKILL.md"))
         assertEquals(com.wangzan101.vexia_zovex.core.workspace.WorkspacePathCheck.Outside, sb.uploadCheck("c1", "/workspace/../etc/passwd"))
-        assertEquals(com.wangzan101.vexia_zovex.core.workspace.WorkspacePathCheck.NotFound, sb.uploadCheck("c2", "/workspace/in/a.pdf")) // 别的对话看不到
-        // 指向工作区外的链接不跟过去
+        assertEquals(com.wangzan101.vexia_zovex.core.workspace.WorkspacePathCheck.NotFound, sb.uploadCheck("c2", "/workspace/in/a.pdf")) // 别的Conversations看不到
+        // 指向Workspace外的链接不跟过去
         val outside = File(tmp, "secret.txt").apply { writeText("s") }
         Files.createSymbolicLink(File(ok.parentFile, "link.txt").toPath(), outside.toPath())
         assertTrue(sb.uploadCheck("c1", "/workspace/in/link.txt") != com.wangzan101.vexia_zovex.core.workspace.WorkspacePathCheck.Ok)

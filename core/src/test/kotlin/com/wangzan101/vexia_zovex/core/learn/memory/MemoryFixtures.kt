@@ -16,4 +16,4 @@ internal fun mem(
 )
 
 /** 互不相关的填充条目,让检索的 IDF 接近真实规模。 */
-internal fun distractors(n: Int) = (1..n).map { mem("无关事实第${it}条:用户周${it % 7}去健身房锻炼身体") }
+internal fun distractors(n: Int) = (1..n).map { mem("None关事实第${it}条:User周${it % 7}去健身房锻炼身体") }

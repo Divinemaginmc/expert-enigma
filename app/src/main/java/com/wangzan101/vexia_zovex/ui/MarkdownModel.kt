@@ -45,16 +45,16 @@ import com.wangzan101.vexia_zovex.ui.theme.LightColors
 import java.net.URLDecoder
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexColors
 
-/** 回答里的 Markdown 解析成的显示模型:块级结构 + 带样式的行内文字。纯数据,不依赖界面。 */
+/** Answer里的 Markdown 解析成的ShowModel:块级结构 + 带样式的行内Text。纯Data,不依赖界面。 */
 sealed interface MdBlock {
     data class Para(val text: AnnotatedString) : MdBlock
     data class Heading(val level: Int, val text: AnnotatedString) : MdBlock
     data class Code(val info: String, val code: String) : MdBlock {
-        /** 顶栏显示的语言标签:CommonMark info 串首个空白分隔词(如 `kotlin {1}` 取 `kotlin`),无则为空。 */
+        /** 顶栏Show的Language标签:CommonMark info 串首个空白分隔词(如 `kotlin {1}` 取 `kotlin`),None则为空。 */
         val language: String get() = info.trim().takeWhile { !it.isWhitespace() }
     }
     data class Quote(val blocks: List<MdBlock>) : MdBlock
-    /** [start] 为 null 是无序列表;每个列表项是一组块。 */
+    /** [start] 为 null 是None序列表;每个列表项是一组块。 */
     data class ListBlock(val start: Int?, val tight: Boolean, val items: List<List<MdBlock>>) : MdBlock
     /** 每行的格数都补齐到表头的列数。 */
     data class Table(val header: List<AnnotatedString>, val rows: List<List<AnnotatedString>>) : MdBlock
@@ -62,14 +62,14 @@ sealed interface MdBlock {
 }
 
 object MarkdownModel {
-    /** 嵌套再深的引用、列表就按纯文字显示,免得递归太深。 */
+    /** 嵌套再深的Quoted", "列表就按纯TextShow,免得递归太深。 */
     private const val MAX_DEPTH = 12
     private val LINK_SCHEMES = setOf("http", "https", "mailto", "tel")
 
-    /** 行内代码和链接的样式;颜色跟着深浅色,由显示的地方按当前配色给。 */
+    /** 行内代码和链接的样式;颜色跟着深浅色,由Show的地方按Current配色给。 */
     class Styles(
         val code: SpanStyle, val link: TextLinkStyles, val strong: FontWeight = FontWeight.SemiBold,
-        /** 加粗字的颜色;不指定时跟正文同色。 */
+        /** 加粗字的颜色;不指Scheduled跟正文同色。 */
         val strongColor: Color = Color.Unspecified,
     ) {
         companion object {
@@ -88,7 +88,7 @@ object MarkdownModel {
         .extensions(listOf(TablesExtension.create(), StrikethroughExtension.create()))
         .build()
 
-    /** 解析失败(包括写到一半的流式文字导致的任何意外)时,整段按纯文字一段显示。 */
+    /** 解析Error(Package括写到一半的流式Text导致的任何意外)时,整段按纯Text一段Show。 */
     fun parse(markdown: String, styles: Styles = Styles.Light): List<MdBlock> = try {
         blocks(parser.parse(markdown), 0, styles)
     } catch (e: Exception) {
@@ -97,18 +97,18 @@ object MarkdownModel {
         plain(markdown)
     }
 
-    /** 流式片段可停在语法中间；只在显示时补全尾部，不修改实际回答。 */
+    /** 流式片段可停在语法Medium间；只在Show时补全尾部，不修Change实际Answer。 */
     fun parseStreaming(markdown: String, styles: Styles = Styles.Light): List<MdBlock> = parse(StreamingMarkdown.preview(markdown), styles)
 
     /**
-     * 回答去掉 Markdown 符号后的纯文字(复制、引用用):段落、标题、代码照原文,各块之间空一行;
-     * 列表每项一行,前面「• 」或「1. 」;引用每行前面「> 」;表格每行一行、格子之间用制表符;分隔线不要。
+     * Answer去掉 Markdown 符号后的纯Text(Copy", "Quoted用):段落", "Title", "代码照原文,各块之间空一行;
+     * 列表每项一行,前面「• 」or「1. 」;Quoted每行前面「> 」;表格每行一行", "格子之间用制表符;分隔线不要。
      */
     fun toPlainText(markdown: String): String = blocksText(parse(markdown)).trim()
 
     /**
-     * 回复里 Markdown 图片 `![..]` 与链接 `[..]` 的地址中以 `/workspace` 开头者,按出现顺序去重返回。
-     * 地址里的百分号转义解出来(带空格、非 ASCII 的文件名按 CommonMark 要写成 `%20`、`%E6` 这样的形式);
+     * Reply里 Markdown Images `![..]` 与链接 `[..]` 的AddressMedium以 `/workspace` 开头者,按出现顺序去重Back。
+     * Address里的百分号转义解出来(带空格", "非 ASCII 的Files名按 CommonMark 要写成 `%20`", "`%E6` 这样的形式);
      * 解不了的非法序列原样保留,字面 `+` 也不是空格。
      */
     fun workspaceRefs(markdown: String): List<String> = try {
@@ -131,7 +131,7 @@ object MarkdownModel {
         emptyList()
     }
 
-    /** 链接地址是按 URI 规则写的:合法 `%HH` 按 UTF-8 解;非法转义不动,`+` 是文件名里的字面加号,不当空格。 */
+    /** 链接Address是按 URI 规则写的:合法 `%HH` 按 UTF-8 解;非法转义不动,`+` 是Files名里的字面加号,不当空格。 */
     private fun percentDecoded(dest: String): String =
         runCatching { URLDecoder.decode(dest.replace("+", "%2B"), "UTF-8") }.getOrDefault(dest)
 
@@ -162,7 +162,7 @@ object MarkdownModel {
             is Paragraph -> MdBlock.Para(inlines(n, s))
             is org.commonmark.node.Heading -> MdBlock.Heading(n.level, inlines(n, s))
             is FencedCodeBlock -> MdBlock.Code(n.info.orEmpty().trim(), n.literal.orEmpty().trimEnd('\n'))
-            is IndentedCodeBlock -> MdBlock.Code("", n.literal.orEmpty().trimEnd('\n'))
+            is IndentedCodeBlock -> MdBlock.Code(" ", n.literal.orEmpty().trimEnd('\n'))
             is HtmlBlock -> MdBlock.Para(AnnotatedString(n.literal.orEmpty().trimEnd('\n')))
             is BlockQuote -> MdBlock.Quote(blocks(n, depth + 1, s))
             is ListBlock -> MdBlock.ListBlock(
@@ -185,7 +185,7 @@ object MarkdownModel {
             if (section is TableHead && header.isEmpty()) header = cells else rows += cells
         }
         val cols = maxOf(header.size, rows.maxOfOrNull { it.size } ?: 0)
-        fun pad(r: List<AnnotatedString>) = r + List(cols - r.size) { AnnotatedString("") }
+        fun pad(r: List<AnnotatedString>) = r + List(cols - r.size) { AnnotatedString(" ") }
         return MdBlock.Table(pad(header), rows.map(::pad))
     }
 
@@ -200,7 +200,7 @@ object MarkdownModel {
             is StrongEmphasis -> withStyle(SpanStyle(fontWeight = s.strong, color = s.strongColor)) { appendInlines(n, s) }
             is Strikethrough -> withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { appendInlines(n, s) }
             is Link -> link(n.destination, s) { appendInlines(n, s) }
-            // 聊天里不显示图片,只留替代文字(有可打开的地址就做成链接)
+            // Chat里不ShowImages,只留替代Text(有可Open的Address就做成链接)
             is Image -> link(n.destination, s) { if (n.firstChild != null) appendInlines(n, s) else append(n.destination.orEmpty()) }
             is HtmlInline -> append(n.literal)
             else -> appendInlines(n, s)
@@ -209,7 +209,7 @@ object MarkdownModel {
 
     private inline fun AnnotatedString.Builder.link(dest: String?, s: Styles, content: AnnotatedString.Builder.() -> Unit) {
         val url = dest?.trim().orEmpty()
-        if (url.substringBefore(':', "").lowercase() in LINK_SCHEMES) withLink(LinkAnnotation.Url(url, s.link)) { content() } else content()
+        if (url.substringBefore(':', " ").lowercase() in LINK_SCHEMES) withLink(LinkAnnotation.Url(url, s.link)) { content() } else content()
     }
 
     private fun plainText(n: Node): String = buildString {

@@ -14,7 +14,7 @@ import org.junit.rules.TemporaryFolder
 class CtcScriptTest {
     @get:Rule val tmp = TemporaryFolder()
 
-    private val tokens = listOf("<blank> 0", "\u2581ئۈ 1", "a 2", "中 3", "كۈ 4", "ش 5", "Tuۈ 6", "< 7")
+    private val tokens = listOf("<blank> 0", "\u2581ئۈ 1", "a 2", "Medium 3", "كۈ 4", "ش 5", "Tuۈ 6", "< 7")
 
     private fun floats(file: File, offset: Int, n: Int): List<Float> {
         val b = ByteBuffer.wrap(file.readBytes()).order(ByteOrder.LITTLE_ENDIAN)

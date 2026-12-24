@@ -21,24 +21,24 @@ data class DiscordAccount(
     val botToken: String,
     val botUserId: String,
     val botUsername: String,
-    val botDisplayName: String = "",
+    val botDisplayName: String = " ",
     val applicationId: String,
     val ownerUserId: String,
-    val ownerUsername: String = "",
+    val ownerUsername: String = " ",
     val dmChannelId: String,
     val enabled: Boolean = true,
 )
 
 @Serializable
 private data class DiscordState(
-    /** 每个对话最近一条用户消息:回复时引用它,让回复挂在那条消息下面。 */
+    /** 每个ConversationsRecent一条UserMessages:Reply时Quoted它,让Reply挂在那条MessagesDown面。 */
     val recentSources: Map<String, String> = emptyMap(),
     val pending: List<PendingChannelMessage> = emptyList(),
     val acknowledgedMessages: List<String> = emptyList(),
     val dmHistoryCursor: String? = null,
 )
 
-/** Discord 账号(加密)和收件箱记录(待处理 + 已确认的消息 id)。 */
+/** Discord Account(加密)和收件箱Records(Pending + 已确认的Messages id)。 */
 class DiscordStore internal constructor(
     private val dir: File,
     private val cipher: KeyCipher,
@@ -55,16 +55,16 @@ class DiscordStore internal constructor(
     private var state = readState()
 
     init {
-        // 解锁改由「手机操作」统一开关管，旧版单渠道授权文件不再使用
+        // 解锁Change由「Phone control」统一开关管，旧版单渠道GrantFiles不再Use
         runCatching { File(dir, "unlock.json").delete() }
     }
 
-    /** 群里 @Vexia Zovex 的开关;主人是绑定的那个用户。 */
+    /** 群里 @Vexia Zovex 的开关;主人是绑定的那个User。 */
     val groups = ChannelGroups(File(dir, "group_policy.json")) { _account.value?.ownerUserId }
 
     @Synchronized fun current(): DiscordAccount? = _account.value
 
-    /** 换了主人或机器人就从空收件箱重新开始;同一账号重新绑定保留未处理的消息。 */
+    /** Use了主人orBot就从空收件箱重NewFrom;同一AccountLink again保留未处理的Messages。 */
     @Synchronized fun saveAccount(account: DiscordAccount) {
         val previous = _account.value
         if (previous == null || previous.ownerUserId != account.ownerUserId || previous.botUserId != account.botUserId) {
@@ -86,7 +86,7 @@ class DiscordStore internal constructor(
         return acc.ownerUserId == userId && acc.dmChannelId == channelId
     }
 
-    /** 已绑定、打开着,且是主人的私信对话,或群聊开关还让收的群里那一方。 */
+    /** 已绑定", "Open着,且是主人的私信Conversations,or群聊开关还让收的群里那一方。 */
     @Synchronized fun accepts(peer: ChannelPeer): Boolean {
         val acc = _account.value ?: return false
         if (!acc.enabled || peer.channelId != DiscordChannel.ID) return false
@@ -97,7 +97,7 @@ class DiscordStore internal constructor(
         }
     }
 
-    /** 只有已绑定的主人在自己的私信对话里才行，群里的消息不算。 */
+    /** 只有已绑定的主人在自己的私信Conversations里才行，群里的Messages不算。 */
     @Synchronized fun canUnlock(peer: ChannelPeer?): Boolean {
         if (peer == null || peer.group != null || !accepts(peer)) return false
         return isOwner(peer.peerId, peer.threadId)
@@ -130,7 +130,7 @@ class DiscordStore internal constructor(
 
     @Synchronized fun pending(): List<PendingChannelMessage> = state.pending
 
-    /** 主人私信里已落盘的最大消息编号,频道消息不会推进私信补收。 */
+    /** 主人私信里已落盘的最LargeMessages编号,频道Messages不会推进私信补收。 */
     @Synchronized fun catchUpCursor(): String? = state.dmHistoryCursor
 
     @Synchronized fun acknowledge(messageId: String, privateMessage: Boolean = false) {
@@ -167,7 +167,7 @@ class DiscordStore internal constructor(
         val lastDm = _account.value?.let { saved.recentSources["${it.ownerUserId}:${it.dmChannelId}"] }
             ?.takeIf { it in saved.acknowledgedMessages }
         val privateIds = saved.pending.filter { it.peer.group == null }.map { it.messageId } + listOfNotNull(lastDm)
-        // 较旧的确认记录没有来源;找不到已落盘的私信时,保留旧的补收起点,避免重放任务。
+        // 较旧的确认RecordsNoneSource;找不到已落盘的私信时,保留旧的补Collapse点,避免重放任务。
         saved.copy(dmHistoryCursor = privateIds.maxWithOrNull(MESSAGE_ORDER)
             ?: (saved.acknowledgedMessages + saved.pending.map { it.messageId }).maxWithOrNull(MESSAGE_ORDER))
     }.getOrElse { DiscordState() }

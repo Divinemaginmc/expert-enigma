@@ -22,7 +22,7 @@ class ReasoningEffortTest {
             for (plan in listOf(false, true)) for (effort in listOf(null, "low", "xhigh")) {
                 server.enqueue(done())
                 ResponsesModel(server.url("/v1").toString(), BearerToken.fixed("test-key"), "test-model", caps,
-                    OkHttpClient(), chatGptPlan = plan, reasoningEffort = effort).complete("", user, emptyList())
+                    OkHttpClient(), chatGptPlan = plan, reasoningEffort = effort).complete(" ", user, emptyList())
                 val body = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
                 if (effort == null) assertFalse(body.containsKey("reasoning"))
                 else assertEquals(effort, body["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
@@ -33,10 +33,10 @@ class ReasoningEffortTest {
     @Test fun includeFallbackPreservesChosenEffort() = runTest {
         MockWebServer().use { server ->
             server.start()
-            server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"param":"include","message":"unsupported include"}}"""))
+            server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"param":"include","message":"unsupported include"}}" ""))
             server.enqueue(done())
             ResponsesModel(server.url("/v1").toString(), BearerToken.fixed("k"), "m", caps, OkHttpClient(), reasoningEffort = "high")
-                .complete("", user, emptyList())
+                .complete(" ", user, emptyList())
             repeat(2) { i ->
                 val body = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
                 assertEquals("high", body["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
@@ -48,10 +48,10 @@ class ReasoningEffortTest {
     @Test fun rejectedEffortIsReportedWithoutSilentDowngrade() = runTest {
         MockWebServer().use { server ->
             server.start()
-            server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"param":"reasoning.effort","message":"Unsupported effort: high"}}"""))
+            server.enqueue(MockResponse().setResponseCode(400).setBody(" ""{"error":{"param":"reasoning.effort","message":"Unsupported effort: high"}}" ""))
             try {
                 ResponsesModel(server.url("/v1").toString(), BearerToken.fixed("k"), "m", caps, OkHttpClient(), reasoningEffort = "high")
-                    .complete("", user, emptyList())
+                    .complete(" ", user, emptyList())
                 fail("Expected an unsupported-effort error")
             } catch (e: ModelError.ReasoningEffortRejected) { assertTrue(e.detail.contains("Unsupported effort")) }
             assertEquals(1, server.requestCount)
@@ -63,11 +63,11 @@ class ReasoningEffortTest {
             server.start()
             val detail = "Invalid value: 'ultra'. Supported values are: 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', and 'max'."
             server.enqueue(MockResponse().setResponseCode(400).setBody(
-                """{"error":{"type":"invalid_request_error","param":"reasoning.effort","message":"$detail"}}""",
+                " ""{"error":{"type":"invalid_request_error","param":"reasoning.effort","message":"$detail"}}" "",
             ))
             try {
                 ResponsesModel(server.url("/v1").toString(), BearerToken.fixed("k"), "m", caps, OkHttpClient(), chatGptPlan = true,
-                    reasoningEffort = "ultra").complete("", user, emptyList())
+                    reasoningEffort = "ultra").complete(" ", user, emptyList())
                 fail("Expected a rejected-effort error")
             } catch (e: ModelError.ReasoningEffortRejected) {
                 assertEquals(detail, e.detail)
@@ -78,12 +78,12 @@ class ReasoningEffortTest {
     @Test fun catalogRetainsLevelsAndDistinguishesAbsentFromEmptyMetadata() = runTest {
         MockWebServer().use { server ->
             server.start()
-            server.enqueue(MockResponse().setBody("""{"models":[
+            server.enqueue(MockResponse().setBody(" ""{"models":[
                 {"slug":"a","supported_reasoning_levels":[{"effort":"high"},"low",{"effort":"high"},{"effort":"future"},{"effort":3},{},3," "]},
                 {"slug":"b","supported_reasoning_levels":[]},
                 {"slug":"c"},
                 {"slug":"d","capabilities":{"reasoning":{"supported":true,"effort":["low","high"]}}}
-            ]}"""))
+            ]}" ""))
             val models = (ModelCatalog(OkHttpClient()).openAiCompat(server.url("/").toString(), null) as ModelListResult.Ok).models
             assertEquals(listOf("high", "low", "future"), models[0].reasoningEfforts)
             assertEquals(emptyList<String>(), models[1].reasoningEfforts)
@@ -96,12 +96,12 @@ class ReasoningEffortTest {
     @Test fun catalogReadsDeepSeekEffortLevels() = runTest {
         MockWebServer().use { server ->
             server.start()
-            server.enqueue(MockResponse().setBody("""{"object":"list","data":[
+            server.enqueue(MockResponse().setBody(" ""{"object":"list","data":[
                 {"id":"deepseek-flash","name":"DeepSeek-V4.1-Flash","effort":{"supported_levels":["low","high","max","high",3," "],"default_level":"high"}},
                 {"id":"e","effort":{"supported_levels":[]}},
                 {"id":"f","effort":"high"},
                 {"id":"g","effort":{"default_level":"high"}}
-            ]}"""))
+            ]}" ""))
             val models = (ModelCatalog(OkHttpClient()).openAiCompat(server.url("/").toString(), null) as ModelListResult.Ok).models
             assertEquals(listOf("low", "high", "max"), models[0].reasoningEfforts)
             assertEquals(true, models[0].reasoning)

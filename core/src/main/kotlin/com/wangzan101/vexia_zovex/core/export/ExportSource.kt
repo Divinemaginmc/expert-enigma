@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.core.export
 
 import java.io.InputStream
 
-/** 快照输入:app 侧把对话文件、运行记录和工作区资产映射成这几类记录。 */
+/** Fast照Input:app 侧把ConversationsFiles", "Run records和Workspace资产映射成这几类Records。 */
 interface ExportSource {
     suspend fun turns(conversationId: String): List<ExportTurnRecord>
     suspend fun run(runId: String): ExportRunRecord?
@@ -30,7 +30,7 @@ data class ExportRunRecord(
     val steps: List<ToolStep>,
 )
 
-/** 渲染时按需打开资产字节;core 测试用内存实现。 */
+/** 渲染时按需Open资产字节;core Test用内存实现。 */
 interface ExportAssetReader {
     suspend fun open(asset: ExportAsset): InputStream?
 }

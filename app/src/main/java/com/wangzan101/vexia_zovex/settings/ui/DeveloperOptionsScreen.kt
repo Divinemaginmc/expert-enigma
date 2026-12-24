@@ -24,14 +24,14 @@ import com.wangzan101.vexia_zovex.ui.components.RowChevron
 import com.wangzan101.vexia_zovex.task.ui.RunMetricsCopy
 import com.wangzan101.vexia_zovex.task.ui.TraceSettingsRows
 
-/** 一个工程开关:[id] 用作测试标签,[change] 算出改过这一项之后的整组开关。 */
+/** 一个工程开关:[id] 用作Test标签,[change] 算出Change过这一项之后的整组开关。 */
 data class DevSwitch(
     val id: String, val title: String, val subtitle: String, val checked: Boolean, val change: (Boolean) -> SpeedFlags,
 )
 
 /**
- * 开发者选项「实验」组里还没定下来的提速开关(默认关)。其余提速已转正、一直开,不在这里列;
- * 评测仍可经 FeatureFlags.setSpeed 临时关掉它们做对比。开关的值与存储([SpeedFlags])不变。
+ * Developer options「Experiments」组里还没定Down来的提速开关(Default关)。其余提速已转正", "一直开,不在这里列;
+ * 评测仍可经 FeatureFlags.setSpeed 临时关掉它们做对比。开关的Value与存储([SpeedFlags])不变。
  */
 object DeveloperSwitches {
     fun experimental(flags: SpeedFlags): List<DevSwitch> = listOf(
@@ -39,7 +39,7 @@ object DeveloperSwitches {
     )
 }
 
-/** 当前看图模型的「看图定位已验证」:[model] 是它的模型名。 */
+/** CurrentVision model的「Vision grounding verified」:[model] 是它的Model name。 */
 data class GroundingSetting(val model: String, val verified: Boolean)
 
 object GroundingCopy {
@@ -50,10 +50,10 @@ object GroundingCopy {
 }
 
 /**
- * 设置 › 高级 › 开发者选项,按「是什么」分组:实验(直接打开页面;有看图模型时还有「看图定位已验证」,[grounding] 为 null 时不显示)、
- * 运行记录(详细 Trace、存储上限、运行统计、读取通知诊断)、工具(小应用库自检)。只在调试版和性能测试版出现。
- * 每个开关的说明压成标题下的一行,不在卡片底下堆段落。
- * [scrollState] 由切页的一方给进来,从「运行统计」回来才停在原来的位置。
+ * Settings › Advanced › Developer options,按「是什么」分组:Experiments(直接Open页面;有Vision model时还有「Vision grounding verified」,[grounding] 为 null 时不Show)", "
+ * Run records(Detailed trace", "存储Up限", "Run stats", "Notification diagnostics)", "Tools(Mini app self-test)。只在调试版和性能Test版出现。
+ * 每个开关的Speak明压成TitleDown的一行,不在卡片底Down堆段落。
+ * [scrollState] 由切页的一方给进来,从「Run stats」回来才停在原来的Location。
  */
 @Composable
 fun DeveloperOptionsScreen(
@@ -63,9 +63,9 @@ fun DeveloperOptionsScreen(
     grounding: GroundingSetting? = null,
     onGrounding: (Boolean) -> Unit = {},
     onOpenRunStats: (() -> Unit)? = null,
-    /** 「读取通知诊断」;为 null 时不显示这一行。 */
+    /** 「Notification diagnostics」;为 null 时不Show这一行。 */
     onOpenProactiveDiag: (() -> Unit)? = null,
-    /** 「小应用库自检」：返回失败项，空即全过；为 null 时不显示这一行。 */
+    /** 「Mini app self-test」：BackError项，空即全过；为 null 时不Show这一行。 */
     onMiniAppSelfTest: (suspend () -> List<String>)? = null,
     scrollState: ScrollState = rememberScrollState(),
 ) {
@@ -75,7 +75,7 @@ fun DeveloperOptionsScreen(
         GroupLabel(tr(R.string.dev_experiments))
         GroupCard {
             DeveloperSwitches.experimental(speed).forEachIndexed { i, s ->
-                // 整行都能点:开关小,行大
+                // 整行都能点:开关Small,行Large
                 ListRow(null, s.title, s.subtitle, first = i == 0, onClick = { onSpeed(s.change(!s.checked)) }) {
                     VexiaZovexSwitch(s.checked, { onSpeed(s.change(it)) }, Modifier.testTag("dev-${s.id}"))
                 }

@@ -15,7 +15,7 @@ import com.wangzan101.vexia_zovex.voice.model.voiceTestEnvironment
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 换朗读模型时音色回到新模型自己的默认([selectReadAloud]);重选同一个不动。 */
+/** UseRead aloudModel时Voice回到NewModel自己的Default([selectReadAloud]);重选同一个不动。 */
 class ReadAloudSelectionTest {
     private val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = true).apply {
         upsertService(VoiceService("a", "A", VoiceAccount.None))
@@ -37,11 +37,11 @@ class ReadAloudSelectionTest {
 
         selectReadAloud(environment, settings, b)
         assertEquals(b, catalog.state.value.selections.tts)
-        assertEquals("", settings.state.value.voice)
+        assertEquals(" ", settings.state.value.voice)
     }
 
     @Test fun `while the old settings are still in charge the voice is left alone`() {
-        // 迁移没成功:朗读还按旧选择里记的音色读,这里选什么都不该把它清掉
+        // 迁移Failed:Read aloud还按旧Choose里记的Voice读,这里选什么都不该把它清掉
         val legacy = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = false).apply {
             upsertService(VoiceService("a", "A", VoiceAccount.None))
             upsertModel(VoiceModel("a", "m", "M", tts = TtsBinding(TtsProtocol.OpenAiSpeech, endpoint = "http://a/v1")))

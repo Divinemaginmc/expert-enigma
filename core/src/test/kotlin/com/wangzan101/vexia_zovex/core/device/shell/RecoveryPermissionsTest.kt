@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RecoveryPermissionsTest {
-    // 包名由调用方给,不是写死的
+    // Package名由Calls方给,不是写死的
     private val pkg = "org.example.app"
     private val vexia_zovex = PermissionCommands.accessibilityService(pkg)
     private val other = "com.example.reader/.ReaderService"
@@ -20,7 +20,7 @@ class RecoveryPermissionsTest {
         override fun save(consent: RecoveryConsent) { this.consent.value = consent }
     }
 
-    /** 假的执行器:记下跑过的命令(去掉退出码包装),[a11y] 是系统里的无障碍列表;[failAt] 是让第几条命令(从 1 数)失败。 */
+    /** 假的执行器:Remember跑过的命令(去掉退出码Package装),[a11y] 是系统里的None障碍列表;[failAt] 是让第几条命令(从 1 数)Error。 */
     private class FakeShell(var a11y: String? = null, val failOn: String? = null, val failAt: Int? = null) : ShellCommandRunner {
         private val PUT_LIST = "settings put secure enabled_accessibility_services "
         private val DELETE_LIST = "settings delete secure enabled_accessibility_services"
@@ -30,10 +30,10 @@ class RecoveryPermissionsTest {
             val bare = command.substringBefore(" 2>&1;")
             ran += bare
             val code = if (failOn != null && bare.contains(failOn) || ran.size == failAt) 255 else 0
-            // 写成功的列表照实留下,之后再读就是新的
+            // 写OK的列表照实留Down,之后再读就是New的
             if (code == 0 && bare.startsWith(PUT_LIST)) a11y = bare.removePrefix(PUT_LIST).trim('\'')
             if (code == 0 && bare == DELETE_LIST) a11y = null
-            return (if (code == 0) "" else "Exception occurred\n") + PermissionCommands.EXIT_MARK + code + "\n"
+            return (if (code == 0) " " else "Exception occurred\n") + PermissionCommands.EXIT_MARK + code + "\n"
         }
     }
 
@@ -59,7 +59,7 @@ class RecoveryPermissionsTest {
         // 列表空了:删掉这一项并关掉总开关,不留空字符串
         assertEquals(
             listOf("settings delete secure enabled_accessibility_services", "settings put secure accessibility_enabled 0"),
-            PermissionCommands.writeAccessibility(""),
+            PermissionCommands.writeAccessibility(" "),
         )
     }
 
@@ -122,11 +122,11 @@ class RecoveryPermissionsTest {
     fun withoutRunnerChoicesAreRecordedButNothingRuns() = runTest {
         val store = Store(RecoveryConsent(declined = setOf(a11y)))
         val p = RecoveryPermissions({ null }, store, pkg)
-        // 打开:先记下要,提示先完成设置,等连接可用时补上
+        // Open:先Remember要,Notes先DoneSettings,等ConnectionReady时补Up
         assertEquals(PermissionResult.NoRunner, p.set(a11y, true))
         assertTrue(store.consent.value.wants(a11y))
         assertEquals(listOf(a11y, battery, restore, autoOn), store.consent.value.pending)
-        // 关掉一项没生效过的:没有要收回的,记下就算完成
+        // 关掉一项没Worked过的:None要收回的,Remember就算Done
         assertEquals(PermissionResult.Done, p.set(battery, false))
         assertEquals(RecoveryConsent(declined = setOf(battery)), store.consent.value)
     }
@@ -147,7 +147,7 @@ class RecoveryPermissionsTest {
         assertEquals(RecoveryConsent(declined = setOf(restore)), store.consent.value)
     }
 
-    /** 失败时带着哪条命令、系统怎么说(去掉退出码标记和调用栈),拨开关和自动补上两条路都一样。 */
+    /** Error时带着哪条命令", "系统怎么Speak(去掉退出码Mark和Calls栈),拨开关和Automatic补Up两条路都一样。 */
     @Test
     fun failureCarriesTheCommandAndTheSystemReason() = runTest {
         val shell = ShellCommandRunner { cmd ->
@@ -163,7 +163,7 @@ class RecoveryPermissionsTest {
         val p = RecoveryPermissions({ shell }, Store(), pkg)
         assertEquals(PermissionResult.Failed(expected), p.applyPending())
         assertEquals(mapOf(restore to expected, autoOn to expected), p.autoFailed.value)
-        // 什么都没说时报退出码;连接断了报异常
+        // 什么都没Speak时报退出码;Connection断了报异常
         assertEquals("exit 1", PermissionCommands.reason("${PermissionCommands.EXIT_MARK}1\n"))
         assertEquals(PermissionResult.Failed("connection closed"), RecoveryPermissions({ ShellCommandRunner { error("connection closed") } }, Store(), pkg).set(battery, true))
     }
@@ -179,7 +179,7 @@ class RecoveryPermissionsTest {
     @Test
     fun applyPendingTurnsOnUntouchedOnesOnly() = runTest {
         val shell = FakeShell(a11y = other)
-        // 电池白名单用户亲手关掉了;要修改系统设置授权的两项早已生效
+        // 电池白名单User亲手关掉了;要修Change系统SettingsGrant的两项早已Worked
         val store = Store(RecoveryConsent(applied = setOf(restore, autoOn), declined = setOf(battery)))
         val p = RecoveryPermissions({ shell }, store, pkg)
 
@@ -188,7 +188,7 @@ class RecoveryPermissionsTest {
         assertEquals(RecoveryConsent(applied = setOf(a11y, restore, autoOn), declined = setOf(battery)), store.consent.value)
         assertTrue(p.autoFailed.value.isEmpty())
 
-        // 都生效了:再来一次什么都不跑
+        // 都Worked了:再来一次什么都不跑
         shell.ran.clear()
         assertEquals(PermissionResult.Done, p.applyPending())
         assertTrue(shell.ran.isEmpty())
@@ -210,7 +210,7 @@ class RecoveryPermissionsTest {
         val p = RecoveryPermissions({ shell }, store, pkg)
 
         assertTrue(p.applyPending() is PermissionResult.Failed)
-        // 一项失败不挡住其余几项
+        // 一项Error不挡住其余几项
         assertEquals(RecoveryConsent(applied = setOf(a11y, restore, autoOn)), store.consent.value)
         assertEquals(setOf(battery), p.autoFailed.value.keys)
 
@@ -238,7 +238,7 @@ class RecoveryPermissionsTest {
         runCurrent()
         assertEquals(listOf(PermissionCommands.whitelistAdd(pkg)), shell.ran)
 
-        // 掉线又重起:这期间收回过(比如解除配对又配上),再补一次
+        // 掉线又重起:这期间收回过(比如解除Pairing又配Up),再补一次
         status.value = BuiltinShellStatus.Connecting
         runCurrent()
         store.save(store.consent.value.copy(applied = emptySet()))
@@ -267,7 +267,7 @@ class RecoveryPermissionsTest {
         val store = Store(RecoveryConsent(applied = setOf(restore, autoOn)))
         val p = RecoveryPermissions({ shell }, store, pkg)
 
-        // 另一项还要用修改系统设置的授权:关掉这一项只记下,不收回
+        // 另一项还要用修Change系统Settings的Grant:关掉这一项只Remember,不收回
         assertEquals(PermissionResult.Done, p.set(restore, false))
         assertEquals(emptyList<String>(), shell.ran)
         assertEquals(RecoveryConsent(applied = setOf(autoOn), declined = setOf(restore)), store.consent.value)
@@ -275,7 +275,7 @@ class RecoveryPermissionsTest {
         assertEquals(PermissionResult.Done, p.set(autoOn, false))
         assertEquals(listOf(PermissionCommands.revokeWriteSecureSettings(pkg)), shell.ran)
         assertEquals(RecoveryConsent(declined = setOf(restore, autoOn)), store.consent.value)
-        // 打开任一项都要这份授权
+        // Open任一项都要这份Grant
         shell.ran.clear()
         assertEquals(PermissionResult.Done, p.set(autoOn, true))
         assertEquals(listOf(PermissionCommands.grantWriteSecureSettings(pkg)), shell.ran)
@@ -291,7 +291,7 @@ class RecoveryPermissionsTest {
 
     @Test
     fun unpairLeavesAloneWhatVexiaZovexNeverTurnedOn() = runTest {
-        // 用户自己在系统里开的无障碍、自己加的电池白名单,不是这里给的,解除配对不去动
+        // User自己在系统里开的None障碍", "自己加的电池白名单,不是这里给的,解除Pairing不去动
         val shell = FakeShell(a11y = "$vexia_zovex:$other")
         val p = RecoveryPermissions({ shell }, Store(), pkg)
         p.revokeAll()
@@ -305,7 +305,7 @@ class RecoveryPermissionsTest {
         val p = RecoveryPermissions({ shell }, store, pkg)
 
         p.revokeAll()
-        // 收回的是生效状态,不是用户的选择:没关掉的不会因此变成「亲手关掉」
+        // 收回的是WorkedStatus,不是User的Choose:没关掉的不会因此变成「亲手关掉」
         assertEquals(RecoveryConsent(declined = setOf(battery)), store.consent.value)
 
         shell.ran.clear()
@@ -325,13 +325,13 @@ class RecoveryPermissionsTest {
         val shell = FakeShell(failOn = "deviceidle")
         assertTrue(RecoveryPermissions({ shell }, store2, pkg).revokeAll() is PermissionResult.Failed)
         assertEquals(RecoveryConsent(), store2.consent.value)
-        // 一项失败不挡住其余几项
+        // 一项Error不挡住其余几项
         assertTrue(PermissionCommands.revokeWriteSecureSettings(pkg) in shell.ran)
     }
 
     @Test
     fun consentHelpers() {
-        // 什么都没记:每项都默认要、都还没生效
+        // 什么都没记:每项都Default要", "都还没Worked
         val fresh = RecoveryConsent()
         assertTrue(RecoveryCapability.entries.all(fresh::wants))
         assertEquals(RecoveryCapability.entries, fresh.pending)
@@ -355,7 +355,7 @@ class RecoveryPermissionsTest {
                 PermissionCommands.writeAccessibility("$other:com.example.b/.B:$vexia_zovex"),
             shell.ran,
         )
-        // 不是打开或收回能力:记录不变
+        // 不是Openor收回Capabilities:Records不变
         assertEquals(RecoveryConsent(applied = setOf(a11y)), store.consent.value)
     }
 
@@ -363,7 +363,7 @@ class RecoveryPermissionsTest {
     fun restartAccessibilityWhenVexiaZovexIsTheOnlyService() = runTest {
         val shell = FakeShell(a11y = vexia_zovex)
         assertEquals(PermissionResult.Done, RecoveryPermissions({ shell }, Store(), pkg).restartAccessibility(0))
-        assertEquals(PermissionCommands.writeAccessibility("") + PermissionCommands.writeAccessibility(vexia_zovex), shell.ran)
+        assertEquals(PermissionCommands.writeAccessibility(" ") + PermissionCommands.writeAccessibility(vexia_zovex), shell.ran)
     }
 
     @Test
@@ -383,7 +383,7 @@ class RecoveryPermissionsTest {
 
     @Test
     fun restartAccessibilityRestoresTheListWhenAddingBackFails() = runTest {
-        // 去掉成功(第 1、2 条),加回时第 3 条失败:把原来的列表连同总开关写回,结果仍报失败
+        // 去掉OK(第 1", "2 条),加回时第 3 条Error:把原来的列表连同总开关写回,结果仍报Error
         val shell = FakeShell(a11y = "$other:$vexia_zovex", failAt = 3)
         assertTrue(RecoveryPermissions({ shell }, Store(), pkg).restartAccessibility(0) is PermissionResult.Failed)
         assertEquals(

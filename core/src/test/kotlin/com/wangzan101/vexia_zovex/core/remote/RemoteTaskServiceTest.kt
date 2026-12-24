@@ -88,9 +88,9 @@ class RemoteTaskServiceTest {
     @Test fun steeringKeepsTheTaskAndConversationAndReportsOnlyReceipt() {
         val task = service.start("read messages")
         tasks.set(task.id, TaskState.Running(1, "reading"))
-        val receipt = service.steer(" ${task.id} ", "  only today\n不要发送 👋  ")
+        val receipt = service.steer(" ${task.id} ", "  only today\n不要Send 👋  ")
         assertEquals(task.id, receipt.taskId)
-        assertEquals(listOf(task.id to "only today\n不要发送 👋"), tasks.steered)
+        assertEquals(listOf(task.id to "only today\n不要Send 👋"), tasks.steered)
         val current = service.get(task.id)
         assertEquals(task.conversation, current.conversation)
         assertEquals(task.goal, current.goal)
@@ -101,7 +101,7 @@ class RemoteTaskServiceTest {
     @Test fun steeringRejectsUnknownIdsEmptyOrLongInputWithoutDelivery() {
         val task = service.start("read")
         tasks.set(task.id, TaskState.Running(1, "reading"))
-        for ((id, text) in listOf("" to "more", task.id to "  ", task.id to "x".repeat(RemoteTaskService.MAX_STEER + 1))) {
+        for ((id, text) in listOf(" " to "more", task.id to "  ", task.id to "x".repeat(RemoteTaskService.MAX_STEER + 1))) {
             assertEquals(RemoteTaskError.Code.INVALID_ARGUMENT,
                 (runCatching { service.steer(id, text) }.exceptionOrNull() as RemoteTaskError).code)
         }

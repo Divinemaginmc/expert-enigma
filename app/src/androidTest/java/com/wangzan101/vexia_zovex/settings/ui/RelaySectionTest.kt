@@ -33,7 +33,7 @@ class RelaySectionTest {
 
     private fun page() {
         compose.setContent { VexiaZovexTheme {
-            PageScaffold("远程", {}) {
+            PageScaffold("Remote", {}) {
                 RelayControls(config.value, state.value, false, failure.value,
                     { url, code -> paired = url to code }, changes::add, { unpaired++ }, { copied++ }, { copied++ })
             }
@@ -49,22 +49,22 @@ class RelaySectionTest {
         compose.onNodeWithTag("relay-pair").performScrollTo().performClick()
         assertEquals("https://relay.example" to "example-pairing-code", paired)
         assertTrue(changes.isEmpty())
-        compose.onNodeWithTag("relay-code").assertTextEquals("")
+        compose.onNodeWithTag("relay-code").assertTextEquals(" ")
     }
 
     @Test fun pairedSettingsKeepTokensHiddenAndRequireExplicitEnableAndUnpair() {
         config.value = RelayConfig(gateway = "https://relay.example/")
         page()
-        compose.onNodeWithText("已配对，远程访问未开启").assertIsDisplayed()
+        compose.onNodeWithText("Paired. Remote access is off").assertIsDisplayed()
         compose.onNodeWithTag("relay-code").assertDoesNotExist()
         compose.onNodeWithTag("relay-enabled").performClick()
         assertEquals(listOf(true), changes)
         compose.onNodeWithTag("relay-device-access").assertDoesNotExist()
-        compose.onNodeWithText("复制 MCP 地址").performScrollTo().performClick()
+        compose.onNodeWithText("Copy MCP address").performScrollTo().performClick()
         assertEquals(1, copied)
-        compose.onNodeWithText("解除网关配对").performScrollTo().performClick()
+        compose.onNodeWithText("Unpair gateway").performScrollTo().performClick()
         assertEquals(0, unpaired)
-        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithText("Cancel").performClick()
         assertEquals(0, unpaired)
     }
 
@@ -72,39 +72,39 @@ class RelaySectionTest {
         config.value = RelayConfig(true, "https://relay.example/")
         state.value = RelayState.Online
         page()
-        compose.onNodeWithText("网关已连接，等待 CLI / MCP 请求").assertIsDisplayed()
+        compose.onNodeWithText("Gateway connected. Waiting for CLI / MCP requests").assertIsDisplayed()
         compose.runOnIdle { state.value = RelayState.Unauthorized }
-        compose.onNodeWithText("配对已失效或被撤销，请重新配对网关").assertIsDisplayed()
+        compose.onNodeWithText("Pairing expired or revoked. Pair the gateway again").assertIsDisplayed()
         compose.runOnIdle { state.value = RelayState.Incompatible }
-        compose.onNodeWithText("请将 Vexia Zovex 与网关更新到匹配的版本").assertIsDisplayed()
+        compose.onNodeWithText("请将 Vexia Zovex 与网关Update到匹配的Versions").assertIsDisplayed()
     }
 
     @Test fun rejectedPairingCodeAndOtherFailuresAreToldApart() {
         page()
         compose.runOnIdle { failure.value = RelayFailure.PairingRejected }
-        compose.onNodeWithText("网关拒绝了该配对码：可能填错、已过期或已被使用。请在网关重新生成配对码后再试。").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("未能完成，请检查网关地址、网络和配对码。解除配对失败时，远程访问已关闭；请重试或在网关撤销这台手机。").assertDoesNotExist()
+        compose.onNodeWithText("The gateway rejected this pairing code. It may be wrong, expired or already used. Create a new code on the gateway and try again.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Couldn’t finish. Check the gateway address, internet connection and pairing code. If unpairing failed, access is off; retry or revoke the phone on the gateway.").assertDoesNotExist()
         compose.runOnIdle { failure.value = RelayFailure.Generic }
-        compose.onNodeWithText("未能完成，请检查网关地址、网络和配对码。解除配对失败时，远程访问已关闭；请重试或在网关撤销这台手机。").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("网关拒绝了该配对码：可能填错、已过期或已被使用。请在网关重新生成配对码后再试。").assertDoesNotExist()
+        compose.onNodeWithText("Couldn’t finish. Check the gateway address, internet connection and pairing code. If unpairing failed, access is off; retry or revoke the phone on the gateway.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("The gateway rejected this pairing code. It may be wrong, expired or already used. Create a new code on the gateway and try again.").assertDoesNotExist()
     }
 
-    /** 网关限流:只提示等一分钟,不说配对码被拒,也不让人去查地址、网络和配对码。 */
+    /** 网关限流:只Notes等一分钟,不SpeakPairing code被拒,也不让人去查Address", "网络和Pairing code。 */
     @Test fun rateLimitedPairingAsksToWaitInstead() {
         page()
         compose.runOnIdle { failure.value = RelayFailure.PairingRateLimited }
-        compose.onNodeWithText("网关收到的配对请求太多，拒绝了这一次。请等一分钟后再试。").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("网关拒绝了该配对码：可能填错、已过期或已被使用。请在网关重新生成配对码后再试。").assertDoesNotExist()
-        compose.onNodeWithText("未能完成，请检查网关地址、网络和配对码。解除配对失败时，远程访问已关闭；请重试或在网关撤销这台手机。").assertDoesNotExist()
+        compose.onNodeWithText("The gateway is getting too many pairing requests and refused this one. Wait a minute, then try again.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("The gateway rejected this pairing code. It may be wrong, expired or already used. Create a new code on the gateway and try again.").assertDoesNotExist()
+        compose.onNodeWithText("Couldn’t finish. Check the gateway address, internet connection and pairing code. If unpairing failed, access is off; retry or revoke the phone on the gateway.").assertDoesNotExist()
     }
 
-    /** 远程正用 Tailscale 时,自建网关页只有说明和「改用」;Tailscale 开着时不能改,说先退出。 */
+    /** Remote正用 Tailscale 时,Self-hosted gateway页只有Speak明和「Switch」;Tailscale 开着时不能Change,Speak先退出。 */
     @Test fun gatewayPageAsksToSignOutOfTailscaleBeforeSwitching() {
         val on = mutableStateOf(true)
         var switched = 0
-        compose.setContent { VexiaZovexTheme { PageScaffold("自建网关", {}) { UseGateway(on.value) { switched++ } } } }
+        compose.setContent { VexiaZovexTheme { PageScaffold("Self-hosted gateway", {}) { UseGateway(on.value) { switched++ } } } }
         compose.onNodeWithTag("remote-use-gateway").assertIsNotEnabled()
-        compose.onNodeWithText("退出 Tailscale", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Sign out of Tailscale", substring = true).assertIsDisplayed()
         compose.runOnIdle { on.value = false }
         compose.onNodeWithTag("remote-use-gateway").performClick()
         assertEquals(1, switched)

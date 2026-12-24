@@ -22,7 +22,7 @@ class CallPersonaStoreTest {
         val s = store(backend)
         assertFalse(s.snapshot()!!.enabled)
         s.update { it.copy(enabled = true, ownerName = " 李女士 ") }
-        s.saveOwner(0, OwnerItem("手机", "13800000000", true))
+        s.saveOwner(0, OwnerItem("Phone", "13800000000", true))
         val again = store(backend).snapshot()!!
         assertTrue(again.enabled)
         assertEquals("李女士", again.ownerName)
@@ -32,10 +32,10 @@ class CallPersonaStoreTest {
     @Test
     fun newCardsGetIdsAndDeletingTheActiveOneFallsBack() {
         val s = store(Memory())
-        s.saveCard(PersonaCard("", " 新卡 ", "人设"))
+        s.saveCard(PersonaCard(" ", " New卡 ", "人设"))
         val added = s.state.value.personas.last()
         assertEquals("id1", added.id)
-        assertEquals("新卡", added.name)
+        assertEquals("New卡", added.name)
         s.update { it.copy(activeId = added.id) }
         s.deleteCard(added.id)
         assertEquals(PersonaDefaults.cards.first().id, s.state.value.card.id)
@@ -52,7 +52,7 @@ class CallPersonaStoreTest {
     @Test
     fun rejectsInvalidSettings() {
         val s = store(Memory())
-        assertThrows(IllegalArgumentException::class.java) { s.saveCard(PersonaCard("", "", "人设")) }
+        assertThrows(IllegalArgumentException::class.java) { s.saveCard(PersonaCard(" ", " ", "人设")) }
         assertThrows(IllegalArgumentException::class.java) { s.saveOwner(null, OwnerItem(" ", "x", true)) }
         assertThrows(IllegalArgumentException::class.java) { s.update { it.copy(ownerName = "x".repeat(CallPersonaStore.MAX_NAME_CHARS + 1)) } }
     }

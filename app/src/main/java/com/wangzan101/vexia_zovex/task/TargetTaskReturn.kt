@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.ActionResult
 import com.wangzan101.vexia_zovex.shell.IVexiaZovexShell
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** 返回 false 时任务仍在但挪不动，可以重试；恢复不了时把原因交给 Agent。 */
+/** Back false 时任务仍在但挪不动，可以Retry；Restore不了时把原因交给 Agent。 */
 internal suspend fun restoreTargetApp(
     target: MutableStateFlow<TargetApp?>,
     shell: IVexiaZovexShell,
@@ -22,7 +22,7 @@ internal suspend fun restoreTargetApp(
         if (display >= 0) {
             if (display == agentDisplay || (fromMainOnly && display != Display.DEFAULT_DISPLAY)) return true
             if (moveBack(app.taskId)) return true
-            // App 可能恰好在查询与挪动之间重启。只在旧任务确实消失时按包名找。
+            // App 可能恰OK在查询与挪动之间重启。只在旧任务确实消失时按Package名找。
             val after = shell.displayOfTask(app.taskId)
             if (after >= 0) return after == agentDisplay
         }

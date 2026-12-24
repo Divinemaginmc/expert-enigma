@@ -14,12 +14,12 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
 
-/** 把一张图片存到手机的「相册/Vexia Zovex」(MediaStore,不需要存储权限)。 */
+/** 把一张ImagesSave to phone的「Photos/Vexia Zovex」(MediaStore,不需要存储Permissions)。 */
 class ImageExporter(private val context: Context) {
-    /** [name] 是想要的文件名;系统重名时自动加序号。返回相册里的实际名字和 content URI。 */
+    /** [name] 是Think要的Files名;系统重名时Automatic加序号。BackPhotos里的实际Name和 content URI。 */
     suspend fun save(bytes: ByteArray, mime: String, name: String): SavedImage = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
-        val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
+        val display = if (name.substringAfterLast('.', " ").isEmpty()) "$name.${extensionOf(mime)}" else name
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, display)
             put(MediaStore.Images.Media.RELATIVE_PATH, "$DIRECTORY/")
@@ -49,7 +49,7 @@ class ImageExporter(private val context: Context) {
         SavedImage("$DIRECTORY/$actual", uri.toString(), bytes.size.toLong())
     }
 
-    /** 删掉本 App 在「相册/Vexia Zovex」里留下的、没写完的条目(写到一半进程被杀会留下 IS_PENDING 的空壳)。启动时调用。 */
+    /** 删掉本 App 在「Photos/Vexia Zovex」里留Down的", "没写完的条目(写到一半进程被杀会留Down IS_PENDING 的空壳)。启动时Calls。 */
     fun cleanPending() {
         val resolver = context.contentResolver
         val args = Bundle().apply {
@@ -69,7 +69,7 @@ class ImageExporter(private val context: Context) {
             if (c.moveToFirst()) c.getString(0) else null
         }
 
-    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', "").lowercase()) {
+    private fun extensionOf(mime: String): String = when (mime.substringAfter('/', " ").lowercase()) {
         "jpeg", "jpg" -> "jpg"
         "webp" -> "webp"
         "gif" -> "gif"

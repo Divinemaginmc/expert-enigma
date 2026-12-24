@@ -24,9 +24,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.Base64
 
 /**
- * 用服务商的模型把一段录音转成文字,接口形态见 [TranscribeMethod]。
- * 报错和对话模型走同一套映射([ModelHttp]),界面可以直接复用现有的说法。
- * [headers] 是每个请求都带的头(客户端标识等,见 ClientHeaders),Key 的头由这里按接口类型加。
+ * 用Providers的Model把一段录音转成Text,API type形态见 [TranscribeMethod]。
+ * 报错和ConversationsModel走同一套映射([ModelHttp]),界面可以直接复用现有的Speak法。
+ * [headers] 是每个请求都带的头(客户端标识等,见 ClientHeaders),Key 的头由这里按API type类型加。
  */
 class Transcriber(
     private val http: OkHttpClient,
@@ -35,8 +35,8 @@ class Transcriber(
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * 转一段音频;失败抛 [ModelError](和对话模型同一套)。返回的文字可能是空串(没听到话)。
-     * [mime]/[filename] 给服务商看文件类型;默认按录音的 WAV,文件转写传原文件的类型。
+     * 转一段Audio;Error抛 [ModelError](和ConversationsModel同一套)。Back的Text可能是空串(没Listen到话)。
+     * [mime]/[filename] 给Providers看Files类型;Default按录音的 WAV,Files转写传原Files的类型。
      */
     suspend fun transcribe(
         p: Provider, key: String?, model: String, method: TranscribeMethod, wav: ByteArray, language: String?,
@@ -47,7 +47,7 @@ class Transcriber(
         val format = formatOf(mime)
         val request = when (method) {
             TranscribeMethod.AudioTranscriptions -> {
-                // 服务商已下线的模型换成替代(见 RetiredVoiceModels),兜住还没迁进语音目录的旧配置
+                // Providers已Down线的ModelUse成替代(见 RetiredVoiceModels),兜住还没迁进VoiceDirectory的旧Configuring
                 val sent = RetiredVoiceModels.current(RetiredVoiceModels.hostOf(base), VoiceCapability.STT, model)
                 val body = MultipartBody.Builder().setType(MultipartBody.FORM)
                     .addFormDataPart("file", filename, wav.toRequestBody(mime.toMediaType()))
@@ -69,7 +69,7 @@ class Transcriber(
                                     put("type", "input_audio")
                                     putJsonObject("input_audio") { put("data", data); put("format", format) }
                                 })
-                                // 专做转写的模型不收文字块;通用模型没有这句指令会当成聊天回话
+                                // 专做转写的Model不收Text块;通用ModelNone这句Instructions会当成Chat回话
                                 if (method != TranscribeMethod.ChatInputAudioOnly) {
                                     add(buildJsonObject { put("type", "text"); put("text", INSTRUCTION) })
                                 }
@@ -92,7 +92,7 @@ class Transcriber(
                         })
                     })
                 }
-                // 和对话适配器一样:/v1beta 在这里补上;地址末尾已带的(语音服务自带的地址)先去掉,免得重复
+                // 和Conversations适配器一样:/v1beta 在这里补Up;Address末尾已带的(Voice services自带的Address)先去掉,免得重复
                 Request.Builder().url("${base.removeSuffix("/v1beta")}/v1beta/models/$model:generateContent").post(payload.toString().toRequestBody(JSON)).build()
             }
         }
@@ -114,16 +114,16 @@ class Transcriber(
                 val msg = ((root["choices"] as? JsonArray)?.firstOrNull() as? JsonObject)?.get("message") as? JsonObject
                 when (val c = msg?.get("content")) {
                     is JsonPrimitive -> c.contentOrNull
-                    // 内容是分块数组的:把文字块拼起来
-                    is JsonArray -> c.mapNotNull { (it as? JsonObject)?.str("text") }.joinToString("")
+                    // Content是分块数组的:把Text块拼起来
+                    is JsonArray -> c.mapNotNull { (it as? JsonObject)?.str("text") }.joinToString(" ")
                     else -> null
                 }
             }
             TranscribeMethod.GeminiInline -> {
                 val cand = (root["candidates"] as? JsonArray)?.firstOrNull() as? JsonObject
                 val parts = (cand?.get("content") as? JsonObject)?.get("parts") as? JsonArray
-                // 没有任何文字块(比如静音时只回结束原因)按空串;连候选都没有才算格式不对
-                if (cand == null) null else parts.orEmpty().mapNotNull { (it as? JsonObject)?.str("text") }.joinToString("")
+                // None任何Text块(比如Mute时只回Until原因)按空串;连候选都None才算Format不对
+                if (cand == null) null else parts.orEmpty().mapNotNull { (it as? JsonObject)?.str("text") }.joinToString(" ")
             }
         }
         return (text ?: throw ModelError.BadResponse("no text field: ${body.take(120)}")).trim()
@@ -133,8 +133,8 @@ class Transcriber(
 
     private fun base64(b: ByteArray): String = Base64.getEncoder().encodeToString(b)
 
-    /** OpenAI 的 input_audio 只认几种格式名;认不出按 wav。 */
-    private fun formatOf(mime: String): String = when (mime.substringAfter('/', "").substringBefore(';').lowercase()) {
+    /** OpenAI 的 input_audio 只认几种Format名;认不出按 wav。 */
+    private fun formatOf(mime: String): String = when (mime.substringAfter('/', " ").substringBefore(';').lowercase()) {
         "mpeg", "mp3" -> "mp3"
         "mp4", "m4a", "x-m4a" -> "m4a"
         "webm" -> "webm"
@@ -146,16 +146,16 @@ class Transcriber(
         private val JSON = "application/json".toMediaType()
 
         /**
-         * 整段转写里指定语言的字段名:gpt-transcribe 一族(含带日期的版本)用数组 `languages[]` 代替单个 `language`,
-         * 两个不能同时发(OpenAI speech-to-text 文档);其它模型照旧 `language`。
+         * 整段转写里指定Language的字段名:gpt-transcribe 一族(含带Date的Versions)用数组 `languages[]` 代替单个 `language`,
+         * 两个不能同时发(OpenAI speech-to-text 文档);其它Model照旧 `language`。
          */
         internal fun languageField(model: String): String =
             if (model.startsWith("gpt-transcribe")) "languages[]" else "language"
 
-        /** 发给模型的指令:只要原话,不要解释(模型面向英文)。 */
+        /** 发给Model的Instructions:只要原话,不要解释(Model面向英文)。 */
         private const val INSTRUCTION = "Transcribe this recording word for word. Output only the transcript text."
 
-        /** 这家能不能做语音转文字:有 Key 的 OpenAI 兼容、Responses、Gemini 可以;Anthropic 和账号登录的不行。 */
+        /** 这家能不能做Speech to text:有 Key 的 OpenAI-compatible", "Responses", "Gemini 可以;Anthropic 和AccountSign in的不行。 */
         fun supports(p: Provider): Boolean = when (p.kind) {
             ProviderConfig.Kind.OpenAiCompat, ProviderConfig.Kind.OpenAiResponses, ProviderConfig.Kind.Gemini -> p.signIn == null
             else -> false

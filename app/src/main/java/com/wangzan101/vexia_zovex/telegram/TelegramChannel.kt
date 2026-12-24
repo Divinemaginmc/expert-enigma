@@ -117,7 +117,7 @@ class TelegramChannel(
         store.pending().forEach { pending ->
             if (!current(account, input)) return@withLock null
             if (!store.accepts(pending.peer, account)) {
-                // 群聊开关关了、这一方现在不收:和 Discord、Slack 一样确认丢弃。留着它,每次轮询都会在这里早退,连私信也收不到
+                // 群聊开关关了", "这一方Now不收:和 Discord", "Slack 一样确认丢弃。留着它,每次轮询都会在这里早退,连私信也收不到
                 store.acknowledge(pending.messageId, account)
                 return@forEach
             }
@@ -127,7 +127,7 @@ class TelegramChannel(
         val updates = receiveUpdates(account, input, buffered.isNotEmpty(), timeoutSeconds) ?: return@withLock null
         if (store.account() != account || sink !== input || !store.enabled()) return@withLock null
 
-        // 满页时后面的相册消息可能被分页挡住。同一页的普通消息照常处理，相册部分留待下一页。
+        // 满页时后面的PhotosMessages可能被分页挡住。同一页的普通Messages照常处理，Photos部分留待Down一页。
         val pageFull = updates.size >= TelegramApi.MAX_UPDATE_PAGE_SIZE
         val ready = if (pageFull) updates.filterNot { isAlbumUpdate(it) }
             else (buffered + updates).distinctBy { it.updateId }
@@ -146,7 +146,7 @@ class TelegramChannel(
             val parts = if (groupId == null) {
                 listOf(message)
             } else {
-                // 一次相册的几张是几条消息,合起来当一条处理
+                // 一次Photos的几张是几条Messages,合起来当一条处理
                 val key = message.chat.id to groupId
                 if (!processedAlbums.add(key)) continue
                 albums.getValue(key).sortedBy { it.messageId }
@@ -159,8 +159,8 @@ class TelegramChannel(
     }
 
     /**
-     * 有相册时给后续图片留一点到达时间，普通消息可能穿插在它们之间。
-     * 满页后由调用方先保存进度，再从下一个 offset 拉取。
+     * 有Photos时给LaterImages留一点到达Time，普通Messages可能穿插在它们之间。
+     * 满页后由Calls方先Save进度，再从Next match offset 拉取。
      */
     private suspend fun receiveUpdates(
         account: TelegramAccount,
@@ -177,7 +177,7 @@ class TelegramChannel(
         repeat(ALBUM_SETTLE_ROUNDS) {
             delay(ALBUM_SETTLE_MS)
             if (!current(account, input)) return null
-            // 用同一个 offset 重取:不把还没交给任务的那些更新提前确认掉,重发回来的按 update_id 去重
+            // 用同一个 offset 重取:不把还没交给任务的那些Update提前确认掉,Resend回来的按 update_id 去重
             val more = api.getUpdatesCancellable(account.botToken, offset, timeout)
             if (!current(account, input)) return null
             val known = updates.mapTo(mutableSetOf()) { it.updateId }
@@ -189,13 +189,13 @@ class TelegramChannel(
         return updates
     }
 
-    /** 只看是不是相册;收不收由 [processIncoming] 统一判断,这里不另写一套准入规则。 */
+    /** 只看是不是Photos;收不收由 [processIncoming] 统一判断,这里不另写一套准入规则。 */
     private fun isAlbumUpdate(update: TelegramUpdate): Boolean = update.message?.mediaGroupId != null
 
     /**
-     * 一条消息,或者一次相册([parts] 是同一次相册的几条):整组只登记一条、只起一个任务。
- * 组里混着收不了的(视频、文件)时,那几条各自只登记一条提示,照片照常起任务。
-     * 返回 false 表示接收状态变了,这一轮不再往下处理(进来的更新不确认,留着下次补收)。
+     * 一条Messages,or者一次Photos([parts] 是同一次Photos的几条):整组只登记一条", "只起一个任务。
+ * 组里混着收不了的(Video", "Files)时,那几条各自只登记一条Notes,Photo照常起任务。
+     * Back false 表示接收Status变了,这一轮不再往Down处理(进来的Update不确认,留着Down次补收)。
      */
     private suspend fun processIncoming(
         parts: List<TelegramMessage>,
@@ -219,7 +219,7 @@ class TelegramChannel(
                 body = userText
             }
             "group", "supergroup" -> {
-                // 群里只认 @Vexia Zovex 或回复 Vexia Zovex 的消息;别的消息不落盘、不回话
+                // 群里只认 @Vexia Zovex orReply Vexia Zovex 的Messages;别的Messages不落盘", "不回话
                 body = ChannelGroupMentions.extractTelegramGroupText(userText, account.botUsername,
                     isReplyToBot = parts.any { it.replyToMessage?.from?.id == account.botId }) ?: return true
                 if (ChannelGroupMentions.isBareMention(body,
@@ -233,8 +233,8 @@ class TelegramChannel(
         val rawText = composePromptText(body, quotedText)
         val askId = inbox.inputAskId(peer.threadId)
         val directImages = parts.mapNotNull { directImageOf(it) }
-        // 同一组相册可以照片、视频混发。组里有照片时,不带图片又带了别的附件的那几条不参与「收不收得了」的判断
-        // (否则一条视频就让整组照片也被判成不支持),它们各自回一句提示;照片和整组的说明文字(写在哪一条上都有)照常合成一个任务
+        // 同一组Photos可以Photo", "Video混发。组里有Photo时,Don’t sendImages又带了别的Attachments的那几条不参与「收不收得了」的判断
+        // (否则一条Video就让整组Photo也被判成Not supported),它们各自回一句Notes;Photo和整组的Speak明Text(写在哪一条Up都有)照常合成一个任务
         val unsupportedParts = if (directImages.isEmpty()) emptyList() else
             parts.filter { directImageOf(it) == null && it.hasNonImageAttachment() }
         val kept = if (unsupportedParts.isEmpty()) parts else
@@ -251,8 +251,8 @@ class TelegramChannel(
             store.pending().firstOrNull { it.messageId == partId }?.let { dispatchPending(it, account, input) }
         }
 
-        // 被回复的那条带着收不了的附件(语音、视频、文件……)时,附件进不了任务:这条消息自己没带图,就和它自己带了收不了的附件一样回提示,
-        // 不丢下附件按那句话起任务(#1535 给微信修的同一形态)。自己带了图时图片本身就是内容,照常起任务
+        // 被Reply的那条带着收不了的Attachments(Voice", "Video", "Files……)时,Attachments进不了任务:这条Messages自己没带图,就和它自己带了收不了的Attachments一样回Notes,
+        // 不丢DownAttachments按那句话起任务(#1535 给WeChat修的同一形态)。自己带了图时Images本身就是Content,照常起任务
         val repliedUnsupported = directImages.isEmpty() &&
             parts.firstNotNullOfOrNull { it.replyToMessage }?.hasNonImageAttachment() == true
         val unsupported = inbox.isUnsupported(rawText,
@@ -310,7 +310,7 @@ class TelegramChannel(
         return true
     }
 
-    /** [body] 是去掉群里的 @Vexia Zovex 之后的那段;引用了别人的消息时把那段接在后面。 */
+    /** [body] 是去掉群里的 @Vexia Zovex 之后的那段;Quoted了别人的Messages时把那段接在后面。 */
     private fun composePromptText(body: String, quoted: String?): String =
         if (quoted.isNullOrBlank()) body else if (body.isBlank()) quoted else "$body\n\n[Quoted: $quoted]"
 
@@ -351,9 +351,9 @@ class TelegramChannel(
     companion object {
         const val ID = "telegram"
         private const val TAG = "VexiaZovexTelegram"
-        /** 相册的几条几乎同时到，稍等后再看有没有余下的几张。 */
+        /** Photos的几条几乎同时到，稍等后再看有None余Down的几张。 */
         private const val ALBUM_SETTLE_MS = 500L
-        /** 最多再看几次:余下的几张一直不来时也别把这一轮拖太久。 */
+        /** 最多再看几次:余Down的几张一直不来时也别把这一轮拖太久。 */
         private const val ALBUM_SETTLE_ROUNDS = 3
     }
 }

@@ -39,13 +39,13 @@ class HttpMcpEndpointTest {
     private fun json(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
     private fun sse(body: String) = MockResponse().setHeader("Content-Type", "text/event-stream").setBody("event: message\ndata: $body\n\n")
     private fun init(session: String? = null) = json(
-        """{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","serverInfo":{"name":"demo"},"instructions":"read the docs"}}"""
+        " ""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","serverInfo":{"name":"demo"},"instructions":"read the docs"}}" ""
     ).apply { session?.let { setHeader("Mcp-Session-Id", it) } }
     private fun tools(id: Long, vararg names: String) = json(
-        """{"jsonrpc":"2.0","id":$id,"result":{"tools":[${names.joinToString(",") { tool(it) }}]}}"""
+        " ""{"jsonrpc":"2.0","id":$id,"result":{"tools":[${names.joinToString(",") { tool(it) }}]}}" ""
     )
     private fun tool(name: String) =
-        """{"name":"$name","description":"$name tool","inputSchema":{"type":"object"},"annotations":{"readOnlyHint":true}}"""
+        " ""{"name":"$name","description":"$name tool","inputSchema":{"type":"object"},"annotations":{"readOnlyHint":true}}" ""
 
     @Test(timeout = 20_000) fun requestIdsRemainUniqueAcrossPaginatedCatalogsAndCalls() = runBlocking {
         val seen = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -54,20 +54,20 @@ class HttpMcpEndpointTest {
                 if (request.method == "DELETE") return MockResponse().setResponseCode(200)
                 val message = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
                 val id = message["id"] ?: return MockResponse().setResponseCode(202)
-                if (!seen.add(id.toString())) return json("""{"jsonrpc":"2.0","id":$id,"error":{"code":-32600,"message":"request ID reused"}}""")
+                if (!seen.add(id.toString())) return json(" ""{"jsonrpc":"2.0","id":$id,"error":{"code":-32600,"message":"request ID reused"}}" "")
                 val method = message.getValue("method").jsonPrimitive.content
                 val secondPage = message["params"]?.jsonObject?.containsKey("cursor") == true
-                val next = if (secondPage) "" else """, "nextCursor":"second""""
+                val next = if (secondPage) " " else " "", "nextCursor":"second" "" "
                 val result = when (method) {
-                    "initialize" -> """{"protocolVersion":"2025-03-26","capabilities":{"tools":{},"resources":{},"prompts":{}}}"""
-                    "tools/list" -> """{"tools":[${tool(if (secondPage) "other" else "search")}]$next}"""
-                    "resources/list" -> """{"resources":[{"uri":"file://${if (secondPage) "b" else "a"}"}]$next}"""
-                    "prompts/list" -> """{"prompts":[{"name":"${if (secondPage) "other" else "summarize"}"}]$next}"""
-                    "resources/read" -> """{"contents":[{"uri":"file://a","text":"resource"}]}"""
-                    "prompts/get" -> """{"messages":[{"role":"user","content":{"type":"text","text":"prompt"}}]}"""
-                    else -> """{"content":[{"type":"text","text":"found"}]}"""
+                    "initialize" -> " ""{"protocolVersion":"2025-03-26","capabilities":{"tools":{},"resources":{},"prompts":{}}}" ""
+                    "tools/list" -> " ""{"tools":[${tool(if (secondPage) "other" else "search")}]$next}" ""
+                    "resources/list" -> " ""{"resources":[{"uri":"file://${if (secondPage) "b" else "a"}"}]$next}" ""
+                    "prompts/list" -> " ""{"prompts":[{"name":"${if (secondPage) "other" else "summarize"}"}]$next}" ""
+                    "resources/read" -> " ""{"contents":[{"uri":"file://a","text":"resource"}]}" ""
+                    "prompts/get" -> " ""{"messages":[{"role":"user","content":{"type":"text","text":"prompt"}}]}" ""
+                    else -> " ""{"content":[{"type":"text","text":"found"}]}" ""
                 }
-                return json("""{"jsonrpc":"2.0","id":$id,"result":$result}""").setHeader("Mcp-Session-Id", "strict-session")
+                return json(" ""{"jsonrpc":"2.0","id":$id,"result":$result}" "").setHeader("Mcp-Session-Id", "strict-session")
             }
         }
         val endpoint = HttpMcpEndpoint.connect("strict", server.url("/mcp").toString(),
@@ -90,7 +90,7 @@ class HttpMcpEndpointTest {
         server.enqueue(init("s-1"))
         server.enqueue(MockResponse().setResponseCode(202))
         server.enqueue(tools(2, "search"))
-        server.enqueue(json("""{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"found"}],"isError":false}}"""))
+        server.enqueue(json(" ""{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"found"}],"isError":false}}" ""))
 
         val endpoint = HttpMcpEndpoint.connect(
             "demo", server.url("/mcp").toString(), OkHttpClient(),
@@ -105,7 +105,7 @@ class HttpMcpEndpointTest {
 
         val initRequest = server.takeRequest()
         assertEquals("POST", initRequest.method)
-        assertTrue(initRequest.body.readUtf8().contains("\"initialize\""))
+        assertTrue(initRequest.body.readUtf8().contains("\"initialize\" "))
         assertEquals("Bearer test", initRequest.getHeader("Authorization"))
         assertNull(initRequest.getHeader("MCP-Protocol-Version"))
 
@@ -122,11 +122,11 @@ class HttpMcpEndpointTest {
         val callRequest = server.takeRequest()
         val callBody = callRequest.body.readUtf8()
         assertTrue(callBody.contains("tools/call"))
-        assertTrue(callBody.contains("\"q\":\"x\""))
+        assertTrue(callBody.contains("\"q\":\"x\" "))
     }
 
     @Test(timeout = 20_000) fun expiredSessionReinitializesAndResendsWithFreshHeaders() = runBlocking {
-        // 会话 s-1 被服务端丢掉后回 404;重新 initialize 拿到 s-2 再发一次
+        // 会话 s-1 被Server端丢掉后回 404;重New initialize 拿到 s-2 再发一次
         val posts = java.util.concurrent.CopyOnWriteArrayList<okhttp3.mockwebserver.RecordedRequest>()
         val bodies = java.util.concurrent.CopyOnWriteArrayList<String>()
         var sessions = 0
@@ -141,7 +141,7 @@ class HttpMcpEndpointTest {
                     "initialize" -> init("s-${++sessions}")
                     "tools/list" -> tools(id.toString().toLong(), "search")
                     else -> if (request.getHeader("Mcp-Session-Id") == "s-1") MockResponse().setResponseCode(404)
-                        else json("""{"jsonrpc":"2.0","id":$id,"result":{"content":[{"type":"text","text":"found"}]}}""")
+                        else json(" ""{"jsonrpc":"2.0","id":$id,"result":{"content":[{"type":"text","text":"found"}]}}" "")
                 }
             }
         }
@@ -154,20 +154,20 @@ class HttpMcpEndpointTest {
             assertFalse(result.text, result.isError)
             assertEquals("found", result.text)
             assertEquals(8, posts.size)
-            // 握手用连接那一刻的令牌;之后每次请求现取,不是只在开头取一次
+            // 握手用Connection那一刻的令牌;之后每次请求现取,不是只在开头取一次
             assertEquals(listOf(1, 1, 1, 2, 3, 3, 3, 4).map { "Bearer t$it" }, posts.map { it.getHeader("Authorization") })
             assertEquals("s-1", posts[3].getHeader("Mcp-Session-Id"))
-            assertTrue(bodies[4].contains("\"initialize\""))
+            assertTrue(bodies[4].contains("\"initialize\" "))
             assertEquals("s-2", posts[7].getHeader("Mcp-Session-Id"))
             assertTrue(bodies[7].contains("tools/call"))
         } finally { endpoint.close() }
     }
 
     @Test fun parsesSseResponses() = runBlocking {
-        server.enqueue(sse("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","serverInfo":{"name":"sse"}}}"""))
+        server.enqueue(sse(" ""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","serverInfo":{"name":"sse"}}}" ""))
         server.enqueue(MockResponse().setResponseCode(202))
-        server.enqueue(sse("""{"jsonrpc":"2.0","id":2,"result":{"tools":[${tool("read")}]}}"""))
-        server.enqueue(sse("""{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"ok"}]}}"""))
+        server.enqueue(sse(" ""{"jsonrpc":"2.0","id":2,"result":{"tools":[${tool("read")}]}}" ""))
+        server.enqueue(sse(" ""{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"ok"}]}}" ""))
 
         val endpoint = HttpMcpEndpoint.connect("sse", server.url("/mcp").toString(), OkHttpClient(), timeoutSec = 5).getOrThrow()
         assertEquals("sse", endpoint.serverName)
@@ -179,7 +179,7 @@ class HttpMcpEndpointTest {
         server.enqueue(init())
         server.enqueue(MockResponse().setResponseCode(202))
         server.enqueue(tools(2, "search"))
-        // 服务端自己的请求和我们的请求编号各自独立,可以撞上同一个 id
+        // Server端自己的请求和我们的请求编号各自独立,可以撞Up同一个 id
         server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody(
             "event: message\ndata: {\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"ping\"}\n\n" +
                 "event: message\ndata: {\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"ok\"}]}}\n\n"
@@ -194,8 +194,8 @@ class HttpMcpEndpointTest {
     @Test fun followsToolsListPagination() = runBlocking {
         server.enqueue(init())
         server.enqueue(MockResponse().setResponseCode(202))
-        server.enqueue(json("""{"jsonrpc":"2.0","id":2,"result":{"tools":[${tool("a")}],"nextCursor":"page-2"}}"""))
-        server.enqueue(json("""{"jsonrpc":"2.0","id":3,"result":{"tools":[${tool("b")}]}}"""))
+        server.enqueue(json(" ""{"jsonrpc":"2.0","id":2,"result":{"tools":[${tool("a")}],"nextCursor":"page-2"}}" ""))
+        server.enqueue(json(" ""{"jsonrpc":"2.0","id":3,"result":{"tools":[${tool("b")}]}}" ""))
 
         val endpoint = HttpMcpEndpoint.connect("paged", server.url("/mcp").toString(), OkHttpClient(), timeoutSec = 5).getOrThrow()
         assertEquals(listOf("a", "b"), endpoint.tools().map { it.name })
@@ -211,7 +211,7 @@ class HttpMcpEndpointTest {
         server.enqueue(init())
         server.enqueue(MockResponse().setResponseCode(202))
         server.enqueue(tools(2, "fail"))
-        server.enqueue(json("""{"jsonrpc":"2.0","id":3,"error":{"code":-32000,"message":"boom"}}"""))
+        server.enqueue(json(" ""{"jsonrpc":"2.0","id":3,"error":{"code":-32000,"message":"boom"}}" ""))
 
         val endpoint = HttpMcpEndpoint.connect("err", server.url("/mcp").toString(), OkHttpClient(), timeoutSec = 5).getOrThrow()
         val result = endpoint.call("fail", buildJsonObject {})
@@ -228,15 +228,15 @@ class HttpMcpEndpointTest {
 
     @Test fun readsResourcesAndPromptsWhenAdvertised() = runBlocking {
         server.enqueue(json(
-            """{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","serverInfo":{"name":"caps"},""" +
-                """"capabilities":{"tools":{},"resources":{},"prompts":{}}}}"""
+            " ""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","serverInfo":{"name":"caps"}," "" +
+                " "" "capabilities":{"tools":{},"resources":{},"prompts":{}}}}" ""
         ))
         server.enqueue(MockResponse().setResponseCode(202))
         server.enqueue(tools(2, "search"))
-        server.enqueue(json("""{"jsonrpc":"2.0","id":3,"result":{"resources":[{"uri":"file://a","name":"A","mimeType":"text/plain"}]}}"""))
-        server.enqueue(json("""{"jsonrpc":"2.0","id":4,"result":{"prompts":[{"name":"summarize","description":"Sum"}]}}"""))
-        server.enqueue(json("""{"jsonrpc":"2.0","id":5,"result":{"contents":[{"uri":"file://a","text":"hello"}]}}"""))
-        server.enqueue(json("""{"jsonrpc":"2.0","id":6,"result":{"description":"Sum","messages":[{"role":"user","content":{"type":"text","text":"do it"}}]}}"""))
+        server.enqueue(json(" ""{"jsonrpc":"2.0","id":3,"result":{"resources":[{"uri":"file://a","name":"A","mimeType":"text/plain"}]}}" ""))
+        server.enqueue(json(" ""{"jsonrpc":"2.0","id":4,"result":{"prompts":[{"name":"summarize","description":"Sum"}]}}" ""))
+        server.enqueue(json(" ""{"jsonrpc":"2.0","id":5,"result":{"contents":[{"uri":"file://a","text":"hello"}]}}" ""))
+        server.enqueue(json(" ""{"jsonrpc":"2.0","id":6,"result":{"description":"Sum","messages":[{"role":"user","content":{"type":"text","text":"do it"}}]}}" ""))
 
         val endpoint = HttpMcpEndpoint.connect("caps", server.url("/mcp").toString(), OkHttpClient(), timeoutSec = 5).getOrThrow()
         assertEquals(listOf("file://a"), endpoint.resources().map { it.uri })
@@ -290,7 +290,7 @@ class HttpMcpEndpointTest {
         server.enqueue(init())
         server.enqueue(MockResponse().setResponseCode(202))
         server.enqueue(tools(2, "read"))
-        server.enqueue(json("""{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"ok"}]}}"""))
+        server.enqueue(json(" ""{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"ok"}]}}" ""))
         Executors.newSingleThreadExecutor().asCoroutineDispatcher().use { ui ->
             withContext(ui) {
                 val caller = Thread.currentThread()
@@ -333,7 +333,7 @@ class HttpMcpEndpointTest {
         server.enqueue(MockResponse().setResponseCode(202))
         server.enqueue(tools(2, "read"))
         val endpoint = HttpMcpEndpoint.connect("cancel-call", server.url("/mcp").toString(), client, timeoutSec = 5).getOrThrow()
-        server.enqueue(json("""{"jsonrpc":"2.0","id":3,"result":{"content":[]}}""").setBodyDelay(3, TimeUnit.SECONDS))
+        server.enqueue(json(" ""{"jsonrpc":"2.0","id":3,"result":{"content":[]}}" "").setBodyDelay(3, TimeUnit.SECONDS))
         tracking.set(true)
         val calling = async(Dispatchers.Default) { endpoint.call("read", buildJsonObject {}) }
         try {
@@ -346,12 +346,12 @@ class HttpMcpEndpointTest {
     }
 
     @Test(timeout = 20_000) fun slowAnswersWithinServerTimeoutOutliveClientReadTimeout() = runBlocking {
-        // 共享客户端的读超时比 server 的 timeoutSec 短;握手和工具调用在 timeoutSec 内回来就算成功
+        // 共享客户端的读超时比 server 的 timeoutSec 短;握手和Tool calling在 timeoutSec 内回来就算OK
         val http = OkHttpClient.Builder().readTimeout(1, TimeUnit.SECONDS).build()
         server.enqueue(init())
         server.enqueue(MockResponse().setResponseCode(202))
         server.enqueue(tools(2, "search").setHeadersDelay(2, TimeUnit.SECONDS))
-        server.enqueue(json("""{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"found"}]}}""")
+        server.enqueue(json(" ""{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"found"}]}}" "")
             .setHeadersDelay(2, TimeUnit.SECONDS))
         val connected = HttpMcpEndpoint.connect("slow", server.url("/mcp").toString(), http, timeoutSec = 5)
         assertTrue(connected.exceptionOrNull().toString(), connected.isSuccess)

@@ -3,10 +3,10 @@ package com.wangzan101.vexia_zovex.core.remote
 import kotlinx.coroutines.delay
 import java.util.UUID
 
-/** 远程入口共用的业务错误;HTTP 状态和 MCP isError 由各自适配器决定。 */
+/** Remote入口共用的业务错误;HTTP Status和 MCP isError 由各自适配器决定。 */
 sealed class RemoteTaskError(val code: Code, message: String) : Exception(message) {
     enum class Code { INVALID_ARGUMENT, NOT_FOUND, GONE, CONFLICT, UNAVAILABLE }
-    /** [apiCode]:HTTP 错误里更具体的 code(不给就用 [code] 的小写名);MCP 只用消息。 */
+    /** [apiCode]:HTTP 错误里更具体的 code(不给就用 [code] 的Small写名);MCP 只用Messages。 */
     class General(code: Code, message: String, val apiCode: String? = null) : RemoteTaskError(code, message)
     class NoSuchTask(val id: String) : RemoteTaskError(Code.NOT_FOUND, "No remote task with id $id")
     class NoSuchRecord(val id: String) : RemoteTaskError(Code.NOT_FOUND, "No remote task or run record with id $id")
@@ -19,12 +19,12 @@ sealed class RemoteTaskError(val code: Code, message: String) : Exception(messag
 data class RemoteWait(val task: RemoteTask, val changed: Boolean)
 data class RemoteCancellation(val taskId: String, val accepted: Boolean, val status: String? = null)
 data class RemoteSteerReceipt(val taskId: String, val messageId: String)
-/** 结果文件的一块:[offset] 起的 [bytes];[size] 是整个文件的字节数,读完时 [nextOffset] 为 null。 */
+/** 结果Files的一块:[offset] 起的 [bytes];[size] 是整个Files的字节数,读完时 [nextOffset] 为 null。 */
 data class RemoteFileChunk(val offset: Long, val bytes: ByteArray, val size: Long) {
     val nextOffset: Long? get() = (offset + bytes.size).takeIf { it < size }
 }
 
-/** 运行记录导出的一块(UTF-8 字节);[sha256] 是整份导出的摘要,前后块不一致说明记录变了,要从头再拉。 */
+/** Run recordsExport的一块(UTF-8 字节);[sha256] 是整份Export的摘要,前后块不一致Speak明Records变了,要从头再拉。 */
 data class RemoteExportChunk(val chunk: RemoteFileChunk, val sha256: String)
 
 /** CLI API 与 MCP 共用的任务用例。归属由传入的已 scope 的 [tasks] 与 [records] 共同保证。 */
@@ -39,7 +39,7 @@ class RemoteTaskService(
     val exportEnabled get() = records != null
 
     fun start(goal: String, conversation: String? = null, requestId: String? = null, attachments: List<String> = emptyList()): RemoteTask = fileIO {
-        val clean = if (attachments.isNotEmpty() && goal.isBlank()) "" else required(goal, "goal", MAX_GOAL)
+        val clean = if (attachments.isNotEmpty() && goal.isBlank()) " " else required(goal, "goal", MAX_GOAL)
         if (attachments.isNotEmpty() && fileAccess == null) invalid("This phone does not support task attachments")
         val thread = conversation?.trim()?.takeIf { it.isNotEmpty() }
         if (thread != null && !isConversation(thread)) throw RemoteTaskError.BadConversation()
@@ -51,15 +51,15 @@ class RemoteTaskService(
         }
     }
 
-    /** 附件上传第一步:登记文件名和字节数,拿一次性上传编号。HTTP POST /uploads 与 MCP vexia_zovex_upload_file 共用。 */
+    /** AttachmentsUp传第一步:登记Files名和字节数,拿一次性Up传编号。HTTP POST /uploads 与 MCP vexia_zovex_upload_file 共用。 */
     fun createUpload(name: String, size: Long): String = fileIO { files().uploads.create(name, size) }
 
-    /** 按顺序追加一块(原始数据至多 [PendingUploads.CHUNK_BYTES]),返回下一块的偏移。 */
+    /** 按顺序追加一块(原始Data至多 [PendingUploads.CHUNK_BYTES]),BackDown一块的偏移。 */
     fun appendUpload(id: String, offset: Long, bytes: ByteArray): Long = fileIO { files().uploads.append(id, offset, bytes) }
 
     fun discardUpload(id: String) = files().uploads.discard(id)
 
-    /** 任务导出的结果文件自 [offset] 起的一块。HTTP GET /tasks/ID/files/FILE 与 MCP vexia_zovex_download_file 共用。 */
+    /** 任务Export的结果Files自 [offset] 起的一块。HTTP GET /tasks/ID/files/FILE 与 MCP vexia_zovex_download_file 共用。 */
     fun readFile(taskId: String, fileId: String, offset: Long): RemoteFileChunk {
         val access = files()
         val task = get(taskId)
@@ -104,15 +104,15 @@ class RemoteTaskService(
     }
 
     /**
-     * 分块导出:中继单次回复上限 1 MiB,整份导出可能更大。每块最多 [EXPORT_CHUNK_BYTES] 字节,Base64 后仍在上限内;
-     * 局域网、USB、中继三种连接走同一条路。[jsonl] 为 false 时是整份 JSON 对象的文本。
+     * 分块Export:Medium继单次ReplyUp限 1 MiB,整份Export可能更Large。每块最多 [EXPORT_CHUNK_BYTES] 字节,Base64 后仍在Up限内;
+     * 局域网", "USB", "Medium继三种Connection走同一条路。[jsonl] 为 false 时是整份 JSON 对象的文本。
      */
     fun exportChunk(id: String, jsonl: Boolean, offset: Long): RemoteExportChunk {
         val payload = export(id)
         val all = (if (jsonl) payload.jsonl else payload.json.toString()).toByteArray(Charsets.UTF_8)
         if (offset !in 0..all.size.toLong()) invalid("Invalid export offset")
         val end = minOf(all.size.toLong(), offset + EXPORT_CHUNK_BYTES).toInt()
-        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(all).joinToString("") { "%02x".format(it) }
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(all).joinToString(" ") { "%02x".format(it) }
         return RemoteExportChunk(RemoteFileChunk(offset, all.copyOfRange(offset.toInt(), end), all.size.toLong()), digest)
     }
 
@@ -173,7 +173,7 @@ class RemoteTaskService(
     private fun conflict(message: String): Nothing = throw RemoteTaskError.General(RemoteTaskError.Code.CONFLICT, message)
 
     companion object {
-        /** 不传 timeout_s 时等多久:比常见的 30 秒请求超时短一截(加上公网中转的一两秒),否则等满时对方已经放弃,结果白等。 */
+        /** 不传 timeout_s 时等多久:比常见的 30 秒请求超时短一截(加Up公网Medium转的一两秒),否则等满时Other party已经Discard,结果白等。 */
         const val DEFAULT_WAIT_S = 20
         const val MAX_WAIT_S = 50
         const val DEFAULT_LIST = 10

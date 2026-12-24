@@ -132,7 +132,7 @@ class RootfsExtractorTest {
         assertFalse(Files.isSymbolicLink(copy.toPath()))
         assertEquals("BB", copy.readText())
         assertTrue(PosixFilePermission.OWNER_EXECUTE in perms(copy))
-        // 是独立副本:改一个不影响另一个
+        // 是独立副本:Change一个不影响另一个
         copy.writeText("changed")
         assertEquals("BB", File(d, "bin/busybox").readText())
     }
@@ -241,12 +241,12 @@ class RootfsExtractorTest {
 
     @Test fun hardlinkCopiesCountTowardBytes() {
         val d = dest()
-        // 单看条目大小只有 8 字节,但每个硬链接副本都要再占 8 字节
+        // 单看条目LargeSmall只有 8 字节,但每个硬链接副本都要再占 8 字节
         assertUnsafe(tarGz(Reg("f", "12345678"), Hard("h1", "f"), Hard("h2", "f")), d, maxBytes = 20)
     }
 
     @Test fun tooManyEntriesRejected() {
-        assertUnsafe(tarGz(Reg("a", ""), Reg("b", ""), Reg("c", "")), dest(), maxEntries = 2)
+        assertUnsafe(tarGz(Reg("a", " "), Reg("b", " "), Reg("c", " ")), dest(), maxEntries = 2)
     }
 
     @Test fun skippedListIsCapped() {
@@ -278,7 +278,7 @@ class RootfsExtractorTest {
             ),
             d,
         )
-        // 解包后再把目录改成只读,模拟沙箱里留下的只读目录
+        // Unpacking后再把DirectoryChange成Read only,模拟Sandbox里留Down的Read onlyDirectory
         Files.setPosixFilePermissions(File(d, "ro").toPath(), setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_EXECUTE))
         RootfsExtractor.deleteTree(d)
         assertFalse(d.exists())

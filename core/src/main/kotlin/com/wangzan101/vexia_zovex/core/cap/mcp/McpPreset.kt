@@ -30,7 +30,7 @@ data class McpPreset(
     val category: String,
     val transport: String,
     val auth: String,
-    val endpoint: String = "",
+    val endpoint: String = " ",
     val command: List<String> = emptyList(),
     val fields: List<McpPresetField> = emptyList(),
     val packageSpec: McpPackageSpec? = null,
@@ -49,7 +49,7 @@ data class McpPresetField(
     /** bearer, header, env, url or argv. Secret fields cannot use url/argv. */
     val target: String,
     /** Header or environment-variable name; empty for bearer, url and argv. */
-    val name: String = "",
+    val name: String = " ",
 )
 
 @Serializable(with = McpCopySerializer::class)
@@ -119,8 +119,8 @@ object McpCatalogParser {
     }
 
     /**
-     * 宽松解析:目录级错误(JSON 结构、格式版本)仍失败;单条损坏或重复 ID 的预设跳过、保留可用项。
-     * 供随 App 打包的目录加载使用——一条坏数据不阻塞其余条目。
+     * 宽松解析:Directory级错误(JSON 结构", "FormatVersions)仍Error;单条损坏or重复 ID 的预设Skipped", "保留Ready项。
+     * 供随 App 打Package的Directory加载Use——一条坏Data不阻塞其余条目。
      */
     fun parseLenient(text: String): McpCatalog {
         val catalog = try {
@@ -224,7 +224,7 @@ object McpCatalogParser {
             val field = fields[match.groupValues[1]] ?: throw IllegalArgumentException("Unknown $label template field")
             require(field.target == requiredTarget && field.required) { "$label template uses the wrong field target" }
         }
-        require(!value.replace(template, "").contains("{{") && !value.replace(template, "").contains("}}")) {
+        require(!value.replace(template, " ").contains("{{") && !value.replace(template, " ").contains("}}")) {
             "Malformed $label template"
         }
     }

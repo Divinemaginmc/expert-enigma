@@ -7,8 +7,8 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 /**
- * 看哪段时间。[Last24Hours] 是滚动的最近 24 小时(含此刻所在的小时),按小时分;
- * [LastDays] 是含今天在内的最近几个本地日历日,[Custom] 是本地日期 [from]..[to](含两头),都按天分,
+ * 看哪段Time。[Last24Hours] 是Scroll的Recent 24 hours(含此刻所在的Small时),按Small时分;
+ * [LastDays] 是含Today在内的Recent几个本地日历日,[Custom] 是本地Date [from]..[to](含两头),都按天分,
  * 超过 [UsageQuery.MAX_DAILY_BARS] 天时按周分。
  */
 sealed interface UsageRange {
@@ -20,7 +20,7 @@ sealed interface UsageRange {
 /** 趋势图一根柱子多长。 */
 enum class UsageStep { Hour, Day, Week }
 
-/** 一段时间里的合计。[tokens] 是输入加输出(缓存命中算在输入里,不另加)。 */
+/** 一段Time里的合计。[tokens] 是Input加Output(Cache hits算在Input里,不另加)。 */
 data class UsageTotals(
     val input: Long = 0,
     val output: Long = 0,
@@ -35,9 +35,9 @@ data class UsageTotals(
 }
 
 /**
- * 趋势图的一根:[start] 是这一格开始的本地时间(按小时时是整点,按天、按周时是第一天零点),
- * [lastDay] 是按周时这一格的最后一天(含;最后一格可能不满 7 天),其余为 null。
- * [byProvider] 是各服务商在这一格的 token(没有用量的不列)。
+ * 趋势图的一根:[start] 是这一格From的本地Time(按Small时时是整点,按天", "按周时是第一天零点),
+ * [lastDay] 是按周时这一格的Last一天(含;Last一格可能不满 7 days),其余为 null。
+ * [byProvider] 是各Providers在这一格的 token(None用量的不列)。
  */
 data class UsageBucket(
     val start: LocalDateTime,
@@ -46,16 +46,16 @@ data class UsageBucket(
     val lastDay: LocalDate? = null,
 )
 
-/** 一个模型里某个用途的用量;[share] 是占这个模型的比例(0..1)。用途只作统计的一个维度,界面上不分。 */
+/** 一个Model里某个Roles的用量;[share] 是占这个Model的比例(0..1)。Roles只作统计的一个维度,界面Up不分。 */
 data class PurposeUsage(val purpose: UsagePurpose, val totals: UsageTotals, val share: Double)
 
-/** 一个服务商下一个模型的用量;[share] 是占这个服务商的比例。 */
+/** 一个ProvidersNext matchModel的用量;[share] 是占这个Providers的比例。 */
 data class ModelUsage(val model: String, val totals: UsageTotals, val share: Double, val purposes: List<PurposeUsage>)
 
 /**
- * 一个服务商的用量;[share] 是占全部的比例。[name] 是现在的名字,服务商已删除([deleted])时是记账时留下的名字。
- * [order] 是这个服务商固定的先后(连着的按连接的先后,删掉的排在后面、按最早记账的时间),配色按它定,
- * 换时间范围也不变。
+ * 一个Providers的用量;[share] 是占All的比例。[name] 是Now的Name,ProvidersDeleted([deleted])时是记账时留Down的Name。
+ * [order] 是这个Providers固定的先后(连着的按Connection的先后,删掉的排在后面", "按最早记账的Time),配色按它定,
+ * UseTime范围也不变。
  */
 data class ProviderUsage(
     val id: String,
@@ -67,7 +67,7 @@ data class ProviderUsage(
     val order: Int = 0,
 )
 
-/** 一段时间的统计:合计、趋势图([step] 一格多长)、按服务商 › 模型 › 用途的分项,各层按 token 从多到少。 */
+/** 一段Time的统计:合计", "趋势图([step] 一格多长)", "By provider › Model › Roles的分项,各层按 token 从多到少。 */
 data class UsageReport(
     val range: UsageRange,
     val step: UsageStep,
@@ -81,19 +81,19 @@ data class UsageReport(
 }
 
 /**
- * 从账本内容算统计。账本按 UTC 整点存,换成本地时间在这里做:一个整点桶按它开始的时刻落到本地的哪一天
- * (日期边界用 [LocalDate.atStartOfDay] 的规则,夏令时那天 23 或 25 小时也照样对);
- * 时区和 UTC 差半小时的地方,跨本地零点的那一个小时整个算到它开始的那天。
+ * 从账本Content算统计。账本按 UTC 整点存,Use成本地Time在这里做:一个整点桶按它From的时刻落到本地的哪一天
+ * (Date边界用 [LocalDate.atStartOfDay] 的规则,夏令时那天 23 or 25 Small时也照样对);
+ * Time zone和 UTC 差半Small时的地方,跨本地零点的那一个Small时整个算到它From的那天。
  */
 object UsageQuery {
     private const val HOUR_MS = UsageLedger.HOUR_MS
 
-    /** 按天分时最多几根;再长按周分(从第一天起每 7 天一根)。 */
+    /** 按天分时最多几根;再Long-pressing周分(从第一天起每 7 days一根)。 */
     const val MAX_DAILY_BARS = 45
 
     /**
-     * [live] 是现在还连着的服务商(id → 名字),按连接的先后排(迭代顺序就是先后);
-     * 不在里面的算已删除,名字用账本留下的。
+     * [live] 是Now还连着的Providers(id → Name),按Connection的先后排(迭代顺序就是先后);
+     * 不在里面的算Deleted,Name用账本留Down的。
      */
     fun report(snapshot: UsageSnapshot, range: UsageRange, now: Instant, zone: ZoneId, live: Map<String, String>): UsageReport {
         val nowHour = Math.floorDiv(now.toEpochMilli(), HOUR_MS)
@@ -141,7 +141,7 @@ object UsageQuery {
             total += row.counts
         }
 
-        // 固定先后:连着的按连接先后,删掉的排在后面、按最早记账的时间
+        // 固定先后:连着的按Connection先后,删掉的排在后面", "按最早记账的Time
         val liveOrder = live.keys.withIndex().associate { (i, id) -> id to i }
         val goneOrder = firstSeen.keys.filter { it !in live }.sortedWith(compareBy<String> { firstSeen.getValue(it) }.thenBy { it })
             .withIndex().associate { (i, id) -> id to live.size + i }
@@ -173,7 +173,7 @@ object UsageQuery {
         )
     }
 
-    /** 按天的范围落到哪几天(含两头);自定义的两头写反了就对调。 */
+    /** 按天的范围落到哪几天(含两头);Custom的两头写反了就对调。 */
     fun days(range: UsageRange, today: LocalDate): Pair<LocalDate, LocalDate> = when (range) {
         is UsageRange.LastDays -> today.minusDays(range.days.coerceAtLeast(1) - 1L) to today
         is UsageRange.Custom -> if (range.from <= range.to) range.from to range.to else range.to to range.from

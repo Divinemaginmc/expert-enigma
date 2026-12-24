@@ -31,12 +31,12 @@ class TeachFilesTest {
 
     @Test fun traceStaysLocalUntilTheDraftIsRejectedOrAccepted() = runBlocking {
         val id = "c".repeat(32)
-        val secret = "验证码是 654321"
+        val secret = "CAPTCHA是 654321"
         val files = TeachFiles(tmp.root)
         var session = TeachSession(id, "找到筛选入口", TeachPhase.Recording)
         session = TeachTrace.reduce(
             session,
-            TeachObservation(1_000, TeachEventKind.Text, "com.example.app", null, null, secret, "验证码", "otp", true, 0),
+            TeachObservation(1_000, TeachEventKind.Text, "com.example.app", null, null, secret, "CAPTCHA", "otp", true, 0),
             "com.wangzan101.vexia_zovex",
         )
         session = TeachTrace.reduce(
@@ -86,11 +86,11 @@ class TeachFilesTest {
     }
 
     @Test fun disclosureSaysARedactedSummaryMayBeUploaded() {
-        val zh = ResFileTexts.chinese.strings.getValue("teach_disclosure")
+        val zh = ResFileTexts.english.strings.getValue("teach_disclosure")
         val en = ResFileTexts("values", Locale.ENGLISH).strings.getValue("teach_disclosure")
-        assertTrue(zh.contains("发给当前模型"))
-        assertTrue(zh.contains("不会上传"))
-        assertFalse(zh.contains("不会联网"))
+        assertTrue(zh.contains("发给the current model"))
+        assertTrue(zh.contains("不会Up传"))
+        assertFalse(zh.contains("不会Go online"))
         assertTrue(en.contains("redacted summary"))
         assertTrue(en.contains("nothing is uploaded"))
         assertFalse(en.lowercase().contains("never online"))

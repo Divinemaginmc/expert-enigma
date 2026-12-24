@@ -72,7 +72,7 @@ internal fun CallHistorySection(
     recordings: CallRecordingAccess? = null,
 ) {
     var filter by rememberSaveable { mutableStateOf(HistoryFilter.ALL) }
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf(" ") }
     var showAll by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingDelete by rememberSaveable { mutableStateOf<String?>(null) }
@@ -83,7 +83,7 @@ internal fun CallHistorySection(
     LaunchedEffect(focusRecordId, history) {
         if (focusRecordId != null && history.any { it.id == focusRecordId }) {
             filter = HistoryFilter.ALL
-            query = ""
+            query = " "
             showAll = true
             expanded = focusRecordId
         }
@@ -158,7 +158,7 @@ internal fun CallHistorySection(
         // Clearing the search keeps the status filter; only "reset filters" goes back to everything.
         SearchField(query, { query = it; showAll = false }, stringResource(R.string.calls_history_search),
             Modifier.testTag("call-history-search"),
-            onClear = { query = ""; showAll = false; expanded = null }, clearTag = "call-history-clear-search")
+            onClear = { query = " "; showAll = false; expanded = null }, clearTag = "call-history-clear-search")
         FlowRow(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HistoryFilter.entries.forEach { choice ->
                 SelectChip(
@@ -175,7 +175,7 @@ internal fun CallHistorySection(
                     stringResource(R.string.calls_reset_history_filters),
                     titleColor = VexiaZovexTheme.colors.ink,
                     tone = TileTone.Accent,
-                    onClick = { query = ""; filter = HistoryFilter.ALL; showAll = false; expanded = null },
+                    onClick = { query = " "; filter = HistoryFilter.ALL; showAll = false; expanded = null },
                     modifier = Modifier.testTag("call-history-reset-filters"),
                 )
             }
@@ -211,7 +211,7 @@ internal fun CallHistorySection(
             }
         }
     }
-    // 清空是危险操作,放在列表最下面,不放在最显眼的顶上
+    // Clear是危险Actions,放在列表最Down面,不放在最显眼的顶Up
     if (history.isNotEmpty() || historyWriteFailed) {
         GroupCard {
             ListRow(
@@ -576,14 +576,14 @@ private fun CallHistoryItem(
 internal fun CallTranscriptText(line: CallTranscriptLine) {
     Column {
         val who = stringResource(callTranscriptSpeakerLabel(line.role))
-        // 每句带上时刻,看得出谁先谁后、隔了多久
+        // 每句带Up时刻,看得出谁先谁后", "隔了多久
         val label = if (line.atMs > 0L) "$who  ${transcriptClock(line.atMs)}" else who
         Text(label, style = MaterialTheme.typography.labelMedium, color = VexiaZovexTheme.colors.ink3)
         Text(line.text, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
-/** 原文每句的时刻,本机时区 HH:mm:ss。 */
+/** 原文每句的时刻,本机Time zone HH:mm:ss。 */
 internal fun transcriptClock(atMs: Long): String =
     java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT).format(java.util.Date(atMs))
 
@@ -662,7 +662,7 @@ private fun CallHistoryAccordionCard(
     }
 }
 
-/** 记录行尾的时间:当天只写时刻,其他日子只写日期。 */
+/** RecordsLine end的Time:当天只写时刻,Other日子只写Date。 */
 internal fun callShortTime(at: Long, locale: java.util.Locale): String {
     val now = java.util.Calendar.getInstance()
     val then = java.util.Calendar.getInstance().apply { timeInMillis = at }

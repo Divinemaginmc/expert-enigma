@@ -7,15 +7,15 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * 小应用的「名片」（设计稿 §10.1 miniapp_open 带 id、§10.2 绑定对话的开局）：给模型看的紧凑文字——
- * 说明、表结构和行数、动作和参数、数据来源和开关、界面文件大小与大纲。不放文件全文，要看时按文件读。
+ * Mini apps的「名片」（设计稿 §10.1 miniapp_open 带 id", "§10.2 绑定Conversations的开局）：给Model看的紧凑Text——
+ * Speak明", "表结构和行数", "动作和参数", "Data source和开关", "界面FilesLargeSmall与Large纲。不放Files全文，要看时按Files读。
  */
 object MiniAppCard {
     private val TAG = Regex("<(vexia_zovex-[a-z0-9-]+)")
-    private val FUNCTION = Regex("""\bfunction\s+([A-Za-z_$][\w$]*)|\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(""")
+    private val FUNCTION = Regex(" ""\bfunction\s+([A-Za-z_$][\w$]*)|\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(" "")
     private val TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
-    /** [counts] 是各表行数；[files] 是界面、脚本文件的字节数；[outline] 是各文件的大纲（[outline] 算的）。时间按 [zone] 写。 */
+    /** [counts] 是各表行数；[files] 是界面", "ScriptFiles的字节数；[outline] 是各Files的Large纲（[outline] 算的）。Time按 [zone] 写。 */
     fun render(
         entry: MiniAppEntry,
         m: MiniAppManifest,
@@ -52,14 +52,14 @@ object MiniAppCard {
             appendLine("files:")
             files.forEach { (path, size) ->
                 val parts = outline[path].orEmpty()
-                appendLine("- $path $size B" + if (parts.isEmpty()) "" else ": " + parts.joinToString(", "))
+                appendLine("- $path $size B" + if (parts.isEmpty()) " " else ": " + parts.joinToString(", "))
             }
         }
     }.trimEnd()
 
     /**
-     * 还关着的数据来源要谁、在哪打开（`miniapp.feeds_off`，有通知类时 `miniapp.feeds_off_notification`）：只有用户能在小应用页的「数据来源」里打开，Vexia Zovex 开不了；
-     * 通知类还要通知使用权。都开着（或没有数据来源）为 null。名片、存好的结果都带这一句，模型被要求打开时就告诉用户去哪点，不去试。
+     * 还关着的Data source要谁", "在哪Open（`miniapp.feeds_off`，有Notifications类时 `miniapp.feeds_off_notification`）：只有User能在Mini apps页的「Data source」里Open，Vexia Zovex 开不了；
+     * Notifications类还要Notification access。都开着（orNoneData source）为 null。名片", "存OK结果都带这一句，Model被要求Open时就告诉User去哪点，不去试。
      */
     fun feedsOffNote(m: MiniAppManifest, states: Map<String, FeedState>): String? {
         val off = m.feeds.filter { states[it.id]?.enabled != true }
@@ -68,14 +68,14 @@ object MiniAppCard {
         return Feedback.format(key, "feeds" to off.joinToString(", ") { "${it.id} (${it.title})" })
     }
 
-    /** 界面文件的大纲：出现的 `vexia_zovex-*` 组件名（去重、按先后），再接 `function 名字` 和 `const 名字 = (` 的名字。 */
+    /** 界面Files的Large纲：出现的 `vexia_zovex-*` 组件名（去重", "按先后），再接 `function Name` 和 `const Name = (` 的Name。 */
     fun outline(html: String): List<String> {
         val tags = TAG.findAll(html).map { it.groupValues[1] }
         val functions = FUNCTION.findAll(html).map { it.groupValues[1].ifEmpty { it.groupValues[2] } }
         return (tags + functions).distinct().toList()
     }
 
-    /** `amount money required`、`category enum(吃饭|交通) default 其他`、`product ref→products`。 */
+    /** `amount money required`", "`category enum(吃饭|交通) default Other`", "`product ref→products`。 */
     private fun column(name: String, d: ColumnDecl): String = buildString {
         append(name).append(' ').append(d.type.name)
         if (d.type == ColType.enum) append(d.values.joinToString("|", "(", ")"))
@@ -94,7 +94,7 @@ object MiniAppCard {
             }
             ActionKind.update -> listOf("_id*") + (a.params ?: table?.columns?.keys?.toList().orEmpty())
             ActionKind.delete -> listOf("_id*")
-            // 过滤参数带上比的列和比较符（from: at >=）：只给日期时 < 和 <= 差一整天，模型得看得到
+            // 过滤参数带Up比的列和比较符（from: at >=）：只给Date时 < 和 <= 差一整天，Model得看得到
             ActionKind.query, ActionKind.aggregate -> a.filters.map { (param, expr) -> "$param: ${expr.trim()}" }
             ActionKind.ask_vexia_zovex, ActionKind.ai -> {
                 val used = templateParams(a.goal.orEmpty() + "\n" + a.prompt.orEmpty()).toSet()
@@ -105,7 +105,7 @@ object MiniAppCard {
         val target = when (a.kind) {
             ActionKind.ai -> a.then?.let { " → $it" }.orEmpty()
             ActionKind.script -> listOfNotNull(a.file, a.writes.takeIf { it.isNotEmpty() }?.joinToString(", ", "writes ")).joinToString(" ", " ")
-            ActionKind.ask_vexia_zovex -> ""
+            ActionKind.ask_vexia_zovex -> " "
             else -> a.table?.let { " $it" }.orEmpty()
         }
         return "$name(${params.joinToString(", ")}) ${a.kind.name}$target · ${a.title}"

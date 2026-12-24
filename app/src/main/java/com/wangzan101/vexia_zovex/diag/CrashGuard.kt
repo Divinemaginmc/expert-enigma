@@ -7,9 +7,9 @@ import android.os.Build
 import java.io.File
 
 /**
- * 进程一起来就装上:全局没接住的异常写进 [CrashRecords](再交给原来的 handler,系统照常弹窗、结束进程);
- * Android 11+ 读系统记下的上次退出原因,把 ANR、native 崩溃、低内存被杀补进同一份记录;
- * 崩溃时顺带把环形日志([VexiaZovexLog])落盘。然后数一下最近是不是连着崩([crashLoop]),启动时据此跳过自动拉起的后台活。
+ * 进程一起来就装Up:全局没接住的异常写进 [CrashRecords](再交给原来的 handler,系统照常弹窗", "Until进程);
+ * Android 11+ 读系统Remember的Up次退出原因,把 ANR", "native 崩溃", "Low内存被杀补进同一份Records;
+ * 崩溃时顺带把环形日志([VexiaZovexLog])落盘。然后数一DownRecent是不是连着崩([crashLoop]),启动时据此SkippedAutomatic拉起的Background活。
  */
 object CrashGuard {
     private const val TAG = "VexiaZovexCrash"
@@ -18,7 +18,7 @@ object CrashGuard {
 
     @Volatile private var records: CrashRecords? = null
 
-    /** 这次进程起来时最近 10 分钟里已经连着崩了好几次。 */
+    /** 这次进程起来时Recent 10 分钟里已经连着崩了OK几次。 */
     @Volatile var crashLoop: Boolean = false
         private set
 

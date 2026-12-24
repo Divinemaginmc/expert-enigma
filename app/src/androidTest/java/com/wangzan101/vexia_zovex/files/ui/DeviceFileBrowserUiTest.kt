@@ -42,7 +42,7 @@ class DeviceFileBrowserUiTest {
 
         override suspend fun list(path: String?, cursor: String?, limit: Int): DeviceFilePage = when (path) {
             null -> if (!granted) DeviceFilePage(emptyList()) else DeviceFilePage(
-                listOf(DeviceFileEntry("Download", "/folders/docs", isDirectory = true, description = "下载目录")),
+                listOf(DeviceFileEntry("Download", "/folders/docs", isDirectory = true, description = "DownloadDirectory")),
             )
             "/folders/docs" -> DeviceFilePage(
                 listOf(
@@ -84,7 +84,7 @@ class DeviceFileBrowserUiTest {
                 DeviceFileBrowserDialog(
                     files = files,
                     manageFolders = { back ->
-                        VexiaZovexButton("切换授权", onClick = {
+                        VexiaZovexButton("切UseGrant", onClick = {
                             files.granted = !files.granted
                             back()
                         })
@@ -95,19 +95,19 @@ class DeviceFileBrowserUiTest {
             }
         }
         fun toggleGrant() {
-            compose.onNodeWithText("管理文件夹").performClick()
-            compose.onNodeWithText("切换授权").performClick()
+            compose.onNodeWithText("Manage folders").performClick()
+            compose.onNodeWithText("切UseGrant").performClick()
         }
-        compose.onNodeWithText("管理文件夹").performClick()
-        compose.onNodeWithText("切换授权").assertIsDisplayed()
+        compose.onNodeWithText("Manage folders").performClick()
+        compose.onNodeWithText("切UseGrant").assertIsDisplayed()
         Espresso.pressBack()
         toggleGrant()
         assertFalse(closed)
         compose.onNodeWithText("Download").performClick()
-        compose.onNodeWithText("管理文件夹").assertDoesNotExist()
+        compose.onNodeWithText("Manage folders").assertDoesNotExist()
         compose.onNodeWithText("notes.txt").performClick()
         compose.onNodeWithText("128 B · ", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("已授权的文件夹").performClick()
+        compose.onNodeWithText("Authorized folders").performClick()
         compose.onNodeWithTag("device-browser-add").assertIsEnabled()
         toggleGrant()
         compose.onNodeWithText("Download").assertDoesNotExist()
@@ -146,7 +146,7 @@ class DeviceFileBrowserUiTest {
         compose.waitForIdle()
 
         compose.onNodeWithText("Download").assertIsDisplayed()
-        compose.onNodeWithText("下载目录").assertIsDisplayed()
+        compose.onNodeWithText("DownloadDirectory").assertIsDisplayed()
         compose.onNodeWithTag("device-browser-add").assertIsNotEnabled()
 
         // Drill down 3 levels and verify the current directory name is visible in breadcrumbs
@@ -163,7 +163,7 @@ class DeviceFileBrowserUiTest {
         compose.onNodeWithText("report.pdf").performClick()
         compose.onNodeWithText("2 KB").assertIsDisplayed()
         compose.onNodeWithTag("device-browser-add").assertIsEnabled()
-        compose.onNodeWithText("添加已选文件（2）").assertIsDisplayed()
+        compose.onNodeWithText("Add已Choose file（2）").assertIsDisplayed()
 
         // Jump back via breadcrumb to Download and test search + truncation banner
         compose.onNode(hasText("Download") and hasAnyAncestor(hasTestTag("device-browser-breadcrumbs")))
@@ -193,10 +193,10 @@ class DeviceFileBrowserUiTest {
         compose.onNodeWithText("notes.txt").assertIsDisplayed()
         compose.onNodeWithText("Work").performClick()
         compose.onNodeWithText("VeryDeepFolderName").assertIsDisplayed()
-        compose.onNodeWithContentDescription("返回").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("notes.txt").assertIsDisplayed()
         Espresso.pressBack()
-        compose.onNodeWithText("下载目录").assertIsDisplayed()
+        compose.onNodeWithText("DownloadDirectory").assertIsDisplayed()
         assertFalse(closed)
 
         // Confirm selection

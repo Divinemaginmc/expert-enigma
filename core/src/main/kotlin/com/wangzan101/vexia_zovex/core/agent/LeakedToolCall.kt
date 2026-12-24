@@ -1,14 +1,14 @@
 package com.wangzan101.vexia_zovex.core.agent
 
 /**
- * 回复正文里漏出来的工具调用:有的推理服务偶尔没把模型的工具调用解析出来,调用原样当文字回来了。
- * 这样的回复不是回答,不能交给用户。
+ * Reply正文里漏出来的Tool calling:有的ReasoningServer偶尔没把Model的Tool calling解析出来,Calls原样当Text回来了。
+ * 这样的Reply不是Answer,不能交给User。
  *
- * 只认常见的工具调用标记,而且标记后面要出现 Vexia Zovex 的某个工具名(整词):回答里讲这些格式本身不算。
- * 只判断,不解析也不执行文字里的调用。
+ * 只认常见的Tool callingMark,而且Mark后面要出现 Vexia Zovex 的某个Tools名(整词):Answer里讲这些Format本身不算。
+ * 只判断,不解析也不执行Text里的Calls。
  */
 internal object LeakedToolCall {
-    /** 模型写工具调用时常用的标记。 */
+    /** Model写Tool calling时常用的Mark。 */
     private val MARKERS = listOf(
         "<tool_call>", "<function=",
         "<|python_tag|>",
@@ -18,8 +18,8 @@ internal object LeakedToolCall {
     )
 
     /**
-     * [text] 里漏出了对 [toolNames] 中某个工具的调用时返回那个工具名;没有为 null。
-     * 只看第一个调用标记之后出现的工具名,取最靠前的那个:标记前面的话里出现 wait、find 这类和工具同名的词不算。
+     * [text] 里漏出了对 [toolNames] Medium某个Tools的调Time takenBack那个Tools名;None为 null。
+     * 只看第一个CallsMark之后出现的Tools名,取最靠前的那个:Mark前面的话里出现 wait", "find 这类和Tools同名的词不算。
      */
     fun find(text: String, toolNames: Collection<String>): String? {
         val start = MARKERS.mapNotNull { m -> text.indexOf(m).takeIf { it >= 0 } }.minOrNull() ?: return null

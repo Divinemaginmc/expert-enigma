@@ -21,13 +21,13 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 
 /**
- * 把「Vexia Zovex 被杀后要不要拉起来」([RestoreWish])交给内置助手:胶囊模式、有没有任务在跑、「替我打开无障碍」、
- * 系统列表里有没有 Vexia Zovex 的无障碍服务,任一变了、或换了助手,就经 [IVexiaZovexShell.setRestoreWish] 再交一次。
- * 助手读不到 Vexia Zovex 的设置,Vexia Zovex 死后只按最后交到的这一份行事。
+ * 把「Vexia Zovex 被杀后要不要拉起来」([RestoreWish])交给Built-in helper:胶囊模式", "有None任务在跑", "「替我Turn on accessibility」", "
+ * 系统列表里有None Vexia Zovex 的Accessibility service,任一变了", "orUse了助手,就经 [IVexiaZovexShell.setRestoreWish] 再交一次。
+ * 助手读不到 Vexia Zovex 的Settings,Vexia Zovex 死后只按Last交到的这一份行事。
  */
 class RestoreWishSync(
     private val hub: HelperHub,
-    /** 胶囊设成了一直显示。 */
+    /** 胶囊设成了Always。 */
     private val capsuleAlways: Flow<Boolean>,
     private val taskRunning: Flow<Boolean>,
     private val consent: Flow<RecoveryConsent>,
@@ -43,8 +43,8 @@ class RestoreWishSync(
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start() {
         var lastOn: Boolean? = null
-        // 列表里没了 Vexia Zovex 的服务要过一会儿才交出去:进程被强行停止时系统会先拿掉它,不能让这一下把心愿改掉;
-        // 一直没有(用户在系统设置里关掉了)才不替他写回
+        // 列表里没了 Vexia Zovex 的Server要过一会儿才交出去:进程被强行Stop时系统会先拿掉它,不能让这一Down把心愿Change掉;
+        // 一直None(User在系统Settings里关掉了)才不替他写回
         val accessibilityOn = accessibility.map { it.enabled }.distinctUntilChanged().mapLatest { on ->
             if (!on && lastOn == true) delay(OFF_SETTLE_MS)
             lastOn = on

@@ -10,12 +10,12 @@ import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 
-/** 运行真实 Python CLI,连真实 Kotlin HTTP 服务。与纯 JVM 测试分开由 :core:cliTest 运行。 */
+/** 运行真实 Python CLI,连真实 Kotlin HTTP Server。与纯 JVM Test分开由 :core:cliTest 运行。 */
 class RemoteCliContractTest {
     @Test fun realCliCompletesLifecycleOverThePlainApiOnly() {
         val tasks = FakeRemoteTasks()
         val host = RemoteHost(tasks, { "contract-test-token" }, 0, false, "test", protocol = McpEndpoint)
-        // 自己起监听、记下 CLI 请求过的路径,核对它一次也没走 MCP。
+        // 自己起监Listen", "Remember CLI 请求过的路径,核对它一次也没走 MCP。
         val paths = java.util.Collections.synchronizedList(mutableListOf<String>())
         val server = MiniHttpServer(RemoteHost.bindAddress(false, 0), { req -> paths += req.path; host.handle(req) })
         val directory = Files.createTempDirectory("vexia_zovex-cli-contract").toFile()
@@ -41,14 +41,14 @@ class RemoteCliContractTest {
             }
             assertTrue(cli("connect")["connected"]!!.jsonPrimitive.boolean)
             assertEquals("unverified", cli("doctor")["model_configuration"]!!.jsonPrimitive.content)
-            val goal = "查询版本\n保留引号 \"与\" emoji 👋"
+            val goal = "查询Versions\n保留引号 \"与\" emoji 👋"
             val requestId = java.util.UUID.randomUUID().toString()
             val run = cli("task", "run", "--goal", goal, "--request-id", requestId)
             val id = run["task_id"]!!.jsonPrimitive.content
             assertEquals(requestId, id)
             assertEquals(goal, tasks.get(id)!!.goal)
             assertEquals(1, cli("task", "list")["tasks"]!!.jsonArray.size)
-            // 翻页:第一页带 next_before,用它取下一页,两页合起来是全部任务、不重不漏
+            // 翻页:第一页带 next_before,用它取Down一页,两页合起来是All任务", "不重不漏
             val other = cli("task", "run", "--goal", "第二个任务")["task_id"]!!.jsonPrimitive.content
             val first = cli("task", "list", "--limit", "1")
             val cursor = first["next_before"]!!.jsonPrimitive.content
@@ -58,11 +58,11 @@ class RemoteCliContractTest {
                 .map { it.jsonObject["task_id"]!!.jsonPrimitive.content }.toSet())
             tasks.tasks.remove(other)
             tasks.set(id, TaskState.Running(1, "working"))
-            val steer = cli("task", "steer", id, "--text", "只读今天\n不要发送 👋")
+            val steer = cli("task", "steer", id, "--text", "Read onlyToday\n不要Send 👋")
             assertTrue(steer["accepted"]!!.jsonPrimitive.boolean)
             assertEquals(id, steer["task_id"]!!.jsonPrimitive.content)
             val messageId = steer["message_id"]!!.jsonPrimitive.content
-            assertEquals(listOf(id to "只读今天\n不要发送 👋"), tasks.steered)
+            assertEquals(listOf(id to "Read onlyToday\n不要Send 👋"), tasks.steered)
             assertEquals(messageId, cli("task", "status", id)["steers"]!!.jsonArray.single().jsonObject["message_id"]!!.jsonPrimitive.content)
             assertEquals(1, tasks.tasks.size)
             assertEquals("running", cli("task", "wait", id, "--timeout", "1")["status"]!!.jsonPrimitive.content)
@@ -96,8 +96,8 @@ class RemoteCliContractTest {
     }
 
     /**
-     * 客户端只认终态和要人处理两类,别的状态(包括以后新加的)一律当进行中。这里钉住手机会报的全集:
-     * 加新状态时这条会红,提醒先想清楚它是不是终态或要人处理,是就同步各客户端的两个集合。
+     * 客户端只认终态和要人处理两类,别的Status(Package括以后New加的)一律当Running。这里钉住Phone会报的全集:
+     * 加NewStatus时这条会红,提醒先Think清楚它是不是终态or要人处理,是就同步各客户端的两个集合。
      */
     @Test fun clientsHardcodeOnlyTerminalAndHandoffStatuses() {
         val all = RemoteStatus::class.java.declaredFields

@@ -15,7 +15,7 @@ class HelperRestoreTest {
     fun wishFollowsCapsuleModeTasksAndAccessibility() {
         assertTrue(RestoreWish.of(capsuleAlways = true, taskRunning = false, accessibilityWanted = true, accessibilityOn = false).revive)
         assertTrue(RestoreWish.of(capsuleAlways = false, taskRunning = true, accessibilityWanted = true, accessibilityOn = false).revive)
-        // 无障碍还开着:异常死亡后也要回来并恢复授权,不能只在常驻胶囊或有任务时才修
+        // None障碍还开着:异常死亡后也要回来并RestoreGrant,不能只在常驻胶囊or有任务时才修
         val accessibility = RestoreWish.of(capsuleAlways = false, taskRunning = false, accessibilityWanted = true, accessibilityOn = true)
         assertTrue(accessibility.revive)
         assertTrue(accessibility.accessibility)
@@ -25,9 +25,9 @@ class HelperRestoreTest {
     @Test
     fun accessibilityOnlyWhenWantedAndOn() {
         assertTrue(RestoreWish.of(true, false, accessibilityWanted = true, accessibilityOn = true).accessibility)
-        // 用户在 Vexia Zovex 里关掉了替我打开无障碍
+        // User在 Vexia Zovex 里关掉了替我Turn on accessibility
         assertFalse(RestoreWish.of(true, false, accessibilityWanted = false, accessibilityOn = true).accessibility)
-        // 用户趁 Vexia Zovex 活着在系统设置里关掉了
+        // User趁 Vexia Zovex 活着在系统Settings里关掉了
         assertFalse(RestoreWish.of(true, false, accessibilityWanted = true, accessibilityOn = false).accessibility)
     }
 
@@ -46,13 +46,13 @@ class HelperRestoreTest {
         val sender = RestoreWishSender<String> { s, w -> sent += s to w; true }
         val a = "helper-a"
         sender.update(null, yes)
-        assertTrue("没有助手就不交", sent.isEmpty())
+        assertTrue("None助手就不交", sent.isEmpty())
         sender.update(a, yes)
         sender.update(a, yes)
         assertEquals(listOf(a to yes), sent)
         sender.update(a, RestoreWish.NONE)
         assertEquals(a to RestoreWish.NONE, sent.last())
-        // 助手换了一个(新的 Binder):再交一次,哪怕心愿没变
+        // 助手Use了一个(New的 Binder):再交一次,哪怕心愿没变
         val b = String(charArrayOf('h'))
         sender.update(b, RestoreWish.NONE)
         assertEquals(3, sent.size)
@@ -71,15 +71,15 @@ class HelperRestoreTest {
         ok = true
         sender.update("h", yes)
         sender.update("h", yes)
-        assertEquals("失败的不算交过,下次再交;交到了就不重复", 2, calls)
+        assertEquals("Error的不算交过,Down次再交;交到了就不重复", 2, calls)
     }
 
     @Test
     fun policyDoesNotRestoreForceStopButRecoversAfterManualLaunch() {
         val p = HelperRestorePolicy()
         assertEquals(HelperRestorePolicy.Decision.ForceStopped, p.decide(yes, appBack = false, now = 1_000, forceStopped = true))
-        assertTrue("强停不消耗异常恢复次数", p.report(1_000).empty)
-        // 手动打开会由系统清掉 stopped 标记;之后再次发生异常死亡,正常恢复仍然可用
+        assertTrue("强停不消耗异常Restore次数", p.report(1_000).empty)
+        // 手动Open会由系统清掉 stopped Mark;之后再次发生异常死亡,WorksRestore仍然Ready
         assertEquals(HelperRestorePolicy.Decision.Restore, p.decide(yes, appBack = false, now = 2_000, forceStopped = false))
     }
 
@@ -97,7 +97,7 @@ class HelperRestoreTest {
     fun policyBacksOffWithinWindowThenAllowsAgain() {
         val p = HelperRestorePolicy(maxAttempts = 3, windowMs = 600_000)
         repeat(3) { assertEquals(HelperRestorePolicy.Decision.Restore, p.decide(yes, false, now = 10_000L + it * 30_000)) }
-        // 拉起来又马上死:窗口内第四次不拉
+        // 拉起来又马Up死:窗口内第四次不拉
         assertEquals(HelperRestorePolicy.Decision.BackedOff, p.decide(yes, false, now = 100_000))
         assertEquals(HelperRestoreReport(70_000, 3, 100_000), p.report(100_000))
         // 第一次滑出窗口后又能拉一次
@@ -137,11 +137,11 @@ class HelperRestoreTest {
         val unbound = A11yObservation(enabled = true, connected = false)
         val fine = A11yObservation(enabled = true, connected = true)
         assertEquals(A11yLoss.Removed, A11yStartCheck.loss(removed, connectedSoon = false, expected = true))
-        // 起来时被拿掉,随后修好了:照样记一次被拿掉
+        // 起来时被拿掉,随后修OK了:照样记一次被拿掉
         assertEquals(A11yLoss.Removed, A11yStartCheck.loss(removed, connectedSoon = true, expected = true))
         assertEquals(A11yLoss.Unbound, A11yStartCheck.loss(unbound, connectedSoon = false, expected = true))
-        assertNull("几秒内系统自己绑上了", A11yStartCheck.loss(unbound, connectedSoon = true, expected = true))
+        assertNull("几秒内系统自己绑Up了", A11yStartCheck.loss(unbound, connectedSoon = true, expected = true))
         assertNull(A11yStartCheck.loss(fine, connectedSoon = true, expected = true))
-        assertNull("从没连上过(还没设置)不算", A11yStartCheck.loss(removed, connectedSoon = false, expected = false))
+        assertNull("从没连Up过(还没Settings)不算", A11yStartCheck.loss(removed, connectedSoon = false, expected = false))
     }
 }

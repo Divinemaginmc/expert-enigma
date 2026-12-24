@@ -108,9 +108,9 @@ class AppAccessScreenPortTest {
         denied("app_blocked") { screen.awaitAppFree("bank", null, 1_000) }
     }
 
-    // ---------- 每个端口成员都过这道边界 ----------
+    // ---------- 每个PortMembers都过这道边界 ----------
 
-    /** 端口的每个成员都在边界里显式转交给里面的端口:漏写的会落到接口的默认实现上,到不了里面。 */
+    /** Port的每个Members都在边界里显式转交给里面的Port:漏写的会落到API type的Default实现Up,到不了里面。 */
     @Test fun everyPortMemberIsForwardedExplicitly() {
         val reached = mutableSetOf<String>()
         val screen = AppAccessScreenPort(recordingPort(reached), AppAccessPolicy.ALLOW, packages = { listOf("bank") })
@@ -121,7 +121,7 @@ class AppAccessScreenPortTest {
         }
     }
 
-    /** 禁用的 App 在前台时,除了明说不碰 App 界面的那几个,端口的每个成员都被拒绝;新加的成员默认算在要检查的里面。 */
+    /** 禁用的 App 在前台时,除了明Speak不碰 App 界面的那几个,Port的每个Members都Rejected;New加的MembersDefault算在要检查的里面。 */
     @Test fun everyPortMemberExceptPassThroughIsChecked() {
         val screen = AppAccessScreenPort(recordingPort(mutableSetOf()), blocked(), packages = { listOf("bank") })
         for (m in portMembers()) {
@@ -133,7 +133,7 @@ class AppAccessScreenPortTest {
 
     private fun portMembers(): List<Method> = ScreenPort::class.java.methods.filter { it.name !in OWN }
 
-    /** 什么都只记下名字的端口;读屏给一屏前台是 bank 的。 */
+    /** 什么都只RememberName的Port;Reading the screen给一屏前台是 bank 的。 */
     private fun recordingPort(reached: MutableSet<String>): ScreenPort =
         Proxy.newProxyInstance(ScreenPort::class.java.classLoader, arrayOf(ScreenPort::class.java)) { _, m, _ ->
             reached += m.name
@@ -144,7 +144,7 @@ class AppAccessScreenPortTest {
             }
         } as ScreenPort
 
-    /** 按参数类型给样例值调一次(挂起函数最后一个参数是续体,这里的调用都不会真挂起);抛出的异常原样抛出。 */
+    /** 按参数类型给样例Value调一次(Suspend函数Last一个参数是续体,这里的Calls都不会真Suspend);抛出的异常原样抛出。 */
     private fun invoke(screen: ScreenPort, m: Method) {
         val args = m.parameterTypes.map { t ->
             when (t) {
@@ -152,7 +152,7 @@ class AppAccessScreenPortTest {
                 Long::class.javaPrimitiveType -> 0L
                 Double::class.javaPrimitiveType -> 0.0
                 Boolean::class.javaPrimitiveType -> false
-                String::class.java -> ""
+                String::class.java -> " "
                 Int::class.javaObjectType -> null
                 List::class.java -> emptyList<Any>()
                 Set::class.java -> emptySet<Any>()
@@ -251,16 +251,16 @@ class AppAccessScreenPortTest {
     }
 
     private companion object {
-        /** 边界自己的成员。 */
+        /** 边界自己的Members。 */
         val OWN = setOf("getAppAccess", "checkAppAccess")
 
-        /** 不碰任何 App 界面、原样转交的成员;按目标挑 App 的系统动作由端口自己看名单。加进来要说得出为什么。 */
+        /** 不碰任何 App 界面", "原样转交的Members;按目标挑 App 的系统动作由Port自己看名单。加进来要Speak得出为什么。 */
         val PASS_THROUGH = setOf("systemAction", "systemCommand", "bulkCalendarInsert", "listApps", "otherProfiles", "appCopies", "getAfterTask", "getCanShareAudio", "getCanShareImage", "getCanShareVideo",
-            // 只是「界面变了」的信号,不带内容
+            // 只是「界面变了」的信号,Don’t sendContent
             "uiChanges",
-            // 只把已接手的 App 挪回用户屏,不读也不点
+            // 只把Added手的 App 挪回User屏,不读也不点
             "presentToUser",
-            // 记住的跳过按钮 id,只是本机的小表,不碰界面
+            // 记住的Skipped按钮 id,只是本机的Small表,不碰界面
             "getSplashMemory")
     }
 }

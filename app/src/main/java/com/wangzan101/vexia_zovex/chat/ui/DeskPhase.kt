@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.frontdesk.DeskTaskPhase
 import com.wangzan101.vexia_zovex.core.frontdesk.DeskTaskView
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 
-/** 一个阶段的画法:小胶囊里的字、字色、胶囊底色,列表和小标签里的圆点颜色。 */
+/** 一个阶段的画法:Small胶囊里的字", "字色", "胶囊底色,列表和Small标签里的圆点颜色。 */
 internal data class DeskPhaseStyle(val label: String, val fg: Color, val bg: Color, val dot: Color)
 
 @Composable
@@ -30,6 +30,6 @@ internal fun deskPhaseStyle(phase: DeskTaskPhase, position: Int? = null): DeskPh
     }
 }
 
-/** 还算「在办」的阶段:在做、排队、要你处理。 */
+/** 还算「On it」的阶段:在做", "Queue", "Needs you。 */
 internal val DeskTaskView.inProgress: Boolean
     get() = state == DeskTaskPhase.Running || state == DeskTaskPhase.Queued || state == DeskTaskPhase.NeedsYou

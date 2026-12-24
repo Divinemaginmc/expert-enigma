@@ -7,27 +7,27 @@ import android.provider.CalendarContract
 import com.wangzan101.vexia_zovex.core.screen.uistate.SystemAction
 
 /**
- * 系统动作用的安卓标准 intent:设闹钟、计时器、打开闹钟列表(AlarmClock),打开预填好的新日程(CalendarContract 的插入页)。
- * 先写成与安卓无关的 [Spec](单测直接比),再换成 [Intent]。内置助手只放行这几种([allowed]),不替 Vexia Zovex 启动任意的 intent。
+ * 系统动作用的安卓Standard intent:Set alarm", "计时器", "Open闹钟列表(AlarmClock),Open预填OKNew日程(CalendarContract 的Insert页)。
+ * 先写成与安卓None关的 [Spec](单测直接比),再Use成 [Intent]。Built-in helper只放行这几种([allowed]),不替 Vexia Zovex 启动任意的 intent。
  */
 object SystemIntents {
-    /** 日程插入页按类型匹配:直接写明类型,不靠日历提供方去查(查它要日历的可见性)。 */
+    /** 日程Insert页按类型匹配:直接写明类型,不靠日历提供方去查(查它要日历的可见性)。 */
     const val EVENTS_TYPE = "vnd.android.cursor.dir/event"
     const val EVENTS_URI = "content://${CalendarContract.AUTHORITY}/events"
 
-    /** Vexia Zovex 的兼容性自检页:内置助手认出这个组件后以 shell 身份直接开到 Vexia Zovex 的屏上,不按 [allowed] 走。 */
+    /** Vexia Zovex 的Compatibility self-check页:Built-in helper认出这个组件后以 shell 身份直接开到 Vexia Zovex 的屏Up,不按 [allowed] 走。 */
     const val OWN_PAGE_CLASS = "com.wangzan101.vexia_zovex.selfcheck.SelfCheckTargetActivity"
 
-    /** Vexia Zovex 的主界面:能力层按组件名打开它,不引用界面层的类。 */
+    /** Vexia Zovex 的主界面:Capabilities层按组件名Open它,不Quoted界面层的类。 */
     const val MAIN_PAGE_CLASS = "com.wangzan101.vexia_zovex.ui.MainActivity"
 
     /** 能接这个 intent 的一个页面;[system] 是系统自带的 App。 */
     data class Handler(val packageName: String, val className: String, val system: Boolean)
 
     /**
-     * 交给哪一个:只有一个就是它;用户设过默认的([defaultPackage],系统按默认解析出来的包,不是选择器)用默认的;
-     * 否则先挑系统自带的,再按先后。直接指定到那个页面:悄悄设好的动作不该在 Vexia Zovex 的屏上留一个「用哪一个」的选择框。
-     * 没有为 null(不支持,模型退回去操作界面)。
+     * 交给哪一个:只有一个就是它;User设过Default的([defaultPackage],系统按Default解析出来的Package,不是Choose器)用Default的;
+     * 否则先挑系统自带的,再按先后。直接指定到那个页面:悄悄设OK动作不该在 Vexia Zovex 的屏Up留一个「用哪一个」的Choose框。
+     * None为 null(Not supported,Model退回去Actions界面)。
      */
     fun choose(handlers: List<Handler>, defaultPackage: String?): Handler? =
         handlers.singleOrNull()
@@ -35,14 +35,14 @@ object SystemIntents {
             ?: handlers.firstOrNull { it.system }
             ?: handlers.firstOrNull()
 
-    /** 一个 intent 的内容:动作、数据和类型、附加值(只有 Int、Long、Boolean、String、整数列表)。 */
+    /** 一个 intent 的Content:动作", "Data和类型", "附加Value(只有 Int", "Long", "Boolean", "String", "整数列表)。 */
     data class Spec(val action: String, val data: String? = null, val type: String? = null, val extras: Map<String, Any> = emptyMap())
 
     fun spec(a: SystemAction): Spec = when (a) {
         is SystemAction.SetAlarm -> Spec(AlarmClock.ACTION_SET_ALARM, extras = buildMap {
             put(AlarmClock.EXTRA_HOUR, a.hour)
             put(AlarmClock.EXTRA_MINUTES, a.minute)
-            // 不开时钟的界面:直接设好
+            // 不开时钟的界面:直接设OK
             put(AlarmClock.EXTRA_SKIP_UI, true)
             a.label?.let { put(AlarmClock.EXTRA_MESSAGE, it) }
             if (a.days.isNotEmpty()) put(AlarmClock.EXTRA_DAYS, ArrayList(a.days))
@@ -64,7 +64,7 @@ object SystemIntents {
         })
     }
 
-    /** 内置助手只替 Vexia Zovex 启动这几种:动作在表里,插入的只能是日程。 */
+    /** Built-in helper只替 Vexia Zovex 启动这几种:动作在表里,Insert的只能是日程。 */
     fun allowed(action: String?, data: String?): Boolean = when (action) {
         AlarmClock.ACTION_SET_ALARM, AlarmClock.ACTION_SET_TIMER, AlarmClock.ACTION_SHOW_ALARMS -> data == null
         Intent.ACTION_INSERT -> data == EVENTS_URI

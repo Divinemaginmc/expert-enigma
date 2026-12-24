@@ -13,49 +13,49 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * 文字控制帧 + 二进制 PCM 音频的流式识别(自建 Fun-ASR、百炼实时识别)。
- * 各家只在 [LiveAsrProtocol] 里不同:开场发什么、收尾发什么、怎么读服务端的消息;连接、上传、等终结果在 [StreamingAsrSession]。
+ * Text控制帧 + 二进制 PCM Audio的流式Speech input(Self-hosted Fun-ASR", "百炼RealtimeSpeech input)。
+ * 各家只在 [LiveAsrProtocol] 里不同:开场发什么", "收尾发什么", "怎么读Server端的Messages;Connection", "Up传", "等终结果在 [StreamingAsrSession]。
  */
 internal interface LiveAsrProtocol {
-    /** 连上后先发的文字消息;发完等 [LiveAsrUpdate.Started] 才开始送音频。 */
+    /** 连Up后先发的TextMessages;发完等 [LiveAsrUpdate.Started] 才From送Audio。 */
     fun opening(): List<String>
 
-    /** 录音结束、最后一包音频送完后发的文字消息;之后等 [LiveAsrUpdate.Ended]。 */
+    /** 录音Until", "Last一PackageAudio送完后发的TextMessages;之后等 [LiveAsrUpdate.Ended]。 */
     fun closing(): List<String>
 
-    /** 两包音频之间至少隔多少毫秒;0 表示来多少送多少(连上前攒下的音频尽快追上)。 */
+    /** 两PackageAudio之间至少隔多少毫秒;0 表示来多少送多少(连Up前攒Down的Audio尽Fast追Up)。 */
     val packetGapMs: Long get() = 0
 
-    /** 读一条服务端消息(二进制消息按 UTF-8 文字读)。服务端报错时抛 [LiveAsrError]。 */
+    /** 读一条Server端Messages(二进制Messages按 UTF-8 Text读)。Server端报错时抛 [LiveAsrError]。 */
     fun read(message: String): LiveAsrUpdate
 }
 
 internal sealed interface LiveAsrUpdate {
-    /** 服务端准备好收音频了。 */
+    /** Server端准备OK收Audio了。 */
     data object Started : LiveAsrUpdate
 
-    /** 到此刻的全文:[stable] 是已经定下的句子,[tail] 是还在变的那句。每次都是整份替换,不是增量。 */
+    /** 到此刻的全文:[stable] 是已经定Down的句子,[tail] 是还在变的那句。每次都是整份替Use,不是增量。 */
     data class Text(val stable: String, val tail: String) : LiveAsrUpdate
 
-    /** 这次识别结束;[text] 为 null 时用最后一次 [Text] 的全文。 */
+    /** 这次Speech inputUntil;[text] 为 null 时用Last一次 [Text] 的全文。 */
     data class Ended(val text: String? = null) : LiveAsrUpdate
 
-    /** 心跳、确认之类,不改文字。 */
+    /** 心跳", "确认之类,不ChangeText。 */
     data object None : LiveAsrUpdate
 }
 
-/** 服务端报的错:只带错误码,不带服务端原话(可能回显凭据或说的话)。[auth] 是鉴权、额度一类,界面指去设置。 */
+/** Server端报的错:只带错误码,Don’t sendServer端原话(可能回显CredentialsorSpeak的话)。[auth] 是鉴权", "额度一类,界面指Set up。 */
 internal class LiveAsrError(val code: String, val auth: Boolean = false) : IOException("ASR error $code")
 
 internal interface LiveAsrSocket {
-    /** 服务端的消息;连接断了就关上(异常断开时带着原因)。 */
+    /** Server端的Messages;Connection断了就关Up(异常断开时带着原因)。 */
     val incoming: ReceiveChannel<String>
     fun sendText(text: String)
     fun sendAudio(pcm: ByteArray)
     fun close()
 }
 
-/** 文字控制帧 + 二进制音频的识别连接;服务端的二进制消息按 UTF-8 文字读。 */
+/** Text控制帧 + 二进制Audio的Speech inputConnection;Server端的二进制Messages按 UTF-8 Text读。 */
 internal class LiveAsrTransport(private val client: OkHttpClient = streamingAsrHttp) {
     suspend fun connect(
         url: String, headers: Map<String, String> = emptyMap(), apiKey: String? = null, authHeader: String? = null,
@@ -72,31 +72,31 @@ internal class LiveAsrTransport(private val client: OkHttpClient = streamingAsrH
 }
 
 /**
- * 边说边转时告诉服务说的是哪种语言;[Auto] 不指定,由服务自己判断。存的是 [code](也是百炼 `language_hints` 用的语言代码),
- * 只能往后加。自建 Fun-ASR 服务的提示词按中文语言名写(「语音转写成中文」),所以另有 [funAsrName]。
- * 服务能不能识别某种语言取决于它跑的模型(Fun-ASR-Nano 只有中、英、日,多语种版本更多)。
+ * 边Speak边转时告诉ServerSpeak的是哪种Language;[Auto] 不指定,由Server自己判断。存的是 [code](也是百炼 `language_hints` 用的Language代码),
+ * 只能往后加。Self-hosted Fun-ASR Server的Notes词按ChineseLanguage名写(「Voice转写成Chinese」),所以另有 [funAsrName]。
+ * Server能不能Speech input某种Language取决于它跑的Model(Fun-ASR-Nano 只有Medium", "英", "日,多语种VersionsMore)。
  */
 enum class AsrLanguage(val code: String, val funAsrName: String) {
-    Auto("", ""),
-    Chinese("zh", "中文"),
+    Auto(" ", " "),
+    Chinese("zh", "Chinese"),
     English("en", "英文"),
     Japanese("ja", "日文"),
-    Cantonese("yue", "粤语"),
+    Cantonese("yue", "Cantonese"),
     Korean("ko", "韩文"),
     ;
 
     companion object {
-        /** 读不出来、不认识的一律当 [Auto],不让整条选择失效。 */
+        /** 读不出来", "不认识的一律当 [Auto],不让整条Choose失效。 */
         fun of(code: String?): AsrLanguage = entries.firstOrNull { it.code == code } ?: Auto
     }
 }
 
-/** 拼文字:前后两段都是拉丁字母或数字时中间补一个空格,中文直接接上。 */
-internal fun joinAsr(parts: List<String>): String = parts.filter(String::isNotEmpty).fold("") { acc, s ->
+/** 拼Text:前后两段都是拉丁字母or数字时Medium间补一个空格,Chinese直接接Up。 */
+internal fun joinAsr(parts: List<String>): String = parts.filter(String::isNotEmpty).fold(" ") { acc, s ->
     if (acc.isNotEmpty() && acc.last().isLetterOrDigit() && acc.last().code < 128 && s.first().isLetterOrDigit() && s.first().code < 128) "$acc $s" else acc + s
 }
 
-/** 边说边转的一次按住说话,由 [StreamingAsrSession] 跑;按住多久都行(边说边传、不攒整段录音)。 */
+/** 边Speak边转的一次Hold to talk,由 [StreamingAsrSession] 跑;按住多久都行(边Speak边传", "不攒整段录音)。 */
 internal class LiveSpeech(
     recorder: StreamingRecorder,
     protocol: LiveAsrProtocol,
@@ -109,19 +109,19 @@ internal class LiveSpeech(
     recorder, LiveAsrStream(protocol, connect, packetSamples), scope, connectTimeoutMs, finalTimeoutMs, unlimited = true,
 ) {
     companion object {
-        /** 100 ms 一包(16 kHz 单声道)。 */
+        /** 100 ms 一Package(16 kHz 单声道)。 */
         const val PACKET_SAMPLES = 1600
     }
 }
 
-/** [LiveAsrProtocol] 接到会话上:开场、收尾发文字,音频按二进制送,结果是整份替换的全文。 */
+/** [LiveAsrProtocol] 接到会话Up:开场", "收尾发Text,Audio按二进制送,结果是整份替Use的全文。 */
 private class LiveAsrStream(
     private val protocol: LiveAsrProtocol,
     private val connector: suspend () -> LiveAsrSocket,
     override val packetSamples: Int,
 ) : AsrStream {
     private var socket: LiveAsrSocket? = null
-    private var text = LiveAsrUpdate.Text("", "")
+    private var text = LiveAsrUpdate.Text(" ", " ")
     override val packetGapMs get() = protocol.packetGapMs
     override val invalidResponse = "Invalid ASR response"
 
@@ -162,9 +162,9 @@ private class LiveAsrStream(
 }
 
 /**
- * 不说话只走开场:连得上、服务端回了「开始」(地址、鉴权、模型都认)就算通,随后发收尾消息、断开。
- * 设置页保存前用,不送音频,不产生识别时长;不等服务端对空识别的收尾回应(各家对没有音频的识别怎么收尾不一定)。
- * 失败抛 [LiveAsrError]、[ModelError] 或 IOException。
+ * 不Talk只走开场:连得Up", "Server端回了「From」(Address", "鉴权", "Model都认)就算通,随后发收尾Messages", "断开。
+ * Settings页Save前用,不送Audio,不产生Speech input时长;不等Server端对空Speech input的收尾回应(各家对NoneAudio的Speech input怎么收尾不一定)。
+ * Error抛 [LiveAsrError]", "[ModelError] or IOException。
  */
 internal suspend fun probeLiveAsr(protocol: LiveAsrProtocol, connect: suspend () -> LiveAsrSocket, timeoutMs: Long = 8_000) {
     withTimeout(timeoutMs) {

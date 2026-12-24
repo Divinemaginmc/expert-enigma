@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Vexia Zovex authors
-"""从一份几何定义生成 Vexia Zovex 标志的全部资源。
+"""Generate every Vexia Zovex logo asset from a geometric definition.
 
-标志:两块圆角方块,中间的缺口以整圆 U 形收口,下方一道桥把两块连起来,桥下沿两端带小圆角。
-改标志只改这里的常量,再跑一遍本脚本,所有地方一起更新:
+Logo: two rounded squares; the gap between them closes into a full-circle U, and a bridge below joins the two, with small fillets where the bridge meets its bottom edge.
+To change the logo, edit only the constants here and rerun this script; every output updates together:
 
-  app/src/main/res/drawable/vexia_zovex_launcher_foreground.xml   桌面图标前景(自适应图标,也作主题图标的单色层)
-  app/src/main/res/values/colors_launcher.xml              桌面图标底色
-  app/src/main/res/drawable/ic_notification.xml            通知栏小图标
-  app/src/main/res/drawable-nodpi/vexia_zovex_launcher_art.png    App 内的 logo(胶囊、侧栏、欢迎页、关于页)
-  docs/media/logo.svg / logo.png                           README 用的圆角方块 logo
-  companions/vexia_zovex/scripts/vexia_zovex_desk/vexia_zovex-logo.png          电脑端页面的图标
+  app/src/main/res/drawable/vexia_zovex_launcher_foreground.xml   launcher icon foreground (adaptive icon, also the monochrome layer for themed icons)
+  app/src/main/res/values/colors_launcher.xml              launcher icon background color
+  app/src/main/res/drawable/ic_notification.xml            notification bar small icon
+  app/src/main/res/drawable-nodpi/vexia_zovex_launcher_art.png    in-app logo (capsule, drawer, welcome page, about page)
+  docs/media/logo.svg / logo.png                           rounded-square logo used by the README
+  companions/vexia_zovex/scripts/vexia_zovex_desk/vexia_zovex-logo.png          icon for the desktop page
 
-PNG 需要 Pillow;矢量文件不需要。用法:python3 tools/brand/build_icons.py
+PNG output needs Pillow; the vector files do not. Usage: python3 tools/brand/build_icons.py
 """
 
 import math
@@ -24,32 +24,32 @@ ROOT = Path(__file__).resolve().parents[2]
 BACKGROUND = "#131317"
 MARK = "#F6F4EF"
 
-# 标志自身的比例(以标志总宽为 1)
-BLOCK_W = 0.426      # 单块宽
-BLOCK_H = 0.680      # 方块高
-RADIUS = 0.102       # 方块圆角
-BRIDGE = 0.22        # 桥厚,占方块高
-FILLET = 0.05        # 桥下沿两端的圆角,占方块高
+# logo proportions (relative to the logo total width)
+BLOCK_W = 0.426      # block width
+BLOCK_H = 0.680      # block height
+RADIUS = 0.102       # block corner radius
+BRIDGE = 0.22        # bridge thickness, fraction of block height
+FILLET = 0.05        # fillet radius at the bridge bottom ends, fraction of block height
 
-# 标志在各处占画布宽度的比例
-LAUNCHER_LAYER = 0.41   # 自适应图标 108dp 图层;桌面只露出中间 72dp,相当于占可见区 61.5%
-VISIBLE = 0.615         # App 内、README、电脑端:画布就是看得到的区域
-NOTIFICATION = 0.75     # 通知图标 24dp 画布
+# fraction of the canvas width the logo occupies in each context
+LAUNCHER_LAYER = 0.41   # adaptive icon 108dp layer; the launcher shows only the middle 72dp, i.e. 61.5% of the visible area
+VISIBLE = 0.615         # in-app, README, desktop: the canvas is exactly the visible area
+NOTIFICATION = 0.75     # notification icon 24dp canvas
 
 
 def mark_paths(canvas, width_frac):
-    """标志在 canvas×canvas 画布正中的轮廓:每条子路径是一串 ("L", 点) / ("A", 圆心, 半径, 起角, 止角)。
-    角度按屏幕坐标(y 向下)计,角度增大是顺时针;所有子路径都顺时针,非零规则下取并集。"""
+    """Outline of the logo centered on a canvas x canvas: each subpath is a sequence of ("L", point) / ("A", center, radius, startAngle, endAngle).
+    Angles use screen coordinates (y grows downward); increasing angle is clockwise; every subpath is clockwise, so the nonzero rule takes the union."""
     w = canvas * width_frac
     bw, bh, r = BLOCK_W * w, BLOCK_H * w, RADIUS * w
     x0, y0 = (canvas - w) / 2, (canvas - bh) / 2
     lx1, rx0, x1, y1 = x0 + bw, x0 + w - bw, x0 + w, y0 + bh
     hg = (rx0 - lx1) / 2
     cx = (lx1 + rx0) / 2
-    yb = y1 - r                      # 桥下沿和方块圆角起弯处平齐
+    yb = y1 - r                      # bridge bottom edge aligns with where the block corner starts to curve
     yt = yb - BRIDGE * bh
     f = FILLET * bh
-    e = min(r, hg) / 2               # 桥两侧伸进方块一点,避免接缝
+    e = min(r, hg) / 2               # the bridge overlaps the blocks slightly to avoid seams
 
     def rounded(ax, ay, bx, by):
         return [("L", (ax + r, ay)), ("L", (bx - r, ay)), ("A", (bx - r, ay + r), r, -90, 0),
@@ -57,9 +57,9 @@ def mark_paths(canvas, width_frac):
                 ("L", (ax + r, by)), ("A", (ax + r, by - r), r, 90, 180),
                 ("L", (ax, ay + r)), ("A", (ax + r, ay + r), r, 180, 270)]
 
-    # 桥下沿两端的圆角:同时切于桥下沿和方块的圆角
+    # fillets at the bridge bottom ends: tangent to both the bridge bottom and the block corner
     reach = math.sqrt(r * r + 2 * r * f)
-    rc, lc = (rx0 + r, yb), (lx1 - r, yb)              # 两块靠里的下角圆心
+    rc, lc = (rx0 + r, yb), (lx1 - r, yb)              # centers of the inner bottom corners of the two blocks
     rf, lf = (rx0 + r - reach, yb + f), (lx1 - r + reach, yb + f)
     ra = math.degrees(math.atan2(rc[1] - rf[1], rc[0] - rf[0]))
     la = math.degrees(math.atan2(lc[1] - lf[1], lc[0] - lf[0]))
@@ -83,7 +83,7 @@ def _n(v):
 
 
 def path_data(paths):
-    """SVG / 安卓矢量图共用的 pathData。"""
+    """pathData shared by SVG and Android vector drawables."""
     out = []
     for sub in paths:
         first = True
@@ -103,7 +103,7 @@ def path_data(paths):
 
 
 def polygons(paths, scale=1.0, steps=24):
-    """光栅化用:把弧按小段取点。"""
+    """For rasterization: sample an arc into short segments."""
     polys = []
     for sub in paths:
         pts = []
@@ -119,7 +119,7 @@ def polygons(paths, scale=1.0, steps=24):
 
 
 def vector_xml(comment, size_dp, viewport, data, color):
-    return (f'<?xml version="1.0" encoding="utf-8"?>\n<!-- {comment}由 tools/brand/build_icons.py 生成,不要手改 -->\n'
+    return (f'<?xml version="1.0" encoding="utf-8"?>\n<!-- {comment}generated by tools/brand/build_icons.py; do not edit by hand -->\n'
             f'<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
             f'    android:width="{size_dp}dp"\n    android:height="{size_dp}dp"\n'
             f'    android:viewportWidth="{viewport}"\n    android:viewportHeight="{viewport}">\n'
@@ -156,13 +156,13 @@ def write(rel, text):
 
 def main():
     write("app/src/main/res/drawable/vexia_zovex_launcher_foreground.xml",
-          vector_xml("桌面图标前景(108dp 自适应图层),也作安卓 13+ 主题图标的单色层。", 108, 108,
+          vector_xml("Launcher icon foreground (108dp adaptive layer), also the monochrome layer for Android 13+ themed icons.", 108, 108,
                      path_data(mark_paths(108, LAUNCHER_LAYER)), MARK.replace("#", "#FF")))
     write("app/src/main/res/values/colors_launcher.xml",
-          '<?xml version="1.0" encoding="utf-8"?>\n<!-- 桌面图标底色;由 tools/brand/build_icons.py 生成 -->\n'
+          '<?xml version="1.0" encoding="utf-8"?>\n<!-- launcher icon background; generated by tools/brand/build_icons.py -->\n'
           f'<resources>\n    <color name="vexia_zovex_launcher_background">{BACKGROUND}</color>\n</resources>\n')
     write("app/src/main/res/drawable/ic_notification.xml",
-          vector_xml("通知小图标:Vexia Zovex 标志;状态栏只显示形状,颜色由系统决定。", 24, 24,
+          vector_xml("Notification small icon: the Vexia Zovex logo; the status bar shows only the shape, color decided by the system.", 24, 24,
                      path_data(mark_paths(24, NOTIFICATION)), "#FFFFFFFF"))
     corner = 0.225
     write("docs/media/logo.svg",
@@ -172,7 +172,7 @@ def main():
     try:
         import PIL  # noqa: F401
     except ImportError:
-        print("没装 Pillow,跳过 PNG")
+        print("Pillow not installed; skipping PNG")
         return
     for rel, im in [("app/src/main/res/drawable-nodpi/vexia_zovex_launcher_art.png", raster(512, VISIBLE)),
                     ("docs/media/logo.png", raster(512, VISIBLE, rounded_corner=corner)),

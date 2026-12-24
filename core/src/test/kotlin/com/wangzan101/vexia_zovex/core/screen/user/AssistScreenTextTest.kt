@@ -8,14 +8,14 @@ import org.junit.Test
 class AssistScreenTextTest {
     @Test fun linesUseCentresOnTheZeroTo999GridAndSkipSecretsAndOffscreen() {
         val texts = listOf(
-            AssistText("对方:明天几点?", 0, 400, 500, 500),
+            AssistText("Other party:Tomorrow几点?", 0, 400, 500, 500),
             AssistText("我:十点", 600, 600, 1000, 700),
             AssistText("hunter2", 0, 800, 1000, 900, secret = true),
             // 滚出屏幕的那一条
-            AssistText("更早的消息", 0, -300, 1000, -200),
+            AssistText("Earlier的Messages", 0, -300, 1000, -200),
         )
         val (lines, ocr) = AssistScreenText.lines(texts, width = 1001, height = 2001)
-        assertEquals(listOf(ScreenLine("对方:明天几点?", 250, 225), ScreenLine("我:十点", 799, 325)), lines)
+        assertEquals(listOf(ScreenLine("Other party:Tomorrow几点?", 250, 225), ScreenLine("我:十点", 799, 325)), lines)
         assertEquals(false, ocr)
     }
 

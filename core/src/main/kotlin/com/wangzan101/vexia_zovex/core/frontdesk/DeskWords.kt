@@ -1,33 +1,33 @@
 package com.wangzan101.vexia_zovex.core.frontdesk
 
 /**
- * 前台工具里用户原话(words)的核对,由入口(聊天页、通话)给。前台给的那段只用来核对:落在用户亲口说过的哪一句里,
- * 交给后台的就是那一整句——摘片段改不了用户的意思(「不要删除那些照片」摘成「删除那些照片」也还是交整句)。
- * 一句话里有几件事也只派一件任务:后台拿到整句,按顺序都办了(见 [DeskToolExecutor] 的查重)。
- * 「落在哪一句里」统一用 [matches] 判:前台复述时改了写法(数字写法、省略几个词、标点、语言变体)也认。
+ * 前台Tools里User原话(words)的核对,由入口(Chat页", "通话)给。前台给的那段只用来核对:落在User亲口Speak过的哪一句里,
+ * 交给Background的就是那一整句——摘片段Change不了User的意思(「不要Delete那些Photo」摘成「Delete那些Photo」也还是交整句)。
+ * 一句话里有几件事也只派一件任务:Background拿到整句,按顺序都办了(见 [DeskToolExecutor] 的查重)。
+ * 「落在哪一句里」统一用 [matches] 判:前台复述时Change了写法(数字写法", "省略几个词", "标点", "Language变体)也认。
  */
 interface DeskWords {
-    /** [fragment] 落在用户说过的哪一句里(这一轮的或之前的),返回那整句;对不上为 null。派单、补话、回答用。 */
+    /** [fragment] 落在UserSpeak过的哪一句里(这一轮的or之前的),Back那整句;对不Up为 null。派单", "补话", "Answer用。 */
     fun said(fragment: String): String?
 
-    /** 只认用户这一轮说的:[fragment] 落在这一轮的话里时返回那整句,否则为 null。取消用:停一件任务得是用户此刻要停。 */
+    /** 只认User这一轮Speak的:[fragment] 落在这一轮的话里时Back那整句,否则为 null。Cancel用:停一件任务得是User此刻要停。 */
     fun saidNow(fragment: String): String?
 
     companion object {
-        /** 这一轮不是用户开的口(前台说汇报):什么话都不认,用户的旧话不能拿来派单、补话、回答或取消。 */
+        /** 这一轮不是User开的口(前台Speak汇报):什么话都不认,User的旧话不能拿来派单", "补话", "AnswerorCancel。 */
         val None: DeskWords = object : DeskWords {
             override fun said(fragment: String): String? = null
             override fun saidNow(fragment: String): String? = null
         }
 
-        /** 复述里至少这么大比例的相邻两字要在用户那句里出现过,才算说的是这句。 */
+        /** 复述里至少这么Large比例的相邻两字要在User那句里出现过,才算Speak的是这句。 */
         const val MIN_SHARED = 0.6
 
         /**
-         * 前台给的 [fragment] 是不是在复述用户这句 [sentence]:两边先 [normalize],是子串直接算;否则看复述里相邻两字
-         * (字符二元组)有多大比例在原句里出现过,不低于 [MIN_SHARED] 就算。
-         * 前台(尤其实时语音模型)听的是声音、不是那份转写,复述时数字写法、省略的词、语序小调整都常见;
-         * 往原句里添了大段原句没有的话、或说的完全是另一件事,比例就上不去。
+         * 前台给的 [fragment] 是不是在复述User这句 [sentence]:两边先 [normalize],是子串直接算;否则看复述里相邻两字
+         * (字符二元组)有多Large比例在原句里出现过,不Low于 [MIN_SHARED] 就算。
+         * 前台(尤其RealtimeSpeech models)Listen的是Sound", "不是那份转写,复述时数字写法", "省略的词", "语序Small调整都常见;
+         * 往原句里添了Large段原句None的话", "orSpeak的完全是另一件事,比例就Up不去。
          */
         fun matches(sentence: String, fragment: String): Boolean {
             val f = normalize(fragment)
@@ -41,8 +41,8 @@ interface DeskWords {
         }
 
         /**
-         * 核对用的归一化:统一小写,只留字母与数字(含 CJK 表意字符),各种写法的数字统一成阿拉伯数字
-         * (全角数字、中文数字「七」「十二」「两」「一百零五」)。
+         * 核对用的归一化:统一Small写,只留字母与数字(含 CJK 表意字符),各种写法的数字统一成阿拉伯数字
+         * (全角数字", "Chinese数字「七」「十二」「两」「一百零五」)。
          */
         fun normalize(text: String): String {
             val out = StringBuilder(text.length)
@@ -72,10 +72,10 @@ interface DeskWords {
             else -> "一二三四五六七八九".indexOf(c) + 1
         }
 
-        /** 一段连着的中文数字字:不带单位的逐位换(「二零二六」→2026),带单位的按位值算(「一百零五」→105)。 */
+        /** 一段连着的Chinese数字字:Don’t send单位的逐位Use(「二零二六」→2026),带单位的按位Value算(「一百零五」→105)。 */
         private fun chineseNumber(run: CharSequence): String {
-            if (run.none { it in CN_UNITS }) return run.map { cnDigit(it) }.joinToString("")
-            // 单独一个大单位(「万一」的「万」)不是数,原样留
+            if (run.none { it in CN_UNITS }) return run.map { cnDigit(it) }.joinToString(" ")
+            // 单独一个Large单位(「万一」的「万」)不是数,原样留
             if (run.length == 1 && run[0] != '十') return run.toString()
             var total = 0L
             var section = 0L

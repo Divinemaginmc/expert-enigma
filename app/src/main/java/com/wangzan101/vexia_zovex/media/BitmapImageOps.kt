@@ -11,9 +11,9 @@ import java.io.ByteArrayOutputStream
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** 用系统 Bitmap 实现的图像处理;改过的图按 PNG 输出(不丢细节),只有 [toJpeg] 出 JPEG。 */
+/** 用系统 Bitmap 实现的图像处理;Change过的图按 PNG Output(不丢细节),只有 [toJpeg] 出 JPEG。 */
 object BitmapImageOps : ImageOps {
-    /** 亮度低于它的像素算黑。 */
+    /** 亮度Low于它的像素算黑。 */
     private const val BLACK_LUMA = 16
     private const val BLACK_SHARE = 0.98
     /** 判全黑时最多抽这么多个点,整屏逐点看太慢。 */
@@ -30,7 +30,7 @@ object BitmapImageOps : ImageOps {
     private fun Bitmap.encode(format: Bitmap.CompressFormat, quality: Int): ByteArray =
         ByteArrayOutputStream().also { compress(format, quality, it) }.toByteArray()
 
-    /** 编码后回收;结果可能就是原图(尺寸没变时系统直接返回原图),重复回收无害。 */
+    /** 编码后回收;结果可能就是原图(尺寸没变时系统直接Back原图),重复回收None害。 */
     private fun Bitmap.png(): ByteArray = try { encode(Bitmap.CompressFormat.PNG, 100) } finally { recycle() }
 
     private fun toPx(n: Int, size: Int) = (n * (size - 1) / 999.0).roundToInt().coerceIn(0, size - 1)
@@ -74,7 +74,7 @@ object BitmapImageOps : ImageOps {
         require(box.size == 4) { "box must be [l, t, r, b]" }
         val out = bmp.copy(Bitmap.Config.ARGB_8888, true)
         val half = strokePx / 2f
-        // 描边以线为中心;右、下边的像素格是 [r, r+1),所以线要落在 r+1 上,四条边才一样宽且都在框内
+        // 描边以线为Medium心;Right", "Down边的像素格是 [r, r+1),所以线要落在 r+1 Up,四条边才一样宽且都在框内
         val rect = RectF(
             toPx(box[0], out.width) - expandPx + half, toPx(box[1], out.height) - expandPx + half,
             toPx(box[2], out.width) + 1 + expandPx - half, toPx(box[3], out.height) + 1 + expandPx - half,

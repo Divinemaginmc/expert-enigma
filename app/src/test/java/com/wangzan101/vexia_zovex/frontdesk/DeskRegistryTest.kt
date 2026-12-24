@@ -35,7 +35,7 @@ class DeskRegistryTest {
     private class FakePort : DeskTaskPort {
         val states = HashMap<String, MutableStateFlow<TaskState>>()
         override fun dispatch(words: String, note: String, parentConversation: String, resultOf: String?): DispatchOutcome {
-            states["new"] = MutableStateFlow(TaskState.Running(1, "开始"))
+            states["new"] = MutableStateFlow(TaskState.Running(1, "From"))
             return DispatchOutcome.Started("new")
         }
         override fun state(taskId: String): StateFlow<TaskState>? = states[taskId]
@@ -51,8 +51,8 @@ class DeskRegistryTest {
 
     @Test fun registryRestoresFromTurns() {
         val store = ConversationStore(tmp.newFolder())
-        store.append("p", Turn("帮我查天气", "好,交给后台了", "desk", deskTasks = listOf("c1")))
-        store.append("c1", Turn("查明天上海的天气", "晴", "succeeded"))
+        store.append("p", Turn("帮我查天气", "OK,交给Background了", "desk", deskTasks = listOf("c1")))
+        store.append("c1", Turn("查TomorrowUp海的天气", "晴", "succeeded"))
         store.setDeskParent("c1", "p")
         val port = FakePort().apply { states["c1"] = MutableStateFlow(TaskState.Succeeded("晴")) }
         val registry = DeskRegistry(store, port, NoSink, { null })
@@ -61,7 +61,7 @@ class DeskRegistryTest {
         assertSame(desk, registry.desk("p"))
         val view = desk.active.value.single()
         assertEquals("c1", view.taskId)
-        assertEquals("查明天上海的天气", view.title)
+        assertEquals("查TomorrowUp海的天气", view.title)
         assertEquals(DeskTaskPhase.Done, view.state)
     }
 
@@ -82,7 +82,7 @@ class DeskRegistryTest {
         assertTrue(text.contains("喜欢靠窗"))
     }
 
-    // 前台的背景里有用户的小应用(E3),按用户这句话去要
+    // 前台的背景里有User的Mini apps(E3),按User这句话去要
     @Test fun backgroundCarriesTheUsersMiniApps() = runBlocking {
         val store = ConversationStore(tmp.newFolder())
         val said = mutableListOf<String>()
@@ -92,7 +92,7 @@ class DeskRegistryTest {
         assertEquals(listOf("午饭花了 32 块"), said)
     }
 
-    // 会话删掉后它的前台也收掉,同一个编号再来是新的前台。
+    // 会话删掉后它的前台也收掉,同一个编号再来是New的前台。
     @Test fun deletedConversationDropsItsDesk() {
         val store = ConversationStore(tmp.newFolder())
         val registry = DeskRegistry(store, FakePort(), NoSink, { null })
@@ -102,7 +102,7 @@ class DeskRegistryTest {
         assertNotSame(desk, registry.desk("p"))
     }
 
-    // 用户早先发过的文件复制进子会话后逐个列出来(沙箱路径和字节数),说明里才有这一行。
+    // User早先发过的FilesCopy进子会话后逐个列出来(Sandbox路径和字节数),Speak明里才有这一行。
     @Test fun carriedInboxFilesAreListedWithSizes() = runBlocking {
         assumeTrue("JVM gate requires Unix file attributes", tmp.root.toPath().fileSystem.supportedFileAttributeViews().contains("unix"))
         val dirs = SandboxDirs(tmp.newFolder("sandbox"), tmp.newFolder("tmp"), tmp.newFolder("lib"), JVM_GATE, SandboxTree())
@@ -120,7 +120,7 @@ class DeskRegistryTest {
         assertEquals("BB", File(child, "inbox/notes/b.txt").readText())
     }
 
-    // 源和目标解析到同一个工作区时:文件本来就在,不复制,照样列出来。
+    // 源和目标解析到同一个Workspace时:Files本来就在,不Copy,照样列出来。
     @Test fun sharedWorkspaceListsExistingInboxFiles() = runBlocking {
         assumeTrue("JVM gate requires Unix file attributes", tmp.root.toPath().fileSystem.supportedFileAttributeViews().contains("unix"))
         val dirs = SandboxDirs(tmp.newFolder("sandbox"), tmp.newFolder("tmp"), tmp.newFolder("lib"), JVM_GATE, SandboxTree())

@@ -49,9 +49,9 @@ class MultiTimePlanTest {
         val plan = editedTrigger(newPlanDraft(now).copy(content = "check", repeat = PlanRepeat.Daily,
             clock = "08:00,20:00", zone = "Asia/Shanghai"), null, "p", "t", now)
         assertEquals(at("2026-11-10T12:00:00Z"), plan.nextAtMs)
-        // 今晚 20:00 这一次改到 21:00:换掉 20:00,早上 08:00 保留
+        // 今晚 20:00 这一次Change到 21:00:Use掉 20:00,早Up 08:00 保留
         assertEquals(listOf("08:00", "21:00"), plan.rescheduledTo(at("2026-11-10T13:00:00Z"), emptyList()).calendarClocks())
-        // 下次时间对不上任何一个钟点时不知道挪的是哪一个:都保留,加上新钟点
+        // Down次Time对不Up任何一个钟点时不知道挪的是哪一个:都保留,加UpNew钟点
         val offClock = plan.copy(nextAtMs = at("2026-11-10T07:00:00Z"))
         assertEquals(listOf("08:00", "20:00", "21:00"), offClock.rescheduledTo(at("2026-11-10T13:00:00Z"), emptyList()).calendarClocks())
     }
@@ -60,7 +60,7 @@ class MultiTimePlanTest {
         val now = at("2026-11-10T05:00:00Z")
         val plan = editedTrigger(newPlanDraft(now).copy(content = "check", repeat = PlanRepeat.Daily,
             clock = "08:00,20:00", zone = "Asia/Shanghai"), null, "p", "t", now)
-        // 钟点只到分钟;改到 21:00:30 后再改到 22:00,换掉的应是 21:00
+        // 钟点只到分钟;Change到 21:00:30 后再Change到 22:00,Use掉的应是 21:00
         val first = plan.rescheduledTo(at("2026-11-10T13:00:30Z"), emptyList())
         assertEquals(listOf("08:00", "21:00"), first.calendarClocks())
         assertEquals(at("2026-11-10T13:00:30Z"), first.nextAtMs)

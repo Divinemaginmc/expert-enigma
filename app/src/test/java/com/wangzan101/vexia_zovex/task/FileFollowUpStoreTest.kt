@@ -64,7 +64,7 @@ class FileFollowUpStoreTest {
             queue.add(item("a1", text = "别丢"))
             assertEquals(1, queue.claimNext({ true }).size)
             assertEquals(1, queue.changes.value.count { it.claimed })
-            // 进程在这一刻被杀:重新打开,这一条仍是待处理,不会静默消失
+            // 进程在这一刻被杀:Open again,这一条仍是Pending,不会静默消失
             val reopened = FollowUpQueue(FileFollowUpQueueStore(file))
             assertEquals(listOf("a1"), reopened.changes.value.map { it.id })
             assertFalse(reopened.changes.value.single().claimed)
@@ -80,7 +80,7 @@ class FileFollowUpStoreTest {
             file.writeText("not json")
             val queue = FollowUpQueue(FileFollowUpQueueStore(file))
             assertTrue(queue.changes.value.isEmpty())
-            // 原文件挪到 .corrupt-* 留着,不拿空队列覆盖
+            // 原Files挪到 .corrupt-* 留着,不拿空队列覆盖
             assertFalse(file.exists())
             assertTrue(dir.listFiles().orEmpty().any { it.name.startsWith("followups.json.corrupt-") })
             // 之后照常能写

@@ -57,11 +57,11 @@ class UsageScreenTest {
             row("p1", "chat-small", UsagePurpose.Vision, 3_000, 1_000),
             row("old", "legacy", UsagePurpose.Main, 500, 100),
         ),
-        mapOf("old" to "旧服务商"),
+        mapOf("old" to "旧Providers"),
     )
 
     private fun report(range: UsageRange = UsageRange.LastDays(7)): UsageReport =
-        UsageQuery.report(snapshot, range, now, ZoneOffset.UTC, mapOf("p1" to "服务商甲"))
+        UsageQuery.report(snapshot, range, now, ZoneOffset.UTC, mapOf("p1" to "Providers甲"))
 
     private fun content(
         r: UsageReport = report(), preset: UsagePreset = UsagePreset.Week, dark: Boolean = false,
@@ -75,22 +75,22 @@ class UsageScreenTest {
     @Test
     fun showsTotalTrendRankingsAndNotes() {
         content()
-        compose.onNodeWithText("10 月 21 日 – 今天").assertIsDisplayed()
-        compose.onNodeWithText("总用量").assertIsDisplayed()
+        compose.onNodeWithText("10 月 21 日 – Today").assertIsDisplayed()
+        compose.onNodeWithText("Total").assertIsDisplayed()
         compose.onNodeWithTag("usage-total").assertTextEquals("12 万")
         compose.onNodeWithText("10 次").assertIsDisplayed()
-        compose.onNodeWithText("每天").assertIsDisplayed()
+        compose.onNodeWithText("Daily").assertIsDisplayed()
         compose.onNodeWithTag("usage-chart").assertIsDisplayed()
         compose.onNodeWithTag("usage-rank-provider-p1").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("点一家看它的模型").assertExists()
-        // 图例、服务商排行、胶囊各一处
-        compose.onAllNodesWithText("旧服务商（已删除）").assertCountEquals(3)
+        compose.onNodeWithText("Tap one to see its models").assertExists()
+        // 图例", "Providers排行", "胶囊各一处
+        compose.onAllNodesWithText("旧Providers" (deleted)" ").assertCountEquals(3)
         compose.onNodeWithTag("usage-rank-model-p1-chat-large").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("usage-rank-model-old-legacy").assertExists()
-        compose.onNodeWithText("有 2 次调用服务商没报用量，没算进去。").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("有 2 次CallsProvidersNo usage reported，没算进去。").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(UsageCopy.NOTE).performScrollTo().assertIsDisplayed()
-        // 不分用途
-        compose.onAllNodesWithText("主模型").assertCountEquals(0)
+        // 不分Roles
+        compose.onAllNodesWithText("Main model").assertCountEquals(0)
     }
 
     @Test
@@ -100,7 +100,7 @@ class UsageScreenTest {
         compose.onNodeWithTag("usage-chart").performClick()
         compose.onNodeWithTag("usage-chart-tip").assertIsDisplayed()
         compose.onNodeWithText("10 月 27 日 · 12 万").assertIsDisplayed()
-        compose.onNodeWithText("服务商甲　11.9 万").assertIsDisplayed()
+        compose.onNodeWithText("Providers甲　11.9 万").assertIsDisplayed()
     }
 
     @Test
@@ -131,7 +131,7 @@ class UsageScreenTest {
         compose.onAllNodesWithTag("usage-missing").assertCountEquals(0)
     }
 
-    /** 点排行里的一家选中它(再点取消),模型排行只列这家的;胶囊和排行是同一个选择,总用量不变。 */
+    /** 点排行里的一家选Medium它(再点Cancel),Model排行只列这家的;胶囊和排行是同一个Choose,Total不变。 */
     @Test
     fun selectingAProviderNarrowsTheModelRanking() {
         var selected by mutableStateOf<String?>(null)

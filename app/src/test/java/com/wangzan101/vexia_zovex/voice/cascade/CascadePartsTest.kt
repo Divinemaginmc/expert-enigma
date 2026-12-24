@@ -101,9 +101,9 @@ class SentenceSplitterTest {
     fun `cuts at sentence marks while streaming`() {
         val splitter = SentenceSplitter()
         val out = mutableListOf<String>()
-        listOf("你好，", "我是 Vexia Zovex。今天", "想做什么？", "好的").forEach { out += splitter.push(it) }
+        listOf("YouOK，", "我是 Vexia Zovex。Today", "Think做什么？", "OK").forEach { out += splitter.push(it) }
         splitter.flush()?.let(out::add)
-        assertEquals(listOf("你好，我是 Vexia Zovex。", "今天想做什么？", "好的"), out)
+        assertEquals(listOf("YouOK，我是 Vexia Zovex。", "TodayThink做什么？", "OK"), out)
     }
 
     @Test
@@ -143,7 +143,7 @@ class LlmBrainTest {
             override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
                 seen += messages
                 return if (messages.last().role == Role.User) {
-                    ModelReply(listOf(Part.ToolCall("t1", "send_dtmf", """{"digits":"1"}""")), StopReason.ToolUse, null)
+                    ModelReply(listOf(Part.ToolCall("t1", "send_dtmf", " ""{"digits":"1"}" "")), StopReason.ToolUse, null)
                 } else ModelReply(listOf(Part.Text("Pressed one.")), StopReason.EndTurn, null)
             }
         }

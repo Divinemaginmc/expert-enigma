@@ -51,12 +51,12 @@ class VoicePresetsTest {
     @Test fun `bailian is one key and a region`() {
         val plan = VoicePresets.plan(VoicePreset.Bailian("k", BailianRegion.Singapore))
         assertEquals("bailian:singapore", plan.service.id)
-        assertEquals(BailianRegion.Singapore.endpoint(""), plan.models.single().stt?.endpoint)
+        assertEquals(BailianRegion.Singapore.endpoint(" "), plan.models.single().stt?.endpoint)
     }
 
     @Test fun `openai compatible merges capabilities on one model id and derives the realtime socket`() {
         val plan = VoicePresets.plan(
-            VoicePreset.OpenAiCompatible("", "https://api.example.com/v1/", "k", sttModel = "m", ttsModel = "m", realtimeModel = "rt"),
+            VoicePreset.OpenAiCompatible(" ", "https://api.example.com/v1/", "k", sttModel = "m", ttsModel = "m", realtimeModel = "rt"),
         )
         assertEquals("api.example.com", plan.service.name)
         assertEquals(2, plan.models.size)
@@ -69,36 +69,36 @@ class VoicePresetsTest {
 
     @Test fun `openai compatible takes a plain http address on the local network and still keeps its key`() {
         val plan = VoicePresets.plan(
-            VoicePreset.OpenAiCompatible("", "HTTP://192.168.1.5:8000/v1/", "k", sttModel = "listen", ttsModel = "speak"),
+            VoicePreset.OpenAiCompatible(" ", "HTTP://192.168.1.5:8000/v1/", "k", sttModel = "listen", ttsModel = "speak"),
         )
         assertEquals("http://192.168.1.5:8000/v1", plan.models.first { it.id == "listen" }.stt?.endpoint?.lowercase())
         assertEquals("http://192.168.1.5:8000/v1", plan.models.first { it.id == "speak" }.tts?.endpoint?.lowercase())
         assertTrue(plan.service.account is VoiceAccount.VoiceOwned)
         assertEquals("k", plan.credentials?.apiKey)
         assertThrows(VoiceModelError.IncompleteConfig::class.java) {
-            VoicePresets.plan(VoicePreset.OpenAiCompatible("", "http://192.168.1.5:8000/v1", " ", ttsModel = "speak"))
+            VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", "http://192.168.1.5:8000/v1", " ", ttsModel = "speak"))
         }
     }
 
     @Test fun `openai compatible keeps the voices entered for reading and for realtime`() {
         val plan = VoicePresets.plan(
             VoicePreset.OpenAiCompatible(
-                "", "http://192.168.1.5:8000/v1", "k", ttsModel = "speak", realtimeModel = "live",
+                " ", "http://192.168.1.5:8000/v1", "k", ttsModel = "speak", realtimeModel = "live",
                 ttsVoice = " zh_female ", realtimeVoice = " marin2 ",
             ),
         )
         assertEquals("zh_female", plan.models.first { it.id == "speak" }.tts?.voice)
         assertEquals("marin2", plan.models.first { it.id == "live" }.realtime?.speaker)
-        // 没填的:朗读不记音色(官方地址有它自己的默认),实时语音用协议的默认音色
-        val bare = VoicePresets.plan(VoicePreset.OpenAiCompatible("", "https://api.example.com/v1", "k", ttsModel = "speak", realtimeModel = "live"))
-        assertEquals("", bare.models.first { it.id == "speak" }.tts?.voice)
+        // 没填的:Read aloud不记Voice(官方Address有它自己的Default),Realtime voice用协议的DefaultVoice
+        val bare = VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", "https://api.example.com/v1", "k", ttsModel = "speak", realtimeModel = "live"))
+        assertEquals(" ", bare.models.first { it.id == "speak" }.tts?.voice)
         assertEquals(com.wangzan101.vexia_zovex.calls.OpenAiCallProtocol.VOICE, bare.models.first { it.id == "live" }.realtime?.speaker)
     }
 
     @Test fun `openai compatible rejects an address that is not http or has no host`() {
-        listOf("192.168.1.5:8000/v1", "ws://192.168.1.5:8000/v1", "ftp://h/v1", "http:///v1", "http://", "").forEach { address ->
+        listOf("192.168.1.5:8000/v1", "ws://192.168.1.5:8000/v1", "ftp://h/v1", "http:///v1", "http://", " ").forEach { address ->
             val error = assertThrows(address, VoiceModelError.IncompleteConfig::class.java) {
-                VoicePresets.plan(VoicePreset.OpenAiCompatible("", address, "k", sttModel = "m"))
+                VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", address, "k", sttModel = "m"))
             }
             assertEquals(address, "Address must start with http:// or https://", error.detail)
         }
@@ -107,7 +107,7 @@ class VoicePresetsTest {
     @Test fun `openai compatible refuses a query, fragment or user info instead of guessing what they mean`() {
         listOf("https://h/v1?key=k", "https://h/v1#x", "https://user:pw@h/v1", "http://u@192.168.1.5:8000").forEach { address ->
             val error = assertThrows(address, VoiceModelError.IncompleteConfig::class.java) {
-                VoicePresets.plan(VoicePreset.OpenAiCompatible("", address, "k", sttModel = "m"))
+                VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", address, "k", sttModel = "m"))
             }
             assertEquals(address, "Address must not contain a query, fragment or user info", error.detail)
             assertFalse(address, error.detail.contains("pw") || error.detail.contains("key=k"))
@@ -115,9 +115,9 @@ class VoicePresetsTest {
     }
 
     @Test fun `an explicit default port names the same service as no port`() {
-        val plain = VoicePresets.plan(VoicePreset.OpenAiCompatible("", "https://api.example.com/v1", "k", ttsModel = "s"))
-        val explicit = VoicePresets.plan(VoicePreset.OpenAiCompatible("", "https://api.example.com:443/v1", "k", ttsModel = "s"))
-        val http = VoicePresets.plan(VoicePreset.OpenAiCompatible("", "http://192.168.1.5:80", "k", ttsModel = "s"))
+        val plain = VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", "https://api.example.com/v1", "k", ttsModel = "s"))
+        val explicit = VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", "https://api.example.com:443/v1", "k", ttsModel = "s"))
+        val http = VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", "http://192.168.1.5:80", "k", ttsModel = "s"))
         assertEquals(plain.service, explicit.service)
         assertEquals("compat:192.168.1.5", http.service.id)
     }
@@ -125,13 +125,13 @@ class VoicePresetsTest {
     @Test fun `an openai compatible address with a path saves, and its key reads back`() {
         val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = true)
         val store = store()
-        val plan = VoicePresets.plan(VoicePreset.OpenAiCompatible("", "https://api.example.com/v1", "k", ttsModel = "speak"))
+        val plan = VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", "https://api.example.com/v1", "k", ttsModel = "speak"))
         val ref = VoicePresets.apply(manager(catalog, store), catalog, plan).single()
         val account = catalog.state.value.services.single { it.id == ref.serviceId }.account as VoiceAccount.VoiceOwned
         assertTrue(account.secretId, VoiceCredentialStore.validSecretId(account.secretId))
         assertEquals("k", store.read(account.secretId)?.apiKey)
-        // 同一个地址再存一次(换 Key)还是那一个服务、那一个凭据编号
-        val again = VoicePresets.plan(VoicePreset.OpenAiCompatible("", "https://api.example.com/v1/", "k2", ttsModel = "speak"))
+        // 同一个Address再存一次(Use Key)还是那一个Server", "那一个Credentials编号
+        val again = VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", "https://api.example.com/v1/", "k2", ttsModel = "speak"))
         assertEquals(plan.service, again.service)
     }
 
@@ -146,9 +146,9 @@ class VoicePresetsTest {
     }
 
     @Test fun `the ids saved data hangs on are exactly these`() {
-        // 目录和凭据存储按这些编号找已存的服务和 Key。算法(或凭据编号允许的字符)一改,
-        // 同一个地址就换了编号,已存的 Key 找不到:这里把具体的值钉住,要改先想好怎么迁移。
-        val plan = VoicePresets.plan(VoicePreset.OpenAiCompatible("", "http://192.168.1.5:8000/v1", "k", sttModel = "m"))
+        // Directory和Credentials存储按这些编号找已存的Server和 Key。算法(orCredentials编号Allow的字符)一Change,
+        // 同一个Address就Use了编号,已存的 Key 找不到:这里把具体的Value钉住,要Change先ThinkOK怎么迁移。
+        val plan = VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", "http://192.168.1.5:8000/v1", "k", sttModel = "m"))
         assertEquals("compat:192.168.1.5:8000/v1", plan.service.id)
         assertEquals("preset:compat:192.168.1.5:8000_v1.3c022df15ad7", (plan.service.account as VoiceAccount.VoiceOwned).secretId)
         assertEquals("preset:compat:api.example.com_v1.2d5a55ee3296", VoicePresets.secretId("compat:api.example.com/v1"))
@@ -159,8 +159,8 @@ class VoicePresetsTest {
     @Test fun `services on one host and different ports do not replace each other`() {
         val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = true)
         val manager = manager(catalog)
-        fun save(address: String, key: String, stt: String = "", tts: String = "") =
-            VoicePresets.apply(manager, catalog, VoicePresets.plan(VoicePreset.OpenAiCompatible("", address, key, sttModel = stt, ttsModel = tts)))
+        fun save(address: String, key: String, stt: String = " ", tts: String = " ") =
+            VoicePresets.apply(manager, catalog, VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", address, key, sttModel = stt, ttsModel = tts)))
         save("http://192.168.1.5:8000/v1", "k1", tts = "speak")
         save("http://192.168.1.5:9000/v1", "k2", stt = "listen")
         val compat = catalog.state.value.services.filter { it.id.startsWith("compat:") }
@@ -170,7 +170,7 @@ class VoicePresetsTest {
     }
 
     @Test fun `an address without a port, or with the default one, keeps the service id it always had`() {
-        fun id(address: String) = VoicePresets.plan(VoicePreset.OpenAiCompatible("", address, "k", sttModel = "m")).service.id
+        fun id(address: String) = VoicePresets.plan(VoicePreset.OpenAiCompatible(" ", address, "k", sttModel = "m")).service.id
         assertEquals("compat:api.example.com/v1", id("https://api.example.com/v1"))
         assertEquals("compat:api.example.com/v1", id("https://api.example.com:443/v1"))
         assertEquals("compat:192.168.1.5/v1", id("http://192.168.1.5:80/v1"))
@@ -180,7 +180,7 @@ class VoicePresetsTest {
 
     @Test fun `self hosted keeps the recognition language chosen, automatic by default`() {
         fun language(preset: VoicePreset.SelfHostedStt) = VoicePresets.plan(preset).models.single().stt?.language
-        assertEquals("", language(VoicePreset.SelfHostedStt("192.168.1.5:10095")))
+        assertEquals(" ", language(VoicePreset.SelfHostedStt("192.168.1.5:10095")))
         assertEquals("yue", language(VoicePreset.SelfHostedStt("192.168.1.5:10095", com.wangzan101.vexia_zovex.voice.AsrLanguage.Cantonese)))
     }
 

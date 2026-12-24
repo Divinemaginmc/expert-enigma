@@ -14,7 +14,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 群里不是主人在说话(只聊天)的一轮:即使调用方把主人的记忆递进来,也只剩不碰主人数据的通用工具,没有任何屏。 */
+/** 群里不是主人在Talk(只Chat)的一轮:即使Calls方把主人的Memory递进来,也只剩不碰主人Data的通用Tools,None任何屏。 */
 class GuestRunToolsTest {
     private val owner = RunSpec(RunId("r"), "goal", "c")
     private fun names(d: ToolDispatcher) = d.definitions().map { it.name }.toSet()
@@ -30,6 +30,6 @@ class GuestRunToolsTest {
     }
 
     @Test fun guestRunWithoutAnyScreenStillAnswers() = runTest {
-        assertAnswered("你好", AgentLoop(FakeModel(answerReply("你好")), guest(), "B").run("在吗"))
+        assertAnswered("YouOK", AgentLoop(FakeModel(answerReply("YouOK")), guest(), "B").run("在吗"))
     }
 }

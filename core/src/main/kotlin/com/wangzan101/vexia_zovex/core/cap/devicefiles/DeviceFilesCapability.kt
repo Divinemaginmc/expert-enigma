@@ -46,7 +46,7 @@ private fun fileFollowUps(entries: List<DeviceFileEntry>, scopes: List<String>):
 
 private object ListDeviceFiles : DeviceFileTool {
     override val verb = Verb.ListDeviceFiles
-    override val label = "查看设备文件"
+    override val label = "Browse device files"
     override val risk = Risk.Read
     override val def = ToolDef("list_device_files", Prompts.tool("list_device_files"), mapOf(
         "path" to str("Directory identifier from a previous listing; omit to list accessible roots."),
@@ -90,7 +90,7 @@ private object UpdateDirectoryDescription : DeviceFileTool {
 
 private object CopyDeviceFile : DeviceFileTool {
     override val verb = Verb.CopyDeviceFile
-    override val label = "复制设备文件"
+    override val label = "Copy device file"
     override val risk = Risk.Write
     override val logged = true
     override val wideTarget = true
@@ -110,7 +110,7 @@ private object CopyDeviceFile : DeviceFileTool {
 
 private object SearchDeviceFiles : DeviceFileTool {
     override val verb = Verb.SearchDeviceFiles
-    override val label = "搜索设备文件"
+    override val label = "Search device files"
     override val risk = Risk.Read
     override val def = ToolDef("search_device_files", Prompts.tool("search_device_files"), mapOf(
         "path" to str("One listed directory. Omit both path and paths to search all local folders."),

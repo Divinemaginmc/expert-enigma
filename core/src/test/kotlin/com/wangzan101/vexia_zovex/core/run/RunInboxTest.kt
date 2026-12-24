@@ -9,11 +9,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 class RunInboxTest {
     @Test fun withdrawingOneMessageLeavesTheOthersInOrder() {
         val inbox = RunInbox()
-        inbox.steer("a", "改这句")
-        inbox.steer("b", "留下这句")
+        inbox.steer("a", "Change这句")
+        inbox.steer("b", "留Down这句")
         assertTrue(inbox.withdrawSteer("a"))
         assertFalse(inbox.withdrawSteer("a"))
-        assertEquals(listOf(RunInbox.UserSteer("b", "留下这句")), inbox.takeSteers())
+        assertEquals(listOf(RunInbox.UserSteer("b", "留Down这句")), inbox.takeSteers())
     }
 
     @Test fun withdrawingTheLastMessageClearsTheWakeup() {
@@ -27,25 +27,25 @@ class RunInboxTest {
 
     @Test fun consumedOrClosedMessagesCannotBeWithdrawn() {
         val consumed = RunInbox()
-        consumed.steer("a", "已经交给模型")
+        consumed.steer("a", "已经交给Model")
         assertEquals(1, consumed.takeSteers().size)
         assertFalse(consumed.withdrawSteer("a"))
         val closed = RunInbox()
-        closed.steer("b", "留给下一任务")
+        closed.steer("b", "留给Down一任务")
         closed.close()
         assertFalse(closed.withdrawSteer("b"))
-        assertEquals(listOf(RunInbox.UserSteer("b", "留给下一任务")), closed.handoffUnconsumed())
+        assertEquals(listOf(RunInbox.UserSteer("b", "留给Down一任务")), closed.handoffUnconsumed())
     }
 
-    // 电脑追加的只归当前任务,撤不撤由电脑定:手机这边撤不回,它照样交给模型
+    // Computer追加的只归Current任务,撤不撤由Computer定:Phone这边撤不回,它照样交给Model
     @Test fun remoteSteersCannotBeWithdrawn() {
         val inbox = RunInbox()
-        inbox.steerCurrent("r", "电脑追加")
-        inbox.steer("p", "手机插话")
+        inbox.steerCurrent("r", "Computer追加")
+        inbox.steer("p", "Phone插话")
         assertFalse(inbox.withdrawSteer("r"))
         assertTrue(inbox.withdrawSteer("p"))
         assertTrue(inbox.hasSteers())
-        assertEquals(listOf(RunInbox.UserSteer("r", "电脑追加", currentTaskOnly = true)), inbox.takeSteers())
+        assertEquals(listOf(RunInbox.UserSteer("r", "Computer追加", currentTaskOnly = true)), inbox.takeSteers())
     }
 
     @Test fun withdrawalAndModelPickupHaveOnlyOneWinner() {
@@ -61,7 +61,7 @@ class RunInboxTest {
         }
     }
 
-    /** 回答都是用户自己的话:碰巧带着小应用页面值的标记(粘贴来的)也去掉,不会被当成页面值。 */
+    /** Answer都是User自己的话:碰巧带着Mini apps页面Value的Mark(Paste来的)也去掉,不会被当成页面Value。 */
     @Test fun answersDropPageValueMarks() = kotlinx.coroutines.test.runTest {
         val inbox = RunInbox()
         var got: String? = null

@@ -13,12 +13,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * 加载好的本机识别模型都放这里:每个包(id + 版本)只加载一次,之后常驻;
- * 闲置 [idleMs] 或系统内存紧张([release])时释放,下次用到再加载。
+ * 加载OK本机Speech inputModel都放这里:每个Package(id + Versions)只加载一次,之后常驻;
+ * 闲置 [idleMs] or系统内存紧张([release])时释放,Down次用到再加载。
  *
- * 加载在 [scope] 里跑,不跟着调用方:按下说话时 [prewarm] 开始加载,调用方取消或等超时,加载照样做完留着用。
- * 释放时正在识别的那次不会被拆掉原生对象,而是等它结束再关;那次照常拿到文字,之后再用这个句柄才报 [OnDeviceSttException]。
- * 识别本身也在 [scope] 里跑(见 [Held.transcribe]):原生解码取消不了,调用方的超时要能立刻返回。
+ * 加载在 [scope] 里跑,不跟着Calls方:按DownTalk时 [prewarm] From加载,Calls方Cancelor等超时,加载照样做完留着用。
+ * 释放时正在Speech input的那次不会被拆掉原生对象,而是等它Until再关;那次照常拿到Text,之后再用这个句柄才报 [OnDeviceSttException]。
+ * Speech input本身也在 [scope] 里跑(见 [Held.transcribe]):原生解码Cancel不了,Calls方的超时要能立刻Back。
  */
 class OnDeviceEngines(
     private val backends: OnDeviceBackends,
@@ -27,7 +27,7 @@ class OnDeviceEngines(
     private val options: EngineOptions = EngineOptions.default(),
     private val loadDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    /** 一个包的加载:[ready] 完成后就是可用的模型。 */
+    /** 一个Package的加载:[ready] Done后就是Ready的Model。 */
     private inner class Slot(val version: Int) {
         val ready = CompletableDeferred<Held>()
         @Volatile var held: Held? = null
@@ -38,17 +38,17 @@ class OnDeviceEngines(
     private val lock = Any()
     private val slots = HashMap<String, Slot>()
 
-    /** 提前在后台加载(按下说话时调),不等结果;出错留到 [engine] 时再报。 */
+    /** 提前在Background加载(按DownTalk时调),不等结果;Error留到 [engine] 时再报。 */
     fun prewarm(pack: InstalledVoicePack) {
         if (usable(pack)) slot(pack)
     }
 
-    /** 这个包加载好的模型;还没加载就加载,最多等 [OnDeviceTimeout.LOAD_TIMEOUT_MS]。 */
+    /** 这个Package加载OKModel;还没加载就加载,最多等 [OnDeviceTimeout.LOAD_TIMEOUT_MS]。 */
     suspend fun engine(pack: InstalledVoicePack): OnDeviceSttEngine {
         if (!usable(pack)) throw OnDeviceSttException(OnDeviceSttException.Kind.Unsupported, "no backend for ${pack.entry.backend}/${pack.entry.family} on this device")
         val slot = slot(pack)
         val timeout = { OnDeviceSttException(OnDeviceSttException.Kind.Timeout, "loading ${pack.entry.id} took over ${OnDeviceTimeout.LOAD_TIMEOUT_MS} ms") }
-        // 卡住的加载还没做完:不再每次干等一整个上限;它晚些做完了照常用
+        // 卡住的加载还没做完:不再每次干等一整个Up限;它晚些Done照常用
         if (slot.timedOut && !slot.ready.isCompleted) throw timeout()
         val held = withTimeoutOrNull(OnDeviceTimeout.LOAD_TIMEOUT_MS) { slot.ready.await() }
             ?: run {
@@ -59,13 +59,13 @@ class OnDeviceEngines(
         return held
     }
 
-    /** 释放所有模型(系统内存紧张时调)。 */
+    /** 释放所有Model(系统内存紧张时调)。 */
     fun release() {
         val all = synchronized(lock) { slots.values.toList().also { slots.clear() } }
         all.forEach { retire(it, OnDeviceSttException.Kind.OutOfMemory) }
     }
 
-    /** 释放一个包(删除或换版本时调)。 */
+    /** 释放一个Package(DeleteorUseVersions时调)。 */
     fun release(packId: String) {
         synchronized(lock) { slots.remove(packId) }?.let { retire(it, OnDeviceSttException.Kind.Missing) }
     }
@@ -73,7 +73,7 @@ class OnDeviceEngines(
     private fun usable(pack: InstalledVoicePack): Boolean =
         backends.find(pack.entry.backend)?.let { it.supports(pack.entry.family) && it.abiSupported() } == true
 
-    /** 当前版本的加载(在做或做完);没有就开始一个。旧版本先释放,不和新版本同时占内存。 */
+    /** CurrentVersions的加载(在做or做完);None就From一个。旧Versions先释放,不和NewVersions同时占内存。 */
     private fun slot(pack: InstalledVoicePack): Slot {
         var stale: Slot? = null
         var created = false
@@ -106,11 +106,11 @@ class OnDeviceEngines(
                 onSuccess = { engine ->
                     val held = Held(pack.entry.id, slot, engine)
                     slot.held = held
-                    // 加载途中被释放了:直接关掉,不留着
+                    // 加载途Medium被释放了:直接关掉,不留着
                     if (slot.ready.complete(held)) held.touch() else engine.close()
                 },
                 onFailure = { error ->
-                    // 失败的加载不留:下次用到重新试
+                    // Error的加载不留:Down次用到重New试
                     synchronized(lock) { if (slots[pack.entry.id] === slot) slots.remove(pack.entry.id) }
                     slot.ready.completeExceptionally(error)
                 },
@@ -118,32 +118,32 @@ class OnDeviceEngines(
         }
     }
 
-    /** 还在加载的,等它加载完就关;已经加载好的,等正在进行的识别结束再关。 */
+    /** 还在加载的,等它加载完就关;已经加载OK,等正在进行的Speech inputUntil再关。 */
     private fun retire(slot: Slot, kind: OnDeviceSttException.Kind) {
         if (slot.ready.completeExceptionally(OnDeviceSttException(kind, "voice pack released"))) return
         slot.held?.retire(kind)
     }
 
-    /** 闲置到时:没在识别就释放;正在识别的那次结束后会重新计时。 */
+    /** 闲置到时:没在Speech input就释放;正在Speech input的那次Until后会重New计时。 */
     private fun idle(held: Held) {
         synchronized(lock) {
             if (slots[held.packId] === held.slot && held.retireIfIdle()) slots.remove(held.packId)
         }
     }
 
-    /** 交给调用方的句柄:记着正在进行的识别,释放时等它们结束再关原生模型。 */
+    /** 交给Calls方的句柄:记着正在进行的Speech input,释放时等它们Until再关原生Model。 */
     private inner class Held(val packId: String, val slot: Slot, private val inner: OnDeviceSttEngine) : OnDeviceSttEngine {
         private var inFlight = 0
-        /** 调用方已经不等、但原生解码还没结束的次数。 */
+        /** Calls方已经不等", "但原生解码还没Until的次数。 */
         private var abandoned = 0
         private var retired: OnDeviceSttException.Kind? = null
         private var idleJob: Job? = null
 
         /**
-         * 原生解码会一直占着线程(JNI 调用,取消不了),所以放在 [scope] 里单独跑,调用方只是等它:
-         * 调用方超时或取消就立刻返回,解码在后台跑完。[inFlight] 按解码真正结束算,
-         * 释放或闲置都等它结束才关原生模型。被丢下的解码还没结束时,新的识别直接报超时(换下一个),
-         * 不再排队等同一把锁,也不会一次次占住更多线程。
+         * 原生解码会一直占着线程(JNI Calls,Cancel不了),所以放在 [scope] 里单独跑,Calls方只是等它:
+         * Calls方超时orCancel就立刻Back,解码在Background跑完。[inFlight] 按解码真正Until算,
+         * 释放or闲置都等它Until才关原生Model。被丢Down的解码还没Until时,New的Speech input直接报超时(UseNext match),
+         * 不再Queue等同一把锁,也不会一次次占住More线程。
          */
         override suspend fun transcribe(pcm: ShortArray, language: String?): String {
             synchronized(this) {
@@ -168,12 +168,12 @@ class OnDeviceEngines(
                 }
                 throw e
             }.getOrThrow()
-            // 解码途中被释放(删除、换版本、内存紧张)也照常交出文字:原生对象等这次解码结束才关,
-            // 后端把解码和关闭排在一起,文字是有效的;只有之后再来的识别才报已释放
+            // 解码途Medium被释放(Delete", "UseVersions", "内存紧张)也照常交出Text:原生对象等这次解码Until才关,
+            // 后端把解码和Turn off排在一起,Text是有效的;只有之后再来的Speech input才报已释放
             return text
         }
 
-        /** 一次识别:调用方有没有丢下它;只在 synchronized(Held) 里读写。 */
+        /** 一次Speech input:Calls方有None丢Down它;只在 synchronized(Held) 里读写。 */
         private inner class Call {
             var gaveUp = false
         }
@@ -188,11 +188,11 @@ class OnDeviceEngines(
         } catch (e: OutOfMemoryError) {
             Result.failure(OnDeviceSttException(OnDeviceSttException.Kind.OutOfMemory, "out of memory transcribing with $packId", e))
         } catch (e: Throwable) {
-            // 模型已经加载成功,解码出意外不是文件损坏:报 Failed,界面只说「请重试」,不让用户重新下载
+            // Model已经加载OK,解码出意外不是Files损坏:报 Failed,界面只Speak「请Retry」,不让UserDownload again
             Result.failure(OnDeviceSttException(OnDeviceSttException.Kind.Failed, "on-device model $packId failed to transcribe: ${e.message}", e))
         }
 
-        /** 一次解码真正结束(不管调用方还等不等):已释放且没有别的在跑就关原生模型,否则重新计闲置。 */
+        /** 一次解码真正Until(不管Calls方还等不等):已释放且None别的在跑就关原生Model,否则重New计闲置。 */
         private fun finished(call: Call) {
             val closeNow = synchronized(this) {
                 inFlight--
@@ -209,14 +209,14 @@ class OnDeviceEngines(
 
         fun touch() = synchronized(this) { if (retired == null && inFlight == 0) scheduleIdle() }
 
-        /** 没有正在进行的识别时释放并关掉,返回是否释放了;检查和释放是一步,不会撞上刚开始的识别。 */
+        /** None正在进行的Speech input时释放并关掉,Back是否释放了;检查和释放是一步,不会撞Up刚From的Speech input。 */
         fun retireIfIdle(): Boolean {
             synchronized(this) {
                 if (retired != null || inFlight > 0) return false
                 retired = OnDeviceSttException.Kind.OutOfMemory
                 idleJob?.cancel()
             }
-            // 在 scope 里闲置到时调用,原生 close 出错不能往外抛
+            // 在 scope 里闲置到时Calls,原生 close Error不能往外抛
             runCatching { inner.close() }
             return true
         }
@@ -228,13 +228,13 @@ class OnDeviceEngines(
                 idleJob?.cancel()
                 inFlight == 0
             }
-            // 可能在主线程上(onTrimMemory)调用,原生 close 出错不能往外抛
+            // 可能在主线程Up(onTrimMemory)Calls,原生 close Error不能往外抛
             if (closeNow) runCatching { inner.close() }
         }
 
         /**
-         * 不做事:这是共用的模型,调用方 `engine(pack).use {}` 不该把它扔掉。
-         * 释放只经 [OnDeviceEngines.release]、`release(packId)` 和闲置计时。
+         * 不做事:这是共用的Model,Calls方 `engine(pack).use {}` 不该把它扔掉。
+         * 释放只经 [OnDeviceEngines.release]", "`release(packId)` 和闲置计时。
          */
         override fun close() = Unit
 

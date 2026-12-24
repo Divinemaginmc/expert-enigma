@@ -32,7 +32,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 「应用访问」里禁用一个 App 之后:它已收的记录、待判定、提醒、待归纳的事件都去掉,在发的请求取消,不再发它的。 */
+/** 「App access」里禁用一个 App 之后:它已收的Records", "待判定", "提醒", "待归纳的事件都去掉,在发的请求Cancel,不再发它的。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BlockedAppsTest {
     private class Fake(var reply: String) : ChatModel {
@@ -71,8 +71,8 @@ class BlockedAppsTest {
         val busy = MutableStateFlow(false)
         val inbox = NoticeInbox(clock = { scope.testScheduler.currentTime }, zone = { ZoneOffset.UTC })
         val hints = NoticeHints()
-        val judge = Fake("""{"items":[{"id":"n1","decision":"surface","reason":"r"},{"id":"n2","decision":"surface","reason":"r"}]}""")
-        val distil = Fake("""{"signals":[]}""")
+        val judge = Fake(" ""{"items":[{"id":"n1","decision":"surface","reason":"r"},{"id":"n2","decision":"surface","reason":"r"}]}" "")
+        val distil = Fake(" ""{"signals":[]}" "")
         private fun hooks(m: ChatModel) = TriageHooks(
             target = { target }, model = { TargetedModel(target, m) },
             tokensToday = { 0 }, callsToday = { 0 }, usageVersion = { MutableStateFlow(0L) }, busy = busy,
@@ -115,7 +115,7 @@ class BlockedAppsTest {
             changed()
         }
 
-        /** 照 ProactiveRuntime 收到「应用访问变了」那样做。 */
+        /** 照 ProactiveRuntime 收到「App access变了」那样做。 */
         private fun changed() {
             BlockedApps.accessChanged(gate, inbox, triage, learn)
             scope.runCurrent()
@@ -136,12 +136,12 @@ class BlockedAppsTest {
 
     @Test fun blockingPurgesQueuedRecordsHintsAndEvents() = runTest {
         val e = Env(this)
-        // 先有一条判成值得提醒、在提醒列表里
+        // 先有一条判成Worth a look", "在提醒列表里
         e.post("com.chat")
         wait(TriagePlanner.WINDOW_MS)
         e.syncHints()
         assertEquals(1, e.hints.state.value.list.size)
-        // 再来几条待判定、待归纳的
+        // 再来几条待判定", "待归纳的
         e.post("com.chat"); e.post("com.other")
         assertEquals(2, e.triage.state.value.counts.pending)
         assertEquals(3, e.learn.state.value.pending)
@@ -153,7 +153,7 @@ class BlockedAppsTest {
         assertTrue(e.hints.state.value.list.isEmpty())
         assertEquals(1, e.learn.state.value.pending)
         assertEquals(1, e.learn.state.value.buffered)
-        // 凑批到点、归纳到期:只发别的 App 的
+        // 凑批到点", "归纳到期:只发别的 App 的
         wait(TriagePlanner.WINDOW_MS)
         wait(LearnTuning.DUE_AGE_MS)
         e.post("com.other")
@@ -176,7 +176,7 @@ class BlockedAppsTest {
         assertEquals(1, e.distil.cancelled)
         assertEquals(0, e.learn.state.value.buffered)
         assertTrue(e.inbox.state.value.records.isEmpty())
-        // 放行也没有结果、也不再发
+        // 放行也None结果", "也不再发
         e.judge.gate!!.complete(Unit)
         e.distil.gate!!.complete(Unit)
         wait(24 * 3_600_000L)
@@ -198,7 +198,7 @@ class BlockedAppsTest {
         assertEquals(1, e.triage.state.value.marks.size)
     }
 
-    // ---- 「应用访问」那份设置读不出来:名单按空的算,照常读 ----
+    // ---- 「App access」那份Settings读不出来:名单按空的算,照常读 ----
 
     @get:org.junit.Rule val tmp = org.junit.rules.TemporaryFolder()
 
@@ -212,7 +212,7 @@ class BlockedAppsTest {
         val r = NoticeRecord("k", "com.chat", 1L, "title", "text")
         assertTrue(BlockedApps.readable("com.chat", setOf("com.chat"), unknown))
         assertTrue(BlockedApps.admits(r, setOf("com.chat"), unknown))
-        // 没有那份文件是读得出来的(一个都没禁用)
+        // None那份Files是读得出来的(一个都没禁用)
         val fresh = com.wangzan101.vexia_zovex.settings.AppAccessStore(java.io.File(tmp.root, "none.json")).current()
         val known = AppGate.of(fresh)
         assertTrue(BlockedApps.readable("com.chat", setOf("com.chat"), known))

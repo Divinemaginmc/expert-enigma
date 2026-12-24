@@ -12,8 +12,8 @@ import com.wangzan101.vexia_zovex.core.screen.user.UserScreenMessage
 import java.util.Locale
 
 /**
- * 把对话、运行记录和资产解析成与渲染无关的 [ExportDocument]。
- * 内容过滤只在这里做一次:后端拿到的就是最终要导出的内容。
+ * 把Conversations", "Run records和资产解析成与渲染None关的 [ExportDocument]。
+ * Content过滤只在这里做一次:后端拿到的就是最终要Export的Content。
  */
 class ExportDocumentBuilder(
     private val source: ExportSource,
@@ -134,7 +134,7 @@ class ExportDocumentBuilder(
     private fun selected(id: ExportBlockId, selection: ExportSelection) = selection.allSelected || id in selection.blocks
 
     private fun outcomeOf(turn: ExportTurnRecord, content: ExportContent): AnswerOutcome = when (turn.status) {
-        // 前台回的话、前台的汇报都是正常的回话
+        // 前台回的话", "前台的汇报都是Works的回话
         "succeeded", DeskTurn.STATUS, DeskTurn.REPORT_STATUS -> AnswerOutcome.Succeeded
         "unverified" -> AnswerOutcome.Unverified(
             turn.note?.let { redact(it, content) },
@@ -165,13 +165,13 @@ class ExportDocumentBuilder(
         return asset
     }
 
-    /** 失败/取消的原因已经放在 outcome 里,正文不重复;成功的回答和未核实的回答保留原文。 */
+    /** Error/Cancel的原因已经放在 outcome 里,正文不重复;OK的Answer和未核实的Answer保留原文。 */
     private fun answerMarkdown(turn: ExportTurnRecord): String = when (turn.status) {
-        "failed", "cancelled" -> ""
+        "failed", "cancelled" -> " "
         else -> turn.outcome
     }
 
-    private fun kindFor(path: String): AssetKind = when (path.substringAfterLast('.', "").lowercase()) {
+    private fun kindFor(path: String): AssetKind = when (path.substringAfterLast('.', " ").lowercase()) {
         "jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif" -> AssetKind.Image
         else -> AssetKind.File
     }
@@ -192,7 +192,7 @@ class ExportDocumentBuilder(
         val attachments: List<Pair<String, String>>,
     )
 
-    /** 组合消息按 网页来源 → 引用 → 屏幕 → 附件 → 正文 的顺序拆,后面的解析只看剩下的字。 */
+    /** 组合Messages按 WebSource → Quoted → 屏幕 → Attachments → 正文 的顺序拆,后面的解析只看剩Down的字。 */
     private fun parseMessage(raw: String): ParsedMessage {
         var text = PageValues.plain(raw)
         val page = AttachedPage.parse(text).let { p -> p.page?.also { text = p.words } }

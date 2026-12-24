@@ -15,15 +15,15 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import kotlin.random.Random
 
 /**
- * 空对话里的一条示例:点了把 [task] 的提示词填进输入框,胶囊上写 [task] 的标题;[icon] 是灰色线条小图标。
+ * 空Conversations里的一条示例:点了把 [task] 的Notes词填进Input框,胶囊Up写 [task] 的Title;[icon] 是灰色线条Small图标。
  * [scene] 用来把同类错开;[promoId] 不为空的是推广,点过以后不再排前面。
  */
 internal data class Idea(val task: RecommendedTask, val icon: ImageVector, val scene: String? = null, val promoId: String? = null)
 
-/** 空对话最多放几条示例。 */
+/** 空Conversations最多放几条示例。 */
 internal const val EMPTY_IDEAS = 3
 
-/** 案例库凑不够时补位的示例:文字 + 用哪类系统动作找到接它的 App,任何安卓手机都有。找不到 App 的不用。 */
+/** 案例库凑不够时补位的示例:Text + 用哪类系统动作找到接它的 App,任何安卓Phone都有。找不到 App 的None。 */
 private class Seed(val id: String, val text: Int, val intent: () -> Intent, val icon: ImageVector)
 
 private val seeds = listOf(
@@ -38,7 +38,7 @@ private val seeds = listOf(
     Seed("meeting", R.string.chat_idea_meeting, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR) }, VexiaZovexIcons.Calendar),
 )
 
-/** 用户点过的推广记在这里,以后不再排在最前面。 */
+/** User点过的推广记在这里,以后不再排在最前面。 */
 internal object PromoSeen {
     private const val PREFS = "chat_empty_state"
     private const val KEY = "promos_done"
@@ -50,8 +50,8 @@ internal object PromoSeen {
 }
 
 /**
- * 排出空对话的示例:没点过的推广在前;剩下的位置从案例库里随机挑,尽量每条场景不同;
- * 案例库凑不够(手机上没装那些 App)再用系统动作的示例补。
+ * 排出空Conversations的示例:没点过的推广在前;剩Down的Location从案例库里随机挑,尽量每条场景不同;
+ * 案例库凑不够(PhoneUp没装那些 App)再用系统动作的示例补。
  */
 internal fun pickIdeas(promos: List<Idea>, library: List<Idea>, random: Random, filler: () -> List<Idea>): List<Idea> {
     val out = promos.take(EMPTY_IDEAS).toMutableList()
@@ -66,7 +66,7 @@ internal fun pickIdeas(promos: List<Idea>, library: List<Idea>, random: Random, 
     return out
 }
 
-/** 读 PackageManager,放在后台线程调用。 */
+/** 读 PackageManager,放在Background线程Calls。 */
 internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
     val pm = context.packageManager
     fun installed(pkg: String) = runCatching { pm.getApplicationInfo(pkg, 0); true }.getOrDefault(false)
@@ -75,7 +75,7 @@ internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
             .map { it.activityInfo.packageName }.firstOrNull { it != "android" && !isOwn(context, it) }
     }.getOrNull()
 
-    // 推广:关注博主在中文界面要装了小红书,总结群聊要装了微信;GitHub star 和分享哪台手机都能做
+    // 推广:关注博主在Chinese界面要装了Small红书,总结群聊要装了WeChat;GitHub star 和Share哪台Phone都能做
     val zh = uiLocale().language == "zh"
     val seen = PromoSeen.all(context)
     val promos = ChatCopy.promos.mapIndexedNotNull { i, p ->
@@ -100,7 +100,7 @@ internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
     }
 }
 
-/** Vexia Zovex 自己(以及开发版、测试版)不算接示例的 App。 */
+/** Vexia Zovex 自己(以及开发版", "Test版)不算接示例的 App。 */
 private fun isOwn(context: Context, pkg: String) = pkg == context.packageName || pkg.startsWith("com.wangzan101.vexia_zovex")
 
 private fun promoIcon(kind: ChatCopy.ExampleKind): ImageVector = when (kind) {

@@ -12,27 +12,27 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * 一个 ChatGPT 账号的登录:注册给出的 [clientId]、核对过的身份([sub]、[email])和令牌。
- * 整份按 API Key 的方式加密保存。退出登录、登录过期后令牌清空([signedIn] 为假),身份留着;再登录用哪个 client_id
- * 看 App 存的注册(App 退出登录时把它忘掉、下次重新注册,登录过期时沿用)。
+ * 一个 ChatGPT Account的Sign in:注册给出的 [clientId]", "核对过的身份([sub]", "[email])和令牌。
+ * 整份按 API key 的方式加密Save。Sign out", "Sign in过期后令牌Clear([signedIn] 为假),身份留着;再Sign in用哪个 client_id
+ * 看 App 存的注册(App Sign out时把它忘掉", "Down次重New注册,Sign in过期时沿用)。
  */
 @Serializable
 data class ChatGptSession(
     val clientId: String,
     val sub: String,
-    val email: String = "",
-    val accessToken: String = "",
-    val refreshToken: String = "",
-    val idToken: String = "",
+    val email: String = " ",
+    val accessToken: String = " ",
+    val refreshToken: String = " ",
+    val idToken: String = " ",
     val expiresAtMs: Long = 0,
     val scopes: List<String> = emptyList(),
 ) {
     val signedIn: Boolean get() = accessToken.isNotEmpty() || refreshToken.isNotEmpty()
 
-    /** 用户同意了用套餐额度调用。 */
+    /** UserApprove了用套餐额度Calls。 */
     val planUsage: Boolean get() = ChatGptAuth.PLAN_SCOPE in scopes
 
-    fun signedOut() = copy(accessToken = "", refreshToken = "", idToken = "", expiresAtMs = 0)
+    fun signedOut() = copy(accessToken = " ", refreshToken = " ", idToken = " ", expiresAtMs = 0)
 
     fun toJson(): String = JSON.encodeToString(serializer(), this)
 
@@ -45,9 +45,9 @@ data class ChatGptSession(
 }
 
 /**
- * 调用时用的访问令牌:快过期(不到 [refreshAheadMs])或被拒了([BearerToken.get] 的 fresh)就用刷新令牌换一组新的,
- * 新的刷新令牌和访问令牌一起存下([save])。同一时刻只有一个在换(刷新令牌换一次就作废,并发换会互相顶掉)。
- * 刷新令牌已不能用:清掉令牌、抛 [ModelError.SignInExpired](要重新登录);网络或服务端一时出错照常抛,令牌留着。
+ * 调Time taken用的Access token:Fast过期(不到 [refreshAheadMs])or被拒了([BearerToken.get] 的 fresh)就用Refresh令牌Use一组New的,
+ * New的Refresh令牌和Access token一起存Down([save])。同一时刻只有一个在Use(Refresh令牌Use一次就作废,并发Use会互相顶掉)。
+ * Refresh令牌已不能用:清掉令牌", "抛 [ModelError.SignInExpired](要Sign in again);网络orServer端一时Error照常抛,令牌留着。
  */
 class ChatGptTokens(
     private val auth: ChatGptAuth,
@@ -85,7 +85,7 @@ class ChatGptTokens(
                     save(s.signedOut())
                     throw ModelError.SignInExpired()
                 }
-                // 客户端配置不对等:重试没用,但也不是令牌失效,不清
+                // 客户端Configuring不对等:Retry没用,但也不是令牌失效,不清
                 throw ModelError.Auth()
             }
             is TokenResult.Failed -> throw r.error
@@ -94,10 +94,10 @@ class ChatGptTokens(
 }
 
 /**
- * 走一遍登录:开本机回调 → [openBrowser] 打开授权页 → 等回调 → 核对 → 换令牌 → 验 ID 令牌 → 看有没有授予套餐额度。
- * 回调到了以后的这几步(至多 [finishTimeoutMs])做完,才把结果网页回给浏览器:[page] 收到 null 是成功,否则是失败的原因。
- * [clientId] 是以前注册过的(第一次为 null,注册成功后经 [onRegistered] 交出,换令牌前就该存下);
- * [previous] 是上次的登录(用来带上 ID 令牌和邮箱,省掉选账号)。失败抛 [SignInException]。
+ * 走一遍Sign in:开本机回调 → [openBrowser] OpenGrant页 → 等回调 → 核对 → Use令牌 → 验 ID 令牌 → 看有None授予套餐额度。
+ * 回调到了以后的这几步(至多 [finishTimeoutMs])做完,才把结果Web回给Browser:[page] 收到 null 是OK,否则是Error的原因。
+ * [clientId] 是以前注册过的(第一次为 null,注册OK后经 [onRegistered] 交出,Use令牌前就该存Down);
+ * [previous] 是Up次的Sign in(用来带Up ID 令牌和邮箱,省掉选Account)。Error抛 [SignInException]。
  */
 suspend fun signInWithChatGpt(
     auth: ChatGptAuth,
@@ -125,7 +125,7 @@ suspend fun signInWithChatGpt(
     return outcome!!.getOrThrow()
 }
 
-/** 做完回调之后的几步,至多 [timeoutMs]:超时算连不上;别的异常都归成 [SignInException];取消照常往外抛。 */
+/** 做完回调之后的几步,至多 [timeoutMs]:超时算连不Up;别的异常都归成 [SignInException];Cancel照常往外抛。 */
 private suspend fun finishSignIn(timeoutMs: Long, block: suspend () -> ChatGptSession): Result<ChatGptSession> = try {
     Result.success(withTimeout(timeoutMs) { block() })
 } catch (e: TimeoutCancellationException) {

@@ -74,13 +74,13 @@ internal suspend fun testDecisionConnection(model: DecisionModel): Boolean {
 fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var config by remember(settings) { mutableStateOf(settings.state.value) }
-    // 输入框里显示的是「从 Gemini 服务商借用的 Key」还是「用户手填的显式 Key」(见 [JevKeyInput])。
-    // 借用态下点保存/测试传空串,真正走「持久化空显式 Key + 运行时按 Gemini 密钥池轮换」。
+    // Input框里Show的是「从 Gemini Providers借用的 Key」还是「UserTyped in的显式 Key」(见 [JevKeyInput])。
+    // 借用态Down点Save/Test传空串,真正走「持久化空显式 Key + 运行时按 Gemini 密钥池轮Use」。
     // Secrets deliberately stay out of rememberSaveable and the saved-state bundle.
     var keyInput by remember(settings) { mutableStateOf(JevKeyInput.atStart(settings)) }
     val key = keyInput.text
     var preset by remember(settings) { mutableStateOf(JevPreset.of(config)) }
-    // 存着的自己填的几把 Key 和其中被拒绝的,与服务商详情同一套状态(见 [DecisionSettings.rejectedKeys])
+    // 存着的自己填的几把 Key 和其MediumRejected的,与ProvidersDetails同一套Status(见 [DecisionSettings.rejectedKeys])
     var savedKeys by remember(settings) { mutableStateOf(settings.explicitKeys()) }
     val rejectedKeys by settings.rejectedKeys.collectAsState(emptySet())
     var busy by remember { mutableStateOf(false) }
@@ -112,7 +112,7 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
         onKey = { if (!busy) { keyInput = keyInput.typed(it); notice = null } },
         onPreset = { p ->
             if (!busy) {
-                // 切到 Google 预设且当前没有手填 Key 时,自动展示服务商的 Key 并回到借用态
+                // 切到 Google 预设且CurrentNoneTyped in Key 时,Automatic展示Providers的 Key 并回到借用态
                 keyInput = if (p == JevPreset.Google) {
                     JevKeyInput.onGooglePreset(keyInput, settings.storedGeminiApiKey(),
                         endpointChanged = p.endpoint != null && p.endpoint != config.endpoint)
@@ -141,7 +141,7 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
                         withContext(Dispatchers.IO) { settings.save(next, apiKey) }
                         config = settings.state.value
                         savedKeys = settings.explicitKeys()
-                        // 存的就是空显式 Key 的 Google 预设:仍处于借用态,继续展示服务商的 Key
+                        // 存的就是空显式 Key 的 Google 预设:仍处于借用态,Resume展示Providers的 Key
                         keyInput = JevKeyInput.afterSave(
                             savedExplicit = apiKey,
                             savedIsGoogle = JevPreset.of(config) == JevPreset.Google,
@@ -187,7 +187,7 @@ fun JevSettingsContent(
     aiPlatformUnsupported: Boolean = DecisionConfig.isAiPlatformEndpoint(config.endpoint),
     onConfig: (DecisionConfig) -> Unit, onKey: (String) -> Unit, onPreset: (JevPreset) -> Unit,
     onSave: () -> Unit, onTest: () -> Unit, onBack: () -> Unit,
-    /** 存着的自己填的 Key;有就列出每把的状态(可用/被拒绝),和服务商详情的密钥区同一个组件。 */
+    /** 存着的自己填的 Key;有就列出每把的Status(Ready/Rejected),和ProvidersDetails的密钥区同一个组件。 */
     keys: List<String> = emptyList(),
     rejectedKeys: Set<String> = emptySet(),
     onReactivate: () -> Unit = {},
@@ -207,7 +207,7 @@ fun JevSettingsContent(
                     JevPreset.Google -> "Google"
                     JevPreset.TypeSafe -> "TypeSafe"
                     JevPreset.OpenRouter -> "OpenRouter"
-                    JevPreset.AliyunTokenPlan -> "阿里云百炼 Token Plan"
+                    JevPreset.AliyunTokenPlan -> "Alibaba Cloud Bailian Token Plan"
                     JevPreset.Custom -> stringResource(R.string.preset_custom)
                 }
                 SelectChip(label, preset == p, { if (!busy) onPreset(p) }, Modifier.testTag("jev-preset-${p.name}"))
@@ -219,12 +219,12 @@ fun JevSettingsContent(
                 DecisionConfig.GOOGLE_ENDPOINT, first = true, keyboard = KeyboardType.Uri, modifier = Modifier.testTag("jev-endpoint"))
             InputRow(stringResource(R.string.jev_model), config.model, { if (!busy) onConfig(config.copy(model = it)) },
                 DecisionConfig.GOOGLE_MODEL, modifier = Modifier.testTag("jev-model"))
-            InputRow("API Key", apiKey, { if (!busy) onKey(it) }, stringResource(R.string.model_key_hint),
+            InputRow("API key", apiKey, { if (!busy) onKey(it) }, stringResource(R.string.model_key_hint),
                 keyboard = KeyboardType.Password, secret = !showKey, modifier = Modifier.testTag("jev-key")) {
                 TextButton({ showKey = !showKey }) { Text(stringResource(if (showKey) R.string.hide else R.string.show)) }
             }
         }
-        DetailNote("", stringResource(R.string.jev_details), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+        DetailNote(" ", stringResource(R.string.jev_details), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
         if (!canSave) {
             FooterNote(
                 stringResource(if (aiPlatformUnsupported) R.string.jev_aiplatform_unsupported else R.string.jev_invalid),

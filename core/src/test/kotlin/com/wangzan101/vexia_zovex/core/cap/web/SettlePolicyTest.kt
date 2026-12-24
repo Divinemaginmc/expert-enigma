@@ -23,7 +23,7 @@ class SettlePolicyTest {
 
     private fun TestScope.done(id: String) = ledger.onEvent("Network.loadingFinished", buildJsonObject { put("requestId", id) }, currentTime)
 
-    /** 页面一直在变:等满旧的上限还不安静。 */
+    /** 页面一直在变:等满旧的Up限还不安静。 */
     private val restless: suspend (Long) -> Boolean = { cap -> delay(cap); false }
     /** 页面 500 毫秒后安静。 */
     private val calm: suspend (Long) -> Boolean = { cap -> delay(minOf(500, cap)); cap >= 500 }
@@ -51,7 +51,7 @@ class SettlePolicyTest {
         sent("1")
         launch { delay(2_000); done("1") }
         assertTrue(settle(calm))
-        // 请求 2 秒时结束,再安静 500 毫秒,最后看一眼页面
+        // 请求 2 秒时Until,再安静 500 毫秒,Last看一眼页面
         val took = currentTime - start
         assertTrue("$took", took in 2_500..3_200)
     }
@@ -94,7 +94,7 @@ class SettlePolicyTest {
 
     // ---------- 读页前等正文稳定 ----------
 
-    /** 正文按时间变化:[at] 毫秒以前给前一个样本。 */
+    /** 正文按Time变化:[at] 毫秒以前给前一个样本。 */
     private fun TestScope.content(vararg steps: Pair<Long, Pair<Int, Int>>): suspend () -> Pair<Int, Int>? {
         val start = currentTime
         return { steps.last { (at, _) -> currentTime - start >= at }.second }

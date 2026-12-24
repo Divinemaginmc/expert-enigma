@@ -35,8 +35,8 @@ class RemoteTaskApiTest {
 
     @Test fun tasksShareOneConversationNamespace() {
         assertTrue(request("/api/v1").second["capabilities"]!!.jsonArray.any { it.jsonPrimitive.content == "task_recovery" })
-        assertEquals(400, request("/api/v1/tasks", "POST", """{"goal":"invalid","request_id":null}""").first)
-        val (code, first) = request("/api/v1/tasks", "POST", """{"goal":"from CLI"}""")
+        assertEquals(400, request("/api/v1/tasks", "POST", " ""{"goal":"invalid","request_id":null}" "").first)
+        val (code, first) = request("/api/v1/tasks", "POST", " ""{"goal":"from CLI"}" "")
         assertEquals(201, code)
         val id = first["task_id"]!!.jsonPrimitive.content
         assertEquals(first, request("/api/v1/tasks/$id").second)
@@ -52,12 +52,12 @@ class RemoteTaskApiTest {
     }
 
     @Test fun answerAndCancellationGoThroughTheSameRules() {
-        request("/api/v1/tasks", "POST", """{"goal":"a task"}""")
+        request("/api/v1/tasks", "POST", " ""{"goal":"a task"}" "")
         tasks.set("t1", TaskState.WaitingTakeover("payment", "Use the phone"))
-        assertEquals(409, request("/api/v1/tasks/t1/answer", "POST", """{"text":"yes"}""").first)
+        assertEquals(409, request("/api/v1/tasks/t1/answer", "POST", " ""{"text":"yes"}" "").first)
         assertTrue(tasks.answers.isEmpty())
         tasks.set("t1", TaskState.WaitingInput("Which account?"))
-        assertEquals(200, request("/api/v1/tasks/t1/answer", "POST", """{"text":"personal"}""").first)
+        assertEquals(200, request("/api/v1/tasks/t1/answer", "POST", " ""{"text":"personal"}" "").first)
         assertEquals(listOf("t1" to "personal"), tasks.answers)
         val (status, cancelled) = request("/api/v1/tasks/t1/cancel", "POST", "{}")
         assertEquals(202, status)
@@ -69,7 +69,7 @@ class RemoteTaskApiTest {
     }
 
     @Test fun resultsPreserveVerificationUnknownFalseAndTrue() {
-        request("/api/v1/tasks", "POST", """{"goal":"a task"}""")
+        request("/api/v1/tasks", "POST", " ""{"goal":"a task"}" "")
         tasks.set("t1", TaskState.Succeeded("answer", reviewed = false))
         assertNull(request("/api/v1/tasks/t1").second["verified"])
         for (verified in listOf(false, true)) {
@@ -83,14 +83,14 @@ class RemoteTaskApiTest {
         val info = request("/api/v1").second
         assertTrue(info["capabilities"]!!.jsonArray.any { it.jsonPrimitive.content == "task_steer" })
         assertEquals(RemoteTaskService.MAX_STEER, info["limits"]!!.jsonObject["max_steer"]!!.jsonPrimitive.int)
-        request("/api/v1/tasks", "POST", """{"goal":"read"}""")
+        request("/api/v1/tasks", "POST", " ""{"goal":"read"}" "")
         tasks.set("t1", TaskState.Running(1, "reading"))
-        val (code, ack) = request("/api/v1/tasks/t1/steer", "POST", """{"text":"only today"}""")
+        val (code, ack) = request("/api/v1/tasks/t1/steer", "POST", " ""{"text":"only today"}" "")
         assertEquals(202, code)
         assertTrue(ack["accepted"]!!.jsonPrimitive.boolean)
         assertEquals("s1", ack["message_id"]!!.jsonPrimitive.content)
         assertNull(ack["status"])
-        val (code2, ack2) = request("/api/v1/tasks/t1/steer", "POST", """{"text":"only read"}""")
+        val (code2, ack2) = request("/api/v1/tasks/t1/steer", "POST", " ""{"text":"only read"}" "")
         assertEquals(202, code2)
         assertEquals("s2", ack2["message_id"]!!.jsonPrimitive.content)
         val task = tasks.get("t1")!!
@@ -102,24 +102,24 @@ class RemoteTaskApiTest {
     }
 
     @Test fun rejectedSteersNeverDeliverOrStartNewTasks() {
-        request("/api/v1/tasks", "POST", """{"goal":"read"}""")
+        request("/api/v1/tasks", "POST", " ""{"goal":"read"}" "")
         tasks.set("t1", TaskState.Running(1, "reading"))
-        for (body in listOf("{}", """{"text":7}""", """{"text":" "}""", """{"text":"more","approve":true}""")) {
+        for (body in listOf("{}", " ""{"text":7}" "", " ""{"text":" "}" "", " ""{"text":"more","approve":true}" "")) {
             assertEquals(400, request("/api/v1/tasks/t1/steer", "POST", body).first)
         }
-        assertEquals(404, request("/api/v1/tasks/local-task/steer", "POST", """{"text":"more"}""").first)
+        assertEquals(404, request("/api/v1/tasks/local-task/steer", "POST", " ""{"text":"more"}" "").first)
         assertEquals(405, request("/api/v1/tasks/t1/steer").first)
         tasks.set("t1", TaskState.WaitingTakeover("payment", "Use phone"))
-        assertEquals(409, request("/api/v1/tasks/t1/steer", "POST", """{"text":"approve"}""").first)
+        assertEquals(409, request("/api/v1/tasks/t1/steer", "POST", " ""{"text":"approve"}" "").first)
         tasks.set("t1", TaskState.Cancelled)
-        assertEquals(409, request("/api/v1/tasks/t1/steer", "POST", """{"text":"continue"}""").first)
+        assertEquals(409, request("/api/v1/tasks/t1/steer", "POST", " ""{"text":"continue"}" "").first)
         assertTrue(tasks.steered.isEmpty())
         assertEquals(1, tasks.tasks.size)
     }
 
     @Test fun malformedInputNeverStartsATaskAndMissingTasksAre404() {
-        for (body in listOf("[]", "bad", "{}", """{"goal":7}""", """{"goal":"x","read_only":true}""",
-            """{"goal":"x","conversation":"local-id"}""")) {
+        for (body in listOf("[]", "bad", "{}", " ""{"goal":7}" "", " ""{"goal":"x","read_only":true}" "",
+            " ""{"goal":"x","conversation":"local-id"}" "")) {
             assertEquals(body, 400, request("/api/v1/tasks", "POST", body).first)
         }
         assertTrue(tasks.tasks.isEmpty())
@@ -192,7 +192,7 @@ class RemoteTaskApiTest {
         try {
             assertEquals(200, export("t1").status)
             assertEquals(200, export(runId).status)
-            // 换了网络令牌:旧令牌进不来,新令牌照样看得到原来的任务
+            // Use了网络令牌:旧令牌进不来,New令牌照样看得到原来的任务
             token = "two"
             assertEquals(200, export("t1").status)
             assertEquals(200, export(runId).status)
@@ -215,7 +215,7 @@ class RemoteTaskApiTest {
         val record = RunExportRecord(
             "t1", "mcp-11111111-1111-1111-1111-111111111111", runId,
             RunSummary(runId, "goal $key", startedAtMs = 10, origin = "mcp"),
-            listOf(RunEvent.Observed(11, 1, "screen $key"), RunEvent.Media(12, 4, 1, "设置")),
+            listOf(RunEvent.Observed(11, 1, "screen $key"), RunEvent.Media(12, 4, 1, "Settings")),
         )
         records.items["t1"] = RunExportLookup.Found(record)
         records.items[runId] = RunExportLookup.Found(record)

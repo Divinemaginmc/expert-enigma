@@ -23,7 +23,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** 用户从 Vexia Zovex 发起配对后，打开无线调试和配对窗口。系统 WLAN 提示由用户确认。 */
+/** User从 Vexia Zovex 发起Pairing后，Turn on Wireless debugging和Pairing窗口。系统 WLAN Notes由User确认。 */
 internal object WirelessPairingNavigator {
     private const val TIMEOUT_MS = 60_000L
     private const val CHECK_INTERVAL_MS = 400L
@@ -34,10 +34,10 @@ internal object WirelessPairingNavigator {
     private const val MAX_ROW_NODES = 24
     private const val MAX_CLICK_ATTEMPTS = 2
 
-    private val developerTitles = setOf("Developer options", "开发者选项", "开发人员选项", "開發人員選項", "開發者選項")
-    private val wirelessTitles = setOf("Wireless debugging", "无线调试", "無線偵錯", "無線除錯", "無線調試")
-    private val wirelessSwitchTitles = setOf("Enable wireless debugging", "Use wireless debugging", "启用无线调试", "啟用無線偵錯", "啟用無線調試")
-    private val pairingTitles = setOf("Pair device with pairing code", "使用配对码配对设备", "输入配对码配对设备", "使用配對碼配對裝置")
+    private val developerTitles = setOf("Developer options", "Developer options", "开发人员选项", "開發人員選項", "開發者選項")
+    private val wirelessTitles = setOf("Wireless debugging", "Wireless debugging", "無線偵錯", "無線除錯", "無線調試")
+    private val wirelessSwitchTitles = setOf("Enable wireless debugging", "Use wireless debugging", "启用Wireless debugging", "啟用無線偵錯", "啟用無線調試")
+    private val pairingTitles = setOf("Pair device with pairing code", "使Pair with a codeDevice", "Enter pairing codePairingDevice", "Use配對碼配對裝置")
     private val switchIds = setOf("android:id/switch_widget", "android:id/checkbox")
     private val dialogIds = setOf("alertTitle", "button1", "button2")
     private val consentPackages = setOf("android", SystemPackages.SYSTEM_UI)
@@ -78,7 +78,7 @@ internal object WirelessPairingNavigator {
                 } else {
                     emptyList()
                 }
-                // 部分厂商把确认框和设置页放进同一窗口。等用户点完再继续找配对入口。
+                // 部分厂商把确认框和Settings页放进同一窗口。等User点完再Resume找Pairing入口。
                 val hasDialog = nodes.any { it.isDialogControl() }
                 onConfirmation(hasDialog || foregroundPackage in consentPackages || settingsSeen && wirelessSwitchTapped && nodes.isEmpty())
                 if (nodes.isEmpty() || hasDialog) {
@@ -121,7 +121,7 @@ internal object WirelessPairingNavigator {
                 } else {
                     null
                 }
-                // 开关变化期间设置页可能先刷新再弹出 WLAN 确认框。等配对入口稳定后再点。
+                // 开关变化期间Settings页可能先Refresh再弹出 WLAN 确认框。等Pairing入口稳定后再点。
                 if (pairingRow != null && pairingRowVisible) {
                     if (pairingRow.runAction(AccessibilityNodeInfo.ACTION_CLICK) || tapVisibleNode(service, pairingRow)) return@withTimeoutOrNull true
                     if (++pairingAttempts == MAX_CLICK_ATTEMPTS) return@withTimeoutOrNull false
@@ -162,7 +162,7 @@ internal object WirelessPairingNavigator {
             .getOrNull()?.activityInfo?.packageName
     }
 
-    /** 使用当前系统语言的设置原文，厂商删改资源名时继续用内置常见译名。 */
+    /** UseCurrent系统Language的Settings原文，厂商删Change资源名时Resume用Built in常见译名。 */
     @SuppressLint("DiscouragedApi")
     private fun Resources?.strings(settings: String, vararg names: String): List<String> {
         val resources = this ?: return emptyList()

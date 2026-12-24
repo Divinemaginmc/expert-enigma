@@ -18,11 +18,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * #1236:电脑派来、自动化触发的任务原文不是用户当场说的。开局给模型的第一份请求里,原文前要有来源说明;
- * 用户自己在对话里、聊天渠道里说的不带。系统提示词写明用户存下的限制不能被这种原文放开。
+ * #1236:Computer派来", "Automatic化触发的任务原文不是User当场Speak的。开局给Model的第一份请求里,原文前要有SourceSpeak明;
+ * User自己在Conversations里", "Chat渠道里Speak的Don’t send。系统Notes词写明User存Down的限制不能被这种原文放开。
  */
 class TaskSourceTest {
-    private fun end() = ModelReply(listOf(Part.ToolCall("e", "end_done", """{"message":"ok"}""")), StopReason.ToolUse, null)
+    private fun end() = ModelReply(listOf(Part.ToolCall("e", "end_done", " ""{"message":"ok"}" "")), StopReason.ToolUse, null)
 
     private suspend fun firstRequestKinds(origin: RunOrigin): List<ContextKind?> {
         val model = FakeModel(end())

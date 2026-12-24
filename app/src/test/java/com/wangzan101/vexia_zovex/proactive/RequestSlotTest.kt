@@ -30,10 +30,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 判定和归纳共用一个请求位:主动能力的后台请求一次只发一个,两边都轮得到。 */
+/** 判定和归纳共用一个请求位:主动Capabilities的Background请求一次只发一个,两边都轮得到。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RequestSlotTest {
-    /** 两边各一个模型,在途数记在一起;每次调用都等测试放行。 */
+    /** 两边各一个Model,在途数记在一起;每次Calls都等Test放行。 */
     private class Gauge {
         var inFlight = 0
         var most = 0
@@ -71,8 +71,8 @@ class RequestSlotTest {
 
     private inner class Env(val scope: TestScope, shared: Boolean = true, watch: Boolean = true) {
         val gauge = Gauge()
-        val judge = Held("triage", gauge, """[{"id":"n1","decision":"ignore","reason":"r"}]""")
-        val distil = Held("learn", gauge, """{"signals":[]}""")
+        val judge = Held("triage", gauge, " ""[{"id":"n1","decision":"ignore","reason":"r"}]" "")
+        val distil = Held("learn", gauge, " ""{"signals":[]}" "")
         val locked = MutableStateFlow(false)
         val inbox = NoticeInbox(clock = { scope.testScheduler.currentTime }, zone = { ZoneOffset.UTC })
         private val slot = RequestSlot()
@@ -95,7 +95,7 @@ class RequestSlotTest {
 
         var watches: List<kotlinx.coroutines.Job> = emptyList()
 
-        /** 开始看守(和 ProactiveRuntime 一样,两边在同一个作业下)。 */
+        /** From看守(和 ProactiveRuntime 一样,两边在同一个作业Down)。 */
         fun start() {
             watches = listOf(
                 scope.backgroundScope.launch { triage.watch(locked) { locked.value } },
@@ -104,7 +104,7 @@ class RequestSlotTest {
             scope.runCurrent()
         }
 
-        /** 停止看守(关掉功能、关闭 Vexia Zovex)。 */
+        /** Stop看守(关掉功能", "Turn off Vexia Zovex)。 */
         fun stop() {
             watches.forEach { it.cancel() }
             scope.runCurrent()
@@ -118,7 +118,7 @@ class RequestSlotTest {
         fun record(key: String = "k${++n}") = NoticeRecord(key, "com.chat", scope.testScheduler.currentTime + n, "title $key", "text $key")
     }
 
-    // 两边同时到点:一次只发一个(不是各发各的、同时两个请求),判定先发,发完归纳接着发,两边都轮得到
+    // 两边同时到点:一次只发一个(不是各发各的", "同时两个请求),判定先发,发完归纳接着发,两边都轮得到
     @Test fun onlyOneBackgroundRequestAtATimeAndBothGetATurn() = runTest {
         val e = Env(this)
         // 归纳先攒够一批(还没到判定的那一条)
@@ -144,7 +144,7 @@ class RequestSlotTest {
         assertEquals(1, e.triage.state.value.counts.judged)
     }
 
-    // 归纳在发的时候判定到点:等着,不抢;归纳发完,判定先发,归纳的下一批排在后面
+    // 归纳在发的时候判定到点:等着,不抢;归纳发完,判定先发,归纳的Down一批排在后面
     @Test fun triageWaitsForLearningAndThenGoesFirst() = runTest {
         val e = Env(this)
         repeat(2 * LearnTuning.DUE_COUNT) { e.learn.capture(e.record()) }
@@ -166,7 +166,7 @@ class RequestSlotTest {
         assertEquals(1, e.gauge.most)
     }
 
-    // 在发的被取消(锁屏):位子放开;解锁后照常,一次还是只发一个
+    // 在发的被Cancel(锁屏):位子放开;解锁后照常,一次还是只发一个
     @Test fun aCancelledRequestFreesTheSlot() = runTest {
         val e = Env(this)
         val batch = (1..LearnTuning.DUE_COUNT).map { e.record() }
@@ -217,7 +217,7 @@ class RequestSlotTest {
         assertEquals(1, e.gauge.most)
     }
 
-    // 看守停下(关掉功能、关闭 Vexia Zovex)时判定在发、归纳等着:两边都收住,不趁机多发一个;再开始看守,两边照常各轮一次
+    // 看守Stop(关掉功能", "Turn off Vexia Zovex)时判定在发", "归纳等着:两边都收住,不趁机多发一个;再From看守,两边照常各轮一次
     @Test fun stoppingAndRestartingTheWatchKeepsOneAtATime() = runTest {
         val e = Env(this)
         val batch = (1..LearnTuning.DUE_COUNT).map { e.record() }
@@ -233,7 +233,7 @@ class RequestSlotTest {
         assertEquals(LearnTuning.DUE_COUNT, e.learn.state.value.pending)
         e.start()
         assertEquals(1, e.gauge.inFlight)
-        // 两边都发完:各轮到一次,没有同时在发的
+        // 两边都发完:各轮到一次,None同时在发的
         repeat(4) {
             e.judge.gates.lastOrNull()?.complete(Unit)
             e.distil.gates.lastOrNull()?.complete(Unit)

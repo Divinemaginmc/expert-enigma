@@ -61,7 +61,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 侧栏「项目」段头(有项目时才出现)和它右边的「新建」。 */
+/** Sidebar「Project」段头(有Project时才出现)和它Right边的「New」。 */
 @Composable
 internal fun ProjectsHeader(onNewProject: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -79,7 +79,7 @@ internal fun ProjectsHeader(onNewProject: () -> Unit) {
     }
 }
 
-/** 侧栏里一个项目的可折叠分组头:点按展开/收起，右侧加号新建项目内对话，长按打开项目操作菜单。 */
+/** Sidebar里一个Project的可折叠分组头:点按Expand/Collapse，Right侧加号New project内Conversations，Long-pressingOpenProject actionsMenu。 */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ProjectGroupHeader(
@@ -103,12 +103,12 @@ internal fun ProjectGroupHeader(
                 onClick = onToggle,
             )
             .height(DrawerRowHeight)
-            // 右边留 4:加号的点按区 32、图标 16,图标右边正好落在右线上
+            // Right边留 4:加号的点按区 32", "图标 16,图标Right边正OK落在Right线Up
             .padding(start = DrawerRowInner, end = DrawerRowInner - (ProjectAddTarget - 16.dp) / 2)
             .testTag("project-header"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 文件夹放进图标列,项目名落在第二条线上,比下面的对话略重,像组标题
+        // Device folders放进图标列,Project名落在第二条线Up,比Down面的Conversations略重,像组Title
         Box(Modifier.size(DrawerIconColumn), contentAlignment = Alignment.Center) {
             Icon(VexiaZovexIcons.Folder, null, Modifier.size(16.dp), tint = c.ink)
         }
@@ -116,7 +116,7 @@ internal fun ProjectGroupHeader(
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(project.name, Modifier.weight(1f, fill = false).testTag("project-name"), style = ConversationTitleCurrent, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(VexiaZovexIcons.Chevron, null, Modifier.size(12.dp).rotate(if (collapsed) 0f else 90f), tint = c.ink3)
-            // 展开时下面一眼能数清,只在收起时写有几条
+            // Expand时Down面一眼能数清,只在Collapse时写有几条
             if (collapsed && count > 0) Text("$count", style = VexiaZovexType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
         }
         Box(
@@ -132,7 +132,7 @@ internal fun ProjectGroupHeader(
 
 private val ProjectAddTarget = 32.dp
 
-/** 新建 / 重命名项目的输入弹窗。 */
+/** New / Rename project的Input弹窗。 */
 @Composable
 internal fun ProjectNameDialog(
     title: String,
@@ -140,7 +140,7 @@ internal fun ProjectNameDialog(
     confirmTag: String,
     onSave: (String) -> Unit,
     onDismiss: () -> Unit,
-    /** 新建时在输入框上面说一句项目是干什么的;改名时不用。 */
+    /** New时在Input框Up面Speak一句Project是干什么的;Rename chat时None。 */
     description: String? = null,
     placeholder: String = stringResource(R.string.drawer_project_name_hint),
 ) {
@@ -148,7 +148,7 @@ internal fun ProjectNameDialog(
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val trimmed = value.text.trim()
-    // 超长名字存不进去(ProjectStore 会拒绝),这里提前说明并禁用保存,别让弹窗关掉后什么都没发生。
+    // 超长Name存不进去(ProjectStore 会Refuse),这里提前Speak明并禁用Save,别让弹窗关掉后什么都没发生。
     val tooLong = trimmed.length > ProjectStore.MAX_NAME
     val ok = trimmed.isNotEmpty() && !tooLong
     VexiaZovexDialog(
@@ -181,7 +181,7 @@ internal fun ProjectNameDialog(
 }
 
 /**
- * 项目环境变量:每行一个 `名字=值`,项目里的对话和它们派出的任务、子任务在沙箱里跑命令时都带上。
+ * ProjectEnvironment variables:每行一个 `Name=Value`,Project里的Conversations和它们派出的任务", "子任务在Sandbox里跑命令时都带Up。
  * 有一行写得不对就不存,指出是第几行。
  */
 @Composable
@@ -224,7 +224,7 @@ internal fun ProjectEnvDialog(project: Project, store: ProjectEnvStore, onDismis
     )
 }
 
-/** 删除项目的确认弹窗:写明会删除项目内全部对话与共享工作区文件。 */
+/** DeleteProject的确认弹窗:写明会DeleteProject内AllConversations与共享WorkspaceFiles。 */
 @Composable
 internal fun DeleteProjectDialog(
     project: Project,

@@ -24,8 +24,8 @@ import org.junit.runner.RunWith
 import kotlin.coroutines.resume
 
 /**
- * 真机测试:网页在 App 自建的私有虚拟显示上后台渲染。不需要内置助手,也不碰主屏。
- * 夹具在测试包的 assets 里,经 WebViewAssetLoader 以 https 地址提供,不依赖外网。
+ * 真机Test:Web在 App Self-hosted的私有虚拟ShowUpBackground渲染。不需要Built-in helper,也不碰主屏。
+ * 夹具在TestPackage的 assets 里,经 WebViewAssetLoader 以 https Address提供,不依赖外网。
  */
 @RunWith(AndroidJUnit4::class)
 class WebHostTest {
@@ -42,7 +42,7 @@ class WebHostTest {
         val dpi = ctx.resources.displayMetrics.densityDpi
         instr.runOnMainSync {
             host = WebHost(ctx, bounds.width(), bounds.height(), dpi)
-            // 夹具在测试包里,所以用测试包的 context 读 assets
+            // 夹具在TestPackage里,所以用TestPackage的 context 读 assets
             val loader = WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(instr.context))
                 .build()
@@ -72,7 +72,7 @@ class WebHostTest {
     private fun topResumed(): String? {
         val lines = DeviceSupport.sh("dumpsys activity activities").lines().map { it.trim() }
         return lines.firstOrNull { it.startsWith("topResumedActivity") || it.startsWith("mTopResumedActivity") }
-            // 有的安卓 11、12 系统只在摘要里给出当前前台的 Activity
+            // 有的安卓 11", "12 系统只在摘要里给出Current前台的 Activity
             ?: lines.firstOrNull { it.startsWith("ResumedActivity:") }
     }
 
@@ -81,7 +81,7 @@ class WebHostTest {
         val before = topResumed()
         assertNotNull("topResumedActivity not found in dumpsys", before)
         assertTrue(tab.load(fixture))
-        assertEquals("\"host\"", js("document.title"))
+        assertEquals("\"host\" ", js("document.title"))
         assertEquals(before, topResumed())
         assertNotEquals(HostMode.Detached, host.mode)
     }
@@ -89,7 +89,7 @@ class WebHostTest {
     @Test
     fun pageThinksItIsVisible() = runBlocking<Unit> {
         assertTrue(tab.load(fixture))
-        assertEquals("\"visible\"", js("document.visibilityState"))
+        assertEquals("\"visible\" ", js("document.visibilityState"))
     }
 
     @Test

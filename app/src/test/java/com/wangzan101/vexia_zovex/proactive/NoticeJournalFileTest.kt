@@ -24,8 +24,8 @@ class NoticeJournalFileTest {
     private val bin get() = File(dir, "journal.bin")
 
     private val data = NoticeJournalData(sinceMs = 5, entries = listOf(
-        NoticeEntry("com.chat", 10, "家长群", "王老师", "明天下午三点开会", keyId = "ab12", sig = 7),
-        NoticeEntry("com.bank", 11, "到账通知", null, "你有一笔新的收款", keyId = "cd34", sig = 9, styled = false),
+        NoticeEntry("com.chat", 10, "家长群", "王老师", "TomorrowDown午三点开会", keyId = "ab12", sig = 7),
+        NoticeEntry("com.bank", 11, "到账Notifications", null, "You有一笔New的收款", keyId = "cd34", sig = 9, styled = false),
     ))
 
     @Test fun roundTripAndNoPlaintext() {
@@ -33,12 +33,12 @@ class NoticeJournalFileTest {
         file().save(data)
         assertEquals(data, file().load())
         val bytes = bin.readBytes()
-        for (needle in listOf("家长群", "王老师", "明天下午三点开会", "com.chat").map { it.toByteArray(Charsets.UTF_8) }) {
+        for (needle in listOf("家长群", "王老师", "TomorrowDown午三点开会", "com.chat").map { it.toByteArray(Charsets.UTF_8) }) {
             assertFalse(bytes.indices.any { i -> i + needle.size <= bytes.size && needle.indices.all { bytes[i + it] == needle[it] } })
         }
     }
 
-    // 解不开、内容坏了的文件直接删掉,不改名另存:原文不留一份看不见、删不掉的副本
+    // 解不开", "Content坏了的Files直接删掉,不Rename chat另存:原文不留一份看不见", "删不掉的副本
     @Test fun brokenFileIsDeletedNotSetAside() {
         file().save(data)
         val other = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
@@ -52,7 +52,7 @@ class NoticeJournalFileTest {
         assertEquals(data, file().load())
     }
 
-    // 密钥库一时不可用不是坏文件:照常抛出,文件不动
+    // 密钥库一时Unavailable不是坏Files:照常抛出,Files不动
     @Test fun keystoreTroubleLeavesTheFileAlone() {
         file().save(data)
         val busy = object : KeyCipher {

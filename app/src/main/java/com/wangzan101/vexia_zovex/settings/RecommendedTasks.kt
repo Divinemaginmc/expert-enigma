@@ -16,16 +16,16 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
-/** 首页上的一条推荐任务。点它只把 [prompt] 填进输入框,不自动发送。 */
+/** 首页Up的一条Recommended任务。点它只把 [prompt] 填进Input框,不AutomaticSend。 */
 data class RecommendedTask(val id: String, val title: String, val prompt: String, val fillIn: Boolean = false)
 
-/** 保存没通过时的原因。界面只在写入成功后改列表。 */
+/** Save没Pass时的原因。界面只在写入OK后Change列表。 */
 enum class RecommendedTaskError { BlankTitle, BlankPrompt, TooLong, TooMany, TooManyFields, SaveFailed, Unreadable }
 
 /**
- * 首页推荐任务。和内置示例是同一份列表:文件还不存在时用 [ensureLoaded] 传入的内容初始化一次,
- * 之后用户的增删改就是这份列表本身。空列表也要写进文件,避免下次启动把删掉的默认任务加回来。
- * 文件读不出来时不覆盖原文件,要等用户明确清空。
+ * 首页Recommended任务。和Built in示例是同一份列表:Files还不存在时用 [ensureLoaded] 传入的Content初始化一次,
+ * 之后User的增删Change就是这份列表本身。空列表也要写进Files,避免Down次启动把删掉的Default任务加回来。
+ * Files读不出来时不覆盖原Files,要等User明确Clear。
  */
 class RecommendedTaskStore(private val file: File, private val ids: () -> String = { UUID.randomUUID().toString() }) {
     private val _tasks = MutableStateFlow<List<RecommendedTask>>(emptyList())
@@ -35,12 +35,12 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
 
     val tasks: StateFlow<List<RecommendedTask>> = _tasks.asStateFlow()
 
-    /** 已有文件读不出来。此时不能增删改,避免用空列表盖掉还没读到的内容。 */
+    /** 已有Files读不出来。此时不能增删Change,避免用空列表盖掉还没读到的Content。 */
     val unreadable: StateFlow<Boolean> = _unreadable.asStateFlow()
 
     /**
-     * 第一次打开时载入列表:文件还没有时用 [seed] 初始化一次。已有列表时把用户没动过的、
-     * 已经下线不再内置的示例([retired])剔掉;改过标题或提示词的、自己加的一条不动。
+     * 第一次Open时载入列表:FilesNone yet时用 [seed] 初始化一次。已有列表时把User没动过的", "
+     * 已经Down线不再Built in的示例([retired])剔掉;Change过TitleorNotes词的", "自己加的一条不动。
      */
     @Synchronized
     fun ensureLoaded(retired: () -> List<Pair<String, String>> = { emptyList() }, seed: () -> List<Pair<String, String>>) {
@@ -96,7 +96,7 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
         return commit(_tasks.value.filterNot { it.id == id })
     }
 
-    /** 按拖动开始时看到的完整 ID 列表排序，避免并发增删时丢失任务。 */
+    /** 按拖动From时看到的完整 ID 列表排序，避免并发增删时丢失任务。 */
     @Synchronized
     fun reorder(ids: List<String>): RecommendedTaskError? {
         guard()?.let { return it }
@@ -107,7 +107,7 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
         return if (reordered == current) null else commit(reordered)
     }
 
-    /** 用户明确不要读不出来的旧文件时,换成空列表。 */
+    /** User明确不要读不出来的旧Files时,Use成空列表。 */
     @Synchronized
     fun discardUnreadable(): RecommendedTaskError? {
         if (!_unreadable.value) return null
@@ -164,7 +164,7 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
                     if (task.fillIn) put("fillIn", true)
                 }
             }).toString()
-            // 先写临时文件再改名,写到一半被杀不会留下半个文件。目标已存在时改名会失败,这时再覆盖写。
+            // 先写临时Files再Rename chat,写到一半被杀不会留Down半个Files。目标已存在时Rename chat会Error,这时再覆盖写。
             AtomicFiles.write(file, json, durable = false, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
             file.isFile
         } catch (_: IOException) {
@@ -192,7 +192,7 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
 
         private fun text(o: JsonObject, key: String) = (o[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-        /** 只去掉首尾空白来判断空;中间的空格和换行留着。 */
+        /** 只去掉首尾空白来判断空;Medium间的空格和Use行留着。 */
         private fun normalize(title: String, prompt: String): Normalized {
             val t = title.trim()
             val p = prompt.trim()

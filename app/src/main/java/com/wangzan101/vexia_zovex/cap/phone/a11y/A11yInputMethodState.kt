@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.cap.phone.a11y
 import android.text.InputType
 import com.wangzan101.vexia_zovex.core.screen.uistate.UiElement
 
-/** node 用 AccessibilityNodeInfo 的节点身份比较。同一窗口的两个虚拟节点可能同类、同位置、都没有资源 ID。 */
+/** node 用 AccessibilityNodeInfo 的节点身份比较。同一窗口的两个虚拟节点可能同类", "同Location", "都None资源 ID。 */
 internal data class A11yInputEditorKey(
     val displayId: Int,
     val windowId: Int,
@@ -15,7 +15,7 @@ internal data class A11yInputEditorKey(
     val secret: Boolean = false,
 )
 
-/** 各屏当前拿到焦点的窗口快照,用于多屏独立焦点下的无歧义归属解析。 */
+/** 各屏Current拿到焦点的窗口Fast照,用于多屏独立焦点Down的None歧义归属解析。 */
 internal data class FocusedWindowSnapshot(
     val displayId: Int,
     val windowDisplayId: Int,
@@ -26,11 +26,11 @@ internal data class FocusedWindowSnapshot(
 )
 
 /**
- * Android 14+ 虚拟屏带 OWN_FOCUS | STEAL_TOP_FOCUS_DISABLED 时,主屏与虚拟屏会同时存在焦点窗口。
- * 这里按屏独立解析 [targetPackage] 的唯一焦点应用窗口:
- * - 任一屏元数据不一致(屏号不符),或存在不可读焦点应用窗口(包名未知,可能属于同一应用),一律 fail-closed;
- * - 同一包在多个屏上同时存在焦点窗口(哪怕其中一屏读不到焦点节点),或同屏存在多个相关焦点窗口,一律 fail-closed;
- * - 仅当全设备恰好有一个屏上的唯一焦点应用窗口属于 [targetPackage] 且其焦点编辑器身份一致时返回该键。
+ * Android 14+ Virtual display带 OWN_FOCUS | STEAL_TOP_FOCUS_DISABLED 时,主屏与Virtual display会同时存在焦点窗口。
+ * 这里按屏独立解析 [targetPackage] 的唯一焦点Apply窗口:
+ * - 任一屏元Data不一致(屏号不符),or存在不可读焦点Apply窗口(Package名Unknown,可能属于同一Apply),一律 fail-closed;
+ * - 同一Package在多个屏Up同时存在焦点窗口(哪怕其Medium一屏读不到焦点节点),or同屏存在多个相关焦点窗口,一律 fail-closed;
+ * - 仅当全Device恰OK有一个屏Up的唯一焦点Apply窗口属于 [targetPackage] 且其焦点Edit器身份一致时Back该键。
  */
 internal fun resolveUniqueFocusedEditor(
     targetPackage: String,
@@ -65,17 +65,17 @@ internal fun resolveUniqueFocusedEditor(
     return owner
 }
 
-/** 窗口内从 FOCUS_INPUT 容器扫描唯一聚焦可编辑后代的节点上限。 */
+/** 窗口内从 FOCUS_INPUT 容器扫描唯一聚焦可Edit后代的节点Up限。 */
 internal const val MAX_FOCUS_SCAN_NODES = 4_096
 
 /**
- * 从窗口的 FOCUS_INPUT 起点解析唯一的焦点编辑节点:
- * - 若起点自身已聚焦且可编辑,直接校核可见/可用/窗口归属后返回(不扫描子树);
- * - 否则(如 WebView / Chromium 外层容器 FrameLayout / WebView 或自绘编辑器容器)广度优先扫描子树,
- *   寻找聚焦且可编辑的后代节点:
- *   - 出现多个匹配或遍历超过 [maxNodes] 无法证明唯一性时,一律 fail-closed 返回 null;
- *   - 恰有唯一匹配时,仅当其可见、可用且属于目标窗口时返回该后代(不回落容器);
- *   - 无匹配后代时,仅当起点自身聚焦、可见、可用且属于目标窗口(自绘自定义编辑器)才返回起点。
+ * 从窗口的 FOCUS_INPUT 起点解析唯一的焦点Edit节点:
+ * - 若起点自身已聚焦且可Edit,直接校核可见/Ready/窗口归属后Back(不扫描子树);
+ * - 否则(如 WebView / Chromium 外层容器 FrameLayout / WebView or自绘Edit器容器)广度优先扫描子树,
+ *   寻找聚焦且可Edit的后代节点:
+ *   - 出现多个匹配or遍历超过 [maxNodes] None法证明唯一性时,一律 fail-closed Back null;
+ *   - 恰有唯一匹配时,仅当其可见", "Ready且属于目标窗口时Back该后代(不回落容器);
+ *   - None匹配后代时,仅当起点自身聚焦", "可见", "Ready且属于目标窗口(自绘CustomEdit器)才Back起点。
  */
 internal fun <T : Any> resolveFocusedEditorNode(
     root: T,
@@ -111,7 +111,7 @@ internal fun <T : Any> resolveFocusedEditorNode(
     return root.takeIf { isFocused(it) && isVisible(it) && isEnabled(it) && isInWindow(it) }
 }
 
-/** onStartInput 入口尽早拦截空包、禁用名单应用与自身敏感页,避免主线程跨包查询。 */
+/** onStartInput 入口尽早拦截空Package", "禁用名单Apply与自身敏感页,避免主线程跨Package查询。 */
 internal fun shouldBlockInputPackage(
     pkg: String?,
     ownPackage: String?,
@@ -124,18 +124,18 @@ internal fun shouldBlockInputPackage(
 }
 
 /**
- * 将提交后读回的实时文字合并进快照元素:
- * - 非空正文覆盖可能冻结的旧文字并清除 hint 标记;
- * - 清空后(空串)若节点已显示提示语则保留提示语语义,若节点冻结在旧文字但带 placeholder 则恢复提示语语义。
+ * 将Submit后读回的Live transcript合并进Fast照元素:
+ * - 非空正文覆盖可能冻结的旧Text并Clear hint Mark;
+ * - Clear后(空串)若节点已ShowNotes语则保留Notes语语义,若节点冻结在旧Text但带 placeholder 则RestoreNotes语语义。
  */
 internal fun applyCommitReadback(field: UiElement, actual: String): UiElement {
     if (actual.isNotEmpty()) return field.copy(name = actual, hint = false)
     if (field.hint) return field
     val placeholder = field.placeholder?.takeIf { it.isNotEmpty() }
-    return if (placeholder != null) field.copy(name = placeholder, hint = true) else field.copy(name = "", hint = false)
+    return if (placeholder != null) field.copy(name = placeholder, hint = true) else field.copy(name = " ", hint = false)
 }
 
-/** 明文显示的 VISIBLE_PASSWORD 不算:很多普通输入框只是借它关掉联想,字本来就显示在屏上。 */
+/** 明文Show的 VISIBLE_PASSWORD 不算:很多普通Input框只是借它关掉联Think,字本来就Show在屏Up。 */
 internal fun passwordInput(type: Int): Boolean {
     val variation = type and InputType.TYPE_MASK_VARIATION
     return when (type and InputType.TYPE_MASK_CLASS) {
@@ -146,10 +146,10 @@ internal fun passwordInput(type: Int): Boolean {
     }
 }
 
-/** 上限比 phone_type_text 的最长正文多一个字符。截断、非零正偏移、选区越界都不能拿来整框替换或核对。 */
+/** Up限比 phone_type_text 的最长正文多一个字符。截断", "非零正偏移", "选区越界都不能拿来整框替Useor核对。 */
 internal const val SURROUNDING_LIMIT = 10_001
 
-/** BaseInputConnection 未覆写 getSurroundingText 时框架默认回退返回的未知偏移值。 */
+/** BaseInputConnection 未覆写 getSurroundingText 时框架Default回退Back的Unknown偏移Value。 */
 internal const val UNKNOWN_OFFSET = -1
 
 internal class EditorText(val text: String, val offset: Int, val start: Int, val end: Int) {
@@ -168,7 +168,7 @@ internal interface EditorConnection {
     fun commit(text: String)
 }
 
-/** 每次 start(包括同框重启)都创建新会话。慢查询不持有状态锁,允许 finish / 断连立即作废旧会话。 */
+/** 每次 start(Package括同框重启)都创建New会话。慢查询不持有Status锁,Allow finish / 断连立即作废旧会话。 */
 internal class A11yInputMethodState {
     internal class Session(
         val packageName: String,
@@ -200,9 +200,9 @@ internal class A11yInputMethodState {
     }
 
     /**
-     * IMMS onStartInput 可能早于 AMS 刷新 windowsOnAllDisplays(尤其跨屏首次点选)。
-     * 先保留有效连接与属性,真正使用前再实时核实唯一焦点归属与 fieldId 后单次绑定;
-     * 密码框属性从 onStartInput 刻起即生效,未完成延迟绑定期间同样受 protects() 保护。
+     * IMMS onStartInput 可能早于 AMS Refresh windowsOnAllDisplays(尤其跨屏首次点选)。
+     * 先保留有效Connection与属性,真正Use前再Realtime核实唯一焦点归属与 fieldId 后单次绑定;
+     * Password框属性从 onStartInput 刻起即Worked,未Done延迟绑定期间同样受 protects() 保护。
      */
     @Synchronized
     fun startPending(
@@ -255,12 +255,12 @@ internal class A11yInputMethodState {
         }
         val owner = session.owner
         if (owner == null) {
-            // 延迟绑定期间不因等待 AMS 刷新的焦点事件或他屏无关包事件丢弃有效连接;未知包按 fail-closed 失效。
+            // 延迟绑定期间不因Wait AMS Refresh的焦点事件or他屏None关Package事件丢弃有效Connection;UnknownPackage按 fail-closed 失效。
             if (packageName.isNullOrBlank()) current = null
             return
         }
         if (displayId != owner.displayId) {
-            // 另一块屏上同包或未知包获焦会引入跨屏歧义,立即失效;无关包的焦点事件不影响本屏独立焦点会话。
+            // 另一块屏Up同PackageorUnknownPackage获焦会引入跨屏歧义,立即失效;None关Package的焦点事件不影响本屏独立焦点会话。
             if (packageName.isNullOrBlank() || packageName == owner.packageName) current = null
             return
         }
@@ -303,13 +303,13 @@ internal class A11yInputMethodState {
     }
 
     enum class Delivery {
-        /** 已调用 commit 且正常返回。 */
+        /** 已Calls commit 且WorksBack。 */
         Sent,
-        /** 已进入 commit 调用(或重复调用同一已尝试过的 Editor),结果不确定,不可重试或回落。 */
+        /** 已进入 commit Calls(or重复Calls同一已尝试过的 Editor),结果不Confirm,不可Retryor回落。 */
         Uncertain,
-        /** 未调用 commit,因焦点漂移、跨屏或会话失效中止;上层必须直接报错未发送。 */
+        /** 未Calls commit,因焦点漂移", "跨屏or会话失效Medium止;Up层必须直接报错未Send。 */
         NotSent,
-        /** 未调用 commit,焦点与会话仍有效,因原文不可用或全选未成功而放弃新通道;可安全回落旧通道。 */
+        /** 未Calls commit,焦点与会话仍有效,因原文UnavailableorSelect all未OK而DiscardNew通道;可安全回落旧通道。 */
         Fallback,
     }
 
@@ -319,7 +319,7 @@ internal class A11yInputMethodState {
         data object Unavailable : Surrounding
     }
 
-    /** 一次动作拿到的连接固定在 start 时,即使同包同框重新 start 也绝不改用新连接。 */
+    /** 一次动作拿到的Connection固定在 start 时,即使同Package同框重New start 也绝不SwitchNewConnection。 */
     inner class Editor(
         private val session: Session,
         private val owner: A11yInputEditorKey,
@@ -348,7 +348,7 @@ internal class A11yInputMethodState {
 
         fun read(): String? = synchronized(session) { (readSurrounding() as? Surrounding.Ok)?.text?.text }
 
-        /** 只给提交后那次读屏补一次,不在此后的每次读屏里查询用户正在输入的内容。 */
+        /** 只给Submit后那次Reading the screen补一次,不在此后的每次Reading the screen里查询User正在Input的Content。 */
         fun readAfterCommit(): String? = synchronized(session) {
             if (!session.pendingReadback) return null
             session.pendingReadback = false
@@ -356,15 +356,15 @@ internal class A11yInputMethodState {
         }
 
         /**
-         * 严格区分「未发送即中止」与「已尝试提交但结果未知」:
-         * 只有真正进入 commit 调用后才可能返回 Sent / Uncertain;此前任何焦点漂移、会话失效或全选失败都绝不返回 Uncertain。
+         * 严格区分「未Send即Medium止」与「已尝试Submit但结果Unknown」:
+         * 只有真正进入 commit Calls后才可能Back Sent / Uncertain;此前任何焦点漂移", "会话失效orSelect allError都绝不Back Uncertain。
          */
         fun replace(text: String): Delivery = synchronized(session) {
             if (attempted) return Delivery.Uncertain
             val connection = session.connection
             if (secret) {
                 if (!valid()) return Delivery.NotSent
-                // 不查询密码长度或内容。全选和提交都发给这次 start 捕获的连接。
+                // 不查询Password长度orContent。Select all和Submit都发给这次 start 捕获的Connection。
                 if (runCatching { connection.selectAll() }.isFailure) {
                     return if (valid()) Delivery.Fallback else Delivery.NotSent
                 }
@@ -374,7 +374,7 @@ internal class A11yInputMethodState {
                     Surrounding.Invalid -> return Delivery.NotSent
                     Surrounding.Unavailable -> return Delivery.Fallback
                 }
-                // offset == -1 时无法假设绝对起点为 0,哪怕看似已全选或为空框也要走 selectAll 后再复核正文与全选。
+                // offset == -1 时None法假设绝对起点为 0,哪怕看似已Select allor为空框也要走 selectAll 后再复核正文与Select all。
                 if (before.unknownOffset || !before.allSelected()) {
                     val selectResult = if (before.unknownOffset) {
                         runCatching { connection.selectAll() }

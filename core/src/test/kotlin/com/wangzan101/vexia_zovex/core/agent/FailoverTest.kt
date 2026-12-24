@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 项目 3 的切换决策表:哪种错误换下一个、哪种不换,逐类钉住。 */
+/** Project 3 的切Use决策表:哪种错误UseNext match", "哪种不Use,逐类钉住。 */
 class FailoverTest {
     @Test fun quotaSwitchesImmediately() {
         assertEquals(1, Failover.nextIndex(ModelError.QuotaExceeded(), 0, 3))
@@ -34,7 +34,7 @@ class FailoverTest {
     }
 
     @Test fun groupUnavailableSwitchesToNextChainLink() {
-        // 组内已经无人可用/用尽:链上还有健康模型时要能进下一条
+        // 组内已经None人Ready/用尽:链Up还有健康Model时要能进Down一条
         assertEquals(1, Failover.nextIndex(ModelError.GroupUnavailable("g"), 0, 3))
         assertEquals(1, Failover.nextIndex(ModelError.GroupExhausted("g"), 0, 3))
         assertNull(Failover.nextIndex(ModelError.GroupUnavailable("g"), 1, 2))
@@ -43,7 +43,7 @@ class FailoverTest {
     @Test fun nonModelFailuresDoNotSwitch() {
         assertNull(Failover.nextIndex(ModelError.ContentRefused(), 0, 3))
         assertNull(Failover.nextIndex(ModelError.BadResponse("x"), 0, 3))
-        // 流里的坏帧/空流按断流处理:重试用尽后换下一个
+        // 流里的坏帧/空流按断流处理:Retry用尽后UseNext match
         assertEquals(1, Failover.nextIndex(ModelError.BadResponse("x", inStream = true), 0, 3))
         assertNull(Failover.nextIndex(ModelError.ContextTooLong(), 0, 3))
         assertNull(Failover.nextIndex(ModelError.ReasoningEffortRejected("x"), 0, 3))

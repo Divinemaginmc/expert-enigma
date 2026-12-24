@@ -8,9 +8,9 @@ import org.snakeyaml.engine.v2.api.LoadSettings
 import org.snakeyaml.engine.v2.common.FlowStyle
 
 /**
- * 别家技能 SKILL.md 的头部:先按真正的 YAML 解析(块文本 `>` `|`、嵌套的 metadata、多行列表),
- * 解析失败退回 [FrontMatter] 的逐行解析(「描述里带冒号」这种常见写法它反而认得),再不行当作没有头部(Claude Code 也这样)。
- * 值统一成 String / List / Map,方便后面按字段取。
+ * 别家Skills SKILL.md 的头部:先按真正的 YAML 解析(块文本 `>` `|`", "嵌套的 metadata", "多行列表),
+ * 解析Error退回 [FrontMatter] 的逐行解析(「描述里带冒号」这种常见写法它反而认得),再不行当作None头部(Claude Code 也这样)。
+ * Value统一成 String / List / Map,方便后面按字段取。
  */
 object SkillYaml {
     data class Parsed(val fields: Map<String, Any?>, val body: String, val hadHeader: Boolean, val lenient: Boolean)
@@ -46,7 +46,7 @@ object SkillYaml {
         else -> v.toString()
     }
 
-    /** 字段取成一段文字:列表用逗号连起来,Map 不算。 */
+    /** 字段取成一段Text:列表用逗号连起来,Map 不算。 */
     fun text(fields: Map<String, Any?>, vararg keys: String): String? = keys.firstNotNullOfOrNull { k ->
         when (val v = fields[k]) {
             is String -> v.trim().takeIf { it.isNotEmpty() }
@@ -55,7 +55,7 @@ object SkillYaml {
         }
     }
 
-    /** 字段取成一串:列表照取,逗号或空格分隔的一段文字拆开。 */
+    /** 字段取成一串:列表照取,逗号or空格分隔的一段Text拆开。 */
     fun list(fields: Map<String, Any?>, vararg keys: String): List<String> = keys.flatMap { k ->
         when (val v = fields[k]) {
             is List<*> -> v.filterNotNull().map { it.toString().trim() }

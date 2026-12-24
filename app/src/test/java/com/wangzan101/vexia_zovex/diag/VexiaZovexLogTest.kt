@@ -30,7 +30,7 @@ class VexiaZovexLogTest {
         assertEquals("E/T: bad", forwarded.last())
     }
 
-    /** 落到 files/logs/recent.log;下个进程起来时上次的那份改名成 previous.log。 */
+    /** 落到 files/logs/recent.log;Down个进程起来时Up次的那份Rename chat成 previous.log。 */
     @Test fun flushWritesRecentAndInitKeepsThePreviousRun() {
         VexiaZovexLog.init(files)
         VexiaZovexLog.w("T", "before crash")

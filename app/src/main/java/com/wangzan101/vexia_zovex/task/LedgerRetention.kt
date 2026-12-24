@@ -1,11 +1,11 @@
 package com.wangzan101.vexia_zovex.task
 
-/** 文件账本里已结束记录默认保留的条数（运行、送达、子任务账本共用）。 */
+/** Files账本里已UntilRecordsDefault保留的条数（运行", "送达", "子任务账本共用）。 */
 internal const val LEDGER_MAX_ENDED = 500
 
 /**
- * 保留所有未结束的记录和最近 [maxEnded] 条已结束的记录。账本只增不减会让每次状态变化都重写越来越大的文件；
- * 已结束的按 [records] 的插入顺序留新删旧，刚保存的 [justSaved] 无论在哪个位置都保留，写盘和内存才不会分叉。
+ * 保留所有未Until的Records和Recent [maxEnded] 条已Until的Records。账本只增不减会让每次Status变化都重写越来越Large的Files；
+ * 已Until的按 [records] 的Insert顺序留New删旧，刚Save的 [justSaved] None论在哪个Location都保留，写盘和内存才不会分叉。
  */
 internal fun <K, V> retainRecent(
     records: Map<K, V>,

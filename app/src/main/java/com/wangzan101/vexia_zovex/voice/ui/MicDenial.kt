@@ -4,8 +4,8 @@ import android.Manifest
 import com.wangzan101.vexia_zovex.ui.components.PermissionDenial
 
 /**
- * 录音权限被拒过的记号（通用做法见 [PermissionDenial]）。各入口记在自己的 prefs 文件里([InputBar] 按住说话、[Call] 通话),
- * 键都是 `mic_denied`;文件名和键已经存在用户手机上,不能改。
+ * 录音Permissions被拒过的记号（通用How-tos见 [PermissionDenial]）。各入口记在自己的 prefs Files里([InputBar] Hold to talk", "[Call] 通话),
+ * 键都是 `mic_denied`;Files名和键已经存在UserPhoneUp,不能Change。
  */
 internal object MicDenial {
     val InputBar = PermissionDenial("voice_input", "mic_denied", Manifest.permission.RECORD_AUDIO)

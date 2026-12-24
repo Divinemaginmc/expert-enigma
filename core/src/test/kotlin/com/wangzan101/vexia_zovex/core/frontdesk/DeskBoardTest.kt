@@ -12,19 +12,19 @@ class DeskBoardTest {
     @Test
     fun rendersEachPhaseOnItsOwnLine() {
         val views = listOf(
-            DeskTaskView("t1", "订会议室", DeskTaskPhase.Running, "找日程", null, steps = steps("打开日历", "找日程")),
-            DeskTaskView("t2", "查快递", DeskTaskPhase.Queued, null, 2),
+            DeskTaskView("t1", "订会议室", DeskTaskPhase.Running, "找日程", null, steps = steps("Open日历", "找日程")),
+            DeskTaskView("t2", "查Delivery", DeskTaskPhase.Queued, null, 2),
             DeskTaskView("t3", "订餐", DeskTaskPhase.NeedsYou, "要订哪一间?", null, steps = steps("a", "b", "要订哪一间?")),
-            DeskTaskView("t4", "叫车", DeskTaskPhase.Done, "订好了 A 间", null, steps = steps("叫车中", "订好了 A 间")),
+            DeskTaskView("t4", "叫车", DeskTaskPhase.Done, "订OK了 A 间", null, steps = steps("叫车Medium", "订OK了 A 间")),
             DeskTaskView("t5", "买票", DeskTaskPhase.Failed, "会议室都满了", null),
             DeskTaskView("t6", "发邮件", DeskTaskPhase.Cancelled, null, null),
         )
         assertEquals(
             listOf(
-                "- task_id t1 · 订会议室 · running · 打开日历 → 找日程",
-                "- task_id t2 · 查快递 · queued (position 2)",
+                "- task_id t1 · 订会议室 · running · Open日历 → 找日程",
+                "- task_id t2 · 查Delivery · queued (position 2)",
                 "- task_id t3 · 订餐 · needs_you · a → b → 要订哪一间?",
-                "- task_id t4 · 叫车 · done · 订好了 A 间",
+                "- task_id t4 · 叫车 · done · 订OK了 A 间",
                 "- task_id t5 · 买票 · failed · 会议室都满了",
                 "- task_id t6 · 发邮件 · cancelled",
             ).joinToString("\n"),
@@ -32,23 +32,23 @@ class DeskBoardTest {
         )
     }
 
-    // 要用户做的事(问题、接手、前提)原文照列,带选项时连选项
+    // 要User做的事(问题", "接手", "前提)原文照列,带选项时连选项
     @Test
     fun whatTheTaskIsWaitingOnIsListedInFull() {
-        val question = "小应用已经建好了（t27e-取件码，版本 1）。通知来源只能你自己开：打开小应用，菜单里点「数据来源」，把「取件码通知」打开，再点「去开通知使用权」给 Vexia Zovex 通知使用权。要现在去开吗？"
+        val question = "Mini apps已经建OK了（t27e-取件码，Versions 1）。NotificationsSource只能You自己开：Open mini app，Menu里点「Data source」，把「取件码Notifications」Open，再点「Turn on notification access」给 Vexia Zovex Notification access。要Now去开吗？"
         val asking = DeskTaskView("t1", "取件码", DeskTaskPhase.NeedsYou, deskLine(question), null, steps = steps(*listOfNotNull(deskLine(question)).toTypedArray()),
-            need = DeskNeed(question, listOf("现在去开", "先不开")))
+            need = DeskNeed(question, listOf("Now去开", "Not now")))
         val board = DeskBoard.render(listOf(asking))!!
-        assertTrue(board, "waiting on the user for: $question (options: 现在去开 | 先不开)" in board)
-        val takeover = DeskTaskView("t2", "付款", DeskTaskPhase.NeedsYou, "要你本人确认", null, need = DeskNeed("要你本人在「支付」页确认付款", action = ActionKind.Takeover))
-        assertTrue(DeskBoard.render(listOf(takeover))!!.endsWith("waiting on the user for: 要你本人在「支付」页确认付款"))
+        assertTrue(board, "waiting on the user for: $question (options: Now去开 | Not now)" in board)
+        val takeover = DeskTaskView("t2", "Pay", DeskTaskPhase.NeedsYou, "要You本人确认", null, need = DeskNeed("要You本人在「支付」页确认Pay", action = ActionKind.Takeover))
+        assertTrue(DeskBoard.render(listOf(takeover))!!.endsWith("waiting on the user for: 要You本人在「支付」页确认Pay"))
     }
 
     @Test
     fun runningWithoutRecentFallsBackToLine() {
         assertEquals(
-            "- task_id t1 · 订会议室 · running · 打开日历",
-            DeskBoard.render(listOf(DeskTaskView("t1", "订会议室", DeskTaskPhase.Running, "打开日历", null))),
+            "- task_id t1 · 订会议室 · running · Open日历",
+            DeskBoard.render(listOf(DeskTaskView("t1", "订会议室", DeskTaskPhase.Running, "Open日历", null))),
         )
     }
 
@@ -61,21 +61,21 @@ class DeskBoardTest {
     fun memoryLookedUpOncePerUserText() = runBlocking {
         var views = listOf(DeskTaskView("t1", "订会议室", DeskTaskPhase.Running, null, null))
         val asked = mutableListOf<String>()
-        val background = deskBackground({ views }, { asked += it; "记忆 ${asked.size}" })
+        val background = deskBackground({ views }, { asked += it; "Memory ${asked.size}" })
         val first = background.render("帮我订位子")!!
-        views = listOf(DeskTaskView("t1", "订会议室", DeskTaskPhase.Done, "订好了", null))
+        views = listOf(DeskTaskView("t1", "订会议室", DeskTaskPhase.Done, "订OK了", null))
         val second = background.render("帮我订位子")!!
         assertEquals(listOf("帮我订位子"), asked)
-        assertTrue(first.contains("记忆 1") && second.contains("记忆 1"))
-        // 任务板每次重画:第二次已经是 done。
-        assertTrue(second.contains("· done · 订好了"))
-        assertTrue(background.render("几点？")!!.contains("记忆 2"))
+        assertTrue(first.contains("Memory 1") && second.contains("Memory 1"))
+        // 任务板每次Redraw:第二次已经是 done。
+        assertTrue(second.contains("· done · 订OK了"))
+        assertTrue(background.render("几点？")!!.contains("Memory 2"))
         assertEquals(listOf("帮我订位子", "几点？"), asked)
     }
 
     @Test
     fun queuedWithoutKnownPositionSaysQueued() {
-        assertEquals("- task_id t1 · 查快递 · queued", DeskBoard.render(listOf(DeskTaskView("t1", "查快递", DeskTaskPhase.Queued, null, null))))
+        assertEquals("- task_id t1 · 查Delivery · queued", DeskBoard.render(listOf(DeskTaskView("t1", "查Delivery", DeskTaskPhase.Queued, null, null))))
     }
 
     @Test
@@ -110,7 +110,7 @@ class DeskBoardTest {
     @Test
     fun noMemoryLookupWithoutUserWords() = runBlocking {
         var asked = false
-        assertNull(deskBackground({ emptyList() }, { asked = true; "x" }).render(""))
+        assertNull(deskBackground({ emptyList() }, { asked = true; "x" }).render(" "))
         assertEquals(false, asked)
     }
 }

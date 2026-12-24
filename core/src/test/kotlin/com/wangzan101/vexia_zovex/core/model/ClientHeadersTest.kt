@@ -18,7 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** 每个请求都带的头:三种协议的适配器(一次性和流式)、列模型都带上,Key 的头不被盖掉;会话号由对话 id 推出。 */
+/** 每个请求都带的头:三种协议的适配器(一次性和流式)", "列Model都带Up,Key 的头不被盖掉;会话号由Conversations id 推出。 */
 class ClientHeadersTest {
     private lateinit var server: MockWebServer
     private val caps = Capabilities(toolCalls = true, vision = false, contextTokens = 64_000, reasoning = false)
@@ -32,7 +32,7 @@ class ClientHeadersTest {
     private val base get() = server.url("/").toString().trimEnd('/')
     private fun ok(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
     private fun sse(vararg events: String) = MockResponse().setHeader("Content-Type", "text/event-stream")
-        .setBody(events.joinToString("") { "data: $it\n\n" })
+        .setBody(events.joinToString(" ") { "data: $it\n\n" })
 
     private fun RecordedRequest.assertCarries() {
         assertEquals("Vexia Zovex/9.9.9", getHeader("User-Agent"))
@@ -53,8 +53,8 @@ class ClientHeadersTest {
     }
 
     @Test fun chatCompletionsCarriesHeaders() = runTest {
-        server.enqueue(ok("""{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}"""))
-        server.enqueue(sse("""{"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}""", "[DONE]"))
+        server.enqueue(ok(" ""{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}" ""))
+        server.enqueue(sse(" ""{"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}" "", "[DONE]"))
         val m = OpenAiCompatModel(base, "sk", "m", caps, OkHttpClient(), headers = headers)
         m.complete("s", user, emptyList())
         m.completeStreaming("s", user, emptyList()) {}
@@ -66,7 +66,7 @@ class ClientHeadersTest {
     }
 
     @Test fun messagesCarriesHeadersAndMaxTokens() = runTest {
-        server.enqueue(ok("""{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}"""))
+        server.enqueue(ok(" ""{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}" ""))
         AnthropicModel(base, "ak", "claude-x", caps, OkHttpClient(), maxTokens = 16, headers = headers).complete("s", user, emptyList())
         val req = server.takeRequest()
         req.assertCarries()
@@ -75,7 +75,7 @@ class ClientHeadersTest {
     }
 
     @Test fun generateContentCarriesHeadersAndOptionalMaxTokens() = runTest {
-        val reply = """{"candidates":[{"content":{"role":"model","parts":[{"text":"ok"}]},"finishReason":"STOP"}]}"""
+        val reply = " ""{"candidates":[{"content":{"role":"model","parts":[{"text":"ok"}]},"finishReason":"STOP"}]}" ""
         server.enqueue(ok(reply))
         server.enqueue(ok(reply))
         GeminiModel(base, "gk", "g", caps, OkHttpClient(), headers = headers, maxOutputTokens = 16).complete("s", user, emptyList())
@@ -91,7 +91,7 @@ class ClientHeadersTest {
     }
 
     @Test fun responsesCarriesHeadersAndNoOutputLimit() = runTest {
-        server.enqueue(sse("""{"type":"response.completed","response":{"status":"completed"}}"""))
+        server.enqueue(sse(" ""{"type":"response.completed","response":{"status":"completed"}}" ""))
         ResponsesModel(base, BearerToken.fixed("rk"), "gpt-x", caps, OkHttpClient(), headers = headers).complete("s", user, emptyList())
         val req = server.takeRequest()
         req.assertCarries()
@@ -100,9 +100,9 @@ class ClientHeadersTest {
     }
 
     @Test fun catalogCarriesHeaders() = runTest {
-        server.enqueue(ok("""{"data":[{"id":"m"}]}"""))
-        server.enqueue(ok("""{"data":[{"id":"c"}],"has_more":false}"""))
-        server.enqueue(ok("""{"models":[{"name":"models/g"}]}"""))
+        server.enqueue(ok(" ""{"data":[{"id":"m"}]}" ""))
+        server.enqueue(ok(" ""{"data":[{"id":"c"}],"has_more":false}" ""))
+        server.enqueue(ok(" ""{"models":[{"name":"models/g"}]}" ""))
         val catalog = ModelCatalog(OkHttpClient())
         assertTrue(catalog.openAiCompat(base, "sk", headers) is ModelListResult.Ok)
         assertTrue(catalog.anthropic(base, "ak", headers) is ModelListResult.Ok)
@@ -111,7 +111,7 @@ class ClientHeadersTest {
     }
 
     @Test fun withoutHeadersNothingExtraIsSent() = runTest {
-        server.enqueue(ok("""{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}"""))
+        server.enqueue(ok(" ""{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}" ""))
         OpenAiCompatModel(base, "sk", "m", caps, OkHttpClient()).complete("s", user, emptyList())
         assertNull(server.takeRequest().getHeader("x-test-session"))
     }

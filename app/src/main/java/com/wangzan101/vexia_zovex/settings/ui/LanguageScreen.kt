@@ -65,13 +65,13 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * 设置 › 语言与外观:外观、强调色(一排色块)、图片(背景图片、Logo)各一组;语言是一行,点进去在 [LanguagePickScreen] 里选。
+ * Settings › Language and appearance:Appearance", "Accent color(一排色块)", "Images(Background image", "Logo)各一组;Language是一行,点进去在 [LanguagePickScreen] 里选。
  */
 @Composable
 fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val flags = remember { FeatureFlags.get(context) }
-    // 跟着设置走:任务里改了外观,这页也对得上
+    // 跟着Settings走:任务里Change了Appearance,这页也对得Up
     val themeMode by remember(flags) { flags.themeModeChanges() }.collectAsState(flags.themeMode())
     val themeAccent by remember(flags) { flags.themeAccentChanges() }.collectAsState(flags.themeAccent())
     val skin by remember(flags) { flags.skinChanges() }.collectAsState(flags.skin())
@@ -101,7 +101,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
                         appearanceLabel(m), selected = m == themeMode, first = idx == 0,
                         note = if (m == ThemeMode.System) stringResource(R.string.appearance_system_detail) else null,
                         onClick = {
-                            // 界面跟着设置当场换颜色,不重建,页面和滚动位置都不丢
+                            // 界面跟着Settings当场Use颜色,不重建,页面和ScrollLocation都不丢
                             if (m != themeMode) flags.setThemeMode(m)
                         },
                     )
@@ -110,7 +110,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
         }
         GroupLabel(stringResource(R.string.accent_group))
         GroupCard {
-            // 背景图片的颜色在当强调色时,这里选的暂时不用,色块变淡
+            // Background image的颜色在当Accent color时,这里选的暂时None,色块变淡
             AccentSwatches(themeAccent, enabled = skin.accentHue == null, onPick = { if (it != themeAccent) flags.setThemeAccent(it) })
         }
         GroupLabel(stringResource(R.string.appearance_images_group))
@@ -123,18 +123,18 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
                     RowValue(stringResource(if (skin.active) R.string.skin_change else R.string.settings_not_set))
                     RowChevron()
                 }
-                // 换回纯色紧跟在「背景图片」下面,不夹在调节项后面
+                // Use回纯色紧跟在「Background image」Down面,不夹在调节项后面
                 if (skin.active) {
                     ListRow(null, stringResource(R.string.skin_clear), onClick = { SkinImage.clear(context) }, modifier = Modifier.testTag("skin-clear"))
                     SkinControls(skin, flags::setSkin)
                 }
             }
         }
-        // Logo 单独一组;组名和下面那一行重复,不加
+        // Logo 单独一组;组名和Down面那一行重复,不加
         Spacer(Modifier.height(12.dp))
         GroupCard {
             Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.CUSTOM_LOGO)) {
-                // 悬浮胶囊和 App 内的 logo 换成用户的图;关于页和桌面图标不变
+                // Floating capsule和 App 内的 logo Use成User的图;关于页和桌面图标不变
                 ListRow(
                     null, stringResource(R.string.logo_group), first = true,
                     note = stringResource(R.string.logo_about),
@@ -159,7 +159,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
     }
 }
 
-/** 强调色:一排色块,点一下就换;选中的套一圈环、里面打勾,下面写它的名字。 */
+/** Accent color:一排色块,Tapping就Use;选Medium的套一圈环", "里面打勾,Down面写它的Name。 */
 @Composable
 private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (ThemeAccent) -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -172,7 +172,7 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
             ThemeAccent.entries.forEach { a ->
                 val on = a == selected
                 val label = accentLabel(a)
-                // 色块按此刻的深浅色画,和选上以后看到的一样
+                // 色块按此刻的深浅色画,和选Up以后看到的一样
                 Box(
                     Modifier.size(36.dp)
                         .then(if (on) Modifier.border(2.dp, c.ink, CircleShape).padding(4.dp) else Modifier)
@@ -195,14 +195,14 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
     }
 }
 
-/** 语言与外观 › 语言:每种语言用它自己的写法,下面用当前界面语言写它叫什么;选了马上换。 */
+/** Language and appearance › Language:每种Language用它自己的写法,Down面用Current界面Language写它叫什么;选了马UpUse。 */
 @Composable
 private fun LanguagePickScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onBack: () -> Unit) {
     val ui = uiLocale()
     PageScaffold(stringResource(R.string.language_title), onBack) {
         GroupCard {
             Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE)) {
-                filterLanguages("").forEachIndexed { i, l ->
+                filterLanguages(" ").forEachIndexed { i, l ->
                     RadioRow(
                         languageLabel(l), selected = l == language, first = i == 0,
                         subtitle = languageHint(l, ui),
@@ -214,7 +214,7 @@ private fun LanguagePickScreen(language: AppLanguage, onLanguage: (AppLanguage) 
     }
 }
 
-/** 一种语言在当前界面语言里叫什么(阿拉伯语、Japanese…);和界面同一种语言时不写。 */
+/** 一种Language在Current界面Language里叫什么(阿拉伯语", "Japanese…);和界面同一种Language时不写。 */
 internal fun languageHint(l: AppLanguage, ui: Locale): String? {
     val tag = l.tag ?: return null
     val loc = Locale.forLanguageTag(tag)
@@ -222,7 +222,7 @@ internal fun languageHint(l: AppLanguage, ui: Locale): String? {
     return loc.getDisplayName(ui).replaceFirstChar { it.titlecase(ui) }
 }
 
-/** 语言的名字:每种语言总用它自己的写法(日本語、Español…),「跟随系统」按当前语言写。 */
+/** Language的Name:每种Language总用它自己的写法(日本語", "Español…),「Follow the system」按CurrentLanguage写。 */
 @Composable
 fun languageLabel(l: AppLanguage): String = stringResource(
     when (l) {
@@ -245,4 +245,4 @@ fun languageLabel(l: AppLanguage): String = stringResource(
     },
 )
 
-// ---------- 隐私与数据 ----------
+// ---------- 隐私与Data ----------

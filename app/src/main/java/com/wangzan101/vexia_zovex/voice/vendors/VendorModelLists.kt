@@ -110,7 +110,7 @@ internal object VendorModelLists {
     fun gemini(root: JsonElement): List<ListedModel> = entries(root).mapNotNull { model ->
         val id = model.first("name")?.removePrefix("models/") ?: return@mapNotNull null
         val methods = model["supportedGenerationMethods"].strings()
-        // 只能 embed / predict 的模型走不了 generateContent,这是服务商自己说的,不是猜
+        // 只能 embed / predict 的Model走不了 generateContent,这是Providers自己Speak的,不是猜
         if (methods.isNotEmpty() && "generateContent" !in methods) return@mapNotNull null
         val n = id.lowercase()
         val caps = when {
@@ -128,9 +128,9 @@ internal object VendorModelLists {
         val key = "x-goog-api-key" to credentials.apiKey
         val b = base.trimEnd('/')
         val models = mutableListOf<ListedModel>()
-        var token = ""
+        var token = " "
         for (page in 1..PAGES) {
-            val root = get("$b/models?pageSize=1000" + if (token.isEmpty()) "" else "&pageToken=$token", key)
+            val root = get("$b/models?pageSize=1000" + if (token.isEmpty()) " " else "&pageToken=$token", key)
             models += gemini(root)
             token = (root as? JsonObject)?.get("nextPageToken").string().orEmpty()
             if (token.isEmpty()) break
@@ -176,7 +176,7 @@ internal object VendorModelLists {
 
     fun elevenLabsModels(root: JsonElement): List<ListedModel> = entries(root).mapNotNull { m ->
         val id = m.first("model_id") ?: return@mapNotNull null
-        // 服务商标了不能合成的(只做变声等)不放进说话列表
+        // Providers标了不能合成的(只做变声等)不放进Talk列表
         if (m["can_do_text_to_speech"].bool() == false) return@mapNotNull null
         ListedModel(id, m.first("name") ?: id, TTS)
     }
@@ -191,11 +191,11 @@ internal object VendorModelLists {
         val models = elevenLabsModels(get("$base/v1/models", key))
         val voices = mutableListOf<Pair<String, String>>()
         optional {
-            var token = ""
+            var token = " "
             repeat(PAGES) {
-                val page = get("$base/v2/voices?page_size=100" + if (token.isEmpty()) "" else "&next_page_token=$token", key)
+                val page = get("$base/v2/voices?page_size=100" + if (token.isEmpty()) " " else "&next_page_token=$token", key)
                 voices += elevenLabsVoices(page)
-                token = if ((page as? JsonObject)?.get("has_more").bool() == true) page.path("next_page_token").string().orEmpty() else ""
+                token = if ((page as? JsonObject)?.get("has_more").bool() == true) page.path("next_page_token").string().orEmpty() else " "
                 if (token.isEmpty()) return@optional
             }
         }
@@ -218,7 +218,7 @@ internal object VendorModelLists {
         return listen + speak
     }
 
-    private val DEEPGRAM_VOICE = Regex("""(.+)-[a-z]+-[a-z]{2}(?:-[a-z]+)?""")
+    private val DEEPGRAM_VOICE = Regex(" ""(.+)-[a-z]+-[a-z]{2}(?:-[a-z]+)?" "")
 
     fun deepgram(base: String = "https://api.deepgram.com") = VoiceModelLister { _, credentials, _ ->
         VoiceListing(deepgram(get("$base/v1/models", "Authorization" to "Token ${credentials.apiKey}")))
@@ -250,7 +250,7 @@ internal object VendorModelLists {
             if (stated.any { "asr" in it || "speech-recognition" in it }) add(VoiceCapability.STT)
             if (stated.any { "tts" in it || "text-to-speech" in it }) add(VoiceCapability.TTS)
         }
-        // 服务商标了能力、却没有任何语音能力的(文本、图像模型)不进语音列表
+        // Providers标了Capabilities", "却None任何VoiceCapabilities的(文本", "图像Model)不进Voice列表
         if (stated.isNotEmpty() && caps.isEmpty()) return@mapNotNull null
         ListedModel(id, m.first("name", "display_name") ?: id, caps)
     }
@@ -273,7 +273,7 @@ internal object VendorModelLists {
             val id = v.first("ShortName") ?: return@mapNotNull null
             Triple(id, v.first("Locale").orEmpty(), listOfNotNull(v.first("LocalName", "DisplayName"), v.first("Locale")).joinToString(" · "))
         }
-        // 手机语言的音色排前面,其余按地区
+        // PhoneLanguage的Voice排前面,其余按地区
         val lang = locale.language.lowercase()
         return rows.sortedWith(compareBy({ !it.second.lowercase().startsWith("$lang-") }, { it.second }))
             .map { it.first to it.third.ifEmpty { it.first } }

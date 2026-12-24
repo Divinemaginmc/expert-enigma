@@ -3,105 +3,105 @@ package com.wangzan101.vexia_zovex.core.device.shell
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * 内置助手(经本机「无线调试」、电脑或 su 以 shell 身份拉起的特权进程)此刻的状态。
- * 界面、设置页和任务入口都只看它;配对、连接、看门狗的实现各自把结果写成这几种之一。
+ * Built-in helper(经本机「Wireless debugging」", "Computeror su 以 shell 身份拉起的特权进程)此刻的Status。
+ * 界面", "Settings页和任务入口都只看它;Pairing", "Connection", "看门狗的实现各自把结果写成这几种之一。
  */
 sealed interface BuiltinShellStatus {
-    /** 还没配对过(或解除了配对):要走一遍引导。 */
+    /** 还Not paired过(or解除了Pairing):要走一遍Steer。 */
     data object NotPaired : BuiltinShellStatus
 
-    /** 配对过,但无线调试关着:打开后会自动连上。 */
+    /** Pairing过,但Wireless debugging is off:Open后会Automatic连Up。 */
     data object WirelessDebuggingOff : BuiltinShellStatus
 
-    /** 正在配对、连接或启动助手。 */
+    /** 正在Pairing", "Connectionor启动助手。 */
     data object Connecting : BuiltinShellStatus
 
     data object Running : BuiltinShellStatus
 
-    /** 出错了:[reason] 说明是哪一类,[fix] 是一键修复走哪条路。 */
+    /** Error:[reason] Speak明是哪一类,[fix] 是一键修复走哪条路。 */
     data class Failed(val reason: BuiltinShellFailure, val fix: BuiltinShellFix = reason.defaultFix) : BuiltinShellStatus
 }
 
-/** 失败的类别。文案在界面层;这里只区分「用户该做什么」不同的情况。 */
+/** Error的类别。文案在界面层;这里只区分「User该做什么」不同的情况。 */
 enum class BuiltinShellFailure(val defaultFix: BuiltinShellFix, val duringPairing: Boolean) {
-    /** 配对码不对或已过期。 */
+    /** Wrong or expired pairing code。 */
     WrongCode(BuiltinShellFix.RePair, duringPairing = true),
-    /** 配对窗口在填码前关掉了(找不到配对端口)。 */
+    /** Pairing窗口在填码前关掉了(找不到PairingPort)。 */
     PairingWindowClosed(BuiltinShellFix.RePair, duringPairing = true),
-    /** 没连 Wi-Fi:无线调试打不开或连不上。 */
+    /** 没连 Wi-Fi:Wireless debugging打不开or连不Up。 */
     NoWifi(BuiltinShellFix.OpenWifi, duringPairing = false),
-    /** Vexia Zovex 替用户打开无线调试,系统马上又关掉了:这个 Wi-Fi 还没被允许无线调试,要用户亲手打开一次并允许。 */
+    /** Vexia Zovex 替UserTurn on Wireless debugging,系统马Up又关掉了:这个 Wi-Fi 还没被AllowWireless debugging,要User亲手Open一次并Allow。 */
     WifiNotAllowed(BuiltinShellFix.OpenWirelessDebugging, duringPairing = false),
-    /** 连不上本机的无线调试。 */
+    /** 连不Up本机的Wireless debugging。 */
     ConnectFailed(BuiltinShellFix.Retry, duringPairing = false),
-    /** ADB 目标不是本机自己的地址:调用方错误,不是会自己恢复的网络故障。 */
+    /** ADB 目标不是本机自己的Address:Calls方错误,不是会自己Restore的网络故障。 */
     NotLocal(BuiltinShellFix.Retry, duringPairing = false),
-    /** 已配对的授权不认了(太久没用被系统撤销,或用户在系统里删了)。 */
+    /** Paired的Grant不认了(太久没用被系统Undo,orUser在系统里删了)。 */
     AuthorizationRevoked(BuiltinShellFix.RePair, duringPairing = false),
-    /** 配对用的钥匙存着却读不出来了:设备只认那一把,不能悄悄换,要重新配对(配对时才换新钥匙)。 */
+    /** Pairing用的钥匙存着却读不出来了:Device只认那一把,不能悄悄Use,要Pair again(Pairing时才UseNew钥匙)。 */
     KeyUnreadable(BuiltinShellFix.RePair, duringPairing = false),
-    /** 连上了,助手却没能启动或交接。 */
+    /** 连Up了,助手却没能启动or交接。 */
     HelperStartFailed(BuiltinShellFix.Retry, duringPairing = false),
     /**
-     * 经 USB 启动命令起的助手停了(多半是手机重启过),又没配对过无线调试,Vexia Zovex 自己起不来:
-     * 再运行一次启动命令。不往无线调试引:有的手机根本没有能用的无线调试。
+     * Via USB 启动命令起的助手停了(多半是Phone重启过),又Not paired过Wireless debugging,Vexia Zovex 自己起不来:
+     * Run the start command again。不往Wireless debugging引:有的Phone根本None能用的Wireless debugging。
      */
     UsbHelperStopped(BuiltinShellFix.RunUsbCommand, duringPairing = false),
-    /** 打开了「用 root 启动」,su 却拒绝了:不再自己去问,等用户点重试(重试时 su 会再弹一次授权)。 */
+    /** Open了「用 root 启动」,su 却Refuse了:不再自己去问,等User点Retry(Retry时 su 会再弹一次Grant)。 */
     RootDenied(BuiltinShellFix.Retry, duringPairing = false),
-    /** su 没回话(授权弹框没人点):同样等用户点重试。 */
+    /** su 没回话(Grant弹框没人点):同样等User点Retry。 */
     RootNoAnswer(BuiltinShellFix.Retry, duringPairing = false),
-    /** 打开了「用 root 启动」,手机上却找不到 su 了(root 被去掉了):关掉这一项,或去配对无线调试。 */
+    /** Open了「用 root 启动」,PhoneUp却找不到 su 了(root 被去掉了):关掉这一项,or去PairingWireless debugging。 */
     RootUnavailable(BuiltinShellFix.RePair, duringPairing = false),
-    /** su 答应了,却切不到 shell 身份:这种 su 起不了助手,改用无线调试或电脑。 */
+    /** su 答应了,却切不到 shell 身份:这种 su 起不了助手,SwitchWireless debuggingorComputer。 */
     RootNoShellUid(BuiltinShellFix.RePair, duringPairing = false),
-    /** 手机上还没装 Shizuku。 */
+    /** PhoneUp还没装 Shizuku。 */
     ShizukuNotInstalled(BuiltinShellFix.Retry, duringPairing = false),
-    /** Shizuku 装了但服务没跑起来(比如重启后还没激活)。 */
+    /** Shizuku 装了但Server没跑起来(比如重启后还没激活)。 */
     ShizukuNotRunning(BuiltinShellFix.Retry, duringPairing = false),
-    /** Shizuku 跑着,还没给 Vexia Zovex 授权。 */
+    /** Shizuku 跑着,还没给 Vexia Zovex Grant。 */
     ShizukuPermissionNeeded(BuiltinShellFix.Retry, duringPairing = false),
-    /** 经 Shizuku 调起助手,却没能绑定或交接过来。 */
+    /** 经 Shizuku 调起助手,却没能绑定or交接过来。 */
     ShizukuBindFailed(BuiltinShellFix.Retry, duringPairing = false),
     Unknown(BuiltinShellFix.Retry, duringPairing = false),
 }
 
 enum class BuiltinShellFix {
-    /** 用已配对的钥匙再连一次。 */
+    /** 用Paired的钥匙再连一次。 */
     Retry,
-    /** 重新走配对那一步。 */
+    /** 重New走Pairing那一步。 */
     RePair,
-    /** 去系统的 Wi-Fi 设置。 */
+    /** 去系统的 Wi-Fi Settings。 */
     OpenWifi,
-    /** 去开发者选项里亲手打开无线调试。 */
+    /** 去Developer options里亲手Turn on Wireless debugging。 */
     OpenWirelessDebugging,
-    /** 再运行一次 USB 启动命令(界面给出命令和复制按钮)。 */
+    /** 再运行一次 USB 启动命令(界面给出命令和Copy按钮)。 */
     RunUsbCommand,
 }
 
 /**
- * 助手停了以后靠什么再起来,取决于它上次是怎么起的。停了时往哪儿引用户、成功页和设置页怎么说,都看它。
+ * 助手停了以后靠什么再起来,取决于它Up次是怎么起的。停了时往哪儿Quoted户", "OK页和Settings页怎么Speak,都看它。
  */
 enum class HelperRestart {
-    /** 还没设置过。 */
+    /** 还没Settings过。 */
     None,
-    /** 配对过无线调试:Vexia Zovex 自己经它再起;手机重启后打开无线调试就行(能替用户打开时连这一步也不用)。 */
+    /** Pairing过Wireless debugging:Vexia Zovex 自己经它再起;Phone重启后Turn on Wireless debugging就行(能替UserOpen时连这一步也None)。 */
     Wireless,
     /**
-     * 只用 USB 启动命令起过、没配对过无线调试:Vexia Zovex 自己起不来,停了(比如手机重启后)要再运行一次命令。
-     * 有的手机没有能用的无线调试,只能走这条路,所以这时不提示去打开无线调试。
+     * 只用 USB 启动命令起过", "Not paired过Wireless debugging:Vexia Zovex 自己起不来,停了(比如Phone重启后)要再运行一次命令。
+     * 有的PhoneNone能用的Wireless debugging,只能走这条路,所以这时不NotesTurn on Wireless debugging。
      */
     UsbCommand,
     /**
-     * 用 USB 启动命令起过,命令顺带打开了本机 `adb tcpip` 端口,Vexia Zovex 的钥匙也被认了:到下次重启前,
-     * 助手停了、Vexia Zovex 更新了,Vexia Zovex 都自己经这个端口起助手;重启后端口关了,再运行一次命令。
+     * 用 USB 启动命令起过,命令顺带Open了本机 `adb tcpip` Port,Vexia Zovex 的钥匙也被认了:到Down次重启前,
+     * 助手停了", "Vexia Zovex Update了,Vexia Zovex 都自己经这个Port起助手;重启后Port关了,再运行一次命令。
      */
     LocalPort,
-    /** 经 Shizuku 起助手:不需要无线调试或电脑命令。 */
+    /** 经 Shizuku 起助手:不需要Wireless debuggingorComputer命令。 */
     Shizuku,
 }
 
-/** 找「使用配对码配对设备」窗口公布的配对端口(本机 mDNS)的结果。 */
+/** 找「使Pair with a codeDevice」窗口公布的PairingPort(本机 mDNS)的结果。 */
 sealed interface PairingDiscovery {
     data object Idle : PairingDiscovery
     data object Searching : PairingDiscovery
@@ -109,14 +109,14 @@ sealed interface PairingDiscovery {
 }
 
 /**
- * 内置助手对界面的接口。实现负责配对(mDNS 找端口、6 位码)、连接本机 adbd、拉起并看住助手;
- * 所有结果都通过 [status] 反映出来,动作本身不抛异常。
+ * Built-in helper对界面的API type。实现负责Pairing(mDNS 找Port", "6 位码)", "Connection本机 adbd", "拉起并看住助手;
+ * 所有结果都Pass [status] 反映出来,动作本身不抛异常。
  */
 interface BuiltinShellControl {
     val status: StateFlow<BuiltinShellStatus>
     val pairingDiscovery: StateFlow<PairingDiscovery>
 
-    /** 配对过无线调试(Vexia Zovex 能自己经它起助手、跑命令)。助手也可能是电脑经 USB 起的,所以在运行不等于配对过。 */
+    /** Pairing过Wireless debugging(Vexia Zovex 能自己经它起助手", "跑命令)。助手也可能是ComputerVia USB 起的,所以在运行不等于Pairing过。 */
     val paired: Boolean get() = status.value != BuiltinShellStatus.NotPaired
 
     /** 助手停了以后靠什么再起来(见 [HelperRestart])。 */
@@ -126,40 +126,40 @@ interface BuiltinShellControl {
         else -> HelperRestart.None
     }
 
-    /** 用户打开了「用 root 启动」且此刻能用:看门狗先经 su 起助手(状态是正在连接时,界面说正在用 root 启动)。 */
+    /** UserOpen了「用 root 启动」且此刻能用:看门狗先经 su 起助手(Status是Connecting时,界面Speak正In use root 启动)。 */
     val rootStart: Boolean get() = false
 
-    /** 此刻优先走 Shizuku 起助手(Shizuku 已就绪)。 */
+    /** 此刻优先走 Shizuku 起助手(Shizuku Ready)。 */
     val shizukuStart: Boolean get() = false
 
-    /** 开始找配对端口(用户正在去打开配对窗口)。重复调用无害:还在找就从这时起重新计时。 */
+    /** From找PairingPort(User正在去Open pairing)。重复CallsNone害:还在找就从这时起重New计时。 */
     fun startDiscovery()
     fun stopDiscovery()
 
-    /** 用 6 位配对码配对,成功后接着连接并启动助手。[port] 为空时用找到的配对端口。 */
+    /** 用 6-digit pairing codePairing,OK后接着Connection并启动助手。[port] 为空时用找到的PairingPort。 */
     suspend fun startPairing(code: String, port: Int? = null)
 
-    /** 用已配对的钥匙重新连接并启动助手。 */
+    /** 用Paired的钥匙Reconnect并启动助手。 */
     suspend fun retry()
 
-    /** 删除配对钥匙、停掉助手、撤销助手给 Vexia Zovex 的授权;之后状态是 [BuiltinShellStatus.NotPaired]。 */
+    /** DeletePairing钥匙", "停掉助手", "Undo助手给 Vexia Zovex 的Grant;之后Status是 [BuiltinShellStatus.NotPaired]。 */
     suspend fun unpair()
 }
 
-/** 配对码:6 位数字。用户可能带空格、横线或全角数字,一并规范掉;不是 6 位数字就返回 null。 */
+/** Pairing code:6 digits。User可能带空格", "横线or全角数字,一并规范掉;不是 6 digits就Back null。 */
 object PairingCode {
     const val LENGTH = 6
 
-    /** 输入法可能打出的各种横线:半角、全角、连字号、短横、长横。 */
+    /** Input法可能打出的各种横线:半角", "全角", "连字号", "短横", "长横。 */
     private const val DASHES = "-－‐‑–—"
 
     fun normalize(input: String): String? {
         val digits = input.filterNot { it.isWhitespace() || it in DASHES }
             .map { c -> if (c in '０'..'９') '0' + (c - '０') else c }
-            .joinToString("")
+            .joinToString(" ")
         return digits.takeIf { it.length == LENGTH && it.all { c -> c in '0'..'9' } }
     }
 
-    /** 手动输入的端口:1–65535。 */
+    /** 手动Input的Port:1–65535。 */
     fun port(input: String): Int? = input.trim().toIntOrNull()?.takeIf { it in 1..65535 }
 }

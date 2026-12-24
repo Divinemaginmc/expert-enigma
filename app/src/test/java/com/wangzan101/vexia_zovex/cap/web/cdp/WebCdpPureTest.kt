@@ -29,10 +29,10 @@ class WebCdpPureTest {
         assertTrue(m.isMobile("www.example.com."))
         assertFalse(m.isMobile("notexample.com"))
         assertFalse(m.isMobile(null))
-        // 换个实例读回来
+        // Use个实例读回来
         val again = SiteModes(dir)
         assertEquals(listOf("example.com"), again.mobileSites())
-        // 子域名改回桌面版:连上级记录一起去掉
+        // 子域名Change回桌面版:连Up级Records一起去掉
         again.set("shop.example.com", mobile = false)
         assertFalse(again.isMobile("example.com"))
         assertFalse(SiteModes(dir).isMobile("example.com"))
@@ -57,7 +57,7 @@ class WebCdpPureTest {
         assertEquals(listOf("b", "a"), TargetMatch.candidates(list, claimed = setOf("e"), tabUrl = "https://x.test/2").map { it.id })
         assertEquals(listOf("a", "b", "e"), TargetMatch.candidates(list, emptySet(), tabUrl = null).map { it.id })
         assertTrue(TargetMatch.isMarker("m1", "m1"))
-        assertFalse(TargetMatch.isMarker("", ""))
+        assertFalse(TargetMatch.isMarker(" ", " "))
         assertFalse(TargetMatch.isMarker(null, "m1"))
         assertTrue("'m1'" in TargetMatch.markScript("m1"))
     }
@@ -98,7 +98,7 @@ class WebCdpPureTest {
         val (agent, args) = DesktopProfile.viewportCall(false, 720, 1520, scale)
         assertEquals("Emulation.setDeviceMetricsOverride", agent)
         assertEquals(DesktopProfile.metricsOverride(720, 1520, scale), args)
-        // 用户亲手操作的标签:撤销视口仿真,交给 WebView 的宽视口与总览模式,能双指缩放
+        // User亲手Actions的标签:Undo视口仿真,交给 WebView 的宽视口与总览模式,能双指缩放
         val (hand, none) = DesktopProfile.viewportCall(true, 720, 1520, scale)
         assertEquals("Emulation.clearDeviceMetricsOverride", hand)
         assertTrue(none.isEmpty())
@@ -107,7 +107,7 @@ class WebCdpPureTest {
     @Test fun desktopScreenIsTheMaximizedWindow() {
         val m = DesktopProfile.metricsOverride(1280, 800, null)
         assertEquals(1280, m["screenWidth"]!!.jsonPrimitive.int)
-        // 屏幕高 = 视口高 + 窗口外框,和补丁里的 outerHeight 一致
+        // 屏幕High = 视口High + 窗口外框,和补丁里的 outerHeight 一致
         assertEquals(800 + DesktopProfile.WINDOW_CHROME_PX, m["screenHeight"]!!.jsonPrimitive.int)
         assertEquals("landscapePrimary", m["screenOrientation"]!!.jsonObject["type"]!!.jsonPrimitive.content)
         assertEquals("portraitPrimary", DesktopProfile.metricsOverride(720, 1520, null)["screenOrientation"]!!.jsonObject["type"]!!.jsonPrimitive.content)
@@ -131,7 +131,7 @@ class WebCdpPureTest {
         assertTrue(js.contains("'${DesktopProfile.NAVIGATOR_PLATFORM}'"))
         assertTrue(js.contains("innerHeight + ${DesktopProfile.WINDOW_CHROME_PX}"))
         for (k in listOf("maxTouchPoints", "ontouchstart", "matchMedia", "outerWidth", "createEvent", "webdriver")) assertTrue(k, js.contains(k))
-        // 不碰 UA、语言、时区
+        // 不碰 UA", "Language", "Time zone
         for (k in listOf("userAgent", "languages", "timeZone", "Intl")) assertFalse(k, js.contains(k))
     }
 }

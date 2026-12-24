@@ -42,11 +42,11 @@ class EventClockTest {
         assertTrue(changed)
         assertEquals(500L, testScheduler.currentTime)
 
-        // 动作校验已安静 400ms,紧随其后的稳定等待只需补齐剩余 100ms,不再冷等整段 500ms
+        // 动作校验已安静 400ms,紧随其后的稳定Wait只需补齐剩余 100ms,不再冷等整段 500ms
         assertTrue(clock.awaitQuiet(AndroidScreen.QUIET_MS, 1_500L))
         assertEquals(600L, testScheduler.currentTime)
 
-        // 已满足 500ms 安静时长后再次等待稳定直接返回
+        // 已满足 500ms 安静时长后再次Wait稳定直接Back
         assertTrue(clock.awaitQuiet(AndroidScreen.QUIET_MS, 1_500L))
         assertEquals(600L, testScheduler.currentTime)
     }
@@ -62,7 +62,7 @@ class EventClockTest {
         clock.mark()
         advanceTimeBy(499L)
         runCurrent()
-        assertFalse("新事件后应重新等满安静时长", wait.isCompleted)
+        assertFalse("New事件后应重New等满安静时长", wait.isCompleted)
 
         advanceTimeBy(1L)
         runCurrent()
@@ -74,7 +74,7 @@ class EventClockTest {
         val clock = EventClock(now = { testScheduler.currentTime })
         clock.mark()
         delay(420L)
-        // 动作刚返回、waitStable 尚未开始前又来了一条界面事件
+        // 动作刚Back", "waitStable 尚未From前又来了一条界面事件
         clock.mark()
         delay(30L)
         val wait = async { clock.awaitQuiet(500L, 1_500L) }
@@ -105,7 +105,7 @@ class EventClockTest {
         val clock = EventClock(now = { testScheduler.currentTime })
         clock.mark()
         delay(1_000L)
-        // 页面原本早已安静,但新动作刚发出时刷新时钟,必须重新守住安静窗口
+        // 页面原本早已安静,但New动作刚Send时Refresh时钟,必须重New守住安静窗口
         clock.mark()
         assertTrue(clock.awaitQuiet(500L, 1_500L))
         assertEquals(1_500L, testScheduler.currentTime)
@@ -117,7 +117,7 @@ class EventClockTest {
         assertEquals(0L, clock.quietForMs())
         assertTrue(clock.awaitQuiet(500L, 1_500L))
         assertEquals(1_500L, testScheduler.currentTime)
-        // 首次观察已完成安静窗口后,紧随其后的检查直接复用基线
+        // 首次观察Done安静窗口后,紧随其后的检查直接复用基线
         assertTrue(clock.awaitQuiet(500L, 1_500L))
         assertEquals(1_500L, testScheduler.currentTime)
     }
@@ -132,7 +132,7 @@ class EventClockTest {
         assertTrue(clock.awaitQuiet(500L, 1_500L))
         assertEquals(1_300L, testScheduler.currentTime)
 
-        // fromNow 期间若真的来了新事件,仍按新事件延后
+        // fromNow 期间若真的来了New事件,仍按New事件延后
         val wait = async { clock.awaitQuiet(300L, 800L, fromNow = true) }
         advanceTimeBy(100L)
         runCurrent()
@@ -150,7 +150,7 @@ class EventClockTest {
         val clocks = DisplayEventClocks(now = { testScheduler.currentTime })
         assertFalse(clocks.hasActive())
         clocks.clockFor(-1)
-        assertFalse("无效屏号不应登记", clocks.hasActive())
+        assertFalse("None效屏号不应登记", clocks.hasActive())
 
         val d1 = clocks.clockFor(1)
         val d2 = clocks.clockFor(2)
@@ -170,7 +170,7 @@ class EventClockTest {
         runCurrent()
         assertTrue(w1.isCompleted)
         assertTrue(w1.await())
-        assertFalse("2 号屏的新事件必须继续等待", w2.isCompleted)
+        assertFalse("2 号屏的New事件必须ResumeWait", w2.isCompleted)
 
         advanceTimeBy(299L)
         runCurrent()
@@ -193,13 +193,13 @@ class EventClockTest {
         delay(600L)
         assertEquals(600L, d1.quietForMs())
 
-        // 服务断开/重连后不能把失明期间当成已安静
+        // Server断开/重连后不能把失明期间当成已安静
         clocks.resetAll()
         assertEquals(0L, d1.quietForMs())
         assertTrue(d1.awaitQuiet(500L, 1_500L))
         assertEquals(1_100L, testScheduler.currentTime)
 
-        // 等待中途发生重连时应立即唤醒并从重连时刻重新等待安静
+        // Waiting途发生重连时应立即唤醒并从重连时刻重NewWait安静
         d1.mark()
         val wait = async { d1.awaitQuiet(500L, 1_500L) }
         advanceTimeBy(200L)
@@ -239,7 +239,7 @@ class EventClockTest {
             assertEquals(0, cache.resolve(10, load))
             assertEquals(2, cache.resolve(20, load))
         }
-        assertEquals("窗口稳定期高频查询只应加载一次", 1, loads)
+        assertEquals("窗口稳定期High频查询只应加载一次", 1, loads)
 
         // 窗口挪到另一块屏并在窗口变化时失效缓存
         windows = mapOf(10 to 2, 20 to 0)
@@ -258,18 +258,18 @@ class EventClockTest {
         assertEquals(0, cache.resolve(10, load))
         assertEquals(1, loads)
 
-        // 窗口变化事件尚未到达时新窗口触发一次受控刷新
+        // 窗口变化事件尚未到达时New窗口触发一次受控Refresh
         windows = mapOf(10 to 0, 20 to 2)
         assertEquals(2, cache.resolve(20, load))
         assertEquals(2, cache.resolve(20, load))
         assertEquals(2, loads)
 
-        // 已关闭/未列出的窗口未命中后缓存为无效屏号,重复事件不再触发 IPC
+        // Off/未列出的窗口未命Medium后缓存为None效屏号,重复事件不再触发 IPC
         assertEquals(-1, cache.resolve(99, load))
         repeat(10) { assertEquals(-1, cache.resolve(99, load)) }
         assertEquals(3, loads)
 
-        // 超过本周期未命中刷新上限后停止继续刷新,直到下次窗口变化失效
+        // 超过This week期未命MediumRefreshUp限后StopResumeRefresh,直到Down次窗口变化失效
         assertEquals(-1, cache.resolve(100, load))
         assertEquals(3, loads)
 
@@ -290,7 +290,7 @@ class EventClockTest {
         assertEquals(0, first)
         assertEquals(1, loads)
 
-        // 加载中途已失效的旧快照不得落盘,下次查询必须重读新表
+        // 加载Medium途已失效的旧Fast照不得落盘,Down次查询必须重读New表
         val second = cache.resolve(10) {
             loads++
             mapOf(10 to 2)

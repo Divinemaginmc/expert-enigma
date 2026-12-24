@@ -17,8 +17,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * destroy 单独一个类:它会结束外壳进程。只验收它自己能留下的痕迹——剪贴板还原、静音解除、虚拟屏释放、binder 失效;
- * 收尾时等连接重新拿到一个活的新外壳(进程死后的自动恢复),后面的测试类才不受影响。
+ * destroy 单独一个类:它会Until外壳进程。只验收它自己能留Down的痕迹——Clipboard还原", "Mute解除", "Virtual display释放", "binder 失效;
+ * 收尾时等Connection重New拿到一个活的New外壳(进程死后的AutomaticRestore),后面的Test类才不受影响。
  */
 @RunWith(AndroidJUnit4::class)
 class ShellDestroyParityDeviceTest {
@@ -65,7 +65,7 @@ class ShellDestroyParityDeviceTest {
         assertEquals(ShellService.CLIP_SET, shell.setClipText("parity-ours"))
 
         val binder = shell.asBinder().also { dead = it }
-        // 进程在回复前就退出,调用方多半收到 DeadObjectException;正常返回也算
+        // 进程在Reply前就退出,Calls方多半收到 DeadObjectException;WorksBack也算
         runCatching { shell.destroy() }
 
         assertNotNull("binder still alive", pollUntil(5_000) { true.takeIf { !binder.isBinderAlive } })
@@ -76,7 +76,7 @@ class ShellDestroyParityDeviceTest {
     }
 
     private companion object {
-        // 新后端由看门狗拉起,间隔比旧后端的立即重绑长
+        // New后端由看门狗拉起,Interval比旧后端的立即重绑长
         const val RECOVER_MS = 60_000L
     }
 }

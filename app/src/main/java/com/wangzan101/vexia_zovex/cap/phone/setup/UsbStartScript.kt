@@ -14,24 +14,24 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * 「用电脑启动」的脚本:电脑经 USB 调试跑 `adb shell sh <外部文件目录>/usb-start.sh`,起的是和无线调试同一个助手,
- * 交接也走同一个 [HelperHub.offer](同样核对 shell 身份、口令、签名)。
- * 助手不在时写带一次性口令的脚本;助手连着时换成不带口令的说明,磁盘上不留能用的口令。
- * 外部文件目录 App 自己写不用权限,shell 也读得到;别的 App 读不到。
+ * 「Start from a computer」的Script:ComputerVia USB debugging跑 `adb shell sh <外部FilesDirectory>/usb-start.sh`,起的是和Wireless debugging同一个助手,
+ * 交接也走同一个 [HelperHub.offer](同样核对 shell 身份", "口令", "签名)。
+ * 助手不在时写带一次性口令的Script;助手连着时Use成Don’t send口令的Speak明,磁盘Up不留能用的口令。
+ * 外部FilesDirectory App 自己写NonePermissions,shell 也读得到;别的 App 读不到。
  */
 class UsbStartScript(context: Context, private val hub: HelperHub) {
     private val app = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var started = false
 
-    /** 脚本在手机上的位置;外部存储暂时不可用时为 null。 */
+    /** Script在PhoneUp的Location;外部存储暂时Unavailable时为 null。 */
     private fun file(): File? = app.getExternalFilesDir(null)?.let { File(it, HelperHandoff.USB_SCRIPT) }
 
-    /** 电脑上要跑的那条命令(引导页显示、复制的就是它)。 */
+    /** ComputerUp要跑的那条命令(Steer页Show", "Copy的就是它)。 */
     fun command(): String =
         HelperHandoff.usbCommand(file()?.absolutePath ?: "/storage/emulated/0/Android/data/${app.packageName}/files/${HelperHandoff.USB_SCRIPT}")
 
-    /** App 启动时调:跟着助手在不在、口令有没有被作废(解除配对)重写脚本。 */
+    /** App 启动时调:跟着助手在不在", "口令有None被作废(解除Pairing)重写Script。 */
     @Synchronized
     fun start() {
         if (started) return
@@ -39,7 +39,7 @@ class UsbStartScript(context: Context, private val hub: HelperHub) {
         scope.launch { HelperHandoff.usbScriptWrites(hub.shell, hub.nonceResets).collect { write(connected = it) } }
     }
 
-    /** 有人要用助手却没有、打开引导页时调:再写一遍(口令还新就沿用,见 [HelperHub.usbNonce])。 */
+    /** 有人要用助手却None", "OpenSteer页时调:再写一遍(口令还New就沿用,见 [HelperHub.usbNonce])。 */
     fun refresh() {
         scope.launch { write(connected = hub.shell.value != null) }
     }
@@ -55,7 +55,7 @@ class UsbStartScript(context: Context, private val hub: HelperHub) {
             VexiaZovexLog.w(TAG, "cannot build ${f.name}", it)
             return
         }
-        // 先写临时文件再改名:电脑那边正在读时不会读到半截
+        // 先写临时Files再Rename chat:Computer那边正在读时不会读到半截
         runCatching {
             check(AtomicFiles.write(f, text, durable = false, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.DeleteAndRetry)) { "rename failed" }
         }.onFailure { VexiaZovexLog.w(TAG, "cannot write ${f.name}", it) }

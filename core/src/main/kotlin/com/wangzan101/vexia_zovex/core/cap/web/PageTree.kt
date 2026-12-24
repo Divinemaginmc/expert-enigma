@@ -17,13 +17,13 @@ import kotlin.math.roundToInt
 import com.wangzan101.vexia_zovex.core.screen.uistate.WebInfo
 
 /**
- * 页面脚本输出 → ScreenSnapshot。输入形如
- * `{"els":[{"r":"button","n":"搜索","x":120,"y":40,"w":80,"h":32,"id":"go","c":1,"e":0,"s":0}],"vw":412,"vh":915,"dpr":2.625,"trunc":false,"mut":17}`,
- * 坐标为 CSS 像素。center 换成 WebView 像素(优先按 viewportW / vw 换算,其次 dpr),夹在视口内;bounds 按视口归一到 0–999,和手机同一坐标系。
- * 另有可选标记:`ph`=name 是输入框的提示语(placeholder)而不是已填内容,`f`=有输入焦点;文件选择控件的 `r` 为 "file";
- * `st`=空格分开的状态([UiStates] 里的名字,别的丢掉),`u`=链接目标。
- * ref 按数组位置编号:坏掉的条目也占一个号,和页面脚本里的编号表对得上。
- * 坏输入给空列表,不抛异常:读屏失败不该让整个回合崩掉。
+ * 页面ScriptOutput → ScreenSnapshot。Input形如
+ * `{"els":[{"r":"button","n":"Search","x":120,"y":40,"w":80,"h":32,"id":"go","c":1,"e":0,"s":0}],"vw":412,"vh":915,"dpr":2.625,"trunc":false,"mut":17}`,
+ * 坐标为 CSS 像素。center Use成 WebView 像素(优先按 viewportW / vw Use算,其次 dpr),夹在视口内;bounds 按视口归一到 0–999,和Phone同一坐标系。
+ * 另有可选Mark:`ph`=name 是Input框的Notes语(placeholder)而不是已填Content,`f`=有Input焦点;FilesChoose控件的 `r` 为 "file";
+ * `st`=空格分开的Status([UiStates] 里的Name,别的丢掉),`u`=链接目标。
+ * ref 按数组Location编号:坏掉的条目也占一个号,和页面Script里的编号表对得Up。
+ * 坏Input给空列表,不抛异常:Reading the screenError不该让整个回合崩掉。
  */
 object PageTree {
     fun parse(json: String, viewportW: Int, viewportH: Int, snapshotId: String, info: WebInfo): ScreenSnapshot {
@@ -53,7 +53,7 @@ object PageTree {
         return UiElement(
             ref = "@e$n",
             role = o.str("r") ?: "text",
-            name = o.str("n") ?: "",
+            name = o.str("n") ?: " ",
             centerX = ((l + r) / 2).coerceIn(0, max(0, w - 1)),
             centerY = ((t + b) / 2).coerceIn(0, max(0, h - 1)),
             bounds = listOf(normalize(l, w), normalize(t, h), normalize(r, w), normalize(b, h)),
@@ -72,7 +72,7 @@ object PageTree {
         )
     }
 
-    /** 页面给的数可能是巨大值或无穷:先夹住再取整,别让取整溢出、中心点算到天边。 */
+    /** 页面给的数可能是巨LargeValueorNone穷:先夹住再取整,别让取整溢出", "Medium心点算到天边。 */
     private fun px(css: Double?, scale: Double): Int = ((css ?: 0.0) * scale).coerceIn(-PX_LIMIT, PX_LIMIT).roundToInt()
 
     private const val PX_LIMIT = 1e6

@@ -18,14 +18,14 @@ import java.net.URLDecoder
 import java.io.IOException
 import java.util.Base64
 
-/** 普通 HTTP/JSON 适配器。无需 MCP 握手、工具发现或 tools/call;认证由 RemoteHost 统一执行。 */
+/** 普通 HTTP/JSON 适配器。None需 MCP 握手", "Tools发现or tools/call;认证由 RemoteHost 统一执行。 */
 class RemoteTaskApi(
     private val service: RemoteTaskService,
     private val serverVersion: String,
     private val device: DeviceAccess? = null,
     private val history: RemoteHistory? = null,
     private val companion: Boolean = false,
-    /** 亮屏/解锁、通话、小应用:和 MCP 同一份工具([PhoneTools.HTTP_ROUTES])。 */
+    /** 亮屏/解锁", "通话", "Mini apps:和 MCP 同一份Tools([PhoneTools.HTTP_ROUTES])。 */
     private val phone: PhoneTools? = null,
 ) {
     fun handle(req: HttpRequest): HttpResponse = try {
@@ -81,7 +81,7 @@ class RemoteTaskApi(
                     if (history != null) add("history")
                     if (companion) { add("conversations"); add("running") }
                 }
-                // 历史一直开着;字段留着给旧版电脑端看
+                // 历史一直开着;字段留着给旧版Computer端看
                 if (history != null) put("history_enabled", true)
                 putJsonObject("limits") {
                     put("max_wait_s", RemoteTaskService.MAX_WAIT_S)
@@ -237,7 +237,7 @@ class RemoteTaskApi(
         return ok(result)
     }
 
-    /** [allowed] 为 null:字段交给后面的工具自己核对(手机工具,和 MCP 同一套)。 */
+    /** [allowed] 为 null:字段交给后面的Tools自己核对(PhoneTools,和 MCP 同一套)。 */
     private fun body(req: HttpRequest, allowed: Set<String>?): JsonObject {
         if (req.header("content-type")?.substringBefore(';')?.trim()?.lowercase() != "application/json")
             throw ApiError(415, "unsupported_media_type", "Content-Type must be application/json")
@@ -286,12 +286,12 @@ class RemoteTaskApi(
         private val HISTORY_ID = Regex("[A-Za-z0-9_-]{1,80}")
         private val SPAN_ID = Regex("[a-f0-9]{16}")
 
-        /** 结果文件的一块:HTTP 和 MCP vexia_zovex_download_file 同样的字段。 */
+        /** 结果Files的一块:HTTP 和 MCP vexia_zovex_download_file 同样的字段。 */
         fun fileChunk(c: RemoteFileChunk): JsonObject = buildJsonObject {
             put("offset", c.offset); put("data", Base64.getEncoder().encodeToString(c.bytes))
             put("size", c.size); put("next_offset", c.nextOffset?.let(::JsonPrimitive) ?: JsonNull)
         }
-        /** 导出的一块:HTTP `export?offset=` 和 MCP vexia_zovex_export_task 的 offset 同样的字段。 */
+        /** Export的一块:HTTP `export?offset=` 和 MCP vexia_zovex_export_task 的 offset 同样的字段。 */
         fun exportChunk(c: RemoteExportChunk): JsonObject = buildJsonObject {
             fileChunk(c.chunk).forEach { (k, v) -> put(k, v) }
             put("sha256", c.sha256)

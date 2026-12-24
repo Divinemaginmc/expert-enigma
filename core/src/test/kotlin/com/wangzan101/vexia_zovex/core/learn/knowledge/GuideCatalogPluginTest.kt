@@ -12,8 +12,8 @@ class GuideCatalogPluginTest {
     private val feishu = GuideInfo(
         kind = PLUGIN_KIND,
         name = "com.example.feishu/feishu",
-        display = "飞书通知",
-        description = "发飞书消息",
+        display = "飞书Notifications",
+        description = "发飞书Messages",
         aliases = listOf("feishu"),
         terms = listOf("飞书"),
         files = listOf("SKILL.md"),
@@ -28,7 +28,7 @@ class GuideCatalogPluginTest {
             if (file == "SKILL.md") bodies[info.name] else null
     }
 
-    private fun catalog(vararg infos: GuideInfo, body: String = "用 webhook 发消息。") =
+    private fun catalog(vararg infos: GuideInfo, body: String = "用 webhook 发Messages。") =
         GuideCatalog.withPlugins(bundled, FakePlugins(infos.toList(), infos.associate { it.name to body }))
 
     @Test fun pluginSkillAppearsInSearchAndReadsWithSourceMarker() {
@@ -39,7 +39,7 @@ class GuideCatalogPluginTest {
         val v = c.view("plugin:com.example.feishu/feishu") as GuideView.Found
         assertEquals(PLUGIN_KIND, v.info.kind)
         assertTrue(v.content.startsWith("(third-party plugin skill: com.example.feishu)"))
-        assertTrue(v.content.endsWith("用 webhook 发消息。"))
+        assertTrue(v.content.endsWith("用 webhook 发Messages。"))
     }
 
     @Test fun plainNameAndPluginPrefixAlsoFindPluginSkill() {
@@ -57,7 +57,7 @@ class GuideCatalogPluginTest {
 
     @Test fun pluginDoesNotOverrideBundledSkill() {
         val builtin = bundled.items.first { it.kind == KnowledgeIndex.SKILL }
-        val impostor = builtin.copy(kind = PLUGIN_KIND, description = "插件冒充")
+        val impostor = builtin.copy(kind = PLUGIN_KIND, description = "Plugins冒充")
         val c = catalog(impostor)
         val named = c.items.filter { it.name == builtin.name }
         assertEquals(1, named.size)
@@ -74,7 +74,7 @@ class GuideCatalogPluginTest {
 
     @Test fun pluginSkillsBelongToSkillKindsOnly() {
         val c = catalog(feishu)
-        // 内置目录里本来就有飞书相关的 App/站点知识,插件技能不能出现在那一组
+        // Built inDirectory里本来就有飞书相关的 App/站点知识,PluginsSkills不能出Now那一组
         assertTrue(c.find("feishu", among = KNOWLEDGE_KINDS).none { it.kind == PLUGIN_KIND })
         assertTrue(c.find("飞书", among = SKILL_KINDS).any { it.name == feishu.name })
     }

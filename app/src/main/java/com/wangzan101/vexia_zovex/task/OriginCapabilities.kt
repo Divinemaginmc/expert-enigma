@@ -4,12 +4,12 @@ import com.wangzan101.vexia_zovex.core.run.RunOrigin
 import com.wangzan101.vexia_zovex.core.run.RunProvenance
 
 /**
- * 任务来源 → 能拿到哪些能力,只在这一处定义。[RunToolStage] 装工具时查这张表,
- * 再叠加和来源无关的本次条件(条件检查、只读、功能开关、用户原话)。
- * 机主自己的任务([RunProvenance.ownerTask]:手机上、机主私聊渠道里、定时计划起的)能力和手机上一样,
- * 只有看/操作 Vexia Zovex 自己的界面留给手机上的任务;群聊、电脑(MCP)、子任务照旧收着。
+ * 任务Source → 能拿到哪些Capabilities,只在这一处定义。[RunToolStage] 装Tools时查这张表,
+ * 再叠加和SourceNone关的本次条件(条件检查", "Read only", "功能开关", "User原话)。
+ * 机主自己的任务([RunProvenance.ownerTask]:PhoneUp", "机主私聊渠道里", "Scheduled计划起的)Capabilities和PhoneUp一样,
+ * 只有看/Actions Vexia Zovex 自己的界面留给PhoneUp的任务;群聊", "Computer(MCP)", "子任务照旧收着。
  *
- * | 来源        | 不管自主照问 | 子代理 | 自身端口 | 设备文件 | 建定时 | 管定时 | 通知原文 | 推机主渠道 | 图片音视频 |
+ * | Source        | 不管自主照问 | 子代理 | 自身Port | DeviceFiles | 建Scheduled | 管Scheduled | Notifications原文 | 推机主渠道 | Images音Video |
  * |-------------|------------|-------|---------|---------|-------|-------|---------|-----------|-----------|
  * | Ui          |            | ✓     | ✓       | ✓       | ✓     | ✓     | ✓       | ✓         | ✓         |
  * | Channel 私聊 |            | ✓     |         | ✓       | ✓     | ✓     | ✓       | ✓         | ✓         |
@@ -20,22 +20,22 @@ import com.wangzan101.vexia_zovex.core.run.RunProvenance
  */
 data class OriginCapabilities(
     /** spawn_agent 子代理。 */
-    /** 不管「自主模式」开没开,付款、打电话、卸载清空照样先问(电脑交来的任务:别人能让 Vexia Zovex 动手的入口)。 */
+    /** 不管「Autonomous mode」开没开,Pay", "打Phone", "UninstallClear照样先问(From a computer的任务:别人能让 Vexia Zovex 动手的入口)。 */
     val alwaysAsk: Boolean = false,
     val childAgents: Boolean = false,
-    /** 看/操作 Vexia Zovex 自己的界面。 */
+    /** 看/Actions Vexia Zovex 自己的界面。 */
     val selfPort: Boolean = false,
-    /** 读设备文件、从设备文件和授权文件夹导入工作区(相册导入不看来源)。 */
+    /** 读DeviceFiles", "从DeviceFiles和GrantDevice foldersImportWorkspace(PhotosImport不看Source)。 */
     val deviceImports: Boolean = false,
-    /** 建定时计划;渠道来源记下渠道,到点结果发回。 */
+    /** 建Scheduled计划;渠道SourceRemember渠道,到点结果发回。 */
     val schedule: Boolean = false,
-    /** 列出、暂停、删除定时计划。 */
+    /** 列出", "Pause", "DeleteScheduled计划。 */
     val scheduleAdmin: Boolean = false,
-    /** 主动能力攒下的通知原文与归纳。 */
+    /** 主动Capabilities攒Down的Notifications原文与归纳。 */
     val notices: Boolean = false,
-    /** channel_send_owner:把结果推到机主的消息渠道(机主绑了渠道才真给)。 */
+    /** channel_send_owner:把结果推到机主的Messaging channels(机主绑了渠道才真给)。 */
     val channelOwner: Boolean = false,
-    /** 图片、声音、视频、转写(生成、保存到相册等),各自的功能开关打开时才真给。 */
+    /** Images", "Sound", "Video", "转写(Generate", "Save到Photos等),各自的功能开关Open时才真给。 */
     val media: Boolean = false,
 ) {
     companion object {

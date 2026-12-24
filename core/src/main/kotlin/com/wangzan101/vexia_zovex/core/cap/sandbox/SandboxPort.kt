@@ -12,7 +12,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.JsonObject
 
-/** 沙箱命令请求手机工具时,交回本任务的动作执行入口。 */
+/** Sandbox命令请求PhoneTools时,交回本任务的动作执行入口。 */
 fun interface PhoneCommandHandler {
     suspend fun call(tool: String, args: JsonObject): JsonObject
 }
@@ -25,57 +25,57 @@ sealed interface SandboxStatus {
     data class Broken(val reason: String) : SandboxStatus
 }
 
-/** 单个工作区上限的默认档(4 GiB);设置里的默认档位、附件导入的默认上限都取这一个值。 */
+/** 单个WorkspaceUp限的Default档(4 GiB);Settings里的Default档位", "AttachmentsImportedDefaultUp限都取这一个Value。 */
 const val SANDBOX_WORKSPACE_MAX_BYTES = 4L shl 30
 
-/** Agent 接触 Linux 沙箱的唯一入口;路径都是沙箱里的路径([SandboxPaths])。 */
+/** Agent 接触 Linux Sandbox的唯一入口;路径都是Sandbox里的路径([SandboxPaths])。 */
 interface SandboxPort {
     val folderFiles: FolderFiles? get() = null
 
-    /** 沙箱目录的树锁:往工作区写的都在它的许可里写。 */
+    /** SandboxDirectory的树锁:往Workspace写的都在它的License里写。 */
     val tree: SandboxTree
 
     fun status(): SandboxStatus
 
-    /** 用户是否允许沙箱联网(运行环境还没准备好时也知道);默认按就绪状态里的。 */
+    /** User是否AllowSandboxGo online(Runtime还没准备OK时也知道);Default按就绪Status里的。 */
     fun networkAllowed(): Boolean = (status() as? SandboxStatus.Ready)?.network == true
 
-    /** [cwd]:`/workspace` 下的相对路径,null 为 `/workspace` 本身。 */
+    /** [cwd]:`/workspace` Down的相对路径,null 为 `/workspace` 本身。 */
     suspend fun run(workspace: String, argv: List<String>, cwd: String?, timeoutMs: Long, onProgress: (String) -> Unit): CommandResult
 
     /**
-     * 启动一条长驻命令(stdio MCP server),stdin/stdout/stderr 直接接到进程。默认不支持;
-     * 实现必须把进程关在沙箱里,不能让它拿到 App 私有目录。[environment] 是显式追加的环境
+     * 启动一条长驻命令(stdio MCP server),stdin/stdout/stderr 直接接到进程。DefaultNot supported;
+     * 实现必须把进程关在Sandbox里,不能让它拿到 App 私有Directory。[environment] 是显式追加的环境
      * (秘密经这里进进程,不进 argv),实现按 allowlist 合并,不继承宿主/App 环境。
      */
     suspend fun openProcess(workspace: String, argv: List<String>, cwd: String? = null, environment: Map<String, String> = emptyMap()): SandboxProcess =
         throw SandboxError("sandbox_stdio_unsupported", "This device cannot run stdio MCP servers.", recoverable = true)
 
     /**
-     * 用户自己打开的终端:在 [workspace] 里起一个带伪终端的 shell。它不属于任何任务,不经过模型,
-     * 也不写运行记录;和 [run] 一样按当时的联网设置执行。默认不支持。
+     * User自己Open的Terminal:在 [workspace] 里起一个带伪Terminal的 shell。它不属于任何任务,不经过Model,
+     * 也不写Run records;和 [run] 一样按当时的Go onlineSettings执行。DefaultNot supported。
      */
     suspend fun openShell(workspace: String, cols: Int = 80, rows: Int = 24): SandboxShell =
         throw SandboxError("sandbox_shell_unsupported", "This device cannot open a terminal.", recoverable = true)
 
-    /** 当前任务提供手机工具入口时，命令可通过桥接调用；旧实现仍可只实现 [run]。 */
+    /** Current任务提供PhoneTools入口时，命令可Pass桥接Calls；旧实现仍可只实现 [run]。 */
     suspend fun runWithPhone(workspace: String, argv: List<String>, cwd: String?, timeoutMs: Long,
         onProgress: (String) -> Unit, phone: PhoneCommandHandler?): CommandResult =
         run(workspace, argv, cwd, timeoutMs, onProgress)
 
-    /** 沙箱路径对应的宿主文件;越界(含符号链接指到外面)或 [forWrite] 时不在工作区下,返回 null。只用来判断,读写走 [files]。 */
+    /** Sandbox路径对应的宿主Files;越界(含符号链接指到外面)or [forWrite] 时不在WorkspaceDown,Back null。只用来判断,读写走 [files]。 */
     fun hostPath(workspace: String, sandboxPath: String, forWrite: Boolean): File?
 
-    /** 宿主侧读写沙箱目录里的文件都过这一道:打开一次、在句柄上核实、再在这个句柄上读写。 */
+    /** 宿主侧读写SandboxDirectory里的Files都过这一道:Open一次", "在句柄Up核实", "再在这个句柄Up读写。 */
     val files: WorkspaceFileGate
 
-    /** 规范化后的沙箱路径 → (宿主根目录, 根下相对路径),交给 [files];技能目录只读,越界为 null。工作区目录不存在时建上。 */
+    /** 规范化后的Sandbox路径 → (宿主根Directory, 根Down相对路径),交给 [files];SkillsDirectoryRead only,越界为 null。WorkspaceDirectory不存在时建Up。 */
     fun hostRoot(workspace: String, normalized: String, forWrite: Boolean): Pair<File, String>?
 
     /**
-     * 把文件交给用户:默认放进这段对话(文件卡片,在 Vexia Zovex 里打开),返回文件名;
-     * [download] 为真(用户要存到手机)时存到「下载/Vexia Zovex」,返回 "Download/Vexia Zovex/<名字>"。
-     * 没有对话可放(比如终端里)时也存到「下载/Vexia Zovex」。
+     * 把Files交给User:Default放进这段Conversations(Files卡片,在 Vexia Zovex 里Open),BackFiles名;
+     * [download] 为真(User要Save to phone)时存到「Download/Vexia Zovex」,Back "Download/Vexia Zovex/<Name>"。
+     * NoneConversations可放(比如Terminal里)时也存到「Download/Vexia Zovex」。
      */
     suspend fun share(file: File, name: String, download: Boolean = false): String
 
@@ -83,45 +83,45 @@ interface SandboxPort {
     fun workspaceBytes(workspace: String): Long
 
     /**
-     * 一个工作区最多占多少(设置 › 任务运行 › 单个工作区上限)。沙箱命令能写的单个文件也按它算,
-     * 所以在工作区里产出一个和上限一样大的文件是允许的。默认 [SANDBOX_WORKSPACE_MAX_BYTES]。
+     * 一个Workspace最多占多少(Settings › 任务运行 › 单个WorkspaceUp限)。Sandbox命令能写的单个Files也按它算,
+     * 所以在Workspace里产出一个和Up限一样Large的Files是Allow的。Default [SANDBOX_WORKSPACE_MAX_BYTES]。
      */
     fun workspaceMaxBytes(): Long = SANDBOX_WORKSPACE_MAX_BYTES
 
     /**
-     * 存完整输出到 /workspace/.vexia_zovex/out-<n>.txt,返回沙箱路径。经 [files] 新建(.vexia_zovex 被换成链接等时抛异常,不写任何东西)。
+     * 存完整Output到 /workspace/.vexia_zovex/out-<n>.txt,BackSandbox路径。经 [files] New(.vexia_zovex 被Use成链接等时抛异常,不写任何东西)。
      */
     fun saveOutput(workspace: String, text: String): String
 
-    /** [skillPath]:`/opt/vexia_zovex/skills` 下的技能目录(相对路径);读随 App 打包的那份清单,没有为空。 */
+    /** [skillPath]:`/opt/vexia_zovex/skills` Down的SkillsDirectory(相对路径);读随 App 打Package的那份清单,None为空。 */
     fun scriptManifest(skillPath: String): List<ScriptEntry>
 
     /**
-     * 运行环境还没准备好(首次启动解包中、或还没开始)时:开始准备并等它,最多 [timeoutMs];返回等完后的状态。
-     * 不支持的设备、准备失败时尽快返回。默认实现不等。
+     * Runtime还没准备OK(首次启动UnpackingMedium", "orNot started yet)时:From准备并等它,最多 [timeoutMs];Back等完后的Status。
+     * Not supported的Device", "准备Error时尽FastBack。Default实现不等。
      */
     suspend fun awaitReady(timeoutMs: Long): SandboxStatus = status()
 
-    /** 把 `/opt/vexia_zovex/skills` 核对成随 App 打包的那份:多出、缺少、改过的都重新同步。失败只记下,不抛。 */
+    /** 把 `/opt/vexia_zovex/skills` 核对成随 App 打Package的那份:多出", "缺少", "Change过的都重New同步。Error只Remember,不抛。 */
     suspend fun prepare() {}
 
-    /** [skillPath] 下的 [file] 与打包的那份逐字节相同;不同就重新同步一次再核,仍不同为 false。 */
+    /** [skillPath] Down的 [file] 与打Package的那份逐字节相同;不同就重New同步一次再核,仍不同为 false。 */
     suspend fun verifyScript(skillPath: String, file: String): Boolean = true
 }
 
-/** [SandboxPort.openProcess] 返回的长驻进程;关闭时整棵进程树结束。 */
+/** [SandboxPort.openProcess] Back的长驻进程;Turn off时整棵进程树Until。 */
 interface SandboxProcess : Closeable {
     val stdin: OutputStream
     val stdout: InputStream
     val stderr: InputStream
 
-    /** 等进程退出至多 [timeoutMs](0 为不等),返回退出码;还在跑或实现不知道为 null。 */
+    /** 等进程退出至多 [timeoutMs](0 为不等),Back退出码;还在跑or实现不知道为 null。 */
     fun awaitExit(timeoutMs: Long): Int? = null
 }
 
 /**
- * 用户终端的会话:[input] 写进 shell 的 stdin,[output] 是 stdout 和 stderr 合并后的输出。
- * 关闭时整棵进程树结束;树锁被重置/清理收回时 [revoked] 变为 true。
+ * UserTerminal的会话:[input] 写进 shell 的 stdin,[output] 是 stdout 和 stderr 合并后的Output。
+ * Turn off时整棵进程树Until;树锁被Reset/Clear收回时 [revoked] 变为 true。
  */
 interface SandboxShell : Closeable {
     val input: OutputStream
@@ -130,9 +130,9 @@ interface SandboxShell : Closeable {
     /** shell 退出时的退出码;被信号杀死是 128 + 信号。 */
     val exited: Deferred<Int>
 
-    /** 被 [SandboxTree] 的独占许可收回(重置、清工作区)后为 true。 */
+    /** 被 [SandboxTree] 的独占License收回(Reset", "清Workspace)后为 true。 */
     val revoked: StateFlow<Boolean>
 
-    /** 改窗口大小;实现不支持时什么也不做。 */
+    /** Change窗口LargeSmall;实现Not supported时什么也不做。 */
     fun resize(cols: Int, rows: Int) {}
 }

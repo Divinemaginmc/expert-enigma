@@ -29,12 +29,12 @@ import java.util.UUID
 import java.util.zip.ZipInputStream
 
 /**
- * 小应用的导出与导入（设计稿 §12.1、§12.2）。
+ * Mini apps的Export与Import（设计稿 §12.1", "§12.2）。
  *
- * 导出：清掉本机绑定（通知数据来源绑的应用），不带 id、绑定的对话和建议；按读包同样的上限先核对再交出去。
- * 导入：只认别的 App 给的 content:// 地址，限量读进内存，用 [MiniAppPackage.read] 读（不用 ZipFile），
- * 给导入页看 [Preview]，用户点了添加才 [install]：走保存器同一条路（清单检查、文件在不在、试跑），来源记成导入或目录。
- * 包里带的 data.db 一概不信，见 [ImportedData]。
+ * Export：清掉本机绑定（NotificationsData source绑的Apply），Don’t send id", "绑定的Conversations和建议；按读Package同样的Up限先核对再交出去。
+ * Import：只认别的 App 给的 content:// Address，限量读进内存，用 [MiniAppPackage.read] 读（None ZipFile），
+ * 给Import页看 [Preview]，User点了Add才 [install]：走Save器同一条路（清单检查", "Files在不在", "试跑），Source记成ImportorDirectory。
+ * Package里带的 data.db 一概不信，见 [ImportedData]。
  */
 object MiniAppTransfer {
     private const val TAG = "MiniAppTransfer"
@@ -43,19 +43,19 @@ object MiniAppTransfer {
     private const val KEEP_HANDOFFS = 3
     private val UNSAFE_NAME = Regex("[^\\p{L}\\p{N}._ -]")
 
-    /** 包超出上限（[bytes] 是压好的大小，[entries] 是条目数），没法交出去。 */
+    /** Package超出Up限（[bytes] 是压OKLargeSmall，[entries] 是条目数），没法交出去。 */
     class TooLarge(val bytes: Long, val entries: Int) : Exception("package of $bytes bytes, $entries entries is over the limit")
 
-    // ---- 导出 ----
+    // ---- Export ----
 
-    /** 带数据导出前确认框里说的总行数。读库，后台调。 */
+    /** Export with data前确认框里Speak的总行数。读库，Background调。 */
     fun dataRows(context: Context, appId: String): Int {
         return MiniApps.get(context).store.engine(appId, ZoneId.systemDefault()).counts().values.sum()
     }
 
     /**
-     * 打包 [appId]，[withData] 时带上数据，写到小应用文件的分享目录，返回只读地址。
-     * 超出上限抛 [TooLarge]。读写盘，后台调。
+     * 打Package [appId]，[withData] 时带UpData，写到Mini appsFiles的ShareDirectory，BackRead onlyAddress。
+     * 超出Up限抛 [TooLarge]。读写盘，Background调。
      */
     fun export(context: Context, appId: String, withData: Boolean): Uri {
         val store = MiniApps.get(context).store
@@ -67,12 +67,12 @@ object MiniAppTransfer {
         val content = PackageContent(m, files, PackageMeta(vexia_zovexVersion = BuildConfig.VERSION_NAME, lib = m.lib, note = note, withData = withData), data)
         val packed = MiniAppPackage.export(content)
         if (!fits(content, packed)) throw TooLarge(packed.size.toLong(), entries(content))
-        // 最后把关：别人拿到后用同一个读包器读，这里读不过的就不交出去
+        // Last把关：别人拿到后用同一个读Package器读，这里读不过的就不交出去
         MiniAppPackage.read(packed).getOrElse { throw IOException("exported package does not read back: ${it.message}", it) }
         return MiniAppFilesProvider.write(context, fileName(m.name)) { it.writeBytes(packed) }
     }
 
-    /** 数据库导出成一份副本（[MiniAppPackage.exportData]）后读进内存，副本随即删掉。 */
+    /** Data库Export成一份副本（[MiniAppPackage.exportData]）后读进内存，副本随即删掉。 */
     private fun exportData(context: Context, appId: String): ByteArray {
         val dir = File(context.cacheDir, EXPORT_DIR).resolve(UUID.randomUUID().toString()).apply { mkdirs() }
         try {
@@ -88,8 +88,8 @@ object MiniAppTransfer {
     private fun entries(c: PackageContent) = c.files.size + 2 + (if (c.data != null) 1 else 0)
 
     /**
-     * 包能不能被读包器收下：条目数（含 app.json、meta.json、data.db）不超过 [MiniAppPackage.MAX_FILES]，
-     * 压好的大小和解开后的总字节数都不超过 [MiniAppPackage.MAX_BYTES]。
+     * Package能不能被读Package器收Down：条目数（含 app.json", "meta.json", "data.db）不超过 [MiniAppPackage.MAX_FILES]，
+     * 压OKLargeSmall和解开后的总字节数都不超过 [MiniAppPackage.MAX_BYTES]。
      */
     internal fun fits(content: PackageContent, packed: ByteArray): Boolean {
         if (packed.size > MiniAppPackage.MAX_BYTES || entries(content) > MiniAppPackage.MAX_FILES) return false
@@ -108,26 +108,26 @@ object MiniAppTransfer {
         return true
     }
 
-    /** 分享出去的文件名：小应用的名字只留字母、数字和少数标点。 */
+    /** Share出去的Files名：Mini apps的Name只留字母", "数字和少数标点。 */
     private fun fileName(name: String): String =
         name.replace(UNSAFE_NAME, "_").trim('.', '_', ' ').take(60).ifEmpty { "mini-app" } + ".vexia_zovexapp"
 
-    // ---- 导入：拿到包 ----
+    // ---- Import：拿到Package ----
 
     /**
-     * 外面给的地址只收 content://，而且不能是 Vexia Zovex 自己的内容提供方（[ownPackage] 或以它开头的授权）：
-     * 不然别的 App 能借导入页让 Vexia Zovex 读自己的附件、小应用文件（借刀）。
+     * 外面给的Address只收 content://，而且不能是 Vexia Zovex 自己的Content提供方（[ownPackage] or以它开头的Grant）：
+     * 不然别的 App 能借Import页让 Vexia Zovex 读自己的Attachments", "Mini appsFiles（借刀）。
      */
     internal fun acceptsUri(scheme: String?, authority: String?, ownPackage: String): Boolean =
         scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true) && !authority.isNullOrEmpty() &&
             authority != ownPackage && !authority.startsWith("$ownPackage.")
 
-    /** 从别的 App 给的 [uri] 读包：最多读上限加一个字节，超了就失败。 */
+    /** 从别的 App 给的 [uri] 读Package：最多读Up限加一个字节，超了就Error。 */
     suspend fun read(context: Context, uri: Uri): Result<PackageContent> = readBytes(context, uri).mapCatching { b ->
         MiniAppPackage.read(b).getOrThrow()
     }
 
-    /** 读 [uri] 的原始字节（导入页还要知道大小）。 */
+    /** 读 [uri] 的原始字节（Import页还要知道LargeSmall）。 */
     suspend fun readBytes(context: Context, uri: Uri): Result<ByteArray> = withContext(Dispatchers.IO) {
         runCatching {
             if (!acceptsUri(uri.scheme, uri.authority, context.packageName)) throw PackageException("uri ${uri.scheme}://${uri.authority} is not accepted", PackageProblem.NotAllowed)
@@ -151,43 +151,43 @@ object MiniAppTransfer {
         return out.toByteArray()
     }
 
-    // ---- 应用内交给导入页的包（对话里的附件、目录下载的） ----
+    // ---- Apply内交给Import页的Package（Conversations里的Attachments", "DirectoryDownload的） ----
 
-    /** 交给导入页的一个包。 */
+    /** 交给Import页的一个Package。 */
     class Handed(val bytes: ByteArray, val origin: AppOrigin)
 
     private val handoffs = object : LinkedHashMap<String, Handed>(KEEP_HANDOFFS + 1, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Handed>?) = size > KEEP_HANDOFFS
     }
 
-    /** 放下一个包，返回导入页取它用的钥匙；只留最近几个（页面关了没放掉的也不会越攒越多）。 */
+    /** 放Next matchPackage，BackImport页取它用的钥匙；只留Recent几个（页面关了没放掉的也不会越攒越多）。 */
     fun handoff(bytes: ByteArray, origin: AppOrigin): String = synchronized(handoffs) {
         UUID.randomUUID().toString().also { handoffs[it] = Handed(bytes, origin) }
     }
 
-    /** 取 [key] 对应的包；转屏、回来再看都还在，直到 [release]。 */
+    /** 取 [key] 对应的Package；转屏", "回来再看都还在，直到 [release]。 */
     fun handed(key: String): Handed? = synchronized(handoffs) { handoffs[key] }
 
     fun release(key: String) {
         synchronized(handoffs) { handoffs.remove(key) }
     }
 
-    // ---- 导入：给人看 ----
+    // ---- Import：给人看 ----
 
     /**
-     * 导入页要显示的：包的内容、大小、清单检查的问题（有问题就不能添加），以及带的数据能不能用（没带数据为 null）。
+     * Import页要Show的：Package的Content", "LargeSmall", "清单检查的问题（有问题就不能Add），以及带的Data能不能用（没With data为 null）。
      */
     class Preview(val content: PackageContent, val size: Long, val issues: List<String>, val data: DataCheck?)
 
-    /** 读包并核对，给导入页看。读写盘，后台调。 */
+    /** 读Package并核对，给Import页看。读写盘，Background调。 */
     suspend fun preview(context: Context, bytes: ByteArray): Result<Preview> = withContext(Dispatchers.IO) {
         previewOf(bytes) { d, m -> withDataFile(context, d) { ImportedData.check(it, m, AndroidSqlOpener) } }.onSuccess { p ->
-            // 界面只说原因的大类，英文细节留在日志里
+            // 界面只Speak原因的Large类，英文细节留在日志里
             (p.data as? DataCheck.Unusable)?.let { VexiaZovexLog.w(TAG, "data not usable (${it.problem}): ${it.detail}") }
         }
     }
 
-    /** [preview] 不碰安卓的部分：读包、再清一遍绑定（手做的包可能带着）、按清过的清单核对；带了数据才交 [checkData] 核对。 */
+    /** [preview] 不碰安卓的部分：读Package", "再清一遍绑定（手做的Package可能带着）", "按清过的清单核对；带了Data才交 [checkData] 核对。 */
     internal fun previewOf(bytes: ByteArray, checkData: (ByteArray, MiniAppManifest) -> DataCheck): Result<Preview> =
         MiniAppPackage.read(bytes).map { c ->
             val m = MiniAppPackage.stripBindings(c.manifest)
@@ -195,12 +195,12 @@ object MiniAppTransfer {
             Preview(c.copy(manifest = m), bytes.size.toLong(), issues, c.data?.let { checkData(it, m) })
         }
 
-    // ---- 导入：装 ----
+    // ---- Import：装 ----
 
     /**
-     * 装 [content]：清绑定 → 走保存器（清单检查、文件在不在、试跑）建一个来源为 [origin] 的新小应用 →
-     * 带了数据就按清单把行拷进去。数据不能用时不装数据、照实说（结构没问题，数据和结构分得开；
-     * 拷是一个事务，失败了库是空的，不会半截）。读写盘，后台调。
+     * 装 [content]：清绑定 → 走Save器（清单检查", "Files在不在", "试跑）建一个Source为 [origin] 的NewMini apps →
+     * 带了Data就按清单把行拷进去。Data不能Time taken不装Data", "照实Speak（结构没问题，Data和结构分得开；
+     * 拷是一个事务，Error了库是空的，不会半截）。读写盘，Background调。
      */
     suspend fun install(context: Context, content: PackageContent, origin: AppOrigin): InstallResult = withContext(Dispatchers.IO) {
         val mini = MiniApps.get(context)
@@ -210,8 +210,8 @@ object MiniAppTransfer {
     }
 
     /**
-     * [install] 不碰安卓的部分：[save] 是保存器的导入（新小应用的数据来源一律关着），[importData] 把包里的库拷进建好的小应用、
-     * 返回行数。
+     * [install] 不碰安卓的部分：[save] 是Save器的Import（NewMini apps的Data source一律关着），[importData] 把Package里的库拷进建OKMini apps", "
+     * Back行数。
      */
     internal suspend fun installWith(content: PackageContent, origin: AppOrigin,
         save: suspend (MiniAppManifest, Map<String, ByteArray>, AppOrigin, String) -> SaveOutcome,
@@ -230,7 +230,7 @@ object MiniAppTransfer {
         }
     }
 
-    /** 把包里的库写成 `cache/miniapp-import/<随机>/data.db` 交给 [block]，用完连同 WAL 等边文件一起删掉。 */
+    /** 把Package里的库写成 `cache/miniapp-import/<随机>/data.db` 交给 [block]，用完连同 WAL 等边Files一起删掉。 */
     private fun <T> withDataFile(context: Context, data: ByteArray, block: (File) -> T): T {
         val dir = File(context.cacheDir, IMPORT_DIR).resolve(UUID.randomUUID().toString()).apply { mkdirs() }
         try {

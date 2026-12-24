@@ -8,11 +8,11 @@ import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** 暂存目录与最终包之间的那一步:清单、校验和、zip。 */
+/** 暂存Directory与最终Package之间的那一步:清单", "校验和", "zip。 */
 object ExportPackage {
     const val MANIFEST = "manifest.json"
 
-    /** 暂存目录里除清单以外的条目,按路径排序;链接不跟着走。 */
+    /** 暂存Directory里除清单以外的条目,按路径排序;链接不跟着走。 */
     fun contentEntries(root: File): List<ManifestEntry> = files(root)
         .filter { it.relativeTo(root).invariantSeparatorsPath != MANIFEST }
         .map { file ->
@@ -25,7 +25,7 @@ object ExportPackage {
         File(root, MANIFEST).writeText(ExportManifestJson.encode(manifest))
     }
 
-    /** 暂存目录整个打成 zip;清单必须已经写好。 */
+    /** 暂存Directory整个打成 zip;清单必须已经写OK。 */
     fun zip(root: File, out: File) {
         out.parentFile?.mkdirs()
         ZipOutputStream(BufferedOutputStream(FileOutputStream(out))).use { zip ->
@@ -38,7 +38,7 @@ object ExportPackage {
         }
     }
 
-    /** 单文件输出:暂存里除清单外只有一个文件时复制它。 */
+    /** 单FilesOutput:暂存里除清单外只有一个Files时Copy它。 */
     fun copySingle(root: File, out: File): Boolean {
         val single = files(root).filter { it.relativeTo(root).invariantSeparatorsPath != MANIFEST }
         if (single.size != 1) return false
@@ -57,10 +57,10 @@ object ExportPackage {
                 digest.update(buf, 0, n)
             }
         }
-        return digest.digest().joinToString("") { "%02x".format(it) }
+        return digest.digest().joinToString(" ") { "%02x".format(it) }
     }
 
-    /** 只收普通文件;符号链接不跟,目录不递归进去再绕回来。 */
+    /** 只收普通Files;符号链接不跟,Directory不递归进去再绕回来。 */
     private fun files(root: File): List<File> {
         if (!root.isDirectory) return emptyList()
         return root.walkTopDown()

@@ -27,7 +27,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
-/** MCP 服务器首页(目录在这页)与引导式连接页面的 UI 冒烟:条目渲染、搜索过滤、自定义入口、已添加一组、预设页只呈现声明字段。 */
+/** MCP servers首页(Directory在这页)与Steer式Connection页面的 UI 冒烟:条目渲染", "Search过滤", "Custom入口", "Added一组", "预设页只呈现声明字段。 */
 @RunWith(AndroidJUnit4::class)
 class McpServerListScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = com.wangzan101.vexia_zovex.ChineseUi()
@@ -45,7 +45,7 @@ class McpServerListScreenTest {
     ) = McpPreset(
         id = id, name = name, summary = McpCopy(mapOf("en" to "$name summary")),
         category = category, transport = transport, auth = auth,
-        endpoint = if (transport == "stdio") "" else "https://example.com/mcp",
+        endpoint = if (transport == "stdio") " " else "https://example.com/mcp",
         command = if (transport == "stdio") listOf("mcp-$id") else emptyList(),
         fields = fields, packageSpec = packageSpec, officialSource = "https://example.com/docs",
     )
@@ -72,7 +72,7 @@ class McpServerListScreenTest {
         assertEquals(listOf("acme"), opened)
     }
 
-    /** 加过的服务器排在目录上面一组,开关和点进去都交给调用方;目录里加过的那一条写「已添加」。 */
+    /** 加过的Server器排在DirectoryUp面一组,开关和点进去都交给Calls方;Directory里加过的那一条写「Added」。 */
     @Test fun addedServersSitAboveTheDirectory() {
         val toggled = mutableListOf<Boolean>()
         val edited = mutableListOf<String>()
@@ -83,13 +83,13 @@ class McpServerListScreenTest {
                 servers = listOf(server), onToggle = { _, on -> toggled += on }, onEdit = { edited += it.id },
             )
         }
-        compose.onNodeWithText("已添加 · 1").assertIsDisplayed()
-        compose.onNodeWithText("服务目录 · 3").assertIsDisplayed()
+        compose.onNodeWithText("Added · 1").assertIsDisplayed()
+        compose.onNodeWithText("ServerDirectory · 3").assertIsDisplayed()
         compose.onNodeWithTag("mcp-server-s1").performClick()
         assertEquals(listOf("s1"), edited)
-        compose.onAllNodesWithText("已添加").assertCountEquals(1)
-        compose.onAllNodesWithText("浏览服务目录").assertCountEquals(0)
-        compose.onAllNodesWithText("测试全部").assertCountEquals(0)
+        compose.onAllNodesWithText("Added").assertCountEquals(1)
+        compose.onAllNodesWithText("浏览ServerDirectory").assertCountEquals(0)
+        compose.onAllNodesWithText("TestAll").assertCountEquals(0)
     }
 
     @Test fun catalogSearchFiltersByName() {

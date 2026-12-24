@@ -43,14 +43,14 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import kotlinx.coroutines.launch
 
 /**
- * 设置 › 权限:Vexia Zovex 一直要开着的系统权限放在这一页,每行写用来干什么、开没开,点了去开。
- * 内置助手连着时由它替 Vexia Zovex 开([SystemPermissions.grantViaHelper]);开不了弹系统的请求框或打开系统对应的设置页。
- * 功能页缺权限时只出一句提示,点了跳到这里对应那一行(SettingsScreen 的 openPermission)。
+ * Settings › Permissions:Vexia Zovex 一直要开着的系统Permissions放在这一页,每行写用来干什么", "开没开,点了去开。
+ * Built-in helper连着时由它替 Vexia Zovex 开([SystemPermissions.grantViaHelper]);开不了弹系统的请求框orOpen系统对应的Settings页。
+ * 功能页缺Permissions时只出一句Notes,点了跳到这里对应那一行(SettingsScreen 的 openPermission)。
  */
 @Composable
 internal fun PermissionsScreen(
     status: SystemStatus, onBack: () -> Unit, scrollState: ScrollState? = null,
-    /** 通知走设置首页同一套修复(请求权限、打开被调低的那一类通知的系统设置),见 [notificationsFix]。 */
+    /** Notifications走Settings首页同一套修复(请求Permissions", "Open被调Low的那一类Notifications的系统Settings),见 [notificationsFix]。 */
     onFix: (Fix) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -61,7 +61,7 @@ internal fun PermissionsScreen(
     val scope = rememberCoroutineScope()
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         reads++
-        // 系统不再弹框(拒绝过两次)时请求直接回「没给」:打开应用信息页让用户自己开
+        // 系统不再弹框(Refuse过两次)时请求直接回「没给」:OpenApply信息页让User自己开
         if (result.isNotEmpty() && result.values.any { !it }) openFirst(context, appDetails(context))
     }
 
@@ -69,7 +69,7 @@ internal fun PermissionsScreen(
         when (p) {
             SystemPermission.Accessibility -> openFirst(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             SystemPermission.Notifications -> onFix(notificationsFix(status))
-            // 受限要在应用详情的电池页里改;其余去系统标准的「电池优化」列表
+            // Restricted要在ApplyDetails的电池页里Change;其余去系统Standard的「电池优化」列表
             SystemPermission.Battery ->
                 if (row.level == PermissionLevel.Off) openFirst(context, appDetails(context))
                 else openFirst(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS), appDetails(context))
@@ -82,7 +82,7 @@ internal fun PermissionsScreen(
 
     fun open(row: PermissionRow) {
         val p = row.permission
-        // 开着的点了打开系统那一页,想关可以在那里关;通知有几类不弹出时打开被调低的那一类
+        // 开着的点了Open系统那一页,Think关可以在那里关;Notifications有几类不弹出时Open被调Low的那一类
         if (row.level == PermissionLevel.On) return fallback(p, row)
         busy = p
         scope.launch {
@@ -134,7 +134,7 @@ private fun PermissionListRow(row: PermissionRow, first: Boolean, busy: Boolean,
     }
 }
 
-/** 设置首页「权限」一行右边:都开着写「全部已开启」,缺了写几项要处理。 */
+/** Settings首页「Permissions」一行Right边:都开着写「All on」,缺了写几项要处理。 */
 @Composable
 internal fun permissionsSummary(status: SystemStatus): Pair<String, ValueTone> {
     val context = LocalContext.current
@@ -178,7 +178,7 @@ private fun SystemPermission.purpose(): Int = when (this) {
 private fun appDetails(context: Context) =
     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
 
-/** 依次尝试系统标准设置页,打开一个就停。 */
+/** 依次尝试系统StandardSettings页,Open一个就停。 */
 private fun openFirst(context: Context, vararg intents: Intent) {
     for (intent in intents) {
         try {

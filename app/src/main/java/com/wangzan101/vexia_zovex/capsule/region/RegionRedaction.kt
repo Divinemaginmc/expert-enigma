@@ -9,7 +9,7 @@ import com.wangzan101.vexia_zovex.core.screen.user.UserScreenText
 import kotlin.math.max
 import kotlin.math.min
 
-/** 一行可读文字在截图像素里的范围。[secret] 的内容整行丢掉,不进模型。 */
+/** 一行可读Text在Screenshot像素里的范围。[secret] 的Content整行丢掉,不进Model。 */
 internal data class RegionSpan(
     val text: String,
     val bounds: PxRect,
@@ -19,8 +19,8 @@ internal data class RegionSpan(
 )
 
 /**
- * 无障碍树的框是相对屏幕的 0–999,认出来的字是相对截图的 0–999。
- * 两边都换成截图像素,后面只按用户选区和马赛克决定留哪些。
+ * None障碍树的框是相对屏幕的 0–999,认出来的字是相对Screenshot的 0–999。
+ * 两边都Use成Screenshot像素,后面只按User选区和Mosaic决定留哪些。
  */
 internal fun spansOf(
     elements: List<UiElement>,
@@ -45,10 +45,10 @@ internal fun spansOf(
 }
 
 /**
- * 发给模型的字只留选区里的。跨出选区的整行丢掉(没有逐字边界,不能只切一半)。
- * 马赛克和涂抹按顺序盖住的行也丢掉;之后写在盖住区域上的字留下。
+ * 发给Model的字只留选区里的。跨出选区的整行丢掉(None逐字边界,不能只切一半)。
+ * Mosaic和涂抹按顺序盖住的行也丢掉;之后写在盖住区域Up的字留Down。
  * 框选只是矩形描边,不遮住里面的字。
- * 坐标换成选区自己的 0–999,不再用整屏的位置。
+ * 坐标Use成选区自己的 0–999,不再用整屏的Location。
  */
 internal object RegionText {
     const val TOLERANCE = 2
@@ -87,7 +87,7 @@ internal object RegionText {
         return lines.map { it.first } to lines.any { it.second }
     }
 
-    /** 名字只是把里面几段连起来时丢掉外框,避免同一句话留两份;马赛克打在内文上时外框也不会把原文带回去。 */
+    /** Name只是把里面几段连起来时丢掉外框,避免同一句话留两份;Mosaic打在内文Up时外框也不会把原文带回去。 */
     private fun isContainer(span: RegionSpan, all: List<RegionSpan>): Boolean {
         if (span.authored) return false
         val inner = all.filter { other ->
@@ -96,7 +96,7 @@ internal object RegionText {
         }
         if (inner.isEmpty()) return false
         var rest = span.text
-        inner.map { it.text.trim() }.sortedByDescending { it.length }.forEach { rest = rest.replace(it, "") }
+        inner.map { it.text.trim() }.sortedByDescending { it.length }.forEach { rest = rest.replace(it, " ") }
         return rest.none { it.isLetterOrDigit() }
     }
 
@@ -112,7 +112,7 @@ internal object RegionText {
 internal const val SMEAR_INK = 0xFF1A1A1A.toInt()
 
 /**
- * 笔画是否擦过 [rect]：笔画上有一点离 [rect] 不超过笔半径。多出来的 [extra] 用来吸收坐标舍入。
+ * 笔画是否擦过 [rect]：笔画Up有一点离 [rect] 不超过笔半径。多出来的 [extra] 用来吸收坐标舍入。
  * 没擦到的字不会因为落在笔画外接矩形里就被丢掉。
  */
 internal fun strokeHits(rect: PxRect, points: List<Pair<Float, Float>>, radius: Float, extra: Float = 0f): Boolean {
@@ -135,7 +135,7 @@ internal fun strokeHits(rect: PxRect, points: List<Pair<Float, Float>>, radius: 
     if (points.size == 1) return near(points[0].first, points[0].second)
     // 按线段到矩形的距离算，不按步长取样：一次移动事件划得很长时，取样点之间不会漏掉像素
     fun nearSegment(ax: Float, ay: Float, bx: Float, by: Float): Boolean {
-        // 矩形在线段外接框加半径之外时不可能擦到，离笔画远的像素不用再算
+        // 矩形在线段外接框加半径之外时不可能擦到，离笔画远的像素None再算
         if (rect.r < min(ax, bx) - reach || rect.l > max(ax, bx) + reach) return false
         if (rect.b < min(ay, by) - reach || rect.t > max(ay, by) + reach) return false
         if (near(ax, ay) || near(bx, by) || crosses(rect, ax, ay, bx, by)) return true
@@ -163,7 +163,7 @@ internal fun strokeHits(rect: PxRect, points: List<Pair<Float, Float>>, radius: 
     return false
 }
 
-/** 线段是否穿过 [rect]（Liang-Barsky 裁剪）。四条边展开写，热路径上不分配对象。 */
+/** 线段是否穿过 [rect]（Liang-Barsky 裁剪）。四条边Expand写，热路径Up不分Pairing象。 */
 private fun crosses(rect: PxRect, ax: Float, ay: Float, bx: Float, by: Float): Boolean {
     val dx = bx - ax
     val dy = by - ay
@@ -184,7 +184,7 @@ private fun crosses(rect: PxRect, ax: Float, ay: Float, bx: Float, by: Float): B
     return true
 }
 
-/** 这一笔会碰到的像素范围。和 [mosaicStrokePixels] 用同一套边界，预览才能和导出对齐。 */
+/** 这一笔会碰到的像素范围。和 [mosaicStrokePixels] 用同一套边界，Preview才能和Export对齐。 */
 internal fun mosaicStrokeBounds(
     width: Int,
     height: Int,
@@ -260,8 +260,8 @@ internal fun mosaicStrokePixels(
 }
 
 /**
- * 只算出这一笔改到的那一块，和在整张图上跑 [mosaicStrokePixels] 的结果一样。
- * 拖动时用它，避免每一帧都复制整张图。
+ * 只算出这一笔Change到的那一块，和在整张图Up跑 [mosaicStrokePixels] 的结果一样。
+ * 拖动时用它，避免每一帧都Copy整张图。
  */
 internal fun mosaicPatch(
     source: IntArray,
@@ -282,7 +282,7 @@ internal fun mosaicPatch(
     return area to mosaicStrokePixels(patch, pw, ph, shifted, radius)
 }
 
-/** 沿笔画把像素涂成 [color]。笔迹外的像素原样留下。 */
+/** 沿笔画把像素涂成 [color]。笔迹外的像素原样留Down。 */
 internal fun smearPixels(
     pixels: IntArray,
     width: Int,

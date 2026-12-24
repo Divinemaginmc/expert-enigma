@@ -9,7 +9,7 @@ import java.time.ZoneId
 import java.util.TimeZone
 
 class PhoneDataSupportTest {
-    /** parseTime 取系统时区,测试里临时换成固定时区。 */
+    /** parseTime 取系统Time zone,Test里临时Use成固Scheduled区。 */
     private fun inZone(zone: String, block: (ZoneId) -> Unit) {
         val original = TimeZone.getDefault()
         try {
@@ -22,18 +22,18 @@ class PhoneDataSupportTest {
 
     private fun ms(local: String, zone: ZoneId) = LocalDateTime.parse(local).atZone(zone).toInstant().toEpochMilli()
 
-    /** from、to 给同一天的日期:范围是这一整天,当天中午在里面。 */
+    /** from", "to 给同一天的Date:范围是这一整天,当天Medium午在里面。 */
     @Test fun dateOnlyRangeOnOneDayCoversThatDay() = inZone("Asia/Shanghai") { zone ->
         val from = parseTime("2026-11-28")!!
         val to = parseTimeEnd("2026-11-28")!!
         assertEquals(ms("2026-11-28T00:00:00", zone), from)
         assertTrue("noon of 2026-11-28 is inside from..to", ms("2026-11-28T12:00:00", zone) in from..to)
         assertEquals("date-only end is the last millisecond of that day", ms("2026-11-29T00:00:00", zone) - 1, to)
-        // 媒体库按秒比较:换成秒后是当天 23:59:59
+        // 媒体库按秒比较:Use成秒后是当天 23:59:59
         assertEquals(ms("2026-11-28T23:59:59", zone) / 1000, to / 1000)
     }
 
-    /** 跨多天:11-01 到 11-30 包含 11-30 全天。 */
+    /** 跨多天:11-01 到 11-30 Package含 11-30 全天。 */
     @Test fun dateOnlyEndKeepsTheLastDayOfAMonthRange() = inZone("Asia/Shanghai") { zone ->
         val from = parseTime("2026-11-01")!!
         val to = parseTimeEnd(" 2026-11-30 ")!!
@@ -41,7 +41,7 @@ class PhoneDataSupportTest {
         assertTrue("2026-12-01 00:00 is outside from..to", ms("2026-12-01T00:00:00", zone) !in from..to)
     }
 
-    /** 带时间的终点、时间戳照原样;认不出仍为 null。 */
+    /** 带Time的终点", "Time戳照原样;认不出仍为 null。 */
     @Test fun endWithATimeIsUnchanged() = inZone("Asia/Shanghai") { zone ->
         assertEquals(ms("2026-11-28T08:00:00", zone), parseTimeEnd("2026-11-28T08:00"))
         assertEquals(ms("2026-11-28T08:00:30", zone), parseTimeEnd("2026-11-28 08:00:30"))
@@ -56,20 +56,20 @@ class PhoneDataSupportTest {
         assertNull(parseTimeEnd("next friday"))
     }
 
-    /** 夏令时切换日长 25 或 23 小时:终点仍是当天最后一毫秒,不按 24 小时算。 */
+    /** 夏令时切Use日长 25 or 23 Small时:终点仍是当天Last一毫秒,不按 24 hours算。 */
     @Test fun dateOnlyEndFollowsDaylightSavingDays() = inZone("America/New_York") { zone ->
-        // 2026-11-01 02:00 退回 01:00,这一天 25 小时
+        // 2026-11-01 02:00 退回 01:00,这一天 25 Small时
         val autumn = parseTimeEnd("2026-11-01")!!
         assertEquals("end of the 25-hour day", ms("2026-11-02T00:00:00", zone) - 1, autumn)
         assertEquals(25 * 3_600_000L - 1, autumn - parseTime("2026-11-01")!!)
         assertTrue(ms("2026-11-01T23:30:00", zone) in parseTime("2026-10-31")!!..autumn)
-        // 2026-03-08 02:00 跳到 03:00,这一天 23 小时
+        // 2026-03-08 02:00 跳到 03:00,这一天 23 Small时
         val spring = parseTimeEnd("2026-03-08")!!
         assertEquals("end of the 23-hour day", ms("2026-03-09T00:00:00", zone) - 1, spring)
         assertEquals(23 * 3_600_000L - 1, spring - parseTime("2026-03-08")!!)
     }
 
-    /** 全天日程存的是 UTC 零点:按 UTC 的日期读回,负时区也不会差一天。 */
+    /** 全天日程存的是 UTC 零点:按 UTC 的Date读回,负Time zone也不会差一天。 */
     @Test fun allDayCalendarTimeUsesTheStoredUtcDate() {
         val ms = java.time.Instant.parse("2026-06-01T00:00:00Z").toEpochMilli()
         inZone("America/New_York") {

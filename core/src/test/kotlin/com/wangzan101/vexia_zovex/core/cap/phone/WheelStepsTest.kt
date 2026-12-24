@@ -4,9 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 拿几种模拟的滚轮跑 [WheelSteps]:一下一格的数字滚轮(循环、不循环、往前变小)、一下好几格的列表、文字列表。 */
+/** 拿几种模拟的滚轮跑 [WheelSteps]:一Down一格的数字滚轮(循环", "不循环", "往前变Small)", "一DownOK几格的列表", "Text列表。 */
 class WheelStepsTest {
-    /** 模拟一个滚轮:[values] 从上到下,[index] 选中的,一下滚 [perAction] 格,[wrap] 循环。 */
+    /** 模拟一个滚轮:[values] 从Up到Down,[index] 选Medium的,一Down滚 [perAction] 格,[wrap] 循环。 */
     private class Wheel(val values: List<String>, var index: Int, val wrap: Boolean, val perAction: Int = 1, val forwardIsNext: Boolean = true) {
         fun step(forward: Boolean) {
             val d = (if (forward == forwardIsNext) 1 else -1) * perAction
@@ -19,7 +19,7 @@ class WheelStepsTest {
         }
     }
 
-    /** 跑到停为止,返回最后一步和一共滚了几下。 */
+    /** 跑到停为止,BackLast一步和一共滚了几Down。 */
     private fun run(w: Wheel, target: String, cap: Int = 80): Pair<WheelSteps.Step, Int> {
         val s = WheelSteps(target, cap)
         var guard = 0
@@ -62,7 +62,7 @@ class WheelStepsTest {
         assertTrue("$actions", actions <= 15)
     }
 
-    /** 循环的滚轮没有头:滚了值不动是这一下没起作用,报 not_moving(交给拖动),不报到头。 */
+    /** 循环的滚轮None头:滚了Value不动是这一Down没起作用,报 not_moving(交给拖动),不报到头。 */
     @Test fun stuckWrappingWheelIsNotAtItsEnd() {
         val s = WheelSteps("40")
         val visible = listOf("58", "59", "00", "01", "02")
@@ -81,21 +81,21 @@ class WheelStepsTest {
     @Test fun pageSizedStepsThatOvershootStop() {
         val w = Wheel(minutes, 0, wrap = false, perAction = 7)
         val (step, _) = run(w, "40")
-        // 一下七格停不到 40(只能停在 7 的倍数):来回越过几次后停,交给拖动
+        // 一Down七格停不到 40(只能停在 7 的倍数):来回越过几次后停,交给拖动
         assertEquals(WheelSteps.Step.Stop("overshoot"), step)
     }
 
     @Test fun textListScansThenReverses() {
-        val cities = listOf("北京", "天津", "上海", "重庆", "广州", "深圳", "杭州", "成都")
+        val cities = listOf("Beijing", "天津", "Up海", "重庆", "广州", "深圳", "杭州", "成都")
         val w = Wheel(cities, 5, wrap = false)
-        val (step, _) = run(w, "北京")
+        val (step, _) = run(w, "Beijing")
         assertEquals(WheelSteps.Step.Done, step)
-        assertEquals("北京", w.current)
+        assertEquals("Beijing", w.current)
     }
 
     @Test fun textMissingFromBothEndsStops() {
-        val w = Wheel(listOf("上午", "下午"), 0, wrap = false)
-        val (step, _) = run(w, "晚上")
+        val w = Wheel(listOf("Up午", "Down午"), 0, wrap = false)
+        val (step, _) = run(w, "晚Up")
         assertEquals(WheelSteps.Step.Stop("at_end"), step)
     }
 
@@ -110,7 +110,7 @@ class WheelStepsTest {
         assertEquals(WheelSteps.Step.Stop("unknown_value"), WheelSteps("9").next(null))
     }
 
-    /** 连着滚 5 下只走 1 格的滚轮(后一下顶掉前一下):发现以后一下一下来,不把次数白白用完。 */
+    /** 连着滚 5 Down只走 1 格的滚轮(后一Down顶掉前一Down):发现以后一Down一Down来,不把次数白白用完。 */
     @Test fun aWheelThatSwallowsQuickStepsIsTurnedOneByOne() {
         val w = Wheel(minutes, 0, wrap = true)
         val s = WheelSteps("40")
@@ -122,7 +122,7 @@ class WheelStepsTest {
             }
         }
         assertEquals("40", w.current)
-        // 第一批 5 下只走了 1 格,之后 19 格各一下
+        // 第一批 5 Down只走了 1 格,之后 19 格各一Down
         assertEquals(24, s.actions)
     }
 }

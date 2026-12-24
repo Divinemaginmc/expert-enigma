@@ -20,19 +20,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 实时操控页那块虚拟屏上的「桌面」:顶上一个搜索框、一行最近用过,下面是手机上能打开的全部 App;点哪个就在这块屏上打开哪个。
- * 只由内置助手放到 Vexia Zovex 的虚拟屏上(exported 是为了让 shell 身份的 am start 能启动它),不出现在最近任务里。
- * 带 [SkydiveStage.EXTRA_SEARCH] 打开时(Skydive 按了 Cmd+空格)直接把光标放进搜索框。
+ * Realtime操控页那块Virtual displayUp的「桌面」:顶Previous matchSearch框", "一行Last used,Down面是PhoneUp能Open的All apps;点哪个就在这块屏UpOpen哪个。
+ * 只由Built-in helper放到 Vexia Zovex 的Virtual displayUp(exported 是为了让 shell 身份的 am start 能启动它),不出NowRecent任务里。
+ * 带 [SkydiveStage.EXTRA_SEARCH] Open时(Skydive 按了 Cmd+空格)直接把光标放进Search框。
  */
 class SkydiveHomeActivity : ComponentActivity() {
-    /** 每次要求进搜索递增序号,界面据此清空并重新聚焦搜索框。 */
+    /** 每次要求进Search递增序号,界面据此Clear并重New聚焦Search框。 */
     private val searchRequest = mutableStateOf(HomeSearchRequest())
     private val apps = mutableStateOf<List<HomeApp>>(emptyList())
     private val recents = mutableStateOf<List<String>>(emptyList())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 桌面页是这块屏的底:返回键不把它关掉,不然屏上什么都没有,Skydive 还以为停在桌面
+        // 桌面页是这块屏的底:Back键不把它关掉,不然屏Up什么都None,Skydive 还以为停在桌面
         onBackPressedDispatcher.addCallback(this) {}
         if (savedInstanceState == null) noteSearch(intent)
         setContent {
@@ -58,7 +58,7 @@ class SkydiveHomeActivity : ComponentActivity() {
         }
     }
 
-    /** 启动 App 要等一会儿,不能占着主线程:按键注入在等这一下处理完,等久了会被当成没按成。 */
+    /** 启动 App 要等一会儿,不能占着主线程:Press key注入在等这一Down处理完,等久了会被当成没按成。 */
     private fun open(pkg: String) {
         lifecycleScope.launch {
             val opened = withContext(Dispatchers.IO) { SkydiveStage.current?.openAppNow(pkg) == true }

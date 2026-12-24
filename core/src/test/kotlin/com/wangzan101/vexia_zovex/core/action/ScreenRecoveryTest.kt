@@ -16,7 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 锁屏周期后准备好但还没执行的动作不再执行:模型收到一条说明结果,先重读屏再决定下一步。 */
+/** 锁屏周期后准备OK但还没执行的动作不再执行:Model收到一条Speak明结果,先重Reading the screen再决定Next。 */
 class ScreenRecoveryTest {
     @Test fun lockedMidRunDoesNotExecutePendingTap() = runTest {
         val content = tapBlockedBy(ScreenRecoveryRequired())
@@ -42,7 +42,7 @@ class ScreenRecoveryTest {
         val tools = toolDispatcher(screen)
         val executor = ActionExecutor(tools, OperationGuards(), null,
             gate = { throw failure }, recorder = ActionRecorder(RunSink.NONE), autonomous = true)
-        val result = executor.run(Part.ToolCall("tap", "phone_tap", """{"x":10,"y":20}"""), Origin.Model(1))
+        val result = executor.run(Part.ToolCall("tap", "phone_tap", " ""{"x":10,"y":20}" ""), Origin.Model(1))
         assertTrue(result is ActionOutcome.Ran)
         val content = (result as ActionOutcome.Ran).content
         assertEquals(JsonPrimitive(false), content["executed"])

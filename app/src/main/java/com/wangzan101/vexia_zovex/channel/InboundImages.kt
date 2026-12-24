@@ -8,9 +8,9 @@ import java.io.IOException
 data class PreparedInboundImage(val bytes: ByteArray, val extension: String)
 
 /**
- * 聊天通道收到的图片进任务工作区前缩一缩,落在 read_file 的图片预算内(5 MiB,见 SandboxTools 的 MAX_IMAGE),
- * 格式只留 read_file 认的 png / jpg / webp。本来就在预算里的 png、jpg、webp 原样返回;其余(gif、超预算的、别的格式)
- * 按边界采样解码后重编码,最长边 4096、像素不超过 8M,不整张解原尺寸。解不开抛 [IOException],调用方按图片收不下来处理。
+ * Chat通道收到的Images进任务Workspace前缩一缩,落在 read_file 的Images预算内(5 MiB,见 SandboxTools 的 MAX_IMAGE),
+ * Format只留 read_file 认的 png / jpg / webp。本来就在预算里的 png", "jpg", "webp 原样Back;其余(gif", "超预算的", "别的Format)
+ * 按边界采样解码后重编码,最长边 4096", "像素不超过 8M,不整张解原尺寸。解不开抛 [IOException],Calls方按Images收不Down来处理。
  */
 fun prepareInboundImage(bytes: ByteArray, extension: String): PreparedInboundImage {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -45,16 +45,16 @@ fun prepareInboundImage(bytes: ByteArray, extension: String): PreparedInboundIma
     } finally { bitmap.recycle() }
 }
 
-/** 图片的扩展名(小写):文件名里是认识的图片扩展名就沿用(IMG.jpg 不会因为 Content-Type 是 image/jpeg 变成 .jpeg),
+/** Images的Extensions名(Small写):Files名里是认识的ImagesExtensions名就沿用(IMG.jpg 不会因为 Content-Type 是 image/jpeg 变成 .jpeg),
  *  否则看 Content-Type(image/heic → heic),都给不出按 [fallback]。 */
 fun inboundImageExtension(contentType: String?, filename: String, fallback: String = "jpg"): String {
-    val fromName = filename.lowercase().substringAfterLast('.', "").takeIf { it in IMAGE_EXTENSIONS }
+    val fromName = filename.lowercase().substringAfterLast('.', " ").takeIf { it in IMAGE_EXTENSIONS }
     val type = contentType?.lowercase().orEmpty()
     return fromName ?: type.takeIf { it.startsWith("image/") && it.length > "image/".length }
         ?.removePrefix("image/")?.substringBefore(';') ?: fallback
 }
 
-/** 把文件名的扩展名换成 [extension];原名没有扩展名就接在后面。 */
+/** 把Files名的Extensions名Use成 [extension];原名NoneExtensions名就接在后面。 */
 fun withInboundExtension(name: String, extension: String): String = name.substringBeforeLast('.', name) + "." + extension
 
 private val IMAGE_EXTENSIONS = setOf("png", "jpg", "jpeg", "webp", "gif")

@@ -26,15 +26,15 @@ class VexiaZovexDialogTest {
         var dismissed by mutableStateOf(false)
         compose.setContent {
             VexiaZovexTheme {
-                if (!dismissed) VexiaZovexNoticeDialog("已完成 **整理**\n\n- 第一项\n- 第二项", onDismiss = { dismissed = true })
+                if (!dismissed) VexiaZovexNoticeDialog("Done **Edit**\n\n- 第一项\n- 第二项", onDismiss = { dismissed = true })
             }
         }
-        compose.onNodeWithText("已完成 整理").assertIsDisplayed()
+        compose.onNodeWithText("Done Edit").assertIsDisplayed()
         compose.onNodeWithText("第一项").assertIsDisplayed()
         compose.onNodeWithText("第二项").assertIsDisplayed()
-        compose.onNodeWithText("已完成 **整理**").assertDoesNotExist()
-        compose.onNodeWithText("知道了").performClick()
+        compose.onNodeWithText("Done **Edit**").assertDoesNotExist()
+        compose.onNodeWithText("Got it").performClick()
         compose.runOnIdle { assertTrue(dismissed) }
-        compose.onNodeWithText("已完成 整理").assertDoesNotExist()
+        compose.onNodeWithText("Done Edit").assertDoesNotExist()
     }
 }

@@ -24,7 +24,7 @@ class ContactPoolFileTest {
     private val data = ContactPoolData(
         contacts = listOf(
             ObservedContact(
-                "bdeadbeef00000000", "com.chat", "王小明", 1L, 2L,
+                "bdeadbeef00000000", "com.chat", "王Small明", 1L, 2L,
                 typeVotes = mapOf(ContactType.Person to listOf(20_000L)),
                 relationVotes = mapOf(ContactRelation.Friend to listOf(20_000L, 20_001L), ContactRelation.Unknown to listOf(20_002L)),
                 days = listOf(20_000L, 20_001L, 20_002L), topics = listOf("k1"), userRelation = ContactRelation.Classmate,
@@ -38,11 +38,11 @@ class ContactPoolFileTest {
         file().save(data)
         assertEquals(data, file().load())
         assertEquals(ContactRelation.Classmate, file().load().contacts.single().relation)
-        // 和话题池各是各的文件、各用各的密钥
+        // 和话题池各是各的Files", "各用各的密钥
         assertFalse(File(tmp.root, "proactive/topics.bin").exists())
         assertNotEquals(TopicPoolFile.KEY_ALIAS, ContactPoolFile.KEY_ALIAS)
         val bytes = bin.readBytes()
-        for (needle in listOf("王小明", "com.chat", "classmate").map { it.toByteArray(Charsets.UTF_8) }) {
+        for (needle in listOf("王Small明", "com.chat", "classmate").map { it.toByteArray(Charsets.UTF_8) }) {
             assertFalse(bytes.indices.any { i -> i + needle.size <= bytes.size && needle.indices.all { bytes[i + it] == needle[it] } })
         }
     }
@@ -57,7 +57,7 @@ class ContactPoolFileTest {
         assertEquals(data, file().load())
     }
 
-    // 用户删了东西时:另存的旧文件删掉,现在的那份不动
+    // User删了东西时:另存的旧Files删掉,Now的那份不动
     @Test fun dropBrokenRemovesOnlyTheSetAsideCopies() {
         file().save(data)
         bin.writeBytes(byteArrayOf(1, 2, 3))
@@ -68,11 +68,11 @@ class ContactPoolFileTest {
         file().dropBroken()
         assertEquals(listOf("contacts.bin"), dir.list()!!.toList())
         assertEquals(data, file().load())
-        // 没有可删的也不出错
+        // None可删的也不Error
         file().dropBroken()
     }
 
-    // 「清空全部」:文件、临时文件、另存的旧文件都删掉;目录还没有时也不出错
+    // 「Clear all」:Files", "临时Files", "另存的旧Files都删掉;DirectoryNone yet时也不Error
     @Test fun wipeRemovesEverything() {
         file().wipe()
         file().save(data)

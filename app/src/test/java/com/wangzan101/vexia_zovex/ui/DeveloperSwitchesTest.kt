@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.ui
 
 import org.junit.Rule
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.core.agent.SpeedFlags
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,15 +10,15 @@ import org.junit.Test
 import com.wangzan101.vexia_zovex.settings.ui.DeveloperSwitches
 
 class DeveloperSwitchesTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
-    /** 已转正的提速不再有开关,实验组只剩还没定下来的直接打开页面。 */
+    /** 已转正的提速不再有开关,Experiments组只剩还没定Down来的直接Open页面。 */
     @Test
     fun onlyUnsettledSwitchesRemain() {
         assertEquals(listOf("deep-links"), DeveloperSwitches.experimental(SpeedFlags.OFF).map { it.id })
     }
 
-    /** 拨动开关只改它自己那一项,转正的几项保持原值。 */
+    /** 拨动开关只Change它自己那一项,转正的几项保持原Value。 */
     @Test
     fun toggleChangesOnlyItsOwnFlag() {
         val base = SpeedFlags(inlineScreen = true, batchSteps = true, replay = true, lightSteps = true, adaptiveVision = true, tablesAtBirth = true)

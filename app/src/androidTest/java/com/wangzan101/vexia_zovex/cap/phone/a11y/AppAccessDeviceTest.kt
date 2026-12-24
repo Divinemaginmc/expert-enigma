@@ -40,8 +40,8 @@ class AppAccessDeviceTest {
     }
 
     /**
-     * 从没设置过的应用默认允许:能打开、能读屏。任务进行中把它设为禁用,下一次读屏立刻被拒;
-     * 再允许后又能读 —— 权限每次都读最新状态,不用重启任务;沿用核对结果时名单一变也不再沿用。
+     * 从没Settings过的ApplyDefaultAllow:能Open", "能Reading the screen。任务Running把它设为禁用,Down一次Reading the screen立刻被拒;
+     * 再Allow后又能读 —— Permissions每次都读最NewStatus,None重启任务;沿用核对结果时名单一变也不再沿用。
      */
     @Test fun blockingWhileRunningStopsTheNextRead() = runBlocking {
         val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VexiaZovexApp
@@ -65,7 +65,7 @@ class AppAccessDeviceTest {
             app.appAccess.setBlocked(pkg, true)
             try { screen.checkScreen(); fail("Blocked app must not be read mid-task") }
             catch (e: AppAccessDenied) { assertEquals("app_blocked", e.code) }
-            // 读屏用这一屏自带的窗口归属核对:同样被拒
+            // Reading the screen用this screen自带的窗口归属核对:同样被拒
             try { screen.snapshot(); fail("Blocked app must not be read mid-task") }
             catch (e: AppAccessDenied) { assertEquals("app_blocked", e.code) }
 

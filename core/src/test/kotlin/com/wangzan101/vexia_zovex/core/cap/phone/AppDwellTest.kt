@@ -28,16 +28,16 @@ import org.junit.Test
 import kotlin.random.Random
 
 /**
- * App 里的节奏接在执行入口上:单步和一批里的每一步都在动作之前补足停留,停了多久记成这次调用的等待;
- * 「快」不停;限制浏览快慢的 App 换屏到了上限就不做、报 page_limit,打字照常,用户答话后接着做;停留里轻轻滚过只进运行记录。
+ * App 里的节奏接在执行入口Up:单步和一批里的每一步都在动作之前补足停留,停了多久记成这次Calls的Wait;
+ * 「Fast」不停;限制浏览Fast慢的 App Use屏到了Up限就不做", "报 page_limit,Type照常,User答话后接着做;停留里轻轻滚过只进Run records。
  */
 class AppDwellTest {
-    /** 一个 App:每点一下换一整屏(六条不同的内容);记下点、打字、轻轻滚了几下。 */
+    /** 一个 App:每TappingUse一整屏(六条不同的Content);Remember点", "Type", "轻轻滚了几Down。 */
     private class Pages(private val pkg: String = "com.slow") : ScreenPort by FakeScreen() {
         var page = 0
         val calls = mutableListOf<String>()
         private fun shown() = (1..6).map { i ->
-            UiElement("@e$i", "text", "第${page}屏的第${i}条内容", 540, 200 * i, listOf(0, 80 * i, 999, 80 * i + 60), null, true, i == 1, false)
+            UiElement("@e$i", "text", "第${page}屏的第${i}条Content", 540, 200 * i, listOf(0, 80 * i, 999, 80 * i + 60), null, true, i == 1, false)
         }
         override suspend fun snapshot() = ScreenSnapshot("s$page", pkg, shown(), 1080, 2400)
         override suspend fun peek() = snapshot()
@@ -54,7 +54,7 @@ class AppDwellTest {
 
     private suspend fun ActionExecutor.tap(t: ToolDispatcher): ToolExecution {
         val sid = t.execute(Part.ToolCall("o", "phone_observe", "{}")).content["snapshotId"]!!.jsonPrimitive.content
-        return run(Part.ToolCall("t", "phone_tap", """{"ref":"@e2","snapshotId":"$sid"}"""), Origin.Model(1)).execution()
+        return run(Part.ToolCall("t", "phone_tap", " ""{"ref":"@e2","snapshotId":"$sid"}" ""), Origin.Model(1)).execution()
     }
 
     private fun ToolExecution.error() = (content["error"] as? JsonPrimitive)?.content
@@ -65,13 +65,13 @@ class AppDwellTest {
         val ex = executor(t)
         val start = currentTime
         repeat(5) { assertEquals(0L, ex.tap(t).waitMs) }
-        // 屏数也不设上限
+        // 屏数也不设Up限
         assertEquals(5, screen.page)
         assertEquals(0L, currentTime - start)
     }
 
     @Test fun perAppFastTempoSkipsDwellEvenWhenOthersWait() = runTest {
-        // 停留引擎开着(别的 App 在等),这个 App 覆盖成「快」:里面不停也不看上限
+        // 停留引擎开着(别的 App 在等),这个 App 覆盖成「Fast」:里面不停也不看Up限
         val screen = Pages("com.quick")
         val t = toolDispatcher(screen, appPacing = { AppPacing.human(Random(3)) }, appTempo = { AppTempo.FAST }, appIdleScroll = { null })
         val ex = executor(t)
@@ -87,12 +87,12 @@ class AppDwellTest {
         assertEquals(0L, ex.tap(t).waitMs)
         val before = currentTime
         val second = ex.tap(t)
-        // 上一下换了一屏:新的一屏的范围(标准)
+        // Up一DownUse了一屏:New的一屏的范围(Standard)
         assertTrue("${second.waitMs}", second.waitMs in AppPacing.Limits().newScreenMs.first..AppPacing.Limits().maxDwellMs)
         assertTrue(currentTime - before >= second.waitMs)
         // 一批里的每一步同样经执行入口停
         val sid = t.execute(Part.ToolCall("o", "phone_observe", "{}")).content["snapshotId"]!!.jsonPrimitive.content
-        val typed = ex.run(Part.ToolCall("b1", "phone_type_text", """{"ref":"@e1","snapshotId":"$sid","text":"你好"}"""), Origin.Batch(2)).execution()
+        val typed = ex.run(Part.ToolCall("b1", "phone_type_text", " ""{"ref":"@e1","snapshotId":"$sid","text":"YouOK"}" ""), Origin.Batch(2)).execution()
         assertTrue("${typed.waitMs}", typed.waitMs > 0)
     }
 
@@ -101,7 +101,7 @@ class AppDwellTest {
         val t = tools(screen, AppPacing(Random(1), screenCap = 3))
         val ex = executor(t)
         repeat(3) { assertEquals(JsonPrimitive(true), ex.tap(t).content["ok"]) }
-        // 已换了三屏:换屏的动作不做,说明为什么停
+        // 已Use了三屏:Use屏的动作不做,Speak明为什么停
         val stopped = ex.tap(t)
         assertEquals("page_limit", stopped.error())
         assertTrue(stopped.content["message"].toString(), stopped.content["message"].toString().contains("ask_user"))
@@ -112,11 +112,11 @@ class AppDwellTest {
         assertEquals(JsonPrimitive(3), budget["used"])
         assertEquals(JsonPrimitive(3), budget["limit"])
         assertEquals(3, screen.page)
-        // 打字照常
+        // Type照常
         val sid = t.execute(Part.ToolCall("o", "phone_observe", "{}")).content["snapshotId"]!!.jsonPrimitive.content
-        assertEquals(JsonPrimitive(true), ex.run(Part.ToolCall("y", "phone_type_text", """{"ref":"@e1","snapshotId":"$sid","text":"a"}"""), Origin.Model(1)).execution().content["ok"])
-        // 用户答过话:接着做
-        t.noteUserAnswer("还要接着看吗?", "继续")
+        assertEquals(JsonPrimitive(true), ex.run(Part.ToolCall("y", "phone_type_text", " ""{"ref":"@e1","snapshotId":"$sid","text":"a"}" ""), Origin.Model(1)).execution().content["ok"])
+        // User答过话:接着做
+        t.noteUserAnswer("还要接着看吗?", "Resume")
         assertEquals(JsonPrimitive(true), ex.tap(t).content["ok"])
         assertEquals(4, screen.page)
     }
@@ -133,10 +133,10 @@ class AppDwellTest {
         val t = tools(screen, AppPacing.human(Random(5)), IdleScroll(Random(6)))
         val ex = executor(t)
         ex.tap(t)
-        // 点按坐标或编号的动作之前不滚
+        // 点按坐标or编号的动作之前不滚
         ex.tap(t)
         assertTrue(screen.calls.none { it == "idle" })
-        // 返回不按屏上的位置:新的一屏上停得够久,停留里轻轻滚几下,只进运行记录
+        // Back不按屏Up的Location:New的一屏Up停得够久,停留里轻轻滚几Down,只进Run records
         val back = ex.run(Part.ToolCall("k", "phone_back", "{}"), Origin.Model(1)).execution()
         val idled = screen.calls.count { it == "idle" }
         assertTrue("$idled", idled > 0)

@@ -12,10 +12,10 @@ import com.wangzan101.vexia_zovex.task.TaskService
 import com.wangzan101.vexia_zovex.ui.MainActivity
 
 /**
- * 电话里请示主人:问题登记进 [questions](写进这通电话所属的会话 [conversationId]),
- * 同时在请示频道([CallNotifications.OWNER_ASK_CHANNEL],高重要性,会弹出)发一条带直接回复(RemoteInput,标准 API)的通知。
- * 主人在会话里回、或在通知里回,先到的算数;另一边随即作废(通知撤掉)。
- * 频道被关了:问题照样进会话(那一行提醒去打开),通话告诉对方回头答复;连会话也没有才算没送到。
+ * Phone里请示主人:问题登记进 [questions](写进这通Phone所属的会话 [conversationId]),
+ * 同时在请示频道([CallNotifications.OWNER_ASK_CHANNEL],High重要性,会弹出)发一条带直接Reply(RemoteInput,Standard API)的Notifications。
+ * 主人在会话里回", "or在Notifications里回,先到的算数;另一边随即作废(Notifications撤掉)。
+ * 频道被关了:问题照样进会话(那一行提醒Turn on),通话告诉Other party回头答复;连会话也None才算没送到。
  */
 internal class OwnerAskNotifier(
     private val context: Context,
@@ -25,7 +25,7 @@ internal class OwnerAskNotifier(
     private var token: String? = null
 
     override fun ask(question: String, onReply: (String) -> Unit): OwnerReach {
-        // 又问了一句:旧的那个悄悄换掉(新问题那一行会写进会话)
+        // 又问了一句:旧的那个悄悄Use掉(New问题那一行会写进会话)
         token?.let {
             questions.cancel(it)
             dismiss(context)
@@ -43,7 +43,7 @@ internal class OwnerAskNotifier(
         return OwnerReach.Unreachable
     }
 
-    /** 通话结束:还没回的问题撤掉,会话里补一行「已撤回」,通知一并撤掉。 */
+    /** 通话Until:还没回的问题撤掉,会话里补一行「已撤回」,Notifications一并撤掉。 */
     override fun cancel() {
         val id = token ?: return
         token = null
@@ -56,10 +56,10 @@ internal class OwnerAskNotifier(
         const val EXTRA_TOKEN = "owner_ask_token"
         const val EXTRA_CONVERSATION = "owner_ask_conversation"
         const val ACTION_REPLY = "com.wangzan101.vexia_zovex.calls.OWNER_REPLY"
-        /** 通知编号,也是两个 PendingIntent 的请求码;通话期间后台待命的前台通知还在,不能和它([CallStandbyService])同号。 */
+        /** Notifications编号,也是两个 PendingIntent 的请求码;通话期间Background standby的前台Notifications还在,不能和它([CallStandbyService])同号。 */
         internal const val NOTIFICATION_ID = 90_121
 
-        /** 通知里回了一句:对得上就交给提问方;空回复不算,原样再发一次让主人重填(系统等着这条通知更新,不然回复框一直转圈)。 */
+        /** Notifications里回了一句:对得Up就交给提问方;空Reply不算,原样再发一次让主人重填(系统等着这条NotificationsUpdate,不然Reply框一直转圈)。 */
         fun deliver(context: Context, questions: OwnerQuestions, token: String?, reply: String?, conversationId: String?) {
             if (token == null) return
             if (questions.answer(token, reply.orEmpty())) return
@@ -72,7 +72,7 @@ internal class OwnerAskNotifier(
 
         private fun post(context: Context, token: String, question: String, conversationId: String?): Boolean = runCatching {
             val input = RemoteInput.Builder(KEY_REPLY).setLabel(context.getString(R.string.calls_owner_ask_hint)).build()
-            // RemoteInput 要往 Intent 里填回复,PendingIntent 必须可变;Intent 指明接收方,不导出
+            // RemoteInput 要往 Intent 里填Reply,PendingIntent 必须可变;Intent 指明接收方,不Export
             val replyIntent = Intent(context, OwnerReplyReceiver::class.java).setAction(ACTION_REPLY)
                 .putExtra(EXTRA_TOKEN, token).putExtra(EXTRA_CONVERSATION, conversationId)
             val reply = PendingIntent.getBroadcast(
@@ -82,9 +82,9 @@ internal class OwnerAskNotifier(
                 .addRemoteInput(input)
                 .setAllowGeneratedReplies(false)
                 .setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY)
-            // 锁着屏也能直接回,对方还在电话那头等
+            // 锁着屏也能直接回,Other party还在Phone那头等
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) action.setAuthenticationRequired(false)
-            // 点开:有所属会话就进会话(在那里也能回),没有就进 AI 电话页
+            // 点开:有所属会话就进会话(在那里也能回),None就进 AI calls页
             val open = if (conversationId != null) TaskService.openApp(context, conversationId)
             else PendingIntent.getActivity(context, NOTIFICATION_ID, Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

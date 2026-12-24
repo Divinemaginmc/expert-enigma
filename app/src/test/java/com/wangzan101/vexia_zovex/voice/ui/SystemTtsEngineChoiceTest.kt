@@ -30,7 +30,7 @@ import org.junit.Test
 import java.io.File
 import java.util.Locale
 
-/** 系统朗读的引擎选择:存在目录里、跨重启、旧数据兼容、和音色的先后,以及适配器把它交给引擎。 */
+/** 系统Read aloud的引擎Choose:存在Directory里", "跨重启", "旧Data兼容", "和Voice的先后,以及适配器把它交给引擎。 */
 class SystemTtsEngineChoiceTest {
     private class FlakyBackend(initial: String? = null) : VoiceCatalogBackend {
         var value: String? = initial
@@ -50,12 +50,12 @@ class SystemTtsEngineChoiceTest {
     @Test fun engineIsStoredOnTheSystemModelAndSurvivesRestart() {
         val backend = MemoryVoiceCatalogBackend()
         val env = voiceTestEnvironment(VoiceCatalogStore(backend))
-        assertEquals("", env.tts.systemEngine())
+        assertEquals(" ", env.tts.systemEngine())
 
         assertTrue(env.tts.setSystemEngine("com.example.tts"))
         assertFalse(env.tts.setSystemEngine("com.example.tts"))
 
-        // 重启:环境初始化会按当前版本重写内置绑定,但要留着引擎
+        // 重启:环境初始化会按CurrentVersions重写Built in绑定,但要留着引擎
         val restarted = voiceTestEnvironment(VoiceCatalogStore(MemoryVoiceCatalogBackend(backend.value)))
         assertEquals("com.example.tts", restarted.tts.systemEngine())
         assertEquals(TtsProtocol.AndroidSystem, systemBinding(restarted.catalog)?.protocol)
@@ -74,16 +74,16 @@ class SystemTtsEngineChoiceTest {
     }
 
     @Test fun snapshotSavedBeforeEnginesExistedReadsAsTheDefaultEngine() {
-        val old = """{"schemaVersion":1,"services":[{"id":"android-system","name":"Android system","account":{"type":"None"}}],""" +
-            """"models":[{"serviceId":"android-system","id":"system-tts","displayName":"Android system speech synthesis",""" +
-            """"tts":{"protocol":"AndroidSystem","endpoint":"","region":"","voice":"","voices":[],"voiceNames":{}}}],""" +
-            """"selections":{"tts":{"serviceId":"android-system","modelId":"system-tts","capability":"TTS"}},"legacyMigrationComplete":true}"""
+        val old = " ""{"schemaVersion":1,"services":[{"id":"android-system","name":"Android system","account":{"type":"None"}}]," "" +
+            " "" "models":[{"serviceId":"android-system","id":"system-tts","displayName":"Android system speech synthesis"," "" +
+            " "" "tts":{"protocol":"AndroidSystem","endpoint":" ","region":" ","voice":" ","voices":[],"voiceNames":{}}}]," "" +
+            " "" "selections":{"tts":{"serviceId":"android-system","modelId":"system-tts","capability":"TTS"}},"legacyMigrationComplete":true}" ""
         val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(old), migrated = true)
         assertNull(catalog.state.value.error)
 
         val env = voiceTestEnvironment(catalog)
 
-        assertEquals("", env.tts.systemEngine())
+        assertEquals(" ", env.tts.systemEngine())
         assertEquals(TtsSelectionController.SYSTEM_TTS_REF, env.tts.current())
     }
 
@@ -95,7 +95,7 @@ class SystemTtsEngineChoiceTest {
         assertTrue(chooseSystemTtsEngine(env.tts, settings, "com.example.tts"))
 
         assertEquals("com.example.tts", env.tts.systemEngine())
-        assertEquals("", settings.state.value.voice)
+        assertEquals(" ", settings.state.value.voice)
     }
 
     @Test fun repickingTheSameEngineKeepsTheVoice() {
@@ -118,7 +118,7 @@ class SystemTtsEngineChoiceTest {
 
         assertFalse(chooseSystemTtsEngine(env.tts, settings, "com.example.tts"))
 
-        assertEquals("", env.tts.systemEngine())
+        assertEquals(" ", env.tts.systemEngine())
         assertEquals("v1", settings.state.value.voice)
     }
 
@@ -156,7 +156,7 @@ class SystemTtsEngineChoiceTest {
         assertEquals("Other", labels["com.example.c"])
     }
 
-    /** 初始化就失败的引擎:合成在用到界面语言之前就停下。 */
+    /** 初始化就Error的引擎:合成In use到界面Language之前就Stop。 */
     private class FailingEngine : SystemTtsEngine {
         override fun init(onInit: (Int) -> Unit) = onInit(TextToSpeech.ERROR)
         override fun setLanguage(locale: Locale) = TextToSpeech.ERROR

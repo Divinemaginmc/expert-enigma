@@ -51,8 +51,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 主界面里的小应用页：列表页（[MiniAppsScreen]）加上「导入」（选一个 .vexia_zovexapp 文件）和「目录」（[MiniAppMarketScreen]），
- * 两条路都先进导入页给人看。
+ * 主界面里的Mini apps页：列表页（[MiniAppsScreen]）加Up「Import」（Choose .vexia_zovexapp Files）和「Directory」（[MiniAppMarketScreen]），
+ * 两条路都先进Import页给人看。
  */
 @Composable
 fun MiniAppsPage(onBack: () -> Unit, onNew: () -> Unit) {
@@ -70,7 +70,7 @@ fun MiniAppsPage(onBack: () -> Unit, onNew: () -> Unit) {
         onBack = onBack,
         onNew = onNew,
         extraActions = listOf(
-            // 文件管理器给 .vexia_zovexapp 的类型五花八门（zip、octet-stream、空），所以不按类型筛
+            // Files管理器给 .vexia_zovexapp 的类型五花八门（zip", "octet-stream", "空），所以不按类型筛
             MiniAppsAction(stringResource(R.string.miniapp_import), VexiaZovexIcons.Download, "miniapps-import") { pick.launch("*/*") },
             MiniAppsAction(stringResource(R.string.miniapp_directory), VexiaZovexIcons.Lines, "miniapps-directory") { market = true },
         ),
@@ -78,15 +78,15 @@ fun MiniAppsPage(onBack: () -> Unit, onNew: () -> Unit) {
 }
 
 /**
- * 小应用目录（设计稿 §12.3）：设置里填的公开 GitHub 仓库下 miniapps/index.json 列出的小应用。
- * 「获取」只下载并核对大小和摘要，然后交给导入页，从不直接装。仓库没填时先请人填。
+ * Mini app directory（设计稿 §12.3）：Settings里填的公开 GitHub 仓库Down miniapps/index.json 列出的Mini apps。
+ * 「Get」只Download并核对LargeSmall和摘要，然后交给Import页，从不直接装。仓库没填时先请人填。
  */
 @Composable
 internal fun MiniAppMarketScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val market = remember { MiniAppMarket() }
-    // null：还没读到设置
+    // null：还没读到Settings
     var repo by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { repo = withContext(Dispatchers.IO) { MiniAppMarket.repo(context) } }
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -98,7 +98,7 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
         val current = repo
         GroupLabel(stringResource(R.string.miniapp_market_repo))
         GroupCard {
-            ListRow(null, current?.ifEmpty { stringResource(R.string.miniapp_market_repo_none) } ?: "", first = true, onClick = { editing = true }) {
+            ListRow(null, current?.ifEmpty { stringResource(R.string.miniapp_market_repo_none) } ?: " ", first = true, onClick = { editing = true }) {
                 RowChevron()
             }
         }
@@ -153,7 +153,7 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
     }
 }
 
-/** 下载、核对后交给导入页；不成时返回给人看的原因。 */
+/** Download", "核对后交给Import页；不成时Back给人看的原因。 */
 private suspend fun get(context: android.content.Context, market: MiniAppMarket, repo: String, app: MarketApp): String? = try {
     val bytes = withContext(Dispatchers.IO) { market.download(repo, app) }
     MiniAppImportActivity.openHanded(context, MiniAppTransfer.handoff(bytes, AppOrigin.Directory))
@@ -173,12 +173,12 @@ private fun <T> load(fetch: () -> T): Load<T> = produceState(Load<T>()) {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        // 别人的仓库给什么都有可能（OkHttp、解码抛的各种异常），一律当没读到，不能让它冲出 produceState 闪退
+        // 别人的仓库给什么都有可能（OkHttp", "解码抛的各种异常），一律当没读到，不能让它冲出 produceState 闪退
         Load(error = e)
     }
 }.value
 
-/** 填目录仓库：owner/repository，不合规时存不了；清空就是不用目录。 */
+/** 填Directory仓库：owner/repository，不合规时存不了；Clear就是NoneDirectory。 */
 @Composable
 private fun MiniAppRepoDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var value by rememberSaveable { mutableStateOf(initial) }

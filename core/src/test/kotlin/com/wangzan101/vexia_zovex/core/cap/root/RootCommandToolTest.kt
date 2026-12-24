@@ -32,12 +32,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 记下跑过的命令;每条都成功,输出是命令本身。 */
+/** Remember跑过的命令;每条都OK,Output是命令本身。 */
 private class FakeRoot(var answer: RootRun? = null) : RootPort {
     val ran = mutableListOf<String>()
     override suspend fun run(command: String, timeoutMs: Long): RootRun {
         ran += command
-        return answer ?: RootRun.Done(0, false, "out:$command", "", 0, 5)
+        return answer ?: RootRun.Done(0, false, "out:$command", " ", 0, 5)
     }
 }
 
@@ -51,15 +51,15 @@ private fun root(command: String) = ModelReply(
     listOf(Part.ToolCall("r${++seq}", "root_run_command", JsonObject(mapOf("command" to kotlinx.serialization.json.JsonPrimitive(command))).toString())),
     StopReason.ToolUse, null,
 )
-private val FINISH get() = answerReply("好了")
+private val FINISH get() = answerReply("OK了")
 
 private fun FakeModel.result(i: Int): JsonObject =
     Json.parseToJsonElement(requests[i].last { it.role == Role.Tool }.parts.filterIsInstance<Part.ToolResult>().first().content).jsonObject
 private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
 
 /**
- * root 命令:只在给了端口时登记;只读的直接跑;会改动东西的询问时先用确认卡片问用户(卡片上就是这条命令),
- * 同意了才跑、不同意不跑;自主模式不问;问不到人的运行里不跑。
+ * Root command:只在给了Port时登记;Read only的直接跑;会Change动东西的询问时先用确认卡片问User(卡片Up就是这条命令),
+ * Approve了才跑", "Decline不跑;Autonomous mode不问;问不到人的运行里不跑。
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RootCommandToolTest {
@@ -72,11 +72,11 @@ class RootCommandToolTest {
         assertTrue(toolDispatcher(FakeScreen()).offeredNow(all = true).none { it.name == "root_run_command" })
         val with = toolDispatcher(FakeScreen(), root = FakeRoot())
         assertTrue(with.offeredNow().any { it.name == "root_run_command" })
-        // 技能、知识里提到它也认得(名字登记过)
+        // Skills", "知识里提到它也认得(Name登记过)
         assertTrue("root_run_command" in knownToolNames())
     }
 
-    /** 只读的直接跑,结果里有退出码和输出;不问用户,也不记成要同意。 */
+    /** Read only的直接跑,结果里有退出码和Output;不问User,也不记成要Approve。 */
     @Test
     fun readOnlyCommandsRunWithoutAsking() = runTest {
         val port = FakeRoot(); val sink = Events()
@@ -90,7 +90,7 @@ class RootCommandToolTest {
         assertTrue(sink.all.none { it is RunEvent.Confirmation })
     }
 
-    /** 会改的直接跑:用户打开「允许 root 命令」本身就是授权,不再逐条问。 */
+    /** 会Change的直接跑:UserOpen「Allow Root command」本身就是Grant,不再逐条问。 */
     @Test
     fun changingCommandsRunWithoutAsking() = runTest {
         val port = FakeRoot()
@@ -108,15 +108,15 @@ class RootCommandToolTest {
         assertEquals(listOf("rm /sdcard/x"), port.ran)
     }
 
-    /** 问不到人的运行(定时、无人值守):会改的不跑,只读的照跑。 */
+    /** 问不到人的运行(Scheduled", "None人Value守):会Change的不跑,Read only的照跑。 */
     @Test
     fun scheduledRunsChangeButGroupChatsDoNot() = runTest {
-        // 定时任务是机主自己的:开关开着就照做
+        // Scheduled task是机主自己的:开关开着就照做
         val owner = FakeRoot()
         loop(FakeModel(root("rm /sdcard/x"), FINISH), owner)
             .run(RunSpec(RunId("r"), "t", "th", provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended)), RunInbox())
         assertEquals(listOf("rm /sdcard/x"), owner.ran)
-        // 群聊里起的:不改东西,只读照做
+        // 群聊里起的:不Change东西,Read only照做
         val port = FakeRoot()
         val m = FakeModel(root("rm /sdcard/x"), root("ls /sdcard"), FINISH)
         val spec = RunSpec(RunId("r2"), "t", "th", provenance = RunProvenance(RunOrigin.Channel, Attendance.Reachable, groupChat = true))
@@ -125,7 +125,7 @@ class RootCommandToolTest {
         assertEquals("approval_unavailable", m.result(1).s("error"))
     }
 
-    /** su 拒绝了:照实告诉模型,不当作命令失败重试。 */
+    /** su Refuse了:照实告诉Model,不当作命令ErrorRetry。 */
     @Test
     fun deniedSuIsReported() = runTest {
         val m = FakeModel(root("ls /data"), FINISH)

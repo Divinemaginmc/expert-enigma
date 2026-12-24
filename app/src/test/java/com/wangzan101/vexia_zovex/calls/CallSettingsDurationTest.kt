@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.settings.FeatureFlagsCapsuleTest.MemoryPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** AI 最长通话时长由 Vexia Zovex 定,不放出来:不管以前存过什么,读出来都是默认的 600 秒。 */
+/** AI 最长通话时长由 Vexia Zovex 定,不放出来:不管以前存过什么,读出来都是Default的 600 秒。 */
 class CallSettingsDurationTest {
     @Test fun durationIsAlwaysTheDefault() {
         for (stored in listOf(0, 5, 120, 9_999)) {
@@ -14,7 +14,7 @@ class CallSettingsDurationTest {
         }
     }
 
-    /** 声音检查说不正常记下来,换过接法清掉;重新读出来也一样。 */
+    /** Sound检查SpeakNoRemember来,Use过接法清掉;重New读出来也一样。 */
     @Test fun audioCheckFailureSurvivesReloadUntilCleared() {
         val prefs = MemoryPrefs()
         val settings = CallSettings(prefs)

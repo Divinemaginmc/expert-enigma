@@ -6,33 +6,33 @@ import java.security.MessageDigest
 import java.util.Base64
 
 /**
- * 「对话看起来什么样」的文字:存下的每一轮和此刻在办的事,写成一段给模型看的字。
- * 前台自己看的历史([LlmBrain.seed] 用 [user]、[vexia_zovex])、任务板([active] 就是 [DeskBoard])和外部入口(别的 AI)拿到的是同一套写法;
- * 以后加新卡片,只要它在这里写成一行,外部就自动看到。不截、不定数:一轮有多长写多长,在办的事走过的每一步都在。
+ * 「Conversations看起来什么样」的Text:存Down的每一轮和此刻On it的事,写成一段给Model看的字。
+ * 前台自己看的历史([LlmBrain.seed] 用 [user]", "[vexia_zovex])", "任务板([active] 就是 [DeskBoard])和外部入口(别的 AI)拿到的是同一套写法;
+ * 以后加New卡片,只要它在这里写成一行,外部就Automatic看到。不截", "不定数:一轮有多长写多长,On it的事走过的每一步都在。
  */
 object DeskTranscript {
-    /** 一轮里带的文件:[id] 用文件工具取;[kind] 是 file、image、video、audio。 */
+    /** 一轮里带的Files:[id] 用FilesTools取;[kind] 是 file", "image", "video", "audio。 */
     data class Item(val id: String, val name: String, val size: Long?, val kind: String = "file")
 
-    /** 存下的一轮和它带的东西。 */
+    /** 存Down的一轮和它带的东西。 */
     data class Row(val turn: Turn, val items: List<Item> = emptyList())
 
-    /** 用户说的话;从别的入口说的,前面标明从哪说的(「(via Claude)」),前台和外部看到的是同一份。 */
+    /** UserSpeak的话;从别的入口Speak的,前面标明从哪Speak的(「(via Claude)」),前台和外部看到的是同一份。 */
     fun user(turn: Turn): String = turn.via?.let { "(via $it) ${turn.userText}" } ?: turn.userText
 
-    /** Vexia Zovex 在这一轮说的话;一件任务的汇报带上它的编号,追问细节时前台用它整篇读结果和文档。 */
+    /** Vexia Zovex 在这一轮Speak的话;一件任务的汇报带Up它的编号,追问细节时前台用它整篇读结果和文档。 */
     fun vexia_zovex(turn: Turn): String {
         val reportOf = turn.deskTasks.singleOrNull()?.takeIf { turn.status == DeskTurn.REPORT_STATUS }
         return reportOf?.let { "${turn.outcome}\n[task_id $it]" } ?: turn.outcome
     }
 
-    /** 一轮写成的几行:谁说了什么、Vexia Zovex 说了什么(没说成的、说了一半没回完的写原因)、这一轮派出的任务、带的文件。 */
+    /** 一轮写成的几行:谁Speak了什么", "Vexia Zovex Speak了什么(没Speak成的", "Speak了一半没回完的写原因)", "这一轮派出的任务", "带的Files。 */
     fun row(row: Row): String = buildList {
         val turn = row.turn
-        if (turn.userText.isNotBlank()) add("User${turn.via?.let { " (via $it)" } ?: ""}: ${turn.userText}")
+        if (turn.userText.isNotBlank()) add("User${turn.via?.let { " (via $it)" } ?: " "}: ${turn.userText}")
         val failure = DeskTurn.failure(turn) ?: turn.note?.takeIf { !DeskTurn.isDesk(turn) && turn.outcome.isBlank() }
         when {
-            // 说了话又没回完的(后面一步出错):说过的话和原因都给,和界面上标成失败的一致
+            // Speak了话又没回完的(后面一步Error):Speak过的话和原因都给,和界面Up标成Error的一致
             turn.outcome.isNotBlank() -> {
                 add("Vexia Zovex: ${vexia_zovex(turn)}")
                 DeskTurn.failure(turn)?.let { add("Vexia Zovex could not finish its reply: $it") }
@@ -40,13 +40,13 @@ object DeskTranscript {
             failure != null -> add("Vexia Zovex could not reply: $failure")
         }
         if (turn.status == DeskTurn.STATUS) turn.deskTasks.forEach { add("  started task_id $it") }
-        row.items.forEach { add("  ${it.kind} ${it.id}: ${it.name}${it.size?.let { s -> " (${bytes(s)})" } ?: ""}") }
+        row.items.forEach { add("  ${it.kind} ${it.id}: ${it.name}${it.size?.let { s -> " (${bytes(s)})" } ?: " "}") }
     }.joinToString("\n")
 
-    /** 此刻在办的事:和前台每轮看的任务板同一份;没有时为 null。 */
+    /** 此刻On it的事:和前台每轮看的任务板同一份;None时为 null。 */
     fun active(views: List<DeskTaskView>): String? = DeskBoard.render(views)
 
-    /** 整段:存下的各轮(旧的在前)和在办的事。 */
+    /** 整段:存Down的各轮(旧的在前)和On it的事。 */
     fun render(rows: List<Row>, views: List<DeskTaskView>): String = listOfNotNull(
         rows.map(::row).filter { it.isNotBlank() }.joinToString("\n").takeIf { it.isNotBlank() },
         active(views)?.let { "In progress:\n$it" },
@@ -60,8 +60,8 @@ object DeskTranscript {
 }
 
 /**
- * 外部入口按游标看「上次之后」的新东西:新存下的轮次、在办的事新走的步、状态变了的、等用户的。一步不丢,也不定数。
- * 游标记的是看到第几轮、每件在办的事看到第几步和当时的状态;对话被改短了(编辑重发、截掉)就从头给。
+ * 外部入口按游标看「Up次之后」的New东西:New存Down的轮次", "On it的事New走的步", "Status变了的", "等User的。一步不丢,也不定数。
+ * 游Mark的是看到第几轮", "每件On it的事看到第几步和当时的Status;Conversations被Change短了(EditResend", "截掉)就从头给。
  */
 object DeskFeed {
     /** 看到哪了。 */
@@ -73,7 +73,7 @@ object DeskFeed {
     ) {
         data class Seen(val steps: Int, val state: String)
 
-        /** 写成对方带回来的一串字。 */
+        /** 写成Other party带回来的一串字。 */
         fun encode(): String {
             val body = buildString {
                 append(turns)
@@ -105,10 +105,10 @@ object DeskFeed {
         }
     }
 
-    /** [since] 之后的新东西。[text] 为空串时没有新东西;[urgent]:有值得马上叫醒调用方的(Vexia Zovex 说了话、有事等用户、做完了)。 */
+    /** [since] 之后的New东西。[text] 为空串时NoneNew东西;[urgent]:有Value得马Up叫醒Calls方的(Vexia Zovex Speak了话", "有事等User", "Done)。 */
     data class Delta(val text: String, val urgent: Boolean, val cursor: Cursor)
 
-    // 对话按发话时间插入，迟到的回复不一定在末尾。只逐条记最近的版本，避免游标随历史无限增长。
+    // Conversations按发话TimeInsert，迟到的Reply不一定在末尾。只逐条记Recent的Versions，避免游标随历史None限增长。
     private const val WINDOW = 32
     private fun versions(rows: List<DeskTranscript.Row>): List<String> {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -138,11 +138,11 @@ object DeskFeed {
         val versions = versions(rows)
         val now = cursorOf(versions, views)
         val from = if (since == null) 0 else since.turns - since.recent.size
-        // 更早的历史变了或对话缩短就从头同步。旧游标只有条数，首次读取沿用旧规则。
+        // Earlier的历史变了orConversations缩短就从头同步。旧游标只有条数，首次Read沿用旧规则。
         val restart = since == null || since.turns > rows.size ||
             (since.prefix != null && prefixOf(versions, from) != since.prefix)
         val fresh = if (restart) rows else {
-            // 每个已读版本只匹配一次，无编号且内容相同的重复消息也要逐条交付。
+            // 每个已读Versions只匹配一次，None编号且Content相同的重复Messages也要逐条交付。
             val seen = since.recent.toMutableList()
             rows.filterIndexed { i, _ -> i >= from && !seen.remove(versions[i]) }
         }
@@ -156,7 +156,7 @@ object DeskFeed {
         changed.forEach { v ->
             val seen = since?.tasks?.get(v.taskId)
             if (!restart && seen != null && seen.state == key(v) && v.state != DeskTaskPhase.NeedsYou) {
-                // 只是又走了几步:列出新的这几步,不单独叫醒
+                // 只是又走了几步:列出New的这几步,不单独叫醒
                 v.steps.drop(seen.steps).takeIf { it.isNotEmpty() }?.let { steps ->
                     lines += "- task_id ${v.taskId} · ${v.title} · new steps: " + steps.joinToString(" → ") { it.text }
                 }
@@ -165,15 +165,15 @@ object DeskFeed {
                 DeskBoard.render(listOf(v))?.let { lines += it }
             }
         }
-        // 上次在办、这次不在板上的(收掉了):结局在新存下的轮次里
+        // Up次On it", "这次不在板Up的(收掉了):结局在New存Down的轮次里
         return Delta(lines.joinToString("\n"), urgent, now)
     }
 
-    /** 一件事此刻的状态记成一个词,变了就算有新东西:阶段、排第几、在等的事。 */
+    /** 一件事此刻的Status记成一个词,变了就算有New东西:阶段", "排第几", "在等的事。 */
     private fun key(v: DeskTaskView): String =
         listOfNotNull(v.state.name, v.position?.toString(), v.need?.let(::needKey)).joinToString(".")
 
-    /** 题干相同也可能换了选项。按显示顺序编码，保留每项的边界，游标里只放摘要。 */
+    /** 题干相同也可能Use了选项。按Show顺序编码，保留每项的边界，游标里只放摘要。 */
     private fun needKey(need: DeskNeed): String {
         val question = buildString {
             for (part in listOf(need.prompt.orEmpty(), need.action?.name.orEmpty()) + need.options.orEmpty()) {

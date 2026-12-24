@@ -71,7 +71,7 @@ import com.wangzan101.vexia_zovex.voice.ui.tryChoice
 import com.wangzan101.vexia_zovex.voice.ui.voiceOptions
 
 /**
- * 「电话用的听和说」: phone calls follow the voice settings by default, or get their own call mode and models
+ * 「Phone用的Listen and speak」: phone calls follow the voice settings by default, or get their own call mode and models
  * (an 8 kHz phone recognizer, a calmer voice). Device recognition only hears the microphone, so it is never offered
  * for listening on a call.
  */
@@ -91,7 +91,7 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
     val s = snapshot.selections
     val follows = s.callEngine == null && s.callStt == null && s.callTts == null && s.callRealtime == null
     val engine = s.resolvedCallEngine
-    // 通话只用云端听写:语音输入选的是手机自带识别或本机语音包时,通话没有可沿用的
+    // 通话只用Cloud端Listen写:Voice input选的是PhoneSpeech inputor本机Voice packs时,通话None可沿用的
     val sharedListen = (s.stt as? SttSelection.Model)?.ref?.takeIf { it.usableForCalls() }
 
     fun run(action: suspend () -> CallActionResult) {
@@ -158,7 +158,7 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
                 VoiceOptionList(
                     voiceOptions(VoiceCapability.TTS, snapshot, providers, s.callTts).filter { it.ref != TtsSelectionController.SYSTEM_TTS_REF },
                     speak, stringResource(R.string.voice_try_tts), viewModel,
-                    onPick = { option -> run { runtime.selectPhoneVoice(CallEngine.Standard, s.callStt, viewModel.ensureInCatalog(option), "") } },
+                    onPick = { option -> run { runtime.selectPhoneVoice(CallEngine.Standard, s.callStt, viewModel.ensureInCatalog(option), " ") } },
                     onTest = { option -> viewModel.tryChoice(option, sample) },
                     pickable = { !busy },
                 )
@@ -216,7 +216,7 @@ private fun RealtimeForCalls(
     VoiceOptionList(
         voiceOptions(VoiceCapability.REALTIME, snapshot, providers, own), effective, stringResource(R.string.voice_try_realtime), viewModel,
         onPick = { option -> run { runtime.selectCallVoice(viewModel.ensureInCatalog(option)) } },
-        onTest = { option -> viewModel.tryChoice(option, "") },
+        onTest = { option -> viewModel.tryChoice(option, " ") },
         pickable = { !busy },
     )
     val model = snapshot.modelOf(effective)
@@ -264,7 +264,7 @@ internal fun callVoiceSummary(runtime: CallRuntime): String {
     }
 }
 
-/** 「手机通话音频」: how call audio reaches Vexia Zovex on this phone. Phones differ, so the user picks the route that works. */
+/** 「Phone call audio」: how call audio reaches Vexia Zovex on this phone. Phones differ, so the user picks the route that works. */
 @Composable
 internal fun CallAudioScreen(
     config: CallConfig, audioDetail: String?, canConfigure: Boolean,

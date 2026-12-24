@@ -52,8 +52,8 @@ import com.wangzan101.vexia_zovex.chat.ui.ChatWithDrawer
 import com.wangzan101.vexia_zovex.chat.ui.TaskActions
 
 /**
- * 侧栏项目分组 UI 测试:新建项目并在其中发起对话、聊天页顶部显示项目胶囊、
- * 折叠/展开项目、重命名项目、以及删除项目时清理成员对话并保留独立对话。
+ * SidebarProject分组 UI Test:New project并在其Medium发起Conversations", "Chat页顶部ShowProject胶囊", "
+ * 折叠/ExpandProject", "Rename project", "以及DeleteProject时ClearMembersConversations并保留独立Conversations。
  */
 @RunWith(AndroidJUnit4::class)
 class ProjectDrawerUiTest {
@@ -120,7 +120,7 @@ class ProjectDrawerUiTest {
         compose.waitForIdle()
     }
 
-    // 下面会展开「更多」,这个状态存在本机;前后都清掉,不影响别的侧栏测试
+    // Down面会Expand「More」,这个Status存在本机;前后都清掉,不影响别的SidebarTest
     @Before @After fun resetDrawerNav() {
         context.getSharedPreferences("drawer_nav", android.content.Context.MODE_PRIVATE).edit().clear().commit()
     }
@@ -144,7 +144,7 @@ class ProjectDrawerUiTest {
             save.performClick()
             compose.onNodeWithText(context.getString(R.string.drawer_project_env_invalid, "1")).assertExists()
 
-            field.performTextReplacement("")
+            field.performTextReplacement(" ")
             assertTrue(dir.setWritable(false, false))
             save.performClick()
             compose.onNodeWithText(context.getString(R.string.device_access_save_failed)).assertExists()
@@ -168,13 +168,13 @@ class ProjectDrawerUiTest {
         val vm = vm()
         show(vm, drawerOpen = true)
 
-        // 没有项目时侧栏没有「项目」段;新建入口在「更多」里(收着就先展开)
+        // NoneProject时SidebarNone「Project」段;New入口在「More」里(收着就先Expand)
         compose.onNodeWithTag("drawer-projects-new").assertDoesNotExist()
         if (compose.onAllNodesWithTag("drawer-new-project").fetchSemanticsNodes().isEmpty()) {
             compose.onNodeWithTag("drawer-all-features").performClick()
         }
         compose.onNodeWithTag("drawer-new-project").performClick()
-        compose.onNodeWithText("项目里的对话共用一份文件", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Project里的Conversations共用一份Files", substring = true).assertIsDisplayed()
         compose.onNodeWithTag("project-name-field").performTextReplacement("Vexia Zovex 研发")
         compose.onNodeWithTag("confirm-create-project").performClick()
         compose.waitForIdle()
@@ -184,9 +184,9 @@ class ProjectDrawerUiTest {
         assertEquals(created.id, vm.ui.value.projectId)
         compose.onNode(hasText("Vexia Zovex 研发") and hasAnyAncestor(hasTestTag("chat-project-pill"))).assertIsDisplayed()
 
-        compose.onNodeWithContentDescription("菜单").performClick()
+        compose.onNodeWithContentDescription("Menu").performClick()
         compose.onNode(hasTestTag("project-header") and hasText("Vexia Zovex 研发")).assertExists()
-        // 有了项目,「更多」里不再有新建项目,入口是「项目」标题旁的「+」
+        // 有了Project,「More」里不再有New project,入口是「Project」Title旁的「+」
         compose.onNodeWithTag("drawer-new-project").assertDoesNotExist()
         compose.onNodeWithTag("drawer-projects-new").assertExists()
         compose.onNode(hasTestTag("project-new-chat") and hasAnyAncestor(hasTestTag("drawer"))).performClick()
@@ -198,19 +198,19 @@ class ProjectDrawerUiTest {
 
     @Test fun collapseRenameAndDeleteProjectRemoveMembersOnly() {
         val existing = projects.create("客户端").getOrThrow()
-        store.append("c1", Turn("架构讨论", "好", "succeeded"))
+        store.append("c1", Turn("架构讨论", "OK", "succeeded"))
         store.setTitle("c1", "架构讨论")
         store.setProject("c1", existing.id)
-        store.append("c2", Turn("成员聊天", "好", "succeeded"))
-        store.setTitle("c2", "成员聊天")
+        store.append("c2", Turn("MembersChat", "OK", "succeeded"))
+        store.setTitle("c2", "MembersChat")
         store.setProject("c2", existing.id)
-        store.append("c3", Turn("独立对话", "好", "succeeded"))
-        store.setTitle("c3", "独立对话")
+        store.append("c3", Turn("独立Conversations", "OK", "succeeded"))
+        store.setTitle("c3", "独立Conversations")
 
         val vm = vm(projectImpact = ProjectDeleteImpact(conversations = 2, runningTasks = 1, schedules = 2))
         show(vm, drawerOpen = true)
 
-        // 侧栏左边只有两条线:24 放普通对话,60 放导航文字、项目名、项目里的对话;右边一条线离边 24
+        // SidebarLeft边只有两条线:24 放普通Conversations,60 放导航Text", "Project名", "Project里的Conversations;Right边一条线离边 24
         fun bounds(node: androidx.compose.ui.test.SemanticsMatcher) = compose.onAllNodes(node, useUnmergedTree = true)[0].getUnclippedBoundsInRoot()
         val drawer = bounds(hasTestTag("drawer"))
         fun fromLeft(node: androidx.compose.ui.test.SemanticsMatcher) = (bounds(node).left - drawer.left).value
@@ -218,22 +218,22 @@ class ProjectDrawerUiTest {
         val second = fromLeft(hasTestTag("project-name"))
         assertEquals(60f, second, 0.5f)
         assertEquals(second, fromLeft(hasText(navText) and hasAnyAncestor(hasTestTag("drawer-saved-tasks"))), 0.5f)
-        assertEquals(second, fromLeft(hasText("成员聊天") and hasAnyAncestor(hasTestTag("conversation-row"))), 0.5f)
-        assertEquals(24f, fromLeft(hasText("独立对话") and hasAnyAncestor(hasTestTag("conversation-row"))), 0.5f)
+        assertEquals(second, fromLeft(hasText("MembersChat") and hasAnyAncestor(hasTestTag("conversation-row"))), 0.5f)
+        assertEquals(24f, fromLeft(hasText("独立Conversations") and hasAnyAncestor(hasTestTag("conversation-row"))), 0.5f)
         compose.onAllNodes(hasTestTag("conversation-time"), useUnmergedTree = true).fetchSemanticsNodes().forEach {
             assertEquals(24f, (drawer.right - androidx.compose.ui.unit.Dp(it.boundsInRoot.right / context.resources.displayMetrics.density)).value, 0.5f)
         }
 
-        // 展开/收起项目会隐藏和重新显示成员对话
-        compose.onNode(hasTestTag("conversation-row") and hasText("成员聊天")).assertExists()
+        // Expand/CollapseProject会Hide和重NewShowMembersConversations
+        compose.onNode(hasTestTag("conversation-row") and hasText("MembersChat")).assertExists()
         compose.onNode(hasTestTag("project-header") and hasText("客户端")).performClick()
         compose.waitForIdle()
-        assertEquals(0, compose.onAllNodesWithText("成员聊天").fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodesWithText("MembersChat").fetchSemanticsNodes().size)
         compose.onNode(hasTestTag("project-header") and hasText("客户端")).performClick()
         compose.waitForIdle()
-        compose.onNode(hasTestTag("conversation-row") and hasText("成员聊天")).assertExists()
+        compose.onNode(hasTestTag("conversation-row") and hasText("MembersChat")).assertExists()
 
-        // 长按项目头重命名为「端侧内核」
+        // Long-pressingProject头重命名为「端侧内核」
         compose.onNode(hasTestTag("project-header") and hasText("客户端")).performTouchInput { longClick() }
         compose.onNodeWithTag("project-menu-rename").performClick()
         compose.onNodeWithTag("project-name-field").performTextReplacement("端侧内核")
@@ -241,13 +241,13 @@ class ProjectDrawerUiTest {
         compose.waitForIdle()
         compose.onNode(hasTestTag("project-header") and hasText("端侧内核")).assertExists()
 
-        // 长按项目头删除项目:确认弹窗写明影响并保留原有对话
+        // Long-pressingProject头DeleteProject:确认弹窗写明影响并保留原有Conversations
         compose.onNode(hasTestTag("project-header") and hasText("端侧内核")).performTouchInput { longClick() }
         compose.onNodeWithTag("project-menu-delete").performClick()
         compose.onNodeWithTag("delete-project-body").assertExists()
         val body = compose.onNodeWithTag("delete-project-body").fetchSemanticsNode().config
             .getOrNull(SemanticsProperties.Text)?.joinToString { it.text }.orEmpty()
-        assertTrue(body, "端侧内核" in body && "停止" in body && "2" in body)
+        assertTrue(body, "端侧内核" in body && "Stop" in body && "2" in body)
 
         compose.onNodeWithTag("confirm-delete-project").performClick()
         compose.waitUntil(5_000) { existing.id in removedProjects }
@@ -255,18 +255,18 @@ class ProjectDrawerUiTest {
 
         assertEquals(0, compose.onAllNodesWithText("端侧内核").fetchSemanticsNodes().size)
         assertEquals(0, compose.onAllNodesWithText("架构讨论").fetchSemanticsNodes().size)
-        assertEquals(0, compose.onAllNodesWithText("成员聊天").fetchSemanticsNodes().size)
-        compose.onNode(hasTestTag("conversation-row") and hasText("独立对话")).assertExists()
+        assertEquals(0, compose.onAllNodesWithText("MembersChat").fetchSemanticsNodes().size)
+        compose.onNode(hasTestTag("conversation-row") and hasText("独立Conversations")).assertExists()
     }
 
     @Test fun archivedListShowsProjectNameForProjectChats() {
-        val project = projects.create("科研项目").getOrThrow()
-        store.append("c-arch", Turn("归档成员", "好", "succeeded"))
-        store.setTitle("c-arch", "归档成员")
+        val project = projects.create("科研Project").getOrThrow()
+        store.append("c-arch", Turn("ArchiveMembers", "OK", "succeeded"))
+        store.setTitle("c-arch", "ArchiveMembers")
         store.setProject("c-arch", project.id)
         store.setArchived("c-arch", true)
-        store.append("c-solo", Turn("归档独立", "好", "succeeded"))
-        store.setTitle("c-solo", "归档独立")
+        store.append("c-solo", Turn("Archive独立", "OK", "succeeded"))
+        store.setTitle("c-solo", "Archive独立")
         store.setArchived("c-solo", true)
 
         val vm = vm()
@@ -275,7 +275,7 @@ class ProjectDrawerUiTest {
         compose.onNodeWithTag("drawer-archive").performClick()
         compose.waitForIdle()
 
-        compose.onNode(hasTestTag("conversation-row") and hasText("归档成员") and hasText("科研项目")).assertExists()
-        compose.onNode(hasTestTag("conversation-row") and hasText("归档独立")).assertExists()
+        compose.onNode(hasTestTag("conversation-row") and hasText("ArchiveMembers") and hasText("科研Project")).assertExists()
+        compose.onNode(hasTestTag("conversation-row") and hasText("Archive独立")).assertExists()
     }
 }

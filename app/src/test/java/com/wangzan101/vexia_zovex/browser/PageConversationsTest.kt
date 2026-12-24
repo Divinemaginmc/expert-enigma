@@ -9,7 +9,7 @@ import org.junit.Test
 class PageConversationsTest {
     private val now = 1_000_000_000L
     private fun conv(id: String, url: String?, ago: Long) =
-        ConversationSummary(id, id, now - ago, page = url?.let { PageConversations.origin(it, "") })
+        ConversationSummary(id, id, now - ago, page = url?.let { PageConversations.origin(it, " ") })
 
     @Test fun samePageContinuesTheLatestNoMatterHowOld() {
         val all = listOf(
@@ -28,7 +28,7 @@ class PageConversationsTest {
         assertNull(PageConversations.pick(listOf(stale), "https://shop.example.com/dp/B2", now))
         // 别的网站不算
         assertNull(PageConversations.pick(listOf(recent), "https://other.example.com/", now))
-        // 不是从网页开始的对话不算
+        // 不是从WebFrom的Conversations不算
         assertNull(PageConversations.pick(listOf(conv("plain", null, 0)), "https://shop.example.com/", now))
     }
 
@@ -40,6 +40,6 @@ class PageConversationsTest {
 
     @Test fun originNeedsAWebAddress() {
         assertEquals(PageOrigin("https://a.example/x", "a.example", "T"), PageConversations.origin("https://a.example/x", " T "))
-        assertNull(PageConversations.origin("about:blank", ""))
+        assertNull(PageConversations.origin("about:blank", " "))
     }
 }

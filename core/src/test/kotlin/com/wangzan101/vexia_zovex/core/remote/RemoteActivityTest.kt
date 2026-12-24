@@ -7,7 +7,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Test
 import java.net.InetAddress
 
-/** 「最近连过的客户端」按请求的来源记:局域网/USB 照旧,经网关的按网关看到的调用方分开算。 */
+/** 「Recent连过的客户端」按请求的Source记:局域网/USB 照旧,经网关的按网关看到的Calls方分开算。 */
 class RemoteActivityTest {
     private var now = 0L
     private val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", clock = { now }, protocol = McpEndpoint)
@@ -20,7 +20,7 @@ class RemoteActivityTest {
     private fun fromUsb(body: String = PING) =
         HttpRequest("POST", "/mcp", HEADERS, body.toByteArray(), InetAddress.getLoopbackAddress()).ownedBy(RemoteOwnership.USB)
 
-    /** 和 [RelayClient] 构造请求的方式一样:对端是未指定地址,来源是 `relay|网关看到的调用方`。 */
+    /** 和 [RelayClient] 构造请求的方式一样:对端是未指定Address,Source是 `relay|网关看到的Calls方`。 */
     private fun fromRelay(caller: String, body: String = PING) = HttpRequest("POST", "/mcp", HEADERS, body.toByteArray(),
         InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0)), source = "relay|$caller").ownedBy("owner-a")
 
@@ -45,9 +45,9 @@ class RemoteActivityTest {
     }
 
     @Test fun relayCallersWithoutAForwardedAddressStillCountAsOneClient() {
-        // 网关没给出调用方时来源是 `relay|`,这些请求只算一个客户端,不会因为互相覆盖而漏记。
-        assertEquals(200, mcp(fromRelay("")))
-        assertEquals(200, mcp(fromRelay("")))
+        // 网关没给出Calls方时Source是 `relay|`,这些请求只算一个客户端,不会因为互相覆盖而漏记。
+        assertEquals(200, mcp(fromRelay(" ")))
+        assertEquals(200, mcp(fromRelay(" ")))
         assertEquals(1, endpoints.activity.value.recentClients)
     }
 
@@ -55,7 +55,7 @@ class RemoteActivityTest {
         assertEquals(200, endpoints.handle(fromRelayApi("203.0.113.5")).status)
         assertEquals(200, endpoints.handle(fromRelayApi("198.51.100.7", client = "cli")).status)
         assertEquals(200, mcp(fromRelay("203.0.113.5")))
-        // 同一个调用方换一条协议路径仍是一个客户端;不同调用方各算一个。
+        // 同一个Calls方Use一条协议路径仍是一个客户端;不同Calls方各算一个。
         assertEquals(2, endpoints.activity.value.recentClients)
     }
 
@@ -69,7 +69,7 @@ class RemoteActivityTest {
         assertEquals(200, mcp(fromNetwork("192.168.1.20")))
         assertEquals(200, mcp(fromNetwork("192.168.1.21")))
         assertEquals(2, endpoints.activity.value.recentClients)
-        // 同一地址再来一次不新增;经 USB 的回环连接是另一个地址,算另一个客户端。
+        // 同一Address再来一次不New增;Via USB 的回环Connection是另一个Address,算另一个客户端。
         assertEquals(200, mcp(fromNetwork("192.168.1.20", TOOLS_LIST)))
         assertEquals(2, endpoints.activity.value.recentClients)
         assertEquals(200, mcp(fromUsb()))
@@ -89,8 +89,8 @@ class RemoteActivityTest {
 
     private companion object {
         val HEADERS = mapOf("content-type" to "application/json")
-        const val PING = """{"jsonrpc":"2.0","id":1,"method":"ping"}"""
-        const val TOOLS_LIST = """{"jsonrpc":"2.0","id":2,"method":"tools/list"}"""
-        const val INITIALIZE = """{"jsonrpc":"2.0","id":3,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"desk","version":"1"}}}"""
+        const val PING = " ""{"jsonrpc":"2.0","id":1,"method":"ping"}" ""
+        const val TOOLS_LIST = " ""{"jsonrpc":"2.0","id":2,"method":"tools/list"}" ""
+        const val INITIALIZE = " ""{"jsonrpc":"2.0","id":3,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"desk","version":"1"}}}" ""
     }
 }

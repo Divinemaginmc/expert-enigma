@@ -19,13 +19,13 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * 把工作区里的一个文件分享给一个 App(ACTION_SEND + EXTRA_STREAM),在 Vexia Zovex 的屏上打开它的分享页:
- * 只打开,不发出;收件人和「发送」由模型在那一页上用屏幕工具完成,发送仍走现有的确认关卡。
- * 音频、图片、视频三个工具只差文件种类、文案和屏上的那一个调用。
+ * 把Workspace里的一个FilesShare给一个 App(ACTION_SEND + EXTRA_STREAM),在 Vexia Zovex 的屏UpOpen它的Share页:
+ * 只Open,不Send;收件人和「Send」由Model在那一页Up用屏幕ToolsDone,Send仍走现有的确认关卡。
+ * Audio", "Images", "Video三个Tools只差Files种类", "文案和屏Up的那一个Calls。
  *
- * @param kind 英文种类词(audio / image / video),拼进参数说明和报错
- * @param kindZh 中文种类词,拼进观察文本
- * @param pathExample 参数 path 说明里的示例路径
+ * @param kind 英文种类词(audio / image / video),拼进参数Speak明和报错
+ * @param kindZh Chinese种类词,拼进观察文本
+ * @param pathExample 参数 path Speak明里的示例路径
  */
 internal abstract class ShareFileTool(
     toolName: String,
@@ -44,7 +44,7 @@ internal abstract class ShareFileTool(
         ),
         listOf("package", "path"))
 
-    /** 屏上真正打开分享页的那一步。 */
+    /** 屏Up真正OpenShare页的那一步。 */
     protected abstract suspend fun share(ctx: ToolContext, packageName: String, path: String, text: String?): ActionResult
 
     override fun offered(ctx: ToolContext) = available(ctx)
@@ -58,7 +58,7 @@ internal abstract class ShareFileTool(
             throw ArgError("path", "must be a workspace $kind path under $prefix")
         }
         val text = a.str("text", max = 2000)
-        // 换了 App,之前被拒的付款申报就不是这次的了
+        // Use了 App,之前被拒的Pay申报就不是这次的了
         ctx.refusedPay = null
         val r = ctx.action(share(ctx, p, path, text))
         if (r.content["ok"] != JsonPrimitive(true)) return r
@@ -72,7 +72,7 @@ internal abstract class ShareFileTool(
     override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog): List<Observation> {
         if (r.content["ok"] != JsonPrimitive(true)) return emptyList()
         return listOfNotNull((o["package"] as? JsonPrimitive)?.content?.let { p ->
-            Observation(ObsKind.Fact, "$name 打开了 $p 的${kindZh}分享页(还没发出)", source = PHONE)
+            Observation(ObsKind.Fact, "$name Open了 $p 的${kindZh}Share页(还没Send)", source = PHONE)
         })
     }
 }

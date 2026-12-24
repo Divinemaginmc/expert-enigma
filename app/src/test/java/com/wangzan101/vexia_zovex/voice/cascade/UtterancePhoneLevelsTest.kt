@@ -7,8 +7,8 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * 按一通实测电话的下行电平复现:底噪约 3e-5,对方先大声说一句(约 0.018),停一下再轻声说一句(约 0.0015)。
- * 旧的电话开口门槛 0.004 只切出第一句,轻声的后半句整句漏掉。
+ * 按一通实测Phone的Down行电平复现:底噪约 3e-5,Other party先Large声Speak一句(约 0.018),停一Down再轻声Speak一句(约 0.0015)。
+ * 旧的Phone开口门槛 0.004 只切出第一句,轻声的后半句整句漏掉。
  */
 class UtterancePhoneLevelsTest {
     private val rate = 16_000
@@ -50,7 +50,7 @@ class UtterancePhoneLevelsTest {
     @Test fun phoneLevelsHearBothHalves() {
         val cuts = run(phone(), call())
         assertEquals(2, cuts.size)
-        // 第二句从轻声开始算,且在说完后 0.7 秒左右结束,不是被底噪拖到 10 秒上限
+        // 第二句从轻声From算,且在Speak完后 0.7 秒LeftRightUntil,不是被底噪拖到 10 秒Up限
         assertTrue(cuts[1].first in 4400..4700)
         assertTrue(cuts[1].second in 6100..6500)
     }

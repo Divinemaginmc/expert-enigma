@@ -20,12 +20,12 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.File
 
-/** 排队项的来历:用户明确选了「排队」,或引导没赶上当前任务收尾、只能排到下一件。 */
+/** Queue项的来历:User明确选了「Queue」,orSteer没赶UpCurrent任务收尾", "只能排到Down一件。 */
 enum class QueuedSource { Explicit, Fallback }
 
 /**
- * 这个对话里等着下一件开始的话:用户选了排队的,或没来得及交给当前任务的引导。
- * [claimed] 只在内存里:服务已经取走、正在登记运行;进程此时被杀,重启后它仍是待处理(宁可重跑,不能丢)。
+ * 这个Conversations里等着Down一件From的话:User选了Queue的,or没来得及交给Current任务的Steer。
+ * [claimed] 只在内存里:Server已经取走", "正在登记运行;进程此时被杀,重启后它仍是Pending(宁可重跑,不能丢)。
  */
 data class QueuedFollowUp(
     val id: String,
@@ -34,19 +34,19 @@ data class QueuedFollowUp(
     val createdAt: Long = 0L,
     val source: QueuedSource = QueuedSource.Explicit,
     val claimed: Boolean = false,
-    /** 排队不能改变任务身份；恢复后仍按原渠道执行、回复并应用对应的解锁策略。 */
+    /** Queue不能Change变任务身份；Restore后仍按原渠道执行", "Reply并Apply对应的解锁Strategy。 */
     val provenance: RunProvenance = RunProvenance(),
     val channelPeer: ChannelPeer? = null,
     val channelMessageId: String? = null,
 )
 
-/** 排队项的落盘方式,测试里换成内存实现。 */
+/** Queue项的落盘方式,Test里Use成内存实现。 */
 interface FollowUpQueueStore {
     fun load(): List<QueuedFollowUp>
     fun save(items: List<QueuedFollowUp>)
 }
 
-/** 只存在内存里的队列,测试和 `FollowUpQueue` 的默认依赖用。 */
+/** 只存在内存里的队列,Test和 `FollowUpQueue` 的Default依赖用。 */
 class MemoryFollowUpQueueStore(initial: List<QueuedFollowUp> = emptyList()) : FollowUpQueueStore {
     private var items = initial.toList()
     @Synchronized override fun load(): List<QueuedFollowUp> = items
@@ -54,9 +54,9 @@ class MemoryFollowUpQueueStore(initial: List<QueuedFollowUp> = emptyList()) : Fo
 }
 
 /**
- * App 私有目录里的排队账本:每次增删先写临时文件、落盘、再原子替换。
- * 读不出来时把原文件挪到 `.corrupt-时间戳` 留着,当作空队列,不覆盖用户可能还想看的文件。
- * `claimed` 不落盘:进程在取走之后、运行登记之前被杀,重启后这条仍是待处理。
+ * App 私有Directory里的Queue账本:每次增删先写临时Files", "落盘", "再原子替Use。
+ * 读不出来时把原Files挪到 `.corrupt-Time戳` 留着,当作空队列,不覆盖User可能还Think看的Files。
+ * `claimed` 不落盘:进程在取走之后", "运行登记之前被杀,重启后这条仍是Pending。
  */
 class FileFollowUpQueueStore(private val file: File) : FollowUpQueueStore {
     @Synchronized override fun load(): List<QueuedFollowUp> {
@@ -80,7 +80,7 @@ class FileFollowUpQueueStore(private val file: File) : FollowUpQueueStore {
                 )
             }.distinctBy { it.id }
         }.getOrElse {
-            // 坏文件留着,别让下一次写入把它盖掉;同一毫秒重复时加个序号
+            // 坏Files留着,别让Down一次写入把它盖掉;同一毫秒重复时加个序号
             runCatching { AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameCorrupt) }
             emptyList()
         }
@@ -140,15 +140,15 @@ class FileFollowUpQueueStore(private val file: File) : FollowUpQueueStore {
 }
 
 /**
- * 同对话下一件任务的持久 FIFO:用户明确排队的和引导 fallback 都在这里。
- * 服务按对话一次只取一件([claimNext]);取走后登记运行,真正开始执行时再 [remove]。
- * `changes` 是界面看到的唯一来源(包括已 claim、还没 remove 的项,界面按 `claimed` 隐藏)。
+ * 同ConversationsDown一件任务的持久 FIFO:User明确Queue的和Steer fallback 都在这里。
+ * Server按Conversations一次只取一件([claimNext]);取走后登记运行,真正From执行时再 [remove]。
+ * `changes` 是界面看到的唯一Source(Package括已 claim", "还没 remove 的项,界面按 `claimed` Hide)。
  */
 class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueStore()) {
     private val _changes = MutableStateFlow(store.load())
     val changes: StateFlow<List<QueuedFollowUp>> = _changes.asStateFlow()
 
-    /** 按 id 幂等:同一句又入队一次时换成未 claim 的新版本(发送与收尾赛跑用)。 */
+    /** 按 id 幂等:同一句又入队一次时Use成未 claim 的NewVersions(Send与收尾赛跑用)。 */
     @Synchronized
     fun add(item: QueuedFollowUp): Boolean {
         val current = _changes.value
@@ -158,7 +158,7 @@ class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueS
         return publish(next)
     }
 
-    /** 用户取消:已经 claim(正在开始)的不能取消。 */
+    /** UserCancel:已经 claim(正在From)的不能Cancel。 */
     @Synchronized
     fun cancel(id: String): QueuedFollowUp? {
         val item = _changes.value.firstOrNull { it.id == id && !it.claimed } ?: return null
@@ -166,8 +166,8 @@ class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueS
     }
 
     /**
-     * 取下一件:只给所在对话空闲、且还没 claim 的项;给了 [onlyConversation] 时只看那个对话。
-     * 不给对话时每个对话至多取一件(按队列先后)。claim 不落盘:登记前死亡会重试,登记后由运行记录里的 followUpId 去重。
+     * 取Down一件:只给所在Conversations空闲", "且还没 claim 的项;给了 [onlyConversation] 时只看那个Conversations。
+     * 不给Conversations时每个Conversations至多取一件(按队列先后)。claim 不落盘:登记前死亡会Retry,登记后由Run records里的 followUpId 去重。
      */
     @Synchronized
     fun claimNext(isFree: (String) -> Boolean, onlyConversation: String? = null,
@@ -188,7 +188,7 @@ class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueS
         return picked
     }
 
-    /** 运行开始执行、已登记运行需要恢复去重,或容量排队被取消:把这一项从账本里拿掉并落盘。 */
+    /** 运行From执行", "已登记运行需要Restore去重,or容量Queue被Cancel:把这一项从账本里拿掉并落盘。 */
     @Synchronized
     fun remove(id: String): Boolean {
         val current = _changes.value
@@ -196,7 +196,7 @@ class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueS
         return publish(current.filterNot { it.id == id })
     }
 
-    /** 用户暂停了 Vexia Zovex:整个队列清空并落盘,恢复后不会自己跑起来。返回拿掉的项。 */
+    /** UserPause了 Vexia Zovex:整个队列Clear并落盘,Restore后不会自己跑起来。Back拿掉的项。 */
     @Synchronized
     fun clear(): List<QueuedFollowUp> {
         val current = _changes.value
@@ -211,7 +211,7 @@ class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueS
         publish(current.filterNot { it.conversationId == conversationId })
     }
 
-    /** 这个对话还没被取走的排队项,按先后。 */
+    /** 这个Conversations还没被取走的Queue项,按先后。 */
     @Synchronized
     fun pendingFor(conversationId: String): List<QueuedFollowUp> =
         _changes.value.filter { it.conversationId == conversationId && !it.claimed }
@@ -223,7 +223,7 @@ class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueS
     fun contains(conversationId: String): Boolean =
         _changes.value.any { it.conversationId == conversationId && !it.claimed }
 
-    /** 先落盘再发布内存状态；写盘失败时调用方不得把这一项报告为已持久排队。 */
+    /** 先落盘再发布内存Status；写盘Error时Calls方不得把这一项Report为已持久Queue。 */
     private fun publish(items: List<QueuedFollowUp>): Boolean {
         val next = items.toList()
         return runCatching {

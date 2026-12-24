@@ -42,7 +42,7 @@ class EnvVarSettingsScreenTest {
         compose.setContent { VexiaZovexTheme { EnvVarSettingsScreen(store, onBack = {}) } }
 
         compose.onNodeWithTag("env-vars-empty").assertIsDisplayed()
-        compose.onNodeWithText("还没有环境变量").assertIsDisplayed()
+        compose.onNodeWithText("No environment variables yet").assertIsDisplayed()
 
         compose.onNodeWithTag("env-vars-add").performClick()
         compose.onNodeWithTag("env-var-dialog-confirm").assertIsNotEnabled()
@@ -86,7 +86,7 @@ class EnvVarSettingsScreenTest {
         compose.onNodeWithTag("env-var-dialog-value").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
 
         compose.onNode(
-            hasContentDescription("显示") and hasAnyAncestor(hasTestTag("env-var-dialog-value")),
+            hasContentDescription("Show") and hasAnyAncestor(hasTestTag("env-var-dialog-value")),
             useUnmergedTree = true,
         ).performClick()
         compose.onNodeWithTag("env-var-dialog-value").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Password))
@@ -110,7 +110,7 @@ class EnvVarSettingsScreenTest {
         compose.setContent { VexiaZovexTheme { EnvVarSettingsScreen(store, onBack = {}) } }
 
         compose.onNodeWithTag("env-var-delete-API_KEY").performClick()
-        compose.onNodeWithText("删除这个变量？").assertIsDisplayed()
+        compose.onNodeWithText("Delete variable?").assertIsDisplayed()
         compose.onNodeWithTag("env-var-delete-cancel").performClick()
         assertEquals(mapOf("API_KEY" to "sk-secret-123"), store.all())
         compose.onNodeWithTag("env-var-row-API_KEY").assertIsDisplayed()

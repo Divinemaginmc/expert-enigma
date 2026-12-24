@@ -16,16 +16,16 @@ import com.wangzan101.vexia_zovex.voice.model.VoiceModelEnvironment
 import com.wangzan101.vexia_zovex.voice.model.VoiceSelections
 
 /**
- * 前台(聊天和通话)用的思考模型:按「通话方式」里选的自定/轻/主模型及其备援链构建。
- * 选了轻模型但没配时退回主模型(并按开关带上主模型备援链)。主模型都没配或自定模型未配时返回 null。
- * 一律包一层 [RetryingChatModel]:一时的故障先在同一个模型上重试,再换备援,和任务主循环同一套规则;只有一个模型也重试。
+ * 前台(Chat和通话)用的思考Model:按「Call mode」里选的自定/轻/Main model及其备援链构建。
+ * 选了Light model但没配时退回Main model(并按开关带UpMain model备援链)。Main model都没配or自定Model未配时Back null。
+ * 一律Package一层 [RetryingChatModel]:一时的故障先在同一个ModelUpRetry,再Use备援,和任务主循环同一套规则;只有一个Model也Retry。
  */
 fun deskModel(
     context: Context,
     session: ModelSession = ModelSession.fresh(),
     mainOverride: ModelChoice? = null,
     mainEffort: String? = null,
-    /** 把每个用途最后的思考档位过一遍(AI 电话用 [phoneEffortCap]);自定模型、主模型、轻模型都生效。 */
+    /** 把每个RolesLast的思考档位过一遍(AI calls用 [phoneEffortCap]);自定Model", "Main model", "Light model都Worked。 */
     effortCap: ((String?) -> String?)? = null,
 ): ChatModel? {
     val selections = VoiceModelEnvironment.get(context).catalog.state.value.selections
@@ -34,8 +34,8 @@ fun deskModel(
 }
 
 /**
- * AI 电话的思考档位:对方在线上等着,一句回复想好几秒就冷场了。比 low 慢的档位(含没设档位、走服务商默认的)
- * 都按 low 请求,已经是 none / minimal / low 的不动;模型不认 low 时照旧不带档位。
+ * AI calls的思考档位:Other party在线Up等着,一句ReplyThinkOK几秒就冷场了。比 low 慢的档位(含没设档位", "走ProvidersDefault的)
+ * 都按 low 请求,已经是 none / minimal / low 的不动;Model不认 low 时照旧Don’t send档位。
  */
 val phoneEffortCap: (String?) -> String? = { effort -> if (effort in FAST_EFFORTS) effort else "low" }
 
@@ -62,11 +62,11 @@ internal fun resolveDeskModelList(
     effortCap: ((String?) -> String?)? = null,
 ): List<ChatModel> {
     val useChain = selections.thinkUseFallbackChain
-    // 自定模型照旧按全局主模型的档位建(不跟对话自己选的档位);有档位上限时按上限压
+    // 自定Model照旧按全局Main model的档位建(不跟Conversations自己选的档位);有档位Up限时按Up限压
     val ownEffort = store.effectiveRoles(effortCap = effortCap).reasoningEffort(ModelRole.Main)
     return when (selections.think) {
         ThinkModel.Own -> {
-            // 旧目录的主选可能已经被删,和失效备援一样跳过。
+            // 旧Directory的主选可能已经被删,和失效备援一样Skipped。
             val backups = if (useChain) selections.thinkOwnFallbacks else emptyList()
             val ids = listOfNotNull(selections.thinkOwnConfigId) + backups
             ids.distinct().mapNotNull { store.modelForRoleConfig(ModelRole.Main, it, session, ownEffort) }

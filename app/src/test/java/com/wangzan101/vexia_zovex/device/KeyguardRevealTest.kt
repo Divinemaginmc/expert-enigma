@@ -11,7 +11,7 @@ class KeyguardRevealTest {
 
     @Test fun noCandidatesOrAllTooSmallReturnNull() {
         assertNull(KeyguardReveal.fallbackTarget(emptyList(), window, 0.08f))
-        // 小文字链接(取消/紧急呼叫)面积不到阈值,不算
+        // SmallText链接(Cancel/紧急呼叫)面积不到阈Value,不算
         val small = listOf(
             KeyguardReveal.Candidate(b(0, 2200, 300, 2300), clickable = true, digit = false),
         )
@@ -42,7 +42,7 @@ class KeyguardRevealTest {
         assertEquals(540 to 2000, KeyguardReveal.center(b(200, 1800, 880, 2200)))
     }
 
-    // 返回下标:定向点击被拒时调用方对同一个节点改用无障碍点击
+    // BackDown标:定向Tap被拒时Calls方对同一个节点SwitchNone障碍Tap
     @Test fun fallbackIndexPointsAtTheSameCandidateAsTheTarget() {
         val candidates = listOf(
             KeyguardReveal.Candidate(b(0, 2250, 260, 2350), clickable = true, digit = false),

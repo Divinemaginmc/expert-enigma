@@ -8,26 +8,26 @@ import org.junit.Test
 class CallStopReasonTest {
     @Test fun closingMediaAfterTakeoverDoesNotReplaceHistoryOutcome() {
         val stop = CallStopReason()
-        val takeover = CallText.legacy("已停止 AI，通话交给系统拨号器")
+        val takeover = CallText.legacy("Handed off to dialer")
         assertTrue(stop.record(takeover))
-        assertFalse(stop.record(CallText.legacy("AI 音频连接失败，电话由系统处理")))
-        stop.refine(CallText.legacy("已达到 AI 通话时长上限"), CallText.legacy("达到时长上限，Android 已挂断"))
+        assertFalse(stop.record(CallText.legacy("AI audio connection failed; the system is handling the call")))
+        stop.refine(CallText.legacy("AI call time limit reached"), CallText.legacy("Time limit reached · ended by Android"))
         assertEquals(takeover, stop.value)
     }
 
     @Test fun aGenuineMediaFailureStaysRecordedWhenCallLaterEnds() {
         val stop = CallStopReason()
-        val mediaFailure = CallText.legacy("AI 音频连接失败，电话由系统处理")
+        val mediaFailure = CallText.legacy("AI audio connection failed; the system is handling the call")
         assertTrue(stop.record(mediaFailure))
-        assertFalse(stop.record(CallText.legacy("通话已结束")))
+        assertFalse(stop.record(CallText.legacy("Call ended")))
         assertEquals(mediaFailure, stop.value)
     }
 
     @Test fun timeoutMayBeRefinedWithItsOwnTelecomResult() {
         val stop = CallStopReason()
-        val timeout = CallText.legacy("已达到 AI 通话时长上限")
+        val timeout = CallText.legacy("AI call time limit reached")
         assertTrue(stop.record(timeout))
-        stop.refine(timeout, CallText.legacy("达到时长上限，Android 已挂断"))
-        assertEquals(CallText.legacy("达到时长上限，Android 已挂断"), stop.value)
+        stop.refine(timeout, CallText.legacy("Time limit reached · ended by Android"))
+        assertEquals(CallText.legacy("Time limit reached · ended by Android"), stop.value)
     }
 }

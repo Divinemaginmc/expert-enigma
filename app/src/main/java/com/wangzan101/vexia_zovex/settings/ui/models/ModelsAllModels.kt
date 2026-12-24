@@ -68,13 +68,13 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * 「<服务商> · 全部模型」:搜索框固定在顶栏下面,列表只在下面滚(模型多时按需排版);右上角刷新重新列一次。
- * 点模型同样弹出「用作」。
+ * 「<Providers> · AllModel」:Search框固定在顶栏Down面,列表只在Down面滚(Model多时按需排版);RightUp角Refresh重New列一次。
+ * 点Model同样弹出「用作」。
  */
 @Composable
 fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActions, onBack: () -> Unit) {
     val c = VexiaZovexTheme.colors
-    var filter by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf(" ") }
     var using by remember { mutableStateOf<String?>(null) }
     val state = ui.listing[p.id]
     val all = ui.sortedOptions(p)
@@ -112,14 +112,14 @@ fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActio
     using?.let { model -> UseAsSheet(ui, p, model, actions, onDismiss = { using = null }) }
 }
 
-/** 一张卡拆成懒加载的行时,每行的圆角:首行上圆、末行下圆。 */
+/** 一张卡拆成懒加载的行时,每行的圆角:首行Up圆", "末行Down圆。 */
 private fun rowShape(i: Int, n: Int): RoundedCornerShape {
     val r = VexiaZovexRadius.Card
     return RoundedCornerShape(topStart = if (i == 0) r else 0.dp, topEnd = if (i == 0) r else 0.dp,
         bottomStart = if (i == n - 1) r else 0.dp, bottomEnd = if (i == n - 1) r else 0.dp)
 }
 
-/** 模型一行:模型名(等宽)和标签,右边标着它在给哪些用途干活。 */
+/** Model一行:Model name(等宽)和标签,Right边标着它在给哪些Roles干活。 */
 @Composable
 internal fun ModelListRow(o: ModelOption, ui: ModelSetupUi, providerId: String, first: Boolean, onClick: () -> Unit) {
     Column {
@@ -140,19 +140,19 @@ internal fun ModelListRow(o: ModelOption, ui: ModelSetupUi, providerId: String, 
 }
 
 /**
- * 点一个模型后从底部打开「用作」面板(手填的模型也行)。上面是对话用途,点了就用:主模型先试调用一次
- * (试通过过的不再试,见 [ModelSetupViewModel.useFromProvider]),进度和原因显示在下面,没通过不改。
+ * 点一个Model后从底部Open「用作」面板(Typed in的Model也行)。Up面是ConversationsRoles,点了就用:Main model先试Calls一次
+ * (试Pass过的不再试,见 [ModelSetupViewModel.useFromProvider]),进度和原因Show在Down面,没Pass不Change。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun UseAsSheet(ui: ModelSetupUi, p: Provider, model: String, actions: ProviderDetailActions, onDismiss: () -> Unit) {
     val c = VexiaZovexTheme.colors
     val option = ui.options(p).firstOrNull { it.id == model }
-    // 目录里写明 Vexia Zovex 不会说的模型(如仅朗读)才不给选对话用途;手填的(目录里没有)先当对话模型,选上时再试调用验证
+    // Directory里写明 Vexia Zovex 不会Speak的Model(如仅Read aloud)才不给选ConversationsRoles;Typed in的(Directory里None)先当ConversationsModel,选Up时再试CallsVerify
     val chatCapable = option != null || p.models.orEmpty().none { it.id == model }
     val pick = ui.manualPick[p.id]
     val running = pick == ListState.Running
-    // 上次在别处保存、试调用的结果不带进来
+    // Up次在别处Save", "试Calls的结果Don’t send进来
     LaunchedEffect(p.id, model) { actions.clearPick() }
     VexiaZovexSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 8.dp).testTag("use-as")) {
@@ -169,7 +169,7 @@ internal fun UseAsSheet(ui: ModelSetupUi, p: Provider, model: String, actions: P
                     )
                 }
             } else {
-                // 目录里写明只有别的接口的模型:对话用途不列(设了也办不了事)
+                // Directory里写明只有别的API type的Model:ConversationsRoles不列(设了也办不了事)
                 FooterNote(tr(R.string.model_not_chat_capable), Modifier.testTag("use-as-not-chat-capable"))
             }
             when {

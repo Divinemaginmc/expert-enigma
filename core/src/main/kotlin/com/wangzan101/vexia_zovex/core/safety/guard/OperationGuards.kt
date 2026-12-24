@@ -15,32 +15,32 @@ import kotlin.math.floor
 enum class Severity(val wire: String) { Warn("warn"), Stop("stop") }
 
 /**
- * 守卫的码:发出方、叫停说明、卡住提醒、时间线标签都按它认。[wire] 是写进工具结果和运行记录的名字,不变。
+ * 守卫的码:Send方", "叫停Speak明", "卡住提醒", "Time线标签都按它认。[wire] 是写进Tools结果和Run records的Name,不变。
  */
 enum class GuardCode(val wire: String) {
-    /** 动作没有效果(动过之后界面不变)。 */
+    /** 动作None效果(动过之后界面不变)。 */
     NoProgress("no_progress"),
-    /** 回到同一个界面状态。 */
+    /** 回到同一个界面Status。 */
     SameState("same_state"),
-    /** 在两三个界面状态之间兜圈。 */
+    /** 在两三个界面Status之间兜圈。 */
     StateCycle("state_cycle"),
-    /** 连续多个动作没到过新状态(只提醒,不叫停)。 */
+    /** 连续多个动作没到过NewStatus(只提醒,不叫停)。 */
     NoNewState("no_new_state"),
     /** 页面没变时反复读。 */
     ReadLoop("read_loop"),
-    /** 工具连续失败。 */
+    /** Tools连续Error。 */
     TooManyFailures("too_many_failures"),
-    /** 沙箱里同一条命令原样重复仍失败(见 SandboxGuard)。 */
+    /** Sandbox里同一条命令原样重复仍Error(见 SandboxGuard)。 */
     SandboxLoop("sandbox_loop");
 
     companion object {
-        /** 按 [wire] 认;不认得(更旧或更新版本写的)为 null。 */
+        /** 按 [wire] 认;不认得(更旧orUpdateVersions写的)为 null。 */
         fun of(wire: String?): GuardCode? = entries.firstOrNull { it.wire == wire }
     }
 }
 
 /**
- * 守卫的一条结论。提醒([Severity.Warn])带 [nudge]:说清卡在哪、给几条出路的一段话(发给模型);叫停的没有。
+ * 守卫的一条Conclusion。提醒([Severity.Warn])带 [nudge]:Speak清卡在哪", "给几条出路的一段话(发给Model);叫停的None。
  */
 data class GuardVerdict(val code: GuardCode, val severity: Severity, val evidence: JsonObject, val nudge: String? = null) {
     fun toJson(): JsonObject = buildJsonObject {
@@ -60,7 +60,7 @@ private fun num(e: JsonElement?): Double? = (e as? JsonPrimitive)?.takeIf { !it.
 
 private val SWIPE_KEYS = listOf("startX", "startY", "endX", "endY")
 
-/** 动作签名:忽略 reason,坐标按 50 取整,滑动只记方向。 */
+/** 动作签名:Ignore reason,坐标按 50 取整,Swipe只记方向。 */
 fun actionSignature(tool: String, args: JsonObject): String {
     val n = args.toMutableMap()
     n.remove("reason")
@@ -80,38 +80,38 @@ fun actionSignature(tool: String, args: JsonObject): String {
 }
 
 /**
- * 每次任务一份的操作守卫。只有动作确实没有效果、重复读取没有新内容或工具连续失败时才提醒并最终叫停。
- * 相同的点击/滚动和已见过的界面指纹本身不代表停滞；新的页面或读取内容会清掉无进展计数。
+ * 每次任务一份的Actions守卫。只有动作确实None效果", "重复ReadNoneNewContentorTools连续Error时才提醒并最终叫停。
+ * 相同的Tap/Scroll和已见过的界面指纹本身不代表停滞；New的页面orReadContent会清掉None进展计数。
  */
 class OperationGuards(private val stepBudget: Int? = null) {
 
     private var frameId: String? = null
     private var frameHash: Long? = null
     private var acted = false
-    /** 上一个动作已按它报的实际效果记过「有没有效果」:接着的界面不再按指纹重复记。 */
+    /** Previous match动作已按它报的实际效果记过「有None效果」:接着的界面不再按指纹重复记。 */
     private var effectNoted = false
 
-    /** 连续没有效果的动作数。 */
+    /** 连续None效果的动作数。 */
     private var unchanged = 0
     private var unchangedWarnedAt = 0
-    /** 同一轮无效果里,有几次是在树读不出操作位置时点的;单独滚动到底不借用这项证据提前停。 */
+    /** 同一轮None效果里,有几次是在树读不出ActionsLocation时点的;单独Scroll到底不借用这项证据提前停。 */
     private var treeBlindActions = 0
 
-    /** 到过的每个界面状态(元素表指纹)。 */
+    /** 到过的每个界面Status(元素表指纹)。 */
     private val seenStates = HashSet<Long>()
-    /** 自上次到过新状态起,回到各状态的次数与已提醒到的门槛。 */
+    /** 自Up次到过NewStatus起,回到各Status的次数与已提醒到的门槛。 */
     private val visits = HashMap<Long, Int>()
     private val visitsWarnedAt = HashMap<Long, Int>()
-    /** 先后看到的各状态(相邻的不同),最近几个。 */
+    /** 先后看到的各Status(相邻的不同),Recent几个。 */
     private val trail = ArrayDeque<Long>()
     private var cycleWarnedAt = 0
-    /** 自上次到过新状态起做了几个动作。 */
+    /** 自Up次到过NewStatus起做了几个动作。 */
     private var sinceNewState = 0
     private var sinceNewWarnedAt = 0
 
-    /** 任务的计数;画面每变一次 [epoch] 加一,各段读的计数据此作废。 */
+    /** 任务的计数;画面每变一次 [epoch] 加一,各段读的计Data此作废。 */
     private val reads = GuardScope(canStop = true)
-    /** 跨页面记住读过的内容；返回同一页时不把旧内容当作任务新进展。 */
+    /** 跨页面记住读过的Content；Back同一页时不把旧Content当作任务New进展。 */
     private val taskReads = HashSet<Long>()
     private var epoch = 0
 
@@ -125,7 +125,7 @@ class OperationGuards(private val stepBudget: Int? = null) {
     var progressVersion: Long = 0
         private set
 
-    /** 提醒附上卡在哪(guard.<code> 那条,填 [count])和出路;叫停的不附。 */
+    /** 提醒附Up卡在哪(guard.<code> 那条,填 [count])和出路;叫停的不附。 */
     private fun verdict(code: GuardCode, severity: Severity, evidence: JsonObject, count: Int, waysOut: Boolean = true, period: Int? = null): List<GuardVerdict> {
         val nudge = if (severity == Severity.Warn) listOfNotNull(
             if (period != null) Feedback.format(LEADS.getValue(code), "count" to count, "states" to period) else Feedback.format(LEADS.getValue(code), "count" to count),
@@ -138,7 +138,7 @@ class OperationGuards(private val stepBudget: Int? = null) {
 
     private fun <T> ArrayDeque<T>.pushCapped(v: T, cap: Int = 10) { addLast(v); if (size > cap) removeFirst() }
 
-    /** 一个会改变界面的动作要做了。 */
+    /** 一个会Change变界面的动作要做了。 */
     fun noteAction() {
         acted = true
         effectNoted = false
@@ -146,11 +146,11 @@ class OperationGuards(private val stepBudget: Int? = null) {
     }
 
     /**
-     * 动作报回的实际效果(effect 的 kind,见 core.uistate.EffectKind):no_effect 记一次「没有效果」,
-     * 明显变了、换了 App 或换了页就从头计;小的局部变化也从头计。
-     * 同一轮无效果中有两次 [treeBlind] 时先提醒,总次数到三次就叫停:连画面也没有可见变化,
-     * 既不能用控件树查隐藏状态,也不该换着坐标一直试。只有一次空树证据时仍走普通阶梯,
-     * 不把之前无关的滚动到底等无效果当成「注入不响应」的佐证。
+     * 动作报回的实际效果(effect 的 kind,见 core.uistate.EffectKind):no_effect 记一次「None效果」,
+     * 明显变了", "Use了 App orUse了页就从头计;Small的局部变化也从头计。
+     * 同一轮None效果Medium有两次 [treeBlind] 时先提醒,总次数到三次就叫停:连画面也None可见变化,
+     * 既不能用控件树查HideStatus,也不该Use着坐标一直试。只有一次空树证据时仍走普通阶梯,
+     * 不把之前None关的Scroll到底等None效果当成「注入不响应」的佐证。
      */
     fun effect(kind: String, treeBlind: Boolean = false): List<GuardVerdict> {
         effectNoted = true
@@ -182,8 +182,8 @@ class OperationGuards(private val stepBudget: Int? = null) {
     }
 
     /**
-     * 模型拿到了一份界面(读界面,或动作结果里带的),[hash] 是它的指纹。只有「动过之后界面仍一样」才算没有效果
-     * (动作已报过效果的不再重复记);单纯反复看不算。动作之后到了哪个状态还用来看回到同一状态、兜圈、一直没到新状态。
+     * Model拿到了一份界面(读界面,or动作结果里带的),[hash] 是它的指纹。只有「动过之后界面仍一样」才算None效果
+     * (动作已报过效果的不再重复记);单纯反复看不算。动作之后到了哪个Status还用来看回到同一Status", "兜圈", "一直没到NewStatus。
      */
     fun frame(id: String, hash: Long): List<GuardVerdict> {
         if (frameId == id) return emptyList()
@@ -207,12 +207,12 @@ class OperationGuards(private val stepBudget: Int? = null) {
         if (didAct && !noted) {
             if (same) { unchanged += 1; out += noProgress() } else resetNoEffect()
         }
-        // 旧界面本身不能证明失败，只提醒模型评估是否有新内容或换路线。
+        // 旧界面本身不能证明Error，只提醒Model评估是否有NewContentorUse路线。
         if (didAct) out += noNewState()
         return out
     }
 
-    /** 动作之后回到一个已到过的状态。正在兜圈时由 [cycle] 说,这里不重复。 */
+    /** 动作之后回到一个已到过的Status。正在兜圈时由 [cycle] Speak,这里不重复。 */
     private fun arrived(hash: Long): List<GuardVerdict> {
         val n = (visits[hash] ?: 1) + 1
         visits[hash] = n
@@ -237,10 +237,10 @@ class OperationGuards(private val stepBudget: Int? = null) {
     }
 
     /**
-     * 一次读屏/读网页/网页脚本:画面没变、也没做有效操作时反复读,读不出新东西(要找的东西不在这一页上)。
-     * [fresh] 为 true 表示这次读到了之前没读到过的内容(如读整页换了起点),不算重读。
-     * 换着工具、换着脚本读也算:页面没变,答案就是页面上现有的这些。
-     * [window] 给了就在它里面单独计数(页面脚本一次调用里的读),不动任务的计数。
+     * 一次Reading the screen/Read web page/WebScript:画面没变", "也没做有效Actions时反复读,读不出New东西(要找的东西不在这一页Up)。
+     * [fresh] 为 true 表示这次读到了之前没读到过的Content(如读整页Use了起点),不算重读。
+     * Use着Tools", "Use着Script读也算:页面没变,答案就是页面Up现有的这些。
+     * [window] 给了就在它里面单独计数(页面Script一次Calls里的读),不动任务的计数。
      */
     fun read(tool: String, fresh: Boolean, window: GuardScope = reads, fingerprint: Long? = null): List<GuardVerdict> {
         if (fresh) {
@@ -257,13 +257,13 @@ class OperationGuards(private val stepBudget: Int? = null) {
         }, n)
     }
 
-    /** 这份读到的结果是不是画面上次变化以来头一回读到。 */
+    /** 这份读到的结果是不是画面Up次变化以来头一回读到。 */
     fun firstSeen(fingerprint: Long, window: GuardScope = reads): Boolean {
         window.sync(epoch)
         return window.seen.add(fingerprint)
     }
 
-    /** 画面变了(或做了有效的操作):之前读到的不再作数(所有读的计数一起作废)。 */
+    /** 画面变了(or做了有效的Actions):之前读到的不再作数(所有读的计数一起作废)。 */
     fun pageChanged() {
         epoch += 1
     }
@@ -301,10 +301,10 @@ class OperationGuards(private val stepBudget: Int? = null) {
 
     private companion object {
         const val NO_EFFECT = "no_effect"
-        /** 记最近多少个状态(够看出最长的兜圈安全网)。 */
+        /** 记Recent多少个Status(够看出最长的兜圈安全网)。 */
         const val TRAIL_KEEP = 64
 
-        /** 各条提醒开头说卡在哪的那句(prompts/feedback/tools.md)。沙箱的守卫另管,不在这里。 */
+        /** 各条提醒开头Speak卡在哪的那句(prompts/feedback/tools.md)。Sandbox的守卫另管,不在这里。 */
         val LEADS = mapOf(
             GuardCode.NoProgress to "guard.no_progress", GuardCode.SameState to "guard.same_state",
             GuardCode.StateCycle to "guard.state_cycle", GuardCode.NoNewState to "guard.no_new_state", GuardCode.ReadLoop to "guard.read_loop",
@@ -314,8 +314,8 @@ class OperationGuards(private val stepBudget: Int? = null) {
 }
 
 /**
- * 一段读的计数:读到过的结果指纹、又读了一遍没变的页面的次数。
- * [canStop] 为 false 时最多提醒,不叫停任务。读的计数在画面变了([OperationGuards.pageChanged])时作废重计。
+ * 一段读的计数:读到过的结果指纹", "又读了一遍没变的页面的次数。
+ * [canStop] 为 false 时最多提醒,不叫停任务。读的计数Drawing面变了([OperationGuards.pageChanged])时作废重计。
  */
 class GuardScope(val canStop: Boolean) {
     internal val seen = HashSet<Long>()

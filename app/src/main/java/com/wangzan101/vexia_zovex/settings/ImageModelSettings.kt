@@ -19,15 +19,15 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-/** 图片服务的接口形态。存名字，只能往后加、不能改名或删，旧设置才读得回来。 */
+/** ImagesServer的API type形态。存Name，只能往后加", "不能Rename chator删，旧Settings才读得回来。 */
 enum class ImageProtocol(val wire: String) {
     /** OpenAI Images：`/images/generations` 与 `/images/edits`。 */
     OpenAiImages("openai-images"),
 
-    /** Gemini 图像模型：generateContent + responseModalities。 */
+    /** Gemini 图像Model：generateContent + responseModalities。 */
     GeminiImage("gemini-image"),
 
-    /** 各家自己写法的出图接口,见 [com.wangzan101.vexia_zovex.core.model.ImageDialect]。 */
+    /** 各家自己写法的ImagesAPI type,见 [com.wangzan101.vexia_zovex.core.model.ImageDialect]。 */
     DashScope("dashscope-image"),
     Seedream("ark-seedream"),
     Zhipu("zhipu-images"),
@@ -52,25 +52,25 @@ enum class ImageProtocol(val wire: String) {
     }
 }
 
-/** 用户为图片生成选的服务和模型。[providerId] 是已添加的服务商 id，或以前在图片页自己添加的 [ImageService.id]。 */
+/** User为ImagesGenerate选的Server和Model。[providerId] 是Added的Providers id，or以前在Images页自己Add的 [ImageService.id]。 */
 data class ImageChoice(val providerId: String, val model: String, val protocol: ImageProtocol)
 
 /**
- * 以前只为图片添加的服务：只做生图的服务、中转站。不进对话服务商列表，Key 加密后单独存。
- * 现在不再新加，老数据照样读、能删；id 以 `image-service-` 开头，和服务商 id 分得开。
+ * 以前只为ImagesAdd的Server：只做生图的Server", "Medium转站。不进ConversationsProviders列表，Key 加密后单独存。
+ * Now不再New加，老Data照样读", "能删；id 以 `image-service-` 开头，和Providers id 分得开。
  */
 data class ImageService(val id: String, val name: String, val baseUrl: String, val protocol: ImageProtocol)
 
 /**
- * 图片相关的设置，存在 [FeatureFlags] 那份设置里，一个键、一段 JSON；读不出来一律当默认值。
- * 选了服务、填了模型就会生成图片；[choice] 为 null 是「不使用」。
- * 改图一直提供、每个任务最多 [MAX_PER_TASK] 张、存相册由用户在对话里说，都不再是设置。
+ * Images相关的Settings，存在 [FeatureFlags] 那份Settings里，一个键", "一段 JSON；读不出来一律当DefaultValue。
+ * 选了Server", "填了Model就会Generate image；[choice] 为 null 是「Don’t use」。
+ * Change图一直提供", "每个任务最多 [MAX_PER_TASK] 张", "存Photos由User在Conversations里Speak，都不再是Settings。
  */
 data class ImageSettingsState(
     val choice: ImageChoice? = null,
     val services: List<ImageService> = emptyList(),
 ) {
-    /** 选了服务、填了模型。 */
+    /** 选了Server", "填了Model。 */
     val active: Boolean get() = choice != null && choice.model.isNotBlank()
 
     companion object {
@@ -94,7 +94,7 @@ class ImageModelSettings(private val prefs: SharedPreferences, private val ciphe
 
     fun serviceKey(id: String): String? = keys.get(id)
 
-    /** 这次选的服务/模型能做什么：按接口给，改图一直提供。 */
+    /** 这次选的Server/ModelWhat it can do：按API type给，Change图一直提供。 */
     fun capabilities(): ImageCapabilities? {
         val choice = _state.value.choice ?: return null
         choice.protocol.dialect?.let { return it.capabilities(choice.model) }
@@ -158,7 +158,7 @@ class ImageModelSettings(private val prefs: SharedPreferences, private val ciphe
 
     companion object {
         private const val KEY = "image_settings"
-        /** 「服务 id → Key 密文」的 JSON，备份按 [com.wangzan101.vexia_zovex.backup.BackupPrefs] 的登记逐项解密、重加密。 */
+        /** 「Server id → Key 密文」的 JSON，备份按 [com.wangzan101.vexia_zovex.backup.BackupPrefs] 的登记逐项解密", "重加密。 */
         internal const val KEYS_KEY = "image_service_keys"
 
         fun get(context: Context) = ImageModelSettings(

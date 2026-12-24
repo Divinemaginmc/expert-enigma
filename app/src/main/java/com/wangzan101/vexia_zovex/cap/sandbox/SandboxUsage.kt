@@ -3,8 +3,8 @@ package com.wangzan101.vexia_zovex.cap.sandbox
 import java.nio.file.Files
 
 /**
- * 一个工作区(对话或项目)占了多少:[dirName] 是它在 `work/` 下的目录名;[conversationId]、[projectId]、[title]
- * 标识它所属的对话或项目(都已删掉、认不出来时为 null);[busy] 为 true 时有任务在跑或排队,不能清。
+ * 一个Workspace(ConversationsorProject)占了多少:[dirName] 是它在 `work/` Down的Directory名;[conversationId]", "[projectId]", "[title]
+ * 标识它所属的ConversationsorProject(都已删掉", "认不出来时为 null);[busy] 为 true 时有任务在跑orQueue,不能清。
  */
 data class WorkspaceUsage(
     val dirName: String,
@@ -15,34 +15,34 @@ data class WorkspaceUsage(
     val projectId: String? = null,
 )
 
-/** 工作区所属的对话:编号、标题、所属项目(独立对话为 null)。 */
+/** Workspace所属的Conversations:编号", "Title", "所属Project(独立Conversations为 null)。 */
 data class WorkspaceConversation(val id: String, val title: String, val projectId: String? = null)
 
-/** 工作区所属的项目:编号和名字。 */
+/** Workspace所属的Project:编号和Name。 */
 data class WorkspaceProject(val id: String, val name: String)
 
-/** 文件与计算环境占的空间:运行环境、技能、各工作区(大的在前)。 */
+/** Files与计算环境占的空间:Runtime", "Skills", "各Workspace(Large的在前)。 */
 data class SandboxUsage(val runtime: Long, val skills: Long, val workspaces: List<WorkspaceUsage>) {
     val workspacesTotal: Long get() = workspaces.sumOf { it.bytes }
     val total: Long get() = runtime + skills + workspacesTotal
 }
 
 /**
- * 读、清各对话/项目的工作区。大小按目录树里的普通文件算,不跟进链接(工作区里的命令能建链接,指到哪都不算进来);
- * 清的时候经文件闸门按句柄删、不跟进链接,拿着树锁的独占许可([SandboxDirs.exclusiveWrite])、和命令及其他写入互斥;
- * 所属对话或项目有任务在跑或排队时不清([active]),免得删掉任务正在用的文件。运行环境和技能随 App 自带,不在这里清。
+ * 读", "清各Conversations/Project的Workspace。LargeSmall按Directory树里的普通Files算,不跟进链接(Workspace里的命令能建链接,指到哪都不算进来);
+ * 清的时候经Files闸门按句柄删", "不跟进链接,拿着树锁的独占License([SandboxDirs.exclusiveWrite])", "和命令及Other写入互斥;
+ * 所属ConversationsorProject有任务在跑orQueue时不清([active]),免得删掉任务正In use的Files。Runtime和Skills随 App 自带,不在这里清。
  */
 class SandboxUsageReader(
     private val dirs: SandboxDirs,
-    /** 存着的对话(编号、标题和所属项目)。 */
+    /** 存着的Conversations(编号", "Title和所属Project)。 */
     private val conversations: () -> List<WorkspaceConversation>,
-    /** 有任务在跑或排队的对话。 */
+    /** 有任务在跑orQueue的Conversations。 */
     private val active: () -> Collection<String>,
-    /** 存着的项目列表(编号和名字)。 */
+    /** 存着的Project列表(编号和Name)。 */
     private val projects: () -> List<WorkspaceProject> = { emptyList() },
     private val resolveWorkspace: ((String) -> WorkspaceKey)? = null,
 ) {
-    /** 读一遍磁盘;工作区可能有很多文件,要在后台线程调。 */
+    /** 读一遍磁盘;Workspace可能有很多Files,要在Background线程调。 */
     fun read(): SandboxUsage {
         val projList = projects()
         val projIds = projList.map { it.id }.toSet()
@@ -64,20 +64,20 @@ class SandboxUsageReader(
         return SandboxUsage(AndroidSandbox.treeBytes(dirs.rootfs.toPath()), AndroidSandbox.treeBytes(dirs.skills.toPath()), workspaces)
     }
 
-    /** 清掉 `work/` 下名为 [dirName] 的工作区;有任务在跑时不清,返回 false。 */
+    /** 清掉 `work/` Down名为 [dirName] 的Workspace;有任务在跑时不清,Back false。 */
     suspend fun clear(dirName: String): Boolean = dirs.exclusiveWrite {
-        // 等树许可和切到 IO 都可能挂起:拿到以后再查,不使用等待前的忙碌快照。
+        // 等树License和切到 IO 都可能Suspend:拿到以后再查,Don’t useWait前的忙碌Fast照。
         if (dirName in busyDirs()) return@exclusiveWrite false
         dirs.deleteWorkDir(dirName)
         true
     }
 
-    /** 清掉所有没在用的工作区;返回因为有任务在跑而留下的个数。 */
+    /** 清掉所有没In use的Workspace;Back因为有任务在跑而留Down的个数。 */
     suspend fun clearAll(): Int = dirs.exclusiveWrite {
         val names = dirs.work.listFiles().orEmpty().map { it.name }
         var busy = 0
         for (name in names) {
-            // 前面的工作区可能删很久:每个工作区删除前都重新查。
+            // 前面的Workspace可能删很久:每个WorkspaceDelete前都重New查。
             if (name in busyDirs()) busy++
             else runCatching { dirs.deleteWorkDir(name) }
         }

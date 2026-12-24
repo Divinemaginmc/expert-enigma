@@ -5,14 +5,14 @@ import com.wangzan101.vexia_zovex.core.device.access.AppAccessState
 import com.wangzan101.vexia_zovex.core.model.takeWhole
 
 /**
- * 无障碍事件文本补盲缓存。
+ * None障碍事件文本补盲缓存。
  *
- * 部分定制控件（如系统计算器显示屏、自绘输入显示框）在无障碍节点上 `text` 与 `contentDescription` 始终为空，
- * 但会在文本变化或选区变化事件里上报真实文字：
- * - 事件回调线程只通过 [record] 存入轻量事件副本（有界队列），不调用 `event.source` 等跨进程查询；
- * - 读屏遇到空文本且无描述的非密码节点时，才在工作线程调用 [textFor] 懒解析积压事件并更新缓存；
- * - 密码事件、敏感界面与禁用包不入队也不入缓存；清空文本会覆盖清除旧值；
- * - 待解析队列溢出丢弃最旧事件时，立即作废对应窗口的旧缓存（未知窗口则全清），避免残留过时文本。
+ * 部分定制控件（如系统计算器Show屏", "自绘InputShow框）在None障碍节点Up `text` 与 `contentDescription` 始终为空，
+ * 但会在文本变化or选区变化事件里Up报真实Text：
+ * - 事件回调线程只Pass [record] 存入轻量事件副本（有界队列），不Calls `event.source` 等跨进程查询；
+ * - Reading the screen遇到空文本且None描述的非Password节点时，才在工作线程Calls [textFor] 懒解析积压事件并Update缓存；
+ * - Password事件", "敏感界面与禁用Package不入队也不入缓存；Clear文本会覆盖Clear旧Value；
+ * - 待解析队列溢出丢弃最旧事件时，立即作废对应窗口的旧缓存（Unknown窗口则全清），避免残留过时文本。
  */
 internal class EventTextCache<E, K : Any>(
     private val maxPending: Int = DEFAULT_MAX_PENDING,
@@ -36,7 +36,7 @@ internal class EventTextCache<E, K : Any>(
         val allowed: Boolean = true,
     )
 
-    /** 从事件文本列表提取出的更新语义。 */
+    /** 从事件文本列表提取出的Update语义。 */
     sealed interface Extraction {
         data class Update(val text: String) : Extraction
         data object Clear : Extraction
@@ -58,7 +58,7 @@ internal class EventTextCache<E, K : Any>(
         val seq: Long,
     )
 
-    // 锁序固定为 flushLock -> stateLock；主线程 record()/clear() 只拿 stateLock，绝不等待跨进程解析。
+    // 锁序固定为 flushLock -> stateLock；主线程 record()/clear() 只拿 stateLock，绝不Wait跨进程解析。
     private val flushLock = Any()
     private val stateLock = Any()
     private val pending = ArrayDeque<Pending<E>>()
@@ -71,11 +71,11 @@ internal class EventTextCache<E, K : Any>(
     @Volatile
     private var hasAnyData = false
 
-    /** O(1) 无锁快路径：待解析队列、已解析缓存及进行中的刷新均为空时为 true。 */
+    /** O(1) None锁Fast路径：待解析队列", "已解析缓存及Running的Refresh均为空时为 true。 */
     val isEmpty: Boolean
         get() = !hasAnyData
 
-    /** 主线程轻量入队；[text] 为 null 表示文本已清空。队列满时丢弃最旧事件并作废其所属窗口的旧缓存。 */
+    /** 主线程轻量入队；[text] 为 null 表示文本已Clear。队列满时丢弃最旧事件并作废其所属窗口的旧缓存。 */
     fun record(windowId: Int, packageName: String?, text: String?, event: E) {
         var dropped: Pending<E>? = null
         synchronized(stateLock) {
@@ -92,9 +92,9 @@ internal class EventTextCache<E, K : Any>(
     }
 
     /**
-     * 查询节点 [key] 的事件补盲文本。仅在存在目标窗口（[windowId]）或未知窗口的待解析事件时，
-     * 才在当前（工作）线程局部排空并懒解析，避免无关窗口（如用户主屏打字）触发跨进程源节点解析。
-     * [allowRead] 用于读取时复核敏感界面与禁用应用策略，避免策略收紧后仍返回历史缓存。
+     * 查询节点 [key] 的事件补盲文本。仅在存在目标窗口（[windowId]）orUnknown窗口的待解析事件时，
+     * 才在Current（工作）线程局部排空并懒解析，避免None关窗口（如User主屏Type）触发跨进程源节点解析。
+     * [allowRead] 用于Read时复核敏感界面与禁用ApplyStrategy，避免Strategy收紧后仍Back历史缓存。
      */
     fun textFor(
         key: K,
@@ -117,7 +117,7 @@ internal class EventTextCache<E, K : Any>(
         }
     }
 
-    /** 清空待解析队列与已解析缓存（无障碍服务断开或重连时调用），并作废正在进行中的旧批次写回。 */
+    /** Clear待解析队列与已解析缓存（Accessibility service断开or重连时Calls），并作废正在Running的旧批次写回。 */
     fun clear() {
         val toDispose: List<Pending<E>>
         synchronized(stateLock) {
@@ -218,7 +218,7 @@ internal class EventTextCache<E, K : Any>(
                         if (item.seq <= globalInvalidatedSeq) continue
                         if (item.windowId != NO_WINDOW && item.seq <= (windowInvalidatedSeq[item.windowId] ?: 0L)) continue
                         if (node == null) {
-                            // 清空事件若未能解析出源节点，保守作废其所属窗口的旧缓存，避免残留陈旧文本
+                            // Clear事件若未能解析出源节点，保守作废其所属窗口的旧缓存，避免残留陈旧文本
                             if (item.text == null) {
                                 invalidateWindowLocked(item.windowId, item.seq)
                             }
@@ -244,7 +244,7 @@ internal class EventTextCache<E, K : Any>(
                             }
                         }
                     }
-                    // 仅清理严格小于剩余最早待解析序号的作废水位，避免误删未排空窗口的有效作废水位
+                    // 仅Clear严格Small于剩余最早待解析序号的作废水位，避免误删未排空窗口的有效作废水位
                     val minPendingSeq = pending.firstOrNull()?.seq ?: Long.MAX_VALUE
                     windowInvalidatedSeq.entries.removeAll { it.value < minPendingSeq }
                 } finally {
@@ -286,7 +286,7 @@ internal class EventTextCache<E, K : Any>(
                 eventType == AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED
 
         /**
-         * 隐私与范围闸门：只放行文本/选区变化事件，跳过密码事件、敏感界面（含未知包名）及禁用应用。
+         * 隐私与范围闸门：只放行文本/选区变化事件，SkippedPassword事件", "敏感界面（含UnknownPackage名）及禁用Apply。
          */
         fun shouldCapture(
             eventType: Int,
@@ -304,11 +304,11 @@ internal class EventTextCache<E, K : Any>(
         }
 
         /**
-         * 提取事件中的有效文字：
-         * - 有非空文字时返回 [Extraction.Update]（截断到 [MAX_TEXT_CHARS]）；
-         * - 文本变化事件文字为空时一律返回 [Extraction.Clear] 以覆盖旧缓存；
-         * - 选区变化事件若 `segments` 为空且 `itemCount > 0`，说明控件仍有文字但未随选区事件附带，返回 [Extraction.Ignore]；
-         *   其余空文本选区变化（含显式空串或 `itemCount <= 0`）返回 [Extraction.Clear]。
+         * 提取事件Medium的有效Text：
+         * - 有非空Text时Back [Extraction.Update]（截断到 [MAX_TEXT_CHARS]）；
+         * - 文本变化事件Text为空时一律Back [Extraction.Clear] 以覆盖旧缓存；
+         * - 选区变化事件若 `segments` 为空且 `itemCount > 0`，Speak明控件仍有Text但未随选区事件附带，Back [Extraction.Ignore]；
+         *   其余空文本选区变化（含显式空串or `itemCount <= 0`）Back [Extraction.Clear]。
          */
         fun extractText(
             eventType: Int,

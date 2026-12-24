@@ -14,7 +14,7 @@ import com.wangzan101.vexia_zovex.core.tool.ToolDispatcher
 import com.wangzan101.vexia_zovex.core.tool.NoSurfaces
 import com.wangzan101.vexia_zovex.core.screen.uistate.Interfaces
 
-/** 每个 Run 在开局由 Provider 打开能力；Provider 捕获自己的端口与资源，不进入核心循环。 */
+/** 每个 Run 在开局由 Provider OpenCapabilities；Provider 捕获自己的Port与资源，不进入核心循环。 */
 internal interface CapabilityProvider {
     val id: String
     fun open(spec: RunSpec): Capability?
@@ -27,7 +27,7 @@ internal class RunAssembler(private val providers: List<CapabilityProvider>) {
         check(providers.map { it.id }.distinct().size == providers.size) { "duplicate capability provider ids" }
         val child = spec.provenance.origin == RunOrigin.Child
         val readOnly = spec.readOnly
-        // 子任务有哪些能力由 SpawnAgent 写进 capabilities(和主任务一样能操作;并排派的不给手机屏)
+        // 子任务有哪些Capabilities由 SpawnAgent 写进 capabilities(和主任务一样能Actions;并排派的不给Phone屏)
         val capabilities = providers.filter { !spec.guest && (spec.capabilities == null || it.id in spec.capabilities) }
             .mapNotNull { it.open(spec) }
         val general = GeneralGroup.tools.filterNot { (spec.readOnly || child) && it.verb == Verb.MemoryEdit }
@@ -36,7 +36,7 @@ internal class RunAssembler(private val providers: List<CapabilityProvider>) {
             .filterNot { spec.provenance.origin == RunOrigin.Child && it.verb in setOf(Verb.SpawnAgent, Verb.MemorySave, Verb.MemoryEdit, Verb.ProfileEdit, Verb.ScheduleTask, Verb.SkillSave, Verb.SkillImport,
                 Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser) }
             .filter { !readOnly || it.risk == Risk.Read }
-            // 不是主人在说话:只留不碰主人数据的那几样(白名单,新加的通用工具默认不给)
+            // 不是主人在Talk:只留不碰主人Data的那几样(白名单,New加的通用ToolsDefault不给)
             .filter { !spec.guest || it.verb in GUEST_VERBS }
         val capabilityTools = capabilities.flatMap { it.tools() }.filter { !readOnly || it.risk == Risk.Read ||
             it.capability == "web" && it.verb == Verb.Navigate }

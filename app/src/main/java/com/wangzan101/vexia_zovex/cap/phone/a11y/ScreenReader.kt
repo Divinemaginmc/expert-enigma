@@ -14,8 +14,8 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.ambiguousFieldReadback
 import com.wangzan101.vexia_zovex.core.screen.uistate.normalize
 
 /**
- * 读一次屏的结果。[hash] 覆盖所有可见节点(含标成「对无障碍不重要」的)的文字、类型、位置、勾选、
- * 输入焦点和光标/选区,用来判断界面变没变:点输入框只换了焦点也算变了。
+ * 读一次屏的结果。[hash] 覆盖所有可见节点(含标成「对None障碍不重要」的)的Text", "类型", "Location", "勾选", "
+ * Input焦点和光标/选区,用来判断界面变没变:点Input框只Use了焦点也算变了。
  */
 internal class ScreenRead(
     val entries: List<NodeEntry>,
@@ -25,18 +25,18 @@ internal class ScreenRead(
     val hasAppWindow: Boolean,
     val topPackage: String?,
     val windows: List<UiWindowTree> = emptyList(),
-    /** 有应用窗口(不管根节点读不读得到)。 */
+    /** 有Apply窗口(不管根节点读不读得到)。 */
     val anyAppWindow: Boolean = hasAppWindow,
 )
 
-/** 从某块屏的窗口里读出元素列表、界面指纹和诊断用的文字。 */
+/** 从某块屏的窗口里读出元素列表", "界面指纹和诊断用的Text。 */
 internal object ScreenReader {
     private const val MIN_SIZE = 5
     private const val MAX_DEPTH = 80
     private const val AGGREGATE_MAX = 60
     private val defaultFallback: (AccessibilityNodeInfo) -> String? = { ScreenAccessibility.fallbackTextFor(it) }
 
-    // 输入法与无障碍浮层不属于被操作的 App
+    // Input法与None障碍浮层不属于被Actions的 App
     private val SKIPPED_TYPES = setOf(
         AccessibilityWindowInfo.TYPE_INPUT_METHOD,
         AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY,
@@ -44,11 +44,11 @@ internal object ScreenReader {
         AccessibilityWindowInfo.TYPE_SPLIT_SCREEN_DIVIDER,
     )
 
-    /** 从上到下排好的、属于界面内容的窗口。 */
+    /** 从Up到Down排OK", "属于界面Content的窗口。 */
     fun contentWindows(windows: List<AccessibilityWindowInfo>): List<AccessibilityWindowInfo> =
         windows.filter { it.type !in SKIPPED_TYPES }.sortedByDescending { it.layer }
 
-    // 最上面的应用窗口可能是读不到内容的浮层(弹出菜单、输入框的选字浮窗等),跳过它们
+    // 最Up面的Apply窗口可能是读不到Content的浮层(弹出Menu", "Input框的选字浮窗等),Skipped它们
     fun topPackage(windows: List<AccessibilityWindowInfo>): String? =
         contentWindows(windows).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
             .firstNotNullOfOrNull { it.root?.packageName?.toString() }
@@ -87,8 +87,8 @@ internal object ScreenReader {
                 clippedBounds = listOf(normalize(rect.left, width), normalize(rect.top, height),
                     normalize(rect.right, width), normalize(rect.bottom, height))
                 val usable = rect.width() >= MIN_SIZE && rect.height() >= MIN_SIZE
-                // 只能长按的(列表里按住才出菜单的一行)也给编号,不然自己没字的行拿不到编号、长按无处下手;
-                // 它没名字也不可点,元素表靠 longClickable 留下它(ScreenJson),窗口树的节点上也标出来
+                // 只能Long-pressing的(列表里按住才出Menu的一行)也给编号,不然自己没字的行拿不到编号", "Long-pressingNone处Down手;
+                // 它没Name也不可点,元素表靠 longClickable 留Down它(ScreenJson),窗口树的节点Up也标出来
                 val interactive = n.isClickable || n.isLongClickable || editable || n.isScrollable
                 if (usable && (own != null || interactive)) {
                     val label = if (secret) own.orEmpty() else labelOfWith(n, own, fallback)
@@ -104,7 +104,7 @@ internal object ScreenReader {
                                 normalize(rect.left, width), normalize(rect.top, height),
                                 normalize(rect.right, width), normalize(rect.bottom, height),
                             ),
-                            // 输入框总带上资源 ID:回车前要靠它认出搜索框(名字常常只是推荐词)
+                            // Input框总带Up资源 ID:Enter前要靠它认出Search框(Name常常只是Recommended词)
                             resourceId = if (label.isEmpty() || editable) readableResourceId(rid) else null,
                             clickable = n.isClickable, editable = editable, scrollable = n.isScrollable,
                             longClickable = n.isLongClickable,
@@ -112,7 +112,7 @@ internal object ScreenReader {
                             focused = n.isFocused,
                             secret = secret,
                             placeholder = if (editable) n.hintText?.toString()?.trim()?.ifEmpty { null } else null,
-                            // 安卓的搜索框控件(SearchView 里的输入框)按类名认
+                            // 安卓的Search框控件(SearchView 里的Input框)按类名认
                             searchField = editable && n.className?.toString()?.contains("Search", ignoreCase = true) == true,
                             states = uiStates(n),
                         )
@@ -168,7 +168,7 @@ internal object ScreenReader {
         )
     }
 
-    /** 单个节点当前的特征(不含上下文);节点不可见或太小时为 null。 */
+    /** 单个节点Current的特征(不含Context);节点不可见or太Small时为 null。 */
     fun locatorOf(n: AccessibilityNodeInfo, width: Int, height: Int): ElementLocator? {
         if (!n.isVisibleToUser) return null
         val rect = Rect().also { n.getBoundsInScreen(it) }
@@ -184,7 +184,7 @@ internal object ScreenReader {
     }
 
     /**
-     * 看上去是滚轮选择器:原版的数字滚轮控件,或能滚、里面是几项在正中竖着等距排开的短值(规则见 [WheelMath.looksLikeWheel],
+     * 看Up去是滚轮Choose器:原版的数字滚轮控件,or能滚", "里面是几项在正Medium竖着等距排开的短Value(规则见 [WheelMath.looksLikeWheel],
      * 宁可漏认)。有一项读不出字就不算。
      */
     fun isWheel(n: AccessibilityNodeInfo): Boolean {
@@ -203,7 +203,7 @@ internal object ScreenReader {
         return WheelMath.looksLikeWheel(items.sortedBy { it.centerY }, box.left, box.right)
     }
 
-    /** 列表类容器:子项会复用,同一位置可能换成别的条目。 */
+    /** 列表类容器:子项会复用,同一Location可能Use成别的条目。 */
     private fun isList(n: AccessibilityNodeInfo): Boolean {
         if (n.collectionInfo != null) return true
         val cls = n.className?.toString() ?: return false
@@ -224,7 +224,7 @@ internal object ScreenReader {
         n: AccessibilityNodeInfo,
         own: String?,
         fallback: (AccessibilityNodeInfo) -> String?,
-    ) = own ?: if (n.isClickable) descendantLabel(n, fallback) else ""
+    ) = own ?: if (n.isClickable) descendantLabel(n, fallback) else " "
 
     /** 只算界面指纹,不建元素表(动作前后比对用)。 */
     fun hash(
@@ -247,7 +247,7 @@ internal object ScreenReader {
         return hash
     }
 
-    /** 判动作效果用的控件状态(和 [hash] 看的同一批)。 */
+    /** 判动作效果用的控件Status(和 [hash] 看的同一批)。 */
     @Suppress("DEPRECATION")
     private fun uiStates(n: AccessibilityNodeInfo): Set<String> = buildSet {
         if (n.isChecked) add(UiStates.CHECKED)
@@ -256,8 +256,8 @@ internal object ScreenReader {
     }
 
     /**
-     * 把一个可见节点并进界面指纹:类名、文字、描述、屏上位置([rect],调用方刚读好)和控件状态。
-     * 位置和状态直接按数值混进去,不拼字符串;指纹只在同一进程里前后比对,算法变了不影响别处。
+     * 把一个可见节点并进界面指纹:类名", "Text", "描述", "屏UpLocation([rect],Calls方刚读OK)和控件Status。
+     * Location和Status直接按数Value混进去,不拼字符串;指纹只在同一进程里前后比对,算法变了不影响别处。
      */
     // isChecked 在 API 36 起被三态的 checked 取代;minSdk 29 仍需用它
     @Suppress("DEPRECATION")
@@ -285,7 +285,7 @@ internal object ScreenReader {
         return mixInt(h, n.textSelectionEnd)
     }
 
-    /** 仅当节点非密码、未显式处于提示语态且自身 `text` 与 `contentDescription` 均为空时，才查询事件补盲文本。 */
+    /** 仅当节点非Password", "未显式处于Notes语态且自身 `text` 与 `contentDescription` 均为空时，才查询事件补盲文本。 */
     internal fun resolveFallbackText(
         text: CharSequence?,
         description: CharSequence?,
@@ -333,7 +333,7 @@ internal object ScreenReader {
         secret: Boolean = n.secretEditor,
     ): String? = resolveFallbackText(n.text, n.contentDescription, secret, n.isShowingHintText) { fallback(n) }
 
-    /** 节点自己的名字:文字(提示语也算,输入框靠它说明用途),没有就用内容描述;两者皆空时再查事件文本补盲。 */
+    /** 节点自己的Name:Text(Notes语也算,Input框靠它Speak明Roles),None就用Content描述;两者皆空时再查事件文本补盲。 */
     fun ownLabel(n: AccessibilityNodeInfo): String? {
         val secret = n.secretEditor
         return ownLabelWith(n, fallbackTextOf(n, defaultFallback, secret), secret)
@@ -348,13 +348,13 @@ internal object ScreenReader {
         else ownLabelFrom(n.text, n.contentDescription, n.hintText, fallbackText)
 
     /**
-     * 节点上显示的是提示语:系统标了 showingHintText,或没有实际文字、名字来自提示语,
-     * 或报出的文字就是提示语本身(有的输入框不设那个标记)。
+     * 节点UpShow的是Notes语:系统标了 showingHintText,orNone实际Text", "NameFromNotes语,
+     * or报出的Text就是Notes语本身(有的Input框不设那个Mark)。
      */
     private fun showingHint(n: AccessibilityNodeInfo, fallbackText: String? = null): Boolean =
         isShowingHint(n.isShowingHintText, n.text, n.contentDescription, n.hintText, fallbackText)
 
-    /** 输入框正在显示的提示语;没在显示提示语时为 null。 */
+    /** Input框正在Show的Notes语;没在ShowNotes语时为 null。 */
     fun placeholderOf(n: AccessibilityNodeInfo): String? {
         val fallbackText = fallbackTextOf(n, defaultFallback)
         return if (showingHint(n, fallbackText)) n.text?.toString()?.trim()?.ifEmpty { null } ?: n.hintText?.toString()?.trim() else null
@@ -365,25 +365,25 @@ internal object ScreenReader {
         n.isEditable || n.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SET_TEXT }
 
     /**
-     * 输入框里用户可见的实际文字;显示的是提示语时为空串,密码框读不出时为 null。
-     * [placeholder] 是输入前看到的提示语:有的输入框打字后不再标「显示提示语」,却仍把它当文字报出来,这时也算空。
-     * 但要输入的 [typing] 本身就等于提示语时,没标「显示提示语」的同样文字就当作已输入。
-     * 读回呈「提示语 + 空白 + 目标文字」时无法分清标签和用户正文,返回 null,不删前缀也不触发重写。
+     * Input框里User可见的实际Text;Show的是Notes语时为空串,Password框读不出时为 null。
+     * [placeholder] 是Input前看到的Notes语:有的Input框Type后不再标「ShowNotes语」,却仍把它当Text报出来,这时也算空。
+     * 但要Input的 [typing] 本身就等于Notes语时,没标「ShowNotes语」的同样Text就当作已Input。
+     * 读回呈「Notes语 + 空白 + 目标Text」时None法分清标签和User正文,Back null,不删前缀也不触发重写。
      */
     fun fieldText(n: AccessibilityNodeInfo, placeholder: String? = null, typing: String? = null): String? {
         if (n.secretEditor) return null
-        if (n.isShowingHintText) return ""
+        if (n.isShowingHintText) return " "
         val raw = n.text?.toString()
         val fallbackText = if (raw.isNullOrBlank()) fallbackTextOf(n, defaultFallback, secret = false) else null
-        val text = fallbackText ?: raw ?: return ""
+        val text = fallbackText ?: raw ?: return " "
         val shown = text.trim()
         if (typing != null && shown == typing.trim()) return text
-        if (showingHint(n, fallbackText) || (placeholder != null && shown == placeholder)) return ""
+        if (showingHint(n, fallbackText) || (placeholder != null && shown == placeholder)) return " "
         if (ambiguousFieldReadback(shown, placeholder, typing)) return null
         return text
     }
 
-    /** 没名字的可点容器用子节点的文字当名字。 */
+    /** 没Name的可点容器用子节点的Text当Name。 */
     private fun descendantLabel(
         n: AccessibilityNodeInfo,
         fallback: (AccessibilityNodeInfo) -> String? = defaultFallback,
@@ -396,7 +396,7 @@ internal object ScreenReader {
                 if (!child.isVisibleToUser) continue
                 val childSecret = child.secretEditor
                 ownLabelWith(child, fallbackTextOf(child, fallback, childSecret), childSecret)?.let { if (it !in parts) parts += it }
-                // 可交互的子孙会自己成为一个元素(带自己的名字),不往下递归:否则外层可点容器会把它整段文字再抢一遍,
+                // 可交互的子孙会自己成为一个元素(带自己的Name),不往Down递归:否则外层可点容器会把它整段Text再抢一遍,
                 // 同一行变成 FrameLayout/ViewGroup/TextView 三个同名元素
                 if (!child.isClickable && !child.isLongClickable && !child.isEditable && !child.isScrollable) {
                     walk(child, depth + 1)
@@ -412,7 +412,7 @@ internal object ScreenReader {
     private val ID_WORD = Regex("^[A-Za-z0-9_]{4,}$")
     private val ID_LETTERS = Regex("[A-Za-z]{3}")
 
-    /** `com.x:id/cart_icon` → `cart_icon`;混淆过的短名认不出用途,不给。 */
+    /** `com.x:id/cart_icon` → `cart_icon`;混淆过的短名认不出Roles,不给。 */
     private fun readableResourceId(id: String?): String? {
         val short = id?.substringAfterLast('/') ?: return null
         return short.takeIf { ID_WORD.matches(it) && ID_LETTERS.containsMatchIn(it) }
@@ -421,10 +421,10 @@ internal object ScreenReader {
     private const val FNV_OFFSET = -0x340d631b7bdddcdbL
     private const val FNV_PRIME = 0x100000001b3L
 
-    // 每段之后混一个分隔值,免得相邻两段的内容挪个位置算出同样的结果
+    // 每段之后混一个分隔Value,免得相邻两段的Content挪个Location算出同样的结果
     private fun end(h: Long) = (h xor 0x1f) * FNV_PRIME
 
-    /** 文字逐字符混入;null 和空串区分开。 */
+    /** Text逐字符混入;null 和空串区分开。 */
     private fun mix(h0: Long, s: CharSequence?): Long {
         if (s == null) return end(h0 * FNV_PRIME) // 等于混入一个 0 字符
         var h = h0

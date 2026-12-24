@@ -7,8 +7,8 @@ import com.wangzan101.vexia_zovex.task.SteerNote
 import com.wangzan101.vexia_zovex.task.SteerState
 
 /**
- * 「去设置」那行跟在哪一轮后面:对得上运行编号的跟在那轮;对不上(编号还没同步进对话、或那次没开出
- * 运行记录)返回 -1,照旧挂在最后。不归当前对话、没有触发、或没有轮次可挂时返回 null,不显示。
+ * 「Set up」那行跟在哪一轮后面:对得Up运行编号的跟在那轮;对不Up(编号还没同步进Conversations", "or那次没开出
+ * Run records)Back -1,照旧挂在Last。不归CurrentConversations", "None触发", "orNone轮次可挂时Back null,不Show。
  */
 internal fun phoneSetupRow(need: PhoneSetupPrompt.Need?, conversationId: String?, exchanges: List<Exchange>): Int? {
     if (need == null || exchanges.isEmpty()) return null
@@ -18,8 +18,8 @@ internal fun phoneSetupRow(need: PhoneSetupPrompt.Need?, conversationId: String?
 }
 
 /**
- * 当前 UI 状态会生成的行 key,按 LazyColumn 里的顺序。自动滚到末尾和“跳到某一轮的消息”都用这一份,
- * 不再各自数一遍。条件和 ChatScreen.exchange 及其附属行一一对应;末尾状态行即使暂时没有可见内容也占一个 LazyList item。
+ * Current UI Status会Generate的行 key,按 LazyColumn 里的顺序。Automatic滚到末尾和“跳到某一轮的Messages”都用这一份,
+ * 不再各自数一遍。条件和 ChatScreen.exchange 及其附属行一一对应;末尾Status行即使暂时None可见Content也占一个 LazyList item。
  */
 internal fun chatItemKeys(
     exchanges: List<Exchange>,
@@ -34,7 +34,7 @@ internal fun chatItemKeys(
     exchanges.forEachIndexed { index, ex ->
         calls.before(index).forEach { add(it.key) }
         if (timeMarkAt(exchanges, index, calls) != null) add(timeMarkKey(index))
-        // 前台的一行:用户气泡、前台的话(没话时也占一行)
+        // 前台的一行:User气泡", "前台的话(没话时也占一行)
         if (ex.deskReply != null) {
             if (ex.goal.isNotEmpty()) add("u$index")
             add("r$index")
@@ -46,7 +46,7 @@ internal fun chatItemKeys(
             if (ex.files.isNotEmpty()) add("f$index")
             return@forEachIndexed
         }
-        // 没经前台直接开跑的一轮(见 [directTurnHead]):气泡、插话小字、任务卡片
+        // 没经前台直接开跑的一轮(见 [directTurnHead]):气泡", "插话Small字", "任务卡片
         if (ex.goal.isNotEmpty()) add("u$index")
         ex.steers.filterNot { it.state == SteerState.Withdrawn }.forEach { note -> add("m$index-${note.id}") }
         if (directCardShown(ex)) add("s$index")
@@ -68,8 +68,8 @@ internal fun chatItemKeys(
 }
 
 /**
- * 当前 UI 状态会在 LazyColumn 里生成多少行。自动滚到末尾必须用这份当前状态算目标,不能读上一帧的
- * LazyListLayoutInfo.totalItemsCount:发送后的副作用可能先于新行测量执行,旧行数会把新轮次留在视口外。
+ * Current UI Status会在 LazyColumn 里Generate多少行。Automatic滚到末尾必须用这份CurrentStatus算目标,不能读Up一帧的
+ * LazyListLayoutInfo.totalItemsCount:Send后的副作用可能先于New行测量执行,旧行数会把New轮次留在视口外。
  */
 internal fun chatItemCount(
     exchanges: List<Exchange>,
@@ -82,7 +82,7 @@ internal fun chatItemCount(
 ): Int = chatItemKeys(exchanges, kept, phoneSetupRow, hasBlocked, calls, needs, desk).size
 
 /**
- * 前台派出的每件事的卡片挂在哪一轮下面:挂在第一次派出它的那一轮([Exchange.deskCards]),前台名单上还有它([views])才画。
+ * 前台派出的每件事的卡片挂在哪一轮Down面:挂在第一次派出它的那一轮([Exchange.deskCards]),前台名单Up还有它([views])才画。
  * 同一件只挂一次(行 key 不能重复)。
  */
 internal class DeskCards private constructor(private val byTurn: Map<Int, List<DeskTaskView>>) {
@@ -109,24 +109,24 @@ internal class DeskCards private constructor(private val byTurn: Map<Int, List<D
     }
 }
 
-/** 前台派出的任务 [taskId] 在发起它那一轮下面的卡片的行 key。 */
+/** 前台派出的任务 [taskId] 在发起它那一轮Down面的卡片的行 key。 */
 internal fun deskCardKey(taskId: String) = "dt-$taskId"
 
-/** 前台派出的任务 [taskId] 要你处理、又找不到发起它的那一轮时,对话末尾那张问题卡的行 key。 */
+/** 前台派出的任务 [taskId] Needs you", "又找不到发起它的那一轮时,Conversations末尾那张问题卡的行 key。 */
 internal fun needCardKey(taskId: String) = "need-$taskId"
 
-/** 相邻两轮隔了这么久以上,中间画一行时间。 */
+/** 相邻两轮隔了这么久以Up,Medium间画一行Time。 */
 internal const val TIME_MARK_GAP_MS = 5 * 60_000L
 
-/** 第 [index] 轮上面那行时间的 key。 */
+/** 第 [index] 轮Up面那行Time的 key。 */
 internal fun timeMarkKey(index: Int) = "t$index"
 
-/** 这一轮的时刻:恢复出来的轮用存下的时刻,这次新开的用开始的时刻;都没有为 null。 */
+/** 这一轮的时刻:Restore出来的轮用存Down的时刻,这次New开的用From的时刻;都None为 null。 */
 internal val Exchange.timeMs: Long? get() = atMs ?: startedAt.takeIf { it > 0L }
 
 /**
- * 第 [index] 轮上面那行时间的时刻:第一轮有时刻就画,之后离上一个有时刻的轮隔了 [TIME_MARK_GAP_MS] 以上才画;
- * 这一轮前面紧挨着通话行(通话行自己带时间)、或这一轮没有时刻时为 null。
+ * 第 [index] 轮Up面那行Time的时刻:第一轮有时刻就画,之后离Previous match有时刻的轮隔了 [TIME_MARK_GAP_MS] 以Up才画;
+ * 这一轮前面紧挨着通话行(通话行自己带Time)", "or这一轮None时刻时为 null。
  */
 internal fun timeMarkAt(exchanges: List<Exchange>, index: Int, calls: CallMarks): Long? {
     if (calls.before(index).isNotEmpty()) return null
@@ -135,7 +135,7 @@ internal fun timeMarkAt(exchanges: List<Exchange>, index: Int, calls: CallMarks)
     return at.takeIf { previous == null || at - previous > TIME_MARK_GAP_MS }
 }
 
-/** 目标消息在 [chatItemKeys] 里的 key;轮次或消息已经不在了时返回 null。 */
+/** 目标Messages在 [chatItemKeys] 里的 key;轮次orMessages已经不在了时Back null。 */
 internal fun chatTargetKey(exchanges: List<Exchange>, target: ChatTarget): String? {
     if (target is ChatTarget.Call) return callStartKey(target.callId)
     val runId = (target as? ChatTarget.Status)?.runId
@@ -145,7 +145,7 @@ internal fun chatTargetKey(exchanges: List<Exchange>, target: ChatTarget): Strin
         is ChatTarget.Message -> {
             val note = target.steerIndex?.let { visibleSteer(ex, it) }
             val showSteps = ex.status.isActive() && !(ex.status == ExchangeStatus.Working && !ex.draft.isNullOrBlank())
-            // 插话在工作时是步骤里的一步(无独立行),收成小字后(结束/写总结)才有独立行可跳
+            // 插话在工作时是步骤里的一步(None独立行),收成Small字后(Until/写总结)才有独立行可跳
             if (target.steerIndex != null && note != null && !showSteps) "m$turn-${note.id}" else turnStartKey(turn, ex)
         }
         is ChatTarget.Reply -> turnStartKey(turn, ex)
@@ -155,11 +155,11 @@ internal fun chatTargetKey(exchanges: List<Exchange>, target: ChatTarget): Strin
     }
 }
 
-/** 撤回的插话不在聊天页里显示,按位置找时要跳过。 */
+/** 撤回的插话不在Chat页里Show,按Location找时要Skipped。 */
 private fun visibleSteer(ex: Exchange, index: Int): SteerNote? =
     ex.steers.filterNot { it.state == SteerState.Withdrawn }.getOrNull(index)
 
-/** 这一轮的开头:有用户气泡就跳到气泡,否则退回结果卡。 */
+/** 这一轮的开头:有User气泡就跳到气泡,否则退回结果卡。 */
 private fun turnStartKey(turnIndex: Int, ex: Exchange): String =
     if (ex.goal.isNotEmpty()) "u$turnIndex" else "r$turnIndex"
 

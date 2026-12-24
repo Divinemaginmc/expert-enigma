@@ -25,8 +25,8 @@ import kotlinx.serialization.json.put
 import java.util.WeakHashMap
 
 /**
- * 一个标签的网络记录:第一次用到(动作后的自动等待、web_capture)时才打开 Network,
- * 订阅这个标签会话的 `Network.*` 事件喂给 [NetworkLedger]。会话断了或标签关了就停,下次用到时按新会话重建。
+ * 一个标签的网络Records:第一次用到(动作后的AutomaticWait", "web_capture)时才Open Network,
+ * 订阅这个标签会话的 `Network.*` 事件喂给 [NetworkLedger]。会话断了or标签关了就停,Down次用到时按New会话重建。
  * 只有一个会话的事件进来,所以不必再按标签筛;子会话(sessionId 非空)的请求按会话分开记。
  */
 class NetworkTracker private constructor(
@@ -48,8 +48,8 @@ class NetworkTracker private constructor(
         }
         scope.launch { session.closed.first { it }; close() }
         enabled = try {
-            // 渲染进程替 getResponseBody 留的正文也设上限:单个与账本收的上限一致(更大的反正不取);
-            // 总量给账本的两倍,图片脚本等小资源也占这块缓冲,留点余地让接口响应不被挤掉
+            // 渲染进程替 getResponseBody 留的正文也设Up限:单个与账本收的Up限一致(更Large的反正不取);
+            // 总量给账本的两倍,ImagesScript等Small资源也占这块缓冲,留点余地让API type响应不被挤掉
             session.send(
                 "Network.enable",
                 buildJsonObject {
@@ -75,10 +75,10 @@ class NetworkTracker private constructor(
 
     fun idle(): Boolean = synchronized(ledger) { ledger.isIdle(clock()) }
 
-    /** 本次动作发出的请求还在途(或刚结束);会话断了当作不忙。 */
+    /** 本次动作Send的请求还在途(or刚Until);会话断了当作不忙。 */
     fun actionBusy(): Boolean = alive && synchronized(ledger) { ledger.actionBusy(clock()) }
 
-    /** 等到网络空闲(无在途请求且安静 [NetworkLedger.quietMs]),至多 [capMs];到时还不空闲返回 false。 */
+    /** 等到网络空闲(None在途请求且安静 [NetworkLedger.quietMs]),至多 [capMs];到时还不空闲Back false。 */
     suspend fun awaitIdle(capMs: Long): Boolean {
         val deadline = clock() + capMs
         while (true) {
@@ -92,7 +92,7 @@ class NetworkTracker private constructor(
     fun list(urlContains: String?, method: String?, sinceLastAction: Boolean): List<CapturedResponse> =
         synchronized(ledger) { ledger.list(urlContains, method, sinceLastAction) }
 
-    /** 取一个响应;该有正文还没取时用 `Network.getResponseBody` 取回(取不到就不带正文)。 */
+    /** 取一个响应;该有正文还没取时用 `Network.getResponseBody` 取回(取不到就Don’t send正文)。 */
     suspend fun get(id: String): CapturedResponse? = bodyLock.withLock {
         val fetch = synchronized(ledger) { ledger.bodyToFetch(id) }
         if (fetch != null && alive) {
@@ -109,7 +109,7 @@ class NetworkTracker private constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // 页面已丢掉这个响应(导航后常见)、或调用超时:照常返回,不带正文
+                // 页面已丢掉这个响应(导航后常见)", "orCalls超时:照常Back,Don’t send正文
                 Log.i(TAG, "getResponseBody $id failed: ${e.message}")
             }
         }
@@ -136,8 +136,8 @@ class NetworkTracker private constructor(
         private val creating = Mutex()
 
         /**
-         * 这个标签的网络记录,第一次调用时打开 Network。没有 DevTools 会话、或打开失败时为 null(调用方走老路)。
-         * 会话换了(重连)或标签已关时按当前会话重建。
+         * 这个标签的网络Records,第一次调Time takenOpen Network。None DevTools 会话", "orOpenError时为 null(Calls方走老路)。
+         * 会话Use了(重连)or标签已关时按Current conversation重建。
          */
         suspend fun of(tab: WebTab, clock: () -> Long): NetworkTracker? {
             if (tab.destroyed || tab.crashed) {
@@ -155,7 +155,7 @@ class NetworkTracker private constructor(
             }
         }
 
-        /** 标签关了:停掉它的记录。 */
+        /** 标签关了:停掉它的Records。 */
         fun release(tab: WebTab) {
             synchronized(trackers) { trackers.remove(tab) }?.close()
         }

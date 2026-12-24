@@ -12,18 +12,18 @@ class ChatCallMarksTest {
     private fun List<CallMark>.keys() = map { it.key }
 
     @Test
-    fun `通话里的几轮前后各一行开头和结束`() {
+    fun `通话里的几轮前后各一行开头和Until`() {
         val call = ConversationCall("a", 150L, 400L, ConversationCall.END_HANGUP, spoke = true)
         val list = listOf(turn(100), turn(200, "a"), turn(300, "a"), turn(500))
         val marks = callMarks(list, listOf(call))
         assertEquals(listOf("call-a"), marks.before(1).keys())
         assertTrue(marks.before(2).isEmpty())
-        assertEquals("结束那行排在通话最后一轮后面", listOf("call-end-a"), marks.before(3).keys())
+        assertEquals("Until那行排在通话Last一轮后面", listOf("call-end-a"), marks.before(3).keys())
         assertTrue(marks.tail.isEmpty())
     }
 
     @Test
-    fun `还在通话里的不画结束,通话在最后时结束行在末尾`() {
+    fun `还在通话里的不画Until,通话在Last时Until行在末尾`() {
         val list = listOf(turn(100), turn(200, "a"))
         val live = callMarks(list, listOf(ConversationCall("a", 150L)))
         assertEquals(listOf("call-a"), live.before(1).keys())
@@ -33,7 +33,7 @@ class ChatCallMarksTest {
     }
 
     @Test
-    fun `没说话的通话按接通时刻排进对话,后面没有轮次就排在最后`() {
+    fun `没Talk的通话按接通时刻排进Conversations,后面None轮次就排在Last`() {
         val list = listOf(turn(100), turn(300))
         val silent = ConversationCall("s", 200L, 205L)
         val marks = callMarks(list, listOf(silent))
@@ -45,7 +45,7 @@ class ChatCallMarksTest {
     }
 
     @Test
-    fun `通话记录丢了也画开头,时刻取第一轮的`() {
+    fun `通话Records丢了也画开头,时刻取第一轮的`() {
         val marks = callMarks(listOf(turn(100), turn(200, "x")), emptyList())
         val start = marks.before(1).single()
         assertTrue(start is CallMark.Start)
@@ -53,7 +53,7 @@ class ChatCallMarksTest {
     }
 
     @Test
-    fun `没有通话时什么都不画`() {
+    fun `None通话时什么都不画`() {
         assertTrue(callMarks(listOf(turn(100)), emptyList()).isEmpty())
     }
 
@@ -71,7 +71,7 @@ class ChatCallMarksTest {
     }
 
     @Test
-    fun `只有一通没说话的通话时不显示空对话`() {
+    fun `只有一通没Talk的通话时不Show空Conversations`() {
         val marks = callMarks(emptyList(), listOf(ConversationCall("s", 1L, 5L)))
         val keys = chatItemKeys(emptyList(), kept = null, phoneSetupRow = null, hasBlocked = false, calls = marks)
         assertEquals(listOf("call-s"), keys)

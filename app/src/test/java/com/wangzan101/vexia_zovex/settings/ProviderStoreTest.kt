@@ -79,12 +79,12 @@ class ProviderStoreTest {
         val base = "https://api.deepseek.com"
         val p = s.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, base, "k1", emptyList(), nickname = "  Work  ")
         assertEquals("Work", p.nickname)
-        // 再连同一家(换 Key、不填备注):还是这一家,备注留着,不新建
+        // 再连同一家(Use Key", "不填备注):还是这一家,备注留着,不New
         val again = s.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, base, "k2", emptyList())
         assertEquals(p.id, again.id)
         assertEquals("Work", again.nickname)
         assertEquals(1, s.providers.value.size)
-        // 填了别的备注也还是这一家,只是改了备注
+        // 填了别的备注也还是这一家,只是Change了备注
         val renamed = s.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, base, null, emptyList(), nickname = "Home")
         assertEquals(p.id, renamed.id)
         assertEquals(1, s.providers.value.size)
@@ -92,7 +92,7 @@ class ProviderStoreTest {
 
         assertEquals("Home", store().provider(p.id)!!.nickname)
         val raw = File(tmp.root, "providers.json").readText()
-        assertTrue(raw.contains("\"nickname\":\"Home\""))
+        assertTrue(raw.contains("\"nickname\":\"Home\" "))
         assertFalse(raw.contains("k2"))
     }
 
@@ -106,7 +106,7 @@ class ProviderStoreTest {
         assertEquals(Provider.MAX_NICKNAME, store().provider(p.id)!!.nickname!!.length)
         s.setProviderNickname(p.id, "   ")
         assertNull(store().provider(p.id)!!.nickname)
-        assertFalse(File(tmp.root, "providers.json").readText().contains("\"nickname\""))
+        assertFalse(File(tmp.root, "providers.json").readText().contains("\"nickname\" "))
         assertEquals(p.id, store().provider(p.id)!!.id)
         assertEquals("k", store().providerKey(p.id))
     }
@@ -117,9 +117,9 @@ class ProviderStoreTest {
         val file = File(tmp.root, "providers.json")
         assertFalse(file.readText().contains("nickname"))
         assertNull(store().provider(p.id)!!.nickname)
-        file.writeText(file.readText().replace("\"id\":\"${p.id}\"", "\"id\":\"${p.id}\",\"nickname\":\"  \""))
+        file.writeText(file.readText().replace("\"id\":\"${p.id}\" ", "\"id\":\"${p.id}\",\"nickname\":\"  \" "))
         assertNull(store().provider(p.id)!!.nickname)
-        file.writeText(file.readText().replace("\"nickname\":\"  \"", "\"nickname\":7"))
+        file.writeText(file.readText().replace("\"nickname\":\"  \" ", "\"nickname\":7"))
         assertNull(store().provider(p.id)!!.nickname)
     }
 
@@ -137,7 +137,7 @@ class ProviderStoreTest {
         assertEquals("http://nas:8000/v1", Provider.cleanBaseUrl("http://nas:8000/v1"))
         assertEquals("http://[::1]:11434/v1", Provider.cleanBaseUrl("http://[::1]:11434/v1"))
         for (bad in listOf(
-            "", " \t ", "machine.local:11434", "ftp://192.168.1.10/v1",
+            " ", " \t ", "machine.local:11434", "ftp://192.168.1.10/v1",
             "http://", "http:///v1", "https:///v1", "http://\\v1", "http://bad host/v1", "http://192.168.1.10\n/v1",
             "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1",
             "http://nas.local:11434/v1?profile=lan", "http://nas.local:11434/v1?",
@@ -314,11 +314,11 @@ class ProviderStoreTest {
                 newServer.enqueue(
                     MockResponse()
                         .setHeader("Content-Type", "application/json")
-                        .setBody("""{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}"""),
+                        .setBody(" ""{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}" ""),
                 )
                 val userMsg = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Vexia Zovex))
                 val reply = s.modelFor(ModelRole.Main)!!.complete("sys", userMsg, emptyList())
-                assertEquals("ok", reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
+                assertEquals("ok", reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text })
                 assertEquals(0, oldServer.requestCount)
                 assertEquals(1, newServer.requestCount)
                 val req1 = newServer.takeRequest()
@@ -339,10 +339,10 @@ class ProviderStoreTest {
                 newServer.enqueue(
                     MockResponse()
                         .setHeader("Content-Type", "application/json")
-                        .setBody("""{"choices":[{"message":{"role":"assistant","content":"ok2"},"finish_reason":"stop"}]}"""),
+                        .setBody(" ""{"choices":[{"message":{"role":"assistant","content":"ok2"},"finish_reason":"stop"}]}" ""),
                 )
                 val reply2 = reloaded.modelFor(ModelRole.Main)!!.complete("sys", userMsg, emptyList())
-                assertEquals("ok2", reply2.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
+                assertEquals("ok2", reply2.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text })
                 assertEquals(0, oldServer.requestCount)
                 assertEquals(2, newServer.requestCount)
                 val req2 = newServer.takeRequest()
@@ -444,13 +444,13 @@ class ProviderStoreTest {
         assertNull(setups.last().serviceTier)
     }
 
-    /** 存一条配置并让它当主模型(没人用的配置会被清掉)。 */
+    /** 存一条Configuring并让它当Main model(没人用的Configuring会被清掉)。 */
     private fun ProviderStore.saveAsMain(c: ProviderConfig, apiKey: String?) {
         save(c, apiKey)
         assertTrue(choose(ModelRole.Main, RoleChoice.Model(c.id)))
     }
 
-    // ---------- 主模型备援链(项目 3) ----------
+    // ---------- Main model备援链(Project 3) ----------
 
     @Test fun mainFallbackGapSlotAppendsAtEnd() {
         val s = store()
@@ -500,7 +500,7 @@ class ProviderStoreTest {
     @Test fun moveFallbackPersistsAndOnlyTouchesThatRole() {
         val s = store()
         s.saveAsMain(cfg("m"), "sk-m")
-        // 没人用的配置下一次写入时会被清掉:存一个、马上放进链
+        // 没人用的ConfiguringDown一次写入时会被清掉:存一个", "马Up放进链
         listOf("a", "b", "c").forEachIndexed { i, id -> s.save(cfg(id), "sk-$id"); assertTrue(s.setFallback(ModelRole.Main, i, id)) }
         listOf("va", "vb").forEachIndexed { i, id ->
             s.save(cfg(id, vision = true), "sk-$id"); assertTrue(s.setFallback(ModelRole.Vision, i, id))
@@ -517,7 +517,7 @@ class ProviderStoreTest {
         assertEquals(listOf("b", "a"), s.roles.value.fallbacks(ModelRole.Light))
         assertEquals(listOf("a", "c", "b"), s.roles.value.fallbacks(ModelRole.Main))
 
-        // 越界什么也不改
+        // 越界什么也不Change
         assertFalse(s.moveFallback(ModelRole.Vision, 1, 2))
         assertFalse(s.moveFallback(ModelRole.Main, -1, 0))
         assertEquals(listOf("va", "vb"), s.roles.value.fallbacks(ModelRole.Vision))
@@ -534,15 +534,15 @@ class ProviderStoreTest {
         assertEquals(emptyList<String>(), s.roles.value.mainFallbacks)
     }
 
-    // ---------- 密钥池接线:401/403 标耗尽、429 冷却 ----------
+    // ---------- 密钥池接线:401/403 标耗尽", "429 冷却 ----------
 
-    /** 真接线(不换 buildModel):401 的坏 key 在池里被标耗尽,不再被轮询选中;好 key 接手完成请求。 */
+    /** 真接线(不Use buildModel):401 的坏 key 在池里被标耗尽,不再被轮询选Medium;OK key 接手Done请求。 */
     @Test fun authFailureMarksKeyExhaustedThroughWiredModel() = runTest {
         val server = MockWebServer().also { it.start() }
         try {
-            server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":{"message":"bad key"}}"""))
+            server.enqueue(MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"bad key"}}" ""))
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json")
-                .setBody("""{"choices":[{"message":{"content":"hi"}}]}"""))
+                .setBody(" ""{"choices":[{"message":{"content":"hi"}}]}" ""))
             val s = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Vexia Zovex/1.2.3")
             val c = cfg("auth-x").copy(baseUrl = server.url("/v1").toString().trimEnd('/'))
             s.saveAsMain(c, "sk-bad, sk-good")
@@ -550,13 +550,13 @@ class ProviderStoreTest {
             try {
                 val m = s.modelForRoleConfig(ModelRole.Main, c.id)!!
                 val reply = m.complete("s", listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Vexia Zovex)), emptyList())
-                assertEquals("hi", reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
-                // 轮询位置跨注册保留(#757):先后两棒各用一把,不假设哪把先跑
+                assertEquals("hi", reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text })
+                // 轮询Location跨注册保留(#757):先后两棒各用一把,不假设哪把先跑
                 val first = server.takeRequest().getHeader("Authorization")
                 val second = server.takeRequest().getHeader("Authorization")
                 assertNotEquals(first, second)
                 assertEquals(setOf("Bearer sk-bad", "Bearer sk-good"), setOf(first, second))
-                // 401 的那把已标耗尽:池里只剩接手的那把可用,轮询不会再选回去
+                // 401 的那把已标耗尽:池里只剩接手的那把Ready,轮询不会再选回去
                 assertEquals(2, KeyPoolManager.shared.keyCount(pid))
                 assertEquals(1, (1..4).mapNotNull { KeyPoolManager.shared.getActiveKey(pid) }.toSet().size)
                 assertEquals(second?.removePrefix("Bearer "), KeyPoolManager.shared.getActiveKey(pid))
@@ -569,8 +569,8 @@ class ProviderStoreTest {
     }
 
     /**
-     * 被上游拒绝(401)的 Key 报给界面:服务商详情据此标出它。重新启用后它回到轮换里;
-     * 把它移除再加回来(重新保存)也一样。多把 Key 时被拒的那把之后不再发出,由另一把接手。
+     * 被Up游Refuse(401)的 Key 报给界面:ProvidersDetails据此标出它。Enable again后它回到轮Use里;
+     * 把它Remove再加回来(重NewSave)也一样。多把 Key 时被拒的那把之后不再Send,由另一把接手。
      */
     @Test fun rejectedKeyIsReportedAndRejoinsAfterEnablingItAgain() = runTest {
         val server = MockWebServer().also { it.start() }
@@ -581,14 +581,14 @@ class ProviderStoreTest {
             val pid = s.list().first { it.id == c.id }.providerId
             val m = s.modelForRoleConfig(ModelRole.Main, c.id)!!
             val ask = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Vexia Zovex))
-            fun unauthorized() = MockResponse().setResponseCode(401).setBody("""{"error":{"message":"bad key"}}""")
+            fun unauthorized() = MockResponse().setResponseCode(401).setBody(" ""{"error":{"message":"bad key"}}" "")
             fun ok() = MockResponse().setHeader("Content-Type", "application/json")
-                .setBody("""{"choices":[{"message":{"content":"hi"}}]}""")
-            /** 取回接下来 [count] 次请求各自用的 Key。 */
+                .setBody(" ""{"choices":[{"message":{"content":"hi"}}]}" "")
+            /** 取回接Down来 [count] 次请求各自用的 Key。 */
             fun sentKeys(count: Int): List<String> =
                 (1..count).map { server.takeRequest(2, TimeUnit.SECONDS)!!.getHeader("Authorization")!!.removePrefix("Bearer ") }
             try {
-                // 第一把被 401 拒掉,换第二把成功:两次请求各用一把
+                // 第一把被 401 拒掉,Use第二把OK:两次请求各用一把
                 server.enqueue(unauthorized())
                 server.enqueue(ok())
                 m.complete("s", ask, emptyList())
@@ -596,14 +596,14 @@ class ProviderStoreTest {
                 assertEquals(setOf("sk-bad", "sk-good"), setOf(rejectedKey, spare))
                 assertEquals(setOf(rejectedKey), s.rejectedProviderKeys.value[pid])
 
-                // 被拒的那把之后不再发出:再请求两次,都用另一把
+                // 被拒的那把之后不再Send:再请求两次,都用另一把
                 server.enqueue(ok())
                 server.enqueue(ok())
                 m.complete("s", ask, emptyList())
                 m.complete("s", ask, emptyList())
                 assertEquals(listOf(spare, spare), sentKeys(2))
 
-                // 重新启用后两把都回到轮换里;池是全进程共用的,别的测试留下的被拒 Key 不在这家的名单里
+                // Enable again后两把都回到轮Use里;池是全进程共用的,别的Test留Down的被拒 Key 不在这家的名单里
                 s.reactivateProviderKeys(pid)
                 assertEquals(emptySet<String>(), s.rejectedProviderKeys.value[pid].orEmpty())
                 server.enqueue(ok())
@@ -619,7 +619,7 @@ class ProviderStoreTest {
         }
     }
 
-    /** 把被拒的 Key 移除再加回来(界面上重新保存 Key 的做法):它重新入池,不再算被拒绝。 */
+    /** 把被拒的 Key Remove再加回来(界面Up重NewSave Key 的How-tos):它重New入池,不再算Rejected。 */
     @Test fun removedAndReaddedKeyIsNoLongerRejected() {
         val s = store()
         val p = s.connect("P", ProviderConfig.Kind.OpenAiCompat, "https://p.test/v1", "k1, k2", emptyList())
@@ -640,14 +640,14 @@ class ProviderStoreTest {
     }
 
     /**
-     * 真接线:小应用页面填进目标的值存的是原字加看不见的标记,只在发给服务商的这一处包成不可信数据;
-     * 用 store 建的哪个模型都一样,发出去的请求里没有标记字符。
+     * 真接线:Mini apps页面填进目标的Value存的是原字加看不见的Mark,只在发给Providers的这一处Package成不可信Data;
+     * 用 store 建的哪个Model都一样,Send去的请求里NoneMark字符。
      */
     @Test fun pageValuesAreWrappedOnlyOnTheWayToTheProvider() = runTest {
         val server = MockWebServer().also { it.start() }
         try {
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json")
-                .setBody("""{"choices":[{"message":{"content":"ok"}}]}"""))
+                .setBody(" ""{"choices":[{"message":{"content":"ok"}}]}" ""))
             val s = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Vexia Zovex/1.2.3")
             val c = cfg("page-x").copy(baseUrl = server.url("/v1").toString().trimEnd('/'))
             s.saveAsMain(c, "sk-a")
@@ -663,7 +663,7 @@ class ProviderStoreTest {
     }
 
     @Test fun mainFallbackRejectsSlotAtMax() {
-        // 位子只有 0..MAX-1(UI 也只显示这些):slot == MAX 要拒(MK-1 B-D3)。
+        // 位子只有 0..MAX-1(UI 也只Show这些):slot == MAX 要拒(MK-1 B-D3)。
         val s = store()
         s.save(cfg("a"), "sk-a")
         assertFalse(s.setFallback(ModelRole.Main, MAX_FALLBACKS, "a"))
@@ -671,8 +671,8 @@ class ProviderStoreTest {
     }
 
     @Test fun mainFallbackChainSkipsMainItself() {
-        // 旧设定若把主模型自己排进备援,组链时略过(MK-1 B-D2)。
-        // 顺序要注意:setFallback 会 prune 掉还没被引用的配置,所以先把 a 排上再存 b。
+        // 旧设定若把Main model自己排进备援,组链时略过(MK-1 B-D2)。
+        // 顺序要注意:setFallback 会 prune 掉还没被Quoted的Configuring,所以先把 a 排Up再存 b。
         val s = store()
         s.saveAsMain(cfg("a"), "sk-a")
         assertTrue(s.setFallback(ModelRole.Main, 0, "a"))
@@ -683,7 +683,7 @@ class ProviderStoreTest {
     }
 
     @Test fun isMainModelMatchesCurrentMain() {
-        // 手填备援时挡主模型自己,靠这个判断(MK-1 D1)。
+        // Typed in备援时挡Main model自己,靠这个判断(MK-1 D1)。
         val s = store()
         val p = connected(s)
         s.use(ModelRole.Main, p.id, "m1", none)
@@ -693,7 +693,7 @@ class ProviderStoreTest {
     }
 
     @Test fun choosingFallbackAsMainClearsItFromFallbacks() {
-        // 把备援改选为主模型:它不能同时留在备援链里(MK-1 D2)。
+        // 把备援Change选为Main model:它不能同时留在备援链里(MK-1 D2)。
         val s = store()
         val p = connected(s)
         s.use(ModelRole.Main, p.id, "m1", none)
@@ -704,7 +704,7 @@ class ProviderStoreTest {
     }
 
     @Test fun storedMainDuplicateClearedOnReload() {
-        // 旧文件里主模型自己排在备援链里:重新载入时清掉,界面与实际链一致(MK-1 D2)。
+        // 旧Files里Main model自己排在备援链里:重New载入时清掉,界面与实际链一致(MK-1 D2)。
         val s = store()
         s.saveAsMain(cfg("a"), "sk-a")
         assertTrue(s.setFallback(ModelRole.Main, 0, "a"))
@@ -715,7 +715,7 @@ class ProviderStoreTest {
     }
 
     @Test fun settingMainAsFallbackIsDroppedImmediately() {
-        // 任何路径把主模型写进备援位,存的当下就清掉,不等下次载入(审 T-1112-74a8f2 D2)。
+        // 任何路径把Main model写进备援位,存的当Down就清掉,不等Down次载入(审 T-1112-74a8f2 D2)。
         val s = store()
         s.saveAsMain(cfg("a"), "sk-a")
         assertTrue(s.setFallback(ModelRole.Main, 0, "a"))
@@ -723,7 +723,7 @@ class ProviderStoreTest {
     }
 
     @Test fun fallbackInheritsMainReasoningEffortWhenSupported() {
-        // 主模型设了思考强度、备援写明支持同一档:建备援时带上(MK-1 B-D1)。
+        // Main model设了Thinking effort", "备援写明Supported同一档:建备援时带Up(MK-1 B-D1)。
         val s = store()
         val mainP = s.connect("MainP", ProviderConfig.Kind.OpenAiCompat, "https://mainp.test/v1", "k",
             listOf(ListedModel("m1", reasoningEfforts = listOf("low", "high"))))
@@ -739,7 +739,7 @@ class ProviderStoreTest {
     }
 
     @Test fun fallbackOmitsMainReasoningEffortWhenUnsupported() {
-        // 备援没写明支持主模型那个档位:不带,用它自己的默认,不能让请求因参数被拒(MK-1 B-D1)。
+        // 备援没写明SupportedMain model那个档位:Don’t send,用它自己的Default,不能让请求因参数被拒(MK-1 B-D1)。
         val s = store()
         val mainP = s.connect("MainP", ProviderConfig.Kind.OpenAiCompat, "https://mainp.test/v1", "k",
             listOf(ListedModel("m1", reasoningEfforts = listOf("low", "high"))))
@@ -764,12 +764,12 @@ class ProviderStoreTest {
         assertTrue(s.use(ModelRole.Vision, provider.id, "m2", none))
         val existing = File(tmp.root, "providers.json")
         val stored = existing.readText()
-        val entryStart = "\"id\":\"${provider.id}\",\"name\""
+        val entryStart = "\"id\":\"${provider.id}\",\"name\" "
         assertTrue(entryStart in stored)
         existing.writeText(stored.replace(entryStart, "\"ttsModels\":[\"m1\"],$entryStart"))
 
         val reopened = store()
-        // 旧 ttsModels 字段仍作为遗留数据可读;不再按它过滤运行时的用途
+        // 旧 ttsModels 字段仍作为遗留Data可读;不再按它过滤运行时的Roles
         assertEquals(setOf("m1"), reopened.provider(provider.id)?.ttsModels)
         reopened.rememberModels(provider.id, listOf(ListedModel("m1"), ListedModel("m2")))
         assertEquals("m1", reopened.configFor(ModelRole.Main)?.model)
@@ -782,12 +782,12 @@ class ProviderStoreTest {
         val p = connected(s)
         val choice = VoiceChoice(p.id, " manual-tts ", TtsProtocol.OpenAiSpeech)
         val capabilities = TtsCapabilities()
-        // 不再要求模型标为 TTS;模型名去空格后直接建
+        // 不再要求Model标为 TTS;Model name去空格后直接建
         assertEquals("manual-tts", s.ttsModel(choice, capabilities)?.name)
         assertEquals("m1", s.ttsModel(choice.copy(model = "m1"), capabilities)?.name)
     }
 
-    /** 地址读回来不合法(手改过的文件):不建朗读模型、不抛,试听和朗读按没选处理。 */
+    /** Address读回来不合法(手Change过的Files):不建Read aloudModel", "不抛,Preview和Read aloud按没选处理。 */
     @Test fun ttsAdapterIsNullForAnInvalidBaseUrl() {
         val s = store()
         val p = connected(s)
@@ -799,7 +799,7 @@ class ProviderStoreTest {
         assertNull(reopened.ttsModel(VoiceChoice(p.id, "tts-1", TtsProtocol.GeminiTts), TtsCapabilities()))
     }
 
-    /** 文件里已有的空手填名读入时丢掉。 */
+    /** Files里已有的空Typed in名读入时丢掉。 */
     @Test fun blankTypedModelsAreDroppedOnRead() {
         val s = store()
         val p = connected(s)
@@ -827,7 +827,7 @@ class ProviderStoreTest {
         assertNull(store.providerKeyRevisions.value[first.id])
     }
 
-    // ---------- 用途的选择 ----------
+    // ---------- Roles的Choose ----------
 
     @Test fun modelContextSurvivesPruningAndIsSharedOnlyWithinTheSameProviderAndModel() {
         val s = store()
@@ -857,8 +857,8 @@ class ProviderStoreTest {
     }
 
     @Test fun perModelReadTimeoutFlowsIntoTheClientSetupAndPersists() {
-        // #295:慢速本地推理服务(例如经隧道访问)一次生成可以超过全局默认的 120 秒读超时;
-        // 每模型配置的读超时随 ModelContextSettings 存取,并进到建模型用的 ClientSetup 里。
+        // #295:慢速本地ReasoningServer(例如经隧道访问)一次Generate可以超过全局Default的 120 秒读超时;
+        // 每ModelConfiguring的读超时随 ModelContextSettings 存取,并进到建Model用的 ClientSetup 里。
         val s = store()
         val first = connected(s)
         s.use(ModelRole.Main, first.id, "m1", none)
@@ -874,7 +874,7 @@ class ProviderStoreTest {
         assertEquals(600, setups.last().readTimeoutSeconds)
     }
 
-    /** 小应用 ai 的静默上限按实际用的模型来：没配读超时是默认的 120 秒，配了就是配的那个；没模型就没有。 */
+    /** Mini apps ai 的静默Up限按实际用的Model来：没配读超时是Default的 120 秒，配了就是配的那个；没Model就None。 */
     @Test fun readTimeoutForARoleFollowsTheModelItResolvesTo() {
         val s = store()
         assertNull(s.readTimeoutMsFor(ModelRole.Main))
@@ -883,14 +883,14 @@ class ProviderStoreTest {
         assertEquals(120_000L, s.readTimeoutMsFor(ModelRole.Main))
         assertTrue(s.setModelContext(s.configFor(ModelRole.Main)!!.id, ModelContextSettings(readTimeoutSeconds = 600)))
         assertEquals(600_000L, s.readTimeoutMsFor(ModelRole.Main))
-        // 轻量没单独配时跟着主模型
+        // 轻量没单独配时跟着Main model
         assertEquals(600_000L, s.readTimeoutMsFor(ModelRole.Light))
     }
 
     @Test fun configuredReadTimeoutAppliesToTheRealHttpClient() = runTest {
         MockWebServer().use { server ->
             server.start()
-            // 响应头故意晚于单模型的一秒读超时;若配置没进入 OkHttp,这里不会抛 Network。
+            // 响应头故意晚于单Model的一秒读超时;若Configuring没进入 OkHttp,这里不会抛 Network。
             server.enqueue(MockResponse().setHeadersDelay(2, TimeUnit.SECONDS).setBody("{}"))
             val s = ProviderStore(tmp.root, AesGcmKeyCipher { key })
             val p = s.connect("Local", ProviderConfig.Kind.OpenAiCompat, server.url("/v1").toString(), "k", listOf(ListedModel("m")))
@@ -898,10 +898,10 @@ class ProviderStoreTest {
             val cfg = s.configFor(ModelRole.Main)!!
             assertTrue(s.setModelContext(cfg.id, ModelContextSettings(readTimeoutSeconds = 1)))
             try {
-                s.modelFor(ModelRole.Main)!!.complete("", emptyList(), emptyList())
+                s.modelFor(ModelRole.Main)!!.complete(" ", emptyList(), emptyList())
                 fail("Expected the configured read timeout")
             } catch (_: ModelError.Network) {
-                // 真实适配器在读取响应头时超时,而不只是 ClientSetup 里保存了一个数字。
+                // 真实适配器在Read响应头时超时,而不只是 ClientSetup 里Save了一个数字。
             }
         }
     }
@@ -932,18 +932,18 @@ class ProviderStoreTest {
         assertNull(setups.last().readTimeoutSeconds)
     }
 
-    /** 预设改了默认上下文后,按旧默认存下的配置读入时跟上去;用户改过的和写了每模型窗口的不动(见 repairStaleContextDefaults)。 */
+    /** 预设Change了DefaultContext后,按旧Default存Down的Configuring读入时跟Up去;UserChange过的和写了每Model窗口的不动(见 repairStaleContextDefaults)。 */
     @Test fun stalePresetWindowIsRepairedOnLoadButUserValuesAreNot() {
         val s = store()
         val deepseek = s.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, "https://api.deepseek.com", "k", listOf(ListedModel("deepseek-flash")))
         val other = connected(s)
         s.use(ModelRole.Main, deepseek.id, "deepseek-flash", none)
         s.use(ModelRole.Light, other.id, "m1", none)
-        // 用户给另一条配置单独写过窗口:不动
+        // User给另一条Configuring单独写过窗口:不动
         assertTrue(s.setModelContext(s.configFor(ModelRole.Light)!!.id, ModelContextSettings(windowTokens = 32_000)))
         val reloaded = store()
         assertEquals(1_000_000, reloaded.configFor(ModelRole.Main)!!.capabilities.contextTokens)
-        // 预设默认没变的(示例地址不对应任何预设)和用户写过的都不动
+        // 预设Default没变的(示例Address不对应任何预设)和User写过的都不动
         assertEquals(64_000, reloaded.configFor(ModelRole.Light)!!.capabilities.contextTokens)
     }
 
@@ -973,7 +973,7 @@ class ProviderStoreTest {
         val file = File(tmp.root, "providers.json")
         val original = file.readText()
         assertNull(s.modelFor(ModelRole.Main)!!.capabilities.compactionTriggerTokens)
-        val entries = """{"m1":{"windowTokens":1000000},"m2":{"triggerTokens":600000},"bad":{"triggerTokens":{}}}"""
+        val entries = " ""{"m1":{"windowTokens":1000000},"m2":{"triggerTokens":600000},"bad":{"triggerTokens":{}}}" ""
         file.writeText(original.replace("\"services\":[{", "\"services\":[{\"contextSettings\":$entries,"))
         assertEquals(mapOf("m1" to ModelContextSettings(1_000_000), "m2" to ModelContextSettings(triggerTokens = 600_000)),
             store().provider(p.id)!!.contextSettings)
@@ -1009,10 +1009,10 @@ class ProviderStoreTest {
         val s = store()
         s.saveAsMain(cfg("a", vision = true), "sk-a")
         assertEquals("a", s.configFor(ModelRole.Light)?.id)
-        // 不再有「主模型能看图就兼任看图」的隐含规则
+        // 不再有「Main modelCan see images就兼任View image」的隐含规则
         assertNull(s.configFor(ModelRole.Vision))
         val m = s.modelFor(ModelRole.Main)
-        assertEquals("套上计量后能力照旧(临时:每 16 轮折一次)", cfg("a", vision = true).capabilities.copy(compactionEveryRounds = TEMP_COMPACTION_EVERY_ROUNDS), m?.capabilities)
+        assertEquals("套Up计量后Capabilities照旧(临时:每 16 轮折一次)", cfg("a", vision = true).capabilities.copy(compactionEveryRounds = TEMP_COMPACTION_EVERY_ROUNDS), m?.capabilities)
         assertEquals("a" to "sk-a", built.single().first.id to built.single().second)
     }
 
@@ -1023,15 +1023,15 @@ class ProviderStoreTest {
         assertTrue(s.choose(ModelRole.Vision, RoleChoice.SameAsMain))
         val v = s.configFor(ModelRole.Vision)!!
         assertEquals("a", v.id)
-        assertTrue("用户说主模型能看图,看图这一路照发截图", v.capabilities.vision)
+        assertTrue("UserSpeakMain modelCan see images,View image这一路照发Screenshot", v.capabilities.vision)
         s.modelFor(ModelRole.Vision)
         assertTrue(built.last().first.capabilities.vision)
         assertEquals("sk-a", built.last().second)
-        assertTrue("用户说了主模型能看图,主模型自己办事也直接看截图", s.configFor(ModelRole.Main)!!.capabilities.vision)
+        assertTrue("UserSpeak了Main modelCan see images,Main model自己办事也直接看Screenshot", s.configFor(ModelRole.Main)!!.capabilities.vision)
         // 重开仍在
         assertEquals(RoleChoice.SameAsMain, store().roles.value.vision)
         assertTrue(s.choose(ModelRole.Vision, RoleChoice.Off))
-        assertFalse("换走了就回到存着的标记", s.configFor(ModelRole.Main)!!.capabilities.vision)
+        assertFalse("Use走了就回到存着的Mark", s.configFor(ModelRole.Main)!!.capabilities.vision)
     }
 
     @Test
@@ -1042,10 +1042,10 @@ class ProviderStoreTest {
         assertTrue(s.use(ModelRole.Vision, p.id, "m1", none))
         assertTrue(s.configFor(ModelRole.Main)!!.capabilities.vision)
         s.modelFor(ModelRole.Main)
-        assertTrue("建出来的主模型附图", built.last().first.capabilities.vision)
+        assertTrue("建出来的Main model附图", built.last().first.capabilities.vision)
         assertTrue(s.use(ModelRole.Vision, p.id, "m2", none))
-        assertFalse("看图换成别的模型,主模型回到列表和初值说的", s.configFor(ModelRole.Main)!!.capabilities.vision)
-        assertFalse("没改存着的配置", store().list().first { it.model == "m1" }.capabilities.vision)
+        assertFalse("View imageUse成别的Model,Main model回到列表和初ValueSpeak的", s.configFor(ModelRole.Main)!!.capabilities.vision)
+        assertFalse("没Change存着的Configuring", store().list().first { it.model == "m1" }.capabilities.vision)
     }
 
     @Test
@@ -1053,13 +1053,13 @@ class ProviderStoreTest {
         val s = store()
         val p = connected(s)
         assertTrue(s.use(ModelRole.Main, p.id, "m1", none))
-        assertFalse("列表没写,按初值", s.configFor(ModelRole.Main)!!.capabilities.vision)
+        assertFalse("列表没写,按初Value", s.configFor(ModelRole.Main)!!.capabilities.vision)
         assertTrue(s.setModelVision(p.id, "m1", true))
         assertTrue(s.configFor(ModelRole.Main)!!.capabilities.vision)
         val reopened = store()
         assertEquals(mapOf("m1" to true), reopened.provider(p.id)!!.visionOverrides)
         assertTrue("重开仍在", reopened.configFor(ModelRole.Main)!!.capabilities.vision)
-        // 用户也能关掉:看图用主模型时主模型也按用户说的不附图,看图这一路照旧
+        // User也能关掉:View imageUse main model时Main model也按UserSpeak的不附图,View image这一路照旧
         assertTrue(s.choose(ModelRole.Vision, RoleChoice.SameAsMain))
         assertTrue(s.setModelVision(p.id, "m1", false))
         assertFalse(s.configFor(ModelRole.Main)!!.capabilities.vision)
@@ -1096,7 +1096,7 @@ class ProviderStoreTest {
         assertFalse(s.choose(ModelRole.Main, RoleChoice.SameAsMain))
         assertFalse(s.choose(ModelRole.Main, RoleChoice.Off))
         assertFalse(s.choose(ModelRole.Light, RoleChoice.Off))
-        assertFalse("不存在的配置", s.choose(ModelRole.Main, RoleChoice.Model("zzz")))
+        assertFalse("不存在的Configuring", s.choose(ModelRole.Main, RoleChoice.Model("zzz")))
         assertEquals(RoleChoices(main = "a"), s.roles.value)
     }
 
@@ -1109,9 +1109,9 @@ class ProviderStoreTest {
         val main = s.configFor(ModelRole.Main)!!
         val vision = s.configFor(ModelRole.Vision)!!
         assertEquals("m1" to "m2", main.model to vision.model)
-        assertTrue("选作主模型就记工具调用", main.capabilities.toolCalls)
-        assertTrue("选作看图就算能看图", vision.capabilities.vision)
-        // 轻量不要求任何能力
+        assertTrue("选作Main model就记Tool calling", main.capabilities.toolCalls)
+        assertTrue("选作View image就算Can see images", vision.capabilities.vision)
+        // 轻量不要求任何Capabilities
         assertTrue(s.use(ModelRole.Light, p.id, "m2", none))
         assertEquals(vision.id, s.configFor(ModelRole.Light)?.id)
         assertFalse(s.use(ModelRole.Main, "missing", "m1", none))
@@ -1142,7 +1142,7 @@ class ProviderStoreTest {
         assertEquals("m1", built.single().first.model)
     }
 
-    // ---------- 没人用的配置删掉 ----------
+    // ---------- 没人用的Configuring删掉 ----------
 
     @Test
     fun configsNoRoleUsesAreDeletedButTheProviderKeyStays() {
@@ -1151,10 +1151,10 @@ class ProviderStoreTest {
         s.use(ModelRole.Main, p.id, "m1", none)
         s.use(ModelRole.Light, p.id, "m2", none)
         assertEquals(listOf("m1", "m2"), s.list().map { it.model })
-        // 轻量改回用主模型:m2 没人用了
+        // 轻量Change回Use main model:m2 没人用了
         assertTrue(s.choose(ModelRole.Light, RoleChoice.SameAsMain))
         assertEquals(listOf("m1"), s.list().map { it.model })
-        // 换主模型:m1 没人用了
+        // UseMain model:m1 没人用了
         s.use(ModelRole.Main, p.id, "m2", none)
         assertEquals(listOf("m2"), s.list().map { it.model })
         assertEquals("k", s.providerKey(p.id))
@@ -1181,7 +1181,7 @@ class ProviderStoreTest {
         assertEquals(2, s.list().size)
         val reopened = store()
         assertEquals(listOf("a"), reopened.list().map { it.id })
-        // 手改坏的文件:看图指向不存在的配置,退回不用
+        // 手Change坏的Files:View image指向不存在的Configuring,退回None
         val f = File(tmp.root, "providers.json")
         f.writeText(f.readText().replace("\"Vision\":{\"use\":\"none\"}", "\"Vision\":{\"use\":\"model\",\"config\":\"gone\"}"))
         assertEquals(RoleChoice.Off, store().roles.value.vision)
@@ -1216,7 +1216,7 @@ class ProviderStoreTest {
         assertNull(ProviderStore(tmp.root, AesGcmKeyCipher { otherKey }).apiKey("a"))
     }
 
-    /** 试调用通过的模型名随服务商存下;再连一次同一家时合并;旧文件没有这一项时为空。 */
+    /** 试CallsPass的Model name随Providers存Down;再连一次同一家时合并;旧FilesNone这一项时为空。 */
     @Test
     fun verifiedModelsPersist() {
         val s = store()
@@ -1226,7 +1226,7 @@ class ProviderStoreTest {
         s.connect("X", ProviderConfig.Kind.OpenAiCompat, "https://x.test/v1", null, emptyList(), verified = setOf("c"))
         assertEquals(setOf("a", "b", "c"), store().provider(p.id)?.verifiedModels)
         val f = File(tmp.root, "providers.json")
-        f.writeText(f.readText().replace(Regex(",\"verifiedModels\":\\[[^\\]]*\\]"), ""))
+        f.writeText(f.readText().replace(Regex(",\"verifiedModels\":\\[[^\\]]*\\]"), " "))
         assertFalse(f.readText().contains("verifiedModels"))
         assertEquals(emptySet<String>(), store().provider(p.id)?.verifiedModels)
     }
@@ -1236,39 +1236,39 @@ class ProviderStoreTest {
         val s = store()
         val listed = listOf(ListedModel("a", displayName = "A", toolCalls = true, contextTokens = 128_000), ListedModel("b", vision = false))
         val p = s.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, "https://api.deepseek.com", "sk-d", listed)
-        assertTrue("连上了还没选模型", s.list().isEmpty())
+        assertTrue("连Up了还没选Model", s.list().isEmpty())
         assertNull(s.roles.value.main)
         val reopened = store()
         assertEquals(listOf(p), reopened.providers.value)
         assertEquals(listed, reopened.providers.value.single().models)
         assertEquals("sk-d", reopened.providerKey(p.id))
-        // 同一家再连一次:更新 Key 和列表,不重复添加
+        // 同一家再连一次:Update Key 和列表,不重复Add
         val again = s.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, "https://api.deepseek.com/", "sk-new", listOf(ListedModel("c")))
         assertEquals(p.id, again.id)
         assertEquals(1, s.providers.value.size)
         assertEquals("sk-new", s.providerKey(p.id))
         assertEquals(listOf("c"), store().providers.value.single().models!!.map { it.id })
-        // 没列过的是 null,列过但没有的是空列表
+        // 没列过的是 null,列过但None的是空列表
         s.rememberModels(p.id, emptyList())
         assertEquals(emptyList<ListedModel>(), store().providers.value.single().models)
     }
 
-    // ---------- 跳过测试直接存下 ----------
+    // ---------- SkippedTest直接存Down ----------
 
-    /** 跳过测试存下的那家带标记;重新读文件也在(旧版本的文件没有这一项,按测过算)。 */
+    /** SkippedTest存Down的那家带Mark;重NewRead file也在(旧Versions的FilesNone这一项,按测过算)。 */
     @Test
     fun untestedProviderPersistsItsFlag() {
         val s = store()
         val p = s.connect("X", ProviderConfig.Kind.OpenAiCompat, "https://x.test/v1", "k", emptyList(), untested = true)
         assertTrue(p.savedUntested)
-        assertTrue("重新读入还在", store().provider(p.id)!!.savedUntested)
-        // 不是跳过测试存下的那些没有这个标记
+        assertTrue("重New读入还在", store().provider(p.id)!!.savedUntested)
+        // 不是SkippedTest存Down的那些None这个Mark
         val other = s.connect("Y", ProviderConfig.Kind.OpenAiCompat, "https://y.test/v1", "k", emptyList())
         assertFalse(other.savedUntested)
         assertFalse(store().provider(other.id)!!.savedUntested)
     }
 
-    /** 列过一次模型、或试通过一个模型,「没测过」就不再成立。 */
+    /** 列过一次Model", "or试Pass一个Model,「没测过」就不再成立。 */
     @Test
     fun listingOrVerifyingClearsTheUntestedFlag() {
         val s = store()
@@ -1283,23 +1283,23 @@ class ProviderStoreTest {
         assertEquals(setOf("m1"), s.provider(verified.id)!!.verifiedModels)
     }
 
-    /** 主模型在它那家还没测试通过(没有列表、手填、没核实)时给出那一家;核实过、或这家有列表时不算。 */
+    /** Main model在它那家还没TestPass(None列表", "Typed in", "没核实)时给出那一家;核实过", "or这家有列表时不算。 */
     @Test
     fun untestedMainProviderFollowsTheMainModel() {
         val s = store()
-        assertNull("没有主模型", s.untestedMainProvider())
+        assertNull("NoneMain model", s.untestedMainProvider())
         val p = s.connect("X", ProviderConfig.Kind.OpenAiCompat, "https://x.test/v1", "k", emptyList(), untested = true)
         s.markTyped(p.id, "m1")
         s.use(ModelRole.Main, p.id, "m1", none)
         assertEquals(p.id, s.untestedMainProvider()?.id)
         s.markVerified(p.id, "m1")
-        assertNull("试通过了", s.untestedMainProvider())
+        assertNull("试Pass了", s.untestedMainProvider())
         val listed = s.connect("Y", ProviderConfig.Kind.OpenAiCompat, "https://y.test/v1", "k", listOf(ListedModel("m2")))
         s.use(ModelRole.Main, listed.id, "m2", none)
         assertNull("从列表里选的不算", s.untestedMainProvider())
     }
 
-    /** 跳过测试再存一次已经列过模型的那家:已有的列表留着,不要被空表盖掉,也仍然是「测过」。 */
+    /** SkippedTest再存一次已经列过Model的那家:已有的列表留着,不要被空表盖掉,也仍然是「测过」。 */
     @Test
     fun savingUntestedAgainKeepsAnExistingModelList() {
         val s = store()
@@ -1321,7 +1321,7 @@ class ProviderStoreTest {
         assertEquals(listOf("k2", "k2"), s.list().map { s.apiKey(it.id) })
         s.modelFor(ModelRole.Main)
         assertEquals("k2", built.last().second)
-        // Key 文件里只有一份(按服务商存)
+        // Key Files里只有一份(By provider存)
         val keys = kotlinx.serialization.json.Json.parseToJsonElement(File(tmp.root, "provider-keys.json").readText())
         assertEquals(setOf(p.id), (keys as kotlinx.serialization.json.JsonObject).keys)
     }
@@ -1329,7 +1329,7 @@ class ProviderStoreTest {
     @Test
     fun localServiceWithoutKeyHasNoKey() {
         val s = store()
-        val p = s.connect("local", ProviderConfig.Kind.OpenAiCompat, "http://192.168.1.5:8000/v1", "", emptyList())
+        val p = s.connect("local", ProviderConfig.Kind.OpenAiCompat, "http://192.168.1.5:8000/v1", " ", emptyList())
         assertFalse(s.hasKey(p.id))
     }
 
@@ -1341,7 +1341,7 @@ class ProviderStoreTest {
         assertEquals(1, s.configs.value.size)
     }
 
-    // ---------- 删除服务商 ----------
+    // ---------- DeleteProviders ----------
 
     @Test
     fun removeProviderDropsItsModelsAndKeyAndResetsItsRoles() {
@@ -1356,7 +1356,7 @@ class ProviderStoreTest {
         assertEquals(RoleChoices(main = "other", vision = RoleChoice.Off, light = RoleChoice.SameAsMain), s.roles.value)
         assertNull(s.providerKey(p.id))
         assertEquals(listOf("P other"), s.providers.value.map { it.name })
-        // 重开后数据一致
+        // 重开后Data一致
         val reopened = store()
         assertEquals(listOf("other"), reopened.list().map { it.id })
         assertEquals(s.roles.value, reopened.roles.value)
@@ -1374,29 +1374,29 @@ class ProviderStoreTest {
         s.removeProvider(a.id)
         assertNull(s.roles.value.main)
         assertEquals(b.id, s.configFor(ModelRole.Vision)?.providerId)
-        // 重开时不会把剩下的那条当成主模型(那是旧版本的规则)
+        // 重开时不会把剩Down的那条当成Main model(那是旧Versions的规则)
         assertNull(store().roles.value.main)
         assertEquals(b.id, store().configFor(ModelRole.Vision)?.providerId)
     }
 
-    // ---------- 旧版本的文件 ----------
+    // ---------- 旧Versions的Files ----------
 
     private fun enc(k: String): String = java.util.Base64.getEncoder().encodeToString(AesGcmKeyCipher { key }.encrypt(k.toByteArray()))
 
     private fun legacy(id: String, name: String, url: String, model: String, vision: Boolean = false) =
-        """{"id":"$id","name":"$name","kind":"OpenAiCompat","baseUrl":"$url","model":"$model","toolCalls":true,"vision":$vision,""" +
-            """"contextTokens":64000,"reasoning":false,"groundingVerified":false,"promptCaching":"implicit"}"""
+        " ""{"id":"$id","name":"$name","kind":"OpenAiCompat","baseUrl":"$url","model":"$model","toolCalls":true,"vision":$vision," "" +
+            " "" "contextTokens":64000,"reasoning":false,"groundingVerified":false,"promptCaching":"implicit"}" ""
 
-    /** 旧版本的文件:只有模型配置,Key 按配置 id 存,角色只记显式指定的。 */
-    private fun writeLegacyFiles(roles: String = """{"Main":"c2","Vision":"c3"}""") {
+    /** 旧Versions的Files:只有ModelConfiguring,Key 按Configuring id 存,角色只记显式指定的。 */
+    private fun writeLegacyFiles(roles: String = " ""{"Main":"c2","Vision":"c3"}" "") {
         File(tmp.root, "providers.json").writeText(
-            """{"providers":[""" +
+            " ""{"providers":[" "" +
                 legacy("c1", "DeepSeek", "https://api.deepseek.com", "deepseek-chat") + "," +
                 legacy("c2", "DeepSeek", "https://api.deepseek.com/", "deepseek-reasoner") + "," +
-                legacy("c3", "", "http://192.168.1.5:8000/v1", "local", vision = true) +
-                """],"roles":$roles}""",
+                legacy("c3", " ", "http://192.168.1.5:8000/v1", "local", vision = true) +
+                " ""],"roles":$roles}" "",
         )
-        File(tmp.root, "provider-keys.json").writeText("""{"c1":"${enc("sk-ds")}","c2":"${enc("sk-ds")}","c3":"${enc("sk-local")}"}""")
+        File(tmp.root, "provider-keys.json").writeText(" ""{"c1":"${enc("sk-ds")}","c2":"${enc("sk-ds")}","c3":"${enc("sk-local")}"}" "")
     }
 
     @Test
@@ -1406,8 +1406,8 @@ class ProviderStoreTest {
         assertEquals(listOf("DeepSeek", "192.168.1.5"), s.providers.value.map { it.name })
         val ds = s.providers.value[0]
         val local = s.providers.value[1]
-        assertNull("还没列过模型", ds.models)
-        // Key 归到服务商
+        assertNull("还没列过Model", ds.models)
+        // Key 归到Providers
         assertEquals("sk-ds", s.providerKey(ds.id))
         assertEquals("sk-local", s.providerKey(local.id))
         // 显式指定的照旧;没人用的 c1 删掉
@@ -1417,24 +1417,24 @@ class ProviderStoreTest {
         assertEquals("deepseek-reasoner", s.configFor(ModelRole.Main)?.model)
         s.modelFor(ModelRole.Vision)
         assertEquals("c3" to "sk-local", built.last().first.id to built.last().second)
-        // 按配置 id 存的旧 Key 清掉了
+        // 按Configuring id 存的旧 Key 清掉了
         val keys = kotlinx.serialization.json.Json.parseToJsonElement(File(tmp.root, "provider-keys.json").readText())
         assertEquals(setOf(ds.id, local.id), (keys as kotlinx.serialization.json.JsonObject).keys)
     }
 
     @Test
     fun legacyDefaultsAreWrittenOutAsTheyWorked() {
-        // 没指定主模型:那时用第一个配置;它不能看图,所以看图不用;轻量跟随主模型
+        // 没指定Main model:那时用第一个Configuring;它不Can see images,所以View imageNone;轻量跟随Main model
         writeLegacyFiles(roles = "{}")
         val s = store()
         assertEquals(RoleChoices(main = "c1", vision = RoleChoice.Off, light = RoleChoice.SameAsMain), s.roles.value)
         assertEquals(listOf("c1"), s.list().map { it.id })
-        assertTrue(File(tmp.root, "providers.json").readText().contains("\"uses\""))
+        assertTrue(File(tmp.root, "providers.json").readText().contains("\"uses\" "))
     }
 
     @Test
     fun legacyMainThatCanSeeKeepsServingVision() {
-        writeLegacyFiles(roles = """{"Main":"c3","Light":"c1"}""")
+        writeLegacyFiles(roles = " ""{"Main":"c3","Light":"c1"}" "")
         val s = store()
         assertEquals(RoleChoices(main = "c3", vision = RoleChoice.SameAsMain, light = RoleChoice.Model("c1")), s.roles.value)
         assertEquals("c3", s.configFor(ModelRole.Vision)?.id)
@@ -1443,14 +1443,14 @@ class ProviderStoreTest {
 
     @Test
     fun legacyRolesPointingToMissingConfigsFallBackToTheOldDefaults() {
-        writeLegacyFiles(roles = """{"Main":"gone","Vision":"gone"}""")
+        writeLegacyFiles(roles = " ""{"Main":"gone","Vision":"gone"}" "")
         val s = store()
         assertEquals(RoleChoices(main = "c1", vision = RoleChoice.Off, light = RoleChoice.SameAsMain), s.roles.value)
     }
 
     @Test
     fun migrationRunsOnceAndRepeatsWithoutSideEffects() {
-        writeLegacyFiles(roles = """{"Main":"c3"}""")
+        writeLegacyFiles(roles = " ""{"Main":"c3"}" "")
         val first = store()
         val providers = first.providers.value
         val configs = first.list()
@@ -1471,7 +1471,7 @@ class ProviderStoreTest {
     fun interruptedMigrationIsRedoneWithoutLosingKeys() {
         writeLegacyFiles()
         store()
-        // 模拟中途断掉:配置文件回到旧格式,Key 文件里新旧两份都在
+        // 模拟Medium途断掉:ConfiguringFiles回到旧Format,Key Files里New旧两份都在
         val migratedKeys = File(tmp.root, "provider-keys.json").readText()
         writeLegacyFiles()
         val legacyKeys = kotlinx.serialization.json.Json.parseToJsonElement(File(tmp.root, "provider-keys.json").readText())
@@ -1485,14 +1485,14 @@ class ProviderStoreTest {
         assertEquals(s.providers.value.map { it.id }.toSet(), (keys as kotlinx.serialization.json.JsonObject).keys)
     }
 
-    // ---------- 看图定位已验证 ----------
+    // ---------- Vision grounding verified ----------
 
     @Test
     fun groundingVerifiedFollowsTheVisionModelAndPersists() {
         val s = store()
         val p = connected(s)
         s.use(ModelRole.Main, p.id, "m1", none)
-        // 没有看图模型时不动
+        // NoneVision model时不动
         s.setVisionGroundingVerified(true)
         assertFalse(s.list().single().capabilities.groundingVerified)
         s.use(ModelRole.Vision, p.id, "m2", none)
@@ -1500,7 +1500,7 @@ class ProviderStoreTest {
         assertTrue(s.configFor(ModelRole.Vision)!!.capabilities.groundingVerified)
         assertFalse(s.configFor(ModelRole.Main)!!.capabilities.groundingVerified)
         assertTrue(store().configFor(ModelRole.Vision)!!.capabilities.groundingVerified)
-        // 看图用主模型时改的是主模型那条
+        // View imageUse main model时Change的是Main model那条
         s.choose(ModelRole.Vision, RoleChoice.SameAsMain)
         assertFalse(s.configFor(ModelRole.Vision)!!.capabilities.groundingVerified)
         s.setVisionGroundingVerified(true)
@@ -1516,7 +1516,7 @@ class ProviderStoreTest {
         assertTrue(r.sameModel(ModelRole.Main, ModelRole.Vision))
         assertTrue(RoleChoices(main = "a").sameModel(ModelRole.Main, ModelRole.Light))
         assertFalse(RoleChoices().sameModel(ModelRole.Main, ModelRole.Light))
-        // 主模型是组:轻量用主模型时算同一个,轻量另选了模型或别的组不算
+        // Main model是组:轻量Use main model时算同一个,轻量另选了Modelor别的组不算
         assertTrue(RoleChoices(mainGroup = "g").sameModel(ModelRole.Main, ModelRole.Light))
         assertFalse(RoleChoices(mainGroup = "g", light = RoleChoice.Model("b")).sameModel(ModelRole.Main, ModelRole.Light))
         assertFalse(RoleChoices(mainGroup = "g", light = RoleChoice.Group("h")).sameModel(ModelRole.Main, ModelRole.Light))
@@ -1530,7 +1530,7 @@ class ProviderStoreTest {
         assertEquals(RoleChoices(main = null, vision = RoleChoice.SameAsMain, light = RoleChoice.SameAsMain), r.keepOnly(emptySet()))
     }
 
-    // ---------- 按模型指定的接口 ----------
+    // ---------- By model指定的API type ----------
 
     private val chat = ModelEndpoint(ModelProtocol.ChatCompletions, "https://x.test/openai/v1", "reasoning_content")
     private val messages = ModelEndpoint(ModelProtocol.Messages, "https://x.test/anthropic/v1")
@@ -1561,7 +1561,7 @@ class ProviderStoreTest {
         store().modelFor(ModelRole.Light)
         assertEquals(listOf(messages, null), endpoints)
         assertEquals(listOf("k", "k"), built.map { it.second })
-        // 重新列出、地址换了,下次建模型用新的
+        // 重New列出", "AddressUse了,Down次建Model用New的
         val moved = messages.copy(baseUrl = "https://y.test/anthropic/v1")
         s.rememberModels(p.id, listOf(ListedModel("b", endpoint = moved)))
         s.modelFor(ModelRole.Main)
@@ -1580,9 +1580,9 @@ class ProviderStoreTest {
         assertEquals(ProviderConfig.Kind.Anthropic to "https://api.anthropic.com", ProviderStore.adapterFor(anthropicConfig, null))
     }
 
-    // ---------- 请求头 ----------
+    // ---------- Request headers ----------
 
-    /** 声明了会话头的服务商:同一段对话建的模型带同一个会话号,换一段对话就换;User-Agent 每个都带。 */
+    /** 声明了会话头的Providers:同一段Conversations建的Model带同一个会话号,Use一段Conversations就Use;User-Agent 每个都带。 */
     @Test
     fun sessionHeaderIsStableWithinAConversationAndDiffersAcross() {
         val s = store()
@@ -1596,7 +1596,7 @@ class ProviderStoreTest {
         assertTrue(setups.all { it.headers["User-Agent"] == "Vexia Zovex/1.2.3" })
     }
 
-    /** 列表把模型指到 Responses 的(同一服务商下只说这一种协议的模型):走真的 Responses 适配器,照样带客户端标识和会话号。 */
+    /** 列表把Model指到 Responses 的(同一ProvidersDown只Speak这一种协议的Model):走真的 Responses 适配器,照样带客户端标识和会话号。 */
     @Test
     fun responsesRoutedModelCarriesTheSessionHeader() = runTest {
         val server = okhttp3.mockwebserver.MockWebServer().also { it.start() }
@@ -1620,7 +1620,7 @@ class ProviderStoreTest {
         }
     }
 
-    /** 不用声明会话头:每个服务商建模型时都拿到对话的会话号当 `prompt_cache_key`,主模型、轻量、备援同一段对话一样,换对话就换。 */
+    /** None声明会话头:每个Providers建Model时都拿到Conversations的会话号当 `prompt_cache_key`,Main model", "轻量", "备援同一段Conversations一样,UseConversations就Use。 */
     @Test
     fun promptCacheKeyFollowsTheConversationForEveryProvider() {
         val s = store()
@@ -1640,7 +1640,7 @@ class ProviderStoreTest {
         assertEquals(mapOf("User-Agent" to "Vexia Zovex/1.2.3"), setups.single().headers)
     }
 
-    /** 会话头随服务商存下;旧版本存下的(没有这一项)按地址对得上的预设补上,预设的地址就会带。 */
+    /** 会话头随Providers存Down;旧Versions存Down的(None这一项)按Address对得Up的预设补Up,预设的Address就会带。 */
     @Test
     fun sessionHeaderPersistsAndIsFilledFromThePresetForOldFiles() {
         val goUrl = ProviderPresets.all.first { it.sessionHeader != null }
@@ -1649,13 +1649,13 @@ class ProviderStoreTest {
         assertEquals(goUrl.sessionHeader, p.sessionHeader)
         assertEquals(goUrl.sessionHeader, store().provider(p.id)?.sessionHeader)
         val f = File(tmp.root, "providers.json")
-        f.writeText(f.readText().replace(",\"sessionHeader\":\"${goUrl.sessionHeader}\"", ""))
+        f.writeText(f.readText().replace(",\"sessionHeader\":\"${goUrl.sessionHeader}\" ", " "))
         assertFalse(f.readText().contains("sessionHeader"))
         assertEquals(goUrl.sessionHeader, store().provider(p.id)?.sessionHeader)
         assertTrue("written back", f.readText().contains("sessionHeader"))
     }
 
-    /** 试调用走真的适配器:带客户端标识和声明的会话头、带一个试用的工具;回了工具调用才算通过,服务端的报错原样带回。 */
+    /** 试Calls走真的适配器:带客户端标识和声明的会话头", "带一个试用的Tools;回了Tool calling才算Pass,Server端的报错原样带回。 */
     @Test
     fun probeGoesThroughTheRealAdapterWithHeaders() = runTest {
         val server = okhttp3.mockwebserver.MockWebServer().also { it.start() }
@@ -1663,8 +1663,8 @@ class ProviderStoreTest {
             val s = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Vexia Zovex/1.2.3")
             val url = server.url("/v1").toString()
             server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Type", "application/json").setBody(
-                """{"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"c1","type":"function",""" +
-                    """"function":{"name":"get_time","arguments":"{}"}}]},"finish_reason":"tool_calls"}]}""",
+                " ""{"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"c1","type":"function"," "" +
+                    " "" "function":{"name":"get_time","arguments":"{}"}}]},"finish_reason":"tool_calls"}]}" "",
             ))
             assertEquals(ProbeResult.ToolCalled, s.probe(ProviderConfig.Kind.OpenAiCompat, url, "sk", "x-test-session", "m", null, none))
             val req = server.takeRequest()
@@ -1673,15 +1673,15 @@ class ProviderStoreTest {
             assertTrue(req.getHeader("x-test-session").orEmpty().isNotEmpty())
             assertEquals("Bearer sk", req.getHeader("Authorization"))
             val body = req.body.readUtf8()
-            assertTrue(body, body.contains("\"tools\"") && body.contains("get_time"))
-            assertFalse("Chat Completions 不给回复上限", body.contains("max_tokens"))
+            assertTrue(body, body.contains("\"tools\" ") && body.contains("get_time"))
+            assertFalse("Chat Completions 不给ReplyUp限", body.contains("max_tokens"))
 
-            server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(400).setBody("""{"error":{"type":"MissingSessionID"}}"""))
+            server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(400).setBody(" ""{"error":{"type":"MissingSessionID"}}" ""))
             val e = s.probe(ProviderConfig.Kind.OpenAiCompat, url, "sk", null, "m", null, none) as ProbeResult.Failed
             assertTrue(e.error.message.orEmpty(), e.error.message.orEmpty().contains("MissingSessionID"))
             assertNull(server.takeRequest().getHeader("x-test-session"))
 
-            // Responses 不给回复上限;回了函数调用就算通过
+            // Responses 不给ReplyUp限;回了函数Calls就算Pass
             server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Type", "text/event-stream").setBody(
                 "data: {\"type\":\"response.output_item.done\",\"item\":{\"type\":\"function_call\",\"call_id\":\"c1\",\"name\":\"get_time\",\"arguments\":\"{}\"}}\n\n" +
                     "data: {\"type\":\"response.completed\",\"response\":{\"status\":\"completed\"}}\n\n",
@@ -1698,28 +1698,28 @@ class ProviderStoreTest {
         }
     }
 
-    /** 接口通、模型只回了话不调用工具:不是失败,但要分得出来。 */
+    /** API type通", "Model只回了话不CallsTools:不是Error,但要分得出来。 */
     @Test
     fun probeThatGetsOnlyTextReportsNoToolCall() = runTest {
         val server = okhttp3.mockwebserver.MockWebServer().also { it.start() }
         try {
             val s = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Vexia Zovex/1.2.3")
             server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Type", "application/json")
-                .setBody("""{"choices":[{"message":{"role":"assistant","content":"It is noon."},"finish_reason":"stop"}]}"""))
+                .setBody(" ""{"choices":[{"message":{"role":"assistant","content":"It is noon."},"finish_reason":"stop"}]}" ""))
             assertEquals(ProbeResult.NoToolCall, s.probe(ProviderConfig.Kind.OpenAiCompat, server.url("/v1").toString(), "sk", null, "m", null, none))
         } finally {
             server.shutdown()
         }
     }
 
-    /** 试调用给 Messages 的回复上限留得够一次工具调用(16 个 token 装不下)。 */
+    /** 试Calls给 Messages 的ReplyUp限留得够一次Tool calling(16 个 token 装不Down)。 */
     @Test
     fun probeLeavesRoomForAToolCall() = runTest {
         val server = okhttp3.mockwebserver.MockWebServer().also { it.start() }
         try {
             val s = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Vexia Zovex/1.2.3")
             server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Type", "application/json").setBody(
-                """{"content":[{"type":"tool_use","id":"t1","name":"get_time","input":{}}],"stop_reason":"tool_use","usage":{"input_tokens":1,"output_tokens":1}}""",
+                " ""{"content":[{"type":"tool_use","id":"t1","name":"get_time","input":{}}],"stop_reason":"tool_use","usage":{"input_tokens":1,"output_tokens":1}}" "",
             ))
             assertEquals(ProbeResult.ToolCalled, s.probe(ProviderConfig.Kind.Anthropic, server.url("/").toString(), "sk", null, "m", null, none))
             val body = server.takeRequest().body.readUtf8()
@@ -1754,7 +1754,7 @@ class ProviderStoreTest {
         assertEquals(Usage(3, 2), seen.first().second)
     }
 
-    /** 主动能力的预算:用真的账本记账、也从它查当天用量。 */
+    /** 主动Capabilities的预算:用真的账本记账", "也从它查当天用量。 */
     private class Budgets(dir: File) {
         var clock = java.time.Instant.parse("2026-11-10T04:00:00Z").toEpochMilli()
         val ledger = UsageLedger(File(dir, "usage.json"), now = { clock }, flushDelayMs = 60_000, zone = { java.time.ZoneOffset.UTC })
@@ -1776,7 +1776,7 @@ class ProviderStoreTest {
 
         assertEquals(5L, b.ledger.proactiveTokensToday())
         val proactive = b.ledger.snapshot().rows.single { it.key.purpose == UsagePurpose.Proactive }
-        assertEquals("轻量用主模型时记在主模型那条配置名下", UsageKey(p.id, "m1", UsagePurpose.Proactive), proactive.key)
+        assertEquals("轻量Use main model时记在Main model那条Configuring名Down", UsageKey(p.id, "m1", UsagePurpose.Proactive), proactive.key)
     }
 
     @Test fun exhaustedProactiveBudgetRefusesOnlyProactiveCalls() = runTest {
@@ -1786,29 +1786,29 @@ class ProviderStoreTest {
         s.use(ModelRole.Main, p.id, "m1", none)
         s.use(ModelRole.Light, p.id, "m2", none)
         b.proactiveLimit = 10_000
-        // 另一家记的主动能力用量也算在同一份预算里
+        // 另一家记的主动Capabilities用量也算在同一份预算里
         b.ledger.record(UsageSource("other", "O", "x", UsagePurpose.Proactive), Usage(10_000, 0))
         val before = b.ledger.snapshot()
 
         try {
             s.proactiveModel()!!.complete("s", emptyList(), emptyList())
-            fail("主动能力今天的预算已用完")
+            fail("主动CapabilitiesToday的预算已用完")
         } catch (e: ModelError.ProactiveBudgetExceeded) {
             assertEquals(10_000L, e.limit)
             assertEquals(10_000L, e.used)
         }
-        assertEquals("拒绝时不记一笔不存在的调用", before, b.ledger.snapshot())
+        assertEquals("Refuse时不记一笔不存在的Calls", before, b.ledger.snapshot())
 
         s.modelFor(ModelRole.Main)!!.complete("s", emptyList(), emptyList())
-        assertEquals("主模型照常调用", 5L, b.ledger.snapshot().rows.single { it.key.purpose == UsagePurpose.Main }.counts.let { it.input + it.output })
+        assertEquals("Main model照常Calls", 5L, b.ledger.snapshot().rows.single { it.key.purpose == UsagePurpose.Main }.counts.let { it.input + it.output })
 
-        // 第二天恢复
+        // 第二天Restore
         b.clock += 24 * UsageLedger.HOUR_MS
         s.proactiveModel()!!.complete("s", emptyList(), emptyList())
-        assertEquals("轻量模型选了 m2 就用 m2", "m2", b.ledger.snapshot().rows.last { it.key.purpose == UsagePurpose.Proactive && it.key.providerId == p.id }.key.model)
+        assertEquals("Light model选了 m2 就用 m2", "m2", b.ledger.snapshot().rows.last { it.key.purpose == UsagePurpose.Proactive && it.key.providerId == p.id }.key.model)
     }
 
-    /** 服务商不报用量时 Token 数不涨,靠请求次数的上限停下(默认 20 万 Token 时是 800 次);主模型的调用不受影响。 */
+    /** Providers不报用量时 Token 数不涨,靠请求次数的Up限Stop(Default 20 万 Token 时是 800 次);Main model的Calls不受影响。 */
     @Test fun proactiveCallsStopAtTheDailyCallLimitWhenNoUsageIsReported() = runTest {
         val b = Budgets(tmp.newFolder())
         val s = budgeted(b)
@@ -1824,7 +1824,7 @@ class ProviderStoreTest {
 
         try {
             s.proactiveModel()!!.complete("s", emptyList(), emptyList())
-            fail("主动能力今天的请求次数已到上限")
+            fail("主动CapabilitiesToday的请求次数已到Up限")
         } catch (e: ModelError.ProactiveBudgetExceeded) {
             assertTrue(e.byCalls)
         }
@@ -1832,8 +1832,8 @@ class ProviderStoreTest {
     }
 
     /**
-     * 只剩最后一次请求额度时,适配器在同一次调用里要再发一个请求(这里是不认 include 参数的 Responses 服务:400 后去掉参数重发):
-     * 不发,次数停在上限上;已经发出去的那一个照实记账。用的是真的适配器和账本。
+     * 只剩Last一次请求额度时,适配器在同一次Calls里要再发一个请求(这里是不认 include 参数的 Responses Server:400 后去掉参数Resend):
+     * 不发,次数停在Up限Up;已经Send去的那一个照实记账。用的是真的适配器和账本。
      */
     @Test fun proactiveRetryInsideOneCallStopsAtTheCallLimit() = runTest {
         val server = okhttp3.mockwebserver.MockWebServer().also { it.start() }
@@ -1850,12 +1850,12 @@ class ProviderStoreTest {
             val cap = ProactiveBudget.callLimit(b.proactiveLimit)
             repeat(cap.toInt() - 1) { b.ledger.record(UsageSource(p.id, "Go", "r-only", UsagePurpose.Proactive), null) }
             server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(400)
-                .setBody("""{"error":{"param":"include","message":"reasoning.encrypted_content unsupported"}}"""))
+                .setBody(" ""{"error":{"param":"include","message":"reasoning.encrypted_content unsupported"}}" ""))
             server.enqueue(okhttp3.mockwebserver.MockResponse().setHeader("Content-Type", "text/event-stream")
                 .setBody("data: {\"type\":\"response.completed\",\"response\":{\"status\":\"completed\"}}\n\n"))
             try {
                 s.proactiveModel()!!.complete("s", emptyList(), emptyList())
-                fail("只剩一次额度,重发的那个请求不该发出去")
+                fail("只剩一次额度,Resend的那个请求不该Send去")
             } catch (e: ModelError.ProactiveBudgetExceeded) {
                 assertTrue(e.byCalls)
             }
@@ -1866,7 +1866,7 @@ class ProviderStoreTest {
         }
     }
 
-    /** 判定到八成就自己停(在 TriageRunner 里);直接的主动能力调用照样能用到整份。 */
+    /** 判定到八成就自己停(在 TriageRunner 里);直接的主动CapabilitiesCalls照样能用到整份。 */
     @Test fun directProactiveCallsMayUseTheWholeBudgetPastTheTriageShare() = runTest {
         val b = Budgets(tmp.newFolder())
         val s = budgeted(b)
@@ -1880,7 +1880,7 @@ class ProviderStoreTest {
         s.proactiveModel()!!.complete("s", emptyList(), emptyList())
     }
 
-    /** 请求次数上限跟着 Token 上限走:调高 Token 上限后,不报用量的服务商不会停在 200 次。 */
+    /** 请求次数Up限跟着 Token Up限走:调High Token Up限后,不报用量的Providers不会停在 200 次。 */
     @Test fun raisingTheTokenLimitRaisesTheDerivedCallLimit() = runTest {
         val b = Budgets(tmp.newFolder())
         b.proactiveLimit = 50_000
@@ -1890,7 +1890,7 @@ class ProviderStoreTest {
         repeat(200) { b.ledger.record(UsageSource(p.id, "P", "m1", UsagePurpose.Proactive), null) }
         try {
             s.proactiveModel()!!.complete("s", emptyList(), emptyList())
-            fail("5 万 Token 时请求上限是下限 200 次")
+            fail("5 万 Token 时请求Up限是Down限 200 次")
         } catch (e: ModelError.ProactiveBudgetExceeded) {
             assertTrue(e.byCalls)
             assertEquals(200L, e.limit)
@@ -1901,7 +1901,7 @@ class ProviderStoreTest {
         assertEquals(8_000L, b.ledger.proactiveCallsToday())
         try {
             s.proactiveModel()!!.complete("s", emptyList(), emptyList())
-            fail("200 万 Token 时请求上限是 8000 次")
+            fail("200 万 Token 时请求Up限是 8000 次")
         } catch (e: ModelError.ProactiveBudgetExceeded) {
             assertEquals(8_000L, e.limit)
         }
@@ -1911,7 +1911,7 @@ class ProviderStoreTest {
         assertNull(budgeted(Budgets(tmp.newFolder())).proactiveModel())
     }
 
-    /** 主动能力的模型:回复限短;服务商写明了档位的取最低一档,没写明的照用这个用途选的档位;主动能力以外不受影响。 */
+    /** 主动Capabilities的Model:Reply限短;Providers写明了档位的取最Low一档,没写明的照用这个Roles选的档位;主动Capabilities以外不受影响。 */
     @Test fun proactiveModelIsBuiltWithACapAndTheLowestDeclaredEffort() {
         val s = store()
         val p = s.connect("P", ProviderConfig.Kind.OpenAiCompat, "https://p.test/v1", "k", listOf(
@@ -1923,7 +1923,7 @@ class ProviderStoreTest {
         s.proactiveModel()
         assertEquals("minimal", setups.last().reasoningEffort)
         assertEquals(ProactiveModelSetup.CAP_THINKING, setups.last().maxOutputTokens)
-        // 请求是哪一种,一路带到建模型的那份设置里:回复长的(当日归纳之类)不另设上限,档位照旧取最低的
+        // 请求是哪一种,一路带到建Model的那份Settings里:Reply长的(当日归纳之类)不另设Up限,档位照旧取最Low的
         for (call in listOf(ProactiveCall.Notes, ProactiveCall.Day, ProactiveCall.Span)) {
             s.proactiveTargeted(call)
             assertNull(call.name, setups.last().maxOutputTokens)
@@ -1932,11 +1932,11 @@ class ProviderStoreTest {
         s.proactiveTargeted(ProactiveCall.Learn)
         assertEquals(ProactiveModelSetup.CAP_THINKING, setups.last().maxOutputTokens)
         s.modelFor(ModelRole.Main)
-        assertEquals("用户任务照用选的档位", "high", setups.last().reasoningEffort)
+        assertEquals("User任务照用选的档位", "high", setups.last().reasoningEffort)
         assertNull(setups.last().maxOutputTokens)
         assertEquals(TriageTargetOf(p.id, "P", "m1"), s.proactiveTarget())
 
-        // 轻量模型单独选了 m2(服务商没写档位):不猜,不发档位
+        // Light model单独选了 m2(Providers没写档位):不猜,不发档位
         s.use(ModelRole.Light, p.id, "m2", none)
         s.proactiveModel()
         assertNull(setups.last().reasoningEffort)
@@ -1955,8 +1955,8 @@ class ProviderStoreTest {
         assertEquals(ProactiveModelSetup.CAP, ProactiveModelSetup.of(ProviderConfig.Kind.Anthropic, null, null, ProactiveCall.Learn).second)
     }
 
-    // 分段、当日、周、月归纳的回复有十几句、每句上百字:不另设上限(不管开没开思考、走哪种协议),和普通任务一样用适配器的默认。
-    // 短上限只给判定和归纳话题;它得放得下写满的一批判定(8 条、每条一句最长的理由)
+    // 分段", "当日", "周", "月归纳的Reply有十几句", "每句Up百字:不另设Up限(不管开没开思考", "走哪种协议),和普通任务一样用适配器的Default。
+    // 短Up限只给判定和归纳话题;它得放得Down写满的一批判定(8 条", "每条一句最长的理由)
     @Test fun longProactiveCallsAreNotCapped() {
         val listed = ReasoningOptions(listOf("none", "low", "high"), fromProvider = true)
         for (call in listOf(ProactiveCall.Notes, ProactiveCall.Day, ProactiveCall.Span)) {
@@ -1967,14 +1967,14 @@ class ProviderStoreTest {
         }
         assertFalse(ProactiveCall.Triage.long || ProactiveCall.Learn.long)
         val fullBatch = com.wangzan101.vexia_zovex.core.proactive.NoticeTriage.MAX_BATCH * (com.wangzan101.vexia_zovex.core.proactive.NoticeTriage.REASON_MAX + 60)
-        assertTrue("写满的一批判定(按一个字一个半 token 算)也放得下", ProactiveModelSetup.CAP >= fullBatch * 3 / 2)
+        assertTrue("写满的一批判定(按一个字一个半 token 算)也放得Down", ProactiveModelSetup.CAP >= fullBatch * 3 / 2)
     }
 
     @Test fun proactiveTargetIsNullWithoutAnyModel() {
         assertNull(store().proactiveTarget())
     }
 
-    // 目标和模型是同一次读配置得来的:给出的目标就是建模型用的那条配置
+    // 目标和Model是同一次读Configuring得来的:给出的目标就是建Model用的那条Configuring
     @Test fun proactiveTargetedModelIsBuiltFromTheTargetItNames() {
         val s = store()
         assertNull(s.proactiveTargeted(ProactiveCall.Triage))
@@ -2036,7 +2036,7 @@ class ProviderStoreTest {
         assertNull(s.geminiDeveloperApiKey())
     }
 
-    /** 设置页存的是「第一把, 第二把」这种逗号加空格的写法,粘贴进来的也可能是换行:借出来的都只是一把。 */
+    /** Settings页存的是「第一把, 第二把」这种逗号加空格的写法,Paste进来的也可能是Use行:借出来的都只是一把。 */
     @Test fun geminiDeveloperApiKeyTakesOneKeyFromAMultiKeyProvider() {
         val s = store()
         val gem = s.connect(
@@ -2070,7 +2070,7 @@ class ProviderStoreTest {
 
         val gemNoKey = s.connect(
             "Gemini Empty", ProviderConfig.Kind.Gemini, "https://generativelanguage.googleapis.com",
-            "", listOf(ListedModel("gemini-2.5-flash")),
+            " ", listOf(ListedModel("gemini-2.5-flash")),
         )
         assertTrue(s.use(ModelRole.Main, gemNoKey.id, "gemini-2.5-flash", none))
         assertEquals(GroundingStatus(available = false, providerName = "Gemini Empty"), s.groundingStatus())
@@ -2114,7 +2114,7 @@ class ProviderStoreTest {
             assertTrue(s.use(ModelRole.Main, p.id, "gemini-2.5-flash", none))
             server.enqueue(
                 MockResponse().setHeader("Content-Type", "application/json").setBody(
-                    """{"candidates":[{"content":{"parts":[{"text":"Sunny in Tokyo."}]},"groundingMetadata":{"groundingChunks":[{"web":{"uri":"https://example.com/wx","title":"Tokyo Weather"}}],"groundingSupports":[{"segment":{"text":"Sunny in Tokyo."},"groundingChunkIndices":[0]}]}}]}""",
+                    " ""{"candidates":[{"content":{"parts":[{"text":"Sunny in Tokyo."}]},"groundingMetadata":{"groundingChunks":[{"web":{"uri":"https://example.com/wx","title":"Tokyo Weather"}}],"groundingSupports":[{"segment":{"text":"Sunny in Tokyo."},"groundingChunkIndices":[0]}]}}]}" "",
                 ),
             )
             val result = s.googleGroundingSearch(ModelSession.of("conv-g"))!!.search("tokyo weather", 3)

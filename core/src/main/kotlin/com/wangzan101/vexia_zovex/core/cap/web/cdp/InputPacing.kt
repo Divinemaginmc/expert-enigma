@@ -10,15 +10,15 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.Pace
 import kotlin.random.Random
 
 /**
- * DevTools 鼠标键盘的节奏:鼠标沿一小段弧线移过去再按、按住一会儿再抬、键与键之间有长短不一的间隔、滚轮一格一格地转。
- * 所有时长与幅度都有上下限([Limits]),一次动作的总时长因此有界。[Instant] 不加任何停顿和中间点
- * (事件序列与不加节奏时一样,测试和不需要节奏的调用方用它)。
+ * DevTools 鼠标键盘的节奏:鼠标沿一Small段弧线移过去再按", "按住一会儿再抬", "键与键之间有长短不一的Interval", "滚轮一格一格地转。
+ * 所有时长与幅度都有UpDown限([Limits]),一次动作的总时长因此有界。[Instant] 不加任何停顿和Medium间点
+ * (事件序列与不加节奏时一样,Test和不需要节奏的Calls方用它)。
  */
 class InputPacing(private val random: Random?, val limits: Limits = Limits()) {
     /**
-     * 上下限。时长单位毫秒,距离单位 CSS 像素。
-     * [approachPx]:不知道指针在哪时,从目标多远处移过来;[bowFraction] / [maxBowPx]:轨迹偏离直线的最大幅度(相对距离 / 绝对);
-     * [maxKeyedChars]:超过这么长的文字整段交给输入框(像粘贴),不再逐键敲。
+     * UpDown限。时长单位毫秒,距离单位 CSS 像素。
+     * [approachPx]:不知道指针在哪时,从目标多远处移过来;[bowFraction] / [maxBowPx]:轨迹偏离直线的最Large幅度(相对距离 / 绝对);
+     * [maxKeyedChars]:超过这么长的Text整段交给Input框(像Paste),不再逐键敲。
      */
     data class Limits(
         val moveSteps: IntRange = 4..9,
@@ -50,7 +50,7 @@ class InputPacing(private val random: Random?, val limits: Limits = Limits()) {
 
     private fun pick(r: LongRange): Long = random?.let { Pace.pick(it, r) } ?: 0L
 
-    /** 不知道指针在哪时的起点:目标周围 [Limits.approachPx] 远的某处(坐标不小于 0)。[Instant] 时就是目标本身。 */
+    /** 不知道指针在哪时的起点:目标周围 [Limits.approachPx] 远的某处(坐标不Small于 0)。[Instant] 时就是目标本身。 */
     fun origin(x: Double, y: Double): Pair<Double, Double> {
         val r = random ?: return x to y
         val dist = Pace.pick(r, limits.approachPx).toDouble()
@@ -59,8 +59,8 @@ class InputPacing(private val random: Random?, val limits: Limits = Limits()) {
     }
 
     /**
-     * 从 [from] 到 [to] 的中间点(不含起点,最后一个正好是终点):二次贝塞尔弧线,两头慢中间快。
-     * [Instant] 或距离不到 3 像素时只有终点。
+     * 从 [from] 到 [to] 的Medium间点(不含起点,Last一个正OK是终点):二次贝塞尔弧线,两头慢Medium间Fast。
+     * [Instant] or距离不到 3 像素时只有终点。
      */
     fun path(from: Pair<Double, Double>, to: Pair<Double, Double>): List<Pair<Double, Double>> {
         val r = random ?: return listOf(to)
@@ -74,8 +74,8 @@ class InputPacing(private val random: Random?, val limits: Limits = Limits()) {
     }
 
     /**
-     * 把滚动距离 [distance](正为向下)分成一格一格的滚轮增量,合起来正好是 [distance]:每格 [Limits.wheelNotchPx],
-     * 最后一格是余下的零头;格数超过 [Limits.maxNotches] 时改为 [Limits.maxNotches] 格均分(每格大一些,总时长因此有界)。
+     * 把Scroll距离 [distance](正为向Down)分成一格一格的滚轮增量,合起来正OK是 [distance]:每格 [Limits.wheelNotchPx],
+     * Last一格是余Down的零头;格数超过 [Limits.maxNotches] 时Change为 [Limits.maxNotches] 格均分(每格Large一些,总时长因此有界)。
      * [Instant] 时一次滚完。0 为空表。
      */
     fun notches(distance: Double): List<Double> {
@@ -89,10 +89,10 @@ class InputPacing(private val random: Random?, val limits: Limits = Limits()) {
     }
 
     companion object {
-        /** 不加停顿、不加中间点。 */
+        /** 不加停顿", "不加Medium间点。 */
         val Instant = InputPacing(null)
 
-        /** 像人手的节奏;[random] 可换成固定种子(测试)。 */
+        /** Human-like手的节奏;[random] 可Use成固定种子(Test)。 */
         fun human(random: Random = Random.Default, limits: Limits = Limits()) = InputPacing(random, limits)
     }
 }

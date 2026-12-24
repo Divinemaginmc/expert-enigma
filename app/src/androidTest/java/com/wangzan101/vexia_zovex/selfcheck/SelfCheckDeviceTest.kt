@@ -30,9 +30,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机:把兼容性自检完整跑一遍,和设置里点「开始自检」走的是同一个 [AndroidSelfCheck]。
- * 要内置助手在运行、Vexia Zovex 的无障碍开着;报告打在 logcat(标签 VexiaZovexSelfCheck)。默认只要求跑完、每项都有结论;
- * 带 `-e selfcheck.strict true` 时还要求没有一项失败。
+ * 真机:把Compatibility self-check完整跑一遍,和Settings里点「Start」走的是同一个 [AndroidSelfCheck]。
+ * 要Built-in helper在运行", "Vexia Zovex 的None障碍开着;Report打在 logcat(标签 VexiaZovexSelfCheck)。Default只要求跑完", "每项都有Conclusion;
+ * 带 `-e selfcheck.strict true` 时还要求None一项Error。
  */
 @RunWith(AndroidJUnit4::class)
 class SelfCheckDeviceTest {
@@ -41,7 +41,7 @@ class SelfCheckDeviceTest {
 
     @Test
     fun wholeSelfCheckCompletes() = runBlocking<Unit> {
-        // 和别的真机测试一样先占住共用的助手连接、促使无障碍重绑(启动测试时系统会强停 App)
+        // 和别的真机Test一样先占住共用的助手Connection", "促使None障碍重绑(启动Test时系统会强停 App)
         DeviceSupport.shell()
         DeviceSupport.service()
         val monitor = SystemStatusMonitor(context, PhoneServices.of(context).shellControl)
@@ -56,7 +56,7 @@ class SelfCheckDeviceTest {
         if (strict) assertTrue(report, s.results.none { it.status == CheckStatus.Fail })
     }
 
-    /** 显式带 -e selfcheck.screenOff true 在无安全锁的测试机运行。只在原先亮屏时恢复亮屏。 */
+    /** 显式带 -e selfcheck.screenOff true 在None安全锁的Test机运行。只在原先亮屏时Restore亮屏。 */
     @Test fun screenOffWithoutCredentialReachesHelper() = runBlocking<Unit> {
         assumeTrue(InstrumentationRegistry.getArguments().getString("selfcheck.screenOff") == "true")
         assumeTrue(!context.getSystemService(KeyguardManager::class.java).isDeviceSecure)
@@ -82,14 +82,14 @@ class SelfCheckDeviceTest {
             assertEquals(CheckStatus.Pass, stages[R.string.selfcheck_check_display])
             assertEquals(CheckStatus.Pass, stages[R.string.selfcheck_check_reading])
             assertEquals(CheckStatus.Pass, stages[R.string.selfcheck_screen_off_capture])
-            assertTrue("创建虚拟屏不应被当作主屏亮起", !interrupted)
+            assertTrue("创建Virtual display不应被当作主屏亮起", !interrupted)
             assertTrue(!MainScreen(context).on)
         } finally {
             if (wasOn) DeviceSupport.sh("input keyevent KEYCODE_WAKEUP")
         }
     }
 
-    /** 普通任务与自检走同一条建屏路径。任务还没结束时亮屏,焦点也必须回到主屏。 */
+    /** 普通任务与自检走同一条建屏路径。任务还没Until时亮屏,焦点也必须回到主屏。 */
     @Test fun taskDisplayRemainsReadableWithoutHoldingFocusAfterWake() = runBlocking<Unit> {
         assumeTrue(InstrumentationRegistry.getArguments().getString("selfcheck.screenOff") == "true")
         assumeTrue(Build.VERSION.SDK_INT >= 36)
@@ -116,7 +116,7 @@ class SelfCheckDeviceTest {
             assertTrue(!(context.applicationContext as VexiaZovexApp).foreground.visible.value)
             assertTrue(!main.on)
             DeviceSupport.sh("input keyevent KEYCODE_WAKEUP")
-            // DisplayManager 移除显示屏后,WindowManager 还要完成焦点切换。
+            // DisplayManager RemoveShow屏后,WindowManager 还要Done焦点切Use。
             assertEquals(true, DeviceSupport.pollUntil(5000) {
                 true.takeIf { main.on && !hasFocusDisplay() &&
                     DeviceSupport.mainScreenState(shell).startsWith("mTopFocusedDisplayId=0 ") }

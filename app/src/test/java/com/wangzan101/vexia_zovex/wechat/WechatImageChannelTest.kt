@@ -41,10 +41,10 @@ class WechatImageChannelTest {
         setEnabled(true)
     }
     private fun api(server: MockWebServer) = WechatApi(OkHttpClient(), "test", cdnBaseUrl = server.url("/cdn").toString())
-    private fun update(server: MockWebServer, owner: String = "owner", id: String = "1", caption: String = "") = """{
+    private fun update(server: MockWebServer, owner: String = "owner", id: String = "1", caption: String = " ") = " ""{
         "get_updates_buf":"next","msgs":[{"message_id":"$id","from_user_id":"$owner","message_type":1,"context_token":"ctx",
         "item_list":[{"type":1,"text_item":{"text":"$caption"}},{"type":2,"image_item":{"media":{"full_url":"${server.url("/picture")}"}}}]}]}
-    """
+    " ""
 
     @Test fun pictureOnlyMessageDownloadsIntoWorkspaceAndReplaysJournalWithoutDownloadingAgain() = runBlocking {
         MockWebServer().use { server ->
@@ -89,13 +89,13 @@ class WechatImageChannelTest {
             val inputs = mutableListOf<ChannelInput.Text>()
             val channel = WechatChannel(store(server), api, log = {}, imageFiles = files)
             channel.start(ChannelInputSink { inputs += it as ChannelInput.Text })
-            server.enqueue(json("""{"msgs":[{"message_id":1,"from_user_id":"owner","message_type":1,"item_list":[
-                {"type":1,"text_item":{"text":"看看这张图"},"ref_msg":{"message_item":{
-                    "type":2,"image_item":{"media":{"full_url":"${server.url("/picture")}"}}}}}]}]}"""))
+            server.enqueue(json(" ""{"msgs":[{"message_id":1,"from_user_id":"owner","message_type":1,"item_list":[
+                {"type":1,"text_item":{"text":"Take a look这张图"},"ref_msg":{"message_item":{
+                    "type":2,"image_item":{"media":{"full_url":"${server.url("/picture")}"}}}}}]}]}" ""))
             server.enqueue(MockResponse().setBody(okio.Buffer().write(png)))
             channel.pollOnce()
             val message = AttachmentLines.parse(inputs.single().text)
-            assertEquals("看看这张图", message.words)
+            assertEquals("Take a look这张图", message.words)
             assertEquals(1, message.files.size)
             val file = File(workspace, message.files.single().first.removePrefix("/workspace/"))
             assertArrayEquals(png, file.readBytes())
@@ -122,7 +122,7 @@ class WechatImageChannelTest {
             // Neither a client id nor an adjacent image is a substitute for the server's original id.
             val idA = "18446744073709551615"
             val first = start(store(server, dir))
-            server.enqueue(json(update(server).replace("\"message_id\":\"1\",", "")
+            server.enqueue(json(update(server).replace("\"message_id\":\"1\",", " ")
                 .replace("\"type\":2", "\"type\":2,\"msg_id\":$idA")))
             server.enqueue(MockResponse().setBody(okio.Buffer().write(png)))
             first.pollOnce()
@@ -132,9 +132,9 @@ class WechatImageChannelTest {
             first.pollOnce()
 
             val afterRestart = start(WechatStore(dir, cipher))
-            fun quote(id: String, reference: String) = json("""{"msgs":[{"message_id":"$id","from_user_id":"owner",
-                "message_type":1,"item_list":[{"type":1,"text_item":{"text":"read the card"},"ref_msg":$reference}]}]}""")
-            server.enqueue(quote("quote-a", """{"svr_id":$idA,"message_item":{"msg_id":"B"},"title":"image"}"""))
+            fun quote(id: String, reference: String) = json(" ""{"msgs":[{"message_id":"$id","from_user_id":"owner",
+                "message_type":1,"item_list":[{"type":1,"text_item":{"text":"read the card"},"ref_msg":$reference}]}]}" "")
+            server.enqueue(quote("quote-a", " ""{"svr_id":$idA,"message_item":{"msg_id":"B"},"title":"image"}" ""))
             afterRestart.pollOnce()
             val firstPath = AttachmentLines.parse(inputs.first().text).files.single().first
             val quoted = AttachmentLines.parse(inputs.last().text)
@@ -145,15 +145,15 @@ class WechatImageChannelTest {
             assertEquals(2, File(workspace, "inbox").listFiles()!!.size)
 
             // Android WeChat sent item type 0 and the original top-level message id inside the quoted item.
-            server.enqueue(quote("android", """{"message_item":{"type":0,"msg_id":$idA}}"""))
+            server.enqueue(quote("android", " ""{"message_item":{"type":0,"msg_id":$idA}}" ""))
             afterRestart.pollOnce()
             assertEquals(firstPath, AttachmentLines.parse(inputs.last().text).files.single().first)
 
             // Even a same-size replacement must not be delivered as the original.
             original.writeBytes(png.clone().also { it[it.lastIndex] = 0 })
-            server.enqueue(quote("changed", """{"message_item":{"type":2,"msg_id":"$idA"}}"""))
+            server.enqueue(quote("changed", " ""{"message_item":{"type":2,"msg_id":"$idA"}}" ""))
             afterRestart.pollOnce()
-            server.enqueue(quote("unknown", """{"svr_id":"absent"}"""))
+            server.enqueue(quote("unknown", " ""{"svr_id":"absent"}" ""))
             afterRestart.pollOnce()
             assertEquals(4, inputs.size)
             assertEquals(2, failures.size)
@@ -168,16 +168,16 @@ class WechatImageChannelTest {
             val failures = mutableListOf<Delivery.Notice>()
             val files = fakeFiles(receive = { _, _ -> throw IOException("unreadable") })
             val channel = WechatChannel(store, api(server), log = {}, imageFiles = files,
-                imageFailureText = { "请重新发送图片" }, reportImageFailure = { _, notice ->
+                imageFailureText = { "请重NewSendImages" }, reportImageFailure = { _, notice ->
                     assertTrue(store.pending().single().noticeOnly)
                     failures += notice
                 })
             channel.start(ChannelInputSink { fail("The caption must not execute without its picture") })
             repeat(2) {
-                server.enqueue(json(update(server, caption = "按图操作")))
+                server.enqueue(json(update(server, caption = "按图Actions")))
                 channel.pollOnce()
             }
-            assertEquals(listOf("请重新发送图片"), failures.map { it.text })
+            assertEquals(listOf("请重NewSendImages"), failures.map { it.text })
             assertTrue(store.pending().isEmpty())
             assertEquals("next", store.cursor())
         }
@@ -190,8 +190,8 @@ class WechatImageChannelTest {
             val failures = mutableListOf<Delivery.Notice>()
             val channel = WechatChannel(store, api(server), log = {}, reportImageFailure = { _, notice -> failures += notice })
             channel.start(ChannelInputSink { fail("The quoted attachment must not execute as a task") })
-            server.enqueue(json("""{"get_updates_buf":"next","msgs":[{"message_id":"quoted-file","from_user_id":"owner",
-                "message_type":1,"item_list":[{"type":1,"text_item":{"text":"总结一下"},"ref_msg":{"message_item":{"type":3}}}]}]}"""))
+            server.enqueue(json(" ""{"get_updates_buf":"next","msgs":[{"message_id":"quoted-file","from_user_id":"owner",
+                "message_type":1,"item_list":[{"type":1,"text_item":{"text":"总结一Down"},"ref_msg":{"message_item":{"type":3}}}]}]}" ""))
 
             channel.pollOnce()
 
@@ -229,18 +229,18 @@ class WechatImageChannelTest {
             val peer = store.peer("owner")
             store.rememberContext("owner", "ctx")
             val channel = WechatChannel(store, api(server), log = {}, imageFiles = fakeFiles())
-            server.enqueue(json("""{"upload_full_url":"${server.url("/cdn/upload")}"}"""))
+            server.enqueue(json(" ""{"upload_full_url":"${server.url("/cdn/upload")}"}" ""))
             server.enqueue(MockResponse().setHeader("x-encrypted-param", "download-reference"))
-            server.enqueue(json("""{"ret":0}"""))
+            server.enqueue(json(" ""{"ret":0}" ""))
             assertEquals(SendOutcome.Delivered, channel.send(peer,
                 Delivery.Image("result:1:image:0", peer.threadId, "content://media/external/downloads/1", "shot.png", png.size.toLong())))
             assertEquals("/ilink/bot/getuploadurl", server.takeRequest().path)
             assertNull(server.takeRequest().getHeader("Authorization"))
             val sent = server.takeRequest().body.readUtf8()
-            assertTrue(sent.contains("\"image_item\""))
-            assertTrue(sent.contains("\"context_token\":\"ctx\""))
-            assertTrue(sent.contains("\"client_id\":\"result:1:image:0\""))
-            assertFalse(sent.contains("\"text_item\""))
+            assertTrue(sent.contains("\"image_item\" "))
+            assertTrue(sent.contains("\"context_token\":\"ctx\" "))
+            assertTrue(sent.contains("\"client_id\":\"result:1:image:0\" "))
+            assertFalse(sent.contains("\"text_item\" "))
         }
     }
 
@@ -252,7 +252,7 @@ class WechatImageChannelTest {
             store.rememberContext("owner", "private-context")
             val channel = WechatChannel(store, api(server), log = {}, imageFiles = fakeFiles())
             channel.start(ChannelInputSink { fail("Group message must not enter a private task") })
-            server.enqueue(json(update(server).replace("\"context_token\":\"ctx\"", "\"group_id\":\"group\",\"context_token\":\"group-context\"")))
+            server.enqueue(json(update(server).replace("\"context_token\":\"ctx\" ", "\"group_id\":\"group\",\"context_token\":\"group-context\" ")))
             channel.pollOnce()
             assertEquals("private-context", store.contextToken("owner"))
             val oldAccount = store.account()!!
@@ -270,9 +270,9 @@ class WechatImageChannelTest {
             val peer = store.peer("owner")
             val channel = WechatChannel(store, api(server), log = {}, imageFiles = fakeFiles())
             val image = Delivery.Image("result:1:image:0", peer.threadId, "content://media/external/downloads/1", "shot.png", png.size.toLong())
-            server.enqueue(json("""{"ret":-1,"errmsg":"no upload"}"""))
+            server.enqueue(json(" ""{"ret":-1,"errmsg":"no upload"}" ""))
             assertEquals(SendOutcome.Failed, channel.send(peer, image))
-            server.enqueue(json("""{"upload_full_url":"${server.url("/cdn/upload")}"}"""))
+            server.enqueue(json(" ""{"upload_full_url":"${server.url("/cdn/upload")}"}" ""))
             server.enqueue(MockResponse().setHeader("x-encrypted-param", "reference"))
             server.enqueue(MockResponse().setResponseCode(500))
             assertEquals(SendOutcome.Uncertain, channel.send(peer, image))
@@ -285,7 +285,7 @@ class WechatImageChannelTest {
             val store = store(server)
             val peer = store.peer("owner")
             val channel = WechatChannel(store, api(server), log = {}, imageFiles = fakeFiles())
-            server.enqueue(json("""{"upload_full_url":"${server.url("/cdn/upload")}"}"""))
+            server.enqueue(json(" ""{"upload_full_url":"${server.url("/cdn/upload")}"}" ""))
             server.enqueue(MockResponse().setHeader("x-encrypted-param", "reference").setHeadersDelay(300, TimeUnit.MILLISECONDS))
             val outcome = CompletableDeferred<SendOutcome>()
             val job = launch(Dispatchers.Default) { outcome.complete(channel.send(peer,

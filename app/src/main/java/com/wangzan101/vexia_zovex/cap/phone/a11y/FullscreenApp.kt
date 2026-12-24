@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.cap.phone.a11y
 
-/** 前台 App 窗口在屏上的范围(像素)。 */
+/** 前台 App 窗口在屏Up的范围(像素)。 */
 data class AppBounds(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
 /** Fullscreen means a main-display app covers the screen with the status bar hidden.

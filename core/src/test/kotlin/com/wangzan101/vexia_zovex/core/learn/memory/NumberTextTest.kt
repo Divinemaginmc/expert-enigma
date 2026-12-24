@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.core.learn.memory
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 记忆校验与技能脱敏共用的数字归一化:不同语言写出的十进制数字必须落到同一串 ASCII。 */
+/** Memory校验与Skills脱敏共用的数字归一化:不同Language写出的十进制数字必须落到同一串 ASCII。 */
 class NumberTextTest {
     @Test fun separatesAndCollapsesAsciiDigits() {
         assertEquals("13800138000", NumberText.collapse("138 0013 8000"))
@@ -27,7 +27,7 @@ class NumberTextTest {
 
     @Test fun shortGroupsAndPlainTextStayAsTheyAre() {
         assertEquals("1 2", NumberText.collapse("1 2"))
-        assertEquals("验证码 ab12", NumberText.collapse("验证码 ab12"))
-        assertEquals("", NumberText.collapse(""))
+        assertEquals("CAPTCHA ab12", NumberText.collapse("CAPTCHA ab12"))
+        assertEquals(" ", NumberText.collapse(" "))
     }
 }

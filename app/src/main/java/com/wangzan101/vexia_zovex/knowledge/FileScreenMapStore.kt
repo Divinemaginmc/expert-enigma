@@ -8,8 +8,8 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 /**
- * 屏图落盘：`<dir>/knowledge/apps/<app>/screens.json`。原子写（临时文件 + ATOMIC_MOVE，旧文件在新文件就位前一直完好），
- * 读失败/损坏返回 null 不抛（先例 [com.wangzan101.vexia_zovex.knowledge.FileRouteStore]）。全进程一把锁。
+ * 屏图落盘：`<dir>/knowledge/apps/<app>/screens.json`。原子写（临时Files + ATOMIC_MOVE，旧Files在NewFiles就位前一直完OK），
+ * 读Error/损坏Back null 不抛（先例 [com.wangzan101.vexia_zovex.knowledge.FileRouteStore]）。全进程一把锁。
  */
 class FileScreenMapStore(dir: File) : ScreenMapStore {
     private val root = File(dir, "knowledge/apps")

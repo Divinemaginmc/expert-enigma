@@ -56,19 +56,19 @@ class McpConnectorStateTest {
         override suspend fun run(workspace: String, argv: List<String>, cwd: String?, timeoutMs: Long, onProgress: (String) -> Unit): CommandResult {
             runs += argv
             return when (argv.firstOrNull()) {
-                "test" -> CommandResult(if ("$workspace|${argv.last()}" in markers) 0 else 1, false, false, 1, "", 0, network)
-                "touch" -> { markers += "$workspace|${argv.last()}"; CommandResult(0, false, false, 1, "", 0, network) }
-                "mkdir", "rm" -> CommandResult(0, false, false, 1, "", 0, network)
-                else -> CommandResult(0, false, false, 10, "", 0, network)
+                "test" -> CommandResult(if ("$workspace|${argv.last()}" in markers) 0 else 1, false, false, 1, " ", 0, network)
+                "touch" -> { markers += "$workspace|${argv.last()}"; CommandResult(0, false, false, 1, " ", 0, network) }
+                "mkdir", "rm" -> CommandResult(0, false, false, 1, " ", 0, network)
+                else -> CommandResult(0, false, false, 10, " ", 0, network)
             }
         }
         override fun hostPath(workspace: String, sandboxPath: String, forWrite: Boolean): java.io.File? = null
         override val files = WorkspaceFileGate(NioFdSys)
         override fun hostRoot(workspace: String, normalized: String, forWrite: Boolean): Pair<java.io.File, String>? = null
-        override suspend fun share(file: java.io.File, name: String, download: Boolean): String = ""
+        override suspend fun share(file: java.io.File, name: String, download: Boolean): String = " "
         override fun freeBytes(): Long = 1L shl 30
         override fun workspaceBytes(workspace: String): Long = 0
-        override fun saveOutput(workspace: String, text: String): String = ""
+        override fun saveOutput(workspace: String, text: String): String = " "
         override fun scriptManifest(skillPath: String): List<ScriptEntry> = emptyList()
     }
 
@@ -167,7 +167,7 @@ class McpConnectorStateTest {
         val connector = McpConnectorState(store, cat, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         connector.openPreset("acme")
         connector.updateField("tenant", "north")
-        // 返回目录(不 reset 连接器)后重新打开同一预设:非秘密草稿还在,连接状态复位。
+        // BackDirectory(不 reset Connection器)后Open again同一预设:非秘密草稿还在,ConnectionStatus复位。
         connector.openPreset("acme")
         val form = connector.stage.value as McpConnectStage.Form
         assertEquals(mapOf("tenant" to "north"), form.values)
@@ -182,7 +182,7 @@ class McpConnectorStateTest {
         connector.openPreset("acme")
         connector.updateField("tenant", "north")
         connector.updateField("token", "bearer-secret")
-        // 返回目录后重开同一预设:非秘密草稿保留,秘密草稿丢弃(不再残留显示)。
+        // BackDirectory后重开同一预设:非秘密草稿保留,秘密草稿丢弃(不再残留Show)。
         connector.openPreset("acme")
         val form = connector.stage.value as McpConnectStage.Form
         assertEquals(mapOf("tenant" to "north"), form.values)
@@ -197,12 +197,12 @@ class McpConnectorStateTest {
         store.add(config)
         store.setSecret(config.id, "token", "old-secret")
 
-        // 非空替换;空值保留;未声明的字段被忽略。
+        // 非空替Use;空Value保留;未声明的字段被Ignore。
         connector.replaceSecrets(config, mapOf("token" to "new-secret", "nope" to "x"))
         assertEquals("new-secret", store.secret(config.id, "token"))
         assertNull(store.secret(config.id, "nope"))
 
-        connector.replaceSecrets(config, mapOf("token" to ""))
+        connector.replaceSecrets(config, mapOf("token" to " "))
         assertEquals("new-secret", store.secret(config.id, "token"))
     }
 
@@ -245,13 +245,13 @@ class McpConnectorStateTest {
         connector.openPreset("fs")
         assertTrue((connector.stage.value as McpConnectStage.Form).needsPackageConsent)
 
-        // 未确认:不发起连接,也不触发任何安装。
+        // 未确认:不发起Connection,也不触发任何安装。
         connector.connect()
         assertFalse(store.packageAccepted(spec))
         assertTrue(port.runs.none { it.firstOrNull() == "npm" })
         assertFalse((connector.stage.value as McpConnectStage.Form).connecting)
 
-        // 确认后:接受包并继续连接,成功。
+        // 确认后:接受Package并ResumeConnection,OK。
         connector.confirmPackage()
         connector.inFlight?.join()
         assertTrue(store.packageAccepted(spec))

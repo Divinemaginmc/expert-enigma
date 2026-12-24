@@ -36,7 +36,7 @@ class LazyWebPortTest {
         override suspend fun listApps(): List<Pair<String, String>> = emptyList()
         override suspend fun navigate(url: String, newTab: Boolean): NavResult {
             calls += "navigate $url"
-            return NavResult(TabInfo("t1", url, "", true), true, 200, newTab, null)
+            return NavResult(TabInfo("t1", url, " ", true), true, 200, newTab, null)
         }
         override suspend fun readPage(maxChars: Int, offset: Int, scrollLazy: Boolean) = PageText("u", "t", "正文", emptyList(), emptyList(), false, null)
         override suspend fun evaluate(script: String, timeoutMs: Long, args: kotlinx.serialization.json.JsonObject?): EvalJs = EvalJs.Ok("1", false)
@@ -54,11 +54,11 @@ class LazyWebPortTest {
 
     @Test
     fun nothingIsBuiltUntilTheFirstNavigation() = runTest {
-        // 手机任务也会碰到的读法:不建
+        // Phone任务也会碰到的读法:不建
         assertTrue(lazy.tabs().isEmpty())
-        // 下载还没接入:不论建没建都说不可用
+        // Download还没接入:不论建没建都SpeakUnavailable
         assertTrue(runCatching { lazy.downloads() }.exceptionOrNull() is UnsupportedOperationException)
-        assertEquals("", lazy.readPage(100, 0, true).text)
+        assertEquals(" ", lazy.readPage(100, 0, true).text)
         assertEquals("no_tab_open", (lazy.evaluate("1", 5_000) as EvalJs.Failed).error)
         assertEquals(ActionResult.Failed("no_tab_open"), lazy.tapXY(1, 1))
         assertFalse(lazy.snapshot().hasWindow)
@@ -69,7 +69,7 @@ class LazyWebPortTest {
         lazy.navigate("https://a.example.com/", false)
         assertEquals(1, made)
         assertTrue(lazy.created)
-        // 建好之后全部转给它
+        // 建OK之后All转给它
         assertEquals("a.example.com", lazy.snapshot().packageName)
         assertEquals(1, lazy.tabs().size)
         assertEquals(listOf("navigate https://a.example.com/", "snapshot"), fake.calls)
@@ -102,7 +102,7 @@ class LazyWebPortTest {
         assertEquals("no_tab_open", (lazy.pressCombo(combo) as ActionResult.Failed).reason)
         assertEquals(0, made)
         lazy.navigate("https://a.example.com/", false)
-        // 建好后交给端口;端口没实现的按默认报 devtools_unavailable
+        // 建OK后交给Port;Port没实现的按Default报 devtools_unavailable
         assertEquals("devtools_unavailable", (lazy.hover(at) as ActionResult.Failed).reason)
         assertEquals("devtools_unavailable", (lazy.drag(at, at, 3) as ActionResult.Failed).reason)
         assertEquals("devtools_unavailable", (lazy.selectOption("@e1", "wt1-1", "x") as ActionResult.Failed).reason)

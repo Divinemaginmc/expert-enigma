@@ -20,7 +20,7 @@ import com.wangzan101.vexia_zovex.task.TaskService.Companion.nextResultId
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.notifyDelivery
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.start
 
-// 任务服务:并发名额、追问排队与渠道回执
+// 任务Server:并发名额", "追问Queue与渠道回执
 internal fun TaskService.localDeliveryChannel() = LocalChannel { _, delivery ->
     if (delivery is Delivery.Ask) {
         center.byConversation(delivery.threadId)?.let(::refreshNotifications)
@@ -35,8 +35,8 @@ internal fun TaskService.localDeliveryChannel() = LocalChannel { _, delivery ->
 }
 
 /**
- * 任务办完时自己发不发「任务完成」通知:运行 [runKey] 以 [end] 收尾、有前台此刻正跟着它并会把这个结局说出来
- * ([deskReportsEnding])时不发,前台那一条就是唯一的声音;进程没了以后补送的([Delivery.Result.restored])、
+ * 任务办完时自己发不发「Task done」Notifications:运行 [runKey] 以 [end] 收尾", "有前台此刻正跟着它并会把这个结局Speak出来
+ * ([deskReportsEnding])时不发,前台那一条就是唯一的Sound;进程没了以后补送的([Delivery.Result.restored])", "
  * 找不到是哪次运行的,和其余情况一样照旧自己发。
  */
 internal fun ownResultNotice(
@@ -47,50 +47,50 @@ internal fun ownResultNotice(
 ): Boolean = delivery.restored || runKey == null || !deskReportsEnding(runKey, end)
 
 /**
- * 任务总数上限:宽的常量(见 [TaskCapacity]),同时操作手机的任务数由 [seatLimit] 管。
- * 每次决定开始还是排队时发布到 [TaskCenterState.parallelLimit](它一建好就是同一个数),前台按同一个数预判。
+ * 任务总数Up限:宽的常量(见 [TaskCapacity]),同时ActionsPhone的任务数由 [seatLimit] 管。
+ * 每次决定From还是Queue时发布到 [TaskCenterState.parallelLimit](它一建OK就是同一个数),前台按同一个数预判。
  */
 internal fun TaskService.limit(): ParallelLimit =
     ParallelLimit(TaskCapacity.max(lowRam), null).also { taskState._parallelLimit.value = it }
 
 /**
- * 手机座位数。在座位和登记处的锁里调用:只读内存里的设置和开服务时记下的 [TaskService.lowRam],
- * 不做阻塞读写、不拿别的锁。
+ * Phone座位数。在座位和登记处的锁里Calls:Read only内存里的Settings和开Server时Remember的 [TaskService.lowRam],
+ * 不做阻塞读写", "不拿别的锁。
  */
 internal fun TaskService.seatLimit(): ParallelLimit =
     ParallelCapability.detect(Build.VERSION.SDK_INT, lowRam, ParallelCapability.DEFAULT_MAX)
 
-/** 登记处里没人用的最小槽位;只在登记处的锁内调用。 */
+/** 登记处里没人用的最Small槽位;只在登记处的锁内Calls。 */
 internal fun TaskService.freeSlot(): Int {
     val used = center.runs().map { it.slot }.toSet()
     return generateSequence(0) { it + 1 }.first { it !in used }
 }
 
-/** 这个对话空着就当场开始;还有任务就留在持久队列里,它收尾时([onRunEnded])交出来。查与留在同一把锁里。 */
+/** 这个Conversations空着就当场From;还有任务就留在持久队列里,它收尾时([onRunEnded])交出来。查与留在同一把锁里。 */
 internal fun TaskService.deferMessage(threadId: String, text: String, messageId: String) {
     val item = QueuedFollowUp(messageId, threadId, text, System.currentTimeMillis(), QueuedSource.Fallback)
     if (center.deferOrStart(threadId, text, messageId, QueuedSource.Fallback)) startFollowUp(item)
     else keepForeground()
 }
 
-/** 用户明确选了「排队」:这个对话还有任务就写进持久队列;刚好空了就当场开始。 */
+/** User明确选了「Queue」:这个Conversations还有任务就写进持久队列;刚OK空了就当场From。 */
 internal fun TaskService.queueFollowUp(threadId: String, text: String, messageId: String, source: QueuedSource) {
     val item = QueuedFollowUp(messageId, threadId, text, System.currentTimeMillis(), source)
     if (center.deferOrStart(threadId, text, messageId, source)) {
-        // 这个对话刚空:不先入队,直接走 startNew;若这中间又来了任务,tryStart 会把它原子放回队列
+        // 这个Conversations刚空:不先入队,直接走 startNew;若这Medium间又来了任务,tryStart 会把它原子放回队列
         startFollowUp(item)
     } else {
         keepForeground()
     }
 }
 
-/** 取这个对话的下一件;只取一件,由 startNew 登记或放回。 */
+/** 取这个Conversations的Down一件;只取一件,由 startNew 登记or放回。 */
 internal fun TaskService.drainReady(conversationId: String?) {
     if (teachingBlocks()) return
     center.takeReady(conversationId).forEach(::startFollowUp)
 }
 
-/** 起动一件排队项;先确认已经写盘,起不来就放回队列,别停在 claim 状态。 */
+/** 起动一件Queue项;先确认已经写盘,起不来就放回队列,别停在 claim Status。 */
 internal fun TaskService.startFollowUp(item: QueuedFollowUp) {
     if (!center.persistFollowUp(item)) return
     runCatching {
@@ -107,8 +107,8 @@ internal fun TaskService.channelFor(peer: ChannelPeer): Channel = when (peer.cha
 }
 
 /**
- * 在渠道里建的计划到点时带着建它的渠道;那个渠道现在还认这个主人和对话才发回去,
- * 否则(解绑、换了主人)退回今天的做法:结果留在本机。
+ * 在渠道里建的计划到点时带着建它的渠道;那个渠道Now还认这个主人和Conversations才发回去,
+ * 否则(解绑", "Use了主人)退回Today的How-tos:结果留在本机。
  */
 internal fun TaskService.triggerChannelPeer(intent: android.content.Intent): ChannelPeer? {
     val id = intent.getStringExtra(TaskService.EXTRA_CHANNEL_ID) ?: return null
@@ -123,12 +123,12 @@ internal fun TaskService.acknowledgeChannel(peer: ChannelPeer?, messageId: Strin
 }
 
 /**
- * 每个新登记的任务只确认一次，不转发运行阶段。立即进入可靠送达账本并占住发送顺序，
- * 网络发送在后台进行；重复消息不会建任务，因此也不会再确认。
+ * 每个New登记的任务只确认一次，不转发运行阶段。立即进入可靠送达账本并占住Send顺序，
+ * 网络Send在Background进行；重复Messages不会建任务，因此也不会再确认。
  */
 internal fun TaskService.acceptChannel(run: TaskRun) {
     val peer = run.channelPeer ?: return
-    // 定时计划到点发回渠道的任务不是主人刚发的消息,不回「已收到」
+    // Scheduled计划到点发回渠道的任务不是主人刚发的Messages,不回「已收到」
     if (run.provenance.origin == com.wangzan101.vexia_zovex.core.run.RunOrigin.Trigger) return
     scope.launch(start = CoroutineStart.UNDISPATCHED) {
         outbox.deliver(channelFor(peer), peer,
@@ -136,7 +136,7 @@ internal fun TaskService.acceptChannel(run: TaskRun) {
     }
 }
 
-/** 排队中的任务被取消(已移出队伍):没开跑,直接记为已取消;排在它后面的下一件接着取。 */
+/** Queued的任务被Cancel(已移出队伍):没开跑,直接记为Cancelled;排在它后面的Down一件接着取。 */
 internal fun TaskService.cancelQueued(run: TaskRun) {
     run.handoffUnconsumed(cancelled = true)
     run.mcpExternalId?.let { (application as com.wangzan101.vexia_zovex.VexiaZovexApp).remoteTasks.ended(it, TaskState.Cancelled, run.steers.value, run.runId.value, run.sharedFiles.value) }
@@ -153,8 +153,8 @@ internal fun TaskService.cancelQueued(run: TaskRun) {
 }
 
 /**
- * 排队中被取消的渠道任务补一条「已停止」:登记时发过「正在思考」占位,占位按任务记、只在结果和提问送达时删,
- * 排队中被取消的不走收尾那一段,不补就一直留着。同登记确认一样尽力发,发不出去就算了;渠道已经删掉也不挡取消。
+ * Queued被Cancel的渠道任务补一条「Stopped」:登记时发过「Thinking」占位,占位按任务记", "只在结果和提问送达时删,
+ * Queued被Cancel的不走收尾那一段,不补就一直留着。同登记确认一样尽力发,发不出去就算了;渠道已经删掉也不挡Cancel。
  */
 internal fun TaskService.tellChannelCancelledWhileQueued(run: TaskRun) {
     val peer = run.channelPeer ?: return

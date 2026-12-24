@@ -16,7 +16,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.nio.file.Files
 
-/** 分支工作区只复制 `inbox/` 和生成的音频、图片、视频(`out/audio`、`out/images`、`out/video`)里的普通文件;符号链接、这些目录外的文件都不进去。纯 JVM,不依赖 Android。 */
+/** 分支Workspace只Copy `inbox/` 和Generate的Audio", "Images", "Video(`out/audio`", "`out/images`", "`out/video`)里的普通Files;符号链接", "这些Directory外的Files都不进去。纯 JVM,不依赖 Android。 */
 class ConversationBrancherTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -27,7 +27,7 @@ class ConversationBrancherTest {
         File(source, "inbox/a.txt").writeText("A")
         File(source, "inbox/nested/b.txt").writeText("BB")
         File(source, "out").mkdirs()
-        File(source, "out/result.txt").writeText("任务输出")
+        File(source, "out/result.txt").writeText("任务Output")
         File(source, "note.txt").writeText("inbox 外")
 
         assertEquals(BranchCopyResult(copied = 2), copyInboxTree(source, target, maxBytes = 1024))
@@ -81,7 +81,7 @@ class ConversationBrancherTest {
         val source = tmp.newFolder("source")
         val target = tmp.newFolder("target")
         File(source, "inbox").mkdirs()
-        File(source, "inbox/a.txt").writeText("新的")
+        File(source, "inbox/a.txt").writeText("New的")
         File(target, "inbox").mkdirs()
         File(target, "inbox/a.txt").writeText("旧的")
 
@@ -165,10 +165,10 @@ class ConversationBrancherTest {
             if (id == "c1" || id == "c2") sharedKey else WorkspaceKey.Conversation(id)
         }
 
-        // 同项目内分支共享同一目录:不做自拷贝
+        // 同Project内分支共享同一Directory:不做自拷贝
         assertNull(branchWorkspace.copyInbox("c1", "c2"))
 
-        // 跨工作区分支按各自解析结果复制到独立目录
+        // 跨Workspace分支按各自解析结果Copy到独立Directory
         assertEquals(BranchCopyResult(copied = 1), branchWorkspace.copyInbox("c1", "c-solo"))
         assertEquals("shared-content", File(dirs.workspace(WorkspaceKey.Conversation("c-solo")), "inbox/doc.txt").readText())
     }

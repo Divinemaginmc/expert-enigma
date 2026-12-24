@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.task
 
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.core.agent.FailKind
 import com.wangzan101.vexia_zovex.core.agent.RunOutcome
 import com.wangzan101.vexia_zovex.core.agent.TaskState
@@ -23,20 +23,20 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class AppKnowledgeWiringTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     @get:Rule val tmp = TemporaryFolder()
     private val knowledge = KnowledgeStore(KnowledgeStore.loadBundled())
-    private val facts = "- 首页顶部的搜索框进入搜索页,结果分商品和用户两个标签。"
+    private val facts = "- 首页顶部的Search框进入Search页,结果分商品和User两个标签。"
     private val more = "$facts\n- 「我的」页里的「我发布的」列出自己挂出的商品。"
-    private val unreviewed = TaskState.Succeeded("已查看", verified = false, reviewed = false)
+    private val unreviewed = TaskState.Succeeded("已View", verified = false, reviewed = false)
 
     private fun runEvents(trial: Boolean = false, steps: Int = 5): List<RunEvent> {
         val out = mutableListOf<RunEvent>(RunEvent.Observed(1, 1, "闲鱼首页", place = Place.app("com.taobao.idlefish")))
         listOf("phone_launch_app", "phone_tap", "phone_tap", "phone_scroll", "phone_tap").take(steps).forEachIndexed { i, name ->
-            out += RunEvent.ModelReply((i + 2).toLong(), i + 1, "", name,
-                if (i == 0) """{"package":"com.taobao.idlefish"}""" else """{"x":500,"y":500}""", null, null, null)
-            out += RunEvent.ToolResult((i + 20).toLong(), i + 1, name, """{"ok":true}""", true, null)
+            out += RunEvent.ModelReply((i + 2).toLong(), i + 1, " ", name,
+                if (i == 0) " ""{"package":"com.taobao.idlefish"}" "" else " ""{"x":500,"y":500}" "", null, null, null)
+            out += RunEvent.ToolResult((i + 20).toLong(), i + 1, name, " ""{"ok":true}" "", true, null)
         }
         if (trial) out += RunEvent.State(99, "knowledge_trial_used", "xianyu")
         out += RunEvent.TaskEnded(100, "succeeded", "done")
@@ -44,14 +44,14 @@ class AppKnowledgeWiringTest {
     }
 
     private fun aftermath(events: List<RunEvent>, end: TaskState = unreviewed, outcome: RunOutcome = RunOutcome.Done, origin: RunOrigin = RunOrigin.Ui) =
-        RunAftermath("c1", "r1", "查看闲鱼", end, emptyList(), emptyList(), emptyList(), emptySet(), knownTools(), { events },
+        RunAftermath("c1", "r1", "View闲鱼", end, emptyList(), emptyList(), emptyList(), emptySet(), knownTools(), { events },
             origin = origin, knowledge = knowledge, outcome = outcome)
 
     private var seq = 0
     private fun learning(files: AppKnowledgeFiles, model: TextModel, learn: Boolean = true) = RunLearning(MemorySwitches(learnSkills = learn), null, MapSkills(),
         GuideCatalog.loadBundled(), null, null, { "d${++seq}" }, appDrafter = AppKnowledgeDrafter(model), appDrafts = files)
 
-    /** 起草好直接进试用,不问用户、结果卡片上也不说;用它办成就转正式。 */
+    /** 起草OK直接进试用,不问User", "结果卡片Up也不Speak;用它办成就转正式。 */
     @Test fun draftGoesStraightToTrialThenDoneTrialVerifies() = runBlocking {
         val files = AppKnowledgeFiles(tmp.root)
         val learning = learning(files, TextModel(facts))
@@ -59,7 +59,7 @@ class AppKnowledgeWiringTest {
         assertEquals(AppKnowledgeStage.Trial, files.all().single().stage)
         assertTrue(notes.skillNotes.isEmpty())
         assertTrue(files.notes().getValue("xianyu").trial)
-        // 判下来办成、没跑核查:试用转正式
+        // 判Down来办成", "没跑Check:试用转正式
         learning.learn(aftermath(runEvents(trial = true, steps = 1)))
         assertEquals(AppKnowledgeStage.Verified, files.all().single().stage)
     }
@@ -71,7 +71,7 @@ class AppKnowledgeWiringTest {
         val first = files.all().single()
         assertTrue(first.lesson)
         assertEquals(AppKnowledgeStage.Trial, first.stage)
-        // 再来一次:对在用的那份起草修订,也直接试用
+        // 再来一次:对In use的那份起草修订,也直接试用
         learning(files, TextModel(more)).learn(aftermath(runEvents()))
         val revision = files.all().single { it.id != first.id }
         assertEquals(first.id, revision.revises)
@@ -79,8 +79,8 @@ class AppKnowledgeWiringTest {
     }
 
     /**
-     * 以前的版本把草稿留着等用户在技能页收下,那一页现在没有了。升级前留下的草稿在重新打开存储时照新规矩收下:
-     * 留着的话这个 App 的知识既不注入,又会挡住往后的起草(draftApps 见到待确认的就不再起草)。
+     * 以前的Versions把草稿留着等User在Skills页收Down,那一页NowNone了。升级前留Down的草稿在Open again存储时照New规矩收Down:
+     * 留着的话这个 App 的知识既不注入,又会挡住往后的起草(draftApps 见到Unknown的就不再起草)。
      */
     @Test fun draftsLeftByAnOlderVersionGoToTrialAndStopBlockingNewOnes() = runBlocking {
         val dir = tmp.newFolder()

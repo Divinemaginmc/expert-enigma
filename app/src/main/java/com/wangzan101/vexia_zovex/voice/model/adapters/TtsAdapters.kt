@@ -107,8 +107,8 @@ class OpenAiSpeechTtsAdapter(
 }
 
 /**
- * 请求里没带音色时,用 [voice]:一般是这个模型自己记着的那个(接入时填的)。自己部署的服务各有各的音色名,不带就被拒;
- * 用户在朗读页选过音色的,请求里带着,照用户选的。[voice] 为空时原样不动。
+ * 请求里没带Voice时,用 [voice]:一般是这个Model自己记着的那个(接入时填的)。自己部署的Server各有各的Voice名,Don’t send就被拒;
+ * User在Read aloud页选过Voice的,请求里带着,照User选的。[voice] 为空时原样不动。
  */
 internal fun withDefaultVoice(delegate: TtsModel, voice: String): TtsModel {
     val default = voice.trim()
@@ -129,7 +129,7 @@ internal fun withDefaultVoice(delegate: TtsModel, voice: String): TtsModel {
     }
 }
 
-/** OpenAI Realtime 朗读;地址按通话同一规则拼(没带 model 参数时补上本模型 id)。 */
+/** OpenAI Realtime Read aloud;Address按通话同一规则拼(没带 model 参数时补Up本Model id)。 */
 class OpenAiRealtimeSpeechTtsAdapter(
     private val http: OkHttpClient = ttsHttp,
 ) : TtsAdapter {
@@ -174,7 +174,7 @@ class GeminiTtsAdapter(
                 headers = model.providerHeaders,
             )
         }
-        // 这个协议的请求必须带音色。模型没记音色的(从对话账号接入的),用它音色表的第一个
+        // 这个协议的请求必须带Voice。Model没记Voice的(从ConversationsAccount接入的),用它Voice表的第一个
         val voice = binding.voice.ifBlank { VoiceVoices.tts(model.model).firstOrNull().orEmpty() }
         return categorized(withDefaultVoice(delegate, voice))
     }

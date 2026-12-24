@@ -23,8 +23,8 @@ class MemoryIndexTest {
 
     @Test fun singleRareTermWithoutKeywordNoHit() {
         // 只此一条有「以后」,但它不是检索词:不算相关
-        val index = MemoryIndex(distractors(20) + mem("用户以后都用支付宝付款", keywords = listOf("支付宝", "付款")))
-        assertTrue(index.search("以后再说吧", 8).isEmpty())
+        val index = MemoryIndex(distractors(20) + mem("User以后都用支付宝Pay", keywords = listOf("支付宝", "Pay")))
+        assertTrue(index.search("Later吧", 8).isEmpty())
         assertTrue(MemoryIndex(listOf(mem("外卖不要香菜"))).search("点外卖", 8).isEmpty())
     }
 
@@ -113,28 +113,28 @@ class MemoryIndexTest {
         assertEquals(listOf(strong), hits.map { it.first })
     }
 
-    // 用户主动查找:同一个词在好几条里都有,也要都能列出来(相关性召回只认独占的词,设置页搜索不能这样)
+    // User主动查找:同一个词在OK几条里都有,也要都能列出来(相关性召回只认独占的词,Settings页Search不能这样)
     @Test fun lookupFindsEveryItemContainingTheSharedWord() {
-        val home = mem("用户住在上海")
-        val food = mem("用户喜欢上海菜")
+        val home = mem("User住在Up海")
+        val food = mem("User喜欢Up海菜")
         val index = MemoryIndex(listOf(home, food))
-        assertTrue(index.search("上海", 8).isEmpty())
-        assertEquals(setOf(home, food), index.lookup("上海", 8).map { it.first }.toSet())
+        assertTrue(index.search("Up海", 8).isEmpty())
+        assertEquals(setOf(home, food), index.lookup("Up海", 8).map { it.first }.toSet())
     }
 
     @Test fun lookupMatchesKeywordsAndKeepsPendingOutByDefault() {
-        val keyworded = mem("用户喜欢本帮菜", keywords = listOf("上海"))
-        val pending = mem("点上海菜先看评价", kind = MemoryKind.procedure, status = MemoryStatus.pending)
+        val keyworded = mem("User喜欢本帮菜", keywords = listOf("Up海"))
+        val pending = mem("点Up海菜先看评价", kind = MemoryKind.procedure, status = MemoryStatus.pending)
         val index = MemoryIndex(distractors(10) + keyworded + pending)
-        assertEquals(listOf(keyworded), index.lookup("上海", 8).map { it.first })
-        assertEquals(setOf(keyworded, pending), index.lookup("上海", 8, includePending = true).map { it.first }.toSet())
+        assertEquals(listOf(keyworded), index.lookup("Up海", 8).map { it.first })
+        assertEquals(setOf(keyworded, pending), index.lookup("Up海", 8, includePending = true).map { it.first }.toSet())
     }
 
     @Test fun lookupNeedsEveryQueryWordAndKeepsCaseInsensitive() {
-        val target = mem("用户住在上海,不吃香菜")
+        val target = mem("User住在Up海,不吃香菜")
         val index = MemoryIndex(listOf(target) + distractors(10))
-        assertEquals(listOf(target), index.lookup("上海 香菜", 8).map { it.first })
-        assertTrue(index.lookup("上海 葱", 8).isEmpty())
+        assertEquals(listOf(target), index.lookup("Up海 香菜", 8).map { it.first })
+        assertTrue(index.lookup("Up海 葱", 8).isEmpty())
         val ride = mem("Use DiDi for rides")
         assertEquals(listOf(ride), MemoryIndex(listOf(ride)).lookup("didi", 8).map { it.first })
     }

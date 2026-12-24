@@ -21,23 +21,23 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * 开屏广告:App 刚打开那几秒里屏上的「跳过」按钮。打开 App 之后、把界面交给模型之前,本地认出来直接点掉,
- * 省一步模型调用和广告倒计时。只在刚打开的这段时间里看,别处的「跳过」(引导页、视频片头)不归它管。
+ * 开屏广告:App 刚Open那几秒里屏Up的「Skipped」按钮。Open app 之后", "把界面交给Model之前,本地认出来直接点掉,
+ * 省一步Model calls和广告倒计时。只在刚Open的这段Time里看,别处的「Skipped」(Steer页", "Video片头)不归它管。
  *
- * 找法(安卓通用,不分品牌):不读整棵树,让系统按字和控件 id 定向查([ScreenPort.skipScan]),只拿回命中的几个控件。
- * 认法:文字或描述是「跳过」「跳过 3」「3s 跳过」「Skip Ad」「关闭广告」一类;或者没文字、id 里带 skip 的小按钮。
- * 按钮得小(不到半屏宽、八分之一屏高),整页元素不多(开屏页就那么几个)。
- * 控件树里读不到(广告画在画布或网页里)、整页又几乎没东西时,用本机识字找同样的字,按位置点。
+ * 找法(安卓通用,不分品牌):不读整棵树,让系统按字和控件 id 定向查([ScreenPort.skipScan]),只拿回命Medium的几个控件。
+ * 认法:Textor描述是「Skipped」「Skipped 3」「3s Skipped」「Skip Ad」「Turn off广告」一类;or者没Text", "id 里带 skip 的Small按钮。
+ * 按钮得Small(不到半屏宽", "八分之一屏High),整页元素不多(开屏页就那么几个)。
+ * 控件树里读不到(广告画Drawing布orWeb里)", "整页又几乎没东西时,用本机识字找同样的字,按Location点。
  */
 object SplashAd {
-    /** 一个要点的「跳过」:像素坐标,[how] 是认出来的途径(tree / ocr)。 */
+    /** 一个要点的「Skipped」:像素坐标,[how] 是认出来的途径(tree / ocr)。 */
     data class Target(val x: Int, val y: Int, val label: String, val how: String)
 
-    private val SKIP_WORD = "(跳过|跳過|skip)"
+    private val SKIP_WORD = "(Skipped|跳過|skip)"
     private val COUNT = "(\\d{1,2}(s|秒|sec)?)"
     private val AD_WORD = "(广告|廣告|ads?)"
     private val SKIP_TEXT = Regex("^$COUNT?$SKIP_WORD$AD_WORD?$COUNT?$", RegexOption.IGNORE_CASE)
-    private val CLOSE_AD_TEXT = Regex("^$COUNT?(关闭|關閉|close)$AD_WORD$COUNT?$|^$COUNT(关闭|關閉|close)$", RegexOption.IGNORE_CASE)
+    private val CLOSE_AD_TEXT = Regex("^$COUNT?(Turn off|關閉|close)$AD_WORD$COUNT?$|^$COUNT(Turn off|關閉|close)$", RegexOption.IGNORE_CASE)
     private val PUNCT = Regex("[\\s|｜/()（）\\[\\]【】<>《》·•:：,，.。>»›-]+")
     private val SKIP_ID = Regex("skip|splash_?close|ad_?close|close_?ad", RegexOption.IGNORE_CASE)
 
@@ -45,14 +45,14 @@ object SplashAd {
     const val OCR_PAGE_ELEMENTS = 10
 
     fun isSkipText(raw: String): Boolean {
-        val t = raw.replace(PUNCT, "").lowercase()
+        val t = raw.replace(PUNCT, " ").lowercase()
         if (t.isEmpty() || t.length > 12) return false
         return SKIP_TEXT.matches(t) || CLOSE_AD_TEXT.matches(t)
     }
 
     /**
-     * 在定向查找的结果里挑;[pkg] 是刚打开的 App,屏上不是它就不点。不看整页满不满:有的广告是盖在已经加载好的首页上的,
-     * 靠字样(只有「跳过」加倒计时 / 「广告」)和按钮小来防误点。
+     * 在定向查找的结果里挑;[pkg] 是刚Open的 App,屏Up不是它就不点。不看整页满不满:有的广告是盖在已经加载OK首页Up的,
+     * 靠字样(只有「Skipped」加倒计时 / 「广告」)和按钮Small来防误点。
      */
     fun pick(scan: SkipScan, pkg: String): SkipNode? {
         if (scan.packageName != pkg) return null
@@ -61,7 +61,7 @@ object SplashAd {
         }
     }
 
-    /** 按识字结果找;[lines] 的边界是 0–999,换成像素。 */
+    /** 按识字结果找;[lines] 的边界是 0–999,Use成像素。 */
     fun findInText(lines: List<VisibleTextLine>, width: Int, height: Int): Target? =
         lines.firstOrNull { isSkipText(it.text) && it.bounds.size == 4 && small(it.bounds) }?.let { l ->
             Target(px((l.bounds[0] + l.bounds[2]) / 2, width), px((l.bounds[1] + l.bounds[3]) / 2, height), l.text, "ocr")
@@ -75,54 +75,54 @@ object SplashAd {
 }
 
 /**
- * 打开 [pkg] 之后跑一遍:界面一变就定向查一次(便宜,不读整棵树;没变化时每 [POLL_MS] 也查),出了「跳过」就点,接连有第二个也点;
- * 已经是正常页面、或等够了就停。没有定向查找的端口直接返回。
- * 识字(一秒多)放在旁边跑,不挡着查找和点击;识字出错当作没认到,不算打开失败。
+ * Open [pkg] 之后跑一遍:界面一变就定向查一次(便宜,不读整棵树;No change时每 [POLL_MS] 也查),出了「Skipped」就点,接连有第二个也点;
+ * 已经是Works页面", "or等够了就停。None定向查找的Port直接Back。
+ * 识字(一秒多)放在旁边跑,不挡着查找和Tap;识字Error当作没认到,不算OpenError。
  */
 object SplashAdSkipper {
     /** 没等到界面变化时最多隔这么久也查一次(App 刚启动白屏时几乎不发事件,这时查一次只要几毫秒)。 */
     const val POLL_MS = 100L
     /** 两次查找至少隔这么久:启动时事件一阵一阵地来,每次都查会占着 App 的主线程。 */
     const val MIN_GAP_MS = 40L
-    /** 打开后(或点过之后)多久没出广告就放行;页面一满(正常页)立刻放行,所以这只在开屏还空着时才会等满。 */
+    /** Open后(or点过之后)多久没出广告就放行;页面一满(Works页)立刻放行,所以这只在开屏还空着时才会等满。 */
     const val APPEAR_MS = 4_000L
     const val AFTER_TAP_MS = 1_200L
-    /** 一次打开最多点几下。 */
+    /** 一次Open最多点几Down。 */
     const val MAX_TAPS = 3
-    /** 正常页面:有意义的控件这么多,就当没广告了。 */
+    /** Works页面:有意义的控件这么多,就当没广告了。 */
     const val LOADED_ELEMENTS = 25
-    /** 一次打开最多花这么久。 */
+    /** 一次Open最多花这么久。 */
     const val MAX_MS = 5_000L
-    /** 看到正常页面之后再看这么久。 */
+    /** 看到Works页面之后再看这么久。 */
     const val LINGER_MS = 600L
     /**
-     * 数整页控件最多等这么久,数不完就当页面大(正常页)。数的时候不查「跳过」:放到旁边数会和查找抢 App 的主线程,
-     * 查找一次从几十毫秒拖到一秒多(真机试过),所以宁可在这里短暂停一下。
+     * 数整页控件最多等这么久,数不完就当页面Large(Works页)。数的时候不查「Skipped」:放到旁边数会和查找抢 App 的主线程,
+     * 查找一次从几十毫秒拖到一秒多(真机试过),所以宁可在这里短Pause一Down。
      */
     const val COUNT_BUDGET_MS = 250L
-    /** 每隔几轮查一次全部的字和控件 id,其余几轮只查最常见的。 */
+    /** 每隔几轮查一次All的字和控件 id,其余几轮只查最常见的。 */
     const val THOROUGH_EVERY = 3
-    /** 点完等界面有反应最多这么久;同一处还在就改用手势再点一次。 */
+    /** 点完等界面有反应最多这么久;同一处还在就Switch手势再点一次。 */
     const val TAP_SETTLE_MS = 500L
 
-    /** 识字一次要一秒多:一次打开最多识这么多次,而且页面读得到、连着这么久几乎没东西才识。 */
+    /** 识字一次要一秒多:一次Open最多识这么多次,而且页面读得到", "连着这么久几乎没东西才识。 */
     const val MAX_OCR = 2
     const val OCR_AFTER_SPARSE_MS = 1_000L
     const val OCR_TIMEOUT_MS = 1_500L
 
     data class Result(val tapped: List<SplashAd.Target>)
 
-    /** 交出屏幕之后再在后台盯这么久(有的广告等首页出来才弹,比如打开后四五秒)。 */
+    /** 交出屏幕之后再在Background盯这么久(有的广告等首页出来才弹,比如Open后四五秒)。 */
     const val WATCH_MS = 6_000L
     const val WATCH_POLL_MS = 200L
     const val WATCH_TAPS = 2
 
-    /** 盯广告要的那几样:定向查找、点控件、按坐标点、点完等一下。Vexia Zovex 的屏和用户自己的屏各有一份。 */
+    /** 盯广告要的那几样:定向查找", "点控件", "按坐标点", "点完等一Down。Vexia Zovex 的屏和User自己的屏各有一份。 */
     interface Port {
         suspend fun skipScan(thorough: Boolean, ids: List<String>): SkipScan?
         val memory: SplashMemory
         suspend fun clickSkip(key: Int): Boolean
-        /** 按坐标点一下;手势未发出时返回 false,本轮不记为已点并继续观察。 */
+        /** 按坐标Tapping;手势未Send时Back false,本轮不记为已点并Resume观察。 */
         suspend fun tap(x: Int, y: Int): Boolean
         suspend fun settle(ms: Long)
         /** 界面变了的信号。 */
@@ -130,8 +130,8 @@ object SplashAdSkipper {
     }
 
     /**
-     * 等下一次该查的时候:界面一变就醒(离上次查不到 [MIN_GAP_MS] 时补足),一直没变最多等 [maxMs]。
-     * 从建好起一直听着,查找期间来的变化也不会漏。
+     * 等Down一次该查的时候:界面一变就醒(离Up次查不到 [MIN_GAP_MS] 时补足),一直没变最多等 [maxMs]。
+     * 从建OK起一直Listen着,查找期间来的变化也不会漏。
      */
     class Waker(scope: CoroutineScope, changes: Flow<Unit>) {
         private val ch = Channel<Unit>(Channel.CONFLATED)
@@ -150,14 +150,14 @@ object SplashAdSkipper {
     }
 
     /**
-     * 记住点掉过的按钮:打开时取出这个 App 记住的 id 交给每轮查找;点了带 id 的按钮之后,下一次查找还在同一个 App、
-     * 那个 id 不见了,就算点掉了,记下来。点完跳去别的 App(点到了广告)不记。
+     * 记住点掉过的按钮:Open时取出这个 App 记住的 id 交给每轮查找;点了带 id 的按钮之后,Down一次查找还在同一个 App", "
+     * 那个 id 不见了,就算点掉了,Remember来。点完跳去别的 App(点到了广告)不记。
      */
     internal class Recall(private val memory: SplashMemory, private val pkg: String) {
         private val known = memory.ids(pkg)
         private var pending: String? = null
 
-        /** 这一轮要先查的 id:记住的,加上刚点过、还没核实的那个(不查它就看不出它还在不在)。 */
+        /** 这一轮要先查的 id:记住的,加Up刚点过", "还没核实的那个(不查它就看不出它还在不在)。 */
         fun ids(): List<String> = pending?.let { (known + it).distinct() } ?: known
 
         fun tapped(node: SkipNode?) { pending = node?.id?.takeIf { it.contains(":id/") } }
@@ -182,8 +182,8 @@ object SplashAdSkipper {
         watch(scope, port(screen), pkg, WATCH_MS, onTap)
 
     /**
-     * 在 [scope] 里盯 [ms]:界面一变就做一次便宜的定向查找,出了「跳过」就点,点了调 [onTap]。
-     * 换成别的 App、屏没了、点够了、查找或点击时端口出错(比如前台换成了用户禁用的 App)就停。在 Vexia Zovex 的屏上时模型可能也在操作,广告盖在页面上它本来也点不了别处。
+     * 在 [scope] 里盯 [ms]:界面一变就做一次便宜的定向查找,出了「Skipped」就点,点了调 [onTap]。
+     * Use成别的 App", "屏没了", "点够了", "查找orTap时PortError(比如前台Use成了User禁用的 App)就停。在 Vexia Zovex 的屏Up时Model可能也在Actions,广告盖在页面Up它本来也点不了别处。
      */
     fun watch(scope: CoroutineScope, port: Port, pkg: String, ms: Long, onTap: (SplashAd.Target) -> Unit = {}): Job = scope.launch {
         val clock = kotlin.time.TimeSource.Monotonic.markNow()
@@ -198,7 +198,7 @@ object SplashAdSkipper {
             val node = SplashAd.pick(scan, pkg)
             if (node == null) { wake.next(WATCH_POLL_MS); continue }
             val t = SplashAd.Target(node.centerX, node.centerY, node.text.ifBlank { node.id.orEmpty() }, "watch")
-            // 第一次走无障碍点击,同一处第二次改用真手势
+            // 第一次走None障碍Tap,同一处第二次Switch真手势
             val hit = if (tapped.none { it.x == t.x && it.y == t.y }) {
                 port.clickSkip(node.key) || port.tap(t.x, t.y)
             } else port.tap(t.x, t.y)
@@ -210,12 +210,12 @@ object SplashAdSkipper {
         } } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {
-            // 后台盯着时出的错没有调用方接:和换了 App 一样停下,不往作用域外抛
+            // Background盯着时出的错NoneCalls方接:和Use了 App 一样Stop,不往作用域外抛
         } finally { wake.close() }
     }
 
     suspend fun run(screen: ScreenPort, pkg: String, log: ((String) -> Unit)? = null): Result {
-        // 旁边的识字不跟着这次调用等:取消了也得等它读完,不能让收尾被它拖住
+        // 旁边的识字不跟着这次Calls等:Cancel了也得等它读完,不能让收尾被它拖住
         val side = CoroutineScope(currentCoroutineContext().minusKey(Job) + SupervisorJob())
         try {
             return skip(screen, pkg, side, log)
@@ -228,7 +228,7 @@ object SplashAdSkipper {
         val tapped = mutableListOf<SplashAd.Target>()
         val clock = kotlin.time.TimeSource.Monotonic.markNow()
         fun now() = clock.elapsedNow().inWholeMilliseconds
-        // 上一轮数到的整页控件数;还没数过为 -1
+        // Up一轮数到的整页控件数;还没数过为 -1
         var n = -1
         var ocr: Deferred<List<VisibleTextLine>?>? = null
         var ocrLeft = MAX_OCR
@@ -249,16 +249,16 @@ object SplashAdSkipper {
             val node = SplashAd.pick(scan, pkg)
             var target = node?.let { SplashAd.Target(it.centerX, it.centerY, it.text.ifBlank { it.id.orEmpty() }, "a11y") }
             if (target == null) {
-                // 没命中才数整页控件(查完再数,不和查找抢 App 的主线程),数满就是正常页面了。开屏页的树小,一下就数完;
-                // 数得慢说明页面大,也当正常页面(不等它数完,让它在旁边自己结束)
+                // 没命Medium才数整页控件(查完再数,不和查找抢 App 的主线程),数满就是Works页面了。开屏页的树Small,一Down就数完;
+                // 数得慢Speak明页面Large,也当Works页面(不等它数完,让它在旁边自己Until)
                 if (loadedAt == null) {
                     val counting = side.async { screen.pageContent(LOADED_ELEMENTS) }
                     n = withTimeoutOrNull(COUNT_BUDGET_MS) { counting.await() ?: -1 } ?: LOADED_ELEMENTS.also { log?.invoke("count slow at ${now()}") }
-                    // 正常页面出来了:再用便宜的查找看一小会儿,有的广告紧接着盖在首页上
+                    // Works页面出来了:再用便宜的查找看一Small会儿,有的广告紧接着盖在首页Up
                     if (sameApp && n >= LOADED_ELEMENTS) loadedAt = now()
                 }
                 if (loadedAt != null && now() - loadedAt >= LINGER_MS) break
-                // 窗口读得到、却几乎没东西(广告画在画布或网页里,控件树读不出):旁边识一次字。窗口还读不到时多半是白屏,不识
+                // 窗口读得到", "却几乎没东西(广告画Drawing布orWeb里,控件树读不出):旁边识一次字。窗口还读不到时多半是白屏,不识
                 sparseSince = if (scan.packageName == pkg && n in 0..SplashAd.OCR_PAGE_ELEMENTS) sparseSince ?: at else null
                 val pending = ocr
                 if (pending != null && pending.isCompleted) {
@@ -269,16 +269,16 @@ object SplashAdSkipper {
                     ocrLeft--
                     sparseSince = null
                     log?.invoke("ocr at $at")
-                    // 识字要等画面静下来,开屏在动时能等几十秒:到点就放弃;出错也当没认到(取消和应用访问拒绝照旧往外抛)
+                    // 识字要Waiting for the screen静Down来,开屏在动时能等几十秒:到点就Discard;Error也当没认到(Cancel和App accessRefuse照旧往外抛)
                     ocr = side.async { withTimeoutOrNull(OCR_TIMEOUT_MS) { screenAttempt { screen.readVisibleText() } } }
                 }
                 if (target == null) { wake.next(POLL_MS); continue }
             }
             val t = target ?: continue
             val before = tapped.count { it.x == t.x && it.y == t.y }
-            // 同一处点了两次没反应(按钮不认点击,只能等倒计时),不再点
+            // 同一处点了两次没反应(按钮不认Tap,只能等倒计时),不再点
             if (before >= 2) break
-            // 第一次走无障碍点击(最快),同一处第二次改用真手势
+            // 第一次走None障碍Tap(最Fast),同一处第二次Switch真手势
             if (node != null && before == 0) {
                 if (!screen.clickSkip(node.key)) screen.tapSkip(t.x, t.y)
             } else screen.tapSkip(t.x, t.y)

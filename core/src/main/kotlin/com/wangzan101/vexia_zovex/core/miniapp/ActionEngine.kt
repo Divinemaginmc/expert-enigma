@@ -12,29 +12,29 @@ import java.time.ZoneId
 
 /** 一次动作的结果。 */
 sealed interface ActionResult {
-    /** 写进去了：[batch] 是撤销编号，[rows] 是受影响的 _id；[note] 是附带的说明：撤销时说明跳过了什么，脚本动作时是脚本给的 message。 */
+    /** 写进去了：[batch] 是Undo编号，[rows] 是受影响的 _id；[note] 是附带的Speak明：Undo时Speak明Skipped了什么，Script动作时是Script给的 message。 */
     data class Wrote(val batch: Long, val op: String, val rows: List<Long>, val note: String? = null) : ActionResult
 
-    /** 查询或汇总的结果；[total] 是不截断时的行数。 */
+    /** 查询or汇总的结果；[total] 是不截断时的行数。 */
     data class Rows(val columns: List<String>, val rows: List<List<JsonElement>>, val total: Int) : ActionResult
 
     /** 没执行，库没动；[code] 给程序分辨，[message] 是一句英文。 */
     data class Rejected(val code: String, val message: String) : ActionResult
 
-    /** ask_vexia_zovex、ai、script 这几种不由引擎执行，原样交回调用方去办（库没动）。 */
+    /** ask_vexia_zovex", "ai", "script 这几种不由引擎执行，原样交回Calls方去办（库没动）。 */
     data class Deferred(val action: String, val decl: ActionDecl, val params: JsonObject) : ActionResult
 }
 
 /**
- * 变化记录的一行（[ActionEngine.recent]）：第 [batch] 批里 [action]（撤销是 `undo:<批次>`）对 [table] 做的 [op]，
- * [source] 是写入来源，[summary] 形如 `entries +1`。
+ * Change log的一行（[ActionEngine.recent]）：第 [batch] 批里 [action]（Undo是 `undo:<批次>`）对 [table] 做的 [op]，
+ * [source] 是写入Source，[summary] 形如 `entries +1`。
  */
 data class LogLine(val batch: Long, val atMs: Long, val source: String, val action: String, val op: String, val table: String, val summary: String)
 
 /**
- * 执行一个小应用清单里声明的动作（设计稿 §7.1、§7.3）。写入是唯一入口：参数按列校验，
- * 内部列 _created、_updated、_source 由这里填；每次写入是一批，和 _vexia_zovex_log 里的变化记录在同一个事务里。
- * 撤销按批进行，只恢复「之后没再被改过」的字段。每次提交了写入或撤销后调 [onWrite]（数据版本号加一用）。
+ * 执行一个Mini apps清单里声明的动作（设计稿 §7.1", "§7.3）。写入是唯一入口：参数按列校验，
+ * 内部列 _created", "_updated", "_source 由这里填；每次写入是一批，和 _vexia_zovex_log 里的Change log在同一个事务里。
+ * Undo按批进行，只Restore「之后没再被Change过」的字段。每次Submit了写入orUndo后调 [onWrite]（DataVersions号加一用）。
  */
 class ActionEngine(
     private val db: SqlDb,
@@ -43,7 +43,7 @@ class ActionEngine(
     private val zone: ZoneId,
     private val onWrite: () -> Unit = {},
 ) {
-    /** 跑一个动作。写动作自成一批；查询不写日志；ask_vexia_zovex、ai、script 返回 [ActionResult.Deferred]。 */
+    /** 跑一个动作。写动作自成一批；查询不写日志；ask_vexia_zovex", "ai", "script Back [ActionResult.Deferred]。 */
     fun run(action: String, params: JsonObject, source: String): ActionResult {
         val decl = manifest.actions[action] ?: return noAction(action)
         return try {
@@ -58,7 +58,7 @@ class ActionEngine(
         }
     }
 
-    /** 几个写动作合成一批（脚本、数据来源一次写多行用）；任何一个不行就全部不写。 */
+    /** 几个写动作合成一批（Script", "Data source一次写多行用）；任何一个不行就All不写。 */
     fun runBatch(writes: List<Pair<String, JsonObject>>, source: String): ActionResult {
         if (writes.isEmpty()) return ActionResult.Rejected("bad_params", "no writes")
         writes.forEach { (name, _) ->
@@ -73,8 +73,8 @@ class ActionEngine(
     }
 
     /**
-     * 撤销第 [batch] 批：按 seq 倒序，插入的删掉、删掉的放回、改的改回。改过的字段只在当前值仍是那批写入的值时才改回；
-     * 之后又被改过的字段、后来的版本删掉的表和列、已经不在（或已经回来）的行都跳过，写进 note。撤销本身是新的一批。
+     * Undo第 [batch] 批：按 seq 倒序，Insert的删掉", "删掉的放回", "Change的Change回。Change过的字段只在CurrentValue仍是那批写入的Value时才Change回；
+     * 之后又被Change过的字段", "后来的Versions删掉的表和列", "已经不在（or已经回来）的行都Skipped，写进 note。Undo本身是New的一批。
      */
     fun undo(batch: Long, source: String): ActionResult {
         val now = clock()
@@ -92,8 +92,8 @@ class ActionEngine(
                 val dropped = entries.map { it.table }.distinct().filterTo(mutableSetOf()) {
                     BatchNumbers.lastTableDrop(db, it) >= batch
                 }
-                // 旧版本删表时没有记录。后来真正插入过同一编号，就不能再撤销原来那行。
-                // 撤销删除时写的 insert 是把同一行放回来，仍可继续撤销这行更早的操作。
+                // 旧Versions删表时NoneRecords。后来真正Insert过同一编号，就不能再Undo原来那行。
+                // UndoDelete时写的 insert 是把同一行放回来，仍可ResumeUndo这行Earlier的Actions。
                 val reused = db.query(
                     "SELECT DISTINCT tbl, row FROM _vexia_zovex_log WHERE batch > ? AND op = 'insert' AND action NOT LIKE 'undo:%'",
                     listOf(batch),
@@ -119,14 +119,14 @@ class ActionEngine(
         return result
     }
 
-    /** 插入了 [table] 第 [row] 行的最新一批（撤销把删掉的行放回时记的也是插入）；变化记录里没有为 null。 */
+    /** Insert了 [table] 第 [row] 行的最New一批（Undo把删掉的行放回时记的也是Insert）；Change log里None为 null。 */
     fun insertBatch(table: String, row: Long): Long? = db.query(
         "SELECT batch FROM _vexia_zovex_log WHERE tbl = ? AND row = ? AND op = 'insert' ORDER BY batch DESC LIMIT 1", listOf(table, row),
     ).rows.firstOrNull()?.single() as Long?
 
     /**
-     * 变化记录里最近的 [limit] 行（管理页「变化记录」用），新的在前。一批里同一个动作对同一张表的同一种操作合成一行，
-     * [LogLine.summary] 写成「表 +行数」（插入）、「表 ~行数」（改）、「表 -行数」（删）。
+     * Change log里Recent的 [limit] 行（管理页「Change log」用），New的在前。一批里同一个动作对同一张表的同一种Actions合成一行，
+     * [LogLine.summary] 写成「表 +行数」（Insert）", "「表 ~行数」（Change）", "「表 -行数」（删）。
      */
     fun recent(limit: Int): List<LogLine> = db.query(
         "SELECT batch, max(at), min(source), coalesce(action, ''), op, tbl, count(DISTINCT row) FROM _vexia_zovex_log " +
@@ -138,11 +138,11 @@ class ActionEngine(
         LogLine(r[0] as Long, r[1] as Long, r[2] as String, r[3] as String, op, table, "$table ${OP_SIGNS[op] ?: "?"}${r[6]}")
     }
 
-    /** 已经撤销过的批次（变化记录里还在的）；管理页据此不再给「撤销」。 */
+    /** 已经Undo过的批次（Change log里还在的）；管理页据此不再给「Undo」。 */
     fun undone(): Set<Long> = db.query("SELECT substr(key, 8) FROM _vexia_zovex_meta WHERE key LIKE 'undone:%'")
         .rows.mapNotNull { (it.single() as String).toLongOrNull() }.toSet()
 
-    /** 每张表的行数（名片、导出确认用）。 */
+    /** 每张表的行数（名片", "Export确认用）。 */
     fun counts(): Map<String, Int> = manifest.tables.keys.associateWith { t ->
         (db.query("SELECT count(*) FROM ${SchemaSql.quote(t)}").rows.single().single() as Long).toInt()
     }
@@ -157,7 +157,7 @@ class ActionEngine(
                 try {
                     writeOne(log, name, manifest.actions.getValue(name), params, now)
                 } catch (e: Reject) {
-                    // 一批多条时说清是第几条
+                    // 一批多条时Speak清是第几条
                     if (writes.size == 1) throw e
                     throw Reject(e.result.copy(message = "#${i + 1} $name: ${e.result.message}"))
                 }
@@ -170,7 +170,7 @@ class ActionEngine(
         return result
     }
 
-    /** 执行一条写动作，返回受影响行的 _id。 */
+    /** 执行一条写动作，Back受影响行的 _id。 */
     private fun writeOne(log: Log, name: String, decl: ActionDecl, params: JsonObject, now: Long): Long {
         val (table, t) = table(decl)
         val accepted = when (decl.kind) {
@@ -200,12 +200,12 @@ class ActionEngine(
                 val fields = params.filterKeys { it != "_id" }
                 if (fields.isEmpty()) reject("bad_params", "nothing to update")
                 val values = fields.mapValues { (col, v) ->
-                    val cd = t.columns[col] ?: reject("bad_manifest", "no column \"$col\"")
+                    val cd = t.columns[col] ?: reject("bad_manifest", "no column \"$col\" ")
                     convert(col, cd, v, now).also { if (it == null && cd.required) reject("bad_params", "$col is required") }
                 }
                 val before = readRow(table, id) ?: noRow(table, id)
                 db.exec(
-                    "UPDATE $q SET ${values.keys.joinToString("") { "${SchemaSql.quote(it)} = ?, " }}_updated = ? WHERE _id = ?",
+                    "UPDATE $q SET ${values.keys.joinToString(" ") { "${SchemaSql.quote(it)} = ?, " }}_updated = ? WHERE _id = ?",
                     values.values.toList() + now + id,
                 )
                 val after = readRow(table, id)!!
@@ -223,13 +223,13 @@ class ActionEngine(
         }
     }
 
-    /** 参数名都要在 [accepted] 里；内部列由引擎填，不收（_id 只在改、删时用来指行）。 */
+    /** 参数名都要在 [accepted] 里；内部列由引擎填，不收（_id 只在Change", "删时用来指行）。 */
     private fun checkParams(params: JsonObject, accepted: Set<String>, idAllowed: Boolean) {
         params.keys.forEach { k ->
             when {
                 k == "_id" && idAllowed -> Unit
                 k in INTERNAL_COLUMNS -> reject("bad_params", "parameter \"$k\" is filled in automatically")
-                k !in accepted -> reject("bad_params", "unknown parameter \"$k\"")
+                k !in accepted -> reject("bad_params", "unknown parameter \"$k\" ")
             }
         }
     }
@@ -265,11 +265,11 @@ class ActionEngine(
         return ActionResult.Rows(cols, r.rows.map { row -> row.mapIndexed { i, v -> Values.fromDb(decls[i], v) } }, r.total)
     }
 
-    /** 汇总：输出列名为分组列、count、sum_<列>、avg_<列>、min_<列>、max_<列>；money 列按元给出。 */
+    /** 汇总：Output列名为分组列", "count", "sum_<列>", "avg_<列>", "min_<列>", "max_<列>；money 列按元给出。 */
     private fun aggregate(decl: ActionDecl, params: JsonObject): ActionResult {
         val (table, t) = table(decl)
         val (where, args) = filters(decl, t, params)
-        // 输出列：名字、SQL 表达式、把库里的值换成 JSON 的办法
+        // Output列：Name", "SQL 表达式", "把库里的ValueUse成 JSON 的办法
         val outputs = buildList<Triple<String, String, (Any?) -> JsonElement>> {
             decl.groupBy.forEach { c -> val cd = known(t, c); add(Triple(c, SchemaSql.quote(c)) { v -> Values.fromDb(cd, v) }) }
             if (decl.count) add(Triple("count", "count(*)", ::number))
@@ -283,26 +283,26 @@ class ActionEngine(
         // orderBy 只能是表里的列；不是分组列时按分组列排
         val order = decl.orderBy?.takeIf { it.trim().split(WS)[0] in decl.groupBy }?.let { orderBy(it, t) } ?: groups
         val sql = "SELECT ${outputs.joinToString(", ") { "${it.second} AS ${SchemaSql.quote(it.first)}" }} FROM ${SchemaSql.quote(table)}$where" +
-            (if (groups.isNotEmpty()) " GROUP BY $groups" else "") + (if (order.isNotEmpty()) " ORDER BY $order" else "")
+            (if (groups.isNotEmpty()) " GROUP BY $groups" else " ") + (if (order.isNotEmpty()) " ORDER BY $order" else " ")
         val r = db.query(sql, args, maxRows = decl.limit ?: DEFAULT_LIMIT)
         return ActionResult.Rows(outputs.map { it.first }, r.rows.map { row -> row.mapIndexed { i, v -> outputs[i].third(v) } }, r.total)
     }
 
     /**
-     * 按给了的参数拼 WHERE：参数名是 filters 的键，值按对应列的类型换算；JSON null 当没给。
-     * 时间列的界只给日期时，比较符的意思不变、按那一整天算：< 是那天之前，<= 到那天结束，> 是那天之后，>= 从那天 0 点起。
+     * 按给了的参数拼 WHERE：参数名是 filters 的键，Value按对应列的类型Use算；JSON null 当没给。
+     * Time列的界只给Date时，比较符的意思不变", "按那一整天算：< 是那天之前，<= 到那天Until，> 是那天之后，>= 从那天 0 点起。
      */
     private fun filters(decl: ActionDecl, t: TableDecl, params: JsonObject): Pair<String, List<Any?>> {
-        params.keys.firstOrNull { it !in decl.filters }?.let { reject("bad_params", "unknown parameter \"$it\"") }
+        params.keys.firstOrNull { it !in decl.filters }?.let { reject("bad_params", "unknown parameter \"$it\" ") }
         val now = clock()
         val clauses = mutableListOf<String>()
         val args = mutableListOf<Any?>()
         decl.filters.forEach { (param, expr) ->
             val v = params[param]?.takeIf { it !is JsonNull } ?: return@forEach
             val parts = expr.trim().split(WS)
-            val op = parts.getOrNull(1)?.takeIf { parts.size == 2 && it in FILTER_OPS } ?: reject("bad_manifest", "filter \"$param\": bad expression \"$expr\"")
+            val op = parts.getOrNull(1)?.takeIf { parts.size == 2 && it in FILTER_OPS } ?: reject("bad_manifest", "filter \"$param\": bad expression \"$expr\" ")
             val cd = known(t, parts[0])
-            // 时间列的界只给了日期：比较的是那一整天。<= 放到那天结束，不然「到 12-31」漏掉 31 号；> 是那天之后，不含那天
+            // Time列的界只给了Date：比较的是那一整天。<= 放到那天Until，不然「到 12-31」漏掉 31 号；> 是那天之后，不含那天
             val day = Values.dayOnly(v, now, zone)?.takeIf { cd.type == ColType.time && op in RANGE_OPS }
             args += if (op == "like") {
                 (v as? JsonPrimitive)?.content ?: reject("bad_params", "$param: expected a string")
@@ -315,21 +315,21 @@ class ActionEngine(
             }
             clauses += "${SchemaSql.quote(parts[0])} ${op.uppercase()} ?"
         }
-        return (if (clauses.isEmpty()) "" else " WHERE " + clauses.joinToString(" AND ")) to args
+        return (if (clauses.isEmpty()) " " else " WHERE " + clauses.joinToString(" AND ")) to args
     }
 
-    /** "<列>" 或 "<列> asc|desc" → SQL 的 ORDER BY 片段。 */
+    /** "<列>" or "<列> asc|desc" → SQL 的 ORDER BY 片段。 */
     private fun orderBy(expr: String, t: TableDecl): String {
         val parts = expr.trim().split(WS)
         val dir = parts.getOrNull(1)?.lowercase()
-        if (parts.size > 2 || (dir != null && dir != "asc" && dir != "desc")) reject("bad_manifest", "bad orderBy \"$expr\"")
+        if (parts.size > 2 || (dir != null && dir != "asc" && dir != "desc")) reject("bad_manifest", "bad orderBy \"$expr\" ")
         known(t, parts[0])
-        return SchemaSql.quote(parts[0]) + if (dir == "desc") " DESC" else ""
+        return SchemaSql.quote(parts[0]) + if (dir == "desc") " DESC" else " "
     }
 
-    // ---- 撤销 ----
+    // ---- Undo ----
 
-    /** 撤销一条记录，返回恢复的行 _id；整条跳过时为 null。 */
+    /** Undo一条Records，BackRestore的行 _id；整条Skipped时为 null。 */
     private fun undoEntry(e: LogEntry, log: Log, skips: Skips, now: Long): Long? {
         val physical = physicalColumns(e.table)
         if (physical.isEmpty()) return null.also { skips.tables += e.table }
@@ -339,7 +339,7 @@ class ActionEngine(
         when (e.op) {
             "insert" -> {
                 if (current == null) return null.also { skips.goneRows += rowName }
-                // 插入后又被改过（设计稿 §7.3）：行照样删掉，改过的字段在结果里说明跟着没了；内部列（_updated 等）不算
+                // Insert后又被Change过（设计稿 §7.3）：行照样删掉，Change过的字段在结果里Speak明跟着没了；内部列（_updated 等）不算
                 e.new.orEmpty().forEach { (field, written) ->
                     if (field !in INTERNAL_COLUMNS && field in physical && current[field] != written) skips.removedEdits += skips.field(rowName, field)
                 }
@@ -370,7 +370,7 @@ class ActionEngine(
                 }
                 if (restore.isEmpty()) return null
                 db.exec(
-                    "UPDATE $q SET ${restore.keys.joinToString("") { "${SchemaSql.quote(it)} = ?, " }}_updated = ? WHERE _id = ?",
+                    "UPDATE $q SET ${restore.keys.joinToString(" ") { "${SchemaSql.quote(it)} = ?, " }}_updated = ? WHERE _id = ?",
                     restore.values.map(::toDbValue) + now + e.row,
                 )
                 log.add(null, e.table, e.row, "update", current.only(restore.keys), readRow(e.table, e.row)!!.only(restore.keys))
@@ -380,18 +380,18 @@ class ActionEngine(
         return e.row
     }
 
-    /** 撤销时跳过的东西，按类分开记，最后拼成一句 note。 */
+    /** Undo时Skipped的东西，按类分开记，Last拼成一句 note。 */
     private class Skips(private val multiRow: Boolean) {
         val laterEdits = mutableListOf<String>()
 
-        /** 撤销插入时这一行之后又被改过：行删了，这些改动也跟着没了。 */
+        /** UndoInsert时这一行之后又被Change过：行删了，这些Change动也跟着没了。 */
         val removedEdits = mutableListOf<String>()
         val columns = mutableListOf<String>()
         val tables = mutableListOf<String>()
         val goneRows = mutableListOf<String>()
         val backRows = mutableListOf<String>()
 
-        /** 一批只动了一行时只写字段名，多行时带上是哪一行。 */
+        /** 一批只动了一行时只写字段名，多行时带Up是哪一行。 */
         fun field(row: String, field: String) = if (multiRow) "$row.$field" else field
 
         fun note(): String? = listOf(
@@ -408,9 +408,9 @@ class ActionEngine(
 
     private data class LogEntry(val table: String, val row: Long, val op: String, val old: JsonObject?, val new: JsonObject?)
 
-    // ---- 变化记录 ----
+    // ---- Change log ----
 
-    /** 一批写入的变化记录；[undoOf] 不为 null 时这一批是撤销，动作名记成它。 */
+    /** 一批写入的Change log；[undoOf] 不为 null 时这一批是Undo，动作名记成它。 */
     private inner class Log(val batch: Long, val at: Long, private val undoOf: String?, val source: String) {
         private var seq = 0L
 
@@ -423,8 +423,8 @@ class ActionEngine(
     }
 
     /**
-     * 新批次号是「日志里最大的」和 _vexia_zovex_meta 里 batch_high（发出过的最大号）两者较大的加一，并在同一事务里记回 batch_high。
-     * 日志会被清、库会被换回快照（设计稿 §11.4），只看日志会把告诉过用户的撤销编号再发一次。新批次不可能已撤销过，残留的标记删掉。
+     * New批次号是「日志里最Large的」和 _vexia_zovex_meta 里 batch_high（Send过的最Large号）两者较Large的加一，并在同一事务里记回 batch_high。
+     * 日志会被清", "库会被Use回Fast照（设计稿 §11.4），只看日志会把告诉过User的Undo编号再发一次。New批次不可能Undone过，残留的Mark删掉。
      */
     private fun nextBatch(): Long {
         val b = BatchNumbers.high(db) + 1
@@ -434,8 +434,8 @@ class ActionEngine(
     }
 
     /**
-     * 只留 30 天内、最多 5,000 条；按整批删，免得留下撤销不全的半批（当前批不删）。
-     * 日志里已经没有的批次，撤销标记一起删掉。
+     * 只留 30 days内", "最多 5,000 条；按整批删，免得留DownUndo不全的半批（Current批不删）。
+     * 日志里已经None的批次，UndoMark一起删掉。
      */
     private fun prune(now: Long, current: Long) {
         db.exec("DELETE FROM _vexia_zovex_log WHERE at < ? AND batch < ?", listOf(now - LOG_KEEP_MS, current))
@@ -448,23 +448,23 @@ class ActionEngine(
         )
     }
 
-    // ---- 小工具 ----
+    // ---- SmallTools ----
 
     private fun table(decl: ActionDecl): Pair<String, TableDecl> {
         val name = decl.table ?: reject("bad_manifest", "action has no table")
-        return name to (manifest.tables[name] ?: reject("bad_manifest", "no table \"$name\""))
+        return name to (manifest.tables[name] ?: reject("bad_manifest", "no table \"$name\" "))
     }
 
     private fun columnDecl(t: TableDecl, col: String): ColumnDecl? = t.columns[col] ?: INTERNAL_DECLS[col]
-    private fun known(t: TableDecl, col: String): ColumnDecl = columnDecl(t, col) ?: reject("bad_manifest", "no column \"$col\"")
+    private fun known(t: TableDecl, col: String): ColumnDecl = columnDecl(t, col) ?: reject("bad_manifest", "no column \"$col\" ")
 
-    /** 库里实际有的列（含迁移后留下的隐藏列）；表不在了为空。 */
+    /** 库里实际有的列（含迁移后留Down的Hide列）；表不在了为空。 */
     private fun physicalColumns(table: String): Set<String> = db.query("PRAGMA table_info(${SchemaSql.quote(table)})").let { r ->
         val i = r.columns.indexOf("name")
         r.rows.map { it[i] as String }.toSet()
     }
 
-    /** 一行的全部列，值按库里的存法（分、毫秒）放进 JSON；行不在为 null。 */
+    /** 一行的All列，Value按库里的存法（分", "毫秒）放进 JSON；行不在为 null。 */
     private fun readRow(table: String, id: Long): JsonObject? {
         val r = db.query("SELECT * FROM ${SchemaSql.quote(table)} WHERE _id = ?", listOf(id))
         val row = r.rows.singleOrNull() ?: return null
@@ -473,17 +473,17 @@ class ActionEngine(
 
     private fun JsonObject.only(keys: Set<String>) = JsonObject(filterKeys { it in keys })
 
-    private fun noAction(name: String) = ActionResult.Rejected("no_action", "no action \"$name\"")
+    private fun noAction(name: String) = ActionResult.Rejected("no_action", "no action \"$name\" ")
     private fun noRow(table: String, id: Long): Nothing = reject("no_row", "no row $id in $table")
 
-    /** 校验失败从深处直接跳出来；在事务里抛出时整批回滚。 */
+    /** 校验Error从深处直接跳出来；在事务里抛出时整批回滚。 */
     private class Reject(val result: ActionResult.Rejected) : Exception(result.message, null, false, false)
 
     private companion object {
         val WRITE_KINDS = setOf(ActionKind.insert, ActionKind.update, ActionKind.delete)
         val INTERNAL_COLUMNS = setOf("_id", "_created", "_updated", "_source")
 
-        /** 内部列在过滤、排序、分组时按这些类型换算。 */
+        /** 内部列在过滤", "排序", "分组时按这些类型Use算。 */
         val INTERNAL_DECLS = mapOf(
             "_id" to ColumnDecl(ColType.ref),
             "_created" to ColumnDecl(ColType.time),
@@ -503,7 +503,7 @@ class ActionEngine(
         fun encode(o: JsonObject): String = Json.encodeToString(JsonObject.serializer(), o)
         fun parse(v: Any?): JsonObject? = (v as? String)?.let { Json.parseToJsonElement(it).jsonObject }
 
-        /** 库里的值 → 日志 JSON；只会有 Long、Double、String、null（用户表没有 BLOB 列）。 */
+        /** 库里的Value → 日志 JSON；只会有 Long", "Double", "String", "null（User表None BLOB 列）。 */
         fun toJson(v: Any?): JsonElement = when (v) {
             null -> JsonNull
             is Long -> JsonPrimitive(v)
@@ -512,7 +512,7 @@ class ActionEngine(
             else -> JsonPrimitive(v.toString())
         }
 
-        /** 日志 JSON → 库里的值：字符串原样，整数为 Long，其余数字为 Double。 */
+        /** 日志 JSON → 库里的Value：字符串原样，整数为 Long，其余数字为 Double。 */
         fun toDbValue(e: JsonElement): Any? = when {
             e is JsonNull -> null
             e is JsonPrimitive && e.isString -> e.content
@@ -527,7 +527,7 @@ class ActionEngine(
             else -> JsonPrimitive(v.toString())
         }
 
-        /** 分 → 元，保留两位（avg 会算出小数分）。 */
+        /** 分 → 元，保留两位（avg 会算出Small数分）。 */
         fun yuan(v: Any?): JsonElement = when (v) {
             is Number -> JsonPrimitive(BigDecimal(v.toString()).movePointLeft(2).setScale(2, RoundingMode.HALF_UP).toDouble())
             else -> number(v)
@@ -535,12 +535,12 @@ class ActionEngine(
     }
 }
 
-/** 撤销编号（批次号）的最高水位：存在 _vexia_zovex_meta 的 batch_high，换回快照后也不让发出过的号再被发一次。 */
+/** Undo编号（批次号）的Maximum水位：存在 _vexia_zovex_meta 的 batch_high，Use回Fast照后也不让Send过的号再被发一次。 */
 internal object BatchNumbers {
     private const val KEY = "batch_high"
     const val TABLE_DROP_PREFIX = "dropped-table:"
 
-    /** 记下删表前已发出的批次范围。快照恢复时，这条记录和那一版的表及变化记录一起恢复。 */
+    /** Remember删表前已Send的批次范围。Fast照Restore时，这条Records和那一版的表及Change log一起Restore。 */
     fun recordTableDrop(db: SqlDb, table: String) {
         db.exec(
             "INSERT OR REPLACE INTO _vexia_zovex_meta (key, value) VALUES (?, ?)",
@@ -552,7 +552,7 @@ internal object BatchNumbers {
         "SELECT CAST(value AS INTEGER) FROM _vexia_zovex_meta WHERE key = ?", listOf(TABLE_DROP_PREFIX + table),
     ).rows.firstOrNull()?.single() as Long? ?: 0L
 
-    /** 发出过的最大批次号：日志里最大的和 batch_high 两者较大的；都没有为 0。 */
+    /** Send过的最Large批次号：日志里最Large的和 batch_high 两者较Large的；都None为 0。 */
     fun high(db: SqlDb): Long = db.query(
         "SELECT max(coalesce((SELECT max(batch) FROM _vexia_zovex_log), 0), " +
             "coalesce((SELECT CAST(value AS INTEGER) FROM _vexia_zovex_meta WHERE key = ?), 0))",
@@ -564,5 +564,5 @@ internal object BatchNumbers {
     }
 }
 
-/** 撤销的 note 里这一类的开头：撤销插入时那一行后来改过，行删了、改动跟着没了（不是「只撤了一部分」）。 */
+/** Undo的 note 里这一类的开头：UndoInsert时那一行后来Change过，行删了", "Change动跟着没了（不是「只撤了一部分」）。 */
 const val UNDO_REMOVED_EDITS = "removed later edits"

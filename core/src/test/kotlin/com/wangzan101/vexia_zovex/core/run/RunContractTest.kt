@@ -29,13 +29,13 @@ import org.junit.Test
 import java.time.ZoneId
 
 class RunContractTest {
-    private fun spec() = RunSpec(RunId("r1"), "看看", "thread-1")
-    private fun done() = com.wangzan101.vexia_zovex.core.testing.answerReply("完成")
+    private fun spec() = RunSpec(RunId("r1"), "Take a look", "thread-1")
+    private fun done() = com.wangzan101.vexia_zovex.core.testing.answerReply("Done")
 
     @Test fun oldAndNewEntrySendTheSameOrdinaryRequest() = runTest {
         val oldModel = FakeModel(done())
         val newModel = FakeModel(done())
-        AgentLoop(oldModel, toolDispatcher(FakeScreen()), "BASE", clock = { 0L }, zone = ZoneId.of("UTC")).run("看看")
+        AgentLoop(oldModel, toolDispatcher(FakeScreen()), "BASE", clock = { 0L }, zone = ZoneId.of("UTC")).run("Take a look")
         AgentLoop(newModel, toolDispatcher(FakeScreen()), "BASE", clock = { 0L }, zone = ZoneId.of("UTC")).run(spec(), RunInbox())
         assertEquals(oldModel.system, newModel.system)
         assertEquals(oldModel.offeredTools, newModel.offeredTools)
@@ -63,7 +63,7 @@ class RunContractTest {
         val received = mutableListOf<RunEvent>()
         val broken = bus.subscribe(object : RunSink { override fun event(e: RunEvent) { error("broken") } })
         val healthy = bus.subscribe(object : RunSink { override fun event(e: RunEvent) { received += e } })
-        val e = RunEvent.State(1, "running", "")
+        val e = RunEvent.State(1, "running", " ")
         bus.event(e)
         assertEquals(listOf(e), received)
         healthy.close()
@@ -107,11 +107,11 @@ class RunContractTest {
         val inbox = RunInbox()
         val running = async { AgentLoop(model, toolDispatcher(FakeScreen()), "BASE").run(spec(), inbox) }
         entered.await()
-        assertEquals(InputReceipt.Accepted, inbox.send(RunInput.Redirect("fix", "改成查明天")))
+        assertEquals(InputReceipt.Accepted, inbox.send(RunInput.Redirect("fix", "Change成查Tomorrow")))
         running.await()
         assertTrue(firstCancelled)
         assertEquals(2, calls)
-        assertTrue(requests[1].any { m -> m.author == Author.User && m.parts.filterIsInstance<Part.Text>().any { "改成查明天" in it.text } })
+        assertTrue(requests[1].any { m -> m.author == Author.User && m.parts.filterIsInstance<Part.Text>().any { "Change成查Tomorrow" in it.text } })
     }
 
     @Test fun stopBypassesQueuedSteersAndLateSteerBecomesNextTask() = runTest {
@@ -149,7 +149,7 @@ class RunContractTest {
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     @Test fun channelAnswerMustNameTheQuestionItRepliesTo() = runTest {
-        val asking = ModelReply(listOf(Part.ToolCall("ask", "ask_user", """{"prompt":"哪一个?"}""")), StopReason.ToolUse, null)
+        val asking = ModelReply(listOf(Part.ToolCall("ask", "ask_user", " ""{"prompt":"哪一个?"}" "")), StopReason.ToolUse, null)
         val loop = AgentLoop(FakeModel(asking, done(), done()), toolDispatcher(FakeScreen()), "BASE")
         val handle = loop.start(this, spec())
         runCurrent()

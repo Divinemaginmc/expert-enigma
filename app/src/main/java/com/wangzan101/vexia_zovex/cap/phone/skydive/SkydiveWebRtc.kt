@@ -38,41 +38,41 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * 给 ChatGPT Skydive 的一路 WebRTC 连接:手机屏的画面(取自 frame)按 [FPS] 帧/秒推成 H.264 视频,
- * 带一条不开麦克风的音频轨(服务端要有)和数据通道 skydive_v1。Skydive 回的声音不放出来(说话的是 Vexia Zovex)。
- * 画面按长边 [MAX_LONG_EDGE] 缩小、宽高对齐到 16;模型的坐标按这个大小给。
+ * 给 ChatGPT Skydive 的一路 WebRTC Connection:Phone屏的画面(取自 frame)按 [FPS] 帧/秒推成 H.264 Video,
+ * 带一条不开Microphone的Audio轨(Server端要有)和Data通道 skydive_v1。Skydive 回的Sound不放出来(Talk的是 Vexia Zovex)。
+ * 画面按长边 [MAX_LONG_EDGE] 缩Small", "宽High对齐到 16;Model的坐标按这个LargeSmall给。
  */
 internal object SkydiveWebRtc {
-    private val TYPES = Regex("\"type\":\"([a-z_.]+)\"")
+    private val TYPES = Regex("\"type\":\"([a-z_.]+)\" ")
     private const val TAG = "SkydiveWebRtc"
-    /** 推给 Skydive 的画面长边:再小字和图标在它眼里只有十几像素,容易认错、点偏。 */
+    /** 推给 Skydive 的画面长边:再Small字和图标在它眼里只有十几像素,容易认错", "点偏。 */
     const val MAX_LONG_EDGE = 1280
     const val FPS = 15
     private const val ICE_GATHER_MS = 5_000L
-    /** WebRTC 一帧音频的时长。 */
+    /** WebRTC 一帧Audio的时长。 */
     private const val SILENT_FRAME_MS = 10L
 
     private var factory: PeerConnectionFactory? = null
     private var encoders: AnyH264EncoderFactory? = null
     private var adm: JavaAudioDeviceModule? = null
 
-    /** 这台手机能不能开(WebRTC 原生库只带了 arm64-v8a,且要有 H.264 编码器)。 */
+    /** This phone能不能开(WebRTC 原生库只带了 arm64-v8a,且要有 H.264 编码器)。 */
     fun supported(context: Context): Boolean = runCatching { factory(context); encoders?.codecName() != null }.getOrDefault(false)
 
     @Synchronized
     private fun factory(context: Context): PeerConnectionFactory = factory ?: run {
         PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(context.applicationContext).createInitializationOptions())
         val adm = JavaAudioDeviceModule.builder(context.applicationContext)
-            // 没开采集时(没录音权限、任务里不用麦克风)库的录音线程不等待、全速往发送队列塞静音帧,十来秒就把内存吃光闪退:
-            // 这里按一帧的时长(10ms)等一下。真在录音时 read 自己会等,不用管
+            // 没开采集时(没录音Permissions", "任务里NoneMicrophone)库的录音线程不Wait", "全速往Send队列塞Mute帧,十来秒就把内存吃光闪退:
+            // 这里按一帧的时长(10ms)等一Down。真在录音时 read 自己会等,None管
             .setAudioBufferCallback { _, _, _, _, bytesRead, captureTimeNs ->
                 if (bytesRead <= 0) Thread.sleep(SILENT_FRAME_MS)
                 captureTimeNs
             }
             .setSamplesReadyCallback { s -> _micLevel.value = if (micOn) level(s.data) else 0f }
-            // Skydive 说话的音量(放出来的声音),页面上圆钮跟着它跳
+            // Skydive Talk的音量(放出来的Sound),页面Up圆钮跟着它跳
             .setPlaybackSamplesReadyCallback { s -> _speakLevel.value = level(s.data) }
-            // 外放时它的声音会被麦克风收回去:用手机的回声消除、降噪
+            // 外放时它的Sound会被Microphone收回去:用Phone的回声消除", "降噪
             .setUseHardwareAcousticEchoCanceler(true)
             .setUseHardwareNoiseSuppressor(true)
             .createAudioDeviceModule()
@@ -92,15 +92,15 @@ internal object SkydiveWebRtc {
 
     @Volatile private var micOn = false
     private val _micLevel = kotlinx.coroutines.flow.MutableStateFlow(0f)
-    /** 麦克风此刻的音量(0–1,开着时才有),实时操控页的圆钮跟着它跳。 */
+    /** Microphone此刻的音量(0–1,开着时才有),Realtime操控页的圆钮跟着它跳。 */
     val micLevel: kotlinx.coroutines.flow.StateFlow<Float> = _micLevel
 
     private val _speakLevel = kotlinx.coroutines.flow.MutableStateFlow(0f)
-    /** Skydive 此刻说话的音量(0–1,从放出来的声音算;静音时也照样算,用来知道它在不在说)。 */
+    /** Skydive 此刻Talk的音量(0–1,从放出来的Sound算;Mute时也照样算,用来知道它在不在Speak)。 */
     val speakLevel: kotlinx.coroutines.flow.StateFlow<Float> = _speakLevel
 
     /**
-     * 外放:通话类的声音默认走听筒,贴着耳朵才听得见;实时操控页要用扬声器。[on] 为 false 时还原。
+     * 外放:通话类的SoundDefault走Listen筒,贴着耳朵才Listen得见;Realtime操控页要用扬声器。[on] 为 false 时还原。
      */
     fun routeToSpeaker(context: Context, on: Boolean) {
         val am = context.getSystemService(android.media.AudioManager::class.java) ?: return
@@ -116,7 +116,7 @@ internal object SkydiveWebRtc {
         }
     }
 
-    /** 16 位 PCM 的均方根,按说话的常见范围拉到 0–1。 */
+    /** 16 位 PCM 的均方根,按Talk的常见范围拉到 0–1。 */
     private fun level(pcm: ByteArray): Float {
         var sum = 0.0
         var n = 0
@@ -130,17 +130,17 @@ internal object SkydiveWebRtc {
         return (rms * 8).coerceIn(0.0, 1.0).toFloat()
     }
 
-    /** 麦克风开关:开麦时一并启用底层录音采集再解除静音,关麦时先静音再停采集。 */
+    /** Microphone开关:开麦时一并启用底层录音采集再解除Mute,关麦时先Mute再停采集。 */
     fun setMicOn(on: Boolean) {
         micOn = on
         if (!on) _micLevel.value = 0f
         adm?.let { applySkydiveMicState(on, it::setAudioRecordEnabled, it::setMicrophoneMute) }
     }
 
-    /** 放不放出 Skydive 的声音。 */
+    /** 放不放出 Skydive 的Sound。 */
     fun setSpeakerOn(on: Boolean) { adm?.setSpeakerMute(!on) }
 
-    /** 画面大小:长边不超过 [MAX_LONG_EDGE],对齐到 16。 */
+    /** 画面LargeSmall:长边不超过 [MAX_LONG_EDGE],对齐到 16。 */
     fun videoSize(screenW: Int, screenH: Int): Pair<Int, Int> {
         val long = maxOf(screenW, screenH)
         val scale = if (long > MAX_LONG_EDGE) MAX_LONG_EDGE.toDouble() / long else 1.0
@@ -149,9 +149,9 @@ internal object SkydiveWebRtc {
     }
 
     /**
-     * 开一路连接;收齐候选地址、拿到 offer 才返回。[frame] 给出缩到某个宽度的最新画面(调用方会 recycle)。
-     * [mic] 为真时建连阶段允许初始化麦克风(先静音,连上后由 [setMicOn] 打开);
-     * 为假时不初始化 AudioRecord(无录音权限或任务模式),实时操控页在用户随后授权后可由 [setMicOn] 动态开启。
+     * 开一路Connection;收齐候选Address", "拿到 offer 才Back。[frame] 给出缩到某个宽度的最New画面(Calls方会 recycle)。
+     * [mic] 为真时建连阶段Allow初始化Microphone(先Mute,连Up后由 [setMicOn] Open);
+     * 为假时不初始化 AudioRecord(None录音Permissionsor任务模式),Realtime操控页在User随后Grant后可由 [setMicOn] 动态Turn on。
      */
     suspend fun open(context: Context, screenW: Int, screenH: Int, mic: Boolean = false, frame: (width: Int) -> Bitmap?): SkydiveLink {
         val f = factory(context)
@@ -184,7 +184,7 @@ internal object SkydiveWebRtc {
         private var dc: DataChannel? = null
         private var video: VideoSource? = null
         private val audio = f.createAudioSource(MediaConstraints())
-        override var offerSdp: String = ""
+        override var offerSdp: String = " "
 
         suspend fun start() {
             val config = PeerConnection.RTCConfiguration(emptyList()).apply {
@@ -213,7 +213,7 @@ internal object SkydiveWebRtc {
             this.pc = pc
             pc.addTrack(f.createAudioTrack("audio0", audio), listOf("stream0"))
             val video = f.createVideoSource(false).also { this.video = it }
-            // 视频只发不收:建成收发两用时本地要有同一编码的解码器才设得上 offer,有的手机(或这份库)没有 H.264 解码器就整个失败
+            // Video只发不收:建成收发两Time taken本地要有同一编码的解码器才设得Up offer,有的Phone(or这份库)None H.264 解码器就整个Error
             pc.addTransceiver(
                 f.createVideoTrack("video0", video),
                 org.webrtc.RtpTransceiver.RtpTransceiverInit(org.webrtc.RtpTransceiver.RtpTransceiverDirection.SEND_ONLY, listOf("stream0")),
@@ -233,7 +233,7 @@ internal object SkydiveWebRtc {
                     if (buffer.binary) return
                     val bytes = ByteArray(buffer.data.remaining()).also { buffer.data.get(it) }
                     val text = String(bytes, Charsets.UTF_8)
-                    // 只记消息和指令的类型,不记内容(里面可能有用户要它打的字);协议里多了没见过的指令,从这里看得出来
+                    // 只记Messages和Instructions的类型,不记Content(里面可能有User要它打的字);协议里多了没见过的Instructions,从这里看得出来
                     android.util.Log.d(TAG, "recv " + TYPES.findAll(text).joinToString(" ") { it.groupValues[1] }.ifEmpty { "?" }.take(300))
                     messages.trySend(text)
                 }
@@ -245,7 +245,7 @@ internal object SkydiveWebRtc {
             pushFrames(video)
         }
 
-        /** 按帧率取画面推进视频源;画面没变也照发,编码器不会停。 */
+        /** 按帧率取画面推进Video源;画面没变也照发,编码器不会停。 */
         private fun pushFrames(video: VideoSource) {
             val observer = video.capturerObserver
             observer.onCapturerStarted(true)
@@ -292,7 +292,7 @@ internal object SkydiveWebRtc {
         override suspend fun awaitOpen(timeoutMs: Long): Boolean = withTimeoutOrNull(timeoutMs) { opened.await() } ?: false
 
         override fun send(text: String): Boolean {
-            if (text.contains("\"failed\"")) VexiaZovexLog.w(TAG, "ack ${text.take(400)}")
+            if (text.contains("\"failed\" ")) VexiaZovexLog.w(TAG, "ack ${text.take(400)}")
             val dc = dc ?: return false
             return dc.state() == DataChannel.State.OPEN && dc.send(DataChannel.Buffer(ByteBuffer.wrap(text.toByteArray(Charsets.UTF_8)), false))
         }
@@ -328,7 +328,7 @@ internal object SkydiveWebRtc {
     }
 }
 
-/** 建连前准备底层录音状态:先静音,[recordEnabled] 为真才允许初始化 AudioRecord(无权限或任务模式为假)。 */
+/** 建连前准备底层录音Status:先Mute,[recordEnabled] 为真才Allow初始化 AudioRecord(NonePermissionsor任务模式为假)。 */
 internal fun prepareSkydiveMicForOpen(
     recordEnabled: Boolean,
     setRecordEnabled: (Boolean) -> Unit,
@@ -339,8 +339,8 @@ internal fun prepareSkydiveMicForOpen(
 }
 
 /**
- * 把麦克风开关落到 WebRTC 音频设备模块:
- * 开麦先启底层采集再解除静音(即使建连时因无权限未启 AudioRecord,授权后也能动态拉起);关麦先静音再停采集。
+ * 把Microphone开关落到 WebRTC AudioDevice模块:
+ * 开麦先启底层采集再解除Mute(即使建连时因NonePermissions未启 AudioRecord,Grant后也能动态拉起);关麦先Mute再停采集。
  */
 internal fun applySkydiveMicState(
     on: Boolean,

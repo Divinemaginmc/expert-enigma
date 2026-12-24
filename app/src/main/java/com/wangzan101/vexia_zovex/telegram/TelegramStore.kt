@@ -42,12 +42,12 @@ class TelegramStore(
     private val credentials = File(dir, "account.enc")
     private val stateFile = File(dir, "state.json")
     @Volatile private var account: TelegramAccount? = readAccount()
-    /** 群里 @Vexia Zovex 的开关;主人是绑定的那个 Telegram 用户。 */
+    /** 群里 @Vexia Zovex 的开关;主人是绑定的那个 Telegram User。 */
     val groups = ChannelGroups(File(dir, "group_policy.json")) { account?.ownerUserId?.toString() }
     private var state = readState()
 
     init {
-        // 解锁改由「手机操作」统一开关管，旧版单渠道授权文件不再使用
+        // 解锁Change由「Phone control」统一开关管，旧版单渠道GrantFiles不再Use
         runCatching { File(dir, "unlock.json").delete() }
     }
 
@@ -77,13 +77,13 @@ class TelegramStore(
 
     @Synchronized fun setEnabled(value: Boolean) {
         val next = state.copy(enabled = value)
-        // 关闭时先在内存里生效，落盘失败也立刻停止接收和解锁
+        // Turn off时先在内存里Worked，落盘Error也立刻Stop接收和解锁
         if (!value) state = next
         saveState(next)
         state = next
     }
 
-    /** 只有已绑定的机主在自己的私聊线程里才行，群消息不算。 */
+    /** 只有已绑定的机主在自己的私聊线程里才行，群Messages不算。 */
     @Synchronized fun canUnlock(peer: ChannelPeer?): Boolean {
         val current = account ?: return false
         val ownerId = current.ownerUserId.toString()
@@ -96,7 +96,7 @@ class TelegramStore(
 
     @Synchronized internal fun bufferedAlbumUpdates(): List<TelegramUpdate> = state.bufferedAlbumUpdates
 
-    /** 相册跨页时先把已收到的部分和 offset 一起落盘，再向 Telegram 确认这一页。 */
+    /** Photos跨页时先把已收到的部分和 offset 一起落盘，再向 Telegram 确认这一页。 */
     @Synchronized internal fun savePoll(offset: Long, albums: List<TelegramUpdate>, expectedAccount: TelegramAccount) {
         if (account != expectedAccount || !state.enabled) return
         val next = state.copy(offset = maxOf(state.offset, offset), bufferedAlbumUpdates = albums)
@@ -141,7 +141,7 @@ class TelegramStore(
         expectedAccount: TelegramAccount? = null,
         requireMatchingAsk: Boolean? = null,
         sourceImages: List<SavedTelegramImage>? = null,
-        // 同一个相册里其余几条的编号:和这一条一起记成已处理,更新重发时不会再各起一个任务
+        // 同一个Photos里其余几条的编号:和这一条一起记成Handled,UpdateResend时不会再各起一个任务
         alsoHandled: List<String> = emptyList(),
     ): Boolean {
         if (expectedAccount != null && !accepts(peer, expectedAccount)) return false

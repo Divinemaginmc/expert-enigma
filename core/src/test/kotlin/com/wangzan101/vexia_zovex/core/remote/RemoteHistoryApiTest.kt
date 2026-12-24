@@ -37,9 +37,9 @@ class RemoteHistoryApiTest {
         return client.newCall(b.build()).execute().use { it.code to Json.parseToJsonElement(it.body!!.string()).jsonObject }
     }
 
-    /** 历史一直开着,只要连接本身认证过:错令牌、网页来源都读不到。 */
+    /** 历史一直开着,只要Connection本身认证过:错令牌", "WebSource都读不到。 */
     @Test fun historyOnlyNeedsAnAuthenticatedConnection() {
-        assertTrue(get("").second.getValue("history_enabled").jsonPrimitive.boolean)
+        assertTrue(get(" ").second.getValue("history_enabled").jsonPrimitive.boolean)
         assertEquals(401, get("/history/conversations", token = "wrong").first)
         assertEquals(403, get("/history/conversations", origin = true).first)
         assertEquals(0, reads)
@@ -61,7 +61,7 @@ class RemoteHistoryApiTest {
         assertEquals(404, get("/tasks/phone-only").first)
     }
 
-    /** 经网关、Tailscale 来的请求和本地一样能读历史。 */
+    /** 经网关", "Tailscale 来的请求和本地一样能读历史。 */
     @Test fun relayedRequestsReadHistoryToo() {
         val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", history = source, protocol = McpEndpoint)
         fun request(path: String) = HttpRequest("GET", path, emptyMap(), byteArrayOf(), InetAddress.getLoopbackAddress())

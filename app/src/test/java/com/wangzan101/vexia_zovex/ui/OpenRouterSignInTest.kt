@@ -3,7 +3,7 @@ package com.wangzan101.vexia_zovex.ui
 import com.wangzan101.vexia_zovex.core.model.ListedModel
 import com.wangzan101.vexia_zovex.core.model.ModelListResult
 import com.wangzan101.vexia_zovex.core.model.oauth.OpenRouterAuth
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.settings.AesGcmKeyCipher
 import com.wangzan101.vexia_zovex.settings.ChatGptSignIns
 import com.wangzan101.vexia_zovex.settings.ProviderConfig
@@ -45,11 +45,11 @@ import com.wangzan101.vexia_zovex.settings.ui.models.signOutAccount
 import com.wangzan101.vexia_zovex.settings.ui.models.signedInShown
 
 /**
- * 用 OpenRouter 账号登录走一遍:浏览器(假的)打开授权页,带着 code 回到本机回调,换到 Key,
- * 按 OpenRouter 预设存成服务商、选上主模型、打开详情;退出只删本机的 Key。换 Key 的接口是本地假服务。
+ * Sign in with OpenRouter走一遍:Browser(假的)OpenGrant页,带着 code 回到本机回调,Use到 Key,
+ * 按 OpenRouter 预设存成Providers", "选UpMain model", "OpenDetails;退出只删本机的 Key。Use Key 的API type是本地假Server。
  */
 class OpenRouterSignInTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     @get:Rule val tmp = TemporaryFolder()
 
@@ -75,7 +75,7 @@ class OpenRouterSignInTest {
         },
     )
 
-    /** 假浏览器:打开授权页时照用户同意了那样,带着 code 和 state 请求本机回调;[pages] 记下回调后浏览器里显示的结果。 */
+    /** 假Browser:OpenGrant页时照UserApprove了那样,带着 code 和 state 请求本机回调;[pages] Remember回调后Browser里Show的结果。 */
     private inner class Browser(private val approve: Boolean = true) : SignInBrowser {
         val opened = mutableListOf<String>()
         val pages = mutableListOf<String?>()
@@ -97,7 +97,7 @@ class OpenRouterSignInTest {
     }
 
     @Test fun signInStoresAnEncryptedKeyAndOpensTheProvider() {
-        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("""{"key":"sk-or-v1-SECRET"}"""))
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(" ""{"key":"sk-or-v1-SECRET"}" ""))
         val s = store()
         val browser = Browser()
         val vm = ModelSetupViewModel(s, scope, io = Dispatchers.IO, browser = browser, signIns = ChatGptSignIns(scope))
@@ -111,14 +111,14 @@ class OpenRouterSignInTest {
         assertEquals("sk-or-v1-SECRET", s.providerKey(p.id))
         assertEquals(listOf(OpenRouterAuth.API_BASE to "sk-or-v1-SECRET"), listCalls)
         assertTrue(ui.openRouterAccount!!.signedIn)
-        assertNotNull("还没有主模型时选一个", ui.roles.main)
+        assertNotNull("None yetMain model时Choose", ui.roles.main)
         assertEquals(listOf<String?>(null), browser.pages)
         assertTrue(browser.opened.single().startsWith("https://openrouter.ai/auth?"))
         val sent = server.takeRequest().body.readUtf8()
-        assertTrue(sent, sent.contains("\"code\":\"the-code\""))
-        // Key 只加密存,不进配置文件
+        assertTrue(sent, sent.contains("\"code\":\"the-code\" "))
+        // Key 只加密存,不进ConfiguringFiles
         tmp.root.walk().filter(File::isFile).forEach { f -> assertFalse(f.name, f.readText().contains("SECRET")) }
-        // 重新读入时还认得是授权来的
+        // 重New读入时还认得是Grant来的
         assertEquals(p.id, store().openRouterAccount()?.id)
 
         vm.signedInShown()
@@ -128,7 +128,7 @@ class OpenRouterSignInTest {
             withTimeout(5_000) { vm.state.first { it.openRouterAccount?.signedIn == false } }
         }
         assertNull(s.providerKey(p.id))
-        assertNotNull("服务商和模型留着", s.provider(p.id)?.models)
+        assertNotNull("Providers和Model留着", s.provider(p.id)?.models)
         assertTrue(vm.state.value.signedOut(s.provider(p.id)!!))
     }
 
@@ -138,8 +138,8 @@ class OpenRouterSignInTest {
         val vm = ModelSetupViewModel(s, scope, io = Dispatchers.IO, browser = browser, signIns = ChatGptSignIns(scope))
         val ui = vm.signInAndWait(AccountProvider.OpenRouter)
         assertEquals(AccountProvider.OpenRouter, ui.accountSignIn.provider)
-        assertEquals("已取消登录。", ui.accountSignIn.failure)
-        assertEquals(listOf<String?>("已取消登录。"), browser.pages)
+        assertEquals("Sign-in was cancelled.", ui.accountSignIn.failure)
+        assertEquals(listOf<String?>("Sign-in was cancelled."), browser.pages)
         assertTrue(s.providers.value.isEmpty())
         assertEquals(0, server.requestCount)
     }
@@ -152,7 +152,7 @@ class OpenRouterSignInTest {
         )
         val s = store(models)
         val existing = s.connectOpenRouter("old-key", models)
-        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("""{"key":"sk-or-v1-NEW"}"""))
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(" ""{"key":"sk-or-v1-NEW"}" ""))
         val vm = ModelSetupViewModel(s, scope, io = Dispatchers.IO, browser = Browser(), signIns = ChatGptSignIns(scope))
 
         val ui = vm.signInAndWait(AccountProvider.OpenRouter)
@@ -160,14 +160,14 @@ class OpenRouterSignInTest {
         assertEquals(existing.id, ui.signedInProvider)
         assertTrue(ui.openRouterAccount!!.signedIn)
         assertEquals(models, s.openRouterAccount()?.models)
-        // 不再按 ttsModels 标记排除:第一个可用的对话模型成为主模型
+        // 不再按 ttsModels Mark排除:第一个Ready的ConversationsModel成为Main model
         assertNotNull(ui.roles.main)
         assertEquals("fishaudio/drama-3-int4", s.configFor(com.wangzan101.vexia_zovex.core.model.ModelRole.Main)?.model)
     }
 
     /**
-     * 用户已经自己填了 OpenRouter 的 Key:授权登录另存一家,不顶掉那把 Key;退出登录只删授权来的那把。
-     * 之后再自己填 Key「测试并保存」,也只更新自己填的那一家,不碰授权来的。
+     * User已经自己填了 OpenRouter 的 Key:GrantSign in另存一家,不顶掉那把 Key;Sign out只删Grant来的那把。
+     * 之后再自己填 Key「Test and save」,也只Update自己填的那一家,不碰Grant来的。
      */
     @Test fun signInKeepsAKeyTheUserTypedForOpenRouter() {
         val s = store()
@@ -178,19 +178,19 @@ class OpenRouterSignInTest {
         assertEquals("sk-or-v1-signed", s.providerKey(signed.id))
         assertNull(typed.signIn)
         assertEquals(signed.id, s.openRouterAccount()?.id)
-        // 再登录一次更新授权来的那一家,不多出第三家
+        // 再Sign in一次UpdateGrant来的那一家,不多出第三家
         assertEquals(signed.id, s.connectOpenRouter("sk-or-v1-again", emptyList()).id)
         assertEquals(2, s.providers.value.size)
-        // 自己再填一次 Key:更新自己那一家
+        // 自己再填一次 Key:Update自己那一家
         assertEquals(typed.id, s.connect("OpenRouter", ProviderConfig.Kind.OpenAiCompat, OpenRouterAuth.API_BASE, "sk-typed-2", emptyList()).id)
         assertEquals("sk-or-v1-again", s.providerKey(signed.id))
         s.signOutOpenRouter(signed.id)
         assertNull(s.providerKey(signed.id))
         assertEquals("sk-typed-2", s.providerKey(typed.id))
-        // 填 Key 的那一家不能被当成登录退出
+        // 填 Key 的那一家不能被当成Sign in退出
         s.signOutOpenRouter(typed.id)
         assertEquals("sk-typed-2", s.providerKey(typed.id))
-        // 重新读入后两家照样分开
+        // 重New读入后两家照样分开
         val reloaded = store()
         assertEquals(signed.id, reloaded.openRouterAccount()?.id)
         assertEquals("sk-typed-2", reloaded.providerKey(typed.id))

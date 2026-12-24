@@ -1,34 +1,34 @@
 package com.wangzan101.vexia_zovex.core.screen.uistate
 
 /**
- * 这一屏的无障碍树够不够用;不够用时写进读屏结果的 treeQuality。
- * [Partial]:树缺了一块(控件大多没名字,或屏上有不少字树里没有);[Unusable]:树里几乎读不到东西;
+ * this screen的None障碍树够不够用;不够Time taken写进Reading the screen结果的 treeQuality。
+ * [Partial]:树缺了一块(控件Large多没Name,or屏Up有不少字树里None);[Unusable]:树里几乎读不到东西;
  * [Protected]:防截屏页面,画面也看不到(照旧按 protected 处理)。
  */
 internal enum class TreeQuality(val wire: String) {
     Adequate("adequate"), Partial("partial"), Unusable("unusable"), Protected("protected"),
 }
 
-/** 一次判断。[quality] 为 null:光看树判不准,要读屏上文字再定(读不到字就一直是 null);[reason] 是不够用的原因,附画面时就是 imageReason。 */
+/** 一次判断。[quality] 为 null:光看树判不准,要Reading the screenUpText再定(读不到字就一直是 null);[reason] 是不够用的原因,附画面时就是 imageReason。 */
 internal data class TreeCheck(val quality: TreeQuality?, val reason: String? = null) {
-    /** 树缺东西或不能用:模型要靠画面或屏上文字补。 */
+    /** 树缺东西or不能用:Model要靠画面or屏UpText补。 */
     val poor: Boolean get() = quality == TreeQuality.Partial || quality == TreeQuality.Unusable
 }
 
 /**
- * 先用便宜的树判,判不准再读屏上文字(OCR)比一比。树「明显够用」才不读字:有名字的元素够多、控件大多有名字、
- * App 窗口里没有一大块一个字也没有的区域(画布、地图、图片、读不到内容的网页)。其余拿不准的一律读字,宁可多读一次。
+ * 先用便宜的树判,判不准再Reading the screenUpText(OCR)比一比。树「明显够用」才不读字:有Name的元素够多", "控件Large多有Name", "
+ * App 窗口里None一Large块一个字也None的区域(画布", "Maps", "Images", "读不到Content的Web)。其余拿不准的一律读字,宁可多读一次。
  */
 internal object TreeAdequacy {
-    /** 有名字的元素少于这个数就拿不准:只有几个字的简单页面和树缺了一大块看起来一样。 */
+    /** 有Name的元素少于这个数就拿不准:只有几个字的简单页面和树缺了一Large块看起来一样。 */
     private const val ENOUGH_NAMED = 6
-    /** 有名字的元素达到这个数,树文字已明显够用:即便可点控件名字不全,也不判「缺一块」,不因此转 OCR。 */
+    /** 有Name的元素达到这个数,树Text已明显够用:即便可点控件Name不全,也不判「缺一块」,不因此转 OCR。 */
     private const val RICH_NAMED = 20
-    /** 子树里一个字也没有的节点占屏幕这么大(0–1)就是一块盲区。 */
+    /** 子树里一个字也None的节点占屏幕这么Large(0–1)就是一块盲区。 */
     private const val BLIND_AREA = 0.2
-    /** 有这么多个有名字的元素落在里面的,只是垫在下面的底板(背景图、容器),不算盲区。 */
+    /** 有这么多个有Name的元素落在里面的,只是垫在Down面的底板(背景图", "容器),不算盲区。 */
     private const val NAMED_INSIDE = 3
-    /** OCR 补出这么多行树里没有的字,就算树缺了一块。 */
+    /** OCR 补出这么多行树里None的字,就算树缺了一块。 */
     private const val MISSING_LINES = 3
     private const val APPLICATION = "application"
 
@@ -39,9 +39,9 @@ internal object TreeAdequacy {
         if (s.elements.isEmpty()) return TreeCheck(TreeQuality.Unusable, "empty_elements")
         val named = s.elements.filter { it.name.isNotBlank() }
         val controls = s.elements.filter { it.clickable || it.editable }
-        // resourceId 常是开发者内部编号,不能当成用户能认出的控件名称。
+        // resourceId 常是开发者内部编号,不能当成User能认出的控件Name。
         val namedControls = controls.count { it.name.isNotBlank() || !it.placeholder.isNullOrBlank() }
-        // 树里已经有足够多有名字的元素:页面文字丰富,模型能按 ref 理解并操作,不因少数无名控件判「缺一块」
+        // 树里已经有足够多有Name的元素:页面Text丰富,Model能按 ref 理解并Actions,不因少数None名控件判「缺一块」
         val richNamed = named.size >= RICH_NAMED
         if (!richNamed && controls.isNotEmpty() && (namedControls == 0 || (controls.size >= 4 && namedControls * 3 <= controls.size)))
             return TreeCheck(if (named.isEmpty()) TreeQuality.Unusable else TreeQuality.Partial, "unlabeled_controls")
@@ -50,16 +50,16 @@ internal object TreeAdequacy {
         return TreeCheck(TreeQuality.Adequate)
     }
 
-    /** 树判不准时按 OCR 补出的、树里没有的字([missing],已去掉认错的行)定下来;没读到字([missing] 为 null)照旧判不准。 */
+    /** 树判不准时按 OCR 补出的", "树里None的字([missing],已去掉认错的行)定Down来;没读到字([missing] 为 null)照旧判不准。 */
     fun withText(tree: TreeCheck, missing: List<VisibleTextLine>?): TreeCheck {
         if (tree.quality != null || missing == null) return tree
         return if (missing.size >= MISSING_LINES) TreeCheck(TreeQuality.Partial, "text_outside_tree") else TreeCheck(TreeQuality.Adequate)
     }
 
-    /** App 窗口里有一块盲区:子树一个字也没有、够大,而且不是垫在有名字的元素下面的底板。 */
+    /** App 窗口里有一块盲区:子树一个字也None", "够Large,而且不是垫在有Name的元素Down面的底板。 */
     private fun blindArea(s: ScreenSnapshot, named: List<UiElement>): Boolean {
         var found = false
-        // 返回这棵子树里有没有字;一遍走完,每个节点只看一次
+        // Back这棵子树里有None字;一遍走完,每个节点只看一次
         fun visit(node: UiTreeNode): Boolean {
             var text = !node.text.isNullOrBlank() || !node.description.isNullOrBlank() || !node.hintText.isNullOrBlank()
             for (child in node.children) if (visit(child)) text = true

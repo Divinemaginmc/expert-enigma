@@ -21,16 +21,16 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** 功能开关。提速开关存成 [SpeedFlags.describe] 的格式,评测跑器可用参数覆盖。 */
+/** 功能开关。提速开关存成 [SpeedFlags.describe] 的Format,评测跑器Ready参数覆盖。 */
 class FeatureFlags(private val prefs: SharedPreferences) {
-    /** 用户自己打开 App 时自动点掉开屏广告(Vexia Zovex 任务里打开的 App 一直会点)。默认开。 */
+    /** User自己Open app 时Automatic点掉开屏广告(Vexia Zovex 任务里Open的 App 一直会点)。Default开。 */
     fun splashSkip(): Boolean = prefs.getBoolean(SPLASH_SKIP, true)
 
     fun setSplashSkip(on: Boolean) {
         prefs.edit().putBoolean(SPLASH_SKIP, on).apply()
     }
 
-    /** 还没做过的默认值升级(见 [SPEED_UPGRADES])各做一次;升级之后用户手动关掉就保持关闭。 */
+    /** 还没做过的DefaultValue升级(见 [SPEED_UPGRADES])各做一次;升级之后User手动关掉就保持Turn off。 */
     fun speedFlags(): SpeedFlags {
         val flags = prefs.getString(SPEED_FLAGS, null)?.let { runCatching { SpeedFlags.parse(it) }.getOrNull() } ?: SpeedFlags.OFF
         val pending = SPEED_UPGRADES.filter { (key, _) -> !prefs.getBoolean(key, false) }
@@ -46,7 +46,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         edit.commit()
     }
 
-    /** 在 App 里操作的节奏:快(默认)、标准、像人(见 [OperatingPace])。 */
+    /** 在 App 里Actions的节奏:Fast(Default)", "Standard", "Human-like(见 [OperatingPace])。 */
     fun operatingPace(): OperatingPace = OperatingPace.parse(prefs.getString(OPERATING_PACE, null)) ?: OperatingPace.DEFAULT
 
     fun setOperatingPace(pace: OperatingPace) {
@@ -54,9 +54,9 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     }
 
     /**
-     * 按应用的操作节奏覆盖(包名 → 档位)。列表还没初始化过时先把内置 App 知识标 careful 的 App 预置为「像人」
+     * 按Apply的Operating pace覆盖(Package名 → 档位)。列表还没初始化过时先把Built in App 知识标 careful 的 App 预置为「Human-like」
      * (见 [GuideCatalog.carefulApps]);之后运行时只看这份列表,App 知识的 pace 不再参与。
-     * 解析失败按没初始化处理(下次读取重新预置)。
+     * 解析Error按没初始化处理(Down次Read重New预置)。
      */
     fun appPaceOverrides(): Map<String, OperatingPace> {
         val stored = prefs.getString(APP_PACE_OVERRIDES, null)
@@ -69,7 +69,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         return seeded
     }
 
-    /** 整表写回(设置页增删改后调用);空表也落盘(用户删光 = 明确不再按应用区分,别再重新预置)。 */
+    /** 整表写回(Settings页增删Change后Calls);空表也落盘(User删光 = 明确不再按Apply区分,别再重New预置)。 */
     fun setAppPaceOverrides(overrides: Map<String, OperatingPace>) {
         val json = JsonObject(overrides.toSortedMap().mapValues { (_, pace) -> JsonPrimitive(pace.name) })
         prefs.edit().putString(APP_PACE_OVERRIDES, json.toString()).commit()
@@ -84,27 +84,27 @@ class FeatureFlags(private val prefs: SharedPreferences) {
             }
         }
 
-    /** 界面配色:跟随系统、一直浅色、一直深色(见 [ThemeMode])。界面跟着 [themeModeChanges] 当场换,不用重建。 */
+    /** 界面配色:Follow the system", "Always light", "Always dark(见 [ThemeMode])。界面跟着 [themeModeChanges] 当场Use,None重建。 */
     fun themeMode(): ThemeMode = ThemeMode.parse(prefs.getString(THEME_MODE, null))
 
-    /** 外观的当前值,之后每次改动再发一次(设置页改的、任务里改的都一样)。 */
+    /** Appearance的CurrentValue,之后每次Change动再发一次(Settings页Change的", "任务里Change的都一样)。 */
     fun themeModeChanges(): Flow<ThemeMode> = changes(setOf(THEME_MODE), ::themeMode)
 
     fun setThemeMode(mode: ThemeMode) {
         prefs.edit().putString(THEME_MODE, mode.name).commit()
     }
 
-    /** 强调色(见 [ThemeAccent]),默认蓝色。和外观一样跟着 [themeAccentChanges] 当场换,不用重建。 */
+    /** Accent color(见 [ThemeAccent]),DefaultBlue。和Appearance一样跟着 [themeAccentChanges] 当场Use,None重建。 */
     fun themeAccent(): ThemeAccent = ThemeAccent.parse(prefs.getString(THEME_ACCENT, null))
 
-    /** 强调色的当前值,之后每次改动再发一次。 */
+    /** Accent color的CurrentValue,之后每次Change动再发一次。 */
     fun themeAccentChanges(): Flow<ThemeAccent> = changes(setOf(THEME_ACCENT), ::themeAccent)
 
     fun setThemeAccent(accent: ThemeAccent) {
         prefs.edit().putString(THEME_ACCENT, accent.name).commit()
     }
 
-    /** 背景图片怎么显示(见 [SkinSpec]);存的值超出范围时拉回范围内。跟着 [skinChanges] 当场换,不用重建。 */
+    /** Background image怎么Show(见 [SkinSpec]);存的Value超出范围时拉回范围内。跟着 [skinChanges] 当场Use,None重建。 */
     fun skin(): SkinSpec = SkinSpec(
         version = prefs.getLong(SKIN_VERSION, 0L),
         scrim = prefs.getInt(SKIN_SCRIM, SkinSpec.DEFAULT_SCRIM).coerceIn(SkinSpec.MIN_SCRIM, SkinSpec.MAX_SCRIM),
@@ -127,7 +127,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
             .commit()
     }
 
-    /** 自定义 logo 的版本号(图在 `files/logo/`,见 `ui/theme/LogoImage.kt`);0 是默认 logo。 */
+    /** Custom logo 的Versions号(图在 `files/logo/`,见 `ui/theme/LogoImage.kt`);0 是Default logo。 */
     fun logoVersion(): Long = prefs.getLong(LOGO_VERSION, 0L)
 
     fun logoVersionChanges(): Flow<Long> = changes(setOf(LOGO_VERSION), ::logoVersion)
@@ -136,23 +136,23 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         prefs.edit().putLong(LOGO_VERSION, version).commit()
     }
 
-    /** 主动能力(见 [com.wangzan101.vexia_zovex.proactive.ProactiveRuntime]):读所选 App 的通知;默认关。 */
+    /** 主动Capabilities(见 [com.wangzan101.vexia_zovex.proactive.ProactiveRuntime]):读所选 App 的Notifications;Default关。 */
     fun proactive(): Boolean = prefs.getBoolean(PROACTIVE, false)
 
     fun setProactive(on: Boolean) {
         prefs.edit().putBoolean(PROACTIVE, on).commit()
     }
 
-    /** 主动能力开关的当前值,之后每次改动再发一次(胶囊据此才去取「值得提醒」的条数,关着时不建主动能力)。 */
+    /** 主动Capabilities开关的CurrentValue,之后每次Change动再发一次(胶囊据此才去取「Worth a look」的条数,关着时不建主动Capabilities)。 */
     fun proactiveChanges(): Flow<Boolean> = changes(setOf(PROACTIVE), ::proactive)
 
-    /** 人格:默认开。开关留着,出问题时能整体关掉(关掉后界面不显示入口,任务也不读对话上的绑定)。 */
+    /** Persona:Default开。开关留着,出问题时能整体关掉(关掉后界面不Show入口,任务也不读ConversationsUp的绑定)。 */
     fun persona(): Boolean = prefs.getBoolean(PERSONA, true)
 
     fun setPersona(on: Boolean) {
         prefs.edit().putBoolean(PERSONA, on).commit()
     }
-    /** 悬浮胶囊:关闭、有任务时显示(默认)、一直显示。 */
+    /** Floating capsule:Turn off", "During tasks(Default)", "Always。 */
     fun capsuleMode(): CapsuleMode = CapsuleMode.parse(prefs.getString(CAPSULE_MODE, null))
 
     fun setCapsuleMode(mode: CapsuleMode) {
@@ -177,7 +177,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     fun setCapsuleHideFullscreen(on: Boolean) { prefs.edit().putBoolean(CAPSULE_HIDE_FULLSCREEN, on).commit() }
     fun capsuleHideFullscreenChanges(): Flow<Boolean> = changes(setOf(CAPSULE_HIDE_FULLSCREEN), ::capsuleHideFullscreen)
 
-    /** [read] 的当前值,之后 [keys] 里任一项改动再发一次(清空全部设置时 key 为 null,也发)。 */
+    /** [read] 的CurrentValue,之后 [keys] 里任一项Change动再发一次(Clear allSettings时 key 为 null,也发)。 */
     private fun <T> changes(keys: Set<String>, read: () -> T): Flow<T> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == null || key in keys) trySend(read())
@@ -187,10 +187,10 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.distinctUntilChanged()
 
-    /** 胶囊开关的当前值,之后每次改动再发一次。 */
+    /** 胶囊开关的CurrentValue,之后每次Change动再发一次。 */
     fun capsuleModeChanges(): Flow<CapsuleMode> = changes(setOf(CAPSULE_MODE), ::capsuleMode)
 
-    /** 胶囊静置后的不透明度;只认 20/40/70/100,默认 40。 */
+    /** 胶囊静置后的不透明度;只认 20/40/70/100,Default 40。 */
     fun capsuleIdleOpacity(): CapsuleIdleOpacity = CapsuleIdleOpacity.parse(prefs.getInt(CAPSULE_IDLE_OPACITY, CapsuleIdleOpacity.DEFAULT.percent))
 
     fun setCapsuleIdleOpacity(opacity: CapsuleIdleOpacity) {
@@ -199,7 +199,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
 
     fun capsuleIdleOpacityChanges(): Flow<CapsuleIdleOpacity> = changes(setOf(CAPSULE_IDLE_OPACITY), ::capsuleIdleOpacity)
 
-    /** 展开的胶囊卡片整体缩放的档位;只认 85/100/115/130,默认 100(标准)。 */
+    /** Expand的胶囊卡片整体缩放的档位;只认 85/100/115/130,Default 100(Standard)。 */
     fun capsuleCardScale(): CapsuleCardScale = CapsuleCardScale.parse(prefs.getInt(CAPSULE_CARD_SCALE, CapsuleCardScale.DEFAULT.percent))
 
     fun setCapsuleCardScale(scale: CapsuleCardScale) {
@@ -208,7 +208,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
 
     fun capsuleCardScaleChanges(): Flow<CapsuleCardScale> = changes(setOf(CAPSULE_CARD_SCALE), ::capsuleCardScale)
 
-    /** 点开胶囊后扇形里能换的那四格,按从上到下的顺序;没存过或存坏了就是默认四个。 */
+    /** 点开胶囊后扇形里能Use的那四格,按从Up到Down的顺序;没存过or存坏了就是Default四个。 */
     fun capsuleSlots(): List<LaunchSlot> = CapsuleLauncher.parse(prefs.getString(CAPSULE_SLOTS, null))
 
     fun setCapsuleSlots(slots: List<LaunchSlot>) {
@@ -217,12 +217,12 @@ class FeatureFlags(private val prefs: SharedPreferences) {
 
     fun capsuleSlotsChanges(): Flow<List<LaunchSlot>> = changes(setOf(CAPSULE_SLOTS), ::capsuleSlots)
 
-    /** 长按胶囊直接说话;默认开。 */
+    /** Hold capsule to talk;Default开。 */
     fun capsuleHoldToTalk(): Boolean = prefs.getBoolean(CAPSULE_HOLD_TO_TALK, true)
     fun setCapsuleHoldToTalk(on: Boolean) { prefs.edit().putBoolean(CAPSULE_HOLD_TO_TALK, on).commit() }
     fun capsuleHoldToTalkChanges(): Flow<Boolean> = changes(setOf(CAPSULE_HOLD_TO_TALK), ::capsuleHoldToTalk)
 
-    /** 胶囊停在哪:左边还是右边、高度占可摆范围的比例;没拖过时在右上角。 */
+    /** 胶囊停在哪:Left边还是Right边", "High度占可摆范围的比例;没拖过时在RightUp角。 */
     fun capsuleDock(): CapsuleDock = CapsuleDock(
         if (prefs.getString(CAPSULE_SIDE, null) == DockSide.Left.name) DockSide.Left else DockSide.Right,
         prefs.getFloat(CAPSULE_HEIGHT, 0f).coerceIn(0f, 1f),
@@ -233,8 +233,8 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     }
 
     /**
-     * 展开的卡片停在哪:上边在可摆范围里的比例(见 [com.wangzan101.vexia_zovex.capsule.CardDocking.release]);没记过时最高的卡片在正中。
-     * 以前按固定高的卡片记的比例正好就是它的上边比例,照样读。
+     * Expand的卡片停在哪:Up边在可摆范围里的比例(见 [com.wangzan101.vexia_zovex.capsule.CardDocking.release]);没记过时Maximum的卡片在正Medium。
+     * 以前按固定High的卡片记的比例正OK就是它的Up边比例,照样读。
      */
     fun capsuleCardFraction(): Float = prefs.getFloat(CAPSULE_CARD_HEIGHT, CardDocking.DEFAULT_FRACTION).coerceIn(0f, 1f)
 
@@ -246,9 +246,9 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         const val PREFS = "feature_flags"
         private const val SPEED_FLAGS = "speed_flags"
         /**
-         * 提速开关默认值的升级,各做一次(键记下做过没有)。以前分 v2–v5 逐项打开,v6 把六项(分级读屏、连续操作、按需看图、
-         * 经验回放、大小模型分工、界面元素压成表)一起转正、以前在调试版关掉过的一并打开,已覆盖前几次,只留这一条
-         * (直接打开页面不动,仍在实验)。之后只有评测经 [setSpeed] 临时关掉它们做对比。
+         * 提速开关DefaultValue的升级,各做一次(键Remember做过None)。以前分 v2–v5 逐项Open,v6 把六项(分级Reading the screen", "连续Actions", "按需View image", "
+         * 经验回放", "LargeSmallModel分工", "界面元素压成表)一起转正", "以前在调试版关掉过的一并Open,已覆盖前几次,只留这一条
+         * (直接Open页面不动,仍在Experiments)。之后只有评测经 [setSpeed] 临时关掉它们做对比。
          */
         private val SPEED_UPGRADES: List<Pair<String, (SpeedFlags) -> SpeedFlags>> = listOf(
             "speed_defaults_applied_v6" to { f ->

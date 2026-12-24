@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.core.run.RunEventBus
 import com.wangzan101.vexia_zovex.core.run.RunId
 import com.wangzan101.vexia_zovex.core.run.RunSpec
 
-/** 传输层桩实现这个接口，外部连接只能拿到 ID 和事件流。 */
+/** 传输层桩实现这个API type，外部Connection只能拿到 ID 和事件流。 */
 fun interface McpTaskHost {
     fun submit(spec: RunSpec): McpTaskLink
 }

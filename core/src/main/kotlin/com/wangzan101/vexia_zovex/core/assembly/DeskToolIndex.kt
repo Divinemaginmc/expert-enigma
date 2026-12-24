@@ -5,32 +5,32 @@ import com.wangzan101.vexia_zovex.core.prompt.Prompts
 import com.wangzan101.vexia_zovex.core.tool.AgentTool
 
 /**
- * 前台看得到的任务工具索引:一件任务能用的工具,按能力分组(顺序同 [allTools])。
- * 直接从工具声明现生成,工具的增删、改名、换说明自动跟上,不另手抄一份。
+ * 前台看得到的任务Tools索引:一件任务能用的Tools,按Capabilities分组(顺序同 [allTools])。
+ * 直接从Tools声明现Generate,Tools的增删", "Rename chat", "UseSpeak明Automatic跟Up,不另手抄一份。
  *
- * 索引住在装配层:前台那边(core/frontdesk)按规矩不认识能力,只有这里同时认识几种能力。
- * 前台提示词 [com.wangzan101.vexia_zovex.core.frontdesk.DeskPrompt.user] 由调用方把这段字传进去。
+ * 索引住在装配层:前台那边(core/frontdesk)按规矩不认识Capabilities,只有这里同时认识几种Capabilities。
+ * 前台Notes词 [com.wangzan101.vexia_zovex.core.frontdesk.DeskPrompt.user] 由Calls方把这段字传进去。
  *
- * 某一件任务手里的工具是开局按它自己的 [com.wangzan101.vexia_zovex.core.tool.ToolDispatcher.definitions] 现算的,
- * 前台没有某一件任务,用的是声明处的全集 [allTools](也就是 definitions 的来源):这是「能做什么」,
- * 某件任务具体拿到哪几件由任务按自己的设置定。
+ * 某一件任务手里的Tools是开局按它自己的 [com.wangzan101.vexia_zovex.core.tool.ToolDispatcher.definitions] 现算的,
+ * 前台None某一件任务,用的是声明处的全集 [allTools](也就是 definitions 的Source):这是「What it can do」,
+ * 某件任务具体拿到哪几件由任务按自己的Settings定。
  *
- * 每组只给入口工具(调用它就把整组带出来)一句短说明,其余只列名字:全部带说明要三四千 token,
- * 前台每次请求都带着不值当(见 #1092 的一两千 token)。入口的短说明取 `prompts/entries/<工具名>.md`
- * 的第一句,和后台任务收着那一组时看到的是同一份。
+ * 每组只给入口Tools(Calls它就把整组带出来)一句短Speak明,其余只列Name:All带Speak明要三四千 token,
+ * 前台每次请求都带着不Value当(见 #1092 的一两千 token)。入口的短Speak明取 `prompts/entries/<Tools名>.md`
+ * 的第一句,和Background任务收着那一组时看到的是同一份。
  *
- * 同一份工具表永远生成同样的字:系统提示词的前缀稳定,提示词缓存不受影响。
+ * 同一份Tools表永远Generate同样的字:系统Notes词的前缀稳定,Notes词缓存不受影响。
  */
 object DeskToolIndex {
-    /** 这段是知识,不是前台能调的工具;标题把这一点再说一次。 */
+    /** 这段是知识,不是前台能调的Tools;Title把这一点再Speak一次。 */
     private const val HEADING = "Work tools (what a task you dispatch can use; you cannot call them yourself):"
 
-    /** 一句说明最多这么长;入口的短说明都很短,这里防以后写长。 */
+    /** 一句Speak明最多这么长;入口的短Speak明都很短,这里防以后写长。 */
     private const val MAX_LINE_CHARS = 300
 
     /**
-     * 各能力在索引里的说法。新加能力时测试会指出漏了哪个;漏了也会退回能力 id,不会没有标题。
-     * 能力 id 见各能力的常量(手机、网页、沙箱……),核心自己的工具没有能力 id(null)。
+     * 各Capabilities在索引里的Speak法。New加Capabilities时Test会指出漏了哪个;漏了也会退回Capabilities id,不会NoneTitle。
+     * Capabilities id 见各Capabilities的常量(Phone", "Web", "Sandbox……),核心自己的ToolsNoneCapabilities id(null)。
      */
     private val LABELS: Map<String?, String> = mapOf(
         null to "General (task basics: questions, memory, knowledge, web search, scheduling, Vexia Zovex itself)",
@@ -50,10 +50,10 @@ object DeskToolIndex {
         "skydive" to "ChatGPT Skydive (hands phone-screen work to the user's ChatGPT Skydive; only when signed in)",
     )
 
-    /** 整段索引;第一次用到时生成,之后逐字节一样。给别的模块用,所以是公开的。 */
+    /** 整段索引;第一次用到时Generate,之后逐字节一样。给别的模块用,所以是公开的。 */
     val text: String by lazy { render(allTools()) }
 
-    /** 按 [tools] 现算(测试用别的工具表);分组按能力第一次出现的先后。 */
+    /** 按 [tools] 现算(Test用别的Tools表);分组按Capabilities第一次出现的先后。 */
     internal fun render(tools: List<AgentTool>): String {
         val groups = LinkedHashMap<String?, MutableList<AgentTool>>()
         tools.forEach { groups.getOrPut(it.capability) { mutableListOf() } += it }
@@ -69,16 +69,16 @@ object DeskToolIndex {
         }
     }
 
-    /** 测试核对每个能力都有说法。 */
+    /** Test核对每个Capabilities都有Speak法。 */
     internal fun label(capability: String?): String = LABELS[capability] ?: capability ?: "Other"
 
     internal fun knownCapabilities(): Set<String?> = LABELS.keys
 
-    /** 入口工具用它的短说明;其余工具只列名字。 */
+    /** 入口Tools用它的短Speak明;其余Tools只列Name。 */
     private fun entryLine(tool: AgentTool): String? =
         if (tool.entry == null) null else firstSentence(Prompts.entry(tool.name))
 
-    /** 第一句;没有句号一类结尾时整段(仍不超过 [MAX_LINE_CHARS])。 */
+    /** 第一句;None句号一类结尾时整段(仍不超过 [MAX_LINE_CHARS])。 */
     private fun firstSentence(text: String): String {
         val sentence = SENTENCE.find(text)?.groupValues?.get(1) ?: text
         val line = sentence.replace(WHITESPACE, " ").trim()
@@ -87,7 +87,7 @@ object DeskToolIndex {
         return cut.substringBeforeLast(' ', cut).trimEnd() + "…"
     }
 
-    /** 句号、问号、叹号后面是空白或结尾;小数、路径里的点不算。 */
-    private val SENTENCE = Regex("""^(.+?[.!?])(?:\s|$)""", RegexOption.DOT_MATCHES_ALL)
-    private val WHITESPACE = Regex("""\s+""")
+    /** 句号", "问号", "叹号后面是空白or结尾;Small数", "路径里的点不算。 */
+    private val SENTENCE = Regex(" ""^(.+?[.!?])(?:\s|$)" "", RegexOption.DOT_MATCHES_ALL)
+    private val WHITESPACE = Regex(" ""\s+" "")
 }

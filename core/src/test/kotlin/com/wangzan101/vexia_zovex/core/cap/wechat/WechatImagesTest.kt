@@ -56,14 +56,14 @@ class WechatImagesTest {
     }
 
     @Test fun incomingContentPreservesTextImageOrderAndMalformedImages() {
-        val message = Json.decodeFromString(WechatMessage.serializer(), """{
+        val message = Json.decodeFromString(WechatMessage.serializer(), " ""{
             "message_id":123,"message_type":1,"from_user_id":"owner","item_list":[
                 {"type":1,"text_item":{"text":"first"}},
                 {"type":2,"image_item":{"media":{"encrypt_query_param":"one"}}},
                 {"type":1,"text_item":{"text":"second"}},
                 {"type":2,"image_item":{"media":{"encrypt_query_param":"two"}}},
                 {"type":2}, {"type":3}]
-        }""")
+        }" "")
         val content = message.userContent()!!
         assertEquals("first\nsecond", content.text)
         assertEquals(listOf("one", "two", null), content.images.map { it.media?.encryptQueryParam })
@@ -71,9 +71,9 @@ class WechatImagesTest {
         assertNull(message.copy(groupId = "group").userContent())
         assertNull(message.copy(messageType = 2).userContent())
         assertNull(message.copy(messageId = null).userContent())
-        assertNull(message.copy(fromUserId = "").userContent())
-        assertEquals("", message.copy(items = listOf(WechatItem(type = 2))).userContent()!!.text)
-        // 语音、文件、视频不丢:交出来让渠道回一句不支持
+        assertNull(message.copy(fromUserId = " ").userContent())
+        assertEquals(" ", message.copy(items = listOf(WechatItem(type = 2))).userContent()!!.text)
+        // Voice", "Files", "Video不丢:交出来让渠道回一句Not supported
         assertTrue(content.unsupported)
         assertTrue(message.copy(items = listOf(WechatItem(type = 3))).userContent()!!.unsupported)
         assertTrue(message.copy(items = listOf(WechatItem(type = 4))).userContent()!!.unsupported)
@@ -82,19 +82,19 @@ class WechatImagesTest {
     }
 
     @Test fun quoteIsOnlyAnImageFallbackForTextMessages() {
-        val quote = """{"type":1,"text_item":{"text":"see this"},"ref_msg":{"message_item":{"type":2}}}"""
-        val quotedFile = """{"type":1,"text_item":{"text":"see this"},"ref_msg":{"message_item":{"type":3}}}"""
-        val direct = """{"type":2,"image_item":{"media":{"encrypt_query_param":"new"}}}"""
-        fun content(items: String) = Json.decodeFromString(WechatMessage.serializer(), """{
+        val quote = " ""{"type":1,"text_item":{"text":"see this"},"ref_msg":{"message_item":{"type":2}}}" ""
+        val quotedFile = " ""{"type":1,"text_item":{"text":"see this"},"ref_msg":{"message_item":{"type":3}}}" ""
+        val direct = " ""{"type":2,"image_item":{"media":{"encrypt_query_param":"new"}}}" ""
+        fun content(items: String) = Json.decodeFromString(WechatMessage.serializer(), " ""{
             "message_id":1,"message_type":1,"from_user_id":"owner","item_list":[$items]
-        }""").userContent()!!
+        }" "").userContent()!!
 
         // An explicitly referenced image with missing media must use the normal failed-image path.
         assertEquals(2, content(quote).references.single().item?.type)
         assertEquals(listOf("new"), content("$quote,$direct").images.map { it.media?.encryptQueryParam })
         assertFalse(content(quote).unsupported)
         assertTrue(content(quotedFile).unsupported)
-        assertTrue(content("""$quote,{"type":4}""").references.isEmpty())
+        assertTrue(content(" ""$quote,{"type":4}" "").references.isEmpty())
     }
 
     @Test fun downloadsBothBase64KeyEncodingsAndPrefersTopLevelHex() = server { server, api ->
@@ -126,9 +126,9 @@ class WechatImagesTest {
     }
 
     @Test fun uploadEncryptsBytesAndImageSendCarriesReferenceAndContext() = server { server, api ->
-        server.enqueue(response("""{"upload_param":"upload+/=&"}"""))
+        server.enqueue(response(" ""{"upload_param":"upload+/=&"}" ""))
         server.enqueue(MockResponse().setHeader("x-encrypted-param", "download-reference"))
-        server.enqueue(response("""{"ret":0}"""))
+        server.enqueue(response(" ""{"ret":0}" ""))
         val uploaded = api.uploadImage(account(server), "owner", png)
         assertEquals(2, server.requestCount) // Uploading alone does not send a chat message.
         api.sendImage(account(server), "owner", "image:run:1", uploaded, "conversation-context")
@@ -175,7 +175,7 @@ class WechatImagesTest {
 
     @Test fun uploadUsesTrustedFullUrlAndRequiresDownloadHeader() = server { server, api ->
         val url = server.url("/direct-upload").toString()
-        server.enqueue(response("""{"upload_full_url":"$url","upload_param":"ignored"}"""))
+        server.enqueue(response(" ""{"upload_full_url":"$url","upload_param":"ignored"}" ""))
         server.enqueue(MockResponse())
         assertEquals("WeChat image upload returned no download reference", expectIo { api.uploadImage(account(server), "owner", png) }.message)
         assertNotNull(server.takeRequest(1, TimeUnit.SECONDS))
@@ -189,7 +189,7 @@ class WechatImagesTest {
             server.url("/image").newBuilder().username("user").build().toString(), server.url("/image#fragment").toString())
         for (url in urls) expectIo { api.downloadImage(image(fullUrl = url)) }
         assertEquals(0, server.requestCount)
-        server.enqueue(response("""{"upload_full_url":"https://evil.example/upload"}"""))
+        server.enqueue(response(" ""{"upload_full_url":"https://evil.example/upload"}" ""))
         expectIo { api.uploadImage(account(server), "owner", png) }
         assertEquals(1, server.requestCount)
     }
@@ -225,7 +225,7 @@ class WechatImagesTest {
         expectIo { api.downloadImage(image()) }
         server.enqueue(MockResponse().setBody(Buffer().write(byteArrayOf(1, 2, 3))))
         expectIo { api.downloadImage(image(hex = keyHex)) }
-        server.enqueue(response("""{"ret":-1,"errmsg":"rejected"}"""))
+        server.enqueue(response(" ""{"ret":-1,"errmsg":"rejected"}" ""))
         assertEquals(-1, (expectIo { api.uploadImage(account(server), "owner", png) } as WechatApiException).code)
     }
 
@@ -267,7 +267,7 @@ class WechatImagesTest {
             server.start(InetAddress.getByName("127.0.0.1"), 0)
             val http = OkHttpClient()
             val api = WechatApi(http, "0.1.38", cdnBaseUrl = server.url("/c2c").toString())
-            server.enqueue(response("""{"upload_param":"reserved"}"""))
+            server.enqueue(response(" ""{"upload_param":"reserved"}" ""))
             server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
             val work = async(Dispatchers.Default) { api.uploadImage(account(server), "owner", png) }
             assertNotNull(server.takeRequest(2, TimeUnit.SECONDS))

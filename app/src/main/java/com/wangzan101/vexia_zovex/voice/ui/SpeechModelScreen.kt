@@ -80,31 +80,31 @@ import com.wangzan101.vexia_zovex.settings.ui.models.pickSpeech
 import com.wangzan101.vexia_zovex.settings.ui.models.pickSpeechModel
 import com.wangzan101.vexia_zovex.settings.ui.models.pickSttModel
 
-/** 选择页上的动作。 */
+/** Choose页Up的动作。 */
 class SpeechPickActions(
-    /** 「手机自带」或「不用」:当场生效并返回。 */
+    /** 「Phone」or「None」:当场Worked并Back。 */
     val pick: (SpeechChoice) -> Unit = {},
-    /** 迁移后的目录模型:只保存引用,不联网。 */
+    /** 迁移后的DirectoryModel:只SaveQuoted,Offline。 */
     val pickRef: (VoiceModelRef) -> Unit = {},
-    /** (服务商 id, 模型名):先试转,通了才选上并返回;列表里点的和手填的都走这里。 */
+    /** (Providers id, Model name):先试转,通了才选Up并Back;列表里点的和Typed in的都走这里。 */
     val pickModel: (String, String) -> Unit = { _, _ -> },
-    /** 进豆包流式识别的设置页。 */
+    /** 进Doubao streamingSpeech input的Settings页。 */
     val openDoubao: () -> Unit = {},
-    /** (API Key, App ID, Access Token, 计费方式):加密存下凭据并选用;不联网。 */
+    /** (API key, App ID, Access token, Billing):加密存DownCredentials并选用;Offline。 */
     val saveDoubao: (String, String, String, String) -> Unit = { _, _, _, _ -> },
-    /** 沿用已存的凭据,换成这种计费方式并选用。 */
+    /** 沿用已存的Credentials,Use成这种Billing并选用。 */
     val useDoubao: (String) -> Unit = {},
     val clearDoubao: () -> Unit = {},
-    /** 进自建 Fun-ASR、百炼的设置页。 */
-    /** 进「千问实时语音识别」的设置页(自建、百炼北京、百炼新加坡三个分页)。 */
+    /** 进Self-hosted Fun-ASR", "百炼的Settings页。 */
+    /** 进「Qwen real-time speech recognition」的Settings页(Self-hosted", "百炼Beijing", "百炼Singapore三个分页)。 */
     val openFunAsr: () -> Unit = {},
-    /** 沿用上次那种(自建的地址,或百炼某个地域的模型),当场选用。 */
+    /** 沿用Up次那种(Self-hosted的Address,or百炼某个Region的Model),当场选用。 */
     val useFunAsr: () -> Unit = {},
 )
 
 /**
- * 设置 › 模型 › 语音转文字:自己带一个模型状态,可以从别处(例如输入框的「还不能语音输入」)直接进入。
- * 选好(手机自带、不用、试转通过的服务商模型)后回到进来的那一页。
+ * Settings › Model › Speech to text:自己带一个ModelStatus,可以从别处(例如Input框的「Voice input isn’t ready」)直接进入。
+ * 选OK(Phone", "None", "试转Pass的ProvidersModel)后回到进来的那一页。
  */
 @Composable
 fun SpeechModelScreen(
@@ -116,9 +116,9 @@ fun SpeechModelScreen(
     val settings = (context.applicationContext as? VexiaZovexApp)?.speech
     val voiceModels = remember { VoiceModelEnvironment.get(context) }
     var doubaoConfigured by remember { mutableStateOf(settings?.hasDoubaoCredentials == true) }
-    // 豆包的设置页叠在这一页上面;返回键先关它
+    // 豆Package的Settings页叠在这一页Up面;Back键先关它
     var doubaoOpen by remember { mutableStateOf(false) }
-    // 「千问实时语音识别」三个分页的已存内容;存、删之后重读
+    // 「Qwen real-time speech recognition」三个分页的已存Content;存", "删之后重读
     fun funAsrSaved() = settings?.let { s ->
         FunAsrSaved(
             s.funAsrUrl, BailianRegion.entries.filter(s::hasBailianKey).toSet(),
@@ -130,7 +130,7 @@ fun SpeechModelScreen(
     var funAsrLast by remember { mutableStateOf(settings?.lastLive) }
     var funAsrOpen by remember { mutableStateOf(false) }
     var liveProbe by remember { mutableStateOf(LiveProbeUi()) }
-    // 先连一次走一遍开场和收尾,通了才存;失败留在设置页上说原因
+    // 先连一次走一遍开场和收尾,通了才存;Error留在Settings页UpSpeak原因
     fun probeThen(protocol: com.wangzan101.vexia_zovex.voice.LiveAsrProtocol, url: String, headers: Map<String, String>, save: () -> Unit) {
         if (liveProbe.testing) return
         liveProbe = LiveProbeUi(testing = true)
@@ -165,7 +165,7 @@ fun SpeechModelScreen(
         pickRef = { vm.pickSttModel(it) },
         pickModel = { pid, model -> vm.pickSpeechModel(pid, model, onPicked = onBack) },
         openDoubao = { doubaoOpen = true },
-        // 存好后回到语音转文字页,看得到它已选上
+        // 存OK后回到Speech to text页,看得到它已选Up
         saveDoubao = { key, appId, token, resource ->
             checkNotNull(settings).saveDoubao(DoubaoCredentials(key, appId, token), resource)
             doubaoConfigured = true
@@ -180,11 +180,11 @@ fun SpeechModelScreen(
             doubaoOpen = false
         },
         openFunAsr = { liveProbe = LiveProbeUi(); funAsrOpen = true },
-        // 沿用上次那种(自建或百炼的某个地域);用不了时进设置页
+        // 沿用Up次那种(Self-hostedor百炼的某个Region);用不了时进Settings页
         useFunAsr = {
             when (val last = settings?.lastLive) {
                 is SpeechChoice.FunAsr -> { settings.saveFunAsr(last.url, last.language); vm.pickSpeech(settings.choice.value) }
-                is SpeechChoice.Bailian -> { settings.saveBailian("", last); vm.pickSpeech(settings.choice.value) }
+                is SpeechChoice.Bailian -> { settings.saveBailian(" ", last); vm.pickSpeech(settings.choice.value) }
                 else -> { liveProbe = LiveProbeUi(); funAsrOpen = true }
             }
         },
@@ -225,7 +225,7 @@ fun SpeechModelScreen(
     }
 }
 
-/** 不带状态的选择页,便于测试:顶上一段说明,「手机自带」「不用」,下面按服务商分组单选。 */
+/** Don’t sendStatus的Choose页,便于Test:顶Up一段Speak明,「Phone」「None」,Down面By provider分组单选。 */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SpeechModelContent(
@@ -235,8 +235,8 @@ fun SpeechModelContent(
     val c = VexiaZovexTheme.colors
     val system = ui.systemSpeech
     val choice = ui.speech
-    // 没选过时有手机自带就是在用它,所以「没选过」也把它标成选中
-    // 记成不响应时不标选中;行仍可点,重新选它就清掉记号再试
+    // 没选过时有Phone就是In use它,所以「没选过」也把它标成选Medium
+    // 记成不响应时不标选Medium;行仍可点,重New选它就清掉记号再试
     val systemSelected = system.usable && (choice == SpeechChoice.System || choice == SpeechChoice.Auto)
     Page(tr(R.string.role_speech), onBack) {
         PageIntro(tr(R.string.speech_hint))
@@ -270,7 +270,7 @@ fun SpeechModelContent(
             val p = g.provider
             val testing = ui.speechTesting == p.id
             GroupLabel(ModelsCopy.providerName(p))
-            // 手填选上的模型不在列表里,也补一行标成选中,让人看得出现在用的是哪个
+            // Typed in选Up的Model不在列表里,也补一行标成选Medium,让人看得出现In use的是哪个
             val picked = (choice as? SpeechChoice.Provider)
                 ?.takeIf { it.providerId == p.id }?.model
             val rows = if (picked != null && picked !in g.models) g.models + picked else g.models
@@ -282,7 +282,7 @@ fun SpeechModelContent(
                         trailing = { CapabilityTag(tr(R.string.speech_tag_speech)) },
                     )
                 }
-                // 列表里没有的(列表不全、或这家不给列表)手填
+                // 列表里None的(列表不全", "or这家不给列表)Typed in
                 Box(Modifier.testTag("speech-manual-${p.name}")) {
                     ManualModel(p, if (testing) ListState.Running else null, first = rows.isEmpty()) { actions.pickModel(p.id, it) }
                 }
@@ -303,9 +303,9 @@ fun SpeechModelContent(
 }
 
 /**
- * 「边说边转的语音服务」一组:豆包和「千问实时语音识别」(自建服务、百炼北京、百炼新加坡三选一,在它的设置页里分页)各一行。
- * 没设置过时点行进设置页;设置过以后点圆圈就用它(Fun-ASR 沿用上次那种),右边「设置」进去改或删掉。
- * 凭据和聊天服务商分开存,不列模型、不试转。
+ * 「Live speech services」一组:豆Package和「Qwen real-time speech recognition」(Self-hostedServer", "百炼Beijing", "百炼Singapore三选一,在它的Settings页里分页)各一行。
+ * 没Settings过时点行进Settings页;Settings过以后点Circle就用它(Fun-ASR 沿用Up次那种),Right边「Settings」进去Changeor删掉。
+ * Credentials和ChatProviders分开存,不列Model", "不试转。
  */
 @Composable
 private fun LiveRows(choice: SpeechChoice, doubao: Boolean, funAsr: Boolean, actions: SpeechPickActions) {
@@ -336,34 +336,34 @@ private fun planName(resource: String): Int =
     if (resource == DoubaoProtocol.CONCURRENT) R.string.speech_doubao_concurrent else R.string.speech_doubao_duration
 
 /**
- * 豆包流式识别的设置页:填凭据(新版控制台的 API Key,或旧版的 App ID + Access Token)、选计费方式。
- * 保存不联网;已存的凭据不回填,输入框也不进可恢复的状态。只改计费方式、不重填凭据时沿用已存的凭据。
+ * Doubao streamingSpeech input的Settings页:填Credentials(New console的 API key,or旧版的 App ID + Access token)", "选Billing。
+ * SaveOffline;已存的Credentials不回填,Input框也不进可Restore的Status。只ChangeBilling", "不重填Credentials时沿用已存的Credentials。
  */
 @Composable
 fun DoubaoSetupPage(choice: SpeechChoice, configured: Boolean, actions: SpeechPickActions, onBack: () -> Unit) {
     val c = VexiaZovexTheme.colors
     var legacy by remember { mutableStateOf(false) }
-    var key by remember { mutableStateOf("") }
-    var appId by remember { mutableStateOf("") }
-    var token by remember { mutableStateOf("") }
+    var key by remember { mutableStateOf(" ") }
+    var appId by remember { mutableStateOf(" ") }
+    var token by remember { mutableStateOf(" ") }
     var resource by remember { mutableStateOf((choice as? SpeechChoice.Doubao)?.resourceId ?: DoubaoProtocol.DURATION) }
     var failed by remember { mutableStateOf(false) }
-    val credentials = DoubaoCredentials(if (legacy) "" else key.trim(), if (legacy) appId.trim() else "", if (legacy) token.trim() else "")
+    val credentials = DoubaoCredentials(if (legacy) " " else key.trim(), if (legacy) appId.trim() else " ", if (legacy) token.trim() else " ")
     val unchanged = key.isBlank() && appId.isBlank() && token.isBlank()
     Page(tr(R.string.speech_doubao_model), onBack) {
         PageIntro(tr(R.string.speech_doubao_setup_hint))
         GroupLabel(tr(R.string.speech_doubao_credentials))
         SegmentedControl(
             listOf(tr(R.string.speech_doubao_new), tr(R.string.speech_doubao_legacy)), if (legacy) 1 else 0,
-            onSelect = { legacy = it == 1; key = ""; appId = ""; token = "" },
+            onSelect = { legacy = it == 1; key = " "; appId = " "; token = " " },
             Modifier.padding(bottom = 8.dp),
         )
         GroupCard {
             if (legacy) {
                 InputRow("App ID", appId, { appId = it }, tr(R.string.speech_doubao_enter_app), first = true, labelWidth = 110.dp)
-                InputRow("Access Token", token, { token = it }, tr(R.string.speech_doubao_enter_key), secret = true, labelWidth = 110.dp)
+                InputRow("Access token", token, { token = it }, tr(R.string.speech_doubao_enter_key), secret = true, labelWidth = 110.dp)
             } else {
-                InputRow("API Key", key, { key = it }, tr(R.string.speech_doubao_enter_key), first = true, secret = true, labelWidth = 110.dp)
+                InputRow("API key", key, { key = it }, tr(R.string.speech_doubao_enter_key), first = true, secret = true, labelWidth = 110.dp)
             }
         }
         GroupLabel(tr(R.string.speech_doubao_plan))
@@ -384,7 +384,7 @@ fun DoubaoSetupPage(choice: SpeechChoice, configured: Boolean, actions: SpeechPi
                     if (configured && unchanged) actions.useDoubao(resource)
                     else actions.saveDoubao(credentials.apiKey, credentials.appId, credentials.accessKey, resource)
                 }.isFailure
-                key = ""; appId = ""; token = ""
+                key = " "; appId = " "; token = " "
             },
             Modifier.fillMaxWidth().padding(top = 8.dp).testTag("speech-doubao-save"),
             enabled = credentials.valid || configured && unchanged,

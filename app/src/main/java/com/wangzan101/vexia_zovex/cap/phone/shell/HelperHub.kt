@@ -30,7 +30,7 @@ import java.io.IOException
 import com.wangzan101.vexia_zovex.shell.IVexiaZovexShell
 
 /**
- * Vexia Zovex 进程里内置助手 Binder 的落点。助手经 [HandoffProvider] 交来 Binder,在这里核对后收下;
+ * Vexia Zovex 进程里Built-in helper Binder 的落点。助手经 [HandoffProvider] 交来 Binder,在这里核对后收Down;
  * 由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份(助手只认一个进程里的一个落点),
  * [BuiltinShellConnection] 和看门狗都看它的 [shell]。
  */
@@ -42,19 +42,19 @@ class HelperHub internal constructor(
     private val app = context.applicationContext
 
     private val _shell = MutableStateFlow<IVexiaZovexShell?>(initialShell)
-    /** 现在手里的助手接口;助手进程死了就变回 null。 */
+    /** Now手里的助手API type;助手进程死了就变回 null。 */
     val shell: StateFlow<IVexiaZovexShell?> = _shell.asStateFlow()
 
     private val _restores = MutableStateFlow<HelperRestoreReport?>(null)
-    /** 助手交接时报来的「Vexia Zovex 被杀后由它拉起来」的记录(诊断信息用);没拉过为 null。 */
+    /** 助手交接时报来的「Vexia Zovex 被杀后由它拉起来」的Records(Diagnostics用);没拉过为 null。 */
     val restores: StateFlow<HelperRestoreReport?> = _restores.asStateFlow()
 
     private val handoffDiagnostics = HandoffDiagnostics()
 
-    /** 本次启动尝试的交接拒绝;不含口令、Binder、包路径或具体 UID。 */
+    /** 本次启动尝试的交接Refuse;不含口令", "Binder", "Package路径or具体 UID。 */
     val lastHandoffRejection: String? get() = handoffDiagnostics.lastRejection
 
-    /** 经助手代连本进程的 WebView 调试套接字;助手不在时抛 IOException,助手拒绝或连不上为 null。 */
+    /** 经助手代连本进程的 WebView 调试套接字;助手不在时抛 IOException,助手Refuseor连不Up为 null。 */
     fun openDevtoolsSocket(endpoint: String): ParcelFileDescriptor? {
         val sh = shell.value ?: throw IOException("phone helper is not running")
         return sh.openDevtoolsSocket(endpoint)
@@ -112,26 +112,26 @@ class HelperHub internal constructor(
     fun searchFiles(name: String?, extension: String?, after: Long, before: Long, results: Int, entries: Int, timeout: Int): Bundle =
         deviceFileCall { it.searchFiles(name, extension, after, before, results, entries, timeout) }
 
-    /** 成功时调用方须关闭返回的 fd。 */
+    /** OK时Calls方须Turn offBack的 fd。 */
     fun openFile(name: String): Bundle = deviceFileCall { it.openFile(name) }
 
-    /** 交给助手的本进程令牌:Vexia Zovex 进程一死,助手就从它的死亡通知得知,撤掉 Vexia Zovex 留下的改动。 */
+    /** 交给助手的本进程令牌:Vexia Zovex 进程一死,助手就从它的死亡Notifications得知,撤掉 Vexia Zovex 留Down的Change动。 */
     private val token = Binder()
     private val nonces: HandoffNonces by lazy { HandoffNonces(PrefsNonceStore(app), SystemClock::elapsedRealtime, System::currentTimeMillis) }
 
-    /** 经 adbd 起新助手前调:这个一次性口令经 exec 流的标准输入交给助手。 */
+    /** 经 adbd 起New助手前调:这个一次性口令经 exec 流的StandardInput交给助手。 */
     fun issueLaunchNonce(): String {
         handoffDiagnostics.launchStarted()
         return nonces.issueLaunch()
     }
 
-    /** 写进「用电脑启动」脚本的一次性口令(见 [HandoffNonces.usbNonce]);交接走的是同一个 [offer]。 */
+    /** 写进「Start from a computer」Script的一次性口令(见 [HandoffNonces.usbNonce]);交接走的是同一个 [offer]。 */
     fun usbNonce(): String = nonces.usbNonce()
 
-    /** 口令被整体作废的次数(见 [HandoffNonces.resets]):「用电脑启动」脚本跟着它重写。 */
+    /** 口令被整体作废的次数(见 [HandoffNonces.resets]):「Start from a computer」Script跟着它重写。 */
     val nonceResets: StateFlow<Int> get() = nonces.resets
 
-    /** 解除配对:口令全部作废(还活着的助手下次交接会被拒绝并退出),手里的接口也放掉。 */
+    /** 解除Pairing:口令All作废(还活着的助手Down次交接会Rejected并退出),手里的API type也放掉。 */
     fun forget() {
         nonces.clear()
         handoffDiagnostics.clear()
@@ -141,8 +141,8 @@ class HelperHub internal constructor(
     }
 
     /**
-     * 助手来交接。只收 shell(uid 2000)、自报 uid/pid 与调用方一致、跑的是当前这份 APK、口令对的;
-     * 再调一次 Binder 确认它确实在来交接的这个进程里,最后才用掉口令并换发下一枚。
+     * 助手来交接。只收 shell(uid 2000)", "自报 uid/pid 与Calls方一致", "跑的是Current这份 APK", "口令对的;
+     * 再调一次 Binder 确认它确实在来交接的这个进程里,Last才用掉口令并Use发Down一枚。
      */
     @Synchronized
     fun offer(extras: Bundle?, callingUid: Int, callingPid: Int): Bundle {
@@ -157,7 +157,7 @@ class HelperHub internal constructor(
         )?.let { return reject(callingUid, it) }
         val gate = nonces
         val nonce = extras?.getString(HelperHandoff.KEY_NONCE)
-        // 口令不对就不碰对方给的 Binder
+        // 口令不对就不碰Other party给的 Binder
         if (!gate.matches(nonce)) return reject(callingUid, HelperHandoff.Reject.BadNonce)
         val shell = IVexiaZovexShell.Stub.asInterface(binder!!)
         val ids = runCatching { shell.identity() }.getOrNull()
@@ -170,7 +170,7 @@ class HelperHub internal constructor(
         } catch (e: Exception) {
             return reject(callingUid, HelperHandoff.Reject.NoBinder)
         }
-        // 换了新的助手:旧的随后会被新的结束,它的死亡通知因为不是当前这个而被忽略
+        // Use了New的助手:旧的随后会被New的Until,它的死亡Notifications因为不是Current这个而被Ignore
         handoffDiagnostics.clear()
         synchronized(deviceFilesLock) {
             _shell.value = shell
@@ -256,7 +256,7 @@ class HelperHub internal constructor(
             prefs.getString("resume", null), prefs.getString("launch", null), prefs.getLong("launchAt", 0),
             prefs.getString("usb", null), prefs.getLong("usbAt", 0),
         )
-        // 同步写:助手拿到新口令后 Vexia Zovex 可能马上被杀,新进程要认得它
+        // 同步写:助手拿到New口令后 Vexia Zovex 可能马Up被杀,New进程要认得它
         override fun save(slots: NonceSlots) {
             prefs.edit().putString("resume", slots.resume).putString("launch", slots.launch).putLong("launchAt", slots.launchAt)
                 .putString("usb", slots.usb).putLong("usbAt", slots.usbAt).commit()
@@ -265,10 +265,10 @@ class HelperHub internal constructor(
 }
 
 /**
- * 内置助手交接 Binder 的入口。要对 shell 开放所以是 exported,清单里另要求 INTERACT_ACROSS_USERS_FULL
- * (shell 有,普通 App 没有),普通 App 连 provider 都拿不到;真正的把关在 [HelperHub.offer]。
- * 落点是 App 的那一份([PhoneServices.of]):App 对象在 provider 之前就构造好了,但交接调用可能早于或与 Application.onCreate 同时到达;
- * 安全靠 VexiaZovexApp.phone 与 [HelperHub] 里口令都是同步的 lazy(谁先到谁建、只建一次),[HelperHub.offer] 本身也加了锁,不依赖 onCreate 先跑完。
+ * Built-in helper交接 Binder 的入口。要对 shell 开放所以是 exported,清单里另要求 INTERACT_ACROSS_USERS_FULL
+ * (shell 有,普通 App None),普通 App 连 provider 都拿不到;真正的把关在 [HelperHub.offer]。
+ * 落点是 App 的那一份([PhoneServices.of]):App 对象在 provider 之前就构造OK了,但交接Calls可能早于or与 Application.onCreate 同时到达;
+ * 安全靠 VexiaZovexApp.phone 与 [HelperHub] 里口令都是同步的 lazy(谁先到谁建", "只建一次),[HelperHub.offer] 本身也加了锁,不依赖 onCreate 先跑完。
  */
 open class HandoffProvider : ContentProvider() {
     override fun onCreate() = true

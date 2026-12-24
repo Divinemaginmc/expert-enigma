@@ -11,7 +11,7 @@ import android.graphics.Typeface
 import java.io.ByteArrayOutputStream
 private const val MARK_INK = 0xFFE23B2F.toInt()
 
-/** 把标注画进截图,马赛克和涂抹改掉像素,再只留下选区。整屏那张用完由调用方回收,这里不另存一份。 */
+/** 把标注画进Screenshot,Mosaic和涂抹Change掉像素,再只留Down选区。整屏那张用完由Calls方回收,这里不另存一份。 */
 internal object RegionBitmap {
     const val JPEG_QUALITY = 88
 

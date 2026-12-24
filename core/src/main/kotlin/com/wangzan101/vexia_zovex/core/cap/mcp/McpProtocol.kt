@@ -7,13 +7,13 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
-/** 作为 MCP 客户端请求的协议版本:Streamable HTTP 与 stdio 共用。 */
+/** 作为 MCP 客户端请求的协议Versions:Streamable HTTP 与 stdio 共用。 */
 internal const val MCP_PROTOCOL_VERSION = "2025-03-26"
 
 /** 旧版 HTTP+SSE 传输只有这一代协议。 */
 internal const val MCP_LEGACY_SSE_PROTOCOL_VERSION = "2024-11-05"
 
-/** 服务端工具描述的统一解析;HTTP/SSE 两种传输共用同一套风险注解读取。 */
+/** Server端Tools描述的统一解析;HTTP/SSE 两种传输共用同一套风险注解Read。 */
 internal fun mcpToolDescriptor(o: JsonObject): McpToolDescriptor {
     val annotations = o["annotations"] as? JsonObject
     return McpToolDescriptor(
@@ -29,7 +29,7 @@ internal fun mcpToolDescriptor(o: JsonObject): McpToolDescriptor {
     )
 }
 
-/** JSON-RPC error 的文字;只取服务端 message,不含正文。 */
+/** JSON-RPC error 的Text;只取Server端 message,不含正文。 */
 internal fun mcpErrorMessage(error: kotlinx.serialization.json.JsonElement?, fallback: String = "JSON-RPC error"): String =
     (error as? JsonObject)?.get("message")?.let { (it as? JsonPrimitive)?.contentOrNull } ?: fallback
 
@@ -55,13 +55,13 @@ internal fun mcpPromptDescriptor(o: JsonObject): McpPromptDescriptor = McpPrompt
 )
 
 /**
- * 结果里的二进制(图片、音频、资源 blob)统一收集成附件,文字里只留带编号的占位;
- * 落盘、给模型看图由 mcpExecution 统一处理,不把 base64 塞进上下文。
+ * 结果里的二进制(Images", "Audio", "资源 blob)统一收集成Attachments,Text里只留带编号的占位;
+ * 落盘", "给ModelView image由 mcpExecution 统一处理,不把 base64 塞进Context。
  */
 internal class McpAttachments {
     val list = mutableListOf<McpAttachment>()
 
-    /** 解出 base64 就登记一个附件并返回占位;没有数据或解不开返回 null,由调用方退回旧占位。 */
+    /** 解出 base64 就登记一个Attachments并Back占位;NoneDataor解不开Back null,由Calls方退回旧占位。 */
     fun add(kind: String, mime: String?, base64: String?): String? {
         val bytes = base64?.let { runCatching { java.util.Base64.getMimeDecoder().decode(it) }.getOrNull() } ?: return null
         val type = mime?.takeIf { it.isNotBlank() } ?: "application/octet-stream"
@@ -69,7 +69,7 @@ internal class McpAttachments {
         return "[$kind: $type, attachment ${list.size}]"
     }
 
-    /** 嵌入资源:有 text 给文字,有 blob 按 mime 归成图片/音频/文件附件。 */
+    /** 嵌入资源:有 text 给Text,有 blob 按 mime 归成Images/Audio/FilesAttachments。 */
     fun resource(resource: JsonObject?): String? {
         (resource?.get("text") as? JsonPrimitive)?.contentOrNull?.let { return it }
         val mime = (resource?.get("mimeType") as? JsonPrimitive)?.contentOrNull
@@ -79,7 +79,7 @@ internal class McpAttachments {
     }
 }
 
-/** MIME 的类型部分(去掉 `; charset=…` 这类参数、去空白、转小写),和落盘时的扩展名解析同一个口径。 */
+/** MIME 的类型部分(去掉 `; charset=…` 这类参数", "去空白", "转Small写),和落盘时的Extensions名解析同一个口径。 */
 internal fun mcpMediaType(mime: String): String = mime.substringBefore(';').trim().lowercase()
 
 internal fun mcpAttachmentKind(mime: String?): String {
@@ -91,7 +91,7 @@ internal fun mcpAttachmentKind(mime: String?): String {
     }
 }
 
-/** resources/read 的 contents[];blob 变成附件。 */
+/** resources/read 的 contents[];blob 变成Attachments。 */
 internal fun mcpResourceResult(result: JsonObject): McpResult {
     val contents = result["contents"] as? kotlinx.serialization.json.JsonArray
     val attachments = McpAttachments()
@@ -124,7 +124,7 @@ internal fun mcpPromptResult(result: JsonObject): McpResult {
         .joinToString("\n"), attachments = attachments.list)
 }
 
-/** tools/call 的 content[]、structuredContent 和成本;三种传输共用。 */
+/** tools/call 的 content[]", "structuredContent 和成本;三种传输共用。 */
 internal fun mcpToolResult(result: JsonObject): McpResult {
     val isError = (result["isError"] as? JsonPrimitive)?.booleanOrNull == true
     val content = result["content"] as? kotlinx.serialization.json.JsonArray
@@ -149,7 +149,7 @@ internal fun mcpToolResult(result: JsonObject): McpResult {
         }
     }?.joinToString("\n").orEmpty()
     val structured = result["structuredContent"]
-    // 只有占位说明(图片、音频、资源链接)时,structuredContent 也一并给模型
+    // 只有占位Speak明(Images", "Audio", "资源链接)时,structuredContent 也一并给Model
     val full = when {
         text.isEmpty() -> structured?.toString().orEmpty()
         hasText || structured == null -> text

@@ -26,10 +26,10 @@ class RemoteConversationReaderTest {
     @Test fun listsConversationsNewestFirstWithCounts() {
         val a = store.newConversation()
         val b = store.newConversation()
-        store.append(a, Turn("第一句 A", "回答 A", "succeeded"))
-        store.append(b, Turn("第一句 B", "回答 B", "failed", note = "原因"))
-        store.append(b, Turn("第二句 B", "回答 B2", "succeeded"))
-        // 对话按文件修改时间排序;直接定下两个时间,不靠真的等
+        store.append(a, Turn("第一句 A", "Answer A", "succeeded"))
+        store.append(b, Turn("第一句 B", "Answer B", "failed", note = "原因"))
+        store.append(b, Turn("第二句 B", "Answer B2", "succeeded"))
+        // Conversations按Files修ChangeTime排序;直接定Down两个Time,不靠真的等
         java.io.File(dir, "$a.json").setLastModified(1_000_000)
         java.io.File(dir, "$b.json").setLastModified(2_000_000)
         store.setPinned(a, true, at = 123)
@@ -45,7 +45,7 @@ class RemoteConversationReaderTest {
 
     @Test fun pagesTurnsAndKeepsEmptyConversationDistinctFromMissing() {
         val id = store.newConversation()
-        repeat(5) { i -> store.append(id, Turn("问题 $i", "回答 $i", "succeeded")) }
+        repeat(5) { i -> store.append(id, Turn("问题 $i", "Answer $i", "succeeded")) }
         val page = reader.conversation(id, from = 2, limit = 2)!!
         assertEquals(5, page.total)
         assertEquals(2, page.from)
@@ -56,7 +56,7 @@ class RemoteConversationReaderTest {
 
     @Test fun tailReadsTheNewestTurns() {
         val id = store.newConversation()
-        repeat(5) { i -> store.append(id, Turn("问题 $i", "回答 $i", "succeeded")) }
+        repeat(5) { i -> store.append(id, Turn("问题 $i", "Answer $i", "succeeded")) }
         val page = reader.conversation(id, RemoteCompanion.TAIL, 2)!!
         assertEquals(3, page.from)
         assertEquals(listOf(3, 4), page.turns.map { it.index })

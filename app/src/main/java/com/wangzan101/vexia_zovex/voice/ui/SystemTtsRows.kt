@@ -29,30 +29,30 @@ import com.wangzan101.vexia_zovex.voice.model.VoiceModelEnvironment
 import java.util.Locale
 
 /**
- * 换系统朗读用的引擎:先把引擎写进目录,写成了才把音色清回默认(音色名只在一个引擎里有效);
- * 写失败时引擎和音色都保持原样。重选当前引擎不动音色。
+ * Use系统Read aloud用的引擎:先把引擎写进Directory,写成了才把Voice清回Default(Voice名只在一个引擎里有效);
+ * 写Error时引擎和Voice都保持原样。重选Current引擎不动Voice。
  */
 internal fun chooseSystemTtsEngine(tts: TtsSelectionController, settings: VoiceSettings, engine: String): Boolean {
     val changed = try {
         tts.setSystemEngine(engine)
     } catch (e: Exception) {
-        // 目录读不出、写不进(VoiceCatalogStore.commit 的检查)或系统朗读没登记:什么都不改
+        // Directory读不出", "写不进(VoiceCatalogStore.commit 的检查)or系统Read aloud没登记:什么都不Change
         return false
     }
-    if (changed) settings.setVoice("")
+    if (changed) settings.setVoice(" ")
     return changed
 }
 
-/** 引擎面板里每项的文字:同名的引擎后面带上包名,分得清是哪个。 */
+/** 引擎面板里每项的Text:同名的引擎后面带UpPackage名,分得清是哪个。 */
 internal fun engineLabels(engines: List<SystemTtsEngineInfo>): Map<String, String> {
     val duplicated = engines.groupBy { it.label }.filterValues { it.size > 1 }.keys
     return engines.associate { it.packageName to if (it.label in duplicated) "${it.label} (${it.packageName})" else it.label }
 }
 
 /**
- * 内置系统朗读的「引擎」「音色」两行。引擎列手机上登记的语音合成引擎,音色列所选引擎已装好的音色,
- * 都在后台查,查不到时只给「默认」。行和面板只认公开接口给的名字,不对任何厂商的引擎特殊处理。
- * 给了 [onAudition] 时音色面板每项带试听按钮;播放归调用方,面板关掉时调 [onVoicesClosed] 让它停下。
+ * Built in系统Read aloud的「引擎」「Voice」两行。引擎列PhoneUp登记的TTS engine,Voice列所选引擎已装OKVoice,
+ * 都在Background查,查不到时只给「Default」。行和面板只认公开API type给的Name,不对任何厂商的引擎特殊处理。
+ * 给了 [onAudition] 时Voice面板每项带Preview按钮;Play归Calls方,面板关掉时调 [onVoicesClosed] 让它Stop。
  */
 @Composable
 internal fun SystemTtsRows(
@@ -87,7 +87,7 @@ internal fun SystemTtsRows(
     }
     if (enginesOpen) {
         val actions = listOf(SheetAction(tr(R.string.voice_engine_default)) {
-            if (chooseSystemTtsEngine(voiceModels.tts, settings, "")) onChanged()
+            if (chooseSystemTtsEngine(voiceModels.tts, settings, " ")) onChanged()
         }) + engines.map { info ->
             SheetAction(labels[info.packageName] ?: info.label) {
                 if (chooseSystemTtsEngine(voiceModels.tts, settings, info.packageName)) onChanged()
@@ -103,7 +103,7 @@ internal fun SystemTtsRows(
     }
     if (voicesOpen) {
         val actions = listOf(SheetAction(tr(R.string.voice_voice_default), searchable = false) {
-            settings.setVoice("")
+            settings.setVoice(" ")
             onChanged()
         }) + voices.orEmpty().map { voice ->
             val playing = auditioningVoice == voice.name

@@ -37,16 +37,16 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** 面板里要的：全部版本（新的在前）和当前是第几版。 */
+/** 面板里要的：AllVersions（New的在前）和Current是第几版。 */
 private class VersionsView(val versions: List<VersionInfo>, val current: Int)
 
-/** 「用这一版」要先问一句：恢复 [atMs] 时的快照，之后记的 [newerRows] 条会丢。 */
+/** 「Use this version」要先问一句：Restore [atMs] 时的Fast照，之后记的 [newerRows] 条会丢。 */
 private class SnapshotAsk(val version: Int, val atMs: Long, val newerRows: Int)
 
 /**
- * 「版本」面板（设计稿 §11.4）：每一版一行，时间和变更说明；当前那一版标「当前」，别的给「用这一版」。
- * 那一版的表结构是现在的子集就直接回；不是子集要恢复快照，先弹确认写明会丢多少条，用户同意了才用快照。
- * 回退和保存排队，回到别的版本后数据来源按那一版重排（[MiniApps.rollback]）。都在后台办，办的时候按钮点不了。
+ * 「Versions」面板（设计稿 §11.4）：每一版一行，Time和变更Speak明；Current那一版标「Current」，别的给「Use this version」。
+ * 那一版的表结构是Now的子集就直接回；不是子集要RestoreFast照，先弹确认写明会丢多少条，UserApprove了才用Fast照。
+ * 回退和SaveQueue，回到别的Versions后Data source按那一版重排（[MiniApps.rollback]）。都在Background办，办的时候按钮点不了。
  */
 @Composable
 fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
@@ -69,7 +69,7 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
         if (busy) return
         busy = true
         scope.launch {
-            // 数据来源的重排在 MiniApps.rollback 里、失败单独记日志：回退成了就报成了
+            // Data source的重排在 MiniApps.rollback 里", "Error单独记日志：回退成了就报成了
             val result = withContext(Dispatchers.IO) {
                 runCatching { mini.rollback(appId, version, useSnapshot) }
                     .onFailure { if (it is CancellationException) throw it; VexiaZovexLog.w(TAG, "rollback $appId to $version", it) }.getOrNull()
@@ -120,6 +120,6 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
 
 private const val TAG = "MiniAppVersions"
 
-/** 时间按界面语言的短格式（日期和钟点）。 */
+/** Time按界面Language的短Format（Date和钟点）。 */
 internal fun shortTime(ms: Long): String = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(uiLocale())
     .withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(ms))

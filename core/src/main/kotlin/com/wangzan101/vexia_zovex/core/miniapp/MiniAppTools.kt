@@ -31,18 +31,18 @@ internal object MiniAppGroup {
     val tools: List<AgentTool> = listOf(MiniAppOpen, MiniAppQuery, MiniAppRun, MiniAppUndo, MiniAppSave)
 }
 
-/** 读一个包内文件时最多给这么多 token，超出截断并说明。 */
+/** 读一个Package内Files时最多给这么多 token，超出截断并Speak明。 */
 private const val FILE_MAX_TOKENS = 8_000
-/** 开局索引、列表里 forVexiaZovex 截到这么多字（设计稿 §10.2）。 */
+/** 开局索引", "列表里 forVexiaZovex 截到这么多字（设计稿 §10.2）。 */
 private const val FOR_VEXIA_ZOVEX_CHARS = 60
 
 private const val ID_DESC = "Mini app id, e.g. ledger-3f9a (from miniapp_open without id)."
 
-/** 列出全部、读名片、读一个文件；入口，调用后展开这一组。 */
+/** 列出All", "读名片", "读一个Files；入口，Calls后Expand这一组。 */
 internal object MiniAppOpen : AgentTool {
     override val capability: String get() = MINIAPP
     override val verb = Verb.MiniAppOpen
-    override val label = "打开小应用"
+    override val label = "Open mini app"
     override val risk = Risk.Read
     override val offScreen = true
     override val concurrency = Concurrency.ParallelSafe
@@ -89,8 +89,8 @@ internal object MiniAppOpen : AgentTool {
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = (o["id"] as? JsonPrimitive)?.content
 
     /**
-     * 一个小应用一行：id · 名字 · forVexia Zovex（截短）· 各表行数。
-     * 别人写的标 imported，名字和 forVexiaZovex 挪到下面套上不可信标记（设计稿 §4）。
+     * 一个Mini apps一行：id · Name · forVexia Zovex（截短）· 各表行数。
+     * 别人写的标 imported，Name和 forVexiaZovex 挪到Down面套Up不可信Mark（设计稿 §4）。
      */
     private fun line(app: IndexApp): String {
         val forVexiaZovex = app.forVexiaZovex.takeIf { it.isNotBlank() }?.let { if (it.length > FOR_VEXIA_ZOVEX_CHARS) it.takeWhole(FOR_VEXIA_ZOVEX_CHARS) + "…" else it }
@@ -100,11 +100,11 @@ internal object MiniAppOpen : AgentTool {
             Untrusted.wrap(listOfNotNull(app.name, forVexiaZovex).joinToString(" · "), "miniapp:${app.id}")
     }
 
-    /** 别人写的小应用，它的名片、文件原文套上不可信标记；自己的原样给。 */
+    /** 别人写的Mini apps，它的名片", "Files原文套Up不可信Mark；自己的原样给。 */
     private fun foreign(cap: MiniAppCapability, id: String, text: String): String =
         if (cap.foreign(id)) Untrusted.wrap(text, "miniapp:$id") else text
 
-    /** 超过 [FILE_MAX_TOKENS] 时截到放得下的前一段（不劈开代理对）。 */
+    /** 超过 [FILE_MAX_TOKENS] 时截到放得Down的前一段（不劈开代理对）。 */
     private fun clip(text: String): String {
         val tokens = TokenEstimate.of(text)
         if (tokens <= FILE_MAX_TOKENS) return text
@@ -115,11 +115,11 @@ internal object MiniAppOpen : AgentTool {
     }
 }
 
-/** 跑声明的 query/aggregate 动作，或一条只读 SQL；结果是不可信的紧凑表格。 */
+/** 跑声明的 query/aggregate 动作，or一条Read only SQL；结果是不可信的紧凑表格。 */
 internal object MiniAppQuery : AgentTool {
     override val capability: String get() = MINIAPP
     override val verb = Verb.MiniAppQuery
-    override val label = "查小应用"
+    override val label = "Query mini app"
     override val risk = Risk.Read
     override val offScreen = true
     override val concurrency = Concurrency.ParallelSafe
@@ -153,11 +153,11 @@ internal object MiniAppQuery : AgentTool {
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = (o["id"] as? JsonPrimitive)?.content
 }
 
-/** 跑一个声明的动作；写了的返回撤销编号。 */
+/** 跑一个声明的动作；写了的BackUndo编号。 */
 internal object MiniAppRun : AgentTool {
     override val capability: String get() = MINIAPP
     override val verb = Verb.MiniAppRun
-    override val label = "用小应用"
+    override val label = "Use mini app"
     override val risk = Risk.Write
     override val offScreen = true
     override val logged = true
@@ -185,11 +185,11 @@ internal object MiniAppRun : AgentTool {
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = target(o)
 }
 
-/** 按撤销编号撤销一批；撤销本身也是一批。 */
+/** 按Undo编号Undo一批；Undo本身也是一批。 */
 internal object MiniAppUndo : AgentTool {
     override val capability: String get() = MINIAPP
     override val verb = Verb.MiniAppUndo
-    override val label = "撤销小应用里的改动"
+    override val label = "Undo mini app change"
     override val risk = Risk.Write
     override val offScreen = true
     override val logged = true
@@ -213,11 +213,11 @@ internal object MiniAppUndo : AgentTool {
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = target(o)
 }
 
-/** 新建小应用，或给已有的存一个新版本（设计稿 §11）；数据来源的 Run 里不提供。 */
+/** NewMini apps，or给已有的存一个NewVersions（设计稿 §11）；Data source的 Run 里不提供。 */
 internal object MiniAppSave : AgentTool {
     override val capability: String get() = MINIAPP
     override val verb = Verb.MiniAppSave
-    override val label = "保存小应用"
+    override val label = "Save mini app"
     override val risk = Risk.Write
     override val offScreen = true
     override val logged = true
@@ -240,7 +240,7 @@ internal object MiniAppSave : AgentTool {
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val cap = ctx[MiniAppCapability.KEY]!!
-        // 设计稿 §11.3：confirmDestructive 只在要删数据的保存被拒、之后用户答过话时算数；没问就带上的不算，照样拒
+        // 设计稿 §11.3：confirmDestructive 只在要删Data的Save被拒", "之后User答过话时算数；没问就带Up的不算，照样拒
         val claimed = a.bool("confirmDestructive", false)
         val agreed = claimed && cap.lossAgreed()
         val req = SaveRequest(
@@ -254,7 +254,7 @@ internal object MiniAppSave : AgentTool {
             conversationId = cap.spec.threadId,
         )
         val r = cap.port.save(req)
-        // 结果的样子和 MCP 的 vexia_zovex_miniapp_save 共用（[MiniAppResults.save]）；这里只多记本次任务里的事
+        // 结果的Look和 MCP 的 vexia_zovex_miniapp_save 共用（[MiniAppResults.save]）；这里只多记本次任务里的事
         val result = ToolExecution(MiniAppResults.save(r, cap.port, claimed))
         return when (r) {
             is SaveOutcome.Saved -> result.committing().also {
@@ -269,7 +269,7 @@ internal object MiniAppSave : AgentTool {
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
         target(o) ?: (r.content["id"] as? JsonPrimitive)?.content
 
-    /** files 的每一项按 [FileChange] 读；写错了字段名、类型时点名是第几项。 */
+    /** files 的每一项按 [FileChange] 读；写错了字段名", "类型时点名是第几项。 */
     private fun fileChanges(arr: JsonArray): List<FileChange> = arr.mapIndexed { i, e ->
         try {
             MiniAppJson.decodeFromJsonElement(FileChange.serializer(), e)
@@ -280,20 +280,20 @@ internal object MiniAppSave : AgentTool {
     }
 }
 
-// ---- 几个工具共用 ----
+// ---- 几个Tools共用 ----
 
-/** 数据来源的 Run 只认它自己那个小应用。 */
+/** Data source的 Run 只认它自己那个Mini apps。 */
 private fun outOfScope(cap: MiniAppCapability, id: String): ToolExecution? =
     cap.spec.miniappScope?.takeIf { it != id }?.let { scope ->
         fail("miniapp_out_of_scope", Feedback.format("miniapp.out_of_scope", "scope" to scope, "id" to id))
     }
 
-/** 写入、查询的结果给模型的样子（和 MCP 同一个样子，见 [MiniAppResults]）。 */
-/** 记进或撤销成了一批([ActionResult.Wrote])才算把改动落定;读、被拒、暂缓都不算。 */
+/** 写入", "查询的结果给Model的Look（和 MCP 同一个Look，见 [MiniAppResults]）。 */
+/** 记进orUndo成了一批([ActionResult.Wrote])才算把Change动落定;读", "被拒", "暂缓都不算。 */
 private fun outcome(cap: MiniAppCapability, id: String, r: ActionResult): ToolExecution =
     ToolExecution(MiniAppResults.outcome(id, r, { cap.nameOf(id) }, untrusted(id)), committed = r is ActionResult.Wrote)
 
-/** 紧凑表格，包进带出处的不可信标记。 */
+/** 紧凑表格，Package进带出处的不可信Mark。 */
 private fun rows(id: String, r: ActionResult.Rows): ToolExecution = ToolExecution(MiniAppResults.rows(r, null, untrusted(id)))
 
 private fun untrusted(id: String): (String) -> String = { Untrusted.wrap(it, "miniapp:$id") }

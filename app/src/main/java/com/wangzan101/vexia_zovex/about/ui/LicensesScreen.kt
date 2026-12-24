@@ -29,16 +29,16 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import com.wangzan101.vexia_zovex.settings.ui.models.use
 
-/** 许可证页上第三方组件的数据;与仓库 licenses/THIRD_PARTY_NOTICES.md 的条目一一对应(LicensesTest 核对)。 */
+/** License证页Up第三方组件的Data;与仓库 licenses/THIRD_PARTY_NOTICES.md 的条目一一对应(LicensesTest 核对)。 */
 object Licenses {
     data class Entry(val name: String, val license: String, val note: String)
 
-    /** 说明按界面语言写;版本号、网址、版权行原样作参数填进去。名称与 THIRD_PARTY_NOTICES.md 的标题一致,不翻译。 */
+    /** Speak明按界面Language写;Versions号", "URL", "版权行原样作参数填进去。Name与 THIRD_PARTY_NOTICES.md 的Title一致,不翻译。 */
     val GPL_SOURCE_OFFER: String get() = tr(R.string.licenses_gpl_source_offer)
 
     val RUNTIME_NOTE: String get() = tr(R.string.licenses_runtime_note, "3.22")
 
-    /** 自带运行环境里的软件包(assets/runtime/packages.json,由 tools/sandbox/build-runtime.py 生成)。 */
+    /** 自带Runtime里的软件Package(assets/runtime/packages.json,由 tools/sandbox/build-runtime.py Generate)。 */
     fun runtimePackages(json: String): List<Entry> =
         Json.parseToJsonElement(json).jsonObject.getValue("packages").jsonArray.map { e ->
             val o = e.jsonObject
@@ -57,7 +57,7 @@ object Licenses {
         Entry("Apache Commons IO", "Apache-2.0", tr(R.string.licenses_note_compress_dep, ASF_2002)),
         Entry("Apache Commons Lang", "Apache-2.0", tr(R.string.licenses_note_compress_dep, "Copyright 2001-2025 The Apache Software Foundation.")),
         Entry("SnakeYAML Engine", "Apache-2.0", tr(R.string.licenses_note_snakeyaml, "2.10", "https://bitbucket.org/snakeyaml/snakeyaml-engine")),
-        Entry("Kotlin 标准库", "Apache-2.0", tr(R.string.licenses_note_kotlin, "kotlin-stdlib 2.1.20", "JetBrains annotations 23.0.0", "https://kotlinlang.org/")),
+        Entry("Kotlin Standard库", "Apache-2.0", tr(R.string.licenses_note_kotlin, "kotlin-stdlib 2.1.20", "JetBrains annotations 23.0.0", "https://kotlinlang.org/")),
         Entry("kotlinx.coroutines", "Apache-2.0", tr(R.string.licenses_note_version, "1.9.0", "https://github.com/Kotlin/kotlinx.coroutines")),
         Entry("kotlinx.serialization", "Apache-2.0", tr(R.string.licenses_note_version, "1.7.3", "https://github.com/Kotlin/kotlinx.serialization")),
         Entry("OpenTelemetry", "Apache-2.0", tr(R.string.licenses_note_otel, "https://opentelemetry.io/")),
@@ -79,18 +79,18 @@ object Licenses {
         Entry("Haze", "Apache-2.0", tr(R.string.licenses_note_haze, "1.2.2", "https://github.com/chrisbanes/haze")),
         Entry("xterm.js", "MIT", tr(R.string.licenses_note_xterm, "5.5.0", "@xterm/addon-fit 0.10.0", "https://github.com/xtermjs/xterm.js")),
         Entry("Shizuku API", "Apache-2.0", tr(R.string.licenses_note_shizuku, "13.1.5", "https://github.com/RikkaApps/Shizuku-API")),
-        Entry("MCP 服务品牌 logo（mcp/mcp-logos.json）", "CC0 1.0", tr(R.string.licenses_note_mcp_logos)),
-        Entry("MCP 服务品牌 logo 补充集（mcp/mcp-logos.json）", "MIT", tr(R.string.licenses_note_lobe, "1.106.0",
+        Entry("MCP Server品牌 logo（mcp/mcp-logos.json）", "CC0 1.0", tr(R.string.licenses_note_mcp_logos)),
+        Entry("MCP Server品牌 logo 补充集（mcp/mcp-logos.json）", "MIT", tr(R.string.licenses_note_lobe, "1.106.0",
             "Copyright (c) 2023 LobeHub. https://github.com/lobehub/lobe-icons")),
         Entry("sherpa-onnx", "Apache-2.0", tr(R.string.licenses_note_sherpa, "2.0.3", "https://github.com/k2-fsa/sherpa-onnx")),
         Entry("Tesseract4Android", "Apache-2.0", "4.9.0 (Tesseract OCR, Leptonica, libpng, libjpeg); reads Arabic-script Uyghur on screen. https://github.com/adaptech-cz/Tesseract4Android"),
         Entry("tessdata_fast (uig)", "Apache-2.0", "Uyghur recognition data for Tesseract. https://github.com/tesseract-ocr/tessdata_fast"),
         Entry("ONNX Runtime", "MIT", tr(R.string.licenses_note_onnx, "Copyright (c) Microsoft Corporation. https://github.com/microsoft/onnxruntime")),
-        Entry("SenseVoice Small(离线识别语音包)", "FunASR Model License 1.1", tr(R.string.licenses_note_voice_pack,
+        Entry("SenseVoice Small(离线Speech inputVoice packs)", "FunASR Model License 1.1", tr(R.string.licenses_note_voice_pack,
             "FunAudioLLM (Alibaba Group Tongyi Lab). https://github.com/FunAudioLLM/SenseVoice")),
-        Entry("Dolphin Small(离线识别语音包)", "Apache-2.0", tr(R.string.licenses_note_voice_pack, "Copyright 2025 DataoceanAI. https://github.com/DataoceanAI/Dolphin")),
-        Entry("Dolphin Base(离线识别语音包)", "Apache-2.0", tr(R.string.licenses_note_voice_pack, "Copyright 2025 DataoceanAI. https://github.com/DataoceanAI/Dolphin")),
-        Entry("Whisper(离线识别语音包)", "MIT", tr(R.string.licenses_note_voice_pack, "Copyright (c) 2022 OpenAI. https://github.com/openai/whisper")),
+        Entry("Dolphin Small(离线Speech inputVoice packs)", "Apache-2.0", tr(R.string.licenses_note_voice_pack, "Copyright 2025 DataoceanAI. https://github.com/DataoceanAI/Dolphin")),
+        Entry("Dolphin Base(离线Speech inputVoice packs)", "Apache-2.0", tr(R.string.licenses_note_voice_pack, "Copyright 2025 DataoceanAI. https://github.com/DataoceanAI/Dolphin")),
+        Entry("Whisper(离线Speech inputVoice packs)", "MIT", tr(R.string.licenses_note_voice_pack, "Copyright (c) 2022 OpenAI. https://github.com/openai/whisper")),
         Entry("Tailscale(tsnet)及其 Go 依赖", "BSD-3-Clause", tr(R.string.licenses_note_tailscale,
             "v1.106.4. Copyright (c) 2020 Tailscale Inc & contributors. https://github.com/tailscale/tailscale")),
         Entry("models.dev", "MIT", tr(R.string.licenses_note_models_dev, "Copyright (c) 2025 models.dev. https://models.dev")),
@@ -98,15 +98,15 @@ object Licenses {
 }
 
 /**
- * 许可证页(关于页底部「Apache-2.0 开源许可」进来):先是许可证原文(assets/licenses/Apache-2.0.txt),
- * 下面列出随 Vexia Zovex 发布的第三方组件,一个组件一行(名称、许可证),说明在行下面;页脚指向完整文本。
+ * License证页(关于页底部「Apache-2.0 license」进来):先是License证原文(assets/licenses/Apache-2.0.txt),
+ * Down面列出随 Vexia Zovex 发布的第三方组件,一个组件一行(Name", "License证),Speak明在行Down面;页脚指向完整文本。
  */
 @Composable
 fun LicensesScreen(onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val licenseText = remember {
-        runCatching { context.assets.open(LICENSE_ASSET).use { it.readBytes().decodeToString() } }.getOrDefault("")
+        runCatching { context.assets.open(LICENSE_ASSET).use { it.readBytes().decodeToString() } }.getOrDefault(" ")
     }
     val runtime = remember {
         runCatching { context.assets.open("runtime/packages.json").use { Licenses.runtimePackages(it.readBytes().decodeToString()) } }

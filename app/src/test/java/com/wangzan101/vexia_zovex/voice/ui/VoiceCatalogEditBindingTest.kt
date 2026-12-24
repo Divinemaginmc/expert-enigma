@@ -9,7 +9,7 @@ import com.wangzan101.vexia_zovex.voice.model.TtsProtocol
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 编辑表单只露出协议和地址;表单之外的协议参数(计费方案、地域、语言、音色)编辑后必须原样留下。 */
+/** Edit表单只露出协议和Address;表单之外的协议参数(计费方案", "Region", "Language", "Voice)Edit后必须原样留Down。 */
 class VoiceCatalogEditBindingTest {
     @Test fun `editing keeps stt parameters the form does not show`() {
         val saved = SttBinding(
@@ -44,6 +44,6 @@ class VoiceCatalogEditBindingTest {
     @Test fun `tts binding follows the same rule`() {
         val saved = TtsBinding(TtsProtocol.OpenAiSpeech, endpoint = "https://a")
         assertEquals(TtsBinding(TtsProtocol.OpenAiSpeech, endpoint = "https://b"), editedTtsBinding(saved, TtsProtocol.OpenAiSpeech, "https://b"))
-        assertEquals(TtsBinding(TtsProtocol.GeminiTts, endpoint = ""), editedTtsBinding(saved, TtsProtocol.GeminiTts, ""))
+        assertEquals(TtsBinding(TtsProtocol.GeminiTts, endpoint = " "), editedTtsBinding(saved, TtsProtocol.GeminiTts, " "))
     }
 }

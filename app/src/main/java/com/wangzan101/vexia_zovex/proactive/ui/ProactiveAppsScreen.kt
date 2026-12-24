@@ -49,27 +49,27 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * 读取通知 › 读哪些 App:上面搜索,下面「在读」「其他 App」两组,每行 App 图标、名字和圆圈勾选。
- * 分组按进这一页时的名单定:点一行只切换勾选,这一行原地不动(点错了马上点回来),下次进来才重新归组。
- * 「在读」组名右边是「全部取消」,只管眼前这一组(搜索时只管搜出来的);一次取消一整组会删掉从它们学到的东西,先问一句。
- * 「其他 App」不给全选:一下勾上所有 App,所有通知都会发给模型,没人真想这样。
- * [apps] 是可选的 App(包名 → 名字),读出来之前是 null,列表先不画,免得闪一屏包名。
+ * Read notifications › Which apps to read:Up面Search,Down面「在读」「Other App」两组,每行 App 图标", "Name和Circle勾选。
+ * 分组按进这一页时的名单定:点一行只切Use勾选,这一行原地不动(点错了马Up点回来),Down次进来才重New归组。
+ * 「在读」组名Right边是「Deselect all」,只管眼前这一组(Search时只管搜出来的);一次Cancel一整组会删掉从它们学到的东西,先问一句。
+ * 「Other App」不给Select all:一Down勾UpAll apps,所有Notifications都会发给Model,没人真Think这样。
+ * [apps] 是可选的 App(Package名 → Name),读出来之前是 null,列表先不画,免得闪一屏Package名。
  */
 @Composable
 internal fun ProactiveAppsScreen(
     apps: List<Pair<String, String>>?,
     allowed: Set<String>,
-    /** 打开时自动选的、用户还没改过:「在读」下面说一句。 */
+    /** Open时Automatic选的", "User还没Change过:「在读」Down面Speak一句。 */
     auto: Boolean,
-    /** 名单读不出来 / 改动没存下来:页面最上面说一句。 */
+    /** 名单读不出来 / Change动没存Down来:页面最Up面Speak一句。 */
     unreadable: Boolean,
     unsaved: Boolean,
     onReading: (String, Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
-    var search by rememberSaveable { mutableStateOf("") }
-    // 分组按进来时的名单;之后勾上、取消都不挪位置
+    var search by rememberSaveable { mutableStateOf(" ") }
+    // 分组按进来时的名单;之后勾Up", "Cancel都不挪Location
     val reading = rememberSaveable { ArrayList(allowed) }.toSet()
     var confirmOff by remember { mutableStateOf<List<String>?>(null) }
     val state = rememberLazyListState()
@@ -117,7 +117,7 @@ internal fun ProactiveAppsScreen(
     }
 }
 
-/** 一组:组名(右边是这一组的操作)和一张卡里的各个 App;一个都没有就整组不显示。 */
+/** 一组:组名(Right边是这一组的Actions)和一张卡里的各个 App;一个都None就整组不Show。 */
 private fun androidx.compose.foundation.lazy.LazyListScope.section(
     id: String, title: String, rows: List<Pair<String, String>>,
     action: String?, onAction: () -> Unit,
@@ -143,7 +143,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
     }
 }
 
-/** 一个 App:图标、名字、圆圈勾选;整行点一下切换。 */
+/** 一个 App:图标", "Name", "Circle勾选;整行Tapping切Use。 */
 @Composable
 private fun AppPickRow(pkg: String, name: String, on: Boolean, first: Boolean, onChange: (Boolean) -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -166,7 +166,7 @@ private fun AppPickRow(pkg: String, name: String, on: Boolean, first: Boolean, o
     }
 }
 
-/** 多选的圆圈:选中是实心黑底白勾,没选是空心圈。 */
+/** Select的Circle:选Medium是实心黑底白勾,没选是空心圈。 */
 @Composable
 private fun CheckCircle(on: Boolean) {
     val c = VexiaZovexTheme.colors

@@ -26,9 +26,9 @@ class TailscaleNodeTest {
         while (!check()) { check(System.currentTimeMillis() < until) { "timed out waiting for $what" }; Thread.sleep(20) }
     }
 
-    /** 假的子进程:记下环境和收到的行,按 stdin 上的命令报状态,并替 Vexia Zovex 打一个回环请求。 */
+    /** 假的子进程:Remember环境和收到的行,按 stdin Up的命令报Status,并替 Vexia Zovex 打一个回环请求。 */
     private fun fakeBinary(log: File): File = tmp.newFile("fake.sh").apply {
-        writeText("""
+        writeText(" ""
             #!/bin/sh
             env | grep '^VEXIA_ZOVEX_TS_' > "${log.absolutePath}.env"
             read first; echo "${'$'}first" >> "${log.absolutePath}"
@@ -42,7 +42,7 @@ class TailscaleNodeTest {
                 *logout*) echo '{"state":"loggedOut"}'; exit 0 ;;
               esac
             done
-        """.trimIndent() + "\n")
+        " "".trimIndent() + "\n")
         setExecutable(true)
     }
 
@@ -50,7 +50,7 @@ class TailscaleNodeTest {
         val log = tmp.newFile("log")
         val state = tmp.newFolder("state").also { File(it, "tailscaled.state").writeText("x") }
         val node = TailscaleNode(fakeBinary(log), state, scope, { HttpResponse.empty(200) })
-        node.start("""{"ifaces":[],"default":"","dns":["192.168.1.1"]}""")
+        node.start(" ""{"ifaces":[],"default":" ","dns":["192.168.1.1"]}" "")
         waitFor("funnel") { node.state.value is TailscaleNode.State.Funnel }
         assertEquals(TailscaleNode.State.Funnel("https://login.tailscale.com/f/funnel?node=n", "me@github"), node.state.value)
         assertTrue(log.readText().contains("\"net\":{\"ifaces\":[]"))
@@ -58,7 +58,7 @@ class TailscaleNodeTest {
         assertTrue(env.contains("VEXIA_ZOVEX_TS_DIR=${state.absolutePath}"))
         assertTrue(Regex("VEXIA_ZOVEX_TS_UPSTREAM=127\\.0\\.0\\.1:\\d+").containsMatchIn(env))
 
-        node.networkChanged("""{"ready":1}""")
+        node.networkChanged(" ""{"ready":1}" "")
         waitFor("ready") { node.state.value is TailscaleNode.State.Ready }
         assertEquals(TailscaleNode.State.Ready("https://vexia_zovex.tail1.ts.net", "me@github"), node.state.value)
 
@@ -87,9 +87,9 @@ class TailscaleNodeTest {
             writeText("#!/bin/sh\necho x >> \"${count.absolutePath}\"\necho '{\"state\":\"error\",\"message\":\"boom\"}'\nexit 3\n"); setExecutable(true)
         }
         val node = TailscaleNode(bin, tmp.newFolder("s"), scope, { HttpResponse.empty(200) })
-        // 网络信息大过管道缓冲区，子进程不读就退出时写第一行会 Broken pipe；
-        // 不能因此跳过读取它退出前打出的错误
-        node.start("{\"pad\":\"" + "x".repeat(256 * 1024) + "\"}")
+        // 网络信息Large过管道缓冲区，子进程不读就退出时写第一行会 Broken pipe；
+        // 不能因此SkippedRead它退出前打出的错误
+        node.start("{\"pad\":\" " + "x".repeat(256 * 1024) + "\"}")
         waitFor("restart") { count.readLines().size >= 2 }
         assertEquals(TailscaleNode.State.Failed("boom"), node.state.value)
         node.stop()

@@ -24,7 +24,7 @@ internal class DeviceWorkspaceImports(
     private val imports: DeviceImportStore,
     private val resolveWorkspace: (String) -> WorkspaceKey,
     private val conversationIdFor: (String) -> String,
-    /** 每次导入现取设置里的档位(聊天附件与设备导入共用),改完下一次导入即生效。 */
+    /** 每次Import现取Settings里的档位(ChatAttachments与DeviceImport共用),Change完Down一次Import即Worked。 */
     private val limits: () -> AttachmentLimits = { AttachmentLimits.DEFAULT },
 ) {
     suspend fun fromFolder(path: String, workspace: String, open: (String) -> InputStream) = locked {
@@ -40,7 +40,7 @@ internal class DeviceWorkspaceImports(
         }
     }
 
-    /** 相册里的一项(MediaStore uri):[name] 是它的显示名。 */
+    /** Photos里的一项(MediaStore uri):[name] 是它的Show名。 */
     suspend fun fromMedia(uri: String, name: String, workspace: String, open: () -> InputStream) = locked {
         copy(uri, workspace, open, name = name)
     }

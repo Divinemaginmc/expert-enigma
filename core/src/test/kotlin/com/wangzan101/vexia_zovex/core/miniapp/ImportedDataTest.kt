@@ -12,13 +12,13 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.time.ZoneOffset
 
-/** 导入包里的 data.db（设计稿 §12.2 第 3 步）：别人给的库先查能不能用，再按清单把行拷进新库，来源一律 import。 */
+/** ImportPackage里的 data.db（设计稿 §12.2 第 3 步）：别人给的库先查能不能用，再按清单把行拷进New库，Source一律 import。 */
 class ImportedDataTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private val ledger = parseManifest(LEDGER_JSON).getOrThrow()
 
-    /** 一个正常导出的库：记 3 行，经 [MiniAppPackage.exportData] 拷出来。 */
+    /** 一个WorksExport的库：记 3 行，经 [MiniAppPackage.exportData] 拷出来。 */
     private fun exported(): File {
         val live = tmp.root.resolve("live.db")
         val out = tmp.root.resolve("export.db")
@@ -41,7 +41,7 @@ class ImportedDataTest {
         val r = ImportedData.check(file, m, JdbcOpener)
         assertTrue("expected unusable, got $r", r is DataCheck.Unusable)
         assertEquals(problem, (r as DataCheck.Unusable).problem)
-        assertTrue("detail \"${r.detail}\" should mention \"$part\"", part in r.detail)
+        assertTrue("detail \"${r.detail}\" should mention \"$part\" ", part in r.detail)
     }
 
     private val entriesTable = SchemaSql.createTable("entries", ledger.tables.getValue("entries"))
@@ -65,9 +65,9 @@ class ImportedDataTest {
     )
 
     @Test fun missingOrRetypedColumnIsUnusable() {
-        unusable(handMade(entriesTable.replace(", \"note\" TEXT", "")), DataProblem.ColumnMismatch, "entries.note")
+        unusable(handMade(entriesTable.replace(", \"note\" TEXT", " ")), DataProblem.ColumnMismatch, "entries.note")
         unusable(handMade(entriesTable.replace("\"amount\" INTEGER", "\"amount\" TEXT")), DataProblem.ColumnMismatch, "entries.amount")
-        unusable(handMade(entriesTable.replace("_source TEXT, ", "")), DataProblem.ColumnMismatch, "entries._source")
+        unusable(handMade(entriesTable.replace("_source TEXT, ", " ")), DataProblem.ColumnMismatch, "entries._source")
     }
 
     @Test fun valuesOfTheWrongKindAreNulledOrTheirRowSkipped() {
@@ -87,16 +87,16 @@ class ImportedDataTest {
             assertEquals(3, ImportedData.copy(exported(), db, ledger, JdbcOpener))
             val rows = db.query("SELECT _id, amount, note, _source FROM entries ORDER BY _id").rows
             assertEquals(listOf(listOf<Any?>(1L, 1200L, "n12", "import"), listOf<Any?>(2L, 3000L, "n30", "import"), listOf<Any?>(3L, 700L, "n7", "import")), rows)
-            // 不带变化记录：撤销编号从头算，拷进来的行没有能撤的批次
+            // Don’t sendChange log：Undo编号从头算，拷进来的行None能撤的批次
             assertEquals(0L, db.query("SELECT count(*) FROM _vexia_zovex_log").rows.single().single())
-            // 之后新记的行接着最大的 _id 往下排
+            // 之后New记的行接着最Large的 _id 往Down排
             ActionEngine(db, ledger, { 1_800_000_000_000L }, ZoneOffset.UTC).run("add", buildJsonObject { put("amount", 1) }, "user")
             assertEquals(4L, db.query("SELECT max(_id) FROM entries").rows.single().single())
         }
     }
 
     @Test fun copyTakesOnlyTheRowsNotTheSchemaTricks() {
-        // 来源库里自带的触发器、多出来的表和列、自称来自 Vexia Zovex 的来源标记，都不该进新库
+        // Source库里自带的触发器", "多出来的表和列", "自称From Vexia Zovex 的SourceMark，都不该进New库
         val source = handMade(
             entriesTable.replace("\"note\" TEXT", "\"note\" TEXT, \"extra\" TEXT"),
             "CREATE TABLE secrets (x TEXT)",
@@ -126,7 +126,7 @@ class ImportedDataTest {
         }
     }
 
-    // ---- 值按写入时的同一套转换再过一遍 ----
+    // ---- Value按写入时的同一套转Use再过一遍 ----
 
     /** 每种列各一列的清单（这里只用到 tables）。 */
     private val kinds = ledger.copy(
@@ -150,7 +150,7 @@ class ImportedDataTest {
     private val kindsTable = SchemaSql.createTable("t", kinds.tables.getValue("t"))
 
     /**
-     * 第 1 行里 [col] 列的值对不上（[value] 是它的 SQL 写法）：只把这个值置空并计数，第 1 行别的列（x）和第 2 行照拷。
+     * 第 1 行里 [col] 列的Value对不Up（[value] 是它的 SQL 写法）：只把这个Value置空并计数，第 1 行别的列（x）和第 2 行照拷。
      */
     private fun nulledValue(col: String, value: String) {
         val source = handMade(
@@ -176,14 +176,14 @@ class ImportedDataTest {
     @Test fun malformedDateIsNulled() {
         nulledValue("d", "'2026-13-01'")
         nulledValue("d", "'2026-1-1'")
-        // 写入时 "today" 会换成当天的日期，但库里存着的 "today" 不是日期
+        // 写入时 "today" 会Use成当天的Date，但库里存着的 "today" 不是Date
         nulledValue("d", "'today'")
     }
 
     @Test fun malformedJsonIsNulled() = nulledValue("j", "'{\"a\": '")
 
     @Test fun filePathOutsideDataFilesIsNulled() {
-        // 越界的路径不进新库，就没有东西会去解析它
+        // 越界的路径不进New库，就None东西会去解析它
         nulledValue("f", "'../x'")
         nulledValue("f", "'/etc/passwd'")
         nulledValue("f", "'a//b'")
@@ -197,7 +197,7 @@ class ImportedDataTest {
 
     @Test fun requiredColumnThatDoesNotFitSkipsTheRow() {
         val strict = kinds.copy(tables = mapOf("t" to TableDecl(kinds.tables.getValue("t").columns + ("e" to ColumnDecl(ColType.enum, required = true, values = listOf("a", "b"))))))
-        // 第 1 行必填的 e 对不上，整行不拷；它的 b 也对不上，但行已跳过，不再计进置空数
+        // 第 1 行必填的 e 对不Up，整行不拷；它的 b 也对不Up，但行Skipped，不再计进置空数
         val source = handMade(
             SchemaSql.createTable("t", strict.tables.getValue("t")),
             "INSERT INTO t (_id, e, b) VALUES (1, 'c', 7)",
@@ -230,7 +230,7 @@ class ImportedDataTest {
             "day" to ColumnDecl(ColType.text),
             "note" to ColumnDecl(ColType.text),
         )
-        // 枚举各删一个选项（一个选填、一个必填），文字改成日期
+        // 枚举各删一个选项（一个选填", "一个必填），TextChange成Date
         val after = table(
             "cat" to ColumnDecl(ColType.enum, values = listOf("a", "b")),
             "kind" to ColumnDecl(ColType.enum, required = true, values = listOf("x")),
@@ -245,15 +245,15 @@ class ImportedDataTest {
             db.exec("INSERT INTO t (cat, kind, day, note) VALUES ('b', 'y', NULL, 'n3')")
             db.exec("INSERT INTO t (cat, kind, day, note) VALUES (NULL, 'x', '2026-12-01', 'n4')")
             val plan = SchemaDiff.plan(before, after, emptyList(), db)
-            // 三处都是会丢数据的变化，用户点过头后照做
+            // 三处都是会丢Data的变化，User点过头后照做
             assertEquals(3, plan.destructive.size)
             SchemaDiff.apply(db, plan, ZoneOffset.UTC)
-            // 迁移把对不上的旧值原样留在库里
+            // 迁移把对不Up的旧Value原样留在库里
             assertEquals(listOf<Any?>("c", "next tuesday"), db.query("SELECT cat, day FROM t WHERE _id = 2").rows.single())
             assertEquals("y", db.query("SELECT kind FROM t WHERE _id = 3").rows.single().single())
             MiniAppPackage.exportData(db, out, JdbcOpener)
         }
-        // 第 2 行的 cat、day 置空（2 个），第 3 行必填的 kind 对不上整行跳过；第 1、4 行原样
+        // 第 2 行的 cat", "day 置空（2 个），第 3 行必填的 kind 对不Up整行Skipped；第 1", "4 行原样
         assertEquals(DataCheck.Usable(mapOf("t" to 3), nulled = 2, skipped = 1), ImportedData.check(out, after, JdbcOpener))
         JdbcOpener.open(tmp.root.resolve("imported.db"), false).use { db ->
             SchemaSql.init(db, after)
@@ -272,7 +272,7 @@ class ImportedDataTest {
     @Test fun goodValuesOfEveryKindCopyAsWritesWouldStoreThem() {
         val source = handMade(
             kindsTable,
-            // 金额超过 2^53 分也要一分不差；json 存成紧凑写法；小数列里的整数照收
+            // 金额超过 2^53 分也要一分不差；json 存成紧凑写法；Small数列里的整数照收
             "INSERT INTO t (_id, e, b, d, j, f, m, n, tm, r, x) VALUES " +
                 "(3, 'b', 1, '2026-11-30', '{\"a\": [1, 2]}', 'photos/x.jpg', 9007199254740993, 2, 1800000000000, 3, 'hi')",
             "INSERT INTO t (_id) VALUES (${ImportedData.MAX_ID})",
@@ -286,7 +286,7 @@ class ImportedDataTest {
                 rows[0],
             )
             assertEquals(listOf<Any?>(ImportedData.MAX_ID) + List(10) { null } + "import", rows[1])
-            // 顶着上限拷进来，之后新记的行还能接着排
+            // 顶着Up限拷进来，之后New记的行还能接着排
             db.exec("INSERT INTO t (x) VALUES ('next')")
             assertEquals(ImportedData.MAX_ID + 1, db.query("SELECT max(_id) FROM t").rows.single().single())
         }

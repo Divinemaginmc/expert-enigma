@@ -61,8 +61,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 设置 › 关于 › 下载线路:镜像总开关、可拖动排序的镜像列表、增删改和「测试」,最底下恢复预设。
- * GitHub 官方固定排在列表最后一行,不能拖、不能删。检查更新和下载都按这里的顺序尝试。
+ * Settings › 关于 › Download sources:镜像总开关", "可拖动排序的镜像列表", "增删Change和「Test」,最底DownRestore presets。
+ * GitHub official固定排在列表Last一行,不能拖", "不能删。Check for updates和Download都按这里的顺序尝试。
  */
 @Composable
 fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
@@ -110,7 +110,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
                 first = true,
                 onClick = if (unreadable) null else ({ scope.launch { actionError = withContext(Dispatchers.IO) { store.setEnabled(!enabled) } } }),
             ) {
-                // 列表读不出来时不能改开关,不显示一个点了没反应的控件。
+                // 列表读不出来时不能Change开关,不Show一个点了没反应的控件。
                 if (!unreadable) {
                     VexiaZovexSwitch(enabled, { on ->
                         scope.launch {
@@ -294,7 +294,7 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
     )
 }
 
-/** 行尾的删除。单独可点,不会连着打开编辑。 */
+/** Line end的Delete。单独可点,不会连着OpenEdit。 */
 @Composable
 private fun DeleteMirrorButton(onClick: () -> Unit) {
     val label = stringResource(R.string.about_mirrors_delete)

@@ -5,7 +5,7 @@ import com.wangzan101.vexia_zovex.cap.phone.a11y.AndroidScreen.TargetApp
 import com.wangzan101.vexia_zovex.core.agent.TaskState
 import com.wangzan101.vexia_zovex.core.safety.gate.TargetAppRestoreFailed
 import com.wangzan101.vexia_zovex.core.screen.uistate.ActionResult
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.shell.IVexiaZovexShell
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -17,7 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class TargetTaskReturnTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     private val target = MutableStateFlow<TargetApp?>(TargetApp("game.app", 10, 12))
     private val tasks = mutableMapOf<Int, Int>()

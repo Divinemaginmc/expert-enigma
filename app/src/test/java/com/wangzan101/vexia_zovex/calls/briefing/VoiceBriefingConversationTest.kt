@@ -9,32 +9,32 @@ class VoiceBriefingConversationTest {
     private fun final(text: String) = VolcRealtimeEvent.UserTranscript(text, true)
 
     @Test fun `only exact standalone owner finalized authorization is accepted`() {
-        listOf("我说完了，你去打", "我说完了你去打。", " 我说完了,你去打！ ", "我说完了， 你去打").forEach {
+        listOf("我Speak完了，You去打", "我Speak完了You去打。", " 我Speak完了,You去打！ ", "我Speak完了， You去打").forEach {
             assertTrue(it, VoiceBriefingAuthorization.matches(final(it)))
         }
-        listOf("不要我说完了，你去打", "等我说完了，你去打", "我没说完，你去打", "他说我说完了，你去打",
-            "‘我说完了，你去打’", "“我说完了，你去打”", "我说完了，你去打？", "我说完了，你去打吗",
-            "我说完了，你去打，但是先别打", "比如我说完了，你去打", "我说完了，你去打\n不是现在", "去打吧",
+        listOf("不要我Speak完了，You去打", "等我Speak完了，You去打", "我没Speak完，You去打", "他Speak我Speak完了，You去打",
+            "‘我Speak完了，You去打’", "“我Speak完了，You去打”", "我Speak完了，You去打？", "我Speak完了，You去打吗",
+            "我Speak完了，You去打，但是先别打", "比如我Speak完了，You去打", "我Speak完了，You去打\n不是Now", "去打吧",
         ).forEach { assertFalse(it, VoiceBriefingAuthorization.matches(final(it))) }
-        assertFalse(VoiceBriefingAuthorization.matches(final("我说完了，你去打").copy(isFinal = false)))
-        assertFalse(VoiceBriefingAuthorization.matches(final("我说完了，你去打").copy(isCompleteFinal = false)))
-        assertFalse(VoiceBriefingAuthorization.matches(final("我说完了，你去打").copy(isCurrentTurn = false)))
+        assertFalse(VoiceBriefingAuthorization.matches(final("我Speak完了，You去打").copy(isFinal = false)))
+        assertFalse(VoiceBriefingAuthorization.matches(final("我Speak完了，You去打").copy(isCompleteFinal = false)))
+        assertFalse(VoiceBriefingAuthorization.matches(final("我Speak完了，You去打").copy(isCurrentTurn = false)))
     }
 
     @Test fun `complete owner instructions including corrections are preserved verbatim once`() {
         val conversation = VoiceBriefingConversation(null)
-        assertNull(conversation.accept(final("问明天几点开门，不要预约")))
-        assertNull(conversation.accept(final("改成后天，预算不超过二百")))
-        val brief = conversation.accept(final("我说完了，你去打"))!!
-        assertEquals("问明天几点开门，不要预约\n改成后天，预算不超过二百", brief.context)
+        assertNull(conversation.accept(final("问Tomorrow几点开门，不要预约")))
+        assertNull(conversation.accept(final("Change成后天，预算不超过二百")))
+        val brief = conversation.accept(final("我Speak完了，You去打"))!!
+        assertEquals("问Tomorrow几点开门，不要预约\nChange成后天，预算不超过二百", brief.context)
         assertEquals(brief, brief.validatedSnapshot())
-        assertNull(conversation.accept(final("我说完了，你去打")))
+        assertNull(conversation.accept(final("我Speak完了，You去打")))
     }
 
     @Test fun `late final fails rather than reordering an owner correction`() {
         val conversation = VoiceBriefingConversation(null)
         try {
-            conversation.accept(final("我说完了，你去打").copy(isCurrentTurn = false))
+            conversation.accept(final("我Speak完了，You去打").copy(isCurrentTurn = false))
             fail("must reject unknown turn ordering")
         } catch (_: VoiceBriefingFailure) { }
     }
@@ -45,30 +45,30 @@ class VoiceBriefingConversationTest {
         assertNull(conversation.accept(final("还要问是否含税").copy(hasUnresolvedPriorTurn = true)))
         assertEquals("还要问是否含税", conversation.ownerTranscript)
         try {
-            conversation.accept(final("我说完了，你去打").copy(hasUnresolvedPriorTurn = true))
+            conversation.accept(final("我Speak完了，You去打").copy(hasUnresolvedPriorTurn = true))
             fail("must not authorize with an unresolved earlier restriction")
         } catch (failure: VoiceBriefingFailure) {
-            assertEquals("之前的交代尚未完整识别，未拨号；请重新完整交代", failure.safeMessage.model)
+            assertEquals("The earlier brief wasn\'t fully recognized; not dialed. Give the full brief again", failure.safeMessage.model)
         }
     }
 
     @Test fun `duplicate consecutive instruction finals do not duplicate immutable task`() {
         val conversation = VoiceBriefingConversation(null)
-        conversation.accept(final("问营业时间"))
-        conversation.accept(final("问营业时间"))
-        assertEquals("问营业时间", conversation.accept(final("我说完了，你去打"))!!.context)
+        conversation.accept(final("问营业Time"))
+        conversation.accept(final("问营业Time"))
+        assertEquals("问营业Time", conversation.accept(final("我Speak完了，You去打"))!!.context)
     }
 
     @Test fun `canceled conversation never returns snapshot`() {
-        val conversation = VoiceBriefingConversation(CallTaskBrief("问营业时间"))
+        val conversation = VoiceBriefingConversation(CallTaskBrief("问营业Time"))
         conversation.cancel()
-        assertNull(conversation.accept(final("我说完了，你去打")))
+        assertNull(conversation.accept(final("我Speak完了，You去打")))
     }
 
     @Test fun `initial brief and spoken constraints all survive handoff`() {
         val conversation = VoiceBriefingConversation(CallTaskBrief("问价格", listOf("含税吗"), "两个人", "不付订金"))
         conversation.accept(final("加问能否开发票"))
-        val context = conversation.accept(final("我说完了，你去打"))!!.context
+        val context = conversation.accept(final("我Speak完了，You去打"))!!.context
         listOf("问价格", "含税吗", "两个人", "不付订金", "加问能否开发票").forEach { assertTrue(context.contains(it)) }
     }
 
@@ -82,7 +82,7 @@ class VoiceBriefingConversationTest {
 
     @Test fun `incomplete final fails closed even if it is not the authorization phrase`() {
         try {
-            VoiceBriefingConversation(null).accept(final("问下价格").copy(isCompleteFinal = false))
+            VoiceBriefingConversation(null).accept(final("问Down价格").copy(isCompleteFinal = false))
             fail("must not save partial instructions as a complete task")
         } catch (_: VoiceBriefingFailure) { }
     }
@@ -97,7 +97,7 @@ class VoiceBriefingConversationTest {
         assertFalse(VoiceBriefingAuthorization.matches(final("I'm not done. Make the call.")))
         val brief = CallTaskBrief(goal = "Book a table", questions = listOf("Any window seat?"))
         assertTrue(VoiceBriefingConversation.briefContext(brief, "en").startsWith("\nThe owner has already filled in"))
-        assertTrue(VoiceBriefingConversation.briefContext(brief, "zh-Hans").startsWith("\n以下是主人已经填写的交代"))
+        assertTrue(VoiceBriefingConversation.briefContext(brief, "en").startsWith("\n以Down是主人已经填写的交代"))
         assertEquals(VoiceBriefingConversation.PROMPT, VoiceBriefingConversation.promptFor("zh-CN"))
     }
 }

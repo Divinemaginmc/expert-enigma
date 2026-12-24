@@ -25,7 +25,7 @@ class TelecomMuteLeaseTest {
         assertTrue(lease.isConfirmed(false, false))
         assertEquals(TelecomMuteLease.Release.PRESERVE, lease.beginRelease(sameCall = true))
         assertFalse(lease.isConfirmed(false, false))
-        // 主人中途自己静音又取消:照旧算主人收回控制
+        // 主人Medium途自己Mute又Cancel:照旧算主人收回控制
         val owner = requireNotNull(TelecomMuteLease.fromBaseline(false, false, keepMicOpen = true))
         assertFalse(owner.observeTelecomMute(true))
         assertTrue(owner.observeTelecomMute(false))
@@ -105,17 +105,17 @@ class TelecomMuteLeaseTest {
     }
 
     @Test fun shellReasonIsSpecificButNeverLeaksRawContent() {
-        assertEquals("设备麦克风静音已解除，AI 已交还通话",
+        assertEquals("The device microphone was unmuted; AI handed the call back",
             shellAudioStopDiagnostic("Handset microphone was unmuted.")?.model)
-        assertEquals("安卓停止向 AI 提供通话声音，已交还系统",
+        assertEquals("Android stopped giving call audio to AI; handed back to the system",
             shellAudioStopDiagnostic("Android silenced the cellular audio capture.")?.model)
-        assertEquals("设备上行未路由至运营商通话，电话由系统处理",
+        assertEquals("Device uplink isn\'t routed to the carrier call; the system is handling the call",
             shellAudioStopDiagnostic("Uplink did not route to the telephony device (private diagnostic).")?.model)
         assertNull(shellAudioStopDiagnostic("unknown private diagnostic")?.model)
         assertNull(shellAudioStopDiagnostic("Call PCM pipe closed.")?.model) // May be caused by normal app-side release.
     }
 
-    /** 停止原因附带的路由只由数值字段拼成:后端、收发设备类型码、系统采集格式。 */
+    /** Stop原因附带的路由只由数Value字段拼成:后端", "收发Device类型码", "系统采集Format。 */
     @Test fun shellAudioRouteNamesBackendDevicesAndCaptureFormat() {
         assertEquals("(direct, rx type 18, tx type 2, capture 48000Hz/1ch)", shellAudioRoute(1, 18, 2, 48000, 1))
         assertEquals("(redirect, rx type -1, tx type -1)", shellAudioRoute(2, -1, -1, -1, -1))

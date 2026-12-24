@@ -20,7 +20,7 @@ import com.wangzan101.vexia_zovex.core.frontdesk.DispatchOutcome
 import com.wangzan101.vexia_zovex.core.frontdesk.FrontDesk
 import com.wangzan101.vexia_zovex.core.frontdesk.ReplyContext
 import com.wangzan101.vexia_zovex.core.frontdesk.ReportPolicy
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.settings.AccessibilityState
 import com.wangzan101.vexia_zovex.settings.Prerequisites
 import com.wangzan101.vexia_zovex.settings.SystemStatus
@@ -46,10 +46,10 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import kotlin.coroutines.CoroutineContext
 
-/** 停止会话:附件准备、汇报生成和最终保存的取消边界。 */
+/** Stop会话:Attachments准备", "汇报Generate和最终Save的Cancel边界。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeskChatStopWorkTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     @get:Rule val tmp = TemporaryFolder()
 
@@ -75,7 +75,7 @@ class DeskChatStopWorkTest {
     private val ready = SystemStatus(34, BuiltinShellStatus.Running, AccessibilityState.On, notificationsAllowed = true)
     private val ok = Prerequisites.check(ready, hasMainModel = true)
 
-    /** 后台任务端口:派出的任务各有一条可改的状态流,编号 child-1、child-2…… */
+    /** Background任务Port:派出的任务各有一条可Change的Status流,编号 child-1", "child-2…… */
     private class FakePort : DeskTaskPort {
         val states = LinkedHashMap<String, MutableStateFlow<TaskState>>()
         val dispatched = mutableListOf<String>()
@@ -84,7 +84,7 @@ class DeskChatStopWorkTest {
 
         override fun dispatch(words: String, note: String, parentConversation: String, resultOf: String?): DispatchOutcome {
             val id = "child-${states.size + 1}"
-            states[id] = MutableStateFlow(TaskState.Running(1, ""))
+            states[id] = MutableStateFlow(TaskState.Running(1, " "))
             dispatched += words
             return DispatchOutcome.Started(id)
         }
@@ -92,7 +92,7 @@ class DeskChatStopWorkTest {
         override suspend fun dispatchWithFiles(parentConversation: String, prepare: suspend (child: String) -> String?): DispatchOutcome {
             val id = "child-${states.size + 1}"
             val words = prepare(id) ?: return DispatchOutcome.Failed("not_prepared")
-            states[id] = MutableStateFlow(TaskState.Running(1, ""))
+            states[id] = MutableStateFlow(TaskState.Running(1, " "))
             dispatched += words
             return DispatchOutcome.Started(id)
         }
@@ -104,7 +104,7 @@ class DeskChatStopWorkTest {
         override fun cancel(taskId: String): Boolean { cancelled += taskId; return true }
     }
 
-    /** 按脚本回话的前台大脑。 */
+    /** 按Script回话的前台Large脑。 */
     private class ScriptBrain(
         val onReply: suspend (String, ReplyContext) -> Unit,
         val onNotice: suspend (String, ReplyContext) -> Unit = { _, _ -> },
@@ -310,7 +310,7 @@ class DeskChatStopWorkTest {
 
         assertEquals(1, h.vm.ui.value.exchanges.size)
         assertEquals(1, h.store.turns("c").size)
-        // 一个字没说就被停:失败这件事交给兜底,不能就此丢掉
+        // 一个字没Speak就被停:Error这件事交给兜底,不能就此丢掉
         assertEquals(listOf("child-1"), h.sunk.map { it.second.event.taskId })
     }
 
@@ -328,7 +328,7 @@ class DeskChatStopWorkTest {
         runCurrent()
         assertTrue(h.vm.send("work", ok))
         runCurrent()
-        // 第二句正在回话、占着回话锁;这时后台任务办好了,汇报排在锁后面
+        // 第二句正在回话", "占着回话锁;这时Background任务Done,汇报排在锁后面
         assertTrue(h.vm.send("another question", ok))
         runCurrent()
         h.port.states.getValue("child-1").value = TaskState.Succeeded("task result")

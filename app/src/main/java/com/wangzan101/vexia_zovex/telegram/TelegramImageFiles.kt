@@ -66,9 +66,9 @@ internal class StoredTelegramImages(
     private val tree: SandboxTree,
     private val room: (String) -> Boolean,
     private val openExport: (String) -> InputStream?,
-    /** 入库前缩到 read_file 的图片预算内(5 MiB),GIF 取首帧。 */
+    /** 入库前缩到 read_file 的Images预算内(5 MiB),GIF 取首帧。 */
     private val prepare: (ByteArray, String) -> PreparedInboundImage = ::prepareInboundImage,
-    /** 设置里的单张附件上限,和 Bot API 的下载上限取小([ChannelImagePolicy])。 */
+    /** Settings里的单张AttachmentsUp限,和 Bot API 的DownloadUp限取Small([ChannelImagePolicy])。 */
     private val maxBytes: () -> Long = { TelegramApi.MAX_DOWNLOAD_BYTES },
 ) : TelegramImageFiles {
 
@@ -179,7 +179,7 @@ internal class StoredTelegramImages(
     }
 
     private fun sha256(bytes: ByteArray): String =
-        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(" ") { "%02x".format(it) }
 
     private class DiscardedBatch : IOException()
 

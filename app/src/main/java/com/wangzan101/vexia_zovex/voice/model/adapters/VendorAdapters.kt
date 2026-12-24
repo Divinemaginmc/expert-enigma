@@ -103,7 +103,7 @@ class VendorTtsAdapter(override val protocol: TtsProtocol) : TtsAdapter {
             TtsProtocol.AzureSpeech -> 1000 to VendorTts.azure(binding.region.needRegion(), c.need { apiKey }, headers)
             TtsProtocol.TencentVoice -> 140 to VendorTts.tencent(c.need { appId }, c.need { apiKey }, headers)
             TtsProtocol.XfyunSynthesis -> 600 to VendorTts.xfyun(c.need { appId }, c.need { apiKey }, c.need { accessKey }, headers)
-            // 借用对话账号时地址取账号自己的,语音账号取模型记着的
+            // 借用ConversationsAccount时Address取Account自己的,VoiceAccount取Model记着的
             TtsProtocol.ChatCompletionsAudio ->
                 1000 to VendorTts.chatCompletionsAudio(model.legacyProvider(binding.endpoint).baseUrl, id, c.need { apiKey }, headers)
             else -> throw VoiceModelError.Unsupported(VoiceCapability.TTS, protocol.name)

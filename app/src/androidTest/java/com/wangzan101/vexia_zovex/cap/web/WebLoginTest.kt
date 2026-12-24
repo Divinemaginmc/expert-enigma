@@ -21,7 +21,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import kotlin.coroutines.resume
 
-/** 真机测试:退出一个网站只过期它的 Cookie;全部退出清空 Cookie 与网页存储。用 vexia_zovex 网页配置。 */
+/** 真机Test:退出一个网站只过期它的 Cookie;All退出Clear Cookie 与Web存储。用 vexia_zovex WebConfiguring。 */
 @RunWith(AndroidJUnit4::class)
 class WebLoginTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -84,7 +84,7 @@ class WebLoginTest {
             assertNotNull(cookies(page))
             instr.runOnMainSync { login.logoutAll() }
             assertTrue(cookies(page).isNullOrEmpty())
-            // 网页存储的清除是异步的:重新打开页面后读
+            // Web存储的Clear是异步的:Open again页面后读
             val cleared = DeviceSupport.pollUntil(5_000) {
                 runBlocking {
                     tab.load(page)

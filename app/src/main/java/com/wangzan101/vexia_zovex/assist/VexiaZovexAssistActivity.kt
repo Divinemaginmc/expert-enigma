@@ -6,9 +6,9 @@ import android.os.Bundle
 import com.wangzan101.vexia_zovex.ui.MainActivity
 
 /**
- * 系统按 `ACTION_ASSIST` / `VOICE_COMMAND` 找助手界面时落到这里(电源键、助手键、蓝牙耳机按键,以及不把语音交互服务交给 Vexia Zovex、
- * 只按 Activity 启动助手的系统)。Vexia Zovex 正被系统绑着当语音交互服务时开和长按电源键同一个助手面板,否则打开 Vexia Zovex。
- * 清单里登记的全名不能改。
+ * 系统按 `ACTION_ASSIST` / `VOICE_COMMAND` 找助手界面时落到这里(电源键", "助手键", "蓝牙耳机Press key,以及不把Voice交互Server交给 Vexia Zovex", "
+ * 只按 Activity 启动助手的系统)。Vexia Zovex 正被系统绑着当Voice交互Server时开和Long-pressing电源键同一个助手面板,否则Open Vexia Zovex。
+ * 清单里登记的全名不能Change。
  */
 class VexiaZovexAssistActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {

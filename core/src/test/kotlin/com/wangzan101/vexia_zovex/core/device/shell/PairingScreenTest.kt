@@ -36,14 +36,14 @@ class PairingScreenTest {
     @Test
     fun twoDifferentCodesOnOneWindowAreAmbiguous() {
         assertNull(read("111111", "222222", "10.0.0.2:40000").code)
-        // 同一个码出现两次(比如标题和正文)不算歧义
+        // 同一个码出现两次(比如Title和正文)不算歧义
         assertEquals("111111", read("111111", "111 111").code)
     }
 
     @Test
     fun portPatterns() {
         assertEquals(37000, read("192.168.0.4:37000").port)
-        assertEquals(37000, read("IP 地址和端口\n192.168.0.4:37000").port)
+        assertEquals(37000, read("IP Address和Port\n192.168.0.4:37000").port)
         assertEquals(41001, read("[fe80::1c2d:3eff:fe4f:5a6b]:41001").port)
         assertEquals(41001, read("[fe80::1%wlan0]:41001").port)
         assertEquals(1, read("10.0.0.1:1").port)
@@ -67,7 +67,7 @@ class PairingScreenTest {
     @Test
     fun nothingToRead() {
         assertEquals(PairingScreenReading(null, null), read())
-        assertEquals(PairingScreenReading(null, null), read("", "  ", "Wireless debugging"))
+        assertEquals(PairingScreenReading(null, null), read(" ", "  ", "Wireless debugging"))
     }
 
     @Test
@@ -76,11 +76,11 @@ class PairingScreenTest {
         val codeOnly = PairingScreenReading("482913", null)
         val idle = BuiltinShellStatus.NotPaired
         assertEquals(PairingAttempt("482913", 37145), PairingScreen.attempt(both, portFound = false, status = idle, tried = emptySet()))
-        // 屏上没读到端口:已经找到配对窗口时用找到的那个
+        // 屏Up没读到Port:已经找到Pairing窗口时用找到的那个
         assertEquals(PairingAttempt("482913", null), PairingScreen.attempt(codeOnly, portFound = true, status = idle, tried = emptySet()))
         assertNull(PairingScreen.attempt(codeOnly, portFound = false, status = idle, tried = emptySet()))
         assertNull(PairingScreen.attempt(PairingScreenReading(null, 37145), portFound = true, status = idle, tried = emptySet()))
-        // 试过的码(比如码不对)不再试,换了新码才试
+        // 试过的码(比如码不对)不再试,Use了New码才试
         val wrong = BuiltinShellStatus.Failed(BuiltinShellFailure.WrongCode)
         assertNull(PairingScreen.attempt(both, portFound = true, status = wrong, tried = setOf("482913")))
         assertEquals(

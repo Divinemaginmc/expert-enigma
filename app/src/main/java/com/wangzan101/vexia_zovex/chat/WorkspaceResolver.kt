@@ -6,9 +6,9 @@ import com.wangzan101.vexia_zovex.cap.sandbox.WorkspaceKey
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * 把对话编号解析成它此刻该用的沙箱工作区([WorkspaceKey]):
- * - 已绑定或草稿选定有效项目 -> [WorkspaceKey.Project]
- * - 未归属项目或项目已不存在 -> [WorkspaceKey.Conversation]
+ * 把Conversations编号解析成它此刻该用的SandboxWorkspace([WorkspaceKey]):
+ * - 已绑定or草稿选定有效Project -> [WorkspaceKey.Project]
+ * - 未归属ProjectorProject已不存在 -> [WorkspaceKey.Conversation]
  */
 class WorkspaceResolver(
     private val conversations: ConversationStore,

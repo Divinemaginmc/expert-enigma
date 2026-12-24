@@ -24,10 +24,10 @@ import org.junit.runner.RunWith
 import kotlin.coroutines.resume
 
 /**
- * 真机测试:借来的标签(用户在浏览器页上看着的那一个)当任务的当前标签用。不经任务,直接拿标签池和网页端口:
- * 「用户的标签」挂在另一块网页显示上(代替浏览器页的界面),借进任务的池,网页工具在它上面读、点;
- * 借来的不挂到任务的显示上、不算上限、打开网址另开新标签;还回去和任务结束都不销毁它;用户关页面时任务收下它接着用。
- * 不需要内置助手,不碰主屏。
+ * 真机Test:借来的标签(User在Browser页Up看着的那一个)当任务的Current标签用。不经任务,直接拿标签池和WebPort:
+ * 「User的标签」挂在另一块WebShowUp(代替Browser页的界面),借进任务的池,WebTools在它Up面读", "点;
+ * 借来的不挂到任务的ShowUp", "不算Up限", "Open URL另开New标签;还回去和任务Until都不销毁它;User关页面时任务收Down它接着用。
+ * 不需要Built-in helper,不碰主屏。
  */
 @RunWith(AndroidJUnit4::class)
 class BorrowedTabDeviceTest {
@@ -51,7 +51,7 @@ class BorrowedTabDeviceTest {
             host = WebHost(ctx, bounds.width(), bounds.height(), dpi)
             userHost = WebHost(ctx, bounds.width(), bounds.height(), dpi)
             pool = WebTabPool(ctx, host, perTask = 2, budget = TabBudget(), assetLoaders = loaders)
-            // 用户的标签:不归池管,挂在自己的那块显示上(浏览器页的界面在真机上是 Activity 的窗口)
+            // User的标签:不归池管,挂在自己的那块ShowUp(Browser页的界面在真机Up是 Activity 的窗口)
             userTab = WebTab(ctx, "browser1", "user-browser", loaders)
             userTab.devtools.setHandOperated(userTab)
             userHost.attach(userTab, desktop = false)
@@ -87,7 +87,7 @@ class BorrowedTabDeviceTest {
         main {
             assertSame(userTab, pool.current(task))
             assertTrue(pool.isExternal(userTab.id))
-            // 不挂到任务的网页显示上,不算上限
+            // 不挂到任务的WebShowUp,不算Up限
             assertSame(userHost, (userTab.view.parent as android.view.View).tag)
             assertEquals(0, pool.tabCount())
         }
@@ -98,9 +98,9 @@ class BorrowedTabDeviceTest {
         assertTrue("$r", r is ActionResult.Ok)
         assertEquals("1", js(userTab, "window.clicks"))
         assertEquals("true", js(userTab, "window.lastTrusted"))
-        // 截图画的是这个视图本身
+        // Screenshot画的是这个视图本身
         assertNotNull(s.screenshotPng())
-        // 打开网址不换走用户的这一页:另开新标签
+        // Open URL不Use走User的这一页:另开New标签
         val nav = s.navigate(fixture("elements.html"), newTab = false)
         assertTrue(nav.newTab)
         main {
@@ -108,7 +108,7 @@ class BorrowedTabDeviceTest {
             assertTrue(userTab.view.url!!.endsWith("inputs.html"))
             assertEquals(1, pool.tabCount())
         }
-        // 切回来照样能用;任务结束时还回去,不销毁
+        // 切回来照样能用;任务Until时还回去,不销毁
         main { assertSame(userTab, pool.switchTo(task, userTab.id)) }
         main { pool.closeAll(task) }
         main {
@@ -131,7 +131,7 @@ class BorrowedTabDeviceTest {
             assertFalse(userTab.destroyed)
             assertFalse(pool.detachExternal(userTab.id))
         }
-        // 用户关掉页面:任务收下它当普通标签,挂到任务的显示上,页面状态还在
+        // User关掉页面:任务收Down它当普通标签,挂到任务的ShowUp,页面Status还在
         js(userTab, "document.getElementById('counter').click()")
         main { assertTrue(pool.attachExternal(task, userTab)) }
         main {
@@ -144,7 +144,7 @@ class BorrowedTabDeviceTest {
             assertEquals(1, pool.tabCount())
         }
         assertEquals("1", js(userTab, "window.clicks"))
-        // 收下的随任务结束一起关
+        // 收Down的随任务Until一起关
         main { pool.closeAll(task) }
         main { assertTrue(userTab.destroyed) }
     }

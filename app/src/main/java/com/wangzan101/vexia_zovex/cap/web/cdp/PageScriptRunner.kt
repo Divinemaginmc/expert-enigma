@@ -36,13 +36,13 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * 在一个标签的主框架里建隔离世界跑页面脚本(web_script)。
- * 发件箱只在这个隔离世界里,页面自己的脚本看不到;模型代码在里面拿不到任何页面对象(见 [PageScriptProtocol]),
- * 脚本的每个 `vexia_zovex.*` 调用放进发件箱,由一直挂着的取件求值([PageScriptProtocol.TAKE])交回来,一次一个交给 [ScriptBridge](Vexia Zovex 的动作路径),结果用 `Runtime.evaluate` 在同一个世界里回传。
- * 兜底:脚本发起的网络请求、没有 vexia_zovex 动作在做时主框架的跳转(后者先 `Page.stopLoading`)都让脚本以错误结束。
- * 整页跳走会销毁隔离世界,脚本就停在那里(返回 [ScriptRun.Navigated])。
- * 时限只算脚本自己的时间:vexia_zovex 动作在做(含等锁屏关卡)时不走表;到时限先等手上的动作做完再收尾。
- * [preflight] 每个 vexia_zovex 调用之前查一次标签(接管中、崩溃),不为 null 就结束脚本。
+ * 在一个标签的主框架里建隔离世界跑页面Script(web_script)。
+ * 发件箱只在这个隔离世界里,页面自己的Script看不到;Model代码在里面拿不到任何页面对象(见 [PageScriptProtocol]),
+ * Script的每个 `vexia_zovex.*` Calls放进发件箱,由一直挂着的取件求Value([PageScriptProtocol.TAKE])交回来,一次一个交给 [ScriptBridge](Vexia Zovex 的动作路径),结果用 `Runtime.evaluate` 在同一个世界里回传。
+ * 兜底:Script发起的网络请求", "None vexia_zovex 动作在做时主框架的跳转(后者先 `Page.stopLoading`)都让Script以错误Until。
+ * 整页跳走会销毁隔离世界,Script就停在那里(Back [ScriptRun.Navigated])。
+ * 时限只算Script自己的Time:vexia_zovex 动作在做(含等锁屏关卡)时不走表;到时限先等手Up的动作做完再收尾。
+ * [preflight] 每个 vexia_zovex Calls之前查一次标签(接管Medium", "崩溃),不为 null 就UntilScript。
  */
 class PageScriptRunner(
     private val session: CdpSession,
@@ -70,7 +70,7 @@ class PageScriptRunner(
                 when (e.method) {
                     "Runtime.executionContextDestroyed" -> if (p.int("executionContextId") == context.get()) gone.set(true)
                     "Runtime.executionContextsCleared" -> gone.set(true)
-                    // 不开 Runtime 时没有上下文销毁的事件:主框架换了文档,世界就没了
+                    // 不开 Runtime 时NoneContext销毁的事件:主框架Use了文档,世界就没了
                     "Page.frameNavigated" -> if (mainFrameNavigated(p, mainFrame.get())) gone.set(true)
                     "Network.requestWillBeSent" -> if (context.get() >= 0 && PageScriptProtocol.requestFromScript(p)) {
                         outcome.complete(ScriptRun.Failed(BLOCKED_NETWORK, "the script sent a network request (${p.requestUrl()}); scripts may only read the page"))
@@ -78,7 +78,7 @@ class PageScriptRunner(
                     "Page.frameRequestedNavigation" -> {
                         val frame = mainFrame.get() ?: return@collect
                         if (context.get() >= 0 && !outcome.isCompleted && PageScriptProtocol.navigationOutsideAction(p, frame, busy.isLocked)) {
-                            stopNavigation.set(true) // 在收尾里发:另起的协程会被收尾的 cancelChildren 取消,可能根本没发出去
+                            stopNavigation.set(true) // 在收尾里发:另起的协程会被收尾的 cancelChildren Cancel,可能根本没Send去
                             outcome.complete(ScriptRun.Failed(BLOCKED_NAVIGATION, "the page tried to navigate to ${p.str("url").orEmpty()} while no vexia_zovex action was running; it was stopped. Use vexia_zovex.navigate or vexia_zovex.tap to move between pages"))
                         }
                     }
@@ -95,7 +95,7 @@ class PageScriptRunner(
                 return@coroutineScope ScriptRun.Failed(DEVTOOLS_UNAVAILABLE, "the page did not answer in time")
             }
 
-            // 一直挂着一个取件:脚本的 vexia_zovex 调用一条条交回来;收尾(__vexia_zovexEnd)交回 null,世界没了求值失败,都就此停
+            // 一直挂着一个取件:Script的 vexia_zovex Calls一条条交回来;收尾(__vexia_zovexEnd)交回 null,世界没了求ValueError,都就此停
             launch {
                 while (!outcome.isCompleted) {
                     val r = try {
@@ -116,7 +116,7 @@ class PageScriptRunner(
 
             launch {
                 outcome.complete(try {
-                    // 不设上限:时限由下面的表管(动作在做时不走表)
+                    // 不设Up限:时限由Down面的表管(动作在做时不走表)
                     val r = session.send("Runtime.evaluate", buildJsonObject {
                         put("expression", PageScriptProtocol.run(code)); put("contextId", contextId)
                         put("awaitPromise", true); put("returnByValue", true)
@@ -128,7 +128,7 @@ class PageScriptRunner(
                         else -> ScriptRun.Done((r["result"] as? JsonObject)?.get("value")?.let { it as? JsonPrimitive }?.takeIf { it.isString }?.content)
                     }
                 } catch (e: CdpException) {
-                    // 世界随整页跳转没了,脚本的 Promise 也就没了
+                    // 世界随整页跳转没了,Script的 Promise 也就没了
                     if (gone.get() || CONTEXT_GONE.containsMatchIn(e.errorMessage)) ScriptRun.Navigated else ScriptRun.Failed("script_error", e.errorMessage)
                 })
             }
@@ -162,7 +162,7 @@ class PageScriptRunner(
                 }
             }
 
-            // 只在没有动作在做时走表
+            // 只在None动作在做时走表
             launch {
                 var left = timeoutMs
                 while (left > 0) {
@@ -187,7 +187,7 @@ class PageScriptRunner(
                     } catch (e: Exception) {
                         true
                     }
-                    // 收尾都等不到回应:脚本在跑同步死循环,占着页面。只在这时打断(没在跑时打断会误伤页面下一段脚本)
+                    // 收尾都等不到回应:Script在跑同步死循环,占着页面。只在这时打断(没在跑时打断会误伤页面Down一段Script)
                     if (!ended) runCatching { session.send("Runtime.terminateExecution", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS) }
                 }
             }
@@ -197,7 +197,7 @@ class PageScriptRunner(
 
     private class Worlds(val frameId: String, val script: Int, val reader: Int)
 
-    /** 在读取世界里照校验过的参数读 DOM,只拿回纯数据。 */
+    /** 在Read世界里照校验过的参数读 DOM,只拿回纯Data。 */
     private suspend fun readPage(ctx: Int, spec: JsonObject): JsonObject {
         val r = session.send("Runtime.evaluate", buildJsonObject {
             put("expression", PageScriptProtocol.read(spec)); put("contextId", ctx); put("returnByValue", true)
@@ -211,11 +211,11 @@ class PageScriptRunner(
     }
 
     /**
-     * 建两个隔离世界:脚本世界(发件箱、`vexia_zovex`、跑模型代码,拿不到页面对象)和读取世界(只有 Vexia Zovex 固定的读取器)。
+     * 建两个隔离世界:Script世界(发件箱", "`vexia_zovex`", "跑Model代码,拿不到页面对象)和Read世界(只有 Vexia Zovex 固定的Read器)。
      */
     private suspend fun setUp(world: String): Worlds {
-        // 不开 Runtime:开着它时页面能察觉到调试器(有的网站因此一直重载);隔离世界和求值都不需要它
-        // 兜底要看的事件:跳转请求、网络请求(已开着的再开一次无妨)
+        // 不开 Runtime:开着它时页面能察觉到调试器(有的网站因此一直重载);隔离世界和求Value都不需要它
+        // 兜底要看的事件:跳转请求", "网络请求(已开着的再开一次None妨)
         session.send("Page.enable", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)
         session.send("Network.enable", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)
         val frameId = session.send("Page.getFrameTree", JsonObject(emptyMap()), sessionId, STEP_TIMEOUT_MS)["frameTree"]
@@ -237,7 +237,7 @@ class PageScriptRunner(
         return Worlds(frameId, ctx, readerCtx)
     }
 
-    /** 装不上就不跑模型代码。 */
+    /** 装不Up就不跑Model代码。 */
     private suspend fun install(ctx: Int, source: String) {
         val r = session.send("Runtime.evaluate", buildJsonObject {
             put("expression", source); put("contextId", ctx); put("returnByValue", true)

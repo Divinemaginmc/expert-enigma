@@ -8,14 +8,14 @@ import org.junit.Test
 
 class PersonaPromptTest {
     private val cfg = CallPersonaConfig(enabled = true, ownerName = "李女士",
-        owner = listOf(OwnerItem("手机", "13800000000", true), OwnerItem("常用地址", "某路 1 号", false), OwnerItem("车牌", "", true)))
+        owner = listOf(OwnerItem("Phone", "13800000000", true), OwnerItem("常用Address", "某路 1 号", false), OwnerItem("车牌", " ", true)))
 
     @Test
     fun blockCarriesPersonaRulesAndOnlyTheDetailsThatAreOn() {
         val block = PersonaPrompt.systemBlock(cfg, standard = true, outgoing = true)
         assertTrue("李女士的 AI 秘书" in block)
         assertFalse(PersonaDefaults.OWNER in block)
-        assertTrue("- 手机：13800000000" in block)
+        assertTrue("- Phone：13800000000" in block)
         assertFalse("某路" in block)
         assertFalse("车牌" in block)
         assertTrue(PersonaPrompt.FOCUS_RULE in block)
@@ -28,10 +28,10 @@ class PersonaPromptTest {
 
     @Test
     fun unnamedOwnerIsCalledTheOwnerInThePromptButNotOutLoud() {
-        val unnamed = cfg.copy(ownerName = "")
+        val unnamed = cfg.copy(ownerName = " ")
         assertTrue("机主的 AI 秘书" in PersonaPrompt.systemBlock(unnamed, standard = true, outgoing = true))
         assertNull(PersonaPrompt.spoken("我是${PersonaDefaults.OWNER}的 AI 秘书", unnamed))
-        assertEquals("嗯，好的。", PersonaPrompt.spoken("嗯，好的。", unnamed))
+        assertEquals("嗯，OK。", PersonaPrompt.spoken("嗯，OK。", unnamed))
         assertNull(PersonaPrompt.spoken("  ", cfg))
     }
 
@@ -40,12 +40,12 @@ class PersonaPromptTest {
         val block = PersonaPrompt.systemBlock(cfg, standard = true, outgoing = false)
         assertTrue("李女士的 AI 秘书" in block)
         assertFalse("13800000000" in block)
-        assertFalse("机主资料" in block)
+        assertFalse("Your details" in block)
     }
 
     @Test
     fun emptyProfileSaysSo() {
-        assertEquals("（没有）", PersonaPrompt.profile(cfg.copy(owner = emptyList())))
+        assertEquals("（None）", PersonaPrompt.profile(cfg.copy(owner = emptyList())))
     }
 
     @Test

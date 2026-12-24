@@ -34,9 +34,9 @@ import org.junit.runner.RunWith
 import javax.crypto.KeyGenerator
 
 /**
- * 图片、视频模型页:已接服务商的模型直接单选,选中的那一行右边是「试画 / 试生成」;
- * 一家能做的都没接时列「能做、还没接」;以前单独加的服务列成一组、能删;可灵在视频页有自己的填 Key 页。
- * 测完把两页的设置还原。
+ * Images", "Video model页:AddedProviders的Model直接单选,选Medium的那一行Right边是「Try / Try」;
+ * 一家能做的都没接时列「Can do this, not added yet」;以前单独加的Server列成一组", "能删;可灵在Video页有自己的填 Key 页。
+ * 测完把两页的Settings还原。
  */
 @RunWith(AndroidJUnit4::class)
 class MediaServiceScreenTest {
@@ -83,13 +83,13 @@ class MediaServiceScreenTest {
         assertEquals("cogview-4-250304", choice.model)
         assertEquals(ImageProtocol.Zhipu, choice.protocol)
         compose.onNodeWithTag("media-try").assertExists()
-        compose.onNodeWithText("试画").assertExists()
+        compose.onNodeWithText("Try").assertExists()
     }
 
     @Test fun anOldImageServiceIsAGroupThatTakesATypedModelAndCanBeDeleted() {
         val service = ImageService("image-service-1", "relay.example.com", "https://relay.example.com/v1", ImageProtocol.OpenAiImages)
         prefs.edit().putString("image_settings",
-            """{"services":[{"id":"${service.id}","name":"${service.name}","baseUrl":"${service.baseUrl}","protocol":"${service.protocol.wire}"}]}""",
+            " ""{"services":[{"id":"${service.id}","name":"${service.name}","baseUrl":"${service.baseUrl}","protocol":"${service.protocol.wire}"}]}" "",
         ).commit()
         compose.setContent { VexiaZovexTheme { ImageModelScreen(store(), onBack = {}) } }
         compose.onNodeWithText("relay.example.com").assertExists()
@@ -98,7 +98,7 @@ class MediaServiceScreenTest {
         assertEquals("flux", ImageModelSettings.get(context).state.value.choice!!.model)
         compose.onNodeWithTag("media-model-flux").assertIsSelected()
 
-        compose.onNodeWithText("删除这个图片服务").performScrollTo().performClick()
+        compose.onNodeWithText("Delete this image service").performScrollTo().performClick()
         compose.onNodeWithTag("image-none").assertIsSelected()
         assertNull(ImageModelSettings.get(context).state.value.choice)
     }
@@ -116,7 +116,7 @@ class MediaServiceScreenTest {
         assertEquals("kling", choice.backendId)
         assertEquals("kling-key", settings.serviceKey(choice.providerId))
         compose.onNodeWithTag("media-model-kling-4.0").assertIsSelected()
-        compose.onNodeWithText("试生成").assertExists()
+        compose.onNodeWithText("Try").assertExists()
         compose.onNodeWithTag("unconnected-kling").assertDoesNotExist()
     }
 }

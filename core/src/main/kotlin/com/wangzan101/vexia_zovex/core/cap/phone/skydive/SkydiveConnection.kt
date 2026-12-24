@@ -7,15 +7,15 @@ import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Closeable
 
-/** 从连接上收到的一件事,已经按「要做什么」分好;用法不同的会话([SkydiveSession]、[SkydiveLive])只管各自怎么反应。 */
+/** 从ConnectionUp收到的一件事,已经按「要做什么」分OK;用法不同的会话([SkydiveSession]", "[SkydiveLive])只管各自怎么反应。 */
 internal sealed interface Inbound {
     data class Commands(val commands: List<Pending>) : Inbound
     data class Said(val text: String) : Inbound
-    /** 连接到此为止。 */
+    /** Connection到此为止。 */
     data class Ended(val end: SkydiveEnd, val detail: String) : Inbound
-    /** 等了这么久没有消息。 */
+    /** 等了这么久NoneMessages。 */
     data object Quiet : Inbound
-    /** 不用处理的消息(类型记在 [SkydiveConnection.otherEvents])。 */
+    /** None处理的Messages(类型记在 [SkydiveConnection.otherEvents])。 */
     data object Ignored : Inbound
 }
 
@@ -25,7 +25,7 @@ internal sealed interface Connected {
 }
 
 /**
- * 一条连好的 Skydive 连接:握手、收消息、执行指令并回执都在这里,任务里的一次性会话和实时操控页共用。
+ * 一条连OK Skydive Connection:握手", "收Messages", "执行Instructions并回执都在这里,任务里的一次性会话和Realtime操控页共用。
  */
 internal class SkydiveConnection private constructor(
     val sessionId: String,
@@ -33,12 +33,12 @@ internal class SkydiveConnection private constructor(
     val driver: SkydiveDriver,
     private val now: () -> Long,
 ) : Closeable {
-    /** 收到过的、没处理的事件类型(看服务端还发了什么)。 */
+    /** 收到过的", "没处理的事件类型(看Server端还发了什么)。 */
     val otherEvents = linkedSetOf<String>()
 
     fun say(text: String): Boolean = link.send(SkydiveProtocol.textAppend(text))
 
-    /** 下一件事;[timeoutMs] 内没有为 [Inbound.Quiet],为 null 一直等。 */
+    /** Down一件事;[timeoutMs] 内None为 [Inbound.Quiet],为 null 一直等。 */
     suspend fun next(timeoutMs: Long? = null): Inbound {
         val text = try {
             if (timeoutMs == null) link.messages.receive()
@@ -66,8 +66,8 @@ internal class SkydiveConnection private constructor(
     }
 
     /**
-     * 按顺序执行一批指令并回执;返回这批里有没有「做完了」(computer.stop)。
-     * [skip] 每条执行前问一次:给出原因就不执行,原因写进回执。[before]、[after] 只对真的执行了的调。
+     * 按顺序执行一批Instructions并回执;Back这批里有None「Done」(computer.stop)。
+     * [skip] 每条执行前问一次:给出原因就不执行,原因写进回执。[before]", "[after] 只对真的执行了的调。
      */
     suspend fun execute(
         commands: List<Pending>,
@@ -96,16 +96,16 @@ internal class SkydiveConnection private constructor(
 
     companion object {
         const val OPEN_TIMEOUT_MS = 15_000L
-        /** 额度用完一类:再等也不会好,会话到此为止。别的错误记下来接着跑。 */
+        /** 额度用完一类:再等也不会OK,会话到此为止。别的错误Remember来接着跑。 */
         private val QUOTA_ERRORS = setOf("rate_limit_exceeded", "usage_limit_reached", "insufficient_quota")
 
-        /** 从取令牌到数据通道打开。没连上时连接已关掉,原因在 [Connected.Failed] 里;取消照常往外抛。 */
+        /** 从取令牌到Data通道Open。没连Up时Connection已关掉,原因在 [Connected.Failed] 里;Cancel照常往外抛。 */
         suspend fun open(port: SkydivePort, screen: ScreenPort, model: String, url: String, now: () -> Long): Connected {
             var link: SkydiveLink? = null
             var opened = false
             try {
                 val creds = port.credentials()
-                // 手机屏还没建时先建起来(任务第一步就用 Skydive 时会这样;peek 只看、不建),再读一次拿到屏幕大小
+                // Phone屏还没建时先建起来(任务第一步就用 Skydive 时会这样;peek 只看", "不建),再读一次拿到屏幕LargeSmall
                 val ready = screen.ensureDisplay()
                 if (ready is ActionResult.Failed) return Connected.Failed(SkydiveEnd.Failed, ready.reason, screenFailure = ready)
                 val snap = screen.peek()

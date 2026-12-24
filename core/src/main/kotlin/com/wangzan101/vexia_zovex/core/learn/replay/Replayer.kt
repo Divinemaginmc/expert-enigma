@@ -28,29 +28,29 @@ import kotlin.math.hypot
 import com.wangzan101.vexia_zovex.core.tool.Verb
 
 sealed interface ReplayOutcome {
-    /** 走完(或核对通过)的步数。 */
+    /** 走完(or核对Pass)的Steps。 */
     val done: Int
 
     data class Completed(override val done: Int) : ReplayOutcome
     /**
-     * [executed]:第 done+1 步真的执行了(界面可能已经动过);执行前就被拒的(参数、链接、编号过期、App 被占等)为 false。
-     * [error] 是那一步工具结果的错误码,交还时一并告诉模型。
+     * [executed]:第 done+1 步真的执行了(界面可能已经动过);执行前就被拒的(参数", "链接", "编号过期", "App 被占等)为 false。
+     * [error] 是那一步Tools结果的错误码,Hand back时一并告诉Model。
      */
     data class Diverged(
         override val done: Int, val expected: String, val seen: String, val executed: Boolean = false, val error: String? = null,
-        /** 落在哪屏、从这屏能去哪（有屏图时给；交还文案用）。 */
+        /** 落在哪屏", "从这屏能去哪（有屏图时给；Hand back文案用）。 */
         val screenMap: String? = null,
-        /** 这一步因为环境原因没执行或没能判断(用户正用着这个 App、别的任务占着、读不到屏、动作前的页面还在加载……):不说明路线本身对不上。 */
+        /** 这一步因为环境原因没执行or没能判断(User正用着这个 App", "别的任务占着", "读不到屏", "动作前的页面还在加载……):不Speak明路线本身对不Up。 */
         val blocked: Boolean = false,
     ) : ReplayOutcome
-    /** 下一步是不可逆操作(或判不清),停在它之前交还模型走正常确认流程。 */
+    /** Next是不可逆Actions(or判不清),停在它之前Hand backModel走Works确认流程。 */
     data class StoppedForConfirmation(override val done: Int) : ReplayOutcome
 }
 
 /**
- * 不调模型地照路线一步步做。每步:锁屏关卡 → 读屏 → 轻量核对(前台包名、动作前锚点、选择器唯一命中)→
- * 经 [ActionExecutor] 执行(守卫一有提示就停;不可逆或判不清都停,回放从不认为用户已同意)→ 核对动作后的变化。
- * 任何一处对不上就停,交还模型。输入的字只来自路线里的固定文字和本次原话里的槽值。
+ * 不调Model地照路线一步步做。每步:锁屏关卡 → Reading the screen → 轻量核对(前台Package名", "动作前锚点", "Choose器唯一命Medium)→
+ * 经 [ActionExecutor] 执行(守卫一有Notes就停;不可逆or判不清都停,回放从不认为User已Approve)→ 核对动作后的变化。
+ * 任何一处对不Up就停,Hand backModel。Input的字只From路线里的固定Text和本次原话里的槽Value。
  */
 class Replayer(
     private val tools: ToolDispatcher,
@@ -58,7 +58,7 @@ class Replayer(
     private val gate: suspend () -> Unit,
     private val sink: RunSink,
     private val clock: () -> Long = System::currentTimeMillis,
-    /** 本 App 的屏图（有则接图核对；没有退回现状）。 */
+    /** 本 App 的屏图（有则接图核对；None退回现状）。 */
     private val graph: ScreenGraph? = null,
 ) {
     private var seq = 0
@@ -74,22 +74,22 @@ class Replayer(
                 event(i, false, why)
                 return ReplayOutcome.Diverged(i, describe(step, choice.slots) + " ($why)", seen, executed, error, screenMap, blocked)
             }
-            val verb = tools.index[step.tool]?.takeIf { it.routable }?.verb ?: return diverged("not a replayable action", "")
-            // 锁屏、被拿走时先等;等完再读屏,核对和执行都按等完之后的一屏(执行入口不再等第二次)
+            val verb = tools.index[step.tool]?.takeIf { it.routable }?.verb ?: return diverged("not a replayable action", " ")
+            // 锁屏", "被拿走时先等;等完再Reading the screen,核对和执行都按等完之后的一屏(执行入口不再等第二次)
             try { gate() } catch (_: com.wangzan101.vexia_zovex.core.safety.gate.ScreenRecoveryRequired) {
-                return diverged("screen changed during lock; read the current state before continuing", "", blocked = true)
+                return diverged("screen changed during lock; read the current state before continuing", " ", blocked = true)
             } catch (e: TargetAppRestoreFailed) {
                 return diverged("could not restore the target app", e.message.orEmpty(), error = TargetAppRestoreFailed.CODE, blocked = true)
             }
-            var snap = read() ?: return diverged("the screen could not be read", "", blocked = true)
-            // 读的时候页面还在变、核对又没对上:锚点、目标可能只是还没出来,等它稳定下来重读一次再核对
+            var snap = read() ?: return diverged("the screen could not be read", " ", blocked = true)
+            // 读的时候页面还在变", "核对又没对Up:锚点", "目标可能只是还没出来,等它稳定Down来重读一次再核对
             if (snap.changedDuringRead && !fits(snap, step, choice.slots)) {
                 tools.settle(SETTLE_MS)
-                snap = read() ?: return diverged("the screen could not be read", "", blocked = true)
+                snap = read() ?: return diverged("the screen could not be read", " ", blocked = true)
             }
             if (snap.protected) return diverged("the page is protected", PROTECTED_SEEN)
             val seen = summary(snap)
-            // 等过之后这一屏仍在变(动画、跑马灯、直播一类):核对不上说明不了路线对不上,按环境原因算(连续太多次也停用,见 RouteReplay)
+            // 等过之后this screen仍在变(动画", "跑马灯", "直播一类):核对不UpSpeak明不了路线对不Up,按环境原因算(连续太多次也停用,见 RouteReplay)
             val loading = snap.changedDuringRead
             step.before.packageName?.let { if (snap.packageName != it) return diverged("the foreground app is not $it", seen) }
             if (!anchored(snap, step)) return diverged("the page before the action does not match", seen, blocked = loading)
@@ -99,7 +99,7 @@ class Replayer(
                 find(snap, sel, choice.slots) ?: return diverged("the target element is not unique or not found", seen, blocked = loading)
             }
             if (verb == Verb.Tap && target == null) return diverged("the tap has no target to check", seen)
-            // 链接只开参考资料里此刻还在的:资料改过,路线里记着的链接就不再放行
+            // 链接只开参考资料里此刻还在的:资料Change过,路线里记着的链接就不再放行
             if (verb == Verb.OpenLink) {
                 fun arg(k: String) = (args[k] as? JsonPrimitive)?.contentOrNull
                 if (!tools.linkAllowed(arg("action"), arg("uri"), arg("package"))) return diverged("the link is no longer in the reference material", seen)
@@ -117,27 +117,27 @@ class Replayer(
                     }
                     "target_unresolved" -> return diverged("cannot tell which element the tap would hit", seen)
                     "own_app" -> return diverged("it acts on Vexia Zovex itself", seen)
-                    // #217:非 Ui/无人值守来源回放到付款步,审批策略自动拒绝——这轮永远等
-                    // 不来同意,不是「等确认」,交还模型向用户说明后按未完成收尾。
+                    // #217:非 Ui/None人Value守Source回放到Pay步,审批StrategyAutomaticRefuse——这轮永远等
+                    // 不来Approve,不是「等确认」,Hand backModel向UserSpeak明后按未Done收尾。
                     "approval_unavailable" -> return diverged(
                         "this run cannot get approval for a payment step", seen,
                         error = "approval_unavailable",
                     )
-                    // 用户中途接管、动了屏幕:这一步没做,说明不了路线对不对
+                    // UserMedium途接管", "动了屏幕:这一步没做,Speak明不了路线对不对
                     ManualControl.CHANGED -> return diverged("the user took over the screen", seen, error = o.code, blocked = true)
-                    // 应用访问设置不让动这个 App(或认不出前台)、以及别的拒绝:这一步没做,把错误码交还模型
+                    // App accessSettings不让动这个 App(or认不出前台)", "以及别的Refuse:这一步没做,把错误码Hand backModel
                     else -> return diverged("the action was refused", seen, error = o.code)
                 }
                 is ActionOutcome.Cancelled -> return diverged("cancelled", seen, blocked = true)
             }
             val exec = out.exec
-            // 动作后只读一屏:路线锚点和「有没有出现预期文字」都用它
+            // 动作后Read only一屏:路线锚点和「有None出现预期Text」都用它
             val fresh = out.seen ?: tools.interfaces.peek()
             val effective = effectiveWrite(verb, exec.content)
             val now = fresh?.let { if (it.protected) PROTECTED_SEEN else summary(it) } ?: seen
             if (exec.outcome != null || exec.content["ok"] != JsonPrimitive(true)) {
                 val error = (exec.content["error"] as? JsonPrimitive)?.contentOrNull
-                // 执行前就被拒的(App 被占着一类):这一步没做,说明不了路线对不对
+                // 执行前就被拒的(App 被占着一类):这一步没做,Speak明不了路线对不对
                 val executed = exec.outcome != null || error !in NOT_EXECUTED
                 return diverged("the action failed" + error?.let { ": $it" }.orEmpty(), now, executed = executed, error = error,
                     blocked = !executed && error in BLOCKED_BEFORE)
@@ -147,7 +147,7 @@ class Replayer(
                 (effective && verb in OPENS) ||
                 step.after.texts.any { it in shown }
             if (!landed) return diverged("no expected change after the action", now, executed = true)
-            // 屏图核对：changed=true 也可能落到错屏，认出落屏和预期屏比对；落错屏重读一次（过渡期读屏可能没跟上导航），仍错才交还
+            // 屏图核对：changed=true 也可能落到错屏，认出落屏和预期屏比对；落错屏重读一次（过渡期Reading the screen可能没跟Up导航），仍错才Hand back
             val g = graph
             if (g != null && step.after.texts.isNotEmpty()) {
                 val expected = ScreenRecognizer.identify(step.after.texts.toSet(), g.nodes())
@@ -168,19 +168,19 @@ class Replayer(
         return ReplayOutcome.Completed(total)
     }
 
-    /** 动作前锚点:记录时的文字至少有两段(不足两段就全部)还在。 */
+    /** 动作前锚点:Records时的Text至少有两段(不足两段就All)还在。 */
     private fun anchored(s: ScreenSnapshot, step: RouteStep): Boolean {
         val names = s.elements.map { it.name.trim() }.toSet()
         return step.before.texts.count { it in names } >= minOf(2, step.before.texts.size)
     }
 
-    /** 这一屏对得上这一步:前台 App、动作前锚点、目标元素(有的话)都对上。 */
+    /** this screen对得Up这一步:前台 App", "动作前锚点", "目标元素(有的话)都对Up。 */
     private fun fits(s: ScreenSnapshot, step: RouteStep, slots: List<String>): Boolean =
         (step.before.packageName == null || s.packageName == step.before.packageName) && anchored(s, step) &&
             (step.target == null || find(s, step.target, slots) != null)
 
     private suspend fun read(): ScreenSnapshot? = try {
-        // 读路线此刻所在的那块屏(最近一步动作的那块)
+        // 读路线此刻所在的那块屏(Recent一步动作的那块)
         val dump = tools.index.nameOf(Verb.ListElements, tools.surface)!!
         val r = tools.executeRead(Part.ToolCall("replay-read-${++seq}", dump, "{}"), 0)
         (r.content["snapshotId"] as? JsonPrimitive)?.contentOrNull?.let { tools.interfaces.snapshotFor(tools.declared(dump), JsonObject(mapOf("snapshotId" to JsonPrimitive(it)))) }
@@ -190,7 +190,7 @@ class Replayer(
         null
     }
 
-    /** 去掉编号;每个字符串参数里的 `{n}` 都换成槽值。槽号超出范围、或非字符串参数里带着槽,为 null。 */
+    /** 去掉编号;每个字符串参数里的 `{n}` 都Use成槽Value。槽号超出范围", "or非字符串参数里带着槽,为 null。 */
     private fun build(step: RouteStep, slots: List<String>): JsonObject? {
         val o = Json.jsonObjectOrNull(step.argsJson) ?: return null
         val out = mutableMapOf<String, JsonElement>()
@@ -206,9 +206,9 @@ class Replayer(
     }
 
     /**
-     * 在当前屏里按选择器找唯一的目标。名字为空不比名字;`{n}` 先换成槽值。
-     * 记录时唯一、现在却不止一个:页面已不是那时的样子(如列表里多了同名条目),不认。
-     * 记录时就不唯一:取同序号的那个,且只有它离记录时的位置不超过屏宽 15% 才认。
+     * 在Current屏里按Choose器找唯一的目标。Name为空不比Name;`{n}` 先Use成槽Value。
+     * Records时唯一", "Now却不止一个:页面已不是那时的Look(如列表里多了同名条目),不认。
+     * Records时就不唯一:取同序号的那个,且只有它离Records时的Location不超过屏宽 15% 才认。
      */
     private fun find(s: ScreenSnapshot, sel: Selector, slots: List<String>): UiElement? {
         val name = fill(sel.name, slots) ?: return null
@@ -227,7 +227,7 @@ class Replayer(
         "${s.packageName ?: "unknown app"}: " + s.elements.map { it.name.trim() }.filter { it.isNotEmpty() }.distinct().take(8).joinToString(", ")
 
     private fun emit(e: RunEvent) {
-        try { sink.event(e) } catch (x: CancellationException) { throw x } catch (x: Exception) { /* 记录失败不影响回放 */ }
+        try { sink.event(e) } catch (x: CancellationException) { throw x } catch (x: Exception) { /* RecordsError不影响回放 */ }
     }
 
     companion object {
@@ -240,16 +240,16 @@ class Replayer(
         )
 
         /**
-         * 其中属于环境原因、说明不了路线本身对不上的:用户正在自己的屏幕上用这个 App、别的任务占着它(等了也没等到)、
-         * 动作前用户插了话。和「App 没装」「链接打不开」不同,过一会儿或换一次请求多半就好了。
-         * 用户中途接管(manual_control_changed)以拒绝返回,在执行那里单独认。
+         * 其Medium属于环境原因", "Speak明不了路线本身对不Up的:User正在自己的屏幕Up用这个 App", "别的任务占着它(等了也没等到)", "
+         * 动作前User插了话。和「App 没装」「链接打不开」不同,过一会儿orUse一次请求多半就OK了。
+         * UserMedium途接管(manual_control_changed)以RefuseBack,在执行那里单独认。
          */
         private val BLOCKED_BEFORE = setOf(
             "app_in_use_by_user", "app_in_use_by_other_task", "app_wait_would_deadlock", "app_wait_timed_out",
             SKIPPED_FOR_NEW_MESSAGE,
         )
 
-        /** 读屏时页面还在变:最多等这么久让它稳定再重读。 */
+        /** Reading the screen时页面还在变:最多等这么久让它稳定再重读。 */
         private const val SETTLE_MS = 1_500L
 
         /** 屏宽 15%(0–999 坐标)。 */
@@ -257,14 +257,14 @@ class Replayer(
         private const val PROTECTED_SEEN = "a protected page"
         private val SLOT = Regex("\\{(\\d+)\\}")
 
-        /** 把 `{n}` 换成第 n 个槽值;槽号不存在为 null。 */
+        /** 把 `{n}` Use成第 n 个槽Value;槽号不存在为 null。 */
         internal fun fill(s: String, slots: List<String>): String? {
             var bad = false
-            val out = SLOT.replace(s) { m -> slots.getOrNull(m.groupValues[1].toInt() - 1) ?: run { bad = true; "" } }
+            val out = SLOT.replace(s) { m -> slots.getOrNull(m.groupValues[1].toInt() - 1) ?: run { bad = true; " " } }
             return out.takeUnless { bad }
         }
 
-        /** 给模型看的一步说明。 */
+        /** 给Model看的一步Speak明。 */
         fun describe(step: RouteStep, slots: List<String>): String {
             val o = Json.jsonObjectOrNull(step.argsJson)
             val what = listOfNotNull(

@@ -9,7 +9,7 @@ import org.junit.Test
 import java.io.File
 
 class ExportPdfTest {
-    /** HTML 导出排好版后交给系统打印:系统里出现这次的打印任务(用户在打印界面另存为 PDF)。 */
+    /** HTML Export排OK版后交给系统打印:系统里出现这次的打印任务(User在打印界面另存为 PDF)。 */
     @Test fun stagedHtmlBecomesASystemPrintJob() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val dir = File(context.cacheDir, "exports/test-pdf").apply { deleteRecursively(); mkdirs() }

@@ -19,7 +19,7 @@ class AccessibilityRepairTest {
     private val on = A11yObservation(enabled = true, connected = true)
     private val off = A11yObservation(enabled = false, connected = false)
 
-    /** 假的环境:[comesBack] 为 true 时,重启后过 [connectAfterMs] 服务连上。 */
+    /** 假的环境:[comesBack] 为 true 时,重启后过 [connectAfterMs] Server连Up。 */
     private inner class Rig(
         initial: A11yObservation = stuck,
         helperStatus: BuiltinShellStatus = BuiltinShellStatus.Running,
@@ -60,7 +60,7 @@ class AccessibilityRepairTest {
 
     @Test
     fun serviceTheUserSwitchesOffWhileVexiaZovexRunsIsNotWrittenBack() = runTest {
-        // 三种到达顺序:一次到、先出列表后断开、先断开后出列表(在等待时间里)
+        // 三种到达顺序:一次到", "先出列表后断开", "先断开后出列表(在WaitTime里)
         val orders = listOf(
             listOf(off),
             listOf(A11yObservation(enabled = false, connected = true), off),
@@ -77,11 +77,11 @@ class AccessibilityRepairTest {
 
     @Test
     fun switchedOffStaysOffAcrossRestartsUntilTheUserTurnsItBackOn() = runTest {
-        // 关掉之后 Vexia Zovex 被杀再起来:看到的是不在列表里,但记着是用户关的,不写回
+        // 关掉之后 Vexia Zovex 被杀再起来:看到的是不在列表里,但记着是User关的,不写回
         val rig = Rig(initial = off, userOff = AccessibilityRepair.UserOffStore.InMemory(true)).also { it.start(this) }
         advanceTimeBy(AccessibilityRepair.WORST_CASE_MS * 2)
         assertEquals(emptyList<Long>(), rig.restarts)
-        // 用户自己打开了(只是还没绑定):清掉记录,照常修
+        // User自己Open了(只是还没绑定):清掉Records,照常修
         rig.service.value = stuck
         advanceTimeBy(10_000)
         assertFalse(rig.userOff.value)
@@ -91,7 +91,7 @@ class AccessibilityRepairTest {
 
     @Test
     fun removedBeforeVexiaZovexStartedIsStillRepaired() = runTest {
-        // 强行停止:进程先被杀,没看到它出列表;下次启动时不在列表里,照旧当被拿掉来修
+        // 强行Stop:进程先被杀,没看到它出列表;Down次启动时不在列表里,照旧当被拿掉来修
         val rig = Rig(initial = off).also { it.start(this) }
         advanceTimeBy(10_000)
         assertEquals(listOf(AccessibilityRepair.GRACE_MS), rig.restarts)
@@ -100,13 +100,13 @@ class AccessibilityRepairTest {
 
     @Test
     fun waitsForTheFirstUnlockThenRepairs() = runTest {
-        // 开机后还没解锁过:服务本来就绑不上,不动系统里的无障碍列表
+        // 开机后还没解锁过:Server本来就绑不Up,不动系统里的None障碍列表
         val rig = Rig(unlocked = false).also { it.start(this) }
         advanceTimeBy(AccessibilityRepair.WORST_CASE_MS * 2)
         assertEquals(emptyList<Long>(), rig.restarts)
         assertNull(rig.repair.last.value)
         assertEquals(RepairPhase.Idle, rig.repair.phase.value)
-        // 解锁了还是没连上:照常先等一会儿再修
+        // 解锁了还是没连Up:照常先等一会儿再修
         val unlockedAt = currentTime
         rig.userUnlocked.value = true
         advanceTimeBy(10_000)
@@ -139,7 +139,7 @@ class AccessibilityRepairTest {
 
     @Test
     fun turnsItBackOnWhenRemovedFromTheSystemList() = runTest {
-        // 强行停止时系统会把 Vexia Zovex 从无障碍列表里拿掉:一样自动打开
+        // 强行Stop时系统会把 Vexia Zovex 从None障碍列表里拿掉:一样Turn on for me
         val rig = Rig(initial = off).also { it.start(this) }
         advanceTimeBy(60_000)
         assertEquals(1, rig.restarts.size)
@@ -155,7 +155,7 @@ class AccessibilityRepairTest {
 
     @Test
     fun repairsWithoutHelperWhenAppCanWriteSettingsItself() = runTest {
-        // 无线调试关着、助手不在,但 App 自己有修改系统设置的授权:照样修
+        // Wireless debugging is off", "助手不在,但 App 自己有修Change系统Settings的Grant:照样修
         val rig = Rig(initial = off, helperStatus = BuiltinShellStatus.NotPaired, direct = true).also { it.start(this) }
         advanceTimeBy(60_000)
         assertEquals(1, rig.restarts.size)
@@ -172,7 +172,7 @@ class AccessibilityRepairTest {
         assertEquals(1, rig.restarts.size)
     }
 
-    /** 写系统设置被拒:放弃时记下系统给的原因,给设置页、自检和诊断信息。 */
+    /** 写系统Settings被拒:Discard时Remember系统给的原因,给Settings页", "自检和Diagnostics。 */
     @Test
     fun givingUpKeepsTheSystemReason() = runTest {
         val rig = Rig(result = PermissionResult.Failed("settings put: SecurityException")).also { it.start(this) }
@@ -187,13 +187,13 @@ class AccessibilityRepairTest {
         val rig = Rig(comesBack = false).also { it.start(this) }
         advanceTimeBy(120_000)
         assertEquals(AccessibilityRepair.MAX_ATTEMPTS, rig.restarts.size)
-        // 第二次在第一次等连接超时、再退避之后
+        // 第二次在第一次等Connection超时", "再退避之后
         val gap = rig.restarts[1] - rig.restarts[0]
         assertTrue("gap $gap", gap >= AccessibilityRepair.CONNECT_TIMEOUT_MS + AccessibilityRepair.BACKOFF_MS)
         assertFalse(rig.repair.last.value!!.restarted)
-        // 命令都成功、只是没连上:没有系统给的原因
+        // 命令都OK", "只是没连Up:None系统给的原因
         assertNull(rig.repair.last.value!!.error)
-        // 用尽之后状态再变(助手掉线又回来)也不再试
+        // 用尽之后Status再变(助手掉线又回来)也不再试
         rig.helper.value = BuiltinShellStatus.Connecting
         runCurrent()
         rig.helper.value = BuiltinShellStatus.Running
@@ -206,7 +206,7 @@ class AccessibilityRepairTest {
         val rig = Rig(comesBack = false).also { it.start(this) }
         advanceTimeBy(120_000)
         assertEquals(2, rig.restarts.size)
-        // 用户手动关掉再打开后连上了;之后又卡住:重新计数
+        // User手动关掉再Open后连Up了;之后又卡住:重New计数
         rig.service.value = on
         runCurrent()
         rig.comesBack = true
@@ -250,7 +250,7 @@ class AccessibilityRepairTest {
         assertEquals(RepairPhase.Repairing, rig.repair.phase.value)
         advanceTimeBy(10_000)
         assertEquals(RepairPhase.Idle, rig.repair.phase.value)
-        // 被拿掉了也要修;只有在 Vexia Zovex 里关掉了替我打开才一直是 Idle
+        // 被拿掉了也要修;只有在 Vexia Zovex 里关掉了替我Open才一直是 Idle
         assertEquals(RepairPhase.Pending, Rig(initial = off).also { it.start(this) }.repair.phase.value)
         val declined = RecoveryConsent(declined = setOf(RecoveryCapability.Accessibility))
         assertEquals(RepairPhase.Idle, Rig(initial = off, consent = declined).also { it.start(this) }.repair.phase.value)
@@ -272,7 +272,7 @@ class AccessibilityRepairTest {
         advanceTimeBy(5_001)
         assertTrue(wait.isCompleted)
         assertNull(wait.await())
-        // 一开始就连着:马上拿到
+        // 一From就连着:马Up拿到
         assertEquals("svc", AccessibilityRepair.awaitService(MutableStateFlow<String?>("svc"), phase, baseMs = 5_000))
     }
 
@@ -315,7 +315,7 @@ class AccessibilityRepairTest {
     @Test
     fun awaitWithTheRealRepairEndToEnd() = runTest {
         val rig = Rig(connectAfterMs = 3_000).also { it.start(this) }
-        // 服务实例:连上前是 null
+        // Server实例:连Up前是 null
         val instance = MutableStateFlow<String?>(null)
         backgroundScope.launch { rig.service.collect { instance.value = if (it.connected) "svc" else null } }
         val wait = async { AccessibilityRepair.awaitService(instance, rig.repair.phase, baseMs = 5_000) }

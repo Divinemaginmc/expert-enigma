@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-/** 走一遍真实的内置助手、虚拟屏和无障碍路径,不用模型,也不往外发消息。 */
+/** 走一遍真实的Built-in helper", "Virtual display和None障碍路径,NoneModel,也不往外发Messages。 */
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = 31, maxSdkVersion = 32)
 class LegacyPhoneDeviceTest {
@@ -59,16 +59,16 @@ class LegacyPhoneDeviceTest {
             }
             assertNotNull("test fields readable", snapshot)
             assertEquals(testPackage, snapshot!!.packageName)
-            val reveal = snapshot.elements.first { it.name == "假搜索框" && it.clickable }
+            val reveal = snapshot.elements.first { it.name == "假Search框" && it.clickable }
             val tapped = screen.tapRef(reveal.ref, snapshot.snapshotId)
             assertTrue("tap result: $tapped", tapped is ActionResult.Ok)
             val revealed = screen.snapshot()
-            val field = revealed.elements.first { it.editable && it.name == "真正的输入框" }
-            val typed = screen.typeText(field.ref, revealed.snapshotId, "Vexia Zovex 兼容输入测试")
+            val field = revealed.elements.first { it.editable && it.name == "真正的Input框" }
+            val typed = screen.typeText(field.ref, revealed.snapshotId, "Vexia Zovex 兼容InputTest")
             assertTrue("type result: $typed", typed is ActionResult.Ok)
             assertEquals(Verification.MATCH, (typed as ActionResult.Ok).verification)
             val after = screen.snapshot()
-            assertTrue(after.elements.any { it.editable && it.name == "Vexia Zovex 兼容输入测试" })
+            assertTrue(after.elements.any { it.editable && it.name == "Vexia Zovex 兼容InputTest" })
         } finally {
             display.release()
         }

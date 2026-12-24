@@ -35,10 +35,10 @@ class ProviderSpeechTest {
     @Test
     fun releaseConvertsThenGivesFinal() {
         var got: ByteArray? = null
-        val s = ProviderSpeech(FakeRecorder(1_000), { wav -> got = wav; "你好" }, scope)
+        val s = ProviderSpeech(FakeRecorder(1_000), { wav -> got = wav; "YouOK" }, scope)
         assertFalse(s.live)
         s.release()
-        assertEquals(listOf(SpeechEvent.Converting, SpeechEvent.Final("你好")), events(s))
+        assertEquals(listOf(SpeechEvent.Converting, SpeechEvent.Final("YouOK")), events(s))
         assertEquals(44 + Wav.RATE * 2, got!!.size)
     }
 
@@ -65,7 +65,7 @@ class ProviderSpeechTest {
         var called = false
         val s = ProviderSpeech(FakeRecorder(300), { called = true; "x" }, scope)
         s.release()
-        assertEquals(listOf(SpeechEvent.Final("")), events(s))
+        assertEquals(listOf(SpeechEvent.Final(" ")), events(s))
         assertFalse(called)
     }
 

@@ -5,12 +5,12 @@ import kotlin.math.ln
 import kotlin.math.max
 
 /**
- * 本机词法切词:汉字取相邻两字(单个汉字成词时保留单字),其他文字(拉丁、西里尔、阿拉伯、韩文、
- * 带组合附加符号的文字等)和数字按词、小写。汉字不走词分支,混排时也不会被并进相邻的单词。
- * [withUnigrams] 另外给出每个汉字的单字(查询用,让「辣」这类单字检索词能对上)。
+ * 本机词法切词:汉字取相邻两字(单个汉字成词时保留单字),OtherText(拉丁", "西里尔", "阿拉伯", "韩文", "
+ * 带组合附加符号的Text等)和数字按词", "Small写。汉字不走词分支,混排时也不会被并进相邻的单词。
+ * [withUnigrams] 另外给出每个汉字的单字(查询用,让「辣」这类单字检索词能对Up)。
  */
 object Tokenize {
-    // 汉字由上面的 han 分支处理;这里排除 Han,免得「用DiDi打车」这种混排被整段当成一个词
+    // 汉字由Up面的 han 分支处理;这里排除 Han,免得「用DiDi打车」这种混排被整段当成一个词
     private val WORD = Regex("[\\p{L}\\p{M}\\p{N}&&[^\\p{IsHan}]]+")
 
     fun terms(text: String, withUnigrams: Boolean = false): List<String> {
@@ -45,32 +45,32 @@ object Tokenize {
 
 /**
  * content + keywords 建倒排,BM25 打分(k1=1.2,b=0.75;检索词 tf 计两倍)。
- * 记忆条数少时 IDF 按至少 [MIN_CORPUS] 条平滑,否则一两条记忆时什么都过不了阈值。
- * [search] 只返回「相关」的条目:检索词对上了,或至少两个不同的查询词(两字/单词)命中,
- * 或唯一命中的词只有这一条有、且是它的检索词。
+ * Memory条数少时 IDF 按至少 [MIN_CORPUS] 条平滑,否则一两条Memory时什么都过不了阈Value。
+ * [search] 只Back「相关」的条目:检索词对Up了,or至少两个不同的查询词(两字/单词)命Medium,
+ * or唯一命Medium的词只有这一条有", "且是它的检索词。
  * 单字只参与打分,不算进这三条判断。
- * [lookup] 是用户主动查找:内容或检索词里包含查询词的都算,同一个词在好几条里都有也照样列出。
+ * [lookup] 是User主动查找:Contentor检索词里Package含查询词的都算,同一个词在OK几条里都有也照样列出。
  */
 class MemoryIndex(private val items: List<MemoryItem>) {
     private val docs: List<Map<String, Int>> = items.map { item ->
         val counts = HashMap<String, Int>()
         Tokenize.terms(item.content).forEach { counts.merge(it, 1, Int::plus) }
-        // 单字检索词(「辣」)本身就切成单字;多字检索词不另拆单字,免得单字噪声盖过两字命中
+        // 单字检索词(「辣」)本身就切成单字;多字检索词不另拆单字,免得单字噪声盖过两字命Medium
         item.keywords.flatMap { Tokenize.terms(it) }.forEach { counts.merge(it, KEYWORD_TF, Int::plus) }
         counts
     }
     private val lengths = docs.map { d -> d.values.sum() }
     private val keywordTerms: List<Set<String>> = items.map { it.keywords.flatMap { k -> Tokenize.terms(k.lowercase(Locale.ROOT)) }.toSet() }
 
-    /** 按分数从高到低。 */
+    /** 按分数从High到Low。 */
     fun search(query: String, limit: Int, includePending: Boolean = false): List<Pair<MemoryItem, Double>> =
         rank(query, limit, includePending, literal = false)
 
     /**
-     * 用户主动查找(设置页的搜索框、按用户的说法找要改要删的那一条):在 [search] 的基础上,
-     * 内容或检索词里包含查询词的也返回——同一个词在好几条里都有、或者这一条没把它列为检索词,都不影响。
-     * 查询按空白分词,每个词都要在内容或某个检索词里对上一处。
-     * 顺序按分数从高到低;切词对不上、只是文字里包含的(如英文词形变化)分数为 0,排在后面。
+     * User主动查找(Settings页的Search框", "按User的Speak法找要Change要删的那一条):在 [search] 的基础Up,
+     * Contentor检索词里Package含查询词的也Back——同一个词在OK几条里都有", "or者这一条没把它列为检索词,都不影响。
+     * 查询按空白分词,每个词都要在Contentor某个检索词里对Previous match。
+     * 顺序按分数从High到Low;切词对不Up", "只是Text里Package含的(如英文词形变化)分数为 0,排在后面。
      */
     fun lookup(query: String, limit: Int, includePending: Boolean = false): List<Pair<MemoryItem, Double>> =
         rank(query, limit, includePending, literal = true)
@@ -98,10 +98,10 @@ class MemoryIndex(private val items: List<MemoryItem>) {
                 val kt = Tokenize.terms(k)
                 q.contains(k) || (kt.isNotEmpty() && kt.all { it in termSet })
             }
-            // 只撞上一个词:这个词要只此一条有,而且是这条的检索词(「以后」这类常用词撞上不算)
+            // 只撞Previous match词:这个词要只此一条有,而且是这条的检索词(「以后」这类常用词撞Up不算)
             val relevant = keywordHit || multi.size >= 2 ||
                 (multi.size == 1 && df.getValue(multi.single()) == 1 && multi.single() in keywordTerms[i])
-            // 主动查找时,内容或检索词里含着所搜词的也列出来,不管这个词稀不稀罕、是不是检索词
+            // 主动查找时,Contentor检索词里含着所搜词的也列出来,不管这个词稀不稀罕", "是不是检索词
             val contains = words.isNotEmpty() && words.all { w ->
                 item.content.contains(w, ignoreCase = true) || item.keywords.any { it.contains(w, ignoreCase = true) }
             }
@@ -120,12 +120,12 @@ class MemoryIndex(private val items: List<MemoryItem>) {
         const val B = 0.75
         const val KEYWORD_TF = 2
         const val MIN_CORPUS = 50
-        // 查询按空白分词:中文输入法的全角空格和粘贴来的 NBSP 也算分隔
+        // 查询按空白分词:ChineseInput法的全角空格和Paste来的 NBSP 也算分隔
         val SPACE = Regex("[\\s\\u3000\\u00A0]+")
         // 只作用于查询词:口头的虚词两字组合,几乎每句话都有,不能单凭它们算相关
         val STOP_TERMS = setOf(
-            "帮我", "给我", "一下", "我的", "不要", "这个", "那个", "可以", "一个", "用户",
-            "今天", "这次", "现在", "什么", "怎么", "我们", "一些", "看看",
+            "帮我", "给我", "一Down", "我的", "不要", "这个", "那个", "可以", "一个", "User",
+            "Today", "这次", "Now", "什么", "怎么", "我们", "一些", "Take a look",
         )
     }
 }

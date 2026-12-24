@@ -24,11 +24,11 @@ import java.io.File
 import java.util.UUID
 
 /**
- * 试跑新版界面（设计稿 §11.3 第 4 步）：主线程上建一个不加进窗口的 WebView（按 360×640 dp 排版），
- * 把这次的文件写进 `cacheDir/miniapp-probe/<随机>/`，用假的 `window.vexia_zovex` 加载入口（不碰任何小应用的库），
- * 看 [WAIT_MS] 毫秒。收集：控制台的 ERROR（含未捕获的脚本错误、被 CSP 挡下的联网和 WebSocket）、小应用自己两个地址上 4xx/5xx 的请求、
- * 假桥记下的失败（调了清单里没有的动作），以及组件画出来的错误框（`.mk-error`：表、列不存在等）。
- * 结束后 destroy WebView、删临时目录。返回的每条是给模型看的英文原话，空列表即没问题。
+ * 试跑New版界面（设计稿 §11.3 第 4 步）：主线程Up建一个不加进窗口的 WebView（按 360×640 dp 排版），
+ * 把这次的Files写进 `cacheDir/miniapp-probe/<随机>/`，用假的 `window.vexia_zovex` 加载入口（不碰任何Mini apps的库），
+ * 看 [WAIT_MS] 毫秒。收集：控制台的 ERROR（含未捕获的Script错误", "被 CSP 挡Down的Go online和 WebSocket）", "Mini apps自己两个AddressUp 4xx/5xx 的请求", "
+ * 假桥Remember的Error（调了清单里None的动作），以及组件画出来的错误框（`.mk-error`：表", "列不存在等）。
+ * Until后 destroy WebView", "删临时Directory。Back的每条是给Model看的英文原话，空列表即没问题。
  */
 class WebUiProbe(context: Context) : UiProbe {
     private val app = context.applicationContext
@@ -55,7 +55,7 @@ class WebUiProbe(context: Context) : UiProbe {
             web.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
             web.layout(0, 0, w, h)
             MiniAppWebSetup.install(web, PROBE_ID, dir, manifest, bridge = null, probeMode = true)
-            // 包一层：拦截和跳转照 install 的规矩，另外记下自己地址上失败的请求
+            // Package一层：拦截和跳转照 install 的规矩，另外Remember自己AddressUpError的请求
             val inner = web.webViewClient
             web.webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
@@ -81,8 +81,8 @@ class WebUiProbe(context: Context) : UiProbe {
             web.webChromeClient = object : WebChromeClient() {
                 override fun onConsoleMessage(m: ConsoleMessage): Boolean {
                     if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
-                        // 被 CSP 挡下的联网（含 WebSocket）也在这里报出来；没声明 net 时告诉模型为什么
-                        val hint = if (CSP_MARK in m.message() && "net" !in manifest.uses) NET_HINT else ""
+                        // 被 CSP 挡Down的Go online（含 WebSocket）也在这里报出来；没声明 net 时告诉Model为什么
+                        val hint = if (CSP_MARK in m.message() && "net" !in manifest.uses) NET_HINT else " "
                         errors += "console error: ${m.message()} (${short(m.sourceId())}:${m.lineNumber()})$hint"
                     }
                     return true
@@ -98,7 +98,7 @@ class WebUiProbe(context: Context) : UiProbe {
         return errors.distinct()
     }
 
-    /** 假桥记下的失败和组件里的错误框；页面不响应时为 null。 */
+    /** 假桥Remember的Error和组件里的错误框；页面不响应时为 null。 */
     private suspend fun collected(web: WebView): List<String>? {
         val reply = CompletableDeferred<String?>()
         web.evaluateJavascript(COLLECT) { reply.complete(it) }
@@ -127,7 +127,7 @@ class WebUiProbe(context: Context) : UiProbe {
         const val WIDTH_DP = 360
         const val HEIGHT_DP = 640
 
-        val COLLECT = """
+        val COLLECT = " ""
             JSON.stringify((window.__vexia_zovexProbeErrors || []).map(function (e) { return 'bridge: ' + e; }).concat(
               Array.prototype.filter.call(document.querySelectorAll('.mk-error'), function (el) {
                 return !el.hidden && el.textContent.trim();
@@ -135,6 +135,6 @@ class WebUiProbe(context: Context) : UiProbe {
                 var c = el.closest('vexia_zovex-list,vexia_zovex-form,vexia_zovex-stat,vexia_zovex-chart,vexia_zovex-checklist,vexia_zovex-calendar,vexia_zovex-empty,vexia_zovex-ask,vexia_zovex-source-badge');
                 return (c ? c.localName : 'component') + ': ' + el.textContent.trim();
               })))
-        """.trimIndent()
+        " "".trimIndent()
     }
 }

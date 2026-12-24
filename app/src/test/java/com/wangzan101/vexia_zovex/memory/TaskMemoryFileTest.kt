@@ -24,14 +24,14 @@ class TaskMemoryFileTest {
     private fun memDir() = File(tmp.root, "task_memory")
 
     private val items = listOf(
-        TaskMemory("a", "帮妈妈买药", "已下单", listOf("com.taobao"), listOf("example.com"), 1L, listOf(TaskMemoryStep(2L, "打开", "药房首页"))),
-        TaskMemory("b", "订酒店", "没办成", emptyList(), emptyList(), 3L, emptyList()),
+        TaskMemory("a", "帮妈妈买药", "已Place order", listOf("com.taobao"), listOf("example.com"), 1L, listOf(TaskMemoryStep(2L, "Open", "药房首页"))),
+        TaskMemory("b", "订Hotel", "Could not finish it", emptyList(), emptyList(), 3L, emptyList()),
     )
 
     private fun brokenFiles() = memDir().listFiles { f -> f.name.startsWith("task_memory.bin.broken-") }.orEmpty().toList()
 
     @Test fun roundTrip() {
-        assertEquals(emptyList<TaskMemory>(), file().load()) // 没有文件 = 空,不算坏
+        assertEquals(emptyList<TaskMemory>(), file().load()) // NoneFiles = 空,不算坏
         file().save(items)
         assertEquals(items, file().load())
     }
@@ -54,7 +54,7 @@ class TaskMemoryFileTest {
         assertEquals("task_memory.bin.broken-$stamp", broken.name)
         assertArrayEquals(original, broken.readBytes())
         assertFalse(bin.exists())
-        // 之后的写入不碰另存的文件
+        // 之后的写入不碰另存的Files
         f.save(items.take(1))
         assertArrayEquals(original, broken.readBytes())
         assertEquals(items.take(1), file(other).load())

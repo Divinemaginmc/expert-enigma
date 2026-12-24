@@ -26,15 +26,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** 通话记录里的录音操作(#820);由设置页从 [com.wangzan101.vexia_zovex.calls.CallRecordings] 接上。 */
+/** 通话Records里的录音Actions(#820);由Settings页从 [com.wangzan101.vexia_zovex.calls.CallRecordings] 接Up。 */
 internal class CallRecordingAccess(
     val exists: (String) -> Boolean,
-    /** 解密成缓存目录里的临时 WAV;播完删。 */
+    /** 解密成缓存Directory里的临时 WAV;播完删。 */
     val open: (String, File) -> File?,
     val delete: suspend (String) -> Unit,
 )
 
-/** 播放 / 停止、删除录音。播放时先解密到缓存目录,停下或离开页面就删掉临时文件。 */
+/** Play / Stop", "Delete recording。Play时先解密到缓存Directory,StoporLeave页面就删掉临时Files。 */
 @Composable
 internal fun CallRecordingPlayer(id: String, access: CallRecordingAccess) {
     val context = LocalContext.current

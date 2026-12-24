@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 片段(fragment)里的问号不是查询串,不能从里面读出包名。 */
+/** 片段(fragment)里的问号不是查询串,不能从里面读出Package名。 */
 class WebUrlQueryParamTest {
     @Test fun aQuestionMarkInsideTheFragmentIsNotAQueryString() {
         val link = WebUrlPolicy.external("market://details#frag?id=com.evil.app")!!

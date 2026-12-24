@@ -76,7 +76,7 @@ class CapsuleCardContentTest {
         override fun voiceChat() { calls += "voiceChat" }
     }
 
-    private fun run(key: String, state: TaskState, kind: CapsuleKind, line: String = "", startedAt: Long? = null, ahead: Int = 0) =
+    private fun run(key: String, state: TaskState, kind: CapsuleKind, line: String = " ", startedAt: Long? = null, ahead: Int = 0) =
         CardRun(CapsuleRun(key, "c-$key", state, goal = "买两支牙膏"), kind, line, startedAt, ahead)
 
     private fun detail(r: CardRun) = CardView.Detail(r, CapsuleCards.content(r))
@@ -91,11 +91,11 @@ class CapsuleCardContentTest {
         }
     }
 
-    /** 假的屏幕存储:s1 是设置页的一屏,s2 是不让截图的页面。 */
+    /** 假的屏幕存储:s1 是Settings页的一屏,s2 是不让Screenshot的页面。 */
     private val at = java.time.LocalDateTime.of(2026, 10, 28, 19, 42).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
     private val shots = com.wangzan101.vexia_zovex.chat.ui.ScreenShots { _, id ->
         when (id) {
-            "s1" -> com.wangzan101.vexia_zovex.chat.ui.ShownScreen(com.wangzan101.vexia_zovex.core.screen.user.UserScreen("s1", at, "com.android.settings", "设置"),
+            "s1" -> com.wangzan101.vexia_zovex.chat.ui.ShownScreen(com.wangzan101.vexia_zovex.core.screen.user.UserScreen("s1", at, "com.android.settings", "Settings"),
                 Bitmap.createBitmap(90, 200, Bitmap.Config.ARGB_8888).asImageBitmap())
             "s2" -> com.wangzan101.vexia_zovex.chat.ui.ShownScreen(com.wangzan101.vexia_zovex.core.screen.user.UserScreen("s2", at, "com.example.bank", "银行", blocked = true), null)
             else -> null
@@ -181,16 +181,16 @@ class CapsuleCardContentTest {
     }
 
     @Test fun threadShowsScreenMessageWithTagAndWords() {
-        show(CardView.Chat("c1", title = "t"), thread = idleThread("[[screen:s1]]", "[[screen:s1]]\n第三条有没有坑?", "[[screen:s2]]"))
-        val tag = "你此刻的屏幕 · 设置 · 19:42"
-        // 卡片停在最新的那几句:第二屏(带附言)和不让截图的那屏在眼前,第一屏在上面、还没排出来
+        show(CardView.Chat("c1", title = "t"), thread = idleThread("[[screen:s1]]", "[[screen:s1]]\n第三条有None坑?", "[[screen:s2]]"))
+        val tag = "Your screen right now · Settings · 19:42"
+        // 卡片停在最New的那几句:第二屏(带附言)和不让Screenshot的那屏在眼前,第一屏在Up面", "还没排出来
         compose.waitUntil(5_000) { compose.onAllNodesWithText(tag, useUnmergedTree = true).fetchSemanticsNodes().size == 1 }
         compose.onAllNodesWithTag("screen-thumb", useUnmergedTree = true).assertCountEquals(1)
-        compose.onNodeWithText("第三条有没有坑?", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("第三条有None坑?", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText(com.wangzan101.vexia_zovex.chat.ui.ScreenCopy.BLOCKED, useUnmergedTree = true).assertIsDisplayed()
-        // 带屏幕的那句不把编号那一行当成字显示
+        // 带屏幕的那句不把编号那一行当成字Show
         compose.onAllNodesWithText("[[screen:", substring = true, useUnmergedTree = true).assertCountEquals(0)
-        // 往上翻到第一句:只发了屏幕,没有附言气泡
+        // 往Up翻到第一句:只发了屏幕,None附言气泡
         compose.onNodeWithTag("capsule-thread").performScrollToIndex(0)
         compose.waitUntil(5_000) { compose.onAllNodesWithText(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText(tag, useUnmergedTree = true)[0].assertIsDisplayed()
@@ -203,25 +203,25 @@ class CapsuleCardContentTest {
         compose.runOnIdle { assertEquals(listOf("capture"), calls) }
         val camera = compose.onNodeWithTag("capsule-camera").fetchSemanticsNode().boundsInRoot
         val field = compose.onNodeWithTag("capsule-input").fetchSemanticsNode().boundsInRoot
-        assertTrue("截屏按钮在输入框左边", camera.right <= field.left)
+        assertTrue("截屏按钮在Input框Left边", camera.right <= field.left)
     }
 
     @Test fun attachmentChipShowsScreenAndCanBeSentOrRemoved() {
-        val screen = com.wangzan101.vexia_zovex.core.screen.user.UserScreen("", at, "com.android.settings", "设置")
+        val screen = com.wangzan101.vexia_zovex.core.screen.user.UserScreen(" ", at, "com.android.settings", "Settings")
         val pending = PendingScreen(com.wangzan101.vexia_zovex.core.screen.user.CapturedScreen(byteArrayOf(1), screen),
             Bitmap.createBitmap(90, 200, Bitmap.Config.ARGB_8888).asImageBitmap())
         show(CardView.Chat("c1", title = "t"), thread = idleThread(), input = CardInputUi(screen = pending))
         compose.onNodeWithTag("capsule-attachment").assertIsDisplayed()
         compose.onNodeWithText(com.wangzan101.vexia_zovex.chat.ui.ScreenCopy.TAG, useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText("设置 · 19:42", useUnmergedTree = true).assertIsDisplayed()
-        // 只挂着截图、没写字也能直接发
+        compose.onNodeWithText("Settings · 19:42", useUnmergedTree = true).assertIsDisplayed()
+        // 只挂着Screenshot", "没写字也能Send now
         compose.onNodeWithTag("capsule-send").performClick()
         compose.onNodeWithTag("capsule-attachment-remove").performClick()
         compose.runOnIdle { assertEquals(listOf("send", "drop"), calls) }
     }
 
     @Test fun blockedChipSaysNotCaptured() {
-        val screen = com.wangzan101.vexia_zovex.core.screen.user.UserScreen("", at, "com.example.bank", "银行", blocked = true)
+        val screen = com.wangzan101.vexia_zovex.core.screen.user.UserScreen(" ", at, "com.example.bank", "银行", blocked = true)
         show(CardView.Chat("c1", title = "t"), thread = idleThread(),
             input = CardInputUi(screen = PendingScreen(com.wangzan101.vexia_zovex.core.screen.user.CapturedScreen(null, screen), null)))
         compose.onNodeWithText(com.wangzan101.vexia_zovex.chat.ui.ScreenCopy.BLOCKED, useUnmergedTree = true).assertIsDisplayed()
@@ -229,18 +229,18 @@ class CapsuleCardContentTest {
 
     private fun chat(r: CardRun) = CardView.Chat(r.run.conversationId, r, CapsuleCards.content(r))
 
-    /** [n] 轮问答,每轮的回答 [lines] 行。 */
+    /** [n] 轮问答,每轮的Answer [lines] 行。 */
     private fun history(n: Int, lines: Int = 1) = CapsuleThreads.build(
-        (1..n).map { i -> PastTurn(com.wangzan101.vexia_zovex.core.agent.Turn("问题 $i", (1..lines).joinToString("\n") { "回答 $i 第 $it 行" }, "succeeded", runId = "r$i")) },
+        (1..n).map { i -> PastTurn(com.wangzan101.vexia_zovex.core.agent.Turn("问题 $i", (1..lines).joinToString("\n") { "Answer $i 第 $it 行" }, "succeeded", runId = "r$i")) },
         CapsuleThreads.PAGE, emptyList(),
     )
 
     @Test fun runningShowsStepsElapsedStopAndLink() {
         show(detail(run("a", TaskState.Running(3, "n", "tap"), CapsuleKind.Running, "在搜牙膏", startedAt = 0L)))
         compose.onNodeWithText("买两支牙膏").assertIsDisplayed()
-        compose.onNodeWithText("在干活 · 0:23").assertIsDisplayed()
+        compose.onNodeWithText("Working · 0:23").assertIsDisplayed()
         compose.onNodeWithText("在搜牙膏").assertIsDisplayed()
-        // 停止在输入框右边(黑色停止键),不再单独一个文字按钮
+        // Stop在Input框Right边(黑色Stop键),不再单独一个Text按钮
         compose.onAllNodesWithText(CardCopy.STOP).assertCountEquals(0)
         compose.onNodeWithContentDescription(CardCopy.STOP).performClick()
         compose.onNodeWithText(CardCopy.SEE_PROCESS).performClick()
@@ -268,24 +268,24 @@ class CapsuleCardContentTest {
     }
 
     @Test fun takeoverHasTakeOverAndStop() {
-        show(detail(run("a", TaskState.WaitingTakeover("payment", "请输入支付密码"), CapsuleKind.NeedTakeover, "需要你：付款")))
-        compose.onNodeWithText("请输入支付密码").assertIsDisplayed()
+        show(detail(run("a", TaskState.WaitingTakeover("payment", "请Input支付Password"), CapsuleKind.NeedTakeover, "需要You：Pay")))
+        compose.onNodeWithText("请Input支付Password").assertIsDisplayed()
         compose.onNodeWithText(CardCopy.TAKE_OVER).performClick()
         compose.onNodeWithText(CardCopy.STOP).performClick()
         assertEquals(listOf("takeOver a", "stop a"), calls)
     }
 
     @Test fun queuedTakeoverCannotTakeOverYet() {
-        show(detail(run("a", TaskState.WaitingTakeover("login", "请登录"), CapsuleKind.NeedTakeover, "需要你：登录", ahead = 1)))
+        show(detail(run("a", TaskState.WaitingTakeover("login", "请Sign in"), CapsuleKind.NeedTakeover, "需要You：Sign in", ahead = 1)))
         compose.onNodeWithText(CapsuleCards.QUEUED_AHEAD).assertIsDisplayed()
         compose.onAllNodesWithTag("capsule-card").assertCountEquals(1)
         compose.onNodeWithText(CardCopy.TAKE_OVER).assertDoesNotExist()
     }
 
-    // 只有花钱的操作要同意:卡片上只有「只同意这一次」和「不同意」
+    // 只有花钱的Actions要Approve:卡片Up只有「Approve just this once」和「Decline」
     @Test fun confirmOffersOnceOrDecline() {
         val r = run("a", TaskState.Idle, CapsuleKind.NeedConfirm)
-        show(CardView.Detail(r, CardContent.Confirm("要你同意:下单", "金额:¥19.9", 9)))
+        show(CardView.Detail(r, CardContent.Confirm("Needed your OK:Place order", "金额:¥19.9", 9)))
         compose.onNodeWithText(ConfirmationCopy.NOTE).assertIsDisplayed()
         compose.onNodeWithText(CardCopy.APPROVE_ONCE_ONLY).performClick()
         compose.onNodeWithText(CardCopy.DECLINE).performClick()
@@ -293,9 +293,9 @@ class CapsuleCardContentTest {
     }
 
     @Test fun questionOptionsAnswer() {
-        show(detail(run("a", TaskState.WaitingInput("要哪个？", listOf("大的", "小的")), CapsuleKind.NeedAnswer)))
-        compose.onNodeWithText("小的").performClick()
-        assertEquals(listOf("answer a 小的"), calls)
+        show(detail(run("a", TaskState.WaitingInput("要哪个？", listOf("Large的", "Small的")), CapsuleKind.NeedAnswer)))
+        compose.onNodeWithText("Small的").performClick()
+        assertEquals(listOf("answer a Small的"), calls)
     }
 
     @Test fun questionInputOpensOnTap() {
@@ -313,9 +313,9 @@ class CapsuleCardContentTest {
         compose.setContent {
             VexiaZovexTheme(dark = false, reduceMotion = true) { CapsuleCard(card, null, false, typing, { null }, input = ui) }
         }
-        compose.onNodeWithTag("capsule-field").performTextInput("换成薄荷味")
+        compose.onNodeWithTag("capsule-field").performTextInput("Use成薄荷味")
         compose.onNodeWithContentDescription(CardCopy.SEND).performClick()
-        assertEquals("换成薄荷味", ui.draft)
+        assertEquals("Use成薄荷味", ui.draft)
         assertEquals(listOf("send"), calls)
     }
 
@@ -332,14 +332,14 @@ class CapsuleCardContentTest {
         ui = ui.copy(open = true)
         compose.onNodeWithTag("capsule-field").performTextInput("话")
         compose.runOnIdle { assertEquals("帮我把这段话", ui.draft) }
-        // 说的话从外面接上来之后,接着打的也在最后
-        ui = ui.withSpoken("发给小王")
+        // Speak的话从外面接Up来之后,接着打的也在Last
+        ui = ui.withSpoken("发给Small王")
         compose.onNodeWithTag("capsule-field").performTextInput("吧")
-        compose.runOnIdle { assertEquals("帮我把这段话发给小王吧", ui.draft) }
+        compose.runOnIdle { assertEquals("帮我把这段话发给Small王吧", ui.draft) }
     }
 
     @Test fun noInputWhileTakeoverOrConfirm() {
-        show(detail(run("a", TaskState.WaitingTakeover("login", "请登录"), CapsuleKind.NeedTakeover, "需要你：登录")))
+        show(detail(run("a", TaskState.WaitingTakeover("login", "请Sign in"), CapsuleKind.NeedTakeover, "需要You：Sign in")))
         compose.onAllNodesWithTag("capsule-input").assertCountEquals(0)
     }
 
@@ -348,27 +348,27 @@ class CapsuleCardContentTest {
         compose.onNodeWithText("教 Vexia Zovex").assertDoesNotExist()
         val shelf = compose.onNodeWithTag("capsule-teach-shelf").assertIsDisplayed().fetchSemanticsNode()
         val input = compose.onNodeWithTag("capsule-input").fetchSemanticsNode()
-        assertTrue("箭头在输入栏上方", shelf.boundsInRoot.bottom <= input.boundsInRoot.top)
+        assertTrue("Arrow在Input栏Up方", shelf.boundsInRoot.bottom <= input.boundsInRoot.top)
         with(compose.density) {
-            assertTrue("收起时只留一条箭头", shelf.boundsInRoot.height <= 32.dp.toPx())
+            assertTrue("Collapse时只留一条Arrow", shelf.boundsInRoot.height <= 32.dp.toPx())
         }
-        assertEquals("展开教 Vexia Zovex", shelf.config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription])
+        assertEquals("Expand教 Vexia Zovex", shelf.config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription])
         compose.onNodeWithTag("capsule-teach-shelf").performClick()
         compose.onNodeWithText("教 Vexia Zovex").assertIsDisplayed().performClick()
         assertEquals(listOf("teach"), calls)
         val opened = compose.onNodeWithTag("capsule-teach-shelf").fetchSemanticsNode()
         val inputAfter = compose.onNodeWithTag("capsule-input").fetchSemanticsNode()
-        assertEquals("收起教 Vexia Zovex", opened.config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription])
-        assertTrue("展开后箭头仍在输入栏上方", opened.boundsInRoot.bottom <= inputAfter.boundsInRoot.top)
+        assertEquals("Collapse教 Vexia Zovex", opened.config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription])
+        assertTrue("Expand后Arrow仍在Input栏Up方", opened.boundsInRoot.bottom <= inputAfter.boundsInRoot.top)
         compose.onNodeWithTag("capsule-teach-shelf").performClick()
         compose.onNodeWithText("教 Vexia Zovex").assertDoesNotExist()
     }
 
     @Test fun idleShelfOffersVoiceChat() {
         show(CardView.Chat("c1", title = "买牙膏"), thread = history(1))
-        compose.onNodeWithText("语音聊天").assertDoesNotExist()
+        compose.onNodeWithText("Voice chat").assertDoesNotExist()
         compose.onNodeWithTag("capsule-teach-shelf").performClick()
-        compose.onNodeWithText("语音聊天").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Voice chat").assertIsDisplayed().performClick()
         assertEquals(listOf("voiceChat"), calls)
     }
 
@@ -382,29 +382,29 @@ class CapsuleCardContentTest {
     @Test fun idleCardContinuesOrStartsFresh() {
         show(CardView.Chat("c1", title = "买牙膏"), thread = history(1))
         compose.onNodeWithText("接着「买牙膏」聊").assertIsDisplayed()
-        compose.onNodeWithText("回答 1 第 1 行").assertIsDisplayed()
+        compose.onNodeWithText("Answer 1 第 1 行").assertIsDisplayed()
         compose.onNodeWithText(CapsuleCards.HINT_START).assertIsDisplayed()
         compose.onNodeWithText(CardCopy.NEW_CHAT).performClick()
         assertEquals(listOf("fresh true"), calls)
     }
 
     @Test fun heldResumesOnlyWhenResumable() {
-        show(detail(run("a", TaskState.Held(com.wangzan101.vexia_zovex.core.agent.GateReason("x", "等你打开定位", resumable = true)), CapsuleKind.Held)))
-        compose.onNodeWithText("等你打开定位").assertIsDisplayed()
+        show(detail(run("a", TaskState.Held(com.wangzan101.vexia_zovex.core.agent.GateReason("x", "等YouOpen定位", resumable = true)), CapsuleKind.Held)))
+        compose.onNodeWithText("等YouOpen定位").assertIsDisplayed()
         compose.onNodeWithText(CardCopy.RESUME).performClick()
         assertEquals(listOf("resume a"), calls)
     }
 
     @Test fun finishedRunIsAChatCardWithItsConversation() {
-        val r = run("a", TaskState.Succeeded("牙膏下单了"), CapsuleKind.Done)
-        val past = listOf(PastTurn(com.wangzan101.vexia_zovex.core.agent.Turn("早", "早上好", "succeeded", runId = "r0")))
+        val r = run("a", TaskState.Succeeded("牙膏Place order了"), CapsuleKind.Done)
+        val past = listOf(PastTurn(com.wangzan101.vexia_zovex.core.agent.Turn("早", "Good morning", "succeeded", runId = "r0")))
         val thread = CapsuleThreads.build(past, CapsuleThreads.PAGE, listOf(r)) { listOf("购物") }
         show(chat(r), thread = thread)
-        // 之前的来回、操作过 App 的那一行和回答全文都在;没有步骤和小画面
-        // 对话的标题就是第一句「早」,下面的气泡也是「早」:两处都在
+        // 之前的来回", "Actions过 App 的那一行和Answer全文都在;None步骤和Small画面
+        // Conversations的Title就是第一句「早」,Down面的气泡也是「早」:两处都在
         compose.onAllNodesWithText("早").assertCountEquals(2)
-        compose.onNodeWithText("✓ 购物 · 办好了").assertIsDisplayed()
-        compose.onNodeWithText("牙膏下单了").assertIsDisplayed()
+        compose.onNodeWithText("✓ 购物 · Done").assertIsDisplayed()
+        compose.onNodeWithText("牙膏Place order了").assertIsDisplayed()
         compose.onAllNodesWithTag("capsule-screen").assertCountEquals(0)
         compose.onNodeWithText(CapsuleCards.HINT_CONTINUE).assertIsDisplayed()
         compose.onNodeWithText(CardCopy.BACK_TO_VEXIA_ZOVEX).performClick()
@@ -420,16 +420,16 @@ class CapsuleCardContentTest {
     }
 
     @Test fun chatQuestionKeepsItsOptionsPinned() {
-        val r = run("a", TaskState.WaitingInput("要哪个？", listOf("大的", "小的")), CapsuleKind.NeedAnswer)
+        val r = run("a", TaskState.WaitingInput("要哪个？", listOf("Large的", "Small的")), CapsuleKind.NeedAnswer)
         show(chat(r), thread = CapsuleThreads.build(emptyList(), CapsuleThreads.PAGE, listOf(r)))
         compose.onNodeWithText("要哪个？").assertIsDisplayed()
-        compose.onNodeWithText("小的").performClick()
-        assertEquals(listOf("answer a 小的"), calls)
+        compose.onNodeWithText("Small的").performClick()
+        assertEquals(listOf("answer a Small的"), calls)
     }
 
     @Test fun chatOpensAtTheLatestQuestionAndScrollsUpForEarlier() {
         show(CardView.Chat("c1", title = "问题 1"), thread = history(25, lines = 3))
-        // 打开时从最新一问读起
+        // Open时从最New一问读起
         compose.onNodeWithText("问题 25").assertIsDisplayed()
         compose.onNodeWithText("问题 20").assertIsNotDisplayed()
         repeat(30) { compose.onNodeWithTag("capsule-thread").performTouchInput { swipeDown() } }
@@ -440,8 +440,8 @@ class CapsuleCardContentTest {
 
     @Test fun longTakeoverScrollsWhileButtonsStay() {
         val body = (1..60).joinToString("\n") { "第 $it 行" }
-        show(detail(run("a", TaskState.WaitingTakeover("login", body), CapsuleKind.NeedTakeover, "需要你：登录")))
-        // 整段说明是一个文字节点:按高度和位置判断——滚动区比全文矮,往上滑文字跟着往上走,按钮不动
+        show(detail(run("a", TaskState.WaitingTakeover("login", body), CapsuleKind.NeedTakeover, "需要You：Sign in")))
+        // 整段Speak明是一个Text节点:按High度和Location判断——Scroll区比全文矮,往Up滑Text跟着往Up走,按钮不动
         val area = compose.onNodeWithTag("capsule-scroll").fetchSemanticsNode()
         val text = compose.onNodeWithText("第 1 行", substring = true).fetchSemanticsNode()
         org.junit.Assert.assertTrue("capped: ${area.size.height} < ${text.size.height}", area.size.height < text.size.height)
@@ -454,13 +454,13 @@ class CapsuleCardContentTest {
     }
 
     @Test fun chatCardIsFixedWhateverTheContent() {
-        var card by mutableStateOf<CardView>(chat(run("b", TaskState.Succeeded("好了"), CapsuleKind.Done)))
+        var card by mutableStateOf<CardView>(chat(run("b", TaskState.Succeeded("OK了"), CapsuleKind.Done)))
         var thread by mutableStateOf(history(1))
         compose.setContent {
             VexiaZovexTheme(dark = false, reduceMotion = true) { CapsuleCard(card, null, false, actions, { null }, thread = thread, height = 420.dp) }
         }
         compose.onNodeWithTag("capsule-card").assertHeightIsEqualTo(420.dp)
-        // 来回再长也是这么高,在里面滚
+        // 来回再长也是这么High,在里面滚
         thread = history(10, lines = 8)
         compose.waitForIdle()
         compose.onNodeWithTag("capsule-card").assertHeightIsEqualTo(420.dp)
@@ -475,20 +475,20 @@ class CapsuleCardContentTest {
         val height = 520.dp
         val frame = Bitmap.createBitmap(36, 80, Bitmap.Config.ARGB_8888)
         val r = run("a", TaskState.Running(3, "n", "tap"), CapsuleKind.Running, "在搜")
-        var card by mutableStateOf<CardView>(CardView.Detail(r, CardContent.Working(listOf("打开购物", "搜索牙膏", "选第一个"))))
+        var card by mutableStateOf<CardView>(CardView.Detail(r, CardContent.Working(listOf("Open购物", "Search牙膏", "选第一个"))))
         compose.setContent {
             VexiaZovexTheme(dark = false, reduceMotion = true) { CapsuleCard(card, frame, false, actions, { null }, thread = history(1), height = height) }
         }
         val task = compose.onNodeWithTag("capsule-card").fetchSemanticsNode().size.height
         val screen = compose.onNodeWithTag("capsule-screen").fetchSemanticsNode().size.height
         val full = with(compose.density) { height.roundToPx() }
-        // 留出引导/排队控件的高度,让本例低于上限:验证任务卡片按内容收拢,对话卡片仍固定高
+        // 留出Steer/Queue控件的High度,让本例Low于Up限:Verify任务卡片按Content收拢,Conversations卡片仍固定High
         assertTrue("wraps: $task < $full", task < full)
         assertTrue("fits the preview: $task > $screen", task > screen)
         compose.onNodeWithTag("capsule-screen").assertIsDisplayed()
         compose.onNodeWithText("选第一个").assertIsDisplayed()
-        // 换成对话卡片:固定高
-        card = chat(run("a", TaskState.Succeeded("好了"), CapsuleKind.Done))
+        // Use成Conversations卡片:固定High
+        card = chat(run("a", TaskState.Succeeded("OK了"), CapsuleKind.Done))
         compose.waitForIdle()
         compose.onNodeWithTag("capsule-card").assertHeightIsEqualTo(height)
     }
@@ -496,8 +496,8 @@ class CapsuleCardContentTest {
     @Test fun longTaskCardIsCappedAndScrollsWhileButtonsStay() {
         val frame = Bitmap.createBitmap(36, 80, Bitmap.Config.ARGB_8888)
         val body = (1..60).joinToString("\n") { "第 $it 行" }
-        show(detail(run("a", TaskState.WaitingTakeover("login", body), CapsuleKind.NeedTakeover, "需要你：登录")), preview = frame)
-        // 说明再长,任务卡片最多和对话卡片一样高,文字在里面滚,按钮和链接还看得见
+        show(detail(run("a", TaskState.WaitingTakeover("login", body), CapsuleKind.NeedTakeover, "需要You：Sign in")), preview = frame)
+        // Speak明再长,任务卡片最多和Conversations卡片一样High,Text在里面滚,按钮和链接还看得见
         compose.onNodeWithTag("capsule-card").assertHeightIsEqualTo(420.dp)
         val area = compose.onNodeWithTag("capsule-scroll").fetchSemanticsNode()
         val text = compose.onNodeWithText("第 1 行", substring = true).fetchSemanticsNode()
@@ -507,7 +507,7 @@ class CapsuleCardContentTest {
         compose.onNodeWithText(CardCopy.SEE_PROCESS).assertIsDisplayed()
     }
 
-    /** 不在列表里画出来(已经滚出去、没排进来)也算看不见。 */
+    /** 不在列表里画出来(已经滚出去", "没排进来)也算看不见。 */
     private fun offScreen(text: String) {
         val nodes = compose.onAllNodesWithText(text)
         if (nodes.fetchSemanticsNodes().isNotEmpty()) nodes[0].assertIsNotDisplayed()
@@ -527,20 +527,20 @@ class CapsuleCardContentTest {
         val steps = compose.onNodeWithTag("capsule-steps").fetchSemanticsNode().size.height
         val screen = compose.onNodeWithTag("capsule-screen").fetchSemanticsNode().size.height
         val cardHeight = compose.onNodeWithTag("capsule-card").fetchSemanticsNode().size.height
-        // 步骤再多也和小画面一样高;高度上限给固定控件留足空间,卡片不被步骤撑到上限
+        // 步骤再多也和Small画面一样High;High度Up限给固定控件留足空间,卡片不被步骤撑到Up限
         assertTrue("steps fit the preview: $steps <= $screen", steps <= screen + 1)
         assertTrue("card not stretched: $cardHeight < ${with(compose.density) { height.roundToPx() }}", cardHeight < with(compose.density) { height.roundToPx() })
         compose.onNodeWithText("第 30 步").assertIsDisplayed()
         offScreen("第 1 步")
-        // 在底部时来了新的一步:跟到它
+        // 在底部时来了New的一步:跟到它
         card = working(31)
         compose.waitForIdle()
         compose.onNodeWithText("第 31 步").assertIsDisplayed()
         compose.onNodeWithTag("capsule-card").assertHeightIsEqualTo(with(compose.density) { cardHeight.toDp() })
-        // 往上翻到最早的一步
+        // 往Up翻到最早的一步
         repeat(10) { compose.onNodeWithTag("capsule-steps").performTouchInput { swipeDown() } }
         compose.onNodeWithText("第 1 步").assertIsDisplayed()
-        // 翻着看时来了新的一步:不拽回底部
+        // 翻着看时来了New的一步:不拽回底部
         card = working(32)
         compose.waitForIdle()
         compose.onNodeWithText("第 1 步").assertIsDisplayed()
@@ -558,7 +558,7 @@ class CapsuleCardContentTest {
         compose.waitForIdle()
         val many = compose.onNodeWithTag("capsule-card").fetchSemanticsNode().size.height
         val full = with(compose.density) { 420.dp.roundToPx() }
-        // 步骤少时按内容高;多了也只到按主屏宽高比算的小画面高,不撑到最高
+        // 步骤少时按ContentHigh;多了也只到按主屏宽High比算的Small画面High,不撑到Maximum
         assertTrue("few is compact: $few < $many", few < many)
         assertTrue("many is capped: $many < $full", many < full)
         compose.onNodeWithText("第 40 步").assertIsDisplayed()
@@ -566,17 +566,17 @@ class CapsuleCardContentTest {
     }
 
     @Test fun chatAnswerRendersMarkdownInsideTheCard() {
-        val answer = "## 结果\n\n**牙膏**已下单\n\n| 商品 | 数量 | 单价 | 小计 | 备注 |\n|---|---|---|---|---|\n| 薄荷味牙膏特大号家庭装 | 2 | ¥9.95 | ¥19.9 | 明天送到家门口 |\n\n[订单详情](https://example.com/order)"
+        val answer = "## 结果\n\n**牙膏**已Place order\n\n| 商品 | 数量 | 单价 | Small计 | 备注 |\n|---|---|---|---|---|\n| 薄荷味牙膏Extra large号家庭装 | 2 | ¥9.95 | ¥19.9 | Tomorrow送到家门口 |\n\n[订单Details](https://example.com/order)"
         val past = listOf(PastTurn(com.wangzan101.vexia_zovex.core.agent.Turn("买牙膏", answer, "succeeded", runId = "r1")))
         show(CardView.Chat("c1", title = "买牙膏"), thread = CapsuleThreads.build(past, CapsuleThreads.PAGE, emptyList()))
-        // 标记不再原样露出来
+        // Mark不再原样露出来
         compose.onNodeWithText("结果").assertExists()
-        compose.onNodeWithText("牙膏已下单").assertExists()
-        compose.onNodeWithText("薄荷味牙膏特大号家庭装").assertExists()
+        compose.onNodeWithText("牙膏已Place order").assertExists()
+        compose.onNodeWithText("薄荷味牙膏Extra large号家庭装").assertExists()
         compose.onAllNodesWithText("|", substring = true).assertCountEquals(0)
         compose.onAllNodesWithText("**", substring = true).assertCountEquals(0)
-        compose.onAllNodesWithText("订单详情", substring = true).assertCountEquals(1)
-        // 宽表格在自己那块里左右滑,卡片不变宽
+        compose.onAllNodesWithText("订单Details", substring = true).assertCountEquals(1)
+        // 宽表格在自己那块里LeftRight滑,卡片不变宽
         val card = compose.onNodeWithTag("capsule-card").fetchSemanticsNode().boundsInRoot
         val thread = compose.onNodeWithTag("capsule-thread").fetchSemanticsNode().boundsInRoot
         assertTrue("thread inside card: $thread in $card", thread.right <= card.right && thread.left >= card.left)
@@ -591,7 +591,7 @@ class CapsuleCardContentTest {
             }
         }
         compose.runOnIdle { assertTrue("header bounds reported", handle?.isEmpty == false) }
-        // 在标题栏上拖(包括从收起按钮上开始拖):不收起、不点到任何按钮
+        // 在Title栏Up拖(Package括从Collapse按钮UpFrom拖):不Collapse", "不点到任何按钮
         compose.onNodeWithTag("capsule-header").performTouchInput { swipeDown() }
         compose.onNodeWithContentDescription(CardCopy.COLLAPSE).performTouchInput { swipe(center, center + Offset(0f, 300f)) }
         compose.runOnIdle { assertEquals(emptyList<String>(), calls) }
@@ -614,19 +614,19 @@ class CapsuleCardContentTest {
             }
         }
         compose.onNodeWithTag("capsule-queued").assertIsDisplayed().performClick()
-        compose.onNodeWithText("排队中 · 2 件", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Queued · 2 件", substring = true).assertIsDisplayed()
         compose.runOnIdle { assertEquals(listOf("openQueued"), calls) }
     }
 
     @Test fun chatThreadShowsScrollToBottomWhenAwayFromTailAndReturnsOnClick() {
-        val longAnswer = (1..30).joinToString("\n\n") { "胶囊第 $it 段回答内容" } + "\n\n胶囊结尾标记-CAPSULE_END"
+        val longAnswer = (1..30).joinToString("\n\n") { "胶囊第 $it 段AnswerContent" } + "\n\n胶囊结尾Mark-CAPSULE_END"
         val past = listOf(
-            PastTurn(com.wangzan101.vexia_zovex.core.agent.Turn("第一句", "第一条回复", "succeeded", runId = "r1")),
+            PastTurn(com.wangzan101.vexia_zovex.core.agent.Turn("第一句", "第一条Reply", "succeeded", runId = "r1")),
             PastTurn(com.wangzan101.vexia_zovex.core.agent.Turn("第二句", longAnswer, "succeeded", runId = "r2")),
         )
         show(CardView.Chat("c1", title = "第二句"), thread = CapsuleThreads.build(past, CapsuleThreads.PAGE, emptyList()))
 
-        // 打开时锚点停在最后一问开头,回答超过卡片高度,直接显示回到底部按钮
+        // Open时锚点停在Last一问开头,Answer超过卡片High度,直接ShowScroll to bottom按钮
         compose.waitUntil(5_000) {
             compose.onAllNodesWithTag("capsule-scroll-to-bottom").fetchSemanticsNodes().isNotEmpty()
         }
@@ -636,7 +636,7 @@ class CapsuleCardContentTest {
         }
         compose.onNodeWithText("CAPSULE_END", substring = true).assertIsDisplayed()
 
-        // 往上翻看历史后再次出现
+        // 往Up翻看历史后再次出现
         repeat(3) { compose.onNodeWithTag("capsule-thread").performTouchInput { swipeDown() } }
         compose.waitUntil(5_000) {
             compose.onAllNodesWithTag("capsule-scroll-to-bottom").fetchSemanticsNodes().isNotEmpty()

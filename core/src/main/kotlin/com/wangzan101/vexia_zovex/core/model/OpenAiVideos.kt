@@ -28,19 +28,19 @@ import java.net.NoRouteToHostException
 import java.net.UnknownHostException
 
 /**
- * OpenAI 的视频接口(`POST /v1/videos`,Sora 2 同款)。依据 OpenAI 文档(Video generation / Videos API):
- * - 提交:`model`、`prompt`、`seconds`("4" / "8" / "12")、`size`(宽x高:720x1280、1280x720;sora-2-pro 另有 1024x1792、1792x1024);
- *   带首帧时用 multipart,文件放 `input_reference`(图要和 size 同尺寸,服务商不合就拒,Vexia Zovex 不裁)。
- * - 轮询 `GET /videos/{id}`:queued / in_progress / completed / failed;完成后 `GET /videos/{id}/content` 取 MP4。放弃时 `DELETE /videos/{id}`。
- * 认地址:只认 OpenAI 官方 `https://api.openai.com`。地址以 `/v1` 结尾的「OpenAI 兼容」服务商(Moonshot、Groq、Mistral、
- * xAI、OpenRouter 等)大多没有 `/videos`,按路径认会把它们都列成能生成视频、选了就 404;兼容网关要用,以后另加显式开关。
+ * OpenAI 的VideoAPI type(`POST /v1/videos`,Sora 2 同款)。依据 OpenAI 文档(Video generation / Videos API):
+ * - Submit:`model`", "`prompt`", "`seconds`("4" / "8" / "12")", "`size`(宽xHigh:720x1280", "1280x720;sora-2-pro 另有 1024x1792", "1792x1024);
+ *   带首帧时用 multipart,Files放 `input_reference`(图要和 size 同尺寸,Providers不合就拒,Vexia Zovex 不裁)。
+ * - 轮询 `GET /videos/{id}`:queued / in_progress / completed / failed;Done后 `GET /videos/{id}/content` 取 MP4。Discard时 `DELETE /videos/{id}`。
+ * 认Address:只认 OpenAI 官方 `https://api.openai.com`。Address以 `/v1` 结尾的「OpenAI-compatible」Providers(Moonshot", "Groq", "Mistral", "
+ * xAI", "OpenRouter 等)Large多None `/videos`,按路径认会把它们都列成能Generate video", "选了就 404;兼容网关要用,以后另加显式开关。
  */
 object OpenAiVideos : VideoBackend {
     override val id = "openai-videos"
     override val modelHint = "sora-2"
     override val models = listOf("sora-2", "sora-2-pro")
 
-    /** 文档只收这三个时长;工具给的秒数按最近的一档发。 */
+    /** 文档只收这三个时长;Tools给的秒数按Recent的一档发。 */
     internal val SECONDS = listOf(4, 8, 12)
 
     override fun serves(baseUrl: String): Boolean {
@@ -58,7 +58,7 @@ object OpenAiVideos : VideoBackend {
         supportsAudio = false,
     )
 
-    /** 最近的一档时长;一样近取长的。 */
+    /** Recent的一档时长;一样近取长的。 */
     internal fun seconds(requested: Int): Int = SECONDS.minByOrNull { kotlin.math.abs(it - requested) * 2 - (if (it > requested) 1 else 0) }!!
 
     /** 「1080p」只对 pro 有,对应文档里的 1792x1024 / 1024x1792。 */
@@ -74,8 +74,8 @@ object OpenAiVideos : VideoBackend {
 }
 
 /**
- * 计费安全照 [ArkSeedanceModel]:提交不自动重发,断线抛 [VideoModelError.Unconfirmed];放弃时尽力 DELETE。
- * 完成后返回里带链接(部分网关给 url / video_url)且不在同一主机时直接交给调用方下载,否则带 Key 取 `/videos/{id}/content`。
+ * 计费安全照 [ArkSeedanceModel]:Submit不AutomaticResend,断线抛 [VideoModelError.Unconfirmed];Discard时尽力 DELETE。
+ * Done后Back里带链接(部分网关给 url / video_url)且不在同一主机时直接交给Calls方Download,否则带 Key 取 `/videos/{id}/content`。
  */
 class OpenAiVideosModel(
     baseUrl: String,
@@ -87,7 +87,7 @@ class OpenAiVideosModel(
     private val pollMs: Long = 5_000,
     private val timeoutMs: Long = 30 * 60_000,
     private val keySupplier: (() -> String?)? = null,
-    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带上 HTTP 状态码,用成功了报一声(见 [KeyLedger])。 */
+    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带Up HTTP Status码,用OK了报一声(见 [KeyLedger])。 */
     private val keyLedger: KeyLedger? = null,
 ) : VideoModel {
     override val name: String get() = model
@@ -100,7 +100,7 @@ class OpenAiVideosModel(
     override suspend fun generate(request: VideoRequest, onProgress: suspend (VideoJobStage) -> Unit): VideoOutput {
         if (request.prompt.isBlank()) throw VideoModelError.Unsupported("prompt is empty")
         val seconds = OpenAiVideos.seconds(request.durationSec)
-        // 任务建好之后查询、下载、取消都用提交时那把密钥:换一把去查,服务商认的不是同一个任务
+        // 任务建OK之后查询", "Download", "Cancel都用Submit时那把密钥:Use一把去查,Providers认的不是同一个任务
         val submitted = submit(request, seconds)
         val jobId = submitted.jobId
         val done = try {
@@ -119,13 +119,13 @@ class OpenAiVideosModel(
         val durationMs = seconds * 1000L
         val link = done.url?.let { absolute(it) }
         if (link != null && link.host != root.toHttpUrlOrNull()?.host) return VideoOutput(url = link.toString(), jobId = jobId, durationMs = durationMs)
-        // 同一网关的链接可能要鉴权:带 Key 自己下
+        // 同一网关的链接可能要鉴权:带 Key 自己Down
         return VideoOutput(bytes = download(link?.toString() ?: "$root/videos/$jobId/content", submitted.key), jobId = jobId, durationMs = durationMs)
     }
 
     /**
-     * 提交:密钥池里的一把被拒(429/401/403)时记账并换下一把重发;网络断开、提交结果不确定([VideoModelError.Unconfirmed])
-     * 不是密钥的事,照旧抛,不让上层当作没提交而重发。
+     * Submit:密钥池里的一把被拒(429/401/403)时记账并UseDown一把Resend;网络断开", "Submit结果不Confirm([VideoModelError.Unconfirmed])
+     * 不是密钥的事,照旧抛,不让Up层当作没Submit而Resend。
      */
     private suspend fun submit(request: VideoRequest, seconds: Int): Submitted = withKeyRotationOnFailure(::resolveKey, keyLedger) { key ->
         val size = OpenAiVideos.size(request.aspect, request.resolution)
@@ -160,7 +160,7 @@ class OpenAiVideosModel(
         Submitted(str(o, "id") ?: throw VideoModelError.BadResponse("no video id"), key.orEmpty())
     }
 
-    /** 建好的任务和建它用的那把密钥。 */
+    /** 建OK任务和建它用的那把密钥。 */
     private class Submitted(val jobId: String, val key: String)
 
     private class Done(val url: String?)

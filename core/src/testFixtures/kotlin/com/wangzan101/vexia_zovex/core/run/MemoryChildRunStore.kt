@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.core.run
 
-/** 测试用的内存版子任务记录。 */
+/** Test用的内存版子任务Records。 */
 class MemoryChildRunStore : ChildRunStore {
     private val records = linkedMapOf<String, ChildRecord>()
     @Synchronized override fun save(record: ChildRecord) { records[record.id] = record }

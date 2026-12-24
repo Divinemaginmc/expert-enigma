@@ -64,8 +64,8 @@ import kotlinx.coroutines.withContext
 import com.wangzan101.vexia_zovex.chat.ui.ChatCopy
 
 /**
- * 常用任务页。平时点一条就是用它:交给 [onUse] 开新对话、填进输入框(带空要填的先弹填空框);
- * 改、删、调顺序在右上「编辑」里,编辑时点一条是改它。
+ * Saved tasks页。平时点一条就是用它:交给 [onUse] 开New chat", "填进Input框(带空要填的先弹填空框);
+ * Change", "删", "调顺序在RightUp「Edit」里,Edit时点一条是Change它。
  */
 @Composable
 fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUse: (String) -> Unit = {}) {
@@ -96,7 +96,7 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
     )
 
     val c = VexiaZovexTheme.colors
-    // 平时点一条就用它;右上「编辑」后点一条是改它,还有删除的减号和拖动把手
+    // 平时点一条就用它;RightUp「Edit」后点一条是Change它,还有Delete的减号和拖动把手
     var editMode by rememberSaveable { mutableStateOf(false) }
     val canEdit = !unreadable && tasks.isNotEmpty()
     if (!canEdit && editMode) editMode = false
@@ -140,14 +140,14 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
                                 }
                                 val delete = { if (!reorder.busy) { deleteError = null; deleting = task } }
                                 when {
-                                    // 编辑中:左边减号删,右边把手拖
+                                    // EditMedium:Left边减号删,Right边把手拖
                                     editMode -> Row(verticalAlignment = Alignment.CenterVertically) {
                                         MinusButton(delete)
                                         Box(Modifier.weight(1f)) {
                                             ListRow(null, task.title, preview.takeIf { it != task.title }, first = first, onClick = open) { dragHandle() }
                                         }
                                     }
-                                    // 平时:点一行开新对话、填进输入框
+                                    // 平时:点一行开New chat", "填进Input框
                                     else -> ListRow(VexiaZovexIcons.Message, task.title, preview.takeIf { it != task.title }, first = first, onClick = open) {
                                         RowChevron()
                                     }
@@ -215,7 +215,7 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
 }
 
 @Composable
-internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?, onDismiss: () -> Unit, seedPrompt: String = "") {
+internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?, onDismiss: () -> Unit, seedPrompt: String = " ") {
     var title by rememberSaveable { mutableStateOf(initial?.title ?: seedPrompt.lineSequence().firstOrNull().orEmpty().take(60)) }
     var prompt by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         val text = initial?.prompt ?: seedPrompt
@@ -223,7 +223,7 @@ internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: Recomme
     }
     var fillIn by rememberSaveable { mutableStateOf(initial?.fillIn == true) }
     var addingField by rememberSaveable { mutableStateOf(false) }
-    var fieldName by rememberSaveable { mutableStateOf("") }
+    var fieldName by rememberSaveable { mutableStateOf(" ") }
     var error by remember { mutableStateOf<RecommendedTaskError?>(null) }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -303,7 +303,7 @@ internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: Recomme
                 val text = prompt.text.replaceRange(start, prompt.selection.max, token)
                 prompt = TextFieldValue(text, TextRange(start + token.length))
                 fillIn = true
-                fieldName = ""
+                fieldName = " "
                 addingField = false
                 error = null
             }, enabled = !saving && TaskTemplate.validName(fieldName.trim()), modifier = Modifier.testTag("task-field-insert")) {
@@ -315,7 +315,7 @@ internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: Recomme
 
 }
 
-/** 编辑模式里行首的删除:黑底圆里一道白横线。 */
+/** Edit模式里Line start的Delete:黑底圆里一道白横线。 */
 @Composable
 private fun MinusButton(onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -342,7 +342,7 @@ private fun recommendationError(error: RecommendedTaskError): String = when (err
     RecommendedTaskError.Unreadable -> stringResource(R.string.recommendations_unreadable)
 }
 
-/** 列表里只露一行,避免一条长提示词把整页撑开;每次要填的空写成 [名字],不露花括号。 */
+/** 列表里只露一行,避免一条长Notes词把整页撑开;Blank to fill each time写成 [Name],不露花括号。 */
 internal fun promptPreview(prompt: String): String {
     val flat = FillMarkers.plain(prompt).replace(Regex("\\s+"), " ").trim()
     val max = 60

@@ -44,7 +44,7 @@ import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 
 /**
- * 一块玻璃的全部质感参数。blur 单位 dp，tint 是罩层覆盖度 0..1，
+ * 一块玻璃的All质感参数。blur 单位 dp，tint 是罩层覆盖度 0..1，
  * refraction / dispersion / saturation / rim 留给 hero 折射（见 UpdateGlassSurface 的 shader）。
  */
 @Stable
@@ -60,29 +60,29 @@ data class GlassMaterial(
     val radius: Float = 0f,
     /** 折射的亮度增益。 */
     val brightness: Float = 1f,
-    /** 深色下折射的底色。 */
+    /** 深色Down折射的底色。 */
     val darkBackdrop: Color = Color(0xFF172C29),
 )
 
-/** 输入栏 / 底栏 / 浮钮。 */
+/** Input栏 / 底栏 / 浮钮。 */
 val GlassBarMaterial = GlassMaterial(blur = 22f, tint = 0.55f, specular = 0.35f)
 
-/** 小玻璃块、胶囊、按钮。 */
+/** Small玻璃块", "胶囊", "按钮。 */
 val GlassSurfaceMaterial = GlassMaterial(blur = 26f, tint = 0.5f, specular = 0.5f)
 
-/** 卡片 / 分组面板：更实一点，保证文字可读。 */
+/** 卡片 / 分组面板：更实一点，保证Text可读。 */
 val GlassPanelMaterial = GlassMaterial(blur = 24f, tint = 0.62f, specular = 0.4f)
 
-/** hero 面（状态卡、对话框）：真折射 + 色散。radius 16 对齐 VexiaZovexShapes.Card。 */
+/** hero 面（Status卡", "Conversations框）：真折射 + 色散。radius 16 对齐 VexiaZovexShapes.Card。 */
 val GlassHeroMaterial = GlassMaterial(
     blur = 12f, tint = 0.42f, refraction = 1.35f, dispersion = 0.18f, saturation = 1.45f, rim = 24f, specular = 0.5f,
     radius = 16f, brightness = 1.08f, darkBackdrop = Color(0xFF16161A),
 )
 
 /**
- * 一块玻璃共用的 Haze 状态。屏幕根处 `remember { HazeState() }` 后用
- * `CompositionLocalProvider(LocalGlassHaze provides it)` 提供，背景内容加 `.hazeSource(it)`；
- * [VexiaZovexGlass] 自动就近取它，不用每个玻璃面都传 backdrop。
+ * 一块玻璃共用的 Haze Status。屏幕根处 `remember { HazeState() }` 后用
+ * `CompositionLocalProvider(LocalGlassHaze provides it)` 提供，背景Content加 `.hazeSource(it)`；
+ * [VexiaZovexGlass] Automatic就近取它，None每个玻璃面都传 backdrop。
  */
 val LocalGlassHaze = staticCompositionLocalOf<HazeState?> { null }
 
@@ -93,11 +93,11 @@ val LocalGlassHaze = staticCompositionLocalOf<HazeState?> { null }
 val LocalGlassBackdrop = staticCompositionLocalOf<GlassBackdrop?> { null }
 
 /**
- * 统一的玻璃面：Haze 背景模糊 + 罩层 + 镜面高光边 + 顶部辉光 + 悬浮阴影 + 按压回弹。
- * [haze] 显式传哪块玻璃源；不传就用 [LocalGlassHaze]（主题根提供、PageBackground 记源）。
- * 两者都没有（或系统 < Android 12，Haze 自动退回）时退回实色底，永不出白盒。
+ * 统一的玻璃面：Haze 背景Blur + 罩层 + 镜面High光边 + 顶部辉光 + 悬浮阴影 + 按压回弹。
+ * [haze] 显式传哪块玻璃源；不传就用 [LocalGlassHaze]（主题根提供", "PageBackground 记源）。
+ * 两者都None（or系统 < Android 12，Haze Automatic退回）时退回实色底，永不出白盒。
  * [backdrop] 显式传折射背景；不传就用 [LocalGlassBackdrop]。[material.refraction] > 0 且
- * 有背景、系统 ≥ Android 13 时用真折射 + 色散，否则退回模糊。
+ * 有背景", "系统 ≥ Android 13 时用真折射 + 色散，否则退回Blur。
  */
 @Composable
 fun VexiaZovexGlass(
@@ -138,7 +138,7 @@ fun VexiaZovexGlass(
 }
 
 /**
- * 玻璃的视觉层：裁剪 + 模糊（或实色底）+ 顶部辉光 + 镜面高光边。
+ * 玻璃的视觉层：裁剪 + Blur（or实色底）+ 顶部辉光 + 镜面High光边。
  * [VexiaZovexGlass] 和 [cardSurface] 共用，保证整 app 玻璃出自同一台引擎。
  */
 internal fun Modifier.glassSurface(haze: HazeState?, c: VexiaZovexColors, material: GlassMaterial, shape: Shape): Modifier = composed {
@@ -169,7 +169,7 @@ internal fun Modifier.glassSurface(haze: HazeState?, c: VexiaZovexColors, materi
 }
 
 /**
- * hero 面的真折射：把 [GlassBackdrop] 记下的背景用 RuntimeShader 折射 + 色散（Android 13+），
+ * hero 面的真折射：把 [GlassBackdrop] Remember的背景用 RuntimeShader 折射 + 色散（Android 13+），
  * 再盖罩层和顶部辉光。结构对齐 UpdateGlassSurface。
  */
 @Composable
@@ -242,7 +242,7 @@ private fun refractedEffect(
     ).asComposeRenderEffect()
 }
 
-/** 浅色玻璃的描边:一圈均匀的浅灰细线,在白底上给玻璃分界;本体保持白。 */
+/** 浅色玻璃的描边:一圈均匀的浅灰细线,在白底Up给玻璃分界;本体保持白。 */
 private fun lightEdgeBrush(): Brush = SolidColor(Color.Black.copy(alpha = 0.12f))
 
 private fun darkEdgeBrush(): Brush = Brush.linearGradient(

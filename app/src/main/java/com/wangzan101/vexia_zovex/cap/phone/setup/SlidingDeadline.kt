@@ -4,8 +4,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * 能往后推的时限:从最后一次 [extend] 起算 [lengthMs]。[PairingCoordinator] 用它定看着配对多久,
- * 用户每次回到配对这件事上(点「去无线调试」、从停在配对一步的引导页离开)都从那时重新算。
+ * 能往后推的时限:从Last一次 [extend] 起算 [lengthMs]。[PairingCoordinator] 用它定看着Pairing多久,
+ * User每次回到Pairing这件事Up(点「Open Wireless debugging」", "从停在Pairing一步的Steer页Leave)都从那时重New算。
  */
 internal class SlidingDeadline(private val lengthMs: Long, private val now: () -> Long) {
     @Volatile private var until = 0L

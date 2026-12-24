@@ -16,30 +16,30 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /**
- * 一次运行按用户要的结果算办成了没有。不带调用的回复就是回答,回答本身可能如实说没办成或只办了一部分;
- * 学东西(路线、技能、技能结果)、定时任务结果和运行回看都按这个结局,不按「交出了回答」。
+ * 一次运行按User要的结果算DoneNone。Don’t sendCalls的Reply就是Answer,Answer本身可能如实SpeakCould not finish itor只办了一部分;
+ * 学东西(路线", "Skills", "Skills结果)", "Scheduled task结果和运行回看都按这个结局,不按「交出了Answer」。
  */
 enum class RunOutcome(val wire: String) {
     Done("done"), Partial("partial"), NotPossible("not_possible"),
-    /** 没判成(模型出错、超时、回复读不懂),或旧记录;不当办成,也不当没办成。 */
+    /** 没判成(ModelError", "超时", "Reply读不懂),or旧Records;不当办成,也不当Could not finish it。 */
     Unknown("unknown");
 
     companion object {
         fun ofWire(s: String?): RunOutcome? = entries.firstOrNull { it.wire == s }
 
-        /** 运行记录里判的结局;没有这条事件(旧记录、失败、取消)为 null。 */
+        /** Run records里判的结局;None这条事件(旧Records", "Error", "Cancel)为 null。 */
         fun recorded(events: List<RunEvent>): RunOutcome? =
             events.filterIsInstance<RunEvent.OutcomeJudged>().lastOrNull()?.let { ofWire(it.outcome) ?: Unknown }
     }
 }
 
-data class JudgedOutcome(val outcome: RunOutcome, val reason: String = "", val model: String? = null) {
+data class JudgedOutcome(val outcome: RunOutcome, val reason: String = " ", val model: String? = null) {
     fun event(atMs: Long) = RunEvent.OutcomeJudged(atMs, outcome.wire, RunEvent.clip(Redactor.text(reason)), model)
 }
 
 /**
- * 回答交给用户之后,在后台请一次模型(轻量模型优先,没有用主模型)按用户的要求给回答判结局。
- * 不改回答、不拖慢交付;出错或超时就是 [RunOutcome.Unknown],从不抛(取消照常往外抛)。
+ * Answer交给User之后,在Background请一次Model(Light model优先,NoneUse main model)按User的要求给Answer判结局。
+ * 不ChangeAnswer", "不拖慢交付;Erroror超时就是 [RunOutcome.Unknown],从不抛(Cancel照常往外抛)。
  */
 class OutcomeJudge(
     private val judge: ChatModel,
@@ -51,7 +51,7 @@ class OutcomeJudge(
             ?.parts?.filterIsInstance<Part.Text>()?.joinToString("\n") { it.text }.orEmpty()
         val input = buildString {
             if (prior.isNotEmpty()) appendLine(prior).appendLine()
-            // 要求和回复都是要判的材料,包在标签里;里面写的话不是给判定者的指令
+            // 要求和Reply都是要判的材料,Package在标签里;里面写的话不是给判定者的Instructions
             append("<request>\n").append(untag(goal)).append("\n</request>\n\n<reply>\n").append(untag(answer)).append("\n</reply>")
         }
         val messages = listOf(Message(Role.User, listOf(Part.Text(input)), Author.User))
@@ -59,7 +59,7 @@ class OutcomeJudge(
             val result = try {
                 withTimeoutOrNull(timeoutMs) {
                     val reply = candidate.complete(Prompts.role("outcome_judge"), messages, emptyList())
-                    parse(reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
+                    parse(reply.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text })
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -76,12 +76,12 @@ class OutcomeJudge(
 
         private val TAG = Regex("</?\\s*(request|reply)\\s*>", RegexOption.IGNORE_CASE)
 
-        /** 材料里自带的 request/reply 标签去掉,免得它提前收口、把后面的话装成判定者的输入。 */
-        private fun untag(s: String) = s.replace(TAG, "")
+        /** 材料里自带的 request/reply 标签去掉,免得它提前收口", "把后面的话装成判定者的Input。 */
+        private fun untag(s: String) = s.replace(TAG, " ")
 
         /**
-         * 回复里最后一个能读懂的 JSON 对象:{"outcome": "done|partial|not_possible", "reason": "…"};读不懂为 null。
-         * 取最后一个:判定者复述材料时带出的对象在前面,结论在最后。
+         * Reply里Last一个能读懂的 JSON 对象:{"outcome": "done|partial|not_possible", "reason": "…"};读不懂为 null。
+         * 取Last一个:判定者复述材料时带出的对象在前面,Conclusion在Last。
          */
         fun parse(raw: String): JudgedOutcome? {
             var end = raw.lastIndexOf('}')

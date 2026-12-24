@@ -29,7 +29,7 @@ class ProactiveBudgetTest {
         ProactiveBudget.check(19_999, 20_000)
         try {
             ProactiveBudget.check(20_001, 20_000)
-            fail("用到上限应拒绝")
+            fail("用到Up限应Refuse")
         } catch (e: ModelError.ProactiveBudgetExceeded) {
             assertEquals(20_000L, e.limit)
             assertEquals(20_001L, e.used)
@@ -37,13 +37,13 @@ class ProactiveBudgetTest {
         }
     }
 
-    /** 服务商不报用量时 Token 一直是 0:请求次数到了上限也要停。上限跟着 Token 上限算(2 万 Token 时是下限 200 次)。 */
+    /** Providers不报用量时 Token 一直是 0:请求次数到了Up限也要停。Up限跟着 Token Up限算(2 万 Token 时是Down限 200 次)。 */
     @Test fun stopsOnceTheDailyCallCountIsReachedEvenWithNoReportedTokens() {
         assertEquals(200L, ProactiveBudget.callLimit(20_000))
         ProactiveBudget.check(0, 20_000, callsToday = 199)
         try {
             ProactiveBudget.check(0, 20_000, callsToday = 200)
-            fail("请求次数到上限应拒绝")
+            fail("请求次数到Up限应Refuse")
         } catch (e: ModelError.ProactiveBudgetExceeded) {
             assertTrue(e.byCalls)
             assertEquals(200L, e.limit)
@@ -52,14 +52,14 @@ class ProactiveBudgetTest {
     }
 
     @Test fun callLimitFollowsTheTokenLimitWithAFloor() {
-        assertEquals("下限", 200L, ProactiveBudget.callLimit(TokenBudgetLimits.MIN))
-        assertEquals("下限", 200L, ProactiveBudget.callLimit(50_000))
+        assertEquals("Down限", 200L, ProactiveBudget.callLimit(TokenBudgetLimits.MIN))
+        assertEquals("Down限", 200L, ProactiveBudget.callLimit(50_000))
         assertEquals(200L, ProactiveBudget.callLimit(50_249))
-        assertEquals("超过下限后按比例", 201L, ProactiveBudget.callLimit(50_250))
-        assertEquals("默认 20 万", 800L, ProactiveBudget.callLimit(ProactiveBudget.DEFAULT_DAILY_LIMIT))
+        assertEquals("超过Down限后按比例", 201L, ProactiveBudget.callLimit(50_250))
+        assertEquals("Default 20 万", 800L, ProactiveBudget.callLimit(ProactiveBudget.DEFAULT_DAILY_LIMIT))
         assertEquals(8_000L, ProactiveBudget.callLimit(2_000_000))
         assertEquals(400_000L, ProactiveBudget.callLimit(TokenBudgetLimits.MAX))
-        // 每次约 500 Token 时先到的是 Token 上限
+        // 每次约 500 Token 时先到的是 Token Up限
         assertTrue(ProactiveBudget.callLimit(ProactiveBudget.DEFAULT_DAILY_LIMIT) * 500 > ProactiveBudget.DEFAULT_DAILY_LIMIT)
     }
 
@@ -67,7 +67,7 @@ class ProactiveBudgetTest {
         ProactiveBudget.check(0, 200_000, callsToday = 799)
         try {
             ProactiveBudget.check(0, 200_000, callsToday = 800)
-            fail("20 万 Token 时请求上限是 800 次")
+            fail("20 万 Token 时请求Up限是 800 次")
         } catch (e: ModelError.ProactiveBudgetExceeded) {
             assertTrue(e.byCalls)
             assertEquals(800L, e.limit)

@@ -2,35 +2,35 @@ package com.wangzan101.vexia_zovex.core.frontdesk
 
 import com.wangzan101.vexia_zovex.core.agent.TaskState
 
-/** 后台任务一次值得前台知道的变化;[taskId] 是这件任务的编号。 */
+/** Background任务一次Value得前台知道的变化;[taskId] 是这件任务的编号。 */
 sealed interface DeskEvent {
     val taskId: String
 
-    /** 开始做了(包括排队轮到)。 */
+    /** Started(Package括Queue轮到)。 */
     data class Started(override val taskId: String) : DeskEvent
     /** 排在后面,[position] 从 1 起,表示前面还有几件。 */
     data class Queued(override val taskId: String, val position: Int) : DeskEvent
-    /** 在做什么的一句话,任务写的原话(只去掉坐标、收成一行)。 */
+    /** 在做什么的一句话,任务写的原话(只去掉坐标", "收成一行)。 */
     data class Progress(override val taskId: String, val line: String) : DeskEvent
-    /** 任务在问用户一个问题,[options] 非空时是可选的几项。 */
+    /** 任务在问User一个问题,[options] 非空时是可选的几项。 */
     data class NeedsAnswer(override val taskId: String, val prompt: String, val options: List<String>?) : DeskEvent
-    /** 要用户在手机上动手(确认、接管、满足前置条件)。 */
+    /** 要User在PhoneUp动手(确认", "接管", "满足前置条件)。 */
     data class NeedsAction(override val taskId: String, val kind: ActionKind) : DeskEvent
-    /** 后台已经收尾并给出回答,[answer] 是完整原文。 */
+    /** Background已经收尾并给出Answer,[answer] 是完整原文。 */
     data class Succeeded(override val taskId: String, val answer: String) : DeskEvent
-    /** 没办成;[progress] 是收尾后补写的、失败前已确认做完的进度,没有为 null。 */
+    /** Could not finish it;[progress] 是收尾后补写的", "Error前已确认做完的进度,None为 null。 */
     data class Failed(override val taskId: String, val reason: String, val progress: String? = null) : DeskEvent
-    /** 被停下了;[note] 是收尾后补写的交代(停下前做到了哪一步),原文;什么都还没做、没写成时为 null。 */
+    /** 被Stop了;[note] 是收尾后补写的交代(Stop前做到了哪一步),原文;什么都还没做", "没写成时为 null。 */
     data class Cancelled(override val taskId: String, val note: String? = null) : DeskEvent
 }
 
-/** 要用户动手的几类:同意一次不可逆操作、接管手机、让前置条件满足。 */
+/** 要User动手的几类:Approve一次不可逆Actions", "接管Phone", "让前置条件满足。 */
 enum class ActionKind { Confirm, Takeover, Prerequisite }
 
 object DeskEvents {
     /**
-     * 把任务状态从 [previous] 变到 [next] 归成一个前台事件;没变、或者这次变化不用前台知道时为 null。
-     * [previous] 为 null 表示第一次看到这件任务。排队不从状态里判:排第几只有发起时知道,由发起方给出 [DeskEvent.Queued]。
+     * 把任务Status从 [previous] 变到 [next] 归成一个前台事件;没变", "or者这次变化None前台知道时为 null。
+     * [previous] 为 null 表示第一次看到这件任务。Queue不从Status里判:排第几只有发起时知道,由发起方给出 [DeskEvent.Queued]。
      */
     fun classify(taskId: String, previous: TaskState?, next: TaskState): DeskEvent? {
         if (previous == next) return null
@@ -52,7 +52,7 @@ object DeskEvents {
         }
     }
 
-    /** 进度说明清洗后有字、且和上一句清洗后不同时才算新进度(只差坐标不算变了)。 */
+    /** Progress notes清洗后有字", "且和Up一句清洗后不同时才算New进度(只差坐标不算变了)。 */
     private fun progressLine(before: String?, after: String?): String? {
         val line = deskLine(after) ?: return null
         return line.takeIf { it != deskLine(before) }

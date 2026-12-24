@@ -29,18 +29,18 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 
 /**
- * 小应用页面与原生之间的桥（设计稿 §8.3），页面里叫 `VexiaZovexBridge`。线上约定见组件库 `vexia_zovex-ui.js` 顶上的注释：
+ * Mini apps页面与原生之间的桥（设计稿 §8.3），页面里叫 `VexiaZovexBridge`。线Up约定见组件库 `vexia_zovex-ui.js` 顶Up的注释：
  * 页面调 `VexiaZovexBridge.call(id, method, argsJson)`，这里在 [scope] 里办完后经 [post] 执行 `window.__vexia_zovexReply(id, json)`。
  *
- * - run：来源固定 `user`，ask_vexia_zovex 允许（端口按清单的 uses 放行：没声明 task 回 not_declared）；
- *   调用算页面发起的（[page]）：ask_vexia_zovex 要用户刚点过这个页面（不然 needs_gesture），ai 同一个小应用同时只跑一个（不然 busy）
- * - query：只读 SQL，最多 1,000 行（不是给模型的 50 行），值原样（money 是分）
- * - undo：按撤销编号，或按行（插入这一行的那一批）；来源 `user`
- * - schema：[scriptsAvailable] 为假（这台手机没有沙箱）时脚本动作带 `"unavailable": "no_sandbox"`，组件据此把按钮置灰（设计稿 §7.5）
- * - toast、share、openFile、pickFile：交给界面一侧 [ui]；没有（试跑、单测）时回 unsupported
+ * - run：Source固定 `user`，ask_vexia_zovex Allow（Port按清单的 uses 放行：没声明 task 回 not_declared）；
+ *   Calls算页面发起的（[page]）：ask_vexia_zovex 要User刚点过这个页面（不然 needs_gesture），ai 同一个Mini apps同时只跑一个（不然 busy）
+ * - query：Read only SQL，最多 1,000 行（不是给Model的 50 行），Value原样（money 是分）
+ * - undo：按Undo编号，or按行（Insert这一行的那一批）；Source `user`
+ * - schema：[scriptsAvailable] 为假（Not on this phoneSandbox）时Script动作带 `"unavailable": "no_sandbox"`，组件据此把按钮置灰（设计稿 §7.5）
+ * - toast", "share", "openFile", "pickFile：交给界面一侧 [ui]；None（试跑", "单测）时回 unsupported
  *
- * 只有注解来自 Android：在 JVM 单测里能直接跑。[scope] 决定在哪个线程办（界面给 IO 线程），[post] 自己回主线程。
- * [page] 是原生记下的「用户刚点过这个页面」（见 [PageTouch]）；不给就当从没点过。
+ * 只有注解From Android：在 JVM 单测里能直接跑。[scope] 决定在哪个线程办（界面给 IO 线程），[post] 自己回主线程。
+ * [page] 是原生Remember的「User刚点过这个页面」（见 [PageTouch]）；不给就当从没点过。
  */
 class MiniAppBridge(
     private val appId: String,
@@ -51,18 +51,18 @@ class MiniAppBridge(
     private val scriptsAvailable: () -> Boolean = { true },
     private val page: PageCaller = PageCaller { false },
 ) {
-    /** 要界面办的几件事。路径都是 data/files 下的相对路径，已检查过不出界。 */
+    /** 要界面办的几件事。路径都是 data/files Down的相对路径，Checked过不出界。 */
     interface Ui {
         suspend fun toast(text: String)
         suspend fun shareText(text: String)
         suspend fun shareFile(path: String)
-        /** 打开 data/files/ 下的文件；[asText] 为真时只当纯文字给人看（网页、SVG 这类会跑东西的内容）。 */
+        /** Open data/files/ Down的Files；[asText] 为真时只当纯Text给人看（Web", "SVG 这类会跑东西的Content）。 */
         suspend fun openFile(path: String, asText: Boolean)
 
-        /** 文件开头最多 [ACTIVE_SNIFF] 个字节，用来认出没有扩展名的网页、SVG。 */
+        /** Files开头最多 [ACTIVE_SNIFF] 个字节，用来认出NoneExtensions名的Web", "SVG。 */
         suspend fun head(path: String): ByteArray
 
-        /** 让用户选一个文件，存进 data/files/ 后返回相对路径；取消了为 null。 */
+        /** 让UserChooseFiles，存进 data/files/ 后Back相对路径；Cancel了为 null。 */
         suspend fun pickFile(accept: String?): String?
     }
 
@@ -84,8 +84,8 @@ class MiniAppBridge(
     }
 
     /**
-     * 这个小应用的数据版本变了（不算开始时的那一次）就通知页面重查。
-     * 冷启动后 changes 里还没有它的键（第一次 bump 才有），没有键当 0：第一次 bump 是 0→1 的变化，照样通知。
+     * 这个Mini apps的DataVersions变了（不算From时的那一次）就Notifications页面重查。
+     * 冷启动后 changes 里None yet它的键（第一次 bump 才有），None键当 0：第一次 bump 是 0→1 的变化，照样Notifications。
      */
     fun watch(changes: Flow<Map<String, Long>>): Job = scope.launch {
         changes.map { it[appId] ?: 0L }.distinctUntilChanged().drop(1).collect { post(CHANGED) }
@@ -121,7 +121,7 @@ class MiniAppBridge(
             }
         }
         "schema" -> {
-            val text = port.file(appId, "app.json") ?: throw BridgeError("no_app", "no mini app \"$appId\"")
+            val text = port.file(appId, "app.json") ?: throw BridgeError("no_app", "no mini app \"$appId\" ")
             schema(parseManifest(text).getOrElse { throw BridgeError("failed", it.message ?: "bad app.json") }, scriptsAvailable())
         }
         "undo" -> {
@@ -131,7 +131,7 @@ class MiniAppBridge(
             val b = when {
                 batch != null -> batch
                 table != null && row != null -> port.batchOf(appId, table, row) ?: run {
-                    if (port.file(appId, "app.json") == null) throw BridgeError("no_app", "no mini app \"$appId\"")
+                    if (port.file(appId, "app.json") == null) throw BridgeError("no_app", "no mini app \"$appId\" ")
                     throw BridgeError("no_batch", "no insert of $table #$row in the change log (it keeps 30 days)")
                 }
                 else -> bad("undo needs {\"batch\"} or {\"table\", \"row\"}")
@@ -153,7 +153,7 @@ class MiniAppBridge(
             ui().openFile(p, asText = activeContent(p, ui().head(p)))
         }
         "pickFile" -> ui().pickFile(args.string("accept"))?.let(::JsonPrimitive) ?: JsonNull
-        else -> throw BridgeError("unknown_method", "no method \"$method\"")
+        else -> throw BridgeError("unknown_method", "no method \"$method\" ")
     }
 
     private fun ui(): Ui = ui ?: throw BridgeError("unsupported", "not available here")
@@ -174,7 +174,7 @@ class MiniAppBridge(
 
     private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-    /** 写入、撤销的结果；拒绝变成错误。 */
+    /** 写入", "Undo的结果；Refuse变成错误。 */
     private fun value(r: ActionResult): JsonElement = when (r) {
         is ActionResult.Wrote -> buildJsonObject {
             put("batch", r.batch)
@@ -192,16 +192,16 @@ class MiniAppBridge(
     companion object {
         private const val SOURCE = "user"
 
-        /** 认内容时看文件开头多少字节。 */
+        /** 认Content时看Files开头多少字节。 */
         const val ACTIVE_SNIFF = 512
 
-        /** 浏览器、查看器会当网页或脚本跑的扩展名。 */
+        /** Browser", "View器会当WeborScript跑的Extensions名。 */
         private val ACTIVE_EXT = setOf("html", "htm", "xhtml", "xht", "shtml", "svg", "svgz", "xml", "xsl", "xslt", "mht", "mhtml", "hta")
 
         /**
-         * data/files/ 里的文件是不是会跑东西的内容：按扩展名，或开头（去掉 BOM、空白、NUL）是 `<`。
-         * 导入的数据能带进别人放的网页、SVG（设计稿 §12.2），交给别的 App 用网页方式打开就能跑脚本、联网，
-         * 所以这类文件一律只当文字给人看。
+         * data/files/ 里的Files是不是会跑东西的Content：按Extensions名，or开头（去掉 BOM", "空白", "NUL）是 `<`。
+         * ImportedData能带进别人放的Web", "SVG（设计稿 §12.2），交给别的 App 用Web方式Open就能Run scripts", "Go online，
+         * 所以这类Files一律只当Text给人看。
          */
         internal fun activeContent(path: String, head: ByteArray): Boolean {
             val name = path.substringAfterLast('/')
@@ -214,8 +214,8 @@ class MiniAppBridge(
         internal const val CHANGED = "window.__vexia_zovexChanged && window.__vexia_zovexChanged()"
 
         /**
-         * `vexia_zovex.schema()` 给的：app.json 里的 tables 与 actions，同一个样子（省掉默认值）。试跑的假桥也用它。
-         * [scripts] 为假时每个脚本动作多一个 `"unavailable": "no_sandbox"`（和端口拒绝时的 code 一样）。
+         * `vexia_zovex.schema()` 给的：app.json 里的 tables 与 actions，同一个Look（省掉DefaultValue）。试跑的假桥也用它。
+         * [scripts] 为假时每个Script动作多一个 `"unavailable": "no_sandbox"`（和PortRefuse时的 code 一样）。
          */
         fun schema(manifest: MiniAppManifest, scripts: Boolean = true): JsonObject {
             val full = MiniAppJson.encodeToJsonElement(MiniAppManifest.serializer(), manifest).jsonObject
@@ -228,7 +228,7 @@ class MiniAppBridge(
             }
         }
 
-        /** 脚本动作在这台手机上跑不了的原因码，和 `LocalMiniAppPort` 拒绝时一样。 */
+        /** Script动作在This phoneUp跑不了的原因码，和 `LocalMiniAppPort` Refuse时一样。 */
         internal const val NO_SANDBOX = "no_sandbox"
 
         private fun ok(value: JsonElement) = buildJsonObject {

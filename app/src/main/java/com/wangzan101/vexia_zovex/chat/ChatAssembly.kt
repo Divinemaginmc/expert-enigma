@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-/** 目录迁移后，系统朗读和云端朗读都只看目录里的选择，旧设置里可能没有模型。 */
+/** Directory迁移后，系统Read aloud和Cloud端Read aloud都只看Directory里的Choose，旧Settings里可能NoneModel。 */
 internal fun canReadAloud(settings: VoiceSettingsState, catalog: VoiceCatalogSnapshot): Boolean {
     if (!settings.enabled) return false
     if (!catalog.legacyMigrationComplete) return settings.choice != null
@@ -41,7 +41,7 @@ internal fun canReadAloud(settings: VoiceSettingsState, catalog: VoiceCatalogSna
 }
 
 /**
- * 对话页 [ChatViewModel] 的装配:把任务中心、对话记录、语音、附件、前台(含它的 brain 和起标题)等接上。
+ * Conversations页 [ChatViewModel] 的装配:把任务Medium心", "ConversationsRecords", "Voice", "Attachments", "前台(含它的 brain 和起Title)等接Up。
  * 由 [VexiaZovexApp.chat] 建一份,跟进程走。
  */
 internal fun chatViewModel(app: VexiaZovexApp): ChatViewModel = with(app) {
@@ -62,7 +62,7 @@ internal fun chatViewModel(app: VexiaZovexApp): ChatViewModel = with(app) {
                 override fun withdrawSteer(conversationId: String, messageId: String) = taskState.run(conversationId)?.withdrawSteer(messageId) ?: false
                 override fun show(conversationId: String) = taskState.show(conversationId)
 
-                // 按下那一刻就换成该对话任务的编号:之后切了对话、或那个任务换了,动作也不会落到别的任务上
+                // 按Down那一刻就Use成该Conversations任务的编号:之后切了Conversations", "or那个任务Use了,动作也不会落到别的任务Up
                 private fun key(conversationId: String) = taskState.run(conversationId)?.key
                 override fun cancelIn(conversationId: String) { key(conversationId)?.let { TaskService.cancel(app, it) } }
                 override fun resumeIn(conversationId: String) { key(conversationId)?.let { TaskService.resume(app, it) } }
@@ -78,24 +78,24 @@ internal fun chatViewModel(app: VexiaZovexApp): ChatViewModel = with(app) {
             },
             conversations,
             mainModels = com.wangzan101.vexia_zovex.chat.ui.ProviderMainModelCatalog(providers),
-            // 通话里在等主人回话时,这个对话里的下一句就是回话
+            // 通话里在等主人回话时,这个Conversations里的Down一句就是回话
             ownerAnswer = { id, text -> ownerQuestions.answerIn(id, text) },
             followUps = followUpQueue.changes,
             appLabel = { ConfirmationNotifier.appLabel(app, it) },
-            // 虚拟屏上打开过 App,或在用内置浏览器:画中画才有画面可看(只建了空屏的不算)
+            // Virtual displayUpOpen过 App,orIn useBuilt-in browser:画Medium画才有画面可看(只建了空屏的不算)
             screenOpen = tasks.previewOpen
                 .stateIn(appScope, SharingStarted.Eagerly, tasks.agentAppShown.value || tasks.webScreenOpen.value),
             endedRunId = taskState.endedRunId,
-            // 按对话取它自己的任务,不用服务对外那一份(并行时那是显示中的别的任务)
+            // 按Conversations取它自己的任务,NoneServer对外那一份(并行时那是ShowMedium的别的任务)
             liveRunId = { taskState.run(it)?.runId?.value },
             endedRunIds = taskState.endedRunIds,
             shownTask = taskState.shownTask,
             activeConversations = taskState.activeConversations,
-            // 给人看的那句(见 TaskRun.shownGoal):数据来源的 Run 显示它的名字,条件检查显示条件原文,别的显示 goal
+            // 给人看的那句(见 TaskRun.shownGoal):Data source的 Run Show它的Name,条件检查Show条件原文,别的Show goal
             runGoal = { taskState.run(it)?.shownGoal },
             runState = { taskState.run(it)?.state },
             runStage = { taskState.run(it)?.takeoverStage },
-            // 在跑的那次按任务自己记着的来源(运行记录的小结隔几步才写一次);已结束的读运行记录
+            // 在跑的那次按任务自己记着的Source(Run records的Small结隔几步才写一次);已Until的读Run records
             runOrigin = { id ->
                 taskState.runs.value.firstOrNull { it.runId.value == id }?.provenance?.origin
                     ?.takeIf { it != com.wangzan101.vexia_zovex.core.run.RunOrigin.Ui }?.name?.lowercase()
@@ -104,7 +104,7 @@ internal fun chatViewModel(app: VexiaZovexApp): ChatViewModel = with(app) {
             runNotes = memory.notes,
             learning = AppLearningActions(app, memory),
             memoryItems = memory.items(),
-            // 附件进对话的工作区,不需要运行环境已准备好:设备支持就给附件按钮
+            // Attachments进Chat workspaces,不需要Runtime已准备OK:DeviceSupported就给Attachments按钮
             sandboxReady = SandboxState.get(app).status.map { it !is SandboxStatus.Unsupported }
                 .stateIn(appScope, SharingStarted.Eagerly, SandboxState.get(app).status.value !is SandboxStatus.Unsupported),
             sharedFiles = taskState.sharedFiles,
@@ -131,7 +131,7 @@ internal fun chatViewModel(app: VexiaZovexApp): ChatViewModel = with(app) {
             keptPage = pageKeeper.page,
             closeKept = { pageKeeper.close(com.wangzan101.vexia_zovex.core.cap.web.KeptPageClose.User) },
             branchWorkspace = AndroidBranchWorkspace(app),
-            // 标题后面加当前界面语言的「分支」后缀;源标题太长时先截短,后缀留着
+            // Title后面加Current界面Language的「分支」后缀;源Title太长时先截短,后缀留着
             branchTitle = { base -> ChatCopy.branchTitle(base, tr(R.string.chat_branch_title_suffix)) },
             sharedDrafts = sharedDrafts,
             sharedDraftUri = { attachment ->
@@ -161,13 +161,13 @@ internal fun chatViewModel(app: VexiaZovexApp): ChatViewModel = with(app) {
                 projectDeleter.delete(pid)
             },
             workspaceResolver = workspaceResolver,
-            // 聊天走前台:和通话共用这条会话的前台与账本;没配思考模型时为 null,发出去会引导去设置
+            // Chat走前台:和通话共用这条会话的前台与账本;没配思考Model时为 null,Send去会SteerSet up
             desk = com.wangzan101.vexia_zovex.chat.ui.DeskChatDeps(
                 desk = { id -> desks.desk(id) },
                 executor = { id, words -> desks.executor(id, words) },
                 brain = { id, mainOverride -> com.wangzan101.vexia_zovex.frontdesk.textDeskBrain(app, id, mainOverride) },
                 title = { id, first -> com.wangzan101.vexia_zovex.frontdesk.titleDeskConversation(app, id, first) },
-                // 和外部入口共用:同一段对话一个回话队列
+                // 和外部入口共用:同一段Conversations一个回话队列
                 turns = deskTurns,
             ),
         )

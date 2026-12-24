@@ -8,38 +8,38 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.UiElement
 import com.wangzan101.vexia_zovex.core.screen.uistate.WebInfo
 import com.wangzan101.vexia_zovex.core.screen.uistate.PageDialog
 
-/** 假网页端口:记录调用,结果可按测试改。读屏编号 w<tab>-<n>,和手机的永不相同。 */
+/** 假WebPort:RecordsCalls,结果可按TestChange。Reading the screen编号 w<tab>-<n>,和Phone的永不相同。 */
 class FakeWebPort : WebPort {
     val calls = mutableListOf<String>()
     var url = "https://shop.example.com/cart"
     var title = "购物车"
     var tabId = "t1"
-    /** 当前标签的版本(siteMode 的回答)。 */
+    /** Current标签的Versions(siteMode 的Answer)。 */
     var mode: String? = "desktop"
     override suspend fun siteMode(): String? = mode
     var elements: List<UiElement> = listOf(
-        UiElement("@e1", "button", "搜索", 540, 120, listOf(0, 0, 999, 100), "#go", true, false, false),
-        UiElement("@e2", "file", "选择文件", 540, 600, listOf(0, 200, 999, 300), "#pick", true, false, false),
+        UiElement("@e1", "button", "Search", 540, 120, listOf(0, 0, 999, 100), "#go", true, false, false),
+        UiElement("@e2", "file", "Select files", 540, 600, listOf(0, 200, 999, 300), "#pick", true, false, false),
     )
     var result: ActionResult = ActionResult.Ok(changed = true)
     var externalLink: ExternalLink? = null
     var crash = false
-    var page = PageText(url, title, "正文", listOf("下一页" to "https://shop.example.com/2"), emptyList(), false, null)
+    var page = PageText(url, title, "正文", listOf("Down一页" to "https://shop.example.com/2"), emptyList(), false, null)
     var eval: EvalJs = EvalJs.Ok("42", false)
-    var tabList = listOf(TabInfo("t1", url, title, true), TabInfo("t2", "https://example.org/", "其他", false))
+    var tabList = listOf(TabInfo("t1", url, title, true), TabInfo("t2", "https://example.org/", "Other", false))
     var downloadList = listOf(DownloadInfo("/workspace/downloads/a.pdf", 1234, "application/pdf", "done", null))
     var reads = 0
     var check: ScreenCheck? = null
-    /** 当前标签正交给用户:读页、执行脚本、打开网址、切换标签都报 handed_over。 */
+    /** Current标签正交给User:读页", "执行Script", "Open URL", "切Use标签都报 handed_over。 */
     var handedOver = false
     var downloadsAvailable = true
-    /** null:不支持切换手机版/桌面版(用接口的默认实现)。 */
+    /** null:Not supported切UseMobile/桌面版(用API type的Default实现)。 */
     var siteModeHost: String? = null
-    /** 有没有 DevTools:没有时网络记录与等网络空闲报不可用。 */
+    /** 有None DevTools:None时网络Records与等网络空闲报Unavailable。 */
     var devtools = false
     var captured: List<CapturedResponse> = emptyList()
     var waitOutcome = WaitOutcome(true, 120, url)
-    /** 页面弹出、等回话的弹框;读屏里带上。 */
+    /** 页面弹出", "等回话的弹框;Reading the screen里带Up。 */
     var dialog: PageDialog? = null
     override suspend fun answerDialog(accept: Boolean, text: String?): ActionResult {
         if (dialog == null) return ActionResult.Failed(NO_DIALOG)
@@ -47,16 +47,16 @@ class FakeWebPort : WebPort {
         dialog = null
         return result
     }
-    /** 停留时轻轻滚一下的回答:false 表示这会儿不便滚。 */
+    /** 停留时轻轻滚一Down的Answer:false 表示这会儿不便滚。 */
     var idleOk = true
-    /** 轻轻滚一下时页面的变化(测试按需换掉元素)。 */
+    /** 轻轻滚一Down时页面的变化(Test按需Use掉元素)。 */
     var onIdle: () -> Unit = {}
     override suspend fun idleScroll(fraction: Double): Boolean { calls += "idle $fraction"; if (idleOk) onIdle(); return idleOk }
     override suspend fun doubleTapRef(ref: String, snapshotId: String): ActionResult { calls += "doubleTapRef $ref $snapshotId"; return result }
 
     private fun read() = ScreenSnapshot("w$tabId-${++reads}", null, elements, 1080, 2400, web = WebInfo(url, title, tabId, 200, dialog = dialog))
     override suspend fun snapshot() = read().also { calls += "snapshot" }
-    // 和真实端口一样:看一眼不登记编号,不算一次读屏
+    // 和真实Port一样:看一眼不登记编号,不算一次Reading the screen
     override suspend fun peek() = ScreenSnapshot("w$tabId-peek", null, elements, 1080, 2400, web = WebInfo(url, title, tabId, 200, dialog = dialog))
     override suspend fun screenshotPng(): ByteArray? = null
     override suspend fun tapRef(ref: String, snapshotId: String): ActionResult { calls += "tapRef $ref $snapshotId"; return result }
@@ -83,17 +83,17 @@ class FakeWebPort : WebPort {
     }
     override suspend fun readPage(maxChars: Int, offset: Int, scrollLazy: Boolean): PageText {
         if (handedOver) throw WebTabHandedOver(tabId)
-        calls += "readPage $maxChars $offset" + if (scrollLazy) "" else " noscroll"; return page
+        calls += "readPage $maxChars $offset" + if (scrollLazy) " " else " noscroll"; return page
     }
-    /** web_read_page 的质量信号;后台读网址时 [readUrlError] 不为空就当打不开。 */
+    /** web_read_page 的质量信号;Background读URL时 [readUrlError] 不为空就当打不开。 */
     var quality: ReadQuality? = null
     var readUrlError: String? = null
     override suspend fun read(req: PageRead): PageText {
         if (req.url == null) return readPage(req.maxChars, req.offset, req.lazy).copy(quality = quality)
-        calls += "readUrl ${req.url}" + if (req.unfold) " unfold" else ""
+        calls += "readUrl ${req.url}" + if (req.unfold) " unfold" else " "
         return page.copy(url = req.url, quality = quality, netError = readUrlError)
     }
-    /** 最近一次读脚本收到的参数(站点命令的 args)。 */
+    /** Recent一次读Script收到的参数(站点命令的 args)。 */
     var evalArgs: kotlinx.serialization.json.JsonObject? = null
     override suspend fun evaluate(script: String, timeoutMs: Long, args: kotlinx.serialization.json.JsonObject?): EvalJs {
         if (handedOver) throw WebTabHandedOver(tabId)
@@ -111,7 +111,7 @@ class FakeWebPort : WebPort {
         if (!downloadsAvailable) throw UnsupportedOperationException("downloads")
         return downloadList
     }
-    /** 最近一次 upload 收到的 snapshotId:核对稳定编号是否已换回端口那一屏。 */
+    /** Recent一次 upload 收到的 snapshotId:核对稳定编号是否已Use回Port那一屏。 */
     var uploadSnapshotId: String? = null
     override suspend fun upload(ref: String, snapshotId: String, paths: List<String>): ActionResult {
         uploadSnapshotId = snapshotId

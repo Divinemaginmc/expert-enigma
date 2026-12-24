@@ -172,12 +172,12 @@ class MainActivity : ComponentActivity() {
     private var verifiedShareUris: List<String> = emptyList()
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        // 用户选过「不再询问」时系统不再弹窗,只能去设置里打开
+        // User选过「不再询问」时系统不再弹窗,只能Set up里Open
         if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) openNotificationSettings()
         monitor.refresh()
     }
 
-    // 安卓 12 及以前套上 App 里选的语言;13 起系统自己套
+    // 安卓 12 及以前套Up App 里选的Language;13 起系统自己套
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
     }
@@ -197,7 +197,7 @@ class MainActivity : ComponentActivity() {
         shareInCurrent = savedInstanceState?.getBoolean(STATE_SHARE_IN_CURRENT, false) ?: false
         shareHandled = savedInstanceState?.getBoolean(STATE_SHARE_HANDLED, false) ?: false
         verifiedShareUris = savedInstanceState?.getStringArrayList(STATE_VERIFIED_SHARE_URIS).orEmpty()
-        // 已处理完的分享在旋转/重建时不重复触发;真正的冷启动分享或尚未完成的后台分享继续收下。
+        // Handled完的Share在旋转/重建时不重复触发;真正的冷启动Shareor尚未Done的BackgroundShareResume收Down。
         if (!shareHandled && (savedInstanceState == null || isShareIntent(intent))) {
             receiveShare(intent, inCurrentConversation = shareInCurrent)
         }
@@ -205,11 +205,11 @@ class MainActivity : ComponentActivity() {
         monitor = SystemStatusMonitor(this, PhoneServices.of(this).shellControl)
         val store = ProviderStore.get(this)
         setContent {
-            // 外观按设置来,改了当场换;系统栏图标的深浅跟着界面
+            // Appearance按Settings来,Change了当场Use;系统栏图标的深浅跟着界面
             val dark = appearanceDark()
             LaunchedEffect(dark) { systemBarsFor(dark) }
             VexiaZovexTheme(dark = dark, reduceMotion = animationsOff(this)) {
-                // 在输入框外面点一下或拖动就收起键盘,全 App 统一
+                // 在Input框外面Tappingor拖动就Collapse键盘,全 App 统一
                 KeyboardDismissArea(Modifier.fillMaxSize()) {
                     VexiaZovexRoot(
                         store, monitor, ::perform, requestedConversation, { requestedConversation = null },
@@ -219,7 +219,7 @@ class MainActivity : ComponentActivity() {
                         onSharedDraftOpened = { accepted, draft ->
                             requestedSharedDraft = null
                             shareHandled = true
-                            // 处理完后换掉 intent,避免后续旋转屏幕再次把这次分享当成新分享或重复弹失败提示。
+                            // 处理完后Use掉 intent,避免Later旋转屏幕再次把这次Share当成NewShareor重复弹ErrorNotes。
                             setIntent(Intent(this@MainActivity, MainActivity::class.java))
                             if (!accepted) {
                                 (application as VexiaZovexApp).sharedDrafts.discard(draft.attachments)
@@ -258,7 +258,7 @@ class MainActivity : ComponentActivity() {
         takeTeach(intent)
         requestedSharedDraft?.let { app.sharedDrafts.discard(it.draft.attachments) }
         requestedSharedDraft = null
-        // 界面已在后台存活时收到分享:放入当前打开的会话,而不是新建会话。
+        // 界面已在Background存活时收到Share:放入CurrentOpen的会话,而不是New conversation。
         shareInCurrent = true
         shareHandled = false
         verifiedShareUris = emptyList()
@@ -266,10 +266,10 @@ class MainActivity : ComponentActivity() {
         takeDraftText(intent)
     }
 
-    /** 别处（小应用的「问 Vexia Zovex」）要开一个新对话并预填输入框：和分享来的文字走同一条路，处理完同样换掉 intent。 */
+    /** 别处（Mini apps的「问 Vexia Zovex」）要开一个New chat并预填Input框：和Share来的Text走同一条路，处理完同样Use掉 intent。 */
     private fun takeDraftText(intent: Intent) {
         val text = intent.getStringExtra(EXTRA_DRAFT_TEXT)?.takeIf { it.isNotBlank() } ?: return
-        requestedSharedDraft = SharedDraftRequest(SharedDraft("", text), ++shareSerial, inCurrentConversation = false)
+        requestedSharedDraft = SharedDraftRequest(SharedDraft(" ", text), ++shareSerial, inCurrentConversation = false)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -292,7 +292,7 @@ class MainActivity : ComponentActivity() {
         shareJob?.cancel()
         when (content) {
             ShareContent.Rejected -> rejectShare()
-            is ShareContent.Text -> requestedSharedDraft = SharedDraftRequest(SharedDraft("", content.text), ++shareSerial, inCurrentConversation)
+            is ShareContent.Text -> requestedSharedDraft = SharedDraftRequest(SharedDraft(" ", content.text), ++shareSerial, inCurrentConversation)
             is ShareContent.Files -> {
                 val uriStrings = content.uris.map { it.toString() }
                 if (verifiedShareUris != uriStrings && content.uris.any { !shareCanRead(intent, it, content.clipUris) }) {
@@ -300,7 +300,7 @@ class MainActivity : ComponentActivity() {
                 }
                 verifiedShareUris = uriStrings
                 shareJob = lifecycleScope.launch {
-                    // 分享来的是一份技能(SKILL.md、.skill,或带 SKILL.md 的 zip):直接打开「导入技能」预览,不进对话
+                    // Share来的是一份Skills(SKILL.md", ".skill,or带 SKILL.md 的 zip):直接Open「Import skills」Preview,不进Conversations
                     if (content.uris.size == 1) {
                         val skill = withContext(Dispatchers.IO) {
                             runCatching { com.wangzan101.vexia_zovex.skills.SkillImportFlow.readUri(this@MainActivity, content.uris[0]) }.getOrNull()
@@ -330,21 +330,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // 主人亲手打开 Vexia Zovex:清掉「系统里被主动停止」的记录,按已有授权重新排上来电待命的周期检查
+        // 主人亲手Open Vexia Zovex:清掉「系统里被主动Stop」的Records,按已有Grant重New排UpIncoming待命的周期检查
         CallStandbyRecoveryJob.onOwnerOpenedApp(application as VexiaZovexApp)
         monitor.start()
-        // 每次打开都悄悄查一次新版本(两分钟内连着打开的只查一次),失败不吭声
+        // 每次Open都悄悄查一次NewVersions(两分钟内连着Open的只查一次),Error不吭声
         val app = application as VexiaZovexApp
         val check = app.updates.autoCheckInBackground()
         updateWatch = lifecycleScope.launch {
             check.join()
             app.automaticUpdates.watch(app.updates.state)
         }
-        // 电脑连接开着、服务却不在(被系统停过、从后台没能起来):界面在前台时补起来
+        // Computer connection开着", "Server却不在(被系统停过", "从Background没能起来):界面在前台时补起来
         (application as VexiaZovexApp).mcp.ensureRunning()
-        // 远程渠道的保活服务同理:Android 12+ 后台拉不起来,回到前台一并补上
+        // Remote渠道的保活Server同理:Android 12+ Background拉不起来,回到前台一并补Up
         (application as VexiaZovexApp).channels.ensureRunning()
-        // 启动时因为连着崩跳过的主动能力,用户亲手打开后补上
+        // 启动时因为连着崩Skipped的主动Capabilities,User亲手Open后补Up
         (application as VexiaZovexApp).resumeSkippedAutoStart()
     }
 
@@ -363,7 +363,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         shareJob?.cancel()
-        // 还没绑到对话的私有副本随这次接收结束清掉;已接受的草稿由 CurrentChat 恢复,不在这里删除。
+        // 还没绑到Conversations的私有副本随这次接收Until清掉;Added受的草稿由 CurrentChat Restore,不在这里Delete。
         requestedSharedDraft?.let { (application as VexiaZovexApp).sharedDrafts.discard(it.draft.attachments) }
         requestedSharedDraft = null
         if (isFinishing) {
@@ -386,8 +386,8 @@ class MainActivity : ComponentActivity() {
             Fix.OpenAttentionChannel -> openChannelSettings(TaskService.CHANNEL_ATTENTION)
             Fix.OpenResultChannel -> openChannelSettings(TaskService.CHANNEL_RESULT)
             Fix.OpenPairingChannel -> openChannelSettings(PairingNotifier.ensureChannel(this).id)
-            Fix.AddModel -> Unit // 设置页自己处理
-            // 换页由 VexiaZovexRoot 处理
+            Fix.AddModel -> Unit // Settings页自己处理
+            // Use页由 VexiaZovexRoot 处理
             Fix.OpenPhoneSetup, Fix.OpenPhoneHelper, Fix.RepairPhoneHelper -> Unit
             Fix.RetryPhoneHelper -> phone.pairing.scope.launch {
                 phone.sharedShell.reconnect()
@@ -406,7 +406,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openNotificationSettings() = open(appNotificationSettings())
 
-    /** 直接打开某个通知频道的设置页;系统没有这个页面时退回应用通知总页。 */
+    /** 直接Open某个Notifications频道的Settings页;系统None这个页面时退回ApplyNotifications总页。 */
     private fun openChannelSettings(channelId: String) {
         val channelPage = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, packageName).putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
@@ -416,7 +416,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** 依次试,第一个能打开的就用:各家设置页不一定都认同一个入口。 */
+    /** 依次试,第一个能Open的就用:各家Settings页不一定都认同一个入口。 */
     private fun openFirst(intents: List<Intent>) {
         val hit = intents.firstOrNull { it.resolveActivity(packageManager) != null } ?: intents.last()
         open(hit)
@@ -437,14 +437,14 @@ class MainActivity : ComponentActivity() {
         intent.removeExtra(EXTRA_OPEN_TEACH)
     }
 
-    /** 胶囊菜单「语音聊天」直开:信号 +1 交给界面层;读一次就摘掉,旋转不重复触发。 */
+    /** 胶囊Menu「Voice chat」直开:信号 +1 交给界面层;读一次就摘掉,旋转不重复触发。 */
     private fun takeVoiceCall(intent: Intent) {
         if (!intent.getBooleanExtra(EXTRA_OPEN_VOICE_CALL, false)) return
         voiceCallSignal++
         intent.removeExtra(EXTRA_OPEN_VOICE_CALL)
     }
 
-    /** 待命通知「去处理」直开电话页的待命检查:一次性请求,电话页打开检查页后清掉;读一次就摘掉,旋转不重复触发。 */
+    /** 待命Notifications「Fix」直开Phone页的待命检查:一次性请求,Phone页Open检查页后清掉;读一次就摘掉,旋转不重复触发。 */
     private fun takeCallStandby(intent: Intent) {
         if (!intent.getBooleanExtra(EXTRA_OPEN_CALL_STANDBY, false)) return
         requestedCallStandby = true
@@ -453,7 +453,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_OPEN_CONVERSATION = "open_conversation"
-        /** 开一个新对话，输入框里预填这段文字（不发出）。 */
+        /** 开一个New chat，Input框里预填这段Text（不Send）。 */
         const val EXTRA_DRAFT_TEXT = "draft_text"
         const val EXTRA_OPEN_CALLS = "open_calls"
         const val EXTRA_CALL_HISTORY_ID = "call_history_id"
@@ -466,14 +466,14 @@ class MainActivity : ComponentActivity() {
         private const val STATE_VERIFIED_SHARE_URIS = "verified_share_uris"
         private const val TAG = "VexiaZovexMain"
 
-        /** 主界面(聊天)此刻是否在前台可见。任务完成时据此决定要不要弹完成通知(#731)。 */
+        /** 主界面(Chat)此刻是否在前台可见。Task done时据此决定要不要弹DoneNotifications(#731)。 */
         @Volatile var foreground: Boolean = false
     }
 }
 
 /**
- * 打开网页链接(GitHub、X、说明文档等):Vexia Zovex 自带浏览器,网页一律在内置浏览器的新标签页里打开;
- * 不是网页的链接(或内置浏览器还没准备好)才交给系统。
+ * Open web page链接(GitHub", "X", "Speak明文档等):Vexia Zovex 自带Browser,Web一律在Built-in browser的NewTabs里Open;
+ * 不是Web的链接(orBuilt-in browser还没准备OK)才交给系统。
  */
 internal fun openInBrowser(context: Context, url: String) {
     val web = url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true)
@@ -481,12 +481,12 @@ internal fun openInBrowser(context: Context, url: String) {
     openInSystemBrowser(context, url)
 }
 
-/** 内置浏览器打开网页的入口,由主界面在显示时挂上。 */
+/** Built-in browserOpen web page的入口,由主界面在Show时挂Up。 */
 internal object InAppLinks {
     @Volatile var open: ((String) -> Boolean)? = null
 }
 
-/** 一定用系统浏览器打开:登录授权页要回跳 Vexia Zovex,得走系统浏览器。 */
+/** 一定用系统BrowserOpen:Sign inGrant页要回跳 Vexia Zovex,得走系统Browser。 */
 internal fun openInSystemBrowser(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
@@ -495,10 +495,10 @@ internal fun openInSystemBrowser(context: Context, url: String) {
     }
 }
 
-/** GitHub 安卓 App 的包名。 */
+/** GitHub 安卓 App 的Package名。 */
 private const val GITHUB_APP_PACKAGE = "com.github.android"
 
-/** 打开 GitHub 链接:装了 GitHub App 就跳 App(点 Star 更顺手),没装或打不开才退回内置浏览器。 */
+/** Open GitHub 链接:装了 GitHub App 就跳 App(点 Star 更顺手),没装or打不开才退回Built-in browser。 */
 internal fun openGitHub(context: Context, url: String) {
     if (context.packageManager.getLaunchIntentForPackage(GITHUB_APP_PACKAGE) != null) {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
@@ -510,13 +510,13 @@ internal fun openGitHub(context: Context, url: String) {
             context.startActivity(intent)
             return
         } catch (_: ActivityNotFoundException) {
-            // 装了但这一版认不了这个链接,退回内置浏览器
+            // 装了但这一版认不了这个链接,退回Built-in browser
         }
     }
     openInBrowser(context, url)
 }
 
-/** 依次试 [candidates],第一个 [start] 成功的就停;都不行返回 false。系统设置页各家不一定都有,靠这个退回通用页。 */
+/** 依次试 [candidates],第一个 [start] OK的就停;都不行Back false。系统Settings页各家不一定都有,靠这个退回通用页。 */
 internal fun <T> firstThatStarts(candidates: List<T>, start: (T) -> Boolean): Boolean = candidates.any(start)
 
 private data class SharedDraftRequest(
@@ -528,8 +528,8 @@ private data class SharedDraftRequest(
 )
 
 /**
- * 页面切换:对话页是根,侧栏和设置等入口把页面压进 [NavStack],返回键和页面上的返回按钮都走 [NavStack.back]。
- * 各页面只通过回调进出,不知道彼此。
+ * 页面切Use:Conversations页是根,Sidebar和Settings等入口把页面压进 [NavStack],Back键和页面Up的Back按钮都走 [NavStack.back]。
+ * 各页面只Pass回调进出,不知道彼此。
  */
 @Composable
 private fun VexiaZovexRoot(
@@ -554,31 +554,31 @@ private fun VexiaZovexRoot(
     val nav = rememberNavStack(Route.Chat)
     var filesFromDrawer by rememberSaveable { mutableStateOf(false) }
     var filesConversation by rememberSaveable { mutableStateOf<String?>(null) }
-    // 从设置页「重新配对」进来时先回到配对一步
+    // 从Settings页「Pair again」进来时先回到Pairing一步
     var setupRepair by rememberSaveable { mutableStateOf(false) }
-    // 首次上手正在走哪一步;为空时不在上手流程里。配置模型页从哪儿来就回哪儿去
+    // 首次Up手正在走哪一步;为空时不在Up手流程里。Set up a model页从哪儿来就回哪儿去
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
-    // 升级后第一次打开弹「求 Star」;点过 Star 或看过了就不再弹
+    // 升级后第一次Open弹「求 Star」;点过 Star or看过了就不再弹
     var starPrompt by remember { mutableStateOf(false) }
-    // 点「去 GitHub」后先收起弹窗,等用户回到对话页再弹最后一次
+    // 点「去 GitHub」后先Collapse弹窗,等User回到Conversations页再弹Last一次
     var starAwaitingReturn by remember { mutableStateOf(false) }
-    // 走内置浏览器:从浏览器返回对话页(导航变回 Chat)就重弹一次
+    // 走Built-in browser:从Browser返Back to chat页(导航变回 Chat)就重弹一次
     LaunchedEffect(nav.current) {
         if (starAwaitingReturn && nav.current == Route.Chat) {
             starPrompt = true
             starAwaitingReturn = false
         }
     }
-    // 跳外部 GitHub App:切回 Vexia Zovex、且已在对话页就重弹一次
+    // 跳外部 GitHub App:切回 Vexia Zovex", "且已在Conversations页就重弹一次
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         if (starAwaitingReturn && nav.current == Route.Chat) {
             starPrompt = true
             starAwaitingReturn = false
         }
     }
-    // 别处要直接打开的设置子页(手机操作、侧栏的常用任务);设置页接手后清空
+    // 别处要直接Open的Settings子页(Phone control", "Sidebar的Saved tasks);Settings页接手后Clear
     var settingsOpen by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
-    // 打开时要亮出的那一行(SettingsFocusKey);随 settingsOpen 一起交给设置页
+    // Open时要亮出的那一行(SettingsFocusKey);随 settingsOpen 一起交给Settings页
     var settingsFocus by rememberSaveable { mutableStateOf<String?>(null) }
     val onFix: (Fix) -> Unit = { fix ->
         when (fix) {
@@ -587,7 +587,7 @@ private fun VexiaZovexRoot(
                 setupRepair = fix == Fix.RepairPhoneHelper
                 nav.push(Route.PhoneSetup)
             }
-            // Shizuku 没装、没授权:去手机操作页,Shizuku 那一行就在连接方式里
+            // Shizuku 没装", "没Grant:去Phone control页,Shizuku 那一行就在Connection里
             Fix.OpenPhoneHelper -> {
                 settingsOpen = SettingsPage.PhoneOps
                 nav.push(Route.Settings)
@@ -596,7 +596,7 @@ private fun VexiaZovexRoot(
         }
     }
     var runId by rememberSaveable { mutableStateOf<String?>(null) }
-    // 「运行过程」是从通话页点开的:返回时调它把通话页亮回来;从别处打开时为 null
+    // 「How it went」是从通话页点开的:Back时调它把通话页亮回来;从别处Open时为 null
     var reportRunId by rememberSaveable { mutableStateOf<String?>(null) }
     var playbackScreenshotId by rememberSaveable { mutableStateOf<Int?>(null) }
     var sourceRunId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -607,7 +607,7 @@ private fun VexiaZovexRoot(
     val check = Prerequisites.check(status, hasMain)
     val app = context.applicationContext as VexiaZovexApp
     val personasOn = FeatureFlags.get(context).persona()
-    // 通话入口:输入栏常驻听筒按钮;信号一涨就亮出通话页(直开 extra 或按钮都行)
+    // 通话入口:Input栏常驻Listen筒按钮;信号一涨就亮出通话页(直开 extra or按钮都行)
     var localVoiceCall by remember { mutableIntStateOf(0) }
     val voiceCallScope = rememberCoroutineScope()
     val voiceCallResumed = remember { MutableStateFlow(true) }
@@ -626,7 +626,7 @@ private fun VexiaZovexRoot(
             newConversation = { app.chat.claimConversation() },
             deskParent = { ConversationStore.shared(context).availableDeskParent(it) },
             turns = { ConversationStore.shared(context).turns(it) },
-            // 通话里边说边存,从应用级作用域调过来:文件读写放到 IO 上
+            // 通话里边Speak边存,从Apply级作用域调过来:Files读写放到 IO Up
             appendTurn = { id, turn -> withContext(Dispatchers.IO) { ConversationStore.shared(context).append(id, turn) } },
             recordCall = { id, call -> withContext(Dispatchers.IO) { ConversationStore.shared(context).recordCall(id, call) } },
             attachService = { VoiceCallService.attach(context, it) },
@@ -635,13 +635,13 @@ private fun VexiaZovexRoot(
                 app.chat.openConversation(id)
                 nav.reset()
             },
-            // 运行过程压在通话页上面,返回就回到通话页
+            // How it went压在通话页Up面,Back就回到通话页
             openRun = { id ->
                 runId = id
                 nav.push(Route.Run)
             },
             calls = { ConversationStore.shared(context).observeCalls(it) },
-            // 通话记录里点一条:到聊天里那一通开头(通话接着通,顶上有「通话中」那条)
+            // 通话Records里点一条:到Chat里那一通开头(通话接着通,顶Up有「On a call」那条)
             openCallRecord = { id, callId ->
                 app.chat.openConversationAt(id, com.wangzan101.vexia_zovex.chat.ui.ChatTarget.Call(callId))
                 nav.reset()
@@ -653,7 +653,7 @@ private fun VexiaZovexRoot(
         )
     }
     val voiceCall = rememberVoiceCallController(voiceCallDeps)
-    // 查到的新版本:侧栏、设置首页、关于页的红点都看它
+    // 查到的NewVersions:Sidebar", "Settings首页", "关于页的红点都看它
     val updateState by app.updates.state.collectAsState()
     val autoUpdate by app.automaticUpdates.enabled.collectAsState()
     val readyUpdate by app.automaticUpdates.ready.collectAsState()
@@ -673,14 +673,14 @@ private fun VexiaZovexRoot(
             onCallsOpened()
         }
     }
-    // 只负责把电话页摆到最上面;请求留到电话页真的打开检查页时才清(onCallStandbyOpened)
+    // 只负责把Phone页摆到最Up面;请求留到Phone页真的Open检查页时才清(onCallStandbyOpened)
     LaunchedEffect(requestedCallStandby) {
         if (requestedCallStandby) {
             focusedCallHistoryId = null
             nav.bringToTop(Route.Calls)
         }
     }
-    // 求 Star:升级(版本号变大)才弹;第一次全新安装不弹,只记下当前版本
+    // 求 Star:升级(Versions号变Large)才弹;第一次全New安装不弹,只RememberCurrentVersions
     LaunchedEffect(Unit) {
         val state = StarPromptState(context)
         val current = BuildConfig.VERSION_CODE
@@ -705,7 +705,7 @@ private fun VexiaZovexRoot(
             onSharedDraftOpened(accepted, draft)
         }
     }
-    // 消费任务或内部通知入口提交的自身操作请求。
+    // 消费任务or内部Notifications入口Submit的自身Actions请求。
     suspend fun openSelfFile(file: com.wangzan101.vexia_zovex.self.SelfFileRequest) {
         if (!AttachFiles.openSent(context, file.conversationId, file.path)) {
             Toast.makeText(context, R.string.self_file_failed, Toast.LENGTH_SHORT).show()
@@ -722,7 +722,7 @@ private fun VexiaZovexRoot(
         UserBrowser.of(context).openFavorite(com.wangzan101.vexia_zovex.browser.FavoriteSite(host, loggedIn = false))
             ?.let { Toast.makeText(context, R.string.self_browser_failed, Toast.LENGTH_SHORT).show() }
     }
-    // 设置、关于、说明里的网页链接都进内置浏览器;这样打开的,退到头就回原来的页面
+    // Settings", "关于", "Speak明里的Web链接都进Built-in browser;这样Open的,退到头就回原来的页面
     var browserReturn by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
         val open: (String) -> Boolean = { url -> browserReturn = true; openSelfUrl(url, newTab = true); true }
@@ -741,7 +741,7 @@ private fun VexiaZovexRoot(
         app.selfUi.consumed(r.id)
     }
     val release = remember { Build.VERSION.RELEASE }
-    // 结果卡片上点了「看看」、或系统分享来技能文件:打开技能页
+    // 结果卡片Up点了「Take a look」", "or系统Share来SkillsFiles:OpenSkills页
     val memoryRuntime = remember { MemoryRuntime.of(context) }
     val phoneSetup = remember { PhoneServices.of(context).setupPrompt }
     val openMemory by memoryRuntime.openRequest.collectAsState()
@@ -752,7 +752,7 @@ private fun VexiaZovexRoot(
             onTeachOpened()
         }
     }
-    // 第一次打开:欢迎 → 配置模型 → 手机操作;配过模型的跳过前两步,手机操作已就绪或看过引导的跳过最后一步
+    // 第一次Open:欢迎 → Set up a model → Phone control;配过Model的Skipped前两步,Phone control is readyor看过Steer的SkippedLast一步
     val onboardingState = remember { OnboardingState(context) }
     fun onboardingInputs() = Onboarding.Inputs(
         hasMainModel = store.roles.value.hasMain,
@@ -763,7 +763,7 @@ private fun VexiaZovexRoot(
     fun goOnboarding(step: OnboardingStep?) {
         onboarding = step
         when (step) {
-            // 上手的每一步都直接放在对话页上面一层,做完回到对话页
+            // Up手的每一步都直接放在Conversations页Up面一层,做完回到Conversations页
             OnboardingStep.Welcome -> nav.show(Route.Welcome)
             OnboardingStep.Model -> nav.show(Route.ModelSetup)
             OnboardingStep.Phone -> { setupRepair = false; nav.show(Route.PhoneSetup) }
@@ -776,26 +776,26 @@ private fun VexiaZovexRoot(
         }
     }
     val phoneSetupNeed by phoneSetup.needed.collectAsState()
-    // 页面有自己的返回处理时(设置页里的子页、侧栏)由它们先接;这里只管退回上一页
+    // 页面有自己的Back处理时(Settings页里的子页", "Sidebar)由它们先接;这里只管退回Up一页
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     val back: () -> Unit = { nav.back() }
-    // 各页离开组合树时保留列表位置和输入内容:还在返回栈里的页按返回原样恢复,出栈的页丢掉、下次进来从头开始;
-    // 对话页是根页面,一直留着
+    // 各页Leave组合树时保留列表Location和InputContent:还在Back栈里的页按Back原样Restore,出栈的页丢掉", "Down次进来从头From;
+    // Conversations页是根页面,一直留着
     val screenStates = rememberPageStates(keep = { it == Route.Chat.name })
     val sidebarPage = nav.current in setOf(Route.Chat, Route.Plans, Route.Browser)
-    // 通话页不在最上面时,顶上一条「通话中 · 回到通话」;下面的页面从它下面开始
+    // 通话页不在最Up面时,顶Up一条「On a call · back to the call」;Down面的页面从它Down面From
     val liveCall = voiceCall.liveCall()
     val callBar = liveCall != null && nav.current != Route.VoiceCall
     Column(Modifier.fillMaxSize()) {
     if (callBar && liveCall != null) VoiceCallBar(liveCall) { nav.bringToTop(Route.VoiceCall) }
     Box(Modifier.weight(1f).fillMaxWidth().then(if (callBar) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
     AdaptiveWindow(navigation = sidebarPage) {
-        // 只在点击时读,放普通容器里:组合中改它不触发重组
+        // 只在Tap时读,放普通容器里:组合MediumChange它不触发重组
         val openDrawerAction = remember { arrayOf<() -> Unit>({}) }
         val movablePage = remember { movableContentOf<@Composable () -> Unit> { body -> body() } }
         val page: @Composable () -> Unit = {
             val openDrawer: () -> Unit = { openDrawerAction[0]() }
-    // 全局换页套滑动推入过渡;页内一律用 route 不用 nav.current:过渡动画期间旧页还在渲染,读实时状态会瞬间变脸
+    // 全局Use页套Swipe推入过渡;页内一律用 route None nav.current:过渡动画期间旧页还在渲染,读RealtimeStatus会瞬间变脸
     NavSlide(nav.stack, depth = { it.size }, states = screenStates, pageKey = { it.last().name }) { stack ->
     val route = stack.last()
     // 页面样式按 Route.style 统一套,各分支只画页面本身
@@ -820,12 +820,12 @@ private fun VexiaZovexRoot(
             )
         }
         Route.Chat -> {
-            // 对话页重新看得见(回到前台、从别的页面回来):补上别处存进来的轮次,接上别处开始的任务
+            // Conversations页重New看得见(回到前台", "从别的页面回来):补Up别处存进来的轮次,接Up别处From的任务
             LifecycleStartEffect(Unit) {
                 app.chat.refresh()
                 onStopOrDispose {}
             }
-            // 聊天页看得见时,前台的汇报说在对话里;离开或退到后台就交回兜底(通知)
+            // Chat页看得见时,前台的汇报Speak在Conversations里;Leaveor退到Background就交回兜底(Notifications)
             LifecycleStartEffect(route) {
                 app.chat.pageShown(route == Route.Chat)
                 onStopOrDispose { app.chat.pageShown(false) }
@@ -857,7 +857,7 @@ private fun VexiaZovexRoot(
                                 app.teach.prefill(hint)
                                 nav.push(Route.Teach)
                             },
-                            // 入口常驻:没配凭据/协议不兼容时进的是门禁页(说明 + 去配置),不静默消失
+                            // 入口常驻:没配Credentials/协议不兼容时进的是门禁页(Speak明 + Set up),不静默消失
                             onVoiceCall = { localVoiceCall++ },
                             onSkydive = { nav.push(Route.Skydive) },
                             openDeskRun = { id, phase ->
@@ -893,9 +893,9 @@ private fun VexiaZovexRoot(
                 }
         }
         Route.Settings -> {
-            // 设置用简约列表:浅灰页面、纯白分组、图标不垫底块
+            // Settings用简约列表:浅灰页面", "纯白分组", "图标不垫底块
             SettingsScreen(store, status, release, onFix, onBack = back, onOpenMemory = { nav.push(Route.Memory) }, onOpenSkills = { nav.push(Route.Skills) },
-                onUseSavedTask = { prompt -> if (app.chat.openSharedDraft(SharedDraft("", prompt), inCurrentConversation = false)) nav.reset() },
+                onUseSavedTask = { prompt -> if (app.chat.openSharedDraft(SharedDraft(" ", prompt), inCurrentConversation = false)) nav.reset() },
                 onOpenConversation = { app.chat.openConversation(it); nav.reset() },
                 onOpenModels = { nav.push(Route.Models) },
                 onOpenFiles = { filesFromDrawer = false; filesConversation = app.chat.ui.value.conversationId; nav.push(Route.Files) },
@@ -917,9 +917,9 @@ private fun VexiaZovexRoot(
                     })
                 })
         }
-        // 设置里点进去的独立页面同样用简约列表样式
+        // Settings里点进去的独立页面同样用简约列表样式
         Route.Models -> ModelsScreen(store, onBack = back, onOpenSpeech = { nav.push(Route.SpeechModel) }, onOpenVoice = { nav.push(Route.VoiceModel) }, onOpenImage = { nav.push(Route.ImageModel) }, onOpenVideo = { nav.push(Route.VideoModel) }, onOpenUsage = { nav.push(Route.Usage) }, onOpenVoiceCatalog = { nav.push(Route.VoiceServices) }, onOpenCallMode = { nav.push(Route.CallMode) },
-            // 网页搜索页在设置里:直接打开那一页,返回回到模型页
+            // Web search页在Settings里:直接Open那一页,Back回到Model页
             onOpenWebSearch = { settingsOpen = SettingsPage.WebSearch; nav.push(Route.Settings) })
         Route.VoiceModel -> VoiceModelScreen(store, onBack = back, onAsk = { ask ->
             com.wangzan101.vexia_zovex.settings.ui.models.VendorDirectoryRequest.pending.value = ask
@@ -949,17 +949,17 @@ private fun VexiaZovexRoot(
         Route.Skydive -> com.wangzan101.vexia_zovex.skydive.ui.SkydiveScreen(
             onBack = { nav.leave(Route.Skydive) },
             phoneHelper = status.builtinShell,
-            // 和对话页一样按助手此刻的状态挑:重连、去授权 Shizuku、打开无线调试或走设置引导
+            // 和Conversations页一样按助手此刻的Status挑:重连", "Grant access Shizuku", "Turn on Wireless debuggingor走SettingsSteer
             onPhoneSetup = {
                 onFix(com.wangzan101.vexia_zovex.settings.ui.StatusCopy.directFix(com.wangzan101.vexia_zovex.settings.Problem.PhoneHelper(status.builtinShell)) ?: Fix.OpenPhoneSetup)
             },
         )
         Route.MiniApps -> {
             val draft = androidx.compose.ui.res.stringResource(R.string.miniapp_new_draft)
-            // 「新建」:开一个新对话,输入框预填「帮我做一个小应用：」,和别处预填文字走同一条路
-            // 列表页加上「导入」「目录」（Task 25）
+            // 「New」:开一个New chat,Input框预填「"Build me a mini app: "」,和别处预填Text走同一条路
+            // 列表页加Up「Import」「Directory」（Task 25）
             com.wangzan101.vexia_zovex.miniapp.ui.MiniAppsPage(onBack = back, onNew = {
-                if (app.chat.openSharedDraft(SharedDraft("", draft), inCurrentConversation = false)) nav.reset()
+                if (app.chat.openSharedDraft(SharedDraft(" ", draft), inCurrentConversation = false)) nav.reset()
             })
         }
         Route.About -> AboutScreen(
@@ -1009,10 +1009,10 @@ private fun VexiaZovexRoot(
                     m, part = part,
                     onBack = closeMemory,
                     importRequest = openMemory?.import.takeIf { part == MemoryPart.Skills },
-                    onTeach = { app.teach.prefill(""); nav.push(Route.Teach) },
+                    onTeach = { app.teach.prefill(" "); nav.push(Route.Teach) },
                 )
             } ?: run {
-                // 数据还没读完时也先画页面骨架,让它跟着换页动效滑入。
+                // Data还没读完时也先画页面骨架,让它跟着Use页动效滑入。
                 BackHandler(onBack = closeMemory)
                 val title = when {
                     part == MemoryPart.Memory -> R.string.memory_memory
@@ -1066,7 +1066,7 @@ private fun VexiaZovexRoot(
     }
         }
         val permanent = LocalAdaptiveLayout.current.hasNavigation
-        // 侧栏「更新」按钮打开的新版说明:弹在侧栏上面,关掉还回到侧栏
+        // Sidebar「Update」按钮Open的New版Speak明:弹在SidebarUp面,关掉还回到Sidebar
         var updateSheet by remember { mutableStateOf(false) }
         if (nav.current == Route.Chat || (permanent && sidebarPage)) {
             fun openFromSidebar(route: Route) {
@@ -1088,15 +1088,15 @@ private fun VexiaZovexRoot(
                 onReopened = nav::drawerReopened,
                 onRegularChat = nav::reset,
                 resetKey = nav.resetSerial,
-                // 个人助手开着才在侧栏露出入口(开关在设置「偏好」)
+                // Personal Assistant开着才在Sidebar露出入口(开关在Settings「Preferences」)
                 onPlans = { openFromSidebar(Route.Plans) },
                 onMiniApps = { openFromSidebar(Route.MiniApps) },
                 onFiles = { filesFromDrawer = true; filesConversation = app.chat.ui.value.conversationId; openFromSidebar(Route.Files) },
                 onSavedTasks = { settingsOpen = SettingsPage.Recommendations; openFromSidebar(Route.Settings) },
                 onBrowser = { openFromSidebar(Route.Browser) },
-                onTeach = { app.teach.prefill(""); openFromSidebar(Route.Teach) },
+                onTeach = { app.teach.prefill(" "); openFromSidebar(Route.Teach) },
                 onCalls = { openFromSidebar(Route.Calls) },
-                // 和设置里那两行进的是同一页,在它上面返回就回到侧栏
+                // 和Settings里那两行进的是同一页,在它Up面Back就回到Sidebar
                 onConnectAi = { settingsOpen = SettingsPage.ComputerAccess; openFromSidebar(Route.Settings) },
                 onChannels = { settingsOpen = SettingsPage.MessagingChannels; openFromSidebar(Route.Settings) },
                 frames = if (nav.current == Route.Chat) app.taskState.frames else null,
@@ -1119,14 +1119,14 @@ private fun VexiaZovexRoot(
     }
     }
 
-    // 通话的宿主在导航外面:通话页是页面栈里的一页,离开它通话接着通(服务保活),随时能回去
+    // 通话的宿主在导航外面:通话页是页面栈里的一页,Leave它通话接着通(Server保活),随时能回去
     VoiceCallHost(voiceCall, voiceCallSignal + localVoiceCall, showPage = { nav.bringToTop(Route.VoiceCall) }, hidePage = { nav.leave(Route.VoiceCall) }, onGoConfigure = { gate ->
-        // 标准通话缺的是听和说的模型,去「通话方式」;实时通话缺凭据,去电话页的语音设置
+        // Standard通话缺的是Listen and speak的Model,去「Call mode」;Live call缺Credentials,Outgoing话页的Voice chat settings
         nav.push(if (gate == com.wangzan101.vexia_zovex.voicecall.ui.VoiceCallGateStage.NeedListenSpeak) Route.CallMode else Route.Calls)
     })
 
-    // 备份恢复好了:进程里还是导入前那份服务商、对话和项目,盘上已经是恢复回来的数据。
-    // 盖在最上面、只留「关闭 Vexia Zovex」:不点它就够不着任何页面,再写的东西也就不会落在刚恢复的文件上。
+    // 备份RestoreOK了:进程里还是Import前那份Providers", "Conversations和Project,盘Up已经是Restore回来的Data。
+    // 盖在最Up面", "只留「Turn off Vexia Zovex」:不点它就够不着任何页面,再写的东西也就不会落在刚Restore的FilesUp。
     val restored by BackupRestoreGate.restored.collectAsState()
     restored?.let { manifest ->
         BackupRestoredDialog(manifest, onCloseApp = { com.wangzan101.vexia_zovex.VexiaZovexRestart.closeForRestore(context) })
@@ -1142,7 +1142,7 @@ private fun VexiaZovexRoot(
     )
 }
 
-/** 自身工具能打开的 Vexia Zovex 顶层页;只给这几页,不给权限/root/开发者子页。 */
+/** 自身Tools能Open的 Vexia Zovex 顶层页;只给这几页,不给Permissions/root/开发者子页。 */
 private fun com.wangzan101.vexia_zovex.core.self.SelfScreen.route(): Route = when (this) {
     com.wangzan101.vexia_zovex.core.self.SelfScreen.Chat -> Route.Chat
     com.wangzan101.vexia_zovex.core.self.SelfScreen.Settings -> Route.Settings

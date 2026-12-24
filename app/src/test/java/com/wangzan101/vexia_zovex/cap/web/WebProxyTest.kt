@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 内置浏览器怎么用网络代理:支持才设、带账号密码的 SOCKS 用不了;只替当前的 HTTP 代理答账号密码。 */
+/** Built-in browser怎么用Network proxy:Supported才设", "带AccountPassword的 SOCKS 用不了;只替Current的 HTTP 代理答AccountPassword。 */
 class WebProxyTest {
     private val saved = NetProxy.sharedSource
 
@@ -48,7 +48,7 @@ class WebProxyTest {
         repeat(3) { assertEquals("alice" to "correct", auth.credentialsFor("proxy.example.test")) }
         assertNull(auth.credentialsFor("proxy.example.test"))
 
-        // 即使设置没改,下一页也能在代理会话失效后再次认证。
+        // 即使Settings没Change,Down一页也能在代理会话失效后再次认证。
         auth.onPageStarted()
         assertEquals("alice" to "correct", auth.credentialsFor("proxy.example.test"))
     }
@@ -79,10 +79,10 @@ class WebProxyTest {
         NetProxy.sharedSource = { "http://alice:pw@proxy.example.test:3128" }
         NetProxy.shared.changed()
         assertEquals("alice" to "pw", WebProxy.credentialsFor("proxy.example.test"))
-        assertNull("网站自己的登录框不答", WebProxy.credentialsFor("site.example.test"))
+        assertNull("网站自己的Sign in框不答", WebProxy.credentialsFor("site.example.test"))
         NetProxy.sharedSource = { "socks5://alice:pw@proxy.example.test:1080" }
         assertNull(WebProxy.credentialsFor("proxy.example.test"))
-        NetProxy.sharedSource = { "" }
+        NetProxy.sharedSource = { " " }
         assertNull(WebProxy.credentialsFor("proxy.example.test"))
     }
 }

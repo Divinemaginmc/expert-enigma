@@ -9,10 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeAppMatchTest {
-    private fun wechat(q: String) = homeAppMatches("微信", "WeChat", "com.tencent.mm", q)
+    private fun wechat(q: String) = homeAppMatches("WeChat", "WeChat", "com.tencent.mm", q)
     private fun play(q: String) = homeAppMatches("Play 商店", "Play Store", "com.android.vending", q)
 
-    /** 中文名、英文名、包名都认;搜索词里夹着名字也认(Skydive 先打英文名又补了中文)。 */
+    /** Chinese名", "英文名", "Package名都认;Search词里夹着Name也认(Skydive 先打英文名又补了Chinese)。 */
     @Test fun matchesNamesInEitherLanguage() {
         assertTrue(wechat("微"))
         assertTrue(wechat("wechat"))
@@ -21,10 +21,10 @@ class HomeAppMatchTest {
         assertTrue(play("play store"))
         assertTrue(play("Play Store app"))
         assertFalse(wechat("Gmail"))
-        assertFalse(play("微信"))
+        assertFalse(play("WeChat"))
     }
 
-    /** 仅进搜索意图推进请求序号并带上对应编号;普通回桌面不误触发清空/重聚焦。 */
+    /** 仅进Search意图推进请求序号并带Up对应编号;普通回桌面不误触发Clear/重聚焦。 */
     @Test fun searchRequestAdvancesOnlyForSearchIntents() {
         val initial = HomeSearchRequest()
         assertEquals(initial, nextHomeSearchRequest(initial, search = false, token = 9))

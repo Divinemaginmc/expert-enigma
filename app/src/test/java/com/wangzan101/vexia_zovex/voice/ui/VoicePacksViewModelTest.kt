@@ -79,7 +79,7 @@ class VoicePacksViewModelTest {
         VoicePacksViewModel(ops, recommended, backgroundScope, io = UnconfinedTestDispatcher(testScheduler))
 
     @Test fun recommendedPackFirst() = runTest(UnconfinedTestDispatcher()) {
-        val packs = listOf(entry("sense", listOf("zh-Hans")), entry("whisper", listOf("tr")), entry("dolphin", listOf("vi")))
+        val packs = listOf(entry("sense", listOf("en")), entry("whisper", listOf("tr")), entry("dolphin", listOf("vi")))
         val recommended = OnDeviceLanguage.recommended(VoicePackCatalog("https://example.invalid/", packs), AppLanguage.Turkish)
         val vm = vm(FakeOps(packs), recommended)
         val cards = vm.cards.value
@@ -93,20 +93,20 @@ class VoicePacksViewModelTest {
         val ops = FakeOps(listOf(pack), preflightResult = VoicePackInstaller.Preflight.ConfirmMetered(pack.totalBytes))
         val vm = vm(ops)
         vm.download(pack)
-        // 按流量计费:先问,不开始
+        // 按流量计费:先问,不From
         assertEquals(VoicePackPrompt.Metered(pack, 100), vm.prompt.value)
         assertTrue(ops.started.isEmpty())
-        // 取消:什么都不下
+        // Cancel:什么都不Down
         vm.dismissPrompt()
         assertNull(vm.prompt.value)
         assertTrue(ops.started.isEmpty())
-        // 再点、确认:开始下载,卡片上有进度
+        // 再点", "确认:FromDownload,卡片Up有进度
         vm.download(pack)
         vm.confirmMetered()
         assertNull(vm.prompt.value)
         assertEquals(listOf("sense"), ops.started)
         assertEquals(DownloadPhase.Downloading, vm.cards.value.single().progress?.phase)
-        // 取消下载:进度没了
+        // Cancel download:进度没了
         vm.cancel(pack)
         assertNull(vm.cards.value.single().progress)
     }
@@ -149,8 +149,8 @@ class VoicePacksViewModelTest {
     }
 
     /**
-     * 装好的包内容坏了(大小对,状态还是 Installed):「重新下载」走同一条下载路,同一版本覆盖装好的那份;
-     * 不经过删除(删除会把选择改回「自动」、从备援链里去掉),下好后不用重新选。
+     * 装OKPackageContent坏了(LargeSmall对,Status还是 Installed):「Download again」走同一条Download路,同一Versions覆盖装OK那份;
+     * 不经过Delete(Delete会把ChooseChange回「Automatic」", "从备援链里去掉),DownOK后None重New选。
      */
     @Test fun redownloadOnInstalledPackDownloadsWithoutDeleting() = runTest(UnconfinedTestDispatcher()) {
         val pack = entry("sense")
@@ -161,7 +161,7 @@ class VoicePacksViewModelTest {
         assertEquals(listOf("sense"), ops.started)
         assertTrue(ops.deleted.isEmpty())
         assertEquals(DownloadPhase.Downloading, vm.cards.value.single().progress?.phase)
-        // 下完:还是装好的,一直没删过
+        // Down完:还是装OK,一直没删过
         ops.flow("sense").value = DownloadProgress(DownloadPhase.Ready, 100, 100)
         assertEquals(VoicePackStatus.Installed, vm.cards.value.single().status)
         assertNull(vm.cards.value.single().progress)
@@ -205,29 +205,29 @@ class VoicePacksViewModelTest {
         VoiceCopy.failure(SpeechFailure.Provider(VoiceModelError.from(OnDeviceSttException(kind, "native detail"), packId = "p")))
 
     @Test fun onDeviceFailureShowsCorruptPackCopy() {
-        UiText.source = ResFileTexts.chinese
-        assertEquals("语音包已损坏，请重新下载", onDeviceFailure(OnDeviceSttException.Kind.Corrupt))
-        // 损坏包在别的错误里面(加载失败的包装)也认得出
+        UiText.source = ResFileTexts.english
+        assertEquals("The voice pack is damaged. Please download it again.", onDeviceFailure(OnDeviceSttException.Kind.Corrupt))
+        // 损坏Package在别的错误里面(Couldn\'t load的Package装)也认得出
         val wrapped = VoiceModelError.OnDeviceFailed("On-device recognition failed", RuntimeException(OnDeviceSttException(OnDeviceSttException.Kind.Corrupt, "bad")))
-        assertEquals("语音包已损坏，请重新下载", VoiceCopy.failure(SpeechFailure.Provider(wrapped)))
+        assertEquals("The voice pack is damaged. Please download it again.", VoiceCopy.failure(SpeechFailure.Provider(wrapped)))
         UiText.source = ResFileTexts.english
         assertFalse(onDeviceFailure(OnDeviceSttException.Kind.Corrupt).contains("native detail"))
-        // 本机语音包没装:和开不了会话时同一句
+        // 本机Voice packs没装:和开不了会话时同一句
         assertEquals(VoiceCopy.unavailable(SpeechEngineSpec.Why.VoicePackMissing), VoiceCopy.failure(SpeechFailure.Provider(VoiceModelError.PackMissing("x"))))
     }
 
-    /** 超时、内存不足、设备跑不了、解码出错、取消、模型被释放:重新下载没用,只说请重试,也不露英文原因。 */
+    /** 超时", "内存不足", "Device跑不了", "解码Error", "Cancel", "Model被释放:Download again没用,只Speak请Retry,也不露英文原因。 */
     @Test fun otherOnDeviceFailuresShowGenericRetryCopy() {
-        UiText.source = ResFileTexts.chinese
+        UiText.source = ResFileTexts.english
         for (kind in listOf(OnDeviceSttException.Kind.Timeout, OnDeviceSttException.Kind.OutOfMemory, OnDeviceSttException.Kind.Unsupported, OnDeviceSttException.Kind.Failed)) {
-            assertEquals(kind.name, "离线识别失败，请重试", onDeviceFailure(kind))
+            assertEquals(kind.name, "Offline recognition failed. Try again.", onDeviceFailure(kind))
         }
         val plain = listOf(
             VoiceModelError.OnDeviceFailed("On-device recognition took longer than 30000 ms"),
             VoiceModelError.OnDeviceFailed("On-device recognition was cancelled", kotlinx.coroutines.CancellationException("x")),
             VoiceModelError.OnDeviceFailed("On-device model was released", IllegalStateException("released")),
         )
-        plain.forEach { assertEquals(it.detail, "离线识别失败，请重试", VoiceCopy.failure(SpeechFailure.Provider(it))) }
+        plain.forEach { assertEquals(it.detail, "Offline recognition failed. Try again.", VoiceCopy.failure(SpeechFailure.Provider(it))) }
         UiText.source = ResFileTexts.english
         val english = onDeviceFailure(OnDeviceSttException.Kind.Timeout)
         assertFalse(english.contains("native detail"))

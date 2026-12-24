@@ -9,44 +9,44 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
-/** 一个发布的版本:版本号(不带 v)、标题、更新说明(Markdown)、发布日期、发布页、APK 直链。 */
+/** 一个发布的Versions:Versions号(Don’t send v)", "Title", "UpdateSpeak明(Markdown)", "发布Date", "发布页", "APK 直链。 */
 data class ReleaseInfo(
     val version: String,
     val name: String,
-    /** 更新说明。 */
+    /** UpdateSpeak明。 */
     val notes: String,
-    /** 发布日期 yyyy-MM-dd;来源没写时为空。 */
+    /** 发布Date yyyy-MM-dd;Source没写时为空。 */
     val date: String?,
     val pageUrl: String,
     val apkUrl: String?,
-    /** APK 附件的字节数;接口没给时为空。 */
+    /** APK Attachments的字节数;API type没给时为空。 */
     val apkSize: Long? = null,
-    /** APK 附件的摘要,形如 `sha256:<hex>`;较早的附件没有,这时只靠包名、版本号和签名把关。 */
+    /** APK Attachments的摘要,形如 `sha256:<hex>`;较早的AttachmentsNone,这时只靠Package名", "Versions号和签名把关。 */
     val apkDigest: String? = null,
-    /** 已读到附件列表，空的 apkUrl 表示列表里没有兼容包。 */
+    /** 已读到Attachments列表，空的 apkUrl 表示列表里None兼容Package。 */
     val apkListKnown: Boolean = false,
 ) {
-    /** 「从 GitHub 下载」打开的地址:有 APK 直链就下 APK,没有就打开发布页。 */
+    /** 「Download from GitHub」Open的Address:有 APK 直链就Down APK,None就Open发布页。 */
     val downloadUrl: String get() = apkUrl ?: pageUrl
 }
 
 /**
- * 读 GitHub 发布页接口(releases/latest)的版本信息:tag_name、name、body、published_at、html_url,
+ * 读 GitHub 发布页API type(releases/latest)的Versions信息:tag_name", "name", "body", "published_at", "html_url,
  * 以及 assets 里适合本机的 APK 的 browser_download_url(见 [pickApk])。
  */
 object Releases {
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * 发布里除了全架构的 `Vexia Zovex-v<版本>.apk`,还可能有只带某个架构原生库的包,名字以 `-<后缀>.apk` 结尾。
-     * 键是 Android 的 ABI 名,值是附件名后缀。
+     * 发布里除了全架构的 `Vexia Zovex-v<Versions>.apk`,还可能有只带某个架构原生库的Package,Name以 `-<后缀>.apk` 结尾。
+     * 键是 Android 的 ABI 名,Value是Attachments名后缀。
      */
     private val ABI_APK_SUFFIX = mapOf("arm64-v8a" to "arm64")
 
-    /** 发布里的一个附件。检查更新走发布页兜底时,附件信息从网页里读出来,字段和 API 的一致。 */
+    /** 发布里的一个Attachments。Check for updates走发布页兜底时,Attachments信息从Web里读出来,字段和 API 的一致。 */
     internal data class ReleaseAsset(val name: String, val url: String, val size: Long? = null, val digest: String? = null)
 
-    /** [deviceAbis] 是本机支持的 ABI,按偏好排序(Build.SUPPORTED_ABIS);为空时只取全架构包。 */
+    /** [deviceAbis] 是本机Supported的 ABI,按Preferences排序(Build.SUPPORTED_ABIS);为空时只取全架构Package。 */
     fun fromGitHub(text: String, deviceAbis: List<String> = emptyList()): ReleaseInfo {
         val o = json.parseToJsonElement(text).jsonObject
         val tag = o.str("tag_name") ?: error("no tag_name")
@@ -68,9 +68,9 @@ object Releases {
     }
 
     /**
-     * 从发布页兜底查到的版本:只有 tag,更新说明为空(说明只在 API 里)。
-     * [assets] 为 null 表示附件页无法读取，此时按 Vexia Zovex 的固定命名推测全架构包地址。
-     * 已读取附件页时，只提供列表里与设备兼容的包。
+     * 从发布页兜底查到的Versions:只有 tag,UpdateSpeak明为空(Speak明只在 API 里)。
+     * [assets] 为 null 表示Attachments页Can\'t read，此时按 Vexia Zovex 的固定命名推测全架构PackageAddress。
+     * 已ReadAttachments页时，只提供列表里与Device兼容的Package。
      */
     internal fun fromPage(tag: String, assets: List<ReleaseAsset>?, deviceAbis: List<String>, releasesUrl: String): ReleaseInfo {
         val base = releasesUrl.trimEnd('/')
@@ -79,7 +79,7 @@ object Releases {
         return ReleaseInfo(
             version = version,
             name = version,
-            notes = "",
+            notes = " ",
             date = null,
             pageUrl = "$base/tag/$tag",
             apkUrl = apk?.url ?: if (assets == null) "$base/download/$tag/Vexia Zovex-$tag.apk" else null,
@@ -90,8 +90,8 @@ object Releases {
     }
 
     /**
-     * 本机支持某个架构、发布里又有这个架构的专用包时取专用包(更小);否则取全架构包。
-     * 只有别的架构的专用包时不取(装不上),这时打开发布页。
+     * 本机Supported某个架构", "发布里又有这个架构的专用Package时取专用Package(更Small);否则取全架构Package。
+     * 只有别的架构的专用Package时不取(装不Up),这时Open发布页。
      */
     internal fun pickAsset(assets: List<ReleaseAsset>, deviceAbis: List<String>): ReleaseAsset? {
         val apks = assets.filter { it.name.endsWith(".apk", ignoreCase = true) }
@@ -101,7 +101,7 @@ object Releases {
         return forDevice ?: universal
     }
 
-    /** 比较已选 APK 对本机的适配程度，与附件选择使用相同的 ABI 优先顺序。 */
+    /** 比较已选 APK 对本机的适配程度，与AttachmentsChooseUse相同的 ABI 优先顺序。 */
     internal fun apkPreference(url: String?, deviceAbis: List<String>): Int {
         if (url == null) return 0
         val name = url.substringBefore('?').substringBefore('#').substringAfterLast('/')
@@ -117,7 +117,7 @@ object Releases {
         return ReleaseAsset(name, url, strOrNumber("size")?.toLongOrNull(), str("digest"))
     }
 
-    /** 存盘用:记下最近一次查到的版本,下次打开 App 时红点还在。 */
+    /** 存盘用:RememberRecent一次查到的Versions,Down次Open app 时红点还在。 */
     fun toJson(r: ReleaseInfo): JsonObject = buildJsonObject {
         put("version", r.version)
         put("name", r.name)

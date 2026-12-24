@@ -17,8 +17,8 @@ class SystemPromptLanguageTest {
     @Test
     fun testLanguageDirectiveChinese() {
         val directive = SystemPrompt.languageDirective("zh-CN")
-        assertTrue(directive.contains("语言设定"))
-        assertTrue(directive.contains("所有思考过程、动作用意、执行进度与最终回复均使用中文"))
+        assertTrue(directive.contains("Language设定"))
+        assertTrue(directive.contains("所有思考过程", "动作用意", "执行进度与最终Reply均UseChinese"))
     }
 
     @Test
@@ -42,7 +42,7 @@ class SystemPromptLanguageTest {
     fun allLocalesUseTheirDirectiveAndUnsupportedOnesMirrorThePrompt() {
         val expected = mapOf(
             "en" to "final replies in English",
-            "zh-Hans" to "所有思考过程",
+            "en" to "所有思考过程",
             "zh-Hant" to "所有思考过程",
             "ja" to "日本語",
             "ko" to "한국어",

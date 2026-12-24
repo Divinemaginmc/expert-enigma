@@ -20,13 +20,13 @@ import kotlinx.serialization.json.Json
 data class CallTranscriptLine(
     val role: String,
     val text: String,
-    /** 这句记下的时刻(墙钟毫秒);旧记录没有这一项,是 0,不显示时间。 */
+    /** 这句Remember的时刻(墙钟毫秒);旧RecordsNone这一项,是 0,不ShowTime。 */
     val atMs: Long = 0L,
 ) {
     override fun toString(): String = "CallTranscriptLine(role=$role)"
 
     companion object {
-        /** 主人在通知里回了,但没能转告对方(被打断两次或通话已断):记下原文,不算通话里任何一方说的话。 */
+        /** 主人在Notifications里回了,但没能转告Other party(被打断两次or通话已断):Remember原文,不算通话里任何一方Speak的话。 */
         const val OWNER_UNRELAYED = "owner_unrelayed"
     }
 }
@@ -65,12 +65,12 @@ data class CallRecord(
     val audioReport: CallAudioReport? = null,
     val summary: CallSummary? = null,
     val summaryStatus: SummaryStatus = SummaryStatus.NOT_REQUESTED,
-    /** 通话音频中途断了(桥接失败),见 [CallAudioConflicts.oneWay]。 */
+    /** 通话AudioMedium途断了(桥接Error),见 [CallAudioConflicts.oneWay]。 */
     val audioFailed: Boolean = false,
-    /** 结局的码和参数,界面按它取当前语言;旧记录没有,只有中文 [result]。 */
+    /** 结局的码和参数,界面按它取CurrentLanguage;旧RecordsNone,只有Chinese [result]。 */
     val resultText: CallText? = null,
 ) {
-    /** 给用户看的结局:新记录按码取当前语言,旧记录认得的中文换成码,其余原样。 */
+    /** 给User看的结局:NewRecords按码取CurrentLanguage,旧Records认得的ChineseUse成码,其余原样。 */
     fun resultDisplay(): String = (resultText ?: CallText.legacy(result)).display()
 
     override fun toString(): String = "CallRecord(direction=$direction, result=$result)"
@@ -192,7 +192,7 @@ internal class CallHistory(private val storage: Storage, internal val recordings
     suspend fun delete(id: String): Result =
         edit(id, onSaved = { recordings?.delete(id) }) { records -> records.filterNot { it.id == id } }
 
-    /** 只删这通电话的录音,通话记录留着。 */
+    /** 只删这通Phone的录音,通话Records留着。 */
     suspend fun deleteRecording(id: String) = withContext(Dispatchers.IO) { recordings?.delete(id) }
 
     // Explicit clearing can also remove an unreadable encrypted history.

@@ -12,14 +12,14 @@ import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509ExtendedKeyManager
 import javax.net.ssl.X509ExtendedTrustManager
 
-/** TLS 导出密钥(RFC 8446 §7.5)。JDK 没有公开接口,由平台提供:Android 上是 `SSLSockets.exportKeyingMaterial`。 */
+/** TLS Export密钥(RFC 8446 §7.5)。JDK None公开API type,由平台提供:Android Up是 `SSLSockets.exportKeyingMaterial`。 */
 fun interface KeyingMaterialExporter {
     fun export(socket: SSLSocket, label: String, length: Int): ByteArray
 }
 
 /**
- * adb 用的 TLS 1.3:双方都出示自签名证书,互不校验证书链。
- * 配对时身份由 SPAKE2 绑定到导出密钥上;连接时由设备比对我们证书里的公钥。只连本机自己的地址。
+ * adb 用的 TLS 1.3:双方都出示自签名证书,互不校Verify书链。
+ * Pairing时身份由 SPAKE2 绑定到Export密钥Up;Connection时由Device比对我们证书里的公钥。只连本机自己的Address。
  */
 class AdbTls(
     val identity: AdbIdentity,
@@ -32,7 +32,7 @@ class AdbTls(
         ctx
     }
 
-    /** 用调用方已核对的 [target] 新建 TCP 连接并完成 TLS 握手;不重新解析主机名。 */
+    /** 用Calls方已核对的 [target] New TCP Connection并Done TLS 握手;不重New解析主机名。 */
     fun connect(target: InetSocketAddress, timeoutMs: Int): SSLSocket {
         val plain = Socket()
         try {
@@ -46,7 +46,7 @@ class AdbTls(
         return wrap(plain, target, client = true)
     }
 
-    /** 在已有连接上做 TLS 握手;[client] = false 只给测试里的假服务端用。 */
+    /** 在已有ConnectionUp做 TLS 握手;[client] = false 只给Test里的假Server端用。 */
     fun wrap(plain: Socket, target: InetSocketAddress, client: Boolean): SSLSocket {
         val host = target.address?.hostAddress ?: throw IllegalArgumentException("ADB address must be resolved")
         val s = context.socketFactory.createSocket(plain, host, target.port, true) as SSLSocket

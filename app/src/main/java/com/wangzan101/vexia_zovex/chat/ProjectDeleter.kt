@@ -9,14 +9,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.CoroutineContext
 
 /**
- * 删掉一个项目会连带什么:有多少条对话、多少个运行中或排队中的任务、绑在这些对话上的定时任务数(定时计划保留),
- * 以及项目外、由这些对话派活开的子对话数(保留,删完回到对话列表里)。
+ * 删掉一个Project会连带什么:有多少条Conversations", "多少个运行MediumorQueued的任务", "绑在这些ConversationsUp的Scheduled task数(Scheduled计划保留),
+ * 以及Project外", "由这些Conversations派活开的子Conversations数(保留,删完回到Conversations列表里)。
  */
 data class ProjectDeleteImpact(val conversations: Int, val runningTasks: Int, val schedules: Int, val keptChildren: Int = 0)
 
 /**
- * 删掉一个项目:停掉项目内所有对话在跑或排队的任务并等它们收尾,删除项目内对话历史和项目定义,
- * 然后删除项目共享工作区(`p-<projectId>`)并清理对应导入记录。定时计划保留。
+ * 删掉一个Project:停掉Project内所有Conversations在跑orQueue的任务并等它们收尾,DeleteProject内Conversation history和Project定义,
+ * 然后DeleteProject共享Workspace(`p-<projectId>`)并Clear对应ImportRecords。Scheduled计划保留。
  */
 class ProjectDeleter(
     private val projects: ProjectStore,
@@ -48,7 +48,7 @@ class ProjectDeleter(
             withTimeoutOrNull(stopWaitMs) { active.first { current -> current.none { it in memberSet } } }
         }
         val deletedIds = withContext(io) {
-            // 停完任务后重新收集一次成员(期间可能有新落盘的旁文件)，然后删记录与项目定义
+            // 停完任务后重New收集一次Members(期间可能有New落盘的旁Files)，然后删Records与Project定义
             val allMembers = (memberIds + memberConversationIds(projectId)).distinct()
             for (id in allMembers) {
                 forgetRemoteTasks(id)

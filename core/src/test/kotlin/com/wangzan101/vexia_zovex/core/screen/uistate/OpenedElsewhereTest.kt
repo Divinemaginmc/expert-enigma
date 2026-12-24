@@ -16,11 +16,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 动作让 App 开到了用户主屏上:结果的样子和给模型的那句。 */
+/** 动作让 App 开到了User主屏Up:结果的Look和给Model的那句。 */
 class OpenedElsewhereTest {
     private suspend fun tap(result: ActionResult): JsonObject {
         val screen = FakeScreen().also { it.result = result }
-        return toolDispatcher(screen).execute(Part.ToolCall("t", "phone_tap", """{"x":500,"y":500}""")).content
+        return toolDispatcher(screen).execute(Part.ToolCall("t", "phone_tap", " ""{"x":500,"y":500}" "")).content
     }
 
     private fun JsonObject.hint() = this["hint"]!!.jsonPrimitive.content
@@ -49,7 +49,7 @@ class OpenedElsewhereTest {
         assertTrue("options are still listed", "chooser" in c)
         val hint = c.hint()
         assertTrue(hint, Feedback.format("spill.user_picking", "app" to "Chat") in hint)
-        // 留给用户选:不教模型去点哪个,也不说没效果
+        // 留给User选:不教Model去点哪个,也不Speak没效果
         assertFalse(hint, Feedback.format("launch.chooser", "pkg" to "android") in hint)
         assertFalse(hint, Feedback["effect.no_effect"] in hint)
         assertEquals("place_changed", c["effect"]!!.jsonObject["kind"]!!.jsonPrimitive.content)
@@ -73,7 +73,7 @@ class OpenedElsewhereTest {
         assertEquals("true", o.toJson()["needsUser"]!!.jsonPrimitive.content)
         assertEquals("true", o.toJson()["onUserScreen"]!!.jsonPrimitive.content)
         assertEquals(Feedback.format("spill.user_popup", "app" to "Account"), openedHint(o))
-        // 用户处理完、关掉了之后按处理完说,不再说弹窗还在
+        // User处理完", "关掉了之后按处理完Speak,不再Speak弹窗还在
         assertEquals(Feedback["spill.picker_closed"], openedHint(o.copy(closed = true)))
     }
 
@@ -94,7 +94,7 @@ class OpenedElsewhereTest {
         assertTrue(c.hint(), Feedback["profile.other"] in c.hint())
         val main = tap(ActionResult.Ok(changed = true, inProfile = OpenedElsewhere.MAIN_PROFILE))
         assertEquals("main", main["inProfile"]!!.jsonPrimitive.content)
-        assertFalse(Feedback["profile.other"] in (main["hint"]?.jsonPrimitive?.content ?: ""))
+        assertFalse(Feedback["profile.other"] in (main["hint"]?.jsonPrimitive?.content ?: " "))
     }
 
     @Test fun effectOnUserScreenIsAPlaceChange() {

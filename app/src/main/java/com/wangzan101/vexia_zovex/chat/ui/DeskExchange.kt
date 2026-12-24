@@ -38,8 +38,8 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlinx.coroutines.launch
 
 /**
- * 前台的一轮在对话里的几行(按原型):用户的话(汇报那一轮没有)、前台回的话(和别的回答一样的浅灰块,顶上可带一个工具小标签)。
- * 前台这一轮派出去的事在回话下面各一张任务卡片([deskTaskCards]),进度、要你处理都在卡片里;汇报带着任务导出的文件时下面一行文件卡片。
+ * 前台的一轮在Conversations里的几行(按原型):User的话(汇报那一轮None)", "前台回的话(和别的Answer一样的浅灰块,顶Up可带一个ToolsSmall标签)。
+ * 前台这一轮派出去的事在回话Down面各一张任务卡片([deskTaskCards]),进度", "Needs you都在卡片里;汇报带着任务Export的Files时Down面一行Files卡片。
  * 行 key 与 [chatItemKeys] 一致。
  */
 internal fun LazyListScope.deskExchange(
@@ -58,9 +58,9 @@ internal fun LazyListScope.deskExchange(
         JumpHighlight(highlightKey == "r$index", reduceMotion) { DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove) }
     }
     deskTaskCards(cards, highlightKey, reduceMotion, vm, onTaskDetail)
-    // 汇报那一行带着后台任务导出的文件(存到「下载/Vexia Zovex」的),和任务卡片下面一样出文件卡片
-    // 汇报那一行带着后台任务建的、写进的小应用：和任务卡片下面一样出小应用卡片和「已记进… · 撤销」
-    // 汇报里的图和音视频从任务子会话的工作区读。正文里已引用的图和视频不再画一遍。
+    // 汇报那一行带着Background任务Export的Files(存到「Download/Vexia Zovex」的),和任务卡片Down面一样出Files卡片
+    // 汇报那一行带着Background任务建的", "写进的Mini apps：和任务卡片Down面一样出Mini apps卡片和「已记进… · Undo」
+    // 汇报里的图和音Video从任务子会话的Workspace读。正文里已Quoted的图和Video不再画一遍。
     val owner = ex.deskRef ?: conversationId
     if (ex.audios.isNotEmpty()) item("au$index") { GeneratedAudioCards(ex.audios, vm, owner) }
     val photos = ex.deskPhotos
@@ -76,10 +76,10 @@ internal fun LazyListScope.deskExchange(
 }
 
 /**
- * 前台回的话:浅灰块,短的贴字宽、长的铺满;在想时块里三个点加「在想」,边说边长(末尾带光标);
- * 说完后回话里引用的 `/workspace/...` 图和文件(画的图、做的表)排在块下面,和任务卡片的回答一样;
- * 汇报那一轮(没有用户的话)是后台任务的结果原文,文件在那个任务子会话的工作区里,按它去读。
- * 没说出话就收尾的那一轮(只派了单)整行不画;没回成的在下面写一句,再写原因([deskFailureReason])。
+ * 前台回的话:浅灰块,短的贴字宽", "长的铺满;Thinking时块里三个点加「Thinking」,边Speak边长(末尾带光标);
+ * Speak完后回话里Quoted的 `/workspace/...` 图和Files(画的图", "做的表)排在块Down面,和任务卡片的Answer一样;
+ * 汇报那一轮(NoneUser的话)是Background任务的结果原文,Files在那个任务子会话的Workspace里,按它去读。
+ * 没Speak出话就收尾的那一轮(只派了单)整行不画;没回成的在Down面写一句,再写原因([deskFailureReason])。
  */
 @Composable
 private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduceMotion: Boolean, gapAbove: androidx.compose.ui.unit.Dp) {
@@ -115,7 +115,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
     }
 }
 
-/** 还没开口:灰块里三个起伏的点加一句「在想」。 */
+/** 还没开口:灰块里三个起伏的点加一句「Thinking」。 */
 @Composable
 private fun Thinking(reduceMotion: Boolean) {
     val c = VexiaZovexTheme.colors
@@ -125,7 +125,7 @@ private fun Thinking(reduceMotion: Boolean) {
     }
 }
 
-/** 前台在想:三个依次起伏的小点;关了动画时静止。 */
+/** 前台Thinking:三个依次起伏的Small点;关了动画时静止。 */
 @Composable
 private fun ThinkingDots(reduceMotion: Boolean) {
     val c = VexiaZovexTheme.colors
@@ -149,7 +149,7 @@ private fun ThinkingDots(reduceMotion: Boolean) {
     }
 }
 
-/** 前台那一行下面画的图、视频:这一轮记着的,去掉回话正文里已经以 `/workspace/...` 引用过的(那些已在回话下面画出)。 */
+/** 前台那一行Down面画的图", "Video:这一轮记着的,去掉回话正文里已经以 `/workspace/...` Quoted过的(那些已在回话Down面画出)。 */
 internal val Exchange.deskPhotos: List<com.wangzan101.vexia_zovex.core.agent.GeneratedPhoto> get() = notInReply(photos, deskReply) { it.path }
 internal val Exchange.deskVideos: List<com.wangzan101.vexia_zovex.core.agent.GeneratedVideo> get() = notInReply(videos, deskReply) { it.path }
 

@@ -43,13 +43,13 @@ internal enum class BackupImportMode { UNCONFIRMED, OVERWRITE_MATCHING, REPLACE_
 internal class BackupReplaceRequiredException(val mode: BackupImportMode) :
     BackupException("Import would replace existing data and requires confirmation")
 
-/** 备份由比当前安装更新的 Vexia Zovex 导出：旧版本不认识新版本的数据格式，界面提示先升级。 */
+/** 备份由比CurrentInstall update的 Vexia Zovex Export：旧Versions不认识NewVersions的DataFormat，界面Notes先升级。 */
 class BackupFromNewerAppException(val backupVersionCode: Long, val currentVersionCode: Long) :
     BackupException("This backup comes from a newer Vexia Zovex (version $backupVersionCode, this install is $currentVersionCode); update Vexia Zovex before importing")
 
 /**
- * 备份超过 [limitBytes]（导出时要写的内容，或导入时读到的 ZIP）：界面据此说明是大小上限，
- * 而不是当成普通的保存/导入失败。
+ * 备份超过 [limitBytes]（Export时要写的Content，orImport时读到的 ZIP）：界面据此Speak明是LargeSmallUp限，
+ * 而不是当成普通的Save/ImportError。
  */
 class BackupTooLargeException(val limitBytes: Long, detail: String) :
     BackupException("Backup is too large (over ${limitBytes / (1024 * 1024)} MB): $detail")
@@ -92,22 +92,22 @@ class BackupEngine(
     private val sharedPrefsDir: File,
     private val cipherFor: (String) -> KeyCipher,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val appVersionName: String = "",
+    private val appVersionName: String = " ",
     private val appVersionCode: Long = 0,
     private val readAppLanguage: () -> String? = { null },
     private val applyAppLanguage: (String?) -> Unit = {},
-    /** 导出读任何文件之前跑（小应用库把 WAL 写回主库）。出错不挡备份：交给 [onHookError] 记下，照盘上的文件导出。 */
+    /** Export读任何Files之前跑（Mini apps库把 WAL 写回主库）。Error不挡备份：交给 [onHookError] Remember，照盘Up的FilesExport。 */
     private val beforeExport: () -> Unit = {},
-    /** 导入时全部条目暂存好、马上要换文件之前跑（关掉小应用库的连接，换完之前不让再开）。 */
+    /** Import时All条目暂存OK", "马UpChangeFiles之前跑（关掉Mini apps库的Connection，Use完之前不让再开）。 */
     private val beforeReplace: () -> Unit = {},
-    /** [beforeReplace] 跑过之后一定跑，换成功或换到一半失败都跑（小应用重开；通知监听和闹钟按盘上的数据对齐）。出错忽略。 */
+    /** [beforeReplace] 跑过之后一定跑，UseOKorUse到一半Error都跑（Mini apps重开；Notifications监Listen和闹钟按盘Up的Data对齐）。ErrorIgnore。 */
     private val afterImport: () -> Unit = {},
     /**
-     * 文件换好之后、[afterImport] 之前跑：进程里已经打开的偏好还是导入前那份，让它们按盘上的文件重读（见 [BackupEngine.create]）。
-     * 参数是要重读的偏好文件名（不带 `.xml`）：导入前后盘上出现过的都在里面，「全部替换」删掉的那些也要重读成空的。出错忽略。
+     * FilesUseOK之后", "[afterImport] 之前跑：进程里已经Open的Preferences还是Import前那份，让它们按盘Up的Files重读（见 [BackupEngine.create]）。
+     * 参数是要重读的PreferencesFiles名（Don’t send `.xml`）：Import前后盘Up出现过的都在里面，「Replace all」删掉的那些也要重读成空的。ErrorIgnore。
      */
     private val reloadPrefs: (Set<String>) -> Unit = {},
-    /** 换完文件、导入成功之后跑（记下这个进程已经恢复过备份，见 [BackupRestoreGate]）。 */
+    /** Use完Files", "ImportOK之后跑（Remember这个进程已经Restore过备份，见 [BackupRestoreGate]）。 */
     private val onRestored: (BackupManifest) -> Unit = {},
     /** [beforeExport] 出的错（记日志用）。 */
     private val onHookError: (Throwable) -> Unit = {},
@@ -140,8 +140,8 @@ class BackupEngine(
         internal const val PROVIDER_KEYS_ALIAS = "vexia_zovex-provider-keys"
 
         /**
-         * 整份用密钥库密钥加密的秘密文件(相对 [filesDir]) -> 别名。这些不进安卓的系统备份,
-         * `res/xml/data_extraction_rules.xml`、`backup_rules.xml` 里都要排除(BackupAliasRegistryTest 核对)。
+         * 整份用密钥库密钥加密的秘密Files(相对 [filesDir]) -> 别名。这些不进安卓的系统备份,
+         * `res/xml/data_extraction_rules.xml`", "`backup_rules.xml` 里都要排除(BackupAliasRegistryTest 核对)。
          */
         internal val SECRET_FILES: Map<String, String> = mapOf(
             "settings/net-proxy.bin" to "vexia_zovex-net-proxy",
@@ -168,8 +168,8 @@ class BackupEngine(
         internal val ENCRYPTED_FILES: Map<String, String> = SECRET_FILES + PlainData.FILES
 
         /**
-         * 每一个会进备份的 Keystore 别名：上面整份加密的文件、provider-keys.json、项目环境变量。
-         * 加密的 shared_prefs 值登记在 [BackupPrefs.encryptedKeys]。新增加密存储漏登记时 BackupAliasRegistryTest 会失败。
+         * 每一个会进备份的 Keystore 别名：Up面整份加密的Files", "provider-keys.json", "ProjectEnvironment variables。
+         * 加密的 shared_prefs Value登记在 [BackupPrefs.encryptedKeys]。New增加密存储漏登记时 BackupAliasRegistryTest 会Error。
          */
         internal val FILE_ALIASES: Set<String>
             get() = ENCRYPTED_FILES.values.toSet() + PROVIDER_KEYS_ALIAS + ProjectEnvStore.KEY_ALIAS
@@ -180,7 +180,7 @@ class BackupEngine(
             return BackupEngine(
                 filesDir = app.filesDir,
                 sharedPrefsDir = prefsDir,
-                // 明文存的那些(见 PlainData)导出、导入都是明文,别的照旧用密钥库的密钥
+                // 明文存的那些(见 PlainData)Export", "Import都是明文,别的照旧用密钥库的密钥
                 cipherFor = PlainData::cipher,
                 appVersionName = com.wangzan101.vexia_zovex.BuildConfig.VERSION_NAME,
                 appVersionCode = com.wangzan101.vexia_zovex.BuildConfig.VERSION_CODE.toLong(),
@@ -188,17 +188,17 @@ class BackupEngine(
                 applyAppLanguage = { tag -> com.wangzan101.vexia_zovex.i18n.AppLanguage.restoreTag(app, tag) },
                 beforeExport = { com.wangzan101.vexia_zovex.miniapp.MiniApps.get(app).checkpointAll() },
                 beforeReplace = { com.wangzan101.vexia_zovex.miniapp.MiniApps.get(app).releaseForRestore() },
-                // 系统把打开过的偏好缓存在进程里，换了盘上的文件它不会自己重读：之后任何一次写入都会把导入前的那份
-                // 整个写回去，盖掉刚恢复的设置。按多进程方式再取一次，系统发现盘上的文件变了（修改时间或大小对不上，
-                // 文件被删掉时取不到文件信息也算变了，重读成空的）就重读，取回的是进程里正在用的那同一个实例。
-                // 没打开过的取一次只是加载，不影响别的
+                // 系统把Open过的Preferences缓存在进程里，Use了盘Up的Files它不会自己重读：之后任何一次写入都会把Import前的那份
+                // 整个写回去，盖掉刚Restore的Settings。按多进程方式再取一次，系统发现盘Up的Files变了（修ChangeTimeorLargeSmall对不Up，
+                // Files被删掉时取不到Files信息也算变了，重读成空的）就重读，取回的是进程里正In use的那同一个实例。
+                // 没Open过的取一次只是加载，不影响别的
                 reloadPrefs = { names ->
                     @Suppress("DEPRECATION")
                     names.forEach { app.getSharedPreferences(it, android.content.Context.MODE_MULTI_PROCESS) }
                 },
                 afterImport = {
                     com.wangzan101.vexia_zovex.miniapp.MiniApps.get(app).restored()
-                    // 计划文件和数据一起恢复回来了：闹钟按恢复的计划排，不按这台机器原来的
+                    // 计划Files和Data一起Restore回来了：闹钟按Restore的计划排，不按这台机器原来的
                     com.wangzan101.vexia_zovex.task.TriggerRuntime.rearm(app)
                 },
                 onRestored = { manifest -> BackupRestoreGate.markRestored(manifest) },
@@ -223,7 +223,7 @@ class BackupEngine(
      * [BackupManifest.skippedProviderKeys]).
      */
     fun export(openOutput: () -> OutputStream): BackupManifest {
-        // 小应用库写回出了岔子不该让整个 App 的备份做不成，照盘上的文件导出
+        // Mini apps库写回出了岔子不该让整个 App 的备份做不成，照盘Up的FilesExport
         runCatching(beforeExport).onFailure(onHookError)
         val entries = mutableListOf<BackupEntryInfo>()
         val decryptedPrefs = mutableMapOf<String, Map<String, String>>()
@@ -318,7 +318,7 @@ class BackupEngine(
         return manifest
     }
 
-    /** 盘上 shared_prefs 里的偏好文件名（不带 `.xml`）。 */
+    /** 盘Up shared_prefs 里的PreferencesFiles名（Don’t send `.xml`）。 */
     private fun prefsFileNames(): Set<String> =
         sharedPrefsDir.listFiles()?.filter { it.isFile && it.name.endsWith(".xml") }
             ?.mapTo(mutableSetOf()) { it.name.removeSuffix(".xml") }.orEmpty()
@@ -346,7 +346,7 @@ class BackupEngine(
         if (mode == BackupImportMode.UNCONFIRMED && overwritesLocal(manifest, byPath, targets)) {
             throw BackupReplaceRequiredException(BackupImportMode.OVERWRITE_MATCHING)
         }
-        // 导入前盘上的偏好文件：「全部替换」会删掉备份里没有的那些，换完它们已不在盘上，也得让进程里的缓存重读
+        // Import前盘Up的PreferencesFiles：「Replace all」会删掉备份里None的那些，Use完它们已不在盘Up，也得让进程里的缓存重读
         val prefsBefore = prefsFileNames()
         val obsolete = if (mode == BackupImportMode.REPLACE_ALL) {
             val retained = targets.values.toSet()
@@ -356,7 +356,7 @@ class BackupEngine(
         // Stage every entry before replacing anything: a corrupt payload or a full
         // disk then fails with the install's existing data untouched.
         val staged = mutableListOf<Pair<File, File>>()
-        // 放开过连接（开始换文件）就一定要通知重开，换到一半失败也一样：小应用按盘上现有的文件对齐
+        // 放开过Connection（FromUseFiles）就一定要Notifications重开，Use到一半Error也一样：Mini apps按盘Up现有的Files对齐
         var released = false
         try {
             try {
@@ -415,18 +415,18 @@ class BackupEngine(
         } finally {
             if (released) {
                 runCatching { reloadPrefs(prefsBefore + prefsFileNames()) }
-                // 文件已经换了（或换了一部分）：重开出错不算导入失败，也不盖掉换文件时的错
+                // Files已经Use了（orUse了一部分）：重开Error不算ImportError，也不盖掉UseFiles时的错
                 runCatching(afterImport)
             }
         }
-        // 盘上已是恢复回来的数据、进程里还是导入前那份：记下之后，界面只留「关闭 Vexia Zovex」一个出口
+        // 盘Up已是Restore回来的Data", "进程里还是Import前那份：Remember之后，界面只留「Turn off Vexia Zovex」一个出口
         onRestored(manifest)
         return manifest
     }
 
     /**
-     * 归档里有没有哪个条目会盖掉本机已有、内容不同的文件：偏好按值比（见 [BackupPrefs.wouldOverwrite]），
-     * 其余文件按备份里的明文比，本机加密的先用这台机器的密钥解开；解不开、读不出也算不同。
+     * Archive里有None哪个条目会盖掉本机已有", "Content不同的Files：Preferences按Value比（见 [BackupPrefs.wouldOverwrite]），
+     * 其余Files按备份里的明文比，本机加密的先用这台机器的密钥解开；解不开", "读不出也算不同。
      */
     private fun overwritesLocal(
         manifest: BackupManifest,
@@ -569,7 +569,7 @@ class BackupEngine(
                 "This backup is format version ${manifest.formatVersion}, this build only understands version ${BackupManifest.CURRENT_FORMAT_VERSION}",
             )
         }
-        // appVersionCode 为 0 表示调用方没给当前版本（测试里的引擎），不比
+        // appVersionCode 为 0 表示Calls方没给CurrentVersions（Test里的引擎），不比
         if (appVersionCode > 0 && manifest.appVersionCode > appVersionCode) {
             throw BackupFromNewerAppException(manifest.appVersionCode, appVersionCode)
         }
@@ -593,7 +593,7 @@ class BackupEngine(
             val extra = (payloadPaths - manifestPaths).firstOrNull()
             throw BackupException(
                 "Backup file list does not match its manifest" +
-                    (missing?.let { ": missing $it" } ?: extra?.let { ": unexpected $it" } ?: ""),
+                    (missing?.let { ": missing $it" } ?: extra?.let { ": unexpected $it" } ?: " "),
             )
         }
         payloads.forEach { (path, bytes) ->

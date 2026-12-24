@@ -27,7 +27,7 @@ class GesturePacingTest {
         assertEquals(7 to 9, p.near(7, 9))
         val s = p.stroke(listOf(100.0 to 900.0, 100.0 to 300.0), 400)
         assertEquals(listOf(GesturePacing.Point(100.0, 900.0, 0), GesturePacing.Point(100.0, 300.0, 400)), s.points)
-        // 多点路径按路程匀速分配时间
+        // 多点路径按路程匀速分配Time
         val poly = p.stroke(listOf(0.0 to 0.0, 0.0 to 100.0, 300.0 to 100.0), 800)
         assertEquals(listOf(0L, 200L, 800L), poly.points.map { it.t })
         assertEquals(800L, poly.durationMs)
@@ -43,7 +43,7 @@ class GesturePacingTest {
             val hold = p.doublePress()
             val gap = p.doubleGap()
             assertTrue(hold in lim.doublePressMs)
-            // 系统认双击:第一下抬起到第二下按下 40–300 毫秒;按住远短于长按
+            // 系统认双击:第一Down抬起到第二Down按Down 40–300 毫秒;按住远短于Long-pressing
             assertTrue(gap in 40L..300L && gap in lim.doubleGapMs)
             assertTrue(hold < 400)
         }
@@ -85,7 +85,7 @@ class GesturePacingTest {
         }
     }
 
-    // ---------- 滑动 ----------
+    // ---------- Swipe ----------
 
     @Test fun strokeStartsAndEndsOnTheGivenPointsWithMonotonicTime() {
         repeat(500) { i ->
@@ -107,7 +107,7 @@ class GesturePacingTest {
                 assertTrue(s.durationMs >= d && s.durationMs <= d * (1 + lim.holdStretch) + 1)
             } else {
                 assertTrue("${s.durationMs} vs $d", abs(s.durationMs - d) <= d * lim.durationJitter + 1)
-                // 相邻两点的时间间隔不超过采样上限(点数封顶时除外)
+                // 相邻两点的TimeInterval不超过采样Up限(点数封顶时除外)
                 val gaps = pts.zipWithNext().map { (a, b) -> b.t - a.t }
                 if (pts.size < lim.maxPoints) assertTrue(gaps.max() <= lim.sampleMs.last + 1)
             }
@@ -139,9 +139,9 @@ class GesturePacingTest {
         repeat(100) { i ->
             val fling = GesturePacing.human(Random(i)).stroke(listOf(from, to), 400).points
             val mean = 1200.0 / fling.last().t
-            // 起步慢:第一段速度远低于平均
+            // 起步慢:第一段速度远Low于平均
             assertTrue(speed(fling, 0) < mean * 0.5)
-            // 松手前一段的速度和匀速滑动时差不多(甩出去的远近不变)
+            // 松手前一段的速度和匀速Swipe时差不多(甩出去的远近不变)
             val end = speed(fling, fling.size - 2)
             assertTrue("end $end vs mean $mean", end in mean * 0.75..mean * 1.1)
             val drag = GesturePacing.human(Random(i)).stroke(listOf(from, to), 1_500).points
@@ -154,7 +154,7 @@ class GesturePacingTest {
     @Test fun drawnPathsAreFollowedWithoutBow() {
         val path = listOf(100.0 to 100.0, 100.0 to 500.0, 600.0 to 500.0)
         val pts = GesturePacing.human(Random(3)).stroke(path, 600, bow = true).points
-        // 每个点都在两段折线上
+        // 每个点都在两段折线Up
         assertTrue(pts.all { abs(it.x - 100.0) < 1e-6 || abs(it.y - 500.0) < 1e-6 })
         assertEquals(600.0 to 500.0, pts.last().x to pts.last().y)
     }

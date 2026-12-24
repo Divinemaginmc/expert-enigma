@@ -11,23 +11,23 @@ class MemoryContextTest {
     private fun numberedLines(message: String) = message.lines().filter { Regex("^\\d+\\. ").containsMatchIn(it) }
 
     @Test fun pinnedAlwaysIncluded() {
-        val pinned = (1..6).map { mem("置顶的事$it", pinned = true) }
-        val block = MemoryContext.build(distractors(10) + pinned, goal = "查明天的天气", lastUserTurn = null)
+        val pinned = (1..6).map { mem("Pin的事$it", pinned = true) }
+        val block = MemoryContext.build(distractors(10) + pinned, goal = "查Tomorrow的天气", lastUserTurn = null)
         assertEquals(MemoryContext.MAX_PINNED, block.usedIds.size)
         assertTrue(block.usedIds.all { id -> pinned.any { it.id == id } })
     }
 
-    // 交给任务的那段标题说的是「用户告诉你的」:Vexia Zovex 自己归纳出来的那几条逐条标明不是用户说的
+    // 交给任务的那段TitleSpeak的是「User告诉You的」:Vexia Zovex 自己归纳出来的那几条逐条标明不是UserSpeak的
     @Test fun inferredMemoriesAreMarkedAsNotTheUsersWords() {
-        val said = mem("用户点外卖不要香菜")
-        val own = mem("用户常在张江路一带活动").let { it.copy(source = it.source.copy(type = MemoryContext.INFERRED)) }
+        val said = mem("User点外卖不要香菜")
+        val own = mem("User常在张江路一带活动").let { it.copy(source = it.source.copy(type = MemoryContext.INFERRED)) }
         val lines = numberedLines(MemoryContext.build(listOf(said, own), goal = "点个外卖", lastUserTurn = null, mode = MemoryContext.Mode.Full).message!!)
         assertTrue(lines.single { "张江路" in it }.endsWith("the user did not say this)"))
-        assertTrue(lines.single { "香菜" in it }.endsWith("用户点外卖不要香菜"))
+        assertTrue(lines.single { "香菜" in it }.endsWith("User点外卖不要香菜"))
     }
 
     @Test fun pinnedPendingNotIncluded() {
-        val p = mem("置顶但未批准的做法", kind = MemoryKind.procedure, status = MemoryStatus.pending, pinned = true)
+        val p = mem("Pin但未批准的How-tos", kind = MemoryKind.procedure, status = MemoryStatus.pending, pinned = true)
         assertNull(MemoryContext.build(listOf(p), goal = "随便", lastUserTurn = null).message)
     }
 
@@ -54,7 +54,7 @@ class MemoryContextTest {
     }
 
     @Test fun pinnedProceduresCountTowardCap() {
-        val pinnedProcs = (1..2).map { mem("置顶做法$it", kind = MemoryKind.procedure, pinned = true) }
+        val pinnedProcs = (1..2).map { mem("PinHow-tos$it", kind = MemoryKind.procedure, pinned = true) }
         val approved = (1..3).map { mem("点外卖时先比较第${it}家", kind = MemoryKind.procedure) }
         val block = MemoryContext.build(distractors(20) + pinnedProcs + approved, goal = "点外卖", lastUserTurn = null)
         assertTrue(pinnedProcs.all { it.id in block.usedIds })
@@ -64,11 +64,11 @@ class MemoryContextTest {
     @Test fun budgetRespected() {
         val filler = "很".repeat(180)
         val relevant = (1..8).map { mem("外卖$it$filler", keywords = listOf("外卖")) }
-        val pinned = (1..4).map { mem("置顶$it$filler", pinned = true) }
+        val pinned = (1..4).map { mem("Pin$it$filler", pinned = true) }
         val block = MemoryContext.build(distractors(20) + relevant + pinned, goal = "点外卖", lastUserTurn = null)
         val msg = block.message!!
         assertTrue(TokenEstimate.of(msg) <= MemoryContext.MAX_TOKENS)
-        // 置顶的最后去:四条置顶都在,相关的只剩装得下的
+        // Pin的Last去:四条Pin都在,相关的只剩装得Down的
         assertTrue(pinned.all { it.id in block.usedIds })
         assertTrue(block.usedIds.size in 5..6)
     }
@@ -84,12 +84,12 @@ class MemoryContextTest {
     }
 
     @Test fun singleMemoryOneSharedTermUsed() {
-        val only = mem("用户周末喜欢喝咖啡", keywords = listOf("咖啡"))
+        val only = mem("UserWeekends喜欢喝咖啡", keywords = listOf("咖啡"))
         assertEquals(listOf(only.id), MemoryContext.build(listOf(only), goal = "买杯咖啡", lastUserTurn = null).usedIds)
     }
 
     @Test fun belowMinScoreDropped() {
-        // 每条都带同一个检索词:算相关,但这个词毫无区分度,分数低于阈值
+        // 每条都带同一个检索词:算相关,但这个词毫None区分度,分数Low于阈Value
         val same = (1..60).map { mem("外卖第${it}单", keywords = listOf("外卖")) }
         assertTrue(MemoryIndex(same).search("外卖", 1).single().second < MemoryContext.MIN_SCORE)
         val block = MemoryContext.build(same, goal = "外卖", lastUserTurn = null)
@@ -98,8 +98,8 @@ class MemoryContextTest {
     }
 
     @Test fun lastUserTurnJoinsQuery() {
-        val target = mem("用户的妈妈在微信里备注为老妈", keywords = listOf("妈妈", "微信"))
-        val block = MemoryContext.build(distractors(10) + target, goal = "发过去", lastUserTurn = "把照片发给我妈妈")
+        val target = mem("User的妈妈在WeChat里备注为老妈", keywords = listOf("妈妈", "WeChat"))
+        val block = MemoryContext.build(distractors(10) + target, goal = "发过去", lastUserTurn = "把Photo发给我妈妈")
         assertEquals(listOf(target.id), block.usedIds)
     }
 
@@ -123,7 +123,7 @@ class MemoryContextTest {
     @Test fun usedIdsMatchListed() {
         val items = distractors(20) + listOf(
             mem("外卖不要香菜", keywords = listOf("外卖")), mem("外卖送到公司前台", keywords = listOf("外卖")),
-            mem("置顶的家庭住址在张江", pinned = true),
+            mem("Pin的家庭住址在张江", pinned = true),
             mem("点外卖时先比价", kind = MemoryKind.procedure),
         )
         val block = MemoryContext.build(items, goal = "点外卖", lastUserTurn = null)

@@ -11,11 +11,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
-/** 16 位 PCM 输出最少要多大缓冲(字节);设备不支持这种格式时 ≤ 0。 */
+/** 16 位 PCM Output最少要多Large缓冲(字节);DeviceNot supported这种Format时 ≤ 0。 */
 internal fun pcm16MinBuffer(sampleRate: Int, channelMask: Int = AudioFormat.CHANNEL_OUT_MONO): Int =
     AudioTrack.getMinBufferSize(sampleRate, channelMask, AudioFormat.ENCODING_PCM_16BIT)
 
-/** 流式写入的 16 位 PCM 播放轨道(还没 play);参数不被支持时 build 抛 UnsupportedOperationException。 */
+/** 流式写入的 16 位 PCM Play轨道(还没 play);参数不被Supported时 build 抛 UnsupportedOperationException。 */
 internal fun pcm16Track(
     attributes: AudioAttributes,
     sampleRate: Int,

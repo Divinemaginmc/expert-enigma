@@ -34,7 +34,7 @@ import okhttp3.WebSocketListener
 import okio.ByteString
 
 class VolcRealtimeCredentials(
-    apiKey: String = "", appId: String = "", accessKey: String = "",
+    apiKey: String = " ", appId: String = " ", accessKey: String = " ",
     internal val headers: Map<String, String> = emptyMap(),
 ) {
     internal val apiKey = apiKey.trim()
@@ -273,8 +273,8 @@ class VolcRealtimeSession internal constructor(
     }
 
     /**
-     * 前台的汇报:代码拼好的一句话原样念出(和开场白同一条路),排队由服务端管。
-     * 交出去之后开播的那段回复播完才算说完;在那之前用户开口、回复被取消或通话断了,都算没说完。
+     * 前台的汇报:代码拼OK一句话原样念出(和Greeting同一条路),Queue由Server端管。
+     * 交出去之后开播的那段Reply播完才算Speak完;在那之前User开口", "Reply被Cancelor通话断了,都算没Speak完。
      */
     @Synchronized override fun sendNotice(text: String, ended: (spoken: Boolean) -> Unit): Boolean {
         if (phase != Phase.ACTIVE || text.isBlank() || text.length > VolcRealtimeProtocol.MAX_TOOL_RESULT_CHARS) return false
@@ -285,9 +285,9 @@ class VolcRealtimeSession internal constructor(
     }
 
     /**
-     * 给模型的提示,由它转述:能加 system 文字项的实时协议加一项再请它回话,说没说完和汇报一样跟踪。
-     * 双工对话协议能交给模型的文字只有照念的 speech_text_buffer,没有让模型接着回话的文字输入:返回 false
-     * (电话前台据此改让模型再请示去取回复,见 [PhoneDesk.canCue])。
+     * 给Model的Notes,由它转述:能加 system Text项的Realtime协议加一项再请它回话,Speak没Speak完和汇报一样跟踪。
+     * 双工Conversations协议能交给Model的Text只有照念的 speech_text_buffer,None让Model接着回话的TextInput:Back false
+     * (Phone前台据此Change让Model再请示去取Reply,见 [PhoneDesk.canCue])。
      */
     @Synchronized override fun sendCue(text: String, ended: (spoken: Boolean) -> Unit): Boolean {
         if (!openAi || phase != Phase.ACTIVE || text.isBlank() || text.length > VolcRealtimeProtocol.MAX_TOOL_RESULT_CHARS) return false
@@ -297,13 +297,13 @@ class VolcRealtimeSession internal constructor(
         return true
     }
 
-    /** 只当背景的提示:能加 system 文字项的实时协议加一项,不请它开口;双工对话协议没有这种输入,返回 false。 */
+    /** 只当背景的Notes:能加 system Text项的Realtime协议加一项,不请它开口;双工Conversations协议None这种Input,Back false。 */
     @Synchronized override fun sendContext(text: String): Boolean {
         if (!openAi || phase != Phase.ACTIVE || text.isBlank() || text.length > VolcRealtimeProtocol.MAX_TOOL_RESULT_CHARS) return false
         return send(OpenAiCallProtocol.systemNote(text))
     }
 
-    /** 未确认播完的汇报;只认服务端明确关联的回复,不把下一段音频猜成自己的。 */
+    /** 未确认播完的汇报;只认Server端明确关联的Reply,不把Down一段Audio猜成自己的。 */
     private class PendingNotice(val id: String, val ended: (Boolean) -> Unit) {
         var responseId: String? = null
         var playing = false
@@ -315,7 +315,7 @@ class VolcRealtimeSession internal constructor(
     private fun trackNotice(id: String, ended: (Boolean) -> Unit) {
         val pending = PendingNotice(id, ended)
         notices.addLast(pending)
-        // 可选关联字段缺失、或关联后一直不开播时,交回上层写回会话,不堵住后续汇报。
+        // 可选关联字段缺失", "or关联后一直不开播时,交回Up层写回会话,不堵住Later汇报。
         pending.timeout = cleanupScope.launch {
             while (true) {
                 delay(noticeMatchTimeoutMs)
@@ -358,7 +358,7 @@ class VolcRealtimeSession internal constructor(
         pending.ended(spoken)
     }
 
-    /** 用户开口、回复被取消、通话断了:交出去的汇报都算没说完。 */
+    /** User开口", "Reply被Cancel", "通话断了:交出去的汇报都算没Speak完。 */
     private fun cutNotices() {
         while (notices.isNotEmpty()) finishNotice(notices.first(), false)
     }
@@ -631,7 +631,7 @@ class VolcRealtimeSession internal constructor(
                 } else publish(VolcRealtimeEvent.Audio(pcm))
             }
             VolcRealtimeProtocol.AUDIO_DONE -> if (!isRetiredResponse(responseId)) {
-                // 匿名结束仍按原规则处理播放,但不能证明某条汇报已经播完。
+                // 匿名Until仍按原规则处理Play,但不能证明某条汇报已经播完。
                 if (!openAi) noticeResponseDone(responseId, completed = true)
                 if (audioActive && (responseId == null || responseId == audioId || audioId == null)) {
                     audioActive = false
@@ -744,7 +744,7 @@ class VolcRealtimeSession internal constructor(
         val results = batch.ids.map { it to toolCalls.getValue(it).result!! }
         val sent = if (openAi) {
             results.all { (id, result) -> send(OpenAiCallProtocol.toolResult(id, result)) } &&
-                (isRetiredResponse(calls.first().responseId) || send("""{"type":"response.create"}"""))
+                (isRetiredResponse(calls.first().responseId) || send(" ""{"type":"response.create"}" ""))
         } else send(VolcRealtimeProtocol.toolResults(nextId(), results))
         if (sent) calls.forEach { it.sent = true; it.result = null }
         return sent

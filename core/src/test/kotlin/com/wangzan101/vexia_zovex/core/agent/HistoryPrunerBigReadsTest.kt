@@ -16,7 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.wangzan101.vexia_zovex.core.testing.TOOLS
 
-/** 读屏以外的大结果(读网页、命令输出、读文件……)按同一条裁剪线裁:线前的只剩短字段。 */
+/** Reading the screen以外的Large结果(Read web page", "命令Output", "Read file……)按同一条裁剪线裁:线前的只剩短字段。 */
 class HistoryPrunerBigReadsTest {
     private fun round(id: String, tool: String, content: String) = listOf(
         Message(Role.Assistant, listOf(Part.ToolCall(id, tool, "{}")), Author.Vexia Zovex),
@@ -31,12 +31,12 @@ class HistoryPrunerBigReadsTest {
 
     @Test fun fivePageReadsOf30kFitA64kBudget() {
         val history = listOf(Message(Role.User, listOf(Part.Text("task")), Author.Vexia Zovex)) +
-            (1..5).flatMap { round("c$it", "web_read_page", page(it, 30_000, "网页正文内容")) }
+            (1..5).flatMap { round("c$it", "web_read_page", page(it, 30_000, "Web正文Content")) }
         assertTrue(TokenEstimate.of(history) > 64_000)
         val out = ContextCompressor(TOOLS).compress(history, contextTokens = 64_000).messages
         assertTrue("estimate ${TokenEstimate.of(out)}", TokenEstimate.of(out) < 64_000)
         val rs = results(out)
-        // 只缩短旧结果还超:旧的读取只剩短字段(能按 url/nextOffset 再读)或折进摘要;最近一次原样
+        // 只缩短旧结果还超:旧的Read只剩短字段(能按 url/nextOffset 再读)or折进摘要;Recent一次原样
         for (r in rs.dropLast(1)) {
             val o = Json.parseToJsonElement(r.content) as JsonObject
             assertEquals(HistoryPruner.OMITTED_READ, o["text"]!!.jsonPrimitive.content)
@@ -64,7 +64,7 @@ class HistoryPrunerBigReadsTest {
         assertTrue(HistoryPruner.OMITTED_READ in rs["d"]!!.content)
         assertEquals(HistoryPruner.OMITTED_READ, rs["e"]!!.content)
         assertEquals(results(history).first { it.callId == "f" }.content, rs["f"]!!.content)
-        // 小结果不动
+        // Small结果不动
         val small = listOf(Message(Role.User, listOf(Part.Text("t")), Author.Vexia Zovex)) + (1..9).flatMap { round("s$it", "run_command", "{\"output\":\"ok\"}") }
         assertEquals(small, HistoryPruner.prune(small, TOOLS, HistoryPruner.Cut(2)))
     }

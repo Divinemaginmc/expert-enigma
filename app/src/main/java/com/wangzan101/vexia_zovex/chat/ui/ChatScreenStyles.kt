@@ -11,23 +11,23 @@ import androidx.compose.ui.unit.sp
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 跳转目标行高亮停留多久(毫秒)。 */
+/** 跳转目标行High亮停留多久(毫秒)。 */
 internal const val JUMP_HIGHLIGHT_MS = 1_800L
 
-/** 输入栏外壳的左右留白。 */
+/** Input栏外壳的LeftRight留白。 */
 internal val ComposerInset = 12.dp
 
 internal val FileTileShape = VexiaZovexShapes.Tile
-/** 空对话的问候:比大标题轻一档(中粗),字距略收。 */
+/** 空Conversations的问候:比LargeTitle轻一档(Medium粗),字距略收。 */
 internal val EmptyGreeting = VexiaZovexType.LargeTitle.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, letterSpacing = (-0.3).sp)
-/** 空对话问候下面的示例:比正文小一档。 */
+/** 空Conversations问候Down面的示例:比正文Small一档。 */
 internal val EmptyIdeaText = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)
 internal val BubbleText = VexiaZovexType.Body.copy(fontSize = 15.sp)
-/** 回答:正文字号,两端对齐(中文整段行尾整齐,最后一行除外)。 */
-/** Vexia Zovex 回答的正文:左对齐(两端对齐会把字撑开)、行高约 1.55 倍(段内紧凑,段与段靠段距拉开)、字距略松。 */
+/** Answer:正Text号,两端对齐(Chinese整段Line end整齐,Last一行除外)。 */
+/** Vexia Zovex Answer的正文:Left对齐(两端对齐会把字撑开)", "行High约 1.55 倍(段内紧凑,段与段靠段距拉开)", "字距略松。 */
 internal val AnswerText = VexiaZovexType.Body.copy(fontSize = 15.sp, lineHeight = 23.5.sp, letterSpacing = 0.2.sp, textAlign = TextAlign.Start)
 internal val ClockText = VexiaZovexType.Hint.copy(fontFeatureSettings = "tnum")
-/** 插话收成的小字:14sp,比正文淡一点点。 */
+/** 插话收成的Small字:14sp,比正文淡一点点。 */
 internal val SupplementText = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)
 internal val NeedTitle = VexiaZovexType.Value.copy(fontWeight = FontWeight.SemiBold)
 internal val CardBody = VexiaZovexType.Body
@@ -37,8 +37,8 @@ internal val FileName = VexiaZovexType.Body.copy(fontWeight = FontWeight.Medium)
 internal val FileMeta = VexiaZovexType.Hint
 
 /**
- * 聊天回答的 Markdown 排版:正文深灰、加粗纯黑,段距 14(比行距多出约半行),标题不放大,列表点淡,
- * 引用和行内代码是比回答气泡深一级的浅色底。
+ * ChatAnswer的 Markdown 排版:正文深灰", "加粗纯黑,段距 14(比行距多出约半行),Title不放Large,列表点淡,
+ * Quoted和行内代码是比Answer气泡深一级的浅色底。
  */
 internal fun chatMarkdownLook(c: com.wangzan101.vexia_zovex.ui.theme.VexiaZovexColors): com.wangzan101.vexia_zovex.ui.MarkdownLook {
     val deeper = if (c.isDark) androidx.compose.ui.graphics.Color(0x14FFFFFF) else androidx.compose.ui.graphics.Color(0xFFE9EBEF)

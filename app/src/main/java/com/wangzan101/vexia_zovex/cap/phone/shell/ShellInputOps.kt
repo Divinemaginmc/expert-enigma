@@ -24,11 +24,11 @@ import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.sendPai
 import com.wangzan101.vexia_zovex.core.device.shell.KeyInjection
 import com.wangzan101.vexia_zovex.core.screen.uistate.PressKeys
 
-// 助手服务:向指定屏幕注入按键与触摸
+// 助手Server:向指定屏幕注入Press key与触摸
 internal inline fun ShellService.injectPair(down: InputEvent, up: InputEvent, displayId: Int, fallback: () -> Boolean): Boolean =
     sendPair({ inject(down, displayId) }, { inject(up, displayId) }, fallback)
 
-/** 同 [injectPair],但定向投给 [targetUid] 拥有的焦点窗口,不经过全局输入焦点。 */
+/** 同 [injectPair],但定向投给 [targetUid] 拥有的焦点窗口,不经过全局Input焦点。 */
 internal inline fun ShellService.injectPairTo(down: InputEvent, up: InputEvent, displayId: Int, targetUid: Int, fallback: () -> Boolean): Boolean =
     sendPair({ injectTo(down, displayId, targetUid) }, { injectTo(up, displayId, targetUid) }, fallback)
 
@@ -46,20 +46,20 @@ internal fun ShellService.inject(event: InputEvent, displayId: Int, waitForFinis
     false
 }
 
-/** 按键投递成功:记下,Vexia Zovex 问起按键为什么失败时据此回答([KeyInjection])。 */
+/** Press key投递OK:Remember,Vexia Zovex 问起Press key为什么Error时据此Answer([KeyInjection])。 */
 internal fun ShellService.keyInjected(event: InputEvent) {
     if (event is KeyEvent) keyInjectResult = KeyInjection.OK
 }
 
-/** 按键被系统以缺权限拒绝(没有 INJECT_EVENTS,#1107):记下。别的失败(焦点不对、事件无效)不改记录。 */
+/** Press key被系统以缺PermissionsRefuse(None INJECT_EVENTS,#1107):Remember。别的Error(焦点不对", "事件None效)不ChangeRecords。 */
 internal fun ShellService.keyRefused(event: InputEvent, t: Throwable) {
     if (event is KeyEvent && ShellService.deniedByPermission(t)) keyInjectResult = KeyInjection.DENIED
 }
 
 /**
- * 只投给 [targetUid] 拥有的焦点窗口,等处理完再返回;焦点不在它那里时系统拒绝,事件不会落到别的窗口。
- * 用安卓 13 起的隐藏重载 `injectInputEvent(event, mode, targetUid)`,没有这个重载时不注入。
- * 失败只记异常类型:被拒的原因里不含按键,但这条路径输入的是锁屏凭据,不留多余信息。
+ * 只投给 [targetUid] 拥有的焦点窗口,等处理完再Back;焦点不在它那里时系统Refuse,事件不会落到别的窗口。
+ * 用安卓 13 起的Hide重载 `injectInputEvent(event, mode, targetUid)`,None这个重载时不注入。
+ * Error只记异常类型:被拒的原因里不含Press key,但这条路径Input的是Credential,不留多余信息。
  */
 @SuppressLint("PrivateApi")
 internal fun ShellService.injectTo(event: InputEvent, displayId: Int, targetUid: Int): Boolean = try {
@@ -75,14 +75,14 @@ internal fun ShellService.injectTo(event: InputEvent, displayId: Int, targetUid:
     false
 }
 
-/** API 34 起注入入口在 InputManagerGlobal,更早在 InputManager。 */
+/** API 34 起注入入口在 InputManagerGlobal,Earlier在 InputManager。 */
 @SuppressLint("PrivateApi")
 internal fun ShellService.inputManager(): Any = runCatching {
     Class.forName("android.hardware.input.InputManagerGlobal").getMethod("getInstance").invoke(null)
 }.getOrNull() ?: Class.forName("android.hardware.input.InputManager").getMethod("getInstance").invoke(null)!!
 
 internal fun ShellService.sendKey(displayId: Int, keyCode: Int): Boolean {
-    // 与 press_key 同一张白名单:即便调用方出错,也不从这里发出音量、电源、Home 之类的整机按键
+    // 与 press_key 同一张白名单:即便Calls方Error,也不从这里Send音量", "电源", "Home 之类的整机Press key
     if (!PressKeys.isAllowed(keyCode)) {
         VexiaZovexLog.w(TAG, "refused key $keyCode")
         return false
@@ -90,9 +90,9 @@ internal fun ShellService.sendKey(displayId: Int, keyCode: Int): Boolean {
     val now = SystemClock.uptimeMillis()
     val down = KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0, 0, VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD)
     val up = KeyEvent.changeAction(down, KeyEvent.ACTION_UP)
-    // 按键由系统按输入焦点路由,不认 event 上的 displayId:不定向的话会投到主屏焦点,虚拟屏上的 App 收不到返回键。
-    // 解析到虚拟屏顶部任务的 uid 时定向投给它;定向没投出去再退回非定向注入(和旧路径一致),最后才走 shell 命令。
-    // 逐级实际走的通道记进日志,方便在真机上定位 back 注入失效(#622)。
+    // Press key由系统按Input焦点路由,不认 event Up的 displayId:不定向的话会投到主屏焦点,Virtual displayUp的 App 收不到Back键。
+    // 解析到Virtual display顶部任务的 uid 时定向投给它;定向没投出去再退回非定向注入(和旧路径一致),Last才走 shell 命令。
+    // 逐级实际走的通道记进日志,方便在真机Up定位 back 注入失效(#622)。
     val uid = topTaskUid(displayId)
     var channel = if (uid != null) "targeted" else "nontargeted"
     val ok = if (uid != null) {
@@ -115,10 +115,10 @@ internal fun ShellService.sendKey(displayId: Int, keyCode: Int): Boolean {
     return ok
 }
 
-/** 最后一级:`input keyevent` 子进程。它同样要 INJECT_EVENTS,被拒时输出里带 SecurityException。 */
+/** Last一级:`input keyevent` 子进程。它同样要 INJECT_EVENTS,被拒时Output里带 SecurityException。 */
 internal fun ShellService.inputKeyevent(displayId: Int, keyCode: Int): Boolean {
     val (code, output) = sh("input", "-d", "$displayId", "keyevent", "$keyCode")
-    // 有的版本被拒时退出码仍是 0,先看输出
+    // 有的Versions被拒时退出码仍是 0,先看Output
     if (output.contains("SecurityException") || output.contains("INJECT_EVENTS")) {
         keyInjectResult = KeyInjection.DENIED
         return false
@@ -199,7 +199,7 @@ internal fun ShellService.sendTap(displayId: Int, x: Int, y: Int): Boolean {
         down.source = InputDevice.SOURCE_TOUCHSCREEN
         up.source = InputDevice.SOURCE_TOUCHSCREEN
         if (!inject(down, displayId)) return exec("input", "-d", "$displayId", "tap", "$x", "$y") == 0
-        // Boolean 接口只有按下前的拒收能报 false。按下后丢了抬起,交给调用方按结果未知处理。
+        // Boolean API type只有按Down前的拒收能报 false。按Down后丢了抬起,交给Calls方按结果Unknown处理。
         check(inject(up, displayId) || inject(up, displayId)) { "Tap release unconfirmed" }
         true
     } finally {
@@ -304,7 +304,7 @@ internal fun ShellService.sendTouchEvent(
         0,
     ) ?: return false
     return try {
-        // 抬手和取消在交还前处理完，移动事件继续异步投递。
+        // 抬手和Cancel在Hand back前处理完，移动事件Resume异步投递。
         inject(ev, displayId, waitForFinish = masked == MotionEvent.ACTION_UP || masked == MotionEvent.ACTION_CANCEL)
     } finally {
         ev.recycle()

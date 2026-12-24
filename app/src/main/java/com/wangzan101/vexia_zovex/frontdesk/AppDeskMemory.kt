@@ -7,18 +7,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** 放进前台上下文的相关记忆总共最多这么多字。 */
+/** 放进前台Context的相关Memory总共最多这么多字。 */
 const val DESK_MEMORY_MAX_CHARS = 1_500
 
-/** 每句话最多取这么多条相关记忆。 */
+/** 每句话最多取这么多条相关Memory。 */
 private const val DESK_MEMORY_ITEMS = 5
 
-/** 查一次记忆最多等这么久;读记忆文件卡住时只少这一段,前台照常说话。 */
+/** 查一次Memory最多等这么久;读MemoryFiles卡住时只少这一段,前台照常Talk。 */
 const val DESK_MEMORY_TIMEOUT_MS = 3_000L
 
 /**
- * 前台每句用户原话的相关记忆:按这句话检索,一条一行,总长不超过 [DESK_MEMORY_MAX_CHARS];
- * 没检索到、或超过 [timeoutMs] 还没读出来时为 null。只读本机记忆,不联网。
+ * 前台每句User原话的相关Memory:按这句话检索,一条一行,总长不超过 [DESK_MEMORY_MAX_CHARS];
+ * 没检索到", "or超过 [timeoutMs] 还没读出来时为 null。Read only本机Memory,Offline。
  */
 class AppDeskMemory(
     private val items: () -> List<MemoryItem>,
@@ -36,7 +36,7 @@ class AppDeskMemory(
             val line = "- " + item.content
             val next = if (out.isEmpty()) line else "\n$line"
             if (out.length + next.length > DESK_MEMORY_MAX_CHARS) {
-                // 第一条就超长时截短放进去,别的放不下就不放了。
+                // 第一条就超长时截短放进去,别的放不Down就不放了。
                 if (out.isEmpty()) out.append(line.takeWhole(DESK_MEMORY_MAX_CHARS))
                 break
             }

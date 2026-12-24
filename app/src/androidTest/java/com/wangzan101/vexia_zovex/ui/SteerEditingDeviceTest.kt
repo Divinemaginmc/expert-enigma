@@ -45,7 +45,7 @@ import com.wangzan101.vexia_zovex.chat.ui.draft
 import com.wangzan101.vexia_zovex.settings.ui.models.edit
 import com.wangzan101.vexia_zovex.settings.ui.models.use
 
-/** 真实对话页与任务服务;脚本模型延迟取消收尾,让消息稳定停在尚未交给模型的阶段。 */
+/** 真实Conversations页与任务Server;ScriptModel延迟Cancel收尾,让Messages稳定停在尚未交给Model的阶段。 */
 @RunWith(AndroidJUnit4::class)
 class SteerEditingDeviceTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -77,7 +77,7 @@ class SteerEditingDeviceTest {
         app.tasks.evalHooks.rememberMemory = false
         app.tasks.evalHooks.learnSkills = false
         conversation = app.conversations.newConversation()
-        app.conversations.setTitle(conversation, "插话撤回与编辑验证")
+        app.conversations.setTitle(conversation, "插话撤回与EditVerify")
         compose.runOnUiThread { vm.switchTo(conversation) }
         compose.waitForIdle()
         compose.runOnUiThread {
@@ -98,7 +98,7 @@ class SteerEditingDeviceTest {
     }
 
     @Test fun withdrawalRemovesOnlyThatMessageBeforeModelPickup() {
-        send("请核对今天的资料")
+        send("请核对Today的资料")
         script.awaitCall()
         val runId = app.taskState.run(conversation)!!.key
         steer("撤回这条补充")
@@ -123,30 +123,30 @@ class SteerEditingDeviceTest {
     }
 
     @Test fun editRestoresTheQuoteAndProcessedMessagesHaveNoEditActions() {
-        send("请核对今天的资料")
+        send("请核对Today的资料")
         script.awaitCall()
         val runId = app.taskState.run(conversation)!!.key
         compose.onNodeWithTag("message-u0").performTouchInput { longClick() }
         compose.onNodeWithTag("message-menu-quote").performClick()
         waitMenuClosed()
-        steer("顺便整理总结")
+        steer("顺便Edit总结")
         compose.waitUntil(5_000) { vm.ui.value.exchanges.single().steers.singleOrNull()?.state == SteerState.Received }
         val old = vm.ui.value.exchanges.single().steers.single()
         openSteer(old.id)
         compose.onNodeWithTag("message-menu-edit").performClick()
         waitMenuClosed()
-        compose.onNodeWithTag("composer-field").assertTextEquals("顺便整理总结")
+        compose.onNodeWithTag("composer-field").assertTextEquals("顺便Edit总结")
         compose.onNodeWithTag("quote-item-0").assertExists()
-        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.You, listOf(QuoteMessage.AnnotatedQuote("请核对今天的资料"))), vm.ui.value.quote)
+        assertEquals(QuoteMessage.Quotes(QuoteMessage.From.You, listOf(QuoteMessage.AnnotatedQuote("请核对Today的资料"))), vm.ui.value.quote)
         compose.onNodeWithTag("message-m0-${old.id}").assertDoesNotExist()
         shot("edit-draft")
         compose.onNodeWithTag("composer-field").performTextClearance()
-        steer("只整理一句总结")
+        steer("只Edit一句总结")
         compose.waitUntil(5_000) { vm.ui.value.exchanges.single().steers.last().state == SteerState.Received }
         release.complete(Unit)
         val next = script.awaitCall().messages.toString()
-        assertFalse(next.contains("顺便整理总结"))
-        assertTrue(next.contains("只整理一句总结"))
+        assertFalse(next.contains("顺便Edit总结"))
+        assertTrue(next.contains("只Edit一句总结"))
         assertTrue(next.contains("Quoting my earlier message"))
         compose.waitUntil(5_000) { vm.ui.value.exchanges.single().steers.last().state == SteerState.Joined }
         assertEquals(runId, app.taskState.run(conversation)!!.key)
@@ -157,12 +157,12 @@ class SteerEditingDeviceTest {
         shot("processed-menu")
     }
 
-    // 电脑追加的插话只归当前任务:手机上长按只有复制、引用、选择文字,撤回也被拒,照常交给模型
+    // Computer追加的插话只归Current任务:PhoneUpLong-pressing只有Copy", "Quoted", "Select text,撤回也被拒,照常交给Model
     @Test fun remoteSteersOfferNoWithdrawOrEdit() {
-        val started = app.remoteTasks.start("请核对今天的资料", conversation)
+        val started = app.remoteTasks.start("请核对Today的资料", conversation)
         val task = (started as com.wangzan101.vexia_zovex.core.remote.StartOutcome.Started).task
         script.awaitCall()
-        val id = checkNotNull(app.remoteTasks.steer(task.id, "电脑追加的要求"))
+        val id = checkNotNull(app.remoteTasks.steer(task.id, "Computer追加的要求"))
         compose.waitUntil(5_000) { vm.ui.value.exchanges.lastOrNull()?.steers?.any { it.id == id && it.state == SteerState.Received } == true }
         openSteer(id)
         compose.onNodeWithTag("message-menu-copy").assertExists()
@@ -171,12 +171,12 @@ class SteerEditingDeviceTest {
         shot("remote-menu")
         assertFalse(app.taskState.run(conversation)!!.withdrawSteer(id))
         release.complete(Unit)
-        assertTrue(script.awaitCall().messages.toString().contains("电脑追加的要求"))
+        assertTrue(script.awaitCall().messages.toString().contains("Computer追加的要求"))
     }
 
     private fun send(text: String) {
         compose.onNodeWithTag("composer-field").performTextInput(text)
-        compose.onNodeWithContentDescription("发送").assertIsEnabled().performClick()
+        compose.onNodeWithContentDescription("Send").assertIsEnabled().performClick()
     }
 
     private fun steer(text: String) {

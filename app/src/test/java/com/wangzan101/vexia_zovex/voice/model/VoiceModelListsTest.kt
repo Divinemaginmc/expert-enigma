@@ -38,7 +38,7 @@ class VoiceModelListsTest {
 
     @Test fun `a capability with no binding to copy is not invented`() {
         val merged = VoiceModelLists.merge(builtin, s, VoiceListing(listOf(ListedModel("gpt-realtime", caps = setOf(VoiceCapability.REALTIME)))))
-        // 没有实时模板时,照样留下来,当作「其他模型」给听写/朗读
+        // NoneRealtime模板时,照样留Down来,当作「OtherModel」给Listen写/Read aloud
         val model = merged.single { it.id == "gpt-realtime" }
         assertTrue(model.guessed)
         assertNull(model.realtime)
@@ -88,7 +88,7 @@ class VoiceModelListsTest {
             m.copy(tts = m.tts?.copy(region = m.id))
         }
         assertEquals("x", merged.single { it.id == "x" }.tts?.region)
-        assertEquals("", merged.single { it.id == "tts-1" }.tts?.region)
+        assertEquals(" ", merged.single { it.id == "tts-1" }.tts?.region)
     }
 
     @Test fun `a typed-in id becomes a manual model or adds the capability to an existing one`() {

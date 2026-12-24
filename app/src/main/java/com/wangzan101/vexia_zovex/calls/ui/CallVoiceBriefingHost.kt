@@ -47,7 +47,7 @@ internal fun rememberCallVoiceBriefing(
     var open by remember { mutableStateOf(false) }
     var starting by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<String?>(null) }
-    var label by remember { mutableStateOf("") }
+    var label by remember { mutableStateOf(" ") }
     var attempt by remember { mutableIntStateOf(0) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         detail = context.getString(if (granted) R.string.calls_voice_briefing_permission_granted else R.string.calls_voice_briefing_permission_denied)
@@ -137,7 +137,7 @@ internal fun rememberCallVoiceBriefing(
                         else controller.start(key, credentials,
                             VolcRealtimeConfig(protocol = capturedProfile.protocol, speaker = capturedProfile.speaker, model = capturedProfile.model), initial.getOrNull(), valid) { brief ->
                             if (valid()) {
-                                // 口述交代整理出的任务不带类别:沿用套用模板时带上的那个
+                                // 口述交代Edit出的任务Don’t send类别:沿用套用模板时带Up的那个
                                 draft.fill(number, if (brief.scene.isEmpty()) brief.copy(scene = draft.scene) else brief)
                                 draft.simOverride = simId
                                 open = false

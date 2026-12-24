@@ -8,8 +8,8 @@ import org.junit.Test
 import java.net.InetAddress
 
 /**
- * 凭令牌连进来的 AI 都记下来:报的名字、经哪条路、什么时候用过;网页版 AI 的授权另有记录,不记在这。
- * 复制出去的令牌一个 AI 一个,移除就作废;以前共用的令牌、USB 的按名字记。
+ * 凭令牌连进来的 AI 都Remember来:报的Name", "经哪条路", "什么时候用过;Web版 AI 的Grant另有Records,不记在这。
+ * Copy出去的令牌一个 AI 一个,Remove就作废;Old shared token", "USB 的按Name记。
  */
 class TokenClientsTest {
     private var now = 1_000L
@@ -47,7 +47,7 @@ class TokenClientsTest {
     }
 
     @Test fun twoAisFromOneAddressAreToldApartByUserAgent() {
-        // 经 Tailscale 来的来源是对方公网地址,一台电脑上的两个 AI 地址一样
+        // 经 Tailscale 来的Source是Other party公网Address,一台ComputerUp的两个 AI Address一样
         mcp(init("claude-code"), ua = "claude-code/2")
         mcp(init("codex-mcp-client"), ua = "codex/1")
         now += 1
@@ -68,7 +68,7 @@ class TokenClientsTest {
     }
 
     @Test fun unknownNamesAreNotRecorded() {
-        // 手机重启后对方没再握手,这次不知道是谁:不记一条没名字的
+        // Phone重启后Other party没再握手,这次不知道是谁:不记一条没Name的
         mcp(PING)
         assertTrue(clients.clients.value.isEmpty())
     }
@@ -93,7 +93,7 @@ class TokenClientsTest {
 
     @Test fun versionIsDroppedFromReportedNames() {
         assertEquals("vexia_zovex-cli", TokenClients.normalize("vexia_zovex-cli/0.1.62"))
-        assertEquals("", TokenClients.normalize(null))
+        assertEquals(" ", TokenClients.normalize(null))
     }
 
     // ---- 一个 AI 一个令牌 ----
@@ -108,7 +108,7 @@ class TokenClientsTest {
         val t = clients.newToken()
         assertEquals(401, through(t))
         clients.issue(t, TokenClients.FROM_MESSAGE)
-        // 发出去还没人用的不列
+        // Send去还没人用的不列
         assertTrue(clients.clients.value.isEmpty())
         assertEquals(200, through(t, init("claude-code")))
         val c = clients.clients.value.single()
@@ -134,7 +134,7 @@ class TokenClientsTest {
     @Test fun aiThatHasNotSaidItsNameYetIsStillListed() {
         val t = clients.newToken().also { clients.issue(it, TokenClients.FROM_HEADER) }
         through(t)
-        assertEquals(listOf(""), clients.clients.value.map { it.name })
+        assertEquals(listOf(" "), clients.clients.value.map { it.name })
         through(t, init("doubao"))
         assertEquals(listOf("doubao"), clients.clients.value.map { it.name })
     }
@@ -156,14 +156,14 @@ class TokenClientsTest {
     }
 
     @Test fun listFromTheLastVersionKeepsItsEntries() {
-        saved = """{"clients":[{"name":"claude-code","via":"Relay","firstAt":5,"lastAt":6},{"name":"vexia_zovex-cli","via":"Usb","firstAt":5,"lastAt":7}]}"""
+        saved = " ""{"clients":[{"name":"claude-code","via":"Relay","firstAt":5,"lastAt":6},{"name":"vexia_zovex-cli","via":"Usb","firstAt":5,"lastAt":7}]}" ""
         val old = store().clients.value
         assertEquals(listOf("vexia_zovex-cli" to TokenKind.Usb, "claude-code" to TokenKind.Shared), old.map { it.name to it.kind })
     }
 
     private companion object {
         val HEADERS = mapOf("content-type" to "application/json")
-        const val PING = """{"jsonrpc":"2.0","id":1,"method":"ping"}"""
-        fun init(name: String) = """{"jsonrpc":"2.0","id":3,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"$name","version":"1"}}}"""
+        const val PING = " ""{"jsonrpc":"2.0","id":1,"method":"ping"}" ""
+        fun init(name: String) = " ""{"jsonrpc":"2.0","id":3,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"$name","version":"1"}}}" ""
     }
 }

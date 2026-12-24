@@ -44,10 +44,10 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import kotlin.math.roundToInt
 
-/** 设置 › 悬浮胶囊的文字。 */
+/** Settings › Floating capsule的Text。 */
 object CapsuleSettingsCopy {
     val TITLE: String get() = tr(R.string.capsule_settings_title)
-    /** 系统可能关掉后台的 App,胶囊跟着不见:请用户在系统设置里放行。 */
+    /** 系统可能关掉Background的 App,胶囊跟着不见:请User在系统Settings里放行。 */
     val BACKGROUND: String get() = tr(R.string.capsule_settings_background)
     val IDLE_OPACITY: String get() = tr(R.string.capsule_idle_opacity)
     val CARD_SIZE: String get() = tr(R.string.capsule_card_size)
@@ -72,7 +72,7 @@ object CapsuleSettingsCopy {
     }
 }
 
-/** 设置 › 悬浮胶囊:关闭 / 有任务时显示(默认) / 一直显示,选了当场生效;静置不透明度与展开卡片的大小;点开胶囊后的入口([onOpenEntries] 进那一页)。 */
+/** Settings › Floating capsule:Turn off / During tasks(Default) / Always,选了当场Worked;Idle opacity与Expand卡片的LargeSmall;Capsule shortcuts([onOpenEntries] 进那一页)。 */
 @Composable
 fun CapsuleScreen(
     mode: CapsuleMode,
@@ -102,7 +102,7 @@ fun CapsuleScreen(
                 )
             }
         }
-        // 胶囊关着时,样式和行为的设置都收起来,只留「不用胶囊也能叫出 Vexia Zovex」
+        // 胶囊关着时,样式和行为的Settings都Collapse来,只留「None胶囊也能叫出 Vexia Zovex」
         if (mode != CapsuleMode.Off) {
             GroupCard {
                 ListRow(VexiaZovexIcons.More, stringResource(R.string.capsule_entries_title), first = true, onClick = onOpenEntries,
@@ -148,7 +148,7 @@ fun CapsuleScreen(
     }
 }
 
-/** 四档的滑块:名字和当前值在同一行,滑块在下面。 */
+/** 四档的滑块:Name和CurrentValue在同一行,滑块在Down面。 */
 @Composable
 private fun StepSlider(title: String, value: String, index: Int, onStep: (Int) -> Unit, modifier: Modifier, tag: String) {
     val c = VexiaZovexTheme.colors

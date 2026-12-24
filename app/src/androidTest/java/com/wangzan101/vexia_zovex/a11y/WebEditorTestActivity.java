@@ -9,9 +9,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * 网页里的富文本编辑区(contenteditable),很多 App 的笔记、评论框是这样做的。
- * 编辑器只认浏览器的 input 事件:上方文字显示收到的 input 事件次数和当前内容,测试据此判断编辑器是否真的收到了输入。
- * 测试 APK 单独运行在自己的进程里、不带 Kotlin 标准库,所以这个页面用 Java 写。
+ * Web里的富文本Edit区(contenteditable),很多 App 的笔记", "评论框是这样做的。
+ * Edit器只认Browser的 input 事件:Up方TextShow收到的 input 事件次数和CurrentContent,Test据此判断Edit器是否真的收到了Input。
+ * Test APK 单独运行在自己的进程里", "Don’t send Kotlin Standard库,所以这个页面用 Java 写。
  */
 public class WebEditorTestActivity extends Activity {
     private TextView status;

@@ -61,16 +61,16 @@ interface SttAdapter {
     fun start(context: Context, model: ResolvedVoiceModel, language: String?, hooks: SttHooks = SttHooks()): SpeechSession
 
     /**
-     * 整段上传识别的协议给出「一段 WAV 进、文字出」的转写(失败抛 [com.wangzan101.vexia_zovex.core.model.ModelError]);
-     * 备援链和密钥池轮换按它把同一段录音交给下一个模型/下一把密钥。流式和系统识别为 null。
+     * 整段Up传Speech input的协议给出「一段 WAV 进", "Text出」的转写(Error抛 [com.wangzan101.vexia_zovex.core.model.ModelError]);
+     * 备援链和密钥池轮Use按它把同一段录音交给Next matchModel/Down一把密钥。流式和System recognition为 null。
      */
     fun utterance(context: Context, model: ResolvedVoiceModel, language: String?): UtteranceTranscribe? = null
 
-    /** 按下说话时提前准备(本机识别在后台加载模型);备援链开会话不经 [start],由它补上。默认不做事。 */
+    /** 按DownTalk时提前准备(本机Speech input在Background加载Model);备援链开会话不经 [start],由它补Up。Default不做事。 */
     fun prewarm(model: ResolvedVoiceModel) {}
 }
 
-/** 一段 WAV 进、文字出。 */
+/** 一段 WAV 进", "Text出。 */
 typealias UtteranceTranscribe = suspend (wav: ByteArray) -> String
 
 private class CategorizedSpeechSession(
@@ -298,7 +298,7 @@ private val defaultBailianSession: SttSessionFactory = { _, model, tag, hooks ->
 internal fun languageTag(context: Context, language: String?): String =
     language ?: SystemSpeech.speechTag(AppLanguage.current(context))
 
-/** 流式识别要告诉服务的语言;[tag] 为空(这个服务设的是「自动」)时不指定。 */
+/** 流式Speech input要告诉Server的Language;[tag] 为空(这个Server设的是「Automatic」)时不指定。 */
 internal fun asrLanguage(tag: String): AsrLanguage = AsrLanguage.of(SystemSpeech.isoCode(tag))
 
 private fun bailianRegion(binding: SttBinding): BailianRegion =

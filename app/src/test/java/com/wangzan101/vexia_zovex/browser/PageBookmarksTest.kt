@@ -21,7 +21,7 @@ class PageBookmarksTest {
         assertTrue(b.add("https://b.example.com/", null)); now += 10
         assertTrue(b.add("https://c.example.com/", "C"))
         assertEquals(listOf("https://c.example.com/", "https://b.example.com/", "https://a.example.com/"), b.entries.value.map { it.url })
-        assertEquals("", b.entries.value[1].title)
+        assertEquals(" ", b.entries.value[1].title)
         assertEquals(b.entries.value, store().entries.value)
     }
 
@@ -30,11 +30,11 @@ class PageBookmarksTest {
         val b = store()
         b.add("https://a.example.com/x", "旧"); now += 10
         b.add("https://b.example.com/", "B"); now += 10
-        b.add("https://a.example.com/x#section", "新")
+        b.add("https://a.example.com/x#section", "New")
         val list = b.entries.value
         assertEquals(2, list.size)
         assertEquals("https://a.example.com/x#section", list[0].url)
-        assertEquals("新", list[0].title)
+        assertEquals("New", list[0].title)
     }
 
     @Test
@@ -71,10 +71,10 @@ class PageBookmarksTest {
     fun renameChangesTitle() {
         val b = store()
         b.add("https://a.example.com/", "A")
-        b.rename("https://a.example.com/", "  新标题 ")
-        assertEquals("新标题", b.entries.value.single().title)
+        b.rename("https://a.example.com/", "  NewTitle ")
+        assertEquals("NewTitle", b.entries.value.single().title)
         b.rename("https://a.example.com/", "   ")
-        assertEquals("新标题", b.entries.value.single().title)
+        assertEquals("NewTitle", b.entries.value.single().title)
     }
 
     @Test
@@ -82,7 +82,7 @@ class PageBookmarksTest {
         val b = store()
         b.add("https://a.example.com/", "A")
         b.rename("https://a.example.com/", "买鞋")
-        b.retitle("https://a.example.com/", "商品详情")
+        b.retitle("https://a.example.com/", "商品Details")
         assertEquals("买鞋", b.entries.value.single().title)
         val reloaded = store()
         assertEquals("买鞋", reloaded.entries.value.single().title)

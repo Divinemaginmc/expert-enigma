@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** 一个工具发给模型的定义;参数表同时用于生成 schema 和拒绝未知字段。 */
+/** 一个Tools发给Model的定义;参数表同时用于Generate schema 和RefuseUnknown字段。 */
 internal class ToolDef(
     val name: String,
     val description: String,
@@ -15,7 +15,7 @@ internal class ToolDef(
     val required: List<String> = emptyList(),
 ) {
     val allowed: Set<String> = props.keys + "reason"
-    /** 参数里的 reason 是工具自己的字段(比如接管的原因),不是附加的用意说明。 */
+    /** 参数里的 reason 是Tools自己的字段(比如接管的原因),不是附加的用意Speak明。 */
     val ownReason = "reason" in props
 
     fun spec() = ToolSpec(name, description, buildJsonObject {
@@ -51,18 +51,18 @@ internal fun strArray(d: String, max: Int) = buildJsonObject {
     put("items", buildJsonObject { put("type", "string") })
 }
 
-/** 一个 JSON 对象参数(键由调用方定,比如动作的参数)。 */
+/** 一个 JSON 对象参数(键由Calls方定,比如动作的参数)。 */
 internal fun obj(d: String) = buildJsonObject { put("type", "object"); put("description", d) }
 
-/** 一组 JSON 对象(清单补丁、文件改动这类)。 */
+/** 一组 JSON 对象(清单补丁", "FilesChange动这类)。 */
 internal fun objArray(d: String, max: Int) = buildJsonObject {
     put("type", "array"); put("description", d); put("maxItems", max)
     put("items", buildJsonObject { put("type", "object") })
 }
 
 /**
- * 每个工具附带的 reason(用意说明)的说法。完整语义(为什么、给用户看、用用户语言)已在 principles 里写一次,
- * 这里只留一个把字段和「这一步的标签」挂上钩的短指针,免得同一段话在几十个工具的 schema 里重复。
+ * 每个Tools附带的 reason(用意Speak明)的Speak法。完整语义(为什么", "给User看", "用UserLanguage)已在 principles 里写一次,
+ * 这里只留一个把字段和「这一步的标签」挂Up钩的短指针,免得同一段话在几十个Tools的 schema 里重复。
  */
 internal const val REASON_NOTE = "Short note shown to the user as the step label."
 

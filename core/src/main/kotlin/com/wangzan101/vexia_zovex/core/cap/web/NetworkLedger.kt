@@ -9,8 +9,8 @@ import kotlinx.serialization.json.doubleOrNull
 import java.util.Base64
 
 /**
- * 页面发出的一个 XHR/fetch 请求及其响应。[id] 是协议里的 requestId(子会话的加上 `会话:` 前缀);
- * [size] 为解码后的字节数(拿不到为 null);[body] 只在取过正文后才有,[bodyNote] 说明为什么没有正文。
+ * 页面Send的一个 XHR/fetch 请求及其响应。[id] 是协议里的 requestId(子会话的加Up `会话:` 前缀);
+ * [size] 为解码后的字节数(拿不到为 null);[body] 只在取过正文后才有,[bodyNote] Speak明为什么None正文。
  */
 data class CapturedResponse(
     val id: String,
@@ -32,12 +32,12 @@ data class CapturedResponse(
 }
 
 /**
- * 一个标签的网络账本(纯逻辑,不碰协议连接):喂入 `Network.*` 事件,回答「还有没有在途请求」「安静了多久」,
- * 并留着最近 [maxCaptured] 个 XHR/fetch 响应。正文按需取(调用方用 `Network.getResponseBody` 取回后交给 [putBody]),
- * 只收 JSON/文本、单个不超过 [maxBodyBytes];全部正文合计超过 [maxTotalBodyBytes] 时先丢最早取的。
+ * 一个标签的网络账本(纯逻辑,不碰协议Connection):喂入 `Network.*` 事件,Answer「还有None在途请求」「安静了多久」,
+ * 并留着Recent [maxCaptured] 个 XHR/fetch 响应。正文按需取(Calls方用 `Network.getResponseBody` 取回后交给 [putBody]),
+ * 只收 JSON/文本", "单个不超过 [maxBodyBytes];All正文合计超过 [maxTotalBodyBytes] 时先丢最早取的。
  *
- * 在途计数不算长连接:事件流、媒体、信标、预取,以及发出超过 [staleMs] 还没回的(长轮询)。
- * 不是线程安全的,调用方自己串行。
+ * 在途计数不算长Connection:事件流", "媒体", "信标", "预取,以及Send超过 [staleMs] 还没回的(长轮询)。
+ * 不是线程安全的,Calls方自己串行。
  */
 class NetworkLedger(
     val quietMs: Long = 500,
@@ -78,7 +78,7 @@ class NetworkLedger(
     private val bodyOrder = ArrayDeque<String>()
     private var bodyTotal = 0
     private var lastBusyMs = Long.MIN_VALUE / 2
-    // 只算本次动作以来发出的请求
+    // 只算本次动作以来Send的请求
     private var lastActionBusyMs = Long.MIN_VALUE / 2
     private var actionSeq = 0
 
@@ -103,7 +103,7 @@ class NetworkLedger(
                 }
                 val e = captured[key]
                 if (e != null) {
-                    // 重定向:同一个 requestId 带着上一跳的响应再发一次
+                    // 重定向:同一个 requestId 带着Up一跳的响应再发一次
                     e.url = url
                     e.method = m
                 } else if (type in CAPTURED_TYPES) {
@@ -141,16 +141,16 @@ class NetworkLedger(
         }
     }
 
-    /** 现在还在途、且会拖住「网络空闲」的请求数。 */
+    /** Now还在途", "且会拖住「网络空闲」的请求数。 */
     fun inFlight(now: Long): Int = flights.values.count { counts(it, now) }
 
-    /** 没有在途请求,且最近一次请求开始或结束已过 [quietMs]。 */
+    /** None在途请求,且Recent一次请求FromorUntil已过 [quietMs]。 */
     fun isIdle(now: Long): Boolean = inFlight(now) == 0 && now - lastBusyMs >= quietMs
 
-    /** 动作开始时调:之后发出的请求算「上次动作以来」的。 */
+    /** 动作From时调:之后Send的请求算「Up次动作以来」的。 */
     /**
-     * 本次动作([markAction] 以来)发出的请求还在途,或最后一个结束还不到 [quietMs]:动作后的等待据此延长。
-     * 动作之前就在途的、长连接、长轮询都不算,页面本身一直在变也不算。
+     * 本次动作([markAction] 以来)Send的请求还在途,orLast一个Until还不到 [quietMs]:动作后的Wait据此延长。
+     * 动作之前就在途的", "长Connection", "长轮询都不算,页面本身一直在变也不算。
      */
     fun actionBusy(now: Long): Boolean =
         flights.values.any { it.actionSeq == actionSeq && counts(it, now) } || now - lastActionBusyMs < quietMs
@@ -169,7 +169,7 @@ class NetworkLedger(
 
     fun get(id: String): CapturedResponse? = captured[id]?.let { view(it) }
 
-    /** 该去取正文时给出协议参数;已取过、不该取(非文本、太大、没完成)时为 null,原因见 [CapturedResponse.bodyNote]。 */
+    /** 该去取正文时给出协议参数;已取过", "不该取(非文本", "太Large", "没Done)时为 null,原因见 [CapturedResponse.bodyNote]。 */
     fun bodyToFetch(id: String): BodyFetch? {
         val e = captured[id] ?: return null
         if (e.body != null || noBodyReason(e) != null) return null
@@ -243,9 +243,9 @@ class NetworkLedger(
     )
 
     companion object {
-        /** 只收页面脚本发的请求。 */
+        /** 只收页面Script发的请求。 */
         private val CAPTURED_TYPES = setOf("XHR", "Fetch")
-        /** 天生长时间不结束、或页面不等它的请求:不拖住「网络空闲」。 */
+        /** 天生长Time不Until", "or页面不等它的请求:不拖住「网络空闲」。 */
         private val LONG_LIVED_TYPES = setOf("EventSource", "WebSocket", "Media", "Ping", "Prefetch", "CSPViolationReport")
         private const val EVENT_STREAM = "text/event-stream"
         private const val MAX_FLIGHTS = 512

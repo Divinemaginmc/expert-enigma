@@ -34,34 +34,34 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * 一次配对的全过程:找配对窗口、无障碍开着时自己读配对码([PairingCodeReader])、
- * 读不到就弹带输入框的通知、把码交给内置助手 [control]、显示结果。
- * 跟着进程走,不跟界面(用户在系统设置里看配对码时 Vexia Zovex 的界面已经不在前台):由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份。
+ * 一次Pairing的全过程:找Pairing窗口", "None障碍开着时自己读Pairing code([PairingCodeReader])", "
+ * 读不到就弹带Input框的Notifications", "把码交给Built-in helper [control]", "Show结果。
+ * 跟着进程走,不跟界面(User在系统Settings里看Pairing code时 Vexia Zovex 的界面已经不在前台):由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份。
  */
 class PairingCoordinator(context: Context, private val control: BuiltinShellControl) {
     private val app = context.applicationContext
-    /** 配对、重试、解除配对这类动作也放这里跑:界面关了也要做完。 */
+    /** Pairing", "Retry", "解除Pairing这类动作也放这里跑:界面关了也要做完。 */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var watch: Job? = null
     private val deadline = SlidingDeadline(WINDOW_MS) { SystemClock.elapsedRealtime() }
-    /** 通知上此刻显示的;再次提醒前对一下,已经换成别的(比如刚填了码)就不再弹旧的。 */
+    /** NotificationsUp此刻Show的;再次提醒前对一Down,已经Use成别的(比如刚填了码)就不再弹旧的。 */
     @Volatile private var shown: PairingNotice? = null
     private val _repairing = MutableStateFlow(false)
-    /** 用户点了「重新配对」且新的配对还没开始:助手即便在运行也要等新配对。 */
+    /** User点了「Pair again」且New的PairingNot started yet:助手即便在运行也要等NewPairing。 */
     val repairing: StateFlow<Boolean> = _repairing
     /**
-     * 填了码、配对还没开始([submit] 起,到 [pair] 把状态改成「正在配对」为止):这段时间通知一律是「正在配对」。
-     * 通知不再按填码前的状态弹出错误或输入框,也不在这时结束跟踪,见 [PairingNotice.follow]。
+     * 填了码", "PairingNot started yet([submit] 起,到 [pair] 把StatusChange成「正在Pairing」为止):这段TimeNotifications一律是「正在Pairing」。
+     * Notifications不再按填码前的Status弹Error误orInput框,也不在这时Until跟踪,见 [PairingNotice.follow]。
      */
     @Volatile private var submitted = false
-    /** 区分这次向导实际配过对和已配对的助手自行重连。 */
+    /** 区分这次向导实际配过对和Paired的助手自行重连。 */
     @Volatile private var pairingAttempted = false
 
     fun startRepair() { _repairing.value = true }
 
     fun cancelRepair() { _repairing.value = false }
 
-    /** 开始一次配对:状态一变成「正在配对」就结束重新配对的等待(免得被运行中的旧状态抢先判成已完成)和填码后的等待([submitted])。 */
+    /** From一次Pairing:Status一变成「正在Pairing」就UntilPair again的Wait(免得被运行Medium的旧Status抢先判成Done)和填码后的Wait([submitted])。 */
     suspend fun pair(code: String, port: Int?) = coroutineScope {
         Log.i(TAG, "pairing with ${if (port != null) "port $port" else "the found port"}")
         pairingAttempted = true
@@ -82,7 +82,7 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
         }
     }
 
-    /** 开始看着配对;已经在看就把时限从现在起重新算 [WINDOW_MS],不重来一遍(免得通知又从头弹)。 */
+    /** From看着Pairing;已经在看就把时限从Now起重New算 [WINDOW_MS],不重来一遍(免得Notifications又从头弹)。 */
     fun begin() = begin(discover = true)
 
     @Synchronized
@@ -98,20 +98,20 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
         watch = scope.launch {
             val reader = launch { PairingCodeReader.run(app, control, this@PairingCoordinator) }
             val notices = launch {
-                // 三样各由一个协程送进 combine,送到的先后不一定是改的先后(先改的「正在配对」可能后到):每次都按此刻的值算。
-                // 按写入的反序读:pair 先写「正在配对」再清 repairing 和 submitted
+                // 三样各由一个协程送进 combine,送到的先后不一定是Change的先后(先Change的「正在Pairing」可能后到):每次都按此刻的Value算。
+                // 按写入的反序读:pair 先写「正在Pairing」再清 repairing 和 submitted
                 combine(control.status, control.pairingDiscovery, _repairing) { _, _, _ ->
                     val pending = submitted
                     val r = _repairing.value
                     val status = control.status.value
-                    // 配对码错误的状态发布前,引擎先保留收到答复的端口。
+                    // Pairing code错误的Status发布前,引擎先保留收到答复的Port。
                     val discovery = control.pairingDiscovery.value
                     PairingNotice.follow(status, discovery, r, pending)
                 }
                     .distinctUntilChanged()
-                    .onEach { (notice, done) -> Log.i(TAG, "notice ${notice?.let { it::class.simpleName } ?: "none"} (discovery ${control.pairingDiscovery.value}, status ${control.status.value})${if (done) "; done" else ""}") }
+                    .onEach { (notice, done) -> Log.i(TAG, "notice ${notice?.let { it::class.simpleName } ?: "none"} (discovery ${control.pairingDiscovery.value}, status ${control.status.value})${if (done) "; done" else " "}") }
                     .transformWhile { emit(it.first); !it.second }
-                    // 状态一变就丢掉还没到点的弹出和再次提醒
+                    // Status一变就丢掉还没到点的弹出和再次提醒
                     .collectLatest { notice ->
                         if (notice == null) return@collectLatest
                         post(notice)
@@ -136,7 +136,7 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
         }.onFailure { VexiaZovexLog.w(TAG, "could not return to Vexia Zovex after pairing", it) }
     }
 
-    /** 发出 [notice];没人理就隔一阵再弹,次数有上限。 */
+    /** Send [notice];没人理就隔一阵再弹,次数有Up限。 */
     private suspend fun post(notice: PairingNotice) {
         delay(PairingNotice.delayBefore(notice, autoRead = ScreenAccessibility.instance.value != null))
         show(notice)
@@ -171,8 +171,8 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
     }
 
     /**
-     * 通知或引导页里填的码。不是 6 位数字就原地提示重填、不去试,返回 null;对的话马上换成「正在配对」,免得输入框一直转圈,
-     * 返回这次配对(通知那边据此等它做完再结束广播,见 [PairingCodeInput])。
+     * NotificationsorSteer页里填的码。不是 6 digits就原地Notes重填", "不去试,Back null;对的话马UpUse成「正在Pairing」,免得Input框一直转圈,
+     * Back这次Pairing(Notifications那边据此等它做完再Until广播,见 [PairingCodeInput])。
      */
     fun submit(raw: String, port: Int?): Job? {
         val code = PairingCode.normalize(raw)
@@ -189,14 +189,14 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
 
     private companion object {
         const val TAG = "VexiaZovexPairing"
-        /** 配对窗口开着的时间有限;从最后一次 [begin] 起超过这么久没配上就不再找,下次 [begin] 再开始。 */
+        /** Pairing窗口开着的Time有限;从Last一次 [begin] 起超过这么久没配Up就不再找,Down次 [begin] 再From。 */
         const val WINDOW_MS = 10 * 60_000L
     }
 }
 
 /**
- * 通知输入框的落点。系统可能冻结后台的 Vexia Zovex:收到广播时先解冻它,广播一结束又可能马上冻住,
- * 配对停在半路。所以等配对做完(或最多 [HOLD_MS])再结束广播,这段时间进程算在处理广播,不会被当成后台冻住。
+ * NotificationsInput框的落点。系统可能冻结Background的 Vexia Zovex:收到广播时先解冻它,广播一Until又可能马Up冻住,
+ * Pairing停在半路。所以等Pairing做完(or最多 [HOLD_MS])再Until广播,这段Time进程算在处理广播,不会被当成Background冻住。
  */
 open class PairingCodeInput : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -215,7 +215,7 @@ open class PairingCodeInput : BroadcastReceiver() {
     }
 
     private companion object {
-        /** 广播最短 10 秒不结束就算无响应,留余量。够找配对端口(5 秒)再配对;之后的连接被冻住也只是晚一点,配对已经记下了。 */
+        /** 广播最短 10 秒不Until就算None响应,留余量。够找PairingPort(5 秒)再Pairing;之后的Connection被冻住也只是晚一点,Pairing已经Remember了。 */
         const val HOLD_MS = 8_000L
     }
 }

@@ -16,33 +16,33 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 
 /**
- * 任务从 App 拿的:模型从哪来、评测钩子、显示中的任务此刻有没有屏幕画面。整个进程一份,由 App 给出;
- * 测试换掉里面的模型来源与钩子。
+ * 任务从 App 拿的:Model从哪来", "评测钩子", "ShowMedium的任务此刻有None屏幕画面。整个进程一份,由 App 给出;
+ * TestUse掉里面的Model source与钩子。
  */
 class TaskEnvironment {
-    /** 显示中的任务的虚拟屏编号;没有任务、或还没建过屏(用到系统命令、事件工具或第一次打开 App 时才建)时为 -1。 */
+    /** ShowMedium的任务的Virtual display编号;None任务", "or还没建过屏(用到System command", "事件Toolsor第一次Open app 时才建)时为 -1。 */
     val agentDisplayId = MutableStateFlow(-1)
-    /** 显示中的任务已经在虚拟屏上打开过 App(屏建好了不算:只跑系统命令时屏是空的)。 */
+    /** ShowMedium的任务已经在Virtual displayUpOpen过 App(屏建OK了不算:只跑System command时屏是空的)。 */
     val agentAppShown = MutableStateFlow(false)
-    /** 显示中的任务正在用内置浏览器(画中画要显示网页画面)。 */
+    /** ShowMedium的任务正In useBuilt-in browser(画Medium画要ShowWeb画面)。 */
     val webScreenOpen = MutableStateFlow(false)
-    /** 画中画有画面可看:虚拟屏上打开过 App,或在用内置浏览器。只建了空屏的任务不算。 */
+    /** 画Medium画有画面可看:Virtual displayUpOpen过 App,orIn useBuilt-in browser。只建了空屏的任务不算。 */
     val previewOpen: Flow<Boolean> = combine(agentAppShown, webScreenOpen) { app, web -> app || web }
 
-    // 三个工厂的 ModelSession 是这次调用属于的对话(ModelSession.of(对话 id)):同一段对话里建的模型都给同一个,
-    // 服务商要会话号的就照它路由、复用缓存
+    // 三个工厂的 ModelSession 是这次Calls属于的Conversations(ModelSession.of(Conversations id)):同一段Conversations里建的Model都给同一个,
+    // Providers要会话号的就照它路由", "复用缓存
 
-    /** 主模型来自设置里的模型配置;测试可换成脚本模型。 */
+    /** Main modelFromSettings里的ModelConfiguring;Test可Use成ScriptModel。 */
     @Volatile var modelFactory: (Context, ModelSession) -> ChatModel? = defaultModelFactory
-    /** 轻量模型(列成功标准等);为空时由主模型兼任。测试换主模型时一并换掉,免得调到设置里的真模型。 */
+    /** Light model(列OKStandard等);为空时由Main model兼任。TestUseMain model时一并Use掉,免得调到Settings里的真Model。 */
     @Volatile var lightModelFactory: (Context, ModelSession) -> ChatModel? = defaultLightModelFactory
-    /** 视觉模型(核查时看截图);设置里没有能看图的模型时为空。 */
+    /** 视觉Model(Check时看Screenshot);Settings里NoneCan see images的Model时为空。 */
     @Volatile var visionModelFactory: (Context, ModelSession) -> ChatModel? = defaultVisionModelFactory
-    /** 视觉模型备援链 */
+    /** 视觉Model备援链 */
     @Volatile var visionFallbackFactory: (Context, ModelSession) -> List<ChatModel> = defaultVisionFallbackFactory
-    /** 轻量模型备援链 */
+    /** Light model备援链 */
     @Volatile var lightFallbackFactory: (Context, ModelSession) -> List<ChatModel> = defaultLightFallbackFactory
-    /** 独立的决策接口,不占主/视觉/轻量用途。测试可注入;替换主模型时不隐式调用真实决策服务。 */
+    /** 独立的决策API type,不占主/视觉/轻量Roles。Test可注入;替UseMain model时不隐式Calls真实决策Server。 */
     @Volatile var decisionModelFactory: (Context) -> DecisionModel? = defaultDecisionModelFactory
 
     fun decisionModel(context: Context): DecisionModel? =
@@ -50,8 +50,8 @@ class TaskEnvironment {
         else decisionModelFactory(context)
 
     /**
-     * 任务开始唯一的模型快照。默认来源按对话覆盖解析；替换主模型的测试/评测完全不触真实 ProviderStore，
-     * 只使用显式注入的其余工厂，避免默认工厂偷偷回调设置里的服务商。
+     * 任务From唯一的ModelFast照。DefaultSource按Conversations覆盖解析；替UseMain model的Test/评测完全不触真实 ProviderStore，
+     * 只Use显式注入的其余工厂，避免Default工厂偷偷回调Settings里的Providers。
      */
     fun modelSnapshot(
         context: Context,
@@ -79,7 +79,7 @@ class TaskEnvironment {
         )
     }
 
-    /** 评测跑器用的钩子;产品里全是默认值。 */
+    /** 评测跑器用的钩子;产品里全是DefaultValue。 */
     val evalHooks = EvalHooks()
 
     /** 给出进程里那一份的 Application。 */

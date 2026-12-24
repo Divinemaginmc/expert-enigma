@@ -2,18 +2,18 @@ package com.wangzan101.vexia_zovex.core.tool
 
 
 /**
- * open_link 能打开什么。分发器执行前查一次,外壳服务启动前再查一次。
- * 设置页认任何 `android.settings.*` 动作(安卓公开的设置页动作都在这个前缀下;这台手机没有的页面打开时报 link_unresolved),
- * 可带 `package:<包名>` 指定是哪个 App 的页面(应用详情页必须带)。打开 Vexia Zovex 自己的应用详情等页面由确认关卡按「作用在 Vexia Zovex 自己身上」拦。
- * 链接拒绝文件与脚本类协议,网页链接必须指定 App(否则会落到浏览器里)。
+ * open_link 能Open什么。分发器执行前查一次,外壳Server启动前Run again。
+ * Settings页认任何 `android.settings.*` 动作(安卓公开的Settings页动作都在这个前缀Down;Not on this phone的页面Open时报 link_unresolved),
+ * 可带 `package:<Package名>` 指定是哪个 App 的页面(ApplyDetails页必须带)。Open Vexia Zovex 自己的ApplyDetails等页面由确认关卡按「作用在 Vexia Zovex 自己身Up」拦。
+ * 链接RefuseFiles与Script类协议,Web链接必须指定 App(否则会落到Browser里)。
  */
 object LinkPolicy {
     const val APP_DETAILS = "android.settings.APPLICATION_DETAILS_SETTINGS"
 
-    /** 设置页动作的形状。 */
+    /** Settings页动作的形状。 */
     private val SETTINGS_ACTION = Regex("^android\\.settings\\.[A-Z0-9_]+$")
 
-    /** 常用的设置页动作(写进工具说明当例子;能打开的不止这些,见 [SETTINGS_ACTION])。 */
+    /** 常用的Settings页动作(写进ToolsSpeak明当例子;能Open的不止这些,见 [SETTINGS_ACTION])。 */
     val SETTINGS_ACTIONS: Set<String> = setOf(
         "android.settings.SETTINGS", "android.settings.WIFI_SETTINGS", "android.settings.BLUETOOTH_SETTINGS",
         "android.settings.DISPLAY_SETTINGS", "android.settings.SOUND_SETTINGS", "android.settings.BATTERY_SAVER_SETTINGS",
@@ -25,17 +25,17 @@ object LinkPolicy {
         "android.settings.HOTSPOT_SETTINGS", "android.settings.VPN_SETTINGS", "android.settings.MANAGE_DEFAULT_APPS_SETTINGS",
     )
 
-    /** 拒绝的协议;真机测试按这张表逐个验外壳侧也拦得住。 */
+    /** Refuse的协议;真机Test按这张表逐个验外壳侧也拦得住。 */
     val BLOCKED_SCHEMES: Set<String> = setOf("intent", "file", "content", "javascript", "data", "about", "blob")
     private val SCHEME = Regex("^([A-Za-z][A-Za-z0-9+.-]*):")
-    /** 安卓包名的形状;分发器检查 package / app 参数也用它。 */
+    /** 安卓Package名的形状;分发器检查 package / app 参数也用它。 */
     val PACKAGE = Regex("^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$")
     private const val MAX_URI = 2000
 
     /**
-     * [uri] 是不是 [sites] 里某个(包名, 域名)上的网页链接,并且指定由那个包打开:http(s)、主机就是那个域名或它的子域名,
-     * 不带用户名、端口。只看「是不是这个服务自家的网址」;那个 App 接不接这个网址,打开时由系统按它声明的链接范围判断
-     * (外壳带着包名查,没人接就返回 link_unresolved,不会落到浏览器)。
+     * [uri] 是不是 [sites] 里某个(Package名, 域名)Up的Web链接,并且指定由那个PackageOpen:http(s)", "主机就是那个域名or它的子域名,
+     * Don’t sendUser名", "Port。只看「是不是这个Server自家的URL」;那个 App 接不接这个URL,Open时由系统按它声明的链接范围判断
+     * (外壳带着Package名查,没人接就Back link_unresolved,不会落到Browser)。
      */
     fun onSite(uri: String?, pkg: String?, sites: Set<Pair<String, String>>): Boolean {
         if (uri == null || pkg == null || sites.isEmpty()) return false
@@ -48,7 +48,7 @@ object LinkPolicy {
         }
     }
 
-    /** null = 允许;否则是给模型看的错误说明。 */
+    /** null = Allow;否则是给Model看的错误Speak明。 */
     fun check(action: String?, uri: String?, pkg: String?): String? {
         if (action == null && uri == null) return "Give uri, or action for an Android settings page."
         if (pkg != null && !PACKAGE.matches(pkg)) return "package must be an Android package name."

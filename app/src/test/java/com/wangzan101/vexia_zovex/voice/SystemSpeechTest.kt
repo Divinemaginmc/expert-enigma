@@ -21,7 +21,7 @@ class SystemSpeechTest {
         assertEquals(SpeechFailure.Unavailable(SpeechEngineSpec.Why.SystemFailed), SystemSpeech.failureOf(SpeechRecognizer.ERROR_CLIENT))
     }
 
-    /** 服务已经登记、按下后才报的错,不能说成「这台手机没有自带识别」(#795)。 */
+    /** Server已经登记", "按Down后才报的错,不能Speak成「Not on this phone自带Speech input」(#795)。 */
     @Test
     fun runtimeServiceErrorsAreFailuresNotMissingRecognition() {
         val failed = SpeechFailure.Unavailable(SpeechEngineSpec.Why.SystemFailed)
@@ -32,7 +32,7 @@ class SystemSpeechTest {
         assertEquals(failed, SystemSpeech.failureOf(999))
     }
 
-    /** 本机识别一开口就出错、什么都没听到:换联网识别再试一次;网络、权限、麦克风这类换了也没用的不换。 */
+    /** 本机Speech input一开口就Error", "什么都没Listen到:UseGo onlineSpeech inputTry again;网络", "Permissions", "Microphone这类Use了也没用的不Use。 */
     @Test
     fun onDeviceServiceFailureFallsBackOnline() {
         assertEquals(true, SystemSpeech.onDeviceFallsBack(SpeechRecognizer.ERROR_CLIENT))
@@ -50,7 +50,7 @@ class SystemSpeechTest {
             SystemSpeech.Outcome.Fail(SpeechFailure.Unavailable(SpeechEngineSpec.Why.SystemNoResponse)),
             SystemSpeech.afterSilence(answered = false),
         )
-        // 回过话的服务只是这一段卡住:按已听到的收尾,不记成不响应
+        // 回过话的Server只是这一段卡住:按已Listen到的收尾,不记成不响应
         assertEquals(SystemSpeech.Outcome.Finish, SystemSpeech.afterSilence(answered = true))
     }
 
@@ -70,13 +70,13 @@ class SystemSpeechTest {
         assertEquals("en-US", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.English, java.util.Locale.CHINA))
         assertEquals("ar-MA", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.Arabic, java.util.Locale.US))
         assertEquals("fr-FR", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.System, java.util.Locale.FRANCE))
-        // 选的语言和系统不同时用这种语言最常见的地区;相同时沿用系统的地区
+        // 选的Language和系统不同时用这种Language最常见的地区;相同时沿用系统的地区
         assertEquals("ja-JP", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.Japanese, java.util.Locale.US))
         assertEquals("pt-BR", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.Portuguese, java.util.Locale.US))
         assertEquals("pt-PT", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.Portuguese, java.util.Locale.forLanguageTag("pt-PT")))
         assertEquals("es-MX", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.Spanish, java.util.Locale.forLanguageTag("es-MX")))
         assertEquals("id-ID", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.Indonesian, java.util.Locale.forLanguageTag("in-ID")))
-        // 中文按选的简繁定地区,不跟系统
+        // Chinese按选的简繁定地区,不跟系统
         assertEquals("zh-CN", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.SimplifiedChinese, java.util.Locale.TAIWAN))
         assertEquals("zh", SystemSpeech.isoCode("zh-TW"))
         assertEquals("en", SystemSpeech.isoCode("en-US"))
@@ -84,7 +84,7 @@ class SystemSpeechTest {
 
     @Test
     fun appLanguageWithoutRegionFallsBackToItsUsualRegion() {
-        // 在 App 里选了英语后进程默认语言是不带地区的 en:没有地区可沿用,不能只送 en
+        // 在 App 里选了English后进程DefaultLanguage是Don’t send地区的 en:None地区可沿用,不能只送 en
         assertEquals("en-US", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.English, java.util.Locale.forLanguageTag("en")))
         assertEquals("ja-JP", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.Japanese, java.util.Locale.forLanguageTag("ja")))
         assertEquals("en-GB", SystemSpeech.speechTag(com.wangzan101.vexia_zovex.i18n.AppLanguage.English, java.util.Locale.UK))
@@ -92,14 +92,14 @@ class SystemSpeechTest {
 
     @Test
     fun installedTagMatchesTheSameLanguageWrittenDifferently() {
-        // Pixel 10 Pro 的本机识别实际报的:装了台湾中文,但登记的写法带文字子标签
+        // Pixel 10 Pro 的本机Speech input实际报的:装了台湾Chinese,但登记的写法带Text子标签
         val pixel = listOf("en-US", "zh-Hant-TW", "cmn-Hant-TW")
         assertEquals("zh-Hant-TW", SystemSpeech.installedTag("zh-TW", pixel))
         assertEquals("en-US", SystemSpeech.installedTag("en-US", pixel))
         assertEquals("en-US", SystemSpeech.installedTag("en", pixel))
         assertEquals("cmn-Hans-CN", SystemSpeech.installedTag("zh-CN", listOf("en-US", "cmn-Hans-CN")))
         assertEquals("id-ID", SystemSpeech.installedTag("in-ID", listOf("id-ID")))
-        // 地区不同、语言不同的不算
+        // 地区不同", "Language不同的不算
         assertNull(SystemSpeech.installedTag("zh-CN", pixel))
         assertNull(SystemSpeech.installedTag("en-GB", pixel))
         assertNull(SystemSpeech.installedTag("ja-JP", pixel))
@@ -109,7 +109,7 @@ class SystemSpeechTest {
     @Test
     fun systemLanguageDropsScriptAndExtensions() {
         val system = com.wangzan101.vexia_zovex.i18n.AppLanguage.System
-        assertEquals("zh-CN", SystemSpeech.speechTag(system, java.util.Locale.forLanguageTag("zh-Hans-CN")))
+        assertEquals("zh-CN", SystemSpeech.speechTag(system, java.util.Locale.forLanguageTag("en-CN")))
         assertEquals("zh-TW", SystemSpeech.speechTag(system, java.util.Locale.forLanguageTag("zh-Hant-TW")))
         assertEquals("sr-RS", SystemSpeech.speechTag(system, java.util.Locale.forLanguageTag("sr-Latn-RS")))
         assertEquals("de-DE", SystemSpeech.speechTag(system, java.util.Locale.forLanguageTag("de-DE-u-co-phonebk")))
@@ -120,14 +120,14 @@ class SystemSpeechTest {
 
     private fun svc(name: String, open: Boolean = true) = RecognizerService("a.b/.$name", open, null)
 
-    /** 只有一个识别服务时它就是默认的:只试默认的,不点名再试一遍白等。 */
+    /** 只有一个Speech inputServer时它就是Default的:只试Default的,不点名再试一遍白等。 */
     @Test
     fun aSingleServiceIsOnlyTriedAsTheDefault() {
         assertEquals(listOf<String?>(null), SystemSpeech.attempts(listOf(svc("One")), remembered = null))
         assertEquals(listOf<String?>(null), SystemSpeech.attempts(emptyList(), remembered = null))
     }
 
-    /** 默认的不回话时,再点名试其余的,对别的 App 开放的在前;总数有上限。 */
+    /** Default的不回话时,再点名试其余的,对别的 App 开放的在前;总数有Up限。 */
     @Test
     fun otherServicesFollowTheDefaultOpenOnesFirst() {
         val services = listOf(svc("Closed", open = false), svc("Open"), svc("Third"))
@@ -135,7 +135,7 @@ class SystemSpeechTest {
         assertEquals(SystemSpeech.MAX_ATTEMPTS, SystemSpeech.attempts(services + svc("Fourth"), null).size)
     }
 
-    /** 之前点名试通的排最前、不重复;它已经不在手机上了就不管它。 */
+    /** 之前点名试通的排最前", "不重复;它已经不在PhoneUp了就不管它。 */
     @Test
     fun theServiceThatAnsweredBeforeGoesFirst() {
         val services = listOf(svc("One"), svc("Two"))
@@ -148,12 +148,12 @@ class SystemSpeechTest {
         assertEquals(true, compat(36, VendorFamily.Xiaomi, SystemSkin.HyperOS))
         assertEquals(true, compat(34, VendorFamily.Xiaomi, SystemSkin.HyperOS))
         assertEquals(false, compat(33, VendorFamily.Xiaomi, SystemSkin.HyperOS))
-        // 同族的老系统、认不出皮肤的都不走兼容路径
+        // 同族的老系统", "认不出皮肤的都不走兼容路径
         assertEquals(false, compat(36, VendorFamily.Xiaomi, SystemSkin.MIUI))
         assertEquals(false, compat(36, VendorFamily.Xiaomi, null))
         // 别的族不读皮肤
         assertEquals(false, SystemSpeech.serviceCompatibility(36, VendorFamily.Generic) { error("skin read for another family") })
-        // 厂商族按设备档案认:Redmi、POCO 都是小米族
+        // 厂商族按Device档案认:Redmi", "POCO 都是Small米族
         assertEquals(true, compat(36, DeviceProfile.family(" Redmi ", null), SystemSkin.HyperOS))
         assertEquals(true, compat(36, DeviceProfile.family("unknown", "POCO"), SystemSkin.HyperOS))
     }

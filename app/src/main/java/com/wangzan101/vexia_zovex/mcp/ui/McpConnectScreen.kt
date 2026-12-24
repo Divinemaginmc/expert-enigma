@@ -37,7 +37,7 @@ import com.wangzan101.vexia_zovex.ui.openInSystemBrowser
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 
-/** 设置 › MCP 服务器 › 引导式连接:只呈现预设声明的字段,连接/授权/确认包/成功/失败按 [McpConnectorState]。 */
+/** Settings › MCP servers › Steer式Connection:只呈现预设声明的字段,Connection/Grant/确认Package/OK/Error按 [McpConnectorState]。 */
 @Composable
 fun McpConnectScreen(
     connector: McpConnectorState,

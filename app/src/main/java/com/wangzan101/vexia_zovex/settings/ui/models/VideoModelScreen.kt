@@ -49,17 +49,17 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlinx.coroutines.CancellationException
 
 /**
- * 设置 › 模型 › 视频模型:和图片模型页一个样子。已接服务商里能生成视频的([VideoProviders.compatible])一家一组,
- * 合并内置模型([com.wangzan101.vexia_zovex.core.model.VideoBackend.models])与服务商已拉取/可刷新的目录直接单选,
- * 选中的那一行右边「试生成」;以前在这页单独加的视频服务照旧列成一组,能选、能删。
- * 时长、比例、清晰度由 Vexia Zovex 每次按用户的话定,不在这里设。存着的选择对不上现在的服务商时说明原因,任务里也不会用它。
- * 和语音转写、声音模型一样不在 [com.wangzan101.vexia_zovex.core.model.ModelRole] 里。
+ * Settings › Model › Video model:和Image model页一个Look。AddedProviders里能Generate video的([VideoProviders.compatible])一家一组,
+ * 合并Built inModel([com.wangzan101.vexia_zovex.core.model.VideoBackend.models])与Providers已拉取/可Refresh的Directory直接单选,
+ * 选Medium的那一行Right边「Try」;以前在这页单独加的VideoServer照旧列成一组,能选", "能删。
+ * 时长", "比例", "清晰度由 Vexia Zovex 每次按User的话定,不在这里设。存着的Choose对不UpNow的Providers时Speak明原因,任务里也不会用它。
+ * 和Voice转写", "Voice model一样不在 [com.wangzan101.vexia_zovex.core.model.ModelRole] 里。
  */
 @Composable
 fun VideoModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit = {}) {
     val context = LocalContext.current
     val settings = remember { VideoSettings.get(context) }
-    // 只做视频的那家(可灵)自己的填 Key 页:从目录点进来,或在本页「能做、还没接」里点
+    // 只做Video的那家(可灵)自己的填 Key 页:从Directory点进来,or在本页「Can do this, not added yet」里点
     var keyFor by rememberSaveable { mutableStateOf<String?>(null) }
     val asked by VideoVendorRequest.pending.collectAsState()
     LaunchedEffect(asked) {
@@ -129,7 +129,7 @@ private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onBack
             id = s.id,
             name = s.name,
             candidates = candidates,
-            example = b?.modelHint ?: "",
+            example = b?.modelHint ?: " ",
             onRefresh = if (s.backendId != KlingVideo.id) {
                 { loader.refreshService(s.id, ProviderConfig.Kind.OpenAiCompat, s.baseUrl, settings.serviceKey(s.id)) }
             } else null,
@@ -187,31 +187,31 @@ private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onBack
     }
 }
 
-/** 目录里点了只做视频的一家:视频页打开它的填 Key 页。 */
+/** Directory里点了只做Video的一家:Video页Open它的填 Key 页。 */
 object VideoVendorRequest {
     val pending = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 }
 
-/** 只做视频、没有聊天接口、在视频页单独接的那几家(可灵)。 */
+/** 只做Video", "NoneChatAPI type", "在Video页单独接的那几家(可灵)。 */
 internal fun ownVideoKeyPage(v: Vendor): Boolean =
     v.presets.isEmpty() && v.video.any { VideoBackends.of(it)?.defaultBaseUrl != null }
 
-/** 只做视频的一家的填 Key 页:地址是这家官方的,填 Key 保存,存好选中它的第一个模型,回到视频模型页。 */
+/** 只做Video的一家的填 Key 页:Address是这家官方的,填 Key Save,存OK选Medium它的第一个Model,回到Video model页。 */
 @Composable
 private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: () -> Unit) {
     val c = VexiaZovexTheme.colors
     val context = LocalContext.current
     val backend = vendor.video.firstNotNullOfOrNull { VideoBackends.of(it) } ?: return
     val url = backend.defaultBaseUrl ?: return
-    var key by rememberSaveable { mutableStateOf("") }
+    var key by rememberSaveable { mutableStateOf(" ") }
     Page(vendor.name, onDone) {
         GroupCard(Modifier.padding(top = 8.dp)) {
-            // 地址是这家官方的,只显示不让改
+            // Address是这家官方的,只Show不让Change
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Text(tr(R.string.models_url), style = VexiaZovexType.Body, color = c.ink)
                 Text(url, Modifier.padding(top = 4.dp), fontSize = 13.5.sp, fontFamily = FontFamily.Monospace, color = c.ink2)
             }
-            InputRow("API Key", key, onChange = { key = it }, placeholder = "sk-…", secret = true, first = false, modifier = Modifier.testTag("video-vendor-key"))
+            InputRow("API key", key, onChange = { key = it }, placeholder = "sk-…", secret = true, first = false, modifier = Modifier.testTag("video-vendor-key"))
         }
         vendor.keyUrl?.let { site ->
             Text(

@@ -9,8 +9,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 自绘/反自动化界面（微信、GitHub 客户端等）注入无效时的结局文案：要告诉用户「该应用不响应自动化」，
- * 而不是只说「读不到控件」这种症状。
+ * 自绘/反Automatic化界面（WeChat", "GitHub 客户端等）注入None效时的结局文案：要告诉User「This app不响应Automatic化」，
+ * 而不是只Speak「读不到控件」这种症状。
  */
 class StopRulesTest {
     @Test fun treeBlindNoProgressSaysAppUnresponsive() {
@@ -20,10 +20,10 @@ class StopRulesTest {
 
     @Test fun plainNoProgressKeepsGenericMessage() {
         val v = GuardVerdict(GuardCode.NoProgress, Severity.Stop, buildJsonObject { put("unchanged", 3) })
-        assertTrue(StopRules.guard(v).reason.contains("画面一直没有变化"))
+        assertTrue(StopRules.guard(v).reason.contains("画面一直没Changed a little"))
     }
 
-    /** 每个守卫码都有自己的说明,不落到笼统的「触发了操作保护」。 */
+    /** 每个守卫码都有自己的Speak明,不落到笼统的「触发了Actions保护」。 */
     @Test fun everyGuardCodeHasItsOwnReason() {
         for (code in GuardCode.entries) {
             val end = StopRules.guard(GuardVerdict(code, Severity.Stop, buildJsonObject { }))

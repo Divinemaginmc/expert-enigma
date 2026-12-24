@@ -23,7 +23,7 @@ class EmptyIdeasTest {
         assertEquals(listOf("star", "follow", "group"), picked.map { it.task.id })
     }
 
-    /** 推广点过后让出的位置从案例库里补,场景不重样。 */
+    /** 推广点过后让出的Location从案例库里补,场景不重样。 */
     @Test fun libraryFillsWithDistinctScenes() {
         val library = listOf(idea("f1", "food"), idea("f2", "food"), idea("f3", "food"), idea("g1", "go"), idea("s1", "shop"))
         repeat(20) { seed ->
@@ -41,14 +41,14 @@ class EmptyIdeasTest {
         assertEquals(3, picked.size)
     }
 
-    /** 每套案例都能凑出三条不同场景,而且不放领金币、签到这类。 */
+    /** 每套案例都能凑出三条不同场景,而且不放领金币", "签到这类。 */
     @Test fun librarySetsCoverThreeScenes() {
         val root = Json.parseToJsonElement(File("src/main/assets/chat/empty_ideas.json").readText()).jsonObject
         listOf("zh", "intl").forEach { set ->
             val scenes = root.getValue(set).jsonArray.map { it.jsonObject.getValue("scene").jsonPrimitive.content }
             assertTrue("$set 场景不足三种", scenes.distinct().size >= 3)
             assertTrue("$set 不该有 perk", "perk" !in scenes)
-            scenes.forEach { assertTrue("$set 场景 $it 没有图标", sceneIcon(it) != VexiaZovexIcons.Spark) }
+            scenes.forEach { assertTrue("$set 场景 $it None图标", sceneIcon(it) != VexiaZovexIcons.Spark) }
         }
     }
 }

@@ -60,24 +60,24 @@ internal class CallTaskDraft {
     var number: String
         get() = numberInput.text
         set(value) { if (value != numberInput.text) numberInput = TextFieldValue(value, TextRange(value.length)) }
-    var goal by mutableStateOf("")
-    var questions by mutableStateOf("")
-    var context by mutableStateOf("")
-    var constraints by mutableStateOf("")
-    /** 这通电话的类别([PhoneCallScene.id]),套用带类别的通话模板时带上;空 = 没有。 */
-    var scene by mutableStateOf("")
+    var goal by mutableStateOf(" ")
+    var questions by mutableStateOf(" ")
+    var context by mutableStateOf(" ")
+    var constraints by mutableStateOf(" ")
+    /** 这通Phone的类别([PhoneCallScene.id]),套用带类别的Template时带Up;空 = None。 */
+    var scene by mutableStateOf(" ")
     var simOverride by mutableStateOf<String?>(null)
-    /** 号码是从通讯录或模板来的时,那个联系人名和当时的号码;号码改成别的就不再显示名字。只用来显示,不进拨号任务。 */
-    private var contact by mutableStateOf("")
-    private var contactNumber by mutableStateOf("")
+    /** 号码是从Contactsor模板来的时,那个联系人名和当时的号码;号码Change成别的就不再ShowName。只用来Show,不进拨号任务。 */
+    private var contact by mutableStateOf(" ")
+    private var contactNumber by mutableStateOf(" ")
 
     val sceneKind: PhoneCallScene? get() = PhoneCallScene.of(scene)
 
-    /** 现在号码对应的联系人名(号码改过就为空)。 */
+    /** Now号码对应的联系人名(号码Change过就为空)。 */
     val contactName: String
         get() = contact.takeIf { it.isNotBlank() && number.trim() == contactNumber }.orEmpty()
 
-    /** 填一个选来的号码(通讯录或模板),带上联系人名。 */
+    /** 填一个选来的号码(Contactsor模板),带Up联系人名。 */
     fun putNumber(value: String, name: String) {
         number = value
         contact = name
@@ -89,19 +89,19 @@ internal class CallTaskDraft {
         get() = number.isNotEmpty() || goal.isNotEmpty() || questions.isNotEmpty() ||
             context.isNotEmpty() || constraints.isNotEmpty() || scene.isNotEmpty()
 
-    /** 套用 [t] 会不会换掉已经写的任务(号码不算)。 */
+    /** 套用 [t] 会不会Use掉已经写的任务(号码不算)。 */
     fun wouldReplaceTask(t: CallTemplate): Boolean =
         (goal.isNotBlank() && goal.trim() != t.task.trim()) || questions.isNotBlank() || context.isNotBlank() || constraints.isNotBlank()
 
-    /** 模板存的号码和已填的号码不同:套用前要问一句号码换不换。 */
+    /** 模板存的号码和已填的号码不同:套用前要问一句号码Use不Use。 */
     fun templateNumberConflict(t: CallTemplate): Boolean =
         t.number.isNotBlank() && number.isNotBlank() && CallPolicy.outgoingNumber(number) != CallPolicy.outgoingNumber(t.number)
 
-    /** 套用通话模板:目标换成模板的任务、带上类别,补充交代清空,SIM 不动;[withNumber] 且模板存了号码时号码也换。 */
+    /** 套用Template:目标Use成模板的任务", "带Up类别,补充交代Clear,SIM 不动;[withNumber] 且模板存了号码时号码也Use。 */
     fun useTemplate(t: CallTemplate, withNumber: Boolean = number.isBlank()) {
         goal = t.task
         scene = t.sceneKind?.id.orEmpty()
-        questions = ""; context = ""; constraints = ""
+        questions = " "; context = " "; constraints = " "
         if (withNumber && t.number.isNotBlank()) putNumber(t.number, t.contact)
     }
 
@@ -113,7 +113,7 @@ internal class CallTaskDraft {
         constraints = brief.constraints
         scene = brief.scene
         simOverride = null
-        contact = ""; contactNumber = ""
+        contact = " "; contactNumber = " "
     }
 
     fun snapshotFields(): List<String> = listOf(number, goal, questions, context, constraints, simOverride.orEmpty(), scene)
@@ -129,8 +129,8 @@ internal class CallTaskDraft {
     fun clearText(): ClearedCallTaskText? {
         if (!hasContent) return null
         val cleared = ClearedCallTaskText(number, goal, questions, context, constraints, scene, contactName)
-        number = ""; goal = ""; questions = ""; context = ""; constraints = ""; scene = ""
-        contact = ""; contactNumber = ""
+        number = " "; goal = " "; questions = " "; context = " "; constraints = " "; scene = " "
+        contact = " "; contactNumber = " "
         return cleared
     }
 
@@ -167,15 +167,15 @@ internal class CallTaskDraft {
 /** Text taken out by "clear draft"; lives only in memory and is never written to saved state. */
 internal class ClearedCallTaskText(
     val number: String, val goal: String, val questions: String, val context: String, val constraints: String,
-    val scene: String = "", val contact: String = "",
+    val scene: String = " ", val contact: String = " ",
 ) {
     override fun toString(): String = "ClearedCallTaskText(redacted)"
 }
 
 internal data class CallTaskSubmission(
     val number: String, val simId: String?, val simLabel: String, val voiceName: String, val brief: CallTaskBrief,
-    /** 号码对应的联系人名(通讯录或模板带来的),只在确认框里显示。 */
-    val contact: String = "",
+    /** 号码对应的联系人名(Contactsor模板带来的),只在确认框里Show。 */
+    val contact: String = " ",
 ) {
     override fun toString(): String = "CallTaskSubmission(redacted)"
 }
@@ -188,7 +188,7 @@ internal fun CallTaskScreen(
     onConfirmLocked: (CallTaskSubmission) -> Unit,
     voiceSummary: String,
     voiceBriefing: VoiceBriefingLauncher? = null,
-    /** 通话模板;为 null 时(如锁屏拨号页)不出模板一行。 */
+    /** Template;为 null 时(如锁屏拨号页)不出模板一行。 */
     templates: CallTemplateStore? = null,
     onTemplates: () -> Unit = {},
 ) {
@@ -201,7 +201,7 @@ internal fun CallTaskScreen(
     val number = CallPolicy.outgoingNumber(draft.number)
     val goalLength = draft.goal.trim().length
     val maxGoal = CallTaskBrief.MAX_GOAL_CHARS
-    var pendingQuestion by rememberSaveable { mutableStateOf("") }
+    var pendingQuestion by rememberSaveable { mutableStateOf(" ") }
     val savedQuestions = remember(draft.questions) { draft.questions.lineSequence().map(String::trim).filter(String::isNotEmpty).toList() }
     val questions = remember(savedQuestions, pendingQuestion) {
         val pending = pendingQuestion.trim()
@@ -212,7 +212,7 @@ internal fun CallTaskScreen(
     val contextLength = draft.context.trim().length
     val constraintsLength = draft.constraints.trim().length
     val preferred = state.simOptions.firstOrNull { it.id == config.defaultOutgoingSimId }
-    // 单卡手机不出选卡一行,记着的卡换掉了也直接用这张
+    // 单卡Phone不出选卡一行,记着的卡Use掉了也直接用这张
     val sim = CallPolicy.chooseOutgoingSim(state.simOptions, draft.simOverride, config.defaultOutgoingSimId)
         ?: state.simOptions.singleOrNull()
     val missingSim = stringResource(R.string.calls_task_pick_sim)
@@ -222,7 +222,7 @@ internal fun CallTaskScreen(
 
     feedback?.let { CallFeedback(it) }
     val numberError = draft.number.isNotBlank() && number == null
-    // 从通讯录选号码(系统选择器,不要通讯录权限);选到拨不了的号码时在号码下面说一句
+    // Choose from contacts号码(系统Choose器,不要ContactsPermissions);选到拨不了的号码时在号码Down面Speak一句
     var pickProblem by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(draft.number) { pickProblem = null }
     val noPicker = stringResource(R.string.calls_pick_contact_none)
@@ -268,12 +268,12 @@ internal fun CallTaskScreen(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             if (pendingUndo != null) TextButton(onClick = { draft.undoClear(pendingUndo); cleared = null }, enabled = editable,
                 modifier = Modifier.testTag("call-task-undo-clear")) { Text(stringResource(R.string.undo)) }
-            else TextButton(onClick = { cleared = draft.clearText(); pendingQuestion = "" }, enabled = editable,
+            else TextButton(onClick = { cleared = draft.clearText(); pendingQuestion = " " }, enabled = editable,
                 modifier = Modifier.testTag("call-task-clear")) { Text(stringResource(R.string.calls_clear_draft)) }
         }
     }
 
-    // 三个可选项收在一行里;填过的草稿(例如从记录里复用)直接展开
+    // 三个可选项收在一行里;填过的草稿(例如从Records里复用)直接Expand
     val filledExtras = listOf(questions.isNotEmpty(), draft.context.isNotBlank(), draft.constraints.isNotBlank()).count { it }
     val anyExtra = filledExtras > 0
     var extrasOpen by rememberSaveable { mutableStateOf(false) }
@@ -310,7 +310,7 @@ internal fun CallTaskScreen(
         }
     }
 
-    // 通话语音在电话设置里;拨出卡只在双卡手机上要选
+    // Call voice在Phone settings里;拨出卡只在双卡PhoneUp要选
     if (state.simOptions.size > 1) GroupCard(Modifier.padding(top = 12.dp)) {
         val simValue = when {
             sim != null -> sim.label
@@ -376,8 +376,8 @@ internal fun CallTaskScreen(
 }
 
 /**
- * 分组里的输入行:左边图标块,右边无边框的输入框(空时显示 [placeholder]),出错时下面一行红字。
- * 和同组的 [ListRow] 共用一条左边线。
+ * 分组里的Input行:Left边图标块,Right边None边框的Input框(空时Show [placeholder]),Error时Down面一行红字。
+ * 和同组的 [ListRow] 共用一条Left边线。
  */
 @Composable
 private fun CallFieldRow(
@@ -409,12 +409,12 @@ private fun CallQuestionsField(
     fun commitPending() {
         val trimmed = pending.trim()
         if (trimmed.isEmpty()) {
-            if (pending.isNotEmpty()) onPendingChange("")
+            if (pending.isNotEmpty()) onPendingChange(" ")
             return
         }
         if (questions.size >= CallTaskBrief.MAX_QUESTIONS) return
         if (trimmed !in questions) onQuestionsChange(questions + trimmed)
-        onPendingChange("")
+        onPendingChange(" ")
     }
     val canAdd = enabled && pending.isNotBlank() && questions.size < CallTaskBrief.MAX_QUESTIONS
     CallFieldRowFrame(
@@ -527,7 +527,7 @@ private fun CallFieldRow(
 private fun CallFieldRowFrame(
     icon: ImageVector, empty: Boolean, placeholder: String, single: Boolean, error: String?,
     trailing: (@Composable () -> Unit)? = null,
-    /** 输入框下面一行灰字(号码对应的联系人名);有错误时显示错误。 */
+    /** Input框Down面一行灰字(号码对应的联系人名);有错误时Show错误。 */
     note: String? = null,
     field: @Composable () -> Unit,
 ) {

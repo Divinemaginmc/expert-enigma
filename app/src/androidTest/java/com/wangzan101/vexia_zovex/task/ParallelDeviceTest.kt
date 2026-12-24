@@ -31,15 +31,15 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * 真机测试:两个对话的任务同时跑,各占一块虚拟屏(座位数按默认的 2 个)。
- * 需要安卓 14+、内置助手在运行、Vexia Zovex 无障碍服务已开启。脚本模型按开始顺序分给两个任务。
+ * 真机Test:两个Conversations的任务同时跑,各占一块Virtual display(座位数按Default的 2 个)。
+ * 需要安卓 14+", "Built-in helper在运行", "Vexia Zovex Accessibility serviceOn。ScriptModel按From顺序分给两个任务。
  */
 @RunWith(AndroidJUnit4::class)
 class ParallelDeviceTest {
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var shell: IVexiaZovexShell
     private val models = listOf(ScriptedModel(), ScriptedModel())
-    /** 按对话分脚本模型:起标题等也会向工厂要模型,按调用次数分会错位;同一对话(同一会话号)始终拿同一个。 */
+    /** 按Conversations分ScriptModel:起Title等也会向工厂要Model,按Calls次数分会错位;同一Conversations(同一会话号)始终拿同一个。 */
     private val bySession = java.util.concurrent.ConcurrentHashMap<String, ScriptedModel>()
     private lateinit var priorFlags: SpeedFlags
 
@@ -50,7 +50,7 @@ class ParallelDeviceTest {
         DeviceSupport.service()
         sh("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS")
         val flags = FeatureFlags.get(context)
-        // 杀进程测试的第二次运行:第一次被杀时没跑收尾,开关还开着;要还原成第一次开始前记下的,不是此刻的
+        // 杀进程Test的第二次运行:第一次被杀时没跑收尾,开关还开着;要还原成第一次From前Remember的,不是此刻的
         priorFlags = killRecord.takeIf { it.exists() }?.let { runCatching { SpeedFlags.parse(JSONObject(it.readText()).getString(FLAGS_KEY)) }.getOrNull() }
             ?: flags.speedFlags()
         testTasks.modelFactory = { _, session ->
@@ -75,7 +75,7 @@ class ParallelDeviceTest {
         context.packageManager.resolveActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0)?.activityInfo?.packageName
             ?: error("no clock app handles ACTION_SHOW_ALARMS")
 
-    /** 开一个新对话的任务,等它的模型第一次被调到;返回对话编号。 */
+    /** 开一个New chat的任务,等它的Model第一次被调到;返Back to chat编号。 */
     private fun startTask(goal: String, model: ScriptedModel): String {
         val before = DeviceTaskState.conversationId.value
         TaskService.start(context, goal)
@@ -93,17 +93,17 @@ class ParallelDeviceTest {
         return run.state.value.takeIf { it is TaskState.Succeeded || it is TaskState.Failed || it is TaskState.Cancelled }
     }
 
-    /** 两个任务同时跑在两块屏上,都能做完;期间用户的主屏不受影响。 */
+    /** 两个任务同时跑在两块屏Up,都能做完;期间User的主屏不受影响。 */
     @Test
     fun twoTasksRunOnTwoDisplays() {
         val mainBefore = DeviceSupport.mainScreenState(shell)
         val (a, b) = models
-        val first = startTask("设置版本号", a)
-        val second = startTask("在时钟里新建一个带标记的闹钟", b)
+        val first = startTask("SettingsVersions号", a)
+        val second = startTask("在时钟里New一个带Mark的闹钟", b)
         assertEquals(2, DeviceTaskState.runs.value.size)
 
-        a.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
-        b.feed("phone_launch_app", """{"package":"${clockPackage()}"}""")
+        a.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
+        b.feed("phone_launch_app", " ""{"package":"${clockPackage()}"}" "")
         assertEquals(2, a.awaitCall().number)
         assertEquals(2, b.awaitCall().number)
         val displayA = displayOf(first)
@@ -112,7 +112,7 @@ class ParallelDeviceTest {
         assertNotEquals(displayA, displayB)
         assertTrue(shell.topTaskId(displayA) >= 0)
         assertTrue(shell.topTaskId(displayB) >= 0)
-        // 两块屏各自操作,主屏的焦点与最上面的任务都不变
+        // 两块屏各自Actions,主屏的焦点与最Up面的任务都不变
         a.feed("phone_back")
         b.feed("phone_back")
         assertEquals(3, a.awaitCall().number)
@@ -127,18 +127,18 @@ class ParallelDeviceTest {
         assertFalse("Vexia Zovex display left behind", "vexia_zovex-agent" in sh("dumpsys display"))
     }
 
-    /** 两个任务都要开设置:后开的那个拿到 app_in_use_by_other_task,不把设置从第一个任务手里抢走。 */
+    /** 两个任务都要开Settings:后开的那个拿到 app_in_use_by_other_task,不把Settings从第一个任务手里抢走。 */
     @Test
     fun sameAppSecondTaskGetsConflictError() {
         val (a, b) = models
-        val first = startTask("设置版本号", a)
-        a.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
+        val first = startTask("SettingsVersions号", a)
+        a.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
         assertEquals(2, a.awaitCall().number)
         val displayA = displayOf(first)
         val settingsTask = shell.topTaskId(displayA)
 
-        startTask("设置里看存储", b)
-        b.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
+        startTask("Settings里看存储", b)
+        b.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
         val result = b.awaitCall().messages.last().toString()
         assertTrue(result, "app_in_use_by_other_task" in result)
         assertEquals(settingsTask, shell.topTaskId(displayA))
@@ -149,12 +149,12 @@ class ParallelDeviceTest {
     }
 
     /**
-     * Review Focus 5:两个任务进行中 Vexia Zovex 进程被杀,下次启动两个包的 PLAY_AUDIO 都恢复,Vexia Zovex 的虚拟屏都不在了。
-     * 测试跑在 Vexia Zovex 进程里,杀进程会连测试一起结束,所以分两次运行,中间由外面杀进程:
-     * 第一次布置好、在 files/parallel-kill-test.json 留下记录(两个包原来的 PLAY_AUDIO 和开始前的开关),然后等着;
-     * 看到记录出现后在开发机上跑 `adb shell am force-stop <Vexia Zovex 包名>`(这次报崩溃)。
-     * 第二次(进程重新拉起,启动时做恢复)按记录检查,并把开关还原成记录里的(第一次被杀时没跑收尾)。
-     * 注意:force-stop 会把 Vexia Zovex 从已开启的无障碍服务里去掉(系统行为),第二次运行前要重新开启。
+     * Review Focus 5:两个任务Running Vexia Zovex 进程被杀,Down次启动两个Package的 PLAY_AUDIO 都Restore,Vexia Zovex 的Virtual display都不在了。
+     * Test跑在 Vexia Zovex 进程里,杀进程会连Test一起Until,所以分两次运行,Medium间由外面杀进程:
+     * 第一次布置OK", "在 files/parallel-kill-test.json 留DownRecords(两个Package原来的 PLAY_AUDIO 和From前的开关),然后等着;
+     * 看到Records出现后在开发机Up跑 `adb shell am force-stop <Vexia Zovex Package名>`(这次报崩溃)。
+     * 第二次(进程重New拉起,启动时做Restore)按Records检查,并把开关还原成Records里的(第一次被杀时没跑收尾)。
+     * 注意:force-stop 会把 Vexia Zovex 从On的Accessibility service里去掉(系统行为),第二次运行前要重NewTurn on。
      */
     private val killRecord get() = File(context.filesDir, "parallel-kill-test.json")
 
@@ -172,7 +172,7 @@ class ParallelDeviceTest {
                 }
                 assertFalse("Vexia Zovex display left behind", "vexia_zovex-agent" in sh("dumpsys display"))
             } finally {
-                // 收尾里也会还原;这里先还原,断言失败时开关也不留着开
+                // 收尾里也会还原;这里先还原,断言Error时开关也不留着开
                 FeatureFlags.get(context).setSpeed(priorFlags)
             }
             return
@@ -181,17 +181,17 @@ class ParallelDeviceTest {
         val prior = JSONObject().put(SETTINGS, shell.getAudioMode(SETTINGS)).put(clock, shell.getAudioMode(clock))
             .put(FLAGS_KEY, priorFlags.describe())
         val (a, b) = models
-        startTask("设置版本号", a)
-        startTask("在时钟里新建一个带标记的闹钟", b)
-        a.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
-        b.feed("phone_launch_app", """{"package":"$clock"}""")
+        startTask("SettingsVersions号", a)
+        startTask("在时钟里New一个带Mark的闹钟", b)
+        a.feed("phone_launch_app", " ""{"package":"$SETTINGS"}" "")
+        b.feed("phone_launch_app", " ""{"package":"$clock"}" "")
         assertEquals(2, a.awaitCall().number)
         assertEquals(2, b.awaitCall().number)
         assertEquals(AudioMuteLedger.MUTED_MODE, pollUntil(5_000) { shell.getAudioMode(SETTINGS)?.takeIf { it == AudioMuteLedger.MUTED_MODE } })
         assertEquals(AudioMuteLedger.MUTED_MODE, pollUntil(5_000) { shell.getAudioMode(clock)?.takeIf { it == AudioMuteLedger.MUTED_MODE } })
         record.writeText(prior.toString())
-        // 进程内放到后台的自杀命令不会执行(随测试的 shell 会话一起结束),只能由外面结束:
-        // 看到记录文件出现后在开发机上跑 adb shell am force-stop <包名>。等不到就清掉记录、按失败收尾
+        // 进程内放到Background的自杀命令不会执行(随Test的 shell 会话一起Until),只能由外面Until:
+        // 看到RecordsFiles出现后在开发机Up跑 adb shell am force-stop <Package名>。等不到就清掉Records", "按Error收尾
         Thread.sleep(KILL_WAIT_MS)
         record.delete()
         error("Vexia Zovex was not killed: run `adb shell am force-stop ${context.packageName}` after ${record.name} appears, then rerun this test")

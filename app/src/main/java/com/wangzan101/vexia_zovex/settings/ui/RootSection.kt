@@ -32,7 +32,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.settings.ui.models.refresh
 
-/** 设置 › 高级与其他 › Root。只有高级页检测到 su 才能进入;打开时再刷新一次能力。 */
+/** Settings › Advanced与Other › Root。只有Advanced页检测到 su 才能进入;Open时再Refresh一次Capabilities。 */
 @Composable
 fun RootScreen(helperRow: Boolean, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -44,7 +44,7 @@ fun RootScreen(helperRow: Boolean, onBack: () -> Unit) {
     }
 }
 
-/** 自动启动没有开关;首次或失败后点那一行明确请求。Root 命令开关开启前先展示高风险确认。 */
+/** Automatic启动None开关;首次orError后点那一行明确请求。Root commands开关Turn on前先展示High风险确认。 */
 @Composable
 fun RootSection(
     state: RootControl.State,

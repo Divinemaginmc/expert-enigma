@@ -3,16 +3,16 @@ package com.wangzan101.vexia_zovex.core.model
 import kotlin.math.ceil
 
 /**
- * 不调分词器的粗估:非汉字字符 / 4 + 汉字 × 0.75;图片知道尺寸时按 宽×高/[PIXELS_PER_TOKEN],不知道按 1000 计。
- * 只用来判断要不要压缩，以及上下文预算里按 token 截断。
- * 中日韩标点、全角字符、假名、谚文和汉字一样按 0.75 计。
+ * 不调分词器的粗估:非汉字字符 / 4 + 汉字 × 0.75;Images知道尺寸时按 宽×High/[PIXELS_PER_TOKEN],不知道按 1000 计。
+ * 只用来判断要不要压缩，以及Context预算里按 token 截断。
+ * Medium日韩标点", "全角字符", "假名", "谚文和汉字一样按 0.75 计。
  */
 object TokenEstimate {
     private const val IMAGE_TOKENS = 1000
-    /** 常见服务商的口径(约 28×28 像素一个 token,各家略有出入)。 */
+    /** 常见Providers的口径(约 28×28 像素一个 token,各家略有出入)。 */
     const val PIXELS_PER_TOKEN = 750.0
 
-    /** 一张 [width]×[height] 的图大约多少 token;尺寸不知道时按 1000。 */
+    /** 一张 [width]×[height] 的图Large约多少 token;尺寸不知道时按 1000。 */
     fun image(width: Int, height: Int): Int = if (width > 0 && height > 0) ceil(width.toLong() * height / PIXELS_PER_TOKEN).toInt() else IMAGE_TOKENS
 
     fun of(messages: List<Message>): Int {
@@ -29,7 +29,7 @@ object TokenEstimate {
     }
 
     /**
-     * 用真实用量校准粗估:返回新的「真实 / 粗估」比值。[previous] 为 null 时直接取这一次的比值,
+     * 用真实用量校准粗估:BackNew的「真实 / 粗估」比Value。[previous] 为 null 时直接取这一次的比Value,
      * 否则和之前的平滑合并;结果限在 [MIN_SCALE]..[MAX_SCALE],一次异常的用量不会把估算带偏太多。
      */
     fun calibrated(previous: Double?, estimated: Int, actual: Int): Double {
@@ -43,18 +43,18 @@ object TokenEstimate {
     const val MAX_SCALE = 3.0
     private const val SMOOTHING = 0.3
 
-    /** 同一口径估算一段文字,用于不在消息里的固定开销(基础提示词、工具定义)。 */
+    /** 同一口径估算一段Text,用于不在Messages里的固定开销(基础Notes词", "Tools定义)。 */
     fun of(text: String): Int = ceil(chars(text)).toInt()
 
     /**
-     * 与 [of] 同一口径、但未取整的成本:按行累加后再 [ceil],和整段 [of] 的结果一致。
-     * 用于一段文字常常只变一行时(例如历史开头截掉后折成的摘要),不必每次把整段重新估一遍。
+     * 与 [of] 同一口径", "但未取整的成本:按行累加后再 [ceil],和整段 [of] 的结果一致。
+     * 用于一段Text常常只变一行时(例如历史开头截掉后折成的摘要),不必每次把整段重New估一遍。
      */
     internal fun cost(text: String): Double = chars(text)
 
-    /** 截到不超过 [maxTokens] 个 token 的最长前缀,末尾接 [hint];只在上下文预算处用。 */
+    /** 截到不超过 [maxTokens] 个 token 的最长前缀,末尾接 [hint];只在Context预算处用。 */
     fun clip(text: String, maxTokens: Int, hint: String = "…"): String {
-        if (maxTokens <= 0 || text.isEmpty()) return ""
+        if (maxTokens <= 0 || text.isEmpty()) return " "
         if (of(text) <= maxTokens) return text
         val room = maxTokens - of(hint)
         if (room <= 0) return hint

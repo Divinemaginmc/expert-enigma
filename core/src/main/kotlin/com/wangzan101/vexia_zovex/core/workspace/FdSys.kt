@@ -13,33 +13,33 @@ import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.BasicFileAttributes
 
-/** 句柄所指文件的类型与身份(fstat/lstat)。 */
+/** 句柄所指Files的类型与身份(fstat/lstat)。 */
 data class FdStat(val kind: Kind, val nlink: Long, val size: Long, val dev: Long, val ino: Long) {
     enum class Kind { FILE, DIR, LINK, OTHER }
 }
 
-/** 打开一次得到的句柄;实际是哪个文件只看句柄本身(安卓上读 /proc/self/fd/N),不再按路径重走。 */
+/** Open一次得到的句柄;实际是哪个Files只看句柄本身(安卓Up读 /proc/self/fd/N),不再按路径重走。 */
 interface OpenFd : Closeable {
     fun realPath(): String
     fun stat(): FdStat
-    /** 文件句柄上的通道(读或写,看打开方式);目录没有。 */
+    /** Files句柄Up的通道(读or写,看Open方式);DirectoryNone。 */
     fun channel(): FileChannel
     fun truncate(size: Long)
 }
 
 enum class OpenHow { READ, CREATE_NEW, WRITE, APPEND }
 
-/** [FdSys] 报的系统调用错误,由 [WorkspaceFileGate] 换成工具层的错误码。 */
+/** [FdSys] 报的系统Calls错误,由 [WorkspaceFileGate] Use成Tools层的错误码。 */
 class FdSysException(val kind: Kind, cause: Throwable? = null) : IOException(kind.name, cause) {
     enum class Kind { NOT_FOUND, EXISTS, LINK, NOT_DIR, NOT_FILE }
 }
 
 /**
- * 系统调用那一层。带 dir 的调用都以那个已打开的目录为准,[name] 是单段名字,最后一段不跟随链接。
- * 安卓上的实现在 app(open O_NOFOLLOW + /proc/self/fd/N);[NioFdSys] 是 JVM 上按路径的近似,只给 JVM 测试用。
+ * 系统Calls那一层。带 dir 的Calls都以那个On的Directory为准,[name] 是单段Name,Last一段不跟随链接。
+ * 安卓Up的实Now app(open O_NOFOLLOW + /proc/self/fd/N);[NioFdSys] 是 JVM Up按路径的近似,只给 JVM Test用。
  */
 interface FdSys {
-    /** 根目录本身(调用方给的、沙箱碰不到的路径);最后一段是链接时报 LINK。 */
+    /** 根Directory本身(Calls方给的", "Sandbox碰不到的路径);Last一段是链接时报 LINK。 */
     fun openRoot(path: File): OpenFd
     fun openDir(dir: OpenFd, name: String, create: Boolean): OpenFd
     fun openFile(dir: OpenFd, name: String, how: OpenHow): OpenFd
@@ -47,19 +47,19 @@ interface FdSys {
     fun lstat(dir: OpenFd, name: String): FdStat?
     fun readlink(dir: OpenFd, name: String): String?
     fun list(dir: OpenFd): List<String>
-    /** 删掉这一项本身(文件、链接或空目录),不跟随链接。 */
+    /** 删掉这一项本身(Files", "链接or空Directory),不跟随链接。 */
     fun remove(dir: OpenFd, name: String)
-    /** 同一目录里改名,[to] 已有(文件或链接)时整个换掉。 */
+    /** 同一Directory里Rename chat,[to] 已有(Filesor链接)时整个Use掉。 */
     fun rename(dir: OpenFd, from: String, to: String)
     fun symlink(dir: OpenFd, name: String, target: String)
     fun chmod(fd: OpenFd, mode: Int)
-    /** 按名字改子项权限。删树前用来把只读目录先改成可写(只对 lstat 确认是目录的项调用)。 */
+    /** 按NameChange子项Permissions。删树前用来把Read onlyDirectory先Change成可写(只对 lstat 确认是Directory的项Calls)。 */
     fun chmodAt(dir: OpenFd, name: String, mode: Int)
 }
 
 /**
- * JVM 上的近似实现:按路径解析,检查与使用之间有空隙。只用于 JVM 单元测试(macOS 上没有 /proc/self/fd);
- * 手机上一律用 app 里的安卓实现。
+ * JVM Up的近似实现:按路径解析,检查与Use之间有空隙。只用于 JVM 单元Test(macOS UpNone /proc/self/fd);
+ * PhoneUp一律用 app 里的安卓实现。
  */
 object NioFdSys : FdSys {
     private class Fd(val path: Path, private val ch: FileChannel?) : OpenFd {
@@ -149,6 +149,6 @@ object NioFdSys : FdSys {
     }
 
     private fun perms(mode: Int) = java.nio.file.attribute.PosixFilePermissions.fromString(
-        (0..8).joinToString("") { i -> if (mode and (1 shl (8 - i)) != 0) "rwx"[i % 3].toString() else "-" },
+        (0..8).joinToString(" ") { i -> if (mode and (1 shl (8 - i)) != 0) "rwx"[i % 3].toString() else "-" },
     )
 }

@@ -38,7 +38,7 @@ class BuiltinShellEngineTest {
         }
         var pairError: AdbPairingException.Reason? = null
         val pairErrors = mutableMapOf<Int, AdbPairingException.Reason>()
-        /** 每次起助手的结果:null = 成功并交接,其余抛对应异常;用完后一直成功。 */
+        /** 每次起助手的结果:null = OK并交接,其余抛对应异常;用完后一直OK。 */
         val launchResults = ArrayDeque<AdbConnectionException.Reason?>()
         var deliverOnLaunch = true
         var keyUnreadable = false
@@ -83,7 +83,7 @@ class BuiltinShellEngineTest {
             helper.value = "local"
         }
 
-        /** 「用 root 启动」:是否请求过、有没有 su、su 记下的明确答复;[suAnswers] 是每次经 su 起助手时 su 的答复,用完后一直答应。 */
+        /** 「用 root 启动」:是否请求过", "有None su", "su Remember的明确答复;[suAnswers] 是每次经 su 起助手时 su 的答复,用完后一直答应。 */
         var rootOn = false
         var suPresent = true
         var answered: SuAnswer? = null
@@ -128,13 +128,13 @@ class BuiltinShellEngineTest {
         autoOn: WirelessDebuggingAutoOn? = null,
     ) =
         BuiltinShellEngine(
-            // 不用 backgroundScope:advanceUntilIdle 不等后台任务,看门狗的重试会被跳过
+            // None backgroundScope:advanceUntilIdle 不等Background任务,看门狗的Retry会被Skipped
             platform, helper, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler)),
             StandardTestDispatcher(testScheduler), backoff,
             graceMs = 3_000, handoffTimeoutMs = 10_000, autoOn = autoOn,
         )
 
-    /** 替用户打开无线调试:写的是假平台的开关;[revert] 为 true 时像不允许的 Wi-Fi 那样,写完马上被系统拨回。 */
+    /** 替UserTurn on Wireless debugging:写的是假平台的开关;[revert] 为 true 时像不Allow的 Wi-Fi 那样,写完马Up被系统拨回。 */
     private var wants = true
     private var revert = false
     private var switchWrites = 0
@@ -248,8 +248,8 @@ class BuiltinShellEngineTest {
     }
 
     /**
-     * 填错码后关掉配对框再重开(端口换了):回到配对这一步时照常重新找。找到之前留着刚应答过的端口(通知里的输入框不消失),
-     * 找到新端口就换掉它,下一次提交直接用新端口,不先在旧端口上白等。
+     * 填错码后关掉Pairing框再重开(PortUse了):回到Pairing这一步时照常重New找。找到之前留着刚应答过的Port(Notifications里的Input框不消失),
+     * 找到NewPort就Use掉它,Down一次Submit直接用NewPort,不先在旧PortUp白等。
      */
     @Test
     fun afterAWrongCodeReturningToPairingFindsTheReopenedDialogsPort() = runTest {
@@ -362,7 +362,7 @@ class BuiltinShellEngineTest {
         assertEquals(BuiltinShellStatus.NotPaired, e.status.value)
     }
 
-    /** 诊断信息用的最近一次出错:异常类别、原因和说明;连上后清空。 */
+    /** Diagnostics用的Recent一次Error:异常类别", "原因和Speak明;连Up后Clear。 */
     @Test
     fun lastErrorRecordedAndClearedOnSuccess() = runTest {
         val e = engine()
@@ -386,7 +386,7 @@ class BuiltinShellEngineTest {
         runCurrent()
         assertEquals(BuiltinShellStatus.Connecting, e.status.value)
         advanceTimeBy(2_000)
-        // 还活着的助手在宽限期内交接了:不用再经 adbd 起
+        // 还活着的助手在宽限期内交接了:None再经 adbd 起
         helper.value = "old"
         advanceUntilIdle()
         assertEquals(BuiltinShellStatus.Running, e.status.value)
@@ -420,7 +420,7 @@ class BuiltinShellEngineTest {
         advanceTimeBy(1_001)
         assertEquals(1, launches())
         assertEquals(BuiltinShellStatus.Failed(BuiltinShellFailure.ConnectFailed), e.status.value)
-        // 第 1 次失败后等 1 s,第 2 次失败后等 2 s
+        // 第 1 次Error后等 1 s,第 2 次Error后等 2 s
         advanceTimeBy(1_001)
         assertEquals(2, launches())
         advanceTimeBy(1_000)
@@ -555,14 +555,14 @@ class BuiltinShellEngineTest {
         assertEquals(1, switchWrites)
         assertEquals(0, launches())
 
-        // 要用助手、开关又变了:不再写(每写一次系统就弹一次框)
+        // 要用助手", "开关又变了:不再写(每写一次系统就弹一次框)
         e.need()
         e.wirelessDebuggingChanged()
         advanceUntilIdle()
         assertEquals(1, switchWrites)
         assertEquals(BuiltinShellStatus.Failed(BuiltinShellFailure.WifiNotAllowed), e.status.value)
 
-        // 换到了允许过的 Wi-Fi:再写一次,这次开着
+        // Use到了Allow过的 Wi-Fi:再写一次,这次开着
         revert = false
         e.wifiAvailable()
         advanceUntilIdle()
@@ -578,7 +578,7 @@ class BuiltinShellEngineTest {
         val e = engine(autoOn = autoOn())
         e.retry()
         assertEquals(1, switchWrites)
-        // 用户在系统弹框里允许了、再点重试
+        // User在系统弹框里Allow了", "再点Retry
         revert = false
         e.retry()
         assertEquals(2, switchWrites)
@@ -651,7 +651,7 @@ class BuiltinShellEngineTest {
         assertEquals(0, launches())
     }
 
-    /** 电脑经 USB 起的助手没配对也收下:状态是运行中,并记下「是电脑起的」;手机操作和配对过的一样可用。 */
+    /** ComputerVia USB 起的助手Not paired也收Down:Status是运行Medium,并Remember「是Computer起的」;Phone control和Pairing过的一样Ready。 */
     @Test
     fun usbStartedHelperRunsWithoutPairing() = runTest {
         val e = engine()
@@ -666,7 +666,7 @@ class BuiltinShellEngineTest {
         assertEquals(0, launches())
     }
 
-    /** 电脑起的助手来了:顺带请本机端口认下钥匙,认下后记住,只问一次。 */
+    /** Computer起的助手来了:顺带请本机Port认Down钥匙,认Down后记住,只问一次。 */
     @Test
     fun usbHandoffAsksLocalPortOnce() = runTest {
         platform.localPortAccepts = true
@@ -720,7 +720,7 @@ class BuiltinShellEngineTest {
         assertEquals(1, platform.calls.count { it == "authorizeLocal" })
     }
 
-    /** 本机端口认过钥匙、没配对:助手停了 Vexia Zovex 自己经端口起回来;端口没了(重启过)就让用户再运行命令。 */
+    /** 本机Port认过钥匙", "Not paired:助手停了 Vexia Zovex 自己经Port起回来;Port没了(重启过)就让User再运行命令。 */
     @Test
     fun localPortRestartsHelperAndFallsBackToUsbCommand() = runTest {
         platform.localPort = true
@@ -738,7 +738,7 @@ class BuiltinShellEngineTest {
         assertEquals(0, launches())
     }
 
-    /** 没配对时电脑起的助手停了:不当作从没设置过,说它停了;Vexia Zovex 自己不去起(起不来)。 */
+    /** Not paired时Computer起的助手停了:不当作从没Settings过,Speak它停了;Vexia Zovex 自己不去起(起不来)。 */
     @Test
     fun usbHelperStoppingSaysSoAndDoesNotLaunch() = runTest {
         val e = engine()
@@ -753,12 +753,12 @@ class BuiltinShellEngineTest {
         advanceUntilIdle()
         assertEquals(BuiltinShellStatus.Failed(BuiltinShellFailure.UsbHelperStopped), e.status.value)
         assertEquals(0, launches())
-        // 再运行一次命令,不是去配对无线调试
+        // 再运行一次命令,不是去PairingWireless debugging
         assertEquals(BuiltinShellFix.RunUsbCommand, (e.status.value as BuiltinShellStatus.Failed).fix)
         assertEquals(HelperRestart.UsbCommand, e.restart)
     }
 
-    /** 用着用着断了(比如助手正在换一个新的来交接):先显示正在连接,等一会儿还没回来才说停了。 */
+    /** 用着用着断了(比如助手正在New codeNew的来交接):先ShowConnecting,等一会儿还没回来才Speak停了。 */
     @Test
     fun usbHelperDropMidRunGetsAGraceBeforeStopped() = runTest {
         val e = engine()
@@ -770,7 +770,7 @@ class BuiltinShellEngineTest {
         assertEquals(BuiltinShellStatus.Connecting, e.status.value)
         advanceTimeBy(2_000)
         assertEquals(BuiltinShellStatus.Connecting, e.status.value)
-        // 换手完成:新的助手来交接,一直没有闪成「已停止」
+        // Use手Done:New的助手来交接,一直None闪成「Stopped」
         helper.value = "usb2"
         runCurrent()
         assertEquals(BuiltinShellStatus.Running, e.status.value)
@@ -779,7 +779,7 @@ class BuiltinShellEngineTest {
         assertEquals(0, launches())
     }
 
-    /** 助手停了以后靠什么再起来:没设置、只用 USB 命令起过、配对过无线调试(配对过优先,哪怕上次是用命令起的)。 */
+    /** 助手停了以后靠什么再起来:没Settings", "只用 USB 命令起过", "Pairing过Wireless debugging(Pairing过优先,哪怕Up次是用命令起的)。 */
     @Test
     fun restartRouteFollowsHowTheHelperCameUp() = runTest {
         val e = engine()
@@ -793,7 +793,7 @@ class BuiltinShellEngineTest {
         assertEquals(HelperRestart.Wireless, e.restart)
     }
 
-    /** 重启后(新进程)助手没来交接:先等一会儿(还活着的会自己来),等不到才说它停了。 */
+    /** 重启后(New进程)助手没来交接:先等一会儿(还活着的会自己来),等不到才Speak它停了。 */
     @Test
     fun afterRestartUsbHelperGetsAGraceThenStopped() = runTest {
         platform.usb = true
@@ -818,7 +818,7 @@ class BuiltinShellEngineTest {
         assertEquals(BuiltinShellStatus.Running, e.status.value)
     }
 
-    /** 配对过就照旧由看门狗经无线调试重起,不提示跑命令。 */
+    /** Pairing过就照旧由看门狗经Wireless debugging重起,不Notes跑命令。 */
     @Test
     fun pairedUsbHelperIsRestartedWireless() = runTest {
         platform.usb = true
@@ -830,7 +830,7 @@ class BuiltinShellEngineTest {
         assertEquals(1, launches())
     }
 
-    /** 解除配对把「电脑起过」也忘掉:之后是没设置,不是「停了」。 */
+    /** 解除Pairing把「Computer起过」也忘掉:之后是没Settings,不是「停了」。 */
     @Test
     fun unpairForgetsUsbStart() = runTest {
         val e = engine()
@@ -854,7 +854,7 @@ class BuiltinShellEngineTest {
         assertEquals(PairingDiscovery.Idle, e.pairingDiscovery.value)
     }
 
-    /** 还在找时再开始一次(用户又回到配对这件事上),找的时限从这时重新算,不按第一次开始的时候收工。 */
+    /** 还在找时再From一次(User又回到Pairing这件事Up),找的时限从这时重New算,不按第一次From的时候收工。 */
     @Test
     fun startingDiscoveryAgainRestartsTheSearchTime() = runTest {
         val e = engine()
@@ -868,7 +868,7 @@ class BuiltinShellEngineTest {
         assertEquals(PairingDiscovery.Idle, e.pairingDiscovery.value)
     }
 
-    /** 打开了「用 root 启动」:没配对也由看门狗经 su 起助手,不碰无线调试;不记成「电脑起的」。 */
+    /** Open了「用 root 启动」:Not paired也由看门狗经 su 起助手,不碰Wireless debugging;不记成「Computer起的」。 */
     @Test
     fun rootStartLaunchesWithoutPairing() = runTest {
         platform.enableRoot()
@@ -884,7 +884,7 @@ class BuiltinShellEngineTest {
         assertEquals(false, platform.usb)
     }
 
-    /** 助手死了(或重启后)由看门狗经 su 自己再起,不用配对、不用电脑。 */
+    /** 助手死了(or重启后)由看门狗经 su 自己再起,NonePairing", "NoneComputer。 */
     @Test
     fun rootRestartsTheHelperAfterItDies() = runTest {
         platform.enableRoot()
@@ -899,7 +899,7 @@ class BuiltinShellEngineTest {
         assertEquals(2, suCalls())
     }
 
-    /** 几条路都有时先走 root;root 起不来(这里是交接超时)且配过对,接着走无线调试。 */
+    /** 几条路都有时先走 root;root 起不来(这里是交接超时)且配过对,接着走Wireless debugging。 */
     @Test
     fun rootIsPreferredAndWirelessIsTheFallback() = runTest {
         platform.enableRoot()
@@ -914,12 +914,12 @@ class BuiltinShellEngineTest {
         runCurrent()
         platform.deliverOnLaunch = true
         advanceUntilIdle()
-        // 第二次:su 答应了却没等到交接,换无线调试起来
+        // 第二次:su 答应了却没等到交接,UseWireless debugging起来
         assertEquals(listOf("su", "su", "launch"), platform.calls)
         assertEquals(BuiltinShellStatus.Running, e.status.value)
     }
 
-    /** su 拒绝了:记下来,报「root 被拒绝」,之后不再自己去问 su(助手需要时也不问),直到用户点重试。 */
+    /** su Refuse了:Remember来,报「root Rejected」,之后不再自己去问 su(助手需要时也不问),直到User点Retry。 */
     @Test
     fun rootDenialIsRecordedAndNotRetriedUntilTheUserAsks() = runTest {
         platform.enableRoot()
@@ -935,19 +935,19 @@ class BuiltinShellEngineTest {
         advanceUntilIdle()
         assertEquals(1, suCalls())
         assertEquals(BuiltinShellFix.Retry, (e.status.value as BuiltinShellStatus.Failed).fix)
-        // 用户点了重试:平台异步再请求授权,此时尚未直接起助手
+        // User点了Retry:平台异步再请求Grant,此时尚未直接起助手
         e.retry()
         assertEquals(BuiltinShellStatus.Connecting, e.status.value)
         assertEquals(1, suCalls())
         assertEquals("ask", platform.calls.last())
-        // 授权完成后平台通知引擎,才按新答复启动
+        // GrantDone后平台Notifications引擎,才按New答复启动
         e.rootChanged()
         advanceUntilIdle()
         assertEquals(2, suCalls())
         assertEquals(BuiltinShellStatus.Running, e.status.value)
     }
 
-    /** su 不回话、切不到 shell 身份也一样不反复去问,各自报自己的原因。 */
+    /** su 不回话", "切不到 shell 身份也一样不反复去问,各自报自己的原因。 */
     @Test
     fun rootNoAnswerAndWrongUidStopAndSaySo() = runTest {
         platform.enableRoot()
@@ -966,7 +966,7 @@ class BuiltinShellEngineTest {
         assertEquals(2, suCalls())
     }
 
-    /** 配过对时 su 拒绝了就走无线调试,状态是运行中(root 的问题在设置里那一项说)。 */
+    /** 配过对时 su Refuse了就走Wireless debugging,Status是运行Medium(root 的问题在Settings里那一项Speak)。 */
     @Test
     fun rootDeniedButPairedRunsOverWireless() = runTest {
         platform.enableRoot()
@@ -979,11 +979,11 @@ class BuiltinShellEngineTest {
         assertEquals(listOf("su", "launch"), platform.calls)
         helper.value = null
         advanceUntilIdle()
-        // 拒绝之后不再问 su
+        // Refuse之后不再问 su
         assertEquals(listOf("su", "launch", "launch"), platform.calls)
     }
 
-    /** 打开了「用 root 启动」,su 却没了:没配对时说 root 用不了了。 */
+    /** Open了「用 root 启动」,su 却没了:Not paired时Speak root 用不了了。 */
     @Test
     fun rootGoneSaysSo() = runTest {
         platform.enableRoot()
@@ -996,7 +996,7 @@ class BuiltinShellEngineTest {
         assertEquals(0, suCalls())
     }
 
-    /** 只记录过用户想用时仍不能自动问 su;必须已有明确的授权答复。 */
+    /** 只Records过UserThinkTime taken仍不能Automatic问 su;必须已有明确的Grant答复。 */
     @Test
     fun rootStartNeverAsksWithoutStoredAuthorization() = runTest {
         platform.rootOn = true
@@ -1008,7 +1008,7 @@ class BuiltinShellEngineTest {
         assertEquals(0, suCalls())
     }
 
-    /** 用户在设置里授权或停止自动启动:助手不在时按新的情况马上处理。 */
+    /** User在Settings里GrantorStopAutomatic启动:助手不在时按New的情况马Up处理。 */
     @Test
     fun rootSwitchChangesTakeEffectRightAway() = runTest {
         val e = engine()
@@ -1138,14 +1138,14 @@ class BuiltinShellEngineTest {
         assertEquals(0, shizukuCalls())
         assertEquals(0, launches())
 
-        // Shizuku 启动后点 retry 直接连上
+        // Shizuku 启动后点 retry 直接连Up
         platform.shizuku = ShizukuPlatformState(installed = true, running = true, permissionGranted = true)
         e.retry()
         advanceUntilIdle()
         assertEquals(1, shizukuCalls())
         assertEquals(BuiltinShellStatus.Running, e.status.value)
 
-        // 之后 Shizuku 停了且助手断开:报 ShizukuNotRunning,等 Shizuku 再起来通知引擎后自动连上
+        // 之后 Shizuku 停了且助手断开:报 ShizukuNotRunning,等 Shizuku 再起来Notifications引擎后Automatic连Up
         platform.shizuku = ShizukuPlatformState(installed = true, running = false, permissionGranted = true)
         helper.value = null
         advanceUntilIdle()

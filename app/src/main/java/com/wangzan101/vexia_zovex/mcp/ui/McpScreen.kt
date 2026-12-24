@@ -47,9 +47,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 「让 AI 用 Vexia Zovex」:别的 AI 经 MCP 用 Vexia Zovex。路默认是远程连接(Tailscale),USB、Wi-Fi、自建网关收在「其他连接方式」。
- * 一层一页(见 ConnectAiPages):主页说能不能连、地址是什么;已接入的 AI、接一个新的 AI、其他连接方式各进一页。
- * 这里把 McpRuntime 的状态读成页面快照、把按钮接回 McpRuntime,连法和鉴权都不改。刷新仍只在本页,两秒一次。
+ * 「让 AI 用 Vexia Zovex」:别的 AI 经 MCP 用 Vexia Zovex。路Default是Remote connection(Tailscale),USB, Wi-Fi, self-hosted gateway收在「Other ways to connect」。
+ * 一层一页(见 ConnectAiPages):主页Speak能不能连", "Address是什么;Connected AIs", "Connect a new AI", "Other ways to connect各进一页。
+ * 这里把 McpRuntime 的Status读成页面Fast照", "把按钮接回 McpRuntime,连法和鉴权都不Change。Refresh仍只在本页,两秒一次。
  */
 @Composable
 fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((String) -> Unit)? = null) {
@@ -58,7 +58,7 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
     val conversationStore = remember { (context.applicationContext as com.wangzan101.vexia_zovex.VexiaZovexApp).conversations }
     var conversations by remember { mutableStateOf<List<com.wangzan101.vexia_zovex.chat.ConversationSummary>>(emptyList()) }
     LaunchedEffect(Unit) {
-        // 别的 AI 来过的对话:开着这页时也会有新的进来
+        // 别的 AI 来过的Conversations:开着这页时也会有New的进来
         while (true) {
             conversations = withContext(Dispatchers.IO) {
                 runCatching { externalConversations(conversationStore.list(includeArchived = true)) }.getOrDefault(conversations)
@@ -79,13 +79,13 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
     val remoteOn = remember(tailscaleConfig, relayConfig) { runtime.remoteOn }
     val state by runtime.state.collectAsState()
     var addresses by remember { mutableStateOf<List<String>>(emptyList()) }
-    // 下一次复制带出去的令牌:复制连接说明、请求头、配置、命令行令牌时记下来(一个 AI 一个),再换一个新的备着
+    // Down一次Copy带出去的令牌:CopySetup instructions", "Request headers", "Configuring", "Command line令牌时Remember来(一个 AI 一个),再New codeNew的备着
     var token by remember { mutableStateOf(runtime.tokenClients.newToken()) }
     fun issue(source: String) { val t = token; token = runtime.tokenClients.newToken(); scope.launch(Dispatchers.IO) { runtime.issueToken(t, source) } }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var editingPort by remember { mutableStateOf(false) }
-    // 点了「登录 Tailscale」、还在等登录网址:网址一到就替用户打开浏览器
+    // 点了「Sign in to Tailscale」", "还在等Sign inURL:URL一到就替UserOpenBrowser
     var openLogin by rememberSaveable { mutableStateOf(false) }
     var stack by rememberSaveable { mutableStateOf(listOf(ConnectPage.Home.name)) }
     val page = ConnectPage.valueOf(stack.last())
@@ -120,8 +120,8 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
         relayPaired = relayConfig.paired, relayEnabled = relayConfig.enabled, relayState = relayState,
         publicBase = publicBase, clients = clients, tokenClients = tokenClients, code = code, conversations = conversations.size,
         conversationList = conversations, selected = selected)
-    // 「在对话里发给它」那段说明一次给全:令牌反正要给它,不让它连到一半再回头要。
-    // 远程就绪时写明就连这台的公网地址(电脑上插着别的手机也不走数据线);没开远程时令牌给 Wi-Fi / 私有 VPN 用
+    // 「在Conversations里发给它」那段Speak明一次给全:令牌反正要给它,不让它连到一半再回头要。
+    // Remote就绪时写明就连这台的公网Address(ComputerUp插着别的Phone也不走USB cable);没开Remote时令牌给 Wi-Fi / 私有 VPN 用
     val t = token
     val hint = when {
         ui0.remoteReady && publicBase != null -> " " + stringResource(R.string.mcp_cli_remote_hint, publicBase, t)
@@ -161,7 +161,7 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
     if (editingPort) PortDialog(current = ui.port, onPick = { runtime.setPort(it); editingPort = false }, onDismiss = { editingPort = false })
 }
 
-/** 一页:标题、返回,和这一页的内容。自建网关页要 McpRuntime,由 [gateway] 给。 */
+/** 一页:Title", "Back,和这一页的Content。Self-hosted gateway页要 McpRuntime,由 [gateway] 给。 */
 @Composable
 internal fun ConnectAiPage(page: ConnectPage, ui: ConnectAiUi, actions: ConnectActions, busy: Boolean = false,
     onBack: () -> Unit, gateway: @Composable () -> Unit = {}) {
@@ -180,10 +180,10 @@ internal fun ConnectAiPage(page: ConnectPage, ui: ConnectAiUi, actions: ConnectA
     }
 }
 
-/** 监听端口的编辑:默认 8765 一个快捷项,别的口在输入框里填(1024–65535)。 */
+/** Listening port的Edit:Default 8765 一个Fast捷项,别的口在Input框里填(1024–65535)。 */
 @Composable
 private fun PortDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
-    var custom by remember { mutableStateOf(if (current != McpSettings.DEFAULT_PORT) current.toString() else "") }
+    var custom by remember { mutableStateOf(if (current != McpSettings.DEFAULT_PORT) current.toString() else " ") }
     val value = custom.toIntOrNull()?.takeIf { it in McpSettings.PORT_RANGE }
     VexiaZovexDialog(
         onDismissRequest = onDismiss,
@@ -219,5 +219,5 @@ private fun copy(context: Context, text: String) {
     Toast.makeText(context, context.getString(R.string.mcp_copied), Toast.LENGTH_SHORT).show()
 }
 
-/** 文档所在的目录。 */
-private const val DOCS_BASE = "https://github.com/wangzan101/Mika/blob/main/docs/"
+/** 文档所在的Directory。 */
+private const val DOCS_BASE = "https://github.com/wangzan101/Vexia Zovex/blob/main/docs/"

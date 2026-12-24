@@ -34,7 +34,7 @@ class BridgeProtocolTest {
     private fun BridgeReply.s(k: String) = obj()[k]!!.jsonPrimitive.content
 
     @Test fun badTokenRejected() {
-        for (bad in listOf(req("info", tok = "wrong"), """{"method":"info"}""", """{"token":7,"method":"info"}""")) {
+        for (bad in listOf(req("info", tok = "wrong"), " ""{"method":"info"}" "", " ""{"token":7,"method":"info"}" "")) {
             val r = handle(bad)
             assertEquals("bad_token", r.s("error"))
             assertTrue(r.close)
@@ -43,7 +43,7 @@ class BridgeProtocolTest {
     }
 
     @Test fun malformedCloses() {
-        for (bad in listOf("not json", "[1,2]", "", "{")) {
+        for (bad in listOf("not json", "[1,2]", " ", "{")) {
             val r = handle(bad)
             assertEquals(bad, "bad_request", r.s("error"))
             assertTrue(r.close)
@@ -54,7 +54,7 @@ class BridgeProtocolTest {
         val big = req("progress", buildJsonObject { put("text", "x".repeat(70_000)) })
         val r = handle(big)
         assertEquals("too_large", r.s("error")); assertTrue(r.close)
-        // 读的时候就截住:超过 64 KB 不再往下读
+        // 读的时候就截住:超过 64 KB 不再往Down读
         val line = BridgeProtocol.readLine(ByteArrayInputStream(ByteArray(70_000) { 'a'.code.toByte() } + "\n".toByteArray()))
         assertEquals(BridgeProtocol.Line.TooLarge, line)
         val ok = BridgeProtocol.readLine(ByteArrayInputStream("ab\ncd\n".toByteArray()))
@@ -75,7 +75,7 @@ class BridgeProtocolTest {
     }
 
     @Test fun unknownMethod() {
-        for (m in listOf("ask_model", "phone_tap", "phone_observe", "ask_user", "")) {
+        for (m in listOf("ask_model", "phone_tap", "phone_observe", "ask_user", " ")) {
             val r = handle(req(m))
             assertEquals("unknown_method", r.s("error"))
             assertFalse(r.close)
@@ -93,11 +93,11 @@ class BridgeProtocolTest {
     @Test fun phoneRequestUsesCurrentTaskHandler() = runBlocking {
         val params = buildJsonObject {
             put("tool", "query")
-            put("args", buildJsonObject { put("text", "设置") })
+            put("args", buildJsonObject { put("text", "Settings") })
         }
         val calls = mutableListOf<Pair<String, JsonObject>>()
         val ok = BridgeProtocol.handle(req("phone", params), token,
-            progress = { true }, share = { _, _ -> "" }, info = { JsonObject(emptyMap()) },
+            progress = { true }, share = { _, _ -> " " }, info = { JsonObject(emptyMap()) },
             phone = { tool, args ->
                 calls += tool to args
                 buildJsonObject { put("ok", true); put("matches", 1) }
@@ -105,10 +105,10 @@ class BridgeProtocolTest {
         assertEquals("true", ok.s("ok"))
         assertEquals("1", ok.s("matches"))
         assertEquals("query", calls.single().first)
-        assertEquals("设置", calls.single().second["text"]!!.jsonPrimitive.content)
+        assertEquals("Settings", calls.single().second["text"]!!.jsonPrimitive.content)
 
         val denied = BridgeProtocol.handle(req("phone", params, tok = "wrong"), token,
-            progress = { true }, share = { _, _ -> "" }, info = { JsonObject(emptyMap()) },
+            progress = { true }, share = { _, _ -> " " }, info = { JsonObject(emptyMap()) },
             phone = { _, _ -> error("invalid token reached phone callback") })
         assertEquals("bad_token", denied.s("error"))
         assertEquals("phone_unavailable", handle(req("phone", params)).s("error"))
@@ -121,7 +121,7 @@ class BridgeProtocolTest {
         assertEquals(listOf("/workspace/out/a.png" to "图.png"), shared)
         shareResult = { throw SandboxError("share_unavailable", "not yet") }
         assertEquals("share_unavailable", handle(req("share", buildJsonObject { put("path", "/workspace/a") })).s("error"))
-        // 意外的失败只回错误码,不把内部信息交给沙箱
+        // 意外的Error只回错误码,不把内部信息交给Sandbox
         shareResult = { throw IllegalStateException("/data/user/0/secret path") }
         val failed = handle(req("share", buildJsonObject { put("path", "/workspace/a") }))
         assertEquals("share_failed", failed.s("error"))

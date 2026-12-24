@@ -60,17 +60,17 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlinx.coroutines.launch
 
-/** 备援链里的一项:[name] 是模型名(等宽显示),[detail] 是它属于哪家/哪个服务;[missing] 为 true 时变淡。 */
-data class FallbackChainItem(val name: String, val detail: String = "", val missing: Boolean = false)
+/** 备援链里的一项:[name] 是Model name(等宽Show),[detail] 是它属于哪家/哪个Server;[missing] 为 true 时变淡。 */
+data class FallbackChainItem(val name: String, val detail: String = " ", val missing: Boolean = false)
 
 /**
- * 「主模型 ➔ 备援 1 ➔ 备援 2 …」这张可折叠的卡片:对话模型的备援链和语音的备援链共用。
- * 点一行换模型,右边上移/下移/移除(点按区 48dp),读屏在行上就有这三个动作;移除先确认。
- * 测试标签是 `[tagPrefix]-<位>`、`-up`、`-down`、`-remove`,末尾的「添加」是 `[tagPrefix]-<链长>`。
+ * 「Main model ➔ 备援 1 ➔ 备援 2 …」这张可折叠的卡片:ConversationsModel的备援链和Voice的备援链共用。
+ * 点一行Change model,Right边Move up/Move down/Remove(点按区 48dp),Reading the screen在行Up就有这三个动作;Remove先确认。
+ * Test标签是 `[tagPrefix]-<位>`", "`-up`", "`-down`", "`-remove`,末尾的「Add」是 `[tagPrefix]-<链长>`。
  *
- * @param title 卡片标题(一般是 `model_fallback_chain_title` 套上角色名)。
- * @param removeBody 确认移除的正文,参数是要移除的模型名。
- * @param footer 展开且有备援时卡片下面的说明。
+ * @param title 卡片Title(一般是 `model_fallback_chain_title` 套Up角色名)。
+ * @param removeBody 确认Remove的正文,参数是要Remove的Model name。
+ * @param footer Expand且有备援时卡片Down面的Speak明。
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -229,7 +229,7 @@ fun FallbackChainCard(
                         Modifier
                             .fillMaxWidth()
                             .clickable { onPick(slot) }
-                            // 读屏:在这一行上就能上移、下移、移除,不用逐个找右边的小按钮
+                            // Reading the screen:在这一行Up就能Move up", "Move down", "Remove,None逐个找Right边的Small按钮
                             .semantics {
                                 customActions = listOfNotNull(
                                     CustomAccessibilityAction(moveUp) { onMove(slot, slot - 1); true }.takeIf { canUp },
@@ -250,7 +250,7 @@ fun FallbackChainCard(
                             Modifier.weight(1f).padding(vertical = 7.dp),
                         )
                         Row {
-                            // 只有一个备援时没有可挪的,不占地方
+                            // 只有一个备援时None可挪的,不占地方
                             if (fallbacks.size > 1) {
                                 ChainIconButton(
                                     VexiaZovexIcons.Up, stringResource(R.string.model_fallback_move_up_desc, slot + 1), canUp,
@@ -322,7 +322,7 @@ fun FallbackChainCard(
     }
 }
 
-/** 一行的左半边:序号方块 + 「主模型/备援 #n」+ 模型名 + 来源。 */
+/** 一行的Left半边:序号方块 + 「Main model/备援 #n」+ Model name + Source。 */
 @Composable
 private fun ChainRow(number: Int, badge: String, badgeAccent: Boolean, item: FallbackChainItem, modifier: Modifier) {
     val c = VexiaZovexTheme.colors
@@ -364,7 +364,7 @@ private fun ChainRow(number: Int, badge: String, badgeAccent: Boolean, item: Fal
     }
 }
 
-/** 备援一行右边的图标按钮:点按区域 48dp,图标 16dp;不能用时变淡、不可点。 */
+/** 备援一行Right边的图标按钮:点按区域 48dp,图标 16dp;不能Time taken变淡", "不可点。 */
 @Composable
 private fun ChainIconButton(
     icon: ImageVector,

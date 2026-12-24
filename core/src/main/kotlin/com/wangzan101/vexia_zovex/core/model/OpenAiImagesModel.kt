@@ -24,9 +24,9 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 
 /**
- * OpenAI Images 兼容接口（`/images/generations` 与 `/images/edits`）。
- * 结果既认 `b64_json` 也认 `url`：有的服务商默认回链接，链接按同一个 [http] 在进程里下载，不交给 WebView/网页。
- * 能力（尺寸、能不能改图、一次几张）由调用方按实测填，不按模型名猜。
+ * OpenAI Images 兼容API type（`/images/generations` 与 `/images/edits`）。
+ * 结果既认 `b64_json` 也认 `url`：有的ProvidersDefault回链接，链接按同一个 [http] 在进程里Download，不交给 WebView/Web。
+ * Capabilities（尺寸", "能不能Change图", "一次几张）由Calls方按实测填，不按Model name猜。
  */
 class OpenAiImagesModel(
     baseUrl: String,
@@ -34,10 +34,10 @@ class OpenAiImagesModel(
     private val model: String,
     override val capabilities: ImageCapabilities,
     private val http: OkHttpClient,
-    /** 每个请求都带的头（客户端标识、服务商会话号等，见 [ClientHeaders]）；Key 的头由这里自己加。 */
+    /** 每个请求都带的头（客户端标识", "Providers会话号等，见 [ClientHeaders]）；Key 的头由这里自己加。 */
     private val headers: Map<String, String> = emptyMap(),
     private val keySupplier: (() -> String?)? = null,
-    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带上 HTTP 状态码,用成功了报一声(见 [KeyLedger])。 */
+    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带Up HTTP Status码,用OK了报一声(见 [KeyLedger])。 */
     private val keyLedger: KeyLedger? = null,
 ) : ImageModel {
     override val name: String get() = model
@@ -102,7 +102,7 @@ class OpenAiImagesModel(
             .build().withHeaders(headers, key)
     }
 
-    /** OpenAI 的尺寸枚举；标准三档。比例不在表里的模型能力里本来就不会有。 */
+    /** OpenAI 的尺寸枚举；Standard三档。比例不在表里的ModelCapabilities里本来就不会有。 */
     private fun openAiSize(aspect: ImageAspect): String? = when (aspect) {
         ImageAspect.Square -> "1024x1024"
         ImageAspect.Portrait -> "1024x1536"
@@ -132,7 +132,7 @@ class OpenAiImagesModel(
 
     private suspend fun downloadImage(url: String, revisedPrompt: String?): GeneratedImage = downloadImageUrl(http, url, revisedPrompt)
 
-    /** 服务商报的用量口径不完全一样：OpenAI 是 input/output_tokens，兼容服务有时用 prompt/completion_tokens。 */
+    /** Providers报的用量口径不完全一样：OpenAI 是 input/output_tokens，兼容Server有时用 prompt/completion_tokens。 */
     private fun usageOf(el: JsonObject?): Usage? {
         val u = el ?: return null
         fun n(vararg keys: String): Int? = keys.firstNotNullOfOrNull { (u[it] as? JsonPrimitive)?.intOrNull }

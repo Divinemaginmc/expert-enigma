@@ -60,7 +60,7 @@ class PlanEditorTest {
         assertTrue(copy.enabled)
     }
 
-    /** 复制页面的「首次执行」要显示成当地时间,不能把 UTC 的 ISO 字符串塞进 yyyy-MM-dd HH:mm 输入框。 */
+    /** Copy页面的「首次执行」要Show成当地Time,不能把 UTC 的 ISO 字符串塞进 yyyy-MM-dd HH:mm Input框。 */
     @Test fun copyingAFutureOncePlanShowsLocalTimeInsteadOfIso() {
         val original = TriggerDefinition("plan", "thread", "goal", now + 600_000)
         val draft = original.toCopyPlanDraft(now)
@@ -71,7 +71,7 @@ class PlanEditorTest {
         assertEquals(original.nextAtMs, copy.nextAtMs)
     }
 
-    /** 带秒的计划向上取整到下一分钟:截掉秒后不能落到当前时刻之前,否则保存会被判成「时间不在将来」。 */
+    /** 带秒的计划向Up取整到Down一分钟:截掉秒后不能落到Current时刻之前,否则Save会被判成「Time不在将来」。 */
     @Test fun copyingAPlanWithSecondsRoundsUpToAWholeLocalMinute() {
         val original = TriggerDefinition("plan", "thread", "goal", now + 30_000)
         val draft = original.toCopyPlanDraft(now)
@@ -83,7 +83,7 @@ class PlanEditorTest {
         assertFalse(draft.firstAt.contains('T'))
     }
 
-    /** 过期的固定间隔计划从下一次排期开始,同样不能把 ISO 字符串塞进输入框。 */
+    /** 过期的固定Interval计划从Down一次排期From,同样不能把 ISO 字符串塞进Input框。 */
     @Test fun copyingAnExpiredIntervalStartsAtItsNextOccurrenceInLocalTime() {
         val original = TriggerDefinition("plan", "thread", "goal", now - 60_000, intervalMs = 300_000)
         val draft = original.toCopyPlanDraft(now)
@@ -148,10 +148,10 @@ class PlanEditorTest {
         assertTrue(saved.enabled)
     }
 
-    /** 下一次还在将来的固定间隔计划：它恰好是回拨后重复的钟点时，同样按后一次的偏移保存，不早一小时，也不被判成「时间不在将来」。 */
+    /** Down一次还在将来的固定Interval计划：它恰OK是回拨后重复的钟点时，同样按后一次的偏移Save，不早一Small时，也不被判成「Time不在将来」。 */
     @Test fun copyingAFutureIntervalKeepsTheLaterOccurrenceOfARepeatedClockTime() {
         val zone = "America/New_York"
-        // 每小时的计划 00:30(夏令时)起跑，跑过两班后下一次是回拨后的 01:30
+        // Hourly的计划 00:30(夏令时)起跑，跑过两班后Down一次是回拨后的 01:30
         val nextAt = Instant.parse("2026-11-01T06:30:00Z").toEpochMilli()
         val original = editedTrigger(draft().copy(
             repeat = PlanRepeat.Interval,
@@ -176,7 +176,7 @@ class PlanEditorTest {
         assertEquals(upcoming(preview, copiedAt, 2), upcoming(saved, savedAt, 2))
     }
 
-    /** 模型用 ISO 时间建的一次性计划可以落在回拨后重复的钟点上：复制、保存都还是那一刻，不早一小时，也不被判成「时间不在将来」。 */
+    /** Model用 ISO Time建的一次性计划可以落在回拨后重复的钟点Up：Copy", "Save都还是那一刻，不早一Small时，也不被判成「Time不在将来」。 */
     @Test fun copyingAOncePlanKeepsTheLaterOccurrenceOfARepeatedClockTime() {
         val zone = "America/New_York"
         // 回拨后的 01:30(EST)；早的那次 01:30(EDT) 是 05:30Z
@@ -191,7 +191,7 @@ class PlanEditorTest {
         ), null, "plan", "thread", Instant.parse("2026-11-01T04:00:00Z").toEpochMilli())
         assertEquals(at, original.nextAtMs)
 
-        // 两个 01:30 之前复制，和两个 01:30 之间复制
+        // 两个 01:30 之前Copy，和两个 01:30 之间Copy
         for (copiedAt in listOf("2026-11-01T05:00:00Z", "2026-11-01T05:40:00Z").map { Instant.parse(it).toEpochMilli() }) {
             val draft = original.toCopyPlanDraft(copiedAt)
             val preview = editedTrigger(draft, null, "copy", original.threadId, copiedAt)
@@ -266,7 +266,7 @@ class PlanEditorTest {
     }
 
     @Test fun contentEditsKeepTheIdleWaitOfPlansWithoutAnExecutionWindow() {
-        // 随时执行、只在空闲时执行:到点时忙,没被认领,排期停在今天 08:00
+        // 随时执行", "只在空闲时执行:到点时忙,没被认领,排期停在Today 08:00
         val due = Instant.parse("2026-11-20T00:00:00Z").toEpochMilli()
         val savedAt = due + 30 * 60_000
         val original = TriggerDefinition(
@@ -279,7 +279,7 @@ class PlanEditorTest {
         assertEquals(due, edited.nextAtMs)
         assertTrue(edited.idleOnly)
 
-        // 明确改了时段(随时 → 低价时段)仍按新规则重算到明天
+        // 明确Change了时段(随时 → Low价时段)仍按New规则重算到Tomorrow
         val windowed = editedTrigger(original.toPlanDraft().copy(
             content = "new goal", executionWindow = PlanExecutionWindow.DeepSeekOffPeak,
         ), original, "plan", "thread", savedAt)
@@ -431,7 +431,7 @@ class PlanEditorTest {
             cooldownMs = 600_000,
             lastValue = "yes",
         )
-        val edited = editedTrigger(original.toPlanDraft().copy(condition = ""), original, "x", "y", now)
+        val edited = editedTrigger(original.toPlanDraft().copy(condition = " "), original, "x", "y", now)
 
         assertNull(edited.conditionGoal)
         assertNull(edited.cooldownMs)

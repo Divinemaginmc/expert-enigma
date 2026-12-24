@@ -8,9 +8,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 评测用的模拟网站(测试包 assets 的 `eval-site/<站点>/`):每个站点一个 `<站点>.vexia_zovex-eval.test` 域名,只由评测装进任务的浏览器
- * (`EvalHooks.webAssetLoaders`),不走网络。`.test` 是保留后缀,真实网络上不存在。
- * 站点里找不到的文件到 `eval-site/shared/` 找:各站共用的 `common.js`(把提交的内容记进本站的网页存储)和 `log.html`(列出记下的内容,
+ * 评测用的模拟网站(TestPackage assets 的 `eval-site/<站点>/`):每个站点一个 `<站点>.vexia_zovex-eval.test` 域名,只由评测装进任务的Browser
+ * (`EvalHooks.webAssetLoaders`),不走网络。`.test` 是保留后缀,真实网络Up不存在。
+ * 站点里找不到的Files到 `eval-site/shared/` 找:各站共用的 `common.js`(把Submit的Content记进本站的Web存储)和 `log.html`(列出Remember的Content,
  * 给 web_has 核对)。题目的核对写 `https://<站点>.vexia_zovex-eval.test/log.html`。
  */
 object EvalSites {
@@ -23,7 +23,7 @@ object EvalSites {
         WebViewAssetLoader.Builder().setDomain("$site$SUFFIX").addPathHandler("/", Files(context, site)).build()
     }
 
-    /** 每题开跑前清掉模拟网站的网页存储:上一题、上一轮记下的提交和登录不留到这一题。 */
+    /** 每题开跑前清掉模拟网站的Web存储:Up一题", "Up一轮Remember的Submit和Sign in不留到这一题。 */
     suspend fun clearStorage() = withContext(Dispatchers.Main) {
         origins.forEach { WebStorage.getInstance().deleteOrigin(it) }
     }

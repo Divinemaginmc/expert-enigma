@@ -29,13 +29,13 @@ class OnDeviceAutoTest {
 
     private val catalog = VoicePackCatalog(
         "https://example.invalid/",
-        listOf(entry("sense", listOf("zh-Hans", "en")), entry("whisper", listOf("tr")), entry("dolphin", listOf("vi"))),
+        listOf(entry("sense", listOf("en", "en")), entry("whisper", listOf("tr")), entry("dolphin", listOf("vi"))),
     )
 
     private fun installed(vararg ids: String): (VoicePackEntry) -> Boolean = { it.id in ids }
 
     @Test fun autoUsesRecommendedPack() {
-        // 两个都装了:按识别语言推荐的那个优先,不按清单顺序
+        // 两个都装了:按Recognition languageRecommended的那个优先,不按清单顺序
         assertEquals("whisper", OnDeviceAuto.pick("tr-TR", AppLanguage.English, catalog, installed("sense", "whisper"))?.id)
         assertEquals("dolphin", OnDeviceAuto.pick("vi-VN", AppLanguage.English, catalog, installed("sense", "dolphin"))?.id)
     }
@@ -45,7 +45,7 @@ class OnDeviceAutoTest {
     }
 
     @Test fun autoFallsBackToAnyPack() {
-        // 推荐的(sense)没装:用清单里第一个装了的
+        // Recommended的(sense)没装:用清单里第一个装了的
         assertEquals("whisper", OnDeviceAuto.pick("zh-CN", AppLanguage.SimplifiedChinese, catalog, installed("dolphin", "whisper"))?.id)
     }
 

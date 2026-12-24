@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import javax.crypto.KeyGenerator
 
-/** 一次性调用点(通话摘要、小应用、教 Vexia Zovex、应用分类……)都从 [modelFor] 拿模型:它自带重试和这个用途的备援链。 */
+/** 一次性Calls点(通话摘要", "Mini apps", "教 Vexia Zovex", "Apply分类……)都从 [modelFor] 拿Model:它自带Retry和这个Roles的备援链。 */
 class OneShotModelFailoverTest {
     @get:Rule val tmp = TemporaryFolder()
     private val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
@@ -52,7 +52,7 @@ class OneShotModelFailoverTest {
         assertTrue(s.setFallback(ModelRole.Main, 0, backup))
         failing += "main"
 
-        val reply = s.modelFor(ModelRole.Main)!!.complete("", hi, emptyList())
+        val reply = s.modelFor(ModelRole.Main)!!.complete(" ", hi, emptyList())
 
         assertEquals("backup", reply.parts.filterIsInstance<Part.Text>().single().text)
         assertTrue("main retried before failing over", calls.getValue("main") > 1)
@@ -65,7 +65,7 @@ class OneShotModelFailoverTest {
         assertTrue(s.choose(ModelRole.Light, RoleChoice.Model(light)))
         val model = s.modelFor(ModelRole.Light)!!
         failing += "light"
-        val first = runCatching { model.complete("", hi, emptyList()) }
+        val first = runCatching { model.complete(" ", hi, emptyList()) }
         assertTrue(first.exceptionOrNull() is ModelError.Server)
         assertTrue(calls.getValue("light") > 1)
     }

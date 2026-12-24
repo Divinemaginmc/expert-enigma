@@ -25,7 +25,7 @@ data class SlackAccount(
     val botUserId: String,
     val botName: String,
     val teamId: String,
-    val teamName: String = "",
+    val teamName: String = " ",
     val ownerUserId: String,
     val dmChannelId: String,
     val enabled: Boolean = true,
@@ -47,23 +47,23 @@ internal data class SlackCatchUpState(
 
 @Serializable
 private data class SlackState(
-    /** 每个对话最近一条用户消息所在的消息列(thread_ts):回复挂在同一列下面;不在列里就为空。 */
+    /** 每个ConversationsRecent一条UserMessages所在的Messages列(thread_ts):Reply挂在同一列Down面;不在列里就为空。 */
     val recentThreads: Map<String, String> = emptyMap(),
     val pending: List<PendingChannelMessage> = emptyList(),
     val acknowledgedMessages: List<String> = emptyList(),
     val incoming: List<SlackIncoming> = emptyList(),
-    /** Socket 事件和历史接口按 ts 去重。 */
+    /** Socket 事件和历史API type按 ts 去重。 */
     val seenTs: List<String> = emptyList(),
-    /** conversations.history 只补主人的顶层私信,游标也只跟这些消息走。 */
+    /** conversations.history 只补主人的顶层私信,游标也只跟这些Messages走。 */
     val dmHistoryCursor: String? = null,
-    /** 私信里各个消息列收过的最大回复 ts:重连补收 replies 时只取这之后的,避免反复拉旧回复。 */
+    /** 私信里各个Messages列收过的最LargeReply ts:重连补收 replies 时只取这之后的,避免反复拉旧Reply。 */
     val dmThreadCursors: Map<String, String> = emptyMap(),
-    /** 私信里最近发出追问的编号和所在消息列(顶层追问记它自己的 ts),断线补收据此追回列里的回复。 */
+    /** 私信里RecentSend追问的编号和所在Messages列(顶层追问记它自己的 ts),断线补收据此追回列里的Reply。 */
     val activeAskId: String? = null,
     val activeAskThreadTs: String? = null,
 )
 
-/** Slack 账号(加密)和收件箱记录(待处理 + 已确认的事件 id)。 */
+/** Slack Account(加密)和收件箱Records(Pending + 已确认的事件 id)。 */
 class SlackStore internal constructor(
     private val dir: File,
     private val cipher: KeyCipher,
@@ -80,16 +80,16 @@ class SlackStore internal constructor(
     private var state = readState()
 
     init {
-        // 解锁改由「手机操作」统一开关管，旧版单渠道授权文件不再使用
+        // 解锁Change由「Phone control」统一开关管，旧版单渠道GrantFiles不再Use
         runCatching { File(dir, "unlock.json").delete() }
     }
 
-    /** 群里 @Vexia Zovex 的开关;主人是绑定的那个用户。 */
+    /** 群里 @Vexia Zovex 的开关;主人是绑定的那个User。 */
     val groups = ChannelGroups(File(dir, "group_policy.json")) { _account.value?.ownerUserId }
 
     @Synchronized fun current(): SlackAccount? = _account.value
 
-    /** 换了主人或应用就从空收件箱重新开始;同一账号重新绑定保留未处理的消息。 */
+    /** Use了主人orApply就从空收件箱重NewFrom;同一AccountLink again保留未处理的Messages。 */
     @Synchronized fun saveAccount(account: SlackAccount) {
         val previous = _account.value
         if (previous == null || previous.ownerUserId != account.ownerUserId || previous.botUserId != account.botUserId) {
@@ -111,7 +111,7 @@ class SlackStore internal constructor(
         return acc.ownerUserId == userId && acc.dmChannelId == channelId
     }
 
-    /** 已绑定、打开着,且是主人的私信对话,或群聊开关还让收的群里那一方。 */
+    /** 已绑定", "Open着,且是主人的私信Conversations,or群聊开关还让收的群里那一方。 */
     @Synchronized fun accepts(peer: ChannelPeer): Boolean {
         val acc = _account.value ?: return false
         if (!acc.enabled || peer.channelId != SlackChannel.ID) return false
@@ -122,7 +122,7 @@ class SlackStore internal constructor(
         }
     }
 
-    /** 只有已绑定的主人在自己的私信对话里才行，群里的消息不算。 */
+    /** 只有已绑定的主人在自己的私信Conversations里才行，群里的Messages不算。 */
     @Synchronized fun canUnlock(peer: ChannelPeer?): Boolean {
         if (peer == null || peer.group != null || !accepts(peer)) return false
         return isOwner(peer.peerId, peer.threadId)
@@ -132,7 +132,7 @@ class SlackStore internal constructor(
         messageId in state.acknowledgedMessages || state.pending.any { it.messageId == messageId } ||
             state.incoming.any { it.message.eventId == messageId }
 
-    /** 接到事件时先写快照。Socket 确认后重启也能从这里继续下载和投递。 */
+    /** 接到事件时先写Fast照。Socket 确认后重启也能从这里Download anyway和投递。 */
     @Synchronized internal fun stage(incoming: SlackIncoming, peer: ChannelPeer, account: SlackAccount): Boolean {
         if (current() != account || !accepts(peer) || hasMessage(incoming.message.eventId)) return false
         val ts = incoming.message.ts
@@ -158,10 +158,10 @@ class SlackStore internal constructor(
         return true
     }
 
-    /** 离线补收从这条之后开始;还没收过消息(刚配对)时为空,不补。 */
+    /** 离线补收从这条之后From;还没收过Messages(刚Pairing)时为空,不补。 */
     @Synchronized internal fun catchUpCursor(): String? = state.dmHistoryCursor
 
-    /** 重连前拍下补收起点(顶层游标、各消息列游标、最近私信列和当前追问列),避免刚连上时的实时事件盖掉漏收窗口。 */
+    /** 重连前拍Down补Collapse点(顶层游标", "各Messages列游标", "Recent私信列和Current追问列),避免刚连Up时的Realtime事件盖掉漏收窗口。 */
     @Synchronized internal fun catchUpState(account: SlackAccount? = _account.value): SlackCatchUpState {
         val lastThread = account?.let { state.recentThreads[peerKey(ChannelPeer(SlackChannel.ID, it.ownerUserId, it.dmChannelId))] }
         return SlackCatchUpState(
@@ -173,7 +173,7 @@ class SlackStore internal constructor(
         )
     }
 
-    /** 记下私信追问所在的父消息 ts(在列里发追问记列父 ts,顶层追问记它自己的 ts)。 */
+    /** Remember私信追问所在的父Messages ts(在列里发追问记列父 ts,顶层追问记它自己的 ts)。 */
     @Synchronized internal fun recordDmAskThread(askId: String, threadTs: String, account: SlackAccount) {
         if (current() != account || askId.isBlank() || threadTs.isBlank()) return
         if (state.activeAskId == askId && state.activeAskThreadTs == threadTs) return
@@ -183,7 +183,7 @@ class SlackStore internal constructor(
     @Synchronized internal fun askThread(askId: String?): String? =
         if (askId != null && askId == state.activeAskId) state.activeAskThreadTs else null
 
-    /** Slack 明确报消息列已不存在(原消息被删)时清掉失效引用与列游标,避免每次重连重复请求或残留无效键。 */
+    /** Slack 明确报Messages列已不存在(原Messages被删)时清掉失效Quoted与列游标,避免每次重连重复请求or残留None效键。 */
     @Synchronized internal fun clearStaleThread(threadTs: String, account: SlackAccount) {
         if (current() != account || threadTs.isBlank()) return
         val key = peerKey(ChannelPeer(SlackChannel.ID, account.ownerUserId, account.dmChannelId))
@@ -203,11 +203,11 @@ class SlackStore internal constructor(
 
     @Synchronized internal fun incoming(): List<SlackIncoming> = state.incoming
 
-    /** 同一次写盘把原始事件换成已准备好的消息，重启时可以继续投递。 */
+    /** 同一次写盘把原始事件Use成已准备OKMessages，重启时可以Resume投递。 */
     @Synchronized internal fun prepare(incoming: SlackIncoming, pending: PendingChannelMessage, account: SlackAccount): Boolean {
         if (current() != account || !accepts(pending.peer) || incoming !in state.incoming) return false
         val key = peerKey(pending.peer)
-        // 频道里的回复挂在 @Vexia Zovex 那条消息的消息列里,不刷屏
+        // 频道里的Reply挂在 @Vexia Zovex 那条Messages的Messages列里,不刷屏
         val threadTs = incoming.message.threadTs ?: incoming.message.ts.takeIf { pending.peer.group != null && it.isNotBlank() }
         val threads = if (threadTs.isNullOrBlank()) state.recentThreads - key else state.recentThreads + (key to threadTs)
         writeState(state.copy(incoming = state.incoming - incoming, pending = state.pending + pending, recentThreads = threads))
@@ -256,7 +256,7 @@ class SlackStore internal constructor(
         val dm = saved.incoming.map { it.message }.filter {
             it.channelId == _account.value?.dmChannelId && (it.threadTs == null || it.threadTs == it.ts) && it.ts.isNotBlank()
         }.map { it.ts }.reduceOrNull { a, b -> if (slackTsAfter(b, a)) b else a }
-        // 旧账本已处理的 ts 没存来源,沿用原来的补收起点,避免重放历史任务。
+        // 旧账本Handled的 ts 没存Source,沿用原来的补Collapse点,避免重放历史任务。
         saved.copy(dmHistoryCursor = dm ?: saved.seenTs.reduceOrNull { a, b -> if (slackTsAfter(b, a)) b else a })
     }.getOrElse { SlackState() }
 

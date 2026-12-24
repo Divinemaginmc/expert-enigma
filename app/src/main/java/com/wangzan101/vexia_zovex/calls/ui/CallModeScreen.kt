@@ -90,7 +90,7 @@ internal fun callModeLine(snapshot: VoiceCatalogSnapshot, engine: CallEngine): S
     )
 }
 
-/** 「想」那一行的提示:选了轻模型时说明没配轻模型会用主模型([deskModel] 就是这样退的);选主模型或自定模型不用提示。 */
+/** 「Think」那一行的Notes:选了Light model时Speak明没配Light model会Use main model([deskModel] 就是这样退的);Choose main modelor自定ModelNoneNotes。 */
 internal fun thinkFallbackHint(think: ThinkModel): Int? = when (think) {
     ThinkModel.Light -> R.string.call_mode_think_light_note
     ThinkModel.Main, ThinkModel.Own -> null
@@ -137,7 +137,7 @@ internal fun callThinkSummary(
 internal fun silenceSeconds(ms: Int): String = String.format(Locale.getDefault(), "%.1f", ms / 1000f)
 
 /**
- * 「通话方式」: standard calls listen, think and speak with the chosen models; realtime is the advanced choice.
+ * 「Call mode」: standard calls listen, think and speak with the chosen models; realtime is the advanced choice.
  * Applies to in-app voice calls, and to phone calls unless they have their own setting.
  */
 @Composable
@@ -213,7 +213,7 @@ fun CallModeScreen(
             }
             GroupLabel(stringResource(R.string.call_mode_rhythm))
             GroupCard {
-                // 拖动时只改本地值,松手才写进目录,免得每一帧都落盘
+                // 拖动时只Change本地Value,松手才写进Directory,免得每一帧都落盘
                 var dragging by remember(s.silenceMs) { mutableFloatStateOf(s.silenceMs.toFloat()) }
                 ListRow(null, stringResource(R.string.call_mode_silence),
                     stringResource(R.string.call_mode_silence_sub, silenceSeconds(dragging.roundToInt())), first = true)
@@ -245,7 +245,7 @@ fun CallModeScreen(
     }
 }
 
-/** 「自动挂断」里选中的是哪一行:现成的分钟数、自定义、或不自动挂。 */
+/** 「Auto hang-up」里选Medium的是哪一行:现成的分钟数", "Custom", "or不Automatic挂。 */
 internal sealed interface IdleChoice {
     data class Preset(val minutes: Int) : IdleChoice
     data class Custom(val minutes: Int) : IdleChoice
@@ -258,11 +258,11 @@ internal fun idleChoiceOf(minutes: Int): IdleChoice = when {
     else -> IdleChoice.Custom(minutes)
 }
 
-/** 自定义时长框里的字能不能存:1 到 120 分钟的整数。 */
+/** Custom时长框里的字能不能存:1 to 120 minutes的整数。 */
 internal fun customIdleMinutes(text: String): Int? =
     text.trim().toIntOrNull()?.takeIf { it in VoiceSelections.MIN_IDLE_MINUTES..VoiceSelections.MAX_IDLE_MINUTES }
 
-/** 通话里多久没有新内容就挂断(标准、实时两种通话都用;AI 电话不受它管)。 */
+/** 通话里多久NoneNewContent就Hang up(Standard", "Realtime两种通话都用;AI calls不受它管)。 */
 @Composable
 private fun IdleHangup(minutes: Int, onChange: (Int) -> Unit) {
     val choice = idleChoiceOf(minutes)

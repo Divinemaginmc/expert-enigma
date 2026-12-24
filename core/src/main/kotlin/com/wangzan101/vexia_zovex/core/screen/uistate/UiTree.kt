@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.core.screen.uistate
 
-/** 一块屏上一个无障碍窗口。根节点读不到时仍保留窗口,让模型知道有遮挡或加载中的界面。 */
+/** 一块屏Previous matchNone障碍窗口。根节点读不到时仍保留窗口,让Model知道有遮挡or加载Medium的界面。 */
 data class UiWindowTree(
     val id: Int,
     val type: String,
@@ -12,7 +12,7 @@ data class UiWindowTree(
     val nodes: List<UiTreeNode>,
 )
 
-/** 可见无障碍节点;只有能从这一屏的元素表解析的节点才带 [ref]。 */
+/** 可见None障碍节点;只有能从this screen的元素表解析的节点才带 [ref]。 */
 data class UiTreeNode(
     val role: String,
     val bounds: List<Int>,
@@ -30,13 +30,13 @@ data class UiTreeNode(
     val enabled: Boolean = true,
     val focused: Boolean = false,
     val secret: Boolean = false,
-    /** 看上去是滚轮选择器(一格一格转的时间、日期、地区……):用转滚轮的工具一次转到值。 */
+    /** 看Up去是滚轮Choose器(一格一格转的Time", "Date", "地区……):用转滚轮的Tools一次转到Value。 */
     val wheel: Boolean = false,
-    /** 只能长按的节点(按住才出菜单的列表行)。 */
+    /** 只能Long-pressing的节点(按住才出Menu的列表行)。 */
     val longClickable: Boolean = false,
     val children: List<UiTreeNode> = emptyList(),
 ) {
-    /** 稳定编号只替换模型地址;节点本身与 Android 端的引用表不动。 */
+    /** 稳定编号只替Change modelAddress;节点本身与 Android 端的Quoted表不动。 */
     fun withRefs(refs: Map<String, String>): UiTreeNode = copy(
         ref = ref?.let { refs[it] ?: it },
         children = children.map { it.withRefs(refs) },

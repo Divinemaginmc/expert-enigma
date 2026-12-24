@@ -31,14 +31,14 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** null 时撤下媒体通知，包括结束、出错和被普通音频替换。 */
+/** null 时撤Down媒体Notifications，Package括Until", "Error和被普通Audio替Use。 */
 internal fun VoicePlayback.readingMediaState(reading: Boolean): Int? = if (!reading) null else when (this) {
     VoicePlayback.Loading -> PlaybackState.STATE_BUFFERING
     VoicePlayback.Playing -> PlaybackState.STATE_PLAYING
     VoicePlayback.Idle, is VoicePlayback.Error -> null
 }
 
-/** 通知只带控制，不把回答正文交给锁屏。播放和取消仍归进程里的 VoicePlayer。 */
+/** Notifications只带控制，不把Answer正文交给锁屏。Play和Cancel仍归进程里的 VoicePlayer。 */
 class ReadAloudService : Service() {
     private var watch: Job? = null
 
@@ -46,7 +46,7 @@ class ReadAloudService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notice = current.value
-        // 即使合成立刻失败或用户已停止朗读，也要先进入前台，再按本次启动编号退出。
+        // 即使合成立刻ErrororUser已Stop reading，也要先进入前台，再按本次启动编号退出。
         val promoted = enterForeground(ID, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK, Build.VERSION_CODES.Q) {
             notice ?: baseNotification(this).build()
         }
@@ -74,7 +74,7 @@ class ReadAloudService : Service() {
         private const val ID = 90_123
         private const val STOP = "stop_reading"
 
-        // 和服务回调一样只在主线程读写。服务启动时重新取当前通知，快速停止或换读时不会复活旧通知。
+        // 和Server回调一样只在主线程读写。Server启动时重New取CurrentNotifications，Fast速StoporUse读时不会复活旧Notifications。
         private val current = MutableStateFlow<Notification?>(null)
 
         internal fun observe(app: VexiaZovexApp) {
@@ -101,7 +101,7 @@ class ReadAloudService : Service() {
                             media.setPlaybackState(playbackState(state))
                             val notice = notification(app, media)
                             current.value = notice
-                            // 后台完成的回答可能遇到系统限制启动前台服务，仍保留媒体通知的停止入口。
+                            // BackgroundDone的Answer可能遇到系统限制启动前台Server，仍保留媒体Notifications的Stop入口。
                             runCatching { app.startForegroundService(service) }.onFailure { post(app, notice) }
                         }
                     } catch (e: RuntimeException) {

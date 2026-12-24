@@ -7,8 +7,8 @@ import com.wangzan101.vexia_zovex.core.workspace.SandboxPaths
 import java.util.UUID
 
 /**
- * 外部 MCP 工具的长结果和结果里的二进制(图片、音频、文件)写进当前任务工作区,模型可以用 read_file 等工具读。
- * 只写 `mcp-results/`,文件名里的 server/tool 只保留安全字符。
+ * 外部 MCP Tools的长结果和结果里的二进制(Images", "Audio", "Files)写进Current任务Workspace,Model可以用 read_file 等Tools读。
+ * 只写 `mcp-results/`,Files名里的 server/tool 只保留安全字符。
  */
 class ConversationMcpResultStore(
     private val dirs: SandboxDirs,
@@ -42,7 +42,7 @@ class ConversationMcpResultStore(
             "text/plain" to "txt", "text/csv" to "csv", "text/html" to "html",
         )
 
-        /** 按 mime 给扩展名,让 read_file / 看图 / 播放这些工具认得出类型;不认识的用 bin。 */
+        /** 按 mime 给Extensions名,让 read_file / View image / Play这些Tools认得出类型;不认识的用 bin。 */
         internal fun extension(mimeType: String): String =
             EXTENSIONS[mimeType.substringBefore(';').trim().lowercase()] ?: "bin"
     }

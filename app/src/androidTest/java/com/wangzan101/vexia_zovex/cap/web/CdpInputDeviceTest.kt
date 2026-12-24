@@ -33,15 +33,15 @@ import kotlin.math.roundToInt
 import com.wangzan101.vexia_zovex.cap.phone.PhoneServices
 
 /**
- * 真机测试:有 DevTools 会话时点击、悬停、拖动、下拉选择、组合键、插入文字都是可信的鼠标键盘事件;
- * 会话强制为空时退回原生输入,原有行为照旧(触摸带手指类型,悬停、拖动、下拉报 devtools_unavailable)。
- * 有会话的几项要等连接接入(devtools.provider)后才跑,没有会话时跳过。
+ * 真机Test:有 DevTools 会话时Tap", "悬停", "拖动", "Down拉Choose", "组合键", "InsertText都是可信的鼠标键盘事件;
+ * 会话强制为空时退回原生Input,原有行为照旧(触摸带手指类型,悬停", "拖动", "Down拉报 devtools_unavailable)。
+ * 有会话的几项要等Connection接入(devtools.provider)后才跑,None会话时Skipped。
  */
 @RunWith(AndroidJUnit4::class)
 class CdpInputDeviceTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
     private val ctx = instr.targetContext
-    /** 本测试自己的一份:换会话来源、连法都不影响别的测试。 */
+    /** 本Test自己的一份:Use会话Source", "连法都不影响别的Test。 */
     private val devtools = WebDevtools(PhoneServices.of(InstrumentationRegistry.getInstrumentation().targetContext).hub::openDevtoolsSocket)
     private lateinit var host: WebHost
     private lateinit var tab: WebTab
@@ -80,7 +80,7 @@ class CdpInputDeviceTest {
         return e!!.ref
     }
 
-    /** 连接是异步建的:等一会儿;等不到就跳过需要会话的测试。 */
+    /** Connection是异步建的:等一会儿;等不到就Skipped需要会话的Test。 */
     private suspend fun requireSession(): CdpSession {
         val s = withTimeoutOrNull(10_000) {
             var s: CdpSession? = null
@@ -93,7 +93,7 @@ class CdpInputDeviceTest {
 
     private fun noSession() { devtools.provider = { null } }
 
-    /** 元素中心的 view 像素(页面 CSS 像素 × view 宽 ÷ 视口宽),给按坐标的落点用。 */
+    /** 元素Medium心的 view 像素(页面 CSS 像素 × view 宽 ÷ 视口宽),给按坐标的落点用。 */
     private suspend fun viewCenter(id: String, dx: Double = 0.0): WebPoint.Xy {
         val r = js("(function(){var b=document.getElementById('$id').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,innerWidth].join(',')})()")
             .trim('"').split(',').map(String::toDouble)
@@ -101,7 +101,7 @@ class CdpInputDeviceTest {
         return WebPoint.Xy(((r[0] + dx) * k).roundToInt(), (r[1] * k).roundToInt())
     }
 
-    /** 页面脚本没把滑块列成元素时按坐标。 */
+    /** 页面Script没把滑块列成元素时按坐标。 */
     private suspend fun knob(s: ScreenSnapshot): WebPoint =
         s.elements.firstOrNull { it.resourceId == "#knob" }?.let { WebPoint.Ref(it.ref, s.snapshotId) } ?: viewCenter("knob")
 
@@ -115,7 +115,7 @@ class CdpInputDeviceTest {
         assertTrue("$r", r is ActionResult.Ok && r.changed == true)
         assertEquals("1", js("window.clicks"))
         assertEquals("true", js("window.lastTrusted"))
-        assertEquals("\"mouse\"", js("window.lastPointer"))
+        assertEquals("\"mouse\" ", js("window.lastPointer"))
         // 按坐标点也一样
         assertTrue(screen.tapXY(viewCenter("btn").x, viewCenter("btn").y) is ActionResult.Ok)
         assertEquals("2", js("window.clicks"))
@@ -127,7 +127,7 @@ class CdpInputDeviceTest {
         val s = screen.snapshot()
         val r = screen.hover(WebPoint.Ref(s.ref("#menu"), s.snapshotId))
         assertTrue("$r", r is ActionResult.Ok)
-        assertEquals("\"block\"", js("getComputedStyle(document.querySelector('#menu .items')).display"))
+        assertEquals("\"block\" ", js("getComputedStyle(document.querySelector('#menu .items')).display"))
         val s2 = screen.snapshot()
         assertTrue(screen.tapRef(s2.ref("#item"), s2.snapshotId) is ActionResult.Ok)
         assertEquals("1", js("window.itemClicks"))
@@ -137,15 +137,15 @@ class CdpInputDeviceTest {
     fun selectPicksTheOptionWithTrustedChange() = runBlocking<Unit> {
         requireSession()
         val s = screen.snapshot()
-        val r = screen.selectOption(s.ref("#city"), s.snapshotId, "上海")
+        val r = screen.selectOption(s.ref("#city"), s.snapshotId, "Up海")
         assertTrue("$r", r is ActionResult.Ok)
         assertEquals(Verification.MATCH, (r as ActionResult.Ok).verification)
-        assertEquals("\"sh\"", js("document.getElementById('city').value"))
-        assertEquals("\"sh:true\"", js("window.change"))
+        assertEquals("\"sh\" ", js("document.getElementById('city').value"))
+        assertEquals("\"sh:true\" ", js("window.change"))
         val s2 = screen.snapshot()
         val missing = screen.selectOption(s2.ref("#city"), s2.snapshotId, "广州")
         assertEquals("no_such_option", (missing as ActionResult.Failed).reason)
-        assertTrue(missing.hint!!, missing.hint!!.contains("北京"))
+        assertTrue(missing.hint!!, missing.hint!!.contains("Beijing"))
         assertEquals("not_a_select", (screen.selectOption(s2.ref("#btn"), s2.snapshotId, "x") as ActionResult.Failed).reason)
     }
 
@@ -153,12 +153,12 @@ class CdpInputDeviceTest {
     fun typingAndKeyCombos() = runBlocking<Unit> {
         requireSession()
         val s = screen.snapshot()
-        val r = screen.typeText(s.ref("#text"), s.snapshotId, "hello 你好")
+        val r = screen.typeText(s.ref("#text"), s.snapshotId, "hello YouOK")
         assertEquals(Verification.MATCH, (r as ActionResult.Ok).verification)
-        assertEquals("\"hello 你好\"", js("document.getElementById('text').value"))
+        assertEquals("\"hello YouOK\" ", js("document.getElementById('text').value"))
         assertTrue(screen.pressCombo(CdpKeys.parseCombo("Control+A")!!) is ActionResult.Ok)
         assertTrue(screen.pressCombo(CdpKeys.parseCombo("Backspace")!!) is ActionResult.Ok)
-        assertEquals("\"\"", js("document.getElementById('text').value"))
+        assertEquals("\"\" ", js("document.getElementById('text').value"))
         assertTrue(js("window.keys.join('|')"), js("window.keys.join('|')").contains("Control+a:true"))
         assertTrue(screen.pressKey(android.view.KeyEvent.KEYCODE_ENTER) is ActionResult.Ok)
         assertTrue(js("window.keys.join('|')").contains("Enter:true"))
@@ -175,7 +175,7 @@ class CdpInputDeviceTest {
         assertTrue(js("window.dragX"), js("window.dragX").toDouble() > 150)
     }
 
-    // ---------- 没有会话:老路 ----------
+    // ---------- None会话:老路 ----------
 
     @Test
     fun withoutSessionTapsAreFingerTouches() = runBlocking<Unit> {
@@ -184,7 +184,7 @@ class CdpInputDeviceTest {
         assertTrue(screen.tapRef(s.ref("#btn"), s.snapshotId) is ActionResult.Ok)
         assertEquals("1", js("window.clicks"))
         assertEquals("true", js("window.lastTrusted"))
-        assertEquals("\"touch\"", js("window.lastPointer"))
+        assertEquals("\"touch\" ", js("window.lastPointer"))
     }
 
     @Test
@@ -193,19 +193,19 @@ class CdpInputDeviceTest {
         val s = screen.snapshot()
         assertEquals(DEVTOOLS_UNAVAILABLE, (screen.hover(WebPoint.Ref(s.ref("#menu"), s.snapshotId)) as ActionResult.Failed).reason)
         assertEquals(DEVTOOLS_UNAVAILABLE, (screen.drag(knob(s), viewCenter("knob", 200.0), 5) as ActionResult.Failed).reason)
-        assertEquals(DEVTOOLS_UNAVAILABLE, (screen.selectOption(s.ref("#city"), s.snapshotId, "上海") as ActionResult.Failed).reason)
-        assertEquals("\"\"", js("document.getElementById('city').value"))
+        assertEquals(DEVTOOLS_UNAVAILABLE, (screen.selectOption(s.ref("#city"), s.snapshotId, "Up海") as ActionResult.Failed).reason)
+        assertEquals("\"\" ", js("document.getElementById('city').value"))
     }
 
     @Test
     fun withoutSessionTypingAndCombosUseNativeKeys() = runBlocking<Unit> {
         noSession()
         val s = screen.snapshot()
-        val r = screen.typeText(s.ref("#text"), s.snapshotId, "hello 你好")
+        val r = screen.typeText(s.ref("#text"), s.snapshotId, "hello YouOK")
         assertEquals(Verification.MATCH, (r as ActionResult.Ok).verification)
         assertTrue(screen.pressCombo(CdpKeys.parseCombo("Control+A")!!) is ActionResult.Ok)
         assertTrue(screen.pressCombo(CdpKeys.parseCombo("Backspace")!!) is ActionResult.Ok)
-        assertEquals("\"\"", js("document.getElementById('text').value"))
+        assertEquals("\"\" ", js("document.getElementById('text').value"))
         assertTrue(js("window.keys.join('|')"), js("window.keys.join('|')").contains("Control+a:true"))
     }
 }

@@ -20,8 +20,8 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.action
 import com.wangzan101.vexia_zovex.core.screen.uistate.session
 
 /**
- * 打开链接或设置页;只在提速开关 deepLinks 打开时提供。不可逆判定里它只是打开页面;
- * 落到付款页时让模型交给用户,页面上的操作照常过关卡。
+ * Open linkorSettings页;只在提速开关 deepLinks Open时提供。不可逆判定里它只是Open页面;
+ * 落到Pay页时让Model交给User,页面Up的Actions照常过关卡。
  */
 internal object OpenLink : PhoneTool {
     override val verb = Verb.OpenLink
@@ -48,7 +48,7 @@ internal object OpenLink : PhoneTool {
         if (action == null && !ctx.linkListed(uri, pkg)) {
             return fail("invalid_link", Feedback["link_not_listed"])
         }
-        // 换了页面,之前被拒的付款申报就不是这次的了
+        // Use了页面,之前被拒的Pay申报就不是这次的了
         ctx.refusedPay = null
         val r = ctx.action(ctx.phone.screen.openLink(action, uri, pkg))
         if (r.content["ok"] != JsonPrimitive(true)) return r

@@ -16,11 +16,11 @@ import com.wangzan101.vexia_zovex.settings.DecisionSettings
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** 把人设电话的预备台词接到这台手机的模型上。 */
+/** 把人设Phone的预备台词接到This phone的ModelUp。 */
 internal object PersonaCalls {
     /**
-     * 外拨带任务的标准通话用的计划器:写台词用电话的思考模型(档位同电话),选句用决策服务。
-     * 决策服务没配或思考模型建不出来时为 null,电话照常现想。
+     * 外拨带任务的Standard通话用的计划器:写台词用Phone的思考Model(档位同Phone),选句用决策Server。
+     * 决策Server没配or思考Model建不出来时为 null,Phone照常现Think。
      */
     fun planner(context: Context, cfg: CallPersonaConfig, brief: CallTaskBrief): CallPlanner? {
         val app = context.applicationContext
@@ -32,7 +32,7 @@ internal object PersonaCalls {
             commonAsks = brief.sceneKind?.let(CallScenes::commonAsksZh),
             chat = { system, user ->
                 model.complete(system, listOf(Message(Role.User, listOf(Part.Text(user)), Author.User)), emptyList())
-                    .parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
+                    .parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
             },
             decide = { state, intro, options ->
                 val choice = decision.choose(buildJsonObject { state.forEach { (k, v) -> put(k, v) } }, intro, options, null)

@@ -41,7 +41,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.wangzan101.vexia_zovex.memory.ui.Row
 
-/** 文件库顶栏:和其它页面一样,左边返回、标题居中、右边「多选」。 */
+/** Files库顶栏:和其它页面一样,Left边Back", "Title居Medium", "Right边「Select」。 */
 @Composable
 internal fun LibraryTopBar(canSelect: Boolean, working: Boolean, onBack: () -> Unit, onSelect: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -68,7 +68,7 @@ internal fun LibraryTopBar(canSelect: Boolean, working: Boolean, onBack: () -> U
     }
 }
 
-/** 多选顶栏:左边取消、中间已选数量、右边全选 / 取消全选。 */
+/** Select顶栏:Left边Cancel", "Medium间已选数量", "Right边Select all / Clear selection。 */
 @Composable
 internal fun LibrarySelectionTopBar(
     count: Int,
@@ -111,7 +111,7 @@ internal fun LibrarySelectionTopBar(
     }
 }
 
-/** 整列可点,长标题只省略文字,保留下拉箭头。 */
+/** 整列可点,长Title只省略Text,保留Down拉Arrow。 */
 @Composable
 internal fun LibraryFilter(
     label: String,
@@ -160,7 +160,7 @@ internal fun LibraryFilter(
     }
 }
 
-/** 筛选菜单里的一行:选中时浅强调底、文字强调色、右端一个勾。 */
+/** 筛选Menu里的一行:选Medium时浅强调底", "TextAccent color", "Right端一个勾。 */
 @Composable
 internal fun FilterMenuItem(label: String, selected: Boolean, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -189,7 +189,7 @@ internal fun LibraryDayHeader(label: String) {
     )
 }
 
-/** 日期分组标题,按系统语言显示月日。 */
+/** Date分组Title,按系统LanguageShow月日。 */
 @Composable
 internal fun dayLabel(at: Long?): String {
     if (at == null) return stringResource(R.string.file_library_unknown_time)
@@ -201,8 +201,8 @@ internal fun dayLabel(at: Long?): String {
 }
 
 /**
- * 文件行:左边类型块(多选时换成勾选框),中间名称、类型/大小/来源、会话,
- * 右边「…」更多操作(多选时是「预览」)。长按进入多选。
+ * Files行:Left边类型块(Select时Use成勾选框),Medium间Name", "类型/LargeSmall/Source", "会话,
+ * Right边「…」MoreActions(Select时是「Preview」)。Long-pressing进入Select。
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -213,7 +213,7 @@ internal fun LibraryFileRow(
     selecting: Boolean,
     working: Boolean,
     conversationLabel: String,
-    /** 这个文件至少有一个来源对话已经归档:会话名旁边标出来。 */
+    /** 这个Files至少有一个SourceConversations已经Archive:会话名旁边标出来。 */
     fromArchived: Boolean,
     sourceLabel: String,
     divider: Boolean,
@@ -305,7 +305,7 @@ internal fun LibraryFileRow(
     }
 }
 
-/** 文件来自已归档的对话:会话名旁边的小标签,和侧栏里的归档图标一个意思。 */
+/** FilesFromArchived的Conversations:会话名旁边的Small标签,和Sidebar里的Archive图标一个意思。 */
 @Composable
 private fun ArchivedTag() {
     val c = VexiaZovexTheme.colors
@@ -320,7 +320,7 @@ private fun ArchivedTag() {
     }
 }
 
-/** 文件类型块:上面一个图形,下面扩展名。 */
+/** Files类型块:Up面一个图形,Down面Extensions名。 */
 @Composable
 internal fun FileTypeTile(name: String) {
     val c = VexiaZovexTheme.colors
@@ -339,9 +339,9 @@ internal fun FileTypeTile(name: String) {
     }
 }
 
-/** 文件块的图形和扩展名;图片、代码、文档各一种图形。 */
+/** Files块的图形和Extensions名;Images", "代码", "文档各一种图形。 */
 internal fun fileBadge(name: String): Pair<ImageVector, String> {
-    val ext = name.substringAfterLast('.', "").uppercase(Locale.ROOT)
+    val ext = name.substringAfterLast('.', " ").uppercase(Locale.ROOT)
     val icon = if (LibraryFileType.of(name) == LibraryFileType.Image) VexiaZovexIcons.Photo else when (ext) {
         "HTML", "HTM", "CSS", "JS", "JSX", "TS", "TSX", "JSON", "KT", "KTS", "JAVA", "PY", "SH",
         "XML", "YAML", "YML", "TOML", "GO", "RS", "RB", "C", "CPP", "H" -> VexiaZovexIcons.Code
@@ -350,7 +350,7 @@ internal fun fileBadge(name: String): Pair<ImageVector, String> {
     return icon to ext.take(4).ifBlank { "FILE" }
 }
 
-/** 多选底部操作条:次按钮分享,主按钮把所选加入待发栏;进行中显示进度。 */
+/** Select底部Actions条:次按钮Share,主按钮把所选Add to draft;RunningShow进度。 */
 @Composable
 internal fun LibraryBatchBar(
     count: Int,

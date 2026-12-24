@@ -11,15 +11,15 @@ import com.wangzan101.vexia_zovex.core.model.ToolSpec
 import kotlinx.coroutines.CancellationException
 
 /**
- * 按顺序排好的一串模型(主的在前,后面是备援;只有一个也行),给前台(聊天和通话)用:它们不经过 [ModelCaller],
- * 也不像 [GroupPool] 那样有模型组和健康记录。和任务主循环一样处理失败:一时的故障(限流、5xx、网络、流断、流里坏帧)
- * 先在同一个模型上按 [retry] 重试(等多久、限流冷却都走 [ModelRetry],和 [ModelCaller] 同一份),
- * 放弃之后错误可转移的换下一个([FailoverPolicy.canFailover],组里没人可用也换)。每次调用都从主模型问起,
- * 主模型还在限流冷却、要等的超过换模型的门槛,而后面有不用等这么久的模型时,先问后面的([ModelRetry.skipCooling]);
- * 后面的都没答出来,再回头等跳过的模型冷却完问它。
- * [RetryPolicy.taskWaitBudgetMs] 管的是一次调用里花在等重试上的总时间。
+ * 按顺序排OK一串Model(主的在前,后面是备援;只有一个也行),给前台(Chat和通话)用:它们不经过 [ModelCaller],
+ * 也不像 [GroupPool] 那样有Model groups和健康Records。和任务主循环一样处理Error:一时的故障(限流", "5xx", "网络", "流断", "流里坏帧)
+ * 先在同一个ModelUp按 [retry] Retry(等多久", "限流冷却都走 [ModelRetry],和 [ModelCaller] 同一份),
+ * Discard之后错误可转移的UseNext match([FailoverPolicy.canFailover],组里没人Ready也Use)。每次Calls都从Main model问起,
+ * Main model还在限流冷却", "要等的超过Change model的门槛,而后面有None等这么久的Model时,先问后面的([ModelRetry.skipCooling]);
+ * 后面的都没答出来,再回头等Skipped的Model冷却完问它。
+ * [RetryPolicy.taskWaitBudgetMs] 管的是一次Calls里花在等RetryUp的总Time。
  *
- * 换模型时去掉别家模型的思考内容和工具调用私有字段([stripForeignPrivate]);流式里已经吐过字,重试或换模型前先用 onText("") 清空。
+ * Change model时去掉别家Model的思考Content和Tool calling私有字段([stripForeignPrivate]);流式里已经吐过字,RetryorChange model前先用 onText(" ") Clear。
  */
 class RetryingChatModel(
     private val models: List<ChatModel>,
@@ -47,10 +47,10 @@ class RetryingChatModel(
 
     private suspend fun attempt(system: String, messages: List<Message>, tools: List<ToolSpec>, onText: ((String) -> Unit)?): ModelReply {
         var waited = 0L
-        // 在第 index 个模型上按 [ModelRetry] 重试;放弃时抛出它最后的错误
+        // 在第 index 个ModelUp按 [ModelRetry] Retry;Discard时抛出它Last的错误
         suspend fun ask(index: Int): ModelReply {
             val model = models[index]
-            // 主模型看原样的上文;换到备援时它读不懂别家的私有字段,原样发过去常被直接拒绝
+            // Main model看原样的Up文;Use到备援时它读不懂别家的私有字段,原样发过去常被直接Refuse
             val view = if (index == 0) messages else stripForeignPrivate(messages)
             val again = ModelRetry(retry, hasNext = index < models.lastIndex)
             while (true) {
@@ -60,7 +60,7 @@ class RetryingChatModel(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    onText?.invoke("")
+                    onText?.invoke(" ")
                     val wait = (e as? ModelError)?.let { again.waitAfter(it, model.name, waited) } ?: throw e
                     waited += wait
                     again.pause(e as ModelError, wait)
@@ -70,7 +70,7 @@ class RetryingChatModel(
         var last: Throwable? = null
         val skipped = ArrayList<Int>()
         for (index in models.indices) {
-            // 这个模型还在限流冷却、要等的超过换模型的门槛,后面有不用等这么久的:先问后面的
+            // 这个Model还在限流冷却", "要等的超过Change model的门槛,后面有None等这么久的:先问后面的
             if (ModelRetry.skipCooling(models[index].name, models.drop(index + 1).map { it.name })) {
                 skipped += index
                 continue
@@ -84,7 +84,7 @@ class RetryingChatModel(
                 if (index == models.lastIndex || !canFailover(e)) break
             }
         }
-        // 后面的都没答出来:回头等跳过的模型冷却完再问,和没跳过时一样每个模型都问到
+        // 后面的都没答出来:回头等Skipped的Model冷却完再问,和没Skipped时一样每个Model都问到
         for (index in skipped) {
             try {
                 return ask(index)
@@ -104,7 +104,7 @@ class RetryingChatModel(
         } else {
             model.complete(system, view, tools).also { r ->
                 if (onText != null) {
-                    r.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
+                    r.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }
                         .takeIf { it.isNotEmpty() }?.let(onText)
                 }
             }

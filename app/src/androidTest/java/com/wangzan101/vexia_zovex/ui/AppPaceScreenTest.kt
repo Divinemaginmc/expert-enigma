@@ -54,17 +54,17 @@ class AppPaceScreenTest {
         }
     }
 
-    /** 页顶是所有 App 的全局三档,点了回调新值;下面才是按应用设置。 */
+    /** 页顶是All apps 的全局三档,点了回调NewValue;Down面才是Per-app pace。 */
     @Test
     fun globalPaceIsOneChoiceOfThreeOnTop() {
         show(testFlags()) { emptyList() }
-        compose.onNodeWithText("所有 App").assertIsDisplayed()
+        compose.onNodeWithText("All apps").assertIsDisplayed()
         compose.onNodeWithTag("pace-global-human").performClick()
         compose.onNodeWithTag("pace-global-fast").performClick()
         assertEquals(listOf(OperatingPace.HUMAN, OperatingPace.FAST), globalPicked)
     }
 
-    /** 读到之前显示「正在读取」;读到后手机上装着的 App 全列出来,没装的(表里有)不列。 */
+    /** 读到之前Show「Loading」;读到后PhoneUp装着的 App 全列出来,没装的(表里有)不列。 */
     @Test
     fun listsInstalledAppsOnly() {
         val flags = testFlags(mapOf("com.example.alpha" to OperatingPace.HUMAN, "com.example.gone" to OperatingPace.HUMAN))
@@ -74,13 +74,13 @@ class AppPaceScreenTest {
 
         gate.complete(listOf("com.example.alpha" to "AlphaApp", "com.example.zeta" to "ZetaApp"))
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("app-pace-row-com.example.zeta").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("单独设置 · 1").assertIsDisplayed()
+        compose.onNodeWithText("Set per app · 1").assertIsDisplayed()
         compose.onNodeWithTag("app-pace-row-com.example.alpha").assertIsDisplayed()
-        compose.onNodeWithText("其他 App · 跟随全局（快）").assertIsDisplayed()
+        compose.onNodeWithText("Other App · Follow global（Fast）").assertIsDisplayed()
         compose.onNodeWithTag("app-pace-row-com.example.gone").assertDoesNotExist()
     }
 
-    /** 点一行四选一:选了档位就存;选「跟随全局」就从表里去掉。 */
+    /** 点一行四选一:选了档位就存;选「Follow global」就从表里去掉。 */
     @Test
     fun pickingAPaceSavesAndFollowGlobalRemoves() {
         val flags = testFlags(emptyMap())
@@ -96,7 +96,7 @@ class AppPaceScreenTest {
         compose.waitUntil(5_000) { flags.appPaceOverrides().isEmpty() }
     }
 
-    /** 搜索按名字筛。 */
+    /** Search按Name筛。 */
     @Test
     fun searchFiltersByName() {
         val flags = testFlags(emptyMap())

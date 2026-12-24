@@ -40,7 +40,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexSize
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 「求 Star」弹窗:升级后第一次打开时弹出,介绍 Vexia Zovex 能做什么、请用户去 GitHub 点 Star。 */
+/** 「求 Star」弹窗:升级后第一次Open时弹出,介绍 Vexia Zovex What it can do", "请UserStar on GitHub。 */
 @Composable
 internal fun StarPromptDialog(
     onGoGitHub: () -> Unit,
@@ -58,7 +58,7 @@ internal fun StarPromptDialog(
                 Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // 原 logo:这是品牌时刻,不跟用户换过的图(和关于页一致)
+                // 原 logo:这是品牌时刻,不跟UserUse过的图(和关于页一致)
                 Image(
                     painterResource(R.drawable.vexia_zovex_launcher_art), contentDescription = null,
                     Modifier.size(60.dp).clip(RoundedCornerShape(17.dp)),
@@ -88,7 +88,7 @@ internal fun StarPromptDialog(
     }
 }
 
-/** 主按钮:去 GitHub。点开网页后弹窗不关,等用户回来点「已经点 Star」或「稍后再说」。 */
+/** 主按钮:去 GitHub。点开Web后弹窗不关,等User回来点「已经点 Star」or「Not now」。 */
 @Composable
 private fun GithubStarButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
@@ -108,7 +108,7 @@ private fun GithubStarButton(text: String, onClick: () -> Unit, modifier: Modifi
     }
 }
 
-/** 能力卡:一句话引出,下面 6 个能力图标。 */
+/** Capabilities卡:一句话引出,Down面 6 个Capabilities图标。 */
 @Composable
 private fun FeatureCard() {
     val c = VexiaZovexTheme.colors

@@ -33,7 +33,7 @@ import com.wangzan101.vexia_zovex.ui.theme.LogoImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Vexia Zovex 的标志:圆角方块里的图标画。圆角默认按边长的 0.28(36dp 约 10,76dp 约 22)。用户换过 logo 就画用户的图。 */
+/** Vexia Zovex 的标志:圆角方块里的图标画。圆角Default按边长的 0.28(36dp 约 10,76dp 约 22)。UserUse过 logo 就画User的图。 */
 @Composable
 fun VexiaZovexLogo(size: Dp, modifier: Modifier = Modifier, corner: Dp = size * 0.28f, shape: Shape = RoundedCornerShape(corner)) {
     Image(
@@ -43,7 +43,7 @@ fun VexiaZovexLogo(size: Dp, modifier: Modifier = Modifier, corner: Dp = size * 
     )
 }
 
-/** 此刻的 logo:用户在设置里换过就是那张图,否则是原 logo。换图或恢复默认时当场跟着变。关于页不用它,始终原 logo。 */
+/** 此刻的 logo:User在Settings里Use过就是那张图,否则是原 logo。Use图orUse default时当场跟着变。关于页None它,始终原 logo。 */
 @Composable
 fun rememberVexiaZovexLogoPainter(): Painter {
     val context = LocalContext.current
@@ -58,8 +58,8 @@ fun rememberVexiaZovexLogoPainter(): Painter {
 }
 
 /**
- * 超椭圆(|x|^5 + |y|^5 = 1):曲率连续变化,角比普通圆角饱满、边更挺,和系统图标一个语言。
- * 侧栏刊头的 logo 用它;用户换成自己的图也裁成这个形状。
+ * 超椭圆(|x|^5 + |y|^5 = 1):曲率连续变化,角比普通圆角饱满", "边更挺,和系统图标一个Language。
+ * Sidebar刊头的 logo 用它;UserUse成自己的图也裁成这个形状。
  */
 object SquircleShape : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {

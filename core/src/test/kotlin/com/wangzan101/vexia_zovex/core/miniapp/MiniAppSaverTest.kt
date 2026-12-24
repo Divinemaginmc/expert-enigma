@@ -24,19 +24,19 @@ import org.junit.rules.TemporaryFolder
 import java.time.ZoneOffset
 import kotlin.random.Random
 
-/** 保存流程（设计稿 §11.1、§11.3）：检查 → 算迁移 → 会丢数据先问 → 试跑 → 建或存新版本。用真的存储，只假试跑。 */
+/** Save流程（设计稿 §11.1", "§11.3）：检查 → 算迁移 → 会丢Data先问 → 试跑 → 建or存NewVersions。用真的存储，只假试跑。 */
 class MiniAppSaverTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private val store by lazy { MiniAppStore(tmp.root.resolve("miniapps"), JdbcOpener, { 1_800_000_000_000L }, Random(7)) }
 
-    /** 假试跑：记下每次收到的清单和文件，返回 [errors]。 */
+    /** 假试跑：Remember每次收到的清单和Files，Back [errors]。 */
     private var errors = emptyList<String>()
     private val probed = mutableListOf<Pair<MiniAppManifest, Map<String, ByteArray>>>()
-    /** 不为 null 时试跑停在这里，等测试放行（模拟试跑的那几秒）。 */
+    /** 不为 null 时试跑停在这里，等Test放行（模拟试跑的那几秒）。 */
     private var gate: CompletableDeferred<Unit>? = null
 
-    /** 换了当前版本的小应用 id，按先后；[changeFails] 时回调记下后抛出。 */
+    /** Use了CurrentVersions的Mini apps id，按先后；[changeFails] 时回调Remember后抛出。 */
     private val changed = mutableListOf<String>()
     private var changeFails = false
     private val saver by lazy {
@@ -92,7 +92,7 @@ class MiniAppSaverTest {
         assertArrayEquals(LEDGER_HTML.toByteArray(), store.read(out.entry.id, "ui/index.html"))
         assertEquals(parseManifest(LEDGER_JSON).getOrThrow(), store.manifest(out.entry.id))
         assertEquals("first", store.versions(out.entry.id).single().note)
-        // 试跑在建之前、拿到的是整套新文件
+        // 试跑在建之前", "拿到的是整套NewFiles
         val (m, files) = probed.single()
         assertEquals("账本", m.name)
         assertEquals(setOf("ui/index.html"), files.keys)
@@ -100,7 +100,7 @@ class MiniAppSaverTest {
 
     @Test fun uiOnlySaveKeepsTheNameAssignedAtRollback() = runTest {
         val app = create()
-        val rename = ops("""[{"op":"replace","path":"/name","value":"家用账本"}]""")
+        val rename = ops(" ""[{"op":"replace","path":"/name","value":"家用账本"}]" "")
         assertTrue(saver.save(editReq(app.id, 1, patch = rename)) is SaveOutcome.Saved)
         val other = create()
         assertEquals(RollbackResult.Done, store.rollback(app.id, 1, useSnapshot = false))
@@ -122,9 +122,9 @@ class MiniAppSaverTest {
                 on = FeedOn(notification = notification.copy(match = notification.match + suffix)),
                 fill = mapOf("category" to JsonPrimitive("餐饮")),
             )
-            // 直接建存储条目表示旧版已装好的来源，再走真正的「只改界面」保存入口
+            // 直接建存储条目表示旧版已装OKSource，再走真正的「只Change界面」Save入口
             val e = store.create(manifest.copy(feeds = listOf(feed)), mapOf(manifest.ui to LEDGER_HTML.toByteArray()), AppOrigin.Own, null)
-            val saved = saver.save(editReq(e.id, 1, files = listOf(ui.copy(content = "<p>新版账本</p>"))))
+            val saved = saver.save(editReq(e.id, 1, files = listOf(ui.copy(content = "<p>New版账本</p>"))))
             assertTrue("optional=$optional: $saved", saved is SaveOutcome.Saved)
 
             val current = store.manifest(e.id)
@@ -133,7 +133,7 @@ class MiniAppSaverTest {
             assertTrue(hit.complete)
             val result = store.engine(e.id, ZoneOffset.UTC).run(hit.feed.then, hit.params, "feed:${hit.feed.id}")
             if (optional) {
-                assertEquals(ActionResult.Rejected("bad_params", "category: expected one of 吃饭, 交通, 购物, 其他"), result)
+                assertEquals(ActionResult.Rejected("bad_params", "category: expected one of 吃饭, 交通, 购物, Other"), result)
             } else {
                 assertTrue(result.toString(), result is ActionResult.Wrote)
                 assertEquals("吃饭", store.db(e.id).query("SELECT category FROM entries").rows.single().single())
@@ -142,7 +142,7 @@ class MiniAppSaverTest {
     }
 
     @Test fun createRequiresFullManifest() = runTest {
-        val out = saver.save(createReq(manifest = null, patch = ops("""[{ "op": "replace", "path": "/name", "value": "x" }]""")))
+        val out = saver.save(createReq(manifest = null, patch = ops(" ""[{ "op": "replace", "path": "/name", "value": "x" }]" "")))
         assertTrue(out.toString(), out is SaveOutcome.Invalid)
         assertTrue(store.list().isEmpty())
         assertTrue(probed.isEmpty())
@@ -174,7 +174,7 @@ class MiniAppSaverTest {
         val v2 = saver.save(editReq(e.id, 1, files = listOf(FileChange("ui/extra.js", content = "1")))) as SaveOutcome.Saved
         assertEquals(2, v2.entry.version)
         assertEquals(SaveOutcome.Conflict(2), saver.save(editReq(e.id, 1, files = listOf(FileChange("ui/extra.js", content = "2")))))
-        // 没给 baseVersion 也当对不上：让模型先 open 看当前版本
+        // 没给 baseVersion 也当对不Up：让Model先 open 看CurrentVersions
         assertEquals(SaveOutcome.Conflict(2), saver.save(editReq(e.id, null, files = listOf(FileChange("ui/extra.js", content = "2")))))
         assertEquals(2, store.entry(e.id)!!.version)
         assertTrue(probed.size == 1)
@@ -183,10 +183,10 @@ class MiniAppSaverTest {
     @Test fun destructiveNeedsConfirm() = runTest {
         val e = create()
         addRow(e.id, "午饭")
-        val drop = ops("""[{ "op": "remove", "path": "/tables/entries/columns/note" }]""")
+        val drop = ops(" ""[{ "op": "remove", "path": "/tables/entries/columns/note" }]" "")
         val ask = saver.save(editReq(e.id, 1, patch = drop))
         assertEquals(SaveOutcome.NeedsConfirm(listOf(Destructive("entries.note", 1))), ask)
-        // 没问过用户之前不试跑、不动库
+        // 没问过User之前不试跑", "不动库
         assertTrue(probed.isEmpty())
         assertEquals(1, store.entry(e.id)!!.version)
         assertTrue("note" in columns(e.id))
@@ -202,7 +202,7 @@ class MiniAppSaverTest {
     @Test fun renameByPatchKeepsData() = runTest {
         val e = create()
         addRow(e.id, "午饭")
-        val move = ops("""[{ "op": "move", "from": "/tables/entries/columns/note", "path": "/tables/entries/columns/memo" }]""")
+        val move = ops(" ""[{ "op": "move", "from": "/tables/entries/columns/note", "path": "/tables/entries/columns/memo" }]" "")
         val saved = saver.save(editReq(e.id, 1, patch = move)) as SaveOutcome.Saved
         assertEquals(listOf("rebuild table entries (rename note→memo)"), saved.steps)
         assertEquals(listOf(listOf("午饭")), store.db(e.id).query("SELECT memo FROM entries").rows)
@@ -210,10 +210,10 @@ class MiniAppSaverTest {
 
     @Test fun addingTablesAndColumnsMigratesWithoutConfirm() = runTest {
         val e = create()
-        val add = ops("""[
+        val add = ops(" ""[
             { "op": "add", "path": "/tables/entries/columns/budget", "value": { "type": "money" } },
             { "op": "add", "path": "/tables/shops", "value": { "columns": { "name": { "type": "text" } } } }
-        ]""")
+        ]" "")
         val saved = saver.save(editReq(e.id, 1, patch = add)) as SaveOutcome.Saved
         assertEquals(listOf("add column entries.budget", "add table shops"), saved.steps)
         assertTrue("budget" in columns(e.id))
@@ -226,16 +226,16 @@ class MiniAppSaverTest {
         assertEquals(emptyList<String>(), saved.steps)
         assertEquals(store.manifest(e.id, 1), store.manifest(e.id, 2))
         assertTrue(store.read(e.id, "ui/index.html")!!.decodeToString().contains("<vexia_zovex-stat>"))
-        // 试跑拿到的是改完的整套文件
+        // 试跑拿到的是Change完的整套Files
         assertTrue(probed.single().second.getValue("ui/index.html").decodeToString().contains("<vexia_zovex-stat>"))
     }
 
     @Test fun fullManifestReplacesOnEdit() = runTest {
         val e = create()
-        val renamed = JsonObject(ledger + ("name" to Json.parseToJsonElement("\"小账本\"")))
+        val renamed = JsonObject(ledger + ("name" to Json.parseToJsonElement("\"Small账本\" ")))
         val saved = saver.save(editReq(e.id, 1, manifest = renamed)) as SaveOutcome.Saved
-        assertEquals("小账本", saved.entry.name)
-        assertEquals("小账本", store.manifest(e.id).name)
+        assertEquals("Small账本", saved.entry.name)
+        assertEquals("Small账本", store.manifest(e.id).name)
     }
 
     @Test fun probeErrorsBlockSave() = runTest {
@@ -246,22 +246,22 @@ class MiniAppSaverTest {
         assertEquals(1, store.entry(e.id)!!.version)
         assertEquals(listOf(1), store.versions(e.id).map { it.version })
         assertEquals(null, store.read(e.id, "ui/extra.js"))
-        // 新建时同样不生成
+        // New时同样不Generate
         assertTrue(saver.save(createReq()) is SaveOutcome.ProbeFailed)
         assertEquals(listOf(e.id), store.list().map { it.id })
     }
 
     @Test fun checkIssuesComeBackVerbatim() = runTest {
         val e = create()
-        val badTable = ops("""[{ "op": "replace", "path": "/actions/add/table", "value": "entry" }]""")
-        assertEquals(SaveOutcome.Invalid(listOf("actions.add.table: no table \"entry\"")), saver.save(editReq(e.id, 1, patch = badTable)))
+        val badTable = ops(" ""[{ "op": "replace", "path": "/actions/add/table", "value": "entry" }]" "")
+        assertEquals(SaveOutcome.Invalid(listOf("actions.add.table: no table \"entry\" ")), saver.save(editReq(e.id, 1, patch = badTable)))
         // 删掉界面入口：ManifestCheck 的原话
         val noUi = saver.save(editReq(e.id, 1, files = listOf(FileChange("ui/index.html", delete = true))))
         assertEquals(SaveOutcome.Invalid(listOf("ui: missing ui/index.html")), noUi)
-        // 补丁失败：PackagePatch 的原话
+        // 补丁Error：PackagePatch 的原话
         val miss = FileChange("ui/index.html", edits = listOf(FileEdit("<nope>", "x")))
         assertEquals(SaveOutcome.Invalid(listOf("ui/index.html edits[0]: found 0, expected 1")), saver.save(editReq(e.id, 1, files = listOf(miss))))
-        val badOp = ops("""[{ "op": "remove", "path": "/tables/nope" }]""")
+        val badOp = ops(" ""[{ "op": "remove", "path": "/tables/nope" }]" "")
         assertEquals(SaveOutcome.Invalid(listOf("ops[0]: path /tables/nope not found")), saver.save(editReq(e.id, 1, patch = badOp)))
         assertTrue(probed.isEmpty())
         assertEquals(1, store.entry(e.id)!!.version)
@@ -290,7 +290,7 @@ class MiniAppSaverTest {
 
     @Test fun unknownIdIsInvalid() = runTest {
         val out = saver.save(editReq("nope-0000", 1, files = listOf(ui))) as SaveOutcome.Invalid
-        assertEquals(listOf("id: no mini app \"nope-0000\""), out.issues)
+        assertEquals(listOf("id: no mini app \"nope-0000\" "), out.issues)
     }
 
     @Test fun badPathIsInvalidBeforeProbe() = runTest {
@@ -302,11 +302,11 @@ class MiniAppSaverTest {
 
     @Test fun newVersionsAndRollbacksAreReportedOnce() = runTest {
         val e = create()
-        // 新建不算换版本：还没有开着的数据来源
+        // New不算UseVersions：None yet开着的Data source
         assertEquals(emptyList<String>(), changed)
         saver.save(editReq(e.id, 1, files = listOf(FileChange("ui/extra.js", content = "1")))) as SaveOutcome.Saved
         assertEquals(listOf("${e.id}@2"), changed)
-        // 没存成（对不上、试跑失败）不报
+        // 没存成（对不Up", "试跑Error）不报
         saver.save(editReq(e.id, 1, files = listOf(FileChange("ui/extra.js", content = "2"))))
         errors = listOf("boom")
         saver.save(editReq(e.id, 2, files = listOf(FileChange("ui/extra.js", content = "2"))))
@@ -332,7 +332,7 @@ class MiniAppSaverTest {
         gate = CompletableDeferred()
         val save = async { saver.save(editReq(e.id, 2, files = listOf(FileChange("ui/extra.js", content = "2")))) }
         runCurrent()
-        // 保存停在试跑里：回退要排在它后面，不能插进试跑和提交之间
+        // Save停在试跑里：回退要排在它后面，不能插进试跑和Submit之间
         val back = async { saver.rollback(e.id, 1, useSnapshot = false) }
         runCurrent()
         assertFalse(back.isCompleted)
@@ -344,7 +344,7 @@ class MiniAppSaverTest {
         assertEquals(listOf("${e.id}@2", "${e.id}@3", "${e.id}@1"), changed)
     }
 
-    // ---- 导入（设计稿 §12.2）----
+    // ---- Import（设计稿 §12.2）----
 
     private val ledgerManifest = parseManifest(LEDGER_JSON).getOrThrow()
 
@@ -355,11 +355,11 @@ class MiniAppSaverTest {
         assertTrue(out.created)
         assertEquals(AppOrigin.Imported, out.entry.origin)
         assertEquals(null, out.entry.conversationId)
-        // 二进制文件按字节原样存下（FileChange 只收文字，走它会把图标弄坏）
+        // 二进制Files按字节原样存Down（FileChange 只收Text，走它会把图标弄坏）
         assertArrayEquals(icon, store.read(out.entry.id, "icon.png"))
         assertArrayEquals(icon, store.read(out.entry.id, "ui/logo.png"))
         assertEquals("from a friend", store.versions(out.entry.id).single().note)
-        // 和新建一样先试跑
+        // 和New一样先试跑
         assertEquals(files.keys, probed.single().second.keys)
     }
 
@@ -367,14 +367,14 @@ class MiniAppSaverTest {
         // 清单检查：缺界面入口
         assertEquals(
             SaveOutcome.Invalid(listOf("ui: missing ui/index.html")),
-            saver.install(ledgerManifest, mapOf("ui/other.html" to "x".toByteArray()), AppOrigin.Imported, ""),
+            saver.install(ledgerManifest, mapOf("ui/other.html" to "x".toByteArray()), AppOrigin.Imported, " "),
         )
         // 路径检查
-        val bad = saver.install(ledgerManifest, mapOf("ui/index.html" to "x".toByteArray(), "../evil.js" to "x".toByteArray()), AppOrigin.Imported, "")
+        val bad = saver.install(ledgerManifest, mapOf("ui/index.html" to "x".toByteArray(), "../evil.js" to "x".toByteArray()), AppOrigin.Imported, " ")
         assertEquals(SaveOutcome.Invalid(listOf("files: bad path \"../evil.js\": must not contain ..")), bad)
-        // 试跑出错不建
+        // 试跑Error不建
         errors = listOf("boom")
-        assertEquals(SaveOutcome.ProbeFailed(listOf("boom")), saver.install(ledgerManifest, mapOf("ui/index.html" to "x".toByteArray()), AppOrigin.Directory, ""))
+        assertEquals(SaveOutcome.ProbeFailed(listOf("boom")), saver.install(ledgerManifest, mapOf("ui/index.html" to "x".toByteArray()), AppOrigin.Directory, " "))
         assertTrue(store.list().isEmpty())
     }
 }

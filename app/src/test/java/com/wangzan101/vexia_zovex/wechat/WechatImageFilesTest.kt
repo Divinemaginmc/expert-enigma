@@ -77,7 +77,7 @@ class WechatImageFilesTest {
     }
 
     @Test fun exportedImageMustStillMatchItsRecordedSizeAndDigest() = runBlocking {
-        val digest = MessageDigest.getInstance("SHA-256").digest(png).joinToString("") { "%02x".format(it) }
+        val digest = MessageDigest.getInstance("SHA-256").digest(png).joinToString(" ") { "%02x".format(it) }
         val image = Delivery.Image("result:1:image:0", "thread", "content://media/external/downloads/12", "shot.png", png.size.toLong(), digest)
         assertArrayEquals(png, readWechatExport(image) { ByteArrayInputStream(png) })
         for (changed in listOf(image.copy(size = image.size - 1), image.copy(size = image.size + 1), image.copy(sha256 = "0".repeat(64)))) {
@@ -87,7 +87,7 @@ class WechatImageFilesTest {
             assertTrue(runCatching { readWechatExport(image.copy(uri = uri)) { fail("Must reject before opening"); null } }.exceptionOrNull() is IOException)
         }
         assertTrue(runCatching { readWechatExport(image) { null } }.exceptionOrNull() is IOException)
-        // 放在对话里的文件(没存到手机)也能发;同一个提供方的别的目录不行
+        // 放在Conversations里的Files(Couldn\'t save to the phone)也能发;同一个提供方的别的Directory不行
         val kept = image.copy(uri = "content://pkg.attachfiles/kept/conv/abc/shot.png")
         assertArrayEquals(png, readWechatExport(kept, "pkg.attachfiles") { ByteArrayInputStream(png) })
         for (uri in listOf("content://pkg.attachfiles/viewing/shot.png", "content://pkg.attachfiles/kept/../viewing/shot.png")) {

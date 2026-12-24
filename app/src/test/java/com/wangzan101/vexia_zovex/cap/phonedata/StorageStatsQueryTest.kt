@@ -67,8 +67,8 @@ class StorageStatsQueryTest {
 
     private fun row(pkg: String, bytes: Long) = StorageRow(pkg, pkg, bytes, 0, 0)
 
-    // 没开「使用情况访问」:查 Vexia Zovex 自己(同 uid)照样成功,查别的应用被拒。不能返回只有 Vexia Zovex 一项的列表,
-    // 要在第一个被拒的应用上就抛出(工具据此补授权重试,仍不行报 permission_missing),也不再把余下几百个包挨个查一遍
+    // 没开「Use情况访问」:查 Vexia Zovex 自己(同 uid)照样OK,查别的Apply被拒。不能Back只有 Vexia Zovex 一项的列表,
+    // 要在第一个被拒的ApplyUp就抛出(Tools据此补GrantRetry,仍不行报 permission_missing),也不再把余Down几百个Package挨个查一遍
     @Test fun missingPermissionThrowsInsteadOfListingOnlyVexiaZovex() = runTest {
         val queried = mutableListOf<String>()
         val installed = listOf("com.wangzan101.vexia_zovex", "com.other.a", "com.other.b", "com.other.c")
@@ -83,7 +83,7 @@ class StorageStatsQueryTest {
         }
     }
 
-    // 有权限时按总量倒序取前几项;个别包的其它失败记下来,不影响其余
+    // 有Permissions时按总量倒序取前几项;个别Package的其它ErrorRemember来,不影响其余
     @Test fun ranksReadableAppsAndKeepsOtherFailures() = runTest {
         val out = storageReport(listOf("a", "b", "c", "d"), 2, { it }) { pkg ->
             when (pkg) {
@@ -96,7 +96,7 @@ class StorageStatsQueryTest {
         assertEquals(1, out["failed_packages"]!!.jsonPrimitive.int)
     }
 
-    // 任务取消了就不再往下查
+    // 任务Cancel了就不再往Down查
     @Test fun stopsQueryingOnceCancelled() {
         val job = Job()
         var queried = 0

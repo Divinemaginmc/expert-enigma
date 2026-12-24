@@ -10,7 +10,7 @@ import java.io.File
 import java.util.Locale
 
 /**
- * 小应用页面拿到的主题与文字、以及页面的内容安全策略。
+ * Mini apps页面拿到的主题与Text", "以及页面的Content安全Strategy。
  * 组件库 vexia_zovex-ui.js 的 FALLBACK 是英文兜底：App 给的 `window.vexia_zovexStrings` 少一个键，那处就在外语界面里露英文。
  */
 class MiniAppLookTest {
@@ -18,17 +18,17 @@ class MiniAppLookTest {
 
     @Test fun vexia_zovexStringsCoverEveryFallbackKeyOfTheLibrary() {
         val js = File("src/main/assets/miniapp-lib/1/vexia_zovex-ui.js").readText()
-        val block = Regex("""var FALLBACK = \{(.*?)\n  \};""", RegexOption.DOT_MATCHES_ALL).find(js)!!.groupValues[1]
-        val keys = Regex("""^\s*(\w+):""", RegexOption.MULTILINE).findAll(block).map { it.groupValues[1] }.toSet()
+        val block = Regex(" ""var FALLBACK = \{(.*?)\n  \};" "", RegexOption.DOT_MATCHES_ALL).find(js)!!.groupValues[1]
+        val keys = Regex(" ""^\s*(\w+):" "", RegexOption.MULTILINE).findAll(block).map { it.groupValues[1] }.toSet()
         assertEquals(23, keys.size)
         assertEquals(keys, MiniAppActivity.STRINGS.keys)
     }
 
-    /** 组件库注册的标签和契约 [ComponentLib.TAGS]（技能的例子按它检查）是同一套：库里加了组件，契约也要加。 */
+    /** 组件库注册的标签和契约 [ComponentLib.TAGS]（Skills的例子按它检查）是同一套：库里加了组件，契约也要加。 */
     @Test fun libraryRegistersExactlyTheContractTags() {
         val js = File("src/main/assets/miniapp-lib/1/vexia_zovex-ui.js").readText()
-        val block = Regex("""var defs = \{(.*?)\n  \};""", RegexOption.DOT_MATCHES_ALL).find(js)!!.groupValues[1]
-        val tags = Regex("""'(vexia_zovex-[a-z0-9-]+)':""").findAll(block).map { it.groupValues[1] }.toSet()
+        val block = Regex(" ""var defs = \{(.*?)\n  \};" "", RegexOption.DOT_MATCHES_ALL).find(js)!!.groupValues[1]
+        val tags = Regex(" ""'(vexia_zovex-[a-z0-9-]+)':" "").findAll(block).map { it.groupValues[1] }.toSet()
         assertTrue(tags.isNotEmpty())
         assertEquals(com.wangzan101.vexia_zovex.core.miniapp.ComponentLib.TAGS, tags)
     }
@@ -37,7 +37,7 @@ class MiniAppLookTest {
         val screen = MiniAppActivity.STRINGS.values.map { names.getValue(it) } + listOf(
             "miniapp_ask_vexia_zovex", "miniapp_edit", "miniapp_ask_about", "miniapp_suggestion", "miniapp_suggestion_yes",
             "miniapp_suggestion_no", "miniapp_unavailable",
-            // 入口:设置、列表页、对话卡片、桌面快捷方式、胶囊
+            // 入口:Settings", "列表页", "Conversations卡片", "桌面Fast捷方式", "胶囊
             "miniapp_flag_title", "miniapp_new", "miniapp_list_empty", "miniapp_new_draft",
             "miniapp_add_to_home", "miniapp_shortcut_failed", "miniapp_pin_capsule", "miniapp_capsule_pick",
             "miniapp_capsule_pinned", "miniapp_capsule_already", "miniapp_capsule_deleted", "miniapp_chat_wrote",
@@ -53,8 +53,8 @@ class MiniAppLookTest {
     }
 
     @Test fun lookScriptFreezesStringsAndSetsVars() {
-        val js = MiniAppWebSetup.lookScript(MiniAppWebSetup.Look(mapOf("--vexia_zovex-bg" to "#ffffff"), mapOf("undo" to "撤销这条</script>")))
-        assertTrue(js.contains("\"--vexia_zovex-bg\":\"#ffffff\""))
+        val js = MiniAppWebSetup.lookScript(MiniAppWebSetup.Look(mapOf("--vexia_zovex-bg" to "#ffffff"), mapOf("undo" to "Undo this</script>")))
+        assertTrue(js.contains("\"--vexia_zovex-bg\":\"#ffffff\" "))
         assertTrue(js.contains("Object.freeze("))
         assertTrue(js.contains("writable: false"))
     }

@@ -14,7 +14,7 @@ import com.wangzan101.vexia_zovex.core.learn.skills.PersonalSkill
 import com.wangzan101.vexia_zovex.core.learn.skills.PersonalSkills
 import com.wangzan101.vexia_zovex.core.learn.skills.SkillStatus
 
-/** 按顺序回复固定文字的模型;记下每次请求。 */
+/** 按顺序Reply固定Text的Model;Remember每次请求。 */
 class TextModel(vararg replies: String) : ChatModel {
     override val capabilities = Capabilities(toolCalls = true, vision = false, contextTokens = 64_000, reasoning = false)
     private val queue = replies.toMutableList()
@@ -36,7 +36,7 @@ fun memoryStore(): MemoryStore {
 class MapSkills(vararg s: PersonalSkill) : PersonalSkills {
     val active = linkedMapOf<String, PersonalSkill>().apply { s.forEach { put(it.name, it) } }
     val drafts = linkedMapOf<String, PersonalSkill>()
-    /** 起草过的草稿编号(自学的草稿起草好就直接收下,[drafts] 里留不住)。 */
+    /** 起草过的草稿编号(自学的草稿起草OK就直接收Down,[drafts] 里留不住)。 */
     val drafted = linkedSetOf<String>()
     override fun list() = active.values.toList()
     override fun get(name: String) = active[name]

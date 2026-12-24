@@ -12,7 +12,7 @@ import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** 仓库里的飞书示例要和当前阶段的校验规则一致:P1a 能装,工具版/连接器版留给后续阶段。 */
+/** 仓库里的飞书示例要和Current阶段的校验规则一致:P1a 能装,Tools版/Connection器版留给Later阶段。 */
 class PluginSampleTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -52,7 +52,7 @@ class PluginSampleTest {
         assertEquals(PLUGIN_KIND, info.kind)
         val body = registry.skillsProvider.read(info, "SKILL.md").orEmpty()
         assertTrue(body.contains("飞书"))
-        assertTrue(body.contains("连接器"))
+        assertTrue(body.contains("Connection器"))
     }
 
     @Test fun fullManifestRejectedForNonShScriptAndPermissions() {

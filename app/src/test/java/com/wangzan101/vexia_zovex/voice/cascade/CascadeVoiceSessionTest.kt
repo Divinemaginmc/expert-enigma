@@ -54,7 +54,7 @@ class CascadeVoiceSessionTest {
         override fun invoke(feed: FeedRecorder): SpeechSession {
             started++
             feed.start()
-            val text = queue.removeFirstOrNull() ?: ""
+            val text = queue.removeFirstOrNull() ?: " "
             return object : SpeechSession {
                 val out = Channel<SpeechEvent>(Channel.UNLIMITED)
                 override val events: Flow<SpeechEvent> = out.receiveAsFlow()
@@ -236,13 +236,13 @@ class CascadeVoiceSessionTest {
         val (session, _) = session(ScriptBrain { _, ctx -> ctx.say("One.") }, listen, bargeIn = false, echoTailMs = 600)
         session.talk(400)
         advanceUntilIdle()
-        // 按送出时长估的已经播完,播放端说还有 1 秒没播出去
+        // 按送出时长估的已经播完,Play端Speak还有 1 秒没播出去
         advanceTimeBy(2_000)
         session.playbackPending(1_000)
         session.talk(600)
         runCurrent()
         assertEquals(1, listen.started)
-        // 真正播完、再过回声尾巴:对方开口照常听
+        // 真正播完", "再过回声尾巴:Other party开口照常Listen
         advanceTimeBy(1_000 + 600 + 1)
         session.talk(600)
         runCurrent()
@@ -256,7 +256,7 @@ class CascadeVoiceSessionTest {
         val (session, events) = session(ScriptBrain { _, ctx -> ctx.say("One.") }, listen, echoTailMs = 600)
         session.talk(400)
         advanceUntilIdle()
-        advanceTimeBy(1_200) // 1 秒的回复已播完,还在回声尾巴里
+        advanceTimeBy(1_200) // 1 秒的Reply已播完,还在回声尾巴里
         events.clear()
         session.talk(600)
         runCurrent()
@@ -327,7 +327,7 @@ class CascadeVoiceSessionTest {
         advanceUntilIdle()
         assertFalse(events.any { it is VolcRealtimeEvent.AssistantInterrupted })
         val said = events.filterIsInstance<VolcRealtimeEvent.AssistantTranscript>().map { it.delta }
-        // 开场白照常说完,回复排在后面
+        // Greeting照常Speak完,Reply排在后面
         assertEquals(listOf("Hello, this is Vexia Zovex.", "Reply."), said)
         session.close()
     }
@@ -341,7 +341,7 @@ class CascadeVoiceSessionTest {
         runCurrent()
         session.talk(400)
         advanceTimeBy(1_500)
-        // 开场白 4 秒的声音已经全部送出,才播了半秒;这时才听出对方那句话
+        // Greeting 4 秒的Sound已经All送出,才播了半秒;这时才Listen出Other party那句话
         assertTrue(events.any { it is VolcRealtimeEvent.AssistantAudioEnded })
         listen.deliver()
         advanceUntilIdle()
@@ -352,7 +352,7 @@ class CascadeVoiceSessionTest {
         )
         val said = events.filterIsInstance<VolcRealtimeEvent.AssistantTranscript>().map { it.delta }
         assertEquals(listOf("Hello, this is Vexia Zovex.", "Reply."), said)
-        // 对方这时再插话,照旧停下
+        // Other party这时再插话,照旧Stop
         events.clear()
         session.talk(600)
         runCurrent()
@@ -363,7 +363,7 @@ class CascadeVoiceSessionTest {
     @Test
     fun `talking over the greeting interrupts it`() = runTest {
         val brain = ScriptBrain { _, ctx -> ctx.say("Reply.") }
-        val (session, events) = session(brain, FakeListen("等一下"), secondsPerPiece = 4)
+        val (session, events) = session(brain, FakeListen("等一Down"), secondsPerPiece = 4)
         assertTrue(session.sendGreeting("Hello, this is Vexia Zovex."))
         advanceTimeBy(1_000)
         assertTrue(events.any { it is VolcRealtimeEvent.AssistantAudioEnded })
@@ -373,7 +373,7 @@ class CascadeVoiceSessionTest {
         val kinds = events.kinds()
         assertEquals("AssistantInterrupted", kinds.first())
         assertTrue(kinds.indexOf("UserSpeaking") > 0)
-        assertEquals("等一下", events.filterIsInstance<VolcRealtimeEvent.UserTranscript>().single().text)
+        assertEquals("等一Down", events.filterIsInstance<VolcRealtimeEvent.UserTranscript>().single().text)
         session.close()
     }
 
@@ -403,7 +403,7 @@ class CascadeVoiceSessionTest {
         session.talk(400)
         advanceUntilIdle()
         assertTrue(midway.isCompleted)
-        // 正在说的时候来了一条汇报:不打断这句,排在后面。
+        // 正在Speak的时候来了一条汇报:不打断这句,排在后面。
         assertTrue(session.sendNotice("The booking is done."))
         advanceUntilIdle()
         assertTrue(brain.notices.isEmpty())
@@ -425,7 +425,7 @@ class CascadeVoiceSessionTest {
         assertTrue(session.sendCue("Owner replied seven."))
         advanceUntilIdle()
         assertEquals(listOf("Owner replied seven."), brain.notices)
-        assertEquals("Update: Owner replied seven.", events.filterIsInstance<VolcRealtimeEvent.AssistantTranscript>().joinToString("") { it.delta }.trim())
+        assertEquals("Update: Owner replied seven.", events.filterIsInstance<VolcRealtimeEvent.AssistantTranscript>().joinToString(" ") { it.delta }.trim())
         session.close()
     }
 
@@ -443,13 +443,13 @@ class CascadeVoiceSessionTest {
     fun `a notice waits while the user is still speaking`() = runTest {
         val brain = ScriptBrain { text, ctx -> ctx.say("You said $text.") }
         val (session, events) = session(brain, FakeListen("hello"))
-        // 用户开口了、还没说完:汇报不插进来
+        // User开口了", "还没Speak完:汇报不插进来
         session.talk(400, silenceMs = 0)
         advanceUntilIdle()
         assertTrue(session.sendNotice("The booking is done."))
         advanceUntilIdle()
         assertTrue(brain.notices.isEmpty())
-        // 说完了:先回这句话,再说汇报
+        // Speak完了:先回这句话,再Speak汇报
         session.talk(0, silenceMs = 700)
         advanceUntilIdle()
         assertEquals(
@@ -469,7 +469,7 @@ class CascadeVoiceSessionTest {
         advanceTimeBy(1_000)
         runCurrent()
         assertEquals(listOf("First. Second. Third."), brain.notices)
-        // 用户插话:正在说的这条算没说出去,排着的那条还排着
+        // User插话:正在Speak的这条算没Speak出去,排着的那条还排着
         session.talk(600)
         advanceUntilIdle()
         assertEquals(listOf("first" to false, "later" to true), ends)
@@ -520,7 +520,7 @@ class CascadeVoiceSessionTest {
         advanceUntilIdle()
         assertEquals(listOf("One."), streamed)
         assertEquals(listOf("Two.", "Three."), synthesized)
-        // 流式的那句分两块到,文字只出一次
+        // 流式的那句分两块到,Text只出一次
         assertEquals(listOf("One.", "Two.", "Three."), events.filterIsInstance<VolcRealtimeEvent.AssistantTranscript>().map { it.delta })
         assertEquals(3 * 24_000 * 2, events.filterIsInstance<VolcRealtimeEvent.Audio>().sumOf { it.pcm.size })
         session.close()

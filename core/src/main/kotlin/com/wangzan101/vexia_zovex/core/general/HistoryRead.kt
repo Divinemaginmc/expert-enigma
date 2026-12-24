@@ -35,22 +35,22 @@ import java.util.Locale
 const val HISTORY_READ = "history_read"
 
 /**
- * 查这个对话之前几轮的记录:不带 turn 列出之前的轮次(新的在前:第几轮、用户说了什么、结局、时刻),
- * 带 turn 读那一轮记下的东西(完整结局、验收与已确认进度、Vexia Zovex 的进度说明、读到的原文),按条分页。
- * 只认本次运行开局带来的那几轮([com.wangzan101.vexia_zovex.core.run.RunSpec.priorTurns],同一个对话),只读;
- * 原文取自运行记录(落盘时已脱敏、截短),不带截图。读到的原文作为观察交给核查,回答里可以引用。
- * 只在给了运行记录、而之前有记过运行的轮次时提供。
+ * 查这个Conversations之前几轮的Records:Don’t send turn 列出之前的轮次(New的在前:第几轮", "UserSpeak了什么", "结局", "时刻),
+ * 带 turn 读那一轮Remember的东西(完整结局", "验收与已确认进度", "Vexia Zovex 的Progress notes", "读到的原文),按条分页。
+ * 只认本次运行开局带来的那几轮([com.wangzan101.vexia_zovex.core.run.RunSpec.priorTurns],同一个Conversations),Read only;
+ * 原文取自Run records(落盘时已脱敏", "截短),Don’t sendScreenshot。读到的原文作为观察交给Check,Answer里可以Quoted。
+ * 只在给了Run records", "而之前有记过运行的轮次时提供。
  */
 internal object HistoryRead : AgentTool {
-    /** 列表最多列几轮(新的在前)。 */
+    /** 列表最多列几轮(New的在前)。 */
     const val LIST_MAX = 20
-    /** 一页里各条原文加起来大约多少字(至少给一条)。 */
+    /** 一页里各条原文加起来Large约多少字(至少给一条)。 */
     const val PAGE_CHARS = 8_000
     /** 一条原文最多留多少字。 */
     const val ITEM_CHARS = 2_000
     /** 读一轮时结局最多留多少字。 */
     const val OUTCOME_CHARS = 3_000
-    /** 列表里用户原话、结局各留多少字。 */
+    /** 列表里User原话", "结局各留多少字。 */
     private const val GIST_CHARS = 200
 
     private val TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ENGLISH)
@@ -135,21 +135,21 @@ internal object HistoryRead : AgentTool {
                 if (next < items.size) put("nextOffset", next)
             }
         }
-        // 读到的原文交给核查:回答里用到之前几轮读到的东西时有据可查(出处另记为 history,不指回当时的画面)
+        // 读到的原文交给Check:Answer里用到之前几轮读到的东西时有据可查(出处另记为 history,不指回当时的画面)
         val observations = page.mapNotNull { item ->
             item.obsKind?.let { Observation(it, item.text, source = SOURCE, title = item.where, trust = if (item.untrusted) Trust.Untrusted else Trust.Trusted) }
         }
         return ToolExecution(content, observations = observations)
     }
 
-    /** 记录里一条可读的东西:验收/进度、Vexia Zovex 的进度说明(note),或读到的原文(观察的种类)。 */
+    /** Records里一条可读的东西:验收/进度", "Vexia Zovex 的Progress notes(note),or读到的原文(观察的种类)。 */
     private class Item(val kind: String, val text: String, val where: String?, val untrusted: Boolean, val obsKind: ObsKind?)
 
     private fun items(events: List<RunEvent>): List<Item> {
         val seen = mutableSetOf<String>()
         return events.mapNotNull { e ->
             when (e) {
-                // 不带调用的回复就是那一轮的回答,已经在 outcome 里
+                // Don’t sendCalls的Reply就是那一轮的Answer,已经在 outcome 里
                 is RunEvent.ModelReply -> e.text.trim().takeIf { e.acted && e.tool != null && it.isNotEmpty() && seen.add(it) }
                     ?.let { Item(NOTE, clip(it, ITEM_CHARS), null, false, null) }
                 is RunEvent.Observed -> e.text.trim().takeIf { it.isNotEmpty() && seen.add(it) }?.let {
@@ -184,16 +184,16 @@ internal object HistoryRead : AgentTool {
     private fun clip(s: String, max: Int) = if (s.length <= max) s else s.takeWhole(max - 1) + "…"
 
     /**
-     * 一轮的结果。通知提醒那一轮([NoticeTurn])列的是别的 App、别人写的字:套上不可信标记再给,并标上 [NOTICE]——
-     * 模型据此知道这一轮不是用户说的;记运行记录时据此不记它的内容([com.wangzan101.vexia_zovex.core.run.record.Redactor.result])。
+     * 一轮的结果。Notifications提醒那一轮([NoticeTurn])列的是别的 App", "别人写的字:套Up不可信Mark再给,并标Up [NOTICE]——
+     * Model据此知道这一轮不是UserSpeak的;记Run records时据此不记它的Content([com.wangzan101.vexia_zovex.core.run.record.Redactor.result])。
      */
     private fun outcome(t: Turn, max: Int): String = clip(t.outcome, max).let { if (NoticeTurn.isNotice(t)) NoticeTurn.untrusted(it) else it }
 
-    /** 读记录出错当没有:查不到不影响任务。 */
+    /** 读RecordsError当None:查不到不影响任务。 */
     private suspend fun <T> safe(fallback: T, read: suspend () -> T): T =
         try { read() } catch (e: CancellationException) { throw e } catch (e: Exception) { fallback }
 
-    /** 结果里标「这一轮是通知提醒」的字段。 */
+    /** 结果里标「这一轮是Notifications提醒」的字段。 */
     const val NOTICE = "notice"
     private const val NOTE = "note"
     private const val PROGRESS = "progress"

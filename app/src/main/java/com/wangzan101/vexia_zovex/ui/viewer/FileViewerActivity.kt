@@ -20,11 +20,11 @@ import com.wangzan101.vexia_zovex.ui.theme.animationsOff
 import com.wangzan101.vexia_zovex.ui.theme.systemBarsFor
 
 /**
- * App 里的文件查看页:网页、Markdown、PDF、图片和文本类文件在这里直接看,不用另找 App。
- * 自成一个 Activity,对话里的文件卡片之外,别处(悬浮胶囊、通知)也能用 [FileViewer.open] 打开。
+ * App 里的FilesView页:Web", "Markdown", "PDF", "Images和文本类Files在这里直接看,None另找 App。
+ * 自成一个 Activity,Conversations里的Files卡片之外,别处(Floating capsule", "Notifications)也能用 [FileViewer.open] Open。
  */
 class FileViewerActivity : ComponentActivity() {
-    // 安卓 12 及以前套上 App 里选的语言;13 起系统自己套
+    // 安卓 12 及以前套Up App 里选的Language;13 起系统自己套
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
     }
@@ -52,7 +52,7 @@ class FileViewerActivity : ComponentActivity() {
     }
 }
 
-/** 打开文件的入口:能在 App 里看的进 [FileViewerActivity],其余交给系统里能打开它的 App。 */
+/** OpenFiles的入口:能在 App 里看的进 [FileViewerActivity],其余交给系统里能Open它的 App。 */
 object FileViewer {
     fun kindOf(context: Context, uri: Uri, name: String): ViewerKind? =
         ViewerKinds.of(runCatching { context.contentResolver.getType(uri) }.getOrNull(), name)
@@ -65,14 +65,14 @@ object FileViewer {
         context.startActivity(intent)
     }
 
-    /** 用其他应用打开:系统的选择面板,没有能打开的 App 时提示一句。 */
+    /** Open with another app:系统的Choose面板,None能Open的 App 时Notes一句。 */
     fun openElsewhere(context: Context, uri: Uri, name: String) {
         val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mimeOf(context, uri))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         start(context, Intent.createChooser(intent, name), tr(R.string.viewer_no_open_app))
     }
 
-    /** 分享:把文件发给别的 App(带读取授权)。[exclude] 是分享面板里不列的目标(比如 Vexia Zovex 自己收不了的入口)。 */
+    /** Share:把Files发给别的 App(带ReadGrant)。[exclude] 是Share面板里不列的目标(比如 Vexia Zovex 自己收不了的入口)。 */
     fun share(context: Context, uri: Uri, name: String, exclude: List<ComponentName> = emptyList()) {
         val intent = Intent(Intent.ACTION_SEND).setType(mimeOf(context, uri)).putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -81,7 +81,7 @@ object FileViewer {
         start(context, chooser, tr(R.string.viewer_no_share_app))
     }
 
-    /** 存到手机:复制一份进「下载/Vexia Zovex」,别的 App 也能打开;完了提示一句。 */
+    /** Save to phone:Make a copy进「Download/Vexia Zovex」,别的 App 也能Open;完了Notes一句。 */
     fun saveToPhone(context: Context, uri: Uri, name: String) {
         val app = context.applicationContext
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main).launch {

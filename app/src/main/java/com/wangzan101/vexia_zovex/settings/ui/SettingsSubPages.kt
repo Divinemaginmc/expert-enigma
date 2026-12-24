@@ -22,17 +22,17 @@ import com.wangzan101.vexia_zovex.ui.components.PageScaffold
 import com.wangzan101.vexia_zovex.ui.components.RowValue
 import kotlin.math.roundToInt
 
-// ---------- 手机操作 ----------
+// ---------- Phone control ----------
 
-// ---------- 高级 ----------
+// ---------- Advanced ----------
 
-/** 设置 › 高级 › 文件与计算环境:允许脚本联网、已用空间(按对话清理工作区)、重置运行环境。 */
+/** Settings › Advanced › Files与计算环境:Allow scripts to go online", "Space used(按ConversationsClearWorkspace)", "Reset environment。 */
 @Composable
 fun SandboxScreen(onBack: () -> Unit) {
     PageScaffold(stringResource(R.string.settings_sandbox), onBack) { AdvancedSettings() }
 }
 
-/** 外观的当前说法(设置页和这一行都用)。 */
+/** Appearance的CurrentSpeak法(Settings页和这一行都用)。 */
 fun appearanceLabel(mode: ThemeMode): String = tr(
     when (mode) {
         ThemeMode.System -> R.string.appearance_system
@@ -42,8 +42,8 @@ fun appearanceLabel(mode: ThemeMode): String = tr(
 )
 
 /**
- * 背景图片的调节:遮罩浓度、图片位置、模糊、强调色跟不跟图片(换回纯色在「背景图片」那一行下面)。
- * 页面底下就是这张图,拖的时候当场看到效果;值变了才写设置(整数百分比、位置按 5% 一档),不是每一帧都写。
+ * Background image的调节:Dim the image", "Image position", "Blur", "Accent color跟不跟Images(Use回纯色在「Background image」那一行Down面)。
+ * 页面底Down就是这张图,拖的时候当场看到效果;Value变了才写Settings(整数百分比", "Location按 5% 一档),不是每一帧都写。
  */
 @Composable
 internal fun SkinControls(skin: SkinSpec, onChange: (SkinSpec) -> Unit) {

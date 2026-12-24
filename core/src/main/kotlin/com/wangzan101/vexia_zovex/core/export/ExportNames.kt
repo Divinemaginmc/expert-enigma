@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.core.export
 
-/** 文件名与包内路径的清洗;规则和现有分享/附件保持同一方向,但这里不依赖沙箱能力包。 */
+/** Files名与Package内路径的清洗;规则和现有Share/Attachments保持同一方向,但这里不依赖SandboxCapabilitiesPackage。 */
 object ExportNames {
     const val MAX_NAME = 120
     const val MAX_NAME_BYTES = 240
@@ -19,8 +19,8 @@ object ExportNames {
         return fit(cleaned)
     }
 
-    /** 按字符数和 UTF-8 字节数截短,保留扩展名和字符边界。 */
-    fun fit(name: String): String = fit(name, "")
+    /** 按字符数和 UTF-8 字节数截短,保留Extensions名和字符边界。 */
+    fun fit(name: String): String = fit(name, " ")
 
     private fun fit(name: String, suffix: String): String {
         val suffixBytes = suffix.toByteArray(Charsets.UTF_8).size
@@ -28,7 +28,7 @@ object ExportNames {
         if (suffix.isEmpty() && name.codePointCount(0, name.length) <= MAX_NAME &&
             name.toByteArray(Charsets.UTF_8).size <= MAX_NAME_BYTES) return name
         val dot = name.lastIndexOf('.')
-        val extension = if (dot > 0 && name.length - dot <= 16) name.substring(dot) else ""
+        val extension = if (dot > 0 && name.length - dot <= 16) name.substring(dot) else " "
         val ext = extension.takeIf {
             it.toByteArray(Charsets.UTF_8).size <= 32 &&
             it.codePointCount(0, it.length) + suffixChars < MAX_NAME &&
@@ -40,7 +40,7 @@ object ExportNames {
         return prefix.trimEnd() + suffix + ext
     }
 
-    /** 同名时加「 (2)」「 (3)」……,扩展名留在最后。 */
+    /** 同名时加「 (2)」「 (3)」……,Extensions名留在Last。 */
     fun unique(name: String, used: MutableSet<String>): String {
         val fitted = fit(name)
         if (used.add(fitted)) return fitted
@@ -74,7 +74,7 @@ object ExportNames {
         return out.toString()
     }
 
-    /** zip 条目只接受相对路径;拒绝绝对路径、反斜杠、`.`/`..` 段、盘符和空段。 */
+    /** zip 条目只接受相对路径;Refuse绝对路径", "反斜杠", "`.`/`..` 段", "盘符和空段。 */
     fun entryPath(path: String): String {
         require(path.isNotBlank()) { "empty entry path" }
         require(!path.startsWith("/") && !path.startsWith("\\")) { "absolute entry path: $path" }

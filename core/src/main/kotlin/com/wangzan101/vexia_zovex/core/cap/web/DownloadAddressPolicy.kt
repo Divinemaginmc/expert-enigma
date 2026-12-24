@@ -8,13 +8,13 @@ import java.net.InetAddress
 import java.net.UnknownHostException
 
 /**
- * 下载能取哪些地址:先过 [WebUrlPolicy.checkNavigable](与 web_navigate 同一条规则),再不许本机、局域网与保留地址。
- * 下载是 App 自己在后台发请求,页面借它就能摸到手机所在局域网里的设备,所以比打开网页更严。
- * 每一次跳转、每一次域名解析都按这条规则查([guardedDns] 挡住解析到内网的域名)。
+ * Download能取哪些Address:先过 [WebUrlPolicy.checkNavigable](与 web_navigate 同一条规则),再不许本机", "局域网与保留Address。
+ * Download是 App 自己在Background发请求,页面借它就能摸到Phone所在局域网里的Device,所以比Open web page更严。
+ * 每一次跳转", "每一次域名解析都按这条规则查([guardedDns] 挡住解析到内网的域名)。
  *
- * 代理软件(Clash/mihomo、sing-box、Surge 等)的 Fake-IP 模式把每个域名先解析成一个假地址,连接时再换回域名走代理。
- * 这些假地址落在 198.18.0.0/15(RFC 2544 基准测试段)、fc00::/8、fdfe:dcba:9876::/64 这类不属于任何真实局域网的段里,
- * 照常放行;真正的本机、局域网段照旧拦。
+ * 代理软件(Clash/mihomo", "sing-box", "Surge 等)的 Fake-IP 模式把每个域名先解析成一个假Address,Connection时再Use回域名走代理。
+ * 这些假Address落在 198.18.0.0/15(RFC 2544 基准Test段)", "fc00::/8", "fdfe:dcba:9876::/64 这类不属于任何真实局域网的段里,
+ * 照常放行;真正的本机", "局域网段照旧拦。
  */
 object DownloadAddressPolicy {
     /** 不能取的原因;能取为 null。 */
@@ -24,7 +24,7 @@ object DownloadAddressPolicy {
         return if (blockedHost(host)) "$host is a local or private network address" else null
     }
 
-    /** 本机或局域网的名字,或字面上就是内网/保留的 IP。普通域名要等解析后由 [guardedDns] 判。 */
+    /** 本机or局域网的Name,or字面Up就是内网/保留的 IP。普通域名要等解析后由 [guardedDns] 判。 */
     fun blockedHost(host: String): Boolean {
         val h = host.trim().trimEnd('.').lowercase().removePrefix("[").removeSuffix("]")
         if (h.isEmpty() || h == "localhost" || LOCAL_SUFFIXES.any { h.endsWith(it) }) return true
@@ -59,7 +59,7 @@ object DownloadAddressPolicy {
             (o0 == 192 && o1 == 168) || (o0 == 192 && o1 == 0 && (b[2].toInt() and 0xff) == 0)
     }
 
-    /** 解析到的地址里有一个是内网/保留地址就整个拒绝([BlockedAddress])。 */
+    /** 解析到的Address里有一个是内网/保留Address就整个Refuse([BlockedAddress])。 */
     fun guardedDns(delegate: Dns = Dns.SYSTEM): Dns = object : Dns {
         override fun lookup(hostname: String): List<InetAddress> {
             if (blockedHost(hostname)) throw BlockedAddress(hostname, null)
@@ -69,12 +69,12 @@ object DownloadAddressPolicy {
         }
     }
 
-    /** [address] 是解析出来、被拦下的那个地址;主机名本身就被拦时为 null。 */
+    /** [address] 是解析出来", "被拦Down的那个Address;主机名本身就被拦时为 null。 */
     class BlockedAddress(val host: String, val address: String?) : UnknownHostException(
         if (address == null) "$host is a local or private network address" else "$host resolves to $address, a local or private network address",
     )
 
-    // getByName 还认 127.1 / 2130706433 / 0300.0250.0.1 这类短写、整数、八进制 IPv4;
+    // getByName 还认 127.1 / 2130706433 / 0300.0250.0.1 这类短写", "整数", "八进制 IPv4;
     // 只由数字和点组成的主机都当字面 IP 交给它解析,再按解析结果判内网,别让短写绕过这道检查。
     private val IPV4 = Regex("^[0-9]+(?:\\.[0-9]+)*$")
     private val LOCAL_SUFFIXES = listOf(".localhost", ".local", ".lan", ".home.arpa", ".internal", ".intranet")

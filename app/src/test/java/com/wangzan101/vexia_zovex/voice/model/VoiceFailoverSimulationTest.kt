@@ -53,8 +53,8 @@ import java.util.Collections
 import javax.crypto.KeyGenerator
 
 /**
- * 语音备援链和密钥池对着本地假服务真跑一遍:借用对话账号的语音模型和对话模型用同一个 [KeyPoolManager.shared] 池,
- * 429 记冷却换下一把;整个模型过载(5xx)才换链上的下一个模型。
+ * Voice备援链和密钥池对着本地假Server真跑一遍:借用ConversationsAccount的Speech models和ConversationsModel用同一个 [KeyPoolManager.shared] 池,
+ * 429 记冷却UseDown一把;整个Model过载(5xx)才Use链Up的Next matchModel。
  */
 class VoiceFailoverSimulationTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -91,7 +91,7 @@ class VoiceFailoverSimulationTest {
         assertTrue(before != after)
         assertEquals(after, env.stt.requireModel(ref).configurationFingerprint)
         server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
-        server.enqueue(MockResponse().setBody("""{"text":"ok"}"""))
+        server.enqueue(MockResponse().setBody(" ""{"text":"ok"}" ""))
         assertEquals("ok", env.stt.transcribeChain(context, listOf(ref), "en")(wav))
         val requests = List(2) { server.takeRequest() }
         assertEquals(setOf("k1", "k2"), requests.map { it.getHeader("X-Key") }.toSet())
@@ -110,9 +110,9 @@ class VoiceFailoverSimulationTest {
                 trace += "$where:$key"
                 return when {
                     where == "primary" && key == "k1" -> MockResponse().setResponseCode(429).addHeader("Retry-After", "60")
-                        .setBody("""{"error":{"message":"rate limited"}}""")
-                    where == "primary" -> MockResponse().setResponseCode(503).setBody("""{"error":{"message":"overloaded"}}""")
-                    else -> MockResponse().setBody("""{"text":"hello from backup"}""")
+                        .setBody(" ""{"error":{"message":"rate limited"}}" "")
+                    where == "primary" -> MockResponse().setResponseCode(503).setBody(" ""{"error":{"message":"overloaded"}}" "")
+                    else -> MockResponse().setBody(" ""{"text":"hello from backup"}" "")
                 }
             }
         }
@@ -126,9 +126,9 @@ class VoiceFailoverSimulationTest {
 
         assertEquals("hello from backup", text)
         val primaryKeys = trace.filter { it.startsWith("primary:") }.map { it.substringAfter(':') }
-        assertEquals("先 k1 被限流,换 k2;k2 过载不是密钥的事,不再换密钥", listOf("k1", "k2"), primaryKeys.distinct())
+        assertEquals("先 k1 被限流,Use k2;k2 过载不是密钥的事,不再Use密钥", listOf("k1", "k2"), primaryKeys.distinct())
         assertEquals("b1", trace.last().substringAfter(':'))
-        // 对话那边看到的是同一个池:k1 在冷却,只剩 k2 可用
+        // Conversations那边看到的是同一个池:k1 在冷却,只剩 k2 Ready
         val id = providerId(primary)
         assertEquals(setOf("k2"), (1..4).mapNotNull { KeyPoolManager.shared.getActiveKey(id) }.toSet())
         assertEquals("k2", store.activeApiKey(id))
@@ -140,7 +140,7 @@ class VoiceFailoverSimulationTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 trace += request.path.orEmpty()
-                return MockResponse().setResponseCode(400).setBody("""{"error":{"message":"bad audio"}}""")
+                return MockResponse().setResponseCode(400).setBody(" ""{"error":{"message":"bad audio"}}" "")
             }
         }
         val env = voiceTestEnvironment(catalog, ProviderStoreVoiceAccountSource(store))
@@ -157,8 +157,8 @@ class VoiceFailoverSimulationTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse =
                 if (request.path.orEmpty().startsWith("/primary/")) {
-                    MockResponse().setBody("""{"text":"late"}""").setHeadersDelay(5, java.util.concurrent.TimeUnit.SECONDS)
-                } else MockResponse().setBody("""{"text":"on time"}""")
+                    MockResponse().setBody(" ""{"text":"late"}" "").setHeadersDelay(5, java.util.concurrent.TimeUnit.SECONDS)
+                } else MockResponse().setBody(" ""{"text":"on time"}" "")
         }
         val env = voiceTestEnvironment(catalog, ProviderStoreVoiceAccountSource(store))
 
@@ -240,7 +240,7 @@ class VoiceFailoverSimulationTest {
         }
         assertSame(cut, thrown)
         assertEquals(1, parts.size)
-        assertEquals("已经开始播了不换模型", listOf("primary:stream:null"), calls)
+        assertEquals("已经From播了不Change model", listOf("primary:stream:null"), calls)
     }
 
     @Test fun `try and test paths build only the selected model, the speaker follows the chain`() {
@@ -248,11 +248,11 @@ class VoiceFailoverSimulationTest {
         catalog.setTtsSelection(refs[0])
         catalog.setFallback(VoiceCapability.TTS, 0, refs[1])
         assertEquals(listOf(refs[1]), env.tts.backupsFor(refs[0]))
-        assertEquals("不是朗读选中的模型就没有链", emptyList<VoiceModelRef>(), env.tts.backupsFor(refs[1]))
+        assertEquals("不是Read aloud选Medium的Model就None链", emptyList<VoiceModelRef>(), env.tts.backupsFor(refs[1]))
         assertFalse(env.tts.createTts(context, refs[0], TtsCapabilities()) is FallbackTtsModel)
     }
 
-    // ---- 本机语音包进备援链 ----
+    // ---- 本机Voice packs进备援链 ----
 
     private val packs by lazy { tmp.newFolder("voice-models") }
 
@@ -272,7 +272,7 @@ class VoiceFailoverSimulationTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 trace += request.path.orEmpty()
-                return MockResponse().setBody("""{"text":"$text"}""")
+                return MockResponse().setBody(" ""{"text":"$text"}" "")
             }
         }
     }
@@ -327,7 +327,7 @@ class VoiceFailoverSimulationTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 trace += request.path.orEmpty()
-                return MockResponse().setResponseCode(503).setBody("""{"error":{"message":"overloaded"}}""")
+                return MockResponse().setResponseCode(503).setBody(" ""{"error":{"message":"overloaded"}}" "")
             }
         }
         val env = onDeviceEnv(FakeOnDeviceBackend(transcribe = { _, _ -> "本机接手" }), entry)
@@ -342,7 +342,7 @@ class VoiceFailoverSimulationTest {
     @Test fun unreachableCloudHeadFailsOverToOnDeviceTail() = runBlocking {
         val entry = testPackEntry("sense")
         installTestPack(packs, entry)
-        // 连不上的地址(本机 9 号端口没人听),模拟没网时的云端链头
+        // 连不Up的Address(本机 9 号Port没人Listen),模拟没网时的Cloud端链头
         val p = store.connect("dead", ProviderConfig.Kind.OpenAiCompat, "http://127.0.0.1:9/v1", "k1", emptyList())
         KeyPoolManager.shared.reset(p.id)
         val service = VoiceService("provider:${p.id}", "dead", VoiceAccount.ExistingProvider(p.id))
@@ -362,7 +362,7 @@ class VoiceFailoverSimulationTest {
         installTestPack(packs, entry)
         val backup = sttModel("backup", "b1", "whisper-1")
         cloudAnswers("cloud")
-        val env = onDeviceEnv(FakeOnDeviceBackend(transcribe = { _, _ -> "" }), entry)
+        val env = onDeviceEnv(FakeOnDeviceBackend(transcribe = { _, _ -> " " }), entry)
         val recorder = object : Recorder {
             override val level: StateFlow<Float> = MutableStateFlow(0f)
             override fun start() = true
@@ -377,7 +377,7 @@ class VoiceFailoverSimulationTest {
         val events = runBlocking {
             withTimeout(5_000) { session.events.filter { it !is SpeechEvent.Level }.toList() }
         }
-        assertEquals("没听清照没听清处理,不换下一个", listOf(SpeechEvent.Converting, SpeechEvent.Final("")), events)
+        assertEquals("没Listen清照没Listen清处理,不UseNext match", listOf(SpeechEvent.Converting, SpeechEvent.Final(" ")), events)
         assertTrue(trace.isEmpty())
     }
 }

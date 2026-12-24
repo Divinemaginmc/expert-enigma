@@ -9,27 +9,27 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 别人分享来的 SKILL.md 进待收下(#165):出处、校验、内置名、同名更新、已有草稿。 */
+/** 别人Share来的 SKILL.md 进待收Down(#165):出处", "校验", "Built in名", "同名Update", "已有草稿。 */
 class SkillImportTest {
     private val builtin = GuideCatalog.loadBundled().items.map { it.name }.toSet()
 
-    private fun md(name: String = "meeting-notes", extra: String = "", steps: String = "1. 提取决定、负责人和截止时间\n2. 按主题整理待办") = """
+    private fun md(name: String = "meeting-notes", extra: String = " ", steps: String = "1. 提取决定", "负责人和截止Time\n2. 按主题Edit待办") = " ""
         |---
         |name: $name
-        |display: 会议纪要整理
-        |description: 把会议记录整理成决定和待办
+        |display: 会议纪要Edit
+        |description: 把会议RecordsEdit成决定和待办
         |$extra---
         |## 入口
-        |打开一份会议记录。
+        |Open一份会议Records。
         |## 步骤
         |$steps
-        |## 容易出错的地方
-        |决定和待办要分开整理。
+        |## 容易Error的地方
+        |决定和待办要分开Edit。
         |## 怎样算办成
-        |纪要里有明确的决定、负责人和待办。
-        |## 什么时候停下交给用户
-        |内容不清楚时交给用户确认。
-        |""".trimMargin()
+        |纪要里有明确的决定", "负责人和待办。
+        |## 什么时候Stop交给User
+        |Content不清楚时交给User确认。
+        |" "".trimMargin()
 
     private fun prepare(raw: String, store: PersonalSkills = InMemoryPersonalSkills()) =
         SkillImport.prepare(raw, store, builtin, knownToolNames(), scriptTool = null, id = "imp1", now = 42L)
@@ -45,7 +45,7 @@ class SkillImportTest {
     }
 
     @Test fun localFieldsFromTheSenderAreDropped() {
-        // 重复或带空白的本机字段也不能留下,出处只由代码写
+        // 重复or带空白的本机字段也不能留Down,出处只由代码写
         val raw = md(extra = "source: user\nsource: learned\nlearned_from: run-42\nlearned_from : run-43\nupdates: other-skill\nupdates : another-skill\n")
         val result = (prepare(raw) as SkillImport.Result.Ready).skill
         val meta = FrontMatter.parse(result.markdown).first
@@ -61,9 +61,9 @@ class SkillImportTest {
     }
 
     @Test fun sameChecksAsLearnedDrafts() {
-        assertEquals(SkillImport.Result.Rejected("missing_section"), prepare(md().substringBefore("## 容易出错的地方")))
+        assertEquals(SkillImport.Result.Rejected("missing_section"), prepare(md().substringBefore("## 容易Error的地方")))
         assertEquals(SkillImport.Result.Rejected("invalid_name"), prepare(md(name = "Meeting Notes")))
-        assertEquals(SkillImport.Result.Rejected("unknown_tool"), prepare(md(steps = "1. 调用 `missing_tool` 整理记录")))
+        assertEquals(SkillImport.Result.Rejected("unknown_tool"), prepare(md(steps = "1. Calls `missing_tool` EditRecords")))
         assertEquals(SkillImport.Result.Rejected("too_long"), prepare(md(steps = "1. " + "很长".repeat(SkillDrafter.MAX_CHARS))))
     }
 

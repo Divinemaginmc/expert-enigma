@@ -41,8 +41,8 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * 二级页的骨架:页面底 + 顶栏(左上角返回)+ 下面可滚动的内容(左右各 16)。
- * 内容很长、要懒加载的页面不用它,自己在 [TopBar] 下面放 LazyColumn。
+ * 二级页的骨架:页面底 + 顶栏(LeftUp角Back)+ Down面可Scroll的Content(LeftRight各 16)。
+ * Content很长", "要懒加载的页面None它,自己在 [TopBar] Down面放 LazyColumn。
  */
 @Composable
 fun SubPage(
@@ -64,7 +64,7 @@ fun SubPage(
     }
 }
 
-/** 行下面的一排操作按钮(小号胶囊),和行的文字对齐。 */
+/** 行Down面的一排Actions按钮(Small号胶囊),和行的Text对齐。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RowActions(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -76,8 +76,8 @@ fun RowActions(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 }
 
 /**
- * 搜索框:浅填充底、圆角 14、高 40,左边放大镜。给了 [onSubmit] 时键盘上是「前往」,按下交给它。
- * 给了 [onClear] 时,有字就在右边放一个清除按钮([clearTag] 是它的测试标签)。
+ * Search框:浅填充底", "圆角 14", "High 40,Left边放Large镜。给了 [onSubmit] 时键盘Up是「前往」,按Down交给它。
+ * 给了 [onClear] 时,有字就在Right边放一个Clear按钮([clearTag] 是它的Test标签)。
  */
 @Composable
 fun SearchField(
@@ -115,19 +115,19 @@ fun SearchField(
 }
 
 /**
- * 空状态:一两句居中的说明(列表里没有东西、搜不到)。
- * 还在读的时候用 [LoadingNote],读失败用 [ErrorNote];三者位置、边距一致,换来换去页面不跳。
+ * 空Status:一两句居Medium的Speak明(列表里None东西", "搜不到)。
+ * 还在读的时候用 [LoadingNote],读Error用 [ErrorNote];三者Location", "边距一致,Use来Use去页面不跳。
  */
 @Composable
 fun EmptyNote(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier.noteBox(), style = VexiaZovexType.Body, color = VexiaZovexTheme.colors.ink3, textAlign = TextAlign.Center)
 }
 
-/** 加载中:转圈加一句说明(默认「正在加载…」),和 [EmptyNote] 同一位置,读完换成空状态或内容不跳动。 */
+/** 加载Medium:转圈加一句Speak明(Default「正在加载…」),和 [EmptyNote] 同一Location,读完Use成空StatusorContent不跳动。 */
 @Composable
 fun LoadingNote(text: String = stringResource(R.string.loading), modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
-    // 合并语义:读屏和测试把转圈和说明当成一个节点
+    // 合并语义:Reading the screen和Test把转圈和Speak明当成一个节点
     Column(
         modifier.noteBox().semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -139,8 +139,8 @@ fun LoadingNote(text: String = stringResource(R.string.loading), modifier: Modif
 }
 
 /**
- * 读失败:出错图标加一句说明,给了 [onRetry] 时下面一个「重试」小按钮。和 [EmptyNote] 同一位置。
- * 整页、整块内容读不出来时用它;页面里某个操作失败的提示用 [NoticeBanner]。
+ * 读Error:Error图标加一句Speak明,给了 [onRetry] 时Down面一个「Retry」Small按钮。和 [EmptyNote] 同一Location。
+ * 整页", "整块Content读不出来时用它;页面里某个Something went wrong的Notes用 [NoticeBanner]。
  */
 @Composable
 fun ErrorNote(

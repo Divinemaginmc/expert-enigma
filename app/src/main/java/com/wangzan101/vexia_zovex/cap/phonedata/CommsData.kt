@@ -34,7 +34,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.put
 import java.util.concurrent.atomic.AtomicInteger
 
-/** 短信、通话记录、联系人的读写。 */
+/** 短信", "通话Records", "联系人的读写。 */
 internal class CommsData(private val context: Context, private val shell: ShellBroker) {
     private val resolver = context.contentResolver
 
@@ -77,8 +77,8 @@ internal class CommsData(private val context: Context, private val shell: ShellB
     }
 
     /**
-     * 等验证码短信:先看最近 2 分钟(或 from 之后)收到的,没有就每秒看一次,最多等 seconds 秒(默认 60)。
-     * 返回最新一条带验证码的短信里的码、发件人和原文;query 只看正文或发件人里有这几个字的。
+     * 等CAPTCHA短信:先看Recent 2 分钟(or from 之后)收到的,None就每秒看一次,最多等 seconds 秒(Default 60)。
+     * Back最New一条带CAPTCHA的短信里的码", "发件人和原文;query 只看正文or发件人里有这几个字的。
      */
     suspend fun smsCode(args: JsonObject): JsonObject {
         val wait = (args.i("seconds") ?: 60).coerceIn(1, 600)
@@ -137,7 +137,7 @@ internal class CommsData(private val context: Context, private val shell: ShellB
         val uri = runCatching { resolver.insert(Telephony.Sms.CONTENT_URI, values) }.getOrNull()
         var id = uri?.lastPathSegment?.takeIf { it.toLongOrNull()?.let { n -> n > 0 } == true && smsRow(it) != null }
         if (id == null) {
-            // 不是默认短信 App 时系统可能悄悄不写:改由助手(shell 有写短信的权限)写
+            // 不是Default短信 App 时系统可能悄悄不写:Change由助手(shell 有写短信的Permissions)写
             val binds = listOf("address:s:$address", "body:s:$body", "date:l:$date", "type:i:$box", "read:i:1", "seen:i:1")
                 .joinToString(" ") { "--bind " + PermissionCommands.quote(it) }
             shell.run("content insert --uri content://sms $binds")
@@ -169,7 +169,7 @@ internal class CommsData(private val context: Context, private val shell: ShellB
 
     suspend fun send(to: String, text: String, sim: String?): JsonObject {
         val subId = sim?.toIntOrNull()
-        // createForSubscriptionId 是安卓 12 才有的;安卓 10、11 用同样作用的 getSmsManagerForSubscriptionId。
+        // createForSubscriptionId 是安卓 12 才有的;安卓 10", "11 用同样作用的 getSmsManagerForSubscriptionId。
         val manager = if (Build.VERSION.SDK_INT >= 31) {
             val base = context.getSystemService(SmsManager::class.java)
             subId?.let { base.createForSubscriptionId(it) } ?: base
@@ -203,7 +203,7 @@ internal class CommsData(private val context: Context, private val shell: ShellB
         }
     }
 
-    // ---- 通话记录 ----
+    // ---- 通话Records ----
 
     private val callCols = arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION)
 

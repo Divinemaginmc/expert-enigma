@@ -13,16 +13,16 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * 「查看过程」里的「导出本次记录」:先用 [RunRecordStore.copyTo] 取一份快照(任务还在跑也不读到写了一半的目录),
- * 再按电脑拉取运行记录那一套([RunRecordExport])脱敏,和 Vexia Zovex 自己的日志、崩溃记录(按诊断信息那一套脱敏)一起打成 zip。
- * 不带截图。
+ * 「See how it went」里的「Export this run record」:先用 [RunRecordStore.copyTo] 取一份Fast照(任务还在跑也不读到写了一半的Directory),
+ * 再按Computer拉取Run records那一套([RunRecordExport])脱敏,和 Vexia Zovex 自己的日志", "崩溃Records(按Diagnostics那一套脱敏)一起打成 zip。
+ * Don’t sendScreenshot。
  */
 object RunRecordZip {
     const val RECORD = "run.jsonl"
 
     /**
-     * 写进 [out]。[staging] 是临时目录,用完删掉;[logs] 是要一起带上的日志文件、[crashes] 是崩溃记录,
-     * 在 zip 里分别放在 logs/、crash/ 下。记录不在了抛 [IOException]。
+     * 写进 [out]。[staging] 是临时Directory,用完删掉;[logs] 是要一起带Up的日志Files", "[crashes] 是崩溃Records,
+     * 在 zip 里分别放在 logs/", "crash/ Down。Records不在了抛 [IOException]。
      */
     fun write(store: RunRecordStore, runId: String, staging: File, out: OutputStream, logs: List<File> = emptyList(), crashes: List<File> = emptyList()) {
         staging.deleteRecursively()

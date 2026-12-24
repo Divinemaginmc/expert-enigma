@@ -19,7 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 带固定元素的一屏,peek 也返回同一屏,认屏认得出。 */
+/** 带固定元素的一屏,peek 也Back同一屏,认屏认得出。 */
 private class MapScreen(private val els: List<UiElement>, private val pkg: String = "p.a") : ScreenPort by FakeScreen() {
     var peekCount = 0
     override suspend fun snapshot() = ScreenSnapshot("s", pkg, els, 1080, 2400)
@@ -38,7 +38,7 @@ private class MemMapStore(private val graphs: Map<String, ScreenGraph>) : Screen
 class AgentLoopScreenMapTest {
     private val graph = ScreenGraph("p.a", mapOf(
         "home" to ScreenNode("home", "p.a", anchors = mapOf("首页" to 1, "我的" to 1)),
-        "search" to ScreenNode("search", "p.a", anchors = mapOf("搜索" to 1, "结果" to 1)),
+        "search" to ScreenNode("search", "p.a", anchors = mapOf("Search" to 1, "结果" to 1)),
     ))
 
     private fun el(id: String, name: String) =
@@ -50,7 +50,7 @@ class AgentLoopScreenMapTest {
 
     private fun run(screen: ScreenPort, store: ScreenMapStore?, vararg script: Any): List<Message> {
         val knowledge = KnowledgeStore(listOf(KnowledgeEntry("alpha", "alpha", Surface.Android, listOf("p.a"),
-            emptyList(), listOf("alpha"), null, "", "APP.md正文")))
+            emptyList(), listOf("alpha"), null, " ", "APP.md正文")))
         val model = FakeModel(*script)
         runBlocking { AgentLoop(model, toolDispatcher(screen), "B", knowledge = knowledge, screenMaps = store).run("随便") }
         return model.requests.last()
@@ -71,9 +71,9 @@ class AgentLoopScreenMapTest {
         assertTrue(map.contains("屏（2）"))
         assertTrue(map.contains("首页"))
         assertTrue(map.contains("我的"))
-        assertTrue(map.contains("搜索"))
+        assertTrue(map.contains("Search"))
         assertTrue(map.contains("结果"))
-        assertTrue(map.contains("现在在「")) // 认得出当前屏 → 带位置
+        assertTrue(map.contains("Now在「")) // 认得出Current屏 → 带Location
     }
 
     @Test fun noScreenMapWhenNoGraph() {
@@ -94,7 +94,7 @@ class AgentLoopScreenMapTest {
     }
 
     @Test fun doesNotReReadScreenAfterInjection() {
-        // 注过一次屏图之后,同 App 后续步骤不再读屏读盘(去重在前,别每步都 peek)
+        // 注过一次屏图之后,同 App Later步骤不再Reading the screen读盘(去重在前,别每步都 peek)
         val screen = MapScreen(listOf(el("@h", "首页"), el("@m", "我的")))
         val msgs = run(screen, MemMapStore(mapOf("p.a" to graph)),
             reply(call("phone_observe")), reply(call("phone_list_elements")), finish)
@@ -104,12 +104,12 @@ class AgentLoopScreenMapTest {
 
     @Test fun screenMapSurvivesCompression() {
         val model = FakeModel(reply(call("phone_observe")),
-            *(1..15).map { reply(call("wait", """{"seconds":${it / 10.0}}""")) }.toTypedArray(), finish, contextTokens = 100)
-        // 虚拟时间:15 次 wait 不真等
+            *(1..15).map { reply(call("wait", " ""{"seconds":${it / 10.0}}" "")) }.toTypedArray(), finish, contextTokens = 100)
+        // 虚拟Time:15 次 wait 不真等
         runTest {
             AgentLoop(model, toolDispatcher(MapScreen(listOf(el("@h", "首页"), el("@m", "我的")))),
                 "B", knowledge = KnowledgeStore(listOf(KnowledgeEntry("alpha", "alpha", Surface.Android, listOf("p.a"),
-                    emptyList(), listOf("alpha"), null, "", "APP.md正文"))),
+                    emptyList(), listOf("alpha"), null, " ", "APP.md正文"))),
                 screenMaps = MemMapStore(mapOf("p.a" to graph))).run("随便")
         }
         val last = model.requests.last()

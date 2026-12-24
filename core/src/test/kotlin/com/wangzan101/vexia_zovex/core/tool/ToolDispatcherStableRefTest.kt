@@ -28,7 +28,7 @@ import org.junit.Test
 import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 import com.wangzan101.vexia_zovex.core.screen.uistate.interfaces
 
-/** 每次读屏换下一份元素清单;端口编号每屏从 @e1 起,snapshotId 是 p1、p2…;同名元素位置不变。 */
+/** 每次Reading the screenUseDown一份元素清单;Port编号每屏从 @e1 起,snapshotId 是 p1", "p2…;同名元素Location不变。 */
 private class ScriptedScreen(private vararg val screens: List<String>) : ScreenPort by FakeScreen() {
     val calls = mutableListOf<String>()
     var reads = 0
@@ -50,74 +50,74 @@ class ToolDispatcherStableRefTest {
         this["elements"]!!.jsonArray.map { it.jsonObject }.single { it.s("name") == name }.s("ref")
 
     @Test fun observeShowsModelRefsAndSnapshotIds() = runTest {
-        val s = ScriptedScreen(listOf("搜索", "返回"), listOf("新的", "搜索", "返回"))
+        val s = ScriptedScreen(listOf("Search", "Back"), listOf("New的", "Search", "Back"))
         val d = toolDispatcher(s, stableRefs = true)
         val a = d.execute(call("phone_observe")).content
         val b = d.execute(call("phone_list_elements")).content
         assertEquals("p1", a.s("snapshotId")); assertEquals("p2", b.s("snapshotId"))
-        assertEquals(a.refOf("搜索"), b.refOf("搜索"))
-        assertEquals("@e3", b.refOf("新的"))
+        assertEquals(a.refOf("Search"), b.refOf("Search"))
+        assertEquals("@e3", b.refOf("New的"))
     }
 
     @Test fun tapTranslatesToPortRef() = runTest {
-        val s = ScriptedScreen(listOf("搜索", "返回"), listOf("新的", "搜索", "返回"))
+        val s = ScriptedScreen(listOf("Search", "Back"), listOf("New的", "Search", "Back"))
         val d = toolDispatcher(s, stableRefs = true)
         d.execute(call("phone_observe")); d.execute(call("phone_observe"))
-        val r = d.execute(call("phone_tap", """{"ref":"@e2","snapshotId":"p2"}"""))
-        // 模型的 @e2(返回)在端口第二屏是 @e3
+        val r = d.execute(call("phone_tap", " ""{"ref":"@e2","snapshotId":"p2"}" ""))
+        // Model的 @e2(Back)在Port第二屏是 @e3
         assertEquals(listOf("tapRef @e3 p2"), s.calls)
         assertEquals("true", r.content.s("ok"))
         assertNull(r.content["relocated"])
-        assertNull(r.content["portRef"]) // 端口编号不给模型
+        assertNull(r.content["portRef"]) // Port编号不给Model
         assertEquals("@e3", r.record.s("portRef"))
         assertEquals("p2", r.record.s("portSnapshotId"))
-        d.execute(call("phone_type_text", """{"ref":"@e1","snapshotId":"p2","text":"x"}"""))
-        d.execute(call("phone_clear_text", """{"ref":"@e1","snapshotId":"p2"}"""))
+        d.execute(call("phone_type_text", " ""{"ref":"@e1","snapshotId":"p2","text":"x"}" ""))
+        d.execute(call("phone_clear_text", " ""{"ref":"@e1","snapshotId":"p2"}" ""))
         assertEquals(listOf("tapRef @e3 p2", "type @e2 p2", "clear @e2 p2"), s.calls)
     }
 
     @Test fun olderSnapshotStillCurrentIsRelocated() = runTest {
-        val s = ScriptedScreen(listOf("搜索", "返回"), listOf("新的", "搜索", "返回"))
+        val s = ScriptedScreen(listOf("Search", "Back"), listOf("New的", "Search", "Back"))
         val d = toolDispatcher(s, stableRefs = true)
         d.execute(call("phone_observe")); d.execute(call("phone_observe"))
-        val r = d.execute(call("phone_tap", """{"ref":"@e1","snapshotId":"p1"}"""))
+        val r = d.execute(call("phone_tap", " ""{"ref":"@e1","snapshotId":"p1"}" ""))
         assertEquals(listOf("tapRef @e2 p2"), s.calls)
         assertEquals("true", r.content.s("relocated"))
     }
 
     @Test fun staleRefReturnsStaleError() = runTest {
-        val s = ScriptedScreen(listOf("搜索", "返回"), listOf("新的"))
+        val s = ScriptedScreen(listOf("Search", "Back"), listOf("New的"))
         val d = toolDispatcher(s, stableRefs = true)
         d.execute(call("phone_observe")); d.execute(call("phone_observe"))
-        for (args in listOf("""{"ref":"@e1","snapshotId":"p1"}""")) {
+        for (args in listOf(" ""{"ref":"@e1","snapshotId":"p1"}" "")) {
             val r = d.execute(call("phone_tap", args))
             assertEquals("ref_expired", r.content.s("error"))
             assertTrue("Read the screen again" in r.content.s("message"))
         }
-        assertEquals("ref_expired", d.execute(call("phone_type_text", """{"ref":"@e2","snapshotId":"p1","text":"x"}""")).content.s("error"))
+        assertEquals("ref_expired", d.execute(call("phone_type_text", " ""{"ref":"@e2","snapshotId":"p1","text":"x"}" "")).content.s("error"))
         assertTrue(s.calls.isEmpty())
     }
 
     @Test fun gateSeesModelRefsInTheirSnapshot() = runTest {
-        val s = ScriptedScreen(listOf("发送", "返回"), listOf("新的", "发送", "返回"))
+        val s = ScriptedScreen(listOf("Send", "Back"), listOf("New的", "Send", "Back"))
         val d = toolDispatcher(s, stableRefs = true)
         d.execute(call("phone_observe")); d.execute(call("phone_observe"))
-        val args = Json.parseToJsonElement("""{"ref":"@e1","snapshotId":"p2"}""").jsonObject
+        val args = Json.parseToJsonElement(" ""{"ref":"@e1","snapshotId":"p2"}" "").jsonObject
         val snap = d.interfaces.actionTarget(d.declared("phone_tap"), args).aimed
         assertNotNull(snap); assertEquals("p2", snap!!.snapshotId)
-        assertEquals("发送", snap.elements.single { it.ref == "@e1" }.name)
+        assertEquals("Send", snap.elements.single { it.ref == "@e1" }.name)
         assertNotNull(IrreversibleDetector.classify("phone_tap", args, snap, d.interfaces.peek()))
-        // 旧 snapshotId 但编号仍在最新一屏:按最新一屏判(真正点下去的是最新一屏里的它)
-        val old = Json.parseToJsonElement("""{"ref":"@e1","snapshotId":"p1"}""").jsonObject
-        assertTrue(d.interfaces.actionTarget(d.declared("phone_tap"), old).aimed!!.elements.any { it.name == "新的" })
+        // 旧 snapshotId 但编号仍在最New一屏:按最New一屏判(真正点Down去的是最New一屏里的它)
+        val old = Json.parseToJsonElement(" ""{"ref":"@e1","snapshotId":"p1"}" "").jsonObject
+        assertTrue(d.interfaces.actionTarget(d.declared("phone_tap"), old).aimed!!.elements.any { it.name == "New的" })
         assertNotNull(IrreversibleDetector.classify("phone_tap", old, d.interfaces.actionTarget(d.declared("phone_tap"), old).aimed, d.interfaces.peek()))
     }
 
     @Test fun flagOffPassesRefsThrough() = runTest {
-        val s = ScriptedScreen(listOf("搜索"))
+        val s = ScriptedScreen(listOf("Search"))
         val d = toolDispatcher(s)
         assertEquals("p1", d.execute(call("phone_observe")).content.s("snapshotId"))
-        val r = d.execute(call("phone_tap", """{"ref":"@e1","snapshotId":"p1"}"""))
+        val r = d.execute(call("phone_tap", " ""{"ref":"@e1","snapshotId":"p1"}" ""))
         assertEquals(listOf("tapRef @e1 p1"), s.calls)
         assertNull(r.record["portRef"])
         assertNull(r.record["portSnapshotId"])
@@ -133,12 +133,12 @@ class ToolDispatcherStableRefTest {
         val m = FakeModel(
             reply(Part.ToolCall("a", "phone_observe", "{}")),
             reply(Part.ToolCall("b", "phone_observe", "{}")),
-            reply(Part.ToolCall("c", "phone_tap", """{"ref":"@e2","snapshotId":"p2"}""")),
-            com.wangzan101.vexia_zovex.core.testing.answerReply("好了"),
+            reply(Part.ToolCall("c", "phone_tap", " ""{"ref":"@e2","snapshotId":"p2"}" "")),
+            com.wangzan101.vexia_zovex.core.testing.answerReply("OK了"),
         )
-        val s = ScriptedScreen(listOf("搜索", "返回"), listOf("新的", "搜索", "返回"))
+        val s = ScriptedScreen(listOf("Search", "Back"), listOf("New的", "Search", "Back"))
         kotlinx.coroutines.runBlocking {
-            AgentLoop(m, toolDispatcher(s, stableRefs = true), "BASE", sink = sink).run("看看")
+            AgentLoop(m, toolDispatcher(s, stableRefs = true), "BASE", sink = sink).run("Take a look")
         }
         val tap = events.filterIsInstance<RunEvent.ToolResult>().single { it.tool == "phone_tap" }
         val rec = Json.parseToJsonElement(tap.resultJson).jsonObject
@@ -156,13 +156,13 @@ class ToolDispatcherStableRefTest {
         val m = FakeModel(
             reply(Part.ToolCall("a", "phone_observe", "{}")),
             reply(Part.ToolCall("b", "phone_observe", "{}")),
-            reply(Part.ToolCall("c", "phone_tap", """{"ref":"@e1","snapshotId":"p2"}""")),
+            reply(Part.ToolCall("c", "phone_tap", " ""{"ref":"@e1","snapshotId":"p2"}" "")),
             com.wangzan101.vexia_zovex.core.testing.answerReply("没发"),
         )
-        val s = ScriptedScreen(listOf("提交订单", "返回"), listOf("新的", "提交订单", "返回"))
+        val s = ScriptedScreen(listOf("Submit订单", "Back"), listOf("New的", "Submit订单", "Back"))
         kotlinx.coroutines.runBlocking {
             AgentLoop(m, toolDispatcher(s, stableRefs = true), "BASE", sink = sink,
-                confirmations = com.wangzan101.vexia_zovex.core.safety.gate.ConfirmationGate()).run("看看")
+                confirmations = com.wangzan101.vexia_zovex.core.safety.gate.ConfirmationGate()).run("Take a look")
         }
         assertTrue(s.calls.isEmpty())
         val tap = events.filterIsInstance<RunEvent.ToolResult>().single { it.tool == "phone_tap" }

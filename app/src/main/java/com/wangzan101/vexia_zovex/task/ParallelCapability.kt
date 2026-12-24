@@ -3,12 +3,12 @@ package com.wangzan101.vexia_zovex.task
 import com.wangzan101.vexia_zovex.R
 import com.wangzan101.vexia_zovex.i18n.tr
 
-/** 此刻最多能同时操作手机的任务数(手机座位);[reason] 说明为什么只能一个(设置页显示),没有限制时为空。 */
+/** 此刻最多能同时ActionsPhone的任务数(Phone座位);[reason] Speak明为什么只能一个(Settings页Show),None限制时为空。 */
 data class ParallelLimit(val max: Int, val reason: String?)
 
 /**
- * 任务总数上限:宽的常量,只防一下子开太多;同时操作手机的任务数另由手机座位([ParallelCapability])限制。
- * 低内存设备放得更紧。
+ * 任务总数Up限:宽的常量,只防一Down子开太多;同时ActionsPhone的任务数另由Phone座位([ParallelCapability])限制。
+ * Low内存Device放得更紧。
  */
 object TaskCapacity {
     const val TOTAL = 4
@@ -18,8 +18,8 @@ object TaskCapacity {
 }
 
 /**
- * 按设备能力决定手机座位数(同时操作手机的任务数):每块虚拟屏要有独立焦点(安卓 14+);低内存设备只一个;
- * 其余按用户设定的上限,限定在 1–3。
+ * 按DeviceCapabilities决定Phone座位数(同时ActionsPhone的任务数):每块Virtual display要有独立焦点(安卓 14+);Low内存Device只一个;
+ * 其余按User设定的Up限,限定在 1–3。
  */
 object ParallelCapability {
     const val MIN_SDK = 34

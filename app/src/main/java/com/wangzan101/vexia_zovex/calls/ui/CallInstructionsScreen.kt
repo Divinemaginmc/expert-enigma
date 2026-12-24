@@ -51,7 +51,7 @@ internal fun ExpiryPreset.expiresAt(nowMs: Long, zone: ZoneId = ZoneId.systemDef
     ExpiryPreset.TwoHours -> nowMs + 2 * 60 * 60 * 1_000L
 }
 
-/** 已存的有效期对应哪个预设;自定义时间(含早先选的「两小时」)不对应任何一个,保存时原样保留。 */
+/** 已存的Valid for对应哪个预设;CustomTime(含早先选的「Two hours」)不对应任何一个,Save时原样保留。 */
 internal fun expiryPresetOf(expiresAtMs: Long?, nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): ExpiryPreset? =
     listOf(ExpiryPreset.Forever, ExpiryPreset.Tonight).firstOrNull { it.expiresAt(nowMs, zone) == expiresAtMs }
 
@@ -69,9 +69,9 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
     val savedLabel = stringResource(R.string.call_instructions_saved)
     val failedLabel = stringResource(R.string.call_instructions_failed)
     val presets = listOf(
-        "delivery" to CallInstruction("", stringResource(R.string.call_instructions_delivery),
+        "delivery" to CallInstruction(" ", stringResource(R.string.call_instructions_delivery),
             stringResource(R.string.call_instructions_delivery_when), stringResource(R.string.call_instructions_delivery_reply)),
-        "business" to CallInstruction("", stringResource(R.string.call_instructions_business),
+        "business" to CallInstruction(" ", stringResource(R.string.call_instructions_business),
             stringResource(R.string.call_instructions_business_when), stringResource(R.string.call_instructions_business_reply)),
     )
 
@@ -94,7 +94,7 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
         Modifier.testTag("call-instructions").imePadding()) {
         PageIntro(stringResource(R.string.call_instructions_intro))
         storageError?.let { NoticeBanner(it.display(), Modifier.padding(bottom = 12.dp)) }
-        VexiaZovexButton(stringResource(R.string.call_instructions_add), { open(CallInstruction("", "", "", "")) },
+        VexiaZovexButton(stringResource(R.string.call_instructions_add), { open(CallInstruction(" ", " ", " ", " ")) },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-instruction-add"))
         if (storageError == null) feedback?.let {
             if (it == failedLabel) NoticeBanner(it, Modifier.padding(bottom = 12.dp))
@@ -185,7 +185,7 @@ private fun RuleCard(rule: CallInstruction, onToggle: (Boolean) -> Unit, onEdit:
     }
 }
 
-/** 到期时间一行:没到期是时钟图标,到期了换成「已过期」胶囊。规则卡片和编辑弹窗共用。 */
+/** 到期Time一行:没到期是时钟图标,到期了Use成「已过期」胶囊。规则卡片和Edit弹窗共用。 */
 @Composable
 private fun ExpiryLine(expiresAtMs: Long, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors

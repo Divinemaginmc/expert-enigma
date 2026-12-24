@@ -53,7 +53,7 @@ class WechatSettingsTest {
     @Test fun pageHasNoPerChannelUnlockSwitch() {
         store.saveAccount(account)
         page()
-        // 锁屏解锁只在「手机操作」统一管，微信页不再单独开关
+        // 锁屏解锁只在「Phone control」统一管，WeChat页不再单独开关
         compose.onNodeWithTag("wechat-enabled", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("wechat-allow-unlock").assertDoesNotExist()
     }
@@ -63,7 +63,7 @@ class WechatSettingsTest {
         page()
         val footer = com.wangzan101.vexia_zovex.i18n.tr(com.wangzan101.vexia_zovex.R.string.wechat_footer)
         compose.onNodeWithText(footer, substring = true).assertDoesNotExist()
-        compose.onNodeWithText("详情").performScrollTo().performClick()
+        compose.onNodeWithText("Details").performScrollTo().performClick()
         compose.onNodeWithText(footer, substring = true).performScrollTo().assertIsDisplayed()
     }
 
@@ -71,8 +71,8 @@ class WechatSettingsTest {
         store.saveAccount(account)
         page()
         compose.onNodeWithTag("wechat-enabled", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("解除绑定").performScrollTo().performClick()
-        compose.clickInDialog("解除绑定")
+        compose.onNodeWithText("Unlink").performScrollTo().performClick()
+        compose.clickInDialog("Unlink")
         compose.waitUntil(5_000) { store.account() == null }
         compose.onNodeWithTag("wechat-enabled", useUnmergedTree = true).assertDoesNotExist()
         assertNull(WechatStore(dir, cipher).account())
@@ -82,13 +82,13 @@ class WechatSettingsTest {
         store.saveAccount(account)
         val before = store.enabled()
         page()
-        // 模拟状态文件写入失败，核对页面没有显示尚未保存的开关状态。
+        // 模拟StatusFiles写入Error，核对页面NoneShow尚未Save的开关Status。
         assertTrue(File(dir, "state.json.tmp").mkdir())
         compose.onNodeWithTag("wechat-enabled", useUnmergedTree = true).performScrollTo().performClick()
         compose.waitUntil(5_000) {
-            compose.onAllNodesWithText("设置未能保存，请重试。").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("The change couldn’t be saved. Try again.").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("设置未能保存，请重试。").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("The change couldn’t be saved. Try again.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("wechat-enabled", useUnmergedTree = true).performScrollTo().assertIsEnabled()
         assertEquals(before, store.enabled())
         assertEquals(before, WechatStore(dir, cipher).enabled())

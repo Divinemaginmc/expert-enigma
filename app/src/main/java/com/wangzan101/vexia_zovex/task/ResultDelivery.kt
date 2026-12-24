@@ -16,7 +16,7 @@ internal object ResultDelivery {
 
     suspend fun prepare(outbox: Outbox, channel: Channel, peer: ChannelPeer, result: Delivery.Result, files: List<SharedFile>) {
         val images = if (!channel.supportsImages) emptyList() else files
-            .filter { it.name.substringAfterLast('.', "").lowercase() in IMAGE_EXTENSIONS }
+            .filter { it.name.substringAfterLast('.', " ").lowercase() in IMAGE_EXTENSIONS }
             .distinctBy { it.uri }
             .mapIndexed { index, file ->
                 Delivery.Image("${result.id}:image:$index", result.threadId, file.uri, file.name, file.size, file.sha256)
@@ -40,7 +40,7 @@ internal object ResultDelivery {
         if (state != DeliveryState.Delivered) {
             val failed = state == DeliveryState.Failed
             val notice = if (failed) RunRecovery.failedNotice(result.id) else RunRecovery.uncertainNotice(result.id)
-            // 文字先发且已经到了:别把整份结果说成「送达失败」,如实说清是几张图片没发出去
+            // Text先发且已经到了:别把整份结果Speak成「送达Error」,如实Speak清是几张Images没Send去
             val failedImages = states.drop(1).count { it == DeliveryState.Failed }
             val textDelivered = states.first() == DeliveryState.Delivered
             val message = if (failed && textDelivered && failedImages > 0) {

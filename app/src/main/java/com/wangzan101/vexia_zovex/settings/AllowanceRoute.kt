@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.core.net.LocalHosts
 import com.wangzan101.vexia_zovex.core.model.usage.AllowanceSource
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/** 一家服务商的余额从哪里查:官方地址认得出、对方有查余额的接口时给 [source];本机、局域网里的服务记 [selfHosted]。 */
+/** 一家Providers的余额从哪里查:官方Address认得出", "Other party有查余额的API type时给 [source];本机", "局域网里的Server记 [selfHosted]。 */
 internal data class AllowanceRoute(
     val source: AllowanceSource? = null,
     val selfHosted: Boolean = false,
@@ -19,7 +19,7 @@ internal data class AllowanceRoute(
             if (LocalHosts.bypassesProxy(url.host) && (preset?.selfHosted == true || provider.name in selfHostedNames)) {
                 return AllowanceRoute(selfHosted = true)
             }
-            // DeepSeek 同时把不带 /v1 和带 /v1 的地址列为官方接入地址。
+            // DeepSeek 同时把Don’t send /v1 和带 /v1 的Address列为官方接入Address。
             val label = if (url.toString().trimEnd('/') == "https://api.deepseek.com/v1") "DeepSeek" else preset?.label
             return when (label) {
                 "DeepSeek" -> AllowanceRoute(AllowanceSource.DeepSeek)

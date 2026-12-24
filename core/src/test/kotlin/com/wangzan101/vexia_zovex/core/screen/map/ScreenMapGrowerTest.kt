@@ -5,7 +5,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 内存里的屏图仓库,记录写入,可配置 save 抛错。 */
+/** 内存里的屏图仓库,Records写入,可Configuring save 抛错。 */
 private class MemStore(private val graphs: MutableMap<String, ScreenGraph> = mutableMapOf()) : ScreenMapStore {
     var failSave = false
     override fun load(app: String) = graphs[app]
@@ -26,7 +26,7 @@ class ScreenMapGrowerTest {
         ))
         val fragment = ScreenGraph("p.a", mapOf(
             "home" to node("home", "p.a", mapOf("首页" to 1, "我的" to 1)),
-            "editor" to node("editor", "p.a", mapOf("新笔记" to 1)),
+            "editor" to node("editor", "p.a", mapOf("New笔记" to 1)),
         ))
         ScreenMapGrower.grow(store, mapOf("p.a" to fragment))
         val g = store.load("p.a")!!

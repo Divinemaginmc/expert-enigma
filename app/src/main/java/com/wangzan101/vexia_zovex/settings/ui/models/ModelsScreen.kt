@@ -45,7 +45,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexSize
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 设置 › 模型:和上手时的配置模型是同一页([ModelSetupScreen]),不在引导流程里。 */
+/** Settings › Model:和Up手时的Set up a model是同一页([ModelSetupScreen]),不在Steer流程里。 */
 @Composable
 fun ModelsScreen(
     store: ProviderStore, onBack: () -> Unit,
@@ -61,7 +61,7 @@ fun ModelsScreen(
     ModelSetupScreen(store, onboarding = false, onBack = onBack, onDone = onBack, onOpenSpeech = onOpenSpeech, onOpenVoice = onOpenVoice, onOpenImage = onOpenImage, onOpenVideo = onOpenVideo, onOpenUsage = onOpenUsage, onOpenVoiceCatalog = onOpenVoiceCatalog, onOpenCallMode = onOpenCallMode, onOpenWebSearch = onOpenWebSearch)
 }
 
-/** 子页面共用的骨架:顶栏 + 可滚动内容。 */
+/** 子页面共用的骨架:顶栏 + 可ScrollContent。 */
 @Composable
 internal fun Page(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
     val scrollState = rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) {
@@ -78,8 +78,8 @@ internal fun Page(title: String, onBack: () -> Unit, content: @Composable () -> 
 }
 
 /**
- * 用途一行,和设置里别的行一个样子:标题是用途。选了具体模型时模型名写在标题下(长名字也放得下);
- * 选的是「不用」「用主模型」这类选项时写在右边当值,标题下是补充说明。
+ * Roles一行,和Settings里别的行一个Look:Title是Roles。选了具体Model时Model name写在TitleDown(长Name也放得Down);
+ * 选的是「None」「Use main model」这类选项时写在Right边当Value,TitleDown是补充Speak明。
  */
 @Composable
 internal fun RoleCard(icon: ImageVector, label: String, line: ModelsCopy.RoleLine, first: Boolean = false, tag: String, onClick: () -> Unit) {
@@ -90,7 +90,7 @@ internal fun RoleCard(icon: ImageVector, label: String, line: ModelsCopy.RoleLin
     }
 }
 
-/** 服务商一行:左边是名字首字的图标块;[warning] 是要提醒的一句(用提醒色另起一行)。 */
+/** Providers一行:Left边是Name首字的图标块;[warning] 是要提醒的一句(用提醒色另起一行)。 */
 @Composable
 internal fun ProviderRow(p: Provider, line: String, first: Boolean, warning: String? = null, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -115,4 +115,4 @@ internal fun ProviderRow(p: Provider, line: String, first: Boolean, warning: Str
     }
 }
 
-// ---------- 选某个用途用哪个模型 ----------
+// ---------- 选某个Roles用哪个Model ----------

@@ -18,7 +18,7 @@ class SelfCheckRunnerTest {
         wirelessDebugging = true, appVersion = "0.1.21", appBuild = "abc1234",
     )
 
-    /** 假端口:按表给结论,记下调用顺序;表里没写的算通过。 */
+    /** 假Port:按表给Conclusion,RememberCalls顺序;表里没写的算Pass。 */
     private class FakePort(
         val facts: DeviceFacts,
         val outcomes: Map<SelfCheck, suspend () -> CheckOutcome> = emptyMap(),
@@ -51,7 +51,7 @@ class SelfCheckRunnerTest {
 
     @Test
     fun independentChecksRunTogether() = runTest {
-        // 内置浏览器、沙箱、助手各要 4 秒:并行跑时整次约 4 秒,不是一个接一个等十几秒
+        // Built-in browser", "Sandbox", "助手各要 4 秒:并行跑时整次约 4 秒,不是一个接一个等十几秒
         val port = FakePort(
             facts,
             mapOf(
@@ -70,7 +70,7 @@ class SelfCheckRunnerTest {
 
     @Test
     fun checksThatShareTheVirtualScreenNeverOverlap() = runTest {
-        // 点按和打字、持续观察、主屏检查都落在同一块虚拟屏上:后一项要等前一项跑完(不管它成没成)
+        // Taps and typing", "持续观察", "主屏检查都落在同一块Virtual displayUp:后一项要等前一项跑完(不管它成没成)
         val deviceFacts = facts
         val active = mutableSetOf<SelfCheck>()
         var overlap: String? = null
@@ -106,7 +106,7 @@ class SelfCheckRunnerTest {
             assertEquals(c.name, CheckStatus.Skipped, s.of(c).status)
             assertFalse(c.name, c in port.calls)
         }
-        // 直接缺的那一项写在跳过的原因里
+        // 直接缺的那一项写在Skipped的原因里
         assertEquals(SelfCheck.HELPER, s.of(SelfCheck.VIRTUAL_DISPLAY).blockedBy)
         assertEquals("needs helper (fail)", s.of(SelfCheck.VIRTUAL_DISPLAY).detail)
         assertEquals(SelfCheck.VIRTUAL_DISPLAY, s.of(SelfCheck.APP_LAUNCH).blockedBy)
@@ -169,7 +169,7 @@ class SelfCheckRunnerTest {
 
     @Test
     fun theTotalBudgetLimitsWhatStartsLate() = runTest {
-        // 总预算 6 秒:助手用掉 4 秒,虚拟屏 4 秒后才开始、只剩 2 秒,要跑 4 秒的活按 2 秒超时
+        // 总预算 6 秒:助手用掉 4 秒,Virtual display 4 秒后才From", "只剩 2 秒,要跑 4 秒的活按 2 秒超时
         val port = FakePort(
             facts,
             mapOf(
@@ -200,7 +200,7 @@ class SelfCheckRunnerTest {
         assertEquals(SelfCheckState.Phase.Cancelled, s.phase)
         assertEquals(1, port.released)
         assertEquals(CheckStatus.Pass, s.of(SelfCheck.ACTIONS).status)
-        // 并行跑:不靠虚拟屏的「另一份 App」在取消前已经跑完,等「持续运行」的主屏检查还没开始
+        // 并行跑:不靠Virtual display的「另一份 App」在Cancel前已经跑完,等「Keeps running」的主屏检查Not started yet
         assertEquals(CheckStatus.Pass, s.of(SelfCheck.APP_COPIES).status)
         for (c in listOf(SelfCheck.STAYS_ALIVE, SelfCheck.MAIN_SCREEN)) {
             assertEquals(c.name, CheckStatus.Skipped, s.of(c).status)

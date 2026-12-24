@@ -68,10 +68,10 @@ internal class AuthenticatedBrowserDownloads(context: Context) {
     }.getOrNull()
 
     /**
-     * 页面自己生成的内容(blob:、data:)已在内存里:直接写进下载目录,和别的下载一样出现在下载面板里。
-     * 和 [enqueue] 一样先清掉上次进程留下的半截记录;分块写入,块与块之间让协程检查取消;
-     * 写完才发布(IS_PENDING),任何失败、发布出错或被取消都会删掉这条没发布的记录,不留占位。
-     * 返回实际保存的名字(重名时系统会加编号);写不进去时为 null。
+     * 页面自己Generate的Content(blob:", "data:)已在内存里:直接写进DownloadDirectory,和别的Download一样出NowDownload面板里。
+     * 和 [enqueue] 一样先清掉Up次进程留Down的半截Records;分块写入,块与块之间让协程检查Cancel;
+     * 写完才发布(IS_PENDING),任何Error", "发布Erroror被Cancel都会删掉这条没发布的Records,不留占位。
+     * Back实际Save的Name(重名时系统会加编号);写不进去时为 null。
      */
     suspend fun save(bytes: ByteArray, name: String, mime: String?): String? =
         withContext(Dispatchers.IO) { write(bytes, name, mime) }
@@ -100,7 +100,7 @@ internal class AuthenticatedBrowserDownloads(context: Context) {
             }
             published = true
         } catch (e: CancellationException) {
-            // 取消照常往上走;没发布的记录由 finally 删掉
+            // Cancel照常往Up走;没发布的Records由 finally 删掉
             throw e
         } catch (_: Exception) {
             return null
@@ -110,14 +110,14 @@ internal class AuthenticatedBrowserDownloads(context: Context) {
         return displayName(uri) ?: name
     }
 
-    /** 这一条在下载目录里的名字(系统可能因重名改过)。 */
+    /** 这一条在DownloadDirectory里的Name(系统可能因重名Change过)。 */
     private fun displayName(uri: Uri): String? = runCatching {
         resolver.query(uri, arrayOf(MediaColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
         }
     }.getOrNull()
 
-    /** 在下载目录里建一条待发布的记录。 */
+    /** 在DownloadDirectory里建一条待发布的Records。 */
     private fun create(name: String, mime: String?): Uri? = resolver.insert(collection, ContentValues().apply {
         put(MediaColumns.DISPLAY_NAME, name)
         put(MediaColumns.RELATIVE_PATH, DIRECTORY)
@@ -205,7 +205,7 @@ internal class AuthenticatedBrowserDownloads(context: Context) {
 
     private companion object {
         val DIRECTORY = "${Environment.DIRECTORY_DOWNLOADS}/Vexia Zovex Browser/"
-        /** 写入分块的大小:块与块之间让协程检查取消。 */
+        /** 写入分块的LargeSmall:块与块之间让协程检查Cancel。 */
         const val SAVE_CHUNK = 64 * 1024
         val COLUMNS = arrayOf(MediaColumns._ID, MediaColumns.DISPLAY_NAME, MediaColumns.SIZE, MediaColumns.MIME_TYPE, MediaColumns.DATE_ADDED)
     }

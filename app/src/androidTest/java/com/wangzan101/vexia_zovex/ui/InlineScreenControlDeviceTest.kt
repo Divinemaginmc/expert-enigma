@@ -29,7 +29,7 @@ import org.junit.Test
 import org.junit.rules.ExternalResource
 import com.wangzan101.vexia_zovex.settings.ui.models.edit
 
-/** 真机完整链路：固定模型回复，真实 TaskRun、虚拟屏、系统设置与触控输入。 */
+/** 真机完整链路：固定ModelReply，真实 TaskRun", "Virtual display", "系统Settings与触控Input。 */
 class InlineScreenControlDeviceTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
     private val ctx = instr.targetContext
@@ -67,7 +67,7 @@ class InlineScreenControlDeviceTest {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun fit(run: com.wangzan101.vexia_zovex.task.TaskRun) {
-        var lastState = ""
+        var lastState = " "
         try { compose.waitUntil(15_000) {
             val area = compose.onNodeWithTag("operation-screen-viewport").fetchSemanticsNode().boundsInRoot
             val display = ctx.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(run.displayId.value)
@@ -87,17 +87,17 @@ class InlineScreenControlDeviceTest {
         val vm = (ctx.applicationContext as VexiaZovexApp).chat
         compose.runOnUiThread {
             vm.newConversation()
-            assertTrue(vm.send("打开设置，供我测试手动接管，不修改设置", Prerequisites.Check(emptyList())))
+            assertTrue(vm.send("OpenSettings，供我Test手动接管，不修Change a setting", Prerequisites.Check(emptyList())))
             testConversation = vm.ui.value.conversationId
         }
         model.awaitCall()
-        model.feed("phone_launch_app", """{"package":"com.android.settings"}""")
+        model.feed("phone_launch_app", " ""{"package":"com.android.settings"}" "")
         model.awaitCall()
         model.feed("phone_observe")
         model.awaitCall()
         val run = DeviceTaskState.run(vm.ui.value.conversationId!!)!!
         assertNotNull(DeviceSupport.pollUntil(10_000) { run.frames.value })
-        // 用真实输入框验证坐标，避免依赖某一版系统设置的语言或导航状态。
+        // 用真实Input框Verify坐标，避免依赖某一版系统Settings的Languageor导航Status。
         DeviceSupport.startTestActivity(run.displayId.value, FieldsTestActivity::class.java)
         compose.onNodeWithTag("operation-screen-pane").assertExists()
         fit(run)
@@ -119,7 +119,7 @@ class InlineScreenControlDeviceTest {
         val service = DeviceSupport.service()
         val search = DeviceSupport.pollUntil(5_000) {
             service.windowsOn(run.displayId.value).mapNotNull { it.root }.flatMap {
-                it.findAccessibilityNodeInfosByText("假搜索框")
+                it.findAccessibilityNodeInfosByText("假Search框")
             }.firstOrNull { it.isVisibleToUser }?.let { node -> Rect().also(node::getBoundsInScreen) }
         }
         assertNotNull("test search field not found on virtual display", search)
@@ -146,7 +146,7 @@ class InlineScreenControlDeviceTest {
         assertTrue(runBlocking { run.screenBack(frame.width, frame.height) })
         compose.onNodeWithTag("screen-control-toggle").performClick()
         assertNotNull(DeviceSupport.pollUntil(5_000) { true.takeIf { run.manualControl.state.value == ManualControl.State.Automatic } })
-        // 接管前已在等待的模型回复必须丢弃，而非执行这次返回动作。
+        // 接管前已在Wait的ModelReply必须丢弃，而非执行这次Back动作。
         model.feed("phone_back")
         val fresh = model.awaitCall()
         assertTrue(fresh.messages.toString().contains("The screen changed"))

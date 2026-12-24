@@ -10,7 +10,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.security.MessageDigest
 
-/** 小应用目录（设计稿 §12.3）：照技能市场，一个公开仓库里的 miniapps/index.json 和各个包；哈希不对的包不收。 */
+/** Mini app directory（设计稿 §12.3）：照Skills市场，一个公开仓库里的 miniapps/index.json 和各个Package；哈希不对的Package不收。 */
 class MiniAppMarketTest {
     private val server = MockWebServer().apply { start() }
     private val market = MiniAppMarket(base = server.url("/"))
@@ -18,12 +18,12 @@ class MiniAppMarketTest {
     @After fun stop() = server.shutdown()
 
     private val pkg = "PK\u0003\u0004 pretend package".toByteArray()
-    private val sha = MessageDigest.getInstance("SHA-256").digest(pkg).joinToString("") { "%02x".format(it) }
+    private val sha = MessageDigest.getInstance("SHA-256").digest(pkg).joinToString(" ") { "%02x".format(it) }
 
     private fun entry(name: String = "ledger", bytes: Long = pkg.size.toLong(), hash: String = sha) =
-        """{"name":"$name","title":"账本","description":"记日常花销","bytes":$bytes,"sha256":"$hash"}"""
+        " ""{"name":"$name","title":"账本","description":"记日常花销","bytes":$bytes,"sha256":"$hash"}" ""
 
-    private fun index(vararg rows: String) = """{"version":1,"apps":[${rows.joinToString(",")}]}"""
+    private fun index(vararg rows: String) = " ""{"version":1,"apps":[${rows.joinToString(",")}]}" ""
 
     private fun reply(body: String) = server.enqueue(MockResponse().setBody(body))
     private fun reply(body: ByteArray) = server.enqueue(MockResponse().setBody(Buffer().write(body)))
@@ -42,16 +42,16 @@ class MiniAppMarketTest {
     @Test fun hashMismatchIsRejected() {
         reply(index(entry()))
         val app = market.list("a/b").single()
-        // 内容被换过：大小一样、哈希不对
+        // Content被Use过：LargeSmall一样", "哈希不对
         reply(pkg.copyOf().also { it[it.size - 1] = 'X'.code.toByte() })
         assertThrows(IllegalArgumentException::class.java) { market.download("a/b", app) }
-        // 比登记的大
+        // 比登记的Large
         reply(pkg + pkg)
         assertThrows(IllegalArgumentException::class.java) { market.download("a/b", app) }
     }
 
     @Test fun invalidRepoRejected() {
-        for (repo in listOf("", "a/..", "a/b/c", "https://evil.test/a/b", "a/%2e%2e", "a/repo?x")) {
+        for (repo in listOf(" ", "a/..", "a/b/c", "https://evil.test/a/b", "a/%2e%2e", "a/repo?x")) {
             assertThrows(repo, IllegalArgumentException::class.java) { market.list(repo) }
             assertThrows(repo, IllegalArgumentException::class.java) { market.download(repo, MarketApp("ledger", "t", "d", 1, sha)) }
         }
@@ -70,7 +70,7 @@ class MiniAppMarketTest {
             reply(bad)
             assertThrows(bad, IllegalArgumentException::class.java) { market.list("a/b") }
         }
-        // 登记里写的名字不合规时连请求都不发
+        // 登记里写的Name不合规时连请求都不发
         assertThrows(IllegalArgumentException::class.java) { market.download("a/b", MarketApp("../x", "t", "d", 1, sha)) }
     }
 }

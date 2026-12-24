@@ -16,7 +16,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 自身工具:开关/来源的暴露矩阵、只读状态、文件路径、通知限流、剪贴板。 */
+/** 自身Tools:开关/Source的暴露矩阵", "Read onlyStatus", "Files路径", "Notifications限流", "Clipboard。 */
 class SelfToolsTest {
     private class FakeSelf : SelfPort {
         var status = SelfStatus(
@@ -95,15 +95,15 @@ class SelfToolsTest {
     @Test fun statusIsReadAndCarriesNoSecrets() = runTest {
         val d = toolDispatcher(FakeScreen(), self = FakeSelf())
         val out = d.executeRead(call("vexia_zovex_status")).content.toString()
-        assertTrue(out, out.contains("\"version\":\"1.2.3\""))
-        assertTrue(out, out.contains("\"main\":\"Main\""))
+        assertTrue(out, out.contains("\"version\":\"1.2.3\" "))
+        assertTrue(out, out.contains("\"main\":\"Main\" "))
         assertFalse(out, out.contains("token", ignoreCase = true) || out.contains("apiKey", ignoreCase = true))
     }
 
     @Test fun openScreenOpensTheEnumScreen() = runTest {
         val port = FakeSelf()
         val d = toolDispatcher(FakeScreen(), self = port, selfOperate = port)
-        val out = d.execute(call("vexia_zovex_open_screen", """{"screen":"settings"}""")).content
+        val out = d.execute(call("vexia_zovex_open_screen", " ""{"screen":"settings"}" "")).content
         assertTrue(out.toString(), out["ok"]!!.jsonPrimitive.content == "true")
         assertEquals(SelfScreen.Settings, port.opened)
     }
@@ -111,9 +111,9 @@ class SelfToolsTest {
     @Test fun openFileStaysInsideWorkspace() = runTest {
         val port = FakeSelf()
         val d = toolDispatcher(FakeScreen(), self = port, selfOperate = port)
-        val bad = d.execute(call("vexia_zovex_open_file", """{"path":"/etc/passwd"}""")).content
+        val bad = d.execute(call("vexia_zovex_open_file", " ""{"path":"/etc/passwd"}" "")).content
         assertEquals("invalid_path", bad["error"]!!.jsonPrimitive.content)
-        val good = d.execute(call("vexia_zovex_open_file", """{"path":"/workspace/out/report.pdf"}""")).content
+        val good = d.execute(call("vexia_zovex_open_file", " ""{"path":"/workspace/out/report.pdf"}" "")).content
         assertEquals("true", good["ok"]!!.jsonPrimitive.content)
         assertEquals("/workspace/out/report.pdf", port.openedFile)
     }
@@ -122,10 +122,10 @@ class SelfToolsTest {
         val port = FakeSelf()
         val d = toolDispatcher(FakeScreen(), self = port, selfOperate = port)
         repeat(3) {
-            val out = d.execute(call("vexia_zovex_notify", """{"title":"T","body":"B"}""")).content
+            val out = d.execute(call("vexia_zovex_notify", " ""{"title":"T","body":"B"}" "")).content
             assertEquals("true", out["ok"]!!.jsonPrimitive.content)
         }
-        val fourth = d.execute(call("vexia_zovex_notify", """{"title":"T","body":"B"}""")).content
+        val fourth = d.execute(call("vexia_zovex_notify", " ""{"title":"T","body":"B"}" "")).content
         assertEquals("rate_limited", fourth["error"]!!.jsonPrimitive.content)
         assertEquals(3, port.notified)
     }
@@ -133,7 +133,7 @@ class SelfToolsTest {
     @Test fun copyWritesOnly() = runTest {
         val port = FakeSelf()
         val d = toolDispatcher(FakeScreen(), self = port, selfOperate = port)
-        val out = d.execute(call("vexia_zovex_copy", """{"text":"hello"}""")).content
+        val out = d.execute(call("vexia_zovex_copy", " ""{"text":"hello"}" "")).content
         assertEquals("true", out["ok"]!!.jsonPrimitive.content)
         assertEquals("hello", port.copied)
     }
@@ -155,7 +155,7 @@ class SelfToolsTest {
     @Test fun openInBrowserOpensWithoutAsking() = runTest {
         val port = FakeSelf()
         val d = browserDispatcher(port, null)
-        val out = d.execute(call("vexia_zovex_open_in_browser", """{"url":"https://example.com/a"}""")).content
+        val out = d.execute(call("vexia_zovex_open_in_browser", " ""{"url":"https://example.com/a"}" "")).content
         assertEquals("true", out["ok"]!!.jsonPrimitive.content)
         assertEquals("https://example.com/a", port.openedBrowser)
     }
@@ -164,7 +164,7 @@ class SelfToolsTest {
         val port = FakeSelf()
         val d = browserDispatcher(port, "Open")
         for (url in listOf("javascript:alert(1)", "file:///etc/passwd", "https://user:pass@example.com/")) {
-            val out = d.execute(call("vexia_zovex_open_in_browser", """{"url":"$url"}""")).content
+            val out = d.execute(call("vexia_zovex_open_in_browser", " ""{"url":"$url"}" "")).content
             assertEquals(url, "invalid_url", out["error"]!!.jsonPrimitive.content)
         }
         assertNull(port.openedBrowser)
@@ -173,14 +173,14 @@ class SelfToolsTest {
     @Test fun openInBrowserRefusesABorrowedPage() = runTest {
         val port = FakeSelf().also { it.browser = it.browser.copy(loaned = true) }
         val d = browserDispatcher(port, "Open")
-        val out = d.execute(call("vexia_zovex_open_in_browser", """{"url":"https://example.com/a"}""")).content
+        val out = d.execute(call("vexia_zovex_open_in_browser", " ""{"url":"https://example.com/a"}" "")).content
         assertEquals("page_in_use", out["error"]!!.jsonPrimitive.content)
     }
 
     @Test fun searchOpensTheResults() = runTest {
         val port = FakeSelf()
         val d = browserDispatcher(port, "Open")
-        val out = d.execute(call("vexia_zovex_search_in_browser", """{"query":"咖啡豆"}""")).content
+        val out = d.execute(call("vexia_zovex_search_in_browser", " ""{"query":"咖啡豆"}" "")).content
         assertEquals("true", out["ok"]!!.jsonPrimitive.content)
         assertEquals(listOf("咖啡豆"), port.searches)
     }
@@ -197,18 +197,18 @@ class SelfToolsTest {
     @Test fun favoritesCanBeListedAndAdded() = runTest {
         val port = FakeSelf()
         val d = browserDispatcher(port, "Open")
-        val added = d.execute(call("vexia_zovex_favorites", """{"op":"add","host":"example.com"}""")).content
+        val added = d.execute(call("vexia_zovex_favorites", " ""{"op":"add","host":"example.com"}" "")).content
         assertEquals("true", added["ok"]!!.jsonPrimitive.content)
         assertEquals("add", port.favoriteOp)
         assertEquals("example.com", port.favoriteHost)
-        val listed = d.execute(call("vexia_zovex_favorites", """{"op":"list"}""")).content.toString()
+        val listed = d.execute(call("vexia_zovex_favorites", " ""{"op":"list"}" "")).content.toString()
         assertTrue(listed, listed.contains("example.com"))
     }
 
     @Test fun loginOpensTheLoginPage() = runTest {
         val port = FakeSelf()
         val d = browserDispatcher(port, "Open")
-        val out = d.execute(call("vexia_zovex_login_site", """{"host":"example.com"}""")).content
+        val out = d.execute(call("vexia_zovex_login_site", " ""{"host":"example.com"}" "")).content
         assertEquals("true", out["ok"]!!.jsonPrimitive.content)
         assertEquals("example.com", port.login)
     }

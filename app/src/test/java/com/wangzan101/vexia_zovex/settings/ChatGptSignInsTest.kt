@@ -36,14 +36,14 @@ class ChatGptSignInsTest {
         val s = signIns()
         s.start { throw IllegalStateException("boom") }
         runCurrent()
-        assertFalse("失败也要结束", s.running.value)
+        assertFalse("Error也要Until", s.running.value)
         s.start { awaitCancellation() }
         runCurrent()
         assertTrue(s.running.value)
         s.cancel()
         runCurrent()
-        assertFalse("取消也要结束", s.running.value)
-        assertTrue("结束后可以再开", s.start { })
+        assertFalse("Cancel也要Until", s.running.value)
+        assertTrue("Until后可以再开", s.start { })
         runCurrent()
         assertFalse(s.running.value)
     }

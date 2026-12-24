@@ -5,15 +5,15 @@ import com.wangzan101.vexia_zovex.voice.model.VoiceModelEnvironment
 import java.util.Locale
 
 /**
- * 「自动」在手机自带识别用不了时挑哪个语音包:推荐给这次识别语言的那个装了就用它,
- * 否则用清单里第一个装了的(模型不支持这种语言时由它自己判断),都没装就是 null。
- * 只在手机自带识别不能用时才问这里(见 [com.wangzan101.vexia_zovex.voice.SpeechResolver])。
+ * 「Automatic」在PhoneSpeech input用不了时挑哪个Voice packs:Recommended给这次Recognition language的那个装了就用它,
+ * 否则用清单里第一个装了的(ModelNot supported这种Language时由它自己判断),都没装就是 null。
+ * 只在PhoneSpeech input不能Time taken才问这里(见 [com.wangzan101.vexia_zovex.voice.SpeechResolver])。
  */
 object OnDeviceAuto {
 
     /**
-     * [speechTag] 是识别语言(BCP-47),按它换算成界面语言去找推荐;没给时按 [app](跟随系统时按系统语言)。
-     * [installed] 判断一个包能不能直接用。
+     * [speechTag] 是Recognition language(BCP-47),按它Use算成界面Language去找Recommended;没给时按 [app](Follow the system时按系统Language)。
+     * [installed] 判断一个Package能不能直接用。
      */
     fun pick(
         speechTag: String?,
@@ -28,8 +28,8 @@ object OnDeviceAuto {
     }
 
     /**
-     * App 里「装了」的意思:文件在(旧版本也算,照样能用)、这台设备跑得了它的引擎、语音目录里登记了它。
-     * 只看目录和文件大小,不算校验和,界面每次取卡片标签都会调。没有语音包环境(测试)或清单读不了时为 null。
+     * App 里「装了」的意思:Files在(旧Versions也算,照样能用)", "这台Device跑得了它的引擎", "VoiceDirectory里登记了它。
+     * 只看Directory和FilesLargeSmall,不算校验和,界面每次取卡片标签都会调。NoneVoice packs环境(Test)or清单读不了时为 null。
      */
     fun installedPack(environment: VoiceModelEnvironment, speechTag: String?): String? {
         val store = environment.voicePacks ?: return null

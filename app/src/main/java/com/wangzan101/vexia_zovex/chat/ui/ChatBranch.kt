@@ -6,21 +6,21 @@ import com.wangzan101.vexia_zovex.core.miniapp.PageValues
 import com.wangzan101.vexia_zovex.core.screen.user.UserScreenMessage
 
 /**
- * 第 [turn] 轮(0 起)此刻能不能作为分支点:轮次在范围内、这一轮已经结束、对话没有被挡住([blocked]:有任务在跑或排队、
- * 正在删、输入框正忙等,由调用方算好)。菜单显不显示「从这里分支」和点了之后做不做,都只看它。
+ * 第 [turn] 轮(0 起)此刻能不能作为分支点:轮次在范围内", "这一轮已经Until", "ConversationsNone被挡住([blocked]:有任务在跑orQueue", "
+ * 正在删", "Input框正忙等,由Calls方算OK)。Menu显不Show「Branch from here」和点了之后做不做,都只看它。
  */
 internal fun canBranchAt(exchanges: List<Exchange>, turn: Int, blocked: Boolean): Boolean =
     !blocked && turn in exchanges.indices && exchanges[turn].status.branchable
 
-/** 第 [turn] 轮此刻能不能「从这里重新问」,也能不能原地编辑、编辑后重发:能分支([canBranchAt]),而且这一轮用户说的话不是空的。菜单和动作都只看它。 */
+/** 第 [turn] 轮此刻能不能「Ask again from here」,也能不能原地Edit", "Edit后Resend:能分支([canBranchAt]),而且这一轮UserSpeak的话不是空的。Menu和动作都只看它。 */
 internal fun canRetryAt(exchanges: List<Exchange>, turn: Int, blocked: Boolean): Boolean =
     canBranchAt(exchanges, turn, blocked) && exchanges[turn].goal.isNotBlank()
 
-/** 消息键 `<prefix><轮次>` 里的轮次;不是这一类消息时为 null。 */
+/** Messages键 `<prefix><轮次>` 里的轮次;不是这一类Messages时为 null。 */
 private fun turnOf(key: String, prefix: String): Int? =
     if (key.startsWith(prefix)) key.removePrefix(prefix).toIntOrNull() else null
 
-/** 只认这条回答自己的完成状态，后面还有任务在跑也能读。 */
+/** 只认这条Answer自己的DoneStatus，后面还有任务在跑也能读。 */
 internal fun readableReply(exchanges: List<Exchange>, key: String): Boolean {
     val turn = turnOf(key, "r") ?: return false
     val done = exchanges.getOrNull(turn)?.status as? ExchangeStatus.Done ?: return false
@@ -28,20 +28,20 @@ internal fun readableReply(exchanges: List<Exchange>, key: String): Boolean {
 }
 
 /**
- * 长按的这条消息能不能作为分支点:只有 Vexia Zovex 的回答(`r<轮次>`)且 [canBranchAt] 成立时返回轮次,否则 null。
- * 用户的话、插话、状态卡、过程行都不算。
+ * Long-pressing的这条Messages能不能作为分支点:只有 Vexia Zovex 的Answer(`r<轮次>`)且 [canBranchAt] 成立时Back轮次,否则 null。
+ * User的话", "插话", "Status卡", "过程行都不算。
  */
 internal fun branchableTurn(exchanges: List<Exchange>, key: String, blocked: Boolean): Int? =
     turnOf(key, "r")?.takeIf { canBranchAt(exchanges, it, blocked) }
 
-/** 这一轮已经结束(成功、失败、被停止都算);在跑、等你处理、排队的不算。 */
+/** 这一轮已经Until(OK", "Error", "被Stop都算);在跑", "Needs you", "Queue的不算。 */
 internal val ExchangeStatus.branchable: Boolean
     get() = when (this) {
         is ExchangeStatus.Done, is ExchangeStatus.Failed, is ExchangeStatus.Cancelled -> true
         else -> false
     }
 
-/** 「从这里重新问」的结果:新对话编号、预填的文字、原消息是否带了要重新添加的附件/屏幕。 */
+/** 「Ask again from here」的结果:New chat编号", "预填的Text", "原Messages是否带了要重NewAdd的Attachments/屏幕。 */
 data class BranchRetry(
     val conversationId: String,
     val prefill: String,
@@ -51,17 +51,17 @@ data class BranchRetry(
 )
 
 /**
- * 长按的是哪条用户自己的话能「从这里重新问」:`u<轮次>` 且 [canRetryAt] 成立时返回轮次,否则 null。
- * 插话(`m…`)、回答、状态卡都不算。
+ * Long-pressing的是哪条User自己的话能「Ask again from here」:`u<轮次>` 且 [canRetryAt] 成立时Back轮次,否则 null。
+ * 插话(`m…`)", "Answer", "Status卡都不算。
  */
 internal fun retryableTurn(exchanges: List<Exchange>, key: String, blocked: Boolean): Int? =
     turnOf(key, "u")?.takeIf { canRetryAt(exchanges, it, blocked) }
 
-/** 原来那句话里能重新问的文字:去掉网页说明、引用、附件行和屏幕行;只发了附件/屏幕时为空。 */
+/** 原来那句话里能重New问的Text:去掉WebSpeak明", "Quoted", "Attachments行和屏幕行;只发了Attachments/屏幕时为空。 */
 internal fun retryText(raw: String): String =
     UserScreenMessage.parse(AttachmentMessage.parse(QuoteMessage.words(AttachedPage.words(PageValues.plain(raw)))).words).words.trim()
 
-/** 原话带了附件或屏幕:重新问时不会自动带上,界面据此提示重新添加。 */
+/** 原话带了Attachmentsor屏幕:重New问时不会Automatic带Up,界面据此Notes重NewAdd。 */
 internal fun needsReattach(raw: String): Boolean {
     val attached = AttachmentMessage.parse(QuoteMessage.words(AttachedPage.words(raw)))
     return attached.hasAttachments || UserScreenMessage.parse(attached.words).hasScreen
@@ -84,8 +84,8 @@ internal data class EditableMessageParts(
     fun canSave(newWords: String): Boolean = newWords.trim().isNotEmpty() || hasNonTextPayload
 
     /**
-     * 编辑界面把引用放在待发列表里(可以写批注、可以有多段):按 [QuoteMessage.compose] 的多段写法拼回,
-     * 存下的话才读得回来;只有一段、没有批注时和单条的写法逐字节一致。
+     * Edit界面把Quoted放在待发列表里(可以写批注", "可以有多段):按 [QuoteMessage.compose] 的多段写法拼回,
+     * 存Down的话才读得回来;只有一段", "None批注时和单条的写法逐字节一致。
      */
     fun compose(newWords: String, newQuotes: QuoteMessage.Quotes?): String {
         var body = screens.foldRight(PageValues.plain(newWords).trim()) { id, acc -> UserScreenMessage.compose(id, acc) }
@@ -95,7 +95,7 @@ internal data class EditableMessageParts(
         return body
     }
 
-    /** 不带附件行的这句话(重发时附件另走带附件发送,由它把文件行接回去)。 */
+    /** Don’t sendAttachments行的这句话(Resend时Attachments另走带AttachmentsSend,由它把Files行接回去)。 */
     fun withoutFiles(): String = copy(files = emptyList()).compose(words, quote)
 
     companion object {

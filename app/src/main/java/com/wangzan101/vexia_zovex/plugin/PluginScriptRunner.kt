@@ -9,8 +9,8 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 /**
- * 在 App 进程内跑插件脚本:`sh <script> <argsFile>`。stdout/stderr 全收,超时用 [destroyForcibly] 杀掉。
- * [shell] 默认 `/system/bin/sh`,测试里注入 `sh`;`VEXIA_ZOVEX_ARGS_FILE` 与 [envProvider] 的配置(环境变量页)都进进程环境。
+ * 在 App 进程内跑PluginsScript:`sh <script> <argsFile>`。stdout/stderr 全收,超时用 [destroyForcibly] 杀掉。
+ * [shell] Default `/system/bin/sh`,Test里注入 `sh`;`VEXIA_ZOVEX_ARGS_FILE` 与 [envProvider] 的Configuring(Environment variables页)都进进程环境。
  */
 class PluginScriptRunner(
     private val shell: String = "/system/bin/sh",
@@ -33,7 +33,7 @@ class PluginScriptRunner(
                 process.waitFor(2, TimeUnit.SECONDS)
             }
             val exitCode = if (finished) process.exitValue() else -1
-            fun read(f: CompletableFuture<String>): String = runCatching { f.get(2, TimeUnit.SECONDS) }.getOrDefault("")
+            fun read(f: CompletableFuture<String>): String = runCatching { f.get(2, TimeUnit.SECONDS) }.getOrDefault(" ")
             ScriptResult(exitCode, read(outF), read(errF), !finished)
         }
 
@@ -54,15 +54,15 @@ class PluginScriptRunner(
                 process.waitFor(2, TimeUnit.SECONDS)
             }
             val exitCode = if (finished) process.exitValue() else -1
-            fun read(f: CompletableFuture<String>): String = runCatching { f.get(2, TimeUnit.SECONDS) }.getOrDefault("")
+            fun read(f: CompletableFuture<String>): String = runCatching { f.get(2, TimeUnit.SECONDS) }.getOrDefault(" ")
             ScriptResult(exitCode, read(outF), read(errF), !finished)
         }
 }
 
-/** 插件脚本输出最多进内存这么多;再多的丢弃(免得一个脚本把内存写爆)。 */
+/** PluginsScriptOutput最多进内存这么多;再多的丢弃(免得一个Script把内存写爆)。 */
 private const val MAX_OUTPUT_BYTES = 1_000_000
 
-/** 读 [input] 最多 [maxBytes] 字节,其余读完丢弃后返回。 */
+/** 读 [input] 最多 [maxBytes] 字节,其余读完丢弃后Back。 */
 internal fun readCapped(input: java.io.InputStream, maxBytes: Int): String {
     val out = java.io.ByteArrayOutputStream()
     val chunk = ByteArray(8192)

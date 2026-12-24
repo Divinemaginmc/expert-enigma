@@ -28,16 +28,16 @@ class ProjectDeleterTest {
         val p1 = projects.create("科研").getOrThrow()
         val p2 = projects.create("日常").getOrThrow()
         ConversationStore(dir).apply {
-            append("parent", Turn("安排任务", "已完成", "desk"))
+            append("parent", Turn("安排任务", "Done", "desk"))
             setProject("parent", p1.id)
             for (id in listOf("member", "archived", "legacy", "other")) {
                 setDeskParent(id, "parent")
-                append(id, Turn(id, "已完成", "succeeded"))
+                append(id, Turn(id, "Done", "succeeded"))
             }
             setProject("member", p1.id)
             setProject("archived", p1.id)
             setArchived("archived", true)
-            // 旧版本派出的子对话没有项目旁文件;也可能明确属于另一个项目。
+            // 旧Versions派出的子ConversationsNoneProject旁Files;也可能明确属于另一个Project。
             setProject("other", p2.id)
         }
         val conversations = ConversationStore(dir)
@@ -123,8 +123,8 @@ class ProjectDeleterTest {
     }
 
     /**
-     * 项目里的任务超过等待上限(15 秒)还没收尾:成员对话照样删掉。之后旧任务才写回它的取消回合
-     * (运行创建时记下的是删前的代次),不会复活成没有项目归属的孤儿对话;项目外的对话不受影响。
+     * Project里的任务超过WaitUp限(15 秒)还没收尾:MembersConversations照样删掉。之后旧任务才写回它的Cancel回合
+     * (运行创建时Remember的是删前的代次),不会复活成NoneProject归属的孤儿Conversations;Project外的Conversations不受影响。
      */
     @Test fun memberTaskThatOutlivesTheWaitCannotWriteBackAnOrphanConversation() = runTest {
         val projects = ProjectStore(tmp.newFolder("projects"))
@@ -147,32 +147,32 @@ class ProjectDeleterTest {
             ).delete(p.id)
         }
         runCurrent()
-        // 等待上限到了(生产默认 15 秒,这里用虚拟时间),任务还没收尾,照样删
+        // WaitUp限到了(生产Default 15 秒,这里用虚拟Time),任务还没收尾,照样删
         advanceTimeBy(15_001)
         job.join()
         assertNull(projects.get(p.id))
         assertEquals(listOf("other"), conversations.list(includeArchived = true).map { it.id })
 
-        // 旧成员任务这时才收尾:这一轮被代次拒收,不会变成没有项目的孤儿对话
-        conversations.append("m1", Turn("q1", "", "cancelled", runId = "r-old"), runEpoch = staleEpoch)
-        conversations.append("m2", Turn("q2", "", "cancelled", runId = "r-old-2"), runEpoch = staleEpoch)
+        // 旧Members任务这时才收尾:这一轮被代次拒收,不会变成NoneProject的孤儿Conversations
+        conversations.append("m1", Turn("q1", " ", "cancelled", runId = "r-old"), runEpoch = staleEpoch)
+        conversations.append("m2", Turn("q2", " ", "cancelled", runId = "r-old-2"), runEpoch = staleEpoch)
         assertEquals(listOf("other"), conversations.list(includeArchived = true).map { it.id })
         assertNull(conversations.projectId("m1"))
 
-        // 项目外、没删过的对话照常写
+        // Project外", "没删过的Conversations照常写
         conversations.append("other", Turn("q4", "a4", "succeeded"), runEpoch = otherEpoch)
         assertEquals(listOf("q3", "q4"), conversations.turns("other").map { it.userText })
     }
 
-    /** 新对话发出首句、任务还在跑:有 `.project` 旁文件,首轮等任务收尾才写进对话文件,它也是项目里的对话。 */
+    /** New chatSend首句", "任务还在跑:有 `.project` 旁Files,首轮等任务收尾才写进ConversationsFiles,它也是Project里的Conversations。 */
     @Test fun deleteAlsoStopsAndRemovesAMemberWhoseFirstTurnIsNotSavedYet() = runTest {
         val projects = ProjectStore(tmp.newFolder("projects"))
         val conversations = ConversationStore(tmp.newFolder("chats"))
         val p = projects.create("科研").getOrThrow()
         val p2 = projects.create("日常").getOrThrow()
-        // 和 ChatViewModel.begin 一样:交给服务之前先写旁文件
+        // 和 ChatViewModel.begin 一样:交给Server之前先写旁Files
         conversations.setProject("fresh", p.id)
-        // 别的项目里同样还没存下首轮的,不算
+        // 别的Project里同样还没存Down首轮的,不算
         conversations.setProject("elsewhere", p2.id)
         conversations.append("other", Turn("q", "a", "succeeded"))
 
@@ -195,8 +195,8 @@ class ProjectDeleterTest {
         val job = launch { deleter.delete(p.id) }
         runCurrent()
         assertEquals(listOf("fresh"), cancelled)
-        // 任务停下时照常补写这一轮,然后才退出
-        conversations.append("fresh", Turn("q", "", "cancelled"))
+        // 任务Stop时照常补写这一轮,然后才退出
+        conversations.append("fresh", Turn("q", " ", "cancelled"))
         active.value = listOf("elsewhere", "other")
         job.join()
 

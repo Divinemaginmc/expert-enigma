@@ -8,7 +8,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** 计划里预授权的号码:只有完全相同的号码跳过确认,别的号码(含尾号相同的)照常问。 */
+/** 计划里预Grant的号码:只有完全相同的号码Skipped确认,别的号码(含尾号相同的)照常问。 */
 class PreauthorizedCallTest {
     private val port = object : PhoneCallPort {
         override suspend fun state() = JsonObject(emptyMap())

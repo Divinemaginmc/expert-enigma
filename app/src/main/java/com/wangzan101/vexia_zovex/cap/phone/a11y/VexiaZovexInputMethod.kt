@@ -24,8 +24,8 @@ internal class VexiaZovexInputMethod(private val service: ScreenAccessibility) :
         if (attribute.inputType == InputType.TYPE_NULL) return
         if (service.inputBlocked(pkg)) return
         val connection = currentInputConnection ?: return
-        // IMMS onStartInput 可能早于 AMS 刷新 windowsOnAllDisplays;
-        // 先在主线程 O(1) 保留待绑定会话,避免误丢有效连接或主线程跨包遍历,输入前在 IO 线程实时核实唯一归属后再绑定。
+        // IMMS onStartInput 可能早于 AMS Refresh windowsOnAllDisplays;
+        // 先在主线程 O(1) 保留待绑定会话,避免误丢有效Connectionor主线程跨Package遍历,Input前在 IO 线程Realtime核实唯一归属后再绑定。
         service.editorState.startPending(pkg, attribute.inputType, object : EditorConnection {
             override fun surrounding(): EditorText? {
                 val value = connection.getSurroundingText(SURROUNDING_LIMIT, SURROUNDING_LIMIT, 0) ?: return null
@@ -54,7 +54,7 @@ internal fun ScreenAccessibility.inputBlocked(pkg: String?): Boolean {
 }
 
 internal fun ScreenAccessibility.matchesFieldId(fieldId: Int, owner: A11yInputEditorKey): Boolean {
-    // 有资源 ID 的原生框还要和 EditorInfo 对上。WebView 的虚拟子节点常常没有自己的资源 ID 或 fieldId=-1。
+    // 有资源 ID 的原生框还要和 EditorInfo 对Up。WebView 的虚拟子节点常常None自己的资源 ID or fieldId=-1。
     if (fieldId <= 0 || owner.resourceId == null) return true
     val name = runCatching {
         packageManager.getResourcesForApplication(owner.packageName).getResourceName(fieldId)
@@ -63,8 +63,8 @@ internal fun ScreenAccessibility.matchesFieldId(fieldId: Int, owner: A11yInputEd
 }
 
 /**
- * WebView / Chromium 场景下容器节点可能触发 TYPE_VIEW_FOCUSED,但其虚拟子编辑框仍保持焦点。
- * 仅当事件源是非可编辑祖先容器且当前绑定的子编辑框经 refresh 仍保持聚焦时,才保留现有会话。
+ * WebView / Chromium 场景Down容器节点可能触发 TYPE_VIEW_FOCUSED,但其虚拟子Edit框仍保持焦点。
+ * 仅当事件源是非可Edit祖先容器且Current绑定的子Edit框经 refresh 仍保持聚焦时,才保留现有会话。
  */
 internal fun isContainerKeepingFocusedOwner(source: AccessibilityNodeInfo?, ownerNode: Any): Boolean {
     if (source == null || source == ownerNode) return false
@@ -116,9 +116,9 @@ private fun resolveWindowEditor(
 }
 
 /**
- * EditorInfo 没有窗口和屏号。Android 14+ 虚拟屏带 OWN_FOCUS | STEAL_TOP_FOCUS_DISABLED 时,
- * 主屏和虚拟屏会同时存在 isFocused 窗口且全局 findFocus 留在主屏。
- * 这里逐屏检查全部焦点窗口并按 [targetPackage] 解析唯一归属,同包在多屏同时获焦或存在不可读焦点应用窗口时 fail-closed。
+ * EditorInfo None窗口和屏号。Android 14+ Virtual display带 OWN_FOCUS | STEAL_TOP_FOCUS_DISABLED 时,
+ * 主屏和Virtual display会同时存在 isFocused 窗口且全局 findFocus 留在主屏。
+ * 这里逐屏检查All焦点窗口并按 [targetPackage] 解析唯一归属,同Package在多屏同时获焦or存在不可读焦点Apply窗口时 fail-closed。
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun ScreenAccessibility.inputFocus(targetPackage: String): A11yInputEditorKey? {
@@ -148,7 +148,7 @@ private fun ScreenAccessibility.inputFocus(targetPackage: String): A11yInputEdit
     return resolveUniqueFocusedEditor(targetPackage, focused)
 }
 
-/** 任务侧独立指定目标。服务重连、交还用户、目标屏销毁或任一焦点变化时旧连接失效。 */
+/** 任务侧独立指定目标。Server重连", "Hand backUser", "目标屏销毁or任一焦点变化时旧Connection失效。 */
 internal fun AndroidScreen.inputEditor(node: AccessibilityNodeInfo): A11yInputMethodState.Editor? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
     val service = ScreenAccessibility.instance.value ?: return null
@@ -168,8 +168,8 @@ internal fun AndroidScreen.inputEditor(node: AccessibilityNodeInfo): A11yInputMe
 }
 
 /**
- * 在存在待绑定会话(IMMS 已回调但 AMS 尚未刷新 windowsOnAllDisplays)或刚触发聚焦时短等 AMS 追平,
- * 仍需通过完整唯一焦点与 fieldId 核实后才会绑定;冲突或失焦时保持 fail-closed。
+ * 在存在待绑定会话(IMMS 已回调但 AMS 尚未Refresh windowsOnAllDisplays)or刚触发聚焦时短等 AMS 追平,
+ * 仍需Pass完整唯一焦点与 fieldId 核实后才会绑定;冲突or失焦时保持 fail-closed。
  */
 internal suspend fun AndroidScreen.awaitInputEditor(
     node: AccessibilityNodeInfo,

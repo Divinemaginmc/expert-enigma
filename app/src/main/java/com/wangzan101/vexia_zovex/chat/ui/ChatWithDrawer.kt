@@ -76,8 +76,8 @@ import com.wangzan101.vexia_zovex.browser.ui.findActivity
 import com.wangzan101.vexia_zovex.ui.LocalAdaptiveLayout
 
 /**
- * 对话页和它的侧栏:左上角菜单从左边滑出侧栏,外面一层遮罩;点遮罩、往左滑、按返回都关上。
- * 对话列表在后台预热和刷新。进了别的页面再回来,按 [reopen] 当场恢复侧栏。[content] 拿到「打开侧栏」放到菜单按钮上。
+ * Conversations页和它的Sidebar:LeftUp角Menu从Left边滑出Sidebar,外面一层遮罩;点遮罩", "往Left滑", "按Back都关Up。
+ * Conversations列表在Background预热和Refresh。进了别的页面再回来,按 [reopen] 当场RestoreSidebar。[content] 拿到「OpenSidebar」放到Menu按钮Up。
  */
 @Composable
 fun ChatWithDrawer(
@@ -85,13 +85,13 @@ fun ChatWithDrawer(
     check: Prerequisites.Check,
     reduceMotion: Boolean,
     conversations: () -> List<ConversationSummary>,
-    /** 存储里改过的对话(见 `ConversationStore.changes`);侧栏开着时别处存进来的对话也当场列出。 */
+    /** 存储里Change过的Conversations(见 `ConversationStore.changes`);Sidebar开着时别处存进来的Conversations也当场列出。 */
     conversationChanges: Flow<String> = emptyFlow(),
-    /** 对话起好的标题;当前对话还没存进列表时(任务刚开始)也能叫出名字。 */
+    /** Conversations起OKTitle;CurrentConversations还没存进列表时(任务刚From)也能叫出Name。 */
     conversationTitle: (String) -> String? = { null },
-    /** 侧栏搜索用的索引;没有时侧栏不显示搜索框。 */
+    /** SidebarSearch用的索引;None时Sidebar不ShowSearch框。 */
     search: ConversationSearch? = null,
-    /** 侧栏功能列表里各功能点了做什么。 */
+    /** Sidebar功能列表里各功能点了做什么。 */
     onPlans: () -> Unit = {},
     onMiniApps: () -> Unit = {},
     onFiles: () -> Unit = {},
@@ -103,20 +103,20 @@ fun ChatWithDrawer(
     onChannels: () -> Unit = {},
     onSettings: () -> Unit,
     onAbout: () -> Unit = {},
-    /** 有新版:侧栏顶部设置左边出「更新」按钮。 */
+    /** 有New版:Sidebar顶部SettingsLeft边出「Update」按钮。 */
     onUpdate: (() -> Unit)? = null,
-    /** 从侧栏进去的页面刚退回来:当场打开侧栏,回到进去之前的样子。 */
+    /** 从Sidebar进去的页面刚退回来:当场OpenSidebar,回到进去之前的Look。 */
     reopen: Boolean = false,
     onReopened: () -> Unit = {},
     frames: StateFlow<Bitmap?>? = null,
     operationRun: (String) -> com.wangzan101.vexia_zovex.task.TaskRun? = { null },
     chatActive: Boolean = true,
     onRegularChat: () -> Unit = {},
-    /** 外部跳回对话页时变化:若之前因返回键留在展开的侧栏,当场收起侧栏。 */
+    /** 外部跳Back to chat页时变化:若之前因Back键留在Expand的Sidebar,当场CollapseSidebar。 */
     resetKey: Int = 0,
     content: @Composable (openDrawer: () -> Unit) -> Unit,
 ) {
-    // 聊天页用纯白底,Vexia Zovex 的回答是靠阴影浮起的白气泡
+    // Chat页用纯白底,Vexia Zovex 的Answer是靠阴影浮起的白气泡
     val chatColors = VexiaZovexTheme.colors.let { base -> androidx.compose.runtime.remember(base) { base.forChat() } }
     androidx.compose.runtime.CompositionLocalProvider(
         com.wangzan101.vexia_zovex.ui.theme.LocalVexiaZovexColors provides chatColors,
@@ -129,7 +129,7 @@ fun ChatWithDrawer(
     var preferConversations by rememberSaveable(ui.conversationId, runId) { mutableStateOf(false) }
     val screenAvailable = chatActive && permanent && frames != null && ui.pip.visible
     val screenDocked = screenAvailable && !ui.pip.closed && !preferConversations
-    // 从侧栏页面返回时直接以展开状态创建,保留上游修复的首帧行为。
+    // 从Sidebar页面Back时直接以ExpandStatus创建,保留Up游修复的首帧行为。
     val drawer = rememberChatDrawerState(if (reopen && !permanent) DrawerValue.Open else DrawerValue.Closed)
     val backProgress = remember { Animatable(0f) }
     var drawerWidthPx by remember { mutableIntStateOf(0) }
@@ -149,12 +149,12 @@ fun ChatWithDrawer(
         }
         then()
     }
-    /** 去别的页面:先当场关上侧栏,回来时就是关着的。 */
+    /** 去别的页面:先当场关UpSidebar,回来时就是关着的。 */
     fun leave(go: () -> Unit) {
         scope.launch { drawer.snapTo(DrawerValue.Closed) }
         go()
     }
-    // 从手指刚拉动就准备列表,而不是过了半程才从空白跳成历史记录;完全收回才清理搜索等状态。
+    // 从手指刚拉动就准备列表,而不是过了半程才从空白跳成History;完全收回才ClearSearch等Status。
     val open by remember(drawer, permanent) {
         derivedStateOf {
             permanent || drawer.targetValue == DrawerValue.Open || drawer.isOpen ||
@@ -169,27 +169,27 @@ fun ChatWithDrawer(
             keyboard?.hide()
         }
     }
-    /** 搜索框里的字和已经拿到的结果;侧栏关掉就清空。 */
-    var query by remember { mutableStateOf("") }
+    /** Search框里的字和已经拿到的结果;Sidebar关掉就Clear。 */
+    var query by remember { mutableStateOf(" ") }
     var searchOutcome by remember { mutableStateOf<SearchOutcome?>(null) }
-    /** 搜索结果的归档筛选;侧栏关掉回到「全部」。 */
+    /** Search results的Archive筛选;Sidebar关掉回到「All」。 */
     var searchFilter by remember { mutableStateOf(SearchArchiveFilter.All) }
-    /** 多选模式:进去以后每行可勾选,底部换成批量删除的操作条;侧栏关上就退出。 */
+    /** Select模式:进去以后每行可勾选,底部Use成批量Delete的Actions条;Sidebar关Up就退出。 */
     var selecting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
-    // 多选期间保留长按时看到的命中，避免后台正文搜索重排或替换所选行。
+    // Select期间保留Long-pressing时看到的命Medium，避免Background正文Search重排or替Use所选行。
     var selectionSearch by remember { mutableStateOf<SearchOutcome?>(null) }
     fun exitSelection() {
         selecting = false
         selected = emptySet()
         selectionSearch = null
     }
-    /** 归档视图:列表换成收起来的对话;侧栏关上就退出。 */
+    /** Archive视图:列表Use成Collapse来的Conversations;Sidebar关Up就退出。 */
     var archivedView by remember { mutableStateOf(false) }
-    /** 等用户确认的批量删除(对话编号)。 */
+    /** 等User确认的批量Delete(Conversations编号)。 */
     var confirmingMany by remember { mutableStateOf<List<String>?>(null) }
     val deleteBatch by vm.deleteBatch.collectAsState()
-    /** 批量归档的结果;在底部停留几秒。 */
+    /** 批量Archive的结果;在底部停留几秒。 */
     var archiveBatch by remember { mutableStateOf<ArchiveBatch?>(null) }
     LaunchedEffect(archiveBatch) {
         if (archiveBatch != null) {
@@ -197,7 +197,7 @@ fun ChatWithDrawer(
             archiveBatch = null
         }
     }
-    /** 刚归档的那一条;底部给几秒钟的「撤销」。 */
+    /** 刚Archive的那一条;底部给几秒钟的「Undo」。 */
     var archiveUndo by remember { mutableStateOf<ArchiveUndo?>(null) }
     LaunchedEffect(archiveUndo) {
         if (archiveUndo != null) {
@@ -205,11 +205,11 @@ fun ChatWithDrawer(
             archiveUndo = null
         }
     }
-    /** 归档一条并给一次「撤销」;没归档成功(有任务在跑)就不提示。 */
+    /** Archive一条并给一次「Undo」;没ArchiveOK(有任务在跑)就不Notes。 */
     fun archiveWithUndo(id: String, title: String) {
         if (vm.archiveConversation(id)) archiveUndo = ArchiveUndo(id, title)
     }
-    // 删除结果在底部停留几秒;下一批开始前不动它
+    // Delete结果在底部停留几秒;Down一批From前不动它
     LaunchedEffect(deleteBatch) {
         val batch = deleteBatch ?: return@LaunchedEffect
         if (batch.finished) {
@@ -219,19 +219,19 @@ fun ChatWithDrawer(
     }
     LaunchedEffect(open, search) {
         if (!open) {
-            query = ""
+            query = " "
             searchOutcome = null
             searchFilter = SearchArchiveFilter.All
             exitSelection()
             archivedView = false
             archiveBatch = null
             archiveUndo = null
-            // 正文索引只在侧栏开着时有用,关掉就放掉,长时间使用不会一直占着全部对话的正文
+            // 正文索引只在Sidebar开着时有用,关掉就放掉,长TimeUse不会一直占着AllConversations的正文
             search?.clear()
         }
     }
-    // 返回先退出多选/归档/搜索,再收起侧栏。关着时交回系统,不把返回当作打开菜单。
-    // 对话页里面板、画中画等自己的返回在内层,先于这里处理。
+    // Back先退出Select/Archive/Search,再CollapseSidebar。关着时交回系统,不把Back当作OpenMenu。
+    // Conversations页里面板", "画Medium画等自己的Back在内层,先于这里处理。
     val activity = LocalContext.current.findActivity()
     val context = LocalContext.current
     val nestedDrawerView = selecting || archivedView || query.isNotEmpty()
@@ -239,12 +239,12 @@ fun ChatWithDrawer(
         when {
             selecting -> exitSelection()
             archivedView -> archivedView = false
-            query.isNotEmpty() -> query = ""
+            query.isNotEmpty() -> query = " "
             else -> close()
         }
     }
-    // 从右侧露出的聊天页贴边左划时,系统可能先接管返回。直接跟随返回进度,
-    // 而不是等手指松开才突然启动另一段收起动画;取消返回则平滑回到展开位置。
+    // 从Right侧露出的Chat页贴边Left划时,系统可能先接管Back。直接跟随Back进度,
+    // 而不是等手指松开才突然启动另一段Collapse动画;CancelBack则平滑回到ExpandLocation。
     PredictiveBackHandler(enabled = !permanent && open && !nestedDrawerView) { progress ->
         try {
             progress.collect { backProgress.snapTo(it.progress) }
@@ -261,14 +261,14 @@ fun ChatWithDrawer(
     var revision by remember { mutableIntStateOf(0) }
     LaunchedEffect(conversationChanges) { conversationChanges.collect { revision++ } }
     val deleted by vm.deleted.collectAsState()
-    /** 长按了的那条和它在窗口里的位置;菜单开着(收起的动画放完才清掉)。 */
+    /** Long-pressing了的那条和它在窗口里的Location;Menu开着(Collapse的动画放完才清掉)。 */
     var acting by remember { mutableStateOf<DrawerConversationAction?>(null) }
     var actingProject by remember { mutableStateOf<Pair<Project, Rect>?>(null) }
     var creatingProject by remember { mutableStateOf(false) }
     var renamingProject by remember { mutableStateOf<Project?>(null) }
     var envProject by remember { mutableStateOf<Project?>(null) }
     var confirmingProject by remember { mutableStateOf<Pair<Project, ProjectDeleteImpact>?>(null) }
-    /** 菜单出现的进度:0 是没有,1 是完全出来;关了动画时直接到位。 */
+    /** Menu出现的进度:0 是None,1 是完全出来;关了动画时直接到位。 */
     val lift = remember { Animatable(0f) }
     LaunchedEffect(adaptive) {
         acting = null
@@ -280,7 +280,7 @@ fun ChatWithDrawer(
             if (reduceMotion) lift.snapTo(1f) else lift.animateTo(1f, tween(MENU_IN_MS, easing = VexiaZovexMotion.Decelerate))
         }
     }
-    /** 收起菜单:倒着放一遍出现的动画,放完再清掉;[then] 当场做(改名、删除的弹窗不用等菜单收完)。 */
+    /** CollapseMenu:倒着放一遍出现的动画,放完再清掉;[then] 当场做(Rename chat", "Delete的弹窗None等Menu收完)。 */
     fun closeMenu(then: () -> Unit = {}) {
         then()
         scope.launch {
@@ -289,7 +289,7 @@ fun ChatWithDrawer(
             actingProject = null
         }
     }
-    /** 正在改名的那条。 */
+    /** 正在Rename chat的那条。 */
     var renaming by remember { mutableStateOf<DrawerConversation?>(null) }
     var exporting by remember { mutableStateOf<DrawerConversation?>(null) }
     /** 要删的那条和删它会连带什么;确认弹窗开着。 */
@@ -310,7 +310,7 @@ fun ChatWithDrawer(
             confirmingMany = null
             archiveBatch = null
             archiveUndo = null
-            query = ""
+            query = " "
             searchOutcome = null
             searchFilter = SearchArchiveFilter.All
             drawer.snapTo(DrawerValue.Closed)
@@ -321,11 +321,11 @@ fun ChatWithDrawer(
     val collapsedProjects by vm.collapsedProjects.collectAsState()
     val drawerColors = VexiaZovexTheme.colors
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(VexiaZovexTheme.colors.bg)) {
-        // 与参照一致占手机宽度的 85%;窄窗口也至少留 48dp 供点击/左滑收回。
+        // 与参照一致占Phone宽度的 85%;窄窗口也至少留 48dp 供Tap/Left滑收回。
         val drawerWidth = minOf(DrawerWidth, maxWidth * 0.85f, (maxWidth - 48.dp).coerceAtLeast(0.dp))
         AdaptiveChatNavigation(
             layout = adaptive,
-            // 菜单开着时后面整屏(对话页和侧栏)模糊(安卓 12 起;更早的只变暗),无障碍也只读菜单
+            // Menu开着时后面整屏(Conversations页和Sidebar)Blur(安卓 12 起;Earlier的只变暗),None障碍也Read onlyMenu
             modifier = if (!menuOpen) Modifier else Modifier
                 .then(
                     if (GlassBlurSupported) Modifier.graphicsLayer {
@@ -335,14 +335,14 @@ fun ChatWithDrawer(
                 )
                 .clearAndSetSemantics {},
             drawerContent = {
-                // 提前在 IO 线程预热列表,之后保留最近快照;拖动开始的首帧不再同步遍历会话文件。
+                // 提前在 IO 线程预热列表,之后保留RecentFast照;拖动From的首帧不再同步遍历会话Files。
                 val readHistory by rememberUpdatedState(conversations)
                 val history by produceState(emptyList<ConversationSummary>(), open, revision) {
                     value = withContext(Dispatchers.IO) { readHistory() }
                 }
                 val drafts by vm.draftConversations.collectAsState()
                 val cached by produceState(emptyList<ConversationSummary>(), history, drafts, revision) {
-                    // 草稿元数据也在后台合并;输入草稿时只合并快照,不为每个字重新遍历会话目录。
+                    // 草稿元Data也在Background合并;Input草稿时只合并Fast照,不为每个字重New遍历会话Directory。
                     value = withContext(Dispatchers.IO) { vm.withDrafts(history) }
                 }
                 val all = remember(open, cached) { if (open) cached else emptyList() }
@@ -353,7 +353,7 @@ fun ChatWithDrawer(
                 }
                 val last = ui.exchanges.lastOrNull()
                 val busy = vm.busy()
-                // 前台派出去的事算在这条聊天名下:聊天本身闲着、派出去的事还在办,它也在「进行中」
+                // 前台派出去的事算在这条Chat名Down:Chat本身闲着", "派出去的事还On it,它也在「Running」
                 val deskLine = deskWorkLine(ui.conversationId, runningByShown, vm::runningGoal)
                 val running = busy || deskLine != null
                 val current = CurrentConversation(
@@ -361,7 +361,7 @@ fun ChatWithDrawer(
                     stored ?: ChatCopy.title(ui.exchanges),
                     if (busy) ChatCopy.subtitle(last, last?.let(vm::livePlace))?.first.orEmpty() else deskLine.orEmpty(),
                 )
-                // 搜索候选:标题换成侧栏里显示的样子(去掉附件行、网页说明),和行上看到的一致;再按归档状态筛。
+                // Search候选:TitleUse成Sidebar里Show的Look(去掉Attachments行", "WebSpeak明),和行Up看到的一致;再按ArchiveStatus筛。
                 val candidates = remember(all, deleted, searchFilter) { drawerSearchCandidates(all, deleted, searchFilter) }
                 val engine = search
                 LaunchedEffect(open, query, revision, candidates, engine) {
@@ -370,12 +370,12 @@ fun ChatWithDrawer(
                         searchOutcome = null
                         return@LaunchedEffect
                     }
-                    // 这个筛选下没有可搜的对话:直接给空结果,别让界面一直停在「搜索中」
+                    // 这个筛选DownNone可搜的Conversations:直接给空结果,别让界面一直停在「SearchMedium」
                     if (candidates.isEmpty()) {
                         searchOutcome = SearchOutcome(q, emptyList(), searching = false)
                         return@LaunchedEffect
                     }
-                    // 标题命中不用等正文,先列出来;正文扫完再整体换掉
+                    // Title命MediumNone等正文,先列出来;正文扫完再整体Use掉
                     searchOutcome = SearchOutcome(q, engine.titleMatches(q, candidates), searching = true)
                     delay(180)
                     val result = withContext(Dispatchers.IO) { engine.search(q, candidates) }
@@ -393,7 +393,7 @@ fun ChatWithDrawer(
                     DrawerSearch(
                         outcome.hits.mapNotNull { hit ->
                             val s = byId[hit.id] ?: return@mapNotNull null
-                            val time = if (s.updatedAt != 0L) conversationTime(s.updatedAt, now) else ""
+                            val time = if (s.updatedAt != 0L) conversationTime(s.updatedAt, now) else " "
                             drawerEntry(
                                 s, ui.conversationId, running = hit.id in runningIds,
                                 time = time, subtitle = hit.snippet.orEmpty(), target = hit.target,
@@ -404,14 +404,14 @@ fun ChatWithDrawer(
                         outcome.truncated,
                     )
                 }
-                // 删掉的对话当场不列,不等后台删完
+                // 删掉的Conversations当场不列,不等Background删完
                 val pendingReplyTitles by vm.pendingReplyTitles.collectAsState()
                 val sections = remember(all, current, others, runningByShown, deleted, projects, pendingReplyTitles) {
                     drawerSections(all.filter { it.id !in deleted }, current, others.filter { it !in deleted }, vm::runningGoal, System.currentTimeMillis(), projects = projects,
                         pendingReplyTitles = pendingReplyTitles.filterKeys { it !in deleted },
                         otherSubtitle = { id -> deskWorkLine(id, runningByShown, vm::runningGoal) })
                 }
-                // 归档视图里的行:按归档时间倒序,最近收起来的在前;副标题写清所属项目和归档了多久
+                // Archive视图里的行:按ArchiveTime倒序,RecentCollapse来的在前;副Title写清所属Project和Archive了多久
                 val archivedRows = remember(all, current, deleted, runningIds, projectNames) {
                     val now = System.currentTimeMillis()
                     all.filter { it.id !in deleted && it.archivedAt != null }
@@ -419,18 +419,18 @@ fun ChatWithDrawer(
                         .map { s ->
                             drawerEntry(
                                 s, current.id, running = s.id in runningIds,
-                                time = if (s.updatedAt != 0L) conversationTime(s.updatedAt, now) else "",
+                                time = if (s.updatedAt != 0L) conversationTime(s.updatedAt, now) else " ",
                                 subtitle = s.archivedAt?.let { archivedAgo(it, now) }.orEmpty(),
                                 projectName = s.projectId?.let(projectNames::get),
                             )
                         }
                 }
-                // 别处删掉的对话会从列表和勾选里一起去掉。
+                // 别处删掉的Conversations会从列表和勾选里一起去掉。
                 val selectableIds = remember(sections, archivedRows, archivedView, searchView) {
                     drawerSelectableIds(sections, archivedRows, archivedView, searchView)
                 }
                 LaunchedEffect(selectableIds) { selected = selected intersect selectableIds }
-                // 普通侧栏和归档视图之间换,勾选不带过去
+                // 普通Sidebar和Archive视图之间Use,勾选Don’t send过去
                 LaunchedEffect(archivedView) {
                     exitSelection()
                 }
@@ -441,7 +441,7 @@ fun ChatWithDrawer(
                         val reveal = if (offset.isFinite()) (drawerWidthPx + offset).coerceIn(0f, drawerWidthPx.toFloat()) else 0f
                         IntOffset(-(reveal * backProgress.value).roundToInt(), 0)
                     },
-                    // 与外层共用背景,让聊天卡片上下角的外侧阴影完整显示。
+                    // 与外层共用背景,让Chat卡片UpDown角的外侧阴影完整Show。
                     containerColor = Color.Transparent,
                     permanent = permanent,
                     open = open,
@@ -554,14 +554,14 @@ fun ChatWithDrawer(
                         reveal * (1f - backProgress.value)
                     },
                     onDismiss = { close() },
-                    // 对话页上从左往右划拉出侧栏(拖着跟手);能左右滚的内容(宽表格、代码块等)先自己滚。
-                    // 屏幕边缘保留给系统返回;侧栏开着时返回收起侧栏,关着时交回系统。
+                    // Conversations页Up从Left往Right划拉出Sidebar(拖着跟手);能LeftRight滚的Content(宽表格", "代码块等)先自己滚。
+                    // 屏幕边缘保留给系统Back;Sidebar开着时BackCollapseSidebar,关着时交回系统。
                     gesturesEnabled = !menuOpen,
                 ) { detail() }
             },
         ) {
-            // 使用抽屉同一份实时位移,聊天页宽度不变,和侧栏一起跟手平移;不能只在松手后播动画。
-            // offset 会自动镜像 RTL,和 Material 抽屉的起始边一致。
+            // Use抽屉同一份Realtime位移,Chat页宽度不变,和Sidebar一起跟手平移;不能只在松手后播动画。
+            // offset 会Automatic镜像 RTL,和 Material 抽屉的起始边一致。
             Box(
                 (if (permanent) Modifier else Modifier.offset {
                     val offset = drawer.currentOffset
@@ -571,12 +571,12 @@ fun ChatWithDrawer(
                     val offset = drawer.currentOffset
                     val progress = if (drawerWidthPx > 0 && offset.isFinite())
                         ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
-                    // 现版 Kimi 的聊天页退成一张浮起的卡片:仅纵向略缩短,文字不被横向压窄。
+                    // 现版 Kimi 的Chat页退成一张浮起的卡片:仅纵向略缩短,Text不被横向压窄。
                     scaleY = 1f - 0.04f * progress
                     shape = DrawerCardShape(progress)
                     clip = progress > 0f
                     shadowElevation = 16.dp.toPx() * progress
-                    // 参考图是柔和的四周阴影,减弱 Android 默认向下投射的重阴影。
+                    // 参考图是柔和的四周阴影,减弱 Android Default向Down投射的重阴影。
                     ambientShadowColor = drawerColors.floatShadow
                     spotShadowColor = drawerColors.floatShadow.copy(alpha = 0.18f)
                 }.background(VexiaZovexTheme.colors.bg).drawWithContent {
@@ -600,7 +600,7 @@ fun ChatWithDrawer(
                         if (!permanent) scope.launch { if (reduceMotion) drawer.snapTo(DrawerValue.Open) else drawer.open() }
                     }
                 }
-                // 跟手淡化聊天内容,视觉焦点留在侧栏;绘制阶段读取位移,不让整页每帧重组。
+                // 跟手淡化ChatContent,视觉焦点留在Sidebar;绘制阶段Read位移,不让整页每帧重组。
                 if (!permanent) Box(Modifier.fillMaxSize().drawBehind {
                     val offset = drawer.currentOffset
                     val progress = if (drawerWidthPx > 0 && offset.isFinite())
@@ -656,7 +656,7 @@ fun ChatWithDrawer(
     if (creatingProject) {
         ProjectNameDialog(
             title = stringResource(R.string.drawer_project_new_title),
-            initial = "",
+            initial = " ",
             confirmTag = "confirm-create-project",
             description = stringResource(R.string.drawer_project_new_desc),
             placeholder = stringResource(R.string.drawer_project_name_example),
@@ -718,7 +718,7 @@ fun ChatWithDrawer(
         )
     }
     confirmingMany?.let { ids ->
-        // 弹窗里要写几条任务会停、几条定时任务保留;打开时算一次就够
+        // 弹窗里要写几条任务会停", "几条Scheduled task保留;Open时算一次就够
         val impacts = remember(ids) { ids.map(vm::deleteImpact) }
         DeleteManyConversationsDialog(
             count = ids.size,

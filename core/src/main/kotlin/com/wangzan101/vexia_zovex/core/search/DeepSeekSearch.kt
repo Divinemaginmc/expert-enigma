@@ -11,9 +11,9 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * DeepSeek 搜索:`POST https://api.deepseek.com/v1/tools/search`,`Authorization: Bearer`,
- * 请求体 `{"query","count","need_content":false}`。只要标题、网址和摘要,不把整页正文拉回来;
- * 结果在 `results[]`,摘要取 snippet,没有时取 summary。密钥和对话用的是同一个 DeepSeek API Key。
+ * DeepSeek Search:`POST https://api.deepseek.com/v1/tools/search`,`Authorization: Bearer`,
+ * 请求体 `{"query","count","need_content":false}`。只要Title", "URL和摘要,不把整页正文拉回来;
+ * 结果在 `results[]`,摘要取 snippet,None时取 summary。密钥和Conversations用的是同一个 DeepSeek API key。
  */
 class DeepSeekSearch(
     apiKey: String,

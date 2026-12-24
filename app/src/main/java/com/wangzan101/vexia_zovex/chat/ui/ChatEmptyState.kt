@@ -58,11 +58,11 @@ import kotlinx.coroutines.withContext
 import java.time.LocalTime
 
 /**
- * 空对话:顶栏和输入框之间上下左右居中,两行问候(按时段的「早上好」和「想让 Vexia Zovex 做什么？」),下面三条示例。
- * 示例是细线框胶囊、灰色线条小图标,整页没有彩色;推广排前面,点过的以后让给案例库。
- * 键盘弹起时示例收起,输入框上方只剩问候。点示例把提示词填进输入框。
- * 有 [onSkydive] 时示例下面隔开一点,固定一条黑底白字的实心胶囊「在 Vexia Zovex 里用 ChatGPT 的 Skydive」:
- * 和细线框的示例一眼分开,点了不填输入框,直接进 Skydive 页;第一次点之前带一个小「新」字。
+ * 空Conversations:顶栏和Input框之间UpDownLeftRight居Medium,两行问候(按时段的「Good morning」和「Think让 Vexia Zovex 做什么？」),Down面三条示例。
+ * 示例是细线框胶囊", "灰色线条Small图标,整页None彩色;推广排前面,点过的以后让给案例库。
+ * 键盘弹起时示例Collapse,Input框Up方只剩问候。点示例把Notes词填进Input框。
+ * 有 [onSkydive] 时示例Down面隔开一点,固定一条黑底白字的实心胶囊「在 Vexia Zovex 里用 ChatGPT 的 Skydive」:
+ * 和细线框的示例一眼分开,点了不填Input框,直接进 Skydive 页;第一次点之前带一个Small「New」字。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -70,7 +70,7 @@ internal fun EmptyState(
     conversation: String?,
     modifier: Modifier = Modifier,
     reduceMotion: Boolean = false,
-    /** 输入框此刻有焦点:失焦的那一刻示例就回来,不等收键盘的动画放完。 */
+    /** Input框此刻有焦点:失焦的那一刻示例就回来,不等收键盘的动画放完。 */
     fieldFocused: Boolean = false,
     onSkydive: (() -> Unit)? = null,
     onPick: (RecommendedTask) -> Unit,
@@ -78,12 +78,12 @@ internal fun EmptyState(
     val c = VexiaZovexTheme.colors
     val context = LocalContext.current
     val hour = remember(conversation) { LocalTime.now().hour }
-    // 每次打开一个空对话换一组
+    // 每次Open一个空ConversationsUse一组
     val seed = remember(conversation) { System.nanoTime() }
     val ideas by produceState(emptyList<Idea>(), seed) {
         value = withContext(Dispatchers.IO) { loadEmptyIdeas(context, kotlin.random.Random(seed)) }
     }
-    // 键盘动画的目标高度:开始收起时它先变 0(焦点还在),示例跟着这一刻回来,和收键盘的动画一起放
+    // 键盘动画的目标High度:FromCollapse时它先变 0(焦点还在),示例跟着这一刻回来,和收键盘的动画一起放
     val keyboardStaying = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current) > 0
     val typing = fieldFocused && keyboardStaying
     Column(
@@ -122,7 +122,7 @@ internal fun EmptyState(
     }
 }
 
-/** 一条示例:细线框胶囊,左边灰色线条小图标,一行放不下就省略。 */
+/** 一条示例:细线框胶囊,Left边灰色线条Small图标,一行放不Down就省略。 */
 @Composable
 private fun IdeaChip(idea: Idea, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -143,7 +143,7 @@ private fun IdeaChip(idea: Idea, onClick: () -> Unit) {
 
 private const val SKYDIVE_PROMO = "skydive-entry"
 
-/** Skydive 入口:黑底白字的实心胶囊,左边手指图标,没点过时末尾一个小「新」字。 */
+/** Skydive 入口:黑底白字的实心胶囊,Left边手指图标,没点过时末尾一个Small「New」字。 */
 @Composable
 private fun SkydiveChip(fresh: Boolean, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors

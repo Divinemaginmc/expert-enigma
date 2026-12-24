@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 
-/** 默认网络换了(断网后恢复、Wi-Fi 和流量切换)时通知渠道重连;第一次注册时的回调不算。 */
+/** Default网络Use了(Offline后Restore", "Wi-Fi 和流量切Use)时Notifications渠道重连;第一次注册时的回调不算。 */
 class ChannelNetworkWatch(context: Context, private val onChanged: () -> Unit) {
     private val manager = context.getSystemService(ConnectivityManager::class.java)
     private var active = false

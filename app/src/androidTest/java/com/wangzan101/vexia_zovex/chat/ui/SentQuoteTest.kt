@@ -13,7 +13,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 气泡上方淡色引用块:单条无批注照旧,多条带批注逐条渲染。 */
+/** 气泡Up方淡色Quoted块:单条None批注照旧,多条带批注逐条渲染。 */
 @RunWith(AndroidJUnit4::class)
 class SentQuoteTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -22,11 +22,11 @@ class SentQuoteTest {
     @Test fun singleUnannotatedQuoteShowsItsText() {
         compose.setContent {
             VexiaZovexTheme {
-                SentQuote(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("上海今天晴"))), 240.dp)
+                SentQuote(QuoteMessage.Quotes(QuoteMessage.From.Vexia Zovex, listOf(QuoteMessage.AnnotatedQuote("Up海Today晴"))), 240.dp)
             }
         }
         compose.onNodeWithTag("sent-quote").assertExists()
-        compose.onNodeWithText("上海今天晴").assertExists()
+        compose.onNodeWithText("Up海Today晴").assertExists()
     }
 
     @Test fun multipleQuotesWithNotesRenderEachBlock() {

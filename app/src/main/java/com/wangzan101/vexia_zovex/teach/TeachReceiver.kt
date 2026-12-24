@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.wangzan101.vexia_zovex.VexiaZovexApp
 
-/** 通知上的暂停、继续、结束、放弃。 */
+/** NotificationsUp的Pause", "Resume", "Until", "Discard。 */
 class TeachReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as? VexiaZovexApp ?: return

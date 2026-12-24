@@ -1,12 +1,12 @@
 package com.wangzan101.vexia_zovex.core.device.shell
 
-/** 在 su 的执行端监督命令。标准输入留给 App，关闭时结束这次命令的进程组。 */
+/** 在 su 的执行端监督命令。StandardInput留给 App，Turn off时Until这次命令的进程组。 */
 object RootCommandSession {
     private const val SYSTEM_SHELL = "/system/bin/sh"
 
     /**
-     * 只探测固定系统路径，不从命令的环境或用户目录取监督程序。
-     * 没有可用的 setsid 或 kill 时仍按原方式执行，由 App 结束 su 兜底。
+     * 只探测固定系统路径，不从命令的环境orUserDirectory取监督程序。
+     * NoneReady的 setsid or kill 时仍按原方式执行，由 App Until su 兜底。
      */
     val androidScript = script(
         shell = SYSTEM_SHELL,
@@ -22,12 +22,12 @@ object RootCommandSession {
     )
 
     /**
-     * 调用方把命令放在变量 c 中。setsid 会派生进程时由 -w 等待，监督脚本在新会话内取得实际组号。
-     * 参数只接受代码里固定的可执行文件和参数，不用于拼接用户输入。
+     * Calls方把命令放在变量 c Medium。setsid 会派生进程时由 -w Wait，监督Script在New会话内取得实际组号。
+     * 参数只接受代码里固定的可执行Files和参数，None于拼接UserInput。
      */
     internal fun script(shell: String, setsid: List<List<String>>, kill: List<List<String>>): String {
         require(setsid.all { it.isNotEmpty() } && kill.all { it.isNotEmpty() })
-        val supervisor = """
+        val supervisor = " ""
             set +m
             group=${'$'}${'$'}
             exec 3<&0
@@ -44,7 +44,7 @@ object RootCommandSession {
             ${'$'}2 -s KILL -- "${'$'}watcher" 2>/dev/null
             wait "${'$'}watcher" 2>/dev/null
             exit "${'$'}status"
-        """.trimIndent()
+        " "".trimIndent()
         val b = StringBuilder()
         b.append("vexia_zovex_supervise='").append(supervisor).append("'; vexia_zovex_kill=; ")
         kill.forEachIndexed { index, candidate ->
@@ -52,7 +52,7 @@ object RootCommandSession {
             b.append(if (index == 0) "if " else "elif ")
                 .append(available(candidate)).append(" && ")
                 .append(invocation).append(" -s 0 -- \"${'$'}${'$'}\" >/dev/null 2>&1; then ")
-                .append("vexia_zovex_kill=\"").append(invocation).append("\"; ")
+                .append("vexia_zovex_kill=\" ").append(invocation).append("\"; ")
         }
         if (kill.isNotEmpty()) b.append("fi; ")
         if (setsid.isNotEmpty()) {
@@ -61,13 +61,13 @@ object RootCommandSession {
                 val invocation = candidate.joinToString(" ")
                 b.append(if (index == 0) "if " else "elif ")
                     .append(available(candidate)).append(" && ")
-                    .append(invocation).append(" -w \"").append(shell).append("\" -c 'exit 0' </dev/null >/dev/null 2>&1; then ")
-                    .append("exec ").append(invocation).append(" -w \"").append(shell)
-                    .append("\" -c \"${'$'}vexia_zovex_supervise\" vexia_zovex-root \"${'$'}c\" \"${'$'}vexia_zovex_kill\" \"").append(shell).append("\"; ")
+                    .append(invocation).append(" -w \" ").append(shell).append("\" -c 'exit 0' </dev/null >/dev/null 2>&1; then ")
+                    .append("exec ").append(invocation).append(" -w \" ").append(shell)
+                    .append("\" -c \"${'$'}vexia_zovex_supervise\" vexia_zovex-root \"${'$'}c\" \"${'$'}vexia_zovex_kill\" \" ").append(shell).append("\"; ")
             }
             b.append("fi; fi; ")
         }
-        b.append("exec \"").append(shell).append("\" -c \"${'$'}c\" </dev/null")
+        b.append("exec \" ").append(shell).append("\" -c \"${'$'}c\" </dev/null")
         return b.toString()
     }
 

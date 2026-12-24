@@ -8,16 +8,16 @@ class CallTaskBindingTest {
     @Test fun `handoff keeps the confirmed call objective until the carrier call ends`() {
         val carrierCall = Any()
         val binding = CallTaskBinding(carrierCall)
-        val questions = mutableListOf("确认今天几点关门")
-        val brief = CallTaskBrief("询问营业时间", questions, "今晚到店", "不做预订")
+        val questions = mutableListOf("确认Today几点关门")
+        val brief = CallTaskBrief("询问营业Time", questions, "今晚到店", "不做预订")
         binding.bind(brief)
 
         // The AI session may release its work and the owner may edit the next draft.
         // Neither event ends or changes the already bound carrier call's objective.
-        questions[0] = "下一通电话的问题"
+        questions[0] = "Down一通Phone的问题"
         val afterHandoff = binding.visibleFor(carrierCall, true, true)
-        assertEquals("询问营业时间", afterHandoff?.goal)
-        assertEquals(listOf("确认今天几点关门"), afterHandoff?.questions)
+        assertEquals("询问营业Time", afterHandoff?.goal)
+        assertEquals(listOf("确认Today几点关门"), afterHandoff?.questions)
         assertEquals("今晚到店", afterHandoff?.context)
         assertEquals("不做预订", afterHandoff?.constraints)
 
@@ -38,8 +38,8 @@ class CallTaskBindingTest {
         failedAttempt.end()
         val next = CallTaskBinding(unrelatedCall)
         assertNull(next.visibleFor(unrelatedCall, true, true))
-        next.bind(CallTaskBrief("新的独立目标"))
-        assertEquals("新的独立目标", next.visibleFor(unrelatedCall, true, true)?.goal)
+        next.bind(CallTaskBrief("New的独立目标"))
+        assertEquals("New的独立目标", next.visibleFor(unrelatedCall, true, true)?.goal)
         assertNull(failedAttempt.visibleFor(unrelatedCall, true, true))
     }
 
@@ -76,7 +76,7 @@ class CallTaskBindingTest {
         val call = Any()
         val binding = CallTaskBinding(call)
         binding.bind(CallTaskBrief("本次已确认目标"))
-        binding.bind(CallTaskBrief("后来编辑的目标"))
+        binding.bind(CallTaskBrief("后来Edit的目标"))
         assertEquals("本次已确认目标", binding.visibleFor(call, true, true)?.goal)
         assertNull(binding.visibleFor(Any(), true, true))
     }

@@ -24,8 +24,8 @@ import kotlin.coroutines.resume
 import com.wangzan101.vexia_zovex.core.workspace.SandboxTree
 
 /**
- * 真机测试:网页下载落到工作区的 downloads/,上传只交工作区文件。用本地夹具里的 blob: 下载(不依赖外网);
- * http(s) 下载的 Cookie、上限、状态由 JVM 的 WebDownloadsTest 用 MockWebServer 覆盖(真机上明文本地服务被系统挡住)。
+ * 真机Test:WebDownload落到Workspace的 downloads/,Up传只交WorkspaceFiles。用本地夹具里的 blob: Download(不依赖外网);
+ * http(s) Download的 Cookie", "Up限", "Status由 JVM 的 WebDownloadsTest 用 MockWebServer 覆盖(真机Up明文本地Server被系统挡住)。
  */
 @RunWith(AndroidJUnit4::class)
 class WebFilesTest {
@@ -36,7 +36,7 @@ class WebFilesTest {
 
     @Before
     fun setUp() {
-        // 和真的一样放在沙箱的 work/ 下;上传交给页面的是缓存里中转区的副本
+        // 和真的一样放在Sandbox的 work/ Down;Up传交给页面的是缓存里Medium转区的副本
         ws = File(ctx.filesDir, "sandbox/work/c-webfiles-test").apply { deleteRecursively(); mkdirs() }
         val bounds = ctx.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
         instr.runOnMainSync {
@@ -76,7 +76,7 @@ class WebFilesTest {
     @Test
     fun blobDownloadWorks() = runBlocking<Unit> {
         val r = tap("blobcsv") as ActionResult.Ok
-        assertTrue("${r.hint}", r.hint!!.contains("A download started: \"/workspace/downloads/report.csv\""))
+        assertTrue("${r.hint}", r.hint!!.contains("A download started: \"/workspace/downloads/report.csv\" "))
         assertEquals("done", awaitDone("/workspace/downloads/report.csv")!!.status)
         assertEquals("a,b\n1,2\n", File(ws, "downloads/report.csv").readText())
     }
@@ -87,7 +87,7 @@ class WebFilesTest {
         val d = DeviceSupport.pollUntil(10_000) { runBlocking { stack.screen.downloads() }.firstOrNull { it.status == "done" } }
         assertNotNull(d)
         assertTrue(d!!.file, d.file.startsWith("/workspace/downloads/") && ".." !in d.file && d.file.count { it == '/' } == 3)
-        // 工作区里除了 downloads/ 没多出别的东西,工作区外更没有
+        // Workspace里除了 downloads/ 没多出别的东西,Workspace外更None
         assertEquals(listOf("downloads"), ws.list()!!.toList())
         assertFalse(File(ws.parentFile, "x.sh").exists())
     }
@@ -113,15 +113,15 @@ class WebFilesTest {
         val r = stack.screen.upload(picker.ref, s.snapshotId, listOf("/workspace/inbox/photo.txt"))
         assertTrue("$r", r is ActionResult.Ok)
         assertTrue((r as ActionResult.Ok).hint!!.contains("photo.txt"))
-        assertNotNull(DeviceSupport.pollUntil(5_000) { runBlocking { js("window.picked") }.takeIf { it == "\"photo.txt:5\"" } })
-        // 页面拿到的是中转区的副本;任务结束时删掉
+        assertNotNull(DeviceSupport.pollUntil(5_000) { runBlocking { js("window.picked") }.takeIf { it == "\"photo.txt:5\" " } })
+        // 页面拿到的是Medium转区的副本;任务Until时删掉
         val staging = File(ctx.cacheDir, UploadStaging.DIR)
         assertEquals(1, staging.list().orEmpty().size)
         instr.runOnMainSync { stack.close() }
         assertTrue(staging.list().orEmpty().isEmpty())
     }
 
-    /** 工作区里的硬链接(可能链着 Vexia Zovex 的私有文件)不交给页面,也不留副本。 */
+    /** Workspace里的硬链接(可能链着 Vexia Zovex 的私有Files)不交给页面,也不留副本。 */
     @Test
     fun uploadRefusesHardLinkedFiles() = runBlocking<Unit> {
         val secret = File(ctx.filesDir, "webfiles-secret.txt").apply { writeText("secret") }
@@ -151,7 +151,7 @@ class WebFilesTest {
         Thread.sleep(500)
         assertEquals("null", js("window.picked"))
         assertEquals(1, withContext(Dispatchers.Main) { stack.pool.current("run-files")!!.choosersRefused })
-        // 页面照常能操作
+        // 页面照常能Actions
         assertTrue(tap("blobcsv") is ActionResult.Ok)
     }
 }

@@ -27,10 +27,10 @@ import kotlinx.coroutines.launch
 import com.wangzan101.vexia_zovex.web.WebTakeoverActivity
 
 /**
- * 网页接管界面:主屏全屏,顶部一条「Vexia Zovex 在等你:<原因>」和按钮,下面是**同一个** WebView(从后台宿主挪过来)。
- * 任务接管:「处理好了」「我自己做完了」「取消任务」;系统返回键 = 先放着(任务仍在等待接管,通知还在)。
- * 设置页登录:只有「完成」,返回键直接关掉。
- * 接管结束([WebHandover.end])时界面自己关掉,视图放回后台宿主。
+ * Web接管界面:主屏Full screen,顶部一条「Vexia Zovex 在等You:<原因>」和按钮,Down面是**同一个** WebView(从Background宿主挪过来)。
+ * 任务接管:「Done」「I did it myself」「Cancel task」;系统Back键 = 先放着(任务仍在Wait接管,Notifications还在)。
+ * Settings页Sign in:只有「Done」,Back键直接关掉。
+ * 接管Until([WebHandover.end])时界面自己关掉,视图放回Background宿主。
  */
 open class WebTakeoverPage : Activity() {
     private var session: WebHandover.Session? = null
@@ -46,7 +46,7 @@ open class WebTakeoverPage : Activity() {
         }
     }
 
-    // 安卓 12 及以前套上 App 里选的语言;13 起系统自己套
+    // 安卓 12 及以前套Up App 里选的Language;13 起系统自己套
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
     }
@@ -67,13 +67,13 @@ open class WebTakeoverPage : Activity() {
             addView(header(s), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(container, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         })
-        // 同一个 WebView:从后台宿主摘下,放进本界面
+        // 同一个 WebView:从Background宿主摘Down,放进本界面
         val view = s.tab.view
         (view.parent as? ViewGroup)?.removeView(view)
         container.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         view.requestFocus()
         ticker.post(recordPage)
-        // 接管在别处结束了(通知按钮、超时、取消):关掉本界面,视图由 WebHandover 放回
+        // 接管在别处Until了(Notifications按钮", "超时", "Cancel):关掉本界面,视图由 WebHandover 放回
         scope.launch {
             WebHandover.session.collect { now -> if (now !== s) leave() }
         }
@@ -123,7 +123,7 @@ open class WebTakeoverPage : Activity() {
         s.onAction(action)
     }
 
-    // 用户对页面的每一下触摸(按下)和按键都记一次;点顶部按钮不算
+    // User对页面的每一Down触摸(按Down)和Press key都记一次;点顶部按钮不算
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         val s = session
         if (s != null && ev.actionMasked == MotionEvent.ACTION_DOWN && ::container.isInitialized) {
@@ -139,7 +139,7 @@ open class WebTakeoverPage : Activity() {
         return super.dispatchKeyEvent(event)
     }
 
-    /** 系统返回键:任务接管 = 先放着;设置页登录 = 关掉。 */
+    /** 系统Back键:任务接管 = 先放着;Settings页Sign in = 关掉。 */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         val s = session ?: return super.onBackPressed()
@@ -162,9 +162,9 @@ open class WebTakeoverPage : Activity() {
     override fun onDestroy() {
         ticker.removeCallbacks(recordPage)
         scope.cancel()
-        // 视图不能随本界面一起销毁:先摘下,由 WebHandover 放回后台宿主
+        // 视图不能随本界面一起销毁:先摘Down,由 WebHandover 放回Background宿主
         if (::container.isInitialized) container.removeAllViews()
-        // 界面被划掉、而接管还没结束:任务接管按「先放着」处理,设置页登录直接结束
+        // 界面被划掉", "而接管还没Until:任务接管按「先放着」处理,Settings页Sign in直接Until
         session?.let { s ->
             if (WebHandover.session.value === s && isFinishing && !isChangingConfigurations) {
                 if (s.loginMode) WebHandover.end() else s.onAction(WebHandover.Action.PutAside)

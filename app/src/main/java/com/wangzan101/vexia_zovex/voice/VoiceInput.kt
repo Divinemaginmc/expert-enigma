@@ -23,15 +23,15 @@ import com.wangzan101.vexia_zovex.voice.ondevice.OnDeviceAuto
 import com.wangzan101.vexia_zovex.voice.ondevice.OnDeviceCatalog
 import kotlinx.coroutines.CancellationException
 
-/** 界面(输入栏、悬浮胶囊)拿语音会话的地方;App 里是 [VoiceInput],界面测试换成假的。 */
+/** 界面(Input栏", "Floating capsule)拿Voice会话的地方;App 里是 [VoiceInput],界面TestUse成假的。 */
 interface VoiceSource {
     fun spec(): SpeechEngineSpec
     fun start(language: String? = null): SpeechSession
 }
 
 /**
- * 语音输入的入口:对话页输入框和悬浮胶囊只经这里拿会话。
- * 迁移前沿用旧选择;迁移后由同一目录解析显式模型,不再按服务商或模型名选择实现。
+ * Voice input的入口:Conversations页Input框和Floating capsule只经这里拿会话。
+ * 迁移前沿用旧Choose;迁移后由同一Directory解析显式Model,不再By providerorModel nameChoose实现。
  */
 class VoiceInput(
     context: Context,
@@ -43,14 +43,14 @@ class VoiceInput(
         SystemSpeech.capability(context, settings.systemSilent.value)
     },
     private val systemCompatibility: () -> Boolean = { SystemSpeech.serviceCompatibility() },
-    /** 「自动」在手机自带识别不能用时退到哪个已安装的语音包(按识别语言挑);没有为 null。 */
+    /** 「Automatic」在PhoneSpeech input不能Time taken退到哪个Installed的Voice packs(按Recognition language挑);None为 null。 */
     private val autoPack: (speechTag: String?) -> String? = { tag -> OnDeviceAuto.installedPack(voiceModels, tag) },
-    /** 没指定识别语言时用的语言:跟 App 界面语言。 */
+    /** 没指定Recognition language时用的Language:跟 App 界面Language。 */
     private val appSpeechTag: () -> String = { SystemSpeech.speechTag(AppLanguage.current(context)) },
 ) : VoiceSource {
     private val context = context.applicationContext
 
-    /** 界面先问一下能不能用、用的是哪个(卡片顶上那个小标签)。 */
+    /** 界面先问一Down能不能用", "用的是哪个(卡片顶Up那个Small标签)。 */
     override fun spec(): SpeechEngineSpec {
         if (!voiceModels.stt.migrated) return legacySpec()
         return try {
@@ -61,8 +61,8 @@ class VoiceInput(
     }
 
     /**
-     * 本机语音包用不了时界面该说的原因:没装是「需要下载」(下好后不用重新选),设备跑不了照实说;
-     * 别的错误返回 null,照原来的处理。
+     * 本机Voice packs用不了时界面该Speak的原因:没装是「Needs download」(DownOK后None重New选),Device跑不了照实Speak;
+     * 别的错误Back null,照原来的处理。
      */
     private fun onDeviceWhy(error: Throwable): SpeechEngineSpec.Why? = when {
         error is VoiceModelError.PackMissing -> SpeechEngineSpec.Why.VoicePackMissing
@@ -74,7 +74,7 @@ class VoiceInput(
     private fun legacySpec(): SpeechEngineSpec =
         SpeechResolver.resolve(settings.choice.value, systemCapability(), providers.providers.value)
 
-    /** [speechTag] 只在「自动」要挑语音包时才取(取界面语言要碰系统)。 */
+    /** [speechTag] 只在「Automatic」要挑Voice packs时才取(取界面Language要碰系统)。 */
     private fun migratedSpec(speechTag: () -> String?): SpeechEngineSpec {
         if (voiceModels.stt.catalog.state.value.error != null) {
             throw VoiceModelError.IncompleteConfig("Voice catalog is not readable")
@@ -82,7 +82,7 @@ class VoiceInput(
         return when (val selection = voiceModels.stt.current()) {
             SttSelection.Auto -> {
                 val system = systemCapability()
-                // 自带识别能用时不去看语音包:不让「自动」悄悄换成离线模型
+                // 自带Speech input能Time taken不去看Voice packs:不让「Automatic」悄悄Use成离线Model
                 val pack = if (system.usable) null else autoPack(speechTag())
                 SpeechResolver.resolve(SpeechChoice.Auto, system, emptyList(), pack)
             }
@@ -96,8 +96,8 @@ class VoiceInput(
     }
 
     /**
-     * 开一次会话,按下时调(要在主线程)。[language] 是识别语言(BCP-47);null 跟 App 界面语言(自建流式识别不看它,用服务自己设的语言)。
-     * 没有录音权限、引擎用不了时,给出只发一个 Failed 的会话,界面按同一套处理。
+     * 开一次会话,按Down时调(要在主线程)。[language] 是Recognition language(BCP-47);null 跟 App 界面Language(Self-hosted流式Speech input不看它,用Server自己设的Language)。
+     * None录音Permissions", "引擎用不了时,给出只发一个 Failed 的会话,界面按同一套处理。
      */
     override fun start(language: String?): SpeechSession =
         if (voiceModels.stt.migrated) startMigrated(language) else startLegacy(language)
@@ -118,7 +118,7 @@ class VoiceInput(
         }
         val selection = voiceModels.stt.current()
         val ref = when (selection) {
-            // 自动退到语音包时用 spec 挑好的那个(同一个识别语言挑的),否则是手机自带识别
+            // Automatic退到Voice packs时用 spec 挑OK那个(同一个Recognition language挑的),否则是PhoneSpeech input
             SttSelection.Auto -> (spec as? SpeechEngineSpec.OnDevice)?.let { OnDeviceCatalog.ref(it.packId) }
                 ?: SttSelectionController.SYSTEM_STT_REF
             SttSelection.Off -> return FailedSession(SpeechFailure.Unavailable(SpeechEngineSpec.Why.Off))
@@ -137,7 +137,7 @@ class VoiceInput(
             SttHooks()
         }
         return try {
-            // 自动不用备援链:它自己在自带识别和语音包之间挑
+            // AutomaticNone备援链:它自己在自带Speech input和Voice packs之间挑
             val backups = if (selection == SttSelection.Auto) emptyList() else voiceModels.stt.backupsFor(ref)
             voiceModels.stt.start(context, ref, tag, hooks, backups)
         } catch (error: CancellationException) {
@@ -183,8 +183,8 @@ class VoiceInput(
                 ProviderSpeech(PcmRecorder(), { wav ->
                     val provider = providers.provider(spec.provider.id)
                         ?: throw ModelError.BadResponse(tr(R.string.voice_unavailable_provider_gone))
-                    // 服务商存着多把 Key 时只发池里的一把,被拒(429/401/403)记账换下一把;
-                    // 不能把逗号/换行连起来的整串当成一把发出去
+                    // Providers存着多把 Key 时只发池里的一把,被拒(429/401/403)记账UseDown一把;
+                    // 不能把逗号/Use行连起来的整串当成一把Send去
                     val pool = providers.keyRotation(provider.id)
                     withKeyRotationOnFailure(
                         pool?.nextKey ?: { providers.providerKeys(provider.id).firstOrNull() },

@@ -31,7 +31,7 @@ class MainScreenSpillTest {
     }
 
     @Test fun backgroundTaskOnTheMainScreenBroughtToFrontIsPulledBackToo() {
-        // 系统把那个 App 已有的后台任务拉到前台,不新建任务
+        // 系统把那个 App 已有的Background任务拉到前台,不New任务
         val a = arrival(from = MainScreenSpill.MAIN)
         assertEquals(listOf(PullBack(a)), decide(a))
     }
@@ -49,7 +49,7 @@ class MainScreenSpillTest {
     }
 
     @Test fun taskMovedFromAnotherDisplayIsATakeoverNotASpill() {
-        // 接管(本任务或别的任务)是把任务从 Vexia Zovex 的屏挪到主屏
+        // 接管(本任务or别的任务)是把任务从 Vexia Zovex 的屏挪到主屏
         assertTrue(decide(arrival(from = 5)).isEmpty())
     }
 
@@ -64,7 +64,7 @@ class MainScreenSpillTest {
     }
 
     @Test fun userActivityJustBeforeTheActionIsConservative() {
-        // 动作开始前用户刚在主屏上动过手(两次动作之间点的,只有计数、没有具体时刻):归属说不清,不拉回、报成用户在用
+        // 动作From前User刚在主屏Up动过手(两次动作之间点的,只有计数", "None具体时刻):归属Speak不清,不拉回", "报成UserIn use
         val a = arrival(at = since + 900)
         assertEquals(listOf(InUse(a)), decide(a, userActiveBefore = true))
         // 动作之前没动过手:照常拉回
@@ -72,7 +72,7 @@ class MainScreenSpillTest {
     }
 
     @Test fun systemTouchWithoutASemanticClickKeepsTheUsersAppOnTheMainScreen() {
-        // 系统若投递触摸事件，它是控件点击之外的补充证据
+        // 系统若投递触摸事件，它是控件Tap之外的补充证据
         assertTrue(MainScreenSpill.isUserTap(AccessibilityEvent.TYPE_TOUCH_INTERACTION_START))
         assertFalse(MainScreenSpill.isUserTap(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED))
         val touch = MainScreenSpill.Tap(since + 400, null)
@@ -82,19 +82,19 @@ class MainScreenSpillTest {
     @Test fun returningHomeBeforeOpeningAnAppKeepsTheUsersAppOnTheMainScreen() {
         val desktop = arrival(task = 2, pkg = "com.home", at = since + 200, from = MainScreenSpill.MAIN)
         val opened = arrival(at = since + 900)
-        // 桌面和通知栏入口不发控件点击时，先有回桌面的主屏导航也足以证明是用户入口
+        // 桌面和Notifications栏入口不发控件Tap时，先有回桌面的主屏导航也足以证明是User入口
         assertTrue(decide(desktop, opened).isEmpty())
-        // Vexia Zovex 自己的主屏页面不是桌面，不能把 Agent 的真实外溢当成用户操作
+        // Vexia Zovex 自己的主屏页面不是桌面，不能把 Agent 的真实外溢当成UserActions
         val vexia_zovex = arrival(task = 2, pkg = "com.wangzan101.vexia_zovex", at = since + 200, from = MainScreenSpill.MAIN)
         assertEquals(listOf(PullBack(opened)), decide(vexia_zovex, opened))
     }
 
     @Test fun switchingViaRecentsOrNonStandardNavKeepsTheUsersAppOnTheMainScreen() {
-        // 最近任务由独立系统组件承载(不在 homePackages 里)时,standard=false 同样证明用户在主屏切换应用
+        // Recent任务由独立系统组件承载(不在 homePackages 里)时,standard=false 同样证明User在主屏切UseApply
         val recents = arrival(task = 2, pkg = "com.android.systemui", at = since + 200, from = MainScreenSpill.MAIN, standard = false)
         val opened = arrival(at = since + 900)
         assertTrue(decide(recents, opened).isEmpty())
-        // 从虚拟屏挪来的非标准页面不算用户在主屏导航
+        // 从Virtual display挪来的非Standard页面不算User在主屏导航
         val fromVirtual = arrival(task = 2, pkg = "com.android.systemui", at = since + 200, from = 5, standard = false)
         assertEquals(listOf(PullBack(opened)), decide(fromVirtual, opened))
     }
@@ -107,26 +107,26 @@ class MainScreenSpillTest {
     }
 
     @Test fun userActiveDetectsMainScreenInteractionsAfterArming() {
-        // 没有基线(-1)且动作前未活跃:不误判
+        // None基线(-1)且动作前未活跃:不误判
         assertFalse(MainScreenSpill.userActive(userActiveBefore = false, baselineInteractions = -1L, currentInteractions = 5L))
         // 计数未变:保持未活跃
         assertFalse(MainScreenSpill.userActive(userActiveBefore = false, baselineInteractions = 5L, currentInteractions = 5L))
-        // lateSpill 期间主屏交互计数增加:立刻按用户活跃保守处理,不再沿用冻结的 false
+        // lateSpill 期间主屏交互计数增加:立刻按User活跃保守处理,不再沿用冻结的 false
         assertTrue(MainScreenSpill.userActive(userActiveBefore = false, baselineInteractions = 5L, currentInteractions = 6L))
         // 原本就活跃时始终保持 true
         assertTrue(MainScreenSpill.userActive(userActiveBefore = true, baselineInteractions = 5L, currentInteractions = 5L))
     }
 
     @Test fun userTappingThePopupItselfLeavesItThere() {
-        // 弹窗冒出来之后用户就点在上面(在屏幕上点确认):用户在用它,不挪
+        // 弹窗冒出来之后User就点在Up面(在屏幕Up点确认):UserIn use它,不挪
         val a = arrival(at = since + 900)
         assertEquals(listOf(InUse(a)), decide(a, taps = listOf(MainScreenSpill.Tap(since + 1_500, "com.chat"))))
-        // 点的是别的 App 的窗口:说不清,照常挪回
+        // 点的是别的 App 的窗口:Speak不清,照常挪回
         assertEquals(1, decide(a, taps = listOf(MainScreenSpill.Tap(since + 1_500, "com.other"))).size)
     }
 
     @Test fun previousTopComingBackIsNotASpill() {
-        // 挪走开出来的那个之后,原来最上面的又露出来
+        // 挪走开出来的那个之后,原来最Up面的又露出来
         assertTrue(decide(arrival(task = 3, from = MainScreenSpill.MAIN), topBefore = 3).isEmpty())
     }
 
@@ -138,10 +138,10 @@ class MainScreenSpillTest {
     @Test fun systemQuestionIsLeftForTheUserAndNothingElseIs() {
         val leave = MainScreenSpill.Handling.LeaveForUser
         val move = MainScreenSpill.Handling.Move
-        // 系统的选择器,或系统包的窗口里的选项对得上装了两份的 App:留给用户选,从不挪、从不重开
+        // 系统的Choose器,or系统Package的窗口里的选项对得Up装了两份的 App:留给User选,从不挪", "从不重开
         assertEquals(leave, MainScreenSpill.handling(systemPackage = true, systemPicker = true, optionsMatch = false))
         assertEquals(leave, MainScreenSpill.handling(systemPackage = true, systemPicker = false, optionsMatch = true))
-        // 系统设置一类的普通系统页面、普通 App:挪回
+        // 系统Settings一类的普通系统页面", "普通 App:挪回
         assertEquals(move, MainScreenSpill.handling(systemPackage = true, systemPicker = false, optionsMatch = false))
         assertEquals(move, MainScreenSpill.handling(systemPackage = false, systemPicker = false, optionsMatch = true))
     }
@@ -152,13 +152,13 @@ class MainScreenSpillTest {
         val picked = arrival(task = 9, at = gone - 200)
         val pick = { list: List<MainScreenSpill.Arrival> -> MainScreenSpill.picked(list, 8, gone, 1_000, 3_000, 3, home) }
         assertEquals(picked, pick(listOf(chooser, picked)))
-        // 用户刚点过选项也算(那一下就是选)
+        // User刚点过选项也算(那一Down就是选)
         assertEquals(picked, MainScreenSpill.picked(listOf(picked), 8, gone, 1_000, 3_000, 3, home))
-        // 关掉选择框后露出来的原来那个不算:用户把问题关了
+        // 关掉Choose框后露出来的原来那个不算:User把问题关了
         assertEquals(null, pick(listOf(chooser, arrival(task = 3, at = gone, from = MainScreenSpill.MAIN))))
-        // 选择框关掉很久之前冒出来的不是选出来的
+        // Choose框关掉很久之前冒出来的不是选出来的
         assertEquals(null, pick(listOf(arrival(task = 9, at = gone - 5_000))))
-        // 本来就在主屏后台的那个 App 被拉到前台:就是选中的那份
+        // 本来就在主屏Background的那个 App 被拉到前台:就是选Medium的那份
         val existing = arrival(task = 12, at = gone + 400, from = MainScreenSpill.MAIN, user = 128)
         assertEquals(existing, pick(listOf(chooser, existing)))
     }
@@ -166,22 +166,22 @@ class MainScreenSpillTest {
     @Test fun pickedAppNeedsTheUserForAPasswordOrASecureUnreadablePage() {
         assertTrue(MainScreenSpill.needsUser(passwordField = true, readable = true, secureWindow = false))
         assertTrue(MainScreenSpill.needsUser(passwordField = false, readable = false, secureWindow = true))
-        // 树本来就读不出东西的 App 不算要用户处理,照常挪回
+        // 树本来就读不出东西的 App 不算要User处理,照常挪回
         assertEquals(false, MainScreenSpill.needsUser(passwordField = false, readable = false, secureWindow = false))
         assertEquals(false, MainScreenSpill.needsUser(passwordField = false, readable = true, secureWindow = false))
     }
 
     @Test fun accountServiceWithoutLauncherIsAUserStep() {
         val auth = setOf("com.example.accounts", "com.example.chat")
-        // 系统的账号登录服务:登记了认证器、没有桌面图标,冒到主屏上的加账号、验证码页整屏、没有密码框也留给用户
+        // 系统的AccountSign inServer:登记了认证器", "None桌面图标,冒到主屏Up的加Account", "CAPTCHA页整屏", "NonePassword框也留给User
         assertTrue(MainScreenSpill.authenticatorUi("com.example.accounts", auth, hasLauncher = false))
     }
 
     @Test fun authenticatorAppWithLauncherIsMovedBackAsBefore() {
         val auth = setOf("com.example.accounts", "com.example.chat")
-        // 聊天 App 为同步联系人登记了认证器,但它有桌面图标:会话、分享页冒到主屏上照常挪回,不因认证器留下
+        // Chat App 为同步联系人登记了认证器,但它有桌面图标:会话", "Share页冒到主屏Up照常挪回,不因认证器留Down
         assertFalse(MainScreenSpill.authenticatorUi("com.example.chat", auth, hasLauncher = true))
-        // 不是认证器的包,没有桌面图标也不算
+        // 不是认证器的Package,None桌面图标也不算
         assertFalse(MainScreenSpill.authenticatorUi("com.example.helper", auth, hasLauncher = false))
     }
 
@@ -192,7 +192,7 @@ class MainScreenSpillTest {
         assertEquals(listOf(PullBack(chooser), PullBack(again)), decide(again, first, chooser))
     }
 
-    private fun starter(pkg: String, from: String) = """
+    private fun starter(pkg: String, from: String) = " ""
 ACTIVITY MANAGER STARTER (dumpsys activity starter)
 mLastHomeActivityStartRecord:
   packageName=com.home processName=com.home
@@ -203,14 +203,14 @@ mLastStarter:
     packageName=$pkg processName=$pkg
     launchedFromUid=10100 launchedFromPackage=$from launchedFromFeature=null userId=0
     Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=$pkg/.Main bnds=[10,20][30,40] }
-"""
+" ""
 
     @Test
     fun appTheUserOpenedFromALaunchSurfaceIsNotPulledBack() {
         val surfaces = launchers + "com.android.systemui"
         assertTrue(MainScreenSpill.userLaunched("com.chat", MainScreenSpill.lastStart(starter("com.chat", "com.home")), surfaces))
         assertTrue(MainScreenSpill.userLaunched("com.chat", MainScreenSpill.lastStart(starter("com.chat", "com.android.systemui")), surfaces))
-        // 任务(助手、别的 App)启动的、最后一次启动不是它的、读不出的:照旧按动作开的算
+        // 任务(助手", "别的 App)启动的", "Last一次启动不是它的", "读不出的:照旧按动作开的算
         assertFalse(MainScreenSpill.userLaunched("com.chat", MainScreenSpill.lastStart(starter("com.chat", "com.android.shell")), surfaces))
         assertFalse(MainScreenSpill.userLaunched("com.chat", MainScreenSpill.lastStart(starter("com.mail", "com.home")), surfaces))
         assertFalse(MainScreenSpill.userLaunched("com.chat", MainScreenSpill.lastStart("no starter"), surfaces))

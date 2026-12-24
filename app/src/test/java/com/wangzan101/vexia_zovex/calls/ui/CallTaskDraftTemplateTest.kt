@@ -8,21 +8,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CallTaskDraftTemplateTest {
-    private val booking = CallTemplate("t1", "订位", "订周五晚上两位", PhoneCallScene.Restaurant.id, "13800000000", "楼下小馆")
+    private val booking = CallTemplate("t1", "订位", "订周五晚Up两位", PhoneCallScene.Restaurant.id, "13800000000", "楼DownSmall馆")
 
     @Test fun usingATemplateFillsTheTaskSceneAndAnEmptyNumber() {
         val draft = CallTaskDraft()
         draft.questions = "旧问题"
         assertTrue(draft.wouldReplaceTask(booking))
         draft.useTemplate(booking)
-        assertEquals("订周五晚上两位", draft.goal)
-        assertEquals("", draft.questions)
+        assertEquals("订周五晚Up两位", draft.goal)
+        assertEquals(" ", draft.questions)
         assertEquals(PhoneCallScene.Restaurant, draft.sceneKind)
         assertEquals("13800000000", draft.number)
-        assertEquals("楼下小馆", draft.contactName)
-        // 号码改成别的,联系人名不再跟着显示
+        assertEquals("楼DownSmall馆", draft.contactName)
+        // 号码Change成别的,联系人名不再跟着Show
         draft.number = "13900000000"
-        assertEquals("", draft.contactName)
+        assertEquals(" ", draft.contactName)
     }
 
     @Test fun aDifferentNumberIsOnlyReplacedWhenAsked() {
@@ -39,11 +39,11 @@ class CallTaskDraftTemplateTest {
         val draft = CallTaskDraft().apply { useTemplate(booking) }
         val restored = with(CallTaskDraft.Saver) { restore(androidx.compose.runtime.saveable.SaverScope { true }.save(draft)!!) }!!
         assertEquals(draft.snapshotFields(), restored.snapshotFields())
-        assertEquals("楼下小馆", restored.contactName)
+        assertEquals("楼DownSmall馆", restored.contactName)
         val cleared = draft.clearText()!!
-        assertEquals("", draft.scene)
+        assertEquals(" ", draft.scene)
         assertTrue(draft.undoClear(cleared))
         assertEquals(PhoneCallScene.Restaurant, draft.sceneKind)
-        assertEquals("楼下小馆", draft.contactName)
+        assertEquals("楼DownSmall馆", draft.contactName)
     }
 }

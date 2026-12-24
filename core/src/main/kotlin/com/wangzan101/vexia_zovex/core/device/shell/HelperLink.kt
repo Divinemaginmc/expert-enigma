@@ -8,11 +8,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * 一条到常驻助手的「连接」:助手进程不跟着解绑结束,Binder 由 [source] 提供(没有时为 null)。
- * 对外和按服务绑定的连接一样:[shell] 只在绑定期间有值,[dropped] 表示连上过、仍需要、但现在断了。
- * 解绑时用 [release] 让助手撤掉这次绑定留下的改动(虚拟屏、静音、剪贴板),效果等同于服务结束。
+ * 一条到常驻助手的「Connection」:助手进程不跟着解绑Until,Binder 由 [source] 提供(None时为 null)。
+ * 对外和按Server绑定的Connection一样:[shell] 只在绑定期间有Value,[dropped] 表示连Up过", "仍需要", "但Now断了。
+ * 解绑时用 [release] 让助手撤掉这次绑定留Down的Change动(Virtual display", "Mute", "Clipboard),效果等同于ServerUntil。
  *
- * [scope] 必须是单线程顺序执行的:解绑的撤销排在之后再绑定的发布前面,新任务建的屏不会被上一次的撤销误删。
+ * [scope] 必须是单线程顺序执行的:解绑的Undo排在之后再绑定的发布前面,New任务建的屏不会被Up一次的Undo误删。
  */
 class HelperLink<T : Any>(
     private val source: StateFlow<T?>,
@@ -63,7 +63,7 @@ class HelperLink<T : Any>(
         if (last != null) scope.launch { runCatching { release(last) } }
     }
 
-    /** 「重新连接」:绑定着却没有助手时请看门狗马上再起一次。 */
+    /** 「Reconnect」:绑定着却None助手时请看门狗马Up再起一次。 */
     fun reconnect() {
         val ask = synchronized(this) { wanted && _shell.value == null }
         if (ask) need()

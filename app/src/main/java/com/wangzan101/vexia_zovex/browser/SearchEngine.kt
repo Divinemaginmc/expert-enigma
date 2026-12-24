@@ -8,9 +8,9 @@ import java.net.URLEncoder
 import java.util.UUID
 
 /**
- * 一个搜索引擎:起始页和地址栏显示名字([displayName]),搜索词换成搜索网址([searchUrl]),
- * 再从网址读回搜索词([queryOf],用来在「最近打开」和地址栏里显示搜的词)。
- * 内置的几个是 [SearchEngine],用户自己加的是 [CustomSearchEngine]。
+ * 一个Search engine:Start page和Address栏ShowName([displayName]),Search词Use成Search URL([searchUrl]),
+ * 再从URL读回Search词([queryOf],用来在「Recently opened」和Address栏里Show搜的词)。
+ * Built in的几个是 [SearchEngine],User自己加的是 [CustomSearchEngine]。
  */
 sealed interface SearchEngineSpec {
     val id: String
@@ -18,22 +18,22 @@ sealed interface SearchEngineSpec {
 
     fun searchUrl(query: String): String
 
-    /** 网址是这个引擎的搜索结果页时为搜的词,否则为 null。 */
+    /** URL是这个引擎的Search results页时为搜的词,否则为 null。 */
     fun queryOf(url: String): String?
 
     companion object {
-        /** 网址是 [engines] 里哪个引擎的搜索结果页、搜的是什么;都不是为 null。只解码一次。 */
+        /** URL是 [engines] 里哪个引擎的Search results页", "搜的是什么;都不是为 null。只解码一次。 */
         fun match(url: String, engines: List<SearchEngineSpec>): Pair<SearchEngineSpec, String>? =
             engines.firstNotNullOfOrNull { e -> e.queryOf(url)?.let { e to it } }
 
-        /** 网址是 [engines] 里哪个引擎的搜索结果页;都不是为 null。 */
+        /** URL是 [engines] 里哪个引擎的Search results页;都不是为 null。 */
         fun of(url: String, engines: List<SearchEngineSpec>): SearchEngineSpec? = match(url, engines)?.first
     }
 }
 
 /**
- * 内置的搜索引擎。每个只是一个前缀:搜索网址是前缀加编码后的词,反过来从网址认出搜的是什么。
- * 名字按界面语言取:品牌名多数语言照写,简中写「必应」「谷歌」「百度」。
+ * Built in的Search engine。每个只是一个前缀:Search URL是前缀加编码后的词,反过来从URL认出搜的是什么。
+ * Name按界面Language取:品牌名多数Language照写,简Medium写「Bing」「Google」「Baidu」。
  */
 enum class SearchEngine(override val id: String, private val nameRes: Int, private val prefix: String) : SearchEngineSpec {
     Bing("bing", R.string.browser_engine_bing, "https://www.bing.com/search?q="),
@@ -57,9 +57,9 @@ enum class SearchEngine(override val id: String, private val nameRes: Int, priva
 }
 
 /**
- * 用户自己加的搜索引擎:一个网址模板,用 [PLACEHOLDER] 代表搜索词,例如 `https://example.com/search?q=%s`。
- * 模板必须正好一个占位符;生出的网址以模板前半段开头,后面(有的话)是模板后半段。
- * 从网址读回搜索词时,后半段为空就取到 `&` 或 `#` 为止,否则取到后半段出现的位置为止。
+ * User自己加的Search engine:一个URL模板,用 [PLACEHOLDER] 代表Search词,例如 `https://example.com/search?q=%s`。
+ * 模板必须正OK一个占位符;生出的URL以模板前半段开头,后面(有的话)是模板后半段。
+ * 从URL读回Search词时,后半段为空就取到 `&` or `#` 为止,否则取到后半段出现的Location为止。
  */
 @ConsistentCopyVisibility
 data class CustomSearchEngine private constructor(
@@ -70,7 +70,7 @@ data class CustomSearchEngine private constructor(
     override val displayName: String get() = name
 
     private val prefix = template.substringBefore(PLACEHOLDER)
-    private val suffix = template.substringAfter(PLACEHOLDER, "")
+    private val suffix = template.substringAfter(PLACEHOLDER, " ")
 
     override fun searchUrl(query: String): String =
         template.replace(PLACEHOLDER, URLEncoder.encode(query.trim(), "UTF-8"))
@@ -86,7 +86,7 @@ data class CustomSearchEngine private constructor(
         return decode(raw)
     }
 
-    /** 模板后半段出现的位置:后面得是结尾、`&` 或 `#`,免得搜索词里正好也有这一段时截错。 */
+    /** 模板后半段出现的Location:后面得是结尾", "`&` or `#`,免得Search词里正OK也有这一段时截错。 */
     private fun suffixStart(rest: String): Int? {
         var from = 0
         while (true) {
@@ -101,11 +101,11 @@ data class CustomSearchEngine private constructor(
     companion object {
         const val PLACEHOLDER = "%s"
 
-        /** 按用户输入的名字和网址建一个;名字为空、网址不是 http(s) 或不是正好一个占位符时为 null。 */
+        /** 按UserInput的Name和URL建一个;Name为空", "URL不是 http(s) or不是正OK一个占位符时为 null。 */
         fun create(name: String, template: String): CustomSearchEngine? =
             create("custom:" + UUID.randomUUID(), name, template)
 
-        /** 从存下的内容还原;不合法(旧版本、文件被改坏)时为 null。 */
+        /** 从存Down的Content还原;不合法(旧Versions", "Files被Change坏)时为 null。 */
         internal fun create(id: String, name: String, template: String): CustomSearchEngine? {
             val n = name.trim()
             val t = template.trim()

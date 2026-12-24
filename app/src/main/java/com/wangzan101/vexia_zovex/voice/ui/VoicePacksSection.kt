@@ -58,9 +58,9 @@ import com.wangzan101.vexia_zovex.voice.ondevice.VoicePackStatus
 import java.util.Locale
 
 /**
- * 设置 › 模型 › 语音输入 › 语音包:每个包一行(名字、能听哪些语言、多大或已下载),右边一个按钮(下载 / 取消 / 删除 / 更新 / 重新下载),
- * 最下面一行「通过镜像下载」。从语音输入页和「还不能语音输入」的「下载离线语音包」进来。
- * 设备一个包都跑不了时整页只剩说明(入口本来也不显示)。
+ * Settings › Model › Voice input › Voice packs:每个Package一行(Name", "能Listen哪些Language", "多LargeorDownloaded),Right边一个按钮(Download / Cancel / Delete / Update / Download again),
+ * 最Down面一行「Download via mirrors」。从Voice input页和「Voice input isn’t ready」的「Download an offline voice pack」进来。
+ * Device一个Package都跑不了时整页只剩Speak明(入口本来也不Show)。
  */
 @Composable
 fun VoicePacksScreen(onBack: () -> Unit) {
@@ -72,7 +72,7 @@ fun VoicePacksScreen(onBack: () -> Unit) {
     }
 }
 
-/** 语音包一节:一句说明、最新一条结果提示、每个包一行、镜像开关,以及流量和删除的确认框。 */
+/** Voice packs一节:一句Speak明", "最New一条结果Notes", "每个Package一行", "镜像开关,以及流量和Delete的确认框。 */
 @Composable
 fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     if (!viewModel.visible) return
@@ -82,7 +82,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     val notice by viewModel.notice.collectAsState()
     val mirrorEnabled by viewModel.mirrorEnabled.collectAsState()
     var deleting by remember { mutableStateOf<VoicePackEntry?>(null) }
-    // 回到前台时重看文件:可能在别处被删了、装上了
+    // 回到前台时重看Files:可能在别处被删了", "装Up了
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
         onPauseOrDispose {}
@@ -106,7 +106,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
                 )
             }
         }
-        // 和关于页「使用镜像下载」是同一个开关:国内连 GitHub 常常很慢
+        // 和关于页「Use mirrors for downloads」是同一个开关:国内连 GitHub 常常很慢
         GroupCard(Modifier.padding(top = 12.dp)) {
             ListRow(
                 null, stringResource(R.string.voice_pack_mirror), subtitle = stringResource(R.string.voice_pack_mirror_note), first = true,
@@ -149,7 +149,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     }
 }
 
-/** 一个语音包一行:名字(推荐的带标签)、语言和大小,右边一个按钮;下载中进度条和失败原因在下面。 */
+/** 一个Voice packs一行:Name(Recommended的带标签)", "Language和LargeSmall,Right边一个按钮;Downloading进度条和Error原因在Down面。 */
 @Composable
 private fun VoicePackRow(
     card: VoicePackCard,
@@ -218,7 +218,7 @@ private fun VoicePackRow(
         }
         val problem = when {
             card.status == VoicePackStatus.Corrupt -> stringResource(R.string.voice_pack_status_corrupt)
-            // 没开镜像时指给用户下面的镜像开关,连不上 GitHub 多半是这个原因
+            // 没开镜像时指给UserDown面的镜像开关,Can’t reach GitHub 多半是这个原因
             failed -> stringResource(if (mirrorEnabled) R.string.voice_pack_download_failed else R.string.voice_pack_download_failed_mirror_off)
             else -> null
         }
@@ -228,7 +228,7 @@ private fun VoicePackRow(
     }
 }
 
-/** 行右边的小按钮,和模型页「试画」「说一句试试」一个样子。 */
+/** 行Right边的Small按钮,和Model页「Try」「Say a sentence」一个Look。 */
 @Composable
 private fun PackPill(label: String, tag: String, onClick: () -> Unit, color: Color = VexiaZovexTheme.colors.ink) {
     Text(
@@ -239,18 +239,18 @@ private fun PackPill(label: String, tag: String, onClick: () -> Unit, color: Col
     )
 }
 
-/** 两行之间的细线,和别的卡片一样从左边 16dp 起。 */
+/** 两行之间的细线,和别的卡片一样从Left边 16dp 起。 */
 private fun Modifier.topDivider(color: Color): Modifier = drawBehind {
     drawLine(color, Offset(16.dp.toPx(), 0f), Offset(this.size.width, 0f), 0.5.dp.toPx())
 }
 
-/** 语言不多时写出名字(按界面语言),多了只写个数。 */
+/** Language不多时写出Name(按界面Language),多了只写个数。 */
 @Composable
 internal fun languagesText(entry: VoicePackEntry): String {
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     return if (entry.languages.size <= MAX_NAMED_LANGUAGES) {
-        // 中文、日文用顿号,别的语言用逗号
-        entry.languages.joinToString(if (locale.language == "zh" || locale.language == "ja") "、" else ", ") { code ->
+        // Chinese", "日文用顿号,别的Language用逗号
+        entry.languages.joinToString(if (locale.language == "zh" || locale.language == "ja") "", "" else ", ") { code ->
             Locale.forLanguageTag(code).getDisplayLanguage(locale).ifBlank { code }
         }
     } else stringResource(R.string.voice_pack_languages_count, entry.languages.size)
@@ -258,7 +258,7 @@ internal fun languagesText(entry: VoicePackEntry): String {
 
 private const val MAX_NAMED_LANGUAGES = 5
 
-/** 结果提示都是要用户处理的问题(红字)。 */
+/** 结果Notes都是要User处理的问题(红字)。 */
 @Composable
 private fun noticeText(n: VoicePackNotice): String {
     val context = LocalContext.current
@@ -271,7 +271,7 @@ private fun noticeText(n: VoicePackNotice): String {
     }
 }
 
-/** 页面每回到前台一次加一;拿它当 remember 的键,回来时重看文件。 */
+/** 页面每回到前台一次加一;拿它当 remember 的键,回来时重看Files。 */
 @Composable
 internal fun rememberResumeCount(): Int {
     var count by remember { mutableIntStateOf(0) }
@@ -283,8 +283,8 @@ internal fun rememberResumeCount(): Int {
 }
 
 /**
- * 选择列表里本机语音包那一项的「需要下载」标注:模型和选择都在,文件却不在(从备份恢复、被删)。
- * [resumed] 变了(回到这一页)或目录变了才重看文件。
+ * Choose列表里本机Voice packs那一项的「Needs download」标注:Model和Choose都在,Files却不在(从备份Restore", "被删)。
+ * [resumed] 变了(回到这一页)orDirectory变了才重看Files。
  */
 @Composable
 internal fun voicePackBadge(environment: VoiceModelEnvironment, snapshot: VoiceCatalogSnapshot, resumed: Int): (VoiceOption) -> String? {

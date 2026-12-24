@@ -12,9 +12,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * 点按和长按分开(相机按钮、扇形「问这一屏」):长按到点立刻震一下并调用 [onLongPress],之后松手不再算点按;
- * 到点前滑出触摸阈值两个都不算(见 [CameraPress])。这一串触摸都在这里吃掉,不会点穿到下面的 App。
- * [onClick]、[onLongPress] 只在第一次组合时捕获,调用方传读 rememberUpdatedState 的 lambda。
+ * 点按和Long-pressing分开(Camera按钮", "扇形「Ask about this screen」):Long-pressing到点立刻震一Down并Calls [onLongPress],之后松手不再算点按;
+ * 到点前滑出触摸阈Value两个都不算(见 [CameraPress])。这一串触摸都在这里吃掉,不会点穿到Down面的 App。
+ * [onClick]", "[onLongPress] 只在第一次组合时捕获,Calls方传读 rememberUpdatedState 的 lambda。
  */
 internal fun Modifier.pressOrHold(view: View, onClick: () -> Unit, onLongPress: () -> Unit): Modifier = pointerInput(Unit) {
     val slop = viewConfiguration.touchSlop

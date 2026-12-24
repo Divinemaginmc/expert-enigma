@@ -21,7 +21,7 @@ class SandboxTreeLeaseTest {
         assertEquals(42, r)
         assertEquals(1, stopped.get())
         assertTrue(lease.revoked)
-        lease.close() // 收回后持有者照常关,不出错
+        lease.close() // 收回后持有者照常关,不Error
         assertEquals(1, stopped.get())
     }
 
@@ -54,7 +54,7 @@ class SandboxTreeLeaseTest {
         lease.close()
     }
 
-    /** 普通的 shared 仍然挡住独占的;租约不改它。 */
+    /** 普通的 shared 仍然挡住独占的;租约不Change它。 */
     @Test fun plainSharedStillBlocksExclusive() = runBlocking {
         val tree = SandboxTree()
         val inside = kotlinx.coroutines.CompletableDeferred<Unit>()

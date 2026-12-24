@@ -37,24 +37,24 @@ class DeviceDirectoriesScreenUiTest {
             val store = DeviceDirectoryStore(prefs)
             compose.setContent { DeviceDirectoriesScreen(store, PhoneServices.of(context).hub, onBack = {}) }
             compose.waitUntil(10_000) {
-                compose.onAllNodes(hasText("添加文件夹") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodes(hasText("Add folder") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
             }
-            val downloadLabel = "读取下载目录里的文件"
+            val downloadLabel = "Read files in Download"
             assertFalse(DeviceDirectoryStore(prefs).download().enabled)
             compose.onNodeWithContentDescription(downloadLabel).performClick()
-            compose.waitUntil(10_000) { DeviceDirectoryStore(prefs).download().enabled && compose.onAllNodesWithText("文件夹简介").fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(10_000) { DeviceDirectoryStore(prefs).download().enabled && compose.onAllNodesWithText("Folder description").fetchSemanticsNodes().isNotEmpty() }
 
-            compose.onNodeWithText("文件夹简介").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Folder description").assertIsDisplayed().performClick()
             compose.waitUntil(5_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNode(hasSetTextAction()).performTextReplacement("保存的文档")
-            compose.onNodeWithText("保存").performClick()
-            compose.waitUntil(10_000) { DeviceDirectoryStore(prefs).description(FolderFiles.DOWNLOAD) == "保存的文档" }
+            compose.onNode(hasSetTextAction()).performTextReplacement("Save的文档")
+            compose.onNodeWithText("Save").performClick()
+            compose.waitUntil(10_000) { DeviceDirectoryStore(prefs).description(FolderFiles.DOWNLOAD) == "Save的文档" }
             compose.waitForIdle()
 
-            compose.onNodeWithText("文件夹简介").performClick()
+            compose.onNodeWithText("Folder description").performClick()
             compose.waitUntil(5_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNode(hasSetTextAction()).performTextReplacement("")
-            compose.onNodeWithText("保存").performClick()
+            compose.onNode(hasSetTextAction()).performTextReplacement(" ")
+            compose.onNodeWithText("Save").performClick()
             compose.waitUntil(10_000) { DeviceDirectoryStore(prefs).description(FolderFiles.DOWNLOAD).isEmpty() }
             compose.waitForIdle()
 

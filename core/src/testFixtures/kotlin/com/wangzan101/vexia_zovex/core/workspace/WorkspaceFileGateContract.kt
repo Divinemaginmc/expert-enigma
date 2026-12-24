@@ -11,12 +11,12 @@ import java.io.IOException
 import java.nio.file.Files
 
 /**
- * 关口的规则:每个 [FdSys] 实现都跑同一套。JVM 上是按路径的 NioFdSys,真机上是按句柄的安卓实现
- * (app 的 WorkspaceFileGateDeviceTest,另加 FIFO 等只在真机上测得了的)。
+ * 关口的规则:每个 [FdSys] 实现都跑同一套。JVM Up是按路径的 NioFdSys,真机Up是按句柄的安卓实现
+ * (app 的 WorkspaceFileGateDeviceTest,另加 FIFO 等只在真机Up测得了的)。
  */
 abstract class WorkspaceFileGateContract {
     protected abstract val sys: FdSys
-    /** 一个空的临时目录;测试在里面建工作区和「外面」。 */
+    /** 一个空的临时Directory;Test在里面建Workspace和「外面」。 */
     protected abstract fun tempDir(): File
 
     protected val tmp: File by lazy { tempDir() }
@@ -24,9 +24,9 @@ abstract class WorkspaceFileGateContract {
     protected val secret by lazy { File(tmp, "secret").apply { mkdirs(); File(this, "key.txt").writeText("private") } }
     protected val gate by lazy { WorkspaceFileGate(sys) }
 
-    protected fun code(block: () -> Unit): String = try { block(); fail("expected a refusal"); "" } catch (e: SandboxError) { e.code }
+    protected fun code(block: () -> Unit): String = try { block(); fail("expected a refusal"); " " } catch (e: SandboxError) { e.code }
     protected fun link(at: File, to: File) { Files.createSymbolicLink(at.toPath(), to.toPath()) }
-    /** 系统不让建硬链接时跳过这条测试。 */
+    /** 系统不让建硬链接时Skipped这条Test。 */
     protected fun hardLink(at: File, to: File) {
         org.junit.Assume.assumeTrue("hard links not allowed here", runCatching { Files.createLink(at.toPath(), to.toPath()) }.isSuccess)
     }
@@ -44,7 +44,7 @@ abstract class WorkspaceFileGateContract {
     @Test fun linksAnywhereOnThePathAreRefused() {
         link(File(ws, "dir"), secret)
         link(File(ws, "f.txt"), File(secret, "key.txt"))
-        File(ws, "real").mkdirs(); link(File(ws, "inner"), File(ws, "real")) // 指向工作区里面的也不跟
+        File(ws, "real").mkdirs(); link(File(ws, "inner"), File(ws, "real")) // 指向Workspace里面的也不跟
         assertEquals("not_a_file", code { gate.openRead(ws, "dir/key.txt").close() })
         assertEquals("not_a_file", code { gate.openRead(ws, "f.txt").close() })
         assertEquals("not_a_file", code { gate.openRead(ws, "inner/x").close() })
@@ -58,7 +58,7 @@ abstract class WorkspaceFileGateContract {
         val target = File(secret, "db").apply { writeText("keep me") }
         hardLink(File(ws, "h.txt"), target)
         assertEquals("linked_file", code { gate.openRead(ws, "h.txt").close() })
-        // 截断在核实之后:链进来的文件不会被清空
+        // 截断在核实之后:链进来的Files不会被Clear
         assertEquals("linked_file", code { gate.openWrite(ws, "h.txt", append = false).close() })
         assertEquals("keep me", target.readText())
         assertEquals("linked_file", code { gate.delete(ws, "h.txt") })
@@ -73,7 +73,7 @@ abstract class WorkspaceFileGateContract {
     }
 
     @Test fun creatingBuildsAMissingRootFolder() {
-        // 新对话还没用过沙箱时工作区目录本身还不存在:新建、编号新建、写入、建目录都先把根目录建好
+        // New chat还没用过Sandbox时WorkspaceDirectory本身还不存在:New", "编号New", "写入", "建Directory都先把根Directory建OK
         val fresh = File(tmp, "fresh/ws")
         gate.createNew(fresh, "out/image/a.png").use { it.write("1".toByteArray()) }
         assertEquals("1", File(fresh, "out/image/a.png").readText())
@@ -96,7 +96,7 @@ abstract class WorkspaceFileGateContract {
         assertEquals("a (2).pdf", name)
         assertEquals("1", File(ws, "downloads/a.pdf").readText())
         assertEquals("2", File(ws, "downloads/a (2).pdf").readText())
-        // under 只认那一层目录本身
+        // under 只认那一层Directory本身
         assertEquals("path_outside_workspace", code { gate.createNew(ws, "downloads/x/b.pdf", under = "downloads").close() })
     }
 
@@ -115,7 +115,7 @@ abstract class WorkspaceFileGateContract {
 
     @Test fun deleteOnlyRemovesTheVerifiedFile() {
         val g = gate.createNew(ws, "downloads/p.part")
-        // 核实之后名字被换成了别的文件:不删
+        // 核实之后Name被Use成了别的Files:不删
         File(ws, "downloads/p.part").delete(); File(ws, "downloads/p.part").writeText("someone else")
         g.delete(); g.close()
         assertEquals("someone else", File(ws, "downloads/p.part").readText())
@@ -156,13 +156,13 @@ abstract class WorkspaceFileGateContract {
         assertTrue(File(ws, "docs").list()!!.none { it.startsWith(".vexia_zovex-new-") })
     }
 
-    /** 改名这一步失败(磁盘满、进程被杀前的最后一次系统调用):replace 报错,原文件原样,临时文件删掉。 */
+    /** Rename chat这一步Error(磁盘满", "进程被杀前的Last一次系统Calls):replace 报错,原Files原样,临时Files删掉。 */
     @Test fun replaceFailureLeavesTheOriginalAndNoTempFile() {
         File(ws, "docs").mkdirs()
         File(ws, "docs/a.txt").writeText("original")
         val failing = object : FdSys by sys {
             override fun rename(dir: OpenFd, from: String, to: String) {
-                // 改名之前原文件仍是旧内容:没有先截断
+                // Rename chat之前原Files仍是旧Content:None先截断
                 assertEquals("original", File(ws, "docs/a.txt").readText())
                 throw IOException("disk full")
             }
@@ -171,7 +171,7 @@ abstract class WorkspaceFileGateContract {
             WorkspaceFileGate(failing).replace(ws, "docs/a.txt", "new".toByteArray())
             fail("expected the replace to fail")
         } catch (e: IOException) {
-            // 预期:改名失败原样抛出
+            // 预期:Rename chatError原样抛出
         }
         assertEquals("original", File(ws, "docs/a.txt").readText())
         assertTrue(File(ws, "docs").list()!!.none { it.startsWith(".vexia_zovex-new-") })

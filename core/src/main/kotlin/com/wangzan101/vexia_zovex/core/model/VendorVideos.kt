@@ -13,13 +13,13 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 
 /*
- * 各家「提交 → 轮询」视频接口,照官方文档(2026-12 核对)写。流程和计费安全在 [AsyncVideoModel]。
- * 只认官方地址:聊天预设的地址(兼容模式路径)或文档写明的主机;中转、自定义地址不认。
+ * 各家「Submit → 轮询」VideoAPI type,照Official documentation(2026-12 核对)写。流程和计费安全在 [AsyncVideoModel]。
+ * 只认官方Address:Chat预设的Address(兼容模式路径)or文档写明的主机;Medium转", "Custom URL不认。
  */
 
 private fun hostOf(baseUrl: String) = baseUrl.trim().toHttpUrlOrNull()?.takeIf { it.isHttps && it.port == 443 }
 
-/** 比例 → 「宽x高」,按清晰度挑尺寸。 */
+/** 比例 → 「宽xHigh」,按清晰度挑尺寸。 */
 private fun sizeOf(aspect: String, resolution: String, sep: String = "x"): String {
     val hd = resolution == "1080p"
     val (w, h) = when (aspect) {
@@ -30,12 +30,12 @@ private fun sizeOf(aspect: String, resolution: String, sep: String = "x"): Strin
     return "$w$sep$h"
 }
 
-// ───────────── 阿里云百炼 · 通义万相 ─────────────
+// ───────────── Alibaba Cloud Bailian · 通义万相 ─────────────
 
 /**
  * 百炼万相:POST `/api/v1/services/aigc/video-generation/video-synthesis`(必须带 `X-DashScope-Async: enable`),
- * GET `/api/v1/tasks/{id}`,状态 PENDING / RUNNING / SUCCEEDED / FAILED / CANCELED / UNKNOWN,成功后 `output.video_url`(24 小时有效)。
- * 文生视频(t2v)发 `input.prompt` 和 `parameters.ratio`;图生视频(i2v)比例跟首帧图,2.7 用 `input.media`,更早的用 `input.img_url`。
+ * GET `/api/v1/tasks/{id}`,Status PENDING / RUNNING / SUCCEEDED / FAILED / CANCELED / UNKNOWN,OK后 `output.video_url`(24 hours有效)。
+ * 文生Video(t2v)发 `input.prompt` 和 `parameters.ratio`;图生Video(i2v)比例跟首帧图,2.7 用 `input.media`,Earlier的用 `input.img_url`。
  */
 object DashScopeWan : VideoBackend {
     override val id = "dashscope-wan"
@@ -95,8 +95,8 @@ object DashScopeWan : VideoBackend {
 
 /**
  * MiniMax 海螺:POST `/v1/video_generation` → `task_id`;GET `/v1/query/video_generation?task_id=`,
- * 状态 Preparing / Queueing / Processing / Success / Fail,成功给 `file_id`;再 GET `/v1/files/retrieve?file_id=` 取 `file.download_url`。
- * 时长只有 6 秒和 10 秒(10 秒只有 768P);文生视频不能选比例(按服务商默认 16:9),图生视频跟首帧图。错误在 `base_resp` 里。
+ * Status Preparing / Queueing / Processing / Success / Fail,OK给 `file_id`;再 GET `/v1/files/retrieve?file_id=` 取 `file.download_url`。
+ * 时长只有 6 秒和 10 秒(10 秒只有 768P);文生Video不能选比例(By providerDefault 16:9),图生Video跟首帧图。错误在 `base_resp` 里。
  */
 object MiniMaxHailuo : VideoBackend {
     override val id = "minimax-hailuo"
@@ -158,7 +158,7 @@ object MiniMaxHailuo : VideoBackend {
 
 /**
  * 智谱:POST `/api/paas/v4/videos/generations` → `id`;GET `/api/paas/v4/async-result/{id}`,
- * 状态 PROCESSING / SUCCESS / FAIL,成功后 `video_result[0].url`。cogvideox-3 能选 5 或 10 秒;flash 和更早的不收时长。
+ * Status PROCESSING / SUCCESS / FAIL,OK后 `video_result[0].url`。cogvideox-3 能选 5 or 10 秒;flash 和Earlier的不收时长。
  */
 object ZhipuCogVideo : VideoBackend {
     override val id = "zhipu-cogvideo"
@@ -210,8 +210,8 @@ object ZhipuCogVideo : VideoBackend {
 
 /**
  * 硅基流动:POST `/v1/video/submit` → `requestId`;POST `/v1/video/status`(body 带 requestId),
- * 状态 InQueue / InProgress / Succeed / Failed,成功后 `results.videos[0].url`(1 小时内有效,调用方立即下载)。
- * 只出 720P(1280x720、720x1280、960x960),一段约 5 秒;图生视频的首帧只收 base64。
+ * Status InQueue / InProgress / Succeed / Failed,OK后 `results.videos[0].url`(1 Small时内有效,Calls方立即Download)。
+ * 只出 720P(1280x720", "720x1280", "960x960),一段约 5 秒;图生Video的首帧只收 base64。
  */
 object SiliconFlowVideo : VideoBackend {
     override val id = "siliconflow-video"
@@ -255,9 +255,9 @@ object SiliconFlowVideo : VideoBackend {
 // ───────────── 可灵 ─────────────
 
 /**
- * 可灵新版接口(API Key 直接作 Bearer):POST `/text-to-video/{模型}` 或 `/image-to-video/{模型}`,
- * GET `/tasks?task_ids=`,状态 submitted / processing / succeeded / failed,成功后 `outputs[0].url`。
- * 文档只写了 `api-singapore.klingai.com` 一个地址;可灵没有聊天接口,在目录或视频页点它,进它自己的填 Key 页。
+ * 可灵New版API type(API key 直接作 Bearer):POST `/text-to-video/{Model}` or `/image-to-video/{Model}`,
+ * GET `/tasks?task_ids=`,Status submitted / processing / succeeded / failed,OK后 `outputs[0].url`。
+ * 文档只写了 `api-singapore.klingai.com` 一个Address;可灵NoneChatAPI type,在DirectoryorVideo页点它,进它自己的填 Key 页。
  */
 object KlingVideo : VideoBackend {
     override val id = "kling"

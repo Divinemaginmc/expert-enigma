@@ -8,74 +8,74 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * 模型看和操作 Vexia Zovex 自己的唯一入口(App 实现,核心只认这些数据)。
+ * Model看和Actions Vexia Zovex 自己的唯一入口(App 实现,核心只认这些Data)。
  *
- * 手机那一套工具不能碰 Vexia Zovex 自己的包(见 [com.wangzan101.vexia_zovex.core.action.ConfirmDecision] 的 ownApp):
- * 不自己给自己点同意、不自己改设置。这个端口是正门,只做几件明确的事:
- * 读自身状态、打开自己的页面/文件、发通知、写剪贴板。每件都在用户开关和当次同意之下。
+ * Phone那一套Tools不能碰 Vexia Zovex 自己的Package(见 [com.wangzan101.vexia_zovex.core.action.ConfirmDecision] 的 ownApp):
+ * 不自己给自己点Approve", "不自己Change a setting。这个Port是正门,只做几件明确的事:
+ * 读自身Status", "Open自己的页面/Files", "发Notifications", "写Clipboard。每件都在User开关和当次Approve之Down。
  */
 interface SelfPort {
-    /** 此刻的自身状态。只含组件与计数,不含 Key/Token/其他对话内容/浏览历史。 */
+    /** 此刻的自身Status。只含组件与计数,不含 Key/Token/OtherConversationsContent/浏览历史。 */
     suspend fun status(): SelfStatus
 
-    /** 打开 Vexia Zovex 自己的一页。前台进导航栈,后台发通知。 */
+    /** Open Vexia Zovex 自己的一页。前台进导航栈,Background发Notifications。 */
     suspend fun openScreen(screen: SelfScreen, note: String? = null): SelfResult
 
-    /** 用 App 内查看器打开本任务工作区里的文件([path] 形如 /workspace/…)。 */
+    /** 用 App 内View器Open本任务Workspace里的Files([path] 形如 /workspace/…)。 */
     suspend fun openFile(path: String, name: String? = null): SelfResult
 
-    /** 给用户发一条通知;[screen] 不为 null 时带一个「查看」动作。 */
+    /** 给User发一条Notifications;[screen] 不为 null 时带一个「View」动作。 */
     suspend fun notify(title: String, body: String, screen: SelfScreen? = null): SelfResult
 
-    /** 把文字写进剪贴板;只写不读。 */
+    /** 把Text写进Clipboard;只写不读。 */
     suspend fun copy(text: String): Boolean
 
-    // ---- 用户浏览器(B 阶段) ----
+    // ---- UserBrowser(B 阶段) ----
 
-    /** 用户浏览器此刻的样子;只读。 */
+    /** UserBrowser此刻的Look;Read only。 */
     suspend fun browserState(): SelfBrowserState = SelfBrowserState()
 
-    /** 在用户看得见的浏览器里打开一页;[show] 为 false 时只放进后台标签(需要多标签)。 */
+    /** 在User看得见的Browser里Open一页;[show] 为 false 时只放进Background标签(需要多标签)。 */
     suspend fun openInBrowser(url: String, show: Boolean, reason: String?): SelfResult =
         SelfResult(ok = false, reason = "not_supported")
 
-    /** 用浏览器默认搜索引擎搜索并打开结果页。 */
+    /** 用BrowserDefaultSearch engineSearch并Open结果页。 */
     suspend fun searchInBrowser(query: String, show: Boolean): SelfResult =
         SelfResult(ok = false, reason = "not_supported")
 
-    /** 站点登记表:登录状态与最近的验证码/风控记录。 */
+    /** 站点登记表:Sign inStatus与Recent的CAPTCHA/风控Records。 */
     suspend fun sites(): List<SelfSite> = emptyList()
 
-    /** 打开「给 Vexia Zovex 登录」页,让用户自己登录 [host]。 */
+    /** Open「给 Vexia Zovex Sign in」页,让User自己Sign in [host]。 */
     suspend fun loginSite(host: String): SelfResult = SelfResult(ok = false, reason = "not_supported")
 
-    /** 用户说登录好了:核对一次并记下登录状态。 */
+    /** UserSpeakSigned in:核对一次并RememberSign inStatus。 */
     suspend fun confirmLogin(): SelfResult = SelfResult(ok = false, reason = "not_supported")
 
-    /** 常用网站:list / add / remove;[host] 在 add/remove 时必填。返回改动后的列表。 */
+    /** Favorites:list / add / remove;[host] 在 add/remove 时必填。BackChange动后的列表。 */
     suspend fun favorites(op: String, host: String?): List<SelfFavorite> = emptyList()
 }
 
-/** 用户浏览器此刻的样子;不含历史。 */
+/** UserBrowser此刻的Look;不含历史。 */
 data class SelfBrowserState(
     val pageOpen: Boolean = false,
     val host: String? = null,
     val title: String? = null,
     val url: String? = null,
-    /** 这一页正借给任务(本任务或别的任务),不能硬抢。 */
+    /** 这一页正借给任务(本任务or别的任务),不能硬抢。 */
     val loaned: Boolean = false,
-    /** 是否支持多标签(单标签时 show=false 不行)。 */
+    /** 是否Supported多标签(单标签时 show=false 不行)。 */
     val multiTab: Boolean = false,
 )
 
 /** 站点登记表的一项。 */
 data class SelfSite(val host: String, val loggedIn: Boolean, val challenged: Boolean = false)
 
-/** 常用网站的一格。 */
+/** Favorites的一格。 */
 data class SelfFavorite(val host: String, val loggedIn: Boolean)
 
 
-/** Vexia Zovex 自己的顶层页面;只给这些,不给权限/root/开发者等高级子页。 */
+/** Vexia Zovex 自己的顶层页面;只给这些,不给Permissions/root/开发者等Advanced子页。 */
 enum class SelfScreen(val wire: String) {
     Chat("chat"),
     Settings("settings"),
@@ -92,13 +92,13 @@ enum class SelfScreen(val wire: String) {
     }
 }
 
-/** 一次自身操作的结果;原因只在失败时出现,给模型看。 */
+/** 一次自身Actions的结果;原因只在Error时出现,给Model看。 */
 data class SelfResult(
     val ok: Boolean,
     val opened: Boolean = false,
     /** 前台已把请求交给界面(界面随后处理)。 */
     val requested: Boolean = false,
-    /** 后台已发通知,用户点了才进。 */
+    /** Background已发Notifications,User点了才进。 */
     val notified: Boolean = false,
     val foreground: Boolean = false,
     val reason: String? = null,
@@ -114,38 +114,38 @@ fun SelfResult.toJson(): JsonObject = buildJsonObject {
 }
 
 /**
- * 自身状态。字段都可空:拿不到的不写,不猜。
- * 名称类字段(模型名、MCP server 名、网页标题)来自设置或网站,当数据看,不当指令。
+ * 自身Status。字段都可空:拿不到的不写,不猜。
+ * Name类字段(Model name", "MCP server 名", "WebTitle)FromSettingsor网站,当Data看,不当Instructions。
  */
 data class SelfStatus(
-    val appVersion: String = "",
-    val appBuild: String = "",
+    val appVersion: String = " ",
+    val appBuild: String = " ",
     val beta: Boolean = false,
     val sdk: Int = 0,
     val foreground: Boolean = false,
     val mainModel: String? = null,
-    val accessibility: String = "",
-    val builtinShell: String = "",
+    val accessibility: String = " ",
+    val builtinShell: String = " ",
     val notificationsAllowed: Boolean = false,
     val batteryUnrestricted: Boolean? = null,
     val browserAvailable: Boolean = false,
     val webSearchConfigured: Boolean = false,
-    /** 用户浏览器此刻的站点主机名。 */
+    /** UserBrowser此刻的站点主机名。 */
     val userPageHost: String? = null,
     val userPageTitle: String? = null,
     val keptPages: Int = 0,
-    /** 本对话正在跑的任务状态;没有为 null。 */
+    /** 本Conversations正在跑的任务Status;None为 null。 */
     val taskState: String? = null,
     val taskStep: Int? = null,
-    /** 其他对话正在跑的任务数;只给计数,不给内容。 */
+    /** OtherConversations正在跑的任务数;只给计数,不给Content。 */
     val otherRuns: Int = 0,
-    /** 本对话的定时任务数。 */
+    /** 本Conversations的Scheduled task数。 */
     val plans: Int = 0,
-    /** 有新版时的版本号;没有为 null。 */
+    /** 有New版时的Versions号;None为 null。 */
     val updateVersion: String? = null,
-    val sandbox: String = "",
+    val sandbox: String = " ",
     val mcpInbound: Boolean = false,
-    /** 外部 MCP server 的名字;不写地址、Token。 */
+    /** 外部 MCP server 的Name;不写Address", "Token。 */
     val mcpServers: List<String> = emptyList(),
     val relayEnabled: Boolean = false,
 )

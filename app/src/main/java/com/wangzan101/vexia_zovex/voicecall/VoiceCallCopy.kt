@@ -8,8 +8,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * 通话页的文案映射:每类错误、每种结束原因各占一条独立说法;RESUMED 超时落的
- * Ended(Background) 在这里翻成「请回到前台」。前台的汇报、打字直接派单的结果也在这里变成本地说法。
+ * 通话页的文案映射:每类错误", "每种Until原因各占一条独立Speak法;RESUMED 超时落的
+ * Ended(Background) 在这里翻成「请回到前台」。前台的汇报", "Type直接派单的结果也在这里变成本地Speak法。
  */
 
 fun voiceCallErrorText(error: VoiceCallError): String = tr(
@@ -27,7 +27,7 @@ fun voiceCallErrorText(error: VoiceCallError): String = tr(
     },
 )
 
-/** [idleMinutes] 是静默挂断设的分钟数,只在 [EndReason.Idle] 时用。 */
+/** [idleMinutes] 是静默Hang up设的分钟数,只在 [EndReason.Idle] 时用。 */
 fun voiceCallEndText(reason: EndReason, idleMinutes: Int = 0): String = when (reason) {
     EndReason.Hangup -> tr(R.string.voicecall_ended_hangup)
     EndReason.Notification -> tr(R.string.voicecall_ended_notification)
@@ -37,7 +37,7 @@ fun voiceCallEndText(reason: EndReason, idleMinutes: Int = 0): String = when (re
 }
 
 /**
- * 静默挂断前给模型的提示(不是给用户看的界面文字):能接着回话的会话由模型用通话的语言转述;
+ * 静默Hang up前给Model的Notes(不是给User看的界面Text):能接着回话的会话由Model用通话的Language转述;
  * 不能的照念 [R.string.voicecall_idle_line]。
  */
 const val VOICECALL_IDLE_CUE =
@@ -45,7 +45,7 @@ const val VOICECALL_IDLE_CUE =
         "and say you will hang up soon if you hear nothing. Do not call any tool."
 
 
-/** 顶部状态点旁边那句:进行中是状态词,终态就是结束/错误文案。 */
+/** 顶部Status点旁边那句:Running是Status词,终态就是Until/错误文案。 */
 fun voiceCallStatusText(state: VoiceCallState): String = when (state) {
     VoiceCallState.Connecting -> tr(R.string.voicecall_status_connecting)
     VoiceCallState.MicCheck -> tr(R.string.voicecall_status_mic_check)
@@ -54,14 +54,14 @@ fun voiceCallStatusText(state: VoiceCallState): String = when (state) {
     is VoiceCallState.Failed -> voiceCallErrorText(state.error)
 }
 
-/** 实时通话协议帧对一段文字的长度有限制,汇报正文给通话时最多这么多字(只在通话里,聊天和前台都不截)。 */
+/** Live call协议帧对一段Text的长度有限制,汇报正文给通话时最多这么多字(只在通话里,Chat和前台都不截)。 */
 private const val VOICE_REPORT_MAX_CHARS = 1_800
 
-/** 前台汇报在通话里说的那句:「某某那件,办好了:……」;正文最多 [VOICE_REPORT_MAX_CHARS] 字。 */
+/** 前台汇报在通话里Speak的那句:「某某那件,Done:……」;正文最多 [VOICE_REPORT_MAX_CHARS] 字。 */
 fun deskReportSpeech(report: DeskReport): String =
     tr(R.string.voicecall_desk_report, report.title, DeskNotifier.line(report.event).take(VOICE_REPORT_MAX_CHARS))
 
-/** 打字直接派单的结果回到本地:派出去了说「正在处理」(之后的进展照常由前台汇报),没派成说「没办成」。 */
+/** Type直接派单的结果回到本地:派出去了Speak「Working on it」(之后的进展照常由前台汇报),没派成Speak「Could not finish it」。 */
 fun typedDeskResult(result: JsonObject): String =
     when ((result["status"] as? JsonPrimitive)?.content) {
         "started", "queued", "already_dispatched" -> tr(R.string.voicecall_task_running)

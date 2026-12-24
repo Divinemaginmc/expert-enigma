@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.skydive
 
 import android.content.Context
 
-/** 「点中间暂停」只教前 [TIMES] 次:每进一次实时操控页用掉一次。 */
+/** 「点Medium间Pause」只教前 [TIMES] 次:每进一次Realtime操控页用掉一次。 */
 internal object SkydiveTeach {
     private const val PREFS = "skydive_ui"
     private const val KEY = "teach_pause_left"

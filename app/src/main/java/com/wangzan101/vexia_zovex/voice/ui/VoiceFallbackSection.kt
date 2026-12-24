@@ -20,9 +20,9 @@ import com.wangzan101.vexia_zovex.voice.model.VoiceFallbacks
 import com.wangzan101.vexia_zovex.voice.model.VoiceModelRef
 
 /**
- * 语音输入 / 朗读页上的备援链:和对话模型的备援链同一张卡片([FallbackChainCard])。
- * 链头没选、或链头是边说边出字的识别时不显示(那种识别中途换不了模型)。备援只列能进链的模型,不列链头自己;
- * 还没进目录的对话账号自带的语音模型,选上时先写进目录。
+ * Voice input / Read aloud页Up的备援链:和ConversationsModel的备援链同一张卡片([FallbackChainCard])。
+ * 链头没选", "or链头是Text as you speak的Speech input时不Show(那种Speech inputMedium途Use不了Model)。备援只列能进链的Model,不列链头自己;
+ * 还没进Directory的ConversationsAccount自带的Speech models,选Up时先写进Directory。
  */
 @Composable
 internal fun VoiceFallbackSection(

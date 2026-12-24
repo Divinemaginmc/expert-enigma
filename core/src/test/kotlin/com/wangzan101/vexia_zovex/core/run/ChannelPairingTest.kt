@@ -21,7 +21,7 @@ class ChannelPairingTest {
         assertTrue("IO01".none { it in ChannelPairing.ALPHABET })
     }
 
-    /** 设置页显示的指令,收的时候一定认得出;前缀和大小写的各种写法都认。 */
+    /** Settings页Show的Instructions,收的时候一定认得出;前缀和LargeSmall写的各种写法都认。 */
     @Test fun theCommandShownInSettingsIsWhatPairingAccepts() {
         val code = "AB23CD"
         assertEquals("!pair AB23CD", ChannelPairing.command(code))
@@ -31,12 +31,12 @@ class ChannelPairingTest {
             assertTrue(text, ChannelPairing.matches(text, code))
         }
         assertFalse(ChannelPairing.matches("!pair WRONG1", code))
-        assertFalse(ChannelPairing.matches("", code))
+        assertFalse(ChannelPairing.matches(" ", code))
         assertFalse(ChannelPairing.matches("AB23CD", " "))
         assertNull(ChannelPairing.parse("   "))
     }
 
-    /** 配对后再收到的配对指令不当任务;不带符号的 `pair` 和普通消息照常当任务。 */
+    /** Pairing后再收到的PairingInstructions不当任务;Don’t send符号的 `pair` 和普通Messages照常当任务。 */
     @Test fun onlyPrefixedCommandsAreSkippedAfterPairing() {
         assertTrue(ChannelPairing.isPairingCommand("!pair AB23CD"))
         assertTrue(ChannelPairing.isPairingCommand(" /PAIR AB23CD"))

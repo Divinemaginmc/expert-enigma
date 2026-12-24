@@ -24,10 +24,10 @@ class CascadeEngineListenTest {
         catalog.installVoicePack(testPackEntry("whisper"))
         val pack = OnDeviceCatalog.ref("whisper")
         catalog.setSttSelection(SttSelection.Model(pack))
-        catalog.setPhoneVoice(engine = null, stt = pack, tts = null, ttsVoice = "")
+        catalog.setPhoneVoice(engine = null, stt = pack, tts = null, ttsVoice = " ")
         val engine = CascadeEngine(ContextWrapper(null), voiceTestEnvironment(catalog))
 
-        // 逐字生成的语音包通话不用(出字太慢),和只用手机自带识别一样得到「没有听写模型」
+        // 逐字Generate的Voice packs通话None(出字太慢),和只用PhoneSpeech input一样得到「NoneListen写Model」
         assertNull(engine.listenRef(CallUse.InApp))
         assertNull(engine.listenRef(CallUse.Phone))
         assertEquals(StandardBlocker.NoListenModel, engine.blocker(CallUse.InApp))
@@ -35,7 +35,7 @@ class CascadeEngineListenTest {
     }
 
     @Test fun callsListenWithWholeSentencePacks() {
-        // 一次出整句的语音包(SenseVoice 一族)通话能用:语音输入选它,或 AI 电话自己选它都行
+        // 一次出整句的Voice packs(SenseVoice 一族)通话能用:Voice input选它,or AI calls自己选它都行
         val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = true)
         catalog.installVoicePack(testPackEntry("sense"))
         val pack = OnDeviceCatalog.ref("sense")
@@ -43,7 +43,7 @@ class CascadeEngineListenTest {
         val engine = CascadeEngine(ContextWrapper(null), voiceTestEnvironment(catalog))
         assertEquals(pack, engine.listenRef(CallUse.InApp))
         assertEquals(pack, engine.listenRef(CallUse.Phone))
-        catalog.setPhoneVoice(engine = null, stt = pack, tts = null, ttsVoice = "")
+        catalog.setPhoneVoice(engine = null, stt = pack, tts = null, ttsVoice = " ")
         assertEquals(pack, engine.listenRef(CallUse.Phone))
     }
 }

@@ -54,7 +54,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import com.wangzan101.vexia_zovex.ui.openInBrowser
 
-/** 自定义接口的「接口类型」一行:四种接口,一行放不下时折到下一行。 */
+/** Custom endpoint的「API type类型」一行:四种API type,一行放不Down时折到Down一行。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun KindRow(f: AddForm, setKind: (ProviderConfig.Kind) -> Unit) {
@@ -70,7 +70,7 @@ internal fun KindRow(f: AddForm, setKind: (ProviderConfig.Kind) -> Unit) {
     }
 }
 
-/** Cloudflare 的 Account ID:地址里要带它,所以填它代替填地址。 */
+/** Cloudflare 的 Account ID:Address里要带它,所以填它代替填Address。 */
 @Composable
 internal fun AccountIdField(f: AddForm, setAccountId: (String) -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -93,7 +93,7 @@ internal fun AccountIdField(f: AddForm, setAccountId: (String) -> Unit) {
     }
 }
 
-/** API Key 一栏:多行大框(多把 Key 换行或逗号分开),显示 / 隐藏,下面是识别结果;[keySite] 时再给这家申请 Key 的链接。 */
+/** API key 一栏:多行Large框(多把 Key Use行or逗号分开),Show / Hide,Down面是Speech input结果;[keySite] 时再给这家申请 Key 的链接。 */
 @Composable
 internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: Boolean, keySite: Boolean = true) {
     val c = VexiaZovexTheme.colors
@@ -177,7 +177,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
                 style = VexiaZovexType.Caption, color = c.ok,
             )
         }
-        // 按地址认得出服务商时,给官方 Key 申请页的直达链接;认不出不显示
+        // 按Address认得出Providers时,给官方 Key 申请页的直达链接;认不出不Show
         if (keySite) ProviderKeySites.forBaseUrl(f.baseUrl)?.let { url ->
             val context = LocalContext.current
             Text(
@@ -191,8 +191,8 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
 }
 
 /**
- * API Key 这一栏下面的一句:零宽被去掉时用次要文字色,换行或其它放不进请求头的字符用错误色。
- * 和表单上其它 [FooterNote] 同一套字号。
+ * API key 这一栏Down面的一句:零宽被去掉时用次要Text色,Use行or其它放不进Request headers的字符用错误色。
+ * 和表单Up其它 [FooterNote] 同一套字号。
  */
 @Composable
 internal fun ApiKeyNoticeNote(notice: ApiKeyText.Notice, tag: String = "setup-key-notice") {
@@ -206,7 +206,7 @@ internal fun ApiKeyNoticeNote(notice: ApiKeyText.Notice, tag: String = "setup-ke
     }
 }
 
-/** 自定义填的是某家的官方地址:建议改用那家的预设(不拦着),接口类型对不上时一并说;点一下就换过去,Key 留着。 */
+/** Custom填的是某家的官方Address:建议Switch那家的预设(不拦着),API type类型对不Up时一并Speak;Tapping就Use过去,Key 留着。 */
 @Composable
 internal fun PresetSuggestion(f: AddForm, label: String, onUse: () -> Unit) {
     val c = VexiaZovexTheme.colors

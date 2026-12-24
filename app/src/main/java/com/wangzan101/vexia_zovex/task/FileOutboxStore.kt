@@ -19,12 +19,12 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
 
-/** 送达账本持久化；Attempting 在进程重启后是结果不明，不能自动重发。 */
+/** 送达账本持久化；Attempting 在进程重启后是结果不明，不能AutomaticResend。 */
 class FileOutboxStore(
     private val file: File,
-    /** 已有结果（送达、失败、不明）的记录最多保留的条数；待发、发送中的一律保留。 */
+    /** 已有结果（送达", "Error", "不明）的Records最多保留的条数；待发", "SendMedium的一律保留。 */
     private val maxEnded: Int = LEDGER_MAX_ENDED,
-    /** 裁剪时无论如何都留着的记录：还没了结的运行善后时要查的那些（见 [RunRecovery.receiptsToKeep]）。 */
+    /** 裁剪时None论如何都留着的Records：还没了结的运行善后时要查的那些（见 [RunRecovery.receiptsToKeep]）。 */
     private val kept: () -> Set<String> = { emptySet() },
 ) : OutboxStore {
     private val records = linkedMapOf<String, DeliveryRecord>()
@@ -68,7 +68,7 @@ class FileOutboxStore(
         if (records.isEmpty()) return
         val merged = LinkedHashMap(this.records)
         records.forEach { merged[it.delivery.id] = it }
-        // 待发和发送中的不能丢（恢复要靠它们）；有结果的只留最近的，账本才不会随使用无限增长
+        // 待发和SendMedium的不能丢（Restore要靠它们）；有结果的只留Recent的，账本才不会随UseNone限增长
         val next = retainRecent(merged, maxEnded, records.map { it.delivery.id } + kept()) {
             it.state != DeliveryState.Pending && it.state != DeliveryState.Attempting
         }

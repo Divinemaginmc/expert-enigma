@@ -7,22 +7,22 @@ import androidx.compose.ui.graphics.compositeOver
 import com.wangzan101.vexia_zovex.settings.ThemeAccent
 
 /**
- * 界面用到的全部颜色。页面一律从 [VexiaZovexTheme.colors] 取,不写死色值。
- * 实色只用在强调(主按钮、选中、开关、用户消息)和状态(成功、需要你、出错);图标块一律中性。
+ * 界面用到的All颜色。页面一律从 [VexiaZovexTheme.colors] 取,不写死色Value。
+ * 实色只用在强调(主按钮", "选Medium", "开关", "UserMessages)和Status(OK", "需要You", "Error);图标块一律Medium性。
  */
 @Immutable
 class VexiaZovexColors(
     /** 页面背景。 */
     val bg: Color,
-    /** 卡片、分组。 */
+    /** 卡片", "分组。 */
     val surface: Color,
-    /** 浅填充:次按钮、分段控件底、代码块底。 */
+    /** 浅填充:次按钮", "分段控件底", "代码块底。 */
     val fill: Color,
-    /** 文字三级:正文、次要、辅助。 */
+    /** Text三级:正文", "次要", "辅助。 */
     val ink: Color,
     val ink2: Color,
     val ink3: Color,
-    /** 正文与辅助之间:比正文淡一点点的字(插话收成小字后用它)。 */
+    /** 正文与辅助之间:比正文淡一点点的字(插话收成Small字后用它)。 */
     val inkSoft: Color,
     /** 分隔线。 */
     val hair: Color,
@@ -30,11 +30,11 @@ class VexiaZovexColors(
     val edge: Color,
     val accent: Color,
     val accentSoft: Color,
-    /** 强调色上的文字和图标。 */
+    /** Accent colorUp的Text和图标。 */
     val onAccent: Color,
     val ok: Color,
     val okSoft: Color,
-    /** 「需要你」:[warn] 用于文字,[warnSolid] 用于圆点、描边。 */
+    /** 「需要You」:[warn] 用于Text,[warnSolid] 用于圆点", "描边。 */
     val warn: Color,
     val warnSolid: Color,
     val warnSoft: Color,
@@ -42,22 +42,22 @@ class VexiaZovexColors(
     val badSoft: Color,
     /** 图标块的底。 */
     val neutralSoft: Color,
-    /** Vexia Zovex 回答的底:比页面背景深一点点的灰,和用户的蓝色气泡区分开。 */
+    /** Vexia Zovex Answer的底:比页面背景深一点点的灰,和User的Blue气泡区分开。 */
     val answer: Color,
-    /** 灰色胶囊、关着的开关。 */
+    /** 灰色胶囊", "关着的开关。 */
     val greySoft: Color,
-    /** 悬浮玻璃(输入栏、浮在内容上的按钮)的底和描边。 */
+    /** 悬浮玻璃(Input栏", "浮在ContentUp的按钮)的底和描边。 */
     val glass: Color,
     val glassEdge: Color,
-    /** 卡片阴影;深色下卡片只靠描边,为透明。 */
+    /** 卡片阴影;深色Down卡片只靠描边,为透明。 */
     val cardShadow: Color,
     /** 悬浮元素的阴影。 */
     val floatShadow: Color,
     /** 开关的圆钮。 */
     val thumb: Color,
     /**
-     * 图表里分类的颜色(例如每家服务商一种),按固定的先后取;超出的归到 [seriesOther]。
-     * 只给图形上色,文字一律用 ink 三级。
+     * 图表里分类的颜色(例如每家Providers一种),按固定的先后取;超出的归到 [seriesOther]。
+     * 只给图形Up色,Text一律用 ink 三级。
      */
     val series: List<Color>,
     val seriesOther: Color,
@@ -65,7 +65,7 @@ class VexiaZovexColors(
     val grid: Color,
     val isDark: Boolean,
 ) {
-    /** 换一种强调色,其余不变;淡底的透明度和原来一样(浅色 10%、深色 16%)。 */
+    /** Use一种Accent color,其余不变;淡底的透明度和原来一样(浅色 10%", "深色 16%)。 */
     fun withAccent(accent: Color, onAccent: Color) = VexiaZovexColors(
         bg = bg, surface = surface, fill = fill, ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft, hair = hair, edge = edge,
         accent = accent, accentSoft = accent.copy(alpha = if (isDark) 0x29 / 255f else 0x1A / 255f), onAccent = onAccent,
@@ -76,8 +76,8 @@ class VexiaZovexColors(
     )
 
     /**
-     * 聊天页用的颜色:浅色下页面是纯白,Vexia Zovex 的回答是浅灰实色气泡,用户气泡是实色淡强调色;
-     * 深色下回答是比页面亮一级的实色。实色不叠透明黑,避免发灰发脏。
+     * Chat页用的颜色:浅色Down页面是纯白,Vexia Zovex 的Answer是浅灰实色气泡,User气泡是实色淡Accent color;
+     * 深色DownAnswer是比页面亮一级的实色。实色不叠透明黑,避免发灰发脏。
      */
     fun forChat(): VexiaZovexColors {
         val page = if (isDark) bg else surface
@@ -93,8 +93,8 @@ class VexiaZovexColors(
     }
 
     /**
-     * 简约列表页(设置、AI 电话)的配色:浅灰页面上放纯白分组,分组不描边不投影。
-     * 深色下页面纯黑,分组深灰。
+     * 简约列表页(Settings", "AI calls)的配色:浅灰页面Up放纯白分组,分组不描边不投影。
+     * 深色Down页面纯黑,分组深灰。
      */
     fun forPlainList(): VexiaZovexColors = VexiaZovexColors(
         bg = if (isDark) Color(0xFF000000) else Color(0xFFF2F2F4),
@@ -108,7 +108,7 @@ class VexiaZovexColors(
         grid = grid, isDark = isDark,
     )
 
-    /** 用户气泡的底:淡强调色压成实色。 */
+    /** User气泡的底:淡Accent color压成实色。 */
     val userBubble: Color
         get() = accent.copy(alpha = if (isDark) 0.24f else 0.09f).compositeOver(if (isDark) bg else surface)
 }
@@ -181,7 +181,7 @@ val DarkColors = VexiaZovexColors(
     isDark = true,
 )
 
-/** 按深浅色和强调色取整套颜色。蓝色就是 [LightColors] / [DarkColors] 本身;别的颜色只换强调色那三项。 */
+/** 按深浅色和Accent color取整套颜色。Blue就是 [LightColors] / [DarkColors] 本身;别的颜色只UseAccent color那三项。 */
 fun palette(dark: Boolean, accent: ThemeAccent): VexiaZovexColors {
     val base = if (dark) DarkColors else LightColors
     if (accent == ThemeAccent.Blue) return base
@@ -190,8 +190,8 @@ fun palette(dark: Boolean, accent: ThemeAccent): VexiaZovexColors {
 }
 
 /**
- * 强调色在浅色 / 深色下的取值,和它上面的文字、图标色。
- * 文字的对比度不低于默认蓝色,和页面背景的对比度不低于 3:1(见 `AccentPaletteTest`)。
+ * Accent color在浅色 / 深色Down的取Value,和它Up面的Text", "图标色。
+ * Text的对比度不Low于DefaultBlue,和页面背景的对比度不Low于 3:1(见 `AccentPaletteTest`)。
  */
 fun accentTone(accent: ThemeAccent, dark: Boolean): Pair<Color, Color> = when (accent) {
     ThemeAccent.Blue -> (if (dark) DarkColors else LightColors).let { it.accent to it.onAccent }
@@ -199,9 +199,9 @@ fun accentTone(accent: ThemeAccent, dark: Boolean): Pair<Color, Color> = when (a
     ThemeAccent.Purple -> Color(if (dark) 0xFFBF5AF2 else 0xFF9B3FD9) to Color.White
     ThemeAccent.Pink -> Color(if (dark) 0xFFFF4F80 else 0xFFE0306A) to Color.White
     ThemeAccent.Teal -> Color(if (dark) 0xFF1E9E97 else 0xFF0A8F8A) to Color.White
-    // 深色下的石墨是浅灰,上面配深色字
+    // 深色Down的Graphite是浅灰,Up面配深色字
     ThemeAccent.Graphite -> if (dark) Color(0xFFE5E5EA) to Color(0xFF1C1C1E) else Color(0xFF3A3A3C) to Color.White
 }
 
-/** 没有包在 [VexiaZovexTheme] 里时(比如界面测试)按浅色。 */
+/** NonePackage在 [VexiaZovexTheme] 里时(比如界面Test)按浅色。 */
 val LocalVexiaZovexColors = staticCompositionLocalOf { LightColors }

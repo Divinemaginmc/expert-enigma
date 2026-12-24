@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.core.learn.knowledge
 
-/** 解析 APP.md 的头部:`key: value`、`key: [a, b]`、带引号字符串。值为 String 或 List<String>。 */
+/** 解析 APP.md 的头部:`key: value`", "`key: [a, b]`", "带引号字符串。Value为 String or List<String>。 */
 object FrontMatter {
     fun parse(md: String): Pair<Map<String, Any>, String> {
         val text = md.removePrefix("﻿").replace("\r\n", "\n")
@@ -22,7 +22,7 @@ object FrontMatter {
         return map to lines.drop(end + 1).joinToString("\n").trim()
     }
 
-    // 引号内的逗号不分隔；引号只在一项开头才算引号，McDonald's 这种词中的撇号照常是字符
+    // 引号内的逗号不分隔；引号只在一项开头才算引号，McDonald's 这种词Medium的撇号照常是字符
     private fun splitList(s: String): List<String> {
         val out = mutableListOf<String>()
         val cur = StringBuilder()

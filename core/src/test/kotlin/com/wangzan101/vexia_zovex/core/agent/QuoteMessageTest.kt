@@ -7,23 +7,23 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 引用前面的消息:写进话里给模型的样子、截断、拆回来,旧的话照原样;存下的轮次带着引用。 */
+/** Quoted前面的Messages:写进话里给Model的Look", "截断", "拆回来,旧的话照原样;存Down的轮次带着Quoted。 */
 class QuoteMessageTest {
-    private val vexia_zovex = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "明天上午有小雨\n下午转晴")
+    private val vexia_zovex = QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "TomorrowUp午有Small雨\nDown午转晴")
 
     @Test fun theModelSeesWhoIsQuotedAndWhat() {
         assertEquals(
-            "> [Quoting your earlier reply]\n> 明天上午有小雨\n> 下午转晴\n\n那要带伞吗",
+            "> [Quoting your earlier reply]\n> TomorrowUp午有Small雨\n> Down午转晴\n\n那要带伞吗",
             QuoteMessage.compose(vexia_zovex, "那要带伞吗"),
         )
         assertEquals(
-            "> [Quoting my earlier message]\n> 帮我查明天的天气\n\n换成后天",
-            QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.You, "帮我查明天的天气"), "换成后天"),
+            "> [Quoting my earlier message]\n> 帮我查Tomorrow的天气\n\nUse成后天",
+            QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.You, "帮我查Tomorrow的天气"), "Use成后天"),
         )
-        // 引的内容里的空行写成单独一个「>」,整块仍连在一起
+        // 引的Content里的空行写成单独一个「>」,整块仍连在一起
         assertEquals(
-            "> [Quoting your earlier reply]\n> 第一段\n>\n> 第二段\n\n继续",
-            QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "第一段\n\n第二段"), "继续"),
+            "> [Quoting your earlier reply]\n> 第一段\n>\n> 第二段\n\nResume",
+            QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "第一段\n\n第二段"), "Resume"),
         )
     }
 
@@ -42,7 +42,7 @@ class QuoteMessageTest {
         assertEquals(clipped, QuoteMessage.parse(sent).quote?.text)
     }
 
-    /** 引用按单元截到 MAX_CHARS:切点落在 emoji 中间时退一格,不以半个代理结尾;emoji 整个在上限之内的照旧。 */
+    /** Quoted按单元截到 MAX_CHARS:切点落在 emoji Medium间时退一格,不以半个代理结尾;emoji 整个在Up限之内的照旧。 */
     @Test fun aQuoteIsNotCutInsideAnEmoji() {
         val long = "字".repeat(QuoteMessage.MAX_CHARS - 1) + "🎉后面还有"
         assertEquals("字".repeat(QuoteMessage.MAX_CHARS - 1) + "…", QuoteMessage.clip(long))
@@ -59,7 +59,7 @@ class QuoteMessageTest {
         assertEquals("c", blank.words)
     }
 
-    // 旧对话里的话没有引用那一行:原样显示;以「>」开头的普通话也不当成引用
+    // 旧Conversations里的话NoneQuoted那一行:原样Show;以「>」开头的普通话也不当成Quoted
     @Test fun oldMessagesHaveNoQuote() {
         assertNull(QuoteMessage.parse("查天气").quote)
         assertEquals("查天气", QuoteMessage.parse("查天气").words)
@@ -67,24 +67,24 @@ class QuoteMessageTest {
         assertEquals("> 这句是我自己写的\n后面", QuoteMessage.words("> 这句是我自己写的\n后面"))
     }
 
-    // 存下的轮次原样带着引用;给模型的上文里也看得出引的是什么
+    // 存Down的轮次原样带着Quoted;给Model的Up文里也看得出引的是什么
     @Test fun storedTurnsKeepTheQuote() {
         val goal = QuoteMessage.compose(vexia_zovex, "那要带伞吗")
         val context = (Conversation.context(listOf(Turn(goal, "要带", "succeeded")))!!.parts.single() as Part.Text).text
         assertTrue(context.contains("[Quoting your earlier reply]"))
-        assertTrue(context.contains("明天上午有小雨"))
+        assertTrue(context.contains("TomorrowUp午有Small雨"))
     }
 
-    // ---- 多段引用并批注 ----
+    // ---- 多段Quote & annotate ----
 
-    // 单条、没有批注时,走旧格式,和旧 compose 逐字节一致
+    // 单条", "None批注时,走旧Format,和旧 compose 逐字节一致
     @Test fun singleUnannotatedQuoteKeepsTheOldFormat() {
         val q = QuoteMessage.Quotes(
             QuoteMessage.From.Vexia Zovex,
-            listOf(QuoteMessage.AnnotatedQuote("明天上午有小雨\n下午转晴")),
+            listOf(QuoteMessage.AnnotatedQuote("TomorrowUp午有Small雨\nDown午转晴")),
         )
         assertEquals(
-            "> [Quoting your earlier reply]\n> 明天上午有小雨\n> 下午转晴\n\n那要带伞吗",
+            "> [Quoting your earlier reply]\n> TomorrowUp午有Small雨\n> Down午转晴\n\n那要带伞吗",
             QuoteMessage.compose(q, "那要带伞吗"),
         )
     }
@@ -93,13 +93,13 @@ class QuoteMessageTest {
         val q = QuoteMessage.Quotes(
             QuoteMessage.From.Vexia Zovex,
             listOf(
-                QuoteMessage.AnnotatedQuote("明天上午有小雨", "这里的明天指哪天？"),
+                QuoteMessage.AnnotatedQuote("TomorrowUp午有Small雨", "这里的Tomorrow指哪天？"),
                 QuoteMessage.AnnotatedQuote("建议带伞，午后转晴"),
             ),
         )
         val sent = QuoteMessage.compose(q, "那要带伞吗")
         assertEquals(
-            "> [Quoting your earlier reply]\n> 1. 明天上午有小雨\n>批注：这里的明天指哪天？\n> 2. 建议带伞，午后转晴\n\n那要带伞吗",
+            "> [Quoting your earlier reply]\n> 1. TomorrowUp午有Small雨\n>批注：这里的Tomorrow指哪天？\n> 2. 建议带伞，午后转晴\n\n那要带伞吗",
             sent,
         )
         val p = QuoteMessage.parseQuotes(sent)
@@ -107,7 +107,7 @@ class QuoteMessageTest {
         assertEquals("那要带伞吗", p.words)
     }
 
-    // 没有批注就不输出「批注：」行
+    // None批注就不Output「批注：」行
     @Test fun emptyNotesProduceNoNoteLine() {
         val q = QuoteMessage.Quotes(
             QuoteMessage.From.Vexia Zovex,
@@ -116,7 +116,7 @@ class QuoteMessageTest {
                 QuoteMessage.AnnotatedQuote("第二段"),
             ),
         )
-        val sent = QuoteMessage.compose(q, "")
+        val sent = QuoteMessage.compose(q, " ")
         assertEquals(
             "> [Quoting your earlier reply]\n> 1. 第一段\n> 2. 第二段",
             sent,
@@ -125,15 +125,15 @@ class QuoteMessageTest {
         assertEquals(q, QuoteMessage.parseQuotes(sent).quotes)
     }
 
-    // 多行引文、引文首行以「1. 」开头都不会和条目序号串行
+    // 多行引文", "引文首行以「1. 」开头都不会和条目序号串行
     @Test fun multiLinePassageAndLeadingNumberSurvive() {
         val q = QuoteMessage.Quotes(
             QuoteMessage.From.Vexia Zovex,
-            listOf(QuoteMessage.AnnotatedQuote("1. 首先\n2. 其次", "展开讲讲")),
+            listOf(QuoteMessage.AnnotatedQuote("1. 首先\n2. 其次", "Expand讲讲")),
         )
-        val sent = QuoteMessage.compose(q, "继续")
+        val sent = QuoteMessage.compose(q, "Resume")
         assertEquals(
-            "> [Quoting your earlier reply]\n> 1. 1. 首先\n>    2. 其次\n>批注：展开讲讲\n\n继续",
+            "> [Quoting your earlier reply]\n> 1. 1. 首先\n>    2. 其次\n>批注：Expand讲讲\n\nResume",
             sent,
         )
         assertEquals(q, QuoteMessage.parseQuotes(sent).quotes)
@@ -156,21 +156,21 @@ class QuoteMessageTest {
         assertEquals(QuoteMessage.MAX_CHARS - 600 + 1, items[1].text.length)
     }
 
-    // 旧单条格式也能被 parseQuotes 读回来:等价于一条无批注引用
+    // 旧单条Format也能被 parseQuotes 读回来:等价于一条None批注Quoted
     @Test fun parsesOldSingleFormatAsOneUnannotatedQuote() {
-        val p = QuoteMessage.parseQuotes("> [Quoting your earlier reply]\n> 明天上午有小雨\n\n那要带伞吗")
+        val p = QuoteMessage.parseQuotes("> [Quoting your earlier reply]\n> TomorrowUp午有Small雨\n\n那要带伞吗")
         assertEquals(
             QuoteMessage.Quotes(
                 QuoteMessage.From.Vexia Zovex,
-                listOf(QuoteMessage.AnnotatedQuote("明天上午有小雨", "")),
+                listOf(QuoteMessage.AnnotatedQuote("TomorrowUp午有Small雨", " ")),
             ),
             p.quotes,
         )
         assertEquals("那要带伞吗", p.words)
     }
 
-    // 取舍:旧单条引用若内容本身就是编号列表,和新的多段编号格式逐字节相同,只能按多段读——序号当条目序号、列表文字保留。
-    // 钉住这个行为,提醒「旧编号列表引文」会失去原来的序号标记。
+    // 取舍:旧单条Quoted若Content本身就是编号列表,和New的多段编号Format逐字节相同,只能按多段读——序号当条目序号", "列表Text保留。
+    // 钉住这个行为,提醒「旧编号列表引文」会失去原来的序号Mark。
     @Test fun oldNumberedListQuoteIsReadAsMultipleItems() {
         val p = QuoteMessage.parseQuotes("> [Quoting your earlier reply]\n> 1. 首先\n> 2. 其次\n\n话")
         assertEquals(
@@ -194,9 +194,9 @@ class QuoteMessageTest {
             "1. 示例\n   批注：原文\n   后面还有一行",
         )
         for (passage in passages) {
-            val raw = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, passage), "继续")
+            val raw = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, passage), "Resume")
             val parsed = QuoteMessage.parseQuotes(raw)
-            assertEquals(passage, "继续", parsed.words)
+            assertEquals(passage, "Resume", parsed.words)
             assertEquals(passage, listOf(QuoteMessage.AnnotatedQuote(passage)), parsed.quotes?.items)
             assertEquals(raw, QuoteMessage.compose(parsed.quotes!!, parsed.words))
         }

@@ -16,8 +16,8 @@ import com.wangzan101.vexia_zovex.core.search.WebSearchProvider
 import com.wangzan101.vexia_zovex.core.search.YouSearch
 import java.util.Base64
 
-/** 一家搜索服务自己的设置:地址(只有要填地址的那几家用)和密钥。 */
-data class WebSearchEntry(val endpoint: String = "", val apiKey: String = "")
+/** 一家Search service自己的Settings:Address(只有要填Address的那几家用)和密钥。 */
+data class WebSearchEntry(val endpoint: String = " ", val apiKey: String = " ")
 
 /** Whether Google Search grounding is available for the current main model. */
 data class GroundingStatus(
@@ -26,8 +26,8 @@ data class GroundingStatus(
 )
 
 /**
- * 网页搜索设置。默认关闭;只有用户明确选好服务商、填好它要的东西并启用后才创建服务。
- * 各家的地址和密钥分开存([entries]),切换服务商不会把一家的密钥发给另一家。
+ * WebSearch settings。DefaultTurn off;只有User明确选OKProviders", "填OK它要的东西并启用后才创建Server。
+ * 各家的Address和密钥分开存([entries]),切UseProviders不会把一家的密钥发给另一家。
  */
 data class WebSearchConfig(
     val enabled: Boolean = false,
@@ -38,8 +38,8 @@ data class WebSearchConfig(
     val current: WebSearchEntry get() = entries[provider] ?: WebSearchEntry()
 
     /**
-     * 选中的那一家此刻的问题;能保存为 null。必须有密钥的那几家没填密钥一律不让保存(开没开都一样);
-     * 地址只在启用时才查。
+     * 选Medium的那一家此刻的问题;能Save为 null。必须有密钥的那几家没填密钥一律不让Save(开没开都一样);
+     * Address只在启Time taken才查。
      */
     val problem: WebSearchProvider.Problem? get() = when {
         provider.keyRequired && current.apiKey.isBlank() -> WebSearchProvider.Problem.Key
@@ -58,16 +58,16 @@ class WebSearchSettings(
         val grounding = groundingStatus()
         val stored = WebSearchProvider.entries.associateWith { p ->
             WebSearchEntry(
-                if (p.needsEndpoint) prefs.getString(endpointKey(p), null).orEmpty() else "",
-                if (p.takesKey) decrypt(prefs.getString(apiKeyKey(p), null)) else "",
+                if (p.needsEndpoint) prefs.getString(endpointKey(p), null).orEmpty() else " ",
+                if (p.takesKey) decrypt(prefs.getString(apiKeyKey(p), null)) else " ",
             )
         }
         val enabled = prefs.getBoolean(ENABLED, false)
         val saved = WebSearchProvider.of(prefs.getString(PROVIDER, null))
         if (saved != null) return WebSearchConfig(enabled, saved, stored, grounding)
-        // 升级前的设置:那时只有一个「搜索端点网址 + 可选密钥」。网址是 Exa、Jina 的官方接口时归到那一家、密钥跟过去
-        // (原来的请求方式它们不认,这样升级后直接能用)。别的网址没有对应的服务商:归到 You.com 但先关掉、旧密钥不要,
-        // 免得用户不知道就把搜索词改发给另一家、把给别家的密钥发出去。下次保存时写成新的样子,旧的两个键随之删掉。
+        // 升级前的Settings:那时只有一个「Search端点URL + 可选密钥」。URL是 Exa", "Jina 的官方API type时归到那一家", "密钥跟过去
+        // (原来的请求方式它们不认,这样升级后直接能用)。别的URLNone对应的Providers:归到 You.com 但先关掉", "旧密钥不要,
+        // 免得User不知道就把Search词Change发给另一家", "把给别家的密钥Send去。Down次Save时写成New的Look,旧的两个键随之删掉。
         val legacyEndpoint = prefs.getString(LEGACY_ENDPOINT, null).orEmpty()
         val official = legacyOfficial(legacyEndpoint)
         return when {
@@ -100,7 +100,7 @@ class WebSearchSettings(
         check(edit.commit()) { "Cannot save web search settings" }
     }
 
-    /** 每次任务重读设置;关闭、没填好或配置损坏时返回 null,任务只会走浏览器。 */
+    /** 每次任务重读Settings;Turn off", "没填OKorConfiguring损坏时Back null,任务只会走Browser。 */
     fun service(): WebSearch? {
         val config = get()
         if (!config.enabled || config.problem != null) return null
@@ -117,8 +117,8 @@ class WebSearchSettings(
     }
 
     /**
-     * web_fetch 用的读网页:一直能直接取;网页搜索开着且选的是 Ollama 时,先经 Ollama(同一个密钥)取,没取到再直接取。
-     * 每次任务重读设置。
+     * web_fetch 用的Read web page:一直能直接取;Web search开着且选的是 Ollama 时,先经 Ollama(同一个密钥)取,没取到再直接取。
+     * 每次任务重读Settings。
      */
     fun fetch(): WebFetch {
         val config = get()
@@ -127,7 +127,7 @@ class WebSearchSettings(
         return FallbackFetch(OllamaFetch(config.current.apiKey), direct)
     }
 
-    /** 升级前填的网址是不是 Exa、Jina 的官方接口。 */
+    /** 升级前填的URL是不是 Exa", "Jina 的官方API type。 */
     private fun legacyOfficial(endpoint: String): WebSearchProvider? = when (WebSearch.parseEndpoint(endpoint)?.host) {
         "api.exa.ai" -> WebSearchProvider.Exa
         "s.jina.ai" -> WebSearchProvider.Jina
@@ -135,14 +135,14 @@ class WebSearchSettings(
     }
 
     private fun decrypt(encoded: String?): String = encoded?.let {
-        runCatching { String(cipher.decrypt(Base64.getDecoder().decode(it)), Charsets.UTF_8) }.getOrDefault("")
+        runCatching { String(cipher.decrypt(Base64.getDecoder().decode(it)), Charsets.UTF_8) }.getOrDefault(" ")
     }.orEmpty()
 
     companion object {
         private const val PREFS = "web_search"
         private const val ENABLED = "enabled"
         private const val PROVIDER = "provider"
-        // 升级前只有一个端点网址和一个密钥;只在迁移时读,保存时删掉
+        // 升级前只有一个端点URL和一个密钥;只在迁移时读,Save时删掉
         private const val LEGACY_ENDPOINT = "endpoint"
         private const val LEGACY_API_KEY = "api_key_encrypted"
 

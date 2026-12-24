@@ -10,7 +10,7 @@ import com.wangzan101.vexia_zovex.core.tool.*
 import com.wangzan101.vexia_zovex.core.trigger.normalizedCallNumber
 import kotlinx.serialization.json.*
 
-/** [ownerConversationId] 是这次运行所在的对话:拨出的电话归这件任务,电话里的前台看得到它的状态。 */
+/** [ownerConversationId] 是这次运行所在的Conversations:拨出的Phone归这件任务,Phone里的前台看得到它的Status。 */
 internal class PhoneCallsCapability(
     val port: PhoneCallPort,
     val ownerConversationId: String? = null,
@@ -39,8 +39,8 @@ internal class PhoneCallsCapability(
         private const val MAX_TEMPLATE_LABEL = 40
 
         /**
-         * 用户存的通话模板;一个都没有时不出这一段。用户点名用某个模板时,模型从模板任务出发、按用户这次说的改,
-         * 填进 task.goal,模板有类别就填 task.scene。号码只认用户这次说的,或用户点名的模板里预存的;拨号照常要用户确认。
+         * User存的Template;一个都None时不出这一段。User点名用某个模板时,Model从模板任务出发", "按User这次Speak的Change,
+         * 填进 task.goal,模板有类别就填 task.scene。号码只认User这次Speak的,orUser点名的模板里预存的;拨号照常要User确认。
          */
         internal fun templatesSection(templates: List<PhoneCallTemplate>): String? {
             val list = templates.filter { it.name.isNotBlank() && it.task.isNotBlank() }.take(MAX_TEMPLATES)
@@ -82,7 +82,7 @@ private class CallAgentTool(
     override val offScreen = true
     override val risk = if (action == "state") Risk.Read else Risk.Write
     override val logged = action != "state"
-    override val label = when (action) { "state" -> "通话状态"; "dial" -> "拨打电话"; "answer" -> "AI 接听"; "hangup" -> "挂断电话"; else -> "人工接管" }
+    override val label = when (action) { "state" -> "Call status"; "dial" -> "Place call"; "answer" -> "Answer with AI"; "hangup" -> "Hang up call"; else -> "Speak personally" }
     override val def = ToolDef("phone_call_$action", Prompts.tool("phone_call_$action"),
         when (action) {
             "dial" -> mapOf("number" to str("Explicitly requested telephone number. No emergency, USSD or MMI codes."),
@@ -104,13 +104,13 @@ private class CallAgentTool(
             when (action) {
                 "dial" -> {
                     val (number, simId, task) = dialArgs(a)
-                    // 用户在计划里预先同意过这个号码:降成对外动作直接拨,不再逐次问;审批记录照样留痕(对外动作都记)
+                    // User在计划里预先Approve过这个号码:降成对外动作直接拨,不再逐次问;审批Records照样留痕(对外动作都记)
                     if (preauthorizedCallNumber != null && samePhoneNumber(number, preauthorizedCallNumber)) {
                         return ApprovalRisk(ActionRisk.External)
                     }
-                    // 对象是号码(「本次任务内都允许」按对象分类,拨给别的号码照旧问),SIM 写进内容
+                    // 对象是号码(「Allow for this task」按对象分类,拨给别的号码照旧问),SIM 写进Content
                     val content = buildString {
-                        append(label).append(' ').append(number).append("（SIM ").append(simId ?: "仅一张可用时自动选择").append('）')
+                        append(label).append(' ').append(number).append("（SIM ").append(simId ?: "仅一张Ready时AutomaticChoose").append('）')
                         if (task != null) {
                             append("\n本次目标：").append(task.goal)
                             if (task.constraints.isNotEmpty()) append("\n本次边界：").append(task.constraints)
@@ -120,7 +120,7 @@ private class CallAgentTool(
                     }
                     ConfirmationRequest(IrrevAction.other, number, content, null, capability)
                 }
-                // 接听、挂断照做不问(审批记录里记下);只有拨出去要先问
+                // Answer", "Hang up照做不问(审批Records里Remember);只有拨出去要先问
                 "answer", "hangup" -> return ApprovalRisk(ActionRisk.Irreversible)
                 else -> null
             }
@@ -145,7 +145,7 @@ private class CallAgentTool(
 
     private fun dialArgs(a: Args) = Triple(a.str("number", min = 3, max = 32)!!, a.str("simId", max = 200), parsePhoneCallTask(a.o[CALL_TASK_FIELD]))
     private fun callId(a: Args) = a.str(CALL_ID_FIELD, max = MAX_CALL_ID_LENGTH)!!
-    /** 预授权只认同一个号码:两边规范写法完全相同才算,不按尾号模糊匹配(尾号相同的别的号码照常要确认)。 */
+    /** 预Grant只认同一个号码:两边规范写法完全相同才算,不按尾号Blur匹配(尾号相同的别的号码照常要确认)。 */
     private fun samePhoneNumber(a: String, b: String): Boolean {
         val na = normalizedCallNumber(a) ?: return false
         return na == normalizedCallNumber(b)

@@ -9,7 +9,7 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.ScreenPort
 import com.wangzan101.vexia_zovex.core.tool.AgentTool
 import com.wangzan101.vexia_zovex.core.tool.ToolContext
 
-/** 把手机屏上的一段操作整段交给 ChatGPT Skydive 做(用户登录了 Skydive 才装)。 */
+/** 把Phone屏Up的一段Actions整段交给 ChatGPT Skydive 做(UserSign in了 Skydive 才装)。 */
 const val SKYDIVE = "skydive"
 
 internal class SkydiveCapability(val port: SkydivePort, val screen: ScreenPort) : Capability {

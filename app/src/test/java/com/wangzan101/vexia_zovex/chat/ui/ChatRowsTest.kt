@@ -25,23 +25,23 @@ class ChatRowsTest {
             assertNull(ex.recordedRun)
             assertEquals(listOf("u0", "r0"), chatItemKeys(listOf(ex), null, null, false))
         }
-        // 有真实运行记录的定时任务仍能查看过程。
+        // 有真实Run records的Scheduled task仍能See how it went。
         val task = ChatReduce.fromTurn(Turn("查天气", "晴", "succeeded", runId = "run-1"))
         assertEquals("run-1", task.recordedRun)
         assertEquals(listOf("u0", "s0", "r0"), chatItemKeys(listOf(task), null, null, false))
     }
 
-    /** 「未能启动」「结果待确认」是 App 直接写进对话的说明轮,编号下没有运行记录:和固定提醒一样不出「查看过程」。
-     *  「任务中断」那一轮的编号前面挂着真实运行的编号:记录在,给那个。 */
+    /** 「未能启动」「Result needs checking」是 App 直接写进Conversations的Speak明轮,编号DownNoneRun records:和固定提醒一样不出「See how it went」。
+     *  「任务Interrupt」那一轮的编号前面挂着真实运行的编号:Records在,给那个。 */
     @Test
     fun scheduleNoticesWithoutARecordHaveNoRunLinkAndTheInterruptedOnePointsAtItsRun() {
         for ((id, status) in listOf("schedule-failed:p:1" to "failed", "schedule-uncertain:p:1" to "unverified")) {
-            val ex = ChatReduce.fromTurn(Turn("每天九点查天气", "没能启动", status, runId = id))
+            val ex = ChatReduce.fromTurn(Turn("Daily九点查天气", "没能启动", status, runId = id))
             assertEquals(id, ex.runId)
             assertNull(ex.recordedRun)
             assertEquals(listOf("u0", "r0"), chatItemKeys(listOf(ex), null, null, false))
         }
-        val interrupted = ChatReduce.fromTurn(Turn("查天气", "任务中断了", "failed", runId = "interrupted:run-7"))
+        val interrupted = ChatReduce.fromTurn(Turn("查天气", "任务Interrupt了", "failed", runId = "interrupted:run-7"))
         assertEquals("run-7", interrupted.recordedRun)
         assertEquals(listOf("u0", "s0", "r0"), chatItemKeys(listOf(interrupted), null, null, false))
     }
@@ -55,20 +55,20 @@ class ChatRowsTest {
 
     @Test
     fun appendedTurnAdvancesTheTailBeforeLazyListMeasuresIt() {
-        val previous = List(30) { Exchange("问题 $it", emptyList(), ExchangeStatus.Done("回答 $it", null), live = false) }
+        val previous = List(30) { Exchange("问题 $it", emptyList(), ExchangeStatus.Done("Answer $it", null), live = false) }
         val oldTail = count(previous) - 1
-        val sent = previous + Exchange("刚发送的新一轮", emptyList(), ExchangeStatus.Working, live = true)
-        // 新一轮是用户气泡、任务卡片、回答三项。这个目标只依赖当前状态,与旧布局里有几项无关。
+        val sent = previous + Exchange("刚Send的New一轮", emptyList(), ExchangeStatus.Working, live = true)
+        // New一轮是User气泡", "任务卡片", "Answer三项。这个目标只依赖CurrentStatus,与旧布局里有几项None关。
         assertEquals(oldTail + 3, count(sent) - 1)
     }
 
     @Test
     fun streamingAnswerAndOptionalRowsStayAlignedWithTheDsl() {
-        val working = Exchange("问", emptyList(), ExchangeStatus.Working, live = true, draft = "正在回答")
-        // 原话、任务卡片、正在长出来的回答、回答
+        val working = Exchange("问", emptyList(), ExchangeStatus.Working, live = true, draft = "正在Answer")
+        // 原话", "任务卡片", "正在长出来的Answer", "Answer
         assertEquals(4, count(listOf(working)))
-        // 办完:原话、收起的那一行(有运行记录可看)、回答
-        val done = working.copy(status = ExchangeStatus.Done("回答", null), draft = null, runId = "run")
+        // 办完:原话", "Collapse的那一行(有Run records可看)", "Answer
+        val done = working.copy(status = ExchangeStatus.Done("Answer", null), draft = null, runId = "run")
         assertEquals(3, count(listOf(done)))
         assertEquals(4, count(listOf(done), phoneSetupRow = -1))
         assertEquals(5, count(listOf(done), phoneSetupRow = -1, hasBlocked = true))
@@ -76,15 +76,15 @@ class ChatRowsTest {
 
     @Test
     fun setupLineFollowsTheTurnThatNeededThePhone() {
-        val first = Exchange("开应用", emptyList(), ExchangeStatus.Failed("手机操作没准备好"), live = false, runId = "run-1")
-        val second = Exchange("聊两句", emptyList(), ExchangeStatus.Done("好的", null), live = false, runId = "run-2")
+        val first = Exchange("开Apply", emptyList(), ExchangeStatus.Failed("Phone control没准备OK"), live = false, runId = "run-1")
+        val second = Exchange("聊两句", emptyList(), ExchangeStatus.Done("OK", null), live = false, runId = "run-2")
         val both = listOf(first, second)
-        // 挂在触发它的那一轮后面:第一轮后面多一行,末尾没有
+        // 挂在触发它的那一轮后面:第一轮后面多一行,末尾None
         assertEquals(
             listOf("u0", "s0", "r0", "ps0", "u1", "s1", "r1"),
             chatItemKeys(both, kept = null, phoneSetupRow = phoneSetupRow(PhoneSetupPrompt.Need("c", "run-1"), "c", both), hasBlocked = false),
         )
-        // 配不上具体轮次(编号还没同步进来):照旧挂在最后
+        // 配不Up具体轮次(编号还没同步进来):照旧挂在Last
         assertEquals(
             listOf("u0", "s0", "r0", "u1", "s1", "r1", "phone-setup"),
             chatItemKeys(both, kept = null, phoneSetupRow = phoneSetupRow(PhoneSetupPrompt.Need("c", "run-9"), "c", both), hasBlocked = false),
@@ -95,26 +95,26 @@ class ChatRowsTest {
     fun setupLineStaysOutOfOtherConversationsAndEmptyLists() {
         val ex = Exchange("问", emptyList(), ExchangeStatus.Done("答", null), live = false, runId = "run-1")
         val list = listOf(ex)
-        // 别的对话触发的:这里不显示
+        // 别的Conversations触发的:这里不Show
         assertEquals(null, phoneSetupRow(PhoneSetupPrompt.Need("other", "run-1"), "c", list))
-        // 本对话、编号对得上:跟在那轮后面
+        // 本Conversations", "编号对得Up:跟在那轮后面
         assertEquals(0, phoneSetupRow(PhoneSetupPrompt.Need("c", "run-1"), "c", list))
-        // 本对话、编号对不上或没开出记录:挂最后
+        // 本Conversations", "编号对不Upor没开出Records:挂Last
         assertEquals(-1, phoneSetupRow(PhoneSetupPrompt.Need("c", "run-9"), "c", list))
         assertEquals(-1, phoneSetupRow(PhoneSetupPrompt.Need("c", null), "c", list))
-        // 没有触发、没有轮次:都不显示
+        // None触发", "None轮次:都不Show
         assertEquals(null, phoneSetupRow(null, "c", list))
         assertEquals(null, phoneSetupRow(PhoneSetupPrompt.Need("c", "run-1"), "c", emptyList()))
     }
 
     @Test
     fun keysListRowsInTheSameOrderTheDslEmitsThem() {
-        val working = Exchange("问", emptyList(), ExchangeStatus.Working, live = true, draft = "正在回答")
+        val working = Exchange("问", emptyList(), ExchangeStatus.Working, live = true, draft = "正在Answer")
         assertEquals(listOf("u0", "s0", "d0", "r0"), chatItemKeys(listOf(working), kept = null, phoneSetupRow = null, hasBlocked = false))
 
-        val steer = SteerNote("s1", "改成靠窗", SteerState.Joined, interrupted = "被打断", finished = "正在改")
+        val steer = SteerNote("s1", "Change成靠窗", SteerState.Joined, interrupted = "被打断", finished = "正在Change")
         val done = Exchange(
-            "买票", emptyList(), ExchangeStatus.Done("完成", null), live = false, runId = "run",
+            "买票", emptyList(), ExchangeStatus.Done("Done", null), live = false, runId = "run",
             steers = listOf(steer),
             files = listOf(SharedFile("a.txt", 1L, "a.txt", "content://a")),
         )
@@ -126,9 +126,9 @@ class ChatRowsTest {
 
     @Test
     fun targetKeysPointAtTheRenderedRow() {
-        val steer = SteerNote("s1", "改成靠窗", SteerState.Joined, interrupted = "被打断", finished = "正在改")
+        val steer = SteerNote("s1", "Change成靠窗", SteerState.Joined, interrupted = "被打断", finished = "正在Change")
         val done = Exchange(
-            "买票", emptyList(), ExchangeStatus.Done("完成", null), live = false, runId = "run",
+            "买票", emptyList(), ExchangeStatus.Done("Done", null), live = false, runId = "run",
             steers = listOf(steer),
             files = listOf(SharedFile("a.txt", 1L, "a.txt", "content://a")),
         )

@@ -25,13 +25,13 @@ import com.wangzan101.vexia_zovex.cap.phone.shell.SystemIntents
 import java.lang.ref.WeakReference
 
 /**
- * 兼容性自检在 Vexia Zovex 虚拟屏上操作的那一页:一个计数按钮、一个输入框、一列能滚动的行、一行一直在跳的数字和一条来回变色的横条
- * (画面一直在变,好看出虚拟屏会不会过几秒就不动了)。页面上写明这是 Vexia Zovex 自己的测试页。
+ * Compatibility self-check在 Vexia Zovex Virtual displayUpActions的那一页:一个计数按钮", "一个Input框", "一列能Scroll的行", "一行一直在跳的数字和一条来回变色的横条
+ * (画面一直在变,OK看出Virtual display会不会过几秒就不动了)。页面Up写明这是 Vexia Zovex 自己的Test页。
  *
- * 清单里导出,但要求调用方持有 INTERACT_ACROSS_USERS_FULL(shell 和系统有,普通 App 拿不到),没有 intent-filter:
- * 只由内置助手以 shell 身份按组件名打开到 Vexia Zovex 的屏上(见 [intent])。
- * 万一开到了主屏(屏号是 0),马上关掉,不打扰用户。控件用普通的 View 和资源 id;
- * 文字按 App 语言取([tr]),自检那边按同样的文字认控件(读屏时有字的控件不带资源 id)。
+ * 清单里Export,但要求Calls方持有 INTERACT_ACROSS_USERS_FULL(shell 和系统有,普通 App 拿不到),None intent-filter:
+ * 只由Built-in helper以 shell 身份按组件名Open到 Vexia Zovex 的屏Up(见 [intent])。
+ * 万一开到了主屏(屏号是 0),马Up关掉,不打扰User。控件用普通的 View 和资源 id;
+ * Text按 App Language取([tr]),自检那边按同样的Text认控件(Reading the screen时有字的控件Don’t send资源 id)。
  */
 class SelfCheckTargetActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
@@ -65,13 +65,13 @@ class SelfCheckTargetActivity : Activity() {
         setContentView(content())
     }
 
-    // 再打开一次时从头来:计数清零、输入框清空、滚回顶上
+    // 再Open一次时从头来:计数清零", "Input框Clear", "滚回顶Up
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setContentView(content())
     }
 
-    // 看得见就一直跳(虚拟屏上的页面不一定拿到焦点,不按 onResume 算)
+    // 看得见就一直跳(Virtual displayUp的页面不一定拿到焦点,不按 onResume 算)
     override fun onStart() {
         super.onStart()
         main.removeCallbacks(ticker)
@@ -111,7 +111,7 @@ class SelfCheckTargetActivity : Activity() {
         column.addView(Button(this).apply {
             id = R.id.selfcheck_button
             text = tr(R.string.selfcheck_target_button)
-            // 按钮默认按主题显示成全大写,读屏读到的也就变了样:照写的样子显示
+            // 按钮Default按主题Show成全Large写,Reading the screen读到的也就变了样:照写的LookShow
             isAllCaps = false
             setOnClickListener {
                 taps++
@@ -145,12 +145,12 @@ class SelfCheckTargetActivity : Activity() {
 
         @Volatile private var current: WeakReference<SelfCheckTargetActivity>? = null
 
-        /** 打开这一页用的 intent:指明组件,单独一个任务,不进最近任务。 */
+        /** Open这一页用的 intent:指明组件,单独一个任务,不进Recent任务。 */
         fun intent(context: Context): Intent = Intent()
             .setClassName(context.packageName, SystemIntents.OWN_PAGE_CLASS)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-        /** 自检结束或取消:还开着就关掉。主线程调。 */
+        /** 自检UntilorCancel:还开着就关掉。主线程调。 */
         fun finishOpen() {
             current?.get()?.finish()
             current = null

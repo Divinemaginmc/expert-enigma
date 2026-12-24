@@ -26,51 +26,51 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
- * 通话音频设备的全部抽象:采集、播放、音频焦点与通话模式。
- * 编排层只依赖本接口,测试用手写 fake,生产实现是 [AndroidVoiceCallAudio]。
+ * 通话AudioDevice的All抽象:采集", "Play", "Audio焦点与通话模式。
+ * 编排层只依赖本API type,Test用手写 fake,生产实现是 [AndroidVoiceCallAudio]。
  */
 interface VoiceCallAudio {
-    /** 系统把麦克风静音(被别的组件占用等)时置 true。 */
+    /** 系统把MicrophoneMute(被别的组件占用等)时置 true。 */
     val micSilenced: StateFlow<Boolean>
 
-    /** 采集块流:16kHz 单声道 PCM16,约 20ms 一块;采集停止或出错时 channel 关闭。 */
+    /** 采集块流:16kHz 单声道 PCM16,约 20ms 一块;采集StoporError时 channel Turn off。 */
     val captureChunks: ReceiveChannel<ShortArray>
 
-    /** 音频焦点被抢时回调(任意线程);编排层据此结束通话。 */
+    /** Audio焦点被抢时回调(任意线程);编排层据此Until通话。 */
     var onFocusLost: (() -> Unit)?
 
-    /** 电话功能忙(通话中或响铃)时不允许开始语音通话。 */
+    /** Phone功能忙(On a callor响铃)时不AllowFromVoice call。 */
     fun isTelephonyBusy(): Boolean
 
-    /** 进入通话音频模式并申请音频焦点;失败返回 false。 */
+    /** 进入通话Audio模式并申请Audio焦点;ErrorBack false。 */
     fun requestCallAudio(): Boolean
 
-    /** 放弃音频焦点并恢复普通音频模式;可重复调用。 */
+    /** DiscardAudio焦点并Restore普通Audio模式;可重复Calls。 */
     fun abandonCallAudio()
 
     /**
-     * 以指定音源([android.media.MediaRecorder.AudioSource])开始采集;初始化失败返回 false,
-     * 是否换音源重试由编排层决定(回退链不放这里)。
+     * 以指定音源([android.media.MediaRecorder.AudioSource])From采集;初始化ErrorBack false,
+     * 是否Use音源Retry由编排层决定(回退链不放这里)。
      */
     fun startCapture(inputSource: Int): Boolean
 
-    /** 停止采集并释放麦克风;可重复调用。 */
+    /** Stop采集并释放Microphone;可重复Calls。 */
     fun stopCapture()
 
-    /** 建好并启动 24kHz 单声道 PCM16 播放轨;失败返回 false。 */
+    /** 建OK并启动 24kHz 单声道 PCM16 Play轨;ErrorBack false。 */
     fun startPlayback(): Boolean
 
     /** 阻塞写一整块 24kHz 单声道 PCM16;轨死了抛 [IOException]。 */
     suspend fun writePlayback(pcm: ByteArray, byteCount: Int)
 
-    /** barge-in:pause/flush/play,把已在硬件缓冲里的旧音频立刻丢掉。 */
+    /** barge-in:pause/flush/play,把已在硬件缓冲里的旧Audio立刻丢掉。 */
     fun interruptPlayback()
 
-    /** 停止并释放播放轨;可重复调用。 */
+    /** Stop并释放Play轨;可重复Calls。 */
     fun stopPlayback()
 }
 
-/** 生产实现:AudioRecord(经 [PcmRecorder])、AudioTrack 与 AudioManager 的直接封装,无任何策略。 */
+/** 生产实现:AudioRecord(经 [PcmRecorder])", "AudioTrack 与 AudioManager 的直接封装,None任何Strategy。 */
 @SuppressLint("MissingPermission") // RECORD_AUDIO 由通话面板在启动会话前请求
 class AndroidVoiceCallAudio(context: Context) : VoiceCallAudio {
     private val manager = context.applicationContext.getSystemService(AudioManager::class.java)
@@ -141,7 +141,7 @@ class AndroidVoiceCallAudio(context: Context) : VoiceCallAudio {
             .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
-        // Builder 把构造器的 IllegalArgumentException 换成 UnsupportedOperationException;两种都按「起不来」处理
+        // Builder 把构造器的 IllegalArgumentException Use成 UnsupportedOperationException;两种都按「起不来」处理
         val next = try {
             pcm16Track(attributes, VolcRealtimeClient.OUTPUT_SAMPLE_RATE, maxOf(minBuffer, WRITE_BUFFER_BYTES))
         } catch (_: IllegalArgumentException) {
@@ -187,7 +187,7 @@ class AndroidVoiceCallAudio(context: Context) : VoiceCallAudio {
         try {
             output.play()
         } catch (_: IllegalStateException) {
-            // 下一次 writePlayback 会以轨状态错误失败,由编排层归类为播放错误
+            // Down一次 writePlayback 会以轨Status错误Error,由编排层归类为Play错误
         }
     }
 

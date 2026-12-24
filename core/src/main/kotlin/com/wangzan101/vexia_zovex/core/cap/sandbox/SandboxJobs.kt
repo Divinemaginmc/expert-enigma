@@ -5,14 +5,14 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
-/** 一个任务里同时在跑的后台命令最多这么多。 */
+/** 一个任务里同时在跑的Background命令最多这么多。 */
 internal const val MAX_JOBS = 4
-/** 每个后台命令留着最近这么多字节的输出(合并 stdout 与 stderr);更早的丢掉,读的时候报 skippedBytes。 */
+/** 每个Background命令留着Recent这么多字节的Output(合并 stdout 与 stderr);Earlier的丢掉,读的时候报 skippedBytes。 */
 internal const val JOB_KEEP_BYTES = 1 shl 20
 
 /**
- * 本任务的后台命令(run_command 的 background):进程由 [SandboxPort.openProcess] 起,输出在后台线程里收进内存;
- * 任务结束时 [stopAll] 全部停掉。每个任务一份。
+ * 本任务的Background命令(run_command 的 background):进程由 [SandboxPort.openProcess] 起,Output在Background线程里收进内存;
+ * 任务Until时 [stopAll] All停掉。每个任务一份。
  */
 internal class SandboxJobs(private val max: Int = MAX_JOBS, private val keepBytes: Int = JOB_KEEP_BYTES) {
     private val jobs = LinkedHashMap<String, Job>()
@@ -29,7 +29,7 @@ internal class SandboxJobs(private val max: Int = MAX_JOBS, private val keepByte
 
     @Synchronized fun all(): List<Job> = jobs.values.toList()
 
-    /** 任务结束:还在跑的都停掉。 */
+    /** 任务Until:还在跑的都停掉。 */
     fun stopAll() = all().forEach { it.stop() }
 
     class Job(val id: String, val command: String, private val process: SandboxProcess, private val keepBytes: Int) {
@@ -37,7 +37,7 @@ internal class SandboxJobs(private val max: Int = MAX_JOBS, private val keepByte
         private val lock = Object()
         private var kept = ByteArray(8192)
         private var len = 0
-        /** [kept] 第一个字节在全部输出里的位置。 */
+        /** [kept] 第一个字节在AllOutput里的Location。 */
         private var base = 0L
         private val open = AtomicInteger(2)
         private val closed = AtomicBoolean(false)
@@ -86,7 +86,7 @@ internal class SandboxJobs(private val max: Int = MAX_JOBS, private val keepByte
             if (closed.compareAndSet(false, true)) runCatching { process.close() }
         }
 
-        /** 停下:进程树结束,读线程随流关掉收尾。 */
+        /** Stop:进程树Until,读线程随流关掉收尾。 */
         fun stop() {
             if (!running) return
             stopped = true
@@ -115,7 +115,7 @@ internal class SandboxJobs(private val max: Int = MAX_JOBS, private val keepByte
             kept.copyOfRange(start, minOf(start + limit, len)) to from
         }
 
-        /** 等到有 [offset] 之后的输出或进程结束,至多 [timeoutMs]。 */
+        /** 等到有 [offset] 之后的Outputor进程Until,至多 [timeoutMs]。 */
         fun await(offset: Long, timeoutMs: Long) {
             val deadline = System.currentTimeMillis() + timeoutMs
             synchronized(lock) {

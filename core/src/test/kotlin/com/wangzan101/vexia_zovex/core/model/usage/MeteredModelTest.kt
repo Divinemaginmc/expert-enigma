@@ -25,7 +25,7 @@ import org.junit.Test
 
 class MeteredModelTest {
     private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.User))
-    private val source = UsageSource("p1", "服务商甲", "m1", UsagePurpose.of(ModelRole.Light))
+    private val source = UsageSource("p1", "Providers甲", "m1", UsagePurpose.of(ModelRole.Light))
     private val recorded = mutableListOf<Pair<UsageSource, Usage?>>()
     private val attempts = mutableListOf<Int>()
     private val sink = object : UsageSink {
@@ -101,8 +101,8 @@ class MeteredModelTest {
         val m = inner.metered(source, sink)
         assertEquals("plain-model", m.name)
         assertEquals(inner.capabilities, m.capabilities)
-        assertFalse("不支持逐段文字的套上后也不支持", m is StreamingChatModel)
-        assertTrue("没调用就不记", recorded.isEmpty())
+        assertFalse("Not supported逐段Text的套Up后也Not supported", m is StreamingChatModel)
+        assertTrue("没Calls就不记", recorded.isEmpty())
     }
 
     @Test fun nonHttpReplyDoesNotInventARequest() = runTest {
@@ -141,7 +141,7 @@ class MeteredModelTest {
         }
         try {
             model.complete("s", user, emptyList())
-            fail("预算应在请求前拒绝")
+            fail("预算应在请求前Refuse")
         } catch (_: ModelError.ProactiveBudgetExceeded) {}
         assertEquals(0, calls)
         assertTrue(recorded.isEmpty())
@@ -165,7 +165,7 @@ class MeteredModelTest {
         assertSame(r, m.complete("s", user, emptyList()))
     }
 
-    // 非 HTTP 模型仍记逻辑调用和最终用量,但不能凭空增加实际请求;不在运行上下文里的调用不算
+    // 非 HTTP Model仍记逻辑Calls和最终用量,但不能凭空增加实际请求;不在运行Context里的Calls不算
     @Test fun callsInsideARunAreTalliedForThatRun() = runTest {
         val tally = RunUsageTally()
         val ok = Plain { reply(Usage(100, 20, 60)) }.metered(source, sink)

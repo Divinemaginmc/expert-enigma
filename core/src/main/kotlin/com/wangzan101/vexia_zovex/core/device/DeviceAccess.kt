@@ -4,7 +4,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** 主屏状态,与 Agent 的虚拟屏无关。读不到状态时由端口报错,不推定已解锁。 */
+/** 主屏Status,与 Agent 的Virtual displayNone关。读不到Status时由Port报错,不推定已解锁。 */
 data class DeviceState(val interactive: Boolean, val keyguardShowing: Boolean, val deviceLocked: Boolean,
     val secure: Boolean, val helperAvailable: Boolean, val userUnlocked: Boolean) {
     val ready: Boolean get() = interactive && !keyguardShowing && !deviceLocked && userUnlocked
@@ -12,12 +12,12 @@ data class DeviceState(val interactive: Boolean, val keyguardShowing: Boolean, v
 
 enum class CredentialKind { Pin, Password }
 
-/** 一次亮屏扫描的结果。诊断只含受限的技术属性,不含屏上文字或凭据。 */
+/** 一次亮屏扫描的结果。诊断只含Restricted的技术属性,不含屏UpTextorCredentials。 */
 data class CredentialProbe(val ready: Boolean, val detectedKind: CredentialKind? = null,
     val diagnostics: List<String> = emptyList())
 
-/** 凭据只在本机确定性流程内短暂存在;不提供带原文的 toString。用完擦除。 */
-class DeviceCredential(val kind: CredentialKind, val value: CharArray, val revision: String = "") : AutoCloseable {
+/** Credentials只在本机Confirm性流程内短暂存在;不提供带原文的 toString。用完擦除。 */
+class DeviceCredential(val kind: CredentialKind, val value: CharArray, val revision: String = " ") : AutoCloseable {
     override fun close() { value.fill('\u0000') }
     override fun toString() = "DeviceCredential($kind, redacted)"
 
@@ -29,47 +29,47 @@ class DeviceCredential(val kind: CredentialKind, val value: CharArray, val revis
     }
 }
 
-/** 平台适配:唤醒、显示系统凭据页、确认输入目标、输入。绝不改变系统锁屏凭据。 */
+/** 平台适配:唤醒", "Show系统Credentials页", "确认Input目标", "Input。绝不Change变系统Credential。 */
 interface DeviceAccessPort {
     suspend fun state(): DeviceState
-    /** 尽力发出亮屏请求。返回值只反映请求是否发出,屏幕是否亮起由调用方读 [state] 判断。 */
+    /** 尽力Send亮屏请求。BackValue只反映请求是否Send,屏幕是否亮起由Calls方读 [state] 判断。 */
     suspend fun wake(): Boolean
     suspend fun dismiss(): Boolean
     /**
-     * 系统锁屏面板暴露显式的凭据导航动作时(AOSP 锁屏面板的无障碍上滚 = showPrimaryBouncer,不经触摸注入),
-     * 可在 dismiss 改变面板之前先尝试一次;认不出凭据页时在轮询里还会再试一次(dismiss 可能换成了只等指纹的页)。
-     * 返回 true 只说明动作发出去了,凭据页出没出来仍按扫描判断。
+     * 系统锁屏面板暴露显式的Credentials导航动作时(AOSP 锁屏面板的None障碍Up滚 = showPrimaryBouncer,不经触摸注入),
+     * 可在 dismiss Change变面板之前先尝试一次;认不出Credentials页时在轮询里还会Try again(dismiss 可能Use成了只等指纹的页)。
+     * Back true 只Speak明动作Send去了,Credentials页出没出来仍按扫描判断。
      */
     suspend fun revealCredentialFromLockscreen(afterWake: Boolean, authorized: () -> Boolean): Boolean = false
-    /** 安全锁屏还停在通知/指纹页时,尝试一次通用的系统导航来露出凭据页;不识别文字,不输入凭据。 */
+    /** 安全锁屏还停在Notifications/指纹页时,尝试一次通用的系统导航来露出Credentials页;不Speech inputText,不InputCredentials。 */
     suspend fun revealCredential(): Boolean = false
-    /** 上滑后仍是生物识别优先页、没有凭据框时,做一次通用的回退点击(点最大的可点目标);找不到目标就不动。 */
+    /** Up滑后仍是生物Speech input优先页", "NoneCredentials框时,做一次通用的回退Tap(点最Large的可点目标);找不到目标就不动。 */
     suspend fun revealCredentialFallback(): Boolean = false
-    /** 只读:锁屏上已经显示着能认出的凭据输入区(用户自己调出了密码页等)。这时不做任何导航,免得把它切走。 */
+    /** Read only:锁屏Up已经Show着能认出的CredentialsInput区(User自己调出了Password页等)。这时不做任何导航,免得把它切走。 */
     suspend fun credentialShowing(): Boolean = false
-    /** 使用同一次扫描确认目标,并保留识别结果与诊断;屏幕或锁屏不再活动时返回 null。 */
+    /** Use同一次扫描确认目标,并保留Speech input结果与诊断;屏幕or锁屏不再活动时Back null。 */
     suspend fun probeCredential(kind: CredentialKind): CredentialProbe?
     suspend fun enter(credential: DeviceCredential): Boolean
     /**
-     * [enter] 刚失败之后问:是不是系统以缺权限拒绝了按键注入(一个键都没进锁屏)。
-     * 有的系统在开发者选项里另设调试安全开关,关着时 shell 没有注入按键的权限;这不是凭据输错,不该留「可能输错」的占位。
+     * [enter] 刚Error之后问:是不是系统以缺PermissionsRefuse了Press key注入(一个键都没进锁屏)。
+     * 有的系统在Developer options里另设调试安全开关,关着时 shell None注入Press key的Permissions;这不是Credentials输错,不该留「可能输错」的占位。
      */
     suspend fun keysRefused(): Boolean = false
 }
 
-/** 许可和凭据来自手机设置,电脑不能修改。输入前持久化占位,失败/取消/崩溃后不再自动重试。 */
+/** License和CredentialsFromPhoneSettings,Computer不能修Change。Input前持久化占位,Error/Cancel/崩溃后不再AutomaticRetry。 */
 interface DeviceAccessStore {
     val enabled: Boolean
-    /** 本机任务的独立开关,与 [enabled] 互不带动;默认关。 */
+    /** 本机任务的独立开关,与 [enabled] 互Don’t send动;Default关。 */
     val localEnabled: Boolean get() = false
     val credentialConfigured: Boolean
     val attemptBlocked: Boolean
     fun credential(): DeviceCredential?
     fun beginAttempt(credential: DeviceCredential): Boolean
-    /** 本机任务输入凭据前落自己的占位;开关关着或已暂停时返回 false。 */
+    /** 本机任务InputCredentials前落自己的占位;开关关着orPaused时Back false。 */
     fun beginLocalAttempt(): Boolean = false
     fun completeAttempt(credential: DeviceCredential)
-    /** 占位之后一个键都没送进锁屏(按键被系统拒绝):撤掉这次落的占位,凭据没被试过。 */
+    /** 占位之后一个键都没送进锁屏(Press key被系统Refuse):撤掉这次落的占位,Credentials没被试过。 */
     fun releaseAttempt(local: Boolean) {}
 }
 
@@ -77,10 +77,10 @@ data class DeviceAccessResult(val status: String, val state: DeviceState?, val e
     val credentialConfigured: Boolean, val attemptBlocked: Boolean,
     val storedKind: CredentialKind? = null, val detectedKind: CredentialKind? = null,
     val keyguardDiagnostics: List<String> = emptyList(),
-    /** 这次流程真的把手机从熄屏/锁屏带到可用(唤醒、上滑或注入凭据);用户中途自己解开的不算。 */
+    /** 这次流程真的把Phone从熄屏/锁屏带到Ready(唤醒", "Up滑or注入Credentials);UserMedium途自己解开的不算。 */
     val performedUnlock: Boolean = false)
 
-/** 整个进程共用一份。并发调用串行化,成功依据系统状态,不依据按键或命令的返回码。 */
+/** 整个进程共用一份。并发Calls串行化,OK依据系统Status,不依据Press keyor命令的Back码。 */
 class DeviceAccess(private val port: DeviceAccessPort, private val store: DeviceAccessStore,
     private val pollMs: Long = 150, private val waitMs: Long = 5_000,
     private val monotonicMillis: () -> Long = { System.nanoTime() / 1_000_000 }) {
@@ -95,19 +95,19 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
         prepare(local = false) { true }?.let { return@withLock it }
         val before = read() ?: return@withLock result("device_unavailable")
         if (before.interactive) return@withLock result("awake", before)
-        // wake() 的返回只说明亮屏请求有没有发出去,不代表屏幕亮没亮:无论返回什么都按系统状态等它亮起再判。
+        // wake() 的Back只Speak明亮屏请求有NoneSend去,不代表屏幕亮没亮:None论Back什么都按系统Status等它亮起再判。
         port.wake()
         val after = await { it.interactive }
         result(if (after?.interactive == true) "awake" else "wake_failed", after)
     }
 
-    /** 远程来源(连接电脑)的解锁:只认远程开关。 */
+    /** RemoteSource(ConnectionComputer)的解锁:只认Remote开关。 */
     suspend fun unlock(authorized: () -> Boolean = { true }): DeviceAccessResult = unlockUsing(local = false, authorized)
 
-    /** 本机任务(界面发起/定时)的解锁:只认本机开关,与远程开关互不影响。 */
+    /** 本机任务(界面发起/Scheduled)的解锁:只认本机开关,与Remote开关互不影响。 */
     suspend fun unlockLocal(authorized: () -> Boolean = { true }): DeviceAccessResult = unlockUsing(local = true, authorized)
 
-    /** 来源授权只能进一步收窄对应开关；等待锁和系统界面后、每次操作前都重新核对。 */
+    /** SourceGrant只能进一步收窄对应开关；Wait锁和系统界面后", "每次Actions前都重New核对。 */
     private suspend fun unlockUsing(local: Boolean, authorized: () -> Boolean): DeviceAccessResult = mutex.withLock {
         fun allowed() = (if (local) store.localEnabled else store.enabled) && authorized()
         prepare(local, authorized)?.let { return@withLock it }
@@ -116,7 +116,7 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
         var woke = false
         if (!now.interactive) {
             if (!allowed()) return@withLock result("disabled", now)
-            port.wake() // 同上:返回值不当作屏幕状态,下面按 interactive 等
+            port.wake() // 同Up:BackValue不当作屏幕Status,Down面按 interactive 等
             woke = true
             now = await { !allowed() || it.interactive } ?: return@withLock result("device_unavailable")
             if (!allowed()) return@withLock result("disabled", now)
@@ -124,7 +124,7 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
         }
         if (!allowed()) return@withLock result("disabled", now)
         val wasSecure = now.secure
-        // 从 dismiss 起共用一份预算。已经发出的同步系统调用可能晚返回,但到期后不再发起新的扫描或导航。
+        // 从 dismiss 起共用一份预算。已经Send的同步系统Calls可能晚Back,但到期后不再发起New的扫描or导航。
         val budget = WaitBudget()
         val steps = linkedMapOf<String, NavigationStep>()
         suspend fun navigate(name: String, action: suspend () -> Boolean): Boolean {
@@ -136,10 +136,10 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
         fun navigationDiagnostics() = steps.map { (name, step) ->
             "$name[sent=${step.sent},elapsed_ms=${step.elapsedMillis},attempts=${step.attempts}]"
         }
-        // 凭据页已经显示着(用户自己调出来的):面板动作和 dismiss 在有的系统上会把它切回只等生物识别的页,一步都不动。
+        // Credentials页已经Show着(User自己调出来的):面板动作和 dismiss 在有的系统Up会把它切回只等生物Speech input的页,一步都不动。
         val alreadyShowing = wasSecure && budget.hasTime() && allowed() &&
             navigate("credential_showing", port::credentialShowing)
-        // 面板动作「发出去了」不等于凭据页出来了:这时跳过的 dismiss 留到下面认不出凭据页时再补。
+        // 面板动作「Send去了」不等于Credentials页出来了:这时Skipped的 dismiss 留到Down面认不出Credentials页时再补。
         val panelRevealed = wasSecure && !alreadyShowing && budget.hasTime() && allowed() &&
             navigate("reveal_credential_from_lockscreen") {
                 port.revealCredentialFromLockscreen(woke) { budget.hasTime() && allowed() }
@@ -151,20 +151,20 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
         now = await(budget, now) { !allowed() || it.ready || it.secure && it.keyguardShowing }
             ?: return@withLock result("device_unavailable")
         if (!allowed()) return@withLock result("disabled", now)
-        // 非安全锁屏由这次流程上滑解开、或这次流程唤醒了熄屏:算这次解的;安全锁屏没输入凭据就开了是用户同时自己解的
+        // 非安全锁屏由这次流程Up滑解开", "or这次流程唤醒了熄屏:算这次解的;安全锁屏没InputCredentials就开了是User同时自己解的
         if (now.ready) return@withLock result("unlocked", now, performedUnlock = woke || !wasSecure)
         if (!now.secure) return@withLock result("unlock_failed", now)
-        // 远程分流在加载凭据前先看占位,省一次解密;本机分流的独立占位在输入前由 beginLocalAttempt 原子检查
+        // Remote分流在加载Credentials前先看占位,省一次解密;本机分流的独立占位在Input前由 beginLocalAttempt 原子检查
         if (!local && store.attemptBlocked) return@withLock result("attempt_blocked", now)
         val credential = store.credential() ?: return@withLock result("credential_required", now)
         credential.use {
             if (!DeviceCredential.valid(it.kind, it.value)) return@withLock result("credential_unavailable", now)
             var targetReady = false
-            // 认不出凭据页时按顺序各试一次,每步之后给一个轮询周期再扫:
-            // 补上开头跳过的 dismiss → 不经触摸注入的面板动作(dismiss 在 AOSP 屏下指纹机上换成只等指纹的页,
-            // 它直接拉出密码页;锁屏把触摸同步给动态壁纸时定向触摸会被拒)→ 通用上滑 → 回退点击。
-            // 某步没发出去(找不到目标、注入被拒)就当场试下一步,不白等。
-            // 开头就认出了凭据页时一步都不导航:认不准焦点或类型时报原因,不把用户调出的页切走。
+            // 认不出Credentials页时按顺序各试一次,每步之后给一个轮询周期再扫:
+            // 补Up开头Skipped的 dismiss → 不经触摸注入的面板动作(dismiss 在 AOSP 屏Down指纹机UpUse成只等指纹的页,
+            // 它直接拉出Password页;锁屏把触摸同步给动态壁纸时定向触摸会被拒)→ 通用Up滑 → 回退Tap。
+            // 某步没Send去(找不到目标", "注入被拒)就当场试Next,不白等。
+            // 开头就认出了Credentials页时一步都不导航:认不准焦点or类型时报原因,不把User调出的页切走。
             val navigation = ArrayDeque<Pair<String, suspend () -> Boolean>>()
             if (!alreadyShowing) navigation.apply {
                 if (panelRevealed) add("dismiss" to port::dismiss)
@@ -187,7 +187,7 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
                 if (probe != null) lastProbe = probe
                 if (!budget.hasTime()) break
                 targetReady = probe?.ready == true
-                // dismiss 后先给系统凭据页一个轮询周期;仍认不出时才做一次导航,避免在已经可用的 PIN 页上多余滑动。
+                // dismiss 后先给系统Credentials页一个轮询周期;仍认不出时才做一次导航,避免在已经Ready的 PIN 页Up多余Swipe。
                 if (!targetReady) {
                     if (!allowed()) return@withLock result("disabled", current)
                     if (probe != null && budget.elapsedMillis() >= nextNavigationAt) {
@@ -201,7 +201,7 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
                 }
             }
             if (!targetReady) {
-                // 最后一轮扫描期间用户可能自己解了锁:按收尾时的状态报
+                // Last一轮扫描期间User可能自己解了锁:按收尾时的Status报
                 read()?.let { now = it }
                 if (now.ready) return@withLock result("unlocked", now)
                 if (!allowed()) return@withLock result("disabled", now)
@@ -217,12 +217,12 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
             if (!allowed()) return@withLock result("disabled", read())
             val reserved = if (local) store.beginLocalAttempt() else store.beginAttempt(it)
             if (!reserved) return@withLock result("attempt_blocked", read())
-            // 从此刻起中断也保留占位,不重复输入。只有系统已解锁、或按键被系统拒绝(一个键都没进去)才清掉。
+            // 从此刻起Interrupt也保留占位,不重复Input。只有系统已解锁", "orPress key被系统Refuse(一个键都没进去)才清掉。
             if (!allowed()) return@withLock result("disabled", read())
             if (!port.enter(it)) {
                 val after = read()
                 if (after?.ready == true) { store.completeAttempt(it); return@withLock result("unlocked", after) }
-                // 按键被系统拒绝:凭据没进锁屏,不算可能输错,撤掉占位;改好开发者选项里的开关后下次照常试
+                // Press key被系统Refuse:Credentials没进锁屏,不算可能输错,撤掉占位;ChangeOKDeveloper options里的开关后Down次照常试
                 if (port.keysRefused()) { store.releaseAttempt(local); return@withLock result(KEYS_REFUSED, after) }
                 return@withLock result("input_failed", after)
             }
@@ -278,7 +278,7 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
             keyguardDiagnostics, performedUnlock)
 
     companion object {
-        /** 凭据页已就绪,但系统以缺权限拒绝了按键(一个键都没进锁屏);不留占位,下次照常试。 */
+        /** Credentials页Ready,但系统以缺PermissionsRefuse了Press key(一个键都没进锁屏);不留占位,Down次照常试。 */
         const val KEYS_REFUSED = "key_inject_denied"
     }
 }

@@ -48,16 +48,16 @@ class DoubaoProtocolTest {
 
     @Test fun readsUncompressedAndGzipFullSnapshots() {
         for (zip in listOf(false, true)) {
-            assertEquals(DoubaoProtocol.Response("你好", false), DoubaoProtocol.response(asrResponse("""{"result":{"text":"你好"}}""", gzip = zip)))
+            assertEquals(DoubaoProtocol.Response("YouOK", false), DoubaoProtocol.response(asrResponse(" ""{"result":{"text":"YouOK"}}" "", gzip = zip)))
         }
-        assertEquals(DoubaoProtocol.Response("AB", false), DoubaoProtocol.response(asrResponse("""{"result":[{"text":"A"},{"text":"B"}]}""")))
+        assertEquals(DoubaoProtocol.Response("AB", false), DoubaoProtocol.response(asrResponse(" ""{"result":[{"text":"A"},{"text":"B"}]}" "")))
     }
 
     @Test fun finalBitAndNegativeSequenceBothFinalizeAndAckDoesNotEraseText() {
         for (flags in listOf(2, 3)) assertTrue(DoubaoProtocol.response(asrResponse(flags = flags, sequence = -4)).last)
         assertTrue(DoubaoProtocol.response(asrResponse(sequence = -4)).last)
         assertNull(DoubaoProtocol.response(asrResponse()).text)
-        assertEquals("", DoubaoProtocol.response(asrResponse("""{"result":{"text":""}}""")).text)
+        assertEquals(" ", DoubaoProtocol.response(asrResponse(" ""{"result":{"text":" "}}" "")).text)
         assertFalse(DoubaoProtocol.response(asrResponse(flags = 0)).last)
     }
 
@@ -69,11 +69,11 @@ class DoubaoProtocolTest {
         val error = assertThrows(DoubaoProtocol.ServiceError::class.java) { DoubaoProtocol.response(frame) }
         assertEquals(45000001L, error.code)
         assertFalse(error.message!!.contains(secret))
-        assertThrows(DoubaoProtocol.ServiceError::class.java) { DoubaoProtocol.response(asrResponse("""{"code":45000002,"message":"$secret"}""")) }
+        assertThrows(DoubaoProtocol.ServiceError::class.java) { DoubaoProtocol.response(asrResponse(" ""{"code":45000002,"message":"$secret"}" "")) }
     }
 
     @Test fun malformedAndOversizedPacketsAreRejected() {
-        val valid = asrResponse("""{"result":{"text":"ok"}}""")
+        val valid = asrResponse(" ""{"result":{"text":"ok"}}" "")
         for (length in 0 until valid.size) assertThrows(Exception::class.java) { DoubaoProtocol.response(valid.copyOf(length)) }
         for ((index, value) in listOf(0 to 0x21, 0 to 0x10, 1 to 0x81, 1 to 0x95, 2 to 0x12)) {
             val bad = valid.copyOf().apply { this[index] = value.toByte() }

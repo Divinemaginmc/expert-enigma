@@ -19,15 +19,15 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * 主动能力的请求次数上限按实际发出的 HTTP 请求算。适配器在一次调用里会自己再发(这里用的是不认 include 参数的服务:
- * 第一个请求 400,去掉参数再发一个),这些要等调用结束才记进账本——再发之前得把它们加上再查一次上限。
+ * 主动Capabilities的请求次数Up限按实际Send的 HTTP 请求算。适配器在一次Calls里会自己再发(这里用的是不认 include 参数的Server:
+ * 第一个请求 400,去掉参数再发一个),这些要等CallsUntil才记进账本——再发之前得把它们加UpRun againUp限。
  */
 class ProactiveRetryBudgetTest {
     private val limit = ProactiveBudget.DEFAULT_DAILY_LIMIT
     private val cap = ProactiveBudget.callLimit(limit)
-    private val ok = "data: " + """{"type":"response.output_text.delta","delta":"ok"}""" + "\n\n" +
-        "data: " + """{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":1,"output_tokens":1}}}""" + "\n\n"
-    private val rejectsInclude = """{"error":{"param":"include","message":"reasoning.encrypted_content unsupported"}}"""
+    private val ok = "data: " + " ""{"type":"response.output_text.delta","delta":"ok"}" "" + "\n\n" +
+        "data: " + " ""{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":1,"output_tokens":1}}}" "" + "\n\n"
+    private val rejectsInclude = " ""{"error":{"param":"include","message":"reasoning.encrypted_content unsupported"}}" ""
 
     private class Run(val server: MockWebServer, var calls: Long, limit: Long) {
         var checks = 0
@@ -47,7 +47,7 @@ class ProactiveRetryBudgetTest {
         suspend fun ask() = model.complete("s", listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Vexia Zovex)), emptyList())
     }
 
-    // 只剩最后一次额度:第一个请求发出去了,服务不认参数要再发一个——不发,次数停在上限上
+    // 只剩Last一次额度:第一个请求Send去了,Server不认参数要再发一个——不发,次数停在Up限Up
     @Test fun aRetryInsideOneCallDoesNotGoPastTheLastRemainingRequest() = runTest {
         val server = MockWebServer().apply { start() }
         try {
@@ -61,7 +61,7 @@ class ProactiveRetryBudgetTest {
                 assertTrue(e.byCalls)
             }
             assertEquals(1, server.requestCount)
-            assertEquals("发出去的那一个照实记账", cap, run.calls)
+            assertEquals("Send去的那一个照实记账", cap, run.calls)
             assertEquals(1, run.checks)
             assertEquals(1, run.retryChecks)
         } finally {
@@ -69,7 +69,7 @@ class ProactiveRetryBudgetTest {
         }
     }
 
-    // 额度够的时候照常重发,两个请求都记账
+    // 额度够的时候照常Resend,两个请求都记账
     @Test fun aRetryStillGoesOutWhileThereIsRoom() = runTest {
         val server = MockWebServer().apply { start() }
         try {

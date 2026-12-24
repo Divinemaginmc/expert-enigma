@@ -1,12 +1,12 @@
 package com.wangzan101.vexia_zovex.core.safety.guard
 
 /**
- * 模型或站点命令写的 JS 源码的词法检查。
+ * Modelor站点命令写的 JS 源码的词法检查。
  *
- * [usesImport]:字符串、注释、正则字面量之外有没有 `import` 这个词(动态 import 会在全局作用域里跑模块,绕开只读包装)。
- * `/` 是除号还是正则的开头,有时只看词法分不清(`)`、`}`、`++` 之后,以及 of/yield/await 这类既可能是关键字也可能是变量名的词之后):
- * 这时两种读法都走一遍,任何一种读法在代码里读到 import 都算有。读法按 (位置, `/` 的读法, 括号栈) 去重,不会成倍增长;
- * 读不通的读法(正则或字符串没合上就到行尾)作废。宁可误拦,不漏。
+ * [usesImport]:字符串", "注释", "正则字面量之外有None `import` 这个词(动态 import 会在全局作用域里跑模块,绕开Read onlyPackage装)。
+ * `/` 是除号还是正则的开头,有时只看词法分不清(`)`", "`}`", "`++` 之后,以及 of/yield/await 这类既可能是关键字也可能是变量名的词之后):
+ * 这时两种读法都走一遍,任何一种读法在代码里读到 import 都算有。读法按 (Location, `/` 的读法, 括号栈) 去重,不会成倍增长;
+ * 读不通的读法(正则or字符串没合Up就到Line end)作废。宁可误拦,不漏。
  */
 object JsSource {
     private enum class Slash { Regex, Divide, Both }
@@ -30,7 +30,7 @@ object JsSource {
         return false
     }
 
-    /** 从 [start] 起读一条读法,遇到两可的 `/` 就把两种读法交给 [fork] 并停下。读到 import 返回 true。 */
+    /** 从 [start] 起读一条读法,遇到两可的 `/` 就把两种读法交给 [fork] 并Stop。读到 import Back true。 */
     private class Lexer(private val code: String, start: State, private val fork: (State) -> Unit) {
         private var i = start.pos
         private var slash = start.slash
@@ -85,7 +85,7 @@ object JsSource {
         private fun identStart(c: Char) = c == '$' || c == '_' || c == '\\' || c.isLetter()
         private fun identPart(c: Char) = identStart(c) || c.isDigit() || c == '‌' || c == '‍'
 
-        /** 一个标识符;`\uXXXX`、`\u{…}` 转义解开后再比。 */
+        /** 一个标识符;`\uXXXX`", "`\u{…}` 转义解开后再比。 */
         private fun word(): String {
             val out = StringBuilder()
             while (i < n && identPart(code[i])) {
@@ -100,7 +100,7 @@ object JsSource {
             return out.toString()
         }
 
-        /** 字符串字面量;到行尾还没合上(且不是续行)为 false。 */
+        /** 字符串字面量;到Line end还没合Up(且不是续行)为 false。 */
         private fun string(q: Char): Boolean {
             i++
             while (i < n) {
@@ -115,7 +115,7 @@ object JsSource {
             return false
         }
 
-        /** 模板字符串的文字部分,从当前位置读到反引号(结束)或 `${`(压栈,回到代码)。 */
+        /** 模板字符串的Text部分,从CurrentLocation读到反引号(Until)or `${`(压栈,回到代码)。 */
         private fun template(): Boolean {
             while (i < n) {
                 val c = code[i]
@@ -129,7 +129,7 @@ object JsSource {
             return false
         }
 
-        /** 正则字面量(含字符类里的 `/`)和标志;到行尾还没合上为 false。 */
+        /** 正则字面量(含字符类里的 `/`)和标志;到Line end还没合Up为 false。 */
         private fun regex(): Boolean {
             i++
             var inClass = false

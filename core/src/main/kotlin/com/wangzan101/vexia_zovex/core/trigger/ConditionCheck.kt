@@ -19,17 +19,17 @@ enum class ConditionNotify(val wire: String) {
     }
 }
 
-/** 一次有效检查之后:要不要执行动作、不执行的原因(时段账本里的机器码)、更新后的计划。 */
+/** 一次有效检查之后:要不要执行动作", "不执行的原因(时段账本里的机器码)", "Update后的计划。 */
 data class ConditionDecision(val fire: Boolean, val reason: String?, val next: TriggerDefinition)
 
 const val CONDITION_NOT_MET = "condition_not_met"
 const val CONDITION_UNCHANGED = "condition_unchanged"
 const val CONDITION_COOLDOWN = "cooldown"
 const val CONDITION_PLAN_EDITED = "plan_edited"
-/** 用户暂停了条件计划:正在跑的那次检查办完也不再派发动作。 */
+/** UserPause了条件计划:正在跑的那次检查办完也不再派发动作。 */
 const val CONDITION_PLAN_DISABLED = "plan_disabled"
 
-/** 编辑界面可能打开了很久，保留存储中的最新检查状态，除非用户修改了检查规则。 */
+/** Edit界面可能Open了很久，保留存储Medium的最New检查Status，除非User修Change了检查规则。 */
 internal fun TriggerDefinition.withConditionHistoryFrom(previous: TriggerDefinition): TriggerDefinition {
     val sameCondition = conditionGoal == previous.conditionGoal && notifyWhen == previous.notifyWhen &&
         cooldownMs == previous.cooldownMs && reminderText == previous.reminderText
@@ -43,12 +43,12 @@ internal fun TriggerDefinition.withConditionHistoryFrom(previous: TriggerDefinit
 }
 
 /**
- * 有效检查之后怎么办。想执行:满足,且每次满足都执行或上次不是满足。
- * 冷却从上次执行动作那次检查的计划时间([slotMs])算起,检查跑得快慢不影响;
- * 冷却期内想执行的这次跳过、不补跑:[TriggerDefinition.lastConditionMet] 不动,冷却结束后的检查满足照样执行;
- * 设备的真实时间回调到上次执行之前时算冷却已结束;
- * 计划时间早于上次执行(如「立即执行」之后才认领的晚到时段)仍算冷却期内,执行了也不把上次执行时间往回改。
- * 基准从没有过时记下这次看到的值;执行时换成这次的值(没给值时留着原来的)。基准时间用实际时间 [nowMs]。
+ * 有效检查之后怎么办。Think执行:满足,且每次满足都执行orUp次不是满足。
+ * 冷却从Up次执行动作那次检查的计划Time([slotMs])算起,检查跑得Fast慢不影响;
+ * Within cooldownThink执行的这次Skipped", "不补跑:[TriggerDefinition.lastConditionMet] 不动,冷却Until后的检查满足照样执行;
+ * Device的真实Time回调到Up次执行之前时算冷却已Until;
+ * 计划Time早于Up次执行(如「Run now」之后才认领的晚到时段)仍算Within cooldown,执行了也不把Up次执行Time往回Change。
+ * 基准从None过时Remember这次看到的Value;执行时Use成这次的Value(没给Value时留着原来的)。基准Time用实际Time [nowMs]。
  */
 fun TriggerDefinition.afterCheck(outcome: ConditionOutcome.Checked, nowMs: Long, slotMs: Long = nowMs): ConditionDecision {
     val want = outcome.met && (notifyWhen == ConditionNotify.EachTimeMet || lastConditionMet != true)
@@ -68,8 +68,8 @@ fun TriggerDefinition.afterCheck(outcome: ConditionOutcome.Checked, nowMs: Long,
 }
 
 /**
- * 动作没能启动:当作这次没有执行,下次满足再试。检查前已有基准时退回它;检查前没有基准时留着这次记下的
- * (仍是「第一次检查到的值」)。这次检查看到的值([TriggerDefinition.lastValue])留着。
+ * 动作没能启动:当作这次None执行,Down次满足再试。检查前已有基准时退回它;检查前None基准时留着这次Remember的
+ * (仍是「第一次检查到的Value」)。这次检View到的Value([TriggerDefinition.lastValue])留着。
  */
 fun TriggerDefinition.revertFire(before: TriggerDefinition): TriggerDefinition =
     copy(lastConditionMet = false, lastFiredAtMs = before.lastFiredAtMs,
@@ -78,7 +78,7 @@ fun TriggerDefinition.revertFire(before: TriggerDefinition): TriggerDefinition =
 
 private val CHECK_TIME: DateTimeFormatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME
 
-/** 条件检查运行的目标:条件原文、比较基准、只输出 JSON 的要求。没有条件时为 null。 */
+/** 条件检查运行的目标:条件原文", "比较基准", "只Output JSON 的要求。None条件时为 null。 */
 fun TriggerDefinition.conditionCheckGoal(zone: ZoneId): String? {
     val condition = conditionGoal ?: return null
     val baseline = baselineValue

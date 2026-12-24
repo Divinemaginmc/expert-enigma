@@ -10,7 +10,7 @@ import com.wangzan101.vexia_zovex.settings.RoleChoices
 import com.wangzan101.vexia_zovex.settings.effectiveRoles
 
 /**
- * 用量面板「当前模型」区要显示的内容:主模型的显示名,和它相关的服务商(余额按服务商查)。
+ * 用量面板「the current model」区要Show的Content:Main model的Show名,和它相关的Providers(余额By provider查)。
  */
 data class CurrentModelAllowance(
     val modelLabel: String,
@@ -18,10 +18,10 @@ data class CurrentModelAllowance(
 )
 
 /**
- * 主模型是具体模型时显示它的模型标识（和设置里模型行的口径一致，见 [com.wangzan101.vexia_zovex.settings.ui.models.ModelsCopy.modelLine]；
- * `ProviderConfig.name` 在 `use()` 建的配置里就是服务商名，不能当模型名用），余额只查它服务商一家;
- * 是模型组时显示组名,余额按启用成员的服务商去重显示。没选主模型、引用的配置或服务商
- * 已不在(删了 Key、prune 了配置)时返回 null,面板不显示这个区。
+ * Main model是具体Model时Show它的Model标识（和Settings里Model行的口径一致，见 [com.wangzan101.vexia_zovex.settings.ui.models.ModelsCopy.modelLine]；
+ * `ProviderConfig.name` 在 `use()` 建的Configuring里就是Providers名，不能当Model name用），余额只查它Providers一家;
+ * 是Model groups时Show组名,余额按启用Members的Providers去重Show。没Choose main model", "Quoted的ConfiguringorProviders
+ * 已不在(删了 Key", "prune 了Configuring)时Back null,面板不Show这个区。
  */
 fun currentModelAllowance(
     roles: RoleChoices, configs: List<ProviderConfig>, groups: List<ModelGroup>, providers: List<Provider>,
@@ -43,9 +43,9 @@ fun currentModelAllowance(
 }
 
 /**
- * 本对话此刻的主模型:[mainOverride] 是对话自己存的选择(输入框上方的主模型入口),跟任务启动时
- * 走同一个解析入口(`ProviderStore.effectiveRoles`)——面板显示的模型必须和这个对话下一次任务
- * 真正用的一致;选择已失效(配置被删、组不可用)时由它退回全局主模型。
+ * 本Conversations此刻的Main model:[mainOverride] 是Conversations自己存的Choose(Input框Up方的Main model入口),跟任务启动时
+ * 走同一个解析入口(`ProviderStore.effectiveRoles`)——面板Show的Model必须和这个ConversationsDown一次任务
+ * 真正用的一致;Choose已失效(Configuring被删", "组Unavailable)时由它退回全局Main model。
  */
 fun currentModelAllowance(store: ProviderStore, mainOverride: ModelChoice? = null): CurrentModelAllowance? =
     currentModelAllowance(store.effectiveRoles(mainOverride), store.configs.value, store.groups.value, store.providers.value)

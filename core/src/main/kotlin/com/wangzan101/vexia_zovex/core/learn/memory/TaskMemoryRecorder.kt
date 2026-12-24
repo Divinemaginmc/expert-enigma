@@ -7,8 +7,8 @@ import com.wangzan101.vexia_zovex.core.run.record.RunEvent
 import com.wangzan101.vexia_zovex.core.tool.PACKAGE_NAME_RE
 
 /**
- * 把一次运行的事件压成跨会话摘要。纯函数、不请模型:[label] 把工具名换成界面的说法,[appLabel] 把包名换成 App 名。
- * 只读几次屏、没做任何动作的碎片任务不记([record] 返回 null)。App 存包名、网站存主机名,是稳定的事实,按它过滤与追溯。
+ * 把一次运行的事件压成跨会话摘要。纯函数", "不请Model:[label] 把Tools名Use成界面的Speak法,[appLabel] 把Package名Use成 App 名。
+ * Read only几次屏", "没做任何动作的碎片任务不记([record] Back null)。App 存Package名", "网站存主机名,是稳定的事实,按它过滤与追溯。
  */
 object TaskMemoryRecorder {
 
@@ -21,7 +21,7 @@ object TaskMemoryRecorder {
         appLabel: (String) -> String = { it },
     ): TaskMemory? {
         val acts = events.filterIsInstance<RunEvent.Activity>()
-        // 没做过任何动作(控制类动作已在记录时排除),或只是草草看了一眼:不记
+        // 没做过任何动作(控制类动作已在Records时排除),or只是草草看了一眼:不记
         if (acts.none { it.kind != "observe" } && acts.size < 2) return null
 
         val reads = events.filterIsInstance<RunEvent.Observed>().filter { it.kind == ObsKind.Read.wire && it.text.isNotBlank() }
@@ -31,8 +31,8 @@ object TaskMemoryRecorder {
         var lastObserve: String? = null
         for (a in acts.sortedBy { it.step }) {
             val what = listOfNotNull(label(a.label), where(a.target, appLabel), a.title?.takeIf(String::isNotBlank)).joinToString(" · ")
-            val tags = listOfNotNull("对外发出".takeIf { a.outward && !a.failed }, "没成功".takeIf { a.failed })
-            val line = "第 ${a.step} 步 $what" + if (tags.isEmpty()) "" else "(${tags.joinToString("、")})"
+            val tags = listOfNotNull("对外Send".takeIf { a.outward && !a.failed }, "Failed".takeIf { a.failed })
+            val line = "第 ${a.step} 步 $what" + if (tags.isEmpty()) " " else "(${tags.joinToString("", "")})"
             // 连着读同一处只记一行
             if (a.kind == "observe" && line == lastObserve) continue
             lastObserve = if (a.kind == "observe") line else null
@@ -42,7 +42,7 @@ object TaskMemoryRecorder {
 
         return TaskMemory(
             id = id,
-            // 照原样存(小应用页面值的标记留着,见 PageValues):按字搜时 TaskMemoryIndex 自己按原字比
+            // 照原样存(Mini apps页面Value的Mark留着,见 PageValues):按字搜时 TaskMemoryIndex 自己按原字比
             goal = goal.clip(GOAL_MAX),
             conclusion = conclusion(events).clip(CONCLUSION_MAX),
             apps = apps(events, acts),
@@ -53,34 +53,34 @@ object TaskMemoryRecorder {
     }
 
     /**
-     * 只要结局那个词(「办成」「完成」「失败」…),不带回答或理由的文字。回答里多半转述了别人写的东西的任务用它
-     * (读过通知的,见 [com.wangzan101.vexia_zovex.core.proactive.NoticeRuns]):摘要会被以后的任务搜到,那段字不留。
+     * 只要结局那个词(「办成」「Done」「Error」…),Don’t sendAnsweror理由的Text。Answer里多半转述了别人写的东西的任务用它
+     * (读过Notifications的,见 [com.wangzan101.vexia_zovex.core.proactive.NoticeRuns]):摘要会被以后的任务搜到,那段字不留。
      */
     fun outcome(events: List<RunEvent>): String = conclusion(events, text = false)
 
-    /** 一句话结论:先看交出回答后判的结局,没有再退回任务本身的结局。[text] 为 false 时只留结局那个词。 */
+    /** 一句话Conclusion:先看交出Answer后判的结局,None再退回任务本身的结局。[text] 为 false 时只留结局那个词。 */
     private fun conclusion(events: List<RunEvent>, text: Boolean = true): String {
         events.filterIsInstance<RunEvent.OutcomeJudged>().lastOrNull()?.let { j ->
             val word = when (j.outcome) {
                 "done" -> "办成"
                 "partial" -> "只办成一部分"
-                "not_possible" -> "没办成"
-                else -> ""
+                "not_possible" -> "Could not finish it"
+                else -> " "
             }
             return listOf(word, j.reason.takeIf { text }.orEmpty()).filter { it.isNotBlank() }.joinToString("：")
         }
         events.filterIsInstance<RunEvent.TaskEnded>().lastOrNull()?.let { e ->
             val word = when (e.outcome) {
-                "succeeded" -> "完成"
-                "unverified" -> "完成(未核实)"
-                "failed" -> "失败"
-                "cancelled" -> "已取消"
-                "error" -> "出错"
-                else -> ""
+                "succeeded" -> "Done"
+                "unverified" -> "Done(未核实)"
+                "failed" -> "Error"
+                "cancelled" -> "Cancelled"
+                "error" -> "Error"
+                else -> " "
             }
             return listOf(word, e.answerOrReason.takeIf { text }.orEmpty()).filter { it.isNotBlank() }.joinToString("：")
         }
-        return ""
+        return " "
     }
 
     private fun apps(events: List<RunEvent>, acts: List<RunEvent.Activity>): List<String> =
@@ -93,7 +93,7 @@ object TaskMemoryRecorder {
             events.filterIsInstance<RunEvent.Observed>().mapNotNull { it.place?.takeIf { p -> p.kind == PlaceKind.Site }?.name })
             .distinct().take(SITE_MAX)
 
-    /** 活动对象给人看的说法:「网站 域名」只留域名,包名换成 App 名,别的(网址、查询词)原样;空的为 null。 */
+    /** 活动对象给人看的Speak法:「网站 域名」只留域名,Package名Use成 App 名,别的(URL", "查询词)原样;空的为 null。 */
     private fun where(target: String?, appLabel: (String) -> String): String? = target?.let {
         when {
             it.isBlank() -> null
@@ -103,7 +103,7 @@ object TaskMemoryRecorder {
         }
     }
 
-    /** 运行记录里网页那一屏的对象写成「网站 <域名>」。 */
+    /** Run records里Web那一屏的对象写成「网站 <域名>」。 */
     private const val SITE_PREFIX = "网站 "
 
     private const val GOAL_MAX = 120

@@ -31,17 +31,17 @@ internal data class RawResponse(val status: Int, val retryAfter: String?, val bo
     }
 }
 
-/** 各适配器共用的 HTTP 执行(enqueue + 协程取消)与 Retry-After 解析。 */
+/** 各适配器共用的 HTTP 执行(enqueue + 协程Cancel)与 Retry-After 解析。 */
 internal object HttpSupport {
     suspend fun execute(http: OkHttpClient, req: Request): RawResponse =
         observe(req) { attempt -> executeRaw(http, req, attempt) }.also(::requireProxyAccepted)
 
-    /** HTTP 407 只会是途中的代理要账号密码(或拒了给的),不是服务商的回复。 */
+    /** HTTP 407 只会是途Medium的代理要AccountPassword(or拒了给的),不是Providers的Reply。 */
     private fun requireProxyAccepted(raw: RawResponse) {
         if (raw.status == 407) throw ModelError.Proxy(ProxyFailure.AuthFailed)
     }
 
-    /** 连接失败:走了代理且错在代理那一段的说成代理的问题,别的照旧算网络失败。 */
+    /** Connection failed:走了代理且错在代理那一段的Speak成代理的问题,别的照旧算网络Error。 */
     fun networkError(http: OkHttpClient, req: Request, e: IOException): ModelError =
         NetProxy.failure(http, req.url, e)?.let { ModelError.Proxy(it, e) } ?: ModelError.Network(e)
 
@@ -59,7 +59,7 @@ internal object HttpSupport {
         return response
     }
 
-    /** 记一次请求(推理请求计进 [ModelHttpAttempts]);有人在等进展([ModelProgress])时交回它,收到回复、正文每来一块字节也记。 */
+    /** 记一次请求(Reasoning请求计进 [ModelHttpAttempts]);有人在等进展([ModelProgress])时交回它,收到Reply", "正文每来一块字节也记。 */
     private suspend fun countAttempt(req: Request): ModelProgress? {
         if (req.tag(InferenceRequest::class.java) != null) {
             currentCoroutineContext()[ModelHttpAttempts]?.start()
@@ -68,8 +68,8 @@ internal object HttpSupport {
     }
 
     /**
-     * 回复正文每读到一块字节记一次进展([ModelProgress]):不分流的正文、流里的一行慢慢来时也算在动
-     * (OkHttp 的读超时是按每次读算的,字节一直在来就一直等,这边也得一样)。进展计数各次调用各有一份、可以跨线程记;没人等进展原样返回。
+     * Reply正文每读到一块字节记一次进展([ModelProgress]):不分流的正文", "流里的一行慢慢来时也算在动
+     * (OkHttp 的读超时是按每次读算的,字节一直在来就一直等,这边也得一样)。进展计数各次Calls各有一份", "可以跨线程记;没人等进展原样Back。
      */
     private fun ResponseBody.counted(progress: ModelProgress?): ResponseBody {
         if (progress == null) return this
@@ -111,13 +111,13 @@ internal object HttpSupport {
     }
 
     /**
-     * SSE 按事件交付；取消协程会同时取消 HTTP 请求。[onEvent] 返回 true 表示协议层已到
-     * 终态(如 OpenAI 的 [DONE]、Anthropic 的 message_stop),读循环就此收尾并关闭连接——
-     * 有的服务器发完终态后并不主动关流(经隧道时生成完却静默挂到读超时),
-     * 此时不能干等 EOF。调用者仍按各自协议判断有没有正常收尾,没收尾算 [ModelError.StreamCut]。
-     * 一个事件都没有、又不是事件流格式的成功响应(比如地址指到了网页)算 [ModelError.BadResponse](配置问题,不重试);
-     * 成功响应却没有正文算流里的问题([ModelError.BadResponse.inStream],和 [ModelError.StreamCut] 一样重试)。
-     * 读超时在这里按数据计:只有保活行(注释、空行、event / id / retry、数据为空白的事件)时最多再等一个读超时,
+     * SSE 按事件交付；Cancel协程会同时Cancel HTTP 请求。[onEvent] Back true 表示协议层已到
+     * 终态(如 OpenAI 的 [DONE]", "Anthropic 的 message_stop),读循环就此收尾并Turn offConnection——
+     * 有的Server器发完终态后并不主动关流(经隧道时Generate完却静默挂到读超时),
+     * 此时不能干等 EOF。Calls者仍按各自协议判断有NoneWorks收尾,没收尾算 [ModelError.StreamCut]。
+     * 一个事件都None", "又不是事件流Format的OK响应(比如Address指到了Web)算 [ModelError.BadResponse](Configuring问题,不Retry);
+     * OK响应却None正文算流里的问题([ModelError.BadResponse.inStream],和 [ModelError.StreamCut] 一样Retry)。
+     * 读超时在这里按Data计:只有保活行(注释", "空行", "event / id / retry", "Data为空白的事件)时最多再等一个读超时,
      * 见 [SseStallWatch]。
      */
     suspend fun stream(http: OkHttpClient, req: Request, onEvent: (String) -> Boolean): RawResponse =
@@ -147,12 +147,12 @@ internal object HttpSupport {
                                 if (cont.isActive) cont.resume(RawResponse(it.code, it.header("retry-after"), it.body?.counted(progress)?.string().orEmpty()))
                                 return
                             }
-                            val source = it.body?.counted(progress)?.source() ?: throw ModelError.BadResponse("流式响应没有内容", inStream = true)
+                            val source = it.body?.counted(progress)?.source() ?: throw ModelError.BadResponse("流式响应NoneContent", inStream = true)
                             val framer = SseFramer()
-                            // 套接字的读超时只看字节;网关在等上游时发 SSE 注释或空 data 事件保活,字节不断它就不触发
+                            // 套接字的读超时只看字节;网关在等Up游时发 SSE 注释or空 data 事件保活,字节不断它就不触发
                             val stall = SseStallWatch(http.readTimeoutMillis.toLong())
                             var events = 0
-                            /** 派发一个事件;返回 true 表示协议层已到终态(如 [DONE]),读循环就此收尾,不再等连接关闭。 */
+                            /** 派发一个事件;Back true 表示协议层已到终态(如 [DONE]),读循环就此收尾,不再等ConnectionTurn off。 */
                             fun dispatch(event: String?): Boolean {
                                 if (event == null) return false
                                 events++
@@ -161,15 +161,15 @@ internal object HttpSupport {
                             }
                             while (cont.isActive) {
                                 val line = source.readUtf8Line() ?: break
-                                // 只有带内容的 data 行算数据;空白 data 事件是保活,和注释行一样只用来对照停顿
+                                // 只有带Content的 data 行算Data;空白 data 事件是保活,和注释行一样只用来对照停顿
                                 if (SseFramer.carriesData(line)) stall.onData() else stall.stalled()?.let { throw it }
                                 if (dispatch(framer.feed(line))) break
                             }
                             if (cont.isActive) {
                                 dispatch(framer.flush())
                                 val eventStream = it.header("Content-Type")?.contains("event-stream", ignoreCase = true) == true
-                                if (events == 0 && !eventStream) throw ModelError.BadResponse("返回的不是流式内容(Content-Type: ${it.header("Content-Type").orEmpty()})")
-                                cont.resume(RawResponse(it.code, it.header("retry-after"), ""))
+                                if (events == 0 && !eventStream) throw ModelError.BadResponse("Back的不是流式Content(Content-Type: ${it.header("Content-Type").orEmpty()})")
+                                cont.resume(RawResponse(it.code, it.header("retry-after"), " "))
                             }
                         } catch (e: Exception) {
                             if (cont.isActive) cont.resumeWithException(if (e is IOException) ModelError.Network(e) else e)
@@ -180,7 +180,7 @@ internal object HttpSupport {
         }
     }
 
-    private val RETRY_AFTER_BODY = Regex("""(?:try again in|retry after|wait|retry in)\s+(\d+(?:\.\d+)?)\s*(?:s|sec|second)""", RegexOption.IGNORE_CASE)
+    private val RETRY_AFTER_BODY = Regex(" ""(?:try again in|retry after|wait|retry in)\s+(\d+(?:\.\d+)?)\s*(?:s|sec|second)" "", RegexOption.IGNORE_CASE)
 
     fun retryAfterMs(header: String?, body: String? = null): Long? {
         header?.trim()?.toDoubleOrNull()?.let { return (it * 1000).toLong() }

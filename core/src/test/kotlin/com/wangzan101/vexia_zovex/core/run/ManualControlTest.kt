@@ -40,7 +40,7 @@ class ManualControlTest {
         runCurrent()
         assertTrue(control.begin())
         control.end()
-        // 别处的读屏也不能使接管之前准备的动作重新有效。
+        // 别处的Reading the screen也不能使接管之前准备的动作重New有效。
         control.automatic(observation = true) {}
         proceed.complete(Unit)
         assertTrue(plan.await() is ManualControl.Interrupted)
@@ -127,7 +127,7 @@ class ManualControlTest {
             }
             assertTrue(runCatching { control.automatic(observer = parentObservation) {} }.exceptionOrNull() is ManualControl.Interrupted)
         }
-        // 子任务的观察不能替父任务清除读屏要求；父任务的新计划也需自行读屏。
+        // 子任务的观察不能替父任务ClearReading the screen要求；父任务的New计划也需自行Reading the screen。
         control.plan(parent) {
             assertTrue(runCatching { control.automatic(observer = parentObservation) {} }.exceptionOrNull() is ManualControl.Interrupted)
             control.automatic(observation = true, observer = parentObservation) {}
@@ -214,7 +214,7 @@ class ManualControlTest {
         control.end()
     }
 
-    /** 小窗在排队等接管时收起:这次申请作废,控制权留在自动这边,任务的动作照常进行。 */
+    /** Small窗在Queue等接管时Collapse:这次申请作废,控制权留在Automatic这边,任务的动作照常进行。 */
     @Test fun aCancelledQueuedRequestNeverTakesControl() = runTest {
         val control = ManualControl()
         val finish = CompletableDeferred<Unit>()
@@ -232,7 +232,7 @@ class ManualControlTest {
         assertNull(control.currentSession)
     }
 
-    /** 交还只交还自己这次取得的控制权;旧申请的触点也不会送进后来的接管。 */
+    /** Hand back只Hand back自己这次取得的控制权;旧申请的触点也不会送进后来的接管。 */
     @Test fun onlyTheSessionHoldingControlCanUseOrReturnIt() = runTest {
         val control = ManualControl()
         val old = ManualControl.Session()

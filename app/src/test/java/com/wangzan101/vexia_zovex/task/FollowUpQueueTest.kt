@@ -15,9 +15,9 @@ class FollowUpQueueTest {
         q.add(item("a1"))
         q.add(item("a2"))
         q.add(item("b1", "b"))
-        // 每个对话只取最早的一条
+        // 每个Conversations只取最早的一条
         assertEquals(listOf("a1", "b1"), q.claimNext({ true }).map { it.id })
-        // 取走的第一条还留在 changes 里(claimed),不会再被取;第二条继续排着
+        // 取走的第一条还留在 changes 里(claimed),不会再被取;第二条Resume排着
         assertEquals(listOf("a2"), q.claimNext({ true }, "c").map { it.id })
         assertEquals(emptyList<QueuedFollowUp>(), q.claimNext({ true }, "c"))
         assertEquals(listOf("a1", "a2", "b1"), q.changes.value.map { it.id })
@@ -50,8 +50,8 @@ class FollowUpQueueTest {
         val q = FollowUpQueue()
         q.add(item("a1", text = "旧"))
         q.claimNext({ true })
-        q.add(item("a1", text = "新"))
-        assertEquals(listOf("新"), q.changes.value.map { it.text })
+        q.add(item("a1", text = "New"))
+        assertEquals(listOf("New"), q.changes.value.map { it.text })
         assertEquals(listOf("a1"), q.claimNext({ true }).map { it.id })
     }
 

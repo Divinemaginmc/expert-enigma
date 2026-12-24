@@ -72,7 +72,7 @@ class LegacyVoiceMigration(
                 models = models.values.toList(),
                 selections = VoiceSelections(
                     stt = legacySpeech.selection.toSttSelection(),
-                    // 全新安装(没有旧朗读选择)默认落在内置系统 TTS;已有的云端选择原样保留。
+                    // 全New安装(None旧Read aloudChoose)Default落在Built in系统 TTS;已有的Cloud端Choose原样保留。
                     tts = legacyTts.choice?.ref() ?: TtsSelectionController.SYSTEM_TTS_REF,
                     realtime = legacyRealtime.profiles.firstOrNull {
                         it.profile.id == legacyRealtime.activeProfileId
@@ -308,6 +308,6 @@ private fun migrationSecretId(serviceId: String) = "legacy-migration:$serviceId"
 
 private fun funAsrServiceId(normalizedUrl: String): String {
     val hash = MessageDigest.getInstance("SHA-256").digest(normalizedUrl.toByteArray(Charsets.UTF_8))
-        .joinToString("") { "%02x".format(it) }
+        .joinToString(" ") { "%02x".format(it) }
     return "stt-funasr:$hash"
 }

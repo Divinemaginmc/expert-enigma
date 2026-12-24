@@ -14,8 +14,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * sherpa-onnx 离线识别器(`OfflineRecognizer`,随 APK 的 AAR,只带 arm64-v8a)。
- * 清单里的 `family` 决定配哪种模型配置,文件按 `role` 填进配置;再接一种 sherpa-onnx 已支持的模型,
+ * sherpa-onnx 离线Speech input器(`OfflineRecognizer`,随 APK 的 AAR,只带 arm64-v8a)。
+ * 清单里的 `family` 决定配哪种ModelConfiguring,Files按 `role` 填进Configuring;再接一种 sherpa-onnx Supported的Model,
  * 在 [FAMILIES] 和 [modelConfig] 里各加一个分支。
  */
 class SherpaOnnxBackend : OnDeviceSttBackend {
@@ -32,13 +32,13 @@ class SherpaOnnxBackend : OnDeviceSttBackend {
             throw OnDeviceSttException(OnDeviceSttException.Kind.Missing, "voice pack ${pack.entry.id} is missing ${it.name}")
         }
         val config = OfflineRecognizerConfig(featConfig = FeatureConfig(sampleRate = Wav.RATE, featureDim = 80), modelConfig = model)
-        // 原生侧拿不到模型时只返回空指针(require 抛 IllegalArgumentException),交给 OnDeviceEngines 记成文件损坏
+        // 原生侧拿不到Model时只Back空指针(require 抛 IllegalArgumentException),交给 OnDeviceEngines 记成Files损坏
         val bias = pack.entry.files.firstOrNull { it.vocabBias != null }
         val script = bias?.let { Script(File(pack.dir, it.name), it.vocabBias!!, pack.file("tokens")) }
         return Engine(OfflineRecognizer(assetManager = null, config = config), config, pack.entry.family, script)
     }
 
-    /** 一个加载好的识别器。解码和释放互斥:不会在解码途中释放原生对象。 */
+    /** 一个加载OKSpeech input器。解码和释放互斥:不会在解码途Medium释放原生对象。 */
     /** Where [CtcScript] limits this pack's model to one language's letters. */
     private class Script(val model: File, val offset: Long, val tokens: File)
 
@@ -66,7 +66,7 @@ class SherpaOnnxBackend : OnDeviceSttBackend {
                 recognizer = OfflineRecognizer(assetManager = null, config = config)
             }
             val current = recognizer ?: throw OnDeviceSttException(OnDeviceSttException.Kind.Missing, "recognizer released")
-            // SenseVoice 的语言只在识别器配置里(解码时读),换语言要改配置;空串是自动
+            // SenseVoice 的Language只在Speech input器Configuring里(解码时读),UseLanguage要ChangeConfiguring;空串是Automatic
             if (family == SENSE_VOICE && language != senseVoiceLanguage) {
                 current.setConfig(
                     config.copy(modelConfig = config.modelConfig.copy(senseVoice = config.modelConfig.senseVoice.copy(language = language))),
@@ -76,7 +76,7 @@ class SherpaOnnxBackend : OnDeviceSttBackend {
             val stream = current.createStream()
             try {
                 if (family == WHISPER) {
-                    // Whisper 每段单独指定语言,空串是自动;默认上限每秒音频 6 个 token,语速快时会截断,放宽到 25
+                    // Whisper 每段单独指定Language,空串是Automatic;DefaultUp限每秒Audio 6 个 token,SpeedFast时会截断,放宽到 25
                     stream.setOption("language", language)
                     stream.setOption("max_tokens_per_second", "25")
                 }
@@ -105,13 +105,13 @@ class SherpaOnnxBackend : OnDeviceSttBackend {
         private const val DOLPHIN = "dolphin"
         private val FAMILIES = setOf(SENSE_VOICE, WHISPER, DOLPHIN)
 
-        /** 按 family 把包里的文件(按 role)填进模型配置;语言先留空(自动),每次识别再指定。 */
+        /** 按 family 把Package里的Files(按 role)填进ModelConfiguring;Language先留空(Automatic),每次Speech input再指定。 */
         internal fun modelConfig(pack: InstalledVoicePack, options: EngineOptions): OfflineModelConfig {
             fun path(role: String) = pack.file(role).path
             val m = OfflineModelConfig(tokens = path("tokens"), numThreads = options.threads)
             when (pack.entry.family) {
-                SENSE_VOICE -> m.senseVoice = OfflineSenseVoiceModelConfig(model = path("model"), language = "")
-                WHISPER -> m.whisper = OfflineWhisperModelConfig(encoder = path("encoder"), decoder = path("decoder"), language = "", task = "transcribe")
+                SENSE_VOICE -> m.senseVoice = OfflineSenseVoiceModelConfig(model = path("model"), language = " ")
+                WHISPER -> m.whisper = OfflineWhisperModelConfig(encoder = path("encoder"), decoder = path("decoder"), language = " ", task = "transcribe")
                 DOLPHIN -> m.dolphin = OfflineDolphinModelConfig(model = path("model"))
                 else -> throw OnDeviceSttException(OnDeviceSttException.Kind.Unsupported, "sherpa-onnx family ${pack.entry.family}")
             }

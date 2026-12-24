@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.rules.ExternalResource
 import com.wangzan101.vexia_zovex.settings.ui.models.edit
 
-/** 在展开的设备上验证真实侧栏入口、页面布局、系统返回和聊天草稿。 */
+/** 在Expand的DeviceUpVerify真实Sidebar入口", "页面布局", "系统Back和Chat草稿。 */
 class SidebarDestinationsDeviceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
@@ -58,19 +58,19 @@ class SidebarDestinationsDeviceTest {
         compose.onNodeWithTag("composer-field").performTextReplacement("保留这段折叠屏草稿")
         open(R.string.drawer_browser)
         compose.onNodeWithTag("browser-search").assertIsDisplayed()
-        // 旋转到窄窗口后只显示功能页，回到宽窗口时恢复侧栏且仍停留在浏览器。
+        // 旋转到窄窗口后只Show功能页，回到宽窗口时RestoreSidebar且仍停留在Browser。
         compose.runOnUiThread { compose.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("permanent-navigation")).fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithTag("browser-search").assertIsDisplayed()
         compose.runOnUiThread { compose.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("permanent-navigation")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("browser-search").assertIsDisplayed()
-        // 首帧出现不代表新 Activity 已恢复；等系统返回回调恢复后再发送真实返回键。
+        // 首帧出现不代表New Activity 已Restore；等系统Back回调Restore后再Send真实Back键。
         compose.waitUntil(10_000) { compose.activity.lifecycle.currentState == androidx.lifecycle.Lifecycle.State.RESUMED }
         instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         compose.onNodeWithTag("composer-field").assertTextEquals("保留这段折叠屏草稿")
         compose.onNodeWithTag("permanent-navigation").assertIsDisplayed()
-        // 在功能页点新对话也必须回到右侧聊天，而不是只改隐藏的 ViewModel。
+        // 在功能页点New chat也必须回到Right侧Chat，而不是只ChangeHide的 ViewModel。
         open(R.string.drawer_browser)
         open(R.string.chat_new)
         compose.onNodeWithTag("composer-field").assertIsDisplayed()

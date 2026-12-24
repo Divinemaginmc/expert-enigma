@@ -124,7 +124,7 @@ class TriggerEngineTest {
         assertTrue(store.claimDue(1_000).isEmpty())
     }
 
-    // #259:跑过(这里是失败了)的一次性计划,恢复会被拒;就算已经是打开的(旧版本恢复过),也不再排「马上响」的闹钟空转
+    // #259:跑过(这里是Error了)的一次性计划,Restore会被拒;就算已经是Open的(旧VersionsRestore过),也不再排「马Up响」的闹钟空转
     @Test fun oneShotThatAlreadyRanCannotBeResumedAndNeverArmsAnAlarm() {
         val store = MemoryTriggerStore()
         store.upsert(TriggerDefinition("once", "t", "do", 1_000))
@@ -132,7 +132,7 @@ class TriggerEngineTest {
         val armed = mutableListOf<Long?>()
         val sent = mutableListOf<String>()
         val engine = TriggerEngine(store, { armed += it }, idleRetryMs = 500) { t, _ -> sent += t.id }
-        // 还在跑时(窗口进行中)照常隔一会儿重查,等它结束
+        // 还在跑时(窗口Running)照常隔一会儿重查,等它Until
         store.upsert(store.get("once")!!.copy(enabled = true))
         engine.rearm(2_000)
         assertEquals(2_500L, armed.single())
@@ -146,7 +146,7 @@ class TriggerEngineTest {
         engine.fire(60_000)
         assertTrue(sent.isEmpty())
         assertEquals(listOf<Long?>(null), armed)
-        // 改了时间就是新的时段,照常排上、到点照常跑
+        // Change了Time就是New的时段,照常排Up", "到点照常跑
         store.upsert(store.get("once")!!.copy(nextAtMs = 120_000))
         engine.rearm(60_000)
         assertEquals(120_000L, armed.last())
@@ -261,7 +261,7 @@ class TriggerEngineTest {
             calendarTime = "09:00", calendarZone = "Asia/Shanghai", enabled = false,
         ).rescheduledTo(edited, emptyList())
         assertEquals("10:30", def.calendarTime)
-        // 只改时间:原来暂停的计划照旧暂停,要再跑得另外恢复
+        // 只ChangeTime:原来Pause的计划照旧Pause,要再跑得另外Restore
         assertFalse(def.enabled)
         val times = upcoming(def, edited, 3)
         assertEquals(edited, times[0])
@@ -286,7 +286,7 @@ class TriggerEngineTest {
         assertEquals(listOf(edited), sent)
     }
 
-    // 跑完被自动关掉的一次性计划:「改到明天再来一次」就是要再跑,改时间重新打开;改完的那一次照常执行
+    // 跑完被Automatic关掉的一次性计划:「Change到Tomorrow再来一次」就是要再跑,ChangeTimeOpen again;Change完的那一次照常执行
     @Test fun reschedulingAOneShotThatAlreadyRanTurnsItBackOn() {
         val first = Instant.parse("2099-11-03T02:30:00Z").toEpochMilli()
         val again = first + 86_400_000
@@ -295,7 +295,7 @@ class TriggerEngineTest {
         val sent = mutableListOf<Long>()
         val engine = TriggerEngine(store, {}, dispatch = { _, window -> sent += window.dueAtMs })
         engine.fire(first)
-        // 那一次没成(送达的一次性计划会被直接删掉,留下来的都是没成或结果不明的)
+        // 那一次没成(送达的一次性计划会被直接删掉,留Down来的都是没成or结果不明的)
         store.mark("once:$first", TriggerWindowState.Failed, "boom")
         assertEquals(false, store.get("once")!!.enabled)
 

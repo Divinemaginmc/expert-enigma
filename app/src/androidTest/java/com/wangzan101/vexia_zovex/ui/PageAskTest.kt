@@ -38,8 +38,8 @@ import com.wangzan101.vexia_zovex.chat.ui.ConversationRowContent
 import com.wangzan101.vexia_zovex.chat.ui.DrawerConversation
 
 /**
- * 浏览器页上「问 Vexia Zovex」那一块的几种样子:平时的输入条 → 干活中的半屏面板(光边、步骤、停止)→ 你在页面上动手后收成小卡片、
- * 顶上一条「继续」;Vexia Zovex 问你时面板自己打开。不跑任务,直接给状态。
+ * Browser页Up「问 Vexia Zovex」那一块的几种Look:平时的Input条 → 干活Medium的半屏面板(光边", "步骤", "Stop)→ You在页面Up动手后收成Small卡片", "
+ * 顶Up一条「Resume」;Vexia Zovex 问You时面板自己Open。不跑任务,直接给Status。
  */
 @RunWith(AndroidJUnit4::class)
 class PageAskTest {
@@ -51,8 +51,8 @@ class PageAskTest {
     private lateinit var chat: PageChat
     private val model = CapsuleModel()
 
-    private fun card(state: TaskState) = model.cardRunOf(CapsuleRun("run-1", "conv-1", state, goal = "挑一个评价最好的", onScreen = true))
-    private val thread = ChatThread(listOf(ThreadItem.User("u0", "挑一个评价最好的"), ThreadItem.Answer("a0", "好的，我先看一下这一页。")))
+    private fun card(state: TaskState) = model.cardRunOf(CapsuleRun("run-1", "conv-1", state, goal = "挑一个评价最OK", onScreen = true))
+    private val thread = ChatThread(listOf(ThreadItem.User("u0", "挑一个评价最OK"), ThreadItem.Answer("a0", "OK，我先看一Down这一页。")))
 
     private fun start() {
         compose.setContent {
@@ -60,7 +60,7 @@ class PageAskTest {
                 val scope = rememberCoroutineScope()
                 chat = remember { PageChat(ctx, UserBrowser.of(ctx), scope) }
                 Column(Modifier.fillMaxSize()) {
-                    Box(Modifier.weight(1f).fillMaxWidth()) { PageAskOverlay(chat, site = "shop.example.com", pageTitle = "降噪耳机搜索结果") }
+                    Box(Modifier.weight(1f).fillMaxWidth()) { PageAskOverlay(chat, site = "shop.example.com", pageTitle = "降噪耳机Search results") }
                     if (chat.mode == PageAskMode.Bar) PageAskBar(chat)
                 }
             }
@@ -73,19 +73,19 @@ class PageAskTest {
         compose.onNodeWithTag("page-ask-bar").assertIsDisplayed()
         compose.onNodeWithText(PageAskCopy.HINT).assertIsDisplayed()
 
-        // 用户问了:面板打开,Vexia Zovex 在干活,四周亮光边,输入框右边是停止键
+        // User问了:面板Open,Vexia Zovex Working,四周亮光边,Input框Right边是Stop键
         compose.runOnIdle {
-            chat.show("conv-1", card(TaskState.Running(2, "", reason = "正在点「加入购物车」")), thread)
+            chat.show("conv-1", card(TaskState.Running(2, " ", reason = "正在点「加入购物车」")), thread)
             chat.open = true
         }
         compose.onNodeWithTag("page-panel").assertIsDisplayed()
         compose.onNodeWithTag("page-glow").assertExists()
         compose.onNodeWithText(PageAskCopy.FROM_PAGE, substring = true).assertIsDisplayed()
         compose.onNodeWithTag("page-panel-open-chat").assertIsDisplayed()
-        compose.onNodeWithText("好的，我先看一下这一页。").assertIsDisplayed()
+        compose.onNodeWithText("OK，我先看一Down这一页。").assertIsDisplayed()
         compose.onNodeWithTag("capsule-stop").assertIsDisplayed()
 
-        // 你在页面上动手:收成小卡片,顶上一条「继续」,不再亮光边
+        // You在页面Up动手:收成Small卡片,顶Up一条「Resume」,不再亮光边
         compose.runOnIdle { chat.show("conv-1", card(TaskState.Held(TaskGate.paused(TaskGate.USER_ON_PAGE))), thread) }
         compose.onNodeWithTag("page-card").assertIsDisplayed()
         compose.onNodeWithTag("page-paused-banner").assertIsDisplayed()
@@ -94,7 +94,7 @@ class PageAskTest {
         compose.onNodeWithTag("page-panel").assertDoesNotExist()
         compose.runOnIdle { assertEquals(PageAskMode.Card, chat.mode) }
 
-        // 点卡片展开回面板
+        // 点卡片Expand回面板
         compose.onNodeWithTag("page-card").performClick()
         compose.onNodeWithTag("page-panel").assertIsDisplayed()
         compose.onNodeWithTag("page-panel-collapse").performClick()
@@ -104,27 +104,27 @@ class PageAskTest {
     @Test
     fun questionOpensThePanelAndEndedRunReturnsToTheBar() {
         start()
-        compose.runOnIdle { chat.show("conv-1", card(TaskState.Running(1, "")), thread) }
+        compose.runOnIdle { chat.show("conv-1", card(TaskState.Running(1, " ")), thread) }
         compose.onNodeWithTag("page-card").assertIsDisplayed()
-        compose.runOnIdle { chat.show("conv-1", card(TaskState.WaitingInput("要哪个颜色？", listOf("午夜黑", "云白"))), thread) }
+        compose.runOnIdle { chat.show("conv-1", card(TaskState.WaitingInput("要哪个颜色？", listOf("午夜黑", "Cloud白"))), thread) }
         compose.onNodeWithTag("page-panel").assertIsDisplayed()
         compose.onNodeWithText("午夜黑").assertIsDisplayed()
-        // 结束了、收起来:回到输入条
+        // Until了", "Collapse来:回到Input条
         compose.runOnIdle {
-            chat.show("conv-1", card(TaskState.Succeeded("加好了")), thread)
+            chat.show("conv-1", card(TaskState.Succeeded("加OK了")), thread)
             chat.open = false
         }
         compose.onNodeWithTag("page-ask-bar").assertIsDisplayed()
     }
 
-    /** 侧栏里从一页开始的对话:标题后面「网页」小标签,下面一行是网站;别的对话没有。 */
+    /** Sidebar里从一页From的Conversations:Title后面「Web」Small标签,Down面一行是网站;别的ConversationsNone。 */
     @Test
     fun drawerRowShowsTheWebTagAndSite() {
         compose.setContent {
             VexiaZovexTheme {
                 Column {
-                    ConversationRowContent(DrawerConversation("a", "挑一个降噪耳机", "", false, false, true, site = "shop.example.com"))
-                    ConversationRowContent(DrawerConversation("b", "明早的闹钟", "", false, false, true))
+                    ConversationRowContent(DrawerConversation("a", "挑一个降噪耳机", " ", false, false, true, site = "shop.example.com"))
+                    ConversationRowContent(DrawerConversation("b", "明早的闹钟", " ", false, false, true))
                 }
             }
         }

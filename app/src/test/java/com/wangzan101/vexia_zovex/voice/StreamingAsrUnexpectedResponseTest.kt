@@ -24,9 +24,9 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * 流式识别(百炼、自建 Fun-ASR、豆包)连到的不是对应的 WebSocket 服务时(#1118:把 HTTPS 的整段识别接口填进了流式协议),
- * 或连上后回的东西读不懂:都以一个 Failed 事件结束这次识别,不抛到任何线程上(不闪退)。
- * 握手被拒报服务拒绝和状态码,不说成网络不通。只连本机的 MockWebServer。
+ * 流式Speech input(百炼", "Self-hosted Fun-ASR", "豆Package)连到的不是对应的 WebSocket Server时(#1118:把 HTTPS 的整段Speech inputAPI type填进了流式协议),
+ * or连Up后回的东西读不懂:都以一个 Failed 事件Until这次Speech input,不抛到任何线程Up(不闪退)。
+ * 握手被拒报ServerRefuse和Status码,不Speak成网络不通。只连本机的 MockWebServer。
  */
 class StreamingAsrUnexpectedResponseTest {
     private class Capture : StreamingRecorder {
@@ -67,26 +67,26 @@ class StreamingAsrUnexpectedResponseTest {
         Capture(), { DoubaoTransport(client, url()).connect(DoubaoCredentials(apiKey = "test-only"), DoubaoProtocol.DURATION) }, scope,
     )
 
-    /** 这次识别交出的最后一个事件;等它之后再看有没有线程上漏出去的异常。 */
+    /** 这次Speech input交出的Last一个事件;等它之后再看有None线程Up漏出去的异常。 */
     private fun last(session: SpeechSession): SpeechEvent = runBlocking {
         val events = withTimeout(10_000) { session.events.toList() }
         Thread.sleep(300)
-        synchronized(uncaught) { assertTrue("漏到线程上的异常: $uncaught", uncaught.isEmpty()) }
+        synchronized(uncaught) { assertTrue("漏到线程Up的异常: $uncaught", uncaught.isEmpty()) }
         events.last()
     }
 
     private fun failure(session: SpeechSession): Exception {
         val event = last(session)
-        assertTrue("应以失败结束: $event", event is SpeechEvent.Failed)
+        assertTrue("应以ErrorUntil: $event", event is SpeechEvent.Failed)
         val why = (event as SpeechEvent.Failed).why
-        assertTrue("应是服务商的错误: $why", why is SpeechFailure.Provider)
+        assertTrue("应是Providers的错误: $why", why is SpeechFailure.Provider)
         return (why as SpeechFailure.Provider).error
     }
 
     @Test fun anHttpsEndpointThatRefusesTheUpgradeIsAServerRefusalForEveryStreamingProtocol() {
         for ((name, start) in listOf("bailian" to ::bailian, "funasr" to ::funAsr, "doubao" to ::doubao)) {
             for (status in listOf(200, 400, 404, 405)) {
-                server.enqueue(MockResponse().setResponseCode(status).setBody("""{"code":"InvalidParameter","output":{"text":"x"}}"""))
+                server.enqueue(MockResponse().setResponseCode(status).setBody(" ""{"code":"InvalidParameter","output":{"text":"x"}}" ""))
                 val error = failure(start())
                 assertTrue("$name $status: $error", error is ModelError.Server)
                 assertEquals("$name $status", status, (error as ModelError.Server).status)
@@ -96,8 +96,8 @@ class StreamingAsrUnexpectedResponseTest {
 
     @Test fun messagesThatAreNotTheExpectedShapeEndTheRecognitionWithAnError() {
         val replies = listOf(
-            "bailian" to "not json", "bailian" to "[1,2]", "bailian" to """{"header":{"event":"result-generated"},"payload":"oops"}""",
-            "funasr" to "not json", "funasr" to "[1,2]", "funasr" to """{"is_final":{"x":1}}""",
+            "bailian" to "not json", "bailian" to "[1,2]", "bailian" to " ""{"header":{"event":"result-generated"},"payload":"oops"}" "",
+            "funasr" to "not json", "funasr" to "[1,2]", "funasr" to " ""{"is_final":{"x":1}}" "",
         )
         for ((name, reply) in replies) {
             run {
@@ -109,7 +109,7 @@ class StreamingAsrUnexpectedResponseTest {
                 assertTrue("$name <$reply>: $error", error is ModelError.BadResponse)
             }
         }
-        // 豆包是二进制帧:随便几个字节、或者回了文字
+        // 豆Package是二进制帧:随便几个字节", "or者回了Text
         for (send in listOf<(WebSocket) -> Unit>({ it.send(ByteArray(12) { 7 }.toByteString()) }, { it.send("{}") })) {
             server.enqueue(MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) { send(webSocket) }

@@ -14,8 +14,8 @@ class WheelMathTest {
         assertEquals(2026, WheelMath.number("2026年"))
         assertEquals(40, WheelMath.number("４０"))
         assertEquals(3, WheelMath.number("第3周"))
-        assertNull(WheelMath.number("上午"))
-        assertNull(WheelMath.number(""))
+        assertNull(WheelMath.number("Up午"))
+        assertNull(WheelMath.number(" "))
         assertNull(WheelMath.number(null))
     }
 
@@ -29,37 +29,37 @@ class WheelMathTest {
         assertFalse(WheelMath.matches(null, "9"))
     }
 
-    /** 选中那一项的无障碍名字常带状态词或单位:「已选中，21」「Selected, 21」「21 (selected)」「21点」。 */
+    /** 选Medium那一项的None障碍Name常带Status词or单位:「已选Medium，21」「Selected, 21」「21 (selected)」「21点」。 */
     @Test fun valueIsFoundInsideLabelsWithStateWords() {
-        assertEquals(21, WheelMath.number("已选中，21"))
+        assertEquals(21, WheelMath.number("已选Medium，21"))
         assertEquals(21, WheelMath.number("Selected, 21"))
         assertEquals(21, WheelMath.number("21 (selected)"))
         assertEquals(21, WheelMath.number("21点"))
-        assertEquals(9, WheelMath.number("已选中，09"))
-        assertTrue(WheelMath.matches("已选中，21", "21"))
+        assertEquals(9, WheelMath.number("已选Medium，09"))
+        assertTrue(WheelMath.matches("已选Medium，21", "21"))
         assertTrue(WheelMath.matches("Selected, 21", "21"))
-        assertTrue(WheelMath.matches("已选中，07", "7"))
-        assertFalse(WheelMath.matches("已选中，21", "1"))
-        assertTrue(WheelMath.matches("已选中，下午", "下午"))
-        assertTrue(WheelMath.matches("下午 (selected)", "下午"))
-        assertFalse(WheelMath.matches("已选中，上午", "下午"))
-        // 报给模型的值只留值那一段
-        assertEquals("21", WheelMath.clean("已选中，21"))
+        assertTrue(WheelMath.matches("已选Medium，07", "7"))
+        assertFalse(WheelMath.matches("已选Medium，21", "1"))
+        assertTrue(WheelMath.matches("已选Medium，Down午", "Down午"))
+        assertTrue(WheelMath.matches("Down午 (selected)", "Down午"))
+        assertFalse(WheelMath.matches("已选Medium，Up午", "Down午"))
+        // 报给Model的Value只留Value那一段
+        assertEquals("21", WheelMath.clean("已选Medium，21"))
         assertEquals("21", WheelMath.clean("Selected, 21"))
         assertEquals("21", WheelMath.clean("21 (selected)"))
         assertEquals("21点", WheelMath.clean("21点"))
-        assertEquals("已选中，下午", WheelMath.clean("已选中，下午"))
+        assertEquals("已选Medium，Down午", WheelMath.clean("已选Medium，Down午"))
         assertEquals(null, WheelMath.clean(null))
     }
 
-    /** 真机上的时钟:24 小时的时、分两个滚轮都循环,选中项叫「已选中，21」,上下是 20、22。 */
+    /** 真机Up的时钟:24 hours的时", "分两个滚轮都循环,选Medium项叫「已选Medium，21」,UpDown是 20", "22。 */
     @Test fun stepsFromASelectedLabelWithStatePrefix() {
-        val near = listOf("20", "已选中，21", "22")
+        val near = listOf("20", "已选Medium，21", "22")
         // 看不出循环时按数差走(往回 14 格,循环的滚轮也到得了)
         assertEquals(-14, WheelMath.stepsTo(near, 1, "7"))
-        // 之前看出过 0–23 循环,或眼前就看得到 23 → 0:走近的一边,往前 10 格
+        // 之前看出过 0–23 循环,or眼前就看得到 23 → 0:走近的一边,往前 10 格
         assertEquals(10, WheelMath.stepsTo(near, 1, "7", knownModulus = 24))
-        assertEquals(10, WheelMath.stepsTo(listOf("18", "19", "20", "已选中，21", "22", "23", "0"), 3, "7"))
+        assertEquals(10, WheelMath.stepsTo(listOf("18", "19", "20", "已选Medium，21", "22", "23", "0"), 3, "7"))
         // 分:21 → 25 往前 4 格
         assertEquals(4, WheelMath.stepsTo(near, 1, "25"))
         assertEquals(1, WheelMath.stepsTo(listOf("Selected, 21", "22"), 0, "22"))
@@ -67,15 +67,15 @@ class WheelMathTest {
     }
 
     @Test fun selectedItemPrefersTheSelectedFlag() {
-        val items = listOf(WheelMath.Item("20", 100, 100), WheelMath.Item("已选中，21", 100, 180, selected = true), WheelMath.Item("22", 100, 260))
+        val items = listOf(WheelMath.Item("20", 100, 100), WheelMath.Item("已选Medium，21", 100, 180, selected = true), WheelMath.Item("22", 100, 260))
         assertEquals(1, WheelMath.selectedIndex(items, 260, 80))
-        // 没有标着选中的:中线上的
+        // None标着选Medium的:Medium线Up的
         assertEquals(2, WheelMath.selectedIndex(items.map { it.copy(selected = false) }, 260, 80))
     }
 
     /**
-     * 原版数字滚轮有时只报上下两格(39、41),中间那一格没报出来:不能拿离中线最近的邻居(39)当选中的,
-     * 那样停在 40 也读成 39。各项带着高度时只认盖住中线的;没有就按上下两项推出中间的。
+     * 原版数字滚轮有时只报UpDown两格(39", "41),Medium间那一格没报出来:不能拿离Medium线Recent的邻居(39)当选Medium的,
+     * 那样停在 40 也读成 39。各项带着High度时只认盖住Medium线的;None就按UpDown两项推出Medium间的。
      */
     @Test fun missingCenterItemIsNotReplacedByANeighbour() {
         val pair = listOf(WheelMath.Item("39", 100, 100, height = 120), WheelMath.Item("41", 100, 340, height = 120))
@@ -94,25 +94,25 @@ class WheelMathTest {
         assertEquals("09点", WheelMath.between("08点", "10点"))
         assertEquals(null, WheelMath.between("39", "40"))
         assertEquals(null, WheelMath.between("5", "30"))
-        assertEquals(null, WheelMath.between("上午", "下午"))
+        assertEquals(null, WheelMath.between("Up午", "Down午"))
     }
 
     @Test fun columnDropsTitlesAndButtonsAroundTheWheel() {
         val items = listOf(
-            WheelMath.Item("小时", 100, 20),
+            WheelMath.Item("Small时", 100, 20),
             WheelMath.Item("20", 100, 300), WheelMath.Item("21", 100, 380), WheelMath.Item("22", 100, 460),
-            WheelMath.Item("确定", 100, 900),
+            WheelMath.Item("Confirm", 100, 900),
         )
         assertEquals(listOf("20", "21", "22"), WheelMath.column(items, 2).map { it.text })
         assertEquals(items.take(2), WheelMath.column(items.take(2), 1))
     }
 
     @Test fun matchingTextIsWholeOrAffix() {
-        assertTrue(WheelMath.matches("北京市", "北京"))
+        assertTrue(WheelMath.matches("Beijing市", "Beijing"))
         assertTrue(WheelMath.matches("PM", "pm"))
-        assertTrue(WheelMath.matches("下午", "下午"))
-        assertFalse(WheelMath.matches("上午", "下午"))
-        assertFalse(WheelMath.matches("南京", "北京市"))
+        assertTrue(WheelMath.matches("Down午", "Down午"))
+        assertFalse(WheelMath.matches("Up午", "Down午"))
+        assertFalse(WheelMath.matches("南京", "Beijing市"))
     }
 
     @Test fun wrapLengthFromVisibleItems() {
@@ -120,7 +120,7 @@ class WheelMathTest {
         assertEquals(24, WheelMath.modulus(listOf("22", "23", "0", "1")))
         assertEquals(12, WheelMath.modulus(listOf("11", "12", "1", "2")))
         assertNull(WheelMath.modulus(listOf("07", "08", "09")))
-        assertNull(WheelMath.modulus(listOf("上午", "下午")))
+        assertNull(WheelMath.modulus(listOf("Up午", "Down午")))
         assertNull(WheelMath.modulus(listOf("5")))
     }
 
@@ -136,7 +136,7 @@ class WheelMathTest {
     @Test fun movedAcrossTheWrapIsOneStep() {
         assertEquals(1, WheelMath.moved("59", "00", 60))
         assertEquals(-59, WheelMath.moved("59", "00", null))
-        assertNull(WheelMath.moved("上午", "下午", null))
+        assertNull(WheelMath.moved("Up午", "Down午", null))
     }
 
     @Test fun itemHeightIsTheMedianGap() {
@@ -148,22 +148,22 @@ class WheelMathTest {
 
     @Test fun selectedIsTheItemOnTheCenterLine() {
         assertEquals(2, WheelMath.selected(listOf(100, 200, 300, 400, 500), 310, 100))
-        // 没有正对中线的(整个滚轮在别处)
+        // None正对Medium线的(整个滚轮在别处)
         assertEquals(-1, WheelMath.selected(listOf(100, 200), 900, 100))
         assertEquals(-1, WheelMath.selected(emptyList(), 0, null))
     }
 
     @Test fun stepsToVisibleTargetFollowsPosition() {
-        val visible = listOf("上午", "下午")
-        assertEquals(1, WheelMath.stepsTo(visible, 0, "下午"))
-        assertEquals(-1, WheelMath.stepsTo(visible, 1, "上午"))
-        // 数字:目标在眼前按位置,不在按数差(循环看得出来就走近的一边)
+        val visible = listOf("Up午", "Down午")
+        assertEquals(1, WheelMath.stepsTo(visible, 0, "Down午"))
+        assertEquals(-1, WheelMath.stepsTo(visible, 1, "Up午"))
+        // 数字:目标在眼前按Location,不在按数差(循环看得出来就走近的一边)
         assertEquals(2, WheelMath.stepsTo(listOf("07", "08", "09", "10", "11"), 2, "11"))
         assertEquals(31, WheelMath.stepsTo(listOf("07", "08", "09", "10", "11"), 2, "40"))
         assertEquals(-19, WheelMath.stepsTo(listOf("58", "59", "00", "01", "02"), 2, "41"))
         assertEquals(-31, WheelMath.stepsTo(listOf("07", "08", "09", "10", "11"), 2, "40", increasingForward = false))
-        // 文字列表、目标不在眼前:不知道
-        assertNull(WheelMath.stepsTo(listOf("北京", "天津", "上海"), 1, "广州"))
+        // Text列表", "目标不在眼前:不知道
+        assertNull(WheelMath.stepsTo(listOf("Beijing", "天津", "Up海"), 1, "广州"))
         assertNull(WheelMath.stepsTo(listOf("07"), 5, "9"))
     }
 
@@ -185,23 +185,23 @@ class WheelMathTest {
     @Test fun wheelShapeIsShortCenteredEvenlySpacedValues() {
         fun items(vararg t: String, x: Int = 500, gap: Int = 100) = t.mapIndexed { i, s -> WheelMath.Item(s, x, 200 + i * gap) }
         assertTrue(WheelMath.looksLikeWheel(items("08", "09", "10", "11", "12"), 400, 600))
-        assertTrue(WheelMath.looksLikeWheel(items("上午", "下午", "晚上"), 400, 600))
-        // 靠左排的设置项、太长的文字、重复的、太少的、间距乱的都不算
-        assertFalse(WheelMath.looksLikeWheel(items("Wi-Fi", "蓝牙", "显示", x = 120), 0, 1000))
-        assertFalse(WheelMath.looksLikeWheel(items("今天下午三点开会别忘了", "好的", "收到"), 400, 600))
+        assertTrue(WheelMath.looksLikeWheel(items("Up午", "Down午", "晚Up"), 400, 600))
+        // 靠Left排的Settings项", "太长的Text", "重复的", "太少的", "间距乱的都不算
+        assertFalse(WheelMath.looksLikeWheel(items("Wi-Fi", "蓝牙", "Show", x = 120), 0, 1000))
+        assertFalse(WheelMath.looksLikeWheel(items("TodayDown午三点开会别忘了", "OK", "收到"), 400, 600))
         assertFalse(WheelMath.looksLikeWheel(items("1", "1", "1"), 400, 600))
         assertFalse(WheelMath.looksLikeWheel(items("1", "2"), 400, 600))
         assertFalse(WheelMath.looksLikeWheel(listOf(WheelMath.Item("1", 500, 100), WheelMath.Item("2", 500, 200), WheelMath.Item("3", 500, 500)), 400, 600))
     }
 
-    /** 真机上抓到的:锁住的滚轮输入框写成了 40,上下还是 59 和 01,滚轮其实没动。 */
+    /** 真机Up抓到的:锁住的滚轮Input框写成了 40,UpDown还是 59 和 01,滚轮其实没动。 */
     @Test fun typedTextCountsOnlyWhenTheNeighboursFollow() {
         val before = listOf("59", "00", "01")
         assertEquals(false, WheelMath.adopted(before, 1, listOf("59", "40", "01"), 1))
         assertEquals(true, WheelMath.adopted(before, 1, listOf("39", "40", "41"), 1))
-        // 没写进去、或看不到邻居:不在这里下结论
+        // 没写进去", "or看不到邻居:不在这里DownConclusion
         assertEquals(true, WheelMath.adopted(before, 1, before, 1))
         assertEquals(true, WheelMath.adopted(listOf("00"), 0, listOf("40"), 0))
-        assertEquals(false, WheelMath.adopted(listOf("上海", "北京", "广州"), 1, listOf("上海", "深圳", "广州"), 1))
+        assertEquals(false, WheelMath.adopted(listOf("Up海", "Beijing", "广州"), 1, listOf("Up海", "深圳", "广州"), 1))
     }
 }

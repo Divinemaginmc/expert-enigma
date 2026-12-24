@@ -4,11 +4,11 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * 16 位小端 PCM 和 WAV 的小工具,全仓库只此一份:声音模型(TTS)、通话引擎、语音识别、录音和系统声音采集共用。
- * WAV 一律写标准 44 字节头(PCM 格式 1、16 位);读的时候按块找 `fmt ` 和 `data`,前面有别的块也能读。
+ * 16 位Small端 PCM 和 WAV 的SmallTools,全仓库只此一份:Voice model(TTS)", "通话引擎", "VoiceSpeech input", "录音和系统Sound采集共用。
+ * WAV 一律写Standard 44 字节头(PCM Format 1", "16 位);读的时候按块找 `fmt ` 和 `data`,前面有别的块也能读。
  */
 object Pcm16 {
-    /** 标准 WAV 头的长度。 */
+    /** Standard WAV 头的长度。 */
     const val WAV_HEADER = 44
 
     fun toBytes(samples: ShortArray, count: Int = samples.size): ByteArray {
@@ -41,8 +41,8 @@ object Pcm16 {
     }
 
     /**
-     * 流式把 16 kHz 升到 24 kHz:每两个输入采样出三个,整数线性插值,跨块接着上一块的尾巴。
-     * 和 [resample] 算法不同(整数取整、有状态),给实时通话边收边转用。
+     * 流式把 16 kHz 升到 24 kHz:每两个Input采样出三个,整数线性插Value,跨块接着Up一块的尾巴。
+     * 和 [resample] 算法不同(整数取整", "有Status),给Live call边收边转用。
      */
     class Upsampler16To24 {
         private var previous = 0
@@ -82,8 +82,8 @@ object Pcm16 {
     }
 
     /**
-     * 前 [count] 个采样的均方根,除以 [fullScale] 后落在 0..1(超出按 1)。[fullScale] 默认是 16 位满刻度;
-     * 界面上的音量条各自用更小的刻度(说话声通常远到不了满刻度),刻度由调用方定。
+     * 前 [count] 个采样的均方根,除以 [fullScale] 后落在 0..1(超出按 1)。[fullScale] Default是 16 位满刻度;
+     * 界面Up的音量条各自用更Small的刻度(Talk声通常远到不了满刻度),刻度由Calls方定。
      */
     fun level(samples: ShortArray, count: Int = samples.size, fullScale: Double = FULL_SCALE): Float {
         if (count <= 0) return 0f
@@ -92,7 +92,7 @@ object Pcm16 {
         return (kotlin.math.sqrt(sum / count) / fullScale).coerceIn(0.0, 1.0).toFloat()
     }
 
-    /** 同 [level],输入是前 [byteCount] 字节的小端 PCM。 */
+    /** 同 [level],Input是前 [byteCount] 字节的Small端 PCM。 */
     fun level(pcm: ByteArray, byteCount: Int, fullScale: Double = FULL_SCALE): Float {
         val samples = byteCount / 2
         if (samples <= 0) return 0f
@@ -107,7 +107,7 @@ object Pcm16 {
     /** 16 位满刻度。 */
     const val FULL_SCALE = 32768.0
 
-    /** 标准 44 字节 WAV 头:PCM、16 位、[channels] 声道、[sampleRate],后面跟 [dataBytes] 字节数据。 */
+    /** Standard 44 字节 WAV 头:PCM", "16 位", "[channels] 声道", "[sampleRate],后面跟 [dataBytes] 字节Data。 */
     fun wavHeader(dataBytes: Int, sampleRate: Int, channels: Int = 1): ByteArray {
         val block = channels * 2
         return ByteBuffer.allocate(WAV_HEADER).order(ByteOrder.LITTLE_ENDIAN).apply {
@@ -118,7 +118,7 @@ object Pcm16 {
         }.array()
     }
 
-    /** 小端 PCM 包成 WAV(标准 44 字节头 + 数据)。 */
+    /** Small端 PCM Package成 WAV(Standard 44 字节头 + Data)。 */
     fun wav(pcm: ByteArray, sampleRate: Int, channels: Int = 1): ByteArray = wavHeader(pcm.size, sampleRate, channels) + pcm
 
     /** Decoded 16-bit PCM WAV: mono samples and their rate. */
@@ -136,8 +136,8 @@ object Pcm16 {
     }
 
     /**
-     * 只取 `data` 块里的采样,原样读出:不看格式、不混音、不重采样,给自己录的 16 位单声道 WAV 用。
-     * 找不到 `data` 块时按标准 44 字节头之后的数据处理;块长度超出文件(录音时没写回长度、或文件被截断)读到文件末尾。
+     * 只取 `data` 块里的采样,原样读出:不看Format", "不混音", "不重采样,给自己录的 16 位单声道 WAV 用。
+     * 找不到 `data` 块时按Standard 44 字节头之后的Data处理;块长度超出Files(录音时没写回长度", "orFiles被截断)读到Files末尾。
      */
     fun rawSamples(wav: ByteArray): ShortArray {
         val c = chunks(wav)
@@ -148,10 +148,10 @@ object Pcm16 {
         return toSamples(wav.copyOfRange(start.toInt(), stop.toInt()))
     }
 
-    /** 从第 12 字节起按块走到 `data`:[dataLength] 是块头里写的长度(无符号),格式取 `data` 之前最后一个完整的 `fmt `。 */
+    /** 从第 12 字节起按块走到 `data`:[dataLength] 是块头里写的长度(None符号),Format取 `data` 之前Last一个完整的 `fmt `。 */
     private class Chunks(val format: Int, val channels: Int, val rate: Int, val bits: Int, val dataStart: Int, val dataLength: Long)
 
-    /** 找不到 `data` 块为 null。偏移按 Long 算:块长度是无符号 32 位,坏文件里的大长度不能溢出成负数或越界。 */
+    /** 找不到 `data` 块为 null。偏移按 Long 算:块长度是None符号 32 位,坏Files里的Large长度不能溢出成负数or越界。 */
     private fun chunks(bytes: ByteArray): Chunks? {
         fun u32(at: Int): Long = (0..3).fold(0L) { acc, k -> acc or ((bytes[at + k].toLong() and 0xFF) shl (8 * k)) }
         fun u16(at: Int): Int = (bytes[at].toInt() and 0xFF) or (bytes[at + 1].toInt() and 0xFF shl 8)

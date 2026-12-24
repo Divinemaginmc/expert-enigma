@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RootCommandsTest {
-    /** 任务已经拿到端口后再关掉设置,旧端口也不能再启动 su,更不能把它记成授权被拒绝。 */
+    /** 任务已经拿到Port后再关掉Settings,旧Port也不能再启动 su,更不能把它记成GrantRejected。 */
     @Test
     fun turningTheSettingOffStopsAnExistingPort() = runBlocking {
         var suCalls = 0

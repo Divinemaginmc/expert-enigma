@@ -45,9 +45,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * 内置助手的自动恢复和那几项能力。跑 shell 命令用 [runner](经助手或已配对的连接;两样都没有时不给);
- * 能力与开机结果记在 [settings];[control] 是内置助手本身。由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份,
- * App 启动时由 [start] 开始看着连接。
+ * Built-in helper的AutomaticRestore和那几项Capabilities。跑 shell 命令用 [runner](经助手orPaired的Connection;两样都None时不给);
+ * Capabilities与开机结果记在 [settings];[control] 是Built-in helper本身。由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建一份,
+ * App 启动时由 [start] From看着Connection。
  */
 class BuiltinShellRecovery(
     context: Context,
@@ -61,13 +61,13 @@ class BuiltinShellRecovery(
     private var started = false
 
     val permissions: RecoveryPermissions by lazy {
-        // 助手在运行(不论怎么起的)或配对过,命令就有路可走
+        // 助手在运行(不论怎么起的)orPairing过,命令就有路可走
         RecoveryPermissions({ runner.takeIf { control.status.value == BuiltinShellStatus.Running || control.paired } }, settings, app.packageName)
     }
 
     /**
-     * 无障碍服务没在运行时自动打开它;结果([AccessibilityRepair.last])给设置页说一句。
-     * App 自己有修改系统设置的授权(「重启后自动恢复」给的)就直接写,不必等助手;没有才经助手。
+     * Accessibility service没在运行时Turn on for me它;结果([AccessibilityRepair.last])给Settings页Speak一句。
+     * App 自己有修Change系统Settings的Grant(「重启后AutomaticRestore」给的)就直接写,不必等助手;None才经助手。
      */
     val accessibilityRepair = AccessibilityRepair(
         restart = { gap -> if (canWriteSecure()) restartDirectly(gap) else permissions.restartAccessibility(gap) },
@@ -79,7 +79,7 @@ class BuiltinShellRecovery(
     private fun canWriteSecure() =
         app.checkSelfPermission(PermissionCommands.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
-    /** 和 [RecoveryPermissions.restartAccessibility] 同样的步骤,只是由 App 自己写系统设置:没有就加上,有却没绑定就去掉再加回。 */
+    /** 和 [RecoveryPermissions.restartAccessibility] 同样的步骤,只是由 App 自己写系统Settings:None就加Up,有却没绑定就去掉再加回。 */
     private suspend fun restartDirectly(gapMs: Long): PermissionResult = withContext(Dispatchers.IO) {
         val cr = app.contentResolver
         val me = PermissionCommands.accessibilityService(app.packageName)
@@ -94,7 +94,7 @@ class BuiltinShellRecovery(
                 write(AccessibilityList.without(current, me))
                 withContext(NonCancellable) {
                     delay(gapMs)
-                    // 加回失败时把原来的列表(连同总开关)写回,不让 Vexia Zovex 从列表里消失;这次仍按加回失败报
+                    // 加回Error时把原来的列表(连同总开关)写回,不让 Vexia Zovex 从列表里消失;这次仍按加回Error报
                     try {
                         write(AccessibilityList.with(read(), me))
                     } catch (e: Exception) {
@@ -114,9 +114,9 @@ class BuiltinShellRecovery(
     }
 
     /**
-     * 助手每次变成运行中(刚配对完、掉线后重起、App 启动时本来就配过对、开机自动恢复连上),就把默认打开、
-     * 用户没关掉、还没生效的几项补上。这几条路最后都落到同一个状态,所以只在这里看,不在各处分别调。
-     * 同时看着无障碍服务:没在运行、又有办法写系统设置(App 自己有授权或助手在运行)时,自动打开它。
+     * 助手每次变成运行Medium(刚Pairing完", "掉线后重起", "App 启动时本来就配过对", "开机AutomaticRestore连Up),就把DefaultOpen", "
+     * User没关掉", "还没Worked的几项补Up。这几条路Last都落到同一个Status,所以只在这里看,不在各处分别调。
+     * 同时看着Accessibility service:没在运行", "又有办法写系统Settings(App 自己有Grantor助手在运行)时,Turn on for me它。
      */
     @Synchronized
     fun start() {
@@ -124,7 +124,7 @@ class BuiltinShellRecovery(
         started = true
         scope.launch { permissions.applyWhenRunning(control.status) }
         val service = accessibility
-        // 启动时看一眼:被强行停止后系统会把服务从列表里拿掉,或者在列表里却迟迟不绑定;记下来给诊断信息
+        // 启动时看一眼:被强行Stop后系统会把Server从列表里拿掉,or者在列表里却迟迟不绑定;Remember来给Diagnostics
         val initial = service.value
         val seen = settings.accessibilitySeen
         scope.launch {
@@ -138,8 +138,8 @@ class BuiltinShellRecovery(
     }
 
     /**
-     * 开机后用户解锁过没有([UserManager.isUserUnlocked]):没解锁时无障碍服务本来就绑不上,自动修复先不动;
-     * 收到 [Intent.ACTION_USER_UNLOCKED] 时重读一次,让自动修复再判断。整个进程一份。
+     * 开机后User解锁过None([UserManager.isUserUnlocked]):没解锁时Accessibility service本来就绑不Up,Automatic修复先不动;
+     * 收到 [Intent.ACTION_USER_UNLOCKED] 时重读一次,让Automatic修复再判断。整个进程一份。
      */
     private val userUnlocked: StateFlow<Boolean> by lazy {
         fun read() = runCatching { app.getSystemService(UserManager::class.java)?.isUserUnlocked }.getOrNull() != false
@@ -155,7 +155,7 @@ class BuiltinShellRecovery(
         }.stateIn(scope, SharingStarted.Eagerly, read())
     }
 
-    /** 系统列表里有没有 Vexia Zovex(跟着系统设置的变化)和服务实例是否连着(跟着连上、断开)。整个进程一份。 */
+    /** 系统列表里有None Vexia Zovex(跟着系统Settings的变化)和Server实例是否连着(跟着连Up", "断开)。整个进程一份。 */
     val accessibility: StateFlow<A11yObservation> by lazy { serviceObservations() }
 
     private fun serviceObservations(): StateFlow<A11yObservation> {
@@ -174,10 +174,10 @@ class BuiltinShellRecovery(
             .stateIn(scope, SharingStarted.Eagerly, A11yObservation(enabled(), ScreenAccessibility.instance.value != null))
     }
 
-    /** 开机后按已生效的「重启后自动恢复」重新打开无线调试并重起助手;不需要动手时返回 null。 */
+    /** 开机后按已Worked的「重启后AutomaticRestore」重NewTurn on Wireless debugging并重起助手;不需要动手时Back null。 */
     suspend fun restoreAfterBoot(): RestoreOutcome? {
-        // 没配对过(助手是电脑经 USB 起的):Vexia Zovex 自己起不来助手,不去动无线调试;
-        // 用 root 启动或 Shizuku 已就绪时,也不去动无线调试
+        // Not paired过(助手是ComputerVia USB 起的):Vexia Zovex 自己起不来助手,不去动Wireless debugging;
+        // 用 root 启动or Shizuku Ready时,也不去动Wireless debugging
         if (!control.paired || control.rootStart || control.shizukuStart) return null
         val holds = app.checkSelfPermission(PermissionCommands.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
         when (BootRestore.gate(Build.VERSION.SDK_INT, settings.consent.value, holds)) {
@@ -186,7 +186,7 @@ class BuiltinShellRecovery(
             BootRestore.Gate.Act -> Unit
         }
         val cr = app.contentResolver
-        // 能力检测:写入被拒(抛异常/返回 false)或写了读回来不是 1,都当这台手机不支持
+        // Capabilities检测:写入被拒(抛异常/Back false)or写了读回来不是 1,都当This phoneNot supported
         val written = DeveloperSettings.turnOnWirelessDebugging(cr) && DeveloperSettings.wirelessDebugging(cr)
         if (!written) return RestoreOutcome.SettingUnavailable.also(settings::recordRestore)
 
@@ -195,7 +195,7 @@ class BuiltinShellRecovery(
                 inputs = {
                     RecoveryInputs(
                         paired = control.paired,
-                        // 不在信任的 Wi-Fi 上时系统会把开关拨回去:每轮重读,拨回去就停
+                        // 不在信任的 Wi-Fi Up时系统会把开关拨回去:每轮重读,拨回去就停
                         wirelessDebugging = DeveloperSettings.wirelessDebugging(cr),
                         status = control.status.value,
                     )

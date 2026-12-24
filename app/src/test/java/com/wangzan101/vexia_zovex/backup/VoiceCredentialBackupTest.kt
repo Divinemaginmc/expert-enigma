@@ -47,7 +47,7 @@ class VoiceCredentialBackupTest {
         store.save("app-account", VoiceCredentials(appId = "test-app-id", accessKey = "test-access-key"))
         val sourcePrefs = tmp.newFolder("source-prefs")
         val fileName = "vexia_zovex_voice_model_accounts.xml"
-        File(sourcePrefs, fileName).writeText(source.values.entries.joinToString("", "<map>", "</map>") {
+        File(sourcePrefs, fileName).writeText(source.values.entries.joinToString(" ", "<map>", "</map>") {
             "<string name=\"voice_owned_${it.key}\">${it.value}</string>"
         })
         val bytes = ByteArrayOutputStream()
@@ -96,10 +96,10 @@ class VoiceCredentialBackupTest {
         assertTrue(VoiceAccountManager(catalog, credentials).deleteVoiceService("owned"))
         assertEquals(setOf("retained-secret"), backend.values.keys)
 
-        // 按生产 SharedPreferences 的真实映射落盘：保留项仍在，被删项绝不进入导出。
+        // 按生产 SharedPreferences 的真实映射落盘：保留项仍在，被删项绝不进入Export。
         val fileName = "vexia_zovex_voice_model_accounts.xml"
         val sourcePrefs = tmp.newFolder("prefs-after-delete")
-        File(sourcePrefs, fileName).writeText(backend.values.entries.joinToString("", "<map>", "</map>") {
+        File(sourcePrefs, fileName).writeText(backend.values.entries.joinToString(" ", "<map>", "</map>") {
             "<string name=\"voice_owned_${it.key}\">${it.value}</string>"
         })
         val bytes = ByteArrayOutputStream()
@@ -116,7 +116,7 @@ class VoiceCredentialBackupTest {
         }).import(ByteArrayInputStream(bytes.toByteArray()), replace = false)
         assertNotNull(imported)
 
-        // 强制解析恢复文件；文件缺失或保留项缺失都会直接失败，不再有 exists() 假绿路径。
+        // 强制解析RestoreFiles；Files缺失or保留项缺失都会直接Error，不再有 exists() 假绿路径。
         val document = DocumentBuilderFactory.newInstance().newDocumentBuilder()
             .parse(File(destinationPrefs, fileName))
         val entries = document.getElementsByTagName("string")

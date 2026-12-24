@@ -7,7 +7,7 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
-/** 清单里会让进程一启动就崩的配置,在电脑上先拦住(真机才会暴露的那一类)。 */
+/** 清单里会让进程一启动就崩的Configuring,在ComputerUp先拦住(真机才会暴露的那一类)。 */
 class ManifestProvidersTest {
 
     private val androidNs = "http://schemas.android.com/apk/res/android"
@@ -43,13 +43,13 @@ class ManifestProvidersTest {
         val providers = doc.getElementsByTagName("provider")
         val p = (0 until providers.length).map { providers.item(it) as Element }
             .single { it.getAttributeNS(androidNs, "name") == ".shell.HelperHandoffProvider" }
-        // shell 要能调到它;普通 App 没有这个权限,连 provider 都拿不到
+        // shell 要能调到它;普通 App None这个Permissions,连 provider 都拿不到
         assertEquals("true", p.getAttributeNS(androidNs, "exported"))
         assertEquals("android.permission.INTERACT_ACROSS_USERS_FULL", p.getAttributeNS(androidNs, "permission"))
         assertEquals("\${applicationId}.helper", p.getAttributeNS(androidNs, "authorities"))
     }
 
-    /** 电脑连接的服务对外开放只为让 adb shell 起它:普通 App 没有这个权限,起不了、也开关不了 USB 方式。 */
+    /** Computer connection的Server对外开放只为让 adb shell 起它:普通 App None这个Permissions,起不了", "也开关不了 USB 方式。 */
     @Test
     fun computerAccessServiceIsOnlyStartableWithShellLevelPermission() {
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
@@ -60,7 +60,7 @@ class ManifestProvidersTest {
         assertEquals("true", s.getAttributeNS(androidNs, "exported"))
         assertEquals("android.permission.INTERACT_ACROSS_USERS_FULL", s.getAttributeNS(androidNs, "permission"))
         assertEquals("specialUse", s.getAttributeNS(androidNs, "foregroundServiceType"))
-        // 没有 intent-filter:只能按组件名显式起
+        // None intent-filter:只能按组件名显式起
         assertEquals(0, s.getElementsByTagName("intent-filter").length)
     }
 
@@ -92,8 +92,8 @@ class ManifestProvidersTest {
     }
 
     /**
-     * 测试 APK 清单里的页面、服务运行在测试包自己的进程里,那里没有 Kotlin 标准库(和 App 重复的依赖不打进测试 APK):
-     * 每个都要有同名的 Java 源文件。类名对不上、或写成 Kotlin,真机上一打开就崩,读屏只读到一块空屏。
+     * Test APK 清单里的页面", "Server运行在TestPackage自己的进程里,那里None Kotlin Standard库(和 App 重复的依赖不打进Test APK):
+     * 每个都要有同名的 Java 源Files。类名对不Up", "or写成 Kotlin,真机Up一Open就崩,Reading the screenRead only到一块空屏。
      */
     @Test
     fun testApkComponentsAreJavaClassesWithMatchingNames() {
@@ -111,8 +111,8 @@ class ManifestProvidersTest {
     }
 
     /**
-     * 拍照附件走系统相机:声明用到相机、但不是必需(没有相机的设备照常安装)。这条声明不能删:
-     * 有的系统按 APK 特征给应用分类,没有它时 Vexia Zovex 可能被当成游戏、限制刷新率。
+     * 拍照Attachments走系统Camera:声明用到Camera", "但不是必需(NoneCamera的Device照常安装)。这条声明不能删:
+     * 有的系统按 APK 特征给Apply分类,None它时 Vexia Zovex 可能被当成游戏", "限制Refresh率。
      */
     @Test
     fun cameraIsDeclaredAsOptionalFeature() {
@@ -126,7 +126,7 @@ class ManifestProvidersTest {
     }
 
     /**
-     * 定位权限隐含「需要定位硬件」;网页定位不是必需功能,声明成非必需,没有 GPS 的设备也能装。
+     * 定位Permissions隐含「需要定位硬件」;Web定位不是必需功能,声明成非必需,None GPS 的Device也能装。
      */
     @Test
     fun locationIsDeclaredAsAnOptionalFeature() {
@@ -143,8 +143,8 @@ class ManifestProvidersTest {
     }
 
     /**
-     * 兼容性自检的测试页对外开放只为让内置助手(shell)开它:调用方必须持有 INTERACT_ACROSS_USERS_FULL,普通 App 打不开;
-     * 没有 intent-filter,只能按组件名开;单独一个任务、不进最近任务。助手认的类名和清单一致。
+     * Compatibility self-check的Test页对外开放只为让Built-in helper(shell)开它:Calls方必须持有 INTERACT_ACROSS_USERS_FULL,普通 App 打不开;
+     * None intent-filter,只能按组件名开;单独一个任务", "不进Recent任务。助手认的类名和清单一致。
      */
     @Test
     fun selfCheckTargetIsOnlyStartableWithShellLevelPermission() {
@@ -159,10 +159,10 @@ class ManifestProvidersTest {
         assertEquals(com.wangzan101.vexia_zovex.cap.phone.shell.SystemIntents.OWN_PAGE_CLASS, "com.wangzan101.vexia_zovex" + a.getAttributeNS(androidNs, "name"))
         assertEquals("true", a.getAttributeNS(androidNs, "excludeFromRecents"))
         assertTrue(a.hasAttributeNS(androidNs, "taskAffinity"))
-        assertEquals("", a.getAttributeNS(androidNs, "taskAffinity"))
+        assertEquals(" ", a.getAttributeNS(androidNs, "taskAffinity"))
     }
 
-    /** 能力层按组件名打开主界面,这个名字和主界面的类一致。 */
+    /** Capabilities层按组件名Open主界面,这个Name和主界面的类一致。 */
     @Test fun mainPageClassNameMatchesMainActivity() {
         assertEquals(com.wangzan101.vexia_zovex.ui.MainActivity::class.java.name, com.wangzan101.vexia_zovex.cap.phone.shell.SystemIntents.MAIN_PAGE_CLASS)
     }
@@ -235,14 +235,14 @@ class ManifestProvidersTest {
         }
     }
 
-    /** 内置助手进程按这个全名启动。 */
+    /** Built-in helper进程按这个全名启动。 */
     @Test
     fun helperEntryClassExists() {
         val c = Class.forName(com.wangzan101.vexia_zovex.core.device.shell.HelperHandoff.HELPER_CLASS, false, javaClass.classLoader)
         assertTrue(c.methods.any { it.name == "main" && java.lang.reflect.Modifier.isStatic(it.modifiers) })
     }
 
-    /** Skydive 虚拟屏桌面页单任务复用,再次唤起进搜索时走 onNewIntent 不堆叠实例。 */
+    /** Skydive Virtual display桌面页单任务复用,再次唤起进Search时走 onNewIntent 不堆叠实例。 */
     @Test
     fun skydiveHomeActivityReusesSingleTaskOnOwnAffinity() {
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }

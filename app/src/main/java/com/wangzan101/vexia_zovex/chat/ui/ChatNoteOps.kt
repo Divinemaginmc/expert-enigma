@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** 任务结束后的记忆与技能提示:撤销、批准、恢复、删除。 */
+/** 任务Until后的Memory与SkillsNotes:Undo", "批准", "Restore", "Delete。 */
 internal class ChatNoteOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui
     private val ui get() = vm.ui
@@ -14,10 +14,10 @@ internal class ChatNoteOps(private val vm: ChatViewModel, private val session: C
     private val learning = vm.learning
     private val memoryItems = vm.memoryItems
 
-    /** 提示这一行的文字,内容从此刻的记忆里取;那条已经删掉时写「一条已删除的记忆」。 */
+    /** Notes这一行的Text,Content从此刻的Memory里取;那条已经删掉时写「一条Deleted的Memory」。 */
     fun noteText(note: MemoryNote): String = note.text(memoryItems.value.find { it.id == note.memoryId })
 
-    /** 撤销这条记忆改动;令牌已失效(重启过)时只把「撤销」去掉。 */
+    /** Undo thisMemoryChange动;令牌已失效(重启过)时只把「Undo」去掉。 */
     fun undoNote(runId: String, note: MemoryNote) {
         val token = note.undoToken ?: return
         scope.launch {
@@ -26,7 +26,7 @@ internal class ChatNoteOps(private val vm: ChatViewModel, private val session: C
         }
     }
 
-    /** 「用到 n 条记忆」点开时的内容;已删掉的不列。 */
+    /** 「用到 n 条Memory」点开时的Content;已删掉的不列。 */
     fun usedMemoryTexts(ids: List<String>): List<String> {
         val byId = memoryItems.value.associateBy { it.id }
         return ids.mapNotNull { byId[it]?.content }

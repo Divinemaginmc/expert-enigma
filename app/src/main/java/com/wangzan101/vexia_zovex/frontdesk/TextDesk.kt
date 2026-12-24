@@ -15,9 +15,9 @@ import com.wangzan101.vexia_zovex.settings.ModelChoice
 import kotlinx.coroutines.withContext
 
 /**
- * 按此刻设置里的模型新造一个对话 [conversationId] 的文字前台(聊天页和外部入口用同一个);没配模型时为 null。
- * 每一轮(回话、汇报)都新造一个,所以设置里换了模型,下一句就用新的。
- * [via] 是用户此刻经哪个别的 AI 在说(外部入口);在 Vexia Zovex 里说时为 null。
+ * 按此刻Settings里的ModelNew造一个Conversations [conversationId] 的Text前台(Chat页和外部入口用同一个);没配Model时为 null。
+ * 每一轮(回话", "汇报)都New造一个,所以Settings里Use了Model,Down一句就用New的。
+ * [via] 是User此刻经哪个别的 AI 在Speak(外部入口);在 Vexia Zovex 里Speak时为 null。
  */
 fun textDeskBrain(app: VexiaZovexApp, conversationId: String, mainOverride: ModelChoice?, via: String? = null): DeskBrain? {
     val session = ModelSession.of(conversationId)
@@ -28,12 +28,12 @@ fun textDeskBrain(app: VexiaZovexApp, conversationId: String, mainOverride: Mode
         DeskTools.specs(DeskToolSet.User).map(LlmBrain::toolSpec),
         background = app.desks.background(conversationId),
         log = { VexiaZovexLog.w("VexiaZovexDesk", it) },
-        // 「嘴上答应了却没开工」的检查用轻量模型,没配时用前台自己的
+        // 「嘴Up答应了却没开工」的检查用Light model,没配时用前台自己的
         judge = app.tasks.modelSnapshot(app, session, mainOverride).oneShotLight ?: model,
     )
 }
 
-/** 前台接的新对话不经任务那边起标题,按第一句话起一次;轻量模型在前,主模型兜底,用量记在这条对话上。 */
+/** 前台接的New chat不经任务那边起Title,按第一句话起一次;Light model在前,Main model兜底,用量记在这条ConversationsUp。 */
 suspend fun titleDeskConversation(app: VexiaZovexApp, conversationId: String, first: String) {
     val conversations = app.conversations
     withContext(conversations.meter(conversationId)) {

@@ -8,8 +8,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * OCR 与无障碍树的空间关联。原始 tree / visibleText 仍是依据；这里不改节点，也不推断图标的含义。
- * 只关联确实落在可操作节点内的文字，重叠控件无法确定归属时不输出关联。
+ * OCR 与None障碍树的空间关联。原始 tree / visibleText 仍是依据；这里不Change节点，也不推断图标的含义。
+ * 只关联确实落在可Actions节点内的Text，重叠控件None法Confirm归属时不Output关联。
  */
 internal object ScreenMap {
     private data class PositionedNode(val path: String, val node: UiTreeNode, val layer: Int) {
@@ -28,13 +28,13 @@ internal object ScreenMap {
 
         val linked = linkedMapOf<String, Pair<PositionedNode, MutableList<Int>>>()
         ocr.forEachIndexed { index, line ->
-            // 遮挡要看原始窗口，模型树里折叠掉的空壳也可能盖住下层控件。
+            // 遮挡要看原始窗口，Model树里折叠掉的空壳也可能盖住Down层控件。
             val topLayer = screen.windows.asSequence().filter { covers(it.nodes, line.bounds) }.maxOfOrNull { it.layer }
                 ?: return@forEachIndexed
             val candidates = controls.filter { it.layer == topLayer && containsMost(it.node.bounds, line.bounds) }
                 .sortedWith(compareBy<PositionedNode> { it.area }.thenByDescending { it.path.count { c -> c == '/' } })
             val best = candidates.firstOrNull() ?: return@forEachIndexed
-            // 不相关的两个控件覆盖同一行且大小相近时，不把文字武断地挂到其中一个上。
+            // 不相关的两个控件覆盖同一行且LargeSmall相近时，不把Text武断地挂到其Medium一个Up。
             if (candidates.drop(1).any { other -> other.area <= best.area * 12 / 10 &&
                     !isAncestor(other.path, best.path) && !isAncestor(best.path, other.path) }) return@forEachIndexed
             linked.getOrPut(best.path) { best to mutableListOf() }.second += index

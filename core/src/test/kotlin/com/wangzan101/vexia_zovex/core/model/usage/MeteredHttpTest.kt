@@ -28,12 +28,12 @@ import org.junit.Before
 import org.junit.Test
 import java.util.concurrent.TimeUnit
 
-/** 计量必须跟着适配器真实发出的请求走,不能只数最外层 complete 被调了几次。 */
+/** 计量必须跟着适配器真实Send的请求走,不能只数最外层 complete 被调了几次。 */
 class MeteredHttpTest {
     private lateinit var server: MockWebServer
     private val caps = Capabilities(toolCalls = true, vision = false, contextTokens = 32_000, reasoning = true)
     private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.User))
-    private val source = UsageSource("p1", "服务商甲", "m1", UsagePurpose.Main)
+    private val source = UsageSource("p1", "Providers甲", "m1", UsagePurpose.Main)
 
     private data class Entry(val usage: Usage?, val attempts: Int)
 
@@ -53,20 +53,20 @@ class MeteredHttpTest {
         ResponsesModel(server.url("/v1").toString().trimEnd('/'), token, "m", caps, OkHttpClient())
 
     private fun stream(vararg data: String) = MockResponse().setHeader("Content-Type", "text/event-stream")
-        .setBody(data.joinToString("") { "data: $it\n\n" })
+        .setBody(data.joinToString(" ") { "data: $it\n\n" })
 
     private fun openAiStream() = stream(
-        """{"choices":[{"delta":{"content":"好"},"finish_reason":"stop"}]}""",
-        """{"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":4}}""",
+        " ""{"choices":[{"delta":{"content":"OK"},"finish_reason":"stop"}]}" "",
+        " ""{"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":4}}" "",
         "[DONE]",
     )
 
     private fun openAiBody() = MockResponse().setHeader("Content-Type", "application/json").setBody(
-        """{"choices":[{"message":{"content":"好"},"finish_reason":"stop"}],"usage":{"prompt_tokens":8,"completion_tokens":2}}""",
+        " ""{"choices":[{"message":{"content":"OK"},"finish_reason":"stop"}],"usage":{"prompt_tokens":8,"completion_tokens":2}}" "",
     )
 
     private fun responsesStream() = stream(
-        """{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":12,"output_tokens":4}}}""",
+        " ""{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":12,"output_tokens":4}}}" "",
     )
 
     private fun assertOneCall(
@@ -128,7 +128,7 @@ class MeteredHttpTest {
 
     @Test fun reasoningCompatibilityRetryCountsBothRequests() = runTest {
         server.enqueue(MockResponse().setResponseCode(400).setBody(
-            """{"error":{"code":"unsupported_parameter","param":"include","message":"no"}}""",
+            " ""{"error":{"code":"unsupported_parameter","param":"include","message":"no"}}" "",
         ))
         server.enqueue(responsesStream())
         val sink = RecordingSink()
@@ -146,13 +146,13 @@ class MeteredHttpTest {
         val history = listOf(
             Message(Role.User, listOf(Part.Text("go")), Author.Vexia Zovex),
             Message(Role.Assistant, listOf(
-                Part.Thinking("想", SignedThinking.signed(endpoint, "sig")), Part.ToolCall("t1", "phone_tap", "{}"),
+                Part.Thinking("Think", SignedThinking.signed(endpoint, "sig")), Part.ToolCall("t1", "phone_tap", "{}"),
             ), Author.Vexia Zovex),
             Message(Role.Tool, listOf(Part.ToolResult("t1", "done", false)), Author.Vexia Zovex),
         )
         server.enqueue(MockResponse().setResponseCode(400).setBody("bound to a different conversation"))
         server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
-            """{"content":[{"type":"text","text":"好"}],"stop_reason":"end_turn","usage":{"input_tokens":9,"output_tokens":3}}""",
+            " ""{"content":[{"type":"text","text":"OK"}],"stop_reason":"end_turn","usage":{"input_tokens":9,"output_tokens":3}}" "",
         ))
         val sink = RecordingSink()
         val tally = RunUsageTally()

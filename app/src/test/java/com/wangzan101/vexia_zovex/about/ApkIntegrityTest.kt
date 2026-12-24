@@ -10,27 +10,27 @@ class ApkIntegrityTest {
     @get:Rule val temp = TemporaryFolder()
 
     @Test fun acceptsOfficialApk() {
-        ApkIntegrity.requireOfficialUrl("https://github.com/wangzan101/Mika/releases/download/v0.2.0/Vexia Zovex.apk")
+        ApkIntegrity.requireOfficialUrl("https://github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk")
     }
 
     @Test fun rejectsUntrustedDownloads() {
         for (url in listOf(
-            "http://github.com/wangzan101/Mika/releases/download/v0.2.0/Vexia Zovex.apk",
-            "https://github.com.evil.test/wangzan101/Mika/releases/download/v0.2.0/Vexia Zovex.apk",
+            "http://github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk",
+            "https://github.com.evil.test/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk",
             "https://github.com/other/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk",
-            "https://github.com/wangzan101/Mika/releases/download/../../other.apk",
-            "https://github.com/wangzan101/Mika/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
-            "https://objects.githubusercontent.com/wangzan101/Mika/releases/download/v0.2.0/Vexia Zovex.apk",
-            "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Vexia Zovex.zip",
-            "https://github.com/wangzan101/Mika/releases/tag/v0.2.0",
-            "https://user:pass@github.com/wangzan101/Mika/releases/download/v0.2.0/Vexia Zovex.apk",
-            "https://github.com:8443/wangzan101/Mika/releases/download/v0.2.0/Vexia Zovex.apk",
+            "https://github.com/wangzan101/Vexia Zovex/releases/download/../../other.apk",
+            "https://github.com/wangzan101/Vexia Zovex/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
+            "https://objects.githubusercontent.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk",
+            "https://github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.zip",
+            "https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.2.0",
+            "https://user:pass@github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk",
+            "https://github.com:8443/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk",
         )) rejects { ApkIntegrity.requireOfficialUrl(url) }
     }
 
-    /** 下载地址只信 GitHub 官方,或「镜像前缀 + 官方地址」这个精确形式;别的主机、路径和参数都不行。 */
+    /** DownloadAddress只信 GitHub official,or「镜像前缀 + 官方Address」这个精确形式;别的主机", "路径和参数都不行。 */
     @Test fun acceptsOnlyOfficialOrConfiguredMirrorUrls() {
-        val official = "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Vexia Zovex.apk"
+        val official = "https://github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/Vexia Zovex.apk"
         val mirrors = listOf(UpdateMirror("m", "GhFast", "https://ghfast.top/"))
         ApkIntegrity.requireTrustedDownloadUrl(official, official, mirrors)
         ApkIntegrity.requireTrustedDownloadUrl("https://ghfast.top/$official", official, mirrors)
@@ -40,8 +40,8 @@ class ApkIntegrityTest {
             "https://evil.test/$official" to mirrors,
             "https://ghfast.top/$official?x=1" to mirrors,
             "https://user:pass@ghfast.top/$official" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/download/v0.2.0/other.apk" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/tag/v0.2.0" to mirrors,
+            "https://ghfast.top/https://github.com/wangzan101/Vexia Zovex/releases/download/v0.2.0/other.apk" to mirrors,
+            "https://ghfast.top/https://github.com/wangzan101/Vexia Zovex/releases/tag/v0.2.0" to mirrors,
         )) {
             rejects { ApkIntegrity.requireTrustedDownloadUrl(url, official, allowed) }
         }
@@ -51,13 +51,13 @@ class ApkIntegrityTest {
         val file = temp.newFile().apply { writeText("abc") }
         val digest = "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         ApkIntegrity.verify(file, 3, digest)
-        ApkIntegrity.verify(file, null, null) // 兼容没有附件摘要的旧发布元数据。
+        ApkIntegrity.verify(file, null, null) // 兼容NoneAttachments摘要的旧发布元Data。
         rejects { ApkIntegrity.verify(file, 4, digest) }
         rejects { ApkIntegrity.verify(file, 3, "sha256:bad") }
         rejects { ApkIntegrity.verify(file, 3, "md5:" + "0".repeat(64)) }
         file.writeText("abd")
         rejects { ApkIntegrity.verify(file, 3, digest) }
-        file.writeText("")
+        file.writeText(" ")
         rejects { ApkIntegrity.verify(file, null, null) }
     }
 
@@ -69,7 +69,7 @@ class ApkIntegrityTest {
 
     @Test fun signerMustMatchInstalledOrCarryItInHistory() {
         ApkIntegrity.requireSameSigner(setOf("a"), setOf("a"), setOf("a"))
-        // 新包轮换到新证书,旧证书在签名历史里
+        // NewPackage轮Use到New证书,旧证书在签名历史里
         ApkIntegrity.requireSameSigner(setOf("a"), setOf("b"), setOf("a", "b"))
         for ((installed, archive, history) in listOf(
             Triple(setOf("a"), setOf("b"), setOf("b")),
@@ -79,7 +79,7 @@ class ApkIntegrityTest {
         )) {
             try {
                 ApkIntegrity.requireSameSigner(installed, archive, history)
-                throw AssertionError("签名不同应拒绝: $installed / $archive")
+                throw AssertionError("签名不同应Refuse: $installed / $archive")
             } catch (e: ApkRejected) {
                 assertEquals(ApkRejected.Reason.Signer, e.reason)
             }
@@ -101,6 +101,6 @@ class ApkIntegrityTest {
             assertEquals(ApkRejected.Reason.Corrupt, e.reason)
             return
         }
-        throw AssertionError("应拒绝不可信或不完整的 APK")
+        throw AssertionError("应Refuse不可信or不完整的 APK")
     }
 }

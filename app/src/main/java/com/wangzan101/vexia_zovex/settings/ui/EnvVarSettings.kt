@@ -53,7 +53,7 @@ import java.util.Locale
 internal const val ENV_VAR_MASK = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
 
 internal fun formatEnvVarDisplayValue(value: String, revealed: Boolean): String = when {
-    value.isEmpty() -> ""
+    value.isEmpty() -> " "
     revealed -> value
     else -> ENV_VAR_MASK
 }
@@ -94,7 +94,7 @@ private sealed interface EnvVarEditorMode {
     data class Edit(val originalName: String, val originalValue: String) : EnvVarEditorMode
 }
 
-/** 设置 › 环境变量:插件脚本(如 translate)读的名字=值键值对;增删改,空值即删除。 */
+/** Settings › Environment variables:PluginsScript(如 translate)读的Name=Value键Value对;增删Change,空Value即Delete。 */
 @Composable
 fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
     remember(store) { store.all() }

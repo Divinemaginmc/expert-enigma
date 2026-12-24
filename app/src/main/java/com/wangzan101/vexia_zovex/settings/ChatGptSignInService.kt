@@ -21,9 +21,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * 用 ChatGPT 登录期间的前台服务:Vexia Zovex 退到后台、用户在浏览器里登录时撑住进程,系统不冻结它,
- * 本机回调才有人接、换令牌不被耽误。只挂一条安静的通知,上面能「取消」这次登录。
- * 不自己做事:登录跑在 [ChatGptSignIns] 里,这里看着它的 running,登录一结束(成功、失败、取消、超时)就停。
+ * Sign in with ChatGPT期间的前台Server:Vexia Zovex 退到Background", "User在Browser里Sign in时撑住进程,系统不冻结它,
+ * 本机回调才有人接", "Use令牌不被耽误。只挂一条安静的Notifications,Up面能「Cancel」这次Sign in。
+ * 不自己做事:Sign in跑在 [ChatGptSignIns] 里,这里看着它的 running,Sign in一Until(OK", "Error", "Cancel", "超时)就停。
  */
 class ChatGptSignInService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -34,7 +34,7 @@ class ChatGptSignInService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         TaskService.ensureChannels(this)
-        // startForegroundService 之后必须尽快进前台,哪怕马上就要停;进不了前台就此停下,登录照常(只是少了这层保护)
+        // startForegroundService 之后必须尽Fast进前台,哪怕马Up就要停;进不了前台就此Stop,Sign in照常(只是少了这层保护)
         val foreground = enterForeground(
             NOTIFICATION_ID,
             onFailure = { VexiaZovexLog.w(TAG, "sign-in service could not enter the foreground", it) },
@@ -50,7 +50,7 @@ class ChatGptSignInService : Service() {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
-        // 进程没了登录也就没了,不用重建
+        // 进程没了Sign in也就没了,None重建
         return START_NOT_STICKY
     }
 
@@ -76,10 +76,10 @@ class ChatGptSignInService : Service() {
     companion object {
         private const val TAG = "VexiaZovexChatGpt"
         private const val ACTION_CANCEL = "com.wangzan101.vexia_zovex.chatgpt.CANCEL_SIGN_IN"
-        /** 和任务、电脑连接的通知错开。 */
+        /** 和任务", "Computer connection的Notifications错开。 */
         internal const val NOTIFICATION_ID = 30_002
 
-        /** 登录开始时调(用户刚点了登录,Vexia Zovex 在前台,可以开前台服务);开不了抛出,由调用方记下。 */
+        /** Sign inFrom时调(User刚点了Sign in,Vexia Zovex 在前台,可以开前台Server);开不了抛出,由Calls方Remember。 */
         fun start(context: Context) {
             context.startForegroundService(Intent(context, ChatGptSignInService::class.java))
         }

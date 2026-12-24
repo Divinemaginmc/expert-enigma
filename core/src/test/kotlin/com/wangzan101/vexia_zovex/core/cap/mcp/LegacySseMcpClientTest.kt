@@ -28,7 +28,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 class LegacySseMcpClientTest {
-    /** 极简的 2024-11-05 服务:GET 开 SSE,POST 回 202,响应从 SSE 推回来。 */
+    /** 极简的 2024-11-05 Server:GET 开 SSE,POST 回 202,响应从 SSE 推回来。 */
     private class SseServer(
         private val strictIds: Boolean = false,
         private val pingBeforeCallResult: Boolean = false,
@@ -120,7 +120,7 @@ class LegacySseMcpClientTest {
                 }
                 synchronized(this) {
                     sseOut?.let { stream ->
-                        // 先发一条和这次调用同 id 的服务端请求,再发真正的回复
+                        // 先发一条和这次Calls同 id 的Server端请求,再发真正的Reply
                         if (pingBeforeCallResult && method == "tools/call") {
                             send(stream, "message", "{\"jsonrpc\":\"2.0\",\"id\":$id,\"method\":\"ping\"}")
                         }
@@ -146,7 +146,7 @@ class LegacySseMcpClientTest {
             out.flush()
         }
 
-        /** 服务端掐断 SSE 流。 */
+        /** Server端掐断 SSE 流。 */
         fun dropStream() { runCatching { sseSocket?.close() } }
 
         override fun close() {
@@ -180,7 +180,7 @@ class LegacySseMcpClientTest {
             try {
                 server.dropStream()
                 while (endpoint.alive) delay(10)
-                // 流断了:不等满 600 秒,立即失败,交给上层重连
+                // 流断了:不等满 600 秒,立即Error,交给Up层重连
                 val result = endpoint.call("search", buildJsonObject {})
                 assertTrue(result.isError)
             } finally { endpoint.close() }
@@ -227,7 +227,7 @@ class LegacySseMcpClientTest {
         }
     }
 
-    /** 时限走协程时钟:runTest 的虚拟时间里服务端一直不回,timeoutSec 一到就失败,不真的等。 */
+    /** 时限走协程时钟:runTest 的虚拟Time里Server端一直不回,timeoutSec 一到就Error,不真的等。 */
     @Test(timeout = 20_000) fun silentSseResponseFailsWithinTimeoutSec() = runTest {
         val server = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
         val pool = Executors.newSingleThreadExecutor()
@@ -241,7 +241,7 @@ class LegacySseMcpClientTest {
                     release.await()
                 }
             }
-            // 读超时远长于 timeoutSec;服务端不回响应头时,按 timeoutSec 失败
+            // 读超时远长于 timeoutSec;Server端不回响应头时,按 timeoutSec Error
             val http = OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS).build()
             val result = LegacySseMcpEndpoint.connect(
                 "silent", "http://127.0.0.1:${server.localPort}/mcp", http, timeoutSec = 1,

@@ -31,14 +31,14 @@ import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.TASK_IN
 import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.USER_CURRENT
 import com.wangzan101.vexia_zovex.cap.phone.shell.ShellService.Companion.sameCopy
 
-// 助手服务:启动应用、链接与分享、系统动作、分身与多用户、自家页面
+// 助手Server:启动Apply", "链接与Share", "系统动作", "分身与多User", "自家页面
 /**
- * 以 shell 包名调 IActivityTaskManager.startActivityAsUser([ShellService.startActivityAsUser]),带 [options](落在哪块屏)。
- * 系统接下了(结果 >= 0)为 true;拒绝时记下结果码([what] 标明是哪一次启动)、返回 false。接口不可用时抛出,由调用方退回别的路。
+ * 以 shell Package名调 IActivityTaskManager.startActivityAsUser([ShellService.startActivityAsUser]),带 [options](落在哪块屏)。
+ * 系统接Down了(结果 >= 0)为 true;Refuse时Remember结果码([what] 标明是哪一次启动)", "Back false。API typeUnavailable时抛出,由Calls方退回别的路。
  */
 /**
  * 往 [displayId] 启动用的 ActivityOptions。主屏灭着时先唤醒 Vexia Zovex 这块屏所在的组(见 [DisplayAwake.beforeUse]),
- * 不然 App 落在睡着的屏上,启动后点不动。
+ * 不然 App 落在睡着的屏Up,启动后点不动。
  */
 internal fun ShellService.launchOptions(displayId: Int): ActivityOptions {
     awake.beforeUse(displayId)
@@ -57,9 +57,9 @@ internal fun ShellService.startAsShell(intent: Intent, resolvedType: String?, op
 }
 
 /**
- * 启动前的占用检查:[onMain] 为真(用户在主屏用着)→ [START_IN_USE_ON_MAIN];[packages] 在 Vexia Zovex 另一块屏上
- * ([userId] 不为空时只看那份用户里的)→ [START_IN_USE_BY_OTHER];都没有为 null。
- * 看不清任务状态时为 [START_ERROR]:宁可不启动,也不冒险打扰用户。
+ * 启动前的占用检查:[onMain] 为真(User在主屏用着)→ [START_IN_USE_ON_MAIN];[packages] 在 Vexia Zovex 另一块屏Up
+ * ([userId] 不为空时只看那份User里的)→ [START_IN_USE_BY_OTHER];都None为 null。
+ * 看不清任务Status时为 [START_ERROR]:宁可不启动,也不冒险打扰User。
  */
 internal inline fun ShellService.inUseCode(packages: Collection<String>, displayId: Int, userId: Int? = null, onMain: () -> Boolean): Int? = try {
     when {
@@ -72,24 +72,24 @@ internal inline fun ShellService.inUseCode(packages: Collection<String>, display
     START_ERROR
 }
 
-/** 能接链接或系统动作的这些包里,有一个在主屏有任务(规则见 [ShellLinks.inUse])。 */
+/** 能接链接or系统动作的这些Package里,有一个在主屏有任务(规则见 [ShellLinks.inUse])。 */
 internal fun ShellService.linkInUseOnMain(packages: List<String>): Boolean =
     ShellLinks.inUse(packages, tasksOn(Display.DEFAULT_DISPLAY).flatMap(::packagesOf).toSet())
 
 /**
- * 在 [userId] 那份用户里启动 [packageName](见 [startApp]);占用只看这一份(包名 + 用户)。
- * [userId] 是 Vexia Zovex 自己的用户时按原来的方式启动(USER_CURRENT、包管理器给的入口);别的用户先在那份用户里查启动入口,
- * 再以那份用户启动,接口不可用时退回 `am start --user`。
+ * 在 [userId] 那份User里启动 [packageName](见 [startApp]);占用只看这一份(Package名 + User)。
+ * [userId] 是 Vexia Zovex 自己的User时按原来的方式启动(USER_CURRENT", "Package管理器给的入口);别的User先在那份User里查启动入口,
+ * 再以那份User启动,API typeUnavailable时退回 `am start --user`。
  */
 internal fun ShellService.start(displayId: Int, packageName: String, userId: Int): Int = synchronized(launchLock) {
     if (!ownDisplay(displayId)) return START_ERROR
     inUseCode(listOf(packageName), displayId, userId) { inUseOnMainScreen(packageName, userId) }?.let { return it }
-    // 上次任务留下的那个任务还在主屏后面:整个挪回来,接着那一页做,不另开一个从头来
+    // Up次任务留Down的那个任务还在主屏后面:整个挪回来,接着那一页做,不另开一个从头来
     if (resumeKept(displayId, packageName, userId)) return START_OK
     val intent = launchIntent(packageName, userId) ?: return START_NOT_FOUND
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val options = launchOptions(displayId).toBundle()
-    // 另一份用户里的先走桌面打开图标的那条路:有的系统对程序启动的另一份先弹「用哪一个打开」,桌面这条路不弹
+    // 另一份User里的先走桌面Open图标的那条路:有的系统对程序启动的另一份先弹「用哪一个Open」,桌面这条路不弹
     val component = intent.component
     if (userId != myUser && component != null && startAsLauncher(component, userId, options)) return START_OK
     val ok = try {
@@ -104,14 +104,14 @@ internal fun ShellService.start(displayId: Int, packageName: String, userId: Int
 }
 
 /**
- * 像桌面那样打开另一份用户 [userId] 里的启动页 [component]:ILauncherApps.startActivityAsUser(LauncherApps.startMainActivity
- * 背后的接口),带同样的 [options](启动到 Vexia Zovex 的屏)。系统那边按调用方查能不能碰那份用户:shell 有跨用户的权限,
- * 包名也对得上自己的 uid。接口不在、或被拒(抛错)返回 false,调用方改走 startActivityAsUser。
+ * 像桌面那样Open另一份User [userId] 里的启动页 [component]:ILauncherApps.startActivityAsUser(LauncherApps.startMainActivity
+ * 背后的API type),带同样的 [options](启动到 Vexia Zovex 的屏)。系统那边按Calls方查能不能碰那份User:shell 有跨User的Permissions,
+ * Package名也对得Up自己的 uid。API type不在", "or被拒(抛错)Back false,Calls方Change走 startActivityAsUser。
  */
 internal fun ShellService.startAsLauncher(component: ComponentName, userId: Int, options: Bundle): Boolean = try {
     val la = launcherApps ?: throw IllegalStateException("no launcherapps service")
     val user = UserHandle.getUserHandleForUid(userId * PER_USER_RANGE)
-    // 安卓 11 起:(caller, callingPackage, callingFeatureId, component, sourceBounds, opts, user);更早没有 callingFeatureId
+    // 安卓 11 起:(caller, callingPackage, callingFeatureId, component, sourceBounds, opts, user);EarlierNone callingFeatureId
     val m = la.javaClass.methods.first { it.name == "startActivityAsUser" && it.parameterTypes.size in 6..7 && ComponentName::class.java in it.parameterTypes }
     val args: Array<Any?> = if (m.parameterTypes.size == 7) arrayOf(null, ShellContext.SHELL_PACKAGE, null, component, null, options, user)
     else arrayOf(null, ShellContext.SHELL_PACKAGE, component, null, options, user)
@@ -123,8 +123,8 @@ internal fun ShellService.startAsLauncher(component: ComponentName, userId: Int,
 }
 
 /**
- * 打开 [packageName] 用的 intent:Vexia Zovex 自己的用户里就是包管理器给的入口;别的用户里查那份用户的启动页
- * (隐藏接口 queryIntentActivitiesAsUser,不行改问 `cmd package query-activities --user`)。查不到为 null。
+ * Open [packageName] 用的 intent:Vexia Zovex 自己的User里就是Package管理器给的入口;别的User里查那份User的启动页
+ * (HideAPI type queryIntentActivitiesAsUser,不行Change问 `cmd package query-activities --user`)。查不到为 null。
  */
 @SuppressLint("PrivateApi")
 internal fun ShellService.launchIntent(packageName: String, userId: Int): Intent? {
@@ -143,7 +143,7 @@ internal fun ShellService.launchIntent(packageName: String, userId: Int): Intent
     return Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(ComponentName(pkg, cls))
 }
 
-/** 这些包里有在 Vexia Zovex 另一块屏(不是 [displayId])上的任务:那是别的任务正在用的 App。[userId] 不为空时只看那份用户里的。 */
+/** 这些Package里有在 Vexia Zovex 另一块屏(不是 [displayId])Up的任务:那是别的任务正In use的 App。[userId] 不为空时只看那份User里的。 */
 internal fun ShellService.onOtherOwnDisplay(packages: Collection<String>, displayId: Int, userId: Int? = null): Boolean {
     val others = synchronized(displays) { displays.keys.toSet() } - displayId
     if (others.isEmpty()) return false
@@ -151,18 +151,18 @@ internal fun ShellService.onOtherOwnDisplay(packages: Collection<String>, displa
     return allTasks().any { t -> displayField.getInt(t) in others && packages.any { isCopy(t, it, userId) } }
 }
 
-/** 任务是 [packageName] 在 [userId] 那份用户里的那份(规则见 [sameCopy])。 */
+/** 任务是 [packageName] 在 [userId] 那份User里的那份(规则见 [sameCopy])。 */
 internal fun ShellService.isCopy(task: Any, packageName: String, userId: Int?): Boolean =
     sameCopy(packagesOf(task), runCatching { TASK_INFO.getField("userId").getInt(task) }.getOrNull(), packageName, userId)
 
-/** [restartApp] 作用在 [userId] 那份用户里的那份:只看这一份的任务、只结束这份用户里的进程,装在别的用户里的另一份不动。 */
+/** [restartApp] 作用在 [userId] 那份User里的那份:只看这一份的任务", "只Until这份User里的进程,装在别的User里的另一份不动。 */
 internal fun ShellService.restart(displayId: Int, packageName: String, userId: Int): Int = synchronized(launchLock) {
-    // 不是自己建的屏(含主屏)一律不动,更不能先结束进程
+    // 不是自己建的屏(含主屏)一律不动,更不能先Until进程
     if (!ownDisplay(displayId)) return START_ERROR
     val decision = try {
-        // 别的任务正在 Vexia Zovex 另一块屏上用它:绝不结束它的进程
+        // 别的任务正在 Vexia Zovex 另一块屏Up用它:绝不Until它的进程
         if (onOtherOwnDisplay(listOf(packageName), displayId, userId)) return START_IN_USE_BY_OTHER
-        // 要从头开:上次任务留在主屏后面的那份是 Vexia Zovex 自己留下的,先关掉,不算用户的状态
+        // 要从头开:Up次任务留在主屏后面的那份是 Vexia Zovex 自己留Down的,先关掉,不算User的Status
         dropKept(packageName, userId)
         val displayField = TASK_INFO.getField("displayId")
         val taskDisplays = allTasks().filter { isCopy(it, packageName, userId) }.map { displayField.getInt(it) }
@@ -184,8 +184,8 @@ internal fun ShellService.restart(displayId: Int, packageName: String, userId: I
 }
 
 /**
- * 这台手机的用户,按安卓原版的 UserInfo / UserProperties 读(隐藏接口反射):标记、类型、资料组、是否在运行、安静模式、
- * 是否和当前用户共用媒体、是否对别的 App 隐藏。读不到用户列表为 null;单项读不到的留空(按不满足算,见 [AppCopies])。
+ * This phone的User,按安卓原版的 UserInfo / UserProperties 读(HideAPI type反射):Mark", "类型", "资料组", "是否在运行", "安静模式", "
+ * 是否和CurrentUser共用媒体", "是否对别的 App Hide。读不到User列表为 null;单项读不到的留空(按不满足算,见 [AppCopies])。
  */
 @SuppressLint("PrivateApi")
 internal fun ShellService.users(): List<AppCopies.User>? {
@@ -194,7 +194,7 @@ internal fun ShellService.users(): List<AppCopies.User>? {
     val list = (runCatching { um.javaClass.getMethod("getAliveUsers").invoke(um) }.getOrNull()
         ?: runCatching { um.javaClass.getMethod("getUsers").invoke(um) }.getOrNull()) as? List<*> ?: return null
     val info = Class.forName("android.content.pm.UserInfo")
-    // 系统自己给标记起的名字(dumpsys user 用的同一个 UserInfo.flagsToString,含系统自定义的标记);反射不行时读 dumpsys user
+    // 系统自己给Mark起的Name(dumpsys user 用的同一个 UserInfo.flagsToString,含系统Custom的Mark);反射不行时读 dumpsys user
     val flagsToString = runCatching { info.getMethod("flagsToString", Int::class.javaPrimitiveType) }.getOrNull()
     val dumped by lazy { sh("dumpsys", "user").takeIf { it.first == 0 }?.second?.let(AppCopies::parseDumpsys).orEmpty() }
     return list.filterNotNull().map { u ->
@@ -218,26 +218,26 @@ internal fun ShellService.users(): List<AppCopies.User>? {
             mediaShared = prop("isMediaSharedWithParent") as? Boolean,
             hidden = (prop("getProfileApiVisibility") as? Int)?.let { it == PROFILE_API_VISIBILITY_HIDDEN },
             flagNames = names,
-            // dumpsys 里的 parentId 就是资料组(不是自己、也不是「不在组里」时才写);读到了一并带上
+            // dumpsys 里的 parentId 就是资料组(不是自己", "也不是「不在组里」时才写);读到了一并带Up
             parentId = group.takeIf { it != id && it != AppCopies.NO_PROFILE_GROUP } ?: if (flagsToString == null) dumped[id]?.parentId else null,
         )
     }
 }
 
-/** flagsToString 的结果(如 "CLONED_PROFILE|FULL|INITIALIZED",有的版本带花括号)拆成名字。 */
+/** flagsToString 的结果(如 "CLONED_PROFILE|FULL|INITIALIZED",有的Versions带花括号)拆成Name。 */
 internal fun ShellService.flagNames(s: String): List<String> = s.trim('{', '}', ' ').split('|', ' ', ',').map(String::trim).filter(String::isNotEmpty)
 
 /**
- * 以 shell 身份把 Vexia Zovex 的兼容性自检页([SystemIntents.OWN_PAGE_CLASS])开到这块屏,和 [startApp] 同一条路
+ * 以 shell 身份把 Vexia Zovex 的Compatibility self-check页([SystemIntents.OWN_PAGE_CLASS])开到这块屏,和 [startApp] 同一条路
  * (startActivityAsUser 带 setLaunchDisplayId,不行退回 `am start --display`)。那一页只对持有 INTERACT_ACROSS_USERS_FULL 的
- * 调用方开放(shell 有,普通 App 没有);shell 启动不受后台启动页面的限制。包名必须是 Vexia Zovex 自己的,别的组件一律不开。
+ * Calls方开放(shell 有,普通 App None);shell 启动不受Background启动页面的限制。Package名必须是 Vexia Zovex 自己的,别的组件一律不开。
  */
 internal fun ShellService.startOwnPage(displayId: Int, intent: Intent): Int {
     val component = intent.component ?: return START_INVALID_LINK
     val mine = runCatching { context.packageManager.getPackagesForUid(allowedUid)?.toList() }.getOrNull().orEmpty()
-    // 只有 Vexia Zovex 调得到这个服务;包名再核一次(查不到 Vexia Zovex 的包名时只认类名)
+    // 只有 Vexia Zovex 调得到这个Server;Package名再核一次(查不到 Vexia Zovex 的Package名时只认类名)
     if (component.className != SystemIntents.OWN_PAGE_CLASS || (mine.isNotEmpty() && component.packageName !in mine)) return START_INVALID_LINK
-    // 每次都从头开一页:旧的那一页连同它的任务清掉,新的一定在 Vexia Zovex 屏的最上面
+    // 每次都从头开一页:旧的那一页连同它的任务清掉,New的一定在 Vexia Zovex 屏的最Up面
     val page = Intent().setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
     val options = launchOptions(displayId).toBundle()
     val ok = try {
@@ -250,11 +250,11 @@ internal fun ShellService.startOwnPage(displayId: Int, intent: Intent): Int {
 }
 
 /**
- * 能接 [intent] 的页面,(包名, 完整类名)。系统接口在这一侧查不了时改问系统服务(见 [ActivityQuery]);都不行时为 null。
- * [type] 是 intent 的数据类型(命令里要单独给)。
+ * 能接 [intent] 的页面,(Package名, 完整类名)。系统API type在这一侧查不了时Change问系统Server(见 [ActivityQuery]);都不行时为 null。
+ * [type] 是 intent 的Data类型(命令里要单独给)。
  */
 internal fun ShellService.activitiesFor(intent: Intent, type: String?): List<Pair<String, String>>? = try {
-    // 没导出的页面查得到却启动不了(带包名查时会混进来,如淘宝的搜索结果页):当作没人接
+    // 没Export的页面查得到却启动不了(带Package名查时会混进来,如淘宝的Search results页):当作没人接
     context.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
         .filter { it.activityInfo.exported }
         .map { it.activityInfo.packageName to it.activityInfo.name }
@@ -276,7 +276,7 @@ internal fun ShellService.launchView(displayId: Int, action: String?, uri: Strin
     val intent = Intent(action ?: Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     uri?.let { intent.data = Uri.parse(it) }
     packageName?.let { intent.setPackage(it) }
-    // 网页式链接只交给声明了可从链接打开的页面,不碰 App 的内部页面
+    // Web式链接只交给声明了可从链接Open的页面,不碰 App 的内部页面
     if (action == null) intent.addCategory(Intent.CATEGORY_BROWSABLE)
     val candidates = activitiesFor(intent, null) ?: return START_ERROR
     if (candidates.isEmpty()) return START_UNRESOLVED
@@ -336,7 +336,7 @@ internal fun ShellService.launchShareFile(displayId: Int, packageName: String, u
 /** [ShellService.startSystemAction] 的实现。 */
 internal fun ShellService.launchSystemAction(displayId: Int, intent: Intent, asVexiaZovex: PendingIntent?): Int = synchronized(launchLock) {
     if (!ownDisplay(displayId)) return START_ERROR
-    // Vexia Zovex 自己的兼容性自检页:以 shell 身份直接开到这块屏
+    // Vexia Zovex 自己的Compatibility self-check页:以 shell 身份直接开到这块屏
     if (intent.component?.className == SystemIntents.OWN_PAGE_CLASS) return startOwnPage(displayId, intent)
     if (!SystemIntents.allowed(intent.action, intent.dataString)) return START_INVALID_LINK
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -353,7 +353,7 @@ internal fun ShellService.launchSystemAction(displayId: Int, intent: Intent, asV
     }
     if (asShell) return START_OK
     if (asVexiaZovex == null) return START_ERROR
-    // 安卓 14 起 PendingIntent 的发出方要明说允许它从后台启动页面
+    // 安卓 14 起 PendingIntent 的Send方要明SpeakAllow它从Background启动页面
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         options.setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
     }

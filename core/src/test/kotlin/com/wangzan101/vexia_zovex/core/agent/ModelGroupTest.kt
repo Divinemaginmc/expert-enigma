@@ -69,7 +69,7 @@ class ModelGroupTest {
             ModelHealthRegistry(), StickyTable(), "g/s",
         )
         assertEquals(listOf("seeing"), pool.ordered(ModelNeed(toolCalls = true, vision = true, estimatedTokens = 50_000)).map { it.model.name })
-        // 上下文不够时放宽窗口限制,交给压缩;工具/看图不够不能放宽
+        // Context不够时放宽窗口限制,交给压缩;Tools/View image不够不能放宽
         assertEquals(setOf("no-tools", "blind", "seeing"), pool.ordered(ModelNeed(estimatedTokens = 50_000)).map { it.model.name }.toSet())
     }
 
@@ -83,7 +83,7 @@ class ModelGroupTest {
             listOf(poolMember("a", a, 0), poolMember("b", b, 1)),
             ModelHealthRegistry(), sticky, "g/s",
         )
-        // 原始估算超过 a 的窗口,但压缩后可能放得下:粘性成员不能被静默换掉
+        // 原始估算超过 a 的窗口,但压缩后可能放得Down:粘性Members不能被静默Use掉
         assertEquals("a", pool.ordered(ModelNeed(estimatedTokens = 100_000)).first().model.name)
     }
 
@@ -96,9 +96,9 @@ class ModelGroupTest {
             listOf(poolMember("a", text, 0), poolMember("b", eye, 1)),
             ModelHealthRegistry(), StickyTable(), null,
         )
-        // 主成员看不了图就不开截图,避免第一张图之后永久换到备用成员
+        // 主Members看不了图就不开Screenshot,避免第一张图之后永久Use到备用Members
         assertFalse(pool.capabilities.vision)
-        // 真的需要看图时仍然只把图发给能看图的成员
+        // 真的需要View image时仍然只把图发给Can see images的Members
         assertEquals(listOf("eye"), pool.ordered(ModelNeed(vision = true, images = 1)).map { it.model.name })
     }
 
@@ -155,7 +155,7 @@ class ModelGroupTest {
         )
         val first = pool.ordered(ModelNeed()).first()
         pool.noteResult(first, 100, null)
-        // 选完就粘住:后续排序都以它开头
+        // 选完就粘住:Later排序都以它开头
         assertEquals(first.model.name, pool.ordered(ModelNeed()).first().model.name)
     }
 
@@ -204,7 +204,7 @@ class ModelGroupTest {
             g, listOf(poolMember("a", a, weight = 1), poolMember("b", b, weight = 3)),
             ModelHealthRegistry(), StickyTable(), null, weights.forGroup("g"),
         )
-        // 两个任务各建一个池:累计值不能重置,否则每次都先选同一个成员
+        // 两个任务各建一个池:累计Value不能Reset,否则每次都先选同一个Members
         val first = pool().ordered(ModelNeed()).first().model.name
         val second = pool().ordered(ModelNeed()).first().model.name
         assertTrue(first != second)
@@ -291,7 +291,7 @@ class ModelCallerGroupTest {
             listOf(poolMember("a", a, 0), poolMember("b", b, 1)),
             ModelHealthRegistry(), StickyTable(), "g/s",
         )
-        // 策略允许重试 3 次;组里还有下一个成员时,限流和别的一时故障一样只在同一成员上重试一次
+        // StrategyAllowRetry 3 次;组里还有Next matchMembers时,限流和别的一时故障一样只在同一MembersUpRetry一次
         val caller = ModelCaller(pool, toolDispatcher(FakeScreen()), null, SpeedFlags.OFF,
             RetryPolicy(maxRetries = 3, jitter = { 0.0 }), {}, { 0 })
         caller.reset("system")
@@ -305,7 +305,7 @@ class ModelCallerGroupTest {
         }
     }
 
-    /** 一直限流的成员,每次都带 [retryAfterMs];[calls] 记被请求了几次,每次被请求时调 [onCall]。 */
+    /** 一直限流的Members,每次都带 [retryAfterMs];[calls] 记被请求了几次,每次被请求时调 [onCall]。 */
     private class RateLimitedModel(
         override val name: String, private val retryAfterMs: Long, private val onCall: () -> Unit = {},
     ) : ChatModel {
@@ -341,7 +341,7 @@ class ModelCallerGroupTest {
             RateLimitGovernor.reset()
         }
         assertTrue(thrown is ModelError.RateLimited)
-        // 要等 30 秒:组里还有 b,a 不等、不重试;b 是最后一个,也没有备援,照旧等一次再试
+        // 要等 30 秒:组里还有 b,a 不等", "不Retry;b 是Last一个,也None备援,照旧等一次再试
         assertEquals(1, a.calls)
         assertEquals(0L, bFirstAskedAt)
         assertEquals(2, b.calls)
@@ -364,7 +364,7 @@ class ModelCallerGroupTest {
         try {
             val answer = caller.ask(emptyList(), emptyList(), 1)
             assertEquals(listOf(Part.Text("from backup")), answer.parts)
-            // 主模型后面还有备援:组里最后一个成员也不等,直接交给备援
+            // Main model后面还有备援:组里Last一个Members也不等,直接交给备援
             assertEquals(1, a.calls)
             assertEquals(1, b.calls)
             assertEquals(1, backup.requests.size)
@@ -389,7 +389,7 @@ class ModelCallerGroupTest {
         try {
             val answer = caller.ask(emptyList(), emptyList(), 1)
             assertEquals(listOf(Part.Text("from backup")), answer.parts)
-            // 组里只有一个候选,主模型后面有备援:和单个主模型配备援一样,不等、不重试
+            // 组里只有一个候选,Main model后面有备援:和单个Main model配备援一样,不等", "不Retry
             assertEquals(1, a.calls)
             assertEquals(1, backup.requests.size)
             assertEquals(0L, currentTime)
@@ -422,7 +422,7 @@ class ModelCallerGroupTest {
         val privatePart = Part.Thinking("private")
         val withPrivate = Message(Role.Assistant, listOf(privatePart, Part.Text("a2")), com.wangzan101.vexia_zovex.core.model.Author.Vexia Zovex)
         caller.noteReply(withPrivate, a, null)
-        // a 下一次失败,b 接答:b 收到的历史里不能有 a 的思考内容
+        // a Down一次Error,b 接答:b 收到的历史里不能有 a 的思考Content
         val answer = caller.ask(listOf(firstMessage, withPrivate), emptyList(), 2)
         assertEquals(reply("b1"), answer)
         assertTrue(sent.single().flatMap { it.parts }.none { it is Part.Thinking })

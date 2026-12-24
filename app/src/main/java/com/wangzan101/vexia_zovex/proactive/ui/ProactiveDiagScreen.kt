@@ -50,12 +50,12 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** 收件箱预览里每条通知下最多显示几段之前的文字。 */
+/** 收件箱Preview里每条NotificationsDown最多Show几段之前的Text。 */
 private const val HISTORY_SHOWN = 5
 
 /**
- * 开发者选项 › 读取通知诊断:监听状态、今天的计数和用量、值得提醒的反馈数、判定和归纳的状态、每个 App 的归纳计数、
- * 最近收到的通知和判定结果。排查问题时用,不放在读取通知页上。
+ * Developer options › Notification diagnostics:监ListenStatus", "Today的计数和用量", "Worth a look的反馈数", "判定和归纳的Status", "每个 App 的归纳计数", "
+ * Recent收到的Notifications和判定结果。排查问题时用,不放在Read notifications页Up。
  */
 @Composable
 fun ProactiveDiagScreen(onBack: () -> Unit) {
@@ -101,8 +101,8 @@ fun ProactiveDiagScreen(onBack: () -> Unit) {
 }
 
 /**
- * 诊断:监听状态、今天的计数、判定和归纳的状态、失败的再试一次、每个 App 的归纳计数、最近收到的通知和判定结果。
- * 排查问题时用,平时不用看。计数里不显示任何通知文字;「最近的通知」显示的是还在内存里的那些。
+ * 诊断:监ListenStatus", "Today的计数", "判定和归纳的Status", "Error的Try again", "每个 App 的归纳计数", "Recent收到的Notifications和判定结果。
+ * 排查问题时用,平时None看。计数里不Show任何NotificationsText;「Recent notifications」Show的是还在内存里的那些。
  */
 @Composable
 private fun Diagnostics(
@@ -117,9 +117,9 @@ private fun Diagnostics(
     budgetOut: Boolean,
     allowed: Set<String>,
     contacts: List<ObservedContact>,
-    /** 今天用了多少 Token、多少次请求(和上限)。 */
+    /** Today用了多少 Token", "多少次请求(和Up限)。 */
     usage: String,
-    /** 值得提醒:看过的和没看就处理了的条数。 */
+    /** Worth a look:看过的和没看就处理了的条数。 */
     hintFeedback: String,
     label: (String) -> String,
     timeFormat: java.text.DateFormat,
@@ -147,7 +147,7 @@ private fun Diagnostics(
                 else -> counts
             }
             ListRow(null, line, counts.takeIf { it != line && triage.status != TriageStatus.Sending })
-            // 连不上而停着时也给这个入口:那一批没有记成失败(失败数是 0),不给的话用户只能干等
+            // 连不Up而停着时也给这个入口:那一批None记成Error(Error数是 0),不给的话User只能干等
             if (c.failed > 0 || triage.status == TriageStatus.Unreachable) {
                 ListRow(null, stringResource(R.string.proactive_triage_retry), onClick = { runtime.retryTriage() })
             }
@@ -166,7 +166,7 @@ private fun Diagnostics(
         }
     }
 
-    // 每个 App 归纳了多少(不显示名字):联系人比名字多很多,说明通知键不是一个会话一个
+    // 每个 App 归纳了多少(不ShowName):联系人比Name多很多,Speak明Notifications键不是一个会话一个
     val counted = allowed.filterNot(NoticeFilter::isSelf).sortedBy { label(it).lowercase() }
     if (counted.isNotEmpty()) {
         GroupLabel(stringResource(R.string.proactive_learn_apps))
@@ -181,7 +181,7 @@ private fun Diagnostics(
                     first = i == 0,
                     detail = stringResource(
                         R.string.proactive_learn_contacts_feed, mine.size, mine.map { it.name }.distinct().size, f.contactsAccepted, f.contactDroppedTotal,
-                    ) + if (reasons.isEmpty()) "" else " ($reasons)",
+                    ) + if (reasons.isEmpty()) " " else " ($reasons)",
                 )
             }
         }
@@ -198,7 +198,7 @@ private fun Diagnostics(
                     style = VexiaZovexType.Hint, color = VexiaZovexTheme.colors.ink3,
                 )
                 if (r.title.isNotBlank()) Text(r.title, style = VexiaZovexType.Body, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                // 同一条通知重发前显示过的话(最后一段就是下面的正文,不重复);只显示最近 HISTORY_SHOWN 段,更早的给个数
+                // 同一条NotificationsResend前Show过的话(Last一段就是Down面的正文,不重复);只ShowRecent HISTORY_SHOWN 段,Earlier的给个数
                 val earlier = inbox.history[r.key].orEmpty().dropLast(1)
                 if (earlier.size > HISTORY_SHOWN) {
                     Text(stringResource(R.string.proactive_history_more, earlier.size - HISTORY_SHOWN), style = VexiaZovexType.Hint, color = VexiaZovexTheme.colors.ink3)
@@ -217,8 +217,8 @@ private fun Diagnostics(
 }
 
 /**
- * 一条通知的判定标签:判定 · 理由(或内置说明);失败的说失败;还没判的没有标签。理由按纯文字显示。
- * 判过(或判失败)之后又有新内容的(在冷却、或冷却过了在等再判),照旧显示上次的结果,紧跟一句「有新内容,稍后再判」
+ * 一条Notifications的判定标签:判定 · 理由(orBuilt inSpeak明);Error的SpeakError;还没判的None标签。理由按纯TextShow。
+ * 判过(or判Error)之后又有NewContent的(在冷却", "or冷却过了在等再判),照旧ShowUp次的结果,紧跟一句「有NewContent,稍后再判」
  * (放在理由前面,理由长了被截掉的也不是它)。
  */
 @Composable
@@ -235,7 +235,7 @@ private fun triageLabel(marks: Map<String, TriageMark>, r: NoticeRecord): String
     return verdictLabel((any as TriageMark.Done).verdict, null)
 }
 
-/** 判定 · [hint](有的话)· 理由(或内置说明)。 */
+/** 判定 · [hint](有的话)· 理由(orBuilt inSpeak明)。 */
 @Composable
 private fun verdictLabel(v: TriageVerdict, hint: String?): String {
     val decision = stringResource(when (v.decision) {
@@ -251,5 +251,5 @@ private fun verdictLabel(v: TriageVerdict, hint: String?): String {
     return listOfNotNull(decision, hint, why.takeIf { it.isNotBlank() }).joinToString(" · ")
 }
 
-/** 显示完整数字，避免紧凑格式把预算四舍五入成另一个值。 */
+/** Show完整数字，避免紧凑Format把预算四舍五入成另一个Value。 */
 private fun tokenBudgetNumber(value: Long): String = java.text.NumberFormat.getIntegerInstance().format(value)

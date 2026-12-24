@@ -10,10 +10,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 自检读屏按窗口归属认控件,不把合并节点和最上层窗口的包名混为一谈。 */
+/** 自检Reading the screen按窗口归属认控件,不把合并节点和最Up层窗口的Package名混为一谈。 */
 class SelfCheckWindowTest {
     @Test fun settingsSearchRequiresANewFieldOrARealFocusChange() {
-        val box = UiElement("@e1", "EditText", "搜索设置项", 1, 1, listOf(0, 0, 2, 2),
+        val box = UiElement("@e1", "EditText", "Search settings项", 1, 1, listOf(0, 0, 2, 2),
             "vigour_search_edit", clickable = true, editable = true, scrollable = false)
         val focused = box.copy(focused = true)
         assertTrue(settingsSearchActivated(listOf(box), focused))

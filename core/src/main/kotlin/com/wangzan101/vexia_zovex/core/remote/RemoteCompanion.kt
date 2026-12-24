@@ -3,17 +3,17 @@ package com.wangzan101.vexia_zovex.core.remote
 import com.wangzan101.vexia_zovex.core.agent.TaskState
 
 /**
- * Web 控制台要用的只读入口。和 [RemoteTasks] 分开:任务入口只认电脑交来的任务,
- * 这里看到的是手机上的对话和正在跑的任务,由 App 一侧从现有的对话存储与任务中心读取,不另存一份。
+ * Web 控制台要用的Read only入口。和 [RemoteTasks] 分开:任务入口只认From a computer的任务,
+ * 这里看到的是PhoneUp的Conversations和正在跑的任务,由 App 一侧从现有的Conversations存储与任务Medium心Read,不另存一份。
  */
 interface RemoteCompanion {
-    /** 最近的对话在前;没有内容的对话不列。 */
+    /** Recent的Conversations在前;NoneContent的Conversations不列。 */
     fun conversations(limit: Int): List<RemoteConversation>
 
-    /** 一个对话的轮次;对话不存在返回 null。[from] 小于 0 时取最后一段。 */
+    /** 一个Conversations的轮次;Conversations不存在Back null。[from] Small于 0 时取Last一段。 */
     fun conversation(id: String, from: Int, limit: Int): RemoteConversationPage?
 
-    /** 此刻在跑、排队或等用户的任务,包含手机上发起的。 */
+    /** 此刻在跑", "Queueor等User的任务,Package含PhoneUp发起的。 */
     fun running(): List<RemoteRunning>
 
     companion object {
@@ -21,9 +21,9 @@ interface RemoteCompanion {
         const val MAX_LIST = 50
         const val DEFAULT_PAGE = 8
         const val MAX_PAGE = 10
-        /** 轮次分页的 from 用它表示「取最后一段」。 */
+        /** 轮次分页的 from 用它表示「取Last一段」。 */
         const val TAIL = -1
-        // 一页最多 10 轮、单轮各项合计上限约 35 KB(按 3 字节/UTF-16 单元的 CJK 估算),
+        // 一页最多 10 轮", "单轮各项合计Up限约 35 KB(按 3 字节/UTF-16 单元的 CJK 估算),
         // 整页留在 relay 单帧 1 MiB 以内;截断过的字段由 truncated 标出。
         const val MAX_USER_TEXT = 2_000
         const val MAX_OUTCOME = 4_000
@@ -53,7 +53,7 @@ data class RemoteConversationPage(
     val turns: List<RemoteTurn>,
 )
 
-/** 一轮对话;超长的字段截断并标 [truncated]。 */
+/** 一轮Conversations;超长的字段截断并标 [truncated]。 */
 data class RemoteTurn(
     val index: Int,
     val userText: String,
@@ -65,7 +65,7 @@ data class RemoteTurn(
     val truncated: Boolean = false,
 )
 
-/** 一个正在跑的任务,状态沿用 [RemoteStatus] 的说法。 */
+/** 一个正在跑的任务,Status沿用 [RemoteStatus] 的Speak法。 */
 data class RemoteRunning(
     val conversationId: String,
     val goal: String,
@@ -92,8 +92,8 @@ object RemoteText {
 }
 
 /**
- * 把手机上的任务状态翻成控制台的说法。纯函数,放在 core:App 只提供对话编号、目标和当前状态,
- * 状态怎么读、截断多少都只有这一处,Web 端和以后别的客户端不会各说各的。
+ * 把PhoneUp的任务Status翻成控制台的Speak法。纯函数,放在 core:App 只提供Conversations编号", "目标和CurrentStatus,
+ * Status怎么读", "截断多少都只有这一处,Web 端和以后别的客户端不会各Speak各的。
  */
 object RemoteRunningView {
     fun of(conversationId: String, goal: String, state: TaskState, runId: String? = null): RemoteRunning {

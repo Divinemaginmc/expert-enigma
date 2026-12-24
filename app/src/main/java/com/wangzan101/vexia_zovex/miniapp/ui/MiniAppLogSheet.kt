@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 
-/** 撤销的结果：撤掉了、撤掉了但后来改过的跟着没了、撤了一部分（跳过了之后又改过的）、之前已经撤过、没东西可撤、没能撤。 */
+/** Undo的结果：撤掉了", "撤掉了但后来Change过的跟着没了", "撤了一部分（Skipped了之后又Change过的）", "之前已经撤过", "没东西可撤", "没能撤。 */
 enum class UndoOutcome(@StringRes val message: Int) {
     Done(R.string.miniapp_ui_undone),
     EditsRemoved(R.string.miniapp_log_undo_removed_edits),
@@ -42,8 +42,8 @@ enum class UndoOutcome(@StringRes val message: Int) {
 }
 
 /**
- * 照实说撤销的结果：引擎在 note 里写了跳过什么时就是只撤了一部分，不说成「已撤销」；
- * note 里只有「撤销插入时那一行后来改过」（[UNDO_REMOVED_EDITS]）时是撤掉了、但改动跟着没了。
+ * 照实SpeakUndo的结果：引擎在 note 里写了Skipped什么时就是只撤了一部分，不Speak成「Undone」；
+ * note 里只有「UndoInsert时那一行后来Change过」（[UNDO_REMOVED_EDITS]）时是撤掉了", "但Change动跟着没了。
  */
 internal fun undoOutcome(r: ActionResult?): UndoOutcome = when {
     r is ActionResult.Wrote -> when {
@@ -56,7 +56,7 @@ internal fun undoOutcome(r: ActionResult?): UndoOutcome = when {
     else -> UndoOutcome.Failed
 }
 
-/** 写入来源的种类（`user`、`vexia_zovex:…`、`mcp`、`feed:…`、`script:…`、`import`），面板里写成给人看的名字。 */
+/** 写入Source的种类（`user`", "`vexia_zovex:…`", "`mcp`", "`feed:…`", "`script:…`", "`import`），面板里写成给人看的Name。 */
 enum class LogSource(@StringRes val label: Int?) {
     You(R.string.miniapp_log_by_you),
     Vexia Zovex(R.string.miniapp_log_by_vexia_zovex),
@@ -77,7 +77,7 @@ internal fun logSource(source: String): LogSource = when {
     else -> LogSource.Other
 }
 
-/** 面板里的一行：一批写入，[actions] 和 [summaries] 是这一批里的各个动作和「表 +行数」；[undoable] 时给「撤销」。 */
+/** 面板里的一行：一批写入，[actions] 和 [summaries] 是这一批里的各个动作和「表 +行数」；[undoable] 时给「Undo」。 */
 internal data class LogBatch(
     val batch: Long,
     val atMs: Long,
@@ -87,7 +87,7 @@ internal data class LogBatch(
     val undoable: Boolean,
 )
 
-/** 同一批的几行合成一行，先后不变；不是用户自己写的、也还没撤销过的才能撤销（设计稿 §7.3）。 */
+/** 同一批的几行合成一行，先后不变；不是User自己写的", "也还没Undo过的才能Undo（设计稿 §7.3）。 */
 internal fun logBatches(lines: List<LogLine>, undone: Set<Long>): List<LogBatch> =
     lines.groupBy { it.batch }.map { (batch, ls) ->
         val first = ls.first()
@@ -101,9 +101,9 @@ internal fun logBatches(lines: List<LogLine>, undone: Set<Long>): List<LogBatch>
 private const val LOG_LINES = 100
 
 /**
- * 「变化记录」面板（设计稿 §7.3）：最近 100 条变化，一批一行：动作和摘要，时间和来源。
- * Vexia Zovex、数据来源、脚本、电脑、导入写的那一批给「撤销」：在后台以用户的名义撤一次，撤的时候按钮点不了；
- * 结果照实说（撤了一部分、已经撤过、没东西可撤都不说成「已撤销」）。数据变了（别处写入、刚撤销）自动重读。
+ * 「Change log」面板（设计稿 §7.3）：Recent 100 条变化，一批一行：动作和摘要，Time和Source。
+ * Vexia Zovex", "Data source", "Script", "Computer", "Import写的那一批给「Undo」：在Background以User的名义撤一次，撤的时候按钮点不了；
+ * 结果照实Speak（撤了一部分", "已经撤过", "没东西可撤都不Speak成「Undone」）。Data变了（别处写入", "刚Undo）Automatic重读。
  */
 @Composable
 fun MiniAppLogSheet(appId: String, onDismiss: () -> Unit) {

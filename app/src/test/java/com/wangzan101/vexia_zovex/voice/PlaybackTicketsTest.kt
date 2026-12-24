@@ -25,7 +25,7 @@ class PlaybackTicketsTest {
     }
 
     @Test
-    fun `新请求使旧请求失效`() {
+    fun `New请求使旧请求失效`() {
         val tickets = PlaybackTickets()
         val first = tickets.begin()
         assertTrue(tickets.owns(first))
@@ -35,25 +35,25 @@ class PlaybackTicketsTest {
     }
 
     @Test
-    fun `写文件完成时旧请求的回调被丢弃`() {
+    fun `Write fileDone时旧请求的回调被丢弃`() {
         val tickets = PlaybackTickets()
-        // 第一条请求开始写文件(挂起中),第二条请求紧跟着进来
+        // 第一条请求FromWrite file(SuspendMedium),第二条请求紧跟着进来
         val staleWrite = tickets.begin()
         val freshWrite = tickets.begin()
-        // 旧写文件先完成:它的代次已经作废,不允许落地成播放器
+        // 旧Write file先Done:它的代次已经作废,不Allow落地成Play器
         assertFalse(tickets.owns(staleWrite))
-        // 新写文件完成:只有它能继续建 MediaPlayer
+        // NewWrite fileDone:只有它能Resume建 MediaPlayer
         assertTrue(tickets.owns(freshWrite))
     }
 
     @Test
-    fun `主动停下后旧播放器的回调被丢弃`() {
+    fun `主动Stop后旧Play器的回调被丢弃`() {
         val tickets = PlaybackTickets()
         val playing = tickets.begin()
-        // 用户点了停止;prepare 还在路上的 MediaPlayer 之后才回调 onPrepared
+        // User点了Stop;prepare 还在路Up的 MediaPlayer 之后才回调 onPrepared
         tickets.invalidate()
         assertFalse(tickets.owns(playing))
-        // 之后的下一次播放拿到全新代次,不受这次作废影响
+        // 之后的Down一次Play拿到全New代次,不受这次作废影响
         val next = tickets.begin()
         assertTrue(tickets.owns(next))
     }

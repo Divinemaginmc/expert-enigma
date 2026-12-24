@@ -35,7 +35,7 @@ import com.wangzan101.vexia_zovex.task.TaskService
 import com.wangzan101.vexia_zovex.voice.SpeechChoice
 import com.wangzan101.vexia_zovex.voice.SystemSpeech
 
-/** 引导页的输入:由系统状态加上引导页自己记的几项(用户确认过的、跳过的、回头重做的)组成。引导页和诊断信息共用这一份。 */
+/** Steer页的Input:由系统Status加UpSteer页自己记的几项(User确认过的", "Skipped的", "回头重做的)组成。Steer页和Diagnostics共用这一份。 */
 fun SystemStatus.setupInputs(
     discovery: PairingDiscovery,
     repair: Boolean,
@@ -56,8 +56,8 @@ fun SystemStatus.setupInputs(
 )
 
 /**
- * 从 App 里各处现成的状态收一份 [DiagnosticsSnapshot]:系统状态、内置助手、自动恢复、模型配置、运行记录、检查更新。
- * 要读盘(运行记录),在后台线程调。[setup] 是引导页此刻的输入;不在引导页时按系统状态现建一份(没有用户确认过的步骤)。
+ * 从 App 里各处现成的Status收一份 [DiagnosticsSnapshot]:系统Status", "Built-in helper", "AutomaticRestore", "ModelConfiguring", "Run records", "Check for updates。
+ * 要读盘(Run records),在Background线程调。[setup] 是Steer页此刻的Input;不在Steer页时按系统Status现建一份(NoneUser确认过的步骤)。
  */
 object DiagnosticsCollector {
     private const val RECENT_RUNS = 3
@@ -117,13 +117,13 @@ object DiagnosticsCollector {
             speech = speech(app),
             crashes = crashes(app),
             crashLoop = com.wangzan101.vexia_zovex.diag.CrashGuard.crashLoop,
-            // 收诊断的同时落一次盘,导出记录时带得上同一份
+            // 收诊断的同时落一次盘,ExportRecords时带得Up同一份
             recentLog = com.wangzan101.vexia_zovex.diag.VexiaZovexLog.recent().takeLast(RECENT_LOG).also { com.wangzan101.vexia_zovex.diag.VexiaZovexLog.flush() },
             startup = com.wangzan101.vexia_zovex.diag.StartupReport.last,
         )
     }
 
-    /** 内置助手连着时问它每份别的用户的判定,再数能打开的另一份有几个(只数,不列包名);问不到为 null。 */
+    /** Built-in helper连着时问它每份别的User的判定,再数能Open的另一份有几个(只数,不列Package名);问不到为 null。 */
     private fun appCopies(app: VexiaZovexApp, phone: PhoneServices): String? = runCatching {
         val shell = phone.hub.shell.value ?: return null
         val summary = shell.appCopyUsers()?.getString(ShellService.KEY_COPY_SUMMARY) ?: return null
@@ -158,7 +158,7 @@ object DiagnosticsCollector {
     /** 只看状况,不为了诊断去读钥匙。 */
     private fun adbKey(context: Context): String? = runCatching {
         val src = AndroidAdb.identities(context)
-        src.state.name + (src.problem?.let { " ($it)" } ?: "")
+        src.state.name + (src.problem?.let { " ($it)" } ?: " ")
     }.getOrNull()
 
     private fun wifi(context: Context): Boolean? = runCatching {
@@ -182,7 +182,7 @@ object DiagnosticsCollector {
         )
     }
 
-    /** 语音转文字:选择、手机自带识别的能力和记号、手机上登记的识别服务(组件名、开不开放、要的权限)。 */
+    /** Speech to text:Choose", "PhoneSpeech input的Capabilities和记号", "PhoneUp登记的Speech inputServer(组件名", "开不开放", "要的Permissions)。 */
     private fun speech(app: VexiaZovexApp): DiagnosticsSnapshot.Speech? = runCatching {
         val settings = app.speech
         val cap = SystemSpeech.capability(app, settings.systemSilent.value)
@@ -192,7 +192,7 @@ object DiagnosticsCollector {
             SpeechChoice.Off -> "off"
             is SpeechChoice.Doubao -> "doubao-asr-2.0 / ${c.resourceId}"
             is SpeechChoice.FunAsr -> "funasr-ws @ ${Diagnostics.host(c.url)}"
-            is SpeechChoice.Bailian -> "bailian-asr / ${c.model} / ${c.region.name}" + if (c.workspace.isNotEmpty()) " / workspace" else ""
+            is SpeechChoice.Bailian -> "bailian-asr / ${c.model} / ${c.region.name}" + if (c.workspace.isNotEmpty()) " / workspace" else " "
             is SpeechChoice.Provider -> c.model + (app.providers.providers.value.firstOrNull { it.id == c.providerId }?.let { " @ ${Diagnostics.host(it.baseUrl)}" } ?: " (provider removed)")
         }
         DiagnosticsSnapshot.Speech(
@@ -202,27 +202,27 @@ object DiagnosticsCollector {
             silent = settings.systemSilent.value,
             remembered = settings.systemService,
             services = SystemSpeech.services(app).map { svc ->
-                // 它所在的应用自己有没有录音权限:识别服务说没有权限时,缺的常常是这一个,不是 Vexia Zovex 的
+                // 它所在的Apply自己有None录音Permissions:Speech inputServerSpeakNonePermissions时,缺的常常是这一个,不是 Vexia Zovex 的
                 val mic = when (com.wangzan101.vexia_zovex.voice.SpeechServiceMic.state(app, svc.component.substringBefore('/'))) {
                     com.wangzan101.vexia_zovex.voice.ServiceMic.Granted -> "granted"
                     com.wangzan101.vexia_zovex.voice.ServiceMic.Missing -> "NOT granted"
                     com.wangzan101.vexia_zovex.voice.ServiceMic.NotRequested -> "not requested"
                     com.wangzan101.vexia_zovex.voice.ServiceMic.Unknown -> "unknown"
                 }
-                svc.component + (if (svc.open) "" else " (not exported)") + (svc.permission?.let { " needs $it" } ?: "") + ", its own mic permission: $mic"
+                svc.component + (if (svc.open) " " else " (not exported)") + (svc.permission?.let { " needs $it" } ?: " ") + ", its own mic permission: $mic"
             },
             defaultService = com.wangzan101.vexia_zovex.voice.SpeechServiceMic.defaultService(app)?.flattenToShortString(),
         )
     }.getOrNull()
 
-    /** 最近几次崩溃(只取标题,堆栈不进诊断信息)。 */
+    /** Recent几次崩溃(只取Title,堆栈不进Diagnostics)。 */
     private fun crashes(app: VexiaZovexApp): List<DiagnosticsSnapshot.Crash> = runCatching {
         com.wangzan101.vexia_zovex.diag.CrashGuard.records(app).list().take(RECENT_CRASHES).map {
             DiagnosticsSnapshot.Crash(it.atMs, it.kind.id, it.process, it.headline)
         }
     }.getOrDefault(emptyList())
 
-    /** 最近几次运行:结局和步数取小结,模型取概要;目标、回答、失败原话都不取。 */
+    /** Recent几次运行:结局和Steps取Small结,Model取概要;目标", "Answer", "Error原话都不取。 */
     private fun runs(app: VexiaZovexApp): List<DiagnosticsSnapshot.Run> = runCatching {
         val store = app.runRecords
         val models = store.list().take(RECENT_RUNS * 2).associate { it.id to it.model }

@@ -6,8 +6,8 @@ import android.media.AudioTrack;
 import android.os.Bundle;
 
 /**
- * 正在出声的探针页:打开后一直循环播放一段无声的声音(播放器状态是「在播」,听不到),关掉时停下。
- * 其余同 {@link ShellProbeActivity}(把屏、任务报给测试)。任务结束时「正在出声的 App 默认关掉」用它来测。
+ * 正在出声的探针页:Open后一直循环Play一段None声的Sound(Play器Status是「在播」,Listen不到),关掉时Stop。
+ * 其余同 {@link ShellProbeActivity}(把屏", "任务报给Test)。任务Until时「正在出声的 App Default关掉」用它来测。
  */
 public class AudioProbeActivity extends ShellProbeActivity {
     private static final int RATE = 8000;
@@ -41,7 +41,7 @@ public class AudioProbeActivity extends ShellProbeActivity {
             try {
                 track.stop();
             } catch (IllegalStateException ignored) {
-                // 没开始播放就被关掉了
+                // 没FromPlay就被关掉了
             }
             track.release();
             track = null;

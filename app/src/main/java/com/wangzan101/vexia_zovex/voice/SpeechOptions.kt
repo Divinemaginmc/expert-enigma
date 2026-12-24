@@ -6,28 +6,28 @@ import com.wangzan101.vexia_zovex.i18n.tr
 import com.wangzan101.vexia_zovex.settings.Provider
 
 /**
- * 设置 › 模型 里「语音转文字」用到的纯逻辑:选择页怎么给服务商分组、用途卡片右边写什么。
+ * Settings › Model 里「Speech to text」用到的纯逻辑:Choose页怎么给Providers分组", "Roles卡片Right边写什么。
  * 不碰界面和网络,所以能直接单测。
  */
 object SpeechOptions {
     /**
-     * 选择页里的一组:[models] 只放像语音模型的。每组下面都另有一个手填入口(界面负责):
-     * 服务商的模型列表常常不全,语音模型尤其容易漏掉,也可能根本不提供列表。
+     * Choose页里的一组:[models] 只放像Speech models的。每组Down面都另有一个Typed in入口(界面负责):
+     * Providers的Model list常常不全,Speech models尤其容易漏掉,也可能根本不提供列表。
      */
     data class Group(val provider: Provider, val models: List<String>)
 
-    /** 能做转写的服务商各一组;模型按服务商给的列表原样列出,不按名字猜用途。 */
+    /** 能做转写的Providers各一组;ModelBy provider给的列表原样列出,不按Name猜Roles。 */
     fun groups(providers: List<Provider>): List<Group> =
         providers.filter(Transcriber::supports).map { provider ->
             Group(provider, provider.models.orEmpty().map { it.id })
         }
 
-    /** 卡片右边两行:[title] 是选了什么,[sub] 是补充(可能没有),[subOk] 为真时补充用「可用」的绿色。 */
+    /** 卡片Right边两行:[title] 是选了什么,[sub] 是补充(可能None),[subOk] 为真时补充用「Ready」的绿色。 */
     data class Summary(val title: String, val sub: String?, val subOk: Boolean)
 
     fun summary(choice: SpeechChoice, system: SystemCapability, providers: List<Provider>): Summary {
         val unset = Summary(tr(R.string.settings_not_set), null, false)
-        // 系统说有、试过却不响应
+        // 系统Speak有", "试过却不响应
         val silent = Summary(tr(R.string.speech_system), tr(R.string.speech_system_silent), false)
         return when (choice) {
             SpeechChoice.Off -> Summary(tr(R.string.models_off), null, false)
@@ -44,7 +44,7 @@ object SpeechOptions {
                 else -> unset
             }
             SpeechChoice.System -> when {
-                // 明确选了手机自带、现在却用不了:照实说,不悄悄换别的
+                // 明确选了Phone", "Now却用不了:照实Speak,不悄悄Use别的
                 system.usable -> systemSummary(system)
                 system.available -> silent
                 else -> Summary(tr(R.string.speech_system), tr(R.string.speech_system_gone), false)
@@ -56,7 +56,7 @@ object SpeechOptions {
         }
     }
 
-    /** 边说边转的服务在设置页里试连没通时的说法;不带服务端原话。 */
+    /** 边Speak边转的Server在Settings页里试连没通时的Speak法;Don’t sendServer端原话。 */
     fun probeFailure(e: Throwable): String = when {
         e is ModelError.Auth || e is LiveAsrError && e.auth -> tr(R.string.speech_live_auth)
         e is LiveAsrError -> tr(R.string.speech_live_refused, e.code)

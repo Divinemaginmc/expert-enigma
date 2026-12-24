@@ -10,8 +10,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Skydive 实时操控麦克风权限与底层采集状态切换:
- * 无权限建连绝不提前启 AudioRecord;连上后授权开麦同时拉起采集并解静音;已有权限照旧进页即听;任务侧无麦保持关闭。
+ * Skydive live controlMicrophonePermissions与底层采集Status切Use:
+ * NonePermissions建连绝不提前启 AudioRecord;连Up后Grant开麦同时拉起采集并解Mute;已有Permissions照旧进页即Listen;任务侧None麦保持Turn off。
  */
 class SkydiveMicPermissionTest {
     private class FakeAdm {
@@ -35,7 +35,7 @@ class SkydiveMicPermissionTest {
         val connectMic = skydiveMicForConnect(recordAudioGranted = false)
         assertFalse(connectMic)
 
-        // 建连前与连上后都保持静音且不启底层采集
+        // 建连前与连Up后都保持Mute且不启底层采集
         prepareSkydiveMicForOpen(connectMic, adm::setRecord, adm::setMute)
         assertEquals(listOf("mute=true", "record=false"), adm.calls)
         assertFalse(adm.recordEnabled)
@@ -45,7 +45,7 @@ class SkydiveMicPermissionTest {
         applySkydiveMicState(connectMic, adm::setRecord, adm::setMute)
         assertEquals(listOf("mute=true", "record=false"), adm.calls)
 
-        // 用户在 Live 态授权并开麦:先启底层 AudioRecord 再解除静音
+        // User在 Live 态Grant并开麦:先启底层 AudioRecord 再解除Mute
         adm.calls.clear()
         val afterGrant = skydiveMicAfterToggle(requested = true, phase = Phase.Live, recordAudioGranted = true)
         assertEquals(true, afterGrant)
@@ -54,7 +54,7 @@ class SkydiveMicPermissionTest {
         assertTrue(adm.recordEnabled)
         assertFalse(adm.muted)
 
-        // 关麦:先静音再停底层采集
+        // 关麦:先Mute再停底层采集
         adm.calls.clear()
         val afterOff = skydiveMicAfterToggle(requested = false, phase = Phase.Live, recordAudioGranted = true)
         assertEquals(false, afterOff)
@@ -69,13 +69,13 @@ class SkydiveMicPermissionTest {
         val connectMic = skydiveMicForConnect(recordAudioGranted = true)
         assertTrue(connectMic)
 
-        // 建连时先保持静音,允许初始化 AudioRecord
+        // 建连时先保持Mute,Allow初始化 AudioRecord
         prepareSkydiveMicForOpen(connectMic, adm::setRecord, adm::setMute)
         assertEquals(listOf("mute=true", "record=true"), adm.calls)
         assertTrue(adm.recordEnabled)
         assertTrue(adm.muted)
 
-        // 连上后立即开麦听说话
+        // 连Up后立即开麦ListenTalk
         adm.calls.clear()
         applySkydiveMicState(connectMic, adm::setRecord, adm::setMute)
         assertEquals(listOf("record=true", "mute=false"), adm.calls)

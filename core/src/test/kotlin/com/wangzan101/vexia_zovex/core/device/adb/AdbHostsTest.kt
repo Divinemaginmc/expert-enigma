@@ -19,7 +19,7 @@ class AdbHostsTest {
         )) {
             assertNotNull(host, AdbHosts.ownAddress(host))
         }
-        // localhost 不查 hosts/DNS,也不接受它的子域;固定成这个已验证的 IPv4 回环。
+        // localhost 不查 hosts/DNS,也不接受它的子域;固定成这个Verified的 IPv4 回环。
         assertArrayEquals(byteArrayOf(127, 0, 0, 1), AdbHosts.ownAddress("LOCALHOST.")!!.address)
         val target = AdbHosts.ownSocketAddress("[::1]", 5555)
         assertNotNull(target)
@@ -32,7 +32,7 @@ class AdbHostsTest {
             NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().flatMap { it.inetAddresses.toList() }
         }.getOrDefault(emptyList())
         for (address in own) {
-            // hostAddress 可能带 %en0 或 %3;保留 scope,验证后再连接也必须是这份地址。
+            // hostAddress 可能带 %en0 or %3;保留 scope,Verify后再Connection也必须是这份Address。
             assertNotNull(address.hostAddress, AdbHosts.ownAddress(address.hostAddress))
             if (address is Inet4Address) {
                 assertNotNull(address.hostAddress, AdbHosts.ownAddress("::ffff:${address.hostAddress}"))
@@ -64,7 +64,7 @@ class AdbHostsTest {
     @Test
     fun malformedIpv6BracketsAndScopesAreRejected() {
         for (host in listOf(
-            "", "   ", "[127.0.0.1]", "[::1", "::1]", "[[::1]]", "[ ::1 ]", "::1%", "::1%a%b",
+            " ", "   ", "[127.0.0.1]", "[::1", "::1]", "[[::1]]", "[ ::1 ]", "::1%", "::1%a%b",
             "::1%interface-that-does-not-exist", "1::2::3", "1:2:3:4:5:6:7:8:9", "1:2:3:4:5:6:7:8::",
             "::ffff:999.0.0.1", ":::1", "127.0.0. 1",
         )) {

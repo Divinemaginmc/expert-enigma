@@ -1,8 +1,8 @@
 package com.wangzan101.vexia_zovex.core.screen.uistate
 
-/** 把屏幕元素渲成一行一个的纯文本;只有测试在用。 */
+/** 把屏幕元素渲成一行一个的Plain text;只有TestIn use。 */
 object ScreenText {
-    /** 一行一个元素:`@e3 button "搜索" (500,50)`,中心点与点按坐标同为 0–999;超预算时截断并在末尾说明剩余数量。 */
+    /** 一行一个元素:`@e3 button "Search" (500,50)`,Medium心点与点按坐标同为 0–999;超预算时截断并在末尾Speak明剩余数量。 */
     fun render(s: ScreenSnapshot, maxChars: Int = 6000): String {
         val lines = s.elements.filter { it.meaningful }.map { line(it, s) }
         val out = StringBuilder()
@@ -23,7 +23,7 @@ object ScreenText {
     private fun footer(n: Int) = "…$n more nodes not shown; scroll or narrow the range"
 
     private fun line(e: UiElement, s: ScreenSnapshot): String {
-        val name = if (e.name.isBlank()) "" else " \"${e.name.replace('\n', ' ')}\""
-        return "${e.ref} ${e.role}$name${if (e.hint) " hint" else ""} (${normalize(e.centerX, s.width)},${normalize(e.centerY, s.height)})"
+        val name = if (e.name.isBlank()) " " else " \"${e.name.replace('\n', ' ')}\" "
+        return "${e.ref} ${e.role}$name${if (e.hint) " hint" else " "} (${normalize(e.centerX, s.width)},${normalize(e.centerY, s.height)})"
     }
 }

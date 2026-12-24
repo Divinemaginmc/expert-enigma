@@ -14,7 +14,7 @@ import com.wangzan101.vexia_zovex.core.assembly.knownTools
 
 class RunLearningMemoryTest {
     private val catalog = GuideCatalog.loadBundled()
-    private val extractJson = """{"ops":[{"op":"add","kind":"preference","content":"用户点外卖不要香菜","quote":"以后都不要香菜"}]}"""
+    private val extractJson = " ""{"ops":[{"op":"add","kind":"preference","content":"User点外卖不要香菜","quote":"以后都不要香菜"}]}" ""
 
     private fun aftermath(utterances: List<String>, saved: List<com.wangzan101.vexia_zovex.core.learn.memory.Change> = emptyList()) = RunAftermath(
         "conv-1", "run-1", "点外卖", TaskState.Succeeded("ok"), utterances, saved, listOf("x"), emptySet(), knownTools(), events = { emptyList() },
@@ -26,7 +26,7 @@ class RunLearningMemoryTest {
         val notes = runBlocking {
             RunLearning(MemorySwitches(), store, MapSkills(), catalog, MemoryExtractor(model), null, { "d" }).learn(aftermath(listOf("点外卖,以后都不要香菜")))
         }
-        assertEquals(listOf("记住了:用户点外卖不要香菜"), notes.memoryNotes.map { n -> n.text(store.items.value.find { it.id == n.memoryId }) })
+        assertEquals(listOf("记住了:User点外卖不要香菜"), notes.memoryNotes.map { n -> n.text(store.items.value.find { it.id == n.memoryId }) })
         assertEquals(listOf("x"), notes.usedMemory)
         assertEquals("conv-1", store.items.value.single().source.conversationId)
         assertEquals("Ui", store.items.value.single().source.channel)
@@ -35,14 +35,14 @@ class RunLearningMemoryTest {
 
     @Test fun autoRememberOffSkipsExtractionButKeepsSavedNotes() {
         val store = memoryStore()
-        val saved = store.add(MemoryKind.fact, "用户住在张江", emptyList(), MemorySource("user_said", "我住在张江", atMs = 1)).getOrThrow()
+        val saved = store.add(MemoryKind.fact, "User住在张江", emptyList(), MemorySource("user_said", "我住在张江", atMs = 1)).getOrThrow()
         val model = TextModel(extractJson)
         val notes = runBlocking {
             RunLearning(MemorySwitches(autoRemember = false), store, MapSkills(), catalog, MemoryExtractor(model), null, { "d" })
                 .learn(aftermath(listOf("以后都不要香菜"), listOf(saved)))
         }
         assertTrue(model.requests.isEmpty())
-        assertEquals(listOf("记住了:用户住在张江"), notes.memoryNotes.map { n -> n.text(store.items.value.find { it.id == n.memoryId }) })
+        assertEquals(listOf("记住了:User住在张江"), notes.memoryNotes.map { n -> n.text(store.items.value.find { it.id == n.memoryId }) })
     }
 
     @Test fun noUtterancesNoCall() {
@@ -60,29 +60,29 @@ class RunLearningMemoryTest {
         assertTrue(model.requests.isEmpty())
     }
 
-    // 对话里有通知提醒(别人写的字):用户在这里说的话不自动提取成记忆;任务里明说要记的(memory_save 写下的)照常
+    // Conversations里有Notifications提醒(别人写的字):User在这里Speak的话不Automatic提取成Memory;任务里明Speak要记的(memory_save 写Down的)照常
     @Test fun conversationWithNoticesIsNotMinedForMemory() {
         val store = memoryStore()
-        val saved = store.add(MemoryKind.fact, "用户住在张江", emptyList(), MemorySource("user_said", "我住在张江", atMs = 1)).getOrThrow()
+        val saved = store.add(MemoryKind.fact, "User住在张江", emptyList(), MemorySource("user_said", "我住在张江", atMs = 1)).getOrThrow()
         val model = TextModel(extractJson)
         val notes = runBlocking {
             RunLearning(MemorySwitches(), store, MapSkills(), catalog, MemoryExtractor(model), null, { "d" })
-                .learn(aftermath(listOf("好,就按他说的,以后都不要香菜"), listOf(saved)).copy(noticeTainted = true))
+                .learn(aftermath(listOf("OK,就按他Speak的,以后都不要香菜"), listOf(saved)).copy(noticeTainted = true))
         }
         assertTrue(model.requests.isEmpty())
-        assertEquals(listOf("记住了:用户住在张江"), notes.memoryNotes.map { n -> n.text(store.items.value.find { it.id == n.memoryId }) })
+        assertEquals(listOf("记住了:User住在张江"), notes.memoryNotes.map { n -> n.text(store.items.value.find { it.id == n.memoryId }) })
     }
 
-    // 这次任务用工具读过通知:和读过网页一样,不自动从用户这次说的话里提取记忆
+    // 这次任务用Tools读过Notifications:和读过Web一样,不Automatic从User这次Speak的话里提取Memory
     @Test fun aRunThatReadNotificationsIsNotMinedForMemory() {
         val model = TextModel(extractJson)
         val read = com.wangzan101.vexia_zovex.core.run.record.RunEvent.Activity(0, 1, "observe", com.wangzan101.vexia_zovex.core.general.NOTICES_READ)
         runBlocking {
             RunLearning(MemorySwitches(), memoryStore(), MapSkills(), catalog, MemoryExtractor(model), null, { "d" })
-                .learn(aftermath(listOf("好,就按他说的,以后都不要香菜")).copy(events = { listOf(read) }))
+                .learn(aftermath(listOf("OK,就按他Speak的,以后都不要香菜")).copy(events = { listOf(read) }))
         }
         assertTrue(model.requests.isEmpty())
-        // 别的只读工具不受影响
+        // 别的Read onlyTools不受影响
         val other = com.wangzan101.vexia_zovex.core.run.record.RunEvent.Activity(0, 1, "observe", "history_read")
         runBlocking {
             RunLearning(MemorySwitches(), memoryStore(), MapSkills(), catalog, MemoryExtractor(model), null, { "d" })
@@ -91,8 +91,8 @@ class RunLearningMemoryTest {
         assertEquals(1, model.requests.size)
     }
 
-    // 这次任务开工时就带着从通知里得来的那一段:用户这次说的话多半是在回应里面别人写的事,不自动提取记忆。
-    // 从真的跑一遍任务开始:AgentLoop 带着那一段跑完,运行记录里有那一笔,任务结束后的学习据此不提取
+    // 这次任务开工时就带着从Notifications里得来的那一段:User这次Speak的话多半是在回应里面别人写的事,不Automatic提取Memory。
+    // 从真的跑一遍任务From:AgentLoop 带着那一段跑完,Run records里有那一笔,任务Until后的学习据此不提取
     @Test fun aRunGivenNotificationContextIsNotMinedForMemory() = runBlocking {
         fun run(observed: String?): Int {
             val store = memoryStore()
@@ -108,20 +108,20 @@ class RunLearningMemoryTest {
                 }
             } as com.wangzan101.vexia_zovex.core.screen.uistate.ScreenPort
             val dispatcher = com.wangzan101.vexia_zovex.core.assembly.toolDispatcher(screen, memory = store, utterances = utterances)
-            val agent = com.wangzan101.vexia_zovex.core.agent.AgentLoop(TextModel("好的"), dispatcher, "base", memory = store, observed = observed,
+            val agent = com.wangzan101.vexia_zovex.core.agent.AgentLoop(TextModel("OK"), dispatcher, "base", memory = store, observed = observed,
                 sink = object : com.wangzan101.vexia_zovex.core.run.record.RunSink { override fun event(e: com.wangzan101.vexia_zovex.core.run.record.RunEvent) { events += e } })
-            val goal = "好,就按他说的,以后都不要香菜"
+            val goal = "OK,就按他Speak的,以后都不要香菜"
             val end = runBlocking { agent.run(goal, emptyList()) }
             assertTrue(end is TaskState.Succeeded)
             assertEquals(observed != null, agent.carriedObserved)
             val extraction = TextModel(extractJson)
-            // 对话里没有通知提醒(noticeTainted 为假):只靠运行记录里的那一笔
+            // Conversations里NoneNotifications提醒(noticeTainted 为假):只靠Run records里的那一笔
             val aftermath = RunAftermath("conv", "run", goal, end, utterances.all, emptyList(), emptyList(),
                 dispatcher.definitions().map { it.name }.toSet(), dispatcher.index, events = { events })
             runBlocking { RunLearning(MemorySwitches(), store, MapSkills(), catalog, MemoryExtractor(extraction), null, { "id" }).learn(aftermath) }
             return extraction.requests.size
         }
-        val observed = com.wangzan101.vexia_zovex.core.proactive.ObservedContext.render(listOf("群里的人点餐时说以后都不要香菜"), emptyList(), emptyList(), emptyList())!!
+        val observed = com.wangzan101.vexia_zovex.core.proactive.ObservedContext.render(listOf("群里的人点餐时Speak以后都不要香菜"), emptyList(), emptyList(), emptyList())!!
         assertEquals(0, run(observed))
         // 没带那一段的同一个任务照常提取
         assertEquals(1, run(null))

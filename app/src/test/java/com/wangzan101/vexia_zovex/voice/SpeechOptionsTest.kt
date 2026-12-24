@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.voice
 
 import com.wangzan101.vexia_zovex.core.model.ListedModel
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.settings.Provider
 import com.wangzan101.vexia_zovex.settings.ProviderConfig
 import org.junit.Assert.assertEquals
@@ -11,16 +11,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** 「语音转文字」选择页的分组和设置卡片上的两行字。 */
+/** 「Speech to text」Choose页的分组和Settings卡片Up的两行字。 */
 class SpeechOptionsTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     private val openAi = Provider(
         "p1", "OpenAI", ProviderConfig.Kind.OpenAiCompat, "https://api.openai.com/v1",
         listOf(ListedModel("gpt-4o"), ListedModel("whisper-1"), ListedModel("gpt-4o-mini")),
     )
     private val anthropic = Provider("p2", "Claude", ProviderConfig.Kind.Anthropic, "https://api.anthropic.com", listOf(ListedModel("claude-x")))
-    private val noList = Provider("p3", "中转站", ProviderConfig.Kind.OpenAiCompat, "https://relay.example/v1", emptyList())
+    private val noList = Provider("p3", "Medium转站", ProviderConfig.Kind.OpenAiCompat, "https://relay.example/v1", emptyList())
 
     @Test fun anthropicIsNotOffered() {
         val groups = SpeechOptions.groups(listOf(openAi, anthropic, noList))
@@ -47,21 +47,21 @@ class SpeechOptionsTest {
         assertEquals(listOf("p1", "speech-out"), groups.map { it.provider.id })
         assertEquals(listOf("gpt-4o", "whisper-1", "gpt-4o-mini", "speech-local", "speech-tts"), groups.first().models)
 
-        // 标了 ttsModels 的模型仍可按显式选择转写;summary 不再因此显示未设置
+        // 标了 ttsModels 的Model仍可按显式Choose转写;summary 不再因此ShowNot set
         val choice = SpeechChoice.Provider(ttsOnly.id, "speech-local", TranscribeMethod.AudioTranscriptions)
         assertEquals("speech-local", SpeechOptions.summary(choice, SystemCapability(false, false), listOf(ttsOnly)).title)
     }
 
     @Test fun autoWithSystemShowsPhoneAndOffline() {
         val s = SpeechOptions.summary(SpeechChoice.Auto, SystemCapability(available = true, onDevice = true), listOf(openAi))
-        assertEquals("手机自带", s.title)
-        assertEquals("可离线", s.sub)
+        assertEquals("Phone", s.title)
+        assertEquals("Works offline", s.sub)
         assertTrue(s.subOk)
     }
 
     @Test fun autoWithoutSystemIsUnset() {
         val s = SpeechOptions.summary(SpeechChoice.Auto, SystemCapability(false, false), listOf(openAi))
-        assertEquals("未设置", s.title)
+        assertEquals("Not set", s.title)
         assertNull(s.sub)
     }
 
@@ -69,8 +69,8 @@ class SpeechOptionsTest {
         val silent = SystemCapability(available = true, onDevice = true, responsive = false)
         for (choice in listOf(SpeechChoice.Auto, SpeechChoice.System)) {
             val s = SpeechOptions.summary(choice, silent, listOf(openAi))
-            assertEquals("手机自带", s.title)
-            assertEquals("没有响应", s.sub)
+            assertEquals("Phone", s.title)
+            assertEquals("Not responding", s.sub)
             assertFalse(s.subOk)
         }
     }
@@ -78,7 +78,7 @@ class SpeechOptionsTest {
     @Test fun missingProviderIsUnset() {
         val choice = SpeechChoice.Provider("gone", "whisper-1", TranscribeMethod.AudioTranscriptions)
         val s = SpeechOptions.summary(choice, SystemCapability(true, true), listOf(openAi))
-        assertEquals("未设置", s.title)
+        assertEquals("Not set", s.title)
     }
 
     @Test fun providerChoiceShowsModelAndProviderName() {
@@ -89,6 +89,6 @@ class SpeechOptionsTest {
     }
 
     @Test fun offShowsNone() {
-        assertEquals("不用", SpeechOptions.summary(SpeechChoice.Off, SystemCapability(true, true), emptyList()).title)
+        assertEquals("None", SpeechOptions.summary(SpeechChoice.Off, SystemCapability(true, true), emptyList()).title)
     }
 }

@@ -33,7 +33,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 模型组编辑页:空成员态、成员行图标操作、添加成员弹窗的筛选。 */
+/** Model groupsEdit页:空Members态", "Members行图标Actions", "AddMembers弹窗的筛选。 */
 @RunWith(AndroidJUnit4::class)
 class ModelGroupScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -90,7 +90,7 @@ class ModelGroupScreenTest {
         compose.waitForIdle()
 
         compose.onNodeWithTag("group-members-empty").assertDoesNotExist()
-        // 只有一个成员时不显示上移/下移
+        // 只有一个Members时不ShowMove up/Move down
         compose.onNodeWithTag("group-up-0").assertDoesNotExist()
         compose.onNodeWithTag("group-save").performScrollTo().performClick()
         compose.runOnIdle {
@@ -146,7 +146,7 @@ class ModelGroupScreenTest {
             listOf(ListedModel("only-one")),
         )
         val cfgOnly = ProviderConfig("c-only", single.kind, single.baseUrl, "only-one", caps, single.name, single.id)
-        val group = ModelGroup("g1", "过滤测试", members = listOf(GroupMember("c-only")))
+        val group = ModelGroup("g1", "过滤Test", members = listOf(GroupMember("c-only")))
 
         compose.setContent {
             VexiaZovexTheme {
@@ -159,7 +159,7 @@ class ModelGroupScreenTest {
             }
         }
         compose.onNodeWithTag("group-add-member").performScrollTo().performClick()
-        // Small 的唯一模型已在组里,不再出现悬空的服务商标题
+        // Small 的唯一Model已在组里,不再出现悬空的ProvidersTitle
         compose.onNode(hasText("Small") and hasAnyAncestor(isDialog())).assertDoesNotExist()
         compose.onNodeWithTag("group-member-filter").performTextInput("model-10")
         compose.onNodeWithTag("group-add-option-p-big-model-10").assertIsDisplayed()

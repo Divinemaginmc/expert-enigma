@@ -1,11 +1,11 @@
 package com.wangzan101.vexia_zovex.core.cap.web
 
 /**
- * 一次网页动作前后,本任务的标签有什么变化(页面开了新窗口、页面关掉了自己、为腾位置关掉了旧标签),写成给模型的一句提示。
- * 网页工具只作用于当前标签:当前标签换了而模型不知道,它会以为点了没反应,或在错的页面上接着做。
+ * 一次Web动作前后,本任务的标签有什么变化(页面开了New窗口", "页面关掉了自己", "为腾Location关掉了旧标签),写成给Model的一句Notes。
+ * WebTools只作用于Current标签:Current标签Use了而Model不知道,它会以为点了没反应,or在错的页面Up接着做。
  */
 object TabChanges {
-    /** [actedOn] 是这次动作所在的标签;[reason] 给出被关标签的原因(见标签池)。没有变化为 null。 */
+    /** [actedOn] 是这次动作所在的标签;[reason] 给出被关标签的原因(见标签池)。没Changed a little为 null。 */
     fun describe(before: List<TabInfo>, after: List<TabInfo>, actedOn: String, reason: (String) -> String?): String? {
         val was = before.mapTo(HashSet()) { it.tabId }
         val now = after.associateBy { it.tabId }
@@ -20,12 +20,12 @@ object TabChanges {
                 if (t.current) " and it is now the current tab: the web_ tools act on it." else "."
         }
         for (t in closed) {
-            val which = if (t.tabId == actedOn) " (the page you acted on)" else ""
+            val which = if (t.tabId == actedOn) " (the page you acted on)" else " "
             val why = when (reason(t.tabId)) {
                 "limit" -> " to stay within the tab limit"
                 "page_closed" -> " by the page itself"
                 "crashed" -> " because it crashed"
-                else -> ""
+                else -> " "
             }
             parts += "Tab ${t.tabId}$which was closed$why."
         }

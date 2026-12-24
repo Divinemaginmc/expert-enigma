@@ -3,12 +3,12 @@ package com.wangzan101.vexia_zovex.core.net
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
- * 地址是不是在本机或局域网里。只看地址本身,不做域名解析。
- * - [isLocal](严格):本机(localhost、127.0.0.0/8、::1)、私有网段(10/8、172.16/12、192.168/16、IPv6 的 fc00::/7)、
- *   链路本地(169.254/16、fe80::/10)和 `.local` 名字。用来判断明文 http 安不安全这类事。
- * - [bypassesProxy](宽一些):走网络代理时照旧直连的地址——[isLocal] 之外,还有不带点的主机名(局域网里的机器名)、
- *   局域网常用的后缀(`.lan`、`.home.arpa`、`.internal`)和运营商级 NAT 的共享网段 100.64/10(组网工具常给设备分这段)。
- *   本机、局域网里跑的模型服务代理多半到不了,所以直连。
+ * Address是不是在本机or局域网里。只看Address本身,不做域名解析。
+ * - [isLocal](严格):本机(localhost", "127.0.0.0/8", "::1)", "私有网段(10/8", "172.16/12", "192.168/16", "IPv6 的 fc00::/7)", "
+ *   链路本地(169.254/16", "fe80::/10)和 `.local` Name。用来判断明文 http 安不安全这类事。
+ * - [bypassesProxy](宽一些):走Network proxy时照旧直连的Address——[isLocal] 之外,还有Don’t send点的主机名(局域网里的机器名)", "
+ *   局域网常用的后缀(`.lan`", "`.home.arpa`", "`.internal`)和运营商级 NAT 的共享网段 100.64/10(组网Tools常给Device分这段)。
+ *   本机", "局域网里跑的ModelServer代理多半到不了,所以直连。
  */
 object LocalHosts {
     fun isLocal(host: String): Boolean {
@@ -19,7 +19,7 @@ object LocalHosts {
         if (':' in h) {
             // ::1 的完整写法也是本机回环
             if (h == "::1" || h == "0:0:0:0:0:0:0:1") return true
-            // ::ffff:a.b.c.d 是 IPv4-mapped IPv6,按里面那段 IPv4 判断;本机模型服务常这样写
+            // ::ffff:a.b.c.d 是 IPv4-mapped IPv6,按里面那段 IPv4 判断;本机ModelServer常这样写
             if (h.startsWith("::ffff:")) {
                 val (a, b) = ipv4(h.removePrefix("::ffff:")) ?: return false
                 return privateIpv4(a, b)
@@ -34,9 +34,9 @@ object LocalHosts {
         a == 127 || a == 10 || (a == 172 && b in 16..31) || (a == 192 && b == 168) || (a == 169 && b == 254)
 
     /**
-     * 是不是本机、局域网,或组网工具常用的 CGNAT 网段 100.64/10。
-     * Tailscale 这类 VPN 给设备分这段地址、流量已在网络层加密,明文 http 也安全;
-     * 所以「明文 http 可不可接受」这类判断把它当私有地址看。比 [isLocal] 多认这一段。
+     * 是不是本机", "局域网,or组网Tools常用的 CGNAT 网段 100.64/10。
+     * Tailscale 这类 VPN 给Device分这段Address", "流量已在网络层加密,明文 http 也安全;
+     * 所以「明文 http 可不可接受」这类判断把它当私有Address看。比 [isLocal] 多认这一段。
      */
     fun isPrivateOrMesh(host: String): Boolean {
         if (isLocal(host)) return true
@@ -50,7 +50,7 @@ object LocalHosts {
         return false
     }
 
-    /** 走网络代理时这个主机照旧直连。 */
+    /** 走Network proxy时这个主机照旧直连。 */
     fun bypassesProxy(host: String): Boolean {
         if (isLocal(host)) return true
         val h = normalize(host)
@@ -61,7 +61,7 @@ object LocalHosts {
         return '.' !in h
     }
 
-    /** 明文 http、又不在本机或局域网的地址:Key 和对话会在网上不加密地传。认不出的地址不算。 */
+    /** 明文 http", "又不在本机or局域网的Address:Key 和Conversations会在网Up不加密地传。认不出的Address不算。 */
     fun unencryptedRemote(url: String): Boolean {
         val u = url.trim().toHttpUrlOrNull() ?: return false
         return !u.isHttps && !isLocal(u.host)
@@ -70,8 +70,8 @@ object LocalHosts {
     private val PROXY_SUFFIXES = listOf(".lan", ".home.arpa", ".internal")
 
     /**
-     * 浏览器的直连规则([bypassesProxy] 的同一套,写成浏览器内核认的格式);本机地址内核本来就直连,
-     * 不带点的主机名另由「简单主机名直连」管。
+     * Browser的直连规则([bypassesProxy] 的同一套,写成Browser内核认的Format);Address on this network内核本来就直连,
+     * Don’t send点的主机名另由「简单主机名直连」管。
      */
     val BYPASS_RULES: List<String> = listOf(
         "localhost", "*.localhost", "*.local", "*.lan", "*.home.arpa", "*.internal",
@@ -79,7 +79,7 @@ object LocalHosts {
         "fc00::/7", "fe80::/10",
     )
 
-    /** 给命令行工具的 no_proxy:逗号分隔的主机、后缀和网段(不认网段的工具也至少认得前三个)。 */
+    /** 给Command lineTools的 no_proxy:逗号分隔的主机", "后缀和网段(不认网段的Tools也至少认得前三个)。 */
     const val NO_PROXY = "localhost,127.0.0.1,::1,127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16,100.64.0.0/10," +
         "fc00::/7,fe80::/10,.localhost,.local,.lan,.home.arpa,.internal"
 

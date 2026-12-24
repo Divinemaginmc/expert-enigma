@@ -102,17 +102,17 @@ class A11yInputMethodStateTest {
             start(target)
             val editor = state.editor(target) { target.copy() }!!
             assertFalse(state.hasPendingReadback)
-            assertEquals(Delivery.Sent, editor.replace("你好👋"))
+            assertEquals(Delivery.Sent, editor.replace("YouOK👋"))
             assertTrue(state.hasPendingReadback)
-            assertEquals("你好👋", editor.read())
+            assertEquals("YouOK👋", editor.read())
             assertTrue(state.hasPendingReadback)
-            assertEquals("你好👋", state.editor(target) { target }!!.readAfterCommit())
+            assertEquals("YouOK👋", state.editor(target) { target }!!.readAfterCommit())
             assertFalse(state.hasPendingReadback)
             assertNull(editor.readAfterCommit())
-            assertEquals(Delivery.Uncertain, editor.replace("你好👋"))
+            assertEquals(Delivery.Uncertain, editor.replace("YouOK👋"))
         }
         assertEquals(2, connection.selects)
-        assertEquals(listOf("你好👋", "你好👋"), connection.commits)
+        assertEquals(listOf("YouOK👋", "YouOK👋"), connection.commits)
     }
 
     @Test fun fieldsThatOnlyUseVisiblePasswordToTurnOffSuggestionsStayReadable() {
@@ -133,12 +133,12 @@ class A11yInputMethodStateTest {
         start(secret)
         val editor = state.editor(secret) { secret }!!
         assertNull(editor.read())
-        assertEquals(Delivery.Sent, editor.replace("密码🔑"))
+        assertEquals(Delivery.Sent, editor.replace("Password🔑"))
         assertFalse(state.hasPendingReadback)
         assertNull(editor.read())
         assertEquals(0, connection.reads)
         assertEquals(1, connection.selects)
-        assertEquals(listOf("密码🔑"), connection.commits)
+        assertEquals(listOf("Password🔑"), connection.commits)
     }
 
     @Test fun invalidSurroundingOrUnconfirmedSelectionAllowsFallbackBeforeCommit() {
@@ -161,9 +161,9 @@ class A11yInputMethodStateTest {
     }
 
     @Test fun unknownOffsetUsesSelectAllAndVerifiesBeforeCommitForEmptyAndNonEmptyFields() {
-        // WebView / Chromium 默认回退恒返回 offset = -1:空框与非空框都应走 selectAll + 复核 + commit + 读回。
+        // WebView / Chromium Default回退恒Back offset = -1:空框与非空框都应走 selectAll + 复核 + commit + 读回。
         val webConn = FakeConnection().apply {
-            value = EditorText("", UNKNOWN_OFFSET, 0, 0)
+            value = EditorText(" ", UNKNOWN_OFFSET, 0, 0)
             onSelectAll = {
                 val cur = requireNotNull(value)
                 value = EditorText(cur.text, UNKNOWN_OFFSET, 0, cur.text.length)
@@ -175,10 +175,10 @@ class A11yInputMethodStateTest {
         }
         state.start(owner.packageName, InputType.TYPE_CLASS_TEXT, owner, webConn)
         val emptyEditor = state.editor(owner) { owner }!!
-        assertEquals("", emptyEditor.read())
-        assertEquals(Delivery.Sent, emptyEditor.replace("你好"))
-        assertEquals("你好", emptyEditor.read())
-        assertEquals("你好", state.editor(owner) { owner }!!.readAfterCommit())
+        assertEquals(" ", emptyEditor.read())
+        assertEquals(Delivery.Sent, emptyEditor.replace("YouOK"))
+        assertEquals("YouOK", emptyEditor.read())
+        assertEquals("YouOK", state.editor(owner) { owner }!!.readAfterCommit())
         assertEquals(0, webConn.selectRanges)
         assertEquals(1, webConn.selectAlls)
 
@@ -190,13 +190,13 @@ class A11yInputMethodStateTest {
         assertEquals("new text", state.editor(owner) { owner }!!.readAfterCommit())
         assertEquals(0, webConn.selectRanges)
         assertEquals(2, webConn.selectAlls)
-        assertEquals(listOf("你好", "new text"), webConn.commits)
+        assertEquals(listOf("YouOK", "new text"), webConn.commits)
     }
 
     @Test fun unknownOffsetFailsClosedToFallbackWhenSelectAllRevealsLongerOrTruncatedText() {
-        // 空框全选后若露出原正文,说明此前窗口并非完整空框,必须安全退回 Fallback。
+        // 空框Select all后若露出原正文,Speak明此前窗口并非完整空框,必须安全退回 Fallback。
         val emptyRevealed = FakeConnection().apply {
-            value = EditorText("", UNKNOWN_OFFSET, 0, 0)
+            value = EditorText(" ", UNKNOWN_OFFSET, 0, 0)
             onSelectAll = { value = EditorText("hidden", UNKNOWN_OFFSET, 0, 6) }
         }
         state.start(owner.packageName, InputType.TYPE_CLASS_TEXT, owner, emptyRevealed)
@@ -205,7 +205,7 @@ class A11yInputMethodStateTest {
         assertEquals(1, emptyRevealed.selectAlls)
         assertTrue(emptyRevealed.commits.isEmpty())
 
-        // 非空框全选后若正文变长、截断或出现正偏移,必须安全退回 Fallback。
+        // 非空框Select all后若正文变长", "截断or出现正偏移,必须安全退回 Fallback。
         val grewConn = FakeConnection().apply {
             value = EditorText("tail", UNKNOWN_OFFSET, 4, 4)
             onSelectAll = { value = EditorText("head tail", UNKNOWN_OFFSET, 0, 9) }
@@ -327,25 +327,25 @@ class A11yInputMethodStateTest {
         val mainWindow = FocusedWindowSnapshot(0, 0, 10, true, "com.user.chat", mainEditor)
         val virtualWindow = FocusedWindowSnapshot(7, 7, 42, true, "com.agent.shop", virtualEditor)
 
-        // Android 14+ 主屏与虚拟屏同时存在 isFocused 窗口时,可各自唯一解析。
+        // Android 14+ 主屏与Virtual display同时存在 isFocused 窗口时,可各自唯一解析。
         assertEquals(virtualEditor, resolveUniqueFocusedEditor("com.agent.shop", listOf(mainWindow, virtualWindow)))
         assertEquals(mainEditor, resolveUniqueFocusedEditor("com.user.chat", listOf(mainWindow, virtualWindow)))
 
-        // 主屏焦点为系统窗口时不影响虚拟屏唯一应用焦点解析。
+        // 主屏焦点为系统窗口时不影响Virtual display唯一Apply焦点解析。
         val systemWindow = FocusedWindowSnapshot(0, 0, 1, false, "com.android.systemui", null)
         assertEquals(virtualEditor, resolveUniqueFocusedEditor("com.agent.shop", listOf(systemWindow, virtualWindow)))
 
-        // 同包在主屏和虚拟屏同时存在焦点窗口(即使另一屏没有可读编辑器)时必须 fail-closed。
+        // 同Package在主屏和Virtual display同时存在焦点窗口(即使另一屏None可读Edit器)时必须 fail-closed。
         val samePkgOnMainWithEditor = FocusedWindowSnapshot(0, 0, 11, true, "com.agent.shop", A11yInputEditorKey(0, 11, "com.agent.shop", Any()))
         val samePkgOnMainNoEditor = FocusedWindowSnapshot(0, 0, 11, true, "com.agent.shop", null)
         assertNull(resolveUniqueFocusedEditor("com.agent.shop", listOf(samePkgOnMainWithEditor, virtualWindow)))
         assertNull(resolveUniqueFocusedEditor("com.agent.shop", listOf(samePkgOnMainNoEditor, virtualWindow)))
 
-        // 存在不可读焦点应用窗口(包名未知,无法证明不是同一应用)时必须 fail-closed。
+        // 存在不可读焦点Apply窗口(Package名Unknown,None法证明不是同一Apply)时必须 fail-closed。
         val unreadableAppWindow = FocusedWindowSnapshot(0, 0, 12, true, null, null)
         assertNull(resolveUniqueFocusedEditor("com.agent.shop", listOf(unreadableAppWindow, virtualWindow)))
 
-        // 同屏多个相关焦点窗口或屏号不一致时必须 fail-closed。
+        // 同屏多个相关焦点窗口or屏号不一致时必须 fail-closed。
         val secondOnVirtual = FocusedWindowSnapshot(7, 7, 43, true, "com.agent.shop", A11yInputEditorKey(7, 43, "com.agent.shop", Any()))
         assertNull(resolveUniqueFocusedEditor("com.agent.shop", listOf(virtualWindow, secondOnVirtual)))
         val mismatchedDisplay = virtualWindow.copy(windowDisplayId = 0)
@@ -353,19 +353,19 @@ class A11yInputMethodStateTest {
     }
 
     @Test fun applyCommitReadbackUpdatesFrozenTextWithoutClobberingEmptyHintSemantics() {
-        val hintField = uiField(name = "搜索商品", hint = true, placeholder = "搜索商品")
+        val hintField = uiField(name = "Search商品", hint = true, placeholder = "Search商品")
         assertEquals(hintField.copy(name = "蓝牙耳机", hint = false), applyCommitReadback(hintField, "蓝牙耳机"))
-        assertEquals(hintField.copy(name = "搜索商品", hint = false), applyCommitReadback(hintField, "搜索商品"))
-        assertEquals(hintField, applyCommitReadback(hintField, ""))
+        assertEquals(hintField.copy(name = "Search商品", hint = false), applyCommitReadback(hintField, "Search商品"))
+        assertEquals(hintField, applyCommitReadback(hintField, " "))
 
-        val hintWithoutPlaceholder = uiField(name = "请输入", hint = true, placeholder = null)
-        assertEquals(hintWithoutPlaceholder, applyCommitReadback(hintWithoutPlaceholder, ""))
+        val hintWithoutPlaceholder = uiField(name = "请Input", hint = true, placeholder = null)
+        assertEquals(hintWithoutPlaceholder, applyCommitReadback(hintWithoutPlaceholder, " "))
 
-        val frozenWithPlaceholder = uiField(name = "旧文字", hint = false, placeholder = "搜索商品")
-        assertEquals(frozenWithPlaceholder.copy(name = "搜索商品", hint = true), applyCommitReadback(frozenWithPlaceholder, ""))
+        val frozenWithPlaceholder = uiField(name = "旧Text", hint = false, placeholder = "Search商品")
+        assertEquals(frozenWithPlaceholder.copy(name = "Search商品", hint = true), applyCommitReadback(frozenWithPlaceholder, " "))
 
-        val frozenWithoutPlaceholder = uiField(name = "旧文字", hint = false, placeholder = null)
-        assertEquals(frozenWithoutPlaceholder.copy(name = "", hint = false), applyCommitReadback(frozenWithoutPlaceholder, ""))
+        val frozenWithoutPlaceholder = uiField(name = "旧Text", hint = false, placeholder = null)
+        assertEquals(frozenWithoutPlaceholder.copy(name = " ", hint = false), applyCommitReadback(frozenWithoutPlaceholder, " "))
     }
 
     @Test fun shouldBlockInputPackageStopsBlankDeniedAndSensitiveOwnUiEarly() {
@@ -436,35 +436,35 @@ class A11yInputMethodStateTest {
         val direct = FakeTreeNode("native", focused = true, editable = true)
         assertEquals(direct, resolveNode(direct))
 
-        // WebView / FrameLayout 外层容器 isFocused=false, isEditable=false 时解析唯一聚焦可编辑虚拟子节点。
+        // WebView / FrameLayout 外层容器 isFocused=false, isEditable=false 时解析唯一聚焦可Edit虚拟子节点。
         val input = FakeTreeNode("dom-input", focused = true, editable = true)
         val other = FakeTreeNode("dom-other", focused = false, editable = true)
         val webView = FakeTreeNode("webview", focused = false, editable = false, children = listOf(other, input))
         val frame = FakeTreeNode("frame", focused = false, editable = false, children = listOf(webView))
         assertEquals(input, resolveNode(frame))
 
-        // 容器自身 isFocused=true 但不可编辑时,也应优先解析内部唯一聚焦可编辑子节点。
+        // 容器自身 isFocused=true 但不可Edit时,也应优先解析内部唯一聚焦可Edit子节点。
         val focusedContainer = FakeTreeNode("focused-webview", focused = true, editable = false, children = listOf(input))
         assertEquals(input, resolveNode(focusedContainer))
 
-        // 子树出现多个聚焦可编辑节点时必须 fail-closed。
+        // 子树出现多个聚焦可Edit节点时必须 fail-closed。
         val secondInput = FakeTreeNode("dom-input-2", focused = true, editable = true)
         val ambiguous = FakeTreeNode("ambiguous-webview", focused = false, editable = false, children = listOf(input, secondInput))
         assertNull(resolveNode(ambiguous))
 
-        // 唯一聚焦可编辑子节点不可见/不可用/跨窗口时必须 fail-closed,不得回落到外层容器。
+        // 唯一聚焦可Edit子节点不可见/Unavailable/跨窗口时必须 fail-closed,不得回落到外层容器。
         val hiddenInput = FakeTreeNode("hidden-input", focused = true, editable = true, visible = false)
         assertNull(resolveNode(FakeTreeNode("focused-wrap", focused = true, editable = false, children = listOf(hiddenInput))))
         val wrongWindowInput = FakeTreeNode("wrong-win", focused = true, editable = true, inWindow = false)
         assertNull(resolveNode(FakeTreeNode("focused-wrap-2", focused = true, editable = false, children = listOf(wrongWindowInput))))
 
-        // 无聚焦可编辑后代时:自绘自定义编辑器(自身聚焦)可解析,未聚焦容器则 fail-closed。
+        // None聚焦可Edit后代时:自绘CustomEdit器(自身聚焦)可解析,未聚焦容器则 fail-closed。
         val customCanvas = FakeTreeNode("custom-editor", focused = true, editable = false, children = listOf(other))
         assertEquals(customCanvas, resolveNode(customCanvas))
         val unfocusedContainer = FakeTreeNode("unfocused-frame", focused = false, editable = false, children = listOf(other))
         assertNull(resolveNode(unfocusedContainer))
 
-        // 超过扫描上限无法证明唯一性时 fail-closed。
+        // 超过扫描Up限None法证明唯一性时 fail-closed。
         assertNull(resolveNode(frame, maxNodes = 2))
     }
 
@@ -483,22 +483,22 @@ class A11yInputMethodStateTest {
         val mainWindow = FocusedWindowSnapshot(0, 0, 10, true, "com.user.launcher", A11yInputEditorKey(0, 10, "com.user.launcher", Any()))
         var windows = listOf(mainWindow)
 
-        // IMMS onStartInput 先于 AMS 刷新 windowsOnAllDisplays:先保留待绑定会话,不丢失连接。
+        // IMMS onStartInput 先于 AMS Refresh windowsOnAllDisplays:先保留待绑定会话,不丢失Connection。
         state.startPending("com.agent.shop", InputType.TYPE_CLASS_TEXT, connection, fieldId = 101)
         assertTrue(state.active)
         assertTrue(state.hasPendingFor("com.agent.shop"))
         assertNull(state.activeOwner())
 
-        // AMS 尚未切到虚拟屏时无法绑定,但不销毁待绑定连接。
+        // AMS 尚未切到Virtual display时None法绑定,但不销毁待绑定Connection。
         assertNull(state.editor(virtualOwner, observe = { resolveUniqueFocusedEditor("com.agent.shop", windows) }))
         assertTrue(state.hasPendingFor("com.agent.shop"))
 
-        // 期间主屏无关包事件与目标包 AMS 聚焦到达事件均不误杀待绑定会话。
+        // 期间主屏None关Package事件与目标Package AMS 聚焦到达事件均不误杀待绑定会话。
         state.focusChanged(displayId = 0, windowId = 10, node = Any(), packageName = "com.user.launcher")
         state.focusChanged(displayId = 7, windowId = 42, node = virtualOwner.node, packageName = "com.agent.shop")
         assertTrue(state.hasPendingFor("com.agent.shop"))
 
-        // AMS 更新后,若仍存在同包双屏焦点冲突或 fieldId 冲突则继续 fail-closed。
+        // AMS Update后,若仍存在同Package双屏焦点冲突or fieldId 冲突则Resume fail-closed。
         val virtualWindow = FocusedWindowSnapshot(7, 7, 42, true, "com.agent.shop", virtualOwner)
         val samePkgOnMain = FocusedWindowSnapshot(0, 0, 11, true, "com.agent.shop", A11yInputEditorKey(0, 11, "com.agent.shop", Any()))
         windows = listOf(samePkgOnMain, virtualWindow)
@@ -512,7 +512,7 @@ class A11yInputMethodStateTest {
         ))
         assertTrue(connection.commits.isEmpty())
 
-        // 唯一焦点与 fieldId 校验通过后完成单次绑定并正常提交读回,且不能改绑其他目标。
+        // 唯一焦点与 fieldId 校验Pass后Done单次绑定并WorksSubmit读回,且不能Change绑Other目标。
         val editor = state.editor(
             virtualOwner,
             observe = { resolveUniqueFocusedEditor("com.agent.shop", windows) },
@@ -521,10 +521,10 @@ class A11yInputMethodStateTest {
         assertFalse(state.hasPendingFor("com.agent.shop"))
         assertEquals(virtualOwner, state.activeOwner())
         assertNull(state.editor(virtualOwner.copy(node = Any()), observe = { virtualOwner }))
-        assertEquals(Delivery.Sent, editor.replace("手机壳"))
-        assertEquals("手机壳", editor.read())
+        assertEquals(Delivery.Sent, editor.replace("Phone壳"))
+        assertEquals("Phone壳", editor.read())
 
-        // 延迟绑定期间密码框属性同样立即生效:未绑定前即保护目标包(不误伤无关包),绑定后仍只写不读。
+        // 延迟绑定期间Password框属性同样立即Worked:未绑定前即保护目标Package(不误伤None关Package),绑定后仍只写不读。
         val secretConn = FakeConnection()
         state.startPending("com.agent.bank", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, secretConn)
         val pwdNode = Any()

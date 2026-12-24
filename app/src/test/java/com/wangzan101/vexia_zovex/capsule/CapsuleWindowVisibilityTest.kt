@@ -31,14 +31,14 @@ class CapsuleWindowVisibilityTest {
 
     @Test fun capsuleHidesWhileArcIsOpen() {
         assertEquals(false, capsuleWindowVisibility(false, false, false, arcOpen = true).capsule)
-        // 扇形收起:胶囊回来
+        // 扇形Collapse:胶囊回来
         assertEquals(true, capsuleWindowVisibility(false, false, false, arcOpen = false).capsule)
     }
 
     @Test fun capsuleReturnsAsSoonAsTheArcStartsClosing() {
-        // 收起动效还在放(扇形窗口还在):胶囊已经回来,按钮缩回它那里
+        // Collapse动效还在放(扇形窗口还在):胶囊已经回来,按钮缩回它那里
         assertEquals(true, capsuleWindowVisibility(false, false, false, arcOpen = true, arcClosing = true).capsule)
-        // 从扇形点了状态入口:卡片出来之前胶囊照旧在
+        // 从扇形点了Status入口:卡片出来之前胶囊照旧在
         assertEquals(
             CapsuleWindowVisibility(capsule = true, card = true),
             capsuleWindowVisibility(expanded = true, cardOut = false, closing = false, arcOpen = true, arcClosing = true),
@@ -46,7 +46,7 @@ class CapsuleWindowVisibilityTest {
     }
 
     @Test fun capsuleStaysHiddenFromAnEntryTapUntilTheCardIsOut() {
-        // 点了去卡片的入口:扇形已经收起,卡片还没出来(在读盘、在排版),胶囊不回来闪一下
+        // 点了去卡片的入口:扇形已经Collapse,卡片还没出来(在读盘", "在排版),胶囊不回来闪一Down
         assertEquals(
             CapsuleWindowVisibility(capsule = false, card = false),
             capsuleWindowVisibility(expanded = false, cardOut = false, closing = false, arcOpen = false, launching = true),

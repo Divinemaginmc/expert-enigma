@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 import com.wangzan101.vexia_zovex.chat.ui.AgentPip
 import com.wangzan101.vexia_zovex.chat.ui.PipUi
 
-/** 小窗按画面比例定大小:横向网页看得到左右两端,长屏手机的画面看得到最底下。 */
+/** Small窗按画面比例定LargeSmall:横向Web看得到LeftRight两端,长屏Phone的画面看得到最底Down。 */
 @RunWith(AndroidJUnit4::class)
 class AgentPipWebFrameTest {
     @get:Rule val compose = createComposeRule()
@@ -56,7 +56,7 @@ class AgentPipWebFrameTest {
 
     @Test fun tallPhoneFrameShowsItsBottom() {
         compose.mainClock.autoAdvance = false
-        // 长屏手机的画面(高约为宽的 2.2 倍):最底下一截涂成绿色,小窗按画面比例定高,底部不能被裁掉
+        // 长屏Phone的画面(High约为宽的 2.2 倍):最底Down一截涂成绿色,Small窗按画面比例定High,底部不能被裁掉
         val frame = Bitmap.createBitmap(360, 794, Bitmap.Config.ARGB_8888)
         Canvas(frame).apply {
             drawColor(Color.WHITE)

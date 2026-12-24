@@ -47,7 +47,7 @@ private const val TRACE_REFRESH_MS = 1_000L
 internal fun RunTraceSection(runId: String) {
     val context = LocalContext.current
     val store = (context.applicationContext as VexiaZovexApp).detailedTraces.store
-    // 运行过程页在任务跑着时就能打开:还在录就按秒重读,录完再读最后一次就停
+    // How it went页在任务跑着时就能Open:还在录就按秒重读,录完再读Last一次就停
     val loaded by produceState<Pair<TraceArchive, List<TraceRow>>?>(null, runId) {
         var archive: TraceArchive? = null
         while (true) {

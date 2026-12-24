@@ -8,8 +8,8 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * 网络安全配置的守护:企业内网自建服务靠这两条声明直连(明文 http + 用户安装的 CA),
- * 删掉任何一条都会退化成「只信系统证书的加密端点」,#361 的场景重新连不上。
+ * 网络安全Configuring的守护:企业内网Self-hostedServer靠这两条声明直连(明文 http + User安装的 CA),
+ * 删掉任何一条都会退化成「只信系统证书的加密端点」,#361 的场景重New连不Up。
  */
 class NetworkSecurityConfigTest {
 
@@ -22,15 +22,15 @@ class NetworkSecurityConfigTest {
         return configs.item(0) as Element
     }
 
-    /** 用户自己在本机或局域网跑的模型服务多半只有 http,这条删了它们全连不上。 */
+    /** User自己在本机or局域网跑的ModelServer多半只有 http,这条删了它们全连不Up。 */
     @Test
     fun cleartextStaysPermitted() {
         assertEquals("true", baseConfig().getAttribute("cleartextTrafficPermitted"))
     }
 
     /**
-     * 公司内部 CA 签发的自建端点(GPUStack/vLLM 一类)全靠用户 CA 这条:显式声明锚点后系统默认
-     * 不再接受用户证书,普通用户没有 root 装不进系统信任区。装 CA 需用户在系统设置里主动操作。
+     * 公司内部 CA 签发的Self-hosted端点(GPUStack/vLLM 一类)全靠User CA 这条:显式声明锚点后System default
+     * 不再接受User证书,普通UserNone root 装不进系统信任区。装 CA 需User在系统Settings里主动Actions。
      */
     @Test
     fun trustAnchorsIncludeUserInstalledCertificates() {

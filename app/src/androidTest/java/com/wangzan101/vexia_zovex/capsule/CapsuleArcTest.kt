@@ -46,8 +46,8 @@ import org.junit.runner.RunWith
 import kotlin.math.ceil
 
 /**
- * 扇形的样子:读屏下按从上到下读出每个入口,点空白处只收起,状态入口读出全文。只画 [ArcContent],不碰控制器。
- * 点了「常用任务」后卡片里的小列表([SavedCard]):每行写明点了会怎样,没有时给去 Vexia Zovex 里添加的入口。
+ * 扇形的Look:Reading the screenDown按从Up到Down读出每个入口,点空白处只Collapse,Status入口读出全文。只画 [ArcContent],不碰控制器。
+ * 点了「Saved tasks」后卡片里的Small列表([SavedCard]):每行写明点了会怎样,None时给去 Vexia Zovex 里Add的入口。
  */
 @RunWith(AndroidJUnit4::class)
 class CapsuleArcTest {
@@ -61,7 +61,7 @@ class CapsuleArcTest {
     private var arcView: android.view.View? = null
     private var accent = Color.Unspecified
 
-    /** 胶囊停在右边、屏幕中间,按 [ArcLayout.spots] 摆好扇形再画;[rtl] 时整个界面是从右往左的语言,[backdrop] 是扇形底下的颜色。 */
+    /** 胶囊停在Right边", "屏幕Medium间,按 [ArcLayout.spots] 摆OK扇形再画;[rtl] 时整个界面是从Right往Left的Language,[backdrop] 是扇形底Down的颜色。 */
     private fun show(items: List<ArcItem>, rtl: Boolean = false, backdrop: Color = Color.Transparent) {
         compose.setContent {
             val density = LocalDensity.current.density
@@ -76,7 +76,7 @@ class CapsuleArcTest {
             arcView = LocalView.current
             VexiaZovexTheme(dark = false, reduceMotion = true) {
                 accent = VexiaZovexTheme.colors.accent
-                // VexiaZovexTheme 按系统语言定方向,换成从右往左要在它里面换
+                // VexiaZovexTheme 按系统Language定方向,Use成从Right往Left要在它里面Use
                 val direction = if (rtl) LayoutDirection.Rtl else LocalLayoutDirection.current
                 CompositionLocalProvider(LocalLayoutDirection provides direction) {
                     Box(Modifier.background(backdrop)) {
@@ -88,23 +88,23 @@ class CapsuleArcTest {
         compose.waitForIdle()
     }
 
-    private fun idleItems() = CapsuleLauncher.items(CapsuleView.Shown(CapsuleKind.Idle, ""), null, CapsuleLauncher.DEFAULT, emptyList(), canTalk = true)
+    private fun idleItems() = CapsuleLauncher.items(CapsuleView.Shown(CapsuleKind.Idle, " "), null, CapsuleLauncher.DEFAULT, emptyList(), canTalk = true)
 
     @Test fun idleShowsFiveButtonsInOrder() {
         show(idleItems())
         val buttons = compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).fetchSemanticsNodes()
         assertEquals(
-            listOf("问这一屏", "说话", "打字", "常用任务", "隐藏"),
+            listOf("Ask about this screen", "Talk", "Type", "Saved tasks", "Hide"),
             buttons.map { it.config[SemanticsProperties.ContentDescription].single() },
         )
-        compose.onNodeWithContentDescription("打字").performClick()
+        compose.onNodeWithContentDescription("Type").performClick()
         assertEquals(LaunchEntry.Type, (picked.single() as ArcItem.Slot).slot.entry)
         assertEquals(0, closed)
     }
 
     /**
-     * 从右往左的语言(阿拉伯语、波斯语)下扇形不跟着镜像:每个按钮仍在算好的那个位置、标签仍在按钮靠屏幕里那一侧。
-     * 按钮是圆的、比标签高:在按钮中心上下各偏 3/4 个半径处取色,是按钮的底色(「问这一屏」是主题色)而不是底下的颜色;
+     * 从Right往Left的Language(阿拉伯语", "波斯语)Down扇形不跟着镜像:每个按钮仍在算OK那个Location", "标签仍在按钮靠屏幕里那一侧。
+     * 按钮是圆的", "比标签High:在按钮Medium心UpDown各偏 3/4 个半径处取色,是按钮的底色(「Ask about this screen」是主题色)而不是底Down的颜色;
      * 标签那一行比按钮矮,镜像了的话这里只剩底色。按钮靠里那一侧隔开字距再往里,是标签的底。
      */
     @Test fun rtlKeepsEachButtonOnItsSpotWithTheLabelInside() {
@@ -118,37 +118,37 @@ class CapsuleArcTest {
         fun near(a: Color, b: Color) = abs(a.red - b.red) < 0.12f && abs(a.green - b.green) < 0.12f && abs(a.blue - b.blue) < 0.12f
         items.forEachIndexed { i, item ->
             val spot = frame.spots[i]
-            // 胶囊停在右边:扇形那块里的横坐标从屏幕右边往回数(见 ArcContent 摆放)
+            // 胶囊停在Right边:扇形那块里的横坐标从屏幕Right边往回数(见 ArcContent 摆放)
             val cx = shot.width - spot.x
             for (dy in listOf(-1, 1)) {
                 val c = at(cx, spot.y + dy * (half * 3 / 4))
-                assertTrue("第 $i 个按钮不在它的位置上(取到底色): $item", !near(c, backdrop))
-                if (item is ArcItem.Slot && item.slot.entry == LaunchEntry.AskScreen) assertTrue("「问这一屏」按钮该是主题色: $c", near(c, accent))
+                assertTrue("第 $i 个按钮不在它的LocationUp(取到底色): $item", !near(c, backdrop))
+                if (item is ArcItem.Slot && item.slot.entry == LaunchEntry.AskScreen) assertTrue("「Ask about this screen」按钮该是主题色: $c", near(c, accent))
             }
             val label = at(cx - half - (8 + 6) * density.toInt(), spot.y)
             assertTrue("第 $i 个入口的标签不在按钮靠里那一侧: $item", !near(label, backdrop))
         }
-        // 读屏顺序也不变:从上到下
+        // Reading the screen顺序也不变:从Up到Down
         val buttons = compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).fetchSemanticsNodes()
-        assertEquals(listOf("问这一屏", "说话", "打字", "常用任务", "隐藏"), buttons.map { it.config[SemanticsProperties.ContentDescription].single() })
+        assertEquals(listOf("Ask about this screen", "Talk", "Type", "Saved tasks", "Hide"), buttons.map { it.config[SemanticsProperties.ContentDescription].single() })
     }
 
-    /** 读屏开着时扇形展开后焦点要放到的那个入口:读屏顺序第一个,就是最上面的「问这一屏」。(真开读屏挪焦点这一步测不了,见 focusFirstArcEntry) */
+    /** Reading the screen开着时扇形Expand后焦点要放到的那个入口:Reading the screen顺序第一个,就是最Up面的「Ask about this screen」。(真开Reading the screen挪焦点这一步测不了,见 focusFirstArcEntry) */
     @Test fun firstEntryForScreenReaderFocusIsTheTopOne() {
         show(idleItems())
         val first = compose.runOnIdle { firstArcEntry(arcView!!) }
-        assertEquals(listOf("问这一屏"), first?.config?.get(SemanticsProperties.ContentDescription))
+        assertEquals(listOf("Ask about this screen"), first?.config?.get(SemanticsProperties.ContentDescription))
     }
 
     @Test fun firstEntryForScreenReaderFocusIsTheStatusEntryWhenThereIsOne() {
         val view = CapsuleView.Shown(CapsuleKind.Running, "正在做", count = 1, runKey = "r1")
         show(CapsuleLauncher.items(view, "订周六的票", CapsuleLauncher.DEFAULT, emptyList(), canTalk = true))
-        assertEquals(listOf("看进度 · 订周六的票"), compose.runOnIdle { firstArcEntry(arcView!!) }?.config?.get(SemanticsProperties.ContentDescription))
+        assertEquals(listOf("See progress · 订周六的票"), compose.runOnIdle { firstArcEntry(arcView!!) }?.config?.get(SemanticsProperties.ContentDescription))
     }
 
     @Test fun tappingBlankSpaceCloses() {
         show(idleItems())
-        // 最上和最下两个按钮中间、靠胶囊那一侧:弧里面空着的地方
+        // 最Up和最Down两个按钮Medium间", "靠胶囊那一侧:弧里面空着的地方
         val first = frame.spots.first()
         val last = frame.spots.last()
         compose.onNodeWithTag("capsule-arc").performTouchInput {
@@ -156,19 +156,19 @@ class CapsuleArcTest {
         }
         compose.waitForIdle()
         assertEquals(1, closed)
-        assertTrue("没有按钮被点到: $picked", picked.isEmpty())
+        assertTrue("None按钮被点到: $picked", picked.isEmpty())
     }
 
     @Test fun tappingWhereTheCapsuleWasCloses() {
         show(idleItems())
-        // 胶囊让开后它那块的外侧一半(靠屏幕边):扇形窗口得盖到这里,接住这一下收起
+        // 胶囊让开后它那块的外侧一半(靠屏幕边):扇形窗口得盖到这里,接住这一DownCollapse
         val half = (CapsuleController.BALL_DP * compose.density.density / 2).toInt()
         compose.onNodeWithTag("capsule-arc").performTouchInput {
             click(Offset(width - frame.from.x + half * 0.6f, frame.from.y.toFloat()))
         }
         compose.waitForIdle()
         assertEquals(1, closed)
-        assertTrue("没有按钮被点到: $picked", picked.isEmpty())
+        assertTrue("None按钮被点到: $picked", picked.isEmpty())
     }
 
     @Test fun closingIgnoresButtonsAndReportsWhenDone() {
@@ -185,7 +185,7 @@ class CapsuleArcTest {
             val ball = px(CapsuleController.BALL_DP) / 2
             val f = ArcFrame.of(spots, DockSide.Right, cx, cy, width, inner = px(12), half = ceil(ArcLayout.BUTTON_DP * density / 2).toInt(), pad = px(8),
                 keep = IntRect(cx - ball, cy - ball, cx + ball, cy + ball))!!
-            // 动效开着(收起要放一段)
+            // 动效开着(Collapse要放一段)
             VexiaZovexTheme(dark = false, reduceMotion = false) {
                 ArcContent(items, f, onItem = { picked += it }, onClose = { closed++ }, closing = closing, onClosed = { done++ })
             }
@@ -194,9 +194,9 @@ class CapsuleArcTest {
         compose.mainClock.autoAdvance = false
         closing = true
         compose.mainClock.advanceTimeByFrame()
-        // 正在收起:点按钮不算
-        compose.onNodeWithContentDescription("打字").performClick()
-        assertTrue("收起时点的不算: $picked", picked.isEmpty())
+        // 正在Collapse:点按钮不算
+        compose.onNodeWithContentDescription("Type").performClick()
+        assertTrue("Collapse时点的不算: $picked", picked.isEmpty())
         assertEquals(0, done)
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
@@ -206,28 +206,28 @@ class CapsuleArcTest {
     @Test fun statusLabelIsReadInFull() {
         val view = CapsuleView.Shown(CapsuleKind.Running, "正在做", count = 1, runKey = "r1")
         show(CapsuleLauncher.items(view, "订周六的票", CapsuleLauncher.DEFAULT, emptyList(), canTalk = true))
-        compose.onAllNodesWithContentDescription("看进度 · 订周六的票").assertCountEquals(1)
-        compose.onNodeWithContentDescription("看进度 · 订周六的票").performClick()
+        compose.onAllNodesWithContentDescription("See progress · 订周六的票").assertCountEquals(1)
+        compose.onNodeWithContentDescription("See progress · 订周六的票").performClick()
         assertEquals(ArcItem.Status(CapsuleKind.Running, "订周六的票"), picked.single())
     }
 
     @Test fun savedListSaysWhatEachRowDoes() {
-        val tasks = listOf(RecommendedTask("a", "记一下这一屏", "记一下这一屏"), RecommendedTask("b", "查快递", "查快递 {{单号}}", fillIn = true))
+        val tasks = listOf(RecommendedTask("a", "记一Downthis screen", "记一Downthis screen"), RecommendedTask("b", "查Delivery", "查Delivery {{单号}}", fillIn = true))
         val chosen = mutableListOf<RecommendedTask>()
         compose.setContent {
             VexiaZovexTheme(dark = false, reduceMotion = true) { SavedCard(tasks, onPick = { chosen += it }, onManage = {}, onClose = { closed++ }) }
         }
         compose.waitForIdle()
-        compose.onNodeWithText("直接发").assertExists()
-        // 一行的字合成一个按钮:点右边那句也是点这一行
-        compose.onNodeWithText("先填再发").performClick()
+        compose.onNodeWithText("Send now").assertExists()
+        // 一行的字合成一个按钮:点Right边那句也是点这一行
+        compose.onNodeWithText("Fill in first").performClick()
         assertEquals("b", chosen.single().id)
-        compose.onNodeWithContentDescription("收起").performClick()
+        compose.onNodeWithContentDescription("Collapse").performClick()
         assertEquals(1, closed)
     }
 
     @Test fun fillCardSendsOnlyOnceEveryBlankIsFilled() {
-        var fill by mutableStateOf(SavedFill(RecommendedTask("b", "寄东西", "把 {{物品}} 寄到 {{地址}}", fillIn = true)))
+        var fill by mutableStateOf(SavedFill(RecommendedTask("b", "寄东西", "把 {{物品}} 寄到 {{Address}}", fillIn = true)))
         val sent = mutableListOf<String>()
         compose.setContent {
             VexiaZovexTheme(dark = false, reduceMotion = true) {
@@ -238,16 +238,16 @@ class CapsuleArcTest {
             }
         }
         compose.waitForIdle()
-        // 每个待填项一个带名字的框;没填完时发送键点不了
+        // 每个待填项一个带Name的框;没填完时Send键点不了
         compose.onNodeWithText("物品").assertExists()
-        compose.onNodeWithText("地址").assertExists()
+        compose.onNodeWithText("Address").assertExists()
         compose.onNodeWithTag("capsule-fill-send").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).assertIsNotEnabled()
         compose.onNodeWithTag("capsule-fill-0").performTextInput("书")
         compose.onNodeWithTag("capsule-fill-send").assertIsNotEnabled()
-        compose.onNodeWithTag("capsule-fill-1").performTextInput("北京")
+        compose.onNodeWithTag("capsule-fill-1").performTextInput("Beijing")
         compose.onNodeWithTag("capsule-fill-send").assertIsEnabled().performClick()
-        assertEquals(listOf("把 书 寄到 北京"), sent)
-        compose.onNodeWithContentDescription("收起").performClick()
+        assertEquals(listOf("把 书 寄到 Beijing"), sent)
+        compose.onNodeWithContentDescription("Collapse").performClick()
         assertEquals(1, closed)
     }
 
@@ -257,8 +257,8 @@ class CapsuleArcTest {
             VexiaZovexTheme(dark = false, reduceMotion = true) { SavedCard(emptyList(), onPick = {}, onManage = { managed++ }, onClose = {}) }
         }
         compose.waitForIdle()
-        compose.onNodeWithText("还没有常用任务").assertExists()
-        compose.onNodeWithText("去 Vexia Zovex 里添加").performClick()
+        compose.onNodeWithText("No saved tasks").assertExists()
+        compose.onNodeWithText("去 Vexia Zovex 里Add").performClick()
         assertEquals(1, managed)
     }
 }

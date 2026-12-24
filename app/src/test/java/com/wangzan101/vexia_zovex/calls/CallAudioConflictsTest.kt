@@ -10,7 +10,7 @@ import org.junit.Test
 
 class CallAudioConflictsTest {
     private fun record(report: CallAudioReport? = null, failed: Boolean = false) = CallRecord(
-        "id", "10086", CallDirection.OUTGOING, 0L, 1L, "通话已结束", emptyList(), audioReport = report, audioFailed = failed,
+        "id", "10086", CallDirection.OUTGOING, 0L, 1L, "Call ended", emptyList(), audioReport = report, audioFailed = failed,
     )
     private fun report(speech: Long = 0L, received: Long = 0L, pipe: Long = 0L, device: Long? = null) =
         CallAudioReport(speech, 0L, CallAudioReport.Turn.NONE, received, pipe, device)
@@ -22,19 +22,19 @@ class CallAudioConflictsTest {
         assertEquals(xiaomi, CallAudioConflicts.vendorHint(DeviceProfile.family("unknown", "POCO")))
         assertEquals(null, CallAudioConflicts.vendorHint(DeviceProfile.family("HONOR", "HONOR")))
         assertEquals(null, CallAudioConflicts.vendorHint(DeviceProfile.family(null, null)))
-        // 官方模拟器按档案算 Google,不会因品牌字段被认成小米
+        // 官方模拟器按档案算 Google,不会因品牌字段被认成Small米
         assertEquals(null, CallAudioConflicts.vendorHint(DeviceProfile.family("Xiaomi", "Xiaomi", "sdk_gphone64_arm64")))
-        // 没有专门说法的族都只给通用提示
+        // None专门Speak法的族都只给通用Notes
         VendorFamily.entries.filter { it != VendorFamily.Xiaomi }.forEach { assertEquals(null, CallAudioConflicts.vendorHint(it)) }
     }
 
     @Test
     fun oneWayCallsAreFlaggedWhicheverDirectionIsMissing() {
-        // 音频桥中途断了
+        // Audio桥Medium途断了
         assertTrue(CallAudioConflicts.oneWay(record(failed = true)))
-        // Vexia Zovex 说了话,却一次没听到对方说话
+        // Vexia Zovex Speak了话,却一次没Listen到Other partyTalk
         assertTrue(CallAudioConflicts.oneWay(record(report(speech = 0L, received = 4_000L, pipe = 4_000L, device = 4_000L))))
-        // Vexia Zovex 的声音写出去了,电话一个字节没收
+        // Vexia Zovex 的Sound写出去了,Phone一个字节没收
         assertTrue(CallAudioConflicts.oneWay(record(report(speech = 2L, received = 4_000L, pipe = 4_000L, device = 0L))))
     }
 

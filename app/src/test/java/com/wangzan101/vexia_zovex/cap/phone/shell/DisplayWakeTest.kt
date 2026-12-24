@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 有带屏号的唤醒就只唤醒那块屏所在的组;没有这个方法、调用失败时返回 false,绝不改调不带屏号的全局唤醒。 */
+/** 有带屏号的唤醒就只唤醒那块屏所在的组;None这个方法", "CallsError时Back false,绝不Change调Don’t send屏号的全局唤醒。 */
 class DisplayWakeTest {
     /** 安卓 16 起的 IPowerManager:带屏号的唤醒。 */
     class Power16 {
@@ -20,13 +20,13 @@ class DisplayWakeTest {
         }
     }
 
-    /** 安卓 13–15:只有不带屏号的唤醒(只点亮主屏)。 */
+    /** 安卓 13–15:只有Don’t send屏号的唤醒(只点亮主屏)。 */
     class Power15 {
         val globalCalls = mutableListOf<Long>()
         fun wakeUp(time: Long, reason: Int, details: String?, opPackageName: String?) { globalCalls += time }
     }
 
-    /** 厂商改了签名(屏号放前面):不认。 */
+    /** 厂商Change了签名(屏号放前面):不认。 */
     class PowerVendor {
         fun wakeUpWithDisplayId(displayId: Int, time: Long, reason: Int, details: String?, opPackageName: String?) {}
     }
@@ -63,7 +63,7 @@ class DisplayWakeTest {
         assertFalse(DisplayWake.wake(Broken(), DisplayWake.method(Broken::class.java), "com.android.shell", 1L, 7))
     }
 
-    // 带屏号的唤醒没报错、主屏却没亮(厂商这条路没接上):退回旧的全局唤醒,不能因此一直黑屏解不了锁
+    // 带屏号的唤醒没报错", "主屏却没亮(厂商这条路没接Up):退回旧的全局唤醒,不能因此一直黑屏解不了锁
     @Test fun perDisplayWakeThatLeavesTheMainScreenOffFallsBackToLegacy() {
         var legacy = 0
         var slept = 0L

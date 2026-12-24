@@ -20,26 +20,26 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-/** 一句准备好的话:[whenText] 是给决策服务看的「对方说了什么时用」。 */
+/** 一句准备OK话:[whenText] 是给决策Server看的「Other partySpeak了什么时用」。 */
 data class PlanLine(val id: String, val whenText: String, val say: String)
 
 /**
- * 外拨带任务的人设电话的预备台词和选句。
+ * 外拨带任务的人设Phone的预备台词和选句。
  *
- * - 拨号时 [prep] 让思考模型并行写两份 JSON:来意和对方听完来意后可能的回应、整通电话都可能被问到的细节(常驻问答);
- *   写好就交给会话先合成(见 [bind])。没写好之前、或写不出来时,每轮都交给模型现想。
- * - 对方说完一句([turn]):决策服务在准备好的回应、常驻问答、卡上的常用句、「只是应一声」「跟这件事无关」(专注开着时)
- *   和「另外回应」里选一个;概率够([threshold])就直接播准备好的那句,否则先垫一句(对方在问就垫「想一下」那句)再交给模型现想。
- *   决策服务限时 [decideTimeoutMs],到点当没选中。
- * - 每说完一段,后台按通话记录再预测一轮对方可能的回应([next])。
+ * - 拨号时 [prep] 让思考Model并行写两份 JSON:来意和Other partyListen完来意后可能的回应", "整通Phone都可能被问到的细节(常驻问答);
+ *   写OK就交给会话先合成(见 [bind])。没写OK之前", "or写不出来时,每轮都交给Model现Think。
+ * - Other partySpeak完一句([turn]):决策Server在准备OK回应", "常驻问答", "卡Up的Common lines", "「只是应一声」「跟这件事None关」(专注开着时)
+ *   和「另外回应」里Choose;概率够([threshold])就直接播准备OK那句,否则先垫一句(Other party在问就垫「Think一Down」那句)再交给Model现Think。
+ *   决策Server限时 [decideTimeoutMs],到点当没选Medium。
+ * - 每Speak完一段,Background按通话Records再预测一轮Other party可能的回应([next])。
  *
- * 只管说什么,不碰声音;模型写的话原样用,说话上的要求都在提示词里(见 [PersonaPrompt])。
+ * 只管Speak什么,不碰Sound;Model写的话原样用,TalkUp的要求都在Notes词里(见 [PersonaPrompt])。
  */
 class CallPlanner(
     private val cfg: CallPersonaConfig,
-    /** 交给模型的任务文字(目标、必问、背景、边界)。 */
+    /** 交给Model的任务Text(目标", "必问", "背景", "边界)。 */
     private val task: String,
-    /** 这类电话对方常会问的事(场景模板带的),没有为 null。 */
+    /** 这类PhoneOther party常会问的事(场景模板带的),None为 null。 */
     private val commonAsks: String?,
     private val chat: suspend (system: String, user: String) -> String?,
     private val decide: suspend (state: Map<String, String>, instructions: String, options: Map<String, String>) -> Pair<String, Double>?,
@@ -53,7 +53,7 @@ class CallPlanner(
     private val card = cfg.card
     private val thinking = PersonaPrompt.spoken(card.thinking, cfg).orEmpty()
     private val okay = PersonaPrompt.spoken(card.okay, cfg).orEmpty()
-    /** 卡上的常用句:id → (什么时候用, 说什么);没填或说不出口的不放。 */
+    /** 卡Up的Common lines:id → (什么时候用, Speak什么);没填orSpeak不出口的不放。 */
     private val kit: Map<String, PlanLine> = listOfNotNull(
         PersonaPrompt.spoken(card.hear, cfg)?.let { PlanLine(KIT_HEAR, PersonaPrompt.HEAR, it) },
         PersonaPrompt.spoken(card.wait, cfg)?.let { PlanLine(KIT_WAIT, PersonaPrompt.WAIT, it) },
@@ -68,7 +68,7 @@ class CallPlanner(
     private val transcript = java.util.Collections.synchronizedList(mutableListOf<Pair<Boolean, String>>())
     private var nextJob: Job? = null // guarded by this
 
-    /** 拨号时在后台开始预备台词;通话结束时 [close] 一并停掉。 */
+    /** 拨号时在BackgroundFrom预备台词;通话Until时 [close] 一并停掉。 */
     fun start() {
         scope.launch {
             try {
@@ -81,12 +81,12 @@ class CallPlanner(
         }
     }
 
-    /** 写来意、回应和常驻问答。整份都没写出来时返回 false,电话照常现想。 */
+    /** 写来意", "回应和常驻问答。整份都没写出来时Back false,Phone照常现Think。 */
     suspend fun prep(): Boolean = coroutineScope {
         val user = buildString {
             append("任务：\n").append(task)
             if (commonAsks != null) append("\n\n").append(commonAsks)
-            append("\n\n机主资料：\n").append(PersonaPrompt.profile(cfg))
+            append("\n\nYour details：\n").append(PersonaPrompt.profile(cfg))
         }
         val t0 = System.currentTimeMillis()
         val faqJob = async { ask(PersonaPrompt.FAQ, user) }
@@ -113,7 +113,7 @@ class CallPlanner(
     override fun said(text: String) {
         if (text.isBlank()) return
         transcript += true to text
-        // 开场白和来意之后的回应拨号时已经预备过了
+        // Greeting和来意之后的回应拨号时已经预备过了
         if (opening || text == purpose) return
         synchronized(this) {
             nextJob?.cancel()
@@ -127,7 +127,7 @@ class CallPlanner(
         if (opening) {
             opening = false
             val p = purpose ?: return PlannedTurn.Live(okay)
-            val r = timed { decide(mapOf("最近对话" to recent, "对方刚说" to heard), PersonaPrompt.OPENING_INTRO, PersonaPrompt.OPENING_OPTIONS) }
+            val r = timed { decide(mapOf("RecentConversations" to recent, "Other party刚Speak" to heard), PersonaPrompt.OPENING_INTRO, PersonaPrompt.OPENING_OPTIONS) }
             log("opening choice=${r?.first} p=${r?.second}")
             return if (r != null && r.first == "go" && r.second >= threshold) PlannedTurn.Say(p) else PlannedTurn.Live(okay)
         }
@@ -140,7 +140,7 @@ class CallPlanner(
         if (lastLine() != null) options[REPEAT] = PersonaPrompt.REPEAT
         options[ASK] = PersonaPrompt.ASK
         options[OTHER] = PersonaPrompt.OTHER
-        val r = timed { decide(mapOf("任务" to task, "最近对话" to recent, "对方刚说" to heard), PersonaPrompt.TURN_INTRO, options) }
+        val r = timed { decide(mapOf("任务" to task, "RecentConversations" to recent, "Other party刚Speak" to heard), PersonaPrompt.TURN_INTRO, options) }
         log("turn choice=${r?.first} p=${r?.second}")
         if (r == null || r.second < threshold) return PlannedTurn.Live(okay)
         return when (val id = r.first) {
@@ -151,13 +151,13 @@ class CallPlanner(
         }
     }
 
-    /** 后台预测下一轮对方会说什么,换掉上一轮的回应;新句子交给会话先合成。 */
+    /** Background预测Down一轮Other party会Speak什么,Use掉Up一轮的回应;New句子交给会话先合成。 */
     private suspend fun next() {
         val known = faq.joinToString("\n") { "- " + it.whenText }
         val user = buildString {
             append("任务：\n").append(task)
-            if (known.isNotEmpty()) append("\n\n已备好的问答：\n").append(known)
-            append("\n\n通话记录：\n").append(recent(limit = 20))
+            if (known.isNotEmpty()) append("\n\n已备OK问答：\n").append(known)
+            append("\n\n通话Records：\n").append(recent(limit = 20))
         }
         val got = lines(ask(PersonaPrompt.NEXT, user)?.get("replies"), REPLY_PREFIX)
         if (got.isEmpty()) return
@@ -165,13 +165,13 @@ class CallPlanner(
         offer(got.map { it.say })
     }
 
-    /** 我们最近说过的一句实在话(不算垫话)。 */
+    /** 我们RecentSpeak过的一句实在话(不算垫话)。 */
     private fun lastLine(): String? = synchronized(transcript) {
         transcript.lastOrNull { (us, text) -> us && text != thinking && text != okay }?.second
     }
 
     private fun recent(limit: Int = 6): String = synchronized(transcript) {
-        transcript.takeLast(limit).joinToString("\n") { (us, text) -> (if (us) "我方：" else "对方：") + text }
+        transcript.takeLast(limit).joinToString("\n") { (us, text) -> (if (us) "我方：" else "Other party：") + text }
     }
 
     private suspend fun ask(head: String, user: String): JsonObject? {
@@ -186,13 +186,13 @@ class CallPlanner(
         return parseJson(text)
     }
 
-    /** 决策服务限时调一次;超时或出错为 null。它的网络请求不一定响应取消,单独起一个协程等,到点就不管它。 */
+    /** 决策Server限时调一次;超时orError为 null。它的网络请求不一定响应Cancel,单独起一个协程等,到点就不管它。 */
     private suspend fun timed(call: suspend () -> Pair<String, Double>?): Pair<String, Double>? {
         val job = scope.async { runCatching { call() }.getOrNull() }
         val r = try {
             withTimeoutOrNull(decideTimeoutMs) { job.await() }
         } catch (e: CancellationException) {
-            // 计划器已经关了(电话结束):当没选中;调用方自己被取消照常往外抛
+            // 计划器已经关了(PhoneUntil):当没选Medium;Calls方自己被Cancel照常往外抛
             if (job.isCancelled && currentCoroutineContext().isActive) null else throw e
         }
         if (!job.isCompleted) job.cancel()
@@ -204,9 +204,9 @@ class CallPlanner(
     }
 
     companion object {
-        /** 预备台词每一份最多等这么久;开场后对方回话时没写好就现想。 */
+        /** 预备台词每一份最多等这么久;开场后Other party回话时没写OK就现Think。 */
         const val PREP_TIMEOUT_MS = 30_000L
-        /** 选句最多等这么久,到点就垫一句交给模型现想。 */
+        /** 选句最多等这么久,到点就垫一句交给Model现Think。 */
         const val DECIDE_TIMEOUT_MS = 2_000L
 
         private const val REPLY_PREFIX = "r_"
@@ -226,7 +226,7 @@ class CallPlanner(
             return runCatching { Json.parseToJsonElement(m.value) as? JsonObject }.getOrNull()
         }
 
-        /** 模型写的一组句子;id 加前缀、只留字母数字下划线、去重,不会和固定选项撞上。 */
+        /** Model写的一组句子;id 加前缀", "只留字母数字Down划线", "去重,不会和固定选项撞Up。 */
         internal fun lines(e: kotlinx.serialization.json.JsonElement?, prefix: String): List<PlanLine> {
             val seen = HashSet<String>()
             return (e as? JsonArray).orEmpty().mapNotNull { x ->

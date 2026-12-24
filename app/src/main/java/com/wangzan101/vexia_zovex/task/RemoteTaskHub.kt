@@ -28,17 +28,17 @@ import org.json.JSONArray
 import java.io.IOException
 import java.util.UUID
 
-/** 电脑任务的唯一索引。内部视图可维护全部收件;每个外部请求必须使用 [scope] 后的令牌归属视图。 */
+/** Computer任务的唯一索引。内部视图可维护All收件;每个外部请求必须Use [scope] 后的令牌归属视图。 */
 class RemoteTaskHub(
     private val context: Context,
     private val runs: () -> List<TaskRun> = { (context.applicationContext as com.wangzan101.vexia_zovex.VexiaZovexApp).taskState.runs.value },
     private val clock: () -> Long = System::currentTimeMillis,
 ) : McpTaskHost, RemoteTasks, RemoteRunIndex {
     private val receipts by lazy { RemoteTaskReceipts(context) }
-    /** 旧版按令牌摘要记的任务交给令牌位;USB 和网络令牌各在自己的设置启动时调一次。 */
+    /** 旧版按令牌摘要记的任务交给令牌位;USB 和网络令牌各在自己的Settings启动时调一次。 */
     internal fun migrateOwner(previousOwner: String, slot: String) = receipts.migrateOwner(previousOwner, slot)
     private val buses = HashMap<RunId, RunEventBus>()
-    /** 同一 request_id 的附件任务必须把查重和单次消费放在同一把稳定锁里;scope() 每次返回新包装,不能拿它当锁。 */
+    /** 同一 request_id 的Attachments任务必须把查重和单次消费放在同一把稳定锁里;scope() 每次BackNewPackage装,不能拿它当锁。 */
     private val fileStartLock = Any()
     private data class PendingEnd(val state: TaskState.Terminal, val steers: List<RemoteSteer>, val runId: String?, val files: List<SharedFile>)
     private val unsaved = mutableMapOf<String, PendingEnd>()
@@ -75,7 +75,7 @@ class RemoteTaskHub(
         startOwned(null, goal, conversation, requestId, attachments)
 
     private fun startOwned(owner: String?, said: String, conversation: String?, requestId: String?, attachments: List<String>): StartOutcome = try {
-        // 电脑交来的字:去掉小应用页面值的标记(从 Vexia Zovex 拷出去的字可能带着,见 PageValues),不能被当成页面填进来的值
+        // From a computer的字:去掉Mini apps页面Value的Mark(从 Vexia Zovex 拷出去的字可能带着,见 PageValues),不能被当成页面填进来的Value
         val goal = PageValues.plain(said)
         val id = requestId ?: UUID.randomUUID().toString()
         val task = if (attachments.isEmpty()) launch(owner, id, goal, conversation, Attendance.Reachable)

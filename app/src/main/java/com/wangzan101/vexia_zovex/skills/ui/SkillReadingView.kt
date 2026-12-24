@@ -51,13 +51,13 @@ internal fun SkillReadingView(markdown: String) {
             Spacer(Modifier.fillMaxWidth().height(1.dp).background(c.hair))
             for ((title, contents) in remember(blocks) { readingSections(blocks) }) {
                 val label = title?.text?.text.orEmpty()
-                val caution = label.startsWith("容易出错的地方")
+                val caution = label.startsWith("容易Error的地方")
                 val icon = when {
                     label.startsWith("入口") -> VexiaZovexIcons.Pin
                     label.startsWith("步骤") -> VexiaZovexIcons.Route
                     caution -> VexiaZovexIcons.Info
                     label.startsWith("怎样算办成") -> VexiaZovexIcons.Check
-                    label.startsWith("什么时候停下交给用户") -> VexiaZovexIcons.Hand
+                    label.startsWith("什么时候Stop交给User") -> VexiaZovexIcons.Hand
                     else -> null
                 }
                 val panel = if (caution) Modifier.background(c.warnSoft, VexiaZovexShapes.Tile).padding(12.dp) else Modifier

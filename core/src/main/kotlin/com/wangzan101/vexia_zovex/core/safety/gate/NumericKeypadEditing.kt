@@ -7,29 +7,29 @@ import com.wangzan101.vexia_zovex.core.screen.uistate.UiStates
 import kotlin.math.abs
 
 /**
- * 数字键盘上的「删除 / 确定」是在改输入框里的数,不是删东西、提交东西。只按结构认,不认某个 App 的字段名:
- * - 一副完整、排得整齐的十键盘(1–9 三行三列,下面一行小数点和 0,各只有一个),在屏幕下半部;
- * - 删除键在键盘右侧上两行,确定键在右侧下面,大小和数字键相当;
- * - 键盘上方有正在编辑的数(获得焦点或可编辑的输入框,或自己画的框里显示着数字);
- * - 不在付款页,屏上除了这把删除键也没有别的付款、下单、删除一类的控件。
- * 坐标都是读屏的归一化坐标(0–999)。
+ * 数字键盘Up的「Delete / Confirm」是在ChangeInput框里的数,不是删东西", "Submit东西。只按结构认,不认某个 App 的字段名:
+ * - 一副完整", "排得整齐的十键盘(1–9 三行三列,Down面一行Small数点和 0,各只有一个),在屏幕Down半部;
+ * - Delete键在键盘Right侧Up两行,Confirm键在Right侧Down面,LargeSmall和数字键相当;
+ * - 键盘Up方有正在Edit的数(获得焦点or可Edit的Input框,or自己画的框里Show着数字);
+ * - 不在Pay页,屏Up除了这把Delete键也None别的Pay", "Place order", "Delete一类的控件。
+ * 坐标都是Reading the screen的归一化坐标(0–999)。
  */
 internal object NumericKeypadEditing {
     private val keyNames = (0..9).map(Int::toString) + "."
-    private val backspaceNames = setOf("删除", "退格", "backspace", "delete")
-    private val confirmNames = setOf("确定", "完成", "ok", "confirm")
+    private val backspaceNames = setOf("Delete", "Delete", "backspace", "delete")
+    private val confirmNames = setOf("Confirm", "Done", "ok", "confirm")
     private val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"))
 
-    /** 同一行、同一列的键中心最多差这么多。 */
+    /** 同一行", "同一列的键Medium心最多差这么多。 */
     private const val ALIGN = 30
-    /** 相邻两列的键中心至少隔这么远。 */
+    /** 相邻两列的键Medium心至少隔这么远。 */
     private const val MIN_COLUMN_GAP = 60
-    /** 相邻两行的键中心隔这么远。 */
+    /** 相邻两行的键Medium心隔这么远。 */
     private val ROW_GAP = 30..200
-    /** 键盘的顶不高于屏幕中线,整副键盘不高于半屏。 */
+    /** 键盘的顶不High于屏幕Medium线,整副键盘不High于半屏。 */
     private const val KEYPAD_MIN_TOP = 500
     private const val KEYPAD_MAX_HEIGHT = 500
-    /** 删除、确定键最多比数字键宽两倍、高三倍(再大是一整块容器,不是一个键)。 */
+    /** Delete", "Confirm键最多比数字键宽两倍", "High三倍(再Large是一整块容器,不是一个键)。 */
     private const val MAX_KEY_WIDTH_RATIO = 2
     private const val MAX_KEY_HEIGHT_RATIO = 3
 
@@ -71,7 +71,7 @@ internal object NumericKeypadEditing {
         if (y(target) !in (rowY.last() - ALIGN)..(y(zero) + ALIGN)) return false
         if (screen.elements.none { editingNumber(it, keypadTop) }) return false
         if (IrreversibleDetector.paymentPage(screen) != null) return false
-        // 屏上另有付款、下单、删除对象一类的控件时,确定键照常拦
+        // 屏Up另有Pay", "Place order", "Delete对象一类的控件时,Confirm键照常拦
         return screen.elements.none {
             it !== target && !(name(it) in backspaceNames && validButton(it) &&
                 it.resourceId?.let(IrreversibleDetector::matchResource) == null &&
@@ -81,7 +81,7 @@ internal object NumericKeypadEditing {
         }
     }
 
-    /** 键盘上方正在编辑的数:获得焦点或可编辑的输入框,或自己画的框里显示着数字。 */
+    /** 键盘Up方正在Edit的数:获得焦点or可Edit的Input框,or自己画的框里Show着数字。 */
     private fun editingNumber(e: UiElement, keypadTop: Int): Boolean =
         e.bounds.size == 4 && e.bounds[3] < keypadTop && !e.secret &&
             (e.focused || e.editable || e.name.any(Char::isDigit))

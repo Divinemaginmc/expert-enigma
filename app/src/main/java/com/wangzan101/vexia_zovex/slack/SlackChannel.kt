@@ -28,8 +28,8 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
- * Slack 渠道:私信只收主人在和应用的私信里发的消息;频道里只收 @Vexia Zovex 的消息(app_mention),而且要群聊开关让收
- * ([SlackStore.groups])。收件规则(提问编号、停止、图片收不下来)走共用的 [ChannelInbox],和微信、Telegram、Discord 一致。
+ * Slack 渠道:私信只收主人在和Apply的私信里发的Messages;频道里只收 @Vexia Zovex 的Messages(app_mention),而且要群聊开关让收
+ * ([SlackStore.groups])。收件规则(提问编号", "Stop", "Images收不Down来)走共用的 [ChannelInbox],和WeChat", "Telegram", "Discord 一致。
  */
 class SlackChannel(
     private val api: SlackApi,
@@ -73,14 +73,14 @@ class SlackChannel(
                             VexiaZovexLog.w(TAG, "Skipping unverified outbound Slack image: ${delivery.uri}")
                             return@withContext SendOutcome.Failed
                         }
-                        // 本地读图出错:肯定没发出去
+                        // 本地读图Error:肯定没Send去
                         val bytes = try { images.read(peer, delivery) } catch (e: CancellationException) { throw e }
                         catch (e: Exception) {
                             VexiaZovexLog.w(TAG, "Failed to read outbound Slack image", e)
                             return@withContext SendOutcome.Failed
                         }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
-                        // 和文字落在同一处:频道里那一轮的图片也挂进消息列
+                        // 和Text落在同一处:频道里那一轮的Images也挂进Messages列
                         api.uploadImage(account.botToken, targetOf(peer), bytes, fileName, threadTs = threadTs)
                     }
 
@@ -109,12 +109,12 @@ class SlackChannel(
         return api.postMessage(account.botToken, targetOf(peer), body, threadTs)
     }
 
-    /** 发到哪个 Slack 会话:群里那一轮回到那个频道(挂在 @Vexia Zovex 那条消息的消息列里),私聊回到私信。 */
+    /** 发到哪个 Slack 会话:群里那一轮回到那个频道(挂在 @Vexia Zovex 那条Messages的Messages列里),私聊回到私信。 */
     private fun targetOf(peer: ChannelPeer): String = peer.group ?: peer.threadId
 
     /**
-     * 这条消息是谁、在哪说的,以及要办的事(频道里去掉 @Vexia Zovex 之后的那段)。私信要是主人的;
-     * 频道里要 @ 到 Vexia Zovex、开关让收,还得带了点东西(只 @ 一下不算)。都不是时为 null,这条什么也不做。
+     * 这条Messages是谁", "在哪Speak的,以及要办的事(频道里去掉 @Vexia Zovex 之后的那段)。私信要是主人的;
+     * 频道里要 @ 到 Vexia Zovex", "开关让收,还得带了点东西(只 @ 一Down不算)。都不是时为 null,这条什么也不做。
      */
     private fun addressed(message: SlackMessage, account: SlackAccount): Pair<ChannelPeer, String>? = when (message.channelType) {
         "im" -> ChannelPeer(ID, message.userId, message.channelId) to message.text.trim()
@@ -127,7 +127,7 @@ class SlackChannel(
         else -> null
     }
 
-    /** 只验证和落盘，成功返回后 Socket 才确认。下载和投递留给收件协程。 */
+    /** 只Verify和落盘，OKBack后 Socket 才确认。Download和投递留给收件协程。 */
     internal fun stageIncoming(message: SlackMessage, account: SlackAccount) {
         if (message.userId == account.botUserId) return
         val (peer, text) = addressed(message, account) ?: return
@@ -138,11 +138,11 @@ class SlackChannel(
     }
 
     /**
-     * 重连后补收离线期间漏掉的主人私信和相关消息列回复:
-     * - 有顶层游标时先按游标取 `conversations.history`,收集顶层私信以及这段历史里已有回复的消息列;
-     * - 若当前有未结束的私信追问或最近一次私信本身在消息列里,且对应父消息未出现在本次历史里,
-     *   再补查该消息列的 `conversations.replies`(单次重连最多查 [MAX_CATCHUP_THREADS] 个消息列);
-     * - 顶层私信与消息列回复合并按 ts 去重并从旧到新交回 [stageIncoming],保持先后顺序与实时事件一致。
+     * 重连后补收离线期间漏掉的主人私信和相关Messages列Reply:
+     * - 有顶层游标时先按游标取 `conversations.history`,收集顶层私信以及这段历史里已有Reply的Messages列;
+     * - 若Current有未Until的私信追问orRecent一次私信本身在Messages列里,且对应父Messages未出Now本次历史里,
+     *   再补查该Messages列的 `conversations.replies`(单次重连最多查 [MAX_CATCHUP_THREADS] 个Messages列);
+     * - 顶层私信与Messages列Reply合并按 ts 去重并从旧到New交回 [stageIncoming],保持先后顺序与Realtime事件一致。
      */
     internal suspend fun catchUp(account: SlackAccount, state: SlackCatchUpState = store.catchUpState(account)) {
         val after = state.dmCursor
@@ -166,7 +166,7 @@ class SlackChannel(
         val threadsToFetch = linkedSetOf<String>()
         fun addTrackedThread(threadTs: String?) {
             if (threadTs.isNullOrBlank()) return
-            // 父消息已在本次 conversations.history 里返回时,直接按其回复元数据判断,没新回复不多发一次请求
+            // 父Messages已在本次 conversations.history 里Back时,直接按其Reply元Data判断,没NewReply不多发一次请求
             if (threadTs in history.inspectedParentTs) {
                 val latestReply = history.activeThreads[threadTs] ?: return
                 if (hasNewerReply(threadTs, latestReply, state)) threadsToFetch += threadTs
@@ -194,7 +194,7 @@ class SlackChannel(
             if (threadTs == askThreadTs && added > 0) foundAskThreadReply = true
         }
 
-        // 追问正开着且追问列本身没收到新回复:用户也可能直接点自己上一条顶层私信开了消息列回复(oldest 不含该条自身)
+        // 追问正开着且追问列本身没收到NewReply:User也可能直接点自己Up一条顶层私信开了Messages列Reply(oldest 不含该条自身)
         if (!foundAskThreadReply && activeAskId != null && after != null &&
             checkedThreads.size < MAX_CATCHUP_THREADS &&
             after !in checkedThreads && after !in history.inspectedParentTs
@@ -247,7 +247,7 @@ class SlackChannel(
         }
     }
 
-    /** 连上后先重投未确认的消息，再处理还没下载附件的事件；网络切换时两个收件协程串行。 */
+    /** 连Up后先重投未确认的Messages，再处理还没DownloadAttachments的事件；网络切Use时两个收件协程串行。 */
     internal suspend fun drainIncoming(account: SlackAccount, replayPending: Boolean = false) = inboxLock.withLock {
         val input = sink ?: return@withLock
         if (replayPending) {
@@ -271,14 +271,14 @@ class SlackChannel(
         }
         val askId = incoming.askId
         val hasImages = message.files.any { it.isImage() }
-        // Slack 的事件不带被引用消息的文件,没有引用里的图可算
+        // Slack 的事件Don’t send被QuotedMessages的Files,NoneQuoted里的图可算
         val (unsupported, alsoNotice) = inbox.verdict(text, ownImages = hasImages, otherAttachments = message.files.any { !it.isImage() })
         val pending = if (unsupported) {
             PendingChannelMessage(message.eventId, peer, inbox.unsupportedText(), noticeOnly = true)
         } else if (!hasImages) {
             PendingChannelMessage(
                 message.eventId, peer, text,
-                // 在消息列里回复,相当于引用了那一列的消息
+                // 在Messages列里Reply,相当于Quoted了那一列的Messages
                 replyToAskId = inbox.textReplyTo(askId, text, quotesMessage = message.threadTs != null),
                 requireMatchingAsk = false,
             )
@@ -287,7 +287,7 @@ class SlackChannel(
                 val saved = images.saveIncoming(account.botToken, message, peer, imageDownloadLimit())
                 if (saved.isEmpty()) throw IOException("No Slack image could be saved")
                 if (askId != null && inbox.inputAskId(peer.threadId) != askId) {
-                    // 收图期间提问换了:这条不再是那个提问的回答,只确认收下
+                    // 收图期间提问Use了:这条不再是那个提问的Answer,只Accept it
                     store.discard(incoming, account)
                     return
                 }

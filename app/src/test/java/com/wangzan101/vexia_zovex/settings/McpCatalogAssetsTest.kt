@@ -11,7 +11,7 @@ class McpCatalogAssetsTest {
     private fun bundled(): McpCatalog = McpCatalogAssets.parse(File("src/main/assets/mcp/catalog.json").readText())
 
     @Test fun bundledCatalogHasUniqueUsablePresets() {
-        // 远程预设只收厂商托管的真实 MCP 端点(tools/mcp/check_catalog.py --online 探测通过),不凑数量。
+        // Remote预设只收厂商托管的真实 MCP 端点(tools/mcp/check_catalog.py --online 探测Pass),不凑数量。
         val catalog = bundled()
         assertTrue("catalog lost its presets, got ${catalog.presets.size}", catalog.presets.size >= 50)
         assertEquals(catalog.presets.size, catalog.presets.map { it.id }.toSet().size)
@@ -39,7 +39,7 @@ class McpCatalogAssetsTest {
     }
 
     @Test fun remotePresetsPointAtMcpServersNotRestApiRoots() {
-        // 远程预设一律是厂商的 MCP 端点;普通 REST API 根地址(如 https://api.x.com/v1)握手必失败。
+        // Remote预设一律是厂商的 MCP 端点;普通 REST API 根Address(如 https://api.x.com/v1)握手必Error。
         for (preset in bundled().presets.filter { it.transport != "stdio" }) {
             assertTrue("${preset.id}: no user-templated endpoints", !preset.endpoint.contains("{{"))
             val host = java.net.URI(preset.endpoint).host
@@ -49,7 +49,7 @@ class McpCatalogAssetsTest {
     }
 
     @Test fun filesystemFamilyStdioPresetsDeclareAServeDirectory() {
-        // server-filesystem / server-everything 启动必须给「允许访问的目录」参数,否则进程直接退出。
+        // server-filesystem / server-everything 启动必须给「Allow访问的Directory」参数,否则进程直接退出。
         val byId = bundled().presets.associateBy { it.id }
         for (id in listOf("filesystem", "everything")) {
             val preset = byId.getValue(id)
@@ -61,18 +61,18 @@ class McpCatalogAssetsTest {
 
     @Test fun catalogLoaderSkipsOnlyMalformedEntries() {
         fun preset(id: String, transport: String = "streamable-http", endpoint: String = "https://example.com/mcp") =
-            """
+            " ""
             {"id":"$id","name":"Demo","summary":{"en":"Demo","zh":"示例","zh-Hant":"示例","ar":"عرض","fa":"نمونه","ja":"例","ko":"예","es":"Ejemplo","pt":"Exemplo","ru":"Пример","id":"Contoh","tr":"Örnek"},
              "category":"dev","transport":"$transport","auth":"none","endpoint":"$endpoint","officialSource":"https://example.com/docs"}
-            """.trimIndent()
+            " "".trimIndent()
 
-        val text = """{"formatVersion":1,"presets":[${preset("good")},${preset("bad", transport = "bogus")},${preset("good")}]}"""
+        val text = " ""{"formatVersion":1,"presets":[${preset("good")},${preset("bad", transport = "bogus")},${preset("good")}]}" ""
         val catalog = McpCatalogAssets.parse(text)
         assertEquals(listOf("good"), catalog.presets.map { it.id })
     }
 
     @Test fun strictParseRejectsButLenientSkipsMalformed() {
-        val text = """{"formatVersion":1,"presets":[{"id":"bad","name":"x","summary":{"en":"x"},"category":"c","transport":"bogus","auth":"none","officialSource":"https://e/x"}]}"""
+        val text = " ""{"formatVersion":1,"presets":[{"id":"bad","name":"x","summary":{"en":"x"},"category":"c","transport":"bogus","auth":"none","officialSource":"https://e/x"}]}" ""
         val lenient = McpCatalogParser.parseLenient(text)
         assertEquals(0, lenient.presets.size)
     }

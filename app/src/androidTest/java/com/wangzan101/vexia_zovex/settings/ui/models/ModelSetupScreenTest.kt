@@ -61,7 +61,7 @@ import com.wangzan101.vexia_zovex.ui.appString
 import com.wangzan101.vexia_zovex.ui.awaitOne
 import com.wangzan101.vexia_zovex.voice.ui.VoiceModelContent
 
-/** 欢迎页、配置模型一页(上手和设置共用)、选用途页、服务商详情、全部模型和「用作」面板(只用假数据,不联网)。 */
+/** 欢迎页", "Set up a model一页(Up手和Settings共用)", "选Roles页", "ProvidersDetails", "AllModel和「用作」面板(只用假Data,Offline)。 */
 @RunWith(AndroidJUnit4::class)
 class ModelSetupScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -104,8 +104,8 @@ class ModelSetupScreenTest {
     }
 
     /**
-     * 第一次上手、还没有服务商:目录直接摊在页面上,点一家进它的填 Key 页;选不了的主模型卡不放;
-     * 「下一步」要等选好主模型,「稍后再说」一直能点,同样往后走。
+     * 第一次Up手", "No providers yet:Directory直接摊在页面Up,点一家进它的填 Key 页;选不了的Main model卡不放;
+     * 「Next」要等选OKMain model,「Not now」一直能点,同样往后走。
      */
     @Test fun firstVisitShowsDirectoryAndNextIsDisabled() {
         show(ModelSetupUi(form))
@@ -123,12 +123,12 @@ class ModelSetupScreenTest {
     @Test fun connectedProvidersAreListedAndNextEnables() {
         show(connected())
         compose.onNodeWithTag("context-main").assertDoesNotExist()
-        // 服务商一组不再有小标题(b8d40cd4),直接看每家一行
+        // Providers一组不再有SmallTitle(b8d40cd4),直接看每家一行
         compose.onNodeWithTag("provider-DeepSeek").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("已连接 · 2 个模型 · 主模型、轻量模型在用").performScrollTo().assertIsDisplayed()
-        // 轻量卡「用主模型」下面也写着主模型名,所以只在主模型卡里找
+        compose.onNodeWithText("Connected · 2 个Model · Main model", "Light modelIn use").performScrollTo().assertIsDisplayed()
+        // 轻量卡「Use main model」Down面也写着主Model name,所以只在Main model卡里找
         compose.onNodeWithTag("role-main").performScrollTo().assertTextContains("deepseek-chat", substring = true)
-        // 表单收起,留一个入口
+        // 表单Collapse,留一个入口
         compose.onNodeWithTag("setup-test").assertDoesNotExist()
         compose.onNodeWithText(ModelsCopy.ADD_PROVIDER).performScrollTo().performClick()
         compose.onNodeWithTag("provider-通义千问").performScrollTo().performClick()
@@ -137,12 +137,12 @@ class ModelSetupScreenTest {
         assertEquals(listOf("directory Chat", "provider p2", "role Vision", "next"), calls)
     }
 
-    /** 模型页只列主模型和看图模型,网页搜索和「高级设置」各一行;轻量模型在高级设置里。 */
+    /** Model页只列Main model和Vision model,Web search和「Advanced settings」各一行;Light model在Advanced settings里。 */
     @Test fun settingsPageShowsMainAndVisionWithoutBottomButton() {
         show(connected(RoleChoices(main = "c1", vision = RoleChoice.Off, light = RoleChoice.SameAsMain)), onboarding = false)
         compose.onNodeWithText(ModelsCopy.TITLE).assertIsDisplayed()
         compose.onNodeWithText(ModelsCopy.LEAD).assertDoesNotExist()
-        // 改动当场生效,左上角返回就行
+        // Change动当场Worked,LeftUp角Back就行
         compose.onNodeWithTag("setup-next").assertDoesNotExist()
         PAGE_ROLES.forEach { compose.onNodeWithText(ModelsCopy.roleLabel(it)).assertIsDisplayed() }
         compose.onNodeWithText(ModelsCopy.OFF).assertIsDisplayed()
@@ -154,7 +154,7 @@ class ModelSetupScreenTest {
         assertEquals(listOf("web search", "advanced"), calls)
     }
 
-    /** 高级设置页:轻量模型、决策模型的入口都在。 */
+    /** Advanced settings页:Light model", "Decision model的入口都在。 */
     @Test fun advancedPageHoldsLightModelAndDecision() {
         val ui = connected(RoleChoices(main = "c1", vision = RoleChoice.Off, light = RoleChoice.SameAsMain))
         compose.setContent { VexiaZovexTheme { androidx.compose.foundation.layout.Column { AdvancedModelsContent(ui, actions) } } }
@@ -175,14 +175,14 @@ class ModelSetupScreenTest {
                 )
             }
         }
-        // 模型名和服务商在同一行副标题里(「tts-a · DeepSeek」)
+        // Model name和Providers在同一行副Title里(「tts-a · DeepSeek」)
         compose.onNodeWithTag("role-voice").performScrollTo()
             .assertTextContains("tts-a", substring = true).assertTextContains("DeepSeek", substring = true).performClick()
         assertEquals(listOf("voice"), calls)
     }
 
     @Test fun liveMigratedCatalogShowsVoiceGroupWithoutViewModelCatalog() {
-        // 设置页的 vm 不带语音控制器(sttCatalog 为空),只靠页面收集的目录判断是否迁移
+        // Settings页的 vm Don’t sendVoice控制器(sttCatalog 为空),只靠页面收集的Directory判断是否迁移
         val snapshot = com.wangzan101.vexia_zovex.voice.model.VoiceCatalogSnapshot(
             services = listOf(com.wangzan101.vexia_zovex.voice.model.SttSelectionController.SYSTEM_STT_SERVICE),
             models = listOf(com.wangzan101.vexia_zovex.voice.model.SttSelectionController.SYSTEM_STT_MODEL),
@@ -227,7 +227,7 @@ class ModelSetupScreenTest {
         compose.onNodeWithTag("voice-hub-stt").performScrollTo().performClick()
         compose.onNodeWithTag("voice-hub-tts").performScrollTo().performClick()
         compose.onNodeWithTag("voice-hub-call-mode").performScrollTo().performClick()
-        // 语音账号在「服务商」里管,模型页不再单列「语音服务」
+        // VoiceAccount在「Providers」里管,Model页不再单列「Voice services」
         compose.onNodeWithTag("voice-hub-services").assertDoesNotExist()
         assertEquals(listOf("stt", "tts", "callMode"), calls)
     }
@@ -247,7 +247,7 @@ class ModelSetupScreenTest {
             compose.setContent { VexiaZovexTheme { VoiceModelContent(store, settings) { backs++ } } }
             compose.onNodeWithText("voice-a").performScrollTo().assertIsDisplayed()
             assertEquals(0, backs)
-            compose.onNodeWithContentDescription("返回").performClick()
+            compose.onNodeWithContentDescription("Back").performClick()
             assertEquals(1, backs)
         } finally {
             context.deleteSharedPreferences(prefsName)
@@ -255,7 +255,7 @@ class ModelSetupScreenTest {
     }
 
     @Test fun settingsPageOpensTokenUsageButOnboardingDoesNotShowIt() {
-        // 一个测试只能 setContent 一次:同一份内容切换上手 / 设置
+        // 一个Test只能 setContent 一次:同一份Content切UseUp手 / Settings
         var onboarding by mutableStateOf(false)
         compose.setContent { VexiaZovexTheme { ModelSetupContent(connected(), onboarding = onboarding, actions = actions, onBack = {}) } }
         compose.onNodeWithText(UsageCopy.TITLE).performScrollTo().performClick()
@@ -276,14 +276,14 @@ class ModelSetupScreenTest {
         modelFactory = { _, _, _, _ -> error("Navigation must not run inference") },
     )
 
-    /** 选择页的「添加服务商」打开目录(筛好「聊天」),点一家进填 Key 页;一路返回落回这个选择页。 */
+    /** Choose页的「Add provider」OpenDirectory(筛OK「Chat」),点一家进填 Key 页;一路Back落回这个Choose页。 */
     private fun openFormAndGoBack(pickerTitle: String) {
         compose.awaitOne(ModelsCopy.ADD_PROVIDER).performScrollTo().performClick()
         compose.onNodeWithTag("vendor-kimi").performScrollTo().performClick()
         compose.onNodeWithTag("setup-test").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithContentDescription("返回").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithTag("vendor-kimi").assertExists()
-        compose.onNodeWithContentDescription("返回").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
         compose.awaitOne(pickerTitle).assertIsDisplayed()
         compose.onNodeWithTag("vendor-kimi").assertDoesNotExist()
     }
@@ -295,13 +295,13 @@ class ModelSetupScreenTest {
         assertTrue(store.use(ModelRole.Main, p.id, id, caps))
         compose.setContent { VexiaZovexTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
         for (role in ModelRole.entries) {
-            // 轻量模型在「高级设置」里选
+            // Light model在「Advanced settings」里选
             val viaAdvanced = role !in PAGE_ROLES
             if (viaAdvanced) compose.onNodeWithTag("models-advanced").performScrollTo().performClick()
             compose.onNodeWithTag("role-${role.name.lowercase()}").performScrollTo().performClick()
             openFormAndGoBack(ModelsCopy.roleName(role))
-            compose.onNodeWithContentDescription("返回").performClick()
-            if (viaAdvanced) compose.onNodeWithContentDescription("返回").performClick()
+            compose.onNodeWithContentDescription("Back").performClick()
+            if (viaAdvanced) compose.onNodeWithContentDescription("Back").performClick()
         }
     }
 
@@ -313,14 +313,14 @@ class ModelSetupScreenTest {
         compose.setContent { VexiaZovexTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
         compose.onNodeWithTag("models-advanced").performScrollTo().performClick()
         for (role in ModelRole.entries) {
-            // 故障转移链在「高级设置」里的「备用模型」子页
+            // Failover链在「Advanced settings」里的「Backup models」子页
             compose.onNodeWithTag("models-fallbacks").performScrollTo().performClick()
-            compose.onNodeWithText("${ModelsCopy.roleName(role)} 故障转移链").performScrollTo().performClick()
+            compose.onNodeWithText("${ModelsCopy.roleName(role)} Failover链").performScrollTo().performClick()
             compose.onNodeWithTag("role-fallback-${role.name.lowercase()}-0").performScrollTo().performClick()
             openFormAndGoBack(ModelsCopy.fallbackLabel(role, 0))
-            compose.onNodeWithContentDescription("返回").performClick()
-            compose.awaitOne("备用模型").assertIsDisplayed()
-            compose.onNodeWithContentDescription("返回").performClick()
+            compose.onNodeWithContentDescription("Back").performClick()
+            compose.awaitOne("Backup models").assertIsDisplayed()
+            compose.onNodeWithContentDescription("Back").performClick()
         }
     }
 
@@ -344,7 +344,7 @@ class ModelSetupScreenTest {
             save.assertIsNotEnabled()
         }
         window.performTextReplacement("1000000")
-        // 触发点、可填范围按和页面同一条规则算(窗口扣掉回复上限的预留,见 ContextLimits),预留改了测试不用跟着改数
+        // 触发点", "可填范围按和页面同一条规则算(窗口扣掉ReplyUp限的预留,见 ContextLimits),预留Change了TestNone跟着Change数
         val limits = ContextLimits.of(1_000_000)
         preview.assertTextContains(limits.trigger.toString(), substring = true)
         for (invalid in listOf((limits.minTrigger - 1).toString(), (limits.usable + 1).toString(), "+600000")) {
@@ -365,12 +365,12 @@ class ModelSetupScreenTest {
         open.performScrollTo().performClick()
         trigger.assertTextContains("600000")
         readTimeout.assertTextContains("600")
-        compose.onNodeWithText("重置").performScrollTo().performClick()
+        compose.onNodeWithText("Reset").performScrollTo().performClick()
         preview.assertTextContains("18000", substring = true)
-        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithText("Cancel").performClick()
         assertEquals(ModelContextSettings(1_000_000, 600_000, 600), store.provider(provider.id)!!.contextSettings["m"])
         open.performScrollTo().performClick()
-        compose.onNodeWithText("重置").performScrollTo().performClick()
+        compose.onNodeWithText("Reset").performScrollTo().performClick()
         save.performClick()
         compose.runOnIdle { assertEquals(null, store.provider(provider.id)!!.contextSettings["m"]) }
     }
@@ -390,7 +390,7 @@ class ModelSetupScreenTest {
         compose.onNodeWithText(ModelsCopy.SAME_AS_MAIN).performClick()
         compose.onNodeWithText(ModelsCopy.OFF).performClick()
         compose.onNodeWithText("DeepSeek").assertIsDisplayed()
-        // 不按能力置灰
+        // 不按Capabilities置灰
         compose.onNodeWithText("deepseek-coder").assertIsEnabled().performClick()
         compose.onNodeWithText("qwen-long").performScrollTo().performClick()
         assertEquals(listOf("${RoleChoice.SameAsMain}", "${RoleChoice.Off}", "p1 deepseek-coder", "p2 qwen-long"), picked)
@@ -415,7 +415,7 @@ class ModelSetupScreenTest {
         }
         compose.onNodeWithText("DeepSeek").assertIsDisplayed()
         compose.onNodeWithText("deepseek-chat").assertIsDisplayed()
-        // 不再按 ttsModels 隐藏模型或服务商
+        // 不再按 ttsModels HideModelorProviders
         compose.onNodeWithText("speech-mixed").assertIsDisplayed()
         compose.onNodeWithText("Local Voice").assertIsDisplayed()
         compose.onNodeWithText("fishaudio/drama-3-int4").assertIsDisplayed()
@@ -433,7 +433,7 @@ class ModelSetupScreenTest {
         val ui = ModelSetupUi(form, providers = listOf(deepseek, many), configs = listOf(main), roles = RoleChoices(main = "c1"))
         compose.setContent { VexiaZovexTheme { RolePickerContent(ui, ModelRole.Main, RolePickerActions(), onBack = {}) } }
         compose.onNodeWithTag("model-filter").performTextInput("qwen-9")
-        // 筛选框里也有这几个字,只看不是输入框的那一行
+        // 筛选框里也有这几个字,只看不是Input框的那一行
         compose.onNode(hasText("qwen-9") and !hasSetTextAction()).assertIsDisplayed()
         compose.onNodeWithText("qwen-1").assertDoesNotExist()
         compose.onNodeWithText("DeepSeek").assertDoesNotExist()
@@ -451,9 +451,9 @@ class ModelSetupScreenTest {
             }
         }
         compose.onNodeWithText(ModelsCopy.CONNECTED).assertIsDisplayed()
-        // Key 在「API Key」卡里按条列出,默认遮住中间
+        // Key 在「API key」卡里按条列出,Default遮住Medium间
         compose.onNodeWithText("sk-qwen-…6789").performScrollTo().assertIsDisplayed()
-        // 在用的排最前,只放 3 个;Key 卡和用量卡在上面,模型要先滚到
+        // In use的排最前,只放 3 个;Key 卡和用量卡在Up面,Model要先滚到
         compose.onNodeWithTag("model-qwen-vl-max").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(ModelsCopy.roleName(ModelRole.Vision)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("model-qwen-max").performScrollTo().assertIsDisplayed()
@@ -461,7 +461,7 @@ class ModelSetupScreenTest {
         compose.onNodeWithTag("model-qwen-turbo").assertDoesNotExist()
         compose.onNodeWithText(ModelsCopy.viewAll(5)).performScrollTo().performClick()
         assertEquals(listOf("all"), got)
-        // 删除前说清会影响哪个用途
+        // Delete前Speak清会影响哪个Roles
         compose.onNodeWithText(ModelsCopy.DELETE).performScrollTo().performClick()
         compose.awaitOne(ModelsCopy.deleteBody(listOf(ModelRole.Vision)), inDialog = true).assertIsDisplayed()
     }
@@ -505,7 +505,7 @@ class ModelSetupScreenTest {
         assertEquals(listOf("Vision deepseek-coder"), used)
     }
 
-    /** 不提供模型列表的服务商:手填的模型名也能从「用作」选上对话用途(目录里没有它,不算「不能对话」)。 */
+    /** No model list的Providers:Typed in的Model name也能从「用作」选UpConversationsRoles(Directory里None它,不算「不能Conversations」)。 */
     @Test fun useAsSheetOffersChatRolesForATypedModelOnAProviderWithoutAList() {
         val noList = deepseek.copy(models = emptyList())
         val used = mutableListOf<String>()
@@ -590,11 +590,11 @@ class ModelSetupScreenTest {
         compose.onNodeWithContentDescription(ModelsCopy.REFRESH).assertIsNotEnabled()
     }
 
-    // ---------- 用账号登录 ----------
+    // ---------- Sign in with an account ----------
 
     private val grok = Provider("p3", "xAI / Grok", ProviderConfig.Kind.Xai, "https://api.x.ai/v1", listOf(ListedModel("grok-4"), ListedModel("grok-4-fast")))
 
-    /** 目录底部「用账号登录」的小面板:三家各一行,没登录的打开登录说明,已登录的打开详情。 */
+    /** Directory底部「Sign in with an account」的Small面板:三家各一行,没Sign in的OpenSign inSpeak明,Signed in的OpenDetails。 */
     @Test fun accountsSheetListsSignInsAndOpensTheSignedInProvider() {
         val ui = ModelSetupUi(form, providers = listOf(grok), xaiAccount = SubscriptionAccount("me@example.com", signedIn = true))
         compose.setContent {
@@ -608,7 +608,7 @@ class ModelSetupScreenTest {
         assertEquals(listOf("signin ChatGpt", "signin OpenRouter", "provider p3"), calls)
     }
 
-    /** 服务商页把「添加服务商」目录直接摊在已添加的服务商下面;目录里标「已接」的一家点了打开详情,不再开一个空的填 Key 页。 */
+    /** Providers页把「Add provider」Directory直接摊在Added的ProvidersDown面;Directory里标「Added」的一家点了OpenDetails,不再开一个空的填 Key 页。 */
     @Test fun addedVendorInDirectoryOpensItsDetail() {
         val store = navStore()
         store.connect("DeepSeek", deepseek.kind, deepseek.baseUrl, null, listOf(ListedModel("deepseek-chat")))
@@ -640,11 +640,11 @@ class ModelSetupScreenTest {
 
     @Test fun openRouterSheetShowsFailureAndCanRetry() {
         val started = mutableListOf<String>()
-        val ui = ModelSetupUi(form, accountSignIn = AccountSignInUi(AccountProvider.OpenRouter, failure = "已取消登录。"))
+        val ui = ModelSetupUi(form, accountSignIn = AccountSignInUi(AccountProvider.OpenRouter, failure = "Sign-in was cancelled."))
         compose.setContent { VexiaZovexTheme { SignInSheetBody(ui, SignInKind.OpenRouter, SignInSheetActions(start = { started += "$it" })) } }
         compose.onNodeWithText(ModelsCopy.signInStart(SignInKind.OpenRouter)).assertIsDisplayed()
         compose.onNodeWithTag("signin-risk").assertDoesNotExist()
-        compose.onNodeWithTag("signin-failed").assertTextContains("已取消登录。")
+        compose.onNodeWithTag("signin-failed").assertTextContains("Sign-in was cancelled.")
         compose.onNodeWithTag("signin-start").performClick()
         assertEquals(listOf("OpenRouter"), started)
     }

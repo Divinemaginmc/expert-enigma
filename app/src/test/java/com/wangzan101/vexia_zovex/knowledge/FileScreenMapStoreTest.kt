@@ -41,7 +41,7 @@ class FileScreenMapStoreTest {
         val dir = File(tmp.root, "knowledge/apps/com.example.app")
         // 写完整后不残留 .tmp
         assertTrue(dir.listFiles().orEmpty().none { it.name.endsWith(".tmp") })
-        // 再存一个不同内容 → 读到的是完整的新图，不是半写
+        // 再存一个不同Content → 读到的是完整的New图，不是半写
         store.save("com.example.app", graph("B"))
         assertEquals(setOf("B"), store.load("com.example.app")!!.nodes.keys)
     }

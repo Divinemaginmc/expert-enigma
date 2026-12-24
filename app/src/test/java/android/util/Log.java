@@ -1,9 +1,9 @@
 package android.util;
 
 /**
- * 单元测试(JVM)里的 android.util.Log:android.jar 里的空壳一调用就抛「not mocked」,
- * 生产代码在后台协程的出错分支里记一行日志,就会把异常漏到同进程后面的测试头上(报 UncaughtExceptionsBeforeTest)。
- * 测试类路径排在 android.jar 前面,这里的同名类会顶替它:所有方法什么都不做,返回 0,和真机上「写了一行日志」一样不影响流程。
+ * 单元Test(JVM)里的 android.util.Log:android.jar 里的空壳一Calls就抛「not mocked」,
+ * 生产代码在Background协程的Error分支里记一行日志,就会把异常漏到同进程后面的Test头Up(报 UncaughtExceptionsBeforeTest)。
+ * Test类路径排在 android.jar 前面,这里的同名类会顶替它:所有方法什么都不做,Back 0,和真机Up「写了一行日志」一样不影响流程。
  * 方法签名照 Android SDK 的 Log。
  */
 public final class Log {
@@ -34,7 +34,7 @@ public final class Log {
     public static int println(int priority, String tag, String msg) { return 0; }
 
     public static String getStackTraceString(Throwable tr) {
-        if (tr == null) return "";
+        if (tr == null) return " ";
         java.io.StringWriter sw = new java.io.StringWriter();
         tr.printStackTrace(new java.io.PrintWriter(sw));
         return sw.toString();

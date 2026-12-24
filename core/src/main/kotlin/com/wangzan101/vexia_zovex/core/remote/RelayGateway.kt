@@ -16,7 +16,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
 
-/** 远程网关仅接受 HTTPS 源地址。HTTP 回环只供 JVM 集成测试显式打开,产品没有降级开关。 */
+/** Remote网关仅接受 HTTPS 源Address。HTTP 回环只供 JVM 集成Test显式Open,产品None降级开关。 */
 class RelayGateway(val url: HttpUrl, private val http: OkHttpClient) {
     class Failure(val unauthorized: Boolean = false, val rateLimited: Boolean = false) : IOException("Remote gateway request failed")
 
@@ -46,7 +46,7 @@ class RelayGateway(val url: HttpUrl, private val http: OkHttpClient) {
     }
 
     private fun read(response: Response, acceptRevoked: Boolean): String {
-        if (acceptRevoked && response.code == 401) return ""
+        if (acceptRevoked && response.code == 401) return " "
         if (!response.isSuccessful || (response.body?.contentLength() ?: 0) > 16_384) {
             val code = gatewayError(response)
             throw Failure(unauthorized = code == REJECTED_PAIRING_CODE, rateLimited = code == ACCESS_DENIED)
@@ -59,8 +59,8 @@ class RelayGateway(val url: HttpUrl, private val http: OkHttpClient) {
     }
 
     /**
-     * 网关拒绝配对时回 401/403 加 JSON 正文,`error` 说明原因:配对码无效 `invalid_pairing_code`、配对太频繁 `access_denied`。
-     * 中间设备拦下来的页面、空正文、别的错误码都不是网关对配对的说法,给 null。回复正文不进异常。
+     * 网关RefusePairing时回 401/403 加 JSON 正文,`error` Speak明原因:Pairing codeNone效 `invalid_pairing_code`", "Pairing太频繁 `access_denied`。
+     * Medium间Device拦Down来的页面", "空正文", "别的错误码都不是网关对Pairing的Speak法,给 null。Reply正文不进异常。
      */
     private fun gatewayError(response: Response): String? {
         if (response.code !in listOf(401, 403)) return null
@@ -84,7 +84,7 @@ class RelayGateway(val url: HttpUrl, private val http: OkHttpClient) {
     }
 }
 
-/** 不用 data class,避免生成带凭据的 toString。整个配置只经手机的加密存储保留。 */
+/** None data class,避免Generate带Credentials的 toString。整个Configuring只经Phone的加密存储保留。 */
 class RelayPairing(val gateway: String, val deviceToken: String)
 
 @Serializable private data class PairRequest(val code: String)

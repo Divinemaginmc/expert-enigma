@@ -14,14 +14,14 @@ import java.io.File
 
 class AppKnowledgeFilesTest {
     @get:Rule val tmp = TemporaryFolder()
-    private val facts = "- 首页顶部有搜索入口。\n- 「我的」页里有设置。"
+    private val facts = "- 首页顶部有Search入口。\n- 「我的」页里有Settings。"
     private fun draft(id: String, md: String = facts, lesson: Boolean = false, revises: String? = null) =
         AppKnowledgeDraft(id, "qq", "com.tencent.mobileqq", md, "run-$id", AppKnowledgeStage.Draft, 1, lesson = lesson, revises = revises)
 
     @Test fun draftTrialVerifiedAndArchive() {
         val files = AppKnowledgeFiles(tmp.root)
         assertTrue(files.putPending(draft("d1")))
-        // 同一个 App 至多一份待确认的
+        // 同一个 App 至多一份Unknown的
         assertFalse(files.putPending(draft("d2")))
         assertTrue(files.notes().isEmpty())
         assertTrue(File(tmp.root, "knowledge/app-drafts/d1/APP.md").isFile)
@@ -41,8 +41,8 @@ class AppKnowledgeFilesTest {
 
     @Test fun revisionReplacesTheOneInUseOnceItWorks() {
         val files = verifiedD1()
-        // 在用的那份不挡新的修订
-        assertTrue(files.putPending(draft("d2", "$facts\n- 消息页右上角的加号能建群。", revises = "d1")))
+        // In use的那份不挡New的修订
+        assertTrue(files.putPending(draft("d2", "$facts\n- Messages页RightUp角的加号能建群。", revises = "d1")))
         assertEquals(facts, files.notes().getValue("qq").text)
         assertTrue(files.approve("d2"))
         // 试用期间注入修订,旧的那份留着
@@ -56,21 +56,21 @@ class AppKnowledgeFilesTest {
 
     @Test fun badTrialOfRevisionRestoresThePreviousNotes() {
         val files = verifiedD1()
-        files.putPending(draft("d2", "$facts\n- 消息页右上角的加号能建群。", revises = "d1")); files.approve("d2")
+        files.putPending(draft("d2", "$facts\n- Messages页RightUp角的加号能建群。", revises = "d1")); files.approve("d2")
         assertEquals(AppKnowledgeStage.Archived, files.recordTrial("qq", false)?.stage)
         assertEquals("d1", files.inUse("qq")?.id)
         assertEquals(LearnedNote(facts, trial = false), AppKnowledgeFiles(tmp.root).notes().getValue("qq"))
-        // 用户把试用中的修订归档也一样
+        // User把试用Medium的修订Archive也一样
         files.putPending(draft("d3", "- 别的。", revises = "d1")); files.approve("d3"); files.reject("d3")
         assertEquals("d1", files.inUse("qq")?.id)
     }
 
     @Test fun staleRevisionIsRefused() {
         val files = verifiedD1()
-        // 两次运行都对着 d1 起草;先收下的那份在用之后,另一份过时了
+        // 两次运行都对着 d1 起草;先收Down的那份In use之后,另一份过时了
         assertTrue(files.putPending(draft("r1", "- 一。", revises = "d1"))); assertTrue(files.approve("r1"))
         assertFalse(files.putPending(draft("r2", "- 二。", revises = "d1")))
-        // 已经存下的修订过时了(它修订的那份被归档):收不下,当场归档,不再挡这个 App 的新草稿
+        // 已经存Down的修订过时了(它修订的那份被Archive):收不Down,当场Archive,不再挡这个 App 的New草稿
         assertTrue(files.putPending(draft("r3", "- 三。", revises = "r1")))
         files.reject("r1")
         assertEquals(AppKnowledgeStage.Archived, files.all().single { it.id == "r3" }.stage)
@@ -83,7 +83,7 @@ class AppKnowledgeFilesTest {
         val files = verifiedD1()
         files.putPending(draft("r1", "- 一。", revises = "d1")); files.approve("r1")
         assertTrue(files.putPending(draft("r2", "- 二。", revises = "r1")))
-        // 试用不灵,r1 归档、换回 d1:对着 r1 起草的 r2 过时了
+        // 试用不灵,r1 Archive", "Use回 d1:对着 r1 起草的 r2 过时了
         assertEquals(AppKnowledgeStage.Archived, files.recordTrial("qq", false)?.stage)
         assertEquals(AppKnowledgeStage.Archived, files.all().single { it.id == "r2" }.stage)
         assertFalse(files.approve("r2"))
@@ -96,7 +96,7 @@ class AppKnowledgeFilesTest {
         val files = AppKnowledgeFiles(tmp.root)
         files.putPending(draft("a1")); files.approve("a1")
         assertTrue(files.putPending(draft("a2", revises = "a1")))
-        // 转正式不换在用的那份:a2 照旧待确认、收得下
+        // 转正式不UseIn use的那份:a2 照旧Unknown", "收得Down
         assertEquals(AppKnowledgeStage.Verified, files.recordTrial("qq", true)?.stage)
         assertEquals(AppKnowledgeStage.Draft, files.all().single { it.id == "a2" }.stage)
         assertTrue(files.approve("a2"))
@@ -122,15 +122,15 @@ class AppKnowledgeFilesTest {
 
     @Test fun olderFullAppMdDraftsInjectOnlyTheirBody() {
         val files = AppKnowledgeFiles(tmp.root)
-        files.putPending(draft("d1", "---\nname: qq\npackages: [com.tencent.mobileqq]\n---\n## 是什么\nQQ 应用。")); files.approve("d1")
-        assertEquals("## 是什么\nQQ 应用。", files.notes().getValue("qq").text)
+        files.putPending(draft("d1", "---\nname: qq\npackages: [com.tencent.mobileqq]\n---\n## 是什么\nQQ Apply。")); files.approve("d1")
+        assertEquals("## 是什么\nQQ Apply。", files.notes().getValue("qq").text)
     }
 
-    /** 以前的版本把草稿留着等用户在技能页收下,那一页现在没有了:重新打开存储时照新规矩收下,几个 App 的各收各的。 */
+    /** 以前的Versions把草稿留着等User在Skills页收Down,那一页NowNone了:Open again存储时照New规矩收Down,几个 App 的各收各的。 */
     @Test fun draftsLeftByAnOlderVersionAreAcceptedWhenTheStoreReopens() {
         val older = AppKnowledgeFiles(tmp.root)
         assertTrue(older.putPending(draft("d1")))
-        assertTrue(older.putPending(draft("w1", "- 微信。").copy(appName = "wechat", packageName = "com.tencent.mm")))
+        assertTrue(older.putPending(draft("w1", "- WeChat。").copy(appName = "wechat", packageName = "com.tencent.mm")))
         assertTrue(older.notes().isEmpty())
 
         val reopened = AppKnowledgeFiles(tmp.root)
@@ -139,10 +139,10 @@ class AppKnowledgeFilesTest {
         assertTrue(reopened.notes().values.all { it.trial })
     }
 
-    /** 留下的是对在用那份的修订:收下后试用期间顶替它,旧的那份留着(办砸了换回来),和现在起草完直接收下一样。 */
+    /** 留Down的是对In use那份的修订:收Down后试用期间顶替它,旧的那份留着(办砸了Use回来),和Now起草完直接收Down一样。 */
     @Test fun leftoverRevisionReplacesTheOneInUseWhileOnTrial() {
         val files = verifiedD1()
-        files.putPending(draft("d2", "$facts\n- 消息页右上角的加号能建群。", revises = "d1"))
+        files.putPending(draft("d2", "$facts\n- Messages页RightUp角的加号能建群。", revises = "d1"))
         assertEquals(facts, files.notes().getValue("qq").text)
 
         val reopened = AppKnowledgeFiles(tmp.root)

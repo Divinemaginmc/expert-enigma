@@ -39,7 +39,7 @@ class VideoSelectionTest {
     }
 
     @Test fun aProviderWhoseAddressChangedIsNoLongerUsed() {
-        // 同一个服务商 ID,地址改成了中转:不能再把 Seedance 请求发过去
+        // 同一个Provider ID,AddressChange成了Medium转:不能再把 Seedance 请求发过去
         val moved = ark.copy(baseUrl = "https://relay.example.com/api/v3")
         assertEquals(
             VideoSelection.Stale(VideoSelection.Reason.NoLongerCompatible),
@@ -48,7 +48,7 @@ class VideoSelectionTest {
     }
 
     @Test fun aChoiceSavedForANonVideoProviderIsStale() {
-        // 旧版设置页列出所有服务商,可能存下了不能生成视频的那家
+        // 旧版Settings页列出所有Providers,可能存Down了不能Generate video的那家
         assertEquals(
             VideoSelection.Stale(VideoSelection.Reason.NoLongerCompatible),
             VideoProviders.resolve(VideoChoice("ds", "m", ArkSeedance.id), listOf(deepseek)),

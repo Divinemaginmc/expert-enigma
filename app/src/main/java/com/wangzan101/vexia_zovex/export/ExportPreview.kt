@@ -4,7 +4,7 @@ import com.wangzan101.vexia_zovex.core.export.ExportWarning
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** 文本预览直接返回内容；HTML 预览把本次暂存目录的所有权交给调用方。 */
+/** 文本Preview直接BackContent；HTML Preview把本次暂存Directory的所有权交给Calls方。 */
 sealed interface ExportPreview {
     val warnings: List<ExportWarning>
 
@@ -22,7 +22,7 @@ sealed interface ExportPreview {
     ) : ExportPreview {
         private val released = AtomicBoolean(false)
 
-        /** 关闭预览或离开面板时调用；重复释放不会误删后续预览的目录。 */
+        /** Turn offPrevieworLeave面板时Calls；重复释放不会误删LaterPreview的Directory。 */
         fun release() {
             if (released.compareAndSet(false, true)) directory.deleteRecursively()
         }

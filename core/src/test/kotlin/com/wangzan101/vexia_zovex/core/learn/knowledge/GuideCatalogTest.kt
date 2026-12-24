@@ -20,7 +20,7 @@ import java.nio.file.Files
 import com.wangzan101.vexia_zovex.core.assembly.toolDispatcher
 
 class GuideCatalogTest {
-    /** 一个带脚本清单的技能,放在临时目录里当作类路径;清单里有一项文件缺失(构建期校验会拦,这里直接写索引)。 */
+    /** 一个带Script清单的Skills,放在临时Directory里当作类路径;清单里有一项Files缺失(构建期校验会拦,这里直接写索引)。 */
     private val catalog: GuideCatalog by lazy {
         val root = Files.createTempDirectory("skills").toFile()
         File(root, KnowledgeIndex.RESOURCE).apply { parentFile.mkdirs() }.writeText(KnowledgeIndex.encode(listOf(
@@ -31,7 +31,7 @@ class GuideCatalogTest {
         File(dir, "SKILL.md").writeText("---\nname: report\n---\n用 scripts/tabulate.py 汇总。")
         File(dir, "scripts").mkdirs()
         File(dir, "scripts/manifest.json").writeText(
-            """[{"file":"scripts/tabulate.py","runnable":true},{"file":"scripts/fetch.mjs","runnable":true,"network":true},{"file":"scripts/missing.py","runnable":true}]""",
+            " ""[{"file":"scripts/tabulate.py","runnable":true},{"file":"scripts/fetch.mjs","runnable":true,"network":true},{"file":"scripts/missing.py","runnable":true}]" "",
         )
         File(dir, "scripts/tabulate.py").writeText("print(1)")
         File(dir, "scripts/fetch.mjs").writeText("1")
@@ -41,8 +41,8 @@ class GuideCatalogTest {
     @Test fun sameNameInTwoKindsIsAmbiguous() {
         val root = Files.createTempDirectory("skills").toFile()
         File(root, KnowledgeIndex.RESOURCE).apply { parentFile.mkdirs() }.writeText(KnowledgeIndex.encode(listOf(
-            IndexEntry(kind = "app", name = "phone", display = "电话", description = "拨号"),
-            IndexEntry(kind = "skill", name = "phone", display = "手机", description = "选手机"),
+            IndexEntry(kind = "app", name = "phone", display = "Phone", description = "拨号"),
+            IndexEntry(kind = "skill", name = "phone", display = "Phone", description = "选Phone"),
         )))
         for (k in listOf("app", "skill")) File(root, KnowledgeIndex.dirOf(k) + "/phone").apply { mkdirs() }.resolve(KnowledgeIndex.fileOf(k)).writeText("---\nname: phone\n---\n$k")
         val c = GuideCatalog.loadBundled(URLClassLoader(arrayOf(root.toURI().toURL()), null))
@@ -70,7 +70,7 @@ class GuideCatalogTest {
         val on = catalog.view("report", note = toolsNote(true)) as GuideView.Found
         assertTrue(on.content.startsWith(SANDBOX_TOOLS_NOTE))
         assertEquals("skills/report", catalog.scriptSource(on.info))
-        // 同步进沙箱的只有清单和清单里列出、确实存在的文件
+        // 同步进Sandbox的只有清单和清单里列出", "确实存在的Files
         assertEquals(setOf("skills/report/scripts/manifest.json", "skills/report/scripts/tabulate.py", "skills/report/scripts/fetch.mjs"), catalog.scriptFiles().keys)
     }
 
@@ -79,24 +79,24 @@ class GuideCatalogTest {
         sb.manifests["skills/report"] = listOf(
             ScriptEntry("scripts/tabulate.py", runnable = true),
             ScriptEntry("scripts/fetch.mjs", runnable = true, network = true),
-            ScriptEntry("scripts/login.py", runnable = false, reason = "需要账号授权"),
+            ScriptEntry("scripts/login.py", runnable = false, reason = "需要AccountGrant"),
         )
-        val call = Part.ToolCall("v1", "skill_read", """{"name":"report"}""")
+        val call = Part.ToolCall("v1", "skill_read", " ""{"name":"report"}" "")
         val r = Json.parseToJsonElement(toolDispatcher(FakeScreen(), skills = catalog, sandbox = sb).execute(call).content.toString()).jsonObject
         assertEquals("skills/report", r["scriptSource"]!!.jsonPrimitive.content)
         val scripts = r["scripts"]!!.jsonArray.map { it.jsonObject }
         assertEquals(listOf("true", "false", "false"), scripts.map { it["runnable"]!!.jsonPrimitive.content })
         assertEquals(ScriptManifest.NEEDS_NETWORK, scripts[1]["reason"]!!.jsonPrimitive.content)
-        assertEquals("需要账号授权", scripts[2]["reason"]!!.jsonPrimitive.content)
+        assertEquals("需要AccountGrant", scripts[2]["reason"]!!.jsonPrimitive.content)
         assertTrue(r["content"]!!.jsonPrimitive.content.startsWith(SANDBOX_TOOLS_NOTE))
-        // 列清单前先把技能目录核对成打包的那份
+        // 列清单前先把SkillsDirectory核对成打Package的那份
         assertEquals(1, sb.prepares)
-        // 还在准备:不列脚本(清单要等准备好),但工具已提供,附注按可运行脚本给
+        // 还在准备:不列Script(清单要等准备OK),但Tools已提供,附注按可运行Script给
         sb.status = SandboxStatus.NotInstalled
         val pending = Json.parseToJsonElement(toolDispatcher(FakeScreen(), skills = catalog, sandbox = sb).execute(call).content.toString()).jsonObject
         assertNull(pending["scripts"])
         assertTrue(pending["content"]!!.jsonPrimitive.content.startsWith(SANDBOX_TOOLS_NOTE))
-        // 设备不支持:没有沙箱工具
+        // DeviceNot supported:NoneSandboxTools
         sb.status = SandboxStatus.Unsupported("x86")
         val off = Json.parseToJsonElement(toolDispatcher(FakeScreen(), skills = catalog, sandbox = sb).execute(call).content.toString()).jsonObject
         assertNull(off["scripts"])

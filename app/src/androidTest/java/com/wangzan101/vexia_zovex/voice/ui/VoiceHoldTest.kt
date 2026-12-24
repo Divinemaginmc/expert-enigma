@@ -38,14 +38,14 @@ import org.junit.runner.RunWith
 import com.wangzan101.vexia_zovex.chat.ui.Composer
 import com.wangzan101.vexia_zovex.chat.ui.ComposerMode
 
-/** 对话输入栏按住说话:长按输入框浮起「在听」卡片,松开后字接在输入框里;上滑取消时什么都不填。用假的语音来源,不用麦克风。 */
+/** ConversationsInput栏Hold to talk:Long-pressingInput框浮起「Listening」卡片,松开后字接在Input框里;Up滑Cancel时什么都不填。用假的VoiceSource,NoneMicrophone。 */
 @RunWith(AndroidJUnit4::class)
 class VoiceHoldTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
 
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** 假会话:事件由测试喂;记下松开、取消的次数。 */
+    /** 假会话:事件由Test喂;Remember松开", "Cancel的次数。 */
     private class FakeSession : SpeechSession {
         val out = Channel<SpeechEvent>(Channel.UNLIMITED)
         override val events: Flow<SpeechEvent> = out.receiveAsFlow()
@@ -62,10 +62,10 @@ class VoiceHoldTest {
         override fun start(language: String?): SpeechSession = FakeSession().also { sessions += it }
     }
 
-    /** 引擎不可用的假来源(系统识别没响应);不该有人来起会话。 */
+    /** 引擎Unavailable的假Source(System recognitionNo response);不该有人来起会话。 */
     private class UnavailableVoice : VoiceSource {
         override fun spec(): SpeechEngineSpec = SpeechEngineSpec.Unavailable(SpeechEngineSpec.Why.SystemNoResponse)
-        override fun start(language: String?): SpeechSession = error("不可用的引擎不该起会话")
+        override fun start(language: String?): SpeechSession = error("Unavailable的引擎不该起会话")
     }
 
     private val voice = FakeVoice()
@@ -75,10 +75,10 @@ class VoiceHoldTest {
         inst.uiAutomation.grantRuntimePermission(inst.targetContext.packageName, Manifest.permission.RECORD_AUDIO)
     }
 
-    /** 「松开 发送」发出的字;[composer] 带上 sendVoice = true 时才有这条路。 */
+    /** 「Let go to send」Send的字;[composer] 带Up sendVoice = true 时才有这条路。 */
     private val voiceSent = mutableListOf<String>()
 
-    private fun composer(text: String = "", sendVoice: Boolean = false, source: VoiceSource = voice) = compose.setContent {
+    private fun composer(text: String = " ", sendVoice: Boolean = false, source: VoiceSource = voice) = compose.setContent {
         VexiaZovexTheme {
             var t by remember { mutableStateOf(text) }
             Box(Modifier.fillMaxSize()) {
@@ -86,7 +86,7 @@ class VoiceHoldTest {
                     Modifier, t, { t = it }, ComposerMode.Idle, hasHistory = false, onSend = {}, onStop = {},
                     voice = source,
                     onVoiceText = { t = com.wangzan101.vexia_zovex.voice.HoldToTalk.join(t, it) },
-                    onVoiceSend = if (sendVoice) ({ voiceSent += com.wangzan101.vexia_zovex.voice.HoldToTalk.join(t, it); t = "" }) else null,
+                    onVoiceSend = if (sendVoice) ({ voiceSent += com.wangzan101.vexia_zovex.voice.HoldToTalk.join(t, it); t = " " }) else null,
                 )
             }
         }
@@ -95,7 +95,7 @@ class VoiceHoldTest {
     private fun waitTag(tag: String) = compose.waitUntil(5_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
     private fun waitNoTag(tag: String) = compose.waitUntil(5_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty() }
 
-    /** 按在输入框中间的手指要往上移多少,才到「在听」卡片里 y = 卡片上沿 + [intoCard](负数是卡片上沿以上)。 */
+    /** 按在Input框Medium间的手指要往Move up多少,才到「Listening」卡片里 y = 卡片Up沿 + [intoCard](负数是卡片Up沿以Up)。 */
     private fun liftTo(intoCard: Float): Float {
         val card = compose.onNodeWithTag("voice-listen").fetchSemanticsNode().boundsInRoot
         val field = compose.onNodeWithTag("composer-field").fetchSemanticsNode().boundsInRoot
@@ -107,23 +107,23 @@ class VoiceHoldTest {
         compose.onNodeWithTag("composer-field").performTouchInput { down(center) }
         waitTag("voice-listen")
         val session = voice.sessions.single()
-        session.out.trySend(SpeechEvent.Partial("订明天", "的票"))
-        // 按满半秒以上才不算误触
+        session.out.trySend(SpeechEvent.Partial("订Tomorrow", "的票"))
+        // 按满半秒以Up才不算误触
         Thread.sleep(700)
         compose.onNodeWithTag("composer-field").performTouchInput { up() }
         compose.waitUntil(5_000) { session.released == 1 }
-        session.out.trySend(SpeechEvent.Final("订明天的票"))
+        session.out.trySend(SpeechEvent.Final("订Tomorrow的票"))
         session.out.close()
         waitNoTag("voice-listen")
-        compose.onNodeWithTag("composer-field").assertTextEquals("帮我订明天的票")
+        compose.onNodeWithTag("composer-field").assertTextEquals("帮我订Tomorrow的票")
     }
 
     @Test fun focusedFieldKeepsLongPressForTheSystem() {
         composer("帮我订票")
-        // 点一下:聚焦打字
+        // Tapping:聚焦Type
         compose.onNodeWithTag("composer-field").performClick()
         compose.onNodeWithTag("composer-field").assertIsFocused()
-        // 聚焦后长按是系统的选字、粘贴,不开始听
+        // 聚焦后Long-pressing是系统的选字", "Paste,不FromListen
         compose.onNodeWithTag("composer-field").performTouchInput { down(center) }
         Thread.sleep(800)
         compose.waitForIdle()
@@ -141,17 +141,17 @@ class VoiceHoldTest {
         compose.onNodeWithTag("composer-mic").performTouchInput { down(center) }
         waitTag("voice-listen")
         val session = voice.sessions.single()
-        session.out.trySend(SpeechEvent.Partial("订明天", "的票"))
+        session.out.trySend(SpeechEvent.Partial("订Tomorrow", "的票"))
         Thread.sleep(700)
         compose.onNodeWithTag("composer-mic").performTouchInput { up() }
         compose.waitUntil(5_000) { session.released == 1 }
-        session.out.trySend(SpeechEvent.Final("订明天的票"))
+        session.out.trySend(SpeechEvent.Final("订Tomorrow的票"))
         session.out.close()
         waitNoTag("voice-listen")
-        compose.onNodeWithTag("composer-field").assertTextEquals("帮我订明天的票")
+        compose.onNodeWithTag("composer-field").assertTextEquals("帮我订Tomorrow的票")
     }
 
-    /** 已允许录音,识别服务仍报录音出错:弹说明(麦克风总开关、权限管理);别的麦克风起不来照旧只提示一句。 */
+    /** 已Allow录音,Speech inputServer仍报录音Error:弹Speak明(Microphone总开关", "Permissions管理);别的Microphone起不来照旧只Notes一句。 */
     @Test fun audioErrorExplainsWhereToCheckButClientErrorKeepsTheOldHint() {
         composer()
         fun failWith(why: SpeechFailure) {
@@ -162,11 +162,11 @@ class VoiceHoldTest {
         }
         failWith(SpeechFailure.MicUnavailable)
         waitTag("voice-toast")
-        compose.onNodeWithText("麦克风用不了，可能正被别的 App 占着").assertExists()
+        compose.onNodeWithText("The microphone isn’t available. Another app may be using it").assertExists()
         assertEquals(0, compose.onAllNodesWithTag("voice-sheet").fetchSemanticsNodes().size)
         failWith(SpeechFailure.AudioError)
         waitTag("voice-sheet")
-        compose.onNodeWithText("麦克风还是用不了").assertExists()
+        compose.onNodeWithText("The microphone still isn’t available").assertExists()
     }
 
     @Test fun slidingUpCancels() {
@@ -175,16 +175,16 @@ class VoiceHoldTest {
         waitTag("voice-listen")
         val session = voice.sessions.single()
         Thread.sleep(700)
-        // 滑过卡片上沿才是取消(滑进卡片里是直接发送)
+        // 滑过卡片Up沿才是Cancel(滑进卡片里是Send now送)
         val dy = liftTo(-40f)
         compose.onNodeWithTag("composer-field").performTouchInput { moveBy(androidx.compose.ui.geometry.Offset(0f, dy)) }
-        // 输入栏和上面的小胶囊都写「松开 取消」
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("松开 取消", useUnmergedTree = true).fetchSemanticsNodes().size == 2 }
+        // Input栏和Up面的Small胶囊都写「Let go to cancel」
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Let go to cancel", useUnmergedTree = true).fetchSemanticsNodes().size == 2 }
         compose.onNodeWithTag("composer-field").performTouchInput { up() }
         compose.waitUntil(5_000) { session.cancelled == 1 }
         assertEquals(0, session.released)
         waitNoTag("voice-listen")
-        compose.onNodeWithTag("composer-field").assertTextEquals("")
+        compose.onNodeWithTag("composer-field").assertTextEquals(" ")
     }
 
     @Test fun slidingIntoTheCardSendsWithWhatWasTyped() {
@@ -192,19 +192,19 @@ class VoiceHoldTest {
         compose.onNodeWithTag("composer-field").performTouchInput { down(center) }
         waitTag("voice-listen")
         val session = voice.sessions.single()
-        session.out.trySend(SpeechEvent.Partial("订明天", "的票"))
+        session.out.trySend(SpeechEvent.Partial("订Tomorrow", "的票"))
         Thread.sleep(700)
         val card = compose.onNodeWithTag("voice-listen").fetchSemanticsNode().boundsInRoot
         val dy = liftTo(card.height / 2)
         compose.onNodeWithTag("composer-field").performTouchInput { moveBy(androidx.compose.ui.geometry.Offset(0f, dy)) }
-        compose.onNodeWithText("松开 发送", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Let go to send", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("composer-field").performTouchInput { up() }
         compose.waitUntil(5_000) { session.released == 1 }
-        session.out.trySend(SpeechEvent.Final("订明天的票"))
+        session.out.trySend(SpeechEvent.Final("订Tomorrow的票"))
         session.out.close()
         compose.waitUntil(5_000) { voiceSent.isNotEmpty() }
-        assertEquals(listOf("帮我订明天的票"), voiceSent)
-        compose.onNodeWithTag("composer-field").assertTextEquals("")
+        assertEquals(listOf("帮我订Tomorrow的票"), voiceSent)
+        compose.onNodeWithTag("composer-field").assertTextEquals(" ")
     }
 
     @Test fun withoutASendPathTheCardOnlyFills() {
@@ -216,45 +216,45 @@ class VoiceHoldTest {
         val card = compose.onNodeWithTag("voice-listen").fetchSemanticsNode().boundsInRoot
         val dy = liftTo(card.height / 2)
         compose.onNodeWithTag("composer-field").performTouchInput { moveBy(androidx.compose.ui.geometry.Offset(0f, dy)) }
-        compose.onNodeWithText("松开 填入", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Let go to fill in", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("composer-field").performTouchInput { up() }
         compose.waitUntil(5_000) { session.released == 1 }
-        session.out.trySend(SpeechEvent.Final("订明天的票"))
+        session.out.trySend(SpeechEvent.Final("订Tomorrow的票"))
         session.out.close()
         waitNoTag("voice-listen")
-        compose.onNodeWithTag("composer-field").assertTextEquals("订明天的票")
+        compose.onNodeWithTag("composer-field").assertTextEquals("订Tomorrow的票")
     }
 
-    /** 引擎不可用功能也不消失:按住照常弹「还不能语音输入」说明页(原因 + 去选引擎的路),按住了说明页留着。 */
+    /** 引擎Unavailable功能也不消失:按住照常弹「Voice input isn’t ready」Speak明页(原因 + Pick one引擎的路),按住了Speak明页留着。 */
     @Test fun unavailableEngineHoldShowsTheExplanationSheet() {
         composer(source = UnavailableVoice())
         compose.onNodeWithTag("composer-field").performTouchInput { down(center) }
         waitTag("voice-sheet")
-        compose.onNodeWithText("还不能语音输入").assertExists()
-        // 按满半秒以上是故意按住:说明页留着,不收
+        compose.onNodeWithText("Voice input isn’t ready").assertExists()
+        // 按满半秒以Up是故意按住:Speak明页留着,不收
         Thread.sleep(700)
         compose.onNodeWithTag("composer-field").performTouchInput { up() }
         compose.waitForIdle()
         compose.onNodeWithTag("voice-sheet").assertExists()
     }
 
-    /** 引擎不可用时短按仍是点按:说明页弹过也要收掉、输入框聚焦打字(方案A 对说明页同样成立)。 */
+    /** 引擎Unavailable时短按仍是点按:Speak明页弹过也要收掉", "Input框聚焦Type(方案A 对Speak明页同样成立)。 */
     @Test fun unavailableEngineShortHoldFallsBackToTap() {
         composer(source = UnavailableVoice())
         compose.onNodeWithTag("composer-field").performTouchInput { down(center) }
-        // 350ms:过了起听的 300ms(说明页已弹)、不足半秒,松手必须回退点按
+        // 350ms:过了起Listen的 300ms(Speak明页已弹)", "不足半秒,松手必须回退点按
         Thread.sleep(350)
         compose.onNodeWithTag("composer-field").performTouchInput { up() }
         waitNoTag("voice-sheet")
         compose.onNodeWithTag("composer-field").assertIsFocused()
     }
 
-    /** 引擎不可用时点话筒:直接弹说明页,不弹「按住说话」那句误导提示。 */
+    /** 引擎Unavailable时点话筒:直接弹Speak明页,不弹「Hold to talk」那句误导Notes。 */
     @Test fun unavailableEngineMicTapOpensTheSheet() {
         composer(source = UnavailableVoice())
         waitTag("composer-mic")
         compose.onNodeWithTag("composer-mic").performClick()
         waitTag("voice-sheet")
-        compose.onNodeWithText("还不能语音输入").assertExists()
+        compose.onNodeWithText("Voice input isn’t ready").assertExists()
     }
 }

@@ -24,8 +24,8 @@ import kotlinx.coroutines.withContext
 import kotlin.math.min
 
 /**
- * 打字 / 粘贴 / 清空的整块处理:对着输入框写入、或经剪贴板/输入法降级给自绘编辑器。
- * 共享 [AndroidScreen] 的字段与方法经 [screen] 后向引用访问。
+ * Type / Paste / Clear的整块处理:对着Input框写入", "or经Clipboard/Input法降级给自绘Edit器。
+ * 共享 [AndroidScreen] 的字段与方法经 [screen] 后向Quoted访问。
  */
 internal class TextInput(private val screen: AndroidScreen) {
 
@@ -44,7 +44,7 @@ internal class TextInput(private val screen: AndroidScreen) {
                     ActionResult.Failed(f.reason, "The referenced control did not expose an editor or a verified Paste menu. If this is a visible input box, give its point instead.")
                 }
                 f.reason != AndroidScreen.NO_FOCUS -> ActionResult.Failed(f.reason)
-                // 屏上什么都没拿着输入焦点、也没弹输入法:没有框接得住粘贴,不去粘(粘了界面别处一动就会被当成「可能打进去了」)
+                // 屏Up什么都没拿着Input焦点", "也没弹Input法:None框接得住Paste,不去粘(粘了界面别处一动就会被当成「可能打进去了」)
                 !screen.somethingHoldsInputFocus() -> ActionResult.Failed(AndroidScreen.NO_FOCUS)
                 else -> typeUnseen(text)
             }
@@ -60,7 +60,7 @@ internal class TextInput(private val screen: AndroidScreen) {
         if (!wasFocused) {
             field.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
             field.refresh()
-            // ACTION_FOCUS 的返回值和焦点标志都可能不可靠:没确认拿到焦点时,再按普通输入框点一下。
+            // ACTION_FOCUS 的BackValue和焦点标志都可能不可靠:没确认拿到焦点时,再按普通Input框Tapping。
             if (!field.isFocused) {
                 val focusedBefore = screen.focusedEditable()
                 val clock = screen.eventClock()
@@ -70,8 +70,8 @@ internal class TextInput(private val screen: AndroidScreen) {
                 when {
                     now == null -> Unit
                     screen.sameField(original, now) -> field = now
-                    // 点了以后原框不在了,同一 App 里新冒出一个拿着焦点的框(搜索栏点一下跳到独立搜索页就是这样):
-                    // 和点输入入口一样改写这个新框;原框还在屏上时不换,免得写进别的框
+                    // 点了以后原框不在了,同一 App 里New冒出一个拿着焦点的框(Search栏Tapping跳到独立Search页就是这样):
+                    // 和点Input入口一样Change写这个New框;原框还在屏Up时不Use,免得写进别的框
                     now != focusedBefore && now.packageName == field.packageName &&
                         !(field.refresh() && screen.visibleInputTarget(field)) -> {
                         field = now
@@ -80,7 +80,7 @@ internal class TextInput(private val screen: AndroidScreen) {
                     }
                 }
             }
-            // SET_TEXT 不要求焦点,仍可以尝试;最后以读回核对为准,但把焦点未确认如实带给调用方。
+            // SET_TEXT 不要求焦点,仍可以尝试;Last以读回核对为准,但把焦点未确认如实带给Calls方。
             focusUncertain = !field.isFocused
         }
         val web = screen.inWebView(field)
@@ -89,7 +89,7 @@ internal class TextInput(private val screen: AndroidScreen) {
         var pasteUnavailable = web && secret
         var frozen = false
         val typing = screen.typing(field.packageName?.toString()).forField(web, secret)
-        // 有编辑器连接就一次提交并核对。用户给这个 App 定了打字节奏时不走:一次提交会整段冒出来,照旧一段一段打。
+        // 有Edit器Connection就一次Submit并核对。User给这个 App 定了Type节奏时不走:一次Submit会整段冒出来,照旧一段一段打。
         val direct = if (typing.paced) null else editor?.let { commitAndVerify(it, text) }
         if (direct is CommitAttempt.NotSent) {
             return ActionResult.Failed(
@@ -108,7 +108,7 @@ internal class TextInput(private val screen: AndroidScreen) {
                 AsciiTextKeys.NOT_SENT -> false
                 AsciiTextKeys.DISPATCHED -> true
                 else -> {
-                    // 动作结果不确定时也可能已经写入:让读回核对停在 UNKNOWN,不能再换一种方式重写。
+                    // 动作结果不确Scheduled也可能已经写入:让读回核对停在 UNKNOWN,不能再Use一种方式重写。
                     inputUncertain = true
                     true
                 }
@@ -118,7 +118,7 @@ internal class TextInput(private val screen: AndroidScreen) {
                     if (inputUncertain || secret) return null
                     editor?.read()?.let { return it }
                     if (field.refresh() && screen.visibleInputTarget(field)) return ScreenReader.fieldText(field, placeholder, text)
-                    // 有的 App 内容一变就换掉输入控件:当前拿着输入焦点的那个和原来的类型、资源 ID、位置都对得上才改读它,
+                    // 有的 App Content一变就Use掉Input控件:Current拿着Input焦点的那个和原来的类型", "资源 ID", "Location都对得Up才Change读它,
                     // 否则算读不回,也不往别的框里写
                     val now = screen.focusedEditable()?.takeIf { screen.sameField(original, it) } ?: return null
                     field = now
@@ -131,20 +131,20 @@ internal class TextInput(private val screen: AndroidScreen) {
                 }
                 override fun retry(text: String): Boolean {
                     if (web || pasteUnavailable) return write(text)
-                    // 原生框第一次 SET_TEXT 没落地时,第二次改走选择加粘贴,让编辑器收到真实输入。
+                    // 原生框第一次 SET_TEXT 没落地时,第二次Change走Choose加Paste,让Edit器收到真实Input。
                     screen.markEventClock()
                     return writeByInput(text)
                 }
             }
             val textsBefore = if (secret) emptySet() else screen.read().texts.toSet()
-            // 仅在回落旧通道时按拟人节奏一段一段打出来(见 TypingPacing);密码框、要粘贴才收得到的网页框照旧一次写入。
-            // 写不进、框不接受半截字时停下,下面照旧整段写入并读回核对
+            // 仅在回落旧通道时按拟人节奏一段一段打出来(见 TypingPacing);Password框", "要Paste才收得到的Web框照旧一次写入。
+            // 写不进", "框不接受半截字时Stop,Down面照旧整段写入并读回核对
             StepTimer.typing { typing.leadIn(io, text) }
             typeAndVerify(
                 io, text, AndroidScreen.TYPE_ATTEMPTS,
-                // 写入和粘贴自己要花时间,写之前的那次标记可能早过了安静窗口:从写完这一刻起算,否则会读到还没落地的旧字
+                // 写入和Paste自己要花Time,写之前的那次Mark可能早过了安静窗口:从写完这一刻起算,否则会读到还没落地的旧字
                 settle = { settleWritten() },
-                // 读回一直不变时,看界面上有没有冒出含所输文字的新文字(联想词等)
+                // 读回一直不变时,看界面Up有None冒出含所输Text的NewText(联Think词等)
                 reacted = {
                     val typed = text.filterNot { it.isWhitespace() }
                     (screen.read().texts.toSet() - textsBefore).any { typed in it.filterNot { c -> c.isWhitespace() } }.also { frozen = it }
@@ -159,7 +159,7 @@ internal class TextInput(private val screen: AndroidScreen) {
             AndroidScreen.HINT_READBACK_FROZEN.takeIf { frozen },
             AndroidScreen.HINT_PASTE_UNAVAILABLE.takeIf { pasteUnavailable },
         ).joinToString(" ").ifEmpty { null }
-        // 字可能只是显示出来、App 并没收到:不能报「一致」
+        // 字可能只是Show出来", "App 并没收到:不能报「一致」
         val reported = if (pasteUnavailable && verification != Verification.MISMATCH) Verification.UNKNOWN else verification
         return screen.ok(verification = reported, hint = hint, secret = secret || field.secretEditor, relocatedTo = found.relocatedTo)
     }
@@ -222,7 +222,7 @@ internal class TextInput(private val screen: AndroidScreen) {
         val field = found.node
         val editor = screen.awaitInputEditor(field)
         if (editor != null) {
-            when (val attempt = commitAndVerify(editor, "")) {
+            when (val attempt = commitAndVerify(editor, " ")) {
                 is CommitAttempt.Done -> return screen.ok(verification = attempt.verification, secret = editor.secret, relocatedTo = found.relocatedTo)
                 CommitAttempt.NotSent -> return ActionResult.Failed(
                     AndroidScreen.INPUT_NOT_SENT,
@@ -231,8 +231,8 @@ internal class TextInput(private val screen: AndroidScreen) {
                 CommitAttempt.Fallback -> Unit
             }
         }
-        val cleared = if (screen.inWebView(field)) screen.inputText(field, "") else {
-            if (screen.setText(field, "")) AsciiTextKeys.DISPATCHED else AsciiTextKeys.NOT_SENT
+        val cleared = if (screen.inWebView(field)) screen.inputText(field, " ") else {
+            if (screen.setText(field, " ")) AsciiTextKeys.DISPATCHED else AsciiTextKeys.NOT_SENT
         }
         return when (cleared) {
             null -> ActionResult.Failed(AndroidScreen.PASTE_UNAVAILABLE, AndroidScreen.HINT_PASTE_BLOCKED)
@@ -247,12 +247,12 @@ internal class TextInput(private val screen: AndroidScreen) {
         }
     }
 
-    // ---------- 树里看不到的输入框 ----------
+    // ---------- 树里看不到的Input框 ----------
 
     /**
-     * 往这一点上的输入框里打字:先点它,等界面安静;点出了树里看得到、拿着焦点的输入框就照常对着它打,
-     * 否则按 [typeUnseen] 粘贴并核对,粘贴前的屏上文字在点完之后读(点出的光标、键盘不算打进去的字)。
-     * 点了就换到别的 App(点到了链接、按钮)时不打字。
+     * 往这一点Up的Input框里Type:先点它,等界面安静;点出了树里看得到", "拿着焦点的Input框就照常对着它打,
+     * 否则按 [typeUnseen] Paste并核对,Paste前的屏UpText在点完之后读(点出的光标", "键盘不算打进去的字)。
+     * 点了就Use到别的 App(点到了链接", "按钮)时不Type。
      */
     internal suspend fun typeAt(x: Int, y: Int, text: String): ActionResult = withContext(Dispatchers.IO) {
         if (!screen.hasDisplay) return@withContext AndroidScreen.NO_APP_OPEN
@@ -265,7 +265,7 @@ internal class TextInput(private val screen: AndroidScreen) {
         } else -1
         val tapped = screen.verified { screen.tapAt(x, y) }
         if (tapped !is ActionResult.Ok) return@withContext tapped
-        // 点了开出了别的 App(开到用户主屏上又挪回来的也是):不打字,照实报这一下点的结果
+        // 点了开出了别的 App(开到User主屏Up又挪回来的也是):不Type,照实报这一Down点的结果
         if (tapped.opened != null) return@withContext tapped
         tapped.appSwitched?.takeIf { !tapped.switchedByTarget }?.let { return@withContext UnseenField.tapSwitched(it) }
         when (val focused = screen.focusedField()) {
@@ -282,14 +282,14 @@ internal class TextInput(private val screen: AndroidScreen) {
             }
         }
         val typed = if (target != null && pointEditorFocusMismatch(target)) {
-            // 点击没有让目标拿到焦点,另一个隐藏编辑框还拿着焦点时,按键会写进那个框;这次正文尚未发送。
+            // TapNone让目标拿到焦点,另一个HideEdit框还拿着焦点时,Press key会写进那个框;这次正文尚未Send。
             ActionResult.Failed(AndroidScreen.INPUT_NOT_SENT, "The tapped editor did not take input focus; no text was sent.")
         } else {
             typeUnseen(text, atPoint = true, target = hit?.node)
         }
         if (typed is ActionResult.Failed && anchor != null && original != null && tapped.appSwitched == null) {
-            // 只有粘贴键按下确定没发出,或剪贴板在改动前就被拒绝,才换输入通道。
-            // 「已经发出但没观察到变化」可能已写入,不能再走一条会实际输入的路径。
+            // 只有Paste键按DownConfirm没Send,orClipboard在Change动前就Rejected,才UseInput通道。
+            // 「已经Send但没观察到变化」可能已写入,不能再走一条会实际Input的路径。
             if (keyTask >= 0 && (typed.reason == AndroidScreen.INPUT_NOT_SENT || typed.reason == AndroidScreen.PASTE_UNAVAILABLE)) {
                 typeWithKeys(anchor, original, keyTask, text)?.let { return@withContext it }
             }
@@ -305,7 +305,7 @@ internal class TextInput(private val screen: AndroidScreen) {
         typed
     }
 
-    /** 显式点中的自绘编辑器的硬件按键降级:先确认全选已投递,再输入 ASCII,不在粘贴之后重放。 */
+    /** 显式点Medium的自绘Edit器的硬件Press key降级:先确认Select all已投递,再Input ASCII,不在Paste之后重放。 */
     internal suspend fun typeWithKeys(
         anchor: AccessibilityNodeInfo, original: AndroidScreen.FieldShape, taskId: Int, text: String,
     ): ActionResult? {
@@ -333,7 +333,7 @@ internal class TextInput(private val screen: AndroidScreen) {
         }
     }
 
-    /** 焦点明确落在点位之外的节点时为 true;读不到焦点时保留原来的隐藏编辑器输入路径。 */
+    /** 焦点明确落在点位之外的节点时为 true;读不到焦点时保留原来的HideEdit器Input路径。 */
     internal fun pointEditorFocusMismatch(anchor: AccessibilityNodeInfo): Boolean {
         val window = ScreenReader.contentWindows(screen.windows()).firstOrNull {
             it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused
@@ -355,18 +355,18 @@ internal class TextInput(private val screen: AndroidScreen) {
         return !focus.secretEditor && (within(anchor, focus) || within(focus, anchor))
     }
 
-    /** [node] 是不是 [possibleAncestor] 自己或它下面的节点。 */
+    /** [node] 是不是 [possibleAncestor] 自己or它Down面的节点。 */
     internal fun within(node: AccessibilityNodeInfo, possibleAncestor: AccessibilityNodeInfo): Boolean =
         screen.ancestorOrSelf(node) { it == possibleAncestor } != null
 
-    /** 清空这一点上的输入框,做法同 [typeAt]。 */
+    /** Clear这一点Up的Input框,How-tos同 [typeAt]。 */
     internal suspend fun clearAt(x: Int, y: Int): ActionResult = withContext(Dispatchers.IO) {
         if (!screen.hasDisplay) return@withContext AndroidScreen.NO_APP_OPEN
         val hit = pointHit(x, y)
         val target = hit?.node?.takeIf(ScreenReader::canSetText) ?: hit?.contextPasteAnchor()
         val tapped = screen.verified { screen.tapAt(x, y) }
         if (tapped !is ActionResult.Ok) return@withContext tapped
-        // 点了开出了别的 App(开到用户主屏上又挪回来的也是):不清空,照实报这一下点的结果
+        // 点了开出了别的 App(开到User主屏Up又挪回来的也是):不Clear,照实报这一Down点的结果
         if (tapped.opened != null) return@withContext tapped
         tapped.appSwitched?.takeIf { !tapped.switchedByTarget }?.let { return@withContext UnseenField.tapSwitched(it) }
         when (val focused = screen.focusedField()) {
@@ -391,10 +391,10 @@ internal class TextInput(private val screen: AndroidScreen) {
     }
 
     /**
-     * 树里没有拿着焦点的输入框:输入框可能在 App 自己画的界面里,树读不到它,焦点在它上面。
-     * 先全选(替换原有的字,和对着节点设字一样),再经剪贴板粘贴,按键只发到 Vexia Zovex 的屏;之后比打字前后屏上读到的文字
-     * 核对([UnseenField.typed])。不要求弹着输入法:按键发到这块屏拿着焦点的窗口,框不经输入法也收得到;
-     * 没弹输入法而前后一点没变,就请模型先点输入框。弹着输入法时键盘上的字不算屏上的字。
+     * 树里None拿着焦点的Input框:Input框可能在 App 自己画的界面里,树读不到它,焦点在它Up面。
+     * 先Select all(替Use原有的字,和对着节点设字一样),再经ClipboardPaste,Press key只发到 Vexia Zovex 的屏;之后比Type前后屏Up读到的Text
+     * 核对([UnseenField.typed])。不要求弹着Input法:Press key发到这块屏拿着焦点的窗口,框不经Input法也收得到;
+     * 没弹Input法而前后一点没变,就请Model先点Input框。弹着Input法时键盘Up的字不算屏Up的字。
      */
     internal suspend fun typeUnseen(
         text: String, atPoint: Boolean = false, target: AccessibilityNodeInfo? = null,
@@ -433,9 +433,9 @@ internal class TextInput(private val screen: AndroidScreen) {
     }
 
     /**
-     * 剪贴板换成 [text]、全选、粘贴,给 App 留出异步读取时间再还原。返回 null:剪贴板不能安全使用(读不到用户原来的内容),
-     * 什么都没动。按键结果沿用 [AsciiTextKeys] 三态;只有正文按下确定没投递才是 NOT_SENT。
-     * 标准粘贴动作存在时只调它一次,返回 false 也按不确定处理,不再补发 Ctrl+V。
+     * ClipboardUse成 [text]", "Select all", "Paste,给 App 留出异步ReadTime再还原。Back null:Clipboard不能安全Use(读不到User原来的Content),
+     * 什么都没动。Press key结果沿用 [AsciiTextKeys] 三态;只有正文按DownConfirm没投递才是 NOT_SENT。
+     * StandardPaste动作存在时只调它一次,Back false 也按不Confirm处理,不再补发 Ctrl+V。
      */
     private fun pasteUnseen(text: String, expected: AccessibilityNodeInfo?): Int? =
         screen.withClipboardText(text) {
@@ -456,7 +456,7 @@ internal class TextInput(private val screen: AndroidScreen) {
             } else {
                 ctrlKey(KeyEvent.KEYCODE_V)
             }
-            // 选区或光标可能先重绘,App 随后才异步读取剪贴板。
+            // 选区or光标可能先重绘,App 随后才异步ReadClipboard。
             Thread.sleep(AndroidScreen.PASTE_WAIT_MS)
             sent
         }
@@ -544,7 +544,7 @@ internal class TextInput(private val screen: AndroidScreen) {
             val before = controls(scoped)
             if (near(startBounds, before).any(::isPaste)) return@withClipboardText AsciiTextKeys.NOT_SENT
             val existing = before.map { it.node }.toSet()
-            // 自绘编辑器的长按阈值可能比系统设置更长。
+            // 自绘Edit器的Long-pressing阈Value可能比系统Settings更长。
             val hold = maxOf(AndroidScreen.PASTE_MENU_MIN_HOLD_MS, ViewConfiguration.getLongPressTimeout().toLong() + 2 * AndroidScreen.POLL_MS)
             for (attempt in 0..1) {
                 context.ensureActive()
@@ -576,7 +576,7 @@ internal class TextInput(private val screen: AndroidScreen) {
                             return@withClipboardText AsciiTextKeys.NOT_SENT
                         }
                         context.ensureActive()
-                        // performAction=false 不能证明点击没落到菜单上;按不确定收尾,不补发别的输入。
+                        // performAction=false 不能证明Tap没落到MenuUp;按不Confirm收尾,不补发别的Input。
                         screen.markEventClock()
                         if (!paste.injectClick(screen.displayId)) return@withClipboardText AsciiTextKeys.UNCONFIRMED
                         Thread.sleep(AndroidScreen.PASTE_WAIT_MS)
@@ -585,7 +585,7 @@ internal class TextInput(private val screen: AndroidScreen) {
                     previous = paste
                     Thread.sleep(AndroidScreen.POLL_MS)
                 } while (SystemClock.uptimeMillis() < deadline)
-                // 编辑器可能忽略第一次长按;只有没冒出菜单控件时才再按一次。
+                // Edit器可能Ignore第一次Long-pressing;只有没冒出Menu控件时才再按一次。
                 if (sawNewControl) return@withClipboardText AsciiTextKeys.NOT_SENT
             }
             AsciiTextKeys.NOT_SENT
@@ -606,7 +606,7 @@ internal class TextInput(private val screen: AndroidScreen) {
         }
     }
 
-    /** 和 [typeUnseen] 同样的前提;全选确认投递后才按删除,不确定时停止,不换路径重试。 */
+    /** 和 [typeUnseen] 同样的前提;Select all确认投递后才按Delete,不确ScheduledStop,不Use路径Retry。 */
     internal suspend fun clearUnseen(atPoint: Boolean = false): ActionResult {
         if (screen.blockedFocusedEditor()) return ActionResult.Failed(AndroidScreen.EDITOR_NOT_VISIBLE)
         val keyboardUp = imeBox() != null
@@ -629,10 +629,10 @@ internal class TextInput(private val screen: AndroidScreen) {
 
     internal fun ctrlKey(keyCode: Int): Int = screen.injectCtrlKey(keyCode)
 
-    /** 这块屏上弹着输入法(这时按返回,安卓先收起输入法)。 */
+    /** 这块屏Up弹着Input法(这时按Back,安卓先CollapseInput法)。 */
     fun keyboardUp(): Boolean = screen.hasDisplay && imeBox() != null
 
-    /** 这块屏上输入法窗口的范围(0–999 的 [l,t,r,b]);没弹输入法为 null。弹着时它上面的字不算屏上的字。 */
+    /** 这块屏UpInput法窗口的范围(0–999 的 [l,t,r,b]);没弹Input法为 null。弹着时它Up面的字不算屏Up的字。 */
     internal fun imeBox(): List<Int>? {
         val r = imeBounds() ?: return null
         return listOf(normalize(r.left, screen.screenWidth), normalize(r.top, screen.screenHeight), normalize(r.right, screen.screenWidth), normalize(r.bottom, screen.screenHeight))
@@ -644,6 +644,6 @@ internal class TextInput(private val screen: AndroidScreen) {
     }
 }
 
-/** 输入法通道一次提交后的读回核对:和 [typeAndVerify] 同一种归一(去空白、全角半角统一),输入框或输入法把字转成全角不算打错。 */
+/** Input法通道一次Submit后的读回核对:和 [typeAndVerify] 同一种归一(去空白", "全角半角统一),Input框orInput法把字转成全角不算打错。 */
 internal fun commitReadback(actual: String, text: String): Verification =
     if (normText(actual) == normText(text)) Verification.MATCH else Verification.MISMATCH

@@ -18,7 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 输入框里「＋」旁的模型小标签和换模型面板。 */
+/** Input框里「＋」旁的ModelSmall标签和Change model面板。 */
 @RunWith(AndroidJUnit4::class)
 class MainModelChipTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -51,7 +51,7 @@ class MainModelChipTest {
                     onPick = { picked = it }, onMore = {}, onDismiss = { closed = true })
             }
         }
-        compose.onNodeWithText("默认").performClick()
+        compose.onNodeWithText("Default").performClick()
         compose.runOnIdle {
             assertNull(picked)
             assertTrue(closed)

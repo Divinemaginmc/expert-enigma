@@ -96,14 +96,14 @@ internal fun rememberCallContacts(loadRows: Boolean = true): CallContacts {
     return result
 }
 
-/** 从系统号码选择器选来的一个号码。[number] 按外拨规则规整过,拨不了的号码(短号、紧急号码、带分机)为 null;[raw] 是原样。 */
+/** 从系统号码Choose器选来的一个号码。[number] 按外拨规则规整过,拨不了的号码(短号", "紧急号码", "带分机)为 null;[raw] 是原样。 */
 internal data class PickedPhone(val name: String, val raw: String, val number: String?) {
     override fun toString() = "PickedPhone(dialable=${number != null})"
 }
 
 /**
- * 返回「打开系统号码选择器」。选择器只把选中那一条的读权限临时交给 Vexia Zovex,不需要通讯录权限;
- * 联系人有多个号码时由选择器让用户挑一个。选了回调 [onPicked];取消不回调;手机上没有选择器时回调 null。
+ * Back「Open系统号码Choose器」。Choose器只把选Medium那一条的读Permissions临时交给 Vexia Zovex,不需要ContactsPermissions;
+ * 联系人有多个号码时由Choose器让User挑一个。选了回调 [onPicked];Cancel不回调;PhoneUpNoneChoose器时回调 null。
  */
 @Composable
 internal fun rememberPhoneContactPicker(onPicked: (PickedPhone?) -> Unit): () -> Unit {

@@ -74,14 +74,14 @@ import com.wangzan101.vexia_zovex.memory.ui.Link
 import com.wangzan101.vexia_zovex.ui.DiagnosticsSheet
 import com.wangzan101.vexia_zovex.ui.MarkdownText
 
-/** 关于页上点开的底部面板。 */
+/** 关于页Up点开的底部面板。 */
 private enum class AboutSheet { Update, Changelog, Feedback, Group, Diagnostics }
 
 /**
- * 关于 Vexia Zovex:顶上图标、名字、一句话介绍、版本(Beta 标记、构建编号);下面一张更新卡(检查更新、自动更新、
- * 下载线路、更新记录),一张联系与项目卡;页底一行数据说明、许可证与作者。镜像的开关和列表在「下载线路」页。
- * 外部链接都交给 [onOpenUrl](系统浏览器);手动检查的结果到了([UpdateState.manualRounds] 变了)才提示。
- * [diagnostics] 写出诊断信息(反馈面板里「复制诊断信息」点开预览时在后台线程调)。
+ * 关于 Vexia Zovex:顶Up图标", "Name", "一句话介绍", "Versions(Beta Mark", "构建编号);Down面一张Update卡(Check for updates", "Auto-update", "
+ * Download sources", "Release notes),一张联系与Project卡;页底一行DataSpeak明", "License证与作者。镜像的开关和列表在「Download sources」页。
+ * 外部链接都交给 [onOpenUrl](系统Browser);手动检查的结果到了([UpdateState.manualRounds] 变了)才Notes。
+ * [diagnostics] 写出Diagnostics(反馈面板里「Copy diagnostics」点开Preview时在Background线程调)。
  */
 @Composable
 fun AboutScreen(
@@ -96,7 +96,7 @@ fun AboutScreen(
     onSaveQr: () -> Boolean,
     onOpenLicense: () -> Unit,
     onBack: () -> Unit,
-    diagnostics: () -> String = { "" },
+    diagnostics: () -> String = { " " },
     autoUpdate: Boolean = false,
     onAutoUpdate: (Boolean) -> Unit = {},
     mirrorEnabled: Boolean = false,
@@ -106,7 +106,7 @@ fun AboutScreen(
     val c = VexiaZovexTheme.colors
     val context = LocalContext.current
     var sheet by rememberSaveable { mutableStateOf<AboutSheet?>(null) }
-    // 点了「检查更新」后等这一轮结果:有新版直接弹出说明,没有就提示一句
+    // 点了「Check for updates」后等这一轮结果:有New版直接弹出Speak明,None就Notes一句
     var waitingRound by remember { mutableIntStateOf(-1) }
     LaunchedEffect(update.manualRounds) {
         if (waitingRound >= 0 && update.manualRounds > waitingRound) {
@@ -169,7 +169,7 @@ fun AboutScreen(
             Text(AboutCopy.DATA_NOTE, Modifier.padding(bottom = 8.dp), style = VexiaZovexType.Hint, color = c.ink3, textAlign = TextAlign.Center)
             Text(
                 buildAnnotatedString {
-                    val (before, after) = stringResource(R.string.about_released_under).split("%1\$s").let { it[0] to it.getOrElse(1) { "" } }
+                    val (before, after) = stringResource(R.string.about_released_under).split("%1\$s").let { it[0] to it.getOrElse(1) { " " } }
                     append(before)
                     withStyle(SpanStyle(color = c.ink)) { append(AboutCopy.LICENSE_LINK) }
                     append(after)
@@ -225,7 +225,7 @@ private fun Hero(versionName: String, build: String, beta: Boolean) {
     }
 }
 
-/** 行尾的值:转圈、红点加文字,或一段普通的值。 */
+/** Line end的Value:转圈", "红点加Text,or一段普通的Value。 */
 @Composable
 internal fun RowScope.TrailingValue(v: AboutCopy.CheckValue) {
     if (v.spinner) {
@@ -236,7 +236,7 @@ internal fun RowScope.TrailingValue(v: AboutCopy.CheckValue) {
     v.text?.let { RowValue(it, if (v.highlight) ValueTone.Link else ValueTone.Plain) }
 }
 
-/** 有新版本时的小红点。 */
+/** 有NewVersions时的Small红点。 */
 @Composable
 internal fun UpdateDot(modifier: Modifier = Modifier) {
     Box(modifier.size(8.dp).background(VexiaZovexTheme.colors.bad, CircleShape).testTag("update-dot"))
@@ -252,7 +252,7 @@ private fun AboutSheetFrame(title: String, sub: String?, tag: String, onDismiss:
     VexiaZovexSheet(
         onDismissRequest = onDismiss,
     ) {
-        // 面板内容太高(矮屏、大字号)时整体能滚,底下的按钮总够得着
+        // 面板Content太High(矮屏", "Large字号)时整体能滚,底Down的按钮总够得着
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp).testTag(tag),
@@ -264,7 +264,7 @@ private fun AboutSheetFrame(title: String, sub: String?, tag: String, onDismiss:
     }
 }
 
-/** 更新说明(Markdown),浅底、太长时在框里滚。 */
+/** UpdateSpeak明(Markdown),浅底", "太长时在框里滚。 */
 @Composable
 private fun NotesBox(notes: String) {
     val c = VexiaZovexTheme.colors
@@ -298,7 +298,7 @@ private fun ChangelogSheet(latest: ReleaseInfo?, onOpenAll: () -> Unit, onDismis
             Text(AboutCopy.CHANGELOG_EMPTY, Modifier.padding(top = 10.dp), style = VexiaZovexType.Caption, color = c.ink3)
         } else {
             Text(
-                latest.version + (latest.date?.let { " · $it" } ?: ""), Modifier.padding(top = 10.dp),
+                latest.version + (latest.date?.let { " · $it" } ?: " "), Modifier.padding(top = 10.dp),
                 style = VexiaZovexType.Label, color = c.ink,
             )
             if (latest.notes.isNotBlank()) NotesBox(latest.notes)
@@ -325,7 +325,7 @@ private fun FeedbackOption(icon: ImageVector, title: String, sub: String, first:
 }
 
 /**
- * 联系作者面板:作者的微信二维码,长按或按钮存进相册。二维码最高占屏幕约三分之一,常见手机上不用滚就能看到按钮。
+ * Contact the author面板:作者的WeChat二维码,Long-pressingor按钮存进Photos。二维码Maximum占屏幕约三分之一,常见PhoneUpNone滚就能看到按钮。
  */
 @Composable
 internal fun GroupSheet(onSave: () -> Unit, onDismiss: () -> Unit) {

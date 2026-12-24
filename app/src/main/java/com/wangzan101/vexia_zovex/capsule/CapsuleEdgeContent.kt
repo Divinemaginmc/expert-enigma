@@ -81,8 +81,8 @@ fun CapsuleEdgeContent(
 }
 
 /**
- * 贴边半圆的执行中光效:严格画在半圆半径以内,不溢出裁切;
- * 正常动效下沿弧边流转一段柔和强调色流光并伴随轻微内缘呼吸光,减弱动效时停为静态强调色弧边与柔光。
+ * 贴边半圆的Running光效:严格画在半圆半径以内,不溢出裁切;
+ * Works动效Down沿弧边流转一段柔和Accent color流光并伴随Light内缘呼吸光,减弱动效时停为静态Accent color弧边与柔光。
  */
 @Composable
 private fun RunningEdgeGlow(side: DockSide, modifier: Modifier = Modifier) {

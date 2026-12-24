@@ -15,13 +15,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.*
 
 /**
- * 手机数据能力:直接读写短信、通话记录、联系人、日历、健康、媒体、剪贴板、系统设置、App 管理等,不经界面。
- * 权限由内置助手(shell 身份)替 Vexia Zovex 一次授好,之后走标准接口;只有 shell 才有的(后台剪贴板、部分开关)每次经助手做。
- * 某项拿不到权限时如实报 permission_missing,原来经界面操作的路照样能用。
+ * Phone dataCapabilities:直接读写短信", "通话Records", "联系人", "日历", "健康", "媒体", "Clipboard", "系统Settings", "App 管理等,不经界面。
+ * Permissions由Built-in helper(shell 身份)替 Vexia Zovex 一次授OK,之后走StandardAPI type;只有 shell 才有的(BackgroundClipboard", "部分开关)每次经助手做。
+ * 某项拿不到Permissions时如实报 permission_missing,原来经界面Actions的路照样能用。
  */
 const val PHONE_DATA = "phonedata"
 
-/** 读哪类数据;App 侧按这些名字分发。 */
+/** 读哪类Data;App 侧按这些Name分发。 */
 object PhoneDataKinds {
     val read = listOf(
         "sms", "sms_code", "sms_thread", "call_log", "contacts", "contact", "calendar", "health", "media",
@@ -31,14 +31,14 @@ object PhoneDataKinds {
         "sms_insert", "sms_mark_read", "sms_delete", "call_log_delete", "contact_save", "contact_delete",
         "calendar_save", "calendar_delete", "health_write", "clipboard", "system_setting", "toggle", "app", "screen",
     )
-    /** 删掉一条短信、通话记录、联系人、日程:收不回,但照做不问(审批记录里记下)。 */
+    /** 删掉一条短信", "通话Records", "联系人", "日程:收不回,但照做不问(审批Records里Remember)。 */
     val irreversible = setOf("sms_delete", "call_log_delete", "contact_delete", "calendar_delete")
-    /** 卸载、清空一个 App 的全部数据:重置、清空一类,每次先问用户。 */
+    /** Uninstall", "Clear一个 App 的AllData:Reset", "Clear一类,每次先问User。 */
     val resetAppOps = setOf("uninstall", "clear_data")
 }
 
 /**
- * App 侧实现。参数原样交给 App(工具已校验过 kind);结果是给模型的 JSON,失败时为
+ * App 侧实现。参数原样交给 App(Tools已校验过 kind);结果是给Model的 JSON,Error时为
  * `{"ok":false,"error":码,"message":...}`。写入的结果带 before/after/changed/verified(写完读回核对)。
  */
 interface PhoneDataPort {
@@ -48,14 +48,14 @@ interface PhoneDataPort {
 }
 
 /**
- * 把 phone_data_read kind=media 找到的一项(id 或 content:// uri)复制进 [workspace] 的 /workspace/inbox/,
- * 走与读媒体同一项权限;返回实际的工作区路径和字节数。
+ * 把 phone_data_read kind=media 找到的一项(id or content:// uri)Copy进 [workspace] 的 /workspace/inbox/,
+ * 走与读媒体同一项Permissions;Back实际的Workspace路径和字节数。
  */
 fun interface MediaImporter {
     suspend fun import(id: String, workspace: String): DeviceFileImport
 }
 
-/** [mediaTools]:装配层给的、要同时用到沙箱的工具(copy_media_to_workspace),有 [media] 时才给。 */
+/** [mediaTools]:装配层给的", "要同时用到Sandbox的Tools(copy_media_to_workspace),有 [media] 时才给。 */
 internal class PhoneDataCapability(val port: PhoneDataPort, val media: MediaImporter? = null,
     private val mediaTools: List<AgentTool> = emptyList()) : Capability {
     override val id = PHONE_DATA
@@ -102,7 +102,7 @@ private val commonProps = mapOf(
 
 internal object PhoneDataRead : PhoneDataTool {
     override val verb = Verb.PhoneDataRead
-    override val label = "读取手机数据"
+    override val label = "Read phone data"
     override val risk = Risk.Read
     override val entry = Entry.Opens
     override val def = ToolDef("phone_data_read", Prompts.tool("phone_data_read"), mapOf(
@@ -122,7 +122,7 @@ internal object PhoneDataRead : PhoneDataTool {
 
 internal object PhoneDataWrite : PhoneDataTool {
     override val verb = Verb.PhoneDataWrite
-    override val label = "修改手机数据"
+    override val label = "Change phone data"
     override val risk = Risk.Write
     override val logged = true
     override val wideTarget = true
@@ -158,7 +158,7 @@ internal object PhoneDataWrite : PhoneDataTool {
 
 internal object SmsSend : PhoneDataTool {
     override val verb = Verb.SmsSend
-    override val label = "发送短信"
+    override val label = "Send text message"
     override val risk = Risk.Write
     override val logged = true
     override val wideTarget = true
@@ -168,7 +168,7 @@ internal object SmsSend : PhoneDataTool {
         "sim" to str("Optional SIM subscription id from phone_data_read kind=device_status; leave out for the default SIM."),
     ), listOf("to", "text"))
 
-    /** 发出去收不回,照做不问(审批记录里记下)。 */
+    /** Send去收不回,照做不问(审批Records里Remember)。 */
     override fun approvalRisk(args: JsonObject) = ApprovalRisk(ActionRisk.Irreversible)
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {

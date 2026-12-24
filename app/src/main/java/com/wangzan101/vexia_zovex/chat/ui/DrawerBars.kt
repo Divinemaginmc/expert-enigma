@@ -49,7 +49,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import com.wangzan101.vexia_zovex.about.ui.UpdateDot
 
-/** 侧栏顶上的小按钮:平时的「多选」和多选中的「取消」。 */
+/** Sidebar顶Up的Small按钮:平时的「Select」和SelectMedium的「Cancel」。 */
 @Composable
 internal fun HeaderAction(text: String, tag: String, color: Color, onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = Modifier.testTag(tag), contentPadding = PaddingValues(horizontal = 10.dp)) {
@@ -57,7 +57,7 @@ internal fun HeaderAction(text: String, tag: String, color: Color, onClick: () -
     }
 }
 
-/** 归档视图顶上的一行:返回普通侧栏,右边写着收起来了几条。 */
+/** Archive视图顶Up的一行:Back普通Sidebar,Right边写着Collapse来了几条。 */
 @Composable
 internal fun ArchiveHeader(count: Int, onBack: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -76,7 +76,7 @@ internal fun ArchiveHeader(count: Int, onBack: () -> Unit) {
     }
 }
 
-/** 归档视图里一条都没有。 */
+/** Archive视图里一条都None。 */
 @Composable
 internal fun ArchiveEmpty() {
     Text(
@@ -86,7 +86,7 @@ internal fun ArchiveEmpty() {
     )
 }
 
-/** 侧栏底部的「已归档」入口:进去看收起来的对话。 */
+/** Sidebar底部的「Archived」入口:进去看Collapse来的Conversations。 */
 @Composable
 internal fun ArchiveEntry(count: Int, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -105,7 +105,7 @@ internal fun ArchiveEntry(count: Int, onClick: () -> Unit) {
     }
 }
 
-/** 多选时显示计数、全选和删除；选中项归档状态一致时还可批量归档或取消归档。 */
+/** Select时Show计数", "Select all和Delete；选Medium项ArchiveStatus一致时还可批量ArchiveorUnarchive。 */
 @Composable
 internal fun SelectBar(
     selectedCount: Int, allSelected: Boolean, onSelectAll: () -> Unit,
@@ -140,7 +140,7 @@ internal fun SelectBar(
     }
 }
 
-/** 批量归档的结果:归档了几个;有因为在跑任务或是当前对话没动的,照实说几个没归档。 */
+/** 批量Archive的结果:Archive了几个;有因为在跑任务or是CurrentConversations没动的,照实Speak几个没Archive。 */
 @Composable
 internal fun ArchiveStatusBar(batch: ArchiveBatch) {
     val c = VexiaZovexTheme.colors
@@ -161,7 +161,7 @@ internal fun ArchiveStatusBar(batch: ArchiveBatch) {
     }
 }
 
-/** 刚归档一条:底部写清收起了哪个对话,几秒内可以撤销。 */
+/** 刚Archive一条:底部写清Collapse了哪个Conversations,几秒内可以Undo。 */
 @Composable
 internal fun ArchiveUndoBar(undo: ArchiveUndo, onUndo: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -182,7 +182,7 @@ internal fun ArchiveUndoBar(undo: ArchiveUndo, onUndo: () -> Unit) {
     }
 }
 
-/** 批量删除的进度和结果:删的时候是「正在删除 N 个对话…」,删完写成功几条、失败几条。 */
+/** 批量Delete的进度和结果:删的时候是「正在Delete N 个Conversations…」,删完写OK几条", "Error几条。 */
 @Composable
 internal fun DeleteStatusBar(batch: DeleteBatch) {
     val c = VexiaZovexTheme.colors
@@ -230,7 +230,7 @@ internal fun NavEntry(
     }
 }
 
-/** 有新版时在侧栏顶部的「新对话」左边:和设置/新对话同款的玻璃胶囊,写「更新」两个字;点开是新版说明和下载/安装,装上新版前一直在。 */
+/** 有New版时在Sidebar顶部的「New chat」Left边:和Settings/New chat同款的玻璃胶囊,写「Update」两个字;点开是New版Speak明和Download/安装,装UpNew版前一直在。 */
 @Composable
 internal fun UpdateButton(haze: HazeState, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -249,7 +249,7 @@ internal fun UpdateButton(haze: HazeState, onClick: () -> Unit) {
     }
 }
 
-/** 侧栏右上角的设置:玻璃圆按钮,和底部「新对话」同一种材质、上下对齐;有要处理的问题时右上角一个小红点(有新版走旁边的 [UpdateButton])。 */
+/** SidebarRightUp角的Settings:玻璃圆按钮,和底部「New chat」同一种材质", "UpDown对齐;有要处理的问题时RightUp角一个Small红点(有New版走旁边的 [UpdateButton])。 */
 @Composable
 internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -274,7 +274,7 @@ internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) 
     }
 }
 
-/** 顶部右边的新对话:和对话页顶栏的新对话在同一高度,和底部设置同材质。 */
+/** 顶部Right边的New chat:和Conversations页顶栏的New chat在同一High度,和底部Settings同材质。 */
 @Composable
 internal fun NewChatButton(haze: HazeState, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -290,7 +290,7 @@ internal fun NewChatButton(haze: HazeState, onClick: () -> Unit) {
     }
 }
 
-// 段标题右边的小按钮(新建):按下的浅灰底里留 6,字的右边落在右线上
+// 段TitleRight边的Small按钮(New):按Down的浅灰底里留 6,字的Right边落在Right线Up
 internal val SectionActionInner = 6.dp
 internal val SectionActionEnd = DrawerEdge - SectionActionInner
 

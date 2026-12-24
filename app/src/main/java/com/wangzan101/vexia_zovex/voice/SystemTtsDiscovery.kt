@@ -12,14 +12,14 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 
-/** 手机上登记的一个语音合成引擎。 */
+/** PhoneUp登记的一个TTS engine。 */
 data class SystemTtsEngineInfo(
     val packageName: String,
     val label: String,
     val isDefault: Boolean = false,
 )
 
-/** 引擎提供的一个音色;[name] 是 [android.speech.tts.Voice.getName],存进设置的就是它。 */
+/** 引擎提供的一个Voice;[name] 是 [android.speech.tts.Voice.getName],存进Settings的就是它。 */
 data class SystemTtsVoiceInfo(
     val name: String,
     val locale: Locale? = null,
@@ -27,14 +27,14 @@ data class SystemTtsVoiceInfo(
 )
 
 /**
- * 列出手机上的语音合成引擎和某个引擎的音色,只用公开接口:引擎按 [TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE]
- * 查服务(清单的 `<queries>` 里登记了这个 action),音色用 [TextToSpeech.getVoices]。不认任何具体厂商的包名。
+ * 列出PhoneUp的TTS engine和某个引擎的Voice,只用公开API type:引擎按 [TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE]
+ * 查Server(清单的 `<queries>` 里登记了这个 action),Voice用 [TextToSpeech.getVoices]。不认任何具体厂商的Package名。
  */
 object SystemTtsDiscovery {
-    /** 等引擎初始化的上限;冷启动的引擎要先拉起进程。 */
+    /** 等引擎初始化的Up限;冷启动的引擎要先拉起进程。 */
     const val VOICES_TIMEOUT_MS = 5_000L
 
-    /** 已装的引擎,默认引擎在前,其余按名字排。查不到时为空。 */
+    /** 已装的引擎,Default引擎在前,其余按Name排。查不到时为空。 */
     suspend fun engines(context: Context): List<SystemTtsEngineInfo> = withContext(Dispatchers.IO) {
         val pm = context.packageManager
         val intent = Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE)
@@ -65,8 +65,8 @@ object SystemTtsDiscovery {
         engines.sortedWith(compareByDescending<SystemTtsEngineInfo> { it.isDefault }.thenBy { it.label.lowercase() })
 
     /**
-     * [enginePackage] 的音色(空 = 默认引擎);只列已经装好数据的,和 [preferred] 同语言的在前。
-     * 引擎没装、初始化失败或超时都返回空表,查完一定 shutdown。
+     * [enginePackage] 的Voice(空 = Default引擎);只列已经装OKData的,和 [preferred] 同Language的在前。
+     * 引擎没装", "初始化Erroror超时都Back空表,查完一定 shutdown。
      */
     suspend fun voices(context: Context, enginePackage: String, preferred: Locale?): List<SystemTtsVoiceInfo> =
         withContext(Dispatchers.Main) {

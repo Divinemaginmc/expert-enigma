@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 真机走 App 的生产接线与真实文件:删历史不删计划,保留下来的提醒只写一段新历史。 */
+/** 真机走 App 的生产接线与真实Files:删历史不删计划,保留Down来的提醒只写一段New历史。 */
 @RunWith(AndroidJUnit4::class)
 class ConversationScheduleDeletionDeviceTest {
     @Test
@@ -27,10 +27,10 @@ class ConversationScheduleDeletionDeviceTest {
         val plan = TriggerDefinition(
             id = planId,
             threadId = conversationId,
-            goal = "定时提醒",
+            goal = "Scheduled提醒",
             nextAtMs = nextAt,
             intervalMs = 86_400_000,
-            reminderText = "新的提醒",
+            reminderText = "New的提醒",
         )
         val notifications = app.getSystemService(NotificationManager::class.java)
         try {
@@ -49,8 +49,8 @@ class ConversationScheduleDeletionDeviceTest {
 
             val turns = app.conversations.turns(conversationId)
             assertEquals(1, turns.size)
-            assertEquals("定时提醒", turns.single().userText)
-            assertEquals("新的提醒", turns.single().outcome)
+            assertEquals("Scheduled提醒", turns.single().userText)
+            assertEquals("New的提醒", turns.single().outcome)
             assertTrue(turns.single().runId?.startsWith("reminder:$planId:") == true)
             assertEquals(nextAt, TriggerRuntime.list(app).single { it.id == planId }.nextAtMs)
         } finally {

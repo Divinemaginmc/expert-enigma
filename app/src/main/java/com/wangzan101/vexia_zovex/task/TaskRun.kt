@@ -76,14 +76,14 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * 浮层恢复声音的路由:只有真正把 App 交到用户手上的接管才处理;接管对象从任务开跑起就一直存在,
- * 不能仅凭非空提前返回。等待接管、网页接管或没有接管目标时都落到普通手机音频路径。
+ * 浮层Turn sound back on的路由:只有真正把 App 交到User手Up的接管才处理;接管对象从任务开跑起就一直存在,
+ * 不能仅凭非空提前Back。Wait接管", "Web接管orNone接管目标时都落到普通PhoneAudio路径。
  */
 internal fun restorePipSound(takeover: Takeover?, restorePhone: () -> Unit) {
     if (takeover?.unmute() != true) restorePhone()
 }
 
-/** 浮层再静上的路由,条件与 [restorePipSound] 相同。 */
+/** 浮层再静Up的路由,条件与 [restorePipSound] 相同。 */
 internal fun mutePipSound(takeover: Takeover?, mutePhone: () -> Unit) {
     if (takeover?.muteBack() != true) mutePhone()
 }
@@ -107,11 +107,11 @@ internal fun taskTranscribePort(
 private val priceBook by lazy { PriceBook(ProviderStore.modelHttp) }
 
 /**
- * 一个任务的全部状态:虚拟屏、循环、关卡、接管、静音、监视。[TaskService] 只管服务生命周期、意图分发与通知。
- * 本任务自己的流只在它是「显示中」的任务([service.taskState.shownRun])时同步写到服务对外的流;
- * 别的任务、或被新任务换下去的旧任务的写入只落在自己这份,不会盖掉显示中的那个。
- * [scope] 是服务的作用域:旁路协程挂在它下面,不随任务协程一起取消,由 [execute] 收尾时取消。
- * [slot] 决定它的通知编号与按钮请求码。
+ * 一个任务的AllStatus:Virtual display", "循环", "关卡", "接管", "Mute", "监视。[TaskService] 只管Server生命周期", "意图分发与Notifications。
+ * 本任务自己的流只在它是「ShowMedium」的任务([service.taskState.shownRun])时同步写到Server对外的流;
+ * 别的任务", "or被New任务UseDown去的旧任务的写入只落在自己这份,不会盖掉ShowMedium的那个。
+ * [scope] 是Server的作用域:旁路协程挂在它Down面,不随任务协程一起Cancel,由 [execute] 收尾时Cancel。
+ * [slot] 决定它的Notifications编号与按钮请求码。
  */
 class TaskRun(
     val conversationId: String,
@@ -125,7 +125,7 @@ class TaskRun(
     private var manualTarget: ManualTarget? = null
     internal var manualTargetNow: (suspend () -> ManualTarget?)? = null
 
-    /** 只给当前运行的实际画面接管，已有主屏接管或无画面时不开放输入。 */
+    /** 只给Current运行的实际画面接管，已有主屏接管orNone画面时不开放Input。 */
     override suspend fun beginScreenControl(): Boolean = beginScreenControl(ManualControl.Session())
 
     internal suspend fun beginScreenControl(session: ManualControl.Session): Boolean {
@@ -164,7 +164,7 @@ class TaskRun(
         if (waitingTakeover) takeover?.handBack()
     }
 
-    /** 明确点击「继续」后由任务完成交还，收起小窗不会取消它。 */
+    /** 明确Tap「Resume」后由Task doneHand back，CollapseSmall窗不会Cancel它。 */
     internal fun continueAfterPipControl(): Deferred<Unit> {
         val session = manualControl.currentSession
         val waiting = takeover?.takeIf { it.stage.value == Takeover.Stage.Waiting }
@@ -174,7 +174,7 @@ class TaskRun(
         }
     }
 
-    /** 小窗退出只交还它取得的控制权，任务仍可等待用户确认接管结果。 */
+    /** Small窗退出只Hand back它取得的控制权，任务仍可WaitUser确认接管结果。 */
     internal fun releaseScreenControl(session: ManualControl.Session) {
         scope.launch { endScreenControl(session) }
     }
@@ -182,7 +182,7 @@ class TaskRun(
     internal suspend fun pipTargetReady(displayId: Int): Boolean {
         val target = manualTarget ?: return false
         val current = manualTargetNow?.invoke() ?: return false
-        // 预览清晰度可以变化，触点仍按同一块屏的逻辑尺寸映射。
+        // Preview清晰度可以变化，触点仍按同一块屏的逻辑尺寸映射。
         return current.identity == "phone:$displayId" && current.identity == target.identity &&
             current.inputWidth == target.inputWidth && current.inputHeight == target.inputHeight
     }
@@ -206,7 +206,7 @@ class TaskRun(
 
     override suspend fun resizeScreen(width: Int, height: Int): Boolean {
         if (width < 64 || height < 64 || job?.isActive != true) return false
-        // 网页的手机版/桌面版视口由浏览器自己管理；这里调整后台手机屏。
+        // Web的Mobile/桌面版视口由Browser自己管理；这里调整BackgroundPhone屏。
         if (runState._webOpen.value) return false
         val display = activePhoneDisplay ?: return false
         val viewport = phoneViewport(width, height, service.resources.displayMetrics.densityDpi)
@@ -218,7 +218,7 @@ class TaskRun(
                 appliedViewport = display.displayId to viewport
                 manualTarget = manualTarget?.takeIf { it.identity == "phone:${display.displayId}" }?.copy(
                     width = display.previewWidth, height = display.previewHeight, inputWidth = display.width, inputHeight = display.height)
-                // 新 Surface 的首帧之前不接受旧画面输入；任务仍在同一个 displayId 上。
+                // New Surface 的首帧之前不接受旧画面Input；任务仍在同一个 displayId Up。
                 withTimeoutOrNull(2_000) { display.frames.filterNotNull().first() }
                 true
             }
@@ -245,87 +245,87 @@ class TaskRun(
     }
     internal var provenance = RunProvenance()
     /**
-     * 创建(入队)时这个对话的持久代次,和运行账本里存的是同一份;收尾写回带上它,
-     * 对话在收尾前被删了(代次已加一)的那一轮就写不回来。
+     * 创建(入队)时这个Conversations的持久代次,和运行账本里存的是同一份;收尾写回带Up它,
+     * Conversations在收尾前被删了(代次已加一)的那一轮就写不回来。
      */
     @Volatile internal var conversationEpoch: Long = 0L
     internal var triggerWindowKey: String? = null
     internal var triggerActionGoal: String? = null
-    /** 条件检查运行时用户写的条件原文;对话和通知显示它,不显示生成的检查目标 [goal]。 */
+    /** 条件检查运行时User写的条件原文;Conversations和NotificationsShow它,不ShowGenerate的检查目标 [goal]。 */
     internal var triggerCondition: String? = null
     internal var preauthorizedCallNumber: String? = null
-    /** 小应用数据来源的 Run:只许写这个小应用(见 [com.wangzan101.vexia_zovex.core.run.RunSpec.miniappScope]);别的为 null。 */
+    /** Mini appsData source的 Run:只许写这个Mini apps(见 [com.wangzan101.vexia_zovex.core.run.RunSpec.miniappScope]);别的为 null。 */
     internal var miniappScope: String? = null
-    /** 为哪条数据来源跑(见 [com.wangzan101.vexia_zovex.core.run.RunSpec.miniappFeed]);别的为 null。 */
+    /** 为哪条Data source跑(见 [com.wangzan101.vexia_zovex.core.run.RunSpec.miniappFeed]);别的为 null。 */
     internal var miniappFeed: String? = null
     /**
-     * 小应用数据来源的 Run 给人看的那句(数据来源的名字,见 [com.wangzan101.vexia_zovex.core.miniapp.Feeds.runTitle]);
-     * [goal] 是给无人在场的 Run 的,带着固定的英文收尾和小应用 id。别的为 null。
+     * Mini appsData source的 Run 给人看的那句(Data source的Name,见 [com.wangzan101.vexia_zovex.core.miniapp.Feeds.runTitle]);
+     * [goal] 是给None人在场的 Run 的,带着固定的英文收尾和Mini apps id。别的为 null。
      */
     internal var feedTitle: String? = null
     /**
-     * 给人看的用户那句:条件检查显示条件原文,数据来源的 Run 显示它的名字,别的显示 [goal](小应用页面填进来的值前后那对看不见的标记去掉,见 [PageValues])。
-     * 对话、通知、胶囊卡片、浏览器页内卡片、屏幕列表、远程查看都显示这一句,不显示 [goal]。
+     * 给人看的User那句:条件检查Show条件原文,Data source的 Run Show它的Name,别的Show [goal](Mini apps页面填进来的Value前后那对看不见的Mark去掉,见 [PageValues])。
+     * Conversations", "Notifications", "胶囊卡片", "Browser页内卡片", "屏幕列表", "RemoteView都Show这一句,不Show [goal]。
      */
     internal val shownGoal: String get() = triggerCondition ?: feedTitle ?: PageValues.plain(goal)
     internal var triggerThreadId: String? = null
     internal var mcpExternalId: String? = null
-    /** 前台派活时附的补充说明;进任务上下文时是 Vexia Zovex 的说明,不是用户原话。没有为 null。 */
+    /** 前台派活时附的补充Speak明;进任务Context时是 Vexia Zovex 的Speak明,不是User原话。None为 null。 */
     internal var brief: String? = null
     internal var channelPeer: ChannelPeer? = null
-    /** 这个任务向机主提问时发到的渠道对话(渠道任务就是它的对话;定时任务是机主绑定的私聊);在手机上问为 null。 */
+    /** 这个任务向机主提问时发到的渠道Conversations(渠道任务就是它的Conversations;Scheduled task是机主绑定的私聊);在PhoneUp问为 null。 */
     @Volatile internal var askThread: String? = null
     /**
-     * 群里不是主人的人 @Vexia Zovex、主人又没让别人用手机的一轮(见 ChannelRuntime.allowsPhoneTasks):只聊天。
-     * 不装手机、浏览器、沙箱这些能力,不给碰主人数据的工具(RunSpec.guest),提示词里不放主人的记忆、资料卡、
-     * 个人技能和知识笔记,也不从这一轮学东西、记任务摘要。开跑时定下,中途不变。
+     * 群里不是主人的人 @Vexia Zovex", "主人又没让别人用Phone的一轮(见 ChannelRuntime.allowsPhoneTasks):只Chat。
+     * 不装Phone", "Browser", "Sandbox这些Capabilities,不给碰主人Data的Tools(RunSpec.guest),Notes词里不放主人的Memory", "资料卡", "
+     * 个人Skills和知识笔记,也不从这一轮学东西", "记任务摘要。开跑时定Down,Medium途不变。
      */
     @Volatile internal var guest = false
     internal var channelMessageId: String? = null
-    /** 主循环已经给出结局的时间；与结果实际发出之间的耗时用于定位渠道回传延迟。 */
+    /** 主循环已经给出结局的Time；与结果实际Send之间的耗时用于定位渠道回传延迟。 */
     @Volatile internal var resultReadyAtMs = 0L
         private set
     internal val conditionCheck get() = triggerActionGoal != null
     @Volatile internal var children: ChildAgentRunner? = null
-    /** 这次任务连上的外部 MCP server;结束时关闭会话。 */
+    /** 这次任务连Up的外部 MCP server;Until时Turn off会话。 */
     @Volatile internal var mcpConnections: com.wangzan101.vexia_zovex.settings.McpConnections? = null
 
     /**
-     * 这次任务接上的全部外部 MCP 端点,交给 toolDispatcher 的就这一份。别的来源(以后的扩展等)也提供这类端点时在这里拼上,
-     * 不给 toolDispatcher 另加参数;各来源连上的都要归任务的 ResourceScope,收尾时一起关。
+     * 这次任务接Up的All外部 MCP 端点,交给 toolDispatcher 的就这一份。别的Source(以后的Extensions等)也提供这类端点时在这里拼Up,
+     * 不给 toolDispatcher 另加参数;各Source连Up的都要归任务的 ResourceScope,收尾时一起关。
      */
     internal fun mcpEndpoints(): List<com.wangzan101.vexia_zovex.core.cap.mcp.McpConnection> = buildList {
         mcpConnections?.let { addAll(it.connections) }
     }
-    /** 本次任务使用的沙箱工作区(同项目对话共用 `p:<projectId>`,其余沿用对话工作区)。 */
+    /** 本次任务Use的SandboxWorkspace(同ProjectConversations共用 `p:<projectId>`,其余沿用Conversation workspaces)。 */
     internal val workspaceKey: WorkspaceKey by lazy { WorkspaceResolver.resolveFor(service, conversationId) }
 
-    /** 自己的一份;显示中时同步写到服务对外的那份。[show] 时整份抄过去。 */
-    /** App 给的模型来源、评测钩子、屏幕画面的开关。 */
+    /** 自己的一份;ShowMedium时同步写到Server对外的那份。[show] 时整份抄过去。 */
+    /** App 给的Model source", "评测钩子", "屏幕画面的开关。 */
     internal val env = TaskEnvironment.of(service)
-    /** 这段对话对外的会话号:这次运行建的模型(主、轻量、看图,及核查、意图判断、停止交代等旁路)都用它。 */
+    /** 这段Conversations对外的会话号:这次运行建的Model(主", "轻量", "View image,及Check", "意图判断", "Stop交代等旁路)都用它。 */
     internal val session = ModelSession.of(conversationId)
-    /** execute 开局构造一次；主/轻量/视觉、备援与失败提示都只读这份。 */
+    /** execute 开局构造一次；主/轻量/视觉", "备援与ErrorNotes都Read only这份。 */
     @Volatile internal var modelSnapshot: TaskModelSnapshot? = null
         private set
-    /** App 给的手机服务(共用的 shell 连接、「去设置」提示)、记忆、经验路线、异常退出后的恢复。 */
+    /** App 给的PhoneServer(共用的 shell Connection", "「Set up」Notes)", "Memory", "经验路线", "异常退出后的Restore。 */
     internal val phoneServices = PhoneServices.of(service)
     internal val memoryRuntime = MemoryRuntime.of(service)
     internal val routeStore = FileRouteStore.shared(service)
     internal val recovery = TaskRecovery.of(service)
 
-    /** 本任务的界面可见状态(14 个 Mirrored 状态流 + 发布锁 + 结束标志)。 */
+    /** 本任务的界面可见Status(14 个 Mirrored Status流 + 发布锁 + Until标志)。 */
     internal val runState = TaskRunState(service, conversationId, env) { service.taskState.shownRun === this }
 
-    /** 静音等恢复记录按它分开,几个任务各记各的。 */
+    /** Mute等RestoreRecords按它分开,几个任务各记各的。 */
     override val key: String = UUID.randomUUID().toString()
     internal val inbox = RunInbox()
-    /** 插话的收发、去向与撤回。 */
+    /** 插话的收发", "去向与撤回。 */
     private val steerCoordinator = SteerCoordinator(
         service, conversationId, runState, inbox,
         loop = { loop }, stopPressed = { stopPressed }, mcpExternalId = { mcpExternalId },
     )
-    /** 生命周期控制与用户交互(取消、接管、问答、确认、收尾)。 */
+    /** 生命周期控制与User交互(Cancel", "接管", "问答", "确认", "收尾)。 */
     private val runControl = TaskRunControl(
         service, conversationId, scope, runState, inbox,
         loop = { loop }, gate = { gate }, takeover = { takeover },
@@ -343,7 +343,7 @@ class TaskRun(
         routeStore = routeStore,
         noticeTainted = { noticeTainted }, provenance = { provenance },
     )
-    /** 手机侧运行时(浮层声音、静音、目标监视、浏览器页触摸暂停)。 */
+    /** Phone侧运行时(浮层Sound", "Mute", "目标监视", "Browser页触摸Pause)。 */
     internal val phoneRuntime = PhoneRuntime(
         service, conversationId, scope, runState,
         publish = ::publish,
@@ -355,45 +355,45 @@ class TaskRun(
 
     val state: StateFlow<TaskState> get() = runState.state
     val runId: StateFlow<String?> get() = runState.runId
-    /** 本任务导出的文件;结束时随这一轮存进对话。 */
+    /** 本任务Export的Files;Until时随这一轮存进Conversations。 */
     val sharedFiles: StateFlow<List<SharedFile>> get() = runState.sharedFiles
-    /** 本任务生成并留在工作区里的音频;结束时随这一轮存进对话。 */
+    /** 本任务Generate并留在Workspace里的Audio;Until时随这一轮存进Conversations。 */
     val audios: StateFlow<List<com.wangzan101.vexia_zovex.core.agent.GeneratedAudio>> get() = runState.audios
-    /** 本任务生成并留在工作区里的图;结束时随这一轮存进对话。 */
+    /** 本任务Generate并留在Workspace里的图;Until时随这一轮存进Conversations。 */
     val photos: StateFlow<List<com.wangzan101.vexia_zovex.core.agent.GeneratedPhoto>> get() = runState.photos
     val videos: StateFlow<List<com.wangzan101.vexia_zovex.core.agent.GeneratedVideo>> get() = runState.videos
     val miniapps: StateFlow<List<com.wangzan101.vexia_zovex.core.miniapp.MiniAppMark>> get() = runState.miniapps
     val takeoverStage: StateFlow<Takeover.Stage> get() = runState.takeoverStage
     val frames: StateFlow<Bitmap?> get() = runState.frames
-    /** 个人助手的缩略图只收本任务获准展示的手机画面。 */
+    /** Personal Assistant的缩略图只收本任务获准展示的Phone画面。 */
     val phoneFrames: StateFlow<Bitmap?> get() = runState.phoneFrames
-    /** 本任务到此刻的活动(实际做过的事);悬浮胶囊的卡片按任务取,不只看显示中的那个。 */
+    /** 本任务到此刻的活动(实际做过的事);Floating capsule的卡片按任务取,不只看ShowMedium的那个。 */
     val activities: StateFlow<List<RunEvent.Activity>> get() = runState.activities
-    /** 本任务的虚拟屏编号;屏到用到系统命令、事件工具或第一次打开 App 时才建,之前和释放之后为 -1。 */
+    /** 本任务的Virtual display编号;屏到用到System command", "事件Toolsor第一次Open app 时才建,之前和释放之后为 -1。 */
     val displayId: StateFlow<Int> get() = runState.displayId
-    /** 本任务小窗的直接操作口;屏建好才有,释放后回到 null。 */
+    /** 本任务Small窗的直接Actions口;屏建OK才有,释放后回到 null。 */
     val pipInput: StateFlow<PipInput?> get() = runState.pipInput
-    /** 本任务小窗目标的声音是否被用户恢复过;界面据此把按钮显示成「恢复声音」或「静音」。 */
+    /** 本任务Small窗目标的Sound是否被UserRestore过;界面据此把按钮Show成「Turn sound back on」or「Mute」。 */
     val pipSoundOn: StateFlow<Boolean> get() = runState.pipSoundOn
-    /** 此刻在用内置浏览器(工具的界面是网页);没用、任务结束后为 false。 */
+    /** 此刻In useBuilt-in browser(Tools的界面是Web);没用", "任务Until后为 false。 */
     val webOpen: StateFlow<Boolean> get() = runState.webOpen
-    /** 本任务进行中插的话和它们的去向;悬浮胶囊的对话卡片按任务取。 */
+    /** 本任务Running插的话和它们的去向;Floating capsule的Conversations卡片按任务取。 */
     val steers: StateFlow<List<SteerNote>> get() = runState.steers
 
-    /** 让界面显示这个任务:成为显示中的任务,并把自己的各项抄到服务对外的流。 */
+    /** 让界面Show这个任务:成为ShowMedium的任务,并把自己的各项抄到Server对外的流。 */
     fun show() = synchronized(service.taskState.shownLock) {
         service.taskState.shownRun = this
         runState.copyOut()
     }
 
-    /** 跑 [execute] 的协程,由服务启动后填上。 */
+    /** 跑 [execute] 的协程,由Server启动后填Up。 */
     @Volatile var job: Job? = null
         internal set(v) {
             field = v
             if (cancelRequested) v?.cancel()
         }
     @Volatile private var cancelRequested = false
-    /** 用户点了停止:还没交给模型的插话一起作废,不当成下一件事。 */
+    /** User点了Stop:还没交给Model的插话一起作废,不当成Down一件事。 */
     @Volatile internal var stopPressed = false
     @Volatile internal var loop: AgentLoop? = null
     val activeAsk: Delivery.Ask? get() = runControl.activeAsk
@@ -404,15 +404,15 @@ class TaskRun(
         private set
     @Volatile private var awake: KeepAwake? = null
     /**
-     * 收尾时还有任务排着:先替接班的拿一份屏幕锁再放开自己的,服务收尾时交给放出来的那个,它开跑拿上自己那份后放开;
-     * 没人接班、或没跑起来就结束了,由服务放开。否则这里一放开,屏幕若已过了系统的熄屏时间就当场熄掉,
+     * 收尾时还有任务排着:先替接班的拿一份屏幕锁再放开自己的,Server收尾时交给放出来的那个,它开跑拿Up自己那份后放开;
+     * 没人接班", "or没跑起来就Until了,由Server放开。否则这里一放开,屏幕若已过了系统的熄屏Time就当场熄掉,
      * 接班的拿锁点不亮屏幕,一开跑就停在等解锁。重复放开不会多算(见 [SharedWakeLock])。
      */
     @Volatile internal var wakeHandoff: WakeLockPort? = null
-    /** shell 进程没了,虚拟屏和上面的 App 一起没了;任务没法接着做。 */
+    /** shell 进程没了,Virtual display和Up面的 App 一起没了;任务没法接着做。 */
     @Volatile var shellDied = false
         internal set
-    /** 已接上的手机侧;浮层恢复声音据此找到当前目标 App,收尾时清空。 */
+    /** AddedUp的Phone侧;浮层Turn sound back on据此找到Current目标 App,收尾时Clear。 */
     @Volatile internal var phone: PhoneSide? = null
 
     fun cancel() {
@@ -444,44 +444,44 @@ class TaskRun(
     fun skip(waitKey: Int?) = takeoverAction { it.skip(waitKey) }
     fun putAside(waitKey: Int?) = takeoverAction { it.putAside(waitKey) }
 
-    /** 浮层上的声音开关:恢复过声音的再按一次静回去,没恢复的按一次恢复(重复点击重试真实动作);没有手机侧或目标 App 时不动。 */
+    /** 浮层Up的Sound开关:Restore过Sound的再按一次静回去,没Restore的按一次Restore(重复TapRetry真实动作);NonePhone侧or目标 App 时不动。 */
     fun togglePipSound() = phoneRuntime.togglePipSound()
 
-    /** 回答提问;已经不在等(超时后才答、已答过)时调 [tooLate] 告诉用户这条回答没用上。 */
+    /** Answer提问;已经不在等(超时后才答", "已答过)时调 [tooLate] 告诉User这条Answer没用Up。 */
     fun answer(text: String, tooLate: () -> Unit) = runControl.answer(text, tooLate)
 
-    /** 渠道已经核对过提问编号；仍由同一个收件箱回答，避免绕过运行生命周期。 */
+    /** 渠道已经核对过提问编号；仍由同一个收件箱Answer，避免绕过运行生命周期。 */
     suspend fun answerFromChannel(text: String, askId: String): Boolean = runControl.answerFromChannel(text, askId)
     suspend fun confirmFromChannel(choice: ConfirmChoice, askId: String): Boolean = runControl.confirmFromChannel(choice, askId)
 
-    /** 新指令取代尚未回答的普通提问；旧任务按取消收尾，排队的新指令随后执行。 */
+    /** NewInstructions取代尚未Answer的普通提问；旧任务按Cancel收尾，Queue的NewInstructions随后执行。 */
     fun cancelAsk(askId: String): Boolean = runControl.cancelAsk(askId)
 
-    /** 同一对话在任务进行中的新原话，交给下一次模型步；准备阶段也会先排在 Inbox。 */
+    /** 同一Conversations在任务Running的New原话，交给Down一次Model步；准备阶段也会先排在 Inbox。 */
     fun steer(text: String, messageId: String = UUID.randomUUID().toString()) = steerCoordinator.steer(text, messageId)
 
-    /** 远程追加只归当前任务;与状态发布互斥,收件箱再原子核对是否已经结束/取消。 */
+    /** Remote追加只归Current任务;与Status发布互斥,收件箱再原子核对是否已经Until/Cancel。 */
     fun steerRemote(text: String): String? = steerCoordinator.steerRemote(text)
 
-    /** 撤回手机上插的、模型还没取走的那句;已取走、已收尾或是电脑追加的(收件箱拒绝)返回 false,去向不变。 */
+    /** 撤回PhoneUp插的", "Model还没取走的那句;已取走", "已收尾or是Computer追加的(收件箱Refuse)Back false,去向不变。 */
     fun withdrawSteer(messageId: String): Boolean = steerCoordinator.withdrawSteer(messageId)
 
-    /** 手机插话可转下一任务;远程插话只能用于当前任务,未消费的一律作废,不改变来源和权限。 */
+    /** Phone插话可转Down一任务;Remote插话只能用于Current任务,未消费的一律作废,不Change变Source和Permissions。 */
     fun handoffUnconsumed(cancelled: Boolean = stopPressed) = steerCoordinator.handoffUnconsumed(cancelled)
 
-    /** 这次任务真的用过的能力组(手机、网页、沙箱);记进这一轮,下一轮开局预先展开。 */
+    /** 这次任务真的用过的Capabilities组(Phone", "Web", "Sandbox);记进这一轮,Down一轮开局预先Expand。 */
     @Volatile var usedGroups: List<String> = emptyList()
         private set
 
     fun joinedSteers(): List<String> = steerCoordinator.joinedSteers()
 
-    /** 和 [joinedSteers] 一一对应:每句插话打断的那段回复,没打断的是空串。 */
+    /** 和 [joinedSteers] 一一对应:每句插话打断的那段Reply,没打断的是空串。 */
     fun joinedInterrupted(): List<String> = steerCoordinator.joinedInterrupted()
 
-    /** 和 [joinedSteers] 一一对应:每句插话交给模型之前已经说完的那段回复,没有的是空串。 */
+    /** 和 [joinedSteers] 一一对应:每句插话交给Model之前已经Speak完的那段Reply,None的是空串。 */
     fun joinedFinished(): List<String> = steerCoordinator.joinedFinished()
 
-    /** 运行事件里界面要跟的两样:实际做过的事,和插话已交给模型。 */
+    /** 运行事件里界面要跟的两样:实际做过的事,和插话已交给Model。 */
     internal val liveEvents = object : RunSink {
         override fun event(e: RunEvent) {
             when {
@@ -496,25 +496,25 @@ class TaskRun(
         }
     }
 
-    /** 通知和卡片的按钮都带着它所属的申报 [key];点在已经换掉的旧通知、旧卡片上不算数。 */
+    /** Notifications和卡片的按钮都带着它所属的申报 [key];点在已经Use掉的旧Notifications", "旧卡片Up不算数。 */
     fun confirm(choice: ConfirmChoice, key: Int?) = runControl.confirm(choice, key)
 
     /**
-     * 任务的终态:[execute] 收尾之后才写,不经 [publish]。不论显示的是不是自己,都先把本次的运行编号记到
-     * 自己对话名下([TaskService.endedRunIds]),界面收到结束状态时按对话取;显示中时也写 [TaskService.endedRunId]。
+     * 任务的终态:[execute] 收尾之后才写,不经 [publish]。不论Show的是不是自己,都先把本次的运行编号记到
+     * 自己Conversations名Down([TaskService.endedRunIds]),界面收到UntilStatus时按Conversations取;ShowMedium时也写 [TaskService.endedRunId]。
      */
     fun end(end: TaskState) = runControl.end(end)
 
-    /** 超出并行上限在排队;放出来开跑时 [dequeue]。 */
+    /** 超出并行Up限在Queue;放出来开跑时 [dequeue]。 */
     fun queue(position: Int) = runControl.queue(position)
     fun dequeue() = runControl.dequeue()
 
-    /** 本任务的沙箱:一个任务一份(导出额度按任务算),工作区是本对话的。 */
+    /** 本任务的Sandbox:一个任务一份(Export额度按任务算),Workspace是本Conversations的。 */
     internal val sandbox by lazy { AndroidSandbox(service, SandboxState.get(service), onShared = ::addShared, keeper = { g, n -> com.wangzan101.vexia_zovex.chat.KeptFiles.keep(service, conversationId, g, n) }) }
 
     internal val audioSettings by lazy { com.wangzan101.vexia_zovex.settings.VoiceSettings.get(service) }
 
-    /** 未迁移的任务保持原有的一次性端口决定;只有迁移后的目录选择需要动态刷新。 */
+    /** 未迁移的任务保持原有的一次性Port决定;只有迁移后的DirectoryChoose需要动态Refresh。 */
     private val legacyTranscribePort by lazy {
         val voiceModels = com.wangzan101.vexia_zovex.voice.model.VoiceModelEnvironment.get(service)
         val choice = com.wangzan101.vexia_zovex.voice.SpeechSettings.get(service).choice.value as? com.wangzan101.vexia_zovex.voice.SpeechChoice.Provider
@@ -523,7 +523,7 @@ class TaskRun(
         com.wangzan101.vexia_zovex.media.AndroidTranscribePort(service, conversationId, choice, voiceModels.stt) { workspaceKey }
     }
 
-    /** 迁移后的转写端口:目录与执行都按当前批量 STT 决定,配置失效只让转写工具不可用。 */
+    /** 迁移后的转写Port:Directory与执行都按Current批量 STT 决定,Configuring失效只让转写ToolsUnavailable。 */
     internal val transcribePort: com.wangzan101.vexia_zovex.core.cap.transcribe.TranscribePort?
         get() {
             if (!OriginCapabilities.of(provenance).media) return null
@@ -539,12 +539,12 @@ class TaskRun(
         }
 
     /**
-     * 本任务的音频端口:用户配置并打开了声音模型、且这是机主自己的任务(手机上、私聊渠道、定时)时才建。
-     * 群聊、电脑、子任务没有它,音频工具也就不会发给模型。
+     * 本任务的AudioPort:UserConfiguring并Open了Voice model", "且这是机主自己的任务(PhoneUp", "私聊渠道", "Scheduled)时才建。
+     * 群聊", "Computer", "子任务None它,AudioTools也就不会发给Model。
      */
     internal val imageSettings by lazy { com.wangzan101.vexia_zovex.settings.ImageModelSettings.get(service) }
 
-    /** 本任务的图片端口:用户选了图片服务和模型、且这是机主自己的任务时才建。 */
+    /** 本任务的ImagesPort:User选了ImagesServer和Model", "且这是机主自己的任务时才建。 */
     internal val imagePort by lazy {
         val state = imageSettings.state.value
         val choice = state.choice
@@ -556,7 +556,7 @@ class TaskRun(
         }
     }
 
-    /** 把工作区里的一张图复制成别的 App 可读的 content URI(分享用);越界、不是图片、太大时为 null。 */
+    /** 把Workspace里的一张图Copy成别的 App 可读的 content URI(Share用);越界", "不是Images", "太Large时为 null。 */
     internal suspend fun shareWorkspaceImage(path: String): com.wangzan101.vexia_zovex.media.ShareableFile? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val trimmed = path.trim()
         val prefix = com.wangzan101.vexia_zovex.core.workspace.SandboxPaths.WORKSPACE + "/"
@@ -576,8 +576,8 @@ class TaskRun(
     }
 
     /**
-     * 把工作区里的一段视频复制成别的 App 可读的 content URI(分享用),和图片走同一个 [com.wangzan101.vexia_zovex.media.ShareFileExporter];
-     * 边读边写,不整段读进内存。越界、不是视频、太大时为 null。
+     * 把Workspace里的一段VideoCopy成别的 App 可读的 content URI(Share用),和Images走同一个 [com.wangzan101.vexia_zovex.media.ShareFileExporter];
+     * 边读边写,不整段读进内存。越界", "不是Video", "太Large时为 null。
      */
     internal suspend fun shareWorkspaceVideo(path: String): com.wangzan101.vexia_zovex.media.ShareableFile? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val trimmed = path.trim()
@@ -586,7 +586,7 @@ class TaskRun(
         val rel = trimmed.removePrefix(prefix)
         if (rel.isEmpty() || rel.split('/').any { it.isEmpty() || it == "." || it == ".." }) return@withContext null
         val mime = android.webkit.MimeTypeMap.getSingleton()
-            .getMimeTypeFromExtension(trimmed.substringAfterLast('.', "").lowercase())
+            .getMimeTypeFromExtension(trimmed.substringAfterLast('.', " ").lowercase())
             ?.takeIf { it.startsWith("video/") } ?: return@withContext null
         val dirs = com.wangzan101.vexia_zovex.cap.sandbox.SandboxDirs(service)
         dirs.tree.shared {
@@ -597,7 +597,7 @@ class TaskRun(
         }
     }
 
-    /** 本任务的视频端口:机主自己的任务才给。 */
+    /** 本任务的VideoPort:机主自己的任务才给。 */
     internal val videoPort by lazy {
         if (!OriginCapabilities.of(provenance).media) null
         else com.wangzan101.vexia_zovex.media.AndroidVideoPort(service, conversationId)
@@ -606,8 +606,8 @@ class TaskRun(
     internal val videoSettings by lazy { com.wangzan101.vexia_zovex.settings.VideoSettings.get(service) }
 
     /**
-     * 本任务的视频生成端口:用户选了视频服务和模型、选的服务现在仍能生成视频、且这是机主自己的任务时才建。
-     * 哪家、什么协议由 [com.wangzan101.vexia_zovex.settings.videoModel] 按服务商的声明决定;选择对不上时不建,工具也就不出现。
+     * 本任务的VideoGeneratePort:User选了VideoServer和Model", "选的ServerNow仍能Generate video", "且这是机主自己的任务时才建。
+     * 哪家", "什么协议由 [com.wangzan101.vexia_zovex.settings.videoModel] By provider的声明决定;Choose对不Up时不建,Tools也就不出现。
      */
     internal val videoGenerationPort by lazy {
         val state = videoSettings.state.value
@@ -669,13 +669,13 @@ class TaskRun(
             resolveWorkspace = { workspaceKey },
         )
 
-    /** 沙箱导出了一个文件(share_file 或 `vexia_zovex share`)。 */
+    /** SandboxExport了一个Files(share_file or `vexia_zovex share`)。 */
     fun addShared(f: SharedFile) = runState.addShared(f)
 
-    /** 音频能力生成了一段音频(写进工作区时由端口回调)。 */
+    /** AudioCapabilitiesGenerate了一段Audio(写进Workspace时由Port回调)。 */
     fun addAudio(a: com.wangzan101.vexia_zovex.core.agent.GeneratedAudio) = runState.addAudio(a)
 
-    /** 音频能力把一段音频存进了音乐库:当作这一轮导出的文件,聊天里出现卡片。 */
+    /** AudioCapabilities把一段Audio存进了音乐库:当作这一轮Export的Files,Chat里出现卡片。 */
     fun addSavedAudio(s: com.wangzan101.vexia_zovex.core.model.SavedAudio) = runState.addSavedAudio(s)
 
     fun addVideo(v: com.wangzan101.vexia_zovex.core.agent.GeneratedVideo) = runState.addVideo(v)
@@ -685,16 +685,16 @@ class TaskRun(
 
     fun clearTakeoverStage() = runState.clearTakeoverStage()
 
-    /** 此刻要显示的状态;已收尾时为空,不再重画通知。 */
+    /** 此刻要Show的Status;已收尾时为空,不再RedrawNotifications。 */
     fun shownState(): TaskState? = runState.shownState()
 
-    /** 因模型失败、主模型在它那家还没测试通过时,提示去那家「重新测试」(见 [RetestHint])。测试换了主模型时不看设置里的配置。 */
+    /** 因ModelError", "Main model在它那家还没TestPass时,Notes去那家「Test again」(见 [RetestHint])。TestUse了Main model时不看Settings里的Configuring。 */
     private fun withRetestHint(end: TaskState): TaskState {
         if (end !is TaskState.Failed || env.modelFactory !== TaskEnvironment.defaultModelFactory) return end
         return RetestHint.apply(end, modelSnapshot?.retestProvider) { tr(R.string.fail_model_untested, it) }
     }
 
-    /** execute 收尾;拆成独立函数以缩小 execute 的 suspend 状态机(超大 suspend 函数会被 ART 校验器拒绝)。 */
+    /** execute 收尾;拆成独立函数以缩Small execute 的 suspend Status机(超Large suspend 函数会被 ART 校验器Refuse)。 */
     private suspend fun cleanup(c: RunAssembly) {
         withContext(NonCancellable) { manualControl.close() }
         manualTarget = null
@@ -714,7 +714,7 @@ class TaskRun(
         c.shellDeath?.let { d -> runCatching { c.shellBinder?.unlinkToDeath(d, 0) } }
         loop = null
         children = null
-        // 早点关:后面收尾要等屏和网页;resources 关时还会再关一次(只关一次,不重复)
+        // 早点关:后面收尾要等屏和Web;resources 关时还会再关一次(只关一次,不重复)
         mcpConnections?.close()
         mcpConnections = null
         c.mcpEvents?.close()
@@ -723,12 +723,12 @@ class TaskRun(
         takeover = null
         handoverRef = null
         sideScope = null
-        // 借来的页面还回浏览器页(在关掉网页这一套之前)
+        // 借来的页面还回Browser页(在关掉Web这一套之前)
         withContext(Dispatchers.Main + NonCancellable) { runCatching { UserBrowser.existing()?.loans?.end(key) } }
         withContext(Dispatchers.IO + NonCancellable) {
-            // 前面哪步抛错,屏和网页显示也照放(按建的反序)
+            // 前面哪步抛错,屏和WebShow也照放(按建的反序)
             try {
-                // 先定 Vexia Zovex 屏上 App 的去留(留下的挪到主屏后面、正在出声的关掉)并释放屏,再还原静音:留下的不会突然出声
+                // 先定 Vexia Zovex 屏Up App 的去留(留Down的挪到主屏后面", "正在出声的关掉)并释放屏,再还原Mute:留Down的不会突然出声
                 val apps = phone?.takeIf { !shellDied }?.let { p ->
                     p.display.current?.let { d -> AppsAfterTaskEnd.finish(p.shell, d.displayId, c.afterTask) }
                 }
@@ -737,7 +737,7 @@ class TaskRun(
                     val cost = c.tally.cost?.let { usage ->
                         val tables = usage.tariffsWithUsage().associateWith { id ->
                             withTimeoutOrNull(2_000L) { priceBook.table(id) }.also {
-                                if (it == null && BuildConfig.DEBUG) Log.d(TAG, "$id 价目表暂不可用")
+                                if (it == null && BuildConfig.DEBUG) Log.d(TAG, "$id 价目表暂Unavailable")
                             }
                         }
                         usage.estimate(tables)
@@ -746,9 +746,9 @@ class TaskRun(
                     r.close()
                     if (BuildConfig.DEBUG) c.runRecords?.mirrorToExternal(r.runId)
                 }
-                // 恢复抛错也要撤掉「在跑」的登记,否则这份记录永远不归恢复处理
+                // Restore抛错也要撤掉「在跑」的登记,否则这份Records永远不归Restore处理
                 try { c.mute?.restoreAll() } finally { recovery.endRun(key) }
-                // 没有别的任务在跑了就还原系统动画(本进程能直接写,助手断了也还原得了)
+                // None别的任务在跑了就还原系统动画(本进程能直接写,助手断了也还原得了)
                 if (c.connection != null) runCatching { recovery.releaseAnimations(phone?.shell?.takeIf { !shellDied }) }
                 c.watcher?.close()
             } finally {
@@ -756,16 +756,16 @@ class TaskRun(
             }
         }
         phone = null
-        // 屏释放后、对外报结束前清掉:界面看到任务结束时已经没有屏了
+        // 屏释放后", "对外报Until前清掉:界面看到任务Until时已经None屏了
         runState._displayId.value = -1
-        // 屏放了座位一起放(onEnded 里还会再放一次,重复放无害):不然两个用手机的任务同时收尾,
-        // 各自回锁时都看见对方还占着座位而都等,手机就一直不回锁
+        // 屏放了座位一起放(onEnded 里还会再放一次,重复放None害):不然两个用Phone的任务同时收尾,
+        // 各自回锁时都看见Other party还占着座位而都等,Phone就一直不回锁
         service.center.seats.release(key)
         runState._pipInput.value = null
         runState._pipSoundOn.value = false
         runState._appShown.value = false
         if (c.connection != null) phoneServices.sharedShell.release()
-        // 这次运行解锁过手机才挂着回锁义务;还有别的任务在跑就等,都结束了在这里锁回去(没有义务时立即返回)
+        // 这次运行解锁过Phone才挂着回锁义务;还有别的任务在跑就等,都Until了在这里锁回去(None义务时立即Back)
         withContext(Dispatchers.Main + NonCancellable) { service.finishTaskRelock(this@TaskRun) }
     }
 
@@ -777,7 +777,7 @@ class TaskRun(
         phone = null
         val a = RunAssembly(
             traces = (service.application as VexiaZovexApp).detailedTraces,
-            // 任务期间的旁路协程(助手连接状态、静音与挪走监视、状态发布),任务结束一并取消
+            // 任务期间的旁路协程(助手ConnectionStatus", "Mute与挪走监视", "Status发布),任务Until一并Cancel
             side = CoroutineScope(
                 scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]) +
                     CoroutineExceptionHandler { _, e -> VexiaZovexLog.w(TAG, "task side job failed", e) },
@@ -785,14 +785,14 @@ class TaskRun(
         )
         sideScope = a.side
         try {
-            // 开跑就按此刻的状态(准备中)拿上唤醒锁,而且是 execute 的第一件事:
-            // 读对话设置、开模型、读知识、选路线、判断意图这些第一步之前的准备和推理期间屏幕也不熄。
+            // 开跑就按此刻的Status(Preparing)拿Up唤醒锁,而且是 execute 的第一件事:
+            // 读ConversationsSettings", "开Model", "读知识", "选路线", "判断意图这些第一步之前的准备和Reasoning期间屏幕也不熄。
             // 准备工作一律放在这之后,别再挪到锁前面
             awake = KeepAwake(service.wakeLock.lease(), a.side).also { it.onState(runState._state.value) }
-            // 前一个任务替这个拿着的那份,自己的拿上了就放开
+            // 前一个任务替这个拿着的那份,自己的拿Up了就放开
             wakeHandoff?.release()
             wakeHandoff = null
-            // 每次启动（UI、定时、渠道都一样）重读所属对话（前台派出的子对话跟着前台对话）；此后整次运行只用这一份不可变路由。
+            // 每次启动（UI", "Scheduled", "渠道都一样）重读所属Conversations（前台派出的子Conversations跟着前台Conversations）；此后整次运行只用这一份不可变路由。
             val (choice, effort) = withContext(Dispatchers.IO) {
                 runCatching {
                     val conversations = ConversationStore.shared(service)
@@ -805,7 +805,7 @@ class TaskRun(
             val taskGate = assembleGate(ph)
             val rec = assembleRecord(a)
             val mem = assembleMemory(m, ph)
-            // 系统里没有 WebView 时没有网页工具
+            // 系统里None WebView 时NoneWebTools
             val web = assembleWeb(a, ph)
             if (conditionCheck && web == null) return TaskState.Failed(tr(R.string.fail_no_web), FailKind.Environment)
             lendPage(a, m, ph, web)
@@ -824,36 +824,36 @@ class TaskRun(
     @Volatile internal var handoverRef: Takeover? = null
     @Volatile private var sideScope: CoroutineScope? = null
 
-    /** 任务收尾后判结局、学东西要用的;[execute] 里填上。 */
+    /** 任务收尾后判结局", "学东西要用的;[execute] 里填Up。 */
     @Volatile internal var kit: LearnKit? = null
 
-    /** 停下时正在写的那段字(模型请求已流出的可见文字);收尾前取,收尾后状态就换成终态了。 */
+    /** Stop时正在写的那段字(Model请求已流出的可见Text);收尾前取,收尾后Status就Use成终态了。 */
     fun draftText(): String? = runState.draftText()
 
-    /** 停止后有没有可交代的:做过至少一件事,或停下时已经写出了字。 */
+    /** Stop后有None可交代的:做过至少一件事,orStop时已经写出了字。 */
     fun hasStopMaterial(draft: String?): Boolean = runState.hasStopMaterial(draft)
 
-    /** 真正失败后的断点交代:只按记录拼,不再请模型,也不把短失败原因改写成成功。 */
+    /** 真正Error后的断点交代:只按Records拼,不再请Model,也不把短Error原因Change写成OK。 */
     suspend fun checkpointSummary(): String? = runTeardown.checkpointSummary()
 
     /**
-     * 用户停止之后:按这次已经做了的事写几行交代(见 [StopSummary]),只读运行记录,不再操作任何东西。
-     * 轻量模型优先,没配用主模型;没模型、出错、超时就按记录直接拼。没什么可交代的为 null。
+     * UserStop之后:按这次已经做了的事写几行交代(见 [StopSummary]),Read onlyRun records,不再Actions任何东西。
+     * Light model优先,没配Use main model;没Model", "Error", "超时就按Records直接拼。没什么可交代的为 null。
      */
     suspend fun stopSummary(draft: String?): String? = runTeardown.stopSummary(draft)
 
     /**
-     * 结果交给用户之后调用(不拖慢、不改交出的回答):回答按用户的要求判结局([OutcomeJudge],轻量模型优先),
-     * 记进运行记录和这一轮对话;只有办成的([LearnGate])才记路线、给回放的路线记成功。
-     * 放弃、失败、取消的不判(结局已经清楚),返回 null;判不成是 [RunOutcome.Unknown]。
+     * 结果交给User之后Calls(不拖慢", "不Change交出的Answer):Answer按User的要求判结局([OutcomeJudge],Light model优先),
+     * 记进Run records和这一轮Conversations;只有办成的([LearnGate])才记路线", "给回放的路线记OK。
+     * Discard", "Error", "Cancel的不判(结局已经清楚),Back null;判不成是 [RunOutcome.Unknown]。
      */
     suspend fun settleOutcome(end: TaskState, conversations: ConversationStore): JudgedOutcome? = runTeardown.settleOutcome(end, conversations)
 
     /**
-     * 结果通知发出之后调用:记下用到的个人技能的结果、提取记忆、起草技能,提示挂到这一轮的结果卡片上并存进对话。
-     * 在进程级的作用域里跑,服务退出也不中断。
+     * 结果NotificationsSend之后Calls:Remember用到的个人Skills的结果", "提取Memory", "起草Skills,Notes挂到这一轮的结果卡片Up并存进Conversations。
+     * 在进程级的作用域里跑,Server退出也不Interrupt。
      */
-    /** 开工时这段对话里有没有通知提醒(见 [NoticeTurn]);[execute] 一开始按存着的全部轮次定。 */
+    /** 开工时这段Conversations里有NoneNotifications提醒(见 [NoticeTurn]);[execute] 一From按存着的All轮次定。 */
     @Volatile internal var noticeTainted = false
 
     suspend fun learnAfter(end: TaskState, outcome: RunOutcome?, conversations: ConversationStore) = runTeardown.learnAfter(end, outcome, conversations)
@@ -864,21 +864,21 @@ class TaskRun(
         com.wangzan101.vexia_zovex.core.model.VideoJobStage.Running -> R.string.task_video_running
     }
 
-    /** 后台一步的说明写到任务卡片上(当前这一步的 note);不在干活(已暂停/结束)时不动。 */
+    /** Background一步的Speak明写到任务卡片Up(Current这一步的 note);不Working(Paused/Until)时不动。 */
     private fun statusNote(text: String) {
         val s = state.value as? TaskState.Running ?: return
         publish(s.copy(note = text))
     }
 
     internal fun publish(state: TaskState) {
-        // 被挪走后到 gate 拦下之前,循环可能还在推理:对外先显示暂停
-        // 循环自己报的终态不往外发:终态只由 [end] 在记好运行编号之后写,否则界面先收到结束、拿不到编号
+        // 被挪走后到 gate 拦Down之前,循环可能还在Reasoning:对外先ShowPause
+        // 循环自己报的终态不往外发:终态只由 [end] 在记OK运行编号之后写,否则界面先收到Until", "拿不到编号
         if (!TaskService.loopMayPublish(state)) return
         val shown = when {
             state is TaskState.Running && manualControl.state.value in setOf(com.wangzan101.vexia_zovex.core.run.ManualControl.State.Requesting, com.wangzan101.vexia_zovex.core.run.ManualControl.State.Manual) ->
                 TaskState.Held(TaskGate.paused(tr(R.string.gate_user_on_page)))
             state is TaskState.Running && gate?.movedAwayPending == true -> TaskState.Held(TaskGate.paused(TaskGate.MOVED_AWAY))
-            // 用户在借出的页面上操作:到关卡之前也先显示暂停
+            // User在借出的页面UpActions:到关卡之前也先ShowPause
             state is TaskState.Running && gate?.userOnPagePending == true -> TaskState.Held(TaskGate.paused(TaskGate.USER_ON_PAGE))
             else -> state
         }
@@ -890,11 +890,11 @@ class TaskRun(
         service.refreshNotifications(this)
     }
 
-    /** 网页接管界面顶部的说明:接管原因的话,付款时再带上商品、金额、地址。 */
+    /** Web接管界面顶部的Speak明:接管原因的话,Pay时再带Up商品", "金额", "Address。 */
     internal fun takeoverMessage(state: TaskState): String? = runControl.takeoverMessage(state)
 
     internal companion object {
-        /** 网页界面时画中画取画面的间隔。 */
+        /** Web界面时画Medium画取画面的Interval。 */
         const val WEB_FRAME_MS = 500L
         const val SHELL_WAIT_MS = 15_000L
         const val DISPLAY_RETRY_MS = 1_000L

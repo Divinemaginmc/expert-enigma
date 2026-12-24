@@ -27,11 +27,11 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * 电脑经 MCP 直接用小应用（设计稿 §13）：列出、查询、跑动作，不经模型。
- * 结果和 miniapp_* 同一个样子（[MiniAppResults]），只是表格不包不可信标记，导入的标 imported，由电脑端自己判断。
- * 电脑上的编程助手也能写小应用：读写法（内置技能 miniapp-authoring 原文）、打开、保存（和 miniapp_save 同一个保存器、
- * 同一份检查和增量版本）、导入整个 .vexia_zovexapp（和导入页同一条路 [install]，为 null 时没有这个工具）。
- * 端口每次调用现取，不缓存。
+ * Computer经 MCP 直接Use mini app（设计稿 §13）：列出", "查询", "跑动作，不经Model。
+ * 结果和 miniapp_* 同一个Look（[MiniAppResults]），只是表格不Package不可信Mark，Imported标 imported，由Computer端自己判断。
+ * ComputerUp的编程助手也能写Mini apps：读写法（Built inSkills miniapp-authoring 原文）", "Open", "Save（和 miniapp_save 同一个Save器", "
+ * 同一份检查和增量Versions）", "Import整个 .vexia_zovexapp（和Import页同一条路 [install]，为 null 时No such tool）。
+ * Port每次Calls现取，不缓存。
  */
 internal class MiniAppTools(
     private val port: MiniAppPort,
@@ -111,7 +111,7 @@ internal class MiniAppTools(
                 val action = string(args, "action", MAX_ACTION)
                 val sql = string(args, "sql", MAX_SQL)
                 if ((action == null) == (sql == null)) throw RemoteToolError("Give either action or sql")
-                // 和 miniapp_query 一样：行不带 app 名；找不到小应用是 no_app 拒绝
+                // 和 miniapp_query 一样：行Don’t send app 名；找不到Mini apps是 no_app Refuse
                 when (val r = port.query(id, action, sql, params(args), forModel = true)) {
                     is ActionResult.Rows -> MiniAppResults.rows(r, null) { it }
                     is ActionResult.Rejected -> MiniAppResults.rejected(id, r)
@@ -129,11 +129,11 @@ internal class MiniAppTools(
     }
 
     /**
-     * 写法：内置技能 miniapp-authoring 的正文（去掉头部）和它列出的每个例子（整份 miniapp_save 参数），
-     * 前面一段说明技能里手机上的工具名换成哪个 MCP 工具。每次现读资源。
+     * 写法：Built inSkills miniapp-authoring 的正文（去掉头部）和它列出的每个例子（整份 miniapp_save 参数），
+     * 前面一段Speak明Skills里PhoneUp的Tools名Use成哪个 MCP Tools。每次现读资源。
      */
     private fun authoring(): JsonObject {
-        val guide = resource("$SKILL_DIR/SKILL.md").replace(FRONT_MATTER, "").trim()
+        val guide = resource("$SKILL_DIR/SKILL.md").replace(FRONT_MATTER, " ").trim()
         return buildJsonObject {
             put("ok", true)
             put("mcp", Feedback["miniapp.mcp_authoring"])
@@ -149,7 +149,7 @@ internal class MiniAppTools(
         }
     }
 
-    /** 和 miniapp_open 带 id 时一样：名片或一个文件；文件给全文（电脑端放得下），导入的标 imported。 */
+    /** 和 miniapp_open 带 id 时一样：名片or一个Files；Files给全文（Computer端放得Down），Imported标 imported。 */
     private fun open(id: String, file: String?): JsonObject {
         val imported = port.list().firstOrNull { it.id == id }?.foreign ?: return MiniAppResults.noApp(id)
         if (file == null) {
@@ -161,8 +161,8 @@ internal class MiniAppTools(
     }
 
     /**
-     * 和手机上的 miniapp_save 同一个保存器、同一个结果样子（[MiniAppResults.save]）。电脑端的用户在那边答话，
-     * confirmDestructive 照传；新建的不绑对话，来源是自己建的。
+     * 和PhoneUp的 miniapp_save 同一个Save器", "同一个结果Look（[MiniAppResults.save]）。Computer端的User在那边答话，
+     * confirmDestructive 照传；New的不绑Conversations，Source是自己建的。
      */
     private suspend fun save(args: JsonObject): JsonObject {
         val req = SaveRequest(
@@ -178,7 +178,7 @@ internal class MiniAppTools(
         return MiniAppResults.save(port.save(req), port)
     }
 
-    /** 读包（[MiniAppPackage.read]，同导入页）→ [install]；结果同保存，再带上拷进去的行数或数据为什么没用上。 */
+    /** 读Package（[MiniAppPackage.read]，同Import页）→ [install]；结果同Save，再带Up拷进去的行数orData为什么没用Up。 */
     private suspend fun importPackage(args: JsonObject): JsonObject {
         val install = install ?: throw RemoteToolError("Unknown mini app tool")
         val text = required(args, "package", Int.MAX_VALUE)
@@ -200,7 +200,7 @@ internal class MiniAppTools(
         }
     }
 
-    /** files 的每一项按 [FileChange] 读；写错了字段名、类型时点名是第几项（同 miniapp_save）。 */
+    /** files 的每一项按 [FileChange] 读；写错了字段名", "类型时点名是第几项（同 miniapp_save）。 */
     private fun fileChanges(arr: JsonArray): List<FileChange> = arr.mapIndexed { i, e ->
         try {
             MiniAppJson.decodeFromJsonElement(FileChange.serializer(), e)
@@ -234,7 +234,7 @@ internal class MiniAppTools(
         else -> throw RemoteToolError("$key must be true or false")
     }
 
-    /** 一个小应用一项；对话绑定、改进建议是本机的事，不给。 */
+    /** 一个Mini apps一项；Conversations绑定", "Change进建议是本机的事，不给。 */
     private fun list(): JsonObject {
         val apps = port.list()
         return buildJsonObject {
@@ -257,7 +257,7 @@ internal class MiniAppTools(
         }
     }
 
-    /** 写入结果里说写进了哪个小应用；每次现列，找不到用 id。 */
+    /** 写入结果里Speak写进了哪个Mini apps；每次现列，找不到用 id。 */
     private fun nameOf(id: String): String = port.list().firstOrNull { it.id == id }?.name ?: id
 
     private fun params(args: JsonObject): JsonObject = when (val v = args["params"]) {
@@ -285,7 +285,7 @@ internal class MiniAppTools(
         const val OPEN = "vexia_zovex_miniapp_open"
         const val SAVE = "vexia_zovex_miniapp_save"
         const val IMPORT = "vexia_zovex_miniapp_import"
-        /** 写入来源记 mcp（设计稿 §6.3 的 _source）。 */
+        /** 写入Source记 mcp（设计稿 §6.3 的 _source）。 */
         const val SOURCE = "mcp"
         private const val MAX_ID = 80
         private const val MAX_ACTION = 40
@@ -295,7 +295,7 @@ internal class MiniAppTools(
         private const val MAX_ITEMS = 200
         private const val SKILL_DIR = "skills/miniapp-authoring"
         private val FRONT_MATTER = Regex("\\A---\\n.*?\\n---\\n", RegexOption.DOT_MATCHES_ALL)
-        /** 技能正文里列出的例子（AuthoringExamplesTest 核对每个例子都列在里面）。 */
+        /** Skills正文里列出的例子（AuthoringExamplesTest 核对每个例子都列在里面）。 */
         private val EXAMPLE = Regex("examples/([a-z0-9-]+)\\.json")
 
         private fun resource(path: String): String =

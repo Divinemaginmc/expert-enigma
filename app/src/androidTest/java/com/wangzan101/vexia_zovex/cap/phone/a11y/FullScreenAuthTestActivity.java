@@ -8,8 +8,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * 整屏的登录/验证页:没有对话框主题、没有密码框、也没带 excludeFromRecents,
- * 形状上和普通 App 页面一样。只有「它所在的包是没有桌面图标的账号认证器」这一条能认出它要用户亲手处理。
+ * 整屏的Sign in/Verify页:NoneConversations框主题", "NonePassword框", "也没带 excludeFromRecents,
+ * 形状Up和普通 App 页面一样。只有「它所在的Package是None桌面图标的Account认证器」这一条能认出它要User亲手处理。
  */
 public class FullScreenAuthTestActivity extends Activity {
     @Override

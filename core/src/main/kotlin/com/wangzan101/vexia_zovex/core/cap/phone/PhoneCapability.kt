@@ -26,14 +26,14 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /**
- * 手机:手机那一套屏幕工具、打开 App 与链接。
- * [pacing] 是在 App 里一步一步操作的节奏(见 [AppPacing]):改动屏幕的动作之前补足停留,限制浏览快慢的 App 屏数有上限;
- * [appTempo] 按包名给出这个 App 的实际节奏([AppTempo]),[appCapped] 说哪些 App 限制浏览快慢(计屏数、受上限);
- * [idle] 给了时新的一屏上的停留里轻轻滚几下(见 [IdleScroll])。
+ * Phone:Phone那一套屏幕Tools", "Open app 与链接。
+ * [pacing] 是在 App 里一步一步Actions的节奏(见 [AppPacing]):Change动屏幕的动作之前补足停留,限制浏览Fast慢的 App 屏数有Up限;
+ * [appTempo] 按Package名给出这个 App 的实际节奏([AppTempo]),[appCapped] Speak哪些 App 限制浏览Fast慢(计屏数", "受Up限);
+ * [idle] 给了时New的一屏Up的停留里轻轻滚几Down(见 [IdleScroll])。
  */
 internal class PhoneCapability(
     val screen: ScreenPort,
-    /** 提速开关 deepLinks:提供打开链接的工具。 */
+    /** 提速开关 deepLinks:提供Open link的Tools。 */
     val deepLinks: Boolean,
     pacing: AppPacing = AppPacing.Off,
     appTempo: (String) -> AppTempo = { AppTempo.NORMAL },
@@ -59,8 +59,8 @@ internal class PhoneCapability(
     }, targetNote = "the exact package name of the app")
 
     /**
-     * 手机一段跟着打开、列出 App 的工具走;手机那一组收着时不给。
-     * 应用访问的规则只在用户禁用了 App(或设置读不出来)时接在后面:名单为空时手机工具不会因它被拒,模型用不着这段。
+     * Phone一段跟着Open", "列出 App 的Tools走;Phone那一组收着时不给。
+     * App access的规则只在User禁用了 App(orSettings读不出来)时接在后面:List empty时PhoneTools不会因它被拒,Model用不着这段。
      */
     override fun sections(env: PromptEnv): List<String> {
         if (!env.isOpen(id) || tools.none { it.verb in SECTION_VERBS && it.name in env.offered }) return emptyList()
@@ -76,16 +76,16 @@ internal class PhoneCapability(
         dwell.onIdleScroll = { ctx.sessions[id]?.movedByVexiaZovex() }
     }
 
-    /** 用户答过话:限制浏览快慢的 App 的屏数重新算(用户答应了接着看)。 */
+    /** User答过话:限制浏览Fast慢的 App 的屏数重New算(User答应了接着看)。 */
     override fun onUserAnswered(ctx: ToolContext) = dwell.userAnswered()
 
-    /** App 里的对外动作做成之后,这个 App 不再设屏数上限(成批联系、投递做到 App 自己的上限为止)。 */
+    /** App 里的对外动作做成之后,这个 App 不再设屏数Up限(成批联系", "投递做到 App 自己的Up限为止)。 */
     override fun onOutwardEnd(ctx: ToolContext, site: String, done: Boolean) = dwell.outwardEnd(site, done)
 
     /**
-     * 改动屏幕的动作之前按 App 里的节奏停:此刻在哪个 App、这一屏多少字按模型最近读到的那一屏算。
-     * 在 App 里换屏的动作(点、滑、返回、按键、手势)在限制浏览快慢的 App 里到了屏数上限就不做,报 page_limit;打字、清空、滚动、
-     * 拨滚轮、打开别的 App 和对外动作本身不拦。接下来的动作不按屏上的位置做(返回、按键、按方向滚)时,停留里可以轻轻滚几下。
+     * Change动屏幕的动作之前按 App 里的节奏停:此刻在哪个 App", "this screen多少字By modelRecent读到的那一屏算。
+     * 在 App 里Use屏的动作(点", "滑", "Back", "Press key", "手势)在限制浏览Fast慢的 App 里到了屏数Up限就不做,报 page_limit;Type", "Clear", "Scroll", "
+     * Turn picker wheel", "Open别的 App 和对外动作本身不拦。接Down来的动作不按屏Up的Location做(Back", "Press key", "按方向滚)时,停留里可以轻轻滚几Down。
      */
     override suspend fun beforeWrite(ctx: ToolContext, verb: Verb?, outward: Boolean): Paced {
         if (!dwell.paced) return Paced.NONE
@@ -99,7 +99,7 @@ internal class PhoneCapability(
         }
     }
 
-    /** 动作做完:界面大变或换了 App 算换到了新的一屏(往下滚读同一页余下的内容不算进屏数)。 */
+    /** 动作做完:界面Large变orUse了 App 算Use到了New的一屏(往Down滚读同一页余Down的Content不算进屏数)。 */
     override fun afterWrite(ctx: ToolContext, verb: Verb?, result: JsonObject) {
         if (!dwell.paced) return
         val effect = result["effect"] as? JsonObject
@@ -109,39 +109,39 @@ internal class PhoneCapability(
         dwell.after(app, newScreen, counts = verb != Verb.Scroll)
     }
 
-    /** 再看一眼:此刻手机上那个 App 的界面状态。 */
+    /** 再看一眼:此刻PhoneUp那个 App 的界面Status。 */
     override suspend fun freshLook(ctx: ToolContext, withImage: Boolean): Look? = ctx.sessions[id]?.freshLook(withImage)
 
-    /** 打开 App 之后在后台盯晚来的开屏广告(见 [SplashAdSkipper.watch]);再打开 App 时换掉。 */
+    /** Open app 之后在Background盯晚来的开屏广告(见 [SplashAdSkipper.watch]);再Open app 时Use掉。 */
     var splashWatch: kotlinx.coroutines.Job? = null
 
-    /** 系统命令连着失败了几次;成功一次清零。 */
+    /** System command连着Error了几次;OK一次清零。 */
     var commandFailures = 0
 
-    /** 本任务已提醒过系统命令换回专门工具:之后再做那几类事的命令不执行。 */
+    /** 本任务已提醒过System commandUse回专门Tools:之后再做那几类事的命令不执行。 */
     var commandSteered = false
 
     companion object {
         val KEY = CapabilityKey<PhoneCapability>(PHONE)
         private val SECTION_VERBS = setOf(Verb.LaunchApp, Verb.ListApps)
 
-        /** 应用访问规则那一段(capabilities/app-access.md)。 */
+        /** App access规则那一段(capabilities/app-access.md)。 */
         private const val APP_ACCESS = "app-access"
 
-        /** 在 App 里换屏的动作:受限制浏览快慢的 App 的屏数上限拦。 */
+        /** 在 App 里Use屏的动作:Restricted制浏览Fast慢的 App 的屏数Up限拦。 */
         private val BROWSES = setOf(Verb.Tap, Verb.Swipe, Verb.Back, Verb.PressKey, Verb.PhoneGesture)
 
-        /** 不按屏上的位置做的动作:之前的停留里轻轻滚几下不会让它点偏。 */
+        /** 不按屏Up的Location做的动作:之前的停留里轻轻滚几Down不会让它点偏。 */
         private val IDLE_BEFORE = setOf(Verb.Back, Verb.PressKey, Verb.Scroll)
 
-        /** 一屏上给人看的字数(输入框里的字、提示语不算)。 */
+        /** 一屏Up给人看的字数(Input框里的字", "Notes语不算)。 */
         internal fun textChars(s: ScreenSnapshot): Int =
             s.elements.filter { !it.editable && !it.hint }.sumOf { it.name.codePointCount(0, it.name.length) }
 
-        /** 手机一组可能提供的全部工具。 */
+        /** Phone一组可能提供的AllTools。 */
         fun tools(): List<AgentTool> = PhoneGroup.tools
     }
 }
 
-/** 本任务的手机能力。 */
+/** 本任务的PhoneCapabilities。 */
 internal val ToolContext.phone: PhoneCapability get() = this[PhoneCapability.KEY]!!

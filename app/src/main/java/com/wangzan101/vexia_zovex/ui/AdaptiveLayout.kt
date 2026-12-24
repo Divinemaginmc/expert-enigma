@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.ui
 
-/** 全部使用窗口内容区域内的 dp；不依赖设备型号、屏幕方向或 Android Rect，方便验证边界。 */
+/** AllUse窗口Content区域内的 dp；不依赖Device型号", "屏幕方向or Android Rect，方便Verify边界。 */
 internal data class PaneBounds(val left: Float, val top: Float, val right: Float, val bottom: Float) {
     val width get() = right - left
     val height get() = bottom - top
@@ -18,10 +18,10 @@ internal data class AdaptiveLayout(
 }
 
 /**
- * 640dp 起常驻 280dp 侧栏，840dp 起侧栏加宽到 304dp。竖折屏按真实铰链分栏。
- * 至少给列表 280dp、聊天 360dp，兼顾展开后仍不足 840dp 的折叠屏。
- * 横向折痕、多个铰链或任意一栏太窄时，选择最大的完整区域；同面积优先左侧/上侧。
- * 非分隔、无遮挡的平展折痕由调用方过滤，不应浪费可用空间。
+ * 640dp 起常驻 280dp Sidebar，840dp 起Sidebar加宽到 304dp。竖折屏按真实铰链分栏。
+ * 至少给列表 280dp", "Chat 360dp，兼顾Expand后仍不足 840dp 的折叠屏。
+ * 横向折痕", "多个铰链or任意一栏太窄时，Choose最Large的完整区域；同面积优先Left侧/Up侧。
+ * 非分隔", "None遮挡的平展折痕由Calls方过滤，不应浪费Ready空间。
  */
 internal fun adaptiveLayout(width: Float, height: Float, folds: List<FoldObstacle>, navigation: Boolean): AdaptiveLayout {
     val full = PaneBounds(0f, 0f, width.coerceAtLeast(0f), height.coerceAtLeast(0f))

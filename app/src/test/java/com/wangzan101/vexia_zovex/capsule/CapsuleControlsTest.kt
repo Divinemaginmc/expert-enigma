@@ -1,12 +1,12 @@
 package com.wangzan101.vexia_zovex.capsule
 
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 
 class CapsuleControlsTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     private fun tucked(kind: CapsuleKind = CapsuleKind.Idle, pill: Boolean = false, needs: Int = 0,
         expanded: Boolean = false, dragging: Boolean = false, talking: Boolean = false, note: Boolean = false,
@@ -39,21 +39,21 @@ class CapsuleControlsTest {
             hideAtEdge, edgeHidden, kind, pill, needs, expanded, arcOpen, dragging, talking, note)
 
     @Test fun tappingOutsideATuckedBallChangesNothing() {
-        // 已经是半圆:点外面不收起、也不醒
+        // 已经是半圆:点外面不Collapse", "也不醒
         assertFalse(tucksOutside(edgeHidden = true))
     }
 
     @Test fun tappingOutsideTucksOnlyAFullyShownQuietBall() {
         assertTrue(tucksOutside())
         assertTrue(tucksOutside(kind = CapsuleKind.Running))
-        // 没开贴边隐藏时什么都不做
+        // 没开贴边Hide时什么都不做
         assertFalse(tucksOutside(hideAtEdge = false))
-        // 有急事、待办或 App 已交到你手上时不收起
+        // 有急事", "待办or App 已交到You手Up时不Collapse
         for (kind in CapsuleKind.entries.filter { it.needsYou }) assertFalse(tucksOutside(kind = kind))
         assertFalse(tucksOutside(kind = CapsuleKind.HandedOver))
         assertFalse(tucksOutside(pill = true))
         assertFalse(tucksOutside(needs = 1))
-        // 卡片、扇形、拖动、说话、闪一句时也不收起
+        // 卡片", "扇形", "拖动", "Talk", "闪一句时也不Collapse
         assertFalse(tucksOutside(expanded = true))
         assertFalse(tucksOutside(arcOpen = true))
         assertFalse(tucksOutside(dragging = true))
@@ -71,13 +71,13 @@ class CapsuleControlsTest {
     }
 
     @Test fun tuckedWindowKeepsTheHalfCircleOnTheSafeEdge() {
-        // 窗口一直是一颗那么大(56),藏起来时整块往屏幕外挪出宽出来的 36,只留 20 的半圆贴在实边上
+        // 窗口一直是一颗那么Large(56),藏起来时整块往屏幕外挪出宽出来的 36,只留 20 的半圆贴在实边Up
         val area = DockArea.of(com.wangzan101.vexia_zovex.cap.phone.a11y.OverlayArea(1000, 2000, insetLeft = 30, insetRight = 10), 12, 8, 8)
         val extra = 56 - 20
-        // 左:窗口左边在 -6(屏幕外),看得见的半圆仍从实边 30 起
+        // Left:窗口Left边在 -6(屏幕外),看得见的半圆仍从实边 30 起
         assertEquals(-6, CapsuleEdge.tuckedOffset(DockSide.Left, area, 8, extra))
         assertEquals(30, CapsuleEdge.tuckedOffset(DockSide.Left, area, 8, extra) + extra)
-        // 右:窗口右边在 1026(屏幕外),看得见的半圆到实边 990 为止
+        // Right:窗口Right边在 1026(屏幕外),看得见的半圆到实边 990 为止
         assertEquals(-26, CapsuleEdge.tuckedOffset(DockSide.Right, area, 8, extra))
         assertEquals(1000 - 10, 1000 - CapsuleEdge.tuckedOffset(DockSide.Right, area, 8, extra) - extra)
     }

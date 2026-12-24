@@ -42,7 +42,7 @@ class ModelRouterTest {
             ModelHealthRegistry(), StickyTable(), null,
         )
         val r = ModelRouter(main, pool)
-        // 只要有一个成员支持工具就启用 lightSteps;具体到需要工具的步再按成员过滤
+        // 只要有一个MembersSupportedTools就启用 lightSteps;具体到需要Tools的步再按Members过滤
         assertTrue(r.active)
         assertSame(pool, r.pick(clean(2)))
         assertTrue(r.isLight(pool))
@@ -53,7 +53,7 @@ class ModelRouterTest {
         val r = ModelRouter(main, light)
         assertSame(light, r.pick(clean(2)))
         assertSame(light, r.pick(clean(3)))
-        // 读屏一类不报画面变化,不算没变
+        // Reading the screen一类不报画面变化,不算没变
         assertSame(light, r.pick(clean(4).copy(lastChanged = null)))
     }
 
@@ -61,7 +61,7 @@ class ModelRouterTest {
         val r = ModelRouter(main, light)
         assertSame(main, r.pick(clean(5).copy(lastWasRecovery = true)))
         assertSame(main, r.pick(clean(5).copy(sameAppAsLast = false)))
-        // 不看图的轻量模型收不了截图
+        // 不View image的Light model收不了Screenshot
         assertSame(main, r.pick(clean(5).copy(hasImages = true)))
         val seeing = NamedModel("seeing", vision = true)
         assertSame(seeing, ModelRouter(main, seeing).pick(clean(5).copy(hasImages = true)))
@@ -70,7 +70,7 @@ class ModelRouterTest {
     @Test fun userSteerKeepsThatStepOnMainOnly() {
         val r = ModelRouter(main, light)
         assertSame(main, r.pick(clean(5).copy(userSpoke = true)))
-        // 不算出状况:下一步照常给轻量模型
+        // 不算出状况:Next照常给Light model
         assertSame(light, r.pick(clean(6)))
     }
 
@@ -110,7 +110,7 @@ class ModelRouterTest {
         assertSame(main, ModelRouter(main, null).pick(clean(2)))
     }
 
-    // root 下跑的命令是模型写的,和 phone_system_command 一样只让主模型给
+    // root Down跑的命令是Model写的,和 phone_system_command 一样只让Main model给
     @Test fun rootCommandIsMainOnly() {
         assertTrue(ModelRouter.mainOnly("root_run_command", com.wangzan101.vexia_zovex.core.tool.Verb.RootCommand))
         assertTrue(ModelRouter.mainOnly("phone_system_command", com.wangzan101.vexia_zovex.core.tool.Verb.PhoneCommand))
@@ -122,14 +122,14 @@ class ModelRouterTest {
     }
 }
 
-/** 「在哪」分手机 App 与网站:换到网页、打开网址都算换了地方。 */
+/** 「在哪」分Phone App 与网站:Use到Web", "Open URL都算Use了地方。 */
 class PlaceTrackingTest {
     @Test fun placeOfSeparatesAppsAndSites() {
         fun o(s: String) = kotlinx.serialization.json.Json.parseToJsonElement(s) as kotlinx.serialization.json.JsonObject
-        org.junit.Assert.assertEquals(Place.app("com.x"), placeOf(o("""{"currentApp":"com.x"}""")))
-        org.junit.Assert.assertEquals(Place.site("a.com"), placeOf(o("""{"currentSite":"a.com"}""")))
-        org.junit.Assert.assertEquals(Place.site("a.com"), placeOf(o("""{"ok":true,"screen":{"currentSite":"a.com"}}""")))
-        org.junit.Assert.assertNull(placeOf(o("""{"ok":true}""")))
+        org.junit.Assert.assertEquals(Place.app("com.x"), placeOf(o(" ""{"currentApp":"com.x"}" "")))
+        org.junit.Assert.assertEquals(Place.site("a.com"), placeOf(o(" ""{"currentSite":"a.com"}" "")))
+        org.junit.Assert.assertEquals(Place.site("a.com"), placeOf(o(" ""{"ok":true,"screen":{"currentSite":"a.com"}}" "")))
+        org.junit.Assert.assertNull(placeOf(o(" ""{"ok":true}" "")))
     }
 
     @Test fun navigatingIsASwitch() {

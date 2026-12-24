@@ -43,7 +43,7 @@ class HelperHandoffTest {
             listOf("setsid", "app_process", "/system/bin", "--nice-name=com.example.app:helper", HelperHandoff.HELPER_CLASS, "com.example.app", "10123", "ab,cd"),
             args,
         )
-        // 和经 adbd 起的命令是同一个入口、同样的参数(口令都不进命令行)
+        // 和经 adbd 起的命令是同一个入口", "同样的参数(口令都不进Command line)
         val viaAdbd = HelperHandoff.command("/data/app/base.apk", "com.example.app", 10_123, "ab,cd")
         assertTrue(viaAdbd.contains("${HelperHandoff.HELPER_CLASS} 'com.example.app' 10123 'ab,cd'"))
     }
@@ -63,7 +63,7 @@ class HelperHandoffTest {
         assertEquals(1, written.size)
         val stale = gate.usbNonce()
         assertTrue(written[0].contains(stale))
-        // 解除配对:助手一直不在,也要重写,新脚本里是新口令,旧的不再认
+        // 解除Pairing:助手一直不在,也要重写,NewScript里是New口令,旧的不再认
         gate.clear()
         assertEquals(2, written.size)
         assertFalse(written[1].contains(stale))
@@ -121,7 +121,7 @@ class HelperHandoffTest {
         assertNotEquals(launch, next)
         // 用过就不认了
         assertNull(g.accept(launch))
-        // 换发的口令也只能用一次
+        // Use发的口令也只能用一次
         val after = g.accept(next)
         assertNotNull(after)
         assertNull(g.accept(next))
@@ -132,7 +132,7 @@ class HelperHandoffTest {
         val g = nonces()
         val resume = g.accept(g.issueLaunch())!!
         val launch = g.issueLaunch()
-        // 旧助手先交接:新起的那个口令作废,它会被拒绝并自己退出
+        // 旧助手先交接:New起的那个口令作废,它会Rejected并自己退出
         assertNotNull(g.accept(resume))
         assertNull(g.accept(launch))
 
@@ -146,7 +146,7 @@ class HelperHandoffTest {
     fun resumeNonceSurvivesProcessRestart() {
         val store = MemStore()
         val resume = nonces(store).accept(nonces(store).issueLaunch())
-        // 新进程:新对象读同一份存储
+        // New进程:New对象读同一份存储
         assertNotNull(nonces(store).accept(resume))
     }
 
@@ -178,7 +178,7 @@ class HelperHandoffTest {
 
     @Test
     fun launchNonceFromTheFutureIsNotTrusted() {
-        // 记录的签发时间晚于现在(比如重启后时钟从零开始):当作过期
+        // Records的签发Time晚于Now(比如重启后时钟从零From):当作过期
         val store = MemStore()
         val launch = nonces(store).issueLaunch()
         now -= 1
@@ -221,7 +221,7 @@ class HelperHandoffTest {
         assertNull(HelperHandoff.certPin(null))
     }
 
-    // ---------- 用电脑经 USB 启动 ----------
+    // ---------- 用ComputerVia USB 启动 ----------
 
     private val apk = "/data/app/~~x/com.wangzan101.vexia_zovex-y/base.apk"
     private val scriptPath = "/storage/emulated/0/Android/data/com.wangzan101.vexia_zovex/files/usb-start.sh"
@@ -232,7 +232,7 @@ class HelperHandoffTest {
             "adb tcpip 5555; sleep 3; adb wait-for-device; adb shell sh /sdcard/Android/data/com.wangzan101.vexia_zovex/files/usb-start.sh",
             HelperHandoff.usbCommand(scriptPath),
         )
-        // 别的用户的存储照实际路径写
+        // 别的User的存储照实际路径写
         assertEquals(
             "adb shell sh /storage/emulated/10/Android/data/com.wangzan101.vexia_zovex/files/usb-start.sh",
             HelperHandoff.usbScriptCommand("/storage/emulated/10/Android/data/com.wangzan101.vexia_zovex/files/usb-start.sh"),
@@ -243,7 +243,7 @@ class HelperHandoffTest {
     fun usbScriptStartsTheSameHelperDetachedWithTheNonceOnStdin() {
         val script = HelperHandoff.usbScript(apk, "com.wangzan101.vexia_zovex", 10234, "ab'cd", "f00d", scriptPath)
         assertTrue(script.startsWith("#!/system/bin/sh\n"))
-        // 和无线调试同一个入口、同样的参数;指纹里的单引号转义好;忽略挂断信号、另起会话、放到后台、输出丢掉
+        // 和Wireless debugging同一个入口", "同样的参数;指纹里的单引号转义OK;IgnoreHang up信号", "另起会话", "放到Background", "Output丢掉
         assertTrue(
             script,
             script.contains(
@@ -251,13 +251,13 @@ class HelperHandoffTest {
                     "com.wangzan101.vexia_zovex.shell.HelperMain 'com.wangzan101.vexia_zovex' 10234 'ab'\\''cd' >/dev/null 2>&1 &)",
             ),
         )
-        // 口令只在变量里,经内建 echo 走管道,不进命令行参数
+        // 口令只在变量里,经内建 echo 走管道,不进Command line参数
         assertTrue(script.contains("\nn='f00d'\n"))
         assertEquals(1, script.split("f00d").size - 1)
-        // 只有 shell 身份才起;APK 不在(更新过)就请用户先打开 Vexia Zovex
+        // 只有 shell 身份才起;APK 不在(Update过)就请User先Open Vexia Zovex
         assertTrue(script.contains("if [ \"\$(id -u)\" != \"2000\" ]; then"))
         assertTrue(script.contains("if [ ! -f '$apk' ]; then"))
-        // 等 setsid 生效再返回,并说清结果和怎么确认
+        // 等 setsid Worked再Back,并Speak清结果和怎么确认
         assertTrue(script.contains("\nsleep 2\n"))
         assertTrue(script.contains("if pidof 'com.wangzan101.vexia_zovex:helper' >/dev/null 2>&1; then"))
         assertTrue(script.contains("Vexia Zovex helper starting... Open Vexia Zovex to confirm"))
@@ -271,7 +271,7 @@ class HelperHandoffTest {
         assertTrue(script.contains("On most phones it keeps running after you unplug the cable"))
         assertTrue(script.contains("if phone control stopped after unplugging, plug in and run this command again"))
         assertFalse(script.contains("It keeps running after you unplug the cable."))
-        // 新提示不换启动机制,口令仍只出现一次
+        // NewNotes不Use启动机制,口令仍只出现一次
         assertTrue(script.contains("nohup setsid app_process"))
         assertEquals(1, script.split("f00d").size - 1)
     }
@@ -302,12 +302,12 @@ class HelperHandoffTest {
     fun usbNonceIsReusedWhileFreshAndHandsOffOnce() {
         val g = nonces()
         val usb = g.usbNonce()
-        // 重写脚本时还新:沿用,电脑正在跑的那份不作废
+        // 重写Script时还New:沿用,Computer正在跑的那份不作废
         wall += HandoffNonces.USB_TTL_MS / 2
         assertEquals(usb, g.usbNonce())
         assertTrue(g.matches(usb))
         assertNotNull(g.accept(usb))
-        // 用过就作废;下一份脚本是新口令
+        // 用过就作废;Down一份Script是New口令
         assertNull(g.accept(usb))
         assertNotEquals(usb, g.usbNonce())
     }
@@ -339,11 +339,11 @@ class HelperHandoffTest {
     fun usbNonceSurvivesARebootButNotAnotherHandoff() {
         val store = MemStore()
         val usb = nonces(store).usbNonce()
-        // 重启后开机计时归零,墙上时钟照走:脚本照样能用
+        // 重启后开机计时归零,墙Up时钟照走:Script照样能用
         now = 0
         val g = nonces(store)
         assertTrue(g.matches(usb))
-        // 无线调试那边起的助手先被收下:脚本里的口令作废
+        // Wireless debugging那边起的助手先被收Down:Script里的口令作废
         assertNotNull(g.accept(g.issueLaunch()))
         assertFalse(g.matches(usb))
         assertNull(store.slots.usb)

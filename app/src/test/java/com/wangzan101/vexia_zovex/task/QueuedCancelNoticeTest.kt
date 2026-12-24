@@ -8,7 +8,7 @@ import com.wangzan101.vexia_zovex.core.run.Delivery
 import com.wangzan101.vexia_zovex.core.run.DeliveryState
 import com.wangzan101.vexia_zovex.core.run.Outbox
 import com.wangzan101.vexia_zovex.core.run.RunDeliveryIds
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.settings.KeyCipher
 import com.wangzan101.vexia_zovex.telegram.TelegramChannel
 import com.wangzan101.vexia_zovex.telegram.TelegramStore
@@ -30,9 +30,9 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.util.concurrent.TimeUnit
 
-/** 排队中被取消的渠道任务欠渠道的那一条([queuedCancelDelivery])。 */
+/** Queued被Cancel的渠道任务欠渠道的那一条([queuedCancelDelivery])。 */
 class QueuedCancelNoticeTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
     @get:Rule val tmp = TemporaryFolder()
 
     private lateinit var server: MockWebServer
@@ -69,7 +69,7 @@ class QueuedCancelNoticeTest {
         server.shutdown()
     }
 
-    /** 取下一条请求;等的那条没发时过一会儿就当失败,不一直挂着。 */
+    /** 取Down一条请求;等的那条没发时过一会儿就当Error,不一直挂着。 */
     private fun request(what: String): RecordedRequest =
         checkNotNull(server.takeRequest(10, TimeUnit.SECONDS)) { "no $what request reached Telegram" }
 
@@ -79,39 +79,39 @@ class QueuedCancelNoticeTest {
     fun `a task cancelled while queued owes the channel a stopped result carrying its run key`() {
         val owed = queuedCancelDelivery(ChannelPeer("telegram", "owner", "c1"), "run-7", "c1")
 
-        // 说法与开跑后被停下的一样;编号带任务号,和登记确认解析出的是同一个任务
+        // Speak法与开跑后被Stop的一样;编号带任务号,和登记确认解析出的是同一个任务
         assertEquals(TaskService.resultDelivery("result:run-7", "c1", TaskState.Cancelled, null), owed)
-        assertEquals("任务已停止", owed.title)
-        assertEquals("你停止了这个任务", owed.text)
-        assertEquals(RunDeliveryIds.runKey(Delivery.Notice(RunDeliveryIds.accepted("run-7"), "c1", "")), RunDeliveryIds.runKey(owed))
+        assertEquals("Task stopped", owed.title)
+        assertEquals("You stopped this task", owed.text)
+        assertEquals(RunDeliveryIds.runKey(Delivery.Notice(RunDeliveryIds.accepted("run-7"), "c1", " ")), RunDeliveryIds.runKey(owed))
     }
 
     @Test
     fun `the stopped result deletes that task's own placeholder and leaves the earlier task's alone`() = runBlocking {
-        fun sent(id: Int) = MockResponse().setBody("""{"ok":true,"result":{"message_id":$id,"chat":{"id":777,"type":"private"}}}""")
-        fun deleted() = MockResponse().setBody("""{"ok":true,"result":true}""")
+        fun sent(id: Int) = MockResponse().setBody(" ""{"ok":true,"result":{"message_id":$id,"chat":{"id":777,"type":"private"}}}" "")
+        fun deleted() = MockResponse().setBody(" ""{"ok":true,"result":true}" "")
         val outbox = Outbox()
-        val thinking = "Vexia Zovex 正在思考…"
+        val thinking = "Vexia Zovex Thinking…"
 
-        // 同一对话里两件任务先后登记(排队的那件同样有登记确认),各有一条占位
+        // 同一Conversations里两件任务先后登记(Queue的那件同样有登记确认),各有一条占位
         server.enqueue(sent(101)); server.enqueue(sent(102))
         outbox.deliver(channel, peer, Delivery.Notice(RunDeliveryIds.accepted("run-1"), peer.threadId, thinking))
         outbox.deliver(channel, peer, Delivery.Notice(RunDeliveryIds.accepted("run-2"), peer.threadId, thinking))
         request("first accepted"); request("second accepted")
 
-        // 排在后面的那件开跑前被取消:新发一条「已停止」,再删它自己的占位(102),不是先登记的 101
+        // 排在后面的那件开跑前被Cancel:New发一条「Stopped」,再删它自己的占位(102),不是先登记的 101
         server.enqueue(sent(103)); server.enqueue(deleted())
         assertEquals(DeliveryState.Delivered, outbox.deliver(channel, peer, queuedCancelDelivery(peer, "run-2", peer.threadId)).state)
         val result = request("stopped result")
         assertTrue(result.path!!, result.path!!.endsWith("/sendMessage"))
-        assertEquals("你停止了这个任务", Json.parseToJsonElement(result.body.readUtf8()).jsonObject["text"]!!.jsonPrimitive.content)
+        assertEquals("You stopped this task", Json.parseToJsonElement(result.body.readUtf8()).jsonObject["text"]!!.jsonPrimitive.content)
         val delete = request("placeholder delete")
         assertTrue(delete.path!!, delete.path!!.endsWith("/deleteMessage"))
         assertEquals(102L, delete.messageId())
 
         // 第一件的占位还在:它的结果到了才删
         server.enqueue(sent(104)); server.enqueue(deleted())
-        outbox.deliver(channel, peer, Delivery.Result(RunDeliveryIds.result("run-1"), peer.threadId, "办好了"))
+        outbox.deliver(channel, peer, Delivery.Result(RunDeliveryIds.result("run-1"), peer.threadId, "Done"))
         request("first task's result")
         assertEquals(101L, request("first task's placeholder delete").messageId())
     }

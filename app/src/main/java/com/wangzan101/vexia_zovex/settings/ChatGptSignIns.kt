@@ -10,26 +10,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** 最近一次登录失败,只给诊断信息用:时间、原因的类别、服务端的错误代码、一小段说明(已脱敏)。 */
+/** Recent一次Sign inError,只给Diagnostics用:Time", "原因的类别", "Server端的错误代码", "一Small段Speak明(已脱敏)。 */
 data class ChatGptSignInFailureRecord(val atMs: Long, val kind: String, val code: String?, val detail: String)
 
-/** 这次登录是哪一家。前台服务和界面重建时靠它认,避免把别家的登录显示成 ChatGPT。 */
+/** 这次Sign in是哪一家。前台Server和界面重建时靠它认,避免把别家的Sign inShow成 ChatGPT。 */
 enum class SignInTarget { None, ChatGpt, Xai, OpenRouter }
 
-/** 设备码登录给用户看的用户码、验证页和到什么时候失效。设备码本身不在这里。 */
+/** Device码Sign in给User看的User码", "Verify页和到什么时候失效。Device码本身不在这里。 */
 data class DevicePrompt(val userCode: String, val openUrl: String, val expiresAtMs: Long = 0)
 
 /**
- * 一次账号登录(xAI、OpenRouter)的结果:成功是存下的服务商 id,失败是给用户看的原因。
- * 放在 [ChatGptSignIns] 里而不是界面状态里:登录期间界面可能重建,结果要交给当时在的那一个界面。
+ * 一次AccountSign in(xAI", "OpenRouter)的结果:OK是存Down的Providers id,Error是给User看的原因。
+ * 放在 [ChatGptSignIns] 里而不是界面Status里:Sign in期间界面可能重建,结果要交给当时在的那一个界面。
  */
 data class AccountOutcome(val target: SignInTarget, val providerId: String? = null, val failure: String? = null)
 
 /**
- * 用账号登录(ChatGPT、xAI、OpenRouter)在进程里的那一份。登录要等用户在外部浏览器里输密码、过两步验证,期间 Vexia Zovex 在后台:
- * 跑在 App 的作用域 [scope] 里(界面重建、退到后台都不断),开始时调 [keepAlive] 撑住进程(前台服务,
- * 免得进程被冻住、本机回调没人接);它起不来只记一句,登录照常。前台服务看着 [running],变回假就自己停,
- * 所以成功、失败、取消、超时都会停。同一时刻只有一次登录;[cancel] 放弃(通知上的「取消」也走这里)。
+ * Sign in with an account(ChatGPT", "xAI", "OpenRouter)在进程里的那一份。Sign in要等User在外部Browser里输Password", "过两步Verify,期间 Vexia Zovex 在Background:
+ * 跑在 App 的作用域 [scope] 里(界面重建", "退到Background都不断),From时调 [keepAlive] 撑住进程(前台Server,
+ * 免得进程被冻住", "本机回调没人接);它起不来只记一句,Sign in照常。前台Server看着 [running],变回假就自己停,
+ * 所以OK", "Error", "Cancel", "超时都会停。同一时刻只有一次Sign in;[cancel] Discard(NotificationsUp的「Cancel」也走这里)。
  */
 class ChatGptSignIns(
     private val scope: CoroutineScope,
@@ -42,19 +42,19 @@ class ChatGptSignIns(
 
     private var job: Job? = null
 
-    /** 最近一次失败(见 [recordFailure]);只在内存里。 */
+    /** Recent一次Error(见 [recordFailure]);只在内存里。 */
     @Volatile var lastFailure: ChatGptSignInFailureRecord? = null
         private set
 
-    /** 别的账号登录(xAI、OpenRouter)最近一次登录失败;说明同样已脱敏。 */
+    /** 别的AccountSign in(xAI", "OpenRouter)Recent一次Sign inError;Speak明同样已脱敏。 */
     @Volatile var lastAccountFailure: ChatGptSignInFailureRecord? = null
         private set
 
-    /** 正在进行的是哪一家;没有在登录时是 [SignInTarget.None]。 */
+    /** 正在进行的是哪一家;None在Sign in时是 [SignInTarget.None]。 */
     @Volatile var target: SignInTarget = SignInTarget.None
         private set
 
-    /** 前台通知上的文字;空则用 ChatGPT 的那两句。 */
+    /** 前台NotificationsUp的Text;空则用 ChatGPT 的那两句。 */
     @Volatile var noticeTitle: String? = null
         private set
 
@@ -62,7 +62,7 @@ class ChatGptSignIns(
         private set
 
     private val _device = MutableStateFlow<DevicePrompt?>(null)
-    /** 设备码登录正在显示的用户码;登录结束就清掉。界面重建后靠它接着显示。 */
+    /** Device码Sign in正在Show的User码;Sign inUntil就清掉。界面重建后靠它接着Show。 */
     val device: StateFlow<DevicePrompt?> = _device.asStateFlow()
     val devicePrompt: DevicePrompt? get() = _device.value
 
@@ -71,7 +71,7 @@ class ChatGptSignIns(
     }
 
     private val _outcome = MutableStateFlow<AccountOutcome?>(null)
-    /** 最近一次账号登录的结果,界面拿去显示后 [consumeOutcome]。 */
+    /** Recent一次AccountSign in的结果,界面拿去Show后 [consumeOutcome]。 */
     val outcome: StateFlow<AccountOutcome?> = _outcome.asStateFlow()
 
     fun finishAccount(o: AccountOutcome) {
@@ -82,7 +82,7 @@ class ChatGptSignIns(
         _outcome.compareAndSet(o, null)
     }
 
-    /** 开始一次登录,跑 [block];已有一次在跑时不开,返回假。 */
+    /** From一次Sign in,跑 [block];已有一次在跑时不开,Back假。 */
     fun start(
         target: SignInTarget = SignInTarget.ChatGpt,
         noticeTitle: String? = null,
@@ -97,7 +97,7 @@ class ChatGptSignIns(
         _outcome.value = null
         _running.value = true
         runCatching(keepAlive).onFailure { log("sign-in keep-alive could not start", it) }
-        // App 的作用域没有异常处理:漏出来的异常只记下,不让进程崩
+        // App 的作用域None异常处理:漏出来的异常只Remember,不让进程崩
         val j = scope.launch {
             try {
                 block()
@@ -132,7 +132,7 @@ class ChatGptSignIns(
         lastFailure = ChatGptSignInFailureRecord(now(), e.reason.name, e.code, detail)
     }
 
-    /** 订阅账号登录失败。只记下类别和错误代码,说明再过一遍脱敏。 */
+    /** 订阅AccountSign inError。只Remember类别和错误代码,Speak明再过一遍脱敏。 */
     fun recordAccountFailure(provider: String, reason: String, code: String?) {
         val detail = Diagnostics.sanitize(listOfNotNull(reason, code).joinToString(": ")).take(MAX_DETAIL)
         lastAccountFailure = ChatGptSignInFailureRecord(now(), provider, code, detail)

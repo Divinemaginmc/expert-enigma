@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.ui
 
 import org.junit.Rule
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.i18n.ResFileTexts
 import com.wangzan101.vexia_zovex.i18n.UiText
 import com.wangzan101.vexia_zovex.core.model.usage.UsageCounts
@@ -19,7 +19,7 @@ import java.time.ZoneOffset
 import com.wangzan101.vexia_zovex.settings.ui.UsageCopy
 
 class UsageCopyTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     private val today = LocalDate.of(2026, 10, 27)
 
@@ -33,7 +33,7 @@ class UsageCopyTest {
             UsageRow(h, UsageKey("p3", "d", UsagePurpose.Main), UsageCounts(input = 40, calls = 1)),
             UsageRow(h, UsageKey("p4", "e", UsagePurpose.Main), UsageCounts(input = 1, calls = 1)),
         ),
-        mapOf("p2" to "旧服务商"),
+        mapOf("p2" to "旧Providers"),
     )
     private val report = UsageQuery.report(snap, UsageRange.LastDays(7), now, ZoneOffset.UTC, linkedMapOf("p1" to "甲", "p3" to "丙", "p4" to "丁"))
 
@@ -55,7 +55,7 @@ class UsageCopyTest {
     }
 
     @Test fun colorsFollowTheFixedOrderAndFoldBeyondThree() {
-        // 连着的按连接先后:甲 0、丙 1、丁 2,删掉的排在后面
+        // 连着的按Connection先后:甲 0", "丙 1", "丁 2,删掉的排在后面
         assertEquals(mapOf("p1" to 0, "p3" to 1, "p4" to 2, "p2" to null), report.providers.associate { it.id to UsageCopy.colorSlot(it) })
     }
 
@@ -86,13 +86,13 @@ class UsageCopyTest {
         assertEquals("123 万", UsageCopy.tokens(1_234_567))
         assertEquals("1235 万", UsageCopy.tokens(12_345_678))
         assertEquals("10 万", UsageCopy.tokens(99_999))
-        assertEquals("进位到一亿时改写成亿", "1 亿", UsageCopy.tokens(99_999_999))
+        assertEquals("进位到一亿时Change写成亿", "1 亿", UsageCopy.tokens(99_999_999))
         assertEquals("1.5 亿", UsageCopy.tokens(150_000_000))
         assertEquals("12.3 亿", UsageCopy.tokens(1_234_567_890))
     }
 
     @Test fun traditionalTokensUseTraditionalUnits() {
-        UiText.source = ResFileTexts.traditional
+        UiText.source = ResFileTexts.english
         assertEquals("1.23 萬", UsageCopy.tokens(12_345))
         assertEquals("1.5 億", UsageCopy.tokens(150_000_000))
     }

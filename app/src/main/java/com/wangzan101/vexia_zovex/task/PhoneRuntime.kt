@@ -45,13 +45,13 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** 已接上的手机侧:shell、无障碍、虚拟屏、静音。 */
+/** AddedUp的Phone侧:shell", "None障碍", "Virtual display", "Mute。 */
 internal class PhoneSide(
     val shell: IVexiaZovexShell, val a11y: ScreenAccessibility, val screen: AndroidScreen,
     val display: LazyAgentDisplay, val audio: AppMuter,
 )
 
-/** 小窗输入和控制权切换共用同一把锁。切换前用最近送达的触点取消未结束的手势。 */
+/** Small窗Input和控制权切Use共用同一把锁。切Use前用Recent送达的触点Cancel未Until的手势。 */
 internal class PipInputImpl(
     private val shell: IVexiaZovexShell,
     private val display: AgentDisplay,
@@ -75,7 +75,7 @@ internal class PipInputImpl(
         )
     }
 
-    // 只在 ManualControl 的输入锁内读取和修改。
+    // 只在 ManualControl 的Input锁内Read和修Change。
     private var activeTouch: Touch? = null
 
     override val controlState: StateFlow<ManualControl.State> get() = manualControl.state
@@ -133,7 +133,7 @@ internal class PipInputImpl(
         }
     }
 
-    /** 调用方持有输入锁，包括交还、改尺寸和关闭屏幕。 */
+    /** Calls方持有Input锁，Package括Hand back", "Change尺寸和Turn off屏幕。 */
     suspend fun cancelActiveTouch() {
         val touch = activeTouch ?: return
         activeTouch = null
@@ -200,7 +200,7 @@ internal class PipInputImpl(
 }
 
 /**
- * 手机侧运行时:浮层声音、静音规则、目标 App 监视、浏览器页触摸暂停、以及若干手机侧小助手。
+ * Phone侧运行时:浮层Sound", "Mute规则", "目标 App 监视", "Browser页触摸Pause", "以及若干Phone侧Small助手。
  * 原 TaskRun 里的对应函数整体搬到这里;需要读/写的 TaskRun 瞬时字段经 lambda 注入。
  */
 internal class PhoneRuntime(
@@ -218,7 +218,7 @@ internal class PhoneRuntime(
     private val setMuteFailedFor: (String?) -> Unit,
     private val workspaceKey: () -> WorkspaceKey = { WorkspaceKey.Conversation(conversationId) },
 ) {
-    /** 浮层上的声音开关:此刻有声的([pipSoundOn])按一次静上,真静着的按一次恢复(重复点击重试真实动作);没有手机侧或目标 App 时不动。 */
+    /** 浮层Up的Sound开关:此刻有声的([pipSoundOn])按一次静Up,真静着的按一次Restore(重复TapRetry真实动作);NonePhone侧or目标 App 时不动。 */
     fun togglePipSound() {
         scope.launch(Dispatchers.IO) {
             val soundOn = pipSoundOn()
@@ -242,8 +242,8 @@ internal class PhoneRuntime(
     }
 
     /**
-     * 小窗当前目标此刻有声:接管中看交出去的包,否则看虚拟屏目标;键的取法与 unmute/muteAgain 一致。
-     * 只有真静着的([AppMuter.silenced]:静上了、核对下来没在出声)才算没声;用户恢复过的、没静成的、静了还在出声的都算有声。
+     * Small窗Current目标此刻有声:接管Medium看交出去的Package,否则看Virtual display目标;键的取法与 unmute/muteAgain 一致。
+     * 只有真静着的([AppMuter.silenced]:静Up了", "核对Down来没在出声)才算没声;UserRestore过的", "没静成的", "静了还在出声的都算有声。
      */
     fun pipSoundOn(): Boolean {
         val p = phone() ?: return false
@@ -266,14 +266,14 @@ internal class PhoneRuntime(
             }
         } ?: return@withContext null
         val mime = MimeTypeMap.getSingleton()
-            .getMimeTypeFromExtension(trimmed.substringAfterLast('.', "").lowercase())
+            .getMimeTypeFromExtension(trimmed.substringAfterLast('.', " ").lowercase())
             ?.takeIf { it.startsWith("audio/") } ?: "audio/wav"
         AudioShareExporter(service).save(bytes, mime, trimmed.substringAfterLast('/'))
     }
 
     /**
-     * 这次任务的静音规则(见 [AppMuter]):Vexia Zovex 自己不静;没有桌面入口的系统包不静(系统界面、选择框一类);
-     * 用户在主屏上看得见的不静;没静成的记下,任务进度上提示可能出声。
+     * 这次任务的Mute规则(见 [AppMuter]):Vexia Zovex 自己不静;None桌面入口的系统Package不静(系统界面", "Choose框一类);
+     * User在主屏Up看得见的不静;没静成的Remember,Task progressUpNotes可能出声。
      */
     fun appMuter(shell: IVexiaZovexShell, audio: AudioMute): AppMuter {
         val pm = service.packageManager
@@ -293,12 +293,12 @@ internal class PhoneRuntime(
         )
     }
 
-    /** 任务所属的用户 → 静音按哪一份:本来那份(或读不到)为 null,另一份用户里的为那个用户编号。 */
+    /** 任务所属的User → Mute按哪一份:本来那份(or读不到)为 null,另一份User里的为那个User编号。 */
     fun copyUser(userId: Int): Int? = userId.takeIf { it >= 0 && it != AppCopyReader.myUser }
 
     /**
-     * 系统在用户主屏上问打开哪一个(见 [AndroidScreen.userPick]):停在这里,胶囊上请用户在屏幕上选一下,选好自动接着做;
-     * 选出来的 App 要用户亲手处理的,留在主屏,请用户处理好了点继续。不在等时直接返回。
+     * 系统在User主屏Up问Open哪一个(见 [AndroidScreen.userPick]):停在这里,胶囊Up请User在屏幕Up选一Down,选OKAutomatic接着做;
+     * 选出来的 App 要User亲手处理的,留在主屏,请UserDone点Resume。不在等时直接Back。
      */
     suspend fun awaitUserPick(screen: AndroidScreen, gate: TaskGate, setWaiting: (TaskState?) -> Unit) {
         val pick = screen.userPick.value ?: return
@@ -309,14 +309,14 @@ internal class PhoneRuntime(
     }
 
     /**
-     * 目标 App 换了就静音(启动前多半已静上,这里补上没静成的),并盯着它有没有被用户挪到主屏。
+     * 目标 App Use了就Mute(启动前多半已静Up,这里补Up没静成的),并盯着它有None被User挪到主屏。
      */
     fun watchTarget(p: PhoneSide, states: DeviceStateWatcher) {
         val side = sideScope() ?: return
         side.launch(Dispatchers.IO) {
             p.screen.foregroundApps().collect { t ->
                 if (handoverRef()?.handedOver == true) return@collect
-                // 用户在主屏上点通知、图标打开的 App 落到了 Vexia Zovex 屏上(焦点在这块屏时系统往这儿开):挪回用户主屏,任务不被顶掉
+                // User在主屏Up点Notifications", "图标Open的 App 落到了 Vexia Zovex 屏Up(焦点在这块屏时系统往这儿开):挪回User主屏,任务不被顶掉
                 if (p.screen.openedByUser(t) && p.screen.sendToMain(t)) {
                     Log.i(TAG, "user-opened ${t.packageName} moved off Vexia Zovex's display")
                     return@collect
@@ -325,7 +325,7 @@ internal class PhoneRuntime(
                 delay(FOREGROUND_GAP_MS)
             }
         }
-        // 已静的 App 跑到用户主屏上看得见(自己打开、挪过去、点通知):窗口一变就把声音还回去,不管任务在干活还是停着
+        // 已静的 App 跑到User主屏Up看得见(自己Open", "挪过去", "点Notifications):窗口一变就把Sound还回去,不管任务Working还是停着
         side.launch(Dispatchers.IO) {
             p.a11y.windowChanges().conflate().collect {
                 p.audio.releaseShownOnMain()
@@ -338,7 +338,7 @@ internal class PhoneRuntime(
                 state._pipSoundOn.value = pipSoundOn()
             }
         }
-        // 静上的是不是真没声:系统报告还在出声的照实提示、走第二条路,小窗跟着改(见 AppMuter.check)
+        // 静Up的是不是真没声:系统Report还在出声的照实Notes", "走第二条路,Small窗跟着Change(见 AppMuter.check)
         side.launch(Dispatchers.IO) {
             while (true) {
                 delay(PLAYBACK_CHECK_MS)
@@ -363,8 +363,8 @@ internal class PhoneRuntime(
     }
 
     /**
-     * 用户在浏览器页上亲手摸了借给这个任务的页面:正在干活时马上显示暂停,下一个会改动屏幕的工具之前停下,
-     * 用户点「继续」再接着做(见 [TaskGate.onUserOnPage])。等用户回答、接管中等别的状态不动。主线程。
+     * User在Browser页Up亲手摸了借给这个任务的页面:正Working时马UpShowPause,Next match会Change动屏幕的Tools之前Stop,
+     * User点「Resume」再接着做(见 [TaskGate.onUserOnPage])。等UserAnswer", "接管Medium等别的Status不动。主线程。
      */
     fun userOnPage() {
         if (state._state.value !is TaskState.Running) return
@@ -373,14 +373,14 @@ internal class PhoneRuntime(
         publish(state._state.value)
     }
 
-    /** 主屏上该包最上面那个窗口的标题;窗口按从上到下排列。 */
+    /** 主屏Up该Package最Up面那个窗口的Title;窗口按从Up到Down排列。 */
     fun mainWindowTitle(a11y: ScreenAccessibility, packageName: String): String? = runCatching {
         a11y.windowsOn(Display.DEFAULT_DISPLAY).firstNotNullOfOrNull { w ->
             w.title?.toString()?.takeIf { it.isNotBlank() && w.root?.packageName?.toString() == packageName }
         }
     }.getOrNull()
 
-    /** 沙箱这一步的说明写到任务卡片上(当前这一步的 note)。 */
+    /** Sandbox这一步的Speak明写到任务卡片Up(Current这一步的 note)。 */
     fun sandboxNote(text: String) {
         val s = state._state.value as? TaskState.Running ?: return
         publish(s.copy(note = text))
@@ -389,8 +389,8 @@ internal class PhoneRuntime(
     fun sandboxOnline() = (sandbox().status() as? SandboxStatus.Ready)?.network == true
 
     /**
-     * 等另一个任务放开 [app] 的这段时间:对外的进展写「等另一个任务用完 [app]」,仍是 Running,不是暂停、也不要你处理;
-     * 等完(放开了、等不到、被停掉)把等之前那一句放回去。等之前不在干活(比如已经停下来要你处理)就不改。
+     * 等另一个任务放开 [app] 的这段Time:对外的进展写「等另一个任务用完 [app]」,仍是 Running,不是Pause", "也不Needs you;
+     * 等完(放开了", "等不到", "被停掉)把等之前那一句放回去。等之前不Working(比如已经Stop来Needs you)就不Change。
      */
     suspend fun <T> waitingForApp(app: String, wait: suspend () -> T): T {
         val before = state._state.value as? TaskState.Running ?: return wait()
@@ -410,11 +410,11 @@ internal class PhoneRuntime(
 
     private companion object {
         const val TAG = "VexiaZovexTask"
-        /** Vexia Zovex 屏上的前台 App 两次重读之间至少隔这么久。 */
+        /** Vexia Zovex 屏Up的前台 App 两次重读之间至少隔这么久。 */
         const val FOREGROUND_GAP_MS = 300L
-        /** 窗口变化后查一次主屏上有没有已静的 App,两次之间至少隔这么久。 */
+        /** 窗口变化后查一次主屏Up有None已静的 App,两次之间至少隔这么久。 */
         const val MAIN_CHECK_GAP_MS = 500L
-        /** 核对静上的 App 是否真没声的间隔;连着两次在出声才算数。 */
+        /** 核对静Up的 App 是否真没声的Interval;连着两次在出声才算数。 */
         const val PLAYBACK_CHECK_MS = 3_000L
     }
 }

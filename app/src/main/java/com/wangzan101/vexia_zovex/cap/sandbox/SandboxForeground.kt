@@ -20,8 +20,8 @@ import kotlinx.coroutines.launch
 import com.wangzan101.vexia_zovex.sandbox.SandboxService
 
 /**
- * 运行环境准备期间的前台服务(类型 dataSync,安卓要求长时间后台工作有前台服务)。
- * 只显示一条低优先级的「Vexia Zovex 正在准备」,准备完就撤掉;不发结果通知。准备本身在 [RuntimePreparer] 里。
+ * Runtime准备期间的前台Server(类型 dataSync,安卓要求长TimeBackground工作有前台Server)。
+ * 只Show一条Low优先级的「Vexia Zovex Preparing」,准备完就撤掉;不发结果Notifications。准备本身在 [RuntimePreparer] 里。
  */
 open class SandboxForeground : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -36,7 +36,7 @@ open class SandboxForeground : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // startForegroundService 之后必须尽快进入前台
+        // startForegroundService 之后必须尽Fast进入前台
         startForeground(ID, notification(null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         if (watcher?.isActive == true) return START_NOT_STICKY
         watcher = scope.launch {
@@ -71,7 +71,7 @@ open class SandboxForeground : Service() {
         private const val CHANNEL = "runtime_prepare"
         private const val ID = 20
 
-        /** 进入前台、等 [RuntimePreparer] 当前的准备结束。只由 [RuntimePreparer] 调用。 */
+        /** 进入前台", "等 [RuntimePreparer] Current的准备Until。只由 [RuntimePreparer] Calls。 */
         internal fun start(context: Context) {
             context.startForegroundService(Intent(context, SandboxService::class.java))
         }

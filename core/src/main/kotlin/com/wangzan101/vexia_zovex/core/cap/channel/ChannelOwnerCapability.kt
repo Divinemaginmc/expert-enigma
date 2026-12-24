@@ -17,28 +17,28 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * 把任务结果投递到机主绑定的消息渠道(微信、Telegram、Discord、Slack)的出口;
- * 绑定校验、去重与真实发送都在 app 一侧,core 只认这个接口。
+ * 把Task results投递到机主绑定的Messaging channels(WeChat", "Telegram", "Discord", "Slack)的出口;
+ * 绑定校验", "去重与真实Send都在 app 一侧,core 只认这个API type。
  */
 interface ChannelOwnerPort {
-    /** 机主已绑定、现在能收消息的渠道 id;第一个是不指定渠道时的默认目标。 */
+    /** 机主已绑定", "Now能收Messages的渠道 id;第一个是不指定渠道时的Default目标。 */
     fun channels(): List<String>
 
-    /** [channel] 为空时发到默认渠道;指定了没绑定的渠道照实回报不可用。 */
+    /** [channel] 为空时发到Default渠道;指定了没绑定的渠道照实回报Unavailable。 */
     suspend fun send(text: String, channel: String? = null): ChannelOwnerResult
 }
 
 /**
- * 一次推送的结局。[Uncertain] 是「交给渠道了但没拿到确证」,与失败一样如实告诉模型,都不许自动重发;
- * [message] 是给模型看的实话(失败原因、不可用缘由),原样进结果。
+ * 一次推送的结局。[Uncertain] 是「交给渠道了但没拿到确证」,与Error一样如实告诉Model,都不许AutomaticResend;
+ * [message] 是给Model看的实话(Error原因", "Unavailable缘由),原样进结果。
  */
 data class ChannelOwnerResult(val status: Status, val message: String? = null) {
     enum class Status { Delivered, Uncertain, Failed, Unavailable }
 }
 
 /**
- * 机主渠道推送能力:机主绑了渠道、app 一侧有投递出口时给模型 channel_send_owner;发不发由模型按用户的话决定。
- * 端口为空时不出工具、不出段落(装配层据此决定装不装,见 TaskTools 里包它的匿名 Provider)。
+ * 机主渠道推送Capabilities:机主绑了渠道", "app 一侧有投递出口时给Model channel_send_owner;发不发由Model按User的话决定。
+ * Port为空时不出Tools", "不出段落(装配层据此决定装不装,见 TaskTools 里Package它的匿名 Provider)。
  */
 internal class ChannelOwnerCapability(private val port: ChannelOwnerPort?) : Capability {
     override val id: String = CHANNEL_OWNER
@@ -63,11 +63,11 @@ internal class ChannelOwnerCapability(private val port: ChannelOwnerPort?) : Cap
     companion object {
         const val CHANNEL_OWNER = "channel_owner"
         const val SEND_OWNER = "channel_send_owner"
-        /** 一次推送正文的上限(字)。各渠道的单条长度由渠道自己切分。 */
+        /** 一次推送正文的Up限(字)。各渠道的单条长度由渠道自己切分。 */
         const val TEXT_MAX = 4000
         val KEY = CapabilityKey<ChannelOwnerPort>(CHANNEL_OWNER)
 
-        /** 行为守则:工具被供给时随系统提示词给出。 */
+        /** 行为守则:Tools被供给时随系统Notes词给出。 */
         private const val SECTION_HEAD = "Owner channel push: the owner's messaging chat (WeChat, Telegram, Discord or Slack) can receive this task's result. " +
             "Use it only when the user asked to get the result or be told there, in any wording or turn. "
         private const val SECTION_TAIL =
@@ -79,7 +79,7 @@ internal class ChannelOwnerCapability(private val port: ChannelOwnerPort?) : Cap
     }
 }
 
-/** 这一能力的全部工具;无状态,端口在任务开局经 [ChannelOwnerCapability.KEY] 进工具上下文。 */
+/** 这一Capabilities的AllTools;NoneStatus,Port在任务开局经 [ChannelOwnerCapability.KEY] 进ToolsContext。 */
 internal val channelOwnerAgentTools: List<AgentTool> = listOf(ChannelSendOwner())
 
 private class ChannelSendOwner : AgentTool {
@@ -98,7 +98,7 @@ private class ChannelSendOwner : AgentTool {
         listOf("text"),
     )
 
-    /** 能力没进装配(没有出口)时工具不在,双重确认。 */
+    /** Capabilities没进装配(None出口)时Tools不在,双重确认。 */
     override fun available(ctx: ToolContext) = ctx[ChannelOwnerCapability.KEY] != null
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {

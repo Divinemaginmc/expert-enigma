@@ -27,7 +27,7 @@ import com.wangzan101.vexia_zovex.voice.SpeechOptions
 import com.wangzan101.vexia_zovex.voice.model.VoiceModelRef
 import com.wangzan101.vexia_zovex.chat.ui.Exchange
 
-/** 模型页(用途、选择页、服务商详情、全部模型)的文字(纯函数,便于测试)。三个用途的说法全 App 只在这里。 */
+/** Model页(Roles", "Choose页", "ProvidersDetails", "AllModel)的Text(纯函数,便于Test)。三个Roles的Speak法全 App 只在这里。 */
 object ModelsCopy {
     val TITLE: String get() = tr(R.string.settings_model)
     val LEAD: String get() = tr(R.string.models_lead)
@@ -58,7 +58,7 @@ object ModelsCopy {
     val LIST_FAILED: String get() = tr(R.string.models_list_failed)
     val KIND: String get() = tr(R.string.model_kind)
     val BASE_URL: String get() = tr(R.string.models_url)
-    const val API_KEY = "API Key"
+    const val API_KEY = "API key"
     val CHANGE: String get() = tr(R.string.models_change)
     val CHANGE_KEY: String get() = tr(R.string.models_change_key)
     val SAVE: String get() = tr(R.string.save)
@@ -70,7 +70,7 @@ object ModelsCopy {
     val RETEST: String get() = tr(R.string.models_retest)
     val SEES_IMAGES: String get() = tr(R.string.models_sees_images)
 
-    // ---------- 模型组 ----------
+    // ---------- Model groups ----------
 
     val GROUPS: String get() = tr(R.string.models_groups)
     val NEW_GROUP: String get() = tr(R.string.models_group_new)
@@ -106,7 +106,7 @@ object ModelsCopy {
 
     fun groupRoles(roles: RoleChoices, groupId: String): String {
         val used = ModelRole.entries.filter { roles.resolveGroup(it) == groupId }.map { roleLabel(it) }
-        return if (used.isEmpty()) "" else tr(R.string.models_group_used_by, used.joinToString(tr(R.string.list_sep)))
+        return if (used.isEmpty()) " " else tr(R.string.models_group_used_by, used.joinToString(tr(R.string.list_sep)))
     }
 
     fun strategyTitle(s: GroupStrategy): String = tr(when (s) {
@@ -123,7 +123,7 @@ object ModelsCopy {
         GroupStrategy.CostFirst -> R.string.models_group_strategy_cost_note
     })
 
-    /** 「能看图」开关下的说明:用户说过的、用作看图的、列表写明的、没写未确认的。 */
+    /** 「Can see images」开关Down的Speak明:UserSpeak过的", "用作View image的", "列表写明的", "没写未确认的。 */
     fun seesNote(o: ModelOption, usedForVision: Boolean): String = tr(when {
         o.visionByUser != null -> R.string.models_sees_note_user
         usedForVision -> R.string.models_sees_note_vision
@@ -152,8 +152,8 @@ object ModelsCopy {
     val CHATGPT_REVOKE_UNCONFIRMED: String get() = tr(R.string.chatgpt_revoke_unconfirmed)
 
     /**
-     * 用 ChatGPT 登录没成的原因(界面和回调网页共用)。说得出具体原因的照说;只有服务端说了套餐、权限,
-     * 或授予的权限里没有套餐那一项时才提 Plus、Pro;别的被拒带上错误代码 [code](不是机密)。
+     * Sign in with ChatGPT没成的原因(界面和回调Web共用)。Speak得出具体原因的照Speak;只有Server端Speak了套餐", "Permissions,
+     * or授予的Permissions里None套餐那一项时才提 Plus", "Pro;别的被拒带Up错误代码 [code](不是机密)。
      */
     fun chatGptFailure(reason: SignInFailure, code: String? = null): String = when (reason) {
         SignInFailure.Denied -> tr(R.string.chatgpt_fail_denied)
@@ -170,8 +170,8 @@ object ModelsCopy {
     }
 
     /**
-     * 列模型没成的原因。[ListFailure] 自带的文字只有中文,这里按失败类型取当前界面语言的资源;地址不合法、Key 的字符、
-     * 代理的两种失败和已有的说法是同一件事,直接复用。带细节时仍是「原因(细节)」,细节(服务端或系统的原话)不翻译。
+     * 列Model没成的原因。[ListFailure] 自带的Text只有Chinese,这里按Error类型取Current界面Language的资源;Address不合法", "Key 的字符", "
+     * 代理的两种Error和已有的Speak法是同一件事,直接复用。带细节时仍是「原因(细节)」,细节(Server端or系统的原话)不翻译。
      */
     fun listFailure(r: ModelListResult.Failed): String {
         val reason = when (r.reason) {
@@ -191,16 +191,16 @@ object ModelsCopy {
         return if (r.detail.isEmpty()) reason else "$reason(${r.detail})"
     }
 
-    // ---------- 用账号登录(xAI、OpenRouter;ChatGPT 的在上面) ----------
+    // ---------- Sign in with an account(xAI", "OpenRouter;ChatGPT 的在Up面) ----------
 
     val SIGN_IN_RUNNING: String get() = tr(R.string.signin_running)
     val SIGN_IN_USE_KEY: String get() = tr(R.string.signin_use_key)
     val SIGN_IN_BUSY: String get() = tr(R.string.signin_busy)
 
     /**
-     * 界面上服务商的名字,各处都用这一个:授权来的 OpenRouter 加一句来历,和用户自己填 Key 的那一家分得开;
-     * 起了备注(见 [Provider.nickname])写成「名字(备注)」;没起备注的 Cloudflare 用账号编号的头尾区分。
-     * 括号怎么写由各语言的 provider_name_with_note 决定。
+     * 界面UpProviders的Name,各处都用这一个:Grant来的 OpenRouter 加一句来历,和User自己填 Key 的那一家分得开;
+     * 起了备注(见 [Provider.nickname])写成「Name(备注)」;没起备注的 Cloudflare 用Account编号的头尾区分。
+     * 括号怎么写由各Language的 provider_name_with_note 决定。
      */
     fun providerName(p: Provider): String {
         val base = if (p.signIn == ProviderStore.OPENROUTER_SIGN_IN) tr(R.string.signin_openrouter_name, p.name) else p.name
@@ -223,12 +223,12 @@ object ModelsCopy {
     val SET_MAIN: String get() = tr(R.string.signin_set_main)
     val SET_MAIN_NOTE: String get() = tr(R.string.signin_set_main_note)
     val SIGN_OUT_NOTE: String get() = tr(R.string.signin_sign_out_note)
-    /** xAI 的账号页。 */
+    /** xAI 的Account页。 */
     const val ACCOUNT_MANAGE_URL = "https://accounts.x.ai"
 
     fun codeValid(minutes: Int) = tr(R.string.signin_xai_code_valid, minutes)
 
-    /** 「用账号登录」一组里每家下面那一行小字。 */
+    /** 「Sign in with an account」一组里每家Down面那一行Small字。 */
     fun signInRowLine(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> tr(R.string.signin_row_chatgpt)
         SignInKind.Xai -> tr(R.string.signin_row_xai)
@@ -247,10 +247,10 @@ object ModelsCopy {
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_body)
     }
 
-    /** 登录前要先说清的风险(黄底);没有为 null。 */
+    /** Sign in前要先Speak清的风险(黄底);None为 null。 */
     fun signInRisk(kind: SignInKind): String? = if (kind == SignInKind.Xai) tr(R.string.signin_xai_risk) else null
 
-    /** 登录前的补充说明(灰底);没有为 null。 */
+    /** Sign in前的补充Speak明(灰底);None为 null。 */
     fun signInInfo(kind: SignInKind): String? = when (kind) {
         SignInKind.ChatGpt -> null
         SignInKind.Xai -> tr(R.string.signin_stored_note)
@@ -274,7 +274,7 @@ object ModelsCopy {
         else -> tr(R.string.account_manage_xai)
     }
 
-    /** 账号登录详情下面的说明:在用什么、退出后怎样。 */
+    /** AccountSign inDetailsDown面的Speak明:In use什么", "退出后怎样。 */
     fun accountNote(kind: SignInKind, signedIn: Boolean) = when (kind) {
         SignInKind.OpenRouter -> tr(if (signedIn) R.string.signin_openrouter_signed_in_note else R.string.signin_openrouter_signed_out_note)
         else -> tr(if (signedIn) R.string.account_signed_in_note_xai else R.string.account_signed_out_note)
@@ -290,10 +290,10 @@ object ModelsCopy {
         AccountSignInFailure.BadIssuer -> tr(R.string.account_fail_issuer)
     }
 
-    /** 用途卡上的一行:[title] 是模型名([isModel])、「用主模型」「不用」或「未设置」([unset]),[subtitle] 是补充说明。 */
+    /** Roles卡Up的一行:[title] 是Model name([isModel])", "「Use main model」「None」or「Not set」([unset]),[subtitle] 是补充Speak明。 */
     data class RoleLine(
         val title: String, val subtitle: String, val isModel: Boolean = false, val unset: Boolean = false,
-        /** 副标题用「可用」的绿色(语音转文字写「可离线」)。 */
+        /** 副Title用「Ready」的绿色(Speech to text写「Works offline」)。 */
         val subtitleOk: Boolean = false,
     )
 
@@ -303,7 +303,7 @@ object ModelsCopy {
         ModelRole.Light -> tr(R.string.role_light)
     }
 
-    /** 这个用途做什么。 */
+    /** 这个Roles做什么。 */
     fun roleWhat(role: ModelRole) = when (role) {
         ModelRole.Main -> tr(R.string.role_main_what)
         ModelRole.Vision -> tr(R.string.role_vision_what)
@@ -312,14 +312,14 @@ object ModelsCopy {
 
     fun roleLabel(role: ModelRole) = roleName(role)
 
-    /** 选择页顶上的说明。 */
+    /** Choose页顶Up的Speak明。 */
     fun roleHint(role: ModelRole) = when (role) {
         ModelRole.Main -> tr(R.string.role_main_hint)
         ModelRole.Vision -> tr(R.string.role_vision_hint)
         ModelRole.Light -> tr(R.string.role_light_hint)
     }
 
-    /** 第四个用途「语音转文字」不在 [ModelRole] 里(它不是对话模型),卡片的图标、右边两行在这里。 */
+    /** 第四个Roles「Speech to text」不在 [ModelRole] 里(它不是ConversationsModel),卡片的图标", "Right边两行在这里。 */
     val SPEECH_ICON: ImageVector get() = VexiaZovexIcons.Mic
 
     fun speechLine(ui: ModelSetupUi): RoleLine {
@@ -328,7 +328,7 @@ object ModelsCopy {
         return RoleLine(s.title, s.sub.orEmpty(), isModel = !unset && (ui.speech is SpeechChoice.Provider || ui.speech is SpeechChoice.Doubao || ui.speech is SpeechChoice.FunAsr || ui.speech is SpeechChoice.Bailian), unset = unset, subtitleOk = s.subOk)
     }
 
-    /** 主模型备援(项目 3)的卡片图标、名字和右边两行:和用途卡同一套说法。 */
+    /** Main model备援(Project 3)的卡片图标", "Name和Right边两行:和Roles卡同一套Speak法。 */
     val FALLBACK_ICON: ImageVector get() = VexiaZovexIcons.Refresh
     val FALLBACK_CLEAR: String get() = tr(R.string.main_fallback_clear)
 
@@ -344,7 +344,7 @@ object ModelsCopy {
 
     fun fallbackLine(ui: ModelSetupUi, slot: Int): RoleLine = fallbackLine(ui, ModelRole.Main, slot)
 
-    /** 声音模型卡片显示实际选中的合成模型和服务商。 */
+    /** Voice model卡片Show实际选Medium的合成Model和Providers。 */
     val VOICE_ICON: ImageVector get() = VexiaZovexIcons.Sound
 
     fun voiceLine(providers: List<Provider>, choice: VoiceChoice?): RoleLine {
@@ -355,13 +355,13 @@ object ModelsCopy {
         return RoleLine(UNSET, tr(R.string.role_voice_what), unset = true)
     }
 
-    /** 图片模型入口的图标。 */
+    /** Image model入口的图标。 */
     val IMAGE_ICON: ImageVector get() = VexiaZovexIcons.Photo
 
-    /** 图片、视频模型一行右边的值:用的模型名;没选「未设置」。 */
+    /** Images", "Video model一行Right边的Value:用的Model name;没选「Not set」。 */
     fun mediaModelValue(model: String?): String = if (model.isNullOrBlank()) UNSET else model
 
-    /** 「视频模型」:生成短视频,同样不在 [ModelRole] 里。 */
+    /** 「Video model」:Generate短Video,同样不在 [ModelRole] 里。 */
     val VIDEO_ICON: ImageVector get() = VexiaZovexIcons.Camera
 
     fun roleIcon(role: ModelRole): ImageVector = when (role) {
@@ -370,7 +370,7 @@ object ModelsCopy {
         ModelRole.Light -> VexiaZovexIcons.Leaf
     }
 
-    /** 用途卡上写什么:选了模型写模型名和服务商;「用主模型」写主模型是谁;「不用」写只靠文字读屏。 */
+    /** Roles卡Up写什么:选了Model写Model name和Providers;「Use main model」写Main model是谁;「None」写Reads the screen as text only。 */
     fun roleLine(ui: ModelSetupUi, role: ModelRole): RoleLine {
         fun modelLine(cfg: ProviderConfig) = RoleLine(cfg.model, ui.providerOf(cfg)?.let(::providerName) ?: cfg.name, isModel = true)
         val main = ui.configFor(ModelRole.Main)
@@ -398,7 +398,7 @@ object ModelsCopy {
 
     fun deleteTitle(name: String) = tr(R.string.models_delete_title, name)
 
-    /** 删除前说清会影响哪些用途、哪些语音模型。 */
+    /** Delete前Speak清会影响哪些Roles", "哪些Speech models。 */
     fun deleteBody(roles: List<ModelRole>, voiceModels: List<VoiceModelRef> = emptyList(), usedForThink: Boolean = false) = buildString {
         append(tr(R.string.models_delete_body))
         if (roles.isEmpty() && !usedForThink && voiceModels.isEmpty()) append(tr(R.string.models_delete_unused))
@@ -434,14 +434,14 @@ object ModelsCopy {
 
     fun shortUrl(url: String) = url.removePrefix("https://").removePrefix("http://")
 
-    /** 记住的模型数;还没列过时为空,服务不提供列表时说明。 */
+    /** 记住的Model数;还没列过时为空,Server不提供列表时Speak明。 */
     fun modelCount(p: Provider): String? = when {
         p.models == null -> null
         p.models.isEmpty() -> tr(R.string.models_no_list)
         else -> trPlural(R.plurals.models_count, p.models.count { it.usable })
     }
 
-    /** 服务商一行的说明:已连接 · N 个模型 · 哪些用途在用;刷新失败时说明。 */
+    /** Providers一行的Speak明:Connected · N 个Model · 哪些RolesIn use;RefreshError时Speak明。 */
     fun providerLine(p: Provider, ui: ModelSetupUi): String {
         if (ui.listing[p.id] is ListState.Failed) return LIST_FAILED
         val uses = ui.rolesOf(p).mapTo(mutableListOf(), ::roleName)

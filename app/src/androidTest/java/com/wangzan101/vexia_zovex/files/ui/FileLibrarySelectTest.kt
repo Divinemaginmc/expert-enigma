@@ -33,7 +33,7 @@ import java.util.UUID
 import com.wangzan101.vexia_zovex.chat.ui.ChatViewModel
 import com.wangzan101.vexia_zovex.chat.ui.TaskActions
 
-/** 文件库多选:勾两行、底部计数、全选/取消、加入待发栏。复制用假实现,不碰真实工作区。 */
+/** Files库Select:勾两行", "底部计数", "Select all/Cancel", "Add to draft。Copy用假实现,不碰真实Workspace。 */
 @RunWith(AndroidJUnit4::class)
 class FileLibrarySelectTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -68,7 +68,7 @@ class FileLibrarySelectTest {
     private fun seed() {
         store.append("a", Turn(
             AttachmentLines.compose("look", listOf("/workspace/a.txt" to "1 B", "/workspace/b.txt" to "2 B")),
-            "", "succeeded",
+            " ", "succeeded",
         ))
         store.setTitle("a", "A conversation")
     }
@@ -120,12 +120,12 @@ class FileLibrarySelectTest {
         seed()
         show(fromDrawer = true)
         compose.onNodeWithTag("file-library-select").performClick()
-        compose.onNodeWithTag("file-library-selected-count").assertTextEquals("选择文件")
+        compose.onNodeWithTag("file-library-selected-count").assertTextEquals("Select files")
         compose.onNodeWithTag("file-library-add-selected").assertIsNotEnabled()
         compose.onNodeWithTag("file-library-select-all").performClick()
         compose.onNodeWithTag("file-library-selected-count").assertTextEquals("已选 2 个")
         compose.onNodeWithTag("file-library-select-all").performClick()
-        compose.onNodeWithTag("file-library-selected-count").assertTextEquals("选择文件")
+        compose.onNodeWithTag("file-library-selected-count").assertTextEquals("Select files")
         compose.onNodeWithTag("file-library-select-cancel").performClick()
         compose.onNodeWithTag("file-library-select-bar").assertDoesNotExist()
         compose.onNodeWithTag("file-library-select").assertExists()
@@ -134,11 +134,11 @@ class FileLibrarySelectTest {
     @Test fun typeFilterLimitsVisibleRowsAndSelectAll() {
         store.append("a", Turn(
             AttachmentLines.compose("look", listOf("/workspace/photo.JPG" to "1 B", "/workspace/report.pdf" to "2 B")),
-            "", "succeeded",
+            " ", "succeeded",
         ))
         show(fromDrawer = false)
         compose.onNodeWithTag("file-library-type-filter").performClick()
-        compose.onNodeWithText("图片").performClick()
+        compose.onNodeWithText("Images").performClick()
         compose.onNodeWithText("photo.JPG").assertIsDisplayed()
         compose.onNodeWithText("report.pdf").assertDoesNotExist()
 
@@ -185,7 +185,7 @@ class FileLibrarySelectTest {
         compose.onAllNodesWithTag("file-library-row")[1].performClick()
         compose.onNodeWithTag("file-library-share-selected").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("已分享 1 个 · 未能分享 1 个").assertExists()
-        compose.onNodeWithText("未能分享：b.txt").assertExists()
+        compose.onNodeWithText("已Share 1 个 · 未能Share 1 个").assertExists()
+        compose.onNodeWithText("未能Share：b.txt").assertExists()
     }
 }

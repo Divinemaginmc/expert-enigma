@@ -40,14 +40,14 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-/** 触点只送给传入的那一次运行；首次触摸只申请接管，不重放在等待期间可能已失效的触点。 */
+/** 触点只送给传入的那一次运行；首次触摸只申请接管，不重放在Wait期间可能已失效的触点。 */
 @Composable
 internal fun InteractiveOperationScreen(run: ScreenControl, frame: Bitmap?, mode: PipMode, onConversations: () -> Unit, onClose: () -> Unit) {
     val control by run.manualControl.state.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var busy by remember(run.key) { mutableStateOf(false) }
-    var text by remember(run.key) { mutableStateOf("") }
+    var text by remember(run.key) { mutableStateOf(" ") }
     val manual = control == ManualControl.State.Manual
     var viewport by remember(run.key) { mutableStateOf(IntSize.Zero) }
     var resizing by remember(run.key) { mutableStateOf(false) }
@@ -86,7 +86,7 @@ internal fun InteractiveOperationScreen(run: ScreenControl, frame: Bitmap?, mode
                 val event = awaitPointerEvent()
                 if (event.changes.size != 1) multiple = true
                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                // 取消/被别的手势接走时不注入一个补造的点击。
+                // Cancel/被别的手势接走时不注入一个补造的Tap。
                 if (change.isConsumed) { multiple = true; break }
                 end = change
                 if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
@@ -123,7 +123,7 @@ internal fun InteractiveOperationScreen(run: ScreenControl, frame: Bitmap?, mode
                     maxLines = 3)
                 TextButton(enabled = !busy && !resizing && text.isNotEmpty(), onClick = {
                     val entered = text
-                    perform { run.screenText(w, h, entered).also { if (it) text = "" } }
+                    perform { run.screenText(w, h, entered).also { if (it) text = " " } }
                 }) { Text(stringResource(R.string.screen_control_send_text)) }
             }
         }),

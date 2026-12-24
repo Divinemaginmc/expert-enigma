@@ -30,7 +30,7 @@ class ExportTest {
         selection: ExportSelection = ExportSelection("c1"),
         source: ExportSource = Source(),
     ): ExportDocument = kotlinx.coroutines.runBlocking {
-        ExportDocumentBuilder(source, labels, "test", "en") { 5_000L }.build("c1", "标题", selection, content)
+        ExportDocumentBuilder(source, labels, "test", "en") { 5_000L }.build("c1", "Title", selection, content)
     }
 
     @Test fun parsesPageQuoteScreenAttachmentAndBuildsBlocks() {
@@ -42,7 +42,7 @@ class ExportTest {
         )
         assertEquals(3, document.blocks.size)
         val user = document.blocks[0] as ExportBlock.UserMessage
-        assertEquals("请看看 ***", user.text)
+        assertEquals("请Take a look ***", user.text)
         assertEquals("old", user.quote?.text)
         assertEquals("https://example.com/p", user.page?.url)
         assertEquals("sel", user.page?.selection)
@@ -51,10 +51,10 @@ class ExportTest {
         assertEquals(1_000L, user.atMs)
 
         val steer = document.blocks[1] as ExportBlock.SteerMessage
-        assertEquals("改成这个", steer.text)
+        assertEquals("Change成这个", steer.text)
 
         val answer = document.blocks[2] as ExportBlock.Answer
-        assertEquals("好了", answer.markdown)
+        assertEquals("OK了", answer.markdown)
         assertEquals("gpt-test", answer.model)
         assertEquals(1_000L, answer.atMs)
         assertEquals(1, answer.toolSteps.size)
@@ -77,7 +77,7 @@ class ExportTest {
         }
         val document = kotlinx.coroutines.runBlocking {
             ExportDocumentBuilder(noRun, labels, "test", "en") { 5_000L }
-                .build("c1", "标题", ExportSelection("c1"), ExportContent(includeToolSteps = true, includeModel = true))
+                .build("c1", "Title", ExportSelection("c1"), ExportContent(includeToolSteps = true, includeModel = true))
         }
         assertTrue(document.warnings.any { it.code == ExportWarning.Code.RunRecordMissing })
         assertTrue((document.blocks.last() as ExportBlock.Answer).toolSteps.isEmpty())
@@ -89,7 +89,7 @@ class ExportTest {
         try {
             MarkdownExportBackend(labels).render(doc(ExportContent(includeToolSteps = true, includeModel = true)), Reader, DirectoryExportSink(root)) {}
             val text = File(root, "document.md").readText()
-            assertTrue(text.contains("# 标题"))
+            assertTrue(text.contains("# Title"))
             assertTrue(text.contains("## User"))
             assertTrue(text.contains("## Vexia Zovex"))
             assertTrue(text.contains("![screen-s1.jpg](assets/screen-s1.jpg)"))
@@ -120,7 +120,7 @@ class ExportTest {
     }
 
     @Test fun stopSummaryIsExportedOnceAsTheCancellationOutcome() = kotlinx.coroutines.runBlocking {
-        val summary = "已整理三份文件"
+        val summary = "已Edit三份Files"
         val document = doc(
             selection = ExportSelection("c1", setOf(ExportIds.answer(0)), allSelected = false),
             source = Source(status = "cancelled", outcome = summary),
@@ -137,7 +137,7 @@ class ExportTest {
             val json = Json.parseToJsonElement(File(root, "document.json").readText()).jsonObject
             val answer = json.getValue("blocks").jsonArray.single().jsonObject
             assertEquals(summary, answer.getValue("outcome").jsonObject.getValue("summary").jsonPrimitive.content)
-            assertEquals("", answer.getValue("markdown").jsonPrimitive.content)
+            assertEquals(" ", answer.getValue("markdown").jsonPrimitive.content)
         } finally {
             root.deleteRecursively()
         }
@@ -147,7 +147,7 @@ class ExportTest {
         val document = doc(source = Source(status = "cancelled", outcome = Conversation.CANCELLED_OUTCOME))
         val answer = document.blocks.filterIsInstance<ExportBlock.Answer>().single()
         assertEquals(AnswerOutcome.Cancelled(null), answer.outcome)
-        assertEquals("", answer.markdown)
+        assertEquals(" ", answer.markdown)
     }
 
     @Test fun namesAreSafeAndUnique() {
@@ -209,7 +209,7 @@ class ExportTest {
             assertEquals(ExportPackage.sha256(File(root, "assets/a.txt")), entries.first().sha256)
             val manifest = ExportManifest(
                 appVersion = "test", exportedAt = "2026-11-03T00:00:00Z",
-                conversation = ManifestConversation("c1", "标题"),
+                conversation = ManifestConversation("c1", "Title"),
                 selection = ManifestSelection(1, 3, true),
                 content = ManifestContent(true, true, true, false, true, "secrets"),
                 counts = ManifestCounts(3, 1, 1), entries = entries,
@@ -279,9 +279,9 @@ class ExportTest {
             MarkdownExportBackend(labels).render(document, Reader, DirectoryExportSink(root)) {}
             val text = File(root, "document.md").readText()
             assertFalse(text.contains("[x](javascript:"))
-            assertFalse(Regex("""(?<!\\)\]\(javascript:""").containsMatchIn(text))
+            assertFalse(Regex(" ""(?<!\\)\]\(javascript:" "").containsMatchIn(text))
             assertFalse(text.substringBefore("### Tool steps").contains("<script>"))
-            assertFalse(Regex("""(?<!\\)<img""").containsMatchIn(text))
+            assertFalse(Regex(" ""(?<!\\)<img" "").containsMatchIn(text))
             assertTrue(text.contains("\\[x\\]"))
             assertTrue(text.contains("&lt;script>"))
             assertTrue(text.contains("`List<String>`"))
@@ -305,14 +305,14 @@ class ExportTest {
                         ),
                         listOf("/workspace/inbox/x.pdf" to "1 KB"),
                     ),
-                    outcome = "好了",
+                    outcome = "OK了",
                     status = "succeeded",
                 ),
             )
             override suspend fun run(runId: String) = null
             override suspend fun resolve(request: AssetRequest) =
                 if (request is AssetRequest.Workspace) {
-                    ExportAsset("", AssetKind.File, "alice@example.com.pdf", "application/pdf", 1, request)
+                    ExportAsset(" ", AssetKind.File, "alice@example.com.pdf", "application/pdf", 1, request)
                 } else null
         }
         val document = ExportDocumentBuilder(source, labels, "test", "en") { 1_000L }.build(
@@ -340,7 +340,7 @@ class ExportTest {
             override suspend fun turns(conversationId: String) = listOf(
                 ExportTurnRecord(
                     0, AttachmentLines.compose("看", listOf("/workspace/inbox/gone.txt" to "1 KB")),
-                    "好了", "succeeded",
+                    "OK了", "succeeded",
                 ),
             )
             override suspend fun run(runId: String) = null
@@ -361,7 +361,7 @@ class ExportTest {
         }
     }
 
-    private class Source(private val status: String = "succeeded", private val outcome: String = "好了") : ExportSource {
+    private class Source(private val status: String = "succeeded", private val outcome: String = "OK了") : ExportSource {
         override suspend fun turns(conversationId: String) = listOf(
             ExportTurnRecord(
                 index = 0,
@@ -370,9 +370,9 @@ class ExportTest {
                 status = status,
                 runId = "r1",
                 atMs = 1_000L,
-                steers = listOf("改成这个"),
-                interruptedReplies = listOf(""),
-                finishedReplies = listOf(""),
+                steers = listOf("Change成这个"),
+                interruptedReplies = listOf(" "),
+                finishedReplies = listOf(" "),
             ),
         )
 
@@ -383,13 +383,13 @@ class ExportTest {
         )
 
         override suspend fun resolve(request: AssetRequest): ExportAsset? = when (request) {
-            is AssetRequest.UserScreen -> ExportAsset("", AssetKind.UserScreen, "screen-s1.jpg", "image/jpeg", 10, request)
-            is AssetRequest.Workspace -> ExportAsset("", AssetKind.File, "a.txt", "text/plain", 2_048, request)
+            is AssetRequest.UserScreen -> ExportAsset(" ", AssetKind.UserScreen, "screen-s1.jpg", "image/jpeg", 10, request)
+            is AssetRequest.Workspace -> ExportAsset(" ", AssetKind.File, "a.txt", "text/plain", 2_048, request)
             else -> null
         }
 
         private fun userText(): String {
-            var text = "请看看 sk-1234567890abcdef"
+            var text = "请Take a look sk-1234567890abcdef"
             text = UserScreenMessage.compose("s1", text)
             text = QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Vexia Zovex, "old"), text)
             text = AttachedPage.compose(AttachedPage.Page("https://example.com/p", "T", "sel"), text)

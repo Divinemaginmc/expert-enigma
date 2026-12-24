@@ -23,11 +23,11 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 /**
- * 自身工具:读自身状态、打开自己的页面/文件、发通知、写剪贴板。
+ * 自身Tools:读自身Status", "Open自己的页面/Files", "发Notifications", "写Clipboard。
  *
- * 这些工具不动屏幕(offScreen),不经过手机/网页那套屏幕关卡;只给手机上、有用户的 UI 主任务,
- * 敏感动作还要在 execute 里用 [com.wangzan101.vexia_zovex.core.tool.AskPort] 当次问用户。
- * 手机工具仍然不能碰 Vexia Zovex 自己的包(见 ConfirmDecision.ownApp),这里不是绕过它,而是另一条正门。
+ * 这些Tools不动屏幕(offScreen),不经过Phone/Web那套屏幕关卡;只给PhoneUp", "有User的 UI 主任务,
+ * 敏感动作还要在 execute 里用 [com.wangzan101.vexia_zovex.core.tool.AskPort] 当次问User。
+ * PhoneTools仍然不能碰 Vexia Zovex 自己的Package(见 ConfirmDecision.ownApp),这里不是绕过它,而是另一条正门。
  */
 internal interface SelfTool : AgentTool {
     override val offScreen: Boolean get() = true
@@ -40,12 +40,12 @@ private fun port(ctx: ToolContext): SelfPort =
 private fun operate(ctx: ToolContext): SelfPort =
     ctx.config.selfOperate ?: error("self tools are only offered to UI tasks")
 
-/** 只读:自身状态。 */
+/** Read only:自身Status。 */
 internal object VexiaZovexStatus : SelfTool {
     override val verb = Verb.SelfStatus
-    override val label = "查看自身状态"
+    override val label = "View自身Status"
     override val risk = Risk.Read
-    /** 只读、不碰屏幕;走只读调用那条路,不经过写操作入口。 */
+    /** Read only", "不碰屏幕;走Read onlyCalls那条路,不经过写Actions入口。 */
     override val offScreen = false
     override val concurrency = Concurrency.ParallelSafe
     override val def = ToolDef("vexia_zovex_status", Prompts.tool("vexia_zovex_status"))
@@ -56,10 +56,10 @@ internal object VexiaZovexStatus : SelfTool {
     }
 }
 
-/** 打开 Vexia Zovex 自己的一页;只改用户眼前的页面,不改任何设置。 */
+/** Open Vexia Zovex 自己的一页;只ChangeUser眼前的页面,不Change任何Settings。 */
 internal object VexiaZovexOpenScreen : SelfTool {
     override val verb = Verb.SelfOpenScreen
-    override val label = "打开 Vexia Zovex 的页面"
+    override val label = "Open Vexia Zovex 的页面"
     override val risk = Risk.Write
     override val def = ToolDef(
         "vexia_zovex_open_screen",
@@ -81,10 +81,10 @@ internal object VexiaZovexOpenScreen : SelfTool {
     }
 }
 
-/** 用 App 内查看器打开工作区里的文件。 */
+/** 用 App 内View器OpenWorkspace里的Files。 */
 internal object VexiaZovexOpenFile : SelfTool {
     override val verb = Verb.SelfOpenFile
-    override val label = "打开文件"
+    override val label = "OpenFiles"
     override val risk = Risk.Write
     override val def = ToolDef(
         "vexia_zovex_open_file",
@@ -108,10 +108,10 @@ internal object VexiaZovexOpenFile : SelfTool {
     }
 }
 
-/** 给用户发一条通知;每任务最多 3 条。 */
+/** 给User发一条Notifications;每任务最多 3 条。 */
 internal object VexiaZovexNotify : SelfTool {
     override val verb = Verb.SelfNotify
-    override val label = "发通知"
+    override val label = "发Notifications"
     override val risk = Risk.Write
     override val def = ToolDef(
         "vexia_zovex_notify",
@@ -141,10 +141,10 @@ internal object VexiaZovexNotify : SelfTool {
     private const val MAX_NOTIFY = 3
 }
 
-/** 写剪贴板;不读。 */
+/** 写Clipboard;不读。 */
 internal object VexiaZovexCopy : SelfTool {
     override val verb = Verb.SelfCopy
-    override val label = "复制文字"
+    override val label = "CopyText"
     override val risk = Risk.Write
     override val def = ToolDef(
         "vexia_zovex_copy",
@@ -162,10 +162,10 @@ internal object VexiaZovexCopy : SelfTool {
     }
 }
 
-/** 在用户看得见的浏览器里打开一页;用户当次点头才开。 */
+/** 在User看得见的Browser里Open一页;User当次点头才开。 */
 internal object VexiaZovexOpenInBrowser : SelfTool {
     override val verb = Verb.SelfOpenBrowser
-    override val label = "在浏览器里打开"
+    override val label = "在Browser里Open"
     override val risk = Risk.External
     override val approvalRisk = ApprovalRisk(ActionRisk.External)
     override val logged = true
@@ -196,10 +196,10 @@ internal object VexiaZovexOpenInBrowser : SelfTool {
         o.argStr("url")?.let(SelfUrlPolicy::host) ?: o.argStr("url")
 }
 
-/** 用浏览器的默认搜索引擎搜索并打开结果页。 */
+/** 用Browser的DefaultSearch engineSearch并Open结果页。 */
 internal object VexiaZovexSearchInBrowser : SelfTool {
     override val verb = Verb.SelfSearch
-    override val label = "在浏览器里搜索"
+    override val label = "在Browser里Search"
     override val risk = Risk.External
     override val approvalRisk = ApprovalRisk(ActionRisk.External)
     override val logged = true
@@ -229,12 +229,12 @@ internal object VexiaZovexSearchInBrowser : SelfTool {
     override fun logTarget(o: kotlinx.serialization.json.JsonObject, r: ToolExecution, ctx: ToolContext): String? = o.argStr("query")
 }
 
-/** 站点登记表:哪些已登录、哪些最近被验证码/风控拦过。只读。 */
+/** 站点登记表:哪些Signed in", "哪些Recent被CAPTCHA/风控拦过。Read only。 */
 internal object VexiaZovexSites : SelfTool {
     override val verb = Verb.SelfSites
-    override val label = "查看网站登录"
+    override val label = "View网站Sign in"
     override val risk = Risk.Read
-    /** 走只读调用那条路,不碰屏幕。 */
+    /** 走Read onlyCalls那条路,不碰屏幕。 */
     override val offScreen = false
     override val concurrency = Concurrency.ParallelSafe
     override val def = ToolDef("vexia_zovex_sites", Prompts.tool("vexia_zovex_sites"))
@@ -257,10 +257,10 @@ internal object VexiaZovexSites : SelfTool {
     }
 }
 
-/** 用户浏览器此刻的页面;只读。 */
+/** UserBrowser此刻的页面;Read only。 */
 internal object VexiaZovexUserPage : SelfTool {
     override val verb = Verb.SelfUserPage
-    override val label = "查看正在看的网页"
+    override val label = "View正在看的Web"
     override val risk = Risk.Read
     override val offScreen = false
     override val concurrency = Concurrency.ParallelSafe
@@ -281,10 +281,10 @@ internal object VexiaZovexUserPage : SelfTool {
     }
 }
 
-/** 打开「给 Vexia Zovex 登录」页,让用户自己登录。 */
+/** Open「给 Vexia Zovex Sign in」页,让User自己Sign in。 */
 internal object VexiaZovexLoginSite : SelfTool {
     override val verb = Verb.SelfLogin
-    override val label = "请你登录网站"
+    override val label = "请YouSign in网站"
     override val risk = Risk.External
     override val approvalRisk = ApprovalRisk(ActionRisk.External)
     override val logged = true
@@ -309,10 +309,10 @@ internal object VexiaZovexLoginSite : SelfTool {
     override fun logTarget(o: kotlinx.serialization.json.JsonObject, r: ToolExecution, ctx: ToolContext): String? = o.argStr("host")
 }
 
-/** 用户说登录好了:核对一次并记下登录状态。 */
+/** UserSpeakSigned in:核对一次并RememberSign inStatus。 */
 internal object VexiaZovexConfirmLogin : SelfTool {
     override val verb = Verb.SelfConfirmLogin
-    override val label = "核对登录"
+    override val label = "核对Sign in"
     override val risk = Risk.Write
     override val logged = true
     override val def = ToolDef("vexia_zovex_confirm_login", Prompts.tool("vexia_zovex_confirm_login"))
@@ -323,10 +323,10 @@ internal object VexiaZovexConfirmLogin : SelfTool {
         ToolExecution(operate(ctx).confirmLogin().toJson())
 }
 
-/** 常用网站:list / add / remove;改动可逆,不要当次同意。 */
+/** Favorites:list / add / remove;Change动可逆,不要当次Approve。 */
 internal object VexiaZovexFavorites : SelfTool {
     override val verb = Verb.SelfFavorites
-    override val label = "常用网站"
+    override val label = "Favorites"
     override val risk = Risk.Write
     override val logged = true
     override val def = ToolDef(

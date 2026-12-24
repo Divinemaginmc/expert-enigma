@@ -18,13 +18,13 @@ import java.io.DataOutputStream
 import kotlin.concurrent.thread
 
 /**
- * 录手机正在放的声音(系统声音),以 shell 身份。先走 AudioPlaybackCapture(要一个 MediaProjection:shell 自己向
- * media_projection 服务要,不弹框),声音照常从扬声器出来;拿不到时退回 REMOTE_SUBMIX(录音期间扬声器可能没声)。
- * 输出 WAV(44.1 kHz、双声道、16 位)写进管道,时长到了就关。App 不允许被录(allowAudioPlaybackCapture=false)的声音录不到。
+ * 录Phone正在放的Sound(系统Sound),以 shell 身份。先走 AudioPlaybackCapture(要一个 MediaProjection:shell 自己向
+ * media_projection Server要,不弹框),Sound照常从扬声器出来;拿不到时退回 REMOTE_SUBMIX(录音期间扬声器可能没声)。
+ * Output WAV(44.1 kHz", "双声道", "16 位)写进管道,时长到了就关。App 不Allow被录(allowAudioPlaybackCapture=false)的Sound录不到。
  */
 @SuppressLint("PrivateApi", "MissingPermission")
 internal class ShellSystemAudio(private val context: Context) {
-    /** 返回 [管道读端, 信息]:信息里 source 是 playback_capture 或 submix。开不起来抛出。 */
+    /** Back [管道读端, 信息]:信息里 source 是 playback_capture or submix。开不起来抛出。 */
     fun open(seconds: Int): Pair<ParcelFileDescriptor, Bundle> {
         val secs = seconds.coerceIn(1, MAX_SECONDS)
         var source = "playback_capture"
@@ -49,7 +49,7 @@ internal class ShellSystemAudio(private val context: Context) {
                         out.write(buf, 0, n)
                         left -= n
                     }
-                    // 没录满(读出错):补静音,头里写的长度仍然对得上
+                    // 没录满(读Error):补Mute,头里写的长度仍然对得Up
                     while (left > 0) { val n = minOf(buf.size, left); buf.fill(0, 0, n); out.write(buf, 0, n); left -= n }
                 }
             } catch (t: Throwable) {
@@ -77,7 +77,7 @@ internal class ShellSystemAudio(private val context: Context) {
         val mgr = Class.forName("android.media.projection.IMediaProjectionManager\$Stub")
             .getMethod("asInterface", IBinder::class.java).invoke(null, sm)
         val create = mgr.javaClass.methods.first { it.name == "createProjection" }
-        // (uid, package, type=TYPE_SCREEN_CAPTURE 0, permanentGrant=false);个别版本多一个 displayId 参数
+        // (uid, package, type=TYPE_SCREEN_CAPTURE 0, permanentGrant=false);个别Versions多一个 displayId 参数
         val args: Array<Any?> = when (create.parameterTypes.size) {
             4 -> arrayOf(android.os.Process.myUid(), ShellContext.SHELL_PACKAGE, 0, false)
             5 -> arrayOf(android.os.Process.myUid(), ShellContext.SHELL_PACKAGE, 0, false, 0)

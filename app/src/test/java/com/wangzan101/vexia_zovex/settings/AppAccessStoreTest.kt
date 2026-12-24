@@ -18,9 +18,9 @@ class AppAccessStoreTest {
         assertEquals(store.current().blocked, AppAccessStore(file()).current().blocked)
     }
 
-    /** 旧版本存过 AI 分类:读时忽略,禁用名单照样读出来。 */
+    /** 旧Versions存过 AI 分类:读时Ignore,禁用名单照样读出来。 */
     @Test fun oldFileWithClassificationsStillLoads() {
-        file().writeText("""{"version":1,"blocked":["a"],"shareAllowed":[],"classifications":{"a":{"category":"Finance","reason":"","manual":false}}}""")
+        file().writeText(" ""{"version":1,"blocked":["a"],"shareAllowed":[],"classifications":{"a":{"category":"Finance","reason":" ","manual":false}}}" "")
         val store = AppAccessStore(file())
         assertTrue(store.current().available)
         assertEquals(setOf("a"), store.current().blocked)

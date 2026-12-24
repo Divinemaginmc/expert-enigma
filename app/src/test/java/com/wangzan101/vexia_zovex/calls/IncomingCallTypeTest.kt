@@ -10,9 +10,9 @@ class IncomingCallTypeTest {
         incomingScope = IncomingScope.TYPES, allowedCallTypes = setOf(IncomingCallType.PARCEL), allowedIncomingNumbers = setOf(number))
 
     @Test fun onlyUnambiguousSelectedTypeAllowsAutomaticAnswer() {
-        val parcel = IncomingCallType.fromLabel("该号码已被12位用户标记为“快递物流”")
+        val parcel = IncomingCallType.fromLabel("该号码已被12位UserMark为“Delivery物流”")
         assertEquals(IncomingCallType.PARCEL, parcel)
-        for (word in listOf("外卖配送", "快递送餐", "配送", "快递小王", "举报快递", "")) {
+        for (word in listOf("外卖配送", "Delivery送餐", "配送", "DeliverySmall王", "举报Delivery", " ")) {
             assertFalse(CallPolicy.callerAllowed(ready, number, type = IncomingCallType.fromLabel(word)))
         }
         assertFalse(CallPolicy.callerAllowed(ready, null, type = parcel))
@@ -22,8 +22,8 @@ class IncomingCallTypeTest {
         assertFalse(CallPolicy.canStartAutoAnswer(removed, ready, number, 200, type = parcel))
         assertFalse(CallPolicy.canStartAutoAnswer(ready, removed, number, 200, type = parcel))
         assertFalse(CallPolicy.callerAllowed(ready.copy(bypassIncomingNumbers = setOf("+86$number")), number, type = parcel))
-        assertNull(IncomingCallType.fromLabel("快递", requireMark = true))
-        assertEquals(parcel, IncomingCallType.fromLabel("快递（24人标记）（腾讯）", requireMark = true))
+        assertNull(IncomingCallType.fromLabel("Delivery", requireMark = true))
+        assertEquals(parcel, IncomingCallType.fromLabel("Delivery（24人Mark）（腾讯）", requireMark = true))
     }
 
     @Test fun evidenceBelongsToOneNumberAndConflictingLabelsCancelEligibility() {
@@ -58,7 +58,7 @@ class IncomingCallTypeTest {
     @Test fun newInstallsAnswerStrangersWhileSavedSettingsKeepTheirScope() {
         assertEquals(IncomingScope.STRANGERS, CallConfig().incomingScope)
         assertEquals(IncomingScope.STRANGERS, CallSettings(MemoryPrefs()).state.value.incomingScope)
-        // 早期版本只存了 allow_all=false:填过号码的沿用名单,名单是空的(旧默认)改成陌生号码
+        // 早期Versions只存了 allow_all=false:填过号码的沿用名单,名单是空的(旧Default)Change成Unknown numbers
         val legacyList = MemoryPrefs()
         legacyList.edit().putBoolean("allow_all", false).putStringSet("allowlist", setOf("+8613800138000")).commit()
         assertEquals(IncomingScope.LIST, CallSettings(legacyList).state.value.incomingScope)

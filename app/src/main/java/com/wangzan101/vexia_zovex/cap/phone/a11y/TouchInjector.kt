@@ -11,7 +11,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 
-// 底层触摸:无障碍点击、手势,不行时由内置助手注入触摸。都是 [AndroidScreen] 上的扩展,和它同包。
+// 底层触摸:None障碍Tap", "手势,不行时由Built-in helper注入触摸。都是 [AndroidScreen] Up的Extensions,和它同Package。
 
 internal fun AndroidScreen.isClickableTarget(node: AccessibilityNodeInfo): Boolean =
     node.isEnabled && (node.isClickable || node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_CLICK })
@@ -19,7 +19,7 @@ internal fun AndroidScreen.isClickableTarget(node: AccessibilityNodeInfo): Boole
 internal fun AndroidScreen.isLongClickableTarget(node: AccessibilityNodeInfo): Boolean =
     node.isEnabled && (node.isLongClickable || node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_LONG_CLICK })
 
-/** 坐标点击无反应时,反查该点处最小的可点控件改走无障碍点击;命中对外/不可逆按钮或大容器时不补点。 */
+/** 坐标TapNone反应时,反查该点处最Small的可点控件Change走None障碍Tap;命Medium对外/不可逆按钮orLarge容器时不补点。 */
 internal fun AndroidScreen.clickNodeAt(x: Int, y: Int, clock: EventClock): Boolean {
     if (!hasDisplay || handedOver() || textInput.imeBounds()?.contains(x, y) == true) return false
     val window = ScreenReader.contentWindows(windows()).firstOrNull {
@@ -54,7 +54,7 @@ internal fun AndroidScreen.clickNodeAt(x: Int, y: Int, clock: EventClock): Boole
     return picked.injectClick(displayId)
 }
 
-/** 优先对节点(或最近的可点祖先)发点击;不行再在其中心做手势,最后注入触摸。 */
+/** 优先对节点(orRecent的可点祖先)发Tap;不行再在其Medium心做手势,Last注入触摸。 */
 internal suspend fun AndroidScreen.click(node: AccessibilityNodeInfo): Boolean {
     val target = ancestorOrSelf(node) { isClickableTarget(it) }
     if (target != null && target.injectClick(displayId)) return true
@@ -64,7 +64,7 @@ internal suspend fun AndroidScreen.click(node: AccessibilityNodeInfo): Boolean {
 
 private fun AndroidScreen.imePixels(): List<Int>? = textInput.imeBounds()?.let { listOf(it.left, it.top, it.right, it.bottom) }
 
-/** 控件上触摸得到的那部分(键盘盖住的去掉);整个在键盘下面时为 null,这时按坐标触摸会打到键上。 */
+/** 控件Up触摸得到的那部分(键盘盖住的去掉);整个在键盘Down面时为 null,这时按坐标触摸会打到键Up。 */
 internal fun AndroidScreen.clearOfKeyboard(rect: Rect): Rect? =
     ClickFallback.clearOfKeyboard(imePixels(), listOf(rect.left, rect.top, rect.right, rect.bottom))?.let { (l, t, r, b) -> Rect(l, t, r, b) }
 
@@ -73,20 +73,20 @@ internal fun AndroidScreen.underKeyboard(x: Int, y: Int): Boolean = ClickFallbac
 internal suspend fun AndroidScreen.tapAt(x: Int, y: Int): GestureDelivery = touch(pacing.near(x, y))
 
 /**
- * 在这一点上原地按住 [holdMs] 毫秒再抬手(长按):一笔起点、终点相同的按住,按节奏走时只加长不缩短。
- * 有节奏的一笔由助手按时刻注入,注不了时退回无障碍手势,按住时长不变。
+ * 在这一点Up原地按住 [holdMs] 毫秒再抬手(Long-pressing):一笔起点", "终点相同的按住,按节奏走时只加长不缩短。
+ * 有节奏的一笔由助手按时刻注入,注不了时退回None障碍手势,按住时长不变。
  */
 internal suspend fun AndroidScreen.holdAt(at: Pair<Int, Int>, holdMs: Long): GestureDelivery =
     drag(listOf(at, at), holdMs.coerceAtLeast(1), bow = false)
 
-/** 落指前的停顿之前记下 [points] 各落在哪个窗口;真要落指时还是那个窗口才点(见 [ScreenAccessibility.gestureWindow])。 */
+/** 落指前的停顿之前Remember [points] 各落在哪个窗口;真要落指时还是那个窗口才点(见 [ScreenAccessibility.gestureWindow])。 */
 internal fun AndroidScreen.gestureTarget(vararg points: Pair<Int, Int>): () -> Boolean {
     val id = displayId
     val current = a11y.gestureWindow(id, points.asList())
     return { id >= 0 && id == displayId && !handedOver() && current() }
 }
 
-/** 在这一点上点一下:先停一会儿再落指,按住随机的一小会儿。无障碍手势不行时由内置助手注入触摸。 */
+/** 在这一点UpTapping:先停一会儿再落指,按住随机的一Small会儿。None障碍手势不行时由Built-in helper注入触摸。 */
 internal suspend fun AndroidScreen.touch(at: Pair<Int, Int>): GestureDelivery {
     val valid = gestureTarget(at)
     val (x, y) = at
@@ -107,8 +107,8 @@ internal suspend fun AndroidScreen.touch(at: Pair<Int, Int>): GestureDelivery {
 }
 
 /**
- * 一根手指沿 [points] 滑动。有节奏时按 [GesturePacing.stroke] 排好每个点的时刻,由内置助手逐点注入(App 看到先快后慢的真实速度);
- * 助手注不了时退回无障碍手势沿同一条弧线走(系统按路径匀速走,只少了快慢)。不加节奏时和以前一样:无障碍手势按给定时长匀速走折线。
+ * 一根手指沿 [points] Swipe。有节奏时按 [GesturePacing.stroke] 排OK每个点的时刻,由Built-in helper逐点注入(App 看到先Fast后慢的真实速度);
+ * 助手注不了时退回None障碍手势沿同一条弧线走(系统按路径匀速走,只少了Fast慢)。不加节奏时和以前一样:None障碍手势按给Scheduled长匀速走折线。
  */
 internal suspend fun AndroidScreen.drag(points: List<Pair<Int, Int>>, durationMs: Long, bow: Boolean): GestureDelivery {
     val valid = gestureTarget(points.first())

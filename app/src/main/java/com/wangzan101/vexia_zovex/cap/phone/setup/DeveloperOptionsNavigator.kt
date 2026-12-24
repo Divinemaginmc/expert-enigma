@@ -33,10 +33,10 @@ internal object DeveloperOptionsNavigator {
 
     private val aboutTitles = setOf(
         "About phone", "About device", "About tablet", "About emulated device",
-        "关于手机", "关于本机", "关于设备", "关于平板电脑", "關於手機", "關於裝置",
+        "关于Phone", "关于本机", "关于Device", "关于平板Computer", "關於手機", "關於裝置",
     )
-    private val developerTitles = setOf("Developer options", "开发者选项", "开发人员选项", "開發人員選項", "開發者選項")
-    private val usbDebuggingTitles = setOf("USB debugging", "USB 调试", "USB 偵錯", "USB 除錯", "USB 調試")
+    private val developerTitles = setOf("Developer options", "Developer options", "开发人员选项", "開發人員選項", "開發者選項")
+    private val usbDebuggingTitles = setOf("USB debugging", "USB debugging", "USB 偵錯", "USB 除錯", "USB 調試")
     private val systemPromptPackages = setOf("android", SystemPackages.SYSTEM_UI)
     private val modalIds = setOf("alertTitle", "button1", "button2", "password_entry", "pinEntry", "lockPattern", "lockPatternView", "lock_password")
 
@@ -83,7 +83,7 @@ internal object DeveloperOptionsNavigator {
         return frame.settingsPage(settings) != null
     }
 
-    /** 配对成功回调可能先于系统弹窗收起，等设置页恢复焦点再返回 Vexia Zovex。 */
+    /** Paired回调可能先于系统弹窗Collapse，等Settings页Restore焦点再Back Vexia Zovex。 */
     suspend fun awaitSettingsAfterPairing(service: ScreenAccessibility): Boolean {
         val settings = settingsPackage(service.packageManager) ?: return false
         return awaitSettings(service, settings, service = { service }, timeoutMs = 2_000L, alreadyInSettings = true) { true } != null

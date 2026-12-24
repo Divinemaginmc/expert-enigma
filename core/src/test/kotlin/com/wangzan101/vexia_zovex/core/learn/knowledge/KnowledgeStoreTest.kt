@@ -9,14 +9,14 @@ import org.junit.Test
 private fun entry(
     name: String, display: String = name, pkgs: List<String> = emptyList(), domains: List<String> = emptyList(),
     aliases: List<String> = emptyList(), body: String? = "正文$name", surface: Surface = Surface.Android,
-) = KnowledgeEntry(name, display, surface, pkgs, domains, aliases, null, "", body)
+) = KnowledgeEntry(name, display, surface, pkgs, domains, aliases, null, " ", body)
 
 class KnowledgeStoreTest {
     private val bundled by lazy { KnowledgeStore.loadBundled() }
 
     @Test fun byPackageFindsWechat() {
         val e = KnowledgeStore(bundled).byPackage("com.tencent.mm")
-        assertNotNull(e); assertEquals("微信", e!!.display)
+        assertNotNull(e); assertEquals("WeChat", e!!.display)
         assertTrue(e.body!!.contains("联系人"))
     }
 
@@ -28,12 +28,12 @@ class KnowledgeStoreTest {
         assertTrue(trial.body!!.contains("- 草稿") && trial.body!!.contains("on trial"))
         val verified = KnowledgeStore(bundledA, learnedNotes = mapOf("a" to LearnedNote("- 已核实的补充", trial = false))).byPackage("p.a")!!
         assertTrue(!verified.trial && verified.body!!.contains("- 已核实的补充"))
-        // 自学补充的起草要看的是内置正文本身,不带补充
+        // 自学补充的起草要看的是Built in正文本身,Don’t send补充
         assertEquals(KnowledgeStore(bundledA).byPackage("p.a")!!.body, KnowledgeStore(bundledA, learnedNotes = mapOf("a" to LearnedNote("- x", true))).builtIn("a"))
     }
 
     @Test fun matchTaskByAlias() {
-        val hit = KnowledgeStore(bundled).matchTask("帮我在 weixin 上给小王发消息")
+        val hit = KnowledgeStore(bundled).matchTask("帮我在 weixin Up给Small王发Messages")
         assertEquals("wechat", hit.first().name)
     }
 
@@ -46,7 +46,7 @@ class KnowledgeStoreTest {
             entry("stub", "某站", domains = listOf("example.com"), body = null, surface = Surface.Web),
             entry("full", "某站", domains = listOf("example.com"), surface = Surface.Web),
         ))
-        assertEquals(listOf("full", "stub"), store.matchTask("打开 https://www.example.com/a", 5).map { it.name })
+        assertEquals(listOf("full", "stub"), store.matchTask("Open https://www.example.com/a", 5).map { it.name })
     }
 
     @Test fun appWithoutHandwrittenProfileUsesSkillBody() {
@@ -67,8 +67,8 @@ class KnowledgeStoreTest {
         assertEquals(Surface.Android, app.surface); assertEquals(listOf("zhihu.com"), app.related)
         assertEquals(Surface.Web, site.surface); assertEquals(listOf("zhihu"), site.related)
         assertEquals("zhihu", site.service)
-        // 任务开头同一服务只给一份
-        assertEquals(1, store.matchTask("用知乎看今天的热榜", 5).count { it.service == "zhihu" })
+        // 任务开头同一Server只给一份
+        assertEquals(1, store.matchTask("用知乎看Today的热榜", 5).count { it.service == "zhihu" })
     }
 
     @Test fun profileMergesStubAliases() {
@@ -78,30 +78,30 @@ class KnowledgeStoreTest {
 
     @Test fun genericAndNumericAliasesDoNotOverMatch() {
         val store = KnowledgeStore(bundled)
-        assertTrue(store.matchTask("帮我设置一个闹钟", 5).none { it.name == "android-settings" })
+        assertTrue(store.matchTask("帮我Settings一个闹钟", 5).none { it.name == "android-settings" })
         assertTrue(store.matchTask("付58元", 5).none { it.name == "58.com" })
-        assertEquals("xiaohongshu", store.matchTask("打开小红书").first().name)
-        assertTrue(store.matchTask("打开设置,报告安卓版本号", 5).any { it.name == "android-settings" })
+        assertEquals("xiaohongshu", store.matchTask("OpenSmall红书").first().name)
+        assertTrue(store.matchTask("OpenSettings,Report安卓Versions号", 5).any { it.name == "android-settings" })
     }
 
     @Test fun brandWordFollowedByAnotherAppNameDoesNotPickTheBrandsShopDoc() {
         val store = KnowledgeStore(bundled + listOf(
-            entry("mi.com", "小米商城", domains = listOf("mi.com"), aliases = listOf("小米商城", "小米官网", "小米"), surface = Surface.Web),
-            entry("market", "应用商店", pkgs = listOf("com.example.market"), aliases = listOf("应用商店")),
+            entry("mi.com", "Small米商城", domains = listOf("mi.com"), aliases = listOf("Small米商城", "Small米官网", "Small米"), surface = Surface.Web),
+            entry("market", "Apply商店", pkgs = listOf("com.example.market"), aliases = listOf("Apply商店")),
         ))
-        val goal = "打开小米应用商店,搜索「哔哩哔哩」,告诉我评分"
-        // 品牌词后面接着另一个 App 的名字(应用商店),说的是那个 App,不是品牌的商城
+        val goal = "OpenSmall米Apply商店,Search「哔哩哔哩」,告诉我评分"
+        // 品牌词后面接着另一个 App 的Name(Apply商店),Speak的是那个 App,不是品牌的商城
         assertTrue(store.matchTask(goal, 5).none { it.name == "mi.com" })
-        assertTrue(store.matchTask(goal, 5, installed = listOf("com.example.market" to "应用商店")).none { it.name == "mi.com" })
-        // 直接点名商城照常命中
-        assertTrue(store.matchTask("小米商城上手环多少钱", 5).any { it.name == "mi.com" })
-        assertTrue(store.matchTask("小米手机多少钱", 5).any { it.name == "mi.com" })
+        assertTrue(store.matchTask(goal, 5, installed = listOf("com.example.market" to "Apply商店")).none { it.name == "mi.com" })
+        // 直接点名商城照常命Medium
+        assertTrue(store.matchTask("Small米商城Up手环多少钱", 5).any { it.name == "mi.com" })
+        assertTrue(store.matchTask("Small米Phone多少钱", 5).any { it.name == "mi.com" })
     }
 
     @Test fun installedLabelsAlsoCountAsAnotherAppName() {
         val store = KnowledgeStore(listOf(entry("brand", "某牌商城", aliases = listOf("某牌"), surface = Surface.Web)))
-        assertTrue(store.matchTask("打开某牌乐园看看", 5).isNotEmpty())
-        assertTrue(store.matchTask("打开某牌乐园看看", 5, installed = listOf("com.brand.fun" to "乐园")).isEmpty())
+        assertTrue(store.matchTask("Open某牌乐园Take a look", 5).isNotEmpty())
+        assertTrue(store.matchTask("Open某牌乐园Take a look", 5, installed = listOf("com.brand.fun" to "乐园")).isEmpty())
     }
 
     @Test fun installedAppsDocsComeFirst() {
@@ -109,8 +109,8 @@ class KnowledgeStoreTest {
             entry("a", "甲", pkgs = listOf("p.a"), aliases = listOf("购物助手甲")),
             entry("b", "乙乙", pkgs = listOf("p.b"), aliases = listOf("乙乙")),
         ))
-        val text = "用乙乙比一下购物助手甲上的价格"
-        assertEquals("a", store.matchTask(text, 1).single().name) // 命中词更长
+        val text = "用乙乙比一Down购物助手甲Up的价格"
+        assertEquals("a", store.matchTask(text, 1).single().name) // 命Medium词更长
         assertEquals("b", store.matchTask(text, 1, installed = listOf("p.b" to "乙乙")).single().name)
     }
 
@@ -123,16 +123,16 @@ class KnowledgeStoreTest {
     }
 
     @Test fun bundledProfilesKeepTheirLinks() {
-        // 内置说明书和技能索引合并后,说明书里的链接不丢(没有链接的为空列表)
+        // Built inSpeak明书和Skills索引合并后,Speak明书里的链接不丢(None链接的为空列表)
         bundled.forEach { e -> e.links.forEach { assertNull(com.wangzan101.vexia_zovex.core.tool.LinkPolicy.check(null, it.uri, it.packageName)) } }
     }
 
     @Test fun domainMatchesRespectWordBoundaries() {
         val x = KnowledgeStore(listOf(entry("x", domains = listOf("x.com"))))
-        assertTrue(x.matchTask("打开 https://x.com/home").any { it.name == "x" })
+        assertTrue(x.matchTask("Open https://x.com/home").any { it.name == "x" })
         assertTrue(x.matchTask("比较 xx.com 和 xxx.com").none { it.name == "x" })
         val zhihu = KnowledgeStore(listOf(entry("zhihu", domains = listOf("zhihu.com"))))
-        assertTrue(zhihu.matchTask("看看 nzhihu.com").none { it.name == "zhihu" })
-        assertTrue(zhihu.matchTask("打开 https://www.zhihu.com/question/1").any { it.name == "zhihu" })
+        assertTrue(zhihu.matchTask("Take a look nzhihu.com").none { it.name == "zhihu" })
+        assertTrue(zhihu.matchTask("Open https://www.zhihu.com/question/1").any { it.name == "zhihu" })
     }
 }

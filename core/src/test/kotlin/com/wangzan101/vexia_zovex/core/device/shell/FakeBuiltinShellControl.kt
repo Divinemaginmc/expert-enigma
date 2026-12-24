@@ -2,7 +2,7 @@ package com.wangzan101.vexia_zovex.core.device.shell
 
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** 测试和还没接上真实现时用:记下调用,状态由调用方摆。[pairingResult] 是 [startPairing] 之后的状态。 */
+/** Test和还没接Up真实现时用:RememberCalls,Status由Calls方摆。[pairingResult] 是 [startPairing] 之后的Status。 */
 class FakeBuiltinShellControl(
     initial: BuiltinShellStatus = BuiltinShellStatus.NotPaired,
     var pairingResult: BuiltinShellStatus = BuiltinShellStatus.Running,
@@ -24,7 +24,7 @@ class FakeBuiltinShellControl(
     }
 
     override suspend fun startPairing(code: String, port: Int?) {
-        calls += "pair $code" + (port?.let { " $it" } ?: "")
+        calls += "pair $code" + (port?.let { " $it" } ?: " ")
         status.value = BuiltinShellStatus.Connecting
         status.value = pairingResult
     }

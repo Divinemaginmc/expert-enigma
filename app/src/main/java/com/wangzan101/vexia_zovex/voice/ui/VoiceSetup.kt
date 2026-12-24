@@ -89,7 +89,7 @@ internal fun rememberVoiceCatalogViewModel(voiceModels: VoiceModelEnvironment): 
             },
             connectRealtime = { ref ->
                 val controller = voiceModels.realtime
-                controller.provider(ref).connect(controller.profile(ref), controller.credentials(ref), "", false).close()
+                controller.provider(ref).connect(controller.profile(ref), controller.credentials(ref), " ", false).close()
             },
         )
         VoiceCatalogViewModel(
@@ -107,17 +107,17 @@ internal fun rememberVoiceCatalogViewModel(voiceModels: VoiceModelEnvironment): 
 }
 
 /**
- * 换一个朗读模型。音色跟着回到新模型自己的默认:上一个模型的音色名对新模型多半不存在,带过去只会合成失败。
- * 电话里选朗读模型也是这样(见 [com.wangzan101.vexia_zovex.voice.model.VoiceCatalogStore.setPhoneVoice] 的调用处)。
- * 先写模型、写成了才清音色(和换系统朗读引擎的 [chooseSystemTtsEngine] 同一个顺序)。
- * 重选当前这个模型不动音色。旧设置还没迁进目录时(迁移没成功)也不动:那时朗读用的还是旧选择里记的音色,
- * 这里的选择对它不起作用。
+ * New codeRead aloudModel。Voice跟着回到NewModel自己的Default:Previous matchModel的Voice名对NewModel多半不存在,带过去只会合成Error。
+ * Phone里选Read aloudModel也是这样(见 [com.wangzan101.vexia_zovex.voice.model.VoiceCatalogStore.setPhoneVoice] 的Calls处)。
+ * 先写Model", "写成了才清Voice(和Use系统Read aloud引擎的 [chooseSystemTtsEngine] 同一个顺序)。
+ * 重选Current这个Model不动Voice。旧Settings还没迁进Directory时(迁移Failed)也不动:那时Read aloud用的还是旧Choose里记的Voice,
+ * 这里的Choose对它不起作用。
  */
 internal fun selectReadAloud(voiceModels: VoiceModelEnvironment, settings: VoiceSettings, ref: VoiceModelRef) {
     val switching = voiceModels.tts.migrated && voiceModels.tts.current() != ref
-    // 先换模型,写成了才清音色:目录写失败(抛出)时模型和音色都保持原样
+    // 先Change model,写成了才清Voice:Directory写Error(抛出)时Model和Voice都保持原样
     voiceModels.tts.select(ref)
-    if (switching) settings.setVoice("")
+    if (switching) settings.setVoice(" ")
 }
 
 /** Writes a chat-account offer into the catalog the first time it is picked or tested. */
@@ -173,7 +173,7 @@ internal fun VoiceOptionList(
     onTest: (VoiceOption) -> Unit,
     pickable: (VoiceOption) -> Boolean = { true },
     extraTop: (@Composable () -> Unit)? = null,
-    /** 名字下面额外的一个提醒标签(比如本机语音包的「需要下载」);null 是没有。 */
+    /** NameDown面额外的一个提醒标签(比如本机Voice packs的「Needs download」);null 是None。 */
     badge: (VoiceOption) -> String? = { null },
 ) {
     val probes by viewModel.probes.collectAsState()
@@ -233,7 +233,7 @@ internal fun VoiceOptionList(
     }
 }
 
-/** 说一句试试时:正在听的波形和听到的字,说完再出字的模型带「完成」;转写中只写一句「正在试…」。 */
+/** Say a sentence时:正Listening的波形和Listen到的字,Text after you finish的Model带「Done」;转写Medium只写一句「正在试…」。 */
 @Composable
 internal fun SttListeningPanel(probe: VoiceProbeUi.Listening, onFinish: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -282,7 +282,7 @@ internal fun VoicePickerSheet(
         )
         return
     }
-    val actions = listOf(SheetAction(stringResource(R.string.voice_voice_default), searchable = false) { onPick("") }) +
+    val actions = listOf(SheetAction(stringResource(R.string.voice_voice_default), searchable = false) { onPick(" ") }) +
         voices.filter { it.isNotBlank() }.map { voice ->
             val label = VoiceVoices.label(model, voice)
             val playing = auditioningVoice == voice
@@ -299,13 +299,13 @@ internal fun VoicePickerSheet(
             }
         } +
         SheetAction(stringResource(R.string.voice_enter_voice_id), VexiaZovexIcons.Edit, searchable = false) { typing = true }
-    // 选「手动输入」时面板会顺手关掉,这里拦下,让输入框接着出来
+    // 选「手动Input」时面板会顺手关掉,这里拦Down,让Input框接着出来
     ActionSheet(stringResource(R.string.voice_voice), actions, searchHint = stringResource(R.string.search)) { if (!typing) onDismiss() }
 }
 
 /**
- * 试转失败时给用户看的一句:本机语音包的失败换成该怎么办(没装是「需要下载」,文件坏了是「已损坏,请重新下载」,其余是「请重试」),
- * 不露英文的原因;别的照旧是服务商的原话。
+ * 试转Error时给User看的一句:本机Voice packs的ErrorUse成该怎么办(没装是「Needs download」,Files坏了是「已损坏,请Download again」,其余是「请Retry」),
+ * 不露英文的原因;别的照旧是Providers的原话。
  */
 @Composable
 internal fun voiceErrorText(error: VoiceModelError): String = when (error) {
@@ -333,7 +333,7 @@ internal fun VoiceCatalogSnapshot.modelOf(ref: VoiceModelRef?): VoiceModel? =
 internal fun VoiceCatalogSnapshot.nameOf(ref: VoiceModelRef?): String? = modelOf(ref)?.let { voiceModelDisplayName(it) }
 
 /**
- * The single 「语音」 group on the models page: three uses, each saying who does it now, plus the accounts row.
+ * The single 「Voice」 group on the models page: three uses, each saying who does it now, plus the accounts row.
  * A use that cannot work yet says so and leads to its page instead of being greyed out.
  */
 @Composable
@@ -353,7 +353,7 @@ internal fun VoiceHubSection(
     }
     val ttsName = snapshot.nameOf(selections.tts)
     val realtimeName = snapshot.nameOf(selections.realtime)
-    // 语音的账号(语音服务)和其他服务商一起在「服务商」里管,这里只选用途
+    // Voice的Account(Voice services)和OtherProviders一起在「Providers」里管,这里只选Roles
     GroupLabel(stringResource(R.string.voice_hub_group))
     GroupCard(Modifier.testTag("voice-hub"), note = stringResource(R.string.voice_hub_footer)) {
         ListRow(VexiaZovexIcons.Mic, stringResource(R.string.voice_hub_stt), sttLine, first = true, onClick = onStt,
@@ -375,7 +375,7 @@ internal fun VoiceHubSection(
 }
 
 /**
- * 「语音通话」: the realtime model in-app voice calls use, which AI phone calls follow unless they pick their own.
+ * 「Voice call」: the realtime model in-app voice calls use, which AI phone calls follow unless they pick their own.
  * The voice comes from the model's own list.
  */
 @Composable
@@ -404,8 +404,8 @@ fun RealtimeVoiceScreen(store: ProviderStore, onBack: () -> Unit, onOpenCalls: (
             VoiceOptionList(
                 choices, selected, stringResource(R.string.voice_try_realtime), viewModel,
                 onPick = { choice -> voiceModels.realtime.select(viewModel.ensureInCatalog(choice)) },
-                onTest = { choice -> viewModel.tryChoice(choice, "") },
-                // 应用内语音通话只接得住可打断的双向协议;只能打电话的模型留在列表里说明,选它去 AI 接打电话那页
+                onTest = { choice -> viewModel.tryChoice(choice, " ") },
+                // Apply内Voice call只接得住可打断的双向协议;只能打Phone的Model留在列表里Speak明,选它去 AI Make calls那页
                 pickable = { VoiceTrait.PhoneOnly !in it.traits },
             )
         }

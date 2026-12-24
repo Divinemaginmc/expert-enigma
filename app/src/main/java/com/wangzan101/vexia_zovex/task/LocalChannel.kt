@@ -7,7 +7,7 @@ import com.wangzan101.vexia_zovex.core.run.ChannelPeer
 import com.wangzan101.vexia_zovex.core.run.Delivery
 import com.wangzan101.vexia_zovex.core.run.SendOutcome
 
-/** 手机上的任务卡片和通知：任务服务仍绘制现有界面，此适配器承接送达账本。 */
+/** PhoneUp的任务卡片和Notifications：任务Server仍绘制现有界面，此适配器承接送达账本。 */
 class LocalChannel(private val deliverLocal: suspend (ChannelPeer, Delivery) -> SendOutcome) : Channel {
     override val id = ID
     override val confirms = true

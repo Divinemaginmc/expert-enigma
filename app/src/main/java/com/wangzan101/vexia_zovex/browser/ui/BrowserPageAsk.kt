@@ -123,7 +123,7 @@ import com.wangzan101.vexia_zovex.settings.ui.models.Page
 import com.wangzan101.vexia_zovex.settings.ui.models.pick
 import com.wangzan101.vexia_zovex.ui.ToolLabels
 
-/** 浏览器页上「问 Vexia Zovex」那一块的固定说法。 */
+/** Browser页Up「问 Vexia Zovex」那一块的固定Speak法。 */
 object PageAskCopy {
     val HINT: String get() = tr(R.string.browser_ask_hint)
     val FROM_PAGE: String get() = tr(R.string.browser_ask_from_page)
@@ -141,15 +141,15 @@ object PageAskCopy {
     fun continuing(title: String): String = tr(R.string.browser_ask_continuing, title)
 }
 
-/** 继续聊时顶上那句里的对话名:去掉网页说明、引用这些,只取第一行,超长时截到 [TITLE_MAX] 个单元,不把一个字符切成两半。 */
+/** Resume聊时顶Up那句里的Conversations名:去掉WebSpeak明", "Quoted这些,只取第一行,超长时截到 [TITLE_MAX] 个单元,不把一个字符切成两半。 */
 internal fun pageAskTitle(raw: String?): String = ChatCopy.plainTitle(AttachedPage.words(raw.orEmpty())).takeWhole(TITLE_MAX)
 
 /**
- * 浏览器页上对着这一页问 Vexia Zovex 的状态:这一页接着哪个对话([conversationId],同一页或同一网站最近问过的,见 [PageConversations];
- * 选了「新对话」时 [fresh])、底部那一块开着没有([open])、输入框里的字和带上的选中文字;那个对话里此刻的任务([run]、[card])
- * 和对话的来回([thread],和悬浮胶囊的对话卡片同一套排法)。
- * 发出去的第一句带上这一页的说明([AttachedPage]),页面借给那个任务([UserBrowser.lend]);任务在跑时说的话是插话(回答提问时是回答),
- * 都走任务服务现有的入口。只在主线程用。
+ * Browser页Up对着这一页问 Vexia Zovex 的Status:这一页接着哪个Conversations([conversationId],同一页or同一网站Recent问过的,见 [PageConversations];
+ * 选了「New chat」时 [fresh])", "底部那一块开着None([open])", "Input框里的字和带Up的选Chinese字;那个Conversations里此刻的任务([run]", "[card])
+ * 和Conversations的来回([thread],和Floating capsule的Conversations卡片同一套排法)。
+ * Send去的第一句带Up这一页的Speak明([AttachedPage]),页面借给那个任务([UserBrowser.lend]);任务在跑时Speak的话是插话(Answer提问时是Answer),
+ * 都走任务Server现有的入口。只在主线程用。
  */
 @Stable
 class PageChat(private val context: Context, private val browser: UserBrowser, private val scope: CoroutineScope) {
@@ -161,17 +161,17 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
 
     var conversationId by mutableStateOf<String?>(null)
         private set
-    /** 接着的那个对话的标题(给「接着「…」」那一行)。 */
+    /** 接着的那个Conversations的Title(给「接着「…」」那一行)。 */
     var title by mutableStateOf<String?>(null)
         private set
-    /** 这一页上已经问过(这个对话是这次在这一页上开始或接上的),不再显示「接着 · 新对话」。 */
+    /** 这一页Up已经问过(这个Conversations是这次在这一页UpFromor接Up的),不再Show「接着 · New chat」。 */
     var started by mutableStateOf(false)
         private set
     var fresh by mutableStateOf(false)
     var open by mutableStateOf(false)
-    var draft by mutableStateOf("")
+    var draft by mutableStateOf(" ")
     var selection by mutableStateOf<String?>(null)
-    /** 点了文字选择菜单里的「问 Vexia Zovex」:输入框要拿焦点(每次加一)。 */
+    /** 点了TextChooseMenu里的「问 Vexia Zovex」:Input框要拿焦点(每次加一)。 */
     var focusAsk by mutableIntStateOf(0)
         private set
 
@@ -179,7 +179,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         private set
     var thread by mutableStateOf<ChatThread?>(null)
         private set
-    /** 此刻那件事的步骤在哪(「网页」「App」),和 [CardContent.Working] 的步骤一一对应。 */
+    /** 此刻那件事的步骤在哪(「Web」「App」),和 [CardContent.Working] 的步骤一一对应。 */
     var stepTags by mutableStateOf<List<String?>>(emptyList())
         private set
     private var run: TaskRun? = null
@@ -194,7 +194,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
     val mode: PageAskMode get() = PageAskModel.mode(state?.takeIf { it.isActive() }, open)
     val target: String? get() = if (fresh) null else conversationId
 
-    /** 打开了一页(或换了一页):还没在这一页上问过时,按这一页找接着的对话。 */
+    /** Open了一页(orUse了一页):还没在这一页Up问过时,按这一页找接着的Conversations。 */
     fun onPage(url: String?) {
         if (url == null) {
             reset()
@@ -208,7 +208,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         }
     }
 
-    /** 页面关了:回到什么都没有。 */
+    /** 页面关了:回到什么都None。 */
     private fun reset() {
         started = false
         fresh = false
@@ -217,13 +217,13 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         follow(null, null)
     }
 
-    /** 选中的文字要问 Vexia Zovex:带上它,输入框拿焦点。 */
+    /** Selected text要问 Vexia Zovex:带Up它,Input框拿焦点。 */
     fun askAbout(text: String) {
         selection = AttachedPage.clip(text)
         focusAsk++
     }
 
-    /** 发出输入框里的话:那件事在跑时是插话(在问你时是回答),否则在这一页上开始(带上页面说明,借出页面)。 */
+    /** SendInput框里的话:那件事在跑时是插话(在问You时是Answer),否则在这一页UpFrom(带Up页面Speak明,借出页面)。 */
     fun send() {
         val words = draft.trim()
         val sel = selection
@@ -232,11 +232,11 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
             if (words.isEmpty() && sel == null) return
             if (live.state.value is TaskState.WaitingInput) TaskService.answer(context, words.ifEmpty { sel.orEmpty() }, live.key)
             else {
-                // 插话里带着新选中的字:和开头一样写成页面说明(这一页此刻的样子)
+                // 插话里带着New选Medium的字:和开头一样写成页面Speak明(这一页此刻的Look)
                 val text = sel?.let { browser.pageInfo()?.let { p -> AttachedPage.compose(p.copy(selection = it), words) } } ?: words
                 TaskService.start(context, text, live.conversationId, messageId = UUID.randomUUID().toString())
             }
-            draft = ""
+            draft = " "
             selection = null
             return
         }
@@ -247,7 +247,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         browser.lend(id)
         TaskService.start(context, AttachedPage.compose(page.copy(selection = sel), words), id)
         if (origin != null) scope.launch(Dispatchers.IO) { runCatching { store.setPageOrigin(id, origin) } }
-        draft = ""
+        draft = " "
         selection = null
         fresh = false
         started = true
@@ -255,7 +255,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         follow(id, title.takeIf { id == conversationId })
     }
 
-    /** 换成跟着对话 [id]:读它记下的轮次,盯着它此刻的任务。 */
+    /** Use成跟着Conversations [id]:读它Remember的轮次,盯着它此刻的任务。 */
     private fun follow(id: String?, title: String?) {
         this.title = title
         if (id == conversationId && watching != null) return
@@ -290,7 +290,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
             val r = pair?.first
             if (r != null) run = r
             val c = pair?.second ?: card?.run?.takeIf { !it.state.isActive() } ?: run?.let { gone ->
-                // 任务已从列表里拿掉:按它最后的状态留着,等这一轮记进对话
+                // 任务已从列表里拿掉:按它Last的Status留着,等这一轮记进Conversations
                 CapsuleRun(gone.key, gone.conversationId, gone.state.value, Takeover.Stage.None, gone.shownGoal, exchange, runId = gone.runId.value)
             }
             val next = c?.let(model::cardRunOf)
@@ -309,7 +309,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         return ChatViewModel.reduce(before.copy(activities = acts), s, ::appLabel, toolLabels::label).also { exchange = it }
     }
 
-    // 每一步在哪:那一步的活动对象是「网站 …」的是网页,是包名的是 App
+    // 每一步在哪:那一步的活动对象是「网站 …」的是Web,是Package名的是 App
     private fun tagsOf(c: CardRun?): List<String?> {
         val ex = c?.run?.exchange ?: return emptyList()
         val content = CapsuleCards.content(c) as? CardContent.Working ?: return emptyList()
@@ -350,7 +350,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
 
     private fun appLabel(pkg: String): String = appLabels.getOrPut(pkg) { ConfirmationNotifier.appLabel(context, pkg) }
 
-    /** 面板、小卡片上的按钮:都走任务服务现有的动作,带着那件事的编号。 */
+    /** 面板", "Small卡片Up的按钮:都走任务Server现有的动作,带着那件事的编号。 */
     val actions = object : CardActions {
         override fun collapse() { open = false }
         override fun stop(runKey: String) = TaskService.cancel(context, runKey)
@@ -379,7 +379,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         override fun dropScreen() = Unit
     }
 
-    /** 界面测试用:不跟任何任务,直接显示 [card] 和 [thread](对话 [id])。 */
+    /** 界面Test用:不跟任何任务,直接Show [card] 和 [thread](Conversations [id])。 */
     @androidx.annotation.VisibleForTesting
     internal fun show(id: String?, card: CardRun?, thread: ChatThread?) {
         watching?.cancel()
@@ -391,26 +391,26 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         lastState = card?.run?.state
     }
 
-    /** 交还接手的页面(「处理好了」)。 */
+    /** Hand back接手的页面(「Done」)。 */
     fun handBack() {
         val r = run ?: return
         TaskService.handBack(context, waitKey = r.takeover?.waitKey, runKey = r.key)
     }
 
-    /** 用户亲手摸了页面。 */
+    /** User亲手摸了页面。 */
     fun touched() = browser.userTouched()
 
     private companion object {
         const val TAG = "VexiaZovexPageChat"
-        /** 运行记录里网页那一屏的对象写成「网站 <域名>」。 */
+        /** Run records里Web那一屏的对象写成「网站 <域名>」。 */
         const val SITE_PREFIX = "网站 "
     }
 }
 
 /**
- * 网页视图的容器:手指一按下就告诉 [onTouch]。只有经窗口送来的真实触摸会经过这里;Vexia Zovex 自己的输入(DevTools 的鼠标键盘直接进页面,
- * 原生触摸直接发给网页视图)不经过它,所以不会把自己的动作当成用户在操作。
- * 网页的文字选择菜单里加一项「问 Vexia Zovex」([onAsk]),点了先读出选中的字,读完调它给的 done 收起菜单。
+ * Web视图的容器:手指一按Down就告诉 [onTouch]。只有经窗口送来的真实触摸会经过这里;Vexia Zovex 自己的Input(DevTools 的鼠标键盘直接进页面,
+ * 原生触摸Send now给Web视图)不经过它,所以不会把自己的动作当成User在Actions。
+ * Web的TextChooseMenu里加一项「问 Vexia Zovex」([onAsk]),点了先读出选Medium的字,读完调它给的 done CollapseMenu。
  */
 class PageFrame(context: Context, private val onTouch: () -> Unit, private val onAsk: (done: () -> Unit) -> Unit) : FrameLayout(context) {
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -424,12 +424,12 @@ class PageFrame(context: Context, private val onTouch: () -> Unit, private val o
     private inner class AskCallback(private val inner: ActionMode.Callback) : ActionMode.Callback2() {
         override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean = inner.onCreateActionMode(mode, menu).also { if (it) addAsk(menu) }
 
-        // 网页内核准备菜单时会清空重排:排完再加
+        // Web内核准备Menu时会Clear重排:排完再加
         override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = inner.onPrepareActionMode(mode, menu).also { addAsk(menu) }
 
         override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
             if (item.itemId != ASK_ID) return inner.onActionItemClicked(mode, item)
-            // 读出选中的字之后再收起菜单(收起时选中的字可能随之取消)
+            // 读出选Medium的字之后再CollapseMenu(Collapse时选Medium的字可能随之Cancel)
             onAsk { mode.finish() }
             return true
         }
@@ -451,8 +451,8 @@ class PageFrame(context: Context, private val onTouch: () -> Unit, private val o
 }
 
 /**
- * 盖在网页上的那几样(放在网页区域的 Box 里):干活时四周的光边;你在页面上动手、Vexia Zovex 暂停时顶上一条「继续」;
- * 面板开着时下半截的对话面板([PagePanel]),收着、那件事还没结束时底部的小卡片([PageCard])。平时的输入条不在这里(在网页下面)。
+ * 盖在WebUp的那几样(放在Web区域的 Box 里):干活时四周的光边;You在页面Up动手", "Vexia Zovex Pause时顶Up一条「Resume」;
+ * 面板开着时Down半截的Conversations面板([PagePanel]),收着", "那件事还没Until时底部的Small卡片([PageCard])。平时的Input条不在这里(在WebDown面)。
  */
 @Composable
 fun BoxScope.PageAskOverlay(chat: PageChat, site: String, pageTitle: String) {
@@ -468,10 +468,10 @@ fun BoxScope.PageAskOverlay(chat: PageChat, site: String, pageTitle: String) {
     }
 }
 
-/** 对话面板占网页区域的高度比例:上面露出来的网页就是 Vexia Zovex 在操作的那一页。 */
+/** Conversations面板占Web区域的High度比例:Up面露出来的Web就是 Vexia Zovex 在Actions的那一页。 */
 private const val PANEL_SHARE = 0.58f
 
-/** 页面四周的一圈淡紫光边:Vexia Zovex 正在这一页上干活。不挡触摸。 */
+/** 页面四周的一圈淡紫光边:Vexia Zovex 正在这一页Up干活。不挡触摸。 */
 @Composable
 fun PageGlow(modifier: Modifier = Modifier) {
     Box(
@@ -490,12 +490,12 @@ fun PageGlow(modifier: Modifier = Modifier) {
 }
 
 private const val GLOW_LAYERS = 4
-/** Vexia Zovex 在页面上干活时光边的颜色(淡紫,和页面本身的颜色分得开)。 */
+/** Vexia Zovex 在页面Up干活时光边的颜色(淡紫,和页面本身的颜色分得开)。 */
 private val GlowColor = Color(0xFF7B5CFF)
 
 /**
- * 平时浏览器页底部那一条:「✦ 问问 Vexia Zovex…」输入框;这一页有接着的对话时上面一行「接着「…」 · 新对话」;
- * 选中文字问的时候上面一条「选中的文字」和 ×。
+ * 平时Browser页底部那一条:「✦ 问问 Vexia Zovex…」Input框;这一页有接着的Conversations时Up面一行「接着「…」 · New chat」;
+ * 选Chinese字问的时候Up面一条「Selected text」和 ×。
  */
 @Composable
 fun PageAskBar(chat: PageChat, modifier: Modifier = Modifier) {
@@ -524,13 +524,13 @@ fun PageAskBar(chat: PageChat, modifier: Modifier = Modifier) {
 
 private const val TITLE_MAX = 16
 
-/** 卡片里「新对话」「接着上次聊」的说法(和悬浮胶囊同一套字)。 */
+/** 卡片里「New chat」「Continue last chat」的Speak法(和Floating capsule同一套字)。 */
 private object CardCopyText {
     val NEW_CHAT: String get() = tr(R.string.chat_new)
     val CONTINUE_LAST: String get() = tr(R.string.card_continue_last)
 }
 
-/** 输入框上面带着的选中文字:淡色一条,右边 × 不带它。 */
+/** Input框Up面带着的选Chinese字:淡色一条,Right边 × Don’t send它。 */
 @Composable
 private fun SelectionChip(text: String, onRemove: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -551,7 +551,7 @@ private fun SelectionChip(text: String, onRemove: () -> Unit) {
     }
 }
 
-/** 输入框:左边 ✦,写了字(或带着选中的字)右边是发送;有 [stop] 时右边一直有停止键。 */
+/** Input框:Left边 ✦,写了字(or带着选Medium的字)Right边是Send;有 [stop] 时Right边一直有Stop键。 */
 @Composable
 private fun AskField(chat: PageChat, hint: String, stop: (() -> Unit)?) {
     val c = VexiaZovexTheme.colors
@@ -590,10 +590,10 @@ private val PanelShape = VexiaZovexShapes.SheetTop
 private val CardShape = VexiaZovexShapes.Card
 
 /**
- * 半屏对话面板:盖在网页下半截,上面露出来的网页就是 Vexia Zovex 正在操作的那一页。顶上是网站名、「从这一页开始 · 页面标题」、
- * 「在聊天中打开」和收起;中间是这个对话的来回(和悬浮胶囊的对话卡片同一套排法);干活中下面是步骤,标出那一步在网页还是 App 上;
- * 要你点的按钮(回答的选项、同意、接手、继续)固定在下面;最下面是输入框:在跑时说的话是插话(右边停止键),Vexia Zovex 问你时是回答,
- * 结束后是在这一页上接着问。页面在你手上(接手中)时是「处理好了」。
+ * 半屏Conversations面板:盖在WebDown半截,Up面露出来的Web就是 Vexia Zovex 正在Actions的那一页。顶Up是网站名", "「From this page · 页面Title」", "
+ * 「Open in chat」和Collapse;Medium间是这个Conversations的来回(和Floating capsule的Conversations卡片同一套排法);干活MediumDown面是步骤,标出那一步在Web还是 App Up;
+ * 要You点的按钮(Answer的选项", "Approve", "接手", "Resume)固定在Down面;最Down面是Input框:在跑时Speak的话是插话(Right边Stop键),Vexia Zovex 问You时是Answer,
+ * Until后是在这一页Up接着问。页面在You手Up(接手Medium)时是「Done」。
  */
 @Composable
 fun PagePanel(chat: PageChat, site: String, pageTitle: String, modifier: Modifier = Modifier) {
@@ -634,7 +634,7 @@ fun PagePanel(chat: PageChat, site: String, pageTitle: String, modifier: Modifie
             ) { Icon(VexiaZovexIcons.Close, null, Modifier.size(17.dp), tint = c.ink3) }
         }
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.hair))
-        // 步骤紧接在对话来回的最后一条(「网站 · 在干活」那一行)下面,和对话页一样跟着往下长,不压到面板底部
+        // 步骤紧接在Conversations来回的Last一条(「网站 · Working」那一行)Down面,和Conversations页一样跟着往Down长,不压到面板底部
         val steps: (@Composable () -> Unit)? = if (content is CardContent.Working && content.steps.isNotEmpty()) {
             { Box(Modifier.padding(bottom = 6.dp)) { Steps(content.steps, StepsMax, chat.stepTags) } }
         } else null
@@ -666,7 +666,7 @@ fun PagePanel(chat: PageChat, site: String, pageTitle: String, modifier: Modifie
 private val StepsMax = 132.dp
 
 /**
- * 面板收起时底部的小卡片:那件事此刻在做什么,点一下展开。你在页面上动手而暂停时写「已暂停」和「继续」。
+ * 面板Collapse时底部的Small卡片:那件事此刻在做什么,TappingExpand。You在页面Up动手而Pause时写「Paused」和「Resume」。
  */
 @Composable
 fun PageCard(chat: PageChat, modifier: Modifier = Modifier) {
@@ -693,7 +693,7 @@ fun PageCard(chat: PageChat, modifier: Modifier = Modifier) {
     }
 }
 
-/** 你在页面上动手、Vexia Zovex 停下时顶上那一条:「你在操作，Vexia Zovex 已暂停 · 继续」。 */
+/** You在页面Up动手", "Vexia Zovex Stop时顶Up那一条:「You在Actions，Vexia Zovex Paused · Resume」。 */
 @Composable
 fun PausedBanner(onResume: () -> Unit, modifier: Modifier = Modifier) {
     Row(
@@ -712,7 +712,7 @@ fun PausedBanner(onResume: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** 对话页上那句话是在浏览器页上对着一页问的:气泡上面一小块「网页 · 网站」,带着选中的字时下面是那段字。 */
+/** Conversations页Up那句话是在Browser页Up对着一页问的:气泡Up面一Small块「Web · 网站」,带着选Medium的字时Down面是那段字。 */
 @Composable
 internal fun SentPage(page: AttachedPage.Page, maxWidth: androidx.compose.ui.unit.Dp) {
     val c = VexiaZovexTheme.colors

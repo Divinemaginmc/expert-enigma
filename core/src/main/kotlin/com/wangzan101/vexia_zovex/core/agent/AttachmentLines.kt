@@ -1,22 +1,22 @@
 package com.wangzan101.vexia_zovex.core.agent
 
 /**
- * 用户的话里带的附件怎么写:消息末尾每个附件一行「附件:/workspace/inbox/<名字>(<大小>)」,这几行原样存进对话、交给任务。
- * 对话页据此把附件画成照片格子和文件卡片(app 的 AttachmentMessage);语言提示、回答的语言检查和记忆、技能的引文都不算这几行(见 [UserWords])。
- * 旧对话里的消息也是这个写法。
+ * User的话里带的Attachments怎么写:Messages末尾每个Attachments一行「Attachments:/workspace/inbox/<Name>(<LargeSmall>)」,这几行原样存进Conversations", "交给任务。
+ * Conversations页据此把Attachments画成Photo格子和Files卡片(app 的 AttachmentMessage);LanguageNotes", "Answer的Language检查和Memory", "Skills的引文都不算这几行(见 [UserWords])。
+ * 旧Conversations里的Messages也是这个写法。
  */
 object AttachmentLines {
-    private const val PREFIX = "附件:"
+    private const val PREFIX = "Attachments:"
 
-    /** 名字里可以有括号(「报表 (1).csv」):大小只认最后那对括号里的「数字 + B/KB/MB」;路径在沙箱的 /workspace 下。 */
-    private val LINE = Regex("^附件:(/workspace/.+)\\((\\d+(?:\\.\\d+)? (?:B|KB|MB))\\)$")
+    /** Name里可以有括号(「报表 (1).csv」):LargeSmall只认Last那对括号里的「数字 + B/KB/MB」;路径在Sandbox的 /workspace Down。 */
+    private val LINE = Regex("^Attachments:(/workspace/.+)\\((\\d+(?:\\.\\d+)? (?:B|KB|MB))\\)$")
 
-    /** 拆开的一句话:[files] 是每个附件的路径和写在消息里的大小(「2 KB」),按出现先后;[words] 是附件行以外的话(去掉首尾空白)。 */
+    /** 拆开的一句话:[files] 是每个Attachments的路径和写在Messages里的LargeSmall(「2 KB」),按出现先后;[words] 是Attachments行以外的话(去掉首尾空白)。 */
     data class Parsed(val files: List<Pair<String, String>>, val words: String)
 
     fun sizeLabel(bytes: Long): String = when {
         bytes < 1024 -> "$bytes B"
-        // 四舍五入后会到 1024 KB 的,改按 MB 写
+        // 四舍五入后会到 1024 KB 的,Change按 MB 写
         bytes < 1024 * 1024 - 512 -> "${(bytes + 512) / 1024} KB"
         else -> String.format(java.util.Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024.0))
     }
@@ -26,7 +26,7 @@ object AttachmentLines {
 
     fun line(path: String, size: String): String = "$PREFIX$path($size)"
 
-    /** 话在前,每个附件一行在后;话为空时只有附件行。 */
+    /** 话在前,每个Attachments一行在后;话为空时只有Attachments行。 */
     fun compose(text: String, files: List<Pair<String, String>>): String =
         (listOf(text).filter { it.isNotEmpty() } + files.map { (p, s) -> line(p, s) }).joinToString("\n")
 
@@ -41,6 +41,6 @@ object AttachmentLines {
         return Parsed(files, rest.joinToString("\n").trim())
     }
 
-    /** 去掉附件行后的话;没有附件行的原样返回。 */
+    /** 去掉Attachments行后的话;NoneAttachments行的原样Back。 */
     fun words(text: String): String = parse(text).let { if (it.files.isEmpty()) text else it.words }
 }

@@ -26,7 +26,7 @@ class FileRouteStoreTest {
         assertEquals(setOf("a", "c"), store.all().map { it.id }.toSet())
         assertEquals(2, store.count())
         assertTrue(File(dir, "com.a/c.json").isFile)
-        // 换一个实例读回来也一样
+        // New code实例读回来也一样
         assertEquals(setOf("a", "c"), FileRouteStore(dir, max = 2).all().map { it.id }.toSet())
     }
 
@@ -50,19 +50,19 @@ class FileRouteStoreTest {
 
     @Test fun putReplacingKeepsSuccessesAndDropsOld() {
         val store = FileRouteStore(tmp.newFolder("routes"))
-        store.put(route("old", "com.a", 1).copy(template = "打开A", successes = 3))
-        store.putReplacing(route("new", "com.b", 2).copy(template = "打开A"))
+        store.put(route("old", "com.a", 1).copy(template = "OpenA", successes = 3))
+        store.putReplacing(route("new", "com.b", 2).copy(template = "OpenA"))
         val r = store.all().single()
         assertEquals("new", r.id); assertEquals(3, r.successes)
     }
 
-    /** 同一模板下走了同一条路(换了个新记录):之前对不上、停用的结论留着,不能靠换记录清零。 */
+    /** 同一模板Down走了同一条路(Use了个NewRecords):之前对不Up", "停用的Conclusion留着,不能靠UseRecords清零。 */
     @Test fun samePathKeepsMissesAndDisabledOnDisk() {
         val dir = tmp.newFolder("routes")
         val store = FileRouteStore(dir)
         val step = RouteStep("phone_back", "{}", null, Anchors(null, emptyList()), Anchors(null, emptyList()))
-        store.put(route("old", "com.a", 1).copy(template = "打开A", steps = listOf(step), consecutiveMisses = 2, missStep = 0, disabled = true))
-        store.putReplacing(route("new", "com.a", 2).copy(template = "打开A", steps = listOf(step)))
+        store.put(route("old", "com.a", 1).copy(template = "OpenA", steps = listOf(step), consecutiveMisses = 2, missStep = 0, disabled = true))
+        store.putReplacing(route("new", "com.a", 2).copy(template = "OpenA", steps = listOf(step)))
         val r = FileRouteStore(dir).all().single()
         assertEquals("new", r.id); assertEquals(true, r.disabled)
         assertEquals(2, r.consecutiveMisses); assertEquals(0, r.missStep)
@@ -85,7 +85,7 @@ class FileRouteStoreTest {
         assertEquals(listOf("a"), store.all().map { it.id })
     }
 
-    // 两个任务同时给同一条路线记数:读改写一次完成,一次也不丢
+    // 两个任务同时给同一条路线记数:读Change写一次Done,一次也不丢
     @Test fun updateIsAtomicAcrossThreads() {
         val store = FileRouteStore(tmp.newFolder("routes"))
         store.put(route("a", "p.one", 1))
@@ -93,7 +93,7 @@ class FileRouteStoreTest {
         threads.forEach(Thread::start)
         threads.forEach(Thread::join)
         assertEquals(100, store.all().single().successes)
-        // 没有这条、或不改时什么也不做
+        // None这条", "or不Change时什么也不做
         store.update("missing") { error("not called") }
         store.update("a") { null }
         assertEquals(100, store.all().single().successes)

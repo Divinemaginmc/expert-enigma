@@ -7,8 +7,8 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
- * stdio 包下载确认:同意绑定「包名 + 精确版本 + 来源」(数据类相等,含生态),任何一项变了都要重新确认。
- * 确认是持久的用户决定:传入 [file] 时写盘,重装 App 后仍有效;不传则进程内暂存(测试用)。
+ * stdio PackageDownload确认:Approve绑定「Package名 + 精确Versions + Source」(Data类相等,含生态),任何一项变了都要重New确认。
+ * 确认是持久的User决定:传入 [file] 时写盘,重装 App 后仍有效;不传则进程内暂存(Test用)。
  */
 class McpPackageConsent(private val file: File? = null) {
     private val accepted = mutableSetOf<McpPackageSpec>()

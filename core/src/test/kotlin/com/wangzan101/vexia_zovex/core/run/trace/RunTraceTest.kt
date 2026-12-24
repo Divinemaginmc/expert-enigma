@@ -35,12 +35,12 @@ class RunTraceTest {
             val model = ResponsesModel(server.url("/v1").toString(), BearerToken.fixed("dummy-auth-for-test"),
                 "trace-test", Capabilities(true, false, 4096, false), OkHttpClient())
             val store = TraceStore(temp.newFolder())
-            val goal = "列出应用 PRIVATE_GOAL"
+            val goal = "列出Apply PRIVATE_GOAL"
             suspend fun replay(trace: RunTrace?): Pair<List<String>, List<String>> {
                 fun json(s: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(s)
-                server.enqueue(json("""{"status":"completed","output":[{"type":"function_call","call_id":"call_apps","name":"phone_list_apps","arguments":"{}"}],"usage":{"input_tokens":3800,"output_tokens":4}}"""))
-                server.enqueue(json("""{"error":{"param":"include","message":"unsupported"}}""").setResponseCode(400))
-                server.enqueue(json("""{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"好了"}]}],"usage":{"input_tokens":1100,"input_tokens_details":{"cached_tokens":0},"output_tokens":2}}"""))
+                server.enqueue(json(" ""{"status":"completed","output":[{"type":"function_call","call_id":"call_apps","name":"phone_list_apps","arguments":"{}"}],"usage":{"input_tokens":3800,"output_tokens":4}}" ""))
+                server.enqueue(json(" ""{"error":{"param":"include","message":"unsupported"}}" "").setResponseCode(400))
+                server.enqueue(json(" ""{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"OK了"}]}],"usage":{"input_tokens":1100,"input_tokens_details":{"cached_tokens":0},"output_tokens":2}}" ""))
                 val tools = mutableListOf<String>()
                 val screen = object : ScreenPort by FakeScreen() {
                     override suspend fun listApps() = listOf("com.example" to ("very long application label ".repeat(5000)))
@@ -96,11 +96,11 @@ class RunTraceTest {
     @Test fun privatePayloadMasksSecretsAndOpaqueStateAndFingerprintsTheActualImage() {
         val img = Part.Image("aW1hZ2VkYXRh", width = 20, height = 30)
         val messages = listOf(Message(Role.User, listOf(img), Author.User))
-        val body = Json.parseToJsonElement("""{"instructions":"go","input":[
+        val body = Json.parseToJsonElement(" ""{"instructions":"go","input":[
             {"type":"reasoning","encrypted_content":"private_opaque"},
             {"type":"function_call","name":"phone_type_text","call_id":"c","arguments":"{\"text\":\"private_typed\"}"},
             {"type":"function_call_output","call_id":"c","output":"{\"password\":\"private_secret\",\"url\":\"https://bob:private_user@local/path?token=private_token\"}"},
-            {"type":"message","content":[{"type":"input_image","image_url":"data:image/png;base64,aW1hZ2VkYXRh"}]}]}""").jsonObject
+            {"type":"message","content":[{"type":"input_image","image_url":"data:image/png;base64,aW1hZ2VkYXRh"}]}]}" "").jsonObject
         val blocks = TracePayload.blocks(body, messages, { Verb.TypeText }, InferenceProtocol.Responses)
         val display = blocks.joinToString { it.text }
         for (secret in listOf("private_opaque","private_typed","private_secret","private_token","private_user","aW1hZ2VkYXRh"))
@@ -116,13 +116,13 @@ class RunTraceTest {
         fun request(step: Int, input: String) = TraceCall(trace, step, model, { null }, null)
             .begin(Json.parseToJsonElement(input).jsonObject, emptyList())!!
         for ((n, json) in listOf(
-            """{"input":["first"]}""", """{"input":["first","new"]}""", """{"input":["rewritten","new"]}"""
+            " ""{"input":["first"]}" "", " ""{"input":["first","new"]}" "", " ""{"input":["rewritten","new"]}" ""
         ).withIndex()) {
             val span = request(n + 1, json)
             completed += span.id
             trace.end(span, "ok", 100, 20, 5)
         }
-        val pending = request(4, """{"input":["rewritten","new"]}""")
+        val pending = request(4, " ""{"input":["rewritten","new"]}" "")
         val files = store.archive("running")!!
         assertEquals(listOf("first", "append input[1]", "input[0]", "same"), files.rows().drop(1).map { it.difference })
         val body = generateSequence(0) { it + 1 }.map { files.bodyPage(completed[2], it * 8, 8)!! }
@@ -190,7 +190,7 @@ class RunTraceTest {
         val attempt = TraceCall(trace, 7, model, { null }, null).begin(body, emptyList())!!
         val response = ModelReply(listOf(Part.Text(longText)), StopReason.EndTurn, null)
         trace.end(attempt, "ok", 50, 0, 1) { TracePayload.reply(response) { null } }
-        trace.event(RunEvent.TaskEnded(System.currentTimeMillis(), "succeeded", ""))
+        trace.event(RunEvent.TaskEnded(System.currentTimeMillis(), "succeeded", " "))
         store.finish(trace)
         val archive = store.archive("case")!!
         val (root, child) = archive.exported()
@@ -267,7 +267,7 @@ class RunTraceTest {
                 MockResponse()
                     .setResponseCode(400)
                     .setHeader("Content-Type", "application/json")
-                    .setBody("""{"error":{"message":"Invalid request for PRIVATE_GOAL token=secret_tok sk-1234567890abcdef123456"}}"""),
+                    .setBody(" ""{"error":{"message":"Invalid request for PRIVATE_GOAL token=secret_tok sk-1234567890abcdef123456"}}" ""),
             )
             val model = ResponsesModel(
                 server.url("/v1").toString(),

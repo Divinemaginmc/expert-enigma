@@ -1,6 +1,6 @@
 package com.wangzan101.vexia_zovex.core.learn.skills
 
-/** 测试用的内存实现,语义同 app 层的文件实现。 */
+/** Test用的内存实现,语义同 app 层的Files实现。 */
 class InMemoryPersonalSkills(vararg skills: PersonalSkill) : PersonalSkills {
     private val active = linkedMapOf<String, PersonalSkill>().apply { skills.forEach { put(it.name, it) } }
     private val drafts = linkedMapOf<String, PersonalSkill>()
@@ -26,11 +26,11 @@ class InMemoryPersonalSkills(vararg skills: PersonalSkill) : PersonalSkills {
 
 fun personalSkill(
     name: String,
-    body: String = "## 入口\n打开 App\n## 步骤\n1. 做事",
+    body: String = "## 入口\nOpen app\n## 步骤\n1. 做事",
     display: String = name,
     description: String = "描述$name",
     status: SkillStatus = SkillStatus.active,
-    extraMeta: String = "",
+    extraMeta: String = " ",
 ) = PersonalSkill(
     name = name,
     markdown = "---\nname: $name\ndisplay: $display\ndescription: $description\n${extraMeta}source: learned\n---\n$body",

@@ -69,8 +69,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 
 /**
- * 页面底:干净的近白(深色下近黑),不加渐变。
- * 设了背景图片时铺满图片、再盖一层同色遮罩(见 [SkinBackdrop]),卡片和文字照旧。
+ * 页面底:干净的近白(深色Down近黑),不加渐变。
+ * 设了Background image时铺满Images", "再盖一层同色遮罩(见 [SkinBackdrop]),卡片和Text照旧。
  */
 @Composable
 fun PageBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
@@ -78,11 +78,11 @@ fun PageBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.
     val haze = LocalGlassHaze.current
     val glassBackdrop = rememberGlassBackdrop()
     val c = VexiaZovexTheme.colors
-    // 顶部的环境光:纯黑白的极淡辉光,给纯色底一点明暗层次;无壁纸时画在纯色底上,
-    // 有壁纸时壁纸盖在光斑上,不影响壁纸观感。
+    // 顶部的环境光:纯黑白的极淡辉光,给纯色底一点明暗层次;None壁纸时画在纯色底Up,
+    // 有壁纸时壁纸盖在光斑Up,不影响壁纸观感。
     val glow = if (c.isDark) Color(0xFF1F1F26) else Color(0xFFE6E6EC)
-    // 有没有图都是同一个结构:图是异步读的,换结构会让里面的页面整个重建、丢掉状态。
-    // 背景单独一层画在内容下面,并记成玻璃的模糊源:卡片/顶栏就近糊它,后面滚过的内容照旧走各自的 hazeSource。
+    // 有None图都是同一个结构:图是异步读的,Use结构会让里面的页面整个重建", "丢掉Status。
+    // 背景单独一层画在ContentDown面,并记成玻璃的Blur源:卡片/顶栏就近糊它,后面滚过的Content照旧走各自的 hazeSource。
     // 同一层也记进 glassBackdrop,hero 面用它做真折射。
     Box(modifier.fillMaxSize()) {
         Box(
@@ -113,9 +113,9 @@ fun PageBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.
 }
 
 /**
- * 页面底色:顶栏、输入栏底下的渐隐这些要挡住滚动内容的地方用它。
- * 有背景图片且 [color] 就是页面底色时,照着同一位置画一块页面背景,和页面底连成一片;
- * [fade] 是从透明到页面底色的渐变,有背景图片时当作透明度的遮罩用。
+ * 页面底色:顶栏", "Input栏底Down的渐隐这些要挡住ScrollContent的地方用它。
+ * 有Background image且 [color] 就是页面底色时,照着同一Location画一块页面背景,和页面底连成一片;
+ * [fade] 是从透明到页面底色的渐变,有Background image时当作透明度的遮罩用。
  */
 fun Modifier.pageBackground(color: Color, fade: Brush? = null): Modifier = composed {
     val backdrop = LocalSkinBackdrop.current
@@ -125,7 +125,7 @@ fun Modifier.pageBackground(color: Color, fade: Brush? = null): Modifier = compo
     if (fade == null) {
         placed.drawBehind { backdrop.draw(this, origin) }
     } else {
-        // 先画背景,再按渐变的透明度裁掉:上面透明、下面实
+        // 先画背景,再按渐变的透明度裁掉:Up面透明", "Down面实
         placed.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawBehind {
                 backdrop.draw(this, origin)
@@ -134,7 +134,7 @@ fun Modifier.pageBackground(color: Color, fade: Brush? = null): Modifier = compo
     }
 }
 
-/** 卡片的底:有玻璃源且非简约列表时是磨砂玻璃,否则白底 + 黑 5% 描边 + 极淡阴影(深色下只有描边)。 */
+/** 卡片的底:有玻璃源且非简约列表时是磨砂玻璃,否则白底 + 黑 5% 描边 + 极淡阴影(深色Down只有描边)。 */
 fun Modifier.cardSurface(colors: VexiaZovexColors, shape: Shape = VexiaZovexShapes.Card): Modifier = composed {
     val haze = LocalGlassHaze.current
     if (haze != null && !LocalPlainList.current) {
@@ -150,20 +150,20 @@ fun Modifier.cardSurface(colors: VexiaZovexColors, shape: Shape = VexiaZovexShap
     }
 }
 
-/** 悬浮元素的阴影(输入栏、浮在内容上的按钮)。 */
+/** 悬浮元素的阴影(Input栏", "浮在ContentUp的按钮)。 */
 fun Modifier.floatShadow(colors: VexiaZovexColors, shape: Shape): Modifier =
     shadow(14.dp, shape, clip = false, ambientColor = colors.floatShadow.copy(alpha = 0.3f), spotColor = colors.floatShadow.copy(alpha = 0.35f))
 
-/** 一张卡片,内容裁在圆角里(行的按压效果不出角)。玻璃化由 [cardSurface] 决定。 */
+/** 一张卡片,Content裁在圆角里(行的按压效果不出角)。玻璃化由 [cardSurface] 决定。 */
 @Composable
 fun VexiaZovexCard(modifier: Modifier = Modifier, shape: Shape = if (LocalPlainList.current) PlainCardShape else VexiaZovexShapes.Card, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().cardSurface(VexiaZovexTheme.colors, shape).clip(shape), content = content)
 }
 
 /**
- * 分组卡片:一组 [ListRow]。下面自带 8dp 间距,和下一组的 [GroupLabel](上 6、字高 18、下 8)合起来,两张卡片之间是 40。
- * 行与行的分隔线由行自己画,从文字处开始。
- * [note] 非空时在卡片底部内嵌一条说明带,和卡片圆角、描边融为一体。
+ * 分组卡片:一组 [ListRow]。Down面自带 8dp 间距,和Down一组的 [GroupLabel](Up 6", "字High 18", "Down 8)合起来,两张卡片之间是 40。
+ * 行与行的分隔线由行自己画,从Text处From。
+ * [note] 非空时在卡片底部内嵌一条Speak明带,和卡片圆角", "描边融为一体。
  */
 @Composable
 fun GroupCard(
@@ -179,8 +179,8 @@ fun GroupCard(
         }
         return
     }
-    // 简约列表:各行(ListRow / RadioRow)的说明收进 CardNotes,和 GroupCard 自己的 note 一起画在卡片底部。
-    // 各行是在 SideEffect 里交的,组合到这里时这一帧的还没到:脚注放到测量时再组合,第一帧就在,卡片不会下一帧再长高。
+    // 简约列表:各行(ListRow / RadioRow)的Speak明收进 CardNotes,和 GroupCard 自己的 note 一起画在卡片底部。
+    // 各行是在 SideEffect 里交的,组合到这里时这一帧的还没到:脚注放到测量时再组合,第一帧就在,卡片不会Down一帧再长High。
     val notes = remember { CardNotes() }
     VexiaZovexCard(modifier.padding(bottom = 8.dp)) {
         CompositionLocalProvider(LocalCardNotes provides notes) {
@@ -203,7 +203,7 @@ fun GroupCard(
 
 /**
  * 测量时才组合 [content]:这时同一帧前面各行在 SideEffect 里交给 [CardNotes] 的东西都到了。
- * 按各行交上来的东西定的卡片内容放在这里组合,第一帧就是定下来的样子。
+ * 按各行交Up来的东西定的卡片Content放在这里组合,第一帧就是定Down来的Look。
  */
 @Composable
 private fun ComposedAfterRows(content: @Composable ColumnScope.() -> Unit) {
@@ -227,17 +227,17 @@ private fun AttachedCardNote(note: String, color: Color = Color.Unspecified) {
 }
 
 /**
- * 一张卡片里各行交上来的说明和图标。各行在 SideEffect 里交,同一帧组合的时候还没到齐:
- * 按它们定的东西(脚注、整组图标去留)只在测量、绘制时读(脚注见 [ComposedAfterRows],图标见 [rememberCardIcon]),
- * 不在组合里读,否则第一帧是没交齐时的样子,下一帧再变(图标闪一下、卡片突然长高)。
+ * 一张卡片里各行交Up来的Speak明和图标。各行在 SideEffect 里交,同一帧组合的时候还没到齐:
+ * 按它们定的东西(脚注", "整组图标去留)只在测量", "绘制时读(脚注见 [ComposedAfterRows],图标见 [rememberCardIcon]),
+ * 不在组合里读,否则第一帧是没交齐时的Look,Down一帧再变(图标闪一Down", "卡片突然长High)。
  */
 class CardNotes {
     internal class Note(val title: String, val text: String, val selected: Boolean?)
     internal val items = androidx.compose.runtime.mutableStateMapOf<Any, Note>()
-    /** 各行的图标(没有图标记 null)。 */
+    /** 各行的图标(None图Mark null)。 */
     internal val icons = androidx.compose.runtime.mutableStateMapOf<Any, Any?>()
 
-    /** 同一组里同一个图标出现三次以上,或有的行有图标有的没有,整组都不放图标:图标只在能帮你区分时出现。 */
+    /** 同一组里同一个图标出现三次以Up,or有的行有图标有的None,整组都不放图标:图标只在能帮You区分时出现。 */
     internal val hideIcons: Boolean
         get() {
             val all = icons.values.toList()
@@ -246,7 +246,7 @@ class CardNotes {
             return shown.isNotEmpty() && (shown.size < all.size || shown.groupingBy { it }.eachCount().values.any { it >= 3 })
         }
 
-    /** 单选组只说选中那项;只有一条就直接说;多条按「标题:说明」逐行列出。 */
+    /** 单选组只Speak选Medium那项;只有一条就直接Speak;多条按「Title:Speak明」逐行列出。 */
     internal fun footnote(): String? {
         val all = items.values.toList()
         if (all.isEmpty()) return null
@@ -259,7 +259,7 @@ class CardNotes {
 
 val LocalCardNotes = androidx.compose.runtime.staticCompositionLocalOf<CardNotes?> { null }
 
-/** 把这一行的说明交给所在卡片;不在简约列表的卡片里时返回 false,由行自己显示。 */
+/** 把这一行的Speak明交给所在卡片;不在简约列表的卡片里时Back false,由行自己Show。 */
 @Composable
 internal fun rememberCardNote(title: String, note: String?, selected: Boolean? = null): Boolean {
     val sink = LocalCardNotes.current ?: return false
@@ -270,7 +270,7 @@ internal fun rememberCardNote(title: String, note: String?, selected: Boolean? =
     return true
 }
 
-/** 状态卡:左边圆形图标,右边标题和说明。用于页面顶上的总状态;非简约列表时用 hero 折射玻璃。 */
+/** Status卡:Left边圆形图标,Right边Title和Speak明。用于页面顶Up的总Status;非简约列表时用 hero 折射玻璃。 */
 @Composable
 fun StateCard(
     icon: ImageVector,
@@ -291,7 +291,7 @@ fun StateCard(
         ) {
             val (bg, fg) = tone.colors(c)
             if (plain) {
-                // 简约列表:不画圆底;正常状态用正文色,只有要你处理的才上色
+                // 简约列表:不画圆底;WorksStatus用正文色,只有Needs you的才Up色
                 val tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) c.ink else fg
                 Icon(icon, null, Modifier.size(22.dp), tint = tint)
             } else Box(Modifier.size(36.dp).background(bg, CircleShape), contentAlignment = Alignment.Center) {
@@ -317,7 +317,7 @@ fun StateCard(
     }
 }
 
-/** 页面顶部的说明:一行灰字,和页脚说明同一个样子,不另画底色、图标、竖条。 */
+/** 页面顶部的Speak明:一行灰字,和页脚Speak明同一个Look,不另画底色", "图标", "竖条。 */
 @Composable
 fun PageIntro(
     text: String,
@@ -332,9 +332,9 @@ fun PageIntro(
 }
 
 /**
- * 状态横幅:浅色底 + 图标 + 一段文字,默认是红底的出错提示(保存失败、加载失败)。
- * [tone] 换成 [TileTone.Warn] / [TileTone.Ok] 就是提醒和完成。文字可以多行,图标对齐第一行。
- * 出现时读屏会念出来。不自带外边距,放在页面里时由调用方加(通常是 `padding(bottom = 12.dp)`)。
+ * Status横幅:浅色底 + 图标 + 一段Text,Default是红底的ErrorNotes(Couldn’t save", "Couldn\'t load)。
+ * [tone] Use成 [TileTone.Warn] / [TileTone.Ok] 就是提醒和Done。Text可以多行,图标对齐第一行。
+ * 出现时Reading the screen会念出来。不自带外边距,放在页面里时由Calls方加(通常是 `padding(bottom = 12.dp)`)。
  */
 @Composable
 fun NoticeBanner(
@@ -362,16 +362,16 @@ fun NoticeBanner(
 
 // ---------- 悬浮玻璃 ----------
 
-/** 能做背景模糊(安卓 12 起有 RenderEffect);不能时玻璃退回不透明的卡片底。 */
+/** 能做背景Blur(安卓 12 起有 RenderEffect);不能时玻璃退回不透明的卡片底。 */
 val GlassBlurSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-/** 玻璃后面那层内容的画面:内容用 [glassSource] 画进来,[GlassBar] 取它模糊后垫在自己底下。 */
+/** 玻璃后面那层Content的画面:Content用 [glassSource] 画进来,[GlassBar] 取它Blur后垫在自己底Down。 */
 @Stable
 class GlassBackdrop internal constructor(internal val layer: GraphicsLayer) {
     internal var origin by mutableStateOf(Offset.Zero)
 }
 
-/** 不支持模糊时为 null,[GlassBar] 就用不透明底。 */
+/** Not supportedBlur时为 null,[GlassBar] 就用不透明底。 */
 @Composable
 fun rememberGlassBackdrop(): GlassBackdrop? {
     if (!GlassBlurSupported) return null
@@ -379,7 +379,7 @@ fun rememberGlassBackdrop(): GlassBackdrop? {
     return remember(layer) { GlassBackdrop(layer) }
 }
 
-/** 把这块内容记成玻璃的背景。玻璃本身不能在这块内容里面。 */
+/** 把这块Content记成玻璃的背景。玻璃本身不能在这块Content里面。 */
 fun Modifier.glassSource(backdrop: GlassBackdrop?): Modifier =
     if (backdrop == null) this
     else onGloballyPositioned { backdrop.origin = it.positionInRoot() }
@@ -389,8 +389,8 @@ fun Modifier.glassSource(backdrop: GlassBackdrop?): Modifier =
         }
 
 /**
- * 玻璃输入栏的外壳:Haze 背景模糊 + 镜面高光边 + 悬浮阴影,高至少 52。
- * [haze] 为 null(没有玻璃源、或系统 < Android 12)时退回不透明底。
+ * 玻璃Input栏的外壳:Haze 背景Blur + 镜面High光边 + 悬浮阴影,High至少 52。
+ * [haze] 为 null(None玻璃源", "or系统 < Android 12)时退回不透明底。
  */
 @Composable
 fun GlassBar(
@@ -410,8 +410,8 @@ fun GlassBar(
 }
 
 /**
- * 一小块悬浮磨砂玻璃:背景模糊 + 镜面高光边 + 悬浮阴影,尺寸随内容(顶栏的菜单/标题/新建按钮用)。
- * [haze] 为 null(没有玻璃源、或系统 < Android 12)时退回不透明底。
+ * 一Small块悬浮磨砂玻璃:背景Blur + 镜面High光边 + 悬浮阴影,尺寸随Content(顶栏的Menu/Title/New按钮用)。
+ * [haze] 为 null(None玻璃源", "or系统 < Android 12)时退回不透明底。
  */
 @Composable
 fun GlassSurface(
@@ -423,13 +423,13 @@ fun GlassSurface(
     VexiaZovexGlass(shape = shape, material = GlassSurfaceMaterial, modifier = modifier, haze = haze, content = content)
 }
 
-/** 简约列表风格开着:分组是大圆角纯白卡片,图标不垫底块,状态胶囊写成灰字。 */
+/** 简约列表风格开着:分组是Large圆角纯白卡片,图标不垫底块,Status胶囊写成灰字。 */
 val LocalPlainList = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /** 简约列表里分组卡片的圆角。 */
 val PlainCardShape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
 
-/** 设置、AI 电话这类列表页:换成简约列表的配色和样式。 */
+/** Settings", "AI calls这类列表页:Use成简约列表的配色和样式。 */
 @Composable
 fun PlainListTheme(content: @Composable () -> Unit) {
     val base = VexiaZovexTheme.colors
@@ -442,8 +442,8 @@ fun PlainListTheme(content: @Composable () -> Unit) {
 }
 
 /**
- * 交上这一行的图标,返回「所在组让不让画图标」。组里的取舍([CardNotes.hideIcons])要等各行都交上来,
- * 返回的函数只在测量、绘制时调用;在组合里调用会先画出来、下一帧再整组收起。
+ * 交Up这一行的图标,Back「所在组让不让画图标」。组里的取舍([CardNotes.hideIcons])要等各行都交Up来,
+ * Back的函数只在测量", "绘制时Calls;在组合里Calls会先画出来", "Down一帧再整组Collapse。
  */
 @Composable
 internal fun rememberCardIcon(icon: androidx.compose.ui.graphics.vector.ImageVector?): () -> Boolean {

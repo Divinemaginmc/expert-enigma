@@ -27,19 +27,19 @@ import java.io.IOException
 
 @Serializable
 data class SlackBotIdentity(
-    val url: String = "",
-    val team: String = "",
-    val user: String = "",
-    @SerialName("team_id") val teamId: String = "",
-    @SerialName("user_id") val userId: String = "",
+    val url: String = " ",
+    val team: String = " ",
+    val user: String = " ",
+    @SerialName("team_id") val teamId: String = " ",
+    @SerialName("user_id") val userId: String = " ",
     @SerialName("bot_id") val botId: String? = null,
 )
 
 @Serializable
 data class SlackFile(
-    val id: String = "",
+    val id: String = " ",
     val name: String = "image.png",
-    val mimetype: String = "",
+    val mimetype: String = " ",
     val size: Long = 0L,
     @SerialName("url_private_download") val urlPrivateDownload: String? = null,
     @SerialName("url_private") val urlPrivate: String? = null,
@@ -59,33 +59,33 @@ data class SlackMessage(
     val channelId: String,
     val channelType: String,
     val userId: String,
-    val teamId: String = "",
-    val text: String = "",
-    val ts: String = "",
+    val teamId: String = " ",
+    val text: String = " ",
+    val ts: String = " ",
     val threadTs: String? = null,
     val files: List<SlackFile> = emptyList(),
 )
 
-/** `conversations.history` 一次拉回的顶层私信,加上这批消息里已有回复的消息列元数据。 */
+/** `conversations.history` 一次拉回的顶层私信,加Up这批Messages里已有Reply的Messages列元Data。 */
 data class SlackHistoryBatch(
     val messages: List<SlackMessage>,
-    /** 顶层消息里查到已有回复的消息列:键为父消息 ts,值为 `latest_reply`(接口没给时为空串)。 */
+    /** 顶层Messages里查到已有Reply的Messages列:键为父Messages ts,Value为 `latest_reply`(API type没给时为空串)。 */
     val activeThreads: Map<String, String> = emptyMap(),
-    /** 这次翻页见到的所有顶层消息 ts(含机器人消息),用于判断某条追问是否已由历史接口确认过。 */
+    /** 这次翻页见到的所有顶层Messages ts(含BotMessages),用于判断某条追问是否已由历史API type确认过。 */
     val inspectedParentTs: Set<String> = emptySet(),
 )
 
-/** 频道里 @机器人 的事件类型;转成的 [SlackMessage.channelType] 也记成它,和私信("im")分开。 */
+/** 频道里 @Bot 的事件类型;转成的 [SlackMessage.channelType] 也记成它,和私信("im")分开。 */
 const val SLACK_MENTION = "app_mention"
 
 /**
- * 私信里的一条消息(Socket 事件或 conversations.history 里的一项)转成 [SlackMessage]:
- * 只认普通消息和带文件的消息,机器人发的、编辑删除这类子类型都不要。两条来路同一套规则。
+ * 私信里的一条Messages(Socket 事件or conversations.history 里的一项)转成 [SlackMessage]:
+ * 只认普通Messages和带Files的Messages,Bot发的", "EditDelete这类子类型都不要。两条来路同一套规则。
  */
 internal fun slackImMessageOf(json: Json, event: JsonObject, channelId: String, eventId: String?, teamId: String): SlackMessage? =
     slackMessageOf(json, event, channelId, eventId, teamId)
 
-/** [slackImMessageOf] 的规则,事件类型和记下的会话类型可换(频道里 @机器人 的事件见 [SLACK_MENTION])。 */
+/** [slackImMessageOf] 的规则,事件类型和Remember的会话类型可Use(频道里 @Bot 的事件见 [SLACK_MENTION])。 */
 internal fun slackMessageOf(
     json: Json, event: JsonObject, channelId: String, eventId: String?, teamId: String,
     type: String = "message", channelType: String = "im",
@@ -112,7 +112,7 @@ internal fun slackMessageOf(
     )
 }
 
-/** Slack 的 ts("秒.微秒")按数值比先后。 */
+/** Slack 的 ts("秒.微秒")按数Value比先后。 */
 fun slackTsAfter(ts: String, other: String): Boolean =
     (ts.toBigDecimalOrNull() ?: java.math.BigDecimal.ZERO) > (other.toBigDecimalOrNull() ?: java.math.BigDecimal.ZERO)
 
@@ -128,7 +128,7 @@ class SlackAuthException(
 
 class SlackSocketDisabledException(message: String) : IOException(message)
 
-/** Slack Web API。[http] 由调用方按代理设置构造(见 SlackRuntime),这里不自己建客户端。 */
+/** Slack Web API。[http] 由Calls方按代理Settings构造(见 SlackRuntime),这里不自己建客户端。 */
 class SlackApi(
     private val http: OkHttpClient,
     private val baseUrl: String = DEFAULT_BASE_URL,
@@ -165,7 +165,7 @@ class SlackApi(
             val payload = buildJsonObject {
                 put("channel", channelId)
                 put("text", chunk)
-                // 切成几条时每条都挂进同一个消息列,不让后面几条落到频道顶层
+                // 切成几条时每条都挂进同一个Messages列,不让后面几条落到频道顶层
                 if (!threadTs.isNullOrBlank()) {
                     put("thread_ts", threadTs)
                 }
@@ -182,14 +182,14 @@ class SlackApi(
     }
 
     /**
-     * 私信 [channelId] 里 [oldestTs] 之后的消息(不含它),按时间从旧到新。离线期间漏掉的消息靠它补。
-     * 接口一次最多给 [limit] 条、从新到旧;还有更多(`has_more`)时把这一页最旧那条的 ts 当 `latest` 接着往前翻
-     * (时间边界不含那条自己),翻到没有更多为止。先取完再按从旧到新交给调用方,任务照用户发的先后起。
+     * 私信 [channelId] 里 [oldestTs] 之后的Messages(不含它),按Time从旧到New。离线期间漏掉的Messages靠它补。
+     * API type一次最多给 [limit] 条", "从New到旧;还有More(`has_more`)时把这一页最旧那条的 ts 当 `latest` 接着往前翻
+     * (Time边界不含那条自己),翻到NoneMore为止。先取完再按从旧到New交给Calls方,任务照User发的先后起。
      */
     suspend fun historyAfter(rawBotToken: String, channelId: String, oldestTs: String, limit: Int = 100): List<SlackMessage> =
         historyAfterWithThreads(rawBotToken, channelId, oldestTs, limit).messages
 
-    /** 同 [historyAfter],额外返回这批顶层消息(含机器人发的追问)里已有回复的消息列元数据,供重连补收追回列里的回复。 */
+    /** 同 [historyAfter],额外Back这批顶层Messages(含Bot发的追问)里已有Reply的Messages列元Data,供重连补收追回列里的Reply。 */
     suspend fun historyAfterWithThreads(
         rawBotToken: String,
         channelId: String,
@@ -231,16 +231,16 @@ class SlackApi(
                             }
                         }
                     }
-                    slackImMessageOf(json, event, channelId, eventId = null, teamId = "")?.let { collected += it }
+                    slackImMessageOf(json, event, channelId, eventId = null, teamId = " ")?.let { collected += it }
                 }
             }
-            // 没有更多、或者这一页没有能当边界的 ts,就到此为止
+            // NoneMore", "or者这一页None能当边界的 ts,就到此为止
             val oldest = messages?.mapNotNull { (it as? JsonObject)?.get("ts")?.jsonPrimitive?.contentOrNull }
                 ?.minWithOrNull(compareBy<String> { it.toBigDecimalOrNull() ?: java.math.BigDecimal.ZERO })
             if (body["has_more"]?.jsonPrimitive?.booleanOrNull != true || oldest == null) break
             val previous = latest
             latest = oldest
-            // 边界得往前走;没往前走就停,别让循环停不下来
+            // 边界得往前走;没往前走就停,别让循环停不Down来
             if (previous != null && !slackTsAfter(previous, oldest)) break
         }
         SlackHistoryBatch(
@@ -251,9 +251,9 @@ class SlackApi(
     }
 
     /**
-     * 私信 [channelId] 里消息列 [threadTs] 中 [oldestTs] 之后的回复(不含父消息 [threadTs] 自身和 [oldestTs]),
-     * 按时间从旧到新。`conversations.replies` 固定带回父消息本身,跨页时通过 `response_metadata.next_cursor`
-     * 传 `cursor` 续翻(页序可能从新到旧),全部取完后按 ts 去重并从旧到新排序。
+     * 私信 [channelId] 里Messages列 [threadTs] Medium [oldestTs] 之后的Reply(不含父Messages [threadTs] 自身和 [oldestTs]),
+     * 按Time从旧到New。`conversations.replies` 固定带回父Messages本身,跨页时Pass `response_metadata.next_cursor`
+     * 传 `cursor` 续翻(页序可能从New到旧),All取完后按 ts 去重并从旧到New排序。
      */
     suspend fun repliesAfter(
         rawBotToken: String,
@@ -288,7 +288,7 @@ class SlackApi(
                     val event = item as? JsonObject ?: continue
                     val rawTs = event["ts"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: continue
                     if (rawTs == threadTs) continue
-                    val parsed = slackImMessageOf(json, event, channelId, eventId = null, teamId = "") ?: continue
+                    val parsed = slackImMessageOf(json, event, channelId, eventId = null, teamId = " ") ?: continue
                     if (slackTsAfter(parsed.ts, oldestTs) && parsed.ts !in collected) {
                         collected[parsed.ts] = parsed.copy(threadTs = parsed.threadTs ?: threadTs)
                     }
@@ -318,8 +318,8 @@ class SlackApi(
         channelId: String,
         bytes: ByteArray,
         fileName: String,
-        caption: String = "",
-        /** 有值时发到这个消息列里(和文字的 thread_ts 同一个值)。 */
+        caption: String = " ",
+        /** 有Value时发到这个Messages列里(和Text的 thread_ts 同一个Value)。 */
         threadTs: String? = null,
     ) = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawBotToken)
@@ -437,7 +437,7 @@ class SlackApi(
         const val MAX_MESSAGE_CHARS = 3900
         const val MAX_DOWNLOAD_BYTES = 20L * 1024L * 1024L
         private const val MAX_REPLIES_PAGES = 50
-        /** token 被拒、被撤销、过期,或账号/工作区被停用:重试不会好,要重新绑定。 */
+        /** token 被拒", "被Undo", "过期,orAccount/Workspace被停用:Retry不会OK,要Link again。 */
         val AUTH_ERRORS = setOf(
             "invalid_auth", "not_authed", "token_revoked", "token_expired", "account_inactive",
             "team_disabled",
@@ -462,7 +462,7 @@ class SlackApi(
             if (teamId.isNotBlank()) "https://slack.com/app_redirect?channel=${botUserId.trim()}&team=${teamId.trim()}"
             else "https://slack.com/app_redirect?channel=${botUserId.trim()}"
 
-        fun appManifestJson(): String = """
+        fun appManifestJson(): String = " ""
             {
               "display_information": {
                 "name": "Vexia Zovex"
@@ -504,6 +504,6 @@ class SlackApi(
                 "token_rotation_enabled": false
               }
             }
-        """.trimIndent()
+        " "".trimIndent()
     }
 }

@@ -28,10 +28,10 @@ import org.junit.runner.RunWith
 import com.wangzan101.vexia_zovex.shell.IVexiaZovexShell
 
 /**
- * 真机测试:内置助手经无线调试起来、交接 Binder、在自己的虚拟屏上注入点击,解绑后助手留着、再绑定直接可用。
- * 前提:安卓 12+,无线调试开着。配对二选一:
- * - 带 `-e pairingCode <6 位码>`(可加 `-e pairingPort <端口>`),此时系统的「使用配对码配对」窗口要开着;
- * - 已经用 Vexia Zovex 的钥匙配对过:带 `-e assumePaired true`。
+ * 真机Test:Built-in helper经Wireless debugging起来", "交接 Binder", "在自己的Virtual displayUp注入Tap,解绑后助手留着", "再绑定直接Ready。
+ * 前提:安卓 12+,Wireless debugging开着。Pairing二选一:
+ * - 带 `-e pairingCode <6 位码>`(可加 `-e pairingPort <Port>`),此时系统的「使Pair with a code」窗口要开着;
+ * - 已经用 Vexia Zovex 的钥匙Pairing过:带 `-e assumePaired true`。
  */
 @RunWith(AndroidJUnit4::class)
 class BuiltinHelperDeviceTest {
@@ -137,7 +137,7 @@ class BuiltinHelperDeviceTest {
             val oldProtocol = shell.setDeviceFilePolicy(1, session, 3, true)
             assertEquals("invalid", oldProtocol.getString("status"))
             assertEquals(2, oldProtocol.getInt("protocol"))
-            assertEquals("invalid", shell.setDeviceFilePolicy(2, "", 3, true).getString("status"))
+            assertEquals("invalid", shell.setDeviceFilePolicy(2, " ", 3, true).getString("status"))
             assertEquals("invalid", shell.setDeviceFilePolicy(2, session, -1, true).getString("status"))
             assertEquals("ok", set(3, true).getString("status"))
             assertTrue(name in shell.listFiles(null, 128).getStringArrayList("names")!!)
@@ -255,7 +255,7 @@ class BuiltinHelperDeviceTest {
             assertNotNull("display $displayId not visible", dm.getDisplay(displayId))
             assertTrue("injectTap", bound.injectTap(displayId, 100, 100))
 
-            // 解绑:屏被撤掉,和服务结束一样;助手进程和它的 Binder 还在
+            // 解绑:屏被撤掉,和ServerUntil一样;助手进程和它的 Binder 还在
             main.runOnMainSync { conn.unbind() }
             assertNull(conn.shell.value)
             assertTrue("display not released on unbind", poll(5_000) { dm.getDisplay(displayId) == null })

@@ -18,14 +18,14 @@ import java.util.Base64
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.thread
 
-/** 进程内的一对管道:客户端一端是 [CdpStream],服务端一端给假 DevTools 用。 */
+/** 进程内的一对管道:客户端一端是 [CdpStream],Server端一端给假 DevTools 用。 */
 class PipeStream(override val input: InputStream, override val output: OutputStream, private val onClose: () -> Unit) : CdpStream {
     override fun close() = onClose()
 }
 
 /**
- * 假 DevTools:每次 [open] 起一个服务线程。`/json/...` 走 HTTP;其余路径做 WebSocket 升级,
- * 之后每条文本消息交给 [onMessage](默认回 `{"echo": params}`)。服务端独立实现帧编解码,不复用客户端代码。
+ * 假 DevTools:每次 [open] 起一个Server线程。`/json/...` 走 HTTP;其余路径做 WebSocket 升级,
+ * 之后每条文本Messages交给 [onMessage](Default回 `{"echo": params}`)。Server端独立实现帧编解码,不复用客户端代码。
  */
 class FakeDevTools(
     private val badAccept: Boolean = false,
@@ -73,7 +73,7 @@ class FakeDevTools(
         @Volatile var sawMaskedBytesDifferent = false
         @Volatile var clientCloseCode: Int? = null
         @Volatile var requestHeaders: Map<String, String> = emptyMap()
-        @Volatile var requestLine = ""
+        @Volatile var requestLine = " "
 
         fun serve() {
             requestLine = Http.readLine(input) ?: return
@@ -176,7 +176,7 @@ class FakeDevTools(
             out.flush()
         }
 
-        /** 不发关闭帧直接断。 */
+        /** 不发Turn off帧直接断。 */
         fun drop() = closer()
     }
 }

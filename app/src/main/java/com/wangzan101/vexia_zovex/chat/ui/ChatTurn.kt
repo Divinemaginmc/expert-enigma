@@ -86,7 +86,7 @@ import com.wangzan101.vexia_zovex.settings.ui.StatusCopy
 import com.wangzan101.vexia_zovex.ui.MarkdownModel
 import com.wangzan101.vexia_zovex.ui.MarkdownText
 
-/** 跳转目标行的短暂高亮:一条全宽淡色底,约 1.8 秒后渐隐。 */
+/** 跳转目标行的短暂High亮:一条全宽淡色底,约 1.8 秒后渐隐。 */
 @Composable
 internal fun JumpHighlight(active: Boolean, reduceMotion: Boolean, content: @Composable () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -101,24 +101,24 @@ internal fun LazyListScope.exchange(
     index: Int, ex: Exchange, conversationId: String?, stage: Takeover.Stage, vm: ChatViewModel, reduceMotion: Boolean,
     openRun: (String) -> Unit,
     kept: KeptPage? = null,
-    /** 从搜索或文件库跳过来时要高亮的行 key。 */
+    /** 从SearchorFiles库Skipped来时要High亮的行 key。 */
     highlightKey: String? = null,
-    /** 这一轮前台回的话上面多留的距离(见 [turnGapAbove])。 */
+    /** 这一轮前台回的话Up面多留的距离(见 [turnGapAbove])。 */
     gapAbove: androidx.compose.ui.unit.Dp = 0.dp,
-    /** 前台这一轮派出、要画卡片的几件事,和卡片上「查看过程」。 */
+    /** 前台这一轮派出", "要画卡片的几件事,和卡片Up「See how it went」。 */
     deskCards: List<com.wangzan101.vexia_zovex.core.frontdesk.DeskTaskView> = emptyList(),
     onTaskDetail: (String) -> Unit = {},
-    /** 没经前台直接开跑的这一轮,任务卡片上的名字(见 [directTitle])。 */
-    taskTitle: String = "",
-    /** 用户的话要在气泡里写「经 …」时那个 AI 的名字(见 [viaShown]);不写为 null。 */
+    /** 没经前台直接开跑的这一轮,任务卡片Up的Name(见 [directTitle])。 */
+    taskTitle: String = " ",
+    /** User的话要在气泡里写「经 …」时那个 AI 的Name(见 [viaShown]);不写为 null。 */
     via: String? = null,
 ) {
-    // 前台的一轮:用户的话、前台回的话、派出的每件事一张卡片
+    // 前台的一轮:User的话", "前台回的话", "派出的每件事一张卡片
     if (ex.deskReply != null) {
         deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail, via)
         return
     }
-    // 没经前台直接开跑的一轮:和前台的事同一种样子(气泡、任务卡片、回话)
+    // 没经前台直接开跑的一轮:和前台的事同一种Look(气泡", "任务卡片", "回话)
     directTurnHead(index, ex, conversationId, taskTitle.ifBlank { ChatCopy.plainTitle(ex.goal) }, vm, stage, reduceMotion, highlightKey, openRun)
     ex.draft?.takeIf(String::isNotBlank)?.let { draft -> item("d$index") { DraftText(draft, ex.waitingForModel) } }
     item("r$index") {
@@ -126,7 +126,7 @@ internal fun LazyListScope.exchange(
             TurnReply(ex.status, "r$index", conversationId = conversationId)
         }
     }
-    // 这一轮结束后留在后台运行的那一页:还开着是绿色一行(能关),关了是一句原因
+    // 这一轮Until后留在Background运行的那一页:还开着是绿色一行(能关),关了是一句原因
     keptPageRow(index, ex, kept, vm::closeKeptPage)
     if (ex.audios.isNotEmpty()) item("au$index") { GeneratedAudioCards(ex.audios, vm) }
     if (ex.photos.isNotEmpty()) item("p$index") {
@@ -141,8 +141,8 @@ internal fun LazyListScope.exchange(
 }
 
 /**
- * 插话分成两段:第一句还没交给模型的([SteerState.unconsumed])之前的,和它连同之后的。
- * 正在长出来的回答排在两段中间。
+ * 插话分成两段:第一句还没交给Model的([SteerState.unconsumed])之前的,和它连同之后的。
+ * 正在长出来的Answer排在两段Medium间。
  */
 internal fun steersAroundDraft(steers: List<SteerNote>): Pair<List<SteerNote>, List<SteerNote>> {
     val visible = steers.filterNot { it.state == SteerState.Withdrawn }
@@ -151,8 +151,8 @@ internal fun steersAroundDraft(steers: List<SteerNote>): Pair<List<SteerNote>, L
 }
 
 /**
- * 长按的 [key] 是进行中那一问一答里、模型还没取走的手机插话时给出它,菜单据此提供撤回和编辑(编辑另看 [editableSteer])。
- * 电脑追加的([SteerNote.remote])不给:编辑会把只归当前任务的话变成手机插话、可能转成下一件事;撤不撤由电脑定。
+ * Long-pressing的 [key] 是Running那一问一答里", "Model还没取走的Phone插话时给出它,Menu据此提供撤回和Edit(Edit另看 [editableSteer])。
+ * Computer追加的([SteerNote.remote])不给:Edit会把只归Current任务的话变成Phone插话", "可能转成Down一件事;撤不撤由Computer定。
  */
 internal fun withdrawableSteer(exchanges: List<Exchange>, key: String): SteerNote? = exchanges.mapIndexedNotNull { i, ex ->
     if (ex.status.isActive()) ex.steers.firstOrNull { key == "m$i-${it.id}" && it.state.unconsumed && !it.remote } else null
@@ -162,22 +162,22 @@ internal fun ExchangeStatus.isActive() =
     this !is ExchangeStatus.Done && this !is ExchangeStatus.Failed && this !is ExchangeStatus.Cancelled
 
 /**
- * 用户的话:淡蓝底气泡(深字),四角圆角一样([VexiaZovexShapes.UserBubble]),最宽八成。[note] 是插话的去向。
- * 带着用户此刻的屏幕时上面是截图缩略图和「你此刻的屏幕 · App · 时刻」,附言在下面的气泡里(见 [UserMessage])。
- * 带着附件时上面是照片格子和文件卡片(见 [SentAttachments]),点开在 App 里的查看页看;写的话在下面另起一个气泡,路径那几行不显示。
- * 引用了前面的消息时最上面是引的那条(见 [SentQuote])。长按气泡弹出复制 / 引用 / 选择文字([key] 认是哪一条,见 [MessageArea])。
- * 在浏览器页上对着一页问的,最上面是「网页 · 网站」和选中的字(见 [SentPage]),页面说明那几行不显示。
+ * User的话:淡蓝底气泡(深字),四角圆角一样([VexiaZovexShapes.UserBubble]),最宽八成。[note] 是插话的去向。
+ * 带着User此刻的屏幕时Up面是Screenshot缩略图和「Your screen right now · App · 时刻」,附言在Down面的气泡里(见 [UserMessage])。
+ * 带着Attachments时Up面是Photo格子和Files卡片(见 [SentAttachments]),点开在 App 里的View页看;写的话在Down面另起一个气泡,路径那几行不Show。
+ * Quoted了前面的Messages时最Up面是引的那条(见 [SentQuote])。Long-pressing气泡弹出Copy / Quoted / Select text([key] 认是哪一条,见 [MessageArea])。
+ * 在Browser页Up对着一页问的,最Up面是「Web · 网站」和选Medium的字(见 [SentPage]),页面Speak明那几行不Show。
  */
 @Composable
 internal fun UserBubble(
     text: String,
     conversationId: String?,
     note: String? = null,
-    key: String = "",
+    key: String = " ",
     edited: Boolean = false,
     editHistory: List<String> = emptyList(),
     turnIndex: Int = -1,
-    /** 气泡里文字末尾那行来源小字(「经 Claude」「电脑交来」…);在这页打的为 null。 */
+    /** 气泡里Text末尾那行SourceSmall字(「经 Claude」「From a computer」…);在这页打的为 null。 */
     source: String? = null,
 ) {
     val context = LocalContext.current
@@ -190,7 +190,7 @@ internal fun UserBubble(
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp), contentAlignment = Alignment.CenterEnd) {
         val max = maxWidth * 0.8f
         Column(horizontalAlignment = Alignment.End) {
-            // 改过(还没重发,或重发后留着改前版本)就标「已编辑」,有改前版本时点开看
+            // Change过(还没Resend,orResend后留着Change前Versions)就标「Edited」,有Change前Versions时点开看
             val hasHistory = editHistory.isNotEmpty()
             if (edited || hasHistory) {
                 Text(
@@ -248,7 +248,7 @@ internal fun UserBubble(
             }
             if (attached.hasAttachments && attached.words.isNotEmpty()) Spacer(Modifier.size(6.dp))
             if ((!attached.hasAttachments || attached.words.isNotEmpty()) && (paged.page == null || quoted.words.isNotEmpty())) UserMessage(conversationId, attached.words.takeIf { attached.hasAttachments } ?: quoted.words, ChatThumbWidth) { words ->
-                // 用户气泡是实色淡强调色 + 深字:选中的底色用稍浓一点的强调色,把手仍是强调色(画在气泡外面)
+                // User气泡是实色淡Accent color + 深字:选Medium的底色用稍浓一点的Accent color,把手仍是Accent color(画在气泡外面)
                 val colors = VexiaZovexTheme.colors
                 val bubble = colors.userBubble
                 CompositionLocalProvider(LocalTextSelectionColors provides TextSelectionColors(colors.accent, colors.accent.copy(alpha = 0.3f))) {
@@ -288,7 +288,7 @@ private fun UserBubbleText(words: String, source: String? = null) {
         Text(words, padding, style = BubbleText, color = VexiaZovexTheme.colors.ink)
         return
     }
-    // 来源贴在文字最后一行的右下角(像聊天软件里的时间):放得下就和最后一行同一行、底线对齐,放不下另起一行靠右
+    // Source贴在TextLast一行的RightDown角(像Chat软件里的Time):放得Down就和Last一行同一行", "底线对齐,放不Down另起一行靠Right
     val lastLine = remember { IntArray(1) }
     androidx.compose.ui.layout.Layout(
         content = {
@@ -318,7 +318,7 @@ private fun UserBubbleText(words: String, source: String? = null) {
     }
 }
 
-/** 长按抬起的那条消息:[color] 底、带阴影;太长时(最高半屏)只露开头,下面裁掉。 */
+/** Long-pressing抬起的那条Messages:[color] 底", "带阴影;太长时(Maximum半屏)只露开头,Down面裁掉。 */
 @Composable
 private fun LiftedMessage(shape: Shape, color: Color, content: @Composable () -> Unit) {
     Box(
@@ -327,10 +327,10 @@ private fun LiftedMessage(shape: Shape, color: Color, content: @Composable () ->
     ) { content() }
 }
 
-/** 对话页里截图缩略图的宽。 */
+/** Conversations页里Screenshot缩略图的宽。 */
 private val ChatThumbWidth = 110.dp
 
-/** 正在生成的回答:和完成后的回答一样放在淡灰底上。 */
+/** 正在Generate的Answer:和Done后的Answer一样放在淡灰底Up。 */
 @Composable
 private fun DraftText(text: String, generating: Boolean) {
     MarkdownText(
@@ -339,7 +339,7 @@ private fun DraftText(text: String, generating: Boolean) {
     )
 }
 
-/** 结束后插话收成的弱化小字:右对齐、比正文淡一点点,紧跟用户消息下面,和主回答区分主从。 */
+/** Until后插话收成的弱化Small字:Right对齐", "比正文淡一点点,紧跟UserMessagesDown面,和主Answer区分主从。 */
 @Composable
 internal fun SteerSupplement(text: String) {
     Box(
@@ -351,8 +351,8 @@ internal fun SteerSupplement(text: String) {
 }
 
 /**
- * Vexia Zovex 的一段回答:长按弹出复制 / 引用 / 选择文字(见 [MessageArea]),复制、引用的是去掉 Markdown 符号的纯文字;
- * [modifier] 是回答的底,抬起的那张是同样的字放在白卡上。选择文字时选区的把手在单独的弹出窗口里,拖把手不会带出侧栏。
+ * Vexia Zovex 的一段Answer:Long-pressing弹出Copy / Quoted / Select text(见 [MessageArea]),Copy", "Quoted的是去掉 Markdown 符号的纯Text;
+ * [modifier] 是Answer的底,抬起的那张是同样的字放在白卡Up。Select text时选区的把手在单独的弹出窗口里,拖把手不会带出Sidebar。
  */
 @Composable
 internal fun AnswerArea(key: String, answer: String, modifier: Modifier, content: @Composable () -> Unit) {
@@ -367,24 +367,24 @@ internal fun AnswerArea(key: String, answer: String, modifier: Modifier, content
     ) { content() }
 }
 
-/** 同一句话下面几条回复之间的距离。 */
+/** 同一句话Down面几条Reply之间的距离。 */
 internal val ReplyGap = 8.dp
 
 /**
- * Vexia Zovex 回答的底:浅色下是浅灰实色,深色下是亮一级的实色;不叠透明、不加阴影。四角圆角一样。
- * 短的贴着字宽,长的铺满;前台回话、汇报、旧式回答都用这一种。
+ * Vexia Zovex Answer的底:浅色Down是浅灰实色,深色Down是亮一级的实色;不叠透明", "不加阴影。四角圆角一样。
+ * 短的贴着字宽,长的铺满;前台回话", "汇报", "旧式Answer都用这一种。
  */
 @Composable
 internal fun Modifier.answerSurface(): Modifier =
     background(VexiaZovexTheme.colors.answer, VexiaZovexShapes.AnswerBubble)
         .padding(horizontal = 13.dp, vertical = 10.dp)
 
-/** Vexia Zovex 两次说话(不同两轮)之间的距离;同一轮里几块之间是 [ReplyGap]。 */
+/** Vexia Zovex 两次Talk(不同两轮)之间的距离;同一轮里几块之间是 [ReplyGap]。 */
 internal val TurnGap = 12.dp
 
 /**
- * 第 [i] 轮前台回的话上面要多留的距离:这一轮没有用户的话(汇报、Vexia Zovex 接着说)、上面又是别的轮时,
- * 补到 [TurnGap],让人看出是 Vexia Zovex 另一次说话;有用户的话隔开或是第一轮时不多留。
+ * 第 [i] 轮前台回的话Up面要多留的距离:这一轮NoneUser的话(汇报", "Vexia Zovex 接着Speak)", "Up面又是别的轮时,
+ * 补到 [TurnGap],让人看出是 Vexia Zovex 另一次Talk;有User的话隔开or是第一轮时不多留。
  */
 internal fun turnGapAbove(exchanges: List<Exchange>, i: Int): androidx.compose.ui.unit.Dp {
     val ex = exchanges.getOrNull(i) ?: return 0.dp
@@ -392,15 +392,15 @@ internal fun turnGapAbove(exchanges: List<Exchange>, i: Int): androidx.compose.u
 }
 
 /**
- * 第 [i] 轮用户的话要在气泡里写「经 …」时那个 AI 的名字:每一句带来源的话都写,
- * 让人一眼看出这一句是谁交来的(电脑、别的 AI 连着发几句也句句都标)。没有来源(在 Vexia Zovex 里打的)为 null。
+ * 第 [i] 轮User的话要在气泡里写「经 …」时那个 AI 的Name:每一句带Source的话都写,
+ * 让人一眼看出这一句是谁交来的(Computer", "别的 AI 连着发几句也句句都标)。NoneSource(在 Vexia Zovex 里打的)为 null。
  */
 internal fun viaShown(exchanges: List<Exchange>, i: Int): String? {
     val ex = exchanges.getOrNull(i) ?: return null
     return ex.via?.takeIf { it.isNotBlank() && ex.goal.isNotEmpty() }
 }
 
-/** 转圈:淡色圆环,顶上一段实色。[spinning] 为假(关了动画、停下来等你)时停在原处。 */
+/** 转圈:淡色圆环,顶Up一段实色。[spinning] 为假(关了动画", "Stop来等You)时停在原处。 */
 @Composable
 internal fun Spinner(modifier: Modifier, spinning: Boolean, track: Color, head: Color) {
     val turn = if (!spinning) 0f else rememberInfiniteTransition(label = "spin").animateFloat(

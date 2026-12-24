@@ -58,7 +58,7 @@ class NetworkLedgerTest {
         assertEquals("net::ERR_CONNECTION_REFUSED", c.error)
         assertEquals("POST", c.method)
         l.onEvent("Network.requestWillBeSent", sent("2", "https://a.test/b"), 0)
-        l.onEvent("Network.loadingFailed", failed("2", "", canceled = true), 50)
+        l.onEvent("Network.loadingFailed", failed("2", " ", canceled = true), 50)
         assertEquals("canceled", l.get("2")!!.error)
     }
 
@@ -90,7 +90,7 @@ class NetworkLedgerTest {
         l.onEvent("Network.requestWillBeSent", sent("m", "https://a.test/v.mp4", type = "Media"), 0)
         l.onEvent("Network.requestWillBeSent", sent("b", "https://a.test/beacon", type = "Ping"), 0)
         assertEquals(0, l.inFlight(10))
-        // 响应是事件流的请求也算长连接
+        // 响应是事件流的请求也算长Connection
         l.onEvent("Network.requestWillBeSent", sent("sse", "https://a.test/sse"), 0)
         assertEquals(1, l.inFlight(10))
         l.onEvent("Network.responseReceived", resp("sse", mime = "text/event-stream"), 100)
@@ -149,8 +149,8 @@ class NetworkLedgerTest {
             l.onEvent("Network.responseReceived", resp("$i"), 0)
             l.onEvent("Network.loadingFinished", finished("$i"), 0)
         }
-        l.putBody("1", Base64.getEncoder().encodeToString("{\"a\":\"中\"}".toByteArray()), base64Encoded = true)
-        assertEquals("{\"a\":\"中\"}", l.get("1")!!.body)
+        l.putBody("1", Base64.getEncoder().encodeToString("{\"a\":\"Medium\"}".toByteArray()), base64Encoded = true)
+        assertEquals("{\"a\":\"Medium\"}", l.get("1")!!.body)
         l.putBody("2", "x".repeat(150), base64Encoded = false)
         assertEquals(100, l.get("2")!!.body!!.length)
         assertTrue(l.get("2")!!.bodyTruncated)

@@ -40,9 +40,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
- * 导入页（设计稿 §12.2）：别人给的小应用先在这里给人看全——名字、说明、记哪些数据、能做什么（联网、AI、交给 Vexia Zovex、
- * 脚本、读通知）、数据来源（一律先关着）、交给 Vexia Zovex 的目标原文、带不带数据和条数、包多大——用户点「添加」才装。
- * 读包、核对数据都在后台；清单检查不过时列出问题、不能添加。
+ * Import页（设计稿 §12.2）：别人给的Mini apps先在这里给人看全——Name", "Speak明", "Data it keeps", "What it can do（Go online", "AI", "交给 Vexia Zovex", "
+ * Script", "Read notifications）", "Data source（一律先关着）", "交给 Vexia Zovex 的目标原文", "带No data included和条数", "Package多Large——User点「Add」才装。
+ * 读Package", "核对Data都在Background；清单检查不过时列出问题", "不能Add。
  */
 @Composable
 internal fun MiniAppImportScreen(
@@ -61,7 +61,7 @@ internal fun MiniAppImportScreen(
         } catch (e: Exception) {
             Result.failure(e)
         }
-        // 界面只说原因的大类，英文细节留在日志里
+        // 界面只Speak原因的Large类，英文细节留在日志里
         value?.exceptionOrNull()?.let { VexiaZovexLog.w(TAG, "package not readable", it) }
     }
     var busy by remember { mutableStateOf(false) }
@@ -155,7 +155,7 @@ private fun Details(p: MiniAppTransfer.Preview, origin: AppOrigin) {
         GroupLabel(stringResource(R.string.miniapp_import_section_feeds))
         GroupCard {
             m.feeds.forEachIndexed { i, f ->
-                // 目标原文照登，不改写：用户看到的就是会交给 Vexia Zovex 的
+                // 目标原文照登，不Change写：User看到的就是会交给 Vexia Zovex 的
                 ListRow(null, f.title, describe(f, emptyList()), first = i == 0, detail = f.goal ?: f.on.notification?.match)
             }
         }
@@ -178,7 +178,7 @@ private fun Details(p: MiniAppTransfer.Preview, origin: AppOrigin) {
             is DataCheck.Unusable -> stringResource(R.string.miniapp_import_data_unusable, stringResource(dataReason(d.problem)))
         }
         ListRow(null, data, titleColor = if (p.data is DataCheck.Unusable) c.bad else Color.Unspecified)
-        // 对不上的旧值（多半是改过结构留下的）先说清楚：置空几个、跳过几条
+        // 对不Up的旧Value（多半是Change过结构留Down的）先Speak清楚：置空几个", "Skipped几条
         (p.data as? DataCheck.Usable)?.let { d ->
             if (d.nulled > 0) ListRow(null, stringResource(R.string.miniapp_import_data_nulled, d.nulled), titleColor = c.warn)
             if (d.skipped > 0) ListRow(null, stringResource(R.string.miniapp_import_data_skipped, d.skipped), titleColor = c.warn)
@@ -188,7 +188,7 @@ private fun Details(p: MiniAppTransfer.Preview, origin: AppOrigin) {
 
 private const val TAG = "MiniAppImport"
 
-/** 包读不了时给人看的一句话：按原因的大类说，读文件本身出错（不是包的问题）时说读不了。 */
+/** Package读不了时给人看的一句话：按原因的Large类Speak，Read file本身Error（不是Package的问题）时Speak读不了。 */
 @Composable
 private fun unreadable(e: Throwable?): String {
     val p = (e as? PackageException)?.problem
@@ -203,7 +203,7 @@ private fun unreadable(e: Throwable?): String {
     return stringResource(R.string.miniapp_import_unreadable, stringResource(why))
 }
 
-/** 数据用不了的原因在当地语言里的说法。 */
+/** Data用不了的原因在当地Language里的Speak法。 */
 private fun dataReason(p: DataProblem): Int = when (p) {
     DataProblem.Unreadable -> R.string.miniapp_import_data_why_unreadable
     DataProblem.Damaged -> R.string.miniapp_import_data_why_damaged

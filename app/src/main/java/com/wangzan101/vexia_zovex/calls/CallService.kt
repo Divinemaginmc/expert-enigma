@@ -23,7 +23,7 @@ internal fun callCompletedTitle(context: Context, number: String?, direction: Ca
     return "${context.getString(titleRes)} · $caller"
 }
 
-/** 通话总结的短文:通知和推到机主渠道用同一份。 */
+/** 通话总结的短文:Notifications和推到机主渠道用同一份。 */
 internal fun callSummaryText(context: Context, value: CallSummary): String? = buildList {
     value.purpose?.takeIf(String::isNotBlank)?.let { add("${context.getString(R.string.calls_summary_purpose)}: $it") }
     value.highlights.take(3).forEach { add("• $it") }
@@ -54,8 +54,8 @@ internal class CallNotifications(private val context: Context) {
     }.getOrDefault(false)
 
     /**
-     * 电话里请示主人用的频道:对方在电话那头等,要弹出来(高重要性)。
-     * 用户关了这个频道或整个通知时返回 false,调用方改成只写进会话,并在会话里提醒去打开。
+     * Phone里请示主人用的频道:Other party在Phone那头等,要弹出来(High重要性)。
+     * User关了这个频道or整个Notifications时Back false,Calls方Change成只写进会话,并在会话里提醒Turn on。
      */
     fun ownerAskReady(): Boolean = runCatching {
         val notificationManager = manager ?: return false
@@ -152,11 +152,11 @@ internal class CallNotifications(private val context: Context) {
         }
     }
 
-    /** 第一通 AI 接打的电话结束后问一次「双方声音正常吗？」,两个按钮回到 [CallNotificationAction];点开看这通电话的记录。 */
+    /** 第一通 AI 接打的PhoneUntil后问一次「Could both sides hear each other?」,两个按钮回到 [CallNotificationAction];点开看这通Phone的Records。 */
     fun audioCheck(callId: String) {
         runCatching {
             val notificationManager = manager ?: return@runCatching
-            ready() // 用通话结束通知的频道;建频道顺带在这里
+            ready() // 用通话UntilNotifications的频道;建频道顺带在这里
             fun answer(ok: Boolean): Notification.Action {
                 val intent = Intent(context, CallNotificationAction::class.java).setAction(ACTION_AUDIO_CHECK)
                     .setData(Uri.fromParts(AUDIO_CHECK_SCHEME, if (ok) AUDIO_OK else AUDIO_BAD, null))
@@ -182,7 +182,7 @@ internal class CallNotifications(private val context: Context) {
         }
     }
 
-    /** 回答过了:「正常」收起通知;「不正常」换成一句已关掉自动接听,过一会儿自己消失。 */
+    /** Answer过了:「Works」CollapseNotifications;「No」Use成一句已关掉AutomaticAnswer,过一会儿自己消失。 */
     fun audioCheckAnswered(turnedOff: Boolean) {
         runCatching {
             val notificationManager = manager ?: return@runCatching

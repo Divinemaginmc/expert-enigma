@@ -36,8 +36,8 @@ data class SlackPairingSession(
 )
 
 /**
- * 单账号、只收主人私信的 Slack 应用运行时(Socket Mode)。长连接由 [SlackService] 保活,
- * 任务进 TaskService;路由、收件规则、保活服务、网络切换都用 `channel/` 里各渠道共用的那一套。
+ * 单Account", "只收主人私信的 Slack Apply运行时(Socket Mode)。长Connection由 [SlackService] 保活,
+ * 任务进 TaskService;路由", "收件规则", "保活Server", "网络切Use都用 `channel/` 里各渠道共用的那一套。
  */
 class SlackRuntime(
     context: Context,
@@ -50,7 +50,7 @@ class SlackRuntime(
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS),
     )
-    /** 同一份代理设置和连接池;长连接不设读超时,靠 ping 保活。 */
+    /** 同一份代理Settings和Connection池;长Connection不设读超时,靠 ping 保活。 */
     private val socketHttp = http.newBuilder().readTimeout(0, TimeUnit.SECONDS).pingInterval(30, TimeUnit.SECONDS).build()
     private val api = SlackApi(http)
     private val socket = SlackSocket(socketHttp)
@@ -92,7 +92,7 @@ class SlackRuntime(
             val inbox = launch {
                 var replayPending = true
                 for (signal in wakeInbox) {
-                    // 每次连上的第一轮先补收离线期间的消息;补不到不挡实时收件
+                    // 每次连Up的第一轮先补收离线期间的Messages;补不到不挡Realtime收件
                     if (replayPending) try { channel.catchUp(account, catchUpFrom) } catch (e: CancellationException) { throw e }
                         catch (e: Exception) { VexiaZovexLog.w(tag, "Slack catch-up failed", e) }
                     channel.drainIncoming(account, replayPending)
@@ -130,8 +130,8 @@ class SlackRuntime(
     }
 
     /**
-     * 等用户在私信里发配对码。Slack 随时可能下发 disconnect 让会话正常结束(刷新连接),那就接着连,
-     * 直到收到配对码;连接出错(token 被拒、Socket Mode 没开等)直接抛给调用方,不会一直卡在等待里。
+     * 等User在私信里发Pairing code。Slack 随时可能Down发 disconnect 让会话WorksUntil(RefreshConnection),那就接着连,
+     * 直到收到Pairing code;Connection error(token 被拒", "Socket Mode 没开等)直接抛给Calls方,不会一直卡在Wait里。
      */
     suspend fun awaitPairing(
         rawBotToken: String,
@@ -186,7 +186,7 @@ class SlackRuntime(
     companion object {
         private const val TAG = "VexiaZovexSlack"
         private const val SESSION_RESTART_MS = 1_000L
-        /** [ChannelConnectionState.Failed] 的说明:应用里 Socket Mode 被关了,设置页提示用户去打开;打开后退避重试会自己连上。 */
+        /** [ChannelConnectionState.Failed] 的Speak明:Apply里 Socket Mode 被关了,Settings页NotesUserTurn on;Open后退避Retry会自己连Up。 */
         const val SOCKET_DISABLED = "socket_mode_disabled"
     }
 }

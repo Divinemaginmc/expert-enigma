@@ -16,14 +16,14 @@ class SourceViewModelTest {
 
     @Test fun mapsSavedSourceToObservedTextAndScreenshot() {
         val run = store.open("看页面")
-        run.event(RunEvent.Observed(1, 2, "页面上显示余额 10 元", id = 7, title = "余额"))
+        run.event(RunEvent.Observed(1, 2, "页面UpShow余额 10 元", id = 7, title = "余额"))
         run.media(3, byteArrayOf(1, 2, 3))
         run.event(RunEvent.Sources(2, listOf(AnswerSource(7, "read", "com.example.bank", "余额", 2, listOf(3)))))
         run.close()
         val vm = SourceViewModel(store, run.runId, null) { "银行" }
         val item = vm.load().entries.single()
         assertEquals("银行", item.place)
-        assertEquals("页面上显示余额 10 元", item.text)
+        assertEquals("页面UpShow余额 10 元", item.text)
         assertEquals(listOf(3), item.screenshots)
         assertTrue(vm.screen(3)?.isFile == true)
     }

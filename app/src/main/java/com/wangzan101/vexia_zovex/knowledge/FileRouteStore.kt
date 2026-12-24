@@ -17,12 +17,12 @@ import com.wangzan101.vexia_zovex.core.workspace.AtomicFiles
 import java.io.File
 
 /**
- * 路线存成 `<dir>/<首个包名>/<id>.json`;超过 [max] 条时删最久没用的。
- * 读不了的文件直接删掉(开发期格式变了不做兼容)。产品路径用 [shared],全进程一个实例、一把锁。
+ * 路线存成 `<dir>/<首个Package名>/<id>.json`;超过 [max] 条时删最久没用的。
+ * 读不了的Files直接删掉(开发期Format变了不做兼容)。产品路径用 [shared],全进程一个实例", "一把锁。
  */
 class FileRouteStore(
     private val dir: File, private val max: Int = 200,
-    /** 改名前记下的路线读出时把旧工具名换成现在的。 */
+    /** Rename chat前Remember的路线读出时把旧Tools名Use成Now的。 */
     private val legacy: LegacyNames = legacyNames(), private val tools: ToolIndex = knownTools(),
 ) : RouteStore {
     init { require(max > 0) { "max must be positive" } }
@@ -61,9 +61,9 @@ class FileRouteStore(
         require(r.steps.size <= MAX_ROUTE_STEPS && bytes.size <= MAX_ROUTE_BYTES) { "route ${r.id} too large" }
         val f = fileOf(r)
         f.parentFile?.mkdirs()
-        // 原子替换:旧文件在新文件就位前一直完好
+        // 原子替Use:旧Files在NewFiles就位前一直完OK
         AtomicFiles.write(f, bytes, durable = true)
-        // 同 id 换了首个包名:旧位置的那份删掉
+        // 同 id Use了首个Package名:旧Location的那份删掉
         existing.filter { it.second.id == r.id && it.first.absoluteFile != f.absoluteFile }.forEach { it.first.delete() }
         val kept = existing.filter { it.second.id != r.id } + (f to r)
         kept.sortedBy { it.second.lastUsedMs }.take((kept.size - max).coerceAtLeast(0)).forEach { it.first.delete() }
@@ -99,10 +99,10 @@ class FileRouteStore(
         private val UNSAFE = Regex("[^A-Za-z0-9._-]")
         private fun safe(s: String) = UNSAFE.replace(s, "_").ifEmpty { "_" }.let { if (it == "." || it == "..") "_" else it }
 
-        /** 产品里的那份(App 建):files/routes 下。 */
+        /** 产品里的那份(App 建):files/routes Down。 */
         fun create(context: Context): FileRouteStore = FileRouteStore(File(context.applicationContext.filesDir, DIR))
 
-        /** App 内共用的那份(经 [Owner] 给出;任务结束记录、设置页清除都用它):全进程一个实例、一把锁。 */
+        /** App 内共用的那份(经 [Owner] 给出;任务UntilRecords", "Settings页Clear都用它):全进程一个实例", "一把锁。 */
         fun shared(context: Context): FileRouteStore = (context.applicationContext as? Owner)?.routes
             ?: error("the Application (${context.applicationContext.javaClass.name}) must implement FileRouteStore.Owner to give the route store")
     }

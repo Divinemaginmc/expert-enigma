@@ -8,7 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** 手机界面上的结构化查询和跨屏文本合并。工具和后续本地调用共用这套语义。 */
+/** Phone界面Up的结构化查询和跨屏文本合并。Tools和Later本地Calls共用这套语义。 */
 internal object PhoneAutomationEngine {
     data class Query(val text: String? = null, val resourceId: String? = null, val role: String? = null)
 
@@ -19,13 +19,13 @@ internal object PhoneAutomationEngine {
             val clickRef = if (node.clickable) node.ref ?: clickableParent else clickableParent
             val editRef = if (node.editable) node.ref ?: editableParent else editableParent
             val own = listOfNotNull(node.text.takeUnless { node.secret }, node.description, node.hintText).filter(String::isNotBlank).joinToString(" ")
-            // text 匹配只看节点自身文字(叶子文本节点命中、actionRef 指向可点祖先);resourceId/role 命中容器时才需要后代文字补 name。
+            // text 匹配只看节点自身Text(叶子文本节点命Medium", "actionRef 指向可点祖先);resourceId/role 命Medium容器时才需要后代Text补 name。
             val hit = (query.text == null || own.contains(query.text, ignoreCase = true)) &&
                 (query.resourceId == null || node.resourceId?.contains(query.resourceId, ignoreCase = true) == true) &&
                 (query.role == null || node.role.contains(query.role, ignoreCase = true))
             if (hit) {
-                // 可访问名:点按的容器(tile/列表项)常把可见文字放在子节点上、自身 text/description/hintText 都空;和元素表一致,从后代取名字。
-                val name = own.ifBlank { if (node.clickable) descendantLabel(node) else "" }
+                // 可访问名:点按的容器(tile/列表项)常把可见Text放在子节点Up", "自身 text/description/hintText 都空;和元素表一致,从后代取Name。
+                val name = own.ifBlank { if (node.clickable) descendantLabel(node) else " " }
                 total++
                 if (matches.size < limit) matches += buildJsonObject {
                     node.ref?.let { put("ref", it) }
@@ -76,7 +76,7 @@ internal object PhoneAutomationEngine {
         }
     }
 
-    /** 一个节点自身没有可读文字时,用它后代的文字当名字(和元素表给可点容器起名同一规则)。 */
+    /** 一个节点自身None可读Text时,用它后代的Text当Name(和元素表给可点容器起名同一规则)。 */
     private fun descendantLabel(node: UiTreeNode): String {
         val parts = mutableListOf<String>()
         fun collect(n: UiTreeNode) {
@@ -89,7 +89,7 @@ internal object PhoneAutomationEngine {
         return parts.joinToString(" ")
     }
 
-    /** 重叠区域按整段顺序合并,同文的两条独立消息仍可保留。 */
+    /** 重叠区域按整段顺序合并,同文的两条独立Messages仍可保留。 */
     fun appendPage(accumulated: List<String>, page: List<String>): List<String> {
         if (page.isEmpty()) return accumulated
         val overlap = (minOf(accumulated.size, page.size) downTo 1).firstOrNull { n -> accumulated.takeLast(n) == page.take(n) } ?: 0
@@ -104,11 +104,11 @@ internal object PhoneAutomationEngine {
         return page.dropLast(overlap) + accumulated
     }
 
-    // 聊天室里同一条气泡的「已读」和时间,两屏读出来的先后可能不一样(按纵坐标排,气泡挪了位置就换序),
-    // 整行比对找不到重叠 → 第二屏整段接上,中间一段消息出现两次,数条数、找最后一条都会错。
-    // 整行比对为 0 时才退一步:去掉状态行(空白 / 零宽、hh:mm、2 字以内如「已读」)只比内容行,连续至少 2 行内容相同才算重叠;其余照旧。
+    // Chat室里同一条气泡的「已读」和Time,两屏读出来的先后可能不一样(按纵坐标排,气泡挪了Location就Use序),
+    // 整行比对找不到重叠 → 第二屏整段接Up,Medium间一段Messages出现两次,数条数", "找Last一条都会错。
+    // 整行比对为 0 时才退一步:去掉Status行(空白 / 零宽", "hh:mm", "2 字以内如「已读」)只比Content行,连续至少 2 行Content相同才算重叠;其余照旧。
     private fun statusLine(s: String): Boolean {
-        val t = s.replace("\u200B", "").trim()
+        val t = s.replace("\u200B", " ").trim()
         return t.length <= 2 || CLOCK.matches(t)
     }
 
@@ -118,7 +118,7 @@ internal object PhoneAutomationEngine {
         val keys = idx.map { page[it] }
         val n = (minOf(acc.size, keys.size) downTo MIN_CONTENT_OVERLAP).firstOrNull { acc.takeLast(it) == keys.take(it) } ?: return null
         var cut = idx[n - 1] + 1
-        // 只丢上一屏末尾已经有的那几行状态(次序可能不同);「好的」这样的短消息看着也像状态行,上一屏没有就是新内容
+        // 只丢Up一屏末尾已经有的那几行Status(次序可能不同);「OK」这样的短Messages看着也像Status行,Up一屏None就是NewContent
         val seen = accumulated.takeLastWhile(::statusLine).toMutableList()
         while (cut < page.size && seen.remove(page[cut])) cut++
         return accumulated + page.drop(cut)
@@ -135,6 +135,6 @@ internal object PhoneAutomationEngine {
         return page.take(cut) + accumulated
     }
 
-    private val CLOCK = Regex("""\d{1,2}:\d{2}""")
+    private val CLOCK = Regex(" ""\d{1,2}:\d{2}" "")
     private const val MIN_CONTENT_OVERLAP = 2
 }

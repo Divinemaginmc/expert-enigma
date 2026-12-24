@@ -4,15 +4,15 @@ import com.wangzan101.vexia_zovex.core.agent.TaskState
 import com.wangzan101.vexia_zovex.task.TaskGate
 import com.wangzan101.vexia_zovex.task.TaskService.Companion.isActive
 
-/** 浏览器页底部此刻是什么:平时的输入条、半屏对话面板、收起来的小卡片。 */
+/** Browser页底部此刻是什么:平时的Input条", "半屏Conversations面板", "Collapse来的Small卡片。 */
 enum class PageAskMode { Bar, Panel, Card }
 
 /**
- * 在浏览器页上问 Vexia Zovex 那一块怎么显示(纯逻辑)。[state] 是这一页的对话里此刻那件事的状态(没有为 null),
- * [open] 是面板开着(用户问了、点开了小卡片、Vexia Zovex 要你回话时打开;用户收起、你在页面上动手时收起)。
+ * 在Browser页Up问 Vexia Zovex 那一块怎么Show(纯逻辑)。[state] 是这一页的Conversations里此刻那件事的Status(None为 null),
+ * [open] 是面板开着(User问了", "点开了Small卡片", "Vexia Zovex 要You回话时Open;UserCollapse", "You在页面Up动手时Collapse)。
  * - 面板开着就是面板;
- * - 收着、那件事还没结束:底部一张小卡片(说它此刻在做什么);你在页面上动手而暂停时卡片写「已暂停」,顶上一条「你在操作，Vexia Zovex 已暂停 · 继续」;
- * - 其余(没有任务、已经结束又收起来了):平时的输入条。
+ * - 收着", "那件事还没Until:底部一张Small卡片(Speak它此刻在做什么);You在页面Up动手而Pause时卡片写「Paused」,顶Up一条「You在Actions，Vexia Zovex Paused · Resume」;
+ * - 其余(None任务", "已经Until又Collapse来了):平时的Input条。
  */
 object PageAskModel {
     fun mode(state: TaskState?, open: Boolean): PageAskMode = when {
@@ -21,14 +21,14 @@ object PageAskModel {
         else -> PageAskMode.Bar
     }
 
-    /** 你在页面上亲手操作,Vexia Zovex 停着等你点「继续」。 */
+    /** You在页面Up亲手Actions,Vexia Zovex 停着等You点「Resume」。 */
     fun pausedForUser(state: TaskState?): Boolean =
         state is TaskState.Held && state.reason.code == "paused" && state.reason.why == TaskGate.USER_ON_PAGE
 
-    /** 页面四周亮一圈光边:Vexia Zovex 正在干活(不是在等你、不是暂停)。 */
+    /** 页面四周亮一圈光边:Vexia Zovex 正Working(不是在等You", "不是Pause)。 */
     fun glow(state: TaskState?): Boolean = state is TaskState.Running
 
-    /** Vexia Zovex 要你回话(回答、同意、接手、动一下手):从别的状态进到这里时面板自己打开。 */
+    /** Vexia Zovex 要You回话(Answer", "Approve", "接手", "动一Down手):从别的Status进到这里时面板自己Open。 */
     fun needsYou(state: TaskState?): Boolean = when (state) {
         is TaskState.WaitingInput, is TaskState.WaitingConfirmation, is TaskState.WaitingTakeover -> true
         is TaskState.Held -> state.reason.needsYou
@@ -36,8 +36,8 @@ object PageAskModel {
     }
 
     /**
-     * 状态从 [before] 变成 [after] 时面板该怎么变:true 打开、false 收起、null 不动。
-     * 你在页面上动手而暂停时收起成小卡片(让开页面);Vexia Zovex 新要你回话时打开。
+     * Status从 [before] 变成 [after] 时面板该怎么变:true Open", "false Collapse", "null 不动。
+     * You在页面Up动手而Pause时Collapse成Small卡片(让开页面);Vexia Zovex New要You回话时Open。
      */
     fun follow(before: TaskState?, after: TaskState?): Boolean? = when {
         pausedForUser(after) && !pausedForUser(before) -> false

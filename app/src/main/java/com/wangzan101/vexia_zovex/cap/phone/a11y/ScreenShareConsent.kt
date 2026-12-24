@@ -16,7 +16,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
-/** 用户主动分享的授权浮层;不会先读取应用内容。 */
+/** User主动Share的Grant浮层;不会先ReadApplyContent。 */
 internal suspend fun requestScreenShare(service: ScreenAccessibility, store: AppAccessStore, pkg: String, label: String): Boolean =
     suspendCancellableCoroutine { continuation ->
         val protection = store.protectUi()

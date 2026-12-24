@@ -7,7 +7,7 @@ import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.LinearLayout;
 
-/** 自己画字的显示屏(有的系统计算器这样):节点上读不到文字,只在变化时用事件报出来。点一下多一个 7,长按清空。 */
+/** 自己画字的Show屏(有的系统计算器这样):节点Up读不到Text,只在变化时用事件报出来。Tapping多一个 7,Long-pressingClear。 */
 public class EventOnlyTextActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
@@ -19,12 +19,12 @@ public class EventOnlyTextActivity extends Activity {
     }
 
     private static final class Display extends View {
-        private String shown = "";
+        private String shown = " ";
 
         Display(Context context) {
             super(context);
             setOnClickListener(v -> show(shown + "7"));
-            setOnLongClickListener(v -> { show(""); return true; });
+            setOnLongClickListener(v -> { show(" "); return true; });
         }
 
         private void show(String text) {

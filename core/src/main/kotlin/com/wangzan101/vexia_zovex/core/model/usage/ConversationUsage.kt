@@ -55,7 +55,7 @@ data class RequestComposition(
                                 message.role == Role.User && message.author == Author.Vexia Zovex -> {
                                     when {
                                         part.text.startsWith(LlmBrain.BACKGROUND_PREFIX) -> {
-                                            // 任务板之后的记忆、小应用两段都算参考资料
+                                            // 任务板之后的Memory", "Mini apps两段都算参考资料
                                             val memoryAt = listOf(DeskBackground.MEMORY_HEADING, DeskBackground.miniAppsHeading())
                                                 .map(part.text::indexOf).filter { it >= 0 }.minOrNull() ?: -1
                                             if (memoryAt >= 0) {

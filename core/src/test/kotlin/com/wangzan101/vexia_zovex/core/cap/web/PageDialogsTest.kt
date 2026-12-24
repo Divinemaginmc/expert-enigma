@@ -16,9 +16,9 @@ class PageDialogsTest {
     @Test fun dialogStaysPendingUntilAnswered() {
         val d = PageDialogs()
         val r = Reply()
-        val confirm = PageDialog(PageDialog.CONFIRM, "确定删除吗?")
+        val confirm = PageDialog(PageDialog.CONFIRM, "ConfirmDelete吗?")
         d.open(confirm, r)
-        // 没人回话就一直挂着,不自动确定
+        // 没人回话就一直挂着,不AutomaticConfirm
         assertEquals(confirm, d.current)
         assertTrue(r.said.isEmpty())
         assertEquals(DialogAnswer.Answered(confirm, accepted = true, textIgnored = false), d.answer(true, null))
@@ -31,11 +31,11 @@ class PageDialogsTest {
     @Test fun promptTakesTextOrItsDefault() {
         val d = PageDialogs()
         val r = Reply()
-        d.open(PageDialog(PageDialog.PROMPT, "名字", defaultText = "访客"), r)
-        d.answer(true, "小明")
-        d.open(PageDialog(PageDialog.PROMPT, "名字", defaultText = "访客"), r)
+        d.open(PageDialog(PageDialog.PROMPT, "Name", defaultText = "访客"), r)
+        d.answer(true, "Small明")
+        d.open(PageDialog(PageDialog.PROMPT, "Name", defaultText = "访客"), r)
         d.answer(true, null)
-        assertEquals(listOf("accept:小明", "accept:访客"), r.said)
+        assertEquals(listOf("accept:Small明", "accept:访客"), r.said)
     }
 
     @Test fun textOnANonPromptOrADismissIsReportedUnused() {
@@ -43,7 +43,7 @@ class PageDialogsTest {
         val r = Reply()
         d.open(PageDialog(PageDialog.ALERT, "hi"), r)
         assertEquals(true, (d.answer(true, "x") as DialogAnswer.Answered).textIgnored)
-        d.open(PageDialog(PageDialog.PROMPT, "名字"), r)
+        d.open(PageDialog(PageDialog.PROMPT, "Name"), r)
         assertEquals(true, (d.answer(false, "x") as DialogAnswer.Answered).textIgnored)
         assertEquals(listOf("accept:-", "dismiss"), r.said)
     }

@@ -19,9 +19,9 @@ internal class McpHandshakeInfo(
 )
 
 /**
- * initialize → notifications/initialized → tools/list → resources/list、prompts/list。
- * 三种传输(Streamable HTTP、旧版 SSE、stdio)共用,各自只提供「发一个请求、等它的回复」和「发一条通知」;
- * resources/prompts 是可选能力,自称支持却报错时降级为空。
+ * initialize → notifications/initialized → tools/list → resources/list", "prompts/list。
+ * 三种传输(Streamable HTTP", "旧版 SSE", "stdio)共用,各自只提供「发一个请求", "等它的Reply」和「发一条Notifications」;
+ * resources/prompts 是可选Capabilities,自称Supported却报错时降级为空。
  */
 internal suspend fun mcpHandshake(
     requestedProtocol: String,
@@ -55,7 +55,7 @@ internal suspend fun mcpHandshake(
     return McpHandshakeInfo(negotiated, serverName, instructions, tools, resources, prompts)
 }
 
-/** tools/list 是必选能力,分页错误直接让连接失败。 */
+/** tools/list 是必选Capabilities,分页错误直接让Connection failed。 */
 private suspend fun <T> mcPages(
     request: suspend (String, JsonObject) -> JsonObject,
     method: String,
@@ -77,7 +77,7 @@ private suspend fun <T> mcPages(
     return out
 }
 
-/** resources/prompts 可选:服务端自称支持却报错时返回空表,不影响工具连接。 */
+/** resources/prompts 可选:Server端自称Supported却报错时Back空表,不影响ToolsConnection。 */
 private suspend fun <T> optionalPages(
     request: suspend (String, JsonObject) -> JsonObject,
     method: String,

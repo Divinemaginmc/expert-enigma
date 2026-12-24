@@ -73,7 +73,7 @@ import com.wangzan101.vexia_zovex.chat.ui.isActive
 import com.wangzan101.vexia_zovex.ui.openInBrowser
 import com.wangzan101.vexia_zovex.cap.phone.setup.ShellGrantHints
 
-/** 兼容性自检页的文字(纯函数,便于测试):每项的名字、状态、下面那一句大白话。 */
+/** Compatibility self-check页的Text(纯函数,便于Test):每项的Name", "Status", "Down面那一句Large白话。 */
 object SelfCheckCopy {
     fun name(c: SelfCheck): String = tr(
         when (c) {
@@ -103,7 +103,7 @@ object SelfCheckCopy {
         },
     )
 
-    /** 一项下面的那一句:没通过时说原因和下一步,因为前一项没过而跳过时说缺哪一项。 */
+    /** 一项Down面的那一句:没Pass时Speak原因和Next,因为前一项没过而Skipped时Speak缺哪一项。 */
     fun line(r: CheckResult): String {
         r.blockedBy?.let { return tr(R.string.selfcheck_line_needs, name(it)) }
         r.advice?.let { return advice(it) }
@@ -118,7 +118,7 @@ object SelfCheckCopy {
     }
 
     fun advice(a: Advice): String = when (a) {
-        // 按厂商点名开发者选项里的那个开关,认不出的机型给通用说法
+        // 按厂商点名Developer options里的那个开关,认不出的机型给通用Speak法
         Advice.KeyInjectDenied -> tr(R.string.selfcheck_advice_key_denied) + " " + tr(ShellGrantHints.hintFor())
         else -> tr(adviceText(a))
     }
@@ -158,9 +158,9 @@ object SelfCheckCopy {
 }
 
 /**
- * 设置 › 恢复与修复 › 兼容性自检:接上真实的自检。离开这一页就取消,取消时虚拟屏、自检页、网页标签当场放掉。
- * 有任务在跑时不让开始(两边会抢同一块主屏的注意)。[status] 是此刻的系统状态。
- * 另有一段手动的熄屏自检:主屏熄屏(有安全锁时还要锁定)后验证任务用的那一套还灵不灵;开始之前先在页面上说明步骤。
+ * Settings › Restore与修复 › Compatibility self-check:接Up真实的自检。Leave这一页就Cancel,Cancel时Virtual display", "自检页", "Web标签当场放掉。
+ * 有任务在跑时不让From(两边会抢同一块主屏的注意)。[status] 是此刻的系统Status。
+ * 另有一段手动的Screen-off self-check:主屏熄屏(有安全锁时还要锁定)后Verify任务用的那一套还灵不灵;From之前先在页面UpSpeak明步骤。
  */
 @Composable
 fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
@@ -183,7 +183,7 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
         onStart = {
             val r = SelfCheckRunner(AndroidSelfCheck(context) { current.value })
             runner = r
-            // 读屏、调助手都是阻塞调用:不放在主线程上跑
+            // Reading the screen", "调助手都是阻塞Calls:不放在主线程Up跑
             job = scope.launch(Dispatchers.Default) { r.run() }
         },
         onCancel = { job?.cancel() },
@@ -245,7 +245,7 @@ private fun copyReport(context: Context, text: String, toast: String) {
     Toast.makeText(context, toast, Toast.LENGTH_LONG).show()
 }
 
-/** 不带状态的自检页,便于测试:顶上一段说明和开始 / 取消,下面每项一行;跑完后给出报告全文和复制、去 GitHub 两个按钮。 */
+/** Don’t sendStatus的自检页,便于Test:顶Up一段Speak明和From / Cancel,Down面每项一行;跑完后给出Report全文和Copy", "去 GitHub 两个按钮。 */
 @Composable
 fun SelfCheckContent(
     state: SelfCheckState,

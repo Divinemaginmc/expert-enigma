@@ -4,15 +4,15 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * 一张 App 的屏图：节点 = 结构页，边 = 点击导航。由运行记录确定性重建，`nodes` 键是屏 id。
+ * 一张 App 的屏图：节点 = 结构页，边 = Tap导航。由Run recordsConfirm性重建，`nodes` 键是屏 id。
  */
 @Serializable
 data class ScreenGraph(val app: String, val nodes: Map<String, ScreenNode>) {
     fun nodes(): List<ScreenNode> = nodes.values.toList()
 
     /**
-     * 从 [from] 屏到 [to] 屏的最短导航序列（BFS，只走换屏的 NAVIGATED 边）。不可达返回 null。
-     * 已在 [to] 返回空序列。design D6：相对导航，没完整走过的目标也能拼段。
+     * 从 [from] 屏到 [to] 屏的最短导航序列（BFS，只走Use屏的 NAVIGATED 边）。不可达Back null。
+     * 已在 [to] Back空序列。design D6：相对导航，没完整走过的目标也能拼段。
      */
     fun path(from: String, to: String): List<Transition>? {
         if (from == to) return emptyList()
@@ -36,8 +36,8 @@ data class ScreenGraph(val app: String, val nodes: Map<String, ScreenNode>) {
     }
 
     /**
-     * 把 [fragment] 按屏 id 并入:同 id 的 anchors/levels/visits/transitions 计数累加、status provisional→confirmed;
-     * 新 id 追加(保留它的 status)。不同 App 的片段不并(返回原图,防归错 App)。
+     * 把 [fragment] 按屏 id 并入:同 id 的 anchors/levels/visits/transitions 计数累加", "status provisional→confirmed;
+     * New id 追加(保留它的 status)。不同 App 的片段不并(Back原图,防归错 App)。
      */
     fun mergedWith(fragment: ScreenGraph): ScreenGraph {
         if (fragment.app != app) return this

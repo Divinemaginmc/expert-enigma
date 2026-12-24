@@ -42,7 +42,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 
-/** 长按卡片里的相机:藏起自己的浮层后马上截整屏,铺成 1:1 冻结帧让用户框选。取消不改已有输入和待发图。 */
+/** Long-pressing卡片里的Camera:藏起自己的浮层后马Up截整屏,铺成 1:1 冻结帧让User框选。Cancel不Change已有Input和待发图。 */
 internal fun CapsuleController.startRegionCapture() {
     if (capturing) return
     capturing = true
@@ -51,9 +51,9 @@ internal fun CapsuleController.startRegionCapture() {
 }
 
 /**
- * 藏起浮层后截整屏并框选。[into] 为空时挂回当前已开的卡片(相机长按);
- * 为扇形「问这一屏」挑好的那张聊天卡片时,完成才打开它并挂上选区,取消不打开、不改输入。
- * 调用前须已把 [capturing] 立为 true,框选期间胶囊和扇形都保持藏着。
+ * 藏起浮层后截整屏并框选。[into] 为空时挂回Current已开的卡片(CameraLong-pressing);
+ * 为扇形「Ask about this screen」挑OK那张Chat卡片时,Done才Open它并挂Up选区,Cancel不Open", "不ChangeInput。
+ * Calls前须已把 [capturing] 立为 true,框选期间胶囊和扇形都保持藏着。
  */
 internal suspend fun CapsuleController.runRegionCapture(snapshot: CardInputUi, into: CardView.Chat?) {
     val job = currentCoroutineContext().job
@@ -87,14 +87,14 @@ internal suspend fun CapsuleController.runRegionCapture(snapshot: CardInputUi, i
                         val edit = editRegion(bmp, fresh.area.insetTop, fresh.area.insetBottom)
                         val crop = edit?.crop
                         val delivery = regionDelivery(edit)
-                        // 完成只挂上待发图,不调用发送,也不写入系统相册。
+                        // Done只挂Up待发图,不CallsSend,也不写入系统Photos。
                         if (delivery == RegionDelivery.Restore || edit == null || crop == null) {
                             confirmed = false
                         } else if (fresh.sources.any { !(context.applicationContext as VexiaZovexApp).appAccess.current().canShare(it) }) {
                             Toast.makeText(context, tr(R.string.appaccess_share_expired), Toast.LENGTH_SHORT).show()
                             confirmed = false
                         } else {
-                            // 识别放到完成之后。框选过程中不拷整图、不做 OCR。
+                            // Speech input放到Done之后。框选过程Medium不拷整图", "不做 OCR。
                             val recognized = if (snap != null && UserScreenText.needsOcr(snap)) recognizeRegion(bmp) else null
                             val spans = spansOf(
                                 fresh.read?.entries?.map { it.element }.orEmpty(),
@@ -148,19 +148,19 @@ internal suspend fun CapsuleController.runRegionCapture(snapshot: CardInputUi, i
     refresh()
 }
 
-/** 取消留下原来的待发图;确认只把待发图换成选区,输入框里的字不动。 */
+/** Cancel留Down原来的待发图;确认只把待发图Use成选区,Input框里的字不动。 */
 internal fun CapsuleController.restoreRegionInput(snapshot: CardInputUi, pending: PendingScreen?) {
     val previous = if (snapshot.screen != null) PREVIOUS_SCREEN else null
     val replacement = if (pending != null) REGION_SCREEN else null
     val after = regionInputAfter(RegionInputState(snapshot.draft, snapshot.open, previous), replacement)
     val screen = if (after.screenToken == REGION_SCREEN) pending else snapshot.screen
-    // open 先写成 false,好让 openInput 真正把焦点和输入法要回来
+    // open 先写成 false,OK让 openInput 真正把焦点和Input法要回来
     inputUi = snapshot.copy(draft = after.draft, open = false, screen = screen)
 }
 
 private fun CapsuleController.blockedScreen(fresh: FreshShot): PendingScreen {
     val pkg = fresh.read?.topPackage
-    val shot = CapturedScreen(null, UserScreen("", System.currentTimeMillis(), pkg, pkg?.let { appLabel(it) }, blocked = true), fresh.sources)
+    val shot = CapturedScreen(null, UserScreen(" ", System.currentTimeMillis(), pkg, pkg?.let { appLabel(it) }, blocked = true), fresh.sources)
     return PendingScreen(shot, null)
 }
 
@@ -170,7 +170,7 @@ private suspend fun recognizeRegion(bmp: Bitmap): List<VisibleTextLine>? = withC
 }
 
 private suspend fun readOcr(copy: Bitmap): List<VisibleTextLine>? = try {
-    // PhoneOcr 会回收这份副本。原图留给冻结帧,确认前不做第二次识别。
+    // PhoneOcr 会回收这份副本。原图留给冻结帧,确认前不做第二次Speech input。
     PhoneOcr.read(copy)
 } catch (e: CancellationException) {
     throw e
@@ -192,7 +192,7 @@ private fun CapsuleController.encodeRegion(
         val pkg = fresh.read?.topPackage
         return CapturedScreen(
             jpeg,
-            UserScreen("", System.currentTimeMillis(), pkg, pkg?.let { appLabel(it) }, lines = lines, fromOcr = fromOcr),
+            UserScreen(" ", System.currentTimeMillis(), pkg, pkg?.let { appLabel(it) }, lines = lines, fromOcr = fromOcr),
             fresh.sources,
         )
     } finally {

@@ -49,7 +49,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 
-/** 在办的几件按先后排:要你处理的在最前,再是在做的(最近动过的在前),排队的最后。 */
+/** On it的几件按先后排:Needs you的在最前,再是在做的(Recent动过的在前),Queue的Last。 */
 internal fun trayOrder(tasks: List<DeskTaskView>): List<DeskTaskView> =
     tasks.filter { it.inProgress }.sortedWith(
         compareBy<DeskTaskView> {
@@ -62,8 +62,8 @@ internal fun trayOrder(tasks: List<DeskTaskView>): List<DeskTaskView> =
     )
 
 /**
- * 输入栏上方的一行玻璃提示:前台在办的事的卡片([deskTaskCards])滚出了屏幕时才出现,[hidden] 是这时看不到卡片的那几件。
- * 一件时:状态点、名字、此刻这一步、用时;几件时:「N 件在办 · M 件等你」。点它滚回那张卡片(有等你的先回等你的那张)。
+ * Input栏Up方的一行玻璃Notes:前台On it的事的卡片([deskTaskCards])滚出了屏幕时才出现,[hidden] 是这时看不到卡片的那几件。
+ * 一件时:Status点", "Name", "此刻这一步", "Time taken;几件时:「N 件On it · M 件等You」。点它滚回那张卡片(有等You的先回等You的那张)。
  */
 @Composable
 internal fun DeskPill(hidden: List<DeskTaskView>, reduceMotion: Boolean, haze: HazeState?, onOpen: (String) -> Unit) {
@@ -102,7 +102,7 @@ internal fun DeskPill(hidden: List<DeskTaskView>, reduceMotion: Boolean, haze: H
     }
 }
 
-/** 每秒走一下的此刻(有在计时的才走),卡片和提示上的用时跟着它算。 */
+/** 每秒走一Down的此刻(有在计时的才走),卡片和NotesUp的Time taken跟着它算。 */
 @Composable
 internal fun rememberNow(ticking: Boolean): Long {
     val now by produceState(System.currentTimeMillis(), ticking) {
@@ -116,7 +116,7 @@ internal fun rememberNow(ticking: Boolean): Long {
 
 internal val TrayText = VexiaZovexType.Caption.copy(fontSize = 13.sp, lineHeight = 18.sp)
 
-/** 此刻这一步:任务报的这一句,没有就是记下的最后一步,再没有就是阶段名。 */
+/** 此刻这一步:任务报的这一句,None就是Remember的Last一步,再None就是阶段名。 */
 @Composable
 internal fun currentStep(view: DeskTaskView): String =
     view.line ?: view.steps.lastOrNull()?.text ?: deskPhaseStyle(view).label
@@ -128,7 +128,7 @@ internal fun DeskStep.cardState(last: Boolean, waiting: Boolean): TimelineState 
     else -> TimelineState.Current
 }
 
-/** 竖线上的一步:左边圆点(下面一截竖线连到下一步),中间这一步的话,右边从开始到这一步的用时。 */
+/** 竖线Up的一步:Left边圆点(Down面一截竖线连到Next),Medium间这一步的话,Right边从From到这一步的Time taken。 */
 @Composable
 internal fun DeskStepRow(step: DeskStep, startedAt: Long?, first: Boolean, last: Boolean, waiting: Boolean) {
     val c = VexiaZovexTheme.colors
@@ -149,7 +149,7 @@ internal fun DeskStepRow(step: DeskStep, startedAt: Long?, first: Boolean, last:
     }
 }
 
-/** 任务卡和输入栏上方提示最前面的状态点:在做时黑点外一圈往外扩散,要你处理时橙点带一圈呼吸,排队时灰点;关了动画时静止。 */
+/** 任务卡和Input栏Up方Notes最前面的Status点:在做时黑点外一圈往外扩散,Needs you时橙点带一圈呼吸,Queue时灰点;关了动画时静止。 */
 @Composable
 internal fun StatusDot(phase: DeskTaskPhase, reduceMotion: Boolean) {
     val c = VexiaZovexTheme.colors

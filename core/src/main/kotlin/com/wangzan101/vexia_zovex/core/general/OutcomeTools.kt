@@ -21,10 +21,10 @@ import com.wangzan101.vexia_zovex.core.tool.str
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** 做不成、问用户或交给用户的工具:结果里带给循环的 [Outcome]。 */
+/** 做不成", "问Useror交给User的Tools:结果里带给循环的 [Outcome]。 */
 internal object EndNotDone : AgentTool {
     override val verb = Verb.EndNotDone
-    override val label = "说明没办成的原因"
+    override val label = "Explain why it didn’t work"
     override val risk = Risk.Read
     override val def = ToolDef("end_not_done",
         Prompts.tool("end_not_done"),
@@ -46,7 +46,7 @@ internal object EndNotDone : AgentTool {
 
 internal object AskUser : AgentTool {
     override val verb = Verb.AskUser
-    override val label = "问你一个问题"
+    override val label = "Ask you a question"
     override val risk = Risk.Read
     override val def = ToolDef("ask_user",
         Prompts.tool("ask_user"),
@@ -65,10 +65,10 @@ internal object AskUser : AgentTool {
     }
 }
 
-/** 交给用户亲手操作屏幕;要过锁屏关卡(用户要在屏上操作)。 */
+/** 交给User亲手Actions屏幕;要过锁屏关卡(User要在屏UpActions)。 */
 internal object HandToUser : SurfaceAware {
     override val verb = Verb.HandToUser
-    override val label = "请你接手"
+    override val label = "Ask you to take over"
     override val risk = Risk.Write
     override val withScreens = true
     override val def = ToolDef("hand_to_user",
@@ -86,9 +86,9 @@ internal object HandToUser : SurfaceAware {
         val r = TAKEOVER_REASON_ALIASES[raw] ?: raw
         if (r !in TAKEOVER_REASONS) throw ArgError("reason", "must be one of ${TAKEOVER_REASONS.joinToString("|")}")
         val m = a.str("message", max = 1000)!!
-        // 付款:模型没写的项用之前被拒的付款申报里的
+        // Pay:Model没写的项用之前被拒的Pay申报里的
         val declared = ctx.refusedPay.takeIf { r == "payment" }
-        // 只给紧接着的那次付款接管用,之后无关的付款不串用
+        // 只给紧接着的那次Pay接管用,之后None关的Pay不串用
         if (declared != null) ctx.refusedPay = null
         val item = a.str("item", max = 10000)?.let(::capField) ?: declared?.content
         val amount = a.str("amount", max = 10000)?.let(::capField) ?: declared?.amount

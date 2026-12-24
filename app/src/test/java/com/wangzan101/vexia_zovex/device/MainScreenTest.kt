@@ -6,10 +6,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 主屏亮没亮看主屏自己的状态;读不到才退回「任意显示组醒着」。 */
+/** 主屏亮没亮看主屏自己的Status;读不到才退回「任意Show组醒着」。 */
 class MainScreenTest {
     @Test fun mainDisplayOffWinsOverAnotherAwakeGroup() {
-        // 虚拟屏/副屏那一组醒着:isInteractive 为 true,主屏其实灭着(含息屏显示)
+        // Virtual display/副屏那一组醒着:isInteractive 为 true,主屏其实灭着(含息屏Show)
         for (state in listOf(Display.STATE_OFF, Display.STATE_DOZE, Display.STATE_DOZE_SUSPEND)) {
             assertFalse("state $state", MainScreen.isOn(state) { true })
         }

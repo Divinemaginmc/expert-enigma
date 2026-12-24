@@ -11,10 +11,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-/** 启动时的一件后台杂务:清上次进程留下的东西、做一次性的整理。在 [dispatcher] 上跑。 */
+/** 启动时的一件Background杂务:清Up次进程留Down的东西", "做一次性的Edit。在 [dispatcher] Up跑。 */
 internal class StartupChore(val dispatcher: CoroutineDispatcher, val run: suspend () -> Unit)
 
-/** 在 [scope] 里各自起一个协程跑 [chores]:每件在自己的调度器上、互不等待,一件失败不影响别的。 */
+/** 在 [scope] 里各自起一个协程跑 [chores]:每件在自己的调度器Up", "互不Wait,一件Error不影响别的。 */
 internal fun runStartupChores(scope: CoroutineScope, chores: List<StartupChore>) {
     for (chore in chores) scope.launch(chore.dispatcher) { runCatching { chore.run() } }
 }
@@ -26,47 +26,47 @@ internal fun VexiaZovexApp.startupChores(): List<StartupChore> {
     return listOf(
         // 这几件原来就在同一个协程里先后做,保持在一起
         StartupChore(io) {
-            // 上次进程在复制或绑定分享草稿途中退出时留下的临时文件;目录至多保留一份有效草稿。正在导入的附件它会留着。
+            // Up次进程在Copyor绑定Share草稿途Medium退出时留Down的临时Files;Directory至多保留一份有效草稿。正在ImportedAttachments它会留着。
             runCatching { sharedDrafts.cleanup() }
-            // 个人助手已退役:它的长期主对话搬成侧栏里一条普通对话
+            // Personal Assistant已退役:它的长期主Conversations搬成Sidebar里一条普通Conversations
             runCatching { com.wangzan101.vexia_zovex.chat.PersonalHistoryImport.run(filesDir, conversations, getString(R.string.personal_history_title)) }
                 .onFailure { VexiaZovexLog.w("VexiaZovexImport", "Could not import personal assistant history", it) }
             runCatching { updateMirrors.ensureLoaded() }
             runCatching { com.wangzan101.vexia_zovex.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this)) }
                 .onFailure { VexiaZovexLog.w("VexiaZovexImport", "Could not clean device import staging", it) }
-            // 离线语音包:上次没下完的 staging、旧版本、清单里已没有的包
+            // Offline voice packs:Up次没Down完的 staging", "旧Versions", "清单里已None的Package
             runCatching {
-                // 和语音目录用同一份存放和清单(见 VoiceModelEnvironment)
+                // 和VoiceDirectory用同一份存放和清单(见 VoiceModelEnvironment)
                 val voice = com.wangzan101.vexia_zovex.voice.model.VoiceModelEnvironment.get(this)
                 val packs = voice.voicePacks
                 if (packs != null) {
                     val catalog = voice.voicePackCatalog!!()
                     packs.cleanup(catalog)
-                    // 上次在提交和写进语音目录之间被杀:文件装着、目录里没有模型,补上
+                    // Up次在Submit和写进VoiceDirectory之间被杀:Files装着", "Directory里NoneModel,补Up
                     com.wangzan101.vexia_zovex.voice.ondevice.VoicePackInstaller.restoreInstalled(catalog, packs, voice.catalog)
                 }
             }.onFailure { VexiaZovexLog.w("VexiaZovexVoice", "Could not clean voice packs", it) }
         },
-        // 上次导出写到一半被杀留下的空壳条目
+        // Up次Export写到一半被杀留Down的空壳条目
         StartupChore(default) { ShareExporter(this).cleanPending() },
-        // 上次存音乐库写到一半被杀留下的空壳条目
+        // Up次存音乐库写到一半被杀留Down的空壳条目
         StartupChore(default) { com.wangzan101.vexia_zovex.cap.audio.AudioExporter(this).cleanPending() },
         StartupChore(default) { com.wangzan101.vexia_zovex.media.AudioShareExporter(this).cleanPending() },
-        // 上次存相册写到一半被杀留下的空壳条目
+        // Up次存Photos写到一半被杀留Down的空壳条目
         StartupChore(default) { com.wangzan101.vexia_zovex.cap.image.ImageExporter(this).cleanPending() },
-        // 上次分享图片、视频复制到一半被杀留下的空壳条目
+        // Up次ShareImages", "VideoCopy到一半被杀留Down的空壳条目
         StartupChore(default) { com.wangzan101.vexia_zovex.media.ShareFileExporter(this).cleanPending() },
-        // 上次存影片库写到一半被杀留下的空壳条目
+        // Up次存影片库写到一半被杀留Down的空壳条目
         StartupChore(default) { com.wangzan101.vexia_zovex.media.VideoExporter(this).cleanPending() },
-        // 上次进程留下的网页上传副本
+        // Up次进程留Down的WebUp传副本
         StartupChore(default) { WebFiles.clearStale(this, SandboxDirs(this).gate) },
-        // 上次进程留下的视频播放副本
+        // Up次进程留Down的VideoPlay副本
         StartupChore(io) { File(cacheDir, ChatMedia.VIDEO_PLAY_DIR).deleteRecursively() },
-        // 上次进程下载到一半的生成视频
+        // Up次进程Download到一半的Generate video
         StartupChore(io) { File(cacheDir, com.wangzan101.vexia_zovex.media.AndroidVideoGenerationPort.CACHE_DIR).deleteRecursively() },
-        // 上次通话中进程被杀留下的录音临时文件(两路原始音频未加密)
+        // Up次On a call进程被杀留Down的录音临时Files(两路原始Audio未加密)
         StartupChore(io) { com.wangzan101.vexia_zovex.calls.CallRecordings.cleanupTemp(File(filesDir, "call-recordings")) },
-        // 更新已经装上后,关于页下好的安装包
+        // Update已经装Up后,关于页DownOK安装Package
         StartupChore(io) { apkUpdater.dropInstalled() },
     )
 }

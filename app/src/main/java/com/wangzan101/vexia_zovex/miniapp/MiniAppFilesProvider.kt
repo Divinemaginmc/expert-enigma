@@ -9,8 +9,8 @@ import java.io.File
 import java.util.UUID
 
 /**
- * 小应用页面里「分享」「打开」一个 data/files 下的文件：先复制到 `cache/miniapp-share/<随机>/` 再以只读地址交出去，
- * 小应用自己的数据目录从不直接对外。复制件随系统清缓存清掉，[copy] 时也顺手删掉一天前的。
+ * Mini apps页面里「Share」「Open」一个 data/files Down的Files：先Copy到 `cache/miniapp-share/<随机>/` 再以Read onlyAddress交出去，
+ * Mini apps自己的DataDirectory从不直接对外。Copy件随系统清缓存清掉，[copy] 时也顺手删掉一天前的。
  */
 class MiniAppFilesProvider : FileProvider() {
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
@@ -29,15 +29,15 @@ class MiniAppFilesProvider : FileProvider() {
         private const val KEEP_MS = 24 * 60 * 60 * 1000L
 
         /**
-         * 把 [file] 复制一份交出去用的只读地址，复制件叫 [name]（默认原名；当文字看时加 .txt）；
-         * 文件不在抛 [java.io.FileNotFoundException]。
+         * 把 [file] Make a copy交出去用的Read onlyAddress，Copy件叫 [name]（Default原名；当Text看时加 .txt）；
+         * Files不在抛 [java.io.FileNotFoundException]。
          */
         fun copy(context: Context, file: File, name: String = file.name): Uri {
             if (!file.isFile) throw java.io.FileNotFoundException(file.name)
             return write(context, name) { file.copyTo(it) }
         }
 
-        /** 在一个新的随机目录里由 [fill] 写出叫 [name] 的文件，返回它的只读地址（导出的包也走这里）。 */
+        /** 在一个New的随机Directory里由 [fill] 写出叫 [name] 的Files，Back它的Read onlyAddress（Export的Package也走这里）。 */
         fun write(context: Context, name: String, fill: (File) -> Unit): Uri {
             val root = File(context.cacheDir, DIR)
             val cutoff = System.currentTimeMillis() - KEEP_MS

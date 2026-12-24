@@ -46,7 +46,7 @@ data class ExportOutcome(
     val bytes: Long,
 )
 
-/** Android 适配层：预览和导出都显式接收对话框已经选定的同一个来源快照。 */
+/** Android 适配层：Preview和Export都显式接收Conversations框已经选定的同一个SourceFast照。 */
 class ExportRuntime(private val context: Context) {
     private val processor = ExportProcessor(
         labels = ExportLabelsUi.of(context),
@@ -110,15 +110,15 @@ class ExportRuntime(private val context: Context) {
 }
 
 /**
- * 与 Android 无关的导出处理器，便于用同一份真实代码验证快照、资产和取消语义。
- * 暂存成功后，HTML 预览目录只归返回的 [ExportPreview.Html] 所有。
+ * 与 Android None关的Export处理器，便于用同一份真实代码VerifyFast照", "资产和Cancel语义。
+ * 暂存OK后，HTML PreviewDirectory只归Back的 [ExportPreview.Html] 所有。
  */
 internal class ExportProcessor(
     private val labels: com.wangzan101.vexia_zovex.core.export.ExportLabels,
     private val appVersion: String,
     private val language: String,
     private val cacheDir: File,
-    /** 格式编号 → 后端。 */
+    /** Format编号 → 后端。 */
     private val backends: Map<String, ExportBackend> = defaultBackends(labels),
 ) {
     suspend fun export(
@@ -183,7 +183,7 @@ internal class ExportProcessor(
             handedOff = true
             return result
         } finally {
-            // withContext 在取消边界丢弃返回值时也必须清掉尚未交付的 HTML 目录。
+            // withContext 在Cancel边界丢弃BackValue时也必须清掉尚未交付的 HTML Directory。
             if (!handedOff) staging.deleteRecursively()
         }
     }
@@ -206,7 +206,7 @@ internal class ExportProcessor(
             selection = selection,
             content = content,
         )
-        // 先复制资产再渲染：缺失、过大、读不出的警告在复制时才产生，要一并写进文档。
+        // 先Copy资产再渲染：缺失", "过Large", "读不出的警告在Copy时才产生，要一并写进文档。
         val warnings = built.warnings.toMutableList()
         if (copyAssets) copyAssets(built, assets, staging, warnings, onProgress)
         val document = built.copy(warnings = warnings.toList())

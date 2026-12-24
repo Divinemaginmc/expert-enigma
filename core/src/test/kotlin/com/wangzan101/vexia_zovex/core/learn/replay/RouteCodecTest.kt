@@ -9,8 +9,8 @@ class RouteCodecTest {
             id = "r1", template = "在备忘录里写{1}", slots = 1, packages = listOf("com.notes"),
             appVersions = mapOf("com.notes" to "5.2"),
             steps = listOf(
-                RouteStep("phone_launch_app", """{"package":"com.notes"}""", null, Anchors(null, emptyList()), Anchors("com.notes", listOf("备忘录"))),
-                RouteStep("phone_tap", "{}", Selector("button", "新建", "n:id/new", listOf(1, 2, 3, 4), 0), Anchors("com.notes", listOf("备忘录")), Anchors("com.notes", listOf("完成"))),
+                RouteStep("phone_launch_app", " ""{"package":"com.notes"}" "", null, Anchors(null, emptyList()), Anchors("com.notes", listOf("备忘录"))),
+                RouteStep("phone_tap", "{}", Selector("button", "New", "n:id/new", listOf(1, 2, 3, 4), 0), Anchors("com.notes", listOf("备忘录")), Anchors("com.notes", listOf("Done"))),
             ),
             successes = 2, consecutiveMisses = 1, missStep = 1, disabled = false, lastUsedMs = 123,
         )
@@ -27,9 +27,9 @@ class RouteCodecTest {
             override fun count() = m.size
         }
         fun route(id: String, t: String, s: Int) = Route(id, t, 0, listOf("com.a"), emptyMap(), emptyList(), successes = s, lastUsedMs = 1)
-        store.put(route("old", "打开A", 4))
-        store.put(route("other", "打开B", 1))
-        store.putReplacing(route("new", "打开A", 0))
+        store.put(route("old", "OpenA", 4))
+        store.put(route("other", "OpenB", 1))
+        store.putReplacing(route("new", "OpenA", 0))
         assertEquals(setOf("new", "other"), store.all().map { it.id }.toSet())
         assertEquals(4, store.all().first { it.id == "new" }.successes)
     }
@@ -42,12 +42,12 @@ class RouteCodecTest {
             steps = listOf(step.copy(after = Anchors(null, listOf("乙"))))), listOf(old))
         assertEquals(listOf(2, 2, 0), listOf(same.successes, same.consecutiveMisses, same.missStep))
         assertEquals(true, same.disabled)
-        val changed = replacing(Route("n", "t", 0, emptyList(), emptyMap(), listOf(step.copy(tool = "phone_press_key", argsJson = """{"key":"enter"}""")), lastUsedMs = 2), listOf(old))
+        val changed = replacing(Route("n", "t", 0, emptyList(), emptyMap(), listOf(step.copy(tool = "phone_press_key", argsJson = " ""{"key":"enter"}" "")), lastUsedMs = 2), listOf(old))
         assertEquals(listOf(2, 0, null), listOf(changed.successes, changed.consecutiveMisses, changed.missStep))
         assertEquals(false, changed.disabled)
     }
 
-    /** 恢复一条停用的路线:清掉失误计数,重新成为候选。 */
+    /** Restore一条停用的路线:清掉失误计数,重New成为候选。 */
     @Test fun restoredClearsDisabledAndMisses() {
         val r = Route("r", "t", 0, emptyList(), emptyMap(), emptyList(), consecutiveMisses = 2, missStep = 3, disabled = true, lastUsedMs = 1)
         assertEquals(listOf(false, 0, null), listOf(r.restored().disabled, r.restored().consecutiveMisses, r.restored().missStep))

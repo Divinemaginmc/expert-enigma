@@ -17,11 +17,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 聊天页在本机放的东西:工作区里生成的音频、视频,朗读回答,视频卡片的封面。整个进程一份,由 [VexiaZovexApp.chatMedia] 持有。
+ * Chat页在本机放的东西:Workspace里Generate的Audio", "Video,Read replies aloud,Video卡片的封面。整个进程一份,由 [VexiaZovexApp.chatMedia] 持有。
  */
 class ChatMedia(private val app: VexiaZovexApp) {
 
-    /** 播放工作区里的一段音频(生成结果);读不到时什么都不做。 */
+    /** PlayWorkspace里的一段Audio(Generate结果);读不到时什么都不做。 */
     suspend fun playWorkspaceAudio(conversationId: String, path: String) {
         val prefix = SandboxPaths.WORKSPACE + "/"
         if (!path.startsWith(prefix)) return
@@ -43,12 +43,12 @@ class ChatMedia(private val app: VexiaZovexApp) {
             }
         } ?: return
         val mime = MimeTypeMap.getSingleton()
-            .getMimeTypeFromExtension(path.substringAfterLast('.', "").lowercase())
+            .getMimeTypeFromExtension(path.substringAfterLast('.', " ").lowercase())
             ?.takeIf { it.startsWith("audio/") } ?: "audio/wav"
         app.voicePlayer.play(bytes, mime)
     }
 
-    /** 合成一句话并在本机播放;关闭或未配置时跳过,失败交给聊天页显示。 */
+    /** 合成一句话并在本机Play;Turn offor未Configuring时Skipped,Error交给Chat页Show。 */
     suspend fun speak(
         text: String,
         synthesize: suspend (String) -> Unit = { words ->
@@ -73,8 +73,8 @@ class ChatMedia(private val app: VexiaZovexApp) {
     ) = synthesize(text)
 
     /**
-     * 在系统播放器里打开工作区的一段视频:经关口复制到缓存中转区再交出去,工作区本身不开放。
-     * 中转区只留最近一次的副本(换一段播放时删掉上一段),其余的启动时清掉。
+     * 在系统Play器里OpenWorkspace的一段Video:经关口Copy到缓存Medium转区再交出去,Workspace本身不开放。
+     * Medium转区只留Recent一次的副本(Use一段Play时删掉Up一段),其余的启动时清掉。
      */
     suspend fun playWorkspaceVideo(conversationId: String, path: String) {
         val dirs = SandboxDirs(app)
@@ -99,12 +99,12 @@ class ChatMedia(private val app: VexiaZovexApp) {
         runCatching { app.startActivity(intent) }
     }
 
-    /** 取工作区一段视频的首帧当聊天卡片封面(直接在闸门句柄上解码,不复制视频);读不出来返回 null。 */
+    /** 取Workspace一段Video的首帧当Chat卡片封面(直接在闸门句柄Up解码,不CopyVideo);读不出来Back null。 */
     suspend fun videoPoster(conversationId: String, path: String): Bitmap? =
         AndroidVideoPort(app, conversationId).poster(path, maxSide = 320)
 
     companion object {
-        /** 聊天视频卡片点开时的播放副本目录(cacheDir 下);和 res/xml/video_playback_files.xml 对应。 */
+        /** ChatVideo卡片点开时的Play副本Directory(cacheDir Down);和 res/xml/video_playback_files.xml 对应。 */
         const val VIDEO_PLAY_DIR = "videoplay"
     }
 }

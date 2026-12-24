@@ -26,15 +26,15 @@ import kotlinx.coroutines.withContext
 
 private val allowanceClient by lazy { ProviderAllowanceClient(ProviderStore.modelHttp) }
 
-/** 一家服务商一次余额查询的状态:从加载中到有值(或查不到为 null)。 */
+/** 一家Providers一次余额查询的Status:从加载Medium到有Value(or查不到为 null)。 */
 internal class AllowanceQuery internal constructor(source: AllowanceSource?) {
     var value: ProviderAllowance? by mutableStateOf(null)
     var loading: Boolean by mutableStateOf(source != null)
 }
 
 /**
- * 挂在组合上查一遍这家服务商的额度:打开所在界面才跑,Key 版本([revision])变了作废重来;列表和密钥可能已更新、界面还没来得及重组时,结果经 [ProviderStore.matchesAllowanceConnection]
- * 核对后才落地。没有查询源([source] 为 null)不跑,loading 保持 false。
+ * 挂在组合Up查一遍这家Providers的额度:Open所在界面才跑,Key Versions([revision])变了作废重来;列表和密钥可能已Update", "界面还没来得及重组时,结果经 [ProviderStore.matchesAllowanceConnection]
+ * 核对后才落地。None查询源([source] 为 null)不跑,loading 保持 false。
  */
 @Composable
 internal fun rememberAllowanceQuery(
@@ -48,13 +48,13 @@ internal fun rememberAllowanceQuery(
                     store.allowanceKey(provider, revision)?.takeIf { it.isNotBlank() }?.let { allowanceClient.query(source, it) }
                 }
             } catch (error: ModelError) {
-                VexiaZovexLog.w("VexiaZovexAllowance", "查询服务商额度失败（${source.name}，${error.javaClass.simpleName}）")
+                VexiaZovexLog.w("VexiaZovexAllowance", "查询Providers额度Error（${source.name}，${error.javaClass.simpleName}）")
                 null
             } catch (_: IllegalArgumentException) {
-                VexiaZovexLog.w("VexiaZovexAllowance", "服务商额度请求无效（${source.name}）")
+                VexiaZovexLog.w("VexiaZovexAllowance", "Providers额度请求None效（${source.name}）")
                 null
             }
-            // 列表和密钥版本可能已更新，但界面还没来得及重组。
+            // 列表和密钥Versions可能已Update，但界面还没来得及重组。
             if (store.matchesAllowanceConnection(provider, revision)) {
                 query.value = result
                 query.loading = false

@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-/** 学习相关的一组运行时依赖;由 execute 开局时拼好,收尾/学习阶段读它。 */
+/** 学习相关的一组运行时依赖;由 execute 开局时拼OK,收尾/学习阶段读它。 */
 internal class LearnKit(
     val switches: MemorySwitches, val memory: MemoryStore?, val utterances: UserUtterances?, val dispatcher: ToolDispatcher,
     val agent: AgentLoop, val catalog: GuideCatalog, val knowledge: KnowledgeStore,
@@ -48,7 +48,7 @@ internal class LearnKit(
 )
 
 /**
- * 收尾后的交代与学习(断点交代、停止交代、结局判定、记忆提取、路线记录)。原 TaskRun 里的对应函数整体搬到这里。
+ * 收尾后的交代与学习(断点交代", "Stop交代", "结局判定", "Memory提取", "路线Records)。原 TaskRun 里的对应函数整体搬到这里。
  * 需要读的 TaskRun 瞬时字段经 lambda 注入。
  */
 internal class RunTeardown(
@@ -64,7 +64,7 @@ internal class RunTeardown(
     private val noticeTainted: () -> Boolean,
     private val provenance: () -> RunProvenance,
 ) {
-    /** 真正失败后的断点交代:只按记录拼,不再请模型,也不把短失败原因改写成成功。 */
+    /** 真正Error后的断点交代:只按Records拼,不再请Model,也不把短Error原因Change写成OK。 */
     suspend fun checkpointSummary(): String? {
         val k = kit()
         val runId = state._runId.value
@@ -87,8 +87,8 @@ internal class RunTeardown(
     }
 
     /**
-     * 用户停止之后:按这次已经做了的事写几行交代(见 [StopSummary]),只读运行记录,不再操作任何东西。
-     * 轻量模型优先,没配用主模型;没模型、出错、超时就按记录直接拼。没什么可交代的为 null。
+     * UserStop之后:按这次已经做了的事写几行交代(见 [StopSummary]),Read onlyRun records,不再Actions任何东西。
+     * Light model优先,没配Use main model;没Model", "Error", "超时就按Records直接拼。没什么可交代的为 null。
      */
     suspend fun stopSummary(draft: String?): String? {
         val k = kit()
@@ -96,7 +96,7 @@ internal class RunTeardown(
         val recorded = withContext(Dispatchers.IO) { runId?.let { id -> runCatching { k?.runRecords?.events(id) }.getOrNull() } }
         val events = recorded?.takeIf { e -> e.any { it is RunEvent.Activity } } ?: synchronized(state.activityLog) { state.activityLog.toList() }
         if (!StopSummary.worthSaying(events, draft)) return null
-        // 还没完成装配就停下的也用开局快照，绝不在收尾时重读已经改变的设置。
+        // 还没Done装配就Stop的也用开局Fast照，绝不在收尾时重读已经Change变的Settings。
         val (main, light) = if (k != null) k.model to k.light else snapshot()?.let { it.oneShotMain to it.oneShotLight } ?: (null to null)
         val lang = com.wangzan101.vexia_zovex.i18n.AppLanguage.resolved(service).tag
         val labels = ToolLabels()
@@ -106,9 +106,9 @@ internal class RunTeardown(
     }
 
     /**
-     * 结果交给用户之后调用(不拖慢、不改交出的回答):回答按用户的要求判结局([OutcomeJudge],轻量模型优先),
-     * 记进运行记录和这一轮对话;只有办成的([LearnGate])才记路线、给回放的路线记成功。
-     * 放弃、失败、取消的直接返回 null。普通任务没动过手(见 [AgentLoop.handsOn])时也跳过。
+     * 结果交给User之后Calls(不拖慢", "不Change交出的Answer):Answer按User的要求判结局([OutcomeJudge],Light model优先),
+     * 记进Run records和这一轮Conversations;只有办成的([LearnGate])才记路线", "给回放的路线记OK。
+     * Discard", "Error", "Cancel的直接Back null。普通任务没动过手(见 [AgentLoop.handsOn])时也Skipped。
      * 判不成是 [RunOutcome.Unknown]。
      */
     suspend fun settleOutcome(end: TaskState, conversations: ConversationStore): JudgedOutcome? {
@@ -131,8 +131,8 @@ internal class RunTeardown(
     }
 
     /**
-     * 结果通知发出之后调用:记下用到的个人技能的结果、提取记忆、起草技能,提示挂到这一轮的结果卡片上并存进对话。
-     * 在进程级的作用域里跑,服务退出也不中断。
+     * 结果NotificationsSend之后Calls:Remember用到的个人Skills的结果", "提取Memory", "起草Skills,Notes挂到这一轮的结果卡片Up并存进Conversations。
+     * 在进程级的作用域里跑,Server退出也不Interrupt。
      */
     suspend fun learnAfter(end: TaskState, outcome: RunOutcome?, conversations: ConversationStore) {
         rememberTask()
@@ -147,7 +147,7 @@ internal class RunTeardown(
             screenMaps = memoryRuntime.screenMaps(),
             routes = routeStore,
             ids = { UUID.randomUUID().toString() },
-            // 等手上没有在跑的任务再学:任务名单一变就看一眼(排队的不算,和 hasActiveRuns 同一个口径)
+            // 等手UpNone在跑的任务再学:任务名单一变就看一眼(Queue的不算,和 hasActiveRuns 同一个口径)
             yieldToForeground = { service.taskState.runs.first { !service.hasActiveRuns() } },
         )
         val notes = learning.learn(RunAftermath(
@@ -169,11 +169,11 @@ internal class RunTeardown(
     }
 
     /**
-     * 任务结束之后:按这次运行的事件记一条跨会话摘要(不拖慢交付,失败不影响任务结局)。
+     * 任务Until之后:按这次运行的事件记一条跨会话摘要(不拖慢交付,Error不影响任务结局)。
      */
     private suspend fun rememberTask() {
         val runId = state._runId.value ?: return
-        // 这一轮开跑时定下的开关要开着:不是主人在说话的那一轮(TaskRun.guest)开跑时就关了,不进主人的任务摘要
+        // 这一轮开跑时定Down的开关要开着:不是主人在Talk的那一轮(TaskRun.guest)开跑时就关了,不进主人的任务摘要
         if (kit()?.switches?.taskMemoryEnabled == false) return
         val events = withContext(Dispatchers.IO) { runCatching { kit()?.runRecords?.events(runId) }.getOrNull() } ?: return
         val labels = ToolLabels()
@@ -187,7 +187,7 @@ internal class RunTeardown(
         }
     }
 
-    /** 办成的运行记成路线;记不成(不该记、写盘失败)不影响任务结局。 */
+    /** 办成的运行记成路线;记不成(不该记", "写盘Error)不影响任务结局。 */
     private suspend fun saveRoute(goal: String, events: List<RunEvent>, tools: ToolIndex) = withContext(Dispatchers.IO) {
         runCatching {
             val route = RouteRecorder.record(goal, events, System.currentTimeMillis(), tools) ?: return@runCatching

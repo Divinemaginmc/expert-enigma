@@ -48,12 +48,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** 要显示给用户的失败:界面语言的一句话,后面可以带上原始说明方便排查。 */
+/** 要Show给User的Error:界面Language的一句话,后面可以带Up原始Speak明方便排查。 */
 private class Failure(val message: Int, val detail: String? = null)
 
 internal enum class AppAccessListMode { Loading, EmptySearch, EmptyApps, Content }
 
-/** 列表分两组:禁用了的排在最上面(有才出现),其余是全部 App;搜索按名字和包名找,两组都筛。 */
+/** 列表分两组:禁用了的排在最Up面(有才出现),其余是All apps;Search按Name和Package名找,两组都筛。 */
 internal data class AppAccessSections(val blocked: List<Pair<String, String>>, val allowed: List<Pair<String, String>>) {
     val isEmpty: Boolean get() = blocked.isEmpty() && allowed.isEmpty()
 }
@@ -85,10 +85,10 @@ internal fun formatFailureMessage(base: String, detail: String?): String =
     detail?.takeIf { it.isNotBlank() }?.let { "$base — $it" } ?: base
 
 /**
- * 设置 › 应用访问:选择 Vexia Zovex 能打开和操作的 App,默认全部允许。一页只做这一件事:
- * 搜索、禁用了的排最上面一组、其余全部 App,每个一个开关,点整行也切换。
- * 打开页面只读本机能启动的 App,不发给任何模型。
- * 只在特殊情况出现:被禁用的 App 你主动截屏时选过「允许仅分享屏幕」,那一行下面能撤销;设置文件读不出来时给重置。
+ * Settings › App access:Choose Vexia Zovex 能Open和Actions的 App,DefaultAllAllow。一页只做这一件事:
+ * Search", "禁用了的排最Up面一组", "其余All apps,每个一个开关,点整行也切Use。
+ * Open页面Read only本机能启动的 App,不发给任何Model。
+ * 只在特殊情况出现:被禁用的 App You主动截屏时选过「Allow screen sharing only」,那一行Down面能Undo;SettingsFiles读不出来时给Reset。
  */
 @Composable
 fun AppAccessScreen(
@@ -102,7 +102,7 @@ fun AppAccessScreen(
     val c = VexiaZovexTheme.colors
     var apps by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
-    var search by remember { mutableStateOf("") }
+    var search by remember { mutableStateOf(" ") }
     var failure by remember { mutableStateOf<Failure?>(null) }
     DisposableEffect(accessStore) { val protection = accessStore.protectUi(); onDispose { protection.close() } }
 
@@ -159,7 +159,7 @@ fun AppAccessScreen(
                 onValueChange = { search = it },
                 placeholder = stringResource(R.string.appaccess_search),
                 modifier = Modifier.testTag("appaccess-search"),
-                onClear = { search = "" },
+                onClear = { search = " " },
                 clearTag = "appaccess-search-clear",
             )
         }
@@ -178,7 +178,7 @@ fun AppAccessScreen(
                     Text(stringResource(R.string.appaccess_empty_search), style = VexiaZovexType.Body, color = c.ink3, textAlign = TextAlign.Center)
                     VexiaZovexButton(
                         text = stringResource(R.string.appaccess_clear_search),
-                        onClick = { search = "" },
+                        onClick = { search = " " },
                         kind = ButtonKind.Tonal,
                         size = ButtonSize.Small,
                         modifier = Modifier.testTag("appaccess-empty-clear-search"),
@@ -223,7 +223,7 @@ fun AppAccessScreen(
     }
 }
 
-/** 应用访问里的一个 App:左边是 App 自己的图标,右边是开关;点整行和点开关一样切换。 */
+/** App access里的一个 App:Left边是 App 自己的图标,Right边是开关;点整行和点开关一样切Use。 */
 @Composable
 private fun AppAccessRow(pkg: String, label: String, first: Boolean, onClick: () -> Unit, trailing: @Composable () -> Unit) {
     val c = VexiaZovexTheme.colors

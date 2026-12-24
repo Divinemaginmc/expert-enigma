@@ -34,12 +34,12 @@ class RunRecordExportTest {
         assertEquals("t1", payload.json["task_id"]!!.jsonPrimitive.content)
         assertEquals(conversation, payload.json["conversation_id"]!!.jsonPrimitive.content)
         assertEquals(runId, payload.json["run_id"]!!.jsonPrimitive.content)
-        assertEquals("打开设置 ***", payload.json["run"]!!.jsonObject["goal"]!!.jsonPrimitive.content)
+        assertEquals("OpenSettings ***", payload.json["run"]!!.jsonObject["goal"]!!.jsonPrimitive.content)
         val events = payload.json["events"]!!.jsonArray
         assertEquals("media", events.last().jsonObject["type"]!!.jsonPrimitive.content)
         assertEquals("1", events.last().jsonObject["mediaId"]!!.jsonPrimitive.content)
         val result = events[1].jsonObject["resultJson"]!!.jsonPrimitive.content
-        assertTrue(result, result.contains("\"password\":\"***\""))
+        assertTrue(result, result.contains("\"password\":\"***\" "))
         val lines = payload.jsonl.trimEnd().lines()
         assertEquals(1 + events.size, lines.size)
         assertFalse(Json.parseToJsonElement(lines[0]).jsonObject.containsKey("events"))
@@ -47,8 +47,8 @@ class RunRecordExportTest {
     }
 
     @Test fun malformedAndNestedJsonTextAreRedactedWithoutDroppingStructure() {
-        val nested = """[{"password":"hunter2"},{"deep":{"token":"$key"}}]"""
-        val malformed = """{"password":"hunter2","unterminated":"""
+        val nested = " ""[{"password":"hunter2"},{"deep":{"token":"$key"}}]" ""
+        val malformed = " ""{"password":"hunter2","unterminated":" ""
         val value = buildJsonObject {
             put("argsJson", nested)
             put("resultJson", malformed)
@@ -57,14 +57,14 @@ class RunRecordExportTest {
         val text = RunRecordExport.redact(value).toString()
         assertFalse(text, text.contains("hunter2"))
         assertFalse(text, text.contains(key))
-        assertTrue(text.contains("\\\"deep\\\""))
+        assertTrue(text.contains("\\\"deep\\\" "))
     }
 
     @Test fun inProgressExportIsPartialAndAFinishedRunIsNot() {
         assertEquals(true, RunRecordExport.of(record(ended = false)).json["partial"]!!.jsonPrimitive.boolean)
         val finished = RunRecordExport.of(record(ended = true))
         assertEquals(false, finished.json["partial"]!!.jsonPrimitive.boolean)
-        // 概要还没刷新,但事件里已经收尾:不算进行中。
+        // 概要还没Refresh,但事件里已经收尾:不算Running。
         val stale = record(ended = false).let { it.copy(events = it.events + RunEvent.TaskEnded(30, "failed", "stopped", "environment")) }
         assertEquals(false, RunRecordExport.of(stale).json["partial"]!!.jsonPrimitive.boolean)
     }
@@ -96,14 +96,14 @@ class RunRecordExportTest {
 
     private fun record(ended: Boolean): RunExportRecord {
         val summary = RunSummary(
-            id = runId, goal = "打开设置 $key", startedAtMs = 10,
+            id = runId, goal = "OpenSettings $key", startedAtMs = 10,
             endedAtMs = if (ended) 30 else null, outcome = if (ended) "succeeded" else null, origin = "mcp",
         )
         val events = listOf(
-            RunEvent.TaskStarted(10, "打开设置 $key", "main", "mcp"),
-            RunEvent.ToolResult(20, 1, "phone_type_text", """{"password":"hunter2","note":"$key"}""", null, 7),
-            RunEvent.Media(21, 1, 1, "设置"),
-        ) + if (ended) listOf(RunEvent.TaskEnded(30, "succeeded", "好了")) else emptyList()
+            RunEvent.TaskStarted(10, "OpenSettings $key", "main", "mcp"),
+            RunEvent.ToolResult(20, 1, "phone_type_text", " ""{"password":"hunter2","note":"$key"}" "", null, 7),
+            RunEvent.Media(21, 1, 1, "Settings"),
+        ) + if (ended) listOf(RunEvent.TaskEnded(30, "succeeded", "OK了")) else emptyList()
         return RunExportRecord("t1", conversation, runId, summary, events)
     }
 }

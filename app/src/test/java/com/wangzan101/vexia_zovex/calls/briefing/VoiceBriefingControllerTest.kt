@@ -48,7 +48,7 @@ class VoiceBriefingControllerTest {
             this.onFailure = onFailure
             check(mayUseAudio())
         }
-        fun loseFocus() { onFailure?.invoke(CallText.legacy("音频焦点已失去，未拨号")) }
+        fun loseFocus() { onFailure?.invoke(CallText.legacy("Audio焦点已失去，未拨号")) }
         override fun enqueue(pcm: ByteArray) = Unit
         override fun interrupt(): Long { interrupts++; return 0L }
         override fun stopImmediately() { stopped = true }
@@ -82,7 +82,7 @@ class VoiceBriefingControllerTest {
         val controller = VoiceBriefingController(ownerScope, { _, _ -> connection }, { Audio() }, { true })
         controller.start("target", credentials, VolcRealtimeConfig(), CallTaskBrief("问价格"), { true }) { dials++ }
         runCurrent()
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         runCurrent()
         assertTrue(connection.closeStarted)
         owner.cancel()
@@ -117,9 +117,9 @@ class VoiceBriefingControllerTest {
             briefs.add(it)
         }
         runCurrent()
-        connection.final("问营业时间，不要预约")
-        connection.final("我说完了，你去打")
-        connection.final("我说完了，你去打")
+        connection.final("问营业Time，不要预约")
+        connection.final("我Speak完了，You去打")
+        connection.final("我Speak完了，You去打")
         runCurrent()
         assertTrue(audio.closed)
         assertTrue(connection.closeStarted)
@@ -127,7 +127,7 @@ class VoiceBriefingControllerTest {
         connection.allowClose.complete(Unit)
         runCurrent()
         assertEquals(1, briefs.size)
-        assertEquals("问营业时间，不要预约", briefs.single().context)
+        assertEquals("问营业Time，不要预约", briefs.single().context)
         assertEquals(VoiceBriefingActivity.AUTHORIZED, controller.state.value.activity)
     }
 
@@ -139,13 +139,13 @@ class VoiceBriefingControllerTest {
         controller.start("target", credentials, VolcRealtimeConfig(), canContinue = { true }) { briefs.add(it) }
         runCurrent()
 
-        listOf("问明天的营业时间", "改成后天", "只问清楚，不要预约").forEach { instruction ->
+        listOf("问Tomorrow的营业Time", "Change成后天", "只问清楚，不要预约").forEach { instruction ->
             connection.input.trySend(VolcRealtimeEvent.UserSpeaking)
             connection.final(instruction)
             connection.input.trySend(VolcRealtimeEvent.UserSpeechEnded)
             connection.input.trySend(VolcRealtimeEvent.UserTranscriptionEmpty)
             connection.input.trySend(VolcRealtimeEvent.InputAudioCommitted)
-            connection.input.trySend(VolcRealtimeEvent.AssistantTranscript("我在听。"))
+            connection.input.trySend(VolcRealtimeEvent.AssistantTranscript("我Listening。"))
             connection.input.trySend(VolcRealtimeEvent.AssistantTextEnded)
             connection.input.trySend(VolcRealtimeEvent.AssistantAudioEnded)
             runCurrent()
@@ -156,10 +156,10 @@ class VoiceBriefingControllerTest {
             assertFalse(connection.closeStarted)
             assertTrue(briefs.isEmpty())
         }
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         runCurrent()
         assertEquals(1, briefs.size)
-        assertEquals("问明天的营业时间\n改成后天\n只问清楚，不要预约", briefs.single().context)
+        assertEquals("问Tomorrow的营业Time\nChange成后天\n只问清楚，不要预约", briefs.single().context)
         assertEquals(VoiceBriefingActivity.AUTHORIZED, controller.state.value.activity)
         assertTrue(audio.closed)
         assertTrue(connection.closed)
@@ -172,16 +172,16 @@ class VoiceBriefingControllerTest {
         val controller = VoiceBriefingController(this, { _, _ -> connection }, { audio }, { true })
         controller.start("target", credentials, VolcRealtimeConfig(), CallTaskBrief("问价格"), { true }) { dials++ }
         runCurrent()
-        connection.input.trySend(VolcRealtimeEvent.UserTranscript("我说完了，你去打", isFinal = false))
+        connection.input.trySend(VolcRealtimeEvent.UserTranscript("我Speak完了，You去打", isFinal = false))
         connection.input.trySend(VolcRealtimeEvent.UserSpeechEnded)
         connection.input.trySend(VolcRealtimeEvent.UserTranscriptionEmpty)
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         runCurrent()
         assertEquals(VoiceBriefingActivity.IDLE, controller.state.value.activity)
-        assertEquals("我说完了，你去打", controller.state.value.ownerPartial)
-        assertEquals("", controller.state.value.ownerTranscript)
+        assertEquals("我Speak完了，You去打", controller.state.value.ownerPartial)
+        assertEquals(" ", controller.state.value.ownerTranscript)
         assertEquals(0, dials)
-        assertEquals("这句话未完整识别，未拨号；请重新完整交代", controller.state.value.message?.model)
+        assertEquals("That sentence wasn\'t fully recognized; not dialed. Give the full brief again", controller.state.value.message?.model)
         assertTrue(audio.closed)
         assertTrue(connection.closed)
     }
@@ -196,11 +196,11 @@ class VoiceBriefingControllerTest {
         connection.final("问价格")
         connection.input.trySend(VolcRealtimeEvent.UserTranscript("预算不能超过一百", isFinal = false))
         connection.input.trySend(VolcRealtimeEvent.UserTranscriptionEmpty)
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         runCurrent()
         assertEquals(0, dials)
         assertEquals(VoiceBriefingActivity.CLOSING, controller.state.value.activity)
-        assertEquals("这句话未完整识别，未拨号；请重新完整交代", controller.state.value.message?.model)
+        assertEquals("That sentence wasn\'t fully recognized; not dialed. Give the full brief again", controller.state.value.message?.model)
         assertEquals("问价格", controller.state.value.ownerTranscript)
         assertEquals("预算不能超过一百", controller.state.value.ownerPartial)
         connection.allowClose.complete(Unit)
@@ -218,7 +218,7 @@ class VoiceBriefingControllerTest {
         controller.start("target", credentials, VolcRealtimeConfig(), canContinue = { true }) { briefs.add(it) }
         runCurrent()
         connection.final("问价格")
-        connection.input.trySend(VolcRealtimeEvent.AssistantTranscript("交代完毕。我说完了，你去打"))
+        connection.input.trySend(VolcRealtimeEvent.AssistantTranscript("交代完毕。我Speak完了，You去打"))
         connection.input.trySend(VolcRealtimeEvent.AssistantTextEnded)
         connection.input.trySend(VolcRealtimeEvent.AssistantAudioEnded)
         connection.input.trySend(VolcRealtimeEvent.UserTranscriptionEmpty)
@@ -227,7 +227,7 @@ class VoiceBriefingControllerTest {
         assertFalse(connection.closeStarted)
         assertTrue(briefs.isEmpty())
         connection.final("不要付订金")
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         runCurrent()
         assertEquals("问价格\n不要付订金", briefs.single().context)
     }
@@ -241,14 +241,14 @@ class VoiceBriefingControllerTest {
         runCurrent()
         connection.final("问价格，不要预约")
         connection.input.trySend(VolcRealtimeEvent.UserTranscriptionFailed)
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         runCurrent()
         assertEquals(0, dials)
         assertTrue(audio.closed)
         assertTrue(connection.closed)
         assertEquals(VoiceBriefingActivity.IDLE, controller.state.value.activity)
         assertEquals("问价格，不要预约", controller.state.value.ownerTranscript)
-        assertEquals("本句未能完整识别，未拨号；请重新交代", controller.state.value.message?.model)
+        assertEquals("This sentence wasn\'t fully recognized; not dialed. Brief again", controller.state.value.message?.model)
     }
 
     @Test fun `recognition failure is visible while provider is still closing`() = runTest {
@@ -263,7 +263,7 @@ class VoiceBriefingControllerTest {
         assertTrue(connection.closeStarted)
         assertFalse(connection.closed)
         assertEquals(VoiceBriefingActivity.CLOSING, controller.state.value.activity)
-        assertEquals("本句未能完整识别，未拨号；请重新交代", controller.state.value.message?.model)
+        assertEquals("This sentence wasn\'t fully recognized; not dialed. Brief again", controller.state.value.message?.model)
         assertEquals("问价格，不要预约", controller.state.value.ownerTranscript)
         connection.allowClose.complete(Unit)
         runCurrent()
@@ -283,7 +283,7 @@ class VoiceBriefingControllerTest {
             runCurrent()
             connection.final("问价格，不要预约")
             connection.input.trySend(unsafeFinal)
-            connection.final("我说完了，你去打")
+            connection.final("我Speak完了，You去打")
             runCurrent()
             assertEquals(0, dials)
             assertTrue(audio.closed)
@@ -303,7 +303,7 @@ class VoiceBriefingControllerTest {
         runCurrent()
         connection.input.trySend(VolcRealtimeEvent.UserTranscriptionEmpty)
         runCurrent()
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         controller.cancel()
         runCurrent()
         assertEquals(0, dials)
@@ -319,7 +319,7 @@ class VoiceBriefingControllerTest {
         val controller = VoiceBriefingController(this, { _, _ -> connection }, { audio }, { true })
         controller.start("target", credentials, VolcRealtimeConfig(), CallTaskBrief("问价格"), { true }) { dials++ }
         runCurrent()
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         runCurrent()
         assertTrue(connection.closeStarted)
         controller.cancel()
@@ -337,9 +337,9 @@ class VoiceBriefingControllerTest {
         val controller = VoiceBriefingController(this, { _, _ -> connection }, { audio }, { true })
         controller.start("target", credentials, VolcRealtimeConfig(), CallTaskBrief("问价格"), { true }) { dials++ }
         runCurrent()
-        connection.input.trySend(VolcRealtimeEvent.AssistantTranscript("我说完了，你去打"))
+        connection.input.trySend(VolcRealtimeEvent.AssistantTranscript("我Speak完了，You去打"))
         connection.input.trySend(VolcRealtimeEvent.UserSpeaking)
-        connection.input.trySend(VolcRealtimeEvent.UserTranscript("我说完了，你去打", true, isCurrentTurn = false))
+        connection.input.trySend(VolcRealtimeEvent.UserTranscript("我Speak完了，You去打", true, isCurrentTurn = false))
         runCurrent()
         assertEquals(0, dials)
         assertEquals(1, audio.interrupts)
@@ -360,7 +360,7 @@ class VoiceBriefingControllerTest {
         runCurrent()
         assertTrue(audio.closed)
         assertTrue(connection.closed)
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         runCurrent()
         assertEquals(0, dials)
         assertEquals(VoiceBriefingActivity.IDLE, controller.state.value.activity)
@@ -374,7 +374,7 @@ class VoiceBriefingControllerTest {
         val controller = VoiceBriefingController(this, { _, _ -> connection }, { audio }, { true })
         controller.start("target", credentials, VolcRealtimeConfig(), CallTaskBrief("问价格"), { gate }) { dials++ }
         runCurrent()
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         runCurrent()
         gate = false
         connection.allowClose.complete(Unit)
@@ -408,14 +408,14 @@ class VoiceBriefingControllerTest {
         assertEquals(VoiceBriefingActivity.LISTENING, controller.state.value.activity)
         // Queue a final but revoke audio before the collector processes it. Do not advance the
         // 50ms gate watcher: focus loss must cancel the collector without waiting for polling.
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         audio.loseFocus()
         runCurrent()
         assertTrue(audio.closed)
         assertTrue(connection.closed)
         assertEquals(0, dials)
         assertEquals(VoiceBriefingActivity.IDLE, controller.state.value.activity)
-        assertEquals("音频焦点已失去，未拨号", controller.state.value.message?.model)
+        assertEquals("Audio焦点已失去，未拨号", controller.state.value.message?.model)
     }
 
     @Test fun `focus loss closes idle provider without another event or watcher tick`() = runTest {
@@ -438,7 +438,7 @@ class VoiceBriefingControllerTest {
         val controller = VoiceBriefingController(this, { _, _ -> connection }, { audio }, { true })
         controller.start("target", credentials, VolcRealtimeConfig(), CallTaskBrief("问价格"), { true }) { dials++ }
         runCurrent()
-        connection.final("我说完了，你去打")
+        connection.final("我Speak完了，You去打")
         runCurrent()
         assertTrue(connection.closeStarted)
         assertTrue(audio.closed)
@@ -448,6 +448,6 @@ class VoiceBriefingControllerTest {
         runCurrent()
         assertEquals(0, dials)
         assertEquals(VoiceBriefingActivity.IDLE, controller.state.value.activity)
-        assertEquals("音频焦点已失去，未拨号", controller.state.value.message?.model)
+        assertEquals("Audio焦点已失去，未拨号", controller.state.value.message?.model)
     }
 }

@@ -26,7 +26,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-/** 前台一轮(聊天页和外部入口共用的那一份)。 */
+/** 前台一轮(Chat页和外部入口共用的那一份)。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeskTurnsTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -55,7 +55,7 @@ class DeskTurnsTest {
     )
 
     @Test fun externalWriteFailureIsVisibleWithoutLosingLocalUiFallback() = runTest {
-        // 用普通文件代替对话目录，让写入确定失败。
+        // 用普通Files代替ConversationsDirectory，让写入ConfirmError。
         val line = turns(ConversationStore(tmp.newFile())).line("c")
         val turn = Turn("question", "answer", DeskTurn.STATUS, via = "Claude")
         val failure = runCatching { line.persist(turn) }.exceptionOrNull()
@@ -85,21 +85,21 @@ class DeskTurnsTest {
 
     @Test fun wordsFromAnotherAssistantAreStoredWithWhereTheyCameFrom() = runTest {
         val store = ConversationStore(tmp.newFolder())
-        store.append("c", Turn("在 Vexia Zovex 里说的", "好", DeskTurn.STATUS))
+        store.append("c", Turn("在 Vexia Zovex 里Speak的", "OK", DeskTurn.STATUS))
         val line = turns(store).line("c")
-        val brain = SaysBrain("好的,我去查。")
-        val outcome = line.queue.withLock { line.reply(brain, "帮我比较三款扫地机器人", "desk-1", 5L, object : DeskTurnSink {}, via = "Claude") }
-        assertEquals("好的,我去查。", outcome.spoken)
-        // 存下的按时刻排,这一轮按用户的话找
+        val brain = SaysBrain("OK,我去查。")
+        val outcome = line.queue.withLock { line.reply(brain, "帮我比较三款扫地Bot", "desk-1", 5L, object : DeskTurnSink {}, via = "Claude") }
+        assertEquals("OK,我去查。", outcome.spoken)
+        // 存Down的按时刻排,这一轮按User的话找
         val saved = store.turns("c").single { it.runId == "desk-1" }
         assertEquals("Claude", saved.via)
-        assertEquals("帮我比较三款扫地机器人", saved.userText)
-        assertEquals("好的,我去查。", saved.outcome)
-        // 垫给前台的是存下的轮次,在 Vexia Zovex 里说的也在
-        assertEquals(listOf("在 Vexia Zovex 里说的"), brain.seeded.single().map { it.userText })
+        assertEquals("帮我比较三款扫地Bot", saved.userText)
+        assertEquals("OK,我去查。", saved.outcome)
+        // 垫给前台的是存Down的轮次,在 Vexia Zovex 里Speak的也在
+        assertEquals(listOf("在 Vexia Zovex 里Speak的"), brain.seeded.single().map { it.userText })
     }
 
-    /** 按步说话的前台:每一项是一步说的话(空串是这一步没开口)。 */
+    /** 按步Talk的前台:每一项是一步Speak的话(空串是这一步没开口)。 */
     private class RoundsBrain(val rounds: List<String>) : DeskBrain {
         override suspend fun reply(userText: String, ctx: ReplyContext) {
             rounds.forEachIndexed { i, words -> if (i > 0) ctx.nextRound(); if (words.isNotEmpty()) ctx.say(words) }
@@ -110,22 +110,22 @@ class DeskTurnsTest {
         override fun seed(prior: List<Turn>) {}
     }
 
-    // 一轮只留一句回话:看到工具结果后又开口,就换掉前面几步说的;后面不开口,前面说的就是回话
+    // 一轮只留一句回话:看到Tools结果后又开口,就Use掉前面几步Speak的;后面不开口,前面Speak的就是回话
     @Test fun aTurnKeepsTheWordsOfTheLastRoundThatSpoke() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val line = turns(store).line("c")
         val live = mutableListOf<String>()
         val sink = object : DeskTurnSink { override suspend fun said(now: String) { live += now } }
         suspend fun turn(id: String, vararg rounds: String) =
-            line.queue.withLock { line.reply(RoundsBrain(rounds.toList()), "看下我的主页", id, 1L, sink) }.spoken
-        assertEquals("已经开始了:点「我」进主页,读昵称和数据。", turn("d1", "我来接着操作。", "", "已经开始了:点「我」进主页,读昵称和数据。"))
-        assertEquals("好,我去查。", turn("d2", "好,我去查。", ""))
-        assertEquals("已经开始了:点「我」进主页,读昵称和数据。", store.turns("c").single { it.runId == "d1" }.outcome)
-        // 聊天页上同样是换掉,不是接在后面
-        assertEquals("已经开始了:点「我」进主页,读昵称和数据。", live[1])
+            line.queue.withLock { line.reply(RoundsBrain(rounds.toList()), "看Down我的主页", id, 1L, sink) }.spoken
+        assertEquals("已经From了:点「我」进主页,读昵称和Data。", turn("d1", "我来接着Actions。", " ", "已经From了:点「我」进主页,读昵称和Data。"))
+        assertEquals("OK,我去查。", turn("d2", "OK,我去查。", " "))
+        assertEquals("已经From了:点「我」进主页,读昵称和Data。", store.turns("c").single { it.runId == "d1" }.outcome)
+        // Chat页Up同样是Use掉,不是接在后面
+        assertEquals("已经From了:点「我」进主页,读昵称和Data。", live[1])
     }
 
-    // 删除后旧入口的迟到回话不写回;删后复用编号时换新入口,迟到的删除通知不把新入口丢掉
+    // Delete后旧入口的迟到回话不写回;删后复用编号时UseNew入口,迟到的DeleteNotifications不把New入口丢掉
     @Test fun deletingAConversationDropsLateRepliesAndStartsAFreshLineWhenTheIdIsReused() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("c", Turn("旧话", "旧回话", DeskTurn.STATUS))
@@ -134,7 +134,7 @@ class DeskTurnsTest {
         val stale = turns.line("c")
         assertEquals(0L, stale.epoch)
 
-        // 删除通知还没被收走(没 runCurrent):按旧代次写回也不该把对话写回来
+        // DeleteNotifications还没被收走(没 runCurrent):按旧代次写回也不该把Conversations写回来
         store.delete("c")
         val fresh = turns.line("c")
         assertNotSame(stale, fresh)
@@ -142,12 +142,12 @@ class DeskTurnsTest {
         stale.persist(Turn("迟到的回话", "旧", DeskTurn.STATUS))
         assertTrue(store.turns("c").isEmpty())
 
-        // 删后新触发的计划在原编号下留下结果;新入口照常写入,旧入口的回话仍被丢弃
-        store.append("c", Turn("定时结果", "早上好", "succeeded"), runEpoch = store.epoch("c"))
+        // 删后New触发的计划在原编号Down留Down结果;New入口照常写入,旧入口的回话仍被丢弃
+        store.append("c", Turn("Scheduled结果", "Good morning", "succeeded"), runEpoch = store.epoch("c"))
         stale.persist(Turn("迟到的回话", "旧", DeskTurn.STATUS))
-        fresh.persist(Turn("新话", "新回话", DeskTurn.STATUS))
-        assertEquals(listOf("定时结果", "新话"), store.turns("c").map { it.userText })
-        // 迟到的删除通知只丢掉旧入口,新入口还在
+        fresh.persist(Turn("New话", "New回话", DeskTurn.STATUS))
+        assertEquals(listOf("Scheduled结果", "New话"), store.turns("c").map { it.userText })
+        // 迟到的DeleteNotifications只丢掉旧入口,New入口还在
         assertSame(fresh, turns.line("c"))
     }
 }

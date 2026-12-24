@@ -147,7 +147,7 @@ class FileTriggerStoreTest {
             dispatched += window.dueAtMs to trigger.goal
             store.mark(window.key, TriggerWindowState.Delivered)
         }
-        // 到点时忙:没认领,排期停在今天 08:00
+        // 到点时忙:没认领,排期停在Today 08:00
         engine(store).fire(due)
         assertTrue(store.windows().isEmpty())
         val original = store.get("task")!!
@@ -162,9 +162,9 @@ class FileTriggerStoreTest {
         assertEquals(listOf(due to "new goal"), dispatched)
     }
 
-    private val windowedTask = PlanDraft("old goal", repeat = PlanRepeat.Daily, firstAt = "", clock = "08:00", zone = "UTC",
+    private val windowedTask = PlanDraft("old goal", repeat = PlanRepeat.Daily, firstAt = " ", clock = "08:00", zone = "UTC",
         executionWindow = PlanExecutionWindow.Custom, windowStart = "09:00", windowEnd = "10:00")
-    private val anytimeTask = PlanDraft("old goal", repeat = PlanRepeat.Daily, firstAt = "", clock = "08:00", zone = "UTC")
+    private val anytimeTask = PlanDraft("old goal", repeat = PlanRepeat.Daily, firstAt = " ", clock = "08:00", zone = "UTC")
 
     @Test fun savingAnOpenCalendarEditorKeepsTheChatRescheduleUnlessTheClockWasEdited() {
         val openedAt = Instant.parse("2026-12-14T08:00:00Z").toEpochMilli()
@@ -181,7 +181,7 @@ class FileTriggerStoreTest {
             val opened = FileTriggerStore(file).get("reminder")!!
             val draft = opened.toPlanDraft().copy(content = "new text", clock = clock)
 
-            // 聊天先改日期，重复钟点仍为 09:00；设置里的表单仍拿着打开时的计划。
+            // Chat先Change dates，重复钟点仍为 09:00；Settings里的表单仍拿着Open时的计划。
             val chatStore = FileTriggerStore(file)
             val current = chatStore.get(opened.id)!!
             chatStore.upsert(current.rescheduledTo(movedTo, chatStore.windows()))
@@ -354,12 +354,12 @@ class FileTriggerStoreTest {
         FileTriggerStore(file).upsert(TriggerDefinition("multi", "thread", "check", 1000,
             calendarTime = "08:00", calendarZone = "UTC", calendarTimes = listOf("08:00", "20:00")))
         val sidecar = File(file.parentFile, file.name + ".conditions")
-        sidecar.writeText("""{"states":{"multi":{"calendarTimes":["08:00","20:00"]}}}""")
+        sidecar.writeText(" ""{"states":{"multi":{"calendarTimes":["08:00","20:00"]}}}" "")
         assertEquals(listOf("08:00", "20:00"), FileTriggerStore(file).get("multi")!!.calendarClocks())
-        sidecar.writeText("""{"states":{"multi":{"calendarTimes":["08:00","bad"]}}}""")
+        sidecar.writeText(" ""{"states":{"multi":{"calendarTimes":["08:00","bad"]}}}" "")
         assertEquals(listOf("08:00"), FileTriggerStore(file).get("multi")!!.calendarClocks())
         assertEquals(emptyList<File>(), file.corruptCopies())
-        sidecar.writeText("""{"states":{"multi":{"calendarTimes":["09:00","20:00"]}}}""")
+        sidecar.writeText(" ""{"states":{"multi":{"calendarTimes":["09:00","20:00"]}}}" "")
         assertEquals(listOf("08:00"), FileTriggerStore(file).get("multi")!!.calendarClocks())
     }
 
@@ -400,10 +400,10 @@ class FileTriggerStoreTest {
         assertEquals(10L, restored.lastFiredAtMs)
     }
 
-    // 来源属于扩展状态:存进 sidecar,不写进主文件,旧版严格解码仍能读整份计划。
+    // Source属于ExtensionsStatus:存进 sidecar,不写进主Files,旧版严格解码仍能读整份计划。
     @Test fun preauthorizedCallNumberSurvivesReopenWithoutEnteringTheMainFile() {
         val file = Files.createTempDirectory("trigger-preauth").resolve("triggers.json").toFile()
-        FileTriggerStore(file).upsert(TriggerDefinition("call", "thread", "打电话", 1_000, preauthorizedCallNumber = "+12025550123"))
+        FileTriggerStore(file).upsert(TriggerDefinition("call", "thread", "打Phone", 1_000, preauthorizedCallNumber = "+12025550123"))
 
         assertEquals("+12025550123", FileTriggerStore(file).get("call")!!.preauthorizedCallNumber)
         assertEquals(false, file.readText().contains("preauthorized"))
@@ -424,10 +424,10 @@ class FileTriggerStoreTest {
         Json.decodeFromString<TriggerSnapshot>(file.readText())
     }
 
-    // 升级前存下的计划文件没有新字段:照常读,按默认值算
+    // 升级前存Down的计划FilesNoneNew字段:照常读,按DefaultValue算
     @Test fun planFileFromBeforeConditionStateStillLoads() {
         val file = Files.createTempDirectory("trigger-test").resolve("triggers.json").toFile()
-        file.writeText("""{"triggers":[{"id":"old","threadId":"thread","goal":"告诉我","nextAtMs":1000,"conditionGoal":"下雨","lastConditionMet":true}],"windows":[]}""")
+        file.writeText(" ""{"triggers":[{"id":"old","threadId":"thread","goal":"告诉我","nextAtMs":1000,"conditionGoal":"Down雨","lastConditionMet":true}],"windows":[]}" "")
         val restored = FileTriggerStore(file).get("old")!!
         assertEquals(true, restored.lastConditionMet)
         assertEquals(ConditionNotify.BecomesMet, restored.notifyWhen)
@@ -442,7 +442,7 @@ class FileTriggerStoreTest {
         store.upsert(TriggerDefinition("price", "thread", "告诉我", 2_000, conditionGoal = "降价",
             notifyWhen = ConditionNotify.EachTimeMet, cooldownMs = 60_000, baselineValue = "¥700"))
 
-        // 用旧版同样的严格解码读取主文件；扩展字段必须只在 sidecar 中，不能让旧版清空全部计划。
+        // 用旧版同样的严格解码Read主Files；Extensions字段必须只在 sidecar Medium，不能让旧版Clear all计划。
         val oldSchema = Json.decodeFromString<TriggerSnapshot>(file.readText())
         assertEquals(setOf("fixed", "price"), oldSchema.triggers.map { it.id }.toSet())
         assertEquals(false, file.readText().contains("baselineValue"))
@@ -471,7 +471,7 @@ class FileTriggerStoreTest {
         val file = Files.createTempDirectory("trigger-window").resolve("triggers.json").toFile()
         FileTriggerStore(file).upsert(TriggerDefinition("windowed", "thread", "check", 1_000))
         val sidecar = File(file.parentFile, file.name + ".conditions")
-        sidecar.writeText("""{"states":{"windowed":{"executionWindowZone":"not/a zone","executionWindows":[{"startMinute":1320,"endMinute":120,"days":[]}]}}}""")
+        sidecar.writeText(" ""{"states":{"windowed":{"executionWindowZone":"not/a zone","executionWindows":[{"startMinute":1320,"endMinute":120,"days":[]}]}}}" "")
 
         val restored = FileTriggerStore(file).get("windowed")!!
         assertEquals("windowed", restored.id)
@@ -497,17 +497,17 @@ class FileTriggerStoreTest {
         FileTriggerStore(file).upsert(plan)
 
         assertEquals(plan, FileTriggerStore(file).get("feed-1"))
-        // 主文件不带新字段：旧版本（不认识的键会整份读不出来）照样能读
+        // 主FilesDon’t sendNew字段：旧Versions（不认识的键会整份读不出来）照样能读
         assertEquals(false, file.readText().contains("miniapp"))
         assertEquals(null, Json.decodeFromString<TriggerSnapshot>(file.readText()).triggers.single().miniappId)
     }
 
     @Test fun plansWrittenBeforeMiniAppsStillLoad() {
         val file = Files.createTempDirectory("trigger-old").resolve("triggers.json").toFile()
-        // 旧版本写的：主文件加一份没有小应用字段的扩展状态
+        // 旧Versions写的：主Files加一份NoneMini apps字段的ExtensionsStatus
         val old = TriggerDefinition("plain", "conv", "提醒", 1_000, reminderText = "喝水")
         file.writeText(Json.encodeToString(TriggerSnapshot.serializer(), TriggerSnapshot(listOf(old), emptyList())))
-        File(file.parentFile, file.name + ".conditions").writeText("""{"states":{"plain":{"source":"User"}}}""")
+        File(file.parentFile, file.name + ".conditions").writeText(" ""{"states":{"plain":{"source":"User"}}}" "")
 
         val restored = FileTriggerStore(file).get("plain")!!
         assertEquals(old.copy(source = TriggerSource.User), restored)
@@ -517,24 +517,24 @@ class FileTriggerStoreTest {
 
     @Test fun channelOriginRoundTripsThroughTheSidecarOnly() {
         val file = Files.createTempDirectory("trigger-channel").resolve("triggers.json").toFile()
-        val plan = TriggerDefinition("ch-1", "telegram-t", "每天早上报天气", 1_000, intervalMs = 86_400_000,
+        val plan = TriggerDefinition("ch-1", "telegram-t", "Daily早Up报天气", 1_000, intervalMs = 86_400_000,
             channelPeer = com.wangzan101.vexia_zovex.core.run.ChannelPeer("telegram", "42", "telegram-t"))
         FileTriggerStore(file).upsert(plan)
 
         assertEquals(plan, FileTriggerStore(file).get("ch-1"))
-        assertEquals(false, file.readText().contains("telegram\""))
+        assertEquals(false, file.readText().contains("telegram\" "))
         assertEquals(null, Json.decodeFromString<TriggerSnapshot>(file.readText()).triggers.single().channelPeer)
     }
 
     @Test fun aPlanMadeInAGroupKeepsWhoItIsForButNotTheMessageItWasMadeFrom() {
-        // 群里建计划的那一方带着那条消息的回复位置;计划存下来(新建、编辑)只记是谁,以后每次到点不再回到那条消息下面
+        // 群里建计划的那一方带着那条Messages的ReplyLocation;计划存Down来(New", "Edit)只记是谁,以后每次到点不再回到那条MessagesDown面
         val file = Files.createTempDirectory("trigger-channel-reply").resolve("triggers.json").toFile()
         val peer = com.wangzan101.vexia_zovex.core.run.ChannelPeer("slack", "U1", "slack-group_C1_U1", group = "C1", replyReference = "123.1")
-        val plan = TriggerDefinition("ch-2", peer.threadId, "每天早上报天气", 1_000, intervalMs = 86_400_000, channelPeer = peer)
+        val plan = TriggerDefinition("ch-2", peer.threadId, "Daily早Up报天气", 1_000, intervalMs = 86_400_000, channelPeer = peer)
         val store = FileTriggerStore(file)
         store.upsert(plan)
         assertEquals(peer.withoutReplyReference(), store.get("ch-2")!!.channelPeer)
-        assertTrue(store.edit(plan.copy(goal = "每天早上报天气和空气")))
+        assertTrue(store.edit(plan.copy(goal = "Daily早Up报天气和空气")))
         assertEquals(peer.withoutReplyReference(), FileTriggerStore(file).get("ch-2")!!.channelPeer)
     }
 }

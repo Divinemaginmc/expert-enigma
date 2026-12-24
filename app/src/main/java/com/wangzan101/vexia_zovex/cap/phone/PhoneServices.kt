@@ -12,9 +12,9 @@ import com.wangzan101.vexia_zovex.core.device.shell.BuiltinShellControl
 import com.wangzan101.vexia_zovex.settings.RecoverySettings
 
 /**
- * 手机能力在 Vexia Zovex 进程里的服务,由 App 建一份、经 [Owner] 给出:内置助手(交接落点、配对与看门狗、
- * 自动恢复与授权)、任务和启动恢复共用的那条 shell 连接、配对流程、「去设置」提示。
- * 助手进程(HelperMain、ShellService)跑在 shell 身份下,没有 App 对象,不经这里。
+ * PhoneCapabilities在 Vexia Zovex 进程里的Server,由 App 建一份", "经 [Owner] 给出:Built-in helper(交接落点", "Pairing与看门狗", "
+ * AutomaticRestore与Grant)", "任务和启动Restore共用的那条 shell Connection", "Pairing流程", "「Set up」Notes。
+ * 助手进程(HelperMain", "ShellService)跑在 shell 身份Down,None App 对象,不经这里。
  */
 class PhoneServices(context: Context) {
     private val app = context.applicationContext
@@ -22,25 +22,25 @@ class PhoneServices(context: Context) {
     /** 助手交来 Binder 的落点:助手只认一个进程里的一个落点。 */
     val hub = HelperHub(app)
 
-    /** 配对、经 adbd 起助手、看门狗。 */
+    /** Pairing", "经 adbd 起助手", "看门狗。 */
     val shellManager = BuiltinShellManager(app, hub) { recoverySettings.consent.value }
 
-    /** 内置助手本身(状态、配对、重试、解除配对)。 */
+    /** Built-in helper本身(Status", "Pairing", "Retry", "解除Pairing)。 */
     val shellControl: BuiltinShellControl get() = shellManager.engine
 
-    /** 自动恢复与授权开关的设置。 */
+    /** AutomaticRestore与Grant开关的Settings。 */
     val recoverySettings: RecoverySettings by lazy { RecoverySettings(RecoverySettings.prefs(app)) }
 
-    /** 自动恢复与那几项授权开关。 */
+    /** AutomaticRestore与那几项Grant开关。 */
     val recovery: BuiltinShellRecovery by lazy { BuiltinShellRecovery(app, shellManager.commandRunner, recoverySettings, shellControl) }
 
-    /** 任务与启动恢复共用的那条 shell 连接。 */
+    /** 任务与启动Restore共用的那条 shell Connection。 */
     val sharedShell = SharedShell { BuiltinShellConnection(hub) { shellManager.need() } }
 
-    /** 一次配对的全过程。 */
+    /** 一次Pairing的全过程。 */
     val pairing: PairingCoordinator by lazy { PairingCoordinator(app, shellControl) }
 
-    /** 任务要用手机、助手却没在运行时的提示。 */
+    /** 任务要用Phone", "助手却没在运行时的Notes。 */
     val setupPrompt = PhoneSetupPrompt(app)
 
     /** 给出进程里那一份的 Application。 */

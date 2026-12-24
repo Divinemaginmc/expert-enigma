@@ -101,8 +101,8 @@ internal val MiniShape = VexiaZovexShapes.Tile
 internal val InitialSmall = VexiaZovexType.Caption.copy(fontWeight = FontWeight.Bold)
 
 /**
- * 网站的方块:有存下的网站图标就画在白底上;没有时是灰底上名字的第一个字。
- * 图标文件在后台读,读过的留在进程里的小缓存里(按文件和保存时间)。
+ * 网站的方块:有存Down的网站图标就画在白底Up;None时是灰底UpName的第一个字。
+ * 图标Files在Background读,读过的留在进程里的Small缓存里(按Files和SaveTime)。
  */
 @Composable
 fun SiteTile(face: SiteFace, size: Dp, shape: Shape, initialStyle: TextStyle) {
@@ -113,7 +113,7 @@ fun SiteTile(face: SiteFace, size: Dp, shape: Shape, initialStyle: TextStyle) {
             Image(icon, null, Modifier.size(size * 0.62f))
         }
     } else {
-        // 没有图标时是灰底灰字的首字,不按主机名上彩色
+        // None图标时是灰底灰字的首字,不按主机名Up彩色
         Box(Modifier.size(size).background(c.fill, shape), contentAlignment = Alignment.Center) {
             Text(face.initial, style = initialStyle, color = c.ink2, maxLines = 1)
         }
@@ -137,8 +137,8 @@ private fun rememberSiteIcon(face: SiteFace): ImageBitmap? {
 }
 
 /**
- * 网页的顶栏:关闭(回起始页)、地址栏、刷新(加载时是停止),下面一条 2dp 的进度条。
- * 地址栏平时只显示锁和网站名(搜索结果页是搜的词),电脑版时带一个「电脑版」小标签;点了展开成完整网址可改,右边「取消」收回。
+ * Web的顶栏:Turn off(回Start page)", "Address栏", "Refresh(加载时是Stop),Down面一条 2dp 的进度条。
+ * Address栏平时只Show锁和网站名(Search results页是搜的词),Desktop时带一个「Desktop」Small标签;点了Expand成完整URL可Change,Right边「Cancel」收回。
  */
 @Composable
 fun BrowserPageBar(
@@ -214,7 +214,7 @@ private fun AddressPill(page: BrowserPage, face: SiteFace?, engines: List<Search
 
 private val TagText = VexiaZovexType.Micro.copy(fontWeight = FontWeight.SemiBold)
 
-/** 展开的地址栏:完整网址全选着,键盘上是「前往」。 */
+/** Expand的Address栏:完整URLSelect all着,键盘Up是「前往」。 */
 @Composable
 private fun AddressEditor(url: String, modifier: Modifier, onGo: (String) -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -239,7 +239,7 @@ private fun AddressEditor(url: String, modifier: Modifier, onGo: (String) -> Uni
     }
 }
 
-/** 网页下面的工具栏:后退、前进、起始页、分享、更多。 */
+/** WebDown面的Tools栏:后退", "Forward", "Start page", "Share", "More。 */
 @Composable
 fun BrowserToolbar(
     page: BrowserPage,
@@ -266,7 +266,7 @@ fun BrowserToolbar(
     }
 }
 
-/** 「给 Vexia Zovex 登录」的横幅:说明这次用的是 Vexia Zovex 办事时的那一版,登录完点「登录好了」。 */
+/** 「给 Vexia Zovex Sign in」的横幅:Speak明这次用的是 Vexia Zovex 办事时的那一版,Sign in完点「Signed in」。 */
 @Composable
 fun LoginBanner(desktop: Boolean, onDone: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -287,8 +287,8 @@ fun LoginBanner(desktop: Boolean, onDone: () -> Unit) {
 }
 
 /**
- * 「更多」面板:顶上是这个网站(图标、名字、主机名),下面刷新、复制链接、在其他浏览器里打开、加入常用网站(已在常用时是从常用移除)、
- * 换成电脑版 / 换回手机版(这个网站下次也这样)。点任何一项先关面板再做。
+ * 「More」面板:顶Up是这个网站(图标", "Name", "主机名),Down面Refresh", "Copy link", "Open in another browser", "Add to favorites(已在常Time taken是Remove from favorites)", "
+ * Switch to desktop version / Switch to mobile version(这个网站Down次也这样)。点任何一项先关面板再做。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -362,7 +362,7 @@ fun BrowserMoreSheet(
 }
 
 /**
- * 书签面板:全部书签,最近加入的在前;「整理」进整理,点一行改标题,× 移除,「完成」退出。
+ * Bookmarks面板:AllBookmarks,Recent加入的在前;「Edit」进Edit,点一行ChangeTitle,× Remove,「Done」退出。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -437,7 +437,7 @@ fun BookmarksSheet(
     }
 }
 
-/** 改书签标题:预填现在的标题,空标题不保存。 */
+/** ChangeBookmarksTitle:预填Now的Title,空Title不Save。 */
 @Composable
 private fun RenameBookmarkDialog(bookmark: PageBookmark, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var title by rememberSaveable(bookmark.url) { mutableStateOf(bookmark.title) }

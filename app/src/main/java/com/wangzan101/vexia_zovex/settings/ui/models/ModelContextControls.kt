@@ -50,10 +50,10 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 internal fun hasModelContextControl(ui: ModelSetupUi, role: ModelRole): Boolean =
     (ui.roles[role] is RoleChoice.Model || ui.roles[role] is RoleChoice.Group) && ui.configFor(role) != null
 
-/** 高级设置里某个用途的「上下文与压缩」一行,点开是同一个对话框。 */
+/** Advanced settings里某个Roles的「Context and compaction」一行,点开是同一个Conversations框。 */
 @Composable
 internal fun ModelContextRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, onSave: (String, ModelContextSettings) -> Boolean) {
-    // 具体模型和组都能设;组先给排在最前的成员,成员级设置在组编辑页
+    // 具体Model和组都能设;组先给排在最前的Members,Members级Settings在组Edit页
     if (!hasModelContextControl(ui, role)) return
     val cfg = ui.configFor(role) ?: return
     val saved = ui.providerOf(cfg)?.contextSettings?.get(cfg.model) ?: ModelContextSettings()
@@ -68,7 +68,7 @@ internal fun ModelContextRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, 
     }
 }
 
-/** 一个模型配置的上下文窗口/压缩触发点;用途页和组编辑页共用。[onSave] 返回 false 时留在对话框上说明。 */
+/** 一个ModelConfiguring的Context窗口/压缩触发点;Roles页和组Edit页共用。[onSave] Back false 时留在Conversations框UpSpeak明。 */
 @Composable
 internal fun ModelContextDialog(
     cfg: ProviderConfig, saved: ModelContextSettings, tagPrefix: String,
@@ -95,7 +95,7 @@ internal fun ModelContextDialog(
             val c = VexiaZovexTheme.colors
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("${cfg.model} · ${stringResource(R.string.model_context_note)}", style = VexiaZovexType.Hint, color = c.ink3)
-                // 三个数一组放在浅底块里,和设置页的输入行同一套;留空用自动值,占位里写着自动值是多少
+                // 三个数一组放在浅底块里,和Settings页的Input行同一套;留空用AutomaticValue,占位里写着AutomaticValue是多少
                 Column(Modifier.fillMaxWidth().clip(VexiaZovexShapes.Button).background(c.fill)) {
                     InputRow(stringResource(R.string.model_context_window), window, { window = it; saveFailed = false },
                         modelWindow.toString(), first = true, keyboard = KeyboardType.Number,
@@ -116,10 +116,10 @@ internal fun ModelContextDialog(
                 if (problem != null) Text(problem, style = VexiaZovexType.Hint, color = c.bad)
                 if (!badWindow && (trigger.isBlank() || settings.triggerTokens != null)) Text(
                     stringResource(R.string.model_context_effective, limits.window, limits.trigger) +
-                        if (limits.usable > 0) " · " + stringResource(R.string.model_context_range, limits.minTrigger.coerceAtLeast(1), limits.usable) else "",
+                        if (limits.usable > 0) " · " + stringResource(R.string.model_context_range, limits.minTrigger.coerceAtLeast(1), limits.usable) else " ",
                     Modifier.testTag("$tagPrefix-effective"), style = VexiaZovexType.Hint, color = c.ink3)
                 Text(stringResource(R.string.reset), Modifier.clip(VexiaZovexShapes.Chip)
-                    .clickable { window = ""; trigger = ""; readTimeout = ""; saveFailed = false }
+                    .clickable { window = " "; trigger = " "; readTimeout = " "; saveFailed = false }
                     .padding(vertical = 6.dp), style = VexiaZovexType.Label, color = c.ink2)
             }
         },
@@ -130,7 +130,7 @@ internal fun ModelContextDialog(
     )
 }
 
-/** 模型的能力标签;[accent] 为假时一律中性色(列表行里强调色留给「在用」的胶囊)。 */
+/** Model的Capabilities标签;[accent] 为假时一律Medium性色(列表行里Accent color留给「In use」的胶囊)。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Tags(o: ModelOption, forVision: Boolean = false, accent: Boolean = true) {

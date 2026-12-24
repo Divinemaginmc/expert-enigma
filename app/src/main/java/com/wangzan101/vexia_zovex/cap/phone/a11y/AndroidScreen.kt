@@ -55,79 +55,79 @@ import java.util.concurrent.locks.Lock
 import java.util.concurrent.locks.ReentrantLock
 
 /**
- * [ScreenPort] 的安卓实现:读 Agent 虚拟屏的无障碍窗口,在这块屏上操作。
- * 每个动作之后等界面安静下来,用控件树指纹(辅以画面)核实有没有生效,并检查前台是否被别的 App 切走。
- * 虚拟屏用到时才建(第一次 launch_app,或系统命令、事件工具):没建之前读屏是一块空屏,其余动作失败 [NO_APP_OPEN],这些动作自己不会去建屏。
- * 屏建好不等于打开过 App:只跑系统命令的任务屏上是空的。
+ * [ScreenPort] 的安卓实现:读 Agent Virtual display的None障碍窗口,在这块屏UpActions。
+ * 每个动作之后等界面安静Down来,用控件树指纹(辅以画面)核实有NoneWorked,并检查前台是否被别的 App 切走。
+ * Virtual display用到时才建(第一次 launch_app,orSystem command", "事件Tools):没建之前Reading the screen是一块空屏,其余动作Error [NO_APP_OPEN],这些动作自己不会去建屏。
+ * 屏建OK不等于Open过 App:只跑System command的任务屏Up是空的。
  */
 class AndroidScreen(
     internal val a11y: ScreenAccessibility,
     internal val shell: IVexiaZovexShell,
     internal val display: LazyAgentDisplay,
-    /** 剪贴板暂时换成 Vexia Zovex 的文字时为 true,还原后为 false;任务服务据此记下,进程意外结束后下次启动还原。 */
+    /** Clipboard暂时Use成 Vexia Zovex 的Text时为 true,还原后为 false;任务Server据此Remember,进程意外Until后Down次启动还原。 */
     internal val clipHeld: (Boolean) -> Unit = {},
-    /** 剪贴板是全局的:几个任务同时跑时粘贴兜底共用一把锁。 */
+    /** Clipboard是全局的:几个任务同时跑时Paste兜底共用一把锁。 */
     internal val clipLock: Lock = ReentrantLock(),
-    /** 并行任务时为 true:打开 App 前先查它是不是正在 Vexia Zovex 的另一块屏上给别的任务用。 */
+    /** 并行任务时为 true:Open app 前先查它是不是正在 Vexia Zovex 的另一块屏Up给别的任务用。 */
     internal val checkOtherTasks: Boolean = false,
-    /** 并行任务时替本任务占下这个包;别的任务已占着(且还在用)时返回 false。 */
+    /** 并行任务时替本任务占Down这个Package;别的任务已占着(且还In use)时Back false。 */
     internal val reserve: (String) -> Boolean = { true },
-    /** 同 [reserve],占的是装在另一份用户(用户编号)里的那份:和本来那份分开占,两个任务能各用一份。 */
+    /** 同 [reserve],占的是装在另一份User(User编号)里的那份:和本来那份分开占,两个任务能各用一份。 */
     internal val reserveCopy: (String, Int) -> Boolean = { _, _ -> true },
-    /** 换剪贴板成功后交出用户原来的文字和 Vexia Zovex 放进去的文字,供加密留底(进程被杀后据此还原)。 */
+    /** UseClipboardOK后交出User原来的Text和 Vexia Zovex 放进去的Text,供加密留底(进程被杀后据此还原)。 */
     internal val clipSaved: (original: String, ours: String) -> Unit = { _, _ -> },
-    /** App 此刻在用户手上(接管中):这时主屏上开出什么都是用户的事,不去挪。 */
+    /** App 此刻在User手Up(接管Medium):这时主屏Up开出什么都是User的事,不去挪。 */
     internal val handedOver: () -> Boolean = { false },
-    /** 手势的节奏:落指前的停顿、按住时长、落点偏差、滑动的弧线和快慢(见 [GesturePacing])。 */
+    /** 手势的节奏:落指前的停顿", "按住时长", "落点偏差", "Swipe的弧线和Fast慢(见 [GesturePacing])。 */
     internal val pacing: GesturePacing = GesturePacing.human(),
-    /** 在这个包名的 App 里打字的节奏(见 [TypingPacing]);默认一次写入全文。 */
+    /** 在这个Package名的 App 里Type的节奏(见 [TypingPacing]);Default一次写入全文。 */
     internal val typing: (String?) -> TypingPacing = { TypingPacing.Instant },
-    /** 发出启动之前:要开的是 [packageName](装在 [user] 那份用户里的;null 为本来那份)。任务服务据此先静上,开头就没声。 */
+    /** Send启动之前:要开的是 [packageName](装在 [user] 那份User里的;null 为本来那份)。任务Server据此先静Up,开头就没声。 */
     internal val onBeforeOpen: (packageName: String, user: Int?) -> Unit = { _, _ -> },
-    /** 启动被拒、没开出来:撤回 [beforeOpen] 提前做的。 */
+    /** 启动被拒", "没开出来:撤回 [beforeOpen] 提前做的。 */
     internal val notOpened: (packageName: String, user: Int?) -> Unit = { _, _ -> },
     override val appAccess: com.wangzan101.vexia_zovex.core.device.access.AppAccessPolicy = com.wangzan101.vexia_zovex.core.device.access.AppAccessPolicy.ALLOW,
-    /** 把工作区里的音频变成可分享的 content URI;为空时这个屏不支持音频分享。 */
+    /** 把Workspace里的Audio变成可Share的 content URI;为空时这个屏Not supportedAudioShare。 */
     internal val shareAudioFile: (suspend (path: String) -> ShareableFile?)? = null,
-    /** 把工作区里的图片变成可分享的 content URI;为空时这个屏不支持图片分享。 */
+    /** 把Workspace里的Images变成可Share的 content URI;为空时这个屏Not supportedImagesShare。 */
     internal val shareImageFile: (suspend (path: String) -> ShareableFile?)? = null,
-    /** 把工作区里的视频变成可分享的 content URI;为空时这个屏不支持视频分享。 */
+    /** 把Workspace里的Video变成可Share的 content URI;为空时这个屏Not supportedVideoShare。 */
     internal val shareVideoFile: (suspend (path: String) -> ShareableFile?)? = null,
-    /** 并行任务时:按占用登记,本任务此刻能不能占这个包([user] 那份;null 为本来那份)。只查不占。 */
+    /** 并行任务时:按占用登记,本任务此刻能不能占这个Package([user] 那份;null 为本来那份)。只查不占。 */
     internal val appFree: (packageName: String, user: Int?) -> Boolean = { _, _ -> true },
     /**
-     * 并行任务时:等别的任务放开这个包,最多那么久;[free] 是完整的判断(别的屏上没有它、登记里也没人占)。
-     * 任务服务据此登记「谁在等谁」、认出互相等,等的时候界面写「等另一个任务用完某 App」。
+     * 并行任务时:等别的任务放开这个Package,最多那么久;[free] 是完整的判断(别的屏UpNone它", "登记里也没人占)。
+     * 任务Server据此登记「谁在等谁」", "认出互相等,等的时候界面写「等另一个任务用完某 App」。
      */
     internal val awaitApp: suspend (packageName: String, user: Int?, timeoutMs: Long, free: suspend () -> Boolean) -> AppWait =
         { _, _, _, _ -> AppWait.Unsupported },
 ) : ScreenPort {
-    /** 屏还没建时为 -1;只在确认屏已建好之后用。 */
+    /** 屏还没建时为 -1;只在确认屏已建OK之后用。 */
     internal val displayId get() = display.current?.displayId ?: -1
-    /** 屏已经建好(不等于打开过 App)。 */
+    /** 屏已经建OK(不等于Open过 App)。 */
     internal val hasDisplay get() = display.current != null
     internal val screenWidth get() = display.current?.width ?: display.width
     internal val screenHeight get() = display.current?.height ?: display.height
     internal val ids = NodeIds()
 
-    /** 最近一次 launch_app 成功打开的包,用于判断是否被切走。 */
+    /** Recent一次 launch_app OKOpen的Package,用于判断是否被切走。 */
     @Volatile internal var targetPackage: String? = null
 
-    /** 任务最近一次发出启动的包(启动前就登记,不等开出来):它冒出来时是任务开的,不是用户点开的。 */
+    /** 任务Recent一次Send启动的Package(启动前就登记,不等开出来):它冒出来时是任务开的,不是User点开的。 */
     @Volatile internal var openingPackage: String? = null
 
-    /** 发出启动之前调用:先登记要开的包,再交给任务服务(静音等)。 */
+    /** Send启动之前Calls:先登记要开的Package,再交给任务Server(Mute等)。 */
     internal fun beforeOpen(packageName: String, user: Int?) {
         openingPackage = packageName
         onBeforeOpen(packageName, user)
     }
 
-    /** 任务最近一次开始改动屏幕的动作的时刻(uptime 毫秒);用来分清屏上新冒出来的 App 是任务打开的还是用户点开的。 */
+    /** 任务Recent一次FromChange动屏幕的动作的时刻(uptime 毫秒);用来分ClearUpNew冒出来的 App 是任务Open的还是User点开的。 */
     @Volatile var agentActAt = 0L
 
     /**
-     * Vexia Zovex 屏上最上面换成了 [t],是不是用户在主屏上点开的(点了通知、桌面图标):用户这一下点在任务上一个动作之后、就在刚才,
-     * 冒出来的又不是任务正在用的 App、不是从它那里挪回来的、也不是 Vexia Zovex 自己。这种 App 该开在用户的主屏上(见 [sendToMain])。
+     * Vexia Zovex 屏Up最Up面Use成了 [t],是不是User在主屏Up点开的(点了Notifications", "桌面图标):User这一Down点在任务Previous match动作之后", "就在刚才,
+     * 冒出来的又不是任务正In use的 App", "不是从它那里挪回来的", "也不是 Vexia Zovex 自己。这种 App 该开在User的主屏Up(见 [sendToMain])。
      */
     fun openedByUser(t: TargetApp): Boolean {
         val tap = ScreenAccessibility.lastMainTapAt
@@ -138,15 +138,15 @@ class AndroidScreen(
             t.taskId != target?.taskId && t.taskId !in spill.adopted
     }
 
-    /** 把用户点开、却落在 Vexia Zovex 屏上的 App 挪回用户主屏;挪成了返回 true。 */
+    /** 把User点开", "却落在 Vexia Zovex 屏Up的 App 挪回User主屏;挪成了Back true。 */
     fun sendToMain(t: TargetApp): Boolean = t.taskId >= 0 && runCatching { shell.moveTask(t.taskId, Display.DEFAULT_DISPLAY) }.getOrDefault(false)
 
-    /** 最近一次打开 App 时系统问「打开哪一个」的那个窗口所在的包:它在前台不算被切走。 */
+    /** Recent一次Open app 时系统问「Open哪一个」的那个窗口所在的Package:它在前台不算被切走。 */
     @Volatile internal var chooserPackage: String? = null
 
     /**
-     * Agent 正在用的 App 及其任务编号(打开时不在最上面则为 -1);任务服务据此静音、监视是否被挪走。
-     * [userId] 是那个任务所属的用户(装了两份时分得出是哪一份);读不到为 -1。
+     * Agent 正In use的 App 及其任务编号(Open时不在最Up面则为 -1);任务Server据此Mute", "监视是否被挪走。
+     * [userId] 是那个任务所属的User(装了两份时分得出是哪一份);读不到为 -1。
      */
     data class TargetApp(val packageName: String, val taskId: Int, val userId: Int = -1)
 
@@ -155,12 +155,12 @@ class AndroidScreen(
 
     internal val systemPickers: Set<String> by lazy { SystemPickers.resolve(a11y.packageManager) }
 
-    /** 系统设置所在的包(按 Settings.ACTION_SETTINGS 解析):目标 App 在自己任务里打开的设置页不算被切走。 */
+    /** 系统Settings所在的Package(按 Settings.ACTION_SETTINGS 解析):目标 App 在自己任务里Open的Settings页不算被切走。 */
     internal val settingsPackage: String? by lazy { SystemPickers.settingsPackage(a11y.packageManager) }
 
-    // ---------- 读屏 / 截图 / 事件 ----------
+    // ---------- Reading the screen / Screenshot / 事件 ----------
 
-    /** 读屏 / 截图 / 事件的子对象,见 [ScreenCapture]。 */
+    /** Reading the screen / Screenshot / 事件的子对象,见 [ScreenCapture]。 */
     internal val capture = ScreenCapture(this)
 
     internal fun windows() = capture.windows()
@@ -173,7 +173,7 @@ class AndroidScreen(
         return ActionResult.Ok()
     }
 
-    // 读屏、截图、认字的耗时记进这一步的计时(见 StepTimer;等界面里的不另记)
+    // Reading the screen", "Screenshot", "认字的耗时记进这一步的计时(见 StepTimer;等界面里的不另记)
     override suspend fun snapshot(): ScreenSnapshot = StepTimer.measure(StepTimer.Part.Read) { capture.snapshot() }
     override suspend fun peek(): ScreenSnapshot = StepTimer.measure(StepTimer.Part.Read) { capture.peek() }
     internal fun foregroundTaskPackage(): String? = capture.foregroundTaskPackage()
@@ -195,7 +195,7 @@ class AndroidScreen(
     override suspend fun checkScreen(): ScreenCheck = capture.checkScreen()
     override suspend fun uiRevision(): Long? = if (hasDisplay) ScreenAccessibility.uiRevision() else null
     override suspend fun waitStable(timeoutMs: Long): Boolean = capture.waitStable(timeoutMs)
-    /** 刚打开、换上或挪来一个 App,看到它在最上面之后等画面定下来:从此刻起算。启动时的标记早就过了安静窗口,照它算会在首屏还没画完时就读。 */
+    /** 刚Open", "UseUpor挪来一个 App,看到它在最Up面之后Waiting for the screen定Down来:从此刻起算。启动时的Mark早就过了安静窗口,照它算会在首屏还没画完时就读。 */
     internal suspend fun settleOpened() {
         eventClock().awaitQuiet(QUIET_MS, SETTLE_CAP_MS, fromNow = true)
     }
@@ -206,13 +206,13 @@ class AndroidScreen(
     override suspend fun watchEvents(kind: String, packageName: String?, durationMs: Long, maxEvents: Int): List<ScreenEvent> = capture.watchEvents(kind, packageName, durationMs, maxEvents)
 
 
-    /** 最近一次启动开始的单调时钟时刻（纳秒），与虚拟屏生产者的帧时间戳比较。 */
+    /** Recent一次启动From的单调时钟时刻（纳秒），与Virtual display生产者的帧Time戳比较。 */
     @Volatile internal var frameGuardSince: Long? = null
 
 
     // ---------- 动作 ----------
 
-    /** 点 / 滑 / 滚 / 返回等动作,见 [ScreenActions]。 */
+    /** 点 / 滑 / 滚 / Back等动作,见 [ScreenActions]。 */
     internal val actions = ScreenActions(this)
 
     override suspend fun systemCommand(command: String): SystemCommandResult? = actions.systemCommand(command)
@@ -231,7 +231,7 @@ class AndroidScreen(
     override suspend fun pressChord(modifiers: Set<com.wangzan101.vexia_zovex.core.screen.uistate.KeyModifier>, keyCode: Int): ActionResult = keyed { actions.pressChord(modifiers, keyCode) }
 
 
-    /** 打字 / 粘贴 / 清空,见 [TextInput]。 */
+    /** Type / Paste / Clear,见 [TextInput]。 */
     internal val textInput = TextInput(this)
 
     override suspend fun typeText(ref: String?, snapshotId: String?, text: String): ActionResult = keyed { textInput.typeText(ref, snapshotId, text) }
@@ -242,12 +242,12 @@ class AndroidScreen(
 
     override suspend fun clearAt(x: Int, y: Int): ActionResult = keyed { textInput.clearAt(x, y) }
 
-    // ---------- 按键 ----------
-    // 按键都经内置助手注入(返回、删除、Ctrl+A/V、键盘打字)。有的系统关着开发者选项里的调试安全开关时,
-    // 助手没有注入权限,按键一律被系统拒绝(#1107)。下面几个入口在按键没投递时问助手原因,被拒就记下,
-    // 动作结束时由 [keyed] 把结果改写成说清原因和改法的那一种(见 [KeyInjectDenied])。
+    // ---------- Press key ----------
+    // Press key都经Built-in helper注入(Back", "Delete", "Ctrl+A/V", "键盘Type)。有的系统关着Developer options里的调试安全开关时,
+    // 助手None注入Permissions,Press key一律被系统Refuse(#1107)。Down面几个入口在Press key没投递时问助手原因,被拒就Remember,
+    // 动作Until时由 [keyed] 把结果Change写成Speak清原因和Change法的那一种(见 [KeyInjectDenied])。
 
-    /** 这一个动作里有按键被系统以缺权限拒绝。 */
+    /** 这一个动作里有Press key被系统以缺PermissionsRefuse。 */
     @Volatile internal var keyDenied = false
 
     internal fun injectKey(keyCode: Int): Boolean {
@@ -261,7 +261,7 @@ class AndroidScreen(
             .also { if (it != AsciiTextKeys.DISPATCHED) noteKeyFailure() }
     }
 
-    /** 按键没投递成功时调:助手说是被系统以缺权限拒绝的,就记下。 */
+    /** Press key没投递OK时调:助手Speak是被系统以缺PermissionsRefuse的,就Remember。 */
     internal fun noteKeyFailure() {
         if (runCatching { shell.keyInjectState() }.getOrNull() == KeyInjection.DENIED) keyDenied = true
     }
@@ -278,12 +278,12 @@ class AndroidScreen(
 
 
     /**
-     * 启动到虚拟屏;[cold] 时先结束进程,回到 App 的初始页面。用户正在主屏用这个 App 时不启动也不结束它,
-     * 稍等后重试,仍不行就交给 Agent 去暂停或请用户接管。虚拟屏在这里第一次用到时才建。
+     * 启动到Virtual display;[cold] 时先Until进程,回到 App 的初始页面。User正在主屏用这个 App 时不启动也不Until它,
+     * 稍等后Retry,仍不行就交给 Agent 去Pauseor请User接管。Virtual display在这里第一次用到时才建。
      */
-    // ---------- 打开 / 分享 / 链接 ----------
+    // ---------- Open / Share / 链接 ----------
 
-    /** 打开 App / 分享 / 链接,见 [AppOpening]。 */
+    /** Open app / Share / 链接,见 [AppOpening]。 */
     internal val opening = AppOpening(this)
 
     override suspend fun openApp(packageName: String, cold: Boolean): ActionResult = opening.openApp(packageName, cold)
@@ -301,14 +301,14 @@ class AndroidScreen(
     override val canShareVideo: Boolean get() = opening.canShareVideo
     suspend fun openOwnPage(intent: Intent): ActionResult = opening.openOwnPage(intent)
 
-    /** 打开链接 / 系统动作的子对象,见 [LinkAndSystemActions]。 */
+    /** Open link / 系统动作的子对象,见 [LinkAndSystemActions]。 */
     internal val links = LinkAndSystemActions(this)
 
     override suspend fun openLink(action: String?, uri: String?, packageName: String?): ActionResult = links.openLink(action, uri, packageName)
 
     /**
-     * 有任务被挪回这块屏后,等它的窗口出现在无障碍窗口列表里再让 Agent 读屏;
-     * 否则紧接着的 observe 可能读到一块空屏。等不到也返回,由 Agent 自己读屏判断。
+     * 有任务被挪回这块屏后,等它的窗口出NowNone障碍窗口列表里再让 Agent Reading the screen;
+     * 否则紧接着的 observe 可能读到一块空屏。等不到也Back,由 Agent 自己Reading the screen判断。
      */
     suspend fun awaitContent(): Boolean = withContext(Dispatchers.IO) {
         if (!hasDisplay) return@withContext false
@@ -333,7 +333,7 @@ class AndroidScreen(
         val driver = WheelDriver(
             screenWidth, screenHeight,
             quiet = { q, cap -> eventClock().let { it.mark(); it.awaitQuiet(q, cap) } },
-            // 慢拖:按节奏走时末尾减速到停、松手不甩,免得转过头;慢拖拖不动时换成快快划一下
+            // 慢拖:按节奏走时末尾减速到停", "松手不甩,免得转过头;慢拖拖不动时Use成FastFast划一Down
             drag = { points, slow -> drag(points, if (slow) WHEEL_DRAG_MS else WHEEL_SWIPE_MS, bow = false).sent },
             ocr = { readVisibleText() },
             imeShown = { textInput.imeBox() != null },
@@ -342,15 +342,15 @@ class AndroidScreen(
         driver.set(node, value)
     }
 
-    // ---------- 打开哪一个 ----------
+    // ---------- Open哪一个 ----------
 
-    /** 最上面一个读得到的窗口(不论类型:系统的选择框有的是应用窗口,有的是系统窗口)所在的包。 */
+    /** 最Up面一个读得到的窗口(不论类型:系统的Choose框有的是Apply窗口,有的是系统窗口)所在的Package。 */
     internal fun topWindowPackage(): String? =
         ScreenReader.contentWindows(windows()).firstNotNullOfOrNull { it.root?.packageName?.toString() }
 
     /**
-     * 打开 [packageName] 后系统在问打开哪一个:最上面换成了别的系统包的窗口([before] 是打开前最上面的),窗口里的选项提到这个 App 的名字。
-     * 不是为 null。只认系统包:别的 App 的窗口提到这个名字不算。
+     * Open [packageName] 后系统在问Open哪一个:最Up面Use成了别的系统Package的窗口([before] 是Open前最Up面的),窗口里的选项提到这个 App 的Name。
+     * 不是为 null。只认系统Package:别的 App 的窗口提到这个Name不算。
      */
     internal fun chooserOf(packageName: String, before: String?): LaunchChoice? {
         val w = ScreenReader.contentWindows(windows()).firstOrNull { it.root != null } ?: return null
@@ -362,7 +362,7 @@ class AndroidScreen(
         return LaunchChoice(pkg, options)
     }
 
-    /** 最上面一个读得到的窗口换成了系统包的(不是 [packageName]、也不是启动前的 [before]):那个包;不是为 null。 */
+    /** 最Up面一个读得到的窗口Use成了系统Package的(不是 [packageName]", "也不是启动前的 [before]):那个Package;不是为 null。 */
     internal fun systemPickerOf(packageName: String, before: String?): String? {
         val pkg = topWindowPackage() ?: return null
         return pkg.takeIf { it != packageName && it != before && isSystemPackage(it) }
@@ -370,7 +370,7 @@ class AndroidScreen(
 
     internal val systemPackages = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
-    /** 系统自带的包;Vexia Zovex 自己看不到的包(安卓 11 起的包可见性)问内置助手。 */
+    /** 系统自带的Package;Vexia Zovex 自己看不到的Package(安卓 11 起的Package可见性)问Built-in helper。 */
     internal fun isSystemPackage(pkg: String): Boolean = pkg in systemPickers || systemPackages.getOrPut(pkg) {
         val flags = runCatching { a11y.packageManager.getApplicationInfo(pkg, 0).flags }.getOrNull()
         if (flags != null) flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
@@ -382,7 +382,7 @@ class AndroidScreen(
         pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
     }.getOrNull()?.takeIf { it.isNotBlank() }
 
-    /** 也装在别的用户里的 App(包名 → 那几份用户的名字);第一次问内置助手,之后用这份。问不到时不记,下次再问。 */
+    /** 也装在别的User里的 App(Package名 → 那几份User的Name);第一次问Built-in helper,之后用这份。问不到时不记,Down次再问。 */
     @Volatile internal var profiles: Map<String, List<String>>? = null
 
     override suspend fun otherProfiles(): Map<String, List<String>> = withContext(Dispatchers.IO) {
@@ -397,29 +397,29 @@ class AndroidScreen(
         })
     }
 
-    /** 能打开的另一份 App(规则见 [AppCopies],内置助手判哪几份用户能用);每次现问,问不到为空。 */
+    /** 能Open的另一份 App(规则见 [AppCopies],Built-in helper判哪几份User能用);每次现问,问不到为空。 */
     override suspend fun appCopies(): List<AppCopy> = withContext(Dispatchers.IO) {
         runCatching { AppCopyReader.read(shell, listApps()) }.getOrNull().orEmpty()
             .also { copies -> copiedPackages = copiedPackages + copies.map { it.packageName } }
     }
 
-    /** 列出过另一份的包:换没换成另一份([switchedTo])只对它们问。 */
+    /** 列出过另一份的Package:Use没Use成另一份([switchedTo])只对它们问。 */
     @Volatile internal var copiedPackages: Set<String> = emptySet()
 
-    /** 任务所属的用户;任务不存在或问不到为 -1。 */
+    /** 任务所属的User;任务不存在or问不到为 -1。 */
     internal fun userOf(task: Int): Int = if (task < 0) -1 else runCatching { shell.userOfTask(task) }.getOrDefault(-1)
 
     // ---------- 核实 ----------
 
     /**
-     * 执行动作,等界面安静后比对前后指纹;再看前台有没有被切走。动作前后盯着主屏:动作让 App 开到了用户主屏上就挪回来,
-     * 结果里报 opened(见 [takeSpill])。上一个动作过了一会儿才开到主屏上的,这一个动作不做,先说屏幕变了。
+     * 执行动作,等界面安静后比对前后指纹;再看前台有None被切走。动作前后盯着主屏:动作让 App 开到了User主屏Up就挪回来,
+     * 结果里报 opened(见 [takeSpill])。Previous match动作过了一会儿才开到主屏Up的,这一个动作不做,先Speak屏幕变了。
      */
     internal suspend fun verified(
         relocatedTo: String? = null,
         fallback: (suspend (EventClock) -> GestureDelivery)? = null,
         retryWhenUnchanged: Boolean = true,
-        /** 这一下落在屏幕上的位置(像素);给了就在粗格子判「没变」后再比一比它周围的一小块画面(见 [spotSettled])。 */
+        /** 这一Down落在屏幕Up的Location(像素);给了就在粗格子判「没变」后再比一比它周围的一Small块画面(见 [spotSettled])。 */
         spot: Pair<Int, Int>? = null,
         action: suspend () -> GestureDelivery,
     ): ActionResult {
@@ -427,7 +427,7 @@ class AndroidScreen(
         val beforeTree = treeHash()
         val beforeFrame = frameSignature()
         val beforeSpot = spot?.let { (x, y) -> spotSignature(x, y) }
-        // 只有可能补点的动作才需要在动作前记住前台包名和输入法边界,其余动作不白读两次窗口
+        // 只有可能补点的动作才需要在动作前记住前台Package名和Input法边界,其余动作不白读两次窗口
         val backup = fallback?.takeIf { retryWhenUnchanged }
         val beforePkg = backup?.let { ScreenReader.topPackage(windows()) }
         val beforeIme = if (backup != null) textInput.imeBounds() else null
@@ -452,9 +452,9 @@ class AndroidScreen(
         } else {
             null
         } ?: return ActionResult.Failed("action_failed")
-        // 粗格子看不出的小变化(勾上一个复选框):点的那一处周围变了、过一会儿还是这样,也算变了
+        // 粗格子看不出的Small变化(勾Previous match复选框):点的那一处周围变了", "过一会儿还是这样,也算变了
         val settled = if (!changed && spot != null && beforeSpot != null) spotSettled(beforeSpot, spot) else false
-        // 从挪回来的任务里又打开了一个的,一并算进去
+        // 从挪回来的任务里又Open了一个的,一并算进去
         val profile = spill.adoptFromAdopted(w)
         val spilled = spill.takeSpill(w)
         val unconfirmed = delivery == GestureDelivery.UNCONFIRMED
@@ -465,38 +465,38 @@ class AndroidScreen(
         )
     }
 
-    // ---------- 开到用户主屏上的 ----------
+    // ---------- 开到User主屏Up的 ----------
 
     /**
-     * 系统在用户主屏上问打开哪一个、等用户选的那一次:[taskId] 问的那个窗口的任务,[packageName] 它的包,[app] 问的是哪个 App,
-     * [topBefore] 它出来前主屏最上面的任务,[agentTop] 那时 Vexia Zovex 屏上最上面的任务,[since] 它出来的时刻。
-     * 选择框从不挪:挪了屏它要按新屏重建,有的重建时自己关掉;Vexia Zovex 也不替别的 App 重新打开它(打开的一方得是原来那个 App)。
+     * 系统在User主屏Up问Open哪一个", "等User选的那一次:[taskId] 问的那个窗口的任务,[packageName] 它的Package,[app] 问的是哪个 App,
+     * [topBefore] 它出来前主屏最Up面的任务,[agentTop] 那时 Vexia Zovex 屏Up最Up面的任务,[since] 它出来的时刻。
+     * Choose框从不挪:挪了屏它要按New屏重建,有的重建时自己关掉;Vexia Zovex 也不替别的 App Open again它(Open的一方得是原来那个 App)。
      */
     class UserPick(val taskId: Int, val packageName: String, val app: String?, val topBefore: Int, val agentTop: Int, val since: Long)
 
-    /** 用户选完之后:选出来的 App 要用户亲手处理([NeedsUser],留在主屏),其余的已经办好(结果在下一次读屏或动作里报)。 */
+    /** User选完之后:选出来的 App 要User亲手处理([NeedsUser],留在主屏),其余的已经办OK(结果在Down一次Reading the screenor动作里报)。 */
     sealed interface PickResult {
         data object Settled : PickResult
         class NeedsUser(val taskId: Int, val packageName: String, val app: String?, val userId: Int) : PickResult
     }
 
-    /** 「App 被开到用户主屏上」的子对象:挪回 / 等用户选,见 [ScreenSpill]。 */
+    /** 「App 被开到User主屏Up」的子对象:挪回 / 等User选,见 [ScreenSpill]。 */
     internal val spill = ScreenSpill(this)
 
-    /** 正等着用户在主屏上选;任务据此停住,胶囊上请用户选一下。 */
+    /** 正等着User在主屏Up选;任务据此停住,胶囊Up请User选一Down。 */
     val userPick: StateFlow<UserPick?> get() = spill.userPick
 
     /**
-     * 任务在下一个改动屏幕的动作前调:等用户在主屏上选完(选之前一直盯着主屏)。选完后,开到主屏上的普通页面挪回 Vexia Zovex 的屏
-     * (只挪,打开它的仍是原来那个 App);要用户亲手处理的(要输密码、窗口读不到,像付款、指纹)留在主屏,返回 [PickResult.NeedsUser];
-     * 开在了 Vexia Zovex 屏上的一并算进来;用户把问题关了就照实说。没在等时为 null。
+     * 任务在Next matchChange动屏幕的动作前调:等User在主屏Up选完(选之前一直盯着主屏)。选完后,开到主屏Up的普通页面挪回 Vexia Zovex 的屏
+     * (只挪,Open它的仍是原来那个 App);要User亲手处理的(要输Password", "窗口读不到,像Pay", "指纹)留在主屏,Back [PickResult.NeedsUser];
+     * 开在了 Vexia Zovex 屏Up的一并算进来;User把问题关了就照实Speak。没在等时为 null。
      */
     suspend fun awaitUserPick(): PickResult? = spill.awaitUserPick()
 
-    /** 用户处理完([PickResult.NeedsUser])点了继续:它还在主屏上就挪回 Vexia Zovex 的屏接着做,已经关了就照实说。 */
+    /** User处理完([PickResult.NeedsUser])点了Resume:它还在主屏Up就挪回 Vexia Zovex 的屏接着做,已经关了就照实Speak。 */
     suspend fun afterUserStep(r: PickResult.NeedsUser) = spill.afterUserStep(r)
 
-    /** 等界面稳定后比对指纹(规则见 [ChangeWait]);确认变了立即返回 true。 */
+    /** 等界面稳定后比对指纹(规则见 [ChangeWait]);确认变了立即Back true。 */
     internal suspend fun awaitChange(
         clock: EventClock,
         beforeTree: Long,
@@ -514,21 +514,21 @@ class AndroidScreen(
         )
     }
 
-    /** 前台不是目标 App、也不是它调起的系统页面或系统选择器时,返回当前前台包名及是否由目标 App 打开。 */
+    /** 前台不是目标 App", "也不是它调起的系统页面or系统Choose器时,BackCurrent前台Package名及是否由目标 App Open。 */
     internal fun switchedTo(): AppSwitch.Switch? {
         val target = _target.value
         return AppSwitch.switchedTo(
             targetPackage,
             ScreenReader.topPackage(windows()),
-            // 从用户主屏挪回来的(及从它们里面打开的)也是目标 App 这一路打开的
+            // 从User主屏挪回来的(及从它们里面Open的)也是目标 App 这一路Open的
             sameTask = {
                 val top = runCatching { shell.topTaskId(displayId) }.getOrDefault(-1)
                 top >= 0 && (target != null && target.taskId == top || top in spill.adopted)
             },
             partOfTask = chooserPackage?.let { systemPickers + it } ?: systemPickers,
             settingsPage = { it == settingsPackage },
-            // 同一个 App 装了两份:最上面换成了另一份用户里的那份(不是目标任务、也不是挪回来的)也算被切走
-            // 只在目标是另一份、或这个 App 列出过另一份时才问任务(只装一份的 App 每个动作不多问两次)
+            // 同一个 App 装了两份:最Up面Use成了另一份User里的那份(不是目标任务", "也不是挪回来的)也算被切走
+            // 只在目标是另一份", "or这个 App 列出过另一份时才问任务(只装一份的 App 每个动作不多问两次)
             otherCopy = {
                 target != null && target.userId >= 0 && (target.userId != myUser || target.packageName in copiedPackages) && run {
                     val top = runCatching { shell.topTaskId(displayId) }.getOrDefault(-1)
@@ -539,8 +539,8 @@ class AndroidScreen(
     }
 
     /**
-     * 打开时目标 App 还没到前台(系统先问打开哪一个、启动慢),之后它到了最上面:记下它的任务编号,
-     * 任务服务才能据此静音、盯着它有没有被挪走。
+     * Open时目标 App 还没到前台(系统先问Open哪一个", "启动慢),之后它到了最Up面:Remember它的任务编号,
+     * 任务Server才能据此Mute", "盯着它有None被挪走。
      */
     internal suspend fun adoptTargetTask(): String? {
         val t = _target.value ?: return null
@@ -549,11 +549,11 @@ class AndroidScreen(
         if (task < 0) return null
         val user = userOf(task)
         _target.value = TargetApp(t.packageName, task, user)
-        // 系统问过打开哪一个(装了两份):报开的是哪一份
+        // 系统问过Open哪一个(装了两份):报开的是哪一份
         return spill.inProfileOf(t.packageName, user)
     }
 
-    /** 带上「是否被切走」的动作结果;[spill] 是这个动作开到用户主屏上的 App,[inProfile] 见 [ActionResult.Ok.inProfile]。 */
+    /** 带Up「是否被切走」的动作结果;[spill] 是这个动作开到User主屏Up的 App,[inProfile] 见 [ActionResult.Ok.inProfile]。 */
     internal suspend fun ok(
         changed: Boolean? = null, relocatedTo: String? = null, verification: Verification? = null,
         hint: String? = null, secret: Boolean = false, spill: ScreenSpill.Spill? = null, inProfile: String? = null,
@@ -570,12 +570,12 @@ class AndroidScreen(
         )
     }
 
-    /** 打开 App 时要的那份用户(另一份);要的是本来那份、或这次不是打开 App 为 null。 */
+    /** Open app 时要的那份User(另一份);要的是本来那份", "or这次不是Open app 为 null。 */
     @Volatile internal var requestedUser: Int? = null
 
     /**
-     * 目标 App 装了两份(列出过另一份、要的就是另一份,或打开的就是另一份)时,此刻 Vexia Zovex 屏上是哪一份:(inProfile, 所属用户)。
-     * 只装一份、最上面不是它或读不到为 null;只装一份的 App 不多问。
+     * 目标 App 装了两份(列出过另一份", "要的就是另一份,orOpen的就是另一份)时,此刻 Vexia Zovex 屏Up是哪一份:(inProfile, 所属User)。
+     * 只装一份", "最Up面不是它or读不到为 null;只装一份的 App 不多问。
      */
     internal fun shownCopy(): Pair<String, Int>? {
         val t = _target.value ?: return null
@@ -585,16 +585,16 @@ class AndroidScreen(
         return (if (user == myUser) OpenedElsewhere.MAIN_PROFILE else OpenedElsewhere.OTHER_PROFILE) to user
     }
 
-    // ---------- 输入框 ----------
-    // 编号解析、找输入框见 FieldResolver.kt;写字进框见 ClipboardInput.kt;点击、手势、注入触摸见 TouchInjector.kt
+    // ---------- Input框 ----------
+    // 编号解析", "找Input框见 FieldResolver.kt;写字进框见 ClipboardInput.kt;Tap", "手势", "注入触摸见 TouchInjector.kt
 
     internal sealed interface Field {
-        /** [tapped]:给的元素本身不是输入框,点了它之后才出现(或聚焦了)真正的输入框。 */
+        /** [tapped]:给的元素本身不是Input框,点了它之后才出现(or聚焦了)真正的Input框。 */
         class Found(val node: AccessibilityNodeInfo, val tapped: Boolean = false, val relocatedTo: String? = null) : Field
         class Missing(val reason: String) : Field
     }
 
-    /** 认「同一个输入框」用的特征:类型、资源 ID、位置大小。 */
+    /** 认「同一个Input框」用的特征:类型", "资源 ID", "LocationLargeSmall。 */
     internal data class FieldShape(
         val pkg: String?, val windowId: Int, val cls: String?, val rid: String?, val rect: Rect,
     ) {
@@ -605,29 +605,29 @@ class AndroidScreen(
         }
     }
 
-    /** [node] 自己或往上 [MAX_ANCESTORS] 层里第一个满足 [test] 的。 */
+    /** [node] 自己or往Up [MAX_ANCESTORS] 层里第一个满足 [test] 的。 */
     internal fun ancestorOrSelf(node: AccessibilityNodeInfo, test: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? =
         node.selfAndAncestors(MAX_ANCESTORS).firstOrNull(test)
 
-    /** [node] 自己或下面(广度优先,最多 [MAX_DESCENDANTS] 个)第一个满足 [test] 的。 */
+    /** [node] 自己orDown面(广度优先,最多 [MAX_DESCENDANTS] 个)第一个满足 [test] 的。 */
     internal fun descendant(node: AccessibilityNodeInfo, test: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? =
         node.breadthFirst(MAX_DESCENDANTS).firstOrNull(test)
 
     // ---------- 画面 ----------
 
-    /** 预览帧的粗粒度亮度格子;没有画面时为 null。 */
+    /** Preview帧的粗粒度亮度格子;None画面时为 null。 */
     internal fun frameSignature(): IntArray? {
         val bmp = display.current?.frames?.value ?: return null
         return runCatching { FrameMath.lumaGrid(bmp.width, bmp.height, bmp::getPixel) }.getOrNull()
     }
 
-    /** 屏幕上 (x, y) 周围那一小块画面(预览帧比屏幕小,位置按比例换算);没有画面时为 null。 */
+    /** 屏幕Up (x, y) 周围那一Small块画面(Preview帧比屏幕Small,Location按比例Use算);None画面时为 null。 */
     private fun spotSignature(x: Int, y: Int): IntArray? {
         val bmp = display.current?.frames?.value ?: return null
         return runCatching { FrameMath.spot(bmp.width, bmp.height, bmp::getPixel, x * bmp.width / screenWidth, y * bmp.height / screenHeight) }.getOrNull()
     }
 
-    /** 动作后隔 [SPOT_SETTLE_MS] 的两次取样都和动作前不同、两次之间又一样:变化留下来了,光标闪烁那种一闪一闪的不算。 */
+    /** 动作后隔 [SPOT_SETTLE_MS] 的两次取样都和动作前不同", "两次之间又一样:变化留Down来了,光标闪烁那种一闪一闪的不算。 */
     private suspend fun spotSettled(before: IntArray, at: Pair<Int, Int>): Boolean {
         val first = spotSignature(at.first, at.second) ?: return false
         if (!FrameMath.spotDiffers(before, first)) return false
@@ -636,7 +636,7 @@ class AndroidScreen(
         return FrameMath.spotSettled(before, first, second)
     }
 
-    /** 画面是否全黑;安全窗口和虚拟屏合成失败都可能产生这种帧,不能单靠它判原因。 */
+    /** 画面是否全黑;安全窗口和Virtual display合成Error都可能产生这种帧,不能单靠它判原因。 */
     internal fun frameBlack(): Boolean? {
         val bmp = display.current?.frames?.value ?: return null
         return runCatching { FrameMath.isBlack(bmp.width, bmp.height, bmp::getPixel) }.getOrNull()
@@ -644,40 +644,40 @@ class AndroidScreen(
 
     // ---------- 事件时钟 ----------
 
-    /** 这块屏的持久界面事件时钟;跨动作校验与附带读屏连续计时,不再每次从零开始。 */
+    /** 这块屏的持久界面事件时钟;跨动作校验与附带Reading the screen连续计时,不再每次从零From。 */
     internal fun eventClock(): EventClock = ScreenAccessibility.eventClock(displayId)
 
-    /** 刚发出会改动界面的动作时刷新该屏事件时钟,确保紧随其后的稳定等待不会跳过保护窗口。 */
+    /** 刚Send会Change动界面的动作时Refresh该屏事件时钟,确保紧随其后的稳定Wait不会Skipped保护窗口。 */
     internal fun markEventClock() {
         if (hasDisplay) eventClock().mark()
     }
 
     internal companion object {
         const val TAG = "VexiaZovexScreen"
-        /** 动作开始后多久之内主屏冒出来的任务算这个动作开出来的。 */
+        /** 动作From后多久之内主屏冒出来的任务算这个动作开出来的。 */
         const val SPILL_WINDOW_MS = 6_000L
-        /** 用户在主屏上点了之后多久内 Vexia Zovex 屏上冒出来的 App 算用户点开的。 */
+        /** User在主屏Up点了之后多久内 Vexia Zovex 屏Up冒出来的 App 算User点开的。 */
         const val USER_OPEN_WINDOW_MS = 3_000L
         /**
-         * 窗口的宽、高都至少有主屏的这么多才算整屏的页面;比这小的是对话框、底部弹层一类。
-         * 留得宽一些:状态栏、导航栏、挖孔会让整屏 App 的窗口也比屏小一截,横屏时导航栏还在侧边。
+         * 窗口的宽", "High都至少有主屏的这么多才算整屏的页面;比这Small的是Conversations框", "底部弹层一类。
+         * 留得宽一些:Status栏", "导航栏", "挖孔会让整屏 App 的窗口也比屏Small一截,横屏时导航栏还在侧边。
          */
         const val FULL_SCREEN_SHARE = 0.8f
         /** 刚冒出来的窗口可能还在开场动画里:等这么久再看一次,确认它是不是一直不是整屏。 */
         const val POPUP_SETTLE_MS = 300L
         const val MAX_USER_TAPS = 32
-        /** 用户在主屏的选择框里选了之后,等选中的 App 上来最多多久;等着用户选时多久看一次。 */
+        /** User在主屏的Choose框里选了之后,等选Medium的 App Up来最多多久;等着User选时多久看一次。 */
         const val PICK_WAIT_MS = 3_000L
         const val PICK_POLL_MS = 300L
-        /** 选择框关掉之前多久冒出来的也算选出来的(看选择框关没关是隔一会儿看一次的)。 */
+        /** Choose框关掉之前多久冒出来的也算选出来的(看Choose框关没关是隔一会儿看一次的)。 */
         const val PICK_SLACK_MS = 1_000L
-        /** 选出来的 App 上来后,至多等这么久读它的窗口,看要不要用户亲手处理。 */
+        /** 选出来的 App Up来后,至多等这么久读它的窗口,看要不要User亲手处理。 */
         const val PICK_READ_MS = 2_000L
         val NO_APP_OPEN = ActionResult.Failed("no_app_open")
         const val NO_FOCUS = "no_focus"
         const val EDITOR_NOT_VISIBLE = "editor_not_visible"
         const val PER_USER_RANGE = 100_000
-        /** Vexia Zovex 所在的用户:本来那份 App 在这里。 */
+        /** Vexia Zovex 所在的User:本来那份 App 在这里。 */
         val myUser: Int get() = AppCopyReader.myUser
         const val COPY_NOT_FOUND = "copy_not_found"
         const val COPY_NOT_OPENED = "copy_not_opened"
@@ -689,16 +689,16 @@ class AndroidScreen(
 
         const val QUIET_MS = 500L
 
-        /** 判点击处的小变化时两次取样隔这么久:光标闪烁的半周期约 500 毫秒,这样两次多半落在相反的相位上。 */
+        /** 判Tap处的Small变化时两次取样隔这么久:光标闪烁的半周期约 500 毫秒,这样两次多半落在相反的相位Up。 */
         const val SPOT_SETTLE_MS = 450L
 
-        /** 停留里轻轻滚的那块可滚动内容至少占屏幕这么大。 */
+        /** 停留里轻轻滚的那块可ScrollContent至少占屏幕这么Large。 */
         const val IDLE_MIN_AREA = 0.5
 
-        /** 停留里轻轻滚一下至少这么多像素(再少看不出)。 */
+        /** 停留里轻轻滚一Down至少这么多像素(再少看不出)。 */
         const val IDLE_MIN_PX = 8
 
-        /** 停留里轻轻滚一下的时长:够慢,当慢拖,停稳再抬手。 */
+        /** 停留里轻轻滚一Down的时长:够慢,当慢拖,停稳再抬手。 */
         const val IDLE_SCROLL_MS = 900L
         const val CHECK_CAP_MS = 1_500L
         const val SECOND_LOOK_QUIET_MS = 300L
@@ -710,13 +710,13 @@ class AndroidScreen(
         const val IN_USE_RETRY_MS = 3_000L
         const val IN_USE_POLL_MS = 500L
         const val POLL_MS = 100L
-        /** 设闹钟后等系统的下一个闹钟变,最多这么久、这么久看一次。 */
+        /** Set alarm后等系统的Next match闹钟变,最多这么久", "这么久看一次。 */
         const val ALARM_WAIT_MS = 3_000L
         const val ALARM_POLL_MS = 150L
         const val SYSTEM_ACTION_REQUEST = 0x5A
         /** 拖滚轮的时长:不短于节奏里的慢拖时长,松手时已经停住。 */
         const val WHEEL_DRAG_MS = 1_000L
-        /** 慢拖拖不动时快划一下的时长(像人手划滚轮)。 */
+        /** 慢拖拖不动时Fast划一Down的时长(Human-like手划滚轮)。 */
         const val WHEEL_SWIPE_MS = 400L
         const val TYPE_ATTEMPTS = 2
         const val WEB_VIEW = "android.webkit.WebView"
@@ -733,7 +733,7 @@ class AndroidScreen(
         const val INPUT_BIND_WAIT_MS = 400L
         const val INPUT_BIND_POLL_MS = 50L
         const val SAME_FIELD_SIZE = 0.03
-        val SEARCH_WORDS = listOf("搜索", "搜一搜", "查找", "search")
+        val SEARCH_WORDS = listOf("Search", "搜一搜", "查找", "search")
         const val HINT_READBACK_FROZEN = "The field keeps reporting the same text, so what was typed could not be read back; " +
             "but new text containing it appeared on the screen after typing (e.g. suggestions), so the app seems to have received it. Observe to check before submitting."
         const val HINT_SHARE_PICKER = "The system is asking which of the app's share screens to use (the screen lists them). " +
@@ -742,7 +742,7 @@ class AndroidScreen(
         const val MAX_ANCESTORS = 8
         const val MAX_DESCENDANTS = 500
 
-        // 悬停、触摸探索、手势识别、无障碍焦点这些不是界面内容的变化
+        // 悬停", "触摸探索", "手势Speech input", "None障碍焦点这些不是界面Content的变化
         const val IGNORED_EVENTS = AccessibilityEvent.TYPE_VIEW_HOVER_ENTER or AccessibilityEvent.TYPE_VIEW_HOVER_EXIT or
             AccessibilityEvent.TYPE_TOUCH_EXPLORATION_GESTURE_START or AccessibilityEvent.TYPE_TOUCH_EXPLORATION_GESTURE_END or
             AccessibilityEvent.TYPE_GESTURE_DETECTION_START or AccessibilityEvent.TYPE_GESTURE_DETECTION_END or
@@ -751,7 +751,7 @@ class AndroidScreen(
     }
 }
 
-/** 桌面上能打开的 App(包名, 显示名),不含 Vexia Zovex 自己;只用包管理器,不要内置助手和无障碍。 */
+/** 桌面Up能Open的 App(Package名, Show名),不含 Vexia Zovex 自己;只用Package管理器,不要Built-in helper和None障碍。 */
 fun launchableApps(pm: android.content.pm.PackageManager, ownPackage: String): List<Pair<String, String>> {
     val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return pm.queryIntentActivities(launcher, 0)

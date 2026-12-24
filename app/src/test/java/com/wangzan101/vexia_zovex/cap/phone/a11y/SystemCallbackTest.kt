@@ -33,7 +33,7 @@ class SystemCallbackTest {
         val wait = async { awaitSystemCallback<Boolean>(1_000L) { done -> late = { accepted = done(it) } } }
         advanceTimeBy(999)
         runCurrent()
-        assertFalse("差一毫秒不该放弃", wait.isCompleted)
+        assertFalse("差一毫秒不该Discard", wait.isCompleted)
         advanceTimeBy(1)
         runCurrent()
         assertNull(wait.await())
@@ -57,7 +57,7 @@ class SystemCallbackTest {
         runCurrent()
         wait.cancelAndJoin()
         assertTrue(wait.isCancelled)
-        assertEquals("取消不该等到时限", 0L, testScheduler.currentTime)
+        assertEquals("Cancel不该等到时限", 0L, testScheduler.currentTime)
     }
 
     @Test fun failureToStartPropagates() = runTest {
@@ -71,11 +71,11 @@ class SystemCallbackTest {
     }
 
     @Test fun gestureWaitCoversTheLatestStrokePlusGrace() {
-        // 单击:一笔,从 0 开始,按 80 毫秒
+        // 单击:一笔,从 0 From,按 80 毫秒
         assertEquals(80L + SYSTEM_CALLBACK_GRACE_MS, gestureResultWaitMs(listOf(0L to 80L)))
-        // 双击:第二笔偏移 150 毫秒、按 60 毫秒,整段到 210 毫秒
+        // 双击:第二笔偏移 150 毫秒", "按 60 毫秒,整段到 210 毫秒
         assertEquals(210L + SYSTEM_CALLBACK_GRACE_MS, gestureResultWaitMs(listOf(0L to 60L, 150L to 60L)))
-        // 多指同时开始、时长不同:取最晚结束的那一笔,不是相加
+        // 多指同时From", "时长不同:取最晚Until的那一笔,不是相加
         assertEquals(500L + SYSTEM_CALLBACK_GRACE_MS, gestureResultWaitMs(listOf(0L to 300L, 0L to 500L)))
     }
 }

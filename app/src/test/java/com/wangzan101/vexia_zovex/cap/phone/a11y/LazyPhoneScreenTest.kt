@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.lang.reflect.Proxy
 
-/** 没有内置助手/无障碍时:不用手机的步骤照常,用到手机才报 phone_unavailable(带怎么弄好),之后还能再试。 */
+/** NoneBuilt-in helper/None障碍时:NonePhone的步骤照常,用到Phone才报 phone_unavailable(带怎么弄OK),之后还能再试。 */
 class LazyPhoneScreenTest {
     private var attempts = 0
     private var available = false
@@ -23,7 +23,7 @@ class LazyPhoneScreenTest {
 
     private val screen = LazyPhoneScreen(1080, 2400, listApps = { listOf("a.b" to "A") }) {
         attempts++
-        if (!available) throw PhoneUnavailable("手机操作助手没在运行")
+        if (!available) throw PhoneUnavailable("Phone control助手没在运行")
         real
     }
 
@@ -50,7 +50,7 @@ class LazyPhoneScreenTest {
         assertFalse(screen.acquired)
     }
 
-    // 音量、媒体键整机生效:不接手机、不用先打开 App 就能按;别的键照旧投给屏幕
+    // 音量", "媒体键整机Worked:不接Phone", "None先Open app 就能按;别的键照旧投给屏幕
     @Test fun volumeAndMediaKeysWorkWithoutAnOpenApp() = runTest {
         val pressed = mutableListOf<Int>()
         val lazy = LazyPhoneScreen(1080, 2400, listApps = { emptyList() },
@@ -65,7 +65,7 @@ class LazyPhoneScreenTest {
     }
 
     @Test fun launchingAnAppConnectsOrSaysWhy() = runTest {
-        assertEquals(ActionResult.Failed(LazyPhoneScreen.PHONE_UNAVAILABLE, "手机操作助手没在运行"), screen.openApp("a.b"))
+        assertEquals(ActionResult.Failed(LazyPhoneScreen.PHONE_UNAVAILABLE, "Phone control助手没在运行"), screen.openApp("a.b"))
         assertFalse(screen.acquired)
         available = true
         assertTrue(screen.openApp("a.b") is ActionResult.Ok)
@@ -84,21 +84,21 @@ class LazyPhoneScreenTest {
         var ready = false
         val lazy = LazyPhoneScreen(1080, 2400, listApps = { emptyList() }) {
             builds++
-            if (!ready) throw PhoneUnavailable("手机操作助手没在运行")
+            if (!ready) throw PhoneUnavailable("Phone control助手没在运行")
             inner
         }
 
-        // 只读窥屏不触发建屏
+        // Read only窥屏不触发建屏
         assertFalse(lazy.peek().hasWindow)
         assertEquals(0, builds)
         assertFalse(lazy.acquired)
 
-        // 手机未就绪时按 phone_unavailable 干净返回
-        assertEquals(ActionResult.Failed(LazyPhoneScreen.PHONE_UNAVAILABLE, "手机操作助手没在运行"), lazy.ensureDisplay())
+        // Phone未就绪时按 phone_unavailable 干净Back
+        assertEquals(ActionResult.Failed(LazyPhoneScreen.PHONE_UNAVAILABLE, "Phone control助手没在运行"), lazy.ensureDisplay())
         assertEquals(1, builds)
         assertFalse(lazy.acquired)
 
-        // 就绪后首次 ensureDisplay 接上手机并转交底层建屏,再次调用复用已建端口
+        // 就绪后首次 ensureDisplay 接UpPhone并转交底层建屏,再次Calls复用已建Port
         ready = true
         assertEquals(ActionResult.Ok(), lazy.ensureDisplay())
         assertEquals(ActionResult.Ok(), lazy.ensureDisplay())

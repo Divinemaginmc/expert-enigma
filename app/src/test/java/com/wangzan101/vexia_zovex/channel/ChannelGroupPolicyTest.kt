@@ -34,24 +34,24 @@ class ChannelGroupPolicyTest {
         groups.set(ChannelGroupPolicy(allowGroupMentions = true, allowAnyone = true))
         val bob = checkNotNull(groups.peer("discord", "bob", "chan-1"))
         assertFalse(groups.allowsPhoneTasks(bob))
-        // 群 + 发言人一条对话线,回复去群里
+        // 群 + 发言人一条Conversations线,Reply去群里
         assertEquals("chan-1", bob.group)
         assertTrue(bob.threadId != owner.threadId)
 
         groups.set(ChannelGroupPolicy(allowGroupMentions = true, allowAnyone = true, allowNonOwnerPhoneTasks = true))
         assertTrue(groups.allowsPhoneTasks(bob))
 
-        // 上层关了,下层跟着关;重新读出来一样
+        // Up层关了,Down层跟着关;重New读出来一样
         groups.set(ChannelGroupPolicy(allowGroupMentions = false, allowAnyone = true, allowNonOwnerPhoneTasks = true))
         assertEquals(ChannelGroupPolicy(), ChannelGroups(dir.resolve("group_policy.json")) { "owner-1" }.policy.value)
-        // 已经收下的群消息,开关一关就不再算数
+        // 已经收Down的群Messages,开关一关就不再算数
         assertFalse(groups.accepts(owner))
     }
 
     @Test fun mentionExtraction() {
         assertEquals("check battery", ChannelGroupMentions.extractUserIdMention("<@12345> check battery", "12345"))
         assertEquals("check battery", ChannelGroupMentions.extractUserIdMention("<@!12345>   check   battery", "12345"))
-        assertEquals("", ChannelGroupMentions.extractUserIdMention("<@12345>", "12345"))
+        assertEquals(" ", ChannelGroupMentions.extractUserIdMention("<@12345>", "12345"))
         assertEquals("line one\nline two", ChannelGroupMentions.extractUserIdMention("<@12345> line one\nline two", "12345"))
         assertNull(ChannelGroupMentions.extractUserIdMention("hello everyone", "12345"))
 

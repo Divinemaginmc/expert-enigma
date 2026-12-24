@@ -79,7 +79,7 @@ class GoogleDecisionModel(
     http: OkHttpClient = NetProxy.shared.client(),
     private val onUsage: (Usage?, Int) -> Unit = { _, _ -> },
     private val keySupplier: (() -> String?)? = null,
-    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带上 HTTP 状态码,用成功了报一声(见 [KeyLedger])。 */
+    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带Up HTTP Status码,用OK了报一声(见 [KeyLedger])。 */
     private val keyLedger: KeyLedger? = null,
 ) : DecisionModel {
     private val url = DecisionConfig.endpointUrl(endpoint)
@@ -173,16 +173,16 @@ class GoogleDecisionModel(
         }
     }
 
-    /** 每次请求现取密钥池里的一把;没有接池的用构造时给的这一把。 */
+    /** 每次请求现取密钥池里的一把;None接池的用构造时给的这一把。 */
     private fun resolveKey(): String = keySupplier?.invoke()?.trim()?.takeIf { it.isNotEmpty() } ?: key
 
     /**
-     * HTTP 失败按 Gemini 的说法分类:失效的 Key(Gemini 对它的答复是 400 + API_KEY_INVALID)和
-     * 401/403 一样是鉴权失败;402 是额度;429 是限流。这三类用通用的 [ModelError],密钥池据此冷却或耗尽这把、换下一把;
-     * 其余的 5xx 等照旧记成 HTTP 失败。
-     * 403 也可能说的是「这个账号用不了这个模型」(没开通、没权限):那不是 Key 的问题,和对话、搜索接地一样认成模型用不了,
-     * [com.wangzan101.vexia_zovex.core.model.keyRejectionOf] 对它只换这一把、不在池里记账——借用的 Gemini 服务商密钥池,
-     * 记账会把对话、生图还能用的 Key 标成耗尽。
+     * HTTP Error按 Gemini 的Speak法分类:失效的 Key(Gemini 对它的答复是 400 + API_KEY_INVALID)和
+     * 401/403 一样是鉴权Error;402 是额度;429 是限流。这三类用通用的 [ModelError],密钥池据此冷却or耗尽这把", "UseDown一把;
+     * 其余的 5xx 等照旧记成 HTTP Error。
+     * 403 也可能Speak的是「这个Account用不了这个Model」(没开通", "没Permissions):那不是 Key 的问题,和Conversations", "Search接地一样认成Model用不了,
+     * [com.wangzan101.vexia_zovex.core.model.keyRejectionOf] 对它只Use这一把", "不在池里记账——借用的 Gemini Providers密钥池,
+     * 记账会把Conversations", "生图还能用的 Key 标成耗尽。
      */
     private fun httpFailure(reply: ModelHttp.Reply): Exception = when {
         reply.status == 403 -> (ModelAccessErrors.of(reply.status, reply.body, modelName) as? ModelError.ModelNotAvailable) ?: ModelError.Auth()

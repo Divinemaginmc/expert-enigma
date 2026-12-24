@@ -27,8 +27,8 @@ class CompanionApiTest {
         override fun conversations(limit: Int): List<RemoteConversation> {
             lastListLimit = limit
             return listOf(
-                RemoteConversation("c1", "第一个对话", 1_700_000_000_000, 1_700_000_001_000, 3),
-                RemoteConversation("c2", "第二个对话", 1_600_000_000_000, turnCount = 1),
+                RemoteConversation("c1", "第一个Conversations", 1_700_000_000_000, 1_700_000_001_000, 3),
+                RemoteConversation("c2", "第二个Conversations", 1_600_000_000_000, turnCount = 1),
             ).take(limit)
         }
 
@@ -36,17 +36,17 @@ class CompanionApiTest {
             lastPage = Triple(id, from, limit)
             if (id != "c1") return null
             val all = listOf(
-                RemoteTurn(0, "你好", "你好，有什么可以帮你？", "succeeded", runId = "r1"),
-                RemoteTurn(1, "第二个问题", "回答二", "unverified", note = "没能核实", steers = listOf("插一句")),
-                RemoteTurn(2, "第三个问题", "回答三", "failed"),
+                RemoteTurn(0, "YouOK", "YouOK，有什么可以帮You？", "succeeded", runId = "r1"),
+                RemoteTurn(1, "第二个问题", "Answer二", "unverified", note = "Couldn’t verify", steers = listOf("插一句")),
+                RemoteTurn(2, "第三个问题", "Answer三", "failed"),
             )
             val start = if (from < 0) (all.size - limit).coerceAtLeast(0) else from
-            return RemoteConversationPage(id, "第一个对话", all.size, start, all.drop(start).take(limit))
+            return RemoteConversationPage(id, "第一个Conversations", all.size, start, all.drop(start).take(limit))
         }
 
         override fun running(): List<RemoteRunning> = listOf(
             RemoteRunning("c1", "帮我订一张票", RemoteStatus.RUNNING, runId = "r9", step = 4, progress = "正在填写", truncated = false),
-            RemoteRunning("c3", "回答问题", RemoteStatus.WAITING_FOR_ANSWER, runId = "r8", question = "选哪个？", options = listOf("A", "B"), needsYou = true),
+            RemoteRunning("c3", "Answer问题", RemoteStatus.WAITING_FOR_ANSWER, runId = "r8", question = "选哪个？", options = listOf("A", "B"), needsYou = true),
         )
     }
 
@@ -85,7 +85,7 @@ class CompanionApiTest {
         assertEquals(1, companion.lastListLimit)
         val first = list[0].jsonObject
         assertEquals("c1", first["conversation"]!!.jsonPrimitive.content)
-        assertEquals("第一个对话", first["title"]!!.jsonPrimitive.content)
+        assertEquals("第一个Conversations", first["title"]!!.jsonPrimitive.content)
         assertEquals(1_700_000_000_000, first["updated_at_ms"]!!.jsonPrimitive.content.toLong())
         assertEquals(1_700_000_001_000, first["pinned_at_ms"]!!.jsonPrimitive.content.toLong())
         assertEquals(3, first["turn_count"]!!.jsonPrimitive.int)
@@ -103,7 +103,7 @@ class CompanionApiTest {
         assertEquals(1, turn["index"]!!.jsonPrimitive.int)
         assertEquals("第二个问题", turn["user_text"]!!.jsonPrimitive.content)
         assertEquals("unverified", turn["status"]!!.jsonPrimitive.content)
-        assertEquals("没能核实", turn["note"]!!.jsonPrimitive.content)
+        assertEquals("Couldn’t verify", turn["note"]!!.jsonPrimitive.content)
         assertEquals("插一句", turn["steers"]!!.jsonArray[0].jsonPrimitive.content)
         assertFalse(turn["truncated"]!!.jsonPrimitive.boolean)
     }
@@ -176,7 +176,7 @@ class CompanionApiTest {
         assertEquals("正在填写", running.progress)
         assertFalse(running.needsYou)
 
-        val queued = RemoteRunningView.of("c2", "排队", com.wangzan101.vexia_zovex.core.agent.TaskState.Held(com.wangzan101.vexia_zovex.core.agent.GateReason.queued("前面还有任务")))
+        val queued = RemoteRunningView.of("c2", "Queue", com.wangzan101.vexia_zovex.core.agent.TaskState.Held(com.wangzan101.vexia_zovex.core.agent.GateReason.queued("前面还有任务")))
         assertEquals("queued", queued.status)
         assertEquals("前面还有任务", queued.progress)
         assertFalse(queued.needsYou)
@@ -188,15 +188,15 @@ class CompanionApiTest {
         assertTrue(answer.needsYou)
 
         val confirmation = RemoteRunningView.of("c4", "买一件", com.wangzan101.vexia_zovex.core.agent.TaskState.WaitingConfirmation(
-            com.wangzan101.vexia_zovex.core.safety.gate.ConfirmationRequest(com.wangzan101.vexia_zovex.core.safety.gate.IrrevAction.pay, "订单", "内容", "¥10", "购物 App")
+            com.wangzan101.vexia_zovex.core.safety.gate.ConfirmationRequest(com.wangzan101.vexia_zovex.core.safety.gate.IrrevAction.pay, "订单", "Content", "¥10", "购物 App")
         ))
         assertEquals("waiting_on_phone", confirmation.status)
         assertEquals("购物 App", confirmation.progress)
         assertTrue(confirmation.needsYou)
 
-        val takeover = RemoteRunningView.of("c5", "付款", com.wangzan101.vexia_zovex.core.agent.TaskState.WaitingTakeover("payment", "请你在手机上付款"))
+        val takeover = RemoteRunningView.of("c5", "Pay", com.wangzan101.vexia_zovex.core.agent.TaskState.WaitingTakeover("payment", "请You在PhoneUpPay"))
         assertEquals("waiting_on_phone", takeover.status)
-        assertEquals("请你在手机上付款", takeover.progress)
+        assertEquals("请You在PhoneUpPay", takeover.progress)
         assertTrue(takeover.needsYou)
     }
 

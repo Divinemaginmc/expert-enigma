@@ -14,11 +14,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * 「手机操作」那几项能力的记录,以及上次开机自动恢复的结果。开机广播和设置页在同一进程里看同一份。
+ * 「Phone control」那几项Capabilities的Records,以及Up次开机AutomaticRestore的结果。开机广播和Settings页在同一进程里看同一份。
  *
- * 每项两个布尔值:原来的键(如 `accessibility`)记「已生效」,含义和以前一样(以前只在命令成功后写 true);
- * `<键>_declined` 记「用户亲手关掉」。旧版本只有前一个键:写着 false 的分不出是没动过还是关掉过,
- * 一律当没动过——新键不存在就是没关掉过,所以升级不用另做迁移,这几项会在连接可用时按默认打开。
+ * 每项两个布尔Value:原来的键(如 `accessibility`)记「已Worked」,含义和以前一样(以前只在命令OK后写 true);
+ * `<键>_declined` 记「User亲手关掉」。旧Versions只有前一个键:写着 false 的分不出是没动过还是关掉过,
+ * 一律当没动过——New键不存在就是没关掉过,所以升级None另做迁移,这几项会在ConnectionReady时按DefaultOpen。
  */
 class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentStore {
     private val _consent = MutableStateFlow(read())
@@ -28,15 +28,15 @@ class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentSt
     val lastRestore: StateFlow<RestoreOutcome?> = _lastRestore.asStateFlow()
 
     private val _lastA11yLoss = MutableStateFlow(readLoss())
-    /** 上一次 Vexia Zovex 启动时发现无障碍服务被拿掉或没绑定(诊断信息用)。 */
+    /** Up一次 Vexia Zovex 启动时发现Accessibility service被拿掉or没绑定(Diagnostics用)。 */
     val lastA11yLoss: StateFlow<A11yLossRecord?> = _lastA11yLoss.asStateFlow()
 
-    /** Vexia Zovex 的无障碍服务连上过:之后启动时没连上才算问题,从没设置过的不算。 */
+    /** Vexia Zovex 的Accessibility service连Up过:之后启动时没连Up才算问题,从没Settings过的不算。 */
     var accessibilitySeen: Boolean
         get() = prefs.getBoolean(A11Y_SEEN, false)
         set(v) { if (v != accessibilitySeen) prefs.edit().putBoolean(A11Y_SEEN, v).apply() }
 
-    /** 用户在系统设置里亲手关掉了 Vexia Zovex 的无障碍服务:不再替他写回,直到他自己再打开(见 [AccessibilityRepair])。 */
+    /** User在系统Settings里亲手关掉了 Vexia Zovex 的Accessibility service:不再替他写回,直到他自己再Open(见 [AccessibilityRepair])。 */
     val accessibilityUserOff = object : AccessibilityRepair.UserOffStore {
         override var value: Boolean
             get() = prefs.getBoolean(A11Y_USER_OFF, false)
@@ -64,7 +64,7 @@ class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentSt
             if (restoreChanged) remove(LAST_RESTORE)
         }.commit()
         _consent.value = consent
-        // 重新打开或关掉后,旧的开机结果不再说明问题
+        // Open againor关掉后,旧的开机结果不再Speak明问题
         if (restoreChanged) _lastRestore.value = null
     }
 
@@ -75,7 +75,7 @@ class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentSt
 
     private fun read() = RecoveryConsent(
         applied = KEYS.filter { (_, key) -> prefs.getBoolean(key, false) }.keys,
-        // 设置里不再有这几项的开关:一律要,以前亲手关掉的也按要处理
+        // Settings里不再有这几项的开关:一律要,以前亲手关掉的也按要处理
         declined = emptySet(),
     )
 
@@ -97,7 +97,7 @@ class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentSt
         private const val A11Y_LOSS = "a11y_loss"
         private const val A11Y_LOSS_AT = "a11y_loss_at"
 
-        /** 产品里的那份(由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建)读写的偏好文件。 */
+        /** 产品里的那份(由 [com.wangzan101.vexia_zovex.cap.phone.PhoneServices] 建)读写的PreferencesFiles。 */
         fun prefs(context: Context): SharedPreferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     }
 }

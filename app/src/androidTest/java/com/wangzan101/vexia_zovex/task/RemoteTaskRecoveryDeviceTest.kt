@@ -60,10 +60,10 @@ class RemoteTaskRecoveryDeviceTest {
         val task = RemoteTask("files", "mcp-files", "original goal", now, null)
         try {
             app.openOrCreateDatabase(name, 0, null).use { db ->
-                db.execSQL("""CREATE TABLE receipts (id TEXT PRIMARY KEY NOT NULL, conversation TEXT, goal TEXT,
-                    started INTEGER NOT NULL, new_chat INTEGER NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, result TEXT, steers TEXT)""")
+                db.execSQL(" ""CREATE TABLE receipts (id TEXT PRIMARY KEY NOT NULL, conversation TEXT, goal TEXT,
+                    started INTEGER NOT NULL, new_chat INTEGER NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, result TEXT, steers TEXT)" "")
                 db.execSQL("INSERT INTO receipts(id,conversation,goal,started,new_chat,result) VALUES(?,?,?,?,?,?)",
-                    arrayOf("legacy", "mcp-old", "old goal", now, 1, """{"type":"cancelled"}"""))
+                    arrayOf("legacy", "mcp-old", "old goal", now, 1, " ""{"type":"cancelled"}" ""))
                 db.version = 1
             }
             RemoteTaskReceipts(app, name).use { store ->
@@ -138,7 +138,7 @@ class RemoteTaskRecoveryDeviceTest {
         } finally { app.deleteDatabase(db) }
     }
 
-    // 收尾的和删对话留下的占位按条数、按时间清;没收尾的不清,清掉的编号再来就当新请求
+    // 收尾的和删Conversations留Down的占位按条数", "按Time清;没收尾的不清,清掉的编号再来就当New请求
     @Test fun finishedReceiptsAndPlaceholdersArePrunedUnfinishedKept() {
         val db = "receipts-test-" + UUID.randomUUID()
         var now = 10 * RemoteTaskReceipts.KEEP_MS
@@ -151,7 +151,7 @@ class RemoteTaskRecoveryDeviceTest {
                 for (id in listOf("a", "b")) { store.insert(task(id), false); store.finish(id, TaskState.Cancelled, emptyList()) }
                 fun gone() = (runCatching { store.find("gone") }.exceptionOrNull() as? RemoteTaskError)?.code
                 assertNotNull(store.find("running")); assertEquals(RemoteTaskError.Code.GONE, gone())
-                // 第五条收件:最早的两条落在最近三条之外,收尾的占位被清,还没收尾的留着
+                // 第五条收件:最早的两条落在Recent三条之外,收尾的占位被清,还没收尾的留着
                 store.insert(task("c"), false)
                 assertNotNull(store.find("running"))
                 assertNull(gone()); assertNull(store.find("gone"))
@@ -160,7 +160,7 @@ class RemoteTaskRecoveryDeviceTest {
             }
             now += RemoteTaskReceipts.KEEP_MS + 1
             RemoteTaskReceipts(app, db, clock = { now }, keep = 3).use { store ->
-                // 重开:running 标成中断后和 a b c 一起过了保留时间,都清掉
+                // 重开:running 标成Interrupt后和 a b c 一起过了保留Time,都清掉
                 assertEquals(emptyList<RemoteTask>(), store.recent(10))
                 store.insert(task("a"), false)
                 assertTrue(store.claimStart("a"))
@@ -192,7 +192,7 @@ class RemoteTaskRecoveryDeviceTest {
             val conversation = tasks.first().conversation
             chat = conversation
             assertTrue(tasks.all { it.id == id && it.conversation == conversation })
-            // 晚到的重试(和 HTTP 接口同一个入口)拿到的还是这一件
+            // 晚到的Retry(和 HTTP API type同一个入口)拿到的还是这一件
             assertEquals(id, service.start(goal, null, id).id)
             for ((otherGoal, thread) in listOf("other" to null, goal to conversation)) {
                 val error = runCatching { service.start(otherGoal, thread, id) }.exceptionOrNull() as RemoteTaskError
@@ -203,8 +203,8 @@ class RemoteTaskRecoveryDeviceTest {
             if (driver == null) {
                 // Make exactly this receipt write fail until the ordinary phone turn has been saved.
                 app.openOrCreateDatabase("remote-tasks.db", 0, null).use { db ->
-                    db.execSQL("""CREATE TRIGGER reject_test_result BEFORE UPDATE OF result ON receipts
-                        WHEN NEW.id='$id' BEGIN SELECT RAISE(ABORT,'test write failure'); END""")
+                    db.execSQL(" ""CREATE TRIGGER reject_test_result BEFORE UPDATE OF result ON receipts
+                        WHEN NEW.id='$id' BEGIN SELECT RAISE(ABORT,'test write failure'); END" "")
                     try {
                         model.answer("Recovered answer")
                         ui.waitUntil(30_000) { app.conversations.turns(conversation).any { it.userText == goal } }

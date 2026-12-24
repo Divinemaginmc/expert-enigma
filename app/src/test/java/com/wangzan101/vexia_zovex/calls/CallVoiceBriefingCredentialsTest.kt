@@ -5,10 +5,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 
-/** 语音交代任务到哪儿取凭据：迁到目录之后档案编号是目录模型编号，旧档案库里查不到。 */
+/** Describe task by voice到哪儿取Credentials：迁到Directory之后档案编号是DirectoryModel编号，旧档案库里查不到。 */
 class CallVoiceBriefingCredentialsTest {
     private val credentials = VolcRealtimeCredentials(apiKey = "sk-test")
-    private val catalogProfile = CallVoiceProfile(id = "doubao-realtime-voice", name = "豆包", model = "doubao-realtime-voice")
+    private val catalogProfile = CallVoiceProfile(id = "doubao-realtime-voice", name = "豆Package", model = "doubao-realtime-voice")
 
     @Test fun afterMigrationReadsTheCatalogEvenThoughTheLegacyStoreHasNoSuchProfile() {
         val got = briefingCredentials(migrated = true, profile = catalogProfile, legacy = { null }, catalog = { credentials })

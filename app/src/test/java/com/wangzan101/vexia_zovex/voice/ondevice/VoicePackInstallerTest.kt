@@ -36,16 +36,16 @@ import java.util.Collections
 import java.util.concurrent.TimeUnit
 
 /**
- * 语音包的下载、删除。下载地址照真的拼(镜像、Release、上游)、照真的过白名单,
- * 测试用的 HTTP 客户端把请求改发到 MockWebServer,按「主机 + 路径」回内容。
+ * Voice packs的Download, delete。DownloadAddress照真的拼(镜像", "Release", "Up游)", "照真的过白名单,
+ * Test用的 HTTP 客户端把请求Change发到 MockWebServer,按「主机 + 路径」回Content。
  */
 class VoicePackInstallerTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private lateinit var server: MockWebServer
-    /** 客户端实际请求的原始地址(改发前)。 */
+    /** 客户端实际请求的原始Address(Change发前)。 */
     private val requested = Collections.synchronizedList(mutableListOf<String>())
-    /** 「主机 + 路径」→ 回什么;没有的回 404。 */
+    /** 「主机 + 路径」→ 回什么;None的回 404。 */
     private val routes = Collections.synchronizedMap(mutableMapOf<String, () -> MockResponse>())
 
     private val root by lazy { File(tmp.root, "voice-models") }
@@ -83,7 +83,7 @@ class VoicePackInstallerTest {
         root.walkTopDown().forEach { it.setWritable(true) }
     }
 
-    private fun sha(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+    private fun sha(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString(" ") { "%02x".format(it) }
 
     private val commitA = "a".repeat(40)
     private val commitB = "b".repeat(40)
@@ -103,7 +103,7 @@ class VoicePackInstallerTest {
         upstream = "https://huggingface.co/o/r/resolve/$commitA/",
     )
 
-    private val release = "https://github.com/wangzan101/Mika/releases/download/voice-models-v1/"
+    private val release = "https://github.com/wangzan101/Vexia Zovex/releases/download/voice-models-v1/"
     private fun catalog(e: VoicePackEntry = entry()) = VoicePackCatalog(release, listOf(e))
 
     private fun data(f: VoicePackFile) = when (f.name) {
@@ -112,10 +112,10 @@ class VoicePackInstallerTest {
         else -> licenseData
     }
 
-    /** 每个文件的 Release 地址都回正确内容。 */
+    /** 每个Files的 Release Address都回正确Content。 */
     private fun serveRelease(e: VoicePackEntry = entry()) {
         e.files.forEach { f ->
-            val path = "github.com/wangzan101/Mika/releases/download/voice-models-v1/${e.id}--${f.name}"
+            val path = "github.com/wangzan101/Vexia Zovex/releases/download/voice-models-v1/${e.id}--${f.name}"
             routes[path] = { MockResponse().setBody(okio.Buffer().write(data(f))) }
         }
     }
@@ -155,7 +155,7 @@ class VoicePackInstallerTest {
     private fun stagingOf(e: VoicePackEntry) = File(root, ".staging/${e.id}-${e.version}")
     private fun versionDir(version: Int) = File(root, "pk/$version")
 
-    /** 按清单内容把 [e] 的文件写进 `pk/<version>`(装好一个旧版本)。 */
+    /** 按清单Content把 [e] 的Files写进 `pk/<version>`(装OK一个旧Versions)。 */
     private fun installManually(version: Int) {
         val dir = versionDir(version).apply { mkdirs() }
         entry(version).files.forEach { File(dir, it.name).writeBytes(data(it)) }
@@ -169,7 +169,7 @@ class VoicePackInstallerTest {
         }
     }
 
-    // ---- 来源 ----
+    // ---- Source ----
 
     @Test fun sourcesOrderMirrorsReleaseUpstream() = runTest {
         val e = entry()
@@ -183,7 +183,7 @@ class VoicePackInstallerTest {
             listOf("https://m1.example.com/$rel", "https://m2.example.com/$rel", rel, e.upstream + "model.onnx"),
             i.sources(e, e.files[0]),
         )
-        // 许可文件的上游是它自己固定提交的原文地址
+        // LicenseFiles的Up游是它自己固定Submit的原文Address
         assertEquals("https://raw.githubusercontent.com/o/r/$commitB/LICENSE", i.sources(e, e.files[2]).last())
         mirrors = mirrors.copy(enabled = false)
         assertEquals(listOf(rel, e.upstream + "model.onnx"), i.sources(e, e.files[0]))
@@ -196,7 +196,7 @@ class VoicePackInstallerTest {
         assertEquals(listOf(rel, e.upstream + "model.onnx"), installer(this).sources(e, e.files[0]))
     }
 
-    // ---- 下载前检查 ----
+    // ---- Download前检查 ----
 
     @Test fun preflightUnsupportedDeviceFirst() = runTest {
         abi = false
@@ -223,7 +223,7 @@ class VoicePackInstallerTest {
         assertEquals(VoicePackInstaller.Preflight.Ready, installer(this).preflight(e))
     }
 
-    // ---- 下载 ----
+    // ---- Download ----
 
     @Test fun downloadCommitsAndRegistersModel() = runTest {
         val e = entry()
@@ -242,7 +242,7 @@ class VoicePackInstallerTest {
     @Test fun releaseFailureFallsBackToUpstream() = runTest {
         val e = entry()
         serveRelease(e)
-        routes.remove("github.com/wangzan101/Mika/releases/download/voice-models-v1/pk--model.onnx")
+        routes.remove("github.com/wangzan101/Vexia Zovex/releases/download/voice-models-v1/pk--model.onnx")
         routes["huggingface.co/o/r/resolve/$commitA/model.onnx"] = { MockResponse().setBody(okio.Buffer().write(modelData)) }
         val i = installer(this)
         i.download(e)
@@ -261,14 +261,14 @@ class VoicePackInstallerTest {
         assertNull(store.installed(e))
         assertFalse(hasModel())
         assertFalse(i.busy(e))
-        // 失败后能重试
+        // Error后能Retry
         serveRelease(e)
         assertTrue(i.download(e))
         advanceUntilIdle()
         assertEquals(DownloadPhase.Ready, i.progress(e).value.phase)
     }
 
-    /** 改名进安装目录失败(相当于提交时出错):旧版本照用,staging 清掉,目录不变。 */
+    /** Rename chat进安装DirectoryError(相当于Submit时Error):旧Versions照用,staging 清掉,Directory不变。 */
     @Test fun killedDuringCommitKeepsOldVersion() = runTest {
         installManually(1)
         val e = entry(2)
@@ -287,7 +287,7 @@ class VoicePackInstallerTest {
         assertFalse(hasModel())
     }
 
-    /** 新版本已经改名生效、删旧版本时出错:commit 抛错,但包已装好,算成功。 */
+    /** NewVersions已经Rename chatWorked", "删旧Versions时Error:commit 抛错,但Package已装OK,算OK。 */
     @Test fun commitThrowingAfterInstallCountsAsInstalled() = runTest {
         installManually(1)
         val e = entry(2)
@@ -304,11 +304,11 @@ class VoicePackInstallerTest {
         assertFalse(stagingOf(e).exists())
     }
 
-    // ---- 慢下载:取消、删除、同一个包只有一个操作 ----
+    // ---- 慢Download:Cancel", "Delete", "同一个Package只有一个Actions ----
 
     private fun serveSlowModel(e: VoicePackEntry) {
         serveRelease(e)
-        routes["github.com/wangzan101/Mika/releases/download/voice-models-v1/pk--model.onnx"] = {
+        routes["github.com/wangzan101/Vexia Zovex/releases/download/voice-models-v1/pk--model.onnx"] = {
             MockResponse().setBody(okio.Buffer().write(modelData)).throttleBody(1, 1, TimeUnit.SECONDS)
         }
     }
@@ -368,7 +368,7 @@ class VoicePackInstallerTest {
 
     // ---- 复审修正 ----
 
-    /** 启动补登记:文件装着、目录里没有模型的包补上;选择不动;已登记、没装的都不写。 */
+    /** 启动补登记:Files装着", "Directory里NoneModel的Package补Up;Choose不动;已登记", "没装的都不写。 */
     @Test fun startupRestoresInstalledPackMissingFromCatalog() {
         installManually(1)
         val e = entry(2)
@@ -384,7 +384,7 @@ class VoicePackInstallerTest {
         assertEquals("nothing missing: no catalog write", writes, catalogBackend.writes)
     }
 
-    /** 升级装好新版本后,已加载的旧版本模型立刻释放,不和新的同时占内存。 */
+    /** 升级装OKNewVersions后,已加载的旧VersionsModel立刻释放,不和New的同时占内存。 */
     @Test fun upgradeReleasesTheLoadedOldEngine() {
         val engineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
@@ -407,8 +407,8 @@ class VoicePackInstallerTest {
     }
 
     /**
-     * 装好的包大小对、内容坏了(加载报「语音包已损坏」),卡片上点「重新下载」:同一版本重新下载、提交,
-     * 选择和语音目录里的模型照留(不经过删除),已加载的那份模型释放,下次用到加载新文件。
+     * 装OKPackageLargeSmall对", "Content坏了(加载报「Voice packs已损坏」),卡片Up点「Download again」:同一VersionsDownload again", "Submit,
+     * Choose和VoiceDirectory里的Model照留(不经过Delete),已加载的那份Model释放,Down次用到加载NewFiles。
      */
     @Test fun sameVersionRedownloadKeepsSelectionAndReleasesTheEngine() {
         val engineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -418,7 +418,7 @@ class VoicePackInstallerTest {
             voiceCatalog.installVoicePack(e)
             voiceCatalog.setSttSelection(com.wangzan101.vexia_zovex.voice.model.SttSelection.Model(OnDeviceCatalog.ref("pk")))
             val before = voiceCatalog.state.value.selections
-            // 大小一样、内容不对:store.status 只看大小,还是 Installed
+            // LargeSmall一样", "Content不对:store.status 只看LargeSmall,还是 Installed
             File(versionDir(2), "model.onnx").writeBytes("XXXXXXXXXX".toByteArray())
             assertEquals(VoicePackStatus.Installed, store.status(e))
             serveRelease(e)
@@ -441,14 +441,14 @@ class VoicePackInstallerTest {
         }
     }
 
-    /** 同一版本重新下载、改名失败:旧的那份挪回原处照用,但这是失败,不能当成装好了。 */
+    /** 同一VersionsDownload again", "Rename chatError:旧的那份挪回原处照用,但这是Error,不能当成装OK了。 */
     @Test fun sameVersionRedownloadRenameFailureIsFailure() = runTest {
         installManually(2)
         val e = entry(2)
         serveRelease(e)
         val stagingRoot = File(root, ".staging")
-        val last = "github.com/wangzan101/Mika/releases/download/voice-models-v1/pk--LICENSE"
-        // 最后一个文件开始下时把 .staging 设成只读:文件照样写进 staging 自己的目录,但 staging 改名不出去
+        val last = "github.com/wangzan101/Vexia Zovex/releases/download/voice-models-v1/pk--LICENSE"
+        // Last一个FilesFromDown时把 .staging 设成Read only:Files照样写进 staging 自己的Directory,但 staging Rename chat不出去
         routes[last] = {
             stagingRoot.setWritable(false)
             MockResponse().setBody(okio.Buffer().write(licenseData))
@@ -465,7 +465,7 @@ class VoicePackInstallerTest {
         assertFalse(i.busy(e))
     }
 
-    /** scope 在任务开跑前就被取消:锁照样放开,staging 不留,之后还能再下。 */
+    /** scope 在任务开跑前就被Cancel:锁照样放开,staging 不留,之后还能再Down。 */
     @Test fun cancelledScopeDoesNotLeakThePackLock() = runTest {
         val e = entry()
         serveRelease(e)
@@ -478,11 +478,11 @@ class VoicePackInstallerTest {
         assertFalse(i.busy(e))
     }
 
-    /** staging 在下载任务里(后台)建,不在调用 download 的线程上:调用返回时还没建。 */
+    /** staging 在Download任务里(Background)建,不在Calls download 的线程Up:CallsBack时还没建。 */
     @Test fun stagingIsPreparedInsideTheJob() = runTest {
         val e = entry()
         serveRelease(e)
-        // 上次残留的文件:要被任务里的 stagingDir 清掉,而不是被当成已校验跳过
+        // Up次残留的Files:要被任务里的 stagingDir 清掉,而不是被当成已校验Skipped
         stagingOf(e).mkdirs()
         File(stagingOf(e), "model.onnx").writeBytes(modelData)
         val i = installer(this, e)

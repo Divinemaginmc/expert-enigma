@@ -1,8 +1,8 @@
 package com.wangzan101.vexia_zovex.core.export
 
 /**
- * 一次导出的选择:对话编号、勾了哪些消息块、内容选项。
- * [allSelected] 为真时 [blocks] 不参与判断(默认全选);空集且 [allSelected] 为假表示什么也不要。
+ * 一次Export的Choose:Conversations编号", "勾了哪些Messages块", "Content选项。
+ * [allSelected] 为真时 [blocks] 不参与判断(DefaultSelect all);空集且 [allSelected] 为假表示什么也不要。
  */
 data class ExportSelection(
     val conversationId: String,
@@ -13,7 +13,7 @@ data class ExportSelection(
 @JvmInline
 value class ExportBlockId(val value: String)
 
-/** 消息块的稳定编号;对话是追加写的,轮次和插话位置在存下来以后都不再变。 */
+/** Messages块的稳定编号;Conversations是追加写的,轮次和插话Location在存Down来以后都不再变。 */
 object ExportIds {
     fun user(turn: Int) = ExportBlockId("u$turn")
     fun steer(turn: Int, index: Int) = ExportBlockId("m$turn-$index")
@@ -32,7 +32,7 @@ data class ExportContent(
 
 enum class RedactionLevel { Secrets, SecretsAndPii }
 
-/** 导出时没能照原样带上的东西;文档末尾按 [ExportLabels.line] 列给人看,JSON 和清单里写 [Code.wire]。 */
+/** Export时没能照原样带Up的东西;文档末尾按 [ExportLabels.line] 列给人看,JSON 和清单里写 [Code.wire]。 */
 data class ExportWarning(val code: Code, val detail: String) {
     enum class Code(val wire: String) {
         RunRecordMissing("run_record_missing"),
@@ -46,14 +46,14 @@ data class ExportWarning(val code: Code, val detail: String) {
 
 enum class AssetKind { Image, File, UserScreen }
 
-/** 平台无关的资产来源;由 app 侧的 [ExportAssetReader] 打开。 */
+/** 平台None关的资产Source;由 app 侧的 [ExportAssetReader] Open。 */
 sealed interface AssetRequest {
     data class Workspace(val path: String) : AssetRequest
     data class UserScreen(val screenId: String) : AssetRequest
     data class ContentUri(val uri: String) : AssetRequest
 }
 
-/** 只带元数据,不把字节放进 AST。 */
+/** 只带元Data,不把字节放进 AST。 */
 data class ExportAsset(
     val id: String,
     val kind: AssetKind,

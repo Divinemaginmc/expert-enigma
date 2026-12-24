@@ -33,8 +33,8 @@ import com.wangzan101.vexia_zovex.task.testTasks
 import com.wangzan101.vexia_zovex.task.TaskEnvironment
 
 /**
- * 沙箱接进任务:脚本模型在任务里写文件、跑命令、跑技能脚本。需要沙箱已装好(设置 → 沙箱 → 安装),没装就跳过。
- * 真模型的一次(-e liveSandbox 1,用已配置的模型)记录它有没有用 run_command。
+ * Sandbox接进任务:ScriptModel在任务里Write file", "跑命令", "跑SkillsScript。需要Sandbox已装OK(Settings → Sandbox → 安装),没装就Skipped。
+ * 真Model的一次(-e liveSandbox 1,用已Configuring的Model)Records它有None用 run_command。
  */
 @RunWith(AndroidJUnit4::class)
 class SandboxTaskDeviceTest {
@@ -73,33 +73,33 @@ class SandboxTaskDeviceTest {
     @Test fun scriptedModelRunsCommandInTask() {
         TaskService.start(context, "把 1 到 10 加起来", "sandbox-task-${UUID.randomUUID()}")
         model.awaitCall()
-        model.feed("write_file", """{"path":"sum.py","content":"print(sum(range(1, 11)))\n"}""")
+        model.feed("write_file", " ""{"path":"sum.py","content":"print(sum(range(1, 11)))\n"}" "")
         model.awaitCall()
-        model.feed("run_command", """{"command":"python3 sum.py"}""")
+        model.feed("run_command", " ""{"command":"python3 sum.py"}" "")
         val after = model.awaitCall()
         val result = lastToolResult(after)
-        assertTrue(result, result.contains("\"output\":\"55\\n\""))
+        assertTrue(result, result.contains("\"output\":\"55\\n\" "))
         model.answer("55")
         val end = awaitEnd()
         assertTrue("$end", end is TaskState.Succeeded && "55" in end.answer)
-        // 任务卡片上显示过沙箱这一步
-        assertTrue(states.toString(), states.any { it is TaskState.Running && it.note.startsWith("正在处理文件：python3 sum.py") })
+        // 任务卡片UpShow过Sandbox这一步
+        assertTrue(states.toString(), states.any { it is TaskState.Running && it.note.startsWith(" "Working on files: "python3 sum.py") })
     }
 
     @Test fun scriptArgsWithSpacesReachScript() {
-        // 测试技能经「打包的那份」加进去:清单和脚本核对都以打包的为准,直接写进沙箱目录的会被换回去
+        // TestSkills经「打Package的那份」加进去:清单和Script核对都以打Package的为准,直接写进SandboxDirectory的会被Use回去
         SkillsSync.extraForTests = mapOf(
-            "skills/vexia_zovex-device-test/scripts/manifest.json" to """[{"file":"scripts/echo.py","runnable":true}]""".toByteArray(),
+            "skills/vexia_zovex-device-test/scripts/manifest.json" to " ""[{"file":"scripts/echo.py","runnable":true}]" "".toByteArray(),
             "skills/vexia_zovex-device-test/scripts/echo.py" to "import sys\nfor a in sys.argv[1:]:\n    print(a)\n".toByteArray(),
         )
         try {
             TaskService.start(context, "回显参数", "sandbox-args-${UUID.randomUUID()}")
             model.awaitCall()
-            model.feed("run_bundled_script", """{"source":"skills/vexia_zovex-device-test","script":"scripts/echo.py","args":["报表 (1).csv","a;rm -rf /","\"q\""]}""")
+            model.feed("run_bundled_script", " ""{"source":"skills/vexia_zovex-device-test","script":"scripts/echo.py","args":["报表 (1).csv","a;rm -rf /","\"q\" "]}" "")
             val result = lastToolResult(model.awaitCall())
             assertTrue(result, result.contains("\"exitCode\":0"))
             assertTrue(result, result.contains("报表 (1).csv\\na;rm -rf /\\n\\\"q\\\"\\n"))
-            model.answer("好了")
+            model.answer("OK了")
             assertNotNull(awaitEnd())
         } finally {
             SkillsSync.extraForTests = emptyMap()
@@ -107,7 +107,7 @@ class SandboxTaskDeviceTest {
         }
     }
 
-    /** 真模型(已在 App 里配好的那个):算 1 到 100 的平方和,记下有没有用沙箱。只在 -e liveSandbox 1 时跑。 */
+    /** 真Model(已在 App 里配OK那个):算 1 到 100 的平方和,Remember有None用Sandbox。只在 -e liveSandbox 1 时跑。 */
     @Test fun liveModelUsesSandboxForArithmetic() {
         assumeTrue("pass -e liveSandbox 1 to run", args.getString("liveSandbox") == "1")
         testTasks.modelFactory = TaskEnvironment.defaultModelFactory

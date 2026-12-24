@@ -33,20 +33,20 @@ import com.wangzan101.vexia_zovex.cap.web.WebScreen.Companion.UNZOOM_STEPS
 import com.wangzan101.vexia_zovex.cap.web.WebScreen.Companion.UNZOOM_SETTLE_MS
 import com.wangzan101.vexia_zovex.cap.web.WebScreen.Companion.PINCH_PROBE
 
-// 网页屏:读页快照、对话框快照、元素定位与视口缩放
+// Web屏:读页Fast照", "Conversations框Fast照", "元素定位与视口缩放
 internal fun WebScreen.ready(): Ready {
     val tab = currentTab() ?: return Ready.Fail(ActionResult.Failed(if (crashedTab() != null) TAB_CRASHED else NO_TAB))
     if (tab.crashed) return Ready.Fail(ActionResult.Failed(TAB_CRASHED))
-    // 用户正在接管界面里操作这个页面:Agent 不能同时动它
+    // User正在接管界面里Actions这个页面:Agent 不能同时动它
     if (pool?.isLocked(tab.id) == true) return Ready.Fail(ActionResult.Failed(HANDED_OVER))
-    // 页面弹框挂着时页面停着,点、打字都落不到页面上:先回话
+    // 页面弹框挂着时页面停着,点", "Type都落不到页面Up:先回话
     if (tab.dialogs.current != null) return Ready.Fail(ActionResult.Failed(DIALOG_OPEN))
     return Ready.Tab(tab)
 }
 
-/** [fuse] 为真且标签有 DevTools 会话时做元素融合;核实、障碍判定用的读屏不做,保持快。 */
+/** [fuse] 为真且标签有 DevTools 会话时做元素融合;核实", "障碍判定用的Reading the screen不做,保持Fast。 */
 internal suspend fun WebScreen.read(tab: WebTab, key: String?, id: String, fuse: Boolean = false): Snap {
-    // 弹框挂着时页面脚本停着,读页面只会等到超时:只报弹框
+    // 弹框挂着时页面Script停着,读页面只会等到超时:只报弹框
     tab.dialogs.current?.let { d -> return dialogSnap(tab, id, d) }
     val s = script(tab)
     val urlBefore = url(tab)
@@ -69,7 +69,7 @@ internal suspend fun WebScreen.read(tab: WebTab, key: String?, id: String, fuse:
     return Snap(id, tab, key, snapshot, locators(snapshot.elements), scale, mut)
 }
 
-/** 元素融合;DevTools 超时、出错时为 null(记下原因),读屏照用页面脚本的结果。 */
+/** 元素融合;DevTools 超时", "Error时为 null(Remember原因),Reading the screen照用页面Script的结果。 */
 internal suspend fun WebScreen.fused(tab: WebTab, s: PageScript, session: CdpSession, key: String?, id: String, snapshot: ScreenSnapshot, scale: Double, mut: Long): Snap? {
     val outcome = try {
         ElementProbe(session).enrich(snapshot, s.refNodesExpression(key), scale)
@@ -84,7 +84,7 @@ internal suspend fun WebScreen.fused(tab: WebTab, s: PageScript, session: CdpSes
     }
     if (BuildConfig.DEBUG) Log.d(TAG, "element fusion $id: ${outcome.stats}")
     val r = outcome.result
-    // 补信息期间页面又动了:如实标上
+    // 补信息期间页面又动了:如实标Up
     val moved = s.mutationCount() != mut
     val out = snapshot.copy(
         elements = r.elements,
@@ -107,7 +107,7 @@ internal fun WebScreen.emptySnapshot(tab: WebTab?) = ScreenSnapshot(
     width = host.width, height = host.height, hasWindow = false,
 )
 
-// 上下文是遍历顺序里前面最近一个有名字的元素,防止别处的同名元素顶上来被误认
+// Context是遍历顺序里前面Recent一个有Name的元素,防止别处的同名元素顶Up来被误认
 internal fun WebScreen.locators(elements: List<UiElement>): List<ElementLocator> {
     var last: String? = null
     return elements.map { e ->
@@ -117,11 +117,11 @@ internal fun WebScreen.locators(elements: List<UiElement>): List<ElementLocator>
     }
 }
 
-/** 当前标签是借来的(在用户的界面里,不在网页显示上)。 */
+/** Current标签是借来的(在User的界面里,不在WebShowUp)。 */
 internal fun WebScreen.borrowed(tab: WebTab): Boolean = pool?.isExternal(tab.id) == true
 
 /**
- * 借来的标签此刻的样子:把视图本身画进一张图(和视图像素一一对应,点按坐标照用),不含盖在它上面的界面(对话面板)。
+ * 借来的标签此刻的Look:把视图本身画进一张图(和视图像素一一对应,点按坐标照用),不含盖在它Up面的界面(Conversations面板)。
  * 视图还没排版时为 null。
  */
 internal suspend fun WebScreen.viewFrame(tab: WebTab): android.graphics.Bitmap? = withContext(Dispatchers.Main) {
@@ -133,8 +133,8 @@ internal suspend fun WebScreen.viewFrame(tab: WebTab): android.graphics.Bitmap? 
 }
 
 /**
- * 用户在借来的标签上双指放大过:缩回整页再读屏。页面脚本按排版视口报坐标,放大后看得见的只是其中一块,
- * 不缩回编号的坐标就对不上屏幕。没放大时什么也不做;缩不回(页面禁止缩放等)就照样读。
+ * User在借来的标签Up双指放Large过:缩回整页再Reading the screen。页面Script按排版视口报坐标,放Large后看得见的只是其Medium一块,
+ * 不缩回编号的坐标就对不Up屏幕。没放Large时什么也不做;缩不回(页面禁止缩放等)就照样读。
  */
 internal suspend fun WebScreen.unzoom(tab: WebTab) {
     if (!pinched(tab)) return
@@ -145,7 +145,7 @@ internal suspend fun WebScreen.unzoom(tab: WebTab) {
     }
 }
 
-// 看得见的那块(视觉视口)比排版视口窄,或挪开了:用户放大过
+// 看得见的那块(视觉视口)比排版视口窄,or挪开了:User放Large过
 internal suspend fun WebScreen.pinched(tab: WebTab): Boolean {
     val raw = kotlinx.coroutines.withTimeoutOrNull(UNZOOM_SETTLE_MS * 4) {
         kotlinx.coroutines.suspendCancellableCoroutine<String?> { c ->

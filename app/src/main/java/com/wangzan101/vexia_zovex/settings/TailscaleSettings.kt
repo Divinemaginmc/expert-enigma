@@ -9,8 +9,8 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
- * 远程连接用哪种(Tailscale / 自建网关)和 Tailscale 开没开,存成一个小 JSON 文件(没有秘密:Tailscale 的登录状态在它自己的目录里)。
- * [mode] 为空表示没选过:已配对网关的按网关,别的按 Tailscale。[enabled] 只在点了「登录 Tailscale」后为真,退出时关上。
+ * Remote connection用哪种(Tailscale / Self-hosted gateway)和 Tailscale 开没开,存成一个Small JSON Files(None秘密:Tailscale 的Sign inStatus在它自己的Directory里)。
+ * [mode] 为空表示没选过:已Pair gateway的按网关,别的按 Tailscale。[enabled] 只在点了「Sign in to Tailscale」后为真,退出时关Up。
  */
 @Serializable
 data class TailscaleConfig(val mode: String? = null, val enabled: Boolean? = null) {

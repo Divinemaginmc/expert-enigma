@@ -76,9 +76,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
 /**
- * 玻璃胶囊输入栏:左边「＋」,右边发送(没内容时灰);任务在跑时多一个停止,补充消息先排在输入栏上方。
- * 聊天走前台:前台在办的事画在对话里那一轮下面([deskTaskCards]);卡片滚出屏幕时输入栏上方一行提示([DeskPill]),输入栏不因为后台任务变忙。
- * 「＋」打开功能面板([onPlus],对话页里是从底部升起的列表)。待发的附件在输入栏上方一排([PendingTray])。
+ * 玻璃胶囊Input栏:Left边「＋」,Right边Send(没Content时灰);任务在跑时多一个Stop,补充Messages先排在Input栏Up方。
+ * Chat走前台:前台On it的事画在Conversations里那一轮Down面([deskTaskCards]);卡片滚出屏幕时Input栏Up方一行Notes([DeskPill]),Input栏不因为Background任务变忙。
+ * 「＋」Open功能面板([onPlus],Conversations页里是从底部升起的列表)。待发的Attachments在Input栏Up方一排([PendingTray])。
  */
 @Composable
 internal fun Composer(
@@ -89,17 +89,17 @@ internal fun Composer(
     hasHistory: Boolean,
     onSend: () -> Unit,
     onStop: () -> Unit,
-    /** 前台在回话或它派出的事还在跑:和 [ComposerMode.Busy] 一样,没字时右边是停止。 */
+    /** 前台在回话or它派出的事还在跑:和 [ComposerMode.Busy] 一样,没字时Right边是Stop。 */
     working: Boolean = false,
-    /** 这个对话明确排队、还没开始的下一件。 */
+    /** 这个Conversations明确Queue", "Not started yet的Down一件。 */
     queued: List<com.wangzan101.vexia_zovex.task.QueuedFollowUp> = emptyList(),
     onQueueActions: (com.wangzan101.vexia_zovex.task.QueuedFollowUp) -> Unit = {},
     onCancelQueued: (String) -> Unit = {},
     onEditQueued: (String) -> Unit = {},
     onStartQueued: () -> Unit = {},
-    /** 沙箱就绪时就有「＋」;点开是功能面板。 */
+    /** Sandbox就绪时就有「＋」;点开是功能面板。 */
     onPlus: (() -> Unit)? = null,
-    /** 附件已启用但此刻不能加:「＋」还在,点了只给提示。 */
+    /** AttachmentsEnabled但此刻不能加:「＋」还在,点了只给Notes。 */
     attachBlocked: Boolean = false,
     attachments: List<PendingAttachment> = emptyList(),
     importing: Boolean = false,
@@ -107,53 +107,53 @@ internal fun Composer(
     overLimit: Int = 0,
     onRemove: (String) -> Unit = {},
     onDismissRejected: () -> Unit = {},
-    /** 输入框上方的本对话主模型入口。 */
-    /** 输入框上方的待发引用列表;每条一张小条,× 去掉,下面一行写批注。 */
+    /** Input框Up方的本ConversationsMain model入口。 */
+    /** Input框Up方的待发Quoted列表;每条一张Small条,× 去掉,Down面一行写批注。 */
     quote: QuoteMessage.Quotes? = null,
     onRemoveQuote: (Int) -> Unit = {},
     onNoteQuote: (Int, String) -> Unit = { _, _ -> },
     /** Active in-place message edit session, if any. */
     editing: EditingMessage? = null,
     onCancelEdit: () -> Unit = {},
-    /** 这个对话单独选了模型时「＋」旁的小标签;用默认模型时不显示。 */
+    /** 这个Conversations单独选了Model时「＋」旁的Small标签;用DefaultModel时不Show。 */
     mainModel: MainModelUi = MainModelUi(),
     onMainModel: () -> Unit = {},
     onResetMainModel: () -> Unit = {},
     editRequest: Int = 0,
-    /** 输入栏后面那层内容的画面;为 null 时输入栏不做模糊、用不透明底。 */
+    /** Input栏后面那层Content的画面;为 null 时Input栏不做Blur", "用不透明底。 */
     haze: HazeState? = null,
     reduceMotion: Boolean = false,
-    /** 输入框聚焦状态变化:空对话的示例跟它同步进退,不等收键盘的动画放完。 */
+    /** Input框聚焦Status变化:空Conversations的示例跟它同步进退,不等收键盘的动画放完。 */
     onFieldFocusChanged: (Boolean) -> Unit = {},
-    /** 按住说话从这里开会话;null 时输入框只能打字。 */
+    /** Hold to talk从这里开会话;null 时Input框只能Type。 */
     voice: VoiceSource? = null,
-    /** 说完的字;调用方把它接在已有的字后面,不自动发送。 */
+    /** Speak完的字;Calls方把它接在已有的字后面,不AutomaticSend。 */
     onVoiceText: (String) -> Unit = {},
-    /** 松开在「在听」卡片里(「松开 发送」)说完的字:调用方接上已有的字直接发出。没给时没有「松开 发送」。 */
+    /** 松开在「Listening」卡片里(「Let go to send」)Speak完的字:Calls方接Up已有的字Send now出。没给时None「Let go to send」。 */
     onVoiceSend: ((String) -> Unit)? = null,
-    /** 「还不能语音输入」里的「去选」:到设置里选转文字。 */
+    /** 「Voice input isn’t ready」里的「Pick one」:到Settings里选转Text。 */
     onPickSpeech: () -> Unit = {},
-    /** 「还不能语音输入」里的「下载离线语音包」:到离线语音包那一页。 */
+    /** 「Voice input isn’t ready」里的「Download an offline voice pack」:到Offline voice packs那一页。 */
     onOpenVoicePacks: () -> Unit = {},
-    /** 听筒按钮:进语音通话;为 null 时不显示。 */
-    /** 任务在跑时说的话交给谁:卡片顶上写「插话给『…』」。 */
+    /** Listen筒按钮:进Voice call;为 null 时不Show。 */
+    /** 任务在跑时Speak的话交给谁:卡片顶Up写「插话给『…』」。 */
     steerTarget: String? = null,
-    /** 按着说话时为 true:对话内容跟着虚化。 */
+    /** 按着Talk时为 true:ConversationsContent跟着虚化。 */
     onVoiceHolding: (Boolean) -> Unit = {},
     sendFromIme: Boolean = false,
     draftKey: String? = null,
-    /** 前台在办、此刻卡片不在屏幕上的几件:有就在输入栏上方一行提示。 */
+    /** 前台On it", "此刻卡片不在屏幕Up的几件:有就在Input栏Up方一行Notes。 */
     deskHidden: List<com.wangzan101.vexia_zovex.core.frontdesk.DeskTaskView> = emptyList(),
-    /** 点那行提示:滚回那件事的卡片。 */
+    /** 点那行Notes:滚回那件事的卡片。 */
     onTaskOpen: (String) -> Unit = {},
 ) {
     val c = VexiaZovexTheme.colors
     var fieldFocused by remember { mutableStateOf(false) }
-    // 底部从页面底色淡出到透明,输入栏是浮在上面的玻璃
+    // 底部从页面底色淡出到透明,Input栏是浮在Up面的玻璃
     val fade = remember(c) { Brush.verticalGradient(0f to c.bg.copy(alpha = 0f), 0.25f to c.bg, 1f to c.bg) }
     val busy = mode == ComposerMode.Busy
     val context = LocalContext.current
-    // 附件功能开着就保留「＋」;此刻不能加时只提示,不展开面板
+    // Attachments功能开着就保留「＋」;此刻不能加时只Notes,不Expand面板
     val showAttach = (onPlus != null || attachBlocked) && editing == null
     val density = LocalDensity.current
     val focus = LocalFocusManager.current
@@ -161,7 +161,7 @@ internal fun Composer(
     val field = remember { FocusRequester() }
     val ime = WindowInsets.ime
     val nav = WindowInsets.navigationBars
-    // 「松开 发送」和发送键一样直接发出
+    // 「Let go to send」和Send键一样Send now出
     val vh = androidx.compose.runtime.key(draftKey) { rememberVoiceHold(voice, onVoiceText, onVoiceSend?.let { send -> { text -> send(text) } }) }
     val vState = voiceState(vh)
     val voiceHolding = vh?.holding == true
@@ -172,13 +172,13 @@ internal fun Composer(
             keyboard?.show()
         }
     }
-    // 输入框聚焦时长按留给系统的选字、粘贴(悬浮、分体、实体键盘也一样);没聚焦时输入框上盖一层按住说话的手势
+    // Input框聚焦时Long-pressing留给系统的选字", "Paste(悬浮", "分体", "实体键盘也一样);没聚焦时Input框Up盖一层Hold to talk的手势
     val voiceGesture = vh != null && (!fieldFocused || voiceHolding)
-    // 键盘从弹着到收起(返回键、键盘自己的收起键):输入框跟着失焦,又能按住说话。只看键盘的变化,实体键盘(从不弹出)不受影响
+    // 键盘从弹着到Collapse(Back键", "键盘自己的Collapse键):Input框跟着失焦,又能Hold to talk。只看键盘的变化,实体键盘(从不弹出)不受影响
     LaunchedEffect(ime, density, vh != null) {
         if (vh == null) return@LaunchedEffect
         var wasUp = false
-        // 有的输入法在动画、切候选栏时会短暂报 0 高度：马上失焦会把正在打的字框收掉，收起要持续一会儿才算
+        // 有的Input法在动画", "切候选栏时会短暂报 0 High度：马Up失焦会把正在打的字框收掉，Collapse要持续一会儿才算
         snapshotFlow { ime.getBottom(density) > 0 }.collectLatest { up ->
             val dropped = wasUp && !up
             wasUp = up
@@ -188,7 +188,7 @@ internal fun Composer(
             }
         }
     }
-    // 输入框外面的字一变(说完填进来、点了示例),光标放到末尾,接着说或接着打都在后面
+    // Input框外面的字一变(Speak完填进来", "点了示例),光标放到末尾,接着Speakor接着打都在后面
     var fieldValue by remember { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
     val shownValue = if (fieldValue.text == text) fieldValue else TextFieldValue(text, TextRange(text.length))
     Box(
@@ -236,12 +236,12 @@ internal fun Composer(
                 VoiceFloat(vh, vState, title, haze, reduceMotion)
             }
             Box(Modifier.fillMaxWidth()) {
-            // 实底卡片:半透明玻璃在两行身后衬的底不一致会显出两个色,输入栏不走高斯模糊
+            // 实底卡片:半透明玻璃在两行身后衬的底不一致会显出两个色,Input栏不走High斯Blur
             GlassBar(Modifier.fillMaxWidth().keepsKeyboard()) {
                 val canSend = if (editing != null) EditableMessageParts.canSave(editing.originalGoal, text)
                 else AttachTray.canSend(text, attachments, importing)
-                // 空着(没点进去、没字、也没附件引用这些)时一行:＋ / 提示 / 话筒 / 发送;点进去或有字变两行:
-                // 第一行纯输入,第二行按钮,字再多按钮排布也不动。同一个输入框只挪位置,切换时不丢焦点
+                // 空着(没点进去", "没字", "也没AttachmentsQuoted这些)时一行:＋ / Notes / 话筒 / Send;点进去or有字变两行:
+                // 第一行纯Input,第二行按钮,字再多按钮排布也不动。同一个Input框只挪Location,切Use时不丢焦点
                 val chipShown = mainModel.available && mainModel.label != null && (mainModel.override != null || mainModel.fallback)
                 val oneLine = !fieldFocused && text.isEmpty() && attachments.isEmpty() && quote == null && editing == null && !chipShown
                 ComposerLayout(oneLine, reduceMotion, Modifier.weight(1f)) {
@@ -267,7 +267,7 @@ internal fun Composer(
                                 if (ready) onSend()
                             }) else KeyboardActions.Default,
                         )
-                        // 服务商松开后在转:输入框里转圈,转好的字填进来
+                        // Providers松开后在转:Input框里转圈,转OK字填进来
                         if (converting) VoiceConverting(Modifier.align(Alignment.CenterStart))
                         if (voiceGesture && vh != null) {
                             Box(Modifier.matchParentSize().holdToTalk(vh) { field.requestFocus(); keyboard?.show() })
@@ -292,7 +292,7 @@ internal fun Composer(
                         MainModelChip(mainModel, onClick = onMainModel, onReset = onResetMainModel, Modifier.padding(start = 2.dp))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        // 话筒常驻:按住才听,点一下提示按住(引擎不可用则直接弹说明页);键盘出来以后长按输入框留给系统选字
+                        // 话筒常驻:按住才Listen,TappingNotes按住(引擎Unavailable则直接弹Speak明页);键盘出来以后Long-pressingInput框留给系统选字
                         if (vh != null) {
                             val hint = stringResource(R.string.voice_hold_to_talk)
                             Box(
@@ -302,7 +302,7 @@ internal fun Composer(
                                 Icon(VexiaZovexIcons.Mic, hint, Modifier.size(VexiaZovexSize.Icon), tint = c.ink)
                             }
                         }
-                        // 在干活时(任务在跑、Vexia Zovex 在回话或派出的事在跑)没字就停止;写了字停止让位给发送,发出去的话交给 Vexia Zovex
+                        // Working时(任务在跑", "Vexia Zovex 在回话or派出的事在跑)没字就Stop;写了字Stop让位给Send,Send去的话交给 Vexia Zovex
                         if ((busy || working) && !canSend) {
                             Box(
                                 Modifier.size(VexiaZovexSize.IconButton).clip(CircleShape)
@@ -313,7 +313,7 @@ internal fun Composer(
                             }
                         }
                         if (!(busy || working) || canSend) {
-                            // 可发时黑底白箭头(主操作);空输入灰底灰箭头——发送是主行动,空态也有圆底和＋/话筒拉开层级,但灰箭头表明还不可用。全用 token,深色主题自动反转
+                            // 可发时黑底白Arrow(主Actions);空Input灰底灰Arrow——Send是主行动,空态也有圆底和＋/话筒拉开层级,但灰Arrow表明还Unavailable。全用 token,深色主题Automatic反转
                             Box(
                                 Modifier.size(VexiaZovexSize.IconButton)
                                     .clip(CircleShape)
@@ -335,9 +335,9 @@ internal fun Composer(
 }
 
 /**
- * 输入栏里三块的摆法:[content] 依次是输入框、左边的按钮(＋、模型标签)、右边的按钮(话筒、发送 / 停止)。
- * [oneLine] 时排成一行,输入框夹在两组按钮中间、竖着居中;否则输入框单占第一行,按钮在第二行左右两头。
- * 两种之间按比例插值,高度和位置一起滑过去;三块始终是同一批节点,输入框不会因为换行重建而丢焦点。
+ * Input栏里三块的摆法:[content] 依次是Input框", "Left边的按钮(＋", "Model标签)", "Right边的按钮(话筒", "Send / Stop)。
+ * [oneLine] 时排成一行,Input框夹在两组按钮Medium间", "竖着居Medium;否则Input框单占第一行,按钮在第二行LeftRight两头。
+ * 两种之间按比例插Value,High度和Location一起滑过去;三块始终是同一批节点,Input框不会因为Use行重建而丢焦点。
  */
 @Composable
 private fun ComposerLayout(oneLine: Boolean, reduceMotion: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -351,7 +351,7 @@ private fun ComposerLayout(oneLine: Boolean, reduceMotion: Boolean, modifier: Mo
         val lead = ms[1].measure(cs.copy(minWidth = 0, minHeight = 0))
         val trail = ms[2].measure(cs.copy(minWidth = 0, minHeight = 0))
         val row = maxOf(lead.height, trail.height, VexiaZovexSize.IconButton.roundToPx())
-        // 两行时文字左缘对齐＋图标可视左缘(40dp 按钮内 20dp 图标居中,字形自身再内缩约 4dp),上面留 4
+        // 两行时TextLeft缘对齐＋图标可视Left缘(40dp 按钮内 20dp 图标居Medium,字形自身再内缩约 4dp),Up面留 4
         val twoStart = 14.dp.roundToPx()
         val twoEnd = 8.dp.roundToPx()
         val twoTop = 4.dp.roundToPx()
@@ -373,5 +373,5 @@ private fun ComposerLayout(oneLine: Boolean, reduceMotion: Boolean, modifier: Mo
     }
 }
 
-/** 键盘高度报 0 之后要持续这么久才当作用户真的收起了键盘。 */
+/** 键盘High度报 0 之后要持续这么久才当作User真的Collapse了键盘。 */
 private const val IME_HIDE_SETTLE_MS = 450L

@@ -8,7 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.*
 import org.junit.Test
 
-/** 亮屏/解锁:手机工具本身,和 HTTP 接口(/api/v1/device…)上的令牌、浏览器、设备权限门。 */
+/** 亮屏/解锁:PhoneTools本身,和 HTTP API type(/api/v1/device…)Up的令牌", "Browser", "DevicePermissions门。 */
 class PhoneDeviceToolsTest {
     private var writes = 0
     private val store = object : DeviceAccessStore {
@@ -63,7 +63,7 @@ class PhoneDeviceToolsTest {
         assertEquals(403, call("test-token", "https://example.com").status)
         val ok = call("test-token")
         assertEquals(200, ok.status)
-        assertTrue(ok.body.toString(Charsets.UTF_8).contains("\"unlocked\""))
+        assertTrue(ok.body.toString(Charsets.UTF_8).contains("\"unlocked\" "))
         assertEquals(0, writes)
     }
 
@@ -79,11 +79,11 @@ class PhoneDeviceToolsTest {
         assertTrue(hidden.contains("tasks"))
         assertFalse(hidden.contains("device_state"))
         assertFalse(hidden.contains("device_control"))
-        // 没有设备权限时亮屏/解锁这两条路不存在
+        // NoneDevicePermissions时亮屏/解锁这两条路不存在
         for (path in listOf("/api/v1/device/wake", "/api/v1/device/unlock")) {
             val r = post(path, false)
             assertEquals(path, 404, r.status)
-            assertFalse(r.body.toString(Charsets.UTF_8).contains("\"unlocked\""))
+            assertFalse(r.body.toString(Charsets.UTF_8).contains("\"unlocked\" "))
         }
         assertEquals(200, post("/api/v1/device/unlock", true).status)
         assertEquals(503, get("/api/v1/device", false).status)

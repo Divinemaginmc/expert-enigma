@@ -7,9 +7,9 @@ import android.view.KeyEvent
 import com.wangzan101.vexia_zovex.core.screen.uistate.ActionResult
 
 /**
- * 音量、媒体键(见 [com.wangzan101.vexia_zovex.core.screen.uistate.PressKeys.DEVICE]):交给系统音频服务处理,整机生效,
- * 不需要打开哪个 App,也不需要内置助手的注入权限。安卓通用接口:音量按系统当前该调的声音(正在放的、来电铃声……)调,
- * 并显示系统的音量条;媒体键发给正在放的那个播放器。
+ * 音量", "媒体键(见 [com.wangzan101.vexia_zovex.core.screen.uistate.PressKeys.DEVICE]):交给系统AudioServer处理,整机Worked,
+ * 不需要Open哪个 App,也不需要Built-in helper的注入Permissions。安卓通用API type:音量按系统Current该调的Sound(正在放的", "Incoming铃声……)调,
+ * 并Show系统的音量条;媒体键发给正在放的那个Play器。
  */
 class DeviceKeys(context: Context) {
     private val audio = context.getSystemService(AudioManager::class.java)

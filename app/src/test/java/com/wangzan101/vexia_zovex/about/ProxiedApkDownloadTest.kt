@@ -22,7 +22,7 @@ import java.io.IOException
 import java.nio.file.Files
 import javax.net.SocketFactory
 
-/** 设了网络代理时更新包由 Vexia Zovex 自己经代理下:请求确实发给代理,下完整才留下文件,出错不留半截。 */
+/** 设了Network proxy时UpdatePackage由 Vexia Zovex 自己经代理Down:请求确实发给代理,Down完整才留DownFiles,Error不留半截。 */
 class ProxiedApkDownloadTest {
     private lateinit var proxy: MockWebServer
     private val dir: File = Files.createTempDirectory("apk").toFile()
@@ -119,7 +119,7 @@ class ProxiedApkDownloadTest {
         assertEquals(DownloadPhase.Ready, d.state(target).phase)
     }
 
-    /** 镜像失败就换下一个来源;失败的那个不留半截文件。 */
+    /** 镜像Error就UseNext matchSource;Error的那个不留半截Files。 */
     @Test fun startFallsBackToTheNextSource() = runTest {
         proxy.enqueue(MockResponse().setResponseCode(404))
         proxy.enqueue(MockResponse().setBody("good"))
@@ -132,7 +132,7 @@ class ProxiedApkDownloadTest {
         assertEquals(2, proxy.requestCount)
     }
 
-    /** 下完了但校验(大小/摘要)不过,也算这个来源失败,继续试下一个。 */
+    /** Down完了但校验(LargeSmall/摘要)不过,也算这个SourceError,Resume试Next match。 */
     @Test fun verificationFailureMovesOnToTheNextSource() = runTest {
         proxy.enqueue(MockResponse().setBody("corrupt"))
         proxy.enqueue(MockResponse().setBody("good"))
@@ -153,7 +153,7 @@ class ProxiedApkDownloadTest {
             val target = File(dir, "identity-$reason.apk")
             val d = ProxiedApkDownload(client(), this)
             d.start(listOf("http://mirror.test/vexia_zovex.apk", "http://releases.example.test/vexia_zovex.apk"), target) { file ->
-                // 两个文件大小相同,缺少摘要时大小校验无法识别错误包。
+                // 两个FilesLargeSmall相同,缺少摘要时LargeSmall校验None法Speech input错误Package。
                 ApkIntegrity.verify(file, size, null)
                 if (file.readText() == "bad!") throw ApkRejected(reason)
             }
@@ -198,7 +198,7 @@ class ProxiedApkDownloadTest {
         assertFalse(target.exists())
     }
 
-    /** 所有来源都失败:状态是 Failed,目标文件和 .part 都不留下。 */
+    /** 所有Source都Error:Status是 Failed,目标Files和 .part 都不留Down。 */
     @Test fun allSourcesFailingLeavesNoFile() = runTest {
         proxy.enqueue(MockResponse().setResponseCode(404))
         proxy.enqueue(MockResponse().setResponseCode(404))

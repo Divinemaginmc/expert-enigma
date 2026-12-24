@@ -31,7 +31,7 @@ class DecisionSettings(
     private val dir: File,
     private val cipher: KeyCipher,
     private val usage: UsageSink = UsageSink { _, _ -> },
-    /** 借用 Gemini 服务商密钥池时:现取一把、被拒记账换下一把;没接池的(自己填的 Key)为 null。 */
+    /** 借用 Gemini Providers密钥池时:现取一把", "被拒记账UseDown一把;没接池的(自己填的 Key)为 null。 */
     private val geminiKeyRotation: () -> ProviderKeyRotation? = { null },
     private val geminiKeyProvider: () -> String? = { null },
 ) {
@@ -41,14 +41,14 @@ class DecisionSettings(
 
     @Synchronized fun apiKey(): String = runCatching {
         read()?.takeIf { it.first == state.value }?.second.orEmpty()
-    }.getOrDefault("")
+    }.getOrDefault(" ")
 
-    fun storedGeminiApiKey(): String = runCatching { geminiKeyProvider()?.trim().orEmpty() }.getOrDefault("")
+    fun storedGeminiApiKey(): String = runCatching { geminiKeyProvider()?.trim().orEmpty() }.getOrDefault(" ")
 
     private fun effectiveApiKey(config: DecisionConfig, explicitKey: String): String {
         val trimmed = explicitKey.trim()
         if (trimmed.isNotEmpty()) return trimmed
-        return if (config.protocol == DecisionProtocol.Google) storedGeminiApiKey() else ""
+        return if (config.protocol == DecisionProtocol.Google) storedGeminiApiKey() else " "
     }
 
     fun canSave(config: DecisionConfig, apiKey: String): Boolean = valid(config, effectiveApiKey(config, apiKey))
@@ -73,7 +73,7 @@ class DecisionSettings(
         try {
             AtomicFiles.write(file, cipher.encrypt(bytes), durable = false, temp = tmp)
             mutable.value = next
-            // 和服务商重新保存 Key 一样:换掉的 Key 不再挂着状态,新添的从可用开始
+            // 和Providers重NewSave Key 一样:Use掉的 Key 不再挂着Status,New添的从ReadyFrom
             KeyPoolManager.shared.register(EXPLICIT_KEY_POOL, KeyPoolManager.shared.parseKeys(key))
         } finally { bytes.fill(0); tmp.delete() }
     }
@@ -89,7 +89,7 @@ class DecisionSettings(
 
     /**
      * Unsaved synthetic probes use the same client and accounting, without enabling the service.
-     * 两种决策模型都在这里建,外面套 [PageValues.rendering]:小应用页面填进目标的值发出去前包成不可信数据,和 [buildModel] 一样。
+     * 两种Decision model都在这里建,外面套 [PageValues.rendering]:Mini apps页面填进目标的ValueSend去前Package成不可信Data,和 [buildModel] 一样。
      */
     internal fun testModel(config: DecisionConfig, apiKey: String): DecisionModel = PageValues.rendering(adapter(config, apiKey))
 
@@ -104,8 +104,8 @@ class DecisionSettings(
         require(valid(normalized, resolvedKey)) { "Invalid decision model configuration" }
         val endpoint = normalized.endpoint.trim()
         val model = normalized.model.trim()
-        // 自己填的 Key 也可能是逗号/分号连起来的几把:只发其中一把,按池轮换,两种协议一样;
-        // 这个池和服务商的池同一套记账(被拒标出来、用成功恢复、可在设置页重新启用)。Google 没自己填就借 Gemini 服务商的密钥池
+        // 自己填的 Key 也可能是逗号/分号连起来的几把:只发其Medium一把,按池轮Use,两种协议一样;
+        // 这个池和Providers的池同一套记账(被拒标出来", "用OKRestore", "可在Settings页Enable again)。Google 没自己填就借 Gemini Providers的密钥池
         val explicitKeys = KeyPoolManager.shared.parseKeys(apiKey)
         val key = explicitKeys.firstOrNull() ?: resolvedKey
         val pool = when {
@@ -130,8 +130,8 @@ class DecisionSettings(
     }
 
     /**
-     * 自己填的 Key 单独成一个池,和服务商的池同一套记账:现取一把,被拒(429 冷却、401/403 耗尽)换下一把,用成功了恢复可用;
-     * 池里没有可用的就落回第一把如实报错。
+     * 自己填的 Key 单独成一个池,和Providers的池同一套记账:现取一把,被拒(429 冷却", "401/403 耗尽)UseDown一把,用OK了RestoreReady;
+     * 池里NoneReady的就落回第一把如实报错。
      */
     private fun explicitKeyRotation(keys: List<String>): ProviderKeyRotation {
         KeyPoolManager.shared.register(EXPLICIT_KEY_POOL, keys)
@@ -141,16 +141,16 @@ class DecisionSettings(
         )
     }
 
-    /** 存着的自己填的 Key(几把时逐把列出);借用 Gemini 服务商密钥时为空。 */
+    /** 存着的自己填的 Key(几把时逐把列出);借用 Gemini Providers密钥时为空。 */
     fun explicitKeys(): List<String> = KeyPoolManager.shared.parseKeys(apiKey())
 
     /**
-     * 自己填的 Key 里被上游拒绝过(401/403)、这次运行里不再参与轮换的那几把,和服务商详情同一个来源([KeyPoolManager.rejected]);
-     * 借用 Gemini 服务商密钥时被拒的标在那家服务商详情里。
+     * 自己填的 Key 里被Up游Refuse过(401/403)", "这次运行里不再参与轮Use的那几把,和ProvidersDetails同一个Source([KeyPoolManager.rejected]);
+     * 借用 Gemini Providers密钥时被拒的标在那家ProvidersDetails里。
      */
     val rejectedKeys: Flow<Set<String>> = KeyPoolManager.shared.rejected.map { it[EXPLICIT_KEY_POOL].orEmpty() }
 
-    /** 让自己填的 Key 里被拒绝过的重新参与轮换,和服务商详情的「重新启用」一样。 */
+    /** 让自己填的 Key 里Rejected过的重New参与轮Use,和ProvidersDetails的「Enable again」一样。 */
     fun reactivateKeys() = KeyPoolManager.shared.reactivate(EXPLICIT_KEY_POOL)
 
     private fun read(): Pair<DecisionConfig, String>? {

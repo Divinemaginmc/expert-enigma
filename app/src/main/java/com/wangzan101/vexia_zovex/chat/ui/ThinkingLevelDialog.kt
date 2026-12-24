@@ -22,14 +22,14 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
-/** 「＋」面板里「思考程度」这一行右边写的当前档位：跟随设置时写「默认 · 设置里的档位」。 */
+/** 「＋」面板里「Thinking effort」这一行Right边写的Current档位：跟随Settings时写「Default · Settings里的档位」。 */
 @Composable
 internal fun thinkingLevelText(ui: MainModelUi): String = when (val effort = ui.effort) {
-    null -> stringResource(R.string.chat_model_chip_follow) + (ui.globalEffort?.let { " · " + reasoningLabel(it) } ?: "")
+    null -> stringResource(R.string.chat_model_chip_follow) + (ui.globalEffort?.let { " · " + reasoningLabel(it) } ?: " ")
     else -> reasoningLabel(effort)
 }
 
-/** 这个对话的思考档位：「默认」跟随设置里主模型的档位，其余是当前主模型能选的档位。 */
+/** 这个Conversations的思考档位：「Default」跟随Settings里Main model的档位，其余是CurrentMain model能选的档位。 */
 @Composable
 internal fun ThinkingLevelDialog(ui: MainModelUi, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
     VexiaZovexDialog(
@@ -40,7 +40,7 @@ internal fun ThinkingLevelDialog(ui: MainModelUi, onPick: (String?) -> Unit, onD
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.fillMaxWidth().clip(VexiaZovexShapes.Button).background(c.fill)) {
                     val follow = stringResource(R.string.chat_model_chip_follow) +
-                        (ui.globalEffort?.let { " · " + reasoningLabel(it) } ?: "")
+                        (ui.globalEffort?.let { " · " + reasoningLabel(it) } ?: " ")
                     (listOf<String?>(null) + ui.efforts).forEachIndexed { i, effort ->
                         RadioRow(effort?.let { reasoningLabel(it) } ?: follow, ui.effort == effort, {
                             onPick(effort)

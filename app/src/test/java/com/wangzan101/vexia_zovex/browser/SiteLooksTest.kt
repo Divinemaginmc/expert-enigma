@@ -36,7 +36,7 @@ class SiteLooksTest {
         assertEquals(a, SiteTiles.color("shop.example.com"))
         assertEquals(SiteTiles.color("example.com"), SiteTiles.color("www.example.com"))
         assertTrue(a in SiteTiles.PALETTE)
-        // 不同的主机名大体分散到不同颜色上
+        // 不同的主机名Large体分散到不同颜色Up
         val colors = (1..40).map { SiteTiles.color("site$it.example.com") }.toSet()
         assertTrue(colors.size >= 6)
     }
@@ -44,40 +44,40 @@ class SiteLooksTest {
     @Test
     fun pickPrefersDeclaredNameThenTitlePart() {
         assertEquals("购物" to SiteNames.RANK_DECLARED, SiteNames.pick("购物", "随便什么 - 别的", false))
-        assertEquals("购物" to SiteNames.RANK_HOME_TITLE, SiteNames.pick(null, "购物 - 好东西都在这里", true))
-        assertEquals("购物" to SiteNames.RANK_DECLARED, SiteNames.pick("购物", "登录 - 购物", false))
+        assertEquals("购物" to SiteNames.RANK_HOME_TITLE, SiteNames.pick(null, "购物 - OK东西都在这里", true))
+        assertEquals("购物" to SiteNames.RANK_DECLARED, SiteNames.pick("购物", "Sign in - 购物", false))
         assertEquals("12306-铁路" to SiteNames.RANK_HOME_TITLE, SiteNames.pick(null, "12306-铁路", true))
         assertNull(SiteNames.pick(null, "  ", true))
         assertEquals(SiteNames.MAX_LEN, SiteNames.pick("一二三四五六七八九十一二三四五", null, true)!!.first.length)
     }
 
-    // emoji 占两个单元:切点落在它中间时不留半个(界面上是半个字符),退一格
+    // emoji 占两个单元:切点落在它Medium间时不留半个(界面Up是半个字符),退一格
     @Test
     fun aSiteNameIsNotCutInsideAnEmoji() {
         assertEquals("字".repeat(11) to SiteNames.RANK_DECLARED, SiteNames.pick("字".repeat(11) + "🎉商城", null, false))
-        // emoji 完整落在上限里时照常留着
+        // emoji 完整落在Up限里时照常留着
         assertEquals("字".repeat(10) + "🎉", SiteNames.pick("字".repeat(10) + "🎉商城", null, false)!!.first)
     }
 
     @Test
     fun otherPagesTitlesDoNotNameTheSite() {
-        // 登录、文章这类页面的标题哪一段是网站名说不准:不起名
-        assertNull(SiteNames.pick(null, "示例 - 统一登录", false))
-        assertNull(SiteNames.pick(" ", "清新薄荷牙膏 | 购物", false))
-        // 同一个标题在首页上取第一段
-        assertEquals("示例" to SiteNames.RANK_HOME_TITLE, SiteNames.pick(null, "示例 - 统一登录", true))
+        // Sign in", "文章这类页面的Title哪一段是网站名Speak不准:不起名
+        assertNull(SiteNames.pick(null, "示例 - 统一Sign in", false))
+        assertNull(SiteNames.pick(" ", "清New薄荷牙膏 | 购物", false))
+        // 同一个Title在首页Up取第一段
+        assertEquals("示例" to SiteNames.RANK_HOME_TITLE, SiteNames.pick(null, "示例 - 统一Sign in", true))
     }
 
     @Test
     fun namesFromOtherPagesTitlesSavedEarlierAreDropped() {
         tmp.root.resolve("browser_sites.json").writeText(
-            """{"example.com":{"name":"统一登录","rank":1,"iconAt":5},"shop.example.com":{"name":"购物","rank":2}}""",
+            " ""{"example.com":{"name":"统一Sign in","rank":1,"iconAt":5},"shop.example.com":{"name":"购物","rank":2}}" "",
         )
         val s = store()
         assertEquals(SiteLook(null, 0, 5), s.entries.value["example.com"])
         assertEquals("example", s.face("m.example.com").name)
         assertEquals("购物", s.face("shop.example.com").name)
-        // 首页的名字补上来
+        // 首页的Name补Up来
         s.named("example.com", "示例", SiteNames.RANK_HOME_TITLE)
         assertEquals("示例", s.face("m.example.com").name)
     }
@@ -91,8 +91,8 @@ class SiteLooksTest {
 
     @Test
     fun parseReadsTheScriptResult() {
-        assertEquals("购物" to "首页", SiteNames.parse("\"{\\\"site\\\":\\\"购物\\\",\\\"title\\\":\\\"首页\\\"}\""))
-        assertEquals(null to "首页", SiteNames.parse("\"{\\\"site\\\":\\\"\\\",\\\"title\\\":\\\"首页\\\"}\""))
+        assertEquals("购物" to "首页", SiteNames.parse("\"{\\\"site\\\":\\\"购物\\\",\\\"title\\\":\\\"首页\\\"}\" "))
+        assertEquals(null to "首页", SiteNames.parse("\"{\\\"site\\\":\\\"\\\",\\\"title\\\":\\\"首页\\\"}\" "))
         assertNull(SiteNames.parse("null"))
         assertNull(SiteNames.parse(null))
     }
@@ -104,15 +104,15 @@ class SiteLooksTest {
         assertEquals("购物频道", s.face("shop.example.com").name)
         assertEquals("购物频道", s.face("m.example.com").name)
         s.named("example.com", "购物", SiteNames.RANK_DECLARED)
-        // 别的子域名的首页标题不抢可注册域名上更可靠的名字
+        // 别的子域名的首页Title不抢可注册域名Up更可靠的Name
         s.named("m.example.com", "移动版", SiteNames.RANK_HOME_TITLE)
         assertEquals("购物", s.face("example.com").name)
         assertEquals("移动版", s.face("m.example.com").name)
-        // 主机名本身:不比原来差就换
+        // 主机名本身:不比原来差就Use
         s.named("shop.example.com", "购物商城", SiteNames.RANK_DECLARED)
-        s.named("shop.example.com", "首页标题", SiteNames.RANK_HOME_TITLE)
+        s.named("shop.example.com", "首页Title", SiteNames.RANK_HOME_TITLE)
         assertEquals("购物商城", s.face("shop.example.com").name)
-        // 存下来了
+        // 存Down来了
         assertEquals(s.entries.value, store().entries.value)
     }
 
@@ -136,7 +136,7 @@ class SiteLooksTest {
         // 刚存过的不重存,过了一阵再存
         assertEquals(emptyList<String>(), s.iconTargets("example.com"))
         assertEquals(emptyList<String>(), s.iconTargets("m.example.com"))
-        // 没有自己的图标的子域名用可注册域名的
+        // None自己的图标的子域名用可注册域名的
         val f = s.face("shop.example.com")
         assertEquals(s.iconFile("example.com"), f.icon)
         assertEquals(1_000L, f.iconAtMs)

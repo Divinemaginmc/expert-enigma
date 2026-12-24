@@ -20,12 +20,12 @@ import java.security.MessageDigest
 
 class FileTooLarge(val bytes: Long) : Exception("file is larger than ${ShareRules.MAX_BYTES shr 20} MB")
 
-/** 把工作区里的文件存到手机的「下载/Vexia Zovex」(MediaStore,不需要存储权限)。 */
+/** 把Workspace里的FilesSave to phone的「Download/Vexia Zovex」(MediaStore,不需要存储Permissions)。 */
 class ShareExporter(private val context: Context) {
     /**
-     * [file] 已过关口核实(不跟随链接打开一次,按句柄确认在它自己的工作区里、是普通文件、只有一个硬链接);
-     * 这里再看大小不超过 100 MB,然后从这同一个句柄复制。检查之后被换成链接或别的文件也读不到外面的东西。
-     * 返回导出的文件,其中 savedAs 是 "Download/Vexia Zovex/<实际名字>"(重名时系统加序号);不会把 Vexia Zovex 的私有路径交出去。
+     * [file] 已过关口核实(不跟随链接Open一次,按句柄确认在它自己的Workspace里", "是普通Files", "只有一个硬链接);
+     * 这里再看LargeSmall不超过 100 MB,然后从这同一个句柄Copy。检查之后被Use成链接or别的Files也读不到外面的东西。
+     * BackExport的Files,其Medium savedAs 是 "Download/Vexia Zovex/<实际Name>"(重名时系统加序号);不会把 Vexia Zovex 的私有路径交出去。
      */
     suspend fun export(file: GatedFile, requestedName: String): SharedFile = withContext(Dispatchers.IO) {
         if (!ShareRules.plainName(requestedName)) throw SandboxError("invalid_arguments", "name: must be a plain file name", recoverable = true)
@@ -34,7 +34,7 @@ class ShareExporter(private val context: Context) {
         copyOut(file.input(), name)
     }
 
-    /** 用户点「存到手机」:把 Vexia Zovex 里的一个文件(对话里放着的)复制进「下载/Vexia Zovex」。 */
+    /** User点「Save to phone」:把 Vexia Zovex 里的一个Files(Conversations里放着的)Copy进「Download/Vexia Zovex」。 */
     suspend fun exportUri(uri: Uri, requestedName: String): SharedFile = withContext(Dispatchers.IO) {
         val name = ShareRules.fitName(requestedName.takeIf(ShareRules::plainName) ?: "file")
         val input = context.contentResolver.openInputStream(uri) ?: throw IllegalStateException("cannot open $uri")
@@ -56,12 +56,12 @@ class ShareExporter(private val context: Context) {
             resolver.openOutputStream(uri)!!.use { out ->
                 val buf = ByteArray(64 * 1024)
                 while (true) {
-                    // 会话关了(任务取消、命令结束)就不再写下去
+                    // 会话关了(任务Cancel", "命令Until)就不再写Down去
                     currentCoroutineContext().ensureActive()
                     val n = input.read(buf)
                     if (n < 0) break
                     size += n
-                    // 检查之后文件又变大了:同样按上限算
+                    // 检查之后Files又变Large了:同样按Up限算
                     if (size > ShareRules.MAX_BYTES) throw FileTooLarge(size)
                     out.write(buf, 0, n)
                     digest.update(buf, 0, n)
@@ -74,11 +74,11 @@ class ShareExporter(private val context: Context) {
             throw e
         }
         val actual = displayName(uri) ?: name
-        return SharedFile(actual, size, "Download/Vexia Zovex/$actual", uri.toString(), digest.digest().joinToString("") { "%02x".format(it) })
+        return SharedFile(actual, size, "Download/Vexia Zovex/$actual", uri.toString(), digest.digest().joinToString(" ") { "%02x".format(it) })
     }
 
     /**
-     * 删掉本 App 在「下载/Vexia Zovex」里留下的、没写完的条目(写到一半进程被杀会留下 IS_PENDING 的空壳)。启动时调用。
+     * 删掉本 App 在「Download/Vexia Zovex」里留Down的", "没写完的条目(写到一半进程被杀会留Down IS_PENDING 的空壳)。启动时Calls。
      */
     fun cleanPending() {
         val resolver = context.contentResolver
@@ -100,5 +100,5 @@ class ShareExporter(private val context: Context) {
         }
 
     private fun mimeOf(name: String): String? =
-        name.substringAfterLast('.', "").lowercase().takeIf { it.isNotEmpty() }?.let { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
+        name.substringAfterLast('.', " ").lowercase().takeIf { it.isNotEmpty() }?.let { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
 }

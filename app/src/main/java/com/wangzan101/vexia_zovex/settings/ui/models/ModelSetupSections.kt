@@ -38,8 +38,8 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexType
 
 /**
- * 上手时的服务商一组。还没有服务商:「添加服务商」目录直接摊在这里,点一家进它的填 Key 页;
- * 接好以后:每家一行(写明在给哪些用途干活),加「添加服务商」(打开目录)。
+ * Up手时的Providers一组。No providers yet:「Add provider」Directory直接摊在这里,点一家进它的填 Key 页;
+ * 接OK以后:每家一行(写明在给哪些Roles干活),加「Add provider」(OpenDirectory)。
  */
 @Composable
 internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
@@ -51,7 +51,7 @@ internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
     GroupCard {
         ui.providers.forEachIndexed { i, p ->
             val line = if (ui.signedOut(p)) ModelsCopy.CHATGPT_SIGNED_OUT else ModelsCopy.providerLine(p, ui)
-            // 有用着却没试通过的模型、或跳过测试存下且已经在用:这一行就提醒「没测试通过」
+            // 有用着却没试Pass的Model", "orSkippedTest存Down且已经In use:这一行就提醒「没TestPass」
             val warning = ModelsCopy.UNVERIFIED.takeIf {
                 ui.unverified(p).isNotEmpty() || (ui.untested(p) && ui.rolesOf(p).isNotEmpty())
             }
@@ -66,16 +66,16 @@ internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
     FooterNote(ModelsCopy.KEY_NOTE)
 }
 
-/** 存下服务商时的说明;推荐的模型没试通过、还没有主模型时,给「选主模型」(选的时候先试调用)。 */
+/** 存DownProviders时的Speak明;Recommended的Model没试Pass", "None yetMain model时,给「Choose main model」(选的时候先试Calls)。 */
 @Composable
 internal fun ProbeNote(ui: ModelSetupUi, actions: ModelSetupActions) {
     val c = VexiaZovexTheme.colors
-    // 首次上手:服务商一存下,摊开的表单就收起了,推荐的模型还在试调用,这里接着说一声
+    // 首次Up手:Providers一存Down,摊开的表单就Collapse了,Recommended的Model还在试Calls,这里接着Speak一声
     if (ui.form.test == ListState.Running && !ui.formOpen && ui.providers.isNotEmpty()) {
         FooterNote(ModelSetupCopy.TESTING, Modifier.testTag("setup-probe-running"))
     }
     ui.probeNote?.let { FooterNote(it, Modifier.testTag("setup-probe-note"), color = c.warn) }
-    // 刚存下的那家一个模型都没试通过:直接去选主模型(选的时候先试调用)
+    // 刚存Down的那家一个Model都没试Pass:直接去Choose main model(选的时候先试Calls)
     if (ui.pickToProbe != null && !ui.roles.hasMain) {
         Text(
             ModelSetupCopy.PICK_MAIN,
@@ -85,10 +85,10 @@ internal fun ProbeNote(ui: ModelSetupUi, actions: ModelSetupActions) {
     }
 }
 
-/** 模型页上列出来的用途:主模型、看图模型。轻量模型不设也照常工作(跟主模型),收在「高级设置」里。 */
+/** Model页Up列出来的Roles:Main model", "Vision model。Light model不设也照常工作(跟Main model),收在「Advanced settings」里。 */
 internal val PAGE_ROLES = listOf(ModelRole.Main, ModelRole.Vision)
 
-/** 对话和声音模型共用一组用途卡。思考强度、上下文这些调法在「高级设置」([AdvancedModelsContent])。 */
+/** Conversations和Voice model共用一组Roles卡。Thinking effort", "Context这些调法在「Advanced settings」([AdvancedModelsContent])。 */
 @Composable
 internal fun RolesSection(ui: ModelSetupUi, onPick: (ModelRole) -> Unit,
     onVoice: (() -> Unit)? = null, voiceChoice: VoiceChoice? = null,
@@ -109,8 +109,8 @@ internal fun RolesSection(ui: ModelSetupUi, onPick: (ModelRole) -> Unit,
 }
 
 /**
- * 模型 › 高级设置:不设也能正常用的调法都在这里——轻量模型、各用途的思考强度和上下文、出错时换谁、决策模型。
- * 每一项点进去还是原来那个页面或对话框。
+ * Model › Advanced settings:不设也能Works用的调法都在这里——Light model", "各Roles的Thinking effort和Context", "When a model fails", "Decision model。
+ * 每一项点进去还是原来那个页面orConversations框。
  */
 @Composable
 internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions) {
@@ -148,7 +148,7 @@ internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions)
     FooterNote(stringResource(R.string.models_advanced_note))
 }
 
-/** 模型页上的「网页搜索」一行:右边写开没开、用的哪家;页面本身在设置里([com.wangzan101.vexia_zovex.settings.ui.SettingsPage.WebSearch])。 */
+/** Model页Up的「Web search」一行:Right边写开没开", "用的哪家;页面本身在Settings里([com.wangzan101.vexia_zovex.settings.ui.SettingsPage.WebSearch])。 */
 @Composable
 internal fun WebSearchSection(onOpen: (() -> Unit)?) {
     if (onOpen == null) return
@@ -168,7 +168,7 @@ internal fun WebSearchSection(onOpen: (() -> Unit)?) {
     }
 }
 
-/** 语音转文字独立设置。 */
+/** Speech to text独立Settings。 */
 @Composable
 internal fun SpeechSection(ui: ModelSetupUi, onSpeech: (() -> Unit)?) {
     if (onSpeech == null) return
@@ -180,7 +180,7 @@ internal fun SpeechSection(ui: ModelSetupUi, onSpeech: (() -> Unit)?) {
     }
 }
 
-/** 「生成」一组:图片模型、视频模型各一行,右边写用的哪个模型;没选是「未设置」,选了但关着是「已关闭」。 */
+/** 「Generate」一组:Image model", "Video model各一行,Right边写用的哪个Model;没选是「Not set」,选了但关着是「Off」。 */
 @Composable
 internal fun GenerateSection(onImage: (() -> Unit)?, onVideo: (() -> Unit)?) {
     if (onImage == null && onVideo == null) return
@@ -204,7 +204,7 @@ internal fun GenerateSection(onImage: (() -> Unit)?, onVideo: (() -> Unit)?) {
     }
 }
 
-/** 统一语音模型目录入口:能力与协议在此声明;语音输入、朗读和通话页只负责选择与使用偏好。 */
+/** 统一Speech modelsDirectory入口:Capabilities与协议在此声明;Voice input", "Read aloud和通话页只负责Choose与UsePreferences。 */
 @Composable
 internal fun VoiceCatalogSection(onOpenVoiceCatalog: (() -> Unit)?) {
     if (onOpenVoiceCatalog == null) return

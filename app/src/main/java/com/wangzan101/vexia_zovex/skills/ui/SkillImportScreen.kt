@@ -54,12 +54,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-/** 打开导入页时带的东西:输入框预填的文字,或系统分享来的一个文件。 */
+/** OpenImport页时带的东西:Input框预填的Text,or系统Share来的一个Files。 */
 data class SkillImportRequest(val text: String? = null, val fileName: String? = null, val bytes: ByteArray? = null)
 
 /**
- * 「导入技能」页:粘链接或全文、选文件、选文件夹 → 找到的技能(多选、搜索)→ 单份预览(来源、许可、文件、要装什么、
- * 修正和提示、渲染后的正文)→「加入试用」直接进试用。[autoSource] 给了就不显示输入框、直接读它(技能市场)。
+ * 「Import skills」页:粘链接or全文", "Choose file", "Choose folder → 找到的Skills(Select", "Search)→ 单份Preview(Source", "License", "Files", "要装什么", "
+ * 修正和Notes", "渲染后的正文)→「Add and try」直接进试用。[autoSource] 给了就不ShowInput框", "直接读它(Skills市场)。
  */
 @Composable
 internal fun SkillImportScreen(
@@ -80,7 +80,7 @@ internal fun SkillImportScreen(
     var loaded by remember(autoSource) { mutableStateOf<SkillImportFlow.Loaded?>(null) }
     var selected by remember(loaded) { mutableStateOf(loaded?.candidates.orEmpty().filter { it.blocked == null && loaded!!.candidates.size <= 10 }.map { it.name }.toSet()) }
     var previewing by remember(loaded) { mutableStateOf(loaded?.candidates?.singleOrNull()) }
-    var query by remember(loaded) { mutableStateOf("") }
+    var query by remember(loaded) { mutableStateOf(" ") }
 
     fun run(load: () -> SkillImportFlow.Loaded) {
         loading = true; error = null
@@ -187,7 +187,7 @@ internal fun SkillImportScreen(
     }
 }
 
-/** 单份技能的预览:来源、许可、要求、文件、要装的、MCP、修正、提示,再加渲染后的正文。 */
+/** 单份Skills的Preview:Source", "License", "要求", "Files", "要装的", "MCP", "修正", "Notes,再加渲染后的正文。 */
 @Composable
 private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandidate, onAdd: () -> Unit, onRewrite: () -> Unit, onCancel: () -> Unit) {
     val installs = remember(c) { flow.installs(c) }
@@ -197,7 +197,7 @@ private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandida
         c.meta.license?.let { ListRow(null, stringResource(R.string.skill_import_license), it.take(200)) }
         c.meta.compatibility?.let { ListRow(null, stringResource(R.string.skill_import_requires), it.take(300)) }
         if (c.files.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_files),
-            (listOf("SKILL.md") + c.files.keys.sorted()).let { f -> f.take(20).joinToString("\n") + if (f.size > 20) "\n…（${f.size}）" else "" })
+            (listOf("SKILL.md") + c.files.keys.sorted()).let { f -> f.take(20).joinToString("\n") + if (f.size > 20) "\n…（${f.size}）" else " " })
         if (installs.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_installs), installs.joinToString(", "))
         if (c.mcp.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_mcp), c.mcp.joinToString(", "))
         if (c.fixes.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_fixes), c.fixes.joinToString("\n", transform = ::fixLabel))
@@ -205,7 +205,7 @@ private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandida
             detailColor = VexiaZovexTheme.colors.warn)
         c.blocked?.let { ListRow(null, stringResource(R.string.skill_import_blocked), blockedLabel(it), titleColor = VexiaZovexTheme.colors.bad) }
     }
-    // 按钮放在正文前:长技能不用翻到底才能加入
+    // 按钮放在正文前:长SkillsNone翻到底才能加入
     RowActions(Modifier.padding(top = 12.dp)) {
         VexiaZovexButton(stringResource(R.string.skill_import_add), onAdd, enabled = c.blocked == null, size = ButtonSize.Small)
         VexiaZovexButton(stringResource(R.string.skill_import_rewrite), onRewrite, kind = ButtonKind.Tonal, size = ButtonSize.Small)
@@ -216,7 +216,7 @@ private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandida
     }
 }
 
-/** 规则处理不了时的兜底:把原文交给对话,让 Vexia Zovex 改写成自己的格式另存一份(原样那份不动)。 */
+/** 规则处理不了时的兜底:把原文交给Conversations,让 Vexia Zovex Change写成自己的Format另存一份(原样那份不动)。 */
 private fun rewrite(context: Context, c: ImportCandidate) {
     val text = tr(R.string.skill_rewrite_prompt, c.markdown.take(90_000))
     context.startActivity(Intent(Intent.ACTION_SEND).setClass(context, MainActivity::class.java)

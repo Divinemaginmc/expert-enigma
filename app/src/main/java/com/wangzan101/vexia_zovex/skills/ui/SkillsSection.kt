@@ -55,13 +55,13 @@ import com.wangzan101.vexia_zovex.memory.ui.SkillRow
 import com.wangzan101.vexia_zovex.memory.ui.SkillsUi
 
 /**
- * 技能页的内容:我的技能(每个技能一个开关,点开有全文、编辑、分享、查更新、恢复上一版、删除),卡片最后一行「导入技能」。
- * Vexia Zovex 自己起草的技能直接进来试用,不等确认。
+ * Skills页的Content:My skills(每个Skills一个开关,点开有全文", "Edit", "Share", "Check for updates", "Restore previous version", "Delete),卡片Last一行「Import skills」。
+ * Vexia Zovex 自己起草的Skills直接进来试用,不等确认。
  */
 @Composable
 internal fun SkillsSection(
     vm: MemoryViewModel, ui: SkillsUi, onImport: () -> Unit = {},
-    /** 打开「教 Vexia Zovex」(和侧栏同一个教学页);为空时不显示这一行。 */
+    /** Open「教 Vexia Zovex」(和Sidebar同一个教学页);为空时不Show这一行。 */
     onTeach: (() -> Unit)? = null,
 ) {
     var viewing by remember { mutableStateOf<String?>(null) }
@@ -87,7 +87,7 @@ internal fun SkillsSection(
                 SkillBody(s, expanded = viewing == s.id)
             }
         }
-        // 得到技能的两种办法放在一起:自己教一遍,或者导入现成的
+        // 得到Skills的两种办法放在一起:自己教一遍,or者Import现成的
         onTeach?.let {
             ListRow(VexiaZovexIcons.Hand, stringResource(R.string.teach_title), stringResource(R.string.skills_teach_sub),
                 onClick = it, modifier = Modifier.testTag("skills-teach")) { RowChevron() }
@@ -102,7 +102,7 @@ internal fun SkillsSection(
             listOfNotNull(
                 SheetAction(if (viewing == s.id) stringResource(R.string.skills_hide_full) else stringResource(R.string.skills_view_full)) { toggle(s.id) },
                 SheetAction(stringResource(R.string.skills_edit_full)) { editingSkill = s },
-                // 原样导入的技能带着附件,分享成 zip;Vexia Zovex 自己的技能只有文字,分享全文
+                // 原样ImportedSkills带着Attachments,Share成 zip;Vexia Zovex 自己的Skills只有Text,Share全文
                 SheetAction(stringResource(R.string.share)) {
                     if (!s.standard) {
                         val send = Intent(Intent.ACTION_SEND).setType("text/plain")
@@ -157,20 +157,20 @@ internal fun SkillsSection(
     }
 }
 
-/** 技能行下面:更新草稿改了哪几行,展开时再加全文(导入的另列来源、附件和导入时的修正)。 */
+/** Skills行Down面:Update草稿Change了哪几行,Expand时再加全文(Imported另列Source", "Attachments和Import时的修正)。 */
 @Composable
 private fun SkillBody(r: SkillRow, expanded: Boolean) = ChangesAndText(r.changedLines, expanded) {
     val body = remember(r.markdown) { if (r.standard) SkillMeta.of(r.markdown).body.ifBlank { r.markdown } else skillPreviewBody(r.markdown) }
     val notes = listOfNotNull(
         r.origin?.let { stringResource(R.string.skill_import_from, it) },
-        r.files.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skill_import_files) + ": " + it.take(20).joinToString(", ") + if (it.size > 20) " …" else "" },
+        r.files.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skill_import_files) + ": " + it.take(20).joinToString(", ") + if (it.size > 20) " …" else " " },
         r.fixes.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skill_import_fixes) + ": " + it.joinToString(", ", transform = ::fixLabel) },
     )
     notes.forEach { Text(it, Modifier.padding(top = 4.dp), style = VexiaZovexType.Hint, color = VexiaZovexTheme.colors.ink3) }
     SkillReadingView(body)
 }
 
-/** 查上游更新:没变说一声;变了列出改了的行和文件,用户点「更新」才整份换掉(旧版归档,可恢复)。 */
+/** 查Up游Update:没变Speak一声;变了列出Change了的行和Files,User点「Update」才整份Use掉(旧版Archive,可Restore)。 */
 @Composable
 private fun UpdateDialog(vm: MemoryViewModel, row: SkillRow, onDone: () -> Unit) {
     val flow = vm.importFlow ?: return onDone()
@@ -228,7 +228,7 @@ internal fun skillPreviewBody(markdown: String): String {
     return if (metadata["name"] is String && body.isNotBlank()) body else markdown
 }
 
-/** 一行下面:这份草稿改了哪几行([changed]),展开时再加全文。 */
+/** 一行Down面:这份草稿Change了哪几行([changed]),Expand时再加全文。 */
 @Composable
 private fun ChangesAndText(changed: List<String>, expanded: Boolean, content: @Composable () -> Unit) {
     val c = VexiaZovexTheme.colors

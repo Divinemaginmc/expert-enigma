@@ -109,23 +109,23 @@ import kotlin.math.abs
 import kotlin.math.sin
 
 /**
- * 语音通话页:只放这一通(整条对话在聊天页里,通话里说的一句句也排在那里)。页面栈里的一页,跟随 App 的浅/深色与强调色。
+ * Voice call页:只放这一通(整条Conversations在Chat页里,通话里Speak的一句句也排在那里)。页面栈里的一页,跟随 App 的浅/深色与Accent color。
  *
- * 顶栏:收起 ⌄ + 小点阵球(形态随状态)+「和 Vexia Zovex 通话中」与一句状态(在听你说 / 在想 / Vexia Zovex 在说 /
- * 正在办事 / 已静音;终态是结束或出错文案)。中间是对话流:你说的、Vexia Zovex 说的实时成气泡(说到一半的半透明),
- * 办事是步骤卡,出错是带「重试」的卡,还没人开口时居中放一颗大球。底部控制台:声波条 + 静音 / 打字 /
- * 挂断(带计时)/ 免提;结束后控制台换成「回到聊天」。通话记录和通话设置从聊天页右上角的 ⋯ 进。
+ * 顶栏:Collapse ⌄ + Small点阵球(形态随Status)+「和 Vexia Zovex On a call」与一句Status(Listening / Thinking / Vexia Zovex 在Speak /
+ * 正On it事 / Muted;终态是UntilorError文案)。Medium间是Conversations流:YouSpeak的", "Vexia Zovex Speak的Realtime成气泡(Speak到一半的半透明),
+ * 办事是步骤卡,Error是带「Retry」的卡,还没人开口时居Medium放一颗Large球。底部控制台:声波条 + Mute / Type /
+ * Hang up(带计时)/ Speaker;Until后控制台Use成「Back to chat」。通话Records和通话Settings从Chat页RightUp角的 ⋯ 进。
  *
- * 页面只认 [VoiceCallHolder] 里各路状态流,不依赖前台服务在位(见 [VoiceCallController])。
+ * 页面只认 [VoiceCallHolder] 里各路Status流,不依赖前台Server在位(见 [VoiceCallController])。
  */
 @Composable
 fun VoiceCallPage(
     call: VoiceCallHolder,
     onCollapse: () -> Unit,
     onOpenTask: (VoiceCallFeedItem.Task) -> Unit = {},
-    /** 这个对话的通话记录,含这一通。 */
+    /** 这个Conversations的通话Records,含这一通。 */
     calls: List<ConversationCall> = emptyList(),
-    /** 点了通话记录里的一条(或页顶「上次通话」):到聊天里那一通开头。 */
+    /** 点了通话Records里的一条(or页顶「Up次通话」):到Chat里那一通开头。 */
     onOpenRecord: (callId: String) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -183,7 +183,7 @@ fun VoiceCallPage(
                     onWatch = { call.watching = it },
                     lastCall = last?.let { stringResource(R.string.voicecall_last_call, callTime(context, it.startMs)) to { onOpenRecord(it.id) } },
                 )
-                // 还没人开口:中间放一颗大球,别让页面空着
+                // 还没人开口:Medium间放一颗Large球,别让页面空着
                 if (items.isEmpty() && state !is VoiceCallState.Failed && state !is VoiceCallState.Ended) {
                     VoiceCallBall(
                         shape, level, Modifier.align(Alignment.Center).size(200.dp).testTag("voicecall-ball-${shape.name}"),
@@ -211,26 +211,26 @@ fun VoiceCallPage(
     }
 }
 
-/** 顶栏那一句:接通后说轮到谁,其余时候就是连接/结束/出错文案。 */
+/** 顶栏那一句:接通后Speak轮到谁,其余时候就是Connection/Until/Error文案。 */
 @Composable
 private fun statusLine(state: VoiceCallState, turn: VoiceCallTurn, muted: Boolean, busy: Boolean): String = when {
     state !is VoiceCallState.Active -> voiceCallStatusText(state)
     muted -> stringResource(R.string.voicecall_status_muted)
     turn == VoiceCallTurn.Speaking -> stringResource(R.string.voicecall_status_speaking)
-    // 在办事时它等的是任务,不是在想:优先说「正在办事 · 可以接着聊」
+    // On it事时它等的是任务,不是Thinking:优先Speak「Working on it · keep talking」
     busy -> stringResource(R.string.voicecall_status_working)
     turn == VoiceCallTurn.Thinking -> stringResource(R.string.voicecall_status_thinking)
     else -> stringResource(R.string.voicecall_status_listening)
 }
 
-/** 点阵球的近/远色:强调色系,近处亮、远处融进底色;出错换成错误色。 */
+/** 点阵球的近/远色:Accent color系,近处亮", "远处融进底色;ErrorUse成错误色。 */
 private fun ballColors(c: VexiaZovexColors, failed: Boolean): Pair<Color, Color> {
     val tone = if (failed) c.bad else c.accent
     return if (c.isDark) lerp(tone, Color.White, 0.45f) to lerp(c.bg, tone, 0.35f)
     else tone to lerp(c.bg, tone, 0.22f)
 }
 
-/** 通话计时:接通后走,结束/失败停在最后的值(那是这通的时长)。 */
+/** 通话计时:接通后走,Until/Error停在Last的Value(那是这通的时长)。 */
 @Composable
 private fun rememberCallClock(state: VoiceCallState): String {
     val last = remember { mutableStateOf("0:00") }
@@ -245,7 +245,7 @@ private fun rememberCallClock(state: VoiceCallState): String {
     return clock
 }
 
-/** 接通时刻在终态后也留着(对话流顶上那行「已接通 · 时间」不消失)。 */
+/** 接通时刻在终态后也留着(Conversations流顶Up那行「Added通 · Time」不消失)。 */
 @Composable
 private fun rememberStartedAt(state: VoiceCallState): Long? {
     val kept = remember { mutableStateOf<Long?>(null) }
@@ -253,7 +253,7 @@ private fun rememberStartedAt(state: VoiceCallState): Long? {
     return kept.value
 }
 
-/** 全屏、不可点外部收起的 Dialog;状态栏/导航栏图标跟随深浅色。 */
+/** Full screen", "不可点外部Collapse的 Dialog;Status栏/导航栏图标跟随深浅色。 */
 @Composable
 private fun CallDialog(content: @Composable () -> Unit) {
     Dialog(
@@ -270,7 +270,7 @@ private fun CallDialog(content: @Composable () -> Unit) {
         val view = LocalView.current
         SideEffect {
             val window = view.dialogWindow() ?: return@SideEffect
-            // 整页不透明,后面不用变暗:去掉变暗标志(只把亮度调 0 不够,系统见到变暗窗口就把状态栏图标强制成白色),
+            // 整页不透明,后面None变暗:去掉变暗标志(只把亮度调 0 不够,系统见到变暗窗口就把Status栏图标强制成白色),
             // 系统栏刷成页面底色,不再露出一条变暗的旧界面
             window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
@@ -287,7 +287,7 @@ private fun CallDialog(content: @Composable () -> Unit) {
     }
 }
 
-/** 往上找到承载这段 Compose 内容的 Dialog 窗口;中间可能隔着几层容器,不能只看直接父级。 */
+/** 往Up找到承载这段 Compose Content的 Dialog 窗口;Medium间可能隔着几层容器,不能只看直接父级。 */
 private fun View.dialogWindow(): Window? {
     var p: ViewParent? = parent
     while (p != null) {
@@ -297,7 +297,7 @@ private fun View.dialogWindow(): Window? {
     return null
 }
 
-/** 页面骨架:App 底色 + 顶栏(收起、[header] 小图、标题、状态句)+ 一道细线,[content] 排在下面。 */
+/** 页面骨架:App 底色 + 顶栏(Collapse", "[header] Small图", "Title", "Status句)+ 一道细线,[content] 排在Down面。 */
 @Composable
 private fun CallPage(
     onCollapse: () -> Unit,
@@ -340,7 +340,7 @@ private fun CallPage(
     }
 }
 
-/** 对话流:接通行 + 气泡 + 步骤卡;出错卡与结束行挂在最后。新内容进来自动滚到底。 */
+/** Conversations流:接通行 + 气泡 + 步骤卡;Error卡与Until行挂在Last。NewContent进来Automatic滚到底。 */
 @Composable
 private fun CallFeed(
     items: List<VoiceCallFeedItem>,
@@ -351,7 +351,7 @@ private fun CallFeed(
     screens: Set<String> = emptySet(),
     onOpenTask: (VoiceCallFeedItem.Task) -> Unit = {},
     onWatch: (String) -> Unit = {},
-    /** 页顶那行「上次通话 · 9:20 ›」的字和点了做什么;这个对话没打过别的通话为 null。 */
+    /** 页顶那行「Up次通话 · 9:20 ›」的字和点了做什么;这个Conversations没打过别的通话为 null。 */
     lastCall: Pair<String, () -> Unit>? = null,
 ) {
     val list = rememberLazyListState()
@@ -369,7 +369,7 @@ private fun CallFeed(
             contentPadding = PaddingValues(horizontal = VexiaZovexSpace.Page, vertical = VexiaZovexSpace.S12),
             verticalArrangement = Arrangement.spacedBy(VexiaZovexSpace.S8),
         ) {
-            // 只这一通:「已接通」那行往下;之前的在聊天页和「通话记录」里
+            // 只这一通:「Added通」那行往Down;之前的在Chat页和「通话Records」里
             if (lastCall != null) item("last-call") { LastCallLink(lastCall.first, lastCall.second) }
             if (startedAt != null) item("connected") {
                 SystemPill(stringResource(R.string.voicecall_connected_at, DateFormat.getTimeFormat(context).format(startedAt)))
@@ -386,7 +386,7 @@ private fun CallFeed(
     }
 }
 
-/** 页顶一行浅色小字「上次通话 · 9:20 ›」,点了到聊天里那一段。 */
+/** 页顶一行浅色Small字「Up次通话 · 9:20 ›」,点了到Chat里那一段。 */
 @Composable
 private fun LastCallLink(text: String, onClick: () -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -411,7 +411,7 @@ private fun SystemPill(text: String) {
     }
 }
 
-/** 一句话的气泡:你说的靠右淡强调色底(同聊天里你的气泡),Vexia Zovex 说的靠左卡片底;说到一半的半透明。 */
+/** 一句话的气泡:YouSpeak的靠Right淡Accent color底(同Chat里You的气泡),Vexia Zovex Speak的靠Left卡片底;Speak到一半的半透明。 */
 @Composable
 private fun SaidBubble(item: VoiceCallFeedItem.Said, max: androidx.compose.ui.unit.Dp) {
     val c = VexiaZovexTheme.colors
@@ -420,14 +420,14 @@ private fun SaidBubble(item: VoiceCallFeedItem.Said, max: androidx.compose.ui.un
         val shape = if (mine) VexiaZovexShapes.UserBubble else VexiaZovexShapes.AnswerBubble
         val base = Modifier.widthIn(max = max).alpha(if (item.partial) PARTIAL_ALPHA else 1f).animateContentSize()
         if (mine) {
-            // 你说的/打的照原样显示
+            // YouSpeak的/打的照原样Show
             Text(
                 if (item.partial) item.text + "…" else item.text,
                 base.background(c.accent.copy(alpha = 0.14f), shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag("voicecall-said-user"),
                 style = VexiaZovexType.Body, color = c.ink,
             )
         } else {
-            // Vexia Zovex 的回答可能带 Markdown(打字请求的结果就是任务的书面答复),和聊天里一样渲染,别露出星号
+            // Vexia Zovex 的Answer可能带 Markdown(Type请求的结果就是任务的书面答复),和Chat里一样渲染,别露出星号
             MarkdownText(
                 item.text, VexiaZovexType.Body.copy(color = c.ink),
                 base.background(c.surface, shape).border(1.dp, c.hair, shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag("voicecall-said-vexia_zovex"),
@@ -438,9 +438,9 @@ private fun SaidBubble(item: VoiceCallFeedItem.Said, max: androidx.compose.ui.un
 }
 
 /**
- * 前台派出的一件任务:标题和此刻的阶段,前面的步骤都打勾,最后一步在办时转圈、办完时打勾。
- * 步骤多了只露最新 [VISIBLE_STEPS] 条,更早的在卡片里往上滑看,有新进展自动滚回最底。
- * 点一下进这件任务的「运行过程」(通话收成小球接着通);在办而且有画面时多一个「看画面」,点了画面出现在通话页上。
+ * 前台派出的一件任务:Title和此刻的阶段,前面的步骤都打勾,Last一步On it时转圈", "办完时打勾。
+ * 步骤多了只露最New [VISIBLE_STEPS] 条,Earlier的在卡片里往Up滑看,有New进展Automatic滚回最底。
+ * Tapping进这件任务的「How it went」(通话收成Small球接着通);On it而且有画面时多一个「View screen」,点了画面出Now通话页Up。
  */
 @Composable
 private fun TaskCard(item: VoiceCallFeedItem.Task, hasScreen: Boolean, onOpen: () -> Unit, onWatch: () -> Unit) {
@@ -479,7 +479,7 @@ private fun TaskCard(item: VoiceCallFeedItem.Task, hasScreen: Boolean, onOpen: (
     }
 }
 
-/** 卡片里的步骤:超过 [VISIBLE_STEPS] 条时窗口只有最新几条那么高,里面能滑;新进展来了滚到最底。 */
+/** 卡片里的步骤:超过 [VISIBLE_STEPS] 条时窗口只有最New几条那么High,里面能滑;New进展来了滚到最底。 */
 @Composable
 private fun TaskSteps(item: VoiceCallFeedItem.Task) {
     val c = VexiaZovexTheme.colors
@@ -510,7 +510,7 @@ private fun TaskSteps(item: VoiceCallFeedItem.Task) {
                         }
                     }
                 }
-                // 步骤行可能是任务答复的开头,带 Markdown;一行小字里不排版,去掉符号、并成一行
+                // 步骤行可能是任务答复的开头,带 Markdown;一行Small字里不排版,去掉符号", "并成一行
                 val plain = remember(step) { MarkdownModel.toPlainText(step).replace(LINE_BREAKS, " ") }
                 Text(
                     plain, Modifier.padding(start = 10.dp), style = VexiaZovexType.Body,
@@ -539,8 +539,8 @@ private fun FailedCard(text: String, onRetry: () -> Unit) {
 }
 
 /**
- * 底部控制台:声波条(你说话是强调色,Vexia Zovex 说话是次级墨色,静音时平躺)、可展开的打字行,
- * 一排按钮:静音、打字、挂断(带计时)、免提。没接通前静音与打字不可用。
+ * 底部控制台:声波条(YouTalk是Accent color,Vexia Zovex Talk是次级墨色,Mute时平躺)", "可Expand的Type行,
+ * 一排按钮:Mute", "Type", "Hang up(带计时)", "Speaker。没接通前Mute与TypeUnavailable。
  */
 @Composable
 private fun CallDock(
@@ -593,7 +593,7 @@ private fun CallDock(
     }
 }
 
-/** 圆形开关按钮:平时淡底墨色图标,打开时反色(墨色底、底色图标)。 */
+/** 圆形开关按钮:平时淡底墨色图标,Open时反色(墨色底", "底色图标)。 */
 @Composable
 private fun RoundToggle(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -615,11 +615,11 @@ private fun RoundToggle(
     }
 }
 
-/** 打字行:打字与说话同路,发出去和说的一样进对话流。 */
+/** Type行:Type与Talk同路,Send去和Speak的一样进Conversations流。 */
 @Composable
 private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = VexiaZovexTheme.colors
-    var text by remember { mutableStateOf("") }
+    var text by remember { mutableStateOf(" ") }
     Row(
         modifier.fillMaxWidth().background(c.fill, VexiaZovexShapes.Composer).padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -636,7 +636,7 @@ private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
             Modifier.size(34.dp).clip(CircleShape).background(if (canSend) c.accent else Color.Transparent)
                 .clickable(enabled = canSend, onClickLabel = stringResource(R.string.chat_send)) {
                     onSend(text)
-                    text = ""
+                    text = " "
                 }
                 .testTag("voicecall-send"),
             contentAlignment = Alignment.Center,
@@ -646,7 +646,7 @@ private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** 声波条:一排竖条,中间高两边低,高度随 [level] 起伏;系统关动画时只随电平变,不自己摆。 */
+/** 声波条:一排竖条,Medium间High两边Low,High度随 [level] 起伏;系统关动画时只随电平变,不自己摆。 */
 @Composable
 private fun LevelBars(level: Float, color: Color, modifier: Modifier = Modifier) {
     val reduceMotion = VexiaZovexTheme.reduceMotion
@@ -695,14 +695,14 @@ private fun PillButton(label: String, modifier: Modifier = Modifier, onClick: ()
 }
 
 /**
- * 进通话前的门:没权限、权限被拒过、没配凭据、配置的协议不支持通话,各占一页;
- * 都在页内给按钮,不自动弹系统框。
+ * 进通话前的门:没Permissions", "Permissions被拒过", "没配Credentials", "Configuring的协议Not supported通话,各占一页;
+ * 都在页内给按钮,不Automatic弹系统框。
  */
 enum class VoiceCallGateStage { NeedPermission, PermissionDenied, NeedCredentials, UnsupportedProtocol, NeedListenSpeak }
 
 /**
- * 门禁页:和通话页同一个骨架(App 底色、同一顶栏),中间一颗安静的球 + 说明 + 主按钮。
- * [stage] 决定文案与主按钮:请求权限 / 去设置 / 去配置。
+ * 门禁页:和通话页同一个骨架(App 底色", "同一顶栏),Medium间一颗安静的球 + Speak明 + 主按钮。
+ * [stage] 决定文案与主按钮:请求Permissions / Set up / Set up。
  */
 @Composable
 fun VoiceCallGate(
@@ -771,7 +771,7 @@ fun VoiceCallGate(
     }
 }
 
-/** 任务卡上阶段那几个字。 */
+/** 任务卡Up阶段那几个字。 */
 private fun phaseText(phase: DeskTaskPhase): Int = when (phase) {
     DeskTaskPhase.Running, DeskTaskPhase.Queued -> R.string.voicecall_task_running
     DeskTaskPhase.NeedsYou -> R.string.voicecall_see_task_page
@@ -780,21 +780,21 @@ private fun phaseText(phase: DeskTaskPhase): Int = when (phase) {
     DeskTaskPhase.Cancelled -> R.string.voicecall_task_cancelled
 }
 
-/** 打开通话前就有的内容(和说到一半的话)画淡一点,和这通电话里说的分开。 */
+/** Open通话前就有的Content(和Speak到一半的话)画淡一点,和这通Phone里Speak的分开。 */
 private const val PARTIAL_ALPHA = 0.6f
 
-/** 任务卡上平时露出的步骤条数。 */
+/** 任务卡Up平时露出的步骤条数。 */
 private const val VISIBLE_STEPS = 2
 
-/** 还没量出最新几步多高时,步骤窗口先按这个高度。 */
+/** 还没量出最New几步多High时,步骤窗口先按这个High度。 */
 private val STEPS_WINDOW_FALLBACK = 64.dp
 
-/** 看着的那件任务没画面了(办完、屏释放),面板停在最后一帧这么久再收起。 */
+/** 看着的那件任务没画面了(办完", "屏释放),面板停在Last一帧这么久再Collapse。 */
 private const val SCREEN_LINGER_MS = 2_000L
 
 /**
- * 通话页上方的虚拟屏面板:用户在任务卡上点了「看画面」才出现,只看不点;
- * 标题是那件任务,× 关掉。那件任务没画面了,停在最后一帧 [SCREEN_LINGER_MS] 后自己收起。
+ * 通话页Up方的Virtual display面板:User在任务卡Up点了「View screen」才出现,只看不点;
+ * Title是那件任务,× 关掉。那件任务没画面了,停在Last一帧 [SCREEN_LINGER_MS] 后自己Collapse。
  */
 @Composable
 private fun WatchedScreen(call: VoiceCallHolder, items: List<VoiceCallFeedItem>, screens: Set<String>) {
@@ -847,5 +847,5 @@ private fun WatchedScreen(call: VoiceCallHolder, items: List<VoiceCallFeedItem>,
     }
 }
 
-/** 通话页上虚拟屏面板里画面的高度。 */
+/** 通话页UpVirtual display面板里画面的High度。 */
 private val SCREEN_PANEL_HEIGHT = 260.dp

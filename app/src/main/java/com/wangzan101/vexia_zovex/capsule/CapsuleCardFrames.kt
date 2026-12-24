@@ -74,7 +74,7 @@ import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexIcons
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexShapes
 import com.wangzan101.vexia_zovex.ui.theme.VexiaZovexTheme
 
-/** 卡片的底:[fixed] 时就是 [height] 高(对话卡片),否则按内容高、最多 [height](任务卡片)。 */
+/** 卡片的底:[fixed] 时就是 [height] High(Conversations卡片),否则按ContentHigh", "最多 [height](任务卡片)。 */
 @Composable
 internal fun CardFrame(height: Dp, fixed: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val c = VexiaZovexTheme.colors
@@ -85,7 +85,7 @@ internal fun CardFrame(height: Dp, fixed: Boolean = true, content: @Composable C
     )
 }
 
-/** 标题栏(按着它能拖卡片,见 [CapsuleCard] 的 onHandle):左边 Vexia Zovex 图标,中间标题和状态,右边收起。 */
+/** Title栏(按着它能拖卡片,见 [CapsuleCard] 的 onHandle):Left边 Vexia Zovex 图标,Medium间Title和Status,Right边Collapse。 */
 @Composable
 internal fun Header(title: String, sub: String, actions: CardActions, handle: Modifier) {
     val c = VexiaZovexTheme.colors
@@ -99,10 +99,10 @@ internal fun Header(title: String, sub: String, actions: CardActions, handle: Mo
     }
 }
 
-/** 标题栏里当标题用的那几个字:去掉引用、网页说明这些,超长时截到 [TITLE_MAX] 个单元,不把一个字符切成两半。 */
+/** Title栏里当Title用的那几个字:Remove quote", "WebSpeak明这些,超长时截到 [TITLE_MAX] 个单元,不把一个字符切成两半。 */
 internal fun cardTitle(raw: String?): String = ScreenCopy.plain(raw.orEmpty()).let { if (it.length > TITLE_MAX) it.takeWhole(TITLE_MAX) + "…" else it }
 
-/** 空闲卡片的标题栏:「接着「…」聊 · 新对话」或「新对话 · 接着上次聊」;没有任何对话时只有「新对话」。 */
+/** 空闲卡片的Title栏:「接着「…」聊 · New chat」or「New chat · Continue last chat」;None任何Conversations时只有「New chat」。 */
 @Composable
 internal fun IdleHeader(card: CardView.Chat, actions: CardActions, handle: Modifier) {
     val c = VexiaZovexTheme.colors
@@ -135,9 +135,9 @@ private fun IconButton(icon: ImageVector, label: String, onClick: () -> Unit) {
 }
 
 /**
- * 常用任务的小列表(扇形里点了「常用任务」):替掉卡片内容,按内容高、最高 [height],放不下时列表自己滚。
- * 每行是任务标题,右边写点了会怎样(「直接发」或「先填再发」,见 [CapsuleLauncher.savedAction]),点一行交给 [onPick];
- * 一条都没有时说一句,给一个去 Vexia Zovex 里添加的入口([onManage])。读屏下每行是一个按钮,读标题和右边那句。
+ * Saved tasks的Small列表(扇形里点了「Saved tasks」):替掉卡片Content,按ContentHigh", "Maximum [height],放不Down时列表自己滚。
+ * 每行是任务Title,Right边写点了会怎样(「Send now」or「Fill in first」,见 [CapsuleLauncher.savedAction]),点一行交给 [onPick];
+ * 一条都None时Speak一句,给一个去 Vexia Zovex 里Add的入口([onManage])。Reading the screenDown每行是一个按钮,读Title和Right边那句。
  */
 @Composable
 internal fun SavedCard(
@@ -175,9 +175,9 @@ internal fun SavedCard(
 }
 
 /**
- * 填一条常用任务的空(列表里点了「先填再发」那行,或换进固定四格的那条):和 [SavedCard] 一样替掉卡片内容。
- * 每个待填项一个带名字的输入框,规则和对话页的填写框一样([SavedFill]):每项都填了发送键才能点,发出的是填好的提示词。
- * [focusable] 是卡片窗口此刻能拿焦点(见 [CapsuleController.openInput]):能拿时第一个框拿到焦点、键盘弹出;
+ * 填一条Saved tasks的空(列表里点了「Fill in first」那行,orUse进固定四格的那条):和 [SavedCard] 一样替掉卡片Content。
+ * 每个待填项一个带Name的Input框,规则和Conversations页的填写框一样([SavedFill]):每项都填了Send键才能点,Send的是填OKNotes词。
+ * [focusable] 是卡片窗口此刻能拿焦点(见 [CapsuleController.openInput]):能拿时第一个框拿到焦点", "键盘弹出;
  * 某个框拿到焦点时 [onFocus] 让窗口能拿焦点。
  */
 @Composable
@@ -224,7 +224,7 @@ internal fun FillCard(
     }
 }
 
-/** 任务卡片:此刻在操作 App 或网页的那件事;按内容高,中间那段取左边小画面和右边文字里高的那个(步骤最多和小画面一样高)。 */
+/** 任务卡片:此刻在Use apps orWeb的那件事;按ContentHigh,Medium间那段取Left边Small画面和Right边Text里High的那个(步骤最多和Small画面一样High)。 */
 @Composable
 internal fun Detail(
     card: CardView.Detail, preview: Bitmap?, actions: CardActions, elapsed: @Composable (Long?) -> String?,
@@ -236,22 +236,22 @@ internal fun Detail(
     CardFrame(height, fixed = false) {
         Header(ScreenCopy.plain(r.run.goal).ifBlank { "Vexia Zovex" }, sub, actions, handle)
         val screen = preview?.takeIf { CapsuleCards.showsScreen(card.content) }
-        // 步骤那段的高度上限 = 小画面的高;还没有画面时按主屏的宽高比算同样的高,画面来了不跳
+        // 步骤那段的High度Up限 = Small画面的High;None yet画面时按主屏的宽High比算同样的High,画面来了不跳
         val config = LocalConfiguration.current
         val stepsMax = ScreenWidth / (screen?.let(::ratio) ?: ratio(config.screenWidthDp, config.screenHeightDp))
         Row(Modifier.padding(top = 10.dp).weight(1f, fill = false).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (screen != null) MiniScreen(screen) { actions.zoom(true) }
             Column(Modifier.weight(1f)) {
                 val content = card.content
-                // 干活中的步骤单独排(自己滚、最多和小画面一样高),没有要你点的按钮
+                // 干活Medium的步骤单独排(自己滚", "最多和Small画面一样High),None要You点的按钮
                 if (content is CardContent.Working) Steps(content.steps, stepsMax) else {
-                    // 文字放不下就在这一段里滚;要你点的按钮放在下面,不跟着滚走
+                    // Text放不Down就在这一段里滚;要You点的按钮放在Down面,不跟着滚走
                     Column(
                         Modifier.testTag("capsule-scroll").weight(1f, fill = false).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         when (content) {
-                            // 干活中在上面单独排
+                            // 干活Medium在Up面单独排
                             is CardContent.Working -> Unit
                             is CardContent.Takeover -> {
                                 Text(content.need, style = Strong, color = c.warn)
@@ -265,7 +265,7 @@ internal fun Detail(
                             }
                             is CardContent.Question -> Text(content.prompt, style = Body, color = c.ink)
                             is CardContent.Held -> Text(content.why, style = Body, color = c.ink2)
-                            // 结束了的是对话卡片,不在这里
+                            // Until了的是Conversations卡片,不在这里
                             is CardContent.Result -> Unit
                         }
                     }
@@ -280,8 +280,8 @@ internal fun Detail(
 }
 
 /**
- * 留在后台运行的那一页的卡片:标题「后台网页 · 还剩 1 小时 52 分」,实时画面(它那块显示的最新一帧,点一下放大),
- * 站点和来自哪个对话,下面「打开对话」「关闭网页」。按内容高。剩下的时间每分钟走一次。
+ * 留在Background运行的那一页的卡片:Title「Background page · 还剩 1 Small时 52 分」,Live view(它那块Show的最New一帧,Tapping放Large),
+ * 站点和From哪个Conversations,Down面「Open chat」「Close page」。按ContentHigh。剩Down的Time每分钟走一次。
  */
 @Composable
 internal fun KeptCard(card: CardView.Kept, preview: Bitmap?, actions: CardActions, height: Dp, handle: Modifier) {
@@ -316,7 +316,7 @@ internal fun KeptCard(card: CardView.Kept, preview: Bitmap?, actions: CardAction
         }
         Row(Modifier.padding(top = 12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f).testTag("kept-open")) { Action(tr(R.string.kept_open_chat), ButtonKind.Tonal) { actions.openVexiaZovex(p.conversationId) } }
-            // 关闭是红字的淡红按钮,和别的按钮分开
+            // Turn off是红字的淡红按钮,和别的按钮分开
             Box(
                 Modifier.weight(1f).height(40.dp).testTag("kept-close").clip(VexiaZovexShapes.Pill).background(c.badSoft)
                     .clickable(role = Role.Button, onClick = actions::closeKeptPage),
@@ -328,7 +328,7 @@ internal fun KeptCard(card: CardView.Kept, preview: Bitmap?, actions: CardAction
 
 private const val KEPT_TICK_MS = 30_000L
 
-/** 要你点的按钮(接管、同意、选项、继续),固定在卡片中间那段的下面,不跟着滚。 */
+/** 要You点的按钮(接管", "Approve", "选项", "Resume),固定在卡片Medium间那段的Down面,不跟着滚。 */
 @Composable
 internal fun Pinned(content: CardContent?, key: String, actions: CardActions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

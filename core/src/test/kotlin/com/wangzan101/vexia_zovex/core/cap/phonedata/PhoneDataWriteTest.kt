@@ -10,7 +10,7 @@ import kotlinx.serialization.json.*
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** 改系统设置时,工具说明里写的命名空间(type)要能交到 App 侧。 */
+/** Change系统Settings时,ToolsSpeak明里写的命名空间(type)要能交到 App 侧。 */
 class PhoneDataWriteTest {
     private val written = mutableListOf<Pair<String, JsonObject>>()
     private val port = object : PhoneDataPort {

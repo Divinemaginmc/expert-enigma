@@ -14,45 +14,45 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * 把一个滚轮转到一个值,在一次调用里做完。按控件能做什么依次试(能做就做,做不到退到下一种):
- * 1. 滚轮里有输入框(原版的数字滚轮有):直接把值写进去,让它失去焦点确认,读回来;
- * 2. 滚轮能无障碍「往前/往后滚」(原版的数字滚轮一下一格):读出当前值,按 [WheelSteps] 定方向和下数,一批一批滚,每批读回;
- * 3. 都不行(App 自己画的滚轮):读这一列看得到的几项(无障碍读不到就认屏上的字)估一格多高和当前值,在这一列上慢慢拖
- *    (不甩,免得转过头),读回来再校正;拖了值不动就拖远一点、换快一点再试,还不动报 not_moving 交回模型。
+ * 把一个滚轮转到一个Value,在一次Calls里做完。按控件What it can do依次试(能做就做,做不到退到Down一种):
+ * 1. 滚轮里有Input框(原版的数字滚轮有):直接把Value写进去,让它失去焦点确认,读回来;
+ * 2. 滚轮能None障碍「往前/往后滚」(原版的数字滚轮一Down一格):读出CurrentValue,按 [WheelSteps] 定方向和Down数,一批一批滚,每批读回;
+ * 3. 都不行(App 自己画的滚轮):读这一列看得到的几项(None障碍读不到就认屏Up的字)估一格多High和CurrentValue,在这一列Up慢慢拖
+ *    (不甩,免得转过头),读回来再校正;拖了Value不动就拖远一点", "UseFast一点再试,还不动报 not_moving 交回Model。
  *
- * 给的编号可以是滚轮,也可以是它显示的某一项(常是选中的那一项):这时滚轮是和这一项横向对齐的那一列,
- * 同一块里并排的别的滚轮(时旁边的分)不读、不拖。
- * 读值、拖动、等界面安静都由 [AndroidScreen] 注入,这里只管步骤。
+ * 给的编号可以是滚轮,也可以是它Show的某一项(常是选Medium的那一项):这时滚轮是和这一项横向对齐的那一列,
+ * 同一块里并排的别的滚轮(时旁边的分)不读", "不拖。
+ * 读Value", "拖动", "等界面安静都由 [AndroidScreen] 注入,这里只管步骤。
  */
 internal class WheelDriver(
     private val width: Int,
     private val height: Int,
     /** 等到界面连续安静 quietMs,最多等 capMs。 */
     private val quiet: suspend (quietMs: Long, capMs: Long) -> Unit,
-    /** 一根手指沿这几点拖(像素):[slow] 为 true 时慢拖、松手前停住不甩;false 时像人快快划一下。 */
+    /** 一根手指沿这几点拖(像素):[slow] 为 true 时慢拖", "松手前停住不甩;false 时Human-likeFastFast划一Down。 */
     private val drag: suspend (points: List<Pair<Int, Int>>, slow: Boolean) -> Boolean,
-    /** 认屏上的字(0–999 的坐标);没有为 null。 */
+    /** 认屏Up的字(0–999 的坐标);None为 null。 */
     private val ocr: suspend () -> List<VisibleTextLine>?,
-    /** 这块屏上弹着输入法。 */
+    /** 这块屏Up弹着Input法。 */
     private val imeShown: () -> Boolean,
-    /** 按一下返回(收起输入法)。 */
+    /** 按一DownBack(CollapseInput法)。 */
     private val back: () -> Boolean,
 ) {
     private var attempts = 0
 
-    /** 一次读值:选中的那一项 [current](读不出为 null)和这一列看得到的几项(从上到下),[selected] 是选中项的下标。 */
+    /** 一次读Value:选Medium的那一项 [current](读不出为 null)和这一列看得到的几项(从Up到Down),[selected] 是选Medium项的Down标。 */
     private class Reading(val current: String?, val items: List<WheelMath.Item>, val selected: Int) {
         val texts get() = items.map { it.text }
     }
 
     /**
-     * 要转的那一列:从 [root] 往下读,只认横向落在 [left]..[right] 里的项;[mid] 是选中那一格的中线;
-     * [rowHeight] 是一格多高估不出来时的退路(给的是一项时就是它自己的高度)。
+     * 要转的那一列:从 [root] 往Down读,只认横向落在 [left]..[right] 里的项;[mid] 是选Medium那一格的Medium线;
+     * [rowHeight] 是一格多High估不出来时的退路(给的是一项时就是它自己的High度)。
      */
     private class Column(
         val root: AccessibilityNodeInfo, val box: Rect, private val left0: Int, private val right0: Int, private val mid0: Int, val rowHeight: Int,
     ) {
-        // 页面会整块挪动(弹出输入法把内容顶上去):量的时候记下 root 的位置,之后跟着它走
+        // 页面会整块挪动(弹出Input法把Content顶Up去):量的时候Remember root 的Location,之后跟着它走
         private val x0 = box.left
         private val y0 = box.top
         val left get() = left0 + box.left - x0
@@ -73,7 +73,7 @@ internal class WheelDriver(
         }
         if (WheelMath.matches(from, value)) return outcome(true, from, from, "none")
 
-        // 1. 直接输入
+        // 1. 直接Input
         editableOf(wheel ?: start)?.let { field ->
             val before = now
             if (typeInto(field, value, needFocus = wheel != null && canStep(wheel))) {
@@ -81,14 +81,14 @@ internal class WheelDriver(
                 if (WheelMath.adopted(before.texts, before.selected, now.texts, now.selected)) {
                     if (WheelMath.matches(now.current, value)) return outcome(true, now.current, from, "text")
                 } else {
-                    // 字进了输入框,滚轮却没采用:把原来的字放回去,免得下面读到的是假的
+                    // 字进了Input框,滚轮却没采用:把原来的字放回去,免得Down面读到的是假的
                     from?.let { write(field, it) }
                     now = settled(col)
                 }
             }
         }
 
-        // 2. 无障碍滚动
+        // 2. None障碍Scroll
         if (wheel != null && canStep(wheel)) {
             val steps = WheelSteps(value, cap = MAX_STEPS)
             var stopped: String? = null
@@ -113,7 +113,7 @@ internal class WheelDriver(
                         quiet(STEP_QUIET_MS, STEP_CAP_MS)
                         wheel.refresh()
                         now = settled(col)
-                        // 一下都没滚动:这一边到头了(或这一边不让滚)
+                        // 一Down都没Scroll:这一边到头了(or这一边不让滚)
                         if (done == 0 && !WheelMath.matches(now.current, value)) { stopped = "at_end"; break@loop }
                     }
                 }
@@ -133,7 +133,7 @@ internal class WheelDriver(
         while (true) {
             when (val s = plan.next(now.texts, now.selected, now.items.map { it.centerY }, dragged)) {
                 WheelDrags.Step.Done -> {
-                    // 停稳了再核对一次(松手后滚轮还会吸附到最近的一格)
+                    // 停稳了再核对一次(松手后滚轮还会吸附到Recent的一格)
                     now = settled(col)
                     if (WheelMath.matches(now.current, value)) return outcome(true, now.current, from, "drag")
                     if (++rechecks > MAX_RECHECKS) return outcome(false, now.current, from, "drag", "not_reached")
@@ -149,8 +149,8 @@ internal class WheelDriver(
     }
 
     /**
-     * 在这一列上拖过 [steps] 格(正数手指往上 = 前进),每格 [itemHeight]、再乘 [boost];返回手指实际走过的像素(往上为正),
-     * 拖不出去为 null。手指落在这一列的横向正中,往上拖从这一列靠下的地方起、往下拖从靠上的地方起,可以拖出这一列(手指没抬起,
+     * 在这一列Up拖过 [steps] 格(正数手指往Up = Forward),每格 [itemHeight]", "再乘 [boost];Back手指实际走过的像素(往Up为正),
+     * 拖不出去为 null。手指落在这一列的横向正Medium,往Up拖从这一列靠Down的地方起", "往Down拖从靠Up的地方起,可以拖出这一列(手指没抬起,
      * 滚轮照样跟着走),只夹在屏内。
      */
     private suspend fun dragSteps(col: Column, r: Reading, steps: Int, itemHeight: Int, boost: Double, slow: Boolean): Int? {
@@ -173,10 +173,10 @@ internal class WheelDriver(
         return dragged
     }
 
-    /** 往滚轮里的输入框写值并确认(失去焦点时原版滚轮按写进去的值定下来);因此弹出的输入法收起来。 */
+    /** 往滚轮里的Input框写Value并确认(失去焦点时原版滚轮按写进去的Value定Down来);因此弹出的Input法Collapse来。 */
     private suspend fun typeInto(field: AccessibilityNodeInfo, value: String, needFocus: Boolean): Boolean {
         val imeBefore = imeShown()
-        // 滚轮靠输入框失去焦点来采用写进去的字:拿不到焦点的写了也不算数,还会留下一个假的值。能一格一格滚的就不写,直接滚
+        // 滚轮靠Input框失去焦点来采用写进去的字:拿不到焦点的写了也不算数,还会留Next match假的Value。能一格一格滚的就不写,直接滚
         val focused = field.performAction(AccessibilityNodeInfo.ACTION_FOCUS) || (field.refresh() && field.isFocused)
         if (!focused && needFocus) return false
         val set = write(field, value)
@@ -198,7 +198,7 @@ internal class WheelDriver(
     // ---------- 读 ----------
 
     /**
-     * [n] 停下来以后的位置:页面刚打开、弹窗正在升起时它还在动,这时量的中线会差出半格多,把旁边一格当成选中的。
+     * [n] Stop来以后的Location:页面刚Open", "弹窗正在升起时它还在动,这时量的Medium线会差出半格多,把旁边一格当成选Medium的。
      * 隔 [STILL_MS] 量一次,连着两次没动才算停;一直在动也只等 [MAX_STILL_READS] 次。
      */
     private suspend fun settledBox(n: AccessibilityNodeInfo): Rect {
@@ -216,8 +216,8 @@ internal class WheelDriver(
     }
 
     /**
-     * 停稳后的读数:滚动、拖动之后滚轮还会转一会儿、吸附到最近的一格(原版数字滚轮一格的动画约 0.3 秒),
-     * 也不一定发无障碍事件。隔 [SETTLE_MS] 连读两次值相同才算停稳,至多读 [MAX_SETTLE_READS] 次。
+     * 停稳后的读数:Scroll", "拖动之后滚轮还会转一会儿", "吸附到Recent的一格(原版数字滚轮一格的动画约 0.3 秒),
+     * 也不一定发None障碍事件。隔 [SETTLE_MS] 连读两次Value相同才算停稳,至多读 [MAX_SETTLE_READS] 次。
      */
     private suspend fun settled(col: Column): Reading {
         var last = read(col)
@@ -240,8 +240,8 @@ internal class WheelDriver(
             val items = if (anchor >= 0) WheelMath.column(found, anchor) else found
             val i = WheelMath.selectedIndex(items, col.mid, WheelMath.itemHeight(items.map { it.centerY }) ?: h)
             if (i >= 0) return Reading(items[i].text, items, i)
-            // 没有哪一项盖住中线:可能是中间那一格没报出来(只报了上下两格),按上下紧挨着的两项推出中间那一格;
-            // 推不出时退回离中线最近的那一项
+            // None哪一项盖住Medium线:可能是Medium间那一格没报出来(只报了UpDown两格),按UpDown紧挨着的两项推出Medium间那一格;
+            // 推不出时退回离Medium线Recent的那一项
             val below = items.indexOfFirst { it.centerY > col.mid }
             val mid = (if (below > 0) WheelMath.between(items[below - 1].text, items[below].text) else null) ?: run {
                 val j = WheelMath.selected(items.map { it.centerY }, col.mid, WheelMath.itemHeight(items.map { it.centerY }) ?: h)
@@ -263,7 +263,7 @@ internal class WheelDriver(
         return Reading(lines.getOrNull(i)?.text, lines, i)
     }
 
-    /** 这一列里看得到、带字的几项(往下找几层),从上到下;同一项不重复。 */
+    /** 这一列里看得到", "带字的几项(往Down找几层),从Up到Down;同一项不重复。 */
     private fun treeItems(col: Column): List<WheelMath.Item> {
         val out = mutableListOf<WheelMath.Item>()
         val r = Rect()
@@ -285,13 +285,13 @@ internal class WheelDriver(
         return out.sortedBy { it.centerY }
     }
 
-    /** 一项的名字;系统单独报的状态(stateDescription,如「已选中」)若被拼进了名字,先拿掉。太长的不算一项。 */
+    /** 一项的Name;系统单独报的Status(stateDescription,如「已选Medium」)若被拼进了Name,先拿掉。太长的不算一项。 */
     private fun itemLabel(n: AccessibilityNodeInfo): String? {
         var label = ScreenReader.ownLabel(n) ?: return null
-        // stateDescription 是安卓 11 起才有的;更早的系统没有单独报的状态。
+        // stateDescription 是安卓 11 起才有的;Earlier的系统None单独报的Status。
         val state = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) n.stateDescription?.toString()?.trim() else null
         if (!state.isNullOrEmpty() && label != state && label.contains(state)) {
-            label = label.replace(state, "").trim { it.isWhitespace() || !it.isLetterOrDigit() }.ifEmpty { label }
+            label = label.replace(state, " ").trim { it.isWhitespace() || !it.isLetterOrDigit() }.ifEmpty { label }
         }
         return label.takeIf { it.length <= MAX_ITEM_CHARS }
     }
@@ -299,8 +299,8 @@ internal class WheelDriver(
     // ---------- 认滚轮 ----------
 
     /**
-     * 能无障碍滚的滚轮:给的节点自己、往上几层里能滚的那个(给的是滚轮里的一项时),或往下找到的;
-     * 往上找到的要横向罩着给的那一项的正中(整页的滚动区罩着几个并排的滚轮,不能拿来滚)。没有为 null。
+     * 能None障碍滚的滚轮:给的节点自己", "往Up几层里能滚的那个(给的是滚轮里的一项时),or往Down找到的;
+     * 往Up找到的要横向罩着给的那一项的正Medium(整页的Scroll区罩着几个并排的滚轮,不能拿来滚)。None为 null。
      */
     private fun scrollableWheel(start: AccessibilityNodeInfo, startBox: Rect): AccessibilityNodeInfo? {
         if (scrollable(start)) return start
@@ -312,13 +312,13 @@ internal class WheelDriver(
     }
 
     /**
-     * 要读的那一列。给的是滚轮(能滚的)或里面装着几项:就是它。给的是一项(自己画的滚轮常这样):
-     * 往上找最近的、里面和它横向对齐的项不少于三项的那一层,只认横向和它对齐的项,所以旁边的滚轮不算进来。
+     * 要读的那一列。给的是滚轮(能滚的)or里面装着几项:就是它。给的是一项(自己画的滚轮常这样):
+     * 往Up找Recent的", "里面和它横向对齐的项不少于三项的那一层,只认横向和它对齐的项,所以旁边的滚轮不算进来。
      */
     private fun columnOf(start: AccessibilityNodeInfo, startBox: Rect, wheel: AccessibilityNodeInfo?): Column {
         val ownHeight = startBox.height().coerceAtLeast(1)
         if (wheel != null && wheel != start && Rect().also(wheel::getBoundsInScreen).let { it.width() <= startBox.width() * 2 }) {
-            // 给的是滚轮里的一项、滚轮就这一列宽:读整个滚轮
+            // 给的是滚轮里的一项", "滚轮就这一列宽:读整个滚轮
             val box = Rect().also(wheel::getBoundsInScreen)
             return Column(wheel, box, box.left, box.right, startBox.centerY(), ownHeight)
         }
@@ -343,7 +343,7 @@ internal class WheelDriver(
         it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD || it.id == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
     }
 
-    /** 滚轮自己或里面一层的输入框(原版数字滚轮中间那一格就是)。 */
+    /** 滚轮自己or里面一层的Input框(原版数字滚轮Medium间那一格就是)。 */
     private fun editableOf(wheel: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         if (wheel.isEditable) return wheel
         for (i in 0 until wheel.childCount) {
@@ -361,24 +361,24 @@ internal class WheelDriver(
     private companion object {
         const val MAX_STEPS = 80
         const val MAX_UP = 5
-        /** 往下找能滚的滚轮最多看这么多个节点。 */
+        /** 往Down找能滚的滚轮最多看这么多个节点。 */
         const val MAX_WHEEL_SEARCH = 60
         const val MAX_DOWN = 4
-        /** 一项的名字常带着状态词(「已选中，21」「Selected, 21」),放宽一些。 */
+        /** 一项的Name常带着Status词(「已选Medium，21」「Selected, 21」),放宽一些。 */
         const val MAX_ITEM_CHARS = 24
-        /** 一格多高估不出来时按一屏五行算。 */
+        /** 一格多High估不出来时按一屏五行算。 */
         const val ASSUMED_ROWS = 5
-        /** 一次拖至少能拖这么多格(列表只读到一两项时也拖得开)、至少这么多像素(拖得太短会被当成点按)。 */
+        /** 一次拖至少能拖这么多格(列表Read only到一两项时也拖得开)", "至少这么多像素(拖得太短会被当成点按)。 */
         const val MIN_DRAG_ROWS = 3
         const val MIN_DRAG_PX = 48
-        /** 判停稳:隔这么久连读两次值相同;至多读几次;读到目标后停稳了却不对,至多再接着转几次。 */
+        /** 判停稳:隔这么久连读两次Value相同;至多读几次;读到目标后停稳了却不对,至多再接着转几次。 */
         const val SETTLE_MS = 350L
         const val MAX_SETTLE_READS = 5
-        /** 等控件停下来:隔这么久量一次,至多量几次(约 1 秒)。 */
+        /** 等控件Stop来:隔这么久量一次,至多量几次(约 1 秒)。 */
         const val STILL_MS = 60L
         const val MAX_STILL_READS = 16
         const val MAX_RECHECKS = 2
-        /** 连着滚几下时每下隔多久:挨得太近,后一下会顶掉前一下(荣耀 Android 14 上 20 毫秒往回滚 5 下只走 1 格,50 毫秒不丢)。 */
+        /** 连着滚几Down时每Down隔多久:挨得太近,后一Down会顶掉前一Down(荣耀 Android 14 Up 20 毫秒往回滚 5 Down只走 1 格,50 毫秒不丢)。 */
         const val STEP_GAP_MS = 60L
         const val STEP_QUIET_MS = 150L
         const val STEP_CAP_MS = 700L

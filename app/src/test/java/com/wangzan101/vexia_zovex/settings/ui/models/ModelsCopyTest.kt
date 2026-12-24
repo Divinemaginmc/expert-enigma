@@ -1,7 +1,7 @@
 package com.wangzan101.vexia_zovex.settings.ui.models
 
 import org.junit.Rule
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import com.wangzan101.vexia_zovex.core.model.Capabilities
 import com.wangzan101.vexia_zovex.core.model.GroupMember
 import com.wangzan101.vexia_zovex.core.model.ListedModel
@@ -17,9 +17,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 模型页的文字:用途卡、服务商一行、删除提示,以及列表排序。 */
+/** Model页的Text:Roles卡", "Providers一行", "DeleteNotes,以及列表排序。 */
 class ModelsCopyTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
 
     private val caps = Capabilities(toolCalls = true, vision = false, contextTokens = 64_000, reasoning = false)
     private val ds = Provider("p1", "DeepSeek", ProviderConfig.Kind.OpenAiCompat, "https://api.deepseek.com",
@@ -38,7 +38,7 @@ class ModelsCopyTest {
         assertEquals(listOf("deepseek-reasoner", "deepseek-chat", "deepseek-coder"), u.sortedOptions(ds).map { it.id })
         assertEquals(listOf(ModelRole.Main, ModelRole.Vision, ModelRole.Light), u.rolesOf(ds.id, "deepseek-reasoner"))
         assertTrue(u.picked(ModelRole.Main, ds.id, "deepseek-reasoner"))
-        assertFalse("用主模型不算明确选了它", u.picked(ModelRole.Vision, ds.id, "deepseek-reasoner"))
+        assertFalse("Use main model不算明确选了它", u.picked(ModelRole.Vision, ds.id, "deepseek-reasoner"))
     }
 
     @Test fun pickerFixedChoicesPerRole() {
@@ -48,7 +48,7 @@ class ModelsCopyTest {
     }
 
     @Test fun visionSwitchOnlyInfersVisionForASingleModel() {
-        val group = ModelGroup("g", "看图组", members = listOf(GroupMember(main.id, 0), GroupMember(vl.id, 1)))
+        val group = ModelGroup("g", "View image组", members = listOf(GroupMember(main.id, 0), GroupMember(vl.id, 1)))
         val configs = listOf(main, vl.copy(capabilities = caps.copy(vision = true)))
         val grouped = ui(RoleChoices(vision = RoleChoice.Group(group.id)), configs = configs, groups = listOf(group))
         val followingGroup = grouped.copy(roles = RoleChoices(mainGroup = group.id, vision = RoleChoice.SameAsMain))
@@ -63,7 +63,7 @@ class ModelsCopyTest {
         val u = ui(RoleChoices(mainGroup = "g"), groups = listOf(g))
         val line = ModelsCopy.roleLine(u, ModelRole.Main)
         assertEquals("主力组", line.title)
-        assertEquals("2 个模型", line.subtitle)
+        assertEquals("2 个Model", line.subtitle)
     }
 
     @Test fun providerNameAddsNicknameThroughOneFormat() {

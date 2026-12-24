@@ -10,7 +10,7 @@ import com.wangzan101.vexia_zovex.core.run.Delivery
 import com.wangzan101.vexia_zovex.core.run.DeliveryState
 import com.wangzan101.vexia_zovex.core.run.Outbox
 import com.wangzan101.vexia_zovex.core.run.SendOutcome
-import com.wangzan101.vexia_zovex.i18n.ChineseTexts
+import com.wangzan101.vexia_zovex.i18n.EnglishTexts
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -18,9 +18,9 @@ import org.junit.Rule
 import org.junit.Test
 
 class ResultDeliveryTest {
-    @get:Rule val texts = ChineseTexts()
+    @get:Rule val texts = EnglishTexts()
     private val peer = ChannelPeer("wechat", "owner", "thread")
-    private val result = Delivery.Result("result:run", "thread", "完成")
+    private val result = Delivery.Result("result:run", "thread", "Done")
     private fun file(name: String, id: Int) = SharedFile(name, 12L, "Download/Vexia Zovex/$name", "content://downloads/$id", "a".repeat(64))
 
     private class RecordingChannel(override val supportsImages: Boolean = true, val outcome: (Delivery) -> SendOutcome = { SendOutcome.Delivered }) : Channel {
@@ -46,13 +46,13 @@ class ResultDeliveryTest {
     @Test fun scheduledFailureStreakIsSavedBeforeSending() = runTest {
         val outbox = Outbox()
         val channel = RecordingChannel()
-        val failure = TaskState.Failed("没有打开网页", FailKind.Environment)
+        val failure = TaskState.Failed("NoneOpen web page", FailKind.Environment)
         val result = TaskService.resultDelivery("result:plan", peer.threadId, failure, failureStreak = 3)
 
         ResultDelivery.prepare(outbox, channel, peer, result, emptyList())
         val saved = outbox.records().single { it.state == DeliveryState.Pending }.delivery as Delivery.Result
-        assertEquals("定时任务已连续失败 3 次", saved.title)
-        assertEquals("没有打开网页\n可以在定时任务页暂停或修改这个计划。", saved.text)
+        assertEquals("Scheduled task已连续Error 3 次", saved.title)
+        assertEquals("NoneOpen web page\nYou can pause or change this plan on the Scheduled tasks page.", saved.text)
         assertEquals(DeliveryState.Delivered, ResultDelivery.send(outbox, channel, peer, result))
         assertEquals(listOf(saved), channel.sent)
     }
@@ -79,7 +79,7 @@ class ResultDeliveryTest {
         assertEquals(listOf(result.id, "result:run:image:0", "failed:result:run"), channel.sent.map { it.id })
     }
 
-    // 文字已经送达、只有图片没发出时,说清文字已到了、几张图没发出,不说整份结果「送达失败」
+    // Text已经送达", "只有Images没Send时,Speak清Text已到了", "几张图没Send,不Speak整份结果「送达Error」
     @Test fun deliveredTextWithFailedImagesSaysTheTextArrived() = runTest {
         val outbox = Outbox()
         val channel = RecordingChannel { if (it is Delivery.Image) SendOutcome.Failed else SendOutcome.Delivered }
@@ -88,15 +88,15 @@ class ResultDeliveryTest {
 
         val notice = channel.sent.last() as Delivery.Notice
         assertEquals("failed:result:run", notice.id)
-        assertEquals("上次任务的文字结果已送达，但有 2 张图片没能发出；请在对话里查看", notice.text)
+        assertEquals("Up次任务的Text结果已送达，但有 2 张Images没能Send；请在Conversations里View", notice.text)
 
-        // 再发一次不会再补一条提示
+        // 再发一次不会再补一条Notes
         val sent = channel.sent.toList()
         ResultDelivery.send(outbox, channel, peer, result)
         assertEquals(sent, channel.sent)
     }
 
-    // 文字本身没发出去时,维持「结果通知送达失败」
+    // Text本身没Send去时,维持「结果Notifications送达Error」
     @Test fun failedTextKeepsTheDeliveryFailureNotice() = runTest {
         val outbox = Outbox()
         val channel = RecordingChannel { if (it is Delivery.Result) SendOutcome.Failed else SendOutcome.Delivered }
@@ -105,7 +105,7 @@ class ResultDeliveryTest {
 
         val notice = channel.sent.last() as Delivery.Notice
         assertEquals("failed:result:run", notice.id)
-        assertEquals("上次任务已完成，但结果通知送达失败；请在对话里查看", notice.text)
+        assertEquals("The last task finished, but its result notification failed. Check the chat.", notice.text)
     }
 
     @Test fun textOnlyChannelsDoNotReceiveImageDeliveries() = runTest {

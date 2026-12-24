@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.coroutines.resume
 
-/** 真机测试:标签还留着、界面上没有地方关它的声音时,让页面里的媒体停下来(离开浏览器页用)。 */
+/** 真机Test:标签还留着", "界面UpNone地方关它的Sound时,让页面里的媒体Stop来(LeaveBrowser页用)。 */
 @RunWith(AndroidJUnit4::class)
 class WebTabPauseMediaTest {
     private val instr = InstrumentationRegistry.getInstrumentation()
@@ -39,7 +39,7 @@ class WebTabPauseMediaTest {
             val assets = WebViewAssetLoader.AssetsPathHandler(instr.context)
             tab = WebTab(ctx, "t1", "task-1", listOf(WebViewAssetLoader.Builder().addPathHandler("/assets/", assets).build()))
             host.attach(tab)
-            // 脚本里调 play() 不带用户手势;测试里放开这条限制
+            // Script里调 play() Don’t sendUser手势;Test里放开这条限制
             tab.view.settings.mediaPlaybackRequiresUserGesture = false
         }
     }
@@ -56,7 +56,7 @@ class WebTabPauseMediaTest {
         suspendCancellableCoroutine { c -> tab.view.evaluateJavascript(script) { c.resume(it) } }
     }
 
-    /** 此刻正在播的媒体个数:主文档和同源 iframe 里,没暂停且已经播进去的。 */
+    /** 此刻正在播的媒体个数:主文档和同源 iframe 里,没Pause且已经播进去的。 */
     private suspend fun playing(): Int = Json.parseToJsonElement(js(
         "(function(){var n=0;function w(d){var m=d.querySelectorAll('video,audio'),f,i;" +
             "for(i=0;i<m.length;i++)if(!m[i].paused&&m[i].currentTime>0)n++;" +
@@ -64,7 +64,7 @@ class WebTabPauseMediaTest {
             "w(document);return n})()",
     )).jsonPrimitive.int
 
-    /** 两个音频此刻的状态,诊断用:暂停了没有、错误码、readyState、播到第几秒。 */
+    /** 两个Audio此刻的Status,诊断用:Pause了None", "错误码", "readyState", "播到第几秒。 */
     private suspend fun states(): String = js(
         "(function(){var f=document.querySelector('iframe'),b=f&&f.contentDocument?f.contentDocument.getElementById('b'):null;" +
             "function s(x){return x?[x.paused,x.error?x.error.code:0,x.readyState,Math.floor(x.currentTime*10)]:null}" +
@@ -77,11 +77,11 @@ class WebTabPauseMediaTest {
         // 同源 iframe 里的那一个要等它的文档加载完
         val frameReady = "(function(){var f=document.querySelector('iframe');return !!(f&&f.contentDocument&&f.contentDocument.getElementById('b'))})()"
         withTimeout(15_000) { while (!js(frameReady).toBoolean()) delay(100) }
-        // 静音播放
+        // MutePlay
         js("(function(){var f=document.querySelector('iframe');" +
             "[document.getElementById('a'),f.contentDocument.getElementById('b')].forEach(function(x){x.muted=true;x.loop=true;x.play()});return 0})()")
         val started = withTimeoutOrNull(15_000) { while (playing() < 2) delay(100); true }
-        assertTrue("两个音频没有都播起来: " + states(), started == true)
+        assertTrue("两个AudioNone都播起来: " + states(), started == true)
         assertEquals("主文档和同源 iframe 里各一个在播", 2, playing())
 
         instr.runOnMainSync { tab.pauseMedia() }

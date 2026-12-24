@@ -15,7 +15,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 区域截图:选区映射、裁剪、文字脱敏、长短按和取消后的输入状态。 */
+/** Capture a region:选区映射", "裁剪", "Text脱敏", "长短按和Cancel后的InputStatus。 */
 class RegionCaptureTest {
     @Test fun longPressDoesNotAlsoClickAndShortPressStillClicks() {
         val press = CameraPress(slopPx = 8f)
@@ -47,7 +47,7 @@ class RegionCaptureTest {
         assertEquals(0f, same.originX)
         assertEquals(100f to 200f, same.viewToBitmap(100f, 200f))
 
-        // 1440×3200 的截图铺在 1080×2400 的视图上,宽高比相同,贴满而不是缩成编辑器
+        // 1440×3200 的Screenshot铺在 1080×2400 的视图Up,宽High比相同,贴满而不是缩成Edit器
         val scaled = FrameMap.of(1080, 2400, 1440, 3200)
         assertEquals(0f, scaled.originX)
         assertEquals(0f, scaled.originY)
@@ -393,10 +393,10 @@ class RegionCaptureTest {
         assertEquals(RegionDelivery.Pending, regionDelivery(edit))
         assertEquals(RegionDelivery.Restore, regionDelivery(null))
         assertEquals(RegionDelivery.Restore, regionDelivery(RegionEdit(PxRect(0, 0, 4, 4), emptyList())))
-        val previous = RegionInputState("你好，别删", open = true, screenToken = "old")
+        val previous = RegionInputState("YouOK，别删", open = true, screenToken = "old")
         assertEquals(previous, regionInputAfter(previous, null))
         val confirmed = regionInputAfter(previous, "region")
-        assertEquals("你好，别删", confirmed.draft)
+        assertEquals("YouOK，别删", confirmed.draft)
         assertTrue(confirmed.open)
         assertEquals("region", confirmed.screenToken)
         val empty = RegionInputState("还在", open = false, screenToken = null)
@@ -423,9 +423,9 @@ class RegionCaptureTest {
     }
 
     @Test fun onlyTheAskScreenSlotAcceptsARegionLongPress() {
-        assertTrue(ArcItem.Slot(LaunchSlot(LaunchEntry.AskScreen), "问这一屏").isAskScreen())
-        assertFalse(ArcItem.Slot(LaunchSlot(LaunchEntry.Type), "打字").isAskScreen())
-        assertFalse(ArcItem.Slot(LaunchSlot(LaunchEntry.Talk), "说话").isAskScreen())
+        assertTrue(ArcItem.Slot(LaunchSlot(LaunchEntry.AskScreen), "Ask about this screen").isAskScreen())
+        assertFalse(ArcItem.Slot(LaunchSlot(LaunchEntry.Type), "Type").isAskScreen())
+        assertFalse(ArcItem.Slot(LaunchSlot(LaunchEntry.Talk), "Talk").isAskScreen())
         assertFalse(ArcItem.Hide.isAskScreen())
         assertFalse(ArcItem.Status(CapsuleKind.Running, "订票").isAskScreen())
     }
@@ -442,7 +442,7 @@ class RegionCaptureTest {
         flow = flow.pointerDown(map, 90f, 40f, 12f)
         flow = flow.pointerUp(map)
         assertEquals(0, flow.model.editing)
-        assertEquals("", (flow.model.marks.single() as RegionMark.Label).text)
+        assertEquals(" ", (flow.model.marks.single() as RegionMark.Label).text)
         flow = flow.typeText("汉字")
         val label = flow.model.marks.single() as RegionMark.Label
         assertEquals("汉字", label.text)
@@ -453,7 +453,7 @@ class RegionCaptureTest {
         assertNull(flow.model.editing)
         assertEquals("汉字", (flow.model.marks.single() as RegionMark.Label).text)
         var blank = flow.undo().pointerDown(map, 40f, 20f, 12f).pointerUp(map)
-        assertEquals("", (blank.model.marks.single() as RegionMark.Label).text)
+        assertEquals(" ", (blank.model.marks.single() as RegionMark.Label).text)
         blank = blank.pointerDown(map, 90f, 45f, 12f).pointerUp(map)
         assertTrue(blank.model.marks.isEmpty())
         assertTrue(blank.history.isEmpty())
@@ -597,16 +597,16 @@ class RegionCaptureTest {
             RegionSpan("选区内", PxRect(0, 100, 200, 180)),
             RegionSpan("整屏机密", PxRect(800, 100, 980, 180)),
             RegionSpan("跨界", PxRect(390, 120, 450, 160)),
-            RegionSpan("中心在里", PxRect(120, 70, 180, 110)),
-            RegionSpan("密码1234", PxRect(10, 100, 80, 140), secret = true),
-            RegionSpan("支付成功 38元", PxRect(0, 200, 300, 280)),
-            RegionSpan("支付成功", PxRect(10, 210, 120, 250)),
+            RegionSpan("Medium心在里", PxRect(120, 70, 180, 110)),
+            RegionSpan("Password1234", PxRect(10, 100, 80, 140), secret = true),
+            RegionSpan("支付OK 38元", PxRect(0, 200, 300, 280)),
+            RegionSpan("支付OK", PxRect(10, 210, 120, 250)),
             RegionSpan("38元", PxRect(140, 210, 220, 250)),
             RegionSpan("认出来的", PxRect(20, 300, 80, 340), fromOcr = true),
         )
         val keptOnly = RegionText.apply(spans, emptyList(), crop)
-        assertEquals(listOf("选区内", "支付成功", "38元", "认出来的"), keptOnly.first.map { it.text })
-        assertFalse(keptOnly.first.any { it.text.contains("整屏") || it.text.contains("密码") || it.text.contains("跨界") })
+        assertEquals(listOf("选区内", "支付OK", "38元", "认出来的"), keptOnly.first.map { it.text })
+        assertFalse(keptOnly.first.any { it.text.contains("整屏") || it.text.contains("Password") || it.text.contains("跨界") })
         val inside = keptOnly.first.first { it.text == "选区内" }
         assertEquals(normalize(100, crop.width), inside.x)
         assertEquals(normalize(60, crop.height), inside.y)
@@ -615,8 +615,8 @@ class RegionCaptureTest {
         assertTrue(keptOnly.second)
 
         val covered = RegionText.apply(spans, listOf(RegionMark.Mosaic(listOf(110f to 220f), radius = 160f)), crop)
-        assertFalse(covered.first.any { it.text == "选区内" || it.text == "支付成功" || it.text == "38元" || it.text == "认出来的" })
-        assertFalse(covered.first.any { it.text.contains("支付成功 38") })
+        assertFalse(covered.first.any { it.text == "选区内" || it.text == "支付OK" || it.text == "38元" || it.text == "认出来的" })
+        assertFalse(covered.first.any { it.text.contains("支付OK 38") })
         assertFalse(covered.second)
 
         val noted = RegionText.apply(
@@ -638,11 +638,11 @@ class RegionCaptureTest {
             crop,
         )
         assertFalse(smeared.first.any { it.text == "选区内" })
-        assertTrue(smeared.first.any { it.text == "支付成功" })
-        assertFalse(smeared.first.any { it.text.contains("整屏") || it.text.contains("密码") })
+        assertTrue(smeared.first.any { it.text == "支付OK" })
+        assertFalse(smeared.first.any { it.text.contains("整屏") || it.text.contains("Password") })
     }
 
-    // emoji 占两个单元:切点落在它中间时不留半个(发给模型的是问号),退一格
+    // emoji 占两个单元:切点落在它Medium间时不留半个(发给Model的是问号),退一格
     @Test fun aLongLineIsNotCutInsideAnEmoji() {
         val spans = listOf(
             RegionSpan("字".repeat(199) + "🎉后面还有", PxRect(0, 100, 900, 180)),
@@ -654,21 +654,21 @@ class RegionCaptureTest {
 
     @Test fun treeSpansUseScreenSpaceAndOcrSpansUseBitmapSpace() {
         val elements = listOf(
-            element("左边", listOf(0, 0, 499, 50)),
-            element("右边整屏", listOf(900, 0, 999, 50)),
+            element("Left边", listOf(0, 0, 499, 50)),
+            element("Right边整屏", listOf(900, 0, 999, 50)),
         )
         val ocr = listOf(VisibleTextLine("图里的字", listOf(0, 0, 100, 40)))
         val spans = spansOf(elements, screenW = 1080, screenH = 2400, ocr, bitmapW = 1440, bitmapH = 3200)
-        val left = spans.first { it.text == "左边" }.bounds
-        val right = spans.first { it.text == "右边整屏" }.bounds
+        val left = spans.first { it.text == "Left边" }.bounds
+        val right = spans.first { it.text == "Right边整屏" }.bounds
         val recognized = spans.first { it.text == "图里的字" }
         assertTrue(recognized.fromOcr)
         assertTrue(left.r < 800)
         assertTrue(right.l > 1200)
         val (lines, _) = RegionText.apply(spans, emptyList(), PxRect(0, 0, 730, 170))
-        assertTrue(lines.any { it.text == "左边" })
+        assertTrue(lines.any { it.text == "Left边" })
         assertTrue(lines.any { it.text == "图里的字" })
-        assertFalse(lines.any { it.text == "右边整屏" })
+        assertFalse(lines.any { it.text == "Right边整屏" })
     }
 
     @Test fun smearCoversOnlyPixelsUnderTheStroke() {

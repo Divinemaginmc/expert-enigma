@@ -1,11 +1,11 @@
 package com.wangzan101.vexia_zovex.voice
 
 /**
- * 不用手指按着的说话(点一下开始,如胶囊扇形的「说话」、读屏的「说话」、助手面板点麦克风)按音量判断说完了没有。
- * 手机自带识别自己会断句,说完就给结果;本机语音包、服务商整段转写、流式识别都不会自己停,没有这一层就会一直录到封顶。
+ * None手指按着的Talk(TappingFrom,如胶囊扇形的「Talk」", "Reading the screen的「Talk」", "助手面板点Microphone)按音量判断Speak完了None。
+ * PhoneSpeech input自己会断句,Speak完就给结果;本机Voice packs", "Providers整段转写", "流式Speech input都不会自己停,None这一层就会一直录到封顶。
  *
- * 喂 [SpeechEvent.Level] 的音量(0..1,和波形同一个刻度)。听到过说话(音量到 [speechLevel])之后,
- * 连续 [silenceMs] 都低于 [quietLevel] 就算说完;一直没听到说话,[noSpeechMs] 后也停(交出去的是空的,界面说没听清)。
+ * 喂 [SpeechEvent.Level] 的音量(0..1,和波形同一个刻度)。Listen到过Talk(音量到 [speechLevel])之后,
+ * 连续 [silenceMs] 都Low于 [quietLevel] 就算Speak完;一直没Listen到Talk,[noSpeechMs] 后也停(交出去的是空的,界面Speak没Listen清)。
  * 只在主线程用。
  */
 class SpeechEndDetector(
@@ -18,7 +18,7 @@ class SpeechEndDetector(
     private var heard = false
     private var quietSince = -1L
 
-    /** 收到一个音量;返回 true 表示这段话说完了,该收尾。 */
+    /** 收到一个音量;Back true 表示这段话Speak完了,该收尾。 */
     fun onLevel(level: Float, now: Long): Boolean {
         if (startedAt < 0) startedAt = now
         if (level >= speechLevel) {

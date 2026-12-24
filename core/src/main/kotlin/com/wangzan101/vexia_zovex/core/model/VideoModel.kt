@@ -1,24 +1,24 @@
 package com.wangzan101.vexia_zovex.core.model
 
-/** 视频生成模型:提交一个异步任务,轮询到结果,返回可下载的视频。 */
+/** VideoGenerateModel:Submit一个异步任务,轮询到结果,Back可Download的Video。 */
 interface VideoModel {
     val name: String
     val capabilities: VideoCapabilities
 
     /**
-     * 提交并等待到可下载;任务每进一步调一次 [onProgress](App 侧换成用户语言的短句显示在任务卡片上)。
-     * 失败抛 [ModelError](服务商 HTTP)或 [VideoModelError]。等待中被取消时尽量把还没开始的服务商任务也取消掉。
+     * Submit并Wait到可Download;任务每进一步调一次 [onProgress](App 侧Use成UserLanguage的短句Show在任务卡片Up)。
+     * Error抛 [ModelError](Providers HTTP)or [VideoModelError]。Waiting被Cancel时尽量把Not started yet的Providers任务也Cancel掉。
      */
     suspend fun generate(request: VideoRequest, onProgress: suspend (VideoJobStage) -> Unit = {}): VideoOutput
 }
 
-/** 异步视频任务走到了哪一步。 */
+/** 异步Video任务走到了哪一步。 */
 enum class VideoJobStage { Submitted, Queued, Running }
 
 /**
- * 一个视频模型能做什么。由各家的 [VideoBackend.capabilities] 按服务商文档逐个模型声明;工具和设置页都只看它,不认服务商。
- * [firstFrameKeepsAspect]:带首帧时输出沿用首帧图的宽高比,请求里的宽高比不生效(适配器不发)。
- * [supportsAudio]:能生成与画面同步的声音(适配器据此要声音);不确定的模型为 false,交给服务商默认。
+ * 一个Video modelWhat it can do。由各家的 [VideoBackend.capabilities] By provider文档逐个Model声明;Tools和Settings页都只看它,不认Providers。
+ * [firstFrameKeepsAspect]:带首帧时Output沿用首帧图的宽High比,请求里的宽High比不Worked(适配器不发)。
+ * [supportsAudio]:能Generate与画面同步的Sound(适配器据此要Sound);不Confirm的Model为 false,交给ProvidersDefault。
  */
 data class VideoCapabilities(
     val durations: IntRange = 4..15,
@@ -27,14 +27,14 @@ data class VideoCapabilities(
     val supportsFirstFrame: Boolean = true,
     val firstFrameKeepsAspect: Boolean = false,
     val supportsAudio: Boolean = false,
-    /** 有些模型只接受离散时长，且不同分辨率可选的时长不同。未列出的分辨率沿用连续范围。 */
+    /** 有些Model只接受离散时长，且不同分辨率可选的时长不同。未列出的分辨率沿用连续范围。 */
     val durationsByResolution: Map<String, Set<Int>> = emptyMap(),
 ) {
     fun durationsFor(resolution: String): Set<Int> =
         durationsByResolution[resolution] ?: durations.toSet()
 }
 
-/** 一次生成请求;参考图由 App 侧从工作区读成字节,核心只负责发。 */
+/** 一次Generate请求;参考图由 App 侧从Workspace读成字节,核心只负责发。 */
 data class VideoRequest(
     val prompt: String,
     val durationSec: Int,
@@ -44,7 +44,7 @@ data class VideoRequest(
     val firstFrameMime: String? = null,
 )
 
-/** 生成结果:要么是内联字节,要么是一个会过期的下载地址(调用方必须立即下载)。 */
+/** Generate结果:要么是内联字节,要么是一个会过期的DownloadAddress(Calls方必须立即Download)。 */
 class VideoOutput(
     val bytes: ByteArray? = null,
     val url: String? = null,
@@ -54,9 +54,9 @@ class VideoOutput(
 )
 
 /**
- * 视频模型自己的错误;HTTP/服务商错误仍用 [ModelError]。
- * [Failed] 是服务商明确报告任务失败或已取消(没有产出);[Timeout] 是本地等太久或服务商报任务过期;
- * [Unconfirmed] 是提交请求发出后连接断了,不知道服务商有没有建任务(可能仍在计费):调用方不能当作没提交而重试。
+ * Video model自己的错误;HTTP/Providers错误仍用 [ModelError]。
+ * [Failed] 是Providers明确Report任务ErrororCancelled(None产出);[Timeout] 是本地等太久orProviders报任务过期;
+ * [Unconfirmed] 是Submit请求Send后Connection断了,不知道Providers有None建任务(可能仍在计费):Calls方不能当作没Submit而Retry。
  */
 sealed class VideoModelError(message: String, cause: Throwable? = null) : Exception(message, cause) {
     class Unsupported(message: String) : VideoModelError(message)

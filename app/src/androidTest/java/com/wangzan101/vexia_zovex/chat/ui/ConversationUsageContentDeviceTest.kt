@@ -28,8 +28,8 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
 /**
- * 用量面板正文:选了主模型时显示当前模型和它服务商的余额,「查看 Token 用量」点掉既关面板又发跳转;
- * 本对话单独指定了主模型时显示的是这个对话自己的模型。
+ * 用量面板正文:选了Main model时Showthe current model和它Providers的余额,「View token usage」点掉既关面板又发跳转;
+ * 本Conversations单独指定了Main model时Show的是这个Conversations自己的Model。
  */
 @RunWith(AndroidJUnit4::class)
 class ConversationUsageContentDeviceTest {
@@ -46,7 +46,7 @@ class ConversationUsageContentDeviceTest {
         return ProviderStore(tmp.root, AesGcmKeyCipher { key })
     }
 
-    /** 连上一家只挂一个模型的服务商;返回 (服务商, 模型配置 id)。 */
+    /** 连Up一家只挂一个Model的Providers;Back (Providers, ModelConfiguring id)。 */
     private fun ProviderStore.oneModel(name: String, host: String, model: String): Pair<Provider, String> {
         val p = connect(name, ProviderConfig.Kind.OpenAiCompat, "https://$host.test/v1", "key", listOf(ListedModel(model)))
         return p to ensureConfig(p.id, model, caps)!!
@@ -63,14 +63,14 @@ class ConversationUsageContentDeviceTest {
     @Test
     fun selectedMainModelShowsItsProviderAllowanceAndTheLinkJumpsToUsage() {
         val s = store()
-        val provider = s.connect("测试服务商", ProviderConfig.Kind.OpenAiCompat, "https://example.test/v1", "key-1",
+        val provider = s.connect("TestProviders", ProviderConfig.Kind.OpenAiCompat, "https://example.test/v1", "key-1",
             listOf(ListedModel("m-x")))
         assertTrue(s.use(ModelRole.Main, provider.id, "m-x", caps))
         show(s)
-        compose.onNodeWithText("当前模型").assertIsDisplayed()
-        compose.onNodeWithText("测试服务商").assertIsDisplayed()
-        // 临时目录里的服务商地址接不上余额查询:如实标「未接入额度查询」,不猜一个数
-        compose.onNodeWithText("未接入额度查询").assertIsDisplayed()
+        compose.onNodeWithText("the current model").assertIsDisplayed()
+        compose.onNodeWithText("TestProviders").assertIsDisplayed()
+        // 临时Directory里的ProvidersAddress接不Up余额查询:如实标「Allowance lookup unavailable for this connection」,不猜一个数
+        compose.onNodeWithText("Allowance lookup unavailable for this connection").assertIsDisplayed()
         compose.onNodeWithTag("conversation-usage-open-detail").assertIsDisplayed().performClick()
         assertTrue(dismissed.get())
         assertTrue(opened.get())
@@ -79,9 +79,9 @@ class ConversationUsageContentDeviceTest {
     @Test
     fun conversationOverrideShowsTheConversationsOwnModelNotTheGlobalOne() {
         val s = store()
-        val global = s.oneModel("全局服务商", "global", "m-x").first
+        val global = s.oneModel("全局Providers", "global", "m-x").first
         assertTrue(s.use(ModelRole.Main, global.id, "m-x", caps))
-        val ownConfig = s.oneModel("本对话服务商", "own", "m-y").second
+        val ownConfig = s.oneModel("本ConversationsProviders", "own", "m-y").second
         val override = mutableStateOf<ModelChoice?>(null)
         compose.setContent {
             VexiaZovexTheme(dark = false) {
@@ -89,21 +89,21 @@ class ConversationUsageContentDeviceTest {
             }
         }
 
-        // 跟随全局:显示全局主模型和它的服务商
+        // Follow global:Show全局Main model和它的Providers
         compose.onNodeWithText("m-x").assertIsDisplayed()
-        compose.onNodeWithText("全局服务商").assertIsDisplayed()
-        // 本对话在主模型入口里单独指定了 m-y:面板跟着换成它和它的服务商,全局那家不再出现
+        compose.onNodeWithText("全局Providers").assertIsDisplayed()
+        // 本Conversations在Main model入口里单独指定了 m-y:面板跟着Use成它和它的Providers,全局那家不再出现
         compose.runOnIdle { override.value = ModelChoice.Model(ownConfig) }
         compose.onNodeWithText("m-y").assertIsDisplayed()
-        compose.onNodeWithText("本对话服务商").assertIsDisplayed()
+        compose.onNodeWithText("本ConversationsProviders").assertIsDisplayed()
         compose.onNodeWithText("m-x").assertDoesNotExist()
-        compose.onNodeWithText("全局服务商").assertDoesNotExist()
+        compose.onNodeWithText("全局Providers").assertDoesNotExist()
     }
 
     @Test
     fun withoutAMainModelTheSectionHidesButTheUsageLinkStays() {
         show(store())
-        compose.onNodeWithText("当前模型").assertDoesNotExist()
+        compose.onNodeWithText("the current model").assertDoesNotExist()
         compose.onNodeWithTag("conversation-usage-open-detail").assertIsDisplayed()
     }
 }

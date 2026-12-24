@@ -17,25 +17,25 @@ import com.wangzan101.vexia_zovex.core.tool.Verb
 internal const val SKILL_INDEX_HEADER = "All skills you have, one line each (when one fits this task, read its full text with skill_read before acting on it):"
 internal const val KNOWLEDGE_INDEX_HEADER = "App and website knowledge you can refer to (read the full text with knowledge_read when needed):"
 private const val RECOMMEND_COUNT = 3
-/** 索引里每份技能的描述先截到这么长;完整描述 skill_search、skill_read 照样用。 */
+/** 索引里每份Skills的描述先截到这么长;完整描述 skill_search", "skill_read 照样用。 */
 internal const val INDEX_DESCRIPTION_CHARS = 200
-/** 不知道上下文多大时技能索引的预算(字)。 */
+/** 不知道Context多Large时Skills索引的预算(字)。 */
 internal const val INDEX_DEFAULT_BUDGET = 8000
 private const val INDEX_MIN_DESCRIPTION = 60
 
 /**
- * 任务开始时的索引(开局上下文里写一次,中途不改):
- * App/站点知识按任务文字检索,沿用原来的取法(与技能一起取前 3 条,只留知识);
- * 技能不挑,按预算列出——内置在前、Vexia Zovex 自己的个人技能其次、插件技能、导入的技能最后,各按名字排,每份一行(id、显示名、描述),
- * 用不用、用哪份由模型按描述判断,要用时自己用 skill_read 读全文。
- * 预算([budget])只管这第一层:描述先截到 [INDEX_DESCRIPTION_CHARS] 字;超了再按比例截短;还超就按上面的次序留,
- * 末尾写一句还有几份没列、用 skill_search 找。原文标了只能手动调用的导入技能不进索引。
+ * 任务From时的索引(开局Context里写一次,Medium途不Change):
+ * App/站点知识按任务Text检索,沿用原来的取法(与Skills一起取前 3 条,只留知识);
+ * Skills不挑,按预算列出——Built in在前", "Vexia Zovex 自己的个人Skills其次", "PluginsSkills", "ImportedSkillsLast,各按Name排,每份一行(id", "Show名", "描述),
+ * 用None", "用哪份由Model按描述判断,要Time taken自己用 skill_read 读全文。
+ * 预算([budget])只管这第一层:描述先截到 [INDEX_DESCRIPTION_CHARS] 字;超了再按比例截短;还超就按Up面的次序留,
+ * 末尾写一句还有几份没列", "用 skill_search 找。原文标了只能手动Calls的Import skills不进索引。
  */
 internal object GuideRecommender {
     fun id(info: GuideInfo) = "${info.kind}:${info.name}"
     fun line(info: GuideInfo) = "- ${id(info)}(${info.display}):${info.description}"
 
-    /** 知识与技能各列在自己的标题下;两样都没有为 null。个人技能只有在用和试用的(见 [GuideCatalog.items])。 */
+    /** 知识与Skills各列在自己的TitleDown;两样都None为 null。个人Skills只有In use和试用的(见 [GuideCatalog.items])。 */
     fun index(catalog: GuideCatalog, task: String, contextTokens: Int? = null): String? {
         val knowledge = catalog.find(task, limit = RECOMMEND_COUNT, minScore = RECOMMEND_MIN_SCORE).filter { it.kind in KNOWLEDGE_KINDS }
         val skills = catalog.items.filter { it.kind in SKILL_KINDS && it.indexed }.sortedWith(compareBy({ rank(it) }, { it.name }))
@@ -46,11 +46,11 @@ internal object GuideRecommender {
         return parts.takeIf { it.isNotEmpty() }?.joinToString("\n")
     }
 
-    /** 技能索引的预算(字):上下文的约 2%(按一个 token 约 3 个字算),不知道上下文时 [INDEX_DEFAULT_BUDGET]。 */
+    /** Skills索引的预算(字):Context的约 2%(按一个 token 约 3 个字算),不知道Context时 [INDEX_DEFAULT_BUDGET]。 */
     fun budget(contextTokens: Int?): Int =
         contextTokens?.takeIf { it > 0 }?.let { (it * 0.02 * 3).toInt().coerceAtLeast(4000) } ?: INDEX_DEFAULT_BUDGET
 
-    /** 内置 > Vexia Zovex 自己的个人技能 > 插件技能 > 导入的技能。 */
+    /** Built in > Vexia Zovex 自己的个人Skills > PluginsSkills > ImportedSkills。 */
     private fun rank(info: GuideInfo): Int = when {
         info.kind == KnowledgeIndex.SKILL -> 0
         info.kind == PERSONAL_KIND && !info.imported -> 1
@@ -79,7 +79,7 @@ internal object GuideRecommender {
         return "- ${id(info)}(${info.display}):" + if (d.length > limit) d.takeWhole(limit - 1) + "…" else d
     }
 
-    /** skill_read 成功读了个人技能时给出技能名。 */
+    /** skill_read OK读了个人Skills时给出Skills名。 */
     fun viewedPersonal(verb: Verb?, content: JsonObject): String? {
         if (verb != Verb.SkillRead || content["ok"] != JsonPrimitive(true)) return null
         if ((content["kind"] as? JsonPrimitive)?.contentOrNull != PERSONAL_KIND) return null

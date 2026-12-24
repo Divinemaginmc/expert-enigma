@@ -30,13 +30,13 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
-/** 相册审批卡上的 App 字段;不是真实包名,只说明这一步落在相册。 */
+/** Photos审批卡Up的 App 字段;不是真实Package名,只Speak明这一步落在Photos。 */
 private const val GALLERY_CONFIRM_APP = "vexia_zovex:gallery"
 
 internal object ImageGenerate : AgentTool {
     override val capability: String get() = IMAGE
     override val verb = Verb.ImageGenerate
-    override val label = "生成图片"
+    override val label = "Generate image"
     override val risk = Risk.Write
     override val offScreen = true
     override val logged = true
@@ -82,7 +82,7 @@ internal object ImageGenerate : AgentTool {
         val stored = try {
             response.images.map { port.store(it, a.str("name", max = 120), prompt) }
         } catch (e: Throwable) {
-            // 图已经生成并计费了,不把额度退回去;只是没写进工作区。
+            // 图已经Generate并计费了,不把额度退回去;只是没写进Workspace。
             return failure(e)
         }
         return result(port, cap, stored, response.images.map { it.bytes }, ctx, response.images.mapNotNull { it.revisedPrompt })
@@ -97,7 +97,7 @@ internal object ImageGenerate : AgentTool {
 internal object ImageEdit : AgentTool {
     override val capability: String get() = IMAGE
     override val verb = Verb.ImageEdit
-    override val label = "修改图片"
+    override val label = "Edit image"
     override val risk = Risk.Write
     override val offScreen = true
     override val logged = true
@@ -167,7 +167,7 @@ internal object ImageEdit : AgentTool {
 internal class ImageSave(private val ask: Boolean) : AgentTool {
     override val capability: String get() = IMAGE
     override val verb = Verb.ImageSave
-    override val label = "保存图片"
+    override val label = "Save image"
     override val risk = Risk.Write
     override val offScreen = true
     override val logged = true
@@ -181,12 +181,12 @@ internal class ImageSave(private val ask: Boolean) : AgentTool {
     override fun available(ctx: ToolContext) = ctx[ImageCapability.KEY]?.let { it.port != null && it.saveEnabled } == true
 
     /**
-     * 保存是改到相册的一步:默认每次都要用户这一次的同意(和 root 命令同一条审批卡)。
-     * 用户关掉「每次保存前先问我」后不再问;无人值守/远程/子任务仍由 [com.wangzan101.vexia_zovex.core.action.ApprovalPolicy] 拒绝。
+     * Save是Change到Photos的一步:Default每次都要User这一次的Approve(和 Root command同一条审批卡)。
+     * User关掉「每次Save前先问我」后不再问;None人Value守/Remote/子任务仍由 [com.wangzan101.vexia_zovex.core.action.ApprovalPolicy] Refuse。
      */
     override fun approvalRisk(args: JsonObject): ApprovalRisk = if (ask) {
         ApprovalRisk(ActionRisk.Change, ask = ConfirmationRequest(
-            IrrevAction.other, "", "保存图片到相册:${nameOf(args)}", null, GALLERY_CONFIRM_APP,
+            IrrevAction.other, " ", "Save image到Photos:${nameOf(args)}", null, GALLERY_CONFIRM_APP,
         ))
     } else {
         ApprovalRisk(ActionRisk.Change)
@@ -244,7 +244,7 @@ private fun result(
     }
 }, images = if (ctx.config.visionEnabled) bytes else emptyList())
 
-/** 服务商/图片错误 -> 工具结果里稳定的错误码;说明写清楚下一步怎么做。 */
+/** Providers/Images错误 -> Tools结果里稳定的错误码;Speak明写清楚Next怎么做。 */
 private fun failure(e: Throwable): ToolExecution = when (e) {
     is ImageError.Unsupported -> fail("image_unsupported", e.message ?: "This image model does not support that request.")
     is ImageError.BadImage -> fail("image_bad_response", e.message ?: "The image service returned something that is not an image.")

@@ -35,23 +35,23 @@ class TeachScreenTest {
         InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *args)
 
     private fun view(
-        folded: List<String> = listOf("切到「桌面」", "点了「小红书」"),
+        folded: List<String> = listOf("切到「桌面」", "点了「Small红书」"),
         basic: Boolean = false,
     ) = TeachSummaryView(
-        display = "小红书搜装修并收藏",
-        description = "当你说「帮我找装修案例并收藏第一条」时用",
-        body = """
+        display = "Small红书搜装修并收藏",
+        description = "当YouSpeak「帮我找装修案例并收藏第一条」时用",
+        body = " ""
             ## 入口
-            直接启动小红书。
+            直接启动Small红书。
             ## 步骤
-            1. 启动小红书
-            ## 容易出错的地方
-            收藏在笔记右下角。
+            1. 启动Small红书
+            ## 容易Error的地方
+            收藏在笔记RightDown角。
             ## 怎样算办成(核实证据)
             底部出现已收藏。
-            ## 什么时候停下交给用户
-            进入登录页时停。
-        """.trimIndent(),
+            ## 什么时候Stop交给User
+            进入Sign in页时停。
+        " "".trimIndent(),
         folded = folded,
         basic = basic,
     )
@@ -83,27 +83,27 @@ class TeachScreenTest {
 
     @Test fun introStartCallsBack() {
         val started = mutableListOf<String>()
-        compose.setContent { VexiaZovexTheme { TeachIntroPage("", { started += it }) } }
-        // 没写目标:不开始,框下面直接说
+        compose.setContent { VexiaZovexTheme { TeachIntroPage(" ", { started += it }) } }
+        // 没写目标:不From,框Down面直接Speak
         compose.onNodeWithTag("teach-start").performClick()
         assertEquals(0, started.size)
-        compose.onNodeWithText("先写一句目标。").assertExists()
-        // 写了目标再开始
-        compose.onNodeWithTag("teach-goal").performTextInput("每天早上打卡")
+        compose.onNodeWithText("Enter a goal first.").assertExists()
+        // 写了目标再From
+        compose.onNodeWithTag("teach-goal").performTextInput("Daily早Up打卡")
         compose.onNodeWithTag("teach-start").performClick()
-        assertEquals(listOf("每天早上打卡"), started)
+        assertEquals(listOf("Daily早Up打卡"), started)
     }
 
     @Test fun donePageOffersChatAndTeachAgain() {
         compose.setContent {
-            VexiaZovexTheme { TeachDonePage("小红书搜装修并收藏", "帮你在小红书找案例并收藏第一条", {}, {}) }
+            VexiaZovexTheme { TeachDonePage("Small红书搜装修并收藏", "帮You在Small红书找案例并收藏第一条", {}, {}) }
         }
         compose.onNodeWithTag("teach-done").assertIsDisplayed()
         compose.onNodeWithTag("teach-back-chat").assertHasClickAction()
         compose.onNodeWithTag("teach-again").assertHasClickAction()
     }
 
-    /** 没看到操作的总结页:说清是哪一种失败,并留出「再整理一次」和「放弃」两条路。 */
+    /** 没看到Actions的总结页:Speak清是哪一种Error,并留出「Try writing it again」和「Discard」两条路。 */
     @Test fun failedSummaryExplainsItselfAndOffersRetryAndDiscard() {
         var retried = 0
         var discarded = 0

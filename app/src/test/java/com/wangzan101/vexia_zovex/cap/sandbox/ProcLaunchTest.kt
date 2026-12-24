@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** 起进程、收输出、兜底时限:用宿主的 /bin/sh 跑(不经启动器与 PRoot)。 */
+/** 起进程", "收Output", "兜底时限:用宿主的 /bin/sh 跑(不经启动器与 PRoot)。 */
 class ProcLaunchTest {
     private val env = mapOf("PATH" to "/usr/bin:/bin")
 
@@ -67,7 +67,7 @@ class ProcLaunchTest {
     }
 
     @Test fun cancelDuringStartLeavesNoOrphan() = runBlocking {
-        // 取消恰好落在 start() 返回之前:进程已经起来了,也必须被杀掉
+        // Cancel恰OK落在 start() Back之前:进程已经起来了,也必须被杀掉
         val pidFile = File.createTempFile("pid", ".txt").apply { delete() }
         lateinit var job: Job
         job = launch(Dispatchers.Default) {
